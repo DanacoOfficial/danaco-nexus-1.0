@@ -10,6 +10,7 @@ serwerów ani numerów zadań. Pusty plik ukrywa sekcję i wyłącza kropkę now
 
 - **Rozmowa incognito.** Przełącznik „Incognito” przy nowej rozmowie: taka rozmowa nie trafia do historii ani do bazy wiedzy i znika razem z plikami po zakończeniu albo po dwóch godzinach bez aktywności.
 - **Link do pliku z prawem edycji.** Udostępniając plik z Chmury, wybierasz „Tylko podgląd” albo „Może edytować”. Osoba z linkiem zapisuje nową wersję bez zakładania konta, a poprzednie zostają w historii wersji.
+- **„Zobacz plany” przy przeglądarce na koncie próbnym.** Gdy asystent nie może użyć przeglądarki na koncie próbnym, przy tym kroku pojawia się przycisk prowadzący prosto do wyboru planu.
 
 ### Zmieniono
 

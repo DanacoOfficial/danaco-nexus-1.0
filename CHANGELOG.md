@@ -5,7 +5,23 @@ numeracja wersji zgodna z [SemVer](https://semver.org/lang/pl/).
 
 ## [Nieopublikowane]
 
-### Nexus One E2: rozmowy incognito i link z edycją (gałąź `nexus-one/e2-incognito-link`)
+### Nexus One E1–E2: logowanie OIDC i API przeglądarki (PR #54)
+
+- **Dostawca OIDC** (`/.well-known/openid-configuration`, `/.well-known/jwks.json`, `/oauth/*`): kod z PKCE,
+  rotacja refresh tokenów z wykrywaniem ponownego użycia, `revoke` i `end-session`; zakres i `resource`
+  sprawdzane przed zużyciem kodu albo refresh tokenu; klient publiczny z niepustym sekretem dostaje 401.
+  Klucze podpisu: `deploy/nexus-cli.sh oidc-klucze`. Szczegóły: `docs/architektura/NEXUS-ONE-OIDC.md`.
+- **API Nexus One** (Bearer): `uprawnienia`, rozmowy i SSE, `/api/cloud/*`, `chmura/dostep` (hasło aplikacji
+  Nextcloud urządzenia, usuwane przy wylogowaniu i cofnięciu), `zasady-profilu`, `kalendarz/nastepne`
+  (zakres `nexus.calendar`). Konto bez aktywnego planu płatnego dostaje 402 `wymagana_usluga_nexus`.
+  Kontrakt: `docs/integracje/nexus-one.md`.
+- **Chmura testowa przedsionka**: osobny Nextcloud pod `https://test.danaco-nexus.pl/chmura`
+  (`deploy/chmura/przedsionek.sh`); Caddy w repozytorium zgodny z bramą.
+- **Zaległości**: `nexus-cli konto-testowe --plan` zakłada aktywną subskrypcję planu; przycisk „Zobacz plany”
+  przy kroku `browser_*` odrzuconym dla konta próbnego; serwery agenta jako osobne kopie w `/danaco/programy`;
+  `wgraj.sh` nie zostawia kopii zapasowych po udanym wgraniu.
+
+### Nexus One E2: rozmowy incognito i link z edycją
 
 - **Rozmowy incognito** (`POST /api/conversations` z `{"incognito": true}`, sesja i Bearer): poza listą, eksportem
   konta, modułem Pliki, historią zadań i bazą wiedzy; kasowane z plikami i zapisem sesji CLI po `DELETE` albo po
