@@ -1,7 +1,7 @@
 <?xml version="1.0" ?>
 <!DOCTYPE translationbundle>
 <translationbundle lang="pl">
-<translation id="3538934158125498494">Nexus Copilot</translation>
+<translation id="3748661574704201801">Asystent Nexus</translation>
 <translation id="7350188510208454694">Nexus Cloud</translation>
 <translation id="3025453112819752060">Kolekcje</translation>
 <translation id="8414685983518053656">Notatki</translation>
@@ -14,7 +14,7 @@
 <translation id="5029638151022515046">Brak połączenia z usługami Nexus. Sprawdź sieć.</translation>
 <translation id="8261506727792406068">Usuń</translation>
 <translation id="4881695831933465202">Otwórz</translation>
-<translation id="8351337233624080143">Zadaj pytanie albo poproś Copilota o pracę z bieżącą stroną. Treść strony jest wysyłana tylko na Twoje żądanie.</translation>
+<translation id="2637915727125834979">Zadaj pytanie albo poproś Nexusa o pracę z bieżącą stroną. Treść strony jest wysyłana tylko na Twoje żądanie.</translation>
 <translation id="5488357322146334497">Wiadomość</translation>
 <translation id="1483493594462132177">Wyślij</translation>
 <translation id="1272079795634619415">Zatrzymaj</translation>
@@ -27,7 +27,7 @@
 <translation id="623102964990068844"><ph name="VALUE_1"/> (bieżąca strona)</translation>
 <translation id="5918851125986884102">Zatrzymano.</translation>
 <translation id="8182499095352748937">Wykorzystano limit na ten miesiąc. Zmień plan albo dodaj własny klucz dostawcy.</translation>
-<translation id="372379811230517664">Copilot jest teraz zajęty. Spróbuj za kilka sekund.</translation>
+<translation id="3600341954580438779">Nexus jest teraz zajęty. Spróbuj za kilka sekund.</translation>
 <translation id="5482422365108186388">Model nie mógł odpowiedzieć. Spróbuj później.</translation>
 <translation id="276149922469879645">Brak plików</translation>
 <translation id="5178725015288440003">Prześlij pliki</translation>
@@ -112,7 +112,7 @@
 <translation id="5162317163119807394">Zapisz karty tego okna, aby otworzyć je później na dowolnym urządzeniu.</translation>
 <translation id="5935620244734366732">Karty: <ph name="VALUE_1"/></translation>
 <translation id="7716958527072043792">Elementy: <ph name="VALUE_1"/></translation>
-<translation id="3529663954069698710">Brak notatek. Napisz notatkę albo zapisz odpowiedź Copilota.</translation>
+<translation id="823404423651168651">Brak notatek. Napisz notatkę albo zapisz odpowiedź Nexusa.</translation>
 <translation id="3335772982573114336">Nowa notatka</translation>
 <translation id="6191923786918697370">Zapisz notatkę</translation>
 <translation id="7038837340736233550">Szukaj w plikach</translation>
@@ -138,4 +138,5 @@
 <translation id="1748722875736343845">Ostatnie w Cloud</translation>
 <translation id="5222676887888702881">Wyloguj się</translation>
 <translation id="3144615356269619306">Zalogowano jako <ph name="VALUE_1"/></translation>
+<translation id="6741404225449663111">Nexus Cloud jest chwilowo niedostępny. Spróbuj później.</translation>
 </translationbundle>

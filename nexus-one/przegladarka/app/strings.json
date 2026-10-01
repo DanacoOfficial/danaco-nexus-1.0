@@ -1,7 +1,7 @@
 {
   "comment": "User-visible strings of the Nexus overlay. scripts/generate-strings.py writes app/nexus_strings.grd, the translation bundles, the C++ table of WebUI strings and webui/src/strings.generated.ts from this file. Entries with a \"js\" name are sent to WebUI pages through loadTimeData; $1 marks a placeholder. The marketing name of the assistant appears only here (ADR-0009).",
   "messages": [
-    { "name": "IDS_NEXUS_SIDE_PANEL_ASSISTANT_TITLE", "desc": "Title of the side panel with the AI assistant; the marketing name of the assistant.", "en": "Nexus Copilot", "pl": "Nexus Copilot", "js": "assistantTitle" },
+    { "name": "IDS_NEXUS_SIDE_PANEL_ASSISTANT_TITLE", "desc": "Title of the side panel with the AI assistant; the marketing name of the assistant.", "en": "Nexus Assistant", "pl": "Asystent Nexus", "js": "assistantTitle" },
     { "name": "IDS_NEXUS_SIDE_PANEL_CLOUD_TITLE", "desc": "Title of the side panel with the user's Nexus Cloud files.", "en": "Nexus Cloud", "pl": "Nexus Cloud", "js": "cloudTitle" },
     { "name": "IDS_NEXUS_SIDE_PANEL_COLLECTIONS_TITLE", "desc": "Title of the side panel with collections of saved pages and notes.", "en": "Collections", "pl": "Kolekcje", "js": "collectionsTitle" },
     { "name": "IDS_NEXUS_SIDE_PANEL_NOTES_TITLE", "desc": "Title of the side panel with the user's notes.", "en": "Notes", "pl": "Notatki", "js": "notesTitle" },
@@ -16,7 +16,7 @@
     { "name": "IDS_NEXUS_WEBUI_DELETE", "desc": "Button that deletes an item.", "en": "Delete", "pl": "Usuń", "js": "delete" },
     { "name": "IDS_NEXUS_WEBUI_OPEN", "desc": "Button that opens an item in a new tab.", "en": "Open", "pl": "Otwórz", "js": "open" },
 
-    { "name": "IDS_NEXUS_ASSISTANT_INTRO", "desc": "Introduction in the empty assistant panel.", "en": "Ask a question or let Copilot work with the current page. Page content is sent only when you ask.", "pl": "Zadaj pytanie albo poproś Copilota o pracę z bieżącą stroną. Treść strony jest wysyłana tylko na Twoje żądanie.", "js": "assistantIntro" },
+    { "name": "IDS_NEXUS_ASSISTANT_INTRO", "desc": "Introduction in the empty assistant panel.", "en": "Ask a question or let Nexus work with the current page. Page content is sent only when you ask.", "pl": "Zadaj pytanie albo poproś Nexusa o pracę z bieżącą stroną. Treść strony jest wysyłana tylko na Twoje żądanie.", "js": "assistantIntro" },
     { "name": "IDS_NEXUS_ASSISTANT_MESSAGE", "desc": "Label of the field for a question to the assistant.", "en": "Message", "pl": "Wiadomość", "js": "assistantMessage" },
     { "name": "IDS_NEXUS_ASSISTANT_SEND", "desc": "Button that sends a question to the assistant.", "en": "Send", "pl": "Wyślij", "js": "assistantSend" },
     { "name": "IDS_NEXUS_ASSISTANT_STOP", "desc": "Button that stops the answer being written.", "en": "Stop", "pl": "Zatrzymaj", "js": "assistantStop" },
@@ -29,7 +29,7 @@
     { "name": "IDS_NEXUS_ASSISTANT_PAGE_REQUEST", "desc": "Shown as the user's message when a page task runs; $1 is the page title.", "en": "$1 (current page)", "pl": "$1 (bieżąca strona)", "js": "assistantPageRequest" },
     { "name": "IDS_NEXUS_ASSISTANT_STOPPED", "desc": "Shown after the user stopped an answer.", "en": "Stopped.", "pl": "Zatrzymano.", "js": "assistantStopped" },
     { "name": "IDS_NEXUS_ASSISTANT_QUOTA", "desc": "Error when the monthly assistant allowance is used up.", "en": "You have used this month's allowance. Upgrade your plan or add your own provider key.", "pl": "Wykorzystano limit na ten miesiąc. Zmień plan albo dodaj własny klucz dostawcy.", "js": "assistantQuota" },
-    { "name": "IDS_NEXUS_ASSISTANT_BUSY", "desc": "Error when the assistant is overloaded.", "en": "Copilot is busy right now. Try again in a few seconds.", "pl": "Copilot jest teraz zajęty. Spróbuj za kilka sekund.", "js": "assistantBusy" },
+    { "name": "IDS_NEXUS_ASSISTANT_BUSY", "desc": "Error when the assistant is overloaded.", "en": "Nexus is busy right now. Try again in a few seconds.", "pl": "Nexus jest teraz zajęty. Spróbuj za kilka sekund.", "js": "assistantBusy" },
     { "name": "IDS_NEXUS_ASSISTANT_PROVIDER_ERROR", "desc": "Error when the model provider failed.", "en": "The model could not answer. Try again later.", "pl": "Model nie mógł odpowiedzieć. Spróbuj później.", "js": "assistantProviderError" },
 
     { "name": "IDS_NEXUS_CLOUD_EMPTY", "desc": "Shown when the Cloud folder has no files.", "en": "No files here yet", "pl": "Brak plików", "js": "cloudEmpty" },
@@ -117,7 +117,7 @@
     { "name": "IDS_NEXUS_WORKSPACES_EMPTY", "desc": "Shown when the user has no workspaces.", "en": "Save the tabs of this window to reopen them later on any device.", "pl": "Zapisz karty tego okna, aby otworzyć je później na dowolnym urządzeniu.", "js": "workspacesEmpty" },
     { "name": "IDS_NEXUS_WORKSPACES_TABS", "desc": "Number of tabs in a workspace; $1 is the count.", "en": "$1 tabs", "pl": "Karty: $1", "js": "workspacesTabs" },
     { "name": "IDS_NEXUS_COLLECTIONS_ITEMS", "desc": "Number of items in a collection; $1 is the count.", "en": "$1 items", "pl": "Elementy: $1", "js": "collectionsItems" },
-    { "name": "IDS_NEXUS_NOTES_EMPTY", "desc": "Shown when the user has no notes.", "en": "No notes yet. Write one or save an answer from Copilot.", "pl": "Brak notatek. Napisz notatkę albo zapisz odpowiedź Copilota.", "js": "notesEmpty" },
+    { "name": "IDS_NEXUS_NOTES_EMPTY", "desc": "Shown when the user has no notes.", "en": "No notes yet. Write one or save an answer from Nexus.", "pl": "Brak notatek. Napisz notatkę albo zapisz odpowiedź Nexusa.", "js": "notesEmpty" },
     { "name": "IDS_NEXUS_NOTES_NEW", "desc": "Label of the field for a new note.", "en": "New note", "pl": "Nowa notatka", "js": "notesNew" },
     { "name": "IDS_NEXUS_NOTES_SAVE", "desc": "Button that saves a note.", "en": "Save note", "pl": "Zapisz notatkę", "js": "notesSave" },
     { "name": "IDS_NEXUS_CLOUD_SEARCH", "desc": "Field that searches the user's Nexus Cloud files by name.", "en": "Search files", "pl": "Szukaj w plikach", "js": "cloudSearch" },
@@ -143,6 +143,7 @@
     { "name": "IDS_NEXUS_NEWTAB_FILES_PLACEHOLDER", "desc": "Hint in the new tab field when it searches Cloud files.", "en": "File or folder name", "pl": "Nazwa pliku lub folderu", "js": "newtabFilesPlaceholder" },
     { "name": "IDS_NEXUS_NEWTAB_RECENT_FILES", "desc": "Heading of the card with recently changed Cloud files on the new tab page.", "en": "Recent in Cloud", "pl": "Ostatnie w Cloud", "js": "newtabRecentFiles" },
     { "name": "IDS_NEXUS_SETTINGS_SIGN_OUT", "desc": "Button that signs the Nexus account out of the browser.", "en": "Sign out", "pl": "Wyloguj się", "js": "settingsSignOut" },
-    { "name": "IDS_NEXUS_SETTINGS_SIGNED_IN_AS", "desc": "Shows the signed-in Nexus account; $1 is its e-mail.", "en": "Signed in as $1", "pl": "Zalogowano jako $1", "js": "settingsSignedInAs" }
+    { "name": "IDS_NEXUS_SETTINGS_SIGNED_IN_AS", "desc": "Shows the signed-in Nexus account; $1 is its e-mail.", "en": "Signed in as $1", "pl": "Zalogowano jako $1", "js": "settingsSignedInAs" },
+    { "name": "IDS_NEXUS_CLOUD_UNAVAILABLE", "desc": "Error when the Nexus file service does not answer (server error).", "en": "Nexus Cloud is not available right now. Try again later.", "pl": "Nexus Cloud jest chwilowo niedostępny. Spróbuj później.", "js": "cloudUnavailable" }
   ]
 }

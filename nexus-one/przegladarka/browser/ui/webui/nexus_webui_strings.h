@@ -149,6 +149,7 @@ inline constexpr webui::LocalizedString kNexusWebUIStrings[] = {
     {"newtabRecentFiles", IDS_NEXUS_NEWTAB_RECENT_FILES},
     {"settingsSignOut", IDS_NEXUS_SETTINGS_SIGN_OUT},
     {"settingsSignedInAs", IDS_NEXUS_SETTINGS_SIGNED_IN_AS},
+    {"cloudUnavailable", IDS_NEXUS_CLOUD_UNAVAILABLE},
 };
 
 }  // namespace nexus

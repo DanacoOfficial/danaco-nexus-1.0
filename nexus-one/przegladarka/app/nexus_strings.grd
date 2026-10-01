@@ -112,7 +112,7 @@
   <release seq="1" allow_pseudo="false">
     <messages fallback_to_english="true">
       <message name="IDS_NEXUS_SIDE_PANEL_ASSISTANT_TITLE" desc="Title of the side panel with the AI assistant; the marketing name of the assistant.">
-        Nexus Copilot
+        Nexus Assistant
       </message>
       <message name="IDS_NEXUS_SIDE_PANEL_CLOUD_TITLE" desc="Title of the side panel with the user&#x27;s Nexus Cloud files.">
         Nexus Cloud
@@ -151,7 +151,7 @@
         Open
       </message>
       <message name="IDS_NEXUS_ASSISTANT_INTRO" desc="Introduction in the empty assistant panel.">
-        Ask a question or let Copilot work with the current page. Page content is sent only when you ask.
+        Ask a question or let Nexus work with the current page. Page content is sent only when you ask.
       </message>
       <message name="IDS_NEXUS_ASSISTANT_MESSAGE" desc="Label of the field for a question to the assistant.">
         Message
@@ -190,7 +190,7 @@
         You have used this month's allowance. Upgrade your plan or add your own provider key.
       </message>
       <message name="IDS_NEXUS_ASSISTANT_BUSY" desc="Error when the assistant is overloaded.">
-        Copilot is busy right now. Try again in a few seconds.
+        Nexus is busy right now. Try again in a few seconds.
       </message>
       <message name="IDS_NEXUS_ASSISTANT_PROVIDER_ERROR" desc="Error when the model provider failed.">
         The model could not answer. Try again later.
@@ -448,7 +448,7 @@
         <ph name="VALUE_1">$1<ex>example</ex></ph> items
       </message>
       <message name="IDS_NEXUS_NOTES_EMPTY" desc="Shown when the user has no notes.">
-        No notes yet. Write one or save an answer from Copilot.
+        No notes yet. Write one or save an answer from Nexus.
       </message>
       <message name="IDS_NEXUS_NOTES_NEW" desc="Label of the field for a new note.">
         New note
@@ -527,6 +527,9 @@
       </message>
       <message name="IDS_NEXUS_SETTINGS_SIGNED_IN_AS" desc="Shows the signed-in Nexus account; $1 is its e-mail.">
         Signed in as <ph name="VALUE_1">$1<ex>example</ex></ph>
+      </message>
+      <message name="IDS_NEXUS_CLOUD_UNAVAILABLE" desc="Error when the Nexus file service does not answer (server error).">
+        Nexus Cloud is not available right now. Try again later.
       </message>
     </messages>
   </release>

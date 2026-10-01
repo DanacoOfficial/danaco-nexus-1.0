@@ -228,7 +228,7 @@ describe('cloud panel', () => {
     expect(textOf(element)).toContain('Something went wrong');
     await element.share(entry('/report.pdf', 'file'));
     await element.createShare();
-    expect(element.error).toBe('errorTitle');
+    expect(element.error).toBe('cloudUnavailable');
     await element.removeShare({
       id: '9',
       url: '',
@@ -236,7 +236,7 @@ describe('cloud panel', () => {
       has_password: false,
       permissions: 1,
     });
-    expect(element.error).toBe('errorTitle');
+    expect(element.error).toBe('cloudUnavailable');
   });
 
   it('saves a finished download to the open folder', async () => {
@@ -358,6 +358,15 @@ describe('cloud panel', () => {
     expect(textOf(element)).toContain('Not enough storage in your plan.');
   });
 
+  it('tells when the Nexus file service is down', async () => {
+    const element = app(({ url }) =>
+      url.pathname === '/api/cloud/lista'
+        ? new Response('Bad gateway', { status: 502 })
+        : undefined,
+    );
+    await until(() => textOf(element).includes('Nexus Cloud is not available right now.'));
+  });
+
   it('offers the plans page when the account has no Nexus plan', async () => {
     const element = app(({ url }) =>
       url.pathname === '/api/cloud/lista'
@@ -391,6 +400,9 @@ describe('cloud panel', () => {
     await element.search('report');
     expect(element.results).toHaveLength(1);
     element.fetchImpl = (async () => json({ detail: 'x' }, 500)) as typeof fetch;
+    await element.search('report');
+    expect(element.error).toBe('cloudUnavailable');
+    element.fetchImpl = (async () => json({ detail: 'x' }, 400)) as typeof fetch;
     await element.search('report');
     expect(element.error).toBe('errorTitle');
 
