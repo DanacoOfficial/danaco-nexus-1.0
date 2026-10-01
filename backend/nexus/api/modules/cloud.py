@@ -174,7 +174,10 @@ class ShareCreate(BaseModel):
     path: str = Field(max_length=4000)
     password: str | None = Field(None, max_length=200)
     expires: date | None = None
-    allow_upload: bool = False
+    allow_edit: bool = Field(
+        False, description="Może edytować: plik — zapis nowej wersji przez link, folder — także wgrywanie."
+    )
+    allow_upload: bool = Field(False, description="Dawna nazwa allow_edit (działa tak samo).")
     label: str = Field("", max_length=250)
 
 
@@ -183,6 +186,7 @@ class ShareUpdate(BaseModel):
     expires: date | None = None
     clear_expiration: bool = False
     label: str | None = Field(None, max_length=250)
+    allow_edit: bool | None = Field(None, description="Przełącza link między podglądem a edycją.")
 
 
 class UploadStart(BaseModel):
@@ -511,19 +515,27 @@ async def create_share(payload: ShareCreate, request: Request) -> dict[str, Any]
     return await _call(
         request,
         lambda cloud: cloud.create_share(
-            payload.path, payload.password or None, payload.expires, payload.allow_upload, payload.label
+            payload.path,
+            payload.password or None,
+            payload.expires,
+            payload.allow_upload,
+            payload.label,
+            allow_edit=payload.allow_edit,
         ),
     )
 
 
 @router.patch("/udostepnienia/{share_id}")
 async def update_share(share_id: str, payload: ShareUpdate, request: Request) -> dict[str, Any]:
-    """Zmienia hasło, datę wygaśnięcia lub etykietę linku."""
+    """Zmienia hasło, datę wygaśnięcia, etykietę linku albo prawo edycji."""
     expires: date | str | None = "" if payload.clear_expiration else payload.expires
     if isinstance(expires, date) and expires <= date.today():
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "Data wygaśnięcia musi być w przyszłości.")
     return await _call(
-        request, lambda cloud: cloud.update_share(share_id, payload.password, expires, payload.label)
+        request,
+        lambda cloud: cloud.update_share(
+            share_id, payload.password, expires, payload.label, allow_edit=payload.allow_edit
+        ),
     )
 
 
