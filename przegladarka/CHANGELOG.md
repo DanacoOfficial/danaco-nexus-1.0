@@ -6,6 +6,9 @@ numer wydania Nexus.
 ## [Unreleased]
 
 ### Dodane
+- Nowa karta jak na makiecie: kolekcje z opisem zawartości („strony, notatki”), przestrzenie robocze
+  z dopiskiem „zsynchronizowane” przy aktywnym Sync.
+- Android: nazwa „Nexus One” i ikony aplikacji (zwykła, adaptacyjna, monochromatyczna).
 - Znak Nexus One jako ikona kart nowej karty, ustawień Nexus i powitania (makieta).
 - Pasek adresu jak na makiecie: „Zapytaj Nexus, szukaj w … albo wpisz adres”; pod podpowiedziami
   każdego wpisanego pytania (nie adresu) wiersz „@nexus – Zapytaj Nexus” (łatka 190, ADR-0049).
