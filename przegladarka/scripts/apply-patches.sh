@@ -41,6 +41,9 @@ while IFS= read -r patch || [[ -n "${patch}" ]]; do
   applied=$((applied + 1))
 done < "${series}"
 echo "patches: ${applied} applied, ${skipped} already present"
+# `git apply --3way` also stages what it applies. The tree's index stays at HEAD, so
+# `git checkout -- .` really restores upstream and export-patches.sh sees every change.
+git reset -q
 
 # Product name in user-visible strings; generated, not kept as a patch.
 python3 "${NEXUS_BROWSER_ROOT}/scripts/rebrand-strings.py" "${CHROMIUM_SRC}"
