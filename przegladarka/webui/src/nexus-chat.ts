@@ -50,6 +50,68 @@ export async function nexusError(response: Response): Promise<NexusError> {
   return new NexusError(code, response.status, message, body.zakup_url);
 }
 
+/** A conversation of the account's history (`GET /api/conversations`). */
+export interface ConversationSummary {
+  id: string;
+  title: string;
+  updated_at: string;
+  /** "nexus-one" for conversations started in the browser, "" for the Nexus app. */
+  zrodlo: string;
+}
+
+/** A turn of a past conversation, as the panel shows it. */
+export interface HistoryTurn {
+  role: 'user' | 'assistant';
+  text: string;
+}
+
+interface RawTurn {
+  type?: string;
+  text?: string;
+  items?: { kind?: string; text?: string }[];
+}
+
+async function getJson<T>(fetchImpl: typeof fetch, url: string): Promise<T> {
+  const response = await fetchImpl(url);
+  if (!response.ok) throw await nexusError(response);
+  return (await response.json()) as T;
+}
+
+/** The account's conversations, newest first; incognito ones never appear (Nexus contract). */
+export async function listConversations(
+  fetchImpl: typeof fetch,
+  api: string,
+): Promise<ConversationSummary[]> {
+  const listed = await getJson<ConversationSummary[] | { items?: ConversationSummary[] }>(
+    fetchImpl,
+    `${api}/api/conversations`,
+  );
+  const items = Array.isArray(listed) ? listed : (listed.items ?? []);
+  return [...items].sort((a, b) => b.updated_at.localeCompare(a.updated_at));
+}
+
+/** The user's messages and the assistant's text of a past conversation (tools are left out). */
+export async function loadConversation(
+  fetchImpl: typeof fetch,
+  api: string,
+  id: string,
+): Promise<HistoryTurn[]> {
+  const detail = await getJson<{ turns?: RawTurn[] }>(
+    fetchImpl,
+    `${api}/api/conversations/${encodeURIComponent(id)}`,
+  );
+  return (detail.turns ?? []).flatMap((turn): HistoryTurn[] => {
+    const text =
+      turn.text ??
+      (turn.items ?? [])
+        .filter((item) => item.kind === 'text' && item.text)
+        .map((item) => item.text)
+        .join('\n\n');
+    if (!text) return [];
+    return [{ role: turn.type === 'user' ? 'user' : 'assistant', text }];
+  });
+}
+
 /**
  * A conversation with the Nexus assistant (ADR-0043): the same conversations, history and tools
  * as the Nexus app. `fetchImpl` adds the account's Bearer token.

@@ -242,3 +242,93 @@ describe('assistant panel', () => {
     vi.restoreAllMocks();
   });
 });
+
+describe('assistant history', () => {
+  const past = [
+    { id: 'old', title: 'Plan wyjazdu', updated_at: '2026-09-30T10:00:00Z', zrodlo: '' },
+    { id: 'new', title: '', updated_at: '2026-10-01T08:00:00Z', zrodlo: 'nexus-one' },
+  ];
+  const events = nexusApi([['Bilety są tanie.']]);
+
+  it('lists the conversations of the Nexus history and continues one', async () => {
+    const element = app(async (url, init) => {
+      if (url.endsWith('/api/conversations') && !init.method) return json(past);
+      if (url.endsWith('/api/conversations/old')) {
+        return json({
+          id: 'old',
+          turns: [
+            { type: 'user', items: [{ kind: 'text', text: 'Dokąd jechać?' }] },
+            {
+              type: 'assistant',
+              items: [
+                { kind: 'thinking', text: 'hmm' },
+                { kind: 'text', text: 'Do Lizbony.' },
+              ],
+            },
+            { type: 'assistant', items: [{ kind: 'tool' }] },
+          ],
+        });
+      }
+      if (url.endsWith('/api/conversations/old/messages')) return json({ run_id: 'r-1' }, 202);
+      return events(url, init);
+    });
+    await settle(element);
+    click(button(element, 'History'));
+    await until(() => textOf(element).includes('Plan wyjazdu'));
+    const items = [...element.querySelectorAll<HTMLElement>('.history__item')];
+    // Newest first; a conversation without a title still has a name.
+    expect(textOf(items[0]!)).toContain('Conversation');
+    expect(textOf(items[0]!)).toContain('in Nexus One');
+    expect(textOf(items[1]!)).toContain('in the Nexus app');
+    click(items[1]!);
+    await until(() => textOf(element).includes('Do Lizbony.'));
+    expect(textOf(element)).toContain('Dokąd jechać?');
+    expect(textOf(element)).not.toContain('hmm');
+    expect(element.querySelector('.history')).toBeNull();
+    element.draft = 'A bilety?';
+    await element.send();
+    await until(() => textOf(element).includes('Bilety są tanie.'));
+    expect(requests.some((r) => r.url.endsWith('/api/conversations/old/messages'))).toBe(true);
+    expect(
+      requests.some((r) => r.init.method === 'POST' && r.url.endsWith('/api/conversations')),
+    ).toBe(false);
+    click(button(element, 'New conversation'));
+    await settle(element);
+    expect(element.querySelector('.turn')).toBeNull();
+  });
+
+  it('shows an empty history, closes the list and reports errors', async () => {
+    let listed: unknown = { items: [] };
+    const element = app((url) => {
+      if (url.endsWith('/api/conversations')) return json(listed);
+      if (url.endsWith('/api/conversations/gone')) return json({ detail: 'Nie ma' }, 404);
+      if (url.endsWith('/api/conversations/plain')) {
+        return json({ turns: [{ type: 'user', text: 'Cześć' }, { type: 'assistant' }] });
+      }
+      return json({}, 500);
+    });
+    await settle(element);
+    click(button(element, 'History'));
+    await until(() => textOf(element).includes('No saved conversations yet.'));
+    click(button(element, 'History'));
+    await settle(element);
+    expect(textOf(element)).not.toContain('No saved conversations yet.');
+    listed = {
+      items: [{ id: 'gone', title: 'Stara', updated_at: '2026-09-01T00:00:00Z', zrodlo: '' }],
+    };
+    click(button(element, 'History'));
+    await until(() => textOf(element).includes('Stara'));
+    click(element.querySelector<HTMLElement>('.history__item')!);
+    await until(() => element.querySelector('nx-alert') !== null);
+    await element.openConversation('plain');
+    await settle(element);
+    expect(textOf(element)).toContain('Cześć');
+    listed = 'broken';
+    element.history = undefined;
+    vi.spyOn(element, 'fetchImpl').mockRejectedValueOnce(new TypeError('offline'));
+    await element.toggleHistory();
+    await settle(element);
+    expect(element.history).toBeUndefined();
+    expect(element.error).toBeDefined();
+  });
+});
