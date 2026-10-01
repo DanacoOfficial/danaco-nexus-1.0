@@ -68,6 +68,9 @@ class ChromeNexusBridgeDelegate : public NexusBridgeDelegate {
   void MakeDefaultBrowser(DefaultBrowserCallback callback) override;
   size_t ThreatListSize() override;
   base::Time ThreatListUpdated() override;
+  bool CanUseGoogleSafeBrowsing() override;
+  bool IsGoogleSafeBrowsingOn() override;
+  void SetGoogleSafeBrowsing(bool on) override;
 
  private:
   base::CancelableTaskTracker history_tracker_;

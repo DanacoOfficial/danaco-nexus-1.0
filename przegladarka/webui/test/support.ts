@@ -143,10 +143,21 @@ export class FakeBridge implements BrowserBridge {
     this.layout = { ...this.layout, ...changes };
     return { ...this.layout };
   });
-  protection: ProtectionState = { enabled: true, hosts: 0, updated: 0 };
+  protection: ProtectionState = {
+    enabled: true,
+    hosts: 0,
+    updated: 0,
+    google: false,
+    googleAvailable: false,
+  };
   getProtection = vi.fn(async () => ({ ...this.protection }));
   setProtection = vi.fn(async (enabled: boolean) => {
     this.protection = { ...this.protection, enabled };
+    return { ...this.protection };
+  });
+  setGoogleSafeBrowsing = vi.fn(async (google: boolean) => {
+    if (!this.protection.googleAvailable) throw new Error('unavailable');
+    this.protection = { ...this.protection, google };
     return { ...this.protection };
   });
   defaultBrowser: DefaultBrowserState = { isDefault: false, canSet: true };

@@ -146,6 +146,18 @@
     { "name": "IDS_NEXUS_SETTINGS_SIGNED_IN_AS", "desc": "Shows the signed-in Nexus account; $1 is its e-mail.", "en": "Signed in as $1", "pl": "Zalogowano jako $1", "js": "settingsSignedInAs" },
     { "name": "IDS_NEXUS_CLOUD_UNAVAILABLE", "desc": "Error when the Nexus file service does not answer (server error).", "en": "Nexus Cloud is not available right now. Try again later.", "pl": "Nexus Cloud jest chwilowo niedostępny. Spróbuj później.", "js": "cloudUnavailable" },
     { "name": "IDS_NEXUS_ASSISTANT_INCOGNITO", "desc": "Switch for an incognito conversation with the assistant, kept out of the Nexus history.", "en": "Incognito", "pl": "Incognito", "js": "assistantIncognito" },
-    { "name": "IDS_NEXUS_ASSISTANT_INCOGNITO_HINT", "desc": "Explains incognito conversations.", "en": "Not saved in your Nexus history; deleted when you close it.", "pl": "Nie zapisuje się w historii Nexus; znika po zamknięciu.", "js": "assistantIncognitoHint" }
+    { "name": "IDS_NEXUS_ASSISTANT_INCOGNITO_HINT", "desc": "Explains incognito conversations.", "en": "Not saved in your Nexus history; deleted when you close it.", "pl": "Nie zapisuje się w historii Nexus; znika po zamknięciu.", "js": "assistantIncognitoHint" },
+    { "name": "IDS_NEXUS_CLOUD_EDIT", "desc": "Button that opens a text file of Nexus Cloud in the panel's editor.", "en": "Edit", "pl": "Edytuj", "js": "cloudEdit" },
+    { "name": "IDS_NEXUS_CLOUD_SAVE", "desc": "Button that saves the edited file to Nexus Cloud.", "en": "Save", "pl": "Zapisz", "js": "cloudSave" },
+    { "name": "IDS_NEXUS_CLOUD_SAVED", "desc": "Confirms that the edited file is saved in Nexus Cloud.", "en": "Saved in Nexus Cloud", "pl": "Zapisano w Nexus Cloud", "js": "cloudSaved" },
+    { "name": "IDS_NEXUS_CLOUD_CONFLICT", "desc": "The file changed in Nexus Cloud while it was being edited.", "en": "The file changed in Nexus Cloud since you opened it.", "pl": "Plik zmienił się w Nexus Cloud od otwarcia.", "js": "cloudConflict" },
+    { "name": "IDS_NEXUS_CLOUD_LOAD_NEWER", "desc": "Replaces the editor's text with the newer version from Nexus Cloud.", "en": "Load the newer version", "pl": "Wczytaj nowszą wersję", "js": "cloudLoadNewer" },
+    { "name": "IDS_NEXUS_CLOUD_OVERWRITE", "desc": "Saves the editor's text over the newer version in Nexus Cloud (the previous one stays in the file versions).", "en": "Save anyway", "pl": "Zapisz mimo to", "js": "cloudOverwrite" },
+    { "name": "IDS_NEXUS_CLOUD_EDITOR_LABEL", "desc": "Accessible name of the editor; $1 is the file name.", "en": "Content of $1", "pl": "Treść pliku $1", "js": "cloudEditorLabel" },
+    { "name": "IDS_NEXUS_NEWTAB_CALENDAR", "desc": "Heading of the new tab card with the rest of today's events from the Nexus calendar.", "en": "Today in your calendar", "pl": "Dziś w kalendarzu", "js": "newtabCalendar" },
+    { "name": "IDS_NEXUS_NEWTAB_CALENDAR_MORE", "desc": "Under the calendar card: how many more events today; $1 is the number.", "en": "$1 more today", "pl": "Jeszcze dziś: $1", "js": "newtabCalendarMore" },
+    { "name": "IDS_NEXUS_PROTECTION_GOOGLE", "desc": "Switch that adds Google Safe Browsing to the protection from open threat lists.", "en": "Also check sites with Google Safe Browsing", "pl": "Sprawdzaj strony także w Google Safe Browsing", "js": "protectionGoogle" },
+    { "name": "IDS_NEXUS_PROTECTION_GOOGLE_HINT", "desc": "Explains what Google Safe Browsing sends to Google.", "en": "Partial hashes of the addresses you visit go to Google.", "pl": "Do Google trafiają fragmenty skrótów odwiedzanych adresów.", "js": "protectionGoogleHint" },
+    { "name": "IDS_NEXUS_PROTECTION_GOOGLE_UNAVAILABLE", "desc": "Shown when the build has no Google API key, so Google Safe Browsing cannot be turned on.", "en": "Not available in this version: it needs a Google API key.", "pl": "Niedostępne w tej wersji: wymaga klucza Google API.", "js": "protectionGoogleUnavailable" }
   ]
 }

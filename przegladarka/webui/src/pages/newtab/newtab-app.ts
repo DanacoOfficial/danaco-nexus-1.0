@@ -13,6 +13,7 @@ import { formatBytes, language, t, type StringKey } from '../../i18n.js';
 import { renderMarkdown } from '../../markdown.js';
 import { defineElement, pageBridge } from '../../page.js';
 import { NexusChat } from '../../nexus-chat.js';
+import { nextEvents, type CalendarToday } from '../../nexus-calendar.js';
 import { NexusCloud, saveBlob, type CloudEntry } from '../../nexus-cloud.js';
 import { authorizedFetch } from '../../services.js';
 
@@ -85,6 +86,7 @@ export class NexusNewTabApp extends LitElement {
     files: { state: true },
     recent: { state: true },
     incognito: { state: true },
+    calendar: { state: true },
   };
 
   declare mode: Mode;
@@ -103,6 +105,8 @@ export class NexusNewTabApp extends LitElement {
   declare recent: CloudEntry[] | undefined;
   /** Incognito conversation: Nexus keeps no history of it (ADR-0043). */
   declare incognito: boolean;
+  /** The rest of today in the account's Nexus calendar. */
+  declare calendar: CalendarToday | undefined;
 
   bridge: BrowserBridge = pageBridge();
   fetchImpl: typeof fetch = globalThis.fetch.bind(globalThis);
@@ -161,9 +165,13 @@ export class NexusNewTabApp extends LitElement {
     this.workspaces = workspaces.status === 'fulfilled' ? workspaces.value : [];
     this.collections = collections.status === 'fulfilled' ? collections.value : [];
     if (this.config?.signedIn) {
-      this.recent = await this.cloud()
-        .recent(4)
-        .catch(() => []);
+      const [recent, calendar] = await Promise.allSettled([
+        this.cloud().recent(4),
+        nextEvents(authorizedFetch(this.bridge, 'assistant', this.fetchImpl), this.config.issuer),
+      ]);
+      this.recent = recent.status === 'fulfilled' ? recent.value : [];
+      // Without a paid plan, the calendar scope or the calendar itself the card stays away.
+      this.calendar = calendar.status === 'fulfilled' ? calendar.value : undefined;
     }
   }
 
@@ -470,8 +478,43 @@ export class NexusNewTabApp extends LitElement {
     const collections = (this.collections ?? []).filter((c) => c.items.length).slice(0, 3);
     const workspaces = (this.workspaces ?? []).slice(0, 3);
     const recent = this.recent ?? [];
-    if (!collections.length && !workspaces.length && !recent.length) return nothing;
+    const events = this.calendar?.wydarzenia ?? [];
+    if (!collections.length && !workspaces.length && !recent.length && !events.length) {
+      return nothing;
+    }
+    const time = (iso: string) =>
+      new Date(iso).toLocaleTimeString(language(), { hour: '2-digit', minute: '2-digit' });
     return html`<div class="cards">
+      ${
+        events.length
+          ? html`<section class="card" aria-labelledby="newtab-calendar">
+              <h2 class="card__title" id="newtab-calendar">${t('newtabCalendar')}</h2>
+              ${events.map(
+                (event) =>
+                  html`<button
+                    class="card__row card__row--action"
+                    @click=${() => void this.bridge.openUrl(`${this.config!.issuer}/m/kalendarz`)}
+                  >
+                    <span class="card__badge card__badge--time">${time(event.poczatek)}</span>
+                    <span
+                      >${event.tytul}<small
+                        >${time(event.poczatek)}–${time(event.koniec)}${
+                          event.miejsce ? ` · ${event.miejsce}` : ''
+                        }</small
+                      ></span
+                    >
+                  </button>`,
+              )}
+              ${
+                this.calendar!.pozostale_dzis
+                  ? html`<small class="card__more"
+                      >${t('newtabCalendarMore', this.calendar!.pozostale_dzis)}</small
+                    >`
+                  : nothing
+              }
+            </section>`
+          : nothing
+      }
       ${
         recent.length
           ? html`<section class="card" aria-labelledby="newtab-recent">

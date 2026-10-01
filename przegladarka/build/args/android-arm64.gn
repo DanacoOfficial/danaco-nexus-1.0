@@ -1,0 +1,9 @@
+# Nexus One release build for Android arm64 (docs/android-plan.md, stage A).
+import("//nexus/build/args/common.gni")
+import("//nexus/build/args/release.gni")
+target_os = "android"
+target_cpu = "arm64"
+
+# The overlay's desktop UI (side panel, module rail, Views) is not part of the
+# Android build; the shared code is.
+android_channel = "stable"

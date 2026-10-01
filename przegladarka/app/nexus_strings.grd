@@ -537,6 +537,42 @@
       <message name="IDS_NEXUS_ASSISTANT_INCOGNITO_HINT" desc="Explains incognito conversations.">
         Not saved in your Nexus history; deleted when you close it.
       </message>
+      <message name="IDS_NEXUS_CLOUD_EDIT" desc="Button that opens a text file of Nexus Cloud in the panel&#x27;s editor.">
+        Edit
+      </message>
+      <message name="IDS_NEXUS_CLOUD_SAVE" desc="Button that saves the edited file to Nexus Cloud.">
+        Save
+      </message>
+      <message name="IDS_NEXUS_CLOUD_SAVED" desc="Confirms that the edited file is saved in Nexus Cloud.">
+        Saved in Nexus Cloud
+      </message>
+      <message name="IDS_NEXUS_CLOUD_CONFLICT" desc="The file changed in Nexus Cloud while it was being edited.">
+        The file changed in Nexus Cloud since you opened it.
+      </message>
+      <message name="IDS_NEXUS_CLOUD_LOAD_NEWER" desc="Replaces the editor&#x27;s text with the newer version from Nexus Cloud.">
+        Load the newer version
+      </message>
+      <message name="IDS_NEXUS_CLOUD_OVERWRITE" desc="Saves the editor&#x27;s text over the newer version in Nexus Cloud (the previous one stays in the file versions).">
+        Save anyway
+      </message>
+      <message name="IDS_NEXUS_CLOUD_EDITOR_LABEL" desc="Accessible name of the editor; $1 is the file name.">
+        Content of <ph name="VALUE_1">$1<ex>example</ex></ph>
+      </message>
+      <message name="IDS_NEXUS_NEWTAB_CALENDAR" desc="Heading of the new tab card with the rest of today&#x27;s events from the Nexus calendar.">
+        Today in your calendar
+      </message>
+      <message name="IDS_NEXUS_NEWTAB_CALENDAR_MORE" desc="Under the calendar card: how many more events today; $1 is the number.">
+        <ph name="VALUE_1">$1<ex>example</ex></ph> more today
+      </message>
+      <message name="IDS_NEXUS_PROTECTION_GOOGLE" desc="Switch that adds Google Safe Browsing to the protection from open threat lists.">
+        Also check sites with Google Safe Browsing
+      </message>
+      <message name="IDS_NEXUS_PROTECTION_GOOGLE_HINT" desc="Explains what Google Safe Browsing sends to Google.">
+        Partial hashes of the addresses you visit go to Google.
+      </message>
+      <message name="IDS_NEXUS_PROTECTION_GOOGLE_UNAVAILABLE" desc="Shown when the build has no Google API key, so Google Safe Browsing cannot be turned on.">
+        Not available in this version: it needs a Google API key.
+      </message>
     </messages>
   </release>
 </grit>

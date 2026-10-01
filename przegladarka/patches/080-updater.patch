@@ -1,5 +1,5 @@
 diff --git a/chrome/updater/branding.gni b/chrome/updater/branding.gni
-index 2b6f9e23b21e320440b34e9d7d31f14b625cccb6..cea2dc228a76cf3725f1098ce74004b7378f661c 100644
+index 2b6f9e23b21e320440b34e9d7d31f14b625cccb6..b1e04df49751a2020405dd4385054df57057088b 100644
 --- a/chrome/updater/branding.gni
 +++ b/chrome/updater/branding.gni
 @@ -3,37 +3,40 @@
@@ -29,8 +29,8 @@ index 2b6f9e23b21e320440b34e9d7d31f14b625cccb6..cea2dc228a76cf3725f1098ce74004b7
 +  browser_product_name = "Nexus One"
 +  crash_product_name = "NexusOneUpdater"
 +  crash_upload_url = nexus_updater_crash_url
-+  help_center_url = "https://my.nexus-one.app/help/"
-+  app_logo_url = "https://update.nexus-one.app/icons/"
++  help_center_url = "https://danaco-nexus.pl/portal/kontakt"
++  app_logo_url = "https://api.danaco-nexus.pl/nexus-one2/update/icons/"
 +  keystone_app_name = "NexusOneSoftwareUpdate"
 +  keystone_bundle_identifier = "app.nexus-one.Keystone"
 +  mac_browser_bundle_identifier = "app.nexus-one.NexusOne"

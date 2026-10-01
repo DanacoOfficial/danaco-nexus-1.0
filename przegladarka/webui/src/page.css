@@ -30,6 +30,21 @@ body {
   color: var(--nx-color-fg-muted);
 }
 
+.editor {
+  min-height: 16rem;
+  padding: 8px;
+  border: 1px solid var(--nx-color-border-default);
+  border-radius: var(--nx-radius-md);
+  background: var(--nx-color-bg-surface);
+  color: var(--nx-color-fg-default);
+  font:
+    0.875rem/1.5 ui-monospace,
+    'Cascadia Mono',
+    Consolas,
+    monospace;
+  resize: vertical;
+}
+
 .field {
   display: flex;
   flex-direction: column;

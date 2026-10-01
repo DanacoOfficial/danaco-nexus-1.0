@@ -4,6 +4,7 @@ import type { BrowserBridge, DownloadEntry, ServiceConfig } from '../../browser-
 import { formatBytes, t, type StringKey } from '../../i18n.js';
 import {
   canEdit,
+  isEditable,
   joinPath,
   NexusCloud,
   parentPath,
@@ -30,6 +31,16 @@ interface ShareDraft {
 
 const EMPTY_DRAFT: ShareDraft = { allowEdit: false, password: '', expires: '' };
 
+/** A text file open in the panel's editor; `base` is the SHA-256 of the version it started from. */
+interface Editing {
+  entry: CloudEntry;
+  text: string;
+  base: string;
+  /** The cloud's newer version when a save found the file changed. */
+  conflict?: string;
+  saved?: boolean;
+}
+
 /**
  * Nexus Cloud side panel (ADR-0041): the files of the user's Nexus account through the Nexus file
  * API — browse, search, download, upload and share with people outside Nexus by link.
@@ -50,6 +61,7 @@ export class NexusCloudApp extends LitElement {
     shares: { state: true },
     draft: { state: true },
     copied: { state: true },
+    editing: { state: true },
   };
 
   declare config: ServiceConfig | undefined;
@@ -66,6 +78,7 @@ export class NexusCloudApp extends LitElement {
   declare shares: CloudShare[] | undefined;
   declare draft: ShareDraft;
   declare copied: string | undefined;
+  declare editing: Editing | undefined;
 
   bridge: BrowserBridge = pageBridge();
   fetchImpl: typeof fetch = globalThis.fetch.bind(globalThis);
@@ -152,6 +165,40 @@ export class NexusCloudApp extends LitElement {
     } catch (error) {
       this.fail(error);
     }
+  }
+
+  /** Opens a text file in the panel's editor: changes go straight to Nexus Cloud. */
+  async edit(entry: CloudEntry) {
+    this.clearError();
+    try {
+      const { text, sha256 } = await this.cloud.readText(entry.path);
+      this.editing = { entry, text, base: sha256 };
+    } catch (error) {
+      this.fail(error);
+    }
+  }
+
+  /** Saves the editor; `overwrite` replaces a version changed in the cloud meanwhile. */
+  async saveEdit(overwrite = false) {
+    const editing = this.editing!;
+    this.clearError();
+    try {
+      const result = await this.cloud.saveText(
+        editing.entry.path,
+        editing.text,
+        overwrite ? undefined : editing.base,
+      );
+      this.editing = result.saved
+        ? { entry: editing.entry, text: editing.text, base: result.sha256, saved: true }
+        : { ...editing, conflict: result.current, saved: false };
+    } catch (error) {
+      this.fail(error);
+    }
+  }
+
+  /** Takes the cloud's newer version into the editor (local changes are dropped). */
+  async loadNewer() {
+    await this.edit(this.editing!.entry);
   }
 
   async up() {
@@ -360,7 +407,7 @@ export class NexusCloudApp extends LitElement {
         }
         ${this.renderQuota()}
       </section>
-      ${this.renderSharing()} ${this.renderDownloads()}`;
+      ${this.renderEditor()} ${this.renderSharing()} ${this.renderDownloads()}`;
   }
 
   private renderError() {
@@ -389,10 +436,57 @@ export class NexusCloudApp extends LitElement {
             : nothing
         }
       </div>
+      ${
+        isEditable(entry)
+          ? html`<nx-button size="sm" variant="ghost" @click=${() => void this.edit(entry)}
+              >${t('cloudEdit')}</nx-button
+            >`
+          : nothing
+      }
       <nx-button size="sm" variant="ghost" @click=${() => void this.share(entry)}
         >${t('cloudShare')}</nx-button
       >
     </li>`;
+  }
+
+  private renderEditor() {
+    const editing = this.editing;
+    if (!editing) return nothing;
+    return html`<section class="panel" aria-labelledby="cloud-edit">
+      <h2 class="panel__title" id="cloud-edit">${editing.entry.name}</h2>
+      ${
+        editing.conflict !== undefined
+          ? html`<nx-alert tone="warning" heading=${t('cloudConflict')}>
+              <nx-button size="sm" @click=${() => void this.loadNewer()}
+                >${t('cloudLoadNewer')}</nx-button
+              >
+              <nx-button size="sm" variant="ghost" @click=${() => void this.saveEdit(true)}
+                >${t('cloudOverwrite')}</nx-button
+              >
+            </nx-alert>`
+          : nothing
+      }
+      <textarea
+        class="editor"
+        aria-label=${t('cloudEditorLabel', editing.entry.name)}
+        .value=${editing.text}
+        @input=${(e: Event) =>
+          (this.editing = {
+            ...editing,
+            text: (e.target as HTMLTextAreaElement).value,
+            saved: false,
+          })}
+      ></textarea>
+      <div class="panel__actions">
+        <nx-button variant="primary" size="sm" @click=${() => void this.saveEdit()}
+          >${t('cloudSave')}</nx-button
+        >
+        <nx-button size="sm" variant="ghost" @click=${() => (this.editing = undefined)}
+          >${t('close')}</nx-button
+        >
+        ${editing.saved ? html`<span class="panel__muted" role="status">${t('cloudSaved')}</span>` : nothing}
+      </div>
+    </section>`;
   }
 
   private renderQuota() {

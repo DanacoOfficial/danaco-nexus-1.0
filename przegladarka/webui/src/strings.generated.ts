@@ -140,6 +140,18 @@ export const englishStrings = {
   cloudUnavailable: "Nexus Cloud is not available right now. Try again later.",
   assistantIncognito: "Incognito",
   assistantIncognitoHint: "Not saved in your Nexus history; deleted when you close it.",
+  cloudEdit: "Edit",
+  cloudSave: "Save",
+  cloudSaved: "Saved in Nexus Cloud",
+  cloudConflict: "The file changed in Nexus Cloud since you opened it.",
+  cloudLoadNewer: "Load the newer version",
+  cloudOverwrite: "Save anyway",
+  cloudEditorLabel: "Content of $1",
+  newtabCalendar: "Today in your calendar",
+  newtabCalendarMore: "$1 more today",
+  protectionGoogle: "Also check sites with Google Safe Browsing",
+  protectionGoogleHint: "Partial hashes of the addresses you visit go to Google.",
+  protectionGoogleUnavailable: "Not available in this version: it needs a Google API key.",
 } as const;
 
 export type StringKey = keyof typeof englishStrings;

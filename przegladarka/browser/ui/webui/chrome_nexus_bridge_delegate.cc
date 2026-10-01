@@ -29,6 +29,7 @@
 #include "components/history/core/browser/top_sites.h"
 #include "components/keyed_service/core/service_access_type.h"
 #include "components/prefs/pref_service.h"
+#include "components/safe_browsing/core/common/safe_browsing_prefs.h"
 #include "components/search_engines/template_url.h"
 #include "components/search_engines/template_url_service.h"
 #include "components/tabs/public/tab_interface.h"
@@ -38,6 +39,7 @@
 #include "content/public/browser/web_contents.h"
 #include "content/public/browser/web_ui.h"
 #include "content/public/common/isolated_world_ids.h"
+#include "google_apis/google_api_keys.h"
 #include "nexus/browser/account/nexus_oidc.h"
 #include "nexus/browser/ui/account/nexus_account_service.h"
 #include "nexus/browser/ui/protection/nexus_protection.h"
@@ -354,6 +356,18 @@ size_t ChromeNexusBridgeDelegate::ThreatListSize() {
 
 base::Time ChromeNexusBridgeDelegate::ThreatListUpdated() {
   return NexusProtectionService::Get().updated();
+}
+
+bool ChromeNexusBridgeDelegate::CanUseGoogleSafeBrowsing() {
+  return google_apis::HasAPIKeyConfigured();
+}
+
+bool ChromeNexusBridgeDelegate::IsGoogleSafeBrowsingOn() {
+  return profile_->GetPrefs()->GetBoolean(prefs::kSafeBrowsingEnabled);
+}
+
+void ChromeNexusBridgeDelegate::SetGoogleSafeBrowsing(bool on) {
+  profile_->GetPrefs()->SetBoolean(prefs::kSafeBrowsingEnabled, on);
 }
 
 }  // namespace nexus

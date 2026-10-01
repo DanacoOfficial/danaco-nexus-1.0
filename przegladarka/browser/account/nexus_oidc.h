@@ -19,7 +19,7 @@ namespace nexus {
 inline constexpr char kNexusClientId[] = "nexus-one-desktop";
 inline constexpr char kNexusScopes[] =
     "openid email profile offline_access nexus.assistant nexus.cloud "
-    "nexus.sync";
+    "nexus.sync nexus.calendar";
 // Token audiences (RFC 8707 resource).
 inline constexpr char kNexusApiResource[] = "nexus-api";
 inline constexpr char kNexusSyncResource[] = "nexus-one-sync";
