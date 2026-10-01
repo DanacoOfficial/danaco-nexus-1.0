@@ -9,6 +9,7 @@ i pomija się tam, gdzie pliku nie ma (CI, świeży klon).
 from __future__ import annotations
 
 import csv
+import hashlib
 import json
 import os
 import shutil
@@ -299,3 +300,156 @@ def test_proby_krity_nie_pozwalaja_na_restart_wirtualnego_ekranu() -> None:
     assert "-noreset" in krita["krita"]["wywolanie"]
     uruchom = PAKIET / "programy" / "grafika" / "krita-mcp" / "program" / "krita-mcp-krita.sh"
     assert "-noreset" in uruchom.read_text(encoding="utf-8")
+
+
+# --- osobne serwery agenta (zmiany-poza-plikami-r6.sh) -------------------------------------------------
+
+SKLADNIKI = ("postgresql", "qdrant", "valkey", "frankenphp", "caddy")
+SUMY_PAKIETU = PAKIET / "serwery-sumy.sha256"
+
+
+def _przypiete() -> list[str]:
+    return [
+        wiersz.split()[1]
+        for wiersz in SUMY_PAKIETU.read_text(encoding="utf-8").splitlines()
+        if wiersz and not wiersz.startswith("#")
+    ]
+
+
+def _nakladki_z_pakietu() -> list[str]:
+    """Polecenia, które skrypt r6 zamienia z dowiązań na nakładki (lista ``NAKLADKI`` w skrypcie)."""
+    tresc = (PAKIET / "zmiany-poza-plikami-r6.sh").read_text(encoding="utf-8")
+    blok = tresc.split("NAKLADKI=(", 1)[1].split(")", 1)[0]
+    return blok.split()
+
+
+@pytest.fixture
+def serwer_r6(tmp_path: Path) -> dict[str, Path]:
+    """Korzeń z usługami i dowiązaniami jak przed zmianą; pakiet z prawdziwymi nakładkami i opisami."""
+    korzen = tmp_path / "danaco"
+    for sciezka in _przypiete():
+        plik = korzen / "uslugi" / sciezka
+        plik.parent.mkdir(parents=True, exist_ok=True)
+        plik.write_text(f"binarka {sciezka}\n", encoding="utf-8")
+        plik.chmod(0o755)
+    pg = korzen / "uslugi" / "postgresql"
+    (pg / "bin").symlink_to("usr/lib/postgresql/18/bin")
+    for obce in ("nakladka.sh", "srodowisko.sh", "README.md"):
+        (pg / obce).write_text("plik usługi\n", encoding="utf-8")
+    (korzen / "uslugi" / "valkey" / "share").mkdir()
+    (korzen / "uslugi" / "valkey" / "share" / "LICENSE").write_text("licencja\n", encoding="utf-8")
+    serwery = korzen / "programy" / "serwery"
+    (korzen / "programy" / "bin").mkdir(parents=True)
+    serwery.mkdir(parents=True)
+    for skladnik in SKLADNIKI:
+        (serwery / skladnik).symlink_to(korzen / "uslugi" / skladnik)
+    for polecenie in _nakladki_z_pakietu():
+        (korzen / "programy" / "bin" / polecenie).symlink_to(serwery / "postgresql" / "nakladka.sh")
+    (korzen / "programy" / "bin" / "claude").symlink_to(korzen / "uslugi" / "claude")
+    pakiet = tmp_path / "pakiet"
+    shutil.copytree(PAKIET / "programy" / "bin", pakiet / "programy" / "bin")
+    shutil.copytree(PAKIET / "programy" / "serwery", pakiet / "programy" / "serwery")
+    shutil.copy(PAKIET / "zmiany-poza-plikami-r6.sh", pakiet)
+    sumy = [
+        f"{hashlib.sha256((korzen / 'uslugi' / sciezka).read_bytes()).hexdigest()}  {sciezka}"
+        for sciezka in _przypiete()
+    ]
+    (pakiet / "sumy.sha256").write_text("\n".join(sumy) + "\n", encoding="utf-8")
+    return {"korzen": korzen, "pakiet": pakiet}
+
+
+def _r6(srodowisko: dict[str, Path]) -> subprocess.CompletedProcess[str]:
+    return subprocess.run(
+        ["bash", str(srodowisko["pakiet"] / "zmiany-poza-plikami-r6.sh")],
+        capture_output=True,
+        text=True,
+        env={
+            **os.environ,
+            "DANACO_KORZEN": str(srodowisko["korzen"]),
+            "DANACO_SUMY": str(srodowisko["pakiet"] / "sumy.sha256"),
+        },
+        timeout=60,
+        check=False,
+    )
+
+
+def _drzewo(katalog: Path) -> dict[str, str]:
+    wynik = {}
+    for sciezka in sorted(katalog.rglob("*")):
+        wzgledna = str(sciezka.relative_to(katalog))
+        wynik[wzgledna] = f"-> {os.readlink(sciezka)}" if sciezka.is_symlink() else (
+            "" if sciezka.is_dir() else sciezka.read_text(encoding="utf-8")
+        )
+    return wynik
+
+
+@pytest.mark.skipif(os.geteuid() == 0, reason="próba na kopii bez uprawnień roota (chown pominięty)")
+def test_r6_zamienia_dowiazania_na_katalogi_i_nakladki(serwer_r6: dict[str, Path]) -> None:
+    korzen = serwer_r6["korzen"]
+    uslugi_przed = _drzewo(korzen / "uslugi")
+    wynik = _r6(serwer_r6)
+    assert wynik.returncode == 0, wynik.stdout + wynik.stderr
+    assert _drzewo(korzen / "uslugi") == uslugi_przed, "instalacje usług nie mogą się zmienić"
+    for skladnik in SKLADNIKI:
+        cel = korzen / "programy" / "serwery" / skladnik
+        assert cel.is_dir() and not cel.is_symlink(), skladnik
+        assert (cel / "README.md").read_text(encoding="utf-8") == (
+            PAKIET / "programy" / "serwery" / skladnik / "README.md"
+        ).read_text(encoding="utf-8")
+        assert (cel / "WERSJA").is_file()
+        assert not (cel / "nakladka.sh").exists() and not (cel / "srodowisko.sh").exists()
+        assert stat.S_IMODE(cel.stat().st_mode) == 0o755
+    pg = korzen / "programy" / "serwery" / "postgresql"
+    assert os.readlink(pg / "bin") == "usr/lib/postgresql/18/bin", "dowiązania względne zostają względne"
+    assert (pg / "usr/lib/postgresql/18/bin/postgres").read_text(encoding="utf-8").startswith("binarka ")
+    for polecenie in _nakladki_z_pakietu():
+        nakladka = korzen / "programy" / "bin" / polecenie
+        assert nakladka.is_file() and not nakladka.is_symlink(), polecenie
+        assert os.access(nakladka, os.X_OK)
+        assert nakladka.read_text(encoding="utf-8") == (PAKIET / "programy" / "bin" / polecenie).read_text(
+            encoding="utf-8"
+        )
+    assert (korzen / "programy" / "bin" / "claude").is_symlink(), "bin/claude zostaje dowiązaniem do usług"
+    resztki = [p.name for p in (korzen / "programy").rglob("*") if p.name.endswith((".nowy", ".dowiazanie"))]
+    assert resztki == []
+
+
+@pytest.mark.skipif(os.geteuid() == 0, reason="próba na kopii bez uprawnień roota (chown pominięty)")
+def test_r6_drugi_przebieg_nic_nie_zmienia(serwer_r6: dict[str, Path]) -> None:
+    assert _r6(serwer_r6).returncode == 0
+    po_pierwszym = _drzewo(serwer_r6["korzen"])
+    drugi = _r6(serwer_r6)
+    assert drugi.returncode == 0, drugi.stdout + drugi.stderr
+    assert drugi.stdout.count("jest już katalogiem") == len(SKLADNIKI)
+    assert "założone 0 z" in drugi.stdout
+    assert _drzewo(serwer_r6["korzen"]) == po_pierwszym
+
+
+@pytest.mark.skipif(os.geteuid() == 0, reason="próba na kopii bez uprawnień roota (chown pominięty)")
+def test_r6_odmawia_gdy_zrodlo_ma_inna_wersje_i_nie_zostawia_kopii(serwer_r6: dict[str, Path]) -> None:
+    korzen = serwer_r6["korzen"]
+    (korzen / "uslugi" / "caddy" / "caddy").write_text("inna wersja\n", encoding="utf-8")
+    wynik = _r6(serwer_r6)
+    assert wynik.returncode == 1
+    assert "inną wersję" in wynik.stderr
+    assert (korzen / "programy" / "serwery" / "caddy").is_symlink(), "dowiązanie zostaje przy innej sumie"
+    assert not [p for p in (korzen / "programy").rglob("*") if p.name.endswith((".nowy", ".dowiazanie"))]
+
+
+def test_serwery_agenta_nie_wskazuja_na_uslugi() -> None:
+    """Nakładki i opisy z pakietu wskazują /danaco/programy, nie /danaco/uslugi (bez niego piaskownica)."""
+    for polecenie in _nakladki_z_pakietu():
+        plik = PAKIET / "programy" / "bin" / polecenie
+        wiersze = [w for w in plik.read_text(encoding="utf-8").splitlines() if not w.startswith("#")]
+        assert not any("/danaco/uslugi" in w for w in wiersze), polecenie
+        assert any("/danaco/programy/serwery/" in w for w in wiersze), polecenie
+        assert os.access(plik, os.X_OK), polecenie
+        cel = next(w for w in wiersze if w.startswith("exec ")).split()[1].strip('"')
+        if "$PG" not in cel:
+            # Cel nakładki jest plikiem instalacji przypiętym sumą, więc literówka w ścieżce wyjdzie tutaj.
+            assert cel.removeprefix("/danaco/programy/serwery/") in _przypiete(), polecenie
+    for skladnik in SKLADNIKI:
+        opis = (PAKIET / "programy" / "serwery" / skladnik / "README.md").read_text(encoding="utf-8")
+        polecenia = opis.split("## Polecenia", 1)[1]
+        assert f"/danaco/uslugi/{skladnik}/" not in polecenia, skladnik
+    assert "claude" not in _nakladki_z_pakietu()
