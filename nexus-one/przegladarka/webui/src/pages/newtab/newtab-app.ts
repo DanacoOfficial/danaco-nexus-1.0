@@ -1,6 +1,6 @@
 import { html, LitElement, nothing } from 'lit';
 import { unsafeHTML } from 'lit/directives/unsafe-html.js';
-import { errorKey } from '../../assistant-errors.js';
+import { errorKey, purchaseUrl } from '../../assistant-errors.js';
 import { brandMark } from '../../brand-mark.js';
 import type {
   BrowserBridge,
@@ -12,7 +12,8 @@ import type {
 import { language, t, type StringKey } from '../../i18n.js';
 import { renderMarkdown } from '../../markdown.js';
 import { defineElement, pageBridge } from '../../page.js';
-import { authorizedFetch, ServiceError, streamAnswer } from '../../services.js';
+import { NexusChat } from '../../nexus-chat.js';
+import { authorizedFetch } from '../../services.js';
 
 type Mode = 'ask' | 'web';
 
@@ -62,6 +63,7 @@ export class NexusNewTabApp extends LitElement {
     draft: { state: true },
     turns: { state: true },
     error: { state: true },
+    plansUrl: { state: true },
     collapsed: { state: true },
     config: { state: true },
     sites: { state: true },
@@ -73,6 +75,7 @@ export class NexusNewTabApp extends LitElement {
   declare draft: string;
   declare turns: Turn[];
   declare error: StringKey | undefined;
+  declare plansUrl: string | undefined;
   declare collapsed: boolean;
   declare config: ServiceConfig | undefined;
   declare sites: TopSite[] | undefined;
@@ -82,7 +85,7 @@ export class NexusNewTabApp extends LitElement {
   bridge: BrowserBridge = pageBridge();
   fetchImpl: typeof fetch = globalThis.fetch.bind(globalThis);
   now: () => Date = () => new Date();
-  private conversationId: string | undefined;
+  private chat: NexusChat | undefined;
   private controller: AbortController | undefined;
 
   constructor() {
@@ -132,24 +135,13 @@ export class NexusNewTabApp extends LitElement {
     this.turns = turns;
   }
 
-  private async *answer(message: string, signal: AbortSignal): AsyncIterable<string> {
-    const fetchImpl = authorizedFetch(this.bridge, 'assistant', this.fetchImpl);
-    const body = {
-      message,
-      ...(this.conversationId ? { conversationId: this.conversationId } : {}),
-    };
-    for await (const event of streamAnswer(
-      fetchImpl,
-      `${this.config!.assistantApi}/v1/assistant/chat`,
-      body,
-      signal,
-    )) {
-      if (event.event === 'meta' && event.data.conversationId)
-        this.conversationId = event.data.conversationId;
-      else if (event.event === 'delta') yield event.data.text;
-      else if (event.event === 'error')
-        throw new ServiceError(event.data.code, 0, event.data.title);
-    }
+  /** The conversation with Nexus, created on the first question (ADR-0043). */
+  private conversation(): NexusChat {
+    this.chat ??= new NexusChat(
+      authorizedFetch(this.bridge, 'assistant', this.fetchImpl),
+      this.config!.assistantApi,
+    );
+    return this.chat;
   }
 
   async submit(event?: Event) {
@@ -167,6 +159,7 @@ export class NexusNewTabApp extends LitElement {
     }
     this.draft = '';
     this.error = undefined;
+    this.plansUrl = undefined;
     // A new question shows its answer even when the conversation is kept collapsed.
     this.collapsed = false;
     this.controller = new AbortController();
@@ -177,13 +170,16 @@ export class NexusNewTabApp extends LitElement {
       { role: 'assistant', text: '', status: 'streaming' },
     ];
     try {
-      for await (const chunk of this.answer(text, signal)) {
+      for await (const chunk of this.conversation().ask(text, signal)) {
         this.patchLast({ text: this.turns.at(-1)!.text + chunk });
       }
       this.patchLast({ status: 'done' });
     } catch (error) {
       this.patchLast({ status: signal.aborted ? 'stopped' : 'failed' });
-      if (!signal.aborted) this.error = errorKey(error);
+      if (!signal.aborted) {
+        this.error = errorKey(error);
+        this.plansUrl = purchaseUrl(error);
+      }
     }
   }
 
@@ -200,7 +196,7 @@ export class NexusNewTabApp extends LitElement {
   newConversation() {
     this.stop();
     this.turns = [];
-    this.conversationId = undefined;
+    this.chat = undefined;
     this.error = undefined;
   }
 
@@ -281,12 +277,21 @@ export class NexusNewTabApp extends LitElement {
       ${this.renderModes()} ${ask ? this.renderThread() : nothing}
       ${
         this.error
-          ? html`<nx-alert tone=${this.error === 'signedOut' ? 'info' : 'danger'}>
+          ? html`<nx-alert tone=${this.error === 'signedOut' || this.plansUrl ? 'info' : 'danger'}>
               ${t(this.error)}
               ${
                 this.error === 'signedOut'
                   ? html`<nx-button size="sm" @click=${() => void this.bridge.startSignIn()}
                       >${t('signIn')}</nx-button
+                    >`
+                  : nothing
+              }
+              ${
+                this.plansUrl
+                  ? html`<nx-button
+                      size="sm"
+                      @click=${() => void this.bridge.openUrl(this.plansUrl!)}
+                      >${t('assistantPlans')}</nx-button
                     >`
                   : nothing
               }

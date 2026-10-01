@@ -4,8 +4,9 @@ import type { BrowserBridge, Collection, ServiceConfig } from '../../browser-bri
 import { t, type StringKey } from '../../i18n.js';
 import { renderMarkdown } from '../../markdown.js';
 import { defineElement, pageBridge } from '../../page.js';
-import { errorKey } from '../../assistant-errors.js';
-import { authorizedFetch, ServiceError, streamAnswer } from '../../services.js';
+import { errorKey, purchaseUrl } from '../../assistant-errors.js';
+import { NexusChat } from '../../nexus-chat.js';
+import { authorizedFetch } from '../../services.js';
 
 type Task = 'summarize' | 'explain' | 'translate';
 
@@ -27,6 +28,7 @@ export class NexusAssistantApp extends LitElement {
     turns: { state: true },
     draft: { state: true },
     error: { state: true },
+    plansUrl: { state: true },
     notice: { state: true },
   };
 
@@ -34,11 +36,12 @@ export class NexusAssistantApp extends LitElement {
   declare turns: Turn[];
   declare draft: string;
   declare error: StringKey | undefined;
+  declare plansUrl: string | undefined;
   declare notice: StringKey | undefined;
 
   bridge: BrowserBridge = pageBridge();
   fetchImpl: typeof fetch = globalThis.fetch.bind(globalThis);
-  private conversationId: string | undefined;
+  private chat: NexusChat | undefined;
   private controller: AbortController | undefined;
 
   constructor() {
@@ -78,6 +81,7 @@ export class NexusAssistantApp extends LitElement {
 
   private async run(userText: string, answer: (signal: AbortSignal) => AsyncIterable<string>) {
     this.error = undefined;
+    this.plansUrl = undefined;
     this.notice = undefined;
     this.controller = new AbortController();
     const { signal } = this.controller;
@@ -97,24 +101,18 @@ export class NexusAssistantApp extends LitElement {
       } else {
         this.patchLast({ status: 'failed' });
         this.error = errorKey(error);
+        this.plansUrl = purchaseUrl(error);
       }
     }
   }
 
-  private async *remote(path: string, body: unknown, signal: AbortSignal): AsyncIterable<string> {
-    const fetchImpl = authorizedFetch(this.bridge, 'assistant', this.fetchImpl);
-    for await (const event of streamAnswer(
-      fetchImpl,
-      `${this.config!.assistantApi}${path}`,
-      body,
-      signal,
-    )) {
-      if (event.event === 'meta' && event.data.conversationId)
-        this.conversationId = event.data.conversationId;
-      else if (event.event === 'delta') yield event.data.text;
-      else if (event.event === 'error')
-        throw new ServiceError(event.data.code, 0, event.data.title);
-    }
+  /** The conversation with Nexus, shared with the Nexus app (ADR-0043). */
+  private conversation(): NexusChat {
+    this.chat ??= new NexusChat(
+      authorizedFetch(this.bridge, 'assistant', this.fetchImpl),
+      this.config!.assistantApi,
+    );
+    return this.chat;
   }
 
   async send(event?: Event) {
@@ -122,13 +120,7 @@ export class NexusAssistantApp extends LitElement {
     const message = this.draft.trim();
     if (!message || this.streaming) return;
     this.draft = '';
-    await this.run(message, (signal) =>
-      this.remote(
-        '/v1/assistant/chat',
-        { message, ...(this.conversationId ? { conversationId: this.conversationId } : {}) },
-        signal,
-      ),
-    );
+    await this.run(message, (signal) => this.conversation().ask(message, signal));
   }
 
   async pageTask(task: Task) {
@@ -140,14 +132,19 @@ export class NexusAssistantApp extends LitElement {
       this.error = errorKey(error);
       return;
     }
-    const language = navigator.language;
+    const request: Record<Task, StringKey> = {
+      summarize: 'assistantSummarizePage',
+      explain: 'assistantExplainPage',
+      translate: 'assistantTranslatePage',
+    };
     const label = t('assistantPageRequest', page.title || page.url);
+    // The request goes in the user's words; the page travels as data (kontekst_strony).
     await this.run(label, (signal) =>
-      this.remote(
-        `/v1/assistant/tasks/${task}`,
-        { content: page.text, title: page.title, language },
-        signal,
-      ),
+      this.conversation().ask(t(request[task]), signal, {
+        url: page.url,
+        title: page.title,
+        text: page.text,
+      }),
     );
   }
 
@@ -239,7 +236,24 @@ export class NexusAssistantApp extends LitElement {
             </ol>`
           : html`<p class="panel__intro">${t('assistantIntro')}</p>`
       }
-      ${this.error ? html`<nx-alert tone="danger" heading=${t('errorTitle')}>${t(this.error)}</nx-alert>` : nothing}
+      ${
+        this.error
+          ? html`<nx-alert
+              tone=${this.plansUrl ? 'info' : 'danger'}
+              heading=${this.plansUrl ? t(this.error) : t('errorTitle')}
+            >
+              ${
+                this.plansUrl
+                  ? html`<nx-button
+                      size="sm"
+                      @click=${() => void this.bridge.openUrl(this.plansUrl!)}
+                      >${t('assistantPlans')}</nx-button
+                    >`
+                  : t(this.error)
+              }
+            </nx-alert>`
+          : nothing
+      }
       ${this.notice ? html`<nx-alert tone="success" heading=${t(this.notice)}></nx-alert>` : nothing}
       <form class="composer" @submit=${(e: Event) => void this.send(e)}>
         <nx-text-field
