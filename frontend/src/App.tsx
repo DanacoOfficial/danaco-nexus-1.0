@@ -10,7 +10,7 @@ import { EkranStartowy } from "./shell/EkranStartowy";
 import { applyIndexing } from "./seo";
 import { zapamietajZalogowanie } from "./sladLogowania";
 import { adresStronyProduktu, parseRoute, przeniesienie, resolveScreen, safeNext, SCIEZKA, type Screen } from "./shell/route";
-import { wejscieLogowania } from "./rejestracja";
+import { powrotDoSerwera, wejscieLogowania } from "./rejestracja";
 
 /** Ile plansza otwarcia czeka na odpowiedź o sesji, zanim ustąpi ujęciu uruchomienia. */
 const CZEKANIE_NA_SESJE_MS = 2500;
@@ -234,6 +234,8 @@ function MainApp({
     if (route.view !== "login" || user === undefined) return;
     const wejscie = wejscieLogowania(Boolean(user), gosc, location.search);
     if (wejscie && "rejestracja" in wejscie) window.location.replace(wejscie.rejestracja);
+    // Logowanie aplikacji (OIDC) wraca do punktu serwera, nie do trasy okna.
+    else if (wejscie && powrotDoSerwera(wejscie.powrot)) window.location.replace(wejscie.powrot);
     else if (wejscie) navigate(wejscie.powrot, true);
   }, [user, gosc, route.view]);
 

@@ -21,6 +21,7 @@ from nexus.api.auth import _ciasteczko_sesji as ciasteczko_aplikacji
 from nexus.config import Settings
 from nexus.db import ADMIN_OWNER, Database, UserSession, utcnow
 from nexus.models.portal import RODZAJE, PortalContent, PortalMessage, PortalUser
+from nexus.oidc import chmura as chmura_oidc
 from nexus.platnosci.model import STATUSY_UPRAWNIAJACE, Subskrypcja
 from nexus.portal import (
     cykl_zycia,
@@ -793,6 +794,7 @@ async def zmien_haslo(
         adres_pocztowy = record.email
         imie = formaty.imie(record.name)
     licznik.success(adres_ip)
+    await chmura_oidc.cofnij_bez_bledu(settings, _baza(request), user.id)
     # Sesje konta są skasowane w bazie – ciasteczko przeglądarki też, żeby klient nie nosił
     # unieważnionego tokenu do końca jego ważności.
     konta.usun_ciasteczko(response, settings)
@@ -948,6 +950,7 @@ async def potwierdz_odzyskiwanie(payload: NoweHaslo, request: Request) -> dict[s
             raise _blad(error) from error
         adres_pocztowy = user.email
         imie = formaty.imie(user.name)
+    await chmura_oidc.cofnij_bez_bledu(settings, _baza(request), user.id)
     await _wyslij_zmiane_hasla(settings, portal, request, adres_pocztowy, imie)
     return {"ok": True}
 

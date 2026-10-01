@@ -23,6 +23,7 @@ esac
 API=${NEXUS_PO_STARCIE_API:-http://127.0.0.1:8930/api/health}
 PRZEDSIONEK=${NEXUS_PO_STARCIE_PRZEDSIONEK:-http://127.0.0.1:8950/api/health}
 CHMURA=${NEXUS_PO_STARCIE_CHMURA:-http://127.0.0.1:8940/status.php}
+CHMURA_PRZEDSIONKA=${NEXUS_PO_STARCIE_CHMURA_PRZEDSIONKA:-http://127.0.0.1:8945/status.php}
 BRAMA=${NEXUS_PO_STARCIE_BRAMA:-https://app.danaco-nexus.pl/api/health}
 CEL=danaco-nexus.target
 DODATKOWE="danaco-caddy.service danaco-poczta.service danaco-poczta-cert.path"
@@ -51,6 +52,10 @@ przebieg() {
 		http_ok "przedsionek" "$PRZEDSIONEK"
 	fi
 	curl -fsS -m 10 "$CHMURA" 2>/dev/null | grep -q '"installed":true' || blad "chmura: $CHMURA bez \"installed\":true"
+	if systemctl is-enabled --quiet danaco-nexus-chmura-przedsionek.service 2>/dev/null; then
+		curl -fsS -m 10 "$CHMURA_PRZEDSIONKA" 2>/dev/null | grep -q '"installed":true' ||
+			blad "chmura przedsionka: $CHMURA_PRZEDSIONKA bez \"installed\":true"
+	fi
 	http_ok "brama (Caddy)" "$BRAMA"
 	if [[ -x /usr/local/sbin/danaco-poczta-cert ]]; then
 		local kod=0

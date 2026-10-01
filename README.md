@@ -106,6 +106,10 @@ Konto do testów bez przechodzenia przez płatność zakłada się poleceniem:
 deploy/nexus-cli.sh konto-testowe --email tester@example.com --plan pro
 ```
 
+Polecenie przydziela kredyty planu i zakłada aktywną subskrypcję tego planu (bez Stripe), dzięki czemu konto
+ma też usługę Nexus w aplikacji Nexus One. Kod planu spoza katalogu kończy się błędem, a subskrypcja powiązana
+ze Stripe nie jest nadpisywana.
+
 Zakładanie konta klienta przebiega normalną drogą (rejestracja w portalu, zakup planu);
 polecenie wyżej pomija tylko płatność, a poza tym konto niczym się nie różni — ta sama
 przestrzeń, te same kredyty, ta sama izolacja.

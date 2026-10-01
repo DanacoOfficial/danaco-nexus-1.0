@@ -33,6 +33,11 @@ export interface CloudShare {
   expires: string | null;
   has_password: boolean;
   permissions: number;
+  /** Link pozwala edytować: plik — zapis nowej wersji, folder — także wgrywanie i usuwanie. */
+  edycja?: boolean;
+  rodzaj?: "plik" | "folder";
+  /** Adres zapisu przez link bez konta (publiczny WebDAV); pusty dla linku tylko do podglądu. */
+  webdav_url?: string;
   label: string;
 }
 
@@ -79,9 +84,9 @@ export const cloudApi = {
   restoreVersion: (path: string, version: string) =>
     call<CloudEntry>("POST", "/api/cloud/wersje/przywroc", { path, version }),
   shares: (path: string) => call<CloudShare[]>("GET", `/api/cloud/udostepnienia${qs({ path })}`),
-  createShare: (body: { path: string; password?: string; expires?: string; allow_upload?: boolean }) =>
+  createShare: (body: { path: string; password?: string; expires?: string; allow_edit?: boolean }) =>
     call<CloudShare>("POST", "/api/cloud/udostepnienia", body),
-  updateShare: (id: string, body: { password?: string; expires?: string; clear_expiration?: boolean }) =>
+  updateShare: (id: string, body: { password?: string; expires?: string; clear_expiration?: boolean; allow_edit?: boolean }) =>
     call<CloudShare>("PATCH", `/api/cloud/udostepnienia/${id}`, body),
   deleteShare: (id: string) => call<{ ok: boolean }>("DELETE", `/api/cloud/udostepnienia/${id}`),
   toConversation: (body: { paths: string[]; conversation_id?: string | null; text?: string; send?: boolean }) =>

@@ -240,9 +240,10 @@
       "wywolanie": "caddy validate --config Caddyfile --adapter caddyfile",
       "proba": "caddy version >/dev/null 2>&1",
       "status": "dziala",
-      "zweryfikowano": "2026-09-29",
+      "zweryfikowano": "2026-10-01",
       "skill": "caddy",
-      "kiedy_NIE_uzywac": "Nie zmieniaj /etc/caddy i nie restartuj danaco-caddy - nowa domena wymaga zgody Operatora. Aplikacje PHP: frankenphp."
+      "kiedy_NIE_uzywac": "Nie zmieniaj /etc/caddy i nie restartuj danaco-caddy - nowa domena wymaga zgody Operatora. Aplikacje PHP: frankenphp.",
+      "wersja": "2.11.4"
     },
     {
       "polecenie": "celery",

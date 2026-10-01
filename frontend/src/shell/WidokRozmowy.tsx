@@ -23,6 +23,7 @@ import { NagranieStartu, ograniczonyRuch, ZnakRuchu } from "../ruch";
 import { VoiceMode } from "../voice/VoiceMode";
 import { BezPolaczenia } from "./BezPolaczenia";
 import { CoTuJest } from "./CoTuJest";
+import { PasekIncognito, PrzelacznikIncognito } from "./Incognito";
 import { ArrowRightIcon, PanelIcon } from "./icons";
 import type { IndeksPanelu } from "./panele/model";
 import { useInfoPanelu } from "./panele/UkladPaneli";
@@ -390,6 +391,14 @@ export function WidokRozmowy({ id, okno }: Props) {
         </header>
       )}
       {pasekBrakuPolaczenia && <BezPolaczenia />}
+      {/* Tryb incognito oznacza każdy panel z taką rozmową, niezależnie od tego, który niesie pozostałe paski. */}
+      {rozmowa.incognito && (
+        <PasekIncognito
+          bezczynnoscMin={rozmowa.detail?.incognito_bezczynnosc_min}
+          zajety={rozmowa.przelaczaIncognito}
+          onZakoncz={() => void rozmowa.zakonczIncognito()}
+        />
+      )}
       {paski && <PasekAktualizacji />}
       {paski && gosc && <PasekKontaProbnego onZaloz={onZalozKonto} />}
       {paski && !gosc && <PasekPlanu onZmienPlan={onOtworzPlan} />}
@@ -416,6 +425,14 @@ export function WidokRozmowy({ id, okno }: Props) {
                 Opisz zadanie i dodaj pliki – dokumenty, zdjęcia, PDF, nagrania. Nexus dobierze narzędzia, wykona pracę
                 i odda gotowy wynik.
               </p>
+              {/* Tryb wybiera się przed pierwszą wiadomością: nowa rozmowa albo pusta rozmowa incognito. */}
+              {(rozmowa.currentId === null || rozmowa.incognito) && (
+                <PrzelacznikIncognito
+                  wlaczony={rozmowa.incognito}
+                  zajety={rozmowa.przelaczaIncognito}
+                  onZmiana={(wlacz) => (wlacz ? rozmowa.zacznijIncognito() : rozmowa.zakonczIncognito())}
+                />
+              )}
               {/* Trzy formy, nie osiem jednakowych kafli: dwie pierwsze propozycje są kartami z opisem –
                 to one mają zaczepić wzrok; reszta to jednowierszowe podpowiedzi, bo wystarczy do nich
                 sama nazwa rezultatu. Na telefonie karty zostają, a podpowiedzi zwijają się do czterech:

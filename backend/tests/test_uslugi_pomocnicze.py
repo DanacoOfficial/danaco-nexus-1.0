@@ -94,6 +94,11 @@ def test_pg_hba_ns341156_wpuszcza_przez_peer_role_danaco_nexus() -> None:
 
     assert wpisy == [
         ["local", "nextcloud", "nextcloud", "scram-sha-256"],
+        # Chmura testowa przedsionka: osobna rola i baza (deploy/chmura/przedsionek.sh).
+        ["local", "nextcloud_test", "nextcloud_test", "scram-sha-256"],
+        # Serwer Sync Nexus One: własna rola z hasłem, tylko jego baza.
+        ["local", "nexus_one_sync", "nexus_one_sync", "scram-sha-256"],
+        ["local", "nexus_one_sync_test", "nexus_one_sync_test", "scram-sha-256"],
         # Rola aplikacji produkcji bez superużytkownika — tylko baza nexus, przez mapę pg_ident (Z29).
         ["local", "nexus", "nexus_app", "peer", "map=nexus"],
         # Przedsionek na własnym koncie — tylko jego baza, przez mapę pg_ident (Z30).
@@ -507,13 +512,111 @@ def test_skrypty_chmury_bez_parametrow_biora_uklad_produkcji() -> None:
         KONFIGURACJA_CHMURY,
         "PRODUKCJA=",
         "PHP_INI=",
-        ["KONTO", "NC_KATALOG", "NC_DANE", "GNIAZDA", "PHP_INI"],
+        ["KONTO", "NC_KATALOG", "NC_DANE", "GNIAZDA", "PHP_INI", "BAZA", "VALKEY", "PROXY", "SCIEZKA_CHMURY"],
     ) == {
         "KONTO": "danaco-nexus",
         "NC_KATALOG": f"{produkcja}/dane/nextcloud",
         "NC_DANE": f"{produkcja}/uzytkownicy/chmura",
         "GNIAZDA": f"{produkcja}/dane/run",
         "PHP_INI": f"{produkcja}/konfiguracja/chmura/php",
+        # Produkcja: rola nextcloud, Valkey z gniazd produkcji, Caddy z 127.0.0.1, bez prefiksu ścieżki.
+        "BAZA": "nextcloud",
+        "VALKEY": f"{produkcja}/dane/run/valkey.sock",
+        "PROXY": "127.0.0.1",
+        "SCIEZKA_CHMURY": "",
     }
     tekst = KONFIGURACJA_CHMURY.read_text(encoding="utf-8")
     assert 'TOKEN="${NEXUS_CHMURA_TOKEN_FILE:-$PRODUKCJA/konfiguracja/chmura-token}"' in tekst
+
+
+PRZEDSIONEK = "/danaco/nexus/aplikacja/przedsionek"
+CHMURA_PRZEDSIONKA = DEPLOY / "chmura" / "przedsionek.sh"
+
+
+def _wynik_przedsionka(szablon: str) -> str:
+    """Szablon chmury z wartościami przedsionka — tak renderuje go deploy/chmura/przedsionek.sh."""
+    wartosci = renderer.wczytaj_wartosci(WARTOSCI / "wartosci-ns341156.env")
+    wartosci |= {
+        "CHMURA_DANE": wartosci["PRZEDSIONEK_DANE"],
+        "CHMURA_PORT": wartosci["PRZEDSIONEK_CHMURA_PORT"],
+    }
+    return renderer.renderuj(renderer.czytaj(DEPLOY / szablon), wartosci)
+
+
+@pytest.mark.parametrize("szablon", ["chmura/Caddyfile.szablon", "chmura/php.szablon/nextcloud.ini.szablon"])
+def test_chmura_przedsionka_nie_siega_katalogow_produkcji(szablon: str) -> None:
+    tekst = _wynik_przedsionka(szablon)
+
+    assert "/produkcja" not in tekst
+    sciezki = re.findall(r"/danaco/[^\s\"']+", tekst)
+    assert sciezki and all(s.startswith(f"{PRZEDSIONEK}/dane/") for s in sciezki), sciezki
+
+
+def test_chmura_przedsionka_na_wlasnym_porcie_i_z_wlasnym_sekretem() -> None:
+    wartosci = renderer.wczytaj_wartosci(WARTOSCI / "wartosci-ns341156.env")
+    tekst = _wynik_przedsionka("chmura/Caddyfile.szablon")
+
+    assert wartosci["PRZEDSIONEK_CHMURA_PORT"] != wartosci["CHMURA_PORT"]
+    assert f"http://:{wartosci['PRZEDSIONEK_CHMURA_PORT']} {{\n\tbind 127.0.0.1\n" in tekst
+    # Sekret SSO z konfiguracji przedsionka (<dane>/../konfiguracja), nie produkcji.
+    assert f"{PRZEDSIONEK}/dane/../konfiguracja/chmura-sso-sekret" in tekst
+    assert wartosci["PRZEDSIONEK_KONFIGURACJA"] == f"{PRZEDSIONEK}/konfiguracja"
+
+
+def test_chmura_przedsionka_przekazuje_skryptom_komplet_parametrow() -> None:
+    """Bez któregoś parametru konfiguracja.sh albo occ.sh wraca do instancji produkcji."""
+    skrypt = CHMURA_PRZEDSIONKA.read_text(encoding="utf-8")
+    wywolanie = skrypt[
+        skrypt.index("jako env NEXUS_CHMURA_KONTO=") : skrypt.index(
+            '"$PROJEKT/deploy/chmura/konfiguracja.sh"'
+        )
+    ]
+    czytane = set(re.findall(r"NEXUS_CHMURA_[A-Z_]+", KONFIGURACJA_CHMURY.read_text(encoding="utf-8")))
+    przekazane = set(re.findall(r"(NEXUS_CHMURA_[A-Z_]+)=", wywolanie))
+
+    assert czytane == przekazane, czytane ^ przekazane
+    assert "NEXUS_CHMURA_BAZA=nextcloud_test" in wywolanie
+    assert "NEXUS_CHMURA_VALKEY= " in wywolanie, "chmura przedsionka nie może dzielić bazy 1 Valkey produkcji"
+    # Nexus przedsionka woła occ.sh wydania przedsionka z parametrami tej instancji (przedsionek.env).
+    zmienne = skrypt[skrypt.index("ZMIENNE=(") : skrypt.index(")\n", skrypt.index("ZMIENNE=("))]
+    occ = set(re.findall(r"NEXUS_CHMURA_[A-Z_]+", OCC.read_text(encoding="utf-8")))
+    assert occ <= set(re.findall(r'"(NEXUS_CHMURA_[A-Z_]+)=', zmienne))
+    for nazwa in (
+        "NEXUS_CHMURA_URL",
+        "NEXUS_CHMURA_PUBLIC_URL",
+        "NEXUS_CHMURA_TOKEN_FILE",
+        "NEXUS_CHMURA_OCC",
+    ):
+        assert f'"{nazwa}=' in zmienne, nazwa
+
+
+@pytest.mark.parametrize(
+    ("zmienna", "wartosc"),
+    [
+        ("NEXUS_CHMURA_BAZA", "nextcloud; DROP"),
+        ("NEXUS_CHMURA_BAZA", "1baza"),
+        ("NEXUS_CHMURA_SCIEZKA", "chmura"),
+    ],
+)
+def test_konfiguracja_chmury_odrzuca_zle_parametry(zmienna: str, wartosc: str) -> None:
+    wynik = subprocess.run(
+        [str(KONFIGURACJA_CHMURY)],
+        env=_srodowisko_occ(**{zmienna: wartosc}),
+        capture_output=True,
+        text=True,
+        check=False,
+        timeout=30,
+    )
+
+    assert wynik.returncode == 2, wynik.stderr
+    assert zmienna in wynik.stderr and "== Baza" not in wynik.stdout
+
+
+def test_baza_chmury_z_parametru_w_sql_i_instalacji() -> None:
+    """Rola i baza tylko z NEXUS_CHMURA_BAZA: druga instancja nie zmieni hasła roli nextcloud produkcji."""
+    tekst = KONFIGURACJA_CHMURY.read_text(encoding="utf-8")
+    sql = tekst[tekst.index("<<'SQL'") : tekst.index("\nSQL\n")]
+
+    assert "nextcloud" not in sql
+    assert 'ALTER ROLE :"baza" PASSWORD' in sql
+    assert '--database-name "$BAZA" --database-user "$BAZA"' in tekst

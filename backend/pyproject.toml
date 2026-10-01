@@ -38,6 +38,8 @@ dependencies = [
     "jinja2>=3.1,<4",
     # Rozbiór XML z sieci (WebDAV, CalDAV, arXiv) bez encji i odwołań zewnętrznych.
     "defusedxml>=0.7,<1",
+    # Tokeny dostawcy OIDC (nexus/oidc): podpis i weryfikacja ES256.
+    "pyjwt[crypto]>=2.10,<3",
 ]
 
 [project.optional-dependencies]

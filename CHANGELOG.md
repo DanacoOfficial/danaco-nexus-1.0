@@ -5,6 +5,32 @@ numeracja wersji zgodna z [SemVer](https://semver.org/lang/pl/).
 
 ## [Nieopublikowane]
 
+### Nexus One E1–E2: logowanie OIDC i API przeglądarki (PR #54)
+
+- **Dostawca OIDC** (`/.well-known/openid-configuration`, `/.well-known/jwks.json`, `/oauth/*`): kod z PKCE,
+  rotacja refresh tokenów z wykrywaniem ponownego użycia, `revoke` i `end-session`; zakres i `resource`
+  sprawdzane przed zużyciem kodu albo refresh tokenu; klient publiczny z niepustym sekretem dostaje 401.
+  Klucze podpisu: `deploy/nexus-cli.sh oidc-klucze`. Szczegóły: `docs/architektura/NEXUS-ONE-OIDC.md`.
+- **API Nexus One** (Bearer): `uprawnienia`, rozmowy i SSE, `/api/cloud/*`, `chmura/dostep` (hasło aplikacji
+  Nextcloud urządzenia, usuwane przy wylogowaniu i cofnięciu), `zasady-profilu`, `kalendarz/nastepne`
+  (zakres `nexus.calendar`). Konto bez aktywnego planu płatnego dostaje 402 `wymagana_usluga_nexus`.
+  Kontrakt: `docs/integracje/nexus-one.md`.
+- **Chmura testowa przedsionka**: osobny Nextcloud pod `https://test.danaco-nexus.pl/chmura`
+  (`deploy/chmura/przedsionek.sh`); Caddy w repozytorium zgodny z bramą.
+- **Zaległości**: `nexus-cli konto-testowe --plan` zakłada aktywną subskrypcję planu; przycisk „Zobacz plany”
+  przy kroku `browser_*` odrzuconym dla konta próbnego; serwery agenta jako osobne kopie w `/danaco/programy`;
+  `wgraj.sh` nie zostawia kopii zapasowych po udanym wgraniu.
+
+### Nexus One E2: rozmowy incognito i link z edycją
+
+- **Rozmowy incognito** (`POST /api/conversations` z `{"incognito": true}`, sesja i Bearer): poza listą, eksportem
+  konta, modułem Pliki, historią zadań i bazą wiedzy; kasowane z plikami i zapisem sesji CLI po `DELETE` albo po
+  bezczynności (`NEXUS_INCOGNITO_BEZCZYNNOSC_MIN`, domyślnie 120, krok procesu roboczego co 5 minut). Kolumna
+  `conversations.incognito`. Przełącznik i pasek „Incognito” w aplikacji.
+- **Link z prawem edycji pliku** (`allow_edit` w `/api/cloud/udostepnienia`): Nextcloud 3 dla pliku, 15 dla folderu;
+  zapis nowej wersji przez publiczny WebDAV, wybór „Tylko podgląd / Może edytować” w module Chmura.
+  Kontrakt: `docs/integracje/nexus-one.md`, rozdz. 3.
+
 ### Serwer, dane i brama (naprawy po audycie, tor R1, etap 2)
 
 - **Certyfikat poczty:** kopia z dowolnego katalogu wystawcy (zapasowy ZeroSSL), timer dobowy i kontrola
