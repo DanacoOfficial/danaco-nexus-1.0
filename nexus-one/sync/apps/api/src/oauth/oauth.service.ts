@@ -41,6 +41,17 @@ export const USERINFO_SCOPES = [
   'https://www.googleapis.com/auth/userinfo.profile',
 ];
 
+/**
+ * Gaia account capabilities answered as true (components/signin account_capabilities_list.h): a
+ * Nexus account is an adult consumer account; every other capability (Google-only features,
+ * parental controls, enterprise policies) is false.
+ */
+export const TRUE_ACCOUNT_CAPABILITIES = new Set([
+  'accountcapabilities/haytqlldmfya', // can have the e-mail address displayed
+  'accountcapabilities/gi2tklldmfya', // history Sync opt-ins without minor-mode restrictions
+  'accountcapabilities/ge4tenznmnqxa', // can make the search engine choice
+]);
+
 /** OAuth 2.0 error (RFC 6749 §5.2); the Gaia token fetcher in Chromium parses this shape. */
 export class OAuthError extends DomainError {
   constructor(
@@ -384,6 +395,19 @@ export class OAuthService {
       // management server; Nexus has none, so every account is unmanaged (ADR-0028: business
       // profiles use platform policies).
       hd: 'NO_HOSTED_DOMAIN',
+    };
+  }
+
+  /** Gaia `accountcapabilities:batchGet` (Chromium's AccountCapabilitiesFetcherGaia). */
+  async accountCapabilities(accessToken: string, names: string[]) {
+    await this.verifier.verify(accessToken).catch(() => {
+      throw new OAuthError('invalid_token', 'Invalid access token', 401);
+    });
+    return {
+      accountCapabilities: names.map((name) => ({
+        name,
+        booleanValue: TRUE_ACCOUNT_CAPABILITIES.has(name),
+      })),
     };
   }
 

@@ -176,6 +176,26 @@ describe('browser authorization (ADR-0019)', () => {
       // Never a hosted domain: Chromium would register the account at Google's DM server.
       hd: 'NO_HOSTED_DOMAIN',
     });
+    const capabilities = await t.app.inject({
+      method: 'POST',
+      url: '/v1/accountcapabilities:batchGet',
+      headers: {
+        authorization: `Bearer ${profile.json.access_token}`,
+        'content-type': 'application/x-www-form-urlencoded',
+        'x-http-method-override': 'GET',
+      },
+      payload: 'names=accountcapabilities%2Fhaytqlldmfya&names=accountcapabilities%2Fguydolldmfya',
+    });
+    expect(capabilities.statusCode).toBe(200);
+    expect(capabilities.json()).toEqual({
+      accountCapabilities: [
+        { name: 'accountcapabilities/haytqlldmfya', booleanValue: true },
+        { name: 'accountcapabilities/guydolldmfya', booleanValue: false },
+      ],
+    });
+    expect(
+      (await t.app.inject({ method: 'POST', url: '/v1/accountcapabilities:batchGet' })).statusCode,
+    ).toBe(401);
     // Chromium's GaiaOAuthClient sends the token to user info as "OAuth <token>".
     const chromium = await t.app.inject({
       method: 'GET',
