@@ -52,3 +52,11 @@ Dotychczas strony WebUI brały tokeny z `IdentityManager` (konto Gaia przez `nex
   Niepotwierdzony adres zakłada nowe konto, ale nie przejmuje istniejącego z tym adresem.
 - Kompilacje dla właściciela wskazują przedsionek (`build/args/staging.gni`) do czasu wdrożenia
   endpointów OIDC Nexus One na produkcji Nexusa.
+
+## Uzupełnienie 1.10.2026 — Sync po ponownym uruchomieniu
+- Chromium 154 na desktopie trzyma konto Nexus jako „zalogowane, bez zgody Sync” i synchronizuje
+  w trybie transportu (dane konta, nie „funkcja Sync”); `SetPrimaryAccount(kSync)` nie zmienia
+  tego stanu. Wiersz stanu nowej karty i testy E2E patrzą więc na stan transportu.
+- Po starcie przeglądarka pobiera dane konta z `/oauth2/v1/userinfo` z nagłówkiem
+  `Authorization: OAuth <token>` (`GaiaOAuthClient`), nie `Bearer`. Nexus One Account przyjmuje oba
+  schematy; bez tego Sync przywróconego profilu stał w „Initializing” (wykryte w maszynie Windows).
