@@ -332,3 +332,18 @@ describe('assistant history', () => {
     expect(element.error).toBeDefined();
   });
 });
+
+describe('assistant history in an incognito window', () => {
+  it('offers no history and never continues a kept conversation', async () => {
+    bridge.config.incognito = true;
+    const element = app(() => json([]));
+    await until(() => element.config !== undefined);
+    await settle(element);
+    expect([...element.querySelectorAll('nx-button')].map((b) => textOf(b).trim())).not.toContain(
+      'History',
+    );
+    await element.openConversation('old');
+    expect(requests).toEqual([]);
+    expect(element.incognito).toBe(true);
+  });
+});
