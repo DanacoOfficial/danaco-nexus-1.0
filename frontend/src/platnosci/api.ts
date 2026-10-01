@@ -441,9 +441,6 @@ export function opisOkresu(okres: string): string {
   return "";
 }
 
-/** Kod planu, którego miesięczny zakres pracy jest punktem odniesienia krotności. */
-export const KOD_PLANU_JEDNOSTKI = "osobisty";
-
 /** Zakres pracy planu jako obietnica, bez jednostek rozliczeniowych.
  *
  * Plan Osobisty (`jednostka`) jest punktem odniesienia: plan z jego wielokrotnością zakresu
