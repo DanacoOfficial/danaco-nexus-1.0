@@ -182,5 +182,9 @@ F4 Nexus Account (NestJS) równolegle z kompilacją Chromium; F1 dokumenty resea
   (aktywny tylko z kluczem Google API), wersja 154.0.8037.1002.
 - Repozytorium apt podpisane kluczem pakietów (`deploy/publish-packages.sh`, serwer aktualizacji
   `/repo/`); instrukcja dla właściciela `docs/instalacja-wlasciciel.md`.
-- Na żywo (przedsionek, `nexus-staging-smoke.py`) 19/19: OIDC, rozmowa z kontekstem strony + SSE,
-  incognito (utworzenie, skasowanie), chmura (lista, wysłanie pliku), link z edycją.
+- Na żywo (przedsionek, `nexus-staging-smoke.py`) 20/20: OIDC, rozmowa z kontekstem strony + SSE,
+  kalendarz, incognito (utworzenie, skasowanie), chmura (lista, wysłanie pliku), link z edycją.
+- Serwer aktualizacji produkcji odpowiada z podpisem CUP kluczem 2; `nexus-account` przyjmuje
+  ID tokeny klientów `nexus-one-desktop` i `nexus-one-android` (przygotowanie pod Androida).
+- Budowa Windows przerwana raz przez moją zmianę tekstów w trakcie budowy (nagłówek tekstów
+  wyprzedził zasoby GRIT) — przebudowa po kolei: Linux test → Windows → Linux wydanie.
