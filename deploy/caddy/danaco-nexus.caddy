@@ -250,7 +250,7 @@ api.danaco-nexus.pl {
 	import danaco-nexus-bez-indeksu
 	# Tak samo jak domena główna: odpowiedzi JSON integracji potrafią mieć setki kilobajtów,
 	# a strumień zdarzeń zadań i tak idzie bez buforowania (flush_interval -1).
-	@kompresja not path /nexus-one/*
+	@kompresja not path /nexus-one/* /nexus-one2/*
 	encode @kompresja zstd gzip
 	request_body {
 		max_size 2GB
@@ -265,6 +265,8 @@ api.danaco-nexus.pl {
 	}
 	# Usługi Nexus One: Sync (127.0.0.1:8960) i serwer aktualizacji (127.0.0.1:8961), przed przekierowaniem 301.
 	import danaco-nexus-one 127.0.0.1:8960 127.0.0.1:8961
+	# Drugi tor Nexus One (produkcja): fasada konta 8990, Sync 8991, aktualizacje 8992.
+	import danaco-nexus-one2 127.0.0.1:8990 127.0.0.1:8991 127.0.0.1:8992
 	# Samo API (integracje, automatyzacje); interfejs i PWA działają pod domeną główną.
 	@api path /api/*
 	handle @api {
