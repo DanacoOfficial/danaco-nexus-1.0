@@ -158,8 +158,8 @@ IN_PROC_BROWSER_TEST_F(NexusBrowserTest, VersionPageNamesNexusOne) {
 
 // The new tab's cards open their modules in the side panel.
 IN_PROC_BROWSER_TEST_F(NexusBrowserTest, NewTabOpensSidePanelModules) {
-  ASSERT_TRUE(ui_test_utils::NavigateToURL(browser(),
-                                           GURL("chrome://nexus-newtab/")));
+  ASSERT_TRUE(
+      ui_test_utils::NavigateToURL(browser(), GURL("chrome://nexus-newtab/")));
   content::WebContents* page =
       browser()->tab_strip_model()->GetActiveWebContents();
   base::Value answer =
