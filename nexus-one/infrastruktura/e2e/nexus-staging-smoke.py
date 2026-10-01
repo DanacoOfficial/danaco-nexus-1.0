@@ -237,8 +237,33 @@ def main():
             names = sorted(set(events))
             check("SSE run events", "run.completed" in events and top_level > 0, f"events={names} answer={text.strip()[:80]!r}")
 
-    status, _, listing = call("GET", "/api/cloud/lista?path=%2F", headers={**bearer, "authorization": f"Bearer {api['access_token']}"})
-    print(f"   /api/cloud/lista: HTTP {status} (staging without Nextcloud answers 502)")
+    # Incognito conversation (ADR-0043): created, then deleted at once.
+    status, _, secret = call("POST", "/api/conversations", {"incognito": True}, bearer)
+    check("incognito conversation", status in (200, 201) and (secret or {}).get("incognito") is True, f"HTTP {status}")
+    if status in (200, 201):
+        status, _, _ = call("DELETE", f"/api/conversations/{secret['id']}", headers=bearer)
+        gone, _, _ = call("GET", f"/api/conversations/{secret['id']}", headers=bearer)
+        check("incognito conversation deleted", status == 200 and gone == 404, f"DELETE {status}, GET {gone}")
+
+    # Cloud: list, a file, a link with editing (external sharing like OneDrive, ADR-0041).
+    status, _, listing = call("GET", "/api/cloud/lista?path=%2F", headers=bearer)
+    check("cloud listing", status == 200, f"HTTP {status}")
+    if status == 200:
+        name = f"nexus-one-smoke-{secrets.token_hex(4)}.txt"
+        put = urllib.request.Request(
+            f"{issuer}/api/cloud/plik?" + urllib.parse.urlencode({"path": f"/{name}"}),
+            data=b"Nexus One smoke", method="PUT", headers={**bearer, "content-type": "text/plain"},
+        )
+        try:
+            put_status = opener.open(put, timeout=60).status
+        except urllib.error.HTTPError as error:
+            put_status = error.code
+        check("cloud upload", put_status == 200, f"HTTP {put_status}")
+        status, _, share = call("POST", "/api/cloud/udostepnienia", {"path": f"/{name}", "allow_edit": True}, bearer)
+        check("link with editing", status in (200, 201) and (share or {}).get("edycja") is True, f"HTTP {status} {sorted((share or {}).keys())}")
+        if status in (200, 201):
+            call("DELETE", f"/api/cloud/udostepnienia/{share['id']}", headers=bearer)
+        call("POST", "/api/cloud/usun", {"paths": [f"/{name}"]}, bearer)
     finish(results)
 
 
