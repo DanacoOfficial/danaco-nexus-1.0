@@ -31,6 +31,14 @@ sudo apt update && sudo apt install nexus-one
 
 Odcisk klucza: `EE73 FA3A 7192 C7F1 E313  E439 267B 5DB6 40D4 B44E`.
 
+## Linux (Fedora, RHEL, openSUSE)
+Repozytorium dnf/yum, pakiety i indeks podpisane tym samym kluczem:
+
+```bash
+sudo curl -fsSL -o /etc/yum.repos.d/nexus-one.repo https://api.danaco-nexus.pl/nexus-one2/update/repo/nexus-one.repo
+sudo dnf install nexus-one
+```
+
 ## Czego jeszcze nie ma
 macOS (BLOCKERS B-09), Android (B-10), podpis instalatora Windows (B-05), Google Safe Browsing
 wymaga klucza Google w konfiguracji budowy.
