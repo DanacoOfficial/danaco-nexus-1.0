@@ -12,7 +12,10 @@
    - panel „Nexus Cloud” to Twoje pliki Nexusa (przeglądanie, wysyłanie, edycja plików
      tekstowych, udostępnianie linkiem — także z prawem edycji, hasłem i datą wygaśnięcia),
    - zakładki, hasła i historia synchronizują się między przeglądarkami zalogowanymi tym kontem,
-   - „Incognito” przy polu rozmowy: rozmowa nie zapisuje się w historii Nexusa.
+   - „Incognito” przy polu rozmowy: rozmowa nie zapisuje się w historii Nexusa (w oknie
+     incognito przeglądarki zawsze),
+   - nowa karta pokazuje „Dziś w kalendarzu” (kalendarz konta Nexus) i „Ostatnie w Cloud”,
+     a tryb „Szukaj w plikach” przeszukuje Twoje pliki.
 4. Ustawienia Nexus (ikona koła zębatego na pasku modułów): strona lewa/prawa paska modułów
    i panelu, ukrywanie paska, zwijanie rozmowy na nowej karcie, ochrona przed niebezpiecznymi
    stronami, przeglądarka domyślna, motyw ciemny, konto i wylogowanie.
