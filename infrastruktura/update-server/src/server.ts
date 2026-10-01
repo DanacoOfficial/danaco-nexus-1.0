@@ -1,12 +1,14 @@
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
 import { CupSigner, parseCup2Key } from './cup.js';
 import { buildResponse, type Release, SAFE_JSON_PREFIX, updateRequestSchema } from './omaha.js';
+import type { ThreatListFile } from './threats.js';
 
 /**
  * HTTP front of the update server:
  *   POST /service/update2/json  Omaha 4 update check, CUP-signed (X-Cup-Server-Proof + ETag)
  *   POST /cr/report             updater crash report intake (stored by `sink`)
  *   POST /log/                  updater event log intake (stored by `sink`)
+ *   GET  /protection/hosts.txt  open threat list for the browser's protection (ADR-0044)
  *   GET  /healthz               liveness
  * Errors are RFC 9457 problem documents.
  */
@@ -24,6 +26,8 @@ export interface ServerOptions {
   signer: CupSigner;
   sink: IntakeSink;
   serverName: string;
+  /** Current threat list; undefined until the first build. */
+  threatList?: () => ThreatListFile | undefined;
   now?: () => Date;
   log?: (entry: Record<string, unknown>) => void;
 }
@@ -130,6 +134,22 @@ export function createHandler(options: ServerOptions) {
       if (req.method === 'GET' && url.pathname === '/healthz') {
         res.writeHead(200, { 'content-type': 'text/plain' });
         res.end('ok');
+        return;
+      }
+      if (req.method === 'GET' && url.pathname === '/protection/hosts.txt') {
+        const list = options.threatList?.();
+        if (!list) throw new HttpError(503, 'Service Unavailable', 'No threat list yet');
+        if (req.headers['if-none-match'] === list.etag) {
+          res.writeHead(304, { etag: list.etag });
+          res.end();
+          return;
+        }
+        res.writeHead(200, {
+          'content-type': 'text/plain; charset=utf-8',
+          'cache-control': 'public, max-age=3600',
+          etag: list.etag,
+        });
+        res.end(list.body);
         return;
       }
       if (req.method !== 'POST') throw new HttpError(405, 'Method Not Allowed');

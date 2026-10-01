@@ -184,9 +184,12 @@ services:
       RELEASES_FILE: /keys/releases.json
       INTAKE_DIR: /intake
       SERVER_NAME: local
+      # Built by `node dist/update-threats.js` in the container (ADR-0044).
+      THREAT_LIST_FILE: /threats/hosts.txt
     volumes:
       - ../update-server/dev-keys:/keys:ro
       - intake:/intake
+      - threats:/threats
     ports:
       - '127.0.0.1:47304:8080'
 
@@ -213,3 +216,4 @@ volumes:
   minio:
   ollama:
   intake:
+  threats:
