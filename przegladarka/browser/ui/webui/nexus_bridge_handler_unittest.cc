@@ -36,6 +36,13 @@ class FakeDelegate : public NexusBridgeDelegate {
     return signed_in ? "ala@example.com" : "";
   }
   std::string SyncStatus() override { return signed_in ? "active" : "off"; }
+  bool OpenPanel(std::string_view module) override {
+    if (module != "cloud") {
+      return false;
+    }
+    panels.emplace_back(module);
+    return true;
+  }
   void GetAccessToken(const std::string& scope,
                       const std::string& rejected_token,
                       TokenCallback callback) override {
@@ -116,6 +123,7 @@ class FakeDelegate : public NexusBridgeDelegate {
   bool google_on = false;
 
   std::vector<std::string> rejected_tokens;
+  std::vector<std::string> panels;
   size_t threat_hosts = 0;
   base::Time threat_updated;
   bool side_panel_right = true;
@@ -205,6 +213,11 @@ TEST_F(NexusBridgeHandlerTest, ReportsServiceConfigWithSignInState) {
             "ala@example.com");
   EXPECT_EQ(*signed_in.arg3()->GetDict().FindString("organization"), "");
   EXPECT_EQ(Send("getSyncStatus").arg3()->GetString(), "active");
+  EXPECT_TRUE(Succeeded(Send("openPanel", base::ListValue().Append("cloud"))));
+  EXPECT_FALSE(
+      Succeeded(Send("openPanel", base::ListValue().Append("settings"))));
+  EXPECT_FALSE(Succeeded(Send("openPanel")));
+  EXPECT_EQ(delegate_->panels, std::vector<std::string>{"cloud"});
   prefs_.SetString(kProfileOrganizationPref, "Danaco");
   EXPECT_EQ(
       *Send("getServiceConfig").arg3()->GetDict().FindString("organization"),

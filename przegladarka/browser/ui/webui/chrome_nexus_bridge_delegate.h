@@ -37,6 +37,7 @@ class ChromeNexusBridgeDelegate : public NexusBridgeDelegate {
   bool IsSignedIn() override;
   std::string AccountEmail() override;
   std::string SyncStatus() override;
+  bool OpenPanel(std::string_view module) override;
   void GetAccessToken(const std::string& scope,
                       const std::string& rejected_token,
                       TokenCallback callback) override;

@@ -10,6 +10,7 @@ import {
   type HistoryEntry,
   type PageContent,
   type ProfileKind,
+  type PanelModule,
   type ProtectionState,
   type ServiceConfig,
   type SyncStatus,
@@ -189,6 +190,10 @@ export class FakeBridge implements BrowserBridge {
   });
   syncStatus: SyncStatus = 'active';
   getSyncStatus = vi.fn(async () => this.syncStatus);
+  panels: PanelModule[] = [];
+  openPanel = vi.fn(async (module: PanelModule) => {
+    this.panels.push(module);
+  });
 }
 
 export function install(bridge = new FakeBridge()): FakeBridge {

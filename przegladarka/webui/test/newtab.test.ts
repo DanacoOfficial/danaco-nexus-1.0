@@ -115,6 +115,48 @@ describe('new tab page', () => {
     expect(bridge.openedWorkspaces).toEqual(['w1']);
   });
 
+  it('opens modules from the card headers and saves the window as a workspace', async () => {
+    bridge.workspaces = [{ id: 'w1', name: 'Work', updatedAt: '', tabs: [] }];
+    bridge.collections = [
+      {
+        id: 'c1',
+        name: 'Travel',
+        items: [
+          { id: 'i', kind: 'page', title: 'x', url: 'https://x.example/', text: '', createdAt: '' },
+        ],
+      },
+    ];
+    cloud = () => json({ path: '/', folder: null, entries: [FILE] });
+    calendar = () =>
+      json({
+        wydarzenia: [
+          {
+            tytul: 'Spotkanie',
+            poczatek: '2026-10-01T14:00:00+02:00',
+            koniec: '2026-10-01T15:00:00+02:00',
+            miejsce: null,
+          },
+        ],
+        pozostale_dzis: 0,
+      });
+    const element = page();
+    element.now = () => new Date(2026, 9, 1, 11, 5);
+    await until(() => element.querySelectorAll('.card__link').length === 4);
+    const link = (heading: string) =>
+      element.querySelector<HTMLElement>(`#${heading} + .card__link`)!;
+    click(link('newtab-calendar'));
+    click(link('newtab-recent'));
+    click(link('newtab-collections'));
+    await until(() => bridge.panels.length === 2);
+    expect(bridge.opened).toEqual(['https://nexus.test/m/kalendarz']);
+    expect(bridge.panels).toEqual(['cloud', 'collections']);
+    expect(textOf(link('newtab-workspaces')).trim()).toBe('New');
+    click(link('newtab-workspaces'));
+    await until(() => element.workspaces?.length === 2);
+    expect(bridge.saveWorkspace).toHaveBeenCalledWith(expect.stringMatching(/^Tabs of /));
+    expect(textOf(element)).toContain('Tabs of');
+  });
+
   it('holds incognito conversations and deletes them when a new one starts', async () => {
     const element = page(nexusApi([['Hi'], ['Again']]));
     await until(() => element.config !== undefined);

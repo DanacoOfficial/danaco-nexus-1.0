@@ -543,6 +543,18 @@
       <message name="IDS_NEXUS_NEWTAB_CLOUD_QUOTA" desc="New tab status: used and total Nexus Cloud storage; $1 used, $2 total.">
         Cloud <ph name="VALUE_1">$1<ex>example</ex></ph> / <ph name="VALUE_2">$2<ex>example</ex></ph>
       </message>
+      <message name="IDS_NEXUS_NEWTAB_CARD_OPEN" desc="Link in the header of a new tab card that opens the module (Cloud, calendar).">
+        Open
+      </message>
+      <message name="IDS_NEXUS_NEWTAB_CARD_ALL" desc="Link in the header of the collections card that opens all collections.">
+        All
+      </message>
+      <message name="IDS_NEXUS_NEWTAB_CARD_NEW" desc="Link in the header of the workspaces card that saves the window&#x27;s tabs as a new workspace.">
+        New
+      </message>
+      <message name="IDS_NEXUS_NEWTAB_WORKSPACE_NAME" desc="Name of a workspace saved from the new tab; $1 is the date and time.">
+        Tabs of <ph name="VALUE_1">$1<ex>example</ex></ph>
+      </message>
       <message name="IDS_NEXUS_SETTINGS_MANAGED_BY" desc="Shows the organisation whose policies apply to the profile; $1 is its name.">
         Managed by <ph name="VALUE_1">$1<ex>example</ex></ph>
       </message>

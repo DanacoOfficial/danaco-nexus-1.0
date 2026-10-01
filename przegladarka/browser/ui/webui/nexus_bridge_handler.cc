@@ -84,6 +84,7 @@ void NexusBridgeHandler::RegisterMessages() {
   add("readDownload", &NexusBridgeHandler::HandleReadDownload);
   add("getProfileKind", &NexusBridgeHandler::HandleGetProfileKind);
   add("getSyncStatus", &NexusBridgeHandler::HandleGetSyncStatus);
+  add("openPanel", &NexusBridgeHandler::HandleOpenPanel);
   add("setProfileKind", &NexusBridgeHandler::HandleSetProfileKind);
   add("listCollections", &NexusBridgeHandler::HandleListCollections);
   add("createCollection", &NexusBridgeHandler::HandleCreateCollection);
@@ -342,6 +343,15 @@ void NexusBridgeHandler::OnDefaultBrowser(base::Value callback_id,
 
 void NexusBridgeHandler::HandleGetSyncStatus(const base::ListValue& args) {
   Resolve(args[0], base::Value(delegate_->SyncStatus()));
+}
+
+void NexusBridgeHandler::HandleOpenPanel(const base::ListValue& args) {
+  const std::string* module = StringArg(args, 1);
+  if (!module || !delegate_->OpenPanel(*module)) {
+    Reject(args[0], "invalid_request", "No such panel");
+    return;
+  }
+  Resolve(args[0], base::Value());
 }
 
 void NexusBridgeHandler::HandleGetProfileKind(const base::ListValue& args) {
