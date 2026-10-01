@@ -252,6 +252,12 @@ F4 Nexus Account (NestJS) równolegle z kompilacją Chromium; F1 dokumenty resea
 - `feat/open-tabs`: panel asystenta jak na makiecie (nagłówek ze znakiem, odpowiedzi w kartach,
   pole „Napisz do Nexusa…” na dole) — podgląd `logs/preview-panel-mock.png`; WebUI 97/97,
   98,7% / 96,2%. Poprawka `export-patches.sh` w tej samej gałęzi.
+- Gałąź `feat/omnibox-ask` (z `feat/open-tabs`): pasek adresu z makiety — „Zapytaj Nexus, szukaj
+  w … albo wpisz adres” i wiersz „@nexus – Zapytaj Nexus” pod podpowiedziami (łatka 190, test
+  `OmniboxOffersToAskNexus`). `syntax-check.py` nie sprawdzał dotąd łatek: `git apply` w `out/`
+  (wewnątrz repozytorium Chromium) po cichu pomijał ścieżki i kompilował niezmienione kopie —
+  teraz `patch -p1` i błąd, gdy kopia się nie zmieniła. Łatki 090/160/170 i tak przeszły
+  prawdziwą kompilację przy scaleniu (12:06).
 - Sync dwóch przeglądarek na przedsionku (1002 Linux): po zalogowaniu `/oauth/authorize` daje 404
   (strona błędu Nexusa) — do wyjaśnienia; o 11:58 to samo logowanie z Windows przeszło.
 
