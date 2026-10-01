@@ -207,3 +207,8 @@ F4 Nexus Account (NestJS) równolegle z kompilacją Chromium; F1 dokumenty resea
 - Semgrep (`p/default`, `p/c`, `p/typescript`) na nakładce z nowym kodem: 0 znalezisk.
 - Pasek adresu: `@nexus <pytanie>` pyta asystenta Nexusa (ADR-0049, łatka 170, `?ask=` nowej
   karty) — w gałęzi `feat/profile-policy`, do zbudowania i sprawdzenia razem z ADR-0048.
+- Luka znaleziona 1.10: automatyczne aktualizacje Windows nie działają — instalator `mini_installer`
+  nie instaluje Nexus One Updatera, a `releases.json` serwera aktualizacji produkcji jest pusty.
+  Plan: cel `updater` dla `win-x64` (UpdaterSetup z tagiem aplikacji Nexus One), instalator
+  przeglądarki jako pakiet „full” w `/repo/windows/` i wpis w `releases.json` (appid z łatki 080),
+  sprawdzenie w maszynie: instalacja przez UpdaterSetup i aktualizacja 1003 → 1004.
