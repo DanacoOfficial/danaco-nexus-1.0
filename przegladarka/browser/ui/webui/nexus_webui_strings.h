@@ -91,6 +91,8 @@ inline constexpr webui::LocalizedString kNexusWebUIStrings[] = {
     {"newtabSuggestCompare", IDS_NEXUS_NEWTAB_SUGGEST_COMPARE},
     {"newtabSuggestPlan", IDS_NEXUS_NEWTAB_SUGGEST_PLAN},
     {"newtabNoOpenTabs", IDS_NEXUS_NEWTAB_NO_OPEN_TABS},
+    {"newtabCollectionPages", IDS_NEXUS_NEWTAB_COLLECTION_PAGES},
+    {"newtabCollectionNotes", IDS_NEXUS_NEWTAB_COLLECTION_NOTES},
     {"newtabConversation", IDS_NEXUS_NEWTAB_CONVERSATION},
     {"newtabCollapse", IDS_NEXUS_NEWTAB_COLLAPSE},
     {"newtabExpand", IDS_NEXUS_NEWTAB_EXPAND},
