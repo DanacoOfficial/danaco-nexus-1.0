@@ -215,6 +215,13 @@ zaliczone; kontrola sprawia, że zawężenie przebiegu jest widoczne i zatrzymuj
 Testy z `skipif` (brak programu, katalogu, bwrap) liczą się jako pominięte i są widoczne w wierszu
 podsumowania; dopisanie testu do wykazu odznaczeń wymaga zmiany `zbuduj.sh`, czyli przeglądu.
 
+**Tylko testy dotknięte zmianą.** Bramka uruchamia pytest z `pytest-testmon`: baza powiązań test ↔ kod
+(`.testmondata` przy blokadzie bramki, `.logs/` repozytorium) przechodzi między budowami, a przebieg
+obejmuje wyłącznie testy, których kod albo zależności się zmieniły (brak dotkniętych testów = krok
+zielony). Testy interfejsu idą z `vitest --changed <commit wydania produkcyjnego>`. Pełny przebieg:
+pierwsza budowa (bez bazy), `NEXUS_BRAMKA_PELNA=1` albo środowisko bez `pytest-testmon`; kontrola
+liczby testów dotyczy przebiegu pełnego.
+
 **Czas.** Cel właściciela (1.10.2026): testy, bramka i wydanie w około minutę. Bramka używa
 `pytest-xdist` (extra `test` w `backend/pyproject.toml` i `uv.lock`) z liczbą procesów równą liczbie
 rdzeni minus 8 (na serwerze 32 rdzenie → 24 procesy) i podziałem `--dist loadgroup`: testy dzielą się
