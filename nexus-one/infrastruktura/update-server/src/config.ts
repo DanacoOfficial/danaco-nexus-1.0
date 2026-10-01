@@ -15,6 +15,8 @@ export const envSchema = z.object({
   RELEASES_FILE: z.string().min(1),
   /** Directory where crash reports and event logs are written. */
   INTAKE_DIR: z.string().min(1),
+  /** Threat list served at /protection/hosts.txt, rebuilt daily by update-threats (ADR-0044). */
+  THREAT_LIST_FILE: z.string().min(1).optional(),
 });
 
 export type Env = z.infer<typeof envSchema>;

@@ -3,6 +3,7 @@ import { envSchema, loadReleases, parseCupKeys } from './config.js';
 import { fileSink } from './intake.js';
 import type { Release } from './omaha.js';
 import { createUpdateServer } from './server.js';
+import { threatListReader } from './threats.js';
 
 const log = (entry: Record<string, unknown>) =>
   process.stdout.write(`${JSON.stringify({ time: new Date().toISOString(), ...entry })}\n`);
@@ -24,6 +25,7 @@ const server = createUpdateServer({
   signer: new CupSigner(parseCupKeys(env.CUP_KEYS)),
   sink: fileSink(env.INTAKE_DIR),
   serverName: env.SERVER_NAME,
+  ...(env.THREAT_LIST_FILE ? { threatList: threatListReader(env.THREAT_LIST_FILE) } : {}),
   log,
 });
 server.listen(env.PORT, env.HOST, () => log({ msg: 'listening', port: env.PORT }));
