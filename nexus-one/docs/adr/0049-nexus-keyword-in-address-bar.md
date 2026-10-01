@@ -28,6 +28,7 @@ Nexus One nie chce (ADR-0010).
   w <wyszukiwarka> albo wpisz adres” (`IDS_NEXUS_OMNIBOX_PLACEHOLDER`, `omnibox_placeholder_util.cc`),
   bo Enter nadal szuka w domyślnej wyszukiwarce.
 - Do każdego wpisanego pytania (nie adresu, nie `@…`, nie pole wyszukiwania nowej karty upstream)
-  `FeaturedSearchProvider` dodaje wiersz „@nexus – Zapytaj Nexus” z trafnością 450 — pod domyślnym
+  `FeaturedSearchProvider` dodaje wiersz „<pytanie> – Zapytaj Nexus” (typ wyszukiwania ze słowem
+  kluczowym `@nexus`, opis z `IDS_AUTOCOMPLETE_ASK_DESCRIPTION`) z trafnością 450 — pod domyślnym
   wyszukiwaniem i historią, nigdy domyślny. Bez nowego typu dostawcy (`AutocompleteProvider::Type`
   i metryki bez zmian).
