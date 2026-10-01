@@ -231,3 +231,5 @@ F4 Nexus Account (NestJS) równolegle z kompilacją Chromium; F1 dokumenty resea
   i udostępnianie — dodane: nowy folder, zmiana nazwy, kosz (usuwanie, przywracanie), wersje pliku.
   WebUI 87/87, 98,7% / 95,8%.
 - Cloud: także przenoszenie i ulubione; na żywo 28/28 (wersje, zmiana nazwy, kosz). WebUI 90/90.
+- Cloud: „Dysk na komputerze” (WebDAV urządzenia, `POST /api/nexus-one/chmura/dostep`), folder jako ZIP;
+  na żywo 29/29. WebUI 93/93, 98,7% / 95,9%. Gałąź `feat/profile-policy`: 33 commity do scalenia po wydaniu Linuksa 1002.
