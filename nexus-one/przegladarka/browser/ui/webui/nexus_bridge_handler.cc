@@ -9,12 +9,13 @@
 #include "base/base64.h"
 #include "base/functional/bind.h"
 #include "base/i18n/time_formatting.h"
-#include "base/strings/utf_string_conversions.h"
 #include "base/strings/string_util.h"
+#include "base/strings/utf_string_conversions.h"
 #include "components/prefs/pref_service.h"
 #include "nexus/browser/collections/collections_store.h"
 #include "nexus/browser/profiles/profile_kind.h"
 #include "nexus/browser/ui/color/nexus_theme_prefs.h"
+#include "nexus/browser/ui/layout/nexus_layout_prefs.h"
 #include "nexus/browser/workspaces/workspaces_store.h"
 
 namespace nexus {
@@ -69,9 +70,13 @@ void NexusBridgeHandler::RegisterMessages() {
   add("startSignIn", &NexusBridgeHandler::HandleStartSignIn);
   add("getDarkVariant", &NexusBridgeHandler::HandleGetDarkVariant);
   add("setDarkVariant", &NexusBridgeHandler::HandleSetDarkVariant);
+  add("getLayout", &NexusBridgeHandler::HandleGetLayout);
+  add("setLayout", &NexusBridgeHandler::HandleSetLayout);
+  add("getDefaultBrowser", &NexusBridgeHandler::HandleGetDefaultBrowser);
+  add("makeDefaultBrowser", &NexusBridgeHandler::HandleMakeDefaultBrowser);
   add("listDownloads", &NexusBridgeHandler::HandleListDownloads);
   add("readDownload", &NexusBridgeHandler::HandleReadDownload);
-  add("getProfileKind",&NexusBridgeHandler::HandleGetProfileKind);
+  add("getProfileKind", &NexusBridgeHandler::HandleGetProfileKind);
   add("setProfileKind", &NexusBridgeHandler::HandleSetProfileKind);
   add("listCollections", &NexusBridgeHandler::HandleListCollections);
   add("createCollection", &NexusBridgeHandler::HandleCreateCollection);
@@ -187,12 +192,14 @@ void NexusBridgeHandler::HandleStartSignIn(const base::ListValue& args) {
 }
 
 void NexusBridgeHandler::HandleGetDarkVariant(const base::ListValue& args) {
-  Resolve(args[0], base::Value(DarkVariantToString(
-                       ReadDarkVariant(delegate_->Prefs()))));
+  Resolve(
+      args[0],
+      base::Value(DarkVariantToString(ReadDarkVariant(delegate_->Prefs()))));
 }
 
 void NexusBridgeHandler::HandleSetDarkVariant(const base::ListValue& args) {
-  const std::string* variant = args.size() > 1 ? args[1].GetIfString() : nullptr;
+  const std::string* variant =
+      args.size() > 1 ? args[1].GetIfString() : nullptr;
   if (!variant || !WriteDarkVariant(delegate_->Prefs(), *variant)) {
     Reject(args[0], "invalid_request", "Unknown dark theme variant");
     return;
@@ -200,9 +207,65 @@ void NexusBridgeHandler::HandleSetDarkVariant(const base::ListValue& args) {
   Resolve(args[0], base::Value(*variant));
 }
 
+base::DictValue NexusBridgeHandler::Layout() {
+  base::DictValue layout;
+  layout.Set("sidePanelRight", delegate_->IsSidePanelOnRight());
+  layout.Set("railVisible", delegate_->Prefs().GetBoolean(kRailVisiblePref));
+  layout.Set("conversationCollapsed",
+             delegate_->Prefs().GetBoolean(kConversationCollapsedPref));
+  return layout;
+}
+
+void NexusBridgeHandler::HandleGetLayout(const base::ListValue& args) {
+  Resolve(args[0], base::Value(Layout()));
+}
+
+// Applies the fields present in the dictionary; others keep their value.
+void NexusBridgeHandler::HandleSetLayout(const base::ListValue& args) {
+  const base::DictValue* changes =
+      args.size() > 1 ? args[1].GetIfDict() : nullptr;
+  if (!changes) {
+    Reject(args[0], "invalid_request", "Expected a layout object");
+    return;
+  }
+  if (std::optional<bool> right = changes->FindBool("sidePanelRight")) {
+    delegate_->SetSidePanelOnRight(*right);
+  }
+  if (std::optional<bool> visible = changes->FindBool("railVisible")) {
+    delegate_->Prefs().SetBoolean(kRailVisiblePref, *visible);
+  }
+  if (std::optional<bool> collapsed =
+          changes->FindBool("conversationCollapsed")) {
+    delegate_->Prefs().SetBoolean(kConversationCollapsedPref, *collapsed);
+  }
+  Resolve(args[0], base::Value(Layout()));
+}
+
+void NexusBridgeHandler::HandleGetDefaultBrowser(const base::ListValue& args) {
+  delegate_->GetDefaultBrowserState(
+      base::BindOnce(&NexusBridgeHandler::OnDefaultBrowser,
+                     weak_factory_.GetWeakPtr(), args[0].Clone()));
+}
+
+void NexusBridgeHandler::HandleMakeDefaultBrowser(const base::ListValue& args) {
+  delegate_->MakeDefaultBrowser(
+      base::BindOnce(&NexusBridgeHandler::OnDefaultBrowser,
+                     weak_factory_.GetWeakPtr(), args[0].Clone()));
+}
+
+void NexusBridgeHandler::OnDefaultBrowser(base::Value callback_id,
+                                          bool is_default,
+                                          bool can_set) {
+  base::DictValue state;
+  state.Set("isDefault", is_default);
+  state.Set("canSet", can_set);
+  Resolve(callback_id, base::Value(std::move(state)));
+}
+
 void NexusBridgeHandler::HandleGetProfileKind(const base::ListValue& args) {
-  Resolve(args[0], base::Value(ProfileKindToString(
-                       ReadProfileKind(delegate_->Prefs()))));
+  Resolve(
+      args[0],
+      base::Value(ProfileKindToString(ReadProfileKind(delegate_->Prefs()))));
 }
 
 void NexusBridgeHandler::HandleSetProfileKind(const base::ListValue& args) {
@@ -230,14 +293,13 @@ void NexusBridgeHandler::HandleListCollections(const base::ListValue& args) {
 
 void NexusBridgeHandler::HandleCreateCollection(const base::ListValue& args) {
   const std::string* name = StringArg(args, 1);
-  ResolveCollection(args[0], name ? delegate_->Collections().Create(*name)
-                                  : std::nullopt);
+  ResolveCollection(
+      args[0], name ? delegate_->Collections().Create(*name) : std::nullopt);
 }
 
 void NexusBridgeHandler::HandleAddToCollection(const base::ListValue& args) {
   const std::string* collection_id = StringArg(args, 1);
-  const base::DictValue* item =
-      args.size() > 2 ? args[2].GetIfDict() : nullptr;
+  const base::DictValue* item = args.size() > 2 ? args[2].GetIfDict() : nullptr;
   const std::string* kind = item ? item->FindString("kind") : nullptr;
   const std::string* title = item ? item->FindString("title") : nullptr;
   const std::string* url = item ? item->FindString("url") : nullptr;
@@ -248,9 +310,9 @@ void NexusBridgeHandler::HandleAddToCollection(const base::ListValue& args) {
     Reject(args[0], "invalid_request", "Malformed item");
     return;
   }
-  ResolveCollection(args[0], delegate_->Collections().AddItem(
-                                 *collection_id, *parsed_kind, *title, *url,
-                                 *text));
+  ResolveCollection(
+      args[0], delegate_->Collections().AddItem(*collection_id, *parsed_kind,
+                                                *title, *url, *text));
 }
 
 void NexusBridgeHandler::HandleRemoveFromCollection(
@@ -321,8 +383,8 @@ void NexusBridgeHandler::HandleQueryHistory(const base::ListValue& args) {
   }
   delegate_->QueryHistory(
       text ? base::UTF8ToUTF16(*text) : std::u16string(), kMaxHistoryEntries,
-      base::BindOnce(&NexusBridgeHandler::OnHistory,
-                     weak_factory_.GetWeakPtr(), args[0].Clone()));
+      base::BindOnce(&NexusBridgeHandler::OnHistory, weak_factory_.GetWeakPtr(),
+                     args[0].Clone()));
 }
 
 void NexusBridgeHandler::OnHistory(base::Value callback_id,
@@ -332,11 +394,11 @@ void NexusBridgeHandler::OnHistory(base::Value callback_id,
     if (list.size() >= kMaxHistoryEntries) {
       break;
     }
-    list.Append(base::DictValue()
-                    .Set("title", entry.title)
-                    .Set("url", entry.url.spec())
-                    .Set("lastVisit",
-                         base::TimeFormatAsIso8601(entry.last_visit)));
+    list.Append(
+        base::DictValue()
+            .Set("title", entry.title)
+            .Set("url", entry.url.spec())
+            .Set("lastVisit", base::TimeFormatAsIso8601(entry.last_visit)));
   }
   Resolve(callback_id, base::Value(std::move(list)));
 }

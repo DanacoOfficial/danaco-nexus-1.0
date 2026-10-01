@@ -1,0 +1,86 @@
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import '@nexus/lit';
+import {
+  defineDefaultBrowserSection,
+  type NexusDefaultBrowserSection,
+} from '../src/pages/settings/default-browser-section.js';
+import {
+  defineLayoutSection,
+  type NexusLayoutSection,
+} from '../src/pages/settings/layout-section.js';
+import { button, click, FakeBridge, install, mount, settle, textOf, until } from './support.js';
+
+defineLayoutSection();
+defineDefaultBrowserSection();
+
+let bridge: FakeBridge;
+
+beforeEach(() => {
+  bridge = install();
+});
+afterEach(() => {
+  document.body.replaceChildren();
+});
+
+function toggle(element: Element, index: number, checked: boolean) {
+  const control = element.querySelectorAll('nx-switch')[index]!;
+  control.dispatchEvent(new CustomEvent('nx-change', { detail: { checked }, bubbles: true }));
+}
+
+describe('window layout', () => {
+  it('moves the module bar and the assistant panel and switches bar and conversation', async () => {
+    const element = mount<NexusLayoutSection>('nexus-layout-section');
+    await until(() => element.layout !== undefined);
+    await settle(element);
+    const [right, left] = element.querySelectorAll<HTMLInputElement>('input[name="side"]');
+    expect(right!.checked).toBe(true);
+    left!.checked = true;
+    left!.dispatchEvent(new Event('change'));
+    await until(() => bridge.layout.sidePanelRight === false);
+    toggle(element, 0, false);
+    await until(() => bridge.layout.railVisible === false);
+    toggle(element, 1, true);
+    await until(() => bridge.layout.conversationCollapsed);
+    expect(element.layout).toEqual({
+      sidePanelRight: false,
+      railVisible: false,
+      conversationCollapsed: true,
+    });
+  });
+
+  it('reports failures to read or store the layout', async () => {
+    bridge.getLayout.mockRejectedValueOnce(new Error('prefs'));
+    const element = mount<NexusLayoutSection>('nexus-layout-section');
+    await until(() => element.failed);
+    await settle(element);
+    expect(textOf(element)).toContain('Something went wrong');
+    await element.load();
+    bridge.setLayout.mockRejectedValueOnce(new Error('prefs'));
+    await element.change({ railVisible: false });
+    expect(element.failed).toBe(true);
+  });
+});
+
+describe('default browser', () => {
+  it('asks the system to make Nexus One the default browser', async () => {
+    const element = mount<NexusDefaultBrowserSection>('nexus-default-browser-section');
+    await until(() => textOf(element).includes('Make default'));
+    expect(textOf(element)).toContain('open in another browser');
+    click(button(element, 'Make default'));
+    await until(() => textOf(element).includes('is your default browser'));
+    expect(bridge.makeDefaultBrowser).toHaveBeenCalled();
+  });
+
+  it('explains a managed default and reports errors', async () => {
+    bridge.defaultBrowser = { isDefault: false, canSet: false };
+    const element = mount<NexusDefaultBrowserSection>('nexus-default-browser-section');
+    await until(() => textOf(element).includes('manages the default browser'));
+    expect(element.querySelector('nx-button')).toBeNull();
+    document.body.replaceChildren();
+    bridge.getDefaultBrowser.mockRejectedValueOnce(new Error('shell'));
+    const failing = mount<NexusDefaultBrowserSection>('nexus-default-browser-section');
+    await until(() => failing.failed);
+    await settle(failing);
+    expect(textOf(failing)).toContain('Something went wrong');
+  });
+});

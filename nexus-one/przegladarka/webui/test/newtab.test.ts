@@ -123,6 +123,31 @@ describe('new tab page', () => {
     expect(requests[1]!.body).toEqual({ message: 'And in winter?', conversationId: 'c-1' });
   });
 
+  it('collapses, expands and restarts the conversation', async () => {
+    bridge.layout = { ...bridge.layout, conversationCollapsed: true };
+    const element = page(() => answer(['Hi']));
+    await until(() => element.config !== undefined);
+    expect(element.collapsed).toBe(true);
+    element.draft = 'Hello';
+    await element.submit();
+    await settle(element);
+    expect(element.collapsed).toBe(false);
+    expect(element.querySelector('.thread')).not.toBeNull();
+    click(button(element, 'Collapse conversation'));
+    await settle(element);
+    expect(bridge.layout.conversationCollapsed).toBe(true);
+    expect(element.querySelector('.thread')).toBeNull();
+    click(button(element, 'Show conversation (2)'));
+    await settle(element);
+    expect(bridge.layout.conversationCollapsed).toBe(false);
+    click(button(element, 'New conversation'));
+    await settle(element);
+    expect(element.turns).toEqual([]);
+    element.draft = 'Again';
+    await element.submit();
+    expect(requests.at(-1)!.body).toEqual({ message: 'Again' });
+  });
+
   it('stops an answer and reports service errors', async () => {
     let release!: () => void;
     const hold = new Promise<void>((resolve) => (release = resolve));
@@ -198,6 +223,7 @@ describe('new tab page', () => {
     bridge.topSites.mockRejectedValueOnce(new Error('top sites'));
     bridge.listWorkspaces.mockRejectedValueOnce(new Error('prefs'));
     bridge.listCollections.mockRejectedValueOnce(new Error('prefs'));
+    bridge.getLayout.mockRejectedValueOnce(new Error('prefs'));
     const element = page();
     await until(() => element.sites !== undefined);
     expect(element.config).toBeUndefined();

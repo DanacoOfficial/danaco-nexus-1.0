@@ -2,7 +2,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import '@nexus/lit';
 import {
   defineAssistantApp,
-  LOCAL_MODEL_URL,
   type NexusAssistantApp,
 } from '../src/pages/assistant/assistant-app.js';
 import {
@@ -145,45 +144,6 @@ describe('assistant panel', () => {
     expect(textOf(element)).toContain('Cannot reach Nexus services');
   });
 
-  it('works on this device only in local mode', async () => {
-    const element = app((url) => {
-      if (url === `${LOCAL_MODEL_URL}/api/tags`)
-        return json({ models: [{ name: 'qwen2.5:0.5b' }] });
-      if (url === `${LOCAL_MODEL_URL}/api/chat`) {
-        return new Response(
-          '{"message":{"content":"Lokalnie"},"done":false}\n{"done":true,"done_reason":"stop"}\n',
-        );
-      }
-      throw new Error(`unexpected ${url}`);
-    });
-    await settle(element);
-    element.localMode = true;
-    element.draft = 'Hi';
-    await element.send();
-    await settle(element);
-    expect(textOf(element)).toContain('Lokalnie');
-    await element.pageTask('summarize');
-    await settle(element);
-    expect(requests.every((r) => r.url.startsWith(LOCAL_MODEL_URL))).toBe(true);
-    expect(bridge.getAccessToken).not.toHaveBeenCalled();
-    const chat = requests.filter((r) => r.url.endsWith('/api/chat'));
-    expect((chat[1]!.body as { messages: { content: string }[] }).messages[1]!.content).toContain(
-      'We went to Kraków.',
-    );
-  });
-
-  it('explains when no local model runs', async () => {
-    const element = app(() => {
-      throw new TypeError('connection refused');
-    });
-    await settle(element);
-    element.localMode = true;
-    element.draft = 'Hi';
-    await element.send();
-    await settle(element);
-    expect(textOf(element)).toContain('No local model is running');
-  });
-
   it('saves answers as notes', async () => {
     const element = app(() => answer(['# Plan\nVisit Kraków']));
     await settle(element);
@@ -212,9 +172,7 @@ describe('assistant panel', () => {
     await settle(element);
     click(button(element, 'Sign in'));
     expect(bridge.signIns).toBe(1);
-    element.localMode = true;
-    await settle(element);
-    expect(textOf(element)).toContain('Summarise page');
+    expect(textOf(element)).not.toContain('Summarise page');
 
     document.body.replaceChildren();
     bridge.getActivePageContent.mockRejectedValueOnce(

@@ -23,8 +23,6 @@
 <translation id="1536390784834419204">Przetłumacz stronę</translation>
 <translation id="7075940712561313534">Zapisz jako notatkę</translation>
 <translation id="1634832139557374726">Zapisano w Notatkach</translation>
-<translation id="6520348729490712013">Tryb lokalny (tylko to urządzenie)</translation>
-<translation id="541479082025393043">Nie działa żaden model lokalny. Uruchom Ollamę na tym urządzeniu albo wyłącz tryb lokalny.</translation>
 <translation id="5397794290049113714">Ty</translation>
 <translation id="623102964990068844"><ph name="VALUE_1"/> (bieżąca strona)</translation>
 <translation id="5918851125986884102">Zatrzymano.</translation>
@@ -80,6 +78,21 @@
 <translation id="5173052059928802313">Wyjaśnij prostymi słowami</translation>
 <translation id="4442612977616789475">Przetłumacz tekst</translation>
 <translation id="6359295185229592">Rozmowa z Nexus</translation>
+<translation id="8340259079602935818">Zwiń rozmowę</translation>
+<translation id="559446826066439748">Pokaż rozmowę (<ph name="VALUE_1"/>)</translation>
+<translation id="6287023598025162715">Nowa rozmowa</translation>
+<translation id="3775731449023578046">Układ okna</translation>
+<translation id="9180515823987400774">Pasek modułów i panel asystenta</translation>
+<translation id="991638436728790734">Po prawej</translation>
+<translation id="2721051403946727667">Po lewej</translation>
+<translation id="5299106130668218152">Pokazuj pasek modułów</translation>
+<translation id="7611413160957207426">Zwijaj rozmowę na nowej karcie</translation>
+<translation id="2893168226686371498">Przeglądarka domyślna</translation>
+<translation id="7758360399505455253">Nexus One jest Twoją przeglądarką domyślną.</translation>
+<translation id="2555439245772770541">Odnośniki z innych aplikacji otwierają się w innej przeglądarce.</translation>
+<translation id="7136694880210472378">Ustaw jako domyślną</translation>
+<translation id="8816937959716590935">Przeglądarką domyślną zarządza system lub organizacja.</translation>
+<translation id="7350651336608492490">Jedno konto Nexus: Twoja chmura, Twój asystent i synchronizacja na każdym urządzeniu.</translation>
 <translation id="1644574205037202324">Historia</translation>
 <translation id="4880827082731008257">Szukaj w historii</translation>
 <translation id="7350696130202763027">Brak stron w historii.</translation>

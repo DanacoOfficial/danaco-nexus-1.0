@@ -17,6 +17,7 @@
 #include "nexus/browser/collections/collections_store.h"
 #include "nexus/browser/profiles/profile_kind.h"
 #include "nexus/browser/ui/color/nexus_theme_prefs.h"
+#include "nexus/browser/ui/layout/nexus_layout_prefs.h"
 #include "testing/gtest/include/gtest/gtest.h"
 
 namespace nexus {
@@ -33,9 +34,9 @@ class FakeDelegate : public NexusBridgeDelegate {
   void GetAccessToken(const std::string& scope,
                       TokenCallback callback) override {
     scopes.push_back(scope);
-    std::move(callback).Run(signed_in ? std::optional<std::string>("token-" +
-                                                                   scope)
-                                      : std::nullopt);
+    std::move(callback).Run(signed_in
+                                ? std::optional<std::string>("token-" + scope)
+                                : std::nullopt);
   }
   void GetActivePageContent(PageCallback callback) override {
     std::move(callback).Run(page);
@@ -79,6 +80,18 @@ class FakeDelegate : public NexusBridgeDelegate {
     std::move(callback).Run(id == "d1" ? std::optional<std::string>("hi!")
                                        : std::nullopt);
   }
+  bool IsSidePanelOnRight() override { return side_panel_right; }
+  void SetSidePanelOnRight(bool right) override { side_panel_right = right; }
+  void GetDefaultBrowserState(DefaultBrowserCallback callback) override {
+    std::move(callback).Run(is_default_browser, true);
+  }
+  void MakeDefaultBrowser(DefaultBrowserCallback callback) override {
+    is_default_browser = true;
+    std::move(callback).Run(is_default_browser, true);
+  }
+
+  bool side_panel_right = true;
+  bool is_default_browser = false;
 
   std::vector<DownloadEntry> downloads;
   int64_t max_download_bytes = 0;
@@ -113,14 +126,13 @@ class NexusBridgeHandlerTest : public testing::Test {
     RegisterThemeProfilePrefs(prefs_.registry());
     RegisterProfileKindPrefs(prefs_.registry());
     WorkspacesStore::RegisterProfilePrefs(prefs_.registry());
-    auto delegate =
-        std::make_unique<FakeDelegate>(store_, workspaces_, prefs_);
+    RegisterLayoutProfilePrefs(prefs_.registry());
+    auto delegate = std::make_unique<FakeDelegate>(store_, workspaces_, prefs_);
     delegate_ = delegate.get();
     base::DictValue config;
     config.Set("accountOrigin", "https://account.example");
-    web_ui_.AddMessageHandler(
-        std::make_unique<NexusBridgeHandler>(std::move(delegate),
-                                             std::move(config)));
+    web_ui_.AddMessageHandler(std::make_unique<NexusBridgeHandler>(
+        std::move(delegate), std::move(config)));
   }
 
   // Sends `message` with a fresh callback id and returns the answer.
@@ -169,7 +181,8 @@ TEST_F(NexusBridgeHandlerTest, ListsWebTopSitesOnly) {
   delegate_->top_sites.push_back({"Internal", GURL("chrome://settings/"), {}});
   for (size_t i = 0; i < NexusBridgeHandler::kMaxTopSites + 2; ++i) {
     delegate_->top_sites.push_back(
-        {"Site", GURL("https://site" + base::NumberToString(i) + ".example/"),
+        {"Site",
+         GURL("https://site" + base::NumberToString(i) + ".example/"),
          {}});
   }
   const auto& sites = Send("topSites");
@@ -202,8 +215,8 @@ TEST_F(NexusBridgeHandlerTest, SearchesWithTheDefaultEngine) {
 
 TEST_F(NexusBridgeHandlerTest, QueriesAndDeletesHistory) {
   for (size_t i = 0; i < NexusBridgeHandler::kMaxHistoryEntries + 3; ++i) {
-    delegate_->history.push_back({"Page", GURL("https://a.example/"),
-                                  base::Time::UnixEpoch()});
+    delegate_->history.push_back(
+        {"Page", GURL("https://a.example/"), base::Time::UnixEpoch()});
   }
   base::ListValue text;
   text.Append("kraków");
@@ -222,8 +235,8 @@ TEST_F(NexusBridgeHandlerTest, QueriesAndDeletesHistory) {
   EXPECT_EQ(delegate_->history_queries.back(), u"");
 
   base::ListValue long_text;
-  long_text.Append(std::string(NexusBridgeHandler::kMaxHistoryQueryLength + 1,
-                               'x'));
+  long_text.Append(
+      std::string(NexusBridgeHandler::kMaxHistoryQueryLength + 1, 'x'));
   EXPECT_EQ(ErrorCode(Send("queryHistory", std::move(long_text))),
             "invalid_request");
 
@@ -271,16 +284,14 @@ TEST_F(NexusBridgeHandlerTest, SavesOpensRenamesAndDeletesWorkspaces) {
   base::ListValue remove;
   remove.Append(id);
   ASSERT_TRUE(Succeeded(Send("deleteWorkspace", remove.Clone())));
-  EXPECT_EQ(ErrorCode(Send("deleteWorkspace", std::move(remove))),
-            "not_found");
+  EXPECT_EQ(ErrorCode(Send("deleteWorkspace", std::move(remove))), "not_found");
   EXPECT_EQ(ErrorCode(Send("deleteWorkspace")), "not_found");
 }
 
 TEST_F(NexusBridgeHandlerTest, ListsAndReadsDownloads) {
   for (size_t i = 0; i < NexusBridgeHandler::kMaxDownloads + 2; ++i) {
-    delegate_->downloads.push_back(
-        {"d" + base::NumberToString(i + 1), "report.pdf", "application/pdf",
-         3});
+    delegate_->downloads.push_back({"d" + base::NumberToString(i + 1),
+                                    "report.pdf", "application/pdf", 3});
   }
   const auto& listed = Send("listDownloads");
   ASSERT_TRUE(Succeeded(listed));
@@ -347,6 +358,47 @@ TEST_F(NexusBridgeHandlerTest, ReadsAndWritesDarkVariant) {
   const auto& missing = Send("setDarkVariant");
   EXPECT_FALSE(Succeeded(missing));
   EXPECT_EQ(prefs_.GetString(kDarkVariantPref), "amoled");
+}
+
+TEST_F(NexusBridgeHandlerTest, ReadsAndWritesTheWindowLayout) {
+  const auto& initial = Send("getLayout");
+  ASSERT_TRUE(Succeeded(initial));
+  const base::DictValue& layout = initial.arg3()->GetDict();
+  EXPECT_EQ(layout.FindBool("sidePanelRight"), true);
+  EXPECT_EQ(layout.FindBool("railVisible"), true);
+  EXPECT_EQ(layout.FindBool("conversationCollapsed"), false);
+
+  base::DictValue changes;
+  changes.Set("sidePanelRight", false);
+  changes.Set("conversationCollapsed", true);
+  base::ListValue args;
+  args.Append(std::move(changes));
+  const auto& updated = Send("setLayout", std::move(args));
+  ASSERT_TRUE(Succeeded(updated));
+  EXPECT_FALSE(delegate_->side_panel_right);
+  EXPECT_TRUE(prefs_.GetBoolean(kConversationCollapsedPref));
+  EXPECT_TRUE(prefs_.GetBoolean(kRailVisiblePref));
+
+  base::DictValue hide;
+  hide.Set("railVisible", false);
+  base::ListValue hide_args;
+  hide_args.Append(std::move(hide));
+  ASSERT_TRUE(Succeeded(Send("setLayout", std::move(hide_args))));
+  EXPECT_FALSE(prefs_.GetBoolean(kRailVisiblePref));
+
+  const auto& rejected = Send("setLayout");
+  EXPECT_FALSE(Succeeded(rejected));
+  EXPECT_EQ(ErrorCode(rejected), "invalid_request");
+}
+
+TEST_F(NexusBridgeHandlerTest, ChecksAndSetsTheDefaultBrowser) {
+  const auto& before = Send("getDefaultBrowser");
+  ASSERT_TRUE(Succeeded(before));
+  EXPECT_EQ(before.arg3()->GetDict().FindBool("isDefault"), false);
+  EXPECT_EQ(before.arg3()->GetDict().FindBool("canSet"), true);
+  const auto& after = Send("makeDefaultBrowser");
+  ASSERT_TRUE(Succeeded(after));
+  EXPECT_EQ(after.arg3()->GetDict().FindBool("isDefault"), true);
 }
 
 TEST_F(NexusBridgeHandlerTest, IssuesTokensOnlyForNexusServices) {
@@ -427,9 +479,9 @@ TEST_F(NexusBridgeHandlerTest, ManagesCollections) {
   add.Append(item.Clone());
   const auto& added = Send("addToCollection", std::move(add));
   ASSERT_TRUE(Succeeded(added));
-  const std::string item_id = *(*added.arg3()->GetDict().FindList("items"))[0]
-                                   .GetDict()
-                                   .FindString("id");
+  const std::string item_id =
+      *(*added.arg3()->GetDict().FindList("items"))[0].GetDict().FindString(
+          "id");
 
   base::DictValue bad_kind = item.Clone();
   bad_kind.Set("kind", "folder");

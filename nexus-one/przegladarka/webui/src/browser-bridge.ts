@@ -74,6 +74,21 @@ export type DarkVariant = 'dark' | 'amoled' | 'midnight';
 
 export type ProfileKind = 'personal' | 'business' | 'family';
 
+/** Window layout chosen in Nexus settings (ADR-0042). */
+export interface Layout {
+  /** Side panel (assistant) and module rail on the right; false puts them on the left. */
+  sidePanelRight: boolean;
+  railVisible: boolean;
+  /** The new tab conversation shows only the field until expanded. */
+  conversationCollapsed: boolean;
+}
+
+export interface DefaultBrowserState {
+  isDefault: boolean;
+  /** False when the platform or a policy does not allow changing the default browser. */
+  canSet: boolean;
+}
+
 /** Operations the browser offers to Nexus pages; tests provide their own implementation. */
 export interface BrowserBridge {
   getServiceConfig(): Promise<ServiceConfig>;
@@ -112,6 +127,12 @@ export interface BrowserBridge {
   listDownloads(): Promise<DownloadEntry[]>;
   /** Contents of a download as base64 (up to 64 MB, ADR-0032). */
   readDownload(id: string): Promise<string>;
+  getLayout(): Promise<Layout>;
+  /** Changes the given layout fields and returns the whole layout. */
+  setLayout(changes: Partial<Layout>): Promise<Layout>;
+  getDefaultBrowser(): Promise<DefaultBrowserState>;
+  /** Asks the system to make Nexus One the default browser (Windows opens its settings). */
+  makeDefaultBrowser(): Promise<DefaultBrowserState>;
   /** Kind of this profile (ADR-0028). */
   getProfileKind(): Promise<ProfileKind>;
   /** Chooses the kind of a personal profile; managed profiles reject with `profile_locked`. */
@@ -234,6 +255,22 @@ export class ChromeBridge implements BrowserBridge {
   deleteWorkspace(id: string) {
     return this.send<undefined>('deleteWorkspace', id);
   }
+  getLayout() {
+    return this.send<Layout>('getLayout');
+  }
+
+  setLayout(changes: Partial<Layout>) {
+    return this.send<Layout>('setLayout', changes);
+  }
+
+  getDefaultBrowser() {
+    return this.send<DefaultBrowserState>('getDefaultBrowser');
+  }
+
+  makeDefaultBrowser() {
+    return this.send<DefaultBrowserState>('makeDefaultBrowser');
+  }
+
   getDarkVariant() {
     return this.send<DarkVariant>('getDarkVariant');
   }

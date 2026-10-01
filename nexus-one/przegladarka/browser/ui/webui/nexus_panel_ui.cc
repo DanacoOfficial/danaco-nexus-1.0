@@ -27,10 +27,6 @@ namespace nexus {
 
 namespace {
 
-// Port of Ollama on the user's device; local mode of the assistant talks to it
-// directly (PRD AI-05).
-constexpr char kLocalModelOrigin[] = "http://127.0.0.1:11434";
-
 void AddPageResources(content::WebUIDataSource* source,
                       std::string_view page_dir) {
   const std::string prefix = base::StrCat({page_dir, "/"});
@@ -94,14 +90,14 @@ void SetUpNexusPage(content::WebUI* web_ui,
   AddPageResources(source, page_dir);
   source->AddLocalizedStrings(kNexusWebUIStrings);
   source->UseStringsJs();
-  // Pages call only Nexus services and, in local mode, the model on this
-  // device; Lit renders through its Trusted Types policy (ADR-0026).
+  // Pages call only Nexus services (ADR-0043: no local model); Lit renders
+  // through its Trusted Types policy (ADR-0026).
   const ServiceEndpoints endpoints = GetServiceEndpoints();
   source->OverrideContentSecurityPolicy(
       network::mojom::CSPDirectiveName::ConnectSrc,
-      base::StrCat(
-          {"connect-src 'self' ", CspSourceFor(endpoints.assistant_api), " ",
-           CspSourceFor(endpoints.cloud_api), " ", kLocalModelOrigin, ";"}));
+      base::StrCat({"connect-src 'self' ",
+                    CspSourceFor(endpoints.assistant_api), " ",
+                    CspSourceFor(endpoints.cloud_api), ";"}));
   source->OverrideContentSecurityPolicy(
       network::mojom::CSPDirectiveName::TrustedTypes,
       "trusted-types lit-html;");

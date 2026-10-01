@@ -191,3 +191,131 @@ fieldset.panel {
   gap: 8px;
   cursor: pointer;
 }
+
+/* Ambient Laguna background and the animated mark shared by full-tab pages (ADR-0042). */
+.ambient {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.ambient__blob {
+  position: absolute;
+  width: 34rem;
+  height: 34rem;
+  border-radius: 50%;
+  filter: blur(70px);
+  opacity: 0.5;
+}
+
+.ambient__blob--1 {
+  top: -10rem;
+  left: -8rem;
+  background: #14d2b8;
+  animation: ambient-1 22s ease-in-out infinite alternate;
+}
+
+.ambient__blob--2 {
+  top: 3rem;
+  right: -10rem;
+  background: #5b6cff;
+  animation: ambient-2 26s ease-in-out infinite alternate;
+}
+
+.ambient__blob--3 {
+  bottom: -16rem;
+  left: 30%;
+  background: #8b4dff;
+  animation: ambient-3 30s ease-in-out infinite alternate;
+}
+
+@media (prefers-color-scheme: dark) {
+  .ambient__blob {
+    opacity: 0.32;
+  }
+}
+
+@keyframes ambient-1 {
+  to {
+    transform: translate(11rem, 7rem) scale(1.15);
+  }
+}
+
+@keyframes ambient-2 {
+  to {
+    transform: translate(-12rem, 9rem) scale(0.9);
+  }
+}
+
+@keyframes ambient-3 {
+  to {
+    transform: translate(7rem, -7rem) scale(1.2);
+  }
+}
+
+.brand-mark {
+  width: 76px;
+  height: 76px;
+  filter: drop-shadow(0 14px 30px rgb(60 80 200 / 35%));
+}
+
+.brand-mark__satellite {
+  transform-origin: 256px 256px;
+  animation: brand-orbit 14s linear infinite;
+}
+
+@keyframes brand-orbit {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ambient__blob,
+  .brand-mark__satellite {
+    animation: none;
+  }
+}
+
+nexus-welcome-app,
+nexus-settings-app {
+  position: relative;
+  display: block;
+  min-height: 100vh;
+}
+
+.welcome {
+  position: relative;
+}
+
+.welcome__hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  text-align: center;
+}
+
+.welcome__hero h1 {
+  margin: 0;
+}
+
+.welcome__intro {
+  margin: 0;
+  color: var(--nx-color-fg-muted);
+}
+
+.choice-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.choice-group legend {
+  margin-bottom: 6px;
+  padding: 0;
+}

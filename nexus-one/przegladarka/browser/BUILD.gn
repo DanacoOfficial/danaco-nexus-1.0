@@ -16,6 +16,8 @@ source_set("browser") {
     "ui/color/nexus_design_tokens.h",
     "ui/color/nexus_theme_prefs.cc",
     "ui/color/nexus_theme_prefs.h",
+    "ui/layout/nexus_layout_prefs.cc",
+    "ui/layout/nexus_layout_prefs.h",
     "ui/webui/nexus_bridge_handler.cc",
     "ui/webui/nexus_bridge_handler.h",
     "workspaces/workspaces_store.cc",
