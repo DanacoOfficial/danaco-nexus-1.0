@@ -19,6 +19,7 @@
     { "name": "IDS_NEXUS_ASSISTANT_INTRO", "desc": "Introduction in the empty assistant panel.", "en": "Ask a question or let Nexus work with the current page. Page content is sent only when you ask.", "pl": "Zadaj pytanie albo poproś Nexusa o pracę z bieżącą stroną. Treść strony jest wysyłana tylko na Twoje żądanie.", "js": "assistantIntro" },
     { "name": "IDS_NEXUS_ASSISTANT_MESSAGE", "desc": "Label of the field for a question to the assistant.", "en": "Message", "pl": "Wiadomość", "js": "assistantMessage" },
     { "name": "IDS_NEXUS_ASSISTANT_PLACEHOLDER", "desc": "Placeholder of the field for a message to the assistant in the side panel.", "en": "Write to Nexus…", "pl": "Napisz do Nexusa…", "js": "assistantPlaceholder" },
+    { "name": "IDS_NEXUS_OMNIBOX_PLACEHOLDER", "desc": "Text in the empty address bar; $1 is the name of the default search engine. The Nexus assistant is offered among the suggestions.", "en": "Ask Nexus, search $1 or type a URL", "pl": "Zapytaj Nexus, szukaj w $1 albo wpisz adres", "js": "omniboxPlaceholder" },
     { "name": "IDS_NEXUS_ASSISTANT_SEND", "desc": "Button that sends a question to the assistant.", "en": "Send", "pl": "Wyślij", "js": "assistantSend" },
     { "name": "IDS_NEXUS_ASSISTANT_STOP", "desc": "Button that stops the answer being written.", "en": "Stop", "pl": "Zatrzymaj", "js": "assistantStop" },
     { "name": "IDS_NEXUS_ASSISTANT_SUMMARIZE_PAGE", "desc": "Button that summarises the current page.", "en": "Summarise page", "pl": "Streść stronę", "js": "assistantSummarizePage" },

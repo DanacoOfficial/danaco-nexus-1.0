@@ -28,6 +28,7 @@ inline constexpr webui::LocalizedString kNexusWebUIStrings[] = {
     {"assistantIntro", IDS_NEXUS_ASSISTANT_INTRO},
     {"assistantMessage", IDS_NEXUS_ASSISTANT_MESSAGE},
     {"assistantPlaceholder", IDS_NEXUS_ASSISTANT_PLACEHOLDER},
+    {"omniboxPlaceholder", IDS_NEXUS_OMNIBOX_PLACEHOLDER},
     {"assistantSend", IDS_NEXUS_ASSISTANT_SEND},
     {"assistantStop", IDS_NEXUS_ASSISTANT_STOP},
     {"assistantSummarizePage", IDS_NEXUS_ASSISTANT_SUMMARIZE_PAGE},

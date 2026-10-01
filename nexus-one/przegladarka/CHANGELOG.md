@@ -6,6 +6,9 @@ numer wydania Nexus.
 ## [Unreleased]
 
 ### Dodane
+- Znak Nexus One jako ikona kart nowej karty, ustawień Nexus i powitania (makieta).
+- Pasek adresu jak na makiecie: „Zapytaj Nexus, szukaj w … albo wpisz adres”; pod podpowiedziami
+  każdego wpisanego pytania (nie adresu) wiersz „@nexus – Zapytaj Nexus” (łatka 190, ADR-0049).
 - Podpowiedzi nowej karty z makiety: „Podsumuj otwarte karty” i „Porównaj otwarte strony” (treść
   stron otwartych w oknie idzie do asystenta jako dane strony, tylko na to żądanie), „Znajdź plik
   w Cloud”; cztery karty nowej karty w dwóch rzędach po dwie.
