@@ -45,6 +45,9 @@ zminifikowanej paczce portalu Account, `assets/index-*.js`). Przed nagłówkami:
     pusty — test integracyjny potwierdza 204 bez zmiany offsetu), a awatary sprawdzają
     `Buffer.isBuffer` przed użyciem.
   - Copilot: `js/polynomial-redos` w `trimSlash` (`/\/+$/`) — zastąpione pętlą.
+- CodeQL 2.27 dla C++ nakładki przeglądarki (1.10, `--build-mode=none`, zestaw
+  `cpp-security-and-quality`): 0 wyników bezpieczeństwa; 36 uwag jakości to skutki trybu bez
+  budowy (makra `TEST_F` jako „zmienne globalne”, funkcje Chromium bez definicji) — bez zmian.
 - Semgrep (`p/default`, `p/typescript`, `p/nginx`), 30.09 po południu:
   - `gcm-no-tag-length` (service-kit `Keyring`, Cloud `openValue`, `openSegment`) — poprawione:
     odszyfrowanie wymaga pełnego 16-bajtowego tagu (skrócona koperta weryfikowała się krótszym
