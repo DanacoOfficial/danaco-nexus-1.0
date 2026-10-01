@@ -68,6 +68,10 @@ Ostatnia aktualizacja: 2026-09-30 (wieczór).
 - Windows — braki brandingu: katalog instalacji `Chromium`, wydawca „The Chromium Authors”, ilustracje pierwszego uruchomienia z logo Chromium, „Gemini” i „Google Chrome”, pasek „Google API keys are missing” (także Linux), skrót `Ctrl+Shift+.` przez VNC nie otworzył panelu (do sprawdzenia).
 - Właściciel poprosił o projekt wizualny okna: istnieje tylko DS (tokeny, komponenty, logo ADR-0020); makiety całego okna nie było — do opracowania i akceptacji.
 
+## Integracja z Danaco Nexus (1.10)
+- ADR-0041/0043: jedno konto, chmura i asystent Nexusa; `nexus-cloud` i `nexus-copilot` wycofywane; bez trybu lokalnego, rozmowy incognito; udostępnianie z prawem edycji przez udostępnienia Nexusa (ADR-0037 uzupełnienie).
+- 5 zmian w repozytorium Nexusa przekazane sesji „Nexus” (1.10, SendMessage): plan „tylko Nexus One”, tokeny urządzenia + endpoint weryfikacji dla usług przeglądarki, CORS dla originów WebUI, rozmowy incognito, edycja pliku przez link. Czekam na kontrakt API, potem przepięcie przeglądarki.
+
 ## Procesy w tle
 - `logs/build-win-x64.log` — budowa `out/win-x64` (`chrome`, `mini_installer`); potem instalacja i uruchomienie w `maszyna-windows`.
 
