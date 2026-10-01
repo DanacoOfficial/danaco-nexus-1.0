@@ -6,7 +6,7 @@ to źródło plików witryn.
 
 | Plik w repozytorium | Na serwerze | Uwagi |
 |---|---|---|
-| `danaco-nexus.caddy` | `/etc/caddy/witryny/danaco-nexus.caddy` | domena główna, `api.`, `www.`, `test.` (przedsionek), `cloud.` |
+| `danaco-nexus.caddy` | `/etc/caddy/witryny/danaco-nexus.caddy` | domena główna, `api.`, `www.`, `test.` (przedsionek z usługami Nexus One `/nexus-one/*`, `/nexus-one2/*` i chmurą testową `/chmura/*`), `cloud.`; od 1.10.2026 zgodny z serwerem co do bajtu |
 | `poczta.caddy` | `/etc/caddy/witryny/poczta.caddy` | witryny poczty (MTA-STS, autokonfiguracja) |
 | `rozdzial-app.caddy.projekt` | `/etc/caddy/witryny/danaco-nexus.rozdzial-app.caddy` | hosty `app.` i `test-app.`; wdrożony pod inną nazwą |
 | `przelaczenie-domeny.caddy.projekt` | brak | projekt, nie instalować bez decyzji właściciela |
@@ -15,7 +15,9 @@ to źródło plików witryn.
 ## Sekrety
 
 Caddy czyta je wprost z `/etc/danaco/caddy/` (`root:caddy`, `0640`): `przedsionek-haslo`
-(`import` w bloku `test.`) i `chmura-sso-sekret` (`{file.…}` w bloku `cloud.`). Ścieżki
+(`import` w bloku `test.`), `chmura-sso-sekret` (`{file.…}` w bloku `cloud.`) i `chmura-sso-sekret-przedsionek`
+(`{file.…}` w trasie `/chmura/*` bloku `test.`; zakłada go `deploy/chmura/przedsionek.sh`, bez dowiązania
+w `/etc/danaco/`; brak pliku daje pusty nagłówek, czyli brak logowania jednokrotnego, a nie błąd wczytania). Ścieżki
 `/etc/danaco/<nazwa>` są tylko dowiązaniami do tych plików. Treści sekretów nie ma w repozytorium.
 Brak pliku z `import` to błąd wczytania całej konfiguracji, więc plik musi istnieć przed wdrożeniem:
 `sudo test -f /etc/danaco/caddy/przedsionek-haslo && sudo test -f /etc/danaco/caddy/chmura-sso-sekret`.
@@ -37,9 +39,10 @@ Wdrożenie wykonuje orkiestrator na polecenie właściciela.
    diff -u /etc/caddy/witryny/danaco-nexus.caddy deploy/caddy/danaco-nexus.caddy
    diff -u /etc/caddy/witryny/danaco-nexus.rozdzial-app.caddy deploy/caddy/rozdzial-app.caddy.projekt
    ```
-   Oczekiwane różnice `danaco-nexus.caddy`: komentarz instalacyjny, reguła `@zamkniete`
-   (`/czat*`, `/portal/szukaj*`, `/portal/konto*`, `/portal/panel*`, `/portal/admin*`), blok
-   `http://api.danaco-nexus.pl`; ścieżki sekretów są już zgodne. `poczta.caddy` – bez różnic.
+   Repozytorium jest źródłem: przed zmianą oba pliki są zgodne co do bajtu (stan z 1.10.2026), więc
+   różnica to wyłącznie zmiana z tej gałęzi. Różnica, której nie ma w repozytorium (ręczna poprawka na
+   serwerze), najpierw trafia do repozytorium. `deploy/wydania/wypchnij.sh` ostrzega przed promocją,
+   gdy `deploy/caddy/*.caddy` wydania różni się od `/etc/caddy/witryny`.
 2. Próba na kopii (nie na żywym katalogu): skopiować `/etc/caddy` do katalogu tymczasowego,
    podmienić plik, w kopii przestawić `import /etc/caddy/witryny/…` oraz ścieżki dzienników
    `output file /var/log/caddy/…` (walidacja jako root otworzyłaby dzienniki i mogłaby założyć
@@ -68,6 +71,10 @@ Wdrożenie wykonuje orkiestrator na polecenie właściciela.
    `/portal/admin`, `/czat` i `/zaloguj`; brak nagłówka dla `/` i `/portal/blog`;
    `http://api…` → jedno `301` na `https://danaco-nexus.pl/x` (bez pośredniego `308`);
    `https://api…` → `301` na `https://danaco-nexus.pl/x`. Dodatkowo `https://test.danaco-nexus.pl/` → `401`
-   (hasło przedsionka działa) i `https://cloud.danaco-nexus.pl/` odpowiada.
+   (hasło przedsionka działa) i `https://cloud.danaco-nexus.pl/` odpowiada. Chmura testowa przedsionka
+   (`deploy/chmura/README.md`): z zewnątrz `https://test.danaco-nexus.pl/chmura/` → `401` (hasło przedsionka),
+   `/chmura/status.php` → `200`, `/chmura/remote.php/dav/` → `401` z `WWW-Authenticate: Basic realm="Nextcloud"`
+   (uwierzytelnia Nextcloud, nie Caddy); z serwera (`curl --resolve test.danaco-nexus.pl:443:127.0.0.1`)
+   `/chmura` → `308` na `/chmura/`.
 5. Wycofanie: `sudo cp -a "$K"/witryny/. /etc/caddy/witryny/`, `sudo -u caddy /danaco/uslugi/caddy/caddy validate
    --config /etc/caddy/Caddyfile`, `sudo systemctl reload danaco-caddy`, ponowna kontrola z punktu 4.
