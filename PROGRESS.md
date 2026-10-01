@@ -275,6 +275,11 @@ F4 Nexus Account (NestJS) równolegle z kompilacją Chromium; F1 dokumenty resea
   Sprawdzone 12:46: po wdrożeniu poprawki na przedsionek i ponownym uruchomieniu Nexus One 1003
   w maszynie Windows Sync ma stan „Active” po 15 s (`logs/vm-sync-debug-2.log`). Dodatkowo
   `accountcapabilities:batchGet` (wcześniej 404) — konto dorosłe, konsumenckie.
+  12:52 — ponownie po wdrożeniu capabilities: Sync „Active” po 15 s, bez nowych okien przy starcie
+  (`logs/vm-sync-debug-3.log`, `logs/windows/1003-after-capabilities.png`). Obraz
+  `nexus-account-api` wdrożony na przedsionek i produkcję (12:46 schemat userinfo, 12:49 capabilities);
+  dowody: testy integracyjne 9/9, jednostkowe 74/74, smoke przedsionka 31/31, VM.
+- `apply-patches.sh` zostawia indeks Chromium na HEAD (`git reset -q` po nałożeniu) — `feat/omnibox-ask`.
 - Sync dwóch przeglądarek na przedsionku (1002 Linux): po zalogowaniu `/oauth/authorize` daje 404
   (strona błędu Nexusa) — do wyjaśnienia; o 11:58 to samo logowanie z Windows przeszło.
 
