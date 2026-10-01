@@ -44,6 +44,11 @@ sudo curl -fsSL -o /etc/yum.repos.d/nexus-one.repo https://api.danaco-nexus.pl/n
 sudo dnf install nexus-one
 ```
 
+## Znane problemy
+- Jeśli logowanie kończy się stroną Nexusa „Błąd 404 — Tu nic nie ma” na adresie `/oauth/authorize`,
+  to service worker aplikacji Nexus przejmuje przekierowanie logowania (BLOCKERS B-13). Poprawka jest
+  w aplikacji Nexus (`/oauth/` w `denylist` service workera); przeglądarka nic tu nie zmieni.
+
 ## Czego jeszcze nie ma
 macOS (BLOCKERS B-09), Android (B-10), podpis instalatora Windows (B-05), Google Safe Browsing
 wymaga klucza Google w konfiguracji budowy. Na Windows nowszą wersję instaluje się ręcznie
