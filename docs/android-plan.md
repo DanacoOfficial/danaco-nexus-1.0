@@ -12,6 +12,16 @@
    w GN (`if (!is_android)`); wspólne części (`//nexus/browser` bez `ui/`, `//nexus/services`)
    budują się na obu.
 
+### Punkty styku łatek z budową Androida (przegląd 1.10)
+| Łatka | Plik upstream | Na Androidzie |
+|---|---|---|
+| 010 | `chrome/browser/ui/BUILD.gn` | źródła `//nexus/browser/ui` dopięte w gałęzi `!is_android` — bez zmian |
+| 010 | `browser_prefs.cc` | rejestracja prefów z `//nexus/browser` (wspólne) — bez zmian |
+| 090 | `chrome_content_browser_client.cc` | `NexusProtectionThrottle` i `NexusSignInThrottle` są w `//nexus/browser/ui` — dołączać pod `#if !BUILDFLAG(IS_ANDROID)`; filtr rodzinny wspólny |
+| 045 | `search.cc` | nowa karta Nexus (`chrome://nexus-newtab`) tylko na desktopie; Android ma własną NTP |
+| 040, 100, 110, 130, 140, 150 | Views, pasek narzędzi, start | nie budują się na Androidzie |
+| 080, 120 | updater, instalator Windows | nie dotyczą Androida (aktualizacje przez Play/APK) |
+
 ## Etap B — usługi Nexusa
 - Logowanie: klient `nexus-one-android`, powrót `<wystawca>/oauth/nexus-one/android` (kontrakt
   Nexusa), PKCE jak na desktopie (`nexus_oidc` jest wspólny), Custom Tab zamiast karty.
