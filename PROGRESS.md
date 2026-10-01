@@ -260,6 +260,11 @@ F4 Nexus Account (NestJS) równolegle z kompilacją Chromium; F1 dokumenty resea
   prawdziwą kompilację przy scaleniu (12:06).
 - Wydanie 1003: instalator Windows 12:29 (SHA-256 `a4f89dc1…ceff15e`), w maszynie zainstalowany
   (`chrome.dll` zgodny z budową); Linux 1003 w budowie (`logs/linux-release-1003.log`).
+- Windows 1003 w maszynie, profil zalogowany w 1002 (bez ponownego logowania): Cloud działa
+  („Cloud 0 B / 2 GB” na nowej karcie), ale Chromium Sync po ponownym uruchomieniu stoi w
+  „Initializing” (zgoda Sync `false`, „Server Connection: not attempted”) — do zbadania
+  (`logs/vm-sync-debug.log`, `logs/windows/chrome_debug-1003.log`). Wcześniejsze testy Sync
+  sprawdzały tylko świeże logowanie, nigdy restart przeglądarki.
 - Sync dwóch przeglądarek na przedsionku (1002 Linux): po zalogowaniu `/oauth/authorize` daje 404
   (strona błędu Nexusa) — do wyjaśnienia; o 11:58 to samo logowanie z Windows przeszło.
 
