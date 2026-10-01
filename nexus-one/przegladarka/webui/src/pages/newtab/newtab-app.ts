@@ -70,6 +70,16 @@ const SUGGESTIONS: StringKey[] = [
 ];
 const ABOUT_TABS: StringKey[] = ['newtabSuggestTabs', 'newtabSuggestCompare'];
 
+/** What a collection holds, as on the mock-up: "pages, notes"; the count when it is empty. */
+export function collectionSummary(collection: Collection): string {
+  const kinds = new Set(collection.items.map((item) => item.kind));
+  const parts = [
+    ...(kinds.has('page') ? [t('newtabCollectionPages')] : []),
+    ...(kinds.has('note') ? [t('newtabCollectionNotes')] : []),
+  ];
+  return parts.length ? parts.join(', ') : t('collectionsItems', 0);
+}
+
 /**
  * The open tabs as one page context of a question (Nexus takes one page per message): the
  * first tab's address, the titles, and every tab as a numbered section.
@@ -974,11 +984,7 @@ export class NexusNewTabApp extends LitElement {
                 (collection) =>
                   html`<div class="card__row">
                     <span class="card__badge">${collection.items.length}</span>
-                    <span
-                      >${collection.name}<small
-                        >${t('collectionsItems', collection.items.length)}</small
-                      ></span
-                    >
+                    <span>${collection.name}<small>${collectionSummary(collection)}</small></span>
                   </div>`,
               )}
             </section>`
