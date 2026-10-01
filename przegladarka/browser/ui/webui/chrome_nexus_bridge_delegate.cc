@@ -124,9 +124,12 @@ bool ChromeNexusBridgeDelegate::OpenPanel(std::string_view module) {
 
 std::string ChromeNexusBridgeDelegate::SyncStatus() {
   using TransportState = syncer::SyncService::TransportState;
+  // A Nexus account syncs in Chromium's transport mode (signed in without the
+  // Sync consent, as desktop Chromium does now), so the transport state is
+  // what counts, not IsSyncFeatureEnabled().
   const syncer::SyncService* sync =
       SyncServiceFactory::GetForProfile(profile_->GetOriginalProfile());
-  if (!sync || !sync->IsSyncFeatureEnabled()) {
+  if (!sync) {
     return "off";
   }
   if (sync->GetUserActionableError() !=
