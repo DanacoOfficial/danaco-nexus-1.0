@@ -1,0 +1,226 @@
+#!/usr/bin/env python3
+"""Live check of the Nexus contract the browser relies on (ADR-0045), against Danaco Nexus staging.
+
+Replays what Nexus One sends: portal sign-in, /oauth/authorize with the browser's parameters,
+code exchange, refresh per resource, a conversation with page context and its SSE events, and
+/api/cloud. Prints claims and event names only, never tokens or passwords.
+
+Usage: nexus-staging-smoke.py [credentials env file]
+  (default /etc/danaco/nexus-one/przedsionek-konto-testowe.env: NEXUS_ONE_TEST_ADRES, _EMAIL,
+  _HASLO, _BASIC_UZYTKOWNIK, _BASIC_HASLO)
+"""
+
+import base64
+import hashlib
+import http.cookiejar
+import json
+import secrets
+import sys
+import urllib.error
+import urllib.parse
+import urllib.request
+
+CLIENT_ID = "nexus-one-desktop"
+SCOPES = "openid email profile offline_access nexus.assistant nexus.cloud nexus.sync"
+
+
+def load_env(path):
+    values = {}
+    with open(path, encoding="utf-8") as handle:
+        for line in handle:
+            line = line.strip()
+            if line and not line.startswith("#") and "=" in line:
+                key, value = line.split("=", 1)
+                values[key] = value.strip().strip('"').strip("'")
+    return values
+
+
+def b64url(data):
+    return base64.urlsafe_b64encode(data).rstrip(b"=").decode()
+
+
+def claims(jwt):
+    header, payload, _ = jwt.split(".")
+    pad = lambda s: s + "=" * (-len(s) % 4)
+    return (
+        json.loads(base64.urlsafe_b64decode(pad(header))),
+        json.loads(base64.urlsafe_b64decode(pad(payload))),
+    )
+
+
+class NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, *args, **kwargs):
+        return None
+
+
+def main():
+    env = load_env(sys.argv[1] if len(sys.argv) > 1 else "/etc/danaco/nexus-one/przedsionek-konto-testowe.env")
+    issuer = env["NEXUS_ONE_TEST_ADRES"].rstrip("/")
+    basic = "Basic " + base64.b64encode(
+        f'{env["NEXUS_ONE_TEST_BASIC_UZYTKOWNIK"]}:{env["NEXUS_ONE_TEST_BASIC_HASLO"]}'.encode()
+    ).decode()
+    jar = http.cookiejar.CookieJar()
+    opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(jar), NoRedirect())
+    results = []
+
+    def call(method, path, body=None, headers=None, form=False, raw=False):
+        url = path if path.startswith("http") else issuer + path
+        data = None
+        all_headers = dict(headers or {})
+        if body is not None:
+            if form:
+                data = urllib.parse.urlencode(body).encode()
+                all_headers["content-type"] = "application/x-www-form-urlencoded"
+            else:
+                data = json.dumps(body).encode()
+                all_headers["content-type"] = "application/json"
+        request = urllib.request.Request(url, data=data, headers=all_headers, method=method)
+        try:
+            response = opener.open(request, timeout=120)
+        except urllib.error.HTTPError as error:
+            response = error
+        if raw:
+            return response
+        text = response.read().decode("utf-8", "replace")
+        try:
+            parsed = json.loads(text) if text else None
+        except json.JSONDecodeError:
+            parsed = text[:200]
+        return response.status, dict(response.headers), parsed
+
+    def check(name, ok, detail=""):
+        results.append((name, ok))
+        print(f"{'OK  ' if ok else 'FAIL'} {name}{' — ' + detail if detail else ''}")
+
+    status, _, _ = call("GET", "/.well-known/openid-configuration")
+    check("discovery without Basic Auth", status == 200)
+
+    status, _, body = call(
+        "POST",
+        "/api/portal/konto/logowanie",
+        {"email": env["NEXUS_ONE_TEST_EMAIL"], "password": env["NEXUS_ONE_TEST_HASLO"]},
+        {"x-nexus-request": "1", "authorization": basic},
+    )
+    check("portal sign-in (staging Basic Auth)", status == 200, f"HTTP {status}")
+
+    verifier = b64url(secrets.token_bytes(48))
+    state = b64url(secrets.token_bytes(16))
+    params = {
+        "response_type": "code",
+        "client_id": CLIENT_ID,
+        "redirect_uri": f"{issuer}/oauth/nexus-one/callback",
+        "scope": SCOPES,
+        "state": state,
+        "nonce": b64url(secrets.token_bytes(16)),
+        "code_challenge": b64url(hashlib.sha256(verifier.encode()).digest()),
+        "code_challenge_method": "S256",
+        "device_id": "00000000-0000-4000-8000-000000000001",
+        "device_name": "Nexus One (smoke)",
+    }
+    status, headers, body = call("GET", "/oauth/authorize?" + urllib.parse.urlencode(params))
+    location = headers.get("Location") or headers.get("location") or ""
+    callback = urllib.parse.urlparse(location)
+    query = urllib.parse.parse_qs(callback.query)
+    check(
+        "authorize redirects to the browser callback with a code",
+        status in (302, 303) and callback.path == "/oauth/nexus-one/callback" and "code" in query,
+        f"HTTP {status} → {callback.path} {sorted(query)}",
+    )
+    if "code" not in query:
+        # A consent or sign-in page in between: show where it leads.
+        print("   redirect:", location.split("?")[0])
+        return finish(results)
+    check("state echoed", query.get("state") == [state])
+
+    token_form = {
+        "grant_type": "authorization_code",
+        "code": query["code"][0],
+        "redirect_uri": params["redirect_uri"],
+        "client_id": CLIENT_ID,
+        "code_verifier": verifier,
+    }
+    status, _, tokens = call("POST", "/oauth/token", token_form, form=True)
+    check("code exchange", status == 200 and "refresh_token" in (tokens or {}), f"HTTP {status}")
+    if status != 200:
+        print("   ", tokens)
+        return finish(results)
+    head, access = claims(tokens["access_token"])
+    _, identity = claims(tokens["id_token"])
+    print(f"   access: alg={head.get('alg')} aud={access.get('aud')} scope={access.get('scope')} exp-iat={access.get('exp', 0) - access.get('iat', 0)}")
+    print(f"   id_token: aud={identity.get('aud')} email={'yes' if identity.get('email') else 'no'} email_verified={identity.get('email_verified')} name={'yes' if identity.get('name') else 'no'}")
+    check("id_token for nexus-one-desktop with a verified e-mail", identity.get("aud") in (CLIENT_ID, [CLIENT_ID]) and identity.get("email_verified") is True)
+    refresh = tokens["refresh_token"]
+
+    def refreshed(resource):
+        nonlocal refresh
+        status, _, body = call(
+            "POST",
+            "/oauth/token",
+            {"grant_type": "refresh_token", "refresh_token": refresh, "client_id": CLIENT_ID, "resource": resource},
+            form=True,
+        )
+        if status == 200 and body.get("refresh_token"):
+            refresh = body["refresh_token"]
+        return status, body
+
+    status, sync = refreshed("nexus-one-sync")
+    _, sync_claims = claims(sync["access_token"]) if status == 200 else ({}, {})
+    check(
+        "refresh for nexus-one-sync (rotation; aud and nexus.sync scope as Nexus One Account expects)",
+        status == 200 and sync_claims.get("aud") in ("nexus-one-sync", ["nexus-one-sync"]) and "nexus.sync" in str(sync_claims.get("scope", "")).split(),
+        f"HTTP {status} aud={sync_claims.get('aud')} scope={sync_claims.get('scope')} rotated={'refresh_token' in (sync or {})}",
+    )
+    status, api = refreshed("nexus-api")
+    check("refresh for nexus-api", status == 200, f"HTTP {status}")
+    bearer = {"authorization": f"Bearer {api['access_token']}"}
+
+    status, _, rights = call("GET", "/api/nexus-one/uprawnienia", headers=bearer)
+    check("permissions", status == 200, json.dumps({k: rights.get(k) for k in ("plan", "aktywny", "asystent", "chmura")}) if status == 200 else f"HTTP {status}")
+
+    status, _, conversation = call("POST", "/api/conversations", {}, bearer)
+    check("create conversation", status in (200, 201) and "id" in (conversation or {}), f"HTTP {status}")
+    if status in (200, 201):
+        status, _, sent = call(
+            "POST",
+            f"/api/conversations/{conversation['id']}/messages",
+            {
+                "text": "Odpowiedz jednym słowem: jaki jest tytuł tej strony?",
+                "kontekst_strony": {"adres": "https://example.com/", "tytul": "Przykładowa domena", "tekst": "Example Domain. This domain is for use in examples."},
+            },
+            bearer,
+        )
+        check("send message with page context", status == 202 and "run_id" in (sent or {}), f"HTTP {status} {sent if status != 202 else ''}")
+        if status == 202:
+            response = call("GET", f"/api/runs/{sent['run_id']}/events", headers={**bearer, "accept": "text/event-stream"}, raw=True)
+            events, text, top_level = [], "", 0
+            event = None
+            for raw_line in response:
+                line = raw_line.decode("utf-8", "replace").rstrip("\r\n")
+                if line.startswith("event:"):
+                    event = line[6:].strip()
+                elif line.startswith("data:") and event:
+                    data = json.loads(line[5:].strip() or "{}")
+                    events.append(event)
+                    if event == "text.delta" and not data.get("parent_tool_use_id"):
+                        top_level += 1
+                        text += data.get("text", "")
+                    if event in ("run.completed", "run.failed", "run.cancelled"):
+                        break
+                elif line == "":
+                    event = None
+            names = sorted(set(events))
+            check("SSE run events", "run.completed" in events and top_level > 0, f"events={names} answer={text.strip()[:80]!r}")
+
+    status, _, listing = call("GET", "/api/cloud/lista?path=%2F", headers={**bearer, "authorization": f"Bearer {api['access_token']}"})
+    print(f"   /api/cloud/lista: HTTP {status} (staging without Nextcloud answers 502)")
+    finish(results)
+
+
+def finish(results):
+    failed = [name for name, ok in results if not ok]
+    print(f"\n{len(results) - len(failed)}/{len(results)} checks passed")
+    sys.exit(1 if failed else 0)
+
+
+if __name__ == "__main__":
+    main()
