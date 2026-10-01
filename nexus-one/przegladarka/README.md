@@ -34,7 +34,12 @@ skryptem przy nakładaniu, nie łatką — pliki tłumaczeń zmieniają się w k
 out/linux-x64-testing/nexus_unittests          # kod //nexus i zachowanie łatek
 python3 scripts/rebrand_strings_test.py
 python3 scripts/generate-strings.py ../chromium/src --check
+python3 scripts/syntax-check.py browser/x.cc patches/160-profile-policy.patch  # bez budowy
 ```
+
+`syntax-check.py` kompiluje z `-fsyntax-only` pliki nakładki i pliki Chromium zmienione łatkami
+(kopie spoza drzewa), z flagami `out/linux-x64-testing/compile_commands.json`
+(`gn gen --export-compile-commands`) — błędy kompilacji widać w minutę, także w trakcie budowy.
 
 Testy UI (`browser_tests`, `interactive_ui_tests`) kodu Nexus: filtr `--gtest_filter='Nexus*'`,
 każdy test w osobnym procesie pod `xvfb-run -a`. Dostarczanie prefów rodzinnych przez Sync
