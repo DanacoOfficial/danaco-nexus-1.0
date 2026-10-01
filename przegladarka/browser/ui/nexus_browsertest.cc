@@ -21,6 +21,7 @@
 #include "chrome/browser/policy/profile_policy_connector.h"
 #include "chrome/browser/extensions/chrome_test_extension_loader.h"
 #include "chrome/browser/profiles/profile.h"
+#include "chrome/browser/search_engines/template_url_service_factory.h"
 #include "chrome/browser/signin/identity_manager_factory.h"
 #include "chrome/browser/ui/actions/chrome_action_id.h"
 #include "chrome/browser/ui/browser.h"
@@ -37,12 +38,16 @@
 #include "chrome/browser/ui/webui/chrome_web_ui_controller_factory.h"
 #include "chrome/common/pref_names.h"
 #include "chrome/test/base/in_process_browser_test.h"
+#include "chrome/test/base/search_test_utils.h"
 #include "chrome/test/base/ui_test_utils.h"
 #include "components/password_manager/core/common/password_manager_pref_names.h"
 #include "components/policy/core/common/policy_namespace.h"
 #include "components/policy/core/common/policy_service.h"
 #include "components/policy/policy_constants.h"
 #include "components/prefs/pref_service.h"
+#include "components/search_engines/template_url.h"
+#include "components/search_engines/template_url_service.h"
+#include "components/search_engines/template_url_starter_pack_data.h"
 #include "components/signin/public/identity_manager/identity_manager.h"
 #include "components/sync/base/sync_util.h"
 #include "components/version_info/channel.h"
@@ -368,6 +373,19 @@ IN_PROC_BROWSER_TEST_F(NexusBrowserTest, NexusPanelsArePinnedByDefault) {
 
 // The password leak check sends credential hashes to a Google service
 // (ADR-0010); it is off until the user enables it.
+// ADR-0049: "@nexus <question>" in the address bar asks the Nexus assistant.
+IN_PROC_BROWSER_TEST_F(NexusBrowserTest, NexusKeywordAsksTheAssistant) {
+  TemplateURLService* service =
+      TemplateURLServiceFactory::GetForProfile(browser()->GetProfile());
+  search_test_utils::WaitForTemplateURLServiceToLoad(service);
+  const TemplateURL* nexus = service->FindStarterPackTemplateURL(
+      template_url_starter_pack_data::StarterPackId::kGemini);
+  ASSERT_TRUE(nexus);
+  EXPECT_EQ(nexus->keyword(), u"@nexus");
+  EXPECT_EQ(nexus->short_name(), u"Nexus");
+  EXPECT_EQ(nexus->url(), "chrome://nexus-newtab/?ask={searchTerms}");
+}
+
 IN_PROC_BROWSER_TEST_F(NexusBrowserTest, PasswordLeakCheckIsOffByDefault) {
   PrefService* prefs = browser()->GetProfile()->GetPrefs();
   EXPECT_FALSE(prefs->GetBoolean(
