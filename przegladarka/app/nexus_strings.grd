@@ -159,6 +159,9 @@
       <message name="IDS_NEXUS_ASSISTANT_PLACEHOLDER" desc="Placeholder of the field for a message to the assistant in the side panel.">
         Write to Nexus…
       </message>
+      <message name="IDS_NEXUS_OMNIBOX_PLACEHOLDER" desc="Text in the empty address bar; $1 is the name of the default search engine. The Nexus assistant is offered among the suggestions.">
+        Ask Nexus, search <ph name="VALUE_1">$1<ex>example</ex></ph> or type a URL
+      </message>
       <message name="IDS_NEXUS_ASSISTANT_SEND" desc="Button that sends a question to the assistant.">
         Send
       </message>

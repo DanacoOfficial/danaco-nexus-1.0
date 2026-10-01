@@ -16,6 +16,7 @@ export const englishStrings = {
   assistantIntro: "Ask a question or let Nexus work with the current page. Page content is sent only when you ask.",
   assistantMessage: "Message",
   assistantPlaceholder: "Write to Nexus…",
+  omniboxPlaceholder: "Ask Nexus, search $1 or type a URL",
   assistantSend: "Send",
   assistantStop: "Stop",
   assistantSummarizePage: "Summarise page",

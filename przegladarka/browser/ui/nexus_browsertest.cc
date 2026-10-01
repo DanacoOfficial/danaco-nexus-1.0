@@ -27,6 +27,7 @@
 #include "chrome/browser/ui/actions/chrome_action_id.h"
 #include "chrome/browser/ui/browser.h"
 #include "chrome/browser/ui/browser_commands.h"
+#include "chrome/browser/ui/browser_window.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_features.h"
 #include "chrome/browser/ui/location_bar/location_bar.h"
 #include "chrome/browser/ui/omnibox/omnibox_view.h"
@@ -86,6 +87,14 @@
 #include "ui/views/test/button_test_api.h"
 #include "ui/views/test/views_test_utils.h"
 
+#include "chrome/browser/autocomplete/chrome_autocomplete_scheme_classifier.h"
+#include "chrome/browser/ui/omnibox/omnibox_controller.h"
+#include "chrome/browser/ui/views/omnibox/omnibox_placeholder_util.h"
+#include "components/omnibox/browser/autocomplete_controller.h"
+#include "components/omnibox/browser/autocomplete_input.h"
+#include "components/omnibox/browser/autocomplete_match.h"
+#include "components/omnibox/browser/autocomplete_result.h"
+#include "third_party/metrics_proto/omnibox_event.pb.h"
 namespace nexus {
 namespace {
 
@@ -403,6 +412,45 @@ IN_PROC_BROWSER_TEST_F(NexusBrowserTest, NexusKeywordAsksTheAssistant) {
   EXPECT_EQ(base::ToLowerASCII(nexus->keyword()), u"@nexus");
   EXPECT_EQ(nexus->short_name(), u"Nexus");
   EXPECT_EQ(nexus->url(), "chrome://nexus-newtab/?ask={searchTerms}");
+}
+
+IN_PROC_BROWSER_TEST_F(NexusBrowserTest, OmniboxOffersToAskNexus) {
+  TemplateURLService* service =
+      TemplateURLServiceFactory::GetForProfile(browser()->GetProfile());
+  search_test_utils::WaitForTemplateURLServiceToLoad(service);
+  LocationBar* location_bar =
+      BrowserWindow::FromBrowser(browser())->GetLocationBar();
+  std::u16string placeholder;
+  std::optional<std::u16string> a11y_placeholder;
+  omnibox::ComputePlaceholderText(location_bar, placeholder, a11y_placeholder);
+  EXPECT_EQ(placeholder,
+            l10n_util::GetStringFUTF16(
+                IDS_NEXUS_OMNIBOX_PLACEHOLDER,
+                service->GetDefaultSearchProvider()->short_name()));
+
+  AutocompleteController* autocomplete =
+      location_bar->GetOmniboxController()->autocomplete_controller();
+  autocomplete->Start(AutocompleteInput(
+      u"plan a trip to Lisbon", metrics::OmniboxEventProto::OTHER,
+      ChromeAutocompleteSchemeClassifier(browser()->GetProfile())));
+  ui_test_utils::WaitForAutocompleteDone(browser());
+  const AutocompleteResult& result = autocomplete->result();
+  const auto ask = std::ranges::find_if(result, [](const AutocompleteMatch& m) {
+    return m.destination_url.spec().starts_with("chrome://nexus-newtab/?ask=");
+  });
+  ASSERT_NE(ask, result.end());
+  EXPECT_FALSE(ask->allowed_to_be_default_match);
+  EXPECT_NE(ask->destination_url.spec().find("Lisbon"), std::string::npos);
+
+  // Addresses are not questions.
+  autocomplete->Start(AutocompleteInput(
+      u"example.com", metrics::OmniboxEventProto::OTHER,
+      ChromeAutocompleteSchemeClassifier(browser()->GetProfile())));
+  ui_test_utils::WaitForAutocompleteDone(browser());
+  EXPECT_TRUE(std::ranges::none_of(
+      autocomplete->result(), [](const AutocompleteMatch& m) {
+        return m.destination_url.SchemeIs("chrome");
+      }));
 }
 
 IN_PROC_BROWSER_TEST_F(NexusBrowserTest, PasswordLeakCheckIsOffByDefault) {
