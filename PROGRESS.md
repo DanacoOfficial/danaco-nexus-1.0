@@ -265,6 +265,13 @@ F4 Nexus Account (NestJS) równolegle z kompilacją Chromium; F1 dokumenty resea
   „Initializing” (zgoda Sync `false`, „Server Connection: not attempted”) — do zbadania
   (`logs/vm-sync-debug.log`, `logs/windows/chrome_debug-1003.log`). Wcześniejsze testy Sync
   sprawdzały tylko świeże logowanie, nigdy restart przeglądarki.
+  Przyczyna: Chromium wysyła token do `/oauth2/v1/userinfo` jako `Authorization: OAuth …`
+  (`GaiaOAuthClient::GetUserInfo`), Nexus One Account przyjmował tylko `Bearer` → 401, brak danych
+  konta po starcie (przy świeżym logowaniu dane przychodziły inną drogą). Poprawka w `nexus-account`
+  (57d00dc, test integracyjny), wdrożenie na przedsionek (`logs/deploy-account.sh`), potem produkcja.
+  Przy okazji: Chromium na desktopie synchronizuje konto w trybie „transport” (bez zgody Sync) —
+  wiersz stanu nowej karty liczy stan transportu (`feat/omnibox-ask` 113a29a), test dwóch
+  przeglądarek sprawdza tylko transport.
 - Sync dwóch przeglądarek na przedsionku (1002 Linux): po zalogowaniu `/oauth/authorize` daje 404
   (strona błędu Nexusa) — do wyjaśnienia; o 11:58 to samo logowanie z Windows przeszło.
 
