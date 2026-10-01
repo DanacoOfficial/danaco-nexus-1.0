@@ -1,11 +1,16 @@
 import { html, LitElement, nothing } from 'lit';
 import { unsafeHTML } from 'lit/directives/unsafe-html.js';
 import type { BrowserBridge, Collection, ServiceConfig } from '../../browser-bridge.js';
-import { t, type StringKey } from '../../i18n.js';
+import { language, t, type StringKey } from '../../i18n.js';
 import { renderMarkdown } from '../../markdown.js';
 import { defineElement, pageBridge } from '../../page.js';
 import { errorKey, purchaseUrl } from '../../assistant-errors.js';
-import { NexusChat } from '../../nexus-chat.js';
+import {
+  listConversations,
+  loadConversation,
+  NexusChat,
+  type ConversationSummary,
+} from '../../nexus-chat.js';
 import { authorizedFetch } from '../../services.js';
 
 type Task = 'summarize' | 'explain' | 'translate';
@@ -31,6 +36,7 @@ export class NexusAssistantApp extends LitElement {
     plansUrl: { state: true },
     notice: { state: true },
     incognito: { state: true },
+    history: { state: true },
   };
 
   declare config: ServiceConfig | undefined;
@@ -41,6 +47,8 @@ export class NexusAssistantApp extends LitElement {
   declare notice: StringKey | undefined;
   /** Incognito conversation: Nexus keeps no history of it (ADR-0043). */
   declare incognito: boolean;
+  /** The account's past conversations while the history list is open (same as the Nexus app). */
+  declare history: ConversationSummary[] | undefined;
 
   bridge: BrowserBridge = pageBridge();
   fetchImpl: typeof fetch = globalThis.fetch.bind(globalThis);
@@ -94,6 +102,79 @@ export class NexusAssistantApp extends LitElement {
     this.chat = undefined;
     this.turns = [];
     this.incognito = on;
+  }
+
+  /** Opens or closes the list of past conversations. */
+  async toggleHistory() {
+    if (this.history) {
+      this.history = undefined;
+      return;
+    }
+    this.error = undefined;
+    try {
+      this.history = await listConversations(this.authorized(), this.config!.assistantApi);
+    } catch (error) {
+      this.error = errorKey(error);
+    }
+  }
+
+  /** Continues a past conversation here: its turns, then new messages go to it. */
+  async openConversation(id: string) {
+    this.error = undefined;
+    try {
+      const turns = await loadConversation(this.authorized(), this.config!.assistantApi, id);
+      this.controller?.abort();
+      void this.chat?.discard();
+      this.incognito = false;
+      this.chat = new NexusChat(this.authorized(), this.config!.assistantApi);
+      this.chat.conversationId = id;
+      this.turns = turns.map((turn) => ({ ...turn, status: 'done' }));
+      this.history = undefined;
+    } catch (error) {
+      this.error = errorKey(error);
+    }
+  }
+
+  newConversation() {
+    this.controller?.abort();
+    void this.chat?.discard();
+    this.chat = undefined;
+    this.turns = [];
+    this.history = undefined;
+    this.error = undefined;
+  }
+
+  private authorized() {
+    return authorizedFetch(this.bridge, 'assistant', this.fetchImpl);
+  }
+
+  private renderHistory(history: ConversationSummary[]) {
+    if (!history.length) return html`<p class="panel__muted">${t('assistantHistoryEmpty')}</p>`;
+    const when = (iso: string) =>
+      new Date(iso).toLocaleString(language(), {
+        day: 'numeric',
+        month: 'short',
+        hour: '2-digit',
+        minute: '2-digit',
+      });
+    return html`<ul class="history" aria-label=${t('assistantHistory')}>
+      ${history.map(
+        (item) =>
+          html`<li>
+            <button
+              type="button"
+              class="history__item"
+              @click=${() => void this.openConversation(item.id)}
+            >
+              <span class="history__title">${item.title || t('assistantUntitled')}</span>
+              <small
+                >${when(item.updated_at)} ·
+                ${t(item.zrodlo === 'nexus-one' ? 'assistantFromBrowser' : 'assistantFromApp')}</small
+              >
+            </button>
+          </li>`,
+      )}
+    </ul>`;
   }
 
   private get streaming() {
@@ -224,6 +305,24 @@ export class NexusAssistantApp extends LitElement {
     const busy = this.streaming;
     return html`<section class="panel">
       <h1 class="panel__title">${t('assistantTitle')}</h1>
+      <div class="panel__actions" role="group" aria-label=${t('assistantHistory')}>
+        <nx-button
+          size="sm"
+          variant="ghost"
+          aria-pressed=${this.history ? 'true' : 'false'}
+          ?disabled=${busy}
+          @click=${() => void this.toggleHistory()}
+          >${t('assistantHistory')}</nx-button
+        >
+        <nx-button
+          size="sm"
+          variant="ghost"
+          ?disabled=${busy || !this.turns.length}
+          @click=${() => this.newConversation()}
+          >${t('newtabNewConversation')}</nx-button
+        >
+      </div>
+      ${this.history ? this.renderHistory(this.history) : nothing}
       <nx-switch
         .checked=${this.incognito}
         ?disabled=${this.config.incognito}

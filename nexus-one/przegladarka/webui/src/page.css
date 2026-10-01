@@ -83,6 +83,44 @@ body {
   gap: 4px;
 }
 
+/* Past conversations of the account (assistant panel). */
+.history {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.history__item {
+  display: grid;
+  gap: 2px;
+  width: 100%;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: var(--nx-radius-md, 8px);
+  background: none;
+  color: var(--nx-color-fg-default);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.history__item:hover,
+.history__item:focus-visible {
+  background: var(--nx-color-bg-subtle, rgb(127 127 127 / 10%));
+}
+
+.history__title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.history__item small {
+  color: var(--nx-color-fg-muted);
+}
+
 .turn--user .turn__text {
   align-self: flex-end;
   padding: 8px 12px;

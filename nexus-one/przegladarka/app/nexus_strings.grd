@@ -579,6 +579,21 @@
       <message name="IDS_NEXUS_NEWTAB_SHORTCUT_INVALID" desc="Error when a shortcut cannot be added.">
         Enter a web address (up to 12 shortcuts).
       </message>
+      <message name="IDS_NEXUS_ASSISTANT_HISTORY" desc="Button and list of the account&#x27;s past conversations with the assistant (shared with the Nexus app).">
+        History
+      </message>
+      <message name="IDS_NEXUS_ASSISTANT_HISTORY_EMPTY" desc="The account has no saved conversations.">
+        No saved conversations yet.
+      </message>
+      <message name="IDS_NEXUS_ASSISTANT_UNTITLED" desc="Title of a conversation without a title.">
+        Conversation
+      </message>
+      <message name="IDS_NEXUS_ASSISTANT_FROM_BROWSER" desc="A conversation was started in Nexus One.">
+        in Nexus One
+      </message>
+      <message name="IDS_NEXUS_ASSISTANT_FROM_APP" desc="A conversation was started in the Nexus app.">
+        in the Nexus app
+      </message>
       <message name="IDS_NEXUS_SETTINGS_MANAGED_BY" desc="Shows the organisation whose policies apply to the profile; $1 is its name.">
         Managed by <ph name="VALUE_1">$1<ex>example</ex></ph>
       </message>
