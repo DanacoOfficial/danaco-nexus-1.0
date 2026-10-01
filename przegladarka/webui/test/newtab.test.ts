@@ -223,6 +223,11 @@ describe('new tab page', () => {
     expect(textOf(element)).toContain('Sign in to your Nexus account');
     click(button(element, 'Sign in'));
     expect(bridge.startSignIn).toHaveBeenCalled();
+    // The sign-in finishes in another tab; the page picks it up without a reload.
+    bridge.config = { ...bridge.config, signedIn: true };
+    bridge.accountChanged();
+    await until(() => element.config?.signedIn === true);
+    expect(textOf(element)).not.toContain('Sign in to your Nexus account');
   });
 
   it('searches the web in search mode and fills suggestions in ask mode', async () => {

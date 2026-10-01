@@ -43,6 +43,8 @@ class ChromeNexusBridgeDelegate : public NexusBridgeDelegate {
   void OpenUrl(const GURL& url) override;
   void StartSignIn() override;
   void SignOut() override;
+  base::CallbackListSubscription OnAccountChanged(
+      base::RepeatingClosure callback) override;
   CollectionsStore& Collections() override;
   PrefService& Prefs() override;
   WorkspacesStore& Workspaces() override;

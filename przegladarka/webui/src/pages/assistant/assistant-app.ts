@@ -57,6 +57,16 @@ export class NexusAssistantApp extends LitElement {
 
   override async connectedCallback() {
     super.connectedCallback();
+    // A sign-in in another tab starts a fresh conversation for that account.
+    this.bridge.onAccountChanged(() => {
+      this.chat = undefined;
+      this.error = undefined;
+      void this.loadConfig();
+    });
+    await this.loadConfig();
+  }
+
+  async loadConfig() {
     try {
       this.config = await this.bridge.getServiceConfig();
     } catch {

@@ -59,7 +59,16 @@ export class FakeBridge implements BrowserBridge {
   });
   signOut = vi.fn(async () => {
     this.config = { ...this.config, signedIn: false, accountEmail: '' };
+    this.accountChanged();
   });
+  private accountListeners: (() => void)[] = [];
+  onAccountChanged = vi.fn((listener: () => void) => {
+    this.accountListeners.push(listener);
+  });
+  /** The browser finished a sign-in or sign-out. */
+  accountChanged() {
+    for (const listener of this.accountListeners) listener();
+  }
   listCollections = vi.fn(async () => {
     if (this.failCollections) throw new Error('storage');
     return structuredClone(this.collections);

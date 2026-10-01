@@ -26,6 +26,9 @@ describe('welcome page', () => {
     expect(radio(element, 'personal').checked).toBe(true);
     click(button(element, 'Sign in'));
     await until(() => bridge.signIns === 1);
+    bridge.config = { ...bridge.config, signedIn: true };
+    bridge.accountChanged();
+    await until(() => element.signedIn === true);
 
     radio(element, 'family').click();
     await until(() => bridge.profileKind === 'family');

@@ -11,6 +11,7 @@
 #include <string>
 #include <vector>
 
+#include "base/callback_list.h"
 #include "base/functional/callback.h"
 #include "base/memory/raw_ref.h"
 #include "base/memory/scoped_refptr.h"
@@ -76,6 +77,10 @@ class NexusAccountService : public base::SupportsUserData::Data {
 
   void SignOut();
 
+  // Runs `callback` after every sign-in and sign-out.
+  base::CallbackListSubscription AddAccountChangedCallback(
+      base::RepeatingClosure callback);
+
  private:
   struct Request {
     std::string resource;
@@ -105,6 +110,7 @@ class NexusAccountService : public base::SupportsUserData::Data {
   std::optional<std::string> unsaved_refresh_token_;
   std::optional<PendingSignIn> pending_;
   std::map<std::string, std::pair<std::string, base::Time>> access_tokens_;
+  base::RepeatingClosureList account_changed_;
   std::vector<Request> queue_;
   // Resource of the refresh in flight.
   std::optional<std::string> refreshing_;

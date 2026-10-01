@@ -109,6 +109,8 @@ export interface BrowserBridge {
   openUrl(url: string): Promise<void>;
   startSignIn(): Promise<void>;
   signOut(): Promise<void>;
+  /** Calls `listener` whenever the Nexus account signs in or out (in any tab). */
+  onAccountChanged(listener: () => void): void;
   listCollections(): Promise<Collection[]>;
   createCollection(name: string): Promise<Collection>;
   addToCollection(
@@ -154,6 +156,8 @@ export interface BrowserBridge {
 
 interface WebUIResponseTarget {
   webUIResponse(id: string, success: boolean, response: unknown): void;
+  /** WebUIMessageHandler::FireWebUIListener. */
+  webUIListenerCallback?(event: string, ...args: unknown[]): void;
 }
 
 declare global {
@@ -174,6 +178,7 @@ export class BridgeError extends Error {
 /** Implementation over chrome.send; one pending promise per callback id. */
 export class ChromeBridge implements BrowserBridge {
   private next = 0;
+  private readonly listeners = new Map<string, (() => void)[]>();
   private readonly pending = new Map<
     string,
     { resolve: (value: unknown) => void; reject: (error: Error) => void }
@@ -183,6 +188,9 @@ export class ChromeBridge implements BrowserBridge {
     const existing = target.cr;
     target.cr = {
       ...existing,
+      webUIListenerCallback: (event) => {
+        for (const listener of this.listeners.get(event) ?? []) listener();
+      },
       webUIResponse: (id, success, response) => {
         const entry = this.pending.get(id);
         if (!entry) return;
@@ -227,6 +235,12 @@ export class ChromeBridge implements BrowserBridge {
   }
   signOut() {
     return this.send<undefined>('signOut');
+  }
+  onAccountChanged(listener: () => void) {
+    this.listeners.set('account-changed', [
+      ...(this.listeners.get('account-changed') ?? []),
+      listener,
+    ]);
   }
   listCollections() {
     return this.send<Collection[]>('listCollections');

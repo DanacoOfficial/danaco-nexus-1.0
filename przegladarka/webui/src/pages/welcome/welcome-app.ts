@@ -44,6 +44,7 @@ export class NexusWelcomeApp extends LitElement {
 
   override connectedCallback() {
     super.connectedCallback();
+    this.bridge.onAccountChanged(() => void this.load());
     void this.load();
   }
 

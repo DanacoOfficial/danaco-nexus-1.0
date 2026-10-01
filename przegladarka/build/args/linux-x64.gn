@@ -1,5 +1,6 @@
 # Nexus One release build for linux x64.
 import("//nexus/build/args/common.gni")
 import("//nexus/build/args/release.gni")
+import("//nexus/build/args/staging.gni")
 target_os = "linux"
 target_cpu = "x64"

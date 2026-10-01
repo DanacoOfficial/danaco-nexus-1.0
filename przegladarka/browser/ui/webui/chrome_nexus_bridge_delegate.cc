@@ -135,6 +135,12 @@ void ChromeNexusBridgeDelegate::SignOut() {
   NexusAccountService::Get(profile_).SignOut();
 }
 
+base::CallbackListSubscription ChromeNexusBridgeDelegate::OnAccountChanged(
+    base::RepeatingClosure callback) {
+  return NexusAccountService::Get(profile_).AddAccountChangedCallback(
+      std::move(callback));
+}
+
 CollectionsStore& ChromeNexusBridgeDelegate::Collections() {
   return collections_;
 }

@@ -122,6 +122,10 @@ export class NexusNewTabApp extends LitElement {
 
   override connectedCallback() {
     super.connectedCallback();
+    this.bridge.onAccountChanged(() => {
+      this.newConversation();
+      void this.load();
+    });
     void this.load();
   }
 

@@ -36,6 +36,12 @@ describe('ChromeBridge', () => {
       code: 'signed_out',
       message: 'Sign in',
     });
+    const heard: string[] = [];
+    bridge.onAccountChanged(() => heard.push('a'));
+    bridge.onAccountChanged(() => heard.push('b'));
+    target.cr!.webUIListenerCallback!('account-changed');
+    target.cr!.webUIListenerCallback!('other');
+    expect(heard).toEqual(['a', 'b']);
     const failing = bridge.getActivePageContent();
     target.cr!.webUIResponse('getActivePageContent_3', false, undefined);
     await expect(failing).rejects.toMatchObject({ code: 'failed' });
