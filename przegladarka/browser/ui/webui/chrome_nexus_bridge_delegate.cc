@@ -47,6 +47,7 @@
 #include "google_apis/google_api_keys.h"
 #include "nexus/browser/account/nexus_oidc.h"
 #include "nexus/browser/ui/account/nexus_account_service.h"
+#include "nexus/browser/ui/account/nexus_signin_navigation.h"
 #include "nexus/browser/ui/protection/nexus_protection.h"
 
 namespace nexus {
@@ -174,7 +175,7 @@ void ChromeNexusBridgeDelegate::OpenUrl(const GURL& url) {
 void ChromeNexusBridgeDelegate::StartSignIn() {
   if (BrowserWindowInterface* browser =
           webui::GetBrowserWindowInterface(web_ui_->GetWebContents())) {
-    NexusAccountService::Get(profile_).StartSignIn(browser);
+    StartNexusSignIn(browser);
   }
 }
 

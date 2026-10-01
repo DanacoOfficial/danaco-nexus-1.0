@@ -73,6 +73,7 @@
 #include "nexus/browser/profiles/profile_kind.h"
 #include "nexus/browser/protection/protection_prefs.h"
 #include "nexus/browser/ui/account/nexus_account_service.h"
+#include "nexus/browser/ui/account/nexus_signin_navigation.h"
 #include "nexus/browser/ui/layout/nexus_layout_prefs.h"
 #include "nexus/browser/ui/protection/nexus_protection.h"
 #include "nexus/browser/ui/views/nexus_module_rail.h"
@@ -734,7 +735,7 @@ IN_PROC_BROWSER_TEST_F(NexusAccountBrowserTest, SignsInWithTheNexusAccount) {
   ASSERT_FALSE(account.IsSignedIn());
   EXPECT_EQ(Token(kNexusApiResource), std::nullopt);
 
-  account.StartSignIn(browser());
+  StartNexusSignIn(browser());
   content::WebContents* tab =
       browser()->tab_strip_model()->GetActiveWebContents();
   ASSERT_TRUE(content::WaitForLoadStop(tab));
@@ -804,7 +805,7 @@ IN_PROC_BROWSER_TEST_F(NexusAccountBrowserTest, AppliesProfilePolicies) {
       R"({"kind":"business","organization":{"id":"o-1","name":"Danaco"},)"
       R"("policies":{"IncognitoModeAvailability":1}})";
   NexusAccountService& account = NexusAccountService::Get(profile);
-  account.StartSignIn(browser());
+  StartNexusSignIn(browser());
   content::WebContents* tab =
       browser()->tab_strip_model()->GetActiveWebContents();
   ASSERT_TRUE(content::WaitForLoadStop(tab));
@@ -853,7 +854,7 @@ IN_PROC_BROWSER_TEST_F(NexusAccountBrowserTest,
   refuse_facade_ = true;
   NexusAccountService& account =
       NexusAccountService::Get(browser()->GetProfile());
-  account.StartSignIn(browser());
+  StartNexusSignIn(browser());
   content::WebContents* tab =
       browser()->tab_strip_model()->GetActiveWebContents();
   ASSERT_TRUE(content::WaitForLoadStop(tab));

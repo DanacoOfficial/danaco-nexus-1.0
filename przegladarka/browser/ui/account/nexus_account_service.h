@@ -21,16 +21,10 @@
 #include "base/time/time.h"
 #include "base/timer/timer.h"
 #include "components/os_crypt/async/common/encryptor.h"
-#include "content/public/browser/navigation_throttle.h"
 #include "nexus/browser/account/nexus_oidc.h"
 
-class BrowserWindowInterface;
+class GURL;
 class Profile;
-
-namespace content {
-class NavigationThrottleRegistry;
-class WebContents;
-}  // namespace content
 
 namespace network {
 class SimpleURLLoader;
@@ -62,10 +56,10 @@ class NexusAccountService : public base::SupportsUserData::Data {
   std::string Email() const;
   std::string Name() const;
 
-  // Opens the Nexus sign-in page in a tab of `browser`.
-  void StartSignIn(BrowserWindowInterface* browser);
-  // Opens the Nexus sign-in page in `contents`.
-  void StartSignInIn(content::WebContents& contents);
+  // Starts a sign-in: the authorize page of the Nexus OIDC provider, which
+  // the platform opens (desktop: a tab, nexus_signin_navigation.h; Android: a
+  // Custom Tab). A newer sign-in replaces a pending one.
+  GURL BeginSignIn();
 
   // Completes a pending sign-in when `url` is its callback; returns whether it
   // was.
@@ -142,23 +136,6 @@ class NexusAccountService : public base::SupportsUserData::Data {
   base::RepeatingTimer policy_timer_;
   base::WeakPtrFactory<NexusAccountService> request_weak_factory_{this};
   base::WeakPtrFactory<NexusAccountService> weak_factory_{this};
-};
-
-// Lets the sign-in callback page load and hands its code to the service.
-class NexusSignInThrottle : public content::NavigationThrottle {
- public:
-  static void MaybeAdd(content::NavigationThrottleRegistry& registry);
-
-  explicit NexusSignInThrottle(content::NavigationThrottleRegistry& registry);
-  ~NexusSignInThrottle() override;
-
-  // content::NavigationThrottle:
-  ThrottleCheckResult WillStartRequest() override;
-  ThrottleCheckResult WillRedirectRequest() override;
-  const char* GetNameForLogging() override;
-
- private:
-  ThrottleCheckResult Check();
 };
 
 }  // namespace nexus
