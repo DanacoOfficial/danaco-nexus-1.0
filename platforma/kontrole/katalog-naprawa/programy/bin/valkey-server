@@ -1,0 +1,3 @@
+#!/bin/sh
+# valkey-server (Valkey 9.1.2 z /danaco/programy/serwery/valkey - osobna kopia narzedzi agenta, wersja w serwery/valkey/WERSJA; niezalezna od uslugi w /danaco/uslugi).
+exec /danaco/programy/serwery/valkey/bin/valkey-server "$@"

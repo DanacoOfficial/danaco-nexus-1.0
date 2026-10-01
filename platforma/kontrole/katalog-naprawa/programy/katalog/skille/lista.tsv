@@ -184,7 +184,7 @@ whisperx	srodowisko-audio	dzwiek/whisperx	whisperx
 jsonschema	srodowisko-semgrep	bezpieczenstwo/semgrep	jsonschema
 wiedza	dane	kod/python	hf
 qdrant	uzupelnienie	uslugi/qdrant	qdrant
-valkey	uzupelnienie	uslugi/valkey	valkey-server valkey-cli
+valkey	uzupelnienie	uslugi/valkey	valkey-server valkey-cli valkey-benchmark
 frankenphp	uzupelnienie	uslugi/frankenphp	frankenphp
 sdk	kod	kod/android	adb fastboot
 git-filter-repo	uzupelnienie	kod/narzedzia/git-filter-repo	git-filter-repo

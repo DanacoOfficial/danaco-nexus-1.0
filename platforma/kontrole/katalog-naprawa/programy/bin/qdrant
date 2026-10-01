@@ -1,0 +1,3 @@
+#!/bin/sh
+# qdrant (Qdrant 1.19.1 z /danaco/programy/serwery/qdrant - osobna kopia narzedzi agenta, wersja w serwery/qdrant/WERSJA; niezalezna od uslugi w /danaco/uslugi).
+exec /danaco/programy/serwery/qdrant/qdrant "$@"
