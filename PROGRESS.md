@@ -227,3 +227,6 @@ F4 Nexus Account (NestJS) równolegle z kompilacją Chromium; F1 dokumenty resea
   na żywo 23/23 (`nexus-staging-smoke.py` sprawdza listę i tury). WebUI 82/82, 98,8% / 95,9%.
 - Spinacz z makiety: pliki z Cloud / z komputera do pytania (`POST /api/cloud/do-rozmowy`, B-12 —
   zostaje tylko mikrofon). WebUI 84/84, 98,6% / 95,7%.
+- Luka „chmura taka jak w Nexusie”: panel Cloud miał tylko przeglądanie, wysyłanie, edycję
+  i udostępnianie — dodane: nowy folder, zmiana nazwy, kosz (usuwanie, przywracanie), wersje pliku.
+  WebUI 87/87, 98,7% / 95,8%.
