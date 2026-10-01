@@ -345,14 +345,42 @@ nexus-newtab-app {
 }
 
 .card {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-content: start;
   gap: 10px;
   padding: 14px;
   border: 1px solid color-mix(in srgb, var(--nx-color-bg-surface) 60%, transparent);
   border-radius: 18px;
   background: color-mix(in srgb, var(--nx-color-bg-surface) 72%, transparent);
   backdrop-filter: blur(14px);
+}
+
+/* Rows span the card; the title shares the first line with its link. */
+.card > * {
+  grid-column: 1 / -1;
+}
+
+.card > .card__title {
+  grid-column: 1;
+}
+
+.card > .card__link {
+  grid-column: 2;
+}
+
+.card__link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--nx-color-accent-default);
+  font: inherit;
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+
+.card__link:hover {
+  text-decoration: underline;
 }
 
 .card__title {

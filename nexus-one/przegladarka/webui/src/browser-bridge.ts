@@ -78,6 +78,9 @@ export type DarkVariant = 'dark' | 'amoled' | 'midnight';
 
 export type ProfileKind = 'personal' | 'business' | 'family';
 
+/** Modules of the side panel (module bar, ADR-0042). */
+export type PanelModule = 'assistant' | 'cloud' | 'collections' | 'notes' | 'history';
+
 /** State of Chromium Sync with the Nexus account. */
 export type SyncStatus = 'off' | 'starting' | 'active' | 'paused' | 'error';
 
@@ -167,6 +170,8 @@ export interface BrowserBridge {
   setProfileKind(kind: ProfileKind): Promise<ProfileKind>;
   /** State of Sync, shown on the new tab. */
   getSyncStatus(): Promise<SyncStatus>;
+  /** Opens a module of the side panel in the page's window. */
+  openPanel(module: PanelModule): Promise<void>;
 }
 
 interface WebUIResponseTarget {
@@ -350,5 +355,8 @@ export class ChromeBridge implements BrowserBridge {
   }
   getSyncStatus() {
     return this.send<SyncStatus>('getSyncStatus');
+  }
+  openPanel(module: PanelModule) {
+    return this.send<undefined>('openPanel', module);
   }
 }

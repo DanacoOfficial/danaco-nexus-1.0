@@ -7,15 +7,18 @@
 #include <utility>
 
 #include "base/files/file_path.h"
+#include "base/containers/fixed_flat_map.h"
 #include "base/files/file_util.h"
 #include "base/functional/bind.h"
 #include "base/strings/utf_string_conversions.h"
 #include "base/task/thread_pool.h"
+#include "chrome/app/chrome_command_ids.h"
 #include "chrome/browser/history/history_service_factory.h"
 #include "chrome/browser/history/top_sites_factory.h"
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/search_engines/template_url_service_factory.h"
 #include "chrome/browser/shell_integration.h"
+#include "chrome/browser/ui/browser_commands.h"
 #include "chrome/browser/sync/sync_service_factory.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
 #include "chrome/browser/ui/navigator/browser_navigator.h"
@@ -72,6 +75,25 @@ bool ChromeNexusBridgeDelegate::IsSignedIn() {
 
 std::string ChromeNexusBridgeDelegate::AccountEmail() {
   return NexusAccountService::Get(profile_).Email();
+}
+
+bool ChromeNexusBridgeDelegate::OpenPanel(std::string_view module) {
+  static constexpr auto kCommands =
+      base::MakeFixedFlatMap<std::string_view, int>({
+          {"assistant", IDC_SHOW_NEXUS_ASSISTANT_SIDE_PANEL},
+          {"cloud", IDC_SHOW_NEXUS_CLOUD_SIDE_PANEL},
+          {"collections", IDC_SHOW_NEXUS_COLLECTIONS_SIDE_PANEL},
+          {"history", IDC_SHOW_NEXUS_HISTORY_SIDE_PANEL},
+          {"notes", IDC_SHOW_NEXUS_NOTES_SIDE_PANEL},
+      });
+  const auto command = kCommands.find(module);
+  BrowserWindowInterface* browser =
+      webui::GetBrowserWindowInterface(web_ui_->GetWebContents());
+  if (command == kCommands.end() || !browser) {
+    return false;
+  }
+  chrome::ExecuteCommand(browser, command->second);
+  return true;
 }
 
 std::string ChromeNexusBridgeDelegate::SyncStatus() {

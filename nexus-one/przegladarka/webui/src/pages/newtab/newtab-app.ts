@@ -311,6 +311,21 @@ export class NexusNewTabApp extends LitElement {
     await this.bridge.setLayout({ conversationCollapsed: collapsed }).catch(() => undefined);
   }
 
+  /** Saves the window's tabs as a workspace named after the moment (the card's "New"). */
+  async newWorkspace() {
+    const name = t(
+      'newtabWorkspaceName',
+      this.now().toLocaleString(language(), {
+        day: 'numeric',
+        month: 'long',
+        hour: '2-digit',
+        minute: '2-digit',
+      }),
+    );
+    await this.bridge.saveWorkspace(name);
+    this.workspaces = await this.bridge.listWorkspaces();
+  }
+
   newConversation() {
     this.stop();
     this.turns = [];
@@ -531,6 +546,13 @@ export class NexusNewTabApp extends LitElement {
         events.length
           ? html`<section class="card" aria-labelledby="newtab-calendar">
               <h2 class="card__title" id="newtab-calendar">${t('newtabCalendar')}</h2>
+              <button
+                type="button"
+                class="card__link"
+                @click=${() => void this.bridge.openUrl(`${this.config!.issuer}/m/kalendarz`)}
+              >
+                ${t('newtabCardOpen')}
+              </button>
               ${events.map(
                 (event) =>
                   html`<button
@@ -561,6 +583,13 @@ export class NexusNewTabApp extends LitElement {
         recent.length
           ? html`<section class="card" aria-labelledby="newtab-recent">
               <h2 class="card__title" id="newtab-recent">${t('newtabRecentFiles')}</h2>
+              <button
+                type="button"
+                class="card__link"
+                @click=${() => void this.bridge.openPanel('cloud')}
+              >
+                ${t('newtabCardOpen')}
+              </button>
               ${recent.map(
                 (entry) =>
                   html`<button
@@ -582,6 +611,13 @@ export class NexusNewTabApp extends LitElement {
         collections.length
           ? html`<section class="card" aria-labelledby="newtab-collections">
               <h2 class="card__title" id="newtab-collections">${t('collectionsTitle')}</h2>
+              <button
+                type="button"
+                class="card__link"
+                @click=${() => void this.bridge.openPanel('collections')}
+              >
+                ${t('newtabCardAll')}
+              </button>
               ${collections.map(
                 (collection) =>
                   html`<div class="card__row">
@@ -600,6 +636,9 @@ export class NexusNewTabApp extends LitElement {
         workspaces.length
           ? html`<section class="card" aria-labelledby="newtab-workspaces">
               <h2 class="card__title" id="newtab-workspaces">${t('workspacesTitle')}</h2>
+              <button type="button" class="card__link" @click=${() => void this.newWorkspace()}>
+                ${t('newtabCardNew')}
+              </button>
               ${workspaces.map(
                 (workspace) =>
                   html`<button

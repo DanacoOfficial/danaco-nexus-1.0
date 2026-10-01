@@ -156,6 +156,23 @@ IN_PROC_BROWSER_TEST_F(NexusBrowserTest, VersionPageNamesNexusOne) {
   EXPECT_NE(text.find("Nexus One"), std::string::npos);
 }
 
+// The new tab's cards open their modules in the side panel.
+IN_PROC_BROWSER_TEST_F(NexusBrowserTest, NewTabOpensSidePanelModules) {
+  ASSERT_TRUE(ui_test_utils::NavigateToURL(browser(),
+                                           GURL("chrome://nexus-newtab/")));
+  content::WebContents* page =
+      browser()->tab_strip_model()->GetActiveWebContents();
+  base::Value answer =
+      Send(page, "openPanel", base::ListValue().Append("collections"));
+  EXPECT_EQ(answer.GetDict().FindBool("ok"), true);
+  EXPECT_TRUE(base::test::RunUntil([&] {
+    return side_panel()->IsSidePanelEntryShowing(
+        SidePanelEntryKey(SidePanelEntryId::kNexusCollections));
+  }));
+  answer = Send(page, "openPanel", base::ListValue().Append("bookmarks"));
+  EXPECT_EQ(answer.GetDict().FindBool("ok"), false);
+}
+
 IN_PROC_BROWSER_TEST_F(NexusBrowserTest, OmniboxOpensAndShowsNexusPages) {
   ui_test_utils::SendToOmniboxAndSubmit(browser(), "nexus://version");
   content::WebContents* tab =
