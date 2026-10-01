@@ -69,3 +69,18 @@ Każda pozycja: co jest gotowe, czego brakuje, jedyny brakujący krok.
   ale wersja „rdzeń + usługi” (ADR-0040) to osobny interfejs Androida: asystent, Cloud, Sync,
   ochrona i logowanie Nexusa w Java/Kotlin zamiast WebUI paska bocznego — prace na tygodnie,
   po wyborze przeglądarki przez właściciela (budowy równoległe, pamięć „Równoległe budowy”).
+
+## B-11. Zasady profili firmowych i rodzinnych z Nexusa — częściowo zależne od Nexusa
+- Kontrakt Nexusa (E2) ma `GET /api/nexus-one/zasady-profilu` (zakres `nexus.browser_policy`,
+  `{kind, organization, policies}` jak `GET /v1/browser/profile-policy` w nexus-account), ale dziś
+  każde konto dostaje profil zwykły z pustymi zasadami — organizacje i rodziny to etap E5 Nexusa.
+- Po stronie przeglądarki: pobranie zasad po zalogowaniu i zastosowanie jako zasad obowiązkowych
+  profilu (ADR-0048). Sprawdzenie na żywo zasad innych niż puste — po E5.
+
+## B-12. Załączniki i dyktowanie w polu rozmowy (makieta nowej karty)
+- Makieta ma przy polu rozmowy spinacz i mikrofon. Załącznik w rozmowie Nexusa to `file_ids`
+  z modułu Pliki (`POST /api/files`), a tego punktu nie ma na liście dostępnej tokenem przeglądarki
+  (kontrakt, rozdz. 3) — potrzebne od Nexusa: `POST /api/files` z zakresem `nexus.assistant`.
+- Dyktowanie: Web Speech API Chromium wysyła mowę do Google (wymaga klucza Google, ADR-0010
+  zostawia go pustym). Potrzebna usługa rozpoznawania mowy po stronie Nexusa (np. Whisper)
+  albo decyzja właściciela o kluczu Google.
