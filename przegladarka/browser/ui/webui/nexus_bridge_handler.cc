@@ -156,7 +156,7 @@ void NexusBridgeHandler::HandleGetAccessToken(const base::ListValue& args) {
   delegate_->GetAccessToken(
       *scope, rejected ? *rejected : std::string(),
       base::BindOnce(&NexusBridgeHandler::OnAccessToken,
-                             weak_factory_.GetWeakPtr(), args[0].Clone()));
+                     weak_factory_.GetWeakPtr(), args[0].Clone()));
 }
 
 void NexusBridgeHandler::OnAccessToken(base::Value callback_id,

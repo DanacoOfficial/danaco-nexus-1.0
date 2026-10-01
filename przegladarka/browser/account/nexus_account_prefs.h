@@ -10,7 +10,8 @@ namespace nexus {
 
 // Nexus account of the profile (ADR-0043). The refresh token is stored
 // encrypted with the OS key (OSCrypt), base64.
-inline constexpr char kAccountRefreshTokenPref[] = "nexus.account.refresh_token";
+inline constexpr char kAccountRefreshTokenPref[] =
+    "nexus.account.refresh_token";
 inline constexpr char kAccountSubPref[] = "nexus.account.sub";
 inline constexpr char kAccountEmailPref[] = "nexus.account.email";
 inline constexpr char kAccountNamePref[] = "nexus.account.name";
