@@ -327,6 +327,16 @@ describe('avatar', () => {
     expect(redirect.headers.location).toBe(
       `https://cloud.nexus.test/v1/public/avatars/${accountId}?v=${services.fileIds.get(accountId)}`,
     );
+    // Chromium asks with a size segment before the account id.
+    const sized = await t.app.inject({ method: 'GET', url: `/v1/avatars/s256-c-ns/${accountId}` });
+    expect(sized.statusCode).toBe(302);
+    expect(sized.headers.location).toBe(redirect.headers.location);
+    expect(
+      (await t.app.inject({ method: 'GET', url: `/v1/avatars/../${accountId}` })).statusCode,
+    ).not.toBe(302);
+    expect(
+      (await t.app.inject({ method: 'GET', url: `/v1/avatars/x/${accountId}` })).statusCode,
+    ).toBe(422);
     expect((await client.request('DELETE', '/v1/me/avatar')).status).toBe(204);
     expect(services.avatars.has(accountId)).toBe(false);
     expect(
