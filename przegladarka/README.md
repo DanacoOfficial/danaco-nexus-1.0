@@ -40,9 +40,10 @@ Testy UI (`browser_tests`, `interactive_ui_tests`) kodu Nexus: filtr `--gtest_fi
 każdy test w osobnym procesie pod `xvfb-run -a`. Dostarczanie prefów rodzinnych przez Sync
 (ADR-0033): `sync_integration_tests --gtest_filter='*FamilyPrefsSyncTest*'`.
 
-WebUI (`webui/`, Lit) korzysta ze źródeł sąsiednich repozytoriów (układ obszaru roboczego, jak w CI):
-`../nexus-design-system` (zbudowany: `pnpm install && pnpm build`) i
-`../nexus-copilot/packages/assistant-adapters` — bez nich `pnpm -C webui build` nie rozwiąże importów.
+WebUI (`webui/`, Lit) korzysta z sąsiedniego repozytorium `../nexus-design-system` (zbudowany:
+`pnpm install && pnpm build`) — bez niego `pnpm -C webui build` nie rozwiąże importów. Asystent,
+pliki i kalendarz to API Danaco Nexus (ADR-0043, ADR-0045), konto i Sync — Nexus One Account
+(ADR-0046).
 `pnpm -C webui test` (Vitest w Chromium, axe, pokrycie ≥ 95%). GRIT pakuje
 `webui/dist`, więc po zmianach najpierw `pnpm -C webui build`, potem cel `chrome` (nie tylko
 `browser_tests`) — inaczej binarka ma stare strony.
@@ -59,13 +60,13 @@ pnpm -C webui smoke ../chromium/src/out/linux-x64-testing/chrome
 
 ## Adresy usług
 
-Domyślnie produkcyjne (`build/config/nexus_services.gni`). W czasie działania nadpisują je
-przełączniki ADR-0034 (tylko `https://` albo `http://` pętli zwrotnej), np. dla stosu compose:
+Domyślnie produkcyjne (`build/config/nexus_services.gni`): wystawca i API Nexusa
+`https://danaco-nexus.pl`, usługi Nexus One `https://api.danaco-nexus.pl/nexus-one2/{konto,sync,update}`.
+Budowy testowe z `build/args/staging.gni` — przedsionek `https://test.danaco-nexus.pl`. W czasie
+działania nadpisują je przełączniki ADR-0034 (tylko `https://` albo `http://` pętli zwrotnej):
 
 ```bash
-chrome --nexus-account-origin=http://localhost:47300 \
-       --nexus-sync-url=http://localhost:47301/chrome-sync \
-       --nexus-portal-origin=http://localhost:8443 \
-       --nexus-cloud-api=http://localhost:8443/cloud-api \
-       --nexus-assistant-api=http://localhost:8443/assistant-api
+chrome --nexus-issuer=https://test.danaco-nexus.pl \
+       --nexus-account-origin=https://test.danaco-nexus.pl/nexus-one2/konto \
+       --nexus-sync-url=https://test.danaco-nexus.pl/nexus-one2/sync/chrome-sync
 ```
