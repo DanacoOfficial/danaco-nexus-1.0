@@ -26,6 +26,14 @@ const Workspace = lazy(() => import("./shell/Workspace").then((m) => ({ default:
 const PanelApp = lazy(() => import("./shell/PanelApp").then((m) => ({ default: m.PanelApp })));
 const Portal = lazy(() => import("./portal/Portal").then((m) => ({ default: m.Portal })));
 const NieZnaleziono = lazy(() => import("./portal/NieZnaleziono").then((m) => ({ default: m.NieZnalezionoStrony })));
+const PasekPubliczny = lazy(() =>
+  import("./witryna/Nawigacja").then((m) => ({
+    default: () => <m.Nawigacja miejsce="portal" odsylacze={[]} adresLogo={adresStronyProduktu(jestOknemAplikacji())} prosty />,
+  })),
+);
+const StopkaPubliczna = lazy(() =>
+  import("./witryna/Stopka").then((m) => ({ default: () => <m.Stopka miejsce="portal" skrocona /> })),
+);
 const WejscieGoscia = lazy(() => import("./demo/WejscieGoscia").then((m) => ({ default: m.WejscieGoscia })));
 
 /** Znaczniki strony dla bieżącego ekranu; podmiana poza cyklem renderowania Reacta. */
@@ -271,15 +279,15 @@ function MainApp({
     );
   if (screen === "login" || !user) {
     return (
-      <div className="relative h-full">
+      <div className="relative flex h-full flex-col overflow-y-auto">
         <Login onLoggedIn={() => void loadMe()} />
+        {/* W przeglądarce logowanie stoi pod paskiem i nad stopką witryny – jak każda strona
+            publiczna. Pasek i stopka dochodzą leniwie, żeby nie obciążać okna aplikacji. */}
         {!isStandalone() && (
-          // Punkt orientacyjny dla odsyłacza poza kartą logowania (axe: region).
-          <nav aria-label="Strona produktu" className="safe-top absolute top-3 left-4">
-            <a href={adresStronyProduktu(jestOknemAplikacji())} className="text-sm text-muted transition-colors hover:text-fg">
-              ← Danaco Nexus
-            </a>
-          </nav>
+          <Suspense fallback={null}>
+            <PasekPubliczny />
+            <StopkaPubliczna />
+          </Suspense>
         )}
       </div>
     );
