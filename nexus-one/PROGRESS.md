@@ -233,13 +233,18 @@ F4 Nexus Account (NestJS) równolegle z kompilacją Chromium; F1 dokumenty resea
 - Cloud: także przenoszenie i ulubione; na żywo 28/28 (wersje, zmiana nazwy, kosz). WebUI 90/90.
 - Cloud: „Dysk na komputerze” (WebDAV urządzenia, `POST /api/nexus-one/chmura/dostep`), folder jako ZIP;
   na żywo 29/29. WebUI 93/93, 98,7% / 95,9%. Gałąź `feat/profile-policy`: 33 commity do scalenia po wydaniu Linuksa 1002.
+- Okno incognito: panel asystenta nie pokazuje „Historii” i nie wznawia zapisanych rozmów (ADR-0043).
+  WebUI 94/94, 98,7% / 96,0%. Odczyt pliku zasad profilu w wątku wywołującym tylko przy
+  synchronicznym tworzeniu profilu (`force_immediate_policy_load`) — tak jak `UserCloudPolicyStore`
+  i `JsonPrefStore` w tym samym przebiegu.
 
 ### Kolejność po wydaniu Linuksa 1002 (stan 1.10, 11:50)
 1. `logs/after-linux.sh` (ręcznie po zakończeniu `logs/after-tests.sh`): F11 (`logs/f11-measure.log`),
    Sync dwóch przeglądarek na budowie wydaniowej (`logs/sync-two-browsers.log`), scalenie
    `feat/profile-policy` + testy (`logs/merge-policy.log`), przy zielonych testach wydanie 1003
-   (`logs/release-1003.log`: Windows, Linux, repozytoria, `apt upgrade` 1002→1003) i etap A Androida
-   (`logs/android-a.log`).
-2. Po 1003: instalacja w maszynie Windows (`logs/vm-install.sh`, `logs/vm-launch.sh`), zrzuty
-   nowej karty, `@nexus`, panelu Cloud i historii.
+   (`logs/release-1003.log`: Windows, Linux, repozytoria, `apt upgrade` 1002→1003).
+2. Po 1003: instalacja w maszynie Windows (`logs/vm-install.sh`), potem `logs/vm-staging.sh 1003`:
+   logowanie do przedsionka Nexusa przez CDP (tunel SSH: przedsionek z pętli zwrotnej serwera,
+   osobny profil), Sync, wiersz stanu nowej karty, zrzuty w `logs/windows/1003-staging/`.
+   Następnie etap A Androida osobno (`logs/android-a.sh`, `logs/android-a.log`).
 3. Gałąź `feat/windows-update` (ADR-0050) — po kluczu wydań CRX; `feat/account-core` już w 1003.
