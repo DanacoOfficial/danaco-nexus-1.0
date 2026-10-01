@@ -299,13 +299,13 @@ function Nawigacja() {
         <a href="#top" className="flex items-center" aria-label="Danaco Nexus – początek strony">
           <LogotypStrony height={24} />
         </a>
-        <nav className="hidden items-center gap-4 text-sm text-muted lg:flex xl:gap-6" aria-label="Sekcje strony">
+        <nav className="hidden items-center text-sm lg:flex xl:gap-0.5" aria-label="Sekcje strony">
           {SEKCJE_NAWIGACJI.map(({ id, etykieta }) => (
             <a
               key={id}
               href={`#${id}`}
               aria-current={aktywna === id ? "true" : undefined}
-              className="whitespace-nowrap transition-colors hover:text-fg aria-[current]:text-fg"
+              className="pasek-zakladka px-1.5 xl:px-2"
             >
               {etykieta}
             </a>
@@ -314,13 +314,13 @@ function Nawigacja() {
         <div className="ml-auto flex items-center gap-2">
           <a
             href="/wyprobuj"
-            className="hidden h-9 items-center rounded-full px-3 text-sm font-medium whitespace-nowrap text-muted transition-colors hover:text-fg lg:inline-flex xl:px-4"
+            className="pasek-zakladka hidden px-3 font-medium lg:inline-flex xl:px-4"
           >
             Wypróbuj
           </a>
           <a
             href={wejscie.adres}
-            className="hidden h-9 items-center rounded-full px-3 text-sm font-medium whitespace-nowrap text-muted transition-colors hover:text-fg sm:inline-flex xl:px-4"
+            className="pasek-zakladka hidden px-3 font-medium sm:inline-flex xl:px-4"
           >
             {wejscie.etykieta}
           </a>
@@ -335,7 +335,7 @@ function Nawigacja() {
 /** Ikony odznak pierwszego ekranu, w kolejności `HERO_ODZNAKI`. */
 const IKONY_ODZNAK = [CheckIcon, CheckIcon, GlobeIcon, PhoneIcon];
 
-/** Odznaki pod przyciskami; „Bez rejestracji” prowadzi na konto próbne. */
+/** Odznaki pod przyciskami; „Bez rejestracji” wygląda jak pozostałe, a cała odznaka prowadzi na konto próbne. */
 function OdznakiHero() {
   return (
     <ul className="mx-auto flex max-w-[45rem] flex-wrap justify-center gap-2" aria-label="W skrócie">
@@ -347,7 +347,7 @@ function OdznakiHero() {
             {adres ? (
               <a href={adres} className="hero-odznaka">
                 {ikona}
-                <span className="odsylacz-w-tekscie">{etykieta}</span>
+                {etykieta}
               </a>
             ) : (
               <span className="hero-odznaka">
@@ -381,7 +381,7 @@ function Hero() {
       <TloNaZywo nazwa="aurora" hero opcje={{ maska: "obie", intensywnosc: 0.9, wstega: 0.75 }} />
       <LukHero />
       <div className={`${PASMO} hero-tresc text-center`}>
-        <h1 className="font-heading text-[6rem] leading-[0.9] font-bold tracking-tighter sm:text-[clamp(8rem,17vw,15rem)]">
+        <h1 className="font-heading text-[clamp(6rem,19vw,20rem)] leading-[0.9] font-bold tracking-tighter">
           <Kaskada tekst={HERO_MARKA} krok={1} className="aurora-tekst" />
         </h1>
         <HeroWarianty style={{ "--opoznienie": opoznienieKroku(2) } as React.CSSProperties} />
