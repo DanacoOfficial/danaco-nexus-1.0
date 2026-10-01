@@ -9,7 +9,7 @@ import type {
   TopSite,
   Workspace,
 } from '../../browser-bridge.js';
-import { t, type StringKey } from '../../i18n.js';
+import { language, t, type StringKey } from '../../i18n.js';
 import { renderMarkdown } from '../../markdown.js';
 import { defineElement, pageBridge } from '../../page.js';
 import { authorizedFetch, ServiceError, streamAnswer } from '../../services.js';
@@ -369,7 +369,7 @@ export class NexusNewTabApp extends LitElement {
       <main class="home">
         <h1 class="visually-hidden">${t('newtabTitle')}</h1>
         <p class="home__date">
-          ${today.toLocaleDateString(document.documentElement.lang || undefined, {
+          ${today.toLocaleDateString(language(), {
             weekday: 'long',
             day: 'numeric',
             month: 'long',

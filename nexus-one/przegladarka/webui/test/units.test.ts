@@ -2,7 +2,7 @@ import axe from 'axe-core';
 import { html, render } from 'lit';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { BridgeError, ChromeBridge } from '../src/browser-bridge.js';
-import { formatBytes, loadBrowserStrings, setStrings, t } from '../src/i18n.js';
+import { formatBytes, loadBrowserStrings, setStrings, t, language } from '../src/i18n.js';
 import { renderMarkdown } from '../src/markdown.js';
 import { pageBridge, setPageBridge, startPage } from '../src/page.js';
 import { authorizedFetch, ServiceError, streamAnswer, unwrap } from '../src/services.js';
@@ -111,13 +111,15 @@ describe('strings', () => {
       imported.push(url);
       return {
         loadTimeData: {
-          valueExists: (key: string) => key === 'loading',
-          getString: () => 'Wczytywanie',
+          valueExists: (key: string) => key === 'loading' || key === 'language',
+          getString: (key: string) => (key === 'language' ? 'pl' : 'Wczytywanie'),
         },
       };
     });
     expect(imported).toEqual(['chrome://resources/js/load_time_data.js', '/strings.m.js']);
     expect(t('loading')).toBe('Wczytywanie');
+    expect(language()).toBe('pl');
+    expect(document.documentElement.lang).toBe('pl');
     expect(t('retry')).toBe('Try again');
   });
 

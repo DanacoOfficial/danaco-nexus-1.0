@@ -28,7 +28,16 @@ export async function loadBrowserStrings(
     if (loadTimeData.valueExists(key)) loaded[key] = loadTimeData.getString(key);
   }
   current = loaded;
-  document.documentElement.lang = navigator.language;
+  // The browser's UI language; navigator.language follows accepted content languages instead.
+  if (loadTimeData.valueExists('language')) uiLanguage = loadTimeData.getString('language');
+  document.documentElement.lang = uiLanguage;
+}
+
+let uiLanguage = navigator.language;
+
+/** Language of the browser UI (BCP 47), for dates and numbers on Nexus pages. */
+export function language(): string {
+  return uiLanguage;
 }
 
 export function setStrings(strings: Partial<Strings>): void {
