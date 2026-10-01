@@ -2,6 +2,7 @@
 #   danaco-nexus.pl         → API i interfejs (127.0.0.1:8930)
 #   api.danaco-nexus.pl    → samo API (integracje) oraz usługi Nexus One (Sync 8960, aktualizacje 8961)
 #   cloud.danaco-nexus.pl  → Nextcloud na FrankenPHP (127.0.0.1:8940)
+#   test.danaco-nexus.pl   → przedsionek (127.0.0.1:8950), jego chmura testowa pod /chmura/ (127.0.0.1:8945)
 # Instalacja: skopiować do /etc/caddy/witryny/ i przeładować Caddy hosta (procedura: deploy/caddy/README.md).
 # Sekrety (hasz hasła przedsionka, sekret SSO chmury) czyta się wprost z /etc/danaco/caddy/ (root:caddy, 0640);
 # /etc/danaco/<nazwa> to tylko dowiązania do tych plików. Treści sekretów nie ma w repozytorium.
@@ -47,6 +48,38 @@
 	handle /nexus-one/update/* {
 		uri strip_prefix /nexus-one/update
 		reverse_proxy {args[1]} {
+			flush_interval -1
+		}
+	}
+}
+
+# Drugi tor budowy Nexus One (tylko przedsionek) za /nexus-one2/…: fasada konta, Sync i aktualizacje,
+# z tymi samymi zasadami co wyżej (ścieżki wewnętrzne 404, sekret Sync usuwany, bez buforowania).
+# Argumenty: adres fasady konta, adres Sync, adres serwera aktualizacji.
+(danaco-nexus-one2) {
+	handle /nexus-one2/konto/* {
+		uri strip_prefix /nexus-one2/konto
+		@wewnetrzne path_regexp (?i)^/+wewnetrzne(/|$)
+		respond @wewnetrzne 404
+		reverse_proxy {args[0]} {
+			flush_interval -1
+		}
+	}
+	handle /nexus-one2/sync/* {
+		uri strip_prefix /nexus-one2/sync
+		@wewnetrzne path_regexp (?i)^/+wewnetrzne(/|$)
+		respond @wewnetrzne 404
+		request_header -X-Nexus-One-Sekret
+		request_body {
+			max_size 16MB
+		}
+		reverse_proxy {args[1]} {
+			flush_interval -1
+		}
+	}
+	handle /nexus-one2/update/* {
+		uri strip_prefix /nexus-one2/update
+		reverse_proxy {args[2]} {
 			flush_interval -1
 		}
 	}
@@ -138,11 +171,14 @@ test.danaco-nexus.pl {
 	# uruchomioną lokalnie nie ma jak wypełnić okienka Basic Auth, a ruch z 127.0.0.1
 	# i tak nie wychodzi poza tę maszynę.
 	# Bez hasła zostają: dostawca OIDC (/oauth/*, /.well-known/*), punkty Nexus One (/api/nexus-one/*) i
-	# usługi Nexus One (/nexus-one/*) — mają własne tokeny — oraz rozmowy i chmura z tokenem Bearer
-	# (aplikacja przysyła token w nagłówku Authorization, którego Basic Auth też używa).
+	# usługi Nexus One (/nexus-one/*, /nexus-one2/*) — mają własne tokeny — oraz rozmowy i chmura z tokenem
+	# Bearer (aplikacja przysyła token w nagłówku Authorization, którego Basic Auth też używa).
+	# Także ścieżki chmury testowej z własnym uwierzytelnianiem Nextcloud (WebDAV z hasłem aplikacji
+	# z /api/nexus-one/chmura/dostep, OCS, udostępnienia, logowanie klienta synchronizacji).
 	@z_zewnatrz {
 		not remote_ip 127.0.0.1/32 ::1
-		not path /.well-known/openid-configuration /.well-known/jwks.json /oauth/* /api/nexus-one/* /nexus-one/*
+		not path /.well-known/openid-configuration /.well-known/jwks.json /oauth/* /api/nexus-one/* /nexus-one/* /nexus-one2/*
+		not path /chmura/remote.php/* /chmura/public.php/* /chmura/ocs/* /chmura/status.php /chmura/index.php/login/v2/* /chmura/login/v2/*
 		not {
 			header Authorization Bearer*
 			path /api/conversations /api/conversations/* /api/runs/* /api/cloud/*
@@ -151,7 +187,7 @@ test.danaco-nexus.pl {
 	basic_auth @z_zewnatrz {
 		import /etc/danaco/caddy/przedsionek-haslo
 	}
-	@kompresja not path /nexus-one/*
+	@kompresja not path /nexus-one/* /nexus-one2/*
 	encode @kompresja zstd gzip
 	request_body {
 		max_size 2GB
@@ -166,6 +202,41 @@ test.danaco-nexus.pl {
 	}
 	# Usługi Nexus One przedsionka: Sync 8970, serwer aktualizacji 8971.
 	import danaco-nexus-one 127.0.0.1:8970 127.0.0.1:8971
+	# Drugi tor Nexus One: fasada konta 8980, Sync 8981, aktualizacje 8982.
+	import danaco-nexus-one2 127.0.0.1:8980 127.0.0.1:8981 127.0.0.1:8982
+	# Chmura testowa przedsionka: osobny Nextcloud (deploy/chmura/README.md) pod ścieżką, bez rekordu DNS.
+	# Prefiks zdejmuje Caddy; adresy z prefiksem Nextcloud podaje tylko połączeniom z 127.0.0.2
+	# (overwritecondaddr), a Nexus przedsionka łączy się z 127.0.0.1 bez prefiksu.
+	redir /chmura /chmura/ 308
+	handle_path /chmura/* {
+		route {
+			# Tożsamość nadaje wyłącznie Nexus przedsionka — nagłówki od klienta są usuwane.
+			request_header -X-Nexus-User
+			request_header -X-Nexus-Sekret
+			# Ekrany przeglądarki: hasło przedsionka (Basic Auth) nie trafia do Nextcloud, który uznałby
+			# je za nieudane logowanie; logowanie jednokrotne z sesji przedsionka jak w bloku cloud.
+			@przegladarka_chmury not path /remote.php/* /public.php/* /ocs/* /status.php /.well-known/* /index.php/login/v2/poll* /login/v2/poll*
+			request_header @przegladarka_chmury -Authorization
+			forward_auth @przegladarka_chmury 127.0.0.1:8950 {
+				uri /api/auth/sso
+				copy_headers X-Nexus-User
+			}
+			reverse_proxy 127.0.0.1:8945 {
+				header_up X-Nexus-Sekret {file./etc/danaco/caddy/chmura-sso-sekret-przedsionek}
+				# Ciasteczko sesji przedsionka nie trafia do PHP chmury (jak Z19 w bloku cloud).
+				header_up Cookie "(^|;)\s*nexus_session(_test)?=[^;]*" "$1"
+				header_up Cookie ";\s*;" ";"
+				header_up Cookie "^[;\s]+|[;\s]+$" ""
+				flush_interval -1
+				request_buffers 0
+				transport http {
+					local_address 127.0.0.2
+					read_timeout 2h
+					write_timeout 2h
+				}
+			}
+		}
+	}
 	reverse_proxy 127.0.0.1:8950 {
 		flush_interval -1
 		transport http {

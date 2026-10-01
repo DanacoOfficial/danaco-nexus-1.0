@@ -1,6 +1,6 @@
 # Integracja Nexusa z przeglądarką Nexus One
 
-Stan: gałąź `nexus-one/e1-oidc` z torami E2 (`e2-api`, `e2-incognito-link`), 01.10.2026 (etapy E1, E2 i E6 po stronie API).
+Stan: gałąź `nexus-one/e1-oidc` z torami E2 (`e2-api`, `e2-incognito-link`, `e2-infra`, `e2-zaleglosci`), 01.10.2026 (etapy E1, E2 i E6 po stronie API).
 Kontrakt po stronie Nexus One:
 `/danaco/nexus-one1/docs/architecture/integracja-nexus.md`. Dostawca logowania szczegółowo:
 [`docs/architektura/NEXUS-ONE-OIDC.md`](../architektura/NEXUS-ONE-OIDC.md).
@@ -18,6 +18,14 @@ Logowanie to OIDC (Nexus jest dostawcą), a zasoby — asystent i chmura — prz
 
 Prefiks `/nexus-one/sync` albo `/nexus-one/update` jest zdejmowany przed przekazaniem: serwer Sync widzi
 ścieżki od korzenia (np. `/v1/…`). Ścieżki `/wewnetrzne/*` serwera Sync nie są osiągalne z zewnątrz.
+Drugi tor budowy Nexus One ma w przedsionku `/nexus-one2/konto/*` (127.0.0.1:8980), `/nexus-one2/sync/*` (8981)
+i `/nexus-one2/update/*` (8982) z tymi samymi zasadami.
+
+Chmura (WebDAV dla `/api/nexus-one/chmura/dostep`, etap E2): produkcja `https://cloud.danaco-nexus.pl`,
+przedsionek — osobny Nextcloud pod `https://test.danaco-nexus.pl/chmura` (`NEXUS_CHMURA_PUBLIC_URL` etapu,
+`deploy/chmura/README.md`). Adres WebDAV konta to `<NEXUS_CHMURA_PUBLIC_URL>/remote.php/dav/files/<login>/`;
+w przedsionku ścieżki `/chmura/remote.php/*`, `/chmura/ocs/*` i `/chmura/status.php` nie wymagają hasła
+przedsionka (uwierzytelnia Nextcloud hasłem aplikacji).
 
 ## 2. Logowanie (OIDC)
 
@@ -501,13 +509,16 @@ procedura musi obejmować wszystkie bazy klastra (`pg_dumpall` albo pętla po `p
 
 ## 8. Caddy
 
-Plik `deploy/caddy/danaco-nexus.caddy` (wdrożenie do `/etc/caddy/witryny/` po stronie właściciela):
+Plik `deploy/caddy/danaco-nexus.caddy` — od 1.10.2026 zgodny co do bajtu z `/etc/caddy/witryny/danaco-nexus.caddy`
+(procedura zmian: `deploy/caddy/README.md`):
 
 - domena główna: `/.well-known/openid-configuration`, `/.well-known/jwks.json` i `/oauth/*` kierowane do API
   (127.0.0.1:8930), `/oauth/*` z `X-Robots-Tag: noindex`;
 - przedsionek bez Basic Auth (Bearer i hasło dzielą nagłówek `Authorization`): `/.well-known/openid-configuration`,
   `/.well-known/jwks.json`, `/oauth/*`, `/api/nexus-one/*`, `/nexus-one/*` oraz żądania z `Authorization: Bearer …`
-  do `/api/conversations`, `/api/runs/*` i `/api/cloud/*`; reszta przedsionka zostaje za hasłem;
+  do `/api/conversations`, `/api/runs/*` i `/api/cloud/*`, a także `/nexus-one2/*` i ścieżki chmury testowej
+  z własnym uwierzytelnianiem Nextcloud (`/chmura/remote.php/*`, `/chmura/public.php/*`, `/chmura/ocs/*`,
+  `/chmura/status.php`, `/chmura/login/v2/*`); reszta przedsionka zostaje za hasłem;
 - `api.danaco-nexus.pl` i przedsionek: `/nexus-one/sync/*` → Sync, `/nexus-one/update/*` → serwer aktualizacji
   (prefiks zdejmowany; bez kompresji i buforowania, `request_body` 16 MB dla Sync; nagłówek `X-Nexus-One-Sekret`
   od klienta usuwany, `/wewnetrzne/*` → 404), przed przekierowaniem 301.
@@ -526,10 +537,10 @@ woła Sync dopiero po `sync-sekret zaloz` (rozdz. 6), które zapisuje też kopi�
 - Tabela `oidc_hasla_chmury` (hasła aplikacji chmury urządzeń) powstaje sama przy starcie API i procesu
   roboczego (`create_schema`), bez kroku ręcznego. Wydawanie i usuwanie haseł idzie przez `occ` z
   `NEXUS_CHMURA_OCC`, tak jak zakładanie kont Nextcloud.
-- Przedsionek ma chmurę domyślnie wyłączoną (`NEXUS_CHMURA_URL=` w `przedsionek.env`): `chmura/dostep` odpowiada
-  tam `502 chmura_niedostepna`, a `kalendarz/nastepne` — `503 kalendarz_niedostepny`. Włączona chmura przedsionka
-  pracuje na produkcyjnym Nextcloud, więc próba E2E zakłada prawdziwe konto `nexus-<id>` i hasło aplikacji —
-  wyłącznie konto testowe, usuwane po teście (`deploy/wydania/README.md`).
+- Przedsionek ma własną chmurę testową (osobny Nextcloud, `https://test.danaco-nexus.pl/chmura`,
+  `deploy/chmura/README.md`): konta `nexus-<id>` i hasła aplikacji z prób E2E powstają wyłącznie tam, nie
+  w produkcyjnym Nextcloud. Bez skonfigurowanej chmury etapu (`NEXUS_CHMURA_URL=`) `chmura/dostep` odpowiada
+  `502 chmura_niedostepna`, a `kalendarz/nastepne` — `503 kalendarz_niedostepny`.
 - Rozmowa incognito porzucona bez `DELETE` znika po limicie bezczynności z dokładnością do 5 minut (krok
   procesu roboczego); do tego czasu jej identyfikator otwiera ją normalnie.
 - Bearer nie otwiera `/api/files`, więc przeglądarka nie wysyła własnych plików do rozmowy incognito; pliki

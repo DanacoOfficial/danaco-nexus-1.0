@@ -198,7 +198,7 @@ def test_wartosci_ns341156_daja_uklad_planu(tmp_path: Path) -> None:
     assert wynik.returncode == 0, wynik.stderr
     jednostki = {p.name: p.read_text(encoding="utf-8") for p in tmp_path.iterdir()}
     uslugi = {nazwa: tekst for nazwa, tekst in jednostki.items() if nazwa.endswith(".service")}
-    assert len(jednostki) == len(_szablony()) and len(uslugi) == 14
+    assert len(jednostki) == len(_szablony()) and len(uslugi) == 16
     # Powiadomienie o awarii działa jako root (hasło poczty w pliku roota, stan każdej jednostki) —
     # jedyna usługa poza kontem usług; reszta testu dotyczy usług Nexusa.
     powiadom = uslugi.pop("danaco-powiadom@.service").splitlines()
@@ -229,6 +229,8 @@ def test_wartosci_ns341156_daja_uklad_planu(tmp_path: Path) -> None:
         ("danaco-nexus-languagetool.service", "languagetool"),
         ("danaco-nexus-chmura.service", "frankenphp"),
         ("danaco-nexus-chmura-cron.service", "frankenphp"),
+        ("danaco-nexus-chmura-przedsionek.service", "frankenphp"),
+        ("danaco-nexus-chmura-cron-przedsionek.service", "frankenphp"),
     ):
         start = [w for w in uslugi[nazwa].splitlines() if w.startswith("ExecStart=")]
         assert len(start) == 1 and f"/danaco/uslugi/{usluga}/" in start[0], f"{nazwa}: {start}"
@@ -243,6 +245,8 @@ def test_wartosci_ns341156_daja_uklad_planu(tmp_path: Path) -> None:
         "danaco-nexus-przedsionek.service",
         "danaco-nexus-worker-przedsionek.service",
         "danaco-nexus-valkey-przedsionek.service",
+        "danaco-nexus-chmura-przedsionek.service",
+        "danaco-nexus-chmura-cron-przedsionek.service",
     }
     for nazwa, tekst in uslugi.items():
         wiersze = tekst.splitlines()
@@ -284,6 +288,16 @@ def test_wartosci_ns341156_daja_uklad_planu(tmp_path: Path) -> None:
     assert f"--config {konfiguracja}/chmura/Caddyfile" in uslugi["danaco-nexus-chmura.service"]
     for nazwa in ("danaco-nexus-chmura.service", "danaco-nexus-chmura-cron.service"):
         assert f"{PRODUKCJA}/uzytkownicy/chmura" in _zapis(uslugi[nazwa]), nazwa
+    # Chmura testowa przedsionka: osobny Nextcloud na danych i konfiguracji przedsionka — nic z produkcji.
+    assert (
+        f"--config {PRZEDSIONEK}/konfiguracja/chmura/Caddyfile"
+        in uslugi["danaco-nexus-chmura-przedsionek.service"]
+    )
+    for nazwa in ("danaco-nexus-chmura-przedsionek.service", "danaco-nexus-chmura-cron-przedsionek.service"):
+        wiersze = uslugi[nazwa].splitlines()
+        assert _zapis(uslugi[nazwa]) == {f"{PRZEDSIONEK}/dane/nextcloud", f"{PRZEDSIONEK}/dane/tmp"}, nazwa
+        assert f"Environment=PHP_INI_SCAN_DIR={PRZEDSIONEK}/konfiguracja/chmura/php" in wiersze, nazwa
+        assert not [w for w in wiersze if PRODUKCJA in w and not w.startswith("Documentation=")], nazwa
 
     # Klucz API Qdranta (Z05): Qdrant dostaje go z pliku środowiska (bez pliku nie wstaje).
     qdrant = uslugi["danaco-nexus-qdrant.service"].splitlines()
@@ -306,7 +320,12 @@ def test_wartosci_ns341156_daja_uklad_planu(tmp_path: Path) -> None:
     target = jednostki["danaco-nexus.target"]
     chciane = {j for w in target.splitlines() if w.startswith("Wants=") for j in w.split("=", 1)[1].split()}
     do_targetu = {n for n, t in uslugi.items() if "WantedBy=danaco-nexus.target" in t.splitlines()}
-    assert {"danaco-nexus-przedsionek.service", "danaco-nexus-worker-przedsionek.service"} <= do_targetu
+    assert {
+        "danaco-nexus-przedsionek.service",
+        "danaco-nexus-worker-przedsionek.service",
+        "danaco-nexus-chmura-przedsionek.service",
+    } <= do_targetu
+    assert "danaco-nexus-chmura-cron-przedsionek.timer" in chciane
     assert do_targetu <= chciane
 
 
@@ -338,7 +357,10 @@ def test_plik_wartosci_czytaja_tak_samo_renderer_i_powloka(tmp_path: Path) -> No
     # Każdy symbol szablonów ma wartość, a plik nie ma wartości bez czytelnika: poza szablonami
     # wolno tylko wartościom, które czyta wskazany kod (decyzje serwera sprawdzane w doctor).
     kontrole = KORZEN / "backend" / "nexus" / "kontrole"
-    poza_szablonami = {"LIMIT_CZASU_ZADANIA_MIN": kontrole / "limit_czasu.py"}
+    poza_szablonami = {
+        "LIMIT_CZASU_ZADANIA_MIN": kontrole / "limit_czasu.py",
+        "PRZEDSIONEK_CHMURA_ADRES": KORZEN / "deploy" / "chmura" / "przedsionek.sh",
+    }
     symbole = {
         s for p in _szablony() for s in re.findall(r"@\??([A-Z][A-Z0-9_]*)@", p.read_text(encoding="utf-8"))
     }
