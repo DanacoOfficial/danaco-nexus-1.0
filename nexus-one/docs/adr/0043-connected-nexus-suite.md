@@ -60,3 +60,9 @@ W przeglądarce działają tylko aktywne plany płatne (decyzja właściciela z 
 — punkt „plan tylko Nexus One” z ADR-0041 odpada. Ten obszar nie buduje drugiego mechanizmu; podział
 prac między `/danaco/nexus-one1` i `/danaco/nexus-one2` — do decyzji właściciela.
 
+
+## Uzupełnienie 2026-10-01 — nazwa asystenta
+Panel boczny i teksty nazywają asystenta „Asystent Nexus” (en „Nexus Assistant”), a w rozmowie
+„Nexus” — jak na nowej karcie („Zapytaj Nexus”). Nazwa „Nexus Copilot” (ADR-0009, tylko zasoby
+tekstowe) wypada: to ten sam asystent co w aplikacji Nexus. Identyfikatory w kodzie bez zmian
+(`assistant`).
