@@ -120,6 +120,8 @@ export class NexusAssistantApp extends LitElement {
 
   /** Continues a past conversation here: its turns, then new messages go to it. */
   async openConversation(id: string) {
+    // An incognito window keeps every conversation incognito (ADR-0043).
+    if (this.config?.incognito) return;
     this.error = undefined;
     try {
       const turns = await loadConversation(this.authorized(), this.config!.assistantApi, id);
@@ -306,14 +308,18 @@ export class NexusAssistantApp extends LitElement {
     return html`<section class="panel">
       <h1 class="panel__title">${t('assistantTitle')}</h1>
       <div class="panel__actions" role="group" aria-label=${t('assistantHistory')}>
-        <nx-button
-          size="sm"
-          variant="ghost"
-          aria-pressed=${this.history ? 'true' : 'false'}
-          ?disabled=${busy}
-          @click=${() => void this.toggleHistory()}
-          >${t('assistantHistory')}</nx-button
-        >
+        ${
+          this.config.incognito
+            ? nothing
+            : html`<nx-button
+                size="sm"
+                variant="ghost"
+                aria-pressed=${this.history ? 'true' : 'false'}
+                ?disabled=${busy}
+                @click=${() => void this.toggleHistory()}
+                >${t('assistantHistory')}</nx-button
+              >`
+        }
         <nx-button
           size="sm"
           variant="ghost"
