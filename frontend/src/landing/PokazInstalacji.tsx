@@ -4,7 +4,7 @@
 // żeby cokolwiek opowiedzieć: zanim ktoś spojrzy, zostaje ostatnia klatka. Nagranie powstaje
 // ze sceny HTML (`marka/motion/start/kod/instalacja.html`), więc pokaz jest tą samą sceną,
 // tylko rozpisaną na cztery etapy
-// i odgrywaną na żywo: kliknięcie „Pobieram”, okno potwierdzenia przeglądarki,
+// i odgrywaną na żywo: kliknięcie „Pobierz Nexus”, okno potwierdzenia przeglądarki,
 // ikona w doku, otwarte okno aplikacji. Jeden obieg trwa 6,4 s (`--pokaz-czas`).
 //
 // Ruch trwa dłużej niż pięć sekund, więc WCAG 2.2.2 wymaga sposobu wstrzymania — stąd
@@ -17,7 +17,7 @@ import { ograniczonyRuch, useWidocznosc } from "../ruch";
 import "./PokazInstalacji.css";
 
 /** Etapy pokazu — podpisy pod sceną, podświetlane razem z ruchem. */
-const ETAPY = ["Kliknięcie „Pobieram”", "Potwierdzenie", "Ikona na pasku", "Własne okno"];
+const ETAPY = ["Kliknięcie „Pobierz Nexus”", "Potwierdzenie", "Ikona na pasku", "Własne okno"];
 
 /** Znak aplikacji w skali sceny — rozmiar nadaje CSS w jednostkach kadru, nie w pikselach. */
 function Znak() {
@@ -71,7 +71,7 @@ export function PokazInstalacji() {
                 <i className="pokaz__linia pokaz__linia--tytul" />
                 <i className="pokaz__linia" style={{ width: "62%" }} />
                 <i className="pokaz__linia" style={{ width: "48%" }} />
-                <span className="pokaz__przycisk">Pobieram</span>
+                <span className="pokaz__przycisk">Pobierz Nexus</span>
               </div>
             </div>
 

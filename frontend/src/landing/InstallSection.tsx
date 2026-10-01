@@ -18,7 +18,7 @@ const KROKI: Record<Platforma, { etykieta: string; ikona: ComponentType<IconProp
     ikona: WindowsIcon,
     kroki: [
       "Otwórz danaco-nexus.pl w Edge lub Chrome.",
-      "Kliknij „Pobieram”.",
+      "Kliknij „Pobierz Nexus”.",
       "Nexus otworzy się we własnym oknie i trafi do menu Start.",
     ],
   },
@@ -27,7 +27,7 @@ const KROKI: Record<Platforma, { etykieta: string; ikona: ComponentType<IconProp
     ikona: PhoneIcon,
     kroki: [
       "Otwórz danaco-nexus.pl w Chrome.",
-      "Stuknij „Pobieram”.",
+      "Stuknij „Pobierz Nexus”.",
       "Potwierdź – ikona pojawi się na ekranie głównym.",
     ],
   },
@@ -87,10 +87,10 @@ function MomentInstalacji() {
  */
 export function PrzyciskInstalacji({ rozmiar = "duzy" }: { rozmiar?: "duzy" | "maly" }) {
   const pwa = usePwa();
-  // W pasku (`maly`) przycisk jest niższy i nie łamie się — jedno słowo mieści się także na telefonie.
+  // W pasku (`maly`) przycisk jest niższy i nie łamie się — dwa słowa mieszczą się także na telefonie.
   const maly = rozmiar === "maly";
   const wymiar = maly ? "h-9 shrink-0 whitespace-nowrap px-4 text-sm" : "h-12 w-full px-6 sm:w-auto";
-  const nazwa = "Pobieram";
+  const nazwa = "Pobierz Nexus";
 
   if (isStandalone()) {
     return (
