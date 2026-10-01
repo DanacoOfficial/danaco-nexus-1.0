@@ -92,6 +92,10 @@ export interface ProtectionState {
   hosts: number;
   /** Milliseconds since the Unix epoch of the last download; 0 before the first. */
   updated: number;
+  /** Google Safe Browsing on top of the open lists (the user's choice, ADR-0040). */
+  google: boolean;
+  /** The build has a Google API key, without which Safe Browsing cannot work. */
+  googleAvailable: boolean;
 }
 
 export interface DefaultBrowserState {
@@ -147,6 +151,8 @@ export interface BrowserBridge {
   setLayout(changes: Partial<Layout>): Promise<Layout>;
   getProtection(): Promise<ProtectionState>;
   setProtection(enabled: boolean): Promise<ProtectionState>;
+  /** Turns Google Safe Browsing on or off; rejected without a Google API key. */
+  setGoogleSafeBrowsing(on: boolean): Promise<ProtectionState>;
   getDefaultBrowser(): Promise<DefaultBrowserState>;
   /** Asks the system to make Nexus One the default browser (Windows opens its settings). */
   makeDefaultBrowser(): Promise<DefaultBrowserState>;
@@ -304,6 +310,9 @@ export class ChromeBridge implements BrowserBridge {
 
   setProtection(enabled: boolean) {
     return this.send<ProtectionState>('setProtection', enabled);
+  }
+  setGoogleSafeBrowsing(on: boolean) {
+    return this.send<ProtectionState>('setGoogleSafeBrowsing', on);
   }
 
   getDefaultBrowser() {

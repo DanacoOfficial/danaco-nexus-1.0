@@ -62,6 +62,25 @@ export function parentPath(path: string): string {
   return `/${parts.join('/')}`;
 }
 
+/** Files the Cloud panel edits as text; others open in the Nexus app or download. */
+const TEXT_EXTENSIONS =
+  /\.(txt|md|markdown|csv|tsv|json|xml|ya?ml|ini|log|html?|css|js|ts|sql|sh)$/i;
+const MAX_EDITABLE_BYTES = 2 * 1024 * 1024;
+
+export function isEditable(entry: CloudEntry): boolean {
+  return (
+    entry.type === 'file' &&
+    (entry.size ?? 0) <= MAX_EDITABLE_BYTES &&
+    (TEXT_EXTENSIONS.test(entry.name) || (entry.mime ?? '').startsWith('text/'))
+  );
+}
+
+/** SHA-256 of the UTF-8 text in hex: the version mark Nexus compares on save. */
+export async function sha256Hex(text: string): Promise<string> {
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+  return [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, '0')).join('');
+}
+
 /** Saves `blob` on the computer as a download named `name`. */
 export function saveBlob(blob: Blob, name: string): void {
   const url = URL.createObjectURL(blob);
@@ -153,6 +172,40 @@ export class NexusCloud {
       await this.send('DELETE', base).catch(() => undefined);
       throw error;
     }
+  }
+
+  /** Text of a file and the SHA-256 of what was read (the base of a later save). */
+  async readText(path: string): Promise<{ text: string; sha256: string }> {
+    const text = await (await this.download(path)).text();
+    return { text, sha256: await sha256Hex(text) };
+  }
+
+  /**
+   * Saves `text` over the file read as `baseSha256`. When the file changed in the cloud since,
+   * nothing is written and the cloud's version comes back; without a base it is overwritten.
+   */
+  async saveText(
+    path: string,
+    text: string,
+    baseSha256?: string,
+  ): Promise<{ saved: true; sha256: string } | { saved: false; current: string }> {
+    const response = await this.fetchImpl(
+      `${this.api}/api/cloud/plik?${new URLSearchParams({ path })}`,
+      {
+        method: 'PUT',
+        headers: {
+          'content-type': 'text/plain; charset=utf-8',
+          ...(baseSha256 ? { 'if-match': baseSha256 } : {}),
+        },
+        body: new Blob([text]),
+      },
+    );
+    if (response.status === 412) {
+      const conflict = (await response.json()) as { wersja_serwera?: string | null };
+      return { saved: false, current: conflict.wersja_serwera ?? '' };
+    }
+    if (!response.ok) throw await nexusError(response);
+    return { saved: true, sha256: await sha256Hex(text) };
   }
 
   private async json<T>(method: string, path: string, body?: unknown): Promise<T> {

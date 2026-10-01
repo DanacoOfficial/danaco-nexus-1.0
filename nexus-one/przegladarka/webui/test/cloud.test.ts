@@ -239,6 +239,87 @@ describe('cloud panel', () => {
     expect(element.error).toBe('cloudUnavailable');
   });
 
+  it('edits text files directly in Nexus Cloud and handles a newer version', async () => {
+    folders['/']!.push(entry('/notes.md', 'file', 12));
+    let cloudText = 'first draft';
+    const element = app((seen) => {
+      const { method, url } = seen;
+      if (method === 'GET' && url.pathname === '/api/cloud/pobierz') return new Response(cloudText);
+      return undefined;
+    });
+    await until(() => textOf(element).includes('notes.md'));
+    // Only text files can be edited in the panel.
+    expect(
+      [...element.querySelectorAll('nx-button')].filter((b) => textOf(b).trim() === 'Edit'),
+    ).toHaveLength(1);
+    click(button(element, 'Edit'));
+    await until(() => element.editing !== undefined);
+    await settle(element);
+    const editor = element.querySelector<HTMLTextAreaElement>('textarea.editor')!;
+    expect(editor.value).toBe('first draft');
+    expect(editor.getAttribute('aria-label')).toBe('Content of notes.md');
+    const { sha256Hex } = await import('../src/nexus-cloud.js');
+    expect(element.editing!.base).toBe(await sha256Hex('first draft'));
+
+    editor.value = 'second draft';
+    editor.dispatchEvent(new Event('input'));
+    let puts: { ifMatch: string | null; body: string }[] = [];
+    const conflict = (
+      seen: { method: string; url: URL; body: Blob | null },
+      ifMatch: string | null,
+    ) =>
+      seen.method === 'PUT' && ifMatch && cloudText !== 'first draft'
+        ? json({ wersja_serwera: cloudText, sha256: null, etag: 'e' }, 412)
+        : undefined;
+    const fetchImpl = element.fetchImpl;
+    element.fetchImpl = (async (input: RequestInfo | URL, init?: RequestInit) => {
+      const request = new Request(input, init);
+      if (request.method === 'PUT') {
+        const ifMatch = request.headers.get('if-match');
+        puts.push({ ifMatch, body: await request.clone().text() });
+        const refused = conflict({ method: 'PUT', url: new URL(request.url), body: null }, ifMatch);
+        if (refused) return refused;
+        cloudText = puts.at(-1)!.body;
+      }
+      return fetchImpl(request);
+    }) as typeof fetch;
+    click(button(element, 'Save'));
+    await until(() => textOf(element).includes('Saved in Nexus Cloud'));
+    expect(puts[0]).toEqual({ ifMatch: await sha256Hex('first draft'), body: 'second draft' });
+    expect(element.editing!.base).toBe(await sha256Hex('second draft'));
+
+    // Someone changes the file in Nexus meanwhile.
+    cloudText = 'changed in Nexus';
+    editor.value = 'third draft';
+    editor.dispatchEvent(new Event('input'));
+    puts = [];
+    await element.saveEdit();
+    await settle(element);
+    expect(textOf(element)).toContain('The file changed in Nexus Cloud since you opened it.');
+    expect(element.editing!.conflict).toBe('changed in Nexus');
+    click(button(element, 'Save anyway'));
+    await until(() => element.editing?.saved === true);
+    expect(puts.at(-1)).toEqual({ ifMatch: null, body: 'third draft' });
+
+    cloudText = 'changed again';
+    await element.saveEdit();
+    await element.loadNewer();
+    await settle(element);
+    expect(element.querySelector<HTMLTextAreaElement>('textarea.editor')!.value).toBe(
+      'changed again',
+    );
+    click(button(element, 'Close'));
+    await settle(element);
+    expect(element.querySelector('textarea.editor')).toBeNull();
+
+    element.fetchImpl = (async () => json({ detail: 'x' }, 500)) as typeof fetch;
+    await element.edit(entry('/notes.md', 'file', 12));
+    expect(element.error).toBe('cloudUnavailable');
+    element.editing = { entry: entry('/notes.md', 'file', 12), text: 'x', base: 'b' };
+    await element.saveEdit();
+    expect(element.error).toBe('cloudUnavailable');
+  });
+
   it('saves a finished download to the open folder', async () => {
     bridge.downloads = [
       { id: 'd1', name: 'invoice.pdf', mimeType: 'application/pdf', size: 3 },

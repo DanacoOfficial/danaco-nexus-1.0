@@ -60,6 +60,16 @@ export class NexusProtectionSection extends LitElement {
         >${t('protectionEnabled')}</nx-switch
       >
       <p class="panel__muted">${this.status()}</p>
+      <nx-switch
+        .checked=${this.state?.google ?? false}
+        ?disabled=${!this.state?.googleAvailable}
+        @nx-change=${(e: CustomEvent<{ checked: boolean }>) =>
+          void this.run(() => this.bridge.setGoogleSafeBrowsing(e.detail.checked))}
+        >${t('protectionGoogle')}</nx-switch
+      >
+      <p class="panel__muted">
+        ${this.state?.googleAvailable ? t('protectionGoogleHint') : t('protectionGoogleUnavailable')}
+      </p>
       ${this.failed ? html`<nx-alert tone="danger" heading=${t('errorTitle')}></nx-alert>` : ''}
     </section>`;
   }

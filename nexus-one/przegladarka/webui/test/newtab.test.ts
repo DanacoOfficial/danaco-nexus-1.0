@@ -27,6 +27,8 @@ let requests: { url: string; body: unknown; headers: Headers }[];
 /** Requests to the Nexus file API (recent files, file search), kept apart from the chat. */
 let cloudRequests: URL[];
 let cloud: (url: URL) => Response;
+/** The Nexus calendar (`/api/nexus-one/kalendarz/nastepne`); refused by default (no scope). */
+let calendar: () => Response;
 
 function page(
   handler: (url: string, init: RequestInit) => Response | Promise<Response> = () => json({}),
@@ -38,6 +40,7 @@ function page(
       cloudRequests.push(new URL(request.url));
       return cloud(new URL(request.url));
     }
+    if (request.url.includes('/api/nexus-one/kalendarz/')) return calendar();
     const text = request.method === 'POST' ? await request.clone().text() : '';
     requests.push({
       url: request.url,
@@ -64,6 +67,7 @@ beforeEach(() => {
   requests = [];
   cloudRequests = [];
   cloud = () => json({ path: '/', folder: null, entries: [] });
+  calendar = () => json({ detail: 'Brak wymaganego zakresu.' }, 403);
 });
 afterEach(() => {
   document.body.replaceChildren();
@@ -162,7 +166,8 @@ describe('new tab page', () => {
       'https://nexus.test/api/conversations/c-1/messages',
       'https://nexus.test/api/runs/r-1/events',
     ]);
-    expect(requests[1]!.headers.get('authorization')).toBe('Bearer assistant-token-2');
+    // The calendar card asks for a Nexus API token too, so the number varies.
+    expect(requests[1]!.headers.get('authorization')).toMatch(/^Bearer assistant-token-\d+$/);
     expect(requests[1]!.body).toEqual({ text: 'Where should we go?' });
     const field = element.querySelector<HTMLTextAreaElement>('.composer__input')!;
     field.value = 'And in winter?';
@@ -304,6 +309,45 @@ describe('new tab page', () => {
     expect(greetingKey(20)).toBe('newtabGreetingEvening');
     expect(tileColour('example.com')).toBe(tileColour('example.com'));
     expect(tileColour('example.com')).toMatch(/^#[0-9A-F]{6}$/);
+  });
+});
+
+describe('new tab calendar', () => {
+  it('shows the rest of today from the Nexus calendar', async () => {
+    calendar = () =>
+      json({
+        wydarzenia: [
+          {
+            tytul: 'Spotkanie z zespołem',
+            poczatek: '2026-10-01T14:00:00+02:00',
+            koniec: '2026-10-01T15:00:00+02:00',
+            miejsce: 'Sala 2',
+          },
+          {
+            tytul: 'Telefon',
+            poczatek: '2026-10-01T16:30:00+02:00',
+            koniec: '2026-10-01T16:45:00+02:00',
+            miejsce: null,
+          },
+        ],
+        pozostale_dzis: 2,
+      });
+    const element = page();
+    await until(() => textOf(element).includes('Today in your calendar'));
+    const card = element.querySelector('#newtab-calendar')!.parentElement!;
+    expect(textOf(card)).toContain('Spotkanie z zespołem');
+    expect(textOf(card)).toContain('Sala 2');
+    expect(textOf(card)).toContain('2 more today');
+    click(card.querySelector<HTMLElement>('.card__row')!);
+    await until(() => bridge.opened.length === 1);
+    expect(bridge.opened).toEqual(['https://nexus.test/m/kalendarz']);
+
+    document.body.replaceChildren();
+    calendar = () => json({ wydarzenia: [], pozostale_dzis: 0 });
+    const empty = page();
+    await until(() => empty.calendar !== undefined);
+    await settle(empty);
+    expect(textOf(empty)).not.toContain('Today in your calendar');
   });
 });
 

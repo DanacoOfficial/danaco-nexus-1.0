@@ -94,7 +94,15 @@ describe('protection', () => {
     );
     await until(() => textOf(element).includes('not been downloaded'));
     document.body.replaceChildren();
-    bridge.protection = { enabled: true, hosts: 12345, updated: Date.UTC(2026, 9, 1) };
+    expect(textOf(element)).toContain('it needs a Google API key');
+    document.body.replaceChildren();
+    bridge.protection = {
+      enabled: true,
+      hosts: 12345,
+      updated: Date.UTC(2026, 9, 1),
+      google: false,
+      googleAvailable: true,
+    };
     const fresh = mount<HTMLElement & { state: unknown; failed: boolean }>(
       'nexus-protection-section',
     );
@@ -102,6 +110,9 @@ describe('protection', () => {
     // textOf() folds the narrow no-break space of grouped digits into a space.
     const hosts = (12345).toLocaleString(language()).replace(/\s/g, ' ');
     await until(() => textOf(fresh).includes(`${hosts} dangerous sites`));
+    expect(textOf(fresh)).toContain('Partial hashes of the addresses you visit go to Google.');
+    toggle(fresh, 1, true);
+    await until(() => bridge.protection.google);
     toggle(fresh, 0, false);
     await until(() => !bridge.protection.enabled);
     bridge.setProtection.mockRejectedValueOnce(new Error('prefs'));

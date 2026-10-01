@@ -115,6 +115,11 @@ class NexusBridgeDelegate {
   // the first download; ADR-0044).
   virtual size_t ThreatListSize() = 0;
   virtual base::Time ThreatListUpdated() = 0;
+  // Google Safe Browsing on top of the open lists (ADR-0040, ADR-0047); only
+  // builds with a Google API key can use it.
+  virtual bool CanUseGoogleSafeBrowsing() = 0;
+  virtual bool IsGoogleSafeBrowsingOn() = 0;
+  virtual void SetGoogleSafeBrowsing(bool on) = 0;
 };
 
 // Messages of the Nexus WebUI pages (ADR-0026). Every request carries a
@@ -157,6 +162,7 @@ class NexusBridgeHandler : public content::WebUIMessageHandler {
   void HandleGetLayout(const base::ListValue& args);
   void HandleGetProtection(const base::ListValue& args);
   void HandleSetProtection(const base::ListValue& args);
+  void HandleSetGoogleSafeBrowsing(const base::ListValue& args);
   base::DictValue Protection();
   void HandleSetLayout(const base::ListValue& args);
   void HandleGetDefaultBrowser(const base::ListValue& args);

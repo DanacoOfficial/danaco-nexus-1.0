@@ -75,6 +75,8 @@ void NexusBridgeHandler::RegisterMessages() {
   add("getLayout", &NexusBridgeHandler::HandleGetLayout);
   add("getProtection", &NexusBridgeHandler::HandleGetProtection);
   add("setProtection", &NexusBridgeHandler::HandleSetProtection);
+  add("setGoogleSafeBrowsing",
+      &NexusBridgeHandler::HandleSetGoogleSafeBrowsing);
   add("setLayout", &NexusBridgeHandler::HandleSetLayout);
   add("getDefaultBrowser", &NexusBridgeHandler::HandleGetDefaultBrowser);
   add("makeDefaultBrowser", &NexusBridgeHandler::HandleMakeDefaultBrowser);
@@ -277,6 +279,8 @@ base::DictValue NexusBridgeHandler::Protection() {
   protection.Set("updated", updated.is_null()
                                 ? 0.0
                                 : updated.InMillisecondsFSinceUnixEpoch());
+  protection.Set("google", delegate_->IsGoogleSafeBrowsingOn());
+  protection.Set("googleAvailable", delegate_->CanUseGoogleSafeBrowsing());
   return protection;
 }
 
@@ -292,6 +296,22 @@ void NexusBridgeHandler::HandleSetProtection(const base::ListValue& args) {
     return;
   }
   delegate_->Prefs().SetBoolean(kProtectionEnabledPref, *enabled);
+  Resolve(args[0], base::Value(Protection()));
+}
+
+void NexusBridgeHandler::HandleSetGoogleSafeBrowsing(
+    const base::ListValue& args) {
+  const std::optional<bool> on =
+      args.size() > 1 ? args[1].GetIfBool() : std::nullopt;
+  if (!on) {
+    Reject(args[0], "invalid_request", "Expected a boolean");
+    return;
+  }
+  if (!delegate_->CanUseGoogleSafeBrowsing()) {
+    Reject(args[0], "unavailable", "This build has no Google API key");
+    return;
+  }
+  delegate_->SetGoogleSafeBrowsing(*on);
   Resolve(args[0], base::Value(Protection()));
 }
 

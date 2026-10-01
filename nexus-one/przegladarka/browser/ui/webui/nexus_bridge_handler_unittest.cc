@@ -107,6 +107,12 @@ class FakeDelegate : public NexusBridgeDelegate {
 
   size_t ThreatListSize() override { return threat_hosts; }
   base::Time ThreatListUpdated() override { return threat_updated; }
+  bool CanUseGoogleSafeBrowsing() override { return google_available; }
+  bool IsGoogleSafeBrowsingOn() override { return google_on; }
+  void SetGoogleSafeBrowsing(bool on) override { google_on = on; }
+
+  bool google_available = false;
+  bool google_on = false;
 
   std::vector<std::string> rejected_tokens;
   size_t threat_hosts = 0;
@@ -439,6 +445,20 @@ TEST_F(NexusBridgeHandlerTest, ReportsAndSwitchesProtection) {
   EXPECT_EQ(updated.arg3()->GetDict().FindInt("hosts"), 1234);
   EXPECT_EQ(updated.arg3()->GetDict().FindDouble("updated"), 5000.0);
   EXPECT_FALSE(Succeeded(Send("setProtection")));
+
+  // Google Safe Browsing needs a Google API key in the build.
+  EXPECT_EQ(updated.arg3()->GetDict().FindBool("googleAvailable"), false);
+  base::ListValue refused;
+  refused.Append(true);
+  EXPECT_EQ(ErrorCode(Send("setGoogleSafeBrowsing", std::move(refused))),
+            "unavailable");
+  delegate_->google_available = true;
+  base::ListValue on;
+  on.Append(true);
+  const auto& google = Send("setGoogleSafeBrowsing", std::move(on));
+  ASSERT_TRUE(Succeeded(google));
+  EXPECT_EQ(google.arg3()->GetDict().FindBool("google"), true);
+  EXPECT_EQ(ErrorCode(Send("setGoogleSafeBrowsing")), "invalid_request");
 }
 
 TEST_F(NexusBridgeHandlerTest, ChecksAndSetsTheDefaultBrowser) {

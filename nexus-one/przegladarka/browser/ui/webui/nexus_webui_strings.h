@@ -97,7 +97,8 @@ inline constexpr webui::LocalizedString kNexusWebUIStrings[] = {
     {"settingsSideRight", IDS_NEXUS_SETTINGS_SIDE_RIGHT},
     {"settingsSideLeft", IDS_NEXUS_SETTINGS_SIDE_LEFT},
     {"settingsRailVisible", IDS_NEXUS_SETTINGS_RAIL_VISIBLE},
-    {"settingsConversationCollapsed", IDS_NEXUS_SETTINGS_CONVERSATION_COLLAPSED},
+    {"settingsConversationCollapsed",
+     IDS_NEXUS_SETTINGS_CONVERSATION_COLLAPSED},
     {"defaultBrowserTitle", IDS_NEXUS_DEFAULT_BROWSER},
     {"defaultBrowserIsDefault", IDS_NEXUS_DEFAULT_BROWSER_IS_DEFAULT},
     {"defaultBrowserNotDefault", IDS_NEXUS_DEFAULT_BROWSER_NOT_DEFAULT},
@@ -152,6 +153,18 @@ inline constexpr webui::LocalizedString kNexusWebUIStrings[] = {
     {"cloudUnavailable", IDS_NEXUS_CLOUD_UNAVAILABLE},
     {"assistantIncognito", IDS_NEXUS_ASSISTANT_INCOGNITO},
     {"assistantIncognitoHint", IDS_NEXUS_ASSISTANT_INCOGNITO_HINT},
+    {"cloudEdit", IDS_NEXUS_CLOUD_EDIT},
+    {"cloudSave", IDS_NEXUS_CLOUD_SAVE},
+    {"cloudSaved", IDS_NEXUS_CLOUD_SAVED},
+    {"cloudConflict", IDS_NEXUS_CLOUD_CONFLICT},
+    {"cloudLoadNewer", IDS_NEXUS_CLOUD_LOAD_NEWER},
+    {"cloudOverwrite", IDS_NEXUS_CLOUD_OVERWRITE},
+    {"cloudEditorLabel", IDS_NEXUS_CLOUD_EDITOR_LABEL},
+    {"newtabCalendar", IDS_NEXUS_NEWTAB_CALENDAR},
+    {"newtabCalendarMore", IDS_NEXUS_NEWTAB_CALENDAR_MORE},
+    {"protectionGoogle", IDS_NEXUS_PROTECTION_GOOGLE},
+    {"protectionGoogleHint", IDS_NEXUS_PROTECTION_GOOGLE_HINT},
+    {"protectionGoogleUnavailable", IDS_NEXUS_PROTECTION_GOOGLE_UNAVAILABLE},
 };
 
 }  // namespace nexus
