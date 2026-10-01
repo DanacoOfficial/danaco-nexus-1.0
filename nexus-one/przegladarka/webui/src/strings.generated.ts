@@ -81,6 +81,7 @@ export const englishStrings = {
   newtabNoOpenTabs: "No tab in this window shows a web page. Open the pages you want to ask about first.",
   newtabCollectionPages: "pages",
   newtabCollectionNotes: "notes",
+  newtabWorkspaceSynced: "synced",
   newtabConversation: "Conversation with Nexus",
   newtabCollapse: "Collapse conversation",
   newtabExpand: "Show conversation ($1)",

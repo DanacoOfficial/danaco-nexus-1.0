@@ -116,7 +116,7 @@ describe('new tab page', () => {
     expect(textOf(element)).toContain('kids.example');
     expect(element.querySelector('.shortcut__icon')?.textContent?.trim()).toBe('E');
     expect(textOf(element)).toContain('Travel');
-    expect(textOf(element)).toContain('Tabs: 1');
+    expect(textOf(element)).toContain('Tabs: 1 · synced');
     expect(textOf(element)).not.toContain('Empty');
     click(element.querySelector<HTMLElement>('.shortcut')!);
     expect(bridge.opened).toEqual(['https://www.example.com/']);

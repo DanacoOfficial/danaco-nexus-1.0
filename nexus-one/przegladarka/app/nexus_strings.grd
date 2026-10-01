@@ -354,6 +354,9 @@
       <message name="IDS_NEXUS_NEWTAB_COLLECTION_NOTES" desc="Kind of items in a collection on the new tab card, as on the mock-up (&quot;pages, notes&quot;).">
         notes
       </message>
+      <message name="IDS_NEXUS_NEWTAB_WORKSPACE_SYNCED" desc="Added to the tab count of a workspace on the new tab card when Sync is up to date (workspaces travel with Sync), as on the mock-up.">
+        synced
+      </message>
       <message name="IDS_NEXUS_NEWTAB_CONVERSATION" desc="Accessible name of the conversation with the assistant on the new tab page.">
         Conversation with Nexus
       </message>
