@@ -411,6 +411,19 @@ async def mapa_witryny(request: Request) -> Response:
     )
 
 
+@kanal.api_route("/llms.txt", methods=["GET", "HEAD"], include_in_schema=False)
+async def llms(request: Request) -> Response:
+    """Opis produktu i spis stron dla asystentów AI (llmstxt.org)."""
+    _, portal = _ustawienia(request)
+    async with _baza(request).session() as session:
+        pozycje = await repozytorium.opublikowane_do_kanalu(session, limit=2000)
+    return Response(
+        kanaly.llms(portal.base_url, pozycje),
+        media_type="text/markdown; charset=utf-8",
+        headers={"Cache-Control": CACHE_PUBLICZNY},
+    )
+
+
 @kanal.api_route("/robots.txt", methods=["GET", "HEAD"], include_in_schema=False)
 async def robots(request: Request) -> Response:
     """Reguły dla robotów wyszukiwarek."""
