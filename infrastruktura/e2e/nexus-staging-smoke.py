@@ -313,7 +313,20 @@ def main():
                 status == 200 and len((handed or {}).get("files") or []) == 1,
                 f"HTTP {status} {sorted((handed or {}).keys())}",
             )
-        call("POST", "/api/cloud/usun", {"paths": [f"/{name}"]}, bearer)
+        # File management of the Cloud panel: versions, rename, delete to the trash, the trash.
+        status, _, versions = call("GET", "/api/cloud/wersje?" + urllib.parse.urlencode({"path": f"/{name}"}), headers=bearer)
+        check("cloud versions", status == 200 and isinstance(versions, list), f"HTTP {status}")
+        renamed = f"renamed-{name}"
+        status, _, _ = call("POST", "/api/cloud/zmien-nazwe", {"path": f"/{name}", "name": renamed}, bearer)
+        check("cloud rename", status == 200, f"HTTP {status}")
+        status, _, _ = call("POST", "/api/cloud/usun", {"paths": [f"/{renamed}"]}, bearer)
+        check("cloud delete to trash", status == 200, f"HTTP {status}")
+        status, _, trash = call("GET", "/api/cloud/kosz", headers=bearer)
+        check(
+            "cloud trash",
+            status == 200 and any(item.get("name") == renamed for item in trash or []),
+            f"HTTP {status} {len(trash or [])} item(s)",
+        )
     finish(results)
 
 
