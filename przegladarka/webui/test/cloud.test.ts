@@ -686,3 +686,52 @@ describe('cloud panel file management', () => {
     expect(element.error).toBe('cloudUnavailable');
   });
 });
+
+describe('cloud panel favourites', () => {
+  it('lists favourites and marks files like the Nexus app', async () => {
+    let favorite = false;
+    const element = app((seen) => {
+      const route = `${seen.method} ${seen.url.pathname}`;
+      if (route === 'GET /api/cloud/ulubione') {
+        return json(favorite ? [{ ...entry('/report.pdf', 'file', 2048), favorite: true }] : []);
+      }
+      if (route === 'POST /api/cloud/ulubione') {
+        favorite = !favorite;
+        return json({ ok: true, favorite });
+      }
+      return undefined;
+    });
+    await until(() => textOf(element).includes('report.pdf'));
+    click(button(element, 'Favourites'));
+    await until(() => textOf(element).includes('No favourites yet.'));
+    click(button(element, 'Favourites'));
+    await settle(element);
+    click(element.querySelector<HTMLElement>('[aria-label="More for report.pdf"]')!);
+    await settle(element);
+    click(button(element, 'Add to favourites'));
+    await until(() =>
+      requests.some((r) => r.url.pathname === '/api/cloud/ulubione' && r.method === 'POST'),
+    );
+    click(button(element, 'Favourites'));
+    await until(() => element.querySelector('.item__favorite') !== null);
+    click(element.querySelector<HTMLElement>('[aria-label="More for report.pdf"]')!);
+    await settle(element);
+    click(button(element, 'Remove from favourites'));
+    await until(() => element.favorites?.length === 0);
+    click(button(element, 'Favourites'));
+    await settle(element);
+    expect(element.favorites).toBeUndefined();
+  });
+
+  it('reports failures of favourites', async () => {
+    const element = app((seen) =>
+      seen.url.pathname === '/api/cloud/ulubione' ? json({ detail: 'down' }, 500) : undefined,
+    );
+    await until(() => textOf(element).includes('report.pdf'));
+    await element.toggleFavorites();
+    expect(element.error).toBe('cloudUnavailable');
+    element.error = undefined;
+    await element.setFavorite(folders['/']![1]!, true);
+    expect(element.error).toBe('cloudUnavailable');
+  });
+});

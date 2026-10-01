@@ -645,6 +645,18 @@
       <message name="IDS_NEXUS_CLOUD_VERSIONS_EMPTY" desc="A file has no previous versions.">
         No previous versions.
       </message>
+      <message name="IDS_NEXUS_CLOUD_FAVORITES" desc="Button and list of favourite Nexus Cloud files (the same favourites as in the Nexus app).">
+        Favourites
+      </message>
+      <message name="IDS_NEXUS_CLOUD_FAVORITES_EMPTY" desc="No favourite files yet.">
+        No favourites yet.
+      </message>
+      <message name="IDS_NEXUS_CLOUD_FAVORITE" desc="Action marking a file or folder as a favourite.">
+        Add to favourites
+      </message>
+      <message name="IDS_NEXUS_CLOUD_UNFAVORITE" desc="Action removing a file or folder from favourites.">
+        Remove from favourites
+      </message>
       <message name="IDS_NEXUS_SETTINGS_MANAGED_BY" desc="Shows the organisation whose policies apply to the profile; $1 is its name.">
         Managed by <ph name="VALUE_1">$1<ex>example</ex></ph>
       </message>

@@ -9,6 +9,8 @@ export interface CloudEntry {
   modified: string | null;
   mime: string | null;
   shared_link: boolean;
+  /** Marked as a favourite in Nexus (the same favourites as the Nexus app). */
+  favorite?: boolean;
 }
 
 export interface CloudListing {
@@ -191,6 +193,14 @@ export class NexusCloud {
       await this.send('DELETE', base).catch(() => undefined);
       throw error;
     }
+  }
+
+  favorites() {
+    return this.json<CloudEntry[]>('GET', '/api/cloud/ulubione');
+  }
+
+  async setFavorite(path: string, favorite: boolean): Promise<void> {
+    await this.send('POST', '/api/cloud/ulubione', { path, favorite });
   }
 
   async rename(path: string, name: string): Promise<void> {
