@@ -16,6 +16,7 @@
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/search_engines/template_url_service_factory.h"
 #include "chrome/browser/shell_integration.h"
+#include "chrome/browser/sync/sync_service_factory.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
 #include "chrome/browser/ui/navigator/browser_navigator.h"
 #include "chrome/browser/ui/navigator/browser_navigator_params.h"
@@ -32,6 +33,7 @@
 #include "components/safe_browsing/core/common/safe_browsing_prefs.h"
 #include "components/search_engines/template_url.h"
 #include "components/search_engines/template_url_service.h"
+#include "components/sync/service/sync_service.h"
 #include "components/tabs/public/tab_interface.h"
 #include "content/public/browser/download_manager.h"
 #include "content/public/browser/page_navigator.h"
@@ -70,6 +72,27 @@ bool ChromeNexusBridgeDelegate::IsSignedIn() {
 
 std::string ChromeNexusBridgeDelegate::AccountEmail() {
   return NexusAccountService::Get(profile_).Email();
+}
+
+std::string ChromeNexusBridgeDelegate::SyncStatus() {
+  using TransportState = syncer::SyncService::TransportState;
+  const syncer::SyncService* sync =
+      SyncServiceFactory::GetForProfile(profile_->GetOriginalProfile());
+  if (!sync || !sync->IsSyncFeatureEnabled()) {
+    return "off";
+  }
+  if (sync->GetUserActionableError() !=
+      syncer::SyncService::UserActionableError::kNone) {
+    return "error";
+  }
+  const TransportState state = sync->GetTransportState();
+  if (state == TransportState::DISABLED) {
+    return "off";
+  }
+  if (state == TransportState::PAUSED) {
+    return "paused";
+  }
+  return state == TransportState::ACTIVE ? "active" : "starting";
 }
 
 void ChromeNexusBridgeDelegate::GetAccessToken(

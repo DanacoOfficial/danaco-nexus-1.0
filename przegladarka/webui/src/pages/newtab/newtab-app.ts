@@ -6,6 +6,7 @@ import type {
   BrowserBridge,
   Collection,
   ServiceConfig,
+  SyncStatus,
   TopSite,
   Workspace,
 } from '../../browser-bridge.js';
@@ -14,7 +15,7 @@ import { renderMarkdown } from '../../markdown.js';
 import { defineElement, pageBridge } from '../../page.js';
 import { NexusChat } from '../../nexus-chat.js';
 import { nextEvents, type CalendarToday } from '../../nexus-calendar.js';
-import { NexusCloud, saveBlob, type CloudEntry } from '../../nexus-cloud.js';
+import { NexusCloud, saveBlob, type CloudEntry, type CloudQuota } from '../../nexus-cloud.js';
 import { authorizedFetch } from '../../services.js';
 
 type Mode = 'ask' | 'web' | 'files';
@@ -35,6 +36,13 @@ const PLACEHOLDERS: Record<Mode, StringKey> = {
   ask: 'newtabAskPlaceholder',
   web: 'newtabWebPlaceholder',
   files: 'newtabFilesPlaceholder',
+};
+
+const SYNC_LABELS: Record<Exclude<SyncStatus, 'off'>, StringKey> = {
+  starting: 'newtabSyncStarting',
+  active: 'newtabSyncActive',
+  paused: 'newtabSyncPaused',
+  error: 'newtabSyncError',
 };
 
 const SUGGESTIONS: StringKey[] = [
@@ -87,6 +95,8 @@ export class NexusNewTabApp extends LitElement {
     recent: { state: true },
     incognito: { state: true },
     calendar: { state: true },
+    sync: { state: true },
+    quota: { state: true },
   };
 
   declare mode: Mode;
@@ -107,6 +117,9 @@ export class NexusNewTabApp extends LitElement {
   declare incognito: boolean;
   /** The rest of today in the account's Nexus calendar. */
   declare calendar: CalendarToday | undefined;
+  /** Sync and Cloud storage of the account, above the page (ADR-0042 mock-up). */
+  declare sync: SyncStatus | undefined;
+  declare quota: CloudQuota | undefined;
 
   bridge: BrowserBridge = pageBridge();
   fetchImpl: typeof fetch = globalThis.fetch.bind(globalThis);
@@ -165,13 +178,20 @@ export class NexusNewTabApp extends LitElement {
     this.workspaces = workspaces.status === 'fulfilled' ? workspaces.value : [];
     this.collections = collections.status === 'fulfilled' ? collections.value : [];
     if (this.config?.signedIn) {
-      const [recent, calendar] = await Promise.allSettled([
+      const [recent, calendar, sync, quota] = await Promise.allSettled([
         this.cloud().recent(4),
         nextEvents(authorizedFetch(this.bridge, 'assistant', this.fetchImpl), this.config.issuer),
+        this.bridge.getSyncStatus(),
+        this.cloud().quota(),
       ]);
       this.recent = recent.status === 'fulfilled' ? recent.value : [];
       // Without a paid plan, the calendar scope or the calendar itself the card stays away.
       this.calendar = calendar.status === 'fulfilled' ? calendar.value : undefined;
+      this.sync = sync.status === 'fulfilled' ? sync.value : undefined;
+      this.quota = quota.status === 'fulfilled' ? quota.value : undefined;
+    } else {
+      this.sync = undefined;
+      this.quota = undefined;
     }
   }
 
@@ -459,6 +479,17 @@ export class NexusNewTabApp extends LitElement {
     </ul>`;
   }
 
+  private renderStatus() {
+    const parts: string[] = [];
+    if (this.sync && this.sync !== 'off') parts.push(t(SYNC_LABELS[this.sync]));
+    const { used, available } = this.quota ?? {};
+    if (typeof used === 'number' && typeof available === 'number') {
+      parts.push(t('newtabCloudQuota', formatBytes(used), formatBytes(used + available)));
+    }
+    if (!parts.length) return nothing;
+    return html`<p class="home__status">${parts.join(' · ')}</p>`;
+  }
+
   private renderSites() {
     if (!this.sites?.length) return nothing;
     return html`<nav aria-label=${t('newtabShortcuts')} class="shortcuts">
@@ -587,13 +618,16 @@ export class NexusNewTabApp extends LitElement {
       </div>
       <main class="home">
         <h1 class="visually-hidden">${t('newtabTitle')}</h1>
-        <p class="home__date">
-          ${today.toLocaleDateString(language(), {
-            weekday: 'long',
-            day: 'numeric',
-            month: 'long',
-          })}
-        </p>
+        <div class="home__top">
+          <p class="home__date">
+            ${today.toLocaleDateString(language(), {
+              weekday: 'long',
+              day: 'numeric',
+              month: 'long',
+            })}
+          </p>
+          ${this.renderStatus()}
+        </div>
         <div class="home__brand">
           ${brandMark('newtab', true)}
           <p class="home__wordmark"><span>nexus</span> <strong>one</strong></p>

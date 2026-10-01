@@ -528,6 +528,21 @@
       <message name="IDS_NEXUS_SETTINGS_SIGNED_IN_AS" desc="Shows the signed-in Nexus account; $1 is its e-mail.">
         Signed in as <ph name="VALUE_1">$1<ex>example</ex></ph>
       </message>
+      <message name="IDS_NEXUS_NEWTAB_SYNC_ACTIVE" desc="New tab status: Sync with the Nexus account is up to date.">
+        Sync: up to date
+      </message>
+      <message name="IDS_NEXUS_NEWTAB_SYNC_STARTING" desc="New tab status: Sync is starting.">
+        Sync: starting
+      </message>
+      <message name="IDS_NEXUS_NEWTAB_SYNC_PAUSED" desc="New tab status: Sync is paused until the user signs in again.">
+        Sync paused
+      </message>
+      <message name="IDS_NEXUS_NEWTAB_SYNC_ERROR" desc="New tab status: Sync needs the user&#x27;s attention.">
+        Sync needs attention
+      </message>
+      <message name="IDS_NEXUS_NEWTAB_CLOUD_QUOTA" desc="New tab status: used and total Nexus Cloud storage; $1 used, $2 total.">
+        Cloud <ph name="VALUE_1">$1<ex>example</ex></ph> / <ph name="VALUE_2">$2<ex>example</ex></ph>
+      </message>
       <message name="IDS_NEXUS_SETTINGS_MANAGED_BY" desc="Shows the organisation whose policies apply to the profile; $1 is its name.">
         Managed by <ph name="VALUE_1">$1<ex>example</ex></ph>
       </message>

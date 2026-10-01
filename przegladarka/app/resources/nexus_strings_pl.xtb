@@ -138,6 +138,11 @@
 <translation id="1748722875736343845">Ostatnie w Cloud</translation>
 <translation id="5222676887888702881">Wyloguj się</translation>
 <translation id="3144615356269619306">Zalogowano jako <ph name="VALUE_1"/></translation>
+<translation id="2093756069041081760">Synchronizacja: aktualna</translation>
+<translation id="7562041280870756242">Synchronizacja: uruchamianie</translation>
+<translation id="5119780910075847424">Synchronizacja wstrzymana</translation>
+<translation id="8757214486392044834">Synchronizacja wymaga uwagi</translation>
+<translation id="4640872356105690002">Cloud <ph name="VALUE_1"/> / <ph name="VALUE_2"/></translation>
 <translation id="6978505937623750641">Zarządzany przez: <ph name="VALUE_1"/></translation>
 <translation id="6741404225449663111">Nexus Cloud jest chwilowo niedostępny. Spróbuj później.</translation>
 <translation id="1049743911850919806">Incognito</translation>

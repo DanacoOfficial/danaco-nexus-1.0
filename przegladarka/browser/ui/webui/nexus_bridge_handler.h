@@ -58,6 +58,8 @@ class NexusBridgeDelegate {
   virtual bool IsSignedIn() = 0;
   // E-mail of the signed-in Nexus account; empty when signed out.
   virtual std::string AccountEmail() = 0;
+  // State of Chromium Sync: "off", "starting", "active", "paused" or "error".
+  virtual std::string SyncStatus() = 0;
   // OAuth token of the signed-in Nexus account for `scope`; nullopt when no
   // account is signed in or the token cannot be issued. A non-empty
   // `rejected_token` was refused by the service (401) and is not returned
@@ -171,6 +173,7 @@ class NexusBridgeHandler : public content::WebUIMessageHandler {
   base::DictValue Layout();
   void HandleSetDarkVariant(const base::ListValue& args);
   void HandleGetProfileKind(const base::ListValue& args);
+  void HandleGetSyncStatus(const base::ListValue& args);
   void HandleSetProfileKind(const base::ListValue& args);
   void HandleListCollections(const base::ListValue& args);
   void HandleCreateCollection(const base::ListValue& args);
