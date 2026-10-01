@@ -68,6 +68,9 @@ Ostatnia aktualizacja: 2026-09-30 (wieczór).
 - Windows — braki brandingu: katalog instalacji `Chromium`, wydawca „The Chromium Authors”, ilustracje pierwszego uruchomienia z logo Chromium, „Gemini” i „Google Chrome”, pasek „Google API keys are missing” (także Linux), skrót `Ctrl+Shift+.` przez VNC nie otworzył panelu (do sprawdzenia).
 - Właściciel poprosił o projekt wizualny okna: istnieje tylko DS (tokeny, komponenty, logo ADR-0020); makiety całego okna nie było — do opracowania i akceptacji.
 
+## Zasada pracy do pierwszego wydania (właściciel, 1.10)
+Obszary `/danaco/nexus-one1` i `/danaco/nexus-one2` budują Nexus One równolegle i niezależnie, każdy według swojego planu. Po pierwszym wydaniu właściciel zainstaluje obie przeglądarki, porówna działanie i wygląd i zdecyduje o dalszym losie projektów (możliwe dwa produkty). Wspólne są wyłącznie usługi Danaco Nexus (kontrakt OIDC z PR danaco-nexus#54). Cel tego obszaru: kompletne, instalowalne wydanie (Windows priorytet, potem Linux, macOS, Android).
+
 ## Integracja z Danaco Nexus (1.10)
 - ADR-0041/0043: jedno konto, chmura i asystent Nexusa; `nexus-cloud` i `nexus-copilot` wycofywane; bez trybu lokalnego, rozmowy incognito; udostępnianie z prawem edycji przez udostępnienia Nexusa (ADR-0037 uzupełnienie).
 - 5 zmian w repozytorium Nexusa przekazane sesji „Nexus” (1.10, SendMessage): plan „tylko Nexus One”, tokeny urządzenia + endpoint weryfikacji dla usług przeglądarki, CORS dla originów WebUI, rozmowy incognito, edycja pliku przez link. Czekam na kontrakt API, potem przepięcie przeglądarki.
