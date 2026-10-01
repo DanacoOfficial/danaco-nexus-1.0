@@ -7,6 +7,14 @@
 | Właściciel | Nexus One Product |
 | Zakres | Nexus One Browser, Nexus Account (z Sync), Nexus Cloud, asystent AI (marka „Nexus Copilot”), Nexus Design System, Nexus Infra |
 
+> **Zmiany od 2026-10-01 (decyzje właściciela):** Nexus One należy do pakietu Danaco Nexus —
+> jedno konto, ten sam asystent („Asystent Nexus”, historia wspólna z aplikacją Nexus) i ta sama
+> chmura plików (ADR-0041, ADR-0043). Tryb lokalny AI zastępują rozmowy incognito (bez zapisu
+> w historii Nexusa). Wymagania udostępniania plików obejmują linki zewnętrzne z prawem edycji
+> (jak OneDrive) i edycję plików bezpośrednio w chmurze (ADR-0047). Profile firmowe i rodzinne
+> dostają zasady od konta Nexus (ADR-0048). Platformy pierwszego wydania: Windows, Linux, macOS,
+> Android (ADR-0040). Poniższe wymagania czytać z tymi zmianami.
+
 ## 1. Cel produktu
 
 Nexus One to przeglądarka oparta na Chromium z własnym ekosystemem usług: kontem, synchronizacją
