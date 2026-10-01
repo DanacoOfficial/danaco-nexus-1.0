@@ -20,7 +20,10 @@ produkcji jest pusty. Nexus One Updater (łatka 080: marka „Danaco”, appid p
    a `install_static` włącza integrację z updaterem także dla budowy Nexus (dziś tylko
    `is_chrome_branded`), ze ścieżkami rejestru `Software\Danaco\Update\Clients|ClientState\<appid>`
    (marka updatera). `setup.exe` zapisuje wtedy wersję (`pv`), którą updater porównuje
-   z serwerem; strona „O programie” korzysta z interfejsu COM updatera.
+   z serwerem. Strona „O programie” sprawdza aktualizacje przez interfejs COM updatera:
+   `chrome/browser/ui/webui/help/BUILD.gn` buduje `version_updater_win.cc` (dziś tylko
+   `is_chrome_branded`, inaczej `version_updater_basic.cc` bez sprawdzania).
+   Wykonane w gałęzi `feat/windows-update`: `app_guid` (łatka 120), ścieżka `Clients` (łatka 180).
 3. **Własne identyfikatory COM** updatera (dziś upstreamowe GUID-y Chromium Updatera w łatce 080),
    żeby instalacja Nexus One nie kolidowała z innymi przeglądarkami na Chromium.
 4. **Serwer:** odpowiedź Omaha 4 opisuje pakiet jako `crx3` (serwer: `omaha.ts`, operacja
