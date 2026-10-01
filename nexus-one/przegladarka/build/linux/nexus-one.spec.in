@@ -1,0 +1,40 @@
+# RPM of Nexus One (Fedora, RHEL, openSUSE); built by scripts/package.sh from the same staged tree
+# as the .deb. Dependencies on system libraries are found by rpmbuild from the binaries.
+Name:           nexus-one
+Version:        @VERSION@
+Release:        1
+Summary:        Nexus One web browser
+License:        BSD-3-Clause AND LicenseRef-Danaco
+URL:            https://danaco-nexus.pl
+Vendor:         Danaco
+Packager:       Danaco <pakiety@danaco-nexus.pl>
+Requires:       ca-certificates, liberation-fonts, xdg-utils
+Provides:       webclient
+
+# The staged tree is final: no debug packages, no stripping, no build-id links.
+%global debug_package %{nil}
+%global __strip /bin/true
+%global _build_id_links none
+# Bundled libraries (ANGLE, SwiftShader) are private to the browser.
+%global __provides_exclude_from ^/opt/nexus-one/.*$
+%global __requires_exclude ^lib(EGL|GLESv2|vk_swiftshader|vulkan)\\.so.*$
+
+%description
+Chromium-based browser with the Nexus account, sync, Cloud and the Nexus
+assistant built in.
+
+%install
+cp -a %{staged}/. %{buildroot}/
+
+%post
+if [ -e /opt/nexus-one/chrome-sandbox ]; then
+  chown root:root /opt/nexus-one/chrome-sandbox
+  chmod 4755 /opt/nexus-one/chrome-sandbox
+fi
+command -v update-desktop-database > /dev/null 2>&1 && update-desktop-database -q /usr/share/applications || :
+
+%files
+/opt/nexus-one
+/usr/bin/nexus-one
+/usr/share/applications/nexus-one.desktop
+/usr/share/icons/hicolor/*/apps/nexus-one.png
