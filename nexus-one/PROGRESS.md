@@ -258,6 +258,8 @@ F4 Nexus Account (NestJS) równolegle z kompilacją Chromium; F1 dokumenty resea
   (wewnątrz repozytorium Chromium) po cichu pomijał ścieżki i kompilował niezmienione kopie —
   teraz `patch -p1` i błąd, gdy kopia się nie zmieniła. Łatki 090/160/170 i tak przeszły
   prawdziwą kompilację przy scaleniu (12:06).
+- Wydanie 1003: instalator Windows 12:29 (SHA-256 `a4f89dc1…ceff15e`), w maszynie zainstalowany
+  (`chrome.dll` zgodny z budową); Linux 1003 w budowie (`logs/linux-release-1003.log`).
 - Sync dwóch przeglądarek na przedsionku (1002 Linux): po zalogowaniu `/oauth/authorize` daje 404
   (strona błędu Nexusa) — do wyjaśnienia; o 11:58 to samo logowanie z Windows przeszło.
 
