@@ -1,5 +1,7 @@
 // Pojedyncza pozycja treści: wpis bloga, artykuł centrum wiedzy, strona dokumentacji lub statyczna.
 
+import { BlokMedium } from "../../witryna";
+import { okladkaKampanii, PETLA_STRONY, petlaStanu, tematMaterialu } from "../okladki";
 import { Markdown } from "../../components/Markdown";
 import { dataPolska, portalApi, type RodzajTresci } from "../api";
 import { useZasob } from "../dane";
@@ -39,6 +41,7 @@ export function Wpis({
   nazwaSekcji: string;
 }) {
   const adres = sciezka(strona, slug);
+  const petla = strona === "strona" ? PETLA_STRONY[slug] : undefined;
   // Strony statyczne nie mają własnej listy – powrót prowadzi na stronę główną portalu.
   const adresSekcji = strona === "strona" ? sciezka("glowna") : sciezka(strona);
   const zasob = useZasob(() => portalApi.szczegoly(rodzaj, slug), `${rodzaj}:${slug}`);
@@ -101,13 +104,21 @@ export function Wpis({
   }
 
   return (
-    <article className="pt-8">
+    <article className="pt-8 md:pt-12">
       <Okruszki pozycje={sciezkaOkruszkow(pozycja.title)} />
-      <header className="mt-4">
-        <h1 tabIndex={-1} id="portal-tytul" className="font-heading text-3xl font-semibold text-fg outline-none focus-visible:outline-none sm:text-4xl">
+      <header className="mt-8 md:mt-10">
+        <p className="inline-flex items-center gap-3 text-xs font-semibold tracking-[0.08em] text-accent uppercase">
+          <span aria-hidden="true" className="h-px w-8 bg-current" />
+          {nazwaSekcji}
+        </p>
+        <h1
+          tabIndex={-1}
+          id="portal-tytul"
+          className="mt-4 max-w-5xl font-heading text-4xl leading-[1.05] font-bold tracking-tighter text-balance text-fg outline-none focus-visible:outline-none md:text-6xl"
+        >
           {pozycja.title}
         </h1>
-        <p className="mt-3 flex flex-wrap items-center gap-2 text-sm text-subtle">
+        <p className="mt-4 flex flex-wrap items-center gap-2 text-sm text-subtle">
           {pozycja.published_at && (
             <time dateTime={pozycja.published_at}>Opublikowano {dataPolska(pozycja.published_at)}</time>
           )}
@@ -118,7 +129,7 @@ export function Wpis({
           raz mniejszą. Zajawka wpisana ręcznie przez redaktora zwykle się różni i wtedy
           zostaje na swoim miejscu. */}
         {pozycja.excerpt && !zaczynaSieOd(pozycja.body, pozycja.excerpt) && (
-          <p className="mt-4 max-w-2xl text-lg text-muted">{pozycja.excerpt}</p>
+          <p className="mt-6 max-w-4xl text-lg leading-relaxed text-muted md:text-xl">{pozycja.excerpt}</p>
         )}
         {pozycja.tags.length > 0 && (
           <ul className="mt-4 flex flex-wrap gap-2">
@@ -130,15 +141,22 @@ export function Wpis({
           </ul>
         )}
       </header>
-      <div className="mt-8 max-w-prose">
+      <div className="mt-10 max-w-4xl">
+        {petla ? (
+          <BlokMedium zrodla={petlaStanu(petla)} opis={`Nagranie: ${pozycja.title}`} />
+        ) : (
+          <BlokMedium plakat={okladkaKampanii(tematMaterialu(pozycja.tags, slug))} opis="" />
+        )}
+      </div>
+      <div className="mt-10 max-w-prose">
         {pozycja.body ? <Markdown text={pozycja.body} proza /> : <Komunikat tekst="Treść tej pozycji jest w opracowaniu. Wróć do listy – reszta materiałów czeka gotowa." />}
       </div>
       {(pozycja.related?.length ?? 0) > 0 && (
-        <section aria-labelledby="powiazane" className="mt-12">
-          <h2 id="powiazane" className="font-heading text-xl font-semibold text-fg">
+        <section aria-labelledby="powiazane" className="mt-16 border-t border-line pt-12">
+          <h2 id="powiazane" className="font-heading text-3xl leading-tight font-bold tracking-tighter text-fg md:text-4xl">
             Zobacz też
           </h2>
-          <ul className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {(pozycja.related ?? []).map((inna) => (
               <KartaWpisu key={inna.id} pozycja={inna} adres={sciezka(strona, inna.slug)} />
             ))}

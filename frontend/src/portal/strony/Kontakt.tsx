@@ -6,7 +6,19 @@ import { okruszki, seoStrony, usePozycjonowanie } from "../seo";
 import { adresSiedziby, oznaczeniaRejestrowe, SPRZEDAWCA } from "../sprzedawca";
 import { KONTAKT } from "../tresc";
 import { sciezka } from "../trasy";
-import { Komunikat, NaglowekStrony, Okruszki, Pole, Przycisk } from "../ui";
+import { Komunikat, NaglowekStrony, Odsylacz, Pole, Przycisk, Sekcja } from "../ui";
+import { BlokMedium, Karta, SiatkaKart } from "../../witryna";
+import { petlaStanu } from "../okladki";
+import { useTlo } from "../../landing/uzyj";
+import { SCIEZKA } from "../../shell/route";
+import type { IdStanu } from "../../ruch";
+
+/** Trzy wyjścia dla kogoś, kto chce działać od razu. */
+const ZANIM_NAPISZESZ: { tytul: string; opis: string; adres: string; petla: IdStanu }[] = [
+  { tytul: "Wypróbuj na własnym pliku", opis: "Konto próbne bez rejestracji i bez karty – wynik w tej samej rozmowie.", adres: SCIEZKA.piaskownica, petla: "upuszczanie" },
+  { tytul: "Dokumentacja", opis: "Pierwsze uruchomienie i opis każdego ekranu krok po kroku.", adres: sciezka("dokumentacja"), petla: "widoki" },
+  { tytul: "Centrum wiedzy", opis: "Poradniki i odpowiedzi na pytania, które padają najczęściej.", adres: sciezka("wiedza"), petla: "wiedza" },
+];
 
 const OPIS =
   "Napisz, co chcesz załatwiać w Nexusie. Odpowiadamy na wskazany adres w dni robocze; wiadomość z weekendu odbieramy w poniedziałek.";
@@ -71,20 +83,21 @@ export function Kontakt() {
     }
   };
 
+  const tloPanelu = useTlo("noc-horyzont", 0.5);
   return (
     <>
-      <Okruszki
-        pozycje={[
+      <NaglowekStrony
+        okruszki={[
           { nazwa: "Portal", sciezka: sciezka("glowna") },
           { nazwa: "Kontakt", sciezka: sciezka("kontakt") },
         ]}
+        nad="Kontakt"
+        tytul="Napisz, co masz do zrobienia"
+        opis={OPIS}
       />
-      <div className="mt-4">
-        <NaglowekStrony tytul="Napisz, co masz do zrobienia" opis={OPIS} />
-      </div>
       {/* items-start: bez tego karta obok formularza rozciąga się na jego wysokość
           i zostaje pod tekstem kilkaset pikseli pustego tła. */}
-      <div className="mt-8 grid items-start gap-10 lg:grid-cols-[1fr_20rem]">
+      <div className="mt-8 grid items-start gap-10 lg:grid-cols-[minmax(0,1fr)_24rem]">
         <form
           noValidate
           onSubmit={(zdarzenie) => {
@@ -138,8 +151,8 @@ export function Kontakt() {
             </Przycisk>
           </div>
         </form>
-        <aside className="rounded-xl border border-line bg-raised p-5">
-          <h2 className="font-heading text-lg font-semibold text-fg">Napisz wprost</h2>
+        <aside className="landing-karta landing-tlo overflow-hidden p-6 md:p-8" style={tloPanelu}>
+          <h2 className="font-heading text-2xl font-bold tracking-tight text-fg">Napisz wprost</h2>
           <p className="mt-3 text-sm text-muted">{KONTAKT.opis}</p>
           <p className="mt-4 text-sm">
             <a href={`mailto:${KONTAKT.adresPoczty}`} className="odsylacz-w-tekscie">
@@ -160,6 +173,23 @@ export function Kontakt() {
           </address>
         </aside>
       </div>
+
+      <Sekcja nad="Zanim napiszesz" tytul="Może odpowiedź już czeka" opis="Najczęstsze sprawy załatwisz od ręki – bez czekania na odpowiedź.">
+        <SiatkaKart kolumny={3}>
+          {ZANIM_NAPISZESZ.map((pozycja) => (
+            <Karta
+              key={pozycja.adres}
+              tytul={
+                <Odsylacz adres={pozycja.adres} className="after:absolute after:inset-0 hover:text-accent">
+                  {pozycja.tytul}
+                </Odsylacz>
+              }
+              opis={pozycja.opis}
+              okladka={<BlokMedium zrodla={petlaStanu(pozycja.petla)} opis={`Nagranie: ${pozycja.tytul}`} ramka={false} />}
+            />
+          ))}
+        </SiatkaKart>
+      </Sekcja>
     </>
   );
 }

@@ -19,6 +19,7 @@ import { parametryKonta } from "../../rejestracja";
 import { SCIEZKA } from "../../shell/route";
 import { usePozycjonowanie } from "../seo";
 import { sciezka } from "../trasy";
+import { useTlo } from "../../landing/uzyj";
 import { Karta, Komunikat, NaglowekStrony, OdsylaczPrzycisk, Pole, Przycisk, useNawigacja } from "../ui";
 
 type Widok = "logowanie" | "rejestracja" | "odzyskiwanie";
@@ -218,7 +219,7 @@ function FormularzGoscia({
         )}
         {widok === "rejestracja" && zrodlo === ZRODLO_KONTA_PROBNEGO && (
           <Komunikat
-            tekst="Nowe konto zaczyna od czystej przestrzeni – rozmów i plików z konta próbnego nie przenosimy. Pliki, które chcesz zachować, pobierz przed założeniem konta."
+            tekst="Nowe konto zaczyna od zera – rozmów i plików z konta próbnego nie przenosimy. Pliki, które chcesz zachować, pobierz przed założeniem konta."
             rodzaj="info"
           />
         )}
@@ -786,6 +787,7 @@ export function Konto({
     nawiguj(sciezka("konto"));
     odswiez();
   };
+  const tlo = useTlo("szklo-kafle", 0.5);
   usePozycjonowanie({
     tytul: "Konto",
     opis: "Logowanie i zarządzanie kontem klienta portalu Danaco Nexus.",
@@ -796,9 +798,11 @@ export function Konto({
   return (
     <>
       <NaglowekStrony
+        nad="Konto klienta"
         tytul="Konto"
         opis={konto ? "Dane konta klienta i ustawienia dostępu." : "Zaloguj się albo załóż konto klienta."}
       />
+      <div className="landing-tlo -mx-5 px-5 pb-12 sm:-mx-8 sm:px-8" style={tlo}>
       {potwierdzenie && <PotwierdzenieAdresu token={potwierdzenie} dalej={zakonczSesje} />}
       {!potwierdzenie && token && !konto && (
         <UstawienieHasla token={token} poUstawieniu={() => nawiguj(sciezka("konto"))} />
@@ -828,6 +832,15 @@ export function Konto({
           poZakonczeniu={zakonczSesje}
         />
       )}
+      {!konto && (
+        <p className="mt-8 text-center text-sm text-muted">
+          Nie masz konta?{" "}
+          <a href={SCIEZKA.piaskownica} className="odsylacz-w-tekscie">
+            Wypróbuj Nexusa bez rejestracji
+          </a>
+        </p>
+      )}
+      </div>
     </>
   );
 }

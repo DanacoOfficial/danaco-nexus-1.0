@@ -33,19 +33,21 @@ export function useNawigacja(): Nawigacja {
 export function Odsylacz({
   adres,
   children,
+  onClick,
   ...reszta
 }: { adres: string; children: ReactNode } & AnchorHTMLAttributes<HTMLAnchorElement>) {
   const nawiguj = useContext(NawigacjaContext);
   return (
     <a
       href={adres}
+      {...reszta}
       onClick={(zdarzenie) => {
-        if (!nawiguj) return;
+        onClick?.(zdarzenie);
+        if (!nawiguj || zdarzenie.defaultPrevented) return;
         if (zdarzenie.metaKey || zdarzenie.ctrlKey || zdarzenie.shiftKey || zdarzenie.button !== 0) return;
         zdarzenie.preventDefault();
         nawiguj(adres);
       }}
-      {...reszta}
     >
       {children}
     </a>

@@ -1,6 +1,6 @@
 // Rejestracja z każdego wezwania zakupu i z ekranu logowania, z powrotem do kasy bez drugiego logowania.
 
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, within, waitFor } from "@testing-library/react";
 import { useState } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Login } from "./components/Login";
@@ -216,7 +216,7 @@ describe("wezwania zakupu i pasek konta próbnego", () => {
     expect(zrodloWorkspace).toContain('adresRejestracji(null, "pasek-konta-probnego")');
   });
 
-  it("nagłówek portalu na telefonie ma drogę do rejestracji", async () => {
+  it("menu paska na telefonie ma drogę do rejestracji", async () => {
     podstawLokalizacje("/portal");
     podstawFetch((adres) =>
       adres.includes("/stan")
@@ -227,10 +227,9 @@ describe("wezwania zakupu i pasek konta próbnego", () => {
     );
     const { Portal } = await import("./portal/Portal");
     render(<Portal />);
-    const telefon = screen
-      .getAllByRole("link", { name: "Załóż konto" })
-      .find((odsylacz) => odsylacz.className.includes("sm:hidden"));
-    expect(telefon?.getAttribute("href")).toBe("/portal/konto?widok=rejestracja");
+    fireEvent.click(screen.getByRole("button", { name: "Otwórz menu" }));
+    const telefon = screen.getByRole("link", { name: "Załóż konto" });
+    expect(telefon.getAttribute("href")).toBe("/portal/konto?widok=rejestracja");
   });
 
   it("„Załóż konto” w nagłówku przełącza stronę logowania na rejestrację", async () => {
@@ -247,10 +246,9 @@ describe("wezwania zakupu i pasek konta próbnego", () => {
     const { Portal } = await import("./portal/Portal");
     render(<Portal />);
     expect(await screen.findByRole("heading", { name: "Zaloguj się do portalu" })).toBeTruthy();
-    const telefon = screen
-      .getAllByRole("link", { name: "Załóż konto" })
-      .find((odsylacz) => odsylacz.className.includes("sm:hidden"));
-    fireEvent.click(telefon as HTMLElement);
+    fireEvent.click(screen.getByRole("button", { name: "Otwórz menu" }));
+    const telefon = within(document.getElementById("menu-strony") as HTMLElement).getByRole("link", { name: "Załóż konto" });
+    fireEvent.click(telefon);
     expect(await screen.findByRole("heading", { name: "Załóż konto" })).toBeTruthy();
     expect(window.location.search).toBe("?widok=rejestracja");
   });
