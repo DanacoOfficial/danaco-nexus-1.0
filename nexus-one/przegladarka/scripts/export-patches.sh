@@ -68,9 +68,15 @@ ${check_only} && exit 0
 
 for name in "${!files_by_patch[@]}"; do
   mapfile -t files < <(printf '%s' "${files_by_patch[${name}]}" | sort -u)
-  # New files enter the diff through intent-to-add, without staging their content.
+  # New files enter the diff through intent-to-add, without staging their content. The diff is
+  # taken against HEAD: `git apply --3way` stages what it applies, so a diff against the index
+  # would be empty for those files.
   git add --intent-to-add -- "${files[@]}"
-  git diff --no-color --no-ext-diff --full-index -- "${files[@]}" > "${NEXUS_BROWSER_ROOT}/patches/${name}"
+  git diff HEAD --no-color --no-ext-diff --full-index -- "${files[@]}" > "${NEXUS_BROWSER_ROOT}/patches/${name}"
+  if [[ ! -s "${NEXUS_BROWSER_ROOT}/patches/${name}" ]]; then
+    echo "empty diff for patches/${name}" >&2
+    exit 1
+  fi
   grep -qxF "${name}" "${series}" || echo "${name}" >> "${series}"
   echo "wrote patches/${name} (${#files[@]} files)"
 done
