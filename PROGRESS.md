@@ -301,3 +301,9 @@ F4 Nexus Account (NestJS) równolegle z kompilacją Chromium; F1 dokumenty resea
   makiecie („strony, notatki”), przestrzenie z dopiskiem „zsynchronizowane” przy aktywnym Sync
   (przestrzenie wędrują z Sync, łatka 070). Do wydania 1005.
 - Semgrep na nowym kodzie (most kart, pasek adresu, WebUI, OAuth konta): 0 wyników.
+- Cykl 1004, pierwsza próba (12:59): nexus_unittests 76/76, browser_tests 29/30 —
+  `OmniboxOffersToAskNexus` padł na DCHECK (dopasowanie typu wyszukiwania bez słowa kluczowego).
+  Poprawka: `match.keyword = @nexus` (opis „Zapytaj Nexus” daje kontroler), łatka 190 z eksportu
+  (pozostałe łatki wyszły z eksportu identyczne — poprawka `export-patches.sh` potwierdzona).
+  Druga próba od 13:01; gałęzie `feat/android-branding` i `feat/newtab-polish` przeniesione na `main`.
+- F11 na oficjalnej budowie: start 336 ms, nowa karta 102 ms, 412 MB (Edge 366 / 140 / 473).
