@@ -30,12 +30,15 @@ std::string GaiaConfigJsonFor(std::string_view account_origin,
   const std::string origin(account_origin);
   base::DictValue urls;
   // Every Google origin the identity code derives URLs from resolves to Nexus
-  // Account, so no request of the sign-in stack leaves for Google.
+  // Account, so no request of the sign-in stack leaves for Google. Chromium
+  // resolves relative paths against these ("ListAccounts", ...), so they end
+  // with "/": Account may live below a path prefix of a shared host.
+  const std::string base = base::StrCat({origin, "/"});
   for (const char* key :
        {"gaia_url", "google_url", "secure_google_url", "lso_origin_url",
         "google_apis_origin_url", "oauth_account_manager_origin_url",
         "account_capabilities_origin_url"}) {
-    urls.Set(key, UrlEntry(origin));
+    urls.Set(key, UrlEntry(base));
   }
   urls.Set("oauth2_token_url",
            UrlEntry(base::StrCat({origin, "/oauth2/v4/token"})));

@@ -19,6 +19,7 @@
 #include "chrome/browser/browser_process.h"
 #include "chrome/browser/extensions/chrome_test_extension_loader.h"
 #include "chrome/browser/profiles/profile.h"
+#include "chrome/browser/signin/identity_manager_factory.h"
 #include "chrome/browser/ui/actions/chrome_action_id.h"
 #include "chrome/browser/ui/browser.h"
 #include "chrome/browser/ui/browser_commands.h"
@@ -37,6 +38,7 @@
 #include "chrome/test/base/ui_test_utils.h"
 #include "components/password_manager/core/common/password_manager_pref_names.h"
 #include "components/prefs/pref_service.h"
+#include "components/signin/public/identity_manager/identity_manager.h"
 #include "components/sync/base/sync_util.h"
 #include "components/version_info/channel.h"
 #include "content/public/browser/navigation_entry.h"
@@ -189,6 +191,14 @@ IN_PROC_BROWSER_TEST_F(NexusBrowserTest, BridgeHandsFinishedDownloadsToPages) {
       ui_test_utils::NavigateToURL(browser(), GURL("chrome://nexus-welcome/")));
   content::WebContents* page =
       browser()->tab_strip_model()->GetActiveWebContents();
+  // The page sets up its bridge after the load event (strings first).
+  ASSERT_TRUE(base::test::RunUntil([&] {
+    return content::EvalJs(page,
+                           "!!document.querySelector('nexus-welcome-app')"
+                           "?.shadowRoot || !!customElements.get("
+                           "'nexus-welcome-app')")
+        .ExtractBool();
+  }));
   const base::Value listed = Send(page, "listDownloads");
   ASSERT_EQ(listed.GetDict().FindBool("ok"), true) << listed;
   const base::ListValue* downloads = listed.GetDict().FindList("value");
@@ -576,14 +586,21 @@ IN_PROC_BROWSER_TEST_F(NexusBrowserTest, ProtectionBlocksListedHosts) {
 // real one (a native-client API).
 class NexusAccountBrowserTest : public NexusBrowserTest {
  protected:
-  void SetUpOnMainThread() override {
-    NexusBrowserTest::SetUpOnMainThread();
+  // The issuer also serves Nexus One Account under /facade, the identity stack
+  // of Chromium Sync; its Gaia configuration is read at startup.
+  void SetUpCommandLine(base::CommandLine* command_line) override {
+    NexusBrowserTest::SetUpCommandLine(command_line);
     issuer_.RegisterRequestHandler(base::BindRepeating(
         &NexusAccountBrowserTest::Handle, base::Unretained(this)));
-    ASSERT_TRUE(issuer_.Start());
-    // Endpoints are read from the command line when used.
-    base::CommandLine::ForCurrentProcess()->AppendSwitchASCII(kIssuerSwitch,
-                                                              Issuer());
+    ASSERT_TRUE(issuer_.InitializeAndListen());
+    command_line->AppendSwitchASCII(kIssuerSwitch, Issuer());
+    command_line->AppendSwitchASCII(kAccountOriginSwitch,
+                                    base::StrCat({Issuer(), "/facade"}));
+  }
+
+  void SetUpOnMainThread() override {
+    NexusBrowserTest::SetUpOnMainThread();
+    issuer_.StartAcceptingConnections();
   }
 
   std::string Issuer() {
@@ -615,6 +632,17 @@ class NexusAccountBrowserTest : public NexusBrowserTest {
            n, R"(","id_token":"e30.)", claims, R"(.sig"})"}));
       return response;
     }
+    if (request.relative_url == "/facade/oauth2/v4/token") {
+      facade_bodies_.push_back(request.content);
+      std::string claims;
+      base::Base64UrlEncode(R"({"sub":"acc-1","email":"ala@example.com"})",
+                            base::Base64UrlEncodePolicy::OMIT_PADDING, &claims);
+      response->set_content(base::StrCat(
+          {R"({"access_token":"fa-1","token_type":"Bearer","expires_in":600,)",
+           R"("refresh_token":"frt-1","id_token":"e30.)", claims,
+           R"(.sig"})"}));
+      return response;
+    }
     if (request.relative_url == "/api/ping") {
       api_auth_ = request.headers.contains("Authorization")
                       ? request.headers.at("Authorization")
@@ -638,6 +666,7 @@ class NexusAccountBrowserTest : public NexusBrowserTest {
 
   net::EmbeddedTestServer issuer_;
   std::vector<std::string> token_bodies_;
+  std::vector<std::string> facade_bodies_;
   bool refuse_refresh_ = false;
   std::string api_auth_;
 };
@@ -672,6 +701,19 @@ IN_PROC_BROWSER_TEST_F(NexusAccountBrowserTest, SignsInWithTheNexusAccount) {
           {Issuer(), "/oauth/nexus-one/callback?code=c-1&state=", state}))));
   ASSERT_TRUE(base::test::RunUntil([&] { return account.IsSignedIn(); }));
   EXPECT_EQ(account.Email(), "ala@example.com");
+  // One sign-in: Chromium Sync gets the account from Nexus One Account.
+  signin::IdentityManager* identity =
+      IdentityManagerFactory::GetForProfile(browser()->GetProfile());
+  ASSERT_TRUE(base::test::RunUntil([&] {
+    return identity->HasPrimaryAccount(signin::ConsentLevel::kSync);
+  }));
+  EXPECT_EQ(identity->GetPrimaryAccountInfo(signin::ConsentLevel::kSync).email,
+            "ala@example.com");
+  ASSERT_EQ(facade_bodies_.size(), 1u);
+  EXPECT_NE(facade_bodies_[0].find("grant_type=urn%3Aietf%3Aparams%3Aoauth%"
+                                   "3Agrant-type%3Atoken-exchange"),
+            std::string::npos);
+  EXPECT_NE(facade_bodies_[0].find("subject_token=at-1"), std::string::npos);
   EXPECT_EQ(account.Name(), "Ala");
   ASSERT_EQ(token_bodies_.size(), 1u);
   EXPECT_NE(token_bodies_[0].find("grant_type=authorization_code&code=c-1"),
@@ -693,7 +735,24 @@ IN_PROC_BROWSER_TEST_F(NexusAccountBrowserTest, SignsInWithTheNexusAccount) {
   refuse_refresh_ = true;
   EXPECT_EQ(Token(kNexusApiResource, "at-2"), std::nullopt);
   EXPECT_FALSE(account.IsSignedIn());
+  EXPECT_FALSE(identity->HasPrimaryAccount(signin::ConsentLevel::kSignin));
   EXPECT_EQ(account.Email(), "");
+}
+
+IN_PROC_BROWSER_TEST_F(NexusAccountBrowserTest,
+                       ChromiumSignInOpensTheNexusSignIn) {
+  // The avatar menu and "Turn on sync" open the facade's authorize page.
+  ASSERT_TRUE(ui_test_utils::NavigateToURL(
+      browser(),
+      GURL(base::StrCat({Issuer(), "/facade/oauth2/authorize?client_id=x"}))));
+  content::WebContents* tab =
+      browser()->tab_strip_model()->GetActiveWebContents();
+  ASSERT_TRUE(base::test::RunUntil(
+      [&] { return tab->GetLastCommittedURL().path() == "/oauth/authorize"; }));
+  std::string client;
+  ASSERT_TRUE(net::GetValueForKeyInQuery(tab->GetLastCommittedURL(),
+                                         "client_id", &client));
+  EXPECT_EQ(client, kNexusClientId);
 }
 
 IN_PROC_BROWSER_TEST_F(NexusAccountBrowserTest,

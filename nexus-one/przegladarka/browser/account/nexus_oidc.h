@@ -56,6 +56,14 @@ std::string CodeExchangeBody(std::string_view issuer,
 std::string RefreshBody(std::string_view refresh_token,
                         std::string_view resource);
 
+// Form body that trades the Nexus sign-in for a session of Nexus One Account,
+// the identity stack of Chromium Sync (RFC 8693, ADR-0045): `access_token` is
+// valid for nexus-one-sync, `id_token` names the account.
+std::string SyncExchangeBody(std::string_view client_id,
+                             std::string_view access_token,
+                             std::string_view id_token,
+                             std::string_view device_name);
+
 struct TokenResponse {
   std::string access_token;
   base::TimeDelta expires_in;

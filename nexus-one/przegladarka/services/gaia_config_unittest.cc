@@ -60,8 +60,18 @@ TEST(NexusGaiaConfigTest, LeavesNoGoogleOrigin) {
        {"gaia_url", "google_url", "secure_google_url", "lso_origin_url",
         "google_apis_origin_url", "oauth_account_manager_origin_url",
         "account_capabilities_origin_url"}) {
-    EXPECT_EQ(*Url(config, key), "https://account.example") << key;
+    EXPECT_EQ(*Url(config, key), "https://account.example/") << key;
   }
+}
+
+TEST(NexusGaiaConfigTest, KeepsThePathPrefixOfASharedHost) {
+  base::DictValue config = Parse(GaiaConfigJsonFor(
+      "https://nexus.example/nexus-one2/konto",
+      "https://nexus.example/nexus-one2/sync/chrome-sync", "client"));
+  EXPECT_EQ(*Url(config, "gaia_url"),
+            "https://nexus.example/nexus-one2/konto/");
+  EXPECT_EQ(*Url(config, "oauth2_token_url"),
+            "https://nexus.example/nexus-one2/konto/oauth2/v4/token");
 }
 
 TEST(NexusGaiaConfigTest, BuiltInConfigUsesBuildArguments) {

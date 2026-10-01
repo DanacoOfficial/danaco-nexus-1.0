@@ -121,6 +121,21 @@ std::string RefreshBody(std::string_view refresh_token,
        "&client_id=", kNexusClientId, "&resource=", FormValue(resource)});
 }
 
+std::string SyncExchangeBody(std::string_view client_id,
+                             std::string_view access_token,
+                             std::string_view id_token,
+                             std::string_view device_name) {
+  return base::StrCat(
+      {"grant_type=",
+       FormValue("urn:ietf:params:oauth:grant-type:token-exchange"),
+       "&client_id=", FormValue(client_id),
+       "&subject_token=", FormValue(access_token), "&subject_token_type=",
+       FormValue("urn:ietf:params:oauth:token-type:access_token"),
+       "&actor_token=", FormValue(id_token), "&actor_token_type=",
+       FormValue("urn:ietf:params:oauth:token-type:id_token"),
+       "&device_name=", FormValue(device_name)});
+}
+
 std::optional<TokenResponse> ParseTokenResponse(std::string_view json) {
   std::optional<base::Value> parsed =
       base::JSONReader::Read(json, base::JSON_PARSE_RFC);

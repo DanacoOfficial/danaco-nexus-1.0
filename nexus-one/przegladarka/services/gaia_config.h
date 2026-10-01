@@ -18,9 +18,10 @@ NEXUS_SERVICES_EXPORT std::string BuiltInGaiaConfigJson();
 
 // Same document for explicit endpoints; used by tests and by builds that
 // derive the endpoints at run time.
-NEXUS_SERVICES_EXPORT std::string GaiaConfigJsonFor(std::string_view account_origin,
-                                                    std::string_view sync_url,
-                                                    std::string_view client_id);
+NEXUS_SERVICES_EXPORT std::string GaiaConfigJsonFor(
+    std::string_view account_origin,
+    std::string_view sync_url,
+    std::string_view client_id);
 
 }  // namespace nexus
 

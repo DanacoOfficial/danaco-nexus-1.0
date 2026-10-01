@@ -42,6 +42,9 @@ TEST(ServiceEndpointsTest, ProtectionListComesFromTheUpdateServer) {
             "https://update.example/protection/hosts.txt");
   EXPECT_EQ(ProtectionListUrlFor("http://127.0.0.1:47304"),
             "http://127.0.0.1:47304/protection/hosts.txt");
+  EXPECT_EQ(ProtectionListUrlFor(
+                "https://nexus.example/nexus-one2/update/service/update2/json"),
+            "https://nexus.example/nexus-one2/update/protection/hosts.txt");
   base::CommandLine command_line(base::CommandLine::NO_PROGRAM);
   command_line.AppendSwitchASCII(kProtectionListUrlSwitch,
                                  "http://localhost:9000/hosts.txt");

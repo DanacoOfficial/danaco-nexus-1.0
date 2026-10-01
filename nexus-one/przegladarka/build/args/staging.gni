@@ -3,3 +3,19 @@
 # handed to the owner for testing sign in at the staging issuer. Its sign-in
 # pages ask for the staging Basic Auth password.
 nexus_issuer = "https://test.danaco-nexus.pl"
+
+# Nexus One services of this workspace on the same staging host
+# (nexus-infra/deploy/przedsionek): the OAuth/Gaia facade with the Nexus token
+# exchange, Chromium Sync and the update server with the threat list.
+nexus_account_origin = "https://test.danaco-nexus.pl/nexus-one2/konto"
+nexus_sync_url = "https://test.danaco-nexus.pl/nexus-one2/sync/chrome-sync"
+nexus_update_check_url =
+    "https://test.danaco-nexus.pl/nexus-one2/update/service/update2/json"
+nexus_updater_crash_url =
+    "https://test.danaco-nexus.pl/nexus-one2/update/cr/report"
+nexus_updater_event_url = "https://test.danaco-nexus.pl/nexus-one2/update/log/"
+
+# CUP key 2, generated on danaco-nexus (ADR-0040); the private key stays in
+# /etc/danaco/nexus-one2/cup-2.pem.
+nexus_cup_key_version = 2
+nexus_cup_public_key = "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEG1UhXjcVCYU2CXUGGDQ1MnWW2jQIu6H8avzw2svY41iYQLJAnDCJJP5a/e0wWnFifu3onTxew83hgLZVZo0WUw=="

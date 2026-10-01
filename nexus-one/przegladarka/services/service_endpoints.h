@@ -55,7 +55,8 @@ NEXUS_SERVICES_EXPORT ServiceEndpoints GetServiceEndpoints();
 NEXUS_SERVICES_EXPORT bool IsAcceptedEndpoint(std::string_view url);
 
 // The threat list URL of the update server whose update check is
-// `update_check_url`: "<origin>/protection/hosts.txt".
+// `update_check_url`: "<base>/protection/hosts.txt", where <base> is the URL
+// without "/service/update2/json", or the origin of other URLs.
 NEXUS_SERVICES_EXPORT std::string ProtectionListUrlFor(
     std::string_view update_check_url);
 
