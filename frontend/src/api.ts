@@ -20,6 +20,10 @@ export interface ConversationSummary {
   title: string;
   updated_at: string;
   active: boolean;
+  /** Rozmowa incognito: poza listą i historią, znika po zakończeniu albo bezczynności. */
+  incognito?: boolean;
+  /** Po tylu minutach bez aktywności rozmowa incognito znika (tylko dla incognito). */
+  incognito_bezczynnosc_min?: number;
 }
 
 export type TurnItem =
@@ -100,6 +104,8 @@ export interface ConversationDetail {
   turns: Turn[];
   files: FileInfo[];
   active_run: { id: string; status: string } | null;
+  incognito?: boolean;
+  incognito_bezczynnosc_min?: number;
 }
 
 export class ApiError extends Error {
@@ -251,7 +257,8 @@ export const api = {
     request<{ username: string }>("POST", "/api/auth/login", { username, password }),
   logout: () => request<{ ok: boolean }>("POST", "/api/auth/logout"),
   conversations: () => request<ConversationSummary[]>("GET", "/api/conversations"),
-  createConversation: () => request<ConversationSummary>("POST", "/api/conversations", {}),
+  createConversation: (opcje: { incognito?: boolean } = {}) =>
+    request<ConversationSummary>("POST", "/api/conversations", opcje.incognito ? { incognito: true } : {}),
   conversation: (id: string) => request<ConversationDetail>("GET", `/api/conversations/${id}`),
   renameConversation: (id: string, title: string) =>
     request<{ id: string; title: string }>("PATCH", `/api/conversations/${id}`, { title }),

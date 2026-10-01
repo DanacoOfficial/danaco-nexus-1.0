@@ -34,6 +34,8 @@ export function useRozmowa({ onUnauthorized, onOpened, onListaZmieniona }: Opcje
   const [error, setError] = useState("");
   // Odmowa z braku kredytów ma własny widok; sam czerwony pasek wyglądałby na awarię.
   const [brakKredytow, setBrakKredytow] = useState(false);
+  // Przełączanie trybu incognito trwa (zakładanie albo kasowanie rozmowy na serwerze).
+  const [przelaczaIncognito, setPrzelaczaIncognito] = useState(false);
   const activeRunRef = useRef<string | null>(null);
   activeRunRef.current = activeRun;
   const currentIdRef = useRef<string | null>(null);
@@ -212,6 +214,52 @@ export function useRozmowa({ onUnauthorized, onOpened, onListaZmieniona }: Opcje
     if (activeRun) api.cancelRun(activeRun).catch(handleError);
   };
 
+  /**
+   * Nowa rozmowa w trybie incognito. Powstaje od razu, zanim padnie pierwsze słowo: pliki
+   * dodane do pola wiadomości trafiają wtedy prosto do niej i znikają razem z nią.
+   */
+  const zacznijIncognito = async (): Promise<boolean> => {
+    setPrzelaczaIncognito(true);
+    try {
+      const created = await api.createConversation({ incognito: true });
+      setCurrentId(created.id);
+      currentIdRef.current = created.id;
+      callbacks.current.onOpened?.(created.id);
+      setDetail({
+        id: created.id,
+        title: created.title,
+        turns: [],
+        files: [],
+        active_run: null,
+        incognito: true,
+        incognito_bezczynnosc_min: created.incognito_bezczynnosc_min,
+      });
+      return true;
+    } catch (failure) {
+      handleError(failure);
+      return false;
+    } finally {
+      setPrzelaczaIncognito(false);
+    }
+  };
+
+  /** Kończy rozmowę incognito: serwer kasuje ją z plikami, a panel wraca do nowej rozmowy. */
+  const zakonczIncognito = async (): Promise<boolean> => {
+    const id = currentIdRef.current;
+    if (!id || !detail?.incognito) return false;
+    setPrzelaczaIncognito(true);
+    try {
+      await api.deleteConversation(id);
+      open(null);
+      return true;
+    } catch (failure) {
+      handleError(failure);
+      return false;
+    } finally {
+      setPrzelaczaIncognito(false);
+    }
+  };
+
   return {
     currentId,
     detail,
@@ -224,6 +272,10 @@ export function useRozmowa({ onUnauthorized, onOpened, onListaZmieniona }: Opcje
     open,
     send,
     stop,
+    incognito: detail?.incognito === true,
+    przelaczaIncognito,
+    zacznijIncognito,
+    zakonczIncognito,
   };
 }
 

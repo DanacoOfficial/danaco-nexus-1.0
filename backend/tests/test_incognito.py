@@ -160,6 +160,8 @@ def test_rozmowa_incognito_dziala_ale_nie_ma_jej_na_liscie(client: TestClient, s
     assert client.get(f"/api/runs/{run_id}").json()["conversation_id"] == ukryta
     szczegoly = client.get(f"/api/conversations/{ukryta}").json()
     assert szczegoly["incognito"] is True and szczegoly["turns"][0]["text"] == "Tajne pytanie"
+    assert szczegoly["incognito_bezczynnosc_min"] == settings.incognito_bezczynnosc_min
+    assert "incognito_bezczynnosc_min" not in client.get(f"/api/conversations/{zwykla}").json()
     assert szczegoly["title"] == "Tajne pytanie"
     # Wiadomość nie wyciąga rozmowy na listę (wyszukiwanie w aplikacji filtruje tę samą listę).
     assert [rozmowa["id"] for rozmowa in client.get("/api/conversations").json()] == [zwykla]
