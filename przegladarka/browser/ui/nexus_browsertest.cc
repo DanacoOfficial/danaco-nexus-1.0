@@ -13,10 +13,12 @@
 #include "base/strings/strcat.h"
 #include "base/strings/string_number_conversions.h"
 #include "base/strings/utf_string_conversions.h"
+#include "base/run_loop.h"
 #include "base/test/run_until.h"
 #include "base/test/test_future.h"
 #include "chrome/app/chrome_command_ids.h"
 #include "chrome/browser/browser_process.h"
+#include "chrome/browser/policy/profile_policy_connector.h"
 #include "chrome/browser/extensions/chrome_test_extension_loader.h"
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/signin/identity_manager_factory.h"
@@ -37,6 +39,9 @@
 #include "chrome/test/base/in_process_browser_test.h"
 #include "chrome/test/base/ui_test_utils.h"
 #include "components/password_manager/core/common/password_manager_pref_names.h"
+#include "components/policy/core/common/policy_namespace.h"
+#include "components/policy/core/common/policy_service.h"
+#include "components/policy/policy_constants.h"
 #include "components/prefs/pref_service.h"
 #include "components/signin/public/identity_manager/identity_manager.h"
 #include "components/sync/base/sync_util.h"
@@ -648,6 +653,13 @@ class NexusAccountBrowserTest : public NexusBrowserTest {
            R"(.sig"})"}));
       return response;
     }
+    if (request.relative_url == "/api/nexus-one/zasady-profilu") {
+      policy_auth_ = request.headers.contains("Authorization")
+                         ? request.headers.at("Authorization")
+                         : "";
+      response->set_content(policy_answer_);
+      return response;
+    }
     if (request.relative_url == "/api/ping") {
       api_auth_ = request.headers.contains("Authorization")
                       ? request.headers.at("Authorization")
@@ -675,6 +687,9 @@ class NexusAccountBrowserTest : public NexusBrowserTest {
   bool refuse_facade_ = false;
   bool refuse_refresh_ = false;
   std::string api_auth_;
+  std::string policy_auth_;
+  std::string policy_answer_ =
+      R"({"kind":"personal","organization":null,"policies":{}})";
 };
 
 IN_PROC_BROWSER_TEST_F(NexusAccountBrowserTest, SignsInWithTheNexusAccount) {
@@ -743,6 +758,57 @@ IN_PROC_BROWSER_TEST_F(NexusAccountBrowserTest, SignsInWithTheNexusAccount) {
   EXPECT_FALSE(account.IsSignedIn());
   EXPECT_FALSE(identity->HasPrimaryAccount(signin::ConsentLevel::kSignin));
   EXPECT_EQ(account.Email(), "");
+}
+
+// ADR-0048: the account's profile policies become Chromium policies.
+IN_PROC_BROWSER_TEST_F(NexusAccountBrowserTest, AppliesProfilePolicies) {
+  Profile* profile = browser()->GetProfile();
+  PrefService* prefs = profile->GetPrefs();
+  policy_answer_ =
+      R"({"kind":"business","organization":{"id":"o-1","name":"Danaco"},)"
+      R"("policies":{"IncognitoModeAvailability":1}})";
+  NexusAccountService& account = NexusAccountService::Get(profile);
+  account.StartSignIn(browser());
+  content::WebContents* tab =
+      browser()->tab_strip_model()->GetActiveWebContents();
+  ASSERT_TRUE(content::WaitForLoadStop(tab));
+  std::string state;
+  ASSERT_TRUE(
+      net::GetValueForKeyInQuery(tab->GetLastCommittedURL(), "state", &state));
+  ASSERT_TRUE(ui_test_utils::NavigateToURL(
+      browser(),
+      GURL(base::StrCat(
+          {Issuer(), "/oauth/nexus-one/callback?code=c-1&state=", state}))));
+
+  const auto incognito_policy = [&]() -> const base::Value* {
+    return profile->GetProfilePolicyConnector()
+        ->policy_service()
+        ->GetPolicies(
+            policy::PolicyNamespace(policy::POLICY_DOMAIN_CHROME, ""))
+        .GetValue(policy::key::kIncognitoModeAvailability,
+                  base::Value::Type::INTEGER);
+  };
+  ASSERT_TRUE(base::test::RunUntil([&] { return incognito_policy(); }));
+  EXPECT_EQ(*incognito_policy(), base::Value(1));
+  EXPECT_EQ(policy_auth_, "Bearer at-1");
+  EXPECT_EQ(prefs->GetString(kProfileOrganizationPref), "Danaco");
+  EXPECT_EQ(ReadProfileKind(*prefs), ProfileKind::kBusiness);
+
+  // Released by the organisation: the policies go, the kind returns.
+  policy_answer_ = R"({"kind":"personal","organization":null,"policies":{}})";
+  account.RefreshProfilePolicy();
+  ASSERT_TRUE(base::test::RunUntil([&] { return !incognito_policy(); }));
+  EXPECT_EQ(prefs->GetString(kProfileOrganizationPref), "");
+  EXPECT_EQ(ReadProfileKind(*prefs), ProfileKind::kPersonal);
+
+  // An unmanaged answer leaves a kind set by the parent panel alone.
+  prefs->SetString(kProfileKindPref, "family");
+  policy_auth_.clear();
+  account.RefreshProfilePolicy();
+  ASSERT_TRUE(base::test::RunUntil([&] { return !policy_auth_.empty(); }));
+  // The answer is handled on the UI thread after the request arrives.
+  base::RunLoop().RunUntilIdle();
+  EXPECT_EQ(ReadProfileKind(*prefs), ProfileKind::kFamily);
 }
 
 IN_PROC_BROWSER_TEST_F(NexusAccountBrowserTest,
