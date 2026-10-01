@@ -437,7 +437,7 @@ export function Stopka() {
           <LogotypStrony height={26} />
           <p className="mt-5 max-w-sm text-sm leading-relaxed text-muted">
             Danaco Nexus to osobisty asystent AI w chmurze – do pism, skanów, zdjęć, nagrań i poczty.
-            Mówisz, co ma powstać, a odbierasz gotowy plik. Rozmowy i pliki zostają w Twojej przestrzeni.
+            Mówisz, co ma powstać, a odbierasz gotowy plik. Rozmowy i pliki zostają na Twoim koncie.
           </p>
           <a
             href="/wyprobuj"

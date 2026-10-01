@@ -1,14 +1,22 @@
-// Przykłady poleceń sekcji „Powiedz to własnymi słowami” — sześć tematów po trzy polecenia.
+// Przykłady poleceń sekcji „Wszystko, czego potrzebujesz. W jednym miejscu” — sześć tematów po trzy polecenia.
 //
-// Każde polecenie ma kroki (polskie nazwy narzędzi z katalogu, tak jak w sekcji Funkcje)
-// i wynik: plik albo wpis, który zostaje po pracy. Wynik jest przykładem — nazwa pliku
-// pokazuje rodzaj rezultatu, nie obiecuje konkretnej nazwy.
+// Każde polecenie ma kroki i wynik. Krok ma dwa pola: `tekst` widzi klient (słowami klienta,
+// bez nazw narzędzi), a `narzedzie` to nazwa z katalogu narzędzi, na której krok stoi – test
+// `polecenia.test.ts` pilnuje, że pokaz nie obiecuje niczego spoza katalogu. Wynik jest
+// przykładem: nazwa pliku pokazuje rodzaj rezultatu, nie obiecuje konkretnej nazwy.
 
 export type IkonaTematu = "zdjecie" | "skan" | "pismo" | "grafika" | "dom" | "plan";
 
+export interface KrokPolecenia {
+  /** To, co widzi klient w pokazie rozmowy. */
+  tekst: string;
+  /** Nazwa narzędzia z katalogu (`dane/narzedzia.ts`), na której krok stoi; na stronie się nie wyświetla. */
+  narzedzie: string;
+}
+
 export interface Polecenie {
   tresc: string;
-  kroki: string[];
+  kroki: KrokPolecenia[];
   wynik: { plik: string; opis: string };
 }
 
@@ -29,19 +37,29 @@ export const TEMATY_POLECEN: TematPolecen[] = [
     barwa: "var(--color-brand-apricot)",
     polecenia: [
       {
-        tresc: "Odśwież zdjęcie babci",
-        kroki: ["Popraw zdjęcie", "Odtwórz twarze na zdjęciu", "Powiększ obraz"],
-        wynik: { plik: "babcia-1974-odnowione.jpg", opis: "JPG · kolory i ostrość przywrócone" },
+        tresc: "Odśwież stare zdjęcie babci",
+        kroki: [
+          { tekst: "Przywracam kolory i ostrość", narzedzie: "Popraw zdjęcie" },
+          { tekst: "Odtwarzam szczegóły twarzy", narzedzie: "Odtwórz twarze na zdjęciu" },
+          { tekst: "Powiększam zdjęcie", narzedzie: "Powiększ obraz" },
+        ],
+        wynik: { plik: "babcia-1974-odnowione.jpg", opis: "Zdjęcie z odzyskanymi kolorami i ostrością" },
       },
       {
-        tresc: "Powiększ zdjęcie z gór do 50 × 70 cm",
-        kroki: ["Powiększ obraz", "Plik dla drukarni"],
-        wynik: { plik: "gory-50x70.pdf", opis: "PDF do druku · 300 dpi" },
+        tresc: "Przygotuj zdjęcie z gór do wydruku 50 × 70 cm",
+        kroki: [
+          { tekst: "Powiększam zdjęcie bez utraty ostrości", narzedzie: "Powiększ obraz" },
+          { tekst: "Przygotowuję plik dla drukarni", narzedzie: "Plik dla drukarni" },
+        ],
+        wynik: { plik: "gory-50x70.pdf", opis: "Plik w jakości do dużego wydruku" },
       },
       {
-        tresc: "Zmniejsz 312 zdjęć z wakacji",
-        kroki: ["Zmień format i rozmiar zdjęć", "Spakuj pliki"],
-        wynik: { plik: "wakacje.zip", opis: "312 zdjęć gotowych do wysyłki" },
+        tresc: "Zmniejsz zdjęcia z wakacji do wysłania rodzinie",
+        kroki: [
+          { tekst: "Zmniejszam zdjęcia do wysyłki", narzedzie: "Zmień format i rozmiar zdjęć" },
+          { tekst: "Pakuję je w jedno archiwum", narzedzie: "Spakuj pliki" },
+        ],
+        wynik: { plik: "wakacje.zip", opis: "Wszystkie zdjęcia gotowe do wysłania" },
       },
     ],
   },
@@ -52,19 +70,28 @@ export const TEMATY_POLECEN: TematPolecen[] = [
     barwa: "var(--color-brand-sky)",
     polecenia: [
       {
-        tresc: "Przepisz 300 faktur ze skanów",
-        kroki: ["Rozpoznaj tekst ze skanu", "Wyciągnij tekst"],
-        wynik: { plik: "faktury.xlsx", opis: "Arkusz · 300 wierszy z kwotami" },
+        tresc: "Przepisz faktury ze skanów do arkusza",
+        kroki: [
+          { tekst: "Odczytuję tekst ze skanów", narzedzie: "Rozpoznaj tekst ze skanu" },
+          { tekst: "Zbieram kwoty w jednej tabeli", narzedzie: "Wyciągnij tekst" },
+        ],
+        wynik: { plik: "faktury.xlsx", opis: "Arkusz z kwotami ze wszystkich faktur" },
       },
       {
-        tresc: "Streść umowę najmu",
-        kroki: ["Rozpoznaj tekst ze skanu", "Napisz dokument"],
-        wynik: { plik: "umowa-najmu-streszczenie.pdf", opis: "PDF · najważniejsze zapisy na stronie" },
+        tresc: "Streść mi umowę najmu",
+        kroki: [
+          { tekst: "Odczytuję umowę", narzedzie: "Rozpoznaj tekst ze skanu" },
+          { tekst: "Wybieram najważniejsze zapisy", narzedzie: "Napisz dokument" },
+        ],
+        wynik: { plik: "umowa-najmu-streszczenie.pdf", opis: "Najważniejsze zapisy na jednej stronie" },
       },
       {
-        tresc: "Wypisz terminy z pisma z urzędu",
-        kroki: ["Rozpoznaj tekst ze skanu", "Wpisz wydarzenie"],
-        wynik: { plik: "Terminy w kalendarzu", opis: "Wpisy z przypomnieniem" },
+        tresc: "Wypisz terminy z pisma z urzędu i dodaj je do kalendarza",
+        kroki: [
+          { tekst: "Odczytuję pismo", narzedzie: "Rozpoznaj tekst ze skanu" },
+          { tekst: "Wpisuję terminy do kalendarza", narzedzie: "Wpisz wydarzenie" },
+        ],
+        wynik: { plik: "Terminy w kalendarzu", opis: "Każdy termin z przypomnieniem" },
       },
     ],
   },
@@ -75,18 +102,25 @@ export const TEMATY_POLECEN: TematPolecen[] = [
     barwa: "var(--color-brand-iris)",
     polecenia: [
       {
-        tresc: "Napisz pismo do wspólnoty",
-        kroki: ["Napisz dokument"],
-        wynik: { plik: "pismo-do-wspolnoty.docx", opis: "DOCX · miejsce na podpis" },
+        tresc: "Napisz pismo do wspólnoty mieszkaniowej",
+        kroki: [{ tekst: "Piszę pismo w odpowiedniej formie", narzedzie: "Napisz dokument" }],
+        wynik: { plik: "pismo-do-wspolnoty.docx", opis: "Pismo gotowe do podpisu" },
       },
       {
-        tresc: "Przetłumacz instrukcję z niemieckiego",
-        kroki: ["Rozpoznaj tekst ze skanu", "Przetłumacz dokument"],
-        wynik: { plik: "instrukcja-pl.pdf", opis: "PDF · układ i tabele zachowane" },
+        tresc: "Przetłumacz instrukcję z niemieckiego na polski",
+        kroki: [
+          { tekst: "Odczytuję instrukcję", narzedzie: "Rozpoznaj tekst ze skanu" },
+          { tekst: "Tłumaczę z zachowaniem układu", narzedzie: "Przetłumacz dokument" },
+        ],
+        wynik: { plik: "instrukcja-pl.pdf", opis: "Instrukcja po polsku z zachowanym układem" },
       },
       {
-        tresc: "Odpowiedz na wiadomość od księgowej",
-        kroki: ["Znajdź wiadomość", "Przeczytaj wiadomość", "Przygotuj szkic"],
+        tresc: "Przygotuj odpowiedź na wiadomość od księgowej",
+        kroki: [
+          { tekst: "Odszukuję wiadomość", narzedzie: "Znajdź wiadomość" },
+          { tekst: "Czytam, o co prosi księgowa", narzedzie: "Przeczytaj wiadomość" },
+          { tekst: "Piszę odpowiedź", narzedzie: "Przygotuj szkic" },
+        ],
         wynik: { plik: "Szkic odpowiedzi", opis: "Wyjdzie, gdy klikniesz „Wyślij”" },
       },
     ],
@@ -98,19 +132,26 @@ export const TEMATY_POLECEN: TematPolecen[] = [
     barwa: "var(--color-brand-rose)",
     polecenia: [
       {
-        tresc: "Zaprojektuj logo i wizytówkę",
-        kroki: ["Zaprojektuj grafikę", "Plik dla drukarni"],
-        wynik: { plik: "logo-i-wizytowka.zip", opis: "SVG · PNG · PDF do druku" },
+        tresc: "Zaprojektuj logo i wizytówkę dla mojej firmy",
+        kroki: [
+          { tekst: "Projektuję logo i wizytówkę", narzedzie: "Zaprojektuj grafikę" },
+          { tekst: "Przygotowuję pliki dla drukarni", narzedzie: "Plik dla drukarni" },
+        ],
+        wynik: { plik: "logo-i-wizytowka.zip", opis: "Komplet plików do sieci, edycji i druku" },
       },
       {
-        tresc: "Zrób kartkę na 80. urodziny",
-        kroki: ["Popraw zdjęcie", "Zaprojektuj grafikę", "Plik dla drukarni"],
-        wynik: { plik: "kartka-80-urodziny.pdf", opis: "PDF · A5 gotowa do druku" },
+        tresc: "Przygotuj kartkę na 80. urodziny babci",
+        kroki: [
+          { tekst: "Odświeżam zdjęcie", narzedzie: "Popraw zdjęcie" },
+          { tekst: "Projektuję kartkę z życzeniami", narzedzie: "Zaprojektuj grafikę" },
+          { tekst: "Przygotowuję plik do druku", narzedzie: "Plik dla drukarni" },
+        ],
+        wynik: { plik: "kartka-80-urodziny.pdf", opis: "Kartka A5 gotowa do wydruku" },
       },
       {
-        tresc: "Wytnij tło z tego zdjęcia",
-        kroki: ["Wytnij z tła"],
-        wynik: { plik: "zdjecie-bez-tla.png", opis: "PNG · przezroczyste tło" },
+        tresc: "Usuń tło z tego zdjęcia",
+        kroki: [{ tekst: "Wycinam postać z tła", narzedzie: "Wytnij z tła" }],
+        wynik: { plik: "zdjecie-bez-tla.png", opis: "Zdjęcie z przezroczystym tłem" },
       },
     ],
   },
@@ -122,18 +163,21 @@ export const TEMATY_POLECEN: TematPolecen[] = [
     polecenia: [
       {
         tresc: "Przeczytaj Zosi bajkę o smoku",
-        kroki: ["Napisz dokument", "Nagraj lektora"],
-        wynik: { plik: "Bajka o smoku", opis: "Czytana na głos po polsku" },
+        kroki: [
+          { tekst: "Piszę bajkę", narzedzie: "Napisz dokument" },
+          { tekst: "Czytam ją na głos", narzedzie: "Nagraj lektora" },
+        ],
+        wynik: { plik: "Bajka o smoku", opis: "Przeczytana na głos, po polsku" },
       },
       {
-        tresc: "Ułóż obiad z tego, co w lodówce",
-        kroki: ["Napisz dokument"],
-        wynik: { plik: "obiad.pdf", opis: "Przepis z listą zakupów" },
+        tresc: "Co ugotować z tego, co mam w lodówce?",
+        kroki: [{ tekst: "Układam przepis i listę zakupów", narzedzie: "Napisz dokument" }],
+        wynik: { plik: "obiad.pdf", opis: "Przepis z listą brakujących zakupów" },
       },
       {
         tresc: "Znajdź gwarancję na pralkę",
-        kroki: ["Szukaj w swoich dokumentach"],
-        wynik: { plik: "gwarancja-pralka.pdf", opis: "Znaleziona w Twoich plikach" },
+        kroki: [{ tekst: "Przeszukuję Twoje dokumenty", narzedzie: "Szukaj w swoich dokumentach" }],
+        wynik: { plik: "gwarancja-pralka.pdf", opis: "Odnaleziona wśród Twoich plików" },
       },
     ],
   },
@@ -144,18 +188,24 @@ export const TEMATY_POLECEN: TematPolecen[] = [
     barwa: "color-mix(in srgb, var(--color-brand-sky) 50%, var(--color-brand-iris))",
     polecenia: [
       {
-        tresc: "Zaplanuj sobotę w Kazimierzu",
-        kroki: ["Szukaj w sieci", "Napisz dokument"],
+        tresc: "Zaplanuj nam sobotę w Kazimierzu",
+        kroki: [
+          { tekst: "Sprawdzam atrakcje i godziny otwarcia", narzedzie: "Szukaj w sieci" },
+          { tekst: "Układam plan dnia", narzedzie: "Napisz dokument" },
+        ],
         wynik: { plik: "sobota-kazimierz.pdf", opis: "Plan dnia z godzinami i adresami" },
       },
       {
-        tresc: "Zrób notatkę z zebrania",
-        kroki: ["Spisz nagranie", "Napisz dokument"],
+        tresc: "Przygotuj notatkę z zebrania",
+        kroki: [
+          { tekst: "Spisuję nagranie", narzedzie: "Spisz nagranie" },
+          { tekst: "Streszczam ustalenia i zadania", narzedzie: "Napisz dokument" },
+        ],
         wynik: { plik: "notatka-z-zebrania.docx", opis: "Streszczenie i lista zadań" },
       },
       {
         tresc: "Wpisz wizytę u dentysty do kalendarza",
-        kroki: ["Wpisz wydarzenie"],
+        kroki: [{ tekst: "Dopisuję wizytę do kalendarza", narzedzie: "Wpisz wydarzenie" }],
         wynik: { plik: "Wizyta w kalendarzu", opis: "Z przypomnieniem dzień wcześniej" },
       },
     ],

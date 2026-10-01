@@ -1,10 +1,13 @@
 import { describe, expect, it } from "vitest";
 
+import { DZIEDZINY } from "../dane/narzedzia";
 import { KARTY } from "./tresc";
 import { nazwyNarzedzi } from "./sekcje";
 
+const NAZWY_Z_KATALOGU = new Set(DZIEDZINY.flatMap((dziedzina) => dziedzina.narzedzia.map((narzedzie) => narzedzie.nazwa)));
+
 describe("narzędzia w kartach strony produktu", () => {
-  it("pokazuje polskie nazwy zamiast identyfikatorów rejestru", () => {
+  it("każda karta stoi na narzędziach znanych z rejestru (polska nazwa zamiast identyfikatora)", () => {
     for (const karta of KARTY) {
       expect(nazwyNarzedzi(karta.narzedzia), karta.naglowek).not.toMatch(/\b[a-z]+_[a-z_]+\b/);
     }
@@ -14,5 +17,15 @@ describe("narzędzia w kartach strony produktu", () => {
     expect(nazwyNarzedzi("Tryb rozmowy głosowej · czytanie odpowiedzi na głos")).toBe(
       "Tryb rozmowy głosowej · Czytanie odpowiedzi na głos",
     );
+  });
+
+  it("plakietka karty to korzyść słowami klienta, a nie nazwa narzędzia", () => {
+    const nazwyKart = new Set(KARTY.flatMap((karta) => nazwyNarzedzi(karta.narzedzia).split(" · ")));
+    for (const karta of KARTY) {
+      expect(karta.plakietka.length, karta.naglowek).toBeGreaterThan(0);
+      expect(karta.plakietka, karta.naglowek).not.toMatch(/\b[a-z]+_[a-z_]+\b| · /);
+      expect(NAZWY_Z_KATALOGU.has(karta.plakietka), karta.naglowek).toBe(false);
+      expect(nazwyKart.has(karta.plakietka), karta.naglowek).toBe(false);
+    }
   });
 });

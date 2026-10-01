@@ -64,7 +64,7 @@ export function obietnicaPrzelicznika(cennik: CennikPubliczny | null): string {
   const wiekszy = planWedlugKodu(cennik, PLAN_WIEKSZY);
   const krotnosc = krotnoscZakresu(wiekszy, planWedlugKodu(cennik, PLAN_JEDNOSTKI));
   if (!wiekszy || !krotnosc) return "";
-  return `Zacznij od planu Osobistego, a w planie ${wiekszy.nazwa} zrobisz ${razy(krotnosc)} więcej w każdym miesiącu. Chcesz jeszcze więcej? Dostęp przedłużysz, kiedy zechcesz.`;
+  return `Zacznij od planu Osobistego, a w planie ${wiekszy.nazwa} zrobisz ${razy(krotnosc)} więcej w każdym miesiącu. Gdy potrzebujesz więcej, przedłużysz dostęp w dowolnej chwili.`;
 }
 
 /** Krotność w zdaniu: „5 razy”, „2,8 raza”. */

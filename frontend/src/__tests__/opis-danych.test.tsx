@@ -61,7 +61,7 @@ describe("ten sam opis w każdym miejscu witryny", () => {
     const wStronieProduktu = PYTANIA_PRODUKTU.filter((pozycja) => pozycja.odpowiedz.includes(OPIS_DANYCH_POZA_SERWEREM));
     expect(wStronieProduktu.map((pozycja) => pozycja.pytanie)).toEqual([
       "Czy moje dane wychodzą poza Nexusa?",
-      "Co Nexus liczy u siebie?",
+      "Co Nexus wykonuje na własnym serwerze?",
     ]);
     expect(PYTANIA_PORTALU.filter((pozycja) => pozycja.odpowiedz.includes(OPIS_DANYCH_POZA_SERWEREM))).toHaveLength(1);
   });

@@ -2,16 +2,15 @@
 // również do życia” i „Twórczość bez granic” (wstępy z `WSTEPY_SEKCJI`, grupy z `grupyFunkcji.ts`).
 //
 // Każda grupa ma jeden układ: po lewej nagłówek grupy i pod nim jedna animowana karta pracy
-// (polecenie → kroki narzędzi → wynik), po prawej karty grupy jedna pod drugą; kolumny od góry.
-// Nazwy kroków pochodzą z kart grupy (`nazwyNarzedzi`), więc animacja pokazuje wyłącznie
-// narzędzia, o których karta już mówi.
+// (polecenie → kroki → wynik), po prawej karty grupy jedna pod drugą; kolumny od góry.
+// Kroki i wynik mówią słowami klienta (`GrupaFunkcji.kroki`), bez nazw narzędzi agenta.
 
 import { useEffect, useState, type ReactNode } from "react";
 import { CheckIcon, DownloadIcon, FileIcon, Logo, MicIcon, SunIcon } from "../components/icons";
 import { DocumentIcon, ImageIcon, LayoutIcon, MailIcon, SearchIcon } from "../shell/icons";
 import { kaskada, ograniczonyRuch, useWidocznosc } from "../ruch";
 import { GRUPY_FUNKCJI, grupySekcji, kartyBezGrupy, kartyGrupy, type GrupaFunkcji, type SekcjaFunkcji } from "./grupyFunkcji";
-import { Naglowek, nazwyNarzedzi, Sekcja, wstep } from "./sekcje";
+import { Naglowek, Sekcja, wstep } from "./sekcje";
 import { WSTEPY_SEKCJI, type Karta } from "./tresc";
 import "./akcja.css";
 
@@ -34,16 +33,11 @@ const IKONY_GRUP: Record<string, (rozmiar: number) => ReactNode> = {
 const ikonaGrupy = (id: string, rozmiar: number) => (IKONY_GRUP[id] ?? IKONY_GRUP.papiery)(rozmiar);
 
 /** Najwyżej cztery kroki w karcie pracy — dłuższa lista nie mieści się w jednym spojrzeniu. */
-const NAJWIECEJ_KROKOW = 4;
+export const NAJWIECEJ_KROKOW = 4;
 /** Takt animacji karty pracy. */
 const TAKT_MS = 1100;
 
-function krokiGrupy(karty: Karta[]): string[] {
-  const nazwy = karty.flatMap((karta) => nazwyNarzedzi(karta.narzedzia).split(" · "));
-  return [...new Set(nazwy)].slice(0, NAJWIECEJ_KROKOW);
-}
-
-/** Karta pracy: polecenie, kroki narzędzi po kolei i wynik. Gra tylko w polu widzenia.
+/** Karta pracy: polecenie, kroki po kolei i wynik. Gra tylko w polu widzenia.
  *
  * Na telefonie jej nie ma: tam grupy stoją jedna pod drugą, a sześć okien animacji
  * wydłużało sekcję o półtora ekranu, nie mówiąc nic ponad nagłówek i karty grupy. */
@@ -148,7 +142,6 @@ function KartaFunkcji({
   widoczne: boolean;
 }) {
   const akcent = barwa(karta.rodzaj);
-  const narzedzia = nazwyNarzedzi(karta.narzedzia).split(" · ");
   return (
     <article
       className="landing-karta karta-akcji ui-ujawnij flex h-full flex-col p-6"
@@ -178,13 +171,10 @@ function KartaFunkcji({
         </h4>
       </div>
       <p className="mt-2.5 leading-relaxed text-muted lg:mt-4">{karta.opis}</p>
-      <ul className="mt-auto flex pt-5 flex-wrap gap-1.5" aria-label="Narzędzia">
-        {narzedzia.map((narzedzie) => (
-          <li key={narzedzie} className="funkcje-narzedzie rounded-full border border-line px-2.5 py-1 text-xs text-muted">
-            {narzedzie}
-          </li>
-        ))}
-      </ul>
+      {/* Plakietka: jedna korzyść karty słowami klienta. */}
+      <p className="mt-auto flex pt-5">
+        <span className="funkcje-narzedzie rounded-full border border-line px-2.5 py-1 text-xs text-muted">{karta.plakietka}</span>
+      </p>
     </article>
   );
 }
@@ -194,7 +184,7 @@ function RzadGrupy({ grupa, karty, indeks }: { grupa: GrupaFunkcji; karty: Karta
   // Akcent panelu idzie za przewagą kart: więcej „życia” — Apricot, więcej „pracy” — Sky.
   const zycia = karty.filter((karta) => karta.rodzaj === "zycie").length;
   const akcent = zycia * 2 > karty.length ? BARWA_ZYCIE : zycia * 2 === karty.length ? "var(--color-brand-iris)" : BARWA_PRACA;
-  const kroki = krokiGrupy(karty);
+  const kroki = grupa.kroki.slice(0, NAJWIECEJ_KROKOW);
   return (
     <div ref={rzad} className="grid gap-8 lg:grid-cols-12 lg:items-start lg:gap-10" aria-labelledby={`grupa-${grupa.id}`} role="group">
       <div className="lg:col-span-5">
@@ -228,7 +218,7 @@ function RzadGrupy({ grupa, karty, indeks }: { grupa: GrupaFunkcji; karty: Karta
 }
 
 /** Nadtytuł (kreska nad nagłówkiem) sekcji funkcji. */
-const NAD: Record<SekcjaFunkcji, string> = { praca: "Praca", zycie: "Życie", tworczosc: "Twórczość" };
+const NAD: Record<SekcjaFunkcji, string> = { praca: "W pracy", zycie: "Na co dzień", tworczosc: "Dla Twoich pomysłów" };
 
 /** Jedna z trzech sekcji funkcji. Kropka Apricot oznacza życie, Sky pracę – legenda stoi tylko
  * tam, gdzie karty są obu rodzajów (w sekcjach pracy i życia każda karta ma rodzaj sekcji). */

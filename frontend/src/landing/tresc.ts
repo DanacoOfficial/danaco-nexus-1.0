@@ -142,27 +142,27 @@ export interface Krok {
 export const KROKI: Krok[] = [
   {
     numer: "1",
-    tytul: "Stara odbitka",
-    opis: "Wyblakły skan z 1974 roku. Nexus ogląda zdjęcie i planuje kolejne kroki.",
-    znacznik: "Analiza zdjęcia · 800 × 800 px",
+    tytul: "Nexus ocenia zdjęcie",
+    opis: "Wyblakła odbitka z 1974 roku. Nexus sprawdza, czego jej brakuje, i planuje kolejne kroki.",
+    znacznik: "Oryginał: 800 × 800 pikseli",
   },
   {
     numer: "2",
-    tytul: "Kolory wracają",
-    opis: "Nexus poprawia kolory, kontrast i ostrość. Bez programu graficznego po Twojej stronie.",
-    znacznik: "Korekta zdjęcia · kolory, kontrast, ostrość",
+    tytul: "Kolory wracają do życia",
+    opis: "Nexus przywraca kolory, kontrast i ostrość. Nie potrzebujesz do tego żadnego programu graficznego.",
+    znacznik: "Kolory, kontrast i ostrość poprawione",
   },
   {
     numer: "3",
     tytul: "Cztery razy większe",
-    opis: "Powiększenie AI z odtworzeniem szczegółów – ostro nawet na dużym wydruku.",
-    znacznik: "Powiększenie AI · 800 → 3200 px",
+    opis: "Nexus powiększa zdjęcie i odtwarza drobne szczegóły, więc obraz pozostaje ostry nawet na dużym wydruku.",
+    znacznik: "Powiększenie z 800 do 3200 pikseli",
   },
   {
     numer: "4",
-    tytul: "Kartka urodzinowa",
-    opis: "Zdjęcie trafia na kartkę A5 z życzeniami. Plik PDF pobierasz gotowy do druku.",
-    znacznik: "kartka-babcia-80.pdf · A5 · gotowa do druku",
+    tytul: "Kartka na urodziny babci",
+    opis: "Odnowione zdjęcie trafia na kartkę A5 z życzeniami. Pobierasz plik PDF i od razu drukujesz.",
+    znacznik: "Kartka A5 w PDF, gotowa do druku",
   },
 ];
 
@@ -172,115 +172,138 @@ export interface Karta {
   rodzaj: Rodzaj;
   naglowek: string;
   opis: string;
+  /** Plakietka pod opisem: jedna korzyść słowami klienta, bez nazw narzędzi. */
+  plakietka: string;
+  /**
+   * Narzędzia z rejestru agenta, na których stoi obietnica karty (identyfikatory rozdzielone „ · ”).
+   * Na stronie się nie wyświetlają – test `nazwyNarzedzi.test.ts` pilnuje, że każde istnieje w katalogu.
+   */
   narzedzia: string;
   szeroka?: boolean;
 }
 
-/** Funkcje – siatka bento. Kolejność kart idzie za odbiorcami: najpierw przykłady dla osoby prowadzącej
+/** Funkcje – karty grup. Kolejność kart idzie za odbiorcami: najpierw przykłady dla osoby prowadzącej
  * dom i jednoosobową firmę (decyzja 2.9), potem dla małego biura; na końcu to, co wymaga
  * dodatkowego programu albo znajomości repozytorium, bo dla obu grup jest dodatkiem, nie wejściem. */
 export const KARTY: Karta[] = [
   {
     rodzaj: "zycie",
-    naglowek: "Bajka na dobranoc, czytana na głos",
-    opis: "Mów, zamiast pisać. Nexus słucha po polsku i czyta odpowiedź na głos – także bajkę o smoku, który bał się ciemności.",
+    naglowek: "Bajka na dobranoc czytana na głos",
+    opis: "Zamiast pisać, po prostu mów. Nexus słucha po polsku i odpowiada głosem, a wieczorem przeczyta dziecku bajkę o smoku, który bał się ciemności.",
+    plakietka: "Rozmowa głosem po polsku",
     narzedzia: "Tryb rozmowy głosowej · czytanie odpowiedzi na głos",
     szeroka: true,
   },
   {
     rodzaj: "praca",
-    naglowek: "Logo, ulotka i plakat do druku",
-    opis: "Opisujesz, co ma powstać. Odbierasz projekt w trzech postaciach: PNG do sieci, SVG do edycji, PDF do druku.",
+    naglowek: "Grafika gotowa do druku",
+    opis: "Opisz logo, ulotkę albo plakat, a Nexus przygotuje projekt w trzech wersjach: PNG do sieci, SVG do dalszej edycji i PDF do druku.",
+    plakietka: "Opis → projekt w trzech formatach",
     narzedzia: "design_vector · design_compose",
   },
   {
     rodzaj: "zycie",
-    naglowek: "Sobota w Kazimierzu",
-    opis: "Weekend, przeprowadzka, plan treningów – w PDF albo w arkuszu.",
+    naglowek: "Weekend zaplanowany od rana do wieczora",
+    opis: "Wycieczka, przeprowadzka czy plan treningów: Nexus ułoży harmonogram z godzinami i zapisze go w PDF albo w arkuszu.",
+    plakietka: "Pomysł → gotowy plan",
     narzedzia: "write_document",
   },
   {
     rodzaj: "praca",
-    naglowek: "Krzywe zdjęcie faktury. Czysty PDF",
-    opis: "Nexus prostuje skan, rozpoznaje tekst po polsku i wypisuje kwotę z terminem. Z 300 zdjęć składa jedną tabelę.",
+    naglowek: "Faktury bez przepisywania",
+    opis: "Wystarczy zdjęcie faktury zrobione telefonem, nawet krzywo. Nexus wyprostuje skan, odczyta polski tekst i wypisze kwotę z terminem płatności. Z setek takich zdjęć złoży jedną przejrzystą tabelę.",
+    plakietka: "Skan → gotowy PDF",
     narzedzia: "enhance_document_scan · ocr_documents",
   },
   {
     rodzaj: "zycie",
-    naglowek: "312 zdjęć z wakacji. Jedno polecenie",
-    opis: "Korekta, zmniejszenie do wysyłki rodzinie, archiwum ZIP i zapis w chmurze.",
+    naglowek: "Cały album z wakacji jednym poleceniem",
+    opis: "Nexus poprawi wszystkie zdjęcia naraz, zmniejszy je do wysyłki, spakuje w archiwum ZIP i zapisze w Twojej chmurze.",
+    plakietka: "Album gotowy dla rodziny",
     narzedzia: "enhance_photo · convert_images · create_archive · cloud_save",
   },
   {
     rodzaj: "praca",
-    naglowek: "Pismo do ubezpieczyciela",
-    opis: "Dołączasz dokumenty sprawy i mówisz, o co chodzi. Wracasz z gotowym pismem w DOCX i PDF.",
+    naglowek: "Pismo, które załatwia sprawę",
+    opis: "Dołącz dokumenty i opisz sprawę własnymi słowami. Nexus przygotuje rzeczowe pismo do ubezpieczyciela, gotowe do podpisu i wysłania, w formacie DOCX i PDF.",
+    plakietka: "Opis sprawy → gotowe pismo",
     narzedzia: "ocr_documents · write_document",
   },
   {
     rodzaj: "zycie",
-    naglowek: "Kolacja z tego, co w lodówce",
-    opis: "Wypisujesz, co masz w lodówce, i dostajesz przepis z listą zakupów. Zmieniasz zdanie – Nexus pamięta całą rozmowę.",
+    naglowek: "Kolacja z tego, co masz w lodówce",
+    opis: "Napisz, co masz w lodówce, a Nexus zaproponuje przepis i listę brakujących zakupów. Możesz w każdej chwili zmienić zdanie, bo Nexus pamięta całą rozmowę.",
+    plakietka: "Lodówka → przepis i zakupy",
     narzedzia: "web_search · write_document",
   },
   {
     rodzaj: "zycie",
-    naglowek: "Filmik ze zdjęć z wakacji",
-    opis: "Wskazujesz zdjęcia i klipy, Nexus składa z nich film z napisami i podkładem. Wynik nadaje się na telefon i na ekran.",
+    naglowek: "Film z wakacji gotowy do pokazania",
+    opis: "Wskaż zdjęcia i nagrania, a Nexus złoży z nich film z napisami i podkładem dźwiękowym. Obejrzysz go na telefonie i na dużym ekranie.",
+    plakietka: "Zdjęcia → film z napisami",
     narzedzia: "video_compose · video_to_gif",
   },
   {
     rodzaj: "zycie",
-    naglowek: "Strona dla klubu. Adres jeszcze tego dnia",
-    opis: "Opisujesz, co ma być na stronie, i oglądasz ją na żywo. Publikujesz samodzielnie, a strona staje pod adresem /s/nazwa-strony/.",
+    naglowek: "Strona internetowa jeszcze dziś",
+    opis: "Opisz, co ma się znaleźć na stronie, i oglądaj, jak powstaje. Gdy uznasz, że jest gotowa, opublikujesz ją pod adresem /s/nazwa-strony/.",
+    plakietka: "Pomysł → strona w sieci",
     narzedzia: "site_write_file · site_save_version · site_publish",
   },
   {
     rodzaj: "zycie",
-    naglowek: "Tło wycięte, obiekt starty z kadru",
-    opis: "Wytnij tło, wstaw nowe, usuń z kadru to, co przeszkadza. Mówisz, co ma zniknąć – resztę robi Nexus.",
+    naglowek: "Zdjęcie dokładnie takie, jak chcesz",
+    opis: "Nexus wytnie tło, wstawi nowe albo usunie z kadru to, co przeszkadza. Powiedz tylko, co ma zniknąć.",
+    plakietka: "Nowe tło bez programu graficznego",
     narzedzia: "remove_background · change_background · erase_objects",
   },
   {
     rodzaj: "zycie",
-    naglowek: "Instrukcja po niemiecku. Czytasz po polsku",
-    opis: "Tłumaczenie DOCX, PPTX i PDF z zachowaniem układu – tabele, podpisy i numeracja zostają na swoim miejscu.",
+    naglowek: "Obcy język przestaje być przeszkodą",
+    opis: "Nexus przetłumaczy dokument w formacie DOCX, PPTX albo PDF z zachowaniem układu. Tabele, podpisy i numeracja zostają dokładnie tam, gdzie były.",
+    plakietka: "Tłumaczenie z zachowaniem układu",
     narzedzia: "translate_document",
   },
   {
     rodzaj: "praca",
-    naglowek: "Godzina nagrania. Jedna strona notatek",
-    opis: "Transkrypcja, streszczenie i lista zadań z każdego spotkania.",
+    naglowek: "Spotkanie streszczone na jednej stronie",
+    opis: "Nexus spisze nagranie spotkania, streści najważniejsze ustalenia i przygotuje listę zadań. Nikt nie musi już notować w trakcie rozmowy.",
+    plakietka: "Nagranie → streszczenie i zadania",
     narzedzia: "transcribe_audio · write_document",
   },
   {
     rodzaj: "praca",
-    naglowek: "Skrzynka odpisana. Termin w kalendarzu",
-    opis: "Nexus czyta pocztę, szuka w niej konkretnej sprawy i pisze odpowiedź. Wysyła dopiero wtedy, gdy ją przeczytasz i klikniesz „Wyślij”.",
+    naglowek: "Skrzynka pod kontrolą",
+    opis: "Nexus przeczyta pocztę, odnajdzie właściwą sprawę i przygotuje odpowiedź, a ustalony termin wpisze do kalendarza. Wiadomość wyjdzie dopiero wtedy, gdy ją przeczytasz i klikniesz „Wyślij”.",
+    plakietka: "Wiadomość → gotowa odpowiedź",
     narzedzia: "mail_search · mail_read · mail_draft · calendar_create",
   },
   {
     rodzaj: "praca",
-    naglowek: "Pytasz własnymi słowami",
-    opis: "Wyszukiwanie po znaczeniu we wszystkich zaindeksowanych dokumentach. Dostajesz fragment i źródło.",
+    naglowek: "Odpowiedzi prosto z Twoich dokumentów",
+    opis: "Zapytaj zwykłymi słowami, a Nexus przeszuka dokumenty z Twojej bazy wiedzy według sensu, nie tylko według słów. W odpowiedzi pokaże właściwy fragment i dokument, z którego pochodzi.",
+    plakietka: "Pytanie → fragment ze źródłem",
     narzedzia: "index_documents · search_documents",
   },
   {
     rodzaj: "praca",
-    naglowek: "Pliki pod tym samym dachem",
-    opis: "Chmura osobista pod adresem Nexusa, jedno logowanie, pliki i wyniki w jednym miejscu. Synchronizacja z komputerem i telefonem – od planu Pro.",
+    naglowek: "Twoje pliki zawsze przy Tobie",
+    opis: "Pliki i gotowe wyniki pracy trafiają do Twojej chmury w Nexusie, dostępnej po jednym logowaniu. Od planu Pro zsynchronizujesz je z komputerem i telefonem.",
+    plakietka: "Jedna chmura na wszystko",
     narzedzia: "cloud_browse · cloud_import · cloud_save",
   },
   {
     rodzaj: "praca",
-    naglowek: "Temat zbadany. Każde zdanie ze źródłem",
-    opis: "Nexus przegląda strony i prace naukowe, zapisuje materiał w bazie wiedzy i oddaje raport z przypisami – bez wklejania odsyłaczy po kolei.",
+    naglowek: "Raport, który sprawdzisz u źródła",
+    opis: "Nexus przegląda strony internetowe i prace naukowe, zapisuje zebrany materiał w bazie wiedzy i przygotowuje raport z przypisami. Każdy wniosek możesz sprawdzić w źródle.",
+    plakietka: "Temat → raport z przypisami",
     narzedzia: "web_search · web_fetch_page · scholar_search · knowledge_save",
   },
   {
     rodzaj: "praca",
-    naglowek: "Sięga do Twojego komputera",
-    opis: "Po połączeniu komputera przez Nexus Desktop znajdzie plik na dysku, sprawdzi stan sprzętu i zrobi zrzut okna. Polecenie, które coś zmienia, czeka na Twoją zgodę.",
+    naglowek: "Twój komputer w zasięgu rozmowy",
+    opis: "Gdy połączysz komputer przez Nexus Desktop, Nexus znajdzie plik na dysku, sprawdzi stan sprzętu i zrobi zrzut okna. Każde polecenie, które coś zmienia, czeka na Twoją zgodę.",
+    plakietka: "Zmiany tylko za Twoją zgodą",
     narzedzia: "pc_find_files · pc_info · pc_screenshot · pc_powershell",
   },
 ];
@@ -339,7 +362,7 @@ export const FILMY: FilmPromocyjny[] = [
   {
     id: "dzien",
     tytul: "Jeden dzień z Nexusem",
-    opis: "Życie codzienne: lista zakupów z jednego zdania, odnowione zdjęcie babci, bajka czytana na dobranoc.",
+    opis: "Tak Nexus ułatwia życie codzienne: od listy zakupów, przez odnowione zdjęcie babci, po bajkę czytaną na dobranoc.",
     plakat: "/film/okladka.webp",
     zajawka: "/film/zajawka.webm",
     zrodla: [
@@ -354,7 +377,7 @@ export const FILMY: FilmPromocyjny[] = [
   {
     id: "praca",
     tytul: "Nexus w pracy",
-    opis: "Praca zawodowa: poczta i terminy, badanie tematu z przypisami, projekt graficzny, strona i kod.",
+    opis: "Tak Nexus wspiera pracę zawodową: od poczty i terminów, przez raport ze źródłami, po projekt graficzny, stronę internetową i kod.",
     plakat: "/film/okladka-praca.webp",
     zajawka: "/film/zajawka-praca.webm",
     zrodla: [
@@ -378,52 +401,52 @@ export interface Nagranie {
 export const NAGRANIA: Nagranie[] = [
   {
     plik: "/ruch/agent-status.mp4",
-    tytul: "Praca agenta na widoku",
-    opis: "Każdy krok ma nazwę narzędzia, stan i czas. Widzisz, co się dzieje, i możesz przerwać.",
+    tytul: "Widzisz, jak Nexus pracuje",
+    opis: "Na bieżąco śledzisz każdy etap zadania i w każdej chwili możesz je przerwać.",
   },
   {
     plik: "/ruch/czat-strumien.mp4",
-    tytul: "Odpowiedź pisana na żywo",
-    opis: "Tekst pojawia się zdanie po zdaniu, bez skoków układu i migania.",
+    tytul: "Odpowiedź powstaje na Twoich oczach",
+    opis: "Tekst pojawia się płynnie, zdanie po zdaniu, więc nie czekasz na całą odpowiedź.",
   },
   {
     plik: "/ruch/upuszczanie-pliku.mp4",
-    tytul: "Pliki prosto do rozmowy",
-    opis: "Przeciągnij dokument, zdjęcie albo nagranie – Nexus przyjmuje je w miejscu upuszczenia.",
+    tytul: "Plik trafia do rozmowy jednym ruchem",
+    opis: "Przeciągnij dokument, zdjęcie albo nagranie do rozmowy, a Nexus od razu weźmie je do pracy.",
   },
   {
     plik: "/ruch/pasek-paleta.mp4",
-    tytul: "Paleta poleceń Ctrl K",
-    opis: "Wszystko, co Nexus potrafi, w jednym polu – bez zdejmowania rąk z klawiatury.",
+    tytul: "Wszystko na wyciągnięcie ręki",
+    opis: "Skrót Ctrl K otwiera jedno pole, z którego dotrzesz do każdej funkcji Nexusa, nie odrywając rąk od klawiatury.",
   },
 ];
 
 export const GWARANCJE = [
   {
-    tytul: "Twoja przestrzeń, tylko Twoja",
-    opis: "Własna przestrzeń w chmurze Nexusa: 1 GB w planie Osobistym, 2 GB w Pro, 2 GB na osobę w Grupie. Tylko Ty widzisz swoje pliki, wyniki i historię rozmów. Usuniesz je w dowolnej chwili.",
+    tytul: "Twoje pliki, tylko dla Ciebie",
+    opis: "Własne miejsce w chmurze Nexusa: 1 GB w planie Osobistym, 2 GB w Pro i 2 GB na osobę w Grupie. Pliki, wyniki i historię rozmów widzisz tylko Ty i możesz je usunąć w dowolnej chwili.",
   },
   {
-    tytul: "Serwer stoi w Unii Europejskiej",
-    opis: `Rozpoznawanie tekstu, poprawę zdjęć, transkrypcję i wyszukiwanie po znaczeniu wykonuje serwer Nexusa. ${OPIS_DANYCH_POZA_SERWEREM}`,
+    tytul: "Serwer w Unii Europejskiej",
+    opis: `Odczytywanie tekstu ze skanów, poprawianie zdjęć, spisywanie nagrań i wyszukiwanie w dokumentach odbywają się na serwerze Nexusa. ${OPIS_DANYCH_POZA_SERWEREM}`,
   },
   {
-    tytul: "Zamknięty zestaw uprawnień",
-    opis: `Agent sięga wyłącznie po narzędzia Nexusa i programy serwera uruchamiane w odizolowanej piaskownicy, i pracuje w Twojej przestrzeni. Do cudzych kont nie ma wstępu. Do sieci wychodzi wtedy, gdy poprosisz o zbadanie tematu.`,
+    tytul: "Nexus pracuje w wyznaczonych granicach",
+    opis: "Nexus korzysta wyłącznie z własnych narzędzi, uruchamianych w odizolowanym środowisku, i działa tylko na Twoim koncie. Do cudzych kont nie ma dostępu, a do internetu sięga wtedy, gdy poprosisz o zbadanie tematu.",
   },
   {
     tytul: "Bezpieczne logowanie",
-    opis: "Hasło chronione algorytmem Argon2, sesja w bezpiecznym ciasteczku, połączenie wyłącznie przez HTTPS.",
+    opis: "Hasło przechowujemy w postaci, z której nie da się go odczytać, a połączenie z Nexusem jest zawsze szyfrowane. Sesji logowania nie przejmie żaden obcy skrypt.",
   },
 ];
 
 export const LICZBY = [
-  { liczba: String(LICZBA_PROGRAMOW), podpis: "programów serwera do pracy agenta" },
-  { liczba: "2 GB", podpis: "największy plik" },
-  { liczba: "6 h", podpis: "najdłuższe zadanie badawcze" },
+  { liczba: String(LICZBA_PROGRAMOW), podpis: "specjalistycznych programów do Twojej dyspozycji" },
+  { liczba: "2 GB", podpis: "tyle może mieć jeden plik" },
+  { liczba: "6 h", podpis: "tyle może trwać badanie tematu" },
   // Bez liczby głosów czytających: katalog głosów pobiera się z usługi mowy i zmienia bez
   // naszego udziału, więc liczba na stronie rozjeżdżałaby się z aplikacją.
-  { liczba: "15", podpis: "modułów w aplikacji" },
+  { liczba: "15", podpis: "modułów w jednej aplikacji" },
 ];
 
 /**
@@ -432,28 +455,28 @@ export const LICZBY = [
  */
 export const ROZNICE = [
   {
-    tytul: "Kończy gotowym plikiem",
-    opis: `Nie instrukcja, tylko PDF, DOCX, XLSX, archiwum ZIP albo poprawione zdjęcie – prosto do druku, do księgowej albo do rodziny. Pracę wykonuje agent ${LICZBA_PROGRAMOW} programami serwera.`,
+    tytul: "Gotowy rezultat zamiast instrukcji",
+    opis: `Zamiast podpowiedzi, jak coś zrobić, dostajesz gotowy dokument, arkusz albo poprawione zdjęcie, które możesz od razu wydrukować, wysłać księgowej albo pokazać rodzinie. Do pracy Nexus ma ${LICZBA_PROGRAMOW} specjalistycznych programów.`,
   },
   {
-    tytul: "Pamięta Twoje pliki",
-    opis: "Dokumenty, nagrania i notatki czekają w Twojej przestrzeni i znajdują się po znaczeniu. Umowę wgrywasz raz, a nie trzy razy.",
+    tytul: "Pamięta Twoje dokumenty",
+    opis: "Dokumenty, nagrania i notatki zostają na Twoim koncie, a odnajdziesz je, opisując ich treść własnymi słowami. Umowę dodajesz raz i wracasz do niej, kiedy chcesz.",
   },
   {
-    tytul: "Widzisz każdy krok",
-    opis: "Każdy krok ma nazwę narzędzia i czas, a zadanie zatrzymasz w każdej chwili – na komputerze klawiszem Esc. Pracujesz pod pełną kontrolą.",
+    tytul: "Pełna kontrola nad pracą",
+    opis: "Widzisz każdy etap zadania i możesz je zatrzymać w dowolnej chwili, na komputerze także klawiszem Esc.",
   },
   {
-    tytul: "Jedno okno zamiast sześciu",
-    opis: "Rozmowa, poczta, kalendarz, chmura, dokumenty i badania obok siebie, pod jednym logowaniem. Koniec z przeskakiwaniem między kartami.",
+    tytul: "Jedno okno zamiast wielu programów",
+    opis: "Rozmowa, poczta, kalendarz, pliki i badania czekają obok siebie, pod jednym logowaniem. Nie musisz już przeskakiwać między kartami i aplikacjami.",
   },
 ];
 
 /** Para „przed i po” w sekcji „Jak to działa”: materiał zespołu Danaco (przykład poglądowy, `public/przyklady`). */
 export const PRZED_I_PO = {
   przed: { src: "/przyklady/zdjecie-przed.webp", alt: "Wyblakła odbitka w sepii: uśmiechnięta kobieta w ogrodzie, kolory zszarzałe, obraz miękki i ziarnisty", szerokosc: 800, wysokosc: 800 },
-  po: { src: "/przyklady/zdjecie-po.webp", alt: "To samo zdjęcie odnowione: żywe kolory ogrodu, ostra twarz, wyraźne szczegóły swetra", szerokosc: 800, wysokosc: 800 },
-  podpis: "Przykład poglądowy zespołu Danaco: tak wraca do życia wyblakła odbitka.",
+  po: { src: "/przyklady/zdjecie-po.webp", alt: "Zdjęcie po odnowieniu: żywe kolory ogrodu, ostra twarz, wyraźne szczegóły swetra", szerokosc: 800, wysokosc: 800 },
+  podpis: "Przykład poglądowy przygotowany przez zespół Danaco: tak odżywa wyblakła fotografia.",
   plik: { adres: "/przyklady/kartka-urodzinowa-a5.pdf", etykieta: "Pobierz kartkę A5 (PDF)" },
 };
 
@@ -467,20 +490,20 @@ export interface PrzykladDoPobrania {
 /** Trzy pliki wynikowe do pobrania w sekcji „Zaufanie” – przykłady własne Danaco, bez opinii klientów. */
 export const PRZYKLADY_DO_POBRANIA: PrzykladDoPobrania[] = [
   {
-    tytul: "Kartka do druku",
-    opis: "Odnowione zdjęcie złożone w kartkę A5 z życzeniami. Otwierasz i drukujesz.",
+    tytul: "Kartka z życzeniami",
+    opis: "Odnowione zdjęcie na kartce A5 z życzeniami, gotowej do wydruku.",
     format: "PDF",
     adres: "/przyklady/kartka-urodzinowa-a5.pdf",
   },
   {
-    tytul: "Arkusz z faktur",
-    opis: "Data, kontrahent, numer, netto, VAT i brutto w jednej tabeli, z sumą na dole.",
+    tytul: "Zestawienie faktur",
+    opis: "Daty, kontrahenci, numery oraz kwoty netto, VAT i brutto w jednej tabeli, z podsumowaniem na dole.",
     format: "XLSX",
     adres: "/przyklady/zestawienie-faktur.xlsx",
   },
   {
-    tytul: "Notatka z nagrania",
-    opis: "Streszczenie, ustalenia i lista zadań z kilkuminutowej rozmowy zespołu.",
+    tytul: "Podsumowanie spotkania",
+    opis: "Streszczenie, najważniejsze ustalenia i lista zadań z kilkuminutowej rozmowy zespołu.",
     format: "DOCX",
     adres: "/przyklady/notatka-ze-spotkania.docx",
   },
@@ -489,26 +512,26 @@ export const PRZYKLADY_DO_POBRANIA: PrzykladDoPobrania[] = [
 /** „Kto tworzy Nexusa”: autor jak na stronie /portal/s/autor; adres kontaktowy z `portal/sprzedawca.ts`, bez danych spółki. */
 export const TWORCA_NEXUSA = {
   autor: "Dariusz Naharnowicz",
-  zajawka: "Danaco Group tworzy Danaco Nexus, a autor odpowiada na Twoje wiadomości wprost.",
+  zajawka: "Danaco Nexus powstaje w Danaco Group, a jego autor osobiście odpowiada na Twoje wiadomości.",
 };
 
 // „Widzisz każdy krok” mówi już karta w sekcji różnic – na jednej stronie ten nagłówek pada raz.
 export const ZASADY = [
-  { tytul: "Zatrzymasz w każdej chwili", opis: "Przycisk zatrzymania, na komputerze klawisz Esc." },
-  { tytul: "Wyniki w otwartych formatach", opis: "PDF, DOCX, TXT, XLSX i archiwum ZIP – otwierasz je, czym chcesz." },
+  { tytul: "Zatrzymasz w każdej chwili", opis: "Jedno kliknięcie, a na komputerze także klawisz Esc, przerywa każde zadanie." },
+  { tytul: "Pliki, które otworzysz wszędzie", opis: "PDF, DOCX, TXT, XLSX i ZIP otworzysz w programach, których używasz na co dzień." },
 ];
 
 // Pasek faktów pod liczbami: to, co czytelnik może sprawdzić i co dotyczy jego pracy –
 // bez nazw silników i modeli, które nic mu nie mówią.
 export const TECHNOLOGIE = [
-  "Serwer w UE",
-  "Połączenie HTTPS",
-  "Hasło chronione Argon2",
-  "OCR z językiem polskim",
-  "Chmura osobista",
-  "Wyszukiwanie po znaczeniu",
-  "Napisy SRT i VTT",
-  "Eksport PDF, DOCX, XLSX",
+  "Serwer w Unii Europejskiej",
+  "Szyfrowane połączenie",
+  "Bezpiecznie przechowywane hasła",
+  "Odczytywanie polskiego tekstu",
+  "Własna chmura na pliki",
+  "Wyszukiwanie po sensie",
+  "Napisy do filmów",
+  "Pliki PDF, DOCX i XLSX",
 ];
 
 export interface Plan {
@@ -531,13 +554,13 @@ export const PLANY: Plan[] = [
     // płatny od początku, a 7 dni próbnych to tryb tego samego planu, nie osobna oferta.
     znacznik: "7 dni próbnych",
     dostepny: true,
-    dlaKogo: "Twój asystent do pism, skanów, zdjęć i nagrań. Mówisz, co ma powstać, a odbierasz gotowy plik.",
+    dlaKogo: "Osobisty asystent do codziennych spraw i pracy. Powiedz, czego potrzebujesz, a otrzymasz gotowy rezultat.",
     cena: "Cena w pełnym cenniku",
     przycisk: "Zacznij 7 dni próbnych",
     zawartosc: [
       "Rozmowa pisana i głosowa z Nexusem",
-      "Dokumenty, zdjęcia i nagrania – wynikiem jest plik",
-      "OCR skanów z językiem polskim",
+      "Gotowe pliki z dokumentów, zdjęć i nagrań",
+      "Odczytywanie polskiego tekstu ze skanów",
       "Wyszukiwanie w Twoich plikach i notatkach",
       "Cztery zadania naraz",
       // Przestrzeń konta jest jedna i wspólna (`plany.py`: „wspólna dla plików rozmów,
@@ -554,7 +577,7 @@ export const PLANY: Plan[] = [
     nazwa: "Pro",
     znacznik: "Dostępny",
     dostepny: true,
-    dlaKogo: "Dla osób, które pracują z Nexusem codziennie: więcej zadań naraz, wersje plików i synchronizacja z urządzeniami.",
+    dlaKogo: "Dla osób, dla których Nexus jest codziennym narzędziem pracy. Więcej zadań naraz, historia wersji plików i synchronizacja z Twoimi urządzeniami.",
     cena: "Cena w pełnym cenniku",
     przycisk: "Wybierz plan Pro",
     zawartosc: [
@@ -579,12 +602,12 @@ export const PLANY: Plan[] = [
     nazwa: "Grupa",
     znacznik: "Dostępny",
     dostepny: true,
-    dlaKogo: "Dla rodziny, wspólników albo małego zespołu. Każdy ma własne konto, a zakres pracy jest wspólny.",
+    dlaKogo: "Dla rodziny, wspólników i małych zespołów. Każda osoba ma własne konto, a wszyscy korzystają ze wspólnego zakresu pracy.",
     cena: "Cena w pełnym cenniku",
     przycisk: "Wybierz plan Grupa",
     zawartosc: [
       "Wszystko z planu Pro",
-      "Własne konto i 2 GB przestrzeni dla każdej osoby",
+      "Własne konto i 2 GB miejsca dla każdej osoby",
       "Wspólny zakres pracy – przedłuża go założyciel grupy",
       "Osiem zadań naraz – kilka osób pracuje jednocześnie",
       "Zapraszasz kolejne osoby adresem e‑mail",
@@ -602,17 +625,17 @@ export const PYTANIA = [
   {
     pytanie: "Gdzie trzymacie moje pliki?",
     odpowiedz:
-      "W Twojej przestrzeni w chmurze Nexusa. Ile miejsca, rozstrzyga plan: 100 MB przez pierwsze 7 dni, 1 GB w planie Osobistym, 2 GB w Pro i 2 GB na osobę w Grupie. Trafiają tam przesłane pliki, wyniki pracy, historia rozmów i indeks wiedzy. Przestrzeń jest przypisana do Twojego konta: nikt inny, kto korzysta z Nexusa, nie zobaczy jej zawartości.",
+      "Na Twoim koncie w chmurze Nexusa. Ilość miejsca zależy od planu: 100 MB przez pierwsze 7 dni, 1 GB w planie Osobistym, 2 GB w Pro i 2 GB na osobę w Grupie. Trafiają tam przesłane pliki, wyniki pracy, historia rozmów i baza wiedzy. Ich zawartości nie zobaczy nikt inny, kto korzysta z Nexusa.",
   },
   {
     pytanie: "Czy muszę coś instalować?",
     odpowiedz:
-      "Nie musisz. Nexus działa w zwykłej karcie przeglądarki. Jeśli wolisz własne okno z ikoną na pulpicie i ekranie głównym, dodajesz je z przeglądarki w kilka sekund – sklep z aplikacjami nie jest potrzebny.",
+      "Nie musisz. Nexus działa w zwykłej karcie przeglądarki. Jeśli wolisz własne okno z ikoną na pulpicie lub ekranie głównym, dodasz je z przeglądarki w kilka sekund, bez sklepu z aplikacjami.",
   },
   {
     pytanie: "Czy to działa jak zwykła aplikacja?",
     odpowiedz:
-      "Tak. Nexus otwiera się we własnym oknie, bez paska adresu, ma ikonę na pulpicie lub ekranie głównym i widać go w przełączniku aplikacji. Nowe wersje instalują się w tle – po aktualizacji zobaczysz krótki komunikat. Na Androidzie możesz też udostępniać do Nexusa pliki z innych aplikacji.",
+      "Tak. Nexus otwiera się we własnym oknie, bez paska adresu, ma ikonę na pulpicie lub ekranie głównym i widać go wśród otwartych aplikacji. Nowe wersje instalują się w tle, a po aktualizacji zobaczysz krótki komunikat. Na Androidzie możesz też przekazywać Nexusowi pliki z innych aplikacji.",
   },
   {
     pytanie: "Na jakich urządzeniach działa Nexus?",
@@ -629,83 +652,83 @@ export const PYTANIA = [
     // miejscem, w którym czytelnik jeszcze waha się przed wejściem do aplikacji.
     pytanie: "Od czego zacząć?",
     odpowiedz:
-      "Od jednego własnego zadania. Wejdź na danaco-nexus.pl/wyprobuj, wgraj skan albo nagranie i napisz jednym zdaniem, co ma z niego powstać. Plik odbierzesz w tej samej rozmowie. Gdy wynik Cię przekona, załóż zwykłe konto. Konto próbne znika po 2 dniach, a jego rozmów i plików nie przenosimy – to, co chcesz zachować, pobierz przed rejestracją.",
+      "Od jednego zadania, które naprawdę masz do zrobienia. Wejdź na danaco-nexus.pl/wyprobuj, dodaj skan albo nagranie i napisz jednym zdaniem, czego potrzebujesz. Gotowy plik odbierzesz bez wychodzenia z rozmowy. Gdy efekt Cię przekona, załóż zwykłe konto. Konto próbne znika po 2 dniach, a jego rozmów i plików nie przenosimy, więc to, co chcesz zachować, pobierz przed rejestracją.",
   },
   {
-    pytanie: "Co Nexus liczy u siebie?",
+    pytanie: "Co Nexus wykonuje na własnym serwerze?",
     odpowiedz:
-      `Rozpoznawanie tekstu ze skanów, powiększanie zdjęć, transkrypcję nagrań i wyszukiwanie po znaczeniu wykonuje serwer Nexusa w Unii Europejskiej. Rozumowanie i plan zadania prowadzi silnik Nexusa. ${OPIS_DANYCH_POZA_SERWEREM} Niczego nie wybierasz – przy przeciążeniu Nexus przechodzi na silnik zapasowy.`,
+      `Odczytywanie tekstu ze skanów, powiększanie zdjęć, spisywanie nagrań i wyszukiwanie w dokumentach wykonuje serwer Nexusa w Unii Europejskiej. Rozumowanie i plan zadania prowadzi silnik Nexusa. ${OPIS_DANYCH_POZA_SERWEREM} Niczego nie musisz wybierać, a gdy główny silnik jest przeciążony, Nexus przechodzi na zapasowy.`,
   },
   {
-    pytanie: "Czy OCR dobrze radzi sobie z polskim tekstem?",
+    pytanie: "Czy Nexus dobrze odczytuje polski tekst ze skanów?",
     odpowiedz:
-      "Tak, OCR pracuje ze słownikiem języka polskiego. Przed rozpoznaniem Nexus prostuje strony, usuwa szum i rozjaśnia obraz. Wynik wygląda jak oryginał, ale da się w nim szukać: PDF albo tekst w DOCX i TXT. Druk rozpoznaje się wyraźnie lepiej niż pismo odręczne.",
+      "Tak. Odczytywanie tekstu korzysta ze słownika języka polskiego, a zanim Nexus odczyta stronę, prostuje ją, usuwa szum i rozjaśnia obraz. Wynik wygląda jak oryginał, a jednocześnie da się w nim wyszukiwać: dostajesz PDF albo tekst w DOCX i TXT. Druk odczytuje się wyraźnie lepiej niż pismo odręczne.",
   },
   {
     pytanie: "Jakie są limity plików i zadań?",
     odpowiedz:
-      "Jeden plik może mieć do 2 GB – niezależnie od planu. Przestrzeń całego konta zależy już od planu: 1 GB w Osobistym, 2 GB w Pro, 2 GB na osobę w Grupie. Zwykłe zadanie trwa najwyżej 2 godziny, a raport badawczy – do 6 godzin.",
+      "Jeden plik może mieć do 2 GB, niezależnie od planu. Miejsce na całym koncie zależy już od planu: 1 GB w Osobistym, 2 GB w Pro i 2 GB na osobę w Grupie. Zwykłe zadanie trwa najwyżej 2 godziny, a badanie tematu zakończone raportem – do 6 godzin.",
   },
   {
     pytanie: "Czym jest chmura osobista?",
     odpowiedz:
-      "To Twój dysk w Nexusie: przechowuje pliki i wyniki pracy, a asystent pobiera z niego pliki i zapisuje w nim wyniki. W planach Pro i Grupa dostajesz też własne konto pod adresem cloud.danaco-nexus.pl – z synchronizacją z komputerem i telefonem i udostępnianiem. Logujesz się raz: sesja Nexusa otwiera też chmurę.",
+      "To Twój dysk w Nexusie. Przechowuje pliki i wyniki pracy, a Nexus pobiera z niego materiały i zapisuje w nim gotowe pliki. W planach Pro i Grupa dostajesz też własne konto pod adresem cloud.danaco-nexus.pl, z synchronizacją z komputerem i telefonem oraz udostępnianiem plików. Logujesz się raz, bo sesja Nexusa otwiera także chmurę.",
   },
   {
     pytanie: PYTANIE_O_CENE,
     // Kwoty dopisuje `landing/ceny.ts` z `GET /api/platnosci/cennik` – tu tylko zdanie,
     // które jest prawdą także wtedy, gdy cennik się nie wczyta.
     odpowiedz:
-      "Każdy z trzech planów jest płatny miesięcznie. Plan Osobisty zaczyna się od 7 dni próbnych: kartę podajesz od razu, a po tym czasie subskrypcja przechodzi w płatną. Rezygnację składasz w dowolnym dniu okresu próbnego. Aktualne ceny wszystkich planów są w cenniku na tej stronie.",
+      "Każdy z trzech planów jest płatny miesięcznie. Plan Osobisty zaczyna się od 7 dni próbnych: kartę podajesz od razu, a po tym czasie subskrypcja przechodzi w płatną. Zrezygnować możesz w dowolnym dniu okresu próbnego. Aktualne ceny wszystkich planów są w cenniku na tej stronie.",
   },
   {
     pytanie: "Jak Nexus chroni dostęp do moich danych?",
     odpowiedz:
-      "Hasło chroni algorytm Argon2, a sesja żyje w ciasteczku, do którego skrypty stron nie mają dostępu. Każda zmiana na koncie wymaga dodatkowego potwierdzenia z aplikacji, więc obca strona nie podszyje się pod Twoją sesję. Rozmowy, pliki i skrzynka należą do jednego konta, a agent pracuje tylko w jego granicach.",
+      "Hasło przechowujemy w postaci, z której nie da się go odczytać, a sesja logowania jest niedostępna dla skryptów stron internetowych. Każda zmiana na koncie wymaga dodatkowego potwierdzenia z aplikacji, więc obca strona nie podszyje się pod Ciebie. Rozmowy, pliki i skrzynka należą do jednego konta, a Nexus pracuje wyłącznie w jego granicach.",
   },
   {
     pytanie: "Czy mogę wyeksportować swoje dane?",
     odpowiedz:
-      "Tak. Pliki i wyniki pobierzesz w każdej chwili, pojedynczo albo jako archiwum ZIP. Katalogi chmury synchronizujesz na dysk komputera. Wyniki powstają w standardowych formatach (PDF, DOCX, TXT, XLSX), więc nic nie jest zamknięte w Nexusie.",
+      "Tak. Pliki i wyniki pobierzesz w każdej chwili, pojedynczo albo jako archiwum ZIP. Katalogi chmury zsynchronizujesz z dyskiem komputera. Wyniki powstają w popularnych formatach (PDF, DOCX, TXT, XLSX), więc nic nie zostaje zamknięte w Nexusie.",
   },
   {
     pytanie: "Czy mogę przerwać zadanie w trakcie?",
     odpowiedz:
-      "Tak. Przycisk zatrzymania (na komputerze także klawisz Esc) kończy całe zadanie wraz ze wszystkimi uruchomionymi narzędziami. Pliki przesłane do rozmowy zostają.",
+      "Tak. Przycisk zatrzymania, a na komputerze także klawisz Esc, przerywa całe zadanie razem ze wszystkim, co zostało w nim uruchomione. Pliki dodane do rozmowy pozostają na miejscu.",
   },
   {
     pytanie: "Czy Nexus działa bez internetu?",
     odpowiedz:
-      "Okno otworzy się bez połączenia, ale zadania wykonuje serwer, więc do pracy potrzebny jest internet.",
+      "Okno aplikacji otworzy się bez połączenia, ale zadania wykonuje serwer Nexusa, dlatego do pracy potrzebujesz internetu.",
   },
   {
     pytanie: "Czy mogę zobaczyć Nexusa bez zakładania konta?",
     odpowiedz:
-      "Tak. Pod adresem danaco-nexus.pl/wyprobuj otwiera się ta sama aplikacja, z której korzystają klienci: rozmowa, pliki i narzędzia. Konto próbne zakłada się w tle. Bez rejestracji, bez podawania adresu poczty i bez karty. Konto próbne ma własny, ograniczony zakres pracy i po dwóch dniach znika razem z rozmowami i plikami. Zwykłe konto zakładasz od nowa, więc to, co chcesz zachować, pobierz wcześniej.",
+      "Tak. Pod adresem danaco-nexus.pl/wyprobuj otworzysz pełną aplikację, z której korzystają klienci: rozmowę, pliki i narzędzia. Konto próbne powstaje po kliknięciu „Zacznij”, bez rejestracji, bez podawania adresu e-mail i bez karty. Ma własny, ograniczony zakres pracy i po dwóch dniach znika razem z rozmowami i plikami. Zwykłe konto zakładasz od nowa, więc to, co chcesz zachować, pobierz wcześniej.",
   },
   {
     pytanie: "Czy Nexus obsłuży moją pocztę i kalendarz?",
     odpowiedz:
-      "Tak. Podłączasz konta IMAP i SMTP – także kilka naraz, z własnymi podpisami. Nexus czyta skrzynkę, wyszukuje w niej sprawy i przygotowuje odpowiedzi, ale wiadomość trafia do „Oczekujących”: wysyłasz ją Ty, przyciskiem. Kalendarz działa przez CalDAV chmury osobistej – w planach Pro i Grupa terminy widać też w telefonie.",
+      "Tak. Możesz podłączyć swoje skrzynki pocztowe, także kilka naraz, każdą z własnym podpisem. Nexus czyta pocztę, odnajduje sprawy i przygotowuje odpowiedzi, ale każda wiadomość czeka w „Oczekujących”, aż wyślesz ją własnym kliknięciem. Kalendarz działa w Twojej chmurze osobistej, a w planach Pro i Grupa terminy zobaczysz też w telefonie.",
   },
   {
     pytanie: "Czy Nexus szuka w internecie?",
     odpowiedz:
-      "Wtedy, gdy o to poprosisz. Moduł Badania przegląda strony i prace naukowe, zapisuje źródła w bazie wiedzy i składa raport z przypisami. Podczas zwykłej rozmowy agent do sieci nie wychodzi.",
+      "Tak, gdy o to poprosisz. Moduł Badania przegląda strony internetowe i prace naukowe, zapisuje źródła w bazie wiedzy i przygotowuje raport z przypisami. Podczas zwykłej rozmowy Nexus nie wychodzi do sieci.",
   },
   {
     pytanie: "Co Nexus może zrobić na moim komputerze?",
     odpowiedz:
-      "Tyle, ile mu pozwolisz – i dopiero wtedy, gdy włączysz połączenie z komputerem. Agent znajdzie wtedy plik na dysku, odczyta go, sprawdzi stan sprzętu i zrobi zrzut okna. Polecenie, które zmienia system, wstrzymuje się i czeka na Twoją zgodę. Dopóki połączenia nie włączysz, Twój komputer pozostaje poza zasięgiem.",
+      "Tyle, ile mu pozwolisz, i dopiero wtedy, gdy włączysz połączenie z komputerem. Nexus znajdzie wtedy plik na dysku, odczyta go, sprawdzi stan sprzętu i zrobi zrzut okna. Każde polecenie, które coś zmienia w systemie, czeka na Twoją zgodę. Dopóki nie włączysz połączenia, Twój komputer pozostaje poza zasięgiem Nexusa.",
   },
   {
     pytanie: "Czy Nexus zbuduje stronę internetową?",
     odpowiedz:
-      "Tak. Opisujesz, co ma być na stronie, i oglądasz szkic na żywo w module Strony. Każda wersja zostaje zapisana, więc wrócisz do poprzedniej. Publikację zatwierdzasz samodzielnie – agent może o nią tylko poprosić. Strona staje pod adresem /s/nazwa-strony/; własnej domeny Nexus nie podpina.",
+      "Tak. Opisz, co ma się znaleźć na stronie, a szkic obejrzysz na żywo w module Strony. Każda wersja jest zapisywana, więc zawsze wrócisz do poprzedniej. O publikacji decydujesz Ty, a Nexus może Ci ją jedynie zaproponować. Strona trafia pod adres /s/nazwa-strony/. Własnej domeny Nexus nie podłącza.",
   },
   {
     pytanie: "Czy mogę mówić do Nexusa po polsku?",
     odpowiedz:
-      "Tak, w obie strony. Dyktujesz, zamiast pisać, a odpowiedź Nexus czyta na głos po polsku. Rozmowę głosową prowadzisz na komputerze i w telefonie: w kuchni, w samochodzie i przy czytaniu dziecku bajki. Wykonanie zadania wymaga połączenia z Nexusem.",
+      "Tak, w obie strony. Mówisz zamiast pisać, a Nexus odpowiada głosem, po polsku. Rozmowę głosową poprowadzisz na komputerze i w telefonie: w kuchni, w samochodzie albo przy czytaniu dziecku bajki. Do wykonania zadania potrzebne jest połączenie z Nexusem.",
   },
 ];

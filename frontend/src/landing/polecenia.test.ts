@@ -4,7 +4,7 @@ import { TEMATY_POLECEN, WSZYSTKIE_POLECENIA } from "./polecenia";
 import { nazwyNarzedzi } from "./sekcje";
 import { KARTY } from "./tresc";
 
-/** Nazwy narzędzi z katalogu i te, które pokazują karty sekcji Funkcje — kroki mówią tym samym językiem. */
+/** Nazwy narzędzi z katalogu i z kart sekcji Funkcje — krok pokazu musi stać na jednym z nich. */
 const NAZWY_NARZEDZI = new Set([
   ...DZIEDZINY.flatMap((dziedzina) => dziedzina.narzedzia.map((narzedzie) => narzedzie.nazwa)),
   ...KARTY.flatMap((karta) => nazwyNarzedzi(karta.narzedzia).split(" · ")),
@@ -18,11 +18,23 @@ describe("przykłady poleceń", () => {
     expect(new Set(tresci).size).toBe(18);
   });
 
-  it("każdy krok to nazwa narzędzia z katalogu", () => {
+  it("każdy krok stoi na narzędziu z katalogu", () => {
     for (const temat of TEMATY_POLECEN) {
       for (const polecenie of temat.polecenia) {
         expect(polecenie.kroki.length).toBeGreaterThan(0);
-        for (const krok of polecenie.kroki) expect(NAZWY_NARZEDZI, `${polecenie.tresc}: ${krok}`).toContain(krok);
+        for (const krok of polecenie.kroki) expect(NAZWY_NARZEDZI, `${polecenie.tresc}: ${krok.narzedzie}`).toContain(krok.narzedzie);
+      }
+    }
+  });
+
+  it("klient widzi kroki swoimi słowami, a nie nazwy narzędzi", () => {
+    for (const temat of TEMATY_POLECEN) {
+      for (const polecenie of temat.polecenia) {
+        for (const { tekst } of polecenie.kroki) {
+          expect(tekst.length, polecenie.tresc).toBeGreaterThan(0);
+          expect(NAZWY_NARZEDZI.has(tekst), `${polecenie.tresc}: ${tekst}`).toBe(false);
+          expect(tekst).not.toMatch(/\b[a-z]+_[a-z_]+\b/);
+        }
       }
     }
   });

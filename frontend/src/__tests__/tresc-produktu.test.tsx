@@ -66,8 +66,8 @@ describe("liczba narzędzi na stronie produktu", () => {
   it("podaje liczbę programów serwera, którymi pracuje agent", () => {
     // Od 28.09.2026 agent pracuje programami serwera, a nie gotowcami — to ich liczba mówi,
     // co Nexus potrafi. Liczba bierze się z katalogu serwera przy budowie (narzedzia.ts).
-    expect(LICZBY[0]).toEqual({ liczba: String(LICZBA_PROGRAMOW), podpis: "programów serwera do pracy agenta" });
-    expect(teksty.some((tekst) => tekst.includes(`${LICZBA_PROGRAMOW} programami serwera`))).toBe(true);
+    expect(LICZBY[0]).toEqual({ liczba: String(LICZBA_PROGRAMOW), podpis: "specjalistycznych programów do Twojej dyspozycji" });
+    expect(teksty.some((tekst) => tekst.includes(`${LICZBA_PROGRAMOW} specjalistycznych programów`))).toBe(true);
   });
 
   it("nie wpisuje żadnej innej liczby narzędzi", () => {
@@ -224,8 +224,9 @@ describe("sekcja z filmami na stronie produktu", () => {
 
   it("opisuje oba zakresy: życie codzienne i pracę zawodową", () => {
     const opisy = FILMY.map((film) => film.opis.toLowerCase());
-    expect(opisy.some((opis) => opis.includes("życie codzienne"))).toBe(true);
-    expect(opisy.some((opis) => opis.includes("praca zawodowa"))).toBe(true);
+    // Odmiana dowolna („życie codzienne”, „pracę zawodową”) – liczy się, że oba zakresy są nazwane.
+    expect(opisy.some((opis) => /życi\p{L}* codzienn/u.test(opis))).toBe(true);
+    expect(opisy.some((opis) => /prac\p{L}* zawodow/u.test(opis))).toBe(true);
   });
 
   it("po kliknięciu plakatu otwiera film w powiększeniu", () => {

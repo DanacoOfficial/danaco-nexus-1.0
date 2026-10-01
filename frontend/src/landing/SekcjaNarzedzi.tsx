@@ -5,7 +5,7 @@
 // nagrania z pakietu motion/stany — nic tu nie jest przepisane ręcznie ani obiecane na wyrost.
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { DZIEDZINY, LICZBA_NARZEDZI, LICZBA_PROGRAMOW } from "../dane/narzedzia";
+import { DZIEDZINY, LICZBA_NARZEDZI } from "../dane/narzedzia";
 import { odtworz } from "../modules/mozliwosci/odtwarzanie";
 import { nagranieNarzedzia } from "../modules/mozliwosci/ruch";
 import { Naglowek, Sekcja, wstep } from "./sekcje";
@@ -147,9 +147,9 @@ export function SekcjaNarzedzi() {
   const tloSekcji = useTlo("aurora-mgla", 0.5);
   return (
     <Sekcja id={WSTEPY_SEKCJI.zespol.id} className="landing-tlo" style={tloSekcji}>
-      <Naglowek nad="Zakres" {...wstep("zespol")} />
+      <Naglowek nad="Na każde zadanie" {...wstep("zespol")} />
       <p className="mt-6 leading-relaxed text-muted text-pretty">
-        {`Nexus ma ${LICZBA_NARZEDZI} narzędzi i możliwości w dziesięciu dziedzinach, a pracę na plikach wykonuje ${LICZBA_PROGRAMOW} programami serwera. Projektuje grafikę od zera, prowadzi badanie ze źródłami, odpisuje na pocztę i pilnuje terminarza. Publikuje stronę pod adresem /s/nazwa-strony/ i sięga do plików na Twoim komputerze. Programy dobiera za Ciebie – Ty piszesz jednym zdaniem, co ma powstać.`}
+        {`Za Nexusem stoi ${LICZBA_NARZEDZI} narzędzi w dziesięciu dziedzinach, od grafiki i dokumentów po pocztę, strony internetowe i Twój komputer. Nie musisz ich znać ani wybierać. Opisz jednym zdaniem, czego potrzebujesz, a Nexus dobierze właściwe narzędzia za Ciebie.`}
       </p>
 
       <div
@@ -169,7 +169,7 @@ export function SekcjaNarzedzi() {
               {biegnie && <span className="ruch-kropka absolute inset-0 rounded-full bg-accent" />}
               <span className="relative size-2.5 rounded-full bg-accent" />
             </span>
-            Wybierz dziedzinę – albo przełączaj strzałkami.
+            Wybierz dziedzinę, która Cię interesuje, albo przełączaj je strzałkami.
           </p>
           {auto ? (
             <button
@@ -326,9 +326,9 @@ export function SekcjaNarzedzi() {
               <span aria-hidden="true">→</span>
             </a>
             <p className="mt-4 text-sm text-muted">
-              Narzędzia z tej listy uruchomisz od razu:{" "}
+              Wypróbujesz je od razu:{" "}
               <a href="/wyprobuj" className="odsylacz-w-tekscie">
-                wejdź na /wyprobuj
+                otwórz Nexusa bez rejestracji
               </a>{" "}
               i opisz zadanie własnymi słowami.
             </p>

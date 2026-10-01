@@ -29,7 +29,7 @@ describe("sekcja przykładów poleceń", () => {
     render(<SekcjaPolecen />);
     fireEvent.click(screen.getByRole("button", { name: /Grafika i druk/ }));
     expect(screen.getByRole("button", { name: /Grafika i druk/ }).getAttribute("aria-pressed")).toBe("true");
-    expect(screen.getByText("„Zaprojektuj logo i wizytówkę”")).toBeTruthy();
+    expect(screen.getByText("„Zaprojektuj logo i wizytówkę dla mojej firmy”")).toBeTruthy();
   });
 
   it("pokaz da się wstrzymać i wznowić (WCAG 2.2.2)", () => {
@@ -38,10 +38,11 @@ describe("sekcja przykładów poleceń", () => {
     expect(screen.getByRole("button", { name: "Wznów pokaz przykładów" })).toBeTruthy();
   });
 
-  it("podpowiedź obiecuje to samo co aplikacja: narzędzia, praca i gotowy wynik, bez „sam”", () => {
+  it("podpowiedź obiecuje gotowy rezultat, bez nazw narzędzi i bez „sam”", () => {
     const { container } = render(<SekcjaPolecen />);
     const podpowiedz = container.querySelector(".polecenia-podpowiedz")?.textContent ?? "";
-    expect(podpowiedz).toBe("Jedno zdanie wystarczy – Nexus dobierze narzędzia, wykona pracę i odda gotowy wynik.");
+    expect(podpowiedz).toBe("Wystarczy jedno zdanie. Nexus zajmie się resztą i odda Ci gotowy rezultat.");
+    expect(podpowiedz).not.toMatch(/narzędzi/);
     expect(podpowiedz).not.toMatch(/\bsam(a|o|i|e)?\b/i);
   });
 });
