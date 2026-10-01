@@ -1,6 +1,6 @@
 # ADR-0041: Jedno konto z Danaco Nexus i usługi w domenie danaco-nexus.pl
 
-- Status: proponowana (czeka na decyzję właściciela o chmurze — pkt 3)
+- Status: zaakceptowana 2026-10-01 (chmura: wariant A w wersji „przez API Nexusa”)
 - Data: 2026-09-30
 
 ## Kontekst
@@ -40,3 +40,18 @@ MFA, passkeys i rodzinę; Nexus One Cloud — własny magazyn S3 z szyfrowaniem 
   — inny projekt; wymaga uzgodnienia z jego sesją.
 - Testy E2E F14 (rejestracja → MFA → Sync) przechodzą na rejestrację w Nexusie.
 - Nowe poddomeny wymagają zgody Operatora (README Caddy).
+
+## Decyzja właściciela (2026-10-01)
+„Ma być spójne z tym, co użytkownik ma w Nexus — nie żadna osobna chmura ani osobne konto, tylko
+to samo.” Wynika z tego:
+- Konto: wyłącznie konto Danaco Nexus (pkt 1).
+- Chmura: pliki użytkownika z Nexusa. Przeglądarka nie łączy się z Nextcloud bezpośrednio, tylko
+  przez API plików Nexusa (`/api/cloud/*`: lista, szukaj, pobierz, przesyłanie, wersje, kosz,
+  udostępnienia) — to samo API i ta sama przestrzeń konta co moduł Pliki w Nexusie, niezależnie od
+  tego, czy plan ma własne konto Nextcloud, czy folder `/Konta/<id>` konta technicznego.
+  Uwierzytelnienie przeglądarki: token urządzenia Nexusa (`DeviceToken`, nagłówek Bearer).
+- Usługa Nexus One Cloud (`nexus-cloud`: własny magazyn S3, tus, ClamAV) jest wycofywana; panel
+  Cloud, „Zapisz w Cloud”, kopia profilu, tryb „Szukaj w plikach” i karta „Ostatnie w Cloud” na
+  nowej karcie przechodzą na API Nexusa. Funkcje, których Nexus nie ma (np. edycja przez link
+  ADR-0037), wymagają zmiany w Nexusie albo odpadają — do uzgodnienia z jego projektem.
+
