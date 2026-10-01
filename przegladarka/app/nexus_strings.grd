@@ -531,6 +531,12 @@
       <message name="IDS_NEXUS_CLOUD_UNAVAILABLE" desc="Error when the Nexus file service does not answer (server error).">
         Nexus Cloud is not available right now. Try again later.
       </message>
+      <message name="IDS_NEXUS_ASSISTANT_INCOGNITO" desc="Switch for an incognito conversation with the assistant, kept out of the Nexus history.">
+        Incognito
+      </message>
+      <message name="IDS_NEXUS_ASSISTANT_INCOGNITO_HINT" desc="Explains incognito conversations.">
+        Not saved in your Nexus history; deleted when you close it.
+      </message>
     </messages>
   </release>
 </grit>

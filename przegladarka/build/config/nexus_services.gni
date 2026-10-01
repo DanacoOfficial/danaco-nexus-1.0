@@ -9,11 +9,11 @@ declare_args() {
 
   # Origin of Nexus Account: OAuth 2.1 endpoints for the browser client and
   # sign-in pages.
-  nexus_account_origin = "https://account.nexus-one.app"
+  nexus_account_origin = "https://api.danaco-nexus.pl/nexus-one2/konto"
 
   # Chromium Sync protocol endpoint of Nexus Sync (the browser appends
   # /command/).
-  nexus_sync_url = "https://sync.nexus-one.app/chrome-sync"
+  nexus_sync_url = "https://api.danaco-nexus.pl/nexus-one2/sync/chrome-sync"
 
   # Public OAuth client of the browser registered in Nexus Account
   # (BROWSER_CLIENT_ID).
@@ -24,9 +24,11 @@ declare_args() {
 
   # Omaha 4 (JSON) update check endpoint of the Nexus update server, used by
   # //chrome/updater (ADR-0007).
-  nexus_update_check_url = "https://update.nexus-one.app/service/update2/json"
-  nexus_updater_crash_url = "https://update.nexus-one.app/cr/report"
-  nexus_updater_event_url = "https://update.nexus-one.app/log/"
+  nexus_update_check_url =
+      "https://api.danaco-nexus.pl/nexus-one2/update/service/update2/json"
+  nexus_updater_crash_url =
+      "https://api.danaco-nexus.pl/nexus-one2/update/cr/report"
+  nexus_updater_event_url = "https://api.danaco-nexus.pl/nexus-one2/update/log/"
 
   # CUP key the update server signs responses with (SubjectPublicKeyInfo,
   # base64) and its version. Requests to the host of nexus_update_check_url

@@ -150,6 +150,8 @@ inline constexpr webui::LocalizedString kNexusWebUIStrings[] = {
     {"settingsSignOut", IDS_NEXUS_SETTINGS_SIGN_OUT},
     {"settingsSignedInAs", IDS_NEXUS_SETTINGS_SIGNED_IN_AS},
     {"cloudUnavailable", IDS_NEXUS_CLOUD_UNAVAILABLE},
+    {"assistantIncognito", IDS_NEXUS_ASSISTANT_INCOGNITO},
+    {"assistantIncognitoHint", IDS_NEXUS_ASSISTANT_INCOGNITO_HINT},
 };
 
 }  // namespace nexus

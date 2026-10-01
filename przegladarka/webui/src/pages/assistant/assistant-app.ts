@@ -30,6 +30,7 @@ export class NexusAssistantApp extends LitElement {
     error: { state: true },
     plansUrl: { state: true },
     notice: { state: true },
+    incognito: { state: true },
   };
 
   declare config: ServiceConfig | undefined;
@@ -38,6 +39,8 @@ export class NexusAssistantApp extends LitElement {
   declare error: StringKey | undefined;
   declare plansUrl: string | undefined;
   declare notice: StringKey | undefined;
+  /** Incognito conversation: Nexus keeps no history of it (ADR-0043). */
+  declare incognito: boolean;
 
   bridge: BrowserBridge = pageBridge();
   fetchImpl: typeof fetch = globalThis.fetch.bind(globalThis);
@@ -48,6 +51,7 @@ export class NexusAssistantApp extends LitElement {
     super();
     this.turns = [];
     this.draft = '';
+    this.incognito = false;
   }
 
   // Light DOM: design system classes and tokens apply directly.
@@ -59,6 +63,7 @@ export class NexusAssistantApp extends LitElement {
     super.connectedCallback();
     // A sign-in in another tab starts a fresh conversation for that account.
     this.bridge.onAccountChanged(() => {
+      void this.chat?.discard();
       this.chat = undefined;
       this.error = undefined;
       void this.loadConfig();
@@ -69,6 +74,7 @@ export class NexusAssistantApp extends LitElement {
   async loadConfig() {
     try {
       this.config = await this.bridge.getServiceConfig();
+      if (this.config.incognito) this.incognito = true;
     } catch {
       this.error = 'errorTitle';
     }
@@ -77,6 +83,17 @@ export class NexusAssistantApp extends LitElement {
   override disconnectedCallback() {
     super.disconnectedCallback();
     this.controller?.abort();
+    void this.chat?.discard();
+  }
+
+  /** Switches between a kept and an incognito conversation; either starts afresh. */
+  setIncognito(on: boolean) {
+    if (this.config?.incognito || on === this.incognito) return;
+    this.controller?.abort();
+    void this.chat?.discard();
+    this.chat = undefined;
+    this.turns = [];
+    this.incognito = on;
   }
 
   private get streaming() {
@@ -121,6 +138,7 @@ export class NexusAssistantApp extends LitElement {
     this.chat ??= new NexusChat(
       authorizedFetch(this.bridge, 'assistant', this.fetchImpl),
       this.config!.assistantApi,
+      this.incognito,
     );
     return this.chat;
   }
@@ -206,6 +224,13 @@ export class NexusAssistantApp extends LitElement {
     const busy = this.streaming;
     return html`<section class="panel">
       <h1 class="panel__title">${t('assistantTitle')}</h1>
+      <nx-switch
+        .checked=${this.incognito}
+        ?disabled=${this.config.incognito}
+        @nx-change=${(e: CustomEvent<{ checked: boolean }>) => this.setIncognito(e.detail.checked)}
+        >${t('assistantIncognito')}</nx-switch
+      >
+      ${this.incognito ? html`<p class="panel__muted">${t('assistantIncognitoHint')}</p>` : nothing}
       <div class="panel__actions" role="group" aria-label=${t('assistantTitle')}>
         <nx-button size="sm" ?disabled=${busy} @click=${() => void this.pageTask('summarize')}
           >${t('assistantSummarizePage')}</nx-button

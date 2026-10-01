@@ -44,7 +44,7 @@ constexpr PanelInfo GetPanelInfo(Panel panel) {
 }
 
 // Endpoints of Nexus services given to the pages (from nexus_services.gni).
-base::DictValue ServiceConfig();
+base::DictValue ServiceConfig(bool incognito);
 
 // Controller of every sidebar page; the page is chosen by the template below.
 class NexusPanelUI : public TopChromeWebUIController {

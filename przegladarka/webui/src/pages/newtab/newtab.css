@@ -396,3 +396,12 @@ nexus-newtab-app {
   gap: 6px;
   padding: 0 8px;
 }
+
+/* Incognito sits apart from the modes: it changes how the conversation is kept, not what the field does. */
+.composer__incognito {
+  margin-inline-start: auto;
+}
+
+.composer__incognito:disabled {
+  cursor: default;
+}

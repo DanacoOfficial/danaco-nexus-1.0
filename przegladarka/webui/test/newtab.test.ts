@@ -111,6 +111,42 @@ describe('new tab page', () => {
     expect(bridge.openedWorkspaces).toEqual(['w1']);
   });
 
+  it('holds incognito conversations and deletes them when a new one starts', async () => {
+    const element = page(nexusApi([['Hi'], ['Again']]));
+    await until(() => element.config !== undefined);
+    click(button(element, 'Incognito'));
+    await settle(element);
+    expect(element.incognito).toBe(true);
+    element.draft = 'Hi';
+    await element.submit();
+    await settle(element);
+    expect(requests[0]!.body).toEqual({ incognito: true });
+    expect(textOf(element)).toContain('Hi');
+    click(button(element, 'New conversation'));
+    await until(() => requests.some((r) => r.url.endsWith('/api/conversations/c-1')));
+    click(button(element, 'Incognito'));
+    await settle(element);
+    expect(element.incognito).toBe(false);
+    element.setIncognito(false);
+    expect(element.incognito).toBe(false);
+  });
+
+  it('always keeps conversations of an incognito window out of the history', async () => {
+    bridge.config = { ...bridge.config, incognito: true };
+    const element = page(nexusApi([['Hi']]));
+    await until(() => element.config !== undefined);
+    await settle(element);
+    expect(element.incognito).toBe(true);
+    expect(button(element, 'Incognito').hasAttribute('disabled')).toBe(true);
+    element.setIncognito(false);
+    expect(element.incognito).toBe(true);
+    element.draft = 'Hi';
+    await element.submit();
+    expect(requests[0]!.body).toEqual({ incognito: true });
+    element.remove();
+    await until(() => requests.some((r) => r.url.endsWith('/api/conversations/c-1')));
+  });
+
   it('asks Nexus inline with the account token and keeps the conversation', async () => {
     const element = page(nexusApi([['Go to ', '**Kraków**.'], ['Zakopane.']]));
     await until(() => element.config !== undefined);

@@ -69,13 +69,13 @@ function app(overrides: (seen: Seen) => Response | undefined = () => undefined) 
     if (route === 'GET /api/cloud/pobierz') return new Response('pdf-bytes');
     if (route === 'GET /api/cloud/udostepnienia') return json(shares);
     if (route === 'POST /api/cloud/udostepnienia') {
-      const sent = JSON.parse(await body!.text()) as { allow_upload: boolean; password?: string };
+      const sent = JSON.parse(await body!.text()) as { allow_edit: boolean; password?: string };
       const share = {
         id: String(shares.length + 1),
         url: `https://cloud.nexus.test/s/${shares.length + 1}`,
         expires: null,
         has_password: !!sent.password,
-        permissions: sent.allow_upload ? 15 : 1,
+        edycja: sent.allow_edit,
       };
       shares.push(share);
       return json(share, 201);
@@ -186,7 +186,7 @@ describe('cloud panel', () => {
     const created = requests.find((r) => r.method === 'POST')!;
     expect(JSON.parse(await created.body!.text())).toEqual({
       path: '/report.pdf',
-      allow_upload: true,
+      allow_edit: true,
       password: 's3cret',
       expires: '2026-12-31',
     });
@@ -203,7 +203,7 @@ describe('cloud panel', () => {
     };
     await element.copy('https://x');
     expect(element.copied).toBe('https://x');
-    shares[0] = { ...shares[0]!, expires: '2026-12-31' };
+    shares[0] = { ...shares[0]!, expires: '2026-12-31', edycja: undefined, permissions: 15 };
     await element.share(folders['/']![1]!);
     await settle(element);
     expect(textOf(element)).toContain('2026-12-31');

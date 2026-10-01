@@ -144,6 +144,8 @@
     { "name": "IDS_NEXUS_NEWTAB_RECENT_FILES", "desc": "Heading of the card with recently changed Cloud files on the new tab page.", "en": "Recent in Cloud", "pl": "Ostatnie w Cloud", "js": "newtabRecentFiles" },
     { "name": "IDS_NEXUS_SETTINGS_SIGN_OUT", "desc": "Button that signs the Nexus account out of the browser.", "en": "Sign out", "pl": "Wyloguj się", "js": "settingsSignOut" },
     { "name": "IDS_NEXUS_SETTINGS_SIGNED_IN_AS", "desc": "Shows the signed-in Nexus account; $1 is its e-mail.", "en": "Signed in as $1", "pl": "Zalogowano jako $1", "js": "settingsSignedInAs" },
-    { "name": "IDS_NEXUS_CLOUD_UNAVAILABLE", "desc": "Error when the Nexus file service does not answer (server error).", "en": "Nexus Cloud is not available right now. Try again later.", "pl": "Nexus Cloud jest chwilowo niedostępny. Spróbuj później.", "js": "cloudUnavailable" }
+    { "name": "IDS_NEXUS_CLOUD_UNAVAILABLE", "desc": "Error when the Nexus file service does not answer (server error).", "en": "Nexus Cloud is not available right now. Try again later.", "pl": "Nexus Cloud jest chwilowo niedostępny. Spróbuj później.", "js": "cloudUnavailable" },
+    { "name": "IDS_NEXUS_ASSISTANT_INCOGNITO", "desc": "Switch for an incognito conversation with the assistant, kept out of the Nexus history.", "en": "Incognito", "pl": "Incognito", "js": "assistantIncognito" },
+    { "name": "IDS_NEXUS_ASSISTANT_INCOGNITO_HINT", "desc": "Explains incognito conversations.", "en": "Not saved in your Nexus history; deleted when you close it.", "pl": "Nie zapisuje się w historii Nexus; znika po zamknięciu.", "js": "assistantIncognitoHint" }
   ]
 }

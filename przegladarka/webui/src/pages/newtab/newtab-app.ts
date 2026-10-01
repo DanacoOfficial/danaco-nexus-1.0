@@ -84,6 +84,7 @@ export class NexusNewTabApp extends LitElement {
     collections: { state: true },
     files: { state: true },
     recent: { state: true },
+    incognito: { state: true },
   };
 
   declare mode: Mode;
@@ -100,6 +101,8 @@ export class NexusNewTabApp extends LitElement {
   declare files: CloudEntry[] | undefined;
   /** Recently changed files of the account's Nexus Cloud. */
   declare recent: CloudEntry[] | undefined;
+  /** Incognito conversation: Nexus keeps no history of it (ADR-0043). */
+  declare incognito: boolean;
 
   bridge: BrowserBridge = pageBridge();
   fetchImpl: typeof fetch = globalThis.fetch.bind(globalThis);
@@ -114,6 +117,7 @@ export class NexusNewTabApp extends LitElement {
     this.draft = '';
     this.turns = [];
     this.collapsed = false;
+    this.incognito = false;
   }
 
   protected override createRenderRoot() {
@@ -132,6 +136,14 @@ export class NexusNewTabApp extends LitElement {
   override disconnectedCallback() {
     super.disconnectedCallback();
     this.controller?.abort();
+    void this.chat?.discard();
+  }
+
+  /** Switches between a kept and an incognito conversation; either starts afresh. */
+  setIncognito(on: boolean) {
+    if (this.config?.incognito || on === this.incognito) return;
+    this.newConversation();
+    this.incognito = on;
   }
 
   async load() {
@@ -144,6 +156,7 @@ export class NexusNewTabApp extends LitElement {
     ]);
     this.collapsed = layout.status === 'fulfilled' && layout.value.conversationCollapsed;
     this.config = config.status === 'fulfilled' ? config.value : undefined;
+    if (this.config?.incognito) this.incognito = true;
     this.sites = sites.status === 'fulfilled' ? sites.value : [];
     this.workspaces = workspaces.status === 'fulfilled' ? workspaces.value : [];
     this.collections = collections.status === 'fulfilled' ? collections.value : [];
@@ -201,6 +214,7 @@ export class NexusNewTabApp extends LitElement {
     this.chat ??= new NexusChat(
       authorizedFetch(this.bridge, 'assistant', this.fetchImpl),
       this.config!.assistantApi,
+      this.incognito,
     );
     return this.chat;
   }
@@ -261,6 +275,7 @@ export class NexusNewTabApp extends LitElement {
   newConversation() {
     this.stop();
     this.turns = [];
+    void this.chat?.discard();
     this.chat = undefined;
     this.error = undefined;
   }
@@ -296,6 +311,20 @@ export class NexusNewTabApp extends LitElement {
             ${t(label)}
           </button>`,
       )}
+      ${
+        this.mode === 'ask'
+          ? html`<button
+              type="button"
+              class="composer__mode composer__incognito"
+              aria-pressed=${this.incognito ? 'true' : 'false'}
+              title=${t('assistantIncognitoHint')}
+              ?disabled=${!!this.config?.incognito}
+              @click=${() => this.setIncognito(!this.incognito)}
+            >
+              ${t('assistantIncognito')}
+            </button>`
+          : nothing
+      }
     </div>`;
   }
 

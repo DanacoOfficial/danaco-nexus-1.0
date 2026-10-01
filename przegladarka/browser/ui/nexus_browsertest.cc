@@ -476,6 +476,7 @@ IN_PROC_BROWSER_TEST_F(NexusBrowserTest, BridgeReportsServicesAndSignInState) {
   EXPECT_EQ(*value.FindString("issuer"), BUILDFLAG(NEXUS_ISSUER));
   EXPECT_EQ(*value.FindString("assistantApi"), BUILDFLAG(NEXUS_ASSISTANT_API));
   EXPECT_EQ(value.FindBool("signedIn"), false);
+  EXPECT_EQ(value.FindBool("incognito"), false);
   base::ListValue audience;
   audience.Append("assistant");
   base::Value token = Send(panel, "getAccessToken", std::move(audience));

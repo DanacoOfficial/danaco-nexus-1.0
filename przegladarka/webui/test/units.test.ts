@@ -9,7 +9,8 @@ import { NexusChat, NexusError, nexusError } from '../src/nexus-chat.js';
 import { authorizedFetch, ServiceError } from '../src/services.js';
 import { readSse } from '../src/sse.js';
 import { englishStrings } from '../src/strings.generated.js';
-import { FakeBridge, json } from './support.js';
+import { canEdit } from '../src/nexus-cloud.js';
+import { FakeBridge, json, nexusEvents } from './support.js';
 
 afterEach(() => {
   setStrings({});
@@ -242,6 +243,43 @@ describe('services', () => {
     const fields = [];
     for await (const message of readSse(noBody)) fields.push(message);
     expect(fields).toEqual([{ id: '', event: undefined, data: '' }]);
+  });
+
+  it('keeps incognito conversations out of the Nexus history', async () => {
+    const seen: [string, string, unknown][] = [];
+    const fetchImpl = (async (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = String(input);
+      seen.push([init?.method ?? 'GET', url, init?.body]);
+      if (url.endsWith('/api/conversations')) return json({ id: 'c-9' }, 201);
+      if (url.endsWith('/messages')) return json({ run_id: 'r' }, 202);
+      return nexusEvents(['ok']);
+    }) as typeof fetch;
+    const chat = new NexusChat(fetchImpl, 'https://n', true);
+    const parts: string[] = [];
+    for await (const part of chat.ask('x', new AbortController().signal)) parts.push(part);
+    expect(parts).toEqual(['ok']);
+    expect(seen[0]![2]).toBe('{"incognito":true}');
+    await chat.discard();
+    expect(seen.at(-1)!.slice(0, 2)).toEqual(['DELETE', 'https://n/api/conversations/c-9']);
+    await chat.discard();
+    const kept = new NexusChat(fetchImpl, 'https://n');
+    kept.conversationId = 'k';
+    await kept.discard();
+    expect(seen.filter(([method]) => method === 'DELETE')).toHaveLength(1);
+    const offline = new NexusChat(
+      (async () => {
+        throw new TypeError('offline');
+      }) as typeof fetch,
+      'https://n',
+      true,
+    );
+    offline.conversationId = 'f';
+    await offline.discard();
+    expect(offline.conversationId).toBeUndefined();
+    expect(canEdit({ id: '1', url: '', expires: null, has_password: false })).toBe(false);
+    expect(canEdit({ id: '1', url: '', expires: null, has_password: false, edycja: true })).toBe(
+      true,
+    );
   });
 
   it('maps Nexus API errors', async () => {
