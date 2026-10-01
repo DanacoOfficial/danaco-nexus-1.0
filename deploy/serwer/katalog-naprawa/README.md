@@ -17,7 +17,7 @@ w historii gita (commit 732208d). Obecny pakiet to kopie plików serwera zebrane
 | Skrypt | Do czego |
 |---|---|
 | `wgraj.sh --sucho` | tabela: plik, suma pakietu, suma z `bazy.sha256`, suma na dysku, status (`zgodny`, `do-podmiany`, `serwer-nowszy`, `brak-na-serwerze`, `dowiazanie`) |
-| `sudo bash wgraj.sh` | podmienia pliki, które na dysku są takie, jak w `bazy.sha256` (stara wersja idzie do `<korzeń>/cache/wgraj-kopie/<data>`); plik zmieniony na serwerze po zebraniu pakietu zostaje i jest wypisany jako „serwer-nowszy” |
+| `sudo bash wgraj.sh` | podmienia pliki, które na dysku są takie, jak w `bazy.sha256`; stara wersja jest w `<korzeń>/cache/wgraj-kopie/<data>` tylko do sprawdzenia wgrania: zgodna suma po zapisie kasuje ją od razu, niezgodna suma albo przerwanie przywraca plik z kopii (kod 1); plik zmieniony na serwerze po zebraniu pakietu zostaje i jest wypisany jako „serwer-nowszy” |
 | `sudo bash wgraj.sh --przywroc` | dodatkowo zakłada pliki, których na dysku brakuje (odtworzenie po usunięciu, np. `danaco_zasoby.py`); plik wykonywalny w pakiecie (nakładka `bin/`) dostaje `0775`, pozostałe `0664` |
 | `wgraj.sh --usun --sucho` | wykaz z `USUNIETE.tsv`: dla każdego polecenia `do-usuniecia`, `bez-zmian` (już usunięte) albo `brak-pliku-rejestru`; nic nie zapisuje |
 | `sudo bash wgraj.sh --usun` | usuwa z rejestru (`<korzeń>/programy/katalog/rejestr/*.json`) wpisy z `USUNIETE.tsv`; osobny tryb, plików pakietu nie podmienia; idempotentny |
@@ -28,8 +28,9 @@ w historii gita (commit 732208d). Obecny pakiet to kopie plików serwera zebrane
 | `sprawdz_bin.py`, `sprawdz_readme.py` | ścieżki w nakładkach `bin/` i README programów, których nie ma na dysku (ta sama reguła co test skilli) |
 | `sprawdz_zasoby.py` | czy `danaco_zasoby.py` widzi zasoby serwera (test bramki wymaga ponad 1000) |
 
-Zapisane pliki dopisują się do dziennika (`--dziennik PLIK`, domyślnie `<korzeń>/cache/wgraj-katalog-<data>.tsv`).
-Zapis idzie w miejscu, więc plik zachowuje właściciela, prawa i ACL. Zmienna `DANACO_KORZEN` (domyślnie `/danaco`)
+Zapisane pliki dopisują się do dziennika (`--dziennik PLIK`, domyślnie `<korzeń>/cache/wgraj-katalog-<data>.tsv`;
+kolumna `kopia` ma „-”, bo kopia zapasowa nie zostaje po wgraniu). Zapis idzie w miejscu, więc plik zachowuje właściciela,
+prawa i ACL. Zmienna `DANACO_KORZEN` (domyślnie `/danaco`)
 pozwala próbować skryptów na kopii.
 
 `programy/danaco/narzedzia/danaco_zasoby.py` to jedyna kopia pliku poza serwerem (usunięto go 29.09, kosz go już
@@ -40,8 +41,9 @@ nie ma); `zbierz.sh` zbiera go zawsze.
 `wgraj.sh` bez `--usun` odtwarza tylko pliki. Wpisy rejestru, które usunięto z powodu programów nie do naprawienia,
 wymienia `USUNIETE.tsv` (kolumny: `polecenie`, `plik_rejestru`, `powod`); tryb `--usun` powtarza te usunięcia na czystym
 albo odtworzonym z pakietu serwerze. Tryb jest idempotentny: wpis, którego już nie ma, jest wypisany jako „bez zmian”.
-Przed zmianą plik rejestru trafia do `<korzeń>/cache/wgraj-kopie/<data>/programy/katalog/rejestr/`, zapis idzie w miejscu
-(właściciel, prawa i ACL pliku bez zmian), pod blokadą `/run/lock/danaco-katalog.lock` (zmienna `DANACO_BLOKADA`
+Przed zmianą plik rejestru trafia do `<korzeń>/cache/wgraj-kopie/<data>/programy/katalog/rejestr/` tylko na czas
+sprawdzenia zapisu (skrypt czyta plik z powrotem; zgodny odczyt kasuje kopię, błąd przywraca plik, a gdy i to się nie uda,
+kopia zostaje, a skrypt podaje jej ścieżkę); zapis idzie w miejscu (właściciel, prawa i ACL pliku bez zmian), pod blokadą `/run/lock/danaco-katalog.lock` (zmienna `DANACO_BLOKADA`
 wskazuje inną, np. w próbach), a każde usunięcie zapisuje się w dzienniku (`--dziennik`, wiersz `plik#polecenie`).
 Plik o nietypowym formacie zapisu (inny niż `json.dumps(indent=2)`) skrypt zostawia i zgłasza błąd.
 Po usunięciu przebuduj indeksy (`indeks-skilli.py`, `zbuduj_indeks.py`). Kolejność na czystym serwerze:
@@ -61,7 +63,7 @@ osobnym poleceniem, gdy potrzeba powtórzyć zmianę na czystym serwerze:
 
 Cel będący na serwerze dowiązaniem (`bin/flutter`, `bin/dart` przed skryptem r3) `wgraj.sh` pomija ze statusem
 `dowiazanie`: zapis w miejscu poszedłby przez dowiązanie i nadpisał plik programu w SDK. Dowiązanie na nakładkę
-zamienia skrypt r3 (kopia dowiązania i jego cel w `<korzeń>/cache/wgraj-kopie/<data>-r3/bin/`).
+zamienia skrypt r3 (kopia dowiązania i jego cel w `<korzeń>/cache/wgraj-kopie/<data>-r3/bin/` istnieje do sprawdzenia zamiany i po sukcesie jest kasowana).
 
 ### Nakładki Fluttera (`bin/flutter`, `bin/dart`)
 

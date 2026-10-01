@@ -94,11 +94,10 @@ def test_usun_usuwa_wpisy_z_wykazu_i_zostawia_reszte(korzen: Path) -> None:
 def test_usun_drugi_przebieg_bez_zmian(korzen: Path) -> None:
     assert _wgraj(korzen, "--usun").returncode == 0
     po_pierwszym = _bajty(korzen)
-    kopie = sorted(p for p in (korzen / "cache").rglob("*.json"))
     drugi = _wgraj(korzen, "--usun")
     assert drugi.returncode == 0, drugi.stderr
     assert _bajty(korzen) == po_pierwszym
-    assert sorted(p for p in (korzen / "cache").rglob("*.json")) == kopie  # bez nowej kopii zapasowej
+    assert not list((korzen / "cache").rglob("*.json"))  # ani kopii zapasowej, ani nowej
     assert drugi.stdout.count("bez zmian: ") == len(_wykaz())
     assert "usunięty: " not in drugi.stdout
 
@@ -122,16 +121,31 @@ def test_usun_sucho_po_usunieciu_mowi_bez_zmian(korzen: Path) -> None:
     assert {w.split("\t")[2] for w in wynik.stdout.splitlines()[1:]} == {"bez-zmian"}
 
 
-def test_usun_robi_kopie_zapasowa_i_zachowuje_prawa(korzen: Path) -> None:
-    przed = _bajty(korzen)
+def test_usun_nie_zostawia_kopii_zapasowej_i_zachowuje_prawa(korzen: Path) -> None:
     sciezka = korzen / "programy" / "katalog" / "rejestr" / "kod.json"
     sciezka.chmod(0o660)
     inode = sciezka.stat().st_ino
     assert _wgraj(korzen, "--usun").returncode == 0
-    kopie = {p.name: p.read_bytes() for p in (korzen / "cache" / "wgraj-kopie").rglob("*.json")}
-    assert kopie == przed, "kopia zapasowa to dokładny stan sprzed usunięcia"
+    # Kopia istniała tylko do sprawdzenia zapisu; po sukcesie nie ma jej na dysku (ani pustych katalogów).
+    assert not list((korzen / "cache" / "wgraj-kopie").rglob("*"))
     assert sciezka.stat().st_ino == inode, "zapis w miejscu (ACL i właściciel zostają)"
     assert stat.S_IMODE(sciezka.stat().st_mode) == 0o660
+    dziennik = (korzen / "dziennik.tsv").read_text(encoding="utf-8").splitlines()[1:]
+    assert {wiersz.split("\t")[3] for wiersz in dziennik} == {"-"}
+
+
+@pytest.mark.skipif(os.geteuid() == 0, reason="root pisze do plików bez prawa zapisu")
+def test_usun_przy_bledzie_zapisu_zostawia_plik_i_kopie_do_recznego_przywrocenia(korzen: Path) -> None:
+    """Gdy nie wychodzi ani zapis, ani przywrócenie, kopia jest jedyną starą wersją i zostaje (ze ścieżką)."""
+    sciezka = korzen / "programy" / "katalog" / "rejestr" / "kod.json"
+    przed = sciezka.read_bytes()
+    sciezka.chmod(0o444)
+    wynik = _wgraj(korzen, "--usun")
+    assert wynik.returncode == 1
+    assert "przywrócenie nieudane" in wynik.stdout
+    assert sciezka.read_bytes() == przed
+    kopie = list((korzen / "cache" / "wgraj-kopie").rglob("kod.json"))
+    assert len(kopie) == 1 and kopie[0].read_bytes() == przed and str(kopie[0]) in wynik.stdout
 
 
 def test_usun_odmawia_pliku_o_nietypowym_formacie(korzen: Path) -> None:
