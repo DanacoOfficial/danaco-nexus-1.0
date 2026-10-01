@@ -14,3 +14,16 @@ diff --git a/chrome/install_static/install_modes.cc b/chrome/install_static/inst
    return GetUnregisteredKeyPathForProduct();
  #else
    return GetClientsKeyPathForApp(app_guid);
+diff --git a/chrome/browser/ui/webui/help/BUILD.gn b/chrome/browser/ui/webui/help/BUILD.gn
+--- a/chrome/browser/ui/webui/help/BUILD.gn
++++ b/chrome/browser/ui/webui/help/BUILD.gn
+@@ -49,7 +49,8 @@
+   }
+ 
+   if (is_win) {
+-    if (is_chrome_branded) {
++    # Nexus One checks for updates through the Nexus One Updater (ADR-0050).
++    if (is_chrome_branded || is_win) {
+       sources = [ "version_updater_win.cc" ]
+       deps += [
+         "//chrome/app:generated_resources_grit",
