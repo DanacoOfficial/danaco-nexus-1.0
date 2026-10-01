@@ -14,8 +14,8 @@ wymagań rozdziału nie ma jeszcze dowodu; lista braków pod tabelą.
 | V7 Sesje | refresh rotowane z wykrywaniem ponownego użycia, cookie `HttpOnly/Secure/SameSite`, CSRF | testy Account, E2E (reload zachowuje sesję) | spełnione |
 | V8 Autoryzacja | zakresy tokenów per usługa, właściciel zasobu w każdym zapytaniu, 404 dla obcych zasobów | testy „obce konto” (Cloud, Copilot, rodzina) | spełnione |
 | V9 Tokeny samowystarczalne | JWT EdDSA, JWKS z rotacją, `aud` per usługa | testy tokenów i JWKS | spełnione |
-| V10 OAuth/OIDC | PKCE S256, kody jednorazowe 60 s, dokładne `redirect_uri` | testy OAuth Account | spełnione |
-| V11 Kryptografia | KEK dla sekretów w bazie, TLS 1.3, CUP P-256 | `nexus.conf`, testy CUP | częściowo: klucze produkcyjne (B-04) |
+| V10 OAuth/OIDC | PKCE S256, kody jednorazowe 60 s, dokładne `redirect_uri`; przeglądarka jako klient publiczny Nexusa (PKCE, `state`, rotacja tokenu odświeżania, tokeny per zasób RFC 8707), wymiana tokenu RFC 8693 w Nexus One Account z weryfikacją JWKS Nexusa | testy OAuth Account, `nexus_oidc_unittest`, `NexusAccountBrowserTest`, `nexus-staging-smoke.py` (21/21 na żywo) | spełnione |
+| V11 Kryptografia | KEK dla sekretów w bazie, TLS 1.3, CUP P-256 (klucz 2 produkcyjny), podpis pakietów OpenPGP, token odświeżania Nexusa w przeglądarce szyfrowany OSCrypt | `nexus.conf`, testy CUP, podpis odpowiedzi serwera aktualizacji produkcji sprawdzony z Windows, `apt`/`dnf` z weryfikacją podpisu | częściowo: podpis kodu Authenticode (B-05) |
 | V12 Komunikacja | TLS 1.3 na brzegu, HSTS preload | `nexus.conf` (`nginx -t`) | spełnione |
 | V13 Konfiguracja | zmienne walidowane przy starcie, sekrety poza repozytorium, obrazy bez menedżerów pakietów, non-root | gitleaks 0, Trivy 0 High/Critical, Helm (read-only root) | spełnione |
 | V14 Ochrona danych | eksport i usunięcie (RODO), czyszczenie Sync, hasła/passkeys tylko zaszyfrowane E2E | testy prywatności i Sync | spełnione |
@@ -25,7 +25,10 @@ wymagań rozdziału nie ma jeszcze dowodu; lista braków pod tabelą.
 
 ## Braki do domknięcia
 - CSP nagłówkiem dla portali serwowanych przez bramę (dziś tylko API i strony WebUI).
-- Klucze produkcyjne CUP i podpisu kodu (BLOCKERS B-04, B-05).
+- Podpis kodu instalatora Windows (BLOCKERS B-05); klucze CUP i OpenPGP są produkcyjne (ADR-0046).
+- Strony WebUI mają dostęp do API Nexusa tylko przez listę dostępu CORS i tylko panele usług
+  (ADR-0035, ADR-0045); zasady profilu z Nexusa stosowane są wyłącznie z odpowiedzi 200 o
+  poprawnym kształcie (ADR-0048).
 - ZAP baseline bramy portali (`localhost:8443`, po nagłówkach): 0 FAIL, 5 WARN (62 PASS) —
   `style-src 'unsafe-inline'` (style inline komponentów Lit/Design Systemu), brak COEP
   (portale ładują obrazy `blob:`/`data:`; COEP `require-corp` nie jest potrzebny bez
