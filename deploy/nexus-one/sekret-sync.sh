@@ -32,9 +32,11 @@ CLI="${NEXUS_CLI:-$PROJEKT/deploy/nexus-cli.sh}"
 
 ETAP=()
 NAZWA=sync-sekret
+JEDNOSTKA_SYNC="${NEXUS_ONE_SYNC_JEDNOSTKA:-nexus-one-sync.service}"
 if [ "${1:-}" = "--przedsionek" ]; then
   ETAP=(--przedsionek)
   NAZWA=sync-sekret-test
+  JEDNOSTKA_SYNC="${NEXUS_ONE_SYNC_JEDNOSTKA:-nexus-one-sync-przedsionek.service}"
   shift
 fi
 DZIALANIE="${1:-}"
@@ -125,3 +127,8 @@ if [ "$DZIALANIE" != kopiuj ]; then
 fi
 kopiuj_sekret
 ROTOWANO=0
+# Serwer Sync czyta sekret przy starcie, więc po zmianie sekretu jednostka wstaje od nowa;
+# try-restart nie uruchamia jednostki, która nie działa.
+if [ "$DZIALANIE" != kopiuj ] && [ "$(id -u)" -eq 0 ] && command -v systemctl >/dev/null; then
+  systemctl try-restart "$JEDNOSTKA_SYNC" && echo "Jednostka $JEDNOSTKA_SYNC uruchomiona ponownie (jeśli działała)."
+fi

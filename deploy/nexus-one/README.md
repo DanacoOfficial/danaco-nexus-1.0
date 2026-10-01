@@ -12,7 +12,7 @@ bo konto usługi nie pisze w `/etc`. Skrypt działa jako root (sam wywołuje `su
 
 - `zaloz`: CLI zakłada brakujący sekret (istniejącego nie zmienia), potem kopia.
 - `rotuj`: sprawdzenie katalogu i grupy przed rotacją, CLI losuje nowy sekret, potem kopia. Gdy kopii nie da się
-  zapisać, skrypt kończy się niezerowym kodem i wypisuje polecenie naprawy; po udanej rotacji zrestartuj jednostkę Sync.
+  zapisać, skrypt kończy się niezerowym kodem i wypisuje polecenie naprawy; po zapisie skrypt wykonuje `systemctl try-restart` jednostki Sync (`nexus-one-sync`, w przedsionku `nexus-one-sync-przedsionek`; inna nazwa – `NEXUS_ONE_SYNC_JEDNOSTKA`).
 - `kopiuj`: tylko kopia obecnego sekretu, idempotentna (aktualna kopia zostaje bez zmian); niczego nie rotuje.
 
 Zapis atomowy: plik tymczasowy w `/etc/danaco/nexus-one`, `chown`, `chmod`, `mv`. Źródło czyta konto, do którego
