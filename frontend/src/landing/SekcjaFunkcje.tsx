@@ -13,6 +13,7 @@ import { GRUPY_FUNKCJI, grupySekcji, kartyBezGrupy, kartyGrupy, type GrupaFunkcj
 import { Naglowek, Sekcja, wstep } from "./sekcje";
 import { WSTEPY_SEKCJI, type Karta } from "./tresc";
 import "./akcja.css";
+import { MediumSekcji } from "./animacje/media-sekcji";
 
 /** Barwy legendy kart: Apricot znaczy życie, Sky pracę (tokeny marki, bez wartości własnych). */
 const BARWA_ZYCIE = "var(--color-brand-apricot)";
@@ -230,6 +231,7 @@ export function SekcjaFunkcje({ sekcja }: { sekcja: SekcjaFunkcji }) {
   return (
     <Sekcja id={WSTEPY_SEKCJI[sekcja].id}>
       <Naglowek nad={NAD[sekcja]} {...wstep(sekcja)} />
+      <MediumSekcji klucz={sekcja} />
       {mieszane && (
         <p className="mt-6 flex flex-wrap items-center gap-5 text-sm text-muted">
           <span className="inline-flex items-center gap-2">

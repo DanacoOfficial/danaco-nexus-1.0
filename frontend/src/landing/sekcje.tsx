@@ -73,6 +73,8 @@ import { kaskada, TloNaZywo, useOgraniczonyRuch, useOdtwarzajWWidoku, useWidoczn
 import { useOknoModalne } from "../ui/useOknoModalne";
 import { DrogaDanych } from "./DrogaDanych";
 import { Licznik } from "./Licznik";
+import { MediumSekcji } from "./animacje/media-sekcji";
+import { ZnakZHaslem } from "./animacje/ZnakZHaslem";
 
 export function Sekcja({
   id,
@@ -190,6 +192,7 @@ export function SekcjaKroki() {
   return (
     <Sekcja id={WSTEPY_SEKCJI.czas.id} className="landing-tlo" style={tloSekcji}>
       <Naglowek nad="Krok po kroku" {...wstep("czas")} srodek />
+      <MediumSekcji klucz="czas" />
       {/* Przykład pod wstępem: jedno zdanie, które rozpisują „przed i po” oraz cztery karty kroków niżej. */}
       <p className="mx-auto mt-12 max-w-3xl text-center leading-relaxed text-muted text-pretty md:mt-14">
         „Babcia kończy w niedzielę 80 lat. Odśwież to zdjęcie i zrób z niego kartkę do wydruku.” Tyle wystarczy. Resztą zajmie się
@@ -245,6 +248,7 @@ export function SekcjaRoznice() {
   return (
     <Sekcja id={WSTEPY_SEKCJI.dzialanie.id}>
       <Naglowek nad="Co wyróżnia Nexusa" {...wstep("dzialanie")} srodek />
+      <MediumSekcji klucz="dzialanie" />
       {/* Cztery karty w jednym rzędzie na pełną szerokość pasma; każda w innej barwie marki,
           która pod kursorem zapala obwódkę i poświatę karty. */}
       <ul ref={element} className="mt-14 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
@@ -320,6 +324,7 @@ export function SekcjaRuch() {
   return (
     <Sekcja id={WSTEPY_SEKCJI.rutyna.id}>
       <Naglowek nad="Prosto i wygodnie" {...wstep("rutyna")} srodek />
+      <MediumSekcji klucz="rutyna" />
       <div ref={siatka} className="mt-14 grid gap-4 sm:grid-cols-2">
         {NAGRANIA.map((nagranie, indeks) => (
           <figure
@@ -869,6 +874,7 @@ export function Brama({ instaluj }: { instaluj: ReactNode }) {
       <TloNaZywo nazwa="luk" opcje={{ intensywnosc: 0.8 }} />
       {/* Panel na całą szerokość paska – krawędź i poświata reagują na kursor (`sekcje-dolne.css`). */}
       <div className="brama-panel relative isolate overflow-hidden rounded-(--radius-2xl) px-6 py-20 text-center md:px-12 md:py-28">
+        <ZnakZHaslem />
         <h2 className="font-heading text-4xl leading-tight font-bold tracking-tighter text-balance md:text-6xl">{tytul}</h2>
         <p className={`mx-auto mt-4 max-w-(--container-prose) ${KLASA_PODTYTULU}`}>{podtytul}</p>
         <p className="mx-auto mt-5 max-w-(--container-prose) text-lg text-muted text-pretty">{akapit}</p>
