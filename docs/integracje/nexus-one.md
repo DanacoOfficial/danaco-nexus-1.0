@@ -1,6 +1,7 @@
 # Integracja Nexusa z przeglądarką Nexus One
 
-Stan: gałąź `nexus-one/e1-oidc`, 01.10.2026 (etap E1). Kontrakt po stronie Nexus One:
+Stan: gałąź `nexus-one/e1-oidc`, 01.10.2026 (etap E1); rozmowy incognito i link z prawem edycji —
+gałąź `nexus-one/e2-incognito-link`. Kontrakt po stronie Nexus One:
 `/danaco/nexus-one1/docs/architecture/integracja-nexus.md`. Dostawca logowania szczegółowo:
 [`docs/architektura/NEXUS-ONE-OIDC.md`](../architektura/NEXUS-ONE-OIDC.md).
 
@@ -144,7 +145,7 @@ Sesje przeglądarkowe Nexusa (ciasteczko) działają w tych samych punktach bez 
 | `GET /api/nexus-one/uprawnienia` | dowolny zakres Nexus One (`nexus.*`) | działa też dla kont bez aktywnego planu |
 | `GET/POST /api/conversations`, `GET/PATCH/DELETE /api/conversations/{id}`, `POST /api/conversations/{id}/messages` | `nexus.assistant` | rozmowy konta `sub` |
 | `GET /api/runs/{id}`, `POST /api/runs/{id}/cancel`, `GET /api/runs/{id}/events` | `nexus.assistant` | stan, anulowanie, strumień SSE |
-| `/api/cloud/*` (lista, pobieranie, wysyłanie…) | `nexus.cloud` | te same punkty co sesja; dostęp WebDAV dla urządzenia (`/api/nexus-one/chmura/dostep`) jest w etapie E2 |
+| `/api/cloud/*` (lista, pobieranie, wysyłanie, linki `udostepnienia`…) | `nexus.cloud` | te same punkty co sesja; dostęp WebDAV dla urządzenia (`/api/nexus-one/chmura/dostep`) jest w etapie E2 |
 
 ### Uprawnienia
 
@@ -163,7 +164,7 @@ usługi); `kredyty` to saldo (dla członka grupy — puli założyciela) albo `n
 
 - Rozmowa utworzona z tokenem ma `zrodlo: "nexus-one"` (w `Conversation.meta`, bez migracji); odpowiedzi
   `GET /api/conversations` i `GET /api/conversations/{id}` niosą pole `zrodlo` (pusty napis: rozmowa z aplikacji
-  Nexusa). Rozmowy z przeglądarki są widoczne w Nexusie razem z pozostałymi.
+  Nexusa). Rozmowy z przeglądarki są widoczne w Nexusie razem z pozostałymi (poza rozmowami incognito).
 - `POST /api/conversations/{id}/messages` przyjmuje opcjonalny kontekst strony:
 
 ```json
@@ -177,6 +178,80 @@ usługi); `kredyty` to saldo (dla członka grupy — puli założyciela) albo `n
   (`{"run_id", "dopisek": <id>}`) albo dołącza do zadania w kolejce (`{"run_id", "dolaczona": true}`).
 - Otwarty strumień SSE nie wygasa razem z tokenem: token sprawdza się przy nawiązaniu połączenia. Wznowienie
   (`Last-Event-ID`) wymaga ważnego tokenu; cofnięcie urządzenia zrywa dostęp od następnego żądania.
+
+### Rozmowy incognito
+
+Dla całego pakietu (aplikacja Nexus, Nexus One, sesja i Bearer `nexus.assistant`):
+
+```
+POST /api/conversations
+{"incognito": true, "title": "…"}          # title opcjonalny
+→ 201 {"id", "title", "updated_at", "active": false, "zrodlo", "incognito": true,
+       "incognito_bezczynnosc_min": 120}
+```
+
+- Rozmowa działa jak każda inna: `POST …/messages` (z `kontekst_strony` i `file_ids`), `GET /api/runs/{id}`,
+  SSE, anulowanie, pliki w rozmowie. `GET /api/conversations/{id}` zwraca `incognito: true` i
+  `incognito_bezczynnosc_min`; zwykła rozmowa ma `incognito: false` i nie ma drugiego pola.
+- Nie pojawia się w `GET /api/conversations` (wyszukiwanie w aplikacjach filtruje tę listę), w eksporcie konta
+  (`GET /api/konto/eksport`), w module Pliki (`GET /api/pliki`, liczniki katalogów) ani w historii zakończonych
+  zadań (`GET /api/agenci/zadania`, `finished`). Trwające zadanie widać w „Zadaniach w toku” (`GET /api/w-toku`)
+  i w `active` modułu Agenci z tytułem `Rozmowa incognito` i polem `incognito: true` — zajmuje miejsce w limicie
+  zadań naraz. Powiadomienie push o końcu zadania też nie ujawnia tytułu.
+- Agent nie zapisuje z niej niczego do bazy wiedzy: `index_documents`, `knowledge_save` i `knowledge_notes`
+  z `action=add` kończą się błędem narzędzia; wyszukiwanie i odczyt bazy wiedzy działają.
+- Plik konta dołączony przez `file_ids` (np. z modułu Pliki) nie przechodzi do rozmowy incognito i zostaje
+  po jej zakończeniu; plik wysłany z `conversation_id` rozmowy incognito (`POST /api/files`) i pliki wynikowe
+  agenta należą do niej.
+- Koniec: `DELETE /api/conversations/{id}` → `200 {"ok": true}` kasuje rozmowę, wiadomości, przebiegi,
+  pliki z dysku i zapis sesji CLI agenta (trwające zadanie zatrzymuje, jak przy każdej rozmowie). Bez tego
+  proces roboczy co 5 minut kasuje rozmowy incognito bez aktywności dłużej niż `incognito_bezczynnosc_min`
+  (`NEXUS_INCOGNITO_BEZCZYNNOSC_MIN`, domyślnie 120). Aktywność to ostatnia wiadomość albo koniec ostatniego
+  zadania; rozmowa z zadaniem w kolejce lub w toku nie jest kasowana. Po skasowaniu każdy punkt rozmowy
+  odpowiada 404.
+- W aplikacji Nexus (PWA) przełącznik „Incognito” jest w pustym widoku nowej rozmowy; włączenie od razu
+  zakłada rozmowę incognito, a pasek „Incognito” z przyciskiem „Zakończ i usuń” oznacza tryb do końca rozmowy.
+
+### Link udostępnienia z prawem edycji (chmura)
+
+Punkty `/api/cloud/udostepnienia` (sesja albo Bearer `nexus.cloud`) tworzą publiczne linki Nextcloud.
+
+| Żądanie | Treść | Skutek |
+|---|---|---|
+| `GET /api/cloud/udostepnienia?path=/Oferta.docx` | — | lista linków elementu |
+| `POST /api/cloud/udostepnienia` | `{"path", "password"?, "expires"? (RRRR-MM-DD), "label"?, "allow_edit": false}` | link tylko do podglądu |
+| `POST /api/cloud/udostepnienia` | `… "allow_edit": true` | plik: zapis nowej wersji przez link; folder: także wgrywanie i usuwanie |
+| `PATCH /api/cloud/udostepnienia/{id}` | `{"allow_edit": true \| false}` (obok `password`, `expires`, `clear_expiration`, `label`) | przełącza prawo istniejącego linku |
+| `DELETE /api/cloud/udostepnienia/{id}` | — | usuwa link |
+
+`allow_upload` to dawna nazwa `allow_edit` i działa tak samo. Odpowiedź linku:
+
+```json
+{"id": "7", "url": "https://cloud.danaco-nexus.pl/s/<token>", "token": "<token>", "path": "/Oferta.docx",
+ "expires": null, "has_password": false, "permissions": 19, "edycja": true, "rodzaj": "plik",
+ "webdav_url": "https://cloud.danaco-nexus.pl/public.php/dav/files/<token>", "label": ""}
+```
+
+Nexus wysyła do Nextcloud uprawnienia 1 (podgląd), 3 (plik z edycją: odczyt i zmiana) albo 15 (folder z
+edycją); Nextcloud 34 dokłada bit 16, stąd `permissions` 17, 19 i 31. Klient sprawdza `edycja`, nie bity.
+`webdav_url` jest pusty dla linku tylko do podglądu.
+
+Osoba bez konta zapisuje nową wersję pliku:
+
+- w przeglądarce, na stronie linku (`url`) — pliki tekstowe i Markdown (edytor Text Nextcloud); edytora
+  dokumentów biurowych na serwerze nie ma;
+- dowolny typ pliku — `PUT` na `webdav_url` bez logowania (programy obsługujące WebDAV). Link z hasłem
+  wymaga Basic Auth: nazwa użytkownika `anonymous` albo token, hasło linku (bez niego 401):
+
+```bash
+curl -X PUT -H 'X-Requested-With: XMLHttpRequest' --data-binary @Oferta.docx \
+  "https://cloud.danaco-nexus.pl/public.php/dav/files/<token>"     # 204
+```
+
+Poprzednia zawartość trafia do historii wersji pliku (`GET /api/cloud/wersje?path=…`, przywracanie
+`POST /api/cloud/wersje/przywroc`). Zapis przez link tylko do podglądu daje 403. Sprawdzone na Nextcloud 34
+produkcji (127.0.0.1:8940 i `https://cloud.danaco-nexus.pl`): zapis 204, nowa wersja w historii, odmowa 403,
+link z hasłem bez Basic Auth 401.
 
 ## 4. Kody błędów
 
@@ -345,5 +420,9 @@ woła Sync dopiero po `sync-sekret zaloz` (rozdz. 6), które zapisuje też kopi�
   tokenem sprawdza rodzinę i konto), w serwerze Sync po wygaśnięciu access tokenu (≤ 15 min).
 - `POST /api/konto/sesje/zakoncz-pozostale` nie wylogowuje urządzeń Nexus One.
 - `prompt=login` i `max_age` w `/oauth/authorize` są ignorowane.
+- Rozmowa incognito porzucona bez `DELETE` znika po limicie bezczynności z dokładnością do 5 minut (krok
+  procesu roboczego); do tego czasu jej identyfikator otwiera ją normalnie.
+- Bearer nie otwiera `/api/files`, więc przeglądarka nie wysyła własnych plików do rozmowy incognito; pliki
+  wynikowe agenta działają.
 - Nie istnieją jeszcze: `/api/nexus-one/chmura/dostep`, `/api/nexus-one/zasady-profilu` (etap E2),
   `/.well-known/assetlinks.json` dla Androida.
