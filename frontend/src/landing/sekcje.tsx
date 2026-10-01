@@ -85,8 +85,10 @@ export function Sekcja({
   className?: string;
   style?: React.CSSProperties;
 }) {
+  // Kotwica z menu stawia górną krawędź sekcji tuż pod paskiem nawigacji: margines przewijania
+  // równa się wysokości paska (`h-16` i kreska `border-b` w `Nawigacja`, Landing.tsx, plus wcięcie ekranu u góry).
   return (
-    <section id={id} className={`relative scroll-mt-24 py-20 md:py-28 ${className}`} style={style}>
+    <section id={id} className={`relative scroll-mt-[calc(4rem+1px+env(safe-area-inset-top))] py-16 md:py-20 ${className}`} style={style}>
       <div className={PASMO}>{children}</div>
     </section>
   );
@@ -371,8 +373,8 @@ function KafelFilmu({ film, onOtworz }: { film: FilmPromocyjny; onOtworz: () => 
   return (
     // `landing-karta` daje uniesienie, obrys i cień pod kursorem jak w pozostałych sekcjach;
     // przycinanie stoi piętro niżej, bo `overflow-hidden` na karcie uciąłby jej cień.
-    <article ref={kafel} className="landing-karta group/kafel">
-      <div className="overflow-hidden rounded-[inherit] bg-app">
+    <article ref={kafel} className="landing-karta group/kafel h-full">
+      <div className="h-full overflow-hidden rounded-[inherit] bg-app">
         <button
           type="button"
           onClick={onOtworz}
@@ -490,7 +492,7 @@ export function SekcjaFilmy() {
       <Naglowek nad="Filmy" {...wstep("dlaCiebie")} srodek />
       <div ref={kafle} className="mt-14 grid gap-8 md:grid-cols-2">
         {FILMY.map((film, indeks) => (
-          <div key={film.id} className="ui-ujawnij" data-widoczny={widoczne ? "true" : "false"} style={kaskada(indeks)}>
+          <div key={film.id} className="ui-ujawnij h-full" data-widoczny={widoczne ? "true" : "false"} style={kaskada(indeks)}>
             <KafelFilmu film={film} onOtworz={() => setOtwarty(film)} />
           </div>
         ))}
@@ -866,7 +868,7 @@ export function Brama({ instaluj }: { instaluj: ReactNode }) {
       {/* Brama do własnej przestrzeni: łuk na żywo zamiast klatki, z klatką pod spodem. */}
       <TloNaZywo nazwa="luk" opcje={{ intensywnosc: 0.8 }} />
       {/* Panel na całą szerokość paska – krawędź i poświata reagują na kursor (`sekcje-dolne.css`). */}
-      <div className="brama-panel relative isolate my-6 overflow-hidden rounded-(--radius-2xl) px-6 py-20 text-center md:my-12 md:px-12 md:py-28">
+      <div className="brama-panel relative isolate overflow-hidden rounded-(--radius-2xl) px-6 py-20 text-center md:px-12 md:py-28">
         <h2 className="font-heading text-4xl leading-tight font-bold tracking-tighter text-balance md:text-6xl">{tytul}</h2>
         <p className={`mx-auto mt-4 max-w-(--container-prose) ${KLASA_PODTYTULU}`}>{podtytul}</p>
         <p className="mx-auto mt-5 max-w-(--container-prose) text-lg text-muted text-pretty">{akapit}</p>

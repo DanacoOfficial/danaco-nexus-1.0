@@ -243,7 +243,7 @@ export function MenuMobilne({ aktywna }: { aktywna: string }) {
       {otwarte && (
         <div
           id="menu-strony"
-          className="safe-top fixed inset-x-0 top-16 z-(--z-sticky) max-h-[calc(100dvh-4rem)] overflow-y-auto border-b border-line bg-glass px-4 pb-6 backdrop-blur-xl"
+          className="safe-top fixed inset-x-0 top-16 z-(--z-sticky) max-h-[calc(100dvh-4rem)] overflow-y-auto border-b border-line bg-app/95 px-4 pb-6 backdrop-blur-xl"
         >
           <nav className="flex flex-col gap-0.5 pt-2" aria-label="Sekcje strony">
             {SEKCJE_NAWIGACJI.map(({ id, etykieta }) => (
@@ -278,7 +278,7 @@ export function MenuMobilne({ aktywna }: { aktywna: string }) {
   );
 }
 
-/** Pasek nawigacji: przezroczysty nad hero, szklany po przewinięciu. */
+/** Pasek nawigacji: przezroczysty nad hero, po przewinięciu tło strony w 90% z rozmyciem – treść pod paskiem nie prześwituje. */
 function Nawigacja() {
   const [szklo, setSzklo] = useState(false);
   const wejscie = useWejscieDoAplikacji();
@@ -292,7 +292,7 @@ function Nawigacja() {
   return (
     <header
       className={`safe-top fixed inset-x-0 top-0 z-(--z-sticky) transition-colors duration-(--duration-base) ${
-        szklo ? "border-b border-line bg-glass backdrop-blur-xl" : "border-b border-transparent"
+        szklo ? "border-b border-line bg-app/90 backdrop-blur-xl" : "border-b border-transparent"
       }`}
     >
       <div className={`${PASMO} flex h-16 items-center gap-4 xl:gap-6`}>
