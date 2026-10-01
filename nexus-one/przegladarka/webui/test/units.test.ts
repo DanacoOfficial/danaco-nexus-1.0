@@ -429,8 +429,7 @@ describe('forms and controls', () => {
     assistant.draft = 'x';
     await assistant.updateComplete;
     assistant.querySelector('form')!.dispatchEvent(new Event('submit', { cancelable: true }));
-    const sendButton = [...assistant.querySelectorAll('nx-button')].at(-1) as HTMLElement;
-    sendButton.click();
+    assistant.querySelector<HTMLButtonElement>('.chat-input__send')!.click();
     expect(send).toHaveBeenCalledTimes(2);
 
     const collections = document.createElement('nexus-collections-app') as HTMLElement & {

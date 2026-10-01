@@ -230,14 +230,15 @@ describe('assistant panel', () => {
     await settle(element);
     element.draft = 'Hello';
     await settle(element);
-    const field = element.querySelector('nx-text-field')!;
+    const field = element.querySelector<HTMLTextAreaElement>('.chat-input__field')!;
     field.dispatchEvent(
       new KeyboardEvent('keydown', { key: 'Enter', shiftKey: true, bubbles: true }),
     );
     expect(requests).toHaveLength(0);
     field.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
     await until(() => requests.length === 3);
-    field.dispatchEvent(new CustomEvent('nx-input', { detail: { value: 'typed' }, bubbles: true }));
+    field.value = 'typed';
+    field.dispatchEvent(new Event('input', { bubbles: true }));
     expect(element.draft).toBe('typed');
     vi.restoreAllMocks();
   });
