@@ -22,3 +22,12 @@ Nexus One nie chce (ADR-0010).
 ## Konsekwencje
 - Pytanie do Nexusa z paska adresu bez nowego dostawcy podpowiedzi; łatka dotyka trzech plików.
 - Ikona wpisu to upstreamowa ikona „iskry” Gemini — do podmiany na znak Nexusa w kolejnym kroku.
+
+## Uzupełnienie 1.10.2026 (łatka 190, gałąź `feat/omnibox-ask`)
+- Makieta ma w pustym pasku „Zapytaj Nexus albo wpisz adres”. Pasek mówi „Zapytaj Nexus, szukaj
+  w <wyszukiwarka> albo wpisz adres” (`IDS_NEXUS_OMNIBOX_PLACEHOLDER`, `omnibox_placeholder_util.cc`),
+  bo Enter nadal szuka w domyślnej wyszukiwarce.
+- Do każdego wpisanego pytania (nie adresu, nie `@…`, nie pole wyszukiwania nowej karty upstream)
+  `FeaturedSearchProvider` dodaje wiersz „@nexus – Zapytaj Nexus” z trafnością 450 — pod domyślnym
+  wyszukiwaniem i historią, nigdy domyślny. Bez nowego typu dostawcy (`AutocompleteProvider::Type`
+  i metryki bez zmian).
