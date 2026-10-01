@@ -52,6 +52,6 @@ to samo.” Wynika z tego:
   Uwierzytelnienie przeglądarki: token urządzenia Nexusa (`DeviceToken`, nagłówek Bearer).
 - Usługa Nexus One Cloud (`nexus-cloud`: własny magazyn S3, tus, ClamAV) jest wycofywana; panel
   Cloud, „Zapisz w Cloud”, kopia profilu, tryb „Szukaj w plikach” i karta „Ostatnie w Cloud” na
-  nowej karcie przechodzą na API Nexusa. Funkcje, których Nexus nie ma (np. edycja przez link
-  ADR-0037), wymagają zmiany w Nexusie albo odpadają — do uzgodnienia z jego projektem.
+  nowej karcie przechodzą na API Nexusa. Pliki edytuje się bezpośrednio w chmurze Nexusa;
+  edycja przez link udostępnienia (ADR-0037) jest wycofana.
 

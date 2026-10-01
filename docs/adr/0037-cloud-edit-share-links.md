@@ -1,6 +1,6 @@
 # ADR-0037: Edycja pliku przez link udostępnienia (CL-04)
 
-- Status: zaakceptowana
+- Status: wycofana 2026-10-01 (ADR-0043: pliki edytuje się bezpośrednio w chmurze Nexusa; bez osobnej ścieżki edycji przez link)
 - Data: 2026-09-30
 
 ## Kontekst
