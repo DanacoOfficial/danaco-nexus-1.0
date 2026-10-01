@@ -142,9 +142,10 @@
     color: var(--barwa);
     background: color-mix(in srgb, var(--barwa) 18%, transparent);
   }
+  /* Barwa tematu przyciemniona do 65%: biały napis ma kontrast co najmniej 4.5:1 w każdym z sześciu tematów. */
   .polecenia-wynik-pobierz {
     color: var(--on-accent);
-    background: var(--barwa);
+    background: color-mix(in srgb, var(--barwa) 65%, var(--color-neutral-950));
   }
   @keyframes polecenia-wejscie {
     from {
