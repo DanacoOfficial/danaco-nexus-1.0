@@ -48,3 +48,15 @@ usług, jak aplikacja Nexus na telefonie czy rozszerzenie przeglądarki.
   usługi Nexusa (środowisko testowe: przedsionek `test.danaco-nexus.pl`).
 - ADR-0022 (wspólny service-kit), ADR-0024, ADR-0025, ADR-0037 — do oznaczenia jako zastąpione po
   przeniesieniu funkcji.
+
+## Uzupełnienie 2026-10-01 — kontrakt z Nexusem już istnieje
+Sesja Danaco Nexus odpowiedziała, że logowanie przeglądarki jest uzgodnione z obszarem
+`/danaco/nexus-one1` i zbudowane w PR DanacoGroup/danaco-nexus#54 (gałąź `nexus-one/e1-oidc`,
+kontrakt `docs/integracje/nexus-one.md` w repozytorium Nexusa): Nexus jest dostawcą OIDC (PKCE,
+access token JWT ES256 15 min, JWKS — Sync i serwer aktualizacji weryfikują tokeny bez endpointu),
+klient `nexus-one-desktop`, zakresy `nexus.assistant`, `nexus.cloud`, `nexus.sync`, uprawnienia
+`GET /api/nexus-one/uprawnienia`, rozmowy z kontekstem strony (`kontekst_strony`), `zrodlo: "nexus-one"`.
+W przeglądarce działają tylko aktywne plany płatne (decyzja właściciela z 30.09; próbne i gość → 402)
+— punkt „plan tylko Nexus One” z ADR-0041 odpada. Ten obszar nie buduje drugiego mechanizmu; podział
+prac między `/danaco/nexus-one1` i `/danaco/nexus-one2` — do decyzji właściciela.
+
