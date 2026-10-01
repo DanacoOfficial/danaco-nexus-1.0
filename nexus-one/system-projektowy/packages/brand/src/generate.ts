@@ -11,6 +11,7 @@ import {
   tile,
   type SvgSource,
 } from './compose.ts';
+import { SELECTED, vectorIcon } from './draw.ts';
 import { buildIcns } from './icns.ts';
 import { buildIco } from './ico.ts';
 
@@ -239,6 +240,11 @@ export function generateAssets(
   }
   write(`${theme}/mac/Assets.xcassets/Icon.iconset/icon_256x256.png`, macPngs.get(256)!);
   write(`${theme}/mac/Assets.xcassets/Icon.iconset/icon_256x256@2x.png`, macPngs.get(512)!);
+
+  // Product vector icons (infobars, chips, about page), paths mirror //components/vector_icons.
+  const vectors = 'chromium/components/vector_icons/chromium';
+  write(`${vectors}/product.icon`, vectorIcon(SELECTED, false));
+  write(`${vectors}/product_refresh.icon`, vectorIcon(SELECTED, true));
 
   // Logo direction mockups (docs/brand).
   for (const direction of sources.directions) {

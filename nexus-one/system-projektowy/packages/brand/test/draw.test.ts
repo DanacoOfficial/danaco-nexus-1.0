@@ -11,10 +11,12 @@ import {
   figure,
   glyph,
   icon,
+  iconCommands,
   lockup,
   logoSources,
   num,
   superellipse,
+  vectorIcon,
   writeLogoSources,
 } from '../src/draw';
 
@@ -97,5 +99,29 @@ describe('logo sources', () => {
     const written = writeLogoSources(dir);
     expect(written).toEqual(Object.keys(logoSources()));
     expect(readdirSync(join(dir, 'directions'))).toHaveLength(DIRECTIONS.length * 3);
+  });
+});
+
+describe('Chromium vector icons', () => {
+  it('converts every absolute path command to the 24-unit canvas', () => {
+    expect(iconCommands('M0 0L84 0H42V84A42 42 0 1 0 0 42Z')).toEqual([
+      'MOVE_TO, 0, 0,',
+      'LINE_TO, 24, 0,',
+      'LINE_TO, 12, 0,',
+      'LINE_TO, 12, 24,',
+      'ARC_TO, 12, 12, 0, 1, 0, 0, 12,',
+      'CLOSE,',
+    ]);
+    expect(() => iconCommands('M0 0Q1 1 2 2')).toThrow('unsupported path command Q');
+  });
+
+  it('draws the monochrome figure and the coloured tile with a white figure', () => {
+    const mono = vectorIcon(SELECTED, false);
+    expect(mono).toContain('CANVAS_DIMENSIONS, 24,');
+    expect(mono).not.toContain('PATH_COLOR_ARGB');
+    const coloured = vectorIcon(SELECTED, true);
+    expect(coloured.match(/PATH_COLOR_ARGB/g)).toHaveLength(2);
+    expect(coloured).toContain('NEW_PATH,');
+    expect(coloured).toContain('ARC_TO, 7.14, 7.14, 0, 1, 1,');
   });
 });
