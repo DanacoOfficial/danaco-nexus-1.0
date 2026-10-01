@@ -193,6 +193,8 @@ export const englishStrings = {
   cloudDeviceNeedsPlan: "A drive on this computer needs a plan with cloud sync.",
   cloudCopy: "Copy",
   cloudDownloadZip: "Download as ZIP",
+  cloudDeviceShow: "Show password",
+  cloudDeviceHide: "Hide password",
   settingsManagedBy: "Managed by $1",
   cloudUnavailable: "Nexus Cloud is not available right now. Try again later.",
   assistantIncognito: "Incognito",

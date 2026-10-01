@@ -696,6 +696,12 @@
       <message name="IDS_NEXUS_CLOUD_DOWNLOAD_ZIP" desc="Action downloading a folder with its contents as a ZIP archive.">
         Download as ZIP
       </message>
+      <message name="IDS_NEXUS_CLOUD_DEVICE_SHOW" desc="Shows the app password of the network drive.">
+        Show password
+      </message>
+      <message name="IDS_NEXUS_CLOUD_DEVICE_HIDE" desc="Hides the app password of the network drive.">
+        Hide password
+      </message>
       <message name="IDS_NEXUS_SETTINGS_MANAGED_BY" desc="Shows the organisation whose policies apply to the profile; $1 is its name.">
         Managed by <ph name="VALUE_1">$1<ex>example</ex></ph>
       </message>

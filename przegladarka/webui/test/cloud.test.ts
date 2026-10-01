@@ -803,9 +803,16 @@ describe('cloud panel drive on this computer', () => {
     );
     const section = element.querySelector('[aria-labelledby="cloud-device"]')!;
     const copies = [...section.querySelectorAll<HTMLElement>('nx-button')];
+    expect(textOf(section)).not.toContain('Secret123');
     click(copies[2]!);
     await settle(element);
     expect(copied).toEqual(['Secret123']);
+    click(button(element, 'Show password'));
+    await settle(element);
+    expect(textOf(section)).toContain('Secret123');
+    click(button(element, 'Hide password'));
+    await settle(element);
+    expect(textOf(section)).not.toContain('Secret123');
     expect(textOf(section)).toContain('Map network drive');
 
     click(button(element, 'Drive on this computer'));

@@ -200,6 +200,8 @@
     { "name": "IDS_NEXUS_CLOUD_DEVICE_NEEDS_PLAN", "desc": "The plan of the account has no cloud sync, so there is no network drive.", "en": "A drive on this computer needs a plan with cloud sync.", "pl": "Dysk na komputerze wymaga planu z synchronizacją chmury.", "js": "cloudDeviceNeedsPlan" },
     { "name": "IDS_NEXUS_CLOUD_COPY", "desc": "Button copying a value.", "en": "Copy", "pl": "Kopiuj", "js": "cloudCopy" },
     { "name": "IDS_NEXUS_CLOUD_DOWNLOAD_ZIP", "desc": "Action downloading a folder with its contents as a ZIP archive.", "en": "Download as ZIP", "pl": "Pobierz jako ZIP", "js": "cloudDownloadZip" },
+    { "name": "IDS_NEXUS_CLOUD_DEVICE_SHOW", "desc": "Shows the app password of the network drive.", "en": "Show password", "pl": "Pokaż hasło", "js": "cloudDeviceShow" },
+    { "name": "IDS_NEXUS_CLOUD_DEVICE_HIDE", "desc": "Hides the app password of the network drive.", "en": "Hide password", "pl": "Ukryj hasło", "js": "cloudDeviceHide" },
     { "name": "IDS_NEXUS_SETTINGS_MANAGED_BY", "desc": "Shows the organisation whose policies apply to the profile; $1 is its name.", "en": "Managed by $1", "pl": "Zarządzany przez: $1", "js": "settingsManagedBy" },
     { "name": "IDS_NEXUS_CLOUD_UNAVAILABLE", "desc": "Error when the Nexus file service does not answer (server error).", "en": "Nexus Cloud is not available right now. Try again later.", "pl": "Nexus Cloud jest chwilowo niedostępny. Spróbuj później.", "js": "cloudUnavailable" },
     { "name": "IDS_NEXUS_ASSISTANT_INCOGNITO", "desc": "Switch for an incognito conversation with the assistant, kept out of the Nexus history.", "en": "Incognito", "pl": "Incognito", "js": "assistantIncognito" },

@@ -74,6 +74,7 @@ export class NexusCloudApp extends LitElement {
     favorites: { state: true },
     moving: { state: true },
     device: { state: true },
+    revealed: { state: true },
   };
 
   declare config: ServiceConfig | undefined;
@@ -96,6 +97,8 @@ export class NexusCloudApp extends LitElement {
   declare renaming: string | undefined;
   /** The drive panel: undefined closed, null open before access was issued. */
   declare device: DeviceAccess | null | undefined;
+  /** The app password is shown only on request (it can still be copied). */
+  declare revealed: boolean;
   /** Path of the item being moved to another folder. */
   declare moving: string | undefined;
   declare confirmDelete: string | undefined;
@@ -119,6 +122,7 @@ export class NexusCloudApp extends LitElement {
     this.query = '';
     this.draft = { ...EMPTY_DRAFT };
     this.creatingFolder = false;
+    this.revealed = false;
   }
 
   protected override createRenderRoot() {
@@ -793,10 +797,10 @@ export class NexusCloudApp extends LitElement {
   private renderDevice() {
     if (this.device === undefined) return nothing;
     const access = this.device;
-    const row = (label: StringKey, value: string) =>
+    const row = (label: StringKey, value: string, shown = value) =>
       html`<div class="device__row">
         <span class="item__meta">${t(label)}</span>
-        <code class="device__value">${value}</code>
+        <code class="device__value">${shown}</code>
         <nx-button size="sm" variant="ghost" @click=${() => void this.copy(value)}
           >${this.copied === value ? t('cloudShareCopied') : t('cloudCopy')}</nx-button
         >
@@ -808,7 +812,14 @@ export class NexusCloudApp extends LitElement {
         access
           ? html`${row('cloudDeviceAddress', access.webdav_url)}
               ${row('cloudDeviceLogin', access.login)}
-              ${row('cloudDevicePassword', access.haslo_aplikacji)}
+              ${row(
+                'cloudDevicePassword',
+                access.haslo_aplikacji,
+                this.revealed ? access.haslo_aplikacji : '••••••••••••',
+              )}
+              <nx-button size="sm" variant="ghost" @click=${() => (this.revealed = !this.revealed)}
+                >${this.revealed ? t('cloudDeviceHide') : t('cloudDeviceShow')}</nx-button
+              >
               <p class="panel__muted">${t('cloudDeviceWindows')}</p>
               <p class="panel__muted">${t('cloudDeviceLinux')}</p>`
           : html`<nx-button size="sm" @click=${() => void this.issueDeviceAccess()}

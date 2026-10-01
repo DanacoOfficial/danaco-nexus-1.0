@@ -205,6 +205,8 @@ inline constexpr webui::LocalizedString kNexusWebUIStrings[] = {
     {"cloudDeviceNeedsPlan", IDS_NEXUS_CLOUD_DEVICE_NEEDS_PLAN},
     {"cloudCopy", IDS_NEXUS_CLOUD_COPY},
     {"cloudDownloadZip", IDS_NEXUS_CLOUD_DOWNLOAD_ZIP},
+    {"cloudDeviceShow", IDS_NEXUS_CLOUD_DEVICE_SHOW},
+    {"cloudDeviceHide", IDS_NEXUS_CLOUD_DEVICE_HIDE},
     {"settingsManagedBy", IDS_NEXUS_SETTINGS_MANAGED_BY},
     {"cloudUnavailable", IDS_NEXUS_CLOUD_UNAVAILABLE},
     {"assistantIncognito", IDS_NEXUS_ASSISTANT_INCOGNITO},
