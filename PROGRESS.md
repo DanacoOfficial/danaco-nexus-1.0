@@ -230,3 +230,4 @@ F4 Nexus Account (NestJS) równolegle z kompilacją Chromium; F1 dokumenty resea
 - Luka „chmura taka jak w Nexusie”: panel Cloud miał tylko przeglądanie, wysyłanie, edycję
   i udostępnianie — dodane: nowy folder, zmiana nazwy, kosz (usuwanie, przywracanie), wersje pliku.
   WebUI 87/87, 98,7% / 95,8%.
+- Cloud: także przenoszenie i ulubione; na żywo 28/28 (wersje, zmiana nazwy, kosz). WebUI 90/90.
