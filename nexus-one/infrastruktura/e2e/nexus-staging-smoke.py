@@ -21,7 +21,7 @@ import urllib.parse
 import urllib.request
 
 CLIENT_ID = "nexus-one-desktop"
-SCOPES = "openid email profile offline_access nexus.assistant nexus.cloud nexus.sync"
+SCOPES = "openid email profile offline_access nexus.assistant nexus.cloud nexus.sync nexus.calendar"
 
 
 def load_env(path):
@@ -236,6 +236,15 @@ def main():
                     event = None
             names = sorted(set(events))
             check("SSE run events", "run.completed" in events and top_level > 0, f"events={names} answer={text.strip()[:80]!r}")
+
+    # The new tab's calendar card (ADR-0047): today's events, or a calendar Nexus cannot reach.
+    status, _, today = call("GET", "/api/nexus-one/kalendarz/nastepne", headers=bearer)
+    check(
+        "calendar of today",
+        status == 200 and isinstance((today or {}).get("wydarzenia"), list)
+        or status in (502, 503) and (today or {}).get("kod") == "kalendarz_niedostepny",
+        f"HTTP {status} {today if status != 200 else ''}",
+    )
 
     # Incognito conversation (ADR-0043): created, then deleted at once.
     status, _, secret = call("POST", "/api/conversations", {"incognito": True}, bearer)
