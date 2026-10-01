@@ -313,6 +313,14 @@ def main():
                 status == 200 and len((handed or {}).get("files") or []) == 1,
                 f"HTTP {status} {sorted((handed or {}).keys())}",
             )
+        # Drive on this computer (WebDAV of the device): only the shape; the password is never printed.
+        status, _, access = call("POST", "/api/nexus-one/chmura/dostep", {}, bearer)
+        check(
+            "cloud drive access of the device",
+            status == 200 and {"webdav_url", "login", "haslo_aplikacji"} <= set(access or {})
+            or status == 402 and (access or {}).get("kod") == "wymagana_synchronizacja_chmury",
+            f"HTTP {status} keys={sorted(access or {})}",
+        )
         # File management of the Cloud panel: versions, rename, delete to the trash, the trash.
         status, _, versions = call("GET", "/api/cloud/wersje?" + urllib.parse.urlencode({"path": f"/{name}"}), headers=bearer)
         check("cloud versions", status == 200 and isinstance(versions, list), f"HTTP {status}")
