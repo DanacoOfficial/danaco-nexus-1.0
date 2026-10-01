@@ -4,6 +4,7 @@ import("//nexus/build/config/nexus_services.gni")
 buildflag_header("buildflags") {
   header = "buildflags.h"
   flags = [
+    "NEXUS_ISSUER=\"$nexus_issuer\"",
     "NEXUS_ACCOUNT_ORIGIN=\"$nexus_account_origin\"",
     "NEXUS_SYNC_URL=\"$nexus_sync_url\"",
     "NEXUS_BROWSER_CLIENT_ID=\"$nexus_browser_client_id\"",

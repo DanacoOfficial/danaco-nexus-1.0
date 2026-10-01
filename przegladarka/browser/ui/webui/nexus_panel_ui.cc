@@ -6,12 +6,14 @@
 #include <memory>
 #include <string>
 #include <utility>
+#include <vector>
 
 #include "base/functional/bind.h"
 #include "base/functional/callback_helpers.h"
 #include "base/strings/strcat.h"
 #include "base/strings/string_util.h"
 #include "chrome/browser/profiles/profile.h"
+#include "content/public/browser/cors_origin_pattern_setter.h"
 #include "content/public/browser/web_ui.h"
 #include "content/public/browser/web_ui_data_source.h"
 #include "content/public/browser/web_ui_message_handler.h"
@@ -22,6 +24,9 @@
 #include "nexus/services/service_endpoints.h"
 #include "nexus/webui/grit/nexus_webui_resources_map.h"
 #include "services/network/public/mojom/content_security_policy.mojom.h"
+#include "services/network/public/mojom/cors_origin_pattern.mojom.h"
+#include "url/gurl.h"
+#include "url/origin.h"
 
 namespace nexus {
 
@@ -68,13 +73,41 @@ class ShowUIHandler : public content::WebUIMessageHandler {
   }
 };
 
+// The Nexus API is a native-client API without CORS (Nexus contract
+// docs/integracje/nexus-one.md): pages of the browser reach it like an
+// extension with host permissions, without preflight requests.
+void AllowNexusApi(Profile* profile,
+                   std::string_view host,
+                   const ServiceEndpoints& endpoints) {
+  const url::Origin page =
+      url::Origin::Create(GURL(base::StrCat({"chrome://", host})));
+  if (!IsNexusWebUIAllowedToMakeNetworkRequests(page)) {
+    return;
+  }
+  std::vector<network::mojom::CorsOriginPatternPtr> allow;
+  for (const std::string& endpoint :
+       {endpoints.assistant_api, endpoints.cloud_api}) {
+    const GURL url(endpoint);
+    if (!url.is_valid()) {
+      continue;
+    }
+    allow.push_back(network::mojom::CorsOriginPattern::New(
+        std::string(url.GetScheme()), std::string(url.GetHost()),
+        static_cast<uint16_t>(url.EffectiveIntPort()),
+        network::mojom::CorsDomainMatchMode::kDisallowSubdomains,
+        network::mojom::CorsPortMatchMode::kAllowOnlySpecifiedPort,
+        network::mojom::CorsOriginAccessMatchPriority::kDefaultPriority));
+  }
+  content::CorsOriginPatternSetter::Set(profile, page, std::move(allow), {},
+                                        base::DoNothing());
+}
+
 }  // namespace
 
 base::DictValue ServiceConfig() {
   ServiceEndpoints endpoints = GetServiceEndpoints();
   base::DictValue config;
-  config.Set("accountOrigin", std::move(endpoints.account_origin));
-  config.Set("portalOrigin", std::move(endpoints.portal_origin));
+  config.Set("issuer", std::move(endpoints.issuer));
   config.Set("assistantApi", std::move(endpoints.assistant_api));
   config.Set("cloudApi", std::move(endpoints.cloud_api));
   return config;
@@ -93,6 +126,7 @@ void SetUpNexusPage(content::WebUI* web_ui,
   // Pages call only Nexus services (ADR-0043: no local model); Lit renders
   // through its Trusted Types policy (ADR-0026).
   const ServiceEndpoints endpoints = GetServiceEndpoints();
+  AllowNexusApi(profile, host, endpoints);
   source->OverrideContentSecurityPolicy(
       network::mojom::CSPDirectiveName::ConnectSrc,
       base::StrCat({"connect-src 'self' ",

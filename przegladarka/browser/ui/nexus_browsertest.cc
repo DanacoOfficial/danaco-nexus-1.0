@@ -8,9 +8,13 @@
 #include <algorithm>
 #include <string>
 
+#include "base/base64url.h"
+#include "base/command_line.h"
 #include "base/strings/strcat.h"
+#include "base/strings/string_number_conversions.h"
 #include "base/strings/utf_string_conversions.h"
 #include "base/test/run_until.h"
+#include "base/test/test_future.h"
 #include "chrome/app/chrome_command_ids.h"
 #include "chrome/browser/browser_process.h"
 #include "chrome/browser/extensions/chrome_test_extension_loader.h"
@@ -46,15 +50,21 @@
 #include "google_apis/gaia/gaia_urls.h"
 #include "google_apis/google_api_keys.h"
 #include "net/dns/mock_host_resolver.h"
+#include "net/base/url_util.h"
 #include "net/test/embedded_test_server/embedded_test_server.h"
+#include "net/test/embedded_test_server/http_request.h"
+#include "net/test/embedded_test_server/http_response.h"
 #include "nexus/app/grit/nexus_strings.h"
+#include "nexus/browser/account/nexus_oidc.h"
 #include "nexus/browser/collections/collections_store.h"
 #include "nexus/browser/profiles/profile_kind.h"
 #include "nexus/browser/protection/protection_prefs.h"
+#include "nexus/browser/ui/account/nexus_account_service.h"
 #include "nexus/browser/ui/layout/nexus_layout_prefs.h"
 #include "nexus/browser/ui/protection/nexus_protection.h"
 #include "nexus/browser/ui/views/nexus_module_rail.h"
 #include "nexus/services/buildflags.h"
+#include "nexus/services/service_endpoints.h"
 #include "ui/actions/actions.h"
 #include "ui/base/l10n/l10n_util.h"
 #include "ui/events/event.h"
@@ -453,8 +463,7 @@ IN_PROC_BROWSER_TEST_F(NexusBrowserTest, BridgeReportsServicesAndSignInState) {
   base::Value config = Send(panel, "getServiceConfig");
   ASSERT_TRUE(*config.GetDict().FindBool("ok"));
   const base::DictValue& value = *config.GetDict().FindDict("value");
-  EXPECT_EQ(*value.FindString("accountOrigin"),
-            BUILDFLAG(NEXUS_ACCOUNT_ORIGIN));
+  EXPECT_EQ(*value.FindString("issuer"), BUILDFLAG(NEXUS_ISSUER));
   EXPECT_EQ(*value.FindString("assistantApi"), BUILDFLAG(NEXUS_ASSISTANT_API));
   EXPECT_EQ(value.FindBool("signedIn"), false);
   base::ListValue audience;
@@ -560,6 +569,150 @@ IN_PROC_BROWSER_TEST_F(NexusBrowserTest, ProtectionBlocksListedHosts) {
                                                   false);
   EXPECT_TRUE(content::NavigateToURL(tab, blocked));
   NexusProtectionService::Get().SetListForTesting("");
+}
+
+// A Nexus OIDC provider and API for the account tests: codes become tokens,
+// refresh tokens rotate, and the API answers without CORS headers like the
+// real one (a native-client API).
+class NexusAccountBrowserTest : public NexusBrowserTest {
+ protected:
+  void SetUpOnMainThread() override {
+    NexusBrowserTest::SetUpOnMainThread();
+    issuer_.RegisterRequestHandler(base::BindRepeating(
+        &NexusAccountBrowserTest::Handle, base::Unretained(this)));
+    ASSERT_TRUE(issuer_.Start());
+    // Endpoints are read from the command line when used.
+    base::CommandLine::ForCurrentProcess()->AppendSwitchASCII(
+        kIssuerSwitch, Issuer());
+  }
+
+  std::string Issuer() {
+    std::string origin = issuer_.base_url().spec();
+    origin.pop_back();
+    return origin;
+  }
+
+  std::unique_ptr<net::test_server::HttpResponse> Handle(
+      const net::test_server::HttpRequest& request) {
+    auto response = std::make_unique<net::test_server::BasicHttpResponse>();
+    response->set_content_type("application/json");
+    if (request.relative_url == "/oauth/token") {
+      token_bodies_.push_back(request.content);
+      if (refuse_refresh_ &&
+          request.content.find("grant_type=refresh_token") !=
+              std::string::npos) {
+        response->set_code(net::HTTP_BAD_REQUEST);
+        response->set_content(R"({"error":"invalid_grant"})");
+        return response;
+      }
+      const std::string n = base::NumberToString(token_bodies_.size());
+      std::string claims;
+      base::Base64UrlEncode(
+          R"({"sub":"u-1","email":"ala@example.com","name":"Ala"})",
+          base::Base64UrlEncodePolicy::OMIT_PADDING, &claims);
+      response->set_content(base::StrCat(
+          {R"({"access_token":"at-)", n,
+           R"(","token_type":"Bearer","expires_in":900,"refresh_token":"rt-)",
+           n, R"(","id_token":"e30.)", claims, R"(.sig"})"}));
+      return response;
+    }
+    if (request.relative_url == "/api/ping") {
+      api_auth_ = request.headers.contains("Authorization")
+                      ? request.headers.at("Authorization")
+                      : "";
+      response->set_content(R"({"ok":true})");
+      return response;
+    }
+    // Authorize and callback pages.
+    response->set_content_type("text/html");
+    response->set_content("<title>Nexus</title>");
+    return response;
+  }
+
+  std::optional<std::string> Token(const char* resource,
+                                   const std::string& rejected = "") {
+    base::test::TestFuture<std::optional<std::string>> token;
+    NexusAccountService::Get(browser()->GetProfile())
+        .GetAccessToken(resource, rejected, token.GetCallback());
+    return token.Get();
+  }
+
+  net::EmbeddedTestServer issuer_;
+  std::vector<std::string> token_bodies_;
+  bool refuse_refresh_ = false;
+  std::string api_auth_;
+};
+
+IN_PROC_BROWSER_TEST_F(NexusAccountBrowserTest, SignsInWithTheNexusAccount) {
+  NexusAccountService& account =
+      NexusAccountService::Get(browser()->GetProfile());
+  ASSERT_FALSE(account.IsSignedIn());
+  EXPECT_EQ(Token(kNexusApiResource), std::nullopt);
+
+  account.StartSignIn(browser());
+  content::WebContents* tab =
+      browser()->tab_strip_model()->GetActiveWebContents();
+  ASSERT_TRUE(content::WaitForLoadStop(tab));
+  const GURL authorize = tab->GetLastCommittedURL();
+  EXPECT_EQ(authorize.path(), "/oauth/authorize");
+  std::string state;
+  ASSERT_TRUE(net::GetValueForKeyInQuery(authorize, "state", &state));
+  std::string client;
+  ASSERT_TRUE(net::GetValueForKeyInQuery(authorize, "client_id", &client));
+  EXPECT_EQ(client, kNexusClientId);
+
+  // A callback with a foreign state is not ours.
+  ASSERT_TRUE(ui_test_utils::NavigateToURL(
+      browser(), GURL(base::StrCat({Issuer(),
+                                    "/oauth/nexus-one/callback?code=x&state=no"}))));
+  EXPECT_TRUE(token_bodies_.empty());
+  ASSERT_TRUE(ui_test_utils::NavigateToURL(
+      browser(),
+      GURL(base::StrCat({Issuer(), "/oauth/nexus-one/callback?code=c-1&state=",
+                         state}))));
+  ASSERT_TRUE(base::test::RunUntil([&] { return account.IsSignedIn(); }));
+  EXPECT_EQ(account.Email(), "ala@example.com");
+  EXPECT_EQ(account.Name(), "Ala");
+  ASSERT_EQ(token_bodies_.size(), 1u);
+  EXPECT_NE(token_bodies_[0].find("grant_type=authorization_code&code=c-1"),
+            std::string::npos);
+  EXPECT_NE(token_bodies_[0].find("code_verifier="), std::string::npos);
+
+  // The exchanged token serves the Nexus API until a service refuses it.
+  EXPECT_EQ(Token(kNexusApiResource), "at-1");
+  EXPECT_EQ(Token(kNexusApiResource, "other"), "at-1");
+  EXPECT_EQ(token_bodies_.size(), 1u);
+  EXPECT_EQ(Token(kNexusApiResource, "at-1"), "at-2");
+  EXPECT_NE(token_bodies_[1].find("refresh_token=rt-1"), std::string::npos);
+  EXPECT_NE(token_bodies_[1].find("resource=nexus-api"), std::string::npos);
+  // Each resource has its own token; the rotated refresh token is used.
+  EXPECT_EQ(Token(kNexusSyncResource), "at-3");
+  EXPECT_NE(token_bodies_[2].find("refresh_token=rt-2"), std::string::npos);
+
+  // A refused refresh token signs the account out.
+  refuse_refresh_ = true;
+  EXPECT_EQ(Token(kNexusApiResource, "at-2"), std::nullopt);
+  EXPECT_FALSE(account.IsSignedIn());
+  EXPECT_EQ(account.Email(), "");
+}
+
+IN_PROC_BROWSER_TEST_F(NexusAccountBrowserTest,
+                       NexusPagesReachTheNexusApiWithoutCors) {
+  ASSERT_TRUE(ui_test_utils::NavigateToURL(browser(),
+                                           GURL("chrome://nexus-newtab/")));
+  content::WebContents* tab =
+      browser()->tab_strip_model()->GetActiveWebContents();
+  // An Authorization header would need a preflight the Nexus API does not
+  // answer; the browser's CORS access list lets the page through.
+  EXPECT_EQ(content::EvalJs(
+                tab, content::JsReplace(
+                         "fetch($1 + '/api/ping', {method: 'POST', headers: "
+                         "{authorization: 'Bearer t', 'content-type': "
+                         "'application/json'}, body: '{}'}).then(r => r.json())"
+                         ".then(j => j.ok)",
+                         Issuer())),
+            true);
+  EXPECT_EQ(api_auth_, "Bearer t");
 }
 
 }  // namespace

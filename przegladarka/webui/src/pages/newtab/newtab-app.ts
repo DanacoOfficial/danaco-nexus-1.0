@@ -9,19 +9,32 @@ import type {
   TopSite,
   Workspace,
 } from '../../browser-bridge.js';
-import { language, t, type StringKey } from '../../i18n.js';
+import { formatBytes, language, t, type StringKey } from '../../i18n.js';
 import { renderMarkdown } from '../../markdown.js';
 import { defineElement, pageBridge } from '../../page.js';
 import { NexusChat } from '../../nexus-chat.js';
+import { NexusCloud, saveBlob, type CloudEntry } from '../../nexus-cloud.js';
 import { authorizedFetch } from '../../services.js';
 
-type Mode = 'ask' | 'web';
+type Mode = 'ask' | 'web' | 'files';
 
 interface Turn {
   role: 'user' | 'assistant';
   text: string;
   status: 'streaming' | 'done' | 'stopped' | 'failed';
 }
+
+const MODE_LABELS: Record<Mode, StringKey> = {
+  ask: 'newtabModeAsk',
+  web: 'newtabSearch',
+  files: 'newtabModeFiles',
+};
+
+const PLACEHOLDERS: Record<Mode, StringKey> = {
+  ask: 'newtabAskPlaceholder',
+  web: 'newtabWebPlaceholder',
+  files: 'newtabFilesPlaceholder',
+};
 
 const SUGGESTIONS: StringKey[] = [
   'newtabSuggestPlan',
@@ -69,6 +82,8 @@ export class NexusNewTabApp extends LitElement {
     sites: { state: true },
     workspaces: { state: true },
     collections: { state: true },
+    files: { state: true },
+    recent: { state: true },
   };
 
   declare mode: Mode;
@@ -81,10 +96,15 @@ export class NexusNewTabApp extends LitElement {
   declare sites: TopSite[] | undefined;
   declare workspaces: Workspace[] | undefined;
   declare collections: Collection[] | undefined;
+  /** Results of the "Search files" mode. */
+  declare files: CloudEntry[] | undefined;
+  /** Recently changed files of the account's Nexus Cloud. */
+  declare recent: CloudEntry[] | undefined;
 
   bridge: BrowserBridge = pageBridge();
   fetchImpl: typeof fetch = globalThis.fetch.bind(globalThis);
   now: () => Date = () => new Date();
+  saveFile = saveBlob;
   private chat: NexusChat | undefined;
   private controller: AbortController | undefined;
 
@@ -123,6 +143,43 @@ export class NexusNewTabApp extends LitElement {
     this.sites = sites.status === 'fulfilled' ? sites.value : [];
     this.workspaces = workspaces.status === 'fulfilled' ? workspaces.value : [];
     this.collections = collections.status === 'fulfilled' ? collections.value : [];
+    if (this.config?.signedIn) {
+      this.recent = await this.cloud()
+        .recent(4)
+        .catch(() => []);
+    }
+  }
+
+  private cloud(): NexusCloud {
+    return new NexusCloud(
+      authorizedFetch(this.bridge, 'cloud', this.fetchImpl),
+      this.config!.cloudApi,
+    );
+  }
+
+  /** Searches the account's Cloud files by name ("Search files" mode, ADR-0042). */
+  async searchFiles(text: string) {
+    this.error = undefined;
+    this.plansUrl = undefined;
+    try {
+      this.files = await this.cloud().search(text);
+    } catch (error) {
+      this.files = undefined;
+      this.error = errorKey(error);
+      this.plansUrl = purchaseUrl(error);
+    }
+  }
+
+  async openFile(entry: CloudEntry) {
+    if (entry.type === 'folder') {
+      await this.bridge.openUrl(`${this.config!.issuer}/m/cloud`);
+      return;
+    }
+    try {
+      this.saveFile(await this.cloud().download(entry.path), entry.name);
+    } catch (error) {
+      this.error = errorKey(error);
+    }
   }
 
   private get streaming() {
@@ -155,6 +212,10 @@ export class NexusNewTabApp extends LitElement {
     }
     if (!this.config?.signedIn) {
       this.error = 'signedOut';
+      return;
+    }
+    if (this.mode === 'files') {
+      await this.searchFiles(text);
       return;
     }
     this.draft = '';
@@ -217,6 +278,7 @@ export class NexusNewTabApp extends LitElement {
     const modes: [Mode, StringKey][] = [
       ['ask', 'newtabModeAsk'],
       ['web', 'newtabSearch'],
+      ['files', 'newtabModeFiles'],
     ];
     return html`<div class="composer__modes" role="group" aria-label=${t('newtabModes')}>
       ${modes.map(
@@ -302,8 +364,8 @@ export class NexusNewTabApp extends LitElement {
         <textarea
           class="composer__input"
           rows="1"
-          aria-label=${ask ? t('newtabModeAsk') : t('newtabSearch')}
-          placeholder=${ask ? t('newtabAskPlaceholder') : t('newtabWebPlaceholder')}
+          aria-label=${t(MODE_LABELS[this.mode])}
+          placeholder=${t(PLACEHOLDERS[this.mode])}
           .value=${this.draft}
           @input=${(e: Event) => (this.draft = (e.target as HTMLTextAreaElement).value)}
           @keydown=${(e: KeyboardEvent) => this.onKeydown(e)}
@@ -323,6 +385,7 @@ export class NexusNewTabApp extends LitElement {
               </button>`
         }
       </div>
+      ${this.mode === 'files' ? this.renderFiles(this.files) : nothing}
       ${
         ask
           ? html`<div class="composer__chips" role="group" aria-label=${t('newtabSuggestions')}>
@@ -336,6 +399,23 @@ export class NexusNewTabApp extends LitElement {
           : nothing
       }
     </form>`;
+  }
+
+  private renderFiles(files: CloudEntry[] | undefined) {
+    if (!files) return nothing;
+    if (!files.length) return html`<p class="composer__empty">${t('cloudNoResults')}</p>`;
+    return html`<ul class="files" aria-label=${t('newtabModeFiles')}>
+      ${files.map(
+        (entry) =>
+          html`<li>
+            <button type="button" class="files__row" @click=${() => void this.openFile(entry)}>
+              <span aria-hidden="true">${entry.type === 'folder' ? '📁' : '📄'}</span>
+              <span class="files__name">${entry.name}</span>
+              <small>${entry.path}</small>
+            </button>
+          </li>`,
+      )}
+    </ul>`;
   }
 
   private renderSites() {
@@ -356,8 +436,30 @@ export class NexusNewTabApp extends LitElement {
   private renderCards() {
     const collections = (this.collections ?? []).filter((c) => c.items.length).slice(0, 3);
     const workspaces = (this.workspaces ?? []).slice(0, 3);
-    if (!collections.length && !workspaces.length) return nothing;
+    const recent = this.recent ?? [];
+    if (!collections.length && !workspaces.length && !recent.length) return nothing;
     return html`<div class="cards">
+      ${
+        recent.length
+          ? html`<section class="card" aria-labelledby="newtab-recent">
+              <h2 class="card__title" id="newtab-recent">${t('newtabRecentFiles')}</h2>
+              ${recent.map(
+                (entry) =>
+                  html`<button
+                    class="card__row card__row--action"
+                    @click=${() => void this.openFile(entry)}
+                  >
+                    <span class="card__badge" aria-hidden="true">📄</span>
+                    <span
+                      >${entry.name}<small
+                        >${entry.size === null ? '' : formatBytes(entry.size)}</small
+                      ></span
+                    >
+                  </button>`,
+              )}
+            </section>`
+          : nothing
+      }
       ${
         collections.length
           ? html`<section class="card" aria-labelledby="newtab-collections">

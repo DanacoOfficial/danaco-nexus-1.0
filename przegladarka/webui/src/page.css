@@ -30,6 +30,22 @@ body {
   color: var(--nx-color-fg-muted);
 }
 
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.875rem;
+}
+
+.field input {
+  padding: 6px 8px;
+  border: 1px solid var(--nx-color-border-default);
+  border-radius: var(--nx-radius-md);
+  background: var(--nx-color-bg-surface);
+  color: var(--nx-color-fg-default);
+  font: inherit;
+}
+
 .panel__actions {
   display: flex;
   flex-wrap: wrap;
@@ -79,7 +95,7 @@ body {
 .markdown pre {
   overflow-x: auto;
   padding: 8px;
-  border-radius: var(--nx-radius-md, 8px);
+  border-radius: var(--nx-radius-md);
   background: var(--nx-color-bg-surface-sunken);
 }
 

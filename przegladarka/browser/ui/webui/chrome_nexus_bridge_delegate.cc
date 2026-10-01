@@ -16,7 +16,6 @@
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/search_engines/template_url_service_factory.h"
 #include "chrome/browser/shell_integration.h"
-#include "chrome/browser/signin/identity_manager_factory.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
 #include "chrome/browser/ui/navigator/browser_navigator.h"
 #include "chrome/browser/ui/navigator/browser_navigator_params.h"
@@ -32,10 +31,6 @@
 #include "components/prefs/pref_service.h"
 #include "components/search_engines/template_url.h"
 #include "components/search_engines/template_url_service.h"
-#include "components/signin/public/base/oauth_consumer_id.h"
-#include "components/signin/public/identity_manager/access_token_info.h"
-#include "components/signin/public/identity_manager/identity_manager.h"
-#include "components/signin/public/identity_manager/primary_account_access_token_fetcher.h"
 #include "components/tabs/public/tab_interface.h"
 #include "content/public/browser/download_manager.h"
 #include "content/public/browser/page_navigator.h"
@@ -43,9 +38,9 @@
 #include "content/public/browser/web_contents.h"
 #include "content/public/browser/web_ui.h"
 #include "content/public/common/isolated_world_ids.h"
-#include "google_apis/gaia/google_service_auth_error.h"
+#include "nexus/browser/account/nexus_oidc.h"
+#include "nexus/browser/ui/account/nexus_account_service.h"
 #include "nexus/browser/ui/protection/nexus_protection.h"
-#include "nexus/browser/ui/signin/nexus_signin.h"
 
 namespace nexus {
 
@@ -68,41 +63,25 @@ ChromeNexusBridgeDelegate::ChromeNexusBridgeDelegate(content::WebUI* web_ui)
 ChromeNexusBridgeDelegate::~ChromeNexusBridgeDelegate() = default;
 
 bool ChromeNexusBridgeDelegate::IsSignedIn() {
-  return IdentityManagerFactory::GetForProfile(profile_)->HasPrimaryAccount(
-      signin::ConsentLevel::kSignin);
+  return NexusAccountService::Get(profile_).IsSignedIn();
 }
 
-void ChromeNexusBridgeDelegate::GetAccessToken(const std::string& scope,
-                                               TokenCallback callback) {
-  signin::IdentityManager* identity =
-      IdentityManagerFactory::GetForProfile(profile_);
-  if (!identity->HasPrimaryAccount(signin::ConsentLevel::kSignin)) {
+std::string ChromeNexusBridgeDelegate::AccountEmail() {
+  return NexusAccountService::Get(profile_).Email();
+}
+
+void ChromeNexusBridgeDelegate::GetAccessToken(
+    const std::string& scope,
+    const std::string& rejected_token,
+    TokenCallback callback) {
+  // The assistant and Cloud are both the Nexus API (ADR-0043); the token's
+  // scopes cover them.
+  if (scope != "nexus.assistant" && scope != "nexus.cloud") {
     std::move(callback).Run(std::nullopt);
     return;
   }
-  signin::OAuthConsumerId consumer;
-  if (scope == "nexus.assistant") {
-    consumer = signin::OAuthConsumerId::kNexusAssistant;
-  } else if (scope == "nexus.cloud") {
-    consumer = signin::OAuthConsumerId::kNexusCloud;
-  } else {
-    std::move(callback).Run(std::nullopt);
-    return;
-  }
-  auto fetcher = std::make_unique<signin::PrimaryAccountAccessTokenFetcher>(
-      consumer, identity,
-      base::BindOnce(
-          [](TokenCallback callback, GoogleServiceAuthError error,
-             signin::AccessTokenInfo info) {
-            std::move(callback).Run(error.state() ==
-                                            GoogleServiceAuthError::NONE
-                                        ? std::optional<std::string>(info.token)
-                                        : std::nullopt);
-          },
-          std::move(callback)),
-      signin::PrimaryAccountAccessTokenFetcher::Mode::kImmediate,
-      signin::ConsentLevel::kSignin);
-  fetchers_.push_back(std::move(fetcher));
+  NexusAccountService::Get(profile_).GetAccessToken(
+      kNexusApiResource, rejected_token, std::move(callback));
 }
 
 void ChromeNexusBridgeDelegate::GetActivePageContent(PageCallback callback) {
@@ -148,8 +127,12 @@ void ChromeNexusBridgeDelegate::OpenUrl(const GURL& url) {
 void ChromeNexusBridgeDelegate::StartSignIn() {
   if (BrowserWindowInterface* browser =
           webui::GetBrowserWindowInterface(web_ui_->GetWebContents())) {
-    StartNexusSignin(browser);
+    NexusAccountService::Get(profile_).StartSignIn(browser);
   }
+}
+
+void ChromeNexusBridgeDelegate::SignOut() {
+  NexusAccountService::Get(profile_).SignOut();
 }
 
 CollectionsStore& ChromeNexusBridgeDelegate::Collections() {

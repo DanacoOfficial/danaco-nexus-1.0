@@ -18,11 +18,11 @@ import {
 import { setPageBridge } from '../src/page.js';
 
 export const CONFIG: ServiceConfig = {
-  accountOrigin: 'https://account.nexus.test',
-  portalOrigin: 'https://my.nexus.test',
-  assistantApi: 'https://assistant.nexus.test',
-  cloudApi: 'https://cloud.nexus.test',
+  issuer: 'https://nexus.test',
+  assistantApi: 'https://nexus.test',
+  cloudApi: 'https://nexus.test',
   signedIn: true,
+  accountEmail: 'ala@nexus.test',
 };
 
 export const PAGE: PageContent = {
@@ -43,13 +43,22 @@ export class FakeBridge implements BrowserBridge {
   signIns = 0;
 
   getServiceConfig = vi.fn(async () => this.config);
-  getAccessToken = vi.fn(async (audience: string) => `${audience}-token-${++this.tokens}`);
+  private issued: Record<string, number> = {};
+  /** Tokens are numbered per service, so one page's requests do not shift another's. */
+  getAccessToken = vi.fn(async (audience: string) => {
+    this.tokens += 1;
+    this.issued[audience] = (this.issued[audience] ?? 0) + 1;
+    return `${audience}-token-${this.issued[audience]}`;
+  });
   getActivePageContent = vi.fn(async () => this.page);
   openUrl = vi.fn(async (url: string) => {
     this.opened.push(url);
   });
   startSignIn = vi.fn(async () => {
     this.signIns += 1;
+  });
+  signOut = vi.fn(async () => {
+    this.config = { ...this.config, signedIn: false, accountEmail: '' };
   });
   listCollections = vi.fn(async () => {
     if (this.failCollections) throw new Error('storage');

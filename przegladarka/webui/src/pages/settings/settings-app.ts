@@ -57,6 +57,11 @@ export class NexusSettingsApp extends LitElement {
     }
   }
 
+  async signOut() {
+    await this.bridge.signOut();
+    this.config = await this.bridge.getServiceConfig();
+  }
+
   protected override render() {
     if (this.failed) {
       return html`<nx-alert tone="danger" heading=${t('errorTitle')}>
@@ -72,11 +77,16 @@ export class NexusSettingsApp extends LitElement {
         <h2 class="panel__title" id="settings-account">${t('welcomeAccount')}</h2>
         ${
           this.config.signedIn
-            ? html`<p>${t('welcomeSignedIn')}</p>
-                <nx-button
-                  @click=${() => void this.bridge.openUrl(`${this.config!.portalOrigin}/account/`)}
-                  >${t('settingsManageAccount')}</nx-button
-                >`
+            ? html`<p>${t('settingsSignedInAs', this.config.accountEmail)}</p>
+                <div class="panel__actions">
+                  <nx-button
+                    @click=${() => void this.bridge.openUrl(`${this.config!.issuer}/portal/konto`)}
+                    >${t('settingsManageAccount')}</nx-button
+                  >
+                  <nx-button variant="ghost" @click=${() => void this.signOut()}
+                    >${t('settingsSignOut')}</nx-button
+                  >
+                </div>`
             : html`<p class="panel__muted">${t('welcomeAccountHint')}</p>
                 <nx-button variant="primary" @click=${() => void this.bridge.startSignIn()}
                   >${t('signIn')}</nx-button

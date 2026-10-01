@@ -58,12 +58,12 @@ describe('assistant panel', () => {
     await settle(element);
     expect(textOf(element)).toContain('Where should we go?');
     expect(element.querySelector('strong')?.textContent).toBe('Kraków');
-    expect(requests[0]!.url).toBe('https://assistant.nexus.test/api/conversations');
+    expect(requests[0]!.url).toBe('https://nexus.test/api/conversations');
     expect(requests[0]!.headers.get('authorization')).toBe('Bearer assistant-token-1');
     expect(requests[1]!.body).toEqual({ text: 'Where should we go?' });
     element.draft = 'And in winter?';
     await element.send();
-    expect(requests[3]!.url).toBe('https://assistant.nexus.test/api/conversations/c-1/messages');
+    expect(requests[3]!.url).toBe('https://nexus.test/api/conversations/c-1/messages');
     expect(requests[3]!.body).toEqual({ text: 'And in winter?' });
     await element.send();
     expect(requests).toHaveLength(5);

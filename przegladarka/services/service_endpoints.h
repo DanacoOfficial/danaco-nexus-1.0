@@ -17,6 +17,7 @@ namespace nexus {
 
 // Switches that replace the built-in endpoints for development and end-to-end
 // tests against a local stack (ADR-0034). Each takes an origin or URL.
+inline constexpr char kIssuerSwitch[] = "nexus-issuer";
 inline constexpr char kAccountOriginSwitch[] = "nexus-account-origin";
 inline constexpr char kSyncUrlSwitch[] = "nexus-sync-url";
 inline constexpr char kPortalOriginSwitch[] = "nexus-portal-origin";
@@ -26,6 +27,9 @@ inline constexpr char kProtectionListUrlSwitch[] = "nexus-protection-list-url";
 
 // Endpoints of the Nexus services the browser talks to.
 struct NEXUS_SERVICES_EXPORT ServiceEndpoints {
+  // Danaco Nexus OIDC provider; --nexus-issuer also moves the Nexus API
+  // (assistant_api, cloud_api) unless their own switches are given.
+  std::string issuer;
   std::string account_origin;
   std::string sync_url;
   std::string portal_origin;

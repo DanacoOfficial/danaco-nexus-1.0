@@ -456,6 +456,78 @@
       <message name="IDS_NEXUS_NOTES_SAVE" desc="Button that saves a note.">
         Save note
       </message>
+      <message name="IDS_NEXUS_CLOUD_SEARCH" desc="Field that searches the user&#x27;s Nexus Cloud files by name.">
+        Search files
+      </message>
+      <message name="IDS_NEXUS_CLOUD_NO_RESULTS" desc="Shown when no Cloud file matches the search.">
+        No files match
+      </message>
+      <message name="IDS_NEXUS_CLOUD_USED" desc="Storage use without a plan limit; $1 is the used amount.">
+        <ph name="VALUE_1">$1<ex>example</ex></ph> used
+      </message>
+      <message name="IDS_NEXUS_CLOUD_DOWNLOAD" desc="Button that downloads a Cloud file to the computer.">
+        Download
+      </message>
+      <message name="IDS_NEXUS_CLOUD_SHARE" desc="Button that shares a Cloud file or folder with a link.">
+        Share
+      </message>
+      <message name="IDS_NEXUS_CLOUD_SHARE_TITLE" desc="Heading of the sharing dialog; $1 is the file or folder name.">
+        Share “<ph name="VALUE_1">$1<ex>example</ex></ph>”
+      </message>
+      <message name="IDS_NEXUS_CLOUD_SHARE_HINT" desc="Explains links in the sharing dialog.">
+        Anyone with the link can open it, also without a Nexus account.
+      </message>
+      <message name="IDS_NEXUS_CLOUD_SHARE_EDIT" desc="Option of a new link that lets people with the link edit and add files.">
+        People with the link can edit
+      </message>
+      <message name="IDS_NEXUS_CLOUD_SHARE_PASSWORD" desc="Optional password of a new link.">
+        Password (optional)
+      </message>
+      <message name="IDS_NEXUS_CLOUD_SHARE_EXPIRES" desc="Optional expiry date of a new link.">
+        Expires on (optional)
+      </message>
+      <message name="IDS_NEXUS_CLOUD_SHARE_CREATE" desc="Button that creates a new link.">
+        Create link
+      </message>
+      <message name="IDS_NEXUS_CLOUD_SHARE_COPY" desc="Button that copies a link.">
+        Copy link
+      </message>
+      <message name="IDS_NEXUS_CLOUD_SHARE_COPIED" desc="Confirms that a link was copied.">
+        Link copied
+      </message>
+      <message name="IDS_NEXUS_CLOUD_SHARE_REMOVE" desc="Button that turns a link off.">
+        Remove link
+      </message>
+      <message name="IDS_NEXUS_CLOUD_SHARE_NONE" desc="Shown when a file has no links yet.">
+        No links yet
+      </message>
+      <message name="IDS_NEXUS_CLOUD_SHARE_CAN_EDIT" desc="Label of a link that allows editing.">
+        Can edit
+      </message>
+      <message name="IDS_NEXUS_CLOUD_SHARE_CAN_VIEW" desc="Label of a read-only link.">
+        Can view
+      </message>
+      <message name="IDS_NEXUS_CLOUD_SHARE_PROTECTED" desc="Label of a link with a password.">
+        Password
+      </message>
+      <message name="IDS_NEXUS_CLOUD_CLOSE" desc="Button that closes a dialog.">
+        Close
+      </message>
+      <message name="IDS_NEXUS_NEWTAB_MODE_FILES" desc="Mode of the new tab field that searches the user&#x27;s Nexus Cloud files.">
+        Search files
+      </message>
+      <message name="IDS_NEXUS_NEWTAB_FILES_PLACEHOLDER" desc="Hint in the new tab field when it searches Cloud files.">
+        File or folder name
+      </message>
+      <message name="IDS_NEXUS_NEWTAB_RECENT_FILES" desc="Heading of the card with recently changed Cloud files on the new tab page.">
+        Recent in Cloud
+      </message>
+      <message name="IDS_NEXUS_SETTINGS_SIGN_OUT" desc="Button that signs the Nexus account out of the browser.">
+        Sign out
+      </message>
+      <message name="IDS_NEXUS_SETTINGS_SIGNED_IN_AS" desc="Shows the signed-in Nexus account; $1 is its e-mail.">
+        Signed in as <ph name="VALUE_1">$1<ex>example</ex></ph>
+      </message>
     </messages>
   </release>
 </grit>

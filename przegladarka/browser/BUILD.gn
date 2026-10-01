@@ -3,6 +3,10 @@
 # patches/010-build-hooks.patch).
 source_set("browser") {
   sources = [
+    "account/nexus_account_prefs.cc",
+    "account/nexus_account_prefs.h",
+    "account/nexus_oidc.cc",
+    "account/nexus_oidc.h",
     "collections/collections_store.cc",
     "collections/collections_store.h",
     "profiles/family_navigation_throttle.cc",
@@ -62,6 +66,7 @@ source_set("sync_integration_tests") {
 source_set("unit_tests") {
   testonly = true
   sources = [
+    "account/nexus_oidc_unittest.cc",
     "collections/collections_store_unittest.cc",
     "profiles/profile_kind_unittest.cc",
     "protection/threat_list_unittest.cc",

@@ -21,13 +21,9 @@ namespace content {
 class WebUI;
 }
 
-namespace signin {
-class PrimaryAccountAccessTokenFetcher;
-}
-
 namespace nexus {
 
-// NexusBridgeDelegate over the profile's identity, the window hosting the
+// NexusBridgeDelegate over the profile's Nexus account, the window hosting the
 // page and the profile's collections.
 class ChromeNexusBridgeDelegate : public NexusBridgeDelegate {
  public:
@@ -39,11 +35,14 @@ class ChromeNexusBridgeDelegate : public NexusBridgeDelegate {
 
   // NexusBridgeDelegate:
   bool IsSignedIn() override;
+  std::string AccountEmail() override;
   void GetAccessToken(const std::string& scope,
+                      const std::string& rejected_token,
                       TokenCallback callback) override;
   void GetActivePageContent(PageCallback callback) override;
   void OpenUrl(const GURL& url) override;
   void StartSignIn() override;
+  void SignOut() override;
   CollectionsStore& Collections() override;
   PrefService& Prefs() override;
   WorkspacesStore& Workspaces() override;
@@ -74,8 +73,6 @@ class ChromeNexusBridgeDelegate : public NexusBridgeDelegate {
   raw_ptr<Profile> profile_;
   CollectionsStore collections_;
   WorkspacesStore workspaces_;
-  std::vector<std::unique_ptr<signin::PrimaryAccountAccessTokenFetcher>>
-      fetchers_;
   base::WeakPtrFactory<ChromeNexusBridgeDelegate> weak_factory_{this};
 };
 

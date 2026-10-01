@@ -1,0 +1,169 @@
+import { nexusError } from './nexus-chat.js';
+
+/** A file or folder of the user's Nexus Cloud (`/api/cloud/*`, Nexus contract §3). */
+export interface CloudEntry {
+  path: string;
+  name: string;
+  type: 'file' | 'folder';
+  size: number | null;
+  modified: string | null;
+  mime: string | null;
+  shared_link: boolean;
+}
+
+export interface CloudListing {
+  path: string;
+  entries: CloudEntry[];
+}
+
+/** Storage of the account in bytes; `available` is null without a plan limit. */
+export interface CloudQuota {
+  used: number | null;
+  available: number | null;
+}
+
+/** A public link to a file or folder (external sharing, ADR-0041). */
+export interface CloudShare {
+  id: string;
+  url: string;
+  expires: string | null;
+  has_password: boolean;
+  permissions: number;
+}
+
+export interface NewShare {
+  path: string;
+  allowEdit: boolean;
+  password?: string;
+  /** ISO date (YYYY-MM-DD). */
+  expires?: string;
+}
+
+/** Nextcloud permission bits above read: a link with any of them lets people change files. */
+const READ_ONLY = 1;
+
+export function canEdit(share: CloudShare): boolean {
+  return (share.permissions & ~READ_ONLY) !== 0;
+}
+
+/** Nexus accepts up to 100 MB in one request; larger files go in chunks like the Nexus app. */
+export const CHUNK_SIZE = 10 * 1024 * 1024;
+
+export function joinPath(folder: string, name: string): string {
+  return `${folder.replace(/\/+$/, '')}/${name}`.replace(/^\/*/, '/');
+}
+
+export function parentPath(path: string): string {
+  const parts = path.split('/').filter(Boolean);
+  parts.pop();
+  return `/${parts.join('/')}`;
+}
+
+/** Saves `blob` on the computer as a download named `name`. */
+export function saveBlob(blob: Blob, name: string): void {
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = name;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 10_000);
+}
+
+/** Client of the Nexus file API over a fetch that adds the account's token. */
+export class NexusCloud {
+  constructor(
+    private readonly fetchImpl: typeof fetch,
+    private readonly api: string,
+  ) {}
+
+  list(path: string) {
+    return this.json<CloudListing>('GET', `/api/cloud/lista?${new URLSearchParams({ path })}`);
+  }
+
+  quota() {
+    return this.json<CloudQuota>('GET', '/api/cloud/miejsce');
+  }
+
+  search(q: string) {
+    return this.json<CloudEntry[]>('GET', `/api/cloud/szukaj?${new URLSearchParams({ q })}`);
+  }
+
+  /** Recently changed files, newest first (the root folder and its search index have no other order). */
+  async recent(limit: number): Promise<CloudEntry[]> {
+    const { entries } = await this.list('/');
+    return entries
+      .filter((entry) => entry.type === 'file' && entry.modified)
+      .sort((a, b) => b.modified!.localeCompare(a.modified!))
+      .slice(0, limit);
+  }
+
+  async download(path: string): Promise<Blob> {
+    const response = await this.send('GET', `/api/cloud/pobierz?${new URLSearchParams({ path })}`);
+    return response.blob();
+  }
+
+  shares(path: string) {
+    return this.json<CloudShare[]>(
+      'GET',
+      `/api/cloud/udostepnienia?${new URLSearchParams({ path })}`,
+    );
+  }
+
+  createShare(share: NewShare) {
+    return this.json<CloudShare>('POST', '/api/cloud/udostepnienia', {
+      path: share.path,
+      allow_upload: share.allowEdit,
+      ...(share.password ? { password: share.password } : {}),
+      ...(share.expires ? { expires: share.expires } : {}),
+    });
+  }
+
+  async deleteShare(id: string): Promise<void> {
+    await this.send('DELETE', `/api/cloud/udostepnienia/${encodeURIComponent(id)}`);
+  }
+
+  /** Uploads `file` as `target`: one request when small, in chunks otherwise. */
+  async upload(file: File, target: string, chunkSize = CHUNK_SIZE): Promise<void> {
+    const query = new URLSearchParams({ path: target });
+    if (file.size <= chunkSize) {
+      await this.send('PUT', `/api/cloud/plik?${query}`, file);
+      return;
+    }
+    const { upload_id: id } = await this.json<{ upload_id: string }>(
+      'POST',
+      '/api/cloud/przesylanie',
+      {
+        path: target,
+      },
+    );
+    const base = `/api/cloud/przesylanie/${encodeURIComponent(id)}`;
+    try {
+      for (let start = 0, part = 1; start < file.size; start += chunkSize, part += 1) {
+        await this.send('PUT', `${base}/${part}?${query}`, file.slice(start, start + chunkSize));
+      }
+      await this.send('POST', `${base}/zakoncz`, {
+        path: target,
+        size: file.size,
+        mtime: Math.floor(file.lastModified / 1000),
+      });
+    } catch (error) {
+      await this.send('DELETE', base).catch(() => undefined);
+      throw error;
+    }
+  }
+
+  private async json<T>(method: string, path: string, body?: unknown): Promise<T> {
+    return (await (await this.send(method, path, body)).json()) as T;
+  }
+
+  private async send(method: string, path: string, body?: unknown): Promise<Response> {
+    const isBlob = body instanceof Blob;
+    const response = await this.fetchImpl(`${this.api}${path}`, {
+      method,
+      headers: body === undefined || isBlob ? {} : { 'content-type': 'application/json' },
+      body: body === undefined ? undefined : isBlob ? body : JSON.stringify(body),
+    });
+    if (!response.ok) throw await nexusError(response);
+    return response;
+  }
+}

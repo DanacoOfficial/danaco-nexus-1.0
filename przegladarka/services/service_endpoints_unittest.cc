@@ -13,6 +13,7 @@ namespace {
 TEST(ServiceEndpointsTest, BuiltInWithoutSwitches) {
   const ServiceEndpoints endpoints =
       ServiceEndpointsFor(base::CommandLine(base::CommandLine::NO_PROGRAM));
+  EXPECT_EQ(endpoints.issuer, BUILDFLAG(NEXUS_ISSUER));
   EXPECT_EQ(endpoints.account_origin, BUILDFLAG(NEXUS_ACCOUNT_ORIGIN));
   EXPECT_EQ(endpoints.sync_url, BUILDFLAG(NEXUS_SYNC_URL));
   EXPECT_EQ(endpoints.portal_origin, BUILDFLAG(NEXUS_PORTAL_ORIGIN));
@@ -20,6 +21,20 @@ TEST(ServiceEndpointsTest, BuiltInWithoutSwitches) {
   EXPECT_EQ(endpoints.cloud_api, BUILDFLAG(NEXUS_CLOUD_API));
   EXPECT_EQ(endpoints.protection_list_url,
             ProtectionListUrlFor(BUILDFLAG(NEXUS_UPDATE_CHECK_URL)));
+}
+
+TEST(ServiceEndpointsTest, IssuerMovesTheNexusApi) {
+  base::CommandLine command_line(base::CommandLine::NO_PROGRAM);
+  command_line.AppendSwitchASCII(kIssuerSwitch, "https://test.nexus.example/");
+  ServiceEndpoints endpoints = ServiceEndpointsFor(command_line);
+  EXPECT_EQ(endpoints.issuer, "https://test.nexus.example");
+  EXPECT_EQ(endpoints.assistant_api, "https://test.nexus.example");
+  EXPECT_EQ(endpoints.cloud_api, "https://test.nexus.example");
+  // An API switch still wins over the issuer.
+  command_line.AppendSwitchASCII(kCloudApiSwitch, "http://localhost:9000");
+  endpoints = ServiceEndpointsFor(command_line);
+  EXPECT_EQ(endpoints.assistant_api, "https://test.nexus.example");
+  EXPECT_EQ(endpoints.cloud_api, "http://localhost:9000");
 }
 
 TEST(ServiceEndpointsTest, ProtectionListComesFromTheUpdateServer) {
@@ -60,7 +75,9 @@ TEST(ServiceEndpointsTest, IgnoresUnsafeValues) {
   command_line.AppendSwitchASCII(kCloudApiSwitch, "http://localhost@evil.test");
   command_line.AppendSwitchASCII(kAssistantApiSwitch, "https://");
   command_line.AppendSwitchASCII(kSyncUrlSwitch, "ftp://localhost/");
+  command_line.AppendSwitchASCII(kIssuerSwitch, "http://nexus.example");
   const ServiceEndpoints endpoints = ServiceEndpointsFor(command_line);
+  EXPECT_EQ(endpoints.issuer, BUILDFLAG(NEXUS_ISSUER));
   EXPECT_EQ(endpoints.account_origin, BUILDFLAG(NEXUS_ACCOUNT_ORIGIN));
   EXPECT_EQ(endpoints.portal_origin, BUILDFLAG(NEXUS_PORTAL_ORIGIN));
   EXPECT_EQ(endpoints.cloud_api, BUILDFLAG(NEXUS_CLOUD_API));

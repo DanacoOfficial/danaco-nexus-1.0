@@ -69,6 +69,7 @@ void NexusBridgeHandler::RegisterMessages() {
   add("getActivePageContent", &NexusBridgeHandler::HandleGetActivePageContent);
   add("openUrl", &NexusBridgeHandler::HandleOpenUrl);
   add("startSignIn", &NexusBridgeHandler::HandleStartSignIn);
+  add("signOut", &NexusBridgeHandler::HandleSignOut);
   add("getDarkVariant", &NexusBridgeHandler::HandleGetDarkVariant);
   add("setDarkVariant", &NexusBridgeHandler::HandleSetDarkVariant);
   add("getLayout", &NexusBridgeHandler::HandleGetLayout);
@@ -126,6 +127,7 @@ void NexusBridgeHandler::ResolveCollection(
 void NexusBridgeHandler::HandleGetServiceConfig(const base::ListValue& args) {
   base::DictValue config = service_config_.Clone();
   config.Set("signedIn", delegate_->IsSignedIn());
+  config.Set("accountEmail", delegate_->AccountEmail());
   Resolve(args[0], base::Value(std::move(config)));
 }
 
@@ -137,8 +139,10 @@ void NexusBridgeHandler::HandleGetAccessToken(const base::ListValue& args) {
     Reject(args[0], "invalid_request", "Unknown service");
     return;
   }
+  const std::string* rejected = StringArg(args, 2);
   delegate_->GetAccessToken(
-      *scope, base::BindOnce(&NexusBridgeHandler::OnAccessToken,
+      *scope, rejected ? *rejected : std::string(),
+      base::BindOnce(&NexusBridgeHandler::OnAccessToken,
                              weak_factory_.GetWeakPtr(), args[0].Clone()));
 }
 
@@ -191,6 +195,11 @@ void NexusBridgeHandler::HandleOpenUrl(const base::ListValue& args) {
 
 void NexusBridgeHandler::HandleStartSignIn(const base::ListValue& args) {
   delegate_->StartSignIn();
+  Resolve(args[0], base::Value());
+}
+
+void NexusBridgeHandler::HandleSignOut(const base::ListValue& args) {
+  delegate_->SignOut();
   Resolve(args[0], base::Value());
 }
 

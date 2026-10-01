@@ -24,6 +24,9 @@ defineNewTabApp();
 
 let bridge: FakeBridge;
 let requests: { url: string; body: unknown; headers: Headers }[];
+/** Requests to the Nexus file API (recent files, file search), kept apart from the chat. */
+let cloudRequests: URL[];
+let cloud: (url: URL) => Response;
 
 function page(
   handler: (url: string, init: RequestInit) => Response | Promise<Response> = () => json({}),
@@ -31,6 +34,10 @@ function page(
   const element = mount<NexusNewTabApp>('nexus-newtab-app');
   element.fetchImpl = (async (input: RequestInfo | URL, init: RequestInit = {}) => {
     const request = new Request(input, init);
+    if (request.url.includes('/api/cloud/')) {
+      cloudRequests.push(new URL(request.url));
+      return cloud(new URL(request.url));
+    }
     const text = request.method === 'POST' ? await request.clone().text() : '';
     requests.push({
       url: request.url,
@@ -42,9 +49,21 @@ function page(
   return element;
 }
 
+const FILE = {
+  path: '/Docs/plan.pdf',
+  name: 'plan.pdf',
+  type: 'file',
+  size: 2048,
+  modified: '2026-09-30T10:00:00Z',
+  mime: 'application/pdf',
+  shared_link: false,
+};
+
 beforeEach(() => {
   bridge = install();
   requests = [];
+  cloudRequests = [];
+  cloud = () => json({ path: '/', folder: null, entries: [] });
 });
 afterEach(() => {
   document.body.replaceChildren();
@@ -103,9 +122,9 @@ describe('new tab page', () => {
     expect(textOf(element)).toContain('Where should we go?');
     expect(element.querySelector('.bubble--assistant strong')?.textContent).toBe('Kraków');
     expect(requests.map((r) => r.url)).toEqual([
-      'https://assistant.nexus.test/api/conversations',
-      'https://assistant.nexus.test/api/conversations/c-1/messages',
-      'https://assistant.nexus.test/api/runs/r-1/events',
+      'https://nexus.test/api/conversations',
+      'https://nexus.test/api/conversations/c-1/messages',
+      'https://nexus.test/api/runs/r-1/events',
     ]);
     expect(requests[1]!.headers.get('authorization')).toBe('Bearer assistant-token-2');
     expect(requests[1]!.body).toEqual({ text: 'Where should we go?' });
@@ -244,5 +263,77 @@ describe('new tab page', () => {
     expect(greetingKey(20)).toBe('newtabGreetingEvening');
     expect(tileColour('example.com')).toBe(tileColour('example.com'));
     expect(tileColour('example.com')).toMatch(/^#[0-9A-F]{6}$/);
+  });
+});
+
+describe('new tab files', () => {
+  it('shows recent Cloud files and downloads them', async () => {
+    cloud = (url) =>
+      url.pathname === '/api/cloud/pobierz'
+        ? new Response('pdf')
+        : json({
+            path: '/',
+            folder: null,
+            entries: [
+              { ...FILE, path: '/old.txt', name: 'old.txt', modified: '2026-01-01T00:00:00Z' },
+              { ...FILE, path: '/Docs', name: 'Docs', type: 'folder', size: null },
+              { ...FILE, path: '/plan.pdf', modified: '2026-09-30T10:00:00Z' },
+              { ...FILE, path: '/draft', name: 'draft', size: null, modified: null },
+            ],
+          });
+    const element = page();
+    const saved: string[] = [];
+    element.saveFile = (_blob, name) => void saved.push(name);
+    await until(() => textOf(element).includes('Recent in Cloud'));
+    const rows = [...element.querySelectorAll('#newtab-recent ~ .card__row')];
+    expect(rows.map((row) => textOf(row).trim())).toEqual(['📄 plan.pdf2 KB', '📄 old.txt2 KB']);
+    expect(cloudRequests[0]!.searchParams.get('path')).toBe('/');
+    click(rows[0] as HTMLElement);
+    await until(() => saved.length === 1);
+    expect(saved).toEqual(['plan.pdf']);
+    expect(cloudRequests.at(-1)!.searchParams.get('path')).toBe('/plan.pdf');
+  });
+
+  it('searches the account files in "Search files" mode', async () => {
+    cloud = (url) =>
+      url.pathname === '/api/cloud/szukaj'
+        ? json(
+            url.searchParams.get('q') === 'plan'
+              ? [FILE, { ...FILE, path: '/Docs', name: 'Docs', type: 'folder' }]
+              : [],
+          )
+        : url.pathname === '/api/cloud/pobierz'
+          ? json({ detail: 'gone' }, 404)
+          : json({ path: '/', folder: null, entries: [] });
+    const element = page();
+    await until(() => element.config !== undefined);
+    click(button(element, 'Search files'));
+    await settle(element);
+    const field = element.querySelector<HTMLTextAreaElement>('.composer__input')!;
+    expect(field.placeholder).toBe('File or folder name');
+    element.draft = ' plan ';
+    await element.submit();
+    await settle(element);
+    expect(cloudRequests.at(-1)!.searchParams.get('q')).toBe('plan');
+    expect(textOf(element.querySelector('.files')!)).toContain('/Docs/plan.pdf');
+    expect(requests).toHaveLength(0);
+    click(button(element, '📁 Docs /Docs'));
+    await until(() => bridge.opened.length === 1);
+    expect(bridge.opened).toEqual(['https://nexus.test/m/cloud']);
+    await element.openFile(FILE as never);
+    await settle(element);
+    expect(textOf(element)).toContain('Something went wrong');
+    element.draft = 'nothing';
+    await element.submit();
+    await settle(element);
+    expect(textOf(element)).toContain('No files match');
+
+    cloud = () => json({ kod: 'wymagana_usluga_nexus', zakup_url: 'https://nexus.test/c' }, 402);
+    element.draft = 'plan';
+    await element.submit();
+    await settle(element);
+    expect(element.files).toBeUndefined();
+    click(button(element, 'See plans'));
+    expect(bridge.opened.at(-1)).toBe('https://nexus.test/c');
   });
 });
