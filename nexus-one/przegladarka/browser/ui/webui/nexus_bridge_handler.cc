@@ -358,8 +358,9 @@ void NexusBridgeHandler::HandleOpenPanel(const base::ListValue& args) {
 }
 
 void NexusBridgeHandler::HandleListShortcuts(const base::ListValue& args) {
-  Resolve(args[0],
-          base::Value(delegate_->Prefs().GetList(kNewTabShortcutsPref).Clone()));
+  Resolve(
+      args[0],
+      base::Value(delegate_->Prefs().GetList(kNewTabShortcutsPref).Clone()));
 }
 
 void NexusBridgeHandler::HandleAddShortcut(const base::ListValue& args) {
