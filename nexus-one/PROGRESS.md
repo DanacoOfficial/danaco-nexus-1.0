@@ -222,3 +222,6 @@ F4 Nexus Account (NestJS) równolegle z kompilacją Chromium; F1 dokumenty resea
 - `scripts/syntax-check.py` (nakładka): kompilacja `-fsyntax-only` plików nakładki i plików Chromium
   po łatkach, bez budowy — wykrył 3 błędy w kodzie ADR-0048 (poprawione); łatki 090/160/170 i nowy
   kod nakładki kompilują się.
+- Luka „ta sama historia co w Nexusie”: panel asystenta nie pokazywał wcześniejszych rozmów —
+  dodana „Historia” (lista `GET /api/conversations`, tury `GET /api/conversations/{id}`, kontynuacja);
+  na żywo 23/23 (`nexus-staging-smoke.py` sprawdza listę i tury). WebUI 82/82, 98,8% / 95,9%.
