@@ -11,3 +11,4 @@
 090-profiles.patch
 100-pinned-nexus-actions.patch
 110-no-api-keys-infobar.patch
+120-windows-install-identity.patch

@@ -7,11 +7,17 @@ every Chromium release and a patch of thousands of translated lines would confli
 rebase (ADR-0001). Copyright holders ("The Chromium Authors"), the Chromium project name in
 links and identifiers stay unchanged. Idempotent.
 
+Translation bundles (.xtb) are keyed by GRIT message fingerprints computed from the English text,
+so renaming the product changes the ids; the script moves every translation to the new id of its
+message, otherwise rebranded messages would show in English in every other language.
+
 Usage: rebrand-strings.py <chromium src> [--list]
 """
 
+import io
 import pathlib
 import re
+import subprocess
 import sys
 
 PRODUCT = "Nexus One"
@@ -30,6 +36,88 @@ _WORD = re.compile(r"(?<![\w./-])Chromium(?![\w/-])(?! Authors)(?! OS)")
 
 def rebrand_text(text: str) -> str:
     return _WORD.sub(PRODUCT, text)
+
+
+# Message sources and the translation bundles keyed by their fingerprints.
+BUNDLES = {
+    "chrome/app/chromium_strings.grd": "chrome/app/resources/chromium_strings_*.xtb",
+    "components/components_chromium_strings.grd": "components/strings/components_chromium_strings_*.xtb",
+}
+
+_MESSAGE = re.compile(r"<message\s[^>]*>.*?</message>", re.DOTALL)
+
+
+def grit_message_ids(src: pathlib.Path, grd_text: str) -> list[str]:
+    """GRIT fingerprints of the <message> elements of `grd_text`, in document order."""
+    sys.path.insert(0, str(src / "tools" / "grit"))
+    from grit import grd_reader  # pylint: disable=import-outside-toplevel
+
+    messages = _MESSAGE.findall(grd_text)
+    # Unique names and no <if> blocks: the ids depend only on text and meaning.
+    body = "".join(
+        re.sub(r'name="[^"]*"', f'name="IDS_M{index}"', message, count=1)
+        for index, message in enumerate(messages)
+    )
+    root = grd_reader.Parse(
+        io.StringIO(
+            '<?xml version="1.0" encoding="UTF-8"?><grit latest_public_release="0" '
+            'current_release="1" source_lang_id="en"><release seq="1"><messages '
+            f'fallback_to_english="true">{body}</messages></release></grit>'
+        ),
+        dir=str(src),
+        debug=False,
+    )
+    return [
+        node.GetCliques()[0].GetMessage().GetId()
+        for node in root.Preorder()
+        if node.name == "message"
+    ]
+
+
+def pristine(src: pathlib.Path, relative: str) -> str | None:
+    """The file as committed in the Chromium checkout, before any rebranding."""
+    try:
+        return subprocess.run(
+            ["git", "-C", str(src), "show", f"HEAD:{relative}"], check=True, capture_output=True
+        ).stdout.decode("utf-8")
+    except (OSError, subprocess.CalledProcessError):
+        return None
+
+
+def remap_translations(xtb_text: str, mapping: dict[str, str]) -> str:
+    """Moves translations from old message ids to new ones; idempotent."""
+    present = set(re.findall(r'<translation id="(\d+)"', xtb_text))
+
+    def replace(match: re.Match) -> str:
+        old = match.group(1)
+        new = mapping.get(old)
+        if new is None or new in present:
+            return match.group(0)
+        return f'<translation id="{new}"'
+
+    return re.sub(r'<translation id="(\d+)"', replace, xtb_text)
+
+
+def remap_bundles(src: pathlib.Path, message_ids=grit_message_ids) -> int:
+    """Points the translations of every rebranded message at its new fingerprint."""
+    updated = 0
+    for grd, bundles in BUNDLES.items():
+        original = pristine(src, grd)
+        current_path = src / grd
+        if original is None or not current_path.exists():
+            continue
+        before = message_ids(src, original)
+        after = message_ids(src, current_path.read_text(encoding="utf-8"))
+        if len(before) != len(after):
+            raise SystemExit(f"rebrand: {grd} changed its messages, cannot map translations")
+        mapping = {old: new for old, new in zip(before, after) if old != new}
+        for xtb in sorted(src.glob(bundles)):
+            text = xtb.read_text(encoding="utf-8")
+            remapped = remap_translations(text, mapping)
+            if remapped != text:
+                xtb.write_text(remapped, encoding="utf-8")
+                updated += 1
+    return updated
 
 
 def targets(src: pathlib.Path) -> list[pathlib.Path]:
@@ -57,6 +145,7 @@ def main(argv: list[str]) -> int:
             path.write_text(updated, encoding="utf-8")
             changed += 1
     print(f"rebrand: {changed} of {len(files)} string files updated")
+    print(f"rebrand: translations re-keyed in {remap_bundles(src)} bundles")
     return 0
 
 

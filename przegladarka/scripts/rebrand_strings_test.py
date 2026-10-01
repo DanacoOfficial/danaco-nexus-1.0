@@ -55,5 +55,54 @@ class MainTest(unittest.TestCase):
       self.assertEqual(rebrand.main(["x"]), 2)
 
 
+class TranslationIdsTest(unittest.TestCase):
+
+  def test_moves_translations_to_new_ids_once(self):
+    xtb = ('<translation id="1">Chromium a</translation>'
+           '<translation id="2">b</translation>'
+           '<translation id="3">c</translation><translation id="30">c2</translation>')
+    remapped = rebrand.remap_translations(xtb, {"1": "10", "3": "30"})
+    self.assertIn('<translation id="10">Chromium a</translation>', remapped)
+    self.assertIn('<translation id="2">b</translation>', remapped)
+    # A translation already under the new id wins; the old one stays untouched.
+    self.assertIn('<translation id="3">c</translation>', remapped)
+    self.assertEqual(rebrand.remap_translations(remapped, {"1": "10"}), remapped)
+
+  def test_maps_bundles_from_the_pristine_messages(self):
+    with tempfile.TemporaryDirectory() as directory:
+      src = pathlib.Path(directory)
+      grd = src / "chrome/app/chromium_strings.grd"
+      xtb = src / "chrome/app/resources/chromium_strings_pl.xtb"
+      xtb.parent.mkdir(parents=True)
+      grd.write_text('<message name="a">Nexus One</message><message name="b">x</message>', encoding="utf-8")
+      xtb.write_text('<translation id="8">P</translation>', encoding="utf-8")
+      original = rebrand.pristine
+      rebrand.pristine = lambda _src, path: (
+          '<message name="a">Chromium</message><message name="b">x</message>' if path.endswith("chrome/app/chromium_strings.grd") else None)
+      try:
+        # Fake fingerprint: the length of the message text ("Chromium" 8, "Nexus One" 9).
+        ids = lambda _src, text: [
+            str(len(m.split(">")[1].split("<")[0])) for m in rebrand._MESSAGE.findall(text)]
+        self.assertEqual(rebrand.remap_bundles(src, ids), 1)
+        self.assertEqual(xtb.read_text(encoding="utf-8"),
+                         '<translation id="9">P</translation>')
+        rebrand.pristine = lambda _src, path: '<message name="a">a</message>' if path.endswith(
+            "chrome/app/chromium_strings.grd") else None
+        with self.assertRaises(SystemExit):
+          rebrand.remap_bundles(src, ids)
+      finally:
+        rebrand.pristine = original
+
+  def test_reads_the_committed_file_and_grit_ids(self):
+    self.assertIsNone(rebrand.pristine(pathlib.Path("/nonexistent"), "a.grd"))
+    src = pathlib.Path(__file__).resolve().parents[2] / "chromium" / "src"
+    if (src / "tools" / "grit").is_dir():
+      ids = rebrand.grit_message_ids(
+          src, '<message name="IDS_A" desc="d">Chromium</message>'
+          '<message name="IDS_B" desc="d">Nexus One</message>')
+      self.assertEqual(len(ids), 2)
+      self.assertNotEqual(ids[0], ids[1])
+
+
 if __name__ == "__main__":
   unittest.main()
