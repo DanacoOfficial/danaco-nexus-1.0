@@ -132,3 +132,16 @@ F4 Nexus Account (NestJS) równolegle z kompilacją Chromium; F1 dokumenty resea
 - Zostaje: jedno logowanie dla Sync (B-08), lista zagrożeń jako skróty 64-bit, usunięcie
   identyfikatorów konsumentów OAuth z łatki 030, rozmowy incognito (czeka na Nexus:
   `POST /api/conversations {"incognito": true}`), macOS, Android, klucze CUP/OpenPGP, F10/F11/F13/F14.
+- **Windows sprawdzony w maszynie testowej (1.10, 08:37):** instalacja `mini_installer` →
+  nowa karta (tryb „Szukaj w plikach”, tytuł „Nowa karta”) → „Zaloguj się” → strona logowania
+  Nexusa na przedsionku (hasło Basic przedsionka) → „Zalogowano” → komunikat znika sam → pytanie
+  na nowej karcie → odpowiedź asystenta Nexusa; ustawienia: „Zalogowano jako …”, „Wyloguj się”;
+  panele boczne Asystent i Cloud (Cloud: „chwilowo niedostępny” — 502 przedsionka); logowanie
+  przetrwało ponowną instalację. Zrzuty `logs/windows/1001-*.png`.
+- Naprawione po drodze: panele boczne nie pojawiały się na Windows (czekanie na
+  `requestAnimationFrame` w niepokazanym panelu), okno „Ustaw jako domyślną” z ilustracją
+  „Google Chrome” (nadpisanie ilustracji), nazwa asystenta „Nexus Copilot” → „Asystent Nexus”,
+  zdublowany komunikat błędu w Cloud.
+- Instalator dla właściciela: `dist/windows/NexusOne2-instalator-win-x64-2026-10-01.exe`
+  (+ `.sha256`). Instaluje się jako „Danaco\Nexus One” — jeśli kompilacja obszaru nexus-one1 ma
+  tę samą tożsamość, instalacja jednej zastąpi drugą (do sprawdzenia przed porównaniem obu).
