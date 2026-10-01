@@ -29,7 +29,8 @@ import { SekcjaNarzedzi } from "./SekcjaNarzedzi";
 import { SekcjaPolecen } from "./SekcjaPolecen";
 import { sciezka } from "../portal/trasy";
 import { SPRZEDAWCA } from "../portal/sprzedawca";
-import { HERO_AKAPIT, HERO_FAKTY } from "./tresc";
+import { HeroWarianty } from "./HeroWarianty";
+import { HERO_FAKTY, HERO_MARKA } from "./tresc";
 import { pytaniaZCenami, useCennikPubliczny } from "./ceny";
 import { PASMO, useWejscieDoAplikacji } from "./uzyj";
 import { PasSwitu, TloNaZywo, useOtwarcie, useWidocznosc } from "../ruch";
@@ -362,17 +363,9 @@ function Hero() {
           <ArrowRightIcon size={14} />
         </a>
         <h1 className="mt-10 font-heading text-[clamp(2.5rem,7vw,5.5rem)] leading-[1.02] font-bold tracking-tighter text-balance">
-          <Kaskada tekst="Ty mówisz," krok={1} /> <Kaskada tekst="Nexus robi resztę" krok={3} className="aurora-tekst" />
+          <Kaskada tekst={HERO_MARKA} krok={1} className="aurora-tekst" />
         </h1>
-        <p
-          className="wejscie mx-auto mt-9 w-full text-lg leading-relaxed text-muted text-balance"
-          style={{ "--opoznienie": opoznienieKroku(6) } as React.CSSProperties}
-        >
-          {/* Akapit pod hasłem (`HERO_AKAPIT`, najwyżej 25 słów) niesie trzy rzeczy naraz: nazwę
-            kategorii, odbiorców i obietnicę. Pełną listę zastosowań widać w sekcji „Funkcje”
-            i w sekcji poleceń na żywo. */}
-          {HERO_AKAPIT}
-        </p>
+        <HeroWarianty style={{ "--opoznienie": opoznienieKroku(4) } as React.CSSProperties} />
         <div
           className="wejscie mt-11 flex flex-col items-center justify-center gap-3 sm:flex-row"
           style={{ "--opoznienie": opoznienieKroku(7) } as React.CSSProperties}

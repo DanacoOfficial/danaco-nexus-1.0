@@ -4,12 +4,29 @@
 import { LICZBA_PROGRAMOW } from "../dane/narzedzia";
 import { OPIS_DANYCH_POZA_SERWEREM } from "../dane/opis-danych";
 
-/**
- * Akapit pod hasłem: nazwa kategorii (osobisty agent AI), odbiorcy (odbiorca główny – sprawy domowe
- * i jednoosobowa firma, drugorzędny – małe biuro; decyzja 2.9) i obietnica. Najwyżej 25 słów.
- */
-export const HERO_AKAPIT =
-  "Osobisty agent AI po polsku – dla domu, jednoosobowej firmy i małego biura. Zamień jedno zdanie w gotowy plik: pismo, arkusz, plakat.";
+/** Znak nad hasłami pierwszego ekranu. */
+export const HERO_MARKA = "Nexus.";
+
+/** Warianty pierwszego ekranu zmieniane w pętli (brzmienia właściciela z 1.10.2026). */
+export const HERO_WARIANTY = [
+  {
+    haslo: "Jedna aplikacja. Nieskończone możliwości.",
+    podhaslo: "Technologia, która pracuje za Ciebie.",
+    akapit: "Nexus wykonuje pracę od początku do końca, dzięki czemu możesz skupić się na tym, co naprawdę ważne.",
+  },
+  {
+    haslo: "Przyszłość zaczyna się teraz.",
+    podhaslo: "Inteligencja dostępna na żądanie.",
+    akapit:
+      "Nexus łączy nowoczesną technologię z codziennymi potrzebami. Pomaga tworzyć, organizować, analizować i podejmować decyzje szybciej, dzięki czemu możesz skupić się na tym, co naprawdę ważne.",
+  },
+  {
+    haslo: "Czas jest najcenniejszym zasobem.",
+    podhaslo: "Wykorzystaj go na to, co naprawdę ważne.",
+    akapit:
+      "Nexus przejmuje zadania, organizuje procesy, analizuje informacje i pomaga osiągać cele szybciej. Ty zyskujesz więcej czasu na pracę, rodzinę, rozwój i wszystko to, co ma dla Ciebie największe znaczenie.",
+  },
+] as const;
 
 export const HERO_FAKTY = [
   // Pierwsza kapsuła niesie główny przekaz strony – ma stać w pierwszym ekranie,

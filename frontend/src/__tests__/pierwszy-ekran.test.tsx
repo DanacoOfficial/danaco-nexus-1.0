@@ -5,7 +5,7 @@ import { cleanup, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { Brama } from "../landing/sekcje";
-import { HERO_AKAPIT, KARTY } from "../landing/tresc";
+import { HERO_WARIANTY, KARTY } from "../landing/tresc";
 import { Glowna } from "../portal/strony/Glowna";
 import { OFERTA } from "../portal/tresc";
 
@@ -17,26 +17,22 @@ afterEach(() => {
 
 const slowa = (tekst: string) => tekst.trim().split(/\s+/).filter((slowo) => slowo !== "–").length;
 
-describe("akapit pod hasłem na stronie produktu", () => {
-  it("ma najwyżej 25 słów", () => {
-    expect(slowa(HERO_AKAPIT)).toBeLessThanOrEqual(25);
+describe("warianty pierwszego ekranu strony produktu", () => {
+  it("są trzy, każdy z hasłem, podhasłem i akapitem", () => {
+    expect(HERO_WARIANTY).toHaveLength(3);
+    for (const wariant of HERO_WARIANTY) {
+      expect(wariant.haslo.length).toBeGreaterThan(0);
+      expect(wariant.podhaslo.length).toBeGreaterThan(0);
+      expect(slowa(wariant.akapit)).toBeLessThanOrEqual(40);
+    }
   });
 
-  it("nazywa kategorię produktu i obietnicę", () => {
-    expect(HERO_AKAPIT).toMatch(/agent AI/);
-    expect(HERO_AKAPIT).toMatch(/gotowy plik/);
-  });
-
-  it("mówi do obu profili: dom i jednoosobowa firma oraz małe biuro", () => {
-    expect(HERO_AKAPIT).toMatch(/domu/);
-    expect(HERO_AKAPIT).toMatch(/jednoosobowej firmy/);
-    expect(HERO_AKAPIT).toMatch(/małego biura/);
-  });
-
-  it("nie używa form „sam”, pauzy ani nazw silnika", () => {
-    expect(HERO_AKAPIT).not.toMatch(/\bsam[aeiy]?\b/i);
-    expect(HERO_AKAPIT).not.toContain("—");
-    expect(HERO_AKAPIT).not.toMatch(/claude|anthropic|gpt|openai/i);
+  it("nie używają form „sam”, pauzy ani nazw silnika", () => {
+    for (const tekst of HERO_WARIANTY.flatMap((wariant) => [wariant.haslo, wariant.podhaslo, wariant.akapit])) {
+      expect(tekst).not.toMatch(/\bsam[aeiy]?\b/i);
+      expect(tekst).not.toContain("—");
+      expect(tekst).not.toMatch(/claude|anthropic|gpt|openai/i);
+    }
   });
 });
 

@@ -188,7 +188,7 @@ describe("prerender: tekst i hydratacja", () => {
 
   it("/: strona produktu jest w całości w HTML-u, także cennik z serwera", async () => {
     const { wynik, przed, po, zgloszone, kontener } = await zHydratacja("/");
-    expect(spacje(kontener.textContent ?? "")).toContain("Ty mówisz, Nexus robi resztę");
+    expect(spacje(kontener.textContent ?? "")).toContain("Jedna aplikacja. Nieskończone możliwości.");
     // Kwota z cennika serwera jest w odpowiedzi o cenie (dane FAQPage), nie tylko treść zapasowa.
     expect(wynik.html).toMatch(/89[,.]00\s?zł|89\s?zł/);
     expect(zgloszone).toEqual([]);
