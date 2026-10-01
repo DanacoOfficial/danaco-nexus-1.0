@@ -10,16 +10,16 @@
 
 #include "base/base64url.h"
 #include "base/command_line.h"
+#include "base/run_loop.h"
 #include "base/strings/strcat.h"
 #include "base/strings/string_number_conversions.h"
 #include "base/strings/utf_string_conversions.h"
-#include "base/run_loop.h"
 #include "base/test/run_until.h"
 #include "base/test/test_future.h"
 #include "chrome/app/chrome_command_ids.h"
 #include "chrome/browser/browser_process.h"
-#include "chrome/browser/policy/profile_policy_connector.h"
 #include "chrome/browser/extensions/chrome_test_extension_loader.h"
+#include "chrome/browser/policy/profile_policy_connector.h"
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/search_engines/template_url_service_factory.h"
 #include "chrome/browser/signin/identity_manager_factory.h"
@@ -801,8 +801,7 @@ IN_PROC_BROWSER_TEST_F(NexusAccountBrowserTest, AppliesProfilePolicies) {
   const auto incognito_policy = [&]() -> const base::Value* {
     return profile->GetProfilePolicyConnector()
         ->policy_service()
-        ->GetPolicies(
-            policy::PolicyNamespace(policy::POLICY_DOMAIN_CHROME, ""))
+        ->GetPolicies(policy::PolicyNamespace(policy::POLICY_DOMAIN_CHROME, ""))
         .GetValue(policy::key::kIncognitoModeAvailability,
                   base::Value::Type::INTEGER);
   };

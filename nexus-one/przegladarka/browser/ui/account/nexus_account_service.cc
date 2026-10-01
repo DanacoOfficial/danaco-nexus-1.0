@@ -433,7 +433,8 @@ base::CallbackListSubscription NexusAccountService::AddAccountChangedCallback(
 }
 
 void NexusAccountService::RefreshProfilePolicy() {
-  if (!IsSignedIn() || !ProfilePolicyProvider::ForProfile(profile_->GetPath())) {
+  if (!IsSignedIn() ||
+      !ProfilePolicyProvider::ForProfile(profile_->GetPath())) {
     policy_timer_.Stop();
     return;
   }
@@ -452,7 +453,8 @@ void NexusAccountService::FetchProfilePolicy(
     return;
   }
   auto request = std::make_unique<network::ResourceRequest>();
-  request->url = GURL(base::StrCat({Issuer(), "/api/nexus-one/zasady-profilu"}));
+  request->url =
+      GURL(base::StrCat({Issuer(), "/api/nexus-one/zasady-profilu"}));
   request->credentials_mode = network::mojom::CredentialsMode::kOmit;
   request->headers.SetHeader(net::HttpRequestHeaders::kAuthorization,
                              base::StrCat({"Bearer ", *access_token}));
@@ -461,13 +463,12 @@ void NexusAccountService::FetchProfilePolicy(
                                        kPolicyTrafficAnnotation);
   network::SimpleURLLoader* raw = loader.get();
   loaders_.insert(std::move(loader));
-  raw->DownloadToString(
-      profile_->GetDefaultStoragePartition()
-          ->GetURLLoaderFactoryForBrowserProcess()
-          .get(),
-      base::BindOnce(&NexusAccountService::OnProfilePolicy,
-                     request_weak_factory_.GetWeakPtr(), raw),
-      kMaxPolicyBytes);
+  raw->DownloadToString(profile_->GetDefaultStoragePartition()
+                            ->GetURLLoaderFactoryForBrowserProcess()
+                            .get(),
+                        base::BindOnce(&NexusAccountService::OnProfilePolicy,
+                                       request_weak_factory_.GetWeakPtr(), raw),
+                        kMaxPolicyBytes);
 }
 
 void NexusAccountService::OnProfilePolicy(network::SimpleURLLoader* loader,

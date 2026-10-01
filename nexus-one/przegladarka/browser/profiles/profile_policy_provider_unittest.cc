@@ -38,18 +38,23 @@ TEST(ParseProfilePolicyTest, AcceptsContractAnswers) {
   EXPECT_TRUE(business->policies.FindList("URLBlocklist"));
 
   // A missing organization is the same as none.
-  EXPECT_TRUE(ParseProfilePolicy(Json(R"({"kind": "family", "policies": {}})")));
+  EXPECT_TRUE(
+      ParseProfilePolicy(Json(R"({"kind": "family", "policies": {}})")));
 }
 
 TEST(ParseProfilePolicyTest, TellsManagedProfiles) {
   EXPECT_FALSE(ParseProfilePolicy(Json(R"({"kind": "personal",
-      "organization": null, "policies": {}})"))->IsManaged());
+      "organization": null, "policies": {}})"))
+                   ->IsManaged());
   EXPECT_TRUE(ParseProfilePolicy(Json(R"({"kind": "family",
-      "policies": {}})"))->IsManaged());
+      "policies": {}})"))
+                  ->IsManaged());
   EXPECT_TRUE(ParseProfilePolicy(Json(R"({"kind": "personal",
-      "organization": {"name": "Danaco"}, "policies": {}})"))->IsManaged());
+      "organization": {"name": "Danaco"}, "policies": {}})"))
+                  ->IsManaged());
   EXPECT_TRUE(ParseProfilePolicy(Json(R"({"kind": "personal",
-      "policies": {"ForceGoogleSafeSearch": true}})"))->IsManaged());
+      "policies": {"ForceGoogleSafeSearch": true}})"))
+                  ->IsManaged());
 }
 
 TEST(ParseProfilePolicyTest, RejectsMalformedAnswers) {
@@ -148,8 +153,8 @@ TEST_F(ProfilePolicyProviderTest, AnswerBeforeStoredLoadWins) {
       R"({"kind": "personal", "policies": {"URLBlocklist": ["old.test"]}})"));
   ProfilePolicyProvider provider(dir_.GetPath(), /*load_now=*/false);
   provider.Init(&registry_);
-  std::optional<ProfilePolicy> policy = ParseProfilePolicy(
-      Json(R"({"kind": "personal", "policies": {"URLAllowlist": ["a.test"]}})"));
+  std::optional<ProfilePolicy> policy = ParseProfilePolicy(Json(
+      R"({"kind": "personal", "policies": {"URLAllowlist": ["a.test"]}})"));
   provider.Apply(*policy);
   task_environment_.RunUntilIdle();
   EXPECT_FALSE(provider.policies().Get(kChrome).Get("URLBlocklist"));

@@ -206,9 +206,9 @@ TEST_F(NexusBridgeHandlerTest, ReportsServiceConfigWithSignInState) {
   EXPECT_EQ(*signed_in.arg3()->GetDict().FindString("organization"), "");
   EXPECT_EQ(Send("getSyncStatus").arg3()->GetString(), "active");
   prefs_.SetString(kProfileOrganizationPref, "Danaco");
-  EXPECT_EQ(*Send("getServiceConfig").arg3()->GetDict().FindString(
-                "organization"),
-            "Danaco");
+  EXPECT_EQ(
+      *Send("getServiceConfig").arg3()->GetDict().FindString("organization"),
+      "Danaco");
   const size_t before = web_ui_.call_data().size();
   EXPECT_TRUE(Succeeded(Send("signOut")));
   // The page hears about the change before the answer.
