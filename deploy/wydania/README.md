@@ -129,8 +129,9 @@ czy krok biegnie przy budowie awaryjnej bez testów.
 | `blokada zależności Pythona` | `uv lock --check`, `osv-scanner` na `backend/uv.lock`; różnica `.venv` bramki i blokady — tylko ostrzeżenie | przerywa | pominięty |
 | `ruff` | `ruff check backend` | przerywa | pominięty |
 | `martwy kod (vulture)` | `vulture nexus vulture_wyjatki.py --min-confidence 80` w `backend/` (lista wyjątków frameworka: Z85) | przerywa; bez `vulture` — pominięty z komunikatem | pominięty |
-| `pytest` | testy backendu bez zawężeń ze środowiska, równolegle (pytest-xdist), kontrola liczby testów („Krok pytest” niżej), limit `LIMIT_PYTEST_S` | przerywa | pominięty |
-| `testy interfejsu` | `tsc --noEmit` i `npm test` (vitest z hakiem `pretest`) | przerywa | pominięty |
+| `testy interfejsu i klientów w tle` | start w tle: `tsc --noEmit` i `npm test`, potem testy pulpitu i rozszerzenia – równolegle z krokiem pytest; wyniki odbierają trzy kroki niżej | – | pominięty |
+| `pytest` | testy backendu bez zawężeń ze środowiska, równolegle (pytest-xdist, procesów: rdzenie − 8), kontrola liczby testów („Krok pytest” niżej), limit `LIMIT_PYTEST_S` | przerywa | pominięty |
+| `testy interfejsu` | wynik `tsc --noEmit` i `npm test` (vitest z hakiem `pretest`) z biegu w tle | przerywa | pominięty |
 | `testy desktopu` | `testy-klientow.sh desktop` („Testy klientów” niżej) | przerywa | pominięty |
 | `testy rozszerzenia` | `testy-klientow.sh extension` | przerywa | pominięty |
 | `komentarze z historią` | zapadka Z87: `tools/kontrola/komentarze-historia.py` wobec progu z `komentarze-historia.prog` | przerywa | pominięty |
@@ -196,7 +197,7 @@ podstawionym tokenem GitHuba). Bez `gitleaks` na ścieżce krok mówi o pominię
 bramka ma działać także na maszynie bez kompletu narzędzi serwera.
 
 Trzy pokrętła, gdy zajdzie potrzeba: `LIMIT_PYTEST_S` (domyślnie 900 s), `PYTEST_XDIST_N`
-(liczba procesów testów, domyślnie 4, `0` = przebieg sekwencyjny) i `BRAMKA_LOCK` (nazwa blokady –
+(liczba procesów testów, domyślnie liczba rdzeni minus 8, najmniej 4; `0` = przebieg sekwencyjny) i `BRAMKA_LOCK` (nazwa blokady –
 pozwala puścić dwie budowy obok siebie, np. przy równoległej pracy).
 
 ### Krok pytest: liczba testów i czas

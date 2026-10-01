@@ -1155,8 +1155,10 @@ def test_bramka_pytest_nie_dziedziczy_zawezen_i_pilnuje_liczby_testow(repo: Path
 
     # Z pytest-xdist w środowisku bramki przebieg jest równoległy (podział wg plików); bez niego
     # albo z PYTEST_XDIST_N=0 – sekwencyjny, z tym samym wynikiem i kontrolą liczby.
-    assert "pytest: równolegle, procesy 4 (pytest-xdist, podział wg plików)" in wynik.stderr
-    assert "-n 4 --dist loadfile" in wywolania
+    rdzenie = len(os.sched_getaffinity(0))
+    procesy = rdzenie - 8 if rdzenie > 12 else 4
+    assert f"pytest: równolegle, procesy {procesy} (pytest-xdist, podział wg plików)" in wynik.stderr
+    assert f"-n {procesy} --dist loadfile" in wywolania
     for dodatki, oczekiwany in (
         ({"ATRAPA_XDIST_KOD": "1"}, "pytest: sekwencyjnie"),
         ({"PYTEST_XDIST_N": "0"}, "pytest: sekwencyjnie"),
