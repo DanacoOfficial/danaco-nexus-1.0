@@ -188,6 +188,30 @@ def main():
             form=True,
         )
         check("Chromium Sync token from the facade", status == 200, f"HTTP {status}")
+        # Chromium's AccountFetcherService: user info with a token for the userinfo scopes; without
+        # it the account has no hosted-domain answer and Sync stays "Initializing" after a restart.
+        status, _, info_token = call(
+            "POST",
+            f"{issuer}/nexus-one2/konto/oauth2/v4/token",
+            {
+                "grant_type": "refresh_token",
+                "client_id": "nexus-browser",
+                "refresh_token": facade["refresh_token"],
+                "scope": "https://www.googleapis.com/auth/userinfo.email https://www.googleapis.com/auth/userinfo.profile",
+            },
+            form=True,
+        )
+        info_status, _, info = (
+            call("GET", f"{issuer}/nexus-one2/konto/oauth2/v1/userinfo", headers={"authorization": f"Bearer {info_token['access_token']}"})
+            if status == 200
+            else (status, None, None)
+        )
+        _, info_claims = claims(info_token["access_token"]) if status == 200 else ({}, {})
+        check(
+            "Chromium user info from the facade",
+            info_status == 200 and bool((info or {}).get("email")),
+            f"HTTP {info_status} aud={info_claims.get('aud')} scope={info_claims.get('scope')}",
+        )
 
     status, sync = refreshed("nexus-one-sync")
     _, sync_claims = claims(sync["access_token"]) if status == 200 else ({}, {})
