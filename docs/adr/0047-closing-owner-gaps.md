@@ -26,5 +26,6 @@ Nexus udostępnił w E2 kalendarz (`GET /api/nexus-one/kalendarz/nastepne`, zakr
   ochronę Safe Browsing Chromium (`safebrowsing.enabled`). Działa tylko w budowie z kluczem
   Google API (`google_api_key`, ADR-0010 zostawia go pustym) — bez klucza przełącznik jest
   nieaktywny z wyjaśnieniem. Klucz to decyzja właściciela (BLOCKERS B-02/B-03).
-- yum/rpm: brak pakietu `.rpm` (budowa pakietów Linux daje `.deb` i `.tar.xz`) — do zrobienia
-  razem z pakietem rpm.
+- **Repozytorium yum/dnf:** `scripts/package.sh` buduje też `.rpm` (`build/linux/nexus-one.spec.in`,
+  to samo drzewo co `.deb`); `publish-packages.sh` podpisuje pakiety (`rpmsign`), indeksuje je
+  `createrepo_c` w kontenerze Fedory i podpisuje `repomd.xml`; plik `nexus-one.repo` dla dnf.
