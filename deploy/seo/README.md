@@ -100,13 +100,55 @@ przechodzą, 1 – któryś nie, 2 – mapa witryny niedostępna. Przedsionek: `
 Wysyła wyłącznie GET, więc może czytać produkcję. `render_kontrola.py` to osobna kontrola
 z przeglądarką (JavaScript, robots) – `surowy.py` jej nie zastępuje.
 
-### Ryzyko: service worker
+### Service worker a prerender
 
-`frontend/src/pwa.ts` (`navigateFallback`) podaje powracającym gościom z zainstalowanym service
-workerem precache’owaną pustą powłokę zamiast prerenderu. Robotów to nie dotyczy (nie mają service
-workera), a gość i tak dostaje hydratowaną aplikację, ale pierwszy rysunek powracającego gościa jest
-pusty, dopóki skrypt nie ruszy. Obejście (wykluczenie adresów portalu z `navigateFallback` albo
-`navigateFallbackDenylist`) wymaga zmiany `pwa.ts` i nie jest częścią tej karty.
+Aplikacja instalowana (PWA) rejestruje service worker z powłoką `index.html` jako `navigateFallback`.
+Worker nie przechwytuje nawigacji do adresów, które serwer podaje z prerenderu; dla nich pobiera dokument
+z sieci, więc powracający gość dostaje stronę z treścią w HTML, a nie pustą powłokę. Robotów worker nie
+dotyczy (nie mają go).
+
+Wykaz jest w jednym miejscu, `frontend/src/pwa-trasy.ts` (`NAWIGACJA_POZA_POWLOKA`), i trafia do
+`navigateFallbackDenylist` w `frontend/vite.config.ts` (`dist/sw.js`). Worker dopasowuje `pathname + search`
+nawigacji.
+
+| Wyrażenie | Adresy |
+|---|---|
+| `/^\/api\//` | API |
+| `/^\/share-target/` | odbiór udostępnianych plików |
+| `/^\/pobierz(\/\|$)/` | instalatory |
+| `/[?&]widok=panel/` | panel osadzany |
+| `/^\/s\//` | strony Twórcy stron |
+| `/^\/robots\.txt$/`, `/^\/sitemap\.xml$/` | kanały dla wyszukiwarek |
+| `/^\/portal(?:[/?]\|$)/` | cały portal: `/portal`, strony stałe z mapy witryny, pozycje treści (`/portal/blog/<adres>`, `/portal/wiedza/<adres>`, `/portal/dokumentacja/<adres>`, `/portal/s/<adres>`), kanały `/portal/atom.xml` i `/portal/rss.xml`, a także `/portal/konto`, `/portal/panel`, `/portal/admin`, `/portal/szukaj` |
+| `/^\/(?:\?(?!(?:.*&)?(?:widok\|source\|share\|tekst\|next)=).*)?$/` | strona produktu pod `/` (także z parametrami kampanii, np. `/?utm_source=…`), bez wejść do aplikacji |
+
+Zostają w powłoce, czyli działają bez sieci: `/czat`, `/c/<uuid>`, `/m/<id>`, `/start`, `/wyprobuj`, `/zaloguj`,
+`/?source=pwa` i pozostałe wejścia pod `/` z parametrem `source`, `share`, `tekst` albo `next`. Te same parametry
+serwer traktuje jak powłokę zamiast prerenderu (`PARAMETRY_POWLOKI` w `backend/nexus/api/znaczniki.py`);
+test `frontend/src/__tests__/pwa-trasy.test.ts` pilnuje zgodności obu list i trasowania `parseRoute`.
+`/start` nie ma prerenderu (nie należy do mapy witryny), więc nie jest wykluczony.
+
+`workbox.directoryIndex` ma wartość `null`: bez tego worker mapuje nawigację do „/” na wstępnie zapisany
+`/index.html` jeszcze przed sprawdzeniem wykluczeń i strona produktu dostaje powłokę.
+
+Powłoka we wstępnym buforze workera to surowy `index.html` (ok. 8 kB), nie strona produktu z prerenderu.
+Serwer odpowiada na `/index.html` przekierowaniem 301 na `/` dla nawigacji i robotów (jeden adres w indeksie),
+a żądaniu workera – z parametrem `__WB_REVISION__` albo z nagłówkiem `Sec-Fetch-Mode` innym niż `navigate` –
+oddaje surowy plik z kodem 200 (`spa` w `backend/nexus/api/app.py`, test `backend/tests/test_znaczniki.py`).
+
+Skutki, o których wiedzieć:
+
+- Bez sieci nie otworzy się strona produktu pod „/” ani żadna strona portalu (prerender nie jest we wstępnym
+  buforze, a treść portalu i tak wymaga API). Trasy aplikacji działają bez sieci jak dotąd.
+- Zainstalowana aplikacja startuje z `start_url` = `/czat?source=pwa`, więc jej start bez sieci nie zależy od
+  wykluczeń. Okna aplikacji na Androida i komputer otwierają „/” (`jestOknemAplikacji`); bez sieci to okno nie
+  dostanie powłoki spod „/” (nie ma wtedy też API).
+- Nowy worker czeka na zatwierdzenie aktualizacji (`registerType: "prompt"`): gość z zainstalowanym starym
+  workerem dostaje prerender po zamknięciu wszystkich kart witryny albo po zatwierdzeniu aktualizacji.
+- Kontrola na instancji z prerenderem (aktywny worker, karta już sterowana): `/`, `/portal`, `/portal/cennik`,
+  `/portal/oferta`, `/portal/blog` i `/?utm_source=newsletter` wracają z serwera z `data-prerender="1"`, treścią
+  w `#root` i `<h1>`; `/czat`, `/c/<uuid>`, `/m/<id>`, `/start`, `/wyprobuj`, `/zaloguj`, `/?source=pwa` odpowiadają
+  z workera i rysują aplikację, także po odcięciu sieci.
 
 ## Z11 — agregaty dziennika dostępu
 
