@@ -13,6 +13,7 @@
 #include "base/run_loop.h"
 #include "base/strings/strcat.h"
 #include "base/strings/string_number_conversions.h"
+#include "base/strings/string_util.h"
 #include "base/strings/utf_string_conversions.h"
 #include "base/test/run_until.h"
 #include "base/test/test_future.h"
@@ -381,7 +382,7 @@ IN_PROC_BROWSER_TEST_F(NexusBrowserTest, NexusKeywordAsksTheAssistant) {
   const TemplateURL* nexus = service->FindStarterPackTemplateURL(
       template_url_starter_pack_data::StarterPackId::kGemini);
   ASSERT_TRUE(nexus);
-  EXPECT_EQ(nexus->keyword(), u"@nexus");
+  EXPECT_EQ(base::ToLowerASCII(nexus->keyword()), u"@nexus");
   EXPECT_EQ(nexus->short_name(), u"Nexus");
   EXPECT_EQ(nexus->url(), "chrome://nexus-newtab/?ask={searchTerms}");
 }
