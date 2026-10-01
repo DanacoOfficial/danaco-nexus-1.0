@@ -49,8 +49,8 @@
 #include "extensions/test/test_extension_dir.h"
 #include "google_apis/gaia/gaia_urls.h"
 #include "google_apis/google_api_keys.h"
-#include "net/dns/mock_host_resolver.h"
 #include "net/base/url_util.h"
+#include "net/dns/mock_host_resolver.h"
 #include "net/test/embedded_test_server/embedded_test_server.h"
 #include "net/test/embedded_test_server/http_request.h"
 #include "net/test/embedded_test_server/http_response.h"
@@ -582,8 +582,8 @@ class NexusAccountBrowserTest : public NexusBrowserTest {
         &NexusAccountBrowserTest::Handle, base::Unretained(this)));
     ASSERT_TRUE(issuer_.Start());
     // Endpoints are read from the command line when used.
-    base::CommandLine::ForCurrentProcess()->AppendSwitchASCII(
-        kIssuerSwitch, Issuer());
+    base::CommandLine::ForCurrentProcess()->AppendSwitchASCII(kIssuerSwitch,
+                                                              Issuer());
   }
 
   std::string Issuer() {
@@ -598,9 +598,8 @@ class NexusAccountBrowserTest : public NexusBrowserTest {
     response->set_content_type("application/json");
     if (request.relative_url == "/oauth/token") {
       token_bodies_.push_back(request.content);
-      if (refuse_refresh_ &&
-          request.content.find("grant_type=refresh_token") !=
-              std::string::npos) {
+      if (refuse_refresh_ && request.content.find("grant_type=refresh_token") !=
+                                 std::string::npos) {
         response->set_code(net::HTTP_BAD_REQUEST);
         response->set_content(R"({"error":"invalid_grant"})");
         return response;
@@ -663,13 +662,14 @@ IN_PROC_BROWSER_TEST_F(NexusAccountBrowserTest, SignsInWithTheNexusAccount) {
 
   // A callback with a foreign state is not ours.
   ASSERT_TRUE(ui_test_utils::NavigateToURL(
-      browser(), GURL(base::StrCat({Issuer(),
-                                    "/oauth/nexus-one/callback?code=x&state=no"}))));
+      browser(),
+      GURL(base::StrCat(
+          {Issuer(), "/oauth/nexus-one/callback?code=x&state=no"}))));
   EXPECT_TRUE(token_bodies_.empty());
   ASSERT_TRUE(ui_test_utils::NavigateToURL(
       browser(),
-      GURL(base::StrCat({Issuer(), "/oauth/nexus-one/callback?code=c-1&state=",
-                         state}))));
+      GURL(base::StrCat(
+          {Issuer(), "/oauth/nexus-one/callback?code=c-1&state=", state}))));
   ASSERT_TRUE(base::test::RunUntil([&] { return account.IsSignedIn(); }));
   EXPECT_EQ(account.Email(), "ala@example.com");
   EXPECT_EQ(account.Name(), "Ala");
@@ -698,8 +698,8 @@ IN_PROC_BROWSER_TEST_F(NexusAccountBrowserTest, SignsInWithTheNexusAccount) {
 
 IN_PROC_BROWSER_TEST_F(NexusAccountBrowserTest,
                        NexusPagesReachTheNexusApiWithoutCors) {
-  ASSERT_TRUE(ui_test_utils::NavigateToURL(browser(),
-                                           GURL("chrome://nexus-newtab/")));
+  ASSERT_TRUE(
+      ui_test_utils::NavigateToURL(browser(), GURL("chrome://nexus-newtab/")));
   content::WebContents* tab =
       browser()->tab_strip_model()->GetActiveWebContents();
   // An Authorization header would need a preflight the Nexus API does not

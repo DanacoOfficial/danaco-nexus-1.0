@@ -21,8 +21,8 @@
 #include "content/public/browser/navigation_throttle_registry.h"
 #include "content/public/browser/storage_partition.h"
 #include "content/public/browser/web_contents.h"
-#include "net/http/http_response_headers.h"
 #include "net/base/network_interfaces.h"
+#include "net/http/http_response_headers.h"
 #include "net/traffic_annotation/network_traffic_annotation.h"
 #include "nexus/browser/account/nexus_account_prefs.h"
 #include "nexus/services/service_endpoints.h"
@@ -78,8 +78,7 @@ std::string NexusAccountService::Issuer() {
   return GetServiceEndpoints().issuer;
 }
 
-NexusAccountService::NexusAccountService(Profile& profile)
-    : profile_(profile) {
+NexusAccountService::NexusAccountService(Profile& profile) : profile_(profile) {
   g_browser_process->os_crypt_async()->GetInstance(base::BindOnce(
       &NexusAccountService::OnEncryptor, weak_factory_.GetWeakPtr()));
 }
@@ -146,8 +145,7 @@ bool NexusAccountService::MaybeCompleteSignIn(const GURL& url) {
   return true;
 }
 
-void NexusAccountService::PostForm(const std::string& body,
-                                   FormCallback done) {
+void NexusAccountService::PostForm(const std::string& body, FormCallback done) {
   auto request = std::make_unique<network::ResourceRequest>();
   request->url = GURL(base::StrCat({Issuer(), "/oauth/token"}));
   request->method = "POST";
@@ -157,13 +155,13 @@ void NexusAccountService::PostForm(const std::string& body,
   network::SimpleURLLoader* raw = loader.get();
   loaders_.insert(std::move(loader));
   raw->AttachStringForUpload(body, "application/x-www-form-urlencoded");
-  raw->DownloadToString(profile_->GetDefaultStoragePartition()
-                            ->GetURLLoaderFactoryForBrowserProcess()
-                            .get(),
-                        base::BindOnce(&NexusAccountService::OnFormResponse,
-                                       weak_factory_.GetWeakPtr(), raw,
-                                       std::move(done)),
-                        kMaxResponseBytes);
+  raw->DownloadToString(
+      profile_->GetDefaultStoragePartition()
+          ->GetURLLoaderFactoryForBrowserProcess()
+          .get(),
+      base::BindOnce(&NexusAccountService::OnFormResponse,
+                     weak_factory_.GetWeakPtr(), raw, std::move(done)),
+      kMaxResponseBytes);
 }
 
 void NexusAccountService::OnFormResponse(network::SimpleURLLoader* loader,

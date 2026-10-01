@@ -8,10 +8,10 @@
 #include "base/base64url.h"
 #include "base/json/json_reader.h"
 #include "base/rand_util.h"
-#include "base/strings/string_util.h"
-#include "base/strings/stringprintf.h"
 #include "base/strings/strcat.h"
 #include "base/strings/string_split.h"
+#include "base/strings/string_util.h"
+#include "base/strings/stringprintf.h"
 #include "base/values.h"
 #include "crypto/hash.h"
 #include "net/base/url_util.h"
@@ -91,9 +91,8 @@ std::optional<std::string> CodeFromCallback(const GURL& url,
                                             std::string_view state) {
   GURL::Replacements without_query;
   without_query.ClearQuery();
-  if (!url.is_valid() ||
-      url.GetWithoutRef().ReplaceComponents(without_query) !=
-          CallbackUrl(issuer)) {
+  if (!url.is_valid() || url.GetWithoutRef().ReplaceComponents(without_query) !=
+                             CallbackUrl(issuer)) {
     return std::nullopt;
   }
   std::string code;
@@ -117,13 +116,14 @@ std::string CodeExchangeBody(std::string_view issuer,
 
 std::string RefreshBody(std::string_view refresh_token,
                         std::string_view resource) {
-  return base::StrCat({"grant_type=refresh_token&refresh_token=",
-                       FormValue(refresh_token), "&client_id=", kNexusClientId,
-                       "&resource=", FormValue(resource)});
+  return base::StrCat(
+      {"grant_type=refresh_token&refresh_token=", FormValue(refresh_token),
+       "&client_id=", kNexusClientId, "&resource=", FormValue(resource)});
 }
 
 std::optional<TokenResponse> ParseTokenResponse(std::string_view json) {
-  std::optional<base::Value> parsed = base::JSONReader::Read(json, base::JSON_PARSE_RFC);
+  std::optional<base::Value> parsed =
+      base::JSONReader::Read(json, base::JSON_PARSE_RFC);
   const base::DictValue* dict = parsed ? parsed->GetIfDict() : nullptr;
   const std::string* access_token =
       dict ? dict->FindString("access_token") : nullptr;
@@ -148,12 +148,12 @@ std::optional<AccountClaims> ClaimsFromIdToken(std::string_view id_token) {
       id_token, ".", base::KEEP_WHITESPACE, base::SPLIT_WANT_ALL);
   std::string payload;
   if (parts.size() != 3 ||
-      !base::Base64UrlDecode(parts[1],
-                             base::Base64UrlDecodePolicy::IGNORE_PADDING,
-                             &payload)) {
+      !base::Base64UrlDecode(
+          parts[1], base::Base64UrlDecodePolicy::IGNORE_PADDING, &payload)) {
     return std::nullopt;
   }
-  std::optional<base::Value> parsed = base::JSONReader::Read(payload, base::JSON_PARSE_RFC);
+  std::optional<base::Value> parsed =
+      base::JSONReader::Read(payload, base::JSON_PARSE_RFC);
   const base::DictValue* claims = parsed ? parsed->GetIfDict() : nullptr;
   const std::string* sub = claims ? claims->FindString("sub") : nullptr;
   if (!sub || sub->empty()) {

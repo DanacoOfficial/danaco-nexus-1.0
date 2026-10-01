@@ -12,12 +12,12 @@
 #include <vector>
 
 #include "base/callback_list.h"
+#include "base/containers/unique_ptr_adapters.h"
 #include "base/functional/callback.h"
 #include "base/memory/raw_ref.h"
 #include "base/memory/scoped_refptr.h"
 #include "base/memory/weak_ptr.h"
 #include "base/supports_user_data.h"
-#include "base/containers/unique_ptr_adapters.h"
 #include "base/time/time.h"
 #include "components/os_crypt/async/common/encryptor.h"
 #include "content/public/browser/navigation_throttle.h"
