@@ -43,4 +43,6 @@ sudo dnf install nexus-one
 
 ## Czego jeszcze nie ma
 macOS (BLOCKERS B-09), Android (B-10), podpis instalatora Windows (B-05), Google Safe Browsing
-wymaga klucza Google w konfiguracji budowy.
+wymaga klucza Google w konfiguracji budowy. Na Windows nowszą wersję instaluje się ręcznie
+instalatorem z `dist/windows` (automatyczne aktualizacje — ADR-0050, w przygotowaniu); na Linuksie
+aktualizuje `apt upgrade` / `dnf upgrade`.
