@@ -214,3 +214,32 @@ def test_nexus_cli_kieruje_zaloz_i_rotuj_przez_skrypt_kopii(
     )
     assert wynik.returncode == 0, wynik.stderr
     assert dziennik.read_text(encoding="utf-8").strip() == oczekiwane
+
+
+def test_nexus_cli_przekazuje_straznika_skryptu_przez_sudo(tmp_path: Path) -> None:
+    """Wywołanie ze skryptu roota przechodzi przez sudo do konta usługi i nie wraca do skryptu kopii."""
+    drzewo = tmp_path / "drzewo"
+    (drzewo / "deploy").mkdir(parents=True)
+    shutil.copy(KORZEN / "deploy" / "nexus-cli.sh", drzewo / "deploy" / "nexus-cli.sh")
+    bin_atrap = tmp_path / "bin"
+    bin_atrap.mkdir()
+    dziennik = tmp_path / "sudo-argumenty"
+    atrapa = bin_atrap / "sudo"
+    atrapa.write_text(f'#!/usr/bin/env bash\nprintf "%s\\n" "$@" >"{dziennik}"\n', encoding="utf-8")
+    atrapa.chmod(0o755)
+    env = {
+        **os.environ,
+        "PATH": f"{bin_atrap}:{os.environ['PATH']}",
+        "NEXUS_SEKRET_SYNC_SKRYPT": "1",
+        "NEXUS_USLUGA_UZYTKOWNIK": "konto-uslugi-ktorego-nie-ma",
+    }
+    wynik = subprocess.run(
+        [str(drzewo / "deploy" / "nexus-cli.sh"), "sync-sekret", "zaloz"],
+        env=env,
+        capture_output=True,
+        text=True,
+        timeout=30,
+        check=False,
+    )
+    assert wynik.returncode == 0, wynik.stderr
+    assert "NEXUS_SEKRET_SYNC_SKRYPT=1" in dziennik.read_text(encoding="utf-8").splitlines()

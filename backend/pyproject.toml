@@ -43,7 +43,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-test = ["pytest>=9", "pytest-asyncio>=1.4", "pytest-xdist>=3.8", "aiosqlite>=0.21", "ruff>=0.15"]
+test = ["pytest>=9", "pytest-asyncio>=1.4", "pytest-xdist>=3.8", "pytest-testmon>=2.2", "aiosqlite>=0.21", "ruff>=0.15"]
 
 [tool.setuptools.packages.find]
 include = ["nexus*"]

@@ -15,6 +15,7 @@ import { WSTEPY_SEKCJI } from "./tresc";
 // Obrót i unoszenie (`funkcje-obrot`, `funkcje-unoszenie`) są wspólne z sekcją Funkcje.
 import "./akcja.css";
 import "./polecenia.css";
+import { MediumSekcji } from "./animacje/media-sekcji";
 
 /** Takt pisania jednego znaku i czasy przejść pokazu (ms). */
 const ZNAK_MS = 38;
@@ -115,6 +116,7 @@ export function SekcjaPolecen() {
   return (
     <Sekcja id={WSTEPY_SEKCJI.wszystko.id} className="polecenia-sekcja pt-10! md:pt-14!">
       <Naglowek nad="Zobacz w działaniu" {...wstep("wszystko")} />
+      <MediumSekcji klucz="wszystko" />
       <p className="mt-8 text-muted">
         Mów do Nexusa tak, jak mówisz do drugiej osoby. Wybierz temat i zobacz, jak jedno polecenie zamienia się w gotowy
         rezultat.

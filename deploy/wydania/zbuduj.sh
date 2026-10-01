@@ -86,7 +86,16 @@ DZIENNIK="$DZIENNIKI/wydanie-$ZNACZNIK.log"
 mkdir -p "$DZIENNIKI"
 
 KROK="przygotowanie"
-powiedz() { KROK="$*"; printf '%s\n' "$*" | tee -a "$DZIENNIK" >&2; }
+# Każdy krok dopisuje czas poprzedniego – cel właściciela: całe wydanie w około minutę.
+KROK_CZAS="" KROK_START=$SECONDS
+powiedz() {
+  KROK="$*"
+  if [ "${1#--- }" != "$1" ]; then
+    [ -z "$KROK_CZAS" ] || printf '  (%s: %d s)\n' "$KROK_CZAS" "$((SECONDS - KROK_START))" >>"$DZIENNIK"
+    KROK_CZAS="$1" KROK_START=$SECONDS
+  fi
+  printf '%s\n' "$*" | tee -a "$DZIENNIK" >&2
+}
 
 # Bez tego bramka kończyła się w pół zdania: ostatnim wierszem logu był nagłówek kroku,
 # a powód przerwania (limit czasu pytest, błąd ruff, nieudana budowa) leżał w osobnym
@@ -268,6 +277,29 @@ if [ "$BEZ_BRAMKI" != "--bez-bramki" ]; then
   else
     powiedz "--- martwy kod: pominięte (brak vulture) ---"
   fi
+  # Testy interfejsu i klientów nie zależą od pytest ani od siebie z pytest – idą obok niego
+  # w tle (osobne dzienniki, dopisywane po zakończeniu), a bramka czeka na oba wyniki.
+  powiedz "--- testy interfejsu i klientów w tle ---"
+  TMP_KLIENCI="$(mktemp -d)"
+  # Vitest tylko dla plików zmienionych od commitu wydania produkcyjnego (--changed); bez tego
+  # commitu w historii albo z NEXUS_BRAMKA_PELNA=1 – wszystkie testy interfejsu.
+  OPCJE_VITEST=(--testTimeout=30000)
+  BAZA_ZMIAN="$(head -n 1 "${BIEZACA:-/nonexistent}/WYDANIE-COMMIT" 2>/dev/null || true)"
+  if [ "${NEXUS_BRAMKA_PELNA:-0}" != 1 ] && [ -n "$BAZA_ZMIAN" ] && git cat-file -e "$BAZA_ZMIAN^{commit}" 2>/dev/null; then
+    OPCJE_VITEST+=(--changed "$BAZA_ZMIAN")
+    printf 'testy interfejsu: zmienione od %s (wydanie produkcyjne)\n' "${BAZA_ZMIAN:0:8}" | tee -a "$DZIENNIK" >&2
+  fi
+  (
+    set +e
+    # Limit pojedynczego testu wyższy niż domyślne 5 s: obok biegnie pytest na wszystkich rdzeniach.
+    ( cd frontend && npx tsc --noEmit && npm test -- "${OPCJE_VITEST[@]}" ) >"$TMP_KLIENCI/interfejs.log" 2>&1
+    echo $? >"$TMP_KLIENCI/interfejs.kod"
+    bash "$KORZEN/deploy/wydania/testy-klientow.sh" desktop >"$TMP_KLIENCI/desktop.log" 2>"$TMP_KLIENCI/desktop.err"
+    echo $? >"$TMP_KLIENCI/desktop.kod"
+    bash "$KORZEN/deploy/wydania/testy-klientow.sh" extension >"$TMP_KLIENCI/extension.log" 2>"$TMP_KLIENCI/extension.err"
+    echo $? >"$TMP_KLIENCI/extension.kod"
+  ) &
+  PID_KLIENCI=$!
   powiedz "--- pytest ---"
   # Limit czasu i zrzut stosów: przy dwóch przebiegach naraz zdarza się zakleszczenie
   # w okolicy `test_agent.py::test_subagents_become_nested_events` (atrapa CLI uruchamia
@@ -295,27 +327,46 @@ if [ "$BEZ_BRAMKI" != "--bez-bramki" ]; then
   printf 'testy zebrane: %s\n' "$ZEBRANE_TESTY" >>"$DZIENNIK"
   # Równolegle (pytest-xdist z extra `test` blokady), gdy środowisko bramki go ma: pełny przebieg
   # sekwencyjny trwa 4 min na spokojnym serwerze, ale 14 min, gdy inne sesje obciążają procesory
-  # (pomiary w deploy/wydania/README.md, „Czas kroku pytest”), i zbliża się do limitu. `--dist loadfile`
-  # trzyma testy jednego pliku w jednym procesie: pliki dzielą zasoby (zakresy systemd terminala,
-  # gniazda przeglądarki, katalogi w tmp_path modułu), a różne pliki ich nie dzielą. Czterech
-  # roboczych daje ten sam czas co ośmiu (najdłuższy plik to próby programów serwera), a mniej
-  # rywalizuje z resztą serwera. PYTEST_XDIST_N=0 wymusza przebieg sekwencyjny.
+  # (pomiary w deploy/wydania/README.md, „Czas kroku pytest”). `--dist loadgroup` dzieli testy
+  # pojedynczo, a pliki dzielące zasoby systemu (WSPOLNE_ZASOBY w tests/conftest.py: zakresy systemd
+  # terminala, gniazda przeglądarki) trzyma każdy w jednym procesie. Procesów
+  # roboczych jest tyle, ile rdzeni minus 8 (zapas dla testów interfejsu w tle i usług serwera).
+  # PYTEST_XDIST_N ustawia liczbę wprost, PYTEST_XDIST_N=0 wymusza przebieg sekwencyjny.
   ROWNOLEGLE=()
-  LICZBA_PROCESOW="${PYTEST_XDIST_N:-4}"
+  RDZENIE="$(nproc 2>/dev/null || echo 4)"
+  LICZBA_PROCESOW="${PYTEST_XDIST_N:-$(( RDZENIE > 12 ? RDZENIE - 8 : 4 ))}"
   if [ "$LICZBA_PROCESOW" != 0 ] && PYTEST_ADDOPTS="" "$PYTHON" -c 'import xdist' 2>/dev/null; then
-    ROWNOLEGLE=(-n "$LICZBA_PROCESOW" --dist loadfile)
-    printf 'pytest: równolegle, procesy %s (pytest-xdist, podział wg plików)\n' "$LICZBA_PROCESOW" | tee -a "$DZIENNIK" >&2
+    ROWNOLEGLE=(-n "$LICZBA_PROCESOW" --dist loadgroup)
+    printf 'pytest: równolegle, procesy %s (pytest-xdist, podział wg testów, pliki ze wspólnymi zasobami razem)\n' "$LICZBA_PROCESOW" | tee -a "$DZIENNIK" >&2
   else
     printf 'pytest: sekwencyjnie (PYTEST_XDIST_N=0 albo brak pytest-xdist w środowisku bramki)\n' | tee -a "$DZIENNIK" >&2
   fi
+  # Tylko testy dotknięte zmianą (pytest-testmon): baza powiązań test ↔ kod leży przy blokadzie
+  # bramki i przechodzi między budowami. Bez bazy, z NEXUS_BRAMKA_PELNA=1 albo bez pytest-testmon
+  # w środowisku idzie pełny przebieg (i zapisuje bazę na następne razy).
+  TRYB_TESTMON=()
+  WYBOR_TESTOW=pelny
+  if [ "${NEXUS_BRAMKA_PELNA:-0}" != 1 ] && PYTEST_ADDOPTS="" "$PYTHON" -c 'import testmon' 2>/dev/null; then
+    export TESTMON_DATAFILE="$KATALOG_BLOKAD/.testmondata"
+    TRYB_TESTMON=(--testmon -o "cache_dir=$TMP_PYTEST/cache")
+    [ -f "$TESTMON_DATAFILE" ] && WYBOR_TESTOW=zmienione
+  else
+    TRYB_TESTMON=(-p no:cacheprovider)
+  fi
+  printf 'pytest: testy %s (pytest-testmon: %s)\n' "$WYBOR_TESTOW" "${TESTMON_DATAFILE:-wyłączony}" | tee -a "$DZIENNIK" >&2
   WYNIK_PYTESTA=0
-  ( cd backend && PYTEST_ADDOPTS="" timeout "$LIMIT_PYTEST_S" "$PYTHON" -m pytest -q -p no:cacheprovider \
+  ( cd backend && PYTEST_ADDOPTS="" timeout "$LIMIT_PYTEST_S" "$PYTHON" -m pytest -q "${TRYB_TESTMON[@]}" \
       -o faulthandler_timeout=600 --basetemp "$TMP_PYTEST/podstawa" "${ROWNOLEGLE[@]}" \
       "${OPCJE_ODZNACZEN[@]}" ) 2>&1 | tee "$TMP_PYTEST/wynik.txt" >>"$DZIENNIK" || WYNIK_PYTESTA="${PIPESTATUS[0]}"
+  # pytest kończy się kodem 5, gdy zmiana nie dotyka żadnego testu – to wynik zielony.
+  if [ "$WYBOR_TESTOW" = zmienione ] && [ "$WYNIK_PYTESTA" -eq 5 ]; then WYNIK_PYTESTA=0; fi
   # Liczby idą do dziennika także przy czerwonym teście; przerwany przebieg (limit czasu) nie ma
-  # wiersza podsumowania, więc kontrola milczy o tym, czego nie ma.
+  # wiersza podsumowania, więc kontrola milczy o tym, czego nie ma. Przy wyborze testów zmienionych
+  # liczba wykonanych jest z założenia mniejsza od zebranych – kontrola dotyczy przebiegu pełnego.
   KONTROLA_LICZBY=0
-  if [ "$WYNIK_PYTESTA" -ne 124 ]; then
+  if [ "$WYBOR_TESTOW" = zmienione ]; then
+    tail -n 1 "$TMP_PYTEST/wynik.txt" | sed 's/^/pytest (testy dotknięte zmianą): /' | tee -a "$DZIENNIK" >&2
+  elif [ "$WYNIK_PYTESTA" -ne 124 ]; then
     python3 "$KORZEN/deploy/wydania/kontrola-liczby-testow.py" "$ZEBRANE_TESTY" "${#ODZNACZONE_TESTY[@]}" \
       "$TMP_PYTEST/wynik.txt" 2>&1 | tee -a "$DZIENNIK" >&2 || KONTROLA_LICZBY=1
   fi
@@ -323,24 +374,26 @@ if [ "$BEZ_BRAMKI" != "--bez-bramki" ]; then
   rm -rf "$TMP_PYTEST"
   # Kod wyjścia to kod pytest (124 = limit czasu) albo 1 przy niezgodnej liczbie testów.
   ( exit "$WYNIK_PYTESTA" )
+  wait "$PID_KLIENCI" || true
+  sprawdz_czesc() {
+    # Jak przed przeniesieniem w tło: pełne wyjście do dziennika, podsumowanie (stderr) też na ekran.
+    cat "$TMP_KLIENCI/$1.log" >>"$DZIENNIK"
+    if [ -f "$TMP_KLIENCI/$1.err" ]; then
+      tee -a "$DZIENNIK" <"$TMP_KLIENCI/$1.err" >&2
+    fi
+    local kod
+    kod="$(cat "$TMP_KLIENCI/$1.kod" 2>/dev/null || echo 1)"
+    # Wynik przez return: porażka polecenia wewnątrz funkcji zakończyłaby skrypt bez pułapki ERR.
+    [ "$kod" = 0 ] && return 0
+    return 1
+  }
   powiedz "--- testy interfejsu ---"
-  # `npm test`, nie `npx vitest run`: hak `pretest` przegenerowuje `frontend/public`
-  # i katalog narzędzi ze źródeł. Część testów czyta te pliki (ekran ładowania jest
-  # kopią z `marka/landing/`), a ten krok idzie **przed** budową interfejsu — bez haka testy
-  # sprawdzałyby to, co zostało po poprzedniej budowie, a nie bieżące źródła.
-  ( cd frontend && npx tsc --noEmit && npm test ) >>"$DZIENNIK" 2>&1
-  # Klienci aplikacji: klasyfikator PowerShell agenta komputera, pobrane pliki i narzędzia
-  # plikowe pulpitu, ekstraktor i panel rozszerzenia. Bez tych kroków czerwony test klienta
-  # nie zatrzymywał wydania (audyt 28.09, 02/15). Zależności z blokady, podsumowanie liczby
-  # przypadków i odmowa przy zerze przypadków — w testy-klientow.sh; pełne wyjście do dziennika,
-  # podsumowanie także na ekran. Testy e2e rozszerzenia (extension/e2e, przeglądarka) zostają
-  # poza bramką. Oba strumienie tylko dopisują do dziennika (>> i tee -a), nic go nie czyta.
+  sprawdz_czesc interfejs
   powiedz "--- testy desktopu ---"
-  # shellcheck disable=SC2094
-  bash "$KORZEN/deploy/wydania/testy-klientow.sh" desktop 2>&1 >>"$DZIENNIK" | tee -a "$DZIENNIK" >&2
+  sprawdz_czesc desktop
   powiedz "--- testy rozszerzenia ---"
-  # shellcheck disable=SC2094
-  bash "$KORZEN/deploy/wydania/testy-klientow.sh" extension 2>&1 >>"$DZIENNIK" | tee -a "$DZIENNIK" >&2
+  sprawdz_czesc extension
+  rm -rf "$TMP_KLIENCI"
   powiedz "--- komentarze z historią ---"
   # Zapadka (Z87): komentarzy z datą albo narracją „wcześniej…” w kodzie klientów nie może
   # przybywać — próg w tools/kontrola/komentarze-historia.prog, docelowo 0. Sam Python

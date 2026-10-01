@@ -102,6 +102,7 @@ jobs:
         # Test certyfikatów z `openssl -not_before` pomija się na OpenSSL 3.0 runnera (opcja od 3.4).
         run: >-
           uv run --frozen --extra test python -m pytest -q
+          -n auto --dist loadgroup
           -o faulthandler_timeout=600
           -m "not serwer"
           --deselect tests/test_research.py::test_openalex_real_network

@@ -1153,10 +1153,13 @@ def test_bramka_pytest_nie_dziedziczy_zawezen_i_pilnuje_liczby_testow(repo: Path
     assert "pytest [] " in wywolania and "not serwer" not in wywolania
     assert "liczba testów zgodna: zebrane 6, odznaczone jawnie 1, wykonane 5" in wynik.stderr
 
-    # Z pytest-xdist w środowisku bramki przebieg jest równoległy (podział wg plików); bez niego
+    # Z pytest-xdist w środowisku bramki przebieg jest równoległy (podział wg testów); bez niego
     # albo z PYTEST_XDIST_N=0 – sekwencyjny, z tym samym wynikiem i kontrolą liczby.
-    assert "pytest: równolegle, procesy 4 (pytest-xdist, podział wg plików)" in wynik.stderr
-    assert "-n 4 --dist loadfile" in wywolania
+    rdzenie = len(os.sched_getaffinity(0))
+    procesy = rdzenie - 8 if rdzenie > 12 else 4
+    podzial = "podział wg testów, pliki ze wspólnymi zasobami razem"
+    assert f"pytest: równolegle, procesy {procesy} (pytest-xdist, {podzial})" in wynik.stderr
+    assert f"-n {procesy} --dist loadgroup" in wywolania
     for dodatki, oczekiwany in (
         ({"ATRAPA_XDIST_KOD": "1"}, "pytest: sekwencyjnie"),
         ({"PYTEST_XDIST_N": "0"}, "pytest: sekwencyjnie"),
@@ -1166,7 +1169,7 @@ def test_bramka_pytest_nie_dziedziczy_zawezen_i_pilnuje_liczby_testow(repo: Path
         wynik = _uruchom(repo, {**env, **dodatki}, "zbuduj.sh", "--podglad", kod=1)
         wywolania = (tmp_path / "atrapy.log").read_text(encoding="utf-8")
         assert oczekiwany in wynik.stderr, dodatki
-        assert ("--dist loadfile" in wywolania) == ("równolegle" in oczekiwany), dodatki
+        assert ("--dist loadgroup" in wywolania) == ("równolegle" in oczekiwany), dodatki
         assert "liczba testów zgodna: zebrane 6, odznaczone jawnie 1, wykonane 5" in wynik.stderr
 
     # Wynik mniejszy od zebranych (pytest cicho pominął 2 testy przez `-m` z innego źródła) przerywa.

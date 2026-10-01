@@ -129,8 +129,9 @@ czy krok biegnie przy budowie awaryjnej bez testów.
 | `blokada zależności Pythona` | `uv lock --check`, `osv-scanner` na `backend/uv.lock`; różnica `.venv` bramki i blokady — tylko ostrzeżenie | przerywa | pominięty |
 | `ruff` | `ruff check backend` | przerywa | pominięty |
 | `martwy kod (vulture)` | `vulture nexus vulture_wyjatki.py --min-confidence 80` w `backend/` (lista wyjątków frameworka: Z85) | przerywa; bez `vulture` — pominięty z komunikatem | pominięty |
-| `pytest` | testy backendu bez zawężeń ze środowiska, równolegle (pytest-xdist), kontrola liczby testów („Krok pytest” niżej), limit `LIMIT_PYTEST_S` | przerywa | pominięty |
-| `testy interfejsu` | `tsc --noEmit` i `npm test` (vitest z hakiem `pretest`) | przerywa | pominięty |
+| `testy interfejsu i klientów w tle` | start w tle: `tsc --noEmit` i `npm test`, potem testy pulpitu i rozszerzenia – równolegle z krokiem pytest; wyniki odbierają trzy kroki niżej | – | pominięty |
+| `pytest` | testy backendu bez zawężeń ze środowiska, równolegle (pytest-xdist, procesów: rdzenie − 8), kontrola liczby testów („Krok pytest” niżej), limit `LIMIT_PYTEST_S` | przerywa | pominięty |
+| `testy interfejsu` | wynik `tsc --noEmit` i `npm test` (vitest z hakiem `pretest`) z biegu w tle | przerywa | pominięty |
 | `testy desktopu` | `testy-klientow.sh desktop` („Testy klientów” niżej) | przerywa | pominięty |
 | `testy rozszerzenia` | `testy-klientow.sh extension` | przerywa | pominięty |
 | `komentarze z historią` | zapadka Z87: `tools/kontrola/komentarze-historia.py` wobec progu z `komentarze-historia.prog` | przerywa | pominięty |
@@ -196,7 +197,7 @@ podstawionym tokenem GitHuba). Bez `gitleaks` na ścieżce krok mówi o pominię
 bramka ma działać także na maszynie bez kompletu narzędzi serwera.
 
 Trzy pokrętła, gdy zajdzie potrzeba: `LIMIT_PYTEST_S` (domyślnie 900 s), `PYTEST_XDIST_N`
-(liczba procesów testów, domyślnie 4, `0` = przebieg sekwencyjny) i `BRAMKA_LOCK` (nazwa blokady –
+(liczba procesów testów, domyślnie liczba rdzeni minus 8, najmniej 4; `0` = przebieg sekwencyjny) i `BRAMKA_LOCK` (nazwa blokady –
 pozwala puścić dwie budowy obok siebie, np. przy równoległej pracy).
 
 ### Krok pytest: liczba testów i czas
@@ -214,18 +215,24 @@ zaliczone; kontrola sprawia, że zawężenie przebiegu jest widoczne i zatrzymuj
 Testy z `skipif` (brak programu, katalogu, bwrap) liczą się jako pominięte i są widoczne w wierszu
 podsumowania; dopisanie testu do wykazu odznaczeń wymaga zmiany `zbuduj.sh`, czyli przeglądu.
 
-**Czas.** Pełny przebieg sekwencyjny (2186 testów) trwa ok. 4 min na spokojnym serwerze, a przy
-obciążeniu innymi sesjami 7,5 min (loadavg 25–40) do 14,5 min (loadavg powyżej 300; 861 s przy limicie
-900 s). Bramka używa `pytest-xdist` (extra `test` w `backend/pyproject.toml` i `uv.lock`):
-`-n 4 --dist loadfile`, czyli cztery procesy, a testy jednego pliku w jednym procesie. Podział wg
-plików jest konieczny: testy terminala współdzielą zakresy systemd konta (`systemctl --user
-list-units nexus-terminal-*`), a przy podziale wg testów (`-n 8`, bez `--dist loadfile`) jeden z nich
-czerwienił się przez zakres z innego procesu. Pomiary (ten sam serwer, kolejno): sekwencyjnie 450 s,
-`-n 4 --dist loadfile` 163 s (loadavg 24–36); `-n 8 --dist loadfile` 190 s, `-n 4` 170 s
-(loadavg 55–60): więcej procesów nie skraca przebiegu, bo najdłuższy jest jeden plik (próby
-programów serwera, ok. 95–200 s), a osiem procesów bardziej rywalizuje z resztą serwera. Zapas wobec
-limitu: 163 s przy 900 s to 18 % limitu (zapas 82 %); nawet trzykrotne spowolnienie mieści się w 70 %
-limitu (630 s). Limit zostaje 900 s. Bez `pytest-xdist` w środowisku bramki (`.venv` sprzed
+**Tylko testy dotknięte zmianą.** Bramka uruchamia pytest z `pytest-testmon`: baza powiązań test ↔ kod
+(`.testmondata` przy blokadzie bramki, `.logs/` repozytorium) przechodzi między budowami, a przebieg
+obejmuje wyłącznie testy, których kod albo zależności się zmieniły (brak dotkniętych testów = krok
+zielony). Testy interfejsu idą z `vitest --changed <commit wydania produkcyjnego>`. Pełny przebieg:
+pierwsza budowa (bez bazy), `NEXUS_BRAMKA_PELNA=1` albo środowisko bez `pytest-testmon`; kontrola
+liczby testów dotyczy przebiegu pełnego.
+
+**Czas.** Cel właściciela (1.10.2026): testy, bramka i wydanie w około minutę. Bramka używa
+`pytest-xdist` (extra `test` w `backend/pyproject.toml` i `uv.lock`) z liczbą procesów równą liczbie
+rdzeni minus 8 (na serwerze 32 rdzenie → 24 procesy) i podziałem `--dist loadgroup`: testy dzielą się
+pojedynczo między procesy, a pliki dzielące zasoby systemu (zakresy systemd terminala konta, gniazda
+przeglądarki – wykaz `WSPOLNE_ZASOBY` w `backend/tests/conftest.py`) idą każdy w całości do jednego
+procesu. Testy interfejsu, pulpitu i rozszerzenia biegną w tle obok pytest. Próby ponad tysiąca
+programów z rejestru serwera (`test_proby_programow_z_rejestru`) sprawdzają stan `/danaco/programy`,
+nie kod wydania – biegną tylko z `NEXUS_PROBY_PROGRAMOW=1`. Pomiar 1.10.2026 (serwer obciążony
+budową Chromium, loadavg 50–66): `-n 24 --dist loadfile` bez prób 115 s; najdłuższe pliki 50–60 s
+przy podziale wg plików, stąd `loadgroup`. Limit `LIMIT_PYTEST_S` zostaje 900 s.
+Bez `pytest-xdist` w środowisku bramki (`.venv` sprzed
 `uv sync --extra test`) krok idzie sekwencyjnie i mówi o tym w dzienniku (`pytest: sekwencyjnie`);
 wtedy zapas przy dużym obciążeniu jest mały. Środowisko bramki przebudowuje się po scaleniu zmiany
 blokady (`uv sync --frozen --extra test`); do tego czasu krok „blokada zależności Pythona” ostrzega,

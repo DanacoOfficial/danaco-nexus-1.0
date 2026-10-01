@@ -6,6 +6,7 @@
 import { useEffect, useRef, useState } from "react";
 
 import { useReducedMotion } from "../ui/useReducedMotion";
+import { HeroRuch } from "./animacje/HeroRuch";
 import { HERO_WARIANTY } from "./tresc";
 
 const CZAS_WARIANTU_MS = 8000;
@@ -38,14 +39,15 @@ export function HeroWarianty({ style }: { style?: React.CSSProperties }) {
 
   return (
     <div
-      className="wejscie mt-4 sm:mt-0"
+      className="wejscie relative mt-4 sm:mt-0"
       style={style}
       onMouseEnter={() => ustawWstrzymany(true)}
       onMouseLeave={() => ustawWstrzymany(false)}
       onFocus={() => ustawWstrzymany(true)}
       onBlur={() => ustawWstrzymany(false)}
     >
-      <div className="grid">
+      <HeroRuch wariant={aktywny} wstrzymany={wstrzymany} />
+      <div className="grid" data-wariant={aktywny}>
         {HERO_WARIANTY.map((wariant, indeks) => (
           <div
             key={wariant.haslo}

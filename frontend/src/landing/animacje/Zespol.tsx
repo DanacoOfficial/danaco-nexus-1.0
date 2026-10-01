@@ -1,0 +1,27 @@
+// „Zespół” (plan 5.3, A7): siedem ról z akapitu sekcji 05 krąży wokół znaku, kolejno zapala się
+// i wpada w punkt, a na końcu wchodzi podtytuł sekcji. Pętla 8 s w kadrze; przy ograniczonym
+// ruchu nieruchomy pierścień ról.
+
+import { ZnakRuchu } from "../../ruch";
+import { useGra } from "./gra";
+
+const ROLE = ["Programista", "Grafik", "Analityk", "Copywriter", "Projektant", "Konsultant", "Osobisty asystent"];
+
+export function Zespol() {
+  const { wezel, gra } = useGra<HTMLDivElement>();
+  return (
+    <div ref={wezel} className="anim-karta zespol landing-karta" data-gra={gra ? "true" : "false"}>
+      <div className="zespol__orbita" aria-hidden="true">
+        <div className="zespol__pierscien">
+          {ROLE.map((rola, i) => (
+            <span key={rola} className="zespol__rola" style={{ "--i": i, "--n": ROLE.length } as React.CSSProperties}>
+              <span>{rola}</span>
+            </span>
+          ))}
+        </div>
+        <ZnakRuchu moment="spoczynek" rozmiar={88} className="zespol__znak" />
+      </div>
+      <p className="zespol__zdanie">Specjaliści dostępni zawsze, gdy ich potrzebujesz</p>
+    </div>
+  );
+}

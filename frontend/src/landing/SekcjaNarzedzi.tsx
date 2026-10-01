@@ -16,6 +16,7 @@ import { ChevronIcon, CloudIcon, MicIcon, MonitorIcon, PauseIcon, PlayIcon } fro
 import { CodeIcon, DocumentIcon, GlobeIcon, ImageIcon, LayoutIcon, MailIcon, SearchIcon, type IconProps } from "../shell/icons";
 import "./akcja.css";
 import { useTlo } from "./uzyj";
+import { MediumSekcji } from "./animacje/media-sekcji";
 
 /** Nagranie dziedziny: pierwsze narzędzie, dla którego pakiet ruchu ma ujęcie. */
 function nagranieDziedziny(indeks: number) {
@@ -148,6 +149,7 @@ export function SekcjaNarzedzi() {
   return (
     <Sekcja id={WSTEPY_SEKCJI.zespol.id} className="landing-tlo" style={tloSekcji}>
       <Naglowek nad="Na każde zadanie" {...wstep("zespol")} />
+      <MediumSekcji klucz="zespol" />
       <p className="mt-6 leading-relaxed text-muted text-pretty">
         {`Za Nexusem stoi ${LICZBA_NARZEDZI} narzędzi w dziesięciu dziedzinach, od grafiki i dokumentów po pocztę, strony internetowe i Twój komputer. Nie musisz ich znać ani wybierać. Opisz jednym zdaniem, czego potrzebujesz, a Nexus dobierze właściwe narzędzia za Ciebie.`}
       </p>

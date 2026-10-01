@@ -215,6 +215,7 @@ def test_sudo_dostaje_parametry_i_wszystkie_argumenty(repo: Path, tmp_path: Path
         "NEXUS_PRZEDSIONEK_WERSJA=/aplikacja/przedsionek/wersja",
         "NEXUS_PRZEDSIONEK_KONFIGURACJA=",
         "NEXUS_PRZEDSIONEK_DOM=",
+        "NEXUS_SEKRET_SYNC_SKRYPT=",
         str(repo / "deploy" / "nexus-cli.sh"),
         "--przedsionek",
         "doctor",
