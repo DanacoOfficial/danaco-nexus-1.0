@@ -11,6 +11,7 @@ import getpass
 import json
 import os
 import sys
+import uuid
 from datetime import date
 from pathlib import Path
 from typing import Any
@@ -31,17 +32,46 @@ async def _set_password(username: str, password: str) -> None:
         await database.close()
 
 
+async def _aktywuj_plan_konta_testowego(database: Database, konto: uuid.UUID, plan: str) -> None:
+    """Zakłada aktywną subskrypcję planu bez Stripe: konto testowe ma usługę Nexus jak płacący klient.
+
+    Subskrypcji z identyfikatorami Stripe nie nadpisuje — to płatność prawdziwego klienta.
+    Bez ``okres_do`` nie powstają wiadomości o odnowieniu.
+    """
+    from nexus.platnosci.model import STATUS_AKTYWNA, Subskrypcja
+    from nexus.platnosci.uslugi import zmien_rekord_subskrypcji
+
+    def zmiana(rekord: Subskrypcja) -> bool:
+        if rekord.stripe_subscription_id or rekord.stripe_customer_id:
+            raise ValueError("Konto ma subskrypcję powiązaną ze Stripe – plan zmienia się przez płatność.")
+        rekord.plan_kod = plan
+        rekord.status = STATUS_AKTYWNA
+        rekord.okres = ""
+        rekord.okres_od = None
+        rekord.okres_do = None
+        rekord.anuluj_na_koniec = False
+        return True
+
+    await zmien_rekord_subskrypcji(database, str(konto), zmiana)
+
+
 async def _konto_testowe(email: str, haslo: str, plan: str, kredyty_dodatkowe: int) -> str:
-    """Zakłada konto klienta z kredytami, z pominięciem płatności.
+    """Zakłada konto klienta z kredytami i aktywną subskrypcją planu, z pominięciem płatności.
 
     Do wydania testerom i na własne konto właściciela: pełna przestrzeń i pełne możliwości,
-    bez przechodzenia przez Stripe. Konto jest zwykłym kontem portalu — testerzy pracują
-    dokładnie tak, jak będą pracować klienci.
+    bez przechodzenia przez Stripe. Konto jest zwykłym kontem portalu – testerzy pracują
+    dokładnie tak, jak będą pracować klienci, także w aplikacji Nexus One (usługa Nexus
+    wymaga aktywnego planu płatnego).
     """
     from nexus.lejek import konta_testowe
     from nexus.platnosci import kredyty
+    from nexus.platnosci.plany import pozycja_katalogu
     from nexus.portal.konta import BladKonta, utworz_konto, znajdz_konto
 
+    pozycja = pozycja_katalogu(plan)
+    if pozycja is None:
+        raise ValueError(f"Nieznany plan „{plan}”.")
+    plan = pozycja.kod
     settings = get_settings()
     database = Database(settings.database_url)
     try:
@@ -57,6 +87,7 @@ async def _konto_testowe(email: str, haslo: str, plan: str, kredyty_dodatkowe: i
                 except BladKonta as error:
                     raise ValueError(str(error)) from error
                 utworzone = True
+        await _aktywuj_plan_konta_testowego(database, user.id, plan)
         await kredyty.przydziel_z_planu(database, user.id, plan, "konto-testowe")
         # Konto testowe nie wchodzi do zestawień lejka (plan lejka S17).
         await konta_testowe.oznacz(database, user.id, konta_testowe.POWOD_POLECENIE)
