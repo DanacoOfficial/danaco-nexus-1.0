@@ -16,6 +16,7 @@ import {
   PLANY,
   PYTANIA as PYTANIA_PRODUKTU,
   ROZNICE,
+  WSTEPY_SEKCJI,
   ZASADY,
 } from "../landing/tresc";
 import { Brama, SekcjaCennik, SekcjaFilmy } from "../landing/sekcje";
@@ -180,9 +181,10 @@ describe("cennik na stronie produktu i w portalu", () => {
     expect(cennik.textContent).toContain("7 dni próbnych");
     unmount();
 
+    // Wstęp bramy („Przyszłość zaczyna się teraz”, brzmienie właściciela) nie mówi o okresie
+    // próbnym, ale też nie może obiecywać bezpłatności.
     const { container: brama } = render(<Brama instaluj={null} />);
     expect(brama.textContent).not.toMatch(DARMOWE);
-    expect(brama.textContent).toContain("7 dni próbnych");
   });
 });
 
@@ -213,7 +215,7 @@ describe("podpowiedź synchronizacji kalendarza", () => {
 describe("sekcja z filmami na stronie produktu", () => {
   it("pokazuje oba filmy z tytułem i zdaniem opisu", () => {
     render(<SekcjaFilmy />);
-    expect(screen.getByRole("heading", { level: 2 }).textContent).toContain("Nexusa w działaniu");
+    expect(screen.getByRole("heading", { level: 2 }).textContent).toBe(WSTEPY_SEKCJI.dlaCiebie.tytul);
     FILMY.forEach((film) => {
       expect(screen.getByRole("heading", { level: 3, name: film.tytul })).toBeTruthy();
       expect(screen.getByText(film.opis)).toBeTruthy();

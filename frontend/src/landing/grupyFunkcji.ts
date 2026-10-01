@@ -8,8 +8,12 @@
 
 import { KARTY, type Karta } from "./tresc";
 
+/** Sekcja strony, w której stoi grupa: praca, życie albo twórczość (`WSTEPY_SEKCJI` w tresc.ts). */
+export type SekcjaFunkcji = "praca" | "zycie" | "tworczosc";
+
 export interface GrupaFunkcji {
   id: string;
+  sekcja: SekcjaFunkcji;
   /** Nazwa tematu nad nagłówkiem grupy. */
   nad: string;
   tytul: string;
@@ -23,22 +27,69 @@ export interface GrupaFunkcji {
   karty: string[];
 }
 
+/**
+ * Grupy w kolejności strony. Sekcje „Stworzony do pracy” i „Stworzony również do życia” mają
+ * wyłącznie karty swojego rodzaju (napis „Praca” albo „Życie” na karcie nie może przeczyć
+ * nagłówkowi), a „Twórczość bez granic” – zdjęcia, film i grafikę obu rodzajów.
+ */
 export const GRUPY_FUNKCJI: GrupaFunkcji[] = [
   {
     id: "papiery",
+    sekcja: "praca",
     nad: "Dokumenty i pisma",
     tytul: "Papier wchodzi krzywy – wychodzi gotowy",
-    komunikat: "Skan faktury, pismo do ubezpieczyciela i instrukcja w obcym języku kończą się plikiem, a nie opisem, jak go zrobić.",
+    komunikat: "Skan faktury i pismo do ubezpieczyciela kończą się plikiem, a nie opisem, jak go zrobić.",
     zlecenie: "Wyprostuj skan i wypisz kwotę z terminem.",
     wynik: "PDF · DOCX",
+    karty: ["Krzywe zdjęcie faktury. Czysty PDF", "Pismo do ubezpieczyciela"],
+  },
+  {
+    id: "wiedza",
+    sekcja: "praca",
+    nad: "Wiedza i spotkania",
+    tytul: "Pytasz po swojemu – dostajesz źródło",
+    komunikat: "Wyszukiwanie po znaczeniu w dokumentach, badanie z przypisami i jedna strona notatek z godziny nagrania.",
+    zlecenie: "Zbadaj temat i oddaj raport z przypisami.",
+    wynik: "raport · notatki · lista zadań",
+    karty: ["Pytasz własnymi słowami", "Temat zbadany. Każde zdanie ze źródłem", "Godzina nagrania. Jedna strona notatek"],
+  },
+  {
+    id: "poczta",
+    sekcja: "praca",
+    nad: "Poczta, chmura i komputer",
+    tytul: "Skrzynka, pliki i dysk pod ręką",
+    komunikat: "Nexus czyta pocztę, wpisuje terminy i sięga do plików. To, co wysyła albo zmienia, czeka na Twoją zgodę.",
+    zlecenie: "Odpisz klientowi i wpisz termin do kalendarza.",
+    wynik: "szkic odpowiedzi · termin",
     karty: [
-      "Krzywe zdjęcie faktury. Czysty PDF",
-      "Pismo do ubezpieczyciela",
-      "Instrukcja po niemiecku. Czytasz po polsku",
+      "Skrzynka odpisana. Termin w kalendarzu",
+      "Pliki pod tym samym dachem",
+      "Sięga do Twojego komputera",
     ],
   },
   {
+    id: "plany",
+    sekcja: "zycie",
+    nad: "Dom i codzienne plany",
+    tytul: "Kolacja, weekend i lista zakupów",
+    komunikat: "Przepis z tego, co jest w lodówce, lista zakupów i plan weekendu – w PDF albo w arkuszu.",
+    zlecenie: "Zaplanuj sobotę w Kazimierzu.",
+    wynik: "plan · PDF · arkusz",
+    karty: ["Kolacja z tego, co w lodówce", "Sobota w Kazimierzu"],
+  },
+  {
+    id: "glos",
+    sekcja: "zycie",
+    nad: "Głos i języki",
+    tytul: "Słucha, czyta na głos i tłumaczy",
+    komunikat: "Nexus słucha po polsku, czyta odpowiedź na głos i przekłada instrukcję z zachowaniem układu.",
+    zlecenie: "Przetłumacz instrukcję i przeczytaj ją na głos.",
+    wynik: "DOCX · odpowiedź na głos",
+    karty: ["Bajka na dobranoc, czytana na głos", "Instrukcja po niemiecku. Czytasz po polsku"],
+  },
+  {
     id: "zdjecia",
+    sekcja: "tworczosc",
     nad: "Zdjęcia i film",
     tytul: "Setki zdjęć – jedno zdanie",
     komunikat: "Korekta, nowe tło, archiwum dla rodziny i film z napisami – mówisz, co zmienić, resztę robi Nexus.",
@@ -52,48 +103,13 @@ export const GRUPY_FUNKCJI: GrupaFunkcji[] = [
   },
   {
     id: "grafika",
+    sekcja: "tworczosc",
     nad: "Grafika i strony",
     tytul: "Od opisu do projektu i strony w sieci",
     komunikat: "Logo, ulotka i strona klubu powstają w rozmowie: projekt do druku, strona pod adresem /s/nazwa-strony/.",
     zlecenie: "Zaprojektuj ulotkę dla klubu.",
     wynik: "PNG · SVG · PDF",
     karty: ["Logo, ulotka i plakat do druku", "Strona dla klubu. Adres jeszcze tego dnia"],
-  },
-  {
-    id: "glos",
-    nad: "Głos i nagrania",
-    tytul: "Mówisz, zamiast pisać",
-    komunikat: "Nexus słucha po polsku, czyta odpowiedź na głos i z godziny nagrania robi jedną stronę notatek.",
-    zlecenie: "Spisz nagranie ze spotkania i wypisz zadania.",
-    wynik: "notatki · lista zadań",
-    karty: ["Bajka na dobranoc, czytana na głos", "Godzina nagrania. Jedna strona notatek"],
-  },
-  {
-    id: "wiedza",
-    nad: "Wiedza i codzienne plany",
-    tytul: "Pytasz po swojemu – dostajesz źródło",
-    komunikat: "Wyszukiwanie po znaczeniu, badanie z przypisami, przepis z listą zakupów i plan weekendu – w PDF albo w arkuszu.",
-    zlecenie: "Zbadaj temat i oddaj raport z przypisami.",
-    wynik: "raport · PDF · arkusz",
-    karty: [
-      "Pytasz własnymi słowami",
-      "Temat zbadany. Każde zdanie ze źródłem",
-      "Kolacja z tego, co w lodówce",
-      "Sobota w Kazimierzu",
-    ],
-  },
-  {
-    id: "poczta",
-    nad: "Poczta, chmura i komputer",
-    tytul: "Skrzynka, pliki i dysk pod ręką",
-    komunikat: "Nexus czyta pocztę, wpisuje terminy i sięga do plików. To, co wysyła albo zmienia, czeka na Twoją zgodę.",
-    zlecenie: "Odpisz klientowi i wpisz termin do kalendarza.",
-    wynik: "szkic odpowiedzi · termin",
-    karty: [
-      "Skrzynka odpisana. Termin w kalendarzu",
-      "Pliki pod tym samym dachem",
-      "Sięga do Twojego komputera",
-    ],
   },
 ];
 
@@ -102,6 +118,11 @@ const WEDLUG_NAGLOWKA = new Map(KARTY.map((karta) => [karta.naglowek, karta]));
 /** Karty grupy z `KARTY`; nagłówek bez karty pomija, a zgłasza go test `grupyFunkcji.test.ts`. */
 export function kartyGrupy(grupa: GrupaFunkcji): Karta[] {
   return grupa.karty.flatMap((naglowek) => WEDLUG_NAGLOWKA.get(naglowek) ?? []);
+}
+
+/** Grupy jednej sekcji strony, z numerem grupy liczonym w całej kolejności (`GRUPY_FUNKCJI`). */
+export function grupySekcji(sekcja: SekcjaFunkcji): { grupa: GrupaFunkcji; numer: number }[] {
+  return GRUPY_FUNKCJI.flatMap((grupa, numer) => (grupa.sekcja === sekcja ? [{ grupa, numer }] : []));
 }
 
 /** Karty, których nie ma w żadnej grupie — na stronie trafiają do grupy ostatniej. */

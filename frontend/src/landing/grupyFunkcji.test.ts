@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { GRUPY_FUNKCJI, kartyBezGrupy, kartyGrupy } from "./grupyFunkcji";
+import { GRUPY_FUNKCJI, grupySekcji, kartyBezGrupy, kartyGrupy } from "./grupyFunkcji";
 import { DZIEN, GWARANCJE, KARTY, KROKI, NAGRANIA, ROZNICE, ZASADY } from "./tresc";
 
 describe("grupy kart w sekcji Funkcje", () => {
@@ -21,6 +21,22 @@ describe("grupy kart w sekcji Funkcje", () => {
     for (const grupa of GRUPY_FUNKCJI) {
       expect(grupa.karty.length, grupa.id).toBeGreaterThanOrEqual(2);
       expect(grupa.karty.length, grupa.id).toBeLessThanOrEqual(4);
+    }
+  });
+
+  it("dzieli grupy na trzy sekcje, a w pracy i życiu stoją tylko karty tego rodzaju", () => {
+    expect(grupySekcji("praca").length).toBeGreaterThan(0);
+    expect(grupySekcji("zycie").length).toBeGreaterThan(0);
+    expect(grupySekcji("tworczosc").length).toBeGreaterThan(0);
+    expect(GRUPY_FUNKCJI.map((grupa) => grupa.sekcja)).toEqual([
+      ...grupySekcji("praca").map(() => "praca"),
+      ...grupySekcji("zycie").map(() => "zycie"),
+      ...grupySekcji("tworczosc").map(() => "tworczosc"),
+    ]);
+    for (const rodzaj of ["praca", "zycie"] as const) {
+      for (const { grupa } of grupySekcji(rodzaj)) {
+        for (const karta of kartyGrupy(grupa)) expect(karta.rodzaj, `${grupa.id}: ${karta.naglowek}`).toBe(rodzaj);
+      }
     }
   });
 

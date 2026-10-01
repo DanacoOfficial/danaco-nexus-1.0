@@ -1,4 +1,4 @@
-// „Powiedz to własnymi słowami” — przykłady poleceń w sześciu tematach i pokaz na żywo.
+// „Wszystko, czego potrzebujesz. W jednym miejscu” — przykłady poleceń w sześciu tematach i pokaz na żywo.
 //
 // Po lewej tematy (każdy z własną ikoną i barwą) i trzy polecenia wybranego tematu, po prawej
 // okno rozmowy: polecenie wpisuje się w pole wiadomości, Nexus odhacza kroki narzędzi i oddaje
@@ -10,7 +10,8 @@ import { CheckIcon, DownloadIcon, FileIcon, Logo, PauseIcon, PlayIcon, SendIcon,
 import { ArrowRightIcon, BellIcon, ImageIcon, LanguageIcon, LayoutIcon, ScanIcon } from "../shell/icons";
 import { ograniczonyRuch, useWidocznosc } from "../ruch";
 import { TEMATY_POLECEN, WSZYSTKIE_POLECENIA, type IkonaTematu } from "./polecenia";
-import { Naglowek, Sekcja } from "./sekcje";
+import { Naglowek, Sekcja, wstep } from "./sekcje";
+import { WSTEPY_SEKCJI } from "./tresc";
 // Obrót i unoszenie (`funkcje-obrot`, `funkcje-unoszenie`) są wspólne z sekcją Funkcje.
 import "./akcja.css";
 import "./polecenia.css";
@@ -112,13 +113,13 @@ export function SekcjaPolecen() {
   const gotowe = stan.krok >= liczbaKrokow;
 
   return (
-    <Sekcja id="przyklady" className="polecenia-sekcja pt-10! md:pt-14!">
-      <Naglowek
-        nad="Przykłady"
-        tytul="Powiedz to własnymi słowami"
-        akapit="Tak brzmią zwykłe polecenia – bez menu, bez składni, bez szukania programu. Wybierz temat i zobacz, co Nexus robi z jednym zdaniem."
-      />
-      <div className="mt-12 grid grid-cols-1 gap-8 lg:mt-16 lg:grid-cols-12 lg:gap-10">
+    <Sekcja id={WSTEPY_SEKCJI.wszystko.id} className="polecenia-sekcja pt-10! md:pt-14!">
+      <Naglowek nad="Przykłady" {...wstep("wszystko")} />
+      <p className="mt-8 text-muted">
+        Tak brzmią zwykłe polecenia – bez menu, bez składni, bez szukania programu. Wybierz temat i zobacz, co Nexus robi z jednym
+        zdaniem.
+      </p>
+      <div className="mt-8 grid grid-cols-1 gap-8 lg:mt-16 lg:grid-cols-12 lg:gap-10">
         <div className="min-w-0 lg:col-span-5">
           {/* Tematy: na telefonie poziomy pasek, na komputerze siatka dwóch kolumn. */}
           <ul

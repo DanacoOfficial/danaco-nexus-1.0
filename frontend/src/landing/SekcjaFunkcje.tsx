@@ -1,4 +1,5 @@
-// „Do pracy i do życia. W jednej rozmowie.” — funkcje w grupach tematycznych.
+// Funkcje w grupach tematycznych, w trzech sekcjach strony: „Stworzony do pracy”, „Stworzony
+// również do życia” i „Twórczość bez granic” (wstępy z `WSTEPY_SEKCJI`, grupy z `grupyFunkcji.ts`).
 //
 // Siedemnaście kart w jednej siatce to kilka ekranów tego samego kształtu. Każda grupa to rząd: z jednej strony dwa–cztery
 // banery, z drugiej nagłówek grupy, zdanie streszczenia i animowana karta pracy (polecenie →
@@ -7,13 +8,12 @@
 // animacja pokazuje wyłącznie narzędzia, o których karta już mówi.
 
 import { useEffect, useState, type ReactNode } from "react";
-import { CheckIcon, DownloadIcon, FileIcon, Logo, MicIcon } from "../components/icons";
+import { CheckIcon, DownloadIcon, FileIcon, Logo, MicIcon, SunIcon } from "../components/icons";
 import { DocumentIcon, ImageIcon, LayoutIcon, MailIcon, SearchIcon } from "../shell/icons";
-import { LICZBA_PROGRAMOW } from "../dane/narzedzia";
 import { kaskada, ograniczonyRuch, useWidocznosc } from "../ruch";
-import { GRUPY_FUNKCJI, kartyBezGrupy, kartyGrupy, type GrupaFunkcji } from "./grupyFunkcji";
-import { Naglowek, nazwyNarzedzi, Sekcja } from "./sekcje";
-import { type Karta } from "./tresc";
+import { GRUPY_FUNKCJI, grupySekcji, kartyBezGrupy, kartyGrupy, type GrupaFunkcji, type SekcjaFunkcji } from "./grupyFunkcji";
+import { Naglowek, nazwyNarzedzi, Sekcja, wstep } from "./sekcje";
+import { WSTEPY_SEKCJI, type Karta } from "./tresc";
 import { useTlo } from "./uzyj";
 import "./akcja.css";
 
@@ -29,6 +29,7 @@ const IKONY_GRUP: Record<string, (rozmiar: number) => ReactNode> = {
   zdjecia: (r) => <ImageIcon size={r} />,
   grafika: (r) => <LayoutIcon size={r} />,
   glos: (r) => <MicIcon size={r} />,
+  plany: (r) => <SunIcon size={r} />,
   wiedza: (r) => <SearchIcon size={r} />,
   poczta: (r) => <MailIcon size={r} />,
 };
@@ -244,31 +245,40 @@ function RzadGrupy({ grupa, karty, indeks }: { grupa: GrupaFunkcji; karty: Karta
   );
 }
 
-/** Funkcje w grupach. Kropka Apricot oznacza życie, Sky pracę. */
-export function SekcjaFunkcje() {
+/** Nadtytuł (kreska nad nagłówkiem) sekcji funkcji. */
+const NAD: Record<SekcjaFunkcji, string> = { praca: "Praca", zycie: "Życie", tworczosc: "Twórczość" };
+
+/** Jedna z trzech sekcji funkcji. Kropka Apricot oznacza życie, Sky pracę – legenda stoi tylko
+ * tam, gdzie karty są obu rodzajów (w sekcjach pracy i życia każda karta ma rodzaj sekcji). */
+export function SekcjaFunkcje({ sekcja }: { sekcja: SekcjaFunkcji }) {
   const reszta = kartyBezGrupy();
+  // Tło na jednej z trzech sekcji – trzy takie same tła pod rząd zlewały się w jedną płaszczyznę.
   const tloSekcji = useTlo("szklo-kafle", 0.6);
+  const grupy = grupySekcji(sekcja);
+  const ostatniaStrony = GRUPY_FUNKCJI.length - 1;
+  const mieszane = new Set(grupy.flatMap(({ grupa }) => kartyGrupy(grupa).map((karta) => karta.rodzaj))).size > 1;
   return (
-    <Sekcja id="funkcje" className="landing-tlo" style={tloSekcji}>
-      <Naglowek
-        nad="Funkcje"
-        tytul="Do pracy i do życia – w jednej rozmowie"
-        akapit={`Nexus ma ${LICZBA_PROGRAMOW} programów serwera i dobiera te, których wymaga zadanie. Ty piszesz albo mówisz jednym zdaniem, co ma powstać.`}
-      />
-      <p className="mt-6 flex flex-wrap items-center gap-5 text-sm text-muted">
-        <span className="inline-flex items-center gap-2">
-          <span className="size-2.5 rounded-full" style={{ background: BARWA_ZYCIE }} /> Życie
-        </span>
-        <span className="inline-flex items-center gap-2">
-          <span className="size-2.5 rounded-full" style={{ background: BARWA_PRACA }} /> Praca
-        </span>
-      </p>
+    <Sekcja
+      id={WSTEPY_SEKCJI[sekcja].id}
+      className={sekcja === "praca" ? "landing-tlo" : ""}
+      style={sekcja === "praca" ? tloSekcji : undefined}
+    >
+      <Naglowek nad={NAD[sekcja]} {...wstep(sekcja)} />
+      {mieszane && (
+        <p className="mt-6 flex flex-wrap items-center gap-5 text-sm text-muted">
+          <span className="inline-flex items-center gap-2">
+            <span className="size-2.5 rounded-full" style={{ background: BARWA_ZYCIE }} /> Życie
+          </span>
+          <span className="inline-flex items-center gap-2">
+            <span className="size-2.5 rounded-full" style={{ background: BARWA_PRACA }} /> Praca
+          </span>
+        </p>
+      )}
       <div className="mt-12 space-y-16 md:space-y-20">
-        {GRUPY_FUNKCJI.map((grupa, indeks) => {
-          const ostatnia = indeks === GRUPY_FUNKCJI.length - 1;
-          // Karta dopisana w tresc.ts, a nieprzydzielona do grupy, nie znika — staje w ostatniej.
-          const karty = ostatnia ? [...kartyGrupy(grupa), ...reszta] : kartyGrupy(grupa);
-          return <RzadGrupy key={grupa.id} grupa={grupa} karty={karty} indeks={indeks} />;
+        {grupy.map(({ grupa, numer }) => {
+          // Karta dopisana w tresc.ts, a nieprzydzielona do grupy, nie znika — staje w ostatniej grupie strony.
+          const karty = numer === ostatniaStrony ? [...kartyGrupy(grupa), ...reszta] : kartyGrupy(grupa);
+          return <RzadGrupy key={grupa.id} grupa={grupa} karty={karty} indeks={numer} />;
         })}
       </div>
     </Sekcja>

@@ -29,7 +29,8 @@ import { SekcjaNarzedzi } from "./SekcjaNarzedzi";
 import { SekcjaPolecen } from "./SekcjaPolecen";
 import { sciezka } from "../portal/trasy";
 import { SPRZEDAWCA } from "../portal/sprzedawca";
-import { HERO_AKAPIT, HERO_FAKTY } from "./tresc";
+import { HeroWarianty } from "./HeroWarianty";
+import { HERO_FAKTY, HERO_MARKA } from "./tresc";
 import { pytaniaZCenami, useCennikPubliczny } from "./ceny";
 import { PASMO, useWejscieDoAplikacji } from "./uzyj";
 import { PasSwitu, TloNaZywo, useOtwarcie, useWidocznosc } from "../ruch";
@@ -46,8 +47,8 @@ const STOPKA = [
     tytul: "Produkt",
     pozycje: [
       { etykieta: "Przykłady", adres: "#przyklady" },
-      { etykieta: "Jak działa", adres: "#jak-dziala" },
       { etykieta: "Funkcje", adres: "#funkcje" },
+      { etykieta: "Jak działa", adres: "#jak-dziala" },
       { etykieta: "Narzędzia", adres: sciezka("narzedzia") },
       { etykieta: "Zastosowania", adres: sciezka("zastosowania") },
       { etykieta: "Instalacja", adres: "#instalacja" },
@@ -354,7 +355,7 @@ function Hero() {
       <LukHero />
       <div className={`${PASMO} hero-tresc text-center`}>
         <a
-          href="#funkcje"
+          href="#zycie"
           className="wejscie inline-flex items-center gap-2 rounded-full border border-line bg-raised/60 px-3.5 py-1.5 text-sm text-muted backdrop-blur transition-colors hover:text-fg"
         >
           <span className="rounded-full bg-accent-soft px-2 py-0.5 text-xs font-semibold text-accent">Nowość</span>
@@ -362,17 +363,9 @@ function Hero() {
           <ArrowRightIcon size={14} />
         </a>
         <h1 className="mt-10 font-heading text-[clamp(2.5rem,7vw,5.5rem)] leading-[1.02] font-bold tracking-tighter text-balance">
-          <Kaskada tekst="Ty mówisz," krok={1} /> <Kaskada tekst="Nexus robi resztę" krok={3} className="aurora-tekst" />
+          <Kaskada tekst={HERO_MARKA} krok={1} className="aurora-tekst" />
         </h1>
-        <p
-          className="wejscie mx-auto mt-9 w-full text-lg leading-relaxed text-muted text-balance"
-          style={{ "--opoznienie": opoznienieKroku(6) } as React.CSSProperties}
-        >
-          {/* Akapit pod hasłem (`HERO_AKAPIT`, najwyżej 25 słów) niesie trzy rzeczy naraz: nazwę
-            kategorii, odbiorców i obietnicę. Pełną listę zastosowań widać w sekcji „Funkcje”
-            i w sekcji poleceń na żywo. */}
-          {HERO_AKAPIT}
-        </p>
+        <HeroWarianty style={{ "--opoznienie": opoznienieKroku(4) } as React.CSSProperties} />
         <div
           className="wejscie mt-11 flex flex-col items-center justify-center gap-3 sm:flex-row"
           style={{ "--opoznienie": opoznienieKroku(7) } as React.CSSProperties}
@@ -535,13 +528,17 @@ export function Landing() {
           każdy z nich od razu staje (albo rusza) zgodnie z przełącznikiem. */}
       <main id="tresc" key={ograniczony ? "bez-ruchu" : "z-ruchem"}>
         <Hero />
+        {/* Dziesięć sekcji opowieści w kolejności `KOLEJNOSC_SEKCJI` (tresc.ts); między 9 a 10
+            stoją prywatność, instalacja, zaufanie, cennik i pytania. */}
         <SekcjaPolecen />
-        <SekcjaKroki />
-        <SekcjaFunkcje />
+        <SekcjaFunkcje sekcja="praca" />
+        <SekcjaFunkcje sekcja="zycie" />
+        <SekcjaFunkcje sekcja="tworczosc" />
         <SekcjaNarzedzi />
-        <SekcjaRoznice />
         <SekcjaRuch />
+        <SekcjaRoznice />
         <SekcjaFilmy />
+        <SekcjaKroki />
         {/* Świt prowadzi z dnia w noc prywatności – kolory obu sekcji, wschód sprzężony z przewijaniem. */}
         <PasSwitu barwa="chlodny" od="var(--app)" do="var(--app)" />
         <SekcjaPrywatnosc />

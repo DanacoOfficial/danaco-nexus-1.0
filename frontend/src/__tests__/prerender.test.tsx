@@ -8,6 +8,8 @@ import { Suspense } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { render } from "../entry-server";
 import { Landing } from "../landing/Landing";
+import { SEKCJE_NAWIGACJI } from "../landing/sekcje";
+import { KOLEJNOSC_SEKCJI } from "../landing/tresc";
 import { Portal } from "../portal/Portal";
 import { DostawcaDanych, wczytajDanePoczatkowe, zapiszDanePoczatkowe } from "../prerender/kontekst";
 import type { CennikPubliczny } from "../platnosci/api";
@@ -188,11 +190,37 @@ describe("prerender: tekst i hydratacja", () => {
 
   it("/: strona produktu jest w całości w HTML-u, także cennik z serwera", async () => {
     const { wynik, przed, po, zgloszone, kontener } = await zHydratacja("/");
-    expect(spacje(kontener.textContent ?? "")).toContain("Ty mówisz, Nexus robi resztę");
+    expect(spacje(kontener.textContent ?? "")).toContain("Jedna aplikacja. Nieskończone możliwości.");
     // Kwota z cennika serwera jest w odpowiedzi o cenie (dane FAQPage), nie tylko treść zapasowa.
     expect(wynik.html).toMatch(/89[,.]00\s?zł|89\s?zł/);
     expect(zgloszone).toEqual([]);
     expect(po).toBe(przed);
+  });
+
+  it("/: dziesięć sekcji opowieści w kolejności właściciela, z podtytułem i akapitem", async () => {
+    const { html } = await renderuj("/");
+    const dokument = new DOMParser().parseFromString(html, "text/html");
+    // Nagłówki drugiego stopnia samej treści (stopka ma własne h2 kolumn).
+    const naglowki = [...dokument.querySelectorAll("main h2")].map((h2) => spacje(h2.textContent ?? ""));
+    const tytuly = KOLEJNOSC_SEKCJI.map((sekcja) => sekcja.tytul);
+    expect(naglowki.filter((tekst) => tytuly.includes(tekst))).toEqual(tytuly);
+    // Między sekcją 9 a 10 stoją prywatność, instalacja, zaufanie, cennik i pytania; brama zamyka stronę.
+    const kotwice = [...dokument.querySelectorAll("main section[id]")].map((sekcja) => sekcja.id);
+    const ostatnie = kotwice.slice(kotwice.indexOf(KOLEJNOSC_SEKCJI[8].id));
+    expect(ostatnie).toEqual([KOLEJNOSC_SEKCJI[8].id, "prywatnosc", "instalacja", "zaufanie", "cennik", "pytania", KOLEJNOSC_SEKCJI[9].id]);
+    expect(kotwice.filter((id) => KOLEJNOSC_SEKCJI.some((sekcja) => sekcja.id === id))).toEqual(KOLEJNOSC_SEKCJI.map((sekcja) => sekcja.id));
+    // Kotwice menu prowadzą do istniejących sekcji, w kolejności strony.
+    const menu = SEKCJE_NAWIGACJI.map(({ id }) => id);
+    expect(menu.every((id) => kotwice.includes(id))).toBe(true);
+    expect([...menu].sort((a, b) => kotwice.indexOf(a) - kotwice.indexOf(b))).toEqual(menu);
+    for (const sekcja of KOLEJNOSC_SEKCJI) {
+      const element = dokument.getElementById(sekcja.id);
+      expect(spacje(element?.querySelector(".podtytul-sekcji")?.textContent ?? ""), sekcja.id).toBe(sekcja.podtytul);
+      expect(spacje(element?.textContent ?? ""), sekcja.id).toContain(spacje(sekcja.akapit));
+      // Nagłówki bez kropki na końcu (decyzja 2.11).
+      expect(sekcja.tytul.endsWith("."), sekcja.tytul).toBe(false);
+      expect(sekcja.podtytul.endsWith("."), sekcja.podtytul).toBe(false);
+    }
   });
 
   it("dane początkowe zawierają pobrane zasoby i nie zamykają znacznika skryptu", async () => {
