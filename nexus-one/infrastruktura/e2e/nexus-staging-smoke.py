@@ -300,6 +300,19 @@ def main():
         check("link with editing", status in (200, 201) and (share or {}).get("edycja") is True, f"HTTP {status} {sorted((share or {}).keys())}")
         if status in (200, 201):
             call("DELETE", f"/api/cloud/udostepnienia/{share['id']}", headers=bearer)
+        # The paperclip of the new tab: a Cloud file handed to the conversation (no agent run).
+        if (conversation or {}).get("id"):
+            status, _, handed = call(
+                "POST",
+                "/api/cloud/do-rozmowy",
+                {"paths": [f"/{name}"], "conversation_id": conversation["id"], "send": False},
+                bearer,
+            )
+            check(
+                "cloud file for a conversation",
+                status == 200 and len((handed or {}).get("files") or []) == 1,
+                f"HTTP {status} {sorted((handed or {}).keys())}",
+            )
         call("POST", "/api/cloud/usun", {"paths": [f"/{name}"]}, bearer)
     finish(results)
 
