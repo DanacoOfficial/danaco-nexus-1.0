@@ -76,6 +76,18 @@ describe("applyRunEvent", () => {
     }
   });
 
+  it("przenosi pole data z zakończonego kroku (odmowa dla konta próbnego)", () => {
+    let turn = emptyAssistantTurn("r1");
+    turn = applyRunEvent(turn, event("tool.started", { tool_use_id: "t1", name: "browser_open", input: {} }));
+    turn = applyRunEvent(turn, event("tool.started", { tool_use_id: "t2", name: "web_search", input: {} }));
+    const odmowa = { kod: "gosc", plany: "/m/plan" };
+    turn = applyRunEvent(turn, event("tool.finished", { tool_use_id: "t1", status: "done", summary: "Odmowa", files: [], data: odmowa }));
+    turn = applyRunEvent(turn, event("tool.finished", { tool_use_id: "t2", status: "done", summary: "OK", files: [] }));
+    const [przegladarka, wyszukiwanie] = turn.items;
+    expect(przegladarka.kind === "tool" && przegladarka.data).toEqual(odmowa);
+    expect(wyszukiwanie.kind === "tool" && wyszukiwanie.data).toBeUndefined();
+  });
+
   it("matches MCP progress events by tool name", () => {
     let turn = emptyAssistantTurn("r1");
     turn = applyRunEvent(turn, event("tool.started", { tool_use_id: "t1", name: "ocr_documents", input: {} }));

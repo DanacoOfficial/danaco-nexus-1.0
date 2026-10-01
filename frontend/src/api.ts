@@ -35,12 +35,20 @@ export type TurnItem =
       files: FileInfo[];
       progress?: string;
       input?: Record<string, unknown>;
+      /** Odmowa kroku przeglądarki dla konta próbnego: kod i cel przejścia do planów (pole `data` z serwera). */
+      data?: OdmowaKroku;
       /** Prośba agenta o zaznaczenie obiektu myszką (narzędzie ask_user_selection). */
       zaznaczenie?: ProsbaZaznaczenia;
     }
   | { kind: "notice"; text: string }
   /** Wiadomość dopisana w trakcie pracy: czeka na przerwę między krokami albo już odebrana. */
   | { kind: "dopisek"; id: number; text: string; files: FileInfo[]; stan: "oczekuje" | "przekazana" | "odebrana" };
+
+/** Dane odmowy kroku `browser_*` dla konta próbnego: `kod` to „gosc”, `plany` to adres planów. */
+export interface OdmowaKroku {
+  kod?: string;
+  plany?: string;
+}
 
 /** Prośba o zaznaczenie obiektu: obraz albo film i jego wymiary w pikselach oryginału. */
 export interface ProsbaZaznaczenia {
