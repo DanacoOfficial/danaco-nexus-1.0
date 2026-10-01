@@ -6341,6 +6341,46 @@
                     "properties": {
                       "grant_type": {
                         "type": "string",
+                        "const": "urn:ietf:params:oauth:grant-type:token-exchange"
+                      },
+                      "client_id": {
+                        "type": "string"
+                      },
+                      "subject_token": {
+                        "type": "string",
+                        "maxLength": 8192
+                      },
+                      "subject_token_type": {
+                        "type": "string",
+                        "const": "urn:ietf:params:oauth:token-type:access_token"
+                      },
+                      "actor_token": {
+                        "type": "string",
+                        "maxLength": 8192
+                      },
+                      "actor_token_type": {
+                        "type": "string",
+                        "const": "urn:ietf:params:oauth:token-type:id_token"
+                      },
+                      "device_name": {
+                        "type": "string",
+                        "maxLength": 100
+                      }
+                    },
+                    "required": [
+                      "grant_type",
+                      "client_id",
+                      "subject_token",
+                      "subject_token_type",
+                      "actor_token",
+                      "actor_token_type"
+                    ]
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "grant_type": {
+                        "type": "string",
                         "const": "refresh_token"
                       },
                       "client_id": {

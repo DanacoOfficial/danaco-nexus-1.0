@@ -34,6 +34,15 @@ export const accountEnvSchema = z.object({
   ASSISTANT_INTERNAL_URL: z.url().default('http://assistant-api:8080'),
   /** Browser OAuth client (ADR-0019). */
   BROWSER_CLIENT_ID: z.string().default('nexus-browser'),
+  /**
+   * Danaco Nexus OIDC issuer (ADR-0045). When set, the browser exchanges its Nexus token
+   * (resource nexus-one-sync) for a Sync session here; accounts are linked by the Nexus `sub`.
+   */
+  NEXUS_ISSUER: z.url().optional(),
+  /** Nexus key set; defaults to <NEXUS_ISSUER>/.well-known/jwks.json. */
+  NEXUS_JWKS_URL: z.url().optional(),
+  /** Client id of the browser at Nexus (audience of its ID tokens). */
+  NEXUS_BROWSER_CLIENT_ID: z.string().default('nexus-one-desktop'),
   OIDC_GOOGLE_CLIENT_ID: optionalSecret,
   OIDC_GOOGLE_CLIENT_SECRET: optionalSecret,
   OIDC_MICROSOFT_CLIENT_ID: optionalSecret,

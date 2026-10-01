@@ -7,6 +7,7 @@ import {
   UnauthorizedError,
 } from '@nexus/service-kit';
 import { and, eq, gt, isNull } from 'drizzle-orm';
+import { createRemoteJWKSet, jwtVerify, type JWTPayload, type JWTVerifyGetKey } from 'jose';
 import { createHash } from 'node:crypto';
 import { AccountsService, type AccountRow } from '../accounts/accounts.service.js';
 import { AuditService } from '../audit/audit.service.js';
@@ -16,10 +17,22 @@ import type { RequestMeta } from '../common/request-meta.js';
 import { ACCOUNT_CONFIG, type AccountConfig } from '../config.js';
 import { DATABASE, type Database } from '../database/db.js';
 import { authorizationCodes, devices, sessions } from '../database/schema.js';
+import { ExternalIdentityService } from '../identity/external-identity.service.js';
 import { SigningKeysService } from '../keys/signing-keys.service.js';
 import { SCOPE_AUDIENCES, TokensService, type Audience } from '../tokens/tokens.service.js';
 
 export const AUTHORIZATION_CODE_TTL_MS = 60_000;
+/** RFC 8693 token exchange; the browser trades its Danaco Nexus token for a Sync session. */
+export const TOKEN_EXCHANGE_GRANT = 'urn:ietf:params:oauth:grant-type:token-exchange';
+/** Provider name of Danaco Nexus identities (external_identities.provider). */
+export const NEXUS_PROVIDER = 'danaco-nexus';
+/** Scopes of a session created from a Nexus token: Chromium's identity and Sync. */
+const NEXUS_SESSION_SCOPES = [
+  'openid',
+  'email',
+  'profile',
+  'https://www.googleapis.com/auth/chromesync',
+];
 export const USERINFO_SCOPES = [
   'openid',
   'email',
@@ -81,7 +94,78 @@ export class OAuthService {
     private readonly audit: AuditService,
     private readonly verifier: JwtVerifier,
     private readonly clock: Clock,
+    private readonly identities: ExternalIdentityService,
   ) {}
+
+  private nexusKeys: JWTVerifyGetKey | undefined;
+
+  /** Verifies a JWT of the Danaco Nexus issuer (ES256, keys from its JWKS). */
+  private async verifyNexus(token: string, audience: string): Promise<JWTPayload> {
+    const issuer = this.config.NEXUS_ISSUER!.replace(/\/+$/, '');
+    this.nexusKeys ??= createRemoteJWKSet(
+      new URL(this.config.NEXUS_JWKS_URL ?? `${issuer}/.well-known/jwks.json`),
+      { cacheMaxAge: 300_000 },
+    );
+    try {
+      const { payload } = await jwtVerify(token, this.nexusKeys, {
+        issuer,
+        audience,
+        algorithms: ['ES256'],
+        clockTolerance: 5,
+      });
+      return payload;
+    } catch {
+      throw new OAuthError('invalid_grant', 'The Nexus token is not valid');
+    }
+  }
+
+  /**
+   * Signs the browser in with its Danaco Nexus account (ADR-0045): the access token for
+   * nexus-one-sync proves the account, the ID token of the same sign-in names it. The Nexus `sub`
+   * links the Nexus One account; Chromium gets a refresh token of its own Sync session.
+   */
+  async exchangeNexusToken(
+    input: {
+      clientId: string;
+      subjectToken: string;
+      idToken: string;
+      deviceName?: string | undefined;
+    },
+    meta: RequestMeta,
+  ): Promise<TokenResponse> {
+    if (!this.config.NEXUS_ISSUER)
+      throw new OAuthError('unsupported_grant_type', 'Nexus sign-in is not configured');
+    if (input.clientId !== this.config.BROWSER_CLIENT_ID)
+      throw new OAuthError('invalid_client', 'Unknown client', 401);
+    const access = await this.verifyNexus(input.subjectToken, 'nexus-one-sync');
+    const scopes = typeof access.scope === 'string' ? access.scope.split(' ') : [];
+    if (!scopes.includes('nexus.sync'))
+      throw new OAuthError('invalid_scope', 'The Nexus token does not allow Sync');
+    const identity = await this.verifyNexus(input.idToken, this.config.NEXUS_BROWSER_CLIENT_ID);
+    if (!access.sub || identity.sub !== access.sub)
+      throw new OAuthError('invalid_grant', 'The tokens belong to different accounts');
+    if (typeof identity.email !== 'string' || !identity.email.includes('@'))
+      throw new OAuthError('invalid_grant', 'The Nexus ID token has no e-mail address');
+    const account = await this.identities.resolveOwnerAccount(
+      NEXUS_PROVIDER,
+      {
+        subject: access.sub,
+        email: identity.email,
+        emailVerified: identity.email_verified === true,
+        name: typeof identity.name === 'string' ? identity.name : identity.email,
+      },
+      meta,
+    );
+    return this.startBrowserSession(
+      account,
+      input.clientId,
+      NEXUS_SESSION_SCOPES,
+      ['ext'],
+      input.deviceName ?? 'Nexus One',
+      'unknown',
+      meta,
+    );
+  }
 
   get browserRedirectUri(): string {
     return `${this.config.PUBLIC_ORIGIN}/browser-signin/complete`;
@@ -178,14 +262,34 @@ export class OAuthService {
     const deviceName = parts.find((p) => p.startsWith('device:'))?.slice(7) ?? 'Nexus One';
     const platform = parts.find((p) => p.startsWith('platform:'))?.slice(9) ?? 'unknown';
     const scopes = parts.filter((p) => !p.includes(':') || p.startsWith('https:'));
+    return this.startBrowserSession(
+      account,
+      input.clientId,
+      scopes,
+      row.amr,
+      deviceName,
+      platform,
+      meta,
+    );
+  }
+
+  private async startBrowserSession(
+    account: AccountRow,
+    clientId: string,
+    scopes: string[],
+    amr: string[],
+    deviceName: string,
+    platform: string,
+    meta: RequestMeta,
+  ): Promise<TokenResponse> {
     const deviceId = uuidv7();
     await this.db
       .insert(devices)
       .values({ id: deviceId, accountId: account.id, name: deviceName, platform });
     const { sessionId, refreshToken } = await this.tokens.createSession(
       account.id,
-      input.clientId,
-      row.amr,
+      clientId,
+      amr,
       meta,
       deviceId,
     );
@@ -194,7 +298,7 @@ export class OAuthService {
       sessionId,
       'account',
       scopes,
-      row.amr,
+      amr,
     );
     await this.audit.record('browser_signin', account.id, meta, {
       stage: 'tokens_issued',
@@ -206,7 +310,7 @@ export class OAuthService {
       token_type: 'Bearer',
       scope: scopes.join(' '),
       refresh_token: refreshToken,
-      id_token: await this.idToken(account, input.clientId),
+      id_token: await this.idToken(account, clientId),
     };
   }
 
