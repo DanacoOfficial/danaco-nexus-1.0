@@ -546,6 +546,30 @@ IN_PROC_BROWSER_TEST_F(NexusBrowserTest, BridgeReadsTheActiveTabOnRequest) {
   EXPECT_FALSE(*internal.GetDict().FindBool("ok"));
 }
 
+IN_PROC_BROWSER_TEST_F(NexusBrowserTest, BridgeReadsOpenTabsInTabOrder) {
+  ASSERT_TRUE(embedded_test_server()->Start());
+  ASSERT_TRUE(ui_test_utils::NavigateToURL(
+      browser(), embedded_test_server()->GetURL("/title2.html")));
+  ASSERT_TRUE(ui_test_utils::NavigateToURLWithDisposition(
+      browser(), GURL("chrome://version"),
+      WindowOpenDisposition::NEW_FOREGROUND_TAB,
+      ui_test_utils::BROWSER_TEST_WAIT_FOR_LOAD_STOP));
+  ASSERT_TRUE(ui_test_utils::NavigateToURLWithDisposition(
+      browser(), embedded_test_server()->GetURL("/title3.html"),
+      WindowOpenDisposition::NEW_FOREGROUND_TAB,
+      ui_test_utils::BROWSER_TEST_WAIT_FOR_LOAD_STOP));
+  content::WebContents* panel =
+      OpenPanel(SidePanelEntryId::kNexusAssistant, "nexus-assistant-app");
+  base::Value tabs = Send(panel, "getOpenTabsContent");
+  ASSERT_TRUE(*tabs.GetDict().FindBool("ok"));
+  const base::ListValue& pages = *tabs.GetDict().FindList("value");
+  ASSERT_EQ(pages.size(), 2u);
+  EXPECT_EQ(*pages[0].GetDict().FindString("title"), "Title Of Awesomeness");
+  EXPECT_EQ(*pages[1].GetDict().FindString("url"),
+            embedded_test_server()->GetURL("/title3.html").spec());
+  EXPECT_FALSE(pages[1].GetDict().FindString("text")->empty());
+}
+
 IN_PROC_BROWSER_TEST_F(NexusBrowserTest, CollectionsPersistInProfile) {
   content::WebContents* panel =
       OpenPanel(SidePanelEntryId::kNexusCollections, "nexus-collections-app");

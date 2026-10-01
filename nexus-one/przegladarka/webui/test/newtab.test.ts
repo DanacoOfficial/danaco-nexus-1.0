@@ -115,7 +115,7 @@ describe('new tab page', () => {
     expect(textOf(element)).toContain('kids.example');
     expect(element.querySelector('.shortcut__icon')?.textContent?.trim()).toBe('E');
     expect(textOf(element)).toContain('Travel');
-    expect(textOf(element)).toContain('1 tabs');
+    expect(textOf(element)).toContain('Tabs: 1');
     expect(textOf(element)).not.toContain('Empty');
     click(element.querySelector<HTMLElement>('.shortcut')!);
     expect(bridge.opened).toEqual(['https://www.example.com/']);
@@ -374,6 +374,49 @@ describe('new tab page', () => {
     await settle(element);
     expect(element.mode).toBe('ask');
     expect(element.draft).toBe('Plan my day: ');
+  });
+
+  it('asks about the open tabs and finds Cloud files from the suggestions', async () => {
+    const element = page(nexusApi([['Two pages about trains.']]));
+    await until(() => element.config !== undefined);
+    await settle(element);
+    click(button(element, 'Summarize the open tabs'));
+    await settle(element);
+    expect(textOf(element)).toContain('No tab in this window shows a web page');
+    expect(requests).toHaveLength(0);
+
+    bridge.openTabs = [
+      { title: 'PKP', url: 'https://pkp.example/', text: 'Trains' },
+      { title: 'IC', url: 'https://ic.example/', text: 'More trains' },
+    ];
+    click(button(element, 'Compare the open pages'));
+    await until(() => element.turns.at(-1)?.status === 'done');
+    const message = requests.find((r) => r.url.endsWith('/messages'))!;
+    expect(message.body).toEqual({
+      text: 'Compare the open pages',
+      kontekst_strony: {
+        adres: 'https://pkp.example/',
+        tytul: 'PKP · IC',
+        tekst:
+          '[1] PKP\nhttps://pkp.example/\n\nTrains\n\n---\n\n[2] IC\nhttps://ic.example/\n\nMore trains',
+      },
+    });
+    expect(textOf(element)).toContain('Two pages about trains.');
+
+    click(button(element, 'Find a file in Cloud'));
+    await settle(element);
+    expect(element.mode).toBe('files');
+    expect(element.draft).toBe('');
+  });
+
+  it('asks signed-out users to sign in before reading the open tabs', async () => {
+    bridge.config = { ...bridge.config, signedIn: false };
+    bridge.openTabs = [{ title: 'PKP', url: 'https://pkp.example/', text: 'Trains' }];
+    const element = page();
+    await until(() => element.config !== undefined);
+    await element.askAboutTabs('newtabSuggestTabs');
+    expect(bridge.getOpenTabsContent).not.toHaveBeenCalled();
+    expect(element.error).toBe('signedOut');
   });
 
   it('keeps working when a source fails', async () => {

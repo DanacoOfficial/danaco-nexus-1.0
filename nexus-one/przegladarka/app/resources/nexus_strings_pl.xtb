@@ -73,10 +73,11 @@
 <translation id="8367705492654390392">Zapytaj o cokolwiek</translation>
 <translation id="4061803142592005536">Szukaj w internecie albo wpisz adres</translation>
 <translation id="4750394297954878236">Podpowiedzi</translation>
+<translation id="8686473466655987305">Podsumuj otwarte karty</translation>
+<translation id="5781970559562175894">Znajdź plik w Cloud</translation>
+<translation id="1340344750892632323">Porównaj otwarte strony</translation>
 <translation id="6759513238678011003">Zaplanuj mój dzień</translation>
-<translation id="6993952766273126469">Napisz uprzejmy e-mail</translation>
-<translation id="5173052059928802313">Wyjaśnij prostymi słowami</translation>
-<translation id="4442612977616789475">Przetłumacz tekst</translation>
+<translation id="7787433452062924756">Żadna karta w tym oknie nie pokazuje strony internetowej. Najpierw otwórz strony, o które chcesz zapytać.</translation>
 <translation id="6359295185229592">Rozmowa z Nexus</translation>
 <translation id="8340259079602935818">Zwiń rozmowę</translation>
 <translation id="559446826066439748">Pokaż rozmowę (<ph name="VALUE_1"/>)</translation>
@@ -110,8 +111,8 @@
 <translation id="2447262864796231339">Nazwa obszaru roboczego</translation>
 <translation id="8626791250356849361">Zapisz karty tego okna</translation>
 <translation id="5162317163119807394">Zapisz karty tego okna, aby otworzyć je później na dowolnym urządzeniu.</translation>
-<translation id="5935620244734366732">Karty: <ph name="VALUE_1"/></translation>
-<translation id="7716958527072043792">Elementy: <ph name="VALUE_1"/></translation>
+<translation id="6710811975927614397">Karty: <ph name="VALUE_1"/></translation>
+<translation id="3919303264200205847">Elementy: <ph name="VALUE_1"/></translation>
 <translation id="823404423651168651">Brak notatek. Napisz notatkę albo zapisz odpowiedź Nexusa.</translation>
 <translation id="3335772982573114336">Nowa notatka</translation>
 <translation id="6191923786918697370">Zapisz notatkę</translation>

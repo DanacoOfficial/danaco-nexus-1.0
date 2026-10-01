@@ -55,6 +55,8 @@ export class FakeBridge implements BrowserBridge {
     return `${audience}-token-${this.issued[audience]}`;
   });
   getActivePageContent = vi.fn(async () => this.page);
+  openTabs: PageContent[] = [];
+  getOpenTabsContent = vi.fn(async () => this.openTabs);
   openUrl = vi.fn(async (url: string) => {
     this.opened.push(url);
   });

@@ -6,6 +6,7 @@
 
 #include <optional>
 #include <string>
+#include <vector>
 
 #include "base/callback_list.h"
 #include "base/functional/callback_forward.h"
@@ -48,6 +49,7 @@ class NexusBridgeDelegate {
  public:
   using TokenCallback = base::OnceCallback<void(std::optional<std::string>)>;
   using PageCallback = base::OnceCallback<void(std::optional<PageContent>)>;
+  using PagesCallback = base::OnceCallback<void(std::vector<PageContent>)>;
   using HistoryCallback =
       base::OnceCallback<void(std::vector<HistoryEntry> entries)>;
   using DefaultBrowserCallback =
@@ -74,6 +76,10 @@ class NexusBridgeDelegate {
   // Content of the active tab of the window hosting the page; nullopt for
   // pages without web content (new tab, internal pages).
   virtual void GetActivePageContent(PageCallback callback) = 0;
+  // Content of the web pages open in the window hosting the page, in tab
+  // strip order, without the page itself. Tabs that are not loaded (for
+  // example discarded ones) come with an empty text.
+  virtual void GetOpenTabsContent(PagesCallback callback) = 0;
   virtual void OpenUrl(const GURL& url) = 0;
   virtual void StartSignIn() = 0;
   virtual void SignOut() = 0;
@@ -134,6 +140,10 @@ class NexusBridgeDelegate {
 class NexusBridgeHandler : public content::WebUIMessageHandler {
  public:
   static constexpr size_t kMaxPageTextLength = 200000;
+  // "Summarize the open tabs" sends them as one page context, which Nexus
+  // takes up to 60 000 characters; the budget is shared by the tabs.
+  static constexpr size_t kMaxOpenTabs = 12;
+  static constexpr size_t kMaxOpenTabsTextLength = 60000;
   static constexpr size_t kMaxHistoryEntries = 200;
   static constexpr size_t kMaxHistoryQueryLength = 200;
   static constexpr size_t kMaxTopSites = 8;
@@ -163,6 +173,9 @@ class NexusBridgeHandler : public content::WebUIMessageHandler {
   void HandleGetServiceConfig(const base::ListValue& args);
   void HandleGetAccessToken(const base::ListValue& args);
   void HandleGetActivePageContent(const base::ListValue& args);
+  void HandleGetOpenTabsContent(const base::ListValue& args);
+  void OnOpenTabsContent(base::Value callback_id,
+                         std::vector<PageContent> pages);
   void HandleOpenUrl(const base::ListValue& args);
   void HandleStartSignIn(const base::ListValue& args);
   void HandleSignOut(const base::ListValue& args);

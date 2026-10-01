@@ -56,6 +56,9 @@ class FakeDelegate : public NexusBridgeDelegate {
   void GetActivePageContent(PageCallback callback) override {
     std::move(callback).Run(page);
   }
+  void GetOpenTabsContent(PagesCallback callback) override {
+    std::move(callback).Run(open_tabs);
+  }
   void OpenUrl(const GURL& url) override { opened.push_back(url); }
   void StartSignIn() override { ++sign_ins; }
   void SignOut() override {
@@ -146,6 +149,7 @@ class FakeDelegate : public NexusBridgeDelegate {
 
   bool signed_in = true;
   std::optional<PageContent> page;
+  std::vector<PageContent> open_tabs;
   std::vector<std::string> scopes;
   std::vector<GURL> opened;
   int sign_ins = 0;
@@ -563,6 +567,34 @@ TEST_F(NexusBridgeHandlerTest, SharesOnlyWebPageContentAndBoundsIt) {
   EXPECT_EQ(*content.FindString("url"), "https://example.com/");
   EXPECT_EQ(content.FindString("text")->size(),
             NexusBridgeHandler::kMaxPageTextLength - 1);
+}
+
+TEST_F(NexusBridgeHandlerTest, SharesOpenWebTabsWithinOneBudget) {
+  const auto& none = Send("getOpenTabsContent");
+  ASSERT_TRUE(Succeeded(none));
+  EXPECT_TRUE(none.arg3()->GetList().empty());
+
+  delegate_->open_tabs.push_back(
+      {"Settings", GURL("chrome://settings"), "internal"});
+  delegate_->open_tabs.push_back(
+      {"Long", GURL("https://long.example/"),
+       std::string(NexusBridgeHandler::kMaxOpenTabsTextLength, 'a')});
+  delegate_->open_tabs.push_back({"Short", GURL("https://short.example/"), "b"});
+  const auto& two = Send("getOpenTabsContent");
+  ASSERT_TRUE(Succeeded(two));
+  const base::ListValue& pages = two.arg3()->GetList();
+  ASSERT_EQ(pages.size(), 2u);
+  EXPECT_EQ(*pages[0].GetDict().FindString("title"), "Long");
+  EXPECT_EQ(pages[0].GetDict().FindString("text")->size(),
+            NexusBridgeHandler::kMaxOpenTabsTextLength / 2);
+  EXPECT_EQ(*pages[1].GetDict().FindString("url"), "https://short.example/");
+  EXPECT_EQ(*pages[1].GetDict().FindString("text"), "b");
+
+  delegate_->open_tabs.assign(NexusBridgeHandler::kMaxOpenTabs + 3,
+                              {"Tab", GURL("https://tab.example/"), "c"});
+  const auto& many = Send("getOpenTabsContent");
+  ASSERT_TRUE(Succeeded(many));
+  EXPECT_EQ(many.arg3()->GetList().size(), NexusBridgeHandler::kMaxOpenTabs);
 }
 
 TEST_F(NexusBridgeHandlerTest, OpensOnlyWebAddresses) {
