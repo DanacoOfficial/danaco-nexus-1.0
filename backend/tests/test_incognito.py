@@ -289,6 +289,31 @@ def test_sprzatanie_po_bezczynnosci(client: TestClient, settings: Settings) -> N
     assert _baza(settings, sprzataj) == 0
 
 
+def test_sprzatanie_nie_kasuje_rozmowy_ozywionej_w_ostatniej_chwili(
+    client: TestClient, settings: Settings
+) -> None:
+    """Wiadomość po wyborze kandydatów do sprzątania: warunkowy DELETE cofa całość, pliki zostają."""
+    _klient_z_planem(client, settings)
+    rozmowa = _nowa(client, True)
+    plik = _wyslij_plik(client, "zywy.txt", rozmowa)
+    sciezka = settings.files_dir / _plik(settings, plik).storage_path
+    _postarz(settings, rozmowa, settings.incognito_bezczynnosc_min + 5)
+
+    async def kandydaci(database: Database) -> list[uuid.UUID]:
+        return await incognito.bezczynne(settings, database)
+
+    assert _baza(settings, kandydaci) == [uuid.UUID(rozmowa)]
+    wyslana = client.post(f"/api/conversations/{rozmowa}/messages", json={"text": "Jestem"}, headers=HEADERS)
+    assert wyslana.status_code == 202, wyslana.text
+
+    async def usun(database: Database) -> bool:
+        return await incognito.usun_rozmowe(settings, database, uuid.UUID(rozmowa))
+
+    assert _baza(settings, usun) is False
+    assert _rozmowa(settings, rozmowa) is not None
+    assert _plik(settings, plik) is not None and sciezka.is_file()
+
+
 def test_historia_zadan_i_zadania_w_toku(client: TestClient, settings: Settings) -> None:
     _klient_z_planem(client, settings)
     ukryta = _nowa(client, True)
