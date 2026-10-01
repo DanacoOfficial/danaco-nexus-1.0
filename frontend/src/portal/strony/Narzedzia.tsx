@@ -17,7 +17,7 @@ import { Karta, Wezwanie } from "../../witryna";
 
 const OPIS =
   `${LICZBA_NARZEDZI} narzędzi, po które Nexus sięga w Twoim imieniu – od odczytania skanu po ` +
-  "publikację strony. Nie musisz ich znać ani wybierać: piszesz zdaniem, co ma powstać, a Nexus sam dobiera, czym to zrobić.";
+  "publikację strony. Nie musisz ich znać ani wybierać: piszesz zdaniem, co ma powstać, a Nexus dobiera, czym to zrobić.";
 
 function Nagranie({ id }: { id: string }) {
   const zrodla = nagranieNarzedzia(id);

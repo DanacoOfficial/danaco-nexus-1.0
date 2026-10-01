@@ -175,7 +175,7 @@ export function Cennik() {
           { nazwa: "Cennik", sciezka: sciezka("cennik") },
         ]}
         nad="Cennik"
-        tytul="Prosty plan, stała cena"
+        tytul="Stała cena bez niespodzianek"
         opis={OPIS}
       />
 

@@ -11,7 +11,7 @@ import type { IdStanu } from "../../ruch";
 /** Hasło i pętla stanu aplikacji dla każdej grupy funkcji. */
 const GRUPY: Record<string, { tytul: string; petla: IdStanu }> = {
   Rozmowa: { tytul: "Mówisz, piszesz, wracasz do wątku", petla: "czytanie" },
-  Dokumenty: { tytul: "Papiery, które same się porządkują", petla: "ocr" },
+  Dokumenty: { tytul: "Porządek w papierach bez wysiłku", petla: "ocr" },
   Biuro: { tytul: "Poczta, kalendarz i pliki pod ręką", petla: "automatyzacja" },
   "Obraz i dźwięk": { tytul: "Zdjęcia, grafika i nagrania bez programów", petla: "odnawianie" },
   "Wiedza i badania": { tytul: "Odpowiedzi ze źródłem", petla: "wiedza" },
@@ -20,7 +20,7 @@ const GRUPY: Record<string, { tytul: string; petla: IdStanu }> = {
 };
 
 const OPIS =
-  "Pełny wykaz tego, co Nexus robi po zalogowaniu – w siedmiu obszarach pracy. Zadanie zlecasz jednym zdaniem, a Nexus sam dobiera, czym je wykonać.";
+  "Pełny wykaz tego, co Nexus robi po zalogowaniu – w siedmiu obszarach pracy. Zadanie zlecasz jednym zdaniem, a Nexus dobiera, czym je wykonać.";
 
 export function Funkcje() {
   usePozycjonowanie({

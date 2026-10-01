@@ -241,7 +241,7 @@ export function Dokumentacja({ slug }: { slug: string | null }) {
           { nazwa: "Dokumentacja", sciezka: sciezka("dokumentacja") },
         ]}
       />
-      <div className="mt-8 grid gap-10 lg:grid-cols-[16rem_minmax(0,1fr)] md:mt-10">
+      <div className="mt-8 grid grid-cols-[minmax(0,1fr)] gap-10 md:mt-10 lg:grid-cols-[16rem_minmax(0,1fr)]">
         <aside className="lg:sticky lg:top-24 lg:self-start">
           <Rozwijany etykieta="Spis treści" otwartyDomyslnie={!slug}>
             <SpisTresci aktywny={slug} pozycje={pozycje} ladowanie={spis.ladowanie} />

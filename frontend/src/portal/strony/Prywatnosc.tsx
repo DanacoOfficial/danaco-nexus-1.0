@@ -29,7 +29,7 @@ export function Prywatnosc() {
       </NaglowekStrony>
 
       {/* Spis rozdziałów przyklejony obok tekstu na szerokim ekranie; na telefonie nad tekstem. */}
-      <div className="mt-8 grid gap-10 lg:grid-cols-[18rem_minmax(0,1fr)]">
+      <div className="mt-8 grid grid-cols-[minmax(0,1fr)] gap-10 lg:grid-cols-[18rem_minmax(0,1fr)]">
         <nav aria-label="Spis rozdziałów" className="landing-karta self-start p-5 lg:sticky lg:top-24 lg:max-h-[calc(100dvh-7rem)] lg:overflow-y-auto">
           <h2 className="text-xs font-semibold tracking-[0.08em] text-accent uppercase">Spis rozdziałów</h2>
           <ol className="mt-3 grid gap-1.5">

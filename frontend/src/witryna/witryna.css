@@ -45,9 +45,9 @@
   }
 }
 
+/* Bez zmiany krycia: tekst w połowie wejścia ma pełny kontrast (WCAG 1.4.3), rusza tylko położenie. */
 @keyframes naglowek-wejscie {
   from {
-    opacity: 0;
     transform: translateY(var(--distance-medium));
   }
 }
