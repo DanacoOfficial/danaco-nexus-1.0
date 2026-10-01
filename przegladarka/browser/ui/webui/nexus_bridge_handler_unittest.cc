@@ -252,13 +252,13 @@ TEST_F(NexusBridgeHandlerTest, KeepsShortcutsAddedOnTheNewTab) {
   EXPECT_EQ(*shortcuts[0].GetDict().FindString("title"), "www.example.com");
   EXPECT_EQ(*shortcuts[1].GetDict().FindString("title"), "Mail");
   for (int i = 0; i < 10; ++i) {
-    EXPECT_TRUE(add("n", base::StrCat({"https://", base::NumberToString(i),
-                                       ".example/"})
-                             .c_str()));
+    EXPECT_TRUE(add(
+        "n", base::StrCat({"https://", base::NumberToString(i), ".example/"})
+                 .c_str()));
   }
   EXPECT_FALSE(add("too many", "https://13.example/"));
-  const auto& removed = Send(
-      "removeShortcut", base::ListValue().Append("https://mail.example/"));
+  const auto& removed =
+      Send("removeShortcut", base::ListValue().Append("https://mail.example/"));
   EXPECT_EQ(removed.arg3()->GetList().size(), 11u);
   EXPECT_EQ(Send("listShortcuts").arg3()->GetList().size(), 11u);
 }
