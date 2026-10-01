@@ -10,6 +10,7 @@ Valkey produkcji (baza 2) i klucza Qdranta produkcji. Po oddzieleniu:
 | baza | `nexus_przedsionek` rolą `danaco-nexus` (SUPERUSER) przez gniazdo w `produkcja/dane/run` | rola `nexus_test_app` (właściciel bazy, bez SUPERUSER, `pg_hba` tylko `nexus_przedsionek`, mapa pg_ident `przedsionek`) przez `/run/danaco-nexus-gniazda` (0750, grupa `danaco-nexus-gniazda`) |
 | Valkey | Valkey produkcji, baza 2 | osobna instancja `danaco-nexus-valkey-przedsionek` na koncie przedsionka, gniazdo `przedsionek/dane/run/valkey.sock` (700), jedna baza, bez zapisu na dysk. Wariant planu — użytkownik ACL z `db=2` we wspólnym Valkey — działa w Valkey 9.1.2 (inna baza i `FLUSHALL` → `NOPERM`), ale wymaga hasła dla domyślnego użytkownika produkcji (dziś dostęp do gniazda = pełny dostęp) i sekretu w `NEXUS_REDIS_URL` produkcji |
 | Qdrant | klucz administratora produkcji | token JWT z `rw` wyłącznie do `nexus_przedsionek` i `nexus_przedsionek_demo` (kolekcja produkcji → 403); `jwt_rbac: true` |
+| chmura (Nextcloud) | osobna instancja od 1.10.2026 (`deploy/chmura/README.md`): FrankenPHP 127.0.0.1:8945 i cron na koncie usług, baza `nextcloud_test` rolą z hasłem, kod i dane w `przedsionek/dane/nextcloud`, konfiguracja w `przedsionek/konfiguracja/chmura*` | to samo na koncie `danaco-nexus-test` — jednostki biorą `PRZEDSIONEK_UZYTKOWNIK`, pliki przechodzą z `chown` w kroku 5, baza łączy się hasłem, więc `pg_hba` bez zmian; `dbhost` w jej `config.php` przestawić na nowy katalog gniazd (`occ.sh config:system:set dbhost --value=/run/danaco-nexus-gniazda:5433` z parametrami przedsionka) |
 | konto silnika (Claude) | kopia tokenu produkcji | według decyzji D16: osobne konto albo świadomie wspólne (zapis decyzji) |
 
 Szablony są gotowe; do przełączenia wartości serwera dają jednostki takie jak dotąd. Przełącza je ta
@@ -57,7 +58,9 @@ Restart dotyka produkcji tylko w krokach 3 (PostgreSQL — gdy nie było go w ok
    wspólne — zostaje kopia tokenu w profilu przedsionka, decyzja zapisana w repozytorium (`docs/zgodnosc`).
 8. **Jednostki:** render z nowymi wartościami, `install` przedsionka, workera przedsionka
    i `danaco-nexus-valkey-przedsionek`, `daemon-reload`, `systemctl enable danaco-nexus-valkey-przedsionek`,
-   `systemctl start danaco-nexus-przedsionek danaco-nexus-worker-przedsionek`.
+   `systemctl start danaco-nexus-przedsionek danaco-nexus-worker-przedsionek`; chmura testowa: `install`
+   `danaco-nexus-chmura-przedsionek.service` i `danaco-nexus-chmura-cron-przedsionek.service`,
+   `systemctl restart danaco-nexus-chmura-przedsionek`, potem `deploy/chmura/przedsionek.sh --sprawdz`.
 
 Dostęp nowego konta do zasobów wspólnych (sprawdzone 29.09.2026, odczyt): wydania `aplikacja/wersje/*` — 755,
 pliki czytelne dla innych (kod i `.venv` przedsionka działają); `/danaco/cache/*` — katalogi `admin` 755/775, więc
