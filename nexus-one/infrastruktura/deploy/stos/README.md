@@ -19,3 +19,9 @@ Trasy Caddy (po stronie Danaco Nexus, prefiks zdejmowany, bez Basic Auth):
   i `docker build -t nexus-update-server:nexus-one2 nexus-infra/update-server`, potem
   `sudo systemctl restart nexus-one2@przedsionek nexus-one2@produkcja`.
 - Sprawdzenie na żywo: `python3 nexus-infra/e2e/nexus-staging-smoke.py`.
+- Pakiety Linux: `../publish-packages.sh` (apt + dnf w `dist/repo`, serwowane pod `/repo/`).
+- Wydania Windows dla Nexus One Updatera (ADR-0050, po wdrożeniu): jednorazowo klucz wydań CRX
+  `openssl genrsa 4096 | openssl pkcs8 -topk8 -nocrypt -outform DER -out /etc/danaco/nexus-one2/crx-wydania.der`
+  (`root:admin 0640`), katalog `releases.json` w `dist/repo` (w compose `RELEASES_FILE: /repo/releases.json`);
+  każde wydanie: `../publish-windows.sh out/win-x64/mini_installer.exe <wersja>` (CRX3 + wpis, SIGHUP
+  serwerów aktualizacji).
