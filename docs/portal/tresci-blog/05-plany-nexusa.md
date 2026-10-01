@@ -5,7 +5,7 @@ zajawka: Nexus ma trzy plany: Osobisty, Pro i Grupa. Czym się różnią, na cz
 znaczniki: plany, cennik
 autor: Dariusz Naharnowicz
 opublikowano: 2026-09-21
-zmieniono: 2026-09-30
+zmieniono: 2026-10-01
 ---
 # Trzy plany Nexusa i co je różni
 
@@ -21,9 +21,9 @@ są w każdym te same.
 pięciokrotnie większy zakres, na codzienną pracę z Nexusem. W Grupie zakres jest
 wspólny dla całej grupy.
 
-**Miejsce.** Przestrzeń na pliki konta to 1 GB w planie Osobistym, 2 GB w Pro i 2 GB
-na każdą osobę w Grupie. Liczą się do niej także pliki dołączone do rozmowy z chmury. Wiadomości
-z podłączonych skrzynek zostają u dostawcy i jej nie zajmują; skrzynka @nexus.mail.pl,
+**Miejsce.** Na pliki masz 1 GB w planie Osobistym, 2 GB w Pro i 2 GB
+na każdą osobę w Grupie. Do tej puli liczą się także pliki dołączone do rozmowy z chmury. Wiadomości
+z podłączonych skrzynek zostają u dostawcy i nie zajmują miejsca; skrzynka @nexus.mail.pl,
 gdy ruszy, będzie się do niej liczyć. Archiwum skanów zapełnia ją szybciej niż dokumenty
 tekstowe.
 
@@ -63,7 +63,7 @@ przepisanie stosu skanów to jedno zdanie i wiele godzin pracy maszyny.
 ## Zmiana planu
 
 Plan zmienia się w module Twój plan, tam też stoją faktury i kody rabatowe. Płatność
-obsługuje Stripe. Przejście na wyższy plan zwiększa przestrzeń od razu, bez przenoszenia
+obsługuje Stripe. Przejście na wyższy plan zwiększa miejsce na pliki od razu, bez przenoszenia
 danych.
 
 ## Od czego zacząć

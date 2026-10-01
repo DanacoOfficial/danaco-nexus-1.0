@@ -5,7 +5,7 @@ zajawka: Tłumaczenie umów i plików DOCX: paragrafy i załączniki na swoich
 znaczniki: tłumaczenie, dokumenty, PDF
 autor: Dariusz Naharnowicz
 opublikowano: 2026-09-21
-zmieniono: 2026-09-30
+zmieniono: 2026-10-01
 ---
 # Jak przetłumaczyć umowę z zachowaniem układu
 
@@ -60,8 +60,3 @@ zastąpi. Do negocjacji, korespondencji i pracy wewnętrznej przekład z Nexus
 docelowy. Przetłumaczony plik
 odbierzesz w tej samej rozmowie, a jego kopia trafi do modułu Pliki. Możesz też wgrać umowę
 w module Tłumacz, w zakładce „Dokumenty”.
-
-## Zobacz też
-
-- [Jak przetłumaczyć PDF z angielskiego na polski bez utraty układu](/portal/wiedza/tlumaczenie-pdf-z-angielskiego) – przekład pliku PDF, także ze skanu
-- [Tłumaczenie PDF z zachowaniem układu](/portal/s/tlumaczenie-pdf-z-zachowaniem-ukladu) – przekład pliku zamiast wklejonego tekstu

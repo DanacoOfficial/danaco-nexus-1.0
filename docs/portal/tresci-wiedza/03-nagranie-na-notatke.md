@@ -5,7 +5,7 @@ zajawka: Notatka ze spotkania na jedną stronę i lista zadań z terminami –
 znaczniki: transkrypcja, nagrania, notatki
 autor: Dariusz Naharnowicz
 opublikowano: 2026-09-21
-zmieniono: 2026-09-30
+zmieniono: 2026-10-01
 ---
 # Jak zrobić notatkę ze spotkania z nagrania
 
@@ -57,8 +57,3 @@ dostarczasz.
 [Wypróbuj Nexusa bez rejestracji](/wyprobuj), dołącz nagranie z ostatniego spotkania i poproś
 o notatkę z listą zadań.
 Gotowe pliki znajdziesz w rozmowie i w module Pliki.
-
-## Zobacz też
-
-- [Jak przepisać nagranie z dyktafonu na tekst](/portal/wiedza/nagranie-z-dyktafonu-na-tekst) – zapis nagrania, bez notatki ze spotkania
-- [Transkrypcja nagrań po polsku](/portal/s/transkrypcja-nagran) – tekst, notatka i napisy z jednego nagrania

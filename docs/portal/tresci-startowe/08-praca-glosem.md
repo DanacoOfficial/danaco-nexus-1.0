@@ -5,7 +5,7 @@ zajawka: Dyktowanie wiadomości, rozmowa głosowa, wybór głosu i najczęstsze
 znaczniki: głos, dyktowanie
 autor: Dariusz Naharnowicz
 opublikowano: 2026-09-21
-zmieniono: 2026-09-30
+zmieniono: 2026-10-01
 ---
 # Praca głosem
 
@@ -45,7 +45,3 @@ Okno rozmowy nazywa przyczynę i mówi, co poprawić:
 - **„Mikrofon działa tylko przez HTTPS…”** – nagrywanie działa tylko przez połączenie szyfrowane; otwórz Nexusa pod adresem `https://danaco-nexus.pl/czat`.
 - **„Mikrofon jest zajęty przez inny program”** – zamknij program, który trzyma mikrofon, na przykład komunikator ze spotkaniem, i naciśnij **Spróbuj ponownie**.
 - **„Nie znaleziono mikrofonu”** – podłącz mikrofon albo wybierz inne wejście w ustawieniach systemu i naciśnij **Spróbuj ponownie**.
-
-## Zobacz też
-
-- [Jak przepisać nagranie z dyktafonu na tekst](/portal/wiedza/nagranie-z-dyktafonu-na-tekst) – gdy masz gotowe nagranie, a nie dyktujesz na bieżąco

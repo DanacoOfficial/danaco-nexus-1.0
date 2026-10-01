@@ -5,11 +5,11 @@ zajawka: Co zostaje na serwerze, co trafia do silnika przy wykonaniu zadania, kt
 znaczniki: prywatność, bezpieczeństwo, dane
 autor: Dariusz Naharnowicz
 opublikowano: 2026-09-21
-zmieniono: 2026-09-30
+zmieniono: 2026-10-01
 ---
 # Prywatność w Nexusie: gdzie leżą Twoje pliki
 
-Konto, rozmowy, pliki i przestrzeń robocza leżą na serwerze w Unii Europejskiej, a na Twoim urządzeniu
+Konto, rozmowy, pliki i wyniki pracy leżą na serwerze w Unii Europejskiej, a na Twoim urządzeniu
 zostaje tylko interfejs. Poza serwer wychodzi to, czego wymaga bieżące zadanie, a także dane
 potrzebne do płatności, do wiadomości z portalu (na przykład przy odzyskiwaniu hasła)
 i do powiadomień w przeglądarce, jeśli je włączysz. Poniżej streszczenie zasad; wiążące
@@ -17,7 +17,7 @@ brzmienie, z pełnym wykazem odbiorców, zawiera [polityka prywatności](/porta
 
 ## Praca po stronie serwera
 
-Praca na serwerze rozstrzyga o dwóch rzeczach naraz. Ta sama przestrzeń otwiera się
+Praca na serwerze rozstrzyga o dwóch rzeczach naraz. To samo konto otwiera się
 z komputera, telefonu i tabletu bez przenoszenia plików. Zadanie liczy się dalej, gdy
 zamkniesz okno, bo nie liczy się na Twoim sprzęcie.
 
@@ -29,9 +29,9 @@ o bezpieczeństwie.
 
 Do silnika prowadzącego rozmowę trafia tylko to, czego wymaga bieżące zadanie: treść polecenia, historia bieżącej rozmowy, wyniki narzędzi i te fragmenty plików, które agent musi przeczytać. Reszta plików, baza wiedzy, hasła i dane rozliczeniowe zostają w Twojej przestrzeni. Pełny wykaz odbiorców danych podaje polityka prywatności.
 
-Wynikiem narzędzia bywa fragment pliku (także znaleziony w bazie wiedzy), treść wiadomości e-mail, wydarzenie z kalendarza albo wypis katalogu w chmurze. Pełna treść plików, których zadanie nie dotyczy, zostaje w przestrzeni Twojego konta.
+Wynikiem narzędzia bywa fragment pliku (także znaleziony w bazie wiedzy), treść wiadomości e-mail, wydarzenie z kalendarza albo wypis katalogu w chmurze. Pełna treść plików, których zadanie nie dotyczy, zostaje na Twoim koncie.
 
-Agent pracuje w wydzielonej przestrzeni Twojego konta. Granicy pilnuje piaskownica
+Agent pracuje w obrębie Twojego konta. Granicy konta pilnuje piaskownica
 systemowa, a nie treść instrukcji – instrukcję da się obejść zdaniem, piaskownicy nie.
 
 ## Funkcje obejmujące dane osób trzecich
@@ -51,7 +51,7 @@ W aplikacji na Androida szkice odpowiedzi na SMS i przekazanie ekranu telefonu
 wyłączone, wymagają osobnej zgody systemowej i działają wyłącznie na Twoje polecenie.
 Dodatek do przeglądarki domyślnie czyta stronę dopiero wtedy, gdy klikniesz jego ikonę
 albo naciśniesz skrót. Rozpoznawanie twarzy nie ma osobnego wyłącznika. To narzędzie
-agenta: działa na zdjęciach z Twojej przestrzeni i nie ustala tożsamości, pokazuje tylko,
+agenta: działa na zdjęciach z Twojego konta i nie ustala tożsamości, pokazuje tylko,
 które twarze są do siebie podobne. Żadna z tych funkcji nie czyta danych w tle. Ich zasięg
 omawia materiał
 [„Co Nexus robi bez pytania, co po zatwierdzeniu, a co zostaje Tobie”](/portal/wiedza/zakres-pracy). Podstawy
@@ -80,7 +80,3 @@ z opłacanym planem nie usuniesz, dopóki nie zrezygnujesz z planu w module T
 
 [Wypróbuj Nexusa bez rejestracji](/wyprobuj) i sprawdź to na własnym pliku, zanim wgrasz cokolwiek wrażliwego. Połączone
 urządzenia i ich klucze przejrzysz później w module Sprzęt, a dane konta w Ustawieniach.
-
-## Zobacz też
-
-- [Jak działa Danaco Nexus](/portal/wiedza/jak-dziala-danaco-nexus) – pełny podział pracy między serwer, agenta i silnik

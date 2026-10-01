@@ -5,7 +5,7 @@ zajawka: Pełna aplikacja Danaco Nexus na koncie próbnym – bez rejestracji, b
 znaczniki: konto próbne, bez rejestracji
 autor: Dariusz Naharnowicz
 opublikowano: 2026-09-21
-zmieniono: 2026-09-30
+zmieniono: 2026-10-01
 ---
 # Konto próbne: pełna aplikacja bez rejestracji
 
@@ -30,7 +30,7 @@ zestawia [cennik](/portal/cennik).
 Konto próbne żyje dwa dni, a rozmowy i pliki znikają razem z nim. To miejsce na sprawdzenie, a nie na
 pracę, której szkoda stracić – zanim wgrasz materiał, który ma zostać, załóż konto własne.
 
-Przestrzeń konta próbnego to 100 MB, czyli mniej niż w planach płatnych. Do testu lepiej
+Na koncie próbnym masz 100 MB na pliki, czyli mniej niż w planach płatnych. Do testu lepiej
 nadaje się więc dziesięć skanów niż całe archiwum z trzech lat.
 
 Z jednego łącza da się założyć kilka kont próbnych; potem Nexus prosi o zwykłą rejestrację.

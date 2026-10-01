@@ -101,7 +101,7 @@ rekord klienta razem z jego sesjami, tokenami odzyskiwania i tokenami potwierdze
 ciasteczko sesji i zwalnia adres e-mail — tego samego adresu można użyć do założenia nowego konta.
 Razem z kontem znikają dane aplikacji (`backend/nexus/usuwanie_konta.py`): rozmowy z przebiegami,
 pliki z dysku, katalogi plików, baza wiedzy z indeksem wektorowym, strony, projekty modułu Kod,
-konfiguracja poczty, kalendarze, przestrzeń w chmurze (folder w koncie technicznym albo własne
+konfiguracja poczty, kalendarze, pliki w chmurze (folder w koncie technicznym albo własne
 konto Nextcloud) oraz sesje aplikacji i tokeny urządzeń. Zostają dokumenty rozliczeniowe.
 Konta z opłacanym planem (aktywna subskrypcja Stripe bez rezygnacji) nie da się usunąć — `409`.
 Wygasłe konta próbne (starsze niż `GOSC_DNI`, bez ważnej sesji) sprząta tak samo proces roboczy,
@@ -348,7 +348,7 @@ ekran przez `React.lazy`. Każda strona portalu jest osobnym pakietem ładowanym
 - Kanały i mapa witryny są serwowane z nagłówkiem `Cache-Control: public, max-age=300`.
 - `robots.txt` zamyka `/api/`, ale otwiera trzy źródła treści stron (`kanaly.OTWARTE_API`:
   `/api/portal/tresci`, `/api/portal/znaczniki`, `/api/platnosci/cennik`) — renderer wyszukiwarki
-  przestrzega `robots.txt` także przy pobieraniu danych skryptem, więc bez nich artykuły renderowały
+  respektuje `robots.txt` także przy pobieraniu danych skryptem, więc bez nich artykuły renderowały
   się jako „nie znaleziono” z „noindex”, a cennik bez kwot (audyt SEO, 28.09.2026). Odpowiedzi
   `/api/*` mają `X-Robots-Tag: noindex`. Strony artykułów deklarują „noindex” wyłącznie po 404
   z serwera (`useZasob().brak`), nie w trakcie ładowania ani po błędzie sieci.

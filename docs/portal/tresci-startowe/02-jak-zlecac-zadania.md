@@ -5,7 +5,7 @@ zajawka: Pole wiadomości, dołączanie plików, zadania równoległe, przerwani
 znaczniki: czat, zadania, polecenia
 autor: Dariusz Naharnowicz
 opublikowano: 2026-09-21
-zmieniono: 2026-09-30
+zmieniono: 2026-10-01
 ---
 # Jak zlecać zadania
 
@@ -27,7 +27,7 @@ Trzy rzeczy zwykle przesądzają o wyniku:
 
 Dokumenty, zdjęcia, nagrania i archiwa dołączasz przyciskiem **Dodaj pliki** przy polu wiadomości. Możesz je też przeciągnąć na okno. Jeden plik może mieć do 2 GB, niezależnie od planu – pozostałe granice zbiera poradnik [„Obsługiwane formaty i limity”](/portal/wiedza/formaty-i-limity).
 
-Pliki zostają w przestrzeni Twojego konta. Wynik pracy znajdziesz później w module **Pliki**, a nie tylko w rozmowie.
+Pliki zostają na Twoim koncie. Wynik pracy znajdziesz później w module **Pliki**, a nie tylko w rozmowie.
 
 ## Co Nexus robi bez pytania, a co czeka na Twój przycisk
 

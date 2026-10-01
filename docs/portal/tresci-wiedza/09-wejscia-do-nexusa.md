@@ -5,7 +5,7 @@ zajawka: Przeglądarka, własne okno, telefon, Nexus Desktop i dodatek do przeg
 znaczniki: urządzenia, aplikacje
 autor: Dariusz Naharnowicz
 opublikowano: 2026-09-21
-zmieniono: 2026-09-30
+zmieniono: 2026-10-01
 ---
 # Które wejście do Nexusa wybrać
 
@@ -68,8 +68,3 @@ urządzeniach i od razu odłącza ich klucze, a klucze rozszerzeń zostają.
 [Wypróbuj Nexusa bez rejestracji](/wyprobuj) w przeglądarce i zleć jedno własne zadanie. Jeśli wrócisz do Nexusa
 nazajutrz, dodaj go jako własne okno – resztę wejść podłączysz z modułu Sprzęt, gdy okażą
 się potrzebne.
-
-## Zobacz też
-
-- [Jak działa Danaco Nexus](/portal/wiedza/jak-dziala-danaco-nexus) – gdzie leżą dane, gdy pracujesz z kilku urządzeń
-- [Agent AI – co to jest i czym różni się od czatu](/portal/wiedza/agent-ai-co-to) – czym jest agent, z którym rozmawiasz

@@ -5,7 +5,7 @@ zajawka: Trzy zakresy pracy agenta: bez pytania, na Twoje zatwierdzenie i poza 
 znaczniki: zgody, bezpieczeństwo, agent
 autor: Dariusz Naharnowicz
 opublikowano: 2026-09-21
-zmieniono: 2026-09-30
+zmieniono: 2026-10-01
 ---
 # Co Nexus robi bez pytania, co po zatwierdzeniu, a co zostaje Tobie
 
@@ -18,7 +18,7 @@ Poniżej trzy zakresy, wypisane wprost,
 
 ## Bez pytania
 
-Praca wewnątrz Twojej przestrzeni idzie od razu: odczyt dołączonych plików, przeszukanie
+Praca na Twoim koncie idzie od razu: odczyt dołączonych plików, przeszukanie
 archiwum, przeliczenie arkusza, przygotowanie dokumentu, projektu graficznego albo szkicu
 strony. Każdy krok widzisz na karcie pracy, z nazwą narzędzia i czasem.
 
@@ -68,7 +68,7 @@ Serwer stoi w Unii Europejskiej, a na Twoim urządzeniu zostaje tylko interfej
 silnik dostaje treść polecenia, historię bieżącej rozmowy, wyniki narzędzi oraz te
 fragmenty plików i wiadomości, które agent musi przeczytać. Nie chodzi tylko o pliki dołączone:
 bywają to też fragmenty z bazy wiedzy (także z innych rozmów), pliki z chmury albo wiadomości
-z poczty. Pełna treść plików, których zadanie nie wymaga, zostaje w przestrzeni Twojego konta.
+z poczty. Pełna treść plików, których zadanie nie wymaga, zostaje na Twoim koncie.
 Silnik nie jest jedynym odbiorcą: rozmowa głosowa korzysta z usługi mowy Google Cloud,
 a wiadomość, której wysyłkę zatwierdzisz, wychodzi przez serwer poczty. Pełny wykaz odbiorców
 podaje [polityka prywatności](/portal/prywatnosc) w rozdziale 6, a to, co trafia do silnika, streszcza
@@ -79,7 +79,3 @@ wpis [„Prywatność w Nexusie: gdzie leżą Twoje pliki”](/portal/blog/pryw
 [Wypróbuj Nexusa bez rejestracji](/wyprobuj) i zleć zadanie, które kończy się plikiem,
 a nie wysyłką. Zobaczysz, gdzie
 Nexus pracuje samodzielnie i w którym momencie zatrzymuje się po Twoją zgodę.
-
-## Zobacz też
-
-- [Jak działa Danaco Nexus](/portal/wiedza/jak-dziala-danaco-nexus) – serwer, agent i miejsce Twoich plików

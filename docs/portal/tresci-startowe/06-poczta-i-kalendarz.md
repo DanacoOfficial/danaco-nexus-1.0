@@ -5,7 +5,7 @@ zajawka: Ekrany modułów Poczta i Kalendarz: podłączenie skrzynki, praca w 
 znaczniki: poczta, kalendarz
 autor: Dariusz Naharnowicz
 opublikowano: 2026-09-21
-zmieniono: 2026-09-30
+zmieniono: 2026-10-01
 ---
 # Moduły Poczta i Kalendarz: opis ekranów
 
@@ -39,7 +39,7 @@ O odpowiedź możesz też poprosić na czacie. Nexus odkłada ją wtedy do fold
 
 ## Kalendarz
 
-Moduł **Kalendarz** działa na przestrzeni w chmurze osobistej. Jeżeli kalendarz w chmurze nie jest jeszcze dostępny, moduł pokazuje ekran **„Kalendarz nie jest jeszcze podłączony”**.
+Moduł **Kalendarz** działa w chmurze osobistej. Jeżeli kalendarz w chmurze nie jest jeszcze dostępny, moduł pokazuje ekran **„Kalendarz nie jest jeszcze podłączony”**.
 
 Widok przełączasz między **Listą**, **Tygodniem** i **Miesiącem**. Strzałki **Poprzedni okres** i **Następny okres** przesuwają zakres. Na szerokim ekranie obok kalendarza jest panel boczny z częściami **Co przed Tobą** i **Zleć Nexusowi**. **Co przed Tobą** pokazuje do ośmiu najbliższych, jeszcze niezakończonych terminów z okresu, który właśnie oglądasz.
 

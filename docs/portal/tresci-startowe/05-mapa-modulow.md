@@ -5,7 +5,7 @@ zajawka: Przewodnik po modułach Nexusa: rozmowa, Twoje rzeczy, biuro, tworzenie
 znaczniki: moduły, nawigacja
 autor: Dariusz Naharnowicz
 opublikowano: 2026-09-21
-zmieniono: 2026-09-30
+zmieniono: 2026-10-01
 ---
 # Co gdzie znajdziesz
 
@@ -21,7 +21,7 @@ Na komputerze pięć pozycji stoi pod kreską **Więcej**: Agenci, Narzędzia, S
 ## Twoje rzeczy
 
 - **Pliki** – wyniki pracy Nexusa i Twoje wgrane pliki: własne katalogi, wyszukiwanie, porządkowanie.
-- **Chmura** – Twoja przestrzeń w chmurze osobistej, obok modułu Pliki: udostępnianie odsyłaczem, a w planach Pro i Grupa także wersje plików i synchronizacja z komputerem i telefonem.
+- **Chmura** – Twoje miejsce na pliki w chmurze osobistej, obok modułu Pliki: udostępnianie odsyłaczem, a w planach Pro i Grupa także wersje plików i synchronizacja z komputerem i telefonem.
 - **Wiedza** – kolekcje stron, plików, prac i notatek; wyszukiwanie po znaczeniu i rozmowa z dokumentami.
 
 ## Biuro
@@ -52,4 +52,4 @@ Na komputerze pięć pozycji stoi pod kreską **Więcej**: Agenci, Narzędzia, S
 
 ## Zanim moduł pokaże dane
 
-Poczta czeka na dane skrzynki. Do tego czasu pokazuje ekran z przyciskiem **Podłącz skrzynkę**, a kroki opisuje materiał [„Moduły Poczta i Kalendarz”](/portal/dokumentacja/poczta-i-kalendarz). Kalendarz i Chmura korzystają z przestrzeni w chmurze osobistej. Gdy ta przestrzeń jest chwilowo niedostępna, moduły nie pokazują pustej listy, tylko ekran z wyjaśnieniem: Kalendarz z przyciskiem **Zaplanuj w rozmowie**, a Chmura z przyciskiem **Otwórz Pliki**.
+Poczta czeka na dane skrzynki. Do tego czasu pokazuje ekran z przyciskiem **Podłącz skrzynkę**, a kroki opisuje materiał [„Moduły Poczta i Kalendarz”](/portal/dokumentacja/poczta-i-kalendarz). Kalendarz i Chmura korzystają z chmury osobistej. Gdy chmura jest chwilowo niedostępna, moduły nie pokazują pustej listy, tylko ekran z wyjaśnieniem: Kalendarz z przyciskiem **Zaplanuj w rozmowie**, a Chmura z przyciskiem **Otwórz Pliki**.

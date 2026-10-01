@@ -5,7 +5,7 @@ zajawka: Czat z AI odpowiada tekstem, agent AI wykonuje zadanie do końca: dobi
 znaczniki: agent AI, pojęcia
 autor: Dariusz Naharnowicz
 opublikowano: 2026-09-28
-zmieniono: 2026-09-30
+zmieniono: 2026-10-01
 ---
 # Agent AI – co to jest i czym różni się od czatu
 
@@ -45,7 +45,7 @@ Przykłady z gotowym poleceniem i opisem wyniku zbierają [zastosowania Nexusa
 
 ## Granice agenta
 
-Agent działa w granicach, które mu wyznaczono. W Nexusie pracuje w przestrzeni Twojego konta,
+Agent działa w granicach, które mu wyznaczono. W Nexusie pracuje w obrębie Twojego konta,
 a cztery działania czekają na Twój przycisk: wysłanie wiadomości, usunięcie wydarzenia
 z kalendarza, publikacja strony i polecenie zmieniające Twój komputer – szczegóły opisuje
 poradnik [„Co Nexus robi bez pytania, co po zatwierdzeniu, a co zostaje Tobie”](/portal/wiedza/zakres-pracy).
@@ -58,7 +58,3 @@ uwierzytelnionego, podpisu kwalifikowanego czy porady prawnej, za którą ktoś 
 Najprościej na własnym pliku. [Wypróbuj Nexusa bez rejestracji](/wyprobuj), dołącz jeden
 dokument i opisz jednym zdaniem, co ma z niego powstać. Jak ująć polecenie, żeby wynik był od
 razu dobry, podpowiada poradnik [„Jak formułować polecenia”](/portal/wiedza/jak-formulowac-polecenia).
-
-## Zobacz też
-
-- [Jak działa Danaco Nexus](/portal/wiedza/jak-dziala-danaco-nexus) – co dzieje się między poleceniem a plikiem

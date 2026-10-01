@@ -5,7 +5,7 @@ zajawka: Co przygotować przed podłączeniem skrzynki: hasło aplikacji i dane
 znaczniki: poczta, kalendarz, IMAP
 autor: Dariusz Naharnowicz
 opublikowano: 2026-09-21
-zmieniono: 2026-09-30
+zmieniono: 2026-10-01
 ---
 # Jak podłączyć pocztę i kalendarz
 
@@ -35,7 +35,7 @@ w wiadomościach, które nie wychodzą.
 ## Ile miejsca zajmie poczta
 
 Podłączona skrzynka zostaje u Twojego dostawcy. Nexus czyta wiadomości z jego serwera
-i nie robi ich kopii, więc poczta nie zajmuje przestrzeni konta, bez względu na liczbę
+i nie robi ich kopii, więc poczta nie zajmuje miejsca na Twoim koncie, bez względu na liczbę
 i wielkość skrzynek. Miejsce zajmują dopiero załączniki, które na Twoją prośbę Nexus
 pobierze do rozmowy: zapisują się wtedy jako pliki konta.
 

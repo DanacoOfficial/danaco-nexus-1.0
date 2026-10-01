@@ -1,11 +1,11 @@
 ---
 seo_tytul: Formaty plików i limity w Nexusie – Danaco Nexus
 seo_opis: Jakie pliki przyjmuje Danaco Nexus – dokumenty, arkusze, skany, zdjęcia, nagrania i wideo – w jakiej postaci oddaje wynik i jakie limity obowiązują.
-zajawka: Wykaz przyjmowanych formatów dokumentów, obrazów, dźwięku i wideo, postać wyniku oraz limity przestrzeni, pliku i czasu zadania.
+zajawka: Wykaz przyjmowanych formatów dokumentów, obrazów, dźwięku i wideo, postać wyniku oraz limity miejsca, pliku i czasu zadania.
 znaczniki: formaty, limity, pliki
 autor: Dariusz Naharnowicz
 opublikowano: 2026-09-21
-zmieniono: 2026-09-30
+zmieniono: 2026-10-01
 ---
 # Obsługiwane formaty i limity
 
@@ -40,13 +40,13 @@ Wynik idzie za przeznaczeniem podanym w poleceniu. Dostaniesz dokument PDF albo
 arkusz, obraz w rozdzielczości do druku lub do sieci, nagranie, plik z napisami albo
 archiwum.
 
-Gotowe pliki trafiają do przestrzeni konta i zostają tam po zamknięciu rozmowy. Pliki
+Gotowe pliki trafiają na Twoje konto i zostają tam po zamknięciu rozmowy. Pliki
 wgrane do rozmowy i wyniki, które w niej powstały, należą jednak do niej: usunięcie
 wątku kasuje je razem z nim. Co chcesz zachować, pobierz przed jego usunięciem.
 
 ## Limity
 
-Od planu zależą łączna przestrzeń konta, liczba zadań wykonywanych naraz i zakres pracy
+Od planu zależą miejsce na pliki, liczba zadań wykonywanych naraz i zakres pracy
 na okres rozliczeniowy. Wersje plików i synchronizację z komputerem i telefonem mają
 plany Pro i Grupa. Bieżące wartości pokazuje moduł Twój plan, a porównanie planów –
 [cennik](/portal/cennik).
@@ -59,8 +59,8 @@ Dopuszczalną wielkość pojedynczego pliku ustala serwer, jednakowo dla wszystk
 planów. Przejście na wyższy plan daje więcej miejsca, więcej zadań naraz i większy zakres
 pracy; największy przyjmowany plik pozostaje ten sam.
 
-Przestrzeń i wielkość pliku Nexus sprawdza przy wgrywaniu, zanim praca ruszy. Zapełnioną
-przestrzeń zgłasza przed przyjęciem pliku, a przekroczoną wielkość w trakcie jego odbioru.
+Wolne miejsce i wielkość pliku Nexus sprawdza przy wgrywaniu, zanim praca ruszy. Brak miejsca
+zgłasza przed przyjęciem pliku, a przekroczoną wielkość w trakcie jego odbioru.
 Żaden z tych limitów nie przerwie więc zadania w połowie. Osobne granice to czas
 i kredyty: zadanie trwa najwyżej dobę, dopóki na koncie są kredyty. Po dobie zostaje przerwane
 z komunikatem o przekroczeniu limitu czasu. Gdy skończą się kredyty, zadanie jest zatrzymywane;
@@ -80,8 +80,3 @@ gorzej niż rozmowa z komunikatora, gdzie każdy mówi do własnego urządzenia
 [Wypróbuj Nexusa bez rejestracji](/wyprobuj) i dołącz plik w formacie, którego używasz
 najczęściej. Zobaczysz od razu,
 czy wchodzi bez konwersji, a gotowy wynik odbierzesz w module Pliki.
-
-## Zobacz też
-
-- [Jak przetłumaczyć PDF z angielskiego na polski bez utraty układu](/portal/wiedza/tlumaczenie-pdf-z-angielskiego) – PDF, DOCX i PPTX w przekładzie
-- [Jak przepisać nagranie z dyktafonu na tekst](/portal/wiedza/nagranie-z-dyktafonu-na-tekst) – formaty nagrań w praktyce
