@@ -1,8 +1,9 @@
-// Hasła pierwszego ekranu zmieniane w pętli. Wszystkie warianty leżą w jednej komórce siatki,
-// więc wysokość bloku jest stała (bez przeskoku układu), a prerender ma w HTML-u pierwszy wariant
-// widoczny i pozostałe ukryte przed czytnikami ekranu.
+// Hasła pierwszego ekranu zmieniane w pętli z przenikaniem. Hasło i podhasło wariantu leżą razem
+// w jednej komórce siatki z pozostałymi wariantami, więc wysokość bloku jest stała (bez przeskoku
+// układu), a prerender ma w HTML-u pierwszy wariant widoczny i pozostałe ukryte przed czytnikami
+// ekranu. Pod nimi kreska postępu: segment na wariant, każdy przełącza hasło ręcznie.
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { useReducedMotion } from "../ui/useReducedMotion";
 import { HERO_WARIANTY } from "./tresc";
@@ -13,16 +14,31 @@ export function HeroWarianty({ style }: { style?: React.CSSProperties }) {
   const ograniczony = useReducedMotion();
   const [aktywny, ustawAktywny] = useState(0);
   const [wstrzymany, ustawWstrzymany] = useState(false);
+  // Czas, który został aktywnemu wariantowi: pauza przy wskazaniu nie zaczyna odliczania od nowa,
+  // tak jak wypełnienie segmentu, które przy pauzie staje w miejscu.
+  const zostalo = useRef({ indeks: 0, ms: CZAS_WARIANTU_MS });
+
+  const pokaz = (indeks: number) => {
+    zostalo.current = { indeks, ms: CZAS_WARIANTU_MS };
+    ustawAktywny(indeks);
+  };
 
   useEffect(() => {
     if (ograniczony || wstrzymany) return;
-    const zegar = window.setInterval(() => ustawAktywny((obecny) => (obecny + 1) % HERO_WARIANTY.length), CZAS_WARIANTU_MS);
-    return () => window.clearInterval(zegar);
-  }, [ograniczony, wstrzymany]);
+    if (zostalo.current.indeks !== aktywny) zostalo.current = { indeks: aktywny, ms: CZAS_WARIANTU_MS };
+    const start = Date.now();
+    const zegar = window.setTimeout(() => pokaz((aktywny + 1) % HERO_WARIANTY.length), zostalo.current.ms);
+    return () => {
+      window.clearTimeout(zegar);
+      if (zostalo.current.indeks === aktywny) {
+        zostalo.current.ms = Math.max(0, zostalo.current.ms - (Date.now() - start));
+      }
+    };
+  }, [aktywny, ograniczony, wstrzymany]);
 
   return (
     <div
-      className="wejscie mt-8"
+      className="wejscie mt-4 sm:mt-0"
       style={style}
       onMouseEnter={() => ustawWstrzymany(true)}
       onMouseLeave={() => ustawWstrzymany(false)}
@@ -39,31 +55,36 @@ export function HeroWarianty({ style }: { style?: React.CSSProperties }) {
               indeks === aktywny ? "opacity-100" : "pointer-events-none opacity-0"
             }`}
           >
-            <p className="font-heading text-[clamp(1.75rem,4.2vw,3.25rem)] leading-[1.08] font-bold tracking-tight text-balance">
+            <p className="mx-auto max-w-[61.25rem] font-heading text-[1.6rem] leading-[1.15] font-semibold tracking-tight text-balance text-fg sm:text-[clamp(1.75rem,3vw,2.6rem)]">
               {wariant.haslo}
             </p>
-            <p className="mt-3 font-heading text-fg/85 text-[clamp(1.25rem,2.6vw,2rem)] leading-tight font-semibold tracking-tight text-balance">
+            <p className="mx-auto mt-3 max-w-[56.25rem] font-heading text-[1.15rem] leading-[1.3] font-medium text-balance text-muted sm:text-[clamp(1.15rem,1.8vw,1.5rem)]">
               {wariant.podhaslo}
             </p>
-            <p className="mx-auto mt-7 max-w-3xl text-lg leading-relaxed text-muted text-balance">{wariant.akapit}</p>
           </div>
         ))}
       </div>
-      <div role="group" aria-label="Hasła Nexusa" className="mt-5 flex justify-center">
+      {/* Segment ma 44 × 44 px celu dotykowego, a widać z niego kreskę 40 × 3 px. */}
+      <div
+        role="group"
+        aria-label="Hasła Nexusa"
+        className="hero-postep mt-1.5 flex justify-center"
+        data-wstrzymany={wstrzymany ? "true" : "false"}
+        style={{ "--czas-wariantu": `${CZAS_WARIANTU_MS}ms` } as React.CSSProperties}
+      >
         {HERO_WARIANTY.map((wariant, indeks) => (
           <button
             key={wariant.haslo}
             type="button"
             aria-label={`Hasło ${indeks + 1} z ${HERO_WARIANTY.length}`}
             aria-pressed={indeks === aktywny}
-            onClick={() => ustawAktywny(indeks)}
-            className="grid h-11 w-11 place-items-center rounded-full"
+            data-miniony={indeks < aktywny ? "true" : "false"}
+            onClick={() => indeks !== aktywny && pokaz(indeks)}
+            className="hero-postep-segment grid h-11 w-11 place-items-center"
           >
-            <span
-              className={`block h-2 rounded-full transition-all duration-(--duration-base) ${
-                indeks === aktywny ? "w-6 bg-accent" : "w-2 bg-line-strong"
-              }`}
-            />
+            <span className="block h-[3px] w-10 overflow-hidden rounded-full">
+              {indeks === aktywny && <span className="hero-postep-wypelnienie block h-full rounded-full" />}
+            </span>
           </button>
         ))}
       </div>

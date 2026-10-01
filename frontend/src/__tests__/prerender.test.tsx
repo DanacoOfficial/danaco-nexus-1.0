@@ -191,6 +191,21 @@ describe("prerender: tekst i hydratacja", () => {
   it("/: strona produktu jest w całości w HTML-u, także cennik z serwera", async () => {
     const { wynik, przed, po, zgloszone, kontener } = await zHydratacja("/");
     expect(spacje(kontener.textContent ?? "")).toContain("Jedna aplikacja. Nieskończone możliwości.");
+    // Pierwszy ekran: znak w H1, hasło z podhasłem, przyciski i odznaki z wejściem bez rejestracji.
+    const hero = kontener.querySelector("#top") as HTMLElement;
+    expect(spacje(hero.querySelector("h1")?.textContent ?? "")).toBe("Nexus.");
+    expect(hero.querySelectorAll(".aurora-tekst").length).toBeGreaterThan(0);
+    expect([...hero.querySelectorAll(".aurora-tekst")].every((element) => element.closest("h1"))).toBe(true);
+    const tekstHero = spacje(hero.textContent ?? "");
+    expect(tekstHero).toContain("Technologia, która pracuje za Ciebie.");
+    expect(tekstHero).toContain("Pobierz Nexus");
+    expect(tekstHero).not.toContain("Pobieram");
+    for (const odznaka of ["Bez instalacji", "Bez rejestracji", "Działa w przeglądarce", "Windows · Android · iPhone"]) {
+      expect(tekstHero).toContain(odznaka);
+    }
+    for (const usuniety of ["Nowość", "Bez sklepu z aplikacjami", "Opisujesz wynik"]) expect(tekstHero).not.toContain(usuniety);
+    const probne = [...hero.querySelectorAll('a[href="/wyprobuj"]')].map((a) => spacje(a.textContent ?? ""));
+    expect(probne).toEqual(["Bez rejestracji"]);
     // Kwota z cennika serwera jest w odpowiedzi o cenie (dane FAQPage), nie tylko treść zapasowa.
     expect(wynik.html).toMatch(/89[,.]00\s?zł|89\s?zł/);
     expect(zgloszone).toEqual([]);

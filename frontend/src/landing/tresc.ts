@@ -7,24 +7,19 @@ import { OPIS_DANYCH_POZA_SERWEREM } from "../dane/opis-danych";
 /** Znak nad hasłami pierwszego ekranu. */
 export const HERO_MARKA = "Nexus.";
 
-/** Warianty pierwszego ekranu zmieniane w pętli (brzmienia właściciela). */
+/** Warianty pierwszego ekranu zmieniane w pętli (brzmienia właściciela): hasło i podhasło. */
 export const HERO_WARIANTY = [
   {
     haslo: "Jedna aplikacja. Nieskończone możliwości.",
     podhaslo: "Technologia, która pracuje za Ciebie.",
-    akapit: "Nexus wykonuje pracę od początku do końca, dzięki czemu możesz skupić się na tym, co naprawdę ważne.",
   },
   {
     haslo: "Przyszłość zaczyna się teraz.",
     podhaslo: "Inteligencja dostępna na żądanie.",
-    akapit:
-      "Nexus łączy nowoczesną technologię z codziennymi potrzebami. Pomaga tworzyć, organizować, analizować i podejmować decyzje szybciej, dzięki czemu możesz skupić się na tym, co naprawdę ważne.",
   },
   {
     haslo: "Czas jest najcenniejszym zasobem.",
     podhaslo: "Wykorzystaj go na to, co naprawdę ważne.",
-    akapit:
-      "Nexus przejmuje zadania, organizuje procesy, analizuje informacje i pomaga osiągać cele szybciej. Ty zyskujesz więcej czasu na pracę, rodzinę, rozwój i wszystko to, co ma dla Ciebie największe znaczenie.",
   },
 ] as const;
 
@@ -128,14 +123,12 @@ export const KOLEJNOSC_SEKCJI: WstepSekcji[] = [
   WSTEPY_SEKCJI.przyszlosc,
 ];
 
-export const HERO_FAKTY = [
-  // Pierwsza kapsuła niesie główny przekaz strony – ma stać w pierwszym ekranie,
-  // a nie dopiero w sekcji różnic w połowie strony.
-  "Opisujesz wynik, dostajesz plik",
-  `${LICZBA_PROGRAMOW} programów w jednej rozmowie`,
-  "Wejście bez rejestracji",
-  "Pliki do 2 GB",
-  "Windows, Android, iPhone",
+/** Odznaki pod przyciskami pierwszego ekranu; odznaka z adresem jest odsyłaczem. */
+export const HERO_ODZNAKI: { etykieta: string; adres?: string }[] = [
+  { etykieta: "Bez instalacji" },
+  { etykieta: "Bez rejestracji", adres: "/wyprobuj" },
+  { etykieta: "Działa w przeglądarce" },
+  { etykieta: "Windows · Android · iPhone" },
 ];
 
 export interface Krok {

@@ -1,4 +1,4 @@
-/* Początek strony produktu: kapsuły hero, scena, kroki
+/* Początek strony produktu: kreska postępu i odznaki hero, scena, kroki
    i wejście nagłówków sekcji. Osobny plik, żeby zmiany tej części nie mieszały się
    z resztą `styles.css`.
 
@@ -7,32 +7,48 @@
    zawsze, bo nie są ruchem. */
 
 @layer components {
-  /* ── Hero: pięć kapsuł w jednym wierszu ───────────────────────── */
-  .hero-fakt {
+  /* ── Hero: kreska postępu haseł ───────────────────────────────── */
+  /* Segment aktywnego hasła wypełnia się przez czas wariantu i staje przy wskazaniu; segmenty
+     haseł już pokazanych w tym obiegu są jaśniejsze od następnych. Przy ograniczonym ruchu
+     globalna reguła skraca animację do zera, więc segment stoi pełny. */
+  .hero-postep-segment > span {
+    background-color: var(--line-strong);
+    transition: background-color var(--duration-base) var(--easing-standard);
+  }
+  .hero-postep-segment[data-miniony="true"] > span {
+    background-color: color-mix(in srgb, var(--fg) 55%, transparent);
+  }
+  .hero-postep-segment:hover > span {
+    background-color: var(--muted);
+  }
+  .hero-postep-wypelnienie {
+    background: linear-gradient(90deg, var(--color-brand-apricot), var(--color-brand-rose), var(--color-brand-iris));
+    transform-origin: left center;
+    animation: hero-postep var(--czas-wariantu) linear both;
+  }
+  .hero-postep[data-wstrzymany="true"] .hero-postep-wypelnienie {
+    animation-play-state: paused;
+  }
+
+  /* ── Hero: odznaki pod przyciskami ───────────────────────────── */
+  .hero-odznaka {
     display: inline-flex;
     align-items: center;
-    justify-content: center;
     gap: 0.4rem;
-    padding: 0.55rem 0.7rem;
-    border: var(--border-width-thin) solid var(--line-strong);
+    padding: 0.375rem 0.75rem;
+    border: var(--border-width-thin) solid var(--line);
     border-radius: 9999px;
-    background: color-mix(in srgb, var(--raised) 55%, transparent);
-    backdrop-filter: blur(var(--blur-sm));
+    background: color-mix(in srgb, var(--raised) 40%, transparent);
+    font-size: 0.8125rem;
+    line-height: 1.25rem;
+    color: var(--muted);
     transition:
       border-color var(--duration-base) var(--easing-standard),
-      color var(--duration-base) var(--easing-standard),
-      box-shadow var(--duration-base) var(--easing-standard),
-      transform var(--duration-base) var(--easing-standard);
+      color var(--duration-base) var(--easing-standard);
   }
-  .hero-fakt:hover {
+  a.hero-odznaka:hover {
     color: var(--fg);
-    border-color: color-mix(in srgb, var(--color-brand-iris) 60%, transparent);
-    box-shadow:
-      0 0 0 4px color-mix(in srgb, var(--color-brand-iris) 12%, transparent),
-      0 12px 32px -14px color-mix(in srgb, var(--color-brand-iris) 70%, transparent);
-  }
-  .hero-fakt-ikona {
-    transition: transform var(--duration-slow) var(--easing-emphasized);
+    border-color: var(--line-strong);
   }
 
   /* ── Hero: scena produktu na szerokość pasma ──────────────────── */
@@ -116,13 +132,6 @@
 
   /* ── Ruch: tylko gdy system go nie ogranicza ──────────────────── */
   @media (prefers-reduced-motion: no-preference) {
-    .hero-fakt:hover {
-      transform: translateY(-3px);
-    }
-    /* Ikony kapsuł są różne (plik, klucz, chmura) — obrót o 90° przewracałby je; zostaje powiększenie. */
-    .hero-fakt:hover .hero-fakt-ikona {
-      transform: scale(1.2);
-    }
     .krok-karta:hover .krok-numer {
       transform: scale(1.1);
     }
@@ -149,6 +158,14 @@
   from {
     opacity: 0;
     transform: translateY(var(--distance-medium));
+  }
+}
+@keyframes hero-postep {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
   }
 }
 @keyframes naglowek-kreska {
