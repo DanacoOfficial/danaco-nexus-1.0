@@ -237,6 +237,24 @@ def main():
             names = sorted(set(events))
             check("SSE run events", "run.completed" in events and top_level > 0, f"events={names} answer={text.strip()[:80]!r}")
 
+        # The same history as the Nexus app (ADR-0043): the list, then the conversation's turns.
+        status, _, listed = call("GET", "/api/conversations", headers=bearer)
+        items = listed if isinstance(listed, list) else (listed or {}).get("items", [])
+        mine = next((c for c in items if c.get("id") == conversation["id"]), None)
+        check(
+            "conversation in the history list",
+            status == 200 and mine is not None,
+            f"HTTP {status} keys={sorted(mine or (items[0] if items else {}))} shape={type(listed).__name__}",
+        )
+        status, _, detail = call("GET", f"/api/conversations/{conversation['id']}", headers=bearer)
+        turns = next((v for v in (detail or {}).values() if isinstance(v, list)), [])
+        check(
+            "conversation turns",
+            status == 200 and any(t.get("type") == "assistant" for t in turns if isinstance(t, dict)),
+            f"HTTP {status} keys={sorted(detail or {})} turn_keys={sorted(turns[-1]) if turns else []}"
+            f" item_keys={sorted((turns[-1].get('items') or [{}])[0]) if turns else []}",
+        )
+
     # The new tab's calendar card (ADR-0047): today's events, or a calendar Nexus cannot reach.
     status, _, today = call("GET", "/api/nexus-one/kalendarz/nastepne", headers=bearer)
     check(
