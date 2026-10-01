@@ -162,7 +162,7 @@ export const KROKI: Krok[] = [
     numer: "4",
     tytul: "Kartka na urodziny babci",
     opis: "Odnowione zdjęcie trafia na kartkę A5 z życzeniami. Pobierasz plik PDF i od razu drukujesz.",
-    znacznik: "Kartka A5 w PDF, gotowa do druku",
+    znacznik: "Kartka A5 w PDF do wydruku",
   },
 ];
 
@@ -729,6 +729,6 @@ export const PYTANIA = [
   {
     pytanie: "Czy mogę mówić do Nexusa po polsku?",
     odpowiedz:
-      "Tak, w obie strony. Mówisz zamiast pisać, a Nexus odpowiada głosem, po polsku. Rozmowę głosową poprowadzisz na komputerze i w telefonie: w kuchni, w samochodzie albo przy czytaniu dziecku bajki. Do wykonania zadania potrzebne jest połączenie z Nexusem.",
+      "Tak, w obie strony. Mówisz, zamiast pisać, a Nexus odpowiada głosem, po polsku. Rozmowę głosową poprowadzisz na komputerze i w telefonie: w kuchni, w samochodzie albo przy czytaniu dziecku bajki. Do wykonania zadania potrzebne jest połączenie z Nexusem.",
   },
 ];

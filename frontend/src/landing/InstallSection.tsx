@@ -41,7 +41,7 @@ const KROKI: Record<Platforma, { etykieta: string; ikona: ComponentType<IconProp
 /** Trzy rzeczy, które warto wiedzieć po krokach instalacji. */
 const ZALETY_INSTALACJI: { tytul: string; opis: string; ikona: ComponentType<IconProps> }[] = [
   {
-    tytul: "Wybierasz, jak Ci wygodnie",
+    tytul: "Pracujesz tam, gdzie Ci wygodnie",
     opis: "Przeglądarka, własne okno, aplikacja na Androida, Nexus Desktop na Windows albo dodatek do przeglądarki. Wszędzie czeka na Ciebie Twoje konto i cała dotychczasowa praca.",
     ikona: CloudIcon,
   },
