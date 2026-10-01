@@ -64,7 +64,7 @@ index 085b77cb112a792cba97dc548ead347ea9eb8375..7b683dd5298582b0087eabcd698b4d70
    AccessibilityLabelsService::RegisterProfilePrefs(registry);
    registry->RegisterBooleanPref(prefs::kRendererAccessibilityEnabled, true);
 diff --git a/chrome/browser/ui/BUILD.gn b/chrome/browser/ui/BUILD.gn
-index 0ab25c63c9f39dc0e96f154eedd3b03ad14fa638..44351b94219603d2562f0893baeb518b5f483eef 100644
+index 0ab25c63c9f39dc0e96f154eedd3b03ad14fa638..91f29c729d5e908d97a1d2f8decafbec9a925421 100644
 --- a/chrome/browser/ui/BUILD.gn
 +++ b/chrome/browser/ui/BUILD.gn
 @@ -19,6 +19,7 @@ import("//content/browser/devtools/features.gni")
@@ -75,7 +75,15 @@ index 0ab25c63c9f39dc0e96f154eedd3b03ad14fa638..44351b94219603d2562f0893baeb518b
  import("//pdf/features.gni")
  import("//printing/buildflags/buildflags.gni")
  import("//rlz/buildflags/buildflags.gni")
-@@ -2641,6 +2642,10 @@ static_library("ui") {
+@@ -179,6 +180,7 @@ if (!is_android) {
+     public_deps = [ "//base" ]
+     deps = [
+       ":browser_actions",
++      "//nexus/app/vector_icons",
+       ":browser_select_file_dialog_controller",
+       ":bubble_anchor_util",
+       ":chrome_pages",
+@@ -2641,6 +2643,10 @@ static_library("ui") {
  
      sources += get_target_outputs(":webui_name_variants")
  

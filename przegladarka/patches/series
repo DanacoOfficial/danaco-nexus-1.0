@@ -13,3 +13,4 @@
 110-no-api-keys-infobar.patch
 120-windows-install-identity.patch
 130-first-run.patch
+140-module-rail.patch

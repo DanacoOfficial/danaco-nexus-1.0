@@ -14,3 +14,4 @@
 110-no-api-keys-infobar.patch chrome/browser/ui/startup/infobar_utils.cc
 120-windows-install-identity.patch chrome/install_static/chromium_install_modes.h
 130-first-run.patch chrome/browser/ui/startup/first_run_service.cc
+140-module-rail.patch chrome/browser/ui/views/frame/browser_view.cc chrome/browser/ui/views/frame/browser_view.h chrome/browser/ui/views/frame/layout/browser_view_layout.h chrome/browser/ui/views/frame/layout/browser_view_tabbed_layout_impl.cc

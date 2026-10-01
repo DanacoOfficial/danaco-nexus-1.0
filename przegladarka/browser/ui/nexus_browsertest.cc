@@ -28,6 +28,7 @@
 #include "chrome/browser/ui/toolbar/toolbar_pref_names.h"
 #include "chrome/browser/ui/views/frame/browser_view.h"
 #include "chrome/browser/ui/webui/chrome_web_ui_controller_factory.h"
+#include "chrome/common/pref_names.h"
 #include "chrome/test/base/in_process_browser_test.h"
 #include "chrome/test/base/ui_test_utils.h"
 #include "components/password_manager/core/common/password_manager_pref_names.h"
@@ -48,8 +49,14 @@
 #include "net/test/embedded_test_server/embedded_test_server.h"
 #include "nexus/browser/collections/collections_store.h"
 #include "nexus/browser/profiles/profile_kind.h"
+#include "nexus/browser/ui/layout/nexus_layout_prefs.h"
+#include "nexus/browser/ui/views/nexus_module_rail.h"
 #include "nexus/services/buildflags.h"
 #include "ui/actions/actions.h"
+#include "ui/events/event.h"
+#include "ui/events/event_utils.h"
+#include "ui/views/test/button_test_api.h"
+#include "ui/views/test/views_test_utils.h"
 
 namespace nexus {
 namespace {
@@ -369,6 +376,42 @@ IN_PROC_BROWSER_TEST_F(NexusBrowserTest, OpensEverySidebarModule) {
                             "document.querySelector("
                             "'nexus-collections-app').mode"),
             "notes");
+}
+
+// The module bar sits at the window edge on the side panel's side, opens
+// modules and follows the Nexus layout settings (ADR-0042).
+IN_PROC_BROWSER_TEST_F(NexusBrowserTest, ModuleRailFollowsLayoutSettings) {
+  BrowserView* browser_view = BrowserView::GetBrowserViewForBrowser(browser());
+  NexusModuleRail* rail = nullptr;
+  for (views::View* child : browser_view->children()) {
+    if (views::IsViewClass<NexusModuleRail>(child)) {
+      rail = views::AsViewClass<NexusModuleRail>(child);
+    }
+  }
+  ASSERT_TRUE(rail);
+  views::test::RunScheduledLayout(browser_view);
+  EXPECT_TRUE(rail->GetVisible());
+  EXPECT_EQ(rail->width(), NexusModuleRail::kWidth);
+  EXPECT_EQ(rail->bounds().right(), browser_view->width());
+
+  // The second button opens Cloud.
+  auto* cloud = static_cast<views::Button*>(rail->children()[1]);
+  views::test::ButtonTestApi(cloud).NotifyClick(
+      ui::MouseEvent(ui::EventType::kMousePressed, gfx::Point(), gfx::Point(),
+                     ui::EventTimeForNow(), ui::EF_LEFT_MOUSE_BUTTON, 0));
+  EXPECT_TRUE(base::test::RunUntil([&] {
+    return side_panel()->IsSidePanelEntryShowing(
+        SidePanelEntryKey(SidePanelEntryId::kNexusCloud));
+  }));
+
+  PrefService* prefs = browser()->GetProfile()->GetPrefs();
+  prefs->SetBoolean(prefs::kSidePanelHorizontalAlignment, false);
+  views::test::RunScheduledLayout(browser_view);
+  EXPECT_EQ(rail->x(), 0);
+
+  prefs->SetBoolean(kRailVisiblePref, false);
+  views::test::RunScheduledLayout(browser_view);
+  EXPECT_FALSE(rail->GetVisible());
 }
 
 IN_PROC_BROWSER_TEST_F(NexusBrowserTest, ToggleCommandShowsAndHidesSidebar) {

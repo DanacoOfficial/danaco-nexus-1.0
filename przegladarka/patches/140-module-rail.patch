@@ -1,0 +1,122 @@
+diff --git a/chrome/browser/ui/views/frame/browser_view.cc b/chrome/browser/ui/views/frame/browser_view.cc
+index 32b047fd1ff48a6cf7a3a82c902b21e69ff3aa06..2714126ab21990b8df4a431b1d2fcaf73d6310be 100644
+--- a/chrome/browser/ui/views/frame/browser_view.cc
++++ b/chrome/browser/ui/views/frame/browser_view.cc
+@@ -303,6 +303,7 @@
+ #include "content/public/common/drop_data.h"
+ #include "extensions/common/command.h"
+ #include "media/capture/capture_switches.h"
++#include "nexus/browser/ui/views/nexus_module_rail.h"
+ #include "third_party/blink/public/common/features.h"
+ #include "third_party/blink/public/common/permissions/permission_utils.h"
+ #include "ui/accessibility/ax_enums.mojom-shared.h"
+@@ -958,6 +959,8 @@ BrowserView::BrowserView(BrowserWindowInterface* browser)
+       BrowserViewLayoutViews::kShadowOverlayElementId);
+ 
+   side_panel_ = AddChildView(std::make_unique<SidePanel>(this));
++  nexus_module_rail_ = AddChildView(
++      std::make_unique<nexus::NexusModuleRail>(browser_.get(), side_panel_));
+ 
+   // Tabstrip comes basically last because it should be before toolbar in the
+   // focus order but also needs to paint on top of everything.
+@@ -1139,6 +1142,7 @@ BrowserView::~BrowserView() {
+   vertical_tab_strip_bottom_corner_ = nullptr;
+   organizer_panel_container_ = nullptr;
+   side_panel_ = nullptr;
++  nexus_module_rail_ = nullptr;
+ 
+ #if BUILDFLAG(IS_MAC)
+   tab_overlay_view_ = nullptr;
+@@ -5089,6 +5093,7 @@ void BrowserView::AddedToWidget() {
+   layout_views.infobar_container = infobar_container_;
+   layout_views.multi_contents_view = multi_contents_view_;
+   layout_views.side_panel = side_panel_;
++  layout_views.nexus_module_rail = nexus_module_rail_;
+   layout_views.top_container_separator = top_container_separator_;
+   // LINT.ThenChange(//chrome/browser/ui/views/frame/layout/browser_view_layout.h:BrowserViewLayoutViews)
+ 
+diff --git a/chrome/browser/ui/views/frame/browser_view.h b/chrome/browser/ui/views/frame/browser_view.h
+index ba923f58ce59cc1f6b62c0e8a3501cf1b2ac973b..c7b43e9d4446d4c4a4e40c69f1f41a1282fd8f83 100644
+--- a/chrome/browser/ui/views/frame/browser_view.h
++++ b/chrome/browser/ui/views/frame/browser_view.h
+@@ -1236,6 +1236,9 @@ class BrowserView : public BrowserWindow,
+   // should exist if and only if the side_panel_coordinator is created.
+   raw_ptr<SidePanel> side_panel_ = nullptr;
+ 
++  // Nexus One module bar at the window edge (ADR-0042).
++  raw_ptr<views::View> nexus_module_rail_ = nullptr;
++
+   // The handler responsible for showing autofill bubbles.
+   std::unique_ptr<autofill::AutofillBubbleHandler> autofill_bubble_handler_;
+ 
+diff --git a/chrome/browser/ui/views/frame/layout/browser_view_layout.h b/chrome/browser/ui/views/frame/layout/browser_view_layout.h
+index 04ce33b996df2279123d26d474a371c6de735ca3..97ea6c69800444db047b3b705c4922d536c92f3e 100644
+--- a/chrome/browser/ui/views/frame/layout/browser_view_layout.h
++++ b/chrome/browser/ui/views/frame/layout/browser_view_layout.h
+@@ -78,6 +78,8 @@ struct BrowserViewLayoutViews {
+   raw_ptr<InfoBarContainerView> infobar_container = nullptr;
+   raw_ptr<MultiContentsView> multi_contents_view = nullptr;
+   raw_ptr<SidePanel> side_panel = nullptr;
++  // Nexus One module bar (ADR-0042).
++  raw_ptr<views::View> nexus_module_rail = nullptr;
+   raw_ptr<SidePanelAnimationContentView> side_panel_animation_content = nullptr;
+ 
+   // The contents separator used for when the top container is overlaid.
+diff --git a/chrome/browser/ui/views/frame/layout/browser_view_tabbed_layout_impl.cc b/chrome/browser/ui/views/frame/layout/browser_view_tabbed_layout_impl.cc
+index 0e295be7872d4defc21e40376e3a1ca6857dc228..9c5eb929d0036e8202db9bf63f0c5e39a794859e 100644
+--- a/chrome/browser/ui/views/frame/layout/browser_view_tabbed_layout_impl.cc
++++ b/chrome/browser/ui/views/frame/layout/browser_view_tabbed_layout_impl.cc
+@@ -383,6 +383,12 @@ BrowserViewTabbedLayoutImpl::CalculateHorizontalLayout(
+ 
+   layout.is_split_view = delegate().IsActiveTabSplit();
+ 
++  // Nexus One module bar (ADR-0042): the toolbar spans the window and the side
++  // panel and the bar sit below it.
++  if (IsParentedToAndVisible(views().nexus_module_rail, views().browser_view)) {
++    layout.force_top_container_to_top = true;
++  }
++
+   if (views().side_panel &&
+       views().side_panel->GetCurrentEntryType() == SidePanelType::kContent) {
+     layout.force_top_container_to_top = true;
+@@ -713,6 +719,11 @@ gfx::Size BrowserViewTabbedLayoutImpl::GetMinimumSize(
+                             side_panel_size.width() + main_area_size.width(),
+                             kMainBrowserContentsMinimumWidth});
+ 
++  // Nexus One module bar (ADR-0042).
++  if (views().nexus_module_rail && views().nexus_module_rail->GetVisible()) {
++    min_width += views().nexus_module_rail->GetPreferredSize().width();
++  }
++
+   // Maybe adjust for additional padding when the side panel is visible.
+   if (side_panel_size.width() > 0 && !delegate().IsActiveTabSplit()) {
+     const auto padding = GetLayoutConstant(LayoutConstant::kSidePanelInset);
+@@ -981,6 +992,28 @@ BrowserViewTabbedLayoutImpl::CalculateProposedLayout(
+                          main_background_visibility);
+   }
+ 
++  // Lay out the Nexus One module bar at the window edge, on the side of the
++  // side panel (ADR-0042).
++  if (IsParentedTo(views().nexus_module_rail, views().browser_view)) {
++    const bool rail_visible = views().nexus_module_rail->GetVisible();
++    const bool rail_leading =
++        views().side_panel &&
++        views().side_panel->IsRightAligned() == base::i18n::IsRTL();
++    const int rail_width =
++        rail_visible ? views().nexus_module_rail->GetPreferredSize().width()
++                     : 0;
++    const gfx::Rect rail_bounds(
++        rail_leading ? params.visual_client_area.x()
++                     : params.visual_client_area.right() - rail_width,
++        params.visual_client_area.y(), rail_width,
++        params.visual_client_area.height());
++    layout.AddChild(views().nexus_module_rail, rail_bounds, rail_visible);
++    if (rail_visible) {
++      params.InsetHorizontal(rail_width, rail_leading);
++      InsetHorizontal(unclipped_contents_region, rail_width, rail_leading);
++    }
++  }
++
+   // Lay out toolbar-height side panel.
+   bool side_panel_leading = false;
+   const double side_panel_reveal_amount =

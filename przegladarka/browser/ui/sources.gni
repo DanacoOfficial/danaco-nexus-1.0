@@ -6,6 +6,8 @@ nexus_chrome_browser_ui_sources = [
   "//nexus/browser/ui/side_panel/nexus_side_panel.h",
   "//nexus/browser/ui/signin/nexus_signin.cc",
   "//nexus/browser/ui/signin/nexus_signin.h",
+  "//nexus/browser/ui/views/nexus_module_rail.cc",
+  "//nexus/browser/ui/views/nexus_module_rail.h",
   "//nexus/browser/ui/webui/chrome_nexus_bridge_delegate.cc",
   "//nexus/browser/ui/webui/chrome_nexus_bridge_delegate.h",
   "//nexus/browser/ui/webui/nexus_panel_ui.cc",
@@ -15,6 +17,7 @@ nexus_chrome_browser_ui_sources = [
 
 nexus_chrome_browser_ui_deps = [
   "//nexus/app:strings",
+  "//nexus/app/vector_icons",
   "//nexus/browser",
   "//nexus/services",
   "//nexus/webui:resources",

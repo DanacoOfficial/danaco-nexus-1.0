@@ -52,10 +52,10 @@ index 954c2933aaf3037d5ecb4c631976dbc48f498049..aabef97cc131ff04333831202a7f7d6e
  #define TOOLBAR_PINNABLE_ACTION_IDS \
    E(kActionHome, IDC_HOME) \
 diff --git a/chrome/browser/ui/browser_actions.cc b/chrome/browser/ui/browser_actions.cc
-index 73053a0a02b258ea1e21abdc2c4ee30469b54589..d25c93fab3b60a194f9e7ca113d775999f5a9f70 100644
+index 73053a0a02b258ea1e21abdc2c4ee30469b54589..325bd4f87f020ccb69f2f474e4890bd98a94130c 100644
 --- a/chrome/browser/ui/browser_actions.cc
 +++ b/chrome/browser/ui/browser_actions.cc
-@@ -55,8 +55,10 @@
+@@ -55,8 +55,11 @@
  #include "components/saved_tab_groups/public/tab_group_sync_service.h"
  #include "components/search_engines/ai_mode_button_config.h"
  #include "components/search_engines/ai_mode_button_service.h"
@@ -63,10 +63,11 @@ index 73053a0a02b258ea1e21abdc2c4ee30469b54589..d25c93fab3b60a194f9e7ca113d77599
  #include "content/public/browser/web_contents.h"
  #include "content/public/common/page_zoom.h"
 +#include "nexus/app/grit/nexus_strings.h"
++#include "nexus/app/vector_icons/vector_icons.h"
  #include "ui/base/interaction/element_identifier.h"
  #include "ui/base/interaction/element_tracker.h"
  #if BUILDFLAG(IS_MAC)
-@@ -402,6 +404,52 @@ void BrowserActions::InitializeSidePanelActions() {
+@@ -402,6 +405,51 @@ void BrowserActions::InitializeSidePanelActions() {
                                                          : kReadingListOldIcon,
                        kActionSidePanelShowReadingList, bwi, true)
            .Build());
@@ -75,21 +76,20 @@ index 73053a0a02b258ea1e21abdc2c4ee30469b54589..d25c93fab3b60a194f9e7ca113d77599
 +      SidePanelAction(SidePanelEntryId::kNexusAssistant,
 +                      IDS_NEXUS_SIDE_PANEL_ASSISTANT_TITLE,
 +                      IDS_NEXUS_SIDE_PANEL_ASSISTANT_TITLE,
-+                      vector_icons::kChatSparkIcon,
++                      kNexusAssistantIcon,
 +                      kActionSidePanelShowNexusAssistant, bwi, true)
 +          .Build());
 +  root_action_item_->AddChild(
 +      SidePanelAction(SidePanelEntryId::kNexusCloud,
 +                      IDS_NEXUS_SIDE_PANEL_CLOUD_TITLE,
 +                      IDS_NEXUS_SIDE_PANEL_CLOUD_TITLE,
-+                      vector_icons::kCloudUploadIcon,
-+                      kActionSidePanelShowNexusCloud, bwi, true)
++                      kNexusCloudIcon, kActionSidePanelShowNexusCloud, bwi, true)
 +          .Build());
 +  root_action_item_->AddChild(
 +      SidePanelAction(SidePanelEntryId::kNexusCollections,
 +                      IDS_NEXUS_SIDE_PANEL_COLLECTIONS_TITLE,
 +                      IDS_NEXUS_SIDE_PANEL_COLLECTIONS_TITLE,
-+                      vector_icons::kFolderOpenIcon,
++                      kNexusCollectionsIcon,
 +                      kActionSidePanelShowNexusCollections, bwi, true)
 +          .Build());
 +  root_action_item_->AddChild(
