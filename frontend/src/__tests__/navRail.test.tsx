@@ -103,6 +103,24 @@ describe("arkusz modułów na telefonie", () => {
     return screen.getByRole("dialog", { name: "Wszystkie moduły" });
   }
 
+  it("działania okna podane przez powłokę stoją w sekcji „Okno” i zamykają arkusz", () => {
+    const naTerminal = vi.fn();
+    render(
+      <BottomBar
+        entries={WPISY}
+        activeId="chat"
+        onSelect={() => undefined}
+        akcjeOkna={[{ id: "terminal", label: "Terminal", description: "Powłoka w drugim panelu okna", icon: ikona, onSelect: naTerminal }]}
+      />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: /Więcej/ }));
+    const arkusz = screen.getByRole("dialog", { name: "Wszystkie moduły" });
+    expect(arkusz.textContent).toContain("Okno");
+    fireEvent.click(screen.getByRole("button", { name: /Terminal/ }));
+    expect(naTerminal).toHaveBeenCalledTimes(1);
+    expect(screen.queryByRole("dialog", { name: "Wszystkie moduły" })).toBeNull();
+  });
+
   it("ma wyszukiwarkę, bo przy kilkunastu modułach szybciej się wpisuje niż szuka wzrokiem", () => {
     otworz();
     expect(screen.getByRole("searchbox", { name: "Szukaj modułu" })).toBeTruthy();

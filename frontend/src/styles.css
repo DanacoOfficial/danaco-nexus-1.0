@@ -240,8 +240,10 @@
     @apply rounded-lg border border-line;
     font-size: var(--font-size-sm);
   }
+  .markdown .tabela-przewijana {
+    @apply overflow-x-auto;
+  }
   .markdown table {
-    @apply block overflow-x-auto;
     font-size: var(--font-size-md);
   }
 

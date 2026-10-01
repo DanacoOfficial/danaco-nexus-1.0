@@ -66,6 +66,8 @@ export const plikiApi = {
     call<{ ok: boolean; usuniete_pliki: number }>("DELETE", `/api/pliki/katalogi/${id}${zPlikami ? "?z_plikami=true" : ""}`),
   zawartosc: (parametry: { katalog_id?: string; rodzaj?: RodzajTresci; q?: string; bez_katalogu?: boolean }) =>
     call<Zawartosc>("GET", `/api/pliki${zapytanie(parametry)}`),
+  /** Metadane jednego pliku konta (404, gdy nie istnieje albo jest cudzy) – dla plików spoza okna listy. */
+  opis: (id: string) => call<PlikPrzestrzeni>("GET", `/api/pliki/${encodeURIComponent(id)}`),
   przypisz: (pliki: string[], katalog_id: string | null) =>
     call<{ ok: boolean; przeniesione: number }>("POST", "/api/pliki/przypisz", { pliki, katalog_id }),
   zmienTytul: (id: string, tytul: string) => call<PlikPrzestrzeni>("PATCH", `/api/pliki/${id}`, { tytul }),

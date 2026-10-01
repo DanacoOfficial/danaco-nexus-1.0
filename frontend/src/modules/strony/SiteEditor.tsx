@@ -48,8 +48,13 @@ export function SiteEditor({
   const [panel, setPanel] = useState<Panel>("none");
   const [mobileTab, setMobileTab] = useState<"chat" | "preview">("chat");
   const [source, setSource] = useState<{ path: string; content: string } | null>(null);
-  const [inspekcja, setInspekcja] = useState(false);
+  const [inspekcjaOtwarta, setInspekcja] = useState(false);
   const panele = useOtwieraniePaneli();
+  // Znacznik wygasa, gdy użytkownik zamknie panel podglądu: zmiana szerokości nie otwiera go wtedy ponownie.
+  const inspekcja =
+    inspekcjaOtwarta &&
+    (panele?.otwartePanele === undefined ||
+      panele.otwartePanele.some((z) => z.rodzaj === "podglad-www" && site !== null && z.adres.startsWith(site.preview_url)));
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const promptSent = useRef(false);

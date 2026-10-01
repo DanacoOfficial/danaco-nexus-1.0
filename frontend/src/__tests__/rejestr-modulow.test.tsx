@@ -36,6 +36,7 @@ describe("rejestr modułów", () => {
     const kolejnosc = MODULES.map((modul) => modul.order);
     expect(kolejnosc).toEqual([...kolejnosc].sort((a, b) => a - b));
     expect(findModule("chmura")?.id).toBe("cloud");
+    expect(findModule("plan")?.id).toBe("platnosci");
   });
 
   it("strona modułu pokazuje szkielet, a potem treść", async () => {

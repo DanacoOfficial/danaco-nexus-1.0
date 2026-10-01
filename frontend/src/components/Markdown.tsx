@@ -26,9 +26,58 @@ DOMPurify.addHook("afterSanitizeAttributes", (node) => {
   }
 });
 
+/** Nazwa tabeli dla czytnika ekranu: nagłówek poprzedzający ją w tym samym kontenerze albo nagłówki kolumn z pierwszą komórką treści. */
+function nazwaTabeli(tabela: Element, indeks: number): string {
+  for (let brat = tabela.previousElementSibling; brat; brat = brat.previousElementSibling) {
+    if (/^H[1-6]$/.test(brat.tagName)) {
+      const tekst = (brat.textContent ?? "").trim();
+      if (tekst) return `Tabela: ${tekst}`;
+    }
+  }
+  const kolumny = [...tabela.querySelectorAll("th")]
+    .slice(0, 3)
+    .map((komorka) => (komorka.textContent ?? "").trim())
+    .filter(Boolean);
+  if (kolumny.length === 0) return `Tabela ${indeks + 1}`;
+  // Pierwsza komórka treści odróżnia tabele o tych samych kolumnach.
+  const pierwsza = (tabela.querySelector("tbody td, tbody th")?.textContent ?? "").trim();
+  const skrot = pierwsza.length > 40 ? `${pierwsza.slice(0, 40).trimEnd()}…` : pierwsza;
+  return `Tabela: ${kolumny.join(", ")}${skrot ? ` – ${skrot}` : ""}`;
+}
+
+/**
+ * Przewijane poziomo elementy mają być dostępne z klawiatury: tabela trafia do obszaru z fokusem
+ * (`role="region"` z nazwą), blok kodu dostaje fokus wprost.
+ */
+function dostepnePrzewijanie(fragment: DocumentFragment): string {
+  const dokument = fragment.ownerDocument;
+  const uzyte = new Map<string, number>();
+  fragment.querySelectorAll("table").forEach((tabela, indeks) => {
+    const obszar = dokument.createElement("div");
+    const podstawa = nazwaTabeli(tabela, indeks);
+    const kolejna = (uzyte.get(podstawa) ?? 0) + 1;
+    uzyte.set(podstawa, kolejna);
+    obszar.className = "tabela-przewijana";
+    obszar.tabIndex = 0;
+    obszar.setAttribute("role", "region");
+    obszar.setAttribute("aria-label", kolejna > 1 ? `${podstawa} (${kolejna})` : podstawa);
+    tabela.replaceWith(obszar);
+    obszar.appendChild(tabela);
+  });
+  fragment.querySelectorAll("pre").forEach((blok) => blok.setAttribute("tabindex", "0"));
+  const kontener = dokument.createElement("div");
+  kontener.appendChild(fragment);
+  return kontener.innerHTML;
+}
+
 export function renderMarkdown(source: string, lamiWiersze = true): string {
   const html = marked.parse(source, { async: false, breaks: lamiWiersze }) as string;
-  return DOMPurify.sanitize(html, { USE_PROFILES: { html: true }, FORBID_TAGS: ["style", "form", "input"] });
+  const czyste = DOMPurify.sanitize(html, {
+    USE_PROFILES: { html: true },
+    FORBID_TAGS: ["style", "form", "input"],
+    RETURN_DOM_FRAGMENT: true,
+  });
+  return dostepnePrzewijanie(czyste);
 }
 
 export function Markdown({ text, proza = false }: { text: string; proza?: boolean }) {

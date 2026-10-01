@@ -46,6 +46,7 @@ from nexus.api.auth import token_hash
 from nexus.db import UserSession, utcnow
 from nexus.platnosci import pulapy
 from nexus.research.web import check_url
+from nexus.tools.przegladarka import CEL_PLANOW, KOMUNIKAT_GOSC
 from nexus.tworczy.przegladarka import BladPrzegladarki, Przegladarka, gniazdo_konta
 
 logger = logging.getLogger(__name__)
@@ -69,8 +70,6 @@ KOD_GOSC = 4405
 KOD_BEZCZYNNOSC = 4408
 KOD_ZAJETE = 4409
 KOD_LIMIT = 4429
-
-KOMUNIKAT_GOSC = "Przeglądarka na żywo nie jest dostępna w koncie próbnym. Załóż konto, aby z niej korzystać."
 
 DOMYSLNA_SZEROKOSC = 960
 DOMYSLNA_WYSOKOSC = 600
@@ -1100,6 +1099,7 @@ async def kanal(websocket: WebSocket) -> None:
                 "seq": 1,
                 "kod": "gosc",
                 "komunikat": KOMUNIKAT_GOSC,
+                "plany": CEL_PLANOW,
             }
         )
         await _zamknij(websocket, KOD_GOSC, "Konto próbne")

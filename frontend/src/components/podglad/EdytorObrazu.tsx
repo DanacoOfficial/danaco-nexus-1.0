@@ -31,6 +31,7 @@ import {
   type Uchwyt,
   type Wymiary,
 } from "./obrazOperacje";
+import { CEL_DOTYKU } from "./celeDotyku";
 
 /**
  * Zgłaszana przez ``zapisz`` gospodarza, gdy serwer odpowiedział 412. ``etag`` to aktualny
@@ -58,10 +59,8 @@ export interface EdytorObrazuProps {
 type Narzedzie = "kadr" | "rozmiar" | "kolory" | "maska";
 
 const MAKS_HISTORIA = 10;
-const przycisk =
-  "inline-flex items-center justify-center gap-1.5 rounded-xl border border-line px-3 py-2 text-sm font-medium transition-colors hover:bg-hover focus-visible:outline-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-50";
-const przyciskGlowny =
-  "inline-flex items-center justify-center gap-1.5 rounded-xl bg-accent-fill px-4 py-2 text-sm font-medium text-on-accent transition-colors hover:bg-accent-fill-hover focus-visible:outline-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-50";
+const przycisk = `inline-flex items-center justify-center gap-1.5 rounded-xl border border-line px-3 py-2 text-sm font-medium transition-colors hover:bg-hover focus-visible:outline-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-50 ${CEL_DOTYKU}`;
+const przyciskGlowny = `inline-flex items-center justify-center gap-1.5 rounded-xl bg-accent-fill px-4 py-2 text-sm font-medium text-on-accent transition-colors hover:bg-accent-fill-hover focus-visible:outline-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-50 ${CEL_DOTYKU}`;
 const pole = "w-24 rounded-xl border border-line bg-app px-3 py-2 text-sm outline-none focus:border-accent";
 
 const UCHWYTY: { id: Uchwyt; klasa: string; kursor: string }[] = [

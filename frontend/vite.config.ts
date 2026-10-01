@@ -2,6 +2,7 @@ import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import { VitePWA } from "vite-plugin-pwa";
 import { defineConfig } from "vitest/config";
+import { NAWIGACJA_POZA_POWLOKA } from "./src/pwa-trasy.ts";
 
 // Edytory kodu i przeglądarka PDF (Monaco, CodeMirror, pdf.js wraz z procesami roboczymi) ładują się
 // dopiero przy otwarciu pliku – poza wstępnym buforem, żeby nie ważyły na pierwszym uruchomieniu.
@@ -131,18 +132,10 @@ export default defineConfig(({ isSsrBuild }) => ({
         // Obrazy i kroje wiadomości e-mail czytają klienci poczty, nie aplikacja.
         globIgnores: ["marka/**", "podglad/**", ...CIEZKIE_PACZKI_PODGLADU],
         navigateFallback: "/index.html",
-        // Instalatory i panel osadzany (inne nagłówki ramki) zawsze z sieci, nie z pamięci podręcznej.
-        // Kanały dla wyszukiwarek też: bez tego przejście pod /sitemap.xml zwracałoby powłokę aplikacji.
-        navigateFallbackDenylist: [
-          /^\/api\//,
-          /^\/share-target/,
-          /^\/pobierz(\/|$)/,
-          /[?&]widok=panel/,
-          /^\/s\//,
-          /^\/robots\.txt$/,
-          /^\/sitemap\.xml$/,
-          /^\/portal\/(atom|rss)\.xml$/,
-        ],
+        // Adresy z prerenderu serwera i kanały z sieci, reszta tras aplikacji z powłoki (src/pwa-trasy.ts).
+        navigateFallbackDenylist: NAWIGACJA_POZA_POWLOKA,
+        // Bez tego „/” trafiałoby do wstępnego bufora jako „/index.html” i omijało wykluczenia.
+        directoryIndex: null,
         importScripts: ["/share-target.js"],
         cleanupOutdatedCaches: true,
         clientsClaim: true,
