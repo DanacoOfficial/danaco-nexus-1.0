@@ -4,15 +4,19 @@
 import { act } from "react";
 import { hydrateRoot } from "react-dom/client";
 import { renderToString } from "react-dom/server";
-import { render } from "@testing-library/react";
+import { cleanup, render } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import { Logotype } from "../components/icons";
 import { DostawcaDanych } from "../prerender/kontekst";
 import { LOGOTYP_CIEMNY, LogotypStrony } from "../prerender/logotyp";
 
-afterEach(() => {
+afterEach(async () => {
+  // Najpierw odmontowanie korzeni z `render`, potem sprzątanie dokumentu: zamontowany korzeń
+  // reagowałby na zmianę klasy zadaniem schedulera już po zamknięciu środowiska jsdom pliku.
+  cleanup();
   document.documentElement.classList.remove("dark");
   document.body.innerHTML = "";
+  await new Promise((gotowe) => setTimeout(gotowe, 20));
 });
 
 describe("LogotypStrony", () => {
@@ -34,10 +38,14 @@ describe("LogotypStrony", () => {
     Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
     const obraz = kontener.querySelector("img");
     expect(obraz?.getAttribute("src")).toBe(LOGOTYP_CIEMNY);
+    let korzen: ReturnType<typeof hydrateRoot> | undefined;
     await act(async () => {
-      hydrateRoot(kontener, <DostawcaDanych dane={null}><LogotypStrony height={24} /></DostawcaDanych>);
+      korzen = hydrateRoot(kontener, <DostawcaDanych dane={null}><LogotypStrony height={24} /></DostawcaDanych>);
     });
     // Motyw jasny (brak klasy „dark”): po hydratacji znak jasny.
     expect(kontener.querySelector("img")?.getAttribute("src")).toContain("jasny");
+    await act(async () => {
+      korzen?.unmount();
+    });
   });
 });
