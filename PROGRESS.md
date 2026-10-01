@@ -199,7 +199,8 @@ F4 Nexus Account (NestJS) równolegle z kompilacją Chromium; F1 dokumenty resea
   stosuje zasady konta jako zasady Chromium (ADR-0048, łatka 160) — gałąź `feat/profile-policy`
   w nexus-one-browser, scalenie i testy po wydaniu Linuksa (`logs/merge-policy.sh`). Na żywo
   (przedsionek) 21/21 z nowym zakresem `nexus.browser_policy`.
-- Nowa karta: wiersz stanu z makiety („Synchronizacja: aktualna · Cloud x / y”).
+- Nowa karta: wiersz stanu z makiety („Synchronizacja: aktualna · Cloud x / y”), odnośniki kart
+  („Otwórz”, „Wszystkie”, „Nowa” — moduły panelu bocznego, zapis kart okna jako przestrzeni).
 - Makieta — czego nie ma z przyczyn zewnętrznych: spinacz i mikrofon w polu rozmowy (BLOCKERS B-12).
 - Semgrep (`p/default`, `p/c`, `p/typescript`) na nakładce z nowym kodem: 0 znalezisk.
 - Pasek adresu: `@nexus <pytanie>` pyta asystenta Nexusa (ADR-0049, łatka 170, `?ask=` nowej
