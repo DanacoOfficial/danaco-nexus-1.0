@@ -41,8 +41,16 @@ export const accountEnvSchema = z.object({
   NEXUS_ISSUER: z.url().optional(),
   /** Nexus key set; defaults to <NEXUS_ISSUER>/.well-known/jwks.json. */
   NEXUS_JWKS_URL: z.url().optional(),
-  /** Client id of the browser at Nexus (audience of its ID tokens). */
-  NEXUS_BROWSER_CLIENT_ID: z.string().default('nexus-one-desktop'),
+  /** Client ids of the browsers at Nexus (audiences of their ID tokens): desktop and Android. */
+  NEXUS_BROWSER_CLIENT_IDS: z
+    .string()
+    .default('nexus-one-desktop,nexus-one-android')
+    .transform((value) =>
+      value
+        .split(',')
+        .map((item) => item.trim())
+        .filter(Boolean),
+    ),
   OIDC_GOOGLE_CLIENT_ID: optionalSecret,
   OIDC_GOOGLE_CLIENT_SECRET: optionalSecret,
   OIDC_MICROSOFT_CLIENT_ID: optionalSecret,
