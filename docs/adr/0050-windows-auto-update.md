@@ -25,7 +25,10 @@ produkcji jest pusty. Nexus One Updater (łatka 080: marka „Danaco”, appid p
    żeby instalacja Nexus One nie kolidowała z innymi przeglądarkami na Chromium.
 4. **Serwer:** odpowiedź Omaha 4 opisuje pakiet jako `crx3` (serwer: `omaha.ts`, operacja
    `install`), więc instalator przeglądarki jest pakowany w archiwum CRX3 (instalator + ścieżka
-   i argumenty uruchomienia). Pakiet trafia do `/repo/windows/` (ten sam katalog co apt/dnf),
+   i argumenty uruchomienia) narzędziem Chromium `//components/crx_file:crx3_build_action`,
+   podpisanym kluczem RSA wydań generowanym na `danaco-nexus` (`/etc/danaco/nexus-one2`, jak
+   klucze CUP i OpenPGP); skrót klucza wpisany jako `crx_pkhash` updatera (łatka 080) wiąże
+   updater z wydawcą. Pakiet trafia do `/repo/windows/` (ten sam katalog co apt/dnf),
    a wpis w `releases.json` (appid, wersja, kanał `stable`, `win`/`x64`, `full` = adres https,
    SHA-256, rozmiar; `installer` = nazwa pliku i argumenty) publikuje skrypt obok
    `publish-packages.sh`. Wycofanie wydania: `pulled: true`.
