@@ -1,10 +1,11 @@
 diff --git a/components/omnibox/browser/autocomplete_controller.cc b/components/omnibox/browser/autocomplete_controller.cc
+index 45a094ec45df2e8c8d029133cbe790bdee1d550a..1885ff7b488948e51ea1d66a9c05fb45951e0535 100644
 --- a/components/omnibox/browser/autocomplete_controller.cc
 +++ b/components/omnibox/browser/autocomplete_controller.cc
-@@ -1296,12 +1296,7 @@ GURL AutocompleteController::ComputeURLFromSearchTermsArgs(
+@@ -1296,13 +1296,8 @@ GURL AutocompleteController::ComputeURLFromSearchTermsArgs(
      return GURL();
    }
-
+ 
 -  // Skip search term replacement when in the @gemini scope.
 -  // TODO(crbug.com/41494524): Replace this logic with a proper fix to support
 -  // keywords that do not do search term replacement in omnibox.
@@ -14,9 +15,11 @@ diff --git a/components/omnibox/browser/autocomplete_controller.cc b/components/
 -  }
 +  // Nexus One: the starter pack's "@gemini" entry is "@nexus", which carries
 +  // its question in the URL like the other keywords (ADR-0049).
-
+ 
    return GURL(template_url->url_ref().ReplaceSearchTerms(
+       search_terms_args, template_url_service_->search_terms_data()));
 diff --git a/components/omnibox_strings.grdp b/components/omnibox_strings.grdp
+index 95360d49fa66d70bcede4bdbb7e62b3f25d14c4b..9706550d2d22339479be8c2054ef734ce5a440b8 100644
 --- a/components/omnibox_strings.grdp
 +++ b/components/omnibox_strings.grdp
 @@ -563,11 +563,11 @@
@@ -36,22 +39,23 @@ diff --git a/components/omnibox_strings.grdp b/components/omnibox_strings.grdp
    <message name="IDS_SEARCH_ENGINES_STARTER_PACK_PAGE_NAME" desc = "The name of the search engine to search with the current page context as it appears on chrome://settings/searchEngines." translateable="false">
      Page
 diff --git a/components/search_engines/template_url_starter_pack_data.cc b/components/search_engines/template_url_starter_pack_data.cc
+index 4ad0bb0eb1c07f4778ee814df37702cedbcb3e02..d3ff9c56e9aa3ffe55166932a79bf8f6c9555032 100644
 --- a/components/search_engines/template_url_starter_pack_data.cc
 +++ b/components/search_engines/template_url_starter_pack_data.cc
 @@ -17,12 +17,13 @@
  namespace template_url_starter_pack_data {
-
+ 
  // Update this whenever a change is made to any starter pack data.
 -const int kCurrentDataVersion = 13;
 +const int kCurrentDataVersion = 14;
-
+ 
  // Only update this if there's an incompatible change that requires force
  // updating the user's starter pack data. This will overwrite any of the
  // user's changes to the starter pack entries.
 -const int kFirstCompatibleDataVersion = 10;
 +// Nexus One: 14 replaces the stored "@gemini" entry with "@nexus".
 +const int kFirstCompatibleDataVersion = 14;
-
+ 
  const StarterPackEngine bookmarks = {
      .name_message_id = IDS_SEARCH_ENGINES_STARTER_PACK_BOOKMARKS_NAME,
 @@ -61,8 +62,10 @@ const StarterPackEngine gemini = {
