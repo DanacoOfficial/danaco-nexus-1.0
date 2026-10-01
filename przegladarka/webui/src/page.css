@@ -83,6 +83,36 @@ body {
   gap: 4px;
 }
 
+/* Cloud panel: actions of an item, inline forms (new folder, rename). */
+.item__more {
+  padding: 0 6px;
+  font-size: 1.1rem;
+}
+
+.item__actions {
+  display: flex;
+  flex-basis: 100%;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.inline-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.inline-form input {
+  flex: 1 1 140px;
+  padding: 6px 10px;
+  border: 1px solid color-mix(in srgb, var(--nx-color-fg-muted) 40%, transparent);
+  border-radius: var(--nx-radius-md, 8px);
+  background: var(--nx-color-bg-surface);
+  color: var(--nx-color-fg-default);
+  font: inherit;
+}
+
 /* Past conversations of the account (assistant panel). */
 .history {
   display: grid;
