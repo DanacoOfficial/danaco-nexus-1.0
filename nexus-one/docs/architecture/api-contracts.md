@@ -1,5 +1,12 @@
 # Kontrakty API
 
+> **Stan od 1.10.2026 (ADR-0041, ADR-0043, ADR-0045):** asystent, pliki i kalendarz przeglądarka bierze
+> z API Danaco Nexus — kontrakt `docs/integracje/nexus-one.md` w repozytorium Nexusa (OIDC
+> `nexus-one-desktop`, `/api/conversations`, `/api/runs/{id}/events`, `/api/cloud/*`,
+> `/api/nexus-one/*`), sprawdzany na żywo przez `nexus-infra/e2e/nexus-staging-smoke.py`. Usługi
+> `nexus-cloud` i `nexus-copilot` są wycofane; ich specyfikacje poniżej mają znaczenie historyczne.
+> Nexus One Account zostaje: fasada OAuth/Gaia dla Chromium, wymiana tokenu Nexusa (RFC 8693), Sync.
+
 Źródłem prawdy są specyfikacje OpenAPI 3.1 generowane z kodu NestJS i trzymane w repozytoriach:
 `nexus-account/apps/api/openapi.json`, `nexus-cloud/apps/api/openapi.json`,
 `nexus-copilot/apps/api/openapi.json` (strumień SSE jako `text/event-stream`). Test kontraktu w każdej
