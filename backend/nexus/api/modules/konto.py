@@ -32,6 +32,7 @@ from nexus.api.auth import (
 from nexus.db import Conversation, Database, Setting, UserSession, utcnow
 from nexus.models.portal import PortalUser
 from nexus.models.ustawienia import UstawieniaKonta
+from nexus.oidc import chmura as chmura_oidc
 from nexus.portal import formaty_poczty as formaty
 from nexus.portal import konta, poczta_portalu
 from nexus.portal.ustawienia import portal_settings
@@ -182,6 +183,7 @@ async def zmien_haslo(
             raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, str(error)) from error
         adres, imie = konto.email, formaty.imie(konto.name)
     settings = request.app.state.settings
+    await chmura_oidc.cofnij_bez_bledu(settings, request.app.state.database, sesja.owner_id)
     await poczta_portalu.wyslij_teraz(
         settings,
         portal_settings(settings),

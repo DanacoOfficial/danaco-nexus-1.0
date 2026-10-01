@@ -17,13 +17,14 @@ ZAKRESY = (
     "nexus.assistant",
     "nexus.cloud",
     "nexus.browser_policy",
+    "nexus.calendar",
 )
 
 #: Odbiorcy access tokenu (``aud``) i zakresy, które każdy z nich przyjmuje.
 AUD_API = "nexus-api"
 AUD_SYNC = "nexus-one-sync"
 ZASOBY: dict[str, frozenset[str]] = {
-    AUD_API: frozenset({"nexus.assistant", "nexus.cloud", "nexus.browser_policy"}),
+    AUD_API: frozenset({"nexus.assistant", "nexus.cloud", "nexus.browser_policy", "nexus.calendar"}),
     AUD_SYNC: frozenset({"nexus.sync"}),
 }
 

@@ -24,6 +24,7 @@ from sqlalchemy import delete, select
 from nexus.api.auth import DEVICE_TOKEN_PREFIX, require_session, token_hash, token_sesji, wlasciciel
 from nexus.db import Database, DeviceToken, UserSession, utcnow
 from nexus.models.oidc import OidcUrzadzenie
+from nexus.oidc import chmura as chmura_oidc
 from nexus.oidc import serwis as oidc
 
 router = APIRouter(prefix="/api/urzadzenia", tags=["urzadzenia"], dependencies=[Depends(require_session)])
@@ -142,15 +143,17 @@ async def revoke_device(
         record = await session.scalar(
             select(DeviceToken).where(DeviceToken.id == device_id, DeviceToken.owner_id == owner)
         )
-        if record is None:
-            if await oidc.cofnij_urzadzenie(database, owner, device_id):
-                return {"ok": True}
-            raise HTTPException(status.HTTP_404_NOT_FOUND, "Nie znaleziono urządzenia.")
-        record.revoked = True
-        if record.sesja_hash:
-            await session.execute(
-                delete(UserSession).where(
-                    UserSession.token_hash == record.sesja_hash, UserSession.owner_id == owner
+        if record is not None:
+            record.revoked = True
+            if record.sesja_hash:
+                await session.execute(
+                    delete(UserSession).where(
+                        UserSession.token_hash == record.sesja_hash, UserSession.owner_id == owner
+                    )
                 )
-            )
+            return {"ok": True}
+    if not await oidc.cofnij_urzadzenie(database, owner, device_id):
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Nie znaleziono urządzenia.")
+    # Urządzenie Nexus One traci też hasło aplikacji chmury (WebDAV) — usunięcie w Nextcloud od razu.
+    await chmura_oidc.cofnij_bez_bledu(request.app.state.settings, database, owner)
     return {"ok": True}

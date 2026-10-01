@@ -1,19 +1,44 @@
-"""Punkty API Nexusa dla przeglądarki Nexus One (uwierzytelnianie tokenem OIDC)."""
+"""Punkty API Nexusa dla przeglądarki Nexus One (uwierzytelnianie tokenem OIDC).
+
+Kolejność sprawdzeń jak w asystencie: token (401), zakres (403), aktywny plan płatny (402
+``wymagana_usluga_nexus``), dopiero potem zasób. Zasady profilu nie wymagają planu: ograniczenia
+organizacji i rodziny nie mogą zależeć od płatności.
+"""
 
 from __future__ import annotations
 
+import asyncio
+import logging
+from datetime import datetime, time, timedelta
 from typing import Any
 
+import httpx
 from fastapi import APIRouter, HTTPException, Request, status
+from fastapi.responses import JSONResponse
 
+from nexus.calendar import CalendarClient, CalendarError, CalendarNotConfigured
+from nexus.chmura_konta import BladKontaChmury
+from nexus.db import ADMIN_OWNER, utcnow
+from nexus.oidc import chmura
 from nexus.oidc.klienci import ZAKRESY
 from nexus.oidc.roszczenia import plan_i_aktywnosc
 from nexus.oidc.tokeny import sprawdz_token_dostepu
-from nexus.oidc.usluga import zakup_url
+from nexus.oidc.usluga import OdmowaUslugi, wymagaj_uslugi, zakup_url
+from nexus.oidc.zasady import zasady_profilu
 from nexus.platnosci import kredyty
 from nexus.platnosci.grupy import konto_rozliczeniowe
 
 router = APIRouter(prefix="/api/nexus-one", tags=["nexus-one"])
+logger = logging.getLogger(__name__)
+
+BEZ_PAMIECI = {"Cache-Control": "no-store"}
+KOD_BRAK_SYNCHRONIZACJI = "wymagana_synchronizacja_chmury"
+KOMUNIKAT_BRAK_SYNCHRONIZACJI = (
+    "Chmura w przeglądarce (WebDAV) wymaga planu z synchronizacją: Pro albo Grupa. "
+    "Plan zmienisz na stronie Nexusa."
+)
+#: Najwięcej wydarzeń w odpowiedzi ``kalendarz/nastepne`` (karta „Następne” nowej karty).
+NASTEPNE_WYDARZENIA = 3
 
 ZAKRESY_NEXUS_ONE = frozenset(ZAKRESY) - {"openid", "email", "profile", "offline_access"}
 
@@ -41,3 +66,114 @@ async def uprawnienia(request: Request) -> dict[str, Any]:
         "kredyty": saldo,
         "zakup_url": zakup_url(request),
     }
+
+
+def _odmowa(kod_http: int, kod: str, komunikat: str) -> JSONResponse:
+    return JSONResponse({"kod": kod, "komunikat": komunikat}, status_code=kod_http, headers=BEZ_PAMIECI)
+
+
+@router.post("/chmura/dostep", response_model=None)
+async def chmura_dostep(request: Request) -> JSONResponse:
+    """WebDAV własnego konta Nextcloud: login i nowe hasło aplikacji dla urządzenia tokenu.
+
+    Każde wywołanie wydaje nowe hasło i unieważnia poprzednie hasła tego urządzenia.
+    """
+    token = await sprawdz_token_dostepu(request, "nexus.cloud")
+    await wymagaj_uslugi(request)
+    if token.owner_id == ADMIN_OWNER:
+        return _odmowa(
+            status.HTTP_409_CONFLICT,
+            "chmura_konto_techniczne",
+            "Właściciel instalacji pracuje na koncie technicznym chmury — bez haseł aplikacji urządzeń.",
+        )
+    try:
+        dostep = await chmura.wydaj(
+            request.app.state.settings,
+            request.app.state.database,
+            token.owner_id,
+            token.rodzina_id,
+            getattr(request.app.state, "cloud_transport", None),
+        )
+    except chmura.BrakKontaChmury:
+        raise OdmowaUslugi(
+            KOD_BRAK_SYNCHRONIZACJI, KOMUNIKAT_BRAK_SYNCHRONIZACJI, zakup_url(request)
+        ) from None
+    except (chmura.BladHaslaChmury, BladKontaChmury, httpx.HTTPError, OSError) as blad:
+        logger.warning("Dostęp WebDAV Nexus One konta %s: %s", token.owner_id, blad)
+        return _odmowa(
+            status.HTTP_502_BAD_GATEWAY, "chmura_niedostepna", "Chmura nie odpowiedziała. Spróbuj za chwilę."
+        )
+    return JSONResponse(
+        {"webdav_url": dostep.webdav_url, "login": dostep.login, "haslo_aplikacji": dostep.haslo_aplikacji},
+        headers=BEZ_PAMIECI,
+    )
+
+
+@router.get("/zasady-profilu")
+async def zasady(request: Request) -> dict[str, Any]:
+    """Rodzaj profilu i zasady Chromium konta — kształt ``GET /v1/browser/profile-policy``."""
+    token = await sprawdz_token_dostepu(request, "nexus.browser_policy")
+    return await zasady_profilu(request.app.state.database, token.owner_id)
+
+
+def nastepne_wydarzenia(klient: CalendarClient, teraz: datetime) -> dict[str, Any]:
+    """Trwające i nadchodzące wydarzenia od ``teraz`` do końca dnia w strefie kalendarza.
+
+    Wydarzenia całodniowe nie mają godziny, więc nie trafiają ani na listę, ani do licznika.
+    ``pozostale_dzis`` to wydarzenia dnia ponad zwrócone na liście.
+    """
+    lokalnie = teraz.astimezone(klient.tz)
+    koniec_dnia = datetime.combine(lokalnie.date() + timedelta(days=1), time.min, tzinfo=klient.tz)
+    wydarzenia = []
+    for wpis in klient.events(lokalnie, koniec_dnia):
+        if wpis["all_day"]:
+            continue
+        poczatek = datetime.fromisoformat(wpis["start"])
+        koniec = datetime.fromisoformat(wpis["end"])
+        # Zapytanie CalDAV zwraca wydarzenia nachodzące na przedział — granice sprawdzamy sami.
+        if koniec <= lokalnie or poczatek >= koniec_dnia:
+            continue
+        wydarzenia.append(
+            {
+                "tytul": wpis["summary"],
+                "poczatek": poczatek.astimezone(klient.tz).isoformat(timespec="seconds"),
+                "koniec": koniec.astimezone(klient.tz).isoformat(timespec="seconds"),
+                "miejsce": wpis["location"] or None,
+            }
+        )
+    wydarzenia.sort(
+        key=lambda wydarzenie: (wydarzenie["poczatek"], wydarzenie["koniec"], wydarzenie["tytul"])
+    )
+    return {
+        "wydarzenia": wydarzenia[:NASTEPNE_WYDARZENIA],
+        "pozostale_dzis": max(len(wydarzenia) - NASTEPNE_WYDARZENIA, 0),
+    }
+
+
+@router.get("/kalendarz/nastepne")
+async def kalendarz_nastepne(request: Request) -> JSONResponse:
+    """Do trzech najbliższych wydarzeń dnia z kalendarza Nexusa (karta „Następne”)."""
+    token = await sprawdz_token_dostepu(request, "nexus.calendar")
+    await wymagaj_uslugi(request)
+    settings = request.app.state.settings
+    transport = getattr(request.app.state, "calendar_transport", None)
+    teraz = utcnow()
+
+    def odczytaj() -> dict[str, Any]:
+        with CalendarClient(settings, transport=transport, owner=token.owner_id) as klient:
+            return nastepne_wydarzenia(klient, teraz)
+
+    try:
+        wynik = await asyncio.to_thread(odczytaj)
+    except CalendarNotConfigured:
+        return _odmowa(
+            status.HTTP_503_SERVICE_UNAVAILABLE, "kalendarz_niedostepny", "Kalendarz nie jest skonfigurowany."
+        )
+    except (CalendarError, httpx.HTTPError) as blad:
+        logger.warning("Kalendarz Nexus One konta %s: %s", token.owner_id, blad)
+        return _odmowa(
+            status.HTTP_502_BAD_GATEWAY,
+            "kalendarz_niedostepny",
+            "Kalendarz nie odpowiedział. Spróbuj za chwilę.",
+        )
+    return JSONResponse(wynik, headers=BEZ_PAMIECI)

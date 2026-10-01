@@ -23,7 +23,7 @@ from sqlalchemy import delete
 from nexus.api.auth import LoginThrottle, client_ip, token_hash
 from nexus.config import Settings
 from nexus.db import Database, UserSession, utcnow
-from nexus.oidc import serwis
+from nexus.oidc import chmura, serwis
 from nexus.oidc.klienci import KLIENCI, ZAKRESY, ZASOBY, Klient, odbiorcy
 from nexus.oidc.klucze import ALGORYTM, BrakKlucza, magazyn
 from nexus.oidc.roszczenia import roszczenia_konta
@@ -367,15 +367,22 @@ async def revoke(request: Request) -> Response:
     wartosc = str(formularz.get("token") or "")
     database = _baza(request)
     rodzina = await serwis.rodzina_tokenu(database, wartosc) if wartosc else None
+    owner: uuid.UUID | None = None
     if rodzina is not None:
-        await serwis.uniewaznij_rodzine(database, rodzina.id, "wylogowanie", klient.client_id)
+        if await serwis.uniewaznij_rodzine(database, rodzina.id, "wylogowanie", klient.client_id):
+            owner = rodzina.owner_id
     elif wartosc.startswith("eyJ") and wystawca(settings):
         try:
             dane = zweryfikuj(settings, wartosc, TYP_DOSTEPU)
-            if dane.get("client_id") == klient.client_id:
-                await serwis.uniewaznij_rodzine(database, uuid.UUID(str(dane["sid"])), "wylogowanie")
+            if dane.get("client_id") == klient.client_id and await serwis.uniewaznij_rodzine(
+                database, uuid.UUID(str(dane["sid"])), "wylogowanie"
+            ):
+                owner = uuid.UUID(str(dane["sub"]))
         except (BladTokenu, KeyError, ValueError):
             pass
+    if owner is not None:
+        # Wylogowane urządzenie traci od razu hasło aplikacji chmury (WebDAV).
+        await chmura.cofnij_bez_bledu(settings, database, owner)
     return Response(status_code=200, headers=BEZ_PAMIECI)
 
 
@@ -399,7 +406,8 @@ async def end_session(request: Request) -> Response:
             if klient_tokenu is None or (klient is not None and klient is not klient_tokenu):
                 raise BladTokenu("Token innego klienta.")
             klient, owner = klient_tokenu, uuid.UUID(str(dane["sub"]))
-            await serwis.uniewaznij_rodzine(database, uuid.UUID(str(dane["sid"])), "wylogowanie")
+            if await serwis.uniewaznij_rodzine(database, uuid.UUID(str(dane["sid"])), "wylogowanie"):
+                await chmura.cofnij_bez_bledu(settings, database, owner)
         except (BladTokenu, KeyError, ValueError):
             return _strona("Nie wylogowano", "Aplikacja podała nieprawidłowy token wylogowania.", 400)
     token = request.cookies.get(settings.cookie_name, "")
