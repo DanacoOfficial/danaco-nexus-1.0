@@ -579,7 +579,8 @@ TEST_F(NexusBridgeHandlerTest, SharesOpenWebTabsWithinOneBudget) {
   delegate_->open_tabs.push_back(
       {"Long", GURL("https://long.example/"),
        std::string(NexusBridgeHandler::kMaxOpenTabsTextLength, 'a')});
-  delegate_->open_tabs.push_back({"Short", GURL("https://short.example/"), "b"});
+  delegate_->open_tabs.push_back(
+      {"Short", GURL("https://short.example/"), "b"});
   const auto& two = Send("getOpenTabsContent");
   ASSERT_TRUE(Succeeded(two));
   const base::ListValue& pages = two.arg3()->GetList();
