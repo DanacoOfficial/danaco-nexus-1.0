@@ -202,8 +202,21 @@ describe('sign-in with the Danaco Nexus account (ADR-0045)', () => {
       status: 401,
       json: { error: 'invalid_client' },
     });
-    // An unverified e-mail cannot create or link an account.
-    expect((await exchange(t, await nexusTokens({ ...user, verified: false }))).status).toBe(400);
+    // An unconfirmed Nexus address cannot take over an existing account with that address.
+    const taken = await exchange(
+      t,
+      await nexusTokens({ ...user, sub: crypto.randomUUID(), verified: false }),
+    );
+    expect(taken.status).toBe(200);
+    const claimed = decodeJwt(taken.json.id_token).email as string;
+    expect(
+      (
+        await exchange(
+          t,
+          await nexusTokens({ sub: crypto.randomUUID(), email: claimed, verified: false }),
+        )
+      ).status,
+    ).toBe(400);
     expect(await exchange(unconfigured, good)).toMatchObject({
       status: 400,
       json: { error: 'unsupported_grant_type' },
