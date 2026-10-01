@@ -93,6 +93,7 @@ inline constexpr webui::LocalizedString kNexusWebUIStrings[] = {
     {"newtabNoOpenTabs", IDS_NEXUS_NEWTAB_NO_OPEN_TABS},
     {"newtabCollectionPages", IDS_NEXUS_NEWTAB_COLLECTION_PAGES},
     {"newtabCollectionNotes", IDS_NEXUS_NEWTAB_COLLECTION_NOTES},
+    {"newtabWorkspaceSynced", IDS_NEXUS_NEWTAB_WORKSPACE_SYNCED},
     {"newtabConversation", IDS_NEXUS_NEWTAB_CONVERSATION},
     {"newtabCollapse", IDS_NEXUS_NEWTAB_COLLAPSE},
     {"newtabExpand", IDS_NEXUS_NEWTAB_EXPAND},

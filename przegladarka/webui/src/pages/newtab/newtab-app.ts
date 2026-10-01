@@ -1006,7 +1006,9 @@ export class NexusNewTabApp extends LitElement {
                     <span class="card__badge">${workspace.tabs.length}</span>
                     <span
                       >${workspace.name}<small
-                        >${t('workspacesTabs', workspace.tabs.length)}</small
+                        >${t('workspacesTabs', workspace.tabs.length)}${
+                          this.sync === 'active' ? ` · ${t('newtabWorkspaceSynced')}` : ''
+                        }</small
                       ></span
                     >
                   </button>`,
