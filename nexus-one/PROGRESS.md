@@ -188,3 +188,19 @@ F4 Nexus Account (NestJS) równolegle z kompilacją Chromium; F1 dokumenty resea
   ID tokeny klientów `nexus-one-desktop` i `nexus-one-android` (przygotowanie pod Androida).
 - Budowa Windows przerwana raz przez moją zmianę tekstów w trakcie budowy (nagłówek tekstów
   wyprzedził zasoby GRIT) — przebudowa po kolei: Linux test → Windows → Linux wydanie.
+
+## Stan 1.10 południe — Windows 1002, zasady profilu (ADR-0048)
+- Windows 154.0.8037.1002 zbudowany i zainstalowany w maszynie testowej (SHA-256 `chrome.dll` zgodny
+  z budową); działa z produkcją: lista zagrożeń 386 517 hostów („Ochrona aktywna”), przełącznik
+  Google Safe Browsing nieaktywny z wyjaśnieniem, przełącznik incognito przy polu rozmowy
+  (`logs/windows/1002-*.png`). Instalator: `dist/windows/NexusOne2-154.0.8037.1002-win-x64.exe`
+  (SHA-256 `eb3f1e3f…7e23`); 1001 usunięty.
+- Kontrakt Nexusa ma `GET /api/nexus-one/zasady-profilu` (wcześniej pominięty): przeglądarka
+  stosuje zasady konta jako zasady Chromium (ADR-0048, łatka 160) — gałąź `feat/profile-policy`
+  w nexus-one-browser, scalenie i testy po wydaniu Linuksa (`logs/merge-policy.sh`). Na żywo
+  (przedsionek) 21/21 z nowym zakresem `nexus.browser_policy`.
+- Nowa karta: wiersz stanu z makiety („Synchronizacja: aktualna · Cloud x / y”).
+- Makieta — czego nie ma z przyczyn zewnętrznych: spinacz i mikrofon w polu rozmowy (BLOCKERS B-12).
+- Semgrep (`p/default`, `p/c`, `p/typescript`) na nakładce z nowym kodem: 0 znalezisk.
+- Pasek adresu: `@nexus <pytanie>` pyta asystenta Nexusa (ADR-0049, łatka 170, `?ask=` nowej
+  karty) — w gałęzi `feat/profile-policy`, do zbudowania i sprawdzenia razem z ADR-0048.
