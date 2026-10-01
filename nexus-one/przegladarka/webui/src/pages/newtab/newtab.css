@@ -447,6 +447,68 @@ nexus-newtab-app {
   cursor: default;
 }
 
+/* Shortcuts the user added can be removed; the "Add" tile opens a small form. */
+.shortcut-tile {
+  position: relative;
+  display: grid;
+}
+
+.shortcut__remove {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-end: 4px;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--nx-color-bg-surface);
+  color: var(--nx-color-fg-muted);
+  font-size: 0.875rem;
+  line-height: 1;
+  cursor: pointer;
+  opacity: 0;
+}
+
+.shortcut-tile:hover .shortcut__remove,
+.shortcut__remove:focus-visible {
+  opacity: 1;
+}
+
+.shortcut--add .shortcut__icon {
+  border: 1px dashed var(--nx-color-fg-muted);
+  background: transparent;
+  color: var(--nx-color-fg-default);
+}
+
+.shortcut-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 8px;
+  font-size: 0.8125rem;
+}
+
+.shortcut-form label {
+  display: grid;
+  gap: 4px;
+}
+
+.shortcut-form input {
+  padding: 6px 10px;
+  border: 1px solid color-mix(in srgb, var(--nx-color-fg-muted) 40%, transparent);
+  border-radius: 10px;
+  background: var(--nx-color-bg-surface);
+  color: var(--nx-color-fg-default);
+  font: inherit;
+}
+
+.shortcut-form__error {
+  flex-basis: 100%;
+  margin: 0;
+  color: var(--nx-color-danger-default, #d93f44);
+}
+
 /* Recent files: the file type on a solid colour (no gradient), as in the mock-up. */
 .card__badge--file {
   font-size: 0.5625rem;

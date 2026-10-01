@@ -561,6 +561,24 @@
       <message name="IDS_NEXUS_NEWTAB_CHANGED_YESTERDAY" desc="A recent Nexus Cloud file was changed yesterday.">
         yesterday
       </message>
+      <message name="IDS_NEXUS_NEWTAB_ADD_SHORTCUT" desc="Tile on the new tab page that adds a shortcut.">
+        Add
+      </message>
+      <message name="IDS_NEXUS_NEWTAB_SHORTCUT_NAME" desc="Label of the name field of a new shortcut.">
+        Name
+      </message>
+      <message name="IDS_NEXUS_NEWTAB_SHORTCUT_URL" desc="Label of the address field of a new shortcut.">
+        Address
+      </message>
+      <message name="IDS_NEXUS_NEWTAB_SHORTCUT_SAVE" desc="Button that adds the shortcut.">
+        Add shortcut
+      </message>
+      <message name="IDS_NEXUS_NEWTAB_SHORTCUT_REMOVE" desc="Accessible name of the button removing a shortcut; $1 is its name.">
+        Remove shortcut <ph name="VALUE_1">$1<ex>example</ex></ph>
+      </message>
+      <message name="IDS_NEXUS_NEWTAB_SHORTCUT_INVALID" desc="Error when a shortcut cannot be added.">
+        Enter a web address (up to 12 shortcuts).
+      </message>
       <message name="IDS_NEXUS_SETTINGS_MANAGED_BY" desc="Shows the organisation whose policies apply to the profile; $1 is its name.">
         Managed by <ph name="VALUE_1">$1<ex>example</ex></ph>
       </message>

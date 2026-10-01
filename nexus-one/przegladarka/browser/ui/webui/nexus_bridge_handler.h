@@ -137,6 +137,8 @@ class NexusBridgeHandler : public content::WebUIMessageHandler {
   static constexpr size_t kMaxHistoryEntries = 200;
   static constexpr size_t kMaxHistoryQueryLength = 200;
   static constexpr size_t kMaxTopSites = 8;
+  static constexpr size_t kMaxShortcuts = 12;
+  static constexpr size_t kMaxShortcutTitleLength = 100;
   static constexpr size_t kMaxSearchLength = 2048;
   static constexpr size_t kMaxDownloads = 20;
   // Downloads are handed to the page in one message; larger files are
@@ -179,6 +181,9 @@ class NexusBridgeHandler : public content::WebUIMessageHandler {
   void HandleGetProfileKind(const base::ListValue& args);
   void HandleGetSyncStatus(const base::ListValue& args);
   void HandleOpenPanel(const base::ListValue& args);
+  void HandleListShortcuts(const base::ListValue& args);
+  void HandleAddShortcut(const base::ListValue& args);
+  void HandleRemoveShortcut(const base::ListValue& args);
   void HandleSetProfileKind(const base::ListValue& args);
   void HandleListCollections(const base::ListValue& args);
   void HandleCreateCollection(const base::ListValue& args);

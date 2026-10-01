@@ -194,6 +194,17 @@ export class FakeBridge implements BrowserBridge {
   openPanel = vi.fn(async (module: PanelModule) => {
     this.panels.push(module);
   });
+  shortcuts: TopSite[] = [];
+  listShortcuts = vi.fn(async () => structuredClone(this.shortcuts));
+  addShortcut = vi.fn(async (title: string, url: string) => {
+    if (!/^https?:\/\//.test(url)) throw new BridgeError('invalid_request', 'http(s) only');
+    this.shortcuts = [...this.shortcuts.filter((s) => s.url !== url), { title, url }];
+    return structuredClone(this.shortcuts);
+  });
+  removeShortcut = vi.fn(async (url: string) => {
+    this.shortcuts = this.shortcuts.filter((s) => s.url !== url);
+    return structuredClone(this.shortcuts);
+  });
 }
 
 export function install(bridge = new FakeBridge()): FakeBridge {

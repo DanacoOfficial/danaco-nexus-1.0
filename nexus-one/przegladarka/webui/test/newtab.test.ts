@@ -117,6 +117,42 @@ describe('new tab page', () => {
     expect(bridge.openedWorkspaces).toEqual(['w1']);
   });
 
+  it('adds and removes own shortcuts before the most visited sites', async () => {
+    bridge.sites = [
+      { title: 'Example', url: 'https://www.example.com/' },
+      { title: 'Mail', url: 'https://mail.example/' },
+    ];
+    bridge.shortcuts = [{ title: 'Mail', url: 'https://mail.example/' }];
+    const element = page();
+    await until(() => textOf(element).includes('Example'));
+    const titles = () =>
+      [...element.querySelectorAll('.shortcut-tile .shortcut__title')].map((e) => textOf(e).trim());
+    expect(titles()).toEqual(['Mail', 'Example']);
+    click(element.querySelector<HTMLElement>('.shortcut--add')!);
+    await settle(element);
+    const form = element.querySelector<HTMLFormElement>('.shortcut-form')!;
+    form.querySelector<HTMLInputElement>('[name=title]')!.value = 'Kalendarz';
+    form.querySelector<HTMLInputElement>('[name=url]')!.value = 'calendar.example';
+    form.requestSubmit();
+    await until(() => titles().includes('Kalendarz'));
+    expect(bridge.addShortcut).toHaveBeenCalledWith('Kalendarz', 'https://calendar.example');
+    expect(element.querySelector('.shortcut-form')).toBeNull();
+    // A refused address keeps the form open with an explanation.
+    click(element.querySelector<HTMLElement>('.shortcut--add')!);
+    await settle(element);
+    const again = element.querySelector<HTMLFormElement>('.shortcut-form')!;
+    again.querySelector<HTMLInputElement>('[name=url]')!.value = 'ftp://files.example';
+    again.requestSubmit();
+    await until(() => element.querySelector('.shortcut-form__error') !== null);
+    click(button(element, 'Close'));
+    await settle(element);
+    expect(element.querySelector('.shortcut-form')).toBeNull();
+    click(element.querySelector<HTMLElement>('[aria-label="Remove shortcut Mail"]')!);
+    await until(() => !bridge.shortcuts.some((s) => s.url === 'https://mail.example/'));
+    await settle(element);
+    expect(titles()).toEqual(['Kalendarz', 'Example', 'Mail']);
+  });
+
   it('opens modules from the card headers and saves the window as a workspace', async () => {
     bridge.workspaces = [{ id: 'w1', name: 'Work', updatedAt: '', tabs: [] }];
     bridge.collections = [
