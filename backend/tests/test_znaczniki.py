@@ -346,6 +346,8 @@ TABELA_ADRESOW: list[tuple[str, int, str | None]] = [
     ("/start/", 301, "/start"),
     ("/Start", 301, "/start"),
     ("/index.html", 301, "/"),
+    ("/portal/s/autor", 301, "/portal/s/o-danaco-nexus"),
+    ("/portal/s/Autor/", 301, "/portal/s/o-danaco-nexus"),
     ("/Portal/Cennik?utm_source=test", 301, "/portal/cennik?utm_source=test"),
     ("/index.html?source=pwa", 301, "/?source=pwa"),
     ("/portal/cennik/?ref=a&b=c", 301, "/portal/cennik?ref=a&b=c"),
