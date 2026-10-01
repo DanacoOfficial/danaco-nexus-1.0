@@ -58,3 +58,13 @@ Każda pozycja: co jest gotowe, czego brakuje, jedyny brakujący krok.
 - Logowanie OIDC, rozmowy i pliki są sprawdzone testami na lokalnym wystawcy; sprawdzenie na żywo
   na `test.danaco-nexus.pl` wymaga konta z aktywnym planem płatnym. Prośba wysłana do sesji
   Danaco Nexus 1.10 (także: chmura przedsionka odpowiadała 502, rozmowy incognito po stronie Nexusa).
+
+## B-08. Serwer Sync obszaru nexus-one2 na danaco-nexus
+- Kontrakt Nexusa przewiduje Sync Nexus One pod `…/nexus-one/sync/*` (produkcja 127.0.0.1:8960,
+  przedsionek 8970) — porty uzgodnione z obszarem `/danaco/nexus-one1`. Ten obszar buduje
+  równolegle (decyzja właściciela 1.10) i nie zajmuje tych portów; przedsionek odpowiada dziś 502.
+- Gotowe: serwer Sync i wymiana tokenu Nexusa w `nexus-account` (testy), klient po stronie
+  przeglądarki do dopięcia po wdrożeniu.
+- Jedyny krok (właściciel): przydział portów/ścieżki dla usług nexus-one2 na `danaco-nexus`
+  (np. `…/nexus-one2/sync/*`) albo decyzja, że do pierwszego wydania obie przeglądarki dzielą jeden
+  serwer Sync.

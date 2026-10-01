@@ -1,6 +1,6 @@
 # Postęp
 
-Ostatnia aktualizacja: 2026-09-30 (wieczór).
+Ostatnia aktualizacja: 2026-10-01 (przedpołudnie).
 
 | Faza | Stan | Bramka | Uwagi |
 |---|---|---|---|
@@ -102,3 +102,33 @@ Po budowie oficjalnej: sprawdzić ręcznie wczytanie polityki z `/etc/nexus-one/
 CL-04 „edycja” przez link udostępnienia — ADR-0037 (API, portal, testy).
 Polecenie właściciela „nowy logotyp spójny z Danaco Nexus” — wykonane (ADR-0020); nie powtarzać.
 F4 Nexus Account (NestJS) równolegle z kompilacją Chromium; F1 dokumenty research z weryfikacją ścieżek `rg` w drzewie.
+
+## Stan 1.10 przedpołudnie — konto, asystent i pliki Nexusa (ADR-0045)
+- Przeglądarka loguje się kontem Danaco Nexus (OIDC, PKCE, `nexus-one-desktop`, rotacja tokenu
+  odświeżania szyfrowanego OSCrypt); strony dostają tokeny Nexusa; po zalogowaniu/wylogowaniu
+  w innej karcie strony odświeżają stan same (zdarzenie `account-changed`).
+- Asystent (nowa karta i panel) prowadzi rozmowy Nexusa: `/api/conversations`, wiadomości
+  z `kontekst_strony`, strumień `/api/runs/{id}/events`; błędy 402 z „Zobacz plany” (`zakup_url`).
+- API Nexusa nie ma CORS: strony z prawem do sieci mają listę dostępu CORS (jak rozszerzenia).
+- Panel Cloud na `/api/cloud/*`: przeglądanie, szukanie, pobieranie, przesyłanie (duże pliki
+  w kawałkach), udostępnianie linkiem także z edycją, hasłem i datą wygaśnięcia; „Otwórz w Nexusie”.
+  Nowa karta: tryb „Szukaj w plikach”, karta „Ostatnie w Cloud”. Ustawienia: konto, „Zarządzaj
+  kontem”, „Wyloguj się”. Tytuły kart po polsku (z tłumaczeń).
+- **Sprawdzone na żywo na przedsionku** (`nexus-infra/e2e/nexus-staging-smoke.py`, konto testowe
+  od sesji Nexusa): logowanie → `/oauth/authorize` z parametrami przeglądarki → kod → tokeny ES256
+  (`aud` nexus-api + nexus-one-sync, 15 min) → rotacja per zasób → uprawnienia (plan pro) → rozmowa
+  z kontekstem strony → SSE z odpowiedzią modelu. 11/12 — `email_verified=false` dla konta
+  testowego (Nexus nie blokuje niepotwierdzonych adresów) → poprawione w `nexus-account`.
+- Produkcja `danaco-nexus.pl` nie ma jeszcze endpointów OIDC Nexus One (404) — kompilacje dla
+  właściciela (`win-x64`, `linux-x64`) wskazują przedsionek (`build/args/staging.gni`); strona
+  logowania przedsionka pyta o hasło Basic przedsionka. Chmura przedsionka: 502 (bez Nextcloud,
+  decyzja właściciela po stronie Nexusa).
+- `nexus-account`: wymiana tokenu Nexusa na sesję Chromium Sync (RFC 8693, JWKS Nexusa,
+  powiązanie po `sub`) — testy integracyjne z lokalnym wystawcą ES256. Strona przeglądarki
+  (ustawienie konta głównego Chromium z tej sesji) — następny krok, zależny od B-08.
+- Testy: WebUI 65/65 (99,4% linii / 96,4% gałęzi), `nexus_unittests` zielone, `browser_tests Nexus*`
+  23/23 (w tym `NexusAccountBrowserTest`: logowanie na lokalnym wystawcy, rotacja, unieważnienie,
+  wylogowanie; zapytanie strony do API bez CORS), `nexus-account` 231+ testów.
+- Zostaje: jedno logowanie dla Sync (B-08), lista zagrożeń jako skróty 64-bit, usunięcie
+  identyfikatorów konsumentów OAuth z łatki 030, rozmowy incognito (czeka na Nexus:
+  `POST /api/conversations {"incognito": true}`), macOS, Android, klucze CUP/OpenPGP, F10/F11/F13/F14.

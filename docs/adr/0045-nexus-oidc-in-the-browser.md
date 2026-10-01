@@ -41,3 +41,14 @@ Dotychczas strony WebUI brały tokeny z `IdentityManager` (konto Gaia przez `nex
   przez strony — do usunięcia razem z przejściem Sync na token Nexusa.
 - Test przeglądarkowy `NexusAccountBrowserTest` sprawdza cały przepływ na lokalnym wystawcy
   (kod, rotacja, unieważnienie, wylogowanie) i zapytanie strony do API bez CORS.
+
+## Uzupełnienie 2026-10-01 — sprawdzenie na żywo i wymiana tokenu dla Sync
+- `nexus-infra/e2e/nexus-staging-smoke.py` odtwarza żądania przeglądarki na przedsionku: logowanie,
+  kod, tokeny, rotacja per zasób, rozmowa z kontekstem strony i SSE — zgodne z kontraktem.
+  Nexus wydaje `email_verified=false` dla niepotwierdzonych adresów (u niego to nie blokada).
+- `nexus-account` przyjmuje wymianę tokenu (RFC 8693) `subject_token` = token Nexusa dla
+  `nexus-one-sync` (ES256, `scope` z `nexus.sync`) + `actor_token` = `id_token` tego samego
+  logowania; konto Nexus One wiąże `sub` Nexusa (`external_identities`, dostawca `danaco-nexus`).
+  Niepotwierdzony adres zakłada nowe konto, ale nie przejmuje istniejącego z tym adresem.
+- Kompilacje dla właściciela wskazują przedsionek (`build/args/staging.gni`) do czasu wdrożenia
+  endpointów OIDC Nexus One na produkcji Nexusa.
