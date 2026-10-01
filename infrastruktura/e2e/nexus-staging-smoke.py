@@ -190,17 +190,30 @@ def main():
         check("Chromium Sync token from the facade", status == 200, f"HTTP {status}")
         # Chromium's AccountFetcherService: user info with a token for the userinfo scopes; without
         # it the account has no hosted-domain answer and Sync stays "Initializing" after a restart.
-        status, _, info_token = call(
-            "POST",
-            f"{issuer}/nexus-one2/konto/oauth2/v4/token",
-            {
-                "grant_type": "refresh_token",
-                "client_id": "nexus-browser",
-                "refresh_token": facade["refresh_token"],
-                "scope": "https://www.googleapis.com/auth/userinfo.email https://www.googleapis.com/auth/userinfo.profile",
-            },
-            form=True,
-        )
+        # At startup Chromium asks for five scope sets at once, as here.
+        from concurrent.futures import ThreadPoolExecutor
+
+        startup_scopes = [
+            "https://www.googleapis.com/auth/cryptauth",
+            "https://www.googleapis.com/auth/account.capabilities",
+            "https://www.googleapis.com/auth/userinfo.email https://www.googleapis.com/auth/userinfo.profile",
+            "https://www.googleapis.com/auth/chrome-context-memory https://www.googleapis.com/auth/webhistory",
+            "https://www.googleapis.com/auth/chromesync",
+        ]
+        with ThreadPoolExecutor(len(startup_scopes)) as pool:
+            startup = list(
+                pool.map(
+                    lambda scope: call(
+                        "POST",
+                        f"{issuer}/nexus-one2/konto/oauth2/v4/token",
+                        {"grant_type": "refresh_token", "client_id": "nexus-browser", "refresh_token": facade["refresh_token"], "scope": scope},
+                        form=True,
+                    ),
+                    startup_scopes,
+                )
+            )
+        check("five concurrent token requests at startup", all(r[0] == 200 for r in startup), " ".join(str(r[0]) for r in startup))
+        status, _, info_token = startup[2]
         info_status, _, info = (
             call("GET", f"{issuer}/nexus-one2/konto/oauth2/v1/userinfo", headers={"authorization": f"Bearer {info_token['access_token']}"})
             if status == 200
