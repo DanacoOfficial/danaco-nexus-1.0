@@ -48,6 +48,18 @@ shutil.rmtree(scratch, ignore_errors=True)
 (scratch / 'include' / 'nexus').symlink_to(overlay)
 patched = scratch / 'patched'
 
+# Strings added to app/strings.json since the last build are not in the generated header yet; a
+# shim header declares them so they do not show up as errors.
+generated = out / 'gen' / 'nexus' / 'app' / 'grit' / 'nexus_strings.h'
+shim = scratch / 'strings' / 'nexus' / 'app' / 'grit' / 'nexus_strings.h'
+shim.parent.mkdir(parents=True)
+known = generated.read_text() if generated.exists() else ''
+names = [entry['name'] for entry in
+         json.loads((overlay / 'app' / 'strings.json').read_text())['messages']]
+shim.write_text(f'#include "{generated}"\n' + ''.join(
+    f'#define {name} {60000 + index}\n' for index, name in enumerate(names)
+    if f'#define {name} ' not in known))
+
 
 def compile_args(entry, file):
     args, skip = [], False
@@ -61,7 +73,10 @@ def compile_args(entry, file):
         if arg in ('-c', '-MMD') or arg.endswith(('.cc', '.mm')):
             continue
         args.append(arg)
-    return [args[0], f'-I{scratch / "include"}'] + args[1:] + ['-fsyntax-only', str(file)]
+    # Patched copies of Chromium headers come before the tree's own.
+    return ([args[0], f'-I{scratch / "strings"}', f'-I{scratch / "include"}', f'-I{patched}'] +
+            args[1:] +
+            ['-fsyntax-only', str(file)])
 
 
 def check(file, reference):
@@ -91,10 +106,17 @@ for path in options.paths:
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_bytes(subprocess.run(['git', '-C', str(src), 'show', f'HEAD:{name}'],
                                               capture_output=True, check=True).stdout)
-        applied = subprocess.run(['git', 'apply', '--unsafe-paths', f'--directory={patched}',
-                                  str(patch)], cwd=patched, capture_output=True, text=True)
-        if applied.returncode:
-            print(f'FAIL {path}: does not apply\n{applied.stderr}', flush=True)
+        # `patch`, not `git apply`: inside the Chromium checkout (out/ is in it) git apply
+        # silently skips paths outside its working directory and leaves the copies unchanged.
+        applied = subprocess.run(['patch', '-p1', '--forward', '--silent',
+                                  '--no-backup-if-mismatch', '-d', str(patched), '-i', str(patch)],
+                                 capture_output=True, text=True)
+        unchanged = [name for name in files if (patched / name).read_bytes() ==
+                     subprocess.run(['git', '-C', str(src), 'show', f'HEAD:{name}'],
+                                    capture_output=True, check=True).stdout]
+        if applied.returncode or unchanged:
+            print(f'FAIL {path}: does not apply\n{applied.stdout}{applied.stderr}'
+                  f'{"unchanged: " + ", ".join(unchanged) if unchanged else ""}', flush=True)
             ok = False
             continue
         for name in files:
