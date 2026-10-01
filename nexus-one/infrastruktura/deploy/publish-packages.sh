@@ -55,4 +55,30 @@ gpg=(gpg --homedir "${home}" --batch --yes --pinentry-mode loopback --passphrase
 "${gpg[@]}" --armor --export "${fingerprint}" > nexus-one.asc
 "${gpg[@]}" --verify dists/stable/InRelease 2> /dev/null
 
-echo "published ${#debs[@]} package(s) to ${repo}"
+# yum/dnf repository of the .rpm packages: signed packages, repodata signed by the same key.
+rpms=("${packages}"/*.rpm)
+if [[ ${#rpms[@]} -gt 0 ]]; then
+  mkdir -p "${repo}/rpm"
+  cp -f "${rpms[@]}" "${repo}/rpm/"
+  for package in "${repo}"/rpm/*.rpm; do
+    GNUPGHOME="${home}" rpmsign --addsign --define "_gpg_path ${home}" \
+      --define "_openpgp_sign_id ${fingerprint}" --define "_gpg_name ${fingerprint}" \
+      --define "_gpg_sign_cmd_extra_args --batch --pinentry-mode loopback --passphrase ''" \
+      "${package}" > /dev/null
+  done
+  # createrepo_c is not packaged on this host; a Fedora container indexes the directory.
+  /usr/bin/sg docker -c "docker run --rm -v '${repo}/rpm:/repo' fedora:latest sh -c \
+    'dnf -y -q install createrepo_c > /dev/null && createrepo_c -q /repo && chown -R $(id -u):$(id -g) /repo'"
+  "${gpg[@]}" --armor --detach-sign -o rpm/repodata/repomd.xml.asc rpm/repodata/repomd.xml
+  cat > nexus-one.repo << REPO
+[nexus-one]
+name=Nexus One
+baseurl=https://api.danaco-nexus.pl/nexus-one2/update/repo/rpm
+enabled=1
+gpgcheck=1
+repo_gpgcheck=1
+gpgkey=https://api.danaco-nexus.pl/nexus-one2/update/repo/nexus-one.asc
+REPO
+fi
+
+echo "published ${#debs[@]} .deb and ${#rpms[@]} .rpm package(s) to ${repo}"
