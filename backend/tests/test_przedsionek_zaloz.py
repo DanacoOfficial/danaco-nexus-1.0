@@ -221,6 +221,8 @@ def _dopisz(plik: Path, wiersz: str) -> None:
         "baza Valkey produkcji",
         "baza Valkey Nextcloud",
         "profil produkcji",
+        "chmura produkcji (adres domyślny z config.py)",
+        "chmura bez occ.sh przedsionka",
     ],
 )
 def test_zasob_produkcji_zatrzymuje_bieg_bez_zmian(stanowisko: Stanowisko, przypadek: str) -> None:
@@ -235,6 +237,13 @@ def test_zasob_produkcji_zatrzymuje_bieg_bez_zmian(stanowisko: Stanowisko, przyp
         opcje = ("--valkey-baza", "0")
     elif przypadek == "baza Valkey Nextcloud":
         opcje = ("--valkey-baza", "1")
+    elif przypadek.startswith("chmura"):
+        _chmura_przedsionka(stanowisko)
+        if przypadek == "chmura bez occ.sh przedsionka":
+            _bez(stanowisko.przedsionek, "NEXUS_CHMURA_OCC")
+        else:
+            _bez(stanowisko.przedsionek, "NEXUS_CHMURA_URL")
+            _dopisz(stanowisko.przedsionek, f"NEXUS_CHMURA_URL={_domyslna('chmura_url')}")
     else:
         opcje = ("--profil", str(stanowisko.katalog / "dane" / "claude-profil"))
     stanowisko.baza_jest.unlink()
@@ -246,6 +255,41 @@ def test_zasob_produkcji_zatrzymuje_bieg_bez_zmian(stanowisko: Stanowisko, przyp
     assert "BŁĄD" in wynik.stderr and "Nic nie zmieniono." in wynik.stderr
     assert stanowisko.migawka() == przed
     assert "createdb" not in stanowisko.wywolania()
+
+
+def _chmura_przedsionka(stanowisko: Stanowisko) -> None:
+    """Zmienne, które deploy/chmura/przedsionek.sh ustawia w konfiguracji przedsionka."""
+    for wiersz in (
+        "NEXUS_CHMURA_URL=http://127.0.0.1:8945",
+        f"NEXUS_CHMURA_TOKEN_FILE={stanowisko.katalog}/przedsionek/konfiguracja/chmura-token",
+        f"NEXUS_CHMURA_OCC={stanowisko.katalog}/przedsionek/wersja/deploy/chmura/occ.sh",
+        f"NEXUS_CHMURA_KATALOG={stanowisko.dane}/nextcloud",
+    ):
+        _dopisz(stanowisko.przedsionek, wiersz)
+
+
+@pytest.mark.parametrize(("wiersz", "stan"), [(None, "z nexus.env"), ("NEXUS_CHMURA_URL=", "wyłączona")])
+def test_chmura_wylaczona_albo_dziedziczona(stanowisko: Stanowisko, wiersz: str | None, stan: str) -> None:
+    if wiersz:
+        _dopisz(stanowisko.przedsionek, wiersz)
+
+    wynik = stanowisko.uruchom("--sprawdz")
+
+    assert f"chmura: {stan}" in wynik.stdout, wynik.stdout + wynik.stderr
+    assert "BŁĄD" not in wynik.stderr
+
+
+def test_osobna_chmura_przedsionka_przechodzi(stanowisko: Stanowisko) -> None:
+    """Układ po deploy/chmura/przedsionek.sh: własny Nextcloud, hasło aplikacji, occ.sh przedsionka."""
+    _chmura_przedsionka(stanowisko)
+    przed = stanowisko.przedsionek.read_text(encoding="utf-8")
+
+    wynik = stanowisko.uruchom()
+
+    assert wynik.returncode == 0, wynik.stderr
+    assert "chmura: osobna instancja http://127.0.0.1:8945" in wynik.stdout
+    # Zmiennych chmury skrypt nie dopisuje ani nie zmienia.
+    assert stanowisko.przedsionek.read_text(encoding="utf-8").startswith(przed)
 
 
 def test_konfiguracja_przedsionka_nie_moze_byc_plikiem_produkcji(stanowisko: Stanowisko) -> None:

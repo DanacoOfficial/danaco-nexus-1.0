@@ -606,6 +606,7 @@ Przedsionek ma dwie jednostki, nie jedną:
 |---|---|
 | `danaco-nexus-przedsionek.service` | API i pliki wydania (127.0.0.1:8950) |
 | `danaco-nexus-worker-przedsionek.service` | proces roboczy: wykonuje zlecenia agenta |
+| `danaco-nexus-chmura-przedsionek.service` | chmura testowa — osobny Nextcloud (127.0.0.1:8945, `deploy/chmura/README.md`) |
 
 Kolejką zadań jest tabela `runs` w bazie, a przedsionek ma własną bazę — bez własnego
 procesu roboczego przyjmuje zlecenie kodem 202 i nigdy go nie wykonuje, bez śladu na
@@ -615,7 +616,8 @@ ekranie. Obie jednostki należą do `danaco-nexus.target`; stan sprawdza
 ## Przedsionek i produkcja: co osobne, co wspólne
 
 Po biegu `deploy/wydania/przedsionek-zaloz.sh` przedsionek ma własną bazę, dane, kolekcję,
-bazę Valkey i profil Claude — w tych samych usługach co produkcja. Wspólna zostaje chmura:
+bazę Valkey i profil Claude — w tych samych usługach co produkcja. Chmurę testową — osobną instancję
+Nextcloud — zakłada `deploy/chmura/przedsionek.sh`:
 
 | Zasób | Produkcja | Przedsionek |
 |---|---|---|
@@ -624,7 +626,7 @@ bazę Valkey i profil Claude — w tych samych usługach co produkcja. Wspólna 
 | kolekcja Qdrant (ten sam Qdrant) | `nexus_documents` | `nexus_przedsionek` |
 | baza Valkey (to samo gniazdo; 1 to Nextcloud) | 0 | 2 |
 | profil Claude (token i sesje agenta) | `/danaco/nexus/aplikacja/produkcja/dane/claude-profil` | `/danaco/nexus/aplikacja/przedsionek/dane/claude-profil` |
-| chmura (Nextcloud) | `cloud.danaco-nexus.pl` | ta sama — tylko konta testowe |
+| chmura (Nextcloud) | `cloud.danaco-nexus.pl`, 127.0.0.1:8940, baza `nextcloud` | `test.danaco-nexus.pl/chmura/`, 127.0.0.1:8945, baza `nextcloud_test` |
 
 Wzór konfiguracji przedsionka bez sekretów to `przedsionek.env.example`, a opcje skryptu
 (ścieżki, konto; domyślnie układ ns341156) podaje `--help`:
@@ -648,14 +650,16 @@ klucze (np. listę podłączonych komputerów), ale nie kanały powiadomień, kt
 dla wszystkich baz. Ich nazwy niosą identyfikatory zadań, a każde środowisko szuka rozmowy we
 własnej bazie, więc cudze powiadomienie najwyżej budzi zbędne odpytanie.
 
-**Chmura jest jedna.** Przedsionek nie ma własnego Nextcloud, więc chmura włączona w przedsionku
-pracuje na produkcyjnym `cloud.danaco-nexus.pl`; we wzorze konfiguracji jest wyłączona
-(`NEXUS_CHMURA_URL` pusty). Funkcje chmury sprawdza się w przedsionku wyłącznie kontami
-testowymi: zakłada je koordynator na czas testu i usuwa zaraz po nim — usunięcie konta kasuje
-też jego konto `nexus-<id>` i folder w Nextcloud. Nigdy kontem właściciela: ono pracuje na
-koncie technicznym chmury, czyli na plikach produkcji. Włączenie chmury wymaga też własnego
-`NEXUS_CHMURA_TOKEN_FILE` w danych przedsionka: obok tego pliku aplikacja zapisuje hasła kont
-`nexus-<id>`, a ścieżka dziedziczona z `nexus.env` prowadzi do haseł kont produkcji.
+**Chmura przedsionka jest osobna** (od 1.10.2026). Przedsionek pracuje na własnym Nextcloud
+(`deploy/chmura/README.md`): kod, pliki kont, baza `nextcloud_test`, hasło aplikacji i sekret logowania
+jednokrotnego należą do przedsionka, a konta `nexus-<id>` zakłada `occ.sh` wydania przedsionka
+z parametrami tej instancji (`NEXUS_CHMURA_OCC`, `NEXUS_CHMURA_KONTO`, `_KATALOG`, `_PHP_INI`, `_TMP`
+w `przedsionek.env`). Wszystkie te zmienne ustawia `deploy/chmura/przedsionek.sh`; `przedsionek-zaloz.sh`
+zgłasza błąd, gdy przy ustawionym `NEXUS_CHMURA_URL` którejś brakuje albo wskazuje produkcję — wtedy
+przedsionek zakładałby konta w chmurze produkcji. Pusty `NEXUS_CHMURA_URL` wyłącza chmurę w przedsionku.
+Chmura testowa nie ma Valkey (baza 1 należy do chmury produkcji) i nie trafia do kopii zapasowej — to dane
+próbne. Kontem właściciela przedsionka chmura testowa pracuje na swoim koncie technicznym `admin`, nie na
+plikach produkcji.
 
 ## Materiały portalu
 

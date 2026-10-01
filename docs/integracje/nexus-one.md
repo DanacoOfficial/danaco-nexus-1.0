@@ -17,6 +17,14 @@ Logowanie to OIDC (Nexus jest dostawcą), a zasoby — asystent i chmura — prz
 
 Prefiks `/nexus-one/sync` albo `/nexus-one/update` jest zdejmowany przed przekazaniem: serwer Sync widzi
 ścieżki od korzenia (np. `/v1/…`). Ścieżki `/wewnetrzne/*` serwera Sync nie są osiągalne z zewnątrz.
+Drugi tor budowy Nexus One ma w przedsionku `/nexus-one2/konto/*` (127.0.0.1:8980), `/nexus-one2/sync/*` (8981)
+i `/nexus-one2/update/*` (8982) z tymi samymi zasadami.
+
+Chmura (WebDAV dla `/api/nexus-one/chmura/dostep`, etap E2): produkcja `https://cloud.danaco-nexus.pl`,
+przedsionek — osobny Nextcloud pod `https://test.danaco-nexus.pl/chmura` (`NEXUS_CHMURA_PUBLIC_URL` etapu,
+`deploy/chmura/README.md`). Adres WebDAV konta to `<NEXUS_CHMURA_PUBLIC_URL>/remote.php/dav/files/<login>/`;
+w przedsionku ścieżki `/chmura/remote.php/*`, `/chmura/ocs/*` i `/chmura/status.php` nie wymagają hasła
+przedsionka (uwierzytelnia Nextcloud hasłem aplikacji).
 
 ## 2. Logowanie (OIDC)
 
@@ -323,13 +331,16 @@ procedura musi obejmować wszystkie bazy klastra (`pg_dumpall` albo pętla po `p
 
 ## 8. Caddy
 
-Plik `deploy/caddy/danaco-nexus.caddy` (wdrożenie do `/etc/caddy/witryny/` po stronie właściciela):
+Plik `deploy/caddy/danaco-nexus.caddy` — od 1.10.2026 zgodny co do bajtu z `/etc/caddy/witryny/danaco-nexus.caddy`
+(procedura zmian: `deploy/caddy/README.md`):
 
 - domena główna: `/.well-known/openid-configuration`, `/.well-known/jwks.json` i `/oauth/*` kierowane do API
   (127.0.0.1:8930), `/oauth/*` z `X-Robots-Tag: noindex`;
 - przedsionek bez Basic Auth (Bearer i hasło dzielą nagłówek `Authorization`): `/.well-known/openid-configuration`,
   `/.well-known/jwks.json`, `/oauth/*`, `/api/nexus-one/*`, `/nexus-one/*` oraz żądania z `Authorization: Bearer …`
-  do `/api/conversations`, `/api/runs/*` i `/api/cloud/*`; reszta przedsionka zostaje za hasłem;
+  do `/api/conversations`, `/api/runs/*` i `/api/cloud/*`, a także `/nexus-one2/*` i ścieżki chmury testowej
+  z własnym uwierzytelnianiem Nextcloud (`/chmura/remote.php/*`, `/chmura/public.php/*`, `/chmura/ocs/*`,
+  `/chmura/status.php`, `/chmura/login/v2/*`); reszta przedsionka zostaje za hasłem;
 - `api.danaco-nexus.pl` i przedsionek: `/nexus-one/sync/*` → Sync, `/nexus-one/update/*` → serwer aktualizacji
   (prefiks zdejmowany; bez kompresji i buforowania, `request_body` 16 MB dla Sync; nagłówek `X-Nexus-One-Sekret`
   od klienta usuwany, `/wewnetrzne/*` → 404), przed przekierowaniem 301.

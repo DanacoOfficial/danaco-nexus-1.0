@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Stawia przedsionek na zasobach osobnych od produkcji: baza PostgreSQL, katalog danych,
-# kolekcja Qdrant, baza Valkey i profil Claude. Chmura zostaje jedna (README, „Przedsionek
-# i produkcja”).
+# kolekcja Qdrant, baza Valkey i profil Claude. Chmurę testową (osobny Nextcloud) zakłada
+# deploy/chmura/przedsionek.sh; ten skrypt tylko sprawdza, że przedsionek nie wskazuje chmury produkcji.
 #
 #   deploy/wydania/przedsionek-zaloz.sh --sprawdz   — co trzeba zrobić (kod 1); nic nie zmienia
 #   deploy/wydania/przedsionek-zaloz.sh             — zakłada brakujące, dopisuje brakujące zmienne
@@ -167,6 +167,9 @@ domyslna() {
     NEXUS_DATA_DIR) printf '%s' "dane/app" ;;
     NEXUS_QDRANT_COLLECTION) printf '%s' "nexus_documents" ;;
     NEXUS_CLAUDE_PROFILE_DIR) printf '%s' "dane/claude-profil" ;;
+    NEXUS_CHMURA_URL) printf '%s' "http://127.0.0.1:8940" ;;
+    NEXUS_CHMURA_KATALOG) printf '%s' "/danaco/nexus/aplikacja/produkcja/dane/nextcloud" ;;
+    NEXUS_CHMURA_TOKEN_FILE) printf '%s' "dane/app/chmura-token" ;;
   esac
 }
 
@@ -327,6 +330,31 @@ sprawdz_valkey() {
   stan "baza Valkey" "$numer$([ "$NOWA" = 0 ] || printf ' — do wpisania') (produkcja: $produkcja, Nextcloud: $VALKEY_BAZA_CHMURY)"
 }
 
+# Chmura: wyłączona (pusty adres) albo osobna instancja z deploy/chmura/przedsionek.sh. Adres, katalog
+# Nextcloud (occ.sh) albo hasło aplikacji chmury produkcji to błąd: przedsionek zakładałby konta klientów
+# w chmurze produkcji. Zmiennych chmury skrypt nie dopisuje — robi to deploy/chmura/przedsionek.sh.
+sprawdz_chmure() {
+  local nazwa
+  if ! OBECNA="$(wartosc "$TRESC_PRZEDSIONKA" NEXUS_CHMURA_URL)"; then
+    UWAGI+=("chmura: brak NEXUS_CHMURA_URL w $KONFIGURACJA — przedsionek bierze adres z nexus.env przedsionka; osobną chmurę zakłada deploy/chmura/przedsionek.sh")
+    stan "chmura" "z nexus.env przedsionka"
+    return 0
+  fi
+  if [ -z "$OBECNA" ]; then
+    stan "chmura" "wyłączona (NEXUS_CHMURA_URL pusty)"
+    return 0
+  fi
+  for nazwa in NEXUS_CHMURA_URL NEXUS_CHMURA_KATALOG NEXUS_CHMURA_TOKEN_FILE NEXUS_CHMURA_OCC; do
+    ustal "$nazwa" ""
+    if [ "$NOWA" = 1 ] || [ -z "$OBECNA" ]; then
+      blad "chmura: brak $nazwa w konfiguracji przedsionka — bez niego przedsionek sięga chmury produkcji (deploy/chmura/przedsionek.sh)"
+    elif [ "$OBECNA" = "$PRODUKCYJNA" ]; then
+      blad "chmura: $nazwa przedsionka to wartość produkcji ($OBECNA)"
+    fi
+  done
+  stan "chmura" "osobna instancja $(wartosc "$TRESC_PRZEDSIONKA" NEXUS_CHMURA_URL) (deploy/chmura/przedsionek.sh)"
+}
+
 sprawdz_profil() {
   local token=0 prawa opis
   ustal NEXUS_CLAUDE_PROFILE_DIR "$PROFIL"
@@ -387,7 +415,7 @@ sprawdz_katalogi
 sprawdz_kolekcje
 sprawdz_valkey
 sprawdz_profil
-stan "chmura" "jedna, produkcyjna — w przedsionku wyłącznie konta testowe, usuwane po teście"
+sprawdz_chmure
 
 if [ ${#BLEDY[@]} -gt 0 ]; then
   printf 'BŁĄD: %s\n' "${BLEDY[@]}" >&2
