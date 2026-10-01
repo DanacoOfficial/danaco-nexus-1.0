@@ -214,13 +214,16 @@ body {
 
 .item {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
 }
 
+/* The name takes the free width; the actions of an item open on their own line. */
 .item__main {
   display: flex;
+  flex: 1 1 0;
   flex-direction: column;
   min-width: 0;
 }
