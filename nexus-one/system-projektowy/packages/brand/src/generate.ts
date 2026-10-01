@@ -210,6 +210,22 @@ export function generateAssets(
     png(centred(sources.lockup, 1920, 640, '#f5f6fb', 900), 1920, 640),
   );
 
+  // Android: launcher icons per density and the Google Play listing (ADR-0040).
+  const densities: [string, number][] = [
+    ['mdpi', 48],
+    ['hdpi', 72],
+    ['xhdpi', 96],
+    ['xxhdpi', 144],
+    ['xxxhdpi', 192],
+  ];
+  for (const [density, size] of densities)
+    write(`android/res/mipmap-${density}/app_icon.png`, png(icon, size));
+  write('store/google-play/icon-512.png', png(icon, 512));
+  write(
+    'store/google-play/feature-1024x500.png',
+    png(centred(sources.lockupDark, 1024, 500, '#1a1a1e', 640), 1024, 500),
+  );
+
   // Chromium theme overrides (paths mirror //chrome/app/theme/chromium).
   const theme = 'chromium/chrome/app/theme/chromium';
   for (const size of [16, 24, 48, 64, 128, 256])

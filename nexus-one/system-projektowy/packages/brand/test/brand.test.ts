@@ -68,6 +68,8 @@ describe('generated assets', () => {
       'store/mac-app-store/',
       'store/flathub/',
       'store/snap/',
+      'store/google-play/',
+      'android/res/',
       'chromium/',
       'mockups/',
     ]) {
@@ -80,6 +82,14 @@ describe('generated assets', () => {
       width: 180,
       height: 180,
       hasAlpha: true,
+    });
+    expect(readPngInfo(read('android/res/mipmap-xxxhdpi/app_icon.png'))).toMatchObject({
+      width: 192,
+      height: 192,
+    });
+    expect(readPngInfo(read('store/google-play/feature-1024x500.png'))).toMatchObject({
+      width: 1024,
+      height: 500,
     });
     expect(readPngInfo(read('linux/hicolor/512x512/apps/nexus-one.png'))).toMatchObject({
       width: 512,
