@@ -237,6 +237,20 @@ F4 Nexus Account (NestJS) równolegle z kompilacją Chromium; F1 dokumenty resea
   WebUI 94/94, 98,7% / 96,0%. Odczyt pliku zasad profilu w wątku wywołującym tylko przy
   synchronicznym tworzeniu profilu (`force_immediate_policy_load`) — tak jak `UserCloudPolicyStore`
   i `JsonPrefStore` w tym samym przebiegu.
+- Wydanie Linuksa 1002 (12:00): pakiety, repozytoria apt/dnf, instalacje w kontenerach — zielone.
+- Windows 1002 w maszynie testowej zalogowany do przedsionka Nexusa (`logs/vm-staging.sh 1002`):
+  logowanie i Chromium Sync aktywne; zrzut ustawień `logs/windows/1002-staging/settings.png`.
+- Scalenie `feat/profile-policy` do `main` (12:06): nexus_unittests 75/75, browser_tests Nexus* 28/28,
+  FamilyPrefsSync 2/2. `export-patches.sh` zapisał łatki 090/160/170 puste (`git apply --3way`
+  zostawia zmiany w indeksie, a eksport różnicował względem indeksu) — commit cofnięty, pierwsza
+  próba budowy 1003 przerwana na łatce 090, wydanie uruchomione ponownie 12:09. Poprawka
+  eksportu (różnica względem HEAD, pusta łatka = błąd) w gałęzi `feat/open-tabs`.
+- Gałąź `feat/open-tabs`: podpowiedzi z makiety „Podsumuj otwarte karty” / „Porównaj otwarte
+  strony” (treść kart okna jako kontekst strony, wspólny limit 60 000 znaków, ≤ 12 kart),
+  „Znajdź plik w Cloud”; cztery karty w układzie 2×2. WebUI 97/97, 98,7% / 96,0%; składnia C++ ok;
+  podgląd `logs/preview-newtab-tabs.png`. Do zbudowania w 1004.
+- Sync dwóch przeglądarek na przedsionku (1002 Linux): po zalogowaniu `/oauth/authorize` daje 404
+  (strona błędu Nexusa) — do wyjaśnienia; o 11:58 to samo logowanie z Windows przeszło.
 
 ### Kolejność po wydaniu Linuksa 1002 (stan 1.10, 11:50)
 1. `logs/after-linux.sh` (ręcznie po zakończeniu `logs/after-tests.sh`): F11 (`logs/f11-measure.log`),
