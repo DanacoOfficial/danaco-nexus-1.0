@@ -1,10 +1,11 @@
-import { OllamaAdapter, ProviderError, type ChatMessage } from '@nexus/assistant-adapters';
+import { OllamaAdapter, type ChatMessage } from '@nexus/assistant-adapters';
 import { html, LitElement, nothing } from 'lit';
 import { unsafeHTML } from 'lit/directives/unsafe-html.js';
 import type { BrowserBridge, Collection, ServiceConfig } from '../../browser-bridge.js';
 import { t, type StringKey } from '../../i18n.js';
 import { renderMarkdown } from '../../markdown.js';
 import { defineElement, pageBridge } from '../../page.js';
+import { errorKey } from '../../assistant-errors.js';
 import { authorizedFetch, ServiceError, streamAnswer } from '../../services.js';
 
 type Task = 'summarize' | 'explain' | 'translate';
@@ -17,30 +18,6 @@ interface Turn {
 
 const NOTES_COLLECTION = 'Notes';
 export const LOCAL_MODEL_URL = 'http://127.0.0.1:11434';
-
-const ERRORS: Record<string, StringKey> = {
-  network_error: 'offline',
-  assistant_quota_exceeded: 'assistantQuota',
-  queue_timeout: 'assistantBusy',
-  rate_limited: 'assistantBusy',
-  local_unavailable: 'assistantLocalUnavailable',
-};
-
-function errorKey(error: unknown): StringKey {
-  if (error instanceof ServiceError)
-    return (
-      ERRORS[error.code] ??
-      (error.code.startsWith('provider_') ? 'assistantProviderError' : 'errorTitle')
-    );
-  if (error instanceof ProviderError) return 'assistantLocalUnavailable';
-  if (
-    error instanceof Error &&
-    error.name === 'BridgeError' &&
-    (error as { code?: string }).code === 'signed_out'
-  )
-    return 'signedOut';
-  return 'errorTitle';
-}
 
 /**
  * Assistant side panel (PRD AI-03, AI-04, AI-05): chat and page tasks through the Nexus assistant

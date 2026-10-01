@@ -1,0 +1,22 @@
+diff --git a/chrome/browser/ui/toolbar/toolbar_pref_names.cc b/chrome/browser/ui/toolbar/toolbar_pref_names.cc
+index d93b933b81..6cabc3de08 100644
+--- a/chrome/browser/ui/toolbar/toolbar_pref_names.cc
++++ b/chrome/browser/ui/toolbar/toolbar_pref_names.cc
+@@ -14,6 +14,17 @@ namespace toolbar {
+ 
+ void RegisterProfilePrefs(user_prefs::PrefRegistrySyncable* registry) {
+   base::ListValue default_pinned_actions;
++  // Nexus One: the assistant, Cloud and Collections panels are on the toolbar
++  // from the first start (ADR-0042).
++  for (const actions::ActionId nexus_action :
++       {kActionSidePanelShowNexusAssistant, kActionSidePanelShowNexusCloud,
++        kActionSidePanelShowNexusCollections}) {
++    const std::optional<std::string>& name =
++        actions::ActionIdMap::ActionIdToString(nexus_action);
++    if (name.has_value()) {
++      default_pinned_actions.Append(name.value());
++    }
++  }
+   const std::optional<std::string>& chrome_labs_action =
+       actions::ActionIdMap::ActionIdToString(kActionShowChromeLabs);
+   // ActionIdToStringMappings are not initialized in unit tests, therefore will

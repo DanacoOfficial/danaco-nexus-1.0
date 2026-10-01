@@ -309,6 +309,45 @@
       <message name="IDS_NEXUS_NEWTAB_SHORTCUTS" desc="Accessible name of the most visited sites on the new tab page.">
         Shortcuts
       </message>
+      <message name="IDS_NEXUS_NEWTAB_GREETING_MORNING" desc="Greeting on the new tab page before noon.">
+        Good morning. Where shall we start?
+      </message>
+      <message name="IDS_NEXUS_NEWTAB_GREETING_DAY" desc="Greeting on the new tab page in the afternoon.">
+        Hello. How can I help?
+      </message>
+      <message name="IDS_NEXUS_NEWTAB_GREETING_EVENING" desc="Greeting on the new tab page in the evening.">
+        Good evening. How can I help?
+      </message>
+      <message name="IDS_NEXUS_NEWTAB_MODES" desc="Accessible name of the switch between asking the assistant and searching the web on the new tab page.">
+        What the field does
+      </message>
+      <message name="IDS_NEXUS_NEWTAB_MODE_ASK" desc="Mode of the new tab field that sends the text to the assistant.">
+        Ask Nexus
+      </message>
+      <message name="IDS_NEXUS_NEWTAB_ASK_PLACEHOLDER" desc="Hint in the new tab field when it sends text to the assistant.">
+        Ask anything
+      </message>
+      <message name="IDS_NEXUS_NEWTAB_WEB_PLACEHOLDER" desc="Hint in the new tab field when it searches the web.">
+        Search the web or type an address
+      </message>
+      <message name="IDS_NEXUS_NEWTAB_SUGGESTIONS" desc="Accessible name of the suggested questions under the new tab field.">
+        Suggestions
+      </message>
+      <message name="IDS_NEXUS_NEWTAB_SUGGEST_PLAN" desc="Suggested request to the assistant on the new tab page.">
+        Plan my day
+      </message>
+      <message name="IDS_NEXUS_NEWTAB_SUGGEST_EMAIL" desc="Suggested request to the assistant on the new tab page.">
+        Write a polite e-mail
+      </message>
+      <message name="IDS_NEXUS_NEWTAB_SUGGEST_EXPLAIN" desc="Suggested request to the assistant on the new tab page.">
+        Explain in simple words
+      </message>
+      <message name="IDS_NEXUS_NEWTAB_SUGGEST_TRANSLATE" desc="Suggested request to the assistant on the new tab page.">
+        Translate a text
+      </message>
+      <message name="IDS_NEXUS_NEWTAB_CONVERSATION" desc="Accessible name of the conversation with the assistant on the new tab page.">
+        Conversation with Nexus
+      </message>
       <message name="IDS_NEXUS_HISTORY_TITLE" desc="Heading of the history side panel.">
         History
       </message>

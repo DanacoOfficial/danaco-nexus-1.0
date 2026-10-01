@@ -168,9 +168,12 @@ void RegisterNexusWebUIConfigs() {
 }
 
 bool IsNexusWebUIAllowedToMakeNetworkRequests(const url::Origin& origin) {
+  // The new tab page answers inline through the assistant API (ADR-0042);
+  // CSP connect-src still limits every page to the Nexus services.
   return origin.scheme() == content::kChromeUIScheme &&
          (origin.host() == GetPanelInfo(Panel::kAssistant).host ||
-          origin.host() == GetPanelInfo(Panel::kCloud).host);
+          origin.host() == GetPanelInfo(Panel::kCloud).host ||
+          origin.host() == kNexusNewTabHost);
 }
 
 }  // namespace nexus
