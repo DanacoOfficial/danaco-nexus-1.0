@@ -58,3 +58,6 @@ zminifikowanej paczce portalu Account, `assets/index-*.js`). Przed nagłówkami:
   - nginx `request-host-used` — `$host` przekazywany do API jest ograniczony `server_name`
     (nieznane hosty odrzuca `ssl_reject_handshake` serwera domyślnego); `header-redefinition` —
     zamierzone: lokalizacje portali powtarzają HSTS obok nagłówków CSP — fałszywe alarmy.
+- Semgrep (`p/default`, `p/typescript`, `p/c`), 1.10 po południu, nowy kod: most otwartych kart
+  i pasek adresu (`browser/ui/webui`), WebUI (`webui/src`), OAuth Nexus One Account (schemat `OAuth`
+  w userinfo, `accountcapabilities:batchGet`): 0 wyników.
