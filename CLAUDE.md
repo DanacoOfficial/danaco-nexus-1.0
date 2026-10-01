@@ -34,5 +34,10 @@ Obszar roboczy (ten katalog) jest osobnym repozytorium: pliki pamięci, `docs/re
 - Zasoby WebUI przeglądarki GRIT bierze z `nexus-one-browser/webui/dist`: po zmianie `webui/src` najpierw `pnpm -C nexus-one-browser/webui build` (robi to `scripts/build.sh`), inaczej ninja spakuje stare pliki. Przed ręcznym uruchomieniem `out/*/chrome` (pakowanie, pomiary) budować też cel `chrome` — samo `browser_tests` zostawia w binarce przeglądarki stare zasoby WebUI.
 - Nie edytuj źródeł Chromium w trakcie `autoninja`: plik skompilowany w chwili edycji dostaje `.o`
   nowszy od źródła i następna budowa go pomija. Po takiej edycji `touch <plik>` przed budową.
+- Błędy kompilacji bez budowy (także w trakcie `autoninja`): `python3 nexus-one-browser/scripts/syntax-check.py
+  <plik nakładki> patches/<NNN>.patch` (flagi z `out/linux-x64-testing/compile_commands.json`,
+  `gn gen --export-compile-commands=nexus_unittests,browser_tests out/linux-x64-testing`).
+- Pliki generowane (`nexus_webui_strings.h`, `strings.generated.ts`, `.grd`, `.xtb`) tylko z
+  `generate-strings.py` — nie formatować ich ani nie przywracać `git checkout`.
 - Równolegle działa inna sesja w `/danaco/nexus-one1` — nie dotykać jej plików ani procesów.
 - Bez subagentów i workflow (wymóg zlecenia).
