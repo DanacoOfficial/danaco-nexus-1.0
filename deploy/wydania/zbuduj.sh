@@ -309,17 +309,17 @@ if [ "$BEZ_BRAMKI" != "--bez-bramki" ]; then
   printf 'testy zebrane: %s\n' "$ZEBRANE_TESTY" >>"$DZIENNIK"
   # Równolegle (pytest-xdist z extra `test` blokady), gdy środowisko bramki go ma: pełny przebieg
   # sekwencyjny trwa 4 min na spokojnym serwerze, ale 14 min, gdy inne sesje obciążają procesory
-  # (pomiary w deploy/wydania/README.md, „Czas kroku pytest”), i zbliża się do limitu. `--dist loadfile`
-  # trzyma testy jednego pliku w jednym procesie: pliki dzielą zasoby (zakresy systemd terminala,
-  # gniazda przeglądarki, katalogi w tmp_path modułu), a różne pliki ich nie dzielą. Procesów
+  # (pomiary w deploy/wydania/README.md, „Czas kroku pytest”). `--dist loadgroup` dzieli testy
+  # pojedynczo, a pliki dzielące zasoby systemu (WSPOLNE_ZASOBY w tests/conftest.py: zakresy systemd
+  # terminala, gniazda przeglądarki) trzyma każdy w jednym procesie. Procesów
   # roboczych jest tyle, ile rdzeni minus 8 (zapas dla testów interfejsu w tle i usług serwera).
   # PYTEST_XDIST_N ustawia liczbę wprost, PYTEST_XDIST_N=0 wymusza przebieg sekwencyjny.
   ROWNOLEGLE=()
   RDZENIE="$(nproc 2>/dev/null || echo 4)"
   LICZBA_PROCESOW="${PYTEST_XDIST_N:-$(( RDZENIE > 12 ? RDZENIE - 8 : 4 ))}"
   if [ "$LICZBA_PROCESOW" != 0 ] && PYTEST_ADDOPTS="" "$PYTHON" -c 'import xdist' 2>/dev/null; then
-    ROWNOLEGLE=(-n "$LICZBA_PROCESOW" --dist loadfile)
-    printf 'pytest: równolegle, procesy %s (pytest-xdist, podział wg plików)\n' "$LICZBA_PROCESOW" | tee -a "$DZIENNIK" >&2
+    ROWNOLEGLE=(-n "$LICZBA_PROCESOW" --dist loadgroup)
+    printf 'pytest: równolegle, procesy %s (pytest-xdist, podział wg testów, pliki ze wspólnymi zasobami razem)\n' "$LICZBA_PROCESOW" | tee -a "$DZIENNIK" >&2
   else
     printf 'pytest: sekwencyjnie (PYTEST_XDIST_N=0 albo brak pytest-xdist w środowisku bramki)\n' | tee -a "$DZIENNIK" >&2
   fi
