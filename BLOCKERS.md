@@ -25,7 +25,7 @@ Każda pozycja: co jest gotowe, czego brakuje, jedyny brakujący krok.
   produkcyjnej).
 - Jedyny krok: rejestracja aplikacji i ustawienie zmiennych `OIDC_*` w sekretach wdrożenia.
 
-## B-04. Produkcyjny klucz CUP serwera aktualizacji — decyzja 30.09: klucz generuje agent na `danaco-nexus` (ADR-0040)
+## B-04. Produkcyjny klucz CUP serwera aktualizacji — klucz wersji 2 wygenerowany 1.10 (ADR-0046); zostaje przypięcie w `release.gni` przy wdrożeniu produkcyjnym
 - Gotowe: serwer `nexus-infra/update-server` podpisuje odpowiedzi Omaha 4 (CUP, ECDSA P-256, wiele
   wersji kluczy przez `CUP_KEYS`); łatka `080-updater.patch` weryfikuje odpowiedzi
   `update.nexus-one.app` kluczem z `nexus_cup_public_key`/`nexus_cup_key_version`, inne serwery
@@ -45,26 +45,28 @@ Każda pozycja: co jest gotowe, czego brakuje, jedyny brakujący krok.
   otrzymania.
 - Jedyny krok: ustawić sekrety CI podpisu (pipeline podpisu — F12) i Team ID w `branding.gni`.
 
-## B-06. Wspólny magazyn pnpm tylko do odczytu dla konta admin
-- `/danaco/programy/zasoby/pnpm/store` (nakładka `/danaco/programy/bin/pnpm`, `umask 002`) ma być
-  zapisywalny dla grupy `danaco-projekty`, ale katalogi `store/v11/files/*` należą do `root:root`
-  z prawami 0755, a konto admin nie jest w grupie `danaco-projekty` — `pnpm install` nie zapisze
-  nowych pakietów (1.10: `Failed to write cafs: Permission denied`).
-- Obejście w tym obszarze: `PNPM_CONFIG_STORE_DIR=/danaco/cache/konta/admin/pnpm-store`.
-- Jedyny krok (właściciel serwera): `chgrp -R danaco-projekty` + `chmod -R g+w` magazynu
-  i dopisanie konta admin do grupy — albo zgoda na wykonanie tego przez agenta.
+## B-06. Wspólny magazyn pnpm — ROZWIĄZANE 1.10
+- `/danaco/programy/zasoby/pnpm` i `/danaco/cache/pnpm-zasoby`: grupa `programy-zapis`
+  (admin, danaco-nexus, agent), `g+rwX`, setgid na katalogach; komentarz nakładki `pnpm`
+  poprawiony (wspominał nieistniejącą grupę `danaco-projekty`). Sesje sprzed zmiany nadal mają
+  starą listę grup — do ich końca `PNPM_CONFIG_STORE_DIR` konta.
 
-## B-07. Konto testowe Nexusa na przedsionku
-- Logowanie OIDC, rozmowy i pliki są sprawdzone testami na lokalnym wystawcy; sprawdzenie na żywo
-  na `test.danaco-nexus.pl` wymaga konta z aktywnym planem płatnym. Prośba wysłana do sesji
-  Danaco Nexus 1.10 (także: chmura przedsionka odpowiadała 502, rozmowy incognito po stronie Nexusa).
+## B-07. Konto testowe Nexusa na przedsionku — ROZWIĄZANE 1.10
+- Dane: `/etc/danaco/nexus-one/przedsionek-konto-testowe.env` (konto z planem Pro + konto Basic
+  Auth przedsionka). Nadal po stronie Nexusa: chmura przedsionka (502, bez Nextcloud) i rozmowy
+  incognito (`POST /api/conversations {"incognito": true}` — po wdrożeniu kontraktu).
 
-## B-08. Serwer Sync obszaru nexus-one2 na danaco-nexus
-- Kontrakt Nexusa przewiduje Sync Nexus One pod `…/nexus-one/sync/*` (produkcja 127.0.0.1:8960,
-  przedsionek 8970) — porty uzgodnione z obszarem `/danaco/nexus-one1`. Ten obszar buduje
-  równolegle (decyzja właściciela 1.10) i nie zajmuje tych portów; przedsionek odpowiada dziś 502.
-- Gotowe: serwer Sync i wymiana tokenu Nexusa w `nexus-account` (testy), klient po stronie
-  przeglądarki do dopięcia po wdrożeniu.
-- Jedyny krok (właściciel): przydział portów/ścieżki dla usług nexus-one2 na `danaco-nexus`
-  (np. `…/nexus-one2/sync/*`) albo decyzja, że do pierwszego wydania obie przeglądarki dzielą jeden
-  serwer Sync.
+## B-08. Serwer Sync obszaru nexus-one2 — ROZWIĄZANE 1.10 (ADR-0046)
+- Usługi pod `test.danaco-nexus.pl/nexus-one2/{konto,sync,update}/*` (porty 8980–8982,
+  trasy dodane przez Danaco Nexus). Produkcja — po wdrożeniu OIDC Nexus One na `danaco-nexus.pl`.
+
+## B-09. macOS
+- Chromium nie da się zbudować dla macOS na Linuksie, a licencja Apple SDK wiąże go ze sprzętem
+  Apple. Jedyny krok: komputer Mac (albo runner macOS w CI) z Xcode; konfiguracje `mac-*.gn` są
+  gotowe, podpis i notaryzacja — B-05.
+
+## B-10. Android
+- Budowa z Linuksa jest możliwa (`target_os = ["android"]`, ok. 40 GB źródeł i ok. 100 GB budowy),
+  ale wersja „rdzeń + usługi” (ADR-0040) to osobny interfejs Androida: asystent, Cloud, Sync,
+  ochrona i logowanie Nexusa w Java/Kotlin zamiast WebUI paska bocznego — prace na tygodnie,
+  po wyborze przeglądarki przez właściciela (budowy równoległe, pamięć „Równoległe budowy”).
