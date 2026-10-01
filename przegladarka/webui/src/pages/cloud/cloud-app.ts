@@ -114,7 +114,9 @@ export class NexusCloudApp extends LitElement {
 
   private fail(error: unknown) {
     this.error =
-      error instanceof ServiceError ? (ERRORS[error.code] ?? 'errorTitle') : 'errorTitle';
+      error instanceof ServiceError
+        ? (ERRORS[error.code] ?? (error.status >= 500 ? 'cloudUnavailable' : 'errorTitle'))
+        : 'errorTitle';
     this.plansUrl = purchaseUrl(error);
   }
 
@@ -364,7 +366,7 @@ export class NexusCloudApp extends LitElement {
   private renderError() {
     if (!this.error) return nothing;
     return html`<nx-alert tone=${this.plansUrl ? 'info' : 'danger'} heading=${t('errorTitle')}
-      >${t(this.error)}
+      >${this.error === 'errorTitle' ? '' : t(this.error)}
       ${
         this.plansUrl
           ? html`<nx-button size="sm" @click=${() => void this.bridge.openUrl(this.plansUrl!)}
