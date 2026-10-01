@@ -68,6 +68,17 @@ Ostatnia aktualizacja: 2026-09-30 (wieczór).
 - Windows — braki brandingu: katalog instalacji `Chromium`, wydawca „The Chromium Authors”, ilustracje pierwszego uruchomienia z logo Chromium, „Gemini” i „Google Chrome”, pasek „Google API keys are missing” (także Linux), skrót `Ctrl+Shift+.` przez VNC nie otworzył panelu (do sprawdzenia).
 - Właściciel poprosił o projekt wizualny okna: istnieje tylko DS (tokeny, komponenty, logo ADR-0020); makiety całego okna nie było — do opracowania i akceptacji.
 
+## Stan 1.10 rano — elementy z makiety (ADR-0042) i ochrona (ADR-0044)
+- Nowa karta wg makiety (logo z orbitującym satelitą, animowane tło, rozmowa z Nexusem w polu, podpowiedzi, kafelki, karty), zwijanie rozmowy; strona powitalna przeprojektowana (logo, tło, przeglądarka domyślna); ustawienia Nexus: układ okna (strona lewa/prawa, pasek modułów, zwijanie rozmowy), przeglądarka domyślna, ochrona.
+- Pasek modułów przy krawędzi okna (łatka 140): Asystent, Cloud, Kolekcje, Notatki, Historia, ustawienia; strona wg preferencji panelu bocznego; ukrywanie. Ikony Nexus na pasku narzędzi; Asystent, Cloud, Kolekcje przypięte domyślnie (łatka 100).
+- Logo Satelita na Lagunie w generatorze marki: 124 zasoby, 35 nadpisań Chromium, ikony wektorowe produktu (`product*.icon`).
+- Windows: tożsamość instalacji „Danaco\Nexus One”, ProgID i GUID-y Nexus (łatka 120) — instalacja z wcześniejszych buildów „Chromium” nie zostanie zaktualizowana w miejscu (inna ścieżka); upstreamowy kreator pierwszego uruchomienia wyłączony (łatka 130); pasek „Google API keys are missing” usunięty (łatka 110).
+- Błąd tłumaczeń: 547 komunikatów z nazwą produktu wypadało z tłumaczeń (identyfikatory GRIT liczone z treści) — `rebrand-strings.py` przenosi tłumaczenia na nowe identyfikatory.
+- Ochrona (ADR-0044): serwer aktualizacji scala URLhaus + Phishing.Database (`update-threats`, 386 511 hostów 1.10), przeglądarka pobiera listę raz na dobę i blokuje hosty stroną ostrzeżenia; znaczek „Ochrona aktywna” w pasku adresu (łatka 150). Do zrobienia: przechowywanie listy jako skróty 64-bit (pamięć).
+- Tryb lokalny asystenta usunięty (ADR-0043).
+- Testy: WebUI 57/57 (99,4% / 95,6%), `browser_tests Nexus*` 21/21, `nexus_unittests` zielone, update-server 27/27.
+- NIE DZIAŁA jeszcze: odpowiedzi asystenta i chmura w przeglądarce — adresy usług wskazują `nexus-one.app`, logowanie przez stare `nexus-account`. Następny blok: klient OIDC Nexusa w przeglądarce (PKCE, `nexus-one-desktop`, przechwycenie callbacku), asystent na `/api/conversations` + `/api/runs/{id}/events`, chmura na `/api/cloud`, fasada Gaia dla Sync weryfikująca tokeny Nexusa (JWKS); testy na `test.danaco-nexus.pl`.
+
 ## Zasada pracy do pierwszego wydania (właściciel, 1.10)
 Obszary `/danaco/nexus-one1` i `/danaco/nexus-one2` budują Nexus One równolegle i niezależnie, każdy według swojego planu. Po pierwszym wydaniu właściciel zainstaluje obie przeglądarki, porówna działanie i wygląd i zdecyduje o dalszym losie projektów (możliwe dwa produkty). Wspólne są wyłącznie usługi Danaco Nexus (kontrakt OIDC z PR danaco-nexus#54). Cel tego obszaru: kompletne, instalowalne wydanie (Windows priorytet, potem Linux, macOS, Android).
 
