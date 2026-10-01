@@ -93,6 +93,10 @@ Każda pozycja: co jest gotowe, czego brakuje, jedyny brakujący krok.
   `sw.js` PWA Nexusa (zmieniony 1.10 11:19 UTC) ma `NavigationRoute(index.html)` z `denylist`
   bez `/oauth/` — po wizycie na `/zaloguj` service worker przejmuje nawigację do `/oauth/authorize`.
   Logowanie z Windows o 11:58 przeszło (service worker nie był jeszcze aktywny w tym profilu).
-- Dotyczy każdego klienta OIDC Nexusa, który loguje w przeglądarce z aktywnym service workerem.
+- Dotyczy każdego klienta OIDC Nexusa, który loguje w przeglądarce z aktywnym service workerem —
+  także PRODUKCJI: `https://danaco-nexus.pl/sw.js` (wystawca wydań, `nexus_services.gni`) ma ten sam
+  `denylist` bez `/oauth/` (sprawdzone 1.10 ok. 12:20 UTC). Kto otworzył Nexusa w profilu Nexus One,
+  ten nie zaloguje przeglądarki do konta. Po stronie przeglądarki nie ma wąskiego obejścia (wyłączenie
+  service workerów całego źródła Nexusa odebrałoby aplikacji Nexus powiadomienia i tryb offline).
 - Jedyny krok (repozytorium Nexusa): dopisać do `denylist` `NavigationRoute` wzorce `/^\/oauth\//`
   i `/^\/\.well-known\//`, wdrożyć na przedsionek; potem `nexus-infra/e2e/sync-two-browsers.mjs`.
