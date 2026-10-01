@@ -20,8 +20,13 @@ usług, jak aplikacja Nexus na telefonie czy rozszerzenie przeglądarki.
 - **Asystent:** pole rozmowy na nowej karcie i panel asystenta korzystają z rozmów Nexusa — ta sama
   historia, te same modele, narzędzia i wiedza konta. Rozmowa zaczęta w przeglądarce jest widoczna
   w Nexusie i odwrotnie. Zadania na stronie (streszczenie, tłumaczenie, wyjaśnienie) idą jako
-  wiadomości do rozmowy Nexusa z treścią strony; tryb lokalny (Ollama na urządzeniu) zostaje jako
-  wyjątek prywatności.
+  wiadomości do rozmowy Nexusa z treścią strony.
+- **Bez trybu lokalnego, z incognito** (właściciel 1.10): Nexus jest aplikacją chmurową — wszystko
+  zapisuje się na serwerze. Tryb lokalny (Ollama na urządzeniu) zostaje usunięty z przeglądarki.
+  Rozmowy, które mają się nie zapisywać, prowadzi się w trybie incognito: rozmowa bez zapisu historii
+  na serwerze. Okno incognito przeglądarki używa go zawsze; w zwykłym oknie użytkownik włącza go
+  przełącznikiem przy polu rozmowy. Nexus nie ma dziś rozmów incognito — do dodania w Nexusie
+  (dla wszystkich aplikacji pakietu, nie tylko przeglądarki).
 - **Pliki:** API plików Nexusa (ADR-0041).
 - **Konto:** konto Nexusa; przeglądarka dostaje token urządzenia Nexusa.
 - **Zostaje po stronie Nexus One** tylko to, czego Nexus nie ma, bo wynika z protokołów Chromium:
