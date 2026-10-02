@@ -15,7 +15,8 @@ numeracja wersji zgodna z [SemVer](https://semver.org/lang/pl/).
   limit 6 GB, znika z kontem); Flutter dostaje zapisywalne kopie blokady i wtyczki Gradle
   (`flutter build appbundle`) w `run_program`, terminalu i CLI agenta; Chrome przez nakładkę z `--no-sandbox`
   (mmdc, marp, lighthouse), katalog gniazd `/run/user/<uid>` dla gpg-agent, `~/.bazelrc` z katalogiem
-  wyjściowym Bazela poza projektem; pamięci kont serwera (`/danaco/cache/konta`) w piaskownicy puste.
+  wyjściowym Bazela poza projektem; pamięci kont serwera (`/danaco/cache/konta`) w piaskownicy puste;
+  Java dostaje przekaźnik sieci (Maven: `MAVEN_OPTS` z transportem `wagon`, Gradle: `gradle.properties`).
 - **ffmpeg 9** (`wideo/ffmpeg-9/program/bin`) zamiast usuniętego 7.0.2.
 - **Katalog programów**: bez klientów płatnych API obrazu, wideo i mowy, XTTS-v2 i ACE-Step w Pythonie;
   muzykę i piosenki agent tworzy silnikiem C++ (`acestep-ace-lm` → `acestep-ace-synth`).

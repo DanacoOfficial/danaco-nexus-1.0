@@ -73,6 +73,7 @@ from nexus.agent.piaskownica import (
     przygotuj_sekrety,
     srodowisko,
     srodowisko_programow,
+    ustawienia_gradle,
     znajdz_bwrap,
 )
 from nexus.agent.piaskownica import polecenie as polecenie_piaskownicy
@@ -332,6 +333,9 @@ class Sesja:
             self.kopie = Path(tempfile.mkdtemp(prefix="terminal-sdk-", dir=settings.work_dir))
             zmienne.update(nakladka_chrome(self.kopie / "bin"))
             self.lacze = None if siec_hosta(settings) else Lacze()
+            if self.lacze is not None:
+                # Gradle bierze przekaźnik sieci z gradle.properties (posrednik_sieci.WLASCIWOSCI_JAVY).
+                ustawienia_gradle(Path(zmienne["GRADLE_USER_HOME"]))
             _rozmiar_pty(master, 24, 80)
             os.set_blocking(master, False)
             argumenty = polecenie_piaskownicy(
