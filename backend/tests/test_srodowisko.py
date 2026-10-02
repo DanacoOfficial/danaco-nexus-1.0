@@ -113,7 +113,7 @@ def test_diagnostyka_widzi_sprzecznosc_licencji_ze_sprzedaza(monkeypatch: pytest
     monkeypatch.setenv("NEXUS_PLATNOSCI_STRIPE_KLUCZ", "sk_live_licencja")
     ze_sprzedaza = check_licencje_narzedzi(ustawienia)
     assert ze_sprzedaza.ok is False
-    # Uruchamianie programów serwera sięga też po modele niekomercyjne (XTTS-v2, F5-TTS…).
+    # Uruchamianie programów serwera sięga też po modele niekomercyjne (F5-TTS, InsightFace…).
     assert "run_program" in ze_sprzedaza.detail
 
     # Właściciel może sprzeczność przyjąć — wtedy kontrola przestaje zapalać czerwone

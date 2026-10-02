@@ -12,8 +12,8 @@ from nexus.kontrole import LEKKA, Check, kontrola
 #: pobierania opłat. Zależność licencyjną sprawdza się przy dokładaniu modelu, nie przy
 #: każdym uruchomieniu — dlatego wykaz jest ręczny, a nie czytany z dysku.
 NARZEDZIA_NIEKOMERCYJNE: dict[str, str] = {
-    "run_program": "uruchamia każdy program serwera, także modele niekomercyjne: XTTS-v2 (CPML), "
-    "F5-TTS (CC-BY-NC), InsightFace, SDXL-Turbo, pyiqa (PolyForm-NC), FaceFusion i Wav2Lip",
+    "run_program": "uruchamia każdy program serwera, także modele niekomercyjne: F5-TTS (CC-BY-NC), "
+    "InsightFace, SDXL-Turbo, pyiqa (PolyForm-NC), FaceFusion i Wav2Lip",
 }
 
 
