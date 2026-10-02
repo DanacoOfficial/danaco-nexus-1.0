@@ -1,3 +1,0 @@
-#!/bin/sh
-# caddy (Caddy 2.11.4 z /danaco/programy/serwery/caddy - osobna kopia narzedzi agenta, wersja w serwery/caddy/WERSJA; niezalezna od uslugi w /danaco/uslugi).
-exec /danaco/programy/serwery/caddy/caddy "$@"

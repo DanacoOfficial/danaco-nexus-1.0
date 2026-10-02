@@ -1,6 +1,0 @@
-#!/bin/sh
-# pg_upgrade (PostgreSQL 18.6 z /danaco/programy/serwery/postgresql - osobna kopia narzedzi agenta, wersja w serwery/postgresql/WERSJA; niezalezna od PostgreSQL uslug).
-PG=/danaco/programy/serwery/postgresql
-LD_LIBRARY_PATH="$PG/usr/lib/x86_64-linux-gnu${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
-export LD_LIBRARY_PATH
-exec "$PG/usr/lib/postgresql/18/bin/pg_upgrade" "$@"

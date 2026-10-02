@@ -25,8 +25,6 @@ dane/
 data/
 logs/
 programy/
-# Pakiet katalogu programów serwera (kopie plików /danaco/programy) jest w repozytorium w całości.
-!deploy/serwer/katalog-naprawa/programy/
 .cache/
 # Wzorzec bez ukośnika dopasowuje **każdy** katalog o tej nazwie, na dowolnej głębokości.
 # `dane/` złapało przez to `frontend/src/dane/` — katalog z kodem, nie z danymi: leży w nim
