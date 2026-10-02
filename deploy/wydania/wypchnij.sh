@@ -51,6 +51,48 @@ done
 
 biezace() { if [ -L "$WYDANIA/$1" ]; then basename "$(readlink -f "$WYDANIA/$1")" || true; fi; }
 
+# Pule kont Claude (2.10.2026): produkcja i przedsionek NIE dzielą kont OAuth — wspólne konto
+# znaczy wspólny limit użycia, więc testy w przedsionku zjadałyby limit klientów produkcji.
+# Każde środowisko ma własną listę w <dane>/claude-profil/oauth-tokeny/ (produkcja: konto-1..3,
+# przedsionek: konto-4); żaden skrypt nie kopiuje tokenów między nimi. Ten krok porównuje skróty
+# SHA-256 tokenów obu pul (bez wypisywania wartości) i odmawia wydania, gdy ten sam token jest
+# w obu. Ostrzega też, gdy NEXUS_WORKER_CONCURRENCY środowiska przekracza liczbę jego kont.
+sprawdz_pule_kont() {
+  [ -n "$APLIKACJA" ] || return 0
+  local etap profil_p profil_q wspolne liczba rownolegle srodowisko
+  profil_p="$APLIKACJA/produkcja/dane/claude-profil"
+  profil_q="$APLIKACJA/przedsionek/dane/claude-profil"
+  # Pula środowiska to oauth-tokeny/*; zapasowy oauth-token liczy się tylko przy pustej puli
+  # (backend/nexus/agent/konta.py: konta()).
+  skroty() {
+    local plik pliki=("$1"/oauth-tokeny/*)
+    [ -e "${pliki[0]}" ] || pliki=("$1"/oauth-token)
+    for plik in "${pliki[@]}"; do
+      case "${plik##*/}" in .*) continue ;; esac
+      [ -f "$plik" ] && [ -s "$plik" ] || continue
+      printf '%s %s\n' "$(tr -d '[:space:]' < "$plik" | sha256sum | cut -c1-64)" "${plik#"$1"/}"
+    done
+  }
+  if [ -d "$profil_p" ] && [ -d "$profil_q" ]; then
+    wspolne="$(join <(skroty "$profil_p" | sort) <(skroty "$profil_q" | sort) | awk '{print "produkcja " $2 " = przedsionek " $3}')"
+    if [ -n "$wspolne" ]; then
+      echo "BŁĄD: produkcja i przedsionek dzielą konto Claude (ten sam token):" >&2
+      echo "$wspolne" >&2
+      echo "Każde środowisko ma własną pulę w claude-profil/oauth-tokeny/ — usuń token z jednej z nich." >&2
+      exit 1
+    fi
+  fi
+  for etap in produkcja przedsionek; do
+    srodowisko="$APLIKACJA/$etap"
+    [ -d "$srodowisko/dane/claude-profil/oauth-tokeny" ] || continue
+    liczba="$(find "$srodowisko/dane/claude-profil/oauth-tokeny" -maxdepth 1 -type f -size +0 ! -name '.*' | wc -l)"
+    rownolegle="$(cat "$srodowisko"/konfiguracja/*.env 2>/dev/null | sed -n 's/^NEXUS_WORKER_CONCURRENCY=//p' | tail -1)"
+    if [ -n "$rownolegle" ] && [ "$liczba" -gt 0 ] && [ "$rownolegle" -gt "$liczba" ]; then
+      mow "UWAGA: $etap ma NEXUS_WORKER_CONCURRENCY=$rownolegle przy $liczba kontach Claude — zadania będą czekać na limit kont"
+    fi
+  done
+}
+
 # Etap to dwie jednostki: API i proces roboczy. Obie biorą kod z tego samego wydania,
 # więc obie muszą wstać na nowe — inaczej agent zostałby na poprzednim kodzie.
 przeladuj() {
@@ -301,6 +343,7 @@ if [ "$UKLAD" = aplikacja ]; then
       odmow_podgladu "$ZNACZNIK"
       sprawdz_manifest "$ZNACZNIK"
       sprawdz_jezyk "$ZNACZNIK"
+      sprawdz_pule_kont
       przestaw "$PRZEDSIONEK" "$WERSJE/$ZNACZNIK"
       przeladuj danaco-nexus-przedsionek.service danaco-nexus-worker-przedsionek.service
       # Przedsionek nie cofa się sam: zepsutą wersję trzeba móc obejrzeć (dzienniki jednostek).
@@ -321,6 +364,7 @@ if [ "$UKLAD" = aplikacja ]; then
       sprawdz_manifest "$ZNACZNIK"
       sprawdz_jezyk "$ZNACZNIK"
       sprawdz_origin_main "$ZNACZNIK"
+      sprawdz_pule_kont
       sprawdz_obserwacje "$ZNACZNIK"
       porownaj_brame "$ZNACZNIK"
       uzgodnij_indeksy "$ZNACZNIK"

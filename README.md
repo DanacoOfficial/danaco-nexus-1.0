@@ -45,7 +45,11 @@ Agent nie korzysta z API Anthropic. Każde zadanie uruchamia Claude Code CLI
 w pliku `claude-profil/oauth-tokeny/<konto>` (`konto-1`, `konto-2`, …); przebieg bierze
 pierwsze konto bez przerwy, a po limicie użycia albo odrzuceniu tokenu przechodzi na następne
 i wznawia tę samą sesję CLI (`backend/nexus/agent/konta.py`). Profil bez katalogu kont pracuje
-na jednym tokenie `claude-profil/oauth-token`. Proces CLI startuje w osobnej przestrzeni montowań (`bwrap`):
+na jednym tokenie `claude-profil/oauth-token`. **Produkcja i przedsionek mają rozłączne pule kont**
+(2.10.2026: produkcja `konto-1`…`konto-3`, przedsionek `konto-4`): wspólne konto to wspólny limit
+użycia. Tokenów nie kopiuje się między środowiskami; `deploy/wydania/wypchnij.sh` odmawia wydania,
+gdy ten sam token jest w obu pulach, i ostrzega, gdy `NEXUS_WORKER_CONCURRENCY` środowiska przekracza
+liczbę jego kont (produkcja 3, przedsionek 1 — liczba kont przedsionka to parametr jego konfiguracji). Proces CLI startuje w osobnej przestrzeni montowań (`bwrap`):
 widzi przestrzeń użytkownika i łańcuch narzędzi serwera, nie widzi kodu Nexusa ani
 pozostałych projektów na dysku. Narzędzia Nexusa dostarcza serwer MCP — uruchamiany
 **poza** piaskownicą, bo potrzebuje kodu i bazy, i dostępny dla CLI przez gniazdo

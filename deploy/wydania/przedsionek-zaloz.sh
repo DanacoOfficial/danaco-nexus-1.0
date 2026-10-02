@@ -369,6 +369,8 @@ sprawdz_profil() {
       return 0
     fi
     if jako "$KONTO" test -s "$OBECNA/oauth-token"; then token=1; fi
+    # Własna pula kont przedsionka (oauth-tokeny/konto-N) — nigdy kopie kont produkcji.
+    if jako "$KONTO" sh -c 'ls "$1"/oauth-tokeny/* >/dev/null 2>&1' sh "$OBECNA"; then token=1; fi
     prawa="$(jako "$KONTO" stat -c %a -- "$OBECNA")"
     case "$prawa" in
       *00) ;;
@@ -386,7 +388,7 @@ sprawdz_profil() {
   fi
   stan "profil Claude" "$opis, bez tokenu"
   if [ "$NOWA" = 1 ]; then
-    DO_ZROBIENIA+=("token Claude (koordynator): $OBECNA/oauth-token, właściciel $KONTO, prawa 600 — ten sam co produkcji albo nowy z claude setup-token; potem ten skrypt jeszcze raz. Do tego czasu przedsionek zostaje przy profilu produkcji.")
+    DO_ZROBIENIA+=("konta Claude (koordynator): własna pula przedsionka w $OBECNA/oauth-tokeny/konto-N (właściciel $KONTO, prawa 600) — NIGDY konta produkcji (wspólny limit użycia; wypchnij.sh odmawia wydania przy wspólnym tokenie); token z claude setup-token na osobnym koncie, zapis: sudo -u $KONTO env NEXUS_CLAUDE_PROFILE_DIR=$OBECNA deploy/zapisz-token.sh --konto konto-N. NEXUS_WORKER_CONCURRENCY przedsionka = liczba jego kont (dziś 1). Potem ten skrypt jeszcze raz.")
   else
     DO_ZROBIENIA+=("token Claude (koordynator): konfiguracja przedsionka wskazuje $OBECNA, a tokenu tam nie ma — agent przedsionka nie ruszy")
   fi
