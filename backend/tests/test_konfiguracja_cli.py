@@ -278,7 +278,12 @@ async def test_polecenie_pomocy_i_zuzycia_liczy_nexus(
 ) -> None:
     settings, database, conversation_id, run_id, _file_id, log = await prepare(tmp_path, monkeypatch, "text")
     await AgentRunner(settings, database).execute(run_id)
-    for tekst, oczekiwane in (("/help", "/compact"), ("/usage", "zadania: 1"), ("/status", "tryb: rozmowa")):
+    for tekst, oczekiwane in (
+        ("/help", "/compact"),
+        ("/usage", "zadania: 1"),
+        ("/status", "zadania w toku w tej rozmowie: 0"),
+        ("/tasks", "nie trwa żadne zadanie"),
+    ):
         kolejny = await add_run(database, conversation_id, tekst)
         await AgentRunner(settings, database).execute(kolejny)
         tresc = " ".join(
