@@ -69,7 +69,7 @@ sprawdz_pule_kont() {
     [ -e "${pliki[0]}" ] || pliki=("$1"/oauth-token)
     for plik in "${pliki[@]}"; do
       case "${plik##*/}" in .*) continue ;; esac
-      [ -f "$plik" ] && [ -s "$plik" ] || continue
+      if [ ! -f "$plik" ] || [ ! -s "$plik" ]; then continue; fi
       printf '%s %s\n' "$(tr -d '[:space:]' < "$plik" | sha256sum | cut -c1-64)" "${plik#"$1"/}"
     done
   }
