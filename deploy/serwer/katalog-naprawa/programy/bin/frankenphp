@@ -1,3 +1,0 @@
-#!/bin/sh
-# frankenphp (FrankenPHP 1.12.7 (PHP 8.5.10, Caddy 2.11.4) z /danaco/programy/serwery/frankenphp - osobna kopia narzedzi agenta, wersja w serwery/frankenphp/WERSJA; niezalezna od uslugi w /danaco/uslugi).
-exec /danaco/programy/serwery/frankenphp/frankenphp "$@"
