@@ -160,6 +160,7 @@ async def usun_dane_konta(
     await _krok("indeks wektorowy", _usun_z_indeksu(settings, owner))
     await _krok("strony", asyncio.to_thread(_usun_strony, settings, owner))
     await _krok("projekty", asyncio.to_thread(_usun_projekty, settings, owner))
+    await _krok("pamięć budów", asyncio.to_thread(_usun_pamiec_budow, settings, owner))
     await _krok("skrzynki", _usun_skrzynki(settings, database, owner))
     await _krok("poczta", asyncio.to_thread(_usun_poczte, settings, owner))
     await _krok("kalendarz", asyncio.to_thread(_usun_kalendarze, settings, owner))
@@ -204,6 +205,13 @@ def _usun_projekty(settings: Settings, owner: uuid.UUID) -> None:
     for katalog in projekty_konta(settings, owner):
         shutil.rmtree(katalog, ignore_errors=True)
         zapomnij_projekt(settings, katalog.name, owner)
+
+
+def _usun_pamiec_budow(settings: Settings, owner: uuid.UUID) -> None:
+    """Zależności budów konta z ``run_program`` (Gradle, pnpm, npm, Maven)."""
+    from nexus.agent.piaskownica import katalog_pamieci_budow
+
+    shutil.rmtree(katalog_pamieci_budow(settings.cache_dir, owner), ignore_errors=True)
 
 
 async def _usun_skrzynki(settings: Settings, database: Database, owner: uuid.UUID) -> None:

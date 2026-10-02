@@ -11,6 +11,7 @@ from pathlib import Path
 import pytest
 from sqlalchemy import func, select
 
+from nexus.agent.piaskownica import pamiec_budow
 from nexus.api.auth import GOSC_DOMENA, GOSC_PLAN, token_hash
 from nexus.config import Settings
 from nexus.db import ADMIN_OWNER, Conversation, Database, Message, Run, StoredFile, UserSession, utcnow
@@ -85,12 +86,19 @@ def test_usuwa_dane_konta_i_zostawia_cudze(ustawienia: Settings) -> None:
         plik_klienta = await _konto_z_danymi(database, magazyn, klient)
         plik_innego = await _konto_z_danymi(database, magazyn, inny)
         assert plik_klienta.is_file() and plik_innego.is_file()
+        # Trwała pamięć zależności budów (run_program, terminal) — osobna dla każdego konta.
+        budowy = {konto: pamiec_budow(ustawienia.cache_dir, konto) for konto in (klient, inny)}
+        for katalog in budowy.values():
+            (katalog / "gradle").mkdir()
+            (katalog / "gradle" / "zaleznosc.jar").write_bytes(b"jar")
 
         wynik = await usun_dane_konta(ustawienia, database, klient)
 
         assert wynik == {"rozmowy": 1, "pliki": 1, "kolekcje": 1, "subskrypcje": 0}
         assert not plik_klienta.exists(), "plik konta ma zniknąć z dysku"
         assert plik_innego.is_file(), "pliki innego konta zostają"
+        assert not budowy[klient].exists(), "pamięć budów konta ma zniknąć"
+        assert (budowy[inny] / "gradle" / "zaleznosc.jar").is_file()
         for model in (Conversation, StoredFile, KnowledgeCollection, UserSession):
             assert await _liczba(database, model, owner_id=klient) == 0, model.__name__
             assert await _liczba(database, model, owner_id=inny) == 1, model.__name__

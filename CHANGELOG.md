@@ -5,6 +5,21 @@ numeracja wersji zgodna z [SemVer](https://semver.org/lang/pl/).
 
 ## [Nieopublikowane]
 
+### Piaskownica programów: zapis, klucze darmowych API, porządki katalogu (02.10.2026)
+
+- **Klucze darmowych API** (`/etc/danaco/klucze`: pixabay, freesound, smithsonian) widoczne w piaskownicy tylko
+  do odczytu — `pixabay`, `freesound` i `muzea-cc0` działają w `run_program`; reszta `/etc/danaco` niewidoczna.
+- **Zapis programów w piaskownicy** (audyt zapisu programów, N1–N4): zmienne `/etc/environment` wskazujące katalogi
+  zapisu dostają katalog uruchomienia (`piaskownica.srodowisko_programow`), także w terminalu i poleceniach modułu
+  Kod; pnpm, npm, Gradle i Maven piszą do **trwałej pamięci budów konta** (`<cache_dir>/budowy-kont/<konto>`,
+  limit 6 GB, znika z kontem); Flutter dostaje zapisywalne kopie blokady i wtyczki Gradle
+  (`flutter build appbundle`) w `run_program`, terminalu i CLI agenta; Chrome przez nakładkę z `--no-sandbox`
+  (mmdc, marp, lighthouse), katalog gniazd `/run/user/<uid>` dla gpg-agent, `~/.bazelrc` z katalogiem
+  wyjściowym Bazela poza projektem; pamięci kont serwera (`/danaco/cache/konta`) w piaskownicy puste.
+- **ffmpeg 9** (`wideo/ffmpeg-9/program/bin`) zamiast usuniętego 7.0.2.
+- **Katalog programów**: bez klientów płatnych API obrazu, wideo i mowy, XTTS-v2 i ACE-Step w Pythonie;
+  muzykę i piosenki agent tworzy silnikiem C++ (`acestep-ace-lm` → `acestep-ace-synth`).
+
 ### Nexus One E1–E2: logowanie OIDC i API przeglądarki (PR #54)
 
 - **Dostawca OIDC** (`/.well-known/openid-configuration`, `/.well-known/jwks.json`, `/oauth/*`): kod z PKCE,

@@ -34,8 +34,8 @@ from sqlalchemy import select
 from starlette.background import BackgroundTask
 
 from nexus.agent import sesje_kodu
+from nexus.agent.piaskownica import PAMIEC_SERWERA, przygotuj_sekrety, srodowisko_programow, znajdz_bwrap
 from nexus.agent.piaskownica import polecenie as polecenie_piaskownicy
-from nexus.agent.piaskownica import przygotuj_sekrety, znajdz_bwrap
 from nexus.agent.piaskownica import srodowisko as srodowisko_piaskownicy
 from nexus.agent.posrednik_sieci import Lacze
 from nexus.agent.przestrzenie import (
@@ -1016,7 +1016,13 @@ def _w_piaskownicy(
     """
     dom = settings.work_dir / f"terminal-{klucz_projektu(settings, katalog)}"
     dom.mkdir(parents=True, exist_ok=True)
-    czyste = {**srodowisko_piaskownicy(dom=str(dom)), **(dodatkowe or {})}
+    # Położenia SDK z /etc/environment z zapisem w katalogu domowym projektu (trwałym, więc
+    # zależności npm i pnpm zostają między poleceniami); PATH, HOME i TMPDIR — jak dotąd.
+    czyste = {
+        **srodowisko_programow(dom),
+        **srodowisko_piaskownicy(dom=str(dom)),
+        **(dodatkowe or {}),
+    }
     lacze = None if siec_hosta(settings) else Lacze()
     try:
         argumenty = polecenie_piaskownicy(
@@ -1024,6 +1030,7 @@ def _w_piaskownicy(
             czesci,
             cwd=katalog,
             zapis=(katalog, dom),
+            odczyt=(PAMIEC_SERWERA,),
             srodowisko_procesu=czyste,
             siec=lacze is None,
             posrednik=lacze,

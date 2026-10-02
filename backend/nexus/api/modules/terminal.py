@@ -23,10 +23,12 @@ Granice bezpieczeństwa (każda działa niezależnie od pozostałych):
 2. **Projekt.** Tylko konto, które posiada projekt (``projekt_konta``); cudzy projekt jest jak
    nieistniejący (4404), więc nie da się sprawdzić, jakie projekty istnieją.
 3. **Piaskownica.** Ta sama co u agenta (``nexus.agent.piaskownica.polecenie``): katalog projektu do
-   zapisu, reszta systemu tylko do odczytu, kod Nexusa, dane innych kont i klucze w ogóle
-   niewidoczne, pliki z sekretami łańcucha narzędzi zasłonięte, środowisko zbudowane od zera,
-   sieć wyłącznie przez pośrednika sieci. Gdy piaskownica albo ``systemd-run`` nie działają,
-   terminal odmawia — powłoka nigdy nie startuje bez izolacji, także dla właściciela instalacji.
+   zapisu (oraz trwała pamięć zależności budów konta), reszta systemu tylko do odczytu, kod Nexusa,
+   dane innych kont i klucze serwera (poza kluczami darmowych API) w ogóle niewidoczne, pliki
+   z sekretami łańcucha narzędzi zasłonięte, środowisko zbudowane od zera (zmienne
+   ``/etc/environment`` bez sekretów), sieć wyłącznie przez pośrednika sieci. Gdy piaskownica
+   albo ``systemd-run`` nie działają, terminal odmawia — powłoka nigdy nie startuje bez izolacji,
+   także dla właściciela instalacji.
 4. **Limity.** Zakres systemd (``systemd-run --user --scope``): pamięć, CPU, liczba procesów;
    bezczynność (brak wejścia) kończy sesję; najwyżej 2 terminale na konto (Pro: 4).
 
@@ -44,9 +46,11 @@ import fcntl
 import json
 import logging
 import os
+import shutil
 import signal
 import struct
 import subprocess
+import tempfile
 import termios
 import threading
 import time
@@ -59,7 +63,18 @@ from urllib.parse import urlsplit
 from fastapi import APIRouter, Depends, Query, WebSocket
 from starlette.websockets import WebSocketDisconnect, WebSocketState
 
-from nexus.agent.piaskownica import TOOLCHAIN, przygotuj_sekrety, srodowisko, znajdz_bwrap
+from nexus.agent.piaskownica import (
+    PAMIEC_SERWERA,
+    TOOLCHAIN,
+    bazelrc,
+    kopie_sdk,
+    nakladka_chrome,
+    pamiec_budow,
+    przygotuj_sekrety,
+    srodowisko,
+    srodowisko_programow,
+    znajdz_bwrap,
+)
 from nexus.agent.piaskownica import polecenie as polecenie_piaskownicy
 from nexus.agent.posrednik_sieci import Lacze
 from nexus.agent.przestrzenie import WorkspaceError, projekt_konta
@@ -274,6 +289,8 @@ class Sesja:
     master: int = -1
     proces: Potomek | None = None
     lacze: Lacze | None = None
+    #: Zapisywalne kopie plików SDK tej sesji (``kopie_sdk``), poza projektem; znikają z sesją.
+    kopie: Path | None = None
     jednostka: str = ""
     bufor: bytearray = field(default_factory=bytearray)
     oczekujace: bytearray = field(default_factory=bytearray)
@@ -290,9 +307,13 @@ class Sesja:
         """Zakłada PTY i startuje ``bash --login`` w piaskownicy w zakresie systemd."""
         settings = self.settings
         await przygotuj_sekrety()
+        # Położenia SDK z /etc/environment z zapisem w domu powłoki, a zależności budów w trwałej
+        # pamięci konta — ta sama, której używa run_program (audyt zapisu programów, N3 i N4).
+        pamiec = await asyncio.to_thread(pamiec_budow, settings.cache_dir, self.owner)
         dom = katalog / KATALOG_DOMOWY
-        _przygotuj_dom(dom)
+        _przygotuj_dom(dom, ustawienia_bazela=bazelrc(pamiec))
         zmienne = srodowisko()
+        zmienne.update(srodowisko_programow(dom, pamiec=pamiec))
         zmienne.update(
             PATH=sciezka_programow(),
             HOME=str(dom),
@@ -305,6 +326,11 @@ class Sesja:
         )
         master, podrzedny = os.openpty()
         try:
+            # Kopie w katalogu roboczym serwera, nie w projekcie: projekt jest zapisywalny
+            # z powłoki, a dowiązanie podłożone w nim skierowałoby kopiowanie poza niego.
+            settings.work_dir.mkdir(parents=True, exist_ok=True)
+            self.kopie = Path(tempfile.mkdtemp(prefix="terminal-sdk-", dir=settings.work_dir))
+            zmienne.update(nakladka_chrome(self.kopie / "bin"))
             self.lacze = None if siec_hosta(settings) else Lacze()
             _rozmiar_pty(master, 24, 80)
             os.set_blocking(master, False)
@@ -312,10 +338,13 @@ class Sesja:
                 znajdz_bwrap(),
                 ["/usr/bin/bash", "--login"],
                 cwd=katalog,
-                zapis=(katalog,),
+                zapis=(katalog, pamiec),
+                # Wspólne pamięci serwera (modele, zależności Gradle i Mavena) — jak w run_program.
+                odczyt=(PAMIEC_SERWERA, self.kopie),
                 srodowisko_procesu=zmienne,
                 siec=self.lacze is None,
                 posrednik=self.lacze,
+                pliki=kopie_sdk(self.kopie),
             )
             self.jednostka = f"nexus-terminal-{self.id.replace('-', '')}"
             polecenie = [
@@ -357,6 +386,7 @@ class Sesja:
         except BaseException:
             os.close(master)
             self._sprzatnij_lacze()
+            self._sprzatnij_kopie()
             raise
         finally:
             os.close(podrzedny)
@@ -563,6 +593,11 @@ class Sesja:
         if self.lacze is not None:
             self.lacze.zamknij()
 
+    def _sprzatnij_kopie(self) -> None:
+        if self.kopie is not None:
+            shutil.rmtree(self.kopie, ignore_errors=True)
+            self.kopie = None
+
     async def zakoncz(self, powod: str, kod: int | None = None) -> None:
         """Kończy sesję (idempotentnie): zabija proces, informuje klienta, sprząta zasoby.
 
@@ -610,6 +645,7 @@ class Sesja:
             self.master = -1
         await self._zatrzymaj_zakres()
         self._sprzatnij_lacze()
+        self._sprzatnij_kopie()
         logger.info(
             "Terminal koniec: konto=%s projekt=%s sesja=%s czas=%.1fs powod=%s kod=%s",
             self.owner,
@@ -679,7 +715,7 @@ def sciezka_programow() -> str:
     return ":".join(dict.fromkeys((*PATH_NODE, *PATH_SYSTEMOWY, *z_serwera, *PATH_NAKLADKI)))
 
 
-def _przygotuj_dom(dom: Path) -> None:
+def _przygotuj_dom(dom: Path, *, ustawienia_bazela: str = "") -> None:
     """Katalog domowy powłoki w projekcie: ukryty, ignorowany przez git, z prostym ``.bashrc``.
 
     Pliki konfiguracji powstają tylko wtedy, gdy ich nie ma — zmiany użytkownika zostają.
@@ -696,6 +732,8 @@ def _przygotuj_dom(dom: Path) -> None:
             (".gitignore", "*\n"),
             (".bash_profile", BASH_PROFILE),
             (".bashrc", BASHRC),
+            # Katalog wyjściowy Bazela poza projektem (``piaskownica.bazelrc``).
+            *(((".bazelrc", ustawienia_bazela),) if ustawienia_bazela else ()),
         ):
             try:
                 plik = os.open(
