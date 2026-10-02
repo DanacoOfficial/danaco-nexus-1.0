@@ -76,10 +76,14 @@ sprawdz_pule_kont() {
   if [ -d "$profil_p" ] && [ -d "$profil_q" ]; then
     wspolne="$(join <(skroty "$profil_p" | sort) <(skroty "$profil_q" | sort) | awk '{print "produkcja " $2 " = przedsionek " $3}')"
     if [ -n "$wspolne" ]; then
-      echo "BŁĄD: produkcja i przedsionek dzielą konto Claude (ten sam token):" >&2
+      # Wspólna pula kont prod/przedsionek jest dopuszczona decyzją właściciela (2.10.2026):
+      # to ostrzeżenie, nie błąd. Wymuszenie rozdziału: NEXUS_WYMUS_ROZDZIAL_KONT=1.
+      echo "OSTRZEŻENIE: produkcja i przedsionek dzielą konto Claude (ten sam token):" >&2
       echo "$wspolne" >&2
-      echo "Każde środowisko ma własną pulę w claude-profil/oauth-tokeny/ — usuń token z jednej z nich." >&2
-      exit 1
+      if [ "${NEXUS_WYMUS_ROZDZIAL_KONT:-0}" = 1 ]; then
+        echo "NEXUS_WYMUS_ROZDZIAL_KONT=1 — każde środowisko ma mieć własną pulę w claude-profil/oauth-tokeny/." >&2
+        exit 1
+      fi
     fi
   fi
   for etap in produkcja przedsionek; do
