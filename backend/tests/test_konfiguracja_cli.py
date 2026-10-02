@@ -422,3 +422,40 @@ def test_kopia_hookow_z_wydania_tylko_do_odczytu_daje_sie_usunac(tmp_path: Path)
     assert not druga.exists()
     for sciezka in (*wydanie.rglob("*"), wydanie):
         sciezka.chmod(sciezka.stat().st_mode | stat.S_IWUSR)
+
+
+def test_cli_z_dowiazania_startuje_w_piaskownicy_spod_sciezki_docelowej(tmp_path: Path) -> None:
+    """NEXUS_CLAUDE_BIN jako dowiązanie (instalacja usługowa ``bin/claude-uslugi``): do piaskownicy
+    wchodzi katalog wersji, więc polecenie musi wskazywać binarkę pod ścieżką docelową (G6)."""
+    from nexus.agent import piaskownica
+
+    if not piaskownica.dostepna():
+        pytest.skip("bwrap niedostępny")
+    wersja = tmp_path / "wersje" / "9.9.9"
+    wersja.mkdir(parents=True)
+    binarka = wersja / "claude"
+    binarka.write_text("#!/bin/sh\necho CLI-Z-WERSJI\n", encoding="utf-8")
+    binarka.chmod(0o755)
+    (tmp_path / "bin").mkdir()
+    dowiazanie = tmp_path / "bin" / "claude-uslugi"
+    dowiazanie.symlink_to(binarka)
+    settings = Settings(
+        data_dir=tmp_path / "dane", claude_profile_dir=tmp_path / "profil", claude_bin=str(dowiazanie)
+    )
+    projekt, run_dir, gniazda = tmp_path / "projekt", tmp_path / "run", tmp_path / "gniazda"
+    for katalog in (settings.claude_profile_dir, projekt, run_dir, gniazda):
+        katalog.mkdir(parents=True)
+    polecenie, srodowisko, _ = runner.cli_w_piaskownicy(
+        settings,
+        [str(dowiazanie), "-p"],
+        cli_environment(settings, run_dir),
+        cwd=projekt,
+        run_dir=run_dir,
+        katalog_gniazda=gniazda,
+        lacze=None,
+    )
+    assert str(binarka) in polecenie and str(dowiazanie) not in polecenie
+    import subprocess
+
+    wynik = subprocess.run(polecenie, env=srodowisko, capture_output=True, text=True, timeout=60, check=False)
+    assert wynik.stdout.strip() == "CLI-Z-WERSJI", wynik.stderr
