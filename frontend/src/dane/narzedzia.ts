@@ -510,9 +510,9 @@ export const DZIEDZINY: DziedzinaNarzedzi[] = [
       },
       {
         "id": "srodowisko",
-        "nazwa": "Zbuduj i przetestuj na Windows",
-        "opis": "Prawdziwy Windows 11 do budowy i testów aplikacji na komputery: każda sesja startuje z czystego systemu, a gotowe programy, instalatory i zrzuty ekranu trafiają do Twojego projektu.",
-        "przyklad": "Zbuduj tę aplikację na Windows i pokaż mi zrzut ekranu jej okna."
+        "nazwa": "Zbuduj i przetestuj na Windows i Androidzie",
+        "opis": "Prawdziwy Windows 11, Android 15 na telefonie i tablecie oraz Linux do budowy i testów aplikacji: każda sesja startuje z czystego systemu, a gotowe programy, instalatory i zrzuty ekranu trafiają do Twojego projektu.",
+        "przyklad": "Zbuduj tę aplikację na Androida, uruchom ją na telefonie i pokaż mi zrzut ekranu."
       },
       {
         "id": "server_programs",

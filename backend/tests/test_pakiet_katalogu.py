@@ -209,25 +209,18 @@ def test_blokada_fluttera_nie_jest_zapisywalna_dla_innych() -> None:
 
 
 @pytest.mark.skipif(not GIT_FLUTTERA.is_dir(), reason="brak SDK Fluttera na tej maszynie (CI)")
-def test_flutter_moze_sprawdzic_wersje_zdalna() -> None:
-    """``flutter --version`` robi ``git fetch --tags`` w kopii SDK: FETCH_HEAD, referencje i katalog
-    ``.git`` muszą być zapisywalne dla grupy, a ``config`` nie."""
-    cache = BLOKADA_FLUTTERA.parent
-    for sciezka in (
-        GIT_FLUTTERA,
-        GIT_FLUTTERA / "FETCH_HEAD",
-        GIT_FLUTTERA / "refs" / "tags",
-        GIT_FLUTTERA / "objects",
-    ):
+def test_sdk_fluttera_tylko_do_odczytu() -> None:
+    """Zasada właściciela (2026-10-02): ``/danaco/programy`` jest tylko do odczytu — także kopia SDK
+    Fluttera (``.git``, referencje, ``bin/cache``). Zapis przy pracy idzie do warstwy zapisu konta
+    albo zadania (``bin/.warstwa-zapisu.sh``, ``piaskownica.zapis_sdk``), a przeróbka SDK — do maszyny
+    strefy środowisk. Dawny wymóg zapisu grupy dla ``git fetch --tags`` (``flutter --version``)
+    przestał obowiązywać."""
+    git = GIT_FLUTTERA
+    sciezki = (git, git / "refs" / "tags", git / "objects", BLOKADA_FLUTTERA.parent)
+    for sciezka in sciezki:
         if sciezka.exists():
-            tryb = sciezka.stat()
-            assert tryb.st_mode & stat.S_IWGRP, (
-                f"{sciezka} bez zapisu grupy: sudo bash zmiany-poza-plikami-r4.sh"
-            )
-            assert tryb.st_gid == cache.stat().st_gid, f"{sciezka}: grupa inna niż bin/cache"
-            assert not tryb.st_mode & stat.S_IWOTH
-    config = GIT_FLUTTERA / "config"
-    assert not config.stat().st_mode & stat.S_IWGRP, f"{config} zapisywalny dla grupy"
+            tryb = sciezka.stat().st_mode
+            assert not tryb & (stat.S_IWGRP | stat.S_IWOTH), f"{sciezka} zapisywalny dla grupy albo innych"
 
 
 def test_wgraj_nie_pisze_przez_dowiazanie_a_przywraca_nakladke_z_prawem_wykonania(tmp_path: Path) -> None:

@@ -46,7 +46,6 @@ import fcntl
 import json
 import logging
 import os
-import shutil
 import signal
 import struct
 import subprocess
@@ -73,6 +72,7 @@ from nexus.agent.piaskownica import (
     srodowisko,
     srodowisko_programow,
     ustawienia_gradle,
+    usun_drzewo,
     zapis_sdk,
     znajdz_bwrap,
 )
@@ -599,7 +599,7 @@ class Sesja:
 
     def _sprzatnij_kopie(self) -> None:
         if self.kopie is not None:
-            shutil.rmtree(self.kopie, ignore_errors=True)
+            usun_drzewo(self.kopie)
             self.kopie = None
 
     async def zakoncz(self, powod: str, kod: int | None = None) -> None:

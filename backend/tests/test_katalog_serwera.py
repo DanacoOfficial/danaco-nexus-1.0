@@ -180,9 +180,12 @@ def test_skille_nie_opisuja_przeprowadzki() -> None:
     assert not zle, f"{len(zle)} wierszy o przeprowadzce — przepisz na obecny stan:\n" + "\n".join(zle[:60])
 
 
-#: Fakty o starym serwerze (danaco-server / ns3066572), które skille podawały jako fakty o „tym
-#: serwerze”: nazwa maszyny i zajętość dysku 91%. Obecne liczby się zmieniają — skill ich nie podaje.
-STARY_SERWER = re.compile(r"danaco-server|ns3066572|zaj[eę]t\w* w 91 ?%|91 ?% zaj[eę]to", re.IGNORECASE)
+#: Fakty o starym serwerze (ns3066572), które skille podawały jako fakty o „tym serwerze”: nazwa
+#: maszyny i zajętość dysku 91%. Obecne liczby się zmieniają — skill ich nie podaje. Nazwa
+#: ``danaco-server`` wróciła jako jeden z pięciu obecnych serwerów (danaco-nexus, danaco-server,
+#: danaco-system, danaco-web, danaco-data; skille ``ssh`` i ``ansible``) — nie jest już znakiem
+#: starego układu.
+STARY_SERWER = re.compile(r"ns3066572|zaj[eę]t\w* w 91 ?%|91 ?% zaj[eę]to", re.IGNORECASE)
 
 
 def test_skille_nie_opisuja_starego_serwera() -> None:
