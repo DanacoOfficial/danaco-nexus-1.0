@@ -15,6 +15,7 @@ import { sciezka, type PortalStrona } from "../trasy";
 import { Ladowanie, NaglowekStrony, Odsylacz, OdsylaczPrzycisk, Sekcja } from "../ui";
 import { KartaWpisu } from "./ListaWpisow";
 import type { IdStanu } from "../../ruch";
+import { liczbaNarzedzi } from "../../dane/odmiana";
 
 /** Hasło strony głównej portalu: uniwersalne, bez wyliczania funkcji. */
 export const HASLO_PORTALU = "Jedna aplikacja. Nieskończone możliwości";
@@ -66,7 +67,7 @@ const PODSTRONY: { strona: PortalStrona; nazwa: string; opis: string }[] = [
   {
     strona: "narzedzia",
     nazwa: "Narzędzia",
-    opis: `${LICZBA_NARZEDZI} narzędzi w dziesięciu dziedzinach, po które Nexus sięga za Ciebie.`,
+    opis: `${liczbaNarzedzi(LICZBA_NARZEDZI)} w dziesięciu dziedzinach, po które Nexus sięga za Ciebie.`,
   },
   { strona: "cennik", nazwa: "Cennik", opis: "Plany Osobisty, Pro i Grupa – i podpowiedź, kiedy opłaca się wyższy." },
   { strona: "wiedza", nazwa: "Centrum wiedzy", opis: "Poradniki krok po kroku i odpowiedzi na częste pytania." },

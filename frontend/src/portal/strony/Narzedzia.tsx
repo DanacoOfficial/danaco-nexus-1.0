@@ -14,9 +14,10 @@ import { okruszki, seoStrony, usePozycjonowanie } from "../seo";
 import { sciezka } from "../trasy";
 import { NaglowekStrony, OdsylaczPrzycisk, Znacznik } from "../ui";
 import { Karta, Wezwanie } from "../../witryna";
+import { liczbaNarzedzi } from "../../dane/odmiana";
 
 const OPIS =
-  `${LICZBA_NARZEDZI} narzędzi, po które Nexus sięga w Twoim imieniu – od odczytania skanu po ` +
+  `${liczbaNarzedzi(LICZBA_NARZEDZI)}, po które Nexus sięga w Twoim imieniu – od odczytania skanu po ` +
   "publikację strony. Nie musisz ich znać ani wybierać: piszesz zdaniem, co ma powstać, a Nexus dobiera, czym to zrobić.";
 
 function Nagranie({ id }: { id: string }) {
@@ -116,7 +117,7 @@ export function Narzedzia() {
         opis={OPIS}
       >
         <div className="flex flex-wrap gap-2">
-          <Znacznik tekst={`${LICZBA_NARZEDZI} narzędzi`} />
+          <Znacznik tekst={liczbaNarzedzi(LICZBA_NARZEDZI)} />
           <Znacznik tekst={`${DZIEDZINY.length} dziedzin`} ton="cichy" />
         </div>
       </NaglowekStrony>
@@ -153,7 +154,7 @@ export function Narzedzia() {
             <div className={indeks % 2 === 1 ? "md:order-2" : ""}>
               <p className="inline-flex items-center gap-3 text-xs font-semibold tracking-[0.08em] text-accent uppercase">
                 <span aria-hidden="true" className="h-px w-8 bg-current" />
-                {String(indeks + 1).padStart(2, "0")} · {grupa.narzedzia.length} narzędzi
+                {String(indeks + 1).padStart(2, "0")} · {liczbaNarzedzi(grupa.narzedzia.length)}
               </p>
               <h2 id={`dziedzina-${grupa.id}`} className="mt-4 font-heading text-3xl leading-tight font-bold tracking-tighter text-balance text-fg md:text-4xl">
                 {grupa.tytul}

@@ -12,6 +12,7 @@ import type { ModulePageProps, NexusModule } from "../registry";
 import { PodgladNagrania } from "./PodgladNagrania";
 import { nagranieNarzedzia } from "./ruch";
 import { SparkIcon } from "./icons";
+import { liczbaNarzedzi } from "../../dane/odmiana";
 
 function pasuje(narzedzie: Narzedzie, szukane: string): boolean {
   if (!szukane) return true;
@@ -87,7 +88,7 @@ function Strona({ openChat }: ModulePageProps) {
       <div className="min-h-0 flex-1 overflow-y-auto">
         <div className="mx-auto w-full max-w-5xl px-5 py-8">
           <p className="max-w-2xl text-sm text-muted">
-            {LICZBA_NARZEDZI} narzędzi w {DZIEDZINY.length} dziedzinach. Nie musisz ich wybierać ani
+            {liczbaNarzedzi(LICZBA_NARZEDZI)} w {DZIEDZINY.length} dziedzinach. Nie musisz ich wybierać ani
             zapamiętywać – piszesz zdaniem, co ma powstać, a agent samodzielnie sięga po to, czego trzeba.
             Przykład pod każdym narzędziem możesz kliknąć i wysłać.
           </p>
@@ -161,7 +162,7 @@ export const module: NexusModule = {
   // Nazwa z paska nawigacji też otwiera moduł.
   aliasy: ["narzedzia"],
   label: "Narzędzia",
-  description: `Wszystko, co Nexus potrafi – ${LICZBA_NARZEDZI} narzędzi z przykładami`,
+  description: `Wszystko, co Nexus potrafi – ${liczbaNarzedzi(LICZBA_NARZEDZI)} z przykładami`,
   icon: SparkIcon,
   order: 20,
   Page: Strona,

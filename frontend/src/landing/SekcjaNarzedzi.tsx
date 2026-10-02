@@ -17,6 +17,7 @@ import { CodeIcon, DocumentIcon, GlobeIcon, ImageIcon, LayoutIcon, MailIcon, Sea
 import "./akcja.css";
 import { useTlo } from "./uzyj";
 import { MediumSekcji } from "./animacje/media-sekcji";
+import { liczbaNarzedzi } from "../dane/odmiana";
 
 /** Nagranie dziedziny: pierwsze narzędzie, dla którego pakiet ruchu ma ujęcie. */
 function nagranieDziedziny(indeks: number) {
@@ -151,7 +152,7 @@ export function SekcjaNarzedzi() {
       <Naglowek nad="Na każde zadanie" {...wstep("zespol")} />
       <MediumSekcji klucz="zespol" />
       <p className="mt-6 leading-relaxed text-muted text-pretty">
-        {`Za Nexusem stoi ${LICZBA_NARZEDZI} narzędzi w dziesięciu dziedzinach, od grafiki i dokumentów po pocztę, strony internetowe i Twój komputer. Nie musisz ich znać ani wybierać. Opisz jednym zdaniem, czego potrzebujesz, a Nexus dobierze właściwe narzędzia za Ciebie.`}
+        {`Za Nexusem stoi ${liczbaNarzedzi(LICZBA_NARZEDZI)} w dziesięciu dziedzinach, od grafiki i dokumentów po pocztę, strony internetowe i Twój komputer. Nie musisz ich znać ani wybierać. Opisz jednym zdaniem, czego potrzebujesz, a Nexus dobierze właściwe narzędzia za Ciebie.`}
       </p>
 
       <div
@@ -324,7 +325,7 @@ export function SekcjaNarzedzi() {
             </ul>
             {/* Podkreślony sam tekst: strzałka w kontenerze elastycznym dostałaby kreskę razem z nim. */}
             <a href="/portal/narzedzia" className="mt-7 inline-flex items-center gap-2 text-sm font-medium text-accent">
-              <span className="odsylacz-w-tekscie">Zobacz wszystkie {LICZBA_NARZEDZI} narzędzi</span>
+              <span className="odsylacz-w-tekscie">Zobacz wszystkie {liczbaNarzedzi(LICZBA_NARZEDZI)}</span>
               <span aria-hidden="true">→</span>
             </a>
             <p className="mt-4 text-sm text-muted">

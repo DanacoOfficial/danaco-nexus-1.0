@@ -14,6 +14,7 @@ import { CalendarIcon, MailIcon } from "./_biuro/icons";
 import { FilmIcon, GlobeIcon, ImageIcon, ScissorsIcon, TranslateIcon } from "./_tworczy/icons";
 import { SparkIcon } from "./mozliwosci/icons";
 import { LibraryIcon, ResearchIcon } from "./research/icons";
+import { liczbaNarzedzi } from "../dane/odmiana";
 
 type Ikona = ComponentType<SVGProps<SVGSVGElement> & { size?: number }>;
 
@@ -99,7 +100,7 @@ export const METADANE_MODULOW: readonly MetadaneModulu[] = [
     id: "mozliwosci",
     aliasy: ["narzedzia"],
     label: "Narzędzia",
-    description: `Wszystko, co Nexus potrafi – ${LICZBA_NARZEDZI} narzędzi z przykładami`,
+    description: `Wszystko, co Nexus potrafi – ${liczbaNarzedzi(LICZBA_NARZEDZI)} z przykładami`,
     icon: SparkIcon,
     order: 20,
   },
