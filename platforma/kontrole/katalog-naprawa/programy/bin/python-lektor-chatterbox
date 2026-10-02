@@ -1,7 +1,0 @@
-#!/bin/sh
-# Uruchamiacz srodowiska python-lektor-chatterbox. Wywolanie przez pelna sciezke srodowiska, nie dowiazanie:
-# Python szuka pyvenv.cfg obok pliku wywolanego, wiec dowiazanie z bin/ uruchamialo
-# bazowy interpreter bez pakietow srodowiska.
-# spacy_pkuseg zaklada dane w ~/.pkuseg (katalog domowy zamkniety do zapisu) – dane sa we wspolnym /danaco/cache/pkuseg.
-export PKUSEG_HOME="${PKUSEG_HOME:-/danaco/cache/pkuseg}"
-exec /danaco/programy/dzwiek/lektor/chatterbox/srodowisko/bin/python "$@"
