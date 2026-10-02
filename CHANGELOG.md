@@ -5,6 +5,35 @@ numeracja wersji zgodna z [SemVer](https://semver.org/lang/pl/).
 
 ## [Nieopublikowane]
 
+### Konfiguracja Claude Code CLI agenta (plan naprawczy, część G; 02.10.2026)
+
+- **Polecenia „/” (G0)**: lista dozwolonych w runnerze (`agent/polecenia.py`) zamiast przepuszczania
+  wszystkiego — `/config`, `/model`, `/effort`, `/mcp`, `/heapdump` i inne zmieniające konfigurację
+  albo konto silnika nie trafiają do CLI; skille pracy (`/simplify`, `/code-review`, `/security-review`,
+  `/verify`, `/run`, `/init` w sesji Kod, `/compact`, `/goal`, `/recap`) działają; `/context`, `/usage`,
+  `/status`, `/agents`, `/tasks`, `/insights`, `/help`, `/rename`, `/btw`, `/plan` wykonuje Nexus.
+  Menu poleceń w polu wiadomości po wpisaniu „/” (`GET /api/polecenia`, grupy i opisy po polsku).
+- **Instrukcja w plikach z granicą cache**: `--system-prompt-file` (rdzeń, zasady serwera
+  `/etc/danaco/zasady/nexus.md` z instrukcją właściciela, biblioteki i indeks programów nad
+  `__SYSTEM_PROMPT_DYNAMIC_BOUNDARY__`, część konta pod nim), `--system-prompt-snapshot off` (wznowiona
+  rozmowa dostaje bieżącą instrukcję), fragment trybu `--append-system-prompt-file`, podagenci
+  `--append-subagent-system-prompt-file`, definicje podagentów w pliku.
+- **Plik `--settings`** z wydania (`deploy/claude`): wygenerowany generatorem wtyczki
+  `claude-code-konfiguracja`, z nakładkami Nexusa, walidatorem i listą kontrolną 28/28; m.in.
+  `attribution: false` (commity w Kod bez podpisu), `disableAutoMode`, zakaz bypass, deny
+  `Agent(model:*)`/`Agent(isolation:*)`, pamięć automatyczna wyłączona, TTL cache 1 h.
+- **Tryb uprawnień jawny** (`dontAsk`, w Kod `acceptEdits`), effort według trybu, `--max-turns`,
+  bez zdublowanego `--add-dir`; sesja Kod: zgoda na polecenia Bash z hooka `PreToolUse`
+  (`deploy/claude/hooki/zgoda_bash.py`) zamiast szerokiej reguły.
+- **Wbudowani agenci CLI wyłączeni** (`CLAUDE_AGENT_SDK_DISABLE_BUILTIN_AGENTS`), twardy limit
+  równoległych podagentów i głębokości.
+- **Izolacja kont**: `CLAUDE_CONFIG_DIR` i `CLAUDE_CODE_PROJECT_DIR_NAME` na konto Nexusa; piaskownica
+  widzi tylko sesje swojego konta; zapis sesji ze starego układu przechodzi do katalogu konta przy
+  następnej turze.
+- **Anulowanie przez `interrupt`**: przerwana tura zostaje w zapisie sesji; SIGTERM dopiero po 10 s.
+- **Konto Claude przyklejone do rozmowy** przy rotacji (`Conversation.meta["konto_claude"]`).
+- Diagnostyka: kontrola „konfiguracja CLI agenta” (pliki wydania, zasady serwera, granica cache).
+
 ### Piaskownica programów: zapis, klucze darmowych API, porządki katalogu (02.10.2026)
 
 - **Klucze darmowych API** (`/etc/danaco/klucze`: pixabay, freesound, smithsonian) widoczne w piaskownicy tylko
