@@ -370,7 +370,7 @@ sprawdz_profil() {
     fi
     if jako "$KONTO" test -s "$OBECNA/oauth-token"; then token=1; fi
     # Własna pula kont przedsionka (oauth-tokeny/konto-N) — nigdy kopie kont produkcji.
-    if jako "$KONTO" sh -c 'ls "$1"/oauth-tokeny/* >/dev/null 2>&1' sh "$OBECNA"; then token=1; fi
+    if jako "$KONTO" find "$OBECNA/oauth-tokeny" -mindepth 1 -maxdepth 1 -name '[!.]*' -print -quit 2>/dev/null | grep -q .; then token=1; fi
     prawa="$(jako "$KONTO" stat -c %a -- "$OBECNA")"
     case "$prawa" in
       *00) ;;
