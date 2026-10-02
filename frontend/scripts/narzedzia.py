@@ -99,7 +99,7 @@ DZIEDZINY: list[tuple[str, str, str, tuple[str, ...]]] = [
         "Aplikacje i kod",
         "Panel, strona sprzedażowa albo sklep powstaje z gotowej aplikacji przebranej w Twoją markę. "
         "Obok stoi kontrola jakości kodu i {programow} programów serwera do użycia na Twoich plikach.",
-        ("app_templates", "app_from_template", "program-kod-kontrola", "server_programs",
+        ("app_templates", "app_from_template", "program-kod-kontrola", "srodowisko", "server_programs",
          "program_instrukcja", "run_program"),
     ),
     (
@@ -119,6 +119,10 @@ OPISY_DLA_KLIENTA: dict[str, str] = {
         "Katalog tego, z czego można zbudować witrynę: ponad tysiąc otwartych szablonów z licencjami "
         "i opisem, biblioteki bloków oraz zestaw Danaco Web Kit – wzory dla branż, motywy, kroje "
         "nagłówków, gotowe sekcje i szablony aplikacji."
+    ),
+    "srodowisko": (
+        "Prawdziwy Windows 11 do budowy i testów aplikacji na komputery: każda sesja startuje z czystego "
+        "systemu, a gotowe programy, instalatory i zrzuty ekranu trafiają do Twojego projektu."
     ),
     "run_program": (
         "Uruchamia dowolny z ponad 500 programów serwera na plikach z rozmowy: nuty i MIDI, zdjęcia RAW "
@@ -318,6 +322,7 @@ PRZYKLADY: dict[str, str] = {
     "server_programs": "Jakie programy do nut i muzyki masz na serwerze?",
     "program_instrukcja": "Jak na serwerze złożyć nuty w LilyPond, żeby wyglądały jak z wydawnictwa?",
     "run_program": "Złóż nuty tej melodii w LilyPond i daj mi PDF z plikiem MIDI.",
+    "srodowisko": "Zbuduj tę aplikację na Windows i pokaż mi zrzut ekranu jej okna.",
     "site_publish": "Opublikuj tę stronę pod moim adresem.",
     "site_from_kit": "Zrób stronę dla mojej kancelarii – poważną, z cennikiem i kontaktem.",
     "site_from_template": "Weź ten gotowy szablon bloga i zrób z niego moją stronę.",
@@ -461,6 +466,7 @@ ETYKIETY: dict[str, str] = {
     "server_programs": "Programy serwera",
     "program_instrukcja": "Instrukcja programu serwera",
     "run_program": "Uruchom program serwera",
+    "srodowisko": "Zbuduj i przetestuj na Windows",
     "ocr_documents": "Rozpoznaj tekst ze skanu",
     "pc_find_files": "Znajdź plik na komputerze",
     "pc_info": "Stan komputera",

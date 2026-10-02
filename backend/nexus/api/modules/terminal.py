@@ -67,13 +67,13 @@ from nexus.agent.piaskownica import (
     PAMIEC_SERWERA,
     TOOLCHAIN,
     bazelrc,
-    kopie_sdk,
     nakladka_chrome,
     pamiec_budow,
     przygotuj_sekrety,
     srodowisko,
     srodowisko_programow,
     ustawienia_gradle,
+    zapis_sdk,
     znajdz_bwrap,
 )
 from nexus.agent.piaskownica import polecenie as polecenie_piaskownicy
@@ -290,7 +290,7 @@ class Sesja:
     master: int = -1
     proces: Potomek | None = None
     lacze: Lacze | None = None
-    #: Zapisywalne kopie plików SDK tej sesji (``kopie_sdk``), poza projektem; znikają z sesją.
+    #: Puste miejsca na zapis SDK tej sesji (``zapis_sdk``), poza projektem; znikają z sesją.
     kopie: Path | None = None
     jednostka: str = ""
     bufor: bytearray = field(default_factory=bytearray)
@@ -348,7 +348,7 @@ class Sesja:
                 srodowisko_procesu=zmienne,
                 siec=self.lacze is None,
                 posrednik=self.lacze,
-                pliki=kopie_sdk(self.kopie),
+                pliki=zapis_sdk(self.kopie),
             )
             self.jednostka = f"nexus-terminal-{self.id.replace('-', '')}"
             polecenie = [
