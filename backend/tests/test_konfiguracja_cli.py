@@ -396,3 +396,24 @@ async def test_anulowanie_bez_odpowiedzi_na_interrupt_konczy_proces(
     async with database.session() as session:
         run = await session.get(Run, run_id)
     assert run is not None and run.status == "cancelled"
+
+
+def test_kopia_hookow_z_wydania_tylko_do_odczytu_daje_sie_usunac(tmp_path: Path) -> None:
+    """Wydanie ma pliki bez prawa zapisu; kopia hooków przebiegu i tak znika i powstaje ponownie."""
+    import shutil
+    import stat
+
+    wydanie = tmp_path / "wydanie"
+    shutil.copytree(KONFIGURACJA, wydanie)
+    for sciezka in (*wydanie.rglob("*"), wydanie):
+        sciezka.chmod(sciezka.stat().st_mode & ~(stat.S_IWUSR | stat.S_IWGRP | stat.S_IWOTH))
+    settings = Settings(claude_konfiguracja_dir=wydanie)
+    run_dir = tmp_path / "work" / "cli-1"
+    run_dir.mkdir(parents=True)
+    pierwsza = runner.kopiuj_hooki(settings, run_dir)
+    druga = runner.kopiuj_hooki(settings, run_dir)  # kolejna próba w tym samym przebiegu
+    assert pierwsza == druga and (druga / "zgoda_bash.py").is_file()
+    runner._remove_tree(druga)
+    assert not druga.exists()
+    for sciezka in (*wydanie.rglob("*"), wydanie):
+        sciezka.chmod(sciezka.stat().st_mode | stat.S_IWUSR)
