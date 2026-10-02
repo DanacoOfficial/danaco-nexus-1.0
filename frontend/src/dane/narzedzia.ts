@@ -509,6 +509,12 @@ export const DZIEDZINY: DziedzinaNarzedzi[] = [
         "przyklad": "Przejrzyj ten projekt pod kątem błędów i podatności."
       },
       {
+        "id": "srodowisko",
+        "nazwa": "Zbuduj i przetestuj na Windows",
+        "opis": "Prawdziwy Windows 11 do budowy i testów aplikacji na komputery: każda sesja startuje z czystego systemu, a gotowe programy, instalatory i zrzuty ekranu trafiają do Twojego projektu.",
+        "przyklad": "Zbuduj tę aplikację na Windows i pokaż mi zrzut ekranu jej okna."
+      },
+      {
         "id": "server_programs",
         "nazwa": "Programy serwera",
         "opis": `Spis programów serwera – ${LICZBA_PROGRAMOW} pozycji: grafika i zdjęcia, dźwięk i muzyka, nuty i MIDI, wideo, 3D i CAD, dokumenty, druk, OCR, dane, kod.`,
@@ -568,4 +574,4 @@ export const DZIEDZINY: DziedzinaNarzedzi[] = [
 ];
 
 /** Pozycje katalogu: narzędzia agenta i możliwości wykonywane programami serwera. */
-export const LICZBA_NARZEDZI = 81;
+export const LICZBA_NARZEDZI = 82;
