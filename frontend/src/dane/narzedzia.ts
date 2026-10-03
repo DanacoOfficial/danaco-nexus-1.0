@@ -523,7 +523,7 @@ export const DZIEDZINY: DziedzinaNarzedzi[] = [
       {
         "id": "program_instrukcja",
         "nazwa": "Instrukcja programu serwera",
-        "opis": "Opis programu serwera: opis szczegółowy (do czego, kiedy używać, wywołanie z przykładem, pułapki) i pełna instrukcja (skill: przepisy krok po kroku, ustawienia jakości, sprawdzanie wyniku).",
+        "opis": "Opis programu serwera: opis szczegółowy (do czego, kiedy używać, wywołanie z przykładem, pułapki) i pełna instrukcja (przepisy krok po kroku, ustawienia jakości, sprawdzanie wyniku).",
         "przyklad": "Jak na serwerze złożyć nuty w LilyPond, żeby wyglądały jak z wydawnictwa?"
       },
       {
