@@ -1,6 +1,6 @@
 // Pole wiadomości: tekst, załączniki (przycisk, przeciąganie, wklejanie), wysyłanie i zatrzymywanie.
 
-import { useEffect, useRef, useState, type ClipboardEvent, type KeyboardEvent } from "react";
+import { useEffect, useId, useRef, useState, type ClipboardEvent, type KeyboardEvent } from "react";
 import { ApiError, uploadFile, type FileInfo } from "../api";
 import { komunikatDlaKlienta } from "../bledy";
 import { cloudApi } from "../modules/cloud/api";
@@ -8,6 +8,8 @@ import { preferencje } from "../preferencje";
 import { formatSize } from "../runState";
 import { FolderIcon } from "../ui/Icons";
 import { CloseIcon, FileIcon, MicIcon, PaperclipIcon, SendIcon, StopIcon, WaveIcon } from "./icons";
+import { idPozycji, MenuPolecen } from "./MenuPolecen";
+import { pasujace, wczytajPolecenia, wpisywanePolecenie, type ListaPolecen, type Polecenie } from "./polecenia";
 import { WyborPlikow } from "./WyborPlikow";
 import { kluczWersji, przejmijWersje, zapamietajWersje, zapomnijWersje } from "./wersjeRobocze";
 import { dyktowanieDostepne, useDyktowanie } from "../voice/useDyktowanie";
@@ -101,6 +103,30 @@ export function Composer(props: Props) {
   const [komunikat, setKomunikat] = useState("");
   const textarea = useRef<HTMLTextAreaElement>(null);
   const picker = useRef<HTMLInputElement>(null);
+
+  // Menu poleceń „/”: lista z serwera (te same polecenia, które serwer przepuszcza do agenta).
+  const idMenu = useId();
+  const [polecenia, setPolecenia] = useState<ListaPolecen | null>(null);
+  const [aktywne, setAktywne] = useState(0);
+  const [menuZamkniete, setMenuZamkniete] = useState(false);
+  const fragment = wpisywanePolecenie(text);
+  useEffect(() => {
+    if (fragment === null || polecenia) return;
+    wczytajPolecenia()
+      .then(setPolecenia)
+      .catch(() => undefined);
+  }, [fragment === null, polecenia]);
+  useEffect(() => {
+    setAktywne(0);
+    if (fragment === null) setMenuZamkniete(false);
+  }, [fragment]);
+  const pozycjeMenu = polecenia && fragment !== null && !menuZamkniete ? pasujace(polecenia.polecenia, fragment) : [];
+  const menuOtwarte = pozycjeMenu.length > 0;
+  const wybierzPolecenie = (polecenie: Polecenie) => {
+    setText(`/${polecenie.nazwa} `);
+    setMenuZamkniete(true);
+    textarea.current?.focus();
+  };
 
   const addFiles = (files: File[]) => {
     for (const file of files) {
@@ -237,6 +263,24 @@ export function Composer(props: Props) {
   };
 
   const onKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
+    if (menuOtwarte) {
+      if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+        event.preventDefault();
+        const krok = event.key === "ArrowDown" ? 1 : -1;
+        setAktywne((biezace) => (biezace + krok + pozycjeMenu.length) % pozycjeMenu.length);
+        return;
+      }
+      if ((event.key === "Enter" && !event.nativeEvent.isComposing) || event.key === "Tab") {
+        event.preventDefault();
+        wybierzPolecenie(pozycjeMenu[Math.min(aktywne, pozycjeMenu.length - 1)]);
+        return;
+      }
+      if (event.key === "Escape") {
+        event.preventDefault();
+        setMenuZamkniete(true);
+        return;
+      }
+    }
     // Na telefonie Enter dodaje nową linię; wysyła przycisk.
     if (event.key !== "Enter" || event.nativeEvent.isComposing || window.innerWidth <= 700) return;
     // Ustawienie konta („Ustawienia → Praca”): Enter albo Ctrl/⌘ + Enter. Kto pisze
@@ -262,7 +306,17 @@ export function Composer(props: Props) {
   };
 
   return (
-    <div className="rounded-2xl border border-line bg-raised shadow-sm transition-colors focus-within:border-line-strong dark:shadow-black/20">
+    <div className="relative rounded-2xl border border-line bg-raised shadow-sm transition-colors focus-within:border-line-strong dark:shadow-black/20">
+      {menuOtwarte && polecenia && (
+        <MenuPolecen
+          id={idMenu}
+          lista={polecenia}
+          pozycje={pozycjeMenu}
+          aktywna={Math.min(aktywne, pozycjeMenu.length - 1)}
+          onWybierz={wybierzPolecenie}
+          onNajedz={setAktywne}
+        />
+      )}
       {dyktowanie.blad && (
         <button
           type="button"
@@ -358,6 +412,9 @@ export function Composer(props: Props) {
           rows={1}
           value={text}
           aria-label="Wiadomość do Nexusa"
+          aria-autocomplete="list"
+          aria-controls={menuOtwarte ? idMenu : undefined}
+          aria-activedescendant={menuOtwarte ? idPozycji(idMenu, Math.min(aktywne, pozycjeMenu.length - 1)) : undefined}
           placeholder={running ? "Dopisz do Nexusa – przeczyta po bieżącym kroku…" : "Napisz do Nexusa…"}
           onChange={(event) => setText(event.target.value)}
           onKeyDown={onKeyDown}
