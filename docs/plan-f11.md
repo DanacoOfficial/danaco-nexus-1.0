@@ -34,10 +34,14 @@ Sprawdzone 2026-09-30: Rust (`cargo`, `rustc` z `/danaco/programy/kod/rust`) i p
 zainstalowane — desktop Tauri 2 można budować na hoście. Android SDK nie ma w `/danaco/cache`;
 przed pracą nad `apps/mobile` trzeba go zainstalować (tam, nie w domu) albo budować przez EAS.
 
-Android SDK: `sdkmanager` z JDK 21 instaluje do `/danaco/cache/android-sdk`. Bez `ANDROID_USER_HOME`
-poza domem pada na zamkniętym `~/.android` („Failed to find package”). Zmienne ustawia `env.sh`;
-dopisanie ich do `/etc/security/pam_env.conf` i `/etc/profile.d/51-danaco-cache.sh` leży poza
-obszarem roboczym (do wykonania przez właściciela).
+Android SDK (stan 2026-10-03): wspólne SDK serwera `/danaco/programy/kod/android/sdk`, tylko do
+odczytu — `env.sh` ustawia `ANDROID_HOME`/`ANDROID_SDK_ROOT` na nie, a zapisy idą poza SDK
+(`GRADLE_USER_HOME` i `ANDROID_USER_HOME` w pamięci konta, wyniki budowy w projekcie). Gradle nie
+doinstaluje brakującego składnika, dlatego `env.sh` przypina NDK do wersji z SDK
+(`ORG_GRADLE_PROJECT_ndkVersion=28.2.13676358` zamiast domyślnego 27.1 z React Native 0.86), a CMake
+3.22.1 doinstalował do SDK administrator. Dawne SDK w `/danaco/cache/android-sdk` zostało usunięte.
+Budowa `./gradlew assembleDebug` przeszła 2026-10-03 (APK z czterema ABI). Testy na urządzeniu —
+strefa środowisk `android` (`android-emulator`), bez własnych AVD.
 
 ## Stan aplikacji mobilnej (2026-09-30)
 
