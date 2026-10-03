@@ -2,10 +2,9 @@
 """Buduje ``indeks.json`` katalogu skilli programów serwera: polecenie rejestru → id skilla.
 
 Skill to pełna instrukcja jednego programu dla agenta Nexusa (``<id>/SKILL.md``, obok
-``references/`` i ``scripts/``) w ``/danaco/programy/katalog/skille``. Instrukcja agenta ma tylko
-zwięzły indeks programów ze znacznikiem skilla, a treść skilla agent dociąga narzędziem
-``program_instrukcja`` — dlatego Nexus musi wiedzieć, które polecenia rejestru obejmuje który
-skill. Wie to ``lista.tsv`` autorów skilli (``id``, ``dzial``, ``katalog`` w nowym układzie,
+``references/`` i ``scripts/``) w ``/danaco/programy/katalog/skille``. Treść skilla agent dociąga
+razem z opisem programu narzędziem ``program_instrukcja`` — dlatego Nexus musi wiedzieć, które
+polecenia rejestru obejmuje który skill. Wie to ``lista.tsv`` autorów skilli (``id``, ``dzial``, ``katalog`` w nowym układzie,
 ``polecenia`` oddzielone spacją); ten skrypt zamienia ją w ``indeks.json``:
 
 * ``skille``: id → dziedzina (pierwszy człon katalogu; ``uslugi`` z listy → ``serwery``), katalog,
@@ -25,7 +24,7 @@ Użycie:
   indeks-skilli.py ... --sprawdz     kod 0 = zapisany indeks aktualny, 1 = różnica (bez zapisu)
 
 Skrypt uruchamia się z drzewa repozytorium (``python3 deploy/serwer/indeks-skilli.py``): postać
-nazwy polecenia i dziedziny bierze z ``backend/nexus/programy_serwera.py``, tak samo jak Nexus
+nazwy polecenia bierze z ``backend/nexus/programy_serwera.py``, tak samo jak Nexus
 czytający indeks — skopiowany osobno na serwer nie zadziała.
 
 Domyślnie ``--skille /danaco/programy/katalog/skille``, ``--lista KATALOG/lista.tsv``
@@ -50,9 +49,14 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "backend"))
 
-from nexus.programy_serwera import DZIEDZINY, NAZWA_SKILLA, klucz_polecenia  # noqa: E402
+from nexus.programy_serwera import NAZWA_SKILLA, klucz_polecenia  # noqa: E402
 
 SKILLE = Path("/danaco/programy/katalog/skille")
+#: Katalogi dziedzin układu ``/danaco/programy``, po których pole ``dziedzina`` skilla poznaje się
+#: z jego katalogu (``uslugi`` z listy to ``serwery``).
+DZIEDZINY_KATALOGOW = frozenset(
+    {"obraz", "grafika", "wideo", "dzwiek", "3d", "dokumenty", "web", "kod", "bezpieczenstwo", "serwery", "danaco"}
+)
 #: Rejestr programów — źródło nazw wielowyrazowych („mix credo”), gdy nie podano ``--rejestr``.
 REJESTR = Path("/danaco/programy/katalog/rejestr")
 #: Najwięcej słów jednej nazwy polecenia sklejanej według rejestru.
@@ -89,7 +93,7 @@ def frontmatter(tekst: str) -> dict[str, str]:
 def dziedzina_katalogu(katalog: str) -> str:
     pierwszy = katalog.strip("/").split("/", 1)[0]
     pierwszy = STARE_KATALOGI.get(pierwszy, pierwszy)
-    return pierwszy if pierwszy in DZIEDZINY and pierwszy != "system" else ""
+    return pierwszy if pierwszy in DZIEDZINY_KATALOGOW else ""
 
 
 def wczytaj_liste(plik: Path) -> list[dict[str, str]]:
