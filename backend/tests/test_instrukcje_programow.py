@@ -160,27 +160,59 @@ def test_dluga_instrukcja_w_czesciach(skille: Path, monkeypatch: pytest.MonkeyPa
     assert druga.data["tresc"] == (skille / "darktable" / "SKILL.md").read_text(encoding="utf-8")[50:100]
 
 
-def test_server_programs_wskazuje_instrukcje(
-    skille: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
+def _rejestr_darktable(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     rejestr = tmp_path / "rejestr"
     rejestr.mkdir()
     program = tmp_path / "darktable-cli"
     program.write_text("#!/bin/sh\n", encoding="utf-8")
     wpisy = [
-        {"polecenie": "darktable-cli", "sciezka": str(program), "kategoria": "grafika", "do_czego": "RAW."}
+        {
+            "polecenie": "darktable-cli",
+            "sciezka": str(program),
+            "dzial": "obraz",
+            "krotki_opis": "Wywołuje RAW bez okna.",
+            "do_czego": "RAW.",
+            "opis_szczegolowy": "Do czego: wywoływanie RAW.\nPułapki:\n- styl z XMP.",
+            "wywolanie": "darktable-cli wejscie.raw wynik.jpg",
+        }
     ]
-    (rejestr / "grafika.json").write_text(json.dumps({"narzedzia": wpisy}), encoding="utf-8")
+    (rejestr / "obraz.json").write_text(json.dumps({"narzedzia": wpisy}), encoding="utf-8")
     monkeypatch.setattr(programy_serwera, "REJESTR", rejestr)
-    narzedzie = registry.get("server_programs")
-    wynik = narzedzie.handler(None, narzedzie.parse({"szukaj": "darktable-cli"}))  # type: ignore[arg-type]
-    assert wynik.data["programy"][0]["instrukcja"] == "program_instrukcja(nazwa='darktable')"
+    return rejestr
+
+
+def test_opis_programu_to_opis_szczegolowy_wywolanie_i_skill(
+    skille: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _rejestr_darktable(tmp_path, monkeypatch)
+    wynik = _instrukcja(nazwa="darktable-cli")
+    assert wynik.data["program"] == "darktable-cli" and wynik.data["dziedzina"] == "obraz"
+    assert wynik.data["opis_szczegolowy"].startswith("Do czego: wywoływanie RAW.")
+    assert wynik.data["wywolanie"] == "darktable-cli wejscie.raw wynik.jpg"
+    assert wynik.data["instrukcja"] == "darktable" and "darktable-cli wejscie.raw" in wynik.data["tresc"]
+    # Plik dodatkowy instrukcji to tylko on — bez powtarzania opisu programu.
+    dodatkowy = _instrukcja(nazwa="darktable-cli", plik="references/style.md")
+    assert dodatkowy.data["tresc"] == "# Style\n" and "opis_szczegolowy" not in dodatkowy.data
+
+
+def test_instrukcja_wspolna_po_id_przypomina_o_opisie_programu(
+    skille: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _rejestr_darktable(tmp_path, monkeypatch)
+    wynik = _instrukcja(nazwa="darktable")
+    assert wynik.data["instrukcja"] == "darktable" and "program" not in wynik.data
+    assert "po jego nazwie" in wynik.data["uwaga"]
 
 
 def test_bez_katalogu_skilli_czytelny_komunikat(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(programy_serwera, "SKILLE", tmp_path / "nie-ma")
+    monkeypatch.setattr(programy_serwera, "REJESTR", tmp_path / "rejestr-nie-ma")
     with pytest.raises(ToolError, match="Instrukcji programów nie ma jeszcze na tym serwerze"):
         _instrukcja(nazwa="magick")
+    # Program z rejestru bez skilla: opis szczegółowy i tak przychodzi.
+    _rejestr_darktable(tmp_path, monkeypatch)
+    wynik = _instrukcja(nazwa="darktable-cli")
+    assert wynik.data["opis_szczegolowy"] and wynik.data["instrukcja"] == ""
 
 
 # --- generator indeksu (deploy/serwer/indeks-skilli.py) --------------------------------------------
@@ -251,7 +283,7 @@ def test_generator_buduje_indeks_z_listy_i_uwag_autorow(
     instrukcje = programy_serwera.skille()
     assert instrukcje is not None
     assert instrukcje.id_programu("python 3.12 / 3.13") == "python-3.12-3.13"
-    assert instrukcje.id_programu("npx") == "node" and instrukcje.dziedziny["postgresql"] == "serwery"
+    assert instrukcje.id_programu("npx") == "node" and instrukcje.id_programu("psql") == "postgresql"
     assert _instrukcja(nazwa="npm").data["instrukcja"] == "node"
 
 
