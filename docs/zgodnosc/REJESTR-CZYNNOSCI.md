@@ -275,7 +275,7 @@ po stronie dostawcy modelu nie trafiają ani do interfejsu, ani do komunikatów 
 | Podstawa z art. 9 RODO | **czeka na decyzję właściciela (D18):** czy przetwarzanie wizerunku zostaje dostępne klientom; jeśli tak — czy wystarcza rola podmiotu przetwarzającego (wiersz wyżej), czy potrzebna jest wyraźna zgoda przy pierwszym użyciu (art. 9 ust. 2 lit. a). Techniczną blokadę modeli o licencjach niekomercyjnych dla kont klientów (Z25) właściciel wykreślił z planu napraw 28.09.2026 |
 | Kategorie osób | użytkownik oraz każda osoba widoczna na przekazanych przez niego zdjęciach i nagraniach |
 | Kategorie danych | twarz na obrazie i w nagraniu; w części programów liczbowe cechy twarzy potrzebne do wskazania, której twarzy dotyczy zadanie (dane biometryczne, art. 4 pkt 14 RODO); wynik jako plik |
-| Miejsce w kodzie | `backend/nexus/programy_serwera.py` (wykaz programów w instrukcji agenta), programy `danaco-twarze`, `python-twarze`, `python-awatar-facefusion`, `python-awatar-fasterlp`, `python-awatar-latentsync`, `python-awatar-musetalk` w `/danaco/programy/bin` |
+| Miejsce w kodzie | `backend/nexus/programy_serwera.py` (dziedziny i wykazy programów agenta), programy `danaco-twarze`, `python-twarze`, `python-awatar-facefusion`, `python-awatar-fasterlp`, `python-awatar-latentsync`, `python-awatar-musetalk` w `/danaco/programy/bin` |
 | Odbiorcy | brak — model liczy na tym serwerze, nic nie wychodzi na zewnątrz |
 | Przekazanie poza EOG | nie |
 | Termin usunięcia | wynik jest plikiem rozmowy i trwa tak jak ona (CZ-5) |
