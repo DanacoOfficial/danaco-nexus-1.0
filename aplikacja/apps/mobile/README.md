@@ -19,20 +19,27 @@ Poza HTTPS dopuszczony jest tylko loopback stosu deweloperskiego (`127.0.0.1`, w
 
 ## Polecenia
 
-Na `danaco-nexus` najpierw `. env.sh` z katalogu obszaru roboczego (Android SDK w
-`/danaco/cache/android-sdk`, JDK 21). Expo zapisuje stan w `~/.expo`, a dom jest zamknięty do zapisu,
-więc polecenia `expo` uruchamiaj z `HOME=/danaco/cache/konta/$USER`.
+Na `danaco-nexus` najpierw `. env.sh` z katalogu obszaru roboczego: wspólne Android SDK serwera
+`/danaco/programy/kod/android/sdk` (tylko do odczytu; NDK 28.2.13676358 przypięty zmienną
+`ORG_GRADLE_PROJECT_ndkVersion`, CMake 3.22.1), JDK 21, Gradle w pamięci konta. Brakującego składnika
+Gradle nie doinstaluje (`The SDK directory is not writable`) — instaluje go administrator. Expo zapisuje
+stan w `~/.expo`, a dom jest zamknięty do zapisu, więc polecenia `expo` uruchamiaj z
+`HOME=/danaco/cache/konta/$USER`.
 
 ```bash
 pnpm exec vitest run --project unit apps/mobile   # z katalogu monorepo
 HOME=/danaco/cache/konta/$USER npx expo prebuild --platform android --no-install
+(cd android && ./gradlew assembleDebug)          # APK debug (JS z serwera Metro)
 (cd android && ./gradlew assembleRelease)        # JS wbudowany, bez serwera Metro
 ```
 
-Emulator (AVD w `$ANDROID_AVD_HOME`; sesja bez grupy `kvm` uruchamia go przez `sg kvm`):
+Testy na urządzeniu — strefa środowisk `android` (Android 15, sesja jednorazowa, `adb root` w sesji);
+własnych AVD na serwerze się nie zakłada:
 
 ```bash
-$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager create avd -n nexus35 -k "system-images;android-35;google_apis;x86_64"
-sg kvm -c "$ANDROID_HOME/emulator/emulator -avd nexus35 -no-window -no-audio -port 5584"
-$ANDROID_HOME/platform-tools/adb -s emulator-5584 install -r android/app/build/outputs/apk/release/app-release.apk
+android-emulator start
+android-emulator przeslij android/app/build/outputs/apk/release
+android-emulator instaluj app-release.apk
+android-emulator uruchom pl.danacocore.nexusmail
+android-emulator stop
 ```
