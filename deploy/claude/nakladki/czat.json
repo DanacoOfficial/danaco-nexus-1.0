@@ -1,0 +1,12 @@
+{
+  "ustaw": {
+    "disableBundledSkills": false
+  },
+  "zmienne_usun": ["CLAUDE_CODE_DISABLE_BUNDLED_SKILLS", "CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS", "MCP_TIMEOUT"],
+  "uzasadnienia": {
+    "disableBundledSkills": "Polecenia „/” klienta wywołują skille wbudowane (/simplify, /code-review…) — decyzja właściciela 2026-10-02; o tym, które polecenia trafiają do CLI, decyduje lista poleceń runnera (backend/nexus/agent/polecenia.py). Model nie wywoła skilla sam: narzędzia Skill nie ma w --tools.",
+    "CLAUDE_CODE_DISABLE_BUNDLED_SKILLS": "jak wyżej",
+    "CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS": "wartość z ustawień Nexusa (NEXUS_AGENCI_MAX_PODAGENTOW), runner",
+    "MCP_TIMEOUT": "wartość z ustawień Nexusa (NEXUS_MCP_STARTUP_TIMEOUT_S), runner"
+  }
+}

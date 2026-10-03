@@ -418,16 +418,16 @@ wynik = check_programy_narzedzi()
 print(wynik.detail)
 sys.exit(0 if wynik.ok else 1)
 " ) >>"$DZIENNIK" 2>&1
-  powiedz "--- programy serwera w instrukcji agenta ---"
-  # Agent pracuje na programach serwera (run_program) i ma ich pełny wykaz w instrukcji,
-  # budowany z katalogu przy każdym zadaniu. Krok pokazuje, ile programów zna i jak duża jest
-  # instrukcja: argument polecenia ma limit 128 KiB — powyżej runner przechodzi na plik.
+  powiedz "--- programy serwera dla agenta ---"
+  # Agent pracuje na programach serwera (run_program); drzewo dziedzin dostaje w instrukcji
+  # serwera narzędzi, a wykazu programów nie ma w instrukcji systemowej. Krok pokazuje, ile
+  # dziedzin i programów agent zna i jak duża jest instrukcja: argument polecenia ma limit 128 KiB.
   ( cd backend && "$PYTHON" -c "
 from nexus.agent.prompt import system_prompt
-from nexus.programy_serwera import liczba_programow
+from nexus.programy_serwera import dziedziny, liczba_programow
 
 tekst = system_prompt(True, True, 4)
-print(f'{liczba_programow()} programów w wykazie, instrukcja {len(tekst.encode()) // 1024} KiB')
+print(f'{len(dziedziny())} dziedzin, {liczba_programow()} programów, instrukcja {len(tekst.encode()) // 1024} KiB')
 " ) 2>&1 | tee -a "$DZIENNIK" >&2 || true
 fi
 

@@ -1,0 +1,28 @@
+{
+  "ustaw": {
+    "disableBundledSkills": false,
+    "hooks": {
+      "PreToolUse": [
+        {"matcher": "Bash", "hooks": [
+          {"type": "command", "command": "/usr/bin/python3 <katalog-konfiguracji>/hooki/zgoda_bash.py", "timeout": 10}
+        ]}
+      ]
+    }
+  },
+  "usun": ["sandbox", "permissions.blockReadsOutsideWorkingDirectories"],
+  "deny_dodaj": [
+    "Bash(su *)", "Bash(doas *)", "Bash(pkexec *)", "Bash(curl *)", "Bash(wget *)", "Bash(ssh *)", "Bash(scp *)",
+    "Bash(sftp *)", "Bash(rsync *)", "Bash(nc *)", "Bash(ncat *)", "Bash(socat *)", "Bash(telnet *)",
+    "Bash(git push *)", "Bash(git fetch *)", "Bash(git pull *)", "Bash(systemctl *)"
+  ],
+  "zmienne_usun": ["CLAUDE_CODE_DISABLE_BUNDLED_SKILLS", "CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS", "MCP_TIMEOUT"],
+  "zmienne_ustaw": {"CLAUDE_AGENT_SDK_DISABLE_BUILTIN_AGENTS": "1"},
+  "uzasadnienia": {
+    "sandbox": "Piaskownica Bash CLI nie startuje wewnątrz piaskownicy Nexusa: próba P1 (CLI 2.1.283 i 2.1.287, także z allowAllUnixSockets i enableWeakerNestedSandbox) — „bwrap: No permissions to create a new namespace”. Granicą jest bwrap Nexusa + pośrednik sieci (agent/piaskownica.py, agent/posrednik_sieci.py).",
+    "permissions.blockReadsOutsideWorkingDirectories": "Próba P1: odrzuca nawet `curl -o /dev/null` („/dev/null outside the working directories”); zasięg plików ogranicza piaskownica Nexusa.",
+    "hooks.PreToolUse": "Bez piaskownicy CLI tryb acceptEdits odrzuca każde polecenie Bash bez reguły allow. Zamiast szerokiej reguły `Bash` zgodę daje hook z jawną polityką (hooki/zgoda_bash.py); odmawia poleceń z listy także w łańcuchach, $(…) i bash -c.",
+    "deny_dodaj": "Ta sama lista co CODE_BASH_DENY w runnerze — pas bezpieczeństwa obok hooka.",
+    "CLAUDE_AGENT_SDK_DISABLE_BUILTIN_AGENTS": "Także w sesji Kod tylko podagenci Nexusa (G15).",
+    "disableBundledSkills": "jak w profilu czat"
+  }
+}

@@ -71,21 +71,22 @@ def test_cli_nie_czyta_ustawien_z_plikow(tmp_path: Path) -> None:
         assert _option(polecenie, "--setting-sources") == "", polecenie
 
 
-def test_katalog_sesji_nazwany_jak_w_claude_code() -> None:
-    """Wartości odniesienia z funkcji Claude Code 2.1.270 uruchomionej w node (W2-16)."""
-    from nexus.agent.runner import katalog_sesji
-
+def test_katalog_sesji_konta_nazwany_zmienna_cli(tmp_path: Path) -> None:
+    """Sesje konta w ``<profil>/konta/k<id>/projects/k<id>`` — z ``CLAUDE_CODE_PROJECT_DIR_NAME`` (G16)."""
+    konto = uuid.UUID("0f1e2d3c-4b5a-6978-8796-a5b4c3d2e1f0")
     profil = Path("/profil")
-    assert (
-        katalog_sesji(profil, Path("/dane/kod/ab/zażółć 1")) == profil / "projects" / "-dane-kod-ab-za-----1"
+    assert runner.klucz_konta(konto) == "k0f1e2d3c4b5a69788796a5b4c3d2e1f0"
+    assert runner.katalog_sesji_konta(profil, konto) == (
+        profil / "konta" / runner.klucz_konta(konto) / "projects" / runner.klucz_konta(konto)
     )
-    dluga = Path(
-        "/danaco/nexus/kod/0f1e2d3c-4b5a-6978-8796-a5b4c3d2e1f0/" + "projekt-klienta-" * 12 + "zażółć"
-    )
-    oczekiwany = (
-        "-danaco-nexus-kod-0f1e2d3c-4b5a-6978-8796-a5b4c3d2e1f0-" + "projekt-klienta-" * 9 + "p-84l6e9"
-    )
-    assert katalog_sesji(profil, dluga).name == oczekiwany
+    env = runner.cli_environment(Settings(claude_profile_dir=tmp_path), tmp_path, wlasciciel=konto)
+    assert env["CLAUDE_CONFIG_DIR"] == str(tmp_path / "konta" / runner.klucz_konta(konto))
+    assert env["CLAUDE_CODE_PROJECT_DIR_NAME"] == runner.klucz_konta(konto)
+    assert 1 <= len(env["CLAUDE_CODE_PROJECT_DIR_NAME"]) <= 64
+
+
+def _plik(command: list[str], flaga: str) -> str:
+    return Path(_option(command, flaga)).read_text(encoding="utf-8")
 
 
 def test_chat_command_enables_subagents_and_web(tmp_path: Path) -> None:
@@ -94,14 +95,15 @@ def test_chat_command_enables_subagents_and_web(tmp_path: Path) -> None:
     allowed, disallowed = _values(command, "--allowed-tools"), _values(command, "--disallowed-tools")
     assert {"Agent", "WebSearch", "WebFetch"} <= set(allowed)
     assert not {"Agent", "Task", "WebSearch", "WebFetch"} & set(disallowed)
-    assert {"Bash", "Read", "Write", "Skill"} <= set(disallowed)
+    assert {"Bash", "Read", "Write", "Skill", "Agent(model:*)", "Agent(isolation:*)"} <= set(disallowed)
     assert _option(command, "--permission-prompts") == "none"
-    agents = json.loads(_option(command, "--agents"))
+    assert _option(command, "--permission-mode") == "dontAsk"
+    agents = json.loads(_plik(command, "--agents"))
     assert set(agents) == {"pomocnik"} and "Agent" not in agents["pomocnik"]["tools"]
     assert "model" not in agents["pomocnik"]
     assert "--forward-subagent-text" in command
-    assert "--permission-mode" not in command and "--append-system-prompt" not in command
-    assert "Podagenci" in _option(command, "--system-prompt")
+    assert "--append-system-prompt-file" not in command and "--append-system-prompt" not in command
+    assert "Podagenci" in _plik(command, "--system-prompt-file")
 
 
 def test_disabled_capabilities_are_blocked(tmp_path: Path) -> None:
@@ -110,14 +112,15 @@ def test_disabled_capabilities_are_blocked(tmp_path: Path) -> None:
     assert _option(command, "--tools") == "ToolSearch"
     assert {"Agent", "Task", "WebSearch", "WebFetch"} <= set(_values(command, "--disallowed-tools"))
     assert "--agents" not in command and "--forward-subagent-text" not in command
-    assert "Podagenci" not in _option(command, "--system-prompt")
+    assert "--append-subagent-system-prompt-file" not in command
+    assert "Podagenci" not in _plik(command, "--system-prompt-file")
 
 
 def test_subagent_model_setting(tmp_path: Path) -> None:
     command = build_command(
         Settings(claude_subagent_model="claude-sonnet-5"), tmp_path / "m.json", "a", False
     )
-    assert json.loads(_option(command, "--agents"))["pomocnik"]["model"] == "claude-sonnet-5"
+    assert json.loads(_plik(command, "--agents"))["pomocnik"]["model"] == "claude-sonnet-5"
 
 
 def test_code_mode_command(tmp_path: Path) -> None:
@@ -126,16 +129,22 @@ def test_code_mode_command(tmp_path: Path) -> None:
     command = build_command(Settings(), tmp_path / "mcp.json", "abc", resume=True, options=options)
     tools = _option(command, "--tools").split(",")
     assert {"Read", "Write", "Edit", "Glob", "Grep", "Bash"} <= set(tools)
-    assert "Bash" in _values(command, "--allowed-tools")
-    assert "Read" not in _values(command, "--allowed-tools")  # odczyt tylko w katalogach roboczych
+    # Zgodę na polecenia Bash daje hook z ustawień profilu kod, nie szeroka reguła allow.
+    assert "Bash" not in _values(command, "--allowed-tools")
+    assert "Read" not in _values(command, "--allowed-tools")
     disallowed = _values(command, "--disallowed-tools")
     assert "Bash" not in disallowed and set(CODE_BASH_DENY) <= set(disallowed)
     assert "Bash(sudo *)" in disallowed and "Bash(git push *)" in disallowed
     assert _option(command, "--permission-mode") == "acceptEdits"
-    assert _option(command, "--add-dir") == str(project)
-    assert "sesja programistyczna" in _option(command, "--append-system-prompt")
-    helper = json.loads(_option(command, "--agents"))["pomocnik"]
+    assert "--add-dir" not in command  # katalog roboczy CLI to już projekt (G4)
+    assert "sesja programistyczna" in _plik(command, "--append-system-prompt-file")
+    helper = json.loads(_plik(command, "--agents"))["pomocnik"]
     assert "Bash" in helper["tools"] and "sesja programistyczna" in helper["prompt"]
+    ustawienia = json.loads(_plik(command, "--settings"))
+    hook = ustawienia["hooks"]["PreToolUse"][0]
+    assert hook["matcher"] == "Bash" and "zgoda_bash.py" in hook["hooks"][0]["command"]
+    assert "<katalog-konfiguracji>" not in hook["hooks"][0]["command"]
+    assert Path(hook["hooks"][0]["command"].split()[-1]).is_file()
 
 
 def test_mode_instruction_from_file(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -144,10 +153,10 @@ def test_mode_instruction_from_file(tmp_path: Path, monkeypatch: pytest.MonkeyPa
     command = build_command(
         Settings(), tmp_path / "mcp.json", "abc", resume=False, options=RunOptions(mode="research")
     )
-    assert _option(command, "--append-system-prompt") == "Instrukcja badań."
+    assert _plik(command, "--append-system-prompt-file") == "Instrukcja badań.\n"
     # Tryb bez pliku instrukcji (np. strona przed scaleniem modułu) działa jak czat.
     plain = build_command(Settings(), tmp_path / "mcp.json", "abc", False, options=RunOptions(mode="strona"))
-    assert "--append-system-prompt" not in plain
+    assert "--append-system-prompt-file" not in plain
 
 
 def test_modes_and_timeouts() -> None:

@@ -1,0 +1,51 @@
+# deploy/claude — konfiguracja Claude Code CLI agenta Nexusa
+
+Wszystko, co wiąże agenta Nexusa, trafia do CLI mechanizmami CLI: flagami runnera
+(`backend/nexus/agent/runner.py`, `build_command`), plikiem `--settings`, hookami, plikami
+instrukcji i zmiennymi procesu. Ten katalog jest częścią wydania (`wersje/<znacznik>/deploy/claude`)
+— cofnięcie wydania cofa też konfigurację CLI. Instalacja sesji roboczych właściciela
+(`/danaco/uslugi/claude`, `~/.claude` kont) nie ma tu nic do rzeczy i odwrotnie.
+
+| Plik / katalog | Co zawiera |
+|---|---|
+| `generuj.sh` | generator wtyczki `claude-code-konfiguracja` → `naloz.py` → walidator (z `claude doctor`) → `kontrola.py` |
+| `baza/` | surowe wyjście generatora: `nexus-<profil>.settings.json`, `.flagi.txt`, `.zmienne.txt` |
+| `nakladki/<profil>.json` | odstępstwa Nexusa od generatora, każde z uzasadnieniem (`uzasadnienia`) |
+| `naloz.py` | nakłada odstępstwa: wynik `nexus-<profil>.settings.json` i `nexus-<profil>.zmienne.txt` |
+| `nexus-czat.settings.json` | `--settings` rozmowy, Research i Stron (`dontAsk`) |
+| `nexus-kod.settings.json` | `--settings` sesji Kod (`acceptEdits`, hook zgody Bash) |
+| `nexus-<profil>.zmienne.txt` | zmienne procesu CLI (bez sekretów); wartości `<…>` ustawia runner |
+| `hooki/zgoda_bash.py` | hook `PreToolUse` sesji Kod: zgoda na polecenie Bash albo odmowa z powodem |
+| `kontrola.py`, `kontrola/` | lista kontrolna wtyczki (28 punktów, profil `usluga`) na prawdziwym poleceniu i środowisku runnera |
+
+## Co dostaje agent przed pierwszą wiadomością
+
+Runner w katalogu zadania (`<praca>/work/cli-<przebieg>/`, widocznym w piaskownicy) zapisuje:
+
+| Plik przebiegu | Flaga | Treść |
+|---|---|---|
+| `instrukcja.txt` | `--system-prompt-file` + `--system-prompt-snapshot off` | nad `__SYSTEM_PROMPT_DYNAMIC_BOUNDARY__`: rdzeń instrukcji, zasady serwera z instrukcją właściciela, biblioteki materiałów (bez wykazu programów); pod znacznikiem: część zależna od konta |
+| `tryb.txt` | `--append-system-prompt-file` | fragment trybu (`agent/tryby/<tryb>.md`) |
+| `podagent.txt` | `--append-subagent-system-prompt-file` | zasady serwera z instrukcją właściciela, biblioteki materiałów |
+| `<katalog hooków>/dziedziny-podagenta.json` | hook `SubagentStart` w `ustawienia.json` | drzewo dziedzin programów jako dodatkowy kontekst podagenta (agent główny dostaje je w instrukcji serwera MCP `nexus`) |
+| `agenci.json` | `--agents` | podagent `pomocnik` |
+| `ustawienia.json` | `--settings` | `nexus-<profil>.settings.json` ze ścieżką tego katalogu w hookach |
+
+Źródła treści: zasady serwera z instrukcją właściciela — `/etc/danaco/zasady/nexus.md`
+(`NEXUS_CLAUDE_ZASADY_SERWERA`; składa go `danaco-zasady.service` z sekcji `nexus` pliku
+`/etc/danaco/zasady/serwer.md` i z `/etc/danaco/zasady/CLAUDE-nexus.md`, który edytuje właściciel —
+opis: `/etc/danaco/zasady/OPIS.md`), dziedziny programów z katalogu `/danaco/programy` (przy każdym
+przebiegu; wykaz programów dziedziny daje narzędzie `server_programs`, opis programu `program_instrukcja`). Instrukcja powstaje przy każdym żądaniu, więc zmiana któregoś pliku dociera do trwających
+rozmów od następnej tury, bez wydania. Dziennik procesu roboczego zapisuje przy każdym przebiegu
+skróty SHA-256 i rozmiary części (`Instrukcja przebiegu (…): rdzen=…, zasady=…, katalog=…, stala=…`).
+Podagenci dostają zasady flagą `--append-subagent-system-prompt-file` (deterministycznie, bez hooka
+i bez montowania `/etc/danaco/zasady` w piaskownicy) — wariant dopuszczony w
+`/danaco/wymiana/admin/zasady-i-sesje.md`, rozdz. 7, pkt 2.
+
+## Zmiana konfiguracji
+
+1. Zmieniasz nakładkę (`nakladki/<profil>.json`) albo parametry generatora w `generuj.sh`.
+2. `deploy/claude/generuj.sh` (`CLAUDE_BIN=<binarka usług>` dokłada `claude doctor`) — wynik musi
+   przejść walidator i listę kontrolną 28/28 (`kontrola/`).
+3. `backend/tests/test_konfiguracja_cli.py` sprawdza, że runner podaje wszystkie flagi i pliki.
+4. Wydanie: przedsionek, próby, produkcja.

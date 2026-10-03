@@ -517,13 +517,13 @@ export const DZIEDZINY: DziedzinaNarzedzi[] = [
       {
         "id": "server_programs",
         "nazwa": "Programy serwera",
-        "opis": `Spis programów serwera – ${LICZBA_PROGRAMOW} pozycji: grafika i zdjęcia, dźwięk i muzyka, nuty i MIDI, wideo, 3D i CAD, dokumenty, druk, OCR, dane, kod.`,
+        "opis": `Katalog programów serwera – ${LICZBA_PROGRAMOW} pozycji w dziedzinach: grafika i zdjęcia, dźwięk i muzyka, nuty i MIDI, wideo, 3D i CAD, dokumenty, druk, OCR, dane, kod.`,
         "przyklad": "Jakie programy do nut i muzyki masz na serwerze?"
       },
       {
         "id": "program_instrukcja",
         "nazwa": "Instrukcja programu serwera",
-        "opis": "Pełna instrukcja programu serwera: jak go wywołać na tym serwerze, gotowe przepisy krok po kroku, ustawienia jakości, pułapki i sprawdzanie wyniku.",
+        "opis": "Opis programu serwera: opis szczegółowy (do czego, kiedy używać, wywołanie z przykładem, pułapki) i pełna instrukcja (przepisy krok po kroku, ustawienia jakości, sprawdzanie wyniku).",
         "przyklad": "Jak na serwerze złożyć nuty w LilyPond, żeby wyglądały jak z wydawnictwa?"
       },
       {

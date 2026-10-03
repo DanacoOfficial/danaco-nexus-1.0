@@ -449,17 +449,17 @@ def check_miejsce(settings: Settings) -> Check:
 
 
 def check_programy_serwera() -> Check:
-    """Ile programów serwera agent ma w wykazie w instrukcji (``programy_serwera``).
+    """Ile programów serwera agent ma w dziedzinach (``programy_serwera``).
 
-    Wykaz powstaje z katalogu serwera przy każdym zadaniu. Pusty wykaz nie psuje rozmowy,
+    Dziedziny powstają z katalogu serwera przy każdym zadaniu. Pusty katalog nie psuje rozmowy,
     ale agent nie wiedziałby wtedy o żadnym programie — stąd ostrzeżenie w treści.
     """
     from nexus.programy_serwera import liczba_programow
 
     liczba = liczba_programow()
     if not liczba:
-        return Check("programy serwera", True, "katalog programów serwera niedostępny — agent nie ma wykazu")
-    return Check("programy serwera", True, f"{liczba} programów w wykazie instrukcji agenta")
+        return Check("programy serwera", True, "katalog programów niedostępny — agent nie ma dziedzin")
+    return Check("programy serwera", True, f"{liczba} programów w dziedzinach agenta")
 
 
 def check_programy_narzedzi() -> Check:
