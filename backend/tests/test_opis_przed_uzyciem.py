@@ -188,4 +188,4 @@ def test_instrukcja_serwera_narzedzi_nie_jest_ucinana(harness: ToolHarness, tmp_
     env = runner.cli_environment(harness.settings, tmp_path)
     assert env["CLAUDE_CODE_MAX_MCP_DESCRIPTION_LENGTH"] == str(runner.LIMIT_OPISOW_MCP)
     if programy_serwera.REJESTR.is_dir():
-        assert len(programy_serwera.dziedziny_dla_instrukcji()) * 2 < runner.LIMIT_OPISOW_MCP
+        assert len(programy_serwera.wiedza_dla_instrukcji()) * 2 < runner.LIMIT_OPISOW_MCP
