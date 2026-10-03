@@ -178,3 +178,14 @@ def test_podagent_dostaje_dziedziny_hookiem_a_nie_instrukcja(
     podagent = pliki.podagent.read_text(encoding="utf-8") if pliki.podagent.exists() else ""
     assert "Audio i muzyka" not in podagent and "sox" not in podagent
     assert "Audio i muzyka" not in pliki.instrukcja.read_text(encoding="utf-8")
+
+
+def test_instrukcja_serwera_narzedzi_nie_jest_ucinana(harness: ToolHarness, tmp_path: Path) -> None:
+    """CLI ucina instrukcję serwera MCP na granicy CLAUDE_CODE_MAX_MCP_DESCRIPTION_LENGTH (domyślnie
+    2048 znaków) — runner podnosi ją ponad długość drzewa dziedzin prawdziwego katalogu."""
+    from nexus.agent import runner
+
+    env = runner.cli_environment(harness.settings, tmp_path)
+    assert env["CLAUDE_CODE_MAX_MCP_DESCRIPTION_LENGTH"] == str(runner.LIMIT_OPISOW_MCP)
+    if programy_serwera.REJESTR.is_dir():
+        assert len(programy_serwera.dziedziny_dla_instrukcji()) * 2 < runner.LIMIT_OPISOW_MCP
