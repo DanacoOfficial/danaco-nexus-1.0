@@ -154,3 +154,27 @@ def test_serwer_narzedzi_wymaga_opisu_i_podaje_dziedziny(
     assert kontekst.opis_przed_uzyciem
     instrukcje = serwer.instrukcje()
     assert "- dzwiek (2): Audio i muzyka." in instrukcje and "sox" not in instrukcje
+
+
+def test_podagent_dostaje_dziedziny_hookiem_a_nie_instrukcja(
+    harness: ToolHarness, rejestr: Path, tmp_path: Path
+) -> None:
+    """Podagent nie widzi instrukcji serwera narzędzi: dziedziny daje mu hook SubagentStart z pliku
+    w katalogu hooków (tylko do odczytu w piaskownicy); instrukcja podagenta ich nie zawiera."""
+    from nexus.agent import runner
+
+    (rejestr.parent / "dzialy.json").write_text(json.dumps({"dzwiek": "Audio i muzyka."}), encoding="utf-8")
+    settings = harness.settings.model_copy(update={"claude_subagents": True})
+    hooki = tmp_path / "hooki"
+    hooki.mkdir()
+    pliki = runner.przygotuj_pliki(settings, runner.RunOptions(), tmp_path / "przebieg", hooki)
+    ustawienia = json.loads(pliki.ustawienia.read_text(encoding="utf-8"))
+    [wpis] = ustawienia["hooks"]["SubagentStart"]
+    plik = hooki / runner.DZIEDZINY_PODAGENTA
+    assert wpis["hooks"][0]["command"] == f"/usr/bin/cat {plik.resolve()}"
+    wyjscie = json.loads(plik.read_text(encoding="utf-8"))["hookSpecificOutput"]
+    assert wyjscie["hookEventName"] == "SubagentStart"
+    assert "- dzwiek (2): Audio i muzyka." in wyjscie["additionalContext"]
+    podagent = pliki.podagent.read_text(encoding="utf-8") if pliki.podagent.exists() else ""
+    assert "Audio i muzyka" not in podagent and "sox" not in podagent
+    assert "Audio i muzyka" not in pliki.instrukcja.read_text(encoding="utf-8")

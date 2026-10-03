@@ -24,17 +24,18 @@ Runner w katalogu zadania (`<praca>/work/cli-<przebieg>/`, widocznym w piaskowni
 
 | Plik przebiegu | Flaga | Treść |
 |---|---|---|
-| `instrukcja.txt` | `--system-prompt-file` + `--system-prompt-snapshot off` | nad `__SYSTEM_PROMPT_DYNAMIC_BOUNDARY__`: rdzeń instrukcji, zasady serwera z instrukcją właściciela, biblioteki i indeks programów; pod znacznikiem: część zależna od konta |
+| `instrukcja.txt` | `--system-prompt-file` + `--system-prompt-snapshot off` | nad `__SYSTEM_PROMPT_DYNAMIC_BOUNDARY__`: rdzeń instrukcji, zasady serwera z instrukcją właściciela, biblioteki materiałów (bez wykazu programów); pod znacznikiem: część zależna od konta |
 | `tryb.txt` | `--append-system-prompt-file` | fragment trybu (`agent/tryby/<tryb>.md`) |
-| `podagent.txt` | `--append-subagent-system-prompt-file` | zasady serwera z instrukcją właściciela, katalog programów |
+| `podagent.txt` | `--append-subagent-system-prompt-file` | zasady serwera z instrukcją właściciela, biblioteki materiałów |
+| `<katalog hooków>/dziedziny-podagenta.json` | hook `SubagentStart` w `ustawienia.json` | drzewo dziedzin programów jako dodatkowy kontekst podagenta (agent główny dostaje je w instrukcji serwera MCP `nexus`) |
 | `agenci.json` | `--agents` | podagent `pomocnik` |
 | `ustawienia.json` | `--settings` | `nexus-<profil>.settings.json` ze ścieżką tego katalogu w hookach |
 
 Źródła treści: zasady serwera z instrukcją właściciela — `/etc/danaco/zasady/nexus.md`
 (`NEXUS_CLAUDE_ZASADY_SERWERA`; składa go `danaco-zasady.service` z sekcji `nexus` pliku
 `/etc/danaco/zasady/serwer.md` i z `/etc/danaco/zasady/CLAUDE-nexus.md`, który edytuje właściciel —
-opis: `/etc/danaco/zasady/OPIS.md`), lista programów z katalogu `/danaco/programy` (przy każdym
-przebiegu). Instrukcja powstaje przy każdym żądaniu, więc zmiana któregoś pliku dociera do trwających
+opis: `/etc/danaco/zasady/OPIS.md`), dziedziny programów z katalogu `/danaco/programy` (przy każdym
+przebiegu; wykaz programów dziedziny daje narzędzie `server_programs`, opis programu `program_instrukcja`). Instrukcja powstaje przy każdym żądaniu, więc zmiana któregoś pliku dociera do trwających
 rozmów od następnej tury, bez wydania. Dziennik procesu roboczego zapisuje przy każdym przebiegu
 skróty SHA-256 i rozmiary części (`Instrukcja przebiegu (…): rdzen=…, zasady=…, katalog=…, stala=…`).
 Podagenci dostają zasady flagą `--append-subagent-system-prompt-file` (deterministycznie, bez hooka
