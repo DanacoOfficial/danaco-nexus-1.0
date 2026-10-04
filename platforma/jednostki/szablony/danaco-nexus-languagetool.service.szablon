@@ -14,6 +14,9 @@ Group=@NEXUS_GRUPA@
 WorkingDirectory=@PROGRAMY_LANGUAGETOOL@
 @?NEXUS_LANG@Environment=LANG=@NEXUS_LANG@
 ExecStart=@PROGRAMY_JAVA@/bin/java -Xms256m -Xmx1536m -cp @PROGRAMY_LANGUAGETOOL@/languagetool-server.jar     org.languagetool.server.HTTPServer --port 8010
+# Java kończy się kodem 143 na SIGTERM: planowe zatrzymanie (restart, wydanie) to sukces, a nie awaria
+# z powiadomieniem OnFailure=.
+SuccessExitStatus=143
 Restart=on-failure
 RestartSec=10
 NoNewPrivileges=true
