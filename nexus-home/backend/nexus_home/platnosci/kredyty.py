@@ -293,18 +293,20 @@ async def obciaz(
     run_id: uuid.UUID,
     uzycie: dict[str, Any] | None = None,
     narzedzia_do: int | None = None,
+    opis: str = "Praca agenta",
 ) -> int:
     """Pomniejsza saldo o koszt zakończonego przebiegu (albo jego części przed wznowieniem).
 
     ``narzedzia_do`` — najwyższy identyfikator wywołania narzędzia objętego tym obciążeniem:
     wznowiony przebieg rozlicza już tylko wywołania o wyższym (``rozliczone_narzedzia``).
+    ``opis`` — wpis w historii konta (zadanie modułu twórczego ma własny).
     """
     if ile <= 0:
         return (await stan(database, owner)).saldo
     szczegoly: dict[str, Any] = {"uzycie": uzycie or {}}
     if narzedzia_do is not None:
         szczegoly[KLUCZ_NARZEDZIA_DO] = narzedzia_do
-    saldo = await _zapisz(database, owner, -ile, "przebieg", "Praca agenta", run_id, szczegoly)
+    saldo = await _zapisz(database, owner, -ile, "przebieg", opis, run_id, szczegoly)
     await _powiadom_o_dostepie(database, owner)
     return saldo
 
