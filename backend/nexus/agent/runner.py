@@ -818,12 +818,13 @@ def cli_w_piaskownicy(
     run_dir: Path,
     katalog_gniazda: Path,
     lacze: posrednik_sieci.Lacze | None,
-    dodatkowy_zapis: tuple[Path, ...] = (),
+    katalogi_fd: tuple[tuple[int, Path], ...] = (),
     odczyt_dodatkowy: tuple[Path, ...] = (),
 ) -> tuple[list[str], dict[str, str], int | None]:
     """Polecenie CLI owinięte w piaskownicę, środowisko samego ``bwrap`` i potok z tokenem.
 
-    Potok (``pass_fds``) zamyka wywołujący po starcie procesu. Środowisko ``bwrap`` jest puste,
+    Potok i deskryptory ``katalogi_fd`` (drzewo sesji i ``.git`` projektu, ``sesje_kodu``) idą
+    przez ``pass_fds`` i zamyka je wywołujący po starcie procesu. Środowisko ``bwrap`` jest puste,
     bo proces ``bwrap`` jest w piaskownicy procesem 1 i jego ``/proc/1/environ`` da się odczytać.
     """
     profil = settings.claude_profile_dir.resolve()
@@ -860,7 +861,12 @@ def cli_w_piaskownicy(
             # Profil jest wspólny dla kont: token, cudze zapisy sesji, kopie edytowanych plików.
             # W środku to pusty tmpfs, a do zapisu wraca wyłącznie katalog sesji tego projektu.
             puste=(profil,),
-            zapis=(cwd, sesje, run_dir, katalog_gniazda, *dodatkowy_zapis),
+            zapis=tuple(
+                katalog
+                for katalog in (cwd, sesje, run_dir, katalog_gniazda)
+                if katalog not in {cel for _, cel in katalogi_fd}
+            ),
+            zapis_fd=katalogi_fd,
             # Binarka CLI leży zwykle w łańcuchu narzędzi serwera, ale nie musi — bez jej
             # katalogu piaskownica nie miałaby czego uruchomić.
             # Katalog CLI (binarka) i kopia skryptów hooków przebiegu — tylko do odczytu.
@@ -1624,6 +1630,7 @@ class AgentRunner:
             # dwie sesje w jednym projekcie nie dzielą wtedy katalogu roboczego.
             try:
                 drzewo = sesje_kodu.sciezka_drzewa(workspace, meta)
+                git_projektu = sesje_kodu.katalog_git(workspace) if drzewo is not None else None
             except sesje_kodu.SesjaError as blad:
                 raise BladZlecenia(str(blad)) from blad
             if drzewo is not None:
@@ -1631,7 +1638,7 @@ class AgentRunner:
                     mode=mode,
                     workspace=drzewo,
                     voice=voice,
-                    git_projektu=workspace.resolve() / ".git",
+                    git_projektu=git_projektu,
                     gosc=gosc,
                 )
         return RunOptions(mode=mode, workspace=workspace, voice=voice, gosc=gosc)
@@ -1828,6 +1835,7 @@ class AgentRunner:
         most: most_mcp.MostMcp | None = None
         lacze: posrednik_sieci.Lacze | None = None
         potok: int | None = None
+        katalogi_fd: tuple[tuple[int, Path], ...] = ()
         proces_env = env
         if piaskownica_wlaczona(settings):
             # Serwer MCP zostaje poza piaskownicą (potrzebuje kodu Nexusa i bazy), a CLI
@@ -1848,6 +1856,13 @@ class AgentRunner:
                 # idą przez pośrednika, a usługi na pętli zwrotnej serwera są poza zasięgiem.
                 lacze = posrednik_sieci.Lacze()
             try:
+                if options.git_projektu is not None and options.workspace is not None:
+                    try:
+                        katalogi_fd = sesje_kodu.otworz_katalogi_sesji(
+                            options.git_projektu, options.workspace
+                        )
+                    except sesje_kodu.SesjaError as blad:
+                        raise BladZlecenia(str(blad)) from blad
                 command, proces_env, potok = cli_w_piaskownicy(
                     settings,
                     command,
@@ -1856,10 +1871,11 @@ class AgentRunner:
                     run_dir=run_dir,
                     katalog_gniazda=most.katalog_gniazda,
                     lacze=lacze,
-                    dodatkowy_zapis=(options.git_projektu,) if options.git_projektu else (),
+                    katalogi_fd=katalogi_fd,
                     odczyt_dodatkowy=(hooki,),
                 )
             except BaseException:
+                sesje_kodu.zamknij_katalogi(katalogi_fd)
                 if lacze is not None:
                     lacze.zamknij()
                 raise
@@ -1890,16 +1906,17 @@ class AgentRunner:
                 stderr=asyncio.subprocess.PIPE,
                 limit=STREAM_LINE_LIMIT,
                 start_new_session=True,
-                pass_fds=(potok,) if potok is not None else (),
+                pass_fds=(*(() if potok is None else (potok,)), *(fd for fd, _ in katalogi_fd)),
             )
         except BaseException:
             if lacze is not None:
                 lacze.zamknij()
             raise
         finally:
-            # Potok ma już CLI; po stronie serwera koniec do odczytu nie jest potrzebny.
+            # Potok i katalogi ma już piaskownica; po stronie serwera deskryptory nie są potrzebne.
             if potok is not None:
                 os.close(potok)
+            sesje_kodu.zamknij_katalogi(katalogi_fd)
         stderr_tail: deque[str] = deque(maxlen=STDERR_TAIL_LINES)
         cancel = asyncio.Event()
         watcher = asyncio.create_task(self._watch_cancel(state.run_id, cancel))

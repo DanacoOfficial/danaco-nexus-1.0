@@ -962,3 +962,31 @@ def test_pobranie_pliku_i_archiwum_zip_omijaja_git_dowiazania_i_katalog_poza_pro
     nazwy_z_git = zipfile.ZipFile(io.BytesIO(z_historia.content)).namelist()
     assert any("/.git/" in nazwa for nazwa in nazwy_z_git)
     assert not any(".nexus-sesje" in nazwa for nazwa in nazwy_z_git)
+
+
+# --- Kod: granica piaskownicy wokół repozytorium projektu (audyt 2026-10-03) -------------------
+
+from nexus.agent import sesje_kodu  # noqa: E402
+
+
+def test_drzewo_odrzuca_git_projektu_bedacy_dowiazaniem(client: TestClient, settings: Settings) -> None:  # noqa: F811
+    """``.git`` podmieniony z terminala dowiązaniem nie trafia do piaskownicy jako katalog do zapisu."""
+    katalog = z_projektem(client, settings)
+    sesja = _sesja(client, "drzewo").json()
+    meta = _rozmowa_meta(client, settings, sesja["id"])
+    obcy = settings.data_dir / "obcy-katalog"
+    obcy.mkdir(parents=True)
+    (katalog / ".git").rename(katalog / ".git-projektu")
+    (katalog / ".git").symlink_to(obcy, target_is_directory=True)
+    with pytest.raises(BladZlecenia, match="uszkodzone"):
+        _opcje(settings, meta)
+
+
+def test_katalog_sesji_otwierany_bez_dowiazan(tmp_path: Path) -> None:
+    projekt = tmp_path / "projekt"
+    obcy = tmp_path / "obcy"
+    (obcy / "sesja").mkdir(parents=True)
+    projekt.mkdir()
+    (projekt / sesje_kodu.KATALOG_SESJI).symlink_to(obcy, target_is_directory=True)
+    with pytest.raises(sesje_kodu.SesjaError):
+        sesje_kodu.otworz_katalog(projekt, f"{sesje_kodu.KATALOG_SESJI}/sesja")

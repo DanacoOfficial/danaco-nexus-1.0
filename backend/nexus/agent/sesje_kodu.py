@@ -34,6 +34,9 @@ TRYBY = ("wspolne", "drzewo")
 ACTIVE_STATUSES = ("queued", "running")
 LIMIT_CZASU_GITA_S = 60
 
+#: Deskryptor samej ścieżki katalogu dla ``bwrap --bind-fd``.
+FLAGI_MONTOWANIA = os.O_PATH | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC
+
 #: Git w projekcie, w którym agent ma prawo zapisu, nie może uruchamiać jego haków i pomocników:
 #: to kod napisany przez sesję, a scalanie i tworzenie drzew wykonuje serwer poza piaskownicą.
 BEZPIECZNY_GIT = (
@@ -86,6 +89,63 @@ def sciezka_drzewa(root: Path, meta: Mapping[str, Any] | None) -> Path | None:
     if not cel.is_dir():
         raise SesjaError("Drzewo robocze tej sesji nie istnieje. Załóż nową sesję.")
     return cel
+
+
+def ma_repozytorium(root: Path) -> bool:
+    """Czy ``.git`` projektu jest zwykłym katalogiem (dowiązanie wskazywałoby poza projekt)."""
+    git_dir = root / ".git"
+    return git_dir.is_dir() and not git_dir.is_symlink()
+
+
+def katalog_git(root: Path) -> Path:
+    """Katalog ``.git`` projektu dla sesji z osobnym drzewem; dowiązanie (podłożone z terminala) to błąd."""
+    git_dir = root.resolve() / ".git"
+    if not ma_repozytorium(git_dir.parent):
+        raise SesjaError("Repozytorium projektu jest uszkodzone: .git musi być katalogiem w projekcie.")
+    return git_dir
+
+
+def otworz_katalog(root: Path, wzgledna: str) -> int:
+    """Deskryptor ``O_PATH`` katalogu w projekcie, otwieranego człon po członie bez dowiązań.
+
+    ``bwrap --bind-fd`` montuje dokładnie otwarty katalog: podmiana ścieżki dowiązaniem między
+    sprawdzeniem a startem piaskownicy nie zmienia tego, co trafi do zapisu.
+    """
+    czlony = Path(wzgledna).parts
+    if not czlony or any(czlon in ("", ".", "..", "/") for czlon in czlony):
+        raise SesjaError("Metadane sesji wskazują niepoprawne drzewo robocze.")
+    deskryptor = os.open(root.resolve(), FLAGI_MONTOWANIA)
+    try:
+        for czlon in czlony:
+            nastepny = os.open(czlon, FLAGI_MONTOWANIA, dir_fd=deskryptor)
+            os.close(deskryptor)
+            deskryptor = nastepny
+    except BaseException as blad:
+        os.close(deskryptor)
+        if isinstance(blad, OSError):
+            raise SesjaError(
+                "Katalog sesji w projekcie został zmieniony (dowiązanie albo brak katalogu). "
+                "Załóż nową sesję."
+            ) from blad
+        raise
+    return deskryptor
+
+
+def otworz_katalogi_sesji(git_dir: Path, drzewo: Path) -> tuple[tuple[int, Path], ...]:
+    """Deskryptory ``.git`` projektu i drzewa sesji z ich ścieżkami w piaskownicy."""
+    projekt = git_dir.parent
+    git_fd = otworz_katalog(projekt, ".git")
+    try:
+        drzewo_fd = otworz_katalog(projekt, str(drzewo.relative_to(projekt)))
+    except BaseException:
+        os.close(git_fd)
+        raise
+    return ((git_fd, git_dir), (drzewo_fd, drzewo))
+
+
+def zamknij_katalogi(katalogi: tuple[tuple[int, Path], ...]) -> None:
+    for deskryptor, _ in katalogi:
+        os.close(deskryptor)
 
 
 def srodowisko_gita(settings: Settings) -> dict[str, str]:
