@@ -11,7 +11,6 @@ import shutil
 import subprocess
 import tempfile
 import uuid
-import weakref
 from collections.abc import AsyncIterator
 from pathlib import Path
 from typing import Any
@@ -20,14 +19,14 @@ from urllib.parse import quote
 import pymupdf
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Request, UploadFile, status
 from fastapi.responses import FileResponse, JSONResponse, Response
-from sqlalchemy import func, select
 
 from nexus.api.auth import require_session, wlasciciel
 from nexus.api.conversations import file_payload
 from nexus.db import ADMIN_OWNER, Conversation, Database, StoredFile
+from nexus.file_service import blokada_przestrzeni as _blokada_przestrzeni
+from nexus.file_service import zajete_miejsce
 from nexus.lejek.zdarzenia import zapisz_zdarzenie
 from nexus.platnosci.uprawnienia import komunikat_braku_miejsca, limity_uzytkownika, opis_przestrzeni
-from nexus.skrzynki.model import STAN_USUWANA, Skrzynka
 from nexus.storage import FileStorage, guess_mime, katalog_miniatur, safe_filename
 from nexus.tools.common import open_image
 
@@ -76,36 +75,6 @@ async def _record(request: Request, file_id: uuid.UUID, owner: uuid.UUID) -> Sto
     if record is None or record.owner_id != owner:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Nie znaleziono pliku.")
     return record
-
-
-async def zajete_miejsce(database: Database, owner: uuid.UUID) -> int:
-    """Zajęta przestrzeń konta w bajtach: pliki i skrzynki pocztowe w domenie Nexusa.
-
-    Zajętość skrzynek to ostatni pomiar z serwera poczty (uzgodnienie dobowe, ekran
-    skrzynki), nie wywołanie sieciowe przy każdym wysłaniu pliku (PLAN-USLUGI-POCZTY 4.5).
-    """
-    async with database.session() as session:
-        pliki = await session.scalar(
-            select(func.coalesce(func.sum(StoredFile.size), 0)).where(StoredFile.owner_id == owner)
-        )
-        poczta = await session.scalar(
-            select(func.coalesce(func.sum(Skrzynka.uzyte_bajty), 0)).where(
-                Skrzynka.owner_id == owner, Skrzynka.stan != STAN_USUWANA
-            )
-        )
-    return int(pliki or 0) + int(poczta or 0)
-
-
-# Rozmowa wysyła kilka dołączonych plików naraz (``Composer.tsx``), a każda wysyłka liczyła
-# wolne miejsce z tego samego stanu. Sprawdzenie zajętości i zapis rekordu idą więc po kolei.
-_BLOKADY_PRZESTRZENI: weakref.WeakValueDictionary[uuid.UUID, asyncio.Lock] = weakref.WeakValueDictionary()
-
-
-def _blokada_przestrzeni(owner: uuid.UUID) -> asyncio.Lock:
-    blokada = _BLOKADY_PRZESTRZENI.get(owner)
-    if blokada is None:
-        blokada = _BLOKADY_PRZESTRZENI[owner] = asyncio.Lock()
-    return blokada
 
 
 @router.post("", status_code=status.HTTP_201_CREATED)

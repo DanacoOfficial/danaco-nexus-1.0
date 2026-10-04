@@ -7,11 +7,44 @@ import uuid
 from pathlib import Path
 
 import pytest
+from sqlalchemy import select
 
 from nexus.db import ADMIN_OWNER, Database, StoredFile
 from nexus.file_service import FileService
+from nexus.platnosci import uprawnienia
 from nexus.storage import FileStorage
 from nexus.tools.base import OutputFile, ToolError
+
+MB = 1024 * 1024
+
+
+def _limity(przestrzen_mb: int) -> uprawnienia.Limity:
+    return uprawnienia.Limity(
+        plan="proba",
+        nazwa_planu="Próba",
+        status="brak",
+        zadania_rownolegle=1,
+        plik_mb=10,
+        automatyzacje=0,
+        konta=1,
+        przestrzen_mb=przestrzen_mb,
+    )
+
+
+@pytest.fixture(autouse=True)
+def przestrzen_planu(monkeypatch: pytest.MonkeyPatch) -> list[int]:
+    """Przestrzeń planu konta w MB (0 = bez limitu); test bazy plików nie ma tabel subskrypcji."""
+    przestrzen = [0]
+
+    async def limity(_database: Database, _konto: str = "") -> uprawnienia.Limity:
+        return _limity(przestrzen[0])
+
+    monkeypatch.setattr(uprawnienia, "limity_uzytkownika", limity)
+    return przestrzen
+
+
+def _pliki_magazynu(magazyn: Path) -> list[Path]:
+    return [plik for plik in magazyn.rglob("*") if plik.is_file()] if magazyn.exists() else []
 
 
 def test_wyniki_naleza_do_konta_i_obce_konto_ich_nie_otworzy(tmp_path: Path) -> None:
@@ -37,6 +70,29 @@ def test_wyniki_naleza_do_konta_i_obce_konto_ich_nie_otworzy(tmp_path: Path) -> 
             await FileService(database, magazyn, ADMIN_OWNER).resolve(identyfikator)
         with pytest.raises(ToolError, match="nie istnieje"):
             await FileService(database, magazyn, uuid.uuid4()).resolve(identyfikator)
+        await database.close()
+
+    asyncio.run(run())
+
+
+def test_wynik_ponad_przestrzen_planu_nie_trafia_do_magazynu(
+    tmp_path: Path, przestrzen_planu: list[int]
+) -> None:
+    async def run() -> None:
+        database = Database(f"sqlite+aiosqlite:///{(tmp_path / 'pliki.db').as_posix()}")
+        await database.create_schema()
+        przestrzen_planu[0] = 1
+        wynik = tmp_path / "duzy.bin"
+        wynik.write_bytes(b"0" * (2 * MB))
+        klient = uuid.uuid4()
+        with pytest.raises(ToolError, match="nie mieści się"):
+            await FileService(database, FileStorage(tmp_path / "magazyn"), klient).store_outputs(
+                uuid.uuid4(), None, [OutputFile(wynik, "duzy.bin", "Wynik")]
+            )
+        async with database.session() as session:
+            zapisane = await session.scalars(select(StoredFile).where(StoredFile.owner_id == klient))
+            assert zapisane.all() == []
+        assert _pliki_magazynu(tmp_path / "magazyn") == []
         await database.close()
 
     asyncio.run(run())
