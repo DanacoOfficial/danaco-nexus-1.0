@@ -1238,6 +1238,24 @@ def test_bramka_pytest_nie_dziedziczy_zawezen_i_pilnuje_liczby_testow(repo: Path
     assert not list((repo / "wydania" / "wersje").iterdir())
 
 
+def test_bramka_z_baza_testmon_bez_wydania_produkcyjnego_robi_pelny_przebieg(
+    repo: Path, tmp_path: Path
+) -> None:
+    """Audyt 03.10.2026: wydanie produkcyjne przeszło bramkę po 2 testach z 2598 (pytest-testmon).
+
+    Z bazą powiązań testmon, ale bez commitu wydania produkcyjnego do porównania (i bez znacznika
+    ostatniego pełnego przebiegu) bramka wykonuje wszystkie testy i pilnuje ich liczby.
+    """
+    env = _bramka_do_pytest(repo, tmp_path)
+    (repo / "wydania").mkdir(exist_ok=True)
+    (repo / "wydania" / ".testmondata").write_bytes(b"")
+    wynik = _uruchom(repo, env, "zbuduj.sh", "--podglad", kod=1)
+    wywolania = (tmp_path / "atrapy.log").read_text(encoding="utf-8")
+    assert "pełny przebieg: brak commitu wydania produkcyjnego w historii" in wynik.stderr
+    assert "--testmon-noselect" in wywolania
+    assert "liczba testów zgodna: zebrane 6, odznaczone jawnie 1, wykonane 5" in wynik.stderr
+
+
 def test_kontrola_liczby_testow_liczy_wszystkie_wyniki(tmp_path: Path) -> None:
     skrypt = SKRYPTY / "kontrola-liczby-testow.py"
 

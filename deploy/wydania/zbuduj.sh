@@ -344,16 +344,35 @@ if [ "$BEZ_BRAMKI" != "--bez-bramki" ]; then
   # Tylko testy dotknięte zmianą (pytest-testmon): baza powiązań test ↔ kod leży przy blokadzie
   # bramki i przechodzi między budowami. Bez bazy, z NEXUS_BRAMKA_PELNA=1 albo bez pytest-testmon
   # w środowisku idzie pełny przebieg (i zapisuje bazę na następne razy).
+  # testmon nie widzi zależności od plików innych niż Python (skrypty deploy/, szablony, JSON), więc
+  # przebieg jest też pełny (--testmon-noselect: wszystkie testy, baza powiązań dalej aktualizowana), gdy
+  # od wydania produkcyjnego zmieniło się deploy/ albo zależności backendu, gdy tego wydania nie ma
+  # w historii, i gdy od ostatniego pełnego zielonego przebiegu minęło NEXUS_BRAMKA_PELNA_CO_H godzin (24).
   TRYB_TESTMON=()
   WYBOR_TESTOW=pelny
+  POWOD_PELNEGO=""
+  ZNACZNIK_PELNEGO="$KATALOG_BLOKAD/.pytest-ostatni-pelny"
   if [ "${NEXUS_BRAMKA_PELNA:-0}" != 1 ] && PYTEST_ADDOPTS="" "$PYTHON" -c 'import testmon' 2>/dev/null; then
     export TESTMON_DATAFILE="$KATALOG_BLOKAD/.testmondata"
     TRYB_TESTMON=(--testmon -o "cache_dir=$TMP_PYTEST/cache")
-    [ -f "$TESTMON_DATAFILE" ] && WYBOR_TESTOW=zmienione
+    if [ -z "$BAZA_ZMIAN" ] || ! git cat-file -e "$BAZA_ZMIAN^{commit}" 2>/dev/null; then
+      POWOD_PELNEGO="brak commitu wydania produkcyjnego w historii"
+    elif [ -n "$(git diff --name-only "$BAZA_ZMIAN" HEAD -- deploy backend/pyproject.toml backend/uv.lock)" ]; then
+      POWOD_PELNEGO="zmiana w deploy/ albo zależnościach backendu od ${BAZA_ZMIAN:0:8}"
+    elif [ ! -f "$ZNACZNIK_PELNEGO" ] \
+        || [ -n "$(find "$ZNACZNIK_PELNEGO" -mmin +"$(( ${NEXUS_BRAMKA_PELNA_CO_H:-24} * 60 ))" 2>/dev/null)" ]; then
+      POWOD_PELNEGO="ostatni pełny przebieg starszy niż ${NEXUS_BRAMKA_PELNA_CO_H:-24} h"
+    fi
+    if [ -n "$POWOD_PELNEGO" ]; then
+      TRYB_TESTMON+=(--testmon-noselect)
+    elif [ -f "$TESTMON_DATAFILE" ]; then
+      WYBOR_TESTOW=zmienione
+    fi
   else
     TRYB_TESTMON=(-p no:cacheprovider)
   fi
-  printf 'pytest: testy %s (pytest-testmon: %s)\n' "$WYBOR_TESTOW" "${TESTMON_DATAFILE:-wyłączony}" | tee -a "$DZIENNIK" >&2
+  printf 'pytest: testy %s (pytest-testmon: %s)%s\n' "$WYBOR_TESTOW" "${TESTMON_DATAFILE:-wyłączony}" \
+    "${POWOD_PELNEGO:+; pełny przebieg: $POWOD_PELNEGO}" | tee -a "$DZIENNIK" >&2
   WYNIK_PYTESTA=0
   ( cd backend && PYTEST_ADDOPTS="" timeout "$LIMIT_PYTEST_S" "$PYTHON" -m pytest -q "${TRYB_TESTMON[@]}" \
       -o faulthandler_timeout=600 --basetemp "$TMP_PYTEST/podstawa" "${ROWNOLEGLE[@]}" \
@@ -371,6 +390,7 @@ if [ "$BEZ_BRAMKI" != "--bez-bramki" ]; then
       "$TMP_PYTEST/wynik.txt" 2>&1 | tee -a "$DZIENNIK" >&2 || KONTROLA_LICZBY=1
   fi
   if [ "$WYNIK_PYTESTA" -eq 0 ]; then WYNIK_PYTESTA="$KONTROLA_LICZBY"; fi
+  if [ "$WYBOR_TESTOW" = pelny ] && [ "$WYNIK_PYTESTA" -eq 0 ]; then touch "$ZNACZNIK_PELNEGO"; fi
   rm -rf "$TMP_PYTEST"
   # Kod wyjścia to kod pytest (124 = limit czasu) albo 1 przy niezgodnej liczbie testów.
   ( exit "$WYNIK_PYTESTA" )
