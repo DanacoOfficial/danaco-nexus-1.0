@@ -35,6 +35,9 @@ const CZAS_AKCJI_MS = Number(process.env.NEXUS_CZAS_AKCJI_MS) > 0 ? Number(proce
 // przeglądarka. Ruch przeglądarki idzie przez pośrednika sieci (NEXUS_PROXY_URL).
 const GNIAZDO = process.env.NEXUS_GNIAZDO_NA_ZYWO || "";
 const PROXY = process.env.NEXUS_PROXY_URL || "";
+// W piaskownicy serwera (bwrap) Chromium nie założy własnej przestrzeni użytkownika, więc procesy
+// strony izoluje bwrap; poza nią (instalacja bez bwrap) działa izolacja samego Chromium.
+const W_PIASKOWNICY = process.env.NEXUS_PRZEGLADARKA_W_PIASKOWNICY === "1";
 const BEZCZYNNOSC_MS = Number(process.env.NEXUS_BEZCZYNNOSC_MS) || 10 * 60 * 1000;
 const KROK_BEZCZYNNOSCI_MS = Number(process.env.NEXUS_BEZCZYNNOSC_KROK_MS) || 15000;
 const CZEKANIE_NA_ODDANIE_MS = Number(process.env.NEXUS_CZEKANIE_NA_ODDANIE_MS) || 30000;
@@ -227,8 +230,9 @@ async function zapewnijKarte(urzadzenie = "komputer") {
   await zajmijGniazdo();
   try {
     przegladarka = await chromium.launch({
+      chromiumSandbox: !W_PIASKOWNICY,
       // Pośrednik obejmuje tylko TCP: WebRTC nie może wysyłać UDP (STUN) z pominięciem pośrednika.
-      args: ["--no-sandbox", "--force-webrtc-ip-handling-policy=disable_non_proxied_udp"],
+      args: ["--force-webrtc-ip-handling-policy=disable_non_proxied_udp"],
       // Cały ruch przez pośrednika sieci z kontrolą adresu; <-loopback> zabiera domyślne
       // omijanie pośrednika dla localhost i 127.0.0.1, więc adresy własne serwera też są odrzucane.
       ...(PROXY ? { proxy: { server: PROXY, bypass: "<-loopback>" } } : {}),

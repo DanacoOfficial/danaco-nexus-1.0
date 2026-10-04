@@ -143,17 +143,17 @@ def test_po_padzie_sterownika_nowy_start_nie_zostawia_starego_posrednika() -> No
     okno = Przegladarka(uuid.uuid4())
     try:
         okno.polecenie({"akcja": "otworz", "adres": "about:blank"})
-        stary_przekaznik = okno._przekaznik
+        stara_siec = okno._siec
         stary_proces = okno._proces
-        assert stary_przekaznik is not None and stary_proces is not None
+        assert stara_siec is not None and stary_proces is not None
         stary_proces.kill()
         stary_proces.wait()
         okno.polecenie({"akcja": "otworz", "adres": "about:blank"})  # nowy sterownik, nowy pośrednik
-        assert okno._przekaznik is not stary_przekaznik
-        assert stary_przekaznik.poll() is not None, "poprzedni przekaźnik musi zostać zatrzymany"
+        assert okno._siec is not stara_siec
+        assert not stara_siec.katalog.exists(), "poprzedni pośrednik musi zostać zamknięty"
     finally:
         okno.zamknij()
-    assert okno._przekaznik is None
+    assert okno._siec is None and okno._przekaznik is None
 
 
 @BEZ_CHROMIUM
