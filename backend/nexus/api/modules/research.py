@@ -300,7 +300,7 @@ async def add_source(
             raise HTTPException(status.HTTP_410_GONE, "Plik nie jest już dostępny.")
         try:
             content = await asyncio.to_thread(
-                store.extract_file_text, request.app.state.settings, path, record.name, record.mime
+                store.extract_file_text, request.app.state.settings, path, record.name, record.mime, owner
             )
         except Exception as error:  # noqa: BLE001 - komunikat dla użytkownika
             # Wyjątek biblioteki potrafi nieść ścieżkę pliku na dysku serwera; do rozmowy
@@ -556,7 +556,7 @@ async def search(
         return {"query": query, "results": []}
     try:
         hits = await asyncio.to_thread(
-            request.app.state.knowledge.search, query, max(1, min(limit, 30)), list(entries), owner
+            request.app.state.knowledge.search, query, max(1, min(limit, 30)), list(entries), owner_id=owner
         )
     except Exception as error:  # noqa: BLE001 - usługa wektorowa niedostępna
         # Treść wyjątku zostaje w dzienniku serwera. Wcześniej szła wprost do odpowiedzi,

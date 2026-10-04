@@ -253,6 +253,7 @@ def test_konto_probne_bez_maszyny(harness: ToolHarness) -> None:
         cancel=threading.Event(),
         progress=lambda _: None,
         gosc=True,
+        owner_id=uuid.uuid4(),
     )
     with pytest.raises(ToolError, match="próbnym"):
         _wywolaj(kontekst, operacja="stan")

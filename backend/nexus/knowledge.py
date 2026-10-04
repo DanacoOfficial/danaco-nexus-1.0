@@ -100,7 +100,8 @@ class KnowledgeBase:
         name: str,
         conversation_id: uuid.UUID | None,
         pages: list[tuple[int | None, str]],
-        owner_id: uuid.UUID | None = None,
+        *,
+        owner_id: uuid.UUID,
     ) -> int:
         """Indeksuje dokument (poprzednia wersja indeksu pliku jest zastępowana).
 
@@ -120,7 +121,7 @@ class KnowledgeBase:
                 vector=vector,
                 payload={
                     "file_id": str(file_id),
-                    "owner_id": str(owner_id) if owner_id else None,
+                    "owner_id": str(owner_id),
                     "name": name,
                     "page": chunk.page,
                     "chunk": position,
@@ -165,7 +166,8 @@ class KnowledgeBase:
         query: str,
         limit: int = 8,
         file_ids: list[str] | None = None,
-        owner_id: uuid.UUID | None = None,
+        *,
+        owner_id: uuid.UUID,
     ) -> list[dict[str, Any]]:
         """Wyszukiwanie semantyczne w obrębie konta; opcjonalnie w wskazanych plikach.
 
@@ -175,16 +177,12 @@ class KnowledgeBase:
         """
         if not self._client.collection_exists(self._collection):
             return []
-        warunki: list[models.FieldCondition] = []
-        if owner_id is not None:
-            warunki.append(
-                models.FieldCondition(key="owner_id", match=models.MatchValue(value=str(owner_id)))
-            )
+        warunki = [models.FieldCondition(key="owner_id", match=models.MatchValue(value=str(owner_id)))]
         if file_ids:
             warunki.append(
                 models.FieldCondition(key="file_id", match=models.MatchAny(any=file_ids))
             )
-        query_filter = models.Filter(must=warunki) if warunki else None
+        query_filter = models.Filter(must=warunki)
         response = self._client.query_points(
             self._collection,
             query=self._embed([query])[0],

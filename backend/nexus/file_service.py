@@ -9,7 +9,7 @@ from typing import Any
 
 from sqlalchemy import func, select, update
 
-from nexus.db import ADMIN_OWNER, Database, StoredFile
+from nexus.db import Database, StoredFile
 from nexus.skrzynki.model import STAN_USUWANA, Skrzynka
 from nexus.storage import FileStorage, guess_mime
 from nexus.tools.base import FileRef, OutputFile, ToolError
@@ -52,7 +52,7 @@ class FileService:
     wyników własnego zlecenia, a narzędzie przyjmowało plik dowolnego konta po numerze.
     """
 
-    def __init__(self, database: Database, storage: FileStorage, owner_id: uuid.UUID = ADMIN_OWNER) -> None:
+    def __init__(self, database: Database, storage: FileStorage, owner_id: uuid.UUID) -> None:
         self._db = database
         self._storage = storage
         self._owner_id = owner_id
@@ -71,9 +71,13 @@ class FileService:
         return FileRef(record.id, record.name, record.mime, record.size, path, meta)
 
     async def mark_indexed(self, file_id: uuid.UUID) -> None:
-        """Odnotowuje zaindeksowanie pliku w bazie wiedzy."""
+        """Odnotowuje zaindeksowanie pliku w bazie wiedzy (wyłącznie pliku tego konta)."""
         async with self._db.session() as session:
-            await session.execute(update(StoredFile).where(StoredFile.id == file_id).values(indexed=True))
+            await session.execute(
+                update(StoredFile)
+                .where(StoredFile.id == file_id, StoredFile.owner_id == self._owner_id)
+                .values(indexed=True)
+            )
 
     async def store_outputs(
         self, run_id: uuid.UUID, conversation_id: uuid.UUID | None, outputs: list[OutputFile]

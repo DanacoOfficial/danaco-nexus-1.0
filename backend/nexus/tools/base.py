@@ -26,7 +26,6 @@ from PIL import Image
 from pydantic import BaseModel, ConfigDict, ValidationError
 
 from nexus.config import Settings
-from nexus.db import ADMIN_OWNER
 
 logger = logging.getLogger(__name__)
 
@@ -95,8 +94,9 @@ class ToolContext:
         resolve_file: Callable[[uuid.UUID], FileRef],
         cancel: threading.Event,
         progress: Callable[[str], None],
+        *,
+        owner_id: uuid.UUID,
         mark_indexed: Callable[[uuid.UUID], None] | None = None,
-        owner_id: uuid.UUID | None = None,
         zdarzenie: Callable[[str, dict[str, Any]], None] | None = None,
         sprawdz_publikacje: Callable[[str], None] | None = None,
         gosc: bool = False,
@@ -112,8 +112,8 @@ class ToolContext:
         self.gosc = gosc
         self.run_id = run_id
         # Konto, w którego przestrzeni pracuje narzędzie: skrzynka pocztowa, chmura
-        # i baza wiedzy należą do konta użytkownika, nie do serwera.
-        self.owner_id = owner_id or ADMIN_OWNER
+        # i baza wiedzy należą do konta użytkownika, nie do serwera — wskazywane zawsze jawnie.
+        self.owner_id = owner_id
         self._resolve_file = resolve_file
         self.cancel = cancel
         self._progress = progress
