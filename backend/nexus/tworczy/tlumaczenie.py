@@ -88,7 +88,8 @@ RESPONSE_SCHEMA = {
 
 Translate = Callable[[list[str]], list[str]]
 Progress = Callable[[str], None]
-CommandRunner = Callable[[list[str], dict[str, str], Path], str]
+#: (polecenie, środowisko, katalog, treść na standardowe wejście) → standardowe wyjście.
+CommandRunner = Callable[[list[str], dict[str, str], Path, str], str]
 
 
 class TranslationError(RuntimeError):
@@ -173,10 +174,11 @@ def parse_cli_output(stdout: str, expected: int) -> tuple[list[str], str]:
 
 
 def _default_runner(timeout: int) -> CommandRunner:
-    def run(command: list[str], env: dict[str, str], cwd: Path) -> str:
+    def run(command: list[str], env: dict[str, str], cwd: Path, wejscie: str) -> str:
         try:
             completed = subprocess.run(
                 command,
+                input=wejscie,
                 capture_output=True,
                 text=True,
                 encoding="utf-8",
@@ -221,14 +223,18 @@ class ClaudeTranslator:
         self.progress = progress
         self.detected = ""
 
-    def command(self, prompt: str) -> list[str]:
+    def command(self) -> list[str]:
+        """Wywołanie CLI bez treści: segmenty idą na standardowe wejście, nie do argumentów.
+
+        Argument procesu ma limit (``MAX_ARG_STRLEN``, 128 KiB) — długi akapit kończył się
+        błędem ``E2BIG`` — a treść dokumentu w argumentach widzi każdy proces serwera.
+        """
         from nexus.agent.runner import BEZ_USTAWIEN_Z_PLIKOW
 
         settings = self.settings
         return [
             settings.claude_bin,
             "-p",
-            prompt,
             "--output-format",
             "json",
             "--model",
@@ -253,7 +259,7 @@ class ClaudeTranslator:
         run_dir = self.settings.work_dir / "tlumacz"
         run_dir.mkdir(parents=True, exist_ok=True)
         prompt = build_prompt(texts, self.target, self.source, self.style, self.glossary)
-        stdout = self.runner(self.command(prompt), self._environment(run_dir), run_dir)
+        stdout = self.runner(self.command(), self._environment(run_dir), run_dir, prompt)
         translations, detected = parse_cli_output(stdout, len(texts))
         if detected and not self.detected:
             self.detected = detected.lower()[:8]

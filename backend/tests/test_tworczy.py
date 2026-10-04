@@ -392,9 +392,9 @@ def test_translate_segments_deduplicates_and_retries_single() -> None:
 def test_claude_translator_command_and_batches(settings: Settings) -> None:
     commands: list[list[str]] = []
 
-    def runner(command: list[str], env: dict[str, str], cwd: Path) -> str:
+    def runner(command: list[str], env: dict[str, str], cwd: Path, wejscie: str) -> str:
         commands.append(command)
-        segments = json.loads(command[2].split("Segmenty (JSON):\n", 1)[1])["segments"]
+        segments = json.loads(wejscie.split("Segmenty (JSON):\n", 1)[1])["segments"]
         answer = {"translations": [text.upper() for text in segments], "source_language": "pl"}
         return json.dumps({"type": "result", "structured_output": answer})
 
@@ -413,6 +413,24 @@ def test_claude_translator_command_and_batches(settings: Settings) -> None:
     )
     with pytest.raises(tlumaczenie.TranslationError, match="Nieobsługiwany"):
         tlumaczenie.ClaudeTranslator(settings, "klingoński")
+
+
+def test_tlumacz_przekazuje_tresc_przez_standardowe_wejscie(settings: Settings) -> None:
+    # Akapit dłuższy niż limit jednego argumentu procesu (128 KiB) — w argumentach kończył się E2BIG.
+    akapit = "Zażółć gęślą jaźń. " * 8000
+    wywolania: list[tuple[list[str], str]] = []
+
+    def runner(command: list[str], env: dict[str, str], cwd: Path, wejscie: str) -> str:
+        wywolania.append((command, wejscie))
+        answer = {"translations": ["Przetłumaczone."], "source_language": "pl"}
+        return json.dumps({"type": "result", "structured_output": answer})
+
+    translator = tlumaczenie.ClaudeTranslator(settings, "en", runner=runner)
+    assert translator([akapit]) == ["Przetłumaczone."]
+    ((command, wejscie),) = wywolania
+    assert akapit in wejscie
+    assert max(len(argument.encode("utf-8")) for argument in command) < 128 * 1024
+    assert all("Zażółć" not in argument for argument in command)
 
 
 def test_translate_docx_keeps_run_formatting(tmp_path: Path) -> None:
