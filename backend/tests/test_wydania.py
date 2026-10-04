@@ -101,6 +101,11 @@ ATRAPA_SENDMAIL = """\
 echo "sendmail $*" >> "$DZIENNIK_ATRAP"
 cat >> "$DZIENNIK_ATRAP"
 """
+# GitHub CLI: `gh run list … --jq` podaje wiersze „przepływ=wynik” z ATRAPA_GH_WYNIKI — bez sieci.
+ATRAPA_GH = """\
+echo "gh $*" >> "$DZIENNIK_ATRAP"
+printf '%s' "${ATRAPA_GH_WYNIKI:-}"
+"""
 
 
 def _atrapa(katalog: Path, nazwa: str, tresc: str) -> None:
@@ -129,6 +134,7 @@ def repo(tmp_path: Path) -> Path:
     _atrapa(atrapy, "uv", ATRAPA_UV)
     _atrapa(atrapy, "curl", ATRAPA_CURL)
     _atrapa(atrapy, "sendmail", ATRAPA_SENDMAIL)
+    _atrapa(atrapy, "gh", ATRAPA_GH)
     return repo
 
 
@@ -152,12 +158,17 @@ def _srodowisko(tmp_path: Path, aplikacja: Path | None, **dodatkowe: str) -> dic
     env["NEXUS_DYM_KONTO"] = str(tmp_path / "brak-konta-testowego.env")
     env["NEXUS_CADDY_WITRYNY"] = str(tmp_path / "brama-atrapa")
     env["NEXUS_JEDNOSTKI_SYSTEMD"] = str(tmp_path / "jednostki-atrapa")
+    # Warunki promocji z własnymi testami niżej: CI na GitHubie, obserwacja w przedsionku i konto
+    # testowe produkcji. Tu wyłączone.
+    env["NEXUS_WYDANIE_CI"] = "0"
+    env["NEXUS_MIN_OBSERWACJA_MIN"] = "0"
+    env["NEXUS_DYM_KONTO_WYMAGANE"] = "0"
     if aplikacja is not None:
         env["NEXUS_APLIKACJA_DIR"] = str(aplikacja)
     env.update(dodatkowe)
     # Bezpiecznik: atrapy muszą wygrać z prawdziwymi poleceniami, zanim cokolwiek ruszy —
     # systemctl i sudo (usługi), curl (etapy na serwerze), sendmail (poczta do właściciela).
-    for polecenie in ("systemctl", "sudo", "curl", "sendmail"):
+    for polecenie in ("systemctl", "sudo", "curl", "sendmail", "gh"):
         assert shutil.which(polecenie, path=env["PATH"]) == str(tmp_path / "bin" / polecenie)
     return env
 
@@ -770,6 +781,66 @@ def test_promocja_porownuje_jednostki_systemd_z_szablonami_wersji(repo: Path, tm
     _uruchom(repo, env, "wypchnij.sh", "przedsionek", Z[1])
     wynik = _uruchom(repo, env, "wypchnij.sh", "produkcja", "--pilne")
     assert _cel(biezaca) == Z[1] and "jednostki systemd: zgodne z szablonami" in wynik.stderr
+
+
+def test_produkcja_wymaga_udanego_ci_i_domyslnej_obserwacji(repo: Path, tmp_path: Path) -> None:
+    """Audyt 03.10.2026: wydanie szło na produkcję 10 s po przedsionku, przy czerwonym CI na main."""
+    aplikacja = _aplikacja(tmp_path, [])
+    env = _srodowisko_git(tmp_path, aplikacja)
+    origin_main = _repozytorium_z_origin(repo, tmp_path, env)
+    biezaca = aplikacja / "produkcja" / "biezaca"
+    przedsionek = aplikacja / "przedsionek" / "wersja"
+    znacznik = Z[0]
+    wersja = aplikacja / "wersje" / znacznik
+    wersja.mkdir()
+    (wersja / "WYDANIE-COMMIT").write_text(origin_main + "\n", encoding="utf-8")
+    (wersja / "WYDANIE-ZRODLO").write_text(f"commit={origin_main}\npodglad=nie\n", encoding="utf-8")
+    _jezyk(wersja)
+    _uruchom(repo, env, "wypchnij.sh", "przedsionek", znacznik)
+
+    # Bez NEXUS_MIN_OBSERWACJA_MIN świeżo wystawiona wersja czeka 30 minut.
+    domyslne = {k: v for k, v in env.items() if k != "NEXUS_MIN_OBSERWACJA_MIN"}
+    wynik = _uruchom(repo, domyslne, "wypchnij.sh", "produkcja", kod=1)
+    assert "minimum to 30 min" in wynik.stderr and not biezaca.exists()
+    dawno = time.time() - 31 * 60
+    os.utime(przedsionek, (dawno, dawno), follow_symlinks=False)
+
+    ci = {**domyslne, "NEXUS_WYDANIE_CI": "1"}
+    wynik = _uruchom(
+        repo,
+        {**ci, "ATRAPA_GH_WYNIKI": "CI=failure\nmain tylko przez PR=success\n"},
+        "wypchnij.sh",
+        "produkcja",
+        kod=1,
+    )
+    assert "nie ma udanego przebiegu na GitHubie: CI " in wynik.stderr and not biezaca.exists()
+    assert f"--commit {origin_main}" in (tmp_path / "atrapy.log").read_text(encoding="utf-8")
+    wynik = _uruchom(
+        repo,
+        {**ci, "ATRAPA_GH_WYNIKI": "CI=success\nmain tylko przez PR=failure\n"},
+        "wypchnij.sh",
+        "produkcja",
+        kod=1,
+    )
+    assert "na GitHubie: main tylko przez PR" in wynik.stderr and not biezaca.exists()
+    wynik = _uruchom(
+        repo,
+        {**ci, "ATRAPA_GH_WYNIKI": "CI=success\nmain tylko przez PR=success\n"},
+        "wypchnij.sh",
+        "produkcja",
+    )
+    assert _cel(biezaca) == znacznik and "CI: przebiegi CI oraz main tylko przez PR" in wynik.stderr
+
+
+def test_dym_produkcji_wymaga_konta_testowego(repo: Path, tmp_path: Path) -> None:
+    """Bez konta testowego test dymny produkcji nie sprawdza logowania — to błąd, nie ostrzeżenie."""
+    aplikacja = _aplikacja(tmp_path, [])
+    env = {k: v for k, v in _srodowisko(tmp_path, aplikacja).items() if k != "NEXUS_DYM_KONTO_WYMAGANE"}
+    wynik = _uruchom(repo, env, "dym.sh", "produkcja", kod=1)
+    assert "dym: brak pliku konta testowego" in wynik.stdout
+    assert "dym: produkcja NIE DZIAŁA (1)" in wynik.stdout
+    wynik = _uruchom(repo, env, "dym.sh", "przedsionek")
+    assert "UWAGA — brak pliku konta testowego" in wynik.stdout and "dym: przedsionek działa" in wynik.stdout
 
 
 def test_produkcja_odmawia_wersji_z_niesprawdzonym_jezykiem(repo: Path, tmp_path: Path) -> None:

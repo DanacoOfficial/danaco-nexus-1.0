@@ -13,8 +13,9 @@
 #
 # W układzie ns341156 promocja (Z47):
 #   - odmawia wersji z podglad=tak (zbuduj.sh --podglad) na oba etapy;
-#   - na produkcję przyjmuje tylko commit z origin/main (git merge-base --is-ancestor),
-#     a przy NEXUS_MIN_OBSERWACJA_MIN > 0 — dopiero po tylu minutach w przedsionku; oba warunki
+#   - na produkcję przyjmuje tylko commit z origin/main (git merge-base --is-ancestor), z udanymi
+#     przebiegami „CI” i „main tylko przez PR” na GitHubie (NEXUS_WYDANIE_CI=0 wyłącza) i dopiero
+#     po NEXUS_MIN_OBSERWACJA_MIN minutach w przedsionku (domyślnie 30, 0 wyłącza); te warunki
 #     omija --pilne, zapisane w dzienniku promocji (decyzja D26);
 #   - ostrzega, gdy jednostki systemd serwera różnią się od szablonów wersji (renderuj.py --sprawdz);
 #   - ostrzega, gdy konfiguracja bramy w wydaniu (deploy/caddy) różni się od /etc/caddy/witryny;
@@ -192,7 +193,8 @@ if [ "$UKLAD" = aplikacja ]; then
   }
 
   # Minimalny czas w przedsionku liczony od przestawienia jego dowiązania (czas samego dowiązania).
-  MIN_OBSERWACJI="${NEXUS_MIN_OBSERWACJA_MIN:-0}"
+  # Domyślnie 30 min: przedsionek jest etapem kontroli, a nie przystankiem na kilka sekund; 0 wyłącza.
+  MIN_OBSERWACJI="${NEXUS_MIN_OBSERWACJA_MIN:-30}"
   case "$MIN_OBSERWACJI" in
     ''|*[!0-9]*) echo "NEXUS_MIN_OBSERWACJA_MIN to liczba minut (jest: $MIN_OBSERWACJI)." >&2; exit 2 ;;
   esac
@@ -235,6 +237,49 @@ if [ "$UKLAD" = aplikacja ]; then
     printf '%s\n' "$wynik" | sed "s/^/$(date -Is) [$ETAP] /" >>"$DZIENNIK_PROMOCJI" 2>/dev/null || true
     rozne="$(printf '%s\n' "$wynik" | sed -n 's/^\(RÓŻNICA\|BRAK\|Błąd:\) *//p' | paste -sd' ' -)"
     mow "UWAGA: jednostki systemd w $katalog różnią się od szablonów wersji $1: $rozne — zainstaluj je (deploy/instalacja.sh, krok usług systemd); szczegóły: $DZIENNIK_PROMOCJI"
+  }
+
+  # gh jako konto, które zleciło promocję: promocja biegnie przez sudo (root), a logowanie gh
+  # (~/.config/gh) ma konto właściciela repozytorium.
+  gh_konto() {
+    local gh="${NEXUS_GH:-$(command -v gh || echo /danaco/programy/bin/gh)}"
+    if [ "$(id -u)" -eq 0 ] && [ -n "${SUDO_USER:-}" ] && [ "$SUDO_USER" != root ]; then
+      runuser -u "$SUDO_USER" -- env HOME="$(getent passwd "$SUDO_USER" | cut -d: -f6)" "$gh" "$@"
+    else
+      "$gh" "$@"
+    fi
+  }
+
+  # Na produkcję tylko commit z udanym CI i z udanym sprawdzeniem „main tylko przez PR” (Z46):
+  # czerwony CI albo commit wypchnięty na main z pominięciem PR to kod bez pełnych testów i przeglądu.
+  sprawdz_ci() {
+    local commit repozytorium wyniki przeplyw lista
+    local brak=()
+    if [ "${NEXUS_WYDANIE_CI:-1}" = 0 ]; then
+      mow "CI: sprawdzenie wyłączone (NEXUS_WYDANIE_CI=0)"
+      return 0
+    fi
+    commit="$(commit_wersji "$1")"
+    repozytorium="${NEXUS_REPOZYTORIUM_GH:-DanacoGroup/danaco-nexus}"
+    if [ -n "$commit" ]; then
+      wyniki="$(gh_konto run list --repo "$repozytorium" --commit "$commit" --limit 20 \
+        --json workflowName,conclusion --jq '.[] | "\(.workflowName)=\(.conclusion)"' 2>/dev/null || true)"
+    fi
+    for przeplyw in "CI" "main tylko przez PR"; do
+      printf '%s\n' "${wyniki:-}" | grep -qxF "$przeplyw=success" || brak+=("$przeplyw")
+    done
+    lista="$(printf '%s, ' "${brak[@]}")"
+    lista="${lista%, }"
+    if [ ${#brak[@]} -eq 0 ]; then
+      mow "CI: przebiegi CI oraz main tylko przez PR dla ${commit:0:12} zakończone sukcesem"
+      return 0
+    fi
+    if [ "$PILNE" -eq 1 ]; then
+      mow "PILNE: $1 (commit ${commit:-nieznany}) bez udanego przebiegu: $lista — promocja w trybie pilnym, zlecił ${SUDO_USER:-$(id -un)}"
+      return 0
+    fi
+    mow "ODMOWA: commit ${commit:-nieznany} wersji $1 nie ma udanego przebiegu na GitHubie: $lista (gh run list --commit ${commit:-…}) — tryb pilny: --pilne"
+    exit 1
   }
 
   # Brama (Caddy) nie jest częścią wydania: wdraża ją osobno operator bramy. Wydanie ze zmienioną
@@ -392,6 +437,7 @@ if [ "$UKLAD" = aplikacja ]; then
       sprawdz_manifest "$ZNACZNIK"
       sprawdz_jezyk "$ZNACZNIK"
       sprawdz_origin_main "$ZNACZNIK"
+      sprawdz_ci "$ZNACZNIK"
       sprawdz_pule_kont
       sprawdz_obserwacje "$ZNACZNIK"
       porownaj_brame "$ZNACZNIK"
