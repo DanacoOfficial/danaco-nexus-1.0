@@ -24,9 +24,8 @@ Wyniki zbiera proces roboczy, już poza piaskownicą, więc bierze wyłącznie z
 dowiązanie symboliczne utworzone przez program wskazywałoby na pliki serwera widziane
 stąd, a nie z piaskownicy.
 
-Narzędzie może uruchomić modele o licencji niekomercyjnej (m.in. F5-TTS, InsightFace, Wav2Lip),
-dlatego stoi w ``doctor.NARZEDZIA_NIEKOMERCYJNE``. Kolejka ciężkich modeli widzi tylko programy
-wywołane wprost; model uruchomiony ze skryptu ``bash`` omija ją.
+Kolejka ciężkich modeli widzi tylko programy wywołane wprost; model uruchomiony ze skryptu
+``bash`` omija ją.
 """
 
 from __future__ import annotations

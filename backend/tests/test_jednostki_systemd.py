@@ -308,7 +308,7 @@ def test_wartosci_ns341156_daja_uklad_planu(tmp_path: Path) -> None:
     assert f"ExecStart={PRODUKCJA}/biezaca/deploy/nexus-cli.sh doctor --cykliczny" in kontrola
     assert not [w for w in kontrola if "--online" in w]
     zegar = jednostki["danaco-nexus-kontrola.timer"].splitlines()
-    assert "OnUnitActiveSec=5min" in zegar and "WantedBy=timers.target" in zegar
+    assert "OnCalendar=*-*-* 06,18:00:00 Europe/Warsaw" in zegar and "WantedBy=timers.target" in zegar
 
     # Raport marży planów (S36): z kodu wydania, w poniedziałek rano; timer włącza właściciel.
     raport = uslugi["danaco-nexus-raport-marzy.service"].splitlines()

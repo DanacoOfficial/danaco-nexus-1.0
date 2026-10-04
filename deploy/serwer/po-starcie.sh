@@ -40,9 +40,10 @@ przebieg() {
 	for jednostka in $(systemctl show -p Wants --value "$CEL") $DODATKOWE; do
 		aktywna "$jednostka"
 	done
-	# Timery kontroli i certyfikatu poczty liczą się tylko wtedy, gdy są włączone (włącza je Operator).
-	for timer in danaco-nexus-kontrola.timer danaco-poczta-cert.timer; do
-		[[ $(systemctl is-enabled "$timer" 2>/dev/null) == enabled ]] && aktywna "$timer"
+	# Timery kontroli cyklicznej i poczty są obowiązkowe: brak jednostki to brak alarmów o awariach
+	# (doctor --cykliczny), odnowienia certyfikatu poczty i sprzątania jej dzienników, a nie stan dopuszczalny.
+	for timer in danaco-nexus-kontrola.timer danaco-poczta-cert.timer danaco-poczta-logi.timer; do
+		aktywna "$timer"
 	done
 	local nieudane
 	nieudane=$(systemctl --failed --no-legend --plain 2>/dev/null | grep -o '^danaco[^ ]*' | tr '\n' ' ')

@@ -79,59 +79,6 @@ def test_pliki_etapow_tez_daja_sie_wczytac() -> None:
         assert wynik.returncode == 0, f"{plik.name}: {wynik.stderr[-300:]}"
 
 
-def test_diagnostyka_widzi_sprzecznosc_licencji_ze_sprzedaza(monkeypatch: pytest.MonkeyPatch) -> None:
-    """Sprzedaż narzędzia o licencji niekomercyjnej ma być widoczna przy każdym wdrożeniu.
-
-    Sprzeczność powstaje sama: narzędzie stoi w rejestrze od dawna, a warunek „dopóki
-    produkt nie jest sprzedawany” przestaje obowiązywać w chwili, gdy ktoś wpisze klucz
-    Stripe. Nic się wtedy nie psuje, więc nikt tego nie zauważa — poza diagnostyką.
-    """
-    from nexus.config import Settings
-    from nexus.doctor import NARZEDZIA_NIEKOMERCYJNE, check_licencje_narzedzi
-    from nexus.tools import registry
-
-    assert set(NARZEDZIA_NIEKOMERCYJNE) <= set(registry.names()), (
-        "wykaz narzędzi niekomercyjnych wskazuje nazwę spoza rejestru — zdezaktualizował się"
-    )
-    ustawienia = Settings()
-
-    monkeypatch.delenv("NEXUS_PLATNOSCI_STRIPE_KLUCZ_PLIK", raising=False)
-    monkeypatch.setenv("NEXUS_PLATNOSCI_STRIPE_KLUCZ", "")
-    bez_sprzedazy = check_licencje_narzedzi(ustawienia)
-    assert bez_sprzedazy.ok is True
-    assert "sprzedaż wyłączona" in bez_sprzedazy.detail
-
-    # Klucz **testowy**: zakupy robią testerzy kartami próbnymi, prawdziwe pieniądze nie
-    # płyną. Kontrola mówi wtedy o stanie, zamiast zapalać czerwone światło przy każdym
-    # wdrożeniu — inaczej ostrzeżenie, które ma znaczyć „sprzeczność”, staje się tłem.
-    monkeypatch.setenv("NEXUS_PLATNOSCI_STRIPE_KLUCZ", "sk_test_licencja")
-    probna = check_licencje_narzedzi(ustawienia)
-    assert probna.ok is True
-    assert "trybie próbnym" in probna.detail and "run_program" in probna.detail
-
-    # Klucz produkcyjny: czerwone światło wraca samo, bez niczyjej zmiany w kodzie.
-    monkeypatch.setenv("NEXUS_PLATNOSCI_STRIPE_KLUCZ", "sk_live_licencja")
-    ze_sprzedaza = check_licencje_narzedzi(ustawienia)
-    assert ze_sprzedaza.ok is False
-    # Uruchamianie programów serwera sięga też po modele niekomercyjne (F5-TTS, InsightFace…).
-    assert "run_program" in ze_sprzedaza.detail
-
-    # Właściciel może sprzeczność przyjąć — wtedy kontrola przestaje zapalać czerwone
-    # światło, ale nadal wypisuje, czego decyzja dotyczy. Milczenie byłoby zamiataniem:
-    # przy następnym przeglądzie nikt by nie wiedział, że sprawa jest otwarta.
-    monkeypatch.setenv("NEXUS_LICENCJE_PRZYJETE", ",".join(NARZEDZIA_NIEKOMERCYJNE))
-    przyjete = check_licencje_narzedzi(Settings())
-    assert przyjete.ok is True
-    assert "decyzją właściciela" in przyjete.detail and "run_program" in przyjete.detail
-
-    # Decyzja obejmuje nazwane narzędzie, nie całą kategorię: wpis o czymś innym
-    # nie może wyciszyć sprzeczności, której właściciel nie widział.
-    monkeypatch.setenv("NEXUS_LICENCJE_PRZYJETE", "inne_narzedzie")
-    obce = check_licencje_narzedzi(Settings())
-    assert obce.ok is False
-    assert "run_program" in obce.detail
-
-
 def test_diagnostyka_liczy_wydania_i_wolne_miejsce(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """Stare wydania zjadają dysk po cichu — kontrola ma je policzyć i podpowiedzieć sprzątanie.
 

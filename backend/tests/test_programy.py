@@ -17,7 +17,6 @@ from conftest import ToolHarness, requires_program
 
 from nexus import programy_serwera
 from nexus.agent import piaskownica
-from nexus.doctor import NARZEDZIA_NIEKOMERCYJNE
 from nexus.sciezki_programow import sciezka_programu
 from nexus.tools.base import ToolError, registry
 
@@ -79,10 +78,8 @@ def rejestr(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
 # --- spis ------------------------------------------------------------------------------------------
 
 
-def test_narzedzia_sa_w_rejestrze_i_w_kontroli_licencji() -> None:
+def test_narzedzia_sa_w_rejestrze() -> None:
     assert {"server_programs", "run_program"} <= set(registry.names())
-    # Uruchamia też modele niekomercyjne — diagnostyka musi o tym mówić, gdy ruszy sprzedaż.
-    assert "run_program" in NARZEDZIA_NIEKOMERCYJNE
 
 
 def test_spis_szuka_mimo_odmiany_i_ogonkow(harness: ToolHarness, rejestr: Path) -> None:

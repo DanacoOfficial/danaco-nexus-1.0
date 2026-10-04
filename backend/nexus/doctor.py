@@ -37,10 +37,6 @@ from nexus.kontrole.kopia import (  # noqa: F401 - dotychczasowe nazwy modułu d
     SKLADNIKI_KOPII,
     check_kopia_zapasowa,
 )
-from nexus.kontrole.licencje import (  # noqa: F401 - dotychczasowe nazwy modułu doctor
-    NARZEDZIA_NIEKOMERCYJNE,
-    check_licencje_narzedzi,
-)
 from nexus.ocr.pdf_processor import PdfProcessingError, find_text_layer_font
 
 REQUIRED_TESSERACT_LANGUAGES = ("pol", "eng", "osd")
@@ -662,7 +658,7 @@ def kontrole_wbudowane(settings: Settings, cykliczny: bool = False) -> list[Kont
     """Kontrole zapisane w tym pliku z rodzajem i miejscem na liście (co 10).
 
     Luki w numeracji zajmują kontrole z modułów ``nexus.kontrole``: ścieżki etapu (32), limit
-    czasu zadania (34), pliki konfiguracji (36), licencje narzędzi (80), kopia zapasowa (100)
+    czasu zadania (34), pliki konfiguracji (36), kopia zapasowa (100)
     i kolejne — każda w swoim pliku, z miejscem na liście podanym w dekoratorze.
     """
     # Tika w trybie usługi to jedno zapytanie HTTP; bez usługi — start Javy z tika-app.

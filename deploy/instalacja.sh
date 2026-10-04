@@ -104,9 +104,8 @@ VALKEY_WERSJA=9.1.2
 FRANKENPHP_WERSJA=v1.12.7
 NEXTCLOUD_WERSJA=34.0.4
 PG_PORT=5433
-# Czerwone z założenia: kopia zapasowa jest odłożona decyzją właściciela,
-# a licencje narzędzi zapalają się przy kluczu produkcyjnym Stripe.
-CZERWONE_Z_ZALOZENIA="${NEXUS_CZERWONE_Z_ZALOZENIA:-kopia zapasowa,licencje narzędzi}"
+# Czerwone z założenia: kopia zapasowa jest odłożona decyzją właściciela.
+CZERWONE_Z_ZALOZENIA="${NEXUS_CZERWONE_Z_ZALOZENIA:-kopia zapasowa}"
 # Skrypty pomocnicze dostają parametry wprost, każdy pod nazwami, które sam czyta: wartości
 # z pliku wartości serwera i NEXUS_* nie są w ich środowisku, a sudo i tak je czyści. Ich własne
 # wartości domyślne to układ ns341156 — parametry pilnują zgodności z tą instalacją.

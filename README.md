@@ -253,7 +253,7 @@ wydanie przez bramkę (tylko na świeżej maszynie) i uruchamia usługi:
 | `danaco-nexus-worker-przedsionek` | proces roboczy przedsionka (własna baza, własne dane) |
 | `danaco-nexus-chmura` | chmura osobista Nextcloud (127.0.0.1:8940) |
 | `danaco-nexus-chmura-cron.timer` | zadania w tle Nextcloud co 5 minut |
-| `danaco-nexus-kontrola.timer` | `doctor --cykliczny` co 5 minut (włącza właściciel po Z08) |
+| `danaco-nexus-kontrola.timer` | `doctor --cykliczny` dwa razy dziennie, 06:00 i 18:00 czasu polskiego |
 | `danaco-powiadom@` | e-mail o upadku każdej usługi Nexusa (`OnFailure=`, `deploy/serwer/POWIADOMIENIA.md`) |
 | `danaco-nexus-valkey` | Redis (Valkey): zdarzenia zadań Nexusa, pamięć podręczna i blokady chmury |
 | `danaco-nexus-valkey-przedsionek` | osobny Valkey przedsionka — po oddzieleniu przedsionka (`deploy/serwer/ODDZIELENIE-PRZEDSIONKA.md`) |
@@ -277,7 +277,7 @@ serwera i pamięć podręczną `NEXUS_PROGRAMY` i `NEXUS_PAMIEC`. Skrypt:
 - jednostki systemd bierze z `deploy/systemd/renderuj.py` i kopiuje do `/etc/systemd/system`
   (`install -m 0644`) — przełączenie gałęzi w repozytorium nie zmienia jednostek produkcji;
 - kończy się kodem 1, gdy `doctor` zgłosi czerwoną kontrolę spoza
-  `NEXUS_CZERWONE_Z_ZALOZENIA` (domyślnie „kopia zapasowa,licencje narzędzi”) albo nie dojdzie
+  `NEXUS_CZERWONE_Z_ZALOZENIA` (domyślnie „kopia zapasowa”) albo nie dojdzie
   do końca listy.
 
 Jednostki mają szablony w `deploy/systemd/szablony/` (wartości serwera:
@@ -317,7 +317,7 @@ Sprawdzenie po restarcie serwera: [`deploy/serwer/ZIMNY-START.md`](deploy/serwer
 Polecenie `doctor` sprawdza bazę i rolę, którą aplikacja się łączy, kolejkę zadań (czy ktokolwiek
 ją odbiera), katalog danych i ścieżki etapu (przedsionek nie wskazuje plików produkcji), pliki
 konfiguracji, limit czasu zadania, czcionkę warstwy tekstowej, programy narzędziowe i programy
-serwera (także ich sumy SHA-256 z rejestru), licencje narzędzi, miejsce na dysku, kopię zapasową
+serwera (także ich sumy SHA-256 z rejestru), miejsce na dysku, kopię zapasową
 (ostrzeżenie, gdy jej brak), pocztę portalu, Real-ESRGAN, Qdrant (z kluczem API), Tikę, LanguageTool,
 Valkey, chmurę, `kernel.yama.ptrace_scope`, Claude Code CLI z tokenem oraz serwer MCP. Kontrole leżą w
 `backend/nexus/doctor.py` i w modułach `backend/nexus/kontrole/` (rejestr). `--cykliczny`
