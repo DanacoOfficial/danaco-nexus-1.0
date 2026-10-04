@@ -629,3 +629,41 @@ def test_skrzynki_nexusa_lacza_sie_z_publicznym_serwerem_poczty(monkeypatch: pyt
         sprawdz_serwer("mail.danaco-nexus.pl", 8080)
     with pytest.raises(MailError, match="publicznego adresu"):
         sprawdz_serwer("127.0.0.1", 465)
+
+
+def test_polaczenie_z_poczta_idzie_na_adres_sprawdzony_w_dns(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Kolejna odpowiedź DNS (inny adres przy krótkim czasie życia) nie zmienia celu połączenia."""
+    from nexus import mail
+
+    odpowiedzi = iter(["5.39.69.152", "127.0.0.1", "127.0.0.1", "127.0.0.1"])
+
+    def dns(host: Any, port: Any, *args: Any, **kwargs: Any) -> Any:
+        return [(socket.AF_INET, socket.SOCK_STREAM, 6, "", (next(odpowiedzi), port))]
+
+    polaczenia: list[str] = []
+
+    def polacz(adres: tuple[str, int], *args: Any, **kwargs: Any) -> Any:
+        polaczenia.append(adres[0])
+        raise OSError("próba zakończona przed połączeniem")
+
+    monkeypatch.setattr(socket, "getaddrinfo", dns)
+    monkeypatch.setattr(socket, "create_connection", polacz)
+    konfiguracja = mail.MailConfig(
+        login="konto", password="haslo", address="konto@example.com", imap_host="poczta.example.com"
+    )
+    with pytest.raises(MailError), MailClient(konfiguracja):
+        pass
+    assert polaczenia == ["5.39.69.152"]
+
+    odpowiedzi = iter(["5.39.69.152", "127.0.0.1", "127.0.0.1"])
+    konfiguracja.smtp_host = "poczta.example.com"
+    with pytest.raises(OSError):
+        mail._polacz_smtp(konfiguracja, 5)
+    assert polaczenia == ["5.39.69.152", "5.39.69.152"]
+
+    odpowiedzi = iter(["5.39.69.152", "127.0.0.1", "127.0.0.1"])
+    konfiguracja.smtp_security = "starttls"
+    konfiguracja.smtp_port = 587
+    with pytest.raises(OSError):
+        mail._polacz_smtp(konfiguracja, 5)
+    assert polaczenia == ["5.39.69.152", "5.39.69.152", "5.39.69.152"]

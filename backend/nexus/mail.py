@@ -475,43 +475,89 @@ def imap_date(value: date) -> str:
     return f"{value.day}-{months[value.month - 1]}-{value.year}"
 
 
-def host_publiczny(host: str, port: int) -> bool:
-    """Czy ``host`` rozwiązuje się wyłącznie na adresy publiczne (bez pętli zwrotnej i sieci lokalnych)."""
+def adresy_publiczne(host: str, port: int) -> tuple[str, ...]:
+    """Adresy z odpowiedzi DNS dla ``host`` — wyłącznie gdy wszystkie są publiczne; inaczej pusto."""
     try:
         infos = socket.getaddrinfo(host, port, type=socket.SOCK_STREAM)
     except (OSError, UnicodeError, ValueError):
-        return False
-    addresses = {info[4][0] for info in infos}
-    return bool(addresses) and all(
-        ipaddress.ip_address(str(address).split("%")[0]).is_global for address in addresses
-    )
+        return ()
+    addresses = tuple(dict.fromkeys(str(info[4][0]) for info in infos))
+    if not all(ipaddress.ip_address(address.split("%")[0]).is_global for address in addresses):
+        return ()
+    return addresses
 
 
-def sprawdz_serwer(host: str, port: int) -> None:
-    """Przepuszcza wyłącznie serwer o adresie publicznym na porcie poczty; inaczej ``MailError``.
+def host_publiczny(host: str, port: int) -> bool:
+    """Czy ``host`` rozwiązuje się wyłącznie na adresy publiczne (bez pętli zwrotnej i sieci lokalnych)."""
+    return bool(adresy_publiczne(host, port))
+
+
+def sprawdz_serwer(host: str, port: int) -> tuple[str, ...]:
+    """Adresy IP serwera poczty o adresie publicznym na porcie poczty; inaczej ``MailError``.
 
     Serwer skrzynki wskazuje użytkownik, a łączy się z nim maszyna Nexusa — bez tej kontroli
     formularz konta sondowałby usługi na 127.0.0.1 i w sieci wewnętrznej. Kontrola idzie przy
-    każdym połączeniu, bo zapisana nazwa może później wskazać inny adres. Skrzynki Nexusa łączą
-    się z ``mail.danaco-nexus.pl``, czyli z adresem publicznym — przechodzą ją bez wyjątków.
+    każdym połączeniu, a klient łączy się z adresami z tej samej odpowiedzi DNS: drugie
+    rozwiązanie nazwy (krótki czas życia w DNS) mogłoby wskazać inny adres niż sprawdzony.
+    Skrzynki Nexusa łączą się z ``mail.danaco-nexus.pl``, czyli z adresem publicznym — przechodzą
+    ją bez wyjątków.
     """
     if port not in PORTY_POCZTY:
         dozwolone = ", ".join(str(numer) for numer in PORTY_POCZTY)
         raise MailError(f"Port {port} nie jest portem poczty (dozwolone: {dozwolone}).")
-    if not host_publiczny(host, port):
+    adresy = adresy_publiczne(host, port)
+    if not adresy:
         raise MailError(
             f"Serwer poczty {host} nie ma publicznego adresu w internecie — Nexus nie łączy się "
             "z siecią lokalną ani z własną maszyną."
         )
+    return adresy
+
+
+def _polacz_z_adresem(
+    adresy: tuple[str, ...], port: int, limit: float | None, zrodlo: tuple[str, int] | None = None
+) -> socket.socket:
+    """Gniazdo TCP do pierwszego osiągalnego adresu z ``adresy`` (kolejno, jak ``create_connection``)."""
+    blad: OSError | None = None
+    for adres in adresy:
+        try:
+            return socket.create_connection((adres, port), limit, zrodlo)
+        except OSError as wyjatek:
+            blad = wyjatek
+    raise blad or OSError("Brak adresu serwera poczty.")
+
+
+def _imap_na_adres(
+    host: str, adresy: tuple[str, ...], port: int, context: ssl.SSLContext, timeout: float
+) -> imaplib.IMAP4_SSL:
+    """``IMAP4_SSL`` połączony ze sprawdzonym adresem; nazwa ``host`` służy weryfikacji certyfikatu."""
+
+    class ImapNaAdres(imaplib.IMAP4_SSL):
+        def _create_socket(self, limit: float | None) -> socket.socket:
+            gniazdo = _polacz_z_adresem(adresy, self.port, limit)
+            return self.ssl_context.wrap_socket(gniazdo, server_hostname=self.host)
+
+    return ImapNaAdres(host, port, ssl_context=context, timeout=timeout)
 
 
 def _polacz_smtp(config: MailConfig, timeout: float) -> smtplib.SMTP:
-    """Połączenie SMTP (TLS albo STARTTLS) z weryfikacją certyfikatu, po kontroli adresu serwera."""
-    sprawdz_serwer(config.smtp_host, config.smtp_port)
+    """Połączenie SMTP (TLS albo STARTTLS) z weryfikacją certyfikatu, z adresem sprawdzonym w DNS."""
+    adresy = sprawdz_serwer(config.smtp_host, config.smtp_port)
     context = ssl.create_default_context()
     if config.smtp_security == "ssl":
-        return smtplib.SMTP_SSL(config.smtp_host, config.smtp_port, context=context, timeout=timeout)
-    smtp = smtplib.SMTP(config.smtp_host, config.smtp_port, timeout=timeout)
+
+        class SmtpSslNaAdres(smtplib.SMTP_SSL):
+            def _get_socket(self, host: str, port: int, limit: float) -> socket.socket:
+                gniazdo = _polacz_z_adresem(adresy, port, limit, self.source_address)
+                return self.context.wrap_socket(gniazdo, server_hostname=self._host)
+
+        return SmtpSslNaAdres(config.smtp_host, config.smtp_port, context=context, timeout=timeout)
+
+    class SmtpNaAdres(smtplib.SMTP):
+        def _get_socket(self, host: str, port: int, limit: float) -> socket.socket:
+            return _polacz_z_adresem(adresy, port, limit, self.source_address)
+
+    smtp = SmtpNaAdres(config.smtp_host, config.smtp_port, timeout=timeout)
     smtp.starttls(context=context)
     return smtp
 
@@ -527,11 +573,11 @@ class MailClient:
         self._folders: list[dict[str, Any]] | None = None
 
     def __enter__(self) -> MailClient:
-        sprawdz_serwer(self.config.imap_host, self.config.imap_port)
+        adresy = sprawdz_serwer(self.config.imap_host, self.config.imap_port)
         context = ssl.create_default_context()
         try:
-            imap = imaplib.IMAP4_SSL(
-                self.config.imap_host, self.config.imap_port, ssl_context=context, timeout=self.timeout
+            imap = _imap_na_adres(
+                self.config.imap_host, adresy, self.config.imap_port, context, self.timeout
             )
         except (OSError, imaplib.IMAP4.error) as error:
             raise MailError(
