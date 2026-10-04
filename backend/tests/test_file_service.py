@@ -7,7 +7,7 @@ import uuid
 from pathlib import Path
 
 import pytest
-from sqlalchemy import select
+from sqlalchemy import event, select
 
 from nexus.db import ADMIN_OWNER, Database, StoredFile
 from nexus.file_service import FileService
@@ -92,6 +92,29 @@ def test_wynik_ponad_przestrzen_planu_nie_trafia_do_magazynu(
         async with database.session() as session:
             zapisane = await session.scalars(select(StoredFile).where(StoredFile.owner_id == klient))
             assert zapisane.all() == []
+        assert _pliki_magazynu(tmp_path / "magazyn") == []
+        await database.close()
+
+    asyncio.run(run())
+
+
+def test_nieudany_zapis_rekordu_nie_zostawia_pliku_w_magazynie(tmp_path: Path) -> None:
+    def odmowa(*_argumenty: object) -> None:
+        raise RuntimeError("zapis rekordu nie powiódł się")
+
+    async def run() -> None:
+        database = Database(f"sqlite+aiosqlite:///{(tmp_path / 'pliki.db').as_posix()}")
+        await database.create_schema()
+        wynik = tmp_path / "wynik.txt"
+        wynik.write_text("wynik", encoding="utf-8")
+        event.listen(StoredFile, "before_insert", odmowa)
+        try:
+            with pytest.raises(RuntimeError):
+                await FileService(database, FileStorage(tmp_path / "magazyn"), uuid.uuid4()).store_outputs(
+                    uuid.uuid4(), None, [OutputFile(wynik, "wynik.txt", "Wynik")]
+                )
+        finally:
+            event.remove(StoredFile, "before_insert", odmowa)
         assert _pliki_magazynu(tmp_path / "magazyn") == []
         await database.close()
 
