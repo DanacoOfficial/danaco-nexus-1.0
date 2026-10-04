@@ -176,9 +176,15 @@ class ToolServer:
             return _error("zadanie anulowane przez użytkownika")
         except ToolError as error:
             return _error(str(error))
-        except Exception as error:  # noqa: BLE001 - błąd narzędzia przekazywany modelowi
-            logger.exception("Błąd narzędzia %s (zadanie %s)", params.name, self._run_id)
-            return _error(f"błąd wewnętrzny narzędzia: {error}")
+        except Exception:  # noqa: BLE001 - błąd narzędzia przekazywany modelowi
+            # Treść wyjątku (ścieżki serwera, zapytania SQL, adresy usług) zostaje w dzienniku;
+            # model i ekran klienta dostają zdanie i numer, po którym wpis da się znaleźć.
+            numer = uuid.uuid4().hex[:8]
+            logger.exception("Błąd narzędzia %s (zadanie %s, numer %s)", params.name, self._run_id, numer)
+            return _error(
+                "narzędzie nie zadziałało z powodu błędu po stronie serwera. Spróbuj innej drogi "
+                f"albo powtórz później; numer zdarzenia {numer}."
+            )
         finally:
             await loop.run_in_executor(self._executor, context.cleanup)
         payload = {"summary": result.summary, "result": result.data}
