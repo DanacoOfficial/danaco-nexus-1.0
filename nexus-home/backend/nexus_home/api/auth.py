@@ -30,7 +30,7 @@ from sqlalchemy import delete, select
 
 from nexus.chmura_konta import konto_chmury
 from nexus.db import ADMIN_OWNER, Database, DeviceToken, Setting, UserSession, utcnow
-from nexus.oidc.serwis import uniewaznij_konto
+from nexus.oidc.serwis import konto_aktywne, uniewaznij_konto
 from nexus.oidc.tokeny import sprawdz_token_dostepu, token_z_naglowka
 
 #: Domyślna nazwa ciasteczka sesji; obowiązująca pochodzi z ustawień (``NEXUS_COOKIE_NAME``).
@@ -179,7 +179,7 @@ async def device_session(request: Request) -> UserSession | None:
     database: Database = request.app.state.database
     async with database.session() as session:
         record = await session.scalar(select(DeviceToken).where(DeviceToken.token_hash == token_hash(token)))
-        if record is None or record.revoked:
+        if record is None or record.revoked or not await konto_aktywne(session, record.owner_id):
             raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Klucz urządzenia jest nieważny lub cofnięty.")
         if record.last_used_at is None or (utcnow() - record.last_used_at) > timedelta(minutes=5):
             record.last_used_at = utcnow()
@@ -240,7 +240,12 @@ async def require_session(request: Request) -> UserSession:
     database: Database = request.app.state.database
     async with database.session() as session:
         record = await session.get(UserSession, token_hash(token))
-        if record is None or record.expires_at < utcnow():
+        # Sesja konta, którego już nie ma (albo zablokowanego), nie może trafić do gałęzi administratora.
+        if (
+            record is None
+            or record.expires_at < utcnow()
+            or not await konto_aktywne(session, record.owner_id)
+        ):
             raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Sesja wygasła – zaloguj się ponownie.")
         if (utcnow() - record.last_seen_at) > timedelta(minutes=5):
             record.last_seen_at = utcnow()
@@ -685,13 +690,16 @@ async def me(request: Request, sesja: UserSession = Depends(require_session)) ->
     async with database.session() as session:
         if sesja.owner_id != ADMIN_OWNER:
             konto = await session.get(PortalUser, sesja.owner_id)
-            if konto is not None:
-                chmura = konto_chmury(request.app.state.settings, sesja.owner_id)
-                return {
-                    "username": konto.name or konto.email,
-                    "cloud_url": request.app.state.settings.chmura_public_url if chmura else "",
-                    "gosc": "1" if konto.plan == GOSC_PLAN else "",
-                }
+            if konto is None:
+                raise HTTPException(
+                    status.HTTP_401_UNAUTHORIZED, "Konto nie istnieje – zaloguj się ponownie."
+                )
+            chmura = konto_chmury(request.app.state.settings, sesja.owner_id)
+            return {
+                "username": konto.name or konto.email,
+                "cloud_url": request.app.state.settings.chmura_public_url if chmura else "",
+                "gosc": "1" if konto.plan == GOSC_PLAN else "",
+            }
         record = await session.get(Setting, USERNAME_KEY)
     return {
         "username": record.value if record else DEFAULT_USERNAME,
