@@ -1293,6 +1293,8 @@ class _RunState:
     powod_konca: str = ""
     #: Ile kredytów może zużyć ten przebieg (``platnosci.pulapy``; 0 = bez pułapu).
     pulap: int = 0
+    #: Wywołania narzędzi o identyfikatorze do tej wartości rozliczyła część przed wznowieniem.
+    narzedzia_od: int = 0
     #: Konto Claude bieżącej próby (``nexus.agent.konta``) i konta wypróbowane w przebiegu.
     konto_claude: str = ""
     konta_wyprobowane: set[str] = field(default_factory=set)
@@ -1408,6 +1410,7 @@ class AgentRunner:
             state.tryb = mode
             if run.wznowienia:
                 prompt = PROMPT_WZNOWIENIA
+                state.narzedzia_od = await kredyty.rozliczone_narzedzia(self._db, run_id)
             else:
                 prompt = await self._tresc_dla_cli(state, prompt_messages)
             # Wiadomość mogła być wyłącznie poleceniem, na które odpowiada Nexus — CLI nie startuje.
@@ -1529,14 +1532,13 @@ class AgentRunner:
         # uruchomiła niczego, więc nie kosztuje nic.
         saldo_po = None
         try:
-            async with self._db.session() as session:
-                uzyte_narzedzia = list(
-                    (await session.scalars(select(ToolCall.name).where(ToolCall.run_id == run_id))).all()
-                )
+            narzedzia = await self._narzedzia_nierozliczone(state)
+            uzyte_narzedzia = [nazwa for _, nazwa in narzedzia]
             koszt = 0 if odmowa or bez_cli else kredyty.koszt_przebiegu(usage, uzyte_narzedzia)
             # Praca członka grupy schodzi z puli założyciela; poza grupą — z własnej.
             konto = await konto_rozliczeniowe(self._db, state.owner_id)
-            saldo_po = await kredyty.obciaz(self._db, konto, koszt, run_id, usage)
+            narzedzia_do = max((numer for numer, _ in narzedzia), default=state.narzedzia_od)
+            saldo_po = await kredyty.obciaz(self._db, konto, koszt, run_id, usage, narzedzia_do)
         except Exception:  # noqa: BLE001 - brak naliczenia nie może przerwać zamknięcia przebiegu
             logger.exception("Nie udało się naliczyć kredytów za przebieg %s", run_id)
         finally:
@@ -2103,11 +2105,20 @@ class AgentRunner:
 
     async def _koszt_do_tej_pory(self, state: _RunState) -> int:
         """Koszt przebiegu liczony tak samo jak przy rozliczeniu, z bieżącą turą włącznie."""
-        async with self._db.session() as session:
-            narzedzia = list(
-                (await session.scalars(select(ToolCall.name).where(ToolCall.run_id == state.run_id))).all()
-            )
+        narzedzia = [nazwa for _, nazwa in await self._narzedzia_nierozliczone(state)]
         return kredyty.koszt_przebiegu(_zuzycie_przebiegu(state), narzedzia)
+
+    async def _narzedzia_nierozliczone(self, state: _RunState) -> list[tuple[int, str]]:
+        """Wywołania narzędzi przebiegu (identyfikator, nazwa) bez rozliczonych przed wznowieniem."""
+        async with self._db.session() as session:
+            wiersze = (
+                await session.execute(
+                    select(ToolCall.id, ToolCall.name).where(
+                        ToolCall.run_id == state.run_id, ToolCall.id > state.narzedzia_od
+                    )
+                )
+            ).all()
+        return [(int(numer), str(nazwa)) for numer, nazwa in wiersze]
 
     def _zwolnij_koszt(self, state: _RunState) -> None:
         """Usuwa przebieg z kosztów trwających: jego koszt jest już w saldzie albo przepadł."""

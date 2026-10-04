@@ -57,6 +57,8 @@ DOMYSLNIE_MINIMUM = 1
 PROG_ZLECENIA = 1
 #: Udział zużycia, od którego dostęp „dobiega końca” (pasek w aplikacji, wiadomość e-mail).
 PROG_OSTRZEZENIA = 0.85
+#: Pole ``szczegoly`` wpisu za przebieg: najwyższy identyfikator rozliczonego wywołania narzędzia.
+KLUCZ_NARZEDZIA_DO = "narzedzia_do_id"
 
 # Narzędzia, których koszt to czas maszyny, a nie żetony. Powiększanie zdjęcia siecią
 # Real-ESRGAN na procesorze potrafi liczyć minuty, a w rozmowie zostawia dwa zdania —
@@ -285,16 +287,41 @@ async def przydziel(
 
 
 async def obciaz(
-    database: Database, owner: uuid.UUID, ile: int, run_id: uuid.UUID, uzycie: dict[str, Any] | None = None
+    database: Database,
+    owner: uuid.UUID,
+    ile: int,
+    run_id: uuid.UUID,
+    uzycie: dict[str, Any] | None = None,
+    narzedzia_do: int | None = None,
 ) -> int:
-    """Pomniejsza saldo o koszt zakończonego przebiegu."""
+    """Pomniejsza saldo o koszt zakończonego przebiegu (albo jego części przed wznowieniem).
+
+    ``narzedzia_do`` — najwyższy identyfikator wywołania narzędzia objętego tym obciążeniem:
+    wznowiony przebieg rozlicza już tylko wywołania o wyższym (``rozliczone_narzedzia``).
+    """
     if ile <= 0:
         return (await stan(database, owner)).saldo
-    saldo = await _zapisz(
-        database, owner, -ile, "przebieg", "Praca agenta", run_id, {"uzycie": uzycie or {}}
-    )
+    szczegoly: dict[str, Any] = {"uzycie": uzycie or {}}
+    if narzedzia_do is not None:
+        szczegoly[KLUCZ_NARZEDZIA_DO] = narzedzia_do
+    saldo = await _zapisz(database, owner, -ile, "przebieg", "Praca agenta", run_id, szczegoly)
     await _powiadom_o_dostepie(database, owner)
     return saldo
+
+
+async def rozliczone_narzedzia(database: Database, run_id: uuid.UUID) -> int:
+    """Najwyższy identyfikator wywołania narzędzia rozliczonego już w przebiegu (0, gdy żadnego)."""
+    async with database.session() as session:
+        wpisy = (
+            await session.scalars(
+                select(RuchKredytow.szczegoly).where(
+                    RuchKredytow.run_id == run_id, RuchKredytow.powod == "przebieg"
+                )
+            )
+        ).all()
+    return max(
+        (int(wpis.get(KLUCZ_NARZEDZIA_DO) or 0) for wpis in wpisy if isinstance(wpis, dict)), default=0
+    )
 
 
 async def _powiadom_o_dostepie(database: Database, owner: uuid.UUID) -> None:
