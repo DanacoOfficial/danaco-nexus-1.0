@@ -1288,6 +1288,8 @@ class _RunState:
     #: Konto Claude bieżącej próby (``nexus.agent.konta``) i konta wypróbowane w przebiegu.
     konto_claude: str = ""
     konta_wyprobowane: set[str] = field(default_factory=set)
+    #: Błąd konta Claude z pola ``error`` wiadomości CLI (``konta.LIMIT`` albo ``konta.LOGOWANIE``).
+    blad_konta: str = ""
     #: Tryb rozmowy (lista poleceń „/” zależy od trybu).
     tryb: str = "chat"
     #: Wysłano żądanie przerwania tury (anulowanie, zatrzymanie, restart, limit czasu).
@@ -1745,7 +1747,8 @@ class AgentRunner:
                 raise
             except CliFailure as error:
                 blad, tekst = error, str(error)
-            rodzaj = konta.rodzaj_bledu(tekst) if tekst else None
+            # Pole strukturalne zdarzenia ma pierwszeństwo; tekst błędu tylko dla starszych wersji CLI.
+            rodzaj = (state.blad_konta or konta.rodzaj_bledu(tekst)) if tekst else None
             if rodzaj is None or not state.konto_claude:
                 if blad is not None:
                     raise blad
@@ -2239,6 +2242,7 @@ class AgentRunner:
         elif kind == "assistant":
             if parent is None:
                 _zapamietaj_zuzycie(state, event.get("message") or {})
+                state.blad_konta = konta.rodzaj_bledu_zdarzenia(event.get("error")) or state.blad_konta
             await self._assistant(state, event.get("message") or {}, parent)
         elif kind == "user":
             await self._tool_results(state, event.get("message") or {}, parent)
@@ -2646,6 +2650,7 @@ def _przed_kolejna_proba(state: _RunState) -> None:
     state.tlo = False
     state.po_wyniku = False
     state.ostatnie_zdarzenie = time.monotonic()
+    state.blad_konta = ""
     # Nowy proces przysyła własne „init” (stan serwera MCP trzeba zgłosić od nowa).
     state.init_seen = False
 

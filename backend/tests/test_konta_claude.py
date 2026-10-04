@@ -260,3 +260,27 @@ def test_zapisz_token_odrzuca_zla_nazwe_konta(tmp_path: Path) -> None:
         ["bash", str(ZAPISZ_TOKEN), "--konto", "../zle"], input="", capture_output=True, text=True, env=env
     )
     assert wynik.returncode == 1 and not any(tmp_path.iterdir())
+
+
+def test_rozpoznanie_bledu_konta_nie_reaguje_na_zwykly_adres_logowania() -> None:
+    assert konta.rodzaj_bledu("Formularz jest pod adresem https://sklep.example.com/login") is None
+    assert konta.rodzaj_bledu("Invalid API key · Please run /login") == konta.LOGOWANIE
+    assert konta.rodzaj_bledu_zdarzenia("rate_limit") == konta.LIMIT
+    assert konta.rodzaj_bledu_zdarzenia("authentication_failed") == konta.LOGOWANIE
+    assert konta.rodzaj_bledu_zdarzenia("server_error") is None
+    assert konta.rodzaj_bledu_zdarzenia(None) is None
+
+
+async def test_przebieg_rozpoznaje_limit_po_polu_bledu_cli(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # Komunikat bez żadnej frazy z LIMIT_PATTERNS: o przejściu na inne konto decyduje pole ``error``.
+    settings, database, _rozmowa, run_id, _file_id, log = await prepare(tmp_path, monkeypatch, "limit")
+    zapisz_konta(settings.claude_profile_dir)
+    monkeypatch.setenv("FAKE_CLAUDE_LIMIT_TOKENY", TOKENY["konto-1"])
+    monkeypatch.setenv("FAKE_CLAUDE_KOMUNIKAT_LIMITU", "Request rejected · try again later")
+    await AgentRunner(settings, database).execute(run_id)
+    async with database.session() as session:
+        run = await session.get(Run, run_id)
+    assert run is not None and run.status == "done", run.error if run else None
+    assert [w["token"] for w in calls(log)] == [TOKENY["konto-1"], TOKENY["konto-2"]]
