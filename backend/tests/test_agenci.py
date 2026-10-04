@@ -91,15 +91,16 @@ def _plik(command: list[str], flaga: str) -> str:
 
 def test_chat_command_enables_subagents_and_web(tmp_path: Path) -> None:
     command = build_command(Settings(), tmp_path / "mcp.json", "abc", resume=False)
-    assert _option(command, "--tools") == "ToolSearch,Agent,WebSearch,WebFetch"
+    assert _option(command, "--tools") == "ToolSearch,Agent,Workflow,WebSearch,WebFetch"
     allowed, disallowed = _values(command, "--allowed-tools"), _values(command, "--disallowed-tools")
-    assert {"Agent", "WebSearch", "WebFetch"} <= set(allowed)
-    assert not {"Agent", "Task", "WebSearch", "WebFetch"} & set(disallowed)
+    assert {"Agent", "Workflow", "WebSearch", "WebFetch"} <= set(allowed)
+    assert not {"Agent", "Task", "Workflow", "WebSearch", "WebFetch"} & set(disallowed)
     assert {"Bash", "Read", "Write", "Skill", "Agent(model:*)", "Agent(isolation:*)"} <= set(disallowed)
     assert _option(command, "--permission-prompts") == "none"
     assert _option(command, "--permission-mode") == "dontAsk"
     agents = json.loads(_plik(command, "--agents"))
-    assert set(agents) == {"pomocnik"} and "Agent" not in agents["pomocnik"]["tools"]
+    assert set(agents) == {"pomocnik"}
+    assert not {"Agent", "Workflow"} & set(agents["pomocnik"]["tools"])
     assert "model" not in agents["pomocnik"]
     assert "--forward-subagent-text" in command
     assert "--append-system-prompt-file" not in command and "--append-system-prompt" not in command
@@ -110,7 +111,8 @@ def test_disabled_capabilities_are_blocked(tmp_path: Path) -> None:
     config = Settings(claude_subagents=False, claude_web_tools=False)
     command = build_command(config, tmp_path / "mcp.json", "abc", resume=False)
     assert _option(command, "--tools") == "ToolSearch"
-    assert {"Agent", "Task", "WebSearch", "WebFetch"} <= set(_values(command, "--disallowed-tools"))
+    disallowed = set(_values(command, "--disallowed-tools"))
+    assert {"Agent", "Task", "Workflow", "WebSearch", "WebFetch"} <= disallowed
     assert "--agents" not in command and "--forward-subagent-text" not in command
     assert "--append-subagent-system-prompt-file" not in command
     assert "Podagenci" not in _plik(command, "--system-prompt-file")
