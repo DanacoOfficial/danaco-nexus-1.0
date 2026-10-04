@@ -170,6 +170,12 @@ PROMPT_WZNOWIENIA = (
     "w którym przerwałeś; nie zaczynaj od nowa. Polecenia i procesy uruchomione w tle zostały "
     "zatrzymane — jeśli są jeszcze potrzebne, uruchom je ponownie."
 )
+#: Wznowienie, po którym zapis sesji CLI nie przetrwał: model nie zna zadania, więc dostaje je w całości.
+PROMPT_WZNOWIENIA_BEZ_SESJI = (
+    "Twoja praca nad tym zadaniem została przerwana restartem serwera, a zapis jej wcześniejszej "
+    "części się nie zachował. Sprawdź, co już jest zrobione (pliki w katalogu pracy), i dokończ "
+    "zadanie bez powtarzania zrobionych kroków. Polecenie, nad którym pracujesz:\n\n"
+)
 TERMINATE_GRACE_SECONDS = 5.0
 #: Ile CLI ma na zakończenie tury po żądaniu ``interrupt`` i na wyjście po zamknięciu wejścia.
 PRZERWANIE_S = 10.0
@@ -1302,6 +1308,8 @@ class _RunState:
     tryb: str = "chat"
     #: Wysłano żądanie przerwania tury (anulowanie, zatrzymanie, restart, limit czasu).
     przerwanie: bool = False
+    #: Treść zadania wznowionego przebiegu — trafia do CLI, gdy zapisu sesji już nie ma.
+    tresc_zadania: str = ""
     #: Polski komunikat zamiast odpowiedzi lokalnego polecenia CLI (np. po /compact).
     potwierdzenie: str = ""
     #: Kontekst głównego agenta po ostatnim wywołaniu modelu (wejście z cache) — dla /context.
@@ -1415,6 +1423,9 @@ class AgentRunner:
                 prompt = await self._tresc_dla_cli(state, prompt_messages)
             # Wiadomość mogła być wyłącznie poleceniem, na które odpowiada Nexus — CLI nie startuje.
             bez_cli = not prompt
+            if run.wznowienia:
+                # Gdy zapis sesji CLI nie przetrwał, ``_run_cli`` poda modelowi całą treść zadania.
+                state.tresc_zadania = _tresc_zadania(prompt_messages, mode)
             if prompt:
                 await self._run_cli_na_kontach(state, conversation, prompt, options, pozostalo_s)
             result = state.result or {}
@@ -1813,7 +1824,9 @@ class AgentRunner:
             # przeszukanie idzie w wątku, a przerwanie tutaj nie zostawia otwartych zasobów.
             await piaskownica.przygotuj_sekrety()
         session_id, resume, digest = await self._session_for(state, conversation)
-        if resume and prompt_po_zmianie:
+        if not resume and state.tresc_zadania:
+            prompt = PROMPT_WZNOWIENIA_BEZ_SESJI + state.tresc_zadania
+        elif resume and prompt_po_zmianie:
             prompt = prompt_po_zmianie
         konto = konta.wybierz(
             settings.claude_profile_dir,
@@ -2585,6 +2598,16 @@ def _z_glosem(message: Message, text: str) -> str:
     if (message.meta or {}).get("voice"):
         return f"{VOICE_INSTRUCTION}\n\n{text}"
     return text
+
+
+def _tresc_zadania(wiadomosci: list[Message], tryb: str) -> str:
+    """Treść zadania dla CLI jak w ``_tresc_dla_cli``, bez odpowiadania na polecenia „/” drugi raz."""
+    teksty = []
+    for wiadomosc in wiadomosci:
+        decyzja = polecenia.rozpoznaj(_tekst_wiadomosci(wiadomosc), tryb)
+        if decyzja.do_cli is not None:
+            teksty.append(_z_glosem(wiadomosc, decyzja.do_cli))
+    return "\n\n".join(teksty)
 
 
 def _prompt_text(message: Message | None) -> str:
