@@ -260,6 +260,7 @@ _SYGNATURY_OBRAZOW = (
     (b"\x89PNG\r\n\x1a\n", "image/png"),
     (b"\xff\xd8\xff", "image/jpeg"),
 )
+_FORMATY_OBRAZOW = {"image/png": "PNG", "image/jpeg": "JPEG"}
 
 
 def plik_tekstowy(mime: str, name: str) -> bool:
@@ -422,6 +423,15 @@ async def zapisz_tresc(
             if not nowy_mime:
                 raise HTTPException(
                     status.HTTP_415_UNSUPPORTED_MEDIA_TYPE, "Treść nie jest obrazem PNG ani JPEG."
+                )
+            # Nazwa i ścieżka na dysku niosą rozszerzenie formatu; zmiana samego typu dałaby
+            # plik „.png” z treścią JPEG. Edytor zapisuje zawsze w formacie oryginału.
+            if nowy_mime != typ_nosnika(record.mime):
+                format_pliku = _FORMATY_OBRAZOW[typ_nosnika(record.mime)]
+                raise HTTPException(
+                    status.HTTP_415_UNSUPPORTED_MEDIA_TYPE,
+                    f"Plik jest obrazem {format_pliku}, a przesłano {_FORMATY_OBRAZOW[nowy_mime]}. "
+                    f"Zapisz obraz w formacie {format_pliku}.",
                 )
         limity = await limity_uzytkownika(database, str(owner))
         limit = limity.przestrzen_mb * 1024 * 1024

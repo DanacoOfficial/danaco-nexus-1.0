@@ -215,6 +215,21 @@ def test_obraz_png_zapisany_bajtowo_i_miniatura_odswiezona(client: TestClient, s
     assert Image.open(io.BytesIO(miniatura.content)).size == (20, 20), "miniatura liczona od nowa"
 
 
+def test_obraz_png_nie_przyjmuje_tresci_jpeg(client: TestClient, settings: Settings) -> None:  # noqa: F811
+    """Typ treści nie może rozjechać się z rozszerzeniem nazwy i ścieżki pliku na dysku."""
+    przygotuj(client, settings)
+    stary = png(8, 8)
+    plik = wyslij(client, "obraz.png", stary, "image/png")
+    bufor = io.BytesIO()
+    Image.new("RGB", (8, 8), (30, 30, 200)).save(bufor, format="JPEG")
+
+    odpowiedz = zapisz(client, plik, bufor.getvalue(), sha(stary))
+
+    assert odpowiedz.status_code == 415
+    assert "PNG" in odpowiedz.json()["detail"]
+    assert client.get(f"/api/files/{plik}/tresc").content == stary
+
+
 def test_po_nadpisaniu_przegladarka_nie_trzyma_starej_wersji(client: TestClient, settings: Settings) -> None:  # noqa: F811
     """Pobranie i miniatura są rewalidowane znacznikiem (304), więc po zapisie widać nową treść."""
     przygotuj(client, settings)
