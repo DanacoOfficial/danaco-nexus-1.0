@@ -10,20 +10,48 @@
 # właściciel. Prawdziwe znaczy prawdziwe płatności od pierwszego zakupu; testowe pozwalają
 # przeklikać ścieżkę kartami testowymi, ale nie sprawdzają, czy ktoś naprawdę zapłaci.
 #
-#   deploy/zapisz-stripe.sh
+#   sudo deploy/zapisz-stripe.sh
 #
-# Skrypt pyta o wartości i niczego nie wypisuje na ekran ani do historii powłoki.
+# Skrypt pyta o wartości i niczego nie wypisuje na ekran ani do historii powłoki. Działa jako root
+# (zapis i restart API) albo jako konto usług (sam zapis; restart zleca rootowi). Pliki sekretów
+# i nexus.env należą zawsze do konta usług i mają prawa 600 od pierwszej chwili — plik roota
+# nie dałby się przeczytać aplikacji ani deploy/nexus-cli.sh.
 #
 # Parametry instalacji (opcjonalne; domyślnie produkcja ns341156): NEXUS_PLATNOSCI_STRIPE_KLUCZ_PLIK
 # i NEXUS_PLATNOSCI_WEBHOOK_SEKRET_PLIK — pliki sekretów, te same, które czyta aplikacja,
-# NEXUS_ENV_PLIK — plik środowiska usług, do którego trafiają wpisy.
+# NEXUS_ENV_PLIK — plik środowiska usług, do którego trafiają wpisy, NEXUS_USLUGA_UZYTKOWNIK — konto
+# usług. sudo czyści środowisko:  sudo env NEXUS_…=… deploy/zapisz-stripe.sh
 
 set -euo pipefail
+umask 077
 
+USLUGA_UZYTKOWNIK="${NEXUS_USLUGA_UZYTKOWNIK:-danaco-nexus}"
 KONFIGURACJA=/danaco/nexus/aplikacja/produkcja/konfiguracja
 KLUCZ_PLIK="${NEXUS_PLATNOSCI_STRIPE_KLUCZ_PLIK:-$KONFIGURACJA/stripe-klucz}"
 WEBHOOK_PLIK="${NEXUS_PLATNOSCI_WEBHOOK_SEKRET_PLIK:-$KONFIGURACJA/stripe-webhook}"
 ENV_PLIK="${NEXUS_ENV_PLIK:-$KONFIGURACJA/nexus.env}"
+
+if [ "$(id -u)" -ne 0 ] && [ "$(id -un)" != "$USLUGA_UZYTKOWNIK" ]; then
+  echo "Uruchom jako root (sudo $0) albo jako $USLUGA_UZYTKOWNIK — inne konto zostawiłoby pliki, których usługi nie przeczytają." >&2
+  exit 1
+fi
+[ -f "$ENV_PLIK" ] || { echo "Nie ma pliku środowiska $ENV_PLIK — zakłada go administrator (deploy/serwer)." >&2; exit 1; }
+
+# Wpisy trafiają do nexus.env w cudzysłowach, a deploy/nexus-cli.sh wczytuje plik poleceniem `.`:
+# w cudzysłowie powłoka nadal rozwija $, ` i \, a cudzysłów kończy wartość. Dozwolony jest tylko
+# zapis cennika i ścieżek: litery, cyfry i znaki _ - . : ; = , /.
+sprawdz_wartosc() {
+  if [[ ! "$2" =~ ^[A-Za-z0-9_./:\;=,-]*$ ]]; then
+    echo "$1: niedozwolone znaki (dozwolone: litery, cyfry i _ - . : ; = , /). Nic nie zapisano." >&2
+    exit 1
+  fi
+}
+sprawdz_wartosc "Plik klucza" "$KLUCZ_PLIK"
+sprawdz_wartosc "Plik sekretu webhooka" "$WEBHOOK_PLIK"
+
+# Pliki tymczasowe zapisu: po przerwaniu skryptu nie zostają obok sekretów.
+TYMCZASOWE=()
+trap 'rm -f "${TYMCZASOWE[@]}"' EXIT
 
 czytaj_tajne() {
   local zmienna="$1" pytanie="$2" wartosc=""
@@ -57,30 +85,36 @@ echo "Kwoty w groszach, tym samym zapisem — muszą zgadzać się z cenami w St
 echo "Przykład: osobisty:miesiac=2900;osobisty:rok=29000" >&2
 printf 'Kwoty: ' >&2
 read -r KWOTY
+sprawdz_wartosc "Ceny" "$CENY"
+sprawdz_wartosc "Kwoty" "$KWOTY"
 
-mkdir -p "$(dirname "$KLUCZ_PLIK")" "$(dirname "$WEBHOOK_PLIK")"
+# Zapis przez plik tymczasowy w katalogu celu i mv: plik ma prawa 600 od utworzenia (umask 077),
+# przerwany zapis nie zostawia okrojonego pliku, a dowiązanie w miejscu celu jest podmieniane,
+# a nie zapisywane na wskroś. Treść przychodzi na standardowe wejście.
+zapisz_plik() {
+  local cel="$1" tmp
+  mkdir -p "$(dirname "$cel")"
+  tmp="$(mktemp "$cel.XXXXXX")"
+  TYMCZASOWE+=("$tmp")
+  cat > "$tmp"
+  if [ "$(id -u)" -eq 0 ]; then
+    chown "$USLUGA_UZYTKOWNIK:" "$tmp"
+  fi
+  mv -f "$tmp" "$cel"
+}
 zapisz_sekret() {
-  local plik="$1" tresc="$2"
-  [ -n "$tresc" ] || return 0
-  printf '%s' "$tresc" > "$plik"
-  chmod 600 "$plik"
-  echo "  zapisano $(basename "$plik")" >&2
+  [ -n "$2" ] || return 0
+  printf '%s' "$2" | zapisz_plik "$1"
+  echo "  zapisano $(basename "$1")" >&2
 }
 zapisz_sekret "$KLUCZ_PLIK" "$KLUCZ"
 zapisz_sekret "$WEBHOOK_PLIK" "$WEBHOOK"
 
-# Wpisy w pliku środowiska idą przez plik tymczasowy: przerwany zapis nie zostawia okrojonego
-# środowiska, na którym usługa nie wstanie.
+# Wartość idzie w cudzysłowach: cennik ma postać `kod:okres=price_…;kod:okres=price_…`, a średnik
+# bez cudzysłowu rozcina wiersz przy `source` — tak przestały działać wszystkie polecenia
+# `deploy/nexus-cli.sh`. systemd czyta cudzysłowy poprawnie i je zdejmuje.
 ustaw_env() {
-  local nazwa="$1" wartosc="$2" tmp
-  tmp="$(mktemp "$ENV_PLIK.XXXX")"
-  grep -v "^${nazwa}=" "$ENV_PLIK" > "$tmp" || true
-  # Wartość idzie w cudzysłowach: cennik ma postać `kod:okres=price_…;kod:okres=price_…`,
-  # a średnik bez cudzysłowu rozcina wiersz przy `source` — tak przestały działać wszystkie
-  # polecenia `deploy/nexus-cli.sh`. systemd czyta cudzysłowy poprawnie i je zdejmuje.
-  printf '%s="%s"\n' "$nazwa" "$wartosc" >> "$tmp"
-  chmod --reference="$ENV_PLIK" "$tmp"
-  mv "$tmp" "$ENV_PLIK"
+  { grep -v "^${1}=" "$ENV_PLIK" || true; printf '%s="%s"\n' "$1" "$2"; } | zapisz_plik "$ENV_PLIK"
 }
 ustaw_env NEXUS_PLATNOSCI_STRIPE_KLUCZ_PLIK "$KLUCZ_PLIK"
 [ -n "$WEBHOOK" ] && ustaw_env NEXUS_PLATNOSCI_WEBHOOK_SEKRET_PLIK "$WEBHOOK_PLIK"
@@ -89,7 +123,10 @@ ustaw_env NEXUS_PLATNOSCI_STRIPE_KLUCZ_PLIK "$KLUCZ_PLIK"
 
 echo >&2
 echo "-- restart API" >&2
-systemctl restart danaco-nexus-api.service 2>/dev/null || sudo systemctl restart danaco-nexus-api.service
+if ! systemctl restart danaco-nexus-api.service 2>/dev/null; then
+  echo "Zapisano, ale restart API wymaga roota: sudo systemctl restart danaco-nexus-api.service — potem sprawdź cennik." >&2
+  exit 3
+fi
 sleep 4
 
 echo "-- sprawdzenie" >&2
