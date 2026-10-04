@@ -140,6 +140,8 @@ class ZmianaHasla(BaseModel):
 
     current_password: str = Field(max_length=konta.MAX_HASLO)
     new_password: str = Field(max_length=konta.MAX_HASLO)
+    #: Wybór klienta: bez niego zalogowane urządzenia, także ta przeglądarka, działają dalej.
+    wyloguj_wszedzie: bool = False
 
 
 class ProsbaOdzyskania(BaseModel):
@@ -646,9 +648,14 @@ async def _wyslij_potwierdzenie(
 
 
 async def _wyslij_zmiane_hasla(
-    settings: Settings, portal: PortalSettings, request: Request, odbiorca: str, imie: str
+    settings: Settings,
+    portal: PortalSettings,
+    request: Request,
+    odbiorca: str,
+    imie: str,
+    wylogowano: bool = True,
 ) -> None:
-    """Powiadomienie o zmianie hasła w portalu — tu kończą się wszystkie sesje konta."""
+    """Powiadomienie o zmianie hasła w portalu; ``wylogowano`` — skończyły się wszystkie sesje konta."""
     await poczta_portalu.wyslij_teraz(
         settings,
         portal,
@@ -659,6 +666,7 @@ async def _wyslij_zmiane_hasla(
         urzadzenie=formaty.urzadzenie(request.headers.get("user-agent", "")),
         adres_ip=konta.adres_klienta(request),
         zachowana_sesja=False,
+        wylogowano=wylogowano,
     )
 
 
@@ -801,7 +809,7 @@ async def zmien_haslo(
     response: Response,
     user: PortalUser = Depends(konta.wymagaj_konta),
 ) -> dict[str, bool]:
-    """Zmienia hasło klienta (wymaga podania obecnego); kończy wszystkie sesje konta."""
+    """Zmienia hasło klienta (wymaga podania obecnego); ``wyloguj_wszedzie`` kończy sesje konta."""
     settings, portal = _ustawienia(request)
     licznik = _limit(request, "haslo", portal.login_attempts)
     adres_ip = konta.adres_klienta(request)
@@ -816,17 +824,22 @@ async def zmien_haslo(
             )
         try:
             konta.sprawdz_nowe_haslo(record, payload.new_password)
-            await konta.ustaw_haslo(session, record, payload.new_password)
+            await konta.ustaw_haslo(
+                session, record, payload.new_password, wyloguj_wszedzie=payload.wyloguj_wszedzie
+            )
         except konta.BladKonta as error:
             raise _blad(error) from error
         adres_pocztowy = record.email
         imie = formaty.imie(record.name)
     licznik.success(adres_ip)
-    await chmura_oidc.cofnij_bez_bledu(settings, _baza(request), user.id)
-    # Sesje konta są skasowane w bazie – ciasteczko przeglądarki też, żeby klient nie nosił
-    # unieważnionego tokenu do końca jego ważności.
-    konta.usun_ciasteczko(response, settings)
-    await _wyslij_zmiane_hasla(settings, portal, request, adres_pocztowy, imie)
+    if payload.wyloguj_wszedzie:
+        await chmura_oidc.cofnij_bez_bledu(settings, _baza(request), user.id)
+        # Sesje konta są skasowane w bazie – ciasteczko przeglądarki też, żeby klient nie nosił
+        # unieważnionego tokenu do końca jego ważności.
+        konta.usun_ciasteczko(response, settings)
+    await _wyslij_zmiane_hasla(
+        settings, portal, request, adres_pocztowy, imie, wylogowano=payload.wyloguj_wszedzie
+    )
     return {"ok": True}
 
 
@@ -972,7 +985,8 @@ async def potwierdz_odzyskiwanie(payload: NoweHaslo, request: Request) -> dict[s
     async with _baza(request).session() as session:
         try:
             user = await konta.konto_z_tokenu(session, payload.token)
-            await konta.ustaw_haslo(session, user, payload.password)
+            # Odzyskanie hasła to utrata dostępu albo jego kontroli — kończy wszystkie logowania.
+            await konta.ustaw_haslo(session, user, payload.password, wyloguj_wszedzie=True)
         except konta.BladKonta as error:
             licznik.failure(adres_ip)
             raise _blad(error) from error
