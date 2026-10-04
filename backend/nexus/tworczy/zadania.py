@@ -67,11 +67,15 @@ class JobRegistry:
         for job_id, job in list(self._jobs.items()):
             if job.finished and now - job.finished > FINISHED_TTL_SECONDS:
                 del self._jobs[job_id]
-        while len(self._jobs) >= MAX_JOBS:
-            oldest = min(self._jobs.values(), key=lambda item: item.created)
-            if oldest.status == "running":
-                raise HTTPException(status.HTTP_429_TOO_MANY_REQUESTS, "Zbyt wiele trwających zadań.")
-            del self._jobs[oldest.id]
+        # Miejsce zwalniają zadania zakończone, od najdawniej zakończonego — trwające zadanie
+        # jednego konta nie blokuje rejestru wszystkim.
+        zakonczone = sorted(
+            (job for job in self._jobs.values() if job.finished), key=lambda job: job.finished or 0.0
+        )
+        while len(self._jobs) >= MAX_JOBS and zakonczone:
+            del self._jobs[zakonczone.pop(0).id]
+        if len(self._jobs) >= MAX_JOBS:
+            raise HTTPException(status.HTTP_429_TOO_MANY_REQUESTS, "Zbyt wiele trwających zadań.")
 
     def start(
         self, kind: str, work: Callable[[Job], Awaitable[dict[str, Any]]], owner: uuid.UUID | None = None
