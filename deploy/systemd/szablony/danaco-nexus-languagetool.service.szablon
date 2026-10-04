@@ -19,6 +19,10 @@ ExecStart=@PROGRAMY_JAVA@/bin/java -Xms256m -Xmx1536m -cp @PROGRAMY_LANGUAGETOOL
 SuccessExitStatus=143
 Restart=on-failure
 RestartSec=10
+# Sterta 1,5 GB (-Xmx) i pamięć poza stertą JVM; powyżej MemoryHigh jądro odzyskuje pamięć usługi.
+MemoryHigh=2G
+MemoryMax=3G
+TasksMax=256
 NoNewPrivileges=true
 PrivateTmp=true
 ProtectSystem=strict

@@ -570,3 +570,40 @@ def test_postgres_ma_katalog_gniazd_wspolnych_dla_sync() -> None:
     jednostka = renderuj.renderuj(szablon, wartosci)
     assert f"unix_socket_directories={PRODUKCJA}/dane/run,/run/danaco-nexus-gniazda" in jednostka
     assert "ReadWritePaths=-/run/danaco-nexus-gniazda" in jednostka
+
+
+#: Górne granice pamięci i liczby zadań każdej długo działającej usługi Nexusa (MemoryMax, TasksMax).
+#: Bez nich wyciek pamięci albo burza procesów jednej usługi (publiczna chmura, baza wiedzy) zabiera
+#: serwer pozostałym — domyślnie systemd daje ``MemoryMax=infinity`` i TasksMax z całego systemu.
+LIMITY_USLUG = {
+    "danaco-nexus-api.service": ("8G", "4096"),
+    "danaco-nexus-przedsionek.service": ("4G", "2048"),
+    "danaco-nexus-worker.service": ("40%", "4096"),
+    "danaco-nexus-worker-przedsionek.service": ("16%", "2048"),
+    "danaco-nexus-chmura.service": ("4G", "1024"),
+    "danaco-nexus-chmura-cron.service": ("2G", "256"),
+    "danaco-nexus-chmura-przedsionek.service": ("2G", "512"),
+    "danaco-nexus-chmura-cron-przedsionek.service": ("1G", "128"),
+    "danaco-nexus-qdrant.service": ("4G", "1024"),
+    "danaco-nexus-postgres.service": ("8G", "512"),
+    "danaco-nexus-valkey.service": ("1536M", "128"),
+    "danaco-nexus-valkey-przedsionek.service": ("512M", "64"),
+    "danaco-nexus-languagetool.service": ("3G", "256"),
+}
+
+
+def test_kazda_usluga_ma_limit_pamieci_i_zadan(tmp_path: Path) -> None:
+    wynik = _uruchom("--wartosci", str(WARTOSCI_NS341156), "--do", str(tmp_path))
+    assert wynik.returncode == 0, wynik.stderr
+    # Krótkie zadania z timerów i powiadomienie o awarii (root) nie są usługami stałymi.
+    krotkie = {
+        "danaco-nexus-kontrola.service",
+        "danaco-nexus-raport-marzy.service",
+        "danaco-powiadom@.service",
+    }
+    uslugi = {p.name for p in tmp_path.glob("*.service") if p.name not in krotkie}
+    assert uslugi == set(LIMITY_USLUG), uslugi ^ set(LIMITY_USLUG)
+    for nazwa, (pamiec, zadania) in LIMITY_USLUG.items():
+        wiersze = (tmp_path / nazwa).read_text(encoding="utf-8").splitlines()
+        assert _wartosc_jednostki(wiersze, "MemoryMax") == [pamiec], nazwa
+        assert _wartosc_jednostki(wiersze, "TasksMax") == [zadania], nazwa

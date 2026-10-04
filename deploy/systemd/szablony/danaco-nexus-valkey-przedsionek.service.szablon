@@ -22,6 +22,8 @@ ExecStart=@PROGRAMY_VALKEY@/bin/valkey-server --port 0 --unixsocket @PRZEDSIONEK
     --save "" --appendonly no --maxmemory 128mb --maxmemory-policy volatile-lru
 Restart=on-failure
 RestartSec=5
+MemoryMax=512M
+TasksMax=64
 NoNewPrivileges=true
 PrivateTmp=true
 ProtectSystem=strict
