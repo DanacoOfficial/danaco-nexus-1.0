@@ -12,7 +12,7 @@ import logging
 import uuid
 from typing import Any
 
-from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response, status
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query, Request, Response, status
 from pydantic import BaseModel, Field
 from sqlalchemy import select
 
@@ -938,11 +938,14 @@ async def wyslij_potwierdzenie(
 
 
 @konto.post("/odzyskiwanie")
-async def odzyskiwanie(payload: ProsbaOdzyskania, request: Request) -> dict[str, bool]:
+async def odzyskiwanie(
+    payload: ProsbaOdzyskania, request: Request, w_tle: BackgroundTasks
+) -> dict[str, bool]:
     """Wysyła odsyłacz do ustawienia nowego hasła.
 
-    Odpowiedź nie zdradza, czy konto istnieje. Bez skonfigurowanej poczty dziennik aplikacji
-    dostaje tylko odbiorcę i temat, bez odsyłacza (``NEXUS_PORTAL_MAIL_NADAWCA``).
+    Odpowiedź nie zdradza, czy konto istnieje — ani treścią, ani czasem: wiadomość wychodzi
+    po odpowiedzi, więc połączenie SMTP nie wydłuża jej tylko dla istniejących adresów. Bez
+    skonfigurowanej poczty dziennik dostaje tylko odbiorcę i temat (``NEXUS_PORTAL_MAIL_NADAWCA``).
     """
     konta.sprawdz_naglowek(request)
     settings, portal = _ustawienia(request)
@@ -959,7 +962,8 @@ async def odzyskiwanie(payload: ProsbaOdzyskania, request: Request) -> dict[str,
             adres_konta = user.email
             imie = formaty.imie(user.name)
     if token:
-        await poczta_portalu.wyslij_teraz(
+        w_tle.add_task(
+            poczta_portalu.wyslij_teraz,
             settings,
             portal,
             adres_konta,

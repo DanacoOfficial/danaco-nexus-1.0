@@ -836,6 +836,38 @@ def test_zmiana_hasla_w_aplikacji_zostawia_klucz_biezacego_okna(
     assert obcy.get("/api/conversations", headers=klucz_telefonu).status_code == 401
 
 
+def test_odzyskiwanie_wysyla_wiadomosc_dopiero_po_odpowiedzi(
+    client: TestClient, nadawca: NadawcaTestowy, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Czas odpowiedzi nie zależy od istnienia konta: połączenie SMTP idzie po odpowiedzi."""
+    zarejestruj(client)
+    client.post("/api/portal/konto/wylogowanie", headers=HEADERS)
+    kolejnosc: list[str] = []
+    zapis_wiadomosci = nadawca.wyslij
+
+    def wyslij(odbiorca: str, wiadomosc_portalu: Wiadomosc) -> None:
+        kolejnosc.append("wiadomość")
+        zapis_wiadomosci(odbiorca, wiadomosc_portalu)
+
+    monkeypatch.setattr(nadawca, "wyslij", wyslij)
+    aplikacja = client.app
+
+    async def z_zapisem_odpowiedzi(scope: Any, receive: Any, send: Any) -> None:
+        async def wyslij_odpowiedz(komunikat: dict[str, Any]) -> None:
+            if komunikat["type"] == "http.response.body" and not komunikat.get("more_body", False):
+                kolejnosc.append("odpowiedź")
+            await send(komunikat)
+
+        await aplikacja(scope, receive, wyslij_odpowiedz)
+
+    prosba = TestClient(z_zapisem_odpowiedzi).post(
+        "/api/portal/konto/odzyskiwanie", json={"email": "klient@example.com"}, headers=HEADERS
+    )
+
+    assert prosba.status_code == 200
+    assert kolejnosc == ["odpowiedź", "wiadomość"]
+
+
 def test_odzyskiwanie_hasla_tokenem(client: TestClient, nadawca: NadawcaTestowy) -> None:
     zarejestruj(client)
     client.post("/api/portal/konto/wylogowanie", headers=HEADERS)
