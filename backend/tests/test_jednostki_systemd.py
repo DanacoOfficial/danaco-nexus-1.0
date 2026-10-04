@@ -117,6 +117,15 @@ def _wartosc_jednostki(wiersze: list[str], klucz: str) -> list[str]:
     return [w.partition("=")[2] for w in wiersze if w.startswith(f"{klucz}=")]
 
 
+def test_languagetool_planowe_zatrzymanie_to_nie_awaria(tmp_path: Path) -> None:
+    """Java kończy się kodem 143 na SIGTERM; bez SuccessExitStatus każdy restart wołał OnFailure=."""
+    wynik = _uruchom("--wartosci", str(WARTOSCI_NS341156), "--do", str(tmp_path))
+    assert wynik.returncode == 0, wynik.stderr
+    wiersze = (tmp_path / "danaco-nexus-languagetool.service").read_text(encoding="utf-8").splitlines()
+    assert "143" in " ".join(_wartosc_jednostki(wiersze, "SuccessExitStatus")).split()
+    assert "OnFailure=danaco-powiadom@%n.service" in wiersze
+
+
 def test_terminal_ma_katalog_sesji_konta_z_uid_uzytkownika_jednostki(tmp_path: Path) -> None:
     """Terminal modułu Kod zakłada zakres ``systemd-run --user``: jednostka API i przedsionka niesie
     ``XDG_RUNTIME_DIR`` konta z ``User=`` i zostawia ten jeden katalog widoczny mimo ``ProtectHome``.
