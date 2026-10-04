@@ -2114,6 +2114,11 @@ class AgentRunner:
         if state.konto is not None:
             self._w_toku.get(state.konto, {}).pop(state.run_id, None)
 
+    def zapomnij_koszt(self, run_id: uuid.UUID) -> None:
+        """Usuwa z kosztów trwających przebieg przerwany wyjątkiem, zanim sam się rozliczył."""
+        for koszty in self._w_toku.values():
+            koszty.pop(run_id, None)
+
     # --- wejście CLI i dopiski z czasu pracy (nexus.dopiski) -------------------------------
 
     async def _pisz(self, state: _RunState, tekst: str) -> bool:

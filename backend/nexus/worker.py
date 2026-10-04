@@ -16,17 +16,17 @@ import signal
 import socket
 import time
 import uuid
-from collections.abc import Awaitable, Callable
+from collections.abc import Awaitable, Callable, Collection
 from dataclasses import dataclass
 from datetime import timedelta
 
-from sqlalchemy import select, text, update
+from sqlalchemy import or_, select, text, update
 
 from nexus import incognito, nexus_one_sync
 from nexus.agent import piaskownica
 from nexus.agent.runner import AgentRunner, usun_zapis_sesji
 from nexus.config import Settings, get_settings
-from nexus.db import Conversation, Database, Run, utcnow
+from nexus.db import Conversation, Database, Run, RunEvent, utcnow
 from nexus.events import QUEUE_CHANNEL, EventBus
 from nexus.logging_setup import configure_logging
 from nexus.oidc import chmura as oidc_chmura
@@ -129,17 +129,20 @@ async def claim_next(database: Database, worker_id: str) -> uuid.UUID | None:
     return uuid.UUID(str(value))
 
 
-async def recover_stale_runs(database: Database, worker_id: str = "", wznowien: int = 0) -> int:
+async def recover_stale_runs(
+    database: Database, worker_id: str = "", wznowien: int = 0, aktywne: Collection[uuid.UUID] = ()
+) -> int:
     """Zadania, których proces roboczy przestał działać: wracają do kolejki albo są przerwane.
 
     Przebieg „running” bez sygnału życia od ``STALE_AFTER`` należał do procesu, który padł.
     Wraca do kolejki i kontynuuje ten sam zapis sesji CLI — najwyżej ``wznowien`` razy,
-    potem jest oznaczany jako przerwany. Przebiegi procesu ``worker_id`` są pomijane: żyją,
-    a spóźniony sygnał życia nie może skończyć się drugim wykonaniem tego samego przebiegu.
+    potem jest oznaczany jako przerwany. Przebiegi, które proces ``worker_id`` wciąż wykonuje
+    (``aktywne``), są pomijane: spóźniony sygnał życia nie może skończyć się drugim wykonaniem.
+    Własny przebieg, którego proces już nie wykonuje, wraca tak samo jak przebieg innego procesu.
     """
     stare = [Run.status == "running", Run.heartbeat_at < utcnow() - STALE_AFTER]
     if worker_id:
-        stare.append(Run.worker_id != worker_id)
+        stare.append(or_(Run.worker_id != worker_id, Run.id.not_in(list(aktywne))))
     async with database.session() as session:
         wznowione = await session.execute(
             update(Run)
@@ -208,6 +211,8 @@ class Worker:
         self._slots = asyncio.Semaphore(self._concurrency)
         self._stopping = asyncio.Event()
         self._tasks: set[asyncio.Task[None]] = set()
+        #: Przebiegi, które ten proces wykonuje — odzyskiwanie ich nie rusza.
+        self._wykonywane: set[uuid.UUID] = set()
         # Skrzynki w domenie Nexusa: bez ustawień serwera poczty ``krok`` nic nie robi.
         self._skrzynki = PracaSkrzynek(settings, self._database)
 
@@ -265,7 +270,10 @@ class Worker:
                     last_recover = time.monotonic()
                     try:
                         recovered = await recover_stale_runs(
-                            self._database, self._worker_id, self._settings.run_resume_max
+                            self._database,
+                            self._worker_id,
+                            self._settings.run_resume_max,
+                            aktywne=set(self._wykonywane),
                         )
                         if recovered:
                             logger.warning(
@@ -416,11 +424,40 @@ class Worker:
             await asyncio.gather(*pending, return_exceptions=True)
 
     async def _execute(self, run_id: uuid.UUID) -> None:
+        self._wykonywane.add(run_id)
         try:
             logger.info("Start przebiegu %s (trwające: %d/%d)", run_id, len(self._tasks), self._concurrency)
             await self._runner.execute(run_id)
+        except Exception:  # noqa: BLE001 - przebieg nie może zostać w stanie „running” do restartu
+            logger.exception("Przebieg %s przerwany błędem poza obsługą przebiegu", run_id)
+            self._runner.zapomnij_koszt(run_id)
+            await self._zamknij_porzucony(run_id)
         finally:
+            self._wykonywane.discard(run_id)
             self._slots.release()
+
+    async def _zamknij_porzucony(self, run_id: uuid.UUID) -> None:
+        """Przebieg przerwany wyjątkiem poza obsługą w ``AgentRunner.execute`` kończy się błędem.
+
+        Gdy i ten zapis się nie uda, przebieg zamknie ``recover_stale_runs`` po ``STALE_AFTER``.
+        """
+        komunikat = (
+            "Coś poszło nie tak po naszej stronie — zadanie nie zostało wykonane. "
+            f"Spróbuj jeszcze raz; jeśli wróci, podaj przy zgłoszeniu numer {str(run_id)[:8]}."
+        )
+        try:
+            async with self._database.session() as session:
+                zamkniete = await session.execute(
+                    update(Run)
+                    .where(Run.id == run_id, Run.status == "running", Run.worker_id == self._worker_id)
+                    .values(status="failed", error=komunikat, finished_at=utcnow())
+                )
+                if zamkniete.rowcount:
+                    session.add(RunEvent(run_id=run_id, type="run.failed", data={"error": komunikat}))
+            if zamkniete.rowcount:
+                await self._events.notify(run_id)
+        except Exception:  # noqa: BLE001 - przebieg zamknie odzyskiwanie przerwanych zadań
+            logger.exception("Nie udało się zamknąć przebiegu %s po błędzie", run_id)
 
 
 async def main() -> None:

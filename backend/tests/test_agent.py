@@ -730,15 +730,22 @@ async def test_odzyskiwanie_po_awarii_wznawia_tylko_cudze_przebiegi(
     cudzy = await trwajacy("inny:1", 0)
     wlasny = await trwajacy("ten:2", 0)
     wyczerpany = await trwajacy("inny:1", 3)
-    assert await recover_stale_runs(database, "ten:2", 3) == 2
+    porzucony = await trwajacy("ten:2", 0)
+    assert await recover_stale_runs(database, "ten:2", 3, aktywne={wlasny}) == 3
     stany = {}
     async with database.session() as session:
-        for przebieg in (cudzy, wlasny, wyczerpany):
+        for przebieg in (cudzy, wlasny, wyczerpany, porzucony):
             wpis = await session.get(Run, przebieg)
             assert wpis is not None
             stany[przebieg] = (wpis.status, wpis.wznowienia)
-    # Własny przebieg żyje (spóźniony sygnał życia nie może dać drugiego wykonania).
-    assert stany == {cudzy: ("queued", 1), wlasny: ("running", 0), wyczerpany: ("failed", 3)}
+    # Wykonywany własny przebieg żyje (spóźniony sygnał życia nie może dać drugiego wykonania);
+    # własny, którego proces już nie wykonuje, wraca do kolejki jak cudzy.
+    assert stany == {
+        cudzy: ("queued", 1),
+        wlasny: ("running", 0),
+        wyczerpany: ("failed", 3),
+        porzucony: ("queued", 1),
+    }
 
 
 async def test_limit_czasu_liczony_od_pierwszego_startu(
