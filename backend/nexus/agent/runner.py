@@ -1979,8 +1979,10 @@ class AgentRunner:
                 await most.zamknij()
             if lacze is not None:
                 lacze.zamknij()
-            _remove_tree(run_dir)
-            _remove_tree(hooki)
+            # Katalog zadania bywa duży (pliki agenta, warstwy overlay): kasowanie w wątku nie
+            # zatrzymuje pętli zdarzeń, a z nią pozostałych przebiegów i strumieni zdarzeń.
+            await asyncio.to_thread(_remove_tree, run_dir)
+            await asyncio.to_thread(_remove_tree, hooki)
 
     async def _przerwij(
         self, process: asyncio.subprocess.Process, state: _RunState, reader: asyncio.Task[None]
