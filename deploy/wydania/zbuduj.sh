@@ -115,9 +115,12 @@ trap na_bledzie ERR
 TYMCZASOWE=()
 PID_KLIENCI=""
 zakoncz_drzewo() {
-  local dziecko
-  for dziecko in $(pgrep -P "$1" 2>/dev/null); do zakoncz_drzewo "$dziecko"; done
+  local dziecko dzieci
+  # Najpierw rodzic: gdyby zginęło samo dziecko, podpowłoka poszłaby do następnego polecenia
+  # i trzymałaby dalej blokadę bramki; potomków zbieramy przed zabiciem rodzica.
+  dzieci="$(pgrep -P "$1" 2>/dev/null || true)"
   kill "$1" 2>/dev/null || true
+  for dziecko in $dzieci; do zakoncz_drzewo "$dziecko"; done
 }
 sprzataj_tymczasowe() {
   if [ -n "$PID_KLIENCI" ] && kill -0 "$PID_KLIENCI" 2>/dev/null; then

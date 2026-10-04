@@ -1289,7 +1289,7 @@ def _bramka_do_pytest(repo: Path, tmp_path: Path) -> dict[str, str]:
     """Środowisko bramki z atrapami wszystkiego, co idzie przed krokiem pytest."""
     _szkielet(repo)
     atrapy = tmp_path / "bin"
-    for polecenie in ("gitleaks", "osv-scanner", "vulture"):
+    for polecenie in ("gitleaks", "osv-scanner", "vulture", "npx"):
         _atrapa(atrapy, polecenie, f'echo "{polecenie} $*" >> "$DZIENNIK_ATRAP"\n')
     _atrapa(repo / ".venv" / "bin", "ruff", 'echo "ruff $*" >> "$DZIENNIK_ATRAP"\n')
     env = _srodowisko(tmp_path, None)
@@ -1384,6 +1384,8 @@ def test_bramka_z_baza_testmon_bez_wydania_produkcyjnego_robi_pelny_przebieg(
 def test_bramka_sprzata_katalogi_tymczasowe_po_bledzie(repo: Path, tmp_path: Path) -> None:
     """Czerwony pytest przerywa bramkę; katalogi z mktemp (testy w tle, porównanie środowiska) znikają."""
     env = _bramka_do_pytest(repo, tmp_path)
+    # Testy interfejsu w tle trwają długo: sprzątanie ma je zakończyć wraz z blokadą bramki.
+    _atrapa(tmp_path / "bin", "npx", "sleep 120\n")
     tymczasowy = tmp_path / "tmp"
     tymczasowy.mkdir()
     env["TMPDIR"] = str(tymczasowy)
@@ -1398,6 +1400,8 @@ def test_bramka_sprzata_katalogi_tymczasowe_po_bledzie(repo: Path, tmp_path: Pat
     assert sorted(p.name for p in tymczasowy.iterdir()) == []
     wywolania = (tmp_path / "atrapy.log").read_text(encoding="utf-8")
     assert "gitleaks git --no-banner --redact" in wywolania and "gitleaks detect" not in wywolania
+    ponowny = _uruchom(repo, {**env, **czerwony}, "zbuduj.sh", "--podglad", kod=1)
+    assert "Inna budowa wydania już trwa" not in ponowny.stderr
 
 
 def test_kontrola_liczby_testow_liczy_wszystkie_wyniki(tmp_path: Path) -> None:
