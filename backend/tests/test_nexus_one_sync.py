@@ -80,11 +80,32 @@ def test_usuniecie_konta_wola_serwer_sync_z_sekretem(ustawienia: Settings) -> No
     asyncio.run(run())
 
 
-def test_nieznane_konto_w_sync_to_sukces(ustawienia: Settings) -> None:
+def test_odpowiedz_404_nie_potwierdza_usuniecia(ustawienia: Settings) -> None:
+    """404 daje usługa bez punktu usuwania (03.10.2026: diagnostyka na porcie Sync) — wpis zostaje."""
+
+    async def run() -> None:
+        database = await _baza(ustawienia)
+        konto = uuid.uuid4()
+        assert not await nexus_one_sync.zglos_usuniecie(ustawienia, database, konto, Atrapa(404).transport())
+        wpis = (await _kolejka(database))[0]
+        assert wpis.owner_id == konto and "404" in wpis.ostatni_blad
+
+        async with database.session() as session:
+            (await session.get(UsuniecieSync, konto)).nastepna_at = utcnow() - timedelta(minutes=1)
+        wynik = await nexus_one_sync.ponow_oczekujace(ustawienia, database, Atrapa(404).transport())
+        assert wynik == {"wykonane": 0, "oczekujace": 1}
+        assert (await _kolejka(database))[0].proby == 1
+        await database.close()
+
+    asyncio.run(run())
+
+
+@pytest.mark.parametrize("kod", [200, 202, 204])
+def test_potwierdzenie_serwera_sync_zdejmuje_wpis(ustawienia: Settings, kod: int) -> None:
     async def run() -> None:
         database = await _baza(ustawienia)
         assert await nexus_one_sync.zglos_usuniecie(
-            ustawienia, database, uuid.uuid4(), Atrapa(404).transport()
+            ustawienia, database, uuid.uuid4(), Atrapa(kod).transport()
         )
         assert await _kolejka(database) == []
         await database.close()

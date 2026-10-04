@@ -462,10 +462,11 @@ POST http://127.0.0.1:8960/wewnetrzne/konta/<sub>/usun
 X-Nexus-One-Sekret: <sekret współdzielony>
 ```
 
-Serwer Sync odpowiada 200, 202, 204 albo 404 (konto nieznane — nic do skasowania); każda inna odpowiedź i błąd
-połączenia oznaczają „ponów”. Błąd nie blokuje usunięcia konta w Nexusie: jest logowany, a konto trafia do tabeli
-`nexus_one_usuniecia_sync`, z której cogodzinne sprzątanie procesu roboczego ponawia wywołanie (odstępy 2, 4, 8…
-do 24 godzin, do 40 prób). Serwer Sync powinien być idempotentny.
+Usunięcie potwierdza wyłącznie odpowiedź 200, 202 albo 204. Serwer Sync jest idempotentny: konto bez danych
+też daje 204. Odpowiedź 404 znaczy, że pod adresem nie ma punktu usuwania (inna usługa na porcie Sync), i tak jak
+każda inna odpowiedź oraz błąd połączenia oznacza „ponów”. Błąd nie blokuje usunięcia konta w Nexusie: jest
+logowany, a konto trafia do tabeli `nexus_one_usuniecia_sync`, z której cogodzinne sprzątanie procesu roboczego
+ponawia wywołanie (odstępy 2, 4, 8… do 24 godzin, do 40 prób).
 
 Konfiguracja etapu: `NEXUS_SYNC_NEXUS_ONE_URL` (domyślnie `http://127.0.0.1:8960`; przedsionek:
 `http://127.0.0.1:8970`) i plik sekretu `NEXUS_SYNC_NEXUS_ONE_SEKRET_FILE` (domyślnie

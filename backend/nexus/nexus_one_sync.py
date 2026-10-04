@@ -3,6 +3,10 @@
 Po usunięciu konta Nexus woła ``POST <adres Sync>/wewnetrzne/konta/<sub>/usun`` z sekretem
 współdzielonym w nagłówku ``X-Nexus-One-Sekret``. Błąd serwera Sync nie blokuje usunięcia konta:
 trafia do dziennika, a konto do kolejki ponawianej przez cogodzinne sprzątanie procesu roboczego.
+
+Usunięcie potwierdza wyłącznie odpowiedź 200, 202 albo 204: serwer Sync jest idempotentny i dla konta
+bez danych też odpowiada 204. Odpowiedź 404 znaczy, że pod adresem nie ma punktu usuwania (na porcie
+działa inna usługa), więc wpis zostaje w kolejce.
 """
 
 from __future__ import annotations
@@ -24,6 +28,8 @@ NAGLOWEK_SEKRETU = "X-Nexus-One-Sekret"
 #: Po tylu nieudanych próbach (ponawianych co godzinę, potem rzadziej) wpis wypada z kolejki.
 MAKS_PROB = 40
 CZAS_ZADANIA_S = 10.0
+#: Odpowiedzi serwera Sync, które potwierdzają skasowanie danych konta.
+POTWIERDZENIA = frozenset({200, 202, 204})
 
 
 def sekret(settings: Settings) -> str:
@@ -41,8 +47,9 @@ async def usun_konto(
     adres = f"{settings.sync_nexus_one_url.rstrip('/')}/wewnetrzne/konta/{owner}/usun"
     async with httpx.AsyncClient(timeout=CZAS_ZADANIA_S, transport=transport) as http:
         odpowiedz = await http.post(adres, headers={NAGLOWEK_SEKRETU: sekret(settings)})
-    # 404: serwer nie zna konta (nigdy się nie synchronizowało) — nic do skasowania.
-    if odpowiedz.status_code not in (200, 202, 204, 404):
+    if odpowiedz.status_code == 404:
+        raise RuntimeError("pod adresem serwera Sync nie ma punktu usuwania konta (404)")
+    if odpowiedz.status_code not in POTWIERDZENIA:
         raise RuntimeError(f"serwer Sync odpowiedział {odpowiedz.status_code}")
 
 
