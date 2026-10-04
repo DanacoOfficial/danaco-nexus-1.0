@@ -440,11 +440,21 @@ async def zapisz_tresc(
                             status.HTTP_413_CONTENT_TOO_LARGE,
                             komunikat_braku_miejsca(limity, zajete, aktualny.name),
                         )
-                os.replace(tymczasowa, sciezka)
+                poprzedni = (aktualny.size, aktualny.sha256, aktualny.mime)
                 aktualny.size = rozmiar
                 aktualny.sha256 = skrot.hexdigest()
                 aktualny.mime = nowy_mime
                 nowy_sha = aktualny.sha256
+            # Treść na dysku zmienia się dopiero po zatwierdzeniu rekordu: nieudany zapis w bazie nie
+            # zostawia nowej treści pod starym znacznikiem (ETag, rozmiar w przestrzeni konta).
+            try:
+                os.replace(tymczasowa, sciezka)
+            except OSError:
+                async with database.session() as sesja:
+                    zapisany = await sesja.get(StoredFile, file_id)
+                    if zapisany is not None and zapisany.sha256 == nowy_sha:
+                        zapisany.size, zapisany.sha256, zapisany.mime = poprzedni
+                raise
     finally:
         tymczasowa.unlink(missing_ok=True)
     (katalog_miniatur(settings.cache_dir) / f"{file_id.hex}.jpg").unlink(missing_ok=True)
