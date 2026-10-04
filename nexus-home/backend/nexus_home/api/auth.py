@@ -42,6 +42,9 @@ DEFAULT_USERNAME = "admin"
 SAFE_METHODS = frozenset({"GET", "HEAD", "OPTIONS"})
 
 hasher = PasswordHasher()
+# Skrót porównywany, gdy login nie wskazuje konta — każda próba logowania liczy tyle samo Argon2,
+# więc czas odpowiedzi nie zdradza loginu administratora ani adresów klientów.
+HASLO_ZASTEPCZE = hasher.hash(secrets.token_urlsafe(32))
 router = APIRouter(prefix="/api/auth", tags=["auth"])
 logger = logging.getLogger(__name__)
 
@@ -245,19 +248,22 @@ async def _konto_portalu(database: Database, login: str, haslo: str) -> tuple[uu
     from nexus.models.portal import PortalUser
 
     adres = login.strip().lower()
-    if "@" not in adres:
+    user = None
+    if "@" in adres:
+        async with database.session() as session:
+            user = await session.scalar(select(PortalUser).where(PortalUser.email == adres))
+    zgodne = skrot_zgodny(user.password_hash if user is not None else HASLO_ZASTEPCZE, haslo)
+    if user is None or not user.active or not zgodne:
         return None
-    async with database.session() as session:
-        user = await session.scalar(select(PortalUser).where(PortalUser.email == adres))
-        if user is None or not user.active:
-            return None
-        try:
-            zgodne = hasher.verify(user.password_hash, haslo)
-        except (VerificationError, InvalidHashError):
-            return None
-        if not zgodne:
-            return None
-        return user.id, user.name or user.email
+    return user.id, user.name or user.email
+
+
+def skrot_zgodny(skrot: str, haslo: str) -> bool:
+    """Czy hasło pasuje do skrótu Argon2; uszkodzony skrót to brak zgodności, nie błąd."""
+    try:
+        return hasher.verify(skrot, haslo)
+    except (VerificationError, InvalidHashError):
+        return False
 
 
 def _ciasteczko_sesji(response: Response, settings, token: str, czas: timedelta) -> None:
@@ -304,10 +310,8 @@ async def login(payload: LoginRequest, request: Request, response: Response) -> 
     username_ok = secrets.compare_digest(
         payload.username.strip().lower(), stored.get(USERNAME_KEY, DEFAULT_USERNAME).lower()
     )
-    try:
-        password_ok = hasher.verify(password_hash, payload.password) if username_ok else False
-    except (VerificationError, InvalidHashError):
-        password_ok = False
+    skrot_admina = password_hash if username_ok else HASLO_ZASTEPCZE
+    password_ok = skrot_zgodny(skrot_admina, payload.password) and username_ok
     owner = ADMIN_OWNER
     nazwa = stored.get(USERNAME_KEY, DEFAULT_USERNAME)
     if not (username_ok and password_ok):
