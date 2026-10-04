@@ -268,7 +268,14 @@ if [ "$BEZ_BRAMKI" != "--bez-bramki" ]; then
   ( cd backend && "$UV" lock --check ) >>"$DZIENNIK" 2>&1
   OSV="$(command -v osv-scanner || echo /danaco/programy/bezpieczenstwo/osv-scanner)"
   if [ -x "$OSV" ]; then
-    "$OSV" scan source -L backend/uv.lock >>"$DZIENNIK" 2>&1
+    # Blokady Pythona i npm (interfejs, pulpit, rozszerzenie, Android). Wyjątek dla podatności bez
+    # wersji naprawionej stoi w osv-scanner.toml obok blokady, z terminem i powodem.
+    OPCJE_OSV=()
+    for blokada in backend/uv.lock frontend/package-lock.json desktop/package-lock.json \
+        extension/package-lock.json android/package-lock.json; do
+      if [ -f "$blokada" ]; then OPCJE_OSV+=(-L "$blokada"); fi
+    done
+    "$OSV" scan source "${OPCJE_OSV[@]}" >>"$DZIENNIK" 2>&1
   else
     powiedz "--- podatności zależności: pominięte (brak osv-scanner) ---"
   fi
