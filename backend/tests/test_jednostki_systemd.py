@@ -548,11 +548,16 @@ def test_oddzielony_przedsionek_nie_siega_katalogow_produkcji(tmp_path: Path) ->
     assert "WantedBy=danaco-nexus-przedsionek.service" in valkey.splitlines()
 
 
-def test_przed_przelaczeniem_postgres_ma_jeden_katalog_gniazd() -> None:
-    """Pusty GNIAZDA_WSPOLNE: jednostka PostgreSQL bez drugiego katalogu gniazd — jak dotąd."""
+def test_postgres_ma_katalog_gniazd_wspolnych_dla_sync() -> None:
+    """Serwer Sync Nexus One sięga bazy przez katalog gniazd wspólnych, nie przez grupę danaco-nexus.
+
+    Przedsionek zostaje na koncie i gniazdach produkcji (decyzja właściciela 04.10.2026).
+    """
     renderuj = _renderer()
     wartosci = renderuj.wczytaj_wartosci(WARTOSCI_NS341156)
-    assert wartosci["GNIAZDA_WSPOLNE"] == ""
+    assert wartosci["GNIAZDA_WSPOLNE"] == "/run/danaco-nexus-gniazda"
+    assert wartosci["PRZEDSIONEK_GNIAZDA"] == "/danaco/nexus/aplikacja/produkcja/dane/run"
     szablon = (SYSTEMD / "szablony" / "danaco-nexus-postgres.service.szablon").read_text(encoding="utf-8")
     jednostka = renderuj.renderuj(szablon, wartosci)
-    assert "danaco-nexus-gniazda" not in jednostka and jednostka.count("unix_socket_directories=") == 1
+    assert f"unix_socket_directories={PRODUKCJA}/dane/run,/run/danaco-nexus-gniazda" in jednostka
+    assert "ReadWritePaths=-/run/danaco-nexus-gniazda" in jednostka
