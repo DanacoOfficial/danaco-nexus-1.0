@@ -114,6 +114,9 @@ class Settings(BaseSettings):
     # w produkcja.env. Przedsionek dzieli z produkcją bazę, więc bez tego ta sama praca szłaby
     # dwa razy, z dwóch wersji kodu. Domyślnie wyłączone: brak wpisu to brak pętli.
     petle_produkcyjne: bool = False
+    # Serwer, którego plik wartości (``deploy/serwer/wartosci-<serwer>.env``) czytają kontrole —
+    # ta sama nazwa co NEXUS_SERWER w ``deploy/instalacja.sh``.
+    serwer: str = "ns341156"
     # Ile dni zostają dzienniki serwera MCP narzędzi (pliki dobowe ``mcp-RRRR-MM-DD.log``);
     # okres przechowywania dzienników aplikacji rozstrzyga D18 (propozycja: 30 dni jak brama).
     logi_mcp_dni: int = 30
