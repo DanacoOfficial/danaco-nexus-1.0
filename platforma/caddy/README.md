@@ -16,17 +16,13 @@ to źródło plików witryn.
 
 Caddy czyta je wprost z `/etc/danaco/caddy/` (`root:caddy`, `0640`): `przedsionek-haslo`
 (`import` w bloku `test.`), `chmura-sso-sekret` (`{file.…}` w bloku `cloud.`) i `chmura-sso-sekret-przedsionek`
-(`{file.…}` w trasie `/chmura/*` bloku `test.`; zakłada go `deploy/chmura/przedsionek.sh`, bez dowiązania
-w `/etc/danaco/`; brak pliku daje pusty nagłówek, czyli brak logowania jednokrotnego, a nie błąd wczytania). Ścieżki
-`/etc/danaco/<nazwa>` są tylko dowiązaniami do tych plików. Treści sekretów nie ma w repozytorium.
+(`{file.…}` w trasie `/chmura/*` bloku `test.`; zakłada go `deploy/chmura/przedsionek.sh`; brak pliku daje pusty
+nagłówek, czyli brak logowania jednokrotnego, a nie błąd wczytania). Treści sekretów nie ma w repozytorium.
 Brak pliku z `import` to błąd wczytania całej konfiguracji, więc plik musi istnieć przed wdrożeniem:
 `sudo test -f /etc/danaco/caddy/przedsionek-haslo && sudo test -f /etc/danaco/caddy/chmura-sso-sekret`.
-`deploy/instalacja.sh` i `deploy/serwer/ROTACJA-SEKRETOW.md` zapisują sekrety pod `/etc/danaco/<nazwa>`,
-więc dowiązania muszą istnieć (`sudo test -L /etc/danaco/chmura-sso-sekret && sudo test -L /etc/danaco/przedsionek-haslo`).
-Na nowym hoście `deploy/instalacja.sh` zakłada zwykły plik `/etc/danaco/chmura-sso-sekret`: potem
-`sudo install -d -o root -g caddy -m 0750 /etc/danaco/caddy`, przenieść oba pliki (`sudo mv /etc/danaco/<nazwa>
-/etc/danaco/caddy/`) i założyć dowiązania (`sudo ln -s /etc/danaco/caddy/<nazwa> /etc/danaco/<nazwa>`).
-Przy rotacji nie zastępuj dowiązania zwykłym plikiem (`install`, `mv`) – pisz wprost do `/etc/danaco/caddy/`.
+`deploy/instalacja.sh` zakłada katalog `/etc/danaco/caddy` (`root:caddy`, `0750`) i sekret SSO wprost w nim;
+zwykły plik z dawnego układu (`/etc/danaco/<nazwa>`) przenosi do `caddy/`. Dowiązań `/etc/danaco/<nazwa>` nie ma
+(usunięte 04.10.2026). Przy rotacji pisz wprost do `/etc/danaco/caddy/` (`deploy/serwer/ROTACJA-SEKRETOW.md`).
 
 ## Procedura wdrożenia
 
