@@ -175,9 +175,7 @@ class UstawieniaPlatnosci(BaseSettings):
         """Czy sprzedaż chodzi na kluczu **testowym** Stripe.
 
         Klucz testowy (``sk_test_…``) nie przyjmuje prawdziwych pieniędzy: obsługuje karty
-        próbne i służy do sprawdzenia przebiegu zakupu. Rozróżnienie ma znaczenie poza samą
-        bramką płatności — np. diagnostyka pyta o licencje narzędzi wyłącznie wtedy, gdy
-        produkt jest naprawdę sprzedawany, a nie gdy testerzy klikają zakupy próbne.
+        próbne i służy do sprawdzenia przebiegu zakupu.
         """
         return self.klucz.startswith(("sk_test_", "rk_test_"))
 
