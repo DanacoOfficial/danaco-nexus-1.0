@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import ipaddress
 import json
 import os
 import socket
@@ -146,6 +147,24 @@ def test_is_public_ip() -> None:
     assert web.is_public_ip("2a00:1450:4001:82a::200e")
     for address in ("127.0.0.1", "10.0.0.1", "::1", "fe80::1", "224.0.0.1", "::ffff:10.0.0.1", "nie-ip"):
         assert not web.is_public_ip(address)
+
+
+def test_check_url_blocks_public_address_of_the_server_itself(monkeypatch: pytest.MonkeyPatch) -> None:
+    # Publiczny adres samego serwera jest tak samo poza zasięgiem jak w pośredniku piaskownicy.
+    from nexus.agent import posrednik_sieci
+
+    monkeypatch.setattr(
+        posrednik_sieci, "adresy_wlasne", lambda: (ipaddress.ip_network(f"{PUBLIC_IP}/32"),)
+    )
+    with pytest.raises(BlockedAddressError, match="sam serwer"):
+        check_url("https://serwer.example.com/", fake_resolver({"serwer.example.com": [PUBLIC_IP]}))
+    backend = web._SafeBackend(fake_resolver({"example.com": [f"::ffff:{PUBLIC_IP}"]}))
+    with pytest.raises(BlockedAddressError):
+        backend.connect_tcp("example.com", 443, timeout=1)
+    szesc_do_czterech = ipaddress.IPv6Address((0x2002 << 112) | (int(ipaddress.IPv4Address(PUBLIC_IP)) << 80))
+    with pytest.raises(BlockedAddressError, match="sam serwer"):
+        check_url(f"http://[{szesc_do_czterech}]/")
+    assert check_url("https://inny.example.com/", fake_resolver({"inny.example.com": ["8.8.8.8"]}))
 
 
 # --- Pobieranie stron -----------------------------------------------------------------------------

@@ -21,6 +21,8 @@ from urllib.parse import parse_qs, urljoin, urlsplit
 import httpcore
 import httpx
 
+from nexus.agent import posrednik_sieci
+
 USER_AGENT = "Mozilla/5.0 (compatible; DanacoNexus/0.1; +https://danaco-nexus.pl)"
 ACCEPT = "text/html,application/xhtml+xml,application/pdf;q=0.9,text/plain;q=0.8,*/*;q=0.5"
 MAX_REDIRECTS = 5
@@ -49,19 +51,31 @@ def system_resolve(host: str, port: int) -> list[str]:
     return list(dict.fromkeys(str(info[4][0]) for info in infos))
 
 
-def is_public_ip(value: str) -> bool:
-    """Czy adres IP jest publiczny (nie prywatny, lokalny, zarezerwowany ani grupowy)."""
+def _ip(value: str) -> ipaddress.IPv4Address | ipaddress.IPv6Address | None:
+    """Adres IP z napisu; adres IPv4 zapisany w IPv6 (mapowany, 6to4, NAT64) jako IPv4."""
     try:
         address = ipaddress.ip_address(value.split("%", 1)[0])
     except ValueError:
-        return False
+        return None
     if isinstance(address, ipaddress.IPv6Address):
         mapped = address.ipv4_mapped or address.sixtofour
         if mapped is not None:
-            address = mapped
-        elif address in ipaddress.ip_network("64:ff9b::/96"):
-            address = ipaddress.IPv4Address(int(address) & 0xFFFFFFFF)
-    return address.is_global and not address.is_multicast
+            return mapped
+        if address in ipaddress.ip_network("64:ff9b::/96"):
+            return ipaddress.IPv4Address(int(address) & 0xFFFFFFFF)
+    return address
+
+
+def is_public_ip(value: str) -> bool:
+    """Czy adres IP jest publiczny (nie prywatny, lokalny, zarezerwowany ani grupowy)."""
+    address = _ip(value)
+    return address is not None and address.is_global and not address.is_multicast
+
+
+def is_server_address(value: str) -> bool:
+    """Czy adres należy do samego serwera — te same sieci, których nie przepuszcza pośrednik piaskownicy."""
+    address = _ip(value)
+    return address is not None and any(address in siec for siec in posrednik_sieci.adresy_wlasne())
 
 
 def _public_addresses(host: str, port: int, resolve: Resolver) -> list[str]:
@@ -78,10 +92,11 @@ def _public_addresses(host: str, port: int, resolve: Resolver) -> list[str]:
         addresses = resolve(host, port)
     if not addresses:
         raise FetchError(f"Nie można odnaleźć serwera {host}.")
-    blocked = [address for address in addresses if not is_public_ip(address)]
+    blocked = [address for address in addresses if not is_public_ip(address) or is_server_address(address)]
     if blocked:
         raise BlockedAddressError(
-            f"Adres {host} wskazuje sieć prywatną lub lokalną ({blocked[0]}) – pobieranie zablokowane."
+            f"Adres {host} wskazuje sieć prywatną, lokalną albo sam serwer ({blocked[0]}) – "
+            "pobieranie zablokowane."
         )
     return addresses
 
