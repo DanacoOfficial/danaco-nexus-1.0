@@ -1095,6 +1095,51 @@ def test_nieudane_usuniecie_danych_zostawia_konto_w_calosci(
     assert client.get("/api/konto").json()["wlasne_konto"] is True
 
 
+def test_usuniecie_konta_najpierw_zatrzymuje_trwajace_zadanie(
+    client: TestClient, settings: Settings, nadawca: NadawcaTestowy, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Trwający przebieg dostaje polecenie zatrzymania; dopóki trwa, konto i jego dane zostają (409)."""
+    import uuid
+
+    from nexus import usuwanie_konta
+    from nexus.db import Conversation, Run
+
+    konto = uuid.UUID(zarejestruj(client)["id"])
+    monkeypatch.setattr(usuwanie_konta, "ZATRZYMANIE_PRZED_USUNIECIEM_S", 0.3, raising=False)
+
+    async def trwajace_zadanie() -> uuid.UUID:
+        database = Database(settings.database_url)
+        async with database.session() as session:
+            rozmowa = Conversation(owner_id=konto, title="Raport")
+            session.add(rozmowa)
+            await session.flush()
+            przebieg = Run(conversation_id=rozmowa.id, status="running")
+            session.add(przebieg)
+            await session.flush()
+            identyfikator = przebieg.id
+        await database.close()
+        return identyfikator
+
+    async def stan(identyfikator: uuid.UUID) -> tuple[str, bool] | None:
+        database = Database(settings.database_url)
+        async with database.session() as session:
+            przebieg = await session.get(Run, identyfikator)
+            wynik = (przebieg.status, przebieg.cancel_requested) if przebieg else None
+        await database.close()
+        return wynik
+
+    przebieg = asyncio.run(trwajace_zadanie())
+    usuniecie = client.post(
+        "/api/portal/konto/usuniecie",
+        json={"password": HASLO_KLIENTA, "confirmation": "USUWAM"},
+        headers=HEADERS,
+    )
+
+    assert usuniecie.status_code == 409, usuniecie.text
+    assert asyncio.run(stan(przebieg)) == ("running", True)
+    assert client.get("/api/portal/konto/ja").status_code == 200
+
+
 def test_konto_i_administrator_to_osobne_sesje(client: TestClient, settings: Settings) -> None:
     zaloguj_administratora(client, settings)
     assert client.get("/api/portal/konto/ja").status_code == 401
