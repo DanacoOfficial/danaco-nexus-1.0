@@ -1,7 +1,7 @@
 # CAA i egzekwowanie DMARC oraz MTA-STS (Z58), domena nexus.mail.pl (Z59)
 
 Rekordy są gotowe w `deploy/dns/danaco-nexus.pl.json` (etapy `z58a`, `z58b`, `z58c`); zmiany w DNS robi Operator
-skryptem `deploy/dns/ustaw-dns.py` — każdy krok najpierw z `--sprawdz`. Poświadczenia OVH: `/etc/danaco/ovh.env`.
+skryptem `deploy/dns/ustaw-dns.py` — każdy krok najpierw z `--sprawdz`. Poświadczenia OVH: `/danaco/uzytkownik/admin/.sekrety/ovh.env`.
 
 ## Stan 29.09.2026 (dig @1.1.1.1)
 
