@@ -20,7 +20,7 @@ from sqlalchemy import delete, exists, select
 
 from nexus.config import Settings
 from nexus.db import Conversation, Database, Run, StoredFile, utcnow
-from nexus.storage import FileStorage
+from nexus.storage import FileStorage, katalog_miniatur
 
 logger = logging.getLogger("nexus.incognito")
 
@@ -108,7 +108,7 @@ async def usun_rozmowe(settings: Settings, database: Database, conversation_id: 
             await session.rollback()
             return False
         await session.commit()
-    magazyn = FileStorage(settings.files_dir)
+    magazyn = FileStorage(settings.files_dir, katalog_miniatur(settings.cache_dir))
     for plik in pliki:
         magazyn.delete(plik)
     await asyncio.to_thread(usun_zapis_sesji_cli, settings, rozmowa.claude_session_id)

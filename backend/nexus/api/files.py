@@ -28,7 +28,7 @@ from nexus.db import ADMIN_OWNER, Conversation, Database, StoredFile
 from nexus.lejek.zdarzenia import zapisz_zdarzenie
 from nexus.platnosci.uprawnienia import komunikat_braku_miejsca, limity_uzytkownika, opis_przestrzeni
 from nexus.skrzynki.model import STAN_USUWANA, Skrzynka
-from nexus.storage import FileStorage, guess_mime, safe_filename
+from nexus.storage import FileStorage, guess_mime, katalog_miniatur, safe_filename
 from nexus.tools.common import open_image
 
 router = APIRouter(prefix="/api/files", tags=["files"], dependencies=[Depends(require_session)])
@@ -447,7 +447,7 @@ async def zapisz_tresc(
                 nowy_sha = aktualny.sha256
     finally:
         tymczasowa.unlink(missing_ok=True)
-    (settings.cache_dir / "thumbnails" / f"{file_id.hex}.jpg").unlink(missing_ok=True)
+    (katalog_miniatur(settings.cache_dir) / f"{file_id.hex}.jpg").unlink(missing_ok=True)
     return JSONResponse(
         {"sha256": nowy_sha, "rozmiar": rozmiar},
         headers={"ETag": f'"{nowy_sha}"', "Cache-Control": "no-store"},
@@ -526,7 +526,7 @@ async def thumbnail(
         return Response(status_code=status.HTTP_304_NOT_MODIFIED, headers=_naglowki_wersji(znacznik))
     settings = request.app.state.settings
     storage: FileStorage = request.app.state.storage
-    cached = settings.cache_dir / "thumbnails" / f"{record.id.hex}.jpg"
+    cached = katalog_miniatur(settings.cache_dir) / f"{record.id.hex}.jpg"
     data = (
         cached.read_bytes()
         if cached.is_file()

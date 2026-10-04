@@ -60,7 +60,7 @@ from nexus.models.ustawienia import UstawieniaKonta
 from nexus.oidc import chmura as oidc_chmura
 from nexus.oidc import serwis as oidc
 from nexus.platnosci.model import STATUSY_UPRAWNIAJACE, Subskrypcja
-from nexus.storage import FileStorage
+from nexus.storage import FileStorage, katalog_miniatur
 
 logger = logging.getLogger(__name__)
 
@@ -150,7 +150,7 @@ async def usun_dane_konta(
             subskrypcje=subskrypcje.rowcount or 0,
         )
 
-    magazyn = FileStorage(settings.files_dir)
+    magazyn = FileStorage(settings.files_dir, katalog_miniatur(settings.cache_dir))
     for rekord in pliki_na_dysku:
         try:
             magazyn.delete(rekord)
@@ -272,6 +272,25 @@ async def _usun_chmure(
         odpowiedz = await http.request("DELETE", adres)
     if odpowiedz.status_code not in (204, 404):
         raise RuntimeError(f"folder chmury konta został ({odpowiedz.status_code})")
+
+
+async def usun_osierocone_miniatury(settings: Settings, database: Database) -> int:
+    """Kasuje miniatury plików, których nie ma już w bazie; zwraca ich liczbę.
+
+    Zostały po usunięciach sprzed kasowania miniatur razem z plikiem albo powstały w trakcie
+    usuwania pliku. Spis katalogu idzie przed zapytaniem do bazy: miniatura pliku dodanego
+    w międzyczasie nie trafia do spisu, więc nie zniknie.
+    """
+    katalog = katalog_miniatur(settings.cache_dir)
+    miniatury = {sciezka.stem: sciezka for sciezka in katalog.glob("*.jpg")}
+    if not miniatury:
+        return 0
+    async with database.session() as session:
+        pliki = {identyfikator.hex for identyfikator in (await session.scalars(select(StoredFile.id))).all()}
+    osierocone = [sciezka for nazwa, sciezka in miniatury.items() if nazwa not in pliki]
+    for sciezka in osierocone:
+        sciezka.unlink(missing_ok=True)
+    return len(osierocone)
 
 
 #: Jak długo zostaje historia zatwierdzonych i odrzuconych działań (szkiców maili, usunięć).
