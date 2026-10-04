@@ -55,6 +55,7 @@ RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK
 # ponad limit ginie samo (jądro wybiera największy proces), a API i strumienie innych sesji zostają.
 MemoryHigh=6G
 MemoryMax=8G
+TasksMax=4096
 OOMPolicy=continue
 ReadWritePaths=@PRODUKCJA_DANE@
 @?PRODUKCJA_LOGI@ReadWritePaths=@PRODUKCJA_LOGI@
