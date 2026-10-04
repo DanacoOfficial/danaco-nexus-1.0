@@ -160,6 +160,11 @@ danaco-nexus.pl {
 test.danaco-nexus.pl {
 	import danaco-nexus-naglowki
 	header X-Robots-Tag "noindex, nofollow, noarchive"
+	# Odpowiedź 401 basic_auth (i każdy inny błąd) Caddy wysyła z pominięciem odroczonych nagłówków
+	# witryny — bez tej trasy pierwsza wizyta nie dostawała HSTS, a nagłówek Server zostawał.
+	handle_errors {
+		import danaco-nexus-naglowki
+	}
 	respond /robots.txt 200 {
 		body <<ROBOTS
 			User-agent: *
