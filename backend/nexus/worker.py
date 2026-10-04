@@ -117,12 +117,18 @@ RETURNING id
 CLAIM_SQL = text(_CLAIM_TEMPLATE.format(now="now()", lock="FOR UPDATE SKIP LOCKED"))
 # SQLite (testy, rozwój) nie zna blokad wierszy – zapisy i tak są szeregowane przez bazę.
 CLAIM_SQL_SQLITE = text(_CLAIM_TEMPLATE.format(now="CURRENT_TIMESTAMP", lock=""))
+#: Blokada doradcza PostgreSQL szeregująca pobieranie zadań (obok ``db.SCHEMA_LOCK_ID``).
+KOLEJKA_LOCK_ID = 7_314_227
 
 
 async def claim_next(database: Database, worker_id: str) -> uuid.UUID | None:
     """Pobiera najstarsze oczekujące zadanie (lub ``None``)."""
     sqlite = database.engine.dialect.name == "sqlite"
     async with database.session() as session:
+        if not sqlite:
+            # Warunek „rozmowa bez trwającego przebiegu” widzi tylko zatwierdzone zmiany: bez
+            # blokady dwa procesy robocze podjęłyby naraz dwa zadania tej samej rozmowy.
+            await session.execute(text("SELECT pg_advisory_xact_lock(:id)"), {"id": KOLEJKA_LOCK_ID})
         value = await session.scalar(CLAIM_SQL_SQLITE if sqlite else CLAIM_SQL, {"worker": worker_id})
     if value is None or isinstance(value, uuid.UUID):
         return value

@@ -67,6 +67,24 @@ async def test_queue_respects_order_and_conversation_exclusivity(database: Datab
     assert await claim_next(database, "w1") == first_runs[1]
 
 
+async def test_rownolegle_procesy_nie_podejmuja_dwoch_zadan_jednej_rozmowy(database: Database) -> None:
+    # Każda rozmowa ma dwa zadania w kolejce: drugie wolno podjąć dopiero po zakończeniu pierwszego,
+    # także gdy po zadania sięga naraz kilka procesów roboczych.
+    for _ in range(20):
+        await add_conversation(database, 2)
+    await asyncio.gather(*(claim_next(database, f"w{i}") for i in range(40)))
+    async with database.session() as session:
+        podwojne = (
+            await session.execute(
+                text(
+                    "SELECT conversation_id FROM runs WHERE status = 'running' "
+                    "GROUP BY conversation_id HAVING count(*) > 1"
+                )
+            )
+        ).all()
+    assert podwojne == []
+
+
 async def test_concurrent_workers_never_claim_the_same_run(database: Database) -> None:
     for _ in range(10):
         await add_conversation(database, 1)
