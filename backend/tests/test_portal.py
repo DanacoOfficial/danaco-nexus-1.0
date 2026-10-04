@@ -1072,6 +1072,29 @@ def test_usuniecie_konta_kasuje_dane_i_konczy_sesje(
     assert zarejestruj(client)["email"] == "klient@example.com"
 
 
+def test_nieudane_usuniecie_danych_zostawia_konto_w_calosci(
+    client: TestClient, nadawca: NadawcaTestowy, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Błąd w transakcji usuwania nie może zostawić sesji i danych konta, którego już nie ma."""
+    from nexus import usuwanie_konta
+
+    zarejestruj(client)
+
+    async def awaria(*_: object) -> None:
+        raise RuntimeError("zerwane połączenie z bazą")
+
+    monkeypatch.setattr(usuwanie_konta.oidc, "usun_konto", awaria)
+    with pytest.raises(RuntimeError):
+        client.post(
+            "/api/portal/konto/usuniecie",
+            json={"password": HASLO_KLIENTA, "confirmation": "USUWAM"},
+            headers=HEADERS,
+        )
+
+    assert client.get("/api/portal/konto/ja").status_code == 200, "konto zostaje, gdy jego dane zostały"
+    assert client.get("/api/konto").json()["wlasne_konto"] is True
+
+
 def test_konto_i_administrator_to_osobne_sesje(client: TestClient, settings: Settings) -> None:
     zaloguj_administratora(client, settings)
     assert client.get("/api/portal/konto/ja").status_code == 401

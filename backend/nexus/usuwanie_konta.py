@@ -78,12 +78,14 @@ async def usun_dane_konta(
     database: Database,
     owner: uuid.UUID,
     transport: httpx.AsyncBaseTransport | None = None,
+    z_kontem: bool = False,
 ) -> dict[str, int]:
     """Usuwa wszystkie dane konta poza rozliczeniowymi; zwraca liczby usuniętych pozycji.
 
-    Baza jest czyszczona w jednej transakcji. Pliki na dysku, indeks wektorowy, strony,
-    projekty, poczta i chmura — po niej; błąd któregoś z tych kroków trafia do dziennika
-    i nie cofa pozostałych, bo konto i tak przestało istnieć.
+    Baza jest czyszczona w jednej transakcji — z ``z_kontem`` razem z rekordem konta portalu,
+    więc nieudane usuwanie nie zostawia sesji i kluczy konta, którego już nie ma. Pliki na dysku,
+    indeks wektorowy, strony, projekty, poczta i chmura — po niej; błąd któregoś z tych kroków
+    trafia do dziennika i nie cofa pozostałych, bo konto i tak przestało istnieć.
     """
     if owner == ADMIN_OWNER:
         raise UsuniecieNiedozwolone("Danych właściciela instalacji nie usuwa się z poziomu konta.")
@@ -143,6 +145,13 @@ async def usun_dane_konta(
         subskrypcje = await session.execute(
             delete(Subskrypcja).where(Subskrypcja.uzytkownik == str(owner), *BEZ_STRIPE)
         )
+        if z_kontem:
+            from nexus.models.portal import PortalUser
+            from nexus.portal.konta import usun_konto
+
+            rekord = await session.get(PortalUser, owner)
+            if rekord is not None:
+                await usun_konto(session, rekord)
         wynik.update(
             rozmowy=len(rozmowy),
             pliki=len(pliki_na_dysku),
@@ -406,9 +415,6 @@ async def usun_wygasle_konta_probne(settings: Settings, database: Database) -> i
     razem z nim. Usuwane jest wyłącznie konto z planem próbnym i adresem technicznym gościa —
     i nie to, które ma klienta Stripe albo subskrypcję uprawniającą (zostaje, wpis w dzienniku).
     """
-    from nexus.models.portal import PortalUser
-    from nexus.portal.konta import usun_konto
-
     konta = await _wygasle_konta_probne(database)
     z_oplata = await z_platnoscia(database, [konto.id for konto in konta])
     if z_oplata:
@@ -429,11 +435,7 @@ async def usun_wygasle_konta_probne(settings: Settings, database: Database) -> i
             )
         if aktywna is not None:
             continue
-        await usun_dane_konta(settings, database, konto.id)
-        async with database.session() as session:
-            rekord = await session.get(PortalUser, konto.id)
-            if rekord is not None:
-                await usun_konto(session, rekord)
+        await usun_dane_konta(settings, database, konto.id, z_kontem=True)
         usuniete += 1
     if usuniete:
         logger.info("Usunięto %d wygasłych kont próbnych.", usuniete)
