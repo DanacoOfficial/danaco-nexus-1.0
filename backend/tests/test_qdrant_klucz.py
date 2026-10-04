@@ -238,11 +238,17 @@ def _zapisz_klucz(
     )
 
 
+def _srodowiska_etapow(*katalogi: Path) -> None:
+    for katalog in katalogi:
+        katalog.mkdir()
+        (katalog / "nexus.env").write_text("NEXUS_QDRANT_URL=http://127.0.0.1:6335\n", encoding="utf-8")
+        (katalog / "nexus.env").chmod(0o600)
+
+
 def test_zapis_klucza_zaklada_pliki_aplikacji_uslugi_i_przedsionka(tmp_path: Path) -> None:
     """Jeden losowy klucz w trzech plikach 600; drugi przebieg nic nie zmienia, --nowy wymienia wszędzie."""
     produkcja, przedsionek = tmp_path / "produkcja", tmp_path / "przedsionek"
-    produkcja.mkdir()
-    przedsionek.mkdir()
+    _srodowiska_etapow(produkcja, przedsionek)
     pliki = (produkcja / "qdrant-api-key", produkcja / "qdrant.env", przedsionek / "qdrant-api-key")
 
     wynik = _zapisz_klucz(produkcja, przedsionek)
@@ -253,11 +259,19 @@ def test_zapis_klucza_zaklada_pliki_aplikacji_uslugi_i_przedsionka(tmp_path: Pat
     assert pliki[2].read_text(encoding="utf-8").strip() == klucz
     assert all(stat.S_IMODE(p.stat().st_mode) == 0o600 for p in pliki)
     assert klucz not in wynik.stdout + wynik.stderr
+    # Aplikacja etapu czyta klucz z NEXUS_QDRANT_API_KEY_FILE — bez niej po restarcie Qdranta dostałaby 401.
+    for etap in (produkcja, przedsionek):
+        srodowisko = (etap / "nexus.env").read_text(encoding="utf-8")
+        assert srodowisko == (
+            f"NEXUS_QDRANT_URL=http://127.0.0.1:6335\nNEXUS_QDRANT_API_KEY_FILE={etap / 'qdrant-api-key'}\n"
+        )
+        assert stat.S_IMODE((etap / "nexus.env").stat().st_mode) == 0o600
     assert not list(tmp_path.rglob("*.nowy"))
 
     ponownie = _zapisz_klucz(produkcja, przedsionek)
     assert ponownie.returncode == 0 and "bez zmian" in ponownie.stdout
     assert pliki[0].read_text(encoding="utf-8").strip() == klucz
+    assert (produkcja / "nexus.env").read_text(encoding="utf-8").count("NEXUS_QDRANT_API_KEY_FILE=") == 1
 
     wymiana = _zapisz_klucz(produkcja, przedsionek, "--nowy")
     assert wymiana.returncode == 0, wymiana.stderr
@@ -265,6 +279,58 @@ def test_zapis_klucza_zaklada_pliki_aplikacji_uslugi_i_przedsionka(tmp_path: Pat
     assert nowy != klucz
     assert pliki[1].read_text(encoding="utf-8") == f"QDRANT__SERVICE__API_KEY={nowy}\n"
     assert pliki[2].read_text(encoding="utf-8").strip() == nowy
+
+
+def test_istniejacy_klucz_bez_zmiennej_w_srodowisku_dostaje_zmienna(tmp_path: Path) -> None:
+    """Stan produkcji 03.10.2026: klucz założony wcześniej, a nexus.env bez NEXUS_QDRANT_API_KEY_FILE."""
+    produkcja = tmp_path / "produkcja"
+    _srodowiska_etapow(produkcja)
+    (produkcja / "nexus.env").write_text(
+        "NEXUS_QDRANT_API_KEY_FILE=/stara/sciezka\nINNA=1\n", encoding="utf-8"
+    )
+    (produkcja / "qdrant-api-key").write_text("a" * 64 + "\n", encoding="utf-8")
+    (produkcja / "qdrant.env").write_text("QDRANT__SERVICE__API_KEY=" + "a" * 64 + "\n", encoding="utf-8")
+    wynik = subprocess.run(
+        ["bash", str(SKRYPT_KLUCZA)],
+        env={
+            "PATH": os.environ["PATH"],
+            "NEXUS_USLUGA_UZYTKOWNIK": getpass.getuser(),
+            "NEXUS_KONFIGURACJA": str(produkcja),
+            "NEXUS_PRZEDSIONEK_KONFIGURACJA": "",
+        },
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert wynik.returncode == 0 and "bez zmian" in wynik.stdout, wynik.stderr
+    assert (produkcja / "nexus.env").read_text(encoding="utf-8") == (
+        f"INNA=1\nNEXUS_QDRANT_API_KEY_FILE={produkcja / 'qdrant-api-key'}\n"
+    )
+
+
+def test_zapis_klucza_bez_pliku_srodowiska_niczego_nie_zaklada(tmp_path: Path) -> None:
+    produkcja, przedsionek = tmp_path / "produkcja", tmp_path / "przedsionek"
+    produkcja.mkdir()
+    przedsionek.mkdir()
+    wynik = _zapisz_klucz(produkcja, przedsionek)
+    assert wynik.returncode == 1 and "Brak pliku środowiska etapu" in wynik.stderr
+    assert list(produkcja.iterdir()) == [] and list(przedsionek.iterdir()) == []
+
+
+def test_diagnostyka_qdranta_bez_klucza_na_etapie_serwera_to_blad(tmp_path: Path) -> None:
+    """Qdrant produkcji bez klucza (audyt 03.10.2026): każdy proces serwera ma dostęp do bazy wiedzy."""
+    serwer = _AtrapaQdranta(wymaga_klucza=False)
+    threading.Thread(target=serwer.serve_forever, daemon=True).start()
+    try:
+        etap = doctor.check_qdrant(
+            Settings(qdrant_url=serwer.adres, data_dir=tmp_path / "aplikacja" / "produkcja" / "dane")
+        )
+        rozwojowy = doctor.check_qdrant(Settings(qdrant_url=serwer.adres, data_dir=tmp_path / "data"))
+    finally:
+        serwer.shutdown()
+        serwer.server_close()
+    assert not etap.ok and "bez klucza" in etap.detail, etap.detail
+    assert rozwojowy.ok, rozwojowy.detail
 
 
 def test_zapis_klucza_tylko_z_konta_uslug(tmp_path: Path) -> None:
@@ -377,7 +443,7 @@ def test_token_przedsionka_to_jwt_z_dostepem_tylko_do_jego_kolekcji(tmp_path: Pa
 def test_wymiana_klucza_nie_nadpisuje_tokenu_przedsionka(tmp_path: Path) -> None:
     """Po Z30 przedsionek ma JWT — skrypt klucza go nie rusza i każe wystawić token na nowo."""
     produkcja, przedsionek = tmp_path / "produkcja", tmp_path / "przedsionek"
-    produkcja.mkdir()
+    _srodowiska_etapow(produkcja)
     przedsionek.mkdir()
     token = "eyJhbGciOiJIUzI1NiJ9.eyJhY2Nlc3MiOltdfQ.podpis-testowy"
     (przedsionek / "qdrant-api-key").write_text(token + "\n", encoding="utf-8")

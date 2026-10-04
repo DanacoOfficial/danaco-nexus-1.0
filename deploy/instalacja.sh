@@ -370,6 +370,15 @@ krok "Konfiguracja usług pomocniczych ($KONFIGURACJA_USLUG)"
 zainstaluj_konfiguracje_uslug
 zainstaluj_sso_chmury
 
+krok "Klucz API Qdranta"
+# Plik wartości z QDRANT_KLUCZ_API daje jednostkę Qdranta z EnvironmentFile=qdrant.env bez „-”: bez klucza
+# usługa nie wstanie. Skrypt zakłada klucz tylko wtedy, gdy go nie ma, i wpisuje NEXUS_QDRANT_API_KEY_FILE
+# do plików środowiska etapów; działające usługi biorą klucz po restarcie w jednym oknie (opis w skrypcie).
+if [ -n "$(wartosc_serwera QDRANT_KLUCZ_API)" ]; then
+    sudo -u "$USLUGA_UZYTKOWNIK" env NEXUS_USLUGA_UZYTKOWNIK="$USLUGA_UZYTKOWNIK" \
+        NEXUS_KONFIGURACJA="$KONFIGURACJA_USLUG" "$PROJEKT/deploy/zapisz-klucz-qdrant.sh"
+fi
+
 krok "Usługi systemd"
 zainstaluj_jednostki
 sudo systemctl daemon-reload
