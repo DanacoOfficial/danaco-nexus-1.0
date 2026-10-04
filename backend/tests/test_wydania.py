@@ -151,6 +151,7 @@ def _srodowisko(tmp_path: Path, aplikacja: Path | None, **dodatkowe: str) -> dic
         env.pop(zmienna, None)
     env["NEXUS_DYM_KONTO"] = str(tmp_path / "brak-konta-testowego.env")
     env["NEXUS_CADDY_WITRYNY"] = str(tmp_path / "brama-atrapa")
+    env["NEXUS_JEDNOSTKI_SYSTEMD"] = str(tmp_path / "jednostki-atrapa")
     if aplikacja is not None:
         env["NEXUS_APLIKACJA_DIR"] = str(aplikacja)
     env.update(dodatkowe)
@@ -735,6 +736,40 @@ def test_promocja_origin_main_obserwacja_brama_indeksy_dym_i_cofniecie(repo: Pat
     assert "sendmail -t" in wywolania and f"wydanie {zepsuta} cofnięte do {obserwowana}" in wywolania
     assert f"wydanie-{zepsuta}" not in _git(repo, env, "tag", "-l", "wydanie-*")
     assert "sudo" not in wywolania
+
+
+def _renderer_atrapa(wersja: Path, kod: int) -> None:
+    """Renderer jednostek w wersji: wynik --sprawdz z różnicą (kod 1) albo bez (kod 0)."""
+    (wersja / "deploy" / "systemd").mkdir(parents=True)
+    (wersja / "deploy" / "serwer").mkdir(parents=True)
+    (wersja / "deploy" / "serwer" / "wartosci-ns341156.env").write_text(
+        "NEXUS_UZYTKOWNIK=x\n", encoding="utf-8"
+    )
+    roznica = "print('RÓŻNICA  danaco-nexus-worker.service')\n" if kod else ""
+    (wersja / "deploy" / "systemd" / "renderuj.py").write_text(
+        f"import sys\nprint('OK       danaco-nexus-api.service')\n{roznica}sys.exit({kod})\n",
+        encoding="utf-8",
+    )
+
+
+def test_promocja_porownuje_jednostki_systemd_z_szablonami_wersji(repo: Path, tmp_path: Path) -> None:
+    """Jednostki z 28.09 bez limitów Z51 stały na serwerze, a wydania tego nie widziały (audyt 03.10.2026)."""
+    aplikacja = _aplikacja(tmp_path, Z[:2])
+    env = _srodowisko(tmp_path, aplikacja)
+    biezaca = aplikacja / "produkcja" / "biezaca"
+    _renderer_atrapa(aplikacja / "wersje" / Z[0], kod=1)
+    _renderer_atrapa(aplikacja / "wersje" / Z[1], kod=0)
+
+    wynik = _uruchom(repo, env, "wypchnij.sh", "przedsionek", Z[0])
+    assert "UWAGA: jednostki systemd" in wynik.stderr and "danaco-nexus-worker.service" in wynik.stderr
+    wynik = _uruchom(repo, env, "wypchnij.sh", "produkcja", "--pilne")
+    assert _cel(biezaca) == Z[0] and "UWAGA: jednostki systemd" in wynik.stderr
+    dziennik = (repo / ".logs" / "promocje.log").read_text(encoding="utf-8")
+    assert "RÓŻNICA  danaco-nexus-worker.service" in dziennik
+
+    _uruchom(repo, env, "wypchnij.sh", "przedsionek", Z[1])
+    wynik = _uruchom(repo, env, "wypchnij.sh", "produkcja", "--pilne")
+    assert _cel(biezaca) == Z[1] and "jednostki systemd: zgodne z szablonami" in wynik.stderr
 
 
 def test_produkcja_odmawia_wersji_z_niesprawdzonym_jezykiem(repo: Path, tmp_path: Path) -> None:

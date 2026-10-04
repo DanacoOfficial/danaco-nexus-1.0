@@ -16,6 +16,7 @@
 #   - na produkcję przyjmuje tylko commit z origin/main (git merge-base --is-ancestor),
 #     a przy NEXUS_MIN_OBSERWACJA_MIN > 0 — dopiero po tylu minutach w przedsionku; oba warunki
 #     omija --pilne, zapisane w dzienniku promocji (decyzja D26);
+#   - ostrzega, gdy jednostki systemd serwera różnią się od szablonów wersji (renderuj.py --sprawdz);
 #   - ostrzega, gdy konfiguracja bramy w wydaniu (deploy/caddy) różni się od /etc/caddy/witryny;
 #   - przed przełączeniem produkcji uzgadnia indeksy schematu kodem nowej wersji
 #     (nexus-cli schemat --indeksy; NEXUS_WYDANIE_INDEKSY=0 pomija);
@@ -100,8 +101,9 @@ sprawdz_pule_kont() {
 # Etap to dwie jednostki: API i proces roboczy. Obie biorą kod z tego samego wydania,
 # więc obie muszą wstać na nowe — inaczej agent zostałby na poprzednim kodzie.
 przeladuj() {
-  # Jednostki systemd są dowiązaniami do plików w repozytorium, więc mogły się zmienić
-  # razem z kodem; bez przeładowania systemd trzymałby się poprzedniej wersji opisu.
+  # Jednostki systemd to kopie wyrenderowanych szablonów (deploy/instalacja.sh), a nie dowiązania:
+  # wydanie ich nie zmienia. Przeładowanie łapie pliki wgrane od ostatniego wydania, a rozjazd
+  # z szablonami wersji zgłasza porownaj_jednostki przed przełączeniem.
   systemctl daemon-reload 2>/dev/null || sudo systemctl daemon-reload
   for jednostka in "$@"; do
     # Instalacja bez przedsionka nie ma jego jednostek — brak jednostki nie jest błędem
@@ -212,6 +214,27 @@ if [ "$UKLAD" = aplikacja ]; then
       exit 1
     fi
     mow "obserwacja w przedsionku: $minelo min (minimum $MIN_OBSERWACJI)"
+  }
+
+  # Jednostki systemd serwera wobec szablonów wersji (renderuj.py --sprawdz). Wydanie ich nie instaluje,
+  # więc limity, utwardzenie i zależności z repozytorium nie działają, dopóki nie wgra ich instalacja
+  # (audyt 03.10.2026: procesy robocze bez limitów Z51 na jednostkach z 28.09). Szczegóły różnic idą do
+  # dziennika promocji; NEXUS_JEDNOSTKI_SYSTEMD wskazuje inny katalog jednostek (testy).
+  porownaj_jednostki() {
+    local katalog="${NEXUS_JEDNOSTKI_SYSTEMD:-/etc/systemd/system}" wynik rozne
+    local renderer="$WERSJE/$1/deploy/systemd/renderuj.py"
+    local wartosci="$WERSJE/$1/deploy/serwer/wartosci-${NEXUS_SERWER:-ns341156}.env"
+    if [ ! -f "$renderer" ] || [ ! -f "$wartosci" ]; then
+      mow "jednostki systemd: wersja $1 nie ma renderera albo pliku wartości — porównanie pominięte"
+      return 0
+    fi
+    if wynik="$(python3 "$renderer" --wartosci "$wartosci" --do "$katalog" --sprawdz 2>&1)"; then
+      mow "jednostki systemd: zgodne z szablonami wersji $1"
+      return 0
+    fi
+    printf '%s\n' "$wynik" | sed "s/^/$(date -Is) [$ETAP] /" >>"$DZIENNIK_PROMOCJI" 2>/dev/null || true
+    rozne="$(printf '%s\n' "$wynik" | sed -n 's/^\(RÓŻNICA\|BRAK\|Błąd:\) *//p' | paste -sd' ' -)"
+    mow "UWAGA: jednostki systemd w $katalog różnią się od szablonów wersji $1: $rozne — zainstaluj je (deploy/instalacja.sh, krok usług systemd); szczegóły: $DZIENNIK_PROMOCJI"
   }
 
   # Brama (Caddy) nie jest częścią wydania: wdraża ją osobno operator bramy. Wydanie ze zmienioną
@@ -348,6 +371,7 @@ if [ "$UKLAD" = aplikacja ]; then
       sprawdz_manifest "$ZNACZNIK"
       sprawdz_jezyk "$ZNACZNIK"
       sprawdz_pule_kont
+      porownaj_jednostki "$ZNACZNIK"
       przestaw "$PRZEDSIONEK" "$WERSJE/$ZNACZNIK"
       przeladuj danaco-nexus-przedsionek.service danaco-nexus-worker-przedsionek.service
       # Przedsionek nie cofa się sam: zepsutą wersję trzeba móc obejrzeć (dzienniki jednostek).
@@ -371,6 +395,7 @@ if [ "$UKLAD" = aplikacja ]; then
       sprawdz_pule_kont
       sprawdz_obserwacje "$ZNACZNIK"
       porownaj_brame "$ZNACZNIK"
+      porownaj_jednostki "$ZNACZNIK"
       uzgodnij_indeksy "$ZNACZNIK"
       COMMIT="$(commit_wersji "$ZNACZNIK")"
       mkdir -p "$KATALOG_POPRZEDNICH"
