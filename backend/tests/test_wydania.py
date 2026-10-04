@@ -16,6 +16,7 @@ import shutil
 import subprocess
 import sys
 import time
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
@@ -326,6 +327,27 @@ def test_sprzataj_wersje_utwardzone_przez_kosz(repo: Path, tmp_path: Path) -> No
     # Zwykła (zapisywalna) wersja usuwa się jak dotąd, bez sudo.
     assert not (aplikacja / "wersje" / Z[1]).exists()
     assert f"{aplikacja / 'wersje' / Z[1]}" not in wywolania
+
+
+def test_sprzataj_przycina_dziennik_promocji(repo: Path, tmp_path: Path) -> None:
+    """Dziennik promocji rośnie przy każdym wydaniu; --wykonaj zostawia wpisy z ostatnich N dni."""
+    aplikacja = _aplikacja(tmp_path, Z[:1])
+    env = _srodowisko(tmp_path, aplikacja, NEXUS_PROMOCJE_DNI="90")
+    dziennik = repo / ".logs" / "promocje.log"
+    dziennik.parent.mkdir()
+    stary = (datetime.now(UTC) - timedelta(days=120)).strftime("%Y-%m-%dT%H:%M:%S+00:00")
+    nowy = (datetime.now(UTC) - timedelta(days=2)).strftime("%Y-%m-%dT%H:%M:%S+00:00")
+    dziennik.write_text(
+        f"{stary} [produkcja] promocja stara\nplik: OK\n{nowy} [produkcja] promocja nowa\nplik: OK\n",
+        encoding="utf-8",
+    )
+
+    _uruchom(repo, env, "sprzataj.sh", "--ile", "1")
+    assert "promocja stara" in dziennik.read_text(encoding="utf-8"), "podgląd niczego nie zmienia"
+
+    _uruchom(repo, env, "sprzataj.sh", "--ile", "1", "--wykonaj")
+    assert dziennik.read_text(encoding="utf-8") == f"{nowy} [produkcja] promocja nowa\nplik: OK\n"
+    assert sorted(p.name for p in dziennik.parent.iterdir()) == ["promocje.log"]
 
 
 def test_uklad_domyslny_dziala_jak_dotad(repo: Path, tmp_path: Path) -> None:
