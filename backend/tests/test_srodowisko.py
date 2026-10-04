@@ -79,6 +79,34 @@ def test_pliki_etapow_tez_daja_sie_wczytac() -> None:
         assert wynik.returncode == 0, f"{plik.name}: {wynik.stderr[-300:]}"
 
 
+def _zmienne_wzorow() -> set[str]:
+    """Nazwy zmiennych we wzorach, także w wierszach zakomentowanych (wartość domyślna z kodu)."""
+    nazwy: set[str] = set()
+    for wzor in (WZOR, *ETAPY):
+        nazwy |= set(re.findall(r"^#?\s*(NEXUS_[A-Z0-9_]+)=", wzor.read_text(encoding="utf-8"), re.MULTILINE))
+    return nazwy
+
+
+def test_wzory_wymieniaja_kazde_ustawienie_aplikacji() -> None:
+    """Zmienna spoza wzoru zostaje na wartości domyślnej, o której operator nie wie — tak produkcja
+    wskazywała Sync Nexus One przez domyślny adres nieopisany we wzorze."""
+    from nexus.config import Settings
+    from nexus.lejek.ustawienia import UstawieniaLejka
+    from nexus.platnosci.konfiguracja import UstawieniaPlatnosci
+    from nexus.skrzynki.konfiguracja import UstawieniaSkrzynek
+
+    oczekiwane: set[str] = set()
+    for klasa in (Settings, UstawieniaPlatnosci, UstawieniaLejka, UstawieniaSkrzynek):
+        prefiks = klasa.model_config.get("env_prefix", "")
+        for nazwa, pole in klasa.model_fields.items():
+            alias = pole.validation_alias
+            oczekiwane.add(alias.upper() if isinstance(alias, str) else f"{prefiks}{nazwa.upper()}")
+    portal = (KORZEN / "backend" / "nexus" / "portal" / "ustawienia.py").read_text(encoding="utf-8")
+    oczekiwane |= {f"NEXUS_PORTAL_{n}" for n in re.findall(r'_(?:text|number|flag)\("([A-Z0-9_]+)"', portal)}
+
+    assert sorted(oczekiwane - _zmienne_wzorow()) == []
+
+
 def test_diagnostyka_liczy_wydania_i_wolne_miejsce(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """Stare wydania zjadają dysk po cichu — kontrola ma je policzyć i podpowiedzieć sprzątanie.
 
