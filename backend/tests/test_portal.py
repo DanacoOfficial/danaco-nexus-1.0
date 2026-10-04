@@ -606,7 +606,11 @@ def test_zmiana_hasla_konczy_sesje(client: TestClient) -> None:
     assert zla.status_code == 401
     zmiana = client.post(
         "/api/portal/konto/haslo",
-        json={"current_password": HASLO_KLIENTA, "new_password": "nowe-haslo-portalu"},
+        json={
+            "current_password": HASLO_KLIENTA,
+            "new_password": "nowe-haslo-portalu",
+            "wyloguj_wszedzie": True,
+        },
         headers=HEADERS,
     )
     assert zmiana.status_code == 200
@@ -652,7 +656,11 @@ def test_zmiana_hasla_w_portalu_wylogowuje_okna_aplikacji(client: TestClient, se
 
     zmiana = client.post(
         "/api/portal/konto/haslo",
-        json={"current_password": HASLO_KLIENTA, "new_password": "nowe-haslo-portalu"},
+        json={
+            "current_password": HASLO_KLIENTA,
+            "new_password": "nowe-haslo-portalu",
+            "wyloguj_wszedzie": True,
+        },
         headers=HEADERS,
     )
 
@@ -668,7 +676,11 @@ def test_zmiana_hasla_w_aplikacji_zostawia_tylko_biezace_okno(client: TestClient
 
     zmiana = komputer.post(
         "/api/konto/haslo",
-        json={"current_password": HASLO_KLIENTA, "new_password": "nowe-haslo-aplikacji"},
+        json={
+            "current_password": HASLO_KLIENTA,
+            "new_password": "nowe-haslo-aplikacji",
+            "wyloguj_wszedzie": True,
+        },
         headers=HEADERS,
     )
 
@@ -688,13 +700,13 @@ def _klucz(okno: TestClient, rodzaj: str, dla_innego_urzadzenia: bool = False) -
     return {"Authorization": f"Bearer {zalozony.json()['token']}"}
 
 
-def test_zmiana_hasla_cofa_klucze_okien_i_zostawia_klucze_innych_urzadzen(
+def test_zmiana_hasla_z_wylogowaniem_cofa_klucze_okien_i_klucze_innych_urzadzen(
     client: TestClient, settings: Settings
 ) -> None:
-    """Zgubiony telefon: po zmianie hasła natywna część aplikacji nie może dalej działać kluczem.
+    """„Wyloguj mnie ze wszystkich urządzeń” odcina każde urządzenie — także rozszerzenie.
 
-    Klucz okna wskazuje sesję, z której go założono — także taką, której już nie ma po
-    ponownym logowaniu. Klucz rozszerzenia nie ma sesji i zmiana hasła go nie dotyczy.
+    Klucz okna wskazuje sesję, z której go założono, a klucz rozszerzenia nie ma sesji: oba
+    dają pełny dostęp bez hasła, więc po zmianie hasła z wylogowaniem oba przestają działać.
     """
     zarejestruj(client)
     _ustaw_administratora(settings)
@@ -706,13 +718,96 @@ def test_zmiana_hasla_cofa_klucze_okien_i_zostawia_klucze_innych_urzadzen(
 
     zmiana = client.post(
         "/api/portal/konto/haslo",
-        json={"current_password": HASLO_KLIENTA, "new_password": "nowe-haslo-portalu"},
+        json={
+            "current_password": HASLO_KLIENTA,
+            "new_password": "nowe-haslo-portalu",
+            "wyloguj_wszedzie": True,
+        },
         headers=HEADERS,
     )
 
     assert zmiana.status_code == 200
     assert obcy.get("/api/conversations", headers=klucz_telefonu).status_code == 401
+    assert obcy.get("/api/conversations", headers=klucz_rozszerzenia).status_code == 401
+
+
+def test_zmiana_hasla_bez_wylogowania_zostawia_sesje_i_klucze(client: TestClient, settings: Settings) -> None:
+    """Bez zaznaczenia „Wyloguj mnie ze wszystkich urządzeń” zmienia się tylko hasło."""
+    zarejestruj(client)
+    _ustaw_administratora(settings)
+    telefon = _okno_aplikacji(client)
+    klucz_telefonu = _klucz(telefon, "android")
+    klucz_rozszerzenia = _klucz(telefon, "rozszerzenie", dla_innego_urzadzenia=True)
+    obcy = TestClient(client.app)
+
+    w_portalu = client.post(
+        "/api/portal/konto/haslo",
+        json={"current_password": HASLO_KLIENTA, "new_password": "nowe-haslo-portalu"},
+        headers=HEADERS,
+    )
+    w_aplikacji = telefon.post(
+        "/api/konto/haslo",
+        json={"current_password": "nowe-haslo-portalu", "new_password": "nowe-haslo-aplikacji"},
+        headers=HEADERS,
+    )
+
+    assert w_portalu.status_code == 200 and w_aplikacji.status_code == 200, w_aplikacji.text
+    assert konta.COOKIE_NAME not in w_portalu.headers.get("set-cookie", "")
+    assert client.get("/api/portal/konto/ja").status_code == 200
+    assert telefon.get("/api/konto").status_code == 200
+    assert obcy.get("/api/conversations", headers=klucz_telefonu).status_code == 200
     assert obcy.get("/api/conversations", headers=klucz_rozszerzenia).status_code == 200
+    ponowne = TestClient(client.app).post(
+        "/api/portal/konto/logowanie",
+        json={"email": "klient@example.com", "password": "nowe-haslo-aplikacji"},
+        headers=HEADERS,
+    )
+    assert ponowne.status_code == 200
+
+
+def test_zmiana_hasla_kluczem_urzadzenia_zostawia_tylko_ten_klucz(
+    client: TestClient, settings: Settings
+) -> None:
+    zarejestruj(client)
+    _ustaw_administratora(settings)
+    okno = _okno_aplikacji(client)
+    klucz_desktopu = _klucz(okno, "desktop", dla_innego_urzadzenia=True)
+    klucz_rozszerzenia = _klucz(okno, "rozszerzenie", dla_innego_urzadzenia=True)
+    urzadzenie = TestClient(client.app)
+
+    zmiana = urzadzenie.post(
+        "/api/konto/haslo",
+        json={
+            "current_password": HASLO_KLIENTA,
+            "new_password": "nowe-haslo-z-desktopu",
+            "wyloguj_wszedzie": True,
+        },
+        headers=klucz_desktopu,
+    )
+
+    assert zmiana.status_code == 200, zmiana.text
+    assert urzadzenie.get("/api/conversations", headers=klucz_desktopu).status_code == 200
+    assert urzadzenie.get("/api/conversations", headers=klucz_rozszerzenia).status_code == 401
+
+
+def test_nowe_haslo_administratora_z_wylogowaniem_cofa_jego_klucze_urzadzen(
+    client: TestClient, settings: Settings
+) -> None:
+    zaloguj_administratora(client, settings)
+    klucz = _klucz(client, "rozszerzenie", dla_innego_urzadzenia=True)
+    obcy = TestClient(client.app)
+
+    async def ustaw(wyloguj_wszedzie: bool) -> None:
+        database = Database(settings.database_url)
+        await set_admin_credentials(
+            database, "admin", HASLO_ADMINISTRATORA, wyloguj_wszedzie=wyloguj_wszedzie
+        )
+        await database.close()
+
+    asyncio.run(ustaw(False))
+    assert obcy.get("/api/conversations", headers=klucz).status_code == 200
+    asyncio.run(ustaw(True))
+    assert obcy.get("/api/conversations", headers=klucz).status_code == 401
 
 
 def test_zmiana_hasla_w_aplikacji_zostawia_klucz_biezacego_okna(
@@ -727,7 +822,11 @@ def test_zmiana_hasla_w_aplikacji_zostawia_klucz_biezacego_okna(
 
     zmiana = komputer.post(
         "/api/konto/haslo",
-        json={"current_password": HASLO_KLIENTA, "new_password": "nowe-haslo-aplikacji"},
+        json={
+            "current_password": HASLO_KLIENTA,
+            "new_password": "nowe-haslo-aplikacji",
+            "wyloguj_wszedzie": True,
+        },
         headers=HEADERS,
     )
 
@@ -810,7 +909,11 @@ def test_zmiana_hasla_kasuje_ciasteczko_sesji(client: TestClient) -> None:
     assert client.cookies.get(konta.COOKIE_NAME)
     zmiana = client.post(
         "/api/portal/konto/haslo",
-        json={"current_password": HASLO_KLIENTA, "new_password": "nowe-haslo-portalu"},
+        json={
+            "current_password": HASLO_KLIENTA,
+            "new_password": "nowe-haslo-portalu",
+            "wyloguj_wszedzie": True,
+        },
         headers=HEADERS,
     )
     assert zmiana.status_code == 200

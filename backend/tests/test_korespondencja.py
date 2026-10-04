@@ -1109,13 +1109,21 @@ def test_zmiana_hasla_w_aplikacji_wysyla_powiadomienie(
     assert zaloguj(client, "anna@example.com", FIREFOX).status_code == 200
     zmiana = client.post(
         "/api/konto/haslo",
-        json={"current_password": HASLO, "new_password": "Nowe-Haslo-Klienta-2026"},
+        json={"current_password": HASLO, "new_password": "Nowe-Haslo-Klienta-2026", "wyloguj_wszedzie": True},
         headers={**HEADERS, "User-Agent": FIREFOX},
     )
     assert zmiana.status_code == 200, zmiana.text
     [(odbiorca, wiadomosc)] = zapis.wyslane
     assert odbiorca == "anna@example.com" and wiadomosc.kod == "haslo-zmienione"
     assert "Okno aplikacji, w którym to zrobiono, zostaje zalogowane" in wiadomosc.tekst
+    # Bez wylogowania wiadomość mówi, że urządzenia działają dalej i jak je wylogować.
+    druga = client.post(
+        "/api/konto/haslo",
+        json={"current_password": "Nowe-Haslo-Klienta-2026", "new_password": "Trzecie-Haslo-Klienta-2026"},
+        headers={**HEADERS, "User-Agent": FIREFOX},
+    )
+    assert druga.status_code == 200, druga.text
+    assert "Zalogowane urządzenia działają dalej" in zapis.wyslane[-1][1].tekst
     assert "Urządzenie: Firefox na Linuksie" in plasko(wiadomosc.tekst)
 
 

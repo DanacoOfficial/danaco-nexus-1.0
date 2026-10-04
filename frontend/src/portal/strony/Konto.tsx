@@ -506,11 +506,14 @@ function DaneKonta({ konto, odswiez }: { konto: ProfilKlienta; odswiez: () => vo
 function ZmianaHasla({ poZmianie }: { poZmianie: () => void }) {
   const [obecne, setObecne] = useState("");
   const [nowe, setNowe] = useState("");
+  const [wylogujWszedzie, setWylogujWszedzie] = useState(false);
   const [blad, setBlad] = useState("");
+  const [zmienione, setZmienione] = useState(false);
   const [trwa, setTrwa] = useState(false);
 
   const zmien = async () => {
     setBlad("");
+    setZmienione(false);
     const niezgodne = bladHasla(nowe);
     if (niezgodne) {
       setBlad(niezgodne);
@@ -522,10 +525,12 @@ function ZmianaHasla({ poZmianie }: { poZmianie: () => void }) {
     }
     setTrwa(true);
     try {
-      await portalApi.konto.haslo({ current_password: obecne, new_password: nowe });
+      await portalApi.konto.haslo({ current_password: obecne, new_password: nowe, wyloguj_wszedzie: wylogujWszedzie });
       setObecne("");
       setNowe("");
-      poZmianie();
+      // Z wylogowaniem kończy się też sesja tej przeglądarki; bez niego klient zostaje w koncie.
+      if (wylogujWszedzie) poZmianie();
+      else setZmienione(true);
     } catch (error) {
       setBlad(komunikat(error, "Nie udało się zmienić hasła. Spróbuj ponownie za chwilę."));
     } finally {
@@ -559,9 +564,25 @@ function ZmianaHasla({ poZmianie }: { poZmianie: () => void }) {
           naZmiane={setNowe}
           wymagane
           autoUzupelnianie="new-password"
-          podpowiedz={`${PODPOWIEDZ_HASLA} Zmiana kończy wszystkie sesje konta.`}
+          podpowiedz={PODPOWIEDZ_HASLA}
         />
+        <label className="flex items-start gap-3 text-sm text-fg">
+          <input
+            type="checkbox"
+            checked={wylogujWszedzie}
+            onChange={(zdarzenie) => setWylogujWszedzie(zdarzenie.target.checked)}
+            className="mt-0.5 size-4 shrink-0 accent-[var(--accent)]"
+          />
+          <span>
+            Wyloguj mnie ze wszystkich urządzeń
+            <span className="mt-0.5 block text-muted">
+              Także z tej przeglądarki, aplikacji, rozszerzenia i Nexus Desktop. Bez zaznaczenia zmienia się
+              tylko hasło.
+            </span>
+          </span>
+        </label>
         {blad && <Komunikat tekst={blad} rodzaj="blad" />}
+        {zmienione && <Komunikat tekst="Hasło zmienione. Zalogowane urządzenia działają dalej." rodzaj="sukces" />}
         <Przycisk type="submit" disabled={trwa}>
           {trwa ? "Zapisywanie…" : "Zmień hasło"}
         </Przycisk>
@@ -734,8 +755,8 @@ function Profil({
         <Karta>
           <h2 className="font-heading text-lg font-semibold text-fg">Dostęp</h2>
           <p className="mt-2 text-sm text-muted">
-            Plan {konto.plan}. Wylogowanie kończy tę sesję; pozostałe urządzenia zostają zalogowane
-            do czasu zmiany hasła.
+            Plan {konto.plan}. Wylogowanie kończy tę sesję; pozostałe urządzenia zostają zalogowane.
+            Wylogujesz je wszystkie przy zmianie hasła.
           </p>
           {blad && <div className="mt-4"><Komunikat tekst={blad} rodzaj="blad" /></div>}
           <div className="mt-5 flex flex-wrap gap-3">

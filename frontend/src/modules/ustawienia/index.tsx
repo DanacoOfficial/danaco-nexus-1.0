@@ -19,7 +19,7 @@ import type { ModulePageProps, NexusModule } from "../registry";
 import { preferencje, przySmianiePreferencji, wczytajPreferencje, zapiszPreferencje, type Preferencje } from "../../preferencje";
 import { PrzelacznikSilnika } from "../../components/podglad/PrzelacznikSilnika";
 import { useSilnikKodu } from "../../components/podglad/silnikKodu";
-import { Button, Input, Select, Switch } from "../../ui";
+import { Button, Checkbox, Input, Select, Switch } from "../../ui";
 
 /** Klucz głosu — ten sam, którego używa okno rozmowy głosowej. */
 const KLUCZ_GLOSU = "nexus-voice";
@@ -110,6 +110,7 @@ function Konto({ profil, onZmiana }: { profil: Profil | null; onZmiana: (dane: P
   const [firma, setFirma] = useState("");
   const [stan, setStan] = useState("");
   const [haslo, setHaslo] = useState({ obecne: "", nowe: "", powtorz: "" });
+  const [wylogujWszedzie, setWylogujWszedzie] = useState(false);
   const [stanHasla, setStanHasla] = useState("");
   const [zmieniaHaslo, setZmieniaHaslo] = useState(false);
 
@@ -158,10 +159,16 @@ function Konto({ profil, onZmiana }: { profil: Profil | null; onZmiana: (dane: P
       await apiRequest("POST", "/api/konto/haslo", {
         current_password: haslo.obecne,
         new_password: haslo.nowe,
+        wyloguj_wszedzie: wylogujWszedzie,
       });
       setHaslo({ obecne: "", nowe: "", powtorz: "" });
       setZmieniaHaslo(false);
-      setStanHasla("Hasło zmienione. Pozostałe zalogowane przeglądarki zostały wylogowane.");
+      setStanHasla(
+        wylogujWszedzie
+          ? "Hasło zmienione. Pozostałe urządzenia zostały wylogowane, to okno zostaje zalogowane."
+          : "Hasło zmienione. Zalogowane urządzenia działają dalej.",
+      );
+      setWylogujWszedzie(false);
     } catch (powod) {
       setStanHasla(powod instanceof Error ? powod.message : "Nie udało się zmienić hasła.");
     }
@@ -244,6 +251,13 @@ function Konto({ profil, onZmiana }: { profil: Profil | null; onZmiana: (dane: P
             autoComplete="new-password"
             value={haslo.powtorz}
             onChange={(wartosc) => setHaslo((dane) => ({ ...dane, powtorz: wartosc }))}
+          />
+          <Checkbox
+            className="sm:col-span-3"
+            checked={wylogujWszedzie}
+            onChange={setWylogujWszedzie}
+            label="Wyloguj mnie ze wszystkich urządzeń"
+            description="Pozostałe przeglądarki, aplikacje, rozszerzenie i Nexus Desktop. To okno zostaje zalogowane. Bez zaznaczenia zmienia się tylko hasło."
           />
           <div className="sm:col-span-3 flex flex-wrap items-center gap-3">
             <Button onClick={() => void zmienHaslo()}>Zmień hasło</Button>

@@ -593,7 +593,11 @@ def test_zmiana_hasla_i_blokada_konta_wylogowuja_aplikacje(client: TestClient, s
     wydane = _tokeny(client)
     zmiana = client.post(
         "/api/konto/haslo",
-        json={"current_password": HASLO_KLIENTA, "new_password": "Nowe-haslo-klienta-2026!"},
+        json={
+            "current_password": HASLO_KLIENTA,
+            "new_password": "Nowe-haslo-klienta-2026!",
+            "wyloguj_wszedzie": True,
+        },
         headers=HEADERS,
     )
     assert zmiana.status_code == 200, zmiana.text
@@ -774,7 +778,9 @@ def test_zmiana_hasla_administratora_wylogowuje_aplikacje(client: TestClient, se
 
     async def zmien() -> None:
         database = Database(settings.database_url)
-        await set_admin_credentials(database, "admin", "nowe-haslo-administratora-2026")
+        await set_admin_credentials(
+            database, "admin", "nowe-haslo-administratora-2026", wyloguj_wszedzie=True
+        )
         await database.close()
 
     asyncio.run(zmien())

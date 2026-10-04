@@ -216,7 +216,7 @@ W.append(Wiadomosc(
     zdarzenie="Zmiana hasła w portalu, ustawienie hasła odsyłaczem, zmiana hasła w aplikacji (Ustawienia → Konto).",
     odbiorca="Adres konta.",
     cel="Pozwolić zauważyć zmianę, której właściciel nie zlecił, i szybko odzyskać konto.",
-    bezpieczenstwo="Bez hasła i bez odsyłacza z tokenem. Wariant sesji: w portalu kończą się wszystkie sesje, w aplikacji — wszystkie poza bieżącą (zmienna zachowana_sesja). Droga ratunkowa prowadzi przez „Odzyskaj hasło”, bo przejęte konto może mieć już inne hasło.",
+    bezpieczenstwo="Bez hasła i bez odsyłacza z tokenem. Wariant sesji: bez wylogowania urządzenia działają dalej (zmienna wylogowano); z wylogowaniem w portalu kończą się wszystkie sesje, w aplikacji — wszystkie poza bieżącą (zmienna zachowana_sesja). Droga ratunkowa prowadzi przez „Odzyskaj hasło”, bo przejęte konto może mieć już inne hasło.",
     prawne_uwagi="Brak.",
     temat="Hasło do Twojego konta zostało zmienione",
     preheader="Zmiana: {{ czas }}. Jeśli to nie Ty, zabezpiecz konto od razu.",
@@ -225,7 +225,7 @@ W.append(Wiadomosc(
         nadtytul("Bezpieczeństwo konta"),
         tytul("Hasło zostało zmienione"),
         powitanie(),
-        akapit("Hasło do konta **{{ email }}** zmieniono {{ czas }}. {% if zachowana_sesja %}Okno aplikacji, w którym to zrobiono, zostaje zalogowane, a pozostałe urządzenia zostały wylogowane.{% else %}Wszystkie urządzenia zostały wylogowane — zaloguj się na nich nowym hasłem.{% endif %}"),
+        akapit("Hasło do konta **{{ email }}** zmieniono {{ czas }}. {% if wylogowano %}{% if zachowana_sesja %}Okno aplikacji, w którym to zrobiono, zostaje zalogowane, a pozostałe urządzenia zostały wylogowane.{% else %}Wszystkie urządzenia zostały wylogowane — zaloguj się na nich nowym hasłem.{% endif %}{% else %}Zalogowane urządzenia działają dalej. Jeśli chcesz je wylogować, zmień hasło jeszcze raz i zaznacz „Wyloguj mnie ze wszystkich urządzeń”.{% endif %}"),
         szczegoly("Szczegóły zmiany", [("Kiedy", "{{ czas }}"), ("Urządzenie", "{{ urzadzenie }}"), ("Adres IP", "{{ adres_ip }}")]),
         akapit("Jeśli to Ty — nic więcej nie musisz robić."),
         ramka("uwaga", "Ktoś może znać Twoje dane logowania",
@@ -238,7 +238,8 @@ W.append(Wiadomosc(
         czas=("data i godzina zmiany", "28 września 2026, 14:05"),
         urzadzenie=("przeglądarka i system", "Safari na iPhonie"),
         adres_ip=("adres IP", "203.0.113.42"),
-        zachowana_sesja=("prawda przy zmianie w aplikacji (api/modules/konto.py: zostaje sesja okna, w którym zmieniono hasło); fałsz w portalu i po odzyskaniu hasła (kończą się wszystkie sesje)", False),
+        zachowana_sesja=("prawda przy zmianie w aplikacji (api/modules/konto.py: przy wylogowaniu zostaje sesja okna, w którym zmieniono hasło); fałsz w portalu i po odzyskaniu hasła", False),
+        wylogowano=("prawda, gdy klient zaznaczył „Wyloguj mnie ze wszystkich urządzeń” albo odzyskał hasło (kończą się sesje konta); fałsz — zalogowane urządzenia działają dalej", True),
     ),
 ))
 

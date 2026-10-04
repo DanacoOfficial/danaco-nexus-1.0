@@ -26,7 +26,7 @@ from argon2 import PasswordHasher
 from argon2.exceptions import InvalidHashError, VerificationError
 from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
 from pydantic import BaseModel, Field
-from sqlalchemy import delete, select
+from sqlalchemy import delete, select, update
 
 from nexus.chmura_konta import konto_chmury
 from nexus.db import ADMIN_OWNER, Database, DeviceToken, Setting, UserSession, utcnow
@@ -66,8 +66,14 @@ def token_sesji(request: Request) -> str:
     return request.cookies.get(nazwa_ciasteczka(request), "")
 
 
-async def set_admin_credentials(database: Database, username: str, password: str) -> None:
-    """Ustawia login i hasło administratora; unieważnia wszystkie sesje i logowania aplikacji."""
+async def set_admin_credentials(
+    database: Database, username: str, password: str, *, wyloguj_wszedzie: bool = False
+) -> None:
+    """Ustawia login i hasło administratora.
+
+    ``wyloguj_wszedzie`` (``set-password --wyloguj-wszedzie``) unieważnia dodatkowo wszystkie
+    sesje okien, klucze urządzeń administratora i jego logowania aplikacji Nexus One.
+    """
     if len(password) < 12:
         raise ValueError("Hasło musi mieć co najmniej 12 znaków.")
     async with database.session() as session:
@@ -77,8 +83,12 @@ async def set_admin_credentials(database: Database, username: str, password: str
                 session.add(Setting(key=key, value=value))
             else:
                 existing.value, existing.updated_at = value, utcnow()
-        await session.execute(delete(UserSession))
-        await uniewaznij_konto(session, ADMIN_OWNER, "haslo")
+        if wyloguj_wszedzie:
+            await session.execute(delete(UserSession))
+            await session.execute(
+                update(DeviceToken).where(DeviceToken.owner_id == ADMIN_OWNER).values(revoked=True)
+            )
+            await uniewaznij_konto(session, ADMIN_OWNER, "haslo")
 
 
 class LoginThrottle:

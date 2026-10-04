@@ -171,8 +171,12 @@
           "opis": "przeglądarka i system",
           "przyklad": "Safari na iPhonie"
         },
+        "wylogowano": {
+          "opis": "prawda, gdy klient zaznaczył „Wyloguj mnie ze wszystkich urządzeń” albo odzyskał hasło (kończą się sesje konta); fałsz — zalogowane urządzenia działają dalej",
+          "przyklad": true
+        },
         "zachowana_sesja": {
-          "opis": "prawda przy zmianie w aplikacji (api/modules/konto.py: zostaje sesja okna, w którym zmieniono hasło); fałsz w portalu i po odzyskaniu hasła (kończą się wszystkie sesje)",
+          "opis": "prawda przy zmianie w aplikacji (api/modules/konto.py: przy wylogowaniu zostaje sesja okna, w którym zmieniono hasło); fałsz w portalu i po odzyskaniu hasła",
           "przyklad": false
         }
       },

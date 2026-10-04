@@ -2,7 +2,7 @@ Hasło zostało zmienione
 
 Dzień dobry{% if imie %}, {{ imie }}{% endif %}.
 
-Hasło do konta {{ email }} zmieniono {{ czas }}. {% if zachowana_sesja %}Okno aplikacji, w którym to zrobiono, zostaje zalogowane, a pozostałe urządzenia zostały wylogowane.{% else %}Wszystkie urządzenia zostały wylogowane — zaloguj się na nich nowym hasłem.{% endif %}
+Hasło do konta {{ email }} zmieniono {{ czas }}. {% if wylogowano %}{% if zachowana_sesja %}Okno aplikacji, w którym to zrobiono, zostaje zalogowane, a pozostałe urządzenia zostały wylogowane.{% else %}Wszystkie urządzenia zostały wylogowane — zaloguj się na nich nowym hasłem.{% endif %}{% else %}Zalogowane urządzenia działają dalej. Jeśli chcesz je wylogować, zmień hasło jeszcze raz i zaznacz „Wyloguj mnie ze wszystkich urządzeń”.{% endif %}
 
 Szczegóły zmiany
   Kiedy:       {{ czas }}
