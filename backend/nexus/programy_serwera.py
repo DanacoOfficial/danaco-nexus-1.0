@@ -22,6 +22,7 @@ każdym zadaniu, więc program dopisany do katalogu agent widzi od razu — bez 
 from __future__ import annotations
 
 import json
+import logging
 import os
 import re
 from dataclasses import dataclass
@@ -29,6 +30,10 @@ from pathlib import Path
 from typing import Any
 
 from nexus import sciezki_programow
+
+logger = logging.getLogger(__name__)
+#: Wpisy katalogu z błędem już zgłoszone w dzienniku (plik, powód) — wykaz czyta każde zadanie.
+_ZGLOSZONE: set[tuple[str, str]] = set()
 
 REJESTR = Path(os.environ.get("NEXUS_REJESTR_PROGRAMOW", "/danaco/programy/katalog/rejestr"))
 #: Instrukcje programów (skille): ``<id>/SKILL.md`` z ``references/`` i ``scripts/`` oraz mapa
@@ -110,11 +115,23 @@ def wpisy_katalogu(rejestr: Path | None = None) -> list[dict[str, Any]]:
         try:
             dane = json.loads(plik.read_text(encoding="utf-8"))
         except (OSError, ValueError):
+            _zglos(plik, "plik nieczytelny albo nie jest poprawnym JSON")
             continue
         if not isinstance(dane, dict):
             continue
-        for wpis in dane.get("narzedzia", []):
+        narzedzia = dane.get("narzedzia", [])
+        if not isinstance(narzedzia, list):
+            _zglos(plik, "pole „narzedzia” nie jest listą")
+            continue
+        for wpis in narzedzia:
+            if not isinstance(wpis, dict):
+                _zglos(plik, "wpis nie jest obiektem")
+                continue
             polecenie, sciezka = wpis.get("polecenie"), wpis.get("sciezka")
+            if not isinstance(polecenie, str) or not isinstance(sciezka, str):
+                if polecenie or sciezka:
+                    _zglos(plik, "„polecenie” albo „sciezka” nie jest napisem")
+                continue
             if not polecenie or not sciezka or polecenie in UKRYTE or not Path(sciezka).exists():
                 continue
             if usluga_nexusa(sciezka):
@@ -124,6 +141,13 @@ def wpisy_katalogu(rejestr: Path | None = None) -> list[dict[str, Any]]:
             if obecny is None or (not os.access(obecny["sciezka"], os.X_OK) and os.access(sciezka, os.X_OK)):
                 wpisy[polecenie] = {**wpis, "dzial": str(wpis.get("dzial") or dane.get("dzial") or "inne")}
     return [_zastepczy(wpis) for wpis in wpisy.values()]
+
+
+def _zglos(plik: Path, powod: str) -> None:
+    """Błędny wpis katalogu trafia do dziennika raz na proces; pozostałe programy działają dalej."""
+    if (plik.name, powod) not in _ZGLOSZONE:
+        _ZGLOSZONE.add((plik.name, powod))
+        logger.warning("Katalog programów: %s — %s; pomijam", plik.name, powod)
 
 
 def _zastepczy(wpis: dict[str, Any]) -> dict[str, Any]:
