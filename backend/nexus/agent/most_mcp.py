@@ -31,6 +31,11 @@ NAZWA_PRZELOTKI = "most-mcp.mjs"
 # long”). Gniazdo dostaje więc własny, krótki katalog; do piaskownicy wchodzi jako osobne
 # montowanie pod tą samą ścieżką.
 KATALOG_GNIAZD = Path(tempfile.gettempdir()) / "nexus-mcp"
+#: Najwięcej równoczesnych połączeń jednego przebiegu. CLI łączy się z serwerem MCP raz na sesję
+#: (podagenci dzielą połączenie); zapas obejmuje ponowne połączenie po zerwaniu.
+LIMIT_POLACZEN = 4
+#: Najwięcej procesów serwera MCP uruchomionych przez jeden most w całym przebiegu.
+LIMIT_URUCHOMIEN = 32
 
 # Przelotka: stdin → gniazdo, gniazdo → stdout. Nic więcej; żadnego dostępu do plików.
 PRZELOTKA = """\
@@ -60,6 +65,8 @@ class MostMcp:
         self._env = env
         self._server: asyncio.AbstractServer | None = None
         self._procesy: set[asyncio.subprocess.Process] = set()
+        self._trwajace = 0
+        self._uruchomienia = 0
 
     @property
     def katalog_gniazda(self) -> Path:
@@ -87,7 +94,26 @@ class MostMcp:
             os.chmod(self._gniazdo, 0o600)
 
     async def _obsluz(self, reader: asyncio.StreamReader, writer: asyncio.StreamWriter) -> None:
-        """Jedno połączenie CLI = jeden proces serwera MCP poza piaskownicą."""
+        """Jedno połączenie CLI = jeden proces serwera MCP poza piaskownicą; ponad limit — odmowa."""
+        if self._trwajace >= LIMIT_POLACZEN or self._uruchomienia >= LIMIT_URUCHOMIEN:
+            logger.warning(
+                "Most MCP %s odrzucił połączenie ponad limit (trwające %d, uruchomione %d)",
+                self._katalog.name,
+                self._trwajace,
+                self._uruchomienia,
+            )
+            writer.close()
+            with contextlib.suppress(Exception):
+                await writer.wait_closed()
+            return
+        self._trwajace += 1
+        self._uruchomienia += 1
+        try:
+            await self._przekaz(reader, writer)
+        finally:
+            self._trwajace -= 1
+
+    async def _przekaz(self, reader: asyncio.StreamReader, writer: asyncio.StreamWriter) -> None:
         proces = await asyncio.create_subprocess_exec(
             sys.executable,
             "-m",
