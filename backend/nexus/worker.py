@@ -203,7 +203,8 @@ class Worker:
         self._database = database or Database(settings.database_url)
         self._events = EventBus(settings.redis_url)
         self._runner = AgentRunner(settings, self._database, self._events)
-        self._worker_id = f"{socket.gethostname()}:{os.getpid()}"
+        # Składnik losowy: po restarcie serwera nowy proces bywa z tym samym PID co poprzedni.
+        self._worker_id = f"{socket.gethostname()}:{os.getpid()}:{uuid.uuid4().hex[:8]}"
         self._concurrency = max(1, settings.worker_concurrency)
         self._slots = asyncio.Semaphore(self._concurrency)
         self._stopping = asyncio.Event()
