@@ -74,3 +74,16 @@ def test_zrodla_i_roboty() -> None:
     assert agregaty.zrodlo("https://www.danaco-nexus.pl/portal", "danaco-nexus.pl") == ""
     assert agregaty.robot("Mozilla/5.0 AppleWebKit (KHTML) Claude-User/1.0") == "Claude-User"
     assert agregaty.robot("Mozilla/5.0 Firefox/140.0") == ""
+
+
+def test_jednostka_uruchamia_kopie_roota_a_nie_drzewo_robocze() -> None:
+    """Usługa konta caddy czyta surowe dzienniki z adresami IP — kod nie może pochodzić z repozytorium,
+    które zmienia każda sesja pracy; README instaluje tę samą kopię, którą wskazuje jednostka."""
+    seo = SKRYPT.parent
+    jednostka = (seo / "danaco-nexus-seo-agregaty.service").read_text(encoding="utf-8")
+    (start,) = [w for w in jednostka.splitlines() if w.startswith("ExecStart=")]
+    program = start.split()[1]
+    assert program.startswith(("/usr/local/sbin/", "/usr/local/bin/")), start
+    assert "/danaco/" not in start
+    instrukcja = (seo / "README.md").read_text(encoding="utf-8")
+    assert f"deploy/seo/agregaty_dziennika.py {program}" in instrukcja

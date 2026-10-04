@@ -21,7 +21,7 @@ wczytano do baz przedsionka i produkcji (`materialy-portalu … --opublikuj`).
 | Z6 liczby z jednego źródła | `Zastosowania.tsx`, wpis bloga, `narzedzia.ts`, ostrzeżenie w `zbuduj.sh`, łatka witryny | w kodzie |
 | Z7 FAQ o cenie z kwotami z cennika | `frontend/src/landing/ceny.ts` | w kodzie, testy |
 | Z9–Z10 metadane i odnośniki 24 pozycji | `docs/portal/tresci-*`, importer `materialy.py` | w plikach; do bazy: `materialy-portalu … --opublikuj` |
-| Z11 agregaty dziennika | ten katalog | zainstalowane 28.09.2026: timer co godzinę, skrypt w `/usr/local/lib/danaco-nexus-seo/` (kopia z repozytorium — po zmianie skryptu skopiować ponownie), wyniki `/var/lib/danaco-nexus-seo/dziennik/` |
+| Z11 agregaty dziennika | ten katalog | zainstalowane 28.09.2026: timer co godzinę, skrypt w `/usr/local/sbin/danaco-nexus-seo-agregaty` (kopia z repozytorium — po zmianie skryptu zainstalować ponownie), wyniki `/var/lib/danaco-nexus-seo/dziennik/` |
 | Z13 kanoniczny ze stałego adresu | `frontend/src/adresPubliczny.ts` | w kodzie; produkcja ma `NEXUS_PUBLIC_URL=https://danaco-nexus.pl`, przedsionek dostał `NEXUS_PORTAL_PUBLIC_URL=https://danaco-nexus.pl` (28.09.2026) |
 | Z14 `lastmod` tylko przy zmianie treści | `backend/nexus/portal/repozytorium.py` | w kodzie, testy |
 | Z15 `api.` 301, `http://www` jednym skokiem | `deploy/caddy/danaco-nexus.caddy` | na serwerze od 28.09.2026 (kopia poprzedniego pliku: `/danaco/nexus/aplikacja/kopie-caddy-20260928/`) |
@@ -157,7 +157,12 @@ Skutki, o których wiedzieć:
 z potwierdzeniem Googlebota i bingbota odwrotnym DNS przy `--dns`) oraz wejścia z wyszukiwarek
 i asystentów AI według strony wejścia. **W wynikach nie ma adresów IP ani zapytań (`?…`).**
 
-Instalacja (root, jednorazowo):
+Instalacja (root; skrypt także po każdej jego zmianie). Usługa uruchamia kopię roota w
+`/usr/local/sbin`, a nie plik z drzewa roboczego — czyta surowe dzienniki z adresami IP:
+
+```bash
+sudo install -m 755 -o root -g root deploy/seo/agregaty_dziennika.py /usr/local/sbin/danaco-nexus-seo-agregaty
+```
 
 ```bash
 sudo install -m 644 deploy/seo/danaco-nexus-seo-agregaty.service deploy/seo/danaco-nexus-seo-agregaty.timer /etc/systemd/system/
