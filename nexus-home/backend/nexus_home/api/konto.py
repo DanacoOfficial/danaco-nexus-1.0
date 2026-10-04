@@ -884,10 +884,9 @@ async def usun_konto(
         adres_pocztowy = record.email
         imie = formaty.imie(record.name)
         wlasciciel_konta = record.id
-        await konta.usun_konto(session, record)
-    # Razem z kontem znikają jego rozmowy, pliki, baza wiedzy, strony, projekty i chmura,
-    # a sesje aplikacji przestają działać od razu.
-    await usun_dane_konta(settings, _baza(request), wlasciciel_konta)
+    # Konto znika w jednej transakcji z rozmowami, plikami, sesjami i kluczami (potem baza wiedzy,
+    # strony, projekty i chmura): nieudane usuwanie nie zostawia sesji konta, którego już nie ma.
+    await usun_dane_konta(settings, _baza(request), wlasciciel_konta, z_kontem=True)
     licznik.success(adres_ip)
     konta.usun_ciasteczko(response, settings)
     await poczta_portalu.wyslij_teraz(
