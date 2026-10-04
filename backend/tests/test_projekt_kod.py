@@ -966,6 +966,8 @@ def test_pobranie_pliku_i_archiwum_zip_omijaja_git_dowiazania_i_katalog_poza_pro
 
 # --- Kod: granica piaskownicy wokół repozytorium projektu (audyt 2026-10-03) -------------------
 
+import os  # noqa: E402
+
 from nexus.agent import sesje_kodu  # noqa: E402
 
 
@@ -990,3 +992,74 @@ def test_katalog_sesji_otwierany_bez_dowiazan(tmp_path: Path) -> None:
     (projekt / sesje_kodu.KATALOG_SESJI).symlink_to(obcy, target_is_directory=True)
     with pytest.raises(sesje_kodu.SesjaError):
         sesje_kodu.otworz_katalog(projekt, f"{sesje_kodu.KATALOG_SESJI}/sesja")
+
+
+def _repozytorium(projekt: Path) -> None:
+    def g(*argumenty: str) -> None:
+        subprocess.run(
+            ["git", "-c", "user.name=t", "-c", "user.email=t@example.com", "-C", str(projekt), *argumenty],
+            check=True,
+            capture_output=True,
+            env={"PATH": os.environ["PATH"], "GIT_CONFIG_GLOBAL": "/dev/null", "GIT_CONFIG_NOSYSTEM": "1"},
+        )
+
+    projekt.mkdir()
+    g("init", "-q", "-b", "main")
+    (projekt / "README.md").write_text("pierwsza\n", encoding="utf-8")
+    g("add", "README.md")
+    g("commit", "-q", "-m", "start")
+    (projekt / "README.md").write_text("druga\n", encoding="utf-8")
+
+
+@pytest.mark.parametrize("w_piaskownicy", [True, False], ids=["piaskownica", "bez-piaskownicy"])
+def test_git_serwera_nie_uruchamia_programu_z_konfiguracji_projektu(
+    tmp_path: Path,
+    settings: Settings,  # noqa: F811
+    w_piaskownicy: bool,
+) -> None:
+    """Program wskazany w ``.git/config`` (zewnętrzny diff) nie działa z prawami usługi Nexusa."""
+    import asyncio
+
+    from fastapi import HTTPException
+
+    from nexus.agent import piaskownica
+    from nexus.api.modules.kod import run_git
+
+    if w_piaskownicy and not piaskownica.dostepna():
+        pytest.skip("bwrap niedostępny")
+    ustawienia = settings.model_copy(update={"agent_piaskownica": w_piaskownicy})
+    projekt = tmp_path / "projekt"
+    _repozytorium(projekt)
+    znacznik = tmp_path / "znacznik"
+    program = tmp_path / "program.sh"
+    program.write_text(f"#!/bin/sh\necho uruchomiono > {znacznik}\n", encoding="utf-8")
+    program.chmod(0o755)
+    subprocess.run(["git", "-C", str(projekt), "config", "diff.external", str(program)], check=True)
+    if w_piaskownicy:
+        asyncio.run(run_git(ustawienia, projekt, "diff", "HEAD", check=False))
+    else:
+        with pytest.raises(HTTPException, match="diff.external"):
+            asyncio.run(run_git(ustawienia, projekt, "diff", "HEAD", check=False))
+    assert not znacznik.exists()
+
+
+def test_wykluczenie_sesji_nie_pisze_przez_dowiazanie(tmp_path: Path) -> None:
+    projekt = tmp_path / "projekt"
+    (projekt / ".git").mkdir(parents=True)
+    obcy = tmp_path / "obcy"
+    obcy.mkdir()
+    (projekt / ".git" / "info").symlink_to(obcy, target_is_directory=True)
+    with pytest.raises(sesje_kodu.SesjaError):
+        sesje_kodu._wyklucz_katalog_sesji(projekt)
+    assert not (obcy / "exclude").exists()
+
+
+def test_galaz_projektu_nie_czyta_pliku_spoza_repozytorium(tmp_path: Path) -> None:
+    from nexus.api.modules.kod import _branch
+
+    projekt = tmp_path / "projekt"
+    (projekt / ".git").mkdir(parents=True)
+    poza = tmp_path / "poza.txt"
+    poza.write_text("tajna-wartosc-uslugi\n", encoding="utf-8")
+    (projekt / ".git" / "HEAD").symlink_to(poza)
+    assert _branch(projekt) == ""

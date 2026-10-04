@@ -188,50 +188,20 @@ def name_from_url(url: str) -> str:
     return re.sub(r"[^A-Za-z0-9._-]", "-", tail).strip(".-")[:64]
 
 
-def _git_env(settings: Settings) -> dict[str, str]:
-    env = dict(os.environ)
-    env.update(
-        {
-            "GIT_TERMINAL_PROMPT": "0",
-            "GIT_ASKPASS": "",
-            "SSH_ASKPASS": "",
-            "GIT_AUTHOR_NAME": settings.kod_git_name,
-            "GIT_AUTHOR_EMAIL": settings.kod_git_email,
-            "GIT_COMMITTER_NAME": settings.kod_git_name,
-            "GIT_COMMITTER_EMAIL": settings.kod_git_email,
-            "LC_ALL": "C.UTF-8",
-        }
-    )
-    return env
-
-
 async def run_git(
     settings: Settings, cwd: Path, *args: str, timeout: float = GIT_TIMEOUT_S, check: bool = True
 ) -> tuple[int, bytes, str]:
-    """Uruchamia git (bez powłoki); zwraca kod wyjścia, stdout i stderr."""
-    process = await asyncio.create_subprocess_exec(
-        "git",
-        "-c",
-        "core.quotepath=off",
-        *args,
-        cwd=cwd,
-        env=_git_env(settings),
-        stdin=asyncio.subprocess.DEVNULL,
-        stdout=asyncio.subprocess.PIPE,
-        stderr=asyncio.subprocess.PIPE,
-    )
+    """Git na repozytorium projektu ``cwd`` (``sesje_kodu.uruchom_git``); kod wyjścia, stdout, stderr."""
     try:
-        stdout, stderr = await asyncio.wait_for(process.communicate(), timeout)
-    except TimeoutError:
-        process.kill()
-        await process.wait()
-        raise HTTPException(
-            status.HTTP_504_GATEWAY_TIMEOUT, "Polecenie git przekroczyło limit czasu."
-        ) from None
+        code, stdout, stderr = await sesje_kodu.uruchom_git(settings, cwd, cwd, *args, limit_s=timeout)
+    except sesje_kodu.LimitCzasuGita as blad:
+        raise HTTPException(status.HTTP_504_GATEWAY_TIMEOUT, str(blad)) from None
+    except sesje_kodu.SesjaError as blad:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, str(blad)) from blad
     message = stderr.decode("utf-8", "replace").strip()
-    if check and process.returncode != 0:
+    if check and code != 0:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, f"git: {message[-400:] or 'błąd'}")
-    return process.returncode or 0, stdout, message
+    return code, stdout, message
 
 
 async def _has_head(settings: Settings, root: Path) -> bool:
@@ -240,10 +210,7 @@ async def _has_head(settings: Settings, root: Path) -> bool:
 
 
 def _branch(root: Path) -> str:
-    try:
-        head = (root / ".git" / "HEAD").read_text(encoding="utf-8").strip()
-    except OSError:
-        return ""
+    head = sesje_kodu.czytaj_head(root)
     return head.removeprefix("ref: refs/heads/") if head.startswith("ref: ") else head[:12]
 
 
