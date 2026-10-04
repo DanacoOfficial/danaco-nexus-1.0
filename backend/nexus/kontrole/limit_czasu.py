@@ -25,13 +25,16 @@ KATALOG_WARTOSCI = Path(__file__).resolve().parents[3] / "deploy" / "serwer"
 _WPIS = re.compile(rf"^{KLUCZ}=(\d*)\s*$", re.MULTILINE)
 
 
-def decyzja(katalog: Path = KATALOG_WARTOSCI) -> int | None:
-    """Limit w minutach zapisany w pliku wartości serwera; ``None``, gdy zapisu nie ma albo jest pusty."""
-    for plik in sorted(katalog.glob("wartosci-*.env")):
-        wpis = _WPIS.search(plik.read_text(encoding="utf-8"))
-        if wpis and wpis.group(1):
-            return int(wpis.group(1))
-    return None
+def decyzja(serwer: str, katalog: Path = KATALOG_WARTOSCI) -> int | None:
+    """Limit w minutach z pliku wartości serwera ``serwer``; ``None``, gdy zapisu nie ma albo jest pusty.
+
+    Plik innego serwera z tego samego katalogu nie jest brany pod uwagę — jego decyzja tu nie obowiązuje.
+    """
+    plik = katalog / f"wartosci-{serwer}.env"
+    if not plik.is_file():
+        return None
+    wpis = _WPIS.search(plik.read_text(encoding="utf-8"))
+    return int(wpis.group(1)) if wpis and wpis.group(1) else None
 
 
 @kontrola(LEKKA, kolejnosc=34)
@@ -41,7 +44,7 @@ def sprawdz(settings: Settings, katalog: Path = KATALOG_WARTOSCI) -> Check:
     minuty = settings.run_timeout_minutes
     domyslny = Ustawienia.model_fields["run_timeout_minutes"].default
     opis = f"{minuty} min (tryb badawczy {max(minuty, settings.run_timeout_research_minutes)} min)"
-    zapisany = decyzja(katalog)
+    zapisany = decyzja(settings.serwer, katalog)
     if zapisany is None:
         if minuty == domyslny:
             return Check(NAZWA, True, f"{opis} — wartość domyślna")
