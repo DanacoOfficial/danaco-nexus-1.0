@@ -9,9 +9,11 @@ a nie osobnym światem.
 from __future__ import annotations
 
 import asyncio
+import logging
 import tempfile
 import uuid
 import zipfile
+from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
 
@@ -37,6 +39,7 @@ from nexus.platnosci.uprawnienia import limity_uzytkownika, opis_przestrzeni
 from nexus.storage import FileStorage, safe_filename
 
 router = APIRouter(prefix="/api/pliki", tags=["pliki"], dependencies=[Depends(require_session)])
+logger = logging.getLogger(__name__)
 
 # Rodzaje treści rozpoznawane na pierwszy rzut oka — po nich filtruje pasek nad listą.
 RODZAJE_TRESCI: dict[str, tuple[str, ...]] = {
@@ -208,9 +211,9 @@ async def usun_katalog(
     database = _database(request)
     await _katalog(database, katalog_id, owner)
     storage: FileStorage = request.app.state.storage
-    usuniete = 0
-    async with database.session() as session:
-        if z_plikami:
+    pliki: Sequence[StoredFile] = []
+    if z_plikami:
+        async with database.session() as session:
             pliki = (
                 await session.scalars(
                     select(StoredFile).where(
@@ -218,12 +221,12 @@ async def usun_katalog(
                     )
                 )
             ).all()
-            for plik in pliki:
-                storage.delete(plik)
-            usuniete = len(pliki)
+        await _usun_z_bazy_wiedzy(request, pliki)
+    async with database.session() as session:
+        if z_plikami:
             await session.execute(
                 delete(StoredFile).where(
-                    StoredFile.katalog_id == katalog_id, StoredFile.owner_id == owner
+                    StoredFile.id.in_([plik.id for plik in pliki]), StoredFile.owner_id == owner
                 )
             )
         else:
@@ -237,7 +240,9 @@ async def usun_katalog(
                 KatalogPlikow.id == katalog_id, KatalogPlikow.owner_id == owner
             )
         )
-    return {"ok": True, "usuniete_pliki": usuniete}
+    for plik in pliki:
+        storage.delete(plik)
+    return {"ok": True, "usuniete_pliki": len(pliki)}
 
 
 def _opis_pliku(rekord: StoredFile) -> dict[str, Any]:
@@ -362,16 +367,40 @@ async def zmien_tytul(
 async def usun_plik(
     file_id: uuid.UUID, request: Request, owner: uuid.UUID = Depends(wlasciciel)
 ) -> dict[str, bool]:
-    """Usuwa plik konta wraz z jego zawartością na dysku."""
+    """Usuwa plik konta wraz z jego zawartością na dysku i fragmentami w bazie wiedzy."""
     database = _database(request)
     storage: FileStorage = request.app.state.storage
     async with database.session() as session:
         rekord = await session.get(StoredFile, file_id)
-        if rekord is None or rekord.owner_id != owner:
-            raise HTTPException(status.HTTP_404_NOT_FOUND, "Nie znaleziono pliku.")
-        storage.delete(rekord)
-        await session.delete(rekord)
+    if rekord is None or rekord.owner_id != owner:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Nie znaleziono pliku.")
+    await _usun_z_bazy_wiedzy(request, [rekord])
+    async with database.session() as session:
+        await session.execute(
+            delete(StoredFile).where(StoredFile.id == file_id, StoredFile.owner_id == owner)
+        )
+    storage.delete(rekord)
     return {"ok": True}
+
+
+async def _usun_z_bazy_wiedzy(request: Request, rekordy: Sequence[StoredFile]) -> None:
+    """Usuwa z bazy wiedzy fragmenty zaindeksowanych plików, zanim zniknie sam plik.
+
+    Fragmenty w Qdrancie niosą ``owner_id`` konta, więc agent dalej cytowałby treść usuniętego
+    dokumentu. Gdy baza wiedzy nie odpowiada, plik zostaje (503), a usunięcie można ponowić.
+    """
+    indeksowane = [rekord.id for rekord in rekordy if rekord.indexed]
+    if not indeksowane:
+        return
+    wiedza = request.app.state.knowledge
+    try:
+        await asyncio.to_thread(lambda: [wiedza.delete(file_id) for file_id in indeksowane])
+    except Exception as blad:  # noqa: BLE001 - klient Qdrant zgłasza błędy połączenia różnymi klasami
+        logger.warning("Baza wiedzy nie usunęła fragmentów plików %s: %s", indeksowane, blad)
+        raise HTTPException(
+            status.HTTP_503_SERVICE_UNAVAILABLE,
+            "Nie udało się usunąć treści pliku z bazy wiedzy. Plik został — spróbuj za chwilę.",
+        ) from blad
 
 
 def _zapisz_zip(sciezka: Path, pozycje: list[tuple[Path, str]]) -> None:
@@ -441,7 +470,7 @@ async def pobierz_zip(
 async def usun_pliki(
     payload: IdentyfikatoryBody, request: Request, owner: uuid.UUID = Depends(wlasciciel)
 ) -> dict[str, Any]:
-    """Usuwa zaznaczone pliki konta wraz z zawartością na dysku (cudze i brakujące pomija)."""
+    """Usuwa zaznaczone pliki konta z dysku i z bazy wiedzy (cudze i brakujące pomija)."""
     database = _database(request)
     storage: FileStorage = request.app.state.storage
     async with database.session() as session:
@@ -450,7 +479,13 @@ async def usun_pliki(
                 select(StoredFile).where(StoredFile.id.in_(set(payload.ids)), StoredFile.owner_id == owner)
             )
         ).all()
-        for rekord in rekordy:
-            storage.delete(rekord)
-            await session.delete(rekord)
+    await _usun_z_bazy_wiedzy(request, rekordy)
+    async with database.session() as session:
+        await session.execute(
+            delete(StoredFile).where(
+                StoredFile.id.in_([rekord.id for rekord in rekordy]), StoredFile.owner_id == owner
+            )
+        )
+    for rekord in rekordy:
+        storage.delete(rekord)
     return {"ok": True, "usuniete": len(rekordy)}
