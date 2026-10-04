@@ -148,6 +148,8 @@ LIMIT_PATTERNS = konta.LIMIT_PATTERNS
 AUTH_PATTERNS = konta.AUTH_PATTERNS
 TEXT_FLUSH_SECONDS = 0.15
 CANCEL_POLL_SECONDS = 1.0
+#: Najdłuższa przerwa między odczytami anulowania i sygnału życia, gdy baza chwilowo nie odpowiada.
+CANCEL_ODSTEP_MAX_S = 30.0
 #: Jak często proces roboczy zagląda po dopiski do trwającego zadania.
 DOPISKI_CO_S = 1.0
 #: Po wyniku tury, bez pracy w tle i bez oczekujących dopisków CLI nie zacznie już sam
@@ -2033,13 +2035,27 @@ class AgentRunner:
         await _terminate(process)
 
     async def _watch_cancel(self, run_id: uuid.UUID, cancel: asyncio.Event) -> None:
+        """Prośba o anulowanie, zniknięcie przebiegu i sygnał życia (``heartbeat_at``).
+
+        Chwilowy błąd bazy nie kończy obserwacji — inaczej przebieg do końca pracy nie reagowałby
+        na „Zatrzymaj”. Kolejne próby idą coraz rzadziej, najwyżej co ``CANCEL_ODSTEP_MAX_S``.
+        """
+        bledy = 0
         while not cancel.is_set():
-            await asyncio.sleep(CANCEL_POLL_SECONDS)
-            async with self._db.session() as session:
-                wiersz = (
-                    await session.execute(select(Run.id, Run.cancel_requested).where(Run.id == run_id))
-                ).first()
-                await session.execute(update(Run).where(Run.id == run_id).values(heartbeat_at=utcnow()))
+            await asyncio.sleep(min(CANCEL_POLL_SECONDS * 2**bledy, CANCEL_ODSTEP_MAX_S))
+            try:
+                async with self._db.session() as session:
+                    wiersz = (
+                        await session.execute(select(Run.id, Run.cancel_requested).where(Run.id == run_id))
+                    ).first()
+                    await session.execute(update(Run).where(Run.id == run_id).values(heartbeat_at=utcnow()))
+            except Exception:  # noqa: BLE001 - chwilowa niedostępność bazy nie wyłącza anulowania
+                bledy = min(bledy + 1, 10)
+                logger.warning(
+                    "Przebieg %s: odczyt anulowania nieudany (próba %d)", run_id, bledy, exc_info=bledy == 1
+                )
+                continue
+            bledy = 0
             # Brak wiersza: przebieg zniknął z rozmową albo kontem. Wyniku nie ma komu oddać,
             # więc CLI kończy pracę, a z nim piaskownica ze wszystkim, co zostawił w tle.
             if wiersz is None or wiersz.cancel_requested:
@@ -2054,21 +2070,31 @@ class AgentRunner:
         przebiegów tego samego konta rozliczeniowego (``_w_toku``). Pułap (``platnosci.pulapy``)
         dotyczy jednego zadania i nie zależy od salda: duże saldo nie znika w jednym przebiegu.
         """
-        state.konto = await konto_rozliczeniowe(self._db, state.owner_id)
-        state.pulap = await pulapy.pulap_przebiegu(self._settings, self._db, state.owner_id)
-        w_toku = self._w_toku.setdefault(state.konto, {})
+        w_toku: dict[uuid.UUID, int] | None = None
         while True:
             await asyncio.sleep(self._settings.run_check_s)
             if time.monotonic() - state.ostatnie_zdarzenie > self._settings.run_idle_s:
                 state.powod_konca = "bezczynnosc"
                 zatrzymanie.set()
                 return
-            w_toku[state.run_id] = await self._koszt_do_tej_pory(state)
-            if state.pulap and w_toku[state.run_id] > state.pulap:
-                state.powod_konca = "pulap"
-                zatrzymanie.set()
-                return
-            saldo = (await kredyty.stan(self._db, state.konto)).saldo
+            # Błąd bazy pomija jedno sprawdzenie; wyjątek kończyłby strażnika bez śladu.
+            try:
+                if w_toku is None:
+                    konto = await konto_rozliczeniowe(self._db, state.owner_id)
+                    state.pulap = await pulapy.pulap_przebiegu(self._settings, self._db, state.owner_id)
+                    state.konto = konto
+                    w_toku = self._w_toku.setdefault(konto, {})
+                w_toku[state.run_id] = await self._koszt_do_tej_pory(state)
+                if state.pulap and w_toku[state.run_id] > state.pulap:
+                    state.powod_konca = "pulap"
+                    zatrzymanie.set()
+                    return
+                saldo = (await kredyty.stan(self._db, state.konto)).saldo
+            except Exception:  # noqa: BLE001 - chwilowa niedostępność bazy nie wyłącza kontroli kredytów
+                logger.warning(
+                    "Przebieg %s: kontrola kredytów pominięta (błąd bazy)", state.run_id, exc_info=True
+                )
+                continue
             # Koszt równy saldu jeszcze się w nim mieści; zatrzymuje dopiero jego przekroczenie.
             if saldo - sum(w_toku.values()) < 0:
                 state.powod_konca = "kredyty"
