@@ -103,6 +103,10 @@ QDRANT_WERSJA=v1.19.1
 VALKEY_WERSJA=9.1.2
 FRANKENPHP_WERSJA=v1.12.7
 NEXTCLOUD_WERSJA=34.0.4
+# Suma SHA-256 pliku wydania Qdranta z GitHuba (assets[].digest w api.github.com/repos/qdrant/qdrant/
+# releases/tags/<wersja>), odczytana 04.10.2026. Nowa wersja = nowa suma; inna suma przerywa instalację.
+# FrankenPHP bez sumy (decyzja właściciela 04.10.2026): wydawca podmienia plik pod tym samym znacznikiem.
+QDRANT_SHA256=eef986e769d4d3e806dd2d546e1b4ecdd416211e54d34b4ed764fac7c58e1085
 PG_PORT=5433
 # Czerwone z założenia: kopia zapasowa jest odłożona decyzją właściciela,
 # a licencje narzędzi zapalają się przy kluczu produkcyjnym Stripe.
@@ -315,6 +319,7 @@ if [ ! -x "$QDRANT/qdrant" ] || [ "$(cat "$QDRANT/WERSJA" 2>/dev/null)" != "$QDR
     archiwum="$PAMIEC/qdrant-$QDRANT_WERSJA.tar.gz"
     curl -fsSL --retry 3 -o "$archiwum" \
         "https://github.com/qdrant/qdrant/releases/download/$QDRANT_WERSJA/qdrant-x86_64-unknown-linux-gnu.tar.gz"
+    echo "$QDRANT_SHA256  $archiwum" | sha256sum -c --quiet - || { echo "Błędna suma kontrolna Qdranta" >&2; exit 1; }
     tar -xzf "$archiwum" -C "$QDRANT" qdrant
     echo "$QDRANT_WERSJA" > "$QDRANT/WERSJA"
 fi
