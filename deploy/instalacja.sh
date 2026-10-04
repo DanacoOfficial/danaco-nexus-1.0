@@ -208,24 +208,23 @@ zainstaluj_konfiguracje_uslug() {
     done
 }
 
-# Sekrety, które Caddy czyta wprost: plik leży w /etc/danaco/caddy (root:caddy, 0640), a ścieżka
-# /etc/danaco/<nazwa> jest tylko dowiązaniem do niego (deploy/caddy/README.md, „Sekrety”). Zwykły plik
-# z dawnego układu trafia do katalogu Caddy; brak pliku nie jest tu błędem — zakłada go właściciel sekretu.
+# Sekrety, które Caddy czyta wprost: plik leży w /etc/danaco/caddy (root:caddy, 0640), bez dowiązań
+# w /etc/danaco (deploy/caddy/README.md, „Sekrety”). Zwykły plik z dawnego układu (/etc/danaco/<nazwa>)
+# trafia do katalogu Caddy; brak pliku nie jest tu błędem — zakłada go właściciel sekretu.
 ustaw_sekret_caddy() {
-    local nazwa=$1 plik=/etc/danaco/caddy/$1 dowiazanie=/etc/danaco/$1
+    local nazwa=$1 plik=/etc/danaco/caddy/$1 dawny=/etc/danaco/$1
     sudo install -d -o root -g caddy -m 0750 /etc/danaco/caddy
-    if sudo test -f "$dowiazanie" && ! sudo test -L "$dowiazanie"; then
+    if sudo test -f "$dawny" && ! sudo test -L "$dawny"; then
         if sudo test -e "$plik"; then
-            echo "$dowiazanie i $plik istnieją obok siebie — zostaw jeden (plik Caddy: $plik)." >&2
+            echo "$dawny i $plik istnieją obok siebie — zostaw jeden (plik Caddy: $plik)." >&2
             return 1
         fi
-        sudo mv "$dowiazanie" "$plik"
-        echo "przeniesiono $dowiazanie do $plik"
+        sudo mv "$dawny" "$plik"
+        echo "przeniesiono $dawny do $plik"
     fi
     sudo test -f "$plik" || return 0
     sudo chown root:caddy "$plik"
     sudo chmod 0640 "$plik"
-    [[ "$(sudo readlink "$dowiazanie" || true)" == "$plik" ]] || sudo ln -sfn "$plik" "$dowiazanie"
 }
 
 # Logowanie jednokrotne do chmury (W2b pkt 4): Caddyfile chmury importuje
