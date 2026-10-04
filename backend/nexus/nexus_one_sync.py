@@ -6,7 +6,7 @@ trafia do dziennika, a konto do kolejki ponawianej przez cogodzinne sprzątanie 
 
 Usunięcie potwierdza wyłącznie odpowiedź 200, 202 albo 204: serwer Sync jest idempotentny i dla konta
 bez danych też odpowiada 204. Odpowiedź 404 znaczy, że pod adresem nie ma punktu usuwania (na porcie
-działa inna usługa), więc wpis zostaje w kolejce.
+działa inna usługa), więc wpis zostaje w kolejce. Wpis nie wypada z kolejki po żadnej liczbie prób.
 """
 
 from __future__ import annotations
@@ -25,7 +25,8 @@ from nexus.models.nexus_one import UsuniecieSync
 logger = logging.getLogger(__name__)
 
 NAGLOWEK_SEKRETU = "X-Nexus-One-Sekret"
-#: Po tylu nieudanych próbach (ponawianych co godzinę, potem rzadziej) wpis wypada z kolejki.
+#: Po tylu nieudanych próbach dziennik dostaje błąd, a kontrola „usuwanie danych Sync” alarmuje;
+#: wpis zostaje w kolejce i jest ponawiany raz na dobę.
 MAKS_PROB = 40
 CZAS_ZADANIA_S = 10.0
 #: Odpowiedzi serwera Sync, które potwierdzają skasowanie danych konta.
@@ -126,10 +127,10 @@ async def _odloz(database: Database, owner: uuid.UUID, blad: str) -> None:
             return
         wpis.proby += 1
         wpis.ostatni_blad = blad
-        if wpis.proby >= MAKS_PROB:
+        if wpis.proby == MAKS_PROB:
             logger.error(
-                "Dane Sync konta %s nie zostały skasowane po %d próbach; wpis usunięty", owner, wpis.proby
+                "Dane Sync konta %s nie zostały skasowane po %d próbach; ponawiam raz na dobę",
+                owner,
+                wpis.proby,
             )
-            await session.delete(wpis)
-            return
         wpis.nastepna_at = utcnow() + timedelta(hours=min(2**wpis.proby, 24))

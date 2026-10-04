@@ -184,7 +184,9 @@ def test_bez_sekretu_ponowienia_nie_wysylaja_pustego_naglowka(ustawienia: Settin
     asyncio.run(run())
 
 
-def test_wpis_wypada_z_kolejki_po_maksymalnej_liczbie_prob(ustawienia: Settings) -> None:
+def test_wpis_zostaje_w_kolejce_po_maksymalnej_liczbie_prob(ustawienia: Settings) -> None:
+    """Po MAKS_PROB próbach wpis nie znika: dane usuniętego konta czekają, a kontrola alarmuje."""
+
     async def run() -> None:
         database = await _baza(ustawienia)
         konto = uuid.uuid4()
@@ -197,7 +199,15 @@ def test_wpis_wypada_z_kolejki_po_maksymalnej_liczbie_prob(ustawienia: Settings)
                 )
             )
         await nexus_one_sync.ponow_oczekujace(ustawienia, database, Atrapa(500).transport())
-        assert await _kolejka(database) == []
+        wpis = (await _kolejka(database))[0]
+        assert wpis.proby == nexus_one_sync.MAKS_PROB
+        assert timedelta(hours=23) < wpis.nastepna_at - utcnow() <= timedelta(hours=24)
+
+        # Następna próba po przerwie dalej działa i po potwierdzeniu zdejmuje wpis.
+        async with database.session() as session:
+            (await session.get(UsuniecieSync, konto)).nastepna_at = utcnow() - timedelta(minutes=1)
+        wynik = await nexus_one_sync.ponow_oczekujace(ustawienia, database, Atrapa(204).transport())
+        assert wynik == {"wykonane": 1, "oczekujace": 0}
         await database.close()
 
     asyncio.run(run())
