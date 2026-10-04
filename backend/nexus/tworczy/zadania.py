@@ -217,6 +217,7 @@ async def start_tool_job(
             progress=lambda text: setattr(job, "progress", text),
             owner_id=wlasciciel,
         )
+        poczatek = time.monotonic()
         try:
             petla = asyncio.get_running_loop()
             result = await petla.run_in_executor(rejestr.pula, tool.handler, context, parsed)
@@ -225,8 +226,12 @@ async def start_tool_job(
             await asyncio.to_thread(context.cleanup)
             for extra in extra_files or []:
                 extra.path.unlink(missing_ok=True)
+        # Rezerwacja to stawka z góry; dłuższa praca dopłaca czasem, jak u agenta.
+        czas_ms = int((time.monotonic() - poczatek) * 1000)
+        wywolanie = kredyty.WywolanieNarzedzia(tool_name, czas_ms)
+        naliczone = max(koszt, kredyty.koszt_przebiegu(None, [wywolanie]))
         try:
-            await kredyty.obciaz(database, konto, koszt, uuid.UUID(job.id), opis="Zadanie modułu")
+            await kredyty.obciaz(database, konto, naliczone, uuid.UUID(job.id), opis="Zadanie modułu")
         except Exception:  # noqa: BLE001 - brak naliczenia nie może odebrać użytkownikowi wyniku
             logger.exception("Nie udało się naliczyć kredytów za zadanie %s (%s)", job.id, tool_name)
         return {"summary": result.summary, "files": stored, "data": result.data}

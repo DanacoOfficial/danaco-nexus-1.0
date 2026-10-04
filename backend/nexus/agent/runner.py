@@ -1544,7 +1544,7 @@ class AgentRunner:
         saldo_po = None
         try:
             narzedzia = await self._narzedzia_nierozliczone(state)
-            uzyte_narzedzia = [nazwa for _, nazwa in narzedzia]
+            uzyte_narzedzia = [wywolanie for _, wywolanie in narzedzia]
             koszt = 0 if odmowa or bez_cli else kredyty.koszt_przebiegu(usage, uzyte_narzedzia)
             # Praca członka grupy schodzi z puli założyciela; poza grupą — z własnej.
             konto = await konto_rozliczeniowe(self._db, state.owner_id)
@@ -2118,20 +2118,31 @@ class AgentRunner:
 
     async def _koszt_do_tej_pory(self, state: _RunState) -> int:
         """Koszt przebiegu liczony tak samo jak przy rozliczeniu, z bieżącą turą włącznie."""
-        narzedzia = [nazwa for _, nazwa in await self._narzedzia_nierozliczone(state)]
+        narzedzia = [wywolanie for _, wywolanie in await self._narzedzia_nierozliczone(state)]
         return kredyty.koszt_przebiegu(_zuzycie_przebiegu(state), narzedzia)
 
-    async def _narzedzia_nierozliczone(self, state: _RunState) -> list[tuple[int, str]]:
-        """Wywołania narzędzi przebiegu (identyfikator, nazwa) bez rozliczonych przed wznowieniem."""
+    async def _narzedzia_nierozliczone(
+        self, state: _RunState
+    ) -> list[tuple[int, kredyty.WywolanieNarzedzia]]:
+        """Wywołania narzędzi przebiegu (identyfikator, dane do rozliczenia) bez rozliczonych przed
+        wznowieniem; czas pracy i argumenty (strefa maszyny) wchodzą do dopłaty czasowej."""
         async with self._db.session() as session:
             wiersze = (
                 await session.execute(
-                    select(ToolCall.id, ToolCall.name).where(
-                        ToolCall.run_id == state.run_id, ToolCall.id > state.narzedzia_od
-                    )
+                    select(
+                        ToolCall.id, ToolCall.name, ToolCall.duration_ms, ToolCall.started_at, ToolCall.input
+                    ).where(ToolCall.run_id == state.run_id, ToolCall.id > state.narzedzia_od)
                 )
             ).all()
-        return [(int(numer), str(nazwa)) for numer, nazwa in wiersze]
+        return [
+            (
+                int(numer),
+                kredyty.WywolanieNarzedzia(
+                    str(nazwa), int(czas or 0), poczatek, argumenty if isinstance(argumenty, dict) else {}
+                ),
+            )
+            for numer, nazwa, czas, poczatek, argumenty in wiersze
+        ]
 
     def _zwolnij_koszt(self, state: _RunState) -> None:
         """Usuwa przebieg z kosztów trwających: jego koszt jest już w saldzie albo przepadł."""

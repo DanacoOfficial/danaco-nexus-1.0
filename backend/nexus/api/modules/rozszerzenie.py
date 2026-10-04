@@ -54,8 +54,8 @@ async def configuration(request: Request) -> dict[str, Any]:
 MAX_ZAZNACZENIE = 20_000
 MAX_POLECENIE = 2_000
 
-#: Koszt jednej szybkiej akcji w kredytach. Akcja jest krótka i bez narzędzi, więc
-#: cena jest stała — użytkownik ma wiedzieć z góry, ile go kosztuje kliknięcie.
+#: Najniższy koszt szybkiej akcji w kredytach (i rezerwacja na czas akcji). Dłuższy tekst
+#: kosztuje według żetonów modelu, tak samo jak praca agenta.
 KOSZT_AKCJI = 2
 
 
@@ -145,12 +145,12 @@ async def _wykonaj(request: Request, payload: SzybkaAkcja, konto: uuid.UUID) -> 
     uruchamiacz = getattr(request.app.state, "szybka_akcja_runner", None)
     pytanie = _prompt(payload)
 
-    def pracuj() -> str:
+    def pracuj() -> tuple[str, dict[str, Any]]:
         with TemporaryDirectory(prefix="nexus-przybornik-") as katalog:
-            return model_krotki.zapytaj(settings, pytanie, Path(katalog), uruchamiacz)
+            return model_krotki.zapytaj_ze_zuzyciem(settings, pytanie, Path(katalog), uruchamiacz)
 
     try:
-        odpowiedz = await asyncio.to_thread(pracuj)
+        odpowiedz, uzycie = await asyncio.to_thread(pracuj)
     except Exception as blad:  # noqa: BLE001 — użytkownik ma dostać zdanie, nie ślad wykonania
         raise HTTPException(
             status.HTTP_503_SERVICE_UNAVAILABLE,
@@ -162,5 +162,6 @@ async def _wykonaj(request: Request, payload: SzybkaAkcja, konto: uuid.UUID) -> 
         raise HTTPException(
             status.HTTP_502_BAD_GATEWAY, "Nexus nie zwrócił treści dla tego zaznaczenia."
         )
-    await ksiega.obciaz(database, konto, KOSZT_AKCJI, uuid.uuid4())
+    koszt = max(KOSZT_AKCJI, ksiega.koszt_przebiegu(uzycie))
+    await ksiega.obciaz(database, konto, koszt, uuid.uuid4(), uzycie, opis="Szybka akcja")
     return {"wynik": tresc}

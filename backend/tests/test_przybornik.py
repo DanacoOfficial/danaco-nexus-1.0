@@ -208,3 +208,32 @@ def test_szybka_akcja_rezerwuje_koszt_akcji_w_toku(
 
     asyncio.run(jedna_akcja())
     assert _rownolegle_akcje(client, 2) == [200, 402]
+
+
+def test_szybka_akcja_placi_wedlug_zetonow_modelu(
+    client: TestClient,  # noqa: F811
+    settings: Settings,  # noqa: F811
+) -> None:
+    """Dłuższa akcja kosztuje według żetonów (jak praca agenta), krótka — najmniej KOSZT_AKCJI."""
+    set_password(settings)
+    zaloguj(client)
+
+    async def saldo(zmiana: int = 0) -> int:
+        baza = Database(settings.database_url)
+        if zmiana:
+            await ksiega.przydziel(baza, ADMIN_OWNER, zmiana, "test")
+        wynik = (await ksiega.stan(baza, ADMIN_OWNER)).saldo
+        await baza.close()
+        return wynik
+
+    przed = asyncio.run(saldo(100))
+    client.app.state.szybka_akcja_runner = lambda polecenie, srodowisko, katalog: (
+        '{"type":"result","subtype":"success","result":"Gotowe.",'
+        '"usage":{"input_tokens":500,"output_tokens":2000}}'
+    )
+    tresc = {"tekst": "fragment", "polecenie": "skróć"}
+    odpowiedz = client.post("/api/rozszerzenie/szybka-akcja", json=tresc, headers=HEADERS)
+    assert odpowiedz.status_code == 200, odpowiedz.text
+    oczekiwany = ksiega.koszt_przebiegu({"input_tokens": 500, "output_tokens": 2000})
+    assert oczekiwany > KOSZT_AKCJI
+    assert przed - asyncio.run(saldo()) == oczekiwany
