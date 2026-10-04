@@ -46,7 +46,7 @@ from nexus.portal import (
 from nexus.portal import formaty_poczty as formaty
 from nexus.portal.repozytorium import BrakTresci, DaneTresci
 from nexus.portal.ustawienia import PortalSettings, portal_settings
-from nexus.usuwanie_konta import usun_dane_konta
+from nexus.usuwanie_konta import PrzebiegiTrwaja, usun_dane_konta
 
 logger = logging.getLogger(__name__)
 
@@ -886,7 +886,10 @@ async def usun_konto(
         wlasciciel_konta = record.id
     # Konto znika w jednej transakcji z rozmowami, plikami, sesjami i kluczami (potem baza wiedzy,
     # strony, projekty i chmura): nieudane usuwanie nie zostawia sesji konta, którego już nie ma.
-    await usun_dane_konta(settings, _baza(request), wlasciciel_konta, z_kontem=True)
+    try:
+        await usun_dane_konta(settings, _baza(request), wlasciciel_konta, z_kontem=True)
+    except PrzebiegiTrwaja as blad:
+        raise HTTPException(status.HTTP_409_CONFLICT, str(blad)) from blad
     licznik.success(adres_ip)
     konta.usun_ciasteczko(response, settings)
     await poczta_portalu.wyslij_teraz(

@@ -21,12 +21,13 @@ from __future__ import annotations
 import asyncio
 import logging
 import shutil
+import time
 import uuid
 from datetime import timedelta
 from typing import Any
 
 import httpx
-from sqlalchemy import delete, select
+from sqlalchemy import delete, func, select, update
 
 from nexus import nexus_one_sync
 from nexus.config import Settings
@@ -73,6 +74,47 @@ class UsuniecieNiedozwolone(ValueError):
     """Konto, którego dane nie mogą zostać usunięte tą drogą."""
 
 
+class PrzebiegiTrwaja(RuntimeError):
+    """Zadania konta nie zatrzymały się w wyznaczonym czasie; dane zostają do ponownej próby."""
+
+
+#: Jak długo usunięcie konta czeka na zatrzymanie jego zadań (tyle samo co usunięcie rozmowy).
+ZATRZYMANIE_PRZED_USUNIECIEM_S = 20.0
+ZATRZYMANIE_CO_S = 0.5
+AKTYWNE_PRZEBIEGI = ("queued", "running")
+
+
+async def zatrzymaj_przebiegi_konta(database: Database, owner: uuid.UUID) -> bool:
+    """Anuluje zadania konta z kolejki i zatrzymuje trwające; ``True``, gdy żadne już nie trwa.
+
+    Bez tego usunięcie kasowało wiersze trwającego przebiegu, a agent pracował dalej do
+    najbliższego sprawdzenia anulowania — jego zdarzenia i pliki trafiały do konta, którego nie ma.
+    """
+    rozmowy = select(Conversation.id).where(Conversation.owner_id == owner)
+    async with database.session() as session:
+        await session.execute(
+            update(Run)
+            .where(Run.conversation_id.in_(rozmowy), Run.status == "queued")
+            .values(status="cancelled", error="Zadanie anulowane.")
+        )
+        await session.execute(
+            update(Run)
+            .where(Run.conversation_id.in_(rozmowy), Run.status == "running")
+            .values(cancel_requested=True)
+        )
+    koniec = time.monotonic() + ZATRZYMANIE_PRZED_USUNIECIEM_S
+    while True:
+        async with database.session() as session:
+            trwajace = await session.scalar(
+                select(func.count())
+                .select_from(Run)
+                .where(Run.conversation_id.in_(rozmowy), Run.status.in_(AKTYWNE_PRZEBIEGI))
+            )
+        if not trwajace or time.monotonic() >= koniec:
+            return not trwajace
+        await asyncio.sleep(ZATRZYMANIE_CO_S)
+
+
 async def usun_dane_konta(
     settings: Settings,
     database: Database,
@@ -89,6 +131,8 @@ async def usun_dane_konta(
     """
     if owner == ADMIN_OWNER:
         raise UsuniecieNiedozwolone("Danych właściciela instalacji nie usuwa się z poziomu konta.")
+    if not await zatrzymaj_przebiegi_konta(database, owner):
+        raise PrzebiegiTrwaja("Zadania konta jeszcze się zatrzymują – usuń konto ponownie za chwilę.")
     wynik: dict[str, int] = {}
     pliki_na_dysku: list[StoredFile] = []
     async with database.session() as session:
@@ -435,7 +479,11 @@ async def usun_wygasle_konta_probne(settings: Settings, database: Database) -> i
             )
         if aktywna is not None:
             continue
-        await usun_dane_konta(settings, database, konto.id, z_kontem=True)
+        try:
+            await usun_dane_konta(settings, database, konto.id, z_kontem=True)
+        except PrzebiegiTrwaja:
+            logger.info("Konto próbne %s: zadanie jeszcze się zatrzymuje, usunięcie później.", konto.id)
+            continue
         usuniete += 1
     if usuniete:
         logger.info("Usunięto %d wygasłych kont próbnych.", usuniete)
