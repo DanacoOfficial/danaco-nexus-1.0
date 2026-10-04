@@ -1,6 +1,6 @@
 # Danaco Nexus — prywatny asystent AI i chmura osobista.
 #   danaco-nexus.pl         → API i interfejs (127.0.0.1:8930)
-#   api.danaco-nexus.pl    → samo API (integracje) oraz usługi Nexus One (Sync 8960, aktualizacje 8961)
+#   api.danaco-nexus.pl    → samo API (integracje) oraz usługi drugiego toru Nexus One (8990–8992)
 #   cloud.danaco-nexus.pl  → Nextcloud na FrankenPHP (127.0.0.1:8940)
 #   test.danaco-nexus.pl   → przedsionek (127.0.0.1:8950), jego chmura testowa pod /chmura/ (127.0.0.1:8945)
 # Instalacja: skopiować do /etc/caddy/witryny/ i przeładować Caddy hosta (procedura: deploy/caddy/README.md).
@@ -263,8 +263,12 @@ api.danaco-nexus.pl {
 		}
 		import danaco-nexus-dziennik-bez-kodu
 	}
-	# Usługi Nexus One: Sync (127.0.0.1:8960) i serwer aktualizacji (127.0.0.1:8961), przed przekierowaniem 301.
-	import danaco-nexus-one 127.0.0.1:8960 127.0.0.1:8961
+	# Pierwszy tor Nexus One nie ma serwera produkcji: brama nie kieruje /nexus-one/… na pętlę zwrotną,
+	# bo pod wolnym portem może słuchać dowolna inna usługa serwera (audyt 03.10.2026: diagnostyka na 8960).
+	# 404 zamiast przekierowania 301 na domenę główną, gdzie tych ścieżek też nie ma.
+	handle /nexus-one/* {
+		respond 404
+	}
 	# Drugi tor Nexus One (produkcja): fasada konta 8990, Sync 8991, aktualizacje 8992.
 	import danaco-nexus-one2 127.0.0.1:8990 127.0.0.1:8991 127.0.0.1:8992
 	# Samo API (integracje, automatyzacje); interfejs i PWA działają pod domeną główną.
