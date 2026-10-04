@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import ipaddress
 import secrets
+import uuid
 from datetime import datetime, timedelta
 
 from argon2.exceptions import InvalidHashError, VerificationError
@@ -163,37 +164,45 @@ def haslo_zgodne(user: PortalUser | None, haslo: str) -> bool:
 
 
 async def ustaw_haslo(
-    session: AsyncSession, user: PortalUser, haslo: str, zachowaj_sesje_aplikacji: str = ""
+    session: AsyncSession,
+    user: PortalUser,
+    haslo: str,
+    *,
+    wyloguj_wszedzie: bool,
+    zachowaj_sesje_aplikacji: str = "",
+    zachowaj_klucz: uuid.UUID | None = None,
 ) -> None:
-    """Zmienia hasło konta i unieważnia wszystkie jego sesje, tokeny odzyskiwania i klucze okien.
+    """Zmienia hasło konta i unieważnia jego tokeny odzyskiwania.
 
-    Dotyczy to także sesji okna aplikacji (``sessions``), nie tylko portalu: hasło zmienia
-    się zwykle po to, żeby odciąć urządzenie, które je zna, a okno aplikacji na telefonie
-    i w Nexus Desktop trzyma własną sesję do 30 dni. ``zachowaj_sesje_aplikacji`` to skrót
-    tokenu sesji, z której klient zmienia hasło w aplikacji — ta jedna zostaje.
+    ``wyloguj_wszedzie`` wybiera klient przy zmianie hasła (odzyskanie hasła zawsze go
+    ustawia). Bez niego zalogowane urządzenia działają dalej. Z nim kończą się wszystkie
+    sesje konta — portalu i okien aplikacji — klucze urządzeń (także rozszerzenia
+    i wklejone, bo dają pełny dostęp bez hasła) i logowania aplikacji Nexus One (OIDC).
+    ``zachowaj_sesje_aplikacji`` to skrót tokenu sesji okna, z którego klient zmienia hasło
+    w aplikacji — ta sesja zostaje razem z kluczem okna założonym z niej;
+    ``zachowaj_klucz`` — klucz urządzenia, które wysłało zmianę.
     """
     sprawdz_haslo_polityka(haslo, user.email)
     user.password_hash = auth.hasher.hash(haslo)
     user.updated_at = utcnow()
-    await session.execute(delete(PortalSession).where(PortalSession.user_id == user.id))
     await session.execute(delete(PortalPasswordReset).where(PortalPasswordReset.user_id == user.id))
+    if not wyloguj_wszedzie:
+        return
+    await session.execute(delete(PortalSession).where(PortalSession.user_id == user.id))
     await session.execute(
         delete(UserSession).where(
             UserSession.owner_id == user.id, UserSession.token_hash != zachowaj_sesje_aplikacji
         )
     )
-    # Zgubiony telefon: natywna część aplikacji (panel, głos, SMS) działa kluczem także po
-    # wylogowaniu okna, a klucz może wskazywać starą sesję sprzed ponownego logowania. Cofamy
-    # więc klucze okien poza bieżącym; klucze bez sesji (rozszerzenie, wklejony) zostają.
-    await session.execute(
-        update(DeviceToken)
-        .where(
-            DeviceToken.owner_id == user.id,
-            DeviceToken.sesja_hash.is_not(None),
-            DeviceToken.sesja_hash != zachowaj_sesje_aplikacji,
+    warunki = [DeviceToken.owner_id == user.id, DeviceToken.revoked.is_(False)]
+    if zachowaj_sesje_aplikacji:
+        # Samo ``sesja_hash != :zachowaj`` w SQL pomija wiersze z NULL (klucze bez sesji okna).
+        warunki.append(
+            or_(DeviceToken.sesja_hash.is_(None), DeviceToken.sesja_hash != zachowaj_sesje_aplikacji)
         )
-        .values(revoked=True)
-    )
+    if zachowaj_klucz is not None:
+        warunki.append(DeviceToken.id != zachowaj_klucz)
+    await session.execute(update(DeviceToken).where(*warunki).values(revoked=True))
     # Aplikacje Nexus One (OIDC) logują się ponownie — refresh tokeny konta przestają działać.
     from nexus.oidc.serwis import uniewaznij_konto
 
