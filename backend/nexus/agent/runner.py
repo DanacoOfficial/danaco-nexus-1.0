@@ -1838,41 +1838,48 @@ class AgentRunner:
             state.konta_wyprobowane.add(konto.nazwa)
             await self._przyklej_konto(state, konto.nazwa)
         run_dir = settings.work_dir / f"cli-{state.run_id}"
-        run_dir.mkdir(parents=True, exist_ok=True)
-        cwd = options.workspace or settings.agent_dir
-        cwd.mkdir(parents=True, exist_ok=True)
-        config_path = run_dir / "mcp.json"
-        hooki = kopiuj_hooki(settings, run_dir)
-        pliki = przygotuj_pliki(settings, options, run_dir, hooki)
-        command = build_command(settings, config_path, session_id, resume, options=options, pliki=pliki)
-        env = cli_environment(
-            settings, run_dir, code=options.mode == "code", konto=konto, wlasciciel=state.owner_id
-        )
-        projekt_sesji = options.workspace if options.mode == "code" else None
+        hooki = run_dir.with_name(f"{run_dir.name}-hooki")
         most: most_mcp.MostMcp | None = None
         lacze: posrednik_sieci.Lacze | None = None
         potok: int | None = None
         katalogi_fd: tuple[tuple[int, Path], ...] = ()
-        proces_env = env
-        if piaskownica_wlaczona(settings):
-            # Serwer MCP zostaje poza piaskownicą (potrzebuje kodu Nexusa i bazy), a CLI
-            # dostaje do niego przelotkę przez gniazdo w katalogu zadania.
-            most = most_mcp.MostMcp(
-                run_dir,
-                srodowisko_mcp(
-                    state.run_id, state.conversation_id, state.owner_id, options.gosc, projekt=projekt_sesji
-                ),
+        # Most MCP, pośrednik sieci i katalogi zadania powstają przed CLI; gdy CLI nie wystartuje,
+        # sprząta je ten blok — po starcie robi to ``finally`` niżej.
+        try:
+            run_dir.mkdir(parents=True, exist_ok=True)
+            cwd = options.workspace or settings.agent_dir
+            cwd.mkdir(parents=True, exist_ok=True)
+            config_path = run_dir / "mcp.json"
+            hooki = kopiuj_hooki(settings, run_dir)
+            pliki = przygotuj_pliki(settings, options, run_dir, hooki)
+            command = build_command(settings, config_path, session_id, resume, options=options, pliki=pliki)
+            env = cli_environment(
+                settings, run_dir, code=options.mode == "code", konto=konto, wlasciciel=state.owner_id
             )
-            await most.start()
-            config_path.write_text(
-                json.dumps(most_mcp.konfiguracja_przez_most(most, node_bin(settings), MCP_SERVER_NAME)),
-                encoding="utf-8",
-            )
-            if not siec_hosta(settings):
-                # Bez sieci hosta: model i narzędzia sieciowe CLI (WebFetch, git i npm w trybie Kod)
-                # idą przez pośrednika, a usługi na pętli zwrotnej serwera są poza zasięgiem.
-                lacze = posrednik_sieci.Lacze()
-            try:
+            projekt_sesji = options.workspace if options.mode == "code" else None
+            proces_env = env
+            if piaskownica_wlaczona(settings):
+                # Serwer MCP zostaje poza piaskownicą (potrzebuje kodu Nexusa i bazy), a CLI
+                # dostaje do niego przelotkę przez gniazdo w katalogu zadania.
+                most = most_mcp.MostMcp(
+                    run_dir,
+                    srodowisko_mcp(
+                        state.run_id,
+                        state.conversation_id,
+                        state.owner_id,
+                        options.gosc,
+                        projekt=projekt_sesji,
+                    ),
+                )
+                await most.start()
+                config_path.write_text(
+                    json.dumps(most_mcp.konfiguracja_przez_most(most, node_bin(settings), MCP_SERVER_NAME)),
+                    encoding="utf-8",
+                )
+                if not siec_hosta(settings):
+                    # Bez sieci hosta: model i narzędzia sieciowe CLI (WebFetch, git i npm w trybie Kod)
+                    # idą przez pośrednika, a usługi na pętli zwrotnej serwera są poza zasięgiem.
+                    lacze = posrednik_sieci.Lacze()
                 if options.git_projektu is not None and options.workspace is not None:
                     try:
                         katalogi_fd = sesje_kodu.otworz_katalogi_sesji(
@@ -1891,25 +1898,19 @@ class AgentRunner:
                     katalogi_fd=katalogi_fd,
                     odczyt_dodatkowy=(hooki,),
                 )
-            except BaseException:
-                sesje_kodu.zamknij_katalogi(katalogi_fd)
-                if lacze is not None:
-                    lacze.zamknij()
-                raise
-        else:
-            config_path.write_text(
-                json.dumps(
-                    mcp_config(
-                        state.run_id,
-                        state.conversation_id,
-                        state.owner_id,
-                        options.gosc,
-                        projekt=projekt_sesji,
-                    )
-                ),
-                encoding="utf-8",
-            )
-        try:
+            else:
+                config_path.write_text(
+                    json.dumps(
+                        mcp_config(
+                            state.run_id,
+                            state.conversation_id,
+                            state.owner_id,
+                            options.gosc,
+                            projekt=projekt_sesji,
+                        )
+                    ),
+                    encoding="utf-8",
+                )
             if lacze is not None:
                 # Pośrednik słucha, zanim w piaskownicy ruszą przekaźnik i CLI. Start trwa
                 # ułamek milisekundy i nie oddaje pętli, więc przerwanie nie zastanie go w połowie.
@@ -1928,6 +1929,10 @@ class AgentRunner:
         except BaseException:
             if lacze is not None:
                 lacze.zamknij()
+            if most is not None:
+                await most.zamknij()
+            await asyncio.to_thread(_remove_tree, run_dir)
+            await asyncio.to_thread(_remove_tree, hooki)
             raise
         finally:
             # Potok i katalogi ma już piaskownica; po stronie serwera deskryptory nie są potrzebne.
