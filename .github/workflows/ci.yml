@@ -50,8 +50,12 @@ jobs:
       - name: Blokada zależności Pythona zgodna z pyproject.toml
         working-directory: backend
         run: uv lock --check
-      - name: shellcheck skryptów wydań i budowy klientów
-        run: shellcheck -x deploy/wydania/*.sh deploy/android/*.sh desktop/*.sh extension/buduj.sh
+      # Wszystkie śledzone *.sh (także instalacja, zapis sekretów, poczta, serwer) i skrypty bez
+      # rozszerzenia instalowane jako polecenia serwera; bez android/android/gradlew (wrapper Gradle).
+      - name: shellcheck wszystkich skryptów powłoki
+        run: |
+          git ls-files -z '*.sh' | xargs -0 shellcheck -x
+          shellcheck -x deploy/serwer/danaco-powiadom deploy/poczta/danaco-poczta-cert
       - name: Komentarze z historią w kodzie klientów (zapadka)
         run: python3 tools/kontrola/komentarze-historia.py
 
@@ -88,9 +92,10 @@ jobs:
       # Test miniatury filmu (test_api) tworzy film testowy ffmpegiem; runner go nie ma.
       - name: ffmpeg
         run: sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends ffmpeg
+      # Ta sama wersja Pythona co wersje produkcji (interpreter z deploy/instalacja.sh).
       - name: Środowisko z blokady backend/uv.lock
         working-directory: backend
-        run: uv sync --frozen --extra test --python 3.13
+        run: uv sync --frozen --extra test --python 3.12
       - name: ruff
         working-directory: backend
         run: uv run --frozen --extra test ruff check .
