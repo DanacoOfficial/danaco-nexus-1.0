@@ -282,11 +282,12 @@ async def login(payload: LoginRequest, request: Request, response: Response) -> 
         raise HTTPException(status.HTTP_403_FORBIDDEN, "Brak nagłówka żądania aplikacji.")
     settings = request.app.state.settings
     throttle: LoginThrottle = request.app.state.login_throttle
+    throttle_konta: LoginThrottle = request.app.state.login_throttle_konta
     ip = client_ip(request)
-    if throttle.blocked(ip):
-        raise HTTPException(
-            status.HTTP_429_TOO_MANY_REQUESTS, "Zbyt wiele nieudanych prób logowania. Spróbuj za 15 minut."
-        )
+    grupa = grupa_adresu(ip)
+    konto_proby = klucz_konta(payload.username)
+    if throttle.blocked(grupa) or throttle_konta.blocked(konto_proby):
+        raise HTTPException(status.HTTP_429_TOO_MANY_REQUESTS, ZA_DUZO_PROB)
     database: Database = request.app.state.database
     async with database.session() as session:
         stored = {
@@ -315,10 +316,12 @@ async def login(payload: LoginRequest, request: Request, response: Response) -> 
         # przestrzeń: rozmowy, pliki i przebiegi widzi wyłącznie właściciel.
         konto = await _konto_portalu(database, payload.username, payload.password)
         if konto is None:
-            throttle.failure(ip)
+            throttle.failure(grupa)
+            throttle_konta.failure(konto_proby)
             raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Nieprawidłowy login lub hasło.")
         owner, nazwa = konto
-    throttle.success(ip)
+    throttle.success(grupa)
+    throttle_konta.success(konto_proby)
     token = secrets.token_urlsafe(32)
     lifetime = timedelta(days=settings.session_days)
     async with database.session() as session:
@@ -360,6 +363,17 @@ def grupa_adresu(ip: str) -> str:
     if isinstance(adres, ipaddress.IPv6Address):
         return str(ipaddress.IPv6Network(f"{adres}/64", strict=False))
     return str(adres)
+
+
+ZA_DUZO_PROB = "Zbyt wiele nieudanych prób logowania. Spróbuj za 15 minut."
+
+
+def klucz_konta(login: str) -> str:
+    """Klucz licznika prób dla loginu — znormalizowany jak przy wyszukiwaniu konta.
+
+    Liczy się każdy login, także nieistniejący, więc blokada nie zdradza, czy konto jest.
+    """
+    return login.strip().lower()[:320]
 
 
 def etap_licznika(settings: Any) -> str:

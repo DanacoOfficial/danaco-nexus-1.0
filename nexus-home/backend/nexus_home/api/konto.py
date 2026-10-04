@@ -16,7 +16,15 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response,
 from pydantic import BaseModel, Field
 from sqlalchemy import select
 
-from nexus.api.auth import LoginThrottle, require_admin, token_hash, token_sesji
+from nexus.api.auth import (
+    ZA_DUZO_PROB,
+    LoginThrottle,
+    grupa_adresu,
+    klucz_konta,
+    require_admin,
+    token_hash,
+    token_sesji,
+)
 from nexus.api.auth import _ciasteczko_sesji as ciasteczko_aplikacji
 from nexus.config import Settings
 from nexus.db import ADMIN_OWNER, Database, UserSession, utcnow
@@ -712,12 +720,18 @@ async def logowanie(payload: Logowanie, request: Request, response: Response) ->
     konta.sprawdz_naglowek(request)
     settings, portal = _ustawienia(request)
     licznik = _limit(request, "logowanie", portal.login_attempts)
-    adres_ip = konta.adres_klienta(request)
+    # Ten sam licznik loginów co logowanie do aplikacji: konto jest jedno, drogi wejścia dwie.
+    licznik_konta: LoginThrottle = request.app.state.login_throttle_konta
+    adres_ip = grupa_adresu(konta.adres_klienta(request))
+    konto_proby = klucz_konta(payload.email)
     _sprawdz_limit(licznik, adres_ip)
+    if licznik_konta.blocked(konto_proby):
+        raise HTTPException(status.HTTP_429_TOO_MANY_REQUESTS, ZA_DUZO_PROB)
     async with _baza(request).session() as session:
         user = await konta.znajdz_konto(session, payload.email)
         if not konta.haslo_zgodne(user, payload.password) or user is None or not user.active:
             licznik.failure(adres_ip)
+            licznik_konta.failure(konto_proby)
             raise HTTPException(
                 status.HTTP_401_UNAUTHORIZED,
                 "Nieprawidłowy adres e-mail lub hasło. Sprawdź pisownię adresu albo ustaw nowe hasło.",
@@ -727,6 +741,7 @@ async def logowanie(payload: Logowanie, request: Request, response: Response) ->
         konto_id = user.id
         dane = konta.profil(user)
     licznik.success(adres_ip)
+    licznik_konta.success(konto_proby)
     konta.ustaw_ciasteczko(response, token, czas, settings)
     await logowania.po_logowaniu(_baza(request), konto_id, request)
     return dane

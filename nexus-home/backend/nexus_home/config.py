@@ -191,6 +191,9 @@ class Settings(BaseSettings):
     sync_nexus_one_url: str = "http://127.0.0.1:8960"
     sync_nexus_one_sekret_file: Path = Field(default_factory=_w_konfiguracji("nexus-one-sync-sekret"))
     login_attempts_per_15_min: int = 8
+    # Nieudane logowania na jeden login (e-mail) z dowolnych adresów — licznik po adresie nie hamuje
+    # zgadywania hasła jednego konta z wielu adresów.
+    login_attempts_per_account_15_min: int = 10
     #: Ile kont próbnych wolno założyć z jednego adresu IP na dobę. Piątka blokowała całe
     #: biuro i użytkowników jednego operatora komórkowego (wspólny adres za NAT-em), a
     #: „Wejdź bez rejestracji” jest główną drogą wejścia ze strony produktu.
