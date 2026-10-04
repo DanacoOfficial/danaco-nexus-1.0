@@ -1381,6 +1381,25 @@ def test_bramka_z_baza_testmon_bez_wydania_produkcyjnego_robi_pelny_przebieg(
     assert "liczba testów zgodna: zebrane 6, odznaczone jawnie 1, wykonane 5" in wynik.stderr
 
 
+def test_bramka_sprzata_katalogi_tymczasowe_po_bledzie(repo: Path, tmp_path: Path) -> None:
+    """Czerwony pytest przerywa bramkę; katalogi z mktemp (testy w tle, porównanie środowiska) znikają."""
+    env = _bramka_do_pytest(repo, tmp_path)
+    tymczasowy = tmp_path / "tmp"
+    tymczasowy.mkdir()
+    env["TMPDIR"] = str(tymczasowy)
+
+    czerwony = {
+        "ATRAPA_PYTEST_PODSUMOWANIE": "1 failed, 4 passed, 1 deselected in 1s",
+        "ATRAPA_PYTEST_KOD": "1",
+    }
+    wynik = _uruchom(repo, {**env, **czerwony}, "zbuduj.sh", "--podglad", kod=1)
+
+    assert "przerwano na kroku: --- pytest ---" in wynik.stderr
+    assert sorted(p.name for p in tymczasowy.iterdir()) == []
+    wywolania = (tmp_path / "atrapy.log").read_text(encoding="utf-8")
+    assert "gitleaks git --no-banner --redact" in wywolania and "gitleaks detect" not in wywolania
+
+
 def test_kontrola_liczby_testow_liczy_wszystkie_wyniki(tmp_path: Path) -> None:
     skrypt = SKRYPTY / "kontrola-liczby-testow.py"
 
