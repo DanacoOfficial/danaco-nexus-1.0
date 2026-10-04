@@ -21,6 +21,8 @@
 #   - ostrzega, gdy konfiguracja bramy w wydaniu (deploy/caddy) różni się od /etc/caddy/witryny;
 #   - przed przełączeniem produkcji uzgadnia indeksy schematu kodem nowej wersji
 #     (nexus-cli schemat --indeksy; NEXUS_WYDANIE_INDEKSY=0 pomija);
+#   - cały przebieg obu etapów (z testem dymnym i cofnięciem) trzyma jedną blokadę zmian etapów
+#     (zablokuj_etapy w uklad.sh, wspólną z cofnij.sh); zajęta dłużej niż NEXUS_PROMOCJA_CZEKAJ_S — odmowa;
 #   - po przeładowaniu uruchamia test dymny (dym.sh); na produkcji porażka cofa wersję
 #     (cofnij.sh 1), wysyła powiadomienie i kończy się kodem 1;
 #   - po udanej promocji na produkcję zakłada tag wydanie-<znacznik> i go wypycha;
@@ -405,6 +407,8 @@ if [ "$UKLAD" = aplikacja ]; then
 
   case "$ETAP" in
     przedsionek)
+      # Przed wyborem wersji: równoległa promocja czyta wersję z dowiązania przedsionka.
+      zablokuj_etapy
       if [ -z "$ZNACZNIK" ]; then
         # Katalog <znacznik>.tmp zostaje po przerwanej budowie i sortuje się tuż za
         # własnym znacznikiem — to nie jest wersja.
@@ -427,6 +431,7 @@ if [ "$UKLAD" = aplikacja ]; then
       mow "przedsionek: $ZNACZNIK → https://test.danaco-nexus.pl"
       ;;
     produkcja)
+      zablokuj_etapy
       if [ -z "$ZNACZNIK" ]; then
         ZNACZNIK="$(znacznik_z "$PRZEDSIONEK")"
         [ -n "$ZNACZNIK" ] || { echo "Przedsionek jest pusty — najpierw wypchnij tam wydanie." >&2; exit 1; }
@@ -444,17 +449,12 @@ if [ "$UKLAD" = aplikacja ]; then
       porownaj_jednostki "$ZNACZNIK"
       uzgodnij_indeksy "$ZNACZNIK"
       COMMIT="$(commit_wersji "$ZNACZNIK")"
-      mkdir -p "$KATALOG_POPRZEDNICH"
-      # Dwie promocje albo promocja i cofnięcie naraz pomieszałyby listę poprzednich.
-      exec 8>"$KATALOG_POPRZEDNICH/.blokada"
-      flock 8
       # Najpierw lista, potem bieżąca: przerwanie w połowie zostawia najwyżej wersję wpisaną
       # dwa razy, a nie wersję, na którą nic nie wskazuje — taką usunęłoby sprzątanie.
       # Promowana wersja znika z listy, jeśli na niej była (lista to wersje sprzed bieżącej).
       mapfile -t LISTA < <({ znacznik_z "$BIEZACA"; poprzednie 1; } | grep -vxF -e "$ZNACZNIK" | bez_powtorzen)
       zapisz_poprzednie "${LISTA[@]}"
       przestaw "$BIEZACA" "$WERSJE/$ZNACZNIK"
-      exec 8>&-
       przeladuj danaco-nexus-api.service danaco-nexus-worker.service
       COFNIECIE="$(znacznik_z "$KATALOG_POPRZEDNICH/1")"
       if ! test_dymny produkcja; then

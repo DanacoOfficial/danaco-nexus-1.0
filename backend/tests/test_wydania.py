@@ -7,6 +7,7 @@ prawdziwej usługi. Wersje to prawie puste katalogi: sprawdzamy dowiązania, nie
 
 from __future__ import annotations
 
+import fcntl
 import hashlib
 import json
 import os
@@ -277,6 +278,37 @@ def test_uklad_aplikacji_promocje_cofniecia_i_sprzatanie(repo: Path, tmp_path: P
         assert dowiazanie.resolve().is_dir()
     for wpis in (aplikacja / "produkcja" / "poprzednie").glob("[0-9]*"):
         assert wpis.resolve().is_dir()
+
+
+def test_blokada_promocji_obejmuje_oba_etapy_i_cofniecie(repo: Path, tmp_path: Path) -> None:
+    """Jedna blokada zmian etapów (produkcja/poprzednie/.blokada) na cały przebieg skryptu.
+
+    Wypchnięcie do przedsionka, promocja i cofnięcie czekają na zajętą blokadę i po czasie
+    oczekiwania odmawiają bez żadnej zmiany; automatyczne cofnięcie po nieudanym teście dymnym
+    biegnie pod blokadą promocji i nie czeka samo na siebie.
+    """
+    aplikacja = _aplikacja(tmp_path, Z[:3])
+    env = _srodowisko(tmp_path, aplikacja, NEXUS_PROMOCJA_CZEKAJ_S="1")
+    przedsionek = aplikacja / "przedsionek" / "wersja"
+    biezaca = aplikacja / "produkcja" / "biezaca"
+    _uruchom(repo, env, "wypchnij.sh", "przedsionek", Z[0])
+    _uruchom(repo, env, "wypchnij.sh", "produkcja", "--pilne")
+    _uruchom(repo, env, "wypchnij.sh", "przedsionek", Z[1])
+
+    with (aplikacja / "produkcja" / "poprzednie" / ".blokada").open("a") as uchwyt:
+        fcntl.flock(uchwyt, fcntl.LOCK_EX)
+        for argumenty in (
+            ("wypchnij.sh", "przedsionek", Z[2]),
+            ("wypchnij.sh", "produkcja", "--pilne"),
+            ("cofnij.sh", "1"),
+        ):
+            wynik = _uruchom(repo, env, *argumenty, kod=1)
+            assert "Inna promocja albo cofnięcie" in wynik.stderr, argumenty
+    assert _cel(przedsionek) == Z[1] and _cel(biezaca) == Z[0]
+
+    wynik = _uruchom(repo, {**env, "ATRAPA_HTTP_KOD": "500"}, "wypchnij.sh", "produkcja", "--pilne", kod=1)
+    assert "automatyczne cofnięcie" in wynik.stderr and "Inna promocja" not in wynik.stderr
+    assert "produkcja cofnięta" in wynik.stderr and _cel(biezaca) == Z[0]
 
 
 def test_sprzataj_wersje_utwardzone_przez_kosz(repo: Path, tmp_path: Path) -> None:
