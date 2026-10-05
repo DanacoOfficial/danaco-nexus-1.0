@@ -55,6 +55,34 @@ def test_pozycja_i_czas_oczekiwania(tmp_path: Path) -> None:
     asyncio.run(run())
 
 
+def test_pozycja_pomija_rozmowy_z_trwajacym_przebiegiem(tmp_path: Path) -> None:
+    """Zadanie rozmowy, w której trwa praca, nie stoi przed nikim i samo nie ma miejsca w kolejce."""
+    ustawienia = _baza(tmp_path)
+
+    async def run() -> None:
+        database = Database(ustawienia.database_url)
+        await database.create_schema()
+        teraz = utcnow()
+        zajeta = Conversation(id=uuid.uuid4(), owner_id=uuid.uuid4(), title="Zajęta")
+        wolna = Conversation(id=uuid.uuid4(), owner_id=uuid.uuid4(), title="Wolna")
+        trwajacy = Run(conversation_id=zajeta.id, status="running", created_at=teraz - timedelta(minutes=3))
+        czeka_w_zajetej = Run(
+            conversation_id=zajeta.id, status="queued", created_at=teraz - timedelta(minutes=2)
+        )
+        czeka_w_wolnej = Run(
+            conversation_id=wolna.id, status="queued", created_at=teraz - timedelta(minutes=1)
+        )
+        async with database.session() as session:
+            session.add_all([zajeta, wolna, trwajacy, czeka_w_zajetej, czeka_w_wolnej])
+        try:
+            assert await kolejka_zadan.pozycja(database, czeka_w_wolnej) == 1
+            assert await kolejka_zadan.pozycja(database, czeka_w_zajetej) is None
+        finally:
+            await database.close()
+
+    asyncio.run(run())
+
+
 def test_statystyka_oczekiwania_i_diagnostyka(tmp_path: Path) -> None:
     """Mediana i p90 z przebiegów, które ruszyły w ostatniej dobie; p90 ponad cel — ostrzeżenie."""
     ustawienia = _baza(tmp_path)

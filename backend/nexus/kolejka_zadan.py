@@ -17,6 +17,7 @@ from datetime import datetime, timedelta
 from typing import Any
 
 from sqlalchemy import func, select
+from sqlalchemy.orm import aliased
 
 from nexus.db import Database, Run, utcnow
 
@@ -32,14 +33,35 @@ def oczekiwanie_s(run: Run) -> float | None:
 
 
 async def pozycja(database: Database, run: Run) -> int | None:
-    """Miejsce zadania w kolejce (1 — następne do podjęcia); ``None`` poza stanem ``queued``."""
+    """Miejsce zadania w kolejce (1 — następne do podjęcia); ``None`` poza stanem ``queued``.
+
+    Liczą się te same zadania, które proces roboczy może podjąć (``worker.CLAIM_SQL``): zadanie
+    rozmowy z trwającym przebiegiem czeka na jego koniec, więc nie stoi przed nikim, a samo
+    nie ma miejsca w kolejce (``None``), dopóki praca w jego rozmowie trwa.
+    """
     if run.status != "queued":
         return None
+    trwajacy = aliased(Run)
+
+    def zablokowana(rozmowa: Any) -> Any:
+        return (
+            select(trwajacy.id)
+            .where(trwajacy.conversation_id == rozmowa, trwajacy.status == "running")
+            .exists()
+        )
+
     async with database.session() as session:
+        if await session.scalar(select(zablokowana(run.conversation_id))):
+            return None
         przed = await session.scalar(
             select(func.count())
             .select_from(Run)
-            .where(Run.status == "queued", Run.created_at < run.created_at, Run.id != run.id)
+            .where(
+                Run.status == "queued",
+                Run.created_at < run.created_at,
+                Run.id != run.id,
+                ~zablokowana(Run.conversation_id),
+            )
         )
     return int(przed or 0) + 1
 
