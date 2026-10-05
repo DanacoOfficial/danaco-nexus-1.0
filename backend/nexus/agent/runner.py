@@ -148,6 +148,8 @@ LIMIT_PATTERNS = konta.LIMIT_PATTERNS
 AUTH_PATTERNS = konta.AUTH_PATTERNS
 TEXT_FLUSH_SECONDS = 0.15
 CANCEL_POLL_SECONDS = 1.0
+#: Najdłuższa przerwa między odczytami anulowania i sygnału życia, gdy baza chwilowo nie odpowiada.
+CANCEL_ODSTEP_MAX_S = 30.0
 #: Jak często proces roboczy zagląda po dopiski do trwającego zadania.
 DOPISKI_CO_S = 1.0
 #: Po wyniku tury, bez pracy w tle i bez oczekujących dopisków CLI nie zacznie już sam
@@ -167,6 +169,12 @@ PROMPT_WZNOWIENIA = (
     "Twoja praca nad tym zadaniem została przerwana restartem serwera. Kontynuuj od miejsca, "
     "w którym przerwałeś; nie zaczynaj od nowa. Polecenia i procesy uruchomione w tle zostały "
     "zatrzymane — jeśli są jeszcze potrzebne, uruchom je ponownie."
+)
+#: Wznowienie, po którym zapis sesji CLI nie przetrwał: model nie zna zadania, więc dostaje je w całości.
+PROMPT_WZNOWIENIA_BEZ_SESJI = (
+    "Twoja praca nad tym zadaniem została przerwana restartem serwera, a zapis jej wcześniejszej "
+    "części się nie zachował. Sprawdź, co już jest zrobione (pliki w katalogu pracy), i dokończ "
+    "zadanie bez powtarzania zrobionych kroków. Polecenie, nad którym pracujesz:\n\n"
 )
 TERMINATE_GRACE_SECONDS = 5.0
 #: Ile CLI ma na zakończenie tury po żądaniu ``interrupt`` i na wyjście po zamknięciu wejścia.
@@ -818,12 +826,13 @@ def cli_w_piaskownicy(
     run_dir: Path,
     katalog_gniazda: Path,
     lacze: posrednik_sieci.Lacze | None,
-    dodatkowy_zapis: tuple[Path, ...] = (),
+    katalogi_fd: tuple[tuple[int, Path], ...] = (),
     odczyt_dodatkowy: tuple[Path, ...] = (),
 ) -> tuple[list[str], dict[str, str], int | None]:
     """Polecenie CLI owinięte w piaskownicę, środowisko samego ``bwrap`` i potok z tokenem.
 
-    Potok (``pass_fds``) zamyka wywołujący po starcie procesu. Środowisko ``bwrap`` jest puste,
+    Potok i deskryptory ``katalogi_fd`` (drzewo sesji i ``.git`` projektu, ``sesje_kodu``) idą
+    przez ``pass_fds`` i zamyka je wywołujący po starcie procesu. Środowisko ``bwrap`` jest puste,
     bo proces ``bwrap`` jest w piaskownicy procesem 1 i jego ``/proc/1/environ`` da się odczytać.
     """
     profil = settings.claude_profile_dir.resolve()
@@ -860,7 +869,12 @@ def cli_w_piaskownicy(
             # Profil jest wspólny dla kont: token, cudze zapisy sesji, kopie edytowanych plików.
             # W środku to pusty tmpfs, a do zapisu wraca wyłącznie katalog sesji tego projektu.
             puste=(profil,),
-            zapis=(cwd, sesje, run_dir, katalog_gniazda, *dodatkowy_zapis),
+            zapis=tuple(
+                katalog
+                for katalog in (cwd, sesje, run_dir, katalog_gniazda)
+                if katalog not in {cel for _, cel in katalogi_fd}
+            ),
+            zapis_fd=katalogi_fd,
             # Binarka CLI leży zwykle w łańcuchu narzędzi serwera, ale nie musi — bez jej
             # katalogu piaskownica nie miałaby czego uruchomić.
             # Katalog CLI (binarka) i kopia skryptów hooków przebiegu — tylko do odczytu.
@@ -1285,6 +1299,8 @@ class _RunState:
     powod_konca: str = ""
     #: Ile kredytów może zużyć ten przebieg (``platnosci.pulapy``; 0 = bez pułapu).
     pulap: int = 0
+    #: Wywołania narzędzi o identyfikatorze do tej wartości rozliczyła część przed wznowieniem.
+    narzedzia_od: int = 0
     #: Konto Claude bieżącej próby (``nexus.agent.konta``) i konta wypróbowane w przebiegu.
     konto_claude: str = ""
     konta_wyprobowane: set[str] = field(default_factory=set)
@@ -1292,6 +1308,8 @@ class _RunState:
     tryb: str = "chat"
     #: Wysłano żądanie przerwania tury (anulowanie, zatrzymanie, restart, limit czasu).
     przerwanie: bool = False
+    #: Treść zadania wznowionego przebiegu — trafia do CLI, gdy zapisu sesji już nie ma.
+    tresc_zadania: str = ""
     #: Polski komunikat zamiast odpowiedzi lokalnego polecenia CLI (np. po /compact).
     potwierdzenie: str = ""
     #: Kontekst głównego agenta po ostatnim wywołaniu modelu (wejście z cache) — dla /context.
@@ -1400,10 +1418,14 @@ class AgentRunner:
             state.tryb = mode
             if run.wznowienia:
                 prompt = PROMPT_WZNOWIENIA
+                state.narzedzia_od = await kredyty.rozliczone_narzedzia(self._db, run_id)
             else:
                 prompt = await self._tresc_dla_cli(state, prompt_messages)
             # Wiadomość mogła być wyłącznie poleceniem, na które odpowiada Nexus — CLI nie startuje.
             bez_cli = not prompt
+            if run.wznowienia:
+                # Gdy zapis sesji CLI nie przetrwał, ``_run_cli`` poda modelowi całą treść zadania.
+                state.tresc_zadania = _tresc_zadania(prompt_messages, mode)
             if prompt:
                 await self._run_cli_na_kontach(state, conversation, prompt, options, pozostalo_s)
             result = state.result or {}
@@ -1521,14 +1543,13 @@ class AgentRunner:
         # uruchomiła niczego, więc nie kosztuje nic.
         saldo_po = None
         try:
-            async with self._db.session() as session:
-                uzyte_narzedzia = list(
-                    (await session.scalars(select(ToolCall.name).where(ToolCall.run_id == run_id))).all()
-                )
+            narzedzia = await self._narzedzia_nierozliczone(state)
+            uzyte_narzedzia = [wywolanie for _, wywolanie in narzedzia]
             koszt = 0 if odmowa or bez_cli else kredyty.koszt_przebiegu(usage, uzyte_narzedzia)
             # Praca członka grupy schodzi z puli założyciela; poza grupą — z własnej.
             konto = await konto_rozliczeniowe(self._db, state.owner_id)
-            saldo_po = await kredyty.obciaz(self._db, konto, koszt, run_id, usage)
+            narzedzia_do = max((numer for numer, _ in narzedzia), default=state.narzedzia_od)
+            saldo_po = await kredyty.obciaz(self._db, konto, koszt, run_id, usage, narzedzia_do)
         except Exception:  # noqa: BLE001 - brak naliczenia nie może przerwać zamknięcia przebiegu
             logger.exception("Nie udało się naliczyć kredytów za przebieg %s", run_id)
         finally:
@@ -1624,6 +1645,7 @@ class AgentRunner:
             # dwie sesje w jednym projekcie nie dzielą wtedy katalogu roboczego.
             try:
                 drzewo = sesje_kodu.sciezka_drzewa(workspace, meta)
+                git_projektu = sesje_kodu.katalog_git(workspace) if drzewo is not None else None
             except sesje_kodu.SesjaError as blad:
                 raise BladZlecenia(str(blad)) from blad
             if drzewo is not None:
@@ -1631,7 +1653,7 @@ class AgentRunner:
                     mode=mode,
                     workspace=drzewo,
                     voice=voice,
-                    git_projektu=workspace.resolve() / ".git",
+                    git_projektu=git_projektu,
                     gosc=gosc,
                 )
         return RunOptions(mode=mode, workspace=workspace, voice=voice, gosc=gosc)
@@ -1802,7 +1824,9 @@ class AgentRunner:
             # przeszukanie idzie w wątku, a przerwanie tutaj nie zostawia otwartych zasobów.
             await piaskownica.przygotuj_sekrety()
         session_id, resume, digest = await self._session_for(state, conversation)
-        if resume and prompt_po_zmianie:
+        if not resume and state.tresc_zadania:
+            prompt = PROMPT_WZNOWIENIA_BEZ_SESJI + state.tresc_zadania
+        elif resume and prompt_po_zmianie:
             prompt = prompt_po_zmianie
         konto = konta.wybierz(
             settings.claude_profile_dir,
@@ -1814,40 +1838,55 @@ class AgentRunner:
             state.konta_wyprobowane.add(konto.nazwa)
             await self._przyklej_konto(state, konto.nazwa)
         run_dir = settings.work_dir / f"cli-{state.run_id}"
-        run_dir.mkdir(parents=True, exist_ok=True)
-        cwd = options.workspace or settings.agent_dir
-        cwd.mkdir(parents=True, exist_ok=True)
-        config_path = run_dir / "mcp.json"
-        hooki = kopiuj_hooki(settings, run_dir)
-        pliki = przygotuj_pliki(settings, options, run_dir, hooki)
-        command = build_command(settings, config_path, session_id, resume, options=options, pliki=pliki)
-        env = cli_environment(
-            settings, run_dir, code=options.mode == "code", konto=konto, wlasciciel=state.owner_id
-        )
-        projekt_sesji = options.workspace if options.mode == "code" else None
+        hooki = run_dir.with_name(f"{run_dir.name}-hooki")
         most: most_mcp.MostMcp | None = None
         lacze: posrednik_sieci.Lacze | None = None
         potok: int | None = None
-        proces_env = env
-        if piaskownica_wlaczona(settings):
-            # Serwer MCP zostaje poza piaskownicą (potrzebuje kodu Nexusa i bazy), a CLI
-            # dostaje do niego przelotkę przez gniazdo w katalogu zadania.
-            most = most_mcp.MostMcp(
-                run_dir,
-                srodowisko_mcp(
-                    state.run_id, state.conversation_id, state.owner_id, options.gosc, projekt=projekt_sesji
-                ),
+        katalogi_fd: tuple[tuple[int, Path], ...] = ()
+        # Most MCP, pośrednik sieci i katalogi zadania powstają przed CLI; gdy CLI nie wystartuje,
+        # sprząta je ten blok — po starcie robi to ``finally`` niżej.
+        try:
+            run_dir.mkdir(parents=True, exist_ok=True)
+            cwd = options.workspace or settings.agent_dir
+            cwd.mkdir(parents=True, exist_ok=True)
+            config_path = run_dir / "mcp.json"
+            hooki = kopiuj_hooki(settings, run_dir)
+            pliki = przygotuj_pliki(settings, options, run_dir, hooki)
+            command = build_command(settings, config_path, session_id, resume, options=options, pliki=pliki)
+            env = cli_environment(
+                settings, run_dir, code=options.mode == "code", konto=konto, wlasciciel=state.owner_id
             )
-            await most.start()
-            config_path.write_text(
-                json.dumps(most_mcp.konfiguracja_przez_most(most, node_bin(settings), MCP_SERVER_NAME)),
-                encoding="utf-8",
-            )
-            if not siec_hosta(settings):
-                # Bez sieci hosta: model i narzędzia sieciowe CLI (WebFetch, git i npm w trybie Kod)
-                # idą przez pośrednika, a usługi na pętli zwrotnej serwera są poza zasięgiem.
-                lacze = posrednik_sieci.Lacze()
-            try:
+            projekt_sesji = options.workspace if options.mode == "code" else None
+            proces_env = env
+            if piaskownica_wlaczona(settings):
+                # Serwer MCP zostaje poza piaskownicą (potrzebuje kodu Nexusa i bazy), a CLI
+                # dostaje do niego przelotkę przez gniazdo w katalogu zadania.
+                most = most_mcp.MostMcp(
+                    run_dir,
+                    srodowisko_mcp(
+                        state.run_id,
+                        state.conversation_id,
+                        state.owner_id,
+                        options.gosc,
+                        projekt=projekt_sesji,
+                    ),
+                )
+                await most.start()
+                config_path.write_text(
+                    json.dumps(most_mcp.konfiguracja_przez_most(most, node_bin(settings), MCP_SERVER_NAME)),
+                    encoding="utf-8",
+                )
+                if not siec_hosta(settings):
+                    # Bez sieci hosta: model i narzędzia sieciowe CLI (WebFetch, git i npm w trybie Kod)
+                    # idą przez pośrednika, a usługi na pętli zwrotnej serwera są poza zasięgiem.
+                    lacze = posrednik_sieci.Lacze()
+                if options.git_projektu is not None and options.workspace is not None:
+                    try:
+                        katalogi_fd = sesje_kodu.otworz_katalogi_sesji(
+                            options.git_projektu, options.workspace
+                        )
+                    except sesje_kodu.SesjaError as blad:
+                        raise BladZlecenia(str(blad)) from blad
                 command, proces_env, potok = cli_w_piaskownicy(
                     settings,
                     command,
@@ -1856,27 +1895,22 @@ class AgentRunner:
                     run_dir=run_dir,
                     katalog_gniazda=most.katalog_gniazda,
                     lacze=lacze,
-                    dodatkowy_zapis=(options.git_projektu,) if options.git_projektu else (),
+                    katalogi_fd=katalogi_fd,
                     odczyt_dodatkowy=(hooki,),
                 )
-            except BaseException:
-                if lacze is not None:
-                    lacze.zamknij()
-                raise
-        else:
-            config_path.write_text(
-                json.dumps(
-                    mcp_config(
-                        state.run_id,
-                        state.conversation_id,
-                        state.owner_id,
-                        options.gosc,
-                        projekt=projekt_sesji,
-                    )
-                ),
-                encoding="utf-8",
-            )
-        try:
+            else:
+                config_path.write_text(
+                    json.dumps(
+                        mcp_config(
+                            state.run_id,
+                            state.conversation_id,
+                            state.owner_id,
+                            options.gosc,
+                            projekt=projekt_sesji,
+                        )
+                    ),
+                    encoding="utf-8",
+                )
             if lacze is not None:
                 # Pośrednik słucha, zanim w piaskownicy ruszą przekaźnik i CLI. Start trwa
                 # ułamek milisekundy i nie oddaje pętli, więc przerwanie nie zastanie go w połowie.
@@ -1890,16 +1924,21 @@ class AgentRunner:
                 stderr=asyncio.subprocess.PIPE,
                 limit=STREAM_LINE_LIMIT,
                 start_new_session=True,
-                pass_fds=(potok,) if potok is not None else (),
+                pass_fds=(*(() if potok is None else (potok,)), *(fd for fd, _ in katalogi_fd)),
             )
         except BaseException:
             if lacze is not None:
                 lacze.zamknij()
+            if most is not None:
+                await most.zamknij()
+            await asyncio.to_thread(_remove_tree, run_dir)
+            await asyncio.to_thread(_remove_tree, hooki)
             raise
         finally:
-            # Potok ma już CLI; po stronie serwera koniec do odczytu nie jest potrzebny.
+            # Potok i katalogi ma już piaskownica; po stronie serwera deskryptory nie są potrzebne.
             if potok is not None:
                 os.close(potok)
+            sesje_kodu.zamknij_katalogi(katalogi_fd)
         stderr_tail: deque[str] = deque(maxlen=STDERR_TAIL_LINES)
         cancel = asyncio.Event()
         watcher = asyncio.create_task(self._watch_cancel(state.run_id, cancel))
@@ -2016,13 +2055,27 @@ class AgentRunner:
         await _terminate(process)
 
     async def _watch_cancel(self, run_id: uuid.UUID, cancel: asyncio.Event) -> None:
+        """Prośba o anulowanie, zniknięcie przebiegu i sygnał życia (``heartbeat_at``).
+
+        Chwilowy błąd bazy nie kończy obserwacji — inaczej przebieg do końca pracy nie reagowałby
+        na „Zatrzymaj”. Kolejne próby idą coraz rzadziej, najwyżej co ``CANCEL_ODSTEP_MAX_S``.
+        """
+        bledy = 0
         while not cancel.is_set():
-            await asyncio.sleep(CANCEL_POLL_SECONDS)
-            async with self._db.session() as session:
-                wiersz = (
-                    await session.execute(select(Run.id, Run.cancel_requested).where(Run.id == run_id))
-                ).first()
-                await session.execute(update(Run).where(Run.id == run_id).values(heartbeat_at=utcnow()))
+            await asyncio.sleep(min(CANCEL_POLL_SECONDS * 2**bledy, CANCEL_ODSTEP_MAX_S))
+            try:
+                async with self._db.session() as session:
+                    wiersz = (
+                        await session.execute(select(Run.id, Run.cancel_requested).where(Run.id == run_id))
+                    ).first()
+                    await session.execute(update(Run).where(Run.id == run_id).values(heartbeat_at=utcnow()))
+            except Exception:  # noqa: BLE001 - chwilowa niedostępność bazy nie wyłącza anulowania
+                bledy = min(bledy + 1, 10)
+                logger.warning(
+                    "Przebieg %s: odczyt anulowania nieudany (próba %d)", run_id, bledy, exc_info=bledy == 1
+                )
+                continue
+            bledy = 0
             # Brak wiersza: przebieg zniknął z rozmową albo kontem. Wyniku nie ma komu oddać,
             # więc CLI kończy pracę, a z nim piaskownica ze wszystkim, co zostawił w tle.
             if wiersz is None or wiersz.cancel_requested:
@@ -2037,21 +2090,31 @@ class AgentRunner:
         przebiegów tego samego konta rozliczeniowego (``_w_toku``). Pułap (``platnosci.pulapy``)
         dotyczy jednego zadania i nie zależy od salda: duże saldo nie znika w jednym przebiegu.
         """
-        state.konto = await konto_rozliczeniowe(self._db, state.owner_id)
-        state.pulap = await pulapy.pulap_przebiegu(self._settings, self._db, state.owner_id)
-        w_toku = self._w_toku.setdefault(state.konto, {})
+        w_toku: dict[uuid.UUID, int] | None = None
         while True:
             await asyncio.sleep(self._settings.run_check_s)
             if time.monotonic() - state.ostatnie_zdarzenie > self._settings.run_idle_s:
                 state.powod_konca = "bezczynnosc"
                 zatrzymanie.set()
                 return
-            w_toku[state.run_id] = await self._koszt_do_tej_pory(state)
-            if state.pulap and w_toku[state.run_id] > state.pulap:
-                state.powod_konca = "pulap"
-                zatrzymanie.set()
-                return
-            saldo = (await kredyty.stan(self._db, state.konto)).saldo
+            # Błąd bazy pomija jedno sprawdzenie; wyjątek kończyłby strażnika bez śladu.
+            try:
+                if w_toku is None:
+                    konto = await konto_rozliczeniowe(self._db, state.owner_id)
+                    state.pulap = await pulapy.pulap_przebiegu(self._settings, self._db, state.owner_id)
+                    state.konto = konto
+                    w_toku = self._w_toku.setdefault(konto, {})
+                w_toku[state.run_id] = await self._koszt_do_tej_pory(state)
+                if state.pulap and w_toku[state.run_id] > state.pulap:
+                    state.powod_konca = "pulap"
+                    zatrzymanie.set()
+                    return
+                saldo = (await kredyty.stan(self._db, state.konto)).saldo
+            except Exception:  # noqa: BLE001 - chwilowa niedostępność bazy nie wyłącza kontroli kredytów
+                logger.warning(
+                    "Przebieg %s: kontrola kredytów pominięta (błąd bazy)", state.run_id, exc_info=True
+                )
+                continue
             # Koszt równy saldu jeszcze się w nim mieści; zatrzymuje dopiero jego przekroczenie.
             if saldo - sum(w_toku.values()) < 0:
                 state.powod_konca = "kredyty"
@@ -2060,16 +2123,41 @@ class AgentRunner:
 
     async def _koszt_do_tej_pory(self, state: _RunState) -> int:
         """Koszt przebiegu liczony tak samo jak przy rozliczeniu, z bieżącą turą włącznie."""
-        async with self._db.session() as session:
-            narzedzia = list(
-                (await session.scalars(select(ToolCall.name).where(ToolCall.run_id == state.run_id))).all()
-            )
+        narzedzia = [wywolanie for _, wywolanie in await self._narzedzia_nierozliczone(state)]
         return kredyty.koszt_przebiegu(_zuzycie_przebiegu(state), narzedzia)
+
+    async def _narzedzia_nierozliczone(
+        self, state: _RunState
+    ) -> list[tuple[int, kredyty.WywolanieNarzedzia]]:
+        """Wywołania narzędzi przebiegu (identyfikator, dane do rozliczenia) bez rozliczonych przed
+        wznowieniem; czas pracy i argumenty (strefa maszyny) wchodzą do dopłaty czasowej."""
+        async with self._db.session() as session:
+            wiersze = (
+                await session.execute(
+                    select(
+                        ToolCall.id, ToolCall.name, ToolCall.duration_ms, ToolCall.started_at, ToolCall.input
+                    ).where(ToolCall.run_id == state.run_id, ToolCall.id > state.narzedzia_od)
+                )
+            ).all()
+        return [
+            (
+                int(numer),
+                kredyty.WywolanieNarzedzia(
+                    str(nazwa), int(czas or 0), poczatek, argumenty if isinstance(argumenty, dict) else {}
+                ),
+            )
+            for numer, nazwa, czas, poczatek, argumenty in wiersze
+        ]
 
     def _zwolnij_koszt(self, state: _RunState) -> None:
         """Usuwa przebieg z kosztów trwających: jego koszt jest już w saldzie albo przepadł."""
         if state.konto is not None:
             self._w_toku.get(state.konto, {}).pop(state.run_id, None)
+
+    def zapomnij_koszt(self, run_id: uuid.UUID) -> None:
+        """Usuwa z kosztów trwających przebieg przerwany wyjątkiem, zanim sam się rozliczył."""
+        for koszty in self._w_toku.values():
+            koszty.pop(run_id, None)
 
     # --- wejście CLI i dopiski z czasu pracy (nexus.dopiski) -------------------------------
 
@@ -2526,6 +2614,16 @@ def _z_glosem(message: Message, text: str) -> str:
     if (message.meta or {}).get("voice"):
         return f"{VOICE_INSTRUCTION}\n\n{text}"
     return text
+
+
+def _tresc_zadania(wiadomosci: list[Message], tryb: str) -> str:
+    """Treść zadania dla CLI jak w ``_tresc_dla_cli``, bez odpowiadania na polecenia „/” drugi raz."""
+    teksty = []
+    for wiadomosc in wiadomosci:
+        decyzja = polecenia.rozpoznaj(_tekst_wiadomosci(wiadomosc), tryb)
+        if decyzja.do_cli is not None:
+            teksty.append(_z_glosem(wiadomosc, decyzja.do_cli))
+    return "\n\n".join(teksty)
 
 
 def _prompt_text(message: Message | None) -> str:

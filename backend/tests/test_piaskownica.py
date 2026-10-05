@@ -970,3 +970,36 @@ def test_java_dostaje_przekaznik_sieci(tmp_path: Path) -> None:
     (gradle / "gradle.properties").symlink_to(cel / "plik")
     piaskownica.ustawienia_gradle(gradle)
     assert not (cel / "plik").exists()
+
+
+def test_katalog_zapisu_z_deskryptora_nie_idzie_za_podmiana(tmp_path: Path) -> None:
+    """Katalog otwarty przed startem piaskownicy zostaje zamontowany, nawet gdy ścieżkę podmieniono."""
+    projekt = tmp_path / "projekt"
+    projekt.mkdir()
+    obcy = tmp_path / "obcy"
+    obcy.mkdir()
+    deskryptor = os.open(projekt, os.O_PATH | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC)
+    try:
+        projekt.rename(tmp_path / "przeniesiony")
+        projekt.symlink_to(obcy, target_is_directory=True)
+        args = piaskownica.polecenie(
+            piaskownica.znajdz_bwrap(),
+            ["/usr/bin/sh", "-c", f"echo zapis > {projekt}/plik"],
+            cwd=Path("/"),
+            zapis=(),
+            zapis_fd=((deskryptor, projekt),),
+        )
+        wynik = subprocess.run(
+            args,
+            capture_output=True,
+            text=True,
+            timeout=60,
+            check=False,
+            env=piaskownica.srodowisko_bwrap(),
+            pass_fds=(deskryptor,),
+        )
+    finally:
+        os.close(deskryptor)
+    assert wynik.returncode == 0, wynik.stderr
+    assert (tmp_path / "przeniesiony" / "plik").is_file()
+    assert not (obcy / "plik").exists()

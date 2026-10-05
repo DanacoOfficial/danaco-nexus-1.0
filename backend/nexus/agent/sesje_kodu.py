@@ -15,8 +15,11 @@ Metadane rozmowy (``Conversation.meta``): ``tryb``, ``galaz``, ``galaz_bazowa`` 
 from __future__ import annotations
 
 import asyncio
+import contextlib
 import os
+import re
 import shutil
+import stat
 import uuid
 from collections.abc import Mapping
 from pathlib import Path
@@ -24,6 +27,7 @@ from typing import Any
 
 from sqlalchemy import select
 
+from nexus.agent import piaskownica
 from nexus.agent.przestrzenie import WorkspaceError, safe_path
 from nexus.config import Settings
 from nexus.db import Conversation, Database, Run
@@ -34,8 +38,22 @@ TRYBY = ("wspolne", "drzewo")
 ACTIVE_STATUSES = ("queued", "running")
 LIMIT_CZASU_GITA_S = 60
 
+#: Otwarcie katalogu projektu bez podążania za dowiązaniem (ostatni człon ścieżki).
+FLAGI_KATALOGU = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC
+#: Deskryptor samej ścieżki katalogu dla ``bwrap --bind-fd``.
+FLAGI_MONTOWANIA = os.O_PATH | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC
+
+#: Klucze konfiguracji repozytorium, którymi git uruchamia zewnętrzne programy albo dołącza inne
+#: pliki konfiguracji. Haki i ``core.fsmonitor`` wyłącza ``BEZPIECZNY_GIT``.
+RYZYKOWNA_KONFIGURACJA = re.compile(
+    r"^(filter\.|include\.|includeif\.|credential\.|gpg\.|uploadpack\.|"
+    r"merge\..+\.driver$|diff\.external$|diff\..+\.(command|textconv)$|"
+    r"core\.(sshcommand|pager|editor|askpass|gitproxy|alternaterefscommand)$|sequence\.editor$)"
+)
+
 #: Git w projekcie, w którym agent ma prawo zapisu, nie może uruchamiać jego haków i pomocników:
-#: to kod napisany przez sesję, a scalanie i tworzenie drzew wykonuje serwer poza piaskownicą.
+#: to kod napisany przez sesję. Pozostałe mechanizmy (filtry, sterowniki scalania i różnic)
+#: zamyka piaskownica w ``uruchom_git``.
 BEZPIECZNY_GIT = (
     "-c",
     "core.quotepath=off",
@@ -52,6 +70,10 @@ _zamki: dict[str, asyncio.Lock] = {}
 
 class SesjaError(ValueError):
     """Operacja na sesji Kodu niemożliwa; komunikat jest po polsku i trafia do klienta."""
+
+
+class LimitCzasuGita(SesjaError):
+    """Polecenie git nie skończyło się w wyznaczonym czasie."""
 
 
 def zamek_projektu(root: Path) -> asyncio.Lock:
@@ -88,10 +110,88 @@ def sciezka_drzewa(root: Path, meta: Mapping[str, Any] | None) -> Path | None:
     return cel
 
 
+def ma_repozytorium(root: Path) -> bool:
+    """Czy ``.git`` projektu jest zwykłym katalogiem (dowiązanie wskazywałoby poza projekt)."""
+    git_dir = root / ".git"
+    return git_dir.is_dir() and not git_dir.is_symlink()
+
+
+def katalog_git(root: Path) -> Path:
+    """Katalog ``.git`` projektu dla sesji z osobnym drzewem; dowiązanie (podłożone z terminala) to błąd."""
+    git_dir = root.resolve() / ".git"
+    if not ma_repozytorium(git_dir.parent):
+        raise SesjaError("Repozytorium projektu jest uszkodzone: .git musi być katalogiem w projekcie.")
+    return git_dir
+
+
+def otworz_katalog(root: Path, wzgledna: str) -> int:
+    """Deskryptor ``O_PATH`` katalogu w projekcie, otwieranego człon po członie bez dowiązań.
+
+    ``bwrap --bind-fd`` montuje dokładnie otwarty katalog: podmiana ścieżki dowiązaniem między
+    sprawdzeniem a startem piaskownicy nie zmienia tego, co trafi do zapisu.
+    """
+    czlony = Path(wzgledna).parts
+    if not czlony or any(czlon in ("", ".", "..", "/") for czlon in czlony):
+        raise SesjaError("Metadane sesji wskazują niepoprawne drzewo robocze.")
+    deskryptor = os.open(root.resolve(), FLAGI_MONTOWANIA)
+    try:
+        for czlon in czlony:
+            nastepny = os.open(czlon, FLAGI_MONTOWANIA, dir_fd=deskryptor)
+            os.close(deskryptor)
+            deskryptor = nastepny
+    except BaseException as blad:
+        os.close(deskryptor)
+        if isinstance(blad, OSError):
+            raise SesjaError(
+                "Katalog sesji w projekcie został zmieniony (dowiązanie albo brak katalogu). "
+                "Załóż nową sesję."
+            ) from blad
+        raise
+    return deskryptor
+
+
+def otworz_katalogi_sesji(git_dir: Path, drzewo: Path) -> tuple[tuple[int, Path], ...]:
+    """Deskryptory ``.git`` projektu i drzewa sesji z ich ścieżkami w piaskownicy."""
+    projekt = git_dir.parent
+    git_fd = otworz_katalog(projekt, ".git")
+    try:
+        drzewo_fd = otworz_katalog(projekt, str(drzewo.relative_to(projekt)))
+    except BaseException:
+        os.close(git_fd)
+        raise
+    return ((git_fd, git_dir), (drzewo_fd, drzewo))
+
+
+def zamknij_katalogi(katalogi: tuple[tuple[int, Path], ...]) -> None:
+    for deskryptor, _ in katalogi:
+        os.close(deskryptor)
+
+
+def czytaj_head(root: Path) -> str:
+    """Treść ``.git/HEAD`` bez podążania za dowiązaniami — inaczej serwer oddałby początek cudzego pliku."""
+    try:
+        git_fd = os.open(root / ".git", FLAGI_KATALOGU)
+    except OSError:
+        return ""
+    try:
+        plik_fd = os.open("HEAD", os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK | os.O_CLOEXEC, dir_fd=git_fd)
+    except OSError:
+        return ""
+    finally:
+        os.close(git_fd)
+    with os.fdopen(plik_fd, "rb") as plik:
+        if not stat.S_ISREG(os.fstat(plik.fileno()).st_mode):
+            return ""
+        return plik.read(256).decode("utf-8", "replace").strip()
+
+
 def srodowisko_gita(settings: Settings) -> dict[str, str]:
-    env = dict(os.environ)
-    env.update(
+    """Środowisko gita budowane od zera: bez konfiguracji serwera i bez konfiguracji systemu i konta."""
+    return piaskownica.srodowisko(
         {
+            "GIT_CONFIG_NOSYSTEM": "1",
+            "GIT_CONFIG_GLOBAL": "/dev/null",
+            "GIT_ATTR_NOSYSTEM": "1",
             "GIT_TERMINAL_PROMPT": "0",
             "GIT_ASKPASS": "",
             "SSH_ASKPASS": "",
@@ -102,37 +202,83 @@ def srodowisko_gita(settings: Settings) -> dict[str, str]:
             "LC_ALL": "C.UTF-8",
         }
     )
-    return env
 
 
-async def git(settings: Settings, cwd: Path, *argumenty: str) -> tuple[int, str, str]:
-    """Git bez powłoki i bez haków; zwraca kod wyjścia, stdout i stderr."""
+async def _wynik(proces: asyncio.subprocess.Process, limit_s: float) -> tuple[bytes, bytes]:
+    try:
+        return await asyncio.wait_for(proces.communicate(), limit_s)
+    except TimeoutError:
+        proces.kill()
+        await proces.wait()
+        raise LimitCzasuGita("Polecenie git przekroczyło limit czasu.") from None
+
+
+async def _sprawdz_konfiguracje(cwd: Path, zmienne: dict[str, str]) -> None:
+    """Bez piaskownicy: odmowa pracy na repozytorium, którego konfiguracja uruchamia programy."""
     proces = await asyncio.create_subprocess_exec(
         "git",
-        *BEZPIECZNY_GIT,
-        *argumenty,
+        "config",
+        "--list",
+        "--null",
         cwd=cwd,
-        env=srodowisko_gita(settings),
+        env=zmienne,
+        stdin=asyncio.subprocess.DEVNULL,
+        stdout=asyncio.subprocess.PIPE,
+        stderr=asyncio.subprocess.DEVNULL,
+    )
+    wyjscie, _ = await _wynik(proces, LIMIT_CZASU_GITA_S)
+    for wpis in wyjscie.decode("utf-8", "replace").split("\x00"):
+        klucz = wpis.split("\n", 1)[0].strip().lower()
+        if klucz and RYZYKOWNA_KONFIGURACJA.match(klucz):
+            raise SesjaError(
+                f"Ustawienie repozytorium „{klucz}” uruchamia zewnętrzny program, więc Nexus nie wykona "
+                "na tym projekcie polecenia git. Usuń je z pliku .git/config i spróbuj ponownie."
+            )
+
+
+async def uruchom_git(
+    settings: Settings, projekt: Path, cwd: Path, *argumenty: str, limit_s: float = LIMIT_CZASU_GITA_S
+) -> tuple[int, bytes, bytes]:
+    """Git na repozytorium projektu; zwraca kod wyjścia, stdout i stderr.
+
+    Konfigurację, atrybuty i metadane repozytorium pisze sesja agenta albo terminal konta, więc
+    git serwera wykonuje się w piaskownicy: widzi wyłącznie katalog ``projekt`` (do zapisu)
+    i łańcuch narzędzi, bez sieci i bez środowiska serwera. Bez piaskownicy (instalacja bez
+    ``bwrap``) repozytorium z konfiguracją uruchamiającą programy jest odrzucane.
+    """
+    polecenie = ["git", *BEZPIECZNY_GIT, *argumenty]
+    zmienne = srodowisko_gita(settings)
+    if settings.agent_piaskownica and piaskownica.dostepna():
+        await piaskownica.przygotuj_sekrety()
+        polecenie = piaskownica.polecenie(
+            piaskownica.znajdz_bwrap(), polecenie, cwd=cwd, zapis=(projekt,), srodowisko_procesu=zmienne
+        )
+        zmienne = piaskownica.srodowisko_bwrap()
+    else:
+        await _sprawdz_konfiguracje(cwd, zmienne)
+    proces = await asyncio.create_subprocess_exec(
+        *polecenie,
+        cwd=cwd,
+        env=zmienne,
         stdin=asyncio.subprocess.DEVNULL,
         stdout=asyncio.subprocess.PIPE,
         stderr=asyncio.subprocess.PIPE,
     )
-    try:
-        wyjscie, bledy = await asyncio.wait_for(proces.communicate(), LIMIT_CZASU_GITA_S)
-    except TimeoutError:
-        proces.kill()
-        await proces.wait()
-        raise SesjaError("Polecenie git przekroczyło limit czasu.") from None
-    return (
-        proces.returncode or 0,
-        wyjscie.decode("utf-8", "replace"),
-        bledy.decode("utf-8", "replace").strip(),
-    )
+    wyjscie, bledy = await _wynik(proces, limit_s)
+    return proces.returncode or 0, wyjscie, bledy
+
+
+async def git(
+    settings: Settings, cwd: Path, *argumenty: str, projekt: Path | None = None
+) -> tuple[int, str, str]:
+    """Git na repozytorium projektu (``uruchom_git``); ``projekt`` — gdy ``cwd`` to drzewo sesji."""
+    kod, wyjscie, bledy = await uruchom_git(settings, projekt or cwd, cwd, *argumenty)
+    return kod, wyjscie.decode("utf-8", "replace"), bledy.decode("utf-8", "replace").strip()
 
 
 async def galaz_projektu(settings: Settings, root: Path) -> str:
     """Bieżąca gałąź katalogu projektu; błąd, gdy projekt nie ma gałęzi z commitem."""
-    if not (root / ".git").is_dir():
+    if not ma_repozytorium(root):
         raise SesjaError("Projekt nie ma repozytorium git – osobne drzewo robocze wymaga git.")
     kod, wyjscie, _ = await git(settings, root, "symbolic-ref", "--short", "-q", "HEAD")
     galaz = wyjscie.strip()
@@ -145,15 +291,32 @@ async def galaz_projektu(settings: Settings, root: Path) -> str:
 
 
 def _wyklucz_katalog_sesji(root: Path) -> None:
-    """Dopisuje ``.nexus-sesje/`` do lokalnych wykluczeń repozytorium (poza historią i ``git status``)."""
-    plik = root / ".git" / "info" / "exclude"
-    plik.parent.mkdir(parents=True, exist_ok=True)
-    tresc = plik.read_text(encoding="utf-8") if plik.is_file() else ""
+    """Dopisuje ``.nexus-sesje/`` do ``.git/info/exclude``; każdy człon otwierany bez dowiązań."""
     wpis = f"{KATALOG_SESJI}/"
-    if wpis not in tresc.splitlines():
-        plik.write_text(
-            tresc + ("" if not tresc or tresc.endswith("\n") else "\n") + wpis + "\n", encoding="utf-8"
-        )
+    try:
+        git_fd = os.open(root / ".git", FLAGI_KATALOGU)
+        try:
+            with contextlib.suppress(FileExistsError):
+                os.mkdir("info", 0o755, dir_fd=git_fd)
+            info_fd = os.open("info", FLAGI_KATALOGU, dir_fd=git_fd)
+        finally:
+            os.close(git_fd)
+        try:
+            plik_fd = os.open(
+                "exclude", os.O_RDWR | os.O_CREAT | os.O_NOFOLLOW | os.O_CLOEXEC, 0o644, dir_fd=info_fd
+            )
+        finally:
+            os.close(info_fd)
+        with os.fdopen(plik_fd, "r+", encoding="utf-8") as plik:
+            if not stat.S_ISREG(os.fstat(plik.fileno()).st_mode):
+                raise SesjaError("Repozytorium projektu jest uszkodzone: .git/info/exclude nie jest plikiem.")
+            tresc = plik.read()
+            if wpis not in tresc.splitlines():
+                plik.write(("" if not tresc or tresc.endswith("\n") else "\n") + wpis + "\n")
+    except OSError as blad:
+        raise SesjaError(
+            "Repozytorium projektu jest uszkodzone: nie da się zapisać .git/info/exclude."
+        ) from blad
 
 
 async def utworz_drzewo(settings: Settings, root: Path, identyfikator: uuid.UUID) -> dict[str, str]:
@@ -185,11 +348,11 @@ async def usun_drzewo(settings: Settings, root: Path, meta: Mapping[str, Any] | 
             cel = safe_path(root, wzgledna)
         except WorkspaceError:
             return
-        if (root / ".git").is_dir():
+        if ma_repozytorium(root):
             await git(settings, root, "worktree", "remove", "--force", str(cel))
         if cel.exists():
             await asyncio.to_thread(shutil.rmtree, cel, True)
-        if (root / ".git").is_dir():
+        if ma_repozytorium(root):
             await git(settings, root, "worktree", "prune")
             if galaz.startswith(PREFIKS_GALEZI):
                 await git(settings, root, "branch", "-D", galaz)
@@ -213,10 +376,12 @@ async def scal(settings: Settings, root: Path, meta: Mapping[str, Any], tytul: s
                 f"Projekt jest teraz na gałęzi „{baza}”, a sesja została założona z „{oczekiwana}”. "
                 f"Przełącz projekt na „{oczekiwana}” i spróbuj ponownie."
             )
-        _, stan, _ = await git(settings, cel, "status", "--porcelain")
+        _, stan, _ = await git(settings, cel, "status", "--porcelain", projekt=root)
         if stan.strip():
-            await git(settings, cel, "add", "-A")
-            kod, _, blad = await git(settings, cel, "commit", "-q", "-m", f"Zmiany sesji „{tytul}”")
+            await git(settings, cel, "add", "-A", projekt=root)
+            kod, _, blad = await git(
+                settings, cel, "commit", "-q", "-m", f"Zmiany sesji „{tytul}”", projekt=root
+            )
             if kod != 0:
                 raise SesjaError(f"Nie udało się zatwierdzić zmian sesji: {blad[-200:] or 'błąd git'}")
         kod, _, blad = await git(settings, root, "merge", "--no-ff", "-m", f"Scalenie sesji „{tytul}”", galaz)

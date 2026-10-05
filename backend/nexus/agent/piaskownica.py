@@ -833,11 +833,15 @@ def polecenie(
     pliki: tuple[tuple[Path, Path] | Nakladka, ...] = (),
     katalogi_tylko_odczyt: tuple[tuple[Path, Path], ...] = (),
     puste: tuple[Path, ...] = (),
+    zapis_fd: tuple[tuple[int, Path], ...] = (),
 ) -> list[str]:
     """Owija polecenie CLI w ``bwrap``.
 
     ``zapis`` to katalogi, w których agent ma pracować (projekt, profil sesji, katalog
-    roboczy zadania); ``odczyt`` to dodatkowe katalogi tylko do odczytu; ``siec`` wpuszcza
+    roboczy zadania); ``zapis_fd`` to pary (deskryptor katalogu otwartego bez dowiązań, ścieżka
+    w środku) — katalogi, które agent mógłby podmienić, zanim ``bwrap`` je zamontuje; wywołujący
+    przekazuje deskryptory w ``pass_fds``; ``odczyt`` to dodatkowe katalogi tylko do odczytu;
+    ``siec`` wpuszcza
     proces do sieci hosta — wyłącznie wyjście awaryjne, domyślnie przestrzeń sieciowa jest
     pusta; ``posrednik`` (``posrednik_sieci.Lacze``) daje internet przez pośrednika: katalog
     łącza do zapisu, zmienne ``HTTP(S)_PROXY`` i start przekaźnika przed poleceniem — nie łączy
@@ -917,6 +921,8 @@ def polecenie(
         args += ["--tmpfs", str(katalog.resolve())]
     for katalog in _katalogi_zapisu((*zapis, posrednik.katalog) if posrednik is not None else zapis):
         args += ["--bind", str(katalog), str(katalog)]
+    for deskryptor, cel in zapis_fd:
+        args += ["--bind-fd", str(deskryptor), str(cel)]
     # Po montowaniach tylko do odczytu: podpięcie pliku albo katalogu przykrywa jego odpowiednik
     # z łańcucha, a warstwa overlay daje zapis nad katalogiem programu (``zapis_sdk``).
     for miejsce in pliki:

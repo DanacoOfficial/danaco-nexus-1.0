@@ -17,11 +17,12 @@ from __future__ import annotations
 
 import asyncio
 import uuid
+from dataclasses import dataclass, field
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from typing import Any
 
-from fastapi import APIRouter, Depends, HTTPException, Request, status
+from fastapi import APIRouter, Depends, FastAPI, HTTPException, Request, status
 from pydantic import BaseModel, Field
 
 from nexus import __version__, model_krotki
@@ -53,9 +54,35 @@ async def configuration(request: Request) -> dict[str, Any]:
 MAX_ZAZNACZENIE = 20_000
 MAX_POLECENIE = 2_000
 
-#: Koszt jednej szybkiej akcji w kredytach. Akcja jest krótka i bez narzędzi, więc
-#: cena jest stała — użytkownik ma wiedzieć z góry, ile go kosztuje kliknięcie.
+#: Najniższy koszt szybkiej akcji w kredytach (i rezerwacja na czas akcji). Dłuższy tekst
+#: kosztuje według żetonów modelu, tak samo jak praca agenta.
 KOSZT_AKCJI = 2
+
+
+@dataclass
+class AkcjeWToku:
+    """Koszt akcji w toku procesu API, zarezerwowany na koncie rozliczeniowym (bez limitu liczby akcji)."""
+
+    rezerwacje: dict[uuid.UUID, int] = field(default_factory=dict)
+    zamek: asyncio.Lock = field(default_factory=asyncio.Lock)
+
+    def zajmij(self, konto: uuid.UUID) -> None:
+        self.rezerwacje[konto] = self.rezerwacje.get(konto, 0) + KOSZT_AKCJI
+
+    def zwolnij(self, konto: uuid.UUID) -> None:
+        zostaje = self.rezerwacje.get(konto, 0) - KOSZT_AKCJI
+        if zostaje > 0:
+            self.rezerwacje[konto] = zostaje
+        else:
+            self.rezerwacje.pop(konto, None)
+
+
+def akcje_w_toku(app: FastAPI) -> AkcjeWToku:
+    """Rejestr akcji aplikacji (tworzony przy pierwszym użyciu, w pętli zdarzeń aplikacji)."""
+    rejestr = getattr(app.state, "szybkie_akcje", None)
+    if rejestr is None:
+        rejestr = app.state.szybkie_akcje = AkcjeWToku()
+    return rejestr
 
 
 class SzybkaAkcja(BaseModel):
@@ -91,24 +118,39 @@ async def szybka_akcja(
     payload: SzybkaAkcja, request: Request, owner: uuid.UUID = Depends(wlasciciel)
 ) -> dict[str, str]:
     """Jedna krótka akcja na zaznaczonym tekście; odpowiedź wraca wprost do przybornika."""
-    settings = request.app.state.settings
     database = request.app.state.database
     # Członek grupy pracuje na puli założyciela, tak jak przy zleceniach w rozmowie.
     konto = await konto_rozliczeniowe(database, owner)
+    w_toku = akcje_w_toku(request.app)
+    # Saldo liczone razem z akcjami w toku: obciążenie przychodzi po odpowiedzi modelu,
+    # a bez rezerwacji konto z jednym kredytem uruchamiało dowolnie wiele akcji naraz.
+    async with w_toku.zamek:
+        try:
+            await ksiega.sprawdz_przed_zleceniem(database, konto)
+        except ksiega.BrakKredytow as brak:
+            raise HTTPException(status.HTTP_402_PAYMENT_REQUIRED, str(brak)) from brak
+        saldo = (await ksiega.stan(database, konto)).saldo
+        if saldo - w_toku.rezerwacje.get(konto, 0) < KOSZT_AKCJI:
+            raise HTTPException(status.HTTP_402_PAYMENT_REQUIRED, str(ksiega.BrakKredytow(saldo)))
+        w_toku.zajmij(konto)
     try:
-        await ksiega.sprawdz_przed_zleceniem(database, konto)
-    except ksiega.BrakKredytow as brak:
-        raise HTTPException(status.HTTP_402_PAYMENT_REQUIRED, str(brak)) from brak
+        return await _wykonaj(request, payload, konto)
+    finally:
+        w_toku.zwolnij(konto)
 
+
+async def _wykonaj(request: Request, payload: SzybkaAkcja, konto: uuid.UUID) -> dict[str, str]:
+    settings = request.app.state.settings
+    database = request.app.state.database
     uruchamiacz = getattr(request.app.state, "szybka_akcja_runner", None)
     pytanie = _prompt(payload)
 
-    def pracuj() -> str:
+    def pracuj() -> tuple[str, dict[str, Any]]:
         with TemporaryDirectory(prefix="nexus-przybornik-") as katalog:
-            return model_krotki.zapytaj(settings, pytanie, Path(katalog), uruchamiacz)
+            return model_krotki.zapytaj_ze_zuzyciem(settings, pytanie, Path(katalog), uruchamiacz)
 
     try:
-        odpowiedz = await asyncio.to_thread(pracuj)
+        odpowiedz, uzycie = await asyncio.to_thread(pracuj)
     except Exception as blad:  # noqa: BLE001 — użytkownik ma dostać zdanie, nie ślad wykonania
         raise HTTPException(
             status.HTTP_503_SERVICE_UNAVAILABLE,
@@ -120,5 +162,6 @@ async def szybka_akcja(
         raise HTTPException(
             status.HTTP_502_BAD_GATEWAY, "Nexus nie zwrócił treści dla tego zaznaczenia."
         )
-    await ksiega.obciaz(database, konto, KOSZT_AKCJI, uuid.uuid4())
+    koszt = max(KOSZT_AKCJI, ksiega.koszt_przebiegu(uzycie))
+    await ksiega.obciaz(database, konto, koszt, uuid.uuid4(), uzycie, opis="Szybka akcja")
     return {"wynik": tresc}

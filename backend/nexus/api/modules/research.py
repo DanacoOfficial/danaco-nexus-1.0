@@ -20,6 +20,8 @@ from nexus.api.auth import require_session, wlasciciel
 from nexus.api.conversations import ACTIVE_STATUSES, SendMessage, send_message
 from nexus.db import Conversation, Database, Message, Run, StoredFile, utcnow
 from nexus.models.research import KnowledgeCollection, KnowledgeNote, KnowledgeSource, ResearchReport
+from nexus.platnosci import kredyty
+from nexus.platnosci.grupy import konto_rozliczeniowe
 from nexus.research import store
 from nexus.research.web import FetchError, fetch_page
 from nexus.storage import FileStorage
@@ -160,6 +162,37 @@ def _schedule_index(request: Request, tasks: BackgroundTasks, model: type, entry
     tasks.add_task(store.index_entry, _database(request), request.app.state.knowledge, model, entry_id)
 
 
+async def _sprawdz_saldo(request: Request, owner: uuid.UUID) -> uuid.UUID:
+    """Konto rozliczeniowe zlecenia płatnego indeksowania; 402, gdy saldo nie wystarcza."""
+    database = _database(request)
+    konto = await konto_rozliczeniowe(database, owner)
+    try:
+        await kredyty.sprawdz_przed_zleceniem(database, konto)
+    except kredyty.BrakKredytow as brak:
+        raise HTTPException(status.HTTP_402_PAYMENT_REQUIRED, str(brak)) from brak
+    return konto
+
+
+async def _indeksuj_platnie(
+    database: Database, knowledge: Any, entry_id: uuid.UUID, konto: uuid.UUID
+) -> None:
+    """Indeksuje źródło i — gdy się udało — obciąża konto stawką narzędzia ``index_documents``."""
+    blad = await store.index_entry(database, knowledge, KnowledgeSource, entry_id)
+    if blad:
+        return
+    try:
+        koszt = kredyty.KOSZT_NARZEDZI["index_documents"]
+        await kredyty.obciaz(database, konto, koszt, entry_id, opis="Indeksowanie źródła")
+    except Exception:  # noqa: BLE001 - brak naliczenia nie może cofnąć indeksu
+        _dziennik.exception("Nie udało się naliczyć kredytów za indeksowanie %s", entry_id)
+
+
+def _schedule_paid_index(
+    request: Request, tasks: BackgroundTasks, entry_id: uuid.UUID, konto: uuid.UUID
+) -> None:
+    tasks.add_task(_indeksuj_platnie, _database(request), request.app.state.knowledge, entry_id, konto)
+
+
 async def _fetch(request: Request, url: str) -> Any:
     settings = request.app.state.settings
     try:
@@ -286,9 +319,10 @@ async def add_source(
     tasks: BackgroundTasks,
     owner: uuid.UUID = Depends(wlasciciel),
 ) -> dict[str, Any]:
-    """Dodaje źródło: stronę po adresie, przesłany plik albo wklejony tekst; indeksuje w tle."""
+    """Dodaje źródło: stronę po adresie, przesłany plik albo wklejony tekst; indeksuje w tle (płatnie)."""
     database = _database(request)
     collection = await _collection(database, collection_id, owner)
+    konto = await _sprawdz_saldo(request, owner)
     meta: dict[str, Any] = {"saved_by": "user"}
     if payload.file_id is not None:
         record = await _get(database, StoredFile, payload.file_id, "Nie znaleziono pliku.")
@@ -358,7 +392,7 @@ async def add_source(
         )
     else:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "Podaj adres strony, plik albo treść.")
-    _schedule_index(request, tasks, KnowledgeSource, source.id)
+    _schedule_paid_index(request, tasks, source.id, konto)
     return store.source_payload(source)
 
 
@@ -401,9 +435,10 @@ async def update_source(
 async def reindex_source(
     source_id: uuid.UUID, request: Request, tasks: BackgroundTasks, owner: uuid.UUID = Depends(wlasciciel)
 ) -> dict[str, bool]:
-    """Ponawia indeksowanie źródła (np. po niedostępności bazy wektorowej)."""
+    """Ponawia indeksowanie źródła (np. po niedostępności bazy wektorowej); płatne, gdy się uda."""
     await _entry(_database(request), KnowledgeSource, source_id, owner, "Nie znaleziono źródła.")
-    _schedule_index(request, tasks, KnowledgeSource, source_id)
+    konto = await _sprawdz_saldo(request, owner)
+    _schedule_paid_index(request, tasks, source_id, konto)
     return {"ok": True}
 
 

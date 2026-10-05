@@ -84,6 +84,16 @@ def odczytaj_odpowiedz(stdout: str) -> str:
     return tekst[:LIMIT_ODPOWIEDZI]
 
 
+def odczytaj_zuzycie(stdout: str) -> dict[str, Any]:
+    """Zużycie modelu (``usage``) z wyniku ``claude -p --output-format json``; pusty, gdy go brak."""
+    try:
+        koperta: Any = json.loads(stdout.strip().splitlines()[-1] if stdout.strip() else "")
+    except (json.JSONDecodeError, IndexError):
+        return {}
+    uzycie = koperta.get("usage") if isinstance(koperta, dict) else None
+    return uzycie if isinstance(uzycie, dict) else {}
+
+
 def polecenie_cli(settings: Settings, pytanie: str) -> list[str]:
     """Wywołanie CLI bez narzędzi, bez serwerów MCP, bez ustawień z plików i bez zapisu sesji."""
     from nexus.agent.runner import BEZ_USTAWIEN_Z_PLIKOW
@@ -108,9 +118,17 @@ def polecenie_cli(settings: Settings, pytanie: str) -> list[str]:
 
 def zapytaj(settings: Settings, pytanie: str, katalog: Path, uruchamiacz: Uruchamiacz | None = None) -> str:
     """Zadaje modelowi jedno pytanie i zwraca tekst odpowiedzi."""
+    return zapytaj_ze_zuzyciem(settings, pytanie, katalog, uruchamiacz)[0]
+
+
+def zapytaj_ze_zuzyciem(
+    settings: Settings, pytanie: str, katalog: Path, uruchamiacz: Uruchamiacz | None = None
+) -> tuple[str, dict[str, Any]]:
+    """Jak ``zapytaj``, razem ze zużyciem żetonów (do rozliczenia kredytami)."""
     from nexus.agent.runner import cli_environment
 
     katalog.mkdir(parents=True, exist_ok=True)
     biegacz = uruchamiacz or _domyslny_uruchamiacz(settings.tworczy_translate_timeout_s)
     srodowisko = cli_environment(settings, katalog)
-    return odczytaj_odpowiedz(biegacz(polecenie_cli(settings, pytanie), srodowisko, katalog))
+    stdout = biegacz(polecenie_cli(settings, pytanie), srodowisko, katalog)
+    return odczytaj_odpowiedz(stdout), odczytaj_zuzycie(stdout)

@@ -1040,3 +1040,37 @@ def test_narzedzia_bazy_wiedzy_nie_pokazuja_cudzych_wpisow(tool_env: tuple[Any, 
             "knowledge_notes",
             {"action": "add", "content": "Dopisek", "source_id": wlasciciel.data["source_id"]},
         )
+
+
+def test_indeksowanie_zrodla_jest_platne(api_client: tuple[TestClient, FakeKnowledge, Settings]) -> None:
+    """Dodanie źródła i ponowne indeksowanie kosztują jak narzędzie index_documents — tylko gdy się udało."""
+    from nexus.db import ADMIN_OWNER
+    from nexus.platnosci import kredyty
+
+    client, knowledge, settings = api_client
+
+    def obciazenia() -> list[tuple[int, str]]:
+        async def odczyt() -> list[tuple[int, str]]:
+            baza = Database(settings.database_url)
+            wpisy = await kredyty.historia(baza, ADMIN_OWNER)
+            wynik = [(int(w["zmiana"]), str(w["opis"])) for w in wpisy if int(w["zmiana"]) < 0]
+            await baza.close()
+            return wynik
+
+        return asyncio.run(odczyt())
+
+    cid = client.post("/api/research/kolekcje", json={"name": "Koszty"}, headers=HEADERS).json()["id"]
+    zrodlo = client.post(
+        f"/api/research/kolekcje/{cid}/zrodla",
+        json={"title": "Notatka", "content": "Treść do indeksu."},
+        headers=HEADERS,
+    ).json()
+    koszt = kredyty.KOSZT_NARZEDZI["index_documents"]
+    assert obciazenia() == [(-koszt, "Indeksowanie źródła")]
+
+    def awaria(*_args: Any, **_kwargs: Any) -> int:
+        raise RuntimeError("Qdrant niedostępny")
+
+    knowledge.index = awaria  # type: ignore[method-assign]
+    assert client.post(f"/api/research/zrodla/{zrodlo['id']}/indeksuj", headers=HEADERS).status_code == 202
+    assert len(obciazenia()) == 1

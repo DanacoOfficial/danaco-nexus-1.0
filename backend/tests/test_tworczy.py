@@ -349,6 +349,74 @@ def test_image_api_jobs(client: TestClient, tmp_path: Path) -> None:
     assert client.get("/api/obrazy/zadania/nieznane").status_code == 404
 
 
+def _wyslij_wycinek(client: TestClient) -> str:
+    buffer = io.BytesIO()
+    _cutout().save(buffer, format="PNG")
+    uploaded = client.post("/api/files", files={"file": ("wycinek.png", buffer.getvalue())}, headers=HEADERS)
+    return uploaded.json()["id"]
+
+
+def _zmien_tlo(client: TestClient, file_id: str):  # noqa: ANN202
+    tresc = {"file_id": file_id, "mode": "color", "color": "#ffffff"}
+    return client.post("/api/obrazy/zmien-tlo", json=tresc, headers=HEADERS)
+
+
+def test_zadanie_modulu_obciaza_konto_kosztem_narzedzia(client: TestClient, settings: Settings) -> None:
+    import asyncio
+    import uuid
+
+    from sqlalchemy import select
+
+    from nexus.db import Database
+    from nexus.platnosci import kredyty
+
+    zadanie = _zmien_tlo(client, _wyslij_wycinek(client))
+    assert zadanie.status_code == 202, zadanie.text
+    assert _wait(client, f"/api/obrazy/zadania/{zadanie.json()['id']}")["status"] == "done"
+
+    async def obciazenia() -> list[int]:
+        baza = Database(settings.database_url)
+        async with baza.session() as sesja:
+            zapytanie = select(kredyty.RuchKredytow.zmiana).where(
+                kredyty.RuchKredytow.run_id == uuid.UUID(zadanie.json()["id"])
+            )
+            wynik = list((await sesja.scalars(zapytanie)).all())
+        await baza.close()
+        return wynik
+
+    assert asyncio.run(obciazenia()) == [-kredyty.KOSZT_NARZEDZI["change_background"]]
+
+
+
+def test_dluzsze_zadanie_modulu_doplaca_za_czas(
+    client: TestClient, settings: Settings, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Rezerwacja to stawka narzędzia; gdy praca trwała dłużej, liczy się dopłata czasowa (wyższa)."""
+    import asyncio
+    import uuid
+
+    from sqlalchemy import select
+
+    from nexus.db import Database
+    from nexus.platnosci import kredyty
+
+    monkeypatch.setattr(kredyty, "doplata_czasowa", lambda _czas_ms: 50)
+    zadanie = _zmien_tlo(client, _wyslij_wycinek(client))
+    assert zadanie.status_code == 202, zadanie.text
+    assert _wait(client, f"/api/obrazy/zadania/{zadanie.json()['id']}")["status"] == "done"
+
+    async def obciazenia() -> list[int]:
+        baza = Database(settings.database_url)
+        async with baza.session() as sesja:
+            zapytanie = select(kredyty.RuchKredytow.zmiana).where(
+                kredyty.RuchKredytow.run_id == uuid.UUID(zadanie.json()["id"])
+            )
+            wynik = list((await sesja.scalars(zapytanie)).all())
+        await baza.close()
+        return wynik
+
+    assert asyncio.run(obciazenia()) == [-50]
+
 # --- tłumaczenie ----------------------------------------------------------------------------------
 
 

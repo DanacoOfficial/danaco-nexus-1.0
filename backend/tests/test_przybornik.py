@@ -148,3 +148,92 @@ def test_szybka_akcja_czlonka_grupy_schodzi_z_puli_zalozyciela(
     assert odpowiedz.status_code == 200, odpowiedz.text
     assert w_bazie(settings, lambda baza: ksiega.stan(baza, szef)).saldo == 50 - KOSZT_AKCJI
     assert w_bazie(settings, lambda baza: ksiega.historia(baza, pracownik)) == []
+
+
+def _rownolegle_akcje(klient: TestClient, liczba: int) -> list[int]:
+    """Kody odpowiedzi ``liczba`` akcji wysłanych naraz; model odpowiada dopiero po zwolnieniu."""
+    import threading
+    from concurrent.futures import ThreadPoolExecutor
+    from concurrent.futures import wait as zakonczone
+
+    zwolnij = threading.Event()
+
+    def wolny_model(polecenie, srodowisko, katalog):  # type: ignore[no-untyped-def]
+        zwolnij.wait(10)
+        return '{"type":"result","subtype":"success","result":"Gotowe."}'
+
+    klient.app.state.szybka_akcja_runner = wolny_model
+    tresc = {"tekst": "fragment", "polecenie": "skróć"}
+    with ThreadPoolExecutor(max_workers=liczba) as pula:
+        wyniki = [
+            pula.submit(klient.post, "/api/rozszerzenie/szybka-akcja", json=tresc, headers=HEADERS)
+            for _ in range(liczba)
+        ]
+        # Odmowy wracają od razu; przyjęte akcje czekają na model, dopóki ich nie zwolnimy.
+        zakonczone(wyniki, timeout=3)
+        zwolnij.set()
+        return sorted(wynik.result().status_code for wynik in wyniki)
+
+
+def test_szybka_akcja_bez_limitu_akcji_w_toku(
+    client: TestClient,  # noqa: F811
+    settings: Settings,  # noqa: F811
+) -> None:
+    """Bez limitu liczby akcji na konto (decyzja właściciela 04.10.2026): ogranicza tylko saldo."""
+    set_password(settings)
+    zaloguj(client)
+    assert _rownolegle_akcje(client, 3) == [200, 200, 200]
+
+
+def test_szybka_akcja_rezerwuje_koszt_akcji_w_toku(
+    client: TestClient,  # noqa: F811
+    settings: Settings,  # noqa: F811
+) -> None:
+    """Konto z saldem na jedną akcję nie uruchomi drugiej, zanim pierwsza zostanie rozliczona."""
+    from sqlalchemy import update
+
+    set_password(settings)
+    zaloguj(client)
+
+    async def jedna_akcja() -> None:
+        baza = Database(settings.database_url)
+        await ksiega.sprawdz_przed_zleceniem(baza, ADMIN_OWNER)
+        async with baza.session() as sesja:
+            await sesja.execute(
+                update(ksiega.SaldoKredytow)
+                .where(ksiega.SaldoKredytow.owner_id == ADMIN_OWNER)
+                .values(saldo=KOSZT_AKCJI + 1)
+            )
+        await baza.close()
+
+    asyncio.run(jedna_akcja())
+    assert _rownolegle_akcje(client, 2) == [200, 402]
+
+
+def test_szybka_akcja_placi_wedlug_zetonow_modelu(
+    client: TestClient,  # noqa: F811
+    settings: Settings,  # noqa: F811
+) -> None:
+    """Dłuższa akcja kosztuje według żetonów (jak praca agenta), krótka — najmniej KOSZT_AKCJI."""
+    set_password(settings)
+    zaloguj(client)
+
+    async def saldo(zmiana: int = 0) -> int:
+        baza = Database(settings.database_url)
+        if zmiana:
+            await ksiega.przydziel(baza, ADMIN_OWNER, zmiana, "test")
+        wynik = (await ksiega.stan(baza, ADMIN_OWNER)).saldo
+        await baza.close()
+        return wynik
+
+    przed = asyncio.run(saldo(100))
+    client.app.state.szybka_akcja_runner = lambda polecenie, srodowisko, katalog: (
+        '{"type":"result","subtype":"success","result":"Gotowe.",'
+        '"usage":{"input_tokens":500,"output_tokens":2000}}'
+    )
+    tresc = {"tekst": "fragment", "polecenie": "skróć"}
+    odpowiedz = client.post("/api/rozszerzenie/szybka-akcja", json=tresc, headers=HEADERS)
+    assert odpowiedz.status_code == 200, odpowiedz.text
+    oczekiwany = ksiega.koszt_przebiegu({"input_tokens": 500, "output_tokens": 2000})
+    assert oczekiwany > KOSZT_AKCJI
+    assert przed - asyncio.run(saldo()) == oczekiwany

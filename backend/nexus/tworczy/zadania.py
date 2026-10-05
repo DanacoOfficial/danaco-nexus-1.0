@@ -1,8 +1,9 @@
 """Zadania w tle modułów twórczych (obróbka obrazów, tłumaczenie dokumentów) uruchamiane z API.
 
 Moduły wywołują te same narzędzia co agent, ale bezpośrednio – bez rozmowy i modelu.
-Zadanie działa w procesie API (wątek puli), jego stan jest w pamięci; wynikowe pliki trafiają
-do magazynu jak wyniki narzędzi agenta. Interfejs odpytuje stan zadania.
+Zadanie działa w procesie API (własna pula wątków), jego stan jest w pamięci; wynikowe pliki
+trafiają do magazynu jak wyniki narzędzi agenta i są rozliczane tą samą tabelą kosztu narzędzi.
+Interfejs odpytuje stan zadania.
 """
 
 from __future__ import annotations
@@ -10,10 +11,12 @@ from __future__ import annotations
 import asyncio
 import contextlib
 import logging
+import os
 import threading
 import time
 import uuid
 from collections.abc import Awaitable, Callable
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -21,12 +24,18 @@ from fastapi import FastAPI, HTTPException, Request, status
 
 from nexus.api.auth import require_session
 from nexus.file_service import FileService
+from nexus.platnosci import kredyty
+from nexus.platnosci.grupy import konto_rozliczeniowe
 from nexus.tools.base import FileRef, ToolCancelled, ToolContext, ToolError
 
 logger = logging.getLogger(__name__)
 
 MAX_JOBS = 200
 FINISHED_TTL_SECONDS = 6 * 3600
+#: Wątki zadań modułów: tyle, ile ma domyślna pula Pythona, ale osobno od niej. Powiększanie
+#: i usuwanie tła liczą na procesorze minutami; w domyślnej puli pętli zajęłyby wątki zapisu
+#: plików, miniatur i archiwów wszystkich kont.
+WATKI_ZADAN = min(32, (os.cpu_count() or 1) + 4)
 
 
 @dataclass
@@ -44,6 +53,9 @@ class Job:
     finished: float | None = None
     cancel: threading.Event = field(default_factory=threading.Event)
     task: asyncio.Task[None] | None = None
+    #: Konto rozliczeniowe i koszt zarezerwowany na nim do końca zadania.
+    konto: uuid.UUID | None = None
+    koszt: int = 0
 
     def payload(self) -> dict[str, Any]:
         return {
@@ -61,24 +73,44 @@ class JobRegistry:
 
     def __init__(self) -> None:
         self._jobs: dict[str, Job] = {}
+        self.pula = ThreadPoolExecutor(max_workers=WATKI_ZADAN, thread_name_prefix="zadanie-modulu")
+        self._zamki: dict[uuid.UUID, asyncio.Lock] = {}
+
+    def zamek_konta(self, konto: uuid.UUID) -> asyncio.Lock:
+        """Sprawdzenie salda i start zadania jednego konta po kolei — rezerwacja widzi poprzednie."""
+        return self._zamki.setdefault(konto, asyncio.Lock())
+
+    def koszt_w_toku(self, konto: uuid.UUID) -> int:
+        """Koszt trwających zadań konta rozliczeniowego, jeszcze nieobciążony."""
+        return sum(job.koszt for job in self._jobs.values() if job.finished is None and job.konto == konto)
 
     def _prune(self) -> None:
         now = time.time()
         for job_id, job in list(self._jobs.items()):
             if job.finished and now - job.finished > FINISHED_TTL_SECONDS:
                 del self._jobs[job_id]
-        while len(self._jobs) >= MAX_JOBS:
-            oldest = min(self._jobs.values(), key=lambda item: item.created)
-            if oldest.status == "running":
-                raise HTTPException(status.HTTP_429_TOO_MANY_REQUESTS, "Zbyt wiele trwających zadań.")
-            del self._jobs[oldest.id]
+        # Miejsce zwalniają zadania zakończone, od najdawniej zakończonego — trwające zadanie
+        # jednego konta nie blokuje rejestru wszystkim.
+        zakonczone = sorted(
+            (job for job in self._jobs.values() if job.finished), key=lambda job: job.finished or 0.0
+        )
+        while len(self._jobs) >= MAX_JOBS and zakonczone:
+            del self._jobs[zakonczone.pop(0).id]
+        if len(self._jobs) >= MAX_JOBS:
+            raise HTTPException(status.HTTP_429_TOO_MANY_REQUESTS, "Zbyt wiele trwających zadań.")
 
     def start(
-        self, kind: str, work: Callable[[Job], Awaitable[dict[str, Any]]], owner: uuid.UUID | None = None
+        self,
+        kind: str,
+        work: Callable[[Job], Awaitable[dict[str, Any]]],
+        owner: uuid.UUID | None = None,
+        *,
+        konto: uuid.UUID | None = None,
+        koszt: int = 0,
     ) -> Job:
         """Uruchamia zadanie konta ``owner``; ``work`` zwraca wynik (słownik) albo zgłasza błąd."""
         self._prune()
-        job = Job(kind, owner)
+        job = Job(kind, owner, konto=konto, koszt=koszt)
         self._jobs[job.id] = job
 
         async def runner() -> None:
@@ -123,6 +155,7 @@ class JobRegistry:
                 job.task.cancel()
                 with contextlib.suppress(BaseException):
                     await job.task
+        self.pula.shutdown(wait=False, cancel_futures=True)
 
 
 def job_registry(app: FastAPI) -> JobRegistry:
@@ -153,8 +186,13 @@ async def start_tool_job(
     except ToolError as error:
         raise HTTPException(422, str(error)) from error
     app = request.app
+    database = app.state.database
+    rejestr = job_registry(app)
     wlasciciel = (await require_session(request)).owner_id
-    files = FileService(app.state.database, app.state.storage, wlasciciel)
+    # Członek grupy pracuje na puli założyciela, tak jak przy zleceniach w rozmowie.
+    konto = await konto_rozliczeniowe(database, wlasciciel)
+    koszt = kredyty.koszt_przebiegu(None, [tool_name])
+    files = FileService(database, app.state.storage, wlasciciel)
     resolved: dict[uuid.UUID, FileRef] = {}
     for file_id in file_ids:
         try:
@@ -179,13 +217,32 @@ async def start_tool_job(
             progress=lambda text: setattr(job, "progress", text),
             owner_id=wlasciciel,
         )
+        poczatek = time.monotonic()
         try:
-            result = await asyncio.to_thread(tool.handler, context, parsed)
+            petla = asyncio.get_running_loop()
+            result = await petla.run_in_executor(rejestr.pula, tool.handler, context, parsed)
             stored = await files.store_outputs(None, None, result.files)  # type: ignore[arg-type]
         finally:
             await asyncio.to_thread(context.cleanup)
             for extra in extra_files or []:
                 extra.path.unlink(missing_ok=True)
+        # Rezerwacja to stawka z góry; dłuższa praca dopłaca czasem, jak u agenta.
+        czas_ms = int((time.monotonic() - poczatek) * 1000)
+        wywolanie = kredyty.WywolanieNarzedzia(tool_name, czas_ms)
+        naliczone = max(koszt, kredyty.koszt_przebiegu(None, [wywolanie]))
+        try:
+            await kredyty.obciaz(database, konto, naliczone, uuid.UUID(job.id), opis="Zadanie modułu")
+        except Exception:  # noqa: BLE001 - brak naliczenia nie może odebrać użytkownikowi wyniku
+            logger.exception("Nie udało się naliczyć kredytów za zadanie %s (%s)", job.id, tool_name)
         return {"summary": result.summary, "files": stored, "data": result.data}
 
-    return job_registry(app).start(tool_name, work, wlasciciel)
+    # Saldo liczone razem z kosztem trwających zadań konta: obciążenie przychodzi po wykonaniu.
+    async with rejestr.zamek_konta(konto):
+        try:
+            await kredyty.sprawdz_przed_zleceniem(database, konto)
+        except kredyty.BrakKredytow as brak:
+            raise HTTPException(status.HTTP_402_PAYMENT_REQUIRED, str(brak)) from brak
+        saldo = (await kredyty.stan(database, konto)).saldo
+        if saldo < koszt + rejestr.koszt_w_toku(konto):
+            raise HTTPException(status.HTTP_402_PAYMENT_REQUIRED, str(kredyty.BrakKredytow(saldo)))
+        return rejestr.start(tool_name, work, wlasciciel, konto=konto, koszt=koszt)
