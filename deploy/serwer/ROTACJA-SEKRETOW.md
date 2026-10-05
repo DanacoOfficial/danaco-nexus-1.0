@@ -21,8 +21,8 @@ konto `danaco-nexus`).
 
 | Plik | Co to jest | Wystawca / źródło | Wymiana | Restart |
 |---|---|---|---|---|
-| `stripe-klucz` | tajny klucz Stripe (live) | Stripe → Developers → API keys → *Roll key* (stary ważny do wybranego terminu) | `deploy/zapisz-stripe.sh`; po sprawdzeniu zakupu — wygaszenie starego w Stripe | api, worker |
-| `stripe-webhook` | sekret podpisu webhooka Stripe | Stripe → Webhooks → punkt `/api/platnosci/webhook` → *Roll secret* (stary ważny do 24 h) | `deploy/zapisz-stripe.sh` w oknie ważności obu | api |
+| `stripe-klucz` | tajny klucz Stripe (live) | Stripe → Developers → API keys → *Roll key* (stary ważny do wybranego terminu) | `sudo deploy/zapisz-stripe.sh`; po sprawdzeniu zakupu — wygaszenie starego w Stripe | api, worker |
+| `stripe-webhook` | sekret podpisu webhooka Stripe | Stripe → Webhooks → punkt `/api/platnosci/webhook` → *Roll secret* (stary ważny do 24 h) | `sudo deploy/zapisz-stripe.sh` w oknie ważności obu | api |
 | `google-api-key` | klucz Google Cloud (mowa: TTS/STT) | Google Cloud Console → Dane logowania: nowy klucz z tymi samymi ograniczeniami API | `deploy/zapisz-klucz-google.sh`, potem usunięcie starego klucza w konsoli | api, worker |
 | `semantic-scholar-key` (opcjonalny; dziś brak — wyszukiwanie bez klucza) | klucz API Semantic Scholar | formularz Semantic Scholar | `deploy/zapisz-klucz-semantic-scholar.sh` | worker |
 | `chmura-token` | hasło aplikacji Nexusa w Nextcloud (WebDAV) | Nextcloud `occ` (konto usług Nexusa) — nowe hasło aplikacji | `deploy/chmura/konfiguracja.sh` zakłada brakujące; wymiana: nowe hasło aplikacji przez `deploy/chmura/occ.sh`, zapis pliku, usunięcie starego hasła aplikacji | api, worker |
