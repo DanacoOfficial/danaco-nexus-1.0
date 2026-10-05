@@ -287,7 +287,7 @@ Najprościej jednym poleceniem — skrypt pyta o klucz i ceny, zapisuje je z pra
 uzupełnia `konfiguracja/nexus.env` produkcji, restartuje API i sprawdza, czy cennik naprawdę pokazuje przyciski zakupu:
 
 ```bash
-deploy/zapisz-stripe.sh
+sudo deploy/zapisz-stripe.sh
 ```
 
 Skrypt przyjmuje klucze prawdziwe (`sk_live_…`) i testowe (`sk_test_…`). Sprzedaż testowa
