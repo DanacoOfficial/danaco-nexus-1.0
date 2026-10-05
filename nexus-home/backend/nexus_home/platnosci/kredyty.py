@@ -15,8 +15,8 @@ from __future__ import annotations
 import os
 import uuid
 from collections.abc import Iterable
-from dataclasses import dataclass
-from datetime import datetime
+from dataclasses import dataclass, field
+from datetime import datetime, timedelta
 from typing import Any
 
 from sqlalchemy import BigInteger, Index, Integer, String, Uuid, func, select, text
@@ -51,12 +51,25 @@ def stawka(nazwa: str, domyslna: int) -> int:
 DOMYSLNIE_1K_WEJSCIE = 1
 # Za tysiąc żetonów wygenerowanych przez model. Droższe, bo droższe jest też u dostawcy.
 DOMYSLNIE_1K_WYJSCIE = 5
+# Za tysiąc żetonów zapisanych przez model do pamięci podręcznej (np. instrukcja na początku
+# rozmowy). Zapis zużywa limit kont silnika jak zwykłe wejście.
+DOMYSLNIE_1K_ZAPIS_PAMIECI = 1
 # Najmniejsza opłata za przebieg: nawet krótka odpowiedź zajmuje maszynę.
 DOMYSLNIE_MINIMUM = 1
+# Dopłata za czas pracy narzędzia: kredyt za każde pełne ``KROK`` sekund ponad ``PROG`` sekund.
+# Obejmuje każde narzędzie, także dodane w przyszłości — żadne nie zostaje bez ceny.
+DOMYSLNIE_CZAS_PROG_S = 10
+DOMYSLNIE_CZAS_KROK_S = 10
+# Maszyny wirtualne narzędzia ``srodowisko``: kredyty za rozpoczętą minutę pracy w przebiegu.
+DOMYSLNIE_MASZYNA_ZA_MINUTE = {"windows": 5, "android": 5, "linux": 2}
+#: Operacje ``srodowisko``, które nie korzystają z maszyny (informacja o strefie).
+OPERACJE_BEZ_MASZYNY = frozenset({"stan", "wykaz", "instrukcja"})
 # Poniżej tej wartości nie przyjmujemy nowego zlecenia.
 PROG_ZLECENIA = 1
 #: Udział zużycia, od którego dostęp „dobiega końca” (pasek w aplikacji, wiadomość e-mail).
 PROG_OSTRZEZENIA = 0.85
+#: Pole ``szczegoly`` wpisu za przebieg: najwyższy identyfikator rozliczonego wywołania narzędzia.
+KLUCZ_NARZEDZIA_DO = "narzedzia_do_id"
 
 # Narzędzia, których koszt to czas maszyny, a nie żetony. Powiększanie zdjęcia siecią
 # Real-ESRGAN na procesorze potrafi liczyć minuty, a w rozmowie zostawia dwa zdania —
@@ -157,12 +170,59 @@ class StanKredytow:
         return {"saldo": self.saldo, "przydzielone": self.przydzielone, "zuzyte": self.zuzyte}
 
 
-def koszt_narzedzi(nazwy: Iterable[str]) -> int:
-    """Dopłata za narzędzia liczone czasem maszyny, a nie żetonami."""
-    return sum(KOSZT_NARZEDZI.get(nazwa, 0) for nazwa in nazwy)
+@dataclass(frozen=True)
+class WywolanieNarzedzia:
+    """Wywołanie narzędzia do rozliczenia: nazwa, czas pracy i (dla maszyn) operacja i strefa."""
+
+    nazwa: str
+    czas_ms: int = 0
+    poczatek: datetime | None = None
+    argumenty: dict[str, Any] = field(default_factory=dict)
 
 
-def koszt_przebiegu(uzycie: dict[str, Any] | None, narzedzia: Iterable[str] = ()) -> int:
+def doplata_czasowa(czas_ms: int) -> int:
+    """Kredyty za czas pracy narzędzia ponad próg (pełne kroki)."""
+    prog = stawka("CZAS_PROG_S", DOMYSLNIE_CZAS_PROG_S)
+    krok = max(stawka("CZAS_KROK_S", DOMYSLNIE_CZAS_KROK_S), 1)
+    return max(czas_ms // 1000 - prog, 0) // krok
+
+
+def koszt_maszyn(wywolania: Iterable[WywolanieNarzedzia]) -> int:
+    """Minuty maszyn wirtualnych w przebiegu: od pierwszej do ostatniej operacji na strefie."""
+    okna: dict[str, tuple[datetime, datetime]] = {}
+    for w in wywolania:
+        strefa = str(w.argumenty.get("strefa") or "")
+        operacja = str(w.argumenty.get("operacja") or "")
+        if w.nazwa != "srodowisko" or w.poczatek is None or operacja in OPERACJE_BEZ_MASZYNY:
+            continue
+        koniec = w.poczatek + timedelta(milliseconds=w.czas_ms)
+        od, do = okna.get(strefa, (w.poczatek, koniec))
+        okna[strefa] = (min(od, w.poczatek), max(do, koniec))
+    suma = 0
+    for strefa, (od, do) in okna.items():
+        minuty = -(-int((do - od).total_seconds()) // 60) or 1
+        domyslna = DOMYSLNIE_MASZYNA_ZA_MINUTE.get(strefa, max(DOMYSLNIE_MASZYNA_ZA_MINUTE.values()))
+        suma += minuty * stawka(f"MASZYNA_{strefa.upper()}", domyslna)
+    return suma
+
+
+def koszt_narzedzi(wywolania: Iterable[str | WywolanieNarzedzia]) -> int:
+    """Dopłata za narzędzia liczone czasem maszyny, a nie żetonami.
+
+    Narzędzie z tabeli kosztuje swoją stawkę albo dopłatę czasową, wyższą z nich; pozostałe —
+    samą dopłatę czasową. Maszyny wirtualne liczą się minutami (``koszt_maszyn``). Sama nazwa
+    (bez czasu) to dawny zapis: liczy się wtedy tylko stawka z tabeli.
+    """
+    lista = [w if isinstance(w, WywolanieNarzedzia) else WywolanieNarzedzia(w) for w in wywolania]
+    za_narzedzia = sum(
+        max(KOSZT_NARZEDZI.get(w.nazwa, 0), doplata_czasowa(w.czas_ms))
+        for w in lista
+        if w.nazwa != "srodowisko"
+    )
+    return za_narzedzia + koszt_maszyn(lista)
+
+
+def koszt_przebiegu(uzycie: dict[str, Any] | None, narzedzia: Iterable[str | WywolanieNarzedzia] = ()) -> int:
     """Koszt przebiegu w kredytach: żetony modelu plus dopłata za ciężkie narzędzia.
 
     Brak danych o zużyciu nie może oznaczać pracy za darmo — wtedy liczy się opłata
@@ -171,10 +231,12 @@ def koszt_przebiegu(uzycie: dict[str, Any] | None, narzedzia: Iterable[str] = ()
     """
     dane = uzycie or {}
     wejscie = int(dane.get("input_tokens") or 0) + int(dane.get("cache_read_input_tokens") or 0)
+    zapis = int(dane.get("cache_creation_input_tokens") or 0)
     wyjscie = int(dane.get("output_tokens") or 0)
     za_wejscie = wejscie * stawka("1K_WEJSCIE", DOMYSLNIE_1K_WEJSCIE)
+    za_zapis = zapis * stawka("1K_ZAPIS_PAMIECI", DOMYSLNIE_1K_ZAPIS_PAMIECI)
     za_wyjscie = wyjscie * stawka("1K_WYJSCIE", DOMYSLNIE_1K_WYJSCIE)
-    za_zetony = (za_wejscie + za_wyjscie + 999) // 1000
+    za_zetony = (za_wejscie + za_zapis + za_wyjscie + 999) // 1000
     return max(za_zetony + koszt_narzedzi(narzedzia), stawka("MINIMUM", DOMYSLNIE_MINIMUM))
 
 
@@ -285,16 +347,43 @@ async def przydziel(
 
 
 async def obciaz(
-    database: Database, owner: uuid.UUID, ile: int, run_id: uuid.UUID, uzycie: dict[str, Any] | None = None
+    database: Database,
+    owner: uuid.UUID,
+    ile: int,
+    run_id: uuid.UUID,
+    uzycie: dict[str, Any] | None = None,
+    narzedzia_do: int | None = None,
+    opis: str = "Praca agenta",
 ) -> int:
-    """Pomniejsza saldo o koszt zakończonego przebiegu."""
+    """Pomniejsza saldo o koszt zakończonego przebiegu (albo jego części przed wznowieniem).
+
+    ``narzedzia_do`` — najwyższy identyfikator wywołania narzędzia objętego tym obciążeniem:
+    wznowiony przebieg rozlicza już tylko wywołania o wyższym (``rozliczone_narzedzia``).
+    ``opis`` — wpis w historii konta (zadanie modułu twórczego ma własny).
+    """
     if ile <= 0:
         return (await stan(database, owner)).saldo
-    saldo = await _zapisz(
-        database, owner, -ile, "przebieg", "Praca agenta", run_id, {"uzycie": uzycie or {}}
-    )
+    szczegoly: dict[str, Any] = {"uzycie": uzycie or {}}
+    if narzedzia_do is not None:
+        szczegoly[KLUCZ_NARZEDZIA_DO] = narzedzia_do
+    saldo = await _zapisz(database, owner, -ile, "przebieg", opis, run_id, szczegoly)
     await _powiadom_o_dostepie(database, owner)
     return saldo
+
+
+async def rozliczone_narzedzia(database: Database, run_id: uuid.UUID) -> int:
+    """Najwyższy identyfikator wywołania narzędzia rozliczonego już w przebiegu (0, gdy żadnego)."""
+    async with database.session() as session:
+        wpisy = (
+            await session.scalars(
+                select(RuchKredytow.szczegoly).where(
+                    RuchKredytow.run_id == run_id, RuchKredytow.powod == "przebieg"
+                )
+            )
+        ).all()
+    return max(
+        (int(wpis.get(KLUCZ_NARZEDZIA_DO) or 0) for wpis in wpisy if isinstance(wpis, dict)), default=0
+    )
 
 
 async def _powiadom_o_dostepie(database: Database, owner: uuid.UUID) -> None:
