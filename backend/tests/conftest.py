@@ -161,7 +161,62 @@ def harness(tmp_path: Path) -> ToolHarness:
     return ToolHarness(tmp_path)
 
 
+def adres_bazy_procesu(adres: str, proces: str) -> tuple[str, str]:
+    """Adres i nazwa bazy PostgreSQL testów dla procesu pytest-xdist (``nexus_test`` → ``nexus_test_gw3``)."""
+    from sqlalchemy.engine import make_url
+
+    url = make_url(adres)
+    nazwa = f"{url.database}_{proces}"
+    return url.set(database=nazwa).render_as_string(hide_password=False), nazwa
+
+
+def _zaloz_baze_procesu(adres: str, nazwa: str) -> None:
+    """Zakłada pustą bazę ``nazwa`` w klastrze z ``adres`` (rola testów musi mieć CREATEDB)."""
+    import asyncio
+
+    import asyncpg
+    from sqlalchemy.engine import make_url
+
+    url = make_url(adres)
+    zapytanie = {klucz: str(wartosc) for klucz, wartosc in url.query.items()}
+
+    async def zaloz() -> None:
+        polaczenie = await asyncpg.connect(
+            user=url.username,
+            password=url.password,
+            host=url.host or zapytanie.get("host"),
+            port=url.port or (int(zapytanie["port"]) if "port" in zapytanie else None),
+            database=url.database,
+        )
+        try:
+            await polaczenie.execute(f'DROP DATABASE IF EXISTS "{nazwa}" WITH (FORCE)')
+            await polaczenie.execute(f'CREATE DATABASE "{nazwa}"')
+        finally:
+            await polaczenie.close()
+
+    asyncio.run(zaloz())
+
+
+def _baza_postgres_procesu(config: pytest.Config) -> None:
+    """Każdy proces pytest-xdist dostaje własną bazę PostgreSQL testów.
+
+    Fikstury trybu PostgreSQL (``test_api._reset_postgres``, ``test_postgres``, ``test_lejek``…) wołają
+    ``drop_all``/``create_all`` na bazie z ``NEXUS_TEST_POSTGRES_URL``. Procesy na jednej bazie kasowały
+    sobie nawzajem tabele w trakcie testów (CI na main: ``relation "sessions" does not exist``).
+    Zmiana zmiennej w ``pytest_configure`` wyprzedza zbieranie testów, więc widzą ją także moduły,
+    które czytają adres przy imporcie.
+    """
+    adres = os.environ.get("NEXUS_TEST_POSTGRES_URL", "")
+    proces = os.environ.get("PYTEST_XDIST_WORKER") or getattr(config, "workerinput", {}).get("workerid", "")
+    if not adres or not proces:
+        return
+    nowy, nazwa = adres_bazy_procesu(adres, proces)
+    _zaloz_baze_procesu(adres, nazwa)
+    os.environ["NEXUS_TEST_POSTGRES_URL"] = nowy
+
+
 def pytest_configure(config: pytest.Config) -> None:
+    _baza_postgres_procesu(config)
     os.environ.setdefault("NEXUS_DATABASE_URL", "sqlite+aiosqlite:///:memory:")
     # Blokada ciężkich modeli stoi domyślnie w /dev/shm, wspólna z procesami roboczymi
     # serwera — test nie może czekać w kolejce za prawdziwym zleceniem produkcji.

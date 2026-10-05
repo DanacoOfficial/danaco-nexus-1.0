@@ -43,7 +43,10 @@ if [ -n "$PRZEDSIONEK" ] && { [ ! -w "$PRZEDSIONEK" ] \
   PRZEDSIONEK=""
 fi
 for katalog in "$KONFIGURACJA" ${PRZEDSIONEK:+"$PRZEDSIONEK"}; do
-  [ -d "$katalog" ] && [ -w "$katalog" ] || { echo "Brak katalogu albo prawa zapisu: $katalog" >&2; exit 1; }
+  if [ ! -d "$katalog" ] || [ ! -w "$katalog" ]; then
+    echo "Brak katalogu albo prawa zapisu: $katalog" >&2
+    exit 1
+  fi
 done
 
 KLUCZ_PLIK="$KONFIGURACJA/qdrant-api-key"
