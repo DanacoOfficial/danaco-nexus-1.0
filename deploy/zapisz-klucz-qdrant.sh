@@ -46,9 +46,15 @@ if [ -n "$PRZEDSIONEK" ] && { [ ! -w "$PRZEDSIONEK" ] \
   PRZEDSIONEK=""
 fi
 for katalog in "$KONFIGURACJA" ${PRZEDSIONEK:+"$PRZEDSIONEK"}; do
-  [ -d "$katalog" ] && [ -w "$katalog" ] || { echo "Brak katalogu albo prawa zapisu: $katalog" >&2; exit 1; }
+  if [ ! -d "$katalog" ] || [ ! -w "$katalog" ]; then
+    echo "Brak katalogu albo prawa zapisu: $katalog" >&2
+    exit 1
+  fi
   # Plik środowiska sprawdzany przed zapisem klucza: brak wykryty później zostawiłby klucz bez zmiennej.
-  [ -f "$katalog/$SRODOWISKO" ] || { echo "Brak pliku środowiska etapu: $katalog/$SRODOWISKO" >&2; exit 1; }
+  if [ ! -f "$katalog/$SRODOWISKO" ]; then
+    echo "Brak pliku środowiska etapu: $katalog/$SRODOWISKO" >&2
+    exit 1
+  fi
 done
 
 KLUCZ_PLIK="$KONFIGURACJA/qdrant-api-key"
