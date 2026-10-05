@@ -316,7 +316,9 @@ else
 		blad "deploy/caddy/poczta.caddy nie przechodzi caddy adapt"
 	if ((SPRAWDZ)); then
 		info "ZROBIŁBYM: poczta.caddy → $WITRYNY/ i systemctl reload $USLUGA_CADDY"
-		[[ -f $WITRYNY/poczta.caddy ]] && diff -u "$WITRYNY/poczta.caddy" "$PROJEKT/deploy/caddy/poczta.caddy" | sed 's/^/   /' || true
+		if [[ -f $WITRYNY/poczta.caddy ]]; then
+			diff -u "$WITRYNY/poczta.caddy" "$PROJEKT/deploy/caddy/poczta.caddy" | sed 's/^/   /' || true
+		fi
 	else
 		[[ -f $WITRYNY/poczta.caddy ]] && cp -p "$WITRYNY/poczta.caddy" "$TMP/poczta.caddy.poprzedni"
 		install -D -m 0644 "$PROJEKT/deploy/caddy/poczta.caddy" "$WITRYNY/poczta.caddy"
