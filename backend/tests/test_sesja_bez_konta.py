@@ -1,0 +1,44 @@
+"""Sesja okna albo klucz urządzenia konta, którego nie ma w portalu, nie dostaje danych administratora."""
+
+from __future__ import annotations
+
+import asyncio
+import uuid
+from datetime import timedelta
+
+from fastapi.testclient import TestClient
+from test_api import client, set_password, settings  # noqa: F401
+
+from nexus.api.auth import token_hash
+from nexus.config import Settings
+from nexus.db import Database, DeviceToken, UserSession, utcnow
+
+
+def test_sesja_i_klucz_konta_bez_rekordu_dostaja_401(client: TestClient, settings: Settings) -> None:  # noqa: F811
+    set_password(settings)
+    usuniete_konto = uuid.uuid4()
+    token = uuid.uuid4().hex
+    klucz = f"nxd_{uuid.uuid4().hex}"
+
+    async def zaloz() -> None:
+        baza = Database(settings.database_url)
+        async with baza.session() as sesja:
+            sesja.add(
+                UserSession(
+                    token_hash=token_hash(token),
+                    owner_id=usuniete_konto,
+                    expires_at=utcnow() + timedelta(days=1),
+                )
+            )
+            sesja.add(
+                DeviceToken(
+                    token_hash=token_hash(klucz), owner_id=usuniete_konto, name="Chrome", kind="rozszerzenie"
+                )
+            )
+        await baza.close()
+
+    asyncio.run(zaloz())
+    assert client.get("/api/auth/me", headers={"Authorization": f"Bearer {klucz}"}).status_code == 401
+    client.cookies.set(settings.cookie_name, token)
+    assert client.get("/api/auth/me").status_code == 401
+    assert client.get("/api/konto").status_code == 401

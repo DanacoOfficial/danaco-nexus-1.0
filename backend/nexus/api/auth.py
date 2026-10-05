@@ -14,7 +14,7 @@ import logging
 import secrets
 import time
 import uuid
-from collections import defaultdict, deque
+from collections import deque
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import timedelta
@@ -30,7 +30,7 @@ from sqlalchemy import delete, select, update
 
 from nexus.chmura_konta import konto_chmury
 from nexus.db import ADMIN_OWNER, Database, DeviceToken, Setting, UserSession, utcnow
-from nexus.oidc.serwis import uniewaznij_konto
+from nexus.oidc.serwis import konto_aktywne, uniewaznij_konto
 from nexus.oidc.tokeny import sprawdz_token_dostepu, token_z_naglowka
 
 #: Domyślna nazwa ciasteczka sesji; obowiązująca pochodzi z ustawień (``NEXUS_COOKIE_NAME``).
@@ -42,6 +42,9 @@ DEFAULT_USERNAME = "admin"
 SAFE_METHODS = frozenset({"GET", "HEAD", "OPTIONS"})
 
 hasher = PasswordHasher()
+# Skrót porównywany, gdy login nie wskazuje konta — każda próba logowania liczy tyle samo Argon2,
+# więc czas odpowiedzi nie zdradza loginu administratora ani adresów klientów.
+HASLO_ZASTEPCZE = hasher.hash(secrets.token_urlsafe(32))
 router = APIRouter(prefix="/api/auth", tags=["auth"])
 logger = logging.getLogger(__name__)
 
@@ -92,28 +95,56 @@ async def set_admin_credentials(
 
 
 class LoginThrottle:
-    """Ograniczenie liczby nieudanych logowań z jednego adresu IP."""
+    """Limit nieudanych prób w oknie czasu dla klucza (adres IP albo login).
 
-    def __init__(self, attempts: int, window_seconds: int = 900) -> None:
+    Pamięta wyłącznie klucze z próbami w oknie: sprawdzenie nie zakłada wpisu, wygasłe znikają.
+    """
+
+    def __init__(
+        self, attempts: int, window_seconds: int = 900, zegar: Callable[[], float] = time.monotonic
+    ) -> None:
         self._attempts = attempts
         self._window = window_seconds
-        self._failures: dict[str, deque[float]] = defaultdict(deque)
+        self._zegar = zegar
+        self._failures: dict[str, deque[float]] = {}
+        self._przeglad_po = zegar() + window_seconds
 
-    def _recent(self, ip: str) -> deque[float]:
-        entries = self._failures[ip]
-        cutoff = time.monotonic() - self._window
+    def __len__(self) -> int:
+        return len(self._failures)
+
+    def _recent(self, key: str) -> deque[float] | None:
+        entries = self._failures.get(key)
+        if entries is None:
+            return None
+        cutoff = self._zegar() - self._window
         while entries and entries[0] < cutoff:
             entries.popleft()
+        if not entries:
+            del self._failures[key]
+            return None
         return entries
 
-    def blocked(self, ip: str) -> bool:
-        return len(self._recent(ip)) >= self._attempts
+    def _przejrzyj(self) -> None:
+        teraz = self._zegar()
+        if teraz < self._przeglad_po:
+            return
+        self._przeglad_po = teraz + self._window
+        for key in list(self._failures):
+            self._recent(key)
 
-    def failure(self, ip: str) -> None:
-        self._recent(ip).append(time.monotonic())
+    def blocked(self, key: str) -> bool:
+        entries = self._recent(key)
+        return entries is not None and len(entries) >= self._attempts
 
-    def success(self, ip: str) -> None:
-        self._failures.pop(ip, None)
+    def failure(self, key: str) -> None:
+        self._przejrzyj()
+        entries = self._recent(key)
+        if entries is None:
+            entries = self._failures[key] = deque(maxlen=max(1, self._attempts))
+        entries.append(self._zegar())
+
+    def success(self, key: str) -> None:
+        self._failures.pop(key, None)
 
 
 # Odwrotne proxy wdrożenia (Caddy) stoi na tej samej maszynie i łączy się z API po pętli
@@ -158,7 +189,7 @@ async def device_session(request: Request) -> UserSession | None:
     database: Database = request.app.state.database
     async with database.session() as session:
         record = await session.scalar(select(DeviceToken).where(DeviceToken.token_hash == token_hash(token)))
-        if record is None or record.revoked:
+        if record is None or record.revoked or not await konto_aktywne(session, record.owner_id):
             raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Klucz urządzenia jest nieważny lub cofnięty.")
         if record.last_used_at is None or (utcnow() - record.last_used_at) > timedelta(minutes=5):
             record.last_used_at = utcnow()
@@ -219,7 +250,12 @@ async def require_session(request: Request) -> UserSession:
     database: Database = request.app.state.database
     async with database.session() as session:
         record = await session.get(UserSession, token_hash(token))
-        if record is None or record.expires_at < utcnow():
+        # Sesja konta, którego już nie ma (albo zablokowanego), nie może trafić do gałęzi administratora.
+        if (
+            record is None
+            or record.expires_at < utcnow()
+            or not await konto_aktywne(session, record.owner_id)
+        ):
             raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Sesja wygasła – zaloguj się ponownie.")
         if (utcnow() - record.last_seen_at) > timedelta(minutes=5):
             record.last_seen_at = utcnow()
@@ -255,19 +291,22 @@ async def _konto_portalu(database: Database, login: str, haslo: str) -> tuple[uu
     from nexus.models.portal import PortalUser
 
     adres = login.strip().lower()
-    if "@" not in adres:
+    user = None
+    if "@" in adres:
+        async with database.session() as session:
+            user = await session.scalar(select(PortalUser).where(PortalUser.email == adres))
+    zgodne = skrot_zgodny(user.password_hash if user is not None else HASLO_ZASTEPCZE, haslo)
+    if user is None or not user.active or not zgodne:
         return None
-    async with database.session() as session:
-        user = await session.scalar(select(PortalUser).where(PortalUser.email == adres))
-        if user is None or not user.active:
-            return None
-        try:
-            zgodne = hasher.verify(user.password_hash, haslo)
-        except (VerificationError, InvalidHashError):
-            return None
-        if not zgodne:
-            return None
-        return user.id, user.name or user.email
+    return user.id, user.name or user.email
+
+
+def skrot_zgodny(skrot: str, haslo: str) -> bool:
+    """Czy hasło pasuje do skrótu Argon2; uszkodzony skrót to brak zgodności, nie błąd."""
+    try:
+        return hasher.verify(skrot, haslo)
+    except (VerificationError, InvalidHashError):
+        return False
 
 
 def _ciasteczko_sesji(response: Response, settings, token: str, czas: timedelta) -> None:
@@ -315,10 +354,8 @@ async def login(payload: LoginRequest, request: Request, response: Response) -> 
     username_ok = secrets.compare_digest(
         payload.username.strip().lower(), stored.get(USERNAME_KEY, DEFAULT_USERNAME).lower()
     )
-    try:
-        password_ok = hasher.verify(password_hash, payload.password) if username_ok else False
-    except (VerificationError, InvalidHashError):
-        password_ok = False
+    skrot_admina = password_hash if username_ok else HASLO_ZASTEPCZE
+    password_ok = skrot_zgodny(skrot_admina, payload.password) and username_ok
     owner = ADMIN_OWNER
     nazwa = stored.get(USERNAME_KEY, DEFAULT_USERNAME)
     if not (username_ok and password_ok):
@@ -677,13 +714,16 @@ async def me(request: Request, sesja: UserSession = Depends(require_session)) ->
     async with database.session() as session:
         if sesja.owner_id != ADMIN_OWNER:
             konto = await session.get(PortalUser, sesja.owner_id)
-            if konto is not None:
-                chmura = konto_chmury(request.app.state.settings, sesja.owner_id)
-                return {
-                    "username": konto.name or konto.email,
-                    "cloud_url": request.app.state.settings.chmura_public_url if chmura else "",
-                    "gosc": "1" if konto.plan == GOSC_PLAN else "",
-                }
+            if konto is None:
+                raise HTTPException(
+                    status.HTTP_401_UNAUTHORIZED, "Konto nie istnieje – zaloguj się ponownie."
+                )
+            chmura = konto_chmury(request.app.state.settings, sesja.owner_id)
+            return {
+                "username": konto.name or konto.email,
+                "cloud_url": request.app.state.settings.chmura_public_url if chmura else "",
+                "gosc": "1" if konto.plan == GOSC_PLAN else "",
+            }
         record = await session.get(Setting, USERNAME_KEY)
     return {
         "username": record.value if record else DEFAULT_USERNAME,

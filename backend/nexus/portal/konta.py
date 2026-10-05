@@ -58,8 +58,8 @@ POTWIERDZENIE_WAZNE = timedelta(hours=24)
 # mogłaby wtedy podstawić dowolny adres do licznika prób.
 SIECI_PROXY = tuple(ipaddress.ip_network(zapis) for zapis in ("127.0.0.0/8", "::1/128"))
 # Skrót porównywany, gdy konto nie istnieje – wyrównuje czas odpowiedzi logowania (brak wskazówki,
-# czy adres jest zarejestrowany). Liczony raz przy starcie procesu.
-HASLO_ZASTEPCZE = auth.hasher.hash(secrets.token_urlsafe(32))
+# czy adres jest zarejestrowany). Ten sam, którego używa logowanie do aplikacji.
+HASLO_ZASTEPCZE = auth.HASLO_ZASTEPCZE
 
 
 def _proxy_zaufane(adres: str) -> bool:
