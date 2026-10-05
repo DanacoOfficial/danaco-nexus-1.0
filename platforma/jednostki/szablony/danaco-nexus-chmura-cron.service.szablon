@@ -18,6 +18,9 @@ ExecStart=@PROGRAMY_FRANKENPHP@/frankenphp php-cli \
     @PRODUKCJA_DANE@/nextcloud/nextcloud/cron.php
 TimeoutStartSec=30min
 Nice=10
+MemoryHigh=1536M
+MemoryMax=2G
+TasksMax=256
 NoNewPrivileges=true
 PrivateTmp=true
 ProtectSystem=strict

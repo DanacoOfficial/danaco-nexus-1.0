@@ -14,7 +14,7 @@ SMART (smartd) kończą się wiadomością e-mail do właściciela. Wszystko idz
 ## Instalacja (Operator, pod blokadą promocji)
 
 Kolejność: najpierw kopia (Z17) i wydanie z trybem `doctor --cykliczny` (Z08) — bez nich kontrola
-cykliczna świeciłaby na czerwono co 5 minut (brak kopii) albo nie znałaby opcji `--cykliczny`.
+cykliczna świeciłaby na czerwono przy każdym przebiegu (brak kopii) albo nie znałaby opcji `--cykliczny`.
 
 1. Pakiety: `sudo apt install msmtp-mta bsd-mailx` (`/usr/sbin/sendmail` dla mdadm i powiadomień,
    `/usr/bin/mail` dla smartd — skrypt `/etc/smartmontools/run.d/10mail` bez niego nic nie wysyła).
