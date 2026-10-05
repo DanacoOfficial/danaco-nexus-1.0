@@ -49,6 +49,14 @@ def rejestr(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     (katalog / "rozne.json").write_text(json.dumps({"narzedzia": wpisy}), encoding="utf-8")
     monkeypatch.setattr(programy_serwera, "REJESTR", katalog)
     monkeypatch.setattr(programy_serwera, "SKILLE", tmp_path / "skille-brak")
+    # Alias python3.13 istnieje w PATH serwera, ale nie na runnerze CI: katalog bin z atrapą.
+    bin_aliasow = tmp_path / "bin"
+    bin_aliasow.mkdir()
+    (bin_aliasow / "python3.13").symlink_to("/usr/bin/true")
+    sciezka_programow = narzedzia_programow._sciezka_programow
+    monkeypatch.setattr(
+        narzedzia_programow, "_sciezka_programow", lambda: f"{bin_aliasow}:{sciezka_programow()}"
+    )
     return katalog
 
 

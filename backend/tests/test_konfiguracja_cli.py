@@ -43,7 +43,11 @@ def _opcja(polecenie: list[str], nazwa: str) -> str:
 def test_polecenie_cli_ma_wszystkie_flagi_ustalen(tmp_path: Path, tryb: str) -> None:
     """G1, G2, G4, G13, G14, G15: każdy tryb dostaje te same wiążące flagi i pliki."""
     opcje = RunOptions(mode=tryb, workspace=tmp_path / "projekt" if tryb == "code" else None)
-    polecenie = build_command(Settings(), tmp_path / "mcp.json", "abc", False, options=opcje)
+    # Zasady serwera z pliku próbnego: bez nich (runner CI) nie powstaje dopisek dla podagentów.
+    zasady = tmp_path / "nexus.md"
+    zasady.write_text("## Zasady serwera\n- ZASADA-PROBNA\n", encoding="utf-8")
+    settings = Settings(claude_zasady_serwera=zasady)
+    polecenie = build_command(settings, tmp_path / "mcp.json", "abc", False, options=opcje)
     assert _opcja(polecenie, "--system-prompt-snapshot") == "off"
     assert _opcja(polecenie, "--setting-sources") == ""
     assert "--strict-mcp-config" in polecenie and "--include-hook-events" in polecenie
