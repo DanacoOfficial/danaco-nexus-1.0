@@ -11,10 +11,15 @@
 # zdobędzie dla nich certyfikatu i ponawia próby (wpisy w dzienniku; pozostałe witryny działają).
 # Stalwart nie ma nasłuchu HTTPS: jego WebUI i JMAP nie są tu wystawione.
 
+# Strony poczty nie ładują skryptów ani zasobów obcych; jedyny styl to <style> strony nexus.mail.pl.
+# Żadnej z nich nie wolno osadzać w ramce (frame-ancestors i X-Frame-Options dla starszych przeglądarek).
 (danaco-poczta-naglowki) {
 	header {
 		Strict-Transport-Security "max-age=31536000"
 		X-Content-Type-Options nosniff
+		Content-Security-Policy "default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+		X-Frame-Options DENY
+		Referrer-Policy strict-origin-when-cross-origin
 		-Server
 	}
 }
