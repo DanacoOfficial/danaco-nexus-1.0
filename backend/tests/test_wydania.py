@@ -7,6 +7,7 @@ prawdziwej usługi. Wersje to prawie puste katalogi: sprawdzamy dowiązania, nie
 
 from __future__ import annotations
 
+import fcntl
 import hashlib
 import json
 import os
@@ -15,6 +16,7 @@ import shutil
 import subprocess
 import sys
 import time
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
@@ -101,6 +103,11 @@ ATRAPA_SENDMAIL = """\
 echo "sendmail $*" >> "$DZIENNIK_ATRAP"
 cat >> "$DZIENNIK_ATRAP"
 """
+# GitHub CLI: `gh run list … --jq` podaje wiersze „przepływ=wynik” z ATRAPA_GH_WYNIKI — bez sieci.
+ATRAPA_GH = """\
+echo "gh $*" >> "$DZIENNIK_ATRAP"
+printf '%s' "${ATRAPA_GH_WYNIKI:-}"
+"""
 
 
 def _atrapa(katalog: Path, nazwa: str, tresc: str) -> None:
@@ -129,6 +136,7 @@ def repo(tmp_path: Path) -> Path:
     _atrapa(atrapy, "uv", ATRAPA_UV)
     _atrapa(atrapy, "curl", ATRAPA_CURL)
     _atrapa(atrapy, "sendmail", ATRAPA_SENDMAIL)
+    _atrapa(atrapy, "gh", ATRAPA_GH)
     return repo
 
 
@@ -151,12 +159,18 @@ def _srodowisko(tmp_path: Path, aplikacja: Path | None, **dodatkowe: str) -> dic
         env.pop(zmienna, None)
     env["NEXUS_DYM_KONTO"] = str(tmp_path / "brak-konta-testowego.env")
     env["NEXUS_CADDY_WITRYNY"] = str(tmp_path / "brama-atrapa")
+    env["NEXUS_JEDNOSTKI_SYSTEMD"] = str(tmp_path / "jednostki-atrapa")
+    # Warunki promocji z własnymi testami niżej: CI na GitHubie, obserwacja w przedsionku i konto
+    # testowe produkcji. Tu wyłączone.
+    env["NEXUS_WYDANIE_CI"] = "0"
+    env["NEXUS_MIN_OBSERWACJA_MIN"] = "0"
+    env["NEXUS_DYM_KONTO_WYMAGANE"] = "0"
     if aplikacja is not None:
         env["NEXUS_APLIKACJA_DIR"] = str(aplikacja)
     env.update(dodatkowe)
     # Bezpiecznik: atrapy muszą wygrać z prawdziwymi poleceniami, zanim cokolwiek ruszy —
     # systemctl i sudo (usługi), curl (etapy na serwerze), sendmail (poczta do właściciela).
-    for polecenie in ("systemctl", "sudo", "curl", "sendmail"):
+    for polecenie in ("systemctl", "sudo", "curl", "sendmail", "gh"):
         assert shutil.which(polecenie, path=env["PATH"]) == str(tmp_path / "bin" / polecenie)
     return env
 
@@ -267,6 +281,37 @@ def test_uklad_aplikacji_promocje_cofniecia_i_sprzatanie(repo: Path, tmp_path: P
         assert wpis.resolve().is_dir()
 
 
+def test_blokada_promocji_obejmuje_oba_etapy_i_cofniecie(repo: Path, tmp_path: Path) -> None:
+    """Jedna blokada zmian etapów (produkcja/poprzednie/.blokada) na cały przebieg skryptu.
+
+    Wypchnięcie do przedsionka, promocja i cofnięcie czekają na zajętą blokadę i po czasie
+    oczekiwania odmawiają bez żadnej zmiany; automatyczne cofnięcie po nieudanym teście dymnym
+    biegnie pod blokadą promocji i nie czeka samo na siebie.
+    """
+    aplikacja = _aplikacja(tmp_path, Z[:3])
+    env = _srodowisko(tmp_path, aplikacja, NEXUS_PROMOCJA_CZEKAJ_S="1")
+    przedsionek = aplikacja / "przedsionek" / "wersja"
+    biezaca = aplikacja / "produkcja" / "biezaca"
+    _uruchom(repo, env, "wypchnij.sh", "przedsionek", Z[0])
+    _uruchom(repo, env, "wypchnij.sh", "produkcja", "--pilne")
+    _uruchom(repo, env, "wypchnij.sh", "przedsionek", Z[1])
+
+    with (aplikacja / "produkcja" / "poprzednie" / ".blokada").open("a") as uchwyt:
+        fcntl.flock(uchwyt, fcntl.LOCK_EX)
+        for argumenty in (
+            ("wypchnij.sh", "przedsionek", Z[2]),
+            ("wypchnij.sh", "produkcja", "--pilne"),
+            ("cofnij.sh", "1"),
+        ):
+            wynik = _uruchom(repo, env, *argumenty, kod=1)
+            assert "Inna promocja albo cofnięcie" in wynik.stderr, argumenty
+    assert _cel(przedsionek) == Z[1] and _cel(biezaca) == Z[0]
+
+    wynik = _uruchom(repo, {**env, "ATRAPA_HTTP_KOD": "500"}, "wypchnij.sh", "produkcja", "--pilne", kod=1)
+    assert "automatyczne cofnięcie" in wynik.stderr and "Inna promocja" not in wynik.stderr
+    assert "produkcja cofnięta" in wynik.stderr and _cel(biezaca) == Z[0]
+
+
 def test_sprzataj_wersje_utwardzone_przez_kosz(repo: Path, tmp_path: Path) -> None:
     """Z52: wersji root bez prawa zapisu konto budujące nie usunie — idzie przez sudo do kosza."""
     aplikacja = _aplikacja(tmp_path, Z[:3])
@@ -282,6 +327,27 @@ def test_sprzataj_wersje_utwardzone_przez_kosz(repo: Path, tmp_path: Path) -> No
     # Zwykła (zapisywalna) wersja usuwa się jak dotąd, bez sudo.
     assert not (aplikacja / "wersje" / Z[1]).exists()
     assert f"{aplikacja / 'wersje' / Z[1]}" not in wywolania
+
+
+def test_sprzataj_przycina_dziennik_promocji(repo: Path, tmp_path: Path) -> None:
+    """Dziennik promocji rośnie przy każdym wydaniu; --wykonaj zostawia wpisy z ostatnich N dni."""
+    aplikacja = _aplikacja(tmp_path, Z[:1])
+    env = _srodowisko(tmp_path, aplikacja, NEXUS_PROMOCJE_DNI="90")
+    dziennik = repo / ".logs" / "promocje.log"
+    dziennik.parent.mkdir()
+    stary = (datetime.now(UTC) - timedelta(days=120)).strftime("%Y-%m-%dT%H:%M:%S+00:00")
+    nowy = (datetime.now(UTC) - timedelta(days=2)).strftime("%Y-%m-%dT%H:%M:%S+00:00")
+    dziennik.write_text(
+        f"{stary} [produkcja] promocja stara\nplik: OK\n{nowy} [produkcja] promocja nowa\nplik: OK\n",
+        encoding="utf-8",
+    )
+
+    _uruchom(repo, env, "sprzataj.sh", "--ile", "1")
+    assert "promocja stara" in dziennik.read_text(encoding="utf-8"), "podgląd niczego nie zmienia"
+
+    _uruchom(repo, env, "sprzataj.sh", "--ile", "1", "--wykonaj")
+    assert dziennik.read_text(encoding="utf-8") == f"{nowy} [produkcja] promocja nowa\nplik: OK\n"
+    assert sorted(p.name for p in dziennik.parent.iterdir()) == ["promocje.log"]
 
 
 def test_uklad_domyslny_dziala_jak_dotad(repo: Path, tmp_path: Path) -> None:
@@ -737,6 +803,100 @@ def test_promocja_origin_main_obserwacja_brama_indeksy_dym_i_cofniecie(repo: Pat
     assert "sudo" not in wywolania
 
 
+def _renderer_atrapa(wersja: Path, kod: int) -> None:
+    """Renderer jednostek w wersji: wynik --sprawdz z różnicą (kod 1) albo bez (kod 0)."""
+    (wersja / "deploy" / "systemd").mkdir(parents=True)
+    (wersja / "deploy" / "serwer").mkdir(parents=True)
+    (wersja / "deploy" / "serwer" / "wartosci-ns341156.env").write_text(
+        "NEXUS_UZYTKOWNIK=x\n", encoding="utf-8"
+    )
+    roznica = "print('RÓŻNICA  danaco-nexus-worker.service')\n" if kod else ""
+    (wersja / "deploy" / "systemd" / "renderuj.py").write_text(
+        f"import sys\nprint('OK       danaco-nexus-api.service')\n{roznica}sys.exit({kod})\n",
+        encoding="utf-8",
+    )
+
+
+def test_promocja_porownuje_jednostki_systemd_z_szablonami_wersji(repo: Path, tmp_path: Path) -> None:
+    """Jednostki z 28.09 bez limitów Z51 stały na serwerze, a wydania tego nie widziały (audyt 03.10.2026)."""
+    aplikacja = _aplikacja(tmp_path, Z[:2])
+    env = _srodowisko(tmp_path, aplikacja)
+    biezaca = aplikacja / "produkcja" / "biezaca"
+    _renderer_atrapa(aplikacja / "wersje" / Z[0], kod=1)
+    _renderer_atrapa(aplikacja / "wersje" / Z[1], kod=0)
+
+    wynik = _uruchom(repo, env, "wypchnij.sh", "przedsionek", Z[0])
+    assert "UWAGA: jednostki systemd" in wynik.stderr and "danaco-nexus-worker.service" in wynik.stderr
+    wynik = _uruchom(repo, env, "wypchnij.sh", "produkcja", "--pilne")
+    assert _cel(biezaca) == Z[0] and "UWAGA: jednostki systemd" in wynik.stderr
+    dziennik = (repo / ".logs" / "promocje.log").read_text(encoding="utf-8")
+    assert "RÓŻNICA  danaco-nexus-worker.service" in dziennik
+
+    _uruchom(repo, env, "wypchnij.sh", "przedsionek", Z[1])
+    wynik = _uruchom(repo, env, "wypchnij.sh", "produkcja", "--pilne")
+    assert _cel(biezaca) == Z[1] and "jednostki systemd: zgodne z szablonami" in wynik.stderr
+
+
+def test_produkcja_wymaga_udanego_ci_i_domyslnej_obserwacji(repo: Path, tmp_path: Path) -> None:
+    """Audyt 03.10.2026: wydanie szło na produkcję 10 s po przedsionku, przy czerwonym CI na main."""
+    aplikacja = _aplikacja(tmp_path, [])
+    env = _srodowisko_git(tmp_path, aplikacja)
+    origin_main = _repozytorium_z_origin(repo, tmp_path, env)
+    biezaca = aplikacja / "produkcja" / "biezaca"
+    przedsionek = aplikacja / "przedsionek" / "wersja"
+    znacznik = Z[0]
+    wersja = aplikacja / "wersje" / znacznik
+    wersja.mkdir()
+    (wersja / "WYDANIE-COMMIT").write_text(origin_main + "\n", encoding="utf-8")
+    (wersja / "WYDANIE-ZRODLO").write_text(f"commit={origin_main}\npodglad=nie\n", encoding="utf-8")
+    _jezyk(wersja)
+    _uruchom(repo, env, "wypchnij.sh", "przedsionek", znacznik)
+
+    # Bez NEXUS_MIN_OBSERWACJA_MIN świeżo wystawiona wersja czeka 30 minut.
+    domyslne = {k: v for k, v in env.items() if k != "NEXUS_MIN_OBSERWACJA_MIN"}
+    wynik = _uruchom(repo, domyslne, "wypchnij.sh", "produkcja", kod=1)
+    assert "minimum to 30 min" in wynik.stderr and not biezaca.exists()
+    dawno = time.time() - 31 * 60
+    os.utime(przedsionek, (dawno, dawno), follow_symlinks=False)
+
+    ci = {**domyslne, "NEXUS_WYDANIE_CI": "1"}
+    wynik = _uruchom(
+        repo,
+        {**ci, "ATRAPA_GH_WYNIKI": "CI=failure\nmain tylko przez PR=success\n"},
+        "wypchnij.sh",
+        "produkcja",
+        kod=1,
+    )
+    assert "nie ma udanego przebiegu na GitHubie: CI " in wynik.stderr and not biezaca.exists()
+    assert f"--commit {origin_main}" in (tmp_path / "atrapy.log").read_text(encoding="utf-8")
+    wynik = _uruchom(
+        repo,
+        {**ci, "ATRAPA_GH_WYNIKI": "CI=success\nmain tylko przez PR=failure\n"},
+        "wypchnij.sh",
+        "produkcja",
+        kod=1,
+    )
+    assert "na GitHubie: main tylko przez PR" in wynik.stderr and not biezaca.exists()
+    wynik = _uruchom(
+        repo,
+        {**ci, "ATRAPA_GH_WYNIKI": "CI=success\nmain tylko przez PR=success\n"},
+        "wypchnij.sh",
+        "produkcja",
+    )
+    assert _cel(biezaca) == znacznik and "CI: przebiegi CI oraz main tylko przez PR" in wynik.stderr
+
+
+def test_dym_produkcji_wymaga_konta_testowego(repo: Path, tmp_path: Path) -> None:
+    """Bez konta testowego test dymny produkcji nie sprawdza logowania — to błąd, nie ostrzeżenie."""
+    aplikacja = _aplikacja(tmp_path, [])
+    env = {k: v for k, v in _srodowisko(tmp_path, aplikacja).items() if k != "NEXUS_DYM_KONTO_WYMAGANE"}
+    wynik = _uruchom(repo, env, "dym.sh", "produkcja", kod=1)
+    assert "dym: brak pliku konta testowego" in wynik.stdout
+    assert "dym: produkcja NIE DZIAŁA (1)" in wynik.stdout
+    wynik = _uruchom(repo, env, "dym.sh", "przedsionek")
+    assert "UWAGA — brak pliku konta testowego" in wynik.stdout and "dym: przedsionek działa" in wynik.stdout
+
+
 def test_produkcja_odmawia_wersji_z_niesprawdzonym_jezykiem(repo: Path, tmp_path: Path) -> None:
     """R3-G1-w4: wersja z jezykiem „pominięty”/„niedostępny”/bez zapisu nie trafia na produkcję."""
     aplikacja = _aplikacja(tmp_path, Z[:5])
@@ -1129,7 +1289,7 @@ def _bramka_do_pytest(repo: Path, tmp_path: Path) -> dict[str, str]:
     """Środowisko bramki z atrapami wszystkiego, co idzie przed krokiem pytest."""
     _szkielet(repo)
     atrapy = tmp_path / "bin"
-    for polecenie in ("gitleaks", "osv-scanner", "vulture"):
+    for polecenie in ("gitleaks", "osv-scanner", "vulture", "npx"):
         _atrapa(atrapy, polecenie, f'echo "{polecenie} $*" >> "$DZIENNIK_ATRAP"\n')
     _atrapa(repo / ".venv" / "bin", "ruff", 'echo "ruff $*" >> "$DZIENNIK_ATRAP"\n')
     env = _srodowisko(tmp_path, None)
@@ -1201,6 +1361,47 @@ def test_bramka_pytest_nie_dziedziczy_zawezen_i_pilnuje_liczby_testow(repo: Path
     # Liczby są w dzienniku także przy czerwonym teście.
     assert "liczba testów zgodna: zebrane 6, odznaczone jawnie 1, wykonane 5 (zaliczone 4" in wynik.stderr
     assert not list((repo / "wydania" / "wersje").iterdir())
+
+
+def test_bramka_z_baza_testmon_bez_wydania_produkcyjnego_robi_pelny_przebieg(
+    repo: Path, tmp_path: Path
+) -> None:
+    """Audyt 03.10.2026: wydanie produkcyjne przeszło bramkę po 2 testach z 2598 (pytest-testmon).
+
+    Z bazą powiązań testmon, ale bez commitu wydania produkcyjnego do porównania (i bez znacznika
+    ostatniego pełnego przebiegu) bramka wykonuje wszystkie testy i pilnuje ich liczby.
+    """
+    env = _bramka_do_pytest(repo, tmp_path)
+    (repo / "wydania").mkdir(exist_ok=True)
+    (repo / "wydania" / ".testmondata").write_bytes(b"")
+    wynik = _uruchom(repo, env, "zbuduj.sh", "--podglad", kod=1)
+    wywolania = (tmp_path / "atrapy.log").read_text(encoding="utf-8")
+    assert "pełny przebieg: brak commitu wydania produkcyjnego w historii" in wynik.stderr
+    assert "--testmon-noselect" in wywolania
+    assert "liczba testów zgodna: zebrane 6, odznaczone jawnie 1, wykonane 5" in wynik.stderr
+
+
+def test_bramka_sprzata_katalogi_tymczasowe_po_bledzie(repo: Path, tmp_path: Path) -> None:
+    """Czerwony pytest przerywa bramkę; katalogi z mktemp (testy w tle, porównanie środowiska) znikają."""
+    env = _bramka_do_pytest(repo, tmp_path)
+    # Testy interfejsu w tle trwają długo: sprzątanie ma je zakończyć wraz z blokadą bramki.
+    _atrapa(tmp_path / "bin", "npx", "sleep 120\n")
+    tymczasowy = tmp_path / "tmp"
+    tymczasowy.mkdir()
+    env["TMPDIR"] = str(tymczasowy)
+
+    czerwony = {
+        "ATRAPA_PYTEST_PODSUMOWANIE": "1 failed, 4 passed, 1 deselected in 1s",
+        "ATRAPA_PYTEST_KOD": "1",
+    }
+    wynik = _uruchom(repo, {**env, **czerwony}, "zbuduj.sh", "--podglad", kod=1)
+
+    assert "przerwano na kroku: --- pytest ---" in wynik.stderr
+    assert sorted(p.name for p in tymczasowy.iterdir()) == []
+    wywolania = (tmp_path / "atrapy.log").read_text(encoding="utf-8")
+    assert "gitleaks git --no-banner --redact" in wywolania and "gitleaks detect" not in wywolania
+    ponowny = _uruchom(repo, {**env, **czerwony}, "zbuduj.sh", "--podglad", kod=1)
+    assert "Inna budowa wydania już trwa" not in ponowny.stderr
 
 
 def test_kontrola_liczby_testow_liczy_wszystkie_wyniki(tmp_path: Path) -> None:
