@@ -1,0 +1,7 @@
+# Wyjątki osv-scanner dla blokady pulpitu (bramka wydań i CI). Każdy wpis ma termin: po nim podatność
+# znów zatrzymuje budowę i trzeba ją ocenić ponownie (albo podnieść zależność, gdy pojawi się poprawka).
+
+[[IgnoredVulns]]
+id = "GHSA-ch52-4w7c-c8xp"
+ignoreUntil = 2026-12-31
+reason = "http-cache-semantics 4.2.0 bez wersji naprawionej; zależność budowy (electron-builder -> @electron/get -> got -> cacheable-request) bez wspólnej pamięci podręcznej odpowiedzi wielu użytkowników"

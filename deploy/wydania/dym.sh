@@ -10,7 +10,9 @@
 #
 # Konto testowe: plik NEXUS_DYM_KONTO (domyślnie <etap>/konfiguracja/dym-konto.env w
 # NEXUS_APLIKACJA_DIR) z wierszami NEXUS_DYM_LOGIN=… i NEXUS_DYM_HASLO=…, prawa 600 (inaczej
-# odmowa — hasło nie może być czytelne dla innych). Brak pliku: logowanie pominięte z ostrzeżeniem.
+# odmowa — hasło nie może być czytelne dla innych). Brak pliku na produkcji to błąd testu (bez logowania
+# test przepuszcza wersję z zepsutym logowaniem, sesjami albo bazą); w przedsionku — ostrzeżenie.
+# NEXUS_DYM_KONTO_WYMAGANE=1|0 zmienia to dla etapu.
 # Hasło nie trafia do argumentów procesów ani do dziennika; ciasteczko sesji też nie.
 #
 # NEXUS_DYM_ADRES zmienia adres etapu (domyślnie http://127.0.0.1:8930 produkcja, :8950 przedsionek).
@@ -88,8 +90,16 @@ else
 fi
 
 # 3. Logowanie konta testowego i sesja (bez zadań agenta).
+case "$ETAP" in
+  produkcja) KONTO_WYMAGANE="${NEXUS_DYM_KONTO_WYMAGANE:-1}" ;;
+  *) KONTO_WYMAGANE="${NEXUS_DYM_KONTO_WYMAGANE:-0}" ;;
+esac
 if [ -z "$KONTO" ] || [ ! -e "$KONTO" ]; then
-  echo "dym: UWAGA — brak pliku konta testowego (${KONTO:-NEXUS_DYM_KONTO}); logowanie pominięte"
+  if [ "$KONTO_WYMAGANE" = 1 ]; then
+    zle "brak pliku konta testowego (${KONTO:-NEXUS_DYM_KONTO}) — logowanie i /api/auth/me niesprawdzone"
+  else
+    echo "dym: UWAGA — brak pliku konta testowego (${KONTO:-NEXUS_DYM_KONTO}); logowanie pominięte"
+  fi
 elif [ "$(stat -c '%a' "$KONTO")" != 600 ]; then
   zle "plik konta $KONTO ma prawa $(stat -c '%a' "$KONTO"), a musi mieć 600 — nie używam go"
 else
