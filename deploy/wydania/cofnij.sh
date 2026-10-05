@@ -33,9 +33,9 @@ if [ "$UKLAD" = aplikacja ]; then
     exit 2
   fi
   [ -d "$KATALOG_POPRZEDNICH" ] || { echo "Nie ma zapisanych poprzednich wersji." >&2; exit 1; }
-  # Dwa cofnięcia albo cofnięcie i promocja naraz pomieszałyby listę poprzednich.
-  exec 8>"$KATALOG_POPRZEDNICH/.blokada"
-  flock 8
+  # Dwa cofnięcia albo cofnięcie i promocja naraz pomieszałyby listę poprzednich; z wnętrza
+  # promocji (automatyczne cofnięcie) blokada jest dziedziczona.
+  zablokuj_etapy
   ZNACZNIK="$(znacznik_z "$KATALOG_POPRZEDNICH/$NR")"
   [ -n "$ZNACZNIK" ] || { echo "Nie ma poprzedniej wersji nr $NR." >&2; exit 1; }
   [ -d "$WERSJE/$ZNACZNIK" ] || { echo "Nie ma wydania $ZNACZNIK." >&2; exit 1; }
@@ -45,7 +45,6 @@ if [ "$UKLAD" = aplikacja ]; then
   przestaw "$BIEZACA" "$WERSJE/$ZNACZNIK"
   mapfile -t LISTA < <(poprzednie $((NR + 1)) | grep -vxF -e "$ZNACZNIK" -e "$WYCOFANA" | bez_powtorzen)
   zapisz_poprzednie "${LISTA[@]}"
-  exec 8>&-
   # Cofnięcie dotyczy obu jednostek produkcji: API i procesu roboczego (agenta).
   for jednostka in danaco-nexus-api.service danaco-nexus-worker.service; do
     systemctl restart "$jednostka" 2>/dev/null || sudo systemctl restart "$jednostka"

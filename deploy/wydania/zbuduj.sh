@@ -108,6 +108,29 @@ na_bledzie() {
 }
 trap na_bledzie ERR
 
+# Katalogi i pliki tymczasowe bramki sprząta jedna pułapka EXIT — także po błędzie, odmowie
+# i przerwaniu, nie tylko na ścieżce sukcesu. Testy w tle (interfejs, klienci) kończą się przed
+# usunięciem swojego katalogu. $DOCELOWY.tmp nie należy do tej listy: po nieudanym utwardzeniu
+# zostaje celowo (usuwa go operator przez sudo).
+TYMCZASOWE=()
+PID_KLIENCI=""
+zakoncz_drzewo() {
+  local dziecko dzieci
+  # Najpierw rodzic: gdyby zginęło samo dziecko, podpowłoka poszłaby do następnego polecenia
+  # i trzymałaby dalej blokadę bramki; potomków zbieramy przed zabiciem rodzica.
+  dzieci="$(pgrep -P "$1" 2>/dev/null || true)"
+  kill "$1" 2>/dev/null || true
+  for dziecko in $dzieci; do zakoncz_drzewo "$dziecko"; done
+}
+sprzataj_tymczasowe() {
+  if [ -n "$PID_KLIENCI" ] && kill -0 "$PID_KLIENCI" 2>/dev/null; then
+    zakoncz_drzewo "$PID_KLIENCI"
+    wait "$PID_KLIENCI" 2>/dev/null || true
+  fi
+  if [ ${#TYMCZASOWE[@]} -gt 0 ]; then rm -rf "${TYMCZASOWE[@]}"; fi
+}
+trap sprzataj_tymczasowe EXIT
+
 # Odcisk źródeł na starcie biegu.
 #
 # Bramka liczy kilkanaście minut i czyta drzewo robocze **w kilku różnych momentach**:
@@ -235,7 +258,8 @@ if [ "$BEZ_BRAMKI" != "--bez-bramki" ]; then
   # hasła kont testowych — stoją w `.gitleaks.toml` i dotyczą wyłącznie reguły ogólnej;
   # prawdziwy klucz w pliku testu nadal zapala czerwone światło.
   if command -v gitleaks >/dev/null 2>&1; then
-    gitleaks detect --no-banner --redact >>"$DZIENNIK" 2>&1
+    # `gitleaks git` skanuje historię repozytorium; `detect` jest w gitleaks 8.30 ukryte i przestarzałe.
+    gitleaks git --no-banner --redact >>"$DZIENNIK" 2>&1
   else
     powiedz "--- sekrety: pominięte (brak gitleaks) ---"
   fi
@@ -247,7 +271,14 @@ if [ "$BEZ_BRAMKI" != "--bez-bramki" ]; then
   ( cd backend && "$UV" lock --check ) >>"$DZIENNIK" 2>&1
   OSV="$(command -v osv-scanner || echo /danaco/programy/bezpieczenstwo/osv-scanner)"
   if [ -x "$OSV" ]; then
-    "$OSV" scan source -L backend/uv.lock >>"$DZIENNIK" 2>&1
+    # Blokady Pythona i npm (interfejs, pulpit, rozszerzenie, Android). Wyjątek dla podatności bez
+    # wersji naprawionej stoi w osv-scanner.toml obok blokady, z terminem i powodem.
+    OPCJE_OSV=()
+    for blokada in backend/uv.lock frontend/package-lock.json desktop/package-lock.json \
+        extension/package-lock.json android/package-lock.json; do
+      if [ -f "$blokada" ]; then OPCJE_OSV+=(-L "$blokada"); fi
+    done
+    "$OSV" scan source "${OPCJE_OSV[@]}" >>"$DZIENNIK" 2>&1
   else
     powiedz "--- podatności zależności: pominięte (brak osv-scanner) ---"
   fi
@@ -255,6 +286,7 @@ if [ "$BEZ_BRAMKI" != "--bez-bramki" ]; then
   # się rozeszły, przeszły testy innych wersji niż te, które trafią do wydania — mówimy o tym
   # wprost (bez przerywania: .venv repozytorium ma też narzędzia testów spoza zależności).
   POROWNANIE="$(mktemp -d)"
+  TYMCZASOWE+=("$POROWNANIE")
   ( cd backend && "$UV" export --frozen --all-extras --no-dev --no-emit-project --no-hashes ) \
     > "$POROWNANIE/blokada" 2>>"$DZIENNIK"
   "$UV" pip freeze --python "$PYTHON" --exclude-editable > "$POROWNANIE/zamrozenie" 2>>"$DZIENNIK"
@@ -281,6 +313,7 @@ if [ "$BEZ_BRAMKI" != "--bez-bramki" ]; then
   # w tle (osobne dzienniki, dopisywane po zakończeniu), a bramka czeka na oba wyniki.
   powiedz "--- testy interfejsu i klientów w tle ---"
   TMP_KLIENCI="$(mktemp -d)"
+  TYMCZASOWE+=("$TMP_KLIENCI")
   # Vitest tylko dla plików zmienionych od commitu wydania produkcyjnego (--changed); bez tego
   # commitu w historii albo z NEXUS_BRAMKA_PELNA=1 – wszystkie testy interfejsu.
   OPCJE_VITEST=(--testTimeout=30000)
@@ -309,6 +342,7 @@ if [ "$BEZ_BRAMKI" != "--bez-bramki" ]; then
   # a każdy kasuje w nim najstarsze katalogi `pytest-N` — także ten, na którym bramka jeszcze
   # pracuje (kilka pytest naraz kończyło się `no such table: files` w test_limit_przestrzeni_konta).
   TMP_PYTEST="$(mktemp -d)"
+  TYMCZASOWE+=("$TMP_PYTEST")
   # Przebieg nie zależy od środowiska powłoki: PYTEST_ADDOPTS z `-m "not serwer"` albo `--deselect`
   # zawęziłby bramkę po cichu (dziennik pokazywałby same „passed”, choć część testów się nie
   # wykonała). Jedyne odznaczenia to wykaz niżej, a kontrola liczby testów porównuje zebrane
@@ -344,16 +378,35 @@ if [ "$BEZ_BRAMKI" != "--bez-bramki" ]; then
   # Tylko testy dotknięte zmianą (pytest-testmon): baza powiązań test ↔ kod leży przy blokadzie
   # bramki i przechodzi między budowami. Bez bazy, z NEXUS_BRAMKA_PELNA=1 albo bez pytest-testmon
   # w środowisku idzie pełny przebieg (i zapisuje bazę na następne razy).
+  # testmon nie widzi zależności od plików innych niż Python (skrypty deploy/, szablony, JSON), więc
+  # przebieg jest też pełny (--testmon-noselect: wszystkie testy, baza powiązań dalej aktualizowana), gdy
+  # od wydania produkcyjnego zmieniło się deploy/ albo zależności backendu, gdy tego wydania nie ma
+  # w historii, i gdy od ostatniego pełnego zielonego przebiegu minęło NEXUS_BRAMKA_PELNA_CO_H godzin (24).
   TRYB_TESTMON=()
   WYBOR_TESTOW=pelny
+  POWOD_PELNEGO=""
+  ZNACZNIK_PELNEGO="$KATALOG_BLOKAD/.pytest-ostatni-pelny"
   if [ "${NEXUS_BRAMKA_PELNA:-0}" != 1 ] && PYTEST_ADDOPTS="" "$PYTHON" -c 'import testmon' 2>/dev/null; then
     export TESTMON_DATAFILE="$KATALOG_BLOKAD/.testmondata"
     TRYB_TESTMON=(--testmon -o "cache_dir=$TMP_PYTEST/cache")
-    [ -f "$TESTMON_DATAFILE" ] && WYBOR_TESTOW=zmienione
+    if [ -z "$BAZA_ZMIAN" ] || ! git cat-file -e "$BAZA_ZMIAN^{commit}" 2>/dev/null; then
+      POWOD_PELNEGO="brak commitu wydania produkcyjnego w historii"
+    elif [ -n "$(git diff --name-only "$BAZA_ZMIAN" HEAD -- deploy backend/pyproject.toml backend/uv.lock)" ]; then
+      POWOD_PELNEGO="zmiana w deploy/ albo zależnościach backendu od ${BAZA_ZMIAN:0:8}"
+    elif [ ! -f "$ZNACZNIK_PELNEGO" ] \
+        || [ -n "$(find "$ZNACZNIK_PELNEGO" -mmin +"$(( ${NEXUS_BRAMKA_PELNA_CO_H:-24} * 60 ))" 2>/dev/null)" ]; then
+      POWOD_PELNEGO="ostatni pełny przebieg starszy niż ${NEXUS_BRAMKA_PELNA_CO_H:-24} h"
+    fi
+    if [ -n "$POWOD_PELNEGO" ]; then
+      TRYB_TESTMON+=(--testmon-noselect)
+    elif [ -f "$TESTMON_DATAFILE" ]; then
+      WYBOR_TESTOW=zmienione
+    fi
   else
     TRYB_TESTMON=(-p no:cacheprovider)
   fi
-  printf 'pytest: testy %s (pytest-testmon: %s)\n' "$WYBOR_TESTOW" "${TESTMON_DATAFILE:-wyłączony}" | tee -a "$DZIENNIK" >&2
+  printf 'pytest: testy %s (pytest-testmon: %s)%s\n' "$WYBOR_TESTOW" "${TESTMON_DATAFILE:-wyłączony}" \
+    "${POWOD_PELNEGO:+; pełny przebieg: $POWOD_PELNEGO}" | tee -a "$DZIENNIK" >&2
   WYNIK_PYTESTA=0
   ( cd backend && PYTEST_ADDOPTS="" timeout "$LIMIT_PYTEST_S" "$PYTHON" -m pytest -q "${TRYB_TESTMON[@]}" \
       -o faulthandler_timeout=600 --basetemp "$TMP_PYTEST/podstawa" "${ROWNOLEGLE[@]}" \
@@ -371,6 +424,7 @@ if [ "$BEZ_BRAMKI" != "--bez-bramki" ]; then
       "$TMP_PYTEST/wynik.txt" 2>&1 | tee -a "$DZIENNIK" >&2 || KONTROLA_LICZBY=1
   fi
   if [ "$WYNIK_PYTESTA" -eq 0 ]; then WYNIK_PYTESTA="$KONTROLA_LICZBY"; fi
+  if [ "$WYBOR_TESTOW" = pelny ] && [ "$WYNIK_PYTESTA" -eq 0 ]; then touch "$ZNACZNIK_PELNEGO"; fi
   rm -rf "$TMP_PYTEST"
   # Kod wyjścia to kod pytest (124 = limit czasu) albo 1 przy niezgodnej liczbie testów.
   ( exit "$WYNIK_PYTESTA" )
@@ -452,6 +506,7 @@ JEZYK_POWOD="prerender nie biegł"
 if [ -f frontend/scripts/prerender.ts ] && [ "${NEXUS_WYDANIE_PRERENDER:-1}" != 0 ]; then
   powiedz "--- prerender ---"
   PRERENDER_WYNIK="$(mktemp)"
+  TYMCZASOWE+=("$PRERENDER_WYNIK")
   if ! ( cd frontend && rm -rf dist-ssr dist/prerender \
       && npx vite build --ssr src/entry-server.tsx --outDir dist-ssr \
       && npm run prerender -- --dist dist --ssr dist-ssr ) >"$PRERENDER_WYNIK" 2>&1; then
@@ -530,6 +585,7 @@ KLIENCI=""
 if [ "$BEZ_BRAMKI" != "--bez-bramki" ] && [ "${NEXUS_WYDANIE_KLIENCI:-1}" = 1 ]; then
   powiedz "--- klienci natywni ---"
   KLIENCI="$KORZEN/.tmp/klienci-$ZNACZNIK"
+  TYMCZASOWE+=("$KLIENCI")
   rm -rf "$KLIENCI"
   # shellcheck disable=SC2094
   bash "$KORZEN/deploy/wydania/klienci.sh" "$KLIENCI" 2>>"$DZIENNIK" | tee -a "$DZIENNIK" >&2
@@ -687,6 +743,7 @@ if [ "$UKLAD" = aplikacja ]; then
   # Pakiet buduje się z kopii kodu wersji w katalogu tymczasowym, bo setuptools zostawia
   # w źródle `build/` i `*.egg-info`.
   PAKIET="$(mktemp -d)"
+  TYMCZASOWE+=("$PAKIET" "$PAKIET.wymagania" "$PAKIET.blokada" "$PAKIET.zamrozenie")
   cp -a "$DOCELOWY.tmp/backend/." "$PAKIET/"
   {
     ( cd backend && "$UV" lock --check >&2 \
