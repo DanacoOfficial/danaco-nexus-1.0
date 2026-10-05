@@ -38,13 +38,14 @@ class Indexer(Protocol):
         name: str,
         conversation_id: uuid.UUID | None,
         pages: list[tuple[int | None, str]],
-        owner_id: uuid.UUID | None = None,
+        *,
+        owner_id: uuid.UUID,
     ) -> int: ...
 
     def delete(self, file_id: uuid.UUID) -> None: ...
 
     def search(
-        self, query: str, limit: int = 8, file_ids: list[str] | None = None
+        self, query: str, limit: int = 8, file_ids: list[str] | None = None, *, owner_id: uuid.UUID
     ) -> list[dict[str, Any]]: ...
 
 
@@ -313,7 +314,7 @@ async def forget_entries(knowledge: Indexer, entry_ids: list[uuid.UUID]) -> None
     await asyncio.to_thread(run)
 
 
-def extract_file_text(settings: Settings, path: Path, name: str, mime: str) -> str:
+def extract_file_text(settings: Settings, path: Path, name: str, mime: str, owner_id: uuid.UUID) -> str:
     """Tekst pliku dodanego do bazy wiedzy (PDF, tekst, HTML; pozostałe przez Apache Tika)."""
     suffix = Path(name).suffix.lower()
     if mime == "application/pdf" or suffix == ".pdf":
@@ -338,6 +339,7 @@ def extract_file_text(settings: Settings, path: Path, name: str, mime: str) -> s
         resolve_file=lambda _id: None,
         cancel=threading.Event(),
         progress=lambda _t: None,
+        owner_id=owner_id,
     )
     try:
         reference = FileRef(uuid.uuid4(), name, mime, path.stat().st_size, path, {})

@@ -4,13 +4,44 @@ from __future__ import annotations
 
 import asyncio
 import uuid
+import weakref
 from typing import Any
 
-from sqlalchemy import update
+from sqlalchemy import func, select, update
 
-from nexus.db import ADMIN_OWNER, Database, StoredFile
+from nexus.db import Database, StoredFile
+from nexus.skrzynki.model import STAN_USUWANA, Skrzynka
 from nexus.storage import FileStorage, guess_mime
 from nexus.tools.base import FileRef, OutputFile, ToolError
+
+
+async def zajete_miejsce(database: Database, owner: uuid.UUID) -> int:
+    """Zajęta przestrzeń konta w bajtach: pliki i skrzynki pocztowe w domenie Nexusa.
+
+    Zajętość skrzynek to ostatni pomiar z serwera poczty (uzgodnienie dobowe, ekran
+    skrzynki), nie wywołanie sieciowe przy każdym wysłaniu pliku (PLAN-USLUGI-POCZTY 4.5).
+    """
+    async with database.session() as session:
+        pliki = await session.scalar(
+            select(func.coalesce(func.sum(StoredFile.size), 0)).where(StoredFile.owner_id == owner)
+        )
+        poczta = await session.scalar(
+            select(func.coalesce(func.sum(Skrzynka.uzyte_bajty), 0)).where(
+                Skrzynka.owner_id == owner, Skrzynka.stan != STAN_USUWANA
+            )
+        )
+    return int(pliki or 0) + int(poczta or 0)
+
+
+# Wysyłki i wyniki narzędzi jednego konta sprawdzają zajętość i zapisują rekord po kolei.
+_BLOKADY_PRZESTRZENI: weakref.WeakValueDictionary[uuid.UUID, asyncio.Lock] = weakref.WeakValueDictionary()
+
+
+def blokada_przestrzeni(owner: uuid.UUID) -> asyncio.Lock:
+    blokada = _BLOKADY_PRZESTRZENI.get(owner)
+    if blokada is None:
+        blokada = _BLOKADY_PRZESTRZENI[owner] = asyncio.Lock()
+    return blokada
 
 
 class FileService:
@@ -21,7 +52,7 @@ class FileService:
     wyników własnego zlecenia, a narzędzie przyjmowało plik dowolnego konta po numerze.
     """
 
-    def __init__(self, database: Database, storage: FileStorage, owner_id: uuid.UUID = ADMIN_OWNER) -> None:
+    def __init__(self, database: Database, storage: FileStorage, owner_id: uuid.UUID) -> None:
         self._db = database
         self._storage = storage
         self._owner_id = owner_id
@@ -40,35 +71,54 @@ class FileService:
         return FileRef(record.id, record.name, record.mime, record.size, path, meta)
 
     async def mark_indexed(self, file_id: uuid.UUID) -> None:
-        """Odnotowuje zaindeksowanie pliku w bazie wiedzy."""
+        """Odnotowuje zaindeksowanie pliku w bazie wiedzy (wyłącznie pliku tego konta)."""
         async with self._db.session() as session:
-            await session.execute(update(StoredFile).where(StoredFile.id == file_id).values(indexed=True))
+            await session.execute(
+                update(StoredFile)
+                .where(StoredFile.id == file_id, StoredFile.owner_id == self._owner_id)
+                .values(indexed=True)
+            )
 
     async def store_outputs(
         self, run_id: uuid.UUID, conversation_id: uuid.UUID | None, outputs: list[OutputFile]
     ) -> list[dict[str, Any]]:
-        """Przenosi pliki wynikowe narzędzia do magazynu i rejestruje je w bazie."""
+        """Przenosi wyniki narzędzia do magazynu w granicy przestrzeni planu (całość albo nic)."""
+        from nexus.platnosci.uprawnienia import komunikat_braku_miejsca, limity_uzytkownika
+
+        pliki = [output for output in outputs if output.path.is_file()]
+        if not pliki:
+            return []
+        limity = await limity_uzytkownika(self._db, str(self._owner_id))
+        limit = limity.przestrzen_mb * 1024 * 1024
         stored: list[dict[str, Any]] = []
-        for output in outputs:
-            if not output.path.is_file():
-                continue
-            file_id, relative, size, digest = await asyncio.to_thread(
-                self._storage.import_file, output.path, output.name
-            )
-            record = StoredFile(
-                id=file_id,
-                conversation_id=conversation_id,
-                run_id=run_id,
-                owner_id=self._owner_id,
-                origin="result",
-                name=output.name,
-                mime=guess_mime(output.name),
-                size=size,
-                sha256=digest,
-                storage_path=relative,
-                meta={"description": output.description},
-            )
-            async with self._db.session() as session:
-                session.add(record)
-            stored.append({"id": str(file_id), "name": output.name, "mime": record.mime, "size": size})
+        async with blokada_przestrzeni(self._owner_id):
+            if limit > 0:
+                zajete = await zajete_miejsce(self._db, self._owner_id)
+                if zajete + sum(output.path.stat().st_size for output in pliki) > limit:
+                    raise ToolError(komunikat_braku_miejsca(limity, zajete, pliki[0].name))
+            for output in pliki:
+                file_id, relative, size, digest = await asyncio.to_thread(
+                    self._storage.import_file, output.path, output.name
+                )
+                record = StoredFile(
+                    id=file_id,
+                    conversation_id=conversation_id,
+                    run_id=run_id,
+                    owner_id=self._owner_id,
+                    origin="result",
+                    name=output.name,
+                    mime=guess_mime(output.name),
+                    size=size,
+                    sha256=digest,
+                    storage_path=relative,
+                    meta={"description": output.description},
+                )
+                try:
+                    async with self._db.session() as session:
+                        session.add(record)
+                except BaseException:
+                    # Plik bez rekordu nikt już nie zobaczy ani nie usunie.
+                    self._storage.delete(record)
+                    raise
+                stored.append({"id": str(file_id), "name": output.name, "mime": record.mime, "size": size})
         return stored

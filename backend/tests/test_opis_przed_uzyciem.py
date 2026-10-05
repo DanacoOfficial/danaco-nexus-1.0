@@ -19,6 +19,7 @@ from conftest import ToolHarness
 
 from nexus import programy_serwera
 from nexus.agent import piaskownica
+from nexus.db import ADMIN_OWNER
 from nexus.tools import programy as narzedzia_programow
 from nexus.tools.base import ToolContext, ToolError, ToolResult, registry
 
@@ -60,6 +61,7 @@ def _kontekst(harness: ToolHarness, run_id: uuid.UUID, opis: bool = True) -> Too
         cancel=threading.Event(),
         progress=harness.progress.append,
         opis_przed_uzyciem=opis,
+        owner_id=ADMIN_OWNER,
     )
 
 

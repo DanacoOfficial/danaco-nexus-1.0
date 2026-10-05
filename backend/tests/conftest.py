@@ -21,6 +21,7 @@ if str(BACKEND) not in sys.path:
     sys.path.insert(0, str(BACKEND))
 
 from nexus.config import Settings  # noqa: E402
+from nexus.db import ADMIN_OWNER  # noqa: E402
 from nexus.ocr.pdf_processor import find_text_layer_font  # noqa: E402
 from nexus.storage import guess_mime  # noqa: E402
 from nexus.tools.base import FileRef, ToolContext, ToolError  # noqa: E402
@@ -152,6 +153,7 @@ class ToolHarness:
             cancel=self.cancel,
             progress=self.progress.append,
             mark_indexed=self.indexed.append,
+            owner_id=ADMIN_OWNER,
         )
 
 

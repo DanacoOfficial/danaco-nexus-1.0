@@ -53,11 +53,21 @@ def safe_filename(name: str, default: str = "plik") -> str:
     return stem[:180] + suffix[:20]
 
 
-class FileStorage:
-    """Zapis plików w katalogu danych, rozproszonych w podkatalogach."""
+def katalog_miniatur(cache_dir: Path) -> Path:
+    """Katalog miniatur (``<id.hex>.jpg``) w pamięci podręcznej etapu."""
+    return cache_dir / "thumbnails"
 
-    def __init__(self, root: Path) -> None:
+
+class FileStorage:
+    """Zapis plików w katalogu danych, rozproszonych w podkatalogach.
+
+    ``miniatury`` — katalog miniatur: usunięcie pliku kasuje też jego miniaturę, bo pomniejszony
+    obraz to ta sama treść, a obietnica usunięcia danych dotyczy całości.
+    """
+
+    def __init__(self, root: Path, miniatury: Path | None = None) -> None:
         self.root = root
+        self.miniatury = miniatury
         self.root.mkdir(parents=True, exist_ok=True)
 
     def path_of(self, record: StoredFile) -> Path:
@@ -105,5 +115,7 @@ class FileStorage:
         return file_id, relative, target.stat().st_size, digest.hexdigest()
 
     def delete(self, record: StoredFile) -> None:
-        """Usuwa plik z dysku (brak pliku nie jest błędem)."""
+        """Usuwa plik i jego miniaturę z dysku (brak któregoś nie jest błędem)."""
         self.path_of(record).unlink(missing_ok=True)
+        if self.miniatury is not None:
+            (self.miniatury / f"{record.id.hex}.jpg").unlink(missing_ok=True)

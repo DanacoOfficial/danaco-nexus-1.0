@@ -215,6 +215,21 @@ def test_obraz_png_zapisany_bajtowo_i_miniatura_odswiezona(client: TestClient, s
     assert Image.open(io.BytesIO(miniatura.content)).size == (20, 20), "miniatura liczona od nowa"
 
 
+def test_obraz_png_nie_przyjmuje_tresci_jpeg(client: TestClient, settings: Settings) -> None:  # noqa: F811
+    """Typ treści nie może rozjechać się z rozszerzeniem nazwy i ścieżki pliku na dysku."""
+    przygotuj(client, settings)
+    stary = png(8, 8)
+    plik = wyslij(client, "obraz.png", stary, "image/png")
+    bufor = io.BytesIO()
+    Image.new("RGB", (8, 8), (30, 30, 200)).save(bufor, format="JPEG")
+
+    odpowiedz = zapisz(client, plik, bufor.getvalue(), sha(stary))
+
+    assert odpowiedz.status_code == 415
+    assert "PNG" in odpowiedz.json()["detail"]
+    assert client.get(f"/api/files/{plik}/tresc").content == stary
+
+
 def test_po_nadpisaniu_przegladarka_nie_trzyma_starej_wersji(client: TestClient, settings: Settings) -> None:  # noqa: F811
     """Pobranie i miniatura są rewalidowane znacznikiem (304), więc po zapisie widać nową treść."""
     przygotuj(client, settings)
@@ -245,6 +260,58 @@ def test_obraz_z_trescia_niebedaca_obrazem_jest_odrzucony(client: TestClient, se
     plik = wyslij(client, "obraz.png", stary, "image/png")
     assert zapisz(client, plik, b"<html>to nie obraz</html>", sha(stary)).status_code == 415
     assert client.get(f"/api/files/{plik}/tresc").content == stary
+
+
+def test_nieudane_zatwierdzenie_zapisu_nie_zmienia_tresci_na_dysku(
+    client: TestClient, settings: Settings, monkeypatch: pytest.MonkeyPatch  # noqa: F811
+) -> None:
+    """Zerwane połączenie z bazą przy zapisie nie może zostawić nowej treści pod starym znacznikiem."""
+    from sqlalchemy.ext.asyncio import AsyncSession
+
+    from nexus.db import StoredFile
+
+    przygotuj(client, settings)
+    stara = b"stara tresc"
+    plik = wyslij(client, "notatka.txt", stara, "text/plain")
+    zatwierdz = AsyncSession.commit
+
+    async def zerwane_polaczenie(sesja: AsyncSession) -> None:
+        if any(isinstance(obiekt, StoredFile) for obiekt in sesja.dirty):
+            raise ConnectionError("zerwane połączenie z bazą")
+        await zatwierdz(sesja)
+
+    monkeypatch.setattr(AsyncSession, "commit", zerwane_polaczenie)
+    with pytest.raises(ConnectionError):
+        zapisz(client, plik, b"nowa tresc", sha(stara))
+    monkeypatch.undo()
+
+    odczyt = client.get(f"/api/files/{plik}/tresc")
+    assert odczyt.content == stara
+    assert odczyt.headers["etag"] == f'"{sha(stara)}"'
+
+
+def test_nieudana_podmiana_pliku_przywraca_rekord(
+    client: TestClient, settings: Settings, monkeypatch: pytest.MonkeyPatch  # noqa: F811
+) -> None:
+    """Gdy podmiana pliku na dysku się nie uda, rekord wraca do poprzedniego znacznika i rozmiaru."""
+    from nexus.api import files
+
+    przygotuj(client, settings)
+    stara = b"stara tresc"
+    plik = wyslij(client, "notatka.txt", stara, "text/plain")
+
+    def pelny_dysk(*_argumenty: object) -> None:
+        raise OSError("brak miejsca na dysku")
+
+    monkeypatch.setattr(files.os, "replace", pelny_dysk)
+    with pytest.raises(OSError):
+        zapisz(client, plik, b"nowa, dluzsza tresc", sha(stara))
+    monkeypatch.undo()
+
+    odczyt = client.get(f"/api/files/{plik}/tresc")
+    assert odczyt.content == stara
+    assert odczyt.headers["etag"] == f'"{sha(stara)}"'
+    assert zapisz(client, plik, b"kolejna tresc", sha(stara)).status_code == 200
 
 
 def test_pdf_nie_podlega_edycji(client: TestClient, settings: Settings) -> None:  # noqa: F811

@@ -38,7 +38,11 @@ from nexus.portal import cykl_zycia, kolejka_poczty
 from nexus.portal.zgloszenia import usun_obsluzone
 from nexus.skrzynki.uzgodnienie import PRACA_CO_SEKUND, PracaSkrzynek
 from nexus.tools import registry
-from nexus.usuwanie_konta import sprzataj_przeterminowane, usun_wygasle_konta_probne
+from nexus.usuwanie_konta import (
+    sprzataj_przeterminowane,
+    usun_osierocone_miniatury,
+    usun_wygasle_konta_probne,
+)
 
 logger = logging.getLogger("nexus.worker")
 
@@ -342,6 +346,12 @@ class Worker:
                 logger.info("Sprzątanie przeterminowanych wpisów: %s", usuniete)
         except Exception:  # noqa: BLE001 - sprzątanie nie może zatrzymać procesu roboczego
             logger.exception("Błąd sprzątania wygasłych kont próbnych")
+        try:
+            miniatury = await usun_osierocone_miniatury(self._settings, self._database)
+            if miniatury:
+                logger.info("Usunięto miniatury plików, których już nie ma: %d", miniatury)
+        except Exception:  # noqa: BLE001 - sprzątanie nie może zatrzymać procesu roboczego
+            logger.exception("Błąd sprzątania miniatur usuniętych plików")
         try:
             ponowione = await nexus_one_sync.ponow_oczekujace(self._settings, self._database)
             if ponowione["wykonane"]:

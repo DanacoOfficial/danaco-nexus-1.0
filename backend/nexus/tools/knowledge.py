@@ -82,7 +82,7 @@ def search_documents(ctx: ToolContext, args: SearchInput) -> ToolResult:
     try:
         # Wyszukiwanie obejmuje wyłącznie dokumenty konta, w którego przestrzeni
         # pracuje przebieg — kolekcja Qdranta jest wspólna dla instalacji.
-        hits = knowledge_base(ctx).search(args.query, args.limit, args.file_ids, ctx.owner_id)
+        hits = knowledge_base(ctx).search(args.query, args.limit, args.file_ids, owner_id=ctx.owner_id)
     except Exception as error:  # noqa: BLE001 - błąd usługi zgłaszany modelowi
         raise ToolError(f"Baza wiedzy jest niedostępna: {error}") from error
     results = [

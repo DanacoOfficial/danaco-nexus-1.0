@@ -18,6 +18,7 @@ import re
 import stat
 import subprocess
 import threading
+import uuid
 from collections.abc import Iterator
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -151,13 +152,14 @@ def test_baza_wiedzy_przechodzi_przez_qdranta_z_kluczem(
     """
     bez_klucza = KnowledgeBase(qdrant.adres, "nexus_documents", "model", tmp_path)
     with pytest.raises(UnexpectedResponse) as odmowa:
-        bez_klucza.search("umowa najmu")
+        bez_klucza.search("umowa najmu", owner_id=uuid.uuid4())
     assert odmowa.value.status_code == 401
 
     _klucz_w_srodowisku(monkeypatch, plik_klucza)
     z_kluczem = KnowledgeBase(qdrant.adres, "nexus_documents", "model", tmp_path)
 
-    assert z_kluczem.search("umowa najmu") == []  # kolekcji brak, ale Qdrant przyjął zapytanie
+    # Kolekcji brak, ale Qdrant przyjął zapytanie.
+    assert z_kluczem.search("umowa najmu", owner_id=uuid.uuid4()) == []
     assert qdrant.naglowki == [None, KLUCZ]
 
 

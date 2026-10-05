@@ -1,0 +1,58 @@
+"""Pominięte konto w usłudze plików, bazie wiedzy i kontekście narzędzia to błąd wywołania.
+
+Wcześniej brak konta dawał przestrzeń administratora (narzędzia, pliki) albo wyszukiwanie
+w całej kolekcji bazy wiedzy, czyli we wszystkich kontach naraz.
+"""
+
+from __future__ import annotations
+
+import asyncio
+import threading
+import uuid
+from pathlib import Path
+
+import pytest
+
+from nexus.db import Database, StoredFile
+from nexus.file_service import FileService
+from nexus.knowledge import KnowledgeBase
+from nexus.storage import FileStorage
+from nexus.tools.base import OutputFile, ToolContext
+
+
+def test_usluga_plikow_wymaga_konta_i_nie_oznacza_cudzego_pliku(tmp_path: Path) -> None:
+    async def run() -> None:
+        database = Database(f"sqlite+aiosqlite:///{(tmp_path / 'pliki.db').as_posix()}")
+        await database.create_schema()
+        magazyn = FileStorage(tmp_path / "magazyn")
+        with pytest.raises(TypeError):
+            FileService(database, magazyn)  # type: ignore[call-arg]
+        wynik = tmp_path / "wynik.txt"
+        wynik.write_text("dokument", encoding="utf-8")
+        zapisane = await FileService(database, magazyn, uuid.uuid4()).store_outputs(
+            uuid.uuid4(), None, [OutputFile(wynik, "wynik.txt", "Wynik")]
+        )
+        identyfikator = uuid.UUID(zapisane[0]["id"])
+        await FileService(database, magazyn, uuid.uuid4()).mark_indexed(identyfikator)
+        async with database.session() as session:
+            rekord = await session.get(StoredFile, identyfikator)
+        assert rekord is not None and rekord.indexed is False
+        await database.close()
+
+    asyncio.run(run())
+
+
+def test_baza_wiedzy_i_kontekst_narzedzia_wymagaja_konta(tmp_path: Path, harness) -> None:  # type: ignore[no-untyped-def]
+    baza = KnowledgeBase("http://127.0.0.1:1", "nexus_documents", "model", tmp_path)
+    with pytest.raises(TypeError):
+        baza.search("umowa najmu")  # type: ignore[call-arg]
+    with pytest.raises(TypeError):
+        baza.index(uuid.uuid4(), "umowa.txt", None, [(None, "Umowa najmu")])  # type: ignore[call-arg]
+    with pytest.raises(TypeError):
+        ToolContext(  # type: ignore[call-arg]
+            harness.settings,
+            uuid.uuid4(),
+            resolve_file=harness._resolve,
+            cancel=threading.Event(),
+            progress=lambda _tekst: None,
+        )
