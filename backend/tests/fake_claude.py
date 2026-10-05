@@ -22,6 +22,8 @@ i ``FAKE_CLAUDE_LOG`` (plik JSONL z argumentami wywołań).
 Scenariusz ``limit``: konto, którego token jest na liście ``FAKE_CLAUDE_LIMIT_TOKENY`` (po
 przecinku), odpowiada jak CLI po wyczerpaniu limitu (syntetyczna odpowiedź i wynik z błędem);
 ``FAKE_CLAUDE_ZLE_TOKENY`` — jak po odrzuceniu tokenu. Pozostałe konta pracują jak w ``text``.
+Syntetyczna odpowiedź ma pole ``error`` jak w CLI 2.1.289 (``rate_limit``, ``authentication_failed``);
+``FAKE_CLAUDE_KOMUNIKAT_LIMITU`` zastępuje tekst komunikatu o limicie.
 Jak prawdziwe CLI atrapa zapisuje sesję w
 ``<CLAUDE_CONFIG_DIR>/projects/<CLAUDE_CODE_PROJECT_DIR_NAME>/<id>.jsonl``.
 
@@ -355,11 +357,15 @@ def main() -> int:
         with open(os.path.join(projekty, f"{session}.jsonl"), "a", encoding="utf-8") as zapis:
             zapis.write(json.dumps({"type": "user", "text": prompt}, ensure_ascii=False) + "\n")
         token = os.environ.get("CLAUDE_CODE_OAUTH_TOKEN", "")
-        komunikat = ""
+        komunikat = pole_bledu = ""
         if token in os.environ.get("FAKE_CLAUDE_LIMIT_TOKENY", "").split(","):
-            komunikat = "You've hit your session limit · resets 7:50pm (UTC)"
+            komunikat = os.environ.get(
+                "FAKE_CLAUDE_KOMUNIKAT_LIMITU", "You've hit your session limit · resets 7:50pm (UTC)"
+            )
+            pole_bledu = "rate_limit"
         elif token in os.environ.get("FAKE_CLAUDE_ZLE_TOKENY", "").split(","):
             komunikat = "Failed to authenticate. API Error: 401 · Please run /login"
+            pole_bledu = "authentication_failed"
         if komunikat:
             out(
                 {
@@ -372,6 +378,7 @@ def main() -> int:
                     },
                     "session_id": session,
                     "parent_tool_use_id": None,
+                    "error": pole_bledu,
                 }
             )
             result(session, True, komunikat)

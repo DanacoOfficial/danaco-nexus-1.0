@@ -37,11 +37,13 @@ AUTH_PATTERNS = (
     "failed to authenticate",
     "invalid api key",
     "not logged in",
-    "/login",
+    "please run /login",
 )
 
 LIMIT = "limit"
 LOGOWANIE = "logowanie"
+#: Pole ``error`` syntetycznej wiadomości CLI (``stream-json``) — rozpoznanie bez dopasowania tekstu.
+BLEDY_KONTA = {"rate_limit": LIMIT, "authentication_failed": LOGOWANIE, "oauth_org_not_allowed": LOGOWANIE}
 
 
 @dataclass(frozen=True)
@@ -151,3 +153,8 @@ def rodzaj_bledu(tekst: str) -> str | None:
     if any(wzor in maly for wzor in AUTH_PATTERNS):
         return LOGOWANIE
     return None
+
+
+def rodzaj_bledu_zdarzenia(blad: object) -> str | None:
+    """``LIMIT`` albo ``LOGOWANIE`` z pola ``error`` wiadomości CLI; inaczej ``None``."""
+    return BLEDY_KONTA.get(blad) if isinstance(blad, str) else None

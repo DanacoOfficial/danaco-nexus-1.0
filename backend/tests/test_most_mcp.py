@@ -12,6 +12,7 @@ zadania, prawa 0600, sprzątanie po zamknięciu.
 
 from __future__ import annotations
 
+import asyncio
 import os
 import shutil
 import sys
@@ -98,3 +99,42 @@ async def test_narzedzia_dochodza_przez_most(tmp_path: Path) -> None:
     finally:
         await most.zamknij()
     assert not most.katalog_gniazda.exists()
+
+
+@pytest.mark.asyncio
+async def test_most_odrzuca_polaczenia_ponad_limit(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Każde połączenie to proces serwera narzędzi poza piaskownicą — jeden przebieg ma ich limit."""
+    prawdziwe = asyncio.create_subprocess_exec
+    uruchomione: list[tuple[str, ...]] = []
+
+    async def serwer_zastepczy(*argumenty: str, **_opcje: object) -> asyncio.subprocess.Process:
+        uruchomione.append(argumenty)
+        return await prawdziwe(
+            sys.executable,
+            "-c",
+            "import sys; sys.stdin.buffer.read()",
+            stdin=asyncio.subprocess.PIPE,
+            stdout=asyncio.subprocess.PIPE,
+        )
+
+    monkeypatch.setattr(asyncio, "create_subprocess_exec", serwer_zastepczy)
+    run_dir = tmp_path / "bieg"
+    run_dir.mkdir()
+    most = most_mcp.MostMcp(run_dir, {})
+    await most.start()
+    polaczenia: list[tuple[asyncio.StreamReader, asyncio.StreamWriter]] = []
+    try:
+        for _ in range(10):
+            polaczenia.append(await asyncio.open_unix_connection(str(most.gniazdo)))
+        zamkniete = 0
+        for czytnik, _ in polaczenia:
+            try:
+                zamkniete += await asyncio.wait_for(czytnik.read(1), 2) == b""
+            except TimeoutError:
+                pass
+        assert len(uruchomione) == most_mcp.LIMIT_POLACZEN
+        assert zamkniete == len(polaczenia) - most_mcp.LIMIT_POLACZEN
+    finally:
+        for _, pisarz in polaczenia:
+            pisarz.close()
+        await most.zamknij()

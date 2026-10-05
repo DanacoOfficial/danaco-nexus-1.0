@@ -1,6 +1,9 @@
 """Instrukcja systemowa asystenta (przekazywana do Claude Code CLI przez ``--system-prompt``)."""
 
+import logging
 import os
+
+logger = logging.getLogger(__name__)
 
 SYSTEM_PROMPT = """Jesteś Danaco Nexus – osobistym asystentem AI w usłudze Danaco Nexus. \
 Pomagasz w pracy z dokumentami, obrazami, dźwiękiem, wideo i archiwami: analizujesz \
@@ -383,7 +386,12 @@ def czesci_instrukcji(
     rdzen += SITES_SECTION.replace("{web_kit}", str(sciezka_programu("web", "kit")))
     rdzen += srodowisko_pracy()
     katalog = ""
-    biblioteki = biblioteki_serwera.wykaz_bibliotek()
+    try:
+        biblioteki = biblioteki_serwera.wykaz_bibliotek()
+    except (AttributeError, KeyError, TypeError, ValueError):
+        # Błędny manifest biblioteki odbiera agentowi spis materiałów, ale nie zatrzymuje zadań.
+        logger.exception("Spis bibliotek serwera pominięty: błędny manifest w katalogu programów")
+        biblioteki = ""
     if biblioteki:
         katalog += BIBLIOTEKI_SECTION.replace("{biblioteki}", biblioteki)
     if gosc:

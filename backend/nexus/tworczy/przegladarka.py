@@ -20,6 +20,7 @@ from __future__ import annotations
 import json
 import logging
 import os
+import shutil
 import socket
 import subprocess
 import sys
@@ -30,7 +31,8 @@ import uuid
 from pathlib import Path
 from typing import Any
 
-from nexus.agent.posrednik_sieci import Lacze
+from nexus.agent import piaskownica
+from nexus.agent.posrednik_sieci import ADRES, Lacze
 from nexus.db import ADMIN_OWNER
 from nexus.sciezki_programow import sciezka_programu
 
@@ -51,8 +53,15 @@ class BladPrzegladarki(Exception):
 
 #: Najdłuższa ścieżka gniazda uniksowego (``sun_path`` ma 108 bajtów razem z zerem końcowym).
 LIMIT_SCIEZKI_GNIAZDA = 107
-#: Nazwa gniazda konta: 32 znaki szesnastkowe identyfikatora i rozszerzenie.
-DLUGOSC_NAZWY_GNIAZDA = 32 + len(".sock")
+NAZWA_GNIAZDA = "s.sock"
+#: ``<identyfikator konta>/s.sock`` — sterownik w piaskownicy widzi tylko katalog swojego konta.
+DLUGOSC_NAZWY_GNIAZDA = 32 + 1 + len(NAZWA_GNIAZDA)
+ZMIENNE_STEROWNIKA = (
+    "NEXUS_CZAS_AKCJI_MS",
+    "NEXUS_BEZCZYNNOSC_MS",
+    "NEXUS_BEZCZYNNOSC_KROK_MS",
+    "NEXUS_CZEKANIE_NA_ODDANIE_MS",
+)
 
 _ostrzezono_o_tmp = False
 
@@ -82,7 +91,14 @@ def katalog_sesji() -> Path:
 
 def gniazdo_konta(wlasciciel: uuid.UUID) -> Path:
     """Gniazdo sesji przeglądarki konta; istnieje tylko, gdy na koncie działa przeglądarka."""
-    return katalog_sesji() / f"{wlasciciel.hex}.sock"
+    return katalog_sesji() / wlasciciel.hex / NAZWA_GNIAZDA
+
+
+def piaskownica_wlaczona() -> bool:
+    """Ten sam warunek co dla procesu CLI agenta: ustawienie instalacji i działający ``bwrap``."""
+    from nexus.config import get_settings
+
+    return get_settings().agent_piaskownica and piaskownica.dostepna()
 
 
 def _wolny_port() -> int:
@@ -107,6 +123,7 @@ class Przegladarka:
         self._siec: Lacze | None = None
         self._przekaznik: subprocess.Popen[bytes] | None = None
         self._adres_posrednika = ""
+        self._katalog_sterownika: Path | None = None
 
     @property
     def wlasciciel(self) -> uuid.UUID:
@@ -119,15 +136,21 @@ class Przegladarka:
         except ValueError:
             return ADMIN_OWNER
 
-    def _srodowisko(self) -> dict[str, str]:
-        return {
-            **{nazwa: wartosc for nazwa, wartosc in os.environ.items() if nazwa not in ZMIENNE_EKRANU},
-            "NODE_PATH": MODULY_NODE,
-            "NEXUS_PLAYWRIGHT": f"{MODULY_NODE}/playwright",
-            "PLAYWRIGHT_BROWSERS_PATH": PRZEGLADARKI,
-            "NEXUS_GNIAZDO_NA_ZYWO": str(gniazdo_konta(self.wlasciciel)),
-            "NEXUS_PROXY_URL": self._adres_posrednika,
-        }
+    def _srodowisko(self, w_piaskownicy: bool = False) -> dict[str, str]:
+        """Wykaz zmiennych piaskownicy i zmienne sterownika — bez adresu bazy i ścieżek kluczy serwera."""
+        zmienne = {nazwa: os.environ[nazwa] for nazwa in ZMIENNE_STEROWNIKA if nazwa in os.environ}
+        zmienne.update(
+            {
+                "NODE_PATH": MODULY_NODE,
+                "NEXUS_PLAYWRIGHT": f"{MODULY_NODE}/playwright",
+                "PLAYWRIGHT_BROWSERS_PATH": PRZEGLADARKI,
+                "NEXUS_GNIAZDO_NA_ZYWO": str(gniazdo_konta(self.wlasciciel)),
+                "NEXUS_PROXY_URL": self._adres_posrednika,
+            }
+        )
+        if w_piaskownicy:
+            zmienne.update({"HOME": "/tmp", "TMPDIR": "/tmp", "NEXUS_PRZEGLADARKA_W_PIASKOWNICY": "1"})
+        return piaskownica.srodowisko(zmienne)
 
     def _uruchom_posrednika(self) -> None:
         """Pośrednik sieci z kontrolą adresu i lokalny przekaźnik TCP dla Chromium (bez SOCKS5).
@@ -165,12 +188,35 @@ class Przegladarka:
     def _zwolnij_posrednika(self) -> None:
         przekaznik, self._przekaznik = self._przekaznik, None
         siec, self._siec = self._siec, None
+        katalog, self._katalog_sterownika = self._katalog_sterownika, None
         self._adres_posrednika = ""
         if przekaznik is not None:
             przekaznik.kill()
             przekaznik.wait(timeout=5)
         if siec is not None:
             siec.zamknij()
+        if katalog is not None:
+            shutil.rmtree(katalog, ignore_errors=True)
+
+    def _polecenie_w_piaskownicy(self) -> tuple[list[str], dict[str, str], Path]:
+        """Sterownik w piaskownicy agenta; Chromium nie założy w niej własnej (EPERM) — izoluje bwrap."""
+        siec = Lacze()
+        self._siec = siec
+        katalog = self._katalog_sterownika = Path(tempfile.mkdtemp(prefix="nexus-sterownik-"))
+        sterownik = katalog / STEROWNIK.name
+        shutil.copyfile(STEROWNIK, sterownik)
+        siec.otworz()
+        self._adres_posrednika = ADRES
+        polecenie = piaskownica.polecenie(
+            piaskownica.znajdz_bwrap(),
+            [NODE, str(sterownik)],
+            cwd=katalog,
+            zapis=(gniazdo_konta(self.wlasciciel).parent,),
+            odczyt=(katalog,),
+            srodowisko_procesu=self._srodowisko(w_piaskownicy=True),
+            posrednik=siec,
+        )
+        return polecenie, piaskownica.srodowisko_bwrap(), katalog
 
     def _uruchom(self) -> subprocess.Popen[str]:
         if not STEROWNIK.is_file():
@@ -178,10 +224,15 @@ class Przegladarka:
         if not Path(NODE).exists():
             raise BladPrzegladarki("Brak środowiska Node do uruchomienia przeglądarki.")
         self._zwolnij_posrednika()  # po padzie poprzedniego sterownika stary pośrednik nie może zostać
-        self._uruchom_posrednika()
         try:
+            gniazdo_konta(self.wlasciciel).parent.mkdir(mode=0o700, exist_ok=True)
+            if piaskownica_wlaczona():
+                polecenie, srodowisko, katalog = self._polecenie_w_piaskownicy()
+            else:
+                self._uruchom_posrednika()
+                polecenie, srodowisko, katalog = [NODE, str(STEROWNIK)], self._srodowisko(), Path(MODULY_NODE)
             return subprocess.Popen(  # noqa: S603 - stała ścieżka, bez powłoki
-                [NODE, str(STEROWNIK)],
+                polecenie,
                 stdin=subprocess.PIPE,
                 stdout=subprocess.PIPE,
                 # Strumień błędów nie jest czytany, więc rura by się zapełniła i zawiesiła sterownik.
@@ -189,8 +240,8 @@ class Przegladarka:
                 text=True,
                 encoding="utf-8",
                 errors="replace",
-                env=self._srodowisko(),
-                cwd=MODULY_NODE,
+                env=srodowisko,
+                cwd=katalog,
             )
         except BaseException:
             self._zwolnij_posrednika()

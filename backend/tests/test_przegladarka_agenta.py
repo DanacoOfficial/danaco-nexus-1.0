@@ -222,3 +222,53 @@ def test_serwer_mcp_wypelnia_kontekst_narzedzia_flaga_goscia(
             petla.close()
     finally:
         mcp_server.get_settings.cache_clear()
+
+
+def test_sterownik_nie_dostaje_konfiguracji_serwera(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Proces serwera MCP ma adres bazy i ścieżki kluczy; sterownik i Chromium ich nie widzą."""
+    monkeypatch.setenv("NEXUS_DATABASE_URL", "postgresql://nexus@127.0.0.1/baza")
+    monkeypatch.setenv("NEXUS_STRIPE_KEY_FILE", "/etc/danaco/stripe")
+    srodowisko = Przegladarka(uuid.uuid4())._srodowisko()
+    assert "NEXUS_DATABASE_URL" not in srodowisko
+    assert "NEXUS_STRIPE_KEY_FILE" not in srodowisko
+
+
+def test_sterownik_nie_wylacza_izolacji_chromium_na_stale() -> None:
+    assert "--no-sandbox" not in STEROWNIK.read_text(encoding="utf-8")
+
+
+@pytest.mark.skipif(
+    not Path(NODE).exists() or os.environ.get("NEXUS_BEZ_SIECI") == "1",
+    reason="brak Node albo test bez sieci",
+)
+def test_sterownik_dziala_w_piaskownicy(monkeypatch: pytest.MonkeyPatch) -> None:
+    from nexus.agent import piaskownica
+    from nexus.tworczy.przegladarka import piaskownica_wlaczona
+
+    if not piaskownica_wlaczona():
+        pytest.skip("bwrap niedostępny")
+    monkeypatch.setenv("NEXUS_CZAS_AKCJI_MS", "60000")
+    okno = Przegladarka(uuid.uuid4())
+    try:
+        stan = okno.polecenie({"akcja": "otworz", "adres": "https://example.com"})
+        assert stan["tytul"]
+        assert okno._proces is not None
+        assert okno._proces.args[0] == piaskownica.znajdz_bwrap()
+    finally:
+        okno.zamknij()
+
+
+@pytest.mark.skipif(not Path(NODE).exists(), reason="brak środowiska Node")
+def test_sterownik_bez_piaskownicy_otwiera_strone(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Instalacja bez ``bwrap``: sterownik startuje wprost i sam zakłada katalog gniazda konta."""
+    from nexus.tworczy import przegladarka
+
+    monkeypatch.setattr(przegladarka, "piaskownica_wlaczona", lambda: False)
+    okno = Przegladarka(uuid.uuid4())
+    try:
+        stan = okno.polecenie({"akcja": "otworz", "adres": "about:blank"})
+        assert stan["ok"]
+        assert okno._proces is not None
+        assert okno._proces.args[0] == NODE
+    finally:
+        okno.zamknij()

@@ -184,7 +184,7 @@ def test_tlumacz_nie_przekazuje_stderr_ani_wyjatku_systemowego(
 
     monkeypatch.setattr(subprocess, "run", zly_kod)
     with pytest.raises(tlumaczenie.TranslationError) as blad:
-        uruchom(["x"], {}, tmp_path)
+        uruchom(["x"], {}, tmp_path, "")
     assert str(blad.value) == tlumaczenie.KOMUNIKAT_AWARII
     _czysty(str(blad.value))
     assert "/danaco" not in str(blad.value)
@@ -194,7 +194,7 @@ def test_tlumacz_nie_przekazuje_stderr_ani_wyjatku_systemowego(
 
     monkeypatch.setattr(subprocess, "run", brak_programu)
     with pytest.raises(tlumaczenie.TranslationError) as blad:
-        uruchom(["x"], {}, tmp_path)
+        uruchom(["x"], {}, tmp_path, "")
     assert str(blad.value) == tlumaczenie.KOMUNIKAT_AWARII
     assert "/danaco" not in str(blad.value)
 

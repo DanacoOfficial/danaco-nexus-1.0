@@ -414,3 +414,25 @@ def test_serwer_mcp_nie_wystawia_i_nie_wykonuje_ukrytych(
     )
     assert wynik.is_error
     assert "run_program" in wynik.content[0].text
+
+
+def test_bledny_wpis_katalogu_nie_zatrzymuje_wykazu(rejestr: Path) -> None:
+    (rejestr / "zly-wpis.json").write_text(
+        json.dumps({"narzedzia": ["napis", {"polecenie": ["lista"], "sciezka": 5}]}), encoding="utf-8"
+    )
+    (rejestr / "zle-pole.json").write_text(json.dumps({"narzedzia": {"polecenie": "x"}}), encoding="utf-8")
+    (rejestr / "uciety.json").write_text('{"narzedzia": [', encoding="utf-8")
+    assert programy_serwera.liczba_programow() == 4
+    assert "Dziedziny (4, razem 4 programów):" in programy_serwera.dziedziny_dla_instrukcji()
+
+
+def test_bledny_manifest_biblioteki_nie_zatrzymuje_instrukcji(monkeypatch: pytest.MonkeyPatch) -> None:
+    from nexus import biblioteki_serwera
+    from nexus.agent.prompt import czesci_instrukcji
+
+    def zly_manifest(korzen: Path | None = None) -> str:
+        raise ValueError("invalid literal for int() with base 10: 'dużo'")
+
+    monkeypatch.setattr(biblioteki_serwera, "wykaz_bibliotek", zly_manifest)
+    rdzen, katalog, _zmienna = czesci_instrukcji(subagents=False, web=False, max_agents=1)
+    assert rdzen and katalog == ""

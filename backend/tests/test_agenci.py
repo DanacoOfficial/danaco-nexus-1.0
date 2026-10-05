@@ -65,7 +65,7 @@ def test_cli_nie_czyta_ustawien_z_plikow(tmp_path: Path) -> None:
         build_command(Settings(), tmp_path / "mcp.json", "abc", resume=False),
         build_command(Settings(), tmp_path / "mcp.json", "abc", resume=False, options=kod),
         model_krotki.polecenie_cli(Settings(), "pytanie"),
-        tlumaczenie.ClaudeTranslator(Settings(), "en").command("tekst"),
+        tlumaczenie.ClaudeTranslator(Settings(), "en").command(),
     )
     for polecenie in polecenia:
         assert _option(polecenie, "--setting-sources") == "", polecenie
