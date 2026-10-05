@@ -13,12 +13,16 @@
 #
 # W układzie ns341156 promocja (Z47):
 #   - odmawia wersji z podglad=tak (zbuduj.sh --podglad) na oba etapy;
-#   - na produkcję przyjmuje tylko commit z origin/main (git merge-base --is-ancestor),
-#     a przy NEXUS_MIN_OBSERWACJA_MIN > 0 — dopiero po tylu minutach w przedsionku; oba warunki
+#   - na produkcję przyjmuje tylko commit z origin/main (git merge-base --is-ancestor), z udanymi
+#     przebiegami „CI” i „main tylko przez PR” na GitHubie (NEXUS_WYDANIE_CI=0 wyłącza) i dopiero
+#     po NEXUS_MIN_OBSERWACJA_MIN minutach w przedsionku (domyślnie 30, 0 wyłącza); te warunki
 #     omija --pilne, zapisane w dzienniku promocji (decyzja D26);
+#   - ostrzega, gdy jednostki systemd serwera różnią się od szablonów wersji (renderuj.py --sprawdz);
 #   - ostrzega, gdy konfiguracja bramy w wydaniu (deploy/caddy) różni się od /etc/caddy/witryny;
 #   - przed przełączeniem produkcji uzgadnia indeksy schematu kodem nowej wersji
 #     (nexus-cli schemat --indeksy; NEXUS_WYDANIE_INDEKSY=0 pomija);
+#   - cały przebieg obu etapów (z testem dymnym i cofnięciem) trzyma jedną blokadę zmian etapów
+#     (zablokuj_etapy w uklad.sh, wspólną z cofnij.sh); zajęta dłużej niż NEXUS_PROMOCJA_CZEKAJ_S — odmowa;
 #   - po przeładowaniu uruchamia test dymny (dym.sh); na produkcji porażka cofa wersję
 #     (cofnij.sh 1), wysyła powiadomienie i kończy się kodem 1;
 #   - po udanej promocji na produkcję zakłada tag wydanie-<znacznik> i go wypycha;
@@ -100,8 +104,9 @@ sprawdz_pule_kont() {
 # Etap to dwie jednostki: API i proces roboczy. Obie biorą kod z tego samego wydania,
 # więc obie muszą wstać na nowe — inaczej agent zostałby na poprzednim kodzie.
 przeladuj() {
-  # Jednostki systemd są dowiązaniami do plików w repozytorium, więc mogły się zmienić
-  # razem z kodem; bez przeładowania systemd trzymałby się poprzedniej wersji opisu.
+  # Jednostki systemd to kopie wyrenderowanych szablonów (deploy/instalacja.sh), a nie dowiązania:
+  # wydanie ich nie zmienia. Przeładowanie łapie pliki wgrane od ostatniego wydania, a rozjazd
+  # z szablonami wersji zgłasza porownaj_jednostki przed przełączeniem.
   systemctl daemon-reload 2>/dev/null || sudo systemctl daemon-reload
   for jednostka in "$@"; do
     # Instalacja bez przedsionka nie ma jego jednostek — brak jednostki nie jest błędem
@@ -190,7 +195,8 @@ if [ "$UKLAD" = aplikacja ]; then
   }
 
   # Minimalny czas w przedsionku liczony od przestawienia jego dowiązania (czas samego dowiązania).
-  MIN_OBSERWACJI="${NEXUS_MIN_OBSERWACJA_MIN:-0}"
+  # Domyślnie 30 min: przedsionek jest etapem kontroli, a nie przystankiem na kilka sekund; 0 wyłącza.
+  MIN_OBSERWACJI="${NEXUS_MIN_OBSERWACJA_MIN:-30}"
   case "$MIN_OBSERWACJI" in
     ''|*[!0-9]*) echo "NEXUS_MIN_OBSERWACJA_MIN to liczba minut (jest: $MIN_OBSERWACJI)." >&2; exit 2 ;;
   esac
@@ -212,6 +218,70 @@ if [ "$UKLAD" = aplikacja ]; then
       exit 1
     fi
     mow "obserwacja w przedsionku: $minelo min (minimum $MIN_OBSERWACJI)"
+  }
+
+  # Jednostki systemd serwera wobec szablonów wersji (renderuj.py --sprawdz). Wydanie ich nie instaluje,
+  # więc limity, utwardzenie i zależności z repozytorium nie działają, dopóki nie wgra ich instalacja
+  # (audyt 03.10.2026: procesy robocze bez limitów Z51 na jednostkach z 28.09). Szczegóły różnic idą do
+  # dziennika promocji; NEXUS_JEDNOSTKI_SYSTEMD wskazuje inny katalog jednostek (testy).
+  porownaj_jednostki() {
+    local katalog="${NEXUS_JEDNOSTKI_SYSTEMD:-/etc/systemd/system}" wynik rozne
+    local renderer="$WERSJE/$1/deploy/systemd/renderuj.py"
+    local wartosci="$WERSJE/$1/deploy/serwer/wartosci-${NEXUS_SERWER:-ns341156}.env"
+    if [ ! -f "$renderer" ] || [ ! -f "$wartosci" ]; then
+      mow "jednostki systemd: wersja $1 nie ma renderera albo pliku wartości — porównanie pominięte"
+      return 0
+    fi
+    if wynik="$(python3 "$renderer" --wartosci "$wartosci" --do "$katalog" --sprawdz 2>&1)"; then
+      mow "jednostki systemd: zgodne z szablonami wersji $1"
+      return 0
+    fi
+    printf '%s\n' "$wynik" | sed "s/^/$(date -Is) [$ETAP] /" >>"$DZIENNIK_PROMOCJI" 2>/dev/null || true
+    rozne="$(printf '%s\n' "$wynik" | sed -n 's/^\(RÓŻNICA\|BRAK\|Błąd:\) *//p' | paste -sd' ' -)"
+    mow "UWAGA: jednostki systemd w $katalog różnią się od szablonów wersji $1: $rozne — zainstaluj je (deploy/instalacja.sh, krok usług systemd); szczegóły: $DZIENNIK_PROMOCJI"
+  }
+
+  # gh jako konto, które zleciło promocję: promocja biegnie przez sudo (root), a logowanie gh
+  # (~/.config/gh) ma konto właściciela repozytorium.
+  gh_konto() {
+    local gh="${NEXUS_GH:-$(command -v gh || echo /danaco/programy/bin/gh)}"
+    if [ "$(id -u)" -eq 0 ] && [ -n "${SUDO_USER:-}" ] && [ "$SUDO_USER" != root ]; then
+      runuser -u "$SUDO_USER" -- env HOME="$(getent passwd "$SUDO_USER" | cut -d: -f6)" "$gh" "$@"
+    else
+      "$gh" "$@"
+    fi
+  }
+
+  # Na produkcję tylko commit z udanym CI i z udanym sprawdzeniem „main tylko przez PR” (Z46):
+  # czerwony CI albo commit wypchnięty na main z pominięciem PR to kod bez pełnych testów i przeglądu.
+  sprawdz_ci() {
+    local commit repozytorium wyniki przeplyw lista
+    local brak=()
+    if [ "${NEXUS_WYDANIE_CI:-1}" = 0 ]; then
+      mow "CI: sprawdzenie wyłączone (NEXUS_WYDANIE_CI=0)"
+      return 0
+    fi
+    commit="$(commit_wersji "$1")"
+    repozytorium="${NEXUS_REPOZYTORIUM_GH:-DanacoGroup/danaco-nexus}"
+    if [ -n "$commit" ]; then
+      wyniki="$(gh_konto run list --repo "$repozytorium" --commit "$commit" --limit 20 \
+        --json workflowName,conclusion --jq '.[] | "\(.workflowName)=\(.conclusion)"' 2>/dev/null || true)"
+    fi
+    for przeplyw in "CI" "main tylko przez PR"; do
+      printf '%s\n' "${wyniki:-}" | grep -qxF "$przeplyw=success" || brak+=("$przeplyw")
+    done
+    lista="$(printf '%s, ' "${brak[@]}")"
+    lista="${lista%, }"
+    if [ ${#brak[@]} -eq 0 ]; then
+      mow "CI: przebiegi CI oraz main tylko przez PR dla ${commit:0:12} zakończone sukcesem"
+      return 0
+    fi
+    if [ "$PILNE" -eq 1 ]; then
+      mow "PILNE: $1 (commit ${commit:-nieznany}) bez udanego przebiegu: $lista — promocja w trybie pilnym, zlecił ${SUDO_USER:-$(id -un)}"
+      return 0
+    fi
+    mow "ODMOWA: commit ${commit:-nieznany} wersji $1 nie ma udanego przebiegu na GitHubie: $lista (gh run list --commit ${commit:-…}) — tryb pilny: --pilne"
+    exit 1
   }
 
   # Brama (Caddy) nie jest częścią wydania: wdraża ją osobno operator bramy. Wydanie ze zmienioną
@@ -337,6 +407,8 @@ if [ "$UKLAD" = aplikacja ]; then
 
   case "$ETAP" in
     przedsionek)
+      # Przed wyborem wersji: równoległa promocja czyta wersję z dowiązania przedsionka.
+      zablokuj_etapy
       if [ -z "$ZNACZNIK" ]; then
         # Katalog <znacznik>.tmp zostaje po przerwanej budowie i sortuje się tuż za
         # własnym znacznikiem — to nie jest wersja.
@@ -348,6 +420,7 @@ if [ "$UKLAD" = aplikacja ]; then
       sprawdz_manifest "$ZNACZNIK"
       sprawdz_jezyk "$ZNACZNIK"
       sprawdz_pule_kont
+      porownaj_jednostki "$ZNACZNIK"
       przestaw "$PRZEDSIONEK" "$WERSJE/$ZNACZNIK"
       przeladuj danaco-nexus-przedsionek.service danaco-nexus-worker-przedsionek.service
       # Przedsionek nie cofa się sam: zepsutą wersję trzeba móc obejrzeć (dzienniki jednostek).
@@ -358,6 +431,7 @@ if [ "$UKLAD" = aplikacja ]; then
       mow "przedsionek: $ZNACZNIK → https://test.danaco-nexus.pl"
       ;;
     produkcja)
+      zablokuj_etapy
       if [ -z "$ZNACZNIK" ]; then
         ZNACZNIK="$(znacznik_z "$PRZEDSIONEK")"
         [ -n "$ZNACZNIK" ] || { echo "Przedsionek jest pusty — najpierw wypchnij tam wydanie." >&2; exit 1; }
@@ -368,22 +442,19 @@ if [ "$UKLAD" = aplikacja ]; then
       sprawdz_manifest "$ZNACZNIK"
       sprawdz_jezyk "$ZNACZNIK"
       sprawdz_origin_main "$ZNACZNIK"
+      sprawdz_ci "$ZNACZNIK"
       sprawdz_pule_kont
       sprawdz_obserwacje "$ZNACZNIK"
       porownaj_brame "$ZNACZNIK"
+      porownaj_jednostki "$ZNACZNIK"
       uzgodnij_indeksy "$ZNACZNIK"
       COMMIT="$(commit_wersji "$ZNACZNIK")"
-      mkdir -p "$KATALOG_POPRZEDNICH"
-      # Dwie promocje albo promocja i cofnięcie naraz pomieszałyby listę poprzednich.
-      exec 8>"$KATALOG_POPRZEDNICH/.blokada"
-      flock 8
       # Najpierw lista, potem bieżąca: przerwanie w połowie zostawia najwyżej wersję wpisaną
       # dwa razy, a nie wersję, na którą nic nie wskazuje — taką usunęłoby sprzątanie.
       # Promowana wersja znika z listy, jeśli na niej była (lista to wersje sprzed bieżącej).
       mapfile -t LISTA < <({ znacznik_z "$BIEZACA"; poprzednie 1; } | grep -vxF -e "$ZNACZNIK" | bez_powtorzen)
       zapisz_poprzednie "${LISTA[@]}"
       przestaw "$BIEZACA" "$WERSJE/$ZNACZNIK"
-      exec 8>&-
       przeladuj danaco-nexus-api.service danaco-nexus-worker.service
       COFNIECIE="$(znacznik_z "$KATALOG_POPRZEDNICH/1")"
       if ! test_dymny produkcja; then

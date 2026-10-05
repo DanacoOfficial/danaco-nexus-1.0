@@ -100,3 +100,27 @@ zapisz_poprzednie() {
 
 # Odsiewa puste wiersze i powtórzenia, zachowując kolejność pierwszych wystąpień.
 bez_powtorzen() { awk 'NF && !widziane[$0]++'; }
+
+# Jedna blokada zmian etapów (układ ns341156): wypchnięcie do przedsionka, promocja na produkcję
+# i cofnięcie. Trzymana na deskryptorze 8 do końca skryptu — także przez restart usług, test dymny
+# i automatyczne cofnięcie — więc dwie zmiany etapów nie przeplatają się. cofnij.sh wołany z wnętrza
+# promocji dziedziczy deskryptor (NEXUS_PROMOCJA_BLOKADA_FD=8): ponowne otwarcie pliku dałoby nowy
+# opis otwartego pliku i zakleszczenie z własnym rodzicem. Oczekiwanie: NEXUS_PROMOCJA_CZEKAJ_S
+# (domyślnie 900 s), potem odmowa bez żadnej zmiany.
+zablokuj_etapy() {
+  local czekaj="${NEXUS_PROMOCJA_CZEKAJ_S:-900}"
+  case "$czekaj" in
+    ''|*[!0-9]*) echo "NEXUS_PROMOCJA_CZEKAJ_S to liczba sekund (jest: $czekaj)." >&2; exit 2 ;;
+  esac
+  if [ "${NEXUS_PROMOCJA_BLOKADA_FD:-}" = 8 ]; then
+    flock -n 8 || { echo "Blokada promocji nie jest dziedziczona z wywołującej promocji — nic nie zmieniono." >&2; exit 1; }
+    return 0
+  fi
+  mkdir -p "$KATALOG_POPRZEDNICH"
+  exec 8>"$KATALOG_POPRZEDNICH/.blokada"
+  if ! flock -w "$czekaj" 8; then
+    echo "Inna promocja albo cofnięcie trwa dłużej niż $czekaj s (blokada $KATALOG_POPRZEDNICH/.blokada) — nic nie zmieniono." >&2
+    exit 1
+  fi
+  export NEXUS_PROMOCJA_BLOKADA_FD=8
+}

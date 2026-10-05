@@ -5,6 +5,9 @@
 #   deploy/wydania/sprzataj.sh --ile 10     — zostawia dziesięć najnowszych zamiast pięciu
 #   deploy/wydania/sprzataj.sh --wykonaj    — dopiero to usuwa
 #
+# Z --wykonaj przycina też dziennik promocji ($DZIENNIKI/promocje.log) do wpisów z ostatnich
+# NEXUS_PROMOCJE_DNI dni (domyślnie 90) — wypchnij.sh dopisuje do niego przy każdej promocji.
+#
 # Każde wydanie to pełna kopia artefaktu (z nagraniami kampanii ma ponad pół gigabajta),
 # a buduje się je kilka razy dziennie — bez sprzątania katalog rośnie bez końca. Skrypt
 # nigdy nie rusza wydania wskazanego przez przedsionek, produkcję ani zapamiętanego do
@@ -33,6 +36,29 @@ case "$ILE" in
 esac
 [ "$ILE" -ge 1 ] || { echo "--ile musi być co najmniej 1." >&2; exit 2; }
 [ -d "$WERSJE" ] || { echo "Brak katalogu $WERSJE." >&2; exit 1; }
+
+# Dziennik promocji: wiersze zaczynają się znacznikiem czasu ISO (mow, test_dymny w wypchnij.sh);
+# wiersze bez znacznika (wyjście sha256sum, nexus-cli) należą do ostatniego wiersza ze znacznikiem.
+# Zapis przez plik tymczasowy i mv — przerwanie nie zostawia okrojonego dziennika.
+przytnij_dziennik_promocji() {
+  local dziennik="$DZIENNIKI/promocje.log" dni="${NEXUS_PROMOCJE_DNI:-90}" granica tmp
+  case "$dni" in
+    ''|*[!0-9]*|0) echo "NEXUS_PROMOCJE_DNI to liczba dni większa od zera (jest: $dni)." >&2; exit 2 ;;
+  esac
+  [ -f "$dziennik" ] || return 0
+  granica="$(date -u -d "-$dni days" +%F)"
+  tmp="$(mktemp "$dziennik.XXXXXX")"
+  awk -v granica="$granica" '
+    /^[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]T/ { stary = (substr($0, 1, 10) < granica) }
+    !stary
+  ' "$dziennik" > "$tmp"
+  chmod 644 "$tmp"
+  echo "dziennik promocji: $(wc -l < "$dziennik") → $(wc -l < "$tmp") wierszy (wpisy od $granica)"
+  mv -f "$tmp" "$dziennik"
+}
+if [ "$WYKONAJ" -eq 1 ]; then
+  przytnij_dziennik_promocji
+fi
 
 wskazanie() { if [ -L "$WYDANIA/$1" ]; then basename "$(readlink -f "$WYDANIA/$1")" || true; fi; }
 
