@@ -68,7 +68,7 @@ blad() {
 }
 
 kontrola_celu() {
-  [ -d "$KATALOG" ] && [ ! -L "$KATALOG" ] || blad "Brak katalogu kopii (albo to dowiązanie): $KATALOG"
+  if [ ! -d "$KATALOG" ] || [ -L "$KATALOG" ]; then blad "Brak katalogu kopii (albo to dowiązanie): $KATALOG"; fi
   if [ "$(id -u)" -eq 0 ]; then
     getent group "$GRUPA" >/dev/null || blad "Brak grupy $GRUPA — kopia nie może dostać właściwych praw."
     [ "$(stat -c %u -- "$KATALOG")" = 0 ] || blad "Katalog $KATALOG nie należy do roota."
@@ -87,7 +87,7 @@ sciezka_zrodla() {
 kopiuj_sekret() {
   local zrodlo wlasciciel
   zrodlo="$(sciezka_zrodla)"
-  [ -f "$zrodlo" ] && [ ! -L "$zrodlo" ] || blad "Plik sekretu nie istnieje albo jest dowiązaniem: $zrodlo"
+  if [ ! -f "$zrodlo" ] || [ -L "$zrodlo" ]; then blad "Plik sekretu nie istnieje albo jest dowiązaniem: $zrodlo"; fi
   TYMCZASOWY="$(mktemp -p "$KATALOG" ".$NAZWA.XXXXXX")"
   if [ "$(id -u)" -eq 0 ]; then
     wlasciciel="$(stat -c %U -- "$zrodlo")"
