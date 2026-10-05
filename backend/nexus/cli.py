@@ -23,11 +23,11 @@ from nexus.doctor import run_checks
 from nexus.lejek import polecenia as lejek_polecenia
 
 
-async def _set_password(username: str, password: str) -> None:
+async def _set_password(username: str, password: str, wyloguj_wszedzie: bool) -> None:
     database = Database(get_settings().database_url)
     try:
         await database.create_schema()
-        await set_admin_credentials(database, username, password)
+        await set_admin_credentials(database, username, password, wyloguj_wszedzie=wyloguj_wszedzie)
     finally:
         await database.close()
 
@@ -364,6 +364,11 @@ def main(argv: list[str] | None = None) -> int:
     commands = parser.add_subparsers(dest="command", required=True)
     set_password = commands.add_parser("set-password", help="Ustaw login i hasło administratora")
     set_password.add_argument("--username", default=DEFAULT_USERNAME)
+    set_password.add_argument(
+        "--wyloguj-wszedzie",
+        action="store_true",
+        help="Wyloguj wszystkie sesje i cofnij klucze urządzeń administratora",
+    )
     doctor = commands.add_parser("doctor", help="Sprawdź bazę, usługi, narzędzia i Claude Code CLI")
     tryb_doctor = doctor.add_mutually_exclusive_group()
     tryb_doctor.add_argument(
@@ -539,11 +544,14 @@ def main(argv: list[str] | None = None) -> int:
             print("Hasła nie są identyczne.", file=sys.stderr)
             return 1
         try:
-            asyncio.run(_set_password(arguments.username.strip(), password))
+            asyncio.run(_set_password(arguments.username.strip(), password, arguments.wyloguj_wszedzie))
         except ValueError as error:
             print(str(error), file=sys.stderr)
             return 1
-        print(f"Ustawiono hasło administratora „{arguments.username}”. Wszystkie sesje wylogowano.")
+        if arguments.wyloguj_wszedzie:
+            print(f"Ustawiono hasło administratora „{arguments.username}”. Wszystkie sesje wylogowano.")
+        else:
+            print(f"Ustawiono hasło administratora „{arguments.username}”. Sesji nie wylogowano.")
 
     if arguments.command == "konto-testowe":
         haslo = getpass.getpass("Hasło konta (min. 12 znaków): ")

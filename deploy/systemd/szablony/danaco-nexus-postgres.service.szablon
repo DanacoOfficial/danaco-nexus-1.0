@@ -29,6 +29,11 @@ TimeoutStopSec=300
 Restart=on-failure
 RestartSec=5
 OOMPolicy=continue
+# shared_buffers 512 MB i do 80 połączeń; granica wysoka, żeby jądro nie przerywało zapytań bazy
+# przy zwykłym obciążeniu, a TasksMax — z zapasem nad max_connections i procesami tła.
+MemoryHigh=6G
+MemoryMax=8G
+TasksMax=512
 NoNewPrivileges=true
 PrivateTmp=true
 ProtectSystem=strict

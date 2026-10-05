@@ -31,6 +31,7 @@ PrivateTmp=true
 ProtectSystem=strict
 ProtectHome=true
 MemoryMax=2G
+TasksMax=512
 ReadWritePaths=@PRZEDSIONEK_DANE@/nextcloud @PRZEDSIONEK_DANE@/tmp
 
 [Install]

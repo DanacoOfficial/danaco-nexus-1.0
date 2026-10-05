@@ -92,7 +92,7 @@ def test_kontrole_odkrywane_z_modulow(
     assert nazwy["check_atrapa_ciezka"].kolejnosc == 15
     # Przeniesione kontrole są w rejestrze, z miejscem na liście sprzed przeniesienia.
     assert nazwy["check_kopia_zapasowa"].zrodlo == "nexus.kontrole.kopia"
-    assert nazwy["check_licencje_narzedzi"].zrodlo == "nexus.kontrole.licencje"
+    assert "check_licencje_narzedzi" not in nazwy
 
     wyniki = [wynik.name for wynik in doctor.run_checks(_ustawienia(tmp_path))]
     assert "atrapa lekka" in wyniki
@@ -139,7 +139,6 @@ def test_kolejnosc_kontroli_bez_zmian(tmp_path: Path, monkeypatch: pytest.Monkey
         "czcionka PDF",
         "programy narzędzi",
         "programy serwera",
-        "licencje narzędzi",
         "miejsce na dysku",
         "kopia zapasowa",
         "poczta portalu",
@@ -177,7 +176,8 @@ def test_doctor_cykliczny_tylko_lekkie(tmp_path: Path, monkeypatch: pytest.Monke
     assert wywolania == {}, f"tryb cykliczny wywołał kontrole ciężkie: {wywolania}"
     assert uzgodnienia == []
     nazwy = [wynik.name for wynik in wyniki]
-    assert "baza danych" in nazwy and "kopia zapasowa" in nazwy and "licencje narzędzi" in nazwy
+    assert "baza danych" in nazwy and "kopia zapasowa" in nazwy
+    assert "licencje narzędzi" not in nazwy
     baza = next(wynik for wynik in wyniki if wynik.name == "baza danych")
     assert baza.ok, baza.detail
 

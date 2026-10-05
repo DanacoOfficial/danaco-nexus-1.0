@@ -606,7 +606,11 @@ def test_zmiana_hasla_konczy_sesje(client: TestClient) -> None:
     assert zla.status_code == 401
     zmiana = client.post(
         "/api/portal/konto/haslo",
-        json={"current_password": HASLO_KLIENTA, "new_password": "nowe-haslo-portalu"},
+        json={
+            "current_password": HASLO_KLIENTA,
+            "new_password": "nowe-haslo-portalu",
+            "wyloguj_wszedzie": True,
+        },
         headers=HEADERS,
     )
     assert zmiana.status_code == 200
@@ -652,7 +656,11 @@ def test_zmiana_hasla_w_portalu_wylogowuje_okna_aplikacji(client: TestClient, se
 
     zmiana = client.post(
         "/api/portal/konto/haslo",
-        json={"current_password": HASLO_KLIENTA, "new_password": "nowe-haslo-portalu"},
+        json={
+            "current_password": HASLO_KLIENTA,
+            "new_password": "nowe-haslo-portalu",
+            "wyloguj_wszedzie": True,
+        },
         headers=HEADERS,
     )
 
@@ -668,7 +676,11 @@ def test_zmiana_hasla_w_aplikacji_zostawia_tylko_biezace_okno(client: TestClient
 
     zmiana = komputer.post(
         "/api/konto/haslo",
-        json={"current_password": HASLO_KLIENTA, "new_password": "nowe-haslo-aplikacji"},
+        json={
+            "current_password": HASLO_KLIENTA,
+            "new_password": "nowe-haslo-aplikacji",
+            "wyloguj_wszedzie": True,
+        },
         headers=HEADERS,
     )
 
@@ -688,13 +700,13 @@ def _klucz(okno: TestClient, rodzaj: str, dla_innego_urzadzenia: bool = False) -
     return {"Authorization": f"Bearer {zalozony.json()['token']}"}
 
 
-def test_zmiana_hasla_cofa_klucze_okien_i_zostawia_klucze_innych_urzadzen(
+def test_zmiana_hasla_z_wylogowaniem_cofa_klucze_okien_i_klucze_innych_urzadzen(
     client: TestClient, settings: Settings
 ) -> None:
-    """Zgubiony telefon: po zmianie hasła natywna część aplikacji nie może dalej działać kluczem.
+    """„Wyloguj mnie ze wszystkich urządzeń” odcina każde urządzenie — także rozszerzenie.
 
-    Klucz okna wskazuje sesję, z której go założono — także taką, której już nie ma po
-    ponownym logowaniu. Klucz rozszerzenia nie ma sesji i zmiana hasła go nie dotyczy.
+    Klucz okna wskazuje sesję, z której go założono, a klucz rozszerzenia nie ma sesji: oba
+    dają pełny dostęp bez hasła, więc po zmianie hasła z wylogowaniem oba przestają działać.
     """
     zarejestruj(client)
     _ustaw_administratora(settings)
@@ -706,13 +718,96 @@ def test_zmiana_hasla_cofa_klucze_okien_i_zostawia_klucze_innych_urzadzen(
 
     zmiana = client.post(
         "/api/portal/konto/haslo",
-        json={"current_password": HASLO_KLIENTA, "new_password": "nowe-haslo-portalu"},
+        json={
+            "current_password": HASLO_KLIENTA,
+            "new_password": "nowe-haslo-portalu",
+            "wyloguj_wszedzie": True,
+        },
         headers=HEADERS,
     )
 
     assert zmiana.status_code == 200
     assert obcy.get("/api/conversations", headers=klucz_telefonu).status_code == 401
+    assert obcy.get("/api/conversations", headers=klucz_rozszerzenia).status_code == 401
+
+
+def test_zmiana_hasla_bez_wylogowania_zostawia_sesje_i_klucze(client: TestClient, settings: Settings) -> None:
+    """Bez zaznaczenia „Wyloguj mnie ze wszystkich urządzeń” zmienia się tylko hasło."""
+    zarejestruj(client)
+    _ustaw_administratora(settings)
+    telefon = _okno_aplikacji(client)
+    klucz_telefonu = _klucz(telefon, "android")
+    klucz_rozszerzenia = _klucz(telefon, "rozszerzenie", dla_innego_urzadzenia=True)
+    obcy = TestClient(client.app)
+
+    w_portalu = client.post(
+        "/api/portal/konto/haslo",
+        json={"current_password": HASLO_KLIENTA, "new_password": "nowe-haslo-portalu"},
+        headers=HEADERS,
+    )
+    w_aplikacji = telefon.post(
+        "/api/konto/haslo",
+        json={"current_password": "nowe-haslo-portalu", "new_password": "nowe-haslo-aplikacji"},
+        headers=HEADERS,
+    )
+
+    assert w_portalu.status_code == 200 and w_aplikacji.status_code == 200, w_aplikacji.text
+    assert konta.COOKIE_NAME not in w_portalu.headers.get("set-cookie", "")
+    assert client.get("/api/portal/konto/ja").status_code == 200
+    assert telefon.get("/api/konto").status_code == 200
+    assert obcy.get("/api/conversations", headers=klucz_telefonu).status_code == 200
     assert obcy.get("/api/conversations", headers=klucz_rozszerzenia).status_code == 200
+    ponowne = TestClient(client.app).post(
+        "/api/portal/konto/logowanie",
+        json={"email": "klient@example.com", "password": "nowe-haslo-aplikacji"},
+        headers=HEADERS,
+    )
+    assert ponowne.status_code == 200
+
+
+def test_zmiana_hasla_kluczem_urzadzenia_zostawia_tylko_ten_klucz(
+    client: TestClient, settings: Settings
+) -> None:
+    zarejestruj(client)
+    _ustaw_administratora(settings)
+    okno = _okno_aplikacji(client)
+    klucz_desktopu = _klucz(okno, "desktop", dla_innego_urzadzenia=True)
+    klucz_rozszerzenia = _klucz(okno, "rozszerzenie", dla_innego_urzadzenia=True)
+    urzadzenie = TestClient(client.app)
+
+    zmiana = urzadzenie.post(
+        "/api/konto/haslo",
+        json={
+            "current_password": HASLO_KLIENTA,
+            "new_password": "nowe-haslo-z-desktopu",
+            "wyloguj_wszedzie": True,
+        },
+        headers=klucz_desktopu,
+    )
+
+    assert zmiana.status_code == 200, zmiana.text
+    assert urzadzenie.get("/api/conversations", headers=klucz_desktopu).status_code == 200
+    assert urzadzenie.get("/api/conversations", headers=klucz_rozszerzenia).status_code == 401
+
+
+def test_nowe_haslo_administratora_z_wylogowaniem_cofa_jego_klucze_urzadzen(
+    client: TestClient, settings: Settings
+) -> None:
+    zaloguj_administratora(client, settings)
+    klucz = _klucz(client, "rozszerzenie", dla_innego_urzadzenia=True)
+    obcy = TestClient(client.app)
+
+    async def ustaw(wyloguj_wszedzie: bool) -> None:
+        database = Database(settings.database_url)
+        await set_admin_credentials(
+            database, "admin", HASLO_ADMINISTRATORA, wyloguj_wszedzie=wyloguj_wszedzie
+        )
+        await database.close()
+
+    asyncio.run(ustaw(False))
+    assert obcy.get("/api/conversations", headers=klucz).status_code == 200
+    asyncio.run(ustaw(True))
+    assert obcy.get("/api/conversations", headers=klucz).status_code == 401
 
 
 def test_zmiana_hasla_w_aplikacji_zostawia_klucz_biezacego_okna(
@@ -727,7 +822,11 @@ def test_zmiana_hasla_w_aplikacji_zostawia_klucz_biezacego_okna(
 
     zmiana = komputer.post(
         "/api/konto/haslo",
-        json={"current_password": HASLO_KLIENTA, "new_password": "nowe-haslo-aplikacji"},
+        json={
+            "current_password": HASLO_KLIENTA,
+            "new_password": "nowe-haslo-aplikacji",
+            "wyloguj_wszedzie": True,
+        },
         headers=HEADERS,
     )
 
@@ -735,6 +834,38 @@ def test_zmiana_hasla_w_aplikacji_zostawia_klucz_biezacego_okna(
     obcy = TestClient(client.app)
     assert obcy.get("/api/conversations", headers=klucz_komputera).status_code == 200
     assert obcy.get("/api/conversations", headers=klucz_telefonu).status_code == 401
+
+
+def test_odzyskiwanie_wysyla_wiadomosc_dopiero_po_odpowiedzi(
+    client: TestClient, nadawca: NadawcaTestowy, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Czas odpowiedzi nie zależy od istnienia konta: połączenie SMTP idzie po odpowiedzi."""
+    zarejestruj(client)
+    client.post("/api/portal/konto/wylogowanie", headers=HEADERS)
+    kolejnosc: list[str] = []
+    zapis_wiadomosci = nadawca.wyslij
+
+    def wyslij(odbiorca: str, wiadomosc_portalu: Wiadomosc) -> None:
+        kolejnosc.append("wiadomość")
+        zapis_wiadomosci(odbiorca, wiadomosc_portalu)
+
+    monkeypatch.setattr(nadawca, "wyslij", wyslij)
+    aplikacja = client.app
+
+    async def z_zapisem_odpowiedzi(scope: Any, receive: Any, send: Any) -> None:
+        async def wyslij_odpowiedz(komunikat: dict[str, Any]) -> None:
+            if komunikat["type"] == "http.response.body" and not komunikat.get("more_body", False):
+                kolejnosc.append("odpowiedź")
+            await send(komunikat)
+
+        await aplikacja(scope, receive, wyslij_odpowiedz)
+
+    prosba = TestClient(z_zapisem_odpowiedzi).post(
+        "/api/portal/konto/odzyskiwanie", json={"email": "klient@example.com"}, headers=HEADERS
+    )
+
+    assert prosba.status_code == 200
+    assert kolejnosc == ["odpowiedź", "wiadomość"]
 
 
 def test_odzyskiwanie_hasla_tokenem(client: TestClient, nadawca: NadawcaTestowy) -> None:
@@ -810,7 +941,11 @@ def test_zmiana_hasla_kasuje_ciasteczko_sesji(client: TestClient) -> None:
     assert client.cookies.get(konta.COOKIE_NAME)
     zmiana = client.post(
         "/api/portal/konto/haslo",
-        json={"current_password": HASLO_KLIENTA, "new_password": "nowe-haslo-portalu"},
+        json={
+            "current_password": HASLO_KLIENTA,
+            "new_password": "nowe-haslo-portalu",
+            "wyloguj_wszedzie": True,
+        },
         headers=HEADERS,
     )
     assert zmiana.status_code == 200
@@ -935,6 +1070,74 @@ def test_usuniecie_konta_kasuje_dane_i_konczy_sesje(
     assert client.get("/api/portal/admin/klienci").json() == []
     # Adres jest znowu wolny – można założyć konto od nowa.
     assert zarejestruj(client)["email"] == "klient@example.com"
+
+
+def test_nieudane_usuniecie_danych_zostawia_konto_w_calosci(
+    client: TestClient, nadawca: NadawcaTestowy, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Błąd w transakcji usuwania nie może zostawić sesji i danych konta, którego już nie ma."""
+    from nexus import usuwanie_konta
+
+    zarejestruj(client)
+
+    async def awaria(*_: object) -> None:
+        raise RuntimeError("zerwane połączenie z bazą")
+
+    monkeypatch.setattr(usuwanie_konta.oidc, "usun_konto", awaria)
+    with pytest.raises(RuntimeError):
+        client.post(
+            "/api/portal/konto/usuniecie",
+            json={"password": HASLO_KLIENTA, "confirmation": "USUWAM"},
+            headers=HEADERS,
+        )
+
+    assert client.get("/api/portal/konto/ja").status_code == 200, "konto zostaje, gdy jego dane zostały"
+    assert client.get("/api/konto").json()["wlasne_konto"] is True
+
+
+def test_usuniecie_konta_najpierw_zatrzymuje_trwajace_zadanie(
+    client: TestClient, settings: Settings, nadawca: NadawcaTestowy, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Trwający przebieg dostaje polecenie zatrzymania; dopóki trwa, konto i jego dane zostają (409)."""
+    import uuid
+
+    from nexus import usuwanie_konta
+    from nexus.db import Conversation, Run
+
+    konto = uuid.UUID(zarejestruj(client)["id"])
+    monkeypatch.setattr(usuwanie_konta, "ZATRZYMANIE_PRZED_USUNIECIEM_S", 0.3, raising=False)
+
+    async def trwajace_zadanie() -> uuid.UUID:
+        database = Database(settings.database_url)
+        async with database.session() as session:
+            rozmowa = Conversation(owner_id=konto, title="Raport")
+            session.add(rozmowa)
+            await session.flush()
+            przebieg = Run(conversation_id=rozmowa.id, status="running")
+            session.add(przebieg)
+            await session.flush()
+            identyfikator = przebieg.id
+        await database.close()
+        return identyfikator
+
+    async def stan(identyfikator: uuid.UUID) -> tuple[str, bool] | None:
+        database = Database(settings.database_url)
+        async with database.session() as session:
+            przebieg = await session.get(Run, identyfikator)
+            wynik = (przebieg.status, przebieg.cancel_requested) if przebieg else None
+        await database.close()
+        return wynik
+
+    przebieg = asyncio.run(trwajace_zadanie())
+    usuniecie = client.post(
+        "/api/portal/konto/usuniecie",
+        json={"password": HASLO_KLIENTA, "confirmation": "USUWAM"},
+        headers=HEADERS,
+    )
+
+    assert usuniecie.status_code == 409, usuniecie.text
+    assert asyncio.run(stan(przebieg)) == ("running", True)
+    assert client.get("/api/portal/konto/ja").status_code == 200
 
 
 def test_konto_i_administrator_to_osobne_sesje(client: TestClient, settings: Settings) -> None:

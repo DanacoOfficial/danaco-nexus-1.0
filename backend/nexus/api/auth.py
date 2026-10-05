@@ -26,7 +26,7 @@ from argon2 import PasswordHasher
 from argon2.exceptions import InvalidHashError, VerificationError
 from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
 from pydantic import BaseModel, Field
-from sqlalchemy import delete, select
+from sqlalchemy import delete, select, update
 
 from nexus.chmura_konta import konto_chmury
 from nexus.db import ADMIN_OWNER, Database, DeviceToken, Setting, UserSession, utcnow
@@ -66,8 +66,14 @@ def token_sesji(request: Request) -> str:
     return request.cookies.get(nazwa_ciasteczka(request), "")
 
 
-async def set_admin_credentials(database: Database, username: str, password: str) -> None:
-    """Ustawia login i hasło administratora; unieważnia wszystkie sesje i logowania aplikacji."""
+async def set_admin_credentials(
+    database: Database, username: str, password: str, *, wyloguj_wszedzie: bool = False
+) -> None:
+    """Ustawia login i hasło administratora.
+
+    ``wyloguj_wszedzie`` (``set-password --wyloguj-wszedzie``) unieważnia dodatkowo wszystkie
+    sesje okien, klucze urządzeń administratora i jego logowania aplikacji Nexus One.
+    """
     if len(password) < 12:
         raise ValueError("Hasło musi mieć co najmniej 12 znaków.")
     async with database.session() as session:
@@ -77,8 +83,12 @@ async def set_admin_credentials(database: Database, username: str, password: str
                 session.add(Setting(key=key, value=value))
             else:
                 existing.value, existing.updated_at = value, utcnow()
-        await session.execute(delete(UserSession))
-        await uniewaznij_konto(session, ADMIN_OWNER, "haslo")
+        if wyloguj_wszedzie:
+            await session.execute(delete(UserSession))
+            await session.execute(
+                update(DeviceToken).where(DeviceToken.owner_id == ADMIN_OWNER).values(revoked=True)
+            )
+            await uniewaznij_konto(session, ADMIN_OWNER, "haslo")
 
 
 class LoginThrottle:
@@ -282,11 +292,12 @@ async def login(payload: LoginRequest, request: Request, response: Response) -> 
         raise HTTPException(status.HTTP_403_FORBIDDEN, "Brak nagłówka żądania aplikacji.")
     settings = request.app.state.settings
     throttle: LoginThrottle = request.app.state.login_throttle
+    throttle_konta: LoginThrottle = request.app.state.login_throttle_konta
     ip = client_ip(request)
-    if throttle.blocked(ip):
-        raise HTTPException(
-            status.HTTP_429_TOO_MANY_REQUESTS, "Zbyt wiele nieudanych prób logowania. Spróbuj za 15 minut."
-        )
+    grupa = grupa_adresu(ip)
+    konto_proby = klucz_konta(payload.username)
+    if throttle.blocked(grupa) or throttle_konta.blocked(konto_proby):
+        raise HTTPException(status.HTTP_429_TOO_MANY_REQUESTS, ZA_DUZO_PROB)
     database: Database = request.app.state.database
     async with database.session() as session:
         stored = {
@@ -315,10 +326,12 @@ async def login(payload: LoginRequest, request: Request, response: Response) -> 
         # przestrzeń: rozmowy, pliki i przebiegi widzi wyłącznie właściciel.
         konto = await _konto_portalu(database, payload.username, payload.password)
         if konto is None:
-            throttle.failure(ip)
+            throttle.failure(grupa)
+            throttle_konta.failure(konto_proby)
             raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Nieprawidłowy login lub hasło.")
         owner, nazwa = konto
-    throttle.success(ip)
+    throttle.success(grupa)
+    throttle_konta.success(konto_proby)
     token = secrets.token_urlsafe(32)
     lifetime = timedelta(days=settings.session_days)
     async with database.session() as session:
@@ -360,6 +373,17 @@ def grupa_adresu(ip: str) -> str:
     if isinstance(adres, ipaddress.IPv6Address):
         return str(ipaddress.IPv6Network(f"{adres}/64", strict=False))
     return str(adres)
+
+
+ZA_DUZO_PROB = "Zbyt wiele nieudanych prób logowania. Spróbuj za 15 minut."
+
+
+def klucz_konta(login: str) -> str:
+    """Klucz licznika prób dla loginu — znormalizowany jak przy wyszukiwaniu konta.
+
+    Liczy się każdy login, także nieistniejący, więc blokada nie zdradza, czy konto jest.
+    """
+    return login.strip().lower()[:320]
 
 
 def etap_licznika(settings: Any) -> str:

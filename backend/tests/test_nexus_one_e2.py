@@ -295,7 +295,11 @@ def test_zmiana_hasla_konta_usuwa_hasla(client: TestClient, settings: Settings, 
     assert client.post(DOSTEP, headers=_bearer(wydane)).status_code == 200
     zmiana = client.post(
         "/api/konto/haslo",
-        json={"current_password": HASLO_KLIENTA, "new_password": "Nowe-haslo-klienta-2026!"},
+        json={
+            "current_password": HASLO_KLIENTA,
+            "new_password": "Nowe-haslo-klienta-2026!",
+            "wyloguj_wszedzie": True,
+        },
         headers=HEADERS,
     )
     assert zmiana.status_code == 200, zmiana.text

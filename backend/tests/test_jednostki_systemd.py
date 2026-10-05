@@ -117,6 +117,15 @@ def _wartosc_jednostki(wiersze: list[str], klucz: str) -> list[str]:
     return [w.partition("=")[2] for w in wiersze if w.startswith(f"{klucz}=")]
 
 
+def test_languagetool_planowe_zatrzymanie_to_nie_awaria(tmp_path: Path) -> None:
+    """Java kończy się kodem 143 na SIGTERM; bez SuccessExitStatus każdy restart wołał OnFailure=."""
+    wynik = _uruchom("--wartosci", str(WARTOSCI_NS341156), "--do", str(tmp_path))
+    assert wynik.returncode == 0, wynik.stderr
+    wiersze = (tmp_path / "danaco-nexus-languagetool.service").read_text(encoding="utf-8").splitlines()
+    assert "143" in " ".join(_wartosc_jednostki(wiersze, "SuccessExitStatus")).split()
+    assert "OnFailure=danaco-powiadom@%n.service" in wiersze
+
+
 def test_terminal_ma_katalog_sesji_konta_z_uid_uzytkownika_jednostki(tmp_path: Path) -> None:
     """Terminal modułu Kod zakłada zakres ``systemd-run --user``: jednostka API i przedsionka niesie
     ``XDG_RUNTIME_DIR`` konta z ``User=`` i zostawia ten jeden katalog widoczny mimo ``ProtectHome``.
@@ -308,7 +317,7 @@ def test_wartosci_ns341156_daja_uklad_planu(tmp_path: Path) -> None:
     assert f"ExecStart={PRODUKCJA}/biezaca/deploy/nexus-cli.sh doctor --cykliczny" in kontrola
     assert not [w for w in kontrola if "--online" in w]
     zegar = jednostki["danaco-nexus-kontrola.timer"].splitlines()
-    assert "OnUnitActiveSec=5min" in zegar and "WantedBy=timers.target" in zegar
+    assert "OnCalendar=*-*-* 06,18:00:00 Europe/Warsaw" in zegar and "WantedBy=timers.target" in zegar
 
     # Raport marży planów (S36): z kodu wydania, w poniedziałek rano; timer włącza właściciel.
     raport = uslugi["danaco-nexus-raport-marzy.service"].splitlines()
@@ -548,11 +557,53 @@ def test_oddzielony_przedsionek_nie_siega_katalogow_produkcji(tmp_path: Path) ->
     assert "WantedBy=danaco-nexus-przedsionek.service" in valkey.splitlines()
 
 
-def test_przed_przelaczeniem_postgres_ma_jeden_katalog_gniazd() -> None:
-    """Pusty GNIAZDA_WSPOLNE: jednostka PostgreSQL bez drugiego katalogu gniazd — jak dotąd."""
+def test_postgres_ma_katalog_gniazd_wspolnych_dla_sync() -> None:
+    """Serwer Sync Nexus One sięga bazy przez katalog gniazd wspólnych, nie przez grupę danaco-nexus.
+
+    Przedsionek zostaje na koncie i gniazdach produkcji (decyzja właściciela 04.10.2026).
+    """
     renderuj = _renderer()
     wartosci = renderuj.wczytaj_wartosci(WARTOSCI_NS341156)
-    assert wartosci["GNIAZDA_WSPOLNE"] == ""
+    assert wartosci["GNIAZDA_WSPOLNE"] == "/run/danaco-nexus-gniazda"
+    assert wartosci["PRZEDSIONEK_GNIAZDA"] == "/danaco/nexus/aplikacja/produkcja/dane/run"
     szablon = (SYSTEMD / "szablony" / "danaco-nexus-postgres.service.szablon").read_text(encoding="utf-8")
     jednostka = renderuj.renderuj(szablon, wartosci)
-    assert "danaco-nexus-gniazda" not in jednostka and jednostka.count("unix_socket_directories=") == 1
+    assert f"unix_socket_directories={PRODUKCJA}/dane/run,/run/danaco-nexus-gniazda" in jednostka
+    assert "ReadWritePaths=-/run/danaco-nexus-gniazda" in jednostka
+
+
+#: Górne granice pamięci i liczby zadań każdej długo działającej usługi Nexusa (MemoryMax, TasksMax).
+#: Bez nich wyciek pamięci albo burza procesów jednej usługi (publiczna chmura, baza wiedzy) zabiera
+#: serwer pozostałym — domyślnie systemd daje ``MemoryMax=infinity`` i TasksMax z całego systemu.
+LIMITY_USLUG = {
+    "danaco-nexus-api.service": ("8G", "4096"),
+    "danaco-nexus-przedsionek.service": ("4G", "2048"),
+    "danaco-nexus-worker.service": ("40%", "4096"),
+    "danaco-nexus-worker-przedsionek.service": ("16%", "2048"),
+    "danaco-nexus-chmura.service": ("4G", "1024"),
+    "danaco-nexus-chmura-cron.service": ("2G", "256"),
+    "danaco-nexus-chmura-przedsionek.service": ("2G", "512"),
+    "danaco-nexus-chmura-cron-przedsionek.service": ("1G", "128"),
+    "danaco-nexus-qdrant.service": ("4G", "1024"),
+    "danaco-nexus-postgres.service": ("8G", "512"),
+    "danaco-nexus-valkey.service": ("1536M", "128"),
+    "danaco-nexus-valkey-przedsionek.service": ("512M", "64"),
+    "danaco-nexus-languagetool.service": ("3G", "256"),
+}
+
+
+def test_kazda_usluga_ma_limit_pamieci_i_zadan(tmp_path: Path) -> None:
+    wynik = _uruchom("--wartosci", str(WARTOSCI_NS341156), "--do", str(tmp_path))
+    assert wynik.returncode == 0, wynik.stderr
+    # Krótkie zadania z timerów i powiadomienie o awarii (root) nie są usługami stałymi.
+    krotkie = {
+        "danaco-nexus-kontrola.service",
+        "danaco-nexus-raport-marzy.service",
+        "danaco-powiadom@.service",
+    }
+    uslugi = {p.name for p in tmp_path.glob("*.service") if p.name not in krotkie}
+    assert uslugi == set(LIMITY_USLUG), uslugi ^ set(LIMITY_USLUG)
+    for nazwa, (pamiec, zadania) in LIMITY_USLUG.items():
+        wiersze = (tmp_path / nazwa).read_text(encoding="utf-8").splitlines()
+        assert _wartosc_jednostki(wiersze, "MemoryMax") == [pamiec], nazwa
+        assert _wartosc_jednostki(wiersze, "TasksMax") == [zadania], nazwa

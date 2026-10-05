@@ -12,11 +12,19 @@ import logging
 import uuid
 from typing import Any
 
-from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response, status
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query, Request, Response, status
 from pydantic import BaseModel, Field
 from sqlalchemy import select
 
-from nexus.api.auth import LoginThrottle, require_admin, token_hash, token_sesji
+from nexus.api.auth import (
+    ZA_DUZO_PROB,
+    LoginThrottle,
+    grupa_adresu,
+    klucz_konta,
+    require_admin,
+    token_hash,
+    token_sesji,
+)
 from nexus.api.auth import _ciasteczko_sesji as ciasteczko_aplikacji
 from nexus.config import Settings
 from nexus.db import ADMIN_OWNER, Database, UserSession, utcnow
@@ -38,7 +46,7 @@ from nexus.portal import (
 from nexus.portal import formaty_poczty as formaty
 from nexus.portal.repozytorium import BrakTresci, DaneTresci
 from nexus.portal.ustawienia import PortalSettings, portal_settings
-from nexus.usuwanie_konta import usun_dane_konta
+from nexus.usuwanie_konta import PrzebiegiTrwaja, usun_dane_konta
 
 logger = logging.getLogger(__name__)
 
@@ -132,6 +140,8 @@ class ZmianaHasla(BaseModel):
 
     current_password: str = Field(max_length=konta.MAX_HASLO)
     new_password: str = Field(max_length=konta.MAX_HASLO)
+    #: Wybór klienta: bez niego zalogowane urządzenia, także ta przeglądarka, działają dalej.
+    wyloguj_wszedzie: bool = False
 
 
 class ProsbaOdzyskania(BaseModel):
@@ -638,9 +648,14 @@ async def _wyslij_potwierdzenie(
 
 
 async def _wyslij_zmiane_hasla(
-    settings: Settings, portal: PortalSettings, request: Request, odbiorca: str, imie: str
+    settings: Settings,
+    portal: PortalSettings,
+    request: Request,
+    odbiorca: str,
+    imie: str,
+    wylogowano: bool = True,
 ) -> None:
-    """Powiadomienie o zmianie hasła w portalu — tu kończą się wszystkie sesje konta."""
+    """Powiadomienie o zmianie hasła w portalu; ``wylogowano`` — skończyły się wszystkie sesje konta."""
     await poczta_portalu.wyslij_teraz(
         settings,
         portal,
@@ -651,6 +666,7 @@ async def _wyslij_zmiane_hasla(
         urzadzenie=formaty.urzadzenie(request.headers.get("user-agent", "")),
         adres_ip=konta.adres_klienta(request),
         zachowana_sesja=False,
+        wylogowano=wylogowano,
     )
 
 
@@ -712,12 +728,18 @@ async def logowanie(payload: Logowanie, request: Request, response: Response) ->
     konta.sprawdz_naglowek(request)
     settings, portal = _ustawienia(request)
     licznik = _limit(request, "logowanie", portal.login_attempts)
-    adres_ip = konta.adres_klienta(request)
+    # Ten sam licznik loginów co logowanie do aplikacji: konto jest jedno, drogi wejścia dwie.
+    licznik_konta: LoginThrottle = request.app.state.login_throttle_konta
+    adres_ip = grupa_adresu(konta.adres_klienta(request))
+    konto_proby = klucz_konta(payload.email)
     _sprawdz_limit(licznik, adres_ip)
+    if licznik_konta.blocked(konto_proby):
+        raise HTTPException(status.HTTP_429_TOO_MANY_REQUESTS, ZA_DUZO_PROB)
     async with _baza(request).session() as session:
         user = await konta.znajdz_konto(session, payload.email)
         if not konta.haslo_zgodne(user, payload.password) or user is None or not user.active:
             licznik.failure(adres_ip)
+            licznik_konta.failure(konto_proby)
             raise HTTPException(
                 status.HTTP_401_UNAUTHORIZED,
                 "Nieprawidłowy adres e-mail lub hasło. Sprawdź pisownię adresu albo ustaw nowe hasło.",
@@ -727,6 +749,7 @@ async def logowanie(payload: Logowanie, request: Request, response: Response) ->
         konto_id = user.id
         dane = konta.profil(user)
     licznik.success(adres_ip)
+    licznik_konta.success(konto_proby)
     konta.ustaw_ciasteczko(response, token, czas, settings)
     await logowania.po_logowaniu(_baza(request), konto_id, request)
     return dane
@@ -786,7 +809,7 @@ async def zmien_haslo(
     response: Response,
     user: PortalUser = Depends(konta.wymagaj_konta),
 ) -> dict[str, bool]:
-    """Zmienia hasło klienta (wymaga podania obecnego); kończy wszystkie sesje konta."""
+    """Zmienia hasło klienta (wymaga podania obecnego); ``wyloguj_wszedzie`` kończy sesje konta."""
     settings, portal = _ustawienia(request)
     licznik = _limit(request, "haslo", portal.login_attempts)
     adres_ip = konta.adres_klienta(request)
@@ -801,17 +824,22 @@ async def zmien_haslo(
             )
         try:
             konta.sprawdz_nowe_haslo(record, payload.new_password)
-            await konta.ustaw_haslo(session, record, payload.new_password)
+            await konta.ustaw_haslo(
+                session, record, payload.new_password, wyloguj_wszedzie=payload.wyloguj_wszedzie
+            )
         except konta.BladKonta as error:
             raise _blad(error) from error
         adres_pocztowy = record.email
         imie = formaty.imie(record.name)
     licznik.success(adres_ip)
-    await chmura_oidc.cofnij_bez_bledu(settings, _baza(request), user.id)
-    # Sesje konta są skasowane w bazie – ciasteczko przeglądarki też, żeby klient nie nosił
-    # unieważnionego tokenu do końca jego ważności.
-    konta.usun_ciasteczko(response, settings)
-    await _wyslij_zmiane_hasla(settings, portal, request, adres_pocztowy, imie)
+    if payload.wyloguj_wszedzie:
+        await chmura_oidc.cofnij_bez_bledu(settings, _baza(request), user.id)
+        # Sesje konta są skasowane w bazie – ciasteczko przeglądarki też, żeby klient nie nosił
+        # unieważnionego tokenu do końca jego ważności.
+        konta.usun_ciasteczko(response, settings)
+    await _wyslij_zmiane_hasla(
+        settings, portal, request, adres_pocztowy, imie, wylogowano=payload.wyloguj_wszedzie
+    )
     return {"ok": True}
 
 
@@ -856,10 +884,12 @@ async def usun_konto(
         adres_pocztowy = record.email
         imie = formaty.imie(record.name)
         wlasciciel_konta = record.id
-        await konta.usun_konto(session, record)
-    # Razem z kontem znikają jego rozmowy, pliki, baza wiedzy, strony, projekty i chmura,
-    # a sesje aplikacji przestają działać od razu.
-    await usun_dane_konta(settings, _baza(request), wlasciciel_konta)
+    # Konto znika w jednej transakcji z rozmowami, plikami, sesjami i kluczami (potem baza wiedzy,
+    # strony, projekty i chmura): nieudane usuwanie nie zostawia sesji konta, którego już nie ma.
+    try:
+        await usun_dane_konta(settings, _baza(request), wlasciciel_konta, z_kontem=True)
+    except PrzebiegiTrwaja as blad:
+        raise HTTPException(status.HTTP_409_CONFLICT, str(blad)) from blad
     licznik.success(adres_ip)
     konta.usun_ciasteczko(response, settings)
     await poczta_portalu.wyslij_teraz(
@@ -910,11 +940,14 @@ async def wyslij_potwierdzenie(
 
 
 @konto.post("/odzyskiwanie")
-async def odzyskiwanie(payload: ProsbaOdzyskania, request: Request) -> dict[str, bool]:
+async def odzyskiwanie(
+    payload: ProsbaOdzyskania, request: Request, w_tle: BackgroundTasks
+) -> dict[str, bool]:
     """Wysyła odsyłacz do ustawienia nowego hasła.
 
-    Odpowiedź nie zdradza, czy konto istnieje. Bez skonfigurowanej poczty dziennik aplikacji
-    dostaje tylko odbiorcę i temat, bez odsyłacza (``NEXUS_PORTAL_MAIL_NADAWCA``).
+    Odpowiedź nie zdradza, czy konto istnieje — ani treścią, ani czasem: wiadomość wychodzi
+    po odpowiedzi, więc połączenie SMTP nie wydłuża jej tylko dla istniejących adresów. Bez
+    skonfigurowanej poczty dziennik dostaje tylko odbiorcę i temat (``NEXUS_PORTAL_MAIL_NADAWCA``).
     """
     konta.sprawdz_naglowek(request)
     settings, portal = _ustawienia(request)
@@ -931,7 +964,8 @@ async def odzyskiwanie(payload: ProsbaOdzyskania, request: Request) -> dict[str,
             adres_konta = user.email
             imie = formaty.imie(user.name)
     if token:
-        await poczta_portalu.wyslij_teraz(
+        w_tle.add_task(
+            poczta_portalu.wyslij_teraz,
             settings,
             portal,
             adres_konta,
@@ -957,7 +991,8 @@ async def potwierdz_odzyskiwanie(payload: NoweHaslo, request: Request) -> dict[s
     async with _baza(request).session() as session:
         try:
             user = await konta.konto_z_tokenu(session, payload.token)
-            await konta.ustaw_haslo(session, user, payload.password)
+            # Odzyskanie hasła to utrata dostępu albo jego kontroli — kończy wszystkie logowania.
+            await konta.ustaw_haslo(session, user, payload.password, wyloguj_wszedzie=True)
         except konta.BladKonta as error:
             licznik.failure(adres_ip)
             raise _blad(error) from error

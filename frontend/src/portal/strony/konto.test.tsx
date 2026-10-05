@@ -131,6 +131,7 @@ describe("ustawienie hasła z odsyłacza", () => {
     pokaz({ konto: KLIENT, token: "token-odzyskiwania" });
     wpisz(/Obecne hasło/, "haslo-klienta-portalu");
     wpisz(/Nowe hasło/, "nowe-haslo-portalu");
+    fireEvent.click(screen.getByLabelText(/Wyloguj mnie ze wszystkich urządzeń/));
     fireEvent.click(screen.getByRole("button", { name: "Zmień hasło" }));
     await waitFor(() => expect(screen.getByRole("heading", { name: "Hasło zmienione" })).toBeTruthy());
     expect(screen.queryByText(/zalogowanej przeglądarce/)).toBeNull();
@@ -143,6 +144,7 @@ describe("ustawienie hasła z odsyłacza", () => {
     pokaz({ konto: KLIENT, token: "token-odzyskiwania", odswiez }, nawiguj);
     wpisz(/Obecne hasło/, "haslo-klienta-portalu");
     wpisz(/Nowe hasło/, "nowe-haslo-portalu");
+    fireEvent.click(screen.getByLabelText(/Wyloguj mnie ze wszystkich urządzeń/));
     fireEvent.click(screen.getByRole("button", { name: "Zmień hasło" }));
     await waitFor(() => expect(screen.getByRole("button", { name: "Zaloguj się ponownie" })).toBeTruthy());
     fireEvent.click(screen.getByRole("button", { name: "Zaloguj się ponownie" }));
@@ -184,16 +186,36 @@ describe("zmiana hasła w profilu", () => {
     pokaz({ konto: KLIENT });
     wpisz(/Obecne hasło/, "haslo-klienta-portalu");
     wpisz(/Nowe hasło/, "nowe-haslo-portalu");
+    fireEvent.click(screen.getByLabelText(/Wyloguj mnie ze wszystkich urządzeń/));
     fireEvent.click(screen.getByRole("button", { name: "Zmień hasło" }));
     await waitFor(() => expect(screen.getByRole("heading", { name: "Hasło zmienione" })).toBeTruthy());
     expect(wywolania[0].dane).toEqual({
       current_password: "haslo-klienta-portalu",
       new_password: "nowe-haslo-portalu",
+      wyloguj_wszedzie: true,
     });
     expect(screen.queryByRole("button", { name: "Zapisz profil" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Zmień hasło" })).toBeNull();
     expect(screen.queryByRole("link", { name: "Przejdź do panelu klienta" })).toBeNull();
     expect(screen.getByRole("button", { name: "Zaloguj się ponownie" })).toBeTruthy();
+  });
+
+  it("bez wylogowania zostawia klienta w koncie z potwierdzeniem", async () => {
+    const wywolania = podstawFetch();
+    pokaz({ konto: KLIENT });
+    wpisz(/Obecne hasło/, "haslo-klienta-portalu");
+    wpisz(/Nowe hasło/, "nowe-haslo-portalu");
+    fireEvent.click(screen.getByRole("button", { name: "Zmień hasło" }));
+    await waitFor(() =>
+      expect(screen.getByText("Hasło zmienione. Zalogowane urządzenia działają dalej.")).toBeTruthy(),
+    );
+    expect(wywolania[0].dane).toEqual({
+      current_password: "haslo-klienta-portalu",
+      new_password: "nowe-haslo-portalu",
+      wyloguj_wszedzie: false,
+    });
+    expect(screen.queryByRole("heading", { name: "Hasło zmienione" })).toBeNull();
+    expect(screen.getByRole("button", { name: "Zmień hasło" })).toBeTruthy();
   });
 
   it("pokazuje komunikat serwera, gdy obecne hasło jest błędne", async () => {

@@ -225,6 +225,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         app.state.database = database
         app.state.storage = FileStorage(settings.files_dir)
         app.state.login_throttle = auth.LoginThrottle(settings.login_attempts_per_15_min)
+        app.state.login_throttle_konta = auth.LoginThrottle(settings.login_attempts_per_account_15_min)
         app.state.oidc_throttle = auth.LoginThrottle(oidc.NIEUDANE_WYMIANY_NA_15_MIN)
         app.state.goscie = auth.LicznikKontGoscia(
             settings.goscie_na_adres,

@@ -114,6 +114,9 @@ class Settings(BaseSettings):
     # w produkcja.env. Przedsionek dzieli z produkcją bazę, więc bez tego ta sama praca szłaby
     # dwa razy, z dwóch wersji kodu. Domyślnie wyłączone: brak wpisu to brak pętli.
     petle_produkcyjne: bool = False
+    # Serwer, którego plik wartości (``deploy/serwer/wartosci-<serwer>.env``) czytają kontrole —
+    # ta sama nazwa co NEXUS_SERWER w ``deploy/instalacja.sh``.
+    serwer: str = "ns341156"
     # Ile dni zostają dzienniki serwera MCP narzędzi (pliki dobowe ``mcp-RRRR-MM-DD.log``);
     # okres przechowywania dzienników aplikacji rozstrzyga D18 (propozycja: 30 dni jak brama).
     logi_mcp_dni: int = 30
@@ -191,6 +194,9 @@ class Settings(BaseSettings):
     sync_nexus_one_url: str = "http://127.0.0.1:8960"
     sync_nexus_one_sekret_file: Path = Field(default_factory=_w_konfiguracji("nexus-one-sync-sekret"))
     login_attempts_per_15_min: int = 8
+    # Nieudane logowania na jeden login (e-mail) z dowolnych adresów — licznik po adresie nie hamuje
+    # zgadywania hasła jednego konta z wielu adresów.
+    login_attempts_per_account_15_min: int = 10
     #: Ile kont próbnych wolno założyć z jednego adresu IP na dobę. Piątka blokowała całe
     #: biuro i użytkowników jednego operatora komórkowego (wspólny adres za NAT-em), a
     #: „Wejdź bez rejestracji” jest główną drogą wejścia ze strony produktu.
@@ -387,13 +393,6 @@ class Settings(BaseSettings):
     # --- moduł rozszerzenie ---
     # Najstarsza wersja rozszerzenia przeglądarki zgodna z serwerem (zwracana klientowi).
     rozszerzenie_wersja_minimalna: str = "0.1.0"
-    # --- licencje narzędzi ---
-    # Narzędzia niekomercyjne, co do których właściciel podjął decyzję i przyjął ryzyko
-    # (nazwy po przecinku). Diagnostyka przestaje wtedy zapalać czerwone światło przy
-    # każdym wdrożeniu, ale nadal wypisuje, czego decyzja dotyczy — wpis ma być
-    # świadomym przyjęciem sprawy, a nie jej zamiataniem. Wykaz sprzeczności zostaje
-    # w dokumentach zgodności niezależnie od tego ustawienia.
-    licencje_przyjete: str = ""
     # --- wydania ---
     # Katalog aplikacji (/danaco/nexus/aplikacja: wersje/, przedsionek/, produkcja/). Pusty =
     # wydania w repozytorium (wydania/wersje) — układ prób lokalnych, nie serwera.

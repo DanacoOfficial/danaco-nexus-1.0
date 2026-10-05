@@ -37,10 +37,6 @@ from nexus.kontrole.kopia import (  # noqa: F401 - dotychczasowe nazwy modułu d
     SKLADNIKI_KOPII,
     check_kopia_zapasowa,
 )
-from nexus.kontrole.licencje import (  # noqa: F401 - dotychczasowe nazwy modułu doctor
-    NARZEDZIA_NIEKOMERCYJNE,
-    check_licencje_narzedzi,
-)
 from nexus.ocr.pdf_processor import PdfProcessingError, find_text_layer_font
 
 REQUIRED_TESSERACT_LANGUAGES = ("pol", "eng", "osd")
@@ -264,6 +260,9 @@ def check_qdrant(settings: Settings) -> Check:
     inaczej zły albo brakujący klucz przeszedłby diagnostykę na zielono. Dotyczy to też
     Qdranta z kluczem przy aplikacji bez ustawienia (zła kolejność wdrożenia klucza): baza
     wiedzy dostaje wtedy 401 i diagnostyka ma to pokazać.
+
+    Na etapie produkcja albo przedsionek Qdrant przyjmujący zapytania bez klucza to błąd: każdy proces
+    serwera czyta, nadpisuje i kasuje wektory bazy wiedzy wszystkich klientów.
     """
     naglowki: dict[str, str] = {}
     if settings.qdrant_api_key_file is not None:
@@ -281,6 +280,10 @@ def check_qdrant(settings: Settings) -> Check:
         powod = "Qdrant wymaga klucza API, a NEXUS_QDRANT_API_KEY_FILE jest pusty"
         return Check("qdrant", False, f"{url} → HTTP 401: {powod}")
     sposob = "z kluczem API" if naglowki else "bez klucza API"
+    etap = settings.data_dir.parent.name if settings.data_dir.name == "dane" else ""
+    if response.status_code == 200 and not naglowki and etap in ("produkcja", "przedsionek"):
+        powod = "Qdrant etapu przyjmuje zapytania bez klucza — deploy/zapisz-klucz-qdrant.sh"
+        return Check("qdrant", False, f"{url} {sposob} → HTTP 200: {powod}")
     return Check("qdrant", response.status_code == 200, f"{url} {sposob} → HTTP {response.status_code}")
 
 
@@ -655,7 +658,7 @@ def kontrole_wbudowane(settings: Settings, cykliczny: bool = False) -> list[Kont
     """Kontrole zapisane w tym pliku z rodzajem i miejscem na liście (co 10).
 
     Luki w numeracji zajmują kontrole z modułów ``nexus.kontrole``: ścieżki etapu (32), limit
-    czasu zadania (34), pliki konfiguracji (36), licencje narzędzi (80), kopia zapasowa (100)
+    czasu zadania (34), pliki konfiguracji (36), kopia zapasowa (100)
     i kolejne — każda w swoim pliku, z miejscem na liście podanym w dekoratorze.
     """
     # Tika w trybie usługi to jedno zapytanie HTTP; bez usługi — start Javy z tika-app.

@@ -101,6 +101,8 @@ class ZmianaProfilu(BaseModel):
 class ZmianaHasla(BaseModel):
     current_password: str = Field(min_length=1, max_length=200)
     new_password: str = Field(min_length=1, max_length=200)
+    #: Wybór klienta: bez niego zalogowane urządzenia działają dalej.
+    wyloguj_wszedzie: bool = False
 
 
 @router.get("")
@@ -174,16 +176,23 @@ async def zmien_haslo(
             raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Obecne hasło jest nieprawidłowe.")
         try:
             konta.sprawdz_nowe_haslo(konto, payload.new_password)
-            # Bieżące okno zostaje zalogowane; pozostałe sesje konta kończy ``ustaw_haslo``.
+            # Przy wylogowaniu wszędzie bieżące okno (albo urządzenie) zostaje zalogowane.
             biezacy = token_sesji(request)
+            urzadzenie = getattr(request.state, "device", None)
             await konta.ustaw_haslo(
-                session, konto, payload.new_password, token_hash(biezacy) if biezacy else ""
+                session,
+                konto,
+                payload.new_password,
+                wyloguj_wszedzie=payload.wyloguj_wszedzie,
+                zachowaj_sesje_aplikacji=token_hash(biezacy) if biezacy else "",
+                zachowaj_klucz=uuid.UUID(urzadzenie["id"]) if urzadzenie else None,
             )
         except konta.BladKonta as error:
             raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, str(error)) from error
         adres, imie = konto.email, formaty.imie(konto.name)
     settings = request.app.state.settings
-    await chmura_oidc.cofnij_bez_bledu(settings, request.app.state.database, sesja.owner_id)
+    if payload.wyloguj_wszedzie:
+        await chmura_oidc.cofnij_bez_bledu(settings, request.app.state.database, sesja.owner_id)
     await poczta_portalu.wyslij_teraz(
         settings,
         portal_settings(settings),
@@ -194,6 +203,7 @@ async def zmien_haslo(
         urzadzenie=formaty.urzadzenie(request.headers.get("user-agent", "")),
         adres_ip=client_ip(request),
         zachowana_sesja=True,
+        wylogowano=payload.wyloguj_wszedzie,
     )
     return {"ok": True}
 

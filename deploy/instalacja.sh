@@ -108,9 +108,8 @@ NEXTCLOUD_WERSJA=34.0.4
 # FrankenPHP bez sumy (decyzja właściciela 04.10.2026): wydawca podmienia plik pod tym samym znacznikiem.
 QDRANT_SHA256=eef986e769d4d3e806dd2d546e1b4ecdd416211e54d34b4ed764fac7c58e1085
 PG_PORT=5433
-# Czerwone z założenia: kopia zapasowa jest odłożona decyzją właściciela,
-# a licencje narzędzi zapalają się przy kluczu produkcyjnym Stripe.
-CZERWONE_Z_ZALOZENIA="${NEXUS_CZERWONE_Z_ZALOZENIA:-kopia zapasowa,licencje narzędzi}"
+# Czerwone z założenia: kopia zapasowa jest odłożona decyzją właściciela.
+CZERWONE_Z_ZALOZENIA="${NEXUS_CZERWONE_Z_ZALOZENIA:-kopia zapasowa}"
 # Skrypty pomocnicze dostają parametry wprost, każdy pod nazwami, które sam czyta: wartości
 # z pliku wartości serwera i NEXUS_* nie są w ich środowisku, a sudo i tak je czyści. Ich własne
 # wartości domyślne to układ ns341156 — parametry pilnują zgodności z tą instalacją.
@@ -374,6 +373,15 @@ fi
 krok "Konfiguracja usług pomocniczych ($KONFIGURACJA_USLUG)"
 zainstaluj_konfiguracje_uslug
 zainstaluj_sso_chmury
+
+krok "Klucz API Qdranta"
+# Plik wartości z QDRANT_KLUCZ_API daje jednostkę Qdranta z EnvironmentFile=qdrant.env bez „-”: bez klucza
+# usługa nie wstanie. Skrypt zakłada klucz tylko wtedy, gdy go nie ma, i wpisuje NEXUS_QDRANT_API_KEY_FILE
+# do plików środowiska etapów; działające usługi biorą klucz po restarcie w jednym oknie (opis w skrypcie).
+if [ -n "$(wartosc_serwera QDRANT_KLUCZ_API)" ]; then
+    sudo -u "$USLUGA_UZYTKOWNIK" env NEXUS_USLUGA_UZYTKOWNIK="$USLUGA_UZYTKOWNIK" \
+        NEXUS_KONFIGURACJA="$KONFIGURACJA_USLUG" "$PROJEKT/deploy/zapisz-klucz-qdrant.sh"
+fi
 
 krok "Usługi systemd"
 zainstaluj_jednostki

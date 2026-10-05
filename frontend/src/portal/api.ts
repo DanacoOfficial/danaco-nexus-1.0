@@ -179,7 +179,7 @@ export const portalApi = {
     wylogowanie: () => apiRequest<{ ok: boolean }>("POST", `${PORTAL}/konto/wylogowanie`),
     profil: (dane: { name: string; company: string }) =>
       apiRequest<ProfilKlienta>("PATCH", `${PORTAL}/konto/profil`, dane),
-    haslo: (dane: { current_password: string; new_password: string }) =>
+    haslo: (dane: { current_password: string; new_password: string; wyloguj_wszedzie: boolean }) =>
       apiRequest<{ ok: boolean }>("POST", `${PORTAL}/konto/haslo`, dane),
     odzyskiwanie: (email: string) =>
       apiRequest<{ ok: boolean }>("POST", `${PORTAL}/konto/odzyskiwanie`, { email }),
