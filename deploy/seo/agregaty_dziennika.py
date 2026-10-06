@@ -13,7 +13,7 @@ odcinane od ścieżek, bo potrafią nieść tokeny i adresy e-mail.
 
 Użycie (dziennik czyta konto ``caddy`` albo root):
 
-    agregaty_dziennika.py --dziennik /var/log/caddy/danaco-nexus.access.log \\
+    agregaty_dziennika.py --dziennik /danaco-services/logs/nexus/production/caddy/danaco-nexus.access.log \\
         --wyniki /danaco/nexus/pomiar/dziennik [--dns]
 
 Wynik ``<wyniki>/<RRRR-MM-DD>.json`` jest nadpisywany przy każdym przebiegu, więc skrypt
