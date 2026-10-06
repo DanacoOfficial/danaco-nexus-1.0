@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # End-to-end stack of the webmail: Nexus Accounts (13001), the assistant (13003, on the local Ollama)
 # and the webmail BFF (13100) on top of the
-# server development stack (nexus-mail-server/scripts/dev-stack.sh up: Stalwart, DNS, Mailpit).
+# server development stack (serwer/scripts/dev-stack.sh up: Stalwart, DNS, Mailpit).
 # Accounts of the example.edu domain authenticate in Stalwart through Nexus Accounts (OIDC directory).
 #
 #   tests/e2e/stack.sh up      build and start accounts and webmail
@@ -10,10 +10,10 @@ set -euo pipefail
 
 ROOT=$(cd "$(dirname "$0")/../.." && pwd)
 WORKSPACE=$(cd "$ROOT/.." && pwd)
-ACCOUNTS=$WORKSPACE/nexus-mail-accounts
-SERVER=$WORKSPACE/nexus-mail-server
-COPILOT=$WORKSPACE/nexus-mail-copilot
-ADMIN=$WORKSPACE/nexus-mail-admin
+ACCOUNTS=$WORKSPACE/konta
+SERVER=$WORKSPACE/serwer
+COPILOT=$WORKSPACE/asystent
+ADMIN=$WORKSPACE/administracja
 RUN=${NEXUS_E2E_RUN:-$ROOT/.run/e2e}
 STACK_ENV=$SERVER/.run/stack.env
 

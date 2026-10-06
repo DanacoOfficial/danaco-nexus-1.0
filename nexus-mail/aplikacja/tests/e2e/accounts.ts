@@ -61,7 +61,7 @@ export async function createUser(
   if (!options.withMailbox) return user;
   // The mailbox exists before the first sign-in, as Account Center creates it (F6).
   execFileSync('node', [
-    new URL('../../../nexus-mail-server/scripts/e2e-stalwart.mjs', import.meta.url).pathname,
+    new URL('../../../serwer/scripts/e2e-stalwart.mjs', import.meta.url).pathname,
     'provision',
     user.email,
   ]);
