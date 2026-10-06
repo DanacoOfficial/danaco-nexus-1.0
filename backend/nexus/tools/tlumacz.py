@@ -31,15 +31,20 @@ def make_translator(ctx: ToolContext, args: TranslateDocumentInput) -> Translate
 
     def runner(command: list[str], env: dict[str, str], cwd: Path, wejscie: str) -> str:
         # Błąd modelu CLI zgłasza kodem 1 z kopertą JSON na wyjściu; kopertę rozpoznaje
-        # parse_cli_output. ToolError z run_command pokazałby użytkownikowi surowy wynik CLI.
-        wynik = ctx.run_command(
-            command,
-            timeout=ctx.settings.tworczy_translate_timeout_s,
-            cwd=cwd,
-            env=env,
-            accepted_codes=(0, KOD_BLEDU_CLI),
-            wejscie=wejscie,
-        )
+        # parse_cli_output. Treść ToolError z run_command (ścieżka programu, surowy wynik CLI,
+        # limit czasu) zostaje w dzienniku — użytkownik dostaje komunikat Tłumacza.
+        try:
+            wynik = ctx.run_command(
+                command,
+                timeout=ctx.settings.tworczy_translate_timeout_s,
+                cwd=cwd,
+                env=env,
+                accepted_codes=(0, KOD_BLEDU_CLI),
+                wejscie=wejscie,
+            )
+        except ToolError as blad:
+            logger.warning("Silnik tłumaczenia: %s", str(blad)[:500])
+            raise TranslationError(KOMUNIKAT_AWARII) from blad
         if wynik.returncode != 0 and not wynik.stdout.strip():
             logger.warning("Silnik tłumaczenia zakończył się błędem: %s", wynik.stderr.strip()[-500:])
             raise TranslationError(KOMUNIKAT_AWARII)

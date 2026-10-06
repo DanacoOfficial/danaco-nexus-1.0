@@ -271,11 +271,90 @@ class ClaudeTranslator:
         )
 
 
+#: Granica zdania w długim segmencie: znak końca zdania i białe znaki za nim.
+KONIEC_ZDANIA = re.compile(r"(?<=[.!?…])\s+")
+
+
+def _kawalki_zdan(text: str, max_chars: int) -> list[str]:
+    """Tekst bez znaczników w kawałkach do ``max_chars`` znaków, cięty na granicach zdań.
+
+    Zdanie dłuższe od limitu tnie się na granicy słowa, a słowo dłuższe od limitu — twardo.
+    """
+    zdania: list[str] = []
+    for zdanie in KONIEC_ZDANIA.split(text.strip()):
+        while len(zdanie) > max_chars:
+            ciecie = zdanie.rfind(" ", 0, max_chars + 1)
+            ciecie = ciecie if ciecie > 0 else max_chars
+            zdania.append(zdanie[:ciecie])
+            zdanie = zdanie[ciecie:].lstrip()
+        if zdanie:
+            zdania.append(zdanie)
+    kawalki: list[str] = []
+    for zdanie in zdania:
+        if kawalki and len(kawalki[-1]) + 1 + len(zdanie) <= max_chars:
+            kawalki[-1] += " " + zdanie
+        else:
+            kawalki.append(zdanie)
+    return kawalki
+
+
+def podziel_segment(text: str, max_chars: int) -> list[tuple[str, str, str]]:
+    """Segment w częściach (przedrostek, treść do tłumaczenia, przyrostek) do ``max_chars`` znaków.
+
+    Segment dłuższy od partii szedł do modelu w całości: akapit 70 tys. znaków przekraczał limit
+    czasu CLI, a model skracał powtarzalną treść. Części ze znacznikami ``<n>…</n>`` obejmują
+    całe znaczniki; treść jednego za długiego znacznika dzieli się na zdania, a znacznik zostaje
+    w przedrostku pierwszej i przyrostku ostatniej części. Sklejenie przedrostków, tłumaczeń
+    i przyrostków daje cały segment.
+    """
+    if len(text) <= max_chars:
+        return [("", text, "")]
+    poczatek = text[: len(text) - len(text.lstrip())]
+    koniec = text[len(text.rstrip()) :]
+    znaczniki = list(TAG.finditer(text))
+    if not znaczniki:
+        kawalki = _kawalki_zdan(text, max_chars)
+        ostatni = len(kawalki) - 1
+        return [
+            (poczatek if numer == 0 else "", kawalek, koniec if numer == ostatni else " ")
+            for numer, kawalek in enumerate(kawalki)
+        ]
+    czesci: list[tuple[str, str, str]] = []
+    grupa = ""
+    for znacznik in znaczniki:
+        calosc = znacznik.group(0)
+        if len(calosc) > max_chars:
+            if grupa:
+                czesci.append(("", grupa, ""))
+                grupa = ""
+            numer, tresc = znacznik.group(1), znacznik.group(2)
+            kawalki = _kawalki_zdan(tresc, max_chars)
+            ostatni = len(kawalki) - 1
+            for indeks, kawalek in enumerate(kawalki):
+                przed = f"<{numer}>" if indeks == 0 else ""
+                po = f"</{numer}>" if indeks == ostatni else " "
+                czesci.append((przed, kawalek, po))
+        elif grupa and len(grupa) + len(calosc) > max_chars:
+            czesci.append(("", grupa, ""))
+            grupa = calosc
+        else:
+            grupa += calosc
+    if grupa:
+        czesci.append(("", grupa, ""))
+    return czesci
+
+
 def translate_segments(
     texts: list[str], translate_batch: Translate, max_chars: int = 6000, progress: Progress | None = None
 ) -> list[str]:
-    """Tłumaczy segmenty partiami; identyczne segmenty i segmenty bez liter nie są wysyłane."""
-    unique = list(dict.fromkeys(text for text in texts if LETTER.search(text)))
+    """Tłumaczy segmenty partiami; identyczne segmenty i segmenty bez liter nie są wysyłane.
+
+    Segment dłuższy od partii idzie do modelu w częściach (``podziel_segment``).
+    """
+    podzialy = {text: podziel_segment(text, max_chars) for text in texts if LETTER.search(text)}
+    unique = list(
+        dict.fromkeys(tresc for czesci in podzialy.values() for _, tresc, _ in czesci if LETTER.search(tresc))
+    )
     done: dict[str, str] = {}
     groups = batches(unique, max_chars)
     for number, group in enumerate(groups, 1):
@@ -290,7 +369,16 @@ def translate_segments(
             # Niezgodna liczba segmentów w dużej partii – ponownie pojedynczo.
             results = [translate_batch([item])[0] for item in chunk]
         done.update(zip(chunk, results, strict=True))
-    return [done.get(text, text) for text in texts]
+
+    def zloz(text: str) -> str:
+        czesci = podzialy.get(text)
+        if czesci is None:
+            return text
+        if len(czesci) == 1:
+            return done.get(text, text)
+        return "".join(przed + done.get(tresc, tresc).strip() + po for przed, tresc, po in czesci)
+
+    return [zloz(text) for text in texts]
 
 
 # --- znaczniki fragmentów akapitu ----------------------------------------------------------------

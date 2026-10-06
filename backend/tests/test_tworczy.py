@@ -458,6 +458,45 @@ def test_translate_segments_deduplicates_and_retries_single() -> None:
     assert calls == [["jeden", "dwa"], ["jeden"], ["dwa"]]
 
 
+def test_podziel_segment_tnie_dlugi_tekst_na_granicach_zdan() -> None:
+    tekst = "  " + " ".join(f"Zdanie numer {numer}." for numer in range(1, 400)) + "\n"
+    czesci = tlumaczenie.podziel_segment(tekst, 300)
+    assert len(czesci) > 1
+    assert all(len(tresc) <= 300 for _, tresc, _ in czesci)
+    assert all(tresc.endswith(".") for _, tresc, _ in czesci)
+    assert "".join(przed + tresc + po for przed, tresc, po in czesci) == tekst
+    assert tlumaczenie.podziel_segment("Krótki.", 300) == [("", "Krótki.", "")]
+
+
+def test_podziel_segment_zachowuje_znaczniki_fragmentow() -> None:
+    dlugi = " ".join(f"Zdanie {numer}." for numer in range(1, 60))
+    tekst = tlumaczenie.encode_parts(["Wstęp. ", dlugi, " Koniec."])
+    czesci = tlumaczenie.podziel_segment(tekst, 120)
+    assert all(len(tresc) <= 120 for _, tresc, _ in czesci)
+    assert "".join(przed + tresc + po for przed, tresc, po in czesci) == tekst
+    # Każda część ma całe znaczniki albo treść jednego znacznika bez znaczników.
+    for przed, tresc, po in czesci:
+        assert len(tlumaczenie.TAG.findall(przed + tresc + po)) >= 1 or not tlumaczenie.ANY_TAG.search(tresc)
+    assert tlumaczenie.decode_parts("".join(p + t + k for p, t, k in czesci), 3) is not None
+
+
+def test_translate_segments_dzieli_segment_dluzszy_od_partii() -> None:
+    # Akapit 70 tys. znaków szedł do modelu w całości: CLI przekraczał limit czasu, a model
+    # skracał powtarzalną treść. Każda partia mieści się teraz w limicie znaków.
+    akapit = " ".join(f"Oddział {numer} sprzedał {numer * 3} zeszytów." for numer in range(1, 2500))
+    assert len(akapit) > 70_000
+    partie: list[list[str]] = []
+
+    def tlumacz(texts: list[str]) -> list[str]:
+        partie.append(texts)
+        return [text.upper() for text in texts]
+
+    (wynik,) = tlumaczenie.translate_segments([akapit], tlumacz, 6000)
+    assert len(partie) > 1
+    assert all(sum(len(text) for text in partia) <= 6000 for partia in partie)
+    assert wynik == akapit.upper()
+
+
 def test_claude_translator_command_and_batches(settings: Settings) -> None:
     commands: list[list[str]] = []
 
@@ -495,11 +534,13 @@ def test_tlumacz_przekazuje_tresc_przez_standardowe_wejscie(settings: Settings) 
         return json.dumps({"type": "result", "structured_output": answer})
 
     translator = tlumaczenie.ClaudeTranslator(settings, "en", runner=runner)
-    assert translator([akapit]) == ["Przetłumaczone."]
-    ((command, wejscie),) = wywolania
-    assert akapit in wejscie
-    assert max(len(argument.encode("utf-8")) for argument in command) < 128 * 1024
-    assert all("Zażółć" not in argument for argument in command)
+    czesci = tlumaczenie.podziel_segment(akapit, settings.tworczy_translate_batch_chars)
+    assert translator([akapit]) == [" ".join(["Przetłumaczone."] * len(czesci)) + " "]
+    assert wywolania
+    for command, wejscie in wywolania:
+        assert "Zażółć gęślą jaźń." in wejscie
+        assert max(len(argument.encode("utf-8")) for argument in command) < 128 * 1024
+        assert all("Zażółć" not in argument for argument in command)
 
 
 def test_translate_docx_keeps_run_formatting(tmp_path: Path) -> None:
@@ -629,7 +670,9 @@ def test_translate_document_tool_runs_cli_with_text_on_stdin(harness: ToolHarnes
     document.add_paragraph(akapit)
     document.save(source)
     result = call(harness, "translate_document", file_id=harness.add(source), target_language="en")
-    assert DocxDocument(str(result.files[0].path)).paragraphs[0].text == "ZAŻÓŁĆ GĘŚLĄ JAŹŃ. Z"
+    czesci = tlumaczenie.podziel_segment(akapit, harness.settings.tworczy_translate_batch_chars)
+    oczekiwany = " ".join(["ZAŻÓŁĆ GĘŚLĄ JAŹŃ. Z"] * len(czesci)) + " "
+    assert DocxDocument(str(result.files[0].path)).paragraphs[0].text == oczekiwany
 
 
 def test_translate_document_tool_hides_raw_cli_error(harness: ToolHarness, tmp_path: Path) -> None:
@@ -646,6 +689,24 @@ def test_translate_document_tool_hides_raw_cli_error(harness: ToolHarness, tmp_p
     )
     cli.chmod(0o755)
     harness.settings.claude_bin = str(cli)
+    source = tmp_path / "krotki.docx"
+    document = DocxDocument()
+    document.add_paragraph("Dzień dobry.")
+    document.save(source)
+    with pytest.raises(ToolError) as blad:
+        call(harness, "translate_document", file_id=harness.add(source), target_language="en")
+    assert str(blad.value) == tlumaczenie.KOMUNIKAT_AWARII
+
+
+def test_translate_document_tool_hides_cli_timeout(harness: ToolHarness, tmp_path: Path) -> None:
+    # Przekroczony limit czasu: komunikat Tłumacza zamiast ścieżki programu CLI.
+    cli = tmp_path / "claude-atrapa"
+    cli.write_text(
+        f"#!{sys.executable}\nimport sys, time\nsys.stdin.read()\ntime.sleep(10)\n", encoding="utf-8"
+    )
+    cli.chmod(0o755)
+    harness.settings.claude_bin = str(cli)
+    harness.settings.tworczy_translate_timeout_s = 1
     source = tmp_path / "krotki.docx"
     document = DocxDocument()
     document.add_paragraph("Dzień dobry.")
