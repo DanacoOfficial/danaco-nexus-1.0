@@ -1,3 +1,7 @@
+import { zadanie } from "./api.js";
+import { podlaczPokazywanieHasla } from "./formularz.js";
+import { formularzLogowania, formularzRejestracji } from "./konto-formularze.js";
+
 (() => {
   const menu = document.querySelector("[data-menu]");
   const nawigacja = document.getElementById("nawigacja");
@@ -21,46 +25,14 @@
   okno.querySelectorAll("[data-zamknij]").forEach((el) => el.addEventListener("click", () => okno.close()));
   okno.addEventListener("click", (e) => { if (e.target === okno) okno.close(); });
 
-  document.querySelectorAll("[data-pokaz]").forEach((przycisk) => przycisk.addEventListener("click", () => {
-    const pole = document.getElementById(przycisk.getAttribute("aria-controls"));
-    const widoczne = pole.type === "text";
-    pole.type = widoczne ? "password" : "text";
-    przycisk.setAttribute("aria-pressed", String(!widoczne));
-    przycisk.textContent = widoczne ? "Pokaż" : "Ukryj";
-  }));
+  podlaczPokazywanieHasla();
+  formularzLogowania(okno.querySelector("form"));
+  formularzRejestracji(document.getElementById("rejestracja"));
 
-  const KOMUNIKATY = {
-    email: { valueMissing: "Wpisz adres e-mail.", typeMismatch: "Ten adres e-mail ma błędny format, na przykład brakuje znaku @." },
-    haslo: { valueMissing: "Wpisz hasło.", tooShort: "Hasło musi mieć co najmniej 12 znaków." },
-    zgoda: { valueMissing: "Bez akceptacji regulaminu nie założysz konta." },
-  };
-  const komunikat = (pole) => {
-    const zestaw = KOMUNIKATY[pole.name] || {};
-    const klucz = Object.keys(zestaw).find((nazwa) => pole.validity[nazwa]);
-    return klucz ? zestaw[klucz] : "";
-  };
-
-  document.querySelectorAll("[data-formularz]").forEach((formularz) => {
-    const status = formularz.querySelector("[data-status]");
-    const pola = [...formularz.querySelectorAll("input")];
-    const sprawdz = (pole) => {
-      const opisy = pole.getAttribute("aria-describedby").split(" ");
-      const miejsceBledu = document.getElementById(opisy[opisy.length - 1]);
-      const tekst = komunikat(pole);
-      miejsceBledu.textContent = tekst;
-      pole.setAttribute("aria-invalid", tekst ? "true" : "false");
-      return !tekst;
-    };
-    pola.forEach((pole) => {
-      pole.addEventListener("blur", () => { if (pole.value || pole.type === "checkbox") sprawdz(pole); });
-      pole.addEventListener("input", () => { if (pole.getAttribute("aria-invalid") === "true") sprawdz(pole); });
-    });
-    formularz.addEventListener("submit", (e) => {
-      e.preventDefault();
-      status.textContent = "";
-      const bledne = pola.filter((pole) => !sprawdz(pole));
-      if (bledne.length) { bledne[0].focus(); return; }
-      status.textContent = formularz.dataset.komunikat;
-    });
+  // Zalogowany odwiedzający zamiast „Zaloguj się” widzi przejście do konta.
+  zadanie("GET", "/api/konto/sesja").then((wynik) => {
+    if (!wynik.ok || !wynik.dane.konto) return;
+    document.querySelectorAll("[data-gosc]").forEach((el) => { el.hidden = true; });
+    document.querySelectorAll("[data-zalogowany]").forEach((el) => { el.hidden = false; });
   });
 })();

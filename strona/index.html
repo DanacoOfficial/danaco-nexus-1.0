@@ -21,7 +21,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="color-scheme" content="light">
 <link rel="stylesheet" href="css/strona.css">
-<script defer src="js/strona.js"></script>
+<script type="module" src="js/strona.js"></script>
 </head>
 <body>
 <svg width="0" height="0" class="ukryte" aria-hidden="true" focusable="false">
@@ -50,12 +50,14 @@
         <li><a href="#konto">Konto</a></li>
         <li><a href="#plany">Plany</a></li>
         <li><a href="#pytania">Pytania</a></li>
-        <li class="nawigacja__logowanie"><a href="#logowanie" data-otworz-logowanie>Zaloguj się</a></li>
+        <li class="nawigacja__logowanie" data-gosc><a href="zaloguj" data-otworz-logowanie>Zaloguj się</a></li>
+        <li class="nawigacja__logowanie" data-zalogowany hidden><a href="konto">Twoje konto</a></li>
       </ul>
     </nav>
     <div class="naglowek__akcje">
-      <button class="przycisk-tekst" type="button" data-otworz-logowanie>Zaloguj się</button>
-      <a class="przycisk przycisk--glowny przycisk--maly" href="#konto">Załóż konto</a>
+      <button class="przycisk-tekst" type="button" data-otworz-logowanie data-gosc>Zaloguj się</button>
+      <a class="przycisk przycisk--glowny przycisk--maly" href="#konto" data-gosc>Załóż konto</a>
+      <a class="przycisk przycisk--glowny przycisk--maly" href="konto" data-zalogowany hidden>Twoje konto</a>
     </div>
   </div>
 </header>
@@ -199,12 +201,12 @@
           <li><span class="ikona" aria-hidden="true"><svg class="ik"><use href="#i-lock"/></svg></span><div><strong>Plan i płatności w jednym miejscu</strong><span>Plan wybierasz i zmieniasz na danaco-nexus.pl, nie w każdym produkcie osobno.</span></div></li>
         </ul>
       </div>
-      <form class="formularz" id="rejestracja" method="post" novalidate aria-labelledby="rejestracja-tytul" data-formularz data-komunikat="Zakładanie kont jest w przygotowaniu. Nic nie zostało wysłane ani zapisane.">
+      <form class="formularz" id="rejestracja" method="post" novalidate aria-labelledby="rejestracja-tytul" data-formularz="rejestracja">
         <h3 id="rejestracja-tytul">Załóż konto</h3>
         <div class="pole">
           <label for="r-email">Adres e-mail</label>
           <input id="r-email" name="email" type="email" autocomplete="email" required aria-describedby="r-email-blad">
-          <p class="blad" id="r-email-blad" data-blad></p>
+          <p class="blad" id="r-email-blad"></p>
         </div>
         <div class="pole">
           <label for="r-haslo">Hasło</label>
@@ -213,14 +215,15 @@
             <button class="pokaz" type="button" aria-pressed="false" aria-controls="r-haslo" data-pokaz>Pokaż</button>
           </div>
           <p class="podpowiedz" id="r-haslo-podp">Co najmniej 12 znaków.</p>
-          <p class="blad" id="r-haslo-blad" data-blad></p>
+          <p class="blad" id="r-haslo-blad"></p>
         </div>
-        <div>
+        <div class="pole">
           <label class="zgoda"><input type="checkbox" name="zgoda" required aria-describedby="r-zgoda-blad"><span>Akceptuję <a href="https://danaco-nexus.pl/regulamin">regulamin</a> i <a href="https://danaco-nexus.pl/prywatnosc">politykę prywatności</a>.</span></label>
-          <p class="blad" id="r-zgoda-blad" data-blad></p>
+          <p class="blad" id="r-zgoda-blad"></p>
         </div>
-        <button class="przycisk przycisk--glowny" type="submit">Załóż konto</button>
-        <p class="status" role="status" data-status></p>
+        <p class="komunikat" role="alert" data-blad-formularza></p>
+        <button class="przycisk przycisk--glowny" type="submit" data-zajety="Zakładam konto…">Załóż konto</button>
+        <p class="link-wiersz link-wiersz--srodek" data-gosc>Masz już konto? <a href="zaloguj" data-otworz-logowanie>Zaloguj się</a></p>
       </form>
     </div>
   </section>
@@ -286,13 +289,13 @@
 </main>
 
 <dialog id="logowanie" aria-labelledby="logowanie-tytul">
-  <form class="formularz" method="dialog" novalidate data-formularz data-komunikat="Logowanie jest w przygotowaniu. Nic nie zostało wysłane.">
+  <form class="formularz" method="post" novalidate data-formularz="logowanie">
     <button class="zamknij" type="button" data-zamknij><svg class="ik" aria-hidden="true"><use href="#i-close"/></svg><span class="ukryte">Zamknij</span></button>
     <h3 id="logowanie-tytul">Zaloguj się</h3>
     <div class="pole">
       <label for="l-email">Adres e-mail</label>
       <input id="l-email" name="email" type="email" autocomplete="email" required aria-describedby="l-email-blad">
-      <p class="blad" id="l-email-blad" data-blad></p>
+      <p class="blad" id="l-email-blad"></p>
     </div>
     <div class="pole">
       <label for="l-haslo">Hasło</label>
@@ -300,11 +303,11 @@
         <input id="l-haslo" name="haslo" type="password" autocomplete="current-password" required aria-describedby="l-haslo-blad">
         <button class="pokaz" type="button" aria-pressed="false" aria-controls="l-haslo" data-pokaz>Pokaż</button>
       </div>
-      <p class="blad" id="l-haslo-blad" data-blad></p>
+      <p class="blad" id="l-haslo-blad"></p>
     </div>
-    <button class="przycisk przycisk--glowny" type="submit">Zaloguj się</button>
-    <p class="status" role="status" data-status></p>
-    <div class="link-wiersz"><a href="#konto" data-zamknij>Załóż konto</a></div>
+    <p class="komunikat" role="alert" data-blad-formularza></p>
+    <button class="przycisk przycisk--glowny" type="submit" data-zajety="Logowanie…">Zaloguj się</button>
+    <p class="link-wiersz link-wiersz--srodek">Nie masz konta? <a href="#konto" data-zamknij>Załóż konto</a></p>
   </form>
 </dialog>
 
@@ -322,7 +325,7 @@
       </ul></nav>
       <nav aria-labelledby="st-konto"><h2 id="st-konto">Konto</h2><ul>
         <li><a href="#konto">Załóż konto</a></li>
-        <li><a href="#logowanie" data-otworz-logowanie>Zaloguj się</a></li>
+        <li><a href="zaloguj" data-otworz-logowanie>Zaloguj się</a></li>
         <li><a href="#plany">Plany</a></li>
         <li><a href="#pytania">Pytania</a></li>
       </ul></nav>
