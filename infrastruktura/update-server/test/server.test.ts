@@ -1,0 +1,188 @@
+import { createHash, generateKeyPairSync, verify } from 'node:crypto';
+import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import type { AddressInfo } from 'node:net';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { CupSigner } from '../src/cup.js';
+import type { Release } from '../src/omaha.js';
+import { createUpdateServer, type IntakeSink, MAX_BODY_BYTES } from '../src/server.js';
+
+const APPID = '{app}';
+const { privateKey, publicKey } = generateKeyPairSync('ec', { namedCurve: 'prime256v1' });
+const releases: Release[] = [
+  {
+    appid: APPID,
+    version: '2.0',
+    channel: 'stable',
+    platform: 'linux',
+    arch: 'x64',
+    full: { url: 'https://dl.test/2.crx3', sha256: 'h2', size: 10 },
+    installer: { path: 'install.sh' },
+  },
+];
+const stored: { kind: string; body: string; type: string }[] = [];
+const logs: Record<string, unknown>[] = [];
+const sink: IntakeSink = {
+  crashReport: async (body, type) => {
+    if (body.toString() === 'explode') throw new Error('disk full');
+    stored.push({ kind: 'crash', body: body.toString(), type });
+  },
+  eventLog: async (body, type) => void stored.push({ kind: 'log', body: body.toString(), type }),
+};
+const server = createUpdateServer({
+  releases: () => releases,
+  signer: new CupSigner([{ version: 3, privateKey }]),
+  sink,
+  serverName: 'test',
+  now: () => new Date(Date.UTC(2026, 8, 30)),
+  log: (entry) => void logs.push(entry),
+});
+let base = '';
+
+beforeAll(async () => {
+  await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
+  base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+});
+afterAll(() => new Promise<void>((resolve) => server.close(() => resolve())));
+
+const sha256 = (data: string) => createHash('sha256').update(data).digest();
+const checkBody = JSON.stringify({
+  request: {
+    protocol: '4.0',
+    acceptformat: 'download,crx3',
+    os: { platform: 'linux', arch: 'x86_64' },
+    apps: [{ appid: APPID, version: '1.0', updatecheck: {} }],
+  },
+});
+
+describe('update server', () => {
+  it('answers update checks with a CUP proof the client accepts', async () => {
+    const res = await fetch(`${base}/service/update2/json?cup2key=3:bm9uY2U&cup2hreq=x`, {
+      method: 'POST',
+      body: checkBody,
+    });
+    expect(res.status).toBe(200);
+    const text = await res.text();
+    expect(text.startsWith(")]}'\n")).toBe(true);
+    const body = JSON.parse(text.slice(5));
+    expect(body.response.apps[0].updatecheck.nextversion).toBe('2.0');
+    const proof = res.headers.get('x-cup-server-proof')!;
+    expect(res.headers.get('etag')).toBe(`W/"${proof}"`);
+    const [sig, hash] = proof.split(':');
+    expect(hash).toBe(sha256(checkBody).toString('hex'));
+    const inner = createHash('sha256')
+      .update(sha256(checkBody))
+      .update(sha256(text))
+      .update('3:bm9uY2U')
+      .digest();
+    expect(verify('sha256', inner, publicKey, Buffer.from(sig!, 'hex'))).toBe(true);
+    expect(logs.at(-1)).toMatchObject({ msg: 'updatecheck', apps: [APPID], test: false });
+  });
+
+  it('rejects checks without a usable CUP key or body', async () => {
+    const post = (query: string, body: string) =>
+      fetch(`${base}/service/update2/json${query}`, { method: 'POST', body });
+    const missing = await post('', checkBody);
+    expect(missing.status).toBe(400);
+    expect(missing.headers.get('content-type')).toBe('application/problem+json');
+    expect((await missing.json()).detail).toBe('cup2key is required');
+    expect((await post('?cup2key=9:abc', checkBody)).status).toBe(400);
+    expect((await (await post('?cup2key=3:abc', 'nope')).json()).detail).toBe('Body is not JSON');
+    const old = await post('?cup2key=3:abc', JSON.stringify({ request: { protocol: '3.1' } }));
+    expect((await old.json()).detail).toBe('Not an Omaha 4.0 request');
+    const huge = await post('?cup2key=3:abc', 'x'.repeat(MAX_BODY_BYTES + 1));
+    expect(huge.status).toBe(413);
+  });
+
+  it('stores crash reports and event logs', async () => {
+    const crash = await fetch(`${base}/cr/report`, {
+      method: 'POST',
+      body: 'minidump',
+      headers: { 'content-type': 'multipart/form-data; boundary=x' },
+    });
+    expect(crash.status).toBe(204);
+    expect((await fetch(`${base}/log/`, { method: 'POST', body: '{"e":1}' })).status).toBe(204);
+    expect((await fetch(`${base}/log`, { method: 'POST', body: 'x' })).status).toBe(204);
+    expect(stored[0]).toEqual({
+      kind: 'crash',
+      body: 'minidump',
+      type: 'multipart/form-data; boundary=x',
+    });
+    expect(stored[1]).toMatchObject({ kind: 'log', type: 'text/plain;charset=UTF-8' });
+    expect((await fetch(`${base}/cr/report`, { method: 'POST', body: '' })).status).toBe(400);
+    const failed = await fetch(`${base}/cr/report`, { method: 'POST', body: 'explode' });
+    expect(failed.status).toBe(500);
+    expect(logs.at(-1)).toMatchObject({ msg: 'request failed', path: '/cr/report' });
+  });
+
+  it('stops reading chunked bodies above the limit and defaults the content type', async () => {
+    const { request } = await import('node:http');
+    const status = await new Promise<number>((resolve, reject) => {
+      const req = request(`${base}/service/update2/json?cup2key=3:abc`, { method: 'POST' });
+      req.on('response', (res) => resolve(res.statusCode!));
+      req.on('error', () => resolve(413));
+      const chunk = 'x'.repeat(64 * 1024);
+      for (let i = 0; i < 5; i += 1) req.write(chunk);
+      req.end();
+      setTimeout(() => reject(new Error('timeout')), 5000);
+    });
+    expect(status).toBe(413);
+
+    const typeless = await new Promise<number>((resolve) => {
+      const req = request(`${base}/log/`, { method: 'POST' });
+      req.on('response', (res) => resolve(res.statusCode!));
+      req.end('raw');
+    });
+    expect(typeless).toBe(204);
+    expect(stored.at(-1)).toMatchObject({ kind: 'log', type: 'application/octet-stream' });
+  });
+
+  it('serves health and rejects other routes and methods', async () => {
+    const health = await fetch(`${base}/healthz`);
+    expect(await health.text()).toBe('ok');
+    expect((await fetch(`${base}/service/update2/json`)).status).toBe(405);
+    expect((await fetch(`${base}/other`, { method: 'POST', body: 'x' })).status).toBe(404);
+    // No repository configured on this server.
+    expect((await fetch(`${base}/repo/dists/stable/InRelease`)).status).toBe(404);
+  });
+});
+
+describe('package repository', () => {
+  const root = mkdtempSync(join(process.env.TMPDIR ?? tmpdir(), 'repo-'));
+  mkdirSync(join(root, 'repo', 'dists', 'stable'), { recursive: true });
+  mkdirSync(join(root, 'repo', 'pool'), { recursive: true });
+  writeFileSync(join(root, 'repo', 'dists', 'stable', 'InRelease'), 'signed index');
+  writeFileSync(join(root, 'repo', 'pool', 'nexus-one_1.0_amd64.deb'), 'deb');
+  writeFileSync(join(root, 'secret'), 'outside');
+  const repoServer = createUpdateServer({
+    releases: () => [],
+    signer: new CupSigner([{ version: 3, privateKey }]),
+    sink,
+    serverName: 'test',
+    repoDir: join(root, 'repo'),
+  });
+  let repo = '';
+  beforeAll(async () => {
+    await new Promise<void>((resolve) => repoServer.listen(0, '127.0.0.1', resolve));
+    repo = `http://127.0.0.1:${(repoServer.address() as AddressInfo).port}`;
+  });
+  afterAll(() => new Promise<void>((resolve) => repoServer.close(() => resolve())));
+
+  it('serves the signed apt repository and nothing outside it', async () => {
+    const index = await fetch(`${repo}/repo/dists/stable/InRelease`);
+    expect(index.status).toBe(200);
+    expect(index.headers.get('cache-control')).toBe('no-cache');
+    expect(index.headers.get('content-type')).toBe('text/plain; charset=utf-8');
+    expect(await index.text()).toBe('signed index');
+    const deb = await fetch(`${repo}/repo/pool/nexus-one_1.0_amd64.deb`);
+    expect(deb.headers.get('content-type')).toBe('application/vnd.debian.binary-package');
+    expect(deb.headers.get('cache-control')).toContain('immutable');
+    // An encoded "../" stays in the path and is decoded only by the handler.
+    expect((await fetch(`${repo}/repo/..%2fsecret`)).status).toBe(404);
+    // Dot segments are resolved by the URL parser before routing.
+    expect((await fetch(`${repo}/repo/%2e%2e/secret`)).status).toBe(405);
+    expect((await fetch(`${repo}/repo/missing`)).status).toBe(404);
+    expect((await fetch(`${repo}/repo/dists`)).status).toBe(404);
+  });
+});
