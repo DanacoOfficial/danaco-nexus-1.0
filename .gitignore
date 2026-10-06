@@ -17,3 +17,6 @@ node_modules
 # Dane uruchomieniowe
 dane/
 logs/
+
+# Worktree robocze
+.tmp/
