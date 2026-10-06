@@ -32,11 +32,11 @@ CLI="${NEXUS_CLI:-$PROJEKT/deploy/nexus-cli.sh}"
 
 ETAP=()
 NAZWA=sync-sekret
-JEDNOSTKA_SYNC="${NEXUS_ONE_SYNC_JEDNOSTKA:-nexus-one-sync.service}"
+JEDNOSTKA_SYNC="${NEXUS_ONE_SYNC_JEDNOSTKA:-nexus-one2@produkcja.service}"
 if [ "${1:-}" = "--przedsionek" ]; then
   ETAP=(--przedsionek)
   NAZWA=sync-sekret-test
-  JEDNOSTKA_SYNC="${NEXUS_ONE_SYNC_JEDNOSTKA:-nexus-one-sync-przedsionek.service}"
+  JEDNOSTKA_SYNC="${NEXUS_ONE_SYNC_JEDNOSTKA:-nexus-one2@przedsionek.service}"
   shift
 fi
 DZIALANIE="${1:-}"
