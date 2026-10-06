@@ -18,6 +18,12 @@ Trasy Caddy (po stronie Danaco Nexus, prefiks zdejmowany, bez Basic Auth):
 - Obrazy (z katalogu obszaru): `docker build -f nexus-account/apps/api/Dockerfile -t nexus-account-api:nexus-one2 .`
   i `docker build -t nexus-update-server:nexus-one2 nexus-infra/update-server`, potem
   `sudo systemctl restart nexus-one2@przedsionek nexus-one2@produkcja`.
+- Usuwanie danych Sync kont usuniętych w Nexusie (`POST 127.0.0.1:<port Sync>/wewnetrzne/konta/<sub>/usun`,
+  karta 64 audytu 03.10.2026): kontener Sync montuje kopię sekretu Nexusa `SYNC_SEKRET_PLIK`
+  (`/etc/danaco/nexus-one/sync-sekret`, w przedsionku `sync-sekret-test`; `root:nexus-one-sync` 0640, grupa
+  `SYNC_SEKRET_GID` dołączana do kontenera). Sekret jest czytany przy starcie: po
+  `deploy/nexus-one/sekret-sync.sh rotuj` w repozytorium Nexusa `sudo systemctl restart nexus-one2@<etap>`.
+  Brama zwraca 404 na `/nexus-one2/sync/wewnetrzne/*`.
 - Sprawdzenie na żywo: `python3 nexus-infra/e2e/nexus-staging-smoke.py`.
 - Pakiety Linux: `../publish-packages.sh` (apt + dnf w `dist/repo`, serwowane pod `/repo/`).
 - Wydania Windows dla Nexus One Updatera (ADR-0050, po wdrożeniu): jednorazowo klucz wydań CRX
