@@ -95,9 +95,34 @@ def test_rejestracja_logowanie_i_profil(client: TestClient) -> None:
     assert zalogowanie.json()["last_login_at"] is not None
 
 
-@pytest.mark.parametrize("adres", ["//obcy.example/x", "https://obcy.example", "/a\\b", "plany"])
+ADRESY_ODRZUCONE = ["//obcy.example/x", "https://obcy.example", "/a\\b", "plany", "/\t/obcy.example", "/a\nb"]
+
+
+@pytest.mark.parametrize("adres", ADRESY_ODRZUCONE)
 def test_adres_powrotu_tylko_w_witrynie(client: TestClient, adres: str) -> None:
     assert zarejestruj(client, next=adres)["dalej"] == ""
+
+
+def test_logowanie_zwraca_adres_powrotu_tylko_z_witryny(client: TestClient) -> None:
+    zarejestruj(client)
+    dane = {"email": "klient@example.com", "password": HASLO_KLIENTA}
+    cel = "/oauth/authorize?client_id=nexus-one-desktop&state=a%26b"
+    z_adresem = client.post("/api/konto/logowanie", json={**dane, "next": cel}, headers=HEADERS)
+    assert z_adresem.json()["dalej"] == cel
+    assert client.post("/api/konto/logowanie", json=dane, headers=HEADERS).json()["dalej"] == ""
+    for adres in ADRESY_ODRZUCONE:
+        odpowiedz = client.post("/api/konto/logowanie", json={**dane, "next": adres}, headers=HEADERS)
+        assert odpowiedz.json()["dalej"] == ""
+
+
+@pytest.mark.parametrize("adres", ADRESY_ODRZUCONE)
+def test_stan_sesji_odrzuca_obcy_adres_powrotu(client: TestClient, adres: str) -> None:
+    assert client.get("/api/konto/sesja", params={"next": adres}).json() == {"konto": None, "dalej": ""}
+
+
+def test_stan_sesji_zwraca_dozwolony_adres_powrotu(client: TestClient) -> None:
+    odpowiedz = client.get("/api/konto/sesja", params={"next": "/konto"})
+    assert odpowiedz.json() == {"konto": None, "dalej": "/konto"}
 
 
 def test_zmiany_stanu_wymagaja_naglowka_aplikacji(client: TestClient) -> None:

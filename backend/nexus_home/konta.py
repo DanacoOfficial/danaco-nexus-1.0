@@ -164,9 +164,12 @@ async def zaloz_sesje(
 
 
 def bezpieczny_adres(wartosc: str) -> str:
-    """Adres powrotu po rejestracji: tylko ścieżka w tej witrynie (jak ``safeNext`` w interfejsie)."""
+    """Adres powrotu po rejestracji i logowaniu: tylko ścieżka w tej witrynie."""
     adres = (wartosc or "").strip()
     if not adres.startswith("/") or adres.startswith("//") or "\\" in adres or len(adres) > 500:
+        return ""
+    # Przeglądarka usuwa tabulatory i znaki nowej linii z adresu, więc "/\t/host" stałby się "//host".
+    if any(ord(znak) < 0x20 or ord(znak) == 0x7F for znak in adres):
         return ""
     return adres
 
