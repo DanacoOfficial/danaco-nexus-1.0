@@ -35,6 +35,7 @@ case "${1:-}" in -h | --help)
   ;;
 esac
 wczytaj_aplikacje "${1:-}"
+odmow_ukladu_sprzed_migracji
 ETAP="${2:-}"
 case "$ETAP" in
   przedsionek | produkcja) ;;

@@ -62,6 +62,9 @@ okresu oczekiwania. Na produkcję trafia tylko wersja z gałęzi źródłowej i 
 | `/danaco-services/logs/danaco-nexus-1.0/<aplikacja>/budowa/wydanie-<znacznik>.log` | dziennik budowy |
 | `/danaco-services/logs/danaco-nexus-1.0/<aplikacja>/{przedsionek,produkcja}/promocje.log` | dzienniki promocji i cofnięć |
 
+Dawne punkty cofnięcia (`produkcja/poprzednie/N`, `produkcja/bazowa`) przenosi do `przywracanie/`
+jednorazowa migracja; dopóki istnieją, `wypchnij.sh`, `cofnij.sh` i `sprzataj.sh` odmawiają.
+
 Każda wersja ma `WYDANIE-COMMIT`, `WYDANIE-ZRODLO` (commit, gałąź źródłowa, `podglad`,
 `bramka=pelna|czesciowa|pominieta`), `WYDANIE-ZMIANY`, `WYDANIE-DATA` i `MANIFEST.sha256`.
 Pliki identyczne z innymi wersjami są twardymi dowiązaniami (`hardlink --keep-oldest --ignore-time`).

@@ -65,6 +65,19 @@ wczytaj_aplikacje() {
   DZIENNIKI="${DZIENNIKI_WYDAN:-/danaco-services/logs/danaco-nexus-1.0}/$APLIKACJA"
 }
 
+# Punkty cofnięcia dawnego układu (produkcja/poprzednie, produkcja/bazowa) chronią wersje, których
+# wspólne skrypty nie widzą: sprzątanie usunęłoby je, a cofnięcie by ich nie znalazło. Zmiany etapów
+# i sprzątanie odmawiają, dopóki migracja nie przeniesie ich do przywracanie/.
+odmow_ukladu_sprzed_migracji() {
+  local dawny
+  for dawny in "$KATALOG_APLIKACJI/produkcja/poprzednie" "$KATALOG_APLIKACJI/produkcja/bazowa"; do
+    if [ -e "$dawny" ] || [ -L "$dawny" ]; then
+      echo "ODMOWA: $dawny to punkty cofnięcia dawnego układu — najpierw migracja do $PRZYWRACANIE (nic nie zmieniono)." >&2
+      exit 1
+    fi
+  done
+}
+
 # Katalog dziennika etapu (budowa, przedsionek, produkcja), zakładany przy pierwszym zapisie.
 dziennik_etapu() { mkdir -p "$DZIENNIKI/$1" && printf '%s\n' "$DZIENNIKI/$1"; }
 

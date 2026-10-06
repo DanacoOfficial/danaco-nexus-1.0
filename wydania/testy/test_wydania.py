@@ -631,3 +631,20 @@ def test_formatowanie_skryptow_shfmt() -> None:
         [shfmt, "-i", "2", "-ci", "-d", *pliki], capture_output=True, text=True, check=False
     )
     assert wynik.returncode == 0, wynik.stdout
+
+
+def test_odmowa_przed_migracja_dawnego_ukladu(proba: Proba) -> None:
+    """Dawne punkty cofnięcia (produkcja/poprzednie, bazowa): zmiany etapów i sprzątanie odmawiają."""
+    z = _atrapy_wersji(proba, 3)
+    poprzednie = proba.katalog / "produkcja" / "poprzednie"
+    poprzednie.mkdir()
+    (poprzednie / "1").symlink_to(proba.wersje / z[0])
+    for argumenty in (
+        ("wypchnij.sh", "przedsionek", z[2]),
+        ("cofnij.sh", "1"),
+        ("sprzataj.sh", "--ile", "1", "--wykonaj"),
+    ):
+        wynik = proba.uruchom(*argumenty, kod=1)
+        assert "najpierw migracja" in wynik.stderr, argumenty
+    assert all((proba.wersje / znacznik).is_dir() for znacznik in z) and _cel(proba.przedsionek) is None
+    assert "wersje w" in proba.uruchom("wersje.sh").stdout

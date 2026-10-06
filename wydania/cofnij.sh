@@ -20,6 +20,7 @@ case "${1:-}" in -h | --help)
   ;;
 esac
 wczytaj_aplikacje "${1:-}"
+odmow_ukladu_sprzed_migracji
 NR="${2:-1}"
 case "$NR" in
   '' | *[!0-9]*)

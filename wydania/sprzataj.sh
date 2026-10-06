@@ -22,6 +22,7 @@ case "${1:-}" in -h | --help)
   ;;
 esac
 wczytaj_aplikacje "${1:-}"
+odmow_ukladu_sprzed_migracji
 shift
 ILE=5
 WYKONAJ=0
