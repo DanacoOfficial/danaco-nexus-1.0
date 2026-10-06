@@ -1,0 +1,93 @@
+"""Pytanie aplikacji o konto: kto to jest i czy ma dostęp do danej aplikacji.
+
+Dwa sposoby pytania (``api/dostep.py``): access tokenem konta albo kluczem serwera aplikacji
+i identyfikatorem konta. Decyzja jest jedna i wynika z konta oraz jego planu.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import hmac
+import uuid
+from dataclasses import dataclass
+from typing import Any
+
+from nexus_home.config import Settings
+from nexus_home.db import Database
+from nexus_home.models.konta import PortalUser
+from nexus_home.oidc.roszczenia import PLAN_GOSCIA, aplikacje_z_dostepem, plan_i_aktywnosc
+
+PREFIKS_KLUCZA = "nxa_"
+POWOD_KONTO_NIEZNANE = "konto_nieznane"
+POWOD_KONTO_NIEAKTYWNE = "konto_nieaktywne"
+POWOD_BRAK_PLANU = "brak_planu"
+
+
+def skrot_klucza(klucz: str) -> str:
+    return hashlib.sha256(klucz.encode("utf-8")).hexdigest()
+
+
+def aplikacja_klucza(settings: Settings, klucz: str) -> str | None:
+    """Aplikacja, której przypisano klucz; porównanie w stałym czasie, bez wcześniejszego wyjścia."""
+    skrot = skrot_klucza(klucz)
+    aplikacja: str | None = None
+    for nazwa, oczekiwany in settings.klucze_aplikacji.items():
+        if hmac.compare_digest(skrot, oczekiwany):
+            aplikacja = nazwa
+    return aplikacja
+
+
+@dataclass(frozen=True)
+class Dostep:
+    sub: uuid.UUID
+    aplikacja: str
+    dostep: bool
+    powod: str | None
+    konto_aktywne: bool
+    plan: str | None
+    nexus_active: bool
+    aplikacje: list[str]
+    email: str | None
+    email_verified: bool
+    name: str | None
+
+    def jako_slownik(self) -> dict[str, Any]:
+        return {
+            "sub": str(self.sub),
+            "aplikacja": self.aplikacja,
+            "dostep": self.dostep,
+            "powod": self.powod,
+            "konto_aktywne": self.konto_aktywne,
+            "plan": self.plan,
+            "nexus_active": self.nexus_active,
+            "aplikacje": self.aplikacje,
+            "grupa": None,
+            "email": self.email,
+            "email_verified": self.email_verified,
+            "name": self.name,
+        }
+
+
+async def ocen_dostep(database: Database, owner: uuid.UUID, aplikacja: str) -> Dostep:
+    """Czy konto ``owner`` ma dostęp do ``aplikacja``; dane osobowe tylko dla konta aktywnego."""
+    async with database.session() as session:
+        konto = await session.get(PortalUser, owner)
+    if konto is None or not konto.active:
+        powod = POWOD_KONTO_NIEZNANE if konto is None else POWOD_KONTO_NIEAKTYWNE
+        return Dostep(owner, aplikacja, False, powod, False, None, False, [], None, False, None)
+    usluga = await plan_i_aktywnosc(database, owner)
+    aplikacje = aplikacje_z_dostepem(True, usluga)
+    ma_dostep = aplikacja in aplikacje
+    return Dostep(
+        sub=owner,
+        aplikacja=aplikacja,
+        dostep=ma_dostep,
+        powod=None if ma_dostep else POWOD_BRAK_PLANU,
+        konto_aktywne=True,
+        plan=usluga.plan,
+        nexus_active=usluga.aktywna,
+        aplikacje=aplikacje,
+        email=konto.email,
+        email_verified=bool(konto.email_confirmed_at and konto.plan != PLAN_GOSCIA),
+        name=konto.name or konto.email,
+    )
