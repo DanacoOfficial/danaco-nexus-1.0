@@ -39,6 +39,9 @@ WYKAZ: dict[str, frozenset[str]] = {
             "semantic-scholar-key",
             "stripe-klucz",
             "stripe-webhook",
+            "test-poczta.env",
+            "test-produkcja-poczta.env",
+            "test-saldo.env",
             "valkey",
             "vapid",
         }

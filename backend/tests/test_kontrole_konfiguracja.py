@@ -74,3 +74,11 @@ def test_konto_poczty_portalu_nalezy_do_wykazu_przedsionka(tmp_path: Path) -> No
     ustawienia, katalog = _etap(tmp_path, "przedsionek", ["nexus.env", "poczta-systemowa.json"])
     wynik = konfiguracja.sprawdz(ustawienia, katalog)
     assert wynik.ok and not wynik.ostrzezenie, wynik.detail
+
+
+def test_konta_sprawdzen_po_wdrozeniu_naleza_do_wykazu_produkcji(tmp_path: Path) -> None:
+    """Skrzynki testowe i konto z małym saldem (sprawdzenia kart 03, 56, 58, 61) nie są narośle."""
+    pliki = ["nexus.env", "test-poczta.env", "test-produkcja-poczta.env", "test-saldo.env"]
+    ustawienia, katalog = _etap(tmp_path, "produkcja", pliki)
+    wynik = konfiguracja.sprawdz(ustawienia, katalog)
+    assert wynik.ok and not wynik.ostrzezenie, wynik.detail
