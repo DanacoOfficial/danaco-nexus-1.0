@@ -1,11 +1,11 @@
 import { create, fromBinary, toBinary } from '@bufbuild/protobuf';
 import { Inject, Injectable } from '@nestjs/common';
 import type { Keyring } from '@nexus/service-kit';
-import { and, asc, eq, gt, inArray, sql } from 'drizzle-orm';
+import { and, asc, eq, gt, inArray, isNotNull, sql } from 'drizzle-orm';
 import { randomBytes, randomUUID } from 'node:crypto';
 import { Clock } from '../common/clock.js';
 import { DATABASE, type Database } from '../database/db.js';
-import { familyFilters, syncEntities, syncStores } from '../database/schema.js';
+import { devices, familyFilters, syncEntities, syncStores } from '../database/schema.js';
 import { familyPreferences, preferenceTagHash, FAMILY_PREF_NAMES } from './family-prefs.js';
 import { KEYRING } from '../keys/signing-keys.service.js';
 import {
@@ -566,6 +566,24 @@ export class SyncService {
         .where(eq(syncStores.accountId, accountId))
         .for('update');
       if (store) await this.clear(tx, accountId);
+    });
+  }
+
+  /**
+   * Deletes the account's Sync store (its entities cascade) and the devices registered by Sync.
+   * The account itself stays. Returns whether anything was deleted.
+   */
+  async deleteAccountData(accountId: string): Promise<boolean> {
+    return this.db.transaction(async (tx) => {
+      const stores = await tx
+        .delete(syncStores)
+        .where(eq(syncStores.accountId, accountId))
+        .returning({ accountId: syncStores.accountId });
+      const syncDevices = await tx
+        .delete(devices)
+        .where(and(eq(devices.accountId, accountId), isNotNull(devices.syncCacheGuid)))
+        .returning({ id: devices.id });
+      return stores.length > 0 || syncDevices.length > 0;
     });
   }
 
