@@ -6,7 +6,7 @@
 #   deploy/chmura/przedsionek.sh             — zakłada brakujące i ustawia konfigurację; idempotentny
 #
 # Uruchamia administrator z sudo, z repozytorium (jak deploy/instalacja.sh). Wartości bierze z pliku
-# serwera deploy/serwer/wartosci-<serwer>.env (NEXUS_SERWER, domyślnie ns341156): konto, dane
+# serwera platforma/kontrole/wartosci-<serwer>.env (NEXUS_SERWER, domyślnie ns341156): konto, dane
 # i konfiguracja przedsionka, PRZEDSIONEK_CHMURA_PORT, PRZEDSIONEK_CHMURA_ADRES.
 #
 # Od produkcji różni się wszystkim poza programami (FrankenPHP, klaster PostgreSQL 5433):
@@ -22,8 +22,10 @@
 set -euo pipefail
 
 PROJEKT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+# Platforma serwera (pliki wartości, renderery, szablony jednostek) w repozytorium głównym obok katalogu aplikacji.
+PLATFORMA="${NEXUS_PLATFORMA_DIR:-$(cd "$PROJEKT/../.." && pwd)/repozytorium/platforma}"
 SERWER="${NEXUS_SERWER:-ns341156}"
-WARTOSCI="$PROJEKT/deploy/serwer/wartosci-$SERWER.env"
+WARTOSCI="$PLATFORMA/kontrole/wartosci-$SERWER.env"
 PYTHON="${NEXUS_PYTHON:-python3}"
 SPRAWDZ=0
 case "${1:-}" in
@@ -61,7 +63,7 @@ NEXTCLOUD_WERSJA="$(sed -n 's/^NEXTCLOUD_WERSJA=//p' "$PROJEKT/deploy/instalacja
 NC_KATALOG="$DANE/nextcloud"
 SEKRET_HOSTA=/etc/danaco/caddy/chmura-sso-sekret-przedsionek
 SEKRET_USLUGI="$KONFIGURACJA/chmura-sso-sekret"
-# Caddy hosta łączy się z chmurą przedsionka z tego adresu (local_address w deploy/caddy/danaco-nexus.caddy):
+# Caddy hosta łączy się z chmurą przedsionka z tego adresu (local_address w platforma/caddy/danaco-nexus.caddy):
 # tylko ten ruch dostaje od Nextcloud adresy z prefiksem ścieżki.
 PROXY=127.0.0.2
 # Target zawiera je we Wants= przedsionka, więc wchodzi tu razem z nimi.
@@ -91,7 +93,7 @@ NADPISANIA="$(jako mktemp -p "$DANE/tmp" chmura-wartosci.XXXXXX)"
 trap 'jako rm -f "$NADPISANIA"' EXIT
 printf 'CHMURA_DANE=%s\nCHMURA_PORT=%s\n' "$DANE" "$PORT" | jako tee "$NADPISANIA" >/dev/null
 renderuj() { # szablon cel [opcje renderera]
-    jako "$PYTHON" "$PROJEKT/deploy/serwer/renderuj.py" -w "$WARTOSCI" -w "$NADPISANIA" "$1" -o "$2" "${@:3}"
+    jako "$PYTHON" "$PLATFORMA/kontrole/renderuj.py" -w "$WARTOSCI" -w "$NADPISANIA" "$1" -o "$2" "${@:3}"
 }
 
 echo "== Kod Nextcloud $NEXTCLOUD_WERSJA ($NC_KATALOG/nextcloud)"
@@ -141,7 +143,7 @@ fi
 echo "== Jednostki systemd"
 katalog="$(mktemp -d)"
 trap 'jako rm -f "$NADPISANIA"; rm -rf "$katalog"' EXIT
-"$PYTHON" "$PROJEKT/deploy/systemd/renderuj.py" --wartosci "$WARTOSCI" --do "$katalog" >/dev/null
+"$PYTHON" "$PLATFORMA/jednostki/renderuj.py" --wartosci "$WARTOSCI" --do "$katalog" >/dev/null
 nowe_jednostki=0
 for nazwa in "${JEDNOSTKI[@]}"; do
     if ! cmp -s "$katalog/$nazwa" "/etc/systemd/system/$nazwa"; then

@@ -11,6 +11,7 @@ from pathlib import Path
 
 import pytest
 
+from nexus.config import KATALOG_PLATFORMY
 from nexus.sciezki_programow import (
     PROGRAMY,
     UKLAD,
@@ -20,7 +21,7 @@ from nexus.sciezki_programow import (
 )
 
 REPO = Path(__file__).resolve().parents[2]
-WARTOSCI_SERWERA = REPO / "deploy" / "serwer" / "wartosci-ns341156.env"
+WARTOSCI_SERWERA = KATALOG_PLATFORMY / "kontrole" / "wartosci-ns341156.env"
 
 
 def test_program_agenta_w_katalogu_programow(tmp_path: Path) -> None:

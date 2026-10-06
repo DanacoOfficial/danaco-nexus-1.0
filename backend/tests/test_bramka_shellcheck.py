@@ -1,4 +1,4 @@
-"""Bramka wydań (``deploy/wydania/zbuduj.sh``): shellcheck obejmuje wszystkie skrypty powłoki."""
+"""Bramka wydań (haki ``deploy/wydania/aplikacja.sh``): shellcheck obejmuje wszystkie skrypty powłoki."""
 
 from __future__ import annotations
 
@@ -9,13 +9,13 @@ from pathlib import Path
 import pytest
 
 KORZEN = Path(__file__).resolve().parents[2]
-ZBUDUJ = KORZEN / "deploy" / "wydania" / "zbuduj.sh"
+HAKI = KORZEN / "deploy" / "wydania" / "aplikacja.sh"
 #: Pliki powłoki spoza zakresu: wrapper generowany przez Gradle.
 POZA_ZAKRESEM = {"android/android/gradlew"}
 
 
 def _krok_shellcheck() -> str:
-    tekst = ZBUDUJ.read_text(encoding="utf-8")
+    tekst = HAKI.read_text(encoding="utf-8")
     poczatek = tekst.index('powiedz "--- shellcheck ---"')
     return tekst[poczatek : tekst.index('powiedz "--- ', poczatek + 1)]
 

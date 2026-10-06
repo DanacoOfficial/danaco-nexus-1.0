@@ -1,7 +1,7 @@
 """Jednostki systemd z szablonów i wartości serwera ns341156.
 
-Repozytorium trzyma wyłącznie szablony (`deploy/systemd/szablony`) i plik wartości serwera;
-gotowe jednostki renderuje i kopiuje do /etc/systemd/system `deploy/instalacja.sh`.
+Platforma repozytorium głównego trzyma wyłącznie szablony (`platforma/jednostki/szablony`)
+i plik wartości serwera; gotowe jednostki renderuje i kopiuje do /etc/systemd/system `deploy/instalacja.sh`.
 """
 
 from __future__ import annotations
@@ -16,12 +16,13 @@ from types import ModuleType
 
 import pytest
 
+from nexus.config import KATALOG_PLATFORMY
 from nexus.sciezki_programow import UKLAD, katalog_programu
 
 KORZEN = Path(__file__).resolve().parents[2]
-SYSTEMD = KORZEN / "deploy" / "systemd"
+SYSTEMD = KATALOG_PLATFORMY / "jednostki"
 RENDERER = SYSTEMD / "renderuj.py"
-WARTOSCI_NS341156 = KORZEN / "deploy" / "serwer" / "wartosci-ns341156.env"
+WARTOSCI_NS341156 = KATALOG_PLATFORMY / "kontrole" / "wartosci-ns341156.env"
 PRODUKCJA = "/danaco/nexus/aplikacja/produkcja"
 PRZEDSIONEK = "/danaco/nexus/aplikacja/przedsionek"
 KATALOGI_PROGRAMOW = tuple(f"{katalog_programu(pozycja)}/" for pozycja in UKLAD)
@@ -176,7 +177,8 @@ def test_ocena_bezpieczenstwa_aplikacji(tmp_path: Path) -> None:
 def test_bez_ukladu_starego_serwera() -> None:
     """Z79: gotowe jednostki starego serwera (danaco-server, konto danaco-serwis) nie wracają do repozytorium.
 
-    Leżały w ``deploy/systemd`` obok szablonów, a instalator miał tryb „stary” domyślnie — ktoś,
+    Leżały w ``deploy/systemd`` (dziś ``platforma/jednostki``) obok szablonów, a instalator miał tryb
+    „stary” domyślnie — ktoś,
     kto instalował „jak zawsze”, mógł wdrożyć układ, którego już nie ma.
     """
     gotowe = [p.name for p in SYSTEMD.iterdir() if p.suffix in {".service", ".timer", ".target", ".path"}]
@@ -373,7 +375,7 @@ def test_plik_wartosci_czytaja_tak_samo_renderer_i_powloka(tmp_path: Path) -> No
     symbole = {
         s for p in _szablony() for s in re.findall(r"@\??([A-Z][A-Z0-9_]*)@", p.read_text(encoding="utf-8"))
     }
-    # Ten sam plik czyta renderer plików usług (deploy/serwer/renderuj.py, symbole {{NAZWA}}).
+    # Ten sam plik czyta renderer plików usług (platforma/kontrole/renderuj.py, symbole {{NAZWA}}).
     szablony_uslug = [
         p for p in (KORZEN / "deploy").rglob("*.szablon") if p.is_file() and SYSTEMD not in p.parents
     ]
@@ -402,7 +404,7 @@ def test_plik_wartosci_czytaja_tak_samo_renderer_i_powloka(tmp_path: Path) -> No
 
 
 def test_renderer_nie_zapisuje_w_katalogu_szablonow(tmp_path: Path) -> None:
-    """Zapis do deploy/systemd zaśmieciłby repozytorium gotowymi jednostkami."""
+    """Zapis do platforma/jednostki zaśmieciłby repozytorium gotowymi jednostkami."""
     kopia = tmp_path / "systemd"
     kopia.mkdir()
     (kopia / "renderuj.py").write_bytes(RENDERER.read_bytes())
@@ -432,7 +434,8 @@ def _zainstaluj_jednostki(projekt: Path, cel: Path, sudo: str = '"$@"') -> subpr
         "set -euo pipefail\n"
         f"eval \"$(sed -n '/^zainstaluj_jednostki() {{/,/^}}/p' {INSTALACJA})\"\n"
         f"sudo() {{ {sudo}; }}\n"
-        f"PROJEKT={projekt} WARTOSCI_JEDNOSTEK={projekt}/deploy/serwer/{WARTOSCI_NS341156.name}"
+        f"PROJEKT={projekt} PLATFORMA={projekt}/platforma"
+        f" WARTOSCI_JEDNOSTEK={projekt}/platforma/kontrole/{WARTOSCI_NS341156.name}"
         f" JEDNOSTKI_SYSTEMD={cel}\n"
         f"cd {projekt}\n"
         "zainstaluj_jednostki\n"
@@ -450,11 +453,11 @@ def _zainstaluj_jednostki(projekt: Path, cel: Path, sudo: str = '"$@"') -> subpr
 def test_instalacja_renderuje_jednostki_z_wartosci_serwera(tmp_path: Path) -> None:
     """Instalacja woła renderer z --wartosci i --do, a kopie sprawdza --sprawdz."""
     projekt = tmp_path / "projekt"
-    (projekt / "deploy" / "serwer").mkdir(parents=True)
-    (projekt / "deploy" / "systemd").mkdir()
-    (projekt / "deploy" / "systemd" / "renderuj.py").write_bytes(RENDERER.read_bytes())
-    (projekt / "deploy" / "systemd" / "szablony").symlink_to(SYSTEMD / "szablony")
-    (projekt / "deploy" / "serwer" / WARTOSCI_NS341156.name).write_bytes(WARTOSCI_NS341156.read_bytes())
+    (projekt / "platforma" / "kontrole").mkdir(parents=True)
+    (projekt / "platforma" / "jednostki").mkdir()
+    (projekt / "platforma" / "jednostki" / "renderuj.py").write_bytes(RENDERER.read_bytes())
+    (projekt / "platforma" / "jednostki" / "szablony").symlink_to(SYSTEMD / "szablony")
+    (projekt / "platforma" / "kontrole" / WARTOSCI_NS341156.name).write_bytes(WARTOSCI_NS341156.read_bytes())
     (projekt / ".venv" / "bin").mkdir(parents=True)
     (projekt / ".venv" / "bin" / "python").symlink_to(sys.executable)
     cel = tmp_path / "systemd-system"

@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from nexus.config import Settings
+from nexus.config import KATALOG_PLATFORMY, Settings
 from nexus.kontrole import LEKKA, odkryj, ptrace
 
 KORZEN = Path(__file__).resolve().parents[2]
@@ -45,10 +45,12 @@ def test_plik_wdrozenia_i_instalacja() -> None:
     """Plik sysctl ustawia 1 (nie 2 — to blokuje gdb, strace i rr), a instalacja go wdraża."""
     ustawienia = [
         w.split("=")
-        for w in (KORZEN / "deploy/serwer/sysctl-danaco-nexus.conf").read_text(encoding="utf-8").splitlines()
+        for w in (KATALOG_PLATFORMY / "kontrole" / "sysctl-danaco-nexus.conf")
+        .read_text(encoding="utf-8")
+        .splitlines()
         if w.strip() and not w.startswith("#")
     ]
     assert [(k.strip(), v.strip()) for k, v in ustawienia] == [("kernel.yama.ptrace_scope", "1")]
     instalacja = (KORZEN / "deploy/instalacja.sh").read_text(encoding="utf-8")
-    assert "deploy/serwer/sysctl-danaco-nexus.conf" in instalacja
+    assert "$PLATFORMA/kontrole/sysctl-danaco-nexus.conf" in instalacja
     assert "/etc/sysctl.d/90-danaco-nexus.conf" in instalacja

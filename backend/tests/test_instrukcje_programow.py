@@ -17,6 +17,7 @@ from types import ModuleType
 import pytest
 
 from nexus import programy_serwera
+from nexus.config import KATALOG_PLATFORMY
 from nexus.tools.base import ToolError, ToolResult, registry
 
 REPO = Path(__file__).resolve().parents[2]
@@ -215,11 +216,11 @@ def test_bez_katalogu_skilli_czytelny_komunikat(tmp_path: Path, monkeypatch: pyt
     assert wynik.data["opis_szczegolowy"] and wynik.data["instrukcja"] == ""
 
 
-# --- generator indeksu (deploy/serwer/indeks-skilli.py) --------------------------------------------
+# --- generator indeksu (platforma/kontrole/indeks-skilli.py) --------------------------------------------
 
 
 def _generator() -> ModuleType:
-    sciezka = REPO / "deploy" / "serwer" / "indeks-skilli.py"
+    sciezka = KATALOG_PLATFORMY / "kontrole" / "indeks-skilli.py"
     spec = importlib.util.spec_from_file_location("indeks_skilli", sciezka)
     assert spec and spec.loader
     modul = importlib.util.module_from_spec(spec)

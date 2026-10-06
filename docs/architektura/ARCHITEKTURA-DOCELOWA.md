@@ -152,7 +152,7 @@ Zmiany względem stanu obecnego, wprost:
 
 | Element | Dziś | Docelowo |
 |---|---|---|
-| API | jeden proces (`deploy/systemd/danaco-nexus-api.service:18`) | pula replik, bezstanowa |
+| API | jeden proces (`repozytorium/platforma/jednostki/danaco-nexus-api.service:18`) | pula replik, bezstanowa |
 | Obliczenia mowy i osadzeń | w procesie API (`app.py:78-86`) | osobne procesy warstwy W2 |
 | Zadania modułów twórczych | pamięć procesu API (`tworczy/zadania.py:57-78`) | tabela zadań + proces `media` |
 | Powiadomienia push | każda replika (`modules/push.py:50-54`) | jeden proces `notifier` z wyborem przez blokadę |
@@ -410,7 +410,7 @@ To dobry wybór i nie wymaga zmiany. Zmieniają się trzy rzeczy.
   naturalnie odwzorowuje rodzaj: `desktop` (przekaźnik `pc_*` i czat), `android`,
   `rozszerzenie` (tylko panel i konfiguracja — `modules/rozszerzenie.py:24-33`).
 - **Integracja** — nowy rodzaj podmiotu dla automatyzacji korzystających z
-  `api.danaco-nexus.pl` (`deploy/caddy/danaco-nexus.caddy:40-65`), z wąskim zakresem
+  `api.danaco-nexus.pl` (`repozytorium/platforma/caddy/danaco-nexus.caddy:40-65`), z wąskim zakresem
   i obowiązkowym audytem.
 
 ### 10.2 Autoryzacja
@@ -545,7 +545,7 @@ commit ──► bramki jakości ──► budowa artefaktów ──► wydanie 
 
 Bramki istnieją w repozytorium jako polecenia (`backend/pyproject.toml:40-59`,
 `frontend/package.json:9-14`, `extension/e2e/uruchom.sh`) i są spięte w jeden bieg przez
-`deploy/wydania/zbuduj.sh`, który bez kompletu zielonych nie tworzy wydania — brakuje
+`repozytorium/wydania/zbuduj.sh`, który bez kompletu zielonych nie tworzy wydania — brakuje
 wyłącznie automatycznego wyzwalania tego biegu. Potok może działać na tym samym serwerze — nie wymaga usługi
 zewnętrznej.
 
@@ -555,7 +555,7 @@ zewnętrznej.
 |---|---|
 | Migracja bazy | osobny krok przed wdrożeniem, zgodna wstecz |
 | API | wdrożenie kroczące replika po replice, z kontrolą gotowości |
-| Proces roboczy | `SIGTERM`, dokończenie bieżących przebiegów, start nowej wersji — mechanizm już jest (`worker.py:160-169`, `deploy/systemd/danaco-nexus-worker.service:21-22`) |
+| Proces roboczy | `SIGTERM`, dokończenie bieżących przebiegów, start nowej wersji — mechanizm już jest (`worker.py:160-169`, `repozytorium/platforma/jednostki/danaco-nexus-worker.service:21-22`) |
 | Interfejs | zasoby z sumą w nazwie są niezmienne (`app.py:41`, `app.py:112-113`); powiadomienie o nowej wersji obsługuje klient (`frontend/src/pwa.ts:43-51`) |
 | Klienci | wersja minimalna sprawdzana po stronie serwera — wzorzec istnieje dla rozszerzenia (`config.py:161`, `modules/rozszerzenie.py:33`); do rozszerzenia na Desktop i Android |
 | Wycofanie | poprzednia wersja pozostaje na dysku; wycofanie to przełączenie dowiązania i restart |

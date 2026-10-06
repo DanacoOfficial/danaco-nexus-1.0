@@ -6,7 +6,7 @@ katalogów w skillach i w instrukcji agenta, ``danaco-zasoby`` zwracające zawsz
 z kodem 0, wykrywanie ciężkich modeli ślepe na nowy układ oraz programy okienkowe, które nie
 startują bez ekranu. Każda z tych usterek była cicha — agent dostawał złą ścieżkę albo pusty wynik
 i nic tego nie zgłaszało. Te testy sprawdzają to samo na żywym katalogu serwera przy każdej bramce
-wydania (``deploy/wydania/zbuduj.sh`` uruchamia cały pytest), więc usterka zatrzymuje wydanie,
+wydania (``repozytorium/wydania/zbuduj.sh`` uruchamia cały pytest), więc usterka zatrzymuje wydanie,
 zamiast wyjść w rozmowie z klientem.
 
 Czytają ``/danaco/programy`` wprost; na maszynie bez katalogu programów (świeży klon, CI) się
@@ -32,6 +32,7 @@ from conftest import ToolHarness
 
 from nexus import programy_serwera
 from nexus.agent import piaskownica
+from nexus.config import KATALOG_PLATFORMY
 from nexus.tools.base import registry
 
 PROGRAMY = Path("/danaco/programy")
@@ -100,7 +101,7 @@ def _pliki_skilli() -> list[Path]:
 
 
 def _generator() -> ModuleType:
-    sciezka = REPO / "deploy" / "serwer" / "indeks-skilli.py"
+    sciezka = KATALOG_PLATFORMY / "kontrole" / "indeks-skilli.py"
     spec = importlib.util.spec_from_file_location("indeks_skilli_serwer", sciezka)
     assert spec and spec.loader
     modul = importlib.util.module_from_spec(spec)
@@ -131,7 +132,10 @@ def test_indeks_skilli_aktualny_i_bez_brakow(capsys: pytest.CaptureFixture[str])
     """``indeks.json`` odpowiada liście autorów, a lista nie zapowiada skilli, których nie ma."""
     kod = _generator().main(["--skille", str(SKILLE), "--rejestr", str(REJESTR), "--sprawdz"])
     bledy = capsys.readouterr().err
-    assert kod == 0, "indeks.json nieaktualny — python3 deploy/serwer/indeks-skilli.py --rejestr (jako root)"
+    assert kod == 0, (
+        "indeks.json nieaktualny — python3 repozytorium/platforma/kontrole/indeks-skilli.py "
+        "--rejestr (jako root)"
+    )
     braki = [
         wiersz
         for wiersz in bledy.splitlines()
@@ -335,7 +339,7 @@ def test_programy_pdf_czytaja_pliki_w_katalogach_danaco() -> None:
         tempfile.mkdtemp(prefix="test-pdf-", dir=REPO / ".tmp" if (REPO / ".tmp").is_dir() else REPO)
     )
     try:
-        assert str(katalog).startswith("/danaco/"), katalog
+        assert str(katalog).startswith(("/danaco/", "/danaco-projects/")), katalog
         pdf = katalog / "proba.pdf"
         subprocess.run(["magick", "-size", "120x60", "xc:white", str(pdf)], check=True, timeout=60)
         for polecenie in (

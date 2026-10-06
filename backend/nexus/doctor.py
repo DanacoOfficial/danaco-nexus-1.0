@@ -403,7 +403,7 @@ async def check_korespondencja(settings: Settings) -> Check:
 #: Poniżej tylu procent wolnego miejsca kontrola dysku zgłasza błąd.
 WOLNE_MIEJSCE_PROG = 10
 
-#: Powyżej tylu wydań na dysku warto posprzątać (`deploy/wydania/sprzataj.sh`).
+#: Powyżej tylu wydań na dysku warto posprzątać (`repozytorium/wydania/sprzataj.sh nexus`).
 WYDAN_PROG = 20
 
 
@@ -435,7 +435,7 @@ def check_miejsce(settings: Settings) -> Check:
     ogon = f"; wydań na dysku: {ile_wydan}" if ile_wydan else ""
 
     if wolne_proc < WOLNE_MIEJSCE_PROG:
-        rada = " — uruchom deploy/wydania/sprzataj.sh --wykonaj" if ile_wydan > WYDAN_PROG else ""
+        rada = " — uruchom repozytorium/wydania/sprzataj.sh nexus --wykonaj" if ile_wydan > WYDAN_PROG else ""
         return Check(
             "miejsce na dysku",
             False,
@@ -446,7 +446,7 @@ def check_miejsce(settings: Settings) -> Check:
             "miejsce na dysku",
             True,
             f"wolne {wolne_gb:.0f} GB ({wolne_proc:.0f}%); {ile_wydan} wydań — "
-            "warto posprzątać (deploy/wydania/sprzataj.sh)",
+            "warto posprzątać (repozytorium/wydania/sprzataj.sh nexus)",
         )
     return Check("miejsce na dysku", True, f"wolne {wolne_gb:.0f} GB ({wolne_proc:.0f}%){ogon}")
 

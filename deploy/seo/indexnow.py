@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Zgłasza adresy z mapy witryny przez IndexNow (Bing, Yandex, Seznam) — bez konta w Bing Webmaster Tools.
 
-Klucz podaje Caddy pod /<klucz>.txt (deploy/caddy/danaco-nexus.caddy). Uruchamiać po publikacji
+Klucz podaje Caddy pod /<klucz>.txt (repozytorium/platforma/caddy/danaco-nexus.caddy). Uruchamiać po publikacji
 albo zmianie treści portalu:
 
     deploy/seo/indexnow.py                    # wszystkie adresy z https://danaco-nexus.pl/sitemap.xml

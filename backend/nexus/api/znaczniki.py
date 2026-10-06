@@ -42,7 +42,7 @@ class Znaczniki:
 #: Plik ze wspólnym źródłem tytułów i opisów stron stałych. Czyta go także przeglądarka
 #: (``frontend/src/seo.ts``, ``frontend/src/portal/seo.ts``), więc robot bez JavaScriptu
 #: i klient widzą ten sam tytuł i opis. W repozytorium plik leży w ``frontend/src/dane``, a w wersji
-#: wydania (``deploy/wydania/zbuduj.sh``) źródła interfejsu są w ``zrodla/frontend/src`` obok
+#: wydania (``repozytorium/wydania/zbuduj.sh``) źródła interfejsu są w ``zrodla/frontend/src`` obok
 #: ``backend`` — ``frontend/`` wersji ma wyłącznie ``dist``.
 _KORZEN = Path(__file__).resolve().parents[3]
 _WZGLEDNA_STRON_SEO = Path("frontend", "src", "dane", "strony-seo.json")

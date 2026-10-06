@@ -6,7 +6,7 @@
 __pycache__/
 *.py[cod]
 # `.venv` i `node_modules` bez ukośnika na końcu: wzorzec z ukośnikiem pasuje tylko do katalogu,
-# a kopia do budowy (deploy/wydania/kopia-budowy.sh) ma w tych miejscach dowiązania. Widoczne jako
+# a kopia do budowy (repozytorium/wydania/kopia-budowy.sh) ma w tych miejscach dowiązania. Widoczne jako
 # nieśledzone, zatrzymałyby budowę, która wymaga czystego drzewa (Z45).
 .venv
 .pytest_cache/
@@ -69,10 +69,9 @@ backend/pkcs11.txt
 
 # Wydania: artefakty budowy i dane przedsionka (poza repozytorium).
 wydania/
-# Ten sam wzorzec bez ukośnika złapał `deploy/wydania/` — czyli **całą obsługę wdrożenia**
-# (`zbuduj.sh`, `wypchnij.sh`, `cofnij.sh`, `sprzataj.sh`, `wersje.sh`, README). Skrypty,
-# którymi produkt się buduje i wypuszcza, były przez to poza kontrolą wersji: świeży klon
-# nie miał czym zbudować wydania. Pliki `.env` zostają pominięte — w nich są ścieżki
+# Ten sam wzorzec bez ukośnika złapał `deploy/wydania/` — czyli haki wydań (`aplikacja.sh`)
+# i README. Skrypty, którymi produkt się buduje i wypuszcza, były przez to poza kontrolą wersji:
+# świeży klon nie miał czym zbudować wydania. Pliki `.env` zostają pominięte — w nich są ścieżki
 # i miejsca na klucze, a te do repozytorium nie należą.
 !deploy/wydania/
 deploy/wydania/*.env

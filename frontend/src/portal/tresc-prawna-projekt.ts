@@ -271,7 +271,7 @@ export const ZMIANY: ZmianaProjektu[] = [
     sekcja: "okresy",
     zadanie: "Z38",
     powod:
-      "Okres dziennika dostępu równy roll_keep_for bramy (720h = 30 dni, deploy/caddy/danaco-nexus.caddy i /etc/caddy/witryny/danaco-nexus.caddy, D7 planu SEO); okres zaproszeń według kodu (14 dni, usuwane z grupą).",
+      "Okres dziennika dostępu równy roll_keep_for bramy (720h = 30 dni, repozytorium/platforma/caddy/danaco-nexus.caddy i /etc/caddy/witryny/danaco-nexus.caddy, D7 planu SEO); okres zaproszeń według kodu (14 dni, usuwane z grupą).",
     stare: "| Sesja aplikacji | do wygaśnięcia (domyślnie 30 dni) albo do wylogowania |",
     nowe:
       "| Sesja aplikacji | do wygaśnięcia (domyślnie 30 dni) albo do wylogowania |\n| Dziennik dostępu serwera WWW | 30 dni; potem plik dziennika jest usuwany |\n| Zaproszenie do grupy | ważne 14 dni; zapis zaproszenia – przyjętego albo nie – usuwamy razem z grupą, przy jej rozwiązaniu albo usunięciu konta założyciela |",

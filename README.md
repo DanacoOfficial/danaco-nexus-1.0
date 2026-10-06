@@ -47,7 +47,7 @@ pierwsze konto bez przerwy, a po limicie użycia albo odrzuceniu tokenu przechod
 i wznawia tę samą sesję CLI (`backend/nexus/agent/konta.py`). Profil bez katalogu kont pracuje
 na jednym tokenie `claude-profil/oauth-token`. **Produkcja i przedsionek mają rozłączne pule kont**
 (2.10.2026: produkcja `konto-1`…`konto-3`, przedsionek `konto-4`): wspólne konto to wspólny limit
-użycia. Tokenów nie kopiuje się między środowiskami; `deploy/wydania/wypchnij.sh` odmawia wydania,
+użycia. Tokenów nie kopiuje się między środowiskami; `repozytorium/wydania/wypchnij.sh` odmawia wydania,
 gdy ten sam token jest w obu pulach, i ostrzega, gdy `NEXUS_WORKER_CONCURRENCY` środowiska przekracza
 liczbę jego kont (produkcja 3, przedsionek 1 — liczba kont przedsionka to parametr jego konfiguracji). Proces CLI startuje w osobnej przestrzeni montowań (`bwrap`):
 widzi przestrzeń użytkownika i łańcuch narzędzi serwera, nie widzi kodu Nexusa ani
@@ -131,28 +131,28 @@ i procesu roboczego, czyli samego agenta. Podgląd przed wypuszczeniem stoi pod
 proces roboczy** — bez niego przedsionek przyjmowałby zlecenia, których nikt nie wykonuje).
 
 ```bash
-deploy/wydania/zbuduj.sh              # bramka + artefakt w aplikacja/wersje/<znacznik>
-deploy/wydania/wypchnij.sh przedsionek  # podgląd: https://test.danaco-nexus.pl
-deploy/wydania/wypchnij.sh produkcja    # promocja tego, co stoi w przedsionku
-deploy/wydania/cofnij.sh              # powrót do poprzedniego sprawnego wydania
-deploy/wydania/wersje.sh              # co gdzie stoi
-deploy/wydania/sprzataj.sh            # podgląd starych wydań; usuwa dopiero --wykonaj
+W=/danaco-projects/danaco-nexus-1.0/repozytorium/wydania   # wspólne skrypty wydań aplikacji Nexus 1.0
+$W/zbuduj.sh nexus                 # kopia z origin/main, bramka + artefakt w nexus/wersje/<znacznik>
+sudo $W/wypchnij.sh nexus przedsionek   # test end-to-end: https://test.danaco-nexus.pl
+sudo $W/wypchnij.sh nexus produkcja     # po teście od razu na produkcję; potem subtree do repozytorium głównego
+sudo $W/cofnij.sh nexus [N]        # produkcja na punkt przywracania przywracanie/N
+$W/wersje.sh nexus                 # co gdzie stoi
+$W/sprzataj.sh nexus               # podgląd starych wersji; usuwa dopiero --wykonaj
 ```
 
 Bramka sprawdza zależności (dryf `node_modules`, blokada Pythona i jej podatności), sekrety
 (`gitleaks`), `ruff`, martwy kod (`vulture`), `pytest`, testy interfejsu, pulpitu i rozszerzenia,
 komentarze z historią i programy narzędzi, potem buduje interfejs i porównuje odcisk źródeł.
-Pełna lista kroków w kolejności `zbuduj.sh`, z tym, co każdy robi przy błędzie i przy
+Pełna lista kroków (haki `deploy/wydania/aplikacja.sh`), z tym, co każdy robi przy błędzie i przy
 `--bez-bramki`, jest w tabeli „Kroki budowy” w [`deploy/wydania/README.md`](deploy/wydania/README.md)
 (zgodność tabeli ze skryptem sprawdza `backend/tests/test_wydania.py`). Odcisk źródeł porównuje
 sumę kontrolną plików źródłowych ze stanem sprzed biegu: bramka liczy kilkanaście minut i czyta
 drzewo robocze w kilku momentach, więc bez tego wydanie potrafiło powstać z kodu, którego testy
 nie widziały. Każde wydanie niesie też katalog `zrodla/` — źródła klientów, z których powstało.
 
-Na serwerze skrypty wydań dostają `NEXUS_APLIKACJA_DIR=/danaco/nexus/aplikacja`: niezmienne
-wersje z własnym `.venv` w `wersje/<znacznik>`, dowiązania `przedsionek/wersja`,
-`produkcja/biezaca` i `produkcja/poprzednie/1…5`, a `cofnij.sh N` wraca do `poprzednie/N`.
-Bez parametru pracują w katalogu `wydania/` repozytorium — tylko do prób poza serwerem.
+Układ aplikacji (`wydania/nexus.conf`): niezmienne wersje z własnym `.venv` w `nexus/wersje/<znacznik>`,
+dowiązania `przedsionek/wersja`, `produkcja/biezaca`, punkty przywracania `przywracanie/1…20`
+i `przywracanie/bazowa`; `cofnij.sh nexus N` wraca do `przywracanie/N`.
 
 Szczegóły, w tym cofanie i hasło do przedsionka: [`deploy/wydania/README.md`](deploy/wydania/README.md).
 
@@ -187,7 +187,7 @@ w aplikacji. Nowe narzędzie bez dziedziny i polskiej nazwy zatrzymuje budowę.
 | `view_pages` | Podgląd stron PDF/DOCX/XLSX/PPTX i obrazów dla modelu | PyMuPDF, LibreOffice |
 | `extract_text` | Tekst z PDF i dokumentów biurowych | PyMuPDF, Apache Tika |
 | `server_programs` | Szczegóły programu serwera: do czego służy, kiedy go używać, przykład wywołania | katalog `/danaco/programy/katalog` |
-| `program_instrukcja` | Pełna instrukcja programu (skill: `SKILL.md`, na żądanie plik z `references/`), dociągana dopiero przed użyciem programu; tylko pliki .md z katalogu skilla, do 40 tys. znaków na odpowiedź | `/danaco/programy/katalog/skille` (`NEXUS_SKILLE_PROGRAMOW`), mapa `indeks.json` z `deploy/serwer/indeks-skilli.py` |
+| `program_instrukcja` | Pełna instrukcja programu (skill: `SKILL.md`, na żądanie plik z `references/`), dociągana dopiero przed użyciem programu; tylko pliki .md z katalogu skilla, do 40 tys. znaków na odpowiedź | `/danaco/programy/katalog/skille` (`NEXUS_SKILLE_PROGRAMOW`), mapa `indeks.json` z `repozytorium/platforma/kontrole/indeks-skilli.py` |
 | `run_program` | Uruchomienie dowolnego programu serwera na kopiach plików z rozmowy, na szkicu strony (`strona`, zmiany wracają po zapisaniu wersji) albo na projekcie modułu Kod (`projekt`, tylko do odczytu); pliki źródłowe pisze model, nowe pliki wracają jako wyniki | bwrap, pośrednik sieci, `xvfb-run` dla programów okienkowych |
 | `check_grammar` | Pisownia, gramatyka, interpunkcja, styl | LanguageTool (usługa serwera) |
 | `cloud_browse`, `cloud_import`, `cloud_save` | Pliki w chmurze osobistej: przeglądanie, pobieranie, zapis wyników | Nextcloud (WebDAV) |
@@ -254,10 +254,10 @@ wydanie przez bramkę (tylko na świeżej maszynie) i uruchamia usługi:
 | `danaco-nexus-chmura` | chmura osobista Nextcloud (127.0.0.1:8940) |
 | `danaco-nexus-chmura-cron.timer` | zadania w tle Nextcloud co 5 minut |
 | `danaco-nexus-kontrola.timer` | `doctor --cykliczny` dwa razy dziennie, 06:00 i 18:00 czasu polskiego |
-| `danaco-powiadom@` | e-mail o upadku każdej usługi Nexusa (`OnFailure=`, `deploy/serwer/POWIADOMIENIA.md`) |
+| `danaco-powiadom@` | e-mail o upadku każdej usługi Nexusa (`OnFailure=`, `repozytorium/platforma/kontrole/POWIADOMIENIA.md`) |
 | `danaco-nexus-valkey` | Redis (Valkey): zdarzenia zadań Nexusa, pamięć podręczna i blokady chmury |
-| `danaco-nexus-valkey-przedsionek` | osobny Valkey przedsionka — po oddzieleniu przedsionka (`deploy/serwer/ODDZIELENIE-PRZEDSIONKA.md`) |
-| `danaco-nexus.target` | usługi Nexusa razem (lista kontrolna po starcie: `deploy/serwer/ZIMNY-START.md`) |
+| `danaco-nexus-valkey-przedsionek` | osobny Valkey przedsionka — po oddzieleniu przedsionka (`repozytorium/platforma/kontrole/ODDZIELENIE-PRZEDSIONKA.md`) |
+| `danaco-nexus.target` | usługi Nexusa razem (lista kontrolna po starcie: `repozytorium/platforma/kontrole/ZIMNY-START.md`) |
 
 Usługi działają jako `danaco-nexus` z zabezpieczeniami systemd (`ProtectSystem=strict`,
 `ProtectHome`, `NoNewPrivileges`, zapis tylko do danych, logów i danych kont etapu). Szablony API,
@@ -274,16 +274,16 @@ serwera i pamięć podręczną `NEXUS_PROGRAMY` i `NEXUS_PAMIEC`. Skrypt:
 - nie zakłada plików zmiennych ani kluczy w `konfiguracja/` — administrator zakłada je według
   `.env.example` (wspólny `nexus.env`) i `deploy/wydania/{produkcja,przedsionek}.env.example`;
 - katalogi danych zakłada i sprawdza z konta usług;
-- jednostki systemd bierze z `deploy/systemd/renderuj.py` i kopiuje do `/etc/systemd/system`
+- jednostki systemd bierze z `repozytorium/platforma/jednostki/renderuj.py` i kopiuje do `/etc/systemd/system`
   (`install -m 0644`) — przełączenie gałęzi w repozytorium nie zmienia jednostek produkcji;
 - kończy się kodem 1, gdy `doctor` zgłosi czerwoną kontrolę spoza
   `NEXUS_CZERWONE_Z_ZALOZENIA` (domyślnie „kopia zapasowa”) albo nie dojdzie
   do końca listy.
 
-Jednostki mają szablony w `deploy/systemd/szablony/` (wartości serwera:
-`deploy/serwer/wartosci-ns341156.env`), a pliki usług pomocniczych — `pg_hba.conf`,
+Jednostki mają szablony w `repozytorium/platforma/jednostki/szablony/` (wartości serwera:
+`repozytorium/platforma/kontrole/wartosci-ns341156.env`), a pliki usług pomocniczych — `pg_hba.conf`,
 `valkey.conf`, `qdrant/config.yaml`, `chmura/Caddyfile`, `chmura/php` — szablony `*.szablon`
-(dla `chmura/php` katalog `chmura/php.szablon/`), renderowane przez `deploy/serwer/renderuj.py`
+(dla `chmura/php` katalog `chmura/php.szablon/`), renderowane przez `repozytorium/platforma/kontrole/renderuj.py`
 z tego samego pliku wartości serwera. Repozytorium nie trzyma gotowych jednostek ani plików usług.
 
 Kroki administratora po instalacji (skrypty bez parametrów biorą konto i ścieżki produkcji):
@@ -311,8 +311,8 @@ Mechanizm kopii zapasowej aplikacji (skrypt, jednostki, kopia bazowa z archiwum 
 właściciel. Serwer nie ma kopii bazy ani danych kont; diagnostyka zgłasza to ostrzeżeniem
 „kopia zapasowa”.
 
-Sprawdzenie po restarcie serwera: [`deploy/serwer/ZIMNY-START.md`](deploy/serwer/ZIMNY-START.md)
-(`sudo deploy/serwer/po-starcie.sh`). Wymiana sekretów: [`deploy/serwer/ROTACJA-SEKRETOW.md`](deploy/serwer/ROTACJA-SEKRETOW.md).
+Sprawdzenie po restarcie serwera: `repozytorium/platforma/kontrole/ZIMNY-START.md`
+(`sudo repozytorium/platforma/kontrole/po-starcie.sh`). Wymiana sekretów: `repozytorium/platforma/kontrole/ROTACJA-SEKRETOW.md`.
 
 Polecenie `doctor` sprawdza bazę i rolę, którą aplikacja się łączy, kolejkę zadań (czy ktokolwiek
 ją odbiera), katalog danych i ścieżki etapu (przedsionek nie wskazuje plików produkcji), pliki
@@ -325,18 +325,19 @@ wykonuje tylko lekkie kontrole (timer `danaco-nexus-kontrola`), `--online` — d
 krótkie zapytanie przez CLI. Kontrola, która zawiedzie, jest jednym wynikiem z wielu —
 diagnostyka zawsze dochodzi do końca listy.
 
-Publikacja pod domeną: rekordy DNS w strefach OVH ustawia `deploy/dns/ustaw-dns.py`
-z plików `deploy/dns/<strefa>.json` (`danaco-nexus.pl` i `nexus.mail.pl`). Bez parametrów
+Publikacja pod domeną: rekordy DNS w strefach OVH ustawia `repozytorium/platforma/domeny/ustaw-dns.py`
+z plików `repozytorium/platforma/domeny/<strefa>.json` (`danaco-nexus.pl` i `nexus.mail.pl`). Bez parametrów
 wyrównuje rekordy witryny `danaco-nexus.pl` (`@`, `www`, `api`, `cloud`, `test`) do adresu
 ns341156 (5.39.69.152, bez AAAA); `--sprawdz` tylko pokazuje różnice, `--ipv4`, `--ipv6` i `--ttl` ustawiają
 adresy i TTL, `--tylko-ttl N` zmienia sam TTL, `--etap` bierze zamiast rekordów witryny
 rekordy poczty do podanego etapu, a `--ptr` ustawia rekord odwrotny (pełna lista:
-`deploy/dns/ustaw-dns.py --help`). Witrynę Caddy hosta opisuje
-`deploy/caddy/danaco-nexus.caddy`:
+`repozytorium/platforma/domeny/ustaw-dns.py --help`). Witrynę Caddy hosta opisuje
+`repozytorium/platforma/caddy/danaco-nexus.caddy`:
 
 ```bash
-deploy/dns/ustaw-dns.py
-cp deploy/caddy/danaco-nexus.caddy /etc/caddy/witryny/danaco-nexus.caddy
+P=/danaco-projects/danaco-nexus-1.0/repozytorium/platforma
+$P/domeny/ustaw-dns.py
+cp $P/caddy/danaco-nexus.caddy /etc/caddy/witryny/danaco-nexus.caddy
 /danaco/uslugi/caddy/caddy validate --config /etc/caddy/Caddyfile
 sudo systemctl reload danaco-caddy
 ```
@@ -558,7 +559,7 @@ Dokumentacja techniczna poza warstwą projektową:
   API nie jest przekazywany do procesu CLI,
 - token OAuth leży w profilu projektu z prawami `600` (właściciel `danaco-nexus`),
 - procesy konta usług nie czytają nawzajem swojej pamięci: `kernel.yama.ptrace_scope = 1`
-  (`deploy/serwer/sysctl-danaco-nexus.conf`, kontrola doctor „ptrace”),
+  (`repozytorium/platforma/kontrole/sysctl-danaco-nexus.conf`, kontrola doctor „ptrace”),
 - API i usługi pomocnicze nasłuchują wyłącznie na pętli zwrotnej hosta; PostgreSQL
   tylko na gnieździe uniksowym z uwierzytelnianiem peer. Przygotowane i czekające na zastosowanie
   na serwerze (29.09.2026): aplikacja rolą bez uprawnień superużytkownika

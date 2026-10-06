@@ -19,7 +19,7 @@ PostgreSQL (5433), poza tym rozdzielone: kod, dane, konfiguracja, baza, sekrety 
 
 Ścieżki względne liczą się od `/danaco/nexus/aplikacja`. Obie instancje działają na koncie usług przedsionka
 i produkcji (`PRZEDSIONEK_UZYTKOWNIK`, dziś `danaco-nexus`); po oddzieleniu przedsionka
-(`deploy/serwer/ODDZIELENIE-PRZEDSIONKA.md`) chmura testowa przechodzi na jego konto razem z resztą.
+(`repozytorium/platforma/kontrole/ODDZIELENIE-PRZEDSIONKA.md`) chmura testowa przechodzi na jego konto razem z resztą.
 
 ## Pliki
 
@@ -33,7 +33,7 @@ i produkcji (`PRZEDSIONEK_UZYTKOWNIK`, dziś `danaco-nexus`); po oddzieleniu prz
 | `przedsionek.sh` | zakłada i utrzymuje chmurę testową przedsionka |
 | `sprawdz-sso-sekret.sh` | test: bez poprawnego sekretu `X-Nexus-User` nikogo nie loguje |
 
-Wartości produkcji (`CHMURA_DANE`, `CHMURA_PORT=8940`) leżą w `deploy/serwer/wartosci-ns341156.env` i dają pliki
+Wartości produkcji (`CHMURA_DANE`, `CHMURA_PORT=8940`) leżą w `repozytorium/platforma/kontrole/wartosci-ns341156.env` i dają pliki
 identyczne co do bajtu z dotychczasowymi. `przedsionek.sh` renderuje te same szablony z podmienionymi
 `CHMURA_DANE=$PRZEDSIONEK_DANE` i `CHMURA_PORT=$PRZEDSIONEK_CHMURA_PORT` (drugi plik `-w` renderera).
 
@@ -56,7 +56,7 @@ Rola i baza pochodzą wyłącznie z parametru: skrypt uruchomiony dla drugiej in
 ## Chmura przedsionka pod ścieżką
 
 Adres `https://test.danaco-nexus.pl/chmura/` nie wymaga zmian DNS ani certyfikatu. Caddy hosta (blok `test.`
-w `deploy/caddy/danaco-nexus.caddy`) zdejmuje prefiks `/chmura` i łączy się z FrankenPHP **z adresu
+w `repozytorium/platforma/caddy/danaco-nexus.caddy`) zdejmuje prefiks `/chmura` i łączy się z FrankenPHP **z adresu
 127.0.0.2** (`transport http { local_address 127.0.0.2 }`). Nextcloud dokleja `/chmura` do adresów
 (`overwritewebroot`) tylko połączeniom z tego adresu (`overwritecondaddr ^127\.0\.0\.2$`). Nexus przedsionka
 łączy się wprost z `127.0.0.1:8945` i dostaje odnośniki WebDAV bez prefiksu — inaczej

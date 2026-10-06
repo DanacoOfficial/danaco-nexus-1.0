@@ -24,13 +24,14 @@ from types import ModuleType
 
 import pytest
 
+from nexus.config import KATALOG_PLATFORMY
 from nexus.sciezki_programow import sciezka_programu
 
 KORZEN = Path(__file__).resolve().parents[2]
 DEPLOY = KORZEN / "deploy"
-RENDERER = DEPLOY / "serwer" / "renderuj.py"
+RENDERER = KATALOG_PLATFORMY / "kontrole" / "renderuj.py"
 #: Katalog plików wartości serwera (``wartosci-<serwer>.env``, wspólnych z jednostkami systemd).
-WARTOSCI = DEPLOY / "serwer"
+WARTOSCI = KATALOG_PLATFORMY / "kontrole"
 OCC = DEPLOY / "chmura" / "occ.sh"
 FRANKENPHP = sciezka_programu("frankenphp", "frankenphp")
 #: Szablon → plik w ``konfiguracja/`` produkcji, który czyta usługa (względem deploy/ i konfiguracja/).
@@ -300,7 +301,8 @@ def _zainstaluj_konfiguracje(konfiguracja: Path) -> subprocess.CompletedProcess[
         "set -euo pipefail\n"
         f"eval \"$(sed -n '/^zainstaluj_konfiguracje_uslug() {{/,/^}}/p' {INSTALACJA})\"\n"
         f"{ATRAPA_SUDO_INSTALACJI}"
-        f"PROJEKT={KORZEN} PYTHON={sys.executable} USLUGA_UZYTKOWNIK=konto GRUPA_USLUG=grupa"
+        f"PROJEKT={KORZEN} PLATFORMA={KATALOG_PLATFORMY} PYTHON={sys.executable}"
+        " USLUGA_UZYTKOWNIK=konto GRUPA_USLUG=grupa"
         f" WARTOSCI_USLUG={WARTOSCI / 'wartosci-ns341156.env'} KONFIGURACJA_USLUG={konfiguracja}\n"
         "ZMIENIONE_USLUGI=()\n"
         "zainstaluj_konfiguracje_uslug\n"
@@ -475,15 +477,15 @@ def test_instalacja_przekazuje_skryptom_chmury_i_cli_komplet_parametrow(uzytkown
 
 
 def test_instalacja_buduje_wydanie_z_katalogiem_aplikacji_i_path_uslug() -> None:
-    """Bramka pierwszego wydania buduje wersję w aplikacja/wersje i sprawdza programy PATH usług."""
+    """Pierwsze wydanie instalacji idzie wspólnymi skryptami wydań z PATH usług dla bramki."""
     tekst = INSTALACJA.read_text(encoding="utf-8")
-    assert re.search(
-        r'NEXUS_APLIKACJA_DIR="\$APLIKACJA" NEXUS_PATH_USLUGI="\$PATH_USLUGI" deploy/wydania/zbuduj\.sh',
-        tekst,
-    ), "instalacja woła zbuduj.sh bez NEXUS_APLIKACJA_DIR i NEXUS_PATH_USLUGI"
+    assert re.search(r'NEXUS_PATH_USLUGI="\$PATH_USLUGI" "\$WYDANIA/zbuduj\.sh" nexus', tekst), (
+        "instalacja woła zbuduj.sh bez NEXUS_PATH_USLUGI"
+    )
     assert re.search(r'\[ ! -d "\$APLIKACJA/wersje/\$ZNACZNIK" \]', tekst)
-    zbuduj = (DEPLOY / "wydania" / "zbuduj.sh").read_text(encoding="utf-8")
-    assert "NEXUS_APLIKACJA_DIR" in zbuduj and "NEXUS_PATH_USLUGI" in zbuduj
+    assert '"$WYDANIA/wypchnij.sh" nexus produkcja "$ZNACZNIK"' in tekst
+    haki = (DEPLOY / "wydania" / "aplikacja.sh").read_text(encoding="utf-8")
+    assert "NEXUS_PATH_USLUGI" in haki
 
 
 def _wartosci_domyslne(skrypt: Path, od: str, do: str, nazwy: list[str]) -> dict[str, str]:

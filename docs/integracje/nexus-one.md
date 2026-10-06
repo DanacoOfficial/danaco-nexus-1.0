@@ -514,8 +514,8 @@ procedura musi obejmować wszystkie bazy klastra (`pg_dumpall` albo pętla po `p
 
 ## 8. Caddy
 
-Plik `deploy/caddy/danaco-nexus.caddy` — od 1.10.2026 zgodny co do bajtu z `/etc/caddy/witryny/danaco-nexus.caddy`
-(procedura zmian: `deploy/caddy/README.md`):
+Plik `repozytorium/platforma/caddy/danaco-nexus.caddy` — od 1.10.2026 zgodny co do bajtu z `/etc/caddy/witryny/danaco-nexus.caddy`
+(procedura zmian: `repozytorium/platforma/caddy/README.md`):
 
 - domena główna: `/.well-known/openid-configuration`, `/.well-known/jwks.json` i `/oauth/*` kierowane do API
   (127.0.0.1:8930), `/oauth/*` z `X-Robots-Tag: noindex`;

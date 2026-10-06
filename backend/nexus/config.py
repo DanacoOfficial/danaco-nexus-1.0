@@ -8,6 +8,7 @@ Agent działa przez Claude Code CLI z własnym profilem projektu
 from __future__ import annotations
 
 import logging
+import os
 import re
 from collections.abc import Callable
 from functools import lru_cache
@@ -24,6 +25,12 @@ logger = logging.getLogger(__name__)
 #: Produkcja na serwerze (układ ``/danaco/nexus/aplikacja``): ``biezaca`` to dowiązanie do wersji,
 #: na której stoi. Wartość domyślna skryptu occ — chmura jest jedna, produkcyjna.
 KATALOG_PRODUKCJI = Path("/danaco/nexus/aplikacja/produkcja")
+#: Platforma serwera Nexus 1.0 w repozytorium głównym: szablony jednostek systemd (``jednostki/``),
+#: pliki wartości serwera i skrypty serwera (``kontrole/``), brama (``caddy/``), DNS (``domeny/``).
+#: Kod wersji jej nie niesie — wdraża się ją osobno; ``NEXUS_PLATFORMA_DIR`` wskazuje inną.
+KATALOG_PLATFORMY = Path(
+    os.environ.get("NEXUS_PLATFORMA_DIR") or "/danaco-projects/danaco-nexus-1.0/repozytorium/platforma"
+)
 
 
 def _w_konfiguracji(nazwa: str) -> Callable[[dict[str, Any]], Path]:
@@ -114,8 +121,8 @@ class Settings(BaseSettings):
     # w produkcja.env. Przedsionek dzieli z produkcją bazę, więc bez tego ta sama praca szłaby
     # dwa razy, z dwóch wersji kodu. Domyślnie wyłączone: brak wpisu to brak pętli.
     petle_produkcyjne: bool = False
-    # Serwer, którego plik wartości (``deploy/serwer/wartosci-<serwer>.env``) czytają kontrole —
-    # ta sama nazwa co NEXUS_SERWER w ``deploy/instalacja.sh``.
+    # Serwer, którego plik wartości (``platforma/kontrole/wartosci-<serwer>.env`` repozytorium
+    # głównego) czytają kontrole — ta sama nazwa co NEXUS_SERWER w ``deploy/instalacja.sh``.
     serwer: str = "ns341156"
     # Ile dni zostają dzienniki serwera MCP narzędzi (pliki dobowe ``mcp-RRRR-MM-DD.log``);
     # okres przechowywania dzienników aplikacji rozstrzyga D18 (propozycja: 30 dni jak brama).

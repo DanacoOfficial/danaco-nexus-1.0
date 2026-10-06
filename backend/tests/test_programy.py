@@ -300,7 +300,7 @@ def test_piaskownica_nie_widzi_kodu_sekretow_ani_sieci(harness: ToolHarness) -> 
     skrypt = (
         f"test -e {REPO}/backend/nexus/config.py && echo WIDZE-KOD; "
         f"test -e {REPO}/.env && echo WIDZE-ENV; "
-        f"test -e {REPO}/deploy/wydania/zbuduj.sh && echo WIDZE-WDROZENIE; "
+        f"test -e {REPO}/deploy/wydania/aplikacja.sh && echo WIDZE-WDROZENIE; "
         "(exec 3<>/dev/tcp/1.1.1.1/443) 2>/dev/null && echo MAM-SIEC; "
         "env | grep -q '^NEXUS_' && echo WIDZE-KONFIGURACJE; "
         "echo koniec"

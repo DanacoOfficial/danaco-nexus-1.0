@@ -4,7 +4,7 @@
 #
 #   sudo deploy/poczta/instaluj.sh --sprawdz   plan działań, niczego nie zmienia
 #   sudo deploy/poczta/instaluj.sh             instalacja (powtarzalna: zmienia tylko różnice)
-#   sudo deploy/poczta/instaluj.sh --caddy     także witryny Caddy poczty (deploy/caddy/poczta.caddy)
+#   sudo deploy/poczta/instaluj.sh --caddy     także witryny Caddy poczty (platforma/caddy/poczta.caddy)
 #
 # Kroki:
 #  1. Stalwart (serwer) i stalwart-cli w przypiętych wersjach, pobrane z wydań GitHub i sprawdzone
@@ -27,7 +27,7 @@
 #     kasuje). Samej poczty skrypt nie uruchamia — robi to deploy/poczta/zastosuj.sh
 #     po wczytaniu konfiguracji.
 #  4. Pliki statyczne deploy/poczta/www/<katalog>/ → /var/www/<katalog>/ (czyta je Caddy).
-#  5. Z --caddy: deploy/caddy/poczta.caddy → /etc/caddy/witryny/ i przeładowanie Caddy (przy
+#  5. Z --caddy: platforma/caddy/poczta.caddy → /etc/caddy/witryny/ i przeładowanie Caddy (przy
 #     błędzie przywraca poprzedni plik). Witryny mta-sts. i autoconfig. dostają certyfikat dopiero
 #     po rekordach A z W5 — do tego czasu Caddy ponawia próby.
 #
@@ -36,6 +36,8 @@
 set -euo pipefail
 
 PROJEKT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+# Brama poczty (poczta.caddy) leży w platformie repozytorium głównego obok katalogu aplikacji.
+PLATFORMA="${NEXUS_PLATFORMA_DIR:-$(cd "$PROJEKT/../.." && pwd)/repozytorium/platforma}"
 TU=$PROJEKT/deploy/poczta
 ZNACZNIK="$(date -u +%Y%m%dT%H%M%SZ)"
 
@@ -309,19 +311,19 @@ info "pliki statyczne sprawdzone"
 krok "5. Witryny Caddy poczty"
 if ((! CADDY)); then
 	info "pominięte (bez --caddy)"
-elif cmp -s "$PROJEKT/deploy/caddy/poczta.caddy" "$WITRYNY/poczta.caddy"; then
+elif cmp -s "$PLATFORMA/caddy/poczta.caddy" "$WITRYNY/poczta.caddy"; then
 	info "$WITRYNY/poczta.caddy aktualny"
 else
-	"$CADDY_BIN" adapt --config "$PROJEKT/deploy/caddy/poczta.caddy" --adapter caddyfile >/dev/null ||
-		blad "deploy/caddy/poczta.caddy nie przechodzi caddy adapt"
+	"$CADDY_BIN" adapt --config "$PLATFORMA/caddy/poczta.caddy" --adapter caddyfile >/dev/null ||
+		blad "platforma/caddy/poczta.caddy nie przechodzi caddy adapt"
 	if ((SPRAWDZ)); then
 		info "ZROBIŁBYM: poczta.caddy → $WITRYNY/ i systemctl reload $USLUGA_CADDY"
 		if [[ -f $WITRYNY/poczta.caddy ]]; then
-			diff -u "$WITRYNY/poczta.caddy" "$PROJEKT/deploy/caddy/poczta.caddy" | sed 's/^/   /' || true
+			diff -u "$WITRYNY/poczta.caddy" "$PLATFORMA/caddy/poczta.caddy" | sed 's/^/   /' || true
 		fi
 	else
 		[[ -f $WITRYNY/poczta.caddy ]] && cp -p "$WITRYNY/poczta.caddy" "$TMP/poczta.caddy.poprzedni"
-		install -D -m 0644 "$PROJEKT/deploy/caddy/poczta.caddy" "$WITRYNY/poczta.caddy"
+		install -D -m 0644 "$PLATFORMA/caddy/poczta.caddy" "$WITRYNY/poczta.caddy"
 		if systemd reload "$USLUGA_CADDY"; then
 			info "Caddy przeładowany z nowym poczta.caddy"
 		else
