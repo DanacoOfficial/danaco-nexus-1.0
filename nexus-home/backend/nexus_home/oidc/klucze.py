@@ -105,7 +105,7 @@ class MagazynKluczy:
         """Najnowszy klucz; bez żadnego zakłada pierwszy (pod blokadą pliku — kilka procesów API).
 
         Usługa na serwerze ma katalog konfiguracji tylko do odczytu (``ProtectSystem=strict``),
-        więc tam pierwszy klucz zakłada ``nexus-cli oidc-klucze pokaz``; tu zostaje ``BrakKlucza``.
+        więc tam pierwszy klucz zakłada ``nexus-home-cli oidc-klucze pokaz``; tu zostaje ``BrakKlucza``.
         """
         klucze = self.wszystkie()
         if klucze:
@@ -136,6 +136,35 @@ class MagazynKluczy:
         self._stan = None
         return usuniete
 
+    def przyjmij(self, zrodlo: Path) -> list[str]:
+        """Kopiuje klucze ``<kid>.pem`` z katalogu ``zrodlo`` (np. Nexusa); zwraca ``kid`` nowych.
+
+        Klucz o istniejącym ``kid`` i innej treści to ``ValueError`` — nic nie jest nadpisywane.
+        """
+        nowe: list[tuple[str, bytes]] = []
+        for plik in sorted(zrodlo.glob("*.pem")):
+            if not _KID.match(plik.stem):
+                continue
+            pem = plik.read_bytes()
+            prywatny = serialization.load_pem_private_key(pem, password=None)
+            if not isinstance(prywatny, ec.EllipticCurvePrivateKey) or not isinstance(
+                prywatny.curve, ec.SECP256R1
+            ):
+                raise ValueError(f"Klucz {plik.stem} nie jest kluczem ES256 (P-256).")
+            nowe.append((plik.stem, pem))
+        przyjete: list[str] = []
+        with self._blokada_pliku():
+            for kid, pem in nowe:
+                cel = self.katalog / f"{kid}.pem"
+                if cel.exists():
+                    if cel.read_bytes() != pem:
+                        raise ValueError(f"Klucz {kid} istnieje w {self.katalog} z inną treścią.")
+                    continue
+                self._zapisz(kid, pem)
+                przyjete.append(kid)
+        self._stan = None
+        return przyjete
+
     def _blokada_pliku(self) -> _BlokadaPliku:
         self.katalog.mkdir(mode=0o700, parents=True, exist_ok=True)
         return _BlokadaPliku(self.katalog / ".blokada")
@@ -150,12 +179,15 @@ class MagazynKluczy:
         pem = ec.generate_private_key(ec.SECP256R1()).private_bytes(
             serialization.Encoding.PEM, serialization.PrivateFormat.PKCS8, serialization.NoEncryption()
         )
+        self._zapisz(kid, pem)
+        return kid
+
+    def _zapisz(self, kid: str, pem: bytes) -> None:
         tymczasowy = self.katalog / f".{kid}.tmp"
         deskryptor = os.open(tymczasowy, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
         with os.fdopen(deskryptor, "wb") as plik:
             plik.write(pem)
         tymczasowy.rename(self.katalog / f"{kid}.pem")
-        return kid
 
 
 class _BlokadaPliku:

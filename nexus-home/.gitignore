@@ -17,3 +17,6 @@ node_modules
 # Dane uruchomieniowe
 dane/
 logs/
+
+# Robocze drzewa git innych gałęzi (worktree agenta strony)
+.tmp/

@@ -17,12 +17,12 @@ from typing import Any
 import jwt
 from fastapi import HTTPException, Request, status
 
-from nexus.config import Settings
-from nexus.db import Database, utcnow
-from nexus.models.oidc import OidcRodzina
-from nexus.oidc.klienci import AUD_API, ZASOBY
-from nexus.oidc.klucze import ALGORYTM, magazyn
-from nexus.oidc.serwis import konto_aktywne
+from nexus_home.config import Settings
+from nexus_home.db import Database, utcnow
+from nexus_home.models.oidc import OidcRodzina
+from nexus_home.oidc.klienci import AUD_API, ZASOBY
+from nexus_home.oidc.klucze import ALGORYTM, magazyn
+from nexus_home.oidc.serwis import konto_aktywne
 
 TTL_DOSTEPU = timedelta(minutes=15)
 TTL_ID = timedelta(minutes=15)

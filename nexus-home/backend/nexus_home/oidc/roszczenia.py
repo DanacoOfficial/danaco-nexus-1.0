@@ -3,6 +3,8 @@
 Decyzja właściciela: aplikacja Nexus One jest dla pełnoprawnych użytkowników
 z opłaconym planem. Okres próbny planu i konto próbne (gość) mają ``nexus_active=false`` —
 próbne korzystanie jest wyłącznie w przeglądarce na stronie Nexusa.
+
+Plan członka grupy (subskrypcja grupy) dochodzi razem z modułem grup i płatności.
 """
 
 from __future__ import annotations
@@ -13,16 +15,14 @@ from typing import Any
 
 from sqlalchemy import select
 
-from nexus.db import ADMIN_OWNER, Database, Setting
-from nexus.models.portal import PortalUser
-from nexus.platnosci.grupy import subskrypcja_grupy
-from nexus.platnosci.model import STATUS_AKTYWNA, STATUS_ZALEGLA, Subskrypcja
+from nexus_home.db import Database
+from nexus_home.models.konta import PortalUser
+from nexus_home.platnosci.model import STATUS_AKTYWNA, STATUS_ZALEGLA, Subskrypcja
 
 PLANY_UPRAWNIAJACE = frozenset({"osobisty", "pro", "zespol", "bez_limitu"})
 # Zaległa płatność to okres łaski Stripe — plan nadal działa, jak w limitach (STATUSY_UPRAWNIAJACE).
 STATUSY_OPLACONE = frozenset({STATUS_AKTYWNA, STATUS_ZALEGLA})
 PLAN_GOSCIA = "probny"
-USERNAME_KEY = "admin_username"
 
 
 @dataclass(frozen=True)
@@ -45,17 +45,15 @@ def _oplacona(rekord: Subskrypcja | None) -> bool:
 
 
 async def plan_i_aktywnosc(database: Database, owner: uuid.UUID) -> UslugaNexus:
-    """Stan usługi Nexus konta: subskrypcja grupy (członek), potem własna; gość zawsze bez usługi."""
+    """Stan usługi Nexus konta z jego subskrypcji; gość zawsze bez usługi."""
     async with database.session() as session:
-        if owner != ADMIN_OWNER:
-            konto = await session.get(PortalUser, owner)
-            if konto is None or not konto.active or konto.plan == PLAN_GOSCIA:
-                return BRAK_USLUGI
+        konto = await session.get(PortalUser, owner)
+        if konto is None or not konto.active or konto.plan == PLAN_GOSCIA:
+            return BRAK_USLUGI
         wlasna = await session.scalar(select(Subskrypcja).where(Subskrypcja.uzytkownik == str(owner)))
-    for rekord in (await subskrypcja_grupy(database, owner), wlasna):
-        if _oplacona(rekord):
-            assert rekord is not None
-            return UslugaNexus(rekord.plan_kod.strip().lower(), True)
+    if _oplacona(wlasna):
+        assert wlasna is not None
+        return UslugaNexus(wlasna.plan_kod.strip().lower(), True)
     return BRAK_USLUGI
 
 
@@ -64,14 +62,10 @@ async def roszczenia_konta(database: Database, owner: uuid.UUID, zakresy: set[st
     usluga = await plan_i_aktywnosc(database, owner)
     wynik: dict[str, Any] = {"sub": str(owner), "nexus_plan": usluga.plan, "nexus_active": usluga.aktywna}
     async with database.session() as session:
-        if owner == ADMIN_OWNER:
-            nazwa_admina = await session.get(Setting, USERNAME_KEY)
-            email, potwierdzony, nazwa = "", False, nazwa_admina.value if nazwa_admina else "admin"
-        else:
-            konto = await session.get(PortalUser, owner)
-            email = konto.email if konto else ""
-            potwierdzony = bool(konto and konto.email_confirmed_at and konto.plan != PLAN_GOSCIA)
-            nazwa = (konto.name or konto.email) if konto else ""
+        konto = await session.get(PortalUser, owner)
+    email = konto.email if konto else ""
+    potwierdzony = bool(konto and konto.email_confirmed_at and konto.plan != PLAN_GOSCIA)
+    nazwa = (konto.name or konto.email) if konto else ""
     if "email" in zakresy and email:
         wynik |= {"email": email, "email_verified": potwierdzony}
     if "profile" in zakresy:

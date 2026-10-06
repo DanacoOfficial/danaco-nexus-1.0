@@ -1,7 +1,7 @@
-"""Tabele dostawcy OIDC (logowanie aplikacji Nexus One): kody, urządzenia, rodziny i refresh tokeny.
+"""Tabele dostawcy OIDC: kody, urządzenia, rodziny i refresh tokeny.
 
-Klienci są stałym wykazem w ``nexus/oidc/klienci.py`` (adresy przekierowań zależą od wystawcy
-etapu), a klucze podpisu leżą w plikach katalogu konfiguracji (``nexus/oidc/klucze.py``).
+Klienci są stałym wykazem w ``nexus_home/oidc/klienci.py`` (adresy przekierowań zależą od wystawcy
+etapu), a klucze podpisu leżą w plikach katalogu konfiguracji (``nexus_home/oidc/klucze.py``).
 W bazie są wyłącznie skróty kodów i tokenów.
 """
 
@@ -10,10 +10,10 @@ from __future__ import annotations
 import uuid
 from datetime import datetime
 
-from sqlalchemy import ForeignKey, Integer, String, Uuid
+from sqlalchemy import ForeignKey, String, Uuid
 from sqlalchemy.orm import Mapped, mapped_column
 
-from nexus.db import Base, UtcDateTime, utcnow
+from nexus_home.db import Base, UtcDateTime, utcnow
 
 
 class OidcKod(Base):
@@ -85,26 +85,3 @@ class OidcRefresh(Base):
     utworzony_at: Mapped[datetime] = mapped_column(UtcDateTime(), default=utcnow)
     wygasa_at: Mapped[datetime] = mapped_column(UtcDateTime(), index=True)
     uzyty_at: Mapped[datetime | None] = mapped_column(UtcDateTime(), nullable=True)
-
-
-class OidcHasloChmury(Base):
-    """Hasło aplikacji Nextcloud wydane urządzeniu Nexus One (WebDAV); samo hasło zna tylko urządzenie.
-
-    Bez kluczy obcych: wpis przeżywa usunięcie rodziny, urządzenia i konta, dopóki hasło nie zostanie
-    usunięte w Nextcloud. ``cofniecie_at`` oznacza hasło do usunięcia; po usunięciu wpis znika.
-    """
-
-    __tablename__ = "oidc_hasla_chmury"
-
-    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
-    owner_id: Mapped[uuid.UUID] = mapped_column(Uuid, index=True)
-    urzadzenie_id: Mapped[uuid.UUID] = mapped_column(Uuid, index=True)
-    rodzina_id: Mapped[uuid.UUID] = mapped_column(Uuid, index=True)
-    # Konto Nextcloud, identyfikator tokenu w Nextcloud (``user:auth-tokens:list``) i jego unikalna nazwa.
-    uid: Mapped[str] = mapped_column(String(80))
-    token_id: Mapped[int | None] = mapped_column(Integer, nullable=True)
-    nazwa: Mapped[str] = mapped_column(String(120))
-    utworzone_at: Mapped[datetime] = mapped_column(UtcDateTime(), default=utcnow)
-    cofniecie_at: Mapped[datetime | None] = mapped_column(UtcDateTime(), nullable=True, index=True)
-    proby: Mapped[int] = mapped_column(Integer, default=0)
-    ostatni_blad: Mapped[str] = mapped_column(String(300), default="")

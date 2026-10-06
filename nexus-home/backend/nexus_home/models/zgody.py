@@ -14,7 +14,7 @@ from datetime import datetime
 from sqlalchemy import ForeignKey, String, Text, Uuid
 from sqlalchemy.orm import Mapped, mapped_column
 
-from nexus.db import Base, UtcDateTime, utcnow
+from nexus_home.db import Base, UtcDateTime, utcnow
 
 #: Rodzaje zgód. „rejestracja” i „konto-probne” to akceptacja regulaminu przy zakładaniu konta;
 #: „kasa” i „natychmiastowe-wykonanie” zapisuje zakup planu (akceptacja regulaminu przed kasą

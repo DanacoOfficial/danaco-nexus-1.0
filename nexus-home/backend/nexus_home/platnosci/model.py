@@ -1,8 +1,7 @@
 """Tabele modułu płatności: plany, subskrypcje, faktury, kupony i dziennik zdarzeń Stripe.
 
-Tabele rejestrują się na ``nexus.db.Base`` przy imporcie routera modułu
-(``nexus/api/modules/platnosci.py``), czyli przed wywołaniem ``create_schema``
-w cyklu życia aplikacji – ``create_all`` zakłada je razem z pozostałymi.
+Tabele rejestrują się na ``nexus_home.db.Base`` przy imporcie modułu (``nexus_home.models.platnosci``),
+czyli przed wywołaniem ``create_schema``.
 Kwoty są zapisane w groszach (liczby całkowite), nigdy jako liczby zmiennoprzecinkowe.
 """
 
@@ -15,7 +14,7 @@ from typing import Any
 from sqlalchemy import Boolean, Integer, String, Text, Uuid
 from sqlalchemy.orm import Mapped, mapped_column
 
-from nexus.db import Base, JsonType, UtcDateTime, utcnow
+from nexus_home.db import Base, JsonType, UtcDateTime, utcnow
 
 # Stany subskrypcji w Nexusie (wartości kolumny ``status``).
 STATUS_BRAK = "brak"
@@ -30,7 +29,7 @@ STATUSY_UPRAWNIAJACE = frozenset({STATUS_PROBNA, STATUS_AKTYWNA, STATUS_ZALEGLA}
 class Plan(Base):
     """Plan sprzedażowy: nazwa, opis, ceny w groszach i limity egzekwowane przez serwer.
 
-    Zawartość tabeli pochodzi z katalogu w kodzie (``nexus.platnosci.plany``) oraz
+    Zawartość tabeli pochodzi z katalogu planów w kodzie (``nexus_home.platnosci.plany``) oraz
     z kwot podanych w zmiennych środowiskowych; klient nigdy nie ustala ceny.
     """
 

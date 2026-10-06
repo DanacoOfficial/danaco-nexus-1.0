@@ -1,8 +1,8 @@
-"""Tabele modułów (Cloud, Research, Poczta, Kod…).
+"""Tabele modułów Nexus Home.
 
-Każdy plik ``nexus/models/<moduł>.py`` definiuje modele na ``nexus.db.Base``;
-import tego pakietu rejestruje je przed ``create_all``. Kolumny dodawane do
-istniejących tabel moduł zgłasza w liście ``COLUMNS`` (jak ``nexus.db.COLUMNS``).
+Każdy plik ``nexus_home/models/<moduł>.py`` definiuje modele na ``nexus_home.db.Base``;
+import pakietu rejestruje je przed ``create_all``. Kolumny dodawane do istniejących tabel
+moduł zgłasza w liście ``COLUMNS``.
 """
 
 from __future__ import annotations
