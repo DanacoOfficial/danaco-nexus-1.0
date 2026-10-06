@@ -1,0 +1,7 @@
+# Wyjątki osv-scanner dla blokady interfejsu (bramka wydań i CI). Każdy wpis ma termin: po nim podatność
+# znów zatrzymuje budowę i trzeba ją ocenić ponownie (albo podnieść zależność, gdy pojawi się poprawka).
+
+[[IgnoredVulns]]
+id = "GHSA-rj75-hqrm-r3gf"
+ignoreUntil = 2026-12-31
+reason = "postcss-selector-parser 6.0.10 przypięty dokładnie przez @tailwindcss/typography 0.5.20 (najnowsze wydanie, 06.10.2026); wersja naprawiona 7.1.6 to inna gałąź główna. Zależność budowy: selektory parsowane są tylko z własnego CSS podczas budowy interfejsu, nigdy z danych użytkownika"
