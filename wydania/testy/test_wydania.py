@@ -1,0 +1,622 @@
+"""Wspólne skrypty wydań (wydania/*.sh) na aplikacji próbnej w katalogu tymczasowym.
+
+Aplikacja próbna ma własne repozytorium z „origin” (lokalne repozytorium bez sieci), konfigurację
+w osobnym katalogu (WYDANIA_KONFIGURACJA) i dzienniki w katalogu tymczasowym (DZIENNIKI_WYDAN).
+`systemctl`, `sudo`, `sendmail` i `bramka` zastępują atrapy, które tylko zapisują wywołanie —
+test nie może zrestartować żadnej prawdziwej usługi ani dotknąć prawdziwych etapów.
+"""
+
+from __future__ import annotations
+
+import fcntl
+import os
+import re
+import shutil
+import subprocess
+from datetime import UTC, datetime, timedelta
+from pathlib import Path
+
+import pytest
+
+SKRYPTY = Path(__file__).resolve().parents[1]
+APLIKACJA = "probna"
+
+ATRAPA_SYSTEMCTL = """\
+echo "systemctl $*" >> "$DZIENNIK_ATRAP"
+case "${1:-}" in
+  list-unit-files) echo "${!#} enabled enabled" ;;
+  is-active) [ -z "${ATRAPA_NIEAKTYWNE:-}" ] ;;
+esac
+"""
+# sudo zapisuje wywołanie; współdzielenie plików (hardlink) wykonuje naprawdę, żeby test widział
+# twarde dowiązania — niczego poza katalogiem testu nie dotyka.
+ATRAPA_SUDO = """\
+echo "sudo $*" >> "$DZIENNIK_ATRAP"
+[ "${1:-}" = -n ] && shift
+if [ "${1:-}" = hardlink ]; then exec "$@"; fi
+"""
+ATRAPA_SENDMAIL = """\
+echo "sendmail $*" >> "$DZIENNIK_ATRAP"
+cat >> "$DZIENNIK_ATRAP"
+"""
+ATRAPA_BRAMKA = """\
+echo "bramka $*" >> "$DZIENNIK_ATRAP"
+exit "${ATRAPA_BRAMKA_KOD:-0}"
+"""
+# Haki aplikacji próbnej: artefakt to pliki commita i plik od haka, kontrola etapu odmawia na
+# żądanie, test dymny pada na żądanie (ATRAPA_DYM_ZLY).
+HAKI = """\
+# shellcheck shell=bash
+artefakt_aplikacji() {
+  git archive --format=tar HEAD | tar -xf - -C "$1"
+  echo z-haka > "$1/OD-HAKA"
+}
+kontrole_etapu_aplikacji() {
+  if [ -n "${ATRAPA_ODMOWA_ETAPU:-}" ]; then mow "ODMOWA: kontrola aplikacji ($ETAP, $1)"; exit 1; fi
+  mow "kontrola aplikacji: $ETAP $1"
+}
+dym_aplikacji() {
+  if [ -n "${ATRAPA_DYM_ZLY:-}" ]; then echo "dym: aplikacja nie odpowiada"; return 1; fi
+  echo "dym: aplikacja $1 odpowiada"
+}
+"""
+
+
+def _atrapa(katalog: Path, nazwa: str, tresc: str) -> None:
+    plik = katalog / nazwa
+    plik.write_text("#!/usr/bin/env bash\n" + tresc, encoding="utf-8")
+    plik.chmod(0o755)
+
+
+def _git(katalog: Path, env: dict[str, str], *argumenty: str) -> str:
+    wynik = subprocess.run(
+        ["git", "-C", str(katalog), *argumenty],
+        capture_output=True,
+        text=True,
+        env=env,
+        check=False,
+    )
+    assert wynik.returncode == 0, (argumenty, wynik.stdout, wynik.stderr)
+    return wynik.stdout.strip()
+
+
+class Proba:
+    """Aplikacja próbna: katalogi etapów, repozytorium kodu z origin, repozytorium główne."""
+
+    def __init__(self, tmp_path: Path) -> None:
+        self.tmp = tmp_path
+        self.katalog = tmp_path / "probna"
+        self.kod = self.katalog / "kod"
+        self.wersje = self.katalog / "wersje"
+        self.biezaca = self.katalog / "produkcja" / "biezaca"
+        self.przedsionek = self.katalog / "przedsionek" / "wersja"
+        self.przywracanie = self.katalog / "przywracanie"
+        self.dzienniki = tmp_path / "dzienniki"
+        self.glowne = tmp_path / "glowne"
+        self.konfiguracja = tmp_path / "konfiguracja"
+        atrapy = tmp_path / "bin"
+        atrapy.mkdir()
+        for nazwa, tresc in (
+            ("systemctl", ATRAPA_SYSTEMCTL),
+            ("sudo", ATRAPA_SUDO),
+            ("sendmail", ATRAPA_SENDMAIL),
+            ("bramka", ATRAPA_BRAMKA),
+        ):
+            _atrapa(atrapy, nazwa, tresc)
+        env = {k: v for k, v in os.environ.items() if not k.startswith(("WYDANIA_", "GIT_", "SUDO_"))}
+        env.update(
+            PATH=f"{atrapy}:{os.environ['PATH']}",
+            DZIENNIK_ATRAP=str(tmp_path / "atrapy.log"),
+            DZIENNIKI_WYDAN=str(self.dzienniki),
+            WYDANIA_KONFIGURACJA=str(self.konfiguracja),
+            DYM_LIMIT_S="1",
+            GIT_CONFIG_NOSYSTEM="1",
+            GIT_CONFIG_GLOBAL=os.devnull,
+            GIT_AUTHOR_NAME="Test",
+            GIT_AUTHOR_EMAIL="test@example.com",
+            GIT_COMMITTER_NAME="Test",
+            GIT_COMMITTER_EMAIL="test@example.com",
+        )
+        env.pop("BRAMKA_LOCK", None)
+        env.pop("DANACO_POWIADOM_DO", None)
+        for polecenie in ("systemctl", "sudo", "sendmail", "bramka"):
+            assert shutil.which(polecenie, path=env["PATH"]) == str(atrapy / polecenie)
+        self.env = env
+        for katalog in (
+            self.wersje,
+            self.biezaca.parent,
+            self.przedsionek.parent,
+            self.konfiguracja,
+        ):
+            katalog.mkdir(parents=True)
+        self.konfiguruj()
+        self._repozytorium_kodu()
+        self._repozytorium_glowne()
+
+    def konfiguruj(self, **dodatkowe: str) -> None:
+        wiersze = {
+            "KATALOG_APLIKACJI": str(self.katalog),
+            "HAKI": "wydania-haki.sh",
+            "UTWARDZ": "0",
+            "REPOZYTORIUM_GLOWNE": str(self.glowne),
+            "JEDNOSTKI_PRZEDSIONKA": "(probna-przedsionek.service)",
+            "JEDNOSTKI_PRODUKCJI": "(probna.service probna-worker.service)",
+            "ADRES_PRODUKCJI": "https://probna.example",
+            **dodatkowe,
+        }
+        tresc = "".join(f"{klucz}={wartosc}\n" for klucz, wartosc in wiersze.items())
+        (self.konfiguracja / f"{APLIKACJA}.conf").write_text(tresc, encoding="utf-8")
+
+    def _repozytorium_kodu(self) -> None:
+        self.kod.mkdir()
+        (self.kod / "aplikacja.txt").write_text("wersja 1\n", encoding="utf-8")
+        (self.kod / "duzy.bin").write_bytes(b"x" * 4096)
+        (self.kod / "wydania-haki.sh").write_text(HAKI, encoding="utf-8")
+        (self.kod / ".gitignore").write_text(".logs/\n.tmp/\n", encoding="utf-8")
+        _git(self.kod, self.env, "init", "-q", "-b", "main")
+        _git(self.kod, self.env, "add", "-A")
+        _git(self.kod, self.env, "commit", "-q", "-m", "pierwszy")
+        self.origin = self.tmp / "origin.git"
+        subprocess.run(
+            ["git", "clone", "-q", "--bare", str(self.kod), str(self.origin)],
+            env=self.env,
+            check=True,
+        )
+        _git(self.kod, self.env, "remote", "add", "origin", str(self.origin))
+        _git(self.kod, self.env, "fetch", "-q", "origin")
+
+    def _repozytorium_glowne(self) -> None:
+        self.glowne.mkdir()
+        (self.glowne / "README.md").write_text("główne\n", encoding="utf-8")
+        _git(self.glowne, self.env, "init", "-q", "-b", "main")
+        _git(self.glowne, self.env, "add", "-A")
+        _git(self.glowne, self.env, "commit", "-q", "-m", "układ")
+        _git(
+            self.glowne,
+            self.env,
+            "subtree",
+            "add",
+            "-q",
+            f"--prefix={APLIKACJA}",
+            str(self.kod),
+            "main",
+        )
+        self.glowne_origin = self.tmp / "glowne.git"
+        subprocess.run(
+            ["git", "clone", "-q", "--bare", str(self.glowne), str(self.glowne_origin)],
+            env=self.env,
+            check=True,
+        )
+        _git(self.glowne, self.env, "remote", "add", "origin", str(self.glowne_origin))
+
+    def zatwierdz(self, tresc: str, wypchnij: bool = True) -> str:
+        (self.kod / "aplikacja.txt").write_text(tresc, encoding="utf-8")
+        _git(self.kod, self.env, "commit", "-q", "-am", tresc.strip())
+        if wypchnij:
+            _git(self.kod, self.env, "push", "-q", "origin", "main")
+        return _git(self.kod, self.env, "rev-parse", "HEAD")
+
+    def uruchom(
+        self, skrypt: str, *argumenty: str, kod: int = 0, **env: str
+    ) -> subprocess.CompletedProcess[str]:
+        wynik = subprocess.run(
+            ["bash", str(SKRYPTY / skrypt), APLIKACJA, *argumenty],
+            capture_output=True,
+            text=True,
+            env={**self.env, **env},
+            cwd=self.tmp,
+            timeout=120,
+            check=False,
+        )
+        assert wynik.returncode == kod, (skrypt, argumenty, wynik.stdout, wynik.stderr)
+        return wynik
+
+    def zbuduj(self, *argumenty: str, **env: str) -> str:
+        return self.uruchom("zbuduj.sh", *argumenty, **env).stdout.strip().splitlines()[-1]
+
+    def atrapy(self) -> str:
+        plik = self.tmp / "atrapy.log"
+        return plik.read_text(encoding="utf-8") if plik.exists() else ""
+
+    def punkty(self) -> dict[str, str]:
+        return {
+            wpis.name: Path(os.readlink(wpis)).name
+            for wpis in self.przywracanie.iterdir()
+            if not wpis.name.startswith(".")
+        }
+
+    def zrodlo(self, znacznik: str) -> dict[str, str]:
+        tekst = (self.wersje / znacznik / "WYDANIE-ZRODLO").read_text(encoding="utf-8")
+        return dict(wiersz.split("=", 1) for wiersz in tekst.splitlines())
+
+
+def _cel(dowiazanie: Path) -> str | None:
+    return Path(os.readlink(dowiazanie)).name if dowiazanie.is_symlink() else None
+
+
+@pytest.fixture
+def proba(tmp_path: Path) -> Proba:
+    return Proba(tmp_path)
+
+
+def _atrapy_wersji(proba: Proba, liczba: int) -> list[str]:
+    """Wersje bez commita (puste katalogi) — do prób układu, promocje idą trybem pilnym."""
+    znaczniki = [f"2026-01-0{nr}_1200_nr-{nr}" for nr in range(1, liczba + 1)]
+    for znacznik in znaczniki:
+        (proba.wersje / znacznik).mkdir()
+    return znaczniki
+
+
+def test_promocje_punkty_przywracania_cofniecie_i_sprzatanie(proba: Proba) -> None:
+    z = _atrapy_wersji(proba, 8)
+    for znacznik in z[:7]:
+        proba.uruchom("wypchnij.sh", "przedsionek", znacznik)
+        proba.uruchom("wypchnij.sh", "produkcja", "--pilne")
+    assert _cel(proba.biezaca) == z[6] and _cel(proba.przedsionek) == z[6]
+    assert proba.punkty() == {
+        "1": z[5],
+        "2": z[4],
+        "3": z[3],
+        "4": z[2],
+        "5": z[1],
+        "6": z[0],
+    }
+    assert os.path.isabs(os.readlink(proba.biezaca))
+    restarty = proba.atrapy()
+    assert restarty.count("systemctl restart probna.service") == 7
+    assert restarty.count("systemctl restart probna-worker.service") == 7
+    assert restarty.count("systemctl restart probna-przedsionek.service") == 7
+    assert "sudo" not in restarty
+    # Dzienniki etapów w katalogu aplikacji (DZIENNIKI_WYDAN/<aplikacja>/<etap>).
+    assert "PILNE" in (proba.dzienniki / APLIKACJA / "produkcja" / "promocje.log").read_text(encoding="utf-8")
+    assert "przedsionek:" in (proba.dzienniki / APLIKACJA / "przedsionek" / "promocje.log").read_text(
+        encoding="utf-8"
+    )
+
+    proba.uruchom("cofnij.sh", "1")
+    assert _cel(proba.biezaca) == z[5]
+    assert proba.punkty() == {"1": z[4], "2": z[3], "3": z[2], "4": z[1], "5": z[0]}
+    proba.uruchom("cofnij.sh", "2")
+    assert _cel(proba.biezaca) == z[3]
+    assert proba.punkty() == {"1": z[2], "2": z[1], "3": z[0]}
+    proba.uruchom("cofnij.sh", "4", kod=1)
+    proba.uruchom("cofnij.sh", "21", kod=2)
+    proba.uruchom("cofnij.sh", z[0], kod=2)
+    assert _cel(proba.biezaca) == z[3]
+    assert "produkcja cofnięta" in (proba.dzienniki / APLIKACJA / "produkcja" / "promocje.log").read_text(
+        encoding="utf-8"
+    )
+
+    proba.uruchom("wypchnij.sh", "produkcja", z[7], "--pilne")
+    assert _cel(proba.biezaca) == z[7]
+    assert proba.punkty() == {"1": z[3], "2": z[2], "3": z[1], "4": z[0]}
+    (proba.przywracanie / "bazowa").symlink_to(proba.wersje / z[5])
+    stan = proba.uruchom("wersje.sh").stdout
+    assert re.search(rf"produkcja: +{z[7]}", stan) and re.search(rf"przywracanie/1: +{z[3]}", stan)
+    assert f"przywracanie/bazowa: {z[5]}" in stan
+
+    podglad = proba.uruchom("sprzataj.sh", "--ile", "1").stdout
+    assert "do usunięcia" in podglad and all((proba.wersje / znacznik).is_dir() for znacznik in z)
+    proba.uruchom("sprzataj.sh", "--ile", "1", "--wykonaj")
+    assert sorted(wpis.name for wpis in proba.wersje.iterdir()) == [
+        z[0],
+        z[1],
+        z[2],
+        z[3],
+        z[5],
+        z[6],
+        z[7],
+    ]
+
+
+def test_dwadziescia_punktow_przywracania(proba: Proba) -> None:
+    z = [f"2026-02-{nr:02d}_1200_nr-{nr}" for nr in range(1, 24)]
+    for znacznik in z:
+        (proba.wersje / znacznik).mkdir()
+        proba.uruchom("wypchnij.sh", "produkcja", znacznik, "--pilne")
+    punkty = proba.punkty()
+    assert len(punkty) == 20 and punkty["1"] == z[21] and punkty["20"] == z[2]
+
+
+def test_blokada_etapow_obejmuje_oba_etapy_i_cofniecie(proba: Proba) -> None:
+    z = _atrapy_wersji(proba, 3)
+    proba.uruchom("wypchnij.sh", "przedsionek", z[0])
+    proba.uruchom("wypchnij.sh", "produkcja", "--pilne")
+    proba.uruchom("wypchnij.sh", "przedsionek", z[1])
+    with (proba.przywracanie / ".blokada").open("a") as uchwyt:
+        fcntl.flock(uchwyt, fcntl.LOCK_EX)
+        for argumenty in (
+            ("wypchnij.sh", "przedsionek", z[2]),
+            ("wypchnij.sh", "produkcja", "--pilne"),
+            ("cofnij.sh", "1"),
+        ):
+            wynik = proba.uruchom(*argumenty, kod=1, WYDANIA_CZEKAJ_S="1")
+            assert "Inna promocja albo cofnięcie" in wynik.stderr, argumenty
+    assert _cel(proba.przedsionek) == z[1] and _cel(proba.biezaca) == z[0]
+
+
+def test_budowa_z_kopii_zrodlo_manifest_i_twarde_dowiazania(proba: Proba) -> None:
+    commit = proba.zatwierdz("wersja 2\n")
+    # Drzewo główne z niezatwierdzoną zmianą nie przeszkadza: budowa idzie w kopii z origin/main.
+    (proba.kod / "aplikacja.txt").write_text("brudne drzewo\n", encoding="utf-8")
+    pierwsza = proba.zbuduj("--bez-bramki")
+    assert re.fullmatch(r"\d{4}-\d{2}-\d{2}_\d{4}_nr-1", pierwsza)
+    wersja = proba.wersje / pierwsza
+    assert (wersja / "aplikacja.txt").read_text(encoding="utf-8") == "wersja 2\n"
+    assert (wersja / "OD-HAKA").is_file() and not (wersja / ".git").exists()
+    assert proba.zrodlo(pierwsza) == {
+        "commit": commit,
+        "galaz-zrodlowa": "origin/main",
+        "galaz-zrodlowa-commit": commit,
+        "na-galezi-zrodlowej": "tak",
+        "galezie-zdalne": "origin/main",
+        "drzewo": "czyste",
+        "podglad": "nie",
+        "bramka": "pominieta",
+    }
+    assert (wersja / "WYDANIE-COMMIT").read_text(encoding="utf-8").strip() == commit
+    assert (wersja / "WYDANIE-ZMIANY").read_text(encoding="utf-8") == ""
+    sprawdzenie = subprocess.run(
+        ["sha256sum", "--strict", "-c", "MANIFEST.sha256"],
+        cwd=wersja,
+        capture_output=True,
+        check=False,
+    )
+    assert sprawdzenie.returncode == 0
+    assert (proba.dzienniki / APLIKACJA / "budowa" / f"wydanie-{pierwsza}.log").is_file()
+    assert (proba.kod / ".logs" / ".bramka.lock").exists()
+    # Kopia do budowy usunięta, drzewo główne nietknięte.
+    assert not list((proba.kod / ".tmp").glob("budowa-*"))
+    assert "budowa-" not in _git(proba.kod, proba.env, "worktree", "list")
+    assert (proba.kod / "aplikacja.txt").read_text(encoding="utf-8") == "brudne drzewo\n"
+    _git(proba.kod, proba.env, "checkout", "--", "aplikacja.txt")
+
+    proba.zatwierdz("wersja 3\n")
+    druga = proba.zbuduj("--bez-bramki")
+    assert druga.endswith("_nr-2")
+    # Plik niezmieniony to jeden i-węzeł w obu wersjach; zmieniony — osobny.
+    assert (wersja / "duzy.bin").stat().st_ino == (proba.wersje / druga / "duzy.bin").stat().st_ino
+    assert (wersja / "aplikacja.txt").stat().st_ino != (proba.wersje / druga / "aplikacja.txt").stat().st_ino
+    assert "hardlink --keep-oldest --ignore-time" not in proba.atrapy()  # bez utwardzenia — bez sudo
+
+
+def test_utwardzenie_i_dowiazania_przez_sudo(proba: Proba) -> None:
+    proba.konfiguruj(UTWARDZ="1")
+    proba.zbuduj("--bez-bramki")
+    znacznik = proba.zbuduj("--bez-bramki")
+    wywolania = proba.atrapy()
+    assert f"sudo -n chown -R root:root {proba.wersje / znacznik}.tmp" in wywolania
+    assert f"sudo -n chmod -R a-w {proba.wersje / znacznik}.tmp" in wywolania
+    assert f"sudo -n hardlink --keep-oldest --ignore-time {proba.wersje / znacznik}.tmp" in wywolania
+    # WYDANIA_UTWARDZ=0 pomija utwardzenie (próba poza serwerem).
+    proba.zbuduj("--bez-bramki", WYDANIA_UTWARDZ="0")
+    assert proba.atrapy().count("sudo -n chown") == 2
+
+
+def test_budowa_tylko_ze_stanu_zatwierdzonego(proba: Proba) -> None:
+    # Commit lokalny, którego nie ma w origin: z kopii (origin/main) powstaje stara wersja,
+    # a --kod z drzewa głównego odmawia.
+    proba.zatwierdz("wersja lokalna\n", wypchnij=False)
+    wynik = proba.uruchom("zbuduj.sh", "--bez-bramki", "--kod", str(proba.kod), kod=1)
+    assert "nie jest ani na origin/main, ani na żadnej gałęzi zdalnej" in wynik.stderr
+    (proba.kod / "aplikacja.txt").write_text("zmiana\n", encoding="utf-8")
+    wynik = proba.uruchom("zbuduj.sh", "--bez-bramki", "--kod", str(proba.kod), kod=1)
+    assert "ODMOWA: drzewo robocze ma niezatwierdzone zmiany" in wynik.stderr
+    assert not list(proba.wersje.iterdir())
+    # Podgląd przechodzi i zapisuje stan w wersji; promować go nie wolno.
+    podglad = proba.zbuduj("--bez-bramki", "--podglad", "--kod", str(proba.kod))
+    zrodlo = proba.zrodlo(podglad)
+    assert (
+        zrodlo["podglad"] == "tak"
+        and zrodlo["drzewo"] == "zmienione"
+        and zrodlo["na-galezi-zrodlowej"] == "nie"
+    )
+    assert " M aplikacja.txt" in (proba.wersje / podglad / "WYDANIE-ZMIANY").read_text(encoding="utf-8")
+    wynik = proba.uruchom("wypchnij.sh", "przedsionek", podglad, kod=1)
+    assert "to podgląd" in wynik.stderr
+
+
+def test_bramka_domyslna_i_jej_rodzaj(proba: Proba) -> None:
+    znacznik = proba.zbuduj()
+    assert proba.zrodlo(znacznik)["bramka"] == "pelna"
+    assert re.search(r"bramka /\S+/kod/\.tmp/budowa-[0-9a-f]{12} --pelna", proba.atrapy())
+    wynik = proba.uruchom("zbuduj.sh", kod=1, ATRAPA_BRAMKA_KOD="1")
+    assert "przerwano na kroku: --- bramka" in wynik.stderr
+    assert sorted(wpis.name for wpis in proba.wersje.iterdir()) == [znacznik]
+    assert not list((proba.kod / ".tmp").glob("budowa-*"))
+
+
+def test_produkcja_tylko_z_galezi_zrodlowej_z_pelna_bramka(proba: Proba) -> None:
+    proba.zatwierdz("lokalna\n", wypchnij=False)
+    lokalna = proba.zbuduj("--bez-bramki", "--kod", str(proba.kod), "--podglad")
+    # Podgląd: nigdzie. Wersja z commitem spoza origin/main i bez pełnej bramki: przedsionek tak,
+    # produkcja dopiero w trybie pilnym.
+    proba.uruchom("wypchnij.sh", "produkcja", lokalna, kod=1)
+    _git(proba.kod, proba.env, "push", "-q", "origin", "HEAD:refs/heads/inna")
+    _git(proba.kod, proba.env, "fetch", "-q", "origin")
+    spoza = proba.zbuduj("--bez-bramki", "--kod", str(proba.kod))
+    proba.uruchom("wypchnij.sh", "przedsionek", spoza)
+    wynik = proba.uruchom("wypchnij.sh", "produkcja", kod=1)
+    assert "nie jest na origin/main" in wynik.stderr
+    assert _cel(proba.biezaca) is None
+    _git(proba.kod, proba.env, "push", "-q", "origin", "HEAD:main")
+    wynik = proba.uruchom("wypchnij.sh", "produkcja", kod=1)
+    assert (
+        "jest na origin/main" in wynik.stderr
+        and "nie przeszła pełnej bramki (bramka=pominieta)" in wynik.stderr
+    )
+    pelna = proba.zbuduj()
+    proba.uruchom("wypchnij.sh", "przedsionek")
+    wynik = proba.uruchom("wypchnij.sh", "produkcja", WYDANIA_REPOZYTORIUM="0")
+    assert _cel(proba.biezaca) == pelna
+    assert (
+        "kontrola aplikacji: produkcja" in wynik.stderr
+        and "dym: aplikacja produkcja odpowiada" in wynik.stderr
+    )
+
+
+def test_manifest_i_kontrola_aplikacji_zatrzymuja_promocje(proba: Proba) -> None:
+    znacznik = proba.zbuduj()
+    wynik = proba.uruchom("wypchnij.sh", "przedsionek", kod=1, ATRAPA_ODMOWA_ETAPU="1")
+    assert "ODMOWA: kontrola aplikacji (przedsionek" in wynik.stderr and _cel(proba.przedsionek) is None
+    (proba.wersje / znacznik / "aplikacja.txt").write_text("podmienione\n", encoding="utf-8")
+    wynik = proba.uruchom("wypchnij.sh", "przedsionek", kod=1)
+    assert "różnią się od MANIFEST.sha256" in wynik.stderr and _cel(proba.przedsionek) is None
+
+
+def test_nieudany_dym_cofa_produkcje_i_powiadamia(proba: Proba) -> None:
+    pierwsza = proba.zbuduj()
+    proba.uruchom("wypchnij.sh", "przedsionek")
+    proba.uruchom("wypchnij.sh", "produkcja", WYDANIA_REPOZYTORIUM="0")
+    proba.zatwierdz("wersja zepsuta\n")
+    druga = proba.zbuduj()
+    # Przedsionek nie cofa się sam.
+    wynik = proba.uruchom("wypchnij.sh", "przedsionek", kod=1, ATRAPA_DYM_ZLY="1")
+    assert "test dymny przedsionka nie przeszedł" in wynik.stderr and _cel(proba.przedsionek) == druga
+    wynik = proba.uruchom("wypchnij.sh", "produkcja", kod=1, ATRAPA_DYM_ZLY="1", WYDANIA_REPOZYTORIUM="0")
+    assert "automatyczne cofnięcie" in wynik.stderr and "Inna promocja" not in wynik.stderr
+    assert _cel(proba.biezaca) == pierwsza
+    assert "sendmail -t" in proba.atrapy() and f"wydanie {druga} cofnięte do {pierwsza}" in proba.atrapy()
+    # Nieaktywna jednostka też jest porażką testu dymnego.
+    wynik = proba.uruchom("dym.sh", "produkcja", kod=1, ATRAPA_NIEAKTYWNE="1")
+    assert "jednostki nieaktywne" in wynik.stdout
+
+
+def test_produkcja_zaklada_tag_i_scala_do_repozytorium_glownego(proba: Proba) -> None:
+    commit = proba.zatwierdz("wersja do repozytorium\n")
+    znacznik = proba.zbuduj()
+    proba.uruchom("wypchnij.sh", "przedsionek")
+    wynik = proba.uruchom("wypchnij.sh", "produkcja")
+    assert f"wydanie-{znacznik}" in _git(proba.kod, proba.env, "tag")
+    assert (
+        f"wydanie-{znacznik}"
+        in subprocess.run(
+            ["git", "-C", str(proba.origin), "tag"],
+            capture_output=True,
+            text=True,
+            env=proba.env,
+            check=True,
+        ).stdout
+    )
+    assert (proba.glowne / APLIKACJA / "aplikacja.txt").read_text(
+        encoding="utf-8"
+    ) == "wersja do repozytorium\n"
+    log = _git(proba.glowne, proba.env, "log", "-1", "--format=%s")
+    assert f"Wydanie {APLIKACJA} {znacznik}" in log
+    assert (
+        _git(proba.glowne, proba.env, "rev-parse", "HEAD")
+        == subprocess.run(
+            ["git", "-C", str(proba.glowne_origin), "rev-parse", "main"],
+            capture_output=True,
+            text=True,
+            env=proba.env,
+            check=True,
+        ).stdout.strip()
+    )
+    assert "repozytorium główne wypchnięte" in wynik.stderr
+    assert commit[:12] in wynik.stderr
+
+    # Repozytorium główne z cudzą zmianą: produkcja idzie, subtree czeka z poleceniem do powtórki.
+    (proba.glowne / "README.md").write_text("cudza praca\n", encoding="utf-8")
+    proba.zatwierdz("kolejna\n")
+    proba.zbuduj()
+    proba.uruchom("wypchnij.sh", "przedsionek")
+    wynik = proba.uruchom("wypchnij.sh", "produkcja")
+    assert "nie stoi na czystym main" in wynik.stderr and "subtree pull --prefix=probna" in wynik.stderr
+
+
+def test_sprzataj_utwardzone_przez_kosz_i_przycina_dzienniki(proba: Proba) -> None:
+    z = _atrapy_wersji(proba, 3)
+    utwardzona = proba.wersje / z[0]
+    utwardzona.chmod(0o555)
+    dziennik = proba.dzienniki / APLIKACJA / "produkcja" / "promocje.log"
+    dziennik.parent.mkdir(parents=True)
+    stary = (datetime.now(UTC) - timedelta(days=120)).strftime("%Y-%m-%dT%H:%M:%S+00:00")
+    nowy = (datetime.now(UTC) - timedelta(days=2)).strftime("%Y-%m-%dT%H:%M:%S+00:00")
+    dziennik.write_text(
+        f"{stary} [produkcja] stara\nplik: OK\n{nowy} [produkcja] nowa\n",
+        encoding="utf-8",
+    )
+    try:
+        proba.uruchom(
+            "sprzataj.sh",
+            "--ile",
+            "1",
+            "--wykonaj",
+            WYDANIA_KOSZ_RM="/danaco/programy/bin/rm",
+        )
+    finally:
+        utwardzona.chmod(0o755)
+    assert f"sudo -n /danaco/programy/bin/rm -rf {utwardzona}" in proba.atrapy()
+    assert not (proba.wersje / z[1]).exists()
+    assert dziennik.read_text(encoding="utf-8") == f"{nowy} [produkcja] nowa\n"
+
+
+def test_kolejnosc_starych_i_nowych_nazw(proba: Proba) -> None:
+    for znacznik in (
+        "20261006-185828-b19fccaa",
+        "2026-10-06_1858_nr-12",
+        "2026-10-06_1858_nr-3",
+        "20261001-124942-6b56faec",
+    ):
+        (proba.wersje / znacznik).mkdir()
+    stan = proba.uruchom("wersje.sh").stdout
+    kolejnosc = [wiersz.strip() for wiersz in stan.splitlines() if wiersz.startswith("  ")]
+    # Ta sama minuta: nazwa dawna (bez numeru) przed nowymi, nowe po numerze, nie alfabetycznie.
+    assert kolejnosc == [
+        "20261001-124942-6b56faec",
+        "20261006-185828-b19fccaa",
+        "2026-10-06_1858_nr-3",
+        "2026-10-06_1858_nr-12",
+    ]
+    assert proba.zbuduj("--bez-bramki").endswith("_nr-13")
+
+
+def test_argumenty_i_konfiguracja(proba: Proba) -> None:
+    wynik = subprocess.run(
+        ["bash", str(SKRYPTY / "wersje.sh")],
+        capture_output=True,
+        text=True,
+        env=proba.env,
+        check=False,
+    )
+    assert wynik.returncode == 2 and APLIKACJA in wynik.stderr
+    wynik = subprocess.run(
+        ["bash", str(SKRYPTY / "wersje.sh"), "brak"],
+        capture_output=True,
+        text=True,
+        env=proba.env,
+        check=False,
+    )
+    assert wynik.returncode == 2 and "Nie ma konfiguracji" in wynik.stderr
+    proba.uruchom("wypchnij.sh", "gdzies", kod=2)
+
+
+def test_konfiguracje_aplikacji_poprawne() -> None:
+    for konfiguracja in SKRYPTY.glob("*.conf"):
+        wynik = subprocess.run(
+            [
+                "bash",
+                "-c",
+                f'set -eu; . "{konfiguracja}"; [ -n "$KATALOG_APLIKACJI" ]; declare -p JEDNOSTKI_PRODUKCJI',
+            ],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        assert wynik.returncode == 0, (konfiguracja, wynik.stderr)
+
+
+def test_shellcheck_skryptow() -> None:
+    shellcheck = shutil.which("shellcheck") or "/danaco/programy/kod/narzedzia/shellcheck/shellcheck"
+    if not Path(shellcheck).is_file():
+        pytest.skip("brak shellcheck")
+    pliki = sorted(str(p) for p in SKRYPTY.glob("*.sh"))
+    wynik = subprocess.run(
+        [shellcheck, "-x", *pliki],
+        capture_output=True,
+        text=True,
+        cwd=SKRYPTY,
+        check=False,
+    )
+    assert wynik.returncode == 0, wynik.stdout

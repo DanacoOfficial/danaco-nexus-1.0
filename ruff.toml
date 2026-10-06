@@ -1,0 +1,7 @@
+# Lint repozytorium głównego; katalogi aplikacji mają własną konfigurację w swoich repozytoriach.
+line-length = 110
+target-version = "py312"
+extend-exclude = ["nexus", "nexus-one", "nexus-mail", "nexus-home"]
+
+[lint]
+select = ["E", "F", "W", "I", "B", "UP"]

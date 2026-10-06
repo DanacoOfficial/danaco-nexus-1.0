@@ -1,0 +1,108 @@
+# Wydania aplikacji Nexus 1.0
+
+## Cel
+
+Jeden zestaw skryptów wydań dla wszystkich aplikacji Nexus 1.0: budowa wersji, przedsionek
+(test end-to-end), produkcja, cofnięcie, sprzątanie. Aplikację wybiera pierwszy argument,
+a jej ustawienia leżą w `<aplikacja>.conf`.
+
+## Kto korzysta
+
+Operator wydań (konto `admin`, promocje przez `sudo`) i sesje Claude prowadzące wydania.
+Jednostki systemd aplikacji czytają dowiązania `produkcja/biezaca` i `przedsionek/wersja`.
+
+## Wykaz
+
+| Plik/katalog | Rola | Kto tworzy | Trwały |
+|---|---|---|---|
+| `uklad.sh` | konfiguracja aplikacji, układ katalogów, blokada etapów, haki domyślne | człowiek | tak |
+| `zbuduj.sh` | budowa wersji w kopii do budowy (bramka, artefakt, manifest, utwardzenie, twarde dowiązania) | człowiek | tak |
+| `wypchnij.sh` | wersja do przedsionka albo na produkcję; po produkcji tag i `git subtree pull` do tego repozytorium | człowiek | tak |
+| `cofnij.sh` | produkcja na punkt przywracania `przywracanie/N` | człowiek | tak |
+| `sprzataj.sh` | usuwanie starych wersji i przycinanie dzienników promocji | człowiek | tak |
+| `wersje.sh` | stan: przedsionek, produkcja, punkty przywracania, wersje | człowiek | tak |
+| `kopia-budowy.sh` | czysta kopia repozytorium aplikacji (git worktree) do budowy | człowiek | tak |
+| `dym.sh` | test dymny etapu po przeładowaniu | człowiek | tak |
+| `nexus.conf` | ustawienia wydań aplikacji Nexus | człowiek | tak |
+| `testy/` | testy skryptów na aplikacji próbnej (pytest, `bramka`) | człowiek | tak |
+
+## Sprzątanie
+
+Katalog nie zbiera plików roboczych. Wersje aplikacji sprząta `sprzataj.sh <aplikacja> --wykonaj`.
+
+## Użycie
+
+```bash
+W=/danaco-projects/danaco-nexus-1.0/repozytorium/wydania
+NEXUS_BRAMKA_PELNA=1 NEXUS_PATH_USLUGI='…' $W/zbuduj.sh nexus   # wersja z origin/main, ostatni wiersz: znacznik
+sudo $W/wypchnij.sh nexus przedsionek                          # najnowsza wersja do przedsionka + test dymny
+#    … test end-to-end na przedsionku …
+sudo $W/wypchnij.sh nexus produkcja                            # to, co w przedsionku, od razu na produkcję
+sudo $W/cofnij.sh nexus 1                                      # produkcja na przywracanie/1
+$W/wersje.sh nexus
+$W/sprzataj.sh nexus [--ile N] [--wykonaj]
+```
+
+Przedsionek służy wyłącznie testowi end-to-end: po udanym teście wersja idzie na produkcję bez
+okresu oczekiwania. Na produkcję trafia tylko wersja z gałęzi źródłowej i z pełną bramką
+(`bramka=pelna` w `WYDANIE-ZRODLO`); `--pilne` omija oba warunki z wpisem w dzienniku.
+
+## Układ aplikacji
+
+| Ścieżka | Co |
+|---|---|
+| `<KATALOG_APLIKACJI>/kod` | repozytorium aplikacji |
+| `<KATALOG_APLIKACJI>/wersje/<znacznik>` | niezmienne wersje, nazwa `RRRR-MM-DD_GGMM_nr-N` (czas Europe/Warsaw) |
+| `<KATALOG_APLIKACJI>/przedsionek/wersja` | dowiązanie do wersji w przedsionku |
+| `<KATALOG_APLIKACJI>/produkcja/biezaca` | dowiązanie do wersji na produkcji |
+| `<KATALOG_APLIKACJI>/przywracanie/1…20` | wersje sprzed bieżącej, 1 = ostatnia |
+| `<KATALOG_APLIKACJI>/przywracanie/bazowa` | wersja wybrana przez właściciela, poza listą; wystawia ją `wypchnij.sh <aplikacja> produkcja <znacznik>` |
+| `<KATALOG_APLIKACJI>/przywracanie/.blokada` | blokada zmian etapów (flock) |
+| `<kod>/.logs/.bramka.lock` | blokada budowy (flock) i dane przyrostowych testów aplikacji |
+| `/danaco-services/logs/danaco-nexus-1.0/<aplikacja>/budowa/wydanie-<znacznik>.log` | dziennik budowy |
+| `/danaco-services/logs/danaco-nexus-1.0/<aplikacja>/{przedsionek,produkcja}/promocje.log` | dzienniki promocji i cofnięć |
+
+Każda wersja ma `WYDANIE-COMMIT`, `WYDANIE-ZRODLO` (commit, gałąź źródłowa, `podglad`,
+`bramka=pelna|czesciowa|pominieta`), `WYDANIE-ZMIANY`, `WYDANIE-DATA` i `MANIFEST.sha256`.
+Pliki identyczne z innymi wersjami są twardymi dowiązaniami (`hardlink --keep-oldest --ignore-time`).
+
+## Konfiguracja `<aplikacja>.conf`
+
+| Zmienna | Domyślnie | Co |
+|---|---|---|
+| `KATALOG_APLIKACJI` | — | katalog z `kod`, `wersje`, `przedsionek`, `produkcja`, `przywracanie` |
+| `KOD` | `$KATALOG_APLIKACJI/kod` | repozytorium aplikacji |
+| `GALAZ_ZRODLOWA` | `origin/main` | gałąź, z której powstają wersje produkcyjne; bez zdalnego repozytorium np. `main` |
+| `HAKI` | — | plik haków w repozytorium aplikacji (ścieżka względna) |
+| `KOPIA_PODPIETE` | `()` | ścieżki drzewa głównego dowiązywane w kopii do budowy (np. `.venv`) |
+| `JEDNOSTKI_PRZEDSIONKA`, `JEDNOSTKI_PRODUKCJI` | `()` | jednostki systemd przeładowywane po zmianie etapu |
+| `ADRES_PRZEDSIONKA`, `ADRES_PRODUKCJI` | — | adresy w komunikatach |
+| `UTWARDZ` | `1` | wersja na własność root bez prawa zapisu (`sudo -n chown/chmod`) |
+| `ILE_PUNKTOW` | `20` | liczba punktów przywracania |
+| `SPRAWDZ_PLATFORME` | `0` | porównanie jednostek systemd i Caddy z `platforma/` przed promocją (ostrzeżenie) |
+| `REPOZYTORIUM_GLOWNE`, `PREFIKS_REPOZYTORIUM` | to repozytorium, nazwa aplikacji | cel `git subtree pull` po produkcji |
+
+## Haki aplikacji
+
+Plik `HAKI` definiuje funkcje bash; brakujące mają wartości domyślne z `uklad.sh`. Przy budowie
+haki pochodzą z drzewa budowy, przy promocji, cofnięciu i teście dymnym — z wersji (zapasowo
+z gałęzi źródłowej, gdy wersja ich nie ma).
+
+| Funkcja | Kiedy | Domyślnie |
+|---|---|---|
+| `przygotuj_kopie_aplikacji KATALOG` | po założeniu kopii do budowy | nic |
+| `sprawdz_parametry_aplikacji` | przed bramką; brak parametru = `exit 2` | nic |
+| `odcisk_aplikacji` | odcisk źródeł przed bramką i po niej | suma plików śledzonych |
+| `zbuduj_aplikacji` | bramka i budowa; ustawia `RODZAJ_BRAMKI` | `bramka <kopia> --pelna` |
+| `podpowiedz_zmian_aplikacji ZMIENIONE` | gdy bramka zmieniła pliki śledzone | brak |
+| `artefakt_aplikacji KATALOG` | skład wersji | `git archive HEAD` |
+| `kontrole_etapu_aplikacji ZNACZNIK` | przed wystawieniem na `$ETAP` | nic |
+| `przed_przelaczeniem_aplikacji ZNACZNIK` | tuż przed przełączeniem produkcji | nic |
+| `dym_aplikacji ETAP` | test dymny po aktywnych jednostkach | nic |
+
+## Zmienne środowiska
+
+`WYDANIA_CZEKAJ_S` (oczekiwanie na blokadę etapów, 900 s), `WYDANIA_UTWARDZ=0`,
+`WYDANIA_REPOZYTORIUM=0` (bez subtree po produkcji), `WYDANIA_KOSZ_RM`, `WYDANIA_PROMOCJE_DNI` (90),
+`WYDANIA_JEDNOSTKI_SYSTEMD`, `WYDANIA_CADDY_WITRYNY`, `WYDANIA_SERWER` (`ns341156`),
+`WYDANIA_KONFIGURACJA` (katalog konfiguracji), `DZIENNIKI_WYDAN`, `BRAMKA_LOCK`, `DYM_LIMIT_S` (60).

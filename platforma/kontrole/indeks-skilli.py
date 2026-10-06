@@ -4,8 +4,8 @@
 Skill to pełna instrukcja jednego programu dla agenta Nexusa (``<id>/SKILL.md``, obok
 ``references/`` i ``scripts/``) w ``/danaco/programy/katalog/skille``. Treść skilla agent dociąga
 razem z opisem programu narzędziem ``program_instrukcja`` — dlatego Nexus musi wiedzieć, które
-polecenia rejestru obejmuje który skill. Wie to ``lista.tsv`` autorów skilli (``id``, ``dzial``, ``katalog`` w nowym układzie,
-``polecenia`` oddzielone spacją); ten skrypt zamienia ją w ``indeks.json``:
+polecenia rejestru obejmuje który skill. Wie to ``lista.tsv`` autorów skilli (``id``, ``dzial``,
+``katalog`` w nowym układzie, ``polecenia`` oddzielone spacją); ten skrypt zamienia ją w ``indeks.json``:
 
 * ``skille``: id → dziedzina (pierwszy człon katalogu; ``uslugi`` z listy → ``serwery``), katalog,
   opis z ``description`` skilla i polecenia;
@@ -55,7 +55,10 @@ SKILLE = Path("/danaco/programy/katalog/skille")
 #: Katalogi dziedzin układu ``/danaco/programy``, po których pole ``dziedzina`` skilla poznaje się
 #: z jego katalogu (``uslugi`` z listy to ``serwery``).
 DZIEDZINY_KATALOGOW = frozenset(
-    {"obraz", "grafika", "wideo", "dzwiek", "3d", "dokumenty", "web", "kod", "bezpieczenstwo", "serwery", "danaco"}
+    {
+        "obraz", "grafika", "wideo", "dzwiek", "3d", "dokumenty",
+        "web", "kod", "bezpieczenstwo", "serwery", "danaco",
+    }
 )
 #: Rejestr programów — źródło nazw wielowyrazowych („mix credo”), gdy nie podano ``--rejestr``.
 REJESTR = Path("/danaco/programy/katalog/rejestr")

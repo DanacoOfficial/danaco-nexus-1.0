@@ -1,0 +1,49 @@
+#!/usr/bin/env bash
+# Cofa produkcję aplikacji do punktu przywracania (jedno polecenie, bez budowania).
+#
+#   wydania/cofnij.sh <aplikacja> [N]   — produkcja/biezaca na przywracanie/N (domyślnie 1)
+#
+# Wycofana wersja nie wraca na listę, a wersje nowsze od celu (przywracanie/1…N-1) wypadają
+# z listy — kolejne `cofnij.sh <aplikacja> 1` cofa więc dalej, a nie do zepsutej. Wersję bazową
+# (przywracanie/bazowa) albo dowolną inną z magazynu wystawia `wypchnij.sh <aplikacja> produkcja
+# <znacznik>`. Po przełączeniu restart jednostek produkcji (JEDNOSTKI_PRODUKCJI); wpis w dzienniku
+# $DZIENNIKI/produkcja/promocje.log.
+
+# shellcheck source-path=SCRIPTDIR
+set -euo pipefail
+
+# shellcheck source=uklad.sh
+. "$(dirname "${BASH_SOURCE[0]}")/uklad.sh"
+case "${1:-}" in -h | --help) sed -n '2,11p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;; esac
+wczytaj_aplikacje "${1:-}"
+NR="${2:-1}"
+case "$NR" in
+  '' | *[!0-9]*)
+    echo "Podaj numer punktu przywracania 1–$ILE_PUNKTOW (przywracanie/N)." >&2
+    echo "Dowolną wersję z magazynu wystawia: $SKRYPTY/wypchnij.sh $APLIKACJA produkcja <znacznik>" >&2
+    exit 2
+    ;;
+esac
+if [ "$NR" -lt 1 ] || [ "$NR" -gt "$ILE_PUNKTOW" ]; then
+  echo "Numer punktu przywracania to 1–$ILE_PUNKTOW, nie $NR." >&2
+  exit 2
+fi
+[ -d "$PRZYWRACANIE" ] || { echo "Nie ma punktów przywracania ($PRZYWRACANIE)." >&2; exit 1; }
+# Dwa cofnięcia albo cofnięcie i promocja naraz pomieszałyby listę; z wnętrza promocji
+# (automatyczne cofnięcie) blokada jest dziedziczona.
+zablokuj_etapy
+ZNACZNIK="$(znacznik_z "$PRZYWRACANIE/$NR")"
+[ -n "$ZNACZNIK" ] || { echo "Nie ma punktu przywracania nr $NR." >&2; exit 1; }
+[ -d "$WERSJE/$ZNACZNIK" ] || { echo "Nie ma wersji $ZNACZNIK." >&2; exit 1; }
+WYCOFANA="$(znacznik_z "$BIEZACA")"
+# Najpierw bieżąca, potem lista: przerwanie w połowie zostawia najwyżej wersję wpisaną dwa razy,
+# a nie cel cofnięcia, na który nic nie wskazuje.
+przestaw "$BIEZACA" "$WERSJE/$ZNACZNIK"
+mapfile -t LISTA < <(punkty_przywracania $((NR + 1)) | grep -vxF -e "$ZNACZNIK" -e "$WYCOFANA" | bez_powtorzen)
+zapisz_punkty_przywracania "${LISTA[@]}"
+for jednostka in "${JEDNOSTKI_PRODUKCJI[@]}"; do
+  systemctl restart "$jednostka" 2>/dev/null || sudo systemctl restart "$jednostka"
+done
+KOMUNIKAT="produkcja cofnięta: ${WYCOFANA:-brak} → $ZNACZNIK (przywracanie/$NR)"
+printf '%s [produkcja] %s\n' "$(date -Is)" "$KOMUNIKAT" >>"$(dziennik_etapu produkcja)/promocje.log" 2>/dev/null || true
+echo "$KOMUNIKAT"

@@ -1,0 +1,53 @@
+#!/usr/bin/env bash
+# Test dymny etapu po przeładowaniu: czy wersja naprawdę działa, zanim promocja się skończy.
+#
+#   wydania/dym.sh <aplikacja> przedsionek|produkcja
+#
+# Do DYM_LIMIT_S sekund (domyślnie 60) czeka, aż wszystkie jednostki etapu (JEDNOSTKI_PRZEDSIONKA,
+# JEDNOSTKI_PRODUKCJI z konfiguracji) będą aktywne, potem uruchamia hak dym_aplikacji wersji,
+# na której stoi etap (np. punkt zdrowia, strona główna, logowanie konta testowego).
+# Wynik: wiersze „dym: …” na standardowe wyjście; kod 0 — działa, 1 — nie działa, 2 — zły argument.
+
+# shellcheck source-path=SCRIPTDIR
+set -euo pipefail
+
+# shellcheck source=uklad.sh
+. "$(dirname "${BASH_SOURCE[0]}")/uklad.sh"
+wczytaj_aplikacje "${1:-}"
+ETAP="${2:-}"
+case "$ETAP" in
+  produkcja) JEDNOSTKI=("${JEDNOSTKI_PRODUKCJI[@]}"); WSKAZANIE="$BIEZACA" ;;
+  przedsionek) JEDNOSTKI=("${JEDNOSTKI_PRZEDSIONKA[@]}"); WSKAZANIE="$PRZEDSIONEK" ;;
+  *) echo "Podaj etap: przedsionek albo produkcja." >&2; exit 2 ;;
+esac
+LIMIT="${DYM_LIMIT_S:-60}"
+export DYM_LIMIT_S="$LIMIT"
+
+ZNACZNIK="$(znacznik_z "$WSKAZANIE")"
+[ -n "$ZNACZNIK" ] || { echo "dym: $ETAP nie wskazuje żadnej wersji"; echo "dym: $ETAP NIE DZIAŁA (1)"; exit 1; }
+wczytaj_haki_wersji "$ZNACZNIK"
+
+BLEDY=0
+KONIEC=$((SECONDS + LIMIT))
+while :; do
+  NIEAKTYWNE=()
+  for jednostka in "${JEDNOSTKI[@]}"; do
+    systemctl is-active --quiet "$jednostka" || NIEAKTYWNE+=("$jednostka")
+  done
+  if [ ${#NIEAKTYWNE[@]} -eq 0 ] || [ "$SECONDS" -ge "$KONIEC" ]; then break; fi
+  sleep 2
+done
+if [ ${#NIEAKTYWNE[@]} -gt 0 ]; then
+  echo "dym: jednostki nieaktywne po ${LIMIT} s: ${NIEAKTYWNE[*]}"
+  BLEDY=$((BLEDY + 1))
+elif [ ${#JEDNOSTKI[@]} -gt 0 ]; then
+  echo "dym: jednostki aktywne: ${JEDNOSTKI[*]}"
+fi
+
+if ! dym_aplikacji "$ETAP"; then BLEDY=$((BLEDY + 1)); fi
+
+if [ "$BLEDY" -gt 0 ]; then
+  echo "dym: $APLIKACJA $ETAP NIE DZIAŁA"
+  exit 1
+fi
+echo "dym: $APLIKACJA $ETAP działa ($ZNACZNIK)"

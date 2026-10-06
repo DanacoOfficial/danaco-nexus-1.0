@@ -1,0 +1,236 @@
+# shellcheck shell=bash
+# Konfiguracja aplikacji i układ jej wydań. Wczytują go wszystkie skrypty wydania/*.sh, które
+# dostają nazwę aplikacji jako pierwszy argument (wczytaj_aplikacje).
+#
+# Konfiguracja: wydania/<aplikacja>.conf (inny katalog: WYDANIA_KONFIGURACJA). Układ aplikacji:
+#   <KATALOG_APLIKACJI>/kod                    repozytorium aplikacji (KOD w konfiguracji zmienia)
+#   <KATALOG_APLIKACJI>/wersje/<znacznik>      niezmienne wersje, nazwa RRRR-MM-DD_GGMM_nr-N
+#   <KATALOG_APLIKACJI>/przedsionek/wersja     → wersje/<znacznik> (czytają jednostki systemd)
+#   <KATALOG_APLIKACJI>/produkcja/biezaca      → wersje/<znacznik> (czytają jednostki systemd)
+#   <KATALOG_APLIKACJI>/przywracanie/1…20      → wersje sprzed bieżącej, 1 = ostatnia
+#   <KATALOG_APLIKACJI>/przywracanie/bazowa    → wersja wybrana przez właściciela, poza listą
+# Dowiązania przestawia się atomowo (nowe obok, potem mv -T), więc usługa nie trafi na chwilę,
+# w której dowiązania nie ma.
+
+SKRYPTY="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
+# Wczytuje konfigurację aplikacji $1 i ustawia zmienne układu.
+# shellcheck disable=SC2034
+wczytaj_aplikacje() {
+  APLIKACJA="${1:-}"
+  case "$APLIKACJA" in
+    '' | -*)
+      echo "Podaj aplikację jako pierwszy argument (konfiguracje: $(find "${WYDANIA_KONFIGURACJA:-$SKRYPTY}" -maxdepth 1 -name '*.conf' -printf '%f\n' 2>/dev/null | sed 's/\.conf$//' | sort | paste -sd' ' -))." >&2
+      exit 2
+      ;;
+    *[!a-z0-9-]*) echo "Nazwa aplikacji to małe litery, cyfry i myślniki: $APLIKACJA" >&2; exit 2 ;;
+  esac
+  KONFIGURACJA="${WYDANIA_KONFIGURACJA:-$SKRYPTY}/$APLIKACJA.conf"
+  [ -f "$KONFIGURACJA" ] || { echo "Nie ma konfiguracji wydań $KONFIGURACJA." >&2; exit 2; }
+
+  KATALOG_APLIKACJI="" KOD="" GALAZ_ZRODLOWA="origin/main" HAKI="" UTWARDZ=1 ILE_PUNKTOW=20
+  JEDNOSTKI_PRZEDSIONKA=() JEDNOSTKI_PRODUKCJI=() KOPIA_PODPIETE=()
+  ADRES_PRZEDSIONKA="" ADRES_PRODUKCJI="" SPRAWDZ_PLATFORME=0
+  REPOZYTORIUM_GLOWNE="$(dirname "$SKRYPTY")" PREFIKS_REPOZYTORIUM="$APLIKACJA"
+  # shellcheck source=/dev/null
+  . "$KONFIGURACJA"
+
+  KATALOG_APLIKACJI="${KATALOG_APLIKACJI%/}"
+  case "$KATALOG_APLIKACJI" in
+    /*) ;;
+    *) echo "KATALOG_APLIKACJI w $KONFIGURACJA musi być ścieżką bezwzględną." >&2; exit 2 ;;
+  esac
+  [ -d "$KATALOG_APLIKACJI" ] || { echo "Nie ma katalogu aplikacji $KATALOG_APLIKACJI." >&2; exit 1; }
+  KOD="${KOD:-$KATALOG_APLIKACJI/kod}"
+  WERSJE="$KATALOG_APLIKACJI/wersje"
+  PRZEDSIONEK="$KATALOG_APLIKACJI/przedsionek/wersja"
+  BIEZACA="$KATALOG_APLIKACJI/produkcja/biezaca"
+  PRZYWRACANIE="$KATALOG_APLIKACJI/przywracanie"
+  BAZOWA="$PRZYWRACANIE/bazowa"
+  # Blokada bramki i dane przyrostowych testów: w drzewie głównym repozytorium aplikacji, bo kopia
+  # do budowy znika po budowie, a dwie budowy naraz (z kopii i z drzewa) muszą się wykluczać.
+  KATALOG_BLOKAD="$KOD/.logs"
+  DZIENNIKI="${DZIENNIKI_WYDAN:-/danaco-services/logs/danaco-nexus-1.0}/$APLIKACJA"
+}
+
+# Katalog dziennika etapu (budowa, przedsionek, produkcja), zakładany przy pierwszym zapisie.
+dziennik_etapu() { mkdir -p "$DZIENNIKI/$1" && printf '%s\n' "$DZIENNIKI/$1"; }
+
+# Wersje w magazynie od najstarszej, bez plików ukrytych. Kolejność po dacie i godzinie z nazwy,
+# wspólna dla nazw dawnych (20261006-185828-<commit>) i obecnych (2026-10-06_1858_nr-12): klucz
+# to pierwsze 12 cyfr nazwy, a w tej samej minucie numer wydania.
+lista_wersji() {
+  find "$WERSJE" -mindepth 1 -maxdepth 1 ! -name '.*' -printf '%f\n' 2>/dev/null \
+    | awk '{ k = $0; gsub(/[^0-9]/, "", k); nr = 0
+             if (match($0, /_nr-[0-9]+/)) nr = substr($0, RSTART + 4, RLENGTH - 4)
+             printf "%s\t%09d\t%s\n", substr(k, 1, 12), nr, $0 }' | LC_ALL=C sort | cut -f3-
+}
+
+# Znacznik wersji wskazanej przez dowiązanie; pusto, gdy dowiązania nie ma.
+znacznik_z() { if [ -L "$1" ]; then basename "$(readlink -f "$1")"; fi; }
+
+# Przestawia dowiązanie $1 na $2 jednym rename(2): dowiązanie tymczasowe obok i mv -T.
+przestaw() {
+  local tymczasowe
+  tymczasowe="$(dirname "$1")/.$(basename "$1").nowe"
+  ln -sfn "$2" "$tymczasowe"
+  mv -T "$tymczasowe" "$1"
+}
+
+# Znaczniki z przywracanie/<od>…ILE_PUNKTOW w kolejności numerów, po jednym w wierszu.
+punkty_przywracania() {
+  local nr
+  for ((nr = ${1:-1}; nr <= ILE_PUNKTOW; nr++)); do
+    znacznik_z "$PRZYWRACANIE/$nr"
+  done
+}
+
+# Zapisuje przywracanie/1, 2, … w kolejności argumentów (najwyżej ILE_PUNKTOW); wyższe numery
+# usuwa. Pustych wpisów i powtórzeń nie ma prawa dostać — odsiewa je wywołujący.
+zapisz_punkty_przywracania() {
+  local nr=0 znacznik wpis
+  mkdir -p "$PRZYWRACANIE"
+  for znacznik in "$@"; do
+    [ "$nr" -lt "$ILE_PUNKTOW" ] || break
+    nr=$((nr + 1))
+    przestaw "$PRZYWRACANIE/$nr" "$WERSJE/$znacznik"
+  done
+  for wpis in "$PRZYWRACANIE"/*; do
+    [ -L "$wpis" ] || continue
+    case "${wpis##*/}" in '' | *[!0-9]*) continue ;; esac
+    [ "${wpis##*/}" -le "$nr" ] || rm -f "$wpis"
+  done
+}
+
+# Odsiewa puste wiersze i powtórzenia, zachowując kolejność pierwszych wystąpień.
+bez_powtorzen() { awk 'NF && !widziane[$0]++'; }
+
+# Jedna blokada zmian etapów aplikacji: wypchnięcie do przedsionka, promocja na produkcję
+# i cofnięcie. Trzymana na deskryptorze 8 do końca skryptu — także przez restart usług, test dymny
+# i automatyczne cofnięcie — więc dwie zmiany etapów nie przeplatają się. cofnij.sh wołany z wnętrza
+# promocji dziedziczy deskryptor (WYDANIA_BLOKADA_FD=8): ponowne otwarcie pliku dałoby nowy opis
+# otwartego pliku i zakleszczenie z własnym rodzicem. Oczekiwanie: WYDANIA_CZEKAJ_S (domyślnie
+# 900 s), potem odmowa bez żadnej zmiany.
+zablokuj_etapy() {
+  local czekaj="${WYDANIA_CZEKAJ_S:-900}"
+  case "$czekaj" in
+    '' | *[!0-9]*) echo "WYDANIA_CZEKAJ_S to liczba sekund (jest: $czekaj)." >&2; exit 2 ;;
+  esac
+  if [ "${WYDANIA_BLOKADA_FD:-}" = 8 ]; then
+    flock -n 8 || { echo "Blokada etapów nie jest dziedziczona z wywołującej promocji — nic nie zmieniono." >&2; exit 1; }
+    return 0
+  fi
+  mkdir -p "$PRZYWRACANIE"
+  exec 8>"$PRZYWRACANIE/.blokada"
+  if ! flock -w "$czekaj" 8; then
+    echo "Inna promocja albo cofnięcie trwa dłużej niż $czekaj s (blokada $PRZYWRACANIE/.blokada) — nic nie zmieniono." >&2
+    exit 1
+  fi
+  export WYDANIA_BLOKADA_FD=8
+}
+
+# git w repozytorium $1 jako jego właściciel: promocja biegnie przez sudo (root), a git odmawia
+# pracy w cudzym repozytorium i nie ma kluczy konta do wypchnięcia. Tożsamość commitów i tagów
+# jak w repozytoriach Danaco. Root bez SUDO_USER pracuje jako właściciel katalogu: refy zapisane
+# przez roota byłyby potem nie do zmiany dla konta właściciela.
+git_jako_wlasciciel() {
+  local katalog="$1"
+  shift
+  local tozsamosc=(
+    "GIT_AUTHOR_NAME=${GIT_AUTHOR_NAME:-DanacoGroup}"
+    "GIT_AUTHOR_EMAIL=${GIT_AUTHOR_EMAIL:-support@danaco-group.pl}"
+    "GIT_COMMITTER_NAME=${GIT_COMMITTER_NAME:-DanacoGroup}"
+    "GIT_COMMITTER_EMAIL=${GIT_COMMITTER_EMAIL:-support@danaco-group.pl}"
+  )
+  local konto=""
+  if [ "$(id -u)" -eq 0 ]; then
+    if [ -n "${SUDO_USER:-}" ] && [ "$SUDO_USER" != root ]; then
+      konto=$SUDO_USER
+    else
+      konto=$(stat -c %U "$katalog" 2>/dev/null || true)
+      case "$konto" in root | UNKNOWN) konto="" ;; esac
+    fi
+  fi
+  if [ -n "$konto" ]; then
+    runuser -u "$konto" -- env HOME="$(getent passwd "$konto" | cut -d: -f6)" "${tozsamosc[@]}" \
+      git -C "$katalog" "$@"
+  elif [ "$(id -u)" -eq 0 ]; then
+    env "${tozsamosc[@]}" git -c safe.directory="$katalog" -C "$katalog" "$@"
+  else
+    env "${tozsamosc[@]}" git -C "$katalog" "$@"
+  fi
+}
+
+# Gałąź źródłowa jest zdalna (origin/main), gdy jej pierwszy człon to nazwa zdalnego repozytorium.
+zdalne_galezi_zrodlowej() {
+  local zdalne="${GALAZ_ZRODLOWA%%/*}"
+  if [ "$zdalne" != "$GALAZ_ZRODLOWA" ] && git -C "$KOD" remote 2>/dev/null | grep -qxF "$zdalne"; then
+    printf '%s\n' "$zdalne"
+  fi
+}
+
+# Haki aplikacji: część wydania, której wspólne skrypty nie znają (bramka, artefakt, kontrole promocji,
+# test dymny). Domyślne niżej; plik HAKI z repozytorium aplikacji je nadpisuje. Haki dostają
+# zmienne skryptów wydań (APLIKACJA, KORZEN_KODU, DZIENNIK, BEZ_BRAMKI, ETAP…) i funkcje powiedz/mow.
+
+# Odcisk źródeł: suma treści plików śledzonych. Zmiana między startem bramki a kopiowaniem
+# artefaktu przerywa budowę — testy przeszłyby na innym kodzie niż wydanie.
+odcisk_aplikacji() {
+  git ls-files -z 2>/dev/null | LC_ALL=C sort -z | xargs -0 -r cat 2>/dev/null | cksum
+}
+
+# Parametry budowy wymagane przez aplikację; brak = exit 2, zanim ruszą testy.
+sprawdz_parametry_aplikacji() { :; }
+
+# Bramka i budowa. Bez haków: pełny przebieg programu `bramka` na drzewie budowy. Rodzaj bramki
+# (RODZAJ_BRAMKI) i dziennik (DZIENNIK) należą do zbuduj.sh.
+# shellcheck disable=SC2034,SC2153
+zbuduj_aplikacji() {
+  if [ "$BEZ_BRAMKI" = --bez-bramki ]; then return 0; fi
+  powiedz "--- bramka (bramka --pelna) ---"
+  bramka "$KORZEN_KODU" --pelna >>"$DZIENNIK" 2>&1
+  RODZAJ_BRAMKI=pelna
+}
+
+# Artefakt wersji w katalogu $1. Bez haków: pliki commita (git archive), bez .git.
+artefakt_aplikacji() {
+  git archive --format=tar HEAD | tar -xf - -C "$1"
+}
+
+# Przygotowanie kopii do budowy w katalogu $1 (np. zależności z blokady).
+przygotuj_kopie_aplikacji() { :; }
+
+# Kontrole wersji $1 przed wystawieniem na etap $ETAP; odmowa = exit 1 z wpisem mow.
+kontrole_etapu_aplikacji() { :; }
+
+# Krok tuż przed przełączeniem produkcji na wersję $1 (np. migracja schematu bazy).
+przed_przelaczeniem_aplikacji() { :; }
+
+# Test dymny etapu $1 po aktywnych jednostkach: wiersze „dym: …”, kod 0 działa, 1 nie działa.
+dym_aplikacji() { :; }
+
+wczytaj_haki() {
+  if [ -n "$HAKI" ] && [ -f "$1/$HAKI" ]; then
+    # shellcheck source=/dev/null
+    . "$1/$HAKI"
+    return 0
+  fi
+  return 1
+}
+
+# Haki wersji $1 (promocja, cofnięcie, test dymny): z samej wersji, a gdy wersja ich nie ma
+# (zbudowana przed hakami) — z gałęzi źródłowej repozytorium aplikacji.
+wczytaj_haki_wersji() {
+  [ -n "$HAKI" ] || return 0
+  wczytaj_haki "$WERSJE/$1" && return 0
+  local tymczasowy
+  tymczasowy="$(mktemp)"
+  if git -C "$KOD" show "$GALAZ_ZRODLOWA:$HAKI" >"$tymczasowy" 2>/dev/null; then
+    echo "UWAGA: wersja $1 nie ma $HAKI — haki z $GALAZ_ZRODLOWA repozytorium $KOD" >&2
+    # shellcheck source=/dev/null
+    . "$tymczasowy"
+  else
+    echo "UWAGA: wersja $1 nie ma $HAKI, a $GALAZ_ZRODLOWA też nie — bez haków aplikacji" >&2
+  fi
+  rm -f "$tymczasowy"
+}

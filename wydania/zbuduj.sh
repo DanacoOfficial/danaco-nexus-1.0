@@ -1,0 +1,271 @@
+#!/usr/bin/env bash
+# Buduje wersję aplikacji: gotowy, niezmienny artefakt w <aplikacja>/wersje/<znacznik>.
+#
+#   wydania/zbuduj.sh <aplikacja> [--bez-bramki] [--podglad] [--kod KATALOG] [--ref REF]
+#
+# Bez --kod budowa idzie w czystej kopii repozytorium aplikacji na gałęzi źródłowej
+# (GALAZ_ZRODLOWA z konfiguracji, zwykle origin/main; inny commit: --ref), zakładanej przez
+# kopia-budowy.sh i usuwanej po budowie. --kod buduje we wskazanym drzewie (np. podgląd z drzewa
+# roboczego). Ostatni wiersz wyjścia to znacznik wersji, np. 2026-10-06_1858_nr-12.
+#
+# Wersja powstaje wyłącznie ze stanu zatwierdzonego: drzewo bez zmian i bez plików nieśledzonych,
+# commit na gałęzi źródłowej albo na gałęzi zdalnej, a bramka nie może zmienić pliku śledzonego.
+# --podglad buduje mimo to wersję do obejrzenia (WYDANIE-ZRODLO: podglad=tak); takiej wersji
+# wypchnij.sh nie wystawia. --bez-bramki pomija testy (tylko awaryjnie; bramka=pominieta).
+#
+# Część właściwa aplikacji (bramka, budowa, skład artefaktu) to haki z pliku HAKI drzewa budowy
+# (uklad.sh). Wspólna część dokłada: blokadę budowy, nazwę wersji, WYDANIE-COMMIT, WYDANIE-ZRODLO
+# (z bramka=pelna|czesciowa|pominieta), WYDANIE-ZMIANY, WYDANIE-DATA, MANIFEST.sha256, utwardzenie
+# (root, bez prawa zapisu; UTWARDZ=0 w konfiguracji albo WYDANIA_UTWARDZ=0 pomija) i twarde
+# dowiązania plików wspólnych z poprzednimi wersjami. Dziennik: $DZIENNIKI/budowa/wydanie-<znacznik>.log.
+
+# shellcheck source-path=SCRIPTDIR
+# -E: pułapka ERR obejmuje też haki aplikacji (funkcje), żeby przerwanie mówiło, gdzie stanęło.
+set -Eeuo pipefail
+
+# shellcheck source=uklad.sh
+. "$(dirname "${BASH_SOURCE[0]}")/uklad.sh"
+case "${1:-}" in -h | --help) sed -n '2,20p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;; esac
+wczytaj_aplikacje "${1:-}"
+shift
+
+BEZ_BRAMKI=""
+PODGLAD=0
+KORZEN_KODU=""
+REF=""
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --bez-bramki) BEZ_BRAMKI=--bez-bramki; shift ;;
+    --podglad) PODGLAD=1; shift ;;
+    --kod) KORZEN_KODU="${2:?--kod wymaga katalogu}"; shift 2 ;;
+    --ref) REF="${2:?--ref wymaga nazwy albo commita}"; shift 2 ;;
+    -h | --help) sed -n '2,20p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    *) echo "Nieznany argument: $1 (znane: --bez-bramki, --podglad, --kod, --ref)" >&2; exit 2 ;;
+  esac
+done
+[ -z "$KORZEN_KODU" ] || [ -z "$REF" ] || { echo "--ref dotyczy kopii do budowy, nie --kod." >&2; exit 2; }
+
+# Wersję czytają usługi, a pisze wyłącznie konto budujące: bez prawa zapisu dla innych.
+umask 022
+mkdir -p "$WERSJE" "$KATALOG_BLOKAD"
+
+# Jedna budowa aplikacji naraz: dwa przebiegi testów zakleszczają się na wspólnych zasobach,
+# a numer wersji liczy się pod blokadą. BRAMKA_LOCK wskazuje inną blokadę, gdy poprzednia budowa
+# wisi na testach i trzyma blokadę (nazwa bez ukośnika to plik w $KATALOG_BLOKAD).
+BLOKADA="${BRAMKA_LOCK:-.bramka.lock}"
+case "$BLOKADA" in
+  */*) ;;
+  *) BLOKADA="$KATALOG_BLOKAD/$BLOKADA" ;;
+esac
+exec 9>"$BLOKADA"
+if ! flock -n 9; then
+  echo "Inna budowa $APLIKACJA już trwa — poczekaj na jej koniec." >&2
+  echo "Jeżeli poprzednia budowa wisi, wskaż inną blokadę: BRAMKA_LOCK=... $0 $APLIKACJA" >&2
+  exit 1
+fi
+
+# Kopia do budowy, usuwana na końcu (także po błędzie); jej ścieżkę podaje ostatni wiersz wyjścia.
+KOPIA=""
+if [ -z "$KORZEN_KODU" ]; then
+  KOPIA="$(bash "$SKRYPTY/kopia-budowy.sh" "$APLIKACJA" ${REF:+--ref "$REF"} | tail -n 1)"
+  KORZEN_KODU="$KOPIA"
+fi
+KORZEN_KODU="$(cd "$KORZEN_KODU" && pwd -P)"
+
+# Nazwa wersji czytelna dla właściciela: data i godzina (czas polski) oraz kolejny numer wydania.
+# Numer to największy numer w magazynie plus jeden (pod blokadą budowy); bieżąca wersja produkcji
+# zostaje w magazynie zawsze, więc numer nie wraca do wartości już użytej na produkcji.
+NUMER=$(( $(find "$WERSJE" -mindepth 1 -maxdepth 1 -name '*_nr-*' -printf '%f\n' 2>/dev/null \
+  | sed -n 's/.*_nr-\([0-9]*\).*/\1/p' | sort -n | tail -n 1) + 1 ))
+ZNACZNIK="$(TZ=Europe/Warsaw date +%Y-%m-%d_%H%M)_nr-$NUMER"
+DOCELOWY="$WERSJE/$ZNACZNIK"
+DZIENNIK="$(dziennik_etapu budowa)/wydanie-$ZNACZNIK.log"
+
+KROK="przygotowanie"
+# Każdy krok dopisuje do dziennika czas poprzedniego.
+KROK_CZAS="" KROK_START=$SECONDS
+powiedz() {
+  KROK="$*"
+  if [ "${1#--- }" != "$1" ]; then
+    [ -z "$KROK_CZAS" ] || printf '  (%s: %d s)\n' "$KROK_CZAS" "$((SECONDS - KROK_START))" >>"$DZIENNIK"
+    KROK_CZAS="$1" KROK_START=$SECONDS
+  fi
+  printf '%s\n' "$*" | tee -a "$DZIENNIK" >&2
+}
+
+# Przerwanie samo mówi, na którym kroku stanęło i gdzie jest dziennik.
+na_bledzie() {
+  kod=$?
+  printf 'przerwano na kroku: %s (kod %d)\n' "$KROK" "$kod" >&2
+  printf 'dziennik wydania: %s\n' "$DZIENNIK" >&2
+  tail -n 15 "$DZIENNIK" >&2
+}
+trap na_bledzie ERR
+
+# Pliki i katalogi tymczasowe (TYMCZASOWE, dopisują też haki) oraz kopię do budowy sprząta jedna
+# pułapka EXIT — także po błędzie i przerwaniu. Hak może dopisać własne sprzątanie w SPRZATANIE
+# (polecenia uruchamiane przed usunięciem plików). $DOCELOWY.tmp nie należy do tej listy: po
+# nieudanym utwardzeniu zostaje celowo (usuwa go operator przez sudo).
+TYMCZASOWE=()
+SPRZATANIE=()
+sprzataj_tymczasowe() {
+  local polecenie
+  for polecenie in "${SPRZATANIE[@]}"; do eval "$polecenie" || true; done
+  if [ ${#TYMCZASOWE[@]} -gt 0 ]; then rm -rf "${TYMCZASOWE[@]}"; fi
+  if [ -n "$KOPIA" ]; then
+    cd /
+    bash "$SKRYPTY/kopia-budowy.sh" "$APLIKACJA" --usun "$KOPIA" >/dev/null 2>&1 \
+      || echo "UWAGA: kopia do budowy $KOPIA została — usuń ją: $SKRYPTY/kopia-budowy.sh $APLIKACJA --usun $KOPIA" >&2
+  fi
+}
+trap sprzataj_tymczasowe EXIT
+
+cd "$KORZEN_KODU"
+wczytaj_haki "$KORZEN_KODU" || [ -z "$HAKI" ] || echo "UWAGA: w drzewie budowy nie ma $HAKI — budowa bez haków aplikacji" >&2
+sprawdz_parametry_aplikacji
+
+ODCISK_START="$(odcisk_aplikacji)"
+
+# Źródło wersji: z jakiego commita i czy ten commit jest na gałęzi źródłowej. Stan gałęzi zdalnej
+# to lokalna kopia z ostatniego pobrania — dlatego obok odpowiedzi stoi jej skrót. Drzewo liczy się
+# razem z plikami nieśledzonymi: nieśledzony moduł trafiłby do wersji.
+zrodlo_wersji() {
+  local commit zrodlowy na_galezi galezie drzewo podglad
+  podglad="$([ "$PODGLAD" -eq 1 ] && echo tak || echo nie)"
+  if [ "$(git rev-parse --show-toplevel 2>/dev/null)" != "$(pwd -P)" ]; then
+    printf 'commit=brak\ngalaz-zrodlowa=%s\ngalaz-zrodlowa-commit=brak\nna-galezi-zrodlowej=nieznane\ngalezie-zdalne=-\ndrzewo=nieznane\npodglad=%s\n' \
+      "$GALAZ_ZRODLOWA" "$podglad"
+    return
+  fi
+  commit="$(git rev-parse HEAD)"
+  zrodlowy="$(git rev-parse --verify --quiet "$GALAZ_ZRODLOWA^{commit}" || echo brak)"
+  if [ "$zrodlowy" = brak ]; then
+    na_galezi=nieznane
+  elif git merge-base --is-ancestor "$commit" "$zrodlowy"; then
+    na_galezi=tak
+  else
+    na_galezi=nie
+  fi
+  # Bez dowiązań symbolicznych (origin/HEAD), bo powtarzają gałąź, na którą wskazują.
+  galezie="$(git for-each-ref --contains "$commit" refs/remotes \
+    --format='%(if)%(symref)%(then)%(else)%(refname:short)%(end)' 2>/dev/null | sed '/^$/d' | paste -sd, - || true)"
+  if [ -n "$(git status --porcelain 2>/dev/null)" ]; then drzewo=zmienione; else drzewo=czyste; fi
+  printf 'commit=%s\ngalaz-zrodlowa=%s\ngalaz-zrodlowa-commit=%s\nna-galezi-zrodlowej=%s\ngalezie-zdalne=%s\ndrzewo=%s\npodglad=%s\n' \
+    "$commit" "$GALAZ_ZRODLOWA" "$zrodlowy" "$na_galezi" "${galezie:--}" "$drzewo" "$podglad"
+}
+ZRODLO="$(zrodlo_wersji)"
+
+powiedz "=== wydanie $APLIKACJA $ZNACZNIK ==="
+printf '%s\n' "$ZRODLO" >>"$DZIENNIK"
+if ! grep -qx 'na-galezi-zrodlowej=tak' <<<"$ZRODLO"; then
+  powiedz "UWAGA: commit spoza $GALAZ_ZRODLOWA ($(sed -n 's/^na-galezi-zrodlowej=//p' <<<"$ZRODLO")) — na produkcję trafiają tylko wersje z gałęzi źródłowej"
+fi
+
+if [ "$PODGLAD" -eq 1 ]; then
+  if ! grep -qx 'drzewo=czyste' <<<"$ZRODLO" || ! grep -qx 'na-galezi-zrodlowej=tak' <<<"$ZRODLO"; then
+    powiedz "UWAGA: podgląd z niezatwierdzonego albo niewypchniętego stanu — tej wersji nie wystawia się (podglad=tak)"
+  fi
+else
+  if grep -qx 'commit=brak' <<<"$ZRODLO"; then
+    powiedz "ODMOWA: $KORZEN_KODU nie jest korzeniem repozytorium git — wersja musi mieć commit (podgląd: --podglad)"
+    exit 1
+  fi
+  if ! grep -qx 'drzewo=czyste' <<<"$ZRODLO"; then
+    powiedz "ODMOWA: drzewo robocze ma niezatwierdzone zmiany albo pliki nieśledzone — wersja tylko ze stanu zatwierdzonego (bez --kod budowa idzie w czystej kopii; podgląd: --podglad)"
+    { git status --porcelain | head -n 20 | tee -a "$DZIENNIK" >&2; } || true
+    exit 1
+  fi
+  if ! grep -qx 'na-galezi-zrodlowej=tak' <<<"$ZRODLO" && grep -qx 'galezie-zdalne=-' <<<"$ZRODLO"; then
+    powiedz "ODMOWA: commit $(git rev-parse --short HEAD) nie jest ani na $GALAZ_ZRODLOWA, ani na żadnej gałęzi zdalnej — zatwierdź i wypchnij go (podgląd: --podglad)"
+    exit 1
+  fi
+fi
+
+# Rodzaj bramki ustawia hak budowy (pelna albo czesciowa); bez bramki — pominieta.
+RODZAJ_BRAMKI=czesciowa
+zbuduj_aplikacji
+if [ "$BEZ_BRAMKI" = --bez-bramki ]; then RODZAJ_BRAMKI=pominieta; fi
+
+# Bramka nie może zmienić pliku śledzonego: wersja ma odpowiadać commitowi, z którego powstała.
+if ! grep -qx 'commit=brak' <<<"$ZRODLO"; then
+  ZMIENIONE="$(git status --porcelain --untracked-files=no 2>/dev/null || true)"
+  if [ -n "$ZMIENIONE" ]; then
+    if [ "$PODGLAD" -eq 1 ]; then
+      powiedz "UWAGA: po bramce pliki śledzone różnią się od commita (podgląd — bez odmowy)"
+    else
+      powiedz "ODMOWA: bramka zmieniła pliki śledzone — wersja nie odpowiadałaby commitowi"
+    fi
+    { printf '%s\n' "$ZMIENIONE" | head -n 20 | tee -a "$DZIENNIK" >&2; } || true
+    if declare -F podpowiedz_zmian_aplikacji >/dev/null; then podpowiedz_zmian_aplikacji "$ZMIENIONE"; fi
+    git diff --stat >>"$DZIENNIK" 2>&1 || true
+    if [ "$PODGLAD" -eq 0 ]; then exit 1; fi
+  fi
+fi
+
+powiedz "--- odcisk źródeł ---"
+if [ "$ODCISK_START" != "$(odcisk_aplikacji)" ]; then
+  powiedz "PRZERWANE: źródła zmieniły się w trakcie bramki"
+  {
+    echo "Źródła zmieniły się między startem bramki a budową artefaktu."
+    echo "Testy przeszły na innym kodzie niż ten, który trafiłby do wersji."
+  } | tee -a "$DZIENNIK" >&2
+  exit 1
+fi
+
+powiedz "--- artefakt ---"
+# Znacznik ma rozdzielczość minuty z numerem; ta sama nazwa znaczy wyścig z inną budową.
+if [ -e "$DOCELOWY" ]; then
+  powiedz "PRZERWANE: wersja $ZNACZNIK już istnieje — zbuduj ponownie"
+  exit 1
+fi
+rm -rf "$DOCELOWY.tmp"
+mkdir -p "$DOCELOWY.tmp"
+artefakt_aplikacji "$DOCELOWY.tmp"
+
+git rev-parse HEAD > "$DOCELOWY.tmp/WYDANIE-COMMIT" 2>/dev/null || echo brak > "$DOCELOWY.tmp/WYDANIE-COMMIT"
+printf '%s\nbramka=%s\n' "$ZRODLO" "$RODZAJ_BRAMKI" > "$DOCELOWY.tmp/WYDANIE-ZRODLO"
+# Zawsze, także pusty: pusty plik mówi „drzewo czyste”, a brak pliku nie mówiłby nic.
+if grep -qx 'commit=brak' <<<"$ZRODLO"; then
+  : > "$DOCELOWY.tmp/WYDANIE-ZMIANY"
+else
+  git status --porcelain > "$DOCELOWY.tmp/WYDANIE-ZMIANY" 2>/dev/null || : > "$DOCELOWY.tmp/WYDANIE-ZMIANY"
+fi
+date -Is > "$DOCELOWY.tmp/WYDANIE-DATA"
+
+# Manifest sum: każdy plik wersji z sumą SHA-256, także WYDANIE-*. Sprawdza go wypchnij.sh
+# (sha256sum -c w katalogu wersji); sumę samego manifestu zapisują dzienniki budowy i promocji.
+powiedz "--- manifest sum SHA-256 ---"
+( cd "$DOCELOWY.tmp" && find . -type f ! -name MANIFEST.sha256 -print0 | LC_ALL=C sort -z \
+    | xargs -0 -r sha256sum ) > "$DOCELOWY.tmp/MANIFEST.sha256"
+powiedz "manifest: $(wc -l < "$DOCELOWY.tmp/MANIFEST.sha256") plików, sha256 manifestu $(sha256sum "$DOCELOWY.tmp/MANIFEST.sha256" | cut -d' ' -f1)"
+
+# Utwardzenie: wersja należy do root i nikt nie ma prawa zapisu — usługa i konto budujące mogą ją
+# tylko czytać. Przed przemianowaniem, więc wersja pojawia się od razu utwardzona.
+if [ "$UTWARDZ" = 1 ] && [ "${WYDANIA_UTWARDZ:-1}" = 1 ]; then
+  powiedz "--- utwardzenie wersji: właściciel root, bez prawa zapisu ---"
+  if ! sudo -n chown -R root:root "$DOCELOWY.tmp" || ! sudo -n chmod -R a-w "$DOCELOWY.tmp"; then
+    powiedz "PRZERWANE: utwardzenie wersji nie wyszło (sudo) — $DOCELOWY.tmp zostaje; usuwa go: sudo /danaco/programy/bin/rm -r $DOCELOWY.tmp"
+    exit 1
+  fi
+  ROOT=(sudo -n)
+else
+  ROOT=()
+fi
+
+powiedz "--- współdzielenie plików z poprzednimi wersjami ---"
+# Pliki identyczne z plikami innych wersji (treść, właściciel, prawa) stają się twardymi
+# dowiązaniami: każda wersja dalej jest kompletna i niezależna, a na dysku przybywają tylko pliki
+# zmienione. Wersje są niezmienne, więc wspólny plik nie zmieni się w jednej z nich. Przy
+# utwardzeniu dowiązania zakłada root: przy fs.protected_hardlinks=1 konto budujące nie dowiąże
+# cudzego pliku. Niepowodzenie nie przerywa budowy: wersja jest wtedy pełną kopią.
+mapfile -t INNE_WERSJE < <(find "$WERSJE" -mindepth 1 -maxdepth 1 -type d ! -name '.*' ! -name '*.tmp' 2>/dev/null)
+if [ ${#INNE_WERSJE[@]} -gt 0 ]; then
+  if ! WYNIK_DOWIAZAN="$("${ROOT[@]}" hardlink --keep-oldest --ignore-time "$DOCELOWY.tmp" "${INNE_WERSJE[@]}" 2>&1)"; then
+    powiedz "UWAGA: współdzielenie plików nie wyszło — wersja jest pełną kopią"
+  fi
+  printf '%s\n' "$WYNIK_DOWIAZAN" >>"$DZIENNIK"
+fi
+mv "$DOCELOWY.tmp" "$DOCELOWY"
+
+powiedz "gotowe: $DOCELOWY (bramka=$RODZAJ_BRAMKI)"
+printf '%s\n' "$ZNACZNIK"
