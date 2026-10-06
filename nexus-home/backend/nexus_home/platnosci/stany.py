@@ -1,8 +1,8 @@
 """Stany sprzedaży i subskrypcji: jeden opis dla serwera, interfejsu i testów.
 
 Każdy stan niesie tytuł, komunikat mówiący, co zrobić dalej, oraz kod działania,
-który interfejs zamienia na przycisk. Treść rozstrzyga serwer, więc moduł Płatności,
-portal i testy pokazują ten sam komunikat w tej samej sytuacji.
+który interfejs zamienia na przycisk. Treść rozstrzyga serwer, więc ekran planów
+konta i testy pokazują ten sam komunikat w tej samej sytuacji.
 """
 
 from __future__ import annotations
@@ -10,8 +10,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 from datetime import datetime
 
-from nexus.db import utcnow
-from nexus.platnosci.model import (
+from nexus_home.db import utcnow
+from nexus_home.platnosci.model import (
     STATUS_ANULOWANA,
     STATUS_NIEPELNA,
     STATUS_PROBNA,
@@ -20,7 +20,7 @@ from nexus.platnosci.model import (
     Faktura,
     Subskrypcja,
 )
-from nexus.platnosci.plany import PLAN_DOMYSLNY, pozycja_katalogu
+from nexus_home.platnosci.plany import PLAN_DOMYSLNY, pozycja_katalogu
 
 # Kody działań; interfejs zamienia je na przycisk obok komunikatu.
 DZIALANIE_BRAK = "brak"
