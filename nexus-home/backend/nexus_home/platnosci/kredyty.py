@@ -140,19 +140,31 @@ class RuchKredytow(Base):
     klucz_stripe: Mapped[str | None] = mapped_column(String(80), nullable=True)
 
 
+#: Nagłówek odmowy 402 z braku środków: interfejs pokazuje przy nim przejście do dokupienia
+#: dostępu i zmiany planu. Inne odmowy 402 (limity planu) go nie mają.
+NAGLOWEK_BRAKU_SRODKOW = {"X-Nexus-Odmowa": "brak-srodkow"}
+KOMUNIKAT_WYCZERPANY = (
+    "Środki na tym koncie się wyczerpały. Dokup dostęp albo przejdź na wyższy plan, "
+    "a zadania ruszą od razu."
+)
+KOMUNIKAT_ZA_MALO = (
+    "Środki na koncie nie wystarczą na to zadanie. Dokup dostęp albo przejdź na wyższy plan "
+    "i uruchom je ponownie."
+)
+
+
 class BrakKredytow(Exception):
-    """Konto wyczerpało dostęp na kolejne zlecenie.
+    """Konto nie ma środków na kolejne zlecenie: wyczerpane albo za małe na jego koszt.
 
     Komunikat nie mówi o kredytach: jednostka rozliczeniowa jest nasza, nie użytkownika.
     Ma on wiedzieć, że praca stanęła i jak ją wznowić — liczba, której nigdzie nie widział,
-    niczego by tu nie wyjaśniła.
+    niczego by tu nie wyjaśniła. ``koszt`` podaje się, gdy saldo jest dodatnie, ale mniejsze
+    od kosztu zadania — wtedy konto się nie wyczerpało i komunikat nie może tak twierdzić.
     """
 
-    def __init__(self, saldo: int) -> None:
-        super().__init__(
-            "Dostęp na tym koncie się wyczerpał. Przedłuż go albo odnów plan, "
-            "a zadania ruszą od razu."
-        )
+    def __init__(self, saldo: int, koszt: int | None = None) -> None:
+        za_malo = koszt is not None and saldo >= PROG_ZLECENIA
+        super().__init__(KOMUNIKAT_ZA_MALO if za_malo else KOMUNIKAT_WYCZERPANY)
         self.saldo = saldo
         # 402 Payment Required: dalsza praca wymaga doładowania.
         self.status = 402
