@@ -632,6 +632,29 @@ def test_translate_document_tool_runs_cli_with_text_on_stdin(harness: ToolHarnes
     assert DocxDocument(str(result.files[0].path)).paragraphs[0].text == "ZAŻÓŁĆ GĘŚLĄ JAŹŃ. Z"
 
 
+def test_translate_document_tool_hides_raw_cli_error(harness: ToolHarness, tmp_path: Path) -> None:
+    # Odmowa albo błąd modelu: CLI kończy się kodem 1 z kopertą JSON (is_error). Użytkownik ma
+    # dostać komunikat Tłumacza, a nie surowy wynik CLI z ToolContext.run_command.
+    cli = tmp_path / "claude-atrapa"
+    cli.write_text(
+        f"#!{sys.executable}\n"
+        "import json, sys\n"
+        "sys.stdin.read()\n"
+        "print(json.dumps({'type': 'result', 'is_error': True, 'result': 'API Error', 'usage': {}}))\n"
+        "sys.exit(1)\n",
+        encoding="utf-8",
+    )
+    cli.chmod(0o755)
+    harness.settings.claude_bin = str(cli)
+    source = tmp_path / "krotki.docx"
+    document = DocxDocument()
+    document.add_paragraph("Dzień dobry.")
+    document.save(source)
+    with pytest.raises(ToolError) as blad:
+        call(harness, "translate_document", file_id=harness.add(source), target_language="en")
+    assert str(blad.value) == tlumaczenie.KOMUNIKAT_AWARII
+
+
 def test_translation_api(client: TestClient, monkeypatch: pytest.MonkeyPatch) -> None:
     class Fake:
         detected = "pl"
