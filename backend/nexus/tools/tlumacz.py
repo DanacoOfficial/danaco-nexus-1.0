@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import logging
 from pathlib import Path
 
 from pydantic import Field
@@ -9,7 +10,12 @@ from pydantic import Field
 from nexus.tools.base import OutputFile, ToolContext, ToolError, ToolInput, ToolResult, registry
 from nexus.tools.common import with_suffix
 from nexus.tworczy import tlumaczenie
-from nexus.tworczy.tlumaczenie import STYLES, ClaudeTranslator, Translate, TranslationError
+from nexus.tworczy.tlumaczenie import KOMUNIKAT_AWARII, STYLES, ClaudeTranslator, Translate, TranslationError
+
+logger = logging.getLogger(__name__)
+
+#: Kod wyjścia Claude Code CLI przy błędzie zgłoszonym w kopercie JSON (``is_error``).
+KOD_BLEDU_CLI = 1
 
 
 class TranslateDocumentInput(ToolInput):
@@ -24,9 +30,20 @@ def make_translator(ctx: ToolContext, args: TranslateDocumentInput) -> Translate
     """Tłumacz segmentów: Claude Code CLI uruchamiany z przerywaniem po anulowaniu zadania."""
 
     def runner(command: list[str], env: dict[str, str], cwd: Path, wejscie: str) -> str:
-        return ctx.run_command(
-            command, timeout=ctx.settings.tworczy_translate_timeout_s, cwd=cwd, env=env, wejscie=wejscie
-        ).stdout
+        # Błąd modelu CLI zgłasza kodem 1 z kopertą JSON na wyjściu; kopertę rozpoznaje
+        # parse_cli_output. ToolError z run_command pokazałby użytkownikowi surowy wynik CLI.
+        wynik = ctx.run_command(
+            command,
+            timeout=ctx.settings.tworczy_translate_timeout_s,
+            cwd=cwd,
+            env=env,
+            accepted_codes=(0, KOD_BLEDU_CLI),
+            wejscie=wejscie,
+        )
+        if wynik.returncode != 0 and not wynik.stdout.strip():
+            logger.warning("Silnik tłumaczenia zakończył się błędem: %s", wynik.stderr.strip()[-500:])
+            raise TranslationError(KOMUNIKAT_AWARII)
+        return wynik.stdout
 
     return ClaudeTranslator(
         ctx.settings,
