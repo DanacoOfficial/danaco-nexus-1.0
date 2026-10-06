@@ -34,7 +34,7 @@ listę. Uruchamiane raz na dobę (timer wdrożenia); przeglądarka pobiera list�
 ## Klucze
 
 Klucz deweloperski: `dev-keys/cup-1.pem` (poza repozytorium). Klucz publiczny trafia do przeglądarki
-przez `nexus_cup_public_key` w `nexus-one-browser/build/config/nexus_services.gni`. Klucz produkcyjny —
+przez `nexus_cup_public_key` w `przegladarka/build/config/nexus_services.gni`. Klucz produkcyjny —
 BLOCKERS B-04.
 
 ## Testy

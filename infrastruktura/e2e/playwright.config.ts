@@ -1,6 +1,6 @@
 import { defineConfig, devices } from '@playwright/test';
 
-// Runs against a started compose stack (nexus-infra/compose, service `portal` on :8443).
+// Runs against a started compose stack (infrastruktura/compose, service `portal` on :8443).
 export default defineConfig({
   testDir: '.',
   timeout: 180_000,

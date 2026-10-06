@@ -1,4 +1,4 @@
-# Nexus One update server (Omaha 4 + CUP). Build context: nexus-infra/update-server.
+# Nexus One update server (Omaha 4 + CUP). Build context: infrastruktura/update-server.
 FROM node:24-alpine AS build
 WORKDIR /app
 RUN corepack enable
