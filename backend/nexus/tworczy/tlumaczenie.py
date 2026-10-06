@@ -168,6 +168,10 @@ def parse_cli_output(stdout: str, expected: int) -> tuple[list[str], str]:
     translations = payload.get("translations") if isinstance(payload, dict) else None
     if not isinstance(translations, list) or not all(isinstance(item, str) for item in translations):
         raise TranslationError("Tłumacz zwrócił niepełny wynik.")
+    if expected == 1 and len(translations) > 1:
+        # Długi segment z wieloma zdaniami model potrafi zwrócić zdanie po zdaniu; całość
+        # jest tłumaczeniem tego jednego segmentu.
+        translations = [" ".join(item.strip() for item in translations)]
     if len(translations) != expected:
         raise TranslationError(f"Tłumacz zwrócił {len(translations)} segmentów zamiast {expected}.")
     return translations, str(payload.get("source_language") or "")

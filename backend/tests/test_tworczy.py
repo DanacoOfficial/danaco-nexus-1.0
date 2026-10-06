@@ -444,6 +444,14 @@ def test_parse_cli_output_variants() -> None:
     assert "limit" not in str(blad.value)
 
 
+def test_parse_cli_output_laczy_zdania_jednego_segmentu() -> None:
+    wynik = {"translations": ["First sentence.", " Second sentence."], "source_language": "pl"}
+    koperta = json.dumps({"type": "result", "structured_output": wynik})
+    assert tlumaczenie.parse_cli_output(koperta, 1) == (["First sentence. Second sentence."], "pl")
+    with pytest.raises(tlumaczenie.TranslationError, match="2 segmentów zamiast 3"):
+        tlumaczenie.parse_cli_output(koperta, 3)
+
+
 def test_translate_segments_deduplicates_and_retries_single() -> None:
     calls: list[list[str]] = []
 
