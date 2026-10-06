@@ -41,6 +41,7 @@ WYKAZ: dict[str, frozenset[str]] = {
             "stripe-webhook",
             "test-poczta.env",
             "test-produkcja-poczta.env",
+            "test-saldo-poczta.env",
             "test-saldo.env",
             "valkey",
             "vapid",
