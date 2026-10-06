@@ -1,0 +1,196 @@
+{
+  "color": {
+    "bg": {
+      "canvas": {
+        "$type": "color",
+        "$value": "{palette.midnight.950}"
+      },
+      "surface": {
+        "$type": "color",
+        "$value": "{palette.midnight.900}"
+      },
+      "surface-raised": {
+        "$type": "color",
+        "$value": "{palette.midnight.800}"
+      },
+      "surface-sunken": {
+        "$type": "color",
+        "$value": "{palette.midnight.950}"
+      },
+      "inverse": {
+        "$type": "color",
+        "$value": "{palette.midnight.100}"
+      }
+    },
+    "fg": {
+      "default": {
+        "$type": "color",
+        "$value": "{palette.midnight.50}"
+      },
+      "muted": {
+        "$type": "color",
+        "$value": "{palette.midnight.200}"
+      },
+      "subtle": {
+        "$type": "color",
+        "$value": "{palette.midnight.300}"
+      },
+      "disabled": {
+        "$type": "color",
+        "$value": "{palette.midnight.500}"
+      },
+      "inverse": {
+        "$type": "color",
+        "$value": "{palette.midnight.950}"
+      },
+      "on-accent": {
+        "$type": "color",
+        "$value": "{palette.midnight.950}"
+      }
+    },
+    "border": {
+      "default": {
+        "$type": "color",
+        "$value": "{palette.midnight.800}"
+      },
+      "strong": {
+        "$type": "color",
+        "$value": "{palette.midnight.400}"
+      },
+      "focus": {
+        "$type": "color",
+        "$value": "{palette.violet.300}"
+      }
+    },
+    "accent": {
+      "default": {
+        "$type": "color",
+        "$value": "{palette.violet.300}"
+      },
+      "hover": {
+        "$type": "color",
+        "$value": "{palette.violet.200}"
+      },
+      "active": {
+        "$type": "color",
+        "$value": "{palette.violet.100}"
+      },
+      "fg": {
+        "$type": "color",
+        "$value": "{palette.violet.300}"
+      },
+      "subtle": {
+        "$type": "color",
+        "$value": "{palette.violet.900}"
+      },
+      "on-subtle": {
+        "$type": "color",
+        "$value": "{palette.violet.100}"
+      }
+    },
+    "status": {
+      "danger": {
+        "fg": {
+          "$type": "color",
+          "$value": "{palette.red.300}"
+        },
+        "bg": {
+          "$type": "color",
+          "$value": "{palette.red.950}"
+        },
+        "border": {
+          "$type": "color",
+          "$value": "{palette.red.700}"
+        },
+        "solid": {
+          "$type": "color",
+          "$value": "{palette.red.400}"
+        },
+        "on-solid": {
+          "$type": "color",
+          "$value": "{palette.neutral.950}"
+        }
+      },
+      "warning": {
+        "fg": {
+          "$type": "color",
+          "$value": "{palette.amber.300}"
+        },
+        "bg": {
+          "$type": "color",
+          "$value": "{palette.amber.950}"
+        },
+        "border": {
+          "$type": "color",
+          "$value": "{palette.amber.700}"
+        },
+        "solid": {
+          "$type": "color",
+          "$value": "{palette.amber.400}"
+        },
+        "on-solid": {
+          "$type": "color",
+          "$value": "{palette.neutral.950}"
+        }
+      },
+      "success": {
+        "fg": {
+          "$type": "color",
+          "$value": "{palette.green.300}"
+        },
+        "bg": {
+          "$type": "color",
+          "$value": "{palette.green.950}"
+        },
+        "border": {
+          "$type": "color",
+          "$value": "{palette.green.700}"
+        },
+        "solid": {
+          "$type": "color",
+          "$value": "{palette.green.400}"
+        },
+        "on-solid": {
+          "$type": "color",
+          "$value": "{palette.neutral.950}"
+        }
+      },
+      "info": {
+        "fg": {
+          "$type": "color",
+          "$value": "{palette.blue.300}"
+        },
+        "bg": {
+          "$type": "color",
+          "$value": "{palette.blue.950}"
+        },
+        "border": {
+          "$type": "color",
+          "$value": "{palette.blue.700}"
+        },
+        "solid": {
+          "$type": "color",
+          "$value": "{palette.blue.400}"
+        },
+        "on-solid": {
+          "$type": "color",
+          "$value": "{palette.neutral.950}"
+        }
+      }
+    },
+    "shadow": {
+      "key": {
+        "$type": "color",
+        "$value": "#02061080"
+      },
+      "ambient": {
+        "$type": "color",
+        "$value": "#b1c2df1f"
+      }
+    },
+    "scrim": {
+      "$type": "color",
+      "$value": "#020610a6"
+    }
+  }
+}

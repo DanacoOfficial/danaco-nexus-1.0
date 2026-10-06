@@ -1,0 +1,13 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": { "noEmit": true, "types": ["node"] },
+  "include": [
+    "types",
+    "stories",
+    "tests",
+    ".storybook",
+    "vitest.config.ts",
+    "playwright.config.ts",
+    "test-setup"
+  ]
+}
