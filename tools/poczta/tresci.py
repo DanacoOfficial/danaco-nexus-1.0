@@ -263,7 +263,7 @@ W.append(Wiadomosc(
         szczegoly("", [("Urządzenie", "{{ urzadzenie }}"), ("Kiedy", "{{ czas }}"), ("Adres IP", "{{ adres_ip }}")]),
         akapit("Jeśli to Ty — nic nie musisz robić."),
         ramka("uwaga", "Zmień hasło i wyloguj pozostałe urządzenia",
-              "W aplikacji otwórz Ustawienia → Konto i zmień hasło: to kończy sesje na pozostałych urządzeniach i unieważnia ich klucze. Listę zalogowanych przeglądarek pokazuje Ustawienia → Bezpieczeństwo i dane. Nie możesz się zalogować? Użyj „Odzyskaj hasło” na [stronie konta]({{ link_konta }}).",
+              "W aplikacji otwórz Ustawienia → Konto, zaznacz „Wyloguj mnie ze wszystkich urządzeń” i zmień hasło: to kończy sesje na pozostałych urządzeniach i unieważnia ich klucze. Listę zalogowanych przeglądarek pokazuje Ustawienia → Bezpieczeństwo i dane. Nie możesz się zalogować? Użyj „Odzyskaj hasło” na [stronie konta]({{ link_konta }}).",
               etykieta="To nie Ty?", dzialanie=("Zabezpiecz konto", "{{ link_ustawien }}")),
     ],
     zmienne=_p(
