@@ -1,0 +1,13 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "jsx": "react-jsx",
+    "types": ["node"],
+    "rootDir": "src/web",
+    "outDir": "dist/web",
+    "declaration": true
+  },
+  "include": ["src/web"],
+  "exclude": ["src/web/**/*.test.tsx", "src/web/**/*.test.ts", "src/web/**/*.stories.tsx"]
+}

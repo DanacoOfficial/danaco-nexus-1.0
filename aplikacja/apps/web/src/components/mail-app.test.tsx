@@ -1,0 +1,441 @@
+// @vitest-environment jsdom
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { INITIAL_STATE, type MailState } from '../client/mail-state';
+import { messages } from '../i18n/messages';
+
+const t = messages('pl');
+
+const hoisted = vi.hoisted(() => ({
+  open: vi.fn(),
+  subscribe: vi.fn(),
+  controller: null as unknown,
+  accounts: [] as { id: string; name: string; personal: boolean }[],
+  opened: [] as string[],
+  push: null as unknown,
+  enable: vi.fn(),
+}));
+
+vi.mock('@nexus-mail/jmap-client', async (original) => ({
+  ...(await original<typeof import('@nexus-mail/jmap-client')>()),
+  JmapClient: class {
+    accounts() {
+      return Promise.resolve(hoisted.accounts);
+    }
+    accountId() {
+      return Promise.reject(new Error('no such capability in the test double'));
+    }
+  },
+  WebPushApi: class {},
+  MailApi: class {
+    static open = hoisted.open;
+    readonly emails = () => Promise.resolve({ list: [] });
+    readonly conversation = () => Promise.resolve([]);
+    readonly mailboxes = () => Promise.resolve({ list: [{ id: 'in', role: 'inbox' }] });
+    readonly page = () =>
+      Promise.resolve({
+        emails: {
+          list: [
+            {
+              id: `m-${this.accountId}`,
+              receivedAt: '2026-09-30T08:00:00Z',
+              subject: `Poczta ${this.accountId}`,
+              from: null,
+            },
+          ],
+        },
+      });
+    constructor(
+      _client: unknown,
+      readonly accountId: string,
+    ) {
+      hoisted.opened.push(accountId);
+    }
+  },
+  subscribe: hoisted.subscribe,
+}));
+
+vi.mock('@nexus-mail/sync', () => ({
+  IndexedDbStore: { open: () => Promise.resolve({}) },
+  SyncEngine: class {},
+}));
+
+class FakeController {
+  state: MailState = INITIAL_STATE;
+  listeners = new Set<() => void>();
+  calls: [string, ...unknown[]][] = [];
+  subscribe = (listener: () => void) => {
+    this.listeners.add(listener);
+    return () => this.listeners.delete(listener);
+  };
+  snapshot = () => this.state;
+  set(patch: Partial<MailState>) {
+    this.state = { ...this.state, ...patch };
+    for (const listener of this.listeners) listener();
+  }
+  record =
+    (name: string) =>
+    (...args: unknown[]) => {
+      this.calls.push([name, ...args]);
+      return Promise.resolve();
+    };
+  start = this.record('start');
+  openMailbox = this.record('openMailbox');
+  search = this.record('search');
+  loadMore = this.record('loadMore');
+  open = this.record('open');
+  select = this.record('select');
+  move = this.record('move');
+  moveToRole = this.record('moveToRole');
+  toggleFlag = this.record('toggleFlag');
+  setKeyword = this.record('setKeyword');
+  onStateChange = this.record('onStateChange');
+  identities = () => Promise.resolve([{ id: 'i1', name: 'Jan', email: 'jan@example.com' }]);
+  mailbox = (role: string) => this.state.mailboxes.find((entry) => entry.role === role);
+  dismissRejected = () => {
+    this.set({ rejected: 0 });
+  };
+}
+
+vi.mock('../client/mail-controller', () => ({
+  MailController: class {
+    constructor() {
+      return hoisted.controller as object;
+    }
+  },
+}));
+
+vi.mock('../client/notifications', () => ({
+  browserPush: () => hoisted.push,
+  enableNotifications: (...args: unknown[]) => hoisted.enable(...args) as Promise<string>,
+}));
+
+const { MailApp } = await import('./mail-app');
+
+beforeAll(() => {
+  Object.defineProperty(HTMLElement.prototype, 'offsetHeight', { configurable: true, get: () => 800 });
+  Object.defineProperty(HTMLElement.prototype, 'offsetWidth', { configurable: true, get: () => 480 });
+  vi.stubGlobal('indexedDB', {});
+});
+
+let controller: FakeController;
+const stop = vi.fn();
+
+beforeEach(() => {
+  hoisted.accounts = [];
+  hoisted.opened = [];
+  controller = new FakeController();
+  hoisted.controller = controller;
+  hoisted.open.mockResolvedValue({
+    accountId: 'acc',
+    emails: () => Promise.resolve({ list: [] }),
+    conversation: () => Promise.resolve([]),
+  });
+  hoisted.subscribe.mockImplementation(
+    (_client: unknown, options: { onStateChange: (change: unknown) => void }) => {
+      options.onStateChange({ changed: {} });
+      options.onStateChange({ changed: { acc: { CalendarEvent: 's2' } } });
+      return Promise.resolve(stop);
+    },
+  );
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(() => Promise.resolve(Response.json({ location: '/bye' }))),
+  );
+});
+
+afterEach(() => {
+  cleanup();
+  vi.clearAllMocks();
+});
+
+const mailbox = (id: string, role: string | null, name: string) =>
+  ({
+    id,
+    role,
+    name,
+    parentId: null,
+    sortOrder: 0,
+    totalEmails: 0,
+    unreadEmails: 0,
+    totalThreads: 0,
+    unreadThreads: 0,
+    isSubscribed: true,
+    myRights: {},
+  }) as never;
+
+const email = {
+  id: 'e1',
+  threadId: 't',
+  mailboxIds: { i: true },
+  keywords: {},
+  receivedAt: '2026-09-30T10:00:00Z',
+  from: [{ name: 'Anna', email: 'anna@example.com' }],
+  to: [],
+  subject: 'Plan',
+  preview: 'p',
+  hasAttachment: false,
+  textBody: [],
+  bodyValues: {},
+  attachments: [],
+} as never;
+
+describe('mail app', () => {
+  it('connects, lists, searches and handles keyboard shortcuts', async () => {
+    const assign = vi.fn();
+    vi.stubGlobal('location', { ...window.location, origin: 'https://mail.example.com', assign });
+    render(<MailApp email="jan@example.com" name="Jan" locale="pl" />);
+    await waitFor(() => {
+      expect(controller.calls.some(([name]) => name === 'start')).toBe(true);
+    });
+    expect(controller.calls).toContainEqual(['onStateChange', { changed: {} }]);
+    controller.set({
+      mailboxes: [
+        mailbox('i', 'inbox', 'Odebrane'),
+        mailbox('d', 'drafts', 'Szkice'),
+        mailbox('s', 'sent', 'Wysłane'),
+      ],
+      mailboxId: 'i',
+      ids: ['e1'],
+      emails: { e1: email },
+      online: false,
+      error: 'zepsute',
+    });
+    expect(await screen.findByText(t.offline)).toBeTruthy();
+    expect(screen.getByText(`${t.error}: zepsute`)).toBeTruthy();
+    fireEvent.click(screen.getByText('Szkice'));
+    expect(controller.calls).toContainEqual(['openMailbox', 'd']);
+    fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'from:anna' } });
+    fireEvent.submit(screen.getByRole('search'));
+    expect(controller.calls).toContainEqual(['search', 'from:anna']);
+    for (const key of ['e', '#', 's', '/', 'x']) fireEvent.keyDown(window, { key });
+    expect(controller.calls.map(([name]) => name)).toEqual(
+      expect.arrayContaining(['moveToRole', 'toggleFlag']),
+    );
+    expect(document.activeElement?.id).toBe('nm-search');
+    fireEvent.keyDown(document.activeElement!, { key: 'e' });
+    fireEvent.keyDown(window, { key: 'c' });
+    expect(await screen.findByRole('dialog')).toBeTruthy();
+    fireEvent.click(screen.getByText(t.discard));
+    expect(screen.queryByRole('dialog')).toBeNull();
+    fireEvent.click(screen.getByText(t.compose));
+    expect(screen.getByRole('dialog')).toBeTruthy();
+    fireEvent.click(screen.getByText(t.discard));
+    fireEvent.click(screen.getByText(t.signOut));
+    await waitFor(() => {
+      expect(assign).toHaveBeenCalledWith('/bye');
+    });
+    vi.unstubAllGlobals();
+    vi.stubGlobal('indexedDB', {});
+  });
+
+  it('opens the reader, acts on the message and shows the undo toast', async () => {
+    render(<MailApp email="jan@example.com" name="" locale="en" />);
+    await waitFor(() => {
+      expect(controller.calls.length).toBeGreaterThan(0);
+    });
+    expect(screen.getByText('jan@example.com')).toBeTruthy();
+    controller.set({
+      mailboxes: [
+        mailbox('i', 'inbox', 'Inbox'),
+        mailbox('d', 'drafts', 'Drafts'),
+        mailbox('s', 'sent', 'Sent'),
+      ],
+      ids: ['e1', 'gone'],
+      emails: { e1: email },
+      active: 'e1',
+      loading: true,
+    });
+    const en = messages('en');
+    expect(await screen.findByRole('heading', { name: 'Plan' })).toBeTruthy();
+    for (const label of [en.archive, en.delete, en.spam, en.flag, en.markUnread])
+      fireEvent.click(screen.getByText(label));
+    expect(controller.calls).toContainEqual(['setKeyword', ['e1'], '$seen', false]);
+    await waitFor(() => {
+      expect((screen.getByText(en.reply) as HTMLButtonElement).disabled).toBe(true);
+    });
+  });
+
+  it('replies, forwards, sends and undoes from the toast', async () => {
+    const submit = vi.fn(() => Promise.resolve('sub1'));
+    hoisted.open.mockResolvedValue({
+      accountId: 'acc',
+      emails: () => Promise.resolve({ list: [email] }),
+      conversation: () => Promise.resolve([email]),
+      saveDraft: () => Promise.resolve('d1'),
+      submit,
+      cancelSubmission: () => Promise.resolve(true),
+      updateEmails: () => Promise.resolve({}),
+      vacation: () => Promise.resolve(undefined),
+      setVacation: () => Promise.resolve(),
+      sieveScript: () => Promise.resolve(null),
+      saveSieveScript: () => Promise.resolve(),
+    });
+    render(<MailApp email="jan@example.com" name="Jan" locale="pl" />);
+    await waitFor(() => {
+      expect(controller.calls.length).toBeGreaterThan(0);
+    });
+    controller.set({
+      mailboxes: [
+        mailbox('i', 'inbox', 'Odebrane'),
+        mailbox('d', 'drafts', 'Szkice'),
+        mailbox('s', 'sent', 'Wysłane'),
+      ],
+      ids: ['e1'],
+      emails: { e1: email },
+      active: 'e1',
+    });
+    await waitFor(() => {
+      expect((screen.getByText(t.forward) as HTMLButtonElement).disabled).toBe(false);
+    });
+    fireEvent.click(screen.getByText(t.forward));
+    expect((await screen.findByRole('dialog')).textContent).toContain('Fwd: Plan');
+    fireEvent.click(screen.getByText(t.discard));
+    fireEvent.click(screen.getByText(t.reply));
+    const dialog = await screen.findByRole('dialog');
+    expect(dialog.textContent).toContain('Re: Plan');
+    await screen.findByText('Jan <jan@example.com>');
+    fireEvent.click(screen.getByText(t.send));
+    expect(await screen.findByText(t.sent)).toBeTruthy();
+    fireEvent.click(screen.getByText(t.undo));
+    expect(await screen.findByText(t.undone)).toBeTruthy();
+    expect(screen.queryByText(t.undo)).toBeNull();
+    fireEvent.click(screen.getByLabelText('×'));
+    expect(screen.queryByText(t.undone)).toBeNull();
+
+    fireEvent.click(screen.getByRole('button', { name: t.vacation }));
+    expect(await screen.findByRole('heading', { name: t.vacation })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: t.close }));
+    expect(screen.queryByRole('heading', { name: t.vacation })).toBeNull();
+
+    fireEvent.keyDown(window, { key: '?' });
+    const help = await screen.findByRole('heading', { name: t.shortcuts });
+    expect(screen.getByText('Ctrl + Enter')).toBeTruthy();
+    fireEvent.keyDown(help, { key: 'Escape' });
+    expect(screen.queryByRole('heading', { name: t.shortcuts })).toBeNull();
+    fireEvent.keyDown(window, { key: '?' });
+    fireEvent.keyDown(await screen.findByRole('heading', { name: t.shortcuts }), { key: 'x' });
+    fireEvent.click(screen.getAllByRole('button', { name: t.close }).at(-1)!);
+    expect(screen.queryByRole('heading', { name: t.shortcuts })).toBeNull();
+
+    fireEvent.click(screen.getByRole('button', { name: t.rules }));
+    expect(await screen.findByRole('heading', { name: t.rules })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: t.close }));
+    expect(screen.queryByRole('heading', { name: t.rules })).toBeNull();
+  });
+
+  it('redirects to sign-in on 401 and reports other failures', async () => {
+    const assign = vi.fn();
+    vi.stubGlobal('location', { ...window.location, assign });
+    hoisted.open.mockRejectedValueOnce(Object.assign(new Error('401'), { status: 401 }));
+    render(<MailApp email="a@b.pl" name="" locale="pl" />);
+    await waitFor(() => {
+      expect(assign).toHaveBeenCalledWith('/auth/login');
+    });
+    cleanup();
+    hoisted.open.mockRejectedValueOnce(new Error('awaria'));
+    render(<MailApp email="a@b.pl" name="" locale="pl" />);
+    expect(await screen.findByText(`${t.error}: awaria`)).toBeTruthy();
+    cleanup();
+    hoisted.open.mockRejectedValueOnce('tekst');
+    render(<MailApp email="a@b.pl" name="" locale="pl" />);
+    expect(await screen.findByText(`${t.error}: tekst`)).toBeTruthy();
+    vi.unstubAllGlobals();
+    vi.stubGlobal('indexedDB', {});
+  });
+
+  it('stops the push stream when unmounted before or after connecting', async () => {
+    const early = render(<MailApp email="a@b.pl" name="" locale="pl" />);
+    early.unmount();
+    await waitFor(() => {
+      expect(stop).toHaveBeenCalledTimes(1);
+    });
+    const late = render(<MailApp email="a@b.pl" name="" locale="pl" />);
+    await waitFor(() => {
+      expect(controller.calls.length).toBeGreaterThan(0);
+    });
+    late.unmount();
+    await waitFor(() => {
+      expect(stop).toHaveBeenCalledTimes(2);
+    });
+  });
+
+  it('shows the mailbox even when the push stream cannot open', async () => {
+    hoisted.subscribe.mockRejectedValueOnce(new Error('no stream'));
+    const view = render(<MailApp email="a@b.pl" name="" locale="pl" />);
+    await waitFor(() => {
+      expect(controller.calls.some(([name]) => name === 'start')).toBe(true);
+    });
+    expect(screen.queryByRole('alert')).toBeNull();
+    view.unmount();
+  });
+});
+
+describe('shared accounts', () => {
+  it('switches to a mailbox shared with the user', async () => {
+    hoisted.accounts = [
+      { id: 'acc', name: 'jan@example.com', personal: true },
+      { id: 'shared', name: 'biuro@example.com', personal: false },
+    ];
+    render(<MailApp email="jan@example.com" name="Jan" locale="pl" />);
+    const picker = await screen.findByRole('combobox', { name: t.account });
+    expect(screen.getByRole('option', { name: `biuro@example.com (${t.shared})` })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: t.allInboxes }));
+    fireEvent.click(await screen.findByText('Poczta shared'));
+    await waitFor(() => {
+      expect(hoisted.opened.filter((id) => id === 'shared').length).toBeGreaterThan(1);
+    });
+    fireEvent.change(await screen.findByRole('combobox', { name: t.account }), { target: { value: 'acc' } });
+    fireEvent.click(await screen.findByRole('button', { name: t.allInboxes }));
+    fireEvent.click(await screen.findByText(t.close));
+    expect(picker).toBeTruthy();
+  });
+});
+
+describe('refused offline changes', () => {
+  it('shows and hides the notice', async () => {
+    render(<MailApp email="jan@example.com" name="Jan" locale="pl" />);
+    await waitFor(() => {
+      expect(controller.calls.some(([name]) => name === 'start')).toBe(true);
+    });
+    act(() => {
+      controller.set({ rejected: 2 });
+    });
+    expect(screen.getByText(t.changesRejected)).toBeTruthy();
+    fireEvent.click(screen.getAllByRole('button', { name: t.close })[0]!);
+    expect(screen.queryByText(t.changesRejected)).toBeNull();
+  });
+});
+
+describe('mail notifications', () => {
+  it('offers to turn notifications on and renews them once allowed', async () => {
+    hoisted.push = {};
+    vi.stubGlobal('Notification', { permission: 'default' });
+    hoisted.enable
+      .mockResolvedValueOnce('denied')
+      .mockRejectedValueOnce(new Error('x'))
+      .mockResolvedValue('enabled');
+    const view = render(<MailApp email="jan@example.com" name="Jan" locale="pl" />);
+    const button = await screen.findByRole('button', { name: t.enableNotifications });
+    fireEvent.click(button);
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: t.enableNotifications }).getAttribute('title')).toBe(
+        t.notificationsDenied,
+      );
+    });
+    fireEvent.click(screen.getByRole('button', { name: t.enableNotifications }));
+    fireEvent.click(screen.getByRole('button', { name: t.enableNotifications }));
+    await waitFor(() => {
+      expect(screen.queryByRole('button', { name: t.enableNotifications })).toBeNull();
+    });
+    view.unmount();
+
+    vi.stubGlobal('Notification', { permission: 'granted' });
+    hoisted.enable.mockReset().mockRejectedValueOnce(new Error('expired')).mockResolvedValue('enabled');
+    render(<MailApp email="jan@example.com" name="Jan" locale="pl" />);
+    await waitFor(() => {
+      expect(hoisted.enable).toHaveBeenCalled();
+    });
+    hoisted.push = null;
+  });
+});

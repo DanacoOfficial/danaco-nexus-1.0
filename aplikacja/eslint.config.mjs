@@ -1,0 +1,74 @@
+import js from '@eslint/js';
+import prettier from 'eslint-config-prettier';
+import globals from 'globals';
+import tseslint from 'typescript-eslint';
+
+export default tseslint.config(
+  {
+    ignores: [
+      '**/dist/**',
+      '**/coverage/**',
+      '**/node_modules/**',
+      '**/*.d.ts',
+      '.run/**',
+      '**/.next/**',
+      '**/storybook-static/**',
+      // Build output of Tauri and Gradle.
+      'apps/desktop/src-tauri/target/**',
+      'apps/desktop/src-tauri/gen/**',
+      'apps/mobile/android/**',
+      'apps/mobile/ios/**',
+    ],
+  },
+  js.configs.recommended,
+  ...tseslint.configs.strictTypeChecked,
+  {
+    languageOptions: {
+      globals: globals.node,
+      parserOptions: { projectService: true, tsconfigRootDir: import.meta.dirname },
+    },
+    rules: {
+      '@typescript-eslint/no-extraneous-class': ['error', { allowWithDecorator: true }],
+      '@typescript-eslint/restrict-template-expressions': ['error', { allowNumber: true }],
+      'no-console': 'error',
+    },
+  },
+  {
+    files: ['**/*.test.ts', '**/*.test.tsx', '**/test/**/*.ts', 'tests/**/*.ts'],
+    rules: {
+      // Module mocks replace classes with stand-ins and spread browser globals into stubs.
+      '@typescript-eslint/no-extraneous-class': 'off',
+      '@typescript-eslint/no-misused-spread': 'off',
+      '@typescript-eslint/no-unnecessary-type-assertion': 'off',
+      '@typescript-eslint/no-non-null-assertion': 'off',
+      '@typescript-eslint/no-unsafe-member-access': 'off',
+      '@typescript-eslint/no-unsafe-assignment': 'off',
+      // Test doubles stringify fetch inputs and delete entries of in-memory stores by id.
+      '@typescript-eslint/no-base-to-string': 'off',
+      '@typescript-eslint/no-dynamic-delete': 'off',
+      // Tests reject with non-Error values to cover defensive error formatting.
+      '@typescript-eslint/prefer-promise-reject-errors': 'off',
+    },
+  },
+  // Playwright specs run outside the TypeScript projects of the workspace (their own runner).
+  {
+    files: [
+      '**/*.mjs',
+      'tests/e2e/**/*.ts',
+      'tests/perf/**/*.ts',
+      'playwright.config.ts',
+      'playwright.perf.config.ts',
+    ],
+    ...tseslint.configs.disableTypeChecked,
+  },
+  // The service worker is served as is (plain script in `public/`), outside every TypeScript project.
+  {
+    files: ['apps/web/public/**/*.js'],
+    ...tseslint.configs.disableTypeChecked,
+    languageOptions: {
+      ...tseslint.configs.disableTypeChecked.languageOptions,
+      globals: globals.serviceworker,
+    },
+  },
+  prettier,
+);

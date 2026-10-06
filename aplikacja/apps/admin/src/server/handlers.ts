@@ -1,0 +1,23 @@
+import { authRoutes, readCookie, SESSION_COOKIE } from '@nexus-mail/bff';
+import { proxyAdmin } from './admin-proxy';
+import { runtime } from './runtime';
+
+const routes = authRoutes(runtime);
+
+export const login = routes.login;
+export const callback = routes.callback;
+export const signOut = routes.signOut;
+export const me = routes.me;
+
+/** `/api/admin/{path}` — the admin API with the session's portal token. */
+export function admin(request: Request, path: string): Promise<Response> {
+  const { auth, adminApiUrl, publicOrigin, fetch } = runtime();
+  return proxyAdmin(request, path, {
+    sessions: auth.sessions,
+    oidc: auth.oidc,
+    adminApiUrl,
+    publicOrigin,
+    sessionId: readCookie(request.headers.get('cookie'), SESSION_COOKIE),
+    ...(fetch ? { fetch } : {}),
+  });
+}
