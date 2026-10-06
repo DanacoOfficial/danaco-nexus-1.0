@@ -2,7 +2,8 @@
 
 Katalog programów należy do konta administratora, na którym pracują też sesje zautomatyzowane —
 podmieniony plik programu wykonałby się w zadaniu agenta. Operator zapisuje przy wpisie rejestru sumę
-SHA-256 (``deploy/serwer/sumy-programow.py wpisz``); kontrola porównuje sumy plików programów z rejestrem.
+SHA-256 (``repozytorium/platforma/kontrole/sumy-programow.py wpisz``); kontrola porównuje sumy
+plików programów z rejestrem.
 Katalogi (np. SDK) sprawdza sam skrypt (``sumy-programow.py sprawdz``) — ich suma to spis tysięcy plików.
 """
 
@@ -62,7 +63,8 @@ def sprawdz(settings: Settings, rejestr: Path | None = None) -> Check:
         return Check(
             NAZWA,
             True,
-            f"{opis} — bez sumy {len(wpisy) - len(z_suma)} (deploy/serwer/sumy-programow.py wpisz, Z80)",
+            f"{opis} — bez sumy {len(wpisy) - len(z_suma)} "
+            "(repozytorium/platforma/kontrole/sumy-programow.py wpisz, Z80)",
             ostrzezenie=True,
         )
     return Check(NAZWA, True, opis)

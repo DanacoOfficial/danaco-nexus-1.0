@@ -1,6 +1,6 @@
 [Unit]
 Description=Danaco Nexus — agregaty dziennika dostępu dla pomiaru SEO (bez adresów IP)
-Documentation=file:///danaco/nexus/nexus-ai/deploy/seo/README.md
+Documentation=file:///danaco-projects/danaco-nexus-1.0/nexus/kod/deploy/seo/README.md
 
 [Service]
 Type=oneshot

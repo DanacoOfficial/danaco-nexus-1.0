@@ -7,7 +7,7 @@
 | **Status** | **Projekt procedury do akceptacji właściciela.** Role, wzór zawiadomienia i miejsce ewidencji naruszeń czekają na decyzję D21; brzmienie zawiadomień — na opinię radcy (pytanie 7 zlecenia przeglądu, Z02) |
 | **Data** | 2026-09-28 |
 | **Dotyczy** | produkcja i przedsionek na serwerze ns341156: aplikacja, API, proces roboczy, baza, Qdrant, Valkey, chmura, poczta |
-| **Powiązane** | rotacja sekretów — [`deploy/serwer/ROTACJA-SEKRETOW.md`](../../deploy/serwer/ROTACJA-SEKRETOW.md) (zadanie Z15, w przygotowaniu); rejestr czynności — [`docs/zgodnosc/REJESTR-CZYNNOSCI.md`](../zgodnosc/REJESTR-CZYNNOSCI.md); izolacja kont — [`docs/zgodnosc/IZOLACJA-KONT.md`](../zgodnosc/IZOLACJA-KONT.md) |
+| **Powiązane** | rotacja sekretów — `repozytorium/platforma/kontrole/ROTACJA-SEKRETOW.md` (zadanie Z15, w przygotowaniu); rejestr czynności — [`docs/zgodnosc/REJESTR-CZYNNOSCI.md`](../zgodnosc/REJESTR-CZYNNOSCI.md); izolacja kont — [`docs/zgodnosc/IZOLACJA-KONT.md`](../zgodnosc/IZOLACJA-KONT.md) |
 
 Dokument mówi, co zrobić od chwili, w której ktoś zauważy, że coś poszło nie tak: jak odróżnić incydent od
 naruszenia ochrony danych i od zwykłej awarii, kto co robi, jak zmieścić się w 72 godzinach i gdzie zapisać,
@@ -52,7 +52,7 @@ zakończenia analizy.
 
 | Kiedy | Co | Kto |
 |---|---|---|
-| od razu | ograniczenie skutków: wyłączenie funkcji, cofnięcie wydania (`deploy/wydania/cofnij.sh`), zmiana sekretu według runbooka rotacji | operator |
+| od razu | ograniczenie skutków: wyłączenie funkcji, cofnięcie wydania (`repozytorium/wydania/cofnij.sh`), zmiana sekretu według runbooka rotacji | operator |
 | od razu | zabezpieczenie dowodów: kopia potrzebnych fragmentów dzienników poza rotację (dziennik dostępu bramy żyje 30 dni), zapytania tylko do odczytu, bez usuwania danych | operator |
 | do 24 h | ocena: czy dotyczy danych osobowych, jakich kategorii i ilu osób; ryzyko: brak / ryzyko / wysokie ryzyko; wpis do ewidencji (rozdz. 5) | oceniający |
 | do 72 h | zgłoszenie do Prezesa UODO, jeżeli naruszenie może powodować ryzyko naruszenia praw lub wolności osób (art. 33 ust. 1); gdy nie wszystko wiadomo — zgłoszenie etapami (art. 33 ust. 4); po terminie — z podaniem przyczyn opóźnienia | zawiadamiający |
@@ -131,7 +131,7 @@ Wykrycie:
 Postępowanie:
 
 1. Ocena, czy to tylko awaria (rozdz. 1) — przy jakiejkolwiek wątpliwości co do danych przejście do rozdz. 3.
-2. Nieudane wydanie: `deploy/wydania/cofnij.sh` do poprzedniego wydania (operator).
+2. Nieudane wydanie: `repozytorium/wydania/cofnij.sh` do poprzedniego wydania (operator).
 3. Utrata danych: odtworzenie z lokalnej kopii zapasowej (zadanie Z17: naprawiony skrypt, próbne odtworzenie).
    **Kopii poza serwerem nie ma** — zadania Z03 i Z31 właściciel wykreślił 28.09.2026, a dyski stoją na RAID0
    (Z56 wykreślone). Awaria dysku może więc oznaczać utratę danych wszystkich kont, czyli naruszenie
@@ -142,7 +142,7 @@ Postępowanie:
 ## 7. Sekrety
 
 Wyciek albo podejrzenie wycieku sekretu to incydent. Wymianę opisuje runbook rotacji
-[`deploy/serwer/ROTACJA-SEKRETOW.md`](../../deploy/serwer/ROTACJA-SEKRETOW.md) (zadanie Z15 toru serwerowego) —
+`repozytorium/platforma/kontrole/ROTACJA-SEKRETOW.md` (zadanie Z15 toru serwerowego) —
 ten dokument nie powtarza procedury. Runbook obejmuje każdy sekret z katalogów konfiguracji produkcji
 i przedsionka oraz każde konto silnika z `claude-profil/oauth-tokeny/`. W zgłoszeniach, w ewidencji
 i w dziennikach nie zapisuje się wartości sekretów — tylko nazwę pliku, datę i to, że wymiana nastąpiła.

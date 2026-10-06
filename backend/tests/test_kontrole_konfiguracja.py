@@ -5,7 +5,7 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
-from nexus.config import Settings
+from nexus.config import KATALOG_PLATFORMY, Settings
 from nexus.kontrole import konfiguracja
 
 KORZEN = Path(__file__).resolve().parents[2]
@@ -45,8 +45,8 @@ def test_brak_katalogu_to_blad(tmp_path: Path) -> None:
 
 
 def test_wykaz_zgodny_z_runbookiem_rotacji() -> None:
-    """Każdy plik z wykazu kontroli ma wiersz w deploy/serwer/ROTACJA-SEKRETOW.md."""
-    runbook = (KORZEN / "deploy" / "serwer" / "ROTACJA-SEKRETOW.md").read_text(encoding="utf-8")
+    """Każdy plik z wykazu kontroli ma wiersz w platforma/kontrole/ROTACJA-SEKRETOW.md."""
+    runbook = (KATALOG_PLATFORMY / "kontrole" / "ROTACJA-SEKRETOW.md").read_text(encoding="utf-8")
     w_tabelach = set(re.findall(r"`([a-z0-9.-]+)/?`", runbook))
     for etap, nazwy in konfiguracja.WYKAZ.items():
         assert nazwy <= w_tabelach, (etap, sorted(nazwy - w_tabelach))
@@ -62,7 +62,7 @@ def test_klucze_oidc_naleza_do_wykazu_obu_etapow(tmp_path: Path) -> None:
 
 
 def test_konto_testu_dymnego_nalezy_do_wykazu_obu_etapow(tmp_path: Path) -> None:
-    """Plik konta testu dymnego (``deploy/wydania/dym.sh``) nie jest plikiem spoza wykazu."""
+    """Plik konta testu dymnego (``repozytorium/wydania/dym.sh``) nie jest plikiem spoza wykazu."""
     for etap in ("produkcja", "przedsionek"):
         ustawienia, katalog = _etap(tmp_path, etap, ["nexus.env", "dym-konto.env"])
         wynik = konfiguracja.sprawdz(ustawienia, katalog)

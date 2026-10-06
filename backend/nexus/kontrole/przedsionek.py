@@ -1,6 +1,6 @@
 """Kontrola „ścieżki etapu”: etap nie wskazuje w zmiennych środowiska plików innego etapu.
 
-Przedsionek i produkcja stoją obok siebie w ``/danaco/nexus/aplikacja/<etap>``. Do pełnego
+Przedsionek i produkcja stoją obok siebie w ``/danaco-projects/danaco-nexus-1.0/nexus/<etap>``. Do pełnego
 oddzielenia przedsionek dzieli z produkcją wyłącznie gniazda bazy i Valkey w
 ``produkcja/dane/run``. Każde inne wskazanie produkcji w zmiennych przedsionka — katalog danych,
 ``TMPDIR``, pamięć podręczna, plik klucza Stripe, token chmury — znaczy, że test na przedsionku

@@ -7,7 +7,7 @@ from pathlib import Path
 from nexus.config import Settings
 from nexus.kontrole import przedsionek
 
-APLIKACJA = "/danaco/nexus/aplikacja"
+APLIKACJA = "/danaco-projects/danaco-nexus-1.0/nexus"
 PRODUKCJA = f"{APLIKACJA}/produkcja"
 PRZEDSIONEK = f"{APLIKACJA}/przedsionek"
 

@@ -13,10 +13,10 @@ from types import ModuleType
 
 import pytest
 
-from nexus.config import Settings
+from nexus.config import KATALOG_PLATFORMY, Settings
 from nexus.kontrole import CIEZKA, odkryj, sumy_programow
 
-SKRYPT = Path(__file__).resolve().parents[2] / "deploy/serwer/sumy-programow.py"
+SKRYPT = KATALOG_PLATFORMY / "kontrole" / "sumy-programow.py"
 
 
 def _katalog(tmp_path: Path) -> tuple[Path, Path, Path]:

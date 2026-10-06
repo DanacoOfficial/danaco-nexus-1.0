@@ -4,7 +4,7 @@ Limit przebiegu agenta (``NEXUS_RUN_TIMEOUT_MINUTES``) ma w kodzie wartość dom
 serwerze bywa ustawiony w ``nexus.env`` inaczej. Sama różnica nie jest błędem, ale bez zapisu decyzji
 nie wiadomo, czy to wybór, czy pozostałość; a od limitu zależą obietnice planów (zadania trwające
 dobę) i krótsze limity kont próbnych. Decyzję zapisuje się w pliku wartości serwera
-(``deploy/serwer/wartosci-<serwer>.env``, ``LIMIT_CZASU_ZADANIA_MIN``).
+(``platforma/kontrole/wartosci-<serwer>.env`` repozytorium głównego, ``LIMIT_CZASU_ZADANIA_MIN``).
 """
 
 from __future__ import annotations
@@ -13,6 +13,7 @@ import re
 from pathlib import Path
 from typing import TYPE_CHECKING
 
+from nexus.config import KATALOG_PLATFORMY
 from nexus.kontrole import LEKKA, Check, kontrola
 
 if TYPE_CHECKING:
@@ -20,8 +21,8 @@ if TYPE_CHECKING:
 
 NAZWA = "limit czasu zadania"
 KLUCZ = "LIMIT_CZASU_ZADANIA_MIN"
-#: Pliki wartości serwera w kodzie wersji: <korzeń>/deploy/serwer (moduł: <korzeń>/backend/nexus/kontrole).
-KATALOG_WARTOSCI = Path(__file__).resolve().parents[3] / "deploy" / "serwer"
+#: Pliki wartości serwera: platforma/kontrole repozytorium głównego.
+KATALOG_WARTOSCI = KATALOG_PLATFORMY / "kontrole"
 _WPIS = re.compile(rf"^{KLUCZ}=(\d*)\s*$", re.MULTILINE)
 
 
@@ -51,9 +52,10 @@ def sprawdz(settings: Settings, katalog: Path = KATALOG_WARTOSCI) -> Check:
         return Check(
             NAZWA,
             True,
-            f"{opis} — inny niż domyślny ({domyslny} min), a decyzji nie zapisano ({KLUCZ} w deploy/serwer)",
+            f"{opis} — inny niż domyślny ({domyslny} min), "
+            f"a decyzji nie zapisano ({KLUCZ} w platforma/kontrole)",
             ostrzezenie=True,
         )
     if zapisany == minuty:
         return Check(NAZWA, True, f"{opis} — zgodny z decyzją")
-    return Check(NAZWA, True, f"{opis} — decyzja w deploy/serwer: {zapisany} min", ostrzezenie=True)
+    return Check(NAZWA, True, f"{opis} — decyzja w platforma/kontrole: {zapisany} min", ostrzezenie=True)

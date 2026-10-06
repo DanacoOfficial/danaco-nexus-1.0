@@ -1,7 +1,7 @@
 # shellcheck shell=bash
 # Układ wydań witryny: gdzie leżą wersje i dowiązania etapów. Wczytują go skrypty wydania/*.sh.
 #
-# NEXUS_WITRYNA_DIR (domyślnie /danaco/nexus/witryna):
+# NEXUS_WITRYNA_DIR (domyślnie /danaco-projects/danaco-nexus-1.0/nexus/witryna):
 #   $NEXUS_WITRYNA_DIR/wersje/<znacznik>             niezmienne wersje: strona/ (pliki WWW), caddy/, WYDANIE-*
 #   $NEXUS_WITRYNA_DIR/przedsionek/wersja            → wersje/<znacznik>  (test.danaco-nexus.pl)
 #   $NEXUS_WITRYNA_DIR/produkcja/biezaca             → wersje/<znacznik>  (danaco-nexus.pl, www)
@@ -14,7 +14,7 @@
 
 # shellcheck disable=SC2034
 KORZEN="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-WITRYNA="${NEXUS_WITRYNA_DIR:-/danaco/nexus/witryna}"
+WITRYNA="${NEXUS_WITRYNA_DIR:-/danaco-projects/danaco-nexus-1.0/nexus/witryna}"
 WITRYNA="${WITRYNA%/}"
 
 case "$WITRYNA" in

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Przenosi do witryny zasoby marki przygotowane pod WWW i zapisuje ich sumy SHA-256.
 #
-#   narzedzia/zasoby.sh              — kopiuje z pakietów marki (domyślnie /danaco/nexus/repozytorium)
+#   narzedzia/zasoby.sh              — kopiuje z pakietów marki (domyślnie /danaco-projects/danaco-nexus-1.0/nexus/kod)
 #   ZASOBY_ZRODLO=/inny/katalog narzedzia/zasoby.sh
 #
 # Pakiety marki (logo/, landing/, design-tokens/, branding/) leżą poza gitem, obok aplikacji. Do tego
@@ -12,7 +12,7 @@
 set -euo pipefail
 
 KORZEN="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-ZRODLO="${ZASOBY_ZRODLO:-/danaco/nexus/repozytorium}"
+ZRODLO="${ZASOBY_ZRODLO:-/danaco-projects/danaco-nexus-1.0/nexus/kod}"
 SUMY="$KORZEN/narzedzia/zasoby.sha256"
 OXIPNG="${OXIPNG:-/danaco/programy/bin/oxipng}"
 

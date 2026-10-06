@@ -3,8 +3,8 @@
 Ręczne kopie przed zmianą (``nexus.env.przed-…``, ``stripe-webhook.przed-…``) zostają w katalogu
 na zawsze: nie obejmuje ich kopia zapasowa (część należy do roota), a stara wartość sekretu leży
 obok nowej. Kopią konfiguracji jest kopia zapasowa (``sekrety.tar.zst``), a nie przyrostek nazwy.
-Wykaz odpowiada tabelom ``deploy/serwer/ROTACJA-SEKRETOW.md`` — nowy plik konfiguracji dopisuje
-się do obu miejsc.
+Wykaz odpowiada tabelom ``repozytorium/platforma/kontrole/ROTACJA-SEKRETOW.md`` — nowy plik
+konfiguracji dopisuje się do obu miejsc.
 """
 
 from __future__ import annotations
@@ -85,7 +85,7 @@ def sprawdz(settings: Settings, katalog: Path | None = None) -> Check:
             NAZWA,
             True,
             f"{katalog}: spoza wykazu — {', '.join(obce)} (kopia konfiguracji to kopia zapasowa, "
-            "nie przyrostek nazwy; deploy/serwer/ROTACJA-SEKRETOW.md)",
+            "nie przyrostek nazwy; repozytorium/platforma/kontrole/ROTACJA-SEKRETOW.md)",
             ostrzezenie=True,
         )
     return Check(NAZWA, True, f"{katalog}: {len(nazwy)} pozycji, wszystkie z wykazu")

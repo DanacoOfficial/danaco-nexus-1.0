@@ -3,7 +3,7 @@
 # potem sprawdza, że porty 25/465/587/993 podają ten certyfikat i że nie wygasa w ciągu 21 dni.
 # Wyzwalają ją danaco-poczta-cert.path (podmiana w magazynie) i danaco-poczta-cert.timer (raz na
 # dobę — zapas na zdarzenie przeoczone przez .path); ręcznie: systemctl start danaco-poczta-cert.service.
-# Błąd którejkolwiek części → powiadomienie (danaco-powiadom@, deploy/serwer/POWIADOMIENIA.md).
+# Błąd którejkolwiek części → powiadomienie (danaco-powiadom@, repozytorium/platforma/kontrole/POWIADOMIENIA.md).
 [Unit]
 Description=Certyfikat mail.danaco-nexus.pl dla Stalwarta (kopia z magazynu Caddy i kontrola)
 After=danaco-poczta.service

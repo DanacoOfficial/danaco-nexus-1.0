@@ -106,7 +106,7 @@ Markdown renderuje `marked` (GFM), wynik przechodzi przez `sanitize-html`.
 
 ## 6. Zasoby marki i Git LFS
 
-`narzedzia/zasoby.sh` kopiuje z pakietów marki (poza gitem, `/danaco/nexus/repozytorium/{logo,landing,
+`narzedzia/zasoby.sh` kopiuje z pakietów marki (poza gitem, `/danaco-projects/danaco-nexus-1.0/nexus/kod/{logo,landing,
 design-tokens,branding}`) tylko pliki przygotowane pod WWW i zapisuje ich sumy w `narzedzia/zasoby.sha256`:
 SVG znaku i logotypu, favikony, kroje WOFF2 (Figtree, Inter, Cascadia — łacina i Latin Extended-A),
 zdjęcia WebP prototypu, moduły teł (JS, CSS i klatki zastępcze AVIF/WebP), ekran ładowania, tokeny,
@@ -115,7 +115,7 @@ obraz OG (po `oxipng`). Razem ok. 1,5 MB. Ikony składa `node narzedzia/ikony.mj
 **Git LFS: nie w etapie 1.** W repozytorium nie ma plików, którym LFS by pomógł (największy ma 180 KB).
 Ciężkie oryginały — PNG 4K teł (do 8,8 MB), pętle teł MP4 (do 50 MB), filmy promocyjne (18–35 MB
 każdy, ok. 110 MB za dwa filmy w dwóch formatach) — zostają w pakietach marki. Gdy filmy wrócą na
-stronę, proponowany kierunek to katalog mediów poza wersjami (`/danaco/nexus/witryna/media`, pliki
+stronę, proponowany kierunek to katalog mediów poza wersjami (`/danaco-projects/danaco-nexus-1.0/nexus/witryna/media`, pliki
 z manifestem sum w repozytorium, podawane przez Caddy), a nie LFS: darmowy limit LFS (1 GB miejsca
 i transferu miesięcznie) wyczerpałoby kilka klonowań, a filmy zmieniają się rzadko.
 
@@ -137,12 +137,12 @@ Parametry adresu (z prototypu): `?jasny` — motyw jasny, `?kadry` — stany ko�
 
 | Ścieżka | Zawartość |
 |---|---|
-| `/danaco/nexus/witryna/repozytorium` | to repozytorium (strefa robocza) |
-| `/danaco/nexus/witryna/wersje/<znacznik>` | niezmienne wersje: `strona/` (katalog WWW), `caddy/witryna.caddy`, `zrodla/` (eksport treści), `WYDANIE-*` |
-| `/danaco/nexus/witryna/przedsionek/wersja` | → wersja do sprawdzenia (`test.danaco-nexus.pl`) |
-| `/danaco/nexus/witryna/produkcja/biezaca` | → wersja publiczna (`danaco-nexus.pl`, `www`) |
-| `/danaco/nexus/witryna/produkcja/poprzednie/1…5` | → pięć poprzednich wersji produkcji (cofnięcie) |
-| `/danaco/nexus/witryna/kontrola/<znacznik>` | podglądy PNG, axe, pa11y, Lighthouse, pomiar kontrastu |
+| `/danaco-projects/danaco-nexus-1.0/nexus/witryna/repozytorium` | to repozytorium (strefa robocza) |
+| `/danaco-projects/danaco-nexus-1.0/nexus/witryna/wersje/<znacznik>` | niezmienne wersje: `strona/` (katalog WWW), `caddy/witryna.caddy`, `zrodla/` (eksport treści), `WYDANIE-*` |
+| `/danaco-projects/danaco-nexus-1.0/nexus/witryna/przedsionek/wersja` | → wersja do sprawdzenia (`test.danaco-nexus.pl`) |
+| `/danaco-projects/danaco-nexus-1.0/nexus/witryna/produkcja/biezaca` | → wersja publiczna (`danaco-nexus.pl`, `www`) |
+| `/danaco-projects/danaco-nexus-1.0/nexus/witryna/produkcja/poprzednie/1…5` | → pięć poprzednich wersji produkcji (cofnięcie) |
+| `/danaco-projects/danaco-nexus-1.0/nexus/witryna/kontrola/<znacznik>` | podglądy PNG, axe, pa11y, Lighthouse, pomiar kontrastu |
 
 ```bash
 wydania/zbuduj.sh                  # świeży eksport treści, budowa, bramka odnośników → wersje/<znacznik>
@@ -161,7 +161,7 @@ zmieniają Caddy ani DNS. Konfigurację dla Caddy (etap 2 i 4) niesie każda wer
 
 ```caddy
 test.danaco-nexus.pl {
-	import /danaco/nexus/witryna/przedsionek/wersja/caddy/witryna.caddy /danaco/nexus/witryna/przedsionek/wersja/strona
+	import /danaco-projects/danaco-nexus-1.0/nexus/witryna/przedsionek/wersja/caddy/witryna.caddy /danaco-projects/danaco-nexus-1.0/nexus/witryna/przedsionek/wersja/strona
 	# etap 2: reverse_proxy /api/portal/kontakt do przedsionka aplikacji, inaczej formularz dostaje 404
 }
 ```
@@ -174,7 +174,7 @@ wymaga przeładowania Caddy (skrypt wypchnięcia to wypisuje).
 ## 9. Kontrola jakości — wyniki wersji
 
 Wersja `20260928-145806-03200a8` (commit `03200a8`), kontrola 28.09.2026 poleceniem `wydania/kontrola.sh`.
-Raporty i podglądy PNG: `/danaco/nexus/witryna/kontrola/20260928-145806-03200a8/`.
+Raporty i podglądy PNG: `/danaco-projects/danaco-nexus-1.0/nexus/witryna/kontrola/20260928-145806-03200a8/`.
 
 Warunki: podgląd na 127.0.0.1 (osobny Caddy z konfiguracją wersji, kompresja jak w produkcji), Chrome bez
 okna i bez karty graficznej (WebGL programowy), Lighthouse 13.4.1 — „telefon”: symulacja 4G i procesora 4×

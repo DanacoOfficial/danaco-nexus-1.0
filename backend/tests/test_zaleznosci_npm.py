@@ -29,10 +29,10 @@ def test_blokady_npm_nie_maja_wersji_z_podatnosciami() -> None:
 
 
 def test_skan_podatnosci_obejmuje_wszystkie_blokady() -> None:
-    zbuduj = (KORZEN / "deploy" / "wydania" / "zbuduj.sh").read_text(encoding="utf-8")
+    haki = (KORZEN / "deploy" / "wydania" / "aplikacja.sh").read_text(encoding="utf-8")
     blokady = [str(p.relative_to(KORZEN)) for p in sorted(KORZEN.glob("*/package-lock.json"))]
     for blokada in ["backend/uv.lock", *blokady]:
-        assert blokada in zbuduj, f"zbuduj.sh: {blokada}"
+        assert blokada in haki, f"aplikacja.sh: {blokada}"
 
 
 def test_wyjatki_osv_maja_termin_i_powod() -> None:

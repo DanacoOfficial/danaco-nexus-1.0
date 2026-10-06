@@ -18,7 +18,7 @@
 | **Przeznaczenie** | Na podstawie rozdz. 1 właściciel kupuje domenę; na podstawie rozdz. 2–7 osobny agent wykonuje wdrożenie bez dalszych pytań projektowych. |
 | **Zakres** | Skrzynka zakładana z poziomu Nexusa dla konta z opłaconą subskrypcją: domena, serwer, stos, kod, DNS, dostarczalność, nadużycia, RODO, etapy |
 | **Poza zakresem** | Poczta transakcyjna portalu (odzyskiwanie hasła) — zostaje tam, gdzie jest; skrzynka właściciela na `danaco-group.pl` — nietknięta; migracja całego Nexusa na osobny serwer — osobna decyzja, rozdz. 2.4 |
-| **Źródła stanu faktycznego** | `backend/nexus/mail.py` · `backend/nexus/api/modules/poczta.py` · `backend/nexus/platnosci/**` · `backend/nexus/api/files.py` · `deploy/systemd/**` · `deploy/dns/ustaw-dns.py` · pomiary serwera z 2026-09-20 |
+| **Źródła stanu faktycznego** | `backend/nexus/mail.py` · `backend/nexus/api/modules/poczta.py` · `backend/nexus/platnosci/**` · `backend/nexus/api/files.py` · `repozytorium/platforma/jednostki/**` · `repozytorium/platforma/domeny/ustaw-dns.py` · pomiary serwera z 2026-09-20 |
 | **Zasada nadrzędna** | Operator poczty odpowiada za cudzą korespondencję. Każde rozstrzygnięcie w tym dokumencie wybiera rozwiązanie nudne i sprawdzone nad nowe i eleganckie. |
 
 ## Spis treści
@@ -118,7 +118,7 @@ Dostępności **nie zgaduję** — powyższe zapytania o NS to tylko przesłanka
    sygnałami dla filtrów, a jednoroczna rejestracja domeny pocztowej wygląda jak domena
    jednorazowa.
 5. **DNS w OVH.** Rejestrator dowolny, ale strefę prowadzić w OVH — projekt ma już
-   działającą automatyzację strefy przez API OVH (`deploy/dns/ustaw-dns.py`), którą
+   działającą automatyzację strefy przez API OVH (`repozytorium/platforma/domeny/ustaw-dns.py`), którą
    wdrożenie ma po prostu rozszerzyć, zamiast pisać drugą.
 6. **Dane WHOIS spółki jawne**, nie anonimizowane. Dla domeny pocztowej jawny, prawdziwy
    podmiot jest atutem reputacyjnym; ukrywanie danych jest sygnałem negatywnym.
@@ -290,7 +290,7 @@ poświadczenia generuje serwer, a nie człowiek. Dzięki temu cała istniejąca 
 | `backend/nexus/portal/konta.py` | `usun_konto` kasuje skrzynkę natychmiast |
 | `backend/nexus/api/files.py` | `zajete_miejsce` dolicza miejsce skrzynki (rozdz. 4.5) |
 | `frontend/src/modules/poczta/` | Ekran „Skrzynka Nexusa”: wybór nazwy, stan, hasło aplikacji, eksport |
-| `deploy/systemd/danaco-nexus-skrzynki.timer` + `.service` | Uzgodnienie raz na dobę |
+| `repozytorium/platforma/jednostki/danaco-nexus-skrzynki.timer` + `.service` | Uzgodnienie raz na dobę |
 | `backend/tests/test_skrzynki.py` | Testy z atrapą klienta serwera poczty |
 
 ### 4.3. Kanał między Nexusem a serwerem poczty
@@ -434,7 +434,7 @@ użytkownik kasujący konto wyraża wolę wprost.
 ### 5.1. Rekordy DNS
 
 Wartości do wpisania w strefie. `<D>` = kupiona domena, `<IP4>`/`<IP6>` = adresy VPS-a
-pocztowego. Rekordy zakłada rozszerzony `deploy/dns/ustaw-dns.py` (API OVH), nie ręka.
+pocztowego. Rekordy zakłada rozszerzony `repozytorium/platforma/domeny/ustaw-dns.py` (API OVH), nie ręka.
 
 | Nazwa | Typ | Wartość | Uwagi |
 |---|---|---|---|
@@ -637,7 +637,7 @@ Nic dalej nie rusza. Do zakupu:
 - ta sama nazwa w `.com` obronnie;
 - DNS przeniesiony do OVH (albo rejestracja od razu w OVH);
 - blokada transferu włączona, dane WHOIS spółki jawne;
-- dostęp do strefy przez to samo API OVH, którego używa `deploy/dns/ustaw-dns.py`.
+- dostęp do strefy przez to samo API OVH, którego używa `repozytorium/platforma/domeny/ustaw-dns.py`.
 
 Agent wykonujący wdrożenie nie kupuje domeny i nie zakłada konta u dostawcy VPS-a.
 
@@ -822,7 +822,7 @@ nie powtarzał rozpoznania i wiedział, co się od tego czasu mogło zmienić.
 | Maszyna to serwer dedykowany OVH | rDNS `ns3066572.ip-193-70-46.eu`, adres `193.70.46.37`, trasa domyślna przez `193.70.46.254` na `enp6s0` |
 | Serwer poczty `danaco-group.pl` stoi gdzie indziej | `mail.danaco-group.pl` → `57.128.253.74`, rDNS `mail.danaco-group.pl`; MX domeny wskazuje ten host |
 | `danaco-nexus.pl` korzysta dziś z poczty OVH | MX `mx1/mx2/mx3.mail.ovh.net`, SPF `v=spf1 include:mx.ovh.com -all` |
-| Strefa `danaco-nexus.pl` jest w OVH i zautomatyzowana | `deploy/dns/ustaw-dns.py` — API OVH, poświadczenia w `/danaco/uzytkownik/admin/.sekrety/ovh.env` |
+| Strefa `danaco-nexus.pl` jest w OVH i zautomatyzowana | `repozytorium/platforma/domeny/ustaw-dns.py` — API OVH, poświadczenia w `/danaco/uzytkownik/admin/.sekrety/ovh.env` |
 | Zapas zasobów | RAM 62 GiB (32 GiB dostępne), 24 wątki przy load 3–4, `/danaco` 352 GB wolne |
 | Partycja systemowa jest wąska | `/` — 1,9 GB wolne przy 80% zajętości |
 | Maszyna trzyma całą produkcję Danaco | Jednostki systemd: `danaco-lex-*` (9 usług), `danaco-instytucje-*`, `danaco-mcp`, `danaco-caddy` (brama HTTPS dla `danaco-lex.pl` i `e-kancelaria.app`), `danaco-nexus-*` (8 usług) |

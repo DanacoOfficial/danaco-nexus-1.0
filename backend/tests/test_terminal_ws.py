@@ -316,14 +316,15 @@ def test_sciezka_programow_zawiera_lancuch_narzedzi_bez_katalogow_serwera(
     monkeypatch.setattr(terminal, "TOOLCHAIN", str(lancuch))
     monkeypatch.setenv(
         "PATH",
-        f"/danaco/programy/bin:/danaco/nexus/repozytorium/.venv/bin:{cargo}:/usr/bin:/nie/ma/tego",
+        f"/danaco/programy/bin:/danaco-projects/danaco-nexus-1.0/nexus/kod/.venv/bin:{cargo}:/usr/bin:/nie/ma/tego",
     )
     sciezka = terminal.sciezka_programow().split(":")
     assert sciezka[:4] == ["/danaco/programy/kod/node/bin", "/usr/local/bin", "/usr/bin", "/bin"]
     # Nakładki serwera (``rm`` do kosza niewidocznego w piaskownicy) nie zasłaniają programów systemu.
     assert sciezka[-1] == "/danaco/programy/bin"
     assert str(cargo) in sciezka
-    assert not any(wpis.startswith("/danaco/nexus") or wpis == "/nie/ma/tego" for wpis in sciezka)
+    projekt = "/danaco-projects/danaco-nexus-1.0"
+    assert not any(wpis.startswith(projekt) or wpis == "/nie/ma/tego" for wpis in sciezka)
     assert len(sciezka) == len(set(sciezka))
 
 
@@ -602,7 +603,8 @@ def test_z_terminala_nie_da_sie_odczytac_plikow_spoza_projektu_ani_sekretow(
     monkeypatch.setenv("NEXUS_TAJNY_KLUCZ_TESTU", "TAJNA-WARTOSC-ZE-SRODOWISKA")
     with terminal_ws(client) as gniazdo:
         gniazdo.czekaj(r"\$ ")
-        for sciezka in (sekret, inny_projekt / "notatki.txt", "/etc/shadow", "/danaco/nexus"):
+        projekt = "/danaco-projects/danaco-nexus-1.0"
+        for sciezka in (sekret, inny_projekt / "notatki.txt", "/etc/shadow", projekt):
             odpowiedz = gniazdo.polecenie(f"cat {sciezka} 2>&1; echo rc=$?", r"rc=\d")
             assert "HASLO-DO-BAZY" not in odpowiedz and "CUDZE-NOTATKI" not in odpowiedz
             assert "rc=0" not in odpowiedz, f"{sciezka} da się odczytać: {odpowiedz!r}"

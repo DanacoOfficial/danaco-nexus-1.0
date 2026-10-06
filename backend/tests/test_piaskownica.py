@@ -226,7 +226,7 @@ def test_srodowisko_cli_przepuszcza_tylko_ustawienia_cli() -> None:
 # --- wgląd w system i konfigurację serwera (W2-16) -----------------------------------------
 
 #: Ścieżki, których z żadnej piaskownicy nie widać: konfiguracja serwera i usług, dane kont,
-#: katalogi domowe i dzienniki. ``/danaco/nexus`` poza przestrzenią zadania też nie.
+#: katalogi domowe i dzienniki. ``/danaco-projects/danaco-nexus-1.0`` poza przestrzenią zadania też nie.
 NIEWIDOCZNE = (
     "/etc/danaco",
     "/etc/caddy/Caddyfile",
@@ -238,7 +238,7 @@ NIEWIDOCZNE = (
     "/etc/ssl/private",
     "/etc/claude-code",
     "/danaco/uslugi",
-    "/danaco/nexus",
+    "/danaco-projects/danaco-nexus-1.0",
     "/danaco/poczta",
     "/danaco/uzytkownik",
     "/danaco/kosz",

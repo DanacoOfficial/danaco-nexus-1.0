@@ -1,7 +1,7 @@
 // Przenosi katalog narzędzi agenta (dziedziny, nazwy, opisy, przykłady) i liczby z rejestru aplikacji
 // do src/dane/narzedzia.json — źródło strony /portal/narzedzia i liczby programów na stronach witryny.
 //
-//   node narzedzia/przenies-narzedzia.mjs [--repozytorium /danaco/nexus/repozytorium] [--ref main]
+//   node narzedzia/przenies-narzedzia.mjs [--repozytorium /danaco-projects/danaco-nexus-1.0/nexus/kod] [--ref main]
 //
 // Źródłem jest plik frontend/src/dane/narzedzia.ts z zatwierdzonej wersji (domyślnie gałąź main),
 // a nie z drzewa roboczego — tak jak treści prawne (narzedzia/przenies-tresc-prawna.mjs). Adres
@@ -21,7 +21,7 @@ function argument(nazwa, domyslna) {
   return indeks > -1 && process.argv[indeks + 1] ? process.argv[indeks + 1] : domyslna;
 }
 
-const repozytorium = argument("--repozytorium", "/danaco/nexus/repozytorium");
+const repozytorium = argument("--repozytorium", "/danaco-projects/danaco-nexus-1.0/nexus/kod");
 const ref = argument("--ref", "main");
 const git = (...args) => execFileSync("git", ["-C", repozytorium, ...args], { encoding: "utf8" }).trim();
 

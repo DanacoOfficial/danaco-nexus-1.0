@@ -15,7 +15,7 @@
 set -euo pipefail
 
 SPRAWDZ=0
-APLIKACJA=/danaco/nexus/aplikacja
+APLIKACJA=/danaco-projects/danaco-nexus-1.0/nexus
 KONTO=danaco-nexus
 KONFIGURACJA="$APLIKACJA/przedsionek/konfiguracja/przedsionek.env"
 PRODUKCJA=("$APLIKACJA/produkcja/konfiguracja/nexus.env" "$APLIKACJA/produkcja/konfiguracja/produkcja.env")
@@ -168,7 +168,7 @@ domyslna() {
     NEXUS_QDRANT_COLLECTION) printf '%s' "nexus_documents" ;;
     NEXUS_CLAUDE_PROFILE_DIR) printf '%s' "dane/claude-profil" ;;
     NEXUS_CHMURA_URL) printf '%s' "http://127.0.0.1:8940" ;;
-    NEXUS_CHMURA_KATALOG) printf '%s' "/danaco/nexus/aplikacja/produkcja/dane/nextcloud" ;;
+    NEXUS_CHMURA_KATALOG) printf '%s' "/danaco-projects/danaco-nexus-1.0/nexus/produkcja/dane/nextcloud" ;;
     NEXUS_CHMURA_TOKEN_FILE) printf '%s' "dane/app/chmura-token" ;;
   esac
 }
