@@ -1657,3 +1657,27 @@ def test_diagnostyka_liczy_wersje_z_ustawienia(tmp_path: Path) -> None:
         assert f"wydań na dysku: {ile}" in domyslny.detail or f"{ile} wydań" in domyslny.detail
     else:
         assert "wydań" not in domyslny.detail
+
+
+def test_nazwy_wersji_czytelne_i_kolejnosc_starych_z_nowymi(repo: Path, tmp_path: Path) -> None:
+    """Lista wersji łączy stary układ nazw (data-godzina-commit) z nowym (data_godzina_nr-N) po dacie."""
+    aplikacja = _aplikacja(tmp_path, [])
+    env = _srodowisko(tmp_path, aplikacja)
+    wersje = aplikacja / "wersje"
+    nazwy = [
+        "20261004-063821-e0abe00c",
+        "2026-10-06_2005_nr-9",
+        "20261006-185828-b19fccaa",
+        "2026-10-06_2005_nr-10",
+        "2026-10-07_0901_nr-11",
+    ]
+    for nazwa in nazwy:
+        (wersje / nazwa).mkdir()
+    lista = subprocess.run(
+        ["bash", "-c", f'. "{repo}/deploy/wydania/uklad.sh"; lista_wersji'],
+        capture_output=True,
+        text=True,
+        env=env,
+        check=True,
+    ).stdout.split()
+    assert lista == [nazwy[0], nazwy[2], nazwy[1], nazwy[3], nazwy[4]]

@@ -58,9 +58,15 @@ else
   ILE_POPRZEDNICH=5
 fi
 
-# Wydania w magazynie od najstarszego: znacznik zaczyna się datą budowy. Pliki ukryte
-# pomija, jak dotychczasowe `ls -1`.
-lista_wersji() { find "$WERSJE" -mindepth 1 -maxdepth 1 ! -name '.*' -printf '%f\n' 2>/dev/null | sort; }
+# Wydania w magazynie od najstarszego, bez plików ukrytych. Kolejność po dacie i godzinie z nazwy,
+# wspólna dla nazw starego układu (20261006-185828-<commit>) i nowego (2026-10-06_1858_nr-12):
+# klucz to pierwsze 12 cyfr nazwy, a w tej samej minucie numer wydania.
+lista_wersji() {
+  find "$WERSJE" -mindepth 1 -maxdepth 1 ! -name '.*' -printf '%f\n' 2>/dev/null \
+    | awk '{ k = $0; gsub(/[^0-9]/, "", k); nr = 0
+             if (match($0, /_nr-[0-9]+/)) nr = substr($0, RSTART + 4, RLENGTH - 4)
+             printf "%s\t%09d\t%s\n", substr(k, 1, 12), nr, $0 }' | LC_ALL=C sort | cut -f3-
+}
 
 # Znacznik wersji wskazanej przez dowiązanie; pusto, gdy dowiązania nie ma.
 znacznik_z() { if [ -L "$1" ]; then basename "$(readlink -f "$1")"; fi; }
