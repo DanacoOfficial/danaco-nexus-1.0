@@ -1,0 +1,705 @@
+openapi: 3.1.0
+info:
+  title: Umowa kont Nexus Home
+  version: 1.0.0
+  summary: Co aplikacje Nexus, Nexus One i Nexus Mail biorą od Nexus Home.
+  description: |
+    Konta istnieją wyłącznie w Nexus Home. Aplikacje logują użytkownika kontem Home (OpenID Connect,
+    kod autoryzacji z PKCE) i pytają Home, kto to jest i czy ma dostęp do danej aplikacji.
+
+    ## Stan wdrożenia
+    Każda operacja i schemat ma pole `x-stan`: `zaimplementowane` (działa w Nexus Home i jest
+    sprawdzane testami zgodności z tym plikiem) albo `zaproponowane` (część umowy do wdrożenia
+    w etapie 4; Home jeszcze tego nie robi).
+
+    ## Unieważnienie dostępu
+    | Zdarzenie | Skutek w Home (zaimplementowane) | Powiadomienie aplikacji |
+    |---|---|---|
+    | zmiana hasła z wylogowaniem wszędzie | rodziny tokenów konta unieważnione, sesje przeglądarki usunięte | wyciągane: `refresh_token` daje `invalid_grant`, `/api/dostep/ja` daje 401; wypychane: zaproponowane (back-channel logout) |
+    | wylogowanie aplikacji (`/oauth/revoke`, `/oauth/end-session`, cofnięcie urządzenia) | rodzina tokenu unieważniona | jak wyżej |
+    | blokada konta (`active=false`) | tokeny dostępu i odświeżania przestają działać od razu | jak wyżej; `/api/dostep/konta/{id}` daje `konto_nieaktywne` |
+    | usunięcie konta | dane OIDC konta usunięte | jak wyżej; `/api/dostep/konta/{id}` daje `konto_nieznane` |
+
+    Token dostępu żyje 15 minut i jest podpisany (ES256), więc sam JWKS wystarcza do jego sprawdzenia, ale
+    nie widzi unieważnienia. Aplikacja, która musi reagować od razu, pyta `/api/dostep/ja` albo
+    `/api/dostep/konta/{id}`, a po wdrożeniu etapu 4 przyjmuje także wywołanie back-channel logout
+    (webhook `wylogowanieZaplecza`).
+  license:
+    name: Własność Danaco Group
+    identifier: LicenseRef-Danaco
+servers:
+  - url: https://danaco-nexus.pl
+    description: Nexus Home (wystawca tokenów; w przedsionku adres etapu)
+tags:
+  - name: odkrywanie
+    description: Metadane dostawcy i klucze publiczne.
+  - name: logowanie
+    description: Kod autoryzacji z PKCE, tokeny, wylogowanie.
+  - name: dostep
+    description: Kto to jest i czy ma dostęp do aplikacji.
+paths:
+  /.well-known/openid-configuration:
+    get:
+      operationId: pobierzKonfiguracjeOidc
+      summary: Metadane dostawcy OpenID Connect
+      description: Adres odkrywania, od którego aplikacja zaczyna; reszta adresów wynika z odpowiedzi.
+      x-stan: zaimplementowane
+      tags: [odkrywanie]
+      responses:
+        "200":
+          description: Metadane dostawcy.
+          headers:
+            Cache-Control:
+              $ref: "#/components/headers/CacheControl"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MetadaneDostawcy"
+        "503":
+          $ref: "#/components/responses/DostawcaNieskonfigurowany"
+  /.well-known/jwks.json:
+    get:
+      operationId: pobierzKluczePubliczne
+      summary: Klucze publiczne do sprawdzania podpisu tokenów
+      description: Sam JWKS wystarcza do sprawdzenia podpisu tokenu dostępu (np. w serwerze Sync).
+      x-stan: zaimplementowane
+      tags: [odkrywanie]
+      responses:
+        "200":
+          description: Zestaw kluczy JWK (ES256), także poprzedni klucz przez dobę po rotacji.
+          headers:
+            Cache-Control:
+              $ref: "#/components/headers/CacheControl"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ZestawKluczy"
+        "503":
+          $ref: "#/components/responses/DostawcaNieskonfigurowany"
+  /oauth/authorize:
+    get:
+      operationId: rozpocznijLogowanie
+      summary: Początek logowania (kod autoryzacji z PKCE S256)
+      description: |
+        Zawsze odpowiada przekierowaniem 302. Bez sesji konta w przeglądarce kieruje na `/zaloguj?next=...`
+        (przy `prompt=none` wraca do aplikacji z `error=login_required`). Z sesją wraca na `redirect_uri`
+        z parametrami `code`, `state`, `iss`. Nieznany `client_id` albo `redirect_uri` kończy się
+        stroną HTML 400, bez przekierowania. Klienci to aplikacje pierwszej strony, bez ekranu zgody.
+      x-stan: zaimplementowane
+      tags: [logowanie]
+      parameters:
+        - { name: response_type, in: query, required: true, schema: { type: string, const: code } }
+        - { name: client_id, in: query, required: true, schema: { $ref: "#/components/schemas/IdentyfikatorKlienta" } }
+        - { name: redirect_uri, in: query, required: true, schema: { type: string, format: uri } }
+        - name: scope
+          in: query
+          required: true
+          description: Zakresy rozdzielone spacją; wymagany `openid`.
+          schema: { type: string }
+        - { name: state, in: query, required: true, schema: { type: string, minLength: 1, maxLength: 500 } }
+        - { name: nonce, in: query, required: true, schema: { type: string, minLength: 1, maxLength: 200 } }
+        - name: code_challenge
+          in: query
+          required: true
+          schema: { type: string, pattern: "^[A-Za-z0-9_-]{43}$" }
+        - { name: code_challenge_method, in: query, required: true, schema: { type: string, const: S256 } }
+        - { name: prompt, in: query, required: false, schema: { type: string, const: none } }
+        - { name: device_id, in: query, required: false, description: Identyfikator instalacji (do 64 znaków)., schema: { type: string, maxLength: 64 } }
+        - { name: device_name, in: query, required: false, description: Nazwa urządzenia na liście aplikacji konta (do 100 znaków)., schema: { type: string, maxLength: 100 } }
+      responses:
+        "302":
+          description: Przekierowanie na ekran logowania Home albo na `redirect_uri` z kodem lub błędem.
+          headers:
+            Location:
+              required: true
+              schema: { type: string }
+        "400":
+          description: Nieznany klient albo adres powrotu (strona HTML, bez przekierowania).
+          content:
+            text/html:
+              schema: { type: string }
+        "503":
+          $ref: "#/components/responses/DostawcaNieskonfigurowany"
+  /oauth/token:
+    post:
+      operationId: wymienToken
+      summary: Wymiana kodu na tokeny albo odświeżenie tokenu
+      description: |
+        Klienci są publiczni (bez sekretu); żądanie z sekretem kończy się `invalid_client`. Refresh token
+        jest jednorazowy: ponowne użycie unieważnia całą rodzinę tokenów urządzenia. Nieudane próby z jednego
+        adresu IP są limitowane (429 na 15 minut).
+      x-stan: zaimplementowane
+      tags: [logowanie]
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: "#/components/schemas/ZadanieTokenu"
+      responses:
+        "200":
+          description: Tokeny.
+          headers:
+            Cache-Control:
+              $ref: "#/components/headers/BezPamieci"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OdpowiedzTokenu"
+        "400":
+          $ref: "#/components/responses/BladOAuth"
+        "401":
+          $ref: "#/components/responses/BladOAuth"
+        "429":
+          description: Zbyt wiele nieudanych wymian z tego adresu.
+          headers:
+            Retry-After:
+              required: true
+              schema: { type: string }
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BladOAuth"
+        "503":
+          $ref: "#/components/responses/DostawcaNieskonfigurowany"
+  /oauth/userinfo:
+    get:
+      operationId: pobierzUserinfo
+      summary: Oświadczenia o koncie właściciela tokenu dostępu
+      description: Wymaga zakresu `openid`; zawartość zależy od zakresów tokenu.
+      x-stan: zaimplementowane
+      tags: [logowanie]
+      security:
+        - tokenDostepu: []
+      responses:
+        "200":
+          $ref: "#/components/responses/Userinfo"
+        "401":
+          $ref: "#/components/responses/BladTokenu"
+        "403":
+          $ref: "#/components/responses/BladTokenu"
+    post:
+      operationId: pobierzUserinfoPost
+      summary: To samo co GET, metodą POST
+      description: OpenID Connect Core 5.3.1 dopuszcza oba sposoby.
+      x-stan: zaimplementowane
+      tags: [logowanie]
+      security:
+        - tokenDostepu: []
+      responses:
+        "200":
+          $ref: "#/components/responses/Userinfo"
+        "401":
+          $ref: "#/components/responses/BladTokenu"
+        "403":
+          $ref: "#/components/responses/BladTokenu"
+  /oauth/revoke:
+    post:
+      operationId: uniewaznijToken
+      summary: Unieważnienie tokenu (RFC 7009)
+      description: Odpowiada 200 także dla nieznanego tokenu; unieważnia całą rodzinę tokenu (wylogowanie urządzenia).
+      x-stan: zaimplementowane
+      tags: [logowanie]
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              required: [token, client_id]
+              properties:
+                token: { type: string }
+                client_id: { $ref: "#/components/schemas/IdentyfikatorKlienta" }
+      responses:
+        "200":
+          description: Token unieważniony albo nieznany.
+        "401":
+          $ref: "#/components/responses/BladOAuth"
+  /oauth/end-session:
+    get:
+      operationId: zakonczSesje
+      summary: Wylogowanie aplikacji i sesji konta w przeglądarce
+      description: |
+        Z `id_token_hint` kończy rodzinę tokenów i sesję konta w przeglądarce. Gdy podano
+        `post_logout_redirect_uri` równe adresowi powrotu klienta, odpowiada 302, inaczej stroną „Wylogowano”.
+      x-stan: zaimplementowane
+      tags: [logowanie]
+      parameters:
+        - { name: id_token_hint, in: query, required: false, schema: { type: string } }
+        - { name: client_id, in: query, required: false, schema: { $ref: "#/components/schemas/IdentyfikatorKlienta" } }
+        - { name: post_logout_redirect_uri, in: query, required: false, schema: { type: string, format: uri } }
+        - { name: state, in: query, required: false, schema: { type: string } }
+      responses:
+        "200":
+          description: Strona HTML „Wylogowano”.
+          content:
+            text/html:
+              schema: { type: string }
+        "302":
+          description: Powrót do aplikacji.
+          headers:
+            Location:
+              required: true
+              schema: { type: string }
+        "400":
+          description: Nieprawidłowy token wylogowania (strona HTML).
+          content:
+            text/html:
+              schema: { type: string }
+        "503":
+          $ref: "#/components/responses/DostawcaNieskonfigurowany"
+    post:
+      operationId: zakonczSesjePost
+      summary: To samo co GET, parametry w formularzu
+      description: Parametry jak w GET, w treści formularza.
+      x-stan: zaimplementowane
+      tags: [logowanie]
+      requestBody:
+        required: false
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                id_token_hint: { type: string }
+                client_id: { $ref: "#/components/schemas/IdentyfikatorKlienta" }
+                post_logout_redirect_uri: { type: string, format: uri }
+                state: { type: string }
+      responses:
+        "200":
+          description: Strona HTML „Wylogowano”.
+          content:
+            text/html:
+              schema: { type: string }
+        "302":
+          description: Powrót do aplikacji.
+          headers:
+            Location:
+              required: true
+              schema: { type: string }
+        "400":
+          description: Nieprawidłowy token wylogowania (strona HTML).
+          content:
+            text/html:
+              schema: { type: string }
+        "503":
+          $ref: "#/components/responses/DostawcaNieskonfigurowany"
+  /api/dostep/ja:
+    get:
+      operationId: sprawdzDostepTokenu
+      summary: Kto to jest i czy ma dostęp (po tokenie dostępu konta)
+      description: |
+        Pytanie z poziomu aplikacji, która ma token dostępu użytkownika. Token wylogowany, z unieważnionej
+        rodziny albo konta zablokowanego daje 401, więc ten punkt jest też sposobem sprawdzenia, czy
+        token nadal żyje.
+      x-stan: zaimplementowane
+      tags: [dostep]
+      security:
+        - tokenDostepu: []
+      parameters:
+        - $ref: "#/components/parameters/Aplikacja"
+      responses:
+        "200":
+          $ref: "#/components/responses/Dostep"
+        "401":
+          $ref: "#/components/responses/BladTokenu"
+        "422":
+          $ref: "#/components/responses/BladZadania"
+  /api/dostep/konta/{konto_id}:
+    get:
+      operationId: sprawdzDostepKonta
+      summary: Kto to jest i czy ma dostęp (po kluczu aplikacji)
+      description: |
+        Pytanie z serwera aplikacji o konto znane z `sub`. Aplikację wyznacza klucz. Konto zablokowane
+        albo usunięte to odpowiedź 200 z `dostep=false`, bez danych osobowych. Klucz dla aplikacji tworzy
+        `nexus-home-cli klucz-aplikacji <aplikacja>`; Home trzyma tylko jego skrót.
+      x-stan: zaimplementowane
+      tags: [dostep]
+      security:
+        - kluczAplikacji: []
+      parameters:
+        - name: konto_id
+          in: path
+          required: true
+          description: Identyfikator konta (`sub`).
+          schema: { type: string, format: uuid }
+      responses:
+        "200":
+          $ref: "#/components/responses/Dostep"
+        "401":
+          $ref: "#/components/responses/BladTokenu"
+        "422":
+          $ref: "#/components/responses/BladZadania"
+webhooks:
+  wylogowanieZaplecza:
+    post:
+      operationId: przyjmijWylogowanieZaplecza
+      summary: Back-channel logout (OpenID Connect Back-Channel Logout 1.0)
+      description: |
+        ZAPROPONOWANE, nie wdrożone w Home. Home wywołuje ten adres aplikacji, gdy sesja konta kończy się
+        poza aplikacją: zmiana hasła z wylogowaniem wszędzie, blokada konta, usunięcie konta, cofnięcie
+        urządzenia. Adres aplikacja rejestruje w wykazie klientów Home (`backchannel_logout_uri`), a Home
+        ogłasza obsługę w metadanych (`backchannel_logout_supported`). Aplikacja sprawdza podpis tokenu
+        JWKS-em Home, `iss`, `aud`, `events`, brak `nonce` i unikalność `jti`; przy `sid` kończy tę sesję,
+        przy samym `sub` wszystkie sesje konta, i odpowiada 200. Home ponawia wywołanie z odstępami
+        (np. 1 min, 10 min, 1 h) i nie blokuje przez nie operacji na koncie; pewność daje zawsze
+        sprawdzenie pełne (`/api/dostep/...`) przy odświeżeniu tokenu.
+      x-stan: zaproponowane
+      tags: [logowanie]
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              required: [logout_token]
+              properties:
+                logout_token:
+                  type: string
+                  contentMediaType: application/jwt
+                  contentSchema: { $ref: "#/components/schemas/TokenWylogowania" }
+                  description: JWT ES256 z nagłówkiem `typ=logout+jwt`.
+      responses:
+        "200":
+          description: Wylogowanie przyjęte.
+        "400":
+          description: Token odrzucony (Home nie ponawia przy 400).
+components:
+  securitySchemes:
+    tokenDostepu:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Token dostępu (`typ=at+jwt`, ES256, 15 minut) wydany w `/oauth/token`.
+    kluczAplikacji:
+      type: http
+      scheme: bearer
+      bearerFormat: nxa_
+      description: Klucz serwera aplikacji (`nxa_` i 43 znaki), przechowywany wyłącznie po stronie serwera aplikacji.
+  headers:
+    CacheControl:
+      description: Metadane i klucze można buforować 5 minut.
+      required: true
+      schema: { type: string, const: "public, max-age=300" }
+    BezPamieci:
+      required: true
+      schema: { type: string, const: no-store }
+  parameters:
+    Aplikacja:
+      name: aplikacja
+      in: query
+      required: true
+      schema: { $ref: "#/components/schemas/Aplikacja" }
+  responses:
+    DostawcaNieskonfigurowany:
+      description: Dostawca nie ma wystawcy albo klucza podpisu.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/BladOAuth"
+    BladOAuth:
+      description: Błąd w formie RFC 6749 §5.2.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/BladOAuth"
+    BladTokenu:
+      description: Token nieprawidłowy, wygasły, wylogowany albo bez wymaganego zakresu.
+      headers:
+        WWW-Authenticate:
+          required: true
+          schema: { type: string }
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/BladZadania"
+    BladZadania:
+      description: Nieprawidłowe żądanie (komunikat po polsku w `detail`).
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/BladZadania"
+    Userinfo:
+      description: Oświadczenia konta według zakresów tokenu.
+      headers:
+        Cache-Control:
+          $ref: "#/components/headers/BezPamieci"
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/OswiadczeniaKonta"
+    Dostep:
+      description: Decyzja o dostępie.
+      headers:
+        Cache-Control:
+          $ref: "#/components/headers/BezPamieci"
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Dostep"
+  schemas:
+    IdentyfikatorKlienta:
+      type: string
+      enum: [nexus-one-desktop, nexus-one-android]
+      description: |
+        Klienci publiczni Home dziś. Nexus (witryna i aplikacja) oraz Nexus Mail dostaną własne wpisy w etapie 4
+        (`x-stan: zaproponowane`).
+    Aplikacja:
+      type: string
+      enum: [nexus, nexus-one, nexus-mail]
+      description: |
+        `nexus` — aplikacja i witryna Nexusa (każde aktywne konto, bo próba działa w przeglądarce);
+        `nexus-one` i `nexus-mail` — wymagają opłaconego planu. Reguła dla `nexus-mail` jest założeniem
+        do potwierdzenia przed etapem 4.
+    Zakres:
+      type: string
+      enum:
+        - openid
+        - email
+        - profile
+        - offline_access
+        - nexus.sync
+        - nexus.assistant
+        - nexus.cloud
+        - nexus.browser_policy
+        - nexus.calendar
+    MetadaneDostawcy:
+      type: object
+      additionalProperties: false
+      required:
+        - issuer
+        - authorization_endpoint
+        - token_endpoint
+        - userinfo_endpoint
+        - revocation_endpoint
+        - end_session_endpoint
+        - jwks_uri
+        - scopes_supported
+        - response_types_supported
+        - response_modes_supported
+        - grant_types_supported
+        - subject_types_supported
+        - id_token_signing_alg_values_supported
+        - token_endpoint_auth_methods_supported
+        - revocation_endpoint_auth_methods_supported
+        - code_challenge_methods_supported
+        - authorization_response_iss_parameter_supported
+        - claims_supported
+        - resource_indicators_supported
+      properties:
+        issuer: { type: string, format: uri }
+        authorization_endpoint: { type: string, format: uri }
+        token_endpoint: { type: string, format: uri }
+        userinfo_endpoint: { type: string, format: uri }
+        revocation_endpoint: { type: string, format: uri }
+        end_session_endpoint: { type: string, format: uri }
+        jwks_uri: { type: string, format: uri }
+        scopes_supported: { type: array, items: { $ref: "#/components/schemas/Zakres" } }
+        response_types_supported: { type: array, items: { const: code } }
+        response_modes_supported: { type: array, items: { const: query } }
+        grant_types_supported:
+          type: array
+          items: { enum: [authorization_code, refresh_token] }
+        subject_types_supported: { type: array, items: { const: public } }
+        id_token_signing_alg_values_supported: { type: array, items: { const: ES256 } }
+        token_endpoint_auth_methods_supported: { type: array, items: { const: none } }
+        revocation_endpoint_auth_methods_supported: { type: array, items: { const: none } }
+        code_challenge_methods_supported: { type: array, items: { const: S256 } }
+        authorization_response_iss_parameter_supported: { type: boolean }
+        claims_supported: { type: array, items: { type: string } }
+        resource_indicators_supported: { type: array, items: { type: string } }
+        backchannel_logout_supported:
+          type: boolean
+          description: ZAPROPONOWANE — dziś Home tego pola nie zwraca.
+          x-stan: zaproponowane
+        backchannel_logout_session_supported:
+          type: boolean
+          description: ZAPROPONOWANE — dziś Home tego pola nie zwraca.
+          x-stan: zaproponowane
+    ZestawKluczy:
+      type: object
+      additionalProperties: false
+      required: [keys]
+      properties:
+        keys:
+          type: array
+          minItems: 1
+          items:
+            type: object
+            additionalProperties: false
+            required: [kty, crv, x, y, kid, alg, use]
+            properties:
+              kty: { const: EC }
+              crv: { const: P-256 }
+              x: { type: string }
+              y: { type: string }
+              kid: { type: string }
+              alg: { const: ES256 }
+              use: { const: sig }
+    ZadanieTokenu:
+      type: object
+      required: [grant_type, client_id]
+      properties:
+        grant_type: { enum: [authorization_code, refresh_token] }
+        client_id: { $ref: "#/components/schemas/IdentyfikatorKlienta" }
+        code: { type: string, description: "Dla authorization_code." }
+        redirect_uri: { type: string, format: uri, description: "Dla authorization_code." }
+        code_verifier: { type: string, pattern: "^[A-Za-z0-9._~-]{43,128}$", description: "Dla authorization_code." }
+        refresh_token: { type: string, description: "Dla refresh_token." }
+        scope: { type: string, description: "Zawężenie zakresu, nigdy rozszerzenie." }
+        resource:
+          type: string
+          enum: [nexus-api, nexus-one-sync]
+          description: Odbiorca tokenu dostępu (`aud`).
+    OdpowiedzTokenu:
+      type: object
+      additionalProperties: false
+      required: [access_token, token_type, expires_in, scope]
+      properties:
+        access_token:
+          type: string
+          contentMediaType: application/jwt
+          contentSchema: { $ref: "#/components/schemas/TokenDostepu" }
+        token_type: { const: Bearer }
+        expires_in: { type: integer, const: 900 }
+        scope: { type: string }
+        id_token:
+          type: string
+          contentMediaType: application/jwt
+          contentSchema: { $ref: "#/components/schemas/TokenId" }
+          description: Gdy zakres zawiera `openid`.
+        refresh_token: { type: string, description: Gdy zakres zawiera `offline_access`; jednorazowy. }
+    BladOAuth:
+      type: object
+      additionalProperties: false
+      required: [error, error_description]
+      properties:
+        error:
+          type: string
+          enum:
+            - invalid_request
+            - invalid_client
+            - invalid_grant
+            - invalid_scope
+            - invalid_target
+            - unsupported_grant_type
+            - temporarily_unavailable
+        error_description: { type: string }
+    BladZadania:
+      type: object
+      additionalProperties: false
+      required: [detail]
+      properties:
+        detail: { type: string }
+    OswiadczeniaKonta:
+      description: Treść `userinfo` i — poza `iss`, `aud`, `azp`, `sid`, `auth_time`, `iat`, `exp`, `nonce` — także `id_token`.
+      type: object
+      additionalProperties: false
+      required: [sub, nexus_plan, nexus_active, nexus_apps]
+      properties:
+        sub: { type: string, format: uuid, description: Stały identyfikator konta. }
+        nexus_plan:
+          type: [string, "null"]
+          description: Kod planu, gdy daje usługę Nexus; inaczej `null` (konto próbne, plan nieopłacony).
+        nexus_active: { type: boolean }
+        nexus_apps:
+          type: array
+          description: Aplikacje, do których konto ma dostęp (ta sama decyzja co w `/api/dostep`).
+          items: { $ref: "#/components/schemas/Aplikacja" }
+        email: { type: string, description: Zakres `email`. }
+        email_verified: { type: boolean, description: Zakres `email`. }
+        name: { type: string, description: Zakres `profile`. }
+        locale: { type: string, description: Zakres `profile`; dziś zawsze `pl`. }
+        nexus_group:
+          description: ZAPROPONOWANE — grupa konta i plan członka grupy, dochodzą z modułem grup (3.1c); dziś nieobecne.
+          x-stan: zaproponowane
+          type: object
+    TokenDostepu:
+      description: Treść tokenu dostępu (JWT `typ=at+jwt`, ES256, RFC 9068).
+      type: object
+      required: [iss, sub, aud, client_id, scope, sid, jti, iat, exp]
+      properties:
+        iss: { type: string, format: uri }
+        sub: { type: string, format: uuid }
+        aud:
+          oneOf:
+            - { type: string, enum: [nexus-api, nexus-one-sync] }
+            - { type: array, items: { type: string, enum: [nexus-api, nexus-one-sync] } }
+        client_id: { $ref: "#/components/schemas/IdentyfikatorKlienta" }
+        scope: { type: string }
+        sid: { type: string, format: uuid, description: Rodzina refresh tokenów (urządzenie). }
+        jti: { type: string }
+        iat: { type: integer }
+        exp: { type: integer }
+    TokenId:
+      description: Treść `id_token` (JWT `typ=JWT`, ES256) — oświadczenia konta plus pola tokenu.
+      allOf:
+        - $ref: "#/components/schemas/OswiadczeniaKonta"
+        - type: object
+          required: [iss, aud, azp, sid, auth_time, iat, exp]
+          properties:
+            iss: { type: string, format: uri }
+            aud: { $ref: "#/components/schemas/IdentyfikatorKlienta" }
+            azp: { $ref: "#/components/schemas/IdentyfikatorKlienta" }
+            sid: { type: string, format: uuid }
+            auth_time: { type: integer }
+            iat: { type: integer }
+            exp: { type: integer }
+            nonce: { type: string }
+    TokenWylogowania:
+      description: ZAPROPONOWANE — treść `logout_token` (JWT `typ=logout+jwt`, ES256) wysyłanego do aplikacji.
+      x-stan: zaproponowane
+      type: object
+      required: [iss, aud, iat, jti, events]
+      properties:
+        iss: { type: string, format: uri }
+        aud: { $ref: "#/components/schemas/IdentyfikatorKlienta" }
+        iat: { type: integer }
+        jti: { type: string }
+        sub: { type: string, format: uuid }
+        sid: { type: string, format: uuid }
+        events:
+          type: object
+          required: ["http://schemas.openid.net/event/backchannel-logout"]
+          properties:
+            "http://schemas.openid.net/event/backchannel-logout": { type: object }
+        nexus_reason:
+          type: string
+          enum: [haslo, blokada, usuniecie, wylogowanie, cofniecie]
+          description: Powód wylogowania; pole dodatkowe Home, nie część standardu.
+    Dostep:
+      type: object
+      additionalProperties: false
+      required:
+        - sub
+        - aplikacja
+        - dostep
+        - powod
+        - konto_aktywne
+        - plan
+        - nexus_active
+        - aplikacje
+        - grupa
+        - email
+        - email_verified
+        - name
+      properties:
+        sub: { type: string, format: uuid }
+        aplikacja: { $ref: "#/components/schemas/Aplikacja" }
+        dostep: { type: boolean, description: Czy konto ma dostęp do pytanej aplikacji. }
+        powod:
+          type: [string, "null"]
+          enum: [konto_nieznane, konto_nieaktywne, brak_planu, null]
+          description: Powód odmowy; `null`, gdy dostęp jest.
+        konto_aktywne: { type: boolean, description: "`false` dla konta zablokowanego i nieistniejącego." }
+        plan: { type: [string, "null"] }
+        nexus_active: { type: boolean }
+        aplikacje:
+          type: array
+          items: { $ref: "#/components/schemas/Aplikacja" }
+        grupa:
+          type: [object, "null"]
+          description: Grupa konta; dziś zawsze `null`, kształt obiektu ustali moduł grup (3.1c).
+        email: { type: [string, "null"], description: "`null` dla konta nieaktywnego i nieznanego." }
+        email_verified: { type: boolean }
+        name: { type: [string, "null"] }
