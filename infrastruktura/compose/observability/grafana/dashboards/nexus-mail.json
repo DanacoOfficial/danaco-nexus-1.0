@@ -1,0 +1,48 @@
+{
+  "uid": "nexus-mail",
+  "title": "Nexus Mail — stan usług",
+  "schemaVersion": 41,
+  "time": { "from": "now-6h", "to": "now" },
+  "refresh": "30s",
+  "panels": [
+    {
+      "id": 1,
+      "type": "stat",
+      "title": "Zdrowie usług",
+      "gridPos": { "x": 0, "y": 0, "w": 24, "h": 5 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [{ "refId": "A", "expr": "probe_success{job=~\"health|mail-ports\"}", "legendFormat": "{{instance}}" }],
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [{ "type": "value", "options": { "0": { "text": "awaria", "color": "red" }, "1": { "text": "OK", "color": "green" } } }],
+          "color": { "mode": "thresholds" },
+          "thresholds": { "mode": "absolute", "steps": [{ "color": "red", "value": null }, { "color": "green", "value": 1 }] }
+        }
+      }
+    },
+    {
+      "id": 2,
+      "type": "timeseries",
+      "title": "Czas odpowiedzi zdrowia (s)",
+      "gridPos": { "x": 0, "y": 5, "w": 12, "h": 8 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [{ "refId": "A", "expr": "probe_duration_seconds{job=\"health\"}", "legendFormat": "{{instance}}" }]
+    },
+    {
+      "id": 3,
+      "type": "timeseries",
+      "title": "Dni do wygaśnięcia certyfikatów",
+      "gridPos": { "x": 12, "y": 5, "w": 12, "h": 8 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [{ "refId": "A", "expr": "(probe_ssl_earliest_cert_expiry{job=\"tls-expiry\"} - time()) / 86400", "legendFormat": "{{instance}}" }]
+    },
+    {
+      "id": 4,
+      "type": "logs",
+      "title": "Błędy w logach",
+      "gridPos": { "x": 0, "y": 13, "w": 24, "h": 10 },
+      "datasource": { "type": "loki", "uid": "loki" },
+      "targets": [{ "refId": "A", "expr": "{level=~\"error|fatal\"}" }]
+    }
+  ]
+}
