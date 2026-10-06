@@ -80,7 +80,7 @@ Ostatnia aktualizacja: 2026-10-01 (przedpołudnie).
 - NIE DZIAŁA jeszcze: odpowiedzi asystenta i chmura w przeglądarce — adresy usług wskazują `nexus-one.app`, logowanie przez stare `nexus-account`. Następny blok: klient OIDC Nexusa w przeglądarce (PKCE, `nexus-one-desktop`, przechwycenie callbacku), asystent na `/api/conversations` + `/api/runs/{id}/events`, chmura na `/api/cloud`, fasada Gaia dla Sync weryfikująca tokeny Nexusa (JWKS); testy na `test.danaco-nexus.pl`.
 
 ## Zasada pracy do pierwszego wydania (właściciel, 1.10)
-Obszary `/danaco/nexus-one1` i `/danaco/nexus-one2` budują Nexus One równolegle i niezależnie, każdy według swojego planu. Po pierwszym wydaniu właściciel zainstaluje obie przeglądarki, porówna działanie i wygląd i zdecyduje o dalszym losie projektów (możliwe dwa produkty). Wspólne są wyłącznie usługi Danaco Nexus (kontrakt OIDC z PR danaco-nexus#54). Cel tego obszaru: kompletne, instalowalne wydanie (Windows priorytet, potem Linux, macOS, Android).
+Obszary `/danaco/nexus-one1` i `/danaco-projects/danaco-nexus-1.0/nexus-one/kod` budują Nexus One równolegle i niezależnie, każdy według swojego planu. Po pierwszym wydaniu właściciel zainstaluje obie przeglądarki, porówna działanie i wygląd i zdecyduje o dalszym losie projektów (możliwe dwa produkty). Wspólne są wyłącznie usługi Danaco Nexus (kontrakt OIDC z PR danaco-nexus#54). Cel tego obszaru: kompletne, instalowalne wydanie (Windows priorytet, potem Linux, macOS, Android).
 
 ## Integracja z Danaco Nexus (1.10)
 - ADR-0041/0043: jedno konto, chmura i asystent Nexusa; `nexus-cloud` i `nexus-copilot` wycofywane; bez trybu lokalnego, rozmowy incognito; udostępnianie z prawem edycji przez udostępnienia Nexusa (ADR-0037 uzupełnienie).

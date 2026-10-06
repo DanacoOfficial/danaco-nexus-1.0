@@ -58,7 +58,7 @@ a czasy kompilacji w raportach nie są porównywane między sesjami.
 Wersja przypięta w `przegladarka/CHROMIUM_VERSION`, commit w `przegladarka/CHROMIUM_REVISION`
 (tag może zostać przesunięty, skrót commitu nie; `scripts/sync.sh` porównuje oba po pobraniu).
 
-Drzewo: `/danaco/nexus-one2/chromium/src` (poza repozytoriami, w `.gitignore`), pobierane bez historii.
+Drzewo: `/danaco-projects/danaco-nexus-1.0/nexus-one/kod/chromium/src` (poza repozytoriami, w `.gitignore`), pobierane bez historii.
 Szacowane zajęcie: ok. 60 GB źródeł + 80–120 GB katalogu `out/` dla wariantu oficjalnego.
 
 ## Wniosek
