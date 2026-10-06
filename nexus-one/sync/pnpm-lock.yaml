@@ -324,14 +324,14 @@ importers:
   apps/portal:
     dependencies:
       '@nexus/react':
-        specifier: link:../../../nexus-design-system/packages/react
-        version: link:../../../nexus-design-system/packages/react
+        specifier: link:../../../system-projektowy/packages/react
+        version: link:../../../system-projektowy/packages/react
       '@nexus/styles':
-        specifier: link:../../../nexus-design-system/packages/styles
-        version: link:../../../nexus-design-system/packages/styles
+        specifier: link:../../../system-projektowy/packages/styles
+        version: link:../../../system-projektowy/packages/styles
       '@nexus/tokens':
-        specifier: link:../../../nexus-design-system/packages/tokens
-        version: link:../../../nexus-design-system/packages/tokens
+        specifier: link:../../../system-projektowy/packages/tokens
+        version: link:../../../system-projektowy/packages/tokens
       '@simplewebauthn/browser':
         specifier: ^13.2.0
         version: 13.3.0

@@ -12,7 +12,7 @@ oraz portal webowy konta.
 ## Wymagania
 
 Node.js 24, pnpm 12, Docker (Testcontainers), repozytorium `nexus-design-system` obok tego
-repozytorium (`../nexus-design-system`, zbudowane `pnpm build`).
+repozytorium (`../system-projektowy`, zbudowane `pnpm build`).
 
 ## Polecenia
 

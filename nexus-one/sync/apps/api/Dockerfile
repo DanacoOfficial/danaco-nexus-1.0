@@ -1,13 +1,13 @@
 # Nexus Account API (accounts, auth, sessions, subscriptions, Sync server). Build context: the
 # workspace root, like the other service images:
-#   docker build -f nexus-account/apps/api/Dockerfile -t nexus-account-api .
+#   docker build -f sync/apps/api/Dockerfile -t nexus-account-api .
 # One image, two entry points: dist/main.js (API) and dist/sync-main.js (Sync server).
 FROM node:24-alpine AS build
 RUN corepack enable
-WORKDIR /src/nexus-account
-COPY nexus-account/package.json nexus-account/pnpm-lock.yaml nexus-account/pnpm-workspace.yaml nexus-account/tsconfig.base.json ./
-COPY nexus-account/packages/service-kit packages/service-kit
-COPY nexus-account/apps/api apps/api
+WORKDIR /src/sync
+COPY sync/package.json sync/pnpm-lock.yaml sync/pnpm-workspace.yaml sync/tsconfig.base.json ./
+COPY sync/packages/service-kit packages/service-kit
+COPY sync/apps/api apps/api
 RUN pnpm install --frozen-lockfile --filter @nexus/account-api... \
     && pnpm -C packages/service-kit build \
     && pnpm -C apps/api build \

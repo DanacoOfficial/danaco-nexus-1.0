@@ -13,7 +13,7 @@ concurrency:
   cancel-in-progress: true
 
 # The portal consumes the design system from source, so both repositories are checked out side by
-# side exactly as in the workspace layout (../nexus-design-system).
+# side exactly as in the workspace layout (../system-projektowy).
 env:
   DESIGN_SYSTEM_REPOSITORY: nexus-one/nexus-design-system
 
@@ -23,55 +23,55 @@ jobs:
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
-          path: nexus-account
+          path: sync
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           repository: ${{ env.DESIGN_SYSTEM_REPOSITORY }}
-          path: nexus-design-system
+          path: system-projektowy
       - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
         with:
-          package_json_file: nexus-account/package.json
+          package_json_file: sync/package.json
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
         with:
           node-version: 24
-      - run: pnpm -C nexus-design-system install --frozen-lockfile && pnpm -C nexus-design-system build
-      - run: pnpm -C nexus-account install --frozen-lockfile
-      - run: pnpm -C nexus-account lint
-      - run: pnpm -C nexus-account typecheck
+      - run: pnpm -C system-projektowy install --frozen-lockfile && pnpm -C system-projektowy build
+      - run: pnpm -C sync install --frozen-lockfile
+      - run: pnpm -C sync lint
+      - run: pnpm -C sync typecheck
 
   test:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
-          path: nexus-account
+          path: sync
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           repository: ${{ env.DESIGN_SYSTEM_REPOSITORY }}
-          path: nexus-design-system
+          path: system-projektowy
       - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
         with:
-          package_json_file: nexus-account/package.json
+          package_json_file: sync/package.json
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
         with:
           node-version: 24
-      - run: pnpm -C nexus-design-system install --frozen-lockfile && pnpm -C nexus-design-system build
-      - run: pnpm -C nexus-account install --frozen-lockfile
-      - run: pnpm -C nexus-account exec playwright install --with-deps chromium
+      - run: pnpm -C system-projektowy install --frozen-lockfile && pnpm -C system-projektowy build
+      - run: pnpm -C sync install --frozen-lockfile
+      - run: pnpm -C sync exec playwright install --with-deps chromium
       # Unit, integration (Testcontainers: PostgreSQL, Valkey) and portal tests; coverage >= 95%
       # is enforced by vitest.config.ts thresholds.
-      - run: pnpm -C nexus-account test
+      - run: pnpm -C sync test
       - name: OpenAPI contract is up to date
-        run: git -C nexus-account diff --exit-code apps/api/openapi.json
+        run: git -C sync diff --exit-code apps/api/openapi.json
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
         with:
           name: coverage
-          path: nexus-account/coverage/
+          path: sync/coverage/
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: openapi
-          path: nexus-account/apps/api/openapi.json
+          path: sync/apps/api/openapi.json
 
   codeql:
     runs-on: ubuntu-24.04
@@ -94,24 +94,24 @@ jobs:
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
-          path: nexus-account
+          path: sync
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           repository: ${{ env.DESIGN_SYSTEM_REPOSITORY }}
-          path: nexus-design-system
+          path: system-projektowy
       - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
         with:
-          package_json_file: nexus-account/package.json
+          package_json_file: sync/package.json
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
         with:
           node-version: 24
-      - run: pnpm -C nexus-design-system install --frozen-lockfile && pnpm -C nexus-design-system build
-      - run: pnpm -C nexus-account install --frozen-lockfile
-      - run: pnpm -C nexus-account build
-      - run: pnpm -C nexus-account/apps/portal exec playwright install --with-deps chromium
-      - run: pnpm -C nexus-account test:e2e
+      - run: pnpm -C system-projektowy install --frozen-lockfile && pnpm -C system-projektowy build
+      - run: pnpm -C sync install --frozen-lockfile
+      - run: pnpm -C sync build
+      - run: pnpm -C sync/apps/portal exec playwright install --with-deps chromium
+      - run: pnpm -C sync test:e2e
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: failure()
         with:
           name: e2e-traces
-          path: nexus-account/apps/portal/test-results/
+          path: sync/apps/portal/test-results/
