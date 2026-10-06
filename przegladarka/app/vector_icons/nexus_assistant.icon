@@ -1,0 +1,26 @@
+// Copyright 2026 Danaco. All rights reserved.
+// Use of this source code is governed by the license in the LICENSE file.
+
+// Nexus assistant: a four-point sparkle with a small companion (ADR-0042).
+CANVAS_DIMENSIONS, 24,
+STROKE, 1.8,
+MOVE_TO, 12, 3,
+LINE_TO, 13.8f, 8.2f,
+LINE_TO, 19, 10,
+LINE_TO, 13.8f, 11.8f,
+LINE_TO, 12, 17,
+LINE_TO, 10.2f, 11.8f,
+LINE_TO, 5, 10,
+LINE_TO, 10.2f, 8.2f,
+CLOSE,
+NEW_PATH,
+STROKE, 1.8,
+MOVE_TO, 19, 15,
+LINE_TO, 19.8f, 17.2f,
+LINE_TO, 22, 18,
+LINE_TO, 19.8f, 18.8f,
+LINE_TO, 19, 21,
+LINE_TO, 18.2f, 18.8f,
+LINE_TO, 16, 18,
+LINE_TO, 18.2f, 17.2f,
+CLOSE

@@ -1,0 +1,6 @@
+# Nexus One release build for mac x64.
+import("//nexus/build/args/common.gni")
+import("//nexus/build/args/release.gni")
+target_os = "mac"
+target_cpu = "x64"
+mac_deployment_target = "12.0"

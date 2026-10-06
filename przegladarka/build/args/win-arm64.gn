@@ -1,0 +1,5 @@
+# Nexus One release build for win arm64.
+import("//nexus/build/args/common.gni")
+import("//nexus/build/args/release.gni")
+target_os = "win"
+target_cpu = "arm64"

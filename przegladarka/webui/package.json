@@ -1,0 +1,40 @@
+{
+  "name": "@nexus/browser-webui",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "packageManager": "pnpm@12.4.2",
+  "description": "Nexus One WebUI pages (Lit) packed into the browser by GRIT (ADR-0026), and browser smoke tests",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "build": "vite build",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "eslint . && prettier --check .",
+    "test": "vitest run --coverage",
+    "smoke": "node smoke/verify-browser.mjs"
+  },
+  "dependencies": {
+    "@nexus/lit": "link:../../nexus-design-system/packages/lit",
+    "@nexus/styles": "link:../../nexus-design-system/packages/styles",
+    "@nexus/tokens": "link:../../nexus-design-system/packages/tokens",
+    "lit": "3.3.3",
+    "marked": "^16.3.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@types/node": "^26.6.3",
+    "@vitest/browser-playwright": "5.0.2",
+    "@vitest/coverage-v8": "5.0.2",
+    "axe-core": "^4.11.0",
+    "eslint": "10.11.0",
+    "globals": "^17.12.0",
+    "playwright-core": "1.57.0",
+    "prettier": "3.9.9",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.71.0",
+    "vite": "^8.3.1",
+    "vitest": "5.0.2"
+  }
+}

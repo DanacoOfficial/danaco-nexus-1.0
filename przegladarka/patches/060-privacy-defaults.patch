@@ -1,0 +1,104 @@
+diff --git a/chrome/browser/ui/browser_ui_prefs.cc b/chrome/browser/ui/browser_ui_prefs.cc
+index 6997bb36d901fdeb10c035ed015e3a8945c183cf..bf8e9557f6a7899d221f4ec9148342525378f91e 100644
+--- a/chrome/browser/ui/browser_ui_prefs.cc
++++ b/chrome/browser/ui/browser_ui_prefs.cc
+@@ -144,8 +144,10 @@ void RegisterBrowserUserPrefs(user_prefs::PrefRegistrySyncable* registry) {
+   registry->RegisterBooleanPref(prefs::kWebAppCreateOnDesktop, true);
+   registry->RegisterBooleanPref(prefs::kWebAppCreateInAppsMenu, true);
+   registry->RegisterBooleanPref(prefs::kWebAppCreateInQuickLaunchBar, true);
++  // Nexus One: page translation uses Google's service, so users opt in from
++  // settings (ADR-0010).
+   registry->RegisterBooleanPref(
+-      translate::prefs::kOfferTranslateEnabled, true,
++      translate::prefs::kOfferTranslateEnabled, false,
+       user_prefs::PrefRegistrySyncable::SYNCABLE_PREF);
+   registry->RegisterDictionaryPref(prefs::kBrowserWindowPlacement);
+   registry->RegisterDictionaryPref(prefs::kBrowserWindowPlacementPopup);
+diff --git a/components/gcm_driver/gcm_driver_desktop.cc b/components/gcm_driver/gcm_driver_desktop.cc
+index 16e142aed302a67760eaae7ca62a45c92264d876..20b878f8b1aedaadcbebffdd0e82b13a176f2c67 100644
+--- a/components/gcm_driver/gcm_driver_desktop.cc
++++ b/components/gcm_driver/gcm_driver_desktop.cc
+@@ -7,6 +7,7 @@
+ #include <memory>
+ #include <utility>
+ 
++#include "base/feature_list.h"
+ #include "base/files/file_path.h"
+ #include "base/functional/bind.h"
+ #include "base/functional/callback_helpers.h"
+@@ -35,6 +36,14 @@
+ 
+ namespace gcm {
+ 
++namespace {
++
++// Nexus One: enables GCM for deployments that provide a push service; off by
++// default because GCM talks to Firebase Cloud Messaging (ADR-0010).
++BASE_FEATURE(kNexusGcm, base::FEATURE_DISABLED_BY_DEFAULT);
++
++}  // namespace
++
+ class GCMDriverDesktop::IOWorker : public GCMClient::Delegate {
+  public:
+   // Called on UI thread.
+@@ -1192,6 +1201,12 @@ GCMClient::Result GCMDriverDesktop::EnsureStarted(
+   if (gcm_started_)
+     return GCMClient::SUCCESS;
+ 
++  // Nexus One: GCM is Firebase Cloud Messaging, a Google service; it stays off
++  // unless a Nexus deployment enables a push service (ADR-0010).
++  if (!base::FeatureList::IsEnabled(kNexusGcm)) {
++    return GCMClient::GCM_DISABLED;
++  }
++
+   // Have any app requested the service?
+   if (app_handlers().empty())
+     return GCMClient::UNKNOWN_ERROR;
+diff --git a/components/password_manager/core/browser/password_manager.cc b/components/password_manager/core/browser/password_manager.cc
+index 1f9a93b892a41ea663e876556b0737de44c99e3d..16d3c3d4ac936b072c559a200d41e8bf98b4fd09 100644
+--- a/components/password_manager/core/browser/password_manager.cc
++++ b/components/password_manager/core/browser/password_manager.cc
+@@ -584,8 +584,10 @@ void PasswordManager::RegisterProfilePrefs(
+ #endif  // BUILDFLAG(IS_APPLE)
+   registry->RegisterListPref(prefs::kPasswordHashDataList,
+                              PrefRegistry::NO_REGISTRATION_FLAGS);
++  // Nexus One: the leak check sends credential hashes to a Google service, so
++  // it stays off unless the user turns it on (ADR-0010).
+   registry->RegisterBooleanPref(
+-      prefs::kPasswordLeakDetectionEnabled, true,
++      prefs::kPasswordLeakDetectionEnabled, false,
+       user_prefs::PrefRegistrySyncable::SYNCABLE_PREF);
+   registry->RegisterBooleanPref(
+       prefs::kPasswordDismissCompromisedAlertEnabled, true,
+diff --git a/components/safe_browsing/core/common/safe_browsing_prefs.cc b/components/safe_browsing/core/common/safe_browsing_prefs.cc
+index 3921d014f2065fa259f5382532772f7e79fcc50a..a5eb1cc5cd8cbefcb8cb9184a1ebdc634b75c877 100644
+--- a/components/safe_browsing/core/common/safe_browsing_prefs.cc
++++ b/components/safe_browsing/core/common/safe_browsing_prefs.cc
+@@ -275,8 +275,10 @@ void RegisterProfilePrefs(PrefRegistrySimple* registry) {
+       prefs::kSafeBrowsingEsbProtegoPingWithTokenLastLogTime, base::Time());
+   registry->RegisterTimePref(
+       prefs::kSafeBrowsingEsbProtegoPingWithoutTokenLastLogTime, base::Time());
++  // Nexus One: Safe Browsing queries Google servers, so users opt in from
++  // settings (ADR-0010).
+   registry->RegisterBooleanPref(
+-      prefs::kSafeBrowsingEnabled, true,
++      prefs::kSafeBrowsingEnabled, false,
+       user_prefs::PrefRegistrySyncable::SYNCABLE_PREF);
+   if (base::FeatureList::IsEnabled(kEsbAsASyncedSetting)) {
+     registry->RegisterBooleanPref(
+diff --git a/components/search_engines/template_url_prepopulate_data.cc b/components/search_engines/template_url_prepopulate_data.cc
+index 85b0c960533ac184208d17cd9d2c325124adbfc5..0a9cacd3a422c8d7b3751587a63c428e66dd3554 100644
+--- a/components/search_engines/template_url_prepopulate_data.cc
++++ b/components/search_engines/template_url_prepopulate_data.cc
+@@ -317,8 +317,10 @@ std::unique_ptr<TemplateURLData> GetPrepopulatedFallbackSearch(
+     PrefService& prefs,
+     const std::vector<raw_ptr<const PrepopulatedEngine>>&
+         regional_prepopulated_engines) {
++  // Nexus One: the default search engine is not Google; Google stays in the
++  // list for users who choose it (ADR-0010).
+   return FindPrepopulatedEngineInternal(prefs, regional_prepopulated_engines,
+-                                        google.id,
++                                        duckduckgo.id,
+                                         /*use_first_as_fallback=*/true);
+ }
+ 

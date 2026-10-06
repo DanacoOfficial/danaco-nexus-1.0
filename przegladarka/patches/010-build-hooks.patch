@@ -1,0 +1,244 @@
+diff --git a/BUILD.gn b/BUILD.gn
+index d55402aaad0d7abdb4f9cddfd775ae348e621f0c..61b47c15ae13652db2368a2fe2e33383a711a039 100644
+--- a/BUILD.gn
++++ b/BUILD.gn
+@@ -98,6 +98,7 @@ group("gn_all") {
+     deps = [
+       "//base:base_perftests",
+       "//base:base_unittests",
++      "//nexus:nexus_unittests",
+       "//build/modules",
+       "//codelabs",
+       "//components:components_unittests",
+diff --git a/chrome/browser/prefs/BUILD.gn b/chrome/browser/prefs/BUILD.gn
+index 2122b050eddef482f820dc1c8b2fd8ffc2e84aef..fe2768c69c8720f5fe6ae786f9859bc24df962ea 100644
+--- a/chrome/browser/prefs/BUILD.gn
++++ b/chrome/browser/prefs/BUILD.gn
+@@ -61,6 +61,7 @@ source_set("impl") {
+     ":prefs",
+     ":util",
+     "//chrome/browser:browser_process",
++    "//nexus/browser",
+     "//chrome/browser:browser_process_impl",
+     "//chrome/browser:chrome_content_browser_client",
+     "//chrome/browser:defaults",
+diff --git a/chrome/browser/prefs/DEPS b/chrome/browser/prefs/DEPS
+index d725aa6b9b910dcdecdb8da5038c92a4bd1d2fdb..d3027377eef5f45acefc30b62c09dcb2f030de8a 100644
+--- a/chrome/browser/prefs/DEPS
++++ b/chrome/browser/prefs/DEPS
+@@ -1,3 +1,7 @@
++include_rules = [
++  "+nexus/browser/collections",
++]
++
+ specific_include_rules = {
+   "profile_pref_store_manager\\.cc": [
+     "+services/preferences/tracked",
+diff --git a/chrome/browser/prefs/browser_prefs.cc b/chrome/browser/prefs/browser_prefs.cc
+index 085b77cb112a792cba97dc548ead347ea9eb8375..765e13ca2a3e8fcf2ab0175f99ef2e17542738e6 100644
+--- a/chrome/browser/prefs/browser_prefs.cc
++++ b/chrome/browser/prefs/browser_prefs.cc
+@@ -177,6 +177,13 @@
+ #include "components/prefs/pref_registry.h"
+ #include "components/prefs/pref_registry_simple.h"
+ #include "components/prefs/pref_service.h"
++#include "nexus/browser/account/nexus_account_prefs.h"
++#include "nexus/browser/collections/collections_store.h"
++#include "nexus/browser/ui/color/nexus_theme_prefs.h"
++#include "nexus/browser/ui/layout/nexus_layout_prefs.h"
++#include "nexus/browser/profiles/profile_kind.h"
++#include "nexus/browser/protection/protection_prefs.h"
++#include "nexus/browser/workspaces/workspaces_store.h"
+ #include "components/privacy_sandbox/privacy_sandbox_prefs.h"
+ #include "components/proxy_config/pref_proxy_config_tracker_impl.h"
+ #include "components/regional_capabilities/regional_capabilities_prefs.h"
+@@ -1793,6 +1800,14 @@ void RegisterLocalState(PrefRegistrySimple* registry) {
+ void RegisterProfilePrefs(user_prefs::PrefRegistrySyncable* registry,
+                           const std::string& locale) {
+   TRACE_EVENT0("browser", "chrome::RegisterProfilePrefs");
++  // Nexus One collections and notes (sidebar).
++  nexus::CollectionsStore::RegisterProfilePrefs(registry);
++  nexus::RegisterThemeProfilePrefs(registry);
++  nexus::RegisterLayoutProfilePrefs(registry);
++  nexus::RegisterProtectionProfilePrefs(registry);
++  nexus::RegisterAccountProfilePrefs(registry);
++  nexus::WorkspacesStore::RegisterProfilePrefs(registry);
++  nexus::RegisterProfileKindPrefs(registry);
+   // User prefs. Please keep this list alphabetized.
+   AccessibilityLabelsService::RegisterProfilePrefs(registry);
+   registry->RegisterBooleanPref(prefs::kRendererAccessibilityEnabled, true);
+diff --git a/chrome/browser/ui/BUILD.gn b/chrome/browser/ui/BUILD.gn
+index 0ab25c63c9f39dc0e96f154eedd3b03ad14fa638..91f29c729d5e908d97a1d2f8decafbec9a925421 100644
+--- a/chrome/browser/ui/BUILD.gn
++++ b/chrome/browser/ui/BUILD.gn
+@@ -19,6 +19,7 @@ import("//content/browser/devtools/features.gni")
+ import("//crypto/features.gni")
+ import("//device/vr/buildflags/buildflags.gni")
+ import("//extensions/buildflags/buildflags.gni")
++import("//nexus/browser/ui/sources.gni")
+ import("//pdf/features.gni")
+ import("//printing/buildflags/buildflags.gni")
+ import("//rlz/buildflags/buildflags.gni")
+@@ -179,6 +180,7 @@ if (!is_android) {
+     public_deps = [ "//base" ]
+     deps = [
+       ":browser_actions",
++      "//nexus/app/vector_icons",
+       ":browser_select_file_dialog_controller",
+       ":bubble_anchor_util",
+       ":chrome_pages",
+@@ -2641,6 +2643,10 @@ static_library("ui") {
+ 
+     sources += get_target_outputs(":webui_name_variants")
+ 
++    # Nexus One sidebar, sign-in and WebUI pages (ADR-0026).
++    sources += nexus_chrome_browser_ui_sources
++    deps += nexus_chrome_browser_ui_deps
++
+     public_deps += [ "//chrome/browser/ui/views/tabs/common:impl" ]
+ 
+     deps += [
+diff --git a/chrome/browser/ui/DEPS b/chrome/browser/ui/DEPS
+index d2fb0123004e614f3903c282fd6a531866005717..c25d57cff3f4a8b8c87a2d42a09db22d5dad97b4 100644
+--- a/chrome/browser/ui/DEPS
++++ b/chrome/browser/ui/DEPS
+@@ -1,4 +1,5 @@
+ include_rules = [
++  "+nexus",
+   "+chrome/browser/share",
+   "+components/browser_ui/client_certificate",
+   "+components/browser_ui/device_lock/android",
+diff --git a/chrome/chrome_paks.gni b/chrome/chrome_paks.gni
+index 6008e03a8997c9d9bde410bb82b12dca89313e13..931bf114dc37969a276836600a32f0cfa431aa78 100644
+--- a/chrome/chrome_paks.gni
++++ b/chrome/chrome_paks.gni
+@@ -151,6 +151,9 @@ template("chrome_extra_paks") {
+       "$root_gen_dir/third_party/blink/public/strings/permission_element_generated_strings.pak",
+       "$root_gen_dir/ui/resources/ui_lottie_resources.pak",
+       "$root_gen_dir/ui/webui/resources/webui_resources.pak",
++
++      # Nexus One WebUI pages (ADR-0026).
++      "$root_gen_dir/nexus/webui/nexus_webui_resources.pak",
+     ]
+ 
+     if (enable_webui_ntp) {
+@@ -165,6 +168,7 @@ template("chrome_extra_paks") {
+ 
+     deps = [
+       "//base/tracing/protos:chrome_track_event_resources",
++      "//nexus/webui:resources",
+       "//chrome/app/theme:chrome_unscaled_resources",
+       "//chrome/browser:resources",
+       "//chrome/browser/glic/resources:browser_resources",
+diff --git a/chrome/chrome_repack_locales.gni b/chrome/chrome_repack_locales.gni
+index 226c91dd847f533d800407fb95cf2d7b56917e6e..0143890fa9c79e4a3604a4127840ffd9251b47ef 100644
+--- a/chrome/chrome_repack_locales.gni
++++ b/chrome/chrome_repack_locales.gni
+@@ -42,6 +42,9 @@ template("chrome_repack_locales") {
+       "${root_gen_dir}/ui/strings/auto_image_annotation_strings_",
+       "${root_gen_dir}/ui/strings/ax_strings_",
+       "${root_gen_dir}/ui/strings/ui_strings_",
++
++      # Nexus One strings (app/strings.json).
++      "${root_gen_dir}/nexus/app/nexus_strings_",
+     ]
+     if (!defined(deps)) {
+       deps = []
+@@ -67,6 +70,7 @@ template("chrome_repack_locales") {
+       "//ui/strings:auto_image_annotation_strings",
+       "//ui/strings:ax_strings",
+       "//ui/strings:ui_strings",
++      "//nexus/app:strings",
+     ]
+     if (defined(invoker.deps)) {
+       deps += invoker.deps
+diff --git a/chrome/test/BUILD.gn b/chrome/test/BUILD.gn
+index abc2dc97418a44f58f380fe423714eb2388f69ec..1001aa35f0149f597e75523401f71cbec2e929ef 100644
+--- a/chrome/test/BUILD.gn
++++ b/chrome/test/BUILD.gn
+@@ -48,6 +48,7 @@ import("//third_party/protobuf/proto_library.gni")
+ import("//third_party/widevine/cdm/widevine.gni")
+ import("//ui/base/ui_features.gni")
+ import("//ui/gl/features.gni")
++import("//nexus/browser/ui/tests.gni")
+ import("//ui/views/features.gni")
+ import("//ui/webui/webui_features.gni")
+ import("//v8/gni/v8.gni")
+@@ -1884,7 +1885,10 @@ if (!is_android) {
+     configs += [ ":disable_thinlto_cache_flags" ]
+     defines = [ "HAS_OUT_OF_PROC_TEST_RUNNER" ]
+ 
+-    deps = [
++    # Nexus One (--gtest_filter='Nexus*').
++    sources = nexus_browser_tests_sources
++    deps = nexus_browser_tests_deps
++    deps += [
+       ":browser_tests_runner",
+       ":platform_browser_tests",
+       ":test_support",
+@@ -2994,7 +2998,7 @@ if (!is_android) {
+       "$root_gen_dir/third_party/perfetto/protos/perfetto/config/chrome/scenario_config.descriptor",
+     ]
+ 
+-    sources = [
++    sources += [
+       "../../components/live_caption/views/caption_bubble_browsertest.cc",
+       "../../components/record_replay/content/renderer/record_replay_agent_browsertest.cc",
+       "../app/chrome_main_delegate_browsertest.cc",
+@@ -8504,7 +8508,9 @@ if (!is_android && !is_chromeos_device) {
+   test("interactive_ui_tests") {
+     use_xvfb = use_xvfb_in_this_config
+ 
+-    sources = [
++    # Nexus One (--gtest_filter='Nexus*').
++    sources = nexus_interactive_ui_tests_sources
++    sources += [
+       "../browser/about_flags_browsertest.cc",
+       "../browser/browser_keyevents_interactive_uitest.cc",
+       "../browser/chrome_render_widget_host_interactive_uitest.cc",
+@@ -8574,7 +8580,8 @@ if (!is_android && !is_chromeos_device) {
+       "//chrome/browser/ui/views/bookmarks:interactive_ui_tests",
+     ]
+ 
+-    deps = [
++    deps = nexus_browser_tests_deps
++    deps += [
+       ":test_support",
+       ":test_support_ui",
+       "//build/config/linux/dbus:buildflags",
+@@ -9661,8 +9668,12 @@ if (is_android) {
+ if (!is_android) {
+   test("sync_integration_tests") {
+     use_xvfb = use_xvfb_in_this_config
+-    deps =
+-        [ "//chrome/browser/sync/test/integration:sync_integration_tests_impl" ]
++    deps = [
++      "//chrome/browser/sync/test/integration:sync_integration_tests_impl",
++
++      # Nexus One (--gtest_filter='*FamilyPrefsSyncTest*').
++      "//nexus/browser:sync_integration_tests",
++    ]
+     if (is_win) {
+       configs += [ "//build/config/win:delayloads" ]
+     }
+diff --git a/tools/gritsettings/resource_ids.spec b/tools/gritsettings/resource_ids.spec
+index d55db4f82a97a1161d436c5c77ffbeac0f5ec708..01c8ac5a68417d518849f7034af1c6f1c4c36acb 100644
+--- a/tools/gritsettings/resource_ids.spec
++++ b/tools/gritsettings/resource_ids.spec
+@@ -1800,6 +1800,16 @@
+     "includes": [12000],
+   },
+ 
++  # Nexus One overlay (//nexus).
++  "nexus/app/nexus_strings.grd": {
++    "META": {"sizes": {"messages": [400]}},
++    "messages": [12900],
++  },
++  "nexus/webui/dist/nexus_webui_resources.grd": {
++    "META": {"sizes": {"includes": [200]}},
++    "includes": [13400],
++  },
++
+   # END "everything else" section.
+   # Everything but chrome/, components/, content/, and ios/
+ 

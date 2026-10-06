@@ -1,0 +1,18 @@
+// Copyright 2026 Danaco. All rights reserved.
+// Use of this source code is governed by the license in the LICENSE file.
+
+// Protection status in the location bar: shield with a check (ADR-0042).
+CANVAS_DIMENSIONS, 24,
+STROKE, 1.8,
+MOVE_TO, 12, 3,
+LINE_TO, 20, 6,
+LINE_TO, 20, 12,
+CUBIC_TO, 20, 17, 16.5f, 20, 12, 21,
+CUBIC_TO, 7.5f, 20, 4, 17, 4, 12,
+LINE_TO, 4, 6,
+CLOSE,
+NEW_PATH,
+STROKE, 1.8,
+MOVE_TO, 9, 12,
+LINE_TO, 11, 14,
+LINE_TO, 15, 10

@@ -1,0 +1,118 @@
+diff --git a/chrome/browser/ui/views/omnibox/BUILD.gn b/chrome/browser/ui/views/omnibox/BUILD.gn
+index 77bf3da20883422c73c7594b2d1f74522827e23a..d6618da93a155f826458f3e7cc2dccf9114dd94e 100644
+--- a/chrome/browser/ui/views/omnibox/BUILD.gn
++++ b/chrome/browser/ui/views/omnibox/BUILD.gn
+@@ -116,6 +116,7 @@ source_set("impl") {
+   deps = [
+     ":omnibox",
+     "//chrome/app:command_ids",
++    "//nexus/app:strings",
+     "//chrome/app/vector_icons",
+     "//chrome/browser:file_select_helper",
+     "//chrome/browser/autocomplete:aim_eligibility_service",
+diff --git a/chrome/browser/ui/views/omnibox/omnibox_placeholder_util.cc b/chrome/browser/ui/views/omnibox/omnibox_placeholder_util.cc
+index a9a27b7c5f2dac0780cfeb6a540fd32ef0141ae0..7bf7be7326a6886fdee7cf4578da50b3f0b17197 100644
+--- a/chrome/browser/ui/views/omnibox/omnibox_placeholder_util.cc
++++ b/chrome/browser/ui/views/omnibox/omnibox_placeholder_util.cc
+@@ -24,6 +24,7 @@
+ #include "content/public/browser/navigation_controller.h"
+ #include "content/public/browser/navigation_entry.h"
+ #include "content/public/browser/web_contents.h"
++#include "nexus/app/grit/nexus_strings.h"
+ #include "ui/base/l10n/l10n_util.h"
+ 
+ namespace omnibox {
+@@ -86,9 +87,10 @@ void ComputePlaceholderText(
+       out_placeholder_text = l10n_util::GetStringFUTF16(
+           IDS_WEBUI_OMNIBOX_PLACEHOLDER_TEXT, default_provider->short_name());
+     } else {
+-      // Otherwise, if a DSE is set, use the DSE placeholder text.
++      // Otherwise, if a DSE is set, use the DSE placeholder text; Nexus One
++      // also names the assistant, offered under the suggestions (ADR-0049).
+       out_placeholder_text = l10n_util::GetStringFUTF16(
+-          IDS_OMNIBOX_PLACEHOLDER_TEXT, default_provider->short_name());
++          IDS_NEXUS_OMNIBOX_PLACEHOLDER, default_provider->short_name());
+     }
+   }
+ }
+diff --git a/components/omnibox/browser/featured_search_provider.cc b/components/omnibox/browser/featured_search_provider.cc
+index 9d178b03b2be3a2253f1eb87a943e8bdb64edefc..239700b1adf5fd40555fdf7e57f400a2c9ab6bd8 100644
+--- a/components/omnibox/browser/featured_search_provider.cc
++++ b/components/omnibox/browser/featured_search_provider.cc
+@@ -71,6 +71,9 @@ constexpr int kFeaturedEnterpriseSearchRelevance = 1470;
+ // IPH suggestions are grouped after all other suggestions. But they still
+ // need to score within top N suggestions to be shown.
+ constexpr int kIphRelevance = 5000;
++// Nexus One: under the default search and the history suggestions, so Enter
++// keeps searching and the question to Nexus is one arrow key away.
++constexpr int kNexusAskRelevance = 450;
+ 
+ // Returns relevance for starter pack suggestions.
+ int StarterPackRelevance(
+@@ -237,6 +240,7 @@ void FeaturedSearchProvider::Start(const AutocompleteInput& input,
+   }
+ 
+   AddFeaturedKeywordMatches(input);
++  AddNexusAskMatch(input);
+ }
+ 
+ void FeaturedSearchProvider::DeleteMatch(const AutocompleteMatch& match) {
+@@ -338,6 +342,43 @@ void FeaturedSearchProvider::AddFeaturedKeywordMatches(
+   }
+ }
+ 
++void FeaturedSearchProvider::AddNexusAskMatch(const AutocompleteInput& input) {
++  if (input.IsZeroSuggest() ||
++      input.type() == metrics::OmniboxInputType::URL ||
++      input.GetFeaturedKeywordMode() !=
++          AutocompleteInput::FeaturedKeywordMode::kFalse ||
++      input.current_page_classification() ==
++          metrics::OmniboxEventProto::NTP_REALBOX) {
++    return;
++  }
++  const std::u16string text(
++      base::TrimWhitespace(input.text(), base::TRIM_ALL));
++  const TemplateURL* nexus = template_url_service_->FindStarterPackTemplateURL(
++      template_url_starter_pack_data::StarterPackId::kGemini);
++  if (text.empty() || !nexus ||
++      nexus->is_active() != TemplateURLData::ActiveStatus::kTrue) {
++    return;
++  }
++  const GURL destination(nexus->url_ref().ReplaceSearchTerms(
++      TemplateURLRef::SearchTermsArgs(text),
++      template_url_service_->search_terms_data()));
++  if (!destination.is_valid()) {
++    return;
++  }
++  AutocompleteMatch match(this, kNexusAskRelevance, false,
++                          AutocompleteMatchType::SEARCH_OTHER_ENGINE);
++  match.destination_url = destination;
++  match.fill_into_edit = input.text();
++  match.contents = text;
++  match.contents_class = {{0, ACMatchClassification::NONE}};
++  // A search match names its engine; the controller then writes the
++  // description ("Ask Nexus", IDS_AUTOCOMPLETE_ASK_DESCRIPTION).
++  match.keyword = nexus->keyword();
++  match.transition = ui::PAGE_TRANSITION_GENERATED;
++  match.allowed_to_be_default_match = false;
++  matches_.push_back(std::move(match));
++}
++
+ void FeaturedSearchProvider::AddStarterPackMatch(
+     const TemplateURL& template_url,
+     const AutocompleteInput& input) {
+diff --git a/components/omnibox/browser/featured_search_provider.h b/components/omnibox/browser/featured_search_provider.h
+index 47c0b4a828ed4688c7a37bbc985effe0a02ee42e..47e3eee9e02ab648feb5ba898d7411574ccf146d 100644
+--- a/components/omnibox/browser/featured_search_provider.h
++++ b/components/omnibox/browser/featured_search_provider.h
+@@ -43,6 +43,10 @@ class FeaturedSearchProvider : public AutocompleteProvider {
+   // and @bookmarks
+   void AddFeaturedKeywordMatches(const AutocompleteInput& input);
+ 
++  // Nexus One: offers to ask the Nexus assistant (@nexus) about the typed
++  // text, below the default search (ADR-0049).
++  void AddNexusAskMatch(const AutocompleteInput& input);
++
+   // Constructs an AutocompleteMatch for starter pack suggestions such as
+   // @bookmarks, @history, etc. and adds it to `matches_`.
+   void AddStarterPackMatch(const TemplateURL& template_url,

@@ -1,0 +1,49 @@
+#!/usr/bin/env bash
+# Links this repository into the Chromium tree as //nexus, copies overrides/ over the tree and
+# applies patches/ in the order given by patches/series. Idempotent: patches already present
+# (their reverse applies cleanly) are skipped, so the script is safe to re-run after edits.
+set -euo pipefail
+. "$(dirname "$0")/env.sh"
+
+cd "${CHROMIUM_SRC}"
+
+if [[ -L nexus ]]; then
+  [[ "$(readlink nexus)" == "${NEXUS_BROWSER_ROOT}" ]] || ln -sfn "${NEXUS_BROWSER_ROOT}" nexus
+elif [[ -e nexus ]]; then
+  echo "${CHROMIUM_SRC}/nexus exists and is not a symlink" >&2
+  exit 1
+else
+  ln -s "${NEXUS_BROWSER_ROOT}" nexus
+fi
+grep -qxF '/nexus' .git/info/exclude || echo '/nexus' >> .git/info/exclude
+
+if [[ -d "${NEXUS_BROWSER_ROOT}/overrides" ]]; then
+  (cd "${NEXUS_BROWSER_ROOT}/overrides" && find . -type f ! -name README.md -print0) |
+    while IFS= read -r -d '' file; do
+      install -D -m 0644 "${NEXUS_BROWSER_ROOT}/overrides/${file}" "${CHROMIUM_SRC}/${file}"
+    done
+fi
+
+series="${NEXUS_BROWSER_ROOT}/patches/series"
+applied=0
+skipped=0
+while IFS= read -r patch || [[ -n "${patch}" ]]; do
+  [[ -z "${patch}" || "${patch}" == \#* ]] && continue
+  file="${NEXUS_BROWSER_ROOT}/patches/${patch}"
+  if git apply --check --reverse "${file}" 2>/dev/null; then
+    skipped=$((skipped + 1))
+    continue
+  fi
+  if ! git apply --3way --whitespace=nowarn "${file}"; then
+    echo "Patch failed: ${patch}" >&2
+    exit 1
+  fi
+  applied=$((applied + 1))
+done < "${series}"
+echo "patches: ${applied} applied, ${skipped} already present"
+# `git apply --3way` also stages what it applies. The tree's index stays at HEAD, so
+# `git checkout -- .` really restores upstream and export-patches.sh sees every change.
+git reset -q
+
+# Product name in user-visible strings; generated, not kept as a patch.
+python3 "${NEXUS_BROWSER_ROOT}/scripts/rebrand-strings.py" "${CHROMIUM_SRC}"
