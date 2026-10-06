@@ -1,0 +1,25 @@
+Konto zostało usunięte
+
+Dzień dobry{% if imie %}, {{ imie }}{% endif %}.
+
+Konto {{ email }} usunięto {{ czas }}. Razem z nim zniknęły rozmowy, pliki, baza wiedzy, strony, projekty i chmura. Wszystkie sesje i klucze urządzeń przestały działać.
+
+Co zostaje po usunięciu
+
+  • Dokumenty rozliczeniowe, czyli faktury — tak długo, jak wymagają tego przepisy.
+  • Kopie zapasowe serwera — usunięte dane znikają z nich najpóźniej po 14 dniach.
+
+Adres jest wolny, więc nowe konto założysz w każdej chwili. To ostatnia wiadomość o tym koncie.
+
+Napisz do pomocy od razu
+Jeśli nie usuwasz konta, napisz na {{ email_pomocy }}. Konto usunięto po podaniu hasła, więc ktoś mógł je znać.
+
+-- 
+Danaco Nexus · Twoja AI. Pod Twoim dachem.
+Ta wiadomość trafiła na adres {{ email }}, bo konto w Danaco Nexus przypisane do tego adresu zostało usunięte. To wiadomość o usuniętym koncie, nie reklama.
+Pomoc: {{ email_pomocy }}
+Regulamin: {{ link_regulaminu }}
+Polityka prywatności: {{ link_prywatnosci }}
+{{ firma_nazwa }}{% if firma_adres %}, {{ firma_adres }}{% endif %}
+{% if firma_rejestr %}{{ firma_rejestr }}
+{% endif %}

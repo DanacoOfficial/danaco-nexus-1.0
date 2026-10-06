@@ -1,0 +1,108 @@
+// Lista rozmów i nawigacja po nich. Stan jednej rozmowy (szczegóły, zadanie, strumień) trzyma
+// `useRozmowa`; `useChat` łączy oba dla widoków z jedną rozmową naraz (kompaktowy panel
+// ?widok=panel, moduły twórcze), a okno robocze bierze `useListaRozmow` i daje każdemu
+// panelowi własne `useRozmowa`.
+
+import { useCallback, useMemo, useRef, useState } from "react";
+import { api, ApiError, type ConversationDetail, type ConversationSummary } from "../api";
+import { komunikatDlaKlienta } from "../bledy";
+import { useRozmowa } from "./useRozmowa";
+
+interface OpcjeListy {
+  /** Wywoływane przy 401 – sesja wygasła albo klucz urządzenia jest nieważny. */
+  onUnauthorized: () => void;
+  /** Niepowodzenie operacji na liście (odświeżenie, zmiana nazwy, usunięcie) w postaci komunikatu dla klienta. */
+  onBlad?: (komunikat: string) => void;
+}
+
+/** Lista rozmów konta z odświeżaniem, zmianą nazwy i usuwaniem. */
+export function useListaRozmow({ onUnauthorized, onBlad }: OpcjeListy) {
+  const [conversations, setConversations] = useState<ConversationSummary[]>([]);
+  const callbacks = useRef({ onUnauthorized, onBlad });
+  callbacks.current = { onUnauthorized, onBlad };
+
+  const handleError = useCallback((failure: unknown) => {
+    if (failure instanceof ApiError && failure.status === 401) {
+      callbacks.current.onUnauthorized();
+      return;
+    }
+    callbacks.current.onBlad?.(komunikatDlaKlienta(failure));
+  }, []);
+
+  const refreshList = useCallback(() => {
+    api.conversations().then(setConversations).catch(handleError);
+  }, [handleError]);
+
+  const rename = useCallback(
+    (id: string, title: string) =>
+      api
+        .renameConversation(id, title)
+        .then(() => refreshList())
+        .catch(handleError),
+    [refreshList, handleError],
+  );
+
+  /** Usuwa rozmowę; prawda, gdy serwer ją usunął. */
+  const remove = useCallback(
+    (id: string) =>
+      api
+        .deleteConversation(id)
+        .then(() => {
+          refreshList();
+          return true;
+        })
+        .catch((failure: unknown) => {
+          handleError(failure);
+          return false;
+        }),
+    [refreshList, handleError],
+  );
+
+  return { conversations, refreshList, rename, remove, handleError };
+}
+
+interface Options {
+  /** Wywoływane przy 401 – sesja wygasła albo klucz urządzenia jest nieważny. */
+  onUnauthorized: () => void;
+  /** Zmiana otwartej rozmowy (np. aktualizacja adresu strony). */
+  onOpened?: (id: string | null) => void;
+}
+
+export function useChat({ onUnauthorized, onOpened }: Options) {
+  const odswiez = useRef<() => void>(() => undefined);
+  const rozmowa = useRozmowa({ onUnauthorized, onOpened, onListaZmieniona: () => odswiez.current() });
+  const lista = useListaRozmow({ onUnauthorized, onBlad: rozmowa.setError });
+  odswiez.current = lista.refreshList;
+
+  // Tytuł nadawany przez serwer po pierwszej wiadomości i zmiana nazwy trafiają też do nagłówka.
+  const detail = useMemo<ConversationDetail | null>(() => {
+    const biezaca = rozmowa.detail;
+    const title = biezaca && lista.conversations.find((item) => item.id === biezaca.id)?.title;
+    return biezaca && title && title !== biezaca.title ? { ...biezaca, title } : biezaca;
+  }, [rozmowa.detail, lista.conversations]);
+
+  const remove = (id: string) =>
+    lista.remove(id).then((usunieta) => {
+      if (usunieta && id === rozmowa.currentId) rozmowa.open(null);
+    });
+
+  return {
+    conversations: lista.conversations,
+    currentId: rozmowa.currentId,
+    detail,
+    activeRun: rozmowa.activeRun,
+    error: rozmowa.error,
+    setError: rozmowa.setError,
+    brakKredytow: rozmowa.brakKredytow,
+    setBrakKredytow: rozmowa.setBrakKredytow,
+    handleError: rozmowa.handleError,
+    refreshList: lista.refreshList,
+    open: rozmowa.open,
+    send: rozmowa.send,
+    stop: rozmowa.stop,
+    rename: lista.rename,
+    remove,
+  };
+}
+
+export type ChatState = ReturnType<typeof useChat>;

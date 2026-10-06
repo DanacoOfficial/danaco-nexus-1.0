@@ -1,0 +1,101 @@
+{
+  "/": {
+    "tytul": "Danaco Nexus – osobisty asystent AI w chmurze",
+    "opis": "Osobisty asystent AI: stare zdjęcia jak nowe, plany, notatki z nagrań, rozmowa głosowa po polsku i porządek w dokumentach. Ty mówisz, Nexus robi resztę.",
+    "kanoniczny": "/",
+    "obraz": "/og.png",
+    "spoleczny_tytul": "Danaco Nexus – Ty mówisz, Nexus robi resztę",
+    "spoleczny_opis": "Twój osobisty agent AI do pracy i do życia. Własna przestrzeń w chmurze, 1 GB w planie Osobistym."
+  },
+  "/start": {
+    "tytul": "Danaco Nexus – osobisty asystent AI do pracy i domu",
+    "opis": "Ty mówisz, Nexus robi resztę: dobiera narzędzia, wykonuje pracę i oddaje gotowy plik. Dokumenty, zdjęcia, nagrania, strony i poczta w jednym miejscu.",
+    "kanoniczny": "/",
+    "obraz": "/og.png"
+  },
+  "/wyprobuj": {
+    "tytul": "Wypróbuj Danaco Nexus bez rejestracji",
+    "opis": "Otwiera się pełna aplikacja na koncie próbnym – bez karty, bez zakładania konta. Rozmowy i pliki znikają razem z kontem próbnym.",
+    "kanoniczny": "/wyprobuj",
+    "obraz": "/og.png",
+    "indeksuj": false
+  },
+  "/portal": {
+    "tytul": "Danaco Nexus – asystent AI dla firm i osób prywatnych",
+    "opis": "Czym jest Danaco Nexus, co potrafi i ile kosztuje. Blog, baza wiedzy i dokumentacja.",
+    "kanoniczny": "/portal",
+    "obraz": "/og.png"
+  },
+  "/portal/cennik": {
+    "tytul": "Cennik Danaco Nexus – plany Osobisty, Pro i Grupa",
+    "opis": "Siedem dni próbnych, potem plan miesięczny. Ceny, zakres pracy i to, co obejmuje każdy plan.",
+    "kanoniczny": "/portal/cennik",
+    "obraz": "/og.png"
+  },
+  "/portal/funkcje": {
+    "tytul": "Funkcje Danaco Nexus – co asystent robi na co dzień",
+    "opis": "Dokumenty, zdjęcia, nagrania, poczta, kalendarz, badania, strony i kod – jedna rozmowa zamiast kilkunastu programów.",
+    "kanoniczny": "/portal/funkcje",
+    "obraz": "/og.png"
+  },
+  "/portal/kontakt": {
+    "tytul": "Kontakt z zespołem Danaco Nexus – pytania i wdrożenia",
+    "opis": "Napisz do nas: pytania o produkt, wdrożenia i współpracę.",
+    "kanoniczny": "/portal/kontakt",
+    "obraz": "/og.png"
+  },
+  "/portal/oferta": {
+    "tytul": "Oferta Danaco Nexus – osiem prac zdjętych z głowy",
+    "opis": "Osiem rodzajów pracy, które Nexus przejmuje w całości: od skanu faktury, przez skrzynkę i kalendarz, po raport z przypisami i stronę opublikowaną pod adresem Nexusa.",
+    "kanoniczny": "/portal/oferta",
+    "obraz": "/og.png"
+  },
+  "/portal/zastosowania": {
+    "tytul": "Zastosowania Danaco Nexus – osiem sytuacji z życia i pracy",
+    "opis": "Osiem sytuacji z życia i z pracy, w których wystarczy opisać zadanie zdaniem. Przy każdej widać, co dokładnie napisać, co wraca z powrotem i które narzędzia wykonują pracę.",
+    "kanoniczny": "/portal/zastosowania",
+    "obraz": "/og.png"
+  },
+  "/portal/narzedzia": {
+    "tytul": "Narzędzia agenta Danaco Nexus – pełny wykaz",
+    "opis": "Wykaz narzędzi, po które Nexus sięga w Twoim imieniu – od poprawy zdjęcia i rozpoznania tekstu ze skanu po publikację strony i pracę na Twoim komputerze.",
+    "kanoniczny": "/portal/narzedzia",
+    "obraz": "/og.png"
+  },
+  "/portal/dokumentacja": {
+    "tytul": "Dokumentacja: uruchom Nexusa i podłącz konta – Danaco Nexus",
+    "opis": "Jak uruchomić Nexusa, podłączyć pocztę, kalendarz i chmurę oraz pracować z każdym modułem.",
+    "kanoniczny": "/portal/dokumentacja",
+    "obraz": "/og.png"
+  },
+  "/portal/blog": {
+    "tytul": "Blog o pracy z agentem AI – Danaco Nexus",
+    "opis": "Wpisy o tym, jak korzystać z Nexusa przy rachunkach, umowach, zdjęciach i nagraniach, oraz o zmianach w produkcie.",
+    "kanoniczny": "/portal/blog",
+    "obraz": "/og.png"
+  },
+  "/portal/wiedza": {
+    "tytul": "Centrum wiedzy: poradniki krok po kroku – Danaco Nexus",
+    "opis": "Poradniki: skany na arkusz, transkrypcja nagrań, tłumaczenie dokumentów, projekt logo. Co dołączyć, co napisać i co sprawdzić.",
+    "kanoniczny": "/portal/wiedza",
+    "obraz": "/og.png"
+  },
+  "/portal/prywatnosc": {
+    "tytul": "Polityka prywatności – Danaco Nexus",
+    "opis": "Jakie dane zbiera Danaco Nexus, po co, na jakiej podstawie, jak długo je trzyma i co trafia do silnika.",
+    "kanoniczny": "/portal/prywatnosc",
+    "obraz": "/og.png"
+  },
+  "/portal/regulamin": {
+    "tytul": "Regulamin – Danaco Nexus",
+    "opis": "Zasady korzystania z Danaco Nexusa: zakres usług, konto, plany i płatności, reklamacje i odpowiedzialność.",
+    "kanoniczny": "/portal/regulamin",
+    "obraz": "/og.png"
+  },
+  "/portal/cookies": {
+    "tytul": "Pliki cookie – Danaco Nexus",
+    "opis": "Trzy ciasteczka niezbędne do działania usługi, wpisy pamięci przeglądarki, dwa zasobniki pamięci podręcznej, zero narzędzi śledzących.",
+    "kanoniczny": "/portal/cookies",
+    "obraz": "/og.png"
+  }
+}

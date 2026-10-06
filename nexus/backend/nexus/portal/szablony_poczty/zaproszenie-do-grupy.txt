@@ -1,0 +1,25 @@
+Zaproszenie do grupy{% if nazwa_grupy %} „{{ nazwa_grupy }}”{% endif %}
+
+{{ zapraszajacy }} ({{ zapraszajacy_email }}) zaprasza Cię do swojej grupy w Danaco Nexus — osobistym agencie AI do pracy i codziennych spraw.
+
+  • Masz własne konto i własne {{ przestrzen }} przestrzeni na pliki — Twoje rozmowy i pliki widzisz tylko Ty.
+  • Wspólny jest zakres pracy, który opłaca założyciel grupy. Członkostwo nic Cię nie kosztuje.
+  • Z grupy wyjdziesz w każdej chwili, a konto i pliki zostaną u Ciebie.
+
+Przyjmij zaproszenie:
+{{ link }}
+
+Zaproszenie jest ważne do {{ data_waznosci }} i działa jeden raz. Nie masz jeszcze konta? Załóż je na stronie konta ({{ link_konta }}) na adres {{ email }}, a potem otwórz zaproszenie ponownie.
+
+Nie znasz tej osoby?
+Zignoruj tę wiadomość — zaproszenie wygaśnie samo, a bez Twojego kliknięcia nic się nie zmieni.
+
+-- 
+Danaco Nexus · Twoja AI. Pod Twoim dachem.
+Ta wiadomość trafiła na adres {{ email }}, bo ten adres wpisano w zaproszeniu do grupy{% if nazwa_grupy %} „{{ nazwa_grupy }}”{% endif %} w Danaco Nexus. To jednorazowe zaproszenie, nie reklama — bez jego przyjęcia nie dostaniesz od Danaco Nexus kolejnych wiadomości.
+Pomoc: {{ email_pomocy }}
+Regulamin: {{ link_regulaminu }}
+Polityka prywatności: {{ link_prywatnosci }}
+{{ firma_nazwa }}{% if firma_adres %}, {{ firma_adres }}{% endif %}
+{% if firma_rejestr %}{{ firma_rejestr }}
+{% endif %}

@@ -1,0 +1,21 @@
+{
+  "name": "danaco-nexus-android",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Aplikacja Android Danaco Nexus (Capacitor + moduły Kotlin).",
+  "scripts": {
+    "sync": "cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/android": "8.5.2",
+    "@capacitor/core": "8.5.2"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "8.5.2"
+  },
+  "overrides": {
+    "xcode": {
+      "uuid": "^11.1.1"
+    }
+  }
+}

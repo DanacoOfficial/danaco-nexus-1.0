@@ -1,0 +1,32 @@
+Płatność nie przeszła
+
+Dzień dobry{% if imie %}, {{ imie }}{% endif %}.
+
+Bank odrzucił płatność {{ kwota }} za plan {{ plan }}{% if metoda_platnosci %} (karta {{ metoda_platnosci }}){% endif %}. Plan działa dalej, ale płatność trzeba uregulować.
+
+  Kwota:            {{ kwota }} brutto
+  Faktura:          {{ numer_faktury }}
+  Próba płatności:  {{ czas }}
+{% if powod_odmowy %}  Powód:            {{ powod_odmowy }}
+{% endif %}{% if nastepna_proba %}  Kolejna próba:    {{ nastepna_proba }}
+{% endif %}
+
+Zapłać fakturę:
+{{ link_faktury }}
+
+Zmień kartę w module Twój plan: {{ link_planu }}
+
+Co się stanie dalej
+Stripe ponowi płatność automatycznie{% if nastepna_proba %} {{ nastepna_proba }}{% endif %}. Jeśli kolejne próby się nie udadzą, plan się zakończy, a Nexus przejdzie na zakres konta bez planu — rozmowy i pliki zostaną na koncie.
+
+Dane karty podajesz wyłącznie na stronie płatności Stripe. Nexus nigdy nie prosi o nie w wiadomości e-mail.
+
+-- 
+Danaco Nexus · Twoja AI. Pod Twoim dachem.
+Ta wiadomość trafiła na adres {{ email }}, bo płatność za plan {{ plan }} na koncie w Danaco Nexus przypisanym do tego adresu nie przeszła. To wiadomość o Twoim koncie, nie reklama — przychodzi niezależnie od zgód marketingowych.
+Pomoc: {{ email_pomocy }}
+Regulamin: {{ link_regulaminu }}
+Polityka prywatności: {{ link_prywatnosci }}
+{{ firma_nazwa }}{% if firma_adres %}, {{ firma_adres }}{% endif %}
+{% if firma_rejestr %}{{ firma_rejestr }}
+{% endif %}

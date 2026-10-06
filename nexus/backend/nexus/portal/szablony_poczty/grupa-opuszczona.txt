@@ -1,0 +1,25 @@
+Nie należysz już do grupy
+
+Dzień dobry{% if imie %}, {{ imie }}{% endif %}.
+
+{% if rozwiazana %}Grupę{% if nazwa_grupy %} „{{ nazwa_grupy }}”{% endif %} rozwiązano {{ czas }}.
+{% else %}Twoje konto odłączono od grupy{% if nazwa_grupy %} „{{ nazwa_grupy }}”{% endif %} {{ czas }}.
+{% endif %}
+
+Konto, rozmowy i pliki zostają — to Twoja prywatna przestrzeń. Kończy się wspólny zakres pracy grupy: konto działa teraz według własnego planu, a jeśli planu nie ma — w zakresie konta bez planu: {{ zakres_bez_planu }}.
+
+Wybierz plan:
+{{ link_planu }}
+
+Nie spodziewasz się tej zmiany?
+Zapytaj założyciela grupy albo napisz na {{ email_pomocy }}.
+
+-- 
+Danaco Nexus · Twoja AI. Pod Twoim dachem.
+Ta wiadomość trafiła na adres {{ email }}, bo Twoje konto w Danaco Nexus należało do grupy{% if nazwa_grupy %} „{{ nazwa_grupy }}”{% endif %}. To wiadomość o Twoim koncie, nie reklama — przychodzi niezależnie od zgód marketingowych.
+Pomoc: {{ email_pomocy }}
+Regulamin: {{ link_regulaminu }}
+Polityka prywatności: {{ link_prywatnosci }}
+{{ firma_nazwa }}{% if firma_adres %}, {{ firma_adres }}{% endif %}
+{% if firma_rejestr %}{{ firma_rejestr }}
+{% endif %}

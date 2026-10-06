@@ -1,0 +1,25 @@
+Nowe logowanie do konta
+
+Dzień dobry{% if imie %}, {{ imie }}{% endif %}.
+
+Na koncie {{ email }} pojawiło się logowanie z urządzenia, którego Nexus wcześniej nie widział.
+
+  Urządzenie:  {{ urzadzenie }}
+  Kiedy:       {{ czas }}
+  Adres IP:    {{ adres_ip }}
+
+Jeśli to Ty — nic nie musisz robić.
+
+Zmień hasło i wyloguj pozostałe urządzenia
+W aplikacji otwórz Ustawienia → Konto, zaznacz „Wyloguj mnie ze wszystkich urządzeń” i zmień hasło: to kończy sesje na pozostałych urządzeniach i unieważnia ich klucze. Listę zalogowanych przeglądarek pokazuje Ustawienia → Bezpieczeństwo i dane. Nie możesz się zalogować? Użyj „Odzyskaj hasło” na stronie konta ({{ link_konta }}).
+Zabezpiecz konto: {{ link_ustawien }}
+
+-- 
+Danaco Nexus · Twoja AI. Pod Twoim dachem.
+Ta wiadomość trafiła na adres {{ email }}, bo na koncie w Danaco Nexus przypisanym do tego adresu pojawiło się logowanie z nowego urządzenia. To wiadomość o Twoim koncie, nie reklama — przychodzi niezależnie od zgód marketingowych.
+Pomoc: {{ email_pomocy }}
+Regulamin: {{ link_regulaminu }}
+Polityka prywatności: {{ link_prywatnosci }}
+{{ firma_nazwa }}{% if firma_adres %}, {{ firma_adres }}{% endif %}
+{% if firma_rejestr %}{{ firma_rejestr }}
+{% endif %}

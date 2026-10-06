@@ -1,0 +1,90 @@
+"""Kontrola „pliki konfiguracji”: ręczne kopie „*.przed-*” w katalogu konfiguracji dają ostrzeżenie."""
+
+from __future__ import annotations
+
+import re
+from pathlib import Path
+
+from nexus.config import Settings
+from nexus.kontrole import konfiguracja
+
+KORZEN = Path(__file__).resolve().parents[2]
+
+
+def _etap(tmp_path: Path, etap: str, pliki: list[str]) -> tuple[Settings, Path]:
+    katalog = tmp_path / etap / "konfiguracja"
+    katalog.mkdir(parents=True)
+    for nazwa in pliki:
+        (katalog / nazwa).write_text("x", encoding="utf-8")
+    return Settings(data_dir=tmp_path / etap / "dane"), katalog
+
+
+def test_kopia_z_przyrostkiem_daje_ostrzezenie(tmp_path: Path) -> None:
+    ustawienia, katalog = _etap(tmp_path, "produkcja", ["nexus.env", "nexus.env.przed-x", "stripe-klucz"])
+    wynik = konfiguracja.sprawdz(ustawienia, katalog)
+    assert wynik.ok and wynik.ostrzezenie
+    assert "spoza wykazu — nexus.env.przed-x" in wynik.detail
+
+
+def test_czysty_katalog_bez_zgloszen(tmp_path: Path) -> None:
+    ustawienia, katalog = _etap(tmp_path, "przedsionek", ["nexus.env", "przedsionek.env", "google-api-key"])
+    wynik = konfiguracja.sprawdz(ustawienia, katalog)
+    assert wynik.ok and not wynik.ostrzezenie, wynik.detail
+
+
+def test_wykaz_etapu_rozni_produkcje_od_przedsionka(tmp_path: Path) -> None:
+    """Klucz Stripe w konfiguracji przedsionka to plik spoza wykazu — przedsionek nie sprzedaje."""
+    ustawienia, katalog = _etap(tmp_path, "przedsionek", ["nexus.env", "stripe-klucz"])
+    wynik = konfiguracja.sprawdz(ustawienia, katalog)
+    assert wynik.ostrzezenie and "stripe-klucz" in wynik.detail
+
+
+def test_brak_katalogu_to_blad(tmp_path: Path) -> None:
+    wynik = konfiguracja.sprawdz(Settings(data_dir=tmp_path / "produkcja" / "dane"))
+    assert not wynik.ok and "FileNotFoundError" in wynik.detail
+
+
+def test_wykaz_zgodny_z_runbookiem_rotacji() -> None:
+    """Każdy plik z wykazu kontroli ma wiersz w deploy/serwer/ROTACJA-SEKRETOW.md."""
+    runbook = (KORZEN / "deploy" / "serwer" / "ROTACJA-SEKRETOW.md").read_text(encoding="utf-8")
+    w_tabelach = set(re.findall(r"`([a-z0-9.-]+)/?`", runbook))
+    for etap, nazwy in konfiguracja.WYKAZ.items():
+        assert nazwy <= w_tabelach, (etap, sorted(nazwy - w_tabelach))
+
+
+def test_klucze_oidc_naleza_do_wykazu_obu_etapow(tmp_path: Path) -> None:
+    """Katalog kluczy podpisu dostawcy OIDC (``oidc-klucze``) nie jest plikiem spoza wykazu."""
+    for etap in ("produkcja", "przedsionek"):
+        ustawienia, katalog = _etap(tmp_path, etap, ["nexus.env", "nexus-one-sync-sekret"])
+        (katalog / "oidc-klucze").mkdir()
+        wynik = konfiguracja.sprawdz(ustawienia, katalog)
+        assert wynik.ok and not wynik.ostrzezenie, (etap, wynik.detail)
+
+
+def test_konto_testu_dymnego_nalezy_do_wykazu_obu_etapow(tmp_path: Path) -> None:
+    """Plik konta testu dymnego (``deploy/wydania/dym.sh``) nie jest plikiem spoza wykazu."""
+    for etap in ("produkcja", "przedsionek"):
+        ustawienia, katalog = _etap(tmp_path, etap, ["nexus.env", "dym-konto.env"])
+        wynik = konfiguracja.sprawdz(ustawienia, katalog)
+        assert wynik.ok and not wynik.ostrzezenie, (etap, wynik.detail)
+
+
+def test_konto_poczty_portalu_nalezy_do_wykazu_przedsionka(tmp_path: Path) -> None:
+    """Przedsionek wysyła pocztę portalu z własnej kopii konta systemowego, nie z pliku produkcji."""
+    ustawienia, katalog = _etap(tmp_path, "przedsionek", ["nexus.env", "poczta-systemowa.json"])
+    wynik = konfiguracja.sprawdz(ustawienia, katalog)
+    assert wynik.ok and not wynik.ostrzezenie, wynik.detail
+
+
+def test_konta_sprawdzen_po_wdrozeniu_naleza_do_wykazu_produkcji(tmp_path: Path) -> None:
+    """Skrzynki testowe i konto z małym saldem (sprawdzenia kart 03, 56, 58, 61) nie są narośle."""
+    pliki = [
+        "nexus.env",
+        "test-poczta.env",
+        "test-produkcja-poczta.env",
+        "test-saldo-poczta.env",
+        "test-saldo.env",
+    ]
+    ustawienia, katalog = _etap(tmp_path, "produkcja", pliki)
+    wynik = konfiguracja.sprawdz(ustawienia, katalog)
+    assert wynik.ok and not wynik.ostrzezenie, wynik.detail

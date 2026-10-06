@@ -1,0 +1,40 @@
+#!/usr/bin/env bash
+# Polecenie administracyjne Nextcloud (occ) z uprawnieniami usługi, np.:
+#   deploy/chmura/occ.sh status
+#   deploy/chmura/occ.sh user:resetpassword admin      # nowe hasło logowania do chmury
+#   deploy/chmura/occ.sh files:scan --all              # po ręcznym dodaniu plików na dysku
+#
+# Konto i ścieżki to parametry instalacji; bez nich obowiązuje układ produkcji ns341156
+# (/danaco/nexus/aplikacja/produkcja):
+#   NEXUS_CHMURA_KONTO    konto usługi [danaco-nexus],
+#   NEXUS_CHMURA_KATALOG  katalog Nextcloud z kodem w nextcloud/ [dane/nextcloud],
+#   NEXUS_CHMURA_PHP_INI  katalog ustawień PHP [konfiguracja/chmura/php],
+#   NEXUS_CHMURA_TMP      pliki tymczasowe [dane/tmp].
+# Nexus woła skrypt ze swoim środowiskiem (chmura_konta.occ_uslugi), więc inne wartości muszą
+# być w środowisku usług API i procesu roboczego (produkcja.env).
+set -euo pipefail
+
+PRODUKCJA=/danaco/nexus/aplikacja/produkcja
+KONTO="${NEXUS_CHMURA_KONTO:-danaco-nexus}"
+KATALOG="${NEXUS_CHMURA_KATALOG:-$PRODUKCJA/dane/nextcloud}"
+PHP_INI="${NEXUS_CHMURA_PHP_INI:-$PRODUKCJA/konfiguracja/chmura/php}"
+TYMCZASOWE="${NEXUS_CHMURA_TMP:-$PRODUKCJA/dane/tmp}"
+if [ "$(id -un)" != "$KONTO" ]; then
+    # sudo czyści środowisko, więc ustawione parametry przekazujemy wprost.
+    polecenie=(sudo -u "$KONTO")
+    parametry=()
+    for nazwa in NEXUS_CHMURA_KONTO NEXUS_CHMURA_KATALOG NEXUS_CHMURA_PHP_INI NEXUS_CHMURA_TMP; do
+        if [ -n "${!nazwa:-}" ]; then
+            parametry+=("$nazwa=${!nazwa}")
+        fi
+    done
+    if [ "${#parametry[@]}" -gt 0 ]; then
+        polecenie+=(env "${parametry[@]}")
+    fi
+    exec "${polecenie[@]}" "$(readlink -f "${BASH_SOURCE[0]}")" "$@"
+fi
+# FrankenPHP usług Nexusa (ten sam, na którym działa chmura).
+FRANKENPHP=/danaco/uslugi/frankenphp/frankenphp
+export PHP_INI_SCAN_DIR="$PHP_INI" TMPDIR="$TYMCZASOWE" HOME="$KATALOG"
+cd "$KATALOG/nextcloud"
+exec "$FRANKENPHP" php-cli occ "$@"

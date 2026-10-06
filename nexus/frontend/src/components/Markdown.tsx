@@ -1,0 +1,86 @@
+// Renderowanie Markdown odpowiedzi asystenta (marked + oczyszczanie DOMPurify).
+
+import DOMPurify from "dompurify";
+import { marked } from "marked";
+import { useMemo } from "react";
+
+// `breaks: true` zamienia pojedynczy znak końca wiersza na `<br>`. Tak ma być w **rozmowie**:
+// użytkownik naciska Enter, żeby przejść do nowej linii, i oczekuje, że ją zobaczy.
+// W **artykule** jest odwrotnie — plik źródłowy jest zawijany na ok. 95 znakach dla czytelności
+// w repozytorium, a czytelnik dostawał wtedy tekst połamany w środku zdań (zmierzone na
+// wydaniu 21.09.2026, wpis bloga „Dzień z Nexusem”). CommonMark traktuje pojedynczy koniec
+// wiersza jako spację i tak właśnie ma wyglądać proza.
+marked.setOptions({ gfm: true, breaks: true });
+
+/** Odnośnik w obrębie serwisu: ścieżka od korzenia (bez „//”) albo kotwica na stronie. */
+function wewnetrzny(adres: string): boolean {
+  return (adres.startsWith("/") && !adres.startsWith("//")) || adres.startsWith("#");
+}
+
+DOMPurify.addHook("afterSanitizeAttributes", (node) => {
+  // Odnośniki kontekstowe artykułów portalu (do cennika, poradników, konta próbnego) zostają
+  // w tej samej karcie; nowa karta tylko dla adresów zewnętrznych.
+  if (node.tagName === "A" && !wewnetrzny(node.getAttribute("href") ?? "")) {
+    node.setAttribute("target", "_blank");
+    node.setAttribute("rel", "noopener noreferrer");
+  }
+});
+
+/** Nazwa tabeli dla czytnika ekranu: nagłówek poprzedzający ją w tym samym kontenerze albo nagłówki kolumn z pierwszą komórką treści. */
+function nazwaTabeli(tabela: Element, indeks: number): string {
+  for (let brat = tabela.previousElementSibling; brat; brat = brat.previousElementSibling) {
+    if (/^H[1-6]$/.test(brat.tagName)) {
+      const tekst = (brat.textContent ?? "").trim();
+      if (tekst) return `Tabela: ${tekst}`;
+    }
+  }
+  const kolumny = [...tabela.querySelectorAll("th")]
+    .slice(0, 3)
+    .map((komorka) => (komorka.textContent ?? "").trim())
+    .filter(Boolean);
+  if (kolumny.length === 0) return `Tabela ${indeks + 1}`;
+  // Pierwsza komórka treści odróżnia tabele o tych samych kolumnach.
+  const pierwsza = (tabela.querySelector("tbody td, tbody th")?.textContent ?? "").trim();
+  const skrot = pierwsza.length > 40 ? `${pierwsza.slice(0, 40).trimEnd()}…` : pierwsza;
+  return `Tabela: ${kolumny.join(", ")}${skrot ? ` – ${skrot}` : ""}`;
+}
+
+/**
+ * Przewijane poziomo elementy mają być dostępne z klawiatury: tabela trafia do obszaru z fokusem
+ * (`role="region"` z nazwą), blok kodu dostaje fokus wprost.
+ */
+function dostepnePrzewijanie(fragment: DocumentFragment): string {
+  const dokument = fragment.ownerDocument;
+  const uzyte = new Map<string, number>();
+  fragment.querySelectorAll("table").forEach((tabela, indeks) => {
+    const obszar = dokument.createElement("div");
+    const podstawa = nazwaTabeli(tabela, indeks);
+    const kolejna = (uzyte.get(podstawa) ?? 0) + 1;
+    uzyte.set(podstawa, kolejna);
+    obszar.className = "tabela-przewijana";
+    obszar.tabIndex = 0;
+    obszar.setAttribute("role", "region");
+    obszar.setAttribute("aria-label", kolejna > 1 ? `${podstawa} (${kolejna})` : podstawa);
+    tabela.replaceWith(obszar);
+    obszar.appendChild(tabela);
+  });
+  fragment.querySelectorAll("pre").forEach((blok) => blok.setAttribute("tabindex", "0"));
+  const kontener = dokument.createElement("div");
+  kontener.appendChild(fragment);
+  return kontener.innerHTML;
+}
+
+export function renderMarkdown(source: string, lamiWiersze = true): string {
+  const html = marked.parse(source, { async: false, breaks: lamiWiersze }) as string;
+  const czyste = DOMPurify.sanitize(html, {
+    USE_PROFILES: { html: true },
+    FORBID_TAGS: ["style", "form", "input"],
+    RETURN_DOM_FRAGMENT: true,
+  });
+  return dostepnePrzewijanie(czyste);
+}
+
+export function Markdown({ text, proza = false }: { text: string; proza?: boolean }) {
+  const html = useMemo(() => renderMarkdown(text, !proza), [text, proza]);
+  return <div className="markdown" dangerouslySetInnerHTML={{ __html: html }} />;
+}

@@ -1,0 +1,41 @@
+"""Bramka wydań (``deploy/wydania/zbuduj.sh``): shellcheck obejmuje wszystkie skrypty powłoki."""
+
+from __future__ import annotations
+
+import re
+import subprocess
+from pathlib import Path
+
+import pytest
+
+KORZEN = Path(__file__).resolve().parents[2]
+ZBUDUJ = KORZEN / "deploy" / "wydania" / "zbuduj.sh"
+#: Pliki powłoki spoza zakresu: wrapper generowany przez Gradle.
+POZA_ZAKRESEM = {"android/android/gradlew"}
+
+
+def _krok_shellcheck() -> str:
+    tekst = ZBUDUJ.read_text(encoding="utf-8")
+    poczatek = tekst.index('powiedz "--- shellcheck ---"')
+    return tekst[poczatek : tekst.index('powiedz "--- ', poczatek + 1)]
+
+
+def test_shellcheck_w_bramce_obejmuje_wszystkie_skrypty_powloki() -> None:
+    krok = _krok_shellcheck()
+    assert "git ls-files -z '*.sh'" in krok
+    try:
+        sledzone = subprocess.run(
+            ["git", "-C", str(KORZEN), "ls-files"], capture_output=True, text=True, check=True
+        ).stdout.splitlines()
+    except (OSError, subprocess.CalledProcessError):
+        pytest.skip("drzewo poza gitem")
+    bez_rozszerzenia = []
+    for nazwa in sledzone:
+        plik = KORZEN / nazwa
+        if "." in plik.name or nazwa in POZA_ZAKRESEM or not plik.is_file():
+            continue
+        with plik.open("rb") as uchwyt:
+            if re.match(rb"#!.*\b(bash|sh)\b", uchwyt.readline()):
+                bez_rozszerzenia.append(nazwa)
+    assert bez_rozszerzenia, "brak skryptów bez rozszerzenia — zmienił się układ repozytorium"
+    assert [nazwa for nazwa in bez_rozszerzenia if nazwa not in krok] == []

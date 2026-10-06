@@ -1,0 +1,28 @@
+Plan zmieniony na {{ plan }}
+
+Dzień dobry{% if imie %}, {{ imie }}{% endif %}.
+
+Od {{ czas }} konto pracuje w planie {{ plan }}{% if poprzedni_plan %} (wcześniej: {{ poprzedni_plan }}){% endif %}. Nowy zakres działa od razu.
+
+Zmiana
+  Poprzednio:          {{ poprzedni_opis }}
+  Teraz:               {{ obecny_opis }}
+{% if rozliczenie_zmiany %}  Rozliczenie zmiany:  {{ rozliczenie_zmiany }}
+{% endif %}  Kolejne odnowienie:  {{ data_odnowienia }}, {{ kwota_odnowienia }} brutto
+
+{% if link_faktury %}Faktura za zmianę: {{ link_faktury }}
+{% endif %}
+
+Zarządzaj planem: {{ link_planu }}
+
+Zmianę wprowadzono w portalu rozliczeniowym po zalogowaniu na konto. Jeśli to nie Ty, napisz na {{ email_pomocy }}.
+
+-- 
+Danaco Nexus · Twoja AI. Pod Twoim dachem.
+Ta wiadomość trafiła na adres {{ email }}, bo zmieniono plan na koncie w Danaco Nexus przypisanym do tego adresu. To wiadomość o Twoim koncie, nie reklama — przychodzi niezależnie od zgód marketingowych.
+Pomoc: {{ email_pomocy }}
+Regulamin: {{ link_regulaminu }}
+Polityka prywatności: {{ link_prywatnosci }}
+{{ firma_nazwa }}{% if firma_adres %}, {{ firma_adres }}{% endif %}
+{% if firma_rejestr %}{{ firma_rejestr }}
+{% endif %}

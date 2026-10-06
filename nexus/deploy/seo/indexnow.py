@@ -1,0 +1,46 @@
+#!/usr/bin/env python3
+"""Zgłasza adresy z mapy witryny przez IndexNow (Bing, Yandex, Seznam) — bez konta w Bing Webmaster Tools.
+
+Klucz podaje Caddy pod /<klucz>.txt (deploy/caddy/danaco-nexus.caddy). Uruchamiać po publikacji
+albo zmianie treści portalu:
+
+    deploy/seo/indexnow.py                    # wszystkie adresy z https://danaco-nexus.pl/sitemap.xml
+    deploy/seo/indexnow.py /portal/blog/x ... # tylko wskazane ścieżki
+"""
+
+from __future__ import annotations
+
+import json
+import re
+import sys
+import urllib.request
+
+HOST = "danaco-nexus.pl"
+KLUCZ = "36c2901183302bd2084a3bc50df7f324"
+CELE = ("https://api.indexnow.org/indexnow", "https://www.bing.com/indexnow")
+
+
+def adresy_z_mapy() -> list[str]:
+    with urllib.request.urlopen(f"https://{HOST}/sitemap.xml", timeout=30) as odpowiedz:
+        return re.findall(r"<loc>([^<]+)</loc>", odpowiedz.read().decode("utf-8"))
+
+
+def main() -> int:
+    adresy = [f"https://{HOST}{s}" for s in sys.argv[1:]] or adresy_z_mapy()
+    dane = json.dumps(
+        {"host": HOST, "key": KLUCZ, "keyLocation": f"https://{HOST}/{KLUCZ}.txt", "urlList": adresy}
+    ).encode()
+    kod = 0
+    for cel in CELE:
+        zadanie = urllib.request.Request(cel, dane, {"Content-Type": "application/json; charset=utf-8"})
+        try:
+            with urllib.request.urlopen(zadanie, timeout=30) as odpowiedz:
+                print(f"{cel}: {odpowiedz.status}, adresów {len(adresy)}")
+        except urllib.error.HTTPError as blad:
+            print(f"{cel}: {blad.code} {blad.read()[:200]!r}")
+            kod = 1
+    return kod
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

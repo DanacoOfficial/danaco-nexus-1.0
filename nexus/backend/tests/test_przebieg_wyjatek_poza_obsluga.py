@@ -1,0 +1,57 @@
+"""Wyjątek przebiegu poza obsługą w ``AgentRunner.execute`` nie zostawia przebiegu w stanie „running”."""
+
+from __future__ import annotations
+
+import asyncio
+import sys
+import uuid
+from pathlib import Path
+from typing import Any
+
+import pytest
+from sqlalchemy import select
+from test_agent import events, prepare
+
+from nexus.db import Database, Run
+from nexus.platnosci import pulapy
+from nexus.worker import Worker
+
+pytestmark = pytest.mark.skipif(sys.platform == "win32", reason="grupy procesów i skrypty wykonywalne POSIX")
+
+
+async def czekaj_na_stan(database: Database, run_id: uuid.UUID, stan: str, sekund: float = 15) -> None:
+    """Czeka, aż przebieg osiągnie ``stan`` (albo minie ``sekund``)."""
+    for _ in range(int(sekund * 10)):
+        async with database.session() as session:
+            if await session.scalar(select(Run.status).where(Run.id == run_id)) == stan:
+                return
+        await asyncio.sleep(0.1)
+
+
+async def test_wyjatek_przed_obsluga_przebiegu_zamyka_przebieg_bledem(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    settings, database, _rozmowa, run_id, _plik, log = await prepare(tmp_path, monkeypatch, "text")
+
+    async def awaria(*_argumenty: Any, **_nazwane: Any) -> bool:
+        raise RuntimeError("SELECT z tabeli platnosci_plany: połączenie zerwane")
+
+    monkeypatch.setattr(pulapy, "czy_gosc", awaria)
+    worker = Worker(settings, database)
+    petla = asyncio.create_task(worker.run())
+    try:
+        await czekaj_na_stan(database, run_id, "failed")
+    finally:
+        worker.stop()
+        await asyncio.wait_for(petla, 30)
+    baza = Database(settings.database_url)
+    try:
+        async with baza.session() as session:
+            przebieg = await session.get(Run, run_id)
+        zdarzenia = [zdarzenie.type for zdarzenie in await events(baza, run_id)]
+    finally:
+        await baza.close()
+    assert przebieg is not None and przebieg.status == "failed" and przebieg.finished_at is not None
+    assert "SELECT" not in przebieg.error and str(run_id)[:8] in przebieg.error
+    assert zdarzenia[-1] == "run.failed"
+    assert not log.exists(), "CLI nie mogło wystartować"

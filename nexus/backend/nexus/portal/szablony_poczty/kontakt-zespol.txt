@@ -1,0 +1,31 @@
+Nowe zgłoszenie z formularza
+
+Dzień dobry{% if imie %}, {{ imie }}{% endif %}.
+
+Przez formularz kontaktowy na stronie Danaco Nexus wpłynęło zgłoszenie. Odpisz na tę wiadomość — odpowiedź trafi wprost do nadawcy.
+
+Zgłoszenie
+  Od:             {{ nadawca_imie }}
+  Adres zwrotny:  {{ nadawca_email }}
+{% if temat_zgloszenia %}  Temat:          {{ temat_zgloszenia }}
+{% endif %}  Wpłynęło:       {{ kiedy }}
+
+Treść
+{{ tresc_zgloszenia | indent(2, first=true) }}
+
+Otwórz panel administratora:
+{{ link_panelu }}
+
+W panelu, w części „Wiadomości z formularza kontaktowego”, zaznacz przy zgłoszeniu „Odpowiedziano” i wybierz kategorię — z tych znaczników liczy się czas pierwszej odpowiedzi.
+
+Formularz jest publiczny: imię, adres i treść wpisał nadawca, a adresu nikt nie potwierdzał.
+
+-- 
+Danaco Nexus · Twoja AI. Pod Twoim dachem.
+Ta wiadomość trafiła na adres {{ email }}, bo ten adres przyjmuje zgłoszenia z formularza kontaktowego Danaco Nexus. To powiadomienie wewnętrzne, nie reklama — przychodzi po każdym zgłoszeniu z formularza.
+Pomoc: {{ email_pomocy }}
+Regulamin: {{ link_regulaminu }}
+Polityka prywatności: {{ link_prywatnosci }}
+{{ firma_nazwa }}{% if firma_adres %}, {{ firma_adres }}{% endif %}
+{% if firma_rejestr %}{{ firma_rejestr }}
+{% endif %}
