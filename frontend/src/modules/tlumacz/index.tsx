@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { downloadUrl, type FileInfo } from "../../api";
 import { CheckIcon, DownloadIcon } from "../../components/icons";
 import type { ModulePageProps, NexusModule } from "../registry";
+import { czyBrakSrodkow } from "../../platnosci/brakSrodkow";
 import { cancelJob, errorText, requestJson, waitForJob, type JobState } from "../_tworczy/http";
 import { CopyIcon, SwapIcon, TranslateIcon } from "../_tworczy/icons";
 import { worthTranslating } from "../_tworczy/logic";
@@ -156,7 +157,10 @@ function TranslatorPage(_: ModulePageProps) {
       const final = await waitForJob(BASE, started, (state) => update({ state }));
       update({ state: final, error: final.status === "failed" ? final.error : "" });
     } catch (failure) {
-      update({ error: errorText(failure) });
+      const tekst = errorText(failure);
+      // Odmowa z braku środków idzie na baner modułu, który ma przyciski dokupienia i zmiany planu.
+      if (czyBrakSrodkow(tekst)) setError(tekst);
+      update({ error: czyBrakSrodkow(tekst) ? "nie uruchomiono – za mało środków" : tekst });
     }
   };
 
