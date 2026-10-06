@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" focusable="false">
+  <symbol id="nexus" viewBox="0 0 84 84"><path fill="currentColor" d="M17 63V41A25 25 0 0 1 67 41V63A6 6 0 0 1 55 63V41A13 13 0 0 0 29 41V63A6 6 0 0 1 17 63ZM35.5 41A6.5 6.5 0 1 0 48.5 41A6.5 6.5 0 1 0 35.5 41Z"/></symbol>
+  <symbol id="nexus-one" viewBox="0 0 84 84"><path fill="currentColor" fill-rule="evenodd" d="M66.98 41.13A25 25 0 1 1 38.52 17.24A6 6 0 0 1 40.19 29.13A13 13 0 1 0 54.99 41.55A6 6 0 0 1 66.98 41.13ZM35.5 42A6.5 6.5 0 1 0 48.5 42A6.5 6.5 0 1 0 35.5 42ZM48.21 27.45A6 6 0 1 0 60.21 27.45A6 6 0 1 0 48.21 27.45Z"/></symbol>
+  <symbol id="nexus-mail" viewBox="0 0 84 84"><path fill="currentColor" d="M13 63V40A14.5 14.5 0 0 1 42 40A14.5 14.5 0 0 1 71 40V63A5 5 0 0 1 61 63V40A4.5 4.5 0 0 0 52 40V63A5 5 0 0 1 42 63A5 5 0 0 1 32 63V40A4.5 4.5 0 0 0 23 40V63A5 5 0 0 1 13 63Z"/></symbol>
+</svg>
