@@ -25,7 +25,10 @@ STARY_IPV4 = "193.70.46.37"
 STARY_IPV6 = "2001:41d0:303:c25::"
 NOWY_IPV4 = "5.39.69.152"
 POCZTA = "mail.danaco-nexus.pl."
-WITRYNA = ("", "www", "api", "cloud", "test", "app", "test-app")
+WITRYNA = (
+    "", "www", "api", "cloud", "test", "app", "test-app",
+    "nexus", "one", "poczta", "test-nexus", "test-one", "test-poczta",
+)
 ADRESY = ("A", "AAAA")
 POZA_WITRYNA = [
     ("", "MX", "1 mx1.mail.ovh.net."),
