@@ -805,6 +805,7 @@ def test_srodowisko_programow_kieruje_zapis_poza_lancuch_narzedzi(tmp_path: Path
         "PNPM_CONFIG_STORE_DIR=/danaco/programy/zasoby/pnpm/store\n"
         "GRADLE_USER_HOME=/danaco/cache/gradle\n"
         "GRADLE_RO_DEP_CACHE=/danaco/cache/gradle/caches\n"
+        "TECTONIC_CACHE_DIR=/danaco/cache/tectonic\n"
         "JAVA_HOME=/danaco/programy/kod/java/jdk-21\n"
         "STRIPE_API_KEY=sk_live_nie\n",
         encoding="utf-8",
@@ -818,6 +819,7 @@ def test_srodowisko_programow_kieruje_zapis_poza_lancuch_narzedzi(tmp_path: Path
     assert zmienne["GRADLE_USER_HOME"] == str(pamiec / "gradle")
     assert zmienne["PNPM_CONFIG_STORE_DIR"] == str(pamiec / "pnpm" / "store")
     assert zmienne["npm_config_cache"] == str(pamiec / "npm")
+    assert zmienne["TECTONIC_CACHE_DIR"] == str(pamiec / "tectonic")
     maven = f"-Dmaven.repo.local={pamiec / 'maven'} -Dmaven.repo.local.tail=/danaco/cache/maven"
     assert zmienne["MAVEN_OPTS"] == maven
     # Wspólne pamięci tylko do odczytu i położenia SDK zostają.
