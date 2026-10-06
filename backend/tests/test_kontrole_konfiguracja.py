@@ -59,3 +59,18 @@ def test_klucze_oidc_naleza_do_wykazu_obu_etapow(tmp_path: Path) -> None:
         (katalog / "oidc-klucze").mkdir()
         wynik = konfiguracja.sprawdz(ustawienia, katalog)
         assert wynik.ok and not wynik.ostrzezenie, (etap, wynik.detail)
+
+
+def test_konto_testu_dymnego_nalezy_do_wykazu_obu_etapow(tmp_path: Path) -> None:
+    """Plik konta testu dymnego (``deploy/wydania/dym.sh``) nie jest plikiem spoza wykazu."""
+    for etap in ("produkcja", "przedsionek"):
+        ustawienia, katalog = _etap(tmp_path, etap, ["nexus.env", "dym-konto.env"])
+        wynik = konfiguracja.sprawdz(ustawienia, katalog)
+        assert wynik.ok and not wynik.ostrzezenie, (etap, wynik.detail)
+
+
+def test_konto_poczty_portalu_nalezy_do_wykazu_przedsionka(tmp_path: Path) -> None:
+    """Przedsionek wysyła pocztę portalu z własnej kopii konta systemowego, nie z pliku produkcji."""
+    ustawienia, katalog = _etap(tmp_path, "przedsionek", ["nexus.env", "poczta-systemowa.json"])
+    wynik = konfiguracja.sprawdz(ustawienia, katalog)
+    assert wynik.ok and not wynik.ostrzezenie, wynik.detail
