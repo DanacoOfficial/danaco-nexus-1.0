@@ -29,7 +29,7 @@ python3 packages/brand/scripts/build-logos.py   # SVG logo z plików źródłowy
 python3 packages/brand/scripts/build-assets.py  # ikony platform (wymaga rsvg-convert)
 ```
 
-E2E i pomiary (stos serwera uruchomiony: `../nexus-mail-server/scripts/dev-stack.sh up`):
+E2E i pomiary (stos serwera uruchomiony: `../serwer/scripts/dev-stack.sh up`):
 
 ```bash
 tests/e2e/stack.sh up          # Accounts, płaszczyzna sterowania, asystent, admin-api, aplikacje
