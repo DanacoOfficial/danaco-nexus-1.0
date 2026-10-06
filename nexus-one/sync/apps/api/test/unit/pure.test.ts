@@ -1,6 +1,9 @@
 import { createHmac } from 'node:crypto';
+import { mkdtempSync, writeFileSync } from 'node:fs';
 import { createServer, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { passwordContextProblem, verifyPassword } from '../../src/auth/password';
 import { StripeProvider } from '../../src/billing/stripe.provider';
@@ -48,6 +51,31 @@ describe('configuration', () => {
     expect(() =>
       loadAccountConfig({ ...baseEnv, PAYMENT_PROVIDER: 'stripe', STRIPE_API_KEY: 'sk' }),
     ).toThrow('STRIPE_WEBHOOK_SECRET');
+  });
+
+  it('reads the Sync deletion secret from a mounted file unless the variable is set', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'nexus-config-'));
+    const file = join(dir, 'sync-secret');
+    writeFileSync(file, 'from-file-secret-0123456789abcdef\n');
+    expect(
+      loadAccountConfig({ ...baseEnv, NEXUS_ONE_SYNC_SEKRET_FILE: file }).NEXUS_ONE_SYNC_SEKRET,
+    ).toBe('from-file-secret-0123456789abcdef');
+    expect(
+      loadAccountConfig({
+        ...baseEnv,
+        NEXUS_ONE_SYNC_SEKRET: 'from-env',
+        NEXUS_ONE_SYNC_SEKRET_FILE: file,
+      }).NEXUS_ONE_SYNC_SEKRET,
+    ).toBe('from-env');
+    expect(loadAccountConfig(baseEnv).NEXUS_ONE_SYNC_SEKRET).toBeUndefined();
+    const empty = join(dir, 'empty');
+    writeFileSync(empty, '\n');
+    expect(() => loadAccountConfig({ ...baseEnv, NEXUS_ONE_SYNC_SEKRET_FILE: empty })).toThrow(
+      'NEXUS_ONE_SYNC_SEKRET_FILE points to an empty file',
+    );
+    expect(() =>
+      loadAccountConfig({ ...baseEnv, NEXUS_ONE_SYNC_SEKRET_FILE: join(dir, 'missing') }),
+    ).toThrow('ENOENT');
   });
 });
 
