@@ -16,9 +16,9 @@ Format strumienia: [docs/streaming.md](docs/streaming.md).
 
 ## Polecenia
 
-`@nexus/service-kit` pochodzi z sąsiedniego `../nexus-account` jako zależność `file:` — pnpm
+`@nexus/service-kit` pochodzi z sąsiedniego `../sync` jako zależność `file:` — pnpm
 kopiuje go przy instalacji, więc najpierw `pnpm install && pnpm build` w `nexus-account` (także
-`../nexus-design-system`: `pnpm install && pnpm build`), dopiero potem instalacja tutaj; po zmianie
+`../system-projektowy`: `pnpm install && pnpm build`), dopiero potem instalacja tutaj; po zmianie
 service-kit — `pnpm install --force`.
 
 ```bash

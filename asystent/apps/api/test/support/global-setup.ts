@@ -1,7 +1,7 @@
 import { GenericContainer, Wait } from 'testcontainers';
 import type { TestProject } from 'vitest/node';
 // Relative imports: global setup runs outside the per-project resolve conditions.
-import { startTestInfrastructure } from '../../../../../nexus-account/packages/service-kit/src/testing/index';
+import { startTestInfrastructure } from '../../../../../sync/packages/service-kit/src/testing/index';
 import { runMigrations } from '../../src/database/migrate';
 
 /** Image and model versions match docker compose and Helm values. */

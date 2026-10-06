@@ -12,9 +12,9 @@
   },
   "dependencies": {
     "@nexus/assistant-adapters": "workspace:*",
-    "@nexus/react": "link:../../../nexus-design-system/packages/react",
-    "@nexus/styles": "link:../../../nexus-design-system/packages/styles",
-    "@nexus/tokens": "link:../../../nexus-design-system/packages/tokens",
+    "@nexus/react": "link:../../../system-projektowy/packages/react",
+    "@nexus/styles": "link:../../../system-projektowy/packages/styles",
+    "@nexus/tokens": "link:../../../system-projektowy/packages/tokens",
     "highlight.js": "^11.11.1",
     "openapi-fetch": "^0.15.0",
     "react": "^19.3.0",
