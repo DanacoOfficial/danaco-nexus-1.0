@@ -148,6 +148,7 @@ czy krok biegnie przy budowie awaryjnej bez testów.
 | `zgodność środowiska wersji z blokadą` | `uv pip freeze` wersji równe eksportowi blokady (tylko układ ns341156) | przerywa | biegnie |
 | `manifest sum SHA-256` | `MANIFEST.sha256` każdego pliku wersji (Z52) | przerywa | biegnie |
 | `utwardzenie wersji: właściciel root, bez prawa zapisu` | `chown -R root:root` i `chmod -R a-w` przez `sudo -n` (tylko układ ns341156, Z52) | przerywa | biegnie |
+| `współdzielenie plików z poprzednimi wersjami` | `sudo -n hardlink --keep-oldest --ignore-time`: pliki identyczne z innymi wersjami (treść, właściciel, prawa) stają się twardymi dowiązaniami; kolejna wersja zajmuje na dysku tylko pliki zmienione (tylko układ ns341156) | ostrzega, wersja zostaje pełną kopią | biegnie |
 
 #### Prerender i język witryny
 
@@ -507,7 +508,7 @@ danych, jednostek systemd ani materiałów portalu, które mieszkają w bazie. Z
 cofa razem z kodem, bo każda wersja ma własne `.venv` (w układzie `wydania/` repozytorium, do
 prób poza serwerem, wszystkie wydania dzielą `.venv` repozytorium).
 
-Na serwerze cofanie opisuje rozdział niżej (`produkcja/poprzednie/1…5`). W układzie `wydania/`
+Na serwerze cofanie opisuje rozdział niżej (`produkcja/poprzednie/1…20`). W układzie `wydania/`
 repozytorium promocja zapisuje poprzedni znacznik w `wydania/POPRZEDNIA-PRODUKCJA`, a `cofnij.sh`
 bez argumentu wraca właśnie tam; z argumentem — do dowolnego wydania z `wydania/wersje`.
 Cofnięcie jest przestawieniem dowiązania i restartem usługi, więc trwa sekundy i nie
@@ -533,7 +534,8 @@ porządkuje oba układy po dacie.
 | `wersje/<znacznik>/` | niezmienna wersja: kod, zbudowany interfejs i własne `.venv` (`uv venv --relocatable`, pakiet `nexus` bez `-e`, zależności w wersjach, na których przeszła bramka) |
 | `przedsionek/wersja` | dowiązanie do wersji w przedsionku |
 | `produkcja/biezaca` | dowiązanie do wersji na produkcji |
-| `produkcja/poprzednie/1…5` | dowiązania do pięciu poprzednich wersji produkcji, 1 = najnowsza |
+| `produkcja/poprzednie/1…20` | dowiązania do 20 poprzednich wydań (szybkie cofnięcie `cofnij.sh N`) |
+| `produkcja/bazowa` | dowiązanie do starszej wersji wybranej przez właściciela; sprzątanie jej nie usuwa, wystawia ją `wypchnij.sh produkcja <znacznik>` |
 
 Dowiązania przestawia się atomowo (nowe obok i `mv -T`). Promocja przesuwa dotychczasową
 `biezaca` do `poprzednie/1`, starsze o jedno miejsce dalej, a szósta wypada. `cofnij.sh N`

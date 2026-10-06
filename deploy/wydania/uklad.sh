@@ -55,7 +55,12 @@ else
   PRZEDSIONEK="$APLIKACJA/przedsionek/wersja"
   BIEZACA="$APLIKACJA/produkcja/biezaca"
   KATALOG_POPRZEDNICH="$APLIKACJA/produkcja/poprzednie"
-  ILE_POPRZEDNICH=5
+  # Wersje współdzielą identyczne pliki (twarde dowiązania, zbuduj.sh), więc kolejna wersja na liście
+  # zajmuje na dysku tylko pliki zmienione — stąd 20 wydań do szybkiego cofnięcia.
+  ILE_POPRZEDNICH=20
+  # Wersja bazowa: starsze wydanie trzymane poza listą poprzednich (wybiera właściciel); sprzątanie
+  # jej nie usuwa, a wystawia ją `wypchnij.sh produkcja <znacznik>`.
+  BAZOWA="$APLIKACJA/produkcja/bazowa"
 fi
 
 # Wydania w magazynie od najstarszego, bez plików ukrytych. Kolejność po dacie i godzinie z nazwy,

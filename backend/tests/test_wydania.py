@@ -222,8 +222,8 @@ def test_uklad_aplikacji_promocje_cofniecia_i_sprzatanie(repo: Path, tmp_path: P
         _uruchom(repo, env, "wypchnij.sh", "produkcja", "--pilne")
     assert _cel(biezaca) == Z[6]
     assert _cel(aplikacja / "przedsionek" / "wersja") == Z[6]
-    # poprzednie/1 to wersja sprzed bieżącej; pierwsza promowana (Z[0]) wypadła jako szósta.
-    assert _poprzednie(aplikacja) == {"1": Z[5], "2": Z[4], "3": Z[3], "4": Z[2], "5": Z[1]}
+    # poprzednie/1 to wersja sprzed bieżącej; lista mieści 20 wydań, więc zostają wszystkie poprzednie.
+    assert _poprzednie(aplikacja) == {"1": Z[5], "2": Z[4], "3": Z[3], "4": Z[2], "5": Z[1], "6": Z[0]}
     # Dowiązania bezwzględne do katalogów magazynu — nic nie jest kopiowane ani przenoszone.
     assert os.path.isabs(os.readlink(biezaca))
     assert biezaca.resolve() == (aplikacja / "wersje" / Z[6]).resolve()
@@ -237,35 +237,39 @@ def test_uklad_aplikacji_promocje_cofniecia_i_sprzatanie(repo: Path, tmp_path: P
     # cofnij.sh 1: bieżąca = poprzednie/1, a wycofana Z[6] nie wraca na listę.
     _uruchom(repo, env, "cofnij.sh", "1")
     assert _cel(biezaca) == Z[5]
-    assert _poprzednie(aplikacja) == {"1": Z[4], "2": Z[3], "3": Z[2], "4": Z[1]}
+    assert _poprzednie(aplikacja) == {"1": Z[4], "2": Z[3], "3": Z[2], "4": Z[1], "5": Z[0]}
 
     # cofnij.sh 2: cel to poprzednie/2 (Z[3]); przeskoczona Z[4] i wycofana Z[5] wypadają.
     _uruchom(repo, env, "cofnij.sh", "2")
     assert _cel(biezaca) == Z[3]
-    assert _poprzednie(aplikacja) == {"1": Z[2], "2": Z[1]}
+    assert _poprzednie(aplikacja) == {"1": Z[2], "2": Z[1], "3": Z[0]}
     assert not {Z[4], Z[5], Z[6]} & set(_poprzednie(aplikacja).values())
 
-    # Numer spoza listy i znacznik zamiast numeru nic nie zmieniają.
-    _uruchom(repo, env, "cofnij.sh", "3", kod=1)
+    # Numer bez wersji, numer spoza listy i znacznik zamiast numeru nic nie zmieniają.
+    _uruchom(repo, env, "cofnij.sh", "4", kod=1)
+    _uruchom(repo, env, "cofnij.sh", "21", kod=2)
     _uruchom(repo, env, "cofnij.sh", Z[0], kod=2)
     assert _cel(biezaca) == Z[3]
-    assert _poprzednie(aplikacja) == {"1": Z[2], "2": Z[1]}
+    assert _poprzednie(aplikacja) == {"1": Z[2], "2": Z[1], "3": Z[0]}
 
     # Promocja wskazanej wersji (przedsionek stoi dalej na Z[6]).
     _uruchom(repo, env, "wypchnij.sh", "produkcja", Z[7], "--pilne")
     assert _cel(biezaca) == Z[7]
-    assert _poprzednie(aplikacja) == {"1": Z[3], "2": Z[2], "3": Z[1]}
+    assert _poprzednie(aplikacja) == {"1": Z[3], "2": Z[2], "3": Z[1], "4": Z[0]}
+    # Wersja bazowa wybrana przez właściciela: poza listą poprzednich, chroniona przed sprzątaniem.
+    (aplikacja / "produkcja" / "bazowa").symlink_to(aplikacja / "wersje" / Z[5])
     stan = _uruchom(repo, env, "wersje.sh").stdout
     assert f"produkcja:   {Z[7]}" in stan and f"poprzednie/1: {Z[3]}" in stan
+    assert f"bazowa:      {Z[5]}" in stan
 
     # Sprzątanie: podgląd nic nie usuwa; --wykonaj zostawia każdą wersję z dowiązaniem
-    # (przedsionek Z[6], bieżąca Z[7], poprzednie Z[3], Z[2], Z[1]) i najnowszą (--ile 1).
+    # (przedsionek Z[6], bieżąca Z[7], poprzednie Z[3]–Z[0], bazowa Z[5]) i najnowszą (--ile 1).
     podglad = _uruchom(repo, env, "sprzataj.sh", "--ile", "1").stdout
     assert "do usunięcia" in podglad
     assert all((aplikacja / "wersje" / znacznik).is_dir() for znacznik in Z)
     _uruchom(repo, env, "sprzataj.sh", "--ile", "1", "--wykonaj")
     zostaly = sorted(wpis.name for wpis in (aplikacja / "wersje").iterdir())
-    assert zostaly == [Z[1], Z[2], Z[3], Z[6], Z[7]]
+    assert zostaly == [Z[0], Z[1], Z[2], Z[3], Z[5], Z[6], Z[7]]
     for dowiazanie in (biezaca, aplikacja / "przedsionek" / "wersja"):
         assert dowiazanie.resolve().is_dir()
     for wpis in (aplikacja / "produkcja" / "poprzednie").glob("[0-9]*"):
