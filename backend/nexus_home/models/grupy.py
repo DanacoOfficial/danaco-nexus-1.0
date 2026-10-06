@@ -21,7 +21,7 @@ from datetime import datetime
 from sqlalchemy import ForeignKey, Index, String, UniqueConstraint, Uuid
 from sqlalchemy.orm import Mapped, mapped_column
 
-from nexus.db import Base, UtcDateTime, utcnow
+from nexus_home.db import Base, UtcDateTime, utcnow
 
 #: Role w grupie. Założyciel jest dokładnie jeden i tylko on płaci oraz zaprasza.
 ROLA_ZALOZYCIEL = "zalozyciel"

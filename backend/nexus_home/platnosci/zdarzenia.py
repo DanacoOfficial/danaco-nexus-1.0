@@ -7,11 +7,11 @@ ponawia doręczenia – kończy się rozpoznaniem duplikatu i odpowiedzią bez z
 
 Konto Stripe jest wspólne dla kilku produktów Danaco, więc webhook dostaje także faktury,
 subskrypcje i sesje zakupu innych produktów. Zdarzenie, którego nie da się przypisać do
-konta Nexusa, zostaje w dzienniku ze stanem ``pominiete`` i niczego nie zmienia.
+konta Nexus Home, zostaje w dzienniku ze stanem ``pominiete`` i niczego nie zmienia.
 
 Zdarzenie, którego przetworzenie się nie udało (``blad``) albo przerwało (``przyjete`` lub
 ``w_toku`` bez końca — restart procesu), nie ginie: przejmuje je ponowne doręczenie Stripe
-albo pętla procesu roboczego (``ponow_zdarzenia``, tylko na produkcji). Przejęcie jest
+albo ``nexus-home-cli platnosci ponow`` (``ponow_zdarzenia``, uruchamiane cyklicznie). Przejęcie jest
 atomowe — dwa równoległe doręczenia nie przetwarzają zdarzenia dwa razy — a skutki są
 idempotentne: przydział kredytów raz na obiekt Stripe (``kredyty.przydziel(klucz_stripe=…)``),
 stan subskrypcji tylko ze zdarzenia nie starszego niż ostatnio zastosowane. Po ``PROBY_MAX``
@@ -28,15 +28,15 @@ from typing import Any
 from sqlalchemy import and_, func, or_, select, update
 from sqlalchemy.exc import IntegrityError
 
-from nexus.db import ADMIN_OWNER, Database, utcnow
-from nexus.platnosci import kredyty, powiadomienia
-from nexus.platnosci.konfiguracja import UstawieniaPlatnosci
-from nexus.platnosci.model import STATUS_PROBNA, Subskrypcja, ZdarzenieStripe
-from nexus.platnosci.plany import PLAN_DOMYSLNY, pozycja_katalogu
-from nexus.platnosci.uslugi import (
+from nexus_home.db import Database, utcnow
+from nexus_home.models.konta import PortalUser
+from nexus_home.platnosci import kredyty
+from nexus_home.platnosci.konfiguracja import UstawieniaPlatnosci
+from nexus_home.platnosci.model import STATUS_PROBNA, Subskrypcja, ZdarzenieStripe
+from nexus_home.platnosci.plany import PLAN_DOMYSLNY, pozycja_katalogu
+from nexus_home.platnosci.uslugi import (
     _identyfikator,
     _starsze_niz_zastosowane,
-    nazwa_uzytkownika,
     subskrypcja_uzytkownika,
     zapisz_fakture,
     zastosuj_subskrypcje,
@@ -57,12 +57,10 @@ PROBY_MAX = 8
 #: Zdarzenie przyjęte albo w toku, które nie skończyło się przez tyle czasu, jest osierocone:
 #: proces, który je przetwarzał, przestał działać.
 OSIEROCONE_PO = timedelta(minutes=10)
-#: Przerwa przed kolejną próbą pętli procesu roboczego po ``n`` nieudanych (minuty).
+#: Przerwa przed kolejną próbą ponowienia po ``n`` nieudanych (minuty).
 PRZERWY_MIN = (1, 5, 15, 60, 180, 360, 720)
-#: Ile zdarzeń pętla ponawia w jednym kroku.
+#: Ile zdarzeń ponawia jedno uruchomienie ``ponow_zdarzenia``.
 PACZKA = 20
-#: Co ile sekund pętla procesu roboczego szuka zdarzeń do ponowienia.
-PONAWIANIE_CO_SEKUND = 300.0
 
 OBSLUGIWANE = (
     "checkout.session.completed",
@@ -130,13 +128,10 @@ def _uuid_konta(nazwa: str) -> uuid.UUID | None:
 
 
 async def _wlasciciel_konta(database: Database, uzytkownik: str) -> uuid.UUID | None:
-    """Konto Nexusa, do którego należą kredyty; ``None``, gdy oznaczenie go nie wskazuje.
+    """Konto Nexus Home, do którego należą kredyty; ``None``, gdy oznaczenie go nie wskazuje.
 
-    Uznawane oznaczenia: identyfikator konta, adres konta portalu i login administratora
-    tej instalacji (subskrypcje sprzed kluczowania kontem).
+    Uznawane oznaczenia: identyfikator konta i adres e-mail konta.
     """
-    from nexus.models.portal import PortalUser
-
     nazwa = (uzytkownik or "").strip().lower()
     if not nazwa:
         return None
@@ -144,8 +139,6 @@ async def _wlasciciel_konta(database: Database, uzytkownik: str) -> uuid.UUID | 
     if konto is not None:
         # Sama postać identyfikatora nie wystarcza: inne produkty na wspólnym koncie Stripe
         # też zapisują w ``client_reference_id`` identyfikatory UUID. Konto musi istnieć.
-        if konto == ADMIN_OWNER:
-            return konto
         async with database.session() as session:
             istnieje = await session.get(PortalUser, konto)
         return konto if istnieje is not None else None
@@ -153,8 +146,6 @@ async def _wlasciciel_konta(database: Database, uzytkownik: str) -> uuid.UUID | 
         async with database.session() as session:
             user = await session.scalar(select(PortalUser).where(PortalUser.email == nazwa))
         return user.id if user is not None else None
-    if nazwa == (await nazwa_uzytkownika(database)).strip().lower():
-        return ADMIN_OWNER
     return None
 
 
@@ -239,16 +230,18 @@ async def _przydziel_kredyty_planu(
 
 
 async def _uzupelnij_okres_probny(
-    database: Database, uzytkownik: str, plan_kod: str, klucz_stripe: str | None
+    database: Database,
+    ustawienia: UstawieniaPlatnosci,
+    uzytkownik: str,
+    plan_kod: str,
+    klucz_stripe: str | None,
 ) -> None:
     """Okres próbny z kartą: saldo := max(saldo, zakres próbny), raz na konto (S26).
 
-    Działa przy ``NEXUS_PROBNY_UZUPELNIENIE``. Dotąd konto, które zużyło start (konto próbne,
+    Działa przy ``NEXUS_HOME_PLATNOSCI_PROBNY_UZUPELNIENIE``. Dotąd konto, które zużyło start (konto próbne,
     pierwsze zlecenie przed fakturą), zaczynało okres próbny z pustym saldem — ``pierwszy_przydzial``
     nic nie dopisywał po wcześniejszym przydziale.
     """
-    from nexus.config import get_settings
-
     konto = await _wlasciciel_konta(database, uzytkownik)
     pozycja = pozycja_katalogu(plan_kod)
     if konto is None or pozycja is None:
@@ -259,7 +252,7 @@ async def _uzupelnij_okres_probny(
     if await kredyty.mial_przydzial(database, konto, "okres-probny"):
         logger.info("Konto %s miało już zakres okresu próbnego — bez drugiego uzupełnienia.", konto)
         return
-    zakres = get_settings().probny_zakres_kredyty or pozycja.probny_kredyty
+    zakres = ustawienia.probny_zakres_kredyty or pozycja.probny_kredyty
     saldo = await kredyty.uzupelnij_do(
         database, konto, zakres, "okres-probny", f"Okres próbny planu {pozycja.nazwa}", klucz_stripe
     )
@@ -462,10 +455,8 @@ async def _faktura(
     # nie dopisują kredytów drugi raz.
     klucz = _identyfikator(obiekt) or None
     if _otwiera_okres_probny(obiekt, rekord, plan_kod):
-        from nexus.config import get_settings
-
-        if get_settings().probny_uzupelnienie:
-            await _uzupelnij_okres_probny(database, uzytkownik, plan_kod, klucz)
+        if ustawienia.probny_uzupelnienie:
+            await _uzupelnij_okres_probny(database, ustawienia, uzytkownik, plan_kod, klucz)
             return
         await _przydziel_kredyty_planu(
             database, uzytkownik, plan_kod, "okres-probny", probny=True, klucz_stripe=klucz
@@ -484,7 +475,7 @@ async def _zapowiedz(
     """Zapowiedź (koniec okresu próbnego, nadchodzące odnowienie) — bez zmiany stanu.
 
     Faktura z ``invoice.upcoming`` nie ma identyfikatora: to podgląd, nie faktura, więc nie
-    trafia do ``platnosci_faktury``. Wiadomość przygotowuje ``powiadomienia.po_zdarzeniu``.
+    trafia do ``platnosci_faktury``. Zdarzenie zostaje w dzienniku jako przetworzone.
     """
 
 
@@ -538,7 +529,7 @@ async def _przejmij(database: Database, identyfikator: str) -> bool:
     """Atomowo przejmuje zdarzenie do ponownego przetworzenia; ``False`` — nie ma czego przejąć.
 
     Jedna instrukcja ``UPDATE … WHERE`` rozstrzyga wyścig: z dwóch równoległych doręczeń
-    (albo doręczenia i pętli procesu roboczego) zdarzenie dostaje dokładnie jedno. Zdarzenie
+    (albo doręczenia i ponowienia z wiersza poleceń) zdarzenie dostaje dokładnie jedno. Zdarzenie
     przetworzone, pominięte, porzucone albo właśnie przetwarzane zostaje, jak jest.
     """
     teraz = utcnow()
@@ -578,22 +569,6 @@ async def _oznacz(
             rekord.przetworzone_at = utcnow()
             if bez_ladunku:
                 rekord.ladunek = {}
-
-
-async def _migawka_przed(database: Database, identyfikator: str, uzytkownik: str) -> Any:
-    """Stan subskrypcji sprzed zdarzenia — przy ponowieniu ten sam, co w pierwszej próbie."""
-    async with database.session() as session:
-        rekord = await session.get(ZdarzenieStripe, identyfikator)
-        zapisana = dict(rekord.stan_przed) if rekord is not None and rekord.stan_przed else None
-    if zapisana is not None:
-        return powiadomienia.migawka_z_zapisu(zapisana)
-    przed = await powiadomienia.migawka(database, uzytkownik)
-    if przed is not None:
-        async with database.session() as session:
-            rekord = await session.get(ZdarzenieStripe, identyfikator)
-            if rekord is not None:
-                rekord.stan_przed = powiadomienia.migawka_do_zapisu(przed)
-    return przed
 
 
 async def wlasciciel_zdarzenia(database: Database, zdarzenie: dict[str, Any]) -> uuid.UUID | None:
@@ -639,15 +614,12 @@ async def _przetworz(
                 database, identyfikator, STAN_POMINIETE, powod, bez_ladunku=powod == POMINIETE_OBCE
             )
             return {"otrzymano": True, "obsluzone": False, "typ": typ}
-        # Stan subskrypcji sprzed zmiany rozstrzyga o wiadomości (zmiana planu, rezygnacja).
-        przed = await _migawka_przed(database, identyfikator, uzytkownik)
         await obsluga(database, ustawienia, uzytkownik, obiekt, zdarzenie)
     except Exception as blad:
         logger.exception("Nie udało się przetworzyć zdarzenia Stripe %s (%s)", identyfikator, typ)
         await _oznacz(database, identyfikator, STAN_BLAD, str(blad))
         raise
     await _oznacz(database, identyfikator, STAN_PRZETWORZONE)
-    await powiadomienia.po_zdarzeniu(database, ustawienia, zdarzenie, uzytkownik, przed)
     return {"otrzymano": True, "obsluzone": True, "typ": typ}
 
 
@@ -662,15 +634,14 @@ def _termin_minal(rekord: ZdarzenieStripe, teraz: datetime) -> bool:
 
 
 async def ponow_zdarzenia(
-    settings: Any, database: Database, ustawienia: UstawieniaPlatnosci | None = None
+    database: Database, ustawienia: UstawieniaPlatnosci | None = None
 ) -> dict[str, int]:
-    """Krok pętli procesu roboczego: zdarzenia z błędem i osierocone przetwarza jeszcze raz.
+    """Zdarzenia z błędem i osierocone przetwarza jeszcze raz (``nexus-home-cli platnosci ponow``).
 
-    Działa tylko na produkcji (``NEXUS_PETLE_PRODUKCYJNE``) — przedsionek dzieli z nią bazę.
-    Ładunek zdarzenia leży w dzienniku, więc ponowienie nie potrzebuje Stripe. Po zmianie
-    subskrypcji uzgadnia limit chmury konta, tak jak robi to webhook.
+    Ładunek zdarzenia leży w dzienniku, więc ponowienie nie potrzebuje Stripe. Zdarzenie z błędem
+    czeka przed kolejną próbą przerwę z ``PRZERWY_MIN``.
     """
-    from nexus.platnosci.konfiguracja import ustawienia_platnosci
+    from nexus_home.platnosci.konfiguracja import ustawienia_platnosci
 
     ustawienia = ustawienia or ustawienia_platnosci()
     teraz = utcnow()
@@ -697,23 +668,7 @@ async def ponow_zdarzenia(
             continue
         wynik["przetworzone"] += 1
         logger.info("Ponowione zdarzenie Stripe %s (%s): %s", rekord.id, rekord.typ, odpowiedz)
-        if odpowiedz.get("obsluzone") and rekord.typ.startswith(("customer.subscription.", "checkout.")):
-            await _uzgodnij_chmure(settings, database, zdarzenie)
     return wynik
-
-
-async def _uzgodnij_chmure(settings: Any, database: Database, zdarzenie: dict[str, Any]) -> None:
-    """Limit chmury idzie za planem (jak po webhooku); błąd chmury nie cofa zdarzenia."""
-    try:
-        from nexus.chmura_konta import uzgodnij_limit_po_zmianie_planu
-
-        owner = await wlasciciel_zdarzenia(database, zdarzenie)
-        if owner is not None:
-            await uzgodnij_limit_po_zmianie_planu(settings, database, owner)
-    except Exception:  # noqa: BLE001
-        logger.warning(
-            "Nie udało się uzgodnić limitu chmury po zdarzeniu %s", zdarzenie.get("id"), exc_info=True
-        )
 
 
 async def stan_dziennika(database: Database, teraz: datetime | None = None) -> dict[str, int]:

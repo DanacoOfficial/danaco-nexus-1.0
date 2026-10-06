@@ -1,6 +1,6 @@
 """Warstwa dostępu do Stripe: protokół operacji i implementacja HTTP na ``httpx``.
 
-Biblioteki ``stripe`` nie ma w środowisku projektu i moduł jej nie wymaga – Nexus
+Biblioteki ``stripe`` nie ma w środowisku projektu i moduł jej nie wymaga – Nexus Home
 rozmawia ze Stripe przez publiczne API REST, korzystając z ``httpx`` (zależność
 projektu). Protokół ``KlientStripe`` pozwala podstawić w testach atrapę bez sieci;
 aby wejść na oficjalną bibliotekę, wystarczy dostarczyć inną implementację protokołu.
@@ -16,8 +16,8 @@ from urllib.parse import quote
 
 import httpx
 
-from nexus.platnosci.konfiguracja import UstawieniaPlatnosci
-from nexus.platnosci.stany import KOMUNIKAT_SPRZEDAZ_WYLACZONA
+from nexus_home.platnosci.konfiguracja import UstawieniaPlatnosci
+from nexus_home.platnosci.stany import KOMUNIKAT_SPRZEDAZ_WYLACZONA
 
 logger = logging.getLogger(__name__)
 

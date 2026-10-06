@@ -16,14 +16,12 @@ from typing import Any
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 
-from nexus.api.auth import DEFAULT_USERNAME, GOSC_DOMENA, USERNAME_KEY
-from nexus.config import get_settings
-from nexus.db import ADMIN_OWNER, Database, Setting, utcnow
-from nexus.models.portal import PortalUser
-from nexus.platnosci.grupy import plan_grupy_czlonka
-from nexus.platnosci.klient import CZAS_ODPOWIEDZI, BladStripe, KlientStripe
-from nexus.platnosci.konfiguracja import OKRESY, AdresyPowrotu, UstawieniaPlatnosci
-from nexus.platnosci.model import (
+from nexus_home.db import Database, utcnow
+from nexus_home.models.konta import PortalUser
+from nexus_home.platnosci.grupy import plan_grupy_czlonka
+from nexus_home.platnosci.klient import CZAS_ODPOWIEDZI, BladStripe, KlientStripe
+from nexus_home.platnosci.konfiguracja import OKRESY, AdresyPowrotu, UstawieniaPlatnosci
+from nexus_home.platnosci.model import (
     STATUS_AKTYWNA,
     STATUS_ANULOWANA,
     STATUS_BRAK,
@@ -35,8 +33,8 @@ from nexus.platnosci.model import (
     Kupon,
     Subskrypcja,
 )
-from nexus.platnosci.plany import PLAN_DOMYSLNY, PlanKatalogu, do_kupienia, pozycja_katalogu
-from nexus.platnosci.stany import (
+from nexus_home.platnosci.plany import PLAN_DOMYSLNY, PlanKatalogu, do_kupienia, pozycja_katalogu
+from nexus_home.platnosci.stany import (
     KOMUNIKATY_KUPONU,
     STATUSY_FAKTURY_DO_ZAPLATY,
     odmowa_doladowania_w_grupie,
@@ -83,13 +81,6 @@ def _pozycja_subskrypcji(dane: dict[str, Any]) -> str:
     """Identyfikator pierwszej pozycji subskrypcji (Stripe wymaga go przy zmianie planu)."""
     pozycje = (dane.get("items") or {}).get("data") or []
     return _identyfikator(pozycje[0]) if pozycje else ""
-
-
-async def nazwa_uzytkownika(database: Database) -> str:
-    """Login właściciela instalacji – klucz subskrypcji w bazie."""
-    async with database.session() as session:
-        rekord = await session.get(Setting, USERNAME_KEY)
-    return rekord.value if rekord else DEFAULT_USERNAME
 
 
 async def subskrypcja_uzytkownika(database: Database, uzytkownik: str) -> Subskrypcja:
@@ -155,21 +146,17 @@ async def zmien_rekord_subskrypcji(
 
 
 async def dane_nabywcy(database: Database, uzytkownik: str) -> tuple[str, str] | None:
-    """Adres e-mail i nazwa nabywcy z konta portalu; nazwą jest firma, a bez niej nazwa konta.
+    """Adres e-mail i nazwa nabywcy z konta; nazwą jest firma, a bez niej nazwa konta.
 
-    ``None`` znaczy, że konto nie ma danych nabywcy: właściciel instalacji (``ADMIN_OWNER``,
-    bez rekordu w portalu), klucz niebędący identyfikatorem konta i konto próbne, którego
-    adres jest techniczny i nie odbiera poczty.
+    ``None`` znaczy, że klucz nie wskazuje istniejącego konta Nexus Home.
     """
     try:
         konto = uuid.UUID(uzytkownik)
     except ValueError:
         return None
-    if konto == ADMIN_OWNER:
-        return None
     async with database.session() as session:
         rekord = await session.get(PortalUser, konto)
-    if rekord is None or rekord.email.strip().lower().endswith(f"@{GOSC_DOMENA}"):
+    if rekord is None:
         return None
     return rekord.email.strip(), rekord.company.strip() or rekord.name.strip()
 
@@ -343,7 +330,7 @@ KOMUNIKAT_ZMIANA_GRUPY_WYLACZONA = (
 )
 #: To samo przejście przy włączonej zmianie w aplikacji: prowadzi przez podgląd kosztu.
 KOMUNIKAT_ZMIANA_GRUPY_W_APLIKACJI = (
-    "Zmianę na plan Grupa i z planu Grupa potwierdzasz w module Twój plan, po sprawdzeniu kosztu zmiany."
+    "Zmianę na plan Grupa i z planu Grupa potwierdzasz na ekranie planów konta, po sprawdzeniu kosztu zmiany."
 )
 #: Rozliczenie zmiany planu w Stripe: proporcjonalne pozycje trafiają na najbliższą fakturę
 #: (odnowienie). Faktura od razu (``always_invoice``) dałaby pełny przydział zakresu za samą
@@ -432,7 +419,7 @@ async def probny_wykorzystany(
     except ValueError:
         konto = None
     if konto is not None:
-        from nexus.platnosci import kredyty
+        from nexus_home.platnosci import kredyty
 
         if await kredyty.mial_przydzial(database, konto, "okres-probny"):
             return True
@@ -525,10 +512,10 @@ async def rozpocznij_zakup(
         "metadata": {"uzytkownik": uzytkownik, "plan": pozycja.kod, "okres": okres},
         "subscription_data": {"metadata": {"uzytkownik": uzytkownik, "plan": pozycja.kod, "okres": okres}},
     }
-    # Okres próbny tylko raz na konto i klienta Stripe (NEXUS_PROBNY_JEDEN_RAZ): konto, które
-    # miało już subskrypcję, kupuje od razu okres płatny.
+    # Okres próbny tylko raz na konto i klienta Stripe (NEXUS_HOME_PLATNOSCI_PROBNY_JEDEN_RAZ): konto,
+    # które miało już subskrypcję, kupuje od razu okres płatny.
     probny = pozycja.okres_probny_dni > 0 and not (
-        get_settings().probny_jeden_raz and await probny_wykorzystany(database, rekord, klient)
+        ustawienia.probny_jeden_raz and await probny_wykorzystany(database, rekord, klient)
     )
     if probny:
         # Karta jest podawana od razu, a po okresie próbnym subskrypcja przechodzi w płatną
@@ -786,7 +773,7 @@ async def rozpocznij_doladowanie(
 
     Członkowi opłaconej grupy kasa odmawia: zakres pracy grupy przedłuża założyciel.
     """
-    from nexus.platnosci import kredyty as ksiega
+    from nexus_home.platnosci import kredyty as ksiega
 
     grupowy = await plan_grupy_czlonka(database, uzytkownik)
     if grupowy is not None:

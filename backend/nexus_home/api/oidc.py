@@ -129,6 +129,7 @@ async def konfiguracja(request: Request) -> Response:
                 "locale",
                 "nexus_plan",
                 "nexus_active",
+                "nexus_grupa",
             ],
             "resource_indicators_supported": list(ZASOBY),
         },

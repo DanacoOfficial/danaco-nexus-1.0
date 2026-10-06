@@ -28,8 +28,8 @@ from urllib.parse import urlencode
 
 from sqlalchemy import delete, select
 
-from nexus.db import Database, utcnow
-from nexus.models.grupy import (
+from nexus_home.db import Database, utcnow
+from nexus_home.models.grupy import (
     MIEJSC_DOMYSLNIE,
     ROLA_CZLONEK,
     ROLA_ZALOZYCIEL,
@@ -38,16 +38,17 @@ from nexus.models.grupy import (
     Grupa,
     ZaproszenieGrupy,
 )
-from nexus.models.portal import PortalUser
-from nexus.platnosci.model import STATUSY_UPRAWNIAJACE, Subskrypcja
-from nexus.platnosci.plany import pozycja_katalogu
+from nexus_home.models.konta import PortalUser
+from nexus_home.platnosci.konfiguracja import EKRAN_PLANOW
+from nexus_home.platnosci.model import STATUSY_UPRAWNIAJACE, Subskrypcja
+from nexus_home.platnosci.plany import pozycja_katalogu
 
 #: Plan, który w ogóle pozwala założyć grupę.
 PLAN_GRUPY = "zespol"
 
-#: Adres w aplikacji, pod którym zaproszony przyjmuje zaproszenie: moduł Płatności, sekcja Grupa.
-ADRES_PRZYJECIA = "/m/platnosci"
-#: Parametr odsyłacza z tokenem zaproszenia; ten sam czyta interfejs (`platnosci/Grupa.tsx`).
+#: Adres na stronie Nexus Home, pod którym zaproszony przyjmuje zaproszenie: ekran planów konta.
+ADRES_PRZYJECIA = EKRAN_PLANOW
+#: Parametr odsyłacza z tokenem zaproszenia; ten sam czyta ekran planów konta.
 PARAMETR_ZAPROSZENIA = "zaproszenie"
 
 
@@ -99,12 +100,11 @@ def odsylacz_zaproszenia(token: str, adres_bazowy: str = "") -> str:
     """Odsyłacz, którym zaproszony przyjmuje zaproszenie — jedyne miejsce, w którym powstaje.
 
     Bez ``adres_bazowy`` zwraca ścieżkę w tej witrynie (interfejs dokleja do niej swój adres),
-    z nim adres pełny, np. do wiadomości e-mail: ``odsylacz_zaproszenia(token, settings.public_url)``.
+    z nim adres pełny: ``odsylacz_zaproszenia(token, settings.public_url)``.
 
     Token stoi we fragmencie (``#zaproszenie=…``), nie w zapytaniu: przeglądarka nie wysyła
     fragmentu do serwera, więc token nie trafia do dziennika dostępu bramy ani do nagłówka
-    Referer. Interfejs czyta go z fragmentu i przyjmuje zaproszenie żądaniem POST; stare
-    odsyłacze z ``?zaproszenie=`` obsługuje nadal przez okres ważności zaproszeń.
+    Referer. Ekran planów czyta go z fragmentu i przyjmuje zaproszenie żądaniem POST.
     """
     fragment = urlencode({PARAMETR_ZAPROSZENIA: token})
     return f"{adres_bazowy.rstrip('/')}{ADRES_PRZYJECIA}#{fragment}"
@@ -208,26 +208,6 @@ async def plan_grupy_czlonka(database: Database, uzytkownik: uuid.UUID | str) ->
     )
 
 
-async def konta_wspolnego_limitu_zadan(database: Database, uzytkownik: uuid.UUID) -> list[uuid.UUID]:
-    """Konta, których trwające zadania liczą się razem do limitu „zadania naraz”.
-
-    Plan Grupa obiecuje zadania naraz dla całej grupy („kilka osób pracuje jednocześnie”),
-    więc w opłaconej grupie liczą się przebiegi wszystkich członków i założyciela. Poza grupą
-    i w grupie bez opłaconego planu (każdy ma wtedy limit własnego planu) — samo konto.
-    """
-    grupa = await grupa_uzytkownika(database, uzytkownik)
-    if grupa is None or await oplacony_plan_grupy(database, grupa.zalozyciel_id) is None:
-        return [uzytkownik]
-    async with database.session() as session:
-        return list(
-            (
-                await session.scalars(
-                    select(CzlonekGrupy.uzytkownik_id).where(CzlonekGrupy.grupa_id == grupa.id)
-                )
-            ).all()
-        )
-
-
 async def grupa_uzytkownika(database: Database, uzytkownik: uuid.UUID) -> Grupa | None:
     """Grupa, do której należy konto (jako założyciel albo członek)."""
     wpis = await czlonkostwo(database, uzytkownik)
@@ -268,13 +248,7 @@ async def zaloz(database: Database, zalozyciel: uuid.UUID, nazwa: str = "") -> G
     async with database.session() as session:
         konto = await session.get(PortalUser, zalozyciel)
     if konto is None:
-        # Konto administratora instalacji nie jest kontem klienta: nie ma planu, nie ma
-        # subskrypcji i nie ma czego rozliczać. Grupę zakłada się z konta założonego
-        # w portalu — to ono kupuje plan i to z jego puli schodzi praca grupy.
-        raise BladGrupy(
-            "Grupę zakłada się z konta klienta założonego w portalu, na planie Grupa. "
-            "To konto nie jest kontem klienta."
-        )
+        raise BladGrupy("Nie znaleziono konta.")
     # Plan Grupa rozstrzyga opłacona subskrypcja (zakup w kasie albo zmiana planu w aplikacji);
     # ``PortalUser.plan`` zostaje dla kont, którym plan nadano ręcznie — webhook go nie ustawia.
     na_planie_grupy = (konto.plan or "").strip().lower() == PLAN_GRUPY

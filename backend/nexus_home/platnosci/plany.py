@@ -1,20 +1,16 @@
 """Katalog planów sprzedażowych: jedyne miejsce, w którym opisany jest plan.
 
-Katalog rozstrzyga nazwy, opisy, zakres, przydział kredytów i limity; interfejs bierze
-to wszystko z ``GET /api/platnosci/cennik`` i niczego o planach nie dopisuje od siebie.
-Kwoty dopisuje środowisko (``NEXUS_PLATNOSCI_KWOTY``), bo ceny podawane są przy starcie
+Katalog rozstrzyga nazwy, opisy, zakres, przydział kredytów i limity; strona Nexus Home bierze
+to wszystko z ``GET /api/konto/platnosci/cennik`` i niczego o planach nie dopisuje od siebie.
+Kwoty dopisuje środowisko (``NEXUS_HOME_PLATNOSCI_KWOTY``), bo ceny podawane są przy starcie
 sprzedaży. Plan jest do kupienia dopiero wtedy, gdy sprzedaż jest włączona i plan ma
 kwotę oraz identyfikator ceny Stripe – do tego czasu interfejs pokazuje go jako „Wkrótce”.
 
-Serwer egzekwuje przydział kredytów (``kredyty_okresowo``, ``nexus/platnosci/kredyty.py``),
-liczbę zadań naraz (``zadania_rownolegle``, ``nexus/api/conversations.py``) i przestrzeń
-konta (``przestrzen_mb``: ``nexus/api/files.py``, ``nexus/api/modules/cloud.py``, limit
-konta Nextcloud w ``nexus/chmura_konta.py``). ``synchronizacja`` rozstrzyga, czy powstaje
-konto Nextcloud (``nexus/chmura_konta.py``), a ``konta`` jest liczbą miejsc grupy tylko
-do czasu, gdy subskrypcja poda opłacone miejsca (``nexus/platnosci/grupy.py``). Nigdzie
-nie są sprawdzane ``automatyzacje``, ``wersjonowanie`` ani ``skrzynki_poczty``. Cennik
-podaje kredyty, przestrzeń, skrzynki, wersje, synchronizację i ``limity``. Stan wpięć:
-``docs/platnosci/README.md`` rozdz. 9.
+Plan wybiera się dla całego konta. Nexus Home prowadzi przydział kredytów (``kredyty_okresowo``,
+``nexus_home/platnosci/kredyty.py``) i liczbę miejsc grupy (``konta`` tylko do czasu, gdy
+subskrypcja poda opłacone miejsca, ``nexus_home/platnosci/grupy.py``). Pozostałe limity
+(zadania naraz, przestrzeń, skrzynki, wersje, synchronizacja, automatyzacje) egzekwują aplikacje:
+dostają plan w oświadczeniach tokenu i limity z ``GET /api/konto/platnosci/subskrypcja``.
 """
 
 from __future__ import annotations
@@ -23,10 +19,9 @@ from dataclasses import dataclass
 
 from sqlalchemy import select
 
-from nexus.config import get_settings
-from nexus.db import Database, utcnow
-from nexus.platnosci.konfiguracja import OKRESY, UstawieniaPlatnosci
-from nexus.platnosci.model import Plan
+from nexus_home.db import Database, utcnow
+from nexus_home.platnosci.konfiguracja import UstawieniaPlatnosci
+from nexus_home.platnosci.model import Plan
 
 PLAN_DOMYSLNY = "osobisty"
 
@@ -197,15 +192,12 @@ def pozycja_katalogu(kod: str) -> PlanKatalogu | None:
 
 
 def limity_pozycji(pozycja: PlanKatalogu) -> dict[str, int]:
-    """Limity planu wraz z rozmiarem pliku wziętym z ustawień instalacji.
+    """Limity planu zapisywane w bazie i podawane aplikacjom.
 
-    ``plik_mb`` nie jest cechą planu, tylko ustawieniem serwera
-    (``NEXUS_UPLOAD_LIMIT_MB``, ``nexus/api/files.py``) wspólnym dla wszystkich planów.
-    Przepisany do każdej pozycji katalogu rozjeżdżał się z tym, co serwer naprawdę
-    przyjmuje. To co innego niż przestrzeń konta, która jest cechą planu
-    (``przestrzen_mb``) i rośnie wraz z nim.
+    Rozmiar jednego pliku nie jest cechą planu, tylko ustawieniem serwera aplikacji wspólnym
+    dla wszystkich planów, więc go tu nie ma.
     """
-    return {**pozycja.limity, "plik_mb": get_settings().upload_limit_mb}
+    return dict(pozycja.limity)
 
 
 async def synchronizuj_plany(database: Database, ustawienia: UstawieniaPlatnosci) -> None:
@@ -243,21 +235,3 @@ def do_kupienia(pozycja: PlanKatalogu, okres: str, ustawienia: UstawieniaPlatnos
         return False
     return kwota_gr > 0 and bool(ustawienia.cena_stripe(pozycja.kod, okres))
 
-
-def wyzszy_plan_w_sprzedazy(zadania_rownolegle: int, ustawienia: UstawieniaPlatnosci) -> bool:
-    """Czy da się teraz kupić plan z większą liczbą zadań naraz niż `zadania_rownolegle`.
-
-    Komunikat o limicie zadań odsyła do wyższego planu tylko wtedy, gdy taki plan naprawdę
-    jest w sprzedaży: plan Pro i Grupa mają ten sam limit, więc z nich nie ma dokąd
-    przechodzić, a przed startem sprzedaży (brak kwot i cen Stripe) nie ma go nikt.
-    """
-    kwoty = ustawienia.kwoty_groszy
-    for pozycja in KATALOG:
-        if int(pozycja.limity.get("zadania_rownolegle", 1)) <= zadania_rownolegle:
-            continue
-        if any(
-            do_kupienia(pozycja, okres, ustawienia, kwoty.get(f"{pozycja.kod}:{okres}", 0))
-            for okres in OKRESY
-        ):
-            return True
-    return False

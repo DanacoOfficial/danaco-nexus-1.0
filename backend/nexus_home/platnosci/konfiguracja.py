@@ -1,6 +1,6 @@
 """Konfiguracja sprzedaży: klucze Stripe, identyfikatory cen i kwoty planów.
 
-Wszystkie sekrety pochodzą ze zmiennych środowiskowych ``NEXUS_PLATNOSCI_*`` albo
+Wszystkie sekrety pochodzą ze zmiennych środowiskowych ``NEXUS_HOME_PLATNOSCI_*`` albo
 z plików wskazanych tymi zmiennymi. W repozytorium nie ma żadnego klucza, sekretu
 webhooka ani identyfikatora ceny – cennik wiąże kod planu z ceną Stripe dopiero
 w środowisku uruchomieniowym.
@@ -13,7 +13,7 @@ Klucz tajny konta
 (``sk_…``) i sekret podpisu webhooka (``whsec_…``) podaje się wprost albo w pliku
 o uprawnieniach 600, wskazanym zmienną ``*_PLIK``; plik ma pierwszeństwo. Pusta
 ``WERSJA_API`` oznacza wersję API przypisaną do konta Stripe, a ``ADRES_POWROTU``
-zastępuje ``NEXUS_PUBLIC_URL`` w adresach, na które Stripe odsyła po zakupie.
+zastępuje ``NEXUS_HOME_PUBLIC_URL`` w adresach, na które Stripe odsyła po zakupie.
 """
 
 from __future__ import annotations
@@ -36,6 +36,8 @@ RODZAJ_MIEJSC = "miejsca"
 #: pozycje z ostrzeżeniem, więc stary wpis w środowisku nie wystawi już żadnej ceny.
 RODZAJ_WYCOFANYCH_PAKIETOW = "pakiet"
 API_URL = "https://api.stripe.com/v1"
+#: Ekran planów konta na stronie Nexus Home: powrót z kasy i portalu Stripe, przyjęcie zaproszenia do grupy.
+EKRAN_PLANOW = "/konto/plany"
 
 
 def _wczytaj_sekret(wartosc: str, plik: Path | None) -> str:
@@ -69,7 +71,7 @@ def _mapa(zapis: str) -> dict[str, str]:
         if rodzaj == RODZAJ_WYCOFANYCH_PAKIETOW:
             logger.warning(
                 "Pominięto pozycję cennika %r: pakiety kredytów wycofane 28.09.2026, dostęp przedłuża "
-                "się kwotami z cennika. Usuń ją z NEXUS_PLATNOSCI_CENY i NEXUS_PLATNOSCI_KWOTY.",
+                "się kwotami z cennika. Usuń ją z NEXUS_HOME_PLATNOSCI_CENY i NEXUS_HOME_PLATNOSCI_KWOTY.",
                 klucz,
             )
             continue
@@ -81,9 +83,9 @@ def _mapa(zapis: str) -> dict[str, str]:
 
 
 class UstawieniaPlatnosci(BaseSettings):
-    """Ustawienia modułu płatności (zmienne ``NEXUS_PLATNOSCI_*``)."""
+    """Ustawienia modułu płatności (zmienne ``NEXUS_HOME_PLATNOSCI_*``)."""
 
-    model_config = SettingsConfigDict(env_prefix="NEXUS_PLATNOSCI_", extra="ignore")
+    model_config = SettingsConfigDict(env_prefix="NEXUS_HOME_PLATNOSCI_", extra="ignore")
 
     stripe_klucz: str = ""
     stripe_klucz_plik: Path | None = None
@@ -100,13 +102,20 @@ class UstawieniaPlatnosci(BaseSettings):
     # wyłączona — sposób rozliczenia zmiany czeka na decyzję właściciela, a do tego czasu kasa
     # odpowiada na takie przejście jak dotąd (409 z prośbą o kontakt).
     zmiana_grupy: bool = False
+    # Okres próbny z kartą (S26). ``probny_uzupelnienie``: faktura otwierająca okres próbny uzupełnia
+    # saldo do zakresu próbnego (saldo := max(saldo, zakres)), raz na konto — także po wykorzystanym
+    # starcie konta; ``probny_zakres_kredyty`` 0 = zakres z katalogu planów (``probny_kredyty``).
+    # ``probny_jeden_raz``: kasa bez okresu próbnego, gdy konto albo klient Stripe miał już subskrypcję.
+    probny_uzupelnienie: bool = False
+    probny_zakres_kredyty: int = 0
+    probny_jeden_raz: bool = False
 
     @field_validator("stripe_klucz_plik", "webhook_sekret_plik", mode="before")
     @classmethod
     def _pusta_sciezka_to_brak(cls, wartosc: object) -> object:
         """Pusta zmienna znaczy „nie ma pliku”, a nie „plik o pustej nazwie”.
 
-        Tak wyłącza się sprzedaż w środowisku próbnym: `NEXUS_PLATNOSCI_STRIPE_KLUCZ_PLIK=`
+        Tak wyłącza się sprzedaż w środowisku próbnym: `NEXUS_HOME_PLATNOSCI_STRIPE_KLUCZ_PLIK=`
         w pliku etapu ma przykryć wartość z `.env`. Bez tego powstawała ścieżka `Path("")`,
         odczyt kończył się błędem i ostrzeżeniem w dzienniku przy każdym pytaniu o cennik.
         """
@@ -190,9 +199,9 @@ class AdresyPowrotu:
 
 
 def adresy_powrotu(ustawienia: UstawieniaPlatnosci, adres_publiczny: str) -> AdresyPowrotu:
-    """Buduje adresy powrotu z adresu publicznego Nexusa (albo z ustawień modułu)."""
+    """Buduje adresy powrotu z adresu publicznego Nexus Home (albo z ustawień modułu)."""
     baza = (ustawienia.adres_powrotu or adres_publiczny or "").rstrip("/")
-    ekran = f"{baza}/m/platnosci"
+    ekran = f"{baza}{EKRAN_PLANOW}"
     return AdresyPowrotu(
         sukces=f"{ekran}?zakup=udany&sesja={{CHECKOUT_SESSION_ID}}",
         anulowanie=f"{ekran}?zakup=anulowany",

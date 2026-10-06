@@ -2,14 +2,14 @@
 
 Opłacona faktura subskrypcji daje przydział okresu („odnowienie”), opłacona sesja doładowania —
 przydział „zakup”. Gdy zdarzenie Stripe się nie przetworzyło (błąd, restart, zdarzenie z ceną
-Nexusa bez konta), klient zapłacił i nie ma dostępu, a nikt o tym nie wie. Sprawdzenie idzie po
+Nexusa bez konta Nexus Home), klient zapłacił i nie ma dostępu, a nikt o tym nie wie. Sprawdzenie idzie po
 dzienniku zdarzeń (``platnosci_zdarzenia`` — ładunek Stripe) i księdze (``klucz_stripe`` = obiekt
 Stripe przydziału): płatność starsza niż ``PROG`` bez wpisu w księdze to przypadek alarmu.
 
 Nie liczy się faktura na 0 zł otwierająca okres próbny (nie ma pieniędzy; zakres próbny bywa
 słusznie pominięty przy wcześniejszym przydziale startowym) ani obce zdarzenia wspólnego konta
-Stripe. Kanał powiadomień jest wspólny z monitorowaniem serwera: kontrola ``doctor --cykliczny``
-(``nexus.kontrole.platnosci``) kończy się błędem, a jednostka kontroli wysyła wiadomość.
+Stripe. Sprawdzenie uruchamia ``nexus-home-cli platnosci kontrola``: przypadek alarmu albo zdarzenia
+dziennika wymagające uwagi kończą je kodem 1, który monitorowanie serwera zamienia na wiadomość.
 """
 
 from __future__ import annotations
@@ -20,9 +20,9 @@ from typing import Any
 
 from sqlalchemy import select
 
-from nexus.db import Database, utcnow
-from nexus.platnosci import kredyty
-from nexus.platnosci.model import ZdarzenieStripe
+from nexus_home.db import Database, utcnow
+from nexus_home.platnosci import kredyty
+from nexus_home.platnosci.model import ZdarzenieStripe
 
 #: Po tylu minutach od zapłaty brak przydziału jest alarmem (przetworzenie trwa sekundy,
 #: a ponawianie zdarzeń — kilka minut).
@@ -49,7 +49,7 @@ def _czas(wartosc: Any) -> datetime | None:
 
 def _platnosc(typ: str, obiekt: dict[str, Any], otrzymane: datetime) -> tuple[str, datetime] | None:
     """Rodzaj płatności wymagającej przydziału i chwila zapłaty; ``None`` — zdarzenie bez pieniędzy."""
-    from nexus.platnosci.zdarzenia import _kwota_faktury, _subskrypcja_faktury
+    from nexus_home.platnosci.zdarzenia import _kwota_faktury, _subskrypcja_faktury
 
     if typ == "invoice.paid":
         if str(obiekt.get("status") or "") != "paid" or not _subskrypcja_faktury(obiekt):
@@ -74,7 +74,7 @@ async def platnosci_bez_przydzialu(
     database: Database, teraz: datetime | None = None
 ) -> list[PlatnoscBezPrzydzialu]:
     """Płatności z ostatnich ``OKNO`` starsze niż ``PROG`` bez przydziału w księdze kredytów."""
-    from nexus.platnosci.zdarzenia import POMINIETE_OBCE, STAN_POMINIETE
+    from nexus_home.platnosci.zdarzenia import POMINIETE_OBCE, STAN_POMINIETE
 
     teraz = teraz or utcnow()
     async with database.session() as session:

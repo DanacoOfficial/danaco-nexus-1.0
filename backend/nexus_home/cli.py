@@ -1,7 +1,7 @@
-"""Polecenia administracyjne Nexus Home: ``schemat``, ``oidc-klucze`` i ``przenies-konta``.
+"""Polecenia administracyjne Nexus Home: ``schemat``, ``oidc-klucze``, ``przenies-konta`` i ``platnosci``.
 
-Wyjście podaje wyłącznie identyfikatory kluczy (``kid``) i liczby wierszy — nigdy treści kluczy
-ani danych kont.
+Wyjście podaje wyłącznie identyfikatory kluczy (``kid``), identyfikatory obiektów Stripe i liczby
+wierszy — nigdy treści kluczy ani danych kont.
 """
 
 from __future__ import annotations
@@ -15,9 +15,13 @@ from pathlib import Path
 from nexus_home.config import get_settings
 from nexus_home.db import Database
 from nexus_home.oidc.klucze import magazyn
+from nexus_home.platnosci.alarm_przydzialu import platnosci_bez_przydzialu
+from nexus_home.platnosci.zdarzenia import ponow_zdarzenia, stan_dziennika
 from nexus_home.przeniesienie_kont import BladPrzeniesienia, opis_wyniku, przenies_konta
 
 ZMIENNA_ZRODLA = "NEXUS_HOME_ZRODLO_DATABASE_URL"
+#: Tyle płatności bez przydziału wypisuje kontrola; resztę podaje liczbą.
+POKAZ_PRZYPADKOW = 5
 
 
 def _klucze_oidc(dzialanie: str, zrodlo: Path | None) -> str:
@@ -56,6 +60,33 @@ async def _przenies_konta(adres_zrodla: str, proba: bool) -> str:
         await cel.close()
 
 
+async def _platnosci(dzialanie: str) -> tuple[str, int]:
+    """``ponow`` przetwarza zdarzenia Stripe z błędem i osierocone; ``kontrola`` zgłasza kodem 1
+    zdarzenia wymagające uwagi i płatności bez przydziału kredytów starsze niż godzina."""
+    database = Database(get_settings().database_url)
+    try:
+        await database.create_schema()
+        if dzialanie == "ponow":
+            wynik = await ponow_zdarzenia(database)
+            return f"Ponowione zdarzenia Stripe: {wynik['przetworzone']}, z błędem: {wynik['bledy']}.", 0
+        dziennik = await stan_dziennika(database)
+        braki = await platnosci_bez_przydzialu(database)
+    finally:
+        await database.close()
+    wiersze = [
+        f"Zdarzenia Stripe: z błędem {dziennik['blad']}, porzucone {dziennik['porzucone']}, "
+        f"osierocone {dziennik['osierocone']}.",
+        f"Płatności bez przydziału kredytów: {len(braki)}.",
+    ]
+    wiersze += [
+        f"  {brak.rodzaj} {brak.obiekt} (zdarzenie {brak.zdarzenie}, {brak.minut} min)"
+        for brak in braki[:POKAZ_PRZYPADKOW]
+    ]
+    if len(braki) > POKAZ_PRZYPADKOW:
+        wiersze.append(f"  i {len(braki) - POKAZ_PRZYPADKOW} innych — sprawdź platnosci_zdarzenia.")
+    return "\n".join(wiersze), 1 if braki or any(dziennik.values()) else 0
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="nexus-home-cli", description="Administracja Nexus Home")
     polecenia = parser.add_subparsers(dest="command", required=True)
@@ -71,12 +102,21 @@ def main(argv: list[str] | None = None) -> int:
     )
     konta.add_argument("--z", dest="zrodlo", default="", help="Adres SQLAlchemy bazy Nexusa")
     konta.add_argument("--proba", action="store_true", help="Policz i wycofaj zapis")
+    platnosci = polecenia.add_parser(
+        "platnosci",
+        help="Zdarzenia Stripe: ponow (z błędem i osierocone), kontrola (kod 1, gdy coś wymaga uwagi)",
+    )
+    platnosci.add_argument("dzialanie", choices=("ponow", "kontrola"))
     argumenty = parser.parse_args(argv)
 
     if argumenty.command == "schemat":
         print(asyncio.run(_schemat()))
     elif argumenty.command == "oidc-klucze":
         print(_klucze_oidc(argumenty.dzialanie, argumenty.zrodlo))
+    elif argumenty.command == "platnosci":
+        opis, kod = asyncio.run(_platnosci(argumenty.dzialanie))
+        print(opis)
+        return kod
     else:
         adres = argumenty.zrodlo or os.environ.get(ZMIENNA_ZRODLA, "")
         if not adres:

@@ -1,47 +1,41 @@
-"""Moduł Płatności: cennik, zakup planu przez Stripe Checkout, portal rozliczeniowy,
-faktury, kupony rabatowe i webhook Stripe.
+"""Plany i płatności konta: cennik, zakup planu przez Stripe Checkout, portal rozliczeniowy,
+faktury, kupony rabatowe, kredyty i webhook Stripe.
 
-Punkty zmieniające stan działają pod ochroną sesji i nagłówka aplikacji (CSRF).
-Wyjątkiem jest ``POST /api/platnosci/webhook`` – wywołuje go Stripe, więc nie ma
+Punkty zmieniające stan działają pod ochroną sesji konta i nagłówka aplikacji (CSRF).
+Wyjątkiem jest ``POST /api/konto/platnosci/webhook`` – wywołuje go Stripe, więc nie ma
 tam sesji; jego jedynym uwierzytelnieniem jest podpis treści żądania, bez którego
-odpowiedź to 400. Publiczny jest wyłącznie ``GET /api/platnosci/cennik``: katalog
-planów i kwoty, czyli treść przeznaczona do publikacji w portalu.
+odpowiedź to 400. Publiczny jest wyłącznie ``GET /api/konto/platnosci/cennik``: katalog
+planów i kwoty, czyli treść przeznaczona do publikacji na stronie.
 """
 
 from __future__ import annotations
 
-import logging
 import uuid
-from collections.abc import AsyncIterator
-from contextlib import asynccontextmanager
 from typing import Any
 
-from fastapi import APIRouter, BackgroundTasks, Depends, FastAPI, Header, HTTPException, Request, status
+from fastapi import APIRouter, Depends, Header, HTTPException, Request, status
 from pydantic import BaseModel, Field
 from sqlalchemy import func, select
 
-from nexus.api.auth import require_session
-from nexus.chmura_konta import uzgodnij_limit_po_zmianie_planu
-from nexus.config import get_settings
-from nexus.db import Database, UserSession
-from nexus.models.portal import PortalUser
-from nexus.platnosci import grupy, kredyty, powiadomienia
-from nexus.platnosci.grupy import PlanGrupyCzlonka, konto_rozliczeniowe, plan_grupy_czlonka
-from nexus.platnosci.klient import BladStripe, KlientHttpStripe, KlientStripe
-from nexus.platnosci.konfiguracja import (
+from nexus_home.db import Database
+from nexus_home.konta import wymagaj_konta
+from nexus_home.models.konta import PortalUser
+from nexus_home.platnosci import grupy, kredyty
+from nexus_home.platnosci.grupy import PlanGrupyCzlonka, konto_rozliczeniowe, plan_grupy_czlonka
+from nexus_home.platnosci.klient import BladStripe, KlientHttpStripe, KlientStripe
+from nexus_home.platnosci.konfiguracja import (
     OKRESY,
     UstawieniaPlatnosci,
     adresy_powrotu,
     ustawienia_platnosci,
 )
-from nexus.platnosci.model import STATUS_PROBNA, Faktura, Plan, Subskrypcja
-from nexus.platnosci.plany import KATALOG_WG_KODU, PlanKatalogu, do_kupienia, synchronizuj_plany
-from nexus.platnosci.podpis import BladPodpisu, odczytaj_zdarzenie
-from nexus.platnosci.stany import KOMUNIKAT_SPRZEDAZ_WYLACZONA, stan_czlonka_grupy, stan_sprzedazy
-from nexus.platnosci.uprawnienia import limit_stron, limity_planu, limity_uzytkownika, opis_przestrzeni
-from nexus.platnosci.uslugi import (
+from nexus_home.platnosci.model import STATUS_PROBNA, Faktura, Plan, Subskrypcja
+from nexus_home.platnosci.plany import KATALOG_WG_KODU, PlanKatalogu, do_kupienia
+from nexus_home.platnosci.podpis import BladPodpisu, odczytaj_zdarzenie
+from nexus_home.platnosci.stany import KOMUNIKAT_SPRZEDAZ_WYLACZONA, stan_czlonka_grupy, stan_sprzedazy
+from nexus_home.platnosci.uprawnienia import limity_planu, limity_uzytkownika, opis_przestrzeni
+from nexus_home.platnosci.uslugi import (
     MIEJSC_MIN,
-    ZgodyKasy,
     faktura_do_zaplaty,
     faktury_uzytkownika,
     ma_platna_subskrypcje,
@@ -57,34 +51,20 @@ from nexus.platnosci.uslugi import (
     zmien_plan_z_grupa,
     zsynchronizuj_po_powrocie,
 )
-from nexus.platnosci.zdarzenia import przyjmij_zdarzenie, wlasciciel_zdarzenia
-from nexus.portal import zgody
-from nexus.portal.ustawienia import portal_settings
+from nexus_home.platnosci.zdarzenia import przyjmij_zdarzenie
 
-
-@asynccontextmanager
-async def lifespan(app: FastAPI) -> AsyncIterator[None]:
-    """Przy starcie zapisuje katalog planów w bazie (nazwy, opisy, limity, kwoty)."""
-    await synchronizuj_plany(app.state.database, ustawienia_platnosci())
-    yield
-
-
-router = APIRouter(prefix="/api/platnosci", tags=["platnosci"], lifespan=lifespan)
+router = APIRouter(prefix="/api/konto/platnosci", tags=["platnosci"])
 
 # Zdarzenie Stripe mieści się w dziesiątkach kilobajtów; megabajt to zapas, nie próg pracy.
 MAX_WEBHOOK_BAJTOW = 1024 * 1024
 
 
 class ZakupBody(BaseModel):
-    """Żądanie zakupu: kod planu, okres rozliczeniowy, opcjonalny kupon i pola przed kasą."""
+    """Żądanie zakupu: kod planu, okres rozliczeniowy i opcjonalny kupon."""
 
     plan: str = Field(min_length=1, max_length=30)
     okres: str = Field(max_length=10)
     kupon: str = Field("", max_length=64)
-    # Pola przed kasą (S29), wymagane przy włączonym NEXUS_PORTAL_ZGODA_REGULAMINU: akceptacja
-    # regulaminu i żądanie rozpoczęcia usługi przed upływem terminu odstąpienia.
-    akceptacja_regulaminu: bool = False
-    natychmiastowe_wykonanie: bool = False
 
 
 class KuponBody(BaseModel):
@@ -133,14 +113,9 @@ async def _wywolaj(request: Request, operacja: Any) -> Any:
             await klient.zamknij()
 
 
-def klucz_konta(sesja: UserSession) -> str:
-    """Klucz subskrypcji: konto zalogowanego użytkownika, nie instalacja.
-
-    Wcześniej subskrypcja była jedna na instalację (login właściciela), więc zakup
-    jednego użytkownika obejmowałby wszystkich. Kluczem jest identyfikator konta —
-    ten sam, po którym rozdzielone są rozmowy, pliki i kredyty.
-    """
-    return str(sesja.owner_id)
+def klucz_konta(konto: PortalUser) -> str:
+    """Klucz subskrypcji: identyfikator konta — ten sam, po którym rozdzielone są kredyty i grupy."""
+    return str(konto.id)
 
 
 def _wymagaj_sprzedazy(ustawienia: UstawieniaPlatnosci) -> None:
@@ -209,10 +184,10 @@ async def _subskrypcja_json(
         "anuluj_na_koniec": subskrypcja.anuluj_na_koniec,
         "ma_konto_stripe": bool(subskrypcja.stripe_customer_id),
         "ma_platny_plan": ma_platna_subskrypcje(subskrypcja),
-        # Okres próbny już wykorzystany (NEXUS_PROBNY_JEDEN_RAZ): ekran planów mówi o tym zamiast
-        # obiecywać dni bez opłaty. Tu tylko dane lokalne — Stripe pyta się przy zakupie.
+        # Okres próbny już wykorzystany (NEXUS_HOME_PLATNOSCI_PROBNY_JEDEN_RAZ): ekran planów mówi
+        # o tym zamiast obiecywać dni bez opłaty. Tu tylko dane lokalne — Stripe pyta się przy zakupie.
         "probny_wykorzystany": bool(
-            get_settings().probny_jeden_raz and await probny_wykorzystany(database, subskrypcja)
+            ustawienia.probny_jeden_raz and await probny_wykorzystany(database, subskrypcja)
         ),
         "limity": limity.mapa(),
     }
@@ -235,10 +210,9 @@ def _faktura_json(faktura: Faktura) -> dict[str, Any]:
 def _probny_json(pozycja: PlanKatalogu) -> dict[str, int]:
     """Zakres okresu próbnego wzięty stamtąd, skąd bierze go egzekwowanie.
 
-    Cennik obiecuje pełny zakres planu, a przez pierwsze dni serwer stosuje węższy
+    Cennik obiecuje pełny zakres planu, a przez pierwsze dni obowiązuje węższy
     (`limity_planu` ze statusem próbnym). Gdyby cennik przepisywał te liczby z katalogu
-    po swojemu, rozjechałby się z tym, co naprawdę dopuszcza `api/files.py` — a użytkownik
-    poznałby różnicę dopiero odpowiedzią 413.
+    po swojemu, rozjechałby się z limitami, które aplikacje dostają z subskrypcji.
     """
     if pozycja.okres_probny_dni <= 0:
         return dict.fromkeys(
@@ -258,7 +232,7 @@ def _probny_json(pozycja: PlanKatalogu) -> dict[str, int]:
 async def _cennik_json(request: Request) -> dict[str, Any]:
     """Cennik rozstrzygnięty przez serwer: plany, kwoty w groszach i możliwość zakupu.
 
-    Jedna definicja obsługuje moduł Płatności i publiczny cennik portalu, więc obie
+    Jedna definicja obsługuje ekran planów konta i publiczny cennik strony, więc obie
     powierzchnie pokazują te same nazwy, zakresy i kwoty.
     """
     ustawienia = ustawienia_platnosci()
@@ -289,8 +263,6 @@ async def _cennik_json(request: Request) -> dict[str, Any]:
                 "skrzynki_poczty": pozycja.skrzynki_poczty,
                 "wersjonowanie": pozycja.wersjonowanie,
                 "synchronizacja": pozycja.synchronizacja,
-                # Ile stron wolno mieć opublikowanych naraz (NEXUS_STRONY_LIMITY); -1 — bez limitu.
-                "strony": limit_stron(pozycja.kod, False),
                 "probny": _probny_json(pozycja),
                 "limity": rekord.limity,
                 "cena_miesiac_gr": rekord.cena_miesiac_gr,
@@ -333,7 +305,7 @@ async def _start_dostepny(database: Database, konto: uuid.UUID) -> bool:
     """Czy konto nie dostało jeszcze żadnego przydziału — start przyjdzie z pierwszym zadaniem.
 
     Przydział startowy dopisuje ``kredyty.sprawdz_przed_zleceniem`` dopiero przy pierwszym
-    zleceniu, więc świeże konto ma saldo 0. Bez tego rozróżnienia nowy użytkownik widział
+    zleceniu w aplikacji, więc świeże konto ma saldo 0. Bez tego rozróżnienia nowy użytkownik widział
     „Dostęp w tym okresie się wyczerpał”, zanim zlecił cokolwiek.
     """
     async with database.session() as session:
@@ -350,7 +322,7 @@ async def _start_dostepny(database: Database, konto: uuid.UUID) -> bool:
 
 
 @router.get("/kredyty")
-async def kredyty_konta(request: Request, sesja: UserSession = Depends(require_session)) -> dict[str, Any]:
+async def kredyty_konta(request: Request, konto: PortalUser = Depends(wymagaj_konta)) -> dict[str, Any]:
     """Stan wykorzystania dostępu — paskiem, bez liczb.
 
     Kredyt jest jednostką rozliczeniową między nami a dostawcą modelu, nie towarem dla
@@ -363,18 +335,18 @@ async def kredyty_konta(request: Request, sesja: UserSession = Depends(require_s
     database: Database = request.app.state.database
     # W grupie pasek pokazuje wspólną pulę: to z niej schodzi praca każdego członka,
     # więc pokazywanie mu własnego, nietykanego konta byłoby wprowadzaniem w błąd.
-    konto = await konto_rozliczeniowe(database, sesja.owner_id)
-    biezace = await kredyty.stan(database, konto)
+    rozliczeniowe = await konto_rozliczeniowe(database, konto.id)
+    biezace = await kredyty.stan(database, rozliczeniowe)
     udzial = kredyty.udzial_zuzycia(biezace)
     wyczerpane = biezace.saldo < kredyty.PROG_ZLECENIA
     # Konto bez żadnego przydziału dostanie start przy pierwszym zadaniu — nie jest „wyczerpane”.
-    start_dostepny = wyczerpane and await _start_dostepny(database, konto)
+    start_dostepny = wyczerpane and await _start_dostepny(database, rozliczeniowe)
     if start_dostepny:
         udzial, wyczerpane = 0.0, False
     stan = "wyczerpany" if wyczerpane else "konczy_sie" if udzial >= PROG_OSTRZEZENIA else "w_porzadku"
     historia = [
         {"powod": wpis["powod"], "opis": wpis["opis"], "kiedy": wpis["kiedy"]}
-        for wpis in await kredyty.historia(database, konto, 30)
+        for wpis in await kredyty.historia(database, rozliczeniowe, 30)
     ]
     return {
         "zuzycie": round(udzial, 4),
@@ -386,14 +358,7 @@ async def kredyty_konta(request: Request, sesja: UserSession = Depends(require_s
         "historia": historia,
         # Członek opłaconej grupy: pasek pokazuje wspólny zakres, a przedłuża go założyciel,
         # więc interfejs nie proponuje członkowi ani przedłużenia, ani zmiany planu.
-        "grupa": _plan_grupy_json(await plan_grupy_czlonka(database, sesja.owner_id)),
-        # Pola zgodności dla okien, które nie zdążyły się jeszcze zaktualizować.
-        # Aplikacja jest instalowana jako PWA i potrafi chodzić na wersji sprzed
-        # wydania; bez tych pól stary kod sięga po `saldo`, nie znajduje go i gasi
-        # cały ekran. Do usunięcia, gdy wszystkie okna będą po aktualizacji.
-        "saldo": biezace.saldo,
-        "przydzielone": biezace.przydzielone,
-        "zuzyte": biezace.zuzyte,
+        "grupa": _plan_grupy_json(await plan_grupy_czlonka(database, konto.id)),
         "doladowanie": {
             "minimum_gr": kredyty.MINIMUM_DOLADOWANIA_GR,
             "maksimum_gr": kredyty.MAKSIMUM_DOLADOWANIA_GR,
@@ -411,12 +376,12 @@ class DoladowanieBody(BaseModel):
 
 @router.post("/doladowanie/checkout")
 async def checkout_doladowania(
-    payload: DoladowanieBody, request: Request, sesja: UserSession = Depends(require_session)
+    payload: DoladowanieBody, request: Request, konto: PortalUser = Depends(wymagaj_konta)
 ) -> dict[str, str]:
     """Rozpoczyna jednorazowe doładowanie dostępu kwotą podaną przez użytkownika."""
     _wymagaj_sprzedazy(ustawienia_platnosci())
     database: Database = request.app.state.database
-    uzytkownik = klucz_konta(sesja)
+    uzytkownik = klucz_konta(konto)
     wynik = await _wywolaj(
         request,
         lambda klient: rozpocznij_doladowanie(
@@ -438,48 +403,38 @@ async def cennik(request: Request) -> dict[str, Any]:
 
 
 @router.get("/plany")
-async def plany(request: Request, sesja: UserSession = Depends(require_session)) -> dict[str, Any]:
+async def plany(request: Request, konto: PortalUser = Depends(wymagaj_konta)) -> dict[str, Any]:
     """Cennik wraz z bieżącą subskrypcją konta i stanem sprzedaży."""
     database: Database = request.app.state.database
     dane = await _cennik_json(request)
-    uzytkownik = klucz_konta(sesja)
+    uzytkownik = klucz_konta(konto)
     subskrypcja = await subskrypcja_uzytkownika(database, uzytkownik)
     dane["subskrypcja"] = await _subskrypcja_json(database, subskrypcja, ustawienia_platnosci())
-    # Przejście na Grupę i z Grupy w aplikacji, z podglądem kosztu (NEXUS_PLATNOSCI_ZMIANA_GRUPY).
+    # Przejście na Grupę i z Grupy z podglądem kosztu (NEXUS_HOME_PLATNOSCI_ZMIANA_GRUPY).
     dane["zmiana_grupy"] = ustawienia_platnosci().zmiana_grupy
-    # Pola przed kasą: wymóg (przełącznik Z37), wersja regulaminu i brzmienie obu pól (S29).
-    dane["zgody_kasy"] = zgody.opis_kasy(portal_settings(request.app.state.settings))
     return dane
 
 
 @router.get("/subskrypcja")
-async def subskrypcja(request: Request, sesja: UserSession = Depends(require_session)) -> dict[str, Any]:
+async def subskrypcja(request: Request, konto: PortalUser = Depends(wymagaj_konta)) -> dict[str, Any]:
     """Aktywna subskrypcja użytkownika wraz z limitami planu i stanem sprzedaży."""
     database: Database = request.app.state.database
-    uzytkownik = klucz_konta(sesja)
+    uzytkownik = klucz_konta(konto)
     rekord = await subskrypcja_uzytkownika(database, uzytkownik)
     return await _subskrypcja_json(database, rekord, ustawienia_platnosci())
 
 
 @router.post("/checkout")
 async def checkout(
-    payload: ZakupBody, request: Request, sesja: UserSession = Depends(require_session)
+    payload: ZakupBody, request: Request, konto: PortalUser = Depends(wymagaj_konta)
 ) -> dict[str, str]:
     """Rozpoczyna zakup planu albo — gdy plan już jest opłacony — jego zmianę w portalu.
 
-    Przy włączonym wymogu akceptacji regulaminu (przełącznik Z37) zakup bez obu pól przed kasą
-    kończy się odmową 400, a zakup z nimi zostawia dwa wpisy w rejestrze zgód i prowadzi do kasy
-    Stripe, która zbiera akceptację regulaminu, NIP i adres nabywcy (S29).
+    Plan dotyczy całego konta.
     """
     _wymagaj_sprzedazy(ustawienia_platnosci())
-    portal = portal_settings(request.app.state.settings)
-    try:
-        zgody.sprawdz_kase(portal, payload.akceptacja_regulaminu, payload.natychmiastowe_wykonanie)
-    except zgody.BrakAkceptacji as blad:
-        raise HTTPException(status.HTTP_400_BAD_REQUEST, str(blad)) from blad
-    kasa = ZgodyKasy(zgody.tresc_kasy_stripe(portal)) if portal.zgoda_regulaminu else None
     database: Database = request.app.state.database
-    uzytkownik = klucz_konta(sesja)
+    uzytkownik = klucz_konta(konto)
     wynik = await _wywolaj(
         request,
         lambda klient: rozpocznij_zakup(
@@ -491,30 +446,14 @@ async def checkout(
             payload.plan.strip().lower(),
             payload.okres.strip().lower(),
             payload.kupon,
-            zgody_kasy=kasa,
         ),
     )
-    if kasa is not None:
-        await _zapisz_zgody_kasy(database, sesja.owner_id)
     return {"url": wynik.adres, "tryb": wynik.tryb, "plan": wynik.plan, "okres": wynik.okres}
-
-
-async def _zapisz_zgody_kasy(database: Database, konto: uuid.UUID) -> None:
-    """Oba pola sprzed kasy w rejestrze zgód: wersje dokumentów i dokładne brzmienie, które klient widział.
-
-    Wpis powstaje dopiero wtedy, gdy Stripe przyjął sesję zakupu (albo zmiany planu), więc każdy
-    odpowiada rozpoczętemu zakupowi. Konto właściciela instalacji nie jest kontem portalu — pomijane.
-    """
-    async with database.session() as session:
-        if await session.get(PortalUser, konto) is None:
-            return
-        await zgody.zapisz(session, konto, "kasa")
-        await zgody.zapisz(session, konto, "natychmiastowe-wykonanie", zgody.TRESC_WYKONANIA)
 
 
 @router.post("/zmiana/podglad")
 async def podglad_zmiany(
-    payload: ZmianaPlanuBody, request: Request, sesja: UserSession = Depends(require_session)
+    payload: ZmianaPlanuBody, request: Request, konto: PortalUser = Depends(wymagaj_konta)
 ) -> dict[str, Any]:
     """Koszt przejścia na plan Grupa albo z niego — z podglądu najbliższej faktury Stripe."""
     ustawienia = ustawienia_platnosci()
@@ -526,14 +465,14 @@ async def podglad_zmiany(
             database,
             klient,
             ustawienia,
-            klucz_konta(sesja),
+            klucz_konta(konto),
             payload.plan.strip().lower(),
             payload.okres.strip().lower(),
             payload.miejsca,
         ),
     )
     zmiana = podglad.zmiana
-    odlaczani = await grupy.czlonkowie_do_odlaczenia(database, sesja.owner_id) if zmiana.z_grupy else []
+    odlaczani = await grupy.czlonkowie_do_odlaczenia(database, konto.id) if zmiana.z_grupy else []
     return {
         "plan": zmiana.pozycja.kod,
         "nazwa_planu": zmiana.pozycja.nazwa,
@@ -552,10 +491,10 @@ async def podglad_zmiany(
 
 @router.post("/zmiana")
 async def zmiana_planu(
-    payload: PotwierdzenieZmianyBody, request: Request, sesja: UserSession = Depends(require_session)
+    payload: PotwierdzenieZmianyBody, request: Request, konto: PortalUser = Depends(wymagaj_konta)
 ) -> dict[str, Any]:
     """Zmienia plan na Grupę albo z Grupy z rozliczeniem z podglądu; przy wyjściu z Grupy
-    rozwiązuje grupę i powiadamia jej członków. Nowy stan planu przynosi webhook Stripe."""
+    rozwiązuje grupę. Nowy stan planu przynosi webhook Stripe."""
     ustawienia = ustawienia_platnosci()
     _wymagaj_sprzedazy(ustawienia)
     database: Database = request.app.state.database
@@ -565,7 +504,7 @@ async def zmiana_planu(
             database,
             klient,
             ustawienia,
-            klucz_konta(sesja),
+            klucz_konta(konto),
             payload.plan.strip().lower(),
             payload.okres.strip().lower(),
             payload.miejsca,
@@ -574,7 +513,8 @@ async def zmiana_planu(
     )
     odlaczeni = 0
     if zmiana.z_grupy and not zmiana.pozycja.oplata_za_miejsce:
-        odlaczeni = await _rozwiaz_grupe_po_zmianie(request, database, sesja.owner_id)
+        rozwiazana = await grupy.rozwiaz_po_zmianie_planu(database, konto.id)
+        odlaczeni = len(rozwiazana.czlonkowie) if rozwiazana is not None else 0
     return {
         "plan": zmiana.pozycja.kod,
         "nazwa_planu": zmiana.pozycja.nazwa,
@@ -584,34 +524,12 @@ async def zmiana_planu(
     }
 
 
-async def _rozwiaz_grupe_po_zmianie(request: Request, database: Database, zalozyciel: uuid.UUID) -> int:
-    """Grupa założyciela, który zszedł z planu Grupa: rozwiązanie, wiadomości i limity chmury.
-
-    Zmiana w Stripe już zaszła, więc błąd wiadomości albo chmury nie może cofnąć odpowiedzi —
-    trafia do dziennika, a limit chmury dogoni plan przy najbliższym wejściu do chmury.
-    """
-    rozwiazana = await grupy.rozwiaz_po_zmianie_planu(database, zalozyciel)
-    if rozwiazana is None:
-        return 0
-    for czlonek in rozwiazana.czlonkowie:
-        await powiadomienia.grupa_opuszczona(
-            database, rozwiazana.nazwa, rozwiazana.grupa_id, czlonek, rozwiazana=True
-        )
-        try:
-            await uzgodnij_limit_po_zmianie_planu(request.app.state.settings, database, czlonek)
-        except Exception:  # noqa: BLE001
-            logging.getLogger(__name__).warning(
-                "Nie udało się uzgodnić limitu chmury konta %s po rozwiązaniu grupy", czlonek, exc_info=True
-            )
-    return len(rozwiazana.czlonkowie)
-
-
 @router.post("/portal")
-async def portal(request: Request, sesja: UserSession = Depends(require_session)) -> dict[str, str]:
+async def portal(request: Request, konto: PortalUser = Depends(wymagaj_konta)) -> dict[str, str]:
     """Adres portalu rozliczeniowego Stripe (metoda płatności, rezygnacja, faktury)."""
     _wymagaj_sprzedazy(ustawienia_platnosci())
     database: Database = request.app.state.database
-    uzytkownik = klucz_konta(sesja)
+    uzytkownik = klucz_konta(konto)
     adres = await _wywolaj(
         request, lambda klient: otworz_portal(database, klient, _adresy(request), uzytkownik)
     )
@@ -619,11 +537,11 @@ async def portal(request: Request, sesja: UserSession = Depends(require_session)
 
 
 @router.post("/rezygnacja")
-async def rezygnacja(request: Request, sesja: UserSession = Depends(require_session)) -> dict[str, str]:
+async def rezygnacja(request: Request, konto: PortalUser = Depends(wymagaj_konta)) -> dict[str, str]:
     """Adres portalu rozliczeniowego otwartego od razu na rezygnacji z planu."""
     _wymagaj_sprzedazy(ustawienia_platnosci())
     database: Database = request.app.state.database
-    uzytkownik = klucz_konta(sesja)
+    uzytkownik = klucz_konta(konto)
     adres = await _wywolaj(
         request, lambda klient: rozpocznij_rezygnacje(database, klient, _adresy(request), uzytkownik)
     )
@@ -632,7 +550,7 @@ async def rezygnacja(request: Request, sesja: UserSession = Depends(require_sess
 
 @router.post("/kupon")
 async def kupon(
-    payload: KuponBody, request: Request, sesja: UserSession = Depends(require_session)
+    payload: KuponBody, request: Request, konto: PortalUser = Depends(wymagaj_konta)
 ) -> dict[str, Any]:
     """Sprawdza kod rabatowy w Stripe przed zakupem."""
     _wymagaj_sprzedazy(ustawienia_platnosci())
@@ -650,11 +568,11 @@ async def kupon(
 
 @router.post("/powrot")
 async def powrot(
-    payload: PowrotBody, request: Request, sesja: UserSession = Depends(require_session)
+    payload: PowrotBody, request: Request, konto: PortalUser = Depends(wymagaj_konta)
 ) -> dict[str, Any]:
     """Uzgadnia stan po powrocie z Checkoutu, nie czekając na webhook."""
     database: Database = request.app.state.database
-    uzytkownik = klucz_konta(sesja)
+    uzytkownik = klucz_konta(konto)
     rekord = await _wywolaj(
         request,
         lambda klient: zsynchronizuj_po_powrocie(
@@ -666,11 +584,11 @@ async def powrot(
 
 @router.get("/faktury")
 async def faktury(
-    request: Request, odswiez: bool = False, sesja: UserSession = Depends(require_session)
+    request: Request, odswiez: bool = False, konto: PortalUser = Depends(wymagaj_konta)
 ) -> list[dict[str, Any]]:
     """Faktury użytkownika; ``odswiez=1`` pobiera je najpierw ze Stripe."""
     database: Database = request.app.state.database
-    uzytkownik = klucz_konta(sesja)
+    uzytkownik = klucz_konta(konto)
     if odswiez:
         rekordy = await _wywolaj(request, lambda klient: odswiez_faktury(database, klient, uzytkownik))
     else:
@@ -695,29 +613,8 @@ async def _tresc_webhooka(request: Request) -> bytes:
     return bytes(bufor)
 
 
-async def _uzgodnij_limit_chmury(request: Request, zdarzenie: dict[str, Any]) -> None:
-    """Limit chmury idzie za planem; błąd chmury nie może cofać przyjęcia zdarzenia przez Stripe.
-
-    Działa w tle, po odpowiedzi dla Stripe (``webhook``), więc wyjątek nie ma już komu wrócić.
-    """
-    if not str(zdarzenie.get("type", "")).startswith(("customer.subscription.", "checkout.")):
-        return
-    try:
-        owner = await wlasciciel_zdarzenia(request.app.state.database, zdarzenie)
-        if owner is not None:
-            await uzgodnij_limit_po_zmianie_planu(
-                request.app.state.settings, request.app.state.database, owner
-            )
-    except Exception:  # noqa: BLE001
-        logging.getLogger(__name__).warning(
-            "Nie udało się uzgodnić limitu chmury po zdarzeniu %s", zdarzenie.get("id"), exc_info=True
-        )
-
-
 @router.post("/webhook", include_in_schema=False)
-async def webhook(
-    request: Request, tasks: BackgroundTasks, stripe_signature: str = Header("")
-) -> dict[str, Any]:
+async def webhook(request: Request, stripe_signature: str = Header("")) -> dict[str, Any]:
     """Webhook Stripe: weryfikacja podpisu, zapis zdarzenia, idempotentna zmiana stanu."""
     ustawienia = ustawienia_platnosci()
     ladunek = await _tresc_webhooka(request)
@@ -726,14 +623,9 @@ async def webhook(
     except BladPodpisu as blad:
         raise HTTPException(status.HTTP_400_BAD_REQUEST, str(blad)) from blad
     try:
-        wynik = await przyjmij_zdarzenie(request.app.state.database, ustawienia, zdarzenie)
+        return await przyjmij_zdarzenie(request.app.state.database, ustawienia, zdarzenie)
     except Exception as blad:
         # Stripe ponawia doręczenie po odpowiedzi 500; zdarzenie jest już w dzienniku.
         raise HTTPException(
             status.HTTP_500_INTERNAL_SERVER_ERROR, "Nie udało się przetworzyć zdarzenia."
         ) from blad
-    if wynik.get("obsluzone"):
-        # occ dla założyciela i każdego członka grupy trwa sekundy, przy zawieszeniu minuty —
-        # po przekroczeniu czasu Stripe uznaje doręczenie za nieudane. Uzgodnienie idzie w tle.
-        tasks.add_task(_uzgodnij_limit_chmury, request, zdarzenie)
-    return wynik
