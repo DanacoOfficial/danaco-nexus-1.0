@@ -1,7 +1,7 @@
 // Moduł Poczta: skrzynki, lista i czytanie wiadomości, odpowiedzi (także przygotowane przez Nexusa),
 // wiadomości oczekujące na wysłanie.
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { PaperclipIcon, PlusIcon, SparkIcon } from "../../components/icons";
 import { SettingsIcon } from "../../shell/icons";
 import { Button, Select } from "../../ui";
@@ -30,6 +30,18 @@ const PENDING = "__oczekujace__";
 const EMPTY_DRAFT: DraftPayload = { to: [], cc: [], bcc: [], subject: "", body: "" };
 
 type Compose = { initial: DraftPayload; pending?: PendingMail } | null;
+
+// Nowa poczta przychodzi bez udziału użytkownika, a wysłana na własny adres dochodzi do
+// Odebranych po kilku sekundach: foldery i lista odświeżają się co pewien czas i tuż po wysłaniu.
+const ODSWIEZANIE_MS = 30_000;
+const PO_WYSLANIU_MS = [2_000, 8_000];
+
+/** Pierwsza strona listy z serwera w miejsce początku bieżącej; starsze, doczytane strony zostają. */
+export function polaczListe(biezaca: MailHeader[] | null, swieza: MailHeader[]): MailHeader[] {
+  if (!biezaca || swieza.length === 0) return swieza;
+  const najstarsza = swieza[swieza.length - 1].uid;
+  return [...swieza, ...biezaca.filter((item) => item.uid < najstarsza)];
+}
 
 function NotConfigured({ state, onPodlacz }: { state: MailState; onPodlacz: () => void }) {
   return (
@@ -96,13 +108,24 @@ export function PocztaPage({ openConversation }: ModulePageProps) {
   const [confirm, confirmDialog] = useConfirm();
   const [toast, toastNode] = useToast();
 
-  const loadFolders = useCallback(() => {
-    if (!account) return;
-    mailApi
-      .folders(account)
-      .then(setFolders)
-      .catch((failure) => setError(describe(failure)));
-  }, [account]);
+  const biezace = useRef({ account, folder, searching });
+  biezace.current = { account, folder, searching };
+  const poWyslaniu = useRef<number[]>([]);
+
+  const loadFolders = useCallback(
+    (wTle = false) => {
+      if (!account) return;
+      mailApi
+        .folders(account)
+        .then((lista) => {
+          if (biezace.current.account === account) setFolders(lista);
+        })
+        // Odświeżanie w tle nie zgłasza błędu: brak sieci pokazuje pasek połączenia,
+        // a każdy inny błąd wróci przy najbliższym działaniu użytkownika.
+        .catch((failure) => !wTle && setError(describe(failure)));
+    },
+    [account],
+  );
   const loadPending = useCallback(() => {
     mailApi
       .pending()
@@ -158,6 +181,42 @@ export function PocztaPage({ openConversation }: ModulePageProps) {
     setOpen(null);
     loadMessages(false);
   }, [account, folder, searching, state?.configured]);
+
+  const odswiezWTle = useCallback(() => {
+    loadFolders(true);
+    const { account: konto, folder: katalog, searching: szukane } = biezace.current;
+    if (!konto || katalog === PENDING || szukane) return;
+    mailApi
+      .messages(konto, katalog)
+      .then((listing) => {
+        const teraz = biezace.current;
+        if (teraz.account !== konto || teraz.folder !== katalog || teraz.searching) return;
+        setMessages((current) => (current === null ? current : polaczListe(current, listing.messages)));
+        setTotal(listing.total);
+      })
+      .catch(() => undefined);
+  }, [loadFolders]);
+
+  useEffect(() => {
+    if (!state?.configured) return;
+    const odswiezWidoczne = () => {
+      if (document.visibilityState === "visible") odswiezWTle();
+    };
+    const timer = window.setInterval(odswiezWidoczne, ODSWIEZANIE_MS);
+    document.addEventListener("visibilitychange", odswiezWidoczne);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", odswiezWidoczne);
+    };
+  }, [odswiezWTle, state?.configured]);
+
+  useEffect(() => () => poWyslaniu.current.forEach((timer) => window.clearTimeout(timer)), []);
+
+  const poWyslaniuWiadomosci = () => {
+    odswiezWTle();
+    poWyslaniu.current.forEach((timer) => window.clearTimeout(timer));
+    poWyslaniu.current = PO_WYSLANIU_MS.map((opoznienie) => window.setTimeout(odswiezWTle, opoznienie));
+  };
 
   const switchAccount = (id: string) => {
     if (id === account) return;
@@ -477,7 +536,7 @@ export function PocztaPage({ openConversation }: ModulePageProps) {
           onDone={(message) => {
             toast(message);
             loadPending();
-            loadFolders();
+            poWyslaniuWiadomosci();
           }}
         />
       )}
