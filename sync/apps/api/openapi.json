@@ -9537,6 +9537,37 @@
         ]
       }
     },
+    "/v1/avatars/{options}/{accountId}": {
+      "get": {
+        "operationId": "Avatar_showSized",
+        "parameters": [
+          {
+            "name": "options",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "accountId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "me"
+        ]
+      }
+    },
     "/v1/me/export": {
       "post": {
         "operationId": "Privacy_requestExport",
