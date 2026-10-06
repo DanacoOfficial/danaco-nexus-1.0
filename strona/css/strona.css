@@ -117,6 +117,7 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 .produkt:nth-child(even) .produkt__tekst { order: 2; }
 .produkt__glowa { display: flex; align-items: center; gap: 16px; }
 .produkt__nazwa { font: 600 18px/1.2 var(--krój-naglowki); }
+.produkt__nazwa--sama { font-size: 28px; font-weight: 700; letter-spacing: -0.02em; }
 .stan { display: inline-block; margin-top: 4px; font: 600 12px/1 var(--krój-tekst); letter-spacing: .04em; padding: 5px 9px; border-radius: 999px; }
 .stan--dostepny { color: #fff; background: var(--sukces); }
 .stan--przygotowanie { color: var(--tekst); background: var(--tlo-2); border: 1px solid var(--linia); }

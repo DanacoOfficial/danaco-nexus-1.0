@@ -12,7 +12,7 @@ Wydanie strony (koordynator, Caddy serwuje katalog jako pliki statyczne), autorz
 | `index.html` | cała strona; produkt to jeden element `li.produkt` na liście `ul.produkty` | ręcznie | tak |
 | `css/strona.css` | style strony, kolory i kroje jako zmienne w `:root` | ręcznie | tak |
 | `js/strona.js` | menu, okno logowania, walidacja formularzy, pokazywanie hasła | ręcznie | tak |
-| `zasoby/znaki.svg` | znaki produktów (`nexus`, `nexus-one`, `nexus-mail`) — jedyne miejsce zmiany znaku produktu | ręcznie | tak |
+| `zasoby/znaki.svg` | znaki produktów (`nexus`, `nexus-one`) — jedyne miejsce zmiany znaków produktów; Nexus Mail do czasu wyboru znaku ma w nagłówku produktu samą nazwę (`produkt__nazwa--sama`), po wyborze znaku: symbol `nexus-mail` w tym pliku i `span.kafel` przed nazwą w `index.html` | ręcznie | tak |
 | `zasoby/logo-horizontal-on-light.svg`, `zasoby/logo-horizontal-on-dark.svg`, `zasoby/favicon-32.svg`, `zasoby/apple-touch-icon.png`, `zasoby/og-1200x630.png` | logotyp, ikona i obraz udostępniania z repozytorium marki (`nexus/kod/marka`, `nexus/kod/witryna/public`) | kopia z marki | tak |
 | `kroje/` | Figtree i Inter (woff2) z licencją OFL | kopia z `nexus/kod/marka/landing/strona/kroje` | tak |
 
