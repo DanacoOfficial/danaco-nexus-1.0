@@ -172,6 +172,7 @@ class ToolContext:
         cwd: Path | None = None,
         env: dict[str, str] | None = None,
         accepted_codes: tuple[int, ...] = (0,),
+        wejscie: str | None = None,
     ) -> subprocess.CompletedProcess[str]:
         """Uruchamia program zewnętrzny (bez powłoki) z limitem czasu.
 
@@ -179,11 +180,13 @@ class ToolContext:
         uruchomił: nakładka ``danaco-*`` to skrypt, a model liczy jej proces potomny
         (``sd-cli``, ``ace-synth``). ``accepted_codes`` to kody wyjścia, które nie są
         błędem — programy kontrolne zwracają np. 2, gdy raport ma uwagi, a plik powstał.
+        ``wejscie`` trafia na standardowe wejście programu (treść spoza argumentów procesu).
         """
         self.check_cancelled()
         executable = shutil.which(arguments[0]) or arguments[0]
         process = subprocess.Popen(
             [executable, *arguments[1:]],
+            stdin=subprocess.PIPE if wejscie is not None else None,
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
             text=True,
@@ -195,11 +198,14 @@ class ToolContext:
             start_new_session=True,
         )
         waited = 0.0
+        # Wejście przekazuje tylko pierwsze ``communicate``; ponowienie po limicie czasu go nie przyjmuje.
+        do_wyslania = wejscie
         while True:
             try:
-                stdout, stderr = process.communicate(timeout=1.0)
+                stdout, stderr = process.communicate(do_wyslania, timeout=1.0)
                 break
             except subprocess.TimeoutExpired:
+                do_wyslania = None
                 waited += 1.0
                 if self.cancel.is_set() or waited >= timeout:
                     # Sam ``process.kill()`` zostawiał potomka przy życiu: 12 GB modelu liczyło

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import io
 import json
+import sys
 import time
 from collections.abc import Iterator
 from pathlib import Path
@@ -605,6 +606,30 @@ def test_translate_document_tool_with_fake_translator(
     odt.write_bytes(b"x")
     with pytest.raises(ToolError, match="Nieobsługiwany format"):
         call(harness, "translate_document", file_id=harness.add(odt), target_language="en")
+
+
+def test_translate_document_tool_runs_cli_with_text_on_stdin(harness: ToolHarness, tmp_path: Path) -> None:
+    # Narzędzie podaje treść CLI przez standardowe wejście ToolContext.run_command; runner narzędzia
+    # o innej sygnaturze niż CommandRunner wywracał każde tłumaczenie dokumentu (TypeError).
+    cli = tmp_path / "claude-atrapa"
+    cli.write_text(
+        f"#!{sys.executable}\n"
+        "import json, sys\n"
+        "wejscie = sys.stdin.read()\n"
+        "segmenty = json.loads(wejscie.split('Segmenty (JSON):\\n', 1)[1])['segments']\n"
+        "wynik = {'translations': [t[:20].upper() for t in segmenty], 'source_language': 'pl'}\n"
+        "print(json.dumps({'type': 'result', 'structured_output': wynik}))\n",
+        encoding="utf-8",
+    )
+    cli.chmod(0o755)
+    harness.settings.claude_bin = str(cli)
+    akapit = "Zażółć gęślą jaźń. " * 8000
+    source = tmp_path / "dlugi.docx"
+    document = DocxDocument()
+    document.add_paragraph(akapit)
+    document.save(source)
+    result = call(harness, "translate_document", file_id=harness.add(source), target_language="en")
+    assert DocxDocument(str(result.files[0].path)).paragraphs[0].text == "ZAŻÓŁĆ GĘŚLĄ JAŹŃ. Z"
 
 
 def test_translation_api(client: TestClient, monkeypatch: pytest.MonkeyPatch) -> None:
