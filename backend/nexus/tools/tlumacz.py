@@ -23,9 +23,9 @@ class TranslateDocumentInput(ToolInput):
 def make_translator(ctx: ToolContext, args: TranslateDocumentInput) -> Translate:
     """Tłumacz segmentów: Claude Code CLI uruchamiany z przerywaniem po anulowaniu zadania."""
 
-    def runner(command: list[str], env: dict[str, str], cwd: Path) -> str:
+    def runner(command: list[str], env: dict[str, str], cwd: Path, wejscie: str) -> str:
         return ctx.run_command(
-            command, timeout=ctx.settings.tworczy_translate_timeout_s, cwd=cwd, env=env
+            command, timeout=ctx.settings.tworczy_translate_timeout_s, cwd=cwd, env=env, wejscie=wejscie
         ).stdout
 
     return ClaudeTranslator(
