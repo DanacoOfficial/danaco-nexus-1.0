@@ -1,0 +1,35 @@
+# The assistant ("Copilot", ADR-0024) with a local model: docker compose -f compose.yaml -f compose.assistant.yaml up -d
+# Without this file the webmail has no ASSISTANT_URL and shows no assistant.
+services:
+  assistant:
+    image: ${REGISTRY:-nexus-mail}/assistant:${TAG:-dev}
+    restart: unless-stopped
+    read_only: true
+    tmpfs: [/tmp]
+    security_opt: [no-new-privileges:true]
+    cap_drop: [ALL]
+    networks: [internal]
+    environment:
+      NODE_ENV: production
+      HOST: 0.0.0.0
+      ACCOUNTS_ISSUER: ${ACCOUNTS_URL}/oidc
+      ASSISTANT_PROVIDERS: ${ASSISTANT_PROVIDERS:-ollama}
+      ASSISTANT_LOCAL_ONLY: ${ASSISTANT_LOCAL_ONLY:-true}
+      OLLAMA_URL: http://ollama:11434
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-qwen2.5:0.5b}
+    depends_on:
+      accounts: { condition: service_healthy }
+      ollama: { condition: service_started }
+
+  ollama:
+    image: ollama/ollama:0.12.6
+    restart: unless-stopped
+    volumes: [ollama:/root/.ollama]
+    networks: [internal]
+
+  web:
+    environment:
+      ASSISTANT_URL: http://assistant:13003
+
+volumes:
+  ollama: {}
