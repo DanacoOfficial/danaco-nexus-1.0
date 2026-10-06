@@ -208,14 +208,14 @@ importers:
   .:
     dependencies:
       '@nexus/lit':
-        specifier: link:../../nexus-design-system/packages/lit
-        version: link:../../nexus-design-system/packages/lit
+        specifier: link:../../system-projektowy/packages/lit
+        version: link:../../system-projektowy/packages/lit
       '@nexus/styles':
-        specifier: link:../../nexus-design-system/packages/styles
-        version: link:../../nexus-design-system/packages/styles
+        specifier: link:../../system-projektowy/packages/styles
+        version: link:../../system-projektowy/packages/styles
       '@nexus/tokens':
-        specifier: link:../../nexus-design-system/packages/tokens
-        version: link:../../nexus-design-system/packages/tokens
+        specifier: link:../../system-projektowy/packages/tokens
+        version: link:../../system-projektowy/packages/tokens
       lit:
         specifier: 3.3.3
         version: 3.3.3

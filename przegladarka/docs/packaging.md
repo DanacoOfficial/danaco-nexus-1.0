@@ -19,5 +19,5 @@ zawiera biblioteki `*.so` i służy tylko do prób; wydania budowane są wariant
 (`is_official_build=true`).
 
 ## Windows i macOS
-Instalatory (MSIX/NSIS, `.dmg` z notaryzacją) budują joby CI `nexus-infra/ci` na runnerach z
+Instalatory (MSIX/NSIS, `.dmg` z notaryzacją) budują joby CI `infrastruktura/ci` na runnerach z
 narzędziami platformy i kluczami podpisu; nie da się ich zbudować na hoście Linux (BLOCKERS).
