@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Stalwart switches for the end-to-end stack of the clients (nexus-mail/tests/e2e/stack.sh).
+// Stalwart switches for the end-to-end stack of the clients (aplikacja/tests/e2e/stack.sh).
 //
 //   node scripts/e2e-stalwart.mjs default-directory on|off   Nexus Accounts (OIDC) as the default directory
 //   node scripts/e2e-stalwart.mjs provision <address>        create the mailbox of a Nexus Accounts user
