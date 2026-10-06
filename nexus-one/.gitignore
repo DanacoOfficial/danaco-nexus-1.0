@@ -1,0 +1,9 @@
+# Chromium checkout and tooling (fetched by przegladarka/scripts/sync.sh)
+/chromium/
+/tools/depot_tools/
+# Microsoft Edge unpacked for the F11 comparison (not installed system-wide)
+/tools/edge/
+# Packages written by przegladarka/scripts/package.sh
+/dist/
+/logs/*
+!/logs/.gitkeep

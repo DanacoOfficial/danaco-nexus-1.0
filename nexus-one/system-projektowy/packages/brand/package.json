@@ -1,0 +1,11 @@
+{
+  "name": "@nexus/brand",
+  "version": "1.0.0",
+  "type": "module",
+  "private": true,
+  "description": "Nexus One logo sources and the generator for every platform, store and Chromium asset",
+  "scripts": {
+    "build": "node src/cli.ts",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  }
+}

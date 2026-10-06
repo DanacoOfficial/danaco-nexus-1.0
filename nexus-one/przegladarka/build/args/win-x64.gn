@@ -1,0 +1,6 @@
+# Nexus One release build for win x64.
+import("//nexus/build/args/common.gni")
+import("//nexus/build/args/release.gni")
+target_os = "win"
+target_cpu = "x64"
+# Installer signing happens in the release pipeline (signtool), not in GN.

@@ -1,0 +1,34 @@
+diff --git a/chrome/browser/ui/startup/first_run_service.cc b/chrome/browser/ui/startup/first_run_service.cc
+index e1f1e2b02014c157f7a1f8cd504cb358979dc892..6709b89a6682ba329e21d2249ecce1f615cdb60f 100644
+--- a/chrome/browser/ui/startup/first_run_service.cc
++++ b/chrome/browser/ui/startup/first_run_service.cc
+@@ -33,7 +33,7 @@
+ #include "content/public/browser/browser_context.h"
+ 
+ namespace {
+-bool IsFirstRunEligibleProfile(Profile* profile) {
++[[maybe_unused]] bool IsFirstRunEligibleProfile(Profile* profile) {
+   if (profile->IsOffTheRecord()) {
+     return false;
+   }
+@@ -47,7 +47,7 @@ bool IsFirstRunEligibleProfile(Profile* profile) {
+   return true;
+ }
+ 
+-bool IsFirstRunEligibleProcess() {
++[[maybe_unused]] bool IsFirstRunEligibleProcess() {
+   if (!first_run::IsChromeFirstRun()) {
+     return false;
+   }
+@@ -295,7 +295,8 @@ FirstRunServiceFactory::BuildServiceInstanceForBrowserContext(
+ 
+ // Helpers ---------------------------------------------------------------------
+ 
+-bool ShouldOpenFirstRun(Profile* profile) {
+-  return IsFirstRunEligibleProcess() && IsFirstRunEligibleProfile(profile) &&
+-         !IsFirstRunMarkedFinishedInPrefs();
++bool ShouldOpenFirstRun(Profile* /*profile*/) {
++  // Nexus One: the Nexus welcome page (chrome://nexus-welcome, ADR-0031) is the
++  // first run; the upstream intro shows Chromium and Google illustrations.
++  return false;
+ }

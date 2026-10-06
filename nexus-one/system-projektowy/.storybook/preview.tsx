@@ -1,0 +1,35 @@
+import type { Preview } from '@storybook/react-vite';
+import '@nexus/tokens/css';
+import { baseCss, componentCss } from '@nexus/styles';
+import '@nexus/lit';
+
+const style = document.createElement('style');
+style.textContent = `${baseCss}\n${componentCss}\nbody { padding: 24px; }`;
+document.head.append(style);
+
+const preview: Preview = {
+  globalTypes: {
+    theme: {
+      description: 'Nexus theme',
+      toolbar: {
+        title: 'Theme',
+        icon: 'paintbrush',
+        items: ['light', 'dark', 'amoled', 'midnight'],
+        dynamicTitle: true,
+      },
+    },
+  },
+  initialGlobals: { theme: 'light' },
+  decorators: [
+    (Story, context) => {
+      document.documentElement.dataset.nxTheme = String(context.globals.theme ?? 'light');
+      return <Story />;
+    },
+  ],
+  parameters: {
+    a11y: { test: 'error' },
+    controls: { expanded: true },
+  },
+};
+
+export default preview;

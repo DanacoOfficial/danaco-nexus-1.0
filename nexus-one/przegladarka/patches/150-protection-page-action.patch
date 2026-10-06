@@ -1,0 +1,59 @@
+diff --git a/chrome/browser/ui/page_action/action_ids.h b/chrome/browser/ui/page_action/action_ids.h
+index 54418596f3ab17429b6746cff5e215e9784c3cac..fd47b61567d8b2fb39219fb25955b8b822d2ab17 100644
+--- a/chrome/browser/ui/page_action/action_ids.h
++++ b/chrome/browser/ui/page_action/action_ids.h
+@@ -42,6 +42,7 @@ inline constexpr auto kActionIds = std::to_array<actions::ActionId>({
+     kActionAutofillMandatoryReauth,
+     kActionFind,
+     kActionShowCookieControls,
++    kActionNexusProtection,
+     kActionShowAddressesBubbleOrPage,
+     kActionVirtualCardEnroll,
+     kActionFilledCardInformation,
+diff --git a/chrome/browser/ui/page_action/page_action_icon_type.h b/chrome/browser/ui/page_action/page_action_icon_type.h
+index 53a28172cba1e7606953e271336522ec7b9aaa87..106f69d3d7a81eb5a33e0a759cec3d77d2287746 100644
+--- a/chrome/browser/ui/page_action/page_action_icon_type.h
++++ b/chrome/browser/ui/page_action/page_action_icon_type.h
+@@ -62,7 +62,9 @@ enum class PageActionIconType {
+   kPaymentsChurnedUsers = 47,
+   kFakePageActionForDebug = 48,
+   kWalletReminderNotice = 49,
+-  kMaxValue = kWalletReminderNotice,
++  // Nexus One protection against dangerous sites (ADR-0044).
++  kNexusProtection = 50,
++  kMaxValue = kNexusProtection,
+ };
+ // LINT.ThenChange(//tools/metrics/histograms/metadata/page/enums.xml:PageActionIconType)
+ 
+diff --git a/chrome/browser/ui/page_action/page_action_properties_provider.cc b/chrome/browser/ui/page_action/page_action_properties_provider.cc
+index 5045b2b4742afd82e9f143dc4ea531ace2d04581..2611085045cc9eadd80104213aaca17cbf37b9a0 100644
+--- a/chrome/browser/ui/page_action/page_action_properties_provider.cc
++++ b/chrome/browser/ui/page_action/page_action_properties_provider.cc
+@@ -209,6 +209,15 @@ constexpr auto kPageActionProperties = base::MakeFixedFlatMap<
+             .element_identifier = kFindPageActionElementId,
+         },
+     },
++    {
++        kActionNexusProtection,
++        {
++            .histogram_name = "NexusProtection",
++            .type = PageActionIconType::kNexusProtection,
++            .priority =
++                page_actions::PageActionPriorityCategory::kPrivacySecurity,
++        },
++    },
+     {
+         kActionShowCookieControls,
+         {
+diff --git a/tools/metrics/histograms/metadata/page/enums.xml b/tools/metrics/histograms/metadata/page/enums.xml
+index f65fb10364193d79bad1a36ada52e7435c6dd646..8afbee06dd23cefd97a95a2de70f4c92cb9b9c77 100644
+--- a/tools/metrics/histograms/metadata/page/enums.xml
++++ b/tools/metrics/histograms/metadata/page/enums.xml
+@@ -292,6 +292,7 @@ chromium-metrics-reviews@google.com.
+   <int value="47" label="Payments Churned Users"/>
+   <int value="48" label="Fake Page Action For Debug"/>
+   <int value="49" label="Wallet Reminder Notice"/>
++  <int value="50" label="Nexus Protection"/>
+ </enum>
+ 
+ <!-- LINT.ThenChange(//chrome/browser/ui/page_action/page_action_icon_type.h:PageActionIconType) -->

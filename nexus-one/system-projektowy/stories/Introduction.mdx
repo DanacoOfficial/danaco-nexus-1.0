@@ -1,0 +1,17 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta title="Introduction" />
+
+<img src="/brand/logo/lockup.svg" alt="Nexus One" width="320" />
+
+# Nexus Design System
+
+Tokens, components, themes, motion and brand assets for Nexus One Browser (WebUI, Lit) and the Nexus
+portals (React). Both libraries render the same markup and CSS, so a component looks identical wherever it
+is used; the Playwright visual suite compares them against one baseline per theme.
+
+- **Themes:** Light, Dark, AMOLED, Midnight — switch with the toolbar.
+- **Accessibility:** every text/background pair meets WCAG 2.2 AA (see _Foundations/Tokens_).
+- **Motion:** only `transform` and `opacity` animate; `prefers-reduced-motion` removes travel and scaling.
+
+Rules and rationale: `docs/design-system/` in this repository.

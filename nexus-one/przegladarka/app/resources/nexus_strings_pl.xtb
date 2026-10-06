@@ -1,0 +1,214 @@
+<?xml version="1.0" ?>
+<!DOCTYPE translationbundle>
+<translationbundle lang="pl">
+<translation id="3748661574704201801">Asystent Nexus</translation>
+<translation id="7350188510208454694">Nexus Cloud</translation>
+<translation id="3025453112819752060">Kolekcje</translation>
+<translation id="8414685983518053656">Notatki</translation>
+<translation id="3591971060169997453">Pokaż lub ukryj pasek boczny</translation>
+<translation id="1639239467298939599">Wczytywanie</translation>
+<translation id="8725066075913043281">Spróbuj ponownie</translation>
+<translation id="7352651011704765696">Coś poszło nie tak</translation>
+<translation id="2855579833411576809">Zaloguj się do konta Nexus, aby korzystać z tej funkcji.</translation>
+<translation id="3950820424414687140">Zaloguj się</translation>
+<translation id="5029638151022515046">Brak połączenia z usługami Nexus. Sprawdź sieć.</translation>
+<translation id="8261506727792406068">Usuń</translation>
+<translation id="4881695831933465202">Otwórz</translation>
+<translation id="2637915727125834979">Zadaj pytanie albo poproś Nexusa o pracę z bieżącą stroną. Treść strony jest wysyłana tylko na Twoje żądanie.</translation>
+<translation id="5488357322146334497">Wiadomość</translation>
+<translation id="5629990476971528563">Napisz do Nexusa…</translation>
+<translation id="854375067595243828">Zapytaj Nexus, szukaj w <ph name="VALUE_1"/> albo wpisz adres</translation>
+<translation id="1483493594462132177">Wyślij</translation>
+<translation id="1272079795634619415">Zatrzymaj</translation>
+<translation id="4019307866058159967">Streść stronę</translation>
+<translation id="4195990053335521936">Wyjaśnij stronę</translation>
+<translation id="1536390784834419204">Przetłumacz stronę</translation>
+<translation id="7075940712561313534">Zapisz jako notatkę</translation>
+<translation id="1634832139557374726">Zapisano w Notatkach</translation>
+<translation id="5397794290049113714">Ty</translation>
+<translation id="623102964990068844"><ph name="VALUE_1"/> (bieżąca strona)</translation>
+<translation id="5918851125986884102">Zatrzymano.</translation>
+<translation id="8182499095352748937">Wykorzystano limit na ten miesiąc. Zmień plan albo dodaj własny klucz dostawcy.</translation>
+<translation id="3600341954580438779">Nexus jest teraz zajęty. Spróbuj za kilka sekund.</translation>
+<translation id="5482422365108186388">Model nie mógł odpowiedzieć. Spróbuj później.</translation>
+<translation id="276149922469879645">Brak plików</translation>
+<translation id="5178725015288440003">Prześlij pliki</translation>
+<translation id="3462886251566979518">Przesyłanie: <ph name="VALUE_1"/></translation>
+<translation id="3971929916379323826">Folder wyżej</translation>
+<translation id="4928570777022236136">Otwórz Nexus Cloud</translation>
+<translation id="5302735748273824524">Zajęte <ph name="VALUE_1"/> z <ph name="VALUE_2"/></translation>
+<translation id="1933473637067638138">Za mało miejsca w planie.</translation>
+<translation id="5614630269199965293">Utwórz kolekcję, aby trzymać strony i notatki razem.</translation>
+<translation id="4790702029991481630">Nowa kolekcja</translation>
+<translation id="3704404779286699782">Nazwa kolekcji</translation>
+<translation id="7210195709091459237">Dodaj bieżącą stronę</translation>
+<translation id="1407069428457324124">Motyw ciemny</translation>
+<translation id="2414886740292270097">Ciemny</translation>
+<translation id="4763378899367267868">Czarny AMOLED</translation>
+<translation id="5242209968980026064">Północ</translation>
+<translation id="5233638681132016545">Nowa karta</translation>
+<translation id="1629390138158333592">Szukaj w internecie</translation>
+<translation id="1383876407941801731">Szukaj</translation>
+<translation id="7098702675975602111">Kopia zapasowa profilu</translation>
+<translation id="1975500003782052650">Ostatnio pobrane</translation>
+<translation id="5764040120800354786">Zapisz w Cloud</translation>
+<translation id="4310655576263205690">Ustawienia Nexus</translation>
+<translation id="7071521146534760487">Zarządzaj kontem</translation>
+<translation id="5542132724887566711">Profil</translation>
+<translation id="891571382336503642">Wszystkie ustawienia przeglądarki</translation>
+<translation id="5643347920172219117">Witaj w Nexus One</translation>
+<translation id="5872018842858415810">Konto Nexus</translation>
+<translation id="521238989319738150">Zaloguj się, aby synchronizować zakładki, hasła i kolekcje oraz korzystać z Cloud i asystenta.</translation>
+<translation id="6085690304698224074">Jesteś zalogowany.</translation>
+<translation id="6707045357414792579">Dla kogo jest ten profil?</translation>
+<translation id="1809002248859251156">Osobisty — bez ograniczeń</translation>
+<translation id="3998201226468503186">Firmowy — zarządzany przez organizację</translation>
+<translation id="7723137128930659390">Rodzinny — dla dziecka, filtrowany przez rodzica</translation>
+<translation id="2682189332413488716">Ten profil jest zarządzany; jego rodzaj zmienia się w Nexus Account.</translation>
+<translation id="6871397658902960384">Zacznij przeglądać</translation>
+<translation id="3020183492814296499">Skróty</translation>
+<translation id="8783727374216588343">Dzień dobry. Od czego zaczynamy?</translation>
+<translation id="6756011405455677855">Dzień dobry. W czym pomóc?</translation>
+<translation id="5604308706868260103">Dobry wieczór. W czym pomóc?</translation>
+<translation id="1836182943856434924">Tryb pola</translation>
+<translation id="4996658190036982119">Zapytaj Nexus</translation>
+<translation id="8367705492654390392">Zapytaj o cokolwiek</translation>
+<translation id="4061803142592005536">Szukaj w internecie albo wpisz adres</translation>
+<translation id="4750394297954878236">Podpowiedzi</translation>
+<translation id="8686473466655987305">Podsumuj otwarte karty</translation>
+<translation id="5781970559562175894">Znajdź plik w Cloud</translation>
+<translation id="1340344750892632323">Porównaj otwarte strony</translation>
+<translation id="6759513238678011003">Zaplanuj mój dzień</translation>
+<translation id="7787433452062924756">Żadna karta w tym oknie nie pokazuje strony internetowej. Najpierw otwórz strony, o które chcesz zapytać.</translation>
+<translation id="6359295185229592">Rozmowa z Nexus</translation>
+<translation id="8340259079602935818">Zwiń rozmowę</translation>
+<translation id="559446826066439748">Pokaż rozmowę (<ph name="VALUE_1"/>)</translation>
+<translation id="6287023598025162715">Nowa rozmowa</translation>
+<translation id="3775731449023578046">Układ okna</translation>
+<translation id="9180515823987400774">Pasek modułów i panel asystenta</translation>
+<translation id="991638436728790734">Po prawej</translation>
+<translation id="2721051403946727667">Po lewej</translation>
+<translation id="5299106130668218152">Pokazuj pasek modułów</translation>
+<translation id="7611413160957207426">Zwijaj rozmowę na nowej karcie</translation>
+<translation id="2893168226686371498">Przeglądarka domyślna</translation>
+<translation id="7758360399505455253">Nexus One jest Twoją przeglądarką domyślną.</translation>
+<translation id="2555439245772770541">Odnośniki z innych aplikacji otwierają się w innej przeglądarce.</translation>
+<translation id="7136694880210472378">Ustaw jako domyślną</translation>
+<translation id="8816937959716590935">Przeglądarką domyślną zarządza system lub organizacja.</translation>
+<translation id="7350651336608492490">Jedno konto Nexus: Twoja chmura, Twój asystent i synchronizacja na każdym urządzeniu.</translation>
+<translation id="6017943752536675884">Ta strona może być niebezpieczna</translation>
+<translation id="449941115939871609">Nexus One zablokował <ph name="VALUE_1"/>: strona jest na otwartych listach witryn rozsyłających złośliwe oprogramowanie lub wyłudzających hasła i dane płatnicze. Wróć albo zamknij tę kartę.</translation>
+<translation id="2855294482008164308">Ochrona przed niebezpiecznymi stronami</translation>
+<translation id="5325640742849620587">Blokuj strony z otwartych list zagrożeń</translation>
+<translation id="7182817001946196746">Na liście <ph name="VALUE_1"/> niebezpiecznych stron, aktualizacja <ph name="VALUE_2"/>.</translation>
+<translation id="1648836327989965477">Lista zagrożeń nie została jeszcze pobrana.</translation>
+<translation id="8457077544005056754">Ochrona aktywna</translation>
+<translation id="3498144217280423519">Asystent i chmura są dostępne w planach Nexus.</translation>
+<translation id="1909439128072513010">Wykorzystano kredyty w tym okresie.</translation>
+<translation id="5435745104641290157">Zobacz plany</translation>
+<translation id="1644574205037202324">Historia</translation>
+<translation id="4880827082731008257">Szukaj w historii</translation>
+<translation id="7350696130202763027">Brak stron w historii.</translation>
+<translation id="6190520986372214623">Obszary robocze</translation>
+<translation id="2447262864796231339">Nazwa obszaru roboczego</translation>
+<translation id="8626791250356849361">Zapisz karty tego okna</translation>
+<translation id="5162317163119807394">Zapisz karty tego okna, aby otworzyć je później na dowolnym urządzeniu.</translation>
+<translation id="6710811975927614397">Karty: <ph name="VALUE_1"/></translation>
+<translation id="3919303264200205847">Elementy: <ph name="VALUE_1"/></translation>
+<translation id="823404423651168651">Brak notatek. Napisz notatkę albo zapisz odpowiedź Nexusa.</translation>
+<translation id="3335772982573114336">Nowa notatka</translation>
+<translation id="6191923786918697370">Zapisz notatkę</translation>
+<translation id="7038837340736233550">Szukaj w plikach</translation>
+<translation id="1599697244929566737">Nie znaleziono plików</translation>
+<translation id="5162059559538996833">Zajęte: <ph name="VALUE_1"/></translation>
+<translation id="7514365320538308">Pobierz</translation>
+<translation id="6527303717912515753">Udostępnij</translation>
+<translation id="1667466986222031783">Udostępnij „<ph name="VALUE_1"/>”</translation>
+<translation id="5501257543927135351">Każdy, kto ma link, może go otworzyć — także bez konta Nexus.</translation>
+<translation id="7437099740959104507">Osoby z linkiem mogą edytować</translation>
+<translation id="6949434160682548041">Hasło (opcjonalnie)</translation>
+<translation id="8272079213772257255">Wygasa (opcjonalnie)</translation>
+<translation id="874599634440689554">Utwórz link</translation>
+<translation id="3987993985790029246">Kopiuj link</translation>
+<translation id="3240426699337459095">Skopiowano link</translation>
+<translation id="8755573866672849702">Usuń link</translation>
+<translation id="7760343564859624340">Brak linków</translation>
+<translation id="197560921582345123">Może edytować</translation>
+<translation id="799923393800005025">Może wyświetlać</translation>
+<translation id="6657585470893396449">Hasło</translation>
+<translation id="6040143037577758943">Zamknij</translation>
+<translation id="3882554553327464367">Nazwa pliku lub folderu</translation>
+<translation id="1748722875736343845">Ostatnie w Cloud</translation>
+<translation id="5222676887888702881">Wyloguj się</translation>
+<translation id="3144615356269619306">Zalogowano jako <ph name="VALUE_1"/></translation>
+<translation id="2093756069041081760">Synchronizacja: aktualna</translation>
+<translation id="7562041280870756242">Synchronizacja: uruchamianie</translation>
+<translation id="5119780910075847424">Synchronizacja wstrzymana</translation>
+<translation id="8757214486392044834">Synchronizacja wymaga uwagi</translation>
+<translation id="4640872356105690002">Cloud <ph name="VALUE_1"/> / <ph name="VALUE_2"/></translation>
+<translation id="3587482841069643663">Wszystkie</translation>
+<translation id="271033894570825754">Nowa</translation>
+<translation id="2523166728107039559">Karty z <ph name="VALUE_1"/></translation>
+<translation id="1327170100645116223">dziś, <ph name="VALUE_1"/></translation>
+<translation id="7694937476463719623">wczoraj</translation>
+<translation id="7791543448312431591">Dodaj</translation>
+<translation id="5327248766486351172">Nazwa</translation>
+<translation id="6736243959894955139">Adres</translation>
+<translation id="6078323886959318429">Dodaj skrót</translation>
+<translation id="6353414704238801362">Usuń skrót <ph name="VALUE_1"/></translation>
+<translation id="5831781512406721441">Podaj adres strony (do 12 skrótów).</translation>
+<translation id="3750376275024270905">Nie ma jeszcze zapisanych rozmów.</translation>
+<translation id="2055016614992422886">Rozmowa</translation>
+<translation id="2995547818776616136">w Nexus One</translation>
+<translation id="420214878500461786">w aplikacji Nexus</translation>
+<translation id="3824259034819781947">Załącz pliki</translation>
+<translation id="2259014915013144894">Szukaj w Cloud</translation>
+<translation id="837021510621780684">Z komputera</translation>
+<translation id="8937149273597834081">Usuń załącznik <ph name="VALUE_1"/></translation>
+<translation id="939736085109172342">Nowy folder</translation>
+<translation id="8143660160623733249">Nazwa folderu</translation>
+<translation id="7525067979554623046">Utwórz</translation>
+<translation id="3328342773022002244">Więcej: <ph name="VALUE_1"/></translation>
+<translation id="1173894706177603556">Zmień nazwę</translation>
+<translation id="8754862810584312720">Nowa nazwa</translation>
+<translation id="3835757266268159587">Przenieść do kosza?</translation>
+<translation id="2873951654529031587">Kosz</translation>
+<translation id="5579107416727345733">Kosz jest pusty.</translation>
+<translation id="3157931365184549694">Przywróć</translation>
+<translation id="2191523955572010034">Wersje</translation>
+<translation id="4441300896695861045">Brak poprzednich wersji.</translation>
+<translation id="4369410272649304204">Ulubione</translation>
+<translation id="103399447019163500">Nie ma jeszcze ulubionych.</translation>
+<translation id="7443152561542545418">Dodaj do ulubionych</translation>
+<translation id="3836279383073156892">Usuń z ulubionych</translation>
+<translation id="7765158879357617694">Przenieś</translation>
+<translation id="6314912830763212735">Przenieś do folderu</translation>
+<translation id="2111538936585530997">Dysk na komputerze</translation>
+<translation id="6255796331073528215">Podłącz Nexus Cloud jako dysk sieciowy (WebDAV). Każde połączenie wydaje nowe hasło tego komputera; poprzednie przestaje działać.</translation>
+<translation id="3414377791714097615">Wydaj dane dostępu</translation>
+<translation id="1864111464094315414">Login</translation>
+<translation id="7288331682586819645">Hasło aplikacji</translation>
+<translation id="8915754040373151156">Windows: Eksplorator plików → Ten komputer → Mapuj dysk sieciowy → wklej adres, potem login i hasło.</translation>
+<translation id="7654442409505898344">Linux: Pliki → Inne położenia → Połącz z serwerem → adres z davs:// zamiast https://.</translation>
+<translation id="3999003705872678">Dysk na komputerze wymaga planu z synchronizacją chmury.</translation>
+<translation id="6896758677409633944">Kopiuj</translation>
+<translation id="3674091127050546021">Pobierz jako ZIP</translation>
+<translation id="2435457462613246316">Pokaż hasło</translation>
+<translation id="4565377596337484307">Ukryj hasło</translation>
+<translation id="6978505937623750641">Zarządzany przez: <ph name="VALUE_1"/></translation>
+<translation id="6741404225449663111">Nexus Cloud jest chwilowo niedostępny. Spróbuj później.</translation>
+<translation id="1049743911850919806">Incognito</translation>
+<translation id="2179819292691879735">Nie zapisuje się w historii Nexus; znika po zamknięciu.</translation>
+<translation id="9065203028668620118">Edytuj</translation>
+<translation id="5317780077021120954">Zapisz</translation>
+<translation id="1993700116370013512">Zapisano w Nexus Cloud</translation>
+<translation id="1008300736597575633">Plik zmienił się w Nexus Cloud od otwarcia.</translation>
+<translation id="2662805167823862231">Wczytaj nowszą wersję</translation>
+<translation id="2034971124472263449">Zapisz mimo to</translation>
+<translation id="6956112144569128296">Treść pliku <ph name="VALUE_1"/></translation>
+<translation id="4396077602257996089">Dziś w kalendarzu</translation>
+<translation id="5853615269601219155">Jeszcze dziś: <ph name="VALUE_1"/></translation>
+<translation id="7637746644695751022">Sprawdzaj strony także w Google Safe Browsing</translation>
+<translation id="6385047316353247045">Do Google trafiają fragmenty skrótów odwiedzanych adresów.</translation>
+<translation id="6468844145968751235">Niedostępne w tej wersji: wymaga klucza Google API.</translation>
+</translationbundle>

@@ -1,0 +1,1 @@
+ALTER TABLE "sync"."stores" ADD COLUMN "keystore_key" "bytea" NOT NULL;

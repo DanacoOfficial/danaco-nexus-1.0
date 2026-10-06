@@ -1,0 +1,84 @@
+import { generateKeyPairSync } from 'node:crypto';
+import { mkdtemp, readdir, readFile, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { describe, expect, it } from 'vitest';
+import { envSchema, loadReleases, parseCupKeys } from '../src/config.js';
+import { fileSink } from '../src/intake.js';
+
+const pem = generateKeyPairSync('ec', { namedCurve: 'prime256v1' })
+  .privateKey.export({ type: 'pkcs8', format: 'pem' })
+  .toString();
+const h = 'a'.repeat(64);
+
+describe('config', () => {
+  it('validates the environment', () => {
+    const env = envSchema.parse({ CUP_KEYS: '1=/k', RELEASES_FILE: '/r', INTAKE_DIR: '/i' });
+    expect(env).toMatchObject({ PORT: 8080, HOST: '0.0.0.0', SERVER_NAME: 'production' });
+    expect(() =>
+      envSchema.parse({ CUP_KEYS: '', RELEASES_FILE: '/r', INTAKE_DIR: '/i' }),
+    ).toThrow();
+    expect(() =>
+      envSchema.parse({ PORT: '70000', CUP_KEYS: '1=/k', RELEASES_FILE: '/r', INTAKE_DIR: '/i' }),
+    ).toThrow();
+  });
+
+  it('loads CUP keys from files', () => {
+    const read = (path: string) => {
+      expect(path).toBe('/secrets/cup-2.pem');
+      return pem;
+    };
+    const keys = parseCupKeys(' 2=/secrets/cup-2.pem ', read);
+    expect(keys[0]!.version).toBe(2);
+    expect(keys[0]!.privateKey.asymmetricKeyType).toBe('ec');
+    expect(() => parseCupKeys('nope', read)).toThrow(/is not <version>=<path>/);
+  });
+
+  it('reads keys and catalogs from disk by default', async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'cfg-'));
+    await writeFile(join(dir, 'k.pem'), pem);
+    await writeFile(join(dir, 'r.json'), '[]');
+    expect(parseCupKeys(`5=${join(dir, 'k.pem')}`)[0]!.version).toBe(5);
+    expect(loadReleases(join(dir, 'r.json'))).toEqual([]);
+  });
+
+  it('validates the release catalog', () => {
+    const good = [
+      {
+        appid: '{a}',
+        version: '141.0.1.0',
+        channel: 'stable',
+        platform: 'linux',
+        arch: 'x64',
+        full: { url: 'https://dl.test/a.crx3', sha256: h, size: 1 },
+        diffs: [{ from: h, url: 'https://dl.test/p', sha256: h, size: 1 }],
+        installer: { path: 'install.sh' },
+      },
+    ];
+    expect(loadReleases('/r', () => JSON.stringify(good))).toHaveLength(1);
+    const insecure = [{ ...good[0], full: { url: 'http://dl.test/a', sha256: h, size: 1 } }];
+    expect(() => loadReleases('/r', () => JSON.stringify(insecure))).toThrow();
+    const badHash = [{ ...good[0], full: { url: 'https://dl.test/a', sha256: 'x', size: 1 } }];
+    expect(() => loadReleases('/r', () => JSON.stringify(badHash))).toThrow();
+  });
+});
+
+describe('file intake', () => {
+  it('writes reports per kind and day with their content type', async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'intake-'));
+    const sink = fileSink(dir, () => new Date(Date.UTC(2026, 8, 30)));
+    await sink.crashReport(Buffer.from('dump'), 'application/octet-stream');
+    await sink.eventLog(Buffer.from('{}'), 'application/json');
+    const crash = await readdir(join(dir, 'crash', '2026-09-30'));
+    expect(crash).toHaveLength(2);
+    const bin = crash.find((name) => name.endsWith('.bin'))!;
+    expect(await readFile(join(dir, 'crash', '2026-09-30', bin), 'utf8')).toBe('dump');
+    const events = await readdir(join(dir, 'events', '2026-09-30'));
+    const type = events.find((name) => name.endsWith('.type'))!;
+    expect(await readFile(join(dir, 'events', '2026-09-30', type), 'utf8')).toBe(
+      'application/json',
+    );
+    // Default clock.
+    await fileSink(dir).eventLog(Buffer.from('x'), 'text/plain');
+  });
+});

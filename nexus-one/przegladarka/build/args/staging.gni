@@ -1,0 +1,16 @@
+# Nexus services of the Danaco Nexus staging environment (ADR-0045, ADR-0046),
+# for test builds: import after release.gni. Its sign-in pages ask for the
+# staging Basic Auth password.
+nexus_issuer = "https://test.danaco-nexus.pl"
+
+# Nexus One services of this workspace on the same staging host
+# (infrastruktura/deploy/stos, etap przedsionek): the OAuth/Gaia facade with the
+# Nexus token exchange, Chromium Sync and the update server with the threat
+# list.
+nexus_account_origin = "https://test.danaco-nexus.pl/nexus-one2/konto"
+nexus_sync_url = "https://test.danaco-nexus.pl/nexus-one2/sync/chrome-sync"
+nexus_update_check_url =
+    "https://test.danaco-nexus.pl/nexus-one2/update/service/update2/json"
+nexus_updater_crash_url =
+    "https://test.danaco-nexus.pl/nexus-one2/update/cr/report"
+nexus_updater_event_url = "https://test.danaco-nexus.pl/nexus-one2/update/log/"

@@ -1,0 +1,22 @@
+# Nexus vector icons (toolbar actions, module bar, location bar; ADR-0042).
+import("//components/vector_icons/vector_icons.gni")
+
+aggregate_vector_icons("nexus_vector_icons") {
+  icon_directory = "."
+  sources = [
+    "nexus_assistant.icon",
+    "nexus_cloud.icon",
+    "nexus_collections.icon",
+    "nexus_shield.icon",
+  ]
+}
+
+source_set("vector_icons") {
+  sources = get_target_outputs(":nexus_vector_icons")
+  deps = [
+    ":nexus_vector_icons",
+    "//base",
+    "//skia",
+    "//ui/gfx",
+  ]
+}

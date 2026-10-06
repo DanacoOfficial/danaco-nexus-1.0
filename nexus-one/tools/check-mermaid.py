@@ -1,0 +1,20 @@
+#!/usr/bin/env python3
+"""Renders every ```mermaid block in the given Markdown files with mmdc; exits non-zero on any failure."""
+import pathlib, re, subprocess, sys, tempfile
+
+BLOCK = re.compile(r"```mermaid\n(.*?)```", re.S)
+failures = 0
+total = 0
+with tempfile.TemporaryDirectory() as tmp:
+    for path in sys.argv[1:]:
+        for index, match in enumerate(BLOCK.finditer(pathlib.Path(path).read_text())):
+            total += 1
+            src = pathlib.Path(tmp, f"d{total}.mmd")
+            src.write_text(match.group(1))
+            result = subprocess.run(["mmdc", "-q", "-i", str(src), "-o", str(src.with_suffix(".svg"))],
+                                    capture_output=True, text=True)
+            if result.returncode != 0 or not src.with_suffix(".svg").exists():
+                failures += 1
+                print(f"FAIL {path} block {index + 1}: {(result.stderr or result.stdout).strip()[:400]}")
+print(f"mermaid: {total - failures}/{total} diagrams rendered")
+sys.exit(1 if failures else 0)
