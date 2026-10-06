@@ -29,12 +29,12 @@ jobs:
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
-          path: nexus-cloud
+          path: chmura
       # The image links @nexus/service-kit from nexus-account (file: dependency).
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           repository: nexus-one/nexus-account
-          path: nexus-account
+          path: sync
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           repository: nexus-one/nexus-one
@@ -48,8 +48,8 @@ jobs:
         env:
           IMAGE: ghcr.io/nexus-one/cloud-api:${{ needs.release-please.outputs.version }}
         run: |
-          mv nexus-cloud nexus-account workspace/
-          docker build -f workspace/nexus-cloud/apps/api/Dockerfile -t "$IMAGE" workspace
+          mv chmura sync workspace/
+          docker build -f workspace/chmura/apps/api/Dockerfile -t "$IMAGE" workspace
           docker run --rm -v /var/run/docker.sock:/var/run/docker.sock \
             aquasec/trivy:0.67.2 image --exit-code 1 --severity HIGH,CRITICAL "$IMAGE"
           docker push "$IMAGE"

@@ -11,9 +11,9 @@
     "api-types": "openapi-typescript ../api/openapi.json -o src/api/schema.d.ts"
   },
   "dependencies": {
-    "@nexus/react": "link:../../../nexus-design-system/packages/react",
-    "@nexus/styles": "link:../../../nexus-design-system/packages/styles",
-    "@nexus/tokens": "link:../../../nexus-design-system/packages/tokens",
+    "@nexus/react": "link:../../../system-projektowy/packages/react",
+    "@nexus/styles": "link:../../../system-projektowy/packages/styles",
+    "@nexus/tokens": "link:../../../system-projektowy/packages/tokens",
     "openapi-fetch": "^0.15.0",
     "react": "^19.3.0",
     "react-dom": "^19.3.0",

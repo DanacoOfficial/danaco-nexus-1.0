@@ -227,8 +227,8 @@ importers:
         specifier: 12.0.2
         version: 12.0.2(@nestjs/common@12.1.1(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@10.2.2))(@nestjs/core@12.1.1(@nestjs/common@12.1.1(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@10.2.2))(reflect-metadata@0.2.2)(rxjs@7.8.2))(reflect-metadata@0.2.2)(typescript@6.0.3)
       '@nexus/service-kit':
-        specifier: file:../../../nexus-account/packages/service-kit
-        version: file:../nexus-account/packages/service-kit(@nestjs/common@12.1.1(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@10.2.2))(@nestjs/core@12.1.1(@nestjs/common@12.1.1(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@10.2.2))(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/platform-fastify@12.1.1(@nestjs/common@12.1.1(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@10.2.2))(@nestjs/core@12.1.1(@nestjs/common@12.1.1(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@10.2.2))(reflect-metadata@0.2.2)(rxjs@7.8.2)))(@nestjs/swagger@12.0.2(@nestjs/common@12.1.1(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@10.2.2))(@nestjs/core@12.1.1(@nestjs/common@12.1.1(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@10.2.2))(reflect-metadata@0.2.2)(rxjs@7.8.2))(reflect-metadata@0.2.2)(typescript@6.0.3))(@opentelemetry/core@2.11.0(@opentelemetry/api@1.9.1))(fastify@5.12.5)(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@10.2.2)(zod@4.6.5)
+        specifier: file:../../../sync/packages/service-kit
+        version: file:../sync/packages/service-kit(@nestjs/common@12.1.1(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@10.2.2))(@nestjs/core@12.1.1(@nestjs/common@12.1.1(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@10.2.2))(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/platform-fastify@12.1.1(@nestjs/common@12.1.1(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@10.2.2))(@nestjs/core@12.1.1(@nestjs/common@12.1.1(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@10.2.2))(reflect-metadata@0.2.2)(rxjs@7.8.2)))(@nestjs/swagger@12.0.2(@nestjs/common@12.1.1(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@10.2.2))(@nestjs/core@12.1.1(@nestjs/common@12.1.1(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@10.2.2))(reflect-metadata@0.2.2)(rxjs@7.8.2))(reflect-metadata@0.2.2)(typescript@6.0.3))(@opentelemetry/core@2.11.0(@opentelemetry/api@1.9.1))(fastify@5.12.5)(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@10.2.2)(zod@4.6.5)
       '@node-rs/argon2':
         specifier: 2.2.1
         version: 2.2.1
@@ -279,14 +279,14 @@ importers:
   apps/portal:
     dependencies:
       '@nexus/react':
-        specifier: link:../../../nexus-design-system/packages/react
-        version: link:../../../nexus-design-system/packages/react
+        specifier: link:../../../system-projektowy/packages/react
+        version: link:../../../system-projektowy/packages/react
       '@nexus/styles':
-        specifier: link:../../../nexus-design-system/packages/styles
-        version: link:../../../nexus-design-system/packages/styles
+        specifier: link:../../../system-projektowy/packages/styles
+        version: link:../../../system-projektowy/packages/styles
       '@nexus/tokens':
-        specifier: link:../../../nexus-design-system/packages/tokens
-        version: link:../../../nexus-design-system/packages/tokens
+        specifier: link:../../../system-projektowy/packages/tokens
+        version: link:../../../system-projektowy/packages/tokens
       openapi-fetch:
         specifier: ^0.15.0
         version: 0.15.2
@@ -1045,8 +1045,8 @@ packages:
       typescript:
         optional: true
 
-  '@nexus/service-kit@file:../nexus-account/packages/service-kit':
-    resolution: {directory: ../nexus-account/packages/service-kit, type: directory}
+  '@nexus/service-kit@file:../sync/packages/service-kit':
+    resolution: {directory: ../sync/packages/service-kit, type: directory}
     peerDependencies:
       '@nestjs/common': 12.1.1
       '@nestjs/core': 12.1.1
@@ -4760,7 +4760,7 @@ snapshots:
     optionalDependencies:
       typescript: 6.0.3
 
-  '@nexus/service-kit@file:../nexus-account/packages/service-kit(@nestjs/common@12.1.1(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@10.2.2))(@nestjs/core@12.1.1(@nestjs/common@12.1.1(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@10.2.2))(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/platform-fastify@12.1.1(@nestjs/common@12.1.1(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@10.2.2))(@nestjs/core@12.1.1(@nestjs/common@12.1.1(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@10.2.2))(reflect-metadata@0.2.2)(rxjs@7.8.2)))(@nestjs/swagger@12.0.2(@nestjs/common@12.1.1(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@10.2.2))(@nestjs/core@12.1.1(@nestjs/common@12.1.1(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@10.2.2))(reflect-metadata@0.2.2)(rxjs@7.8.2))(reflect-metadata@0.2.2)(typescript@6.0.3))(@opentelemetry/core@2.11.0(@opentelemetry/api@1.9.1))(fastify@5.12.5)(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@10.2.2)(zod@4.6.5)':
+  '@nexus/service-kit@file:../sync/packages/service-kit(@nestjs/common@12.1.1(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@10.2.2))(@nestjs/core@12.1.1(@nestjs/common@12.1.1(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@10.2.2))(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/platform-fastify@12.1.1(@nestjs/common@12.1.1(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@10.2.2))(@nestjs/core@12.1.1(@nestjs/common@12.1.1(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@10.2.2))(reflect-metadata@0.2.2)(rxjs@7.8.2)))(@nestjs/swagger@12.0.2(@nestjs/common@12.1.1(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@10.2.2))(@nestjs/core@12.1.1(@nestjs/common@12.1.1(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@10.2.2))(reflect-metadata@0.2.2)(rxjs@7.8.2))(reflect-metadata@0.2.2)(typescript@6.0.3))(@opentelemetry/core@2.11.0(@opentelemetry/api@1.9.1))(fastify@5.12.5)(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@10.2.2)(zod@4.6.5)':
     dependencies:
       '@nestjs/common': 12.1.1(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@10.2.2)
       '@nestjs/core': 12.1.1(@nestjs/common@12.1.1(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@10.2.2))(reflect-metadata@0.2.2)(rxjs@7.8.2)

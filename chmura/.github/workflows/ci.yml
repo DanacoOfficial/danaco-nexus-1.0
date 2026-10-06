@@ -16,7 +16,7 @@ concurrency:
 # source (ADR-0022), so the repositories are checked out side by side as in the workspace.
 jobs:
   test:
-    # Check names "lint" and "test" are required by branch protection (nexus-infra/github).
+    # Check names "lint" and "test" are required by branch protection (infrastruktura/github).
     name: ${{ matrix.task }}
     runs-on: ubuntu-24.04
     strategy:
@@ -25,41 +25,41 @@ jobs:
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
-          path: nexus-cloud
+          path: chmura
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           repository: nexus-one/nexus-account
-          path: nexus-account
+          path: sync
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           repository: nexus-one/nexus-design-system
-          path: nexus-design-system
+          path: system-projektowy
       - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
         with:
-          package_json_file: nexus-cloud/package.json
+          package_json_file: chmura/package.json
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
         with:
           node-version: 24
-      - run: pnpm -C nexus-design-system install --frozen-lockfile && pnpm -C nexus-design-system build
-      - run: pnpm -C nexus-account install --frozen-lockfile
+      - run: pnpm -C system-projektowy install --frozen-lockfile && pnpm -C system-projektowy build
+      - run: pnpm -C sync install --frozen-lockfile
       # The injected copy of service-kit is taken at install time, so it is built first.
-      - run: pnpm -C nexus-account/packages/service-kit build
-      - run: pnpm -C nexus-cloud install --frozen-lockfile
+      - run: pnpm -C sync/packages/service-kit build
+      - run: pnpm -C chmura install --frozen-lockfile
       - if: matrix.task == 'lint'
-        run: pnpm -C nexus-cloud lint && pnpm -C nexus-cloud typecheck
+        run: pnpm -C chmura lint && pnpm -C chmura typecheck
       - if: matrix.task == 'test'
-        run: pnpm -C nexus-cloud exec playwright install --with-deps chromium
+        run: pnpm -C chmura exec playwright install --with-deps chromium
       # Unit, integration (PostgreSQL, Valkey, MinIO, ClamAV) and portal tests; 95% coverage gate.
       - if: matrix.task == 'test'
-        run: pnpm -C nexus-cloud test
+        run: pnpm -C chmura test
       - if: matrix.task == 'test'
         name: OpenAPI contract is up to date
-        run: git -C nexus-cloud diff --exit-code apps/api/openapi.json
+        run: git -C chmura diff --exit-code apps/api/openapi.json
       - if: matrix.task == 'test' && always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: coverage
-          path: nexus-cloud/coverage/
+          path: chmura/coverage/
 
   codeql:
     runs-on: ubuntu-24.04
