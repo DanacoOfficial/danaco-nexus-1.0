@@ -41,7 +41,7 @@ Wdrożenie wykonuje orkiestrator na polecenie właściciela.
    gdy `deploy/caddy/*.caddy` wydania różni się od `/etc/caddy/witryny`.
 2. Próba na kopii (nie na żywym katalogu): skopiować `/etc/caddy` do katalogu tymczasowego,
    podmienić plik, w kopii przestawić `import /etc/caddy/witryny/…` oraz ścieżki dzienników
-   `output file /var/log/caddy/…` (walidacja jako root otworzyłaby dzienniki i mogłaby założyć
+   `output file /danaco-services/logs/…` (walidacja jako root otworzyłaby dzienniki i mogłaby założyć
    pliki należące do roota), `admin off`, po czym:
    ```bash
    sudo /danaco/uslugi/caddy/caddy validate --config <kopia>/Caddyfile --adapter caddyfile
