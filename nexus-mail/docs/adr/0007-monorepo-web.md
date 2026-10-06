@@ -16,7 +16,7 @@
 
 ## Decyzja
 
-Next.js dla `apps/web`, `apps/account-center` i `nexus-mail-admin/apps/web`; pnpm workspaces
+Next.js dla `apps/web`, `apps/account-center` i `administracja/apps/web`; pnpm workspaces
 bez dodatkowego orkiestratora (`pnpm -r`). Tailwind CSS 4 z tokenami z `packages/design-system`.
 Aplikacja desktop osadza statyczny eksport `apps/web` (`next build` z `output: 'export'` w profilu
 desktop) — jeden kod interfejsu.

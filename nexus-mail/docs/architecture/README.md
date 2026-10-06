@@ -33,10 +33,10 @@
 | control-plane | `nexus-mail-server` | domeny i kreator DNS, skrzynki, samoobsługa, ślad wiadomości, organizacje | 0019, 0022 |
 | Nexus Accounts | `nexus-mail-accounts` | dostawca OIDC, rejestracja, MFA (TOTP, passkeys), urządzenia, provisioning | 0008, 0011, 0014 |
 | assistant (Copilot) | `nexus-mail-copilot` | brama modeli z przełączaniem, limity, treść poczty jako dane | 0012, 0024 |
-| admin-api + portal | `nexus-mail-admin`, `nexus-mail/apps/admin` | RBAC 4 role × 21 operacji, audyt | 0025 |
-| webmail, Account Center | `nexus-mail/apps/web`, `apps/account-center` | Next.js z BFF: tokeny tylko na serwerze, sesje szyfrowane w Valkey | 0007, 0020, 0021 |
-| desktop, mobile | `nexus-mail/apps/desktop`, `apps/mobile` | Tauri 2 (okno webmaila, powiadomienia), Expo (PKCE, Keystore/Keychain) | 0005, 0006 |
-| wspólne pakiety | `nexus-mail/packages/*` | klient JMAP, domena, synchronizacja, design system (4 motywy), i18n, marka | 0009, 0013, 0017 |
+| admin-api + portal | `nexus-mail-admin`, `aplikacja/apps/admin` | RBAC 4 role × 21 operacji, audyt | 0025 |
+| webmail, Account Center | `aplikacja/apps/web`, `apps/account-center` | Next.js z BFF: tokeny tylko na serwerze, sesje szyfrowane w Valkey | 0007, 0020, 0021 |
+| desktop, mobile | `aplikacja/apps/desktop`, `apps/mobile` | Tauri 2 (okno webmaila, powiadomienia), Expo (PKCE, Keystore/Keychain) | 0005, 0006 |
+| wspólne pakiety | `aplikacja/packages/*` | klient JMAP, domena, synchronizacja, design system (4 motywy), i18n, marka | 0009, 0013, 0017 |
 | wdrożenie | `nexus-mail-infra` | Compose, Helm, Terraform, monitoring, kopie | 0026 |
 
 ## Uwierzytelnianie i autoryzacja

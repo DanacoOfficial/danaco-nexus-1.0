@@ -1,7 +1,7 @@
 # testssl.sh — listenery TLS Stalwarta (2026-09-30)
 
 Cel: stos deweloperski na 127.0.0.1 — submission z niejawnym TLS (12465), IMAPS (12993), HTTPS JMAP/DAV
-(12443). Certyfikat stosu deweloperskiego jest samopodpisany (`nexus-mail-server/.run/tls`), więc
+(12443). Certyfikat stosu deweloperskiego jest samopodpisany (`serwer/.run/tls`), więc
 znaleziska certyfikatu są artefaktem środowiska testowego, a nie produktu. Surowe wyniki:
 `logs/security/testssl-*.json`, próg `--severity MEDIUM`.
 

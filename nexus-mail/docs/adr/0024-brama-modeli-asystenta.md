@@ -16,7 +16,7 @@ Webmail trzyma tokeny po stronie serwera (BFF, ADR-0021); aplikacje natywne maj�
 
 ## Decyzje
 
-1. **Pakiet bramy bez frameworka** — `nexus-mail-copilot/packages/model-gateway`: interfejs
+1. **Pakiet bramy bez frameworka** — `asystent/packages/model-gateway`: interfejs
    `ProviderAdapter.stream(request) → AsyncIterable<Chunk>`, znormalizowane fragmenty (`text`, `usage`,
    `done`). Adaptery: OpenAI Chat Completions (SSE), Anthropic Messages (SSE), Gemini
    `streamGenerateContent?alt=sse`, Ollama `/api/chat` (NDJSON). OpenRouter to adapter OpenAI z innym

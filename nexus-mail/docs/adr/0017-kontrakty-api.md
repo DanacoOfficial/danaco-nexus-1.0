@@ -15,7 +15,7 @@
 ## Decyzja
 
 Każda usługa NestJS eksportuje `openapi.json` skryptem `openapi:export` (bez uruchamiania serwera
-sieciowego); plik jest wersjonowany w repozytorium usługi; `nexus-mail/packages/api-clients`
+sieciowego); plik jest wersjonowany w repozytorium usługi; `aplikacja/packages/api-clients`
 generuje typy (`openapi-typescript`) i używa `openapi-fetch`. CI porównuje wygenerowany plik
 z zapisanym. Walidacja wejścia: `zod` (schematy dzielone z dokumentacją przez `nestjs-zod`).
 Błędy: RFC 9457 (`application/problem+json`).

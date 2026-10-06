@@ -1,6 +1,6 @@
 # Pomiar: przyjmowanie poczty SMTP (MX)
 
-Data: 2026-09-30. Narzędzie: `nexus-mail-infra/perf/smtp-load.mjs`. Surowe wyniki:
+Data: 2026-09-30. Narzędzie: `infrastruktura/perf/smtp-load.mjs`. Surowe wyniki:
 `logs/perf/smtp-10x200.jsonl`.
 
 ## Warunki

@@ -25,7 +25,7 @@ EWS dotyczy więc wyłącznie Exchange Server on-premises.
 
 ## Decyzja
 
-- Usługa `connector` w `nexus-mail-server/apps/connector` (NestJS): adaptery `imap` (imapflow +
+- Usługa `connector` w `serwer/apps/connector` (NestJS): adaptery `imap` (imapflow +
   nodemailer, autokonfiguracja: Thunderbird autoconfig/ISPDB, SRV RFC 6186, MX heurystyka),
   `gmail` (Gmail API; XOAUTH2 dla IMAP jako rezerwa), `microsoft-graph` (Graph `/me/messages`,
   delta query, subskrypcje), `ews` (Exchange on-premises, SOAP 2016 SP1).

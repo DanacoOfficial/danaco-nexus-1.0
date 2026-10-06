@@ -21,7 +21,7 @@ który nie wynosi poczty poza kontrolę użytkownika.
 | Obszar | Wymagania | Realizacja |
 |---|---|---|
 | Serwer | SMTP/Submission, IMAP, POP3, JMAP, CalDAV, CardDAV, ManageSieve; DKIM (RSA+Ed25519), SPF, DMARC, ARC, MTA-STS, TLS-RPT, DANE; antyspam, antywirus; limity wysyłki | Stalwart 0.16.24 + plan (ADR-0001) |
-| Webmail | lista wirtualizowana, wątki, czytnik z bezpiecznym HTML, edytor, wyszukiwanie z operatorami, reguły Sieve, opóźniona wysyłka i cofnięcie, skróty klawiszowe, offline | `nexus-mail/apps/web` (F7) |
+| Webmail | lista wirtualizowana, wątki, czytnik z bezpiecznym HTML, edytor, wyszukiwanie z operatorami, reguły Sieve, opóźniona wysyłka i cofnięcie, skróty klawiszowe, offline | `aplikacja/apps/web` (F7) |
 | Moduły | Kalendarz (iTIP/RSVP), Zadania (VTODO), Kontakty, Notatki | F8 (ADR-0002, ADR-0015) |
 | Konto | rejestracja z CAPTCHA, weryfikacja e-mail, MFA (TOTP, passkeys), urządzenia i sesje, usunięcie konta | Nexus Accounts, Account Center (F6, F10) |
 | Samoobsługa | skrzynki, aliasy, grupy, własne domeny z kreatorem DNS | Account Center + control-plane (ADR-0022) |

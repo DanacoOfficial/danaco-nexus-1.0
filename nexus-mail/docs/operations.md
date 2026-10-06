@@ -1,6 +1,6 @@
 # Runbook operacyjny
 
-Codzienna obsługa instalacji Compose (`nexus-mail-infra/compose`). Polecenia z katalogu `nexus-mail-infra`;
+Codzienna obsługa instalacji Compose (`infrastruktura/compose`). Polecenia z katalogu `nexus-mail-infra`;
 `dc` = `docker compose -f compose/compose.yaml`.
 
 ## Stan i zdrowie
@@ -107,7 +107,7 @@ usunięcie z listy; do czasu usunięcia: przekaźnik (`OUTBOUND_RELAY=host:port`
 ## Kopie zapasowe
 
 Co godzinę `backup/backup.sh /var/backups/nexus/$(date +%Y%m%dT%H)` (timer systemd), kopia poza host.
-Odtworzenie i RPO/RTO: `nexus-mail-infra/backup/README.md` oraz `docs/dr.md`.
+Odtworzenie i RPO/RTO: `infrastruktura/backup/README.md` oraz `docs/dr.md`.
 
 ## Aktualizacje
 

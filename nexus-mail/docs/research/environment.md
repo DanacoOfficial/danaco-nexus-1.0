@@ -61,7 +61,7 @@
 | 127.0.0.1:8930, 8950, 8940, 8010 | Nexus API, FrankenPHP, LanguageTool | |
 
 Wniosek: pełny stos pocztowy uruchamiany lokalnie **na portach zastępczych, wyłącznie na 127.0.0.1**,
-z danymi w katalogu obszaru roboczego. Przydział portów — `nexus-mail-infra/docs/ports.md`.
+z danymi w katalogu obszaru roboczego. Przydział portów — `infrastruktura/docs/ports.md`.
 
 ## 4. Ekosystem Nexus — co istnieje
 

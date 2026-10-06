@@ -1,6 +1,6 @@
 # Nexus Mail Design System
 
-Źródło: `nexus-mail/packages/design-system` (ADR-0009), marka: `nexus-mail/packages/brand` (ADR-0013).
+Źródło: `aplikacja/packages/design-system` (ADR-0009), marka: `aplikacja/packages/brand` (ADR-0013).
 
 ## Warstwy
 

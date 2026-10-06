@@ -16,6 +16,6 @@
 | E2E desktop | WebdriverIO + `tauri-driver` pod `Xvfb` |
 | E2E mobile | Maestro na emulatorze Androida |
 | wizualne | Playwright `toHaveScreenshot` w Storybook |
-| wydajność | k6, generator SMTP (`smtp-load` w `nexus-mail-server/tools`) |
+| wydajność | k6, generator SMTP (`smtp-load` w `serwer/tools`) |
 
 Rozważone: Jest (wolniejszy, słabsze ESM), Cypress (brak WebKit, gorsza równoległość) — odrzucone.

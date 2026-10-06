@@ -1,7 +1,7 @@
 # Wdrożenie Nexus Mail
 
 Przewodnik od zera do działającej instalacji produkcyjnej na jednym hoście (Docker Compose, ADR-0026).
-Wariant Kubernetes: `nexus-mail-infra/helm/nexus-mail` (te same obrazy, zmienne i sekrety).
+Wariant Kubernetes: `infrastruktura/helm/nexus-mail` (te same obrazy, zmienne i sekrety).
 
 ## 1. Wymagania
 
@@ -10,14 +10,14 @@ Wariant Kubernetes: `nexus-mail-infra/helm/nexus-mail` (te same obrazy, zmienne 
 | Host | 4 vCPU, 8 GB RAM, 80 GB SSD | Debian 13 lub Ubuntu 24.04; ~10 tys. skrzynek |
 | Adresy | stały IPv4 (i IPv6) | IP bez wpisów na listach DNSBL; operator pozwala na ruch wychodzący na port 25 |
 | rDNS | PTR obu adresów → `mail.<domena>` | ustawiany u operatora (Terraform: `hcloud_rdns`) |
-| DNS | strefa domeny z obsługą TXT, MX, SRV, CAA | Terraform: `nexus-mail-infra/terraform/dns.tf` (Cloudflare) |
+| DNS | strefa domeny z obsługą TXT, MX, SRV, CAA | Terraform: `infrastruktura/terraform/dns.tf` (Cloudflare) |
 | Porty | 25, 465, 587, 993, 995, 4190, 80, 443 (TCP), 443 (UDP) | 22 tylko z sieci administracyjnych |
 | Oprogramowanie | Docker 27+ z Compose v2, `make`, `jq`, `openssl` | cloud-init z `terraform/cloud-init.yaml` |
 
 ## 2. Maszyna i DNS (Terraform)
 
 ```bash
-cd nexus-mail-infra/terraform
+cd infrastruktura/terraform
 terraform init
 terraform apply -var domain=danaco-nexus.pl -var cloudflare_zone_id=<strefa> \
   -var ssh_public_key="$(cat ~/.ssh/id_ed25519.pub)" -var 'admin_networks=["<sieć>/32"]' \

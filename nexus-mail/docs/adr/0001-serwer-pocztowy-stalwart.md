@@ -44,7 +44,7 @@ Stalwart 0.16.24 (wersja przypięta, suma SHA-256 jak w produkcji). Funkcje Ente
 używane: śledzenie wiadomości (message trace), wielodzierżawność organizacji i archiwizacja
 realizuje płaszczyzna sterowania NestJS na podstawie webhooków Stalwarta (`x:WebHook`) i własnej
 bazy (ADR-0019). Antywirus: ClamAV (`clamd` + `clamav-milter`) podpięty obiektem `x:MtaMilter`.
-Płaszczyzna sterowania (`nexus-mail-server/apps/control-plane`, NestJS) zarządza Stalwartem
+Płaszczyzna sterowania (`serwer/apps/control-plane`, NestJS) zarządza Stalwartem
 wyłącznie przez API JMAP `x:*` i deklaratywny plan NDJSON (`stalwart-cli apply`).
 
 ## Konsekwencje

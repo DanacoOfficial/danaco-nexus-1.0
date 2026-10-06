@@ -45,7 +45,7 @@ Przebieg 2026-09-30 (format, lint, typy, testy z pokryciem, budowa w każdym rep
 - Obrazy: `nexus-mail/{accounts, control-plane, stalwart-init, assistant, admin-api, web, account-center, admin}:dev`
   (lokalnie; w CI publikacja do GHCR z podpisem cosign).
 - Android APK (release, Gradle) z F11, sprawdzony testem Maestro na emulatorze.
-- Desktop Linux: `nexus-mail/apps/desktop/src-tauri/target/release/nexus-mail-desktop` (9,8 MB, Tauri 2,
+- Desktop Linux: `aplikacja/apps/desktop/src-tauri/target/release/nexus-mail-desktop` (9,8 MB, Tauri 2,
   `cargo fmt`, `clippy -D warnings` i testy czyste); pakiety Windows/macOS i podpis — `BLOCKERS.md`.
 - Dokumentacja: `docs/` (PRD, architektura, C4, sekwencje, API, UX, bezpieczeństwo, wdrożenie, runbook, DR,
   design system, wydajność).
