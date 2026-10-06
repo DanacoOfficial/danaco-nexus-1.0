@@ -25,7 +25,11 @@ set -Eeuo pipefail
 
 # shellcheck source=uklad.sh
 . "$(dirname "${BASH_SOURCE[0]}")/uklad.sh"
-case "${1:-}" in -h | --help) sed -n '2,20p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;; esac
+case "${1:-}" in -h | --help)
+  sed -n '2,20p' "$0" | sed 's/^# \{0,1\}//'
+  exit 0
+  ;;
+esac
 wczytaj_aplikacje "${1:-}"
 shift
 
@@ -35,15 +39,36 @@ KORZEN_KODU=""
 REF=""
 while [ $# -gt 0 ]; do
   case "$1" in
-    --bez-bramki) BEZ_BRAMKI=--bez-bramki; shift ;;
-    --podglad) PODGLAD=1; shift ;;
-    --kod) KORZEN_KODU="${2:?--kod wymaga katalogu}"; shift 2 ;;
-    --ref) REF="${2:?--ref wymaga nazwy albo commita}"; shift 2 ;;
-    -h | --help) sed -n '2,20p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
-    *) echo "Nieznany argument: $1 (znane: --bez-bramki, --podglad, --kod, --ref)" >&2; exit 2 ;;
+    --bez-bramki)
+      BEZ_BRAMKI=--bez-bramki
+      shift
+      ;;
+    --podglad)
+      PODGLAD=1
+      shift
+      ;;
+    --kod)
+      KORZEN_KODU="${2:?--kod wymaga katalogu}"
+      shift 2
+      ;;
+    --ref)
+      REF="${2:?--ref wymaga nazwy albo commita}"
+      shift 2
+      ;;
+    -h | --help)
+      sed -n '2,20p' "$0" | sed 's/^# \{0,1\}//'
+      exit 0
+      ;;
+    *)
+      echo "Nieznany argument: $1 (znane: --bez-bramki, --podglad, --kod, --ref)" >&2
+      exit 2
+      ;;
   esac
 done
-[ -z "$KORZEN_KODU" ] || [ -z "$REF" ] || { echo "--ref dotyczy kopii do budowy, nie --kod." >&2; exit 2; }
+[ -z "$KORZEN_KODU" ] || [ -z "$REF" ] || {
+  echo "--ref dotyczy kopii do budowy, nie --kod." >&2
+  exit 2
+}
 
 # Wersję czytają usługi, a pisze wyłącznie konto budujące: bez prawa zapisu dla innych.
 umask 022
@@ -75,8 +100,8 @@ KORZEN_KODU="$(cd "$KORZEN_KODU" && pwd -P)"
 # Nazwa wersji czytelna dla właściciela: data i godzina (czas polski) oraz kolejny numer wydania.
 # Numer to największy numer w magazynie plus jeden (pod blokadą budowy); bieżąca wersja produkcji
 # zostaje w magazynie zawsze, więc numer nie wraca do wartości już użytej na produkcji.
-NUMER=$(( $(find "$WERSJE" -mindepth 1 -maxdepth 1 -name '*_nr-*' -printf '%f\n' 2>/dev/null \
-  | sed -n 's/.*_nr-\([0-9]*\).*/\1/p' | sort -n | tail -n 1) + 1 ))
+NUMER=$(($(find "$WERSJE" -mindepth 1 -maxdepth 1 -name '*_nr-*' -printf '%f\n' 2>/dev/null |
+  sed -n 's/.*_nr-\([0-9]*\).*/\1/p' | sort -n | tail -n 1) + 1))
 ZNACZNIK="$(TZ=Europe/Warsaw date +%Y-%m-%d_%H%M)_nr-$NUMER"
 DOCELOWY="$WERSJE/$ZNACZNIK"
 DZIENNIK="$(dziennik_etapu budowa)/wydanie-$ZNACZNIK.log"
@@ -93,9 +118,12 @@ powiedz() {
   printf '%s\n' "$*" | tee -a "$DZIENNIK" >&2
 }
 
-# Przerwanie samo mówi, na którym kroku stanęło i gdzie jest dziennik.
+# Przerwanie samo mówi, na którym kroku stanęło i gdzie jest dziennik. Tylko w głównej powłoce:
+# z -E pułapka działa też w podpowłokach, których wyjście idzie do dziennika — `tail` dziennika
+# do niego samego nie kończyłby się nigdy.
 na_bledzie() {
   kod=$?
+  [ "$BASHPID" = "$$" ] || return 0
   printf 'przerwano na kroku: %s (kod %d)\n' "$KROK" "$kod" >&2
   printf 'dziennik wydania: %s\n' "$DZIENNIK" >&2
   tail -n 15 "$DZIENNIK" >&2
@@ -114,13 +142,15 @@ sprzataj_tymczasowe() {
   if [ ${#TYMCZASOWE[@]} -gt 0 ]; then rm -rf "${TYMCZASOWE[@]}"; fi
   if [ -n "$KOPIA" ]; then
     cd /
-    bash "$SKRYPTY/kopia-budowy.sh" "$APLIKACJA" --usun "$KOPIA" >/dev/null 2>&1 \
-      || echo "UWAGA: kopia do budowy $KOPIA została — usuń ją: $SKRYPTY/kopia-budowy.sh $APLIKACJA --usun $KOPIA" >&2
+    bash "$SKRYPTY/kopia-budowy.sh" "$APLIKACJA" --usun "$KOPIA" >/dev/null 2>&1 ||
+      echo "UWAGA: kopia do budowy $KOPIA została — usuń ją: $SKRYPTY/kopia-budowy.sh $APLIKACJA --usun $KOPIA" >&2
   fi
 }
 trap sprzataj_tymczasowe EXIT
 
 cd "$KORZEN_KODU"
+# Testy wydań w repozytorium aplikacji szukają wspólnych skryptów tutaj.
+export WYDANIA_SKRYPTY="$SKRYPTY"
 wczytaj_haki "$KORZEN_KODU" || [ -z "$HAKI" ] || echo "UWAGA: w drzewie budowy nie ma $HAKI — budowa bez haków aplikacji" >&2
 sprawdz_parametry_aplikacji
 
@@ -222,22 +252,22 @@ rm -rf "$DOCELOWY.tmp"
 mkdir -p "$DOCELOWY.tmp"
 artefakt_aplikacji "$DOCELOWY.tmp"
 
-git rev-parse HEAD > "$DOCELOWY.tmp/WYDANIE-COMMIT" 2>/dev/null || echo brak > "$DOCELOWY.tmp/WYDANIE-COMMIT"
-printf '%s\nbramka=%s\n' "$ZRODLO" "$RODZAJ_BRAMKI" > "$DOCELOWY.tmp/WYDANIE-ZRODLO"
+git rev-parse HEAD >"$DOCELOWY.tmp/WYDANIE-COMMIT" 2>/dev/null || echo brak >"$DOCELOWY.tmp/WYDANIE-COMMIT"
+printf '%s\nbramka=%s\n' "$ZRODLO" "$RODZAJ_BRAMKI" >"$DOCELOWY.tmp/WYDANIE-ZRODLO"
 # Zawsze, także pusty: pusty plik mówi „drzewo czyste”, a brak pliku nie mówiłby nic.
 if grep -qx 'commit=brak' <<<"$ZRODLO"; then
-  : > "$DOCELOWY.tmp/WYDANIE-ZMIANY"
+  : >"$DOCELOWY.tmp/WYDANIE-ZMIANY"
 else
-  git status --porcelain > "$DOCELOWY.tmp/WYDANIE-ZMIANY" 2>/dev/null || : > "$DOCELOWY.tmp/WYDANIE-ZMIANY"
+  git status --porcelain >"$DOCELOWY.tmp/WYDANIE-ZMIANY" 2>/dev/null || : >"$DOCELOWY.tmp/WYDANIE-ZMIANY"
 fi
-date -Is > "$DOCELOWY.tmp/WYDANIE-DATA"
+date -Is >"$DOCELOWY.tmp/WYDANIE-DATA"
 
 # Manifest sum: każdy plik wersji z sumą SHA-256, także WYDANIE-*. Sprawdza go wypchnij.sh
 # (sha256sum -c w katalogu wersji); sumę samego manifestu zapisują dzienniki budowy i promocji.
 powiedz "--- manifest sum SHA-256 ---"
-( cd "$DOCELOWY.tmp" && find . -type f ! -name MANIFEST.sha256 -print0 | LC_ALL=C sort -z \
-    | xargs -0 -r sha256sum ) > "$DOCELOWY.tmp/MANIFEST.sha256"
-powiedz "manifest: $(wc -l < "$DOCELOWY.tmp/MANIFEST.sha256") plików, sha256 manifestu $(sha256sum "$DOCELOWY.tmp/MANIFEST.sha256" | cut -d' ' -f1)"
+(cd "$DOCELOWY.tmp" && find . -type f ! -name MANIFEST.sha256 -print0 | LC_ALL=C sort -z |
+  xargs -0 -r sha256sum) >"$DOCELOWY.tmp/MANIFEST.sha256"
+powiedz "manifest: $(wc -l <"$DOCELOWY.tmp/MANIFEST.sha256") plików, sha256 manifestu $(sha256sum "$DOCELOWY.tmp/MANIFEST.sha256" | cut -d' ' -f1)"
 
 # Utwardzenie: wersja należy do root i nikt nie ma prawa zapisu — usługa i konto budujące mogą ją
 # tylko czytać. Przed przemianowaniem, więc wersja pojawia się od razu utwardzona.

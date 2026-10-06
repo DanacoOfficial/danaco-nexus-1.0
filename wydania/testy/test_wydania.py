@@ -620,3 +620,14 @@ def test_shellcheck_skryptow() -> None:
         check=False,
     )
     assert wynik.returncode == 0, wynik.stdout
+
+
+def test_formatowanie_skryptow_shfmt() -> None:
+    shfmt = shutil.which("shfmt")
+    if shfmt is None:
+        pytest.skip("brak shfmt")
+    pliki = sorted(str(p) for p in SKRYPTY.glob("*.sh"))
+    wynik = subprocess.run(
+        [shfmt, "-i", "2", "-ci", "-d", *pliki], capture_output=True, text=True, check=False
+    )
+    assert wynik.returncode == 0, wynik.stdout

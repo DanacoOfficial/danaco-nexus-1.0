@@ -14,7 +14,11 @@ set -euo pipefail
 
 # shellcheck source=uklad.sh
 . "$(dirname "${BASH_SOURCE[0]}")/uklad.sh"
-case "${1:-}" in -h | --help) sed -n '2,11p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;; esac
+case "${1:-}" in -h | --help)
+  sed -n '2,11p' "$0" | sed 's/^# \{0,1\}//'
+  exit 0
+  ;;
+esac
 wczytaj_aplikacje "${1:-}"
 NR="${2:-1}"
 case "$NR" in
@@ -28,13 +32,22 @@ if [ "$NR" -lt 1 ] || [ "$NR" -gt "$ILE_PUNKTOW" ]; then
   echo "Numer punktu przywracania to 1–$ILE_PUNKTOW, nie $NR." >&2
   exit 2
 fi
-[ -d "$PRZYWRACANIE" ] || { echo "Nie ma punktów przywracania ($PRZYWRACANIE)." >&2; exit 1; }
+[ -d "$PRZYWRACANIE" ] || {
+  echo "Nie ma punktów przywracania ($PRZYWRACANIE)." >&2
+  exit 1
+}
 # Dwa cofnięcia albo cofnięcie i promocja naraz pomieszałyby listę; z wnętrza promocji
 # (automatyczne cofnięcie) blokada jest dziedziczona.
 zablokuj_etapy
 ZNACZNIK="$(znacznik_z "$PRZYWRACANIE/$NR")"
-[ -n "$ZNACZNIK" ] || { echo "Nie ma punktu przywracania nr $NR." >&2; exit 1; }
-[ -d "$WERSJE/$ZNACZNIK" ] || { echo "Nie ma wersji $ZNACZNIK." >&2; exit 1; }
+[ -n "$ZNACZNIK" ] || {
+  echo "Nie ma punktu przywracania nr $NR." >&2
+  exit 1
+}
+[ -d "$WERSJE/$ZNACZNIK" ] || {
+  echo "Nie ma wersji $ZNACZNIK." >&2
+  exit 1
+}
 WYCOFANA="$(znacznik_z "$BIEZACA")"
 # Najpierw bieżąca, potem lista: przerwanie w połowie zostawia najwyżej wersję wpisaną dwa razy,
 # a nie cel cofnięcia, na który nic nie wskazuje.

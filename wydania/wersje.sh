@@ -9,7 +9,11 @@ set -euo pipefail
 # shellcheck source=uklad.sh
 . "$(dirname "${BASH_SOURCE[0]}")/uklad.sh"
 wczytaj_aplikacje "${1:-}"
-pokaz() { local znacznik; znacznik="$(znacznik_z "$1")"; echo "${znacznik:-—}"; }
+pokaz() {
+  local znacznik
+  znacznik="$(znacznik_z "$1")"
+  echo "${znacznik:-—}"
+}
 echo "przedsionek:      $(pokaz "$PRZEDSIONEK")"
 echo "produkcja:        $(pokaz "$BIEZACA")"
 for ((nr = 1; nr <= ILE_PUNKTOW; nr++)); do

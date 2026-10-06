@@ -23,10 +23,16 @@ wczytaj_aplikacje() {
       echo "Podaj aplikację jako pierwszy argument (konfiguracje: $(find "${WYDANIA_KONFIGURACJA:-$SKRYPTY}" -maxdepth 1 -name '*.conf' -printf '%f\n' 2>/dev/null | sed 's/\.conf$//' | sort | paste -sd' ' -))." >&2
       exit 2
       ;;
-    *[!a-z0-9-]*) echo "Nazwa aplikacji to małe litery, cyfry i myślniki: $APLIKACJA" >&2; exit 2 ;;
+    *[!a-z0-9-]*)
+      echo "Nazwa aplikacji to małe litery, cyfry i myślniki: $APLIKACJA" >&2
+      exit 2
+      ;;
   esac
   KONFIGURACJA="${WYDANIA_KONFIGURACJA:-$SKRYPTY}/$APLIKACJA.conf"
-  [ -f "$KONFIGURACJA" ] || { echo "Nie ma konfiguracji wydań $KONFIGURACJA." >&2; exit 2; }
+  [ -f "$KONFIGURACJA" ] || {
+    echo "Nie ma konfiguracji wydań $KONFIGURACJA." >&2
+    exit 2
+  }
 
   KATALOG_APLIKACJI="" KOD="" GALAZ_ZRODLOWA="origin/main" HAKI="" UTWARDZ=1 ILE_PUNKTOW=20
   JEDNOSTKI_PRZEDSIONKA=() JEDNOSTKI_PRODUKCJI=() KOPIA_PODPIETE=()
@@ -38,9 +44,15 @@ wczytaj_aplikacje() {
   KATALOG_APLIKACJI="${KATALOG_APLIKACJI%/}"
   case "$KATALOG_APLIKACJI" in
     /*) ;;
-    *) echo "KATALOG_APLIKACJI w $KONFIGURACJA musi być ścieżką bezwzględną." >&2; exit 2 ;;
+    *)
+      echo "KATALOG_APLIKACJI w $KONFIGURACJA musi być ścieżką bezwzględną." >&2
+      exit 2
+      ;;
   esac
-  [ -d "$KATALOG_APLIKACJI" ] || { echo "Nie ma katalogu aplikacji $KATALOG_APLIKACJI." >&2; exit 1; }
+  [ -d "$KATALOG_APLIKACJI" ] || {
+    echo "Nie ma katalogu aplikacji $KATALOG_APLIKACJI." >&2
+    exit 1
+  }
   KOD="${KOD:-$KATALOG_APLIKACJI/kod}"
   WERSJE="$KATALOG_APLIKACJI/wersje"
   PRZEDSIONEK="$KATALOG_APLIKACJI/przedsionek/wersja"
@@ -60,8 +72,8 @@ dziennik_etapu() { mkdir -p "$DZIENNIKI/$1" && printf '%s\n' "$DZIENNIKI/$1"; }
 # wspólna dla nazw dawnych (20261006-185828-<commit>) i obecnych (2026-10-06_1858_nr-12): klucz
 # to pierwsze 12 cyfr nazwy, a w tej samej minucie numer wydania.
 lista_wersji() {
-  find "$WERSJE" -mindepth 1 -maxdepth 1 ! -name '.*' -printf '%f\n' 2>/dev/null \
-    | awk '{ k = $0; gsub(/[^0-9]/, "", k); nr = 0
+  find "$WERSJE" -mindepth 1 -maxdepth 1 ! -name '.*' -printf '%f\n' 2>/dev/null |
+    awk '{ k = $0; gsub(/[^0-9]/, "", k); nr = 0
              if (match($0, /_nr-[0-9]+/)) nr = substr($0, RSTART + 4, RLENGTH - 4)
              printf "%s\t%09d\t%s\n", substr(k, 1, 12), nr, $0 }' | LC_ALL=C sort | cut -f3-
 }
@@ -114,10 +126,16 @@ bez_powtorzen() { awk 'NF && !widziane[$0]++'; }
 zablokuj_etapy() {
   local czekaj="${WYDANIA_CZEKAJ_S:-900}"
   case "$czekaj" in
-    '' | *[!0-9]*) echo "WYDANIA_CZEKAJ_S to liczba sekund (jest: $czekaj)." >&2; exit 2 ;;
+    '' | *[!0-9]*)
+      echo "WYDANIA_CZEKAJ_S to liczba sekund (jest: $czekaj)." >&2
+      exit 2
+      ;;
   esac
   if [ "${WYDANIA_BLOKADA_FD:-}" = 8 ]; then
-    flock -n 8 || { echo "Blokada etapów nie jest dziedziczona z wywołującej promocji — nic nie zmieniono." >&2; exit 1; }
+    flock -n 8 || {
+      echo "Blokada etapów nie jest dziedziczona z wywołującej promocji — nic nie zmieniono." >&2
+      exit 1
+    }
     return 0
   fi
   mkdir -p "$PRZYWRACANIE"

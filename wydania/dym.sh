@@ -16,15 +16,28 @@ set -euo pipefail
 wczytaj_aplikacje "${1:-}"
 ETAP="${2:-}"
 case "$ETAP" in
-  produkcja) JEDNOSTKI=("${JEDNOSTKI_PRODUKCJI[@]}"); WSKAZANIE="$BIEZACA" ;;
-  przedsionek) JEDNOSTKI=("${JEDNOSTKI_PRZEDSIONKA[@]}"); WSKAZANIE="$PRZEDSIONEK" ;;
-  *) echo "Podaj etap: przedsionek albo produkcja." >&2; exit 2 ;;
+  produkcja)
+    JEDNOSTKI=("${JEDNOSTKI_PRODUKCJI[@]}")
+    WSKAZANIE="$BIEZACA"
+    ;;
+  przedsionek)
+    JEDNOSTKI=("${JEDNOSTKI_PRZEDSIONKA[@]}")
+    WSKAZANIE="$PRZEDSIONEK"
+    ;;
+  *)
+    echo "Podaj etap: przedsionek albo produkcja." >&2
+    exit 2
+    ;;
 esac
 LIMIT="${DYM_LIMIT_S:-60}"
 export DYM_LIMIT_S="$LIMIT"
 
 ZNACZNIK="$(znacznik_z "$WSKAZANIE")"
-[ -n "$ZNACZNIK" ] || { echo "dym: $ETAP nie wskazuje żadnej wersji"; echo "dym: $ETAP NIE DZIAŁA (1)"; exit 1; }
+[ -n "$ZNACZNIK" ] || {
+  echo "dym: $ETAP nie wskazuje żadnej wersji"
+  echo "dym: $ETAP NIE DZIAŁA (1)"
+  exit 1
+}
 wczytaj_haki_wersji "$ZNACZNIK"
 
 BLEDY=0

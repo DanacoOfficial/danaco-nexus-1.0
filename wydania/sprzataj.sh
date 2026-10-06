@@ -16,31 +16,59 @@ set -euo pipefail
 
 # shellcheck source=uklad.sh
 . "$(dirname "${BASH_SOURCE[0]}")/uklad.sh"
-case "${1:-}" in -h | --help) sed -n '2,13p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;; esac
+case "${1:-}" in -h | --help)
+  sed -n '2,13p' "$0" | sed 's/^# \{0,1\}//'
+  exit 0
+  ;;
+esac
 wczytaj_aplikacje "${1:-}"
 shift
 ILE=5
 WYKONAJ=0
 while [ $# -gt 0 ]; do
   case "$1" in
-    --wykonaj) WYKONAJ=1; shift ;;
-    --ile) ILE="${2:-}"; shift 2 ;;
-    -h | --help) sed -n '2,13p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
-    *) echo "Nieznany argument: $1" >&2; exit 2 ;;
+    --wykonaj)
+      WYKONAJ=1
+      shift
+      ;;
+    --ile)
+      ILE="${2:-}"
+      shift 2
+      ;;
+    -h | --help)
+      sed -n '2,13p' "$0" | sed 's/^# \{0,1\}//'
+      exit 0
+      ;;
+    *)
+      echo "Nieznany argument: $1" >&2
+      exit 2
+      ;;
   esac
 done
 case "$ILE" in
-  '' | *[!0-9]*) echo "--ile wymaga liczby." >&2; exit 2 ;;
+  '' | *[!0-9]*)
+    echo "--ile wymaga liczby." >&2
+    exit 2
+    ;;
 esac
-[ "$ILE" -ge 1 ] || { echo "--ile musi być co najmniej 1." >&2; exit 2; }
-[ -d "$WERSJE" ] || { echo "Brak katalogu $WERSJE." >&2; exit 1; }
+[ "$ILE" -ge 1 ] || {
+  echo "--ile musi być co najmniej 1." >&2
+  exit 2
+}
+[ -d "$WERSJE" ] || {
+  echo "Brak katalogu $WERSJE." >&2
+  exit 1
+}
 
 # Wiersze dziennika promocji zaczynają się znacznikiem czasu ISO; wiersze bez znacznika (wyjście
 # sha256sum, haków) należą do ostatniego wiersza ze znacznikiem. Zapis przez plik tymczasowy i mv.
 przytnij_dziennik_promocji() {
   local dziennik="$1" dni="${WYDANIA_PROMOCJE_DNI:-90}" granica tmp
   case "$dni" in
-    '' | *[!0-9]* | 0) echo "WYDANIA_PROMOCJE_DNI to liczba dni większa od zera (jest: $dni)." >&2; exit 2 ;;
+    '' | *[!0-9]* | 0)
+      echo "WYDANIA_PROMOCJE_DNI to liczba dni większa od zera (jest: $dni)." >&2
+      exit 2
+      ;;
   esac
   [ -f "$dziennik" ] || return 0
   granica="$(date -u -d "-$dni days" +%F)"
@@ -48,9 +76,9 @@ przytnij_dziennik_promocji() {
   awk -v granica="$granica" '
     /^[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]T/ { stary = (substr($0, 1, 10) < granica) }
     !stary
-  ' "$dziennik" > "$tmp"
+  ' "$dziennik" >"$tmp"
   chmod 644 "$tmp"
-  echo "dziennik $dziennik: $(wc -l < "$dziennik") → $(wc -l < "$tmp") wierszy (wpisy od $granica)"
+  echo "dziennik $dziennik: $(wc -l <"$dziennik") → $(wc -l <"$tmp") wierszy (wpisy od $granica)"
   mv -f "$tmp" "$dziennik"
 }
 if [ "$WYKONAJ" -eq 1 ]; then
@@ -78,12 +106,12 @@ fi
 echo "zostają (najnowsze $ILE oraz przedsionek, produkcja i punkty przywracania):"
 while IFS= read -r znacznik; do
   printf '  %s\n' "$znacznik"
-done <<< "$CHRONIONE"
+done <<<"$CHRONIONE"
 echo
 echo "do usunięcia:"
 while IFS= read -r znacznik; do
   printf '  %s  %s\n' "$(du -sh "$WERSJE/$znacznik" | cut -f1)" "$znacznik"
-done <<< "$DO_USUNIECIA"
+done <<<"$DO_USUNIECIA"
 
 if [ "$WYKONAJ" -eq 0 ]; then
   echo
@@ -105,4 +133,4 @@ while IFS= read -r znacznik; do
   usun_wersje "${WERSJE:?}/${znacznik:?}"
   rm -f "$DZIENNIKI/budowa/wydanie-${znacznik:?}.log"
   echo "usunięte: $znacznik"
-done <<< "$DO_USUNIECIA"
+done <<<"$DO_USUNIECIA"

@@ -29,13 +29,23 @@ set -euo pipefail
 
 # shellcheck source=uklad.sh
 . "$(dirname "${BASH_SOURCE[0]}")/uklad.sh"
-case "${1:-}" in -h | --help) sed -n '2,25p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;; esac
+case "${1:-}" in -h | --help)
+  sed -n '2,25p' "$0" | sed 's/^# \{0,1\}//'
+  exit 0
+  ;;
+esac
 wczytaj_aplikacje "${1:-}"
 ETAP="${2:-}"
 case "$ETAP" in
   przedsionek | produkcja) ;;
-  '') echo "Podaj etap: przedsionek albo produkcja." >&2; exit 2 ;;
-  *) echo "Nieznany etap: $ETAP (przedsionek albo produkcja)." >&2; exit 2 ;;
+  '')
+    echo "Podaj etap: przedsionek albo produkcja." >&2
+    exit 2
+    ;;
+  *)
+    echo "Nieznany etap: $ETAP (przedsionek albo produkcja)." >&2
+    exit 2
+    ;;
 esac
 shift 2
 ZNACZNIK=""
@@ -43,9 +53,15 @@ PILNE=0
 for argument in "$@"; do
   case "$argument" in
     --pilne) PILNE=1 ;;
-    -*) echo "Nieznana opcja: $argument (znana: --pilne)" >&2; exit 2 ;;
+    -*)
+      echo "Nieznana opcja: $argument (znana: --pilne)" >&2
+      exit 2
+      ;;
     *)
-      [ -z "$ZNACZNIK" ] || { echo "Podaj jeden znacznik wersji, nie kilka." >&2; exit 2; }
+      [ -z "$ZNACZNIK" ] || {
+        echo "Podaj jeden znacznik wersji, nie kilka." >&2
+        exit 2
+      }
       ZNACZNIK="$argument"
       ;;
   esac
@@ -80,7 +96,7 @@ sprawdz_manifest() {
     mow "UWAGA: $1 nie ma MANIFEST.sha256 — integralności nie sprawdzono"
     return 0
   fi
-  if ! ( cd "$wersja" && sha256sum --quiet --strict -c MANIFEST.sha256 ) >>"$DZIENNIK_PROMOCJI" 2>&1; then
+  if ! (cd "$wersja" && sha256sum --quiet --strict -c MANIFEST.sha256) >>"$DZIENNIK_PROMOCJI" 2>&1; then
     mow "ODMOWA: pliki wersji $1 różnią się od MANIFEST.sha256 — wersja zmieniła się po budowie (dziennik: $DZIENNIK_PROMOCJI)"
     exit 1
   fi
@@ -93,8 +109,8 @@ sprawdz_galaz_zrodlowa() {
   commit="$(commit_wersji "$1")"
   zdalne="$(zdalne_galezi_zrodlowej)"
   if [ -n "$zdalne" ]; then
-    git_jako_wlasciciel "$KOD" fetch --quiet "$zdalne" 2>/dev/null \
-      || mow "UWAGA: git fetch $zdalne nie powiódł się — sprawdzam wobec ostatniego pobranego $GALAZ_ZRODLOWA"
+    git_jako_wlasciciel "$KOD" fetch --quiet "$zdalne" 2>/dev/null ||
+      mow "UWAGA: git fetch $zdalne nie powiódł się — sprawdzam wobec ostatniego pobranego $GALAZ_ZRODLOWA"
   fi
   if [ -n "$commit" ] && git_jako_wlasciciel "$KOD" merge-base --is-ancestor "$commit" "$GALAZ_ZRODLOWA" 2>/dev/null; then
     mow "wersja $1: commit ${commit:0:12} jest na $GALAZ_ZRODLOWA"
@@ -188,7 +204,7 @@ powiadom() {
     return 0
   fi
   if printf 'To: %s\nSubject: [%s] %s\nContent-Type: text/plain; charset=UTF-8\n\n%s\n' \
-      "$adresat" "$(hostname)" "$1" "$2" | sendmail -t 2>/dev/null; then
+    "$adresat" "$(hostname)" "$1" "$2" | sendmail -t 2>/dev/null; then
     mow "powiadomienie wysłane do $adresat: $1"
   else
     mow "UWAGA: powiadomienie nie wyszło (sendmail): $1"
@@ -206,7 +222,10 @@ oznacz_wydanie() {
     return 0
   fi
   zdalne="$(zdalne_galezi_zrodlowej)"
-  [ -n "$zdalne" ] || { mow "tag $nazwa w $KOD"; return 0; }
+  [ -n "$zdalne" ] || {
+    mow "tag $nazwa w $KOD"
+    return 0
+  }
   if git_jako_wlasciciel "$KOD" push --quiet "$zdalne" "refs/tags/$nazwa" 2>/dev/null; then
     mow "tag $nazwa wypchnięty do $zdalne"
   else
@@ -219,7 +238,10 @@ oznacz_wydanie() {
 # scalenie wymieszałoby się z cudzą pracą.
 scal_do_repozytorium() {
   local commit="$1" repo="$REPOZYTORIUM_GLOWNE" powtorka galaz
-  [ "${WYDANIA_REPOZYTORIUM:-1}" = 1 ] || { mow "repozytorium główne: pominięte (WYDANIA_REPOZYTORIUM=0)"; return 0; }
+  [ "${WYDANIA_REPOZYTORIUM:-1}" = 1 ] || {
+    mow "repozytorium główne: pominięte (WYDANIA_REPOZYTORIUM=0)"
+    return 0
+  }
   powtorka="git -C $repo subtree pull --prefix=$PREFIKS_REPOZYTORIUM $KOD $commit && git -C $repo -c credential.helper='!gh auth git-credential' push origin main"
   if [ -z "$commit" ]; then
     mow "UWAGA: repozytorium główne bez zmian — commit wersji nieznany"
@@ -235,7 +257,7 @@ scal_do_repozytorium() {
     return 0
   fi
   if ! git_jako_wlasciciel "$repo" subtree pull --prefix="$PREFIKS_REPOZYTORIUM" "$KOD" "$commit" \
-      -m "Wydanie $APLIKACJA $ZNACZNIK na produkcji (${commit:0:12})" >>"$DZIENNIK_PROMOCJI" 2>&1; then
+    -m "Wydanie $APLIKACJA $ZNACZNIK na produkcji (${commit:0:12})" >>"$DZIENNIK_PROMOCJI" 2>&1; then
     git_jako_wlasciciel "$repo" merge --abort >/dev/null 2>&1 || true
     mow "UWAGA: subtree pull do repozytorium głównego nie powiódł się (dziennik: $DZIENNIK_PROMOCJI); powtórka: $powtorka"
     return 0
@@ -256,8 +278,14 @@ case "$ETAP" in
       # Katalog <znacznik>.tmp zostaje po przerwanej budowie — to nie jest wersja.
       ZNACZNIK="$(lista_wersji | grep -v '\.tmp$' | tail -1 || true)"
     fi
-    if [ -z "$ZNACZNIK" ] || [ ! -d "$WERSJE/$ZNACZNIK" ]; then echo "Nie ma wersji $ZNACZNIK." >&2; exit 1; fi
-    [ -d "${PRZEDSIONEK%/*}" ] || { echo "Nie ma katalogu ${PRZEDSIONEK%/*} (zakłada go instalacja)." >&2; exit 1; }
+    if [ -z "$ZNACZNIK" ] || [ ! -d "$WERSJE/$ZNACZNIK" ]; then
+      echo "Nie ma wersji $ZNACZNIK." >&2
+      exit 1
+    fi
+    [ -d "${PRZEDSIONEK%/*}" ] || {
+      echo "Nie ma katalogu ${PRZEDSIONEK%/*} (zakłada go instalacja)." >&2
+      exit 1
+    }
     wczytaj_haki_wersji "$ZNACZNIK"
     odmow_podgladu "$ZNACZNIK"
     sprawdz_manifest "$ZNACZNIK"
@@ -276,10 +304,19 @@ case "$ETAP" in
     zablokuj_etapy
     if [ -z "$ZNACZNIK" ]; then
       ZNACZNIK="$(znacznik_z "$PRZEDSIONEK")"
-      [ -n "$ZNACZNIK" ] || { echo "Przedsionek jest pusty — najpierw wypchnij tam wersję." >&2; exit 1; }
+      [ -n "$ZNACZNIK" ] || {
+        echo "Przedsionek jest pusty — najpierw wypchnij tam wersję." >&2
+        exit 1
+      }
     fi
-    [ -d "$WERSJE/$ZNACZNIK" ] || { echo "Nie ma wersji $ZNACZNIK." >&2; exit 1; }
-    [ -d "${BIEZACA%/*}" ] || { echo "Nie ma katalogu ${BIEZACA%/*} (zakłada go instalacja)." >&2; exit 1; }
+    [ -d "$WERSJE/$ZNACZNIK" ] || {
+      echo "Nie ma wersji $ZNACZNIK." >&2
+      exit 1
+    }
+    [ -d "${BIEZACA%/*}" ] || {
+      echo "Nie ma katalogu ${BIEZACA%/*} (zakłada go instalacja)." >&2
+      exit 1
+    }
     wczytaj_haki_wersji "$ZNACZNIK"
     odmow_podgladu "$ZNACZNIK"
     sprawdz_manifest "$ZNACZNIK"
@@ -292,7 +329,10 @@ case "$ETAP" in
     # Najpierw lista, potem bieżąca: przerwanie w połowie zostawia najwyżej wersję wpisaną dwa razy,
     # a nie wersję, na którą nic nie wskazuje — taką usunęłoby sprzątanie. Promowana wersja znika
     # z listy, jeśli na niej była (lista to wersje sprzed bieżącej).
-    mapfile -t LISTA < <({ znacznik_z "$BIEZACA"; punkty_przywracania 1; } | grep -vxF -e "$ZNACZNIK" | bez_powtorzen)
+    mapfile -t LISTA < <({
+      znacznik_z "$BIEZACA"
+      punkty_przywracania 1
+    } | grep -vxF -e "$ZNACZNIK" | bez_powtorzen)
     zapisz_punkty_przywracania "${LISTA[@]}"
     przestaw "$BIEZACA" "$WERSJE/$ZNACZNIK"
     przeladuj "${JEDNOSTKI_PRODUKCJI[@]}"
