@@ -94,6 +94,31 @@ describe("sesje Kodu w panelach okna roboczego", () => {
     expect(ctx.otworzObok).toHaveBeenCalledWith({ rodzaj: "rozmowa", tryb: "code", projekt: "sklep-demo", id: "sesja-2" });
   });
 
+  it("sesja założona w panelu obok od razu pojawia się na liście projektu", async () => {
+    const nowa = { id: "sesja-3", title: "Przegląd projektu", updated_at: "2026-10-06T18:00:00Z" };
+    let lista: (typeof nowa)[] = [];
+    kodApi.conversations.mockImplementation(async () => lista);
+    kodApi.createConversation.mockImplementation(async () => {
+      lista = [nowa];
+      return nowa;
+    });
+    const ctx = panele();
+    render(
+      <DostawcaPaneli value={ctx}>
+        <KodPage openConversation={() => undefined} openModule={() => undefined} openChat={() => undefined} />
+        <PanelSesjiKodu zawartosc={{ rodzaj: "rozmowa", id: null, tryb: "code", projekt: "sklep-demo" }} openConversation={() => undefined} />
+      </DostawcaPaneli>,
+    );
+    await screen.findByText("Podgląd README.md");
+    fireEvent.click(screen.getByRole("tab", { name: "Sesja" }));
+    expect(await screen.findByText("Projekt nie ma jeszcze sesji.")).toBeTruthy();
+
+    fireEvent.click(await screen.findByRole("button", { name: "Nowa" }));
+    await waitFor(() => expect(kodApi.createConversation).toHaveBeenCalledWith("sklep-demo"));
+    expect(await screen.findByRole("button", { name: "Otwórz sesję Przegląd projektu" })).toBeTruthy();
+    expect(screen.queryByText("Projekt nie ma jeszcze sesji.")).toBeNull();
+  });
+
   it("poza oknem roboczym zostaje dzisiejszy układ z panelem sesji obok", async () => {
     strona();
     await screen.findByText("Podgląd README.md");

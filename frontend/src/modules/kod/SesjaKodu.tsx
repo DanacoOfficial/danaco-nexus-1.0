@@ -16,7 +16,7 @@ import { AssistantMessage, UserMessage } from "../../components/Turns";
 import { SendIcon, StopIcon } from "../../components/icons";
 import { applyRunEvent, emptyAssistantTurn } from "../../runState";
 import { Button, IconButton, Select } from "../../ui";
-import { kodApi, type CodeConversation, type TrybSesji, type WynikScalenia } from "./api";
+import { kodApi, zglosZmianeSesji, type CodeConversation, type TrybSesji, type WynikScalenia } from "./api";
 
 const openFile = (file: FileInfo) => window.open(downloadUrl(file, true), "_blank", "noopener");
 
@@ -72,6 +72,8 @@ export function SesjaKodu({
   zmiana.current = onZmianaSesji;
   const wykluczoneRef = useRef(wykluczone);
   wykluczoneRef.current = wykluczone;
+  const projekt = useRef(project);
+  projekt.current = project;
 
   useEffect(() => {
     zmiana.current?.(conversationId);
@@ -92,6 +94,8 @@ export function SesjaKodu({
         if (FINAL_EVENTS.has(event.type)) {
           setRunId(null);
           finished.current();
+          // Po pierwszym poleceniu sesja dostaje tytuł i datę zmiany.
+          zglosZmianeSesji(projekt.current);
         }
       },
       {
@@ -187,6 +191,7 @@ export function SesjaKodu({
     setTurns([]);
     setConversations((current) => [created, ...current]);
     setConversationId(created.id);
+    zglosZmianeSesji(project);
     return created.id;
   };
 
