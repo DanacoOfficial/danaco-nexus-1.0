@@ -11,6 +11,7 @@ if [ "$UKLAD" = aplikacja ]; then
   for ((nr = 1; nr <= ILE_POPRZEDNICH; nr++)); do
     echo "poprzednie/$nr: $(pokaz "$KATALOG_POPRZEDNICH/$nr")"
   done
+  echo "bazowa:      $(pokaz "$BAZOWA")"
   echo
   echo "wersje w $WERSJE (najnowsze na dole):"
   lista_wersji | sed 's/^/  /'

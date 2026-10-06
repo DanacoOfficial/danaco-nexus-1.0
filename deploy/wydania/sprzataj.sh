@@ -68,6 +68,7 @@ CHRONIONE=$(
       # Każde dowiązanie do wersji: przedsionek, bieżąca i cała lista poprzednich.
       znacznik_z "$PRZEDSIONEK"
       znacznik_z "$BIEZACA"
+      znacznik_z "$BAZOWA"
       for wpis in "$KATALOG_POPRZEDNICH"/*; do
         znacznik_z "$wpis"
       done

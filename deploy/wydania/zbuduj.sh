@@ -829,6 +829,18 @@ if [ "$UKLAD" = aplikacja ] && [ "${NEXUS_WYDANIE_UTWARDZ:-1}" = 1 ]; then
     powiedz "PRZERWANE: utwardzenie wersji nie wyszło (sudo) — $DOCELOWY.tmp zostaje; usuwa go: sudo /danaco/programy/bin/rm -r $DOCELOWY.tmp"
     exit 1
   fi
+  powiedz "--- współdzielenie plików z poprzednimi wersjami ---"
+  # Pliki identyczne z plikami innych wersji (treść, właściciel, prawa) stają się twardymi dowiązaniami:
+  # każda wersja dalej jest kompletna i niezależna, a na dysku przybywają tylko pliki zmienione.
+  # Wersje są niezmienne (root, bez prawa zapisu), więc wspólny plik nie zmieni się w jednej z nich.
+  # Niepowodzenie nie przerywa budowy: wersja jest wtedy pełną kopią.
+  mapfile -t INNE_WERSJE < <(find "$WERSJE" -mindepth 1 -maxdepth 1 -type d ! -name '.*' ! -name '*.tmp' 2>/dev/null)
+  if [ ${#INNE_WERSJE[@]} -gt 0 ]; then
+    if ! WYNIK_DOWIAZAN="$(sudo -n hardlink --keep-oldest --ignore-time "$DOCELOWY.tmp" "${INNE_WERSJE[@]}" 2>&1)"; then
+      powiedz "UWAGA: współdzielenie plików nie wyszło — wersja jest pełną kopią"
+    fi
+    printf '%s\n' "$WYNIK_DOWIAZAN" >>"$DZIENNIK"
+  fi
 fi
 mv "$DOCELOWY.tmp" "$DOCELOWY"
 
