@@ -40,6 +40,6 @@ niż Aurora, odwracanie wag lub barw części napisu, kafel w gradiencie na tle 
 
 Assety: `pnpm -C packages/brand build` najpierw rysuje źródła z geometrii, potem generuje 119 plików
 (favicony, ICO, ICNS, hicolor, `.desktop`, splash, banery, sklepy Microsoft/Mac App Store/Flathub/Snap,
-nadpisania Chromium) i instaluje nadpisania w `nexus-one-browser/overrides/chrome/app/theme/chromium/`.
+nadpisania Chromium) i instaluje nadpisania w `przegladarka/overrides/chrome/app/theme/chromium/`.
 Makiety czterech kierunków: [mockups/](mockups/) (kopie wyników generatora).
 Plik `mac/Assets.car` (katalog zasobów macOS 26) kompiluje `actool` na hoście macOS w pipeline wydania.
