@@ -1,0 +1,128 @@
+import { Inject, Injectable } from '@nestjs/common';
+import { createHmac, timingSafeEqual } from 'node:crypto';
+import { z } from 'zod';
+import { APP_CONFIG, type AppConfig } from '../config.js';
+import { ControlPlaneStore, type TraceEvent, type TraceQuery } from '../database/store.js';
+import { DomainProblem } from '../problem.js';
+import { CLOCK, type Clock } from '../tokens.js';
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/** Event families kept for message trace (ADR-0019); authentication and other events are dropped. */
+const TRACED_PREFIXES = [
+  'delivery.',
+  'queue.',
+  'smtp.',
+  'message-ingest.',
+  'incoming-report.',
+  'spam.',
+  'antivirus.',
+];
+
+const WebhookPayloadSchema = z.object({
+  events: z
+    .array(
+      z.object({
+        id: z.union([z.string(), z.number()]).optional(),
+        createdAt: z.string().optional(),
+        type: z.string().min(1).max(100),
+        data: z.record(z.string(), z.unknown()).default({}),
+      }),
+    )
+    .max(10_000),
+});
+
+/** Stalwart signs the raw body: `X-Signature: base64(HMAC-SHA256(secret, body))`. */
+export function verifyWebhookSignature(body: Buffer, signature: string | undefined, secret: string): boolean {
+  if (!signature) return false;
+  const expected = createHmac('sha256', secret).update(body).digest();
+  const presented = Buffer.from(signature.trim(), 'base64');
+  return presented.length === expected.length && timingSafeEqual(presented, expected);
+}
+
+function firstString(data: Record<string, unknown>, keys: readonly string[]): string | null {
+  for (const key of keys) {
+    const value = data[key];
+    if (typeof value === 'string' && value.length > 0) return value.slice(0, 500);
+    if (typeof value === 'number') return String(value);
+    if (Array.isArray(value) && typeof value[0] === 'string') return value[0].slice(0, 500);
+  }
+  return null;
+}
+
+/** Envelope addresses are stored lower-cased so a trace query matches regardless of the sender's casing. */
+function address(value: string | null): string | null {
+  return value === null ? null : value.toLowerCase();
+}
+
+/** Only routing metadata is kept: identifiers, envelope, remote host and outcome — never content or headers. */
+export function toTraceEvent(
+  event: z.infer<typeof WebhookPayloadSchema>['events'][number],
+  now: Date,
+): TraceEvent {
+  const data = event.data;
+  const at = event.createdAt ? new Date(event.createdAt) : now;
+  return {
+    at: Number.isNaN(at.getTime()) ? now : at,
+    event: event.type,
+    queueId: firstString(data, ['queueId', 'queue_id', 'id']),
+    messageId: firstString(data, ['messageId', 'message_id']),
+    sender: address(firstString(data, ['from', 'returnPath', 'return_path', 'sender'])),
+    recipient: address(firstString(data, ['to', 'rcpt', 'recipient', 'recipients'])),
+    remoteHost: firstString(data, ['hostname', 'remoteHost', 'mx', 'remoteIp', 'remote_ip']),
+    status: firstString(data, ['code', 'status', 'result', 'reason']),
+    details: Object.fromEntries(
+      Object.entries(data).filter(
+        ([key, value]) =>
+          ['size', 'total', 'elapsed', 'attempt', 'nextRetry', 'spamScore'].includes(key) &&
+          (typeof value === 'number' || typeof value === 'string'),
+      ),
+    ),
+  };
+}
+
+@Injectable()
+export class TraceService {
+  constructor(
+    @Inject(APP_CONFIG) private readonly config: AppConfig,
+    @Inject(CLOCK) private readonly clock: Clock,
+    private readonly store: ControlPlaneStore,
+  ) {}
+
+  async ingest(rawBody: Buffer, signature: string | undefined): Promise<{ accepted: number }> {
+    if (!verifyWebhookSignature(rawBody, signature, this.config.WEBHOOK_SECRET)) {
+      throw new DomainProblem(401, 'invalid-signature', 'Webhook signature invalid');
+    }
+    let json: unknown;
+    try {
+      json = JSON.parse(rawBody.toString('utf8'));
+    } catch {
+      throw new DomainProblem(400, 'invalid-payload', 'Webhook body is not JSON');
+    }
+    const payload = WebhookPayloadSchema.parse(json);
+    const now = this.clock();
+    const events = payload.events
+      .filter((event) => TRACED_PREFIXES.some((prefix) => event.type.startsWith(prefix)))
+      .map((event) => toTraceEvent(event, now));
+    await this.store.insertTrace(events);
+    return { accepted: events.length };
+  }
+
+  async search(query: TraceQuery, actor: string): Promise<TraceEvent[]> {
+    if (query.to.getTime() - query.from.getTime() > this.config.TRACE_RETENTION_DAYS * DAY_MS) {
+      throw new DomainProblem(400, 'range-too-wide', 'The time range exceeds the trace retention period');
+    }
+    await this.store.audit({
+      actor,
+      action: 'trace.search',
+      target: query.messageId ?? String(query.address),
+    });
+    return this.store.trace(query);
+  }
+
+  async purge(): Promise<number> {
+    return this.store.purgeTrace(
+      new Date(this.clock().getTime() - this.config.TRACE_RETENTION_DAYS * DAY_MS),
+    );
+  }
+}

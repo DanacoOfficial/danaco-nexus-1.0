@@ -1,0 +1,72 @@
+import type { INestApplication, LoggerService } from '@nestjs/common';
+import { NestFactory } from '@nestjs/core';
+import { DocumentBuilder, type OpenAPIObject, SwaggerModule } from '@nestjs/swagger';
+import type { NestExpressApplication } from '@nestjs/platform-express';
+import { AppModule, type ControlPlaneDependencies } from './app.module.js';
+import type { AppConfig } from './config.js';
+
+/** Structured JSON lines on stdout; callers must not pass message content or personal data. */
+export class JsonLogger implements LoggerService {
+  constructor(private readonly write: (line: string) => void = (line) => process.stdout.write(`${line}\n`)) {}
+
+  private emit(level: string, message: unknown, context?: unknown): void {
+    const fields = typeof message === 'object' && message !== null ? message : { message: String(message) };
+    this.write(
+      JSON.stringify({
+        time: new Date().toISOString(),
+        level,
+        service: 'control-plane',
+        ...(typeof context === 'string' ? { context } : {}),
+        ...fields,
+      }),
+    );
+  }
+
+  log(message: unknown, context?: unknown): void {
+    this.emit('info', message, context);
+  }
+  error(message: unknown, _trace?: unknown, context?: unknown): void {
+    this.emit('error', message, context);
+  }
+  warn(message: unknown, context?: unknown): void {
+    this.emit('warn', message, context);
+  }
+  debug(message: unknown, context?: unknown): void {
+    this.emit('debug', message, context);
+  }
+  verbose(message: unknown, context?: unknown): void {
+    this.emit('verbose', message, context);
+  }
+}
+
+export async function createApp(
+  config: AppConfig,
+  dependencies: ControlPlaneDependencies,
+  logger: LoggerService | false = new JsonLogger(),
+): Promise<INestApplication> {
+  const app = await NestFactory.create<NestExpressApplication>(AppModule.register(config, dependencies), {
+    rawBody: true,
+    logger,
+  });
+  // Stalwart delivers webhook events in batches that exceed the 100 kB default of body-parser.
+  app.useBodyParser('json', { limit: '8mb' });
+  app.disable('x-powered-by');
+  return app;
+}
+
+export function openApiDocument(app: INestApplication): OpenAPIObject {
+  const document = SwaggerModule.createDocument(
+    app,
+    new DocumentBuilder()
+      .setTitle('Nexus Mail control plane')
+      .setDescription(
+        'Provisioning of domains, DKIM keys, mailboxes, aliases and distribution lists on the mail server, ' +
+          'and message trace. Errors use RFC 9457 Problem Details.',
+      )
+      .setVersion('0.1.0')
+      .addBearerAuth()
+      .build(),
+  );
+  document.openapi = '3.1.0';
+  return document;
+}
