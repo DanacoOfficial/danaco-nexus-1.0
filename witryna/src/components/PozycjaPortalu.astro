@@ -1,0 +1,96 @@
+---
+// Strona pozycji portalu: wpis bloga, poradnik centrum wiedzy, rozdział dokumentacji albo strona.
+import Uklad from "../layouts/Uklad.astro";
+import KartaWpisu from "./KartaWpisu.astro";
+import NaglowekStrony from "./NaglowekStrony.astro";
+import { RODZAJE, czasCzytania, data, dataMaszynowa, pozycje } from "../lib/tresci.js";
+import { artykul, obrazWpisu, okruszki } from "../lib/seo.js";
+
+interface Props {
+  pozycja: ReturnType<typeof pozycje>[number];
+}
+const { pozycja } = Astro.props;
+const rodzaj = RODZAJE[pozycja.rodzaj];
+const wszystkie = pozycje(pozycja.rodzaj);
+const indeks = wszystkie.findIndex((p) => p.adres === pozycja.adres);
+const poprzednia = pozycja.rodzaj === "dokumentacja" ? wszystkie[indeks - 1] : undefined;
+const nastepna = pozycja.rodzaj === "dokumentacja" ? wszystkie[indeks + 1] : undefined;
+const powiazane = wszystkie.filter((p) => p.adres !== pozycja.adres).slice(0, 3);
+const seo = pozycja.seo ?? {};
+const kanoniczny = /^https:\/\//.test(seo.canonical ?? "") ? seo.canonical : undefined;
+const obrazOg = obrazWpisu(seo);
+const zSpisem = pozycja.rodzaj === "dokumentacja" || pozycja.naglowki.length >= 3;
+const okruszkiStrony = [
+  { nazwa: "Strona główna", sciezka: "/" },
+  ...(pozycja.rodzaj === "strona" ? [] : [{ nazwa: rodzaj.nazwa, sciezka: rodzaj.sciezka }]),
+  { nazwa: pozycja.tytul, sciezka: pozycja.sciezka },
+];
+const daneLd = [artykul(pozycja), okruszki(okruszkiStrony.map((o, i) => (i === 0 ? { ...o, nazwa: "Danaco Nexus" } : o)))];
+const zmieniony = dataMaszynowa(pozycja.zmieniono) !== dataMaszynowa(pozycja.opublikowano);
+---
+<Uklad
+  tytul={seo.meta_title || pozycja.tytul}
+  opis={seo.meta_description || pozycja.zajawka}
+  sciezka={pozycja.sciezka}
+  kanoniczny={kanoniczny}
+  obrazOg={obrazOg}
+  typOg="article"
+  daneLd={daneLd}
+  noindex={Boolean(seo.noindex)}
+  sekcja={pozycja.rodzaj}
+  opublikowano={pozycja.opublikowano}
+  zmieniono={pozycja.zmieniono}
+>
+  <NaglowekStrony okruszki={okruszkiStrony} nadtytul={pozycja.rodzaj === "strona" ? undefined : rodzaj.nazwaPozycji} tytul={pozycja.tytul}>
+    <p class="naglowek-strony__meta">
+      {pozycja.rodzaj === "blog" && <span><svg class="ik" aria-hidden="true"><use href="#i-calendar"/></svg><time datetime={dataMaszynowa(pozycja.opublikowano)}>{data(pozycja.opublikowano)}</time></span>}
+      {pozycja.rodzaj !== "blog" && zmieniony && <span><svg class="ik" aria-hidden="true"><use href="#i-history"/></svg>Aktualizacja: <time datetime={dataMaszynowa(pozycja.zmieniono)}>{data(pozycja.zmieniono)}</time></span>}
+      <span><svg class="ik" aria-hidden="true"><use href="#i-document"/></svg>{czasCzytania(pozycja)} min czytania</span>
+      {pozycja.autor && <span><svg class="ik" aria-hidden="true"><use href="#i-user"/></svg>{pozycja.autor}</span>}
+    </p>
+    {pozycja.znaczniki.length > 0 && <ul class="znaczniki" aria-label="Znaczniki" style="margin-top: var(--space-4)">{pozycja.znaczniki.map((z) => <li>{z}</li>)}</ul>}
+  </NaglowekStrony>
+
+  <div class="sekcja sekcja--ciasna">
+    <div class:list={["kontener", { "z-bokiem": zSpisem }]}>
+      {zSpisem && (
+        <nav class="bok" aria-label={pozycja.rodzaj === "dokumentacja" ? "Dokumentacja" : "Na tej stronie"}>
+          {pozycja.rodzaj === "dokumentacja" && (
+            <div class="bok__blok">
+              <h2>Dokumentacja</h2>
+              <ol>
+                {wszystkie.map((p) => <li><a href={p.sciezka} aria-current={p.adres === pozycja.adres ? "page" : undefined}>{p.tytul}</a></li>)}
+              </ol>
+            </div>
+          )}
+          {pozycja.naglowki.length >= 2 && (
+            <div class="bok__blok">
+              <h2>Na tej stronie</h2>
+              <ol>
+                {pozycja.naglowki.map((n) => <li><a href={`#${n.id}`}>{n.tekst}</a></li>)}
+              </ol>
+            </div>
+          )}
+        </nav>
+      )}
+      <article>
+        <div class="proza" set:html={pozycja.html} />
+        {(poprzednia || nastepna) && (
+          <nav class="sasiedzi" aria-label="Sąsiednie rozdziały">
+            {poprzednia && <a href={poprzednia.sciezka}><small><svg class="ik" aria-hidden="true"><use href="#i-arrow-left"/></svg>Poprzedni</small><b>{poprzednia.tytul}</b></a>}
+            {nastepna && <a class="sasiedzi__nastepny" href={nastepna.sciezka}><small>Następny<svg class="ik" aria-hidden="true"><use href="#i-arrow-right"/></svg></small><b>{nastepna.tytul}</b></a>}
+          </nav>
+        )}
+      </article>
+    </div>
+    {pozycja.rodzaj !== "strona" && powiazane.length > 0 && (
+      <aside class="kontener artykul__stopka" aria-labelledby="powiazane-tytul">
+        <h2 id="powiazane-tytul">{pozycja.rodzaj === "blog" ? "Inne wpisy" : pozycja.rodzaj === "wiedza" ? "Inne poradniki" : "Czytaj dalej"}</h2>
+        <div class="lista-wpisow">
+          {powiazane.map((p) => <KartaWpisu pozycja={p} poziom={3} />)}
+        </div>
+        <p style="margin-top: var(--space-8)"><a class="odsylacz-strzalka" href={rodzaj.sciezka}>{rodzaj.nazwa}: wszystkie pozycje <svg class="ik" aria-hidden="true"><use href="#i-arrow-right"/></svg></a></p>
+      </aside>
+    )}
+  </div>
+</Uklad>

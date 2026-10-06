@@ -1,0 +1,74 @@
+# Witryna rodziny Danaco Nexus — obsługa zbudowanej wersji w Caddy (fragment do importu).
+#
+# Z tego szablonu i src/dane/przekierowania.json wydania/zbuduj.sh składa plik caddy/witryna.caddy
+# w katalogu wersji. Na domenie ze ścieżkami aplikacji (etap 4) fragment stoi w ostatnim handle:
+#
+#   danaco-nexus.pl {
+#       handle @aplikacja {
+#           reverse_proxy 127.0.0.1:8930
+#       }
+#       handle {
+#           import /danaco/nexus/witryna/produkcja/biezaca/caddy/witryna.caddy /danaco/nexus/witryna/produkcja/biezaca/strona
+#       }
+#   }
+#
+# Działa też na poziomie bloku (podgląd, kontrola wersji). Wewnątrz handle nagłówki, przekierowania
+# i strona błędu witryny dotyczą tylko jej stron. Próba etapu 4 na przedsionku (28.09.2026) pokazała,
+# że import na poziomie bloku nadpisywał nagłówki aplikacji (Permissions-Policy bez mikrofonu,
+# podwójne Cache-Control zasobów) i zapętlał przekierowania /s/… (ukośnik na końcu). Stąd brak
+# handle_errors, niedozwolonego w handle — stronę błędu podaje file_server { status 404 }.
+#
+# Argument to katalog strony wersji. Caddy czyta plik przy wczytaniu konfiguracji, więc wersja ze
+# zmienioną mapą przekierowań wymaga przeładowania Caddy; sama zmiana stron — nie (dowiązanie).
+# Nagłówek HSTS i reguły ścieżek aplikacji (/api/*, /zaloguj…) należą do bloku adresu, nie tutaj.
+
+root * {args[0]}
+encode zstd gzip
+
+# Stare adresy portalu aplikacji → strony witryny (301).
+#PRZEKIEROWANIA#
+
+# Adres kanoniczny: bez ukośnika na końcu i bez końcówki .html.
+redir /index.html / 301
+@ukosnik path_regexp ukosnik ^(/.+)/$
+redir @ukosnik {re.ukosnik.1} 301
+@html path_regexp html ^(/.+)\.html$
+redir @html {re.html.1} 301
+
+try_files {path} {path}.html
+file_server
+
+header {
+	X-Content-Type-Options nosniff
+	Referrer-Policy strict-origin-when-cross-origin
+	Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
+	X-Frame-Options SAMEORIGIN
+	-Server
+}
+@niezmienne path /_astro/*
+header @niezmienne Cache-Control "public, max-age=31536000, immutable"
+@zasoby path /kroje/* /tla/* /zasoby/* /marka/* /ladowanie/* /og/* /favicon.svg /favicon.ico /apple-touch-icon.png
+header @zasoby Cache-Control "public, max-age=604800"
+@strony not path /_astro/* /kroje/* /tla/* /zasoby/* /marka/* /ladowanie/* /og/* /favicon.svg /favicon.ico /apple-touch-icon.png
+header @strony Cache-Control "no-cache"
+@kanal path /portal/atom.xml /portal/rss.xml
+header @kanal Content-Type "application/atom+xml; charset=utf-8"
+
+# Strona błędu z kodem 404 (audyt SEO 28.09.2026, pkt 9 listy kontrolnej publikacji): pod własnym
+# adresem i dla każdej ścieżki bez pliku. Adres /404 try_files zamienia na /404.html, zanim zadziała
+# jakakolwiek reguła błędu — dopasowanie obejmuje obie postaci. Samo „not file” w Caddy 2.11 nie
+# uznaje katalogu głównego „/” za istniejący, stąd trzy kandydaty.
+@strona_bledu path /404 /404.html
+handle @strona_bledu {
+	rewrite * /404.html
+	file_server {
+		status 404
+	}
+}
+@brak not file {path} {path}.html {path}/index.html
+handle @brak {
+	rewrite * /404.html
+	file_server {
+		status 404
+	}
+}
