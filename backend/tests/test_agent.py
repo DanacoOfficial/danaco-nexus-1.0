@@ -377,9 +377,12 @@ async def test_bezczynnosc_po_wyniku_konczy_prace_w_tle_bez_bledu(
     settings, database, _conversation_id, run_id, _file_id, _log = await prepare(
         tmp_path, monkeypatch, "tlo"
     )
-    settings = settings.model_copy(update={"run_check_s": 0.2, "run_idle_s": 1})
+    # Bezczynność liczy się od startu przebiegu. Atrapa CLI pod obciążeniem serwera (bramka wydań:
+    # 24 procesy testów) potrafi wystartować dłużej niż sekundę, a strażnik zatrzymałby przebieg
+    # przed wynikiem tury — stąd zapas.
+    settings = settings.model_copy(update={"run_check_s": 0.2, "run_idle_s": 5})
     await kredyty.przydziel(database, ADMIN_OWNER, 1_000, "test")
-    await asyncio.wait_for(AgentRunner(settings, database).execute(run_id), 30)
+    await asyncio.wait_for(AgentRunner(settings, database).execute(run_id), 60)
     async with database.session() as session:
         run = await session.get(Run, run_id)
     assert run is not None and run.status == "done" and run.powod_konca == "bezczynnosc"

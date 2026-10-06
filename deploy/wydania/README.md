@@ -128,6 +128,7 @@ czy krok biegnie przy budowie awaryjnej bez testów.
 | `sekrety` | `gitleaks detect` na całej historii | przerywa; bez `gitleaks` — pominięty z komunikatem | pominięty |
 | `blokada zależności Pythona` | `uv lock --check`, `osv-scanner` na `backend/uv.lock`; różnica `.venv` bramki i blokady — tylko ostrzeżenie | przerywa | pominięty |
 | `ruff` | `ruff check backend` | przerywa | pominięty |
+| `shellcheck` | `shellcheck -x` wszystkich śledzonych `*.sh` i skryptów serwera bez rozszerzenia (`deploy/serwer/danaco-powiadom`, `deploy/poczta/danaco-poczta-cert`) | przerywa; bez `shellcheck` albo poza gitem — pominięty z komunikatem | pominięty |
 | `martwy kod (vulture)` | `vulture nexus vulture_wyjatki.py --min-confidence 80` w `backend/` (lista wyjątków frameworka: Z85) | przerywa; bez `vulture` — pominięty z komunikatem | pominięty |
 | `testy interfejsu i klientów w tle` | start w tle: `tsc --noEmit` i `npm test`, potem testy pulpitu i rozszerzenia – równolegle z krokiem pytest; wyniki odbierają trzy kroki niżej | – | pominięty |
 | `pytest` | testy backendu bez zawężeń ze środowiska, równolegle (pytest-xdist, procesów: rdzenie − 8), kontrola liczby testów („Krok pytest” niżej), limit `LIMIT_PYTEST_S` | przerywa | pominięty |
@@ -236,8 +237,8 @@ Bez `pytest-xdist` w środowisku bramki (`.venv` sprzed
 `uv sync --extra test`) krok idzie sekwencyjnie i mówi o tym w dzienniku (`pytest: sekwencyjnie`);
 wtedy zapas przy dużym obciążeniu jest mały. Środowisko bramki przebudowuje się po scaleniu zmiany
 blokady (`uv sync --frozen --extra test`); do tego czasu krok „blokada zależności Pythona” ostrzega,
-że `.venv` różni się od `uv.lock`. Tryb PostgreSQL w CI (`NEXUS_TEST_POSTGRES_URL`) nie jest
-równoległy: testy kasują wspólną bazę, więc CI biegnie sekwencyjnie.
+że `.venv` różni się od `uv.lock`. Tryb PostgreSQL (`NEXUS_TEST_POSTGRES_URL`) nie jest
+równoległy: testy kasują wspólną bazę, więc biegnie sekwencyjnie.
 
 Wydanie zabiera ze sobą **źródła klientów** (`zrodla/`): `frontend/src`, `frontend/scripts`,
 pliki konfiguracyjne budowy, `desktop/src`, `extension` i `android/scripts`. Do 21 września
@@ -382,66 +383,21 @@ Pamięć podręczną npm i Gradle `klienci.sh` trzyma w drzewie głównym (`NEXU
 do budowy, która znika po wydaniu. `NEXUS_WYDANIE_KLIENCI=0` pomija krok; `--bez-bramki` też — wersja
 nie ma wtedy katalogu `pobieranie`, a `/pobierz` bierze pliki z `<dane>/pobieranie`.
 
-## Przegląd i CI
+## Przegląd i scalanie
 
-**Ciągła integracja** (`.github/workflows/ci.yml`, Z46) biegnie na runnerach GitHub przy każdym
-PR i wypchnięciu na `main` — bez sekretów i bez dostępu do serwera: gitleaks na całej historii
-(binarka wydania ze sprawdzoną sumą SHA-256), `uv lock --check`, shellcheck skryptów wydań; ruff
-i pytest backendu (także tryb PostgreSQL: PostgreSQL 18 w kontenerze usługi,
-`NEXUS_TEST_POSTGRES_URL`); `tsc --noEmit` i vitest interfejsu; testy pulpitu i rozszerzenia tym
-samym krokiem co bramka (`testy-klientow.sh`). Akcje przypięte skrótem commita, obraz PostgreSQL
-skrótem manifestu; `actionlint` i `zizmor --persona pedantic` bez zgłoszeń.
+GitHub służy wyłącznie jako zdalne repozytorium: bez GitHub Actions i innych automatyzacji
+(decyzja właściciela z 06.10.2026; w repozytorium nie ma `.github/workflows`, a Actions są wyłączone
+w ustawieniach repozytorium). Testy biegną wyłącznie na serwerze.
 
-**Środowisko runnera.** Krok `ffmpeg` (apt) dostarcza program dla testu miniatury filmu; test
-certyfikatów z `openssl req -not_before` (opcja od OpenSSL 3.4; Ubuntu 24.04 ma 3.0) pomija się na
-runnerze, a na serwerze biegnie w pełni. Drugi klient testów Kodu dzieli portal z pierwszym
-(`drugi_klient` w `test_edycja_plikow_kod.py`), bo pula asyncpg PostgreSQL jest związana z pętlą
-zdarzeń pierwszego klienta. Skrypty przechodzą shellcheck 0.9 z Ubuntu 24.04 bez SC2015 i SC2119
-(`if` zamiast `A && B || C`, jawny argument funkcji z opcjonalnym `$1`).
-
-Czego CI nie sprawdza — zostaje bramce wydań na serwerze: testów, które potrzebują programów
-serwera, piaskownicy bwrap albo `/danaco/programy` (pomijają się same: `requires_program`,
-znacznik `serwer`, `WYMAGAJA_PIASKOWNICY` w `backend/tests/conftest.py`), dwóch plików vitest
-czytających pakiety marki (`otwarcie.test.tsx`, `nagranie-startu.test.tsx`), kroku „programy
-narzędzi”, osv-scanner, martwego kodu (vulture — program serwera, nie zależność projektu) i budowy
-interfejsu z zasobami marki. Przebieg backendu z ukrytym
-`/danaco/programy` (bwrap, 29.09) dał 1376 zaliczonych i 3 niezaliczone — dwa z nich to testy
-z `WYMAGAJA_PIASKOWNICY`, trzeci wymagał npm obok node; oba przypadki pomijają się już same.
-Runner nie ma też programów systemowych serwera (tesseract, LibreOffice, ffmpeg) — testy z
-`requires_program` się pominą, a ewentualne inne rozjazdy pokaże pierwszy przebieg.
-
-**Ochrona `main` (D25).** Prywatne repozytorium na planie bezpłatnym nie ma ochrony gałęzi (API:
-403 „Upgrade to GitHub Pro”). Do decyzji D25 obowiązuje zamiast niej:
-
-1. **Konwencja.** Każda zmiana trafia na `main` przez PR. Scala się dopiero przy zielonym CI
-   (`gh pr checks <nr>` — wszystkie kontrole zaliczone) i po przeglądzie: właściciel albo przegląd
-   agentowy opisany w PR (kto przeglądał, co sprawdził, wynik).
-2. **Sygnał.** `.github/workflows/main-z-pr.yml`: commit na `main` bez scalonego PR kończy przebieg
-   na czerwono — widać to przy commicie i w zakładce Actions.
+1. **Każda zmiana trafia na `main` przez PR.** PR scala się po przejściu lokalnej bramki na serwerze
+   (`zbuduj.sh` z `NEXUS_BRAMKA_PELNA=1` w kopii z gałęzi PR, `kopia-budowy.sh --ref`) i po przeglądzie:
+   właściciel albo przegląd agentowy opisany w PR (kto przeglądał, co sprawdził, wynik).
+2. **Promocja na produkcję wymaga pełnej bramki.** Wersja zapisuje rodzaj bramki w `WYDANIE-ZRODLO`
+   (`bramka=pelna|czesciowa|pominieta`); `wypchnij.sh produkcja` przyjmuje tylko `bramka=pelna`
+   (wyjątek: `--pilne`, zapisane w dzienniku promocji).
 3. **Zabezpieczenia po stronie serwera.** Wydania powstają wyłącznie w kopii z `origin/main`
    (`kopia-budowy.sh`), budowa odmawia przy brudnym drzewie i niewypchniętym commicie (Z45),
    a promocja przyjmuje na produkcję tylko commity z `origin/main` (Z47).
-
-Po zmianie planu (D25) ochronę włącza właściciel konta — wymagane kontrole to nazwy zadań z
-`ci.yml`, a przegląd wymaga drugiej osoby albo konta recenzenta (autor PR nie zatwierdza sam
-siebie):
-
-```bash
-gh api -X PUT repos/DanacoGroup/danaco-nexus/branches/main/protection --input - <<'JSON'
-{"required_status_checks": {"strict": true, "contexts": [
-   "Sekrety, blokada Pythona, skrypty wydań",
-   "Backend — ruff i pytest (SQLite i PostgreSQL)",
-   "Interfejs — tsc i vitest",
-   "Pulpit i rozszerzenie"]},
- "enforce_admins": true,
- "required_pull_request_reviews": {"required_approving_review_count": 1},
- "restrictions": null}
-JSON
-```
-
-Witryna (`DanacoGroup/danaco-nexus-witryna`) dostaje własny przepływ łatką
-`deploy/wydania/witryna/0002-…` (budowa Astro z migawki treści, bramka odnośników, Nu Html Checker);
-wymagana kontrola to „Budowa, bramka odnośników, HTML”.
 
 ## Terminal: jednostki z XDG_RUNTIME_DIR i linger
 

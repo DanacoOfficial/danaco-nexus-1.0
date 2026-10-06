@@ -297,6 +297,16 @@ if [ "$BEZ_BRAMKI" != "--bez-bramki" ]; then
   rm -rf "$POROWNANIE"
   powiedz "--- ruff ---"
   "$KORZEN/.venv/bin/ruff" check backend >>"$DZIENNIK" 2>&1
+  powiedz "--- shellcheck ---"
+  # Wszystkie śledzone *.sh i skrypty bez rozszerzenia instalowane jako polecenia serwera.
+  # Bramka na serwerze jest jedyną kontrolą przed wydaniem — GitHub nie uruchamia testów.
+  SHELLCHECK="$(command -v shellcheck || echo /danaco/programy/kod/narzedzia/shellcheck/shellcheck)"
+  if [ -x "$SHELLCHECK" ] && git rev-parse --git-dir >/dev/null 2>&1; then
+    git ls-files -z '*.sh' | xargs -0 -r -P 8 -n 40 "$SHELLCHECK" -x >>"$DZIENNIK" 2>&1
+    "$SHELLCHECK" -x deploy/serwer/danaco-powiadom deploy/poczta/danaco-poczta-cert >>"$DZIENNIK" 2>&1
+  else
+    powiedz "--- shellcheck: pominięte (brak shellcheck albo drzewo poza gitem) ---"
+  fi
   powiedz "--- martwy kod (vulture) ---"
   # Martwego kodu nie może przybywać (Z85). Nazwy, które woła tylko framework (trasy FastAPI,
   # narzędzia agenta, kolumny modeli, wywołania zwrotne HTMLParser), stoją w
@@ -674,6 +684,12 @@ tar -cf - \
   --exclude='__pycache__' --exclude='*.pyc' --exclude='.pytest_cache' \
   --exclude='node_modules' --exclude='dist' --exclude='*.env' \
   "${KOD[@]}" | tar -xf - -C "$DOCELOWY.tmp"
+# Pliki wartości serwera (deploy/serwer/wartosci-*.env) to ścieżki i ustawienia bez sekretów,
+# śledzone w gicie. Wykluczenie *.env je pomija, a bez nich wypchnij.sh nie porówna jednostek
+# systemd z szablonami wersji (karta 17).
+for wartosci in deploy/serwer/wartosci-*.env; do
+  if [ -f "$wartosci" ]; then cp -p "$wartosci" "$DOCELOWY.tmp/$wartosci"; fi
+done
 mkdir -p "$DOCELOWY.tmp/zrodla"
 # Tylko pliki marki z gita — w drzewie głównym obok nich leżą rendery i nagrania (.gitignore).
 ZRODLA_MARKI=()
@@ -763,7 +779,16 @@ if [ "$UKLAD" = aplikacja ]; then
   rm -rf "$PAKIET" "$PAKIET.wymagania" "$PAKIET.blokada" "$PAKIET.zamrozenie"
 fi
 git rev-parse HEAD > "$DOCELOWY.tmp/WYDANIE-COMMIT" 2>/dev/null || echo brak > "$DOCELOWY.tmp/WYDANIE-COMMIT"
-printf '%s\n' "$ZRODLO" > "$DOCELOWY.tmp/WYDANIE-ZRODLO"
+# Rodzaj bramki, przez którą przeszła wersja. Na produkcję wypchnij.sh przyjmuje tylko „pelna”:
+# pełny przebieg wszystkich testów na serwerze (NEXUS_BRAMKA_PELNA=1), nie wybór testów zmienionych.
+if [ "$BEZ_BRAMKI" = "--bez-bramki" ]; then
+  BRAMKA=pominieta
+elif [ "${NEXUS_BRAMKA_PELNA:-0}" = 1 ] && [ "${WYBOR_TESTOW:-}" = pelny ]; then
+  BRAMKA=pelna
+else
+  BRAMKA=czesciowa
+fi
+printf '%s\nbramka=%s\n' "$ZRODLO" "$BRAMKA" > "$DOCELOWY.tmp/WYDANIE-ZRODLO"
 # Zawsze, także pusty: pusty plik mówi „drzewo czyste”, a brak pliku nie mówiłby nic.
 if grep -qx 'commit=brak' <<<"$ZRODLO"; then
   : > "$DOCELOWY.tmp/WYDANIE-ZMIANY"

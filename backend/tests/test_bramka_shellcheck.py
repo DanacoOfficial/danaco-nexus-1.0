@@ -1,4 +1,4 @@
-"""CI (``.github/workflows/ci.yml``): zakres shellcheck i wersja Pythona zgodna z produkcją."""
+"""Bramka wydań (``deploy/wydania/zbuduj.sh``): shellcheck obejmuje wszystkie skrypty powłoki."""
 
 from __future__ import annotations
 
@@ -9,28 +9,19 @@ from pathlib import Path
 import pytest
 
 KORZEN = Path(__file__).resolve().parents[2]
-CI = KORZEN / ".github" / "workflows" / "ci.yml"
+ZBUDUJ = KORZEN / "deploy" / "wydania" / "zbuduj.sh"
 #: Pliki powłoki spoza zakresu: wrapper generowany przez Gradle.
 POZA_ZAKRESEM = {"android/android/gradlew"}
 
 
-def _krok(ci: str, nazwa: str) -> str:
-    poczatek = ci.index(f"- name: {nazwa}")
-    koniec = ci.find("\n      - ", poczatek)
-    return ci[poczatek : koniec if koniec != -1 else len(ci)]
+def _krok_shellcheck() -> str:
+    tekst = ZBUDUJ.read_text(encoding="utf-8")
+    poczatek = tekst.index('powiedz "--- shellcheck ---"')
+    return tekst[poczatek : tekst.index('powiedz "--- ', poczatek + 1)]
 
 
-def test_ci_testuje_na_pythonie_produkcji() -> None:
-    """Wersje produkcji mają .venv z interpretera instalacji; CI na innej wersji przepuszcza jej błędy."""
-    instalacja = (KORZEN / "deploy" / "instalacja.sh").read_text(encoding="utf-8")
-    produkcja = re.search(r"cpython-(\d+\.\d+)\.\d+-", instalacja)
-    assert produkcja, "deploy/instalacja.sh nie wskazuje interpretera cpython-X.Y.Z"
-    wersje = set(re.findall(r"--python (\d+\.\d+)", CI.read_text(encoding="utf-8")))
-    assert wersje == {produkcja[1]}
-
-
-def test_shellcheck_w_ci_obejmuje_wszystkie_skrypty_powloki() -> None:
-    krok = _krok(CI.read_text(encoding="utf-8"), "shellcheck wszystkich skryptów powłoki")
+def test_shellcheck_w_bramce_obejmuje_wszystkie_skrypty_powloki() -> None:
+    krok = _krok_shellcheck()
     assert "git ls-files -z '*.sh'" in krok
     try:
         sledzone = subprocess.run(
