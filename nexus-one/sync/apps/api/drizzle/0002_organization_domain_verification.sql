@@ -1,0 +1,2 @@
+ALTER TABLE "account"."organizations" ADD COLUMN "domain_verification_token" text NOT NULL;--> statement-breakpoint
+ALTER TABLE "account"."organizations" ADD COLUMN "domain_verified_at" timestamp with time zone;
