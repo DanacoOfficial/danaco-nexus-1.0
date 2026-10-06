@@ -18,5 +18,5 @@ node_modules
 dane/
 logs/
 
-# Worktree robocze
+# Robocze drzewa git (worktree)
 .tmp/

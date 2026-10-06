@@ -1,0 +1,234 @@
+"""Punkty konta: rejestracja, logowanie, wylogowanie, profil, zmiana hasła, stan sesji i urządzenia.
+
+Sesja konta (``nexus_home.konta``) jest tą samą sesją, którą ``/oauth/authorize`` uznaje
+za zalogowanie przy logowaniu aplikacji.
+"""
+
+from __future__ import annotations
+
+import uuid
+from typing import Any
+
+from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
+from pydantic import BaseModel, Field
+
+from nexus_home import konta
+from nexus_home.api.auth import ZA_DUZO_PROB, LoginThrottle, client_ip, grupa_adresu, klucz_konta
+from nexus_home.config import Settings
+from nexus_home.db import Database, utcnow
+from nexus_home.models.konta import PortalUser
+from nexus_home.oidc import serwis
+
+router = APIRouter(prefix="/api/konto", tags=["konto"])
+
+
+class Rejestracja(BaseModel):
+    email: str = Field(max_length=320)
+    password: str = Field(max_length=konta.MAX_HASLO)
+    name: str = Field("", max_length=120)
+    company: str = Field("", max_length=200)
+    # Adres powrotu po rejestracji (np. strona planów) — tylko ścieżka witryny.
+    next: str = Field("", max_length=500)
+
+
+class Logowanie(BaseModel):
+    email: str = Field(max_length=320)
+    password: str = Field(max_length=konta.MAX_HASLO)
+
+
+class ZmianaProfilu(BaseModel):
+    name: str = Field("", max_length=120)
+    company: str = Field("", max_length=200)
+
+
+class ZmianaHasla(BaseModel):
+    current_password: str = Field(max_length=konta.MAX_HASLO)
+    new_password: str = Field(max_length=konta.MAX_HASLO)
+    wyloguj_wszedzie: bool = False
+
+
+def _ustawienia(request: Request) -> Settings:
+    return request.app.state.settings
+
+
+def _baza(request: Request) -> Database:
+    return request.app.state.database
+
+
+def _limit(request: Request, nazwa: str) -> LoginThrottle:
+    """Licznik nieudanych prób operacji ``nazwa`` (wspólny dla procesu API)."""
+    liczniki: dict[str, LoginThrottle] = request.app.state.liczniki_prob
+    if nazwa not in liczniki:
+        liczniki[nazwa] = LoginThrottle(_ustawienia(request).login_attempts_per_15_min)
+    return liczniki[nazwa]
+
+
+def _sprawdz_limit(licznik: LoginThrottle, adres: str) -> None:
+    if licznik.blocked(adres):
+        raise HTTPException(
+            status.HTTP_429_TOO_MANY_REQUESTS, "Zbyt wiele prób z tego adresu. Spróbuj za 15 minut."
+        )
+
+
+def _blad(error: Exception) -> HTTPException:
+    return HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, str(error))
+
+
+@router.get("/stan")
+async def stan(request: Request) -> dict[str, Any]:
+    return {"registration_open": _ustawienia(request).registration_open}
+
+
+@router.post("/rejestracja", status_code=status.HTTP_201_CREATED)
+async def rejestracja(payload: Rejestracja, request: Request, response: Response) -> dict[str, Any]:
+    """Zakłada konto klienta i loguje je od razu."""
+    konta.sprawdz_naglowek(request)
+    settings = _ustawienia(request)
+    if not settings.registration_open:
+        raise HTTPException(
+            status.HTTP_403_FORBIDDEN,
+            "Rejestracja jest wyłączona. Napisz do nas przez formularz kontaktowy, aby dostać dostęp.",
+        )
+    licznik = _limit(request, "rejestracja")
+    adres_ip = client_ip(request)
+    _sprawdz_limit(licznik, adres_ip)
+    async with _baza(request).session() as session:
+        try:
+            user = await konta.utworz_konto(
+                session, payload.email, payload.password, payload.name, payload.company
+            )
+        except konta.BladKonta as error:
+            licznik.failure(adres_ip)
+            raise _blad(error) from error
+        token, czas = await konta.zaloz_sesje(session, user, request, settings.session_days)
+        dane = konta.profil(user)
+    konta.ustaw_ciasteczko(response, token, czas, settings)
+    dane["dalej"] = konta.bezpieczny_adres(payload.next)
+    return dane
+
+
+@router.post("/logowanie")
+async def logowanie(payload: Logowanie, request: Request, response: Response) -> dict[str, Any]:
+    """Logowanie (ograniczone tempo nieudanych prób z adresu i na login)."""
+    konta.sprawdz_naglowek(request)
+    settings = _ustawienia(request)
+    licznik = _limit(request, "logowanie")
+    licznik_konta: LoginThrottle = request.app.state.login_throttle_konta
+    adres_ip = grupa_adresu(client_ip(request))
+    konto_proby = klucz_konta(payload.email)
+    _sprawdz_limit(licznik, adres_ip)
+    if licznik_konta.blocked(konto_proby):
+        raise HTTPException(status.HTTP_429_TOO_MANY_REQUESTS, ZA_DUZO_PROB)
+    async with _baza(request).session() as session:
+        user = await konta.znajdz_konto(session, payload.email)
+        if not konta.haslo_zgodne(user, payload.password) or user is None or not user.active:
+            licznik.failure(adres_ip)
+            licznik_konta.failure(konto_proby)
+            raise HTTPException(
+                status.HTTP_401_UNAUTHORIZED,
+                "Nieprawidłowy adres e-mail lub hasło. Sprawdź pisownię adresu albo ustaw nowe hasło.",
+            )
+        await konta.usun_wygasle(session)
+        token, czas = await konta.zaloz_sesje(session, user, request, settings.session_days)
+        dane = konta.profil(user)
+    licznik.success(adres_ip)
+    licznik_konta.success(konto_proby)
+    konta.ustaw_ciasteczko(response, token, czas, settings)
+    return dane
+
+
+@router.post("/wylogowanie")
+async def wylogowanie(request: Request, response: Response) -> dict[str, bool]:
+    konta.sprawdz_naglowek(request)
+    settings = _ustawienia(request)
+    token = request.cookies.get(settings.cookie_name, "")
+    if token:
+        async with _baza(request).session() as session:
+            await konta.zakoncz_sesje(session, token)
+    konta.usun_ciasteczko(response, settings)
+    return {"ok": True}
+
+
+@router.get("/ja")
+async def moje_konto(user: PortalUser = Depends(konta.wymagaj_konta)) -> dict[str, Any]:
+    return konta.profil(user)
+
+
+@router.get("/sesja")
+async def stan_sesji(request: Request) -> dict[str, Any]:
+    """Czy ktoś jest zalogowany: brak sesji to zwykła odpowiedź ``{"konto": null}``, nie 401."""
+    user = await konta.konto_sesji(request)
+    return {"konto": konta.profil(user) if user is not None else None}
+
+
+@router.patch("/profil")
+async def zmien_profil(
+    payload: ZmianaProfilu, request: Request, user: PortalUser = Depends(konta.wymagaj_konta)
+) -> dict[str, Any]:
+    async with _baza(request).session() as session:
+        record = await session.get(PortalUser, user.id)
+        if record is None:
+            raise HTTPException(status.HTTP_404_NOT_FOUND, "Konto nie istnieje.")
+        record.name = payload.name.strip()[:120]
+        record.company = payload.company.strip()[:200]
+        record.updated_at = utcnow()
+        return konta.profil(record)
+
+
+@router.post("/haslo")
+async def zmien_haslo(
+    payload: ZmianaHasla,
+    request: Request,
+    response: Response,
+    user: PortalUser = Depends(konta.wymagaj_konta),
+) -> dict[str, bool]:
+    """Zmienia hasło (wymaga obecnego); ``wyloguj_wszedzie`` kończy sesje i logowania aplikacji."""
+    licznik = _limit(request, "haslo")
+    adres_ip = client_ip(request)
+    _sprawdz_limit(licznik, adres_ip)
+    async with _baza(request).session() as session:
+        record = await session.get(PortalUser, user.id)
+        if record is None or not konta.haslo_zgodne(record, payload.current_password):
+            licznik.failure(adres_ip)
+            raise HTTPException(
+                status.HTTP_401_UNAUTHORIZED,
+                "Obecne hasło jest nieprawidłowe. Wpisz je ponownie albo odzyskaj hasło.",
+            )
+        try:
+            konta.sprawdz_nowe_haslo(record, payload.new_password)
+            await konta.ustaw_haslo(
+                session, record, payload.new_password, wyloguj_wszedzie=payload.wyloguj_wszedzie
+            )
+        except konta.BladKonta as error:
+            raise _blad(error) from error
+    licznik.success(adres_ip)
+    if payload.wyloguj_wszedzie:
+        konta.usun_ciasteczko(response, _ustawienia(request))
+    return {"ok": True}
+
+
+@router.get("/urzadzenia")
+async def urzadzenia(
+    request: Request, user: PortalUser = Depends(konta.wymagaj_konta)
+) -> list[dict[str, Any]]:
+    """Aplikacje zalogowane kontem (OIDC)."""
+    return [
+        {
+            "id": str(wpis.id),
+            "name": wpis.nazwa,
+            "client_id": wpis.klient,
+            "created_at": wpis.utworzone_at.isoformat(),
+            "last_used_at": wpis.ostatnio_at.isoformat(),
+        }
+        for wpis in await serwis.urzadzenia_konta(_baza(request), user.id)
+    ]
+
+
+@router.delete("/urzadzenia/{urzadzenie_id}")
+async def cofnij_urzadzenie(
+    urzadzenie_id: uuid.UUID, request: Request, user: PortalUser = Depends(konta.wymagaj_konta)
+) -> dict[str, bool]:
+    """Wylogowuje aplikację: refresh tokeny przestają działać od razu."""
+    if not await serwis.cofnij_urzadzenie(_baza(request), user.id, urzadzenie_id):
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Nie znaleziono urządzenia.")
+    return {"ok": True}
