@@ -40,6 +40,8 @@ services:
   # Same S3 and ClamAV images as the integration tests of nexus-cloud.
   minio:
     image: bitnamilegacy/minio:2025.7.23
+    # minio does not reap child processes (setup.sh stayed as a zombie)
+    init: true
     environment:
       MINIO_ROOT_USER: nexus
       MINIO_ROOT_PASSWORD: ${MINIO_PASSWORD:?run gen-dev-env.sh}
