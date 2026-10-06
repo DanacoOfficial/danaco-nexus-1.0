@@ -18,7 +18,6 @@ from sqlalchemy import Table, inspect, select
 from sqlalchemy.ext.asyncio import AsyncConnection
 
 from nexus_home.db import Base, Database
-from nexus_home.models import extra_columns
 
 DOMENA_GOSCI = "goscie.danaco-nexus.local"
 TABELE = (
@@ -44,7 +43,6 @@ class WynikTabeli:
 
 
 def _tabela(nazwa: str) -> Table:
-    extra_columns()
     return Base.metadata.tables[nazwa]
 
 
@@ -106,14 +104,17 @@ async def _zapisz(
 def _filtr(
     wiersze: list[dict[str, Any]], wynik: WynikTabeli, warunek: Callable[[dict[str, Any]], bool]
 ) -> list[dict[str, Any]]:
-    wynik.w_zrodle = len(wiersze)
     wybrane = [wiersz for wiersz in wiersze if warunek(wiersz)]
-    wynik.pominiete = len(wiersze) - len(wybrane)
+    wynik.w_zrodle += len(wiersze)
+    wynik.pominiete += len(wiersze) - len(wybrane)
     return wybrane
 
 
-async def przenies_konta(zrodlo: Database, cel: Database, proba: bool = False) -> dict[str, WynikTabeli]:
-    """Przenosi konta ze ``zrodlo`` (baza Nexusa) do ``cel``; ``proba`` wycofuje zapis na końcu."""
+async def przenies_konta(zrodlo: Database, cel: Database, proba: bool) -> dict[str, WynikTabeli]:
+    """Przenosi konta ze ``zrodlo`` (baza Nexusa) do ``cel``; ``proba`` wycofuje zapis na końcu.
+
+    ``create_schema`` celu rejestruje też wszystkie tabele modeli, z których korzysta odczyt źródła.
+    """
     await cel.create_schema()
     wyniki = {nazwa: WynikTabeli() for nazwa in TABELE}
     async with zrodlo.engine.connect() as odczyt:

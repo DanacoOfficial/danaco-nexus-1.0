@@ -6,6 +6,7 @@ Testy przeniesione z testów portalu Nexusa razem z modułem kont.
 from __future__ import annotations
 
 import asyncio
+import uuid
 from collections.abc import Iterator
 from datetime import timedelta
 from pathlib import Path
@@ -19,7 +20,7 @@ from nexus_home import konta
 from nexus_home.api.app import create_app
 from nexus_home.config import Settings
 from nexus_home.db import Database, utcnow
-from nexus_home.models.konta import PortalSession
+from nexus_home.models.konta import PortalEmailConfirmation, PortalPasswordReset, PortalSession, PortalUser
 
 HASLO_KLIENTA = "klient-portalu-2026"
 HEADERS = {"X-Nexus-Request": "1"}
@@ -360,3 +361,121 @@ def test_urzadzenia_wymagaja_sesji(client: TestClient) -> None:
     nieznane = "00000000-0000-0000-0000-000000000001"
     assert client.delete(f"/api/konto/urzadzenia/{nieznane}", headers=HEADERS).status_code == 404
     assert client.delete(f"/api/konto/urzadzenia/{nieznane}").status_code == 403
+
+
+async def _baza_z_kontem(settings: Settings) -> tuple[Database, uuid.UUID]:
+    database = Database(settings.database_url)
+    await database.create_schema()
+    async with database.session() as session:
+        user = await konta.utworz_konto(session, "Klient@Example.com", HASLO_KLIENTA, " Jan ", " Firma ")
+        assert (user.email, user.name, user.company) == ("klient@example.com", "Jan", "Firma")
+        return database, user.id
+
+
+async def test_odzyskiwanie_hasla_tokenem_jednorazowym(settings: Settings) -> None:
+    database, konto_id = await _baza_z_kontem(settings)
+    async with database.session() as session:
+        user = await session.get(PortalUser, konto_id)
+        stary = await konta.token_odzyskiwania(session, user, 30)
+        token = await konta.token_odzyskiwania(session, user, 30)
+    async with database.session() as session:
+        with pytest.raises(konta.BladKonta, match="wygasł albo został już użyty"):
+            await konta.konto_z_tokenu(session, stary)
+    async with database.session() as session:
+        user = await konta.konto_z_tokenu(session, token)
+        await konta.ustaw_haslo(session, user, "nowe-haslo-po-odzyskaniu", wyloguj_wszedzie=True)
+    async with database.session() as session:
+        with pytest.raises(konta.BladKonta):
+            await konta.konto_z_tokenu(session, token)
+        user = await session.get(PortalUser, konto_id)
+        assert konta.haslo_zgodne(user, "nowe-haslo-po-odzyskaniu")
+        assert not konta.haslo_zgodne(user, HASLO_KLIENTA) and not konta.haslo_zgodne(None, HASLO_KLIENTA)
+    await database.close()
+
+
+async def test_przeterminowany_token_odzyskiwania_i_konto_nieaktywne(settings: Settings) -> None:
+    database, konto_id = await _baza_z_kontem(settings)
+    async with database.session() as session:
+        user = await session.get(PortalUser, konto_id)
+        przeterminowany = await konta.token_odzyskiwania(session, user, -1)
+    async with database.session() as session:
+        with pytest.raises(konta.BladKonta, match="wygasł"):
+            await konta.konto_z_tokenu(session, przeterminowany)
+        user = await session.get(PortalUser, konto_id)
+        token = await konta.token_odzyskiwania(session, user, 30)
+        user.active = False
+    async with database.session() as session:
+        with pytest.raises(konta.BladKonta, match="nieaktywne"):
+            await konta.konto_z_tokenu(session, token)
+    await database.close()
+
+
+async def test_potwierdzenie_adresu_dziala_raz(settings: Settings) -> None:
+    database, konto_id = await _baza_z_kontem(settings)
+    async with database.session() as session:
+        user = await session.get(PortalUser, konto_id)
+        token = await konta.token_potwierdzenia(session, user)
+    async with database.session() as session:
+        user = await konta.potwierdz_adres(session, token)
+        assert user.email_confirmed_at is not None and konta.profil(user)["email_confirmed"] is True
+    async with database.session() as session:
+        with pytest.raises(konta.BladKonta, match="wygasł albo został już użyty"):
+            await konta.potwierdz_adres(session, token)
+    await database.close()
+
+
+async def test_usuniecie_konta_kasuje_sesje_i_tokeny(settings: Settings) -> None:
+    database, konto_id = await _baza_z_kontem(settings)
+    async with database.session() as session:
+        user = await session.get(PortalUser, konto_id)
+        session.add(
+            PortalSession(token_hash="a" * 64, user_id=konto_id, expires_at=utcnow() - timedelta(days=1))
+        )
+        await konta.token_odzyskiwania(session, user, 30)
+        await konta.token_potwierdzenia(session, user)
+    async with database.session() as session:
+        await konta.usun_wygasle(session)
+        assert await session.scalar(select(func.count()).select_from(PortalSession)) == 0
+    async with database.session() as session:
+        await konta.usun_konto(session, await session.get(PortalUser, konto_id))
+    async with database.session() as session:
+        assert await session.get(PortalUser, konto_id) is None
+        assert await konta.znajdz_konto(session, "klient@example.com") is None
+        for model in (PortalPasswordReset, PortalEmailConfirmation):
+            assert await session.scalar(select(func.count()).select_from(model)) == 0
+    await database.close()
+
+
+def test_najdluzszy_dopuszczalny_adres(client: TestClient) -> None:
+    lokalna = "a" * 64
+    domena = "d" * (320 - len(lokalna) - 1 - 3) + ".pl"
+    assert len(f"{lokalna}@{domena}") == 320
+    assert zarejestruj(client, email=f"{lokalna}@{domena}")["email"] == f"{lokalna}@{domena}"
+    za_dlugi = {"email": f"{lokalna}@d{domena}", "password": HASLO_KLIENTA}
+    assert client.post("/api/konto/rejestracja", json=za_dlugi, headers=HEADERS).status_code == 422
+    with pytest.raises(konta.BladKonta, match="poprawny adres"):
+        konta.sprawdz_adres_poczty(f"{lokalna}@d{domena}")
+
+
+def test_sesja_zapisuje_adres_klienta_najwyzej_64_znaki(settings: Settings) -> None:
+    with TestClient(create_app(settings, dzienniki=False), client=("h" * 70, 9000)) as klient:
+        zarejestruj(klient)
+
+    async def adresy() -> list[str]:
+        database = Database(settings.database_url)
+        async with database.session() as session:
+            wynik = list((await session.scalars(select(PortalSession.ip_address))).all())
+        await database.close()
+        return wynik
+
+    assert asyncio.run(adresy()) == ["h" * 64]
+
+
+def test_domena_ciasteczka_przy_logowaniu_i_wylogowaniu(settings: Settings) -> None:
+    for domena in ("", "danaco-nexus.pl"):
+        ustawienia = settings.model_copy(update={"cookie_domain": domena})
+        with TestClient(create_app(ustawienia, dzienniki=False)) as klient:
+            zarejestruj(klient, email=f"klient-{len(domena)}@example.com")
+            naglowek = klient.post("/api/konto/wylogowanie", headers=HEADERS).headers["set-cookie"]
+        assert ("Domain=danaco-nexus.pl" in naglowek) is bool(domena)
+        assert ("Domain=" in naglowek) is bool(domena)
