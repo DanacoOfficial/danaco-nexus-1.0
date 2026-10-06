@@ -169,7 +169,9 @@ async def _sprawdz_saldo(request: Request, owner: uuid.UUID) -> uuid.UUID:
     try:
         await kredyty.sprawdz_przed_zleceniem(database, konto)
     except kredyty.BrakKredytow as brak:
-        raise HTTPException(status.HTTP_402_PAYMENT_REQUIRED, str(brak)) from brak
+        raise HTTPException(
+            status.HTTP_402_PAYMENT_REQUIRED, str(brak), headers=kredyty.NAGLOWEK_BRAKU_SRODKOW
+        ) from brak
     return konto
 
 

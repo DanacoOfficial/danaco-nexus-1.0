@@ -1,7 +1,7 @@
 // Klient API przestrzeni plików konta (moduł Pliki).
 
-import { ApiError, apiFetch, bladPolaczenia, szczegolBledu } from "../../api";
-import { komunikatHttp, zglosSiec } from "../../bledy";
+import { apiFetch, bladOdpowiedzi, bladPolaczenia } from "../../api";
+import { zglosSiec } from "../../bledy";
 import { requestJson, waitForJob, type JobState } from "../_tworczy/http";
 import { call } from "../_biuro/http";
 
@@ -84,7 +84,7 @@ export const pobierzUrl = (id: string): string => `/api/files/${id}/download`;
 export async function odczytaj(odpowiedz: Response): Promise<Response> {
   zglosSiec(true);
   if (!odpowiedz.ok) {
-    throw new ApiError(odpowiedz.status, komunikatHttp(odpowiedz.status, await szczegolBledu(odpowiedz)));
+    throw await bladOdpowiedzi(odpowiedz);
   }
   return odpowiedz;
 }

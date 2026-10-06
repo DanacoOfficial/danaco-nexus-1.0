@@ -85,7 +85,11 @@ export type DoTla =
   | { type: "nexus-ext:szybka-akcja"; polecenie: string; tekst: string; adres: string };
 
 /** Odpowiedź na szybką akcję przybornika: sama treść albo zdanie o tym, czego brakuje. */
-export type WynikSzybkiejAkcji = { wynik: string } | { blad: string };
+/** Adresy modułu „Twój plan” w aplikacji: dokupienie dostępu i zmiana planu. */
+export type AdresyPlanu = { dostep: string; plany: string };
+
+/** `plan` przychodzi przy odmowie z braku środków (402). */
+export type WynikSzybkiejAkcji = { wynik: string } | { blad: string; plan?: AdresyPlanu };
 
 export type TloDoTresci = { type: "nexus-ext:przelacz" } | { type: "nexus-ext:otworz" };
 

@@ -6,6 +6,7 @@
 
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { Przybornik } from "../src/tresc/przybornik";
+import type { WynikSzybkiejAkcji } from "../src/wspolne/komunikaty";
 import { DOMYSLNE, oczyscSkroty, type Ustawienia } from "../src/wspolne/ustawienia";
 
 /** Podstawia zaznaczenie o znanym położeniu — jsdom nie liczy układu strony. */
@@ -24,7 +25,7 @@ function ustawienia(skroty = DOMYSLNE.skroty): Ustawienia {
   return { ...DOMYSLNE, skroty, przybornik: true };
 }
 
-type Wykonanie = (polecenie: string, tekst: string) => Promise<{ wynik: string } | { blad: string }>;
+type Wykonanie = (polecenie: string, tekst: string) => Promise<WynikSzybkiejAkcji>;
 
 function zamontuj(wykonaj: Wykonanie = vi.fn(async () => ({ wynik: "gotowe" }))) {
   const gospodarz = document.createElement("div");
@@ -38,6 +39,10 @@ function zamontuj(wykonaj: Wykonanie = vi.fn(async () => ({ wynik: "gotowe" })))
   };
   const przybornik = new Przybornik({ wykonaj }, gospodarz);
   return { przybornik, cien: cien as unknown as ShadowRoot, wykonaj };
+}
+
+function przyciskStopki(cien: ShadowRoot, etykieta: string): HTMLButtonElement {
+  return [...cien.querySelectorAll<HTMLButtonElement>(".stopka button")].find((b) => b.textContent === etykieta)!;
 }
 
 function przyciski(cien: ShadowRoot): HTMLButtonElement[] {
@@ -106,7 +111,26 @@ describe("przybornik zaznaczenia", () => {
       expect((cien.querySelector(".tresc") as HTMLDivElement).textContent).toBe("Brak połączenia z Nexusem."),
     );
     // Nie ma czego kopiować, więc przycisk kopiowania znika.
-    expect((cien.querySelector(".stopka button") as HTMLButtonElement).hidden).toBe(true);
+    expect(przyciskStopki(cien, "Kopiuj").hidden).toBe(true);
+    expect(przyciskStopki(cien, "Dokup dostęp").hidden).toBe(true);
+  });
+
+  it("przy braku środków proponuje dokupienie dostępu albo zmianę planu", async () => {
+    const plan = { dostep: "https://nexus.test/m/platnosci?widok=subskrypcja", plany: "https://nexus.test/m/platnosci?widok=plany" };
+    const wykonaj = vi.fn(async () => ({ blad: "Środki na koncie nie wystarczą na to zadanie.", plan }));
+    const okno = vi.spyOn(window, "open").mockReturnValue(null);
+    const { przybornik, cien } = zamontuj(wykonaj);
+    przybornik.ustaw(ustawienia([{ id: "a", nazwa: "Skróć", polecenie: "Skróć." }]));
+    zaznacz("dowolny tekst");
+    document.dispatchEvent(new MouseEvent("mouseup", { bubbles: true }));
+    await vi.waitFor(() => expect(przyciski(cien)).toHaveLength(1));
+
+    przyciski(cien)[0].click();
+    await vi.waitFor(() => expect(przyciskStopki(cien, "Dokup dostęp").hidden).toBe(false));
+    expect(przyciskStopki(cien, "Zmień plan").hidden).toBe(false);
+    przyciskStopki(cien, "Zmień plan").click();
+    expect(okno).toHaveBeenCalledWith(plan.plany, "_blank", "noopener");
+    okno.mockRestore();
   });
 
   it("kliknięcie poza przybornikiem zamyka go", async () => {

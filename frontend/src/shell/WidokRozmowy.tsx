@@ -507,7 +507,6 @@ export function WidokRozmowy({ id, okno }: Props) {
           <div className="absolute inset-x-3 bottom-full mb-2 md:inset-x-6">
             <BrakKredytow
               komunikat={rozmowa.error}
-              onDokup={onOtworzPlan}
               onZamknij={() => {
                 rozmowa.setBrakKredytow(false);
                 rozmowa.setError("");

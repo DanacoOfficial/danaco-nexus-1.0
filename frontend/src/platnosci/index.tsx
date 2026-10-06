@@ -11,6 +11,7 @@ import { AlertIcon, CheckIcon } from "../components/icons";
 import { ModuleHeader } from "../modules/_tworczy/ui";
 import type { NexusModule } from "../modules/registry";
 import { Grupa } from "./Grupa";
+import { nasluchujWidokuPlanu, odbierzWidokPlanu, widokZAdresu } from "./brakSrodkow";
 import { Kredyty } from "./Kredyty";
 import { MojaSubskrypcja } from "./MojaSubskrypcja";
 import { Plany } from "./Plany";
@@ -69,7 +70,7 @@ export function odczytajPowrot(zapytanie: string): { wynik: Powrot; sesja: strin
 /** Usuwa z adresu parametry powrotu, żeby odświeżenie strony nie powtarzało komunikatu. */
 function wyczyscAdres(): void {
   const parametry = new URLSearchParams(window.location.search);
-  ["zakup", "sesja", "powrot"].forEach((nazwa) => parametry.delete(nazwa));
+  ["zakup", "sesja", "powrot", "widok"].forEach((nazwa) => parametry.delete(nazwa));
   const zapytanie = parametry.toString();
   window.history.replaceState(null, "", `${window.location.pathname}${zapytanie ? `?${zapytanie}` : ""}`);
 }
@@ -114,7 +115,9 @@ export function Potwierdzenie({ cennik }: { cennik: CennikInfo }) {
 
 export function PlatnosciPage() {
   const [cennik, setCennik] = useState<CennikInfo | null>(null);
-  const [widok, setWidok] = useState<Widok>("subskrypcja");
+  const [widok, setWidok] = useState<Widok>(
+    () => odbierzWidokPlanu() ?? widokZAdresu(window.location.search) ?? "subskrypcja",
+  );
   const [powrot, setPowrot] = useState<Powrot>("");
   const [zajety, setZajety] = useState(false);
   const [blad, setBlad] = useState("");
@@ -136,10 +139,12 @@ export function PlatnosciPage() {
     void wczytaj();
   }, [wczytaj]);
 
+  useEffect(() => nasluchujWidokuPlanu(setWidok), []);
+
   useEffect(() => {
     const { wynik, sesja } = odczytajPowrot(window.location.search);
     setPowrot(wynik);
-    if (wynik) wyczyscAdres();
+    if (wynik || widokZAdresu(window.location.search)) wyczyscAdres();
     if (wynik === "anulowany") setWidok("plany");
     const start = async () => {
       if (wynik === "udany" && sesja) {

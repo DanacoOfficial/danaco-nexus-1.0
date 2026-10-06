@@ -389,6 +389,53 @@ def test_zadanie_modulu_obciaza_konto_kosztem_narzedzia(client: TestClient, sett
 
 
 
+def _ustaw_saldo(settings: Settings, saldo: int) -> None:
+    import asyncio
+
+    from sqlalchemy import update
+
+    from nexus.db import ADMIN_OWNER, Database
+    from nexus.platnosci import kredyty
+
+    async def ustaw() -> None:
+        baza = Database(settings.database_url)
+        await kredyty.sprawdz_przed_zleceniem(baza, ADMIN_OWNER)
+        async with baza.session() as sesja:
+            await sesja.execute(
+                update(kredyty.SaldoKredytow)
+                .where(kredyty.SaldoKredytow.owner_id == ADMIN_OWNER)
+                .values(saldo=saldo)
+            )
+        await baza.close()
+
+    asyncio.run(ustaw())
+
+
+def test_zadanie_modulu_drozsze_od_salda_mowi_o_braku_srodkow(client: TestClient, settings: Settings) -> None:
+    """Saldo 3 przy zadaniu za 6: odmowa 402 mówi, że środki nie wystarczą, a nie że się wyczerpały."""
+    from nexus.platnosci import kredyty
+
+    plik = _wyslij_wycinek(client)
+    _ustaw_saldo(settings, 3)
+    odmowa = _zmien_tlo(client, plik)
+    assert odmowa.status_code == 402
+    assert odmowa.json()["detail"] == kredyty.KOMUNIKAT_ZA_MALO
+    assert odmowa.headers["X-Nexus-Odmowa"] == "brak-srodkow"
+
+
+def test_zadanie_modulu_na_wyczerpanym_koncie_proponuje_doladowanie(
+    client: TestClient, settings: Settings
+) -> None:
+    from nexus.platnosci import kredyty
+
+    plik = _wyslij_wycinek(client)
+    _ustaw_saldo(settings, 0)
+    odmowa = _zmien_tlo(client, plik)
+    assert odmowa.status_code == 402
+    assert odmowa.json()["detail"] == kredyty.KOMUNIKAT_WYCZERPANY
+    assert odmowa.headers["X-Nexus-Odmowa"] == "brak-srodkow"
+
+
 def test_dluzsze_zadanie_modulu_doplaca_za_czas(
     client: TestClient, settings: Settings, monkeypatch: pytest.MonkeyPatch
 ) -> None:

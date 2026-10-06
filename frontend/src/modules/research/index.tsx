@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { ApiError } from "../../api";
 import { CloseIcon, PlusIcon } from "../../components/icons";
+import { BrakKredytow } from "../../platnosci/BrakKredytow";
+import { czyBrakSrodkow } from "../../platnosci/brakSrodkow";
 import { Button, Select } from "../../ui";
 import type { ModulePageProps, NexusModule } from "../registry";
 import {
@@ -200,10 +202,14 @@ function NewResearch({
             { value: NO_SAVE, label: "Nie zapisuj źródeł" },
           ]}
         />
-        {error && (
-          <div role="alert" className="rounded-xl border border-danger/40 bg-danger-soft px-3.5 py-2 text-sm text-danger">
-            {error}
-          </div>
+        {error && czyBrakSrodkow(error) ? (
+          <BrakKredytow komunikat={error} onZamknij={() => setError("")} />
+        ) : (
+          error && (
+            <div role="alert" className="rounded-xl border border-danger/40 bg-danger-soft px-3.5 py-2 text-sm text-danger">
+              {error}
+            </div>
+          )
         )}
         <Button
           variant="primary"
@@ -326,10 +332,16 @@ function ResearchPage({ openConversation }: ModulePageProps) {
           </button>
           <span className="text-sm font-medium">Badania</span>
         </div>
-        {error && (
-          <div role="alert" onClick={() => setError("")} className="m-3 rounded-xl border border-danger/40 bg-danger-soft px-3.5 py-2 text-sm text-danger">
-            {error}
+        {error && czyBrakSrodkow(error) ? (
+          <div className="m-3">
+            <BrakKredytow komunikat={error} onZamknij={() => setError("")} />
           </div>
+        ) : (
+          error && (
+            <div role="alert" onClick={() => setError("")} className="m-3 rounded-xl border border-danger/40 bg-danger-soft px-3.5 py-2 text-sm text-danger">
+              {error}
+            </div>
+          )
         )}
         <div className="min-h-0 flex-1">
           {current ? (

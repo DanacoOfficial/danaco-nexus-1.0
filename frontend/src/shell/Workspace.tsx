@@ -50,6 +50,7 @@ import { useListaRozmow } from "./useChat";
 import { POLE_WIADOMOSCI } from "./useEscZatrzymaj";
 import { WidokRozmowy, type OtoczenieRozmowy, type UchwytRozmowy } from "./WidokRozmowy";
 import { ZDARZENIE_PLIKI_DO_ROZMOWY, zZdarzenia } from "./plikiDoRozmowy";
+import { OtwieraniePlanu, zadajWidokPlanu, type WidokPlanu } from "../platnosci/brakSrodkow";
 
 interface Props {
   username: string;
@@ -305,6 +306,13 @@ export function Workspace({ username, cloudUrl, gosc = false, route, navigate, o
     [otworzObok],
   );
   const otworzModul = useCallback((id: string) => otworzTutaj({ rodzaj: "modul", modul: id }), [otworzTutaj]);
+  const otworzPlanNa = useCallback(
+    (widok: WidokPlanu) => {
+      zadajWidokPlanu(widok);
+      otworzModul("platnosci");
+    },
+    [otworzModul],
+  );
 
   /** Wykonuje zlecone działania na uchwytach paneli, które już są; reszta czeka na rejestrację uchwytu. */
   const oproznijKolejke = useCallback(() => {
@@ -696,6 +704,7 @@ export function Workspace({ username, cloudUrl, gosc = false, route, navigate, o
 
   return (
     <DostawcaPaneli value={kontrakt}>
+      <OtwieraniePlanu.Provider value={otworzPlanNa}>
       <div className="flex h-full flex-col overflow-hidden md:flex-row">
         {/* Bez tego odsyłacza klawiatura przechodzi przez kilkanaście pozycji nawigacji
           i całą historię rozmów, zanim dojdzie do treści (WCAG 2.2, 2.4.1). */}
@@ -816,6 +825,7 @@ export function Workspace({ username, cloudUrl, gosc = false, route, navigate, o
         />
         <Toasts toasts={toasts} onDismiss={dismissToast} />
       </div>
+      </OtwieraniePlanu.Provider>
     </DostawcaPaneli>
   );
 }

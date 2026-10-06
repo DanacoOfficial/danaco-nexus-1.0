@@ -208,6 +208,12 @@ def test_szybka_akcja_rezerwuje_koszt_akcji_w_toku(
 
     asyncio.run(jedna_akcja())
     assert _rownolegle_akcje(client, 2) == [200, 402]
+    # Konto ma jeszcze kredyt, tylko mniej niż koszt akcji: komunikat nie twierdzi, że się wyczerpało.
+    tresc = {"tekst": "fragment", "polecenie": "skróć"}
+    odmowa = client.post("/api/rozszerzenie/szybka-akcja", json=tresc, headers=HEADERS)
+    assert odmowa.status_code == 402
+    assert odmowa.json()["detail"] == ksiega.KOMUNIKAT_ZA_MALO
+    assert odmowa.headers["X-Nexus-Odmowa"] == "brak-srodkow"
 
 
 def test_szybka_akcja_placi_wedlug_zetonow_modelu(

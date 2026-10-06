@@ -1,6 +1,7 @@
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { BrakKredytow } from "./BrakKredytow";
+import { odbierzWidokPlanu, OtwieraniePlanu, widokZAdresu, zadajWidokPlanu } from "./brakSrodkow";
 import { Kredyty } from "./Kredyty";
 import { MojaSubskrypcja } from "./MojaSubskrypcja";
 import { Plany } from "./Plany";
@@ -566,19 +567,41 @@ describe("wykorzystanie dostępu", () => {
   });
 });
 
-describe("stan wyczerpanego dostępu w rozmowie", () => {
-  it("podaje powód odmowy i prowadzi do przedłużenia", () => {
-    const dokup = vi.fn();
+describe("baner braku środków", () => {
+  it("podaje powód odmowy i prowadzi do dokupienia dostępu albo zmiany planu", () => {
+    const otworz = vi.fn();
+    const zamknij = vi.fn();
     render(
-      <BrakKredytow
-        komunikat="Dostęp na tym koncie się wyczerpał."
-        onDokup={dokup}
-        onZamknij={vi.fn()}
-      />,
+      <OtwieraniePlanu.Provider value={otworz}>
+        <BrakKredytow komunikat="Środki na koncie nie wystarczą na to zadanie." onZamknij={zamknij} />
+      </OtwieraniePlanu.Provider>,
     );
-    expect(screen.getByRole("alert").textContent).toMatch(/się wyczerpał/);
-    screen.getByRole("button", { name: "Przedłuż dostęp" }).click();
-    expect(dokup).toHaveBeenCalled();
+    expect(screen.getByRole("alert").textContent).toMatch(/nie wystarczą na to zadanie/);
+    expect(screen.getByRole("alert").textContent).not.toMatch(/wyczerpał/);
+    fireEvent.click(screen.getByRole("button", { name: "Dokup dostęp" }));
+    expect(otworz).toHaveBeenLastCalledWith("subskrypcja");
+    fireEvent.click(screen.getByRole("button", { name: "Zmień plan" }));
+    expect(otworz).toHaveBeenLastCalledWith("plany");
+    fireEvent.click(screen.getByRole("button", { name: "Zamknij" }));
+    expect(zamknij).toHaveBeenCalled();
+  });
+
+  it("poza oknem roboczym otwiera moduł planu w nowej karcie", () => {
+    const okno = vi.spyOn(window, "open").mockReturnValue(null);
+    render(<BrakKredytow komunikat="Środki na tym koncie się wyczerpały." />);
+    fireEvent.click(screen.getByRole("button", { name: "Zmień plan" }));
+    expect(okno).toHaveBeenCalledWith("/m/platnosci?widok=plany", "_blank", "noopener");
+    expect(screen.queryByRole("button", { name: "Zamknij" })).toBeNull();
+  });
+});
+
+describe("zakładka modułu planu zlecona z banera", () => {
+  it("odczytuje zakładkę z adresu i zleconą przed otwarciem modułu tylko raz", () => {
+    expect(widokZAdresu("?widok=plany")).toBe("plany");
+    expect(widokZAdresu("?widok=cokolwiek")).toBeNull();
+    zadajWidokPlanu("plany");
+    expect(odbierzWidokPlanu()).toBe("plany");
+    expect(odbierzWidokPlanu()).toBeNull();
   });
 });
 

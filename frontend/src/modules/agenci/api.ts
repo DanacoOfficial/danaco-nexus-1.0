@@ -1,7 +1,7 @@
 // Zapytania modułów Agenci i Kod (sesja przeglądarki, nagłówek chroniący przed CSRF).
 
-import { ApiError, bladPolaczenia, szczegolBledu } from "../../api";
-import { komunikatHttp, zglosSiec } from "../../bledy";
+import { bladOdpowiedzi, bladPolaczenia } from "../../api";
+import { zglosSiec } from "../../bledy";
 
 export async function request<T>(method: string, url: string, body?: unknown): Promise<T> {
   let response: Response;
@@ -19,7 +19,7 @@ export async function request<T>(method: string, url: string, body?: unknown): P
     throw bladPolaczenia(blad);
   }
   zglosSiec(true);
-  if (!response.ok) throw new ApiError(response.status, komunikatHttp(response.status, await szczegolBledu(response)));
+  if (!response.ok) throw await bladOdpowiedzi(response);
   return (await response.json()) as T;
 }
 

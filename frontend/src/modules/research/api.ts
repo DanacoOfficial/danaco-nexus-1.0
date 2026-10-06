@@ -1,7 +1,7 @@
 // Klient API modułów Research i Baza wiedzy (/api/research).
 
-import { ApiError, bladPolaczenia, szczegolBledu } from "../../api";
-import { komunikatDlaKlienta, komunikatHttp, zglosSiec } from "../../bledy";
+import { bladOdpowiedzi, bladPolaczenia } from "../../api";
+import { komunikatDlaKlienta, zglosSiec } from "../../bledy";
 
 export type ResearchKind = "deep" | "scholar";
 export type ResearchDepth = "quick" | "standard" | "deep";
@@ -100,7 +100,7 @@ async function call<T>(method: string, url: string, body?: unknown): Promise<T> 
     throw bladPolaczenia(blad);
   }
   zglosSiec(true);
-  if (!response.ok) throw new ApiError(response.status, komunikatHttp(response.status, await szczegolBledu(response)));
+  if (!response.ok) throw await bladOdpowiedzi(response);
   return (await response.json()) as T;
 }
 
