@@ -504,3 +504,27 @@ def test_domena_ciasteczka_przy_logowaniu_i_wylogowaniu(settings: Settings) -> N
             naglowek = klient.post("/api/konto/wylogowanie", headers=HEADERS).headers["set-cookie"]
         assert ("Domain=danaco-nexus.pl" in naglowek) is bool(domena)
         assert ("Domain=" in naglowek) is bool(domena)
+
+
+@pytest.mark.parametrize(
+    ("adres", "dozwolony"),
+    [
+        ("/a b", True),
+        ("/a\u0080b", True),
+        ("/a\x1fb", False),
+        ("/a\x7fb", False),
+        ("/" + "a" * 499, True),
+    ],
+)
+def test_adres_powrotu_granice_znakow_i_dlugosci(client: TestClient, adres: str, dozwolony: bool) -> None:
+    dalej = client.get("/api/konto/sesja", params={"next": adres}).json()["dalej"]
+    assert dalej == (adres if dozwolony else "")
+
+
+def test_logowanie_odrzuca_zbyt_dlugi_adres_powrotu(client: TestClient) -> None:
+    zarejestruj(client)
+    dane = {"email": "klient@example.com", "password": HASLO_KLIENTA}
+    za_dlugi = client.post("/api/konto/logowanie", json={**dane, "next": "/" + "a" * 500}, headers=HEADERS)
+    assert za_dlugi.status_code == 422
+    najdluzszy = client.post("/api/konto/logowanie", json={**dane, "next": "/" + "a" * 499}, headers=HEADERS)
+    assert najdluzszy.status_code == 200 and najdluzszy.json()["dalej"] == "/" + "a" * 499
