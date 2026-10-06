@@ -1,6 +1,6 @@
 # Runnery CI dla budowy Chromium
 
-Joby `build` w `nexus-one-browser/.github/workflows/ci.yml` wymagają runnerów self-hosted: budowa
+Joby `build` w `przegladarka/.github/workflows/ci.yml` wymagają runnerów self-hosted: budowa
 Chromium potrzebuje ~100 GB drzewa źródeł, ciepłej pamięci podręcznej i wielu rdzeni, czego runnery
 GitHub nie zapewniają.
 
@@ -21,7 +21,7 @@ GitHub nie zapewniają.
 
 ## Pierwsze uruchomienie
 1. Zainstalować runnera GitHub Actions z etykietami z tabeli.
-2. Ustawić `CHROMIUM_SRC_PARENT` i wykonać raz ręcznie `nexus-one-browser/scripts/sync.sh`
+2. Ustawić `CHROMIUM_SRC_PARENT` i wykonać raz ręcznie `przegladarka/scripts/sync.sh`
    (pierwsze pobranie trwa kilka godzin).
 3. Uruchomić workflow `ci` na gałęzi `main` i sprawdzić artefakt `nexus-one-linux-x64`
    (pakiety `.deb`/`.tar.xz`, `performance.json`).

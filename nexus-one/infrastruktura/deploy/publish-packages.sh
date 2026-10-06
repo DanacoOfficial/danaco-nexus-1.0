@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Publishes the Linux packages (.deb from nexus-one-browser/scripts/package.sh) as an apt
+# Publishes the Linux packages (.deb from przegladarka/scripts/package.sh) as an apt
 # repository signed with the OpenPGP key of the Nexus One packages (ADR-0040, ADR-0046).
 # The update servers serve it at <update URL>/repo/ (REPO_DIR in deploy/stos/compose.yaml).
 #

@@ -11,7 +11,7 @@ import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-const require = createRequire(new URL('../../nexus-one-browser/webui/package.json', import.meta.url));
+const require = createRequire(new URL('../../przegladarka/webui/package.json', import.meta.url));
 const { chromium } = require('playwright-core');
 
 const chrome = process.argv[2];
