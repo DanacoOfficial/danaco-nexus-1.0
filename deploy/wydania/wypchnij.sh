@@ -14,9 +14,10 @@
 # W układzie ns341156 promocja (Z47):
 #   - odmawia wersji z podglad=tak (zbuduj.sh --podglad) na oba etapy;
 #   - na produkcję przyjmuje tylko commit z origin/main (git merge-base --is-ancestor), z udanymi
-#     przebiegami „CI” i „main tylko przez PR” na GitHubie (NEXUS_WYDANIE_CI=0 wyłącza) i dopiero
-#     po NEXUS_MIN_OBSERWACJA_MIN minutach w przedsionku (domyślnie 30, 0 wyłącza); te warunki
-#     omija --pilne, zapisane w dzienniku promocji (decyzja D26);
+#     przebiegami „CI” i „main tylko przez PR” na GitHubie (NEXUS_WYDANIE_CI=0 wyłącza); te warunki
+#     omija --pilne, zapisane w dzienniku promocji (decyzja D26). Bez czasu oczekiwania w przedsionku:
+#     przedsionek służy do testu end-to-end, po którym wydanie od razu idzie na produkcję
+#     (decyzja właściciela 06.10.2026);
 #   - ostrzega, gdy jednostki systemd serwera różnią się od szablonów wersji (renderuj.py --sprawdz);
 #   - ostrzega, gdy konfiguracja bramy w wydaniu (deploy/caddy) różni się od /etc/caddy/witryny;
 #   - przed przełączeniem produkcji uzgadnia indeksy schematu kodem nowej wersji
@@ -192,32 +193,6 @@ if [ "$UKLAD" = aplikacja ]; then
     fi
     mow "ODMOWA: commit ${commit:-nieznany} wersji $1 nie jest na origin/main — na produkcję trafiają tylko commity z origin/main (tryb pilny: --pilne)"
     exit 1
-  }
-
-  # Minimalny czas w przedsionku liczony od przestawienia jego dowiązania (czas samego dowiązania).
-  # Domyślnie 30 min: przedsionek jest etapem kontroli, a nie przystankiem na kilka sekund; 0 wyłącza.
-  MIN_OBSERWACJI="${NEXUS_MIN_OBSERWACJA_MIN:-30}"
-  case "$MIN_OBSERWACJI" in
-    ''|*[!0-9]*) echo "NEXUS_MIN_OBSERWACJA_MIN to liczba minut (jest: $MIN_OBSERWACJI)." >&2; exit 2 ;;
-  esac
-  sprawdz_obserwacje() {
-    local od minelo
-    [ "$MIN_OBSERWACJI" -gt 0 ] || return 0
-    if [ "$PILNE" -eq 1 ]; then
-      mow "PILNE: bez minimalnej obserwacji w przedsionku ($MIN_OBSERWACJI min)"
-      return 0
-    fi
-    if [ "$(znacznik_z "$PRZEDSIONEK")" != "$1" ]; then
-      mow "ODMOWA: $1 nie stoi w przedsionku — minimalna obserwacja ($MIN_OBSERWACJI min) liczy się od wystawienia tam"
-      exit 1
-    fi
-    od="$(stat -c %Y "$PRZEDSIONEK")"
-    minelo=$((($(date +%s) - od) / 60))
-    if [ "$minelo" -lt "$MIN_OBSERWACJI" ]; then
-      mow "ODMOWA: $1 stoi w przedsionku od $minelo min, minimum to $MIN_OBSERWACJI min (tryb pilny: --pilne)"
-      exit 1
-    fi
-    mow "obserwacja w przedsionku: $minelo min (minimum $MIN_OBSERWACJI)"
   }
 
   # Jednostki systemd serwera wobec szablonów wersji (renderuj.py --sprawdz). Wydanie ich nie instaluje,
@@ -444,7 +419,6 @@ if [ "$UKLAD" = aplikacja ]; then
       sprawdz_origin_main "$ZNACZNIK"
       sprawdz_ci "$ZNACZNIK"
       sprawdz_pule_kont
-      sprawdz_obserwacje "$ZNACZNIK"
       porownaj_brame "$ZNACZNIK"
       porownaj_jednostki "$ZNACZNIK"
       uzgodnij_indeksy "$ZNACZNIK"

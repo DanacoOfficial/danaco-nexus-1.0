@@ -160,10 +160,8 @@ def _srodowisko(tmp_path: Path, aplikacja: Path | None, **dodatkowe: str) -> dic
     env["NEXUS_DYM_KONTO"] = str(tmp_path / "brak-konta-testowego.env")
     env["NEXUS_CADDY_WITRYNY"] = str(tmp_path / "brama-atrapa")
     env["NEXUS_JEDNOSTKI_SYSTEMD"] = str(tmp_path / "jednostki-atrapa")
-    # Warunki promocji z własnymi testami niżej: CI na GitHubie, obserwacja w przedsionku i konto
-    # testowe produkcji. Tu wyłączone.
+    # Warunki promocji z własnymi testami niżej: CI na GitHubie i konto testowe produkcji. Tu wyłączone.
     env["NEXUS_WYDANIE_CI"] = "0"
-    env["NEXUS_MIN_OBSERWACJA_MIN"] = "0"
     env["NEXUS_DYM_KONTO_WYMAGANE"] = "0"
     if aplikacja is not None:
         env["NEXUS_APLIKACJA_DIR"] = str(aplikacja)
@@ -718,8 +716,8 @@ def test_budowa_tylko_ze_stanu_zatwierdzonego_i_wypchnietego(repo: Path, tmp_pat
     _uruchom(repo, env, "kopia-budowy.sh", "--usun", str(kopia))
 
 
-def test_promocja_origin_main_obserwacja_brama_indeksy_dym_i_cofniecie(repo: Path, tmp_path: Path) -> None:
-    """Z47: promocja tylko z origin/main, podgląd nigdzie, obserwacja, test dymny z cofnięciem, tag."""
+def test_promocja_origin_main_brama_indeksy_dym_i_cofniecie(repo: Path, tmp_path: Path) -> None:
+    """Z47: promocja tylko z origin/main, podgląd nigdzie, test dymny z cofnięciem, tag."""
     aplikacja = _aplikacja(tmp_path, [])
     env = _srodowisko_git(tmp_path, aplikacja)
     origin_main = _repozytorium_z_origin(repo, tmp_path, env)
@@ -737,11 +735,11 @@ def test_promocja_origin_main_obserwacja_brama_indeksy_dym_i_cofniecie(repo: Pat
         (katalog / "WYDANIE-ZRODLO").write_text(f"commit={commit}\npodglad={podglad}\n", encoding="utf-8")
         return katalog
 
-    z_main, spoza, podglad, obserwowana, zepsuta = Z[:5]
+    z_main, spoza, podglad, swieza, zepsuta = Z[:5]
     wersja(z_main, origin_main)
     wersja(spoza, praca)
     wersja(podglad, origin_main, podglad="tak")
-    nowa = wersja(obserwowana, origin_main)
+    nowa = wersja(swieza, origin_main)
     wersja(zepsuta, origin_main)
 
     # Podgląd lokalny nie trafia nawet do przedsionka.
@@ -770,8 +768,9 @@ def test_promocja_origin_main_obserwacja_brama_indeksy_dym_i_cofniecie(repo: Pat
     dziennik = (repo / ".logs" / "promocje.log").read_text(encoding="utf-8")
     assert "PILNE:" in dziennik and spoza in dziennik
 
-    # Minimalna obserwacja: świeżo wystawiona wersja — odmowa; po 31 minutach — promocja.
-    # Po drodze: brama różni się od wydania (ostrzeżenie) i indeksy kodem nowej wersji.
+    # Bez czasu oczekiwania w przedsionku (decyzja właściciela 06.10.2026): wersja świeżo wystawiona
+    # i po teście dymnym przedsionka idzie od razu na produkcję. Po drodze: brama różni się od wydania
+    # (ostrzeżenie) i indeksy kodem nowej wersji.
     (nowa / "deploy" / "caddy").mkdir(parents=True)
     (nowa / "deploy" / "caddy" / "danaco-nexus.caddy").write_text("nowa brama\n", encoding="utf-8")
     brama = tmp_path / "brama"
@@ -781,14 +780,10 @@ def test_promocja_origin_main_obserwacja_brama_indeksy_dym_i_cofniecie(repo: Pat
     (nowa / "backend" / "nexus" / "cli.py").write_text("# schemat --indeksy\n", encoding="utf-8")
     cli = 'echo "nexus-cli $* wersja=$NEXUS_PRODUKCJA_WERSJA" >> "$DZIENNIK_ATRAP"\n'
     _atrapa(nowa / "deploy", "nexus-cli.sh", cli)
-    obserwacja = {**env, "NEXUS_MIN_OBSERWACJA_MIN": "30", "NEXUS_CADDY_WITRYNY": str(brama)}
-    _uruchom(repo, obserwacja, "wypchnij.sh", "przedsionek", obserwowana)
-    wynik = _uruchom(repo, obserwacja, "wypchnij.sh", "produkcja", kod=1)
-    assert "minimum to 30 min" in wynik.stderr and _cel(biezaca) == spoza
-    dawno = time.time() - 31 * 60
-    os.utime(przedsionek, (dawno, dawno), follow_symlinks=False)
-    wynik = _uruchom(repo, obserwacja, "wypchnij.sh", "produkcja")
-    assert _cel(biezaca) == obserwowana
+    z_brama = {**env, "NEXUS_CADDY_WITRYNY": str(brama)}
+    _uruchom(repo, z_brama, "wypchnij.sh", "przedsionek", swieza)
+    wynik = _uruchom(repo, z_brama, "wypchnij.sh", "produkcja")
+    assert _cel(biezaca) == swieza
     assert "konfiguracja bramy w wydaniu różni się" in wynik.stderr and "danaco-nexus.caddy" in wynik.stderr
     assert f"nexus-cli schemat --indeksy wersja={nowa}" in atrapy.read_text(encoding="utf-8")
 
@@ -796,9 +791,9 @@ def test_promocja_origin_main_obserwacja_brama_indeksy_dym_i_cofniecie(repo: Pat
     _uruchom(repo, env, "wypchnij.sh", "przedsionek", zepsuta)
     wynik = _uruchom(repo, {**env, "ATRAPA_HTTP_KOD": "500"}, "wypchnij.sh", "produkcja", kod=1)
     assert "automatyczne cofnięcie" in wynik.stderr and "dym: produkcja NIE DZIAŁA" in wynik.stderr
-    assert _cel(biezaca) == obserwowana
+    assert _cel(biezaca) == swieza
     wywolania = atrapy.read_text(encoding="utf-8")
-    assert "sendmail -t" in wywolania and f"wydanie {zepsuta} cofnięte do {obserwowana}" in wywolania
+    assert "sendmail -t" in wywolania and f"wydanie {zepsuta} cofnięte do {swieza}" in wywolania
     assert f"wydanie-{zepsuta}" not in _git(repo, env, "tag", "-l", "wydanie-*")
     assert "sudo" not in wywolania
 
@@ -837,13 +832,12 @@ def test_promocja_porownuje_jednostki_systemd_z_szablonami_wersji(repo: Path, tm
     assert _cel(biezaca) == Z[1] and "jednostki systemd: zgodne z szablonami" in wynik.stderr
 
 
-def test_produkcja_wymaga_udanego_ci_i_domyslnej_obserwacji(repo: Path, tmp_path: Path) -> None:
+def test_produkcja_wymaga_udanego_ci_bez_czasu_oczekiwania(repo: Path, tmp_path: Path) -> None:
     """Audyt 03.10.2026: wydanie szło na produkcję 10 s po przedsionku, przy czerwonym CI na main."""
     aplikacja = _aplikacja(tmp_path, [])
     env = _srodowisko_git(tmp_path, aplikacja)
     origin_main = _repozytorium_z_origin(repo, tmp_path, env)
     biezaca = aplikacja / "produkcja" / "biezaca"
-    przedsionek = aplikacja / "przedsionek" / "wersja"
     znacznik = Z[0]
     wersja = aplikacja / "wersje" / znacznik
     wersja.mkdir()
@@ -852,14 +846,8 @@ def test_produkcja_wymaga_udanego_ci_i_domyslnej_obserwacji(repo: Path, tmp_path
     _jezyk(wersja)
     _uruchom(repo, env, "wypchnij.sh", "przedsionek", znacznik)
 
-    # Bez NEXUS_MIN_OBSERWACJA_MIN świeżo wystawiona wersja czeka 30 minut.
-    domyslne = {k: v for k, v in env.items() if k != "NEXUS_MIN_OBSERWACJA_MIN"}
-    wynik = _uruchom(repo, domyslne, "wypchnij.sh", "produkcja", kod=1)
-    assert "minimum to 30 min" in wynik.stderr and not biezaca.exists()
-    dawno = time.time() - 31 * 60
-    os.utime(przedsionek, (dawno, dawno), follow_symlinks=False)
-
-    ci = {**domyslne, "NEXUS_WYDANIE_CI": "1"}
+    # Świeżo wystawiona wersja nie czeka w przedsionku; o promocji decyduje CI na GitHubie.
+    ci = {**env, "NEXUS_WYDANIE_CI": "1"}
     wynik = _uruchom(
         repo,
         {**ci, "ATRAPA_GH_WYNIKI": "CI=failure\nmain tylko przez PR=success\n"},
