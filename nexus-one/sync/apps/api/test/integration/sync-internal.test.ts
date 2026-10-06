@@ -137,6 +137,21 @@ describe('Sync data deletion for a deleted Danaco Nexus account', () => {
     expect(await counts(accountId)).toEqual({ stores: 0, entities: 0, syncDevices: 0, devices: 0 });
   });
 
+  it('deletes Sync devices of an account whose store is already gone', async () => {
+    const { accountId, sub } = await nexusAccount(false);
+    await db.insert(devices).values({
+      id: uuidv7(),
+      accountId,
+      name: 'Desktop',
+      platform: 'linux',
+      syncCacheGuid: randomUUID(),
+    });
+    expect((await remove(sub, SECRET)).statusCode).toBe(204);
+    expect(await counts(accountId)).toEqual({ stores: 0, entities: 0, syncDevices: 0, devices: 0 });
+    const events = await db.select().from(auditEvents).where(eq(auditEvents.accountId, accountId));
+    expect(events.filter((event) => event.type === 'sync_data_cleared')).toHaveLength(1);
+  });
+
   it('deletes the Sync store, entities and Sync devices of the account only', async () => {
     const target = await nexusAccount(true);
     const other = await nexusAccount(true);
