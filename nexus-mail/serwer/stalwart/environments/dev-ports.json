@@ -1,0 +1,20 @@
+{
+  "stalwart": {
+    "smtp": 12525,
+    "submission": 12587,
+    "submissions": 12465,
+    "imap": 12143,
+    "imaps": 12993,
+    "pop3": 12110,
+    "pop3s": 12995,
+    "managesieve": 14190,
+    "https": 12443,
+    "http": 12080
+  },
+  "dns": 15353,
+  "sinkSmtp": 11025,
+  "sinkHttp": 18025,
+  "milter": 13357,
+  "controlPlane": 13002,
+  "accounts": 13001
+}

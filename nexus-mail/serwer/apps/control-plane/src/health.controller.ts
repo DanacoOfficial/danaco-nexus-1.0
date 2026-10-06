@@ -1,0 +1,32 @@
+import { Controller, Get, Inject } from '@nestjs/common';
+import { ApiTags } from '@nestjs/swagger';
+import type { StalwartAdminClient } from '@nexus-mail/stalwart-client';
+import { SQL_POOL, type SqlPool } from './database/database.js';
+import { DomainProblem } from './problem.js';
+import { STALWART } from './tokens.js';
+
+/** Liveness answers without dependencies; readiness requires the database and the mail server. */
+@ApiTags('health')
+@Controller('health')
+export class HealthController {
+  constructor(
+    @Inject(SQL_POOL) private readonly db: SqlPool,
+    @Inject(STALWART) private readonly stalwart: StalwartAdminClient,
+  ) {}
+
+  @Get('live')
+  live(): { status: 'ok' } {
+    return { status: 'ok' };
+  }
+
+  @Get('ready')
+  async ready(): Promise<{ status: 'ok'; database: 'ok'; mailServer: 'ok' }> {
+    const failed: string[] = [];
+    await this.db.query('SELECT 1').catch(() => failed.push('database'));
+    await this.stalwart.listDomains().catch(() => failed.push('mail-server'));
+    if (failed.length > 0) {
+      throw new DomainProblem(503, 'not-ready', 'Dependencies unavailable', undefined, { failed });
+    }
+    return { status: 'ok', database: 'ok', mailServer: 'ok' };
+  }
+}

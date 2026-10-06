@@ -1,0 +1,114 @@
+import { describe, expect, it } from 'vitest';
+import { containerEnvironment } from './container.js';
+import { PlanEnvironmentError } from './environment.js';
+import { environmentSecrets, renderPlan } from './plan.js';
+
+const BASE = {
+  MAIL_DOMAINS: 'Example.com, example.net',
+  OIDC_DOMAINS: 'example.net',
+  ACCOUNTS_ISSUER: 'https://accounts.example.com/oidc',
+  CONTROL_PLANE_URL: 'http://control-plane:13002/',
+  CLAMAV_MILTER: 'clamd:7357',
+  DKIM_SELECTOR_SUFFIX: '202610',
+};
+
+describe('containerEnvironment', () => {
+  it('describes a containerised server with direct delivery, milter, webhook and OIDC domains', () => {
+    const environment = containerEnvironment(BASE);
+    expect(environment).toMatchObject({
+      hostname: 'mail.example.com',
+      primaryDomain: 'example.com',
+      outbound: { mode: 'mx', ipLookup: 'v4ThenV6' },
+      antivirusMilter: { host: 'clamd', port: 7357 },
+      webhook: {
+        url: 'http://control-plane:13002/internal/webhooks/stalwart',
+        signatureKeyVariable: 'NEXUS_WEBHOOK_KEY',
+      },
+      oidc: {
+        issuerUrl: 'https://accounts.example.com/oidc',
+        audience: 'nexus-mail',
+        defaultDirectory: true,
+      },
+      dnsResolver: { type: 'system' },
+      certificate: {
+        certificatePath: '/etc/stalwart/tls/mail.crt',
+        privateKeyPath: '/etc/stalwart/tls/mail.key',
+      },
+      spam: { scoreReject: 15 },
+      logLevel: 'info',
+      proxyTrustedNetworks: [],
+    });
+    expect(environment.listeners.smtp).toBe('0.0.0.0:25');
+    expect(environment.domains.map((domain) => `${domain.name}:${domain.directory}`)).toEqual([
+      'example.com:internal',
+      'example.net:oidc',
+    ]);
+    expect(environment.dkim.map((key) => `${key.domain}/${key.selector}`)).toEqual([
+      'example.com/r202610',
+      'example.com/e202610',
+      'example.net/r202610',
+      'example.net/e202610',
+    ]);
+    expect(environment.systemAccounts).toHaveLength(10);
+    expect(environment.systemAccounts[1]).toMatchObject({ name: 'no-reply', domain: 'example.com' });
+    expect(
+      renderPlan(
+        environment,
+        environmentSecrets({ NEXUS_ADMIN_PASSWORD: 'a', NEXUS_SYSTEM_PASSWORD: 's', NEXUS_WEBHOOK_KEY: 'w' }),
+      ),
+    ).toContain('example.net');
+  });
+
+  it('relays through a fixed host and uses custom directories and settings', () => {
+    const environment = containerEnvironment({
+      MAIL_DOMAINS: 'example.com',
+      MAIL_HOSTNAME: 'MX.example.com',
+      OUTBOUND_RELAY: 'smarthost.example.net:587',
+      TLS_DIR: '/tls/',
+      DKIM_DIR: '/keys/',
+      SPAM_REJECT_SCORE: '12',
+      LOG_LEVEL: 'warn',
+      PROXY_TRUSTED_NETWORKS: '172.16.0.0/12',
+    });
+    expect(environment).toMatchObject({
+      hostname: 'mx.example.com',
+      outbound: {
+        mode: 'relay',
+        host: 'smarthost.example.net',
+        port: 587,
+        implicitTls: false,
+        allowInvalidCerts: false,
+      },
+      antivirusMilter: null,
+      webhook: null,
+      oidc: null,
+      certificate: { certificatePath: '/tls/mail.crt' },
+      spam: { scoreReject: 12 },
+      logLevel: 'warn',
+      proxyTrustedNetworks: ['172.16.0.0/12'],
+    });
+    expect(environment.dkim[0]).toMatchObject({
+      selector: 'r1',
+      privateKeyPath: '/keys/example.com/rsa.key',
+    });
+  });
+
+  it('keeps the internal directory as default on request', () => {
+    expect(containerEnvironment({ ...BASE, OIDC_DEFAULT_DIRECTORY: 'false' }).oidc?.defaultDirectory).toBe(
+      false,
+    );
+  });
+
+  it('refuses incomplete settings', () => {
+    expect(() => containerEnvironment({})).toThrow(PlanEnvironmentError);
+    expect(() => containerEnvironment({ MAIL_DOMAINS: 'example.com', OIDC_DOMAINS: 'example.com' })).toThrow(
+      'oidc',
+    );
+    expect(() => containerEnvironment({ MAIL_DOMAINS: 'example.com', CLAMAV_MILTER: 'clamd' })).toThrow(
+      'host:port',
+    );
+    expect(() => containerEnvironment({ MAIL_DOMAINS: 'example.com', OUTBOUND_RELAY: ':25' })).toThrow(
+      'host:port',
+    );
+  });
+});

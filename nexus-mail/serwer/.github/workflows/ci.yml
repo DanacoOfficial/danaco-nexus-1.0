@@ -1,0 +1,56 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm format:check
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm test:cov
+      - run: pnpm build
+      - run: pnpm openapi:check
+
+  integration:
+    runs-on: ubuntu-24.04
+    needs: verify
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: 24
+          cache: pnpm
+      - name: Install ClamAV
+        run: sudo apt-get update && sudo apt-get install -y clamav-daemon clamav-milter
+      - name: Install Stalwart 0.16.24
+        run: |
+          mkdir -p "$RUNNER_TEMP/stalwart"
+          curl -fsSL -o "$RUNNER_TEMP/stalwart.tar.gz" https://github.com/stalwartlabs/stalwart/releases/download/v0.16.24/stalwart-x86_64-unknown-linux-gnu.tar.gz
+          tar -xzf "$RUNNER_TEMP/stalwart.tar.gz" -C "$RUNNER_TEMP/stalwart"
+          echo "STALWART_DIR=$RUNNER_TEMP/stalwart" >> "$GITHUB_ENV"
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - run: scripts/dev-stack.sh up
+      - run: pnpm test:integration
+      - if: always()
+        run: scripts/dev-stack.sh down
