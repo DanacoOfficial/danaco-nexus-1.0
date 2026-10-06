@@ -1,0 +1,8 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: nexus-mail-oidc-clients
+data:
+  clients.json: |
+    {{- $d := .Values.domain }}
+    {{- (.Files.Get "files/clients.json") | replace "example.com" $d | nindent 4 }}

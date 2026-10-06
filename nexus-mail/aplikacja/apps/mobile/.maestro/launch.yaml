@@ -1,0 +1,8 @@
+appId: pl.danacocore.nexusmail
+name: Pierwsze uruchomienie pokazuje logowanie kontem Nexus
+---
+- launchApp:
+    clearState: true
+- assertVisible: 'Odebrane'
+- assertVisible: 'Zaloguj się kontem Nexus'
+- takeScreenshot: launch

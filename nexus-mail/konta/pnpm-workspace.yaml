@@ -1,0 +1,50 @@
+packages:
+  - .
+# Install scripts run only where needed: swc ships its native binary through them; the rest
+# (telemetry, optional native speed-ups of Testcontainers' SSH client) work without.
+allowBuilds:
+  '@scarf/scarf': false
+  '@swc/core': true
+  cpu-features: false
+  protobufjs: false
+  ssh2: false
+minimumReleaseAgeExclude:
+  - '@swc/core-darwin-arm64@1.16.12'
+  - '@swc/core-darwin-x64@1.16.12'
+  - '@swc/core-linux-arm-gnueabihf@1.16.12'
+  - '@swc/core-linux-arm64-gnu@1.16.12'
+  - '@swc/core-linux-arm64-musl@1.16.12'
+  - '@swc/core-linux-ppc64-gnu@1.16.12'
+  - '@swc/core-linux-s390x-gnu@1.16.12'
+  - '@swc/core-linux-x64-gnu@1.16.12'
+  - '@swc/core-linux-x64-musl@1.16.12'
+  - '@swc/core-win32-arm64-msvc@1.16.12'
+  - '@swc/core-win32-ia32-msvc@1.16.12'
+  - '@swc/core-win32-x64-msvc@1.16.12'
+  - '@swc/core@1.16.12'
+  - '@testcontainers/postgresql@12.2.0'
+  - '@testcontainers/redis@12.2.0'
+  - '@typescript-eslint/eslint-plugin@8.71.0'
+  - '@typescript-eslint/parser@8.71.0'
+  - '@typescript-eslint/project-service@8.71.0'
+  - '@typescript-eslint/scope-manager@8.71.0'
+  - '@typescript-eslint/tsconfig-utils@8.71.0'
+  - '@typescript-eslint/type-utils@8.71.0'
+  - '@typescript-eslint/types@8.71.0'
+  - '@typescript-eslint/typescript-estree@8.71.0'
+  - '@typescript-eslint/utils@8.71.0'
+  - '@typescript-eslint/visitor-keys@8.71.0'
+  - testcontainers@12.2.0
+  - typescript-eslint@8.71.0
+onlyBuiltDependencies:
+  - '@swc/core'
+  - '@node-rs/argon2'
+  - esbuild
+
+# Supply chain (F14): new releases wait a day, no git/tarball sub-dependencies, no trust downgrades.
+minimumReleaseAge: 1440
+blockExoticSubdeps: true
+trustPolicy: no-downgrade
+# why-is-node-running (vitest, dev only) 3.2.2 lost publish provenance; version pinned by integrity in the lockfile.
+trustPolicyExclude:
+  - why-is-node-running@3.2.2
