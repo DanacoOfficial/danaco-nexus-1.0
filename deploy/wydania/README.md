@@ -480,9 +480,9 @@ w `/etc/systemd/system` różnią się od szablonów (`renderuj.py --sprawdz`) d
    `origin/main` (po `git fetch origin`; przez sudo git biegnie jako `SUDO_USER`, właściciel
    repozytorium). Wyjątek: `--pilne`, zapisane w dzienniku promocji z nazwą zlecającego. Czy tryb
    pilny w ogóle ma istnieć — decyzja D26.
-4. **Minimalna obserwacja w przedsionku.** `NEXUS_MIN_OBSERWACJA_MIN` (minuty; domyślnie 0 = wyłączone
-   do decyzji D26, plan: 15–30). Liczy się od przestawienia dowiązania przedsionka na tę wersję;
-   promocja wersji, której nie ma w przedsionku, albo przed czasem — odmowa. `--pilne` omija.
+4. **Bez czasu oczekiwania w przedsionku.** Przedsionek służy do testu end-to-end wydania (test dymny
+   przy wystawieniu, krok 8). Po udanym teście wydanie od razu idzie na produkcję — decyzja właściciela
+   z 06.10.2026; samo czekanie, w którym nic nie jest sprawdzane, nie jest warunkiem promocji.
 5. **Brama.** Pliki `deploy/caddy/*.caddy` wydania porównywane z `/etc/caddy/witryny`
    (`NEXUS_CADDY_WITRYNY`); różnica to ostrzeżenie — bramę wdraża osobno jej operator (Z04), a wydanie
    z nowymi regułami bramy działałoby na starych.
