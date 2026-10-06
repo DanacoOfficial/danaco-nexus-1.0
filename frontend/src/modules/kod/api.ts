@@ -130,6 +130,21 @@ export const kodApi = {
     request<WynikScalenia>("POST", `${base(name)}/rozmowy/${encodeURIComponent(id)}/scal`, {}),
 };
 
+const ZDARZENIE_SESJI = "nexus:sesje-kodu";
+
+/** Sesja projektu powstała albo zmieniła się w innym panelu: lista sesji modułu ma się odświeżyć. */
+export function zglosZmianeSesji(projekt: string): void {
+  window.dispatchEvent(new CustomEvent(ZDARZENIE_SESJI, { detail: projekt }));
+}
+
+export function nasluchujZmianSesji(projekt: string, naZmiane: () => void): () => void {
+  const obsluga = (zdarzenie: Event) => {
+    if ((zdarzenie as CustomEvent<string>).detail === projekt) naZmiane();
+  };
+  window.addEventListener(ZDARZENIE_SESJI, obsluga);
+  return () => window.removeEventListener(ZDARZENIE_SESJI, obsluga);
+}
+
 export const zipUrl = (name: string) => `${base(name)}/zip`;
 export const downloadFileUrl = (name: string, path: string) => `${base(name)}/pobierz${query(path)}`;
 

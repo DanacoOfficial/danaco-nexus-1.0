@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Button } from "../../ui";
-import { kodApi, type CodeConversation } from "./api";
+import { kodApi, nasluchujZmianSesji, type CodeConversation } from "./api";
 
 export function SesjeProjektu({
   project,
@@ -19,13 +19,22 @@ export function SesjeProjektu({
 
   useEffect(() => {
     let aktualne = true;
+    const wczytaj = () =>
+      kodApi
+        .conversations(project)
+        .then((lista) => {
+          if (!aktualne) return;
+          setSesje(lista);
+          setBlad("");
+        })
+        .catch((powod) => aktualne && setBlad(powod instanceof Error ? powod.message : String(powod)));
     setSesje(null);
-    kodApi
-      .conversations(project)
-      .then((lista) => aktualne && setSesje(lista))
-      .catch((powod) => aktualne && setBlad(powod instanceof Error ? powod.message : String(powod)));
+    void wczytaj();
+    // Sesje zakłada i prowadzi panel obok: lista odświeża się od razu, bez przełączania zakładki.
+    const odepnij = nasluchujZmianSesji(project, () => void wczytaj());
     return () => {
       aktualne = false;
+      odepnij();
     };
   }, [project]);
 
