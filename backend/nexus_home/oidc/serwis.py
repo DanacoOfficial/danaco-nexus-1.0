@@ -18,9 +18,9 @@ from datetime import datetime, timedelta
 from sqlalchemy import delete, exists, or_, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from nexus.db import ADMIN_OWNER, Database, utcnow
-from nexus.models.oidc import OidcHasloChmury, OidcKod, OidcRefresh, OidcRodzina, OidcUrzadzenie
-from nexus.models.portal import PortalUser
+from nexus_home.db import Database, utcnow
+from nexus_home.models.konta import PortalUser
+from nexus_home.models.oidc import OidcKod, OidcRefresh, OidcRodzina, OidcUrzadzenie
 
 TTL_KODU = timedelta(seconds=60)
 TTL_ODSWIEZANIA = timedelta(days=30)
@@ -56,8 +56,6 @@ class Wydanie:
 
 
 async def konto_aktywne(session: AsyncSession, owner: uuid.UUID) -> bool:
-    if owner == ADMIN_OWNER:
-        return True
     konto = await session.get(PortalUser, owner)
     return konto is not None and konto.active
 
@@ -95,29 +93,12 @@ async def wydaj_kod(
     return kod
 
 
-async def _oznacz_hasla_chmury(session: AsyncSession, *warunki) -> None:
-    """Hasła aplikacji chmury do usunięcia w Nextcloud (``nexus/oidc/chmura.py`` usuwa je po zapisie)."""
-    await session.execute(
-        update(OidcHasloChmury)
-        .where(OidcHasloChmury.cofniecie_at.is_(None), *warunki)
-        .values(cofniecie_at=utcnow())
-    )
-
-
 async def _uniewaznij_rodziny(session: AsyncSession, powod: str, *warunki) -> int:
     wynik = await session.execute(
         update(OidcRodzina)
         .where(OidcRodzina.uniewazniona_at.is_(None), *warunki)
         .values(uniewazniona_at=utcnow(), powod=powod)
     )
-    if wynik.rowcount:
-        # Każde unieważnienie logowania (wylogowanie, cofnięcie, hasło, blokada) odbiera urządzeniu chmurę.
-        await _oznacz_hasla_chmury(
-            session,
-            OidcHasloChmury.rodzina_id.in_(
-                select(OidcRodzina.id).where(OidcRodzina.uniewazniona_at.is_not(None))
-            ),
-        )
     return int(wynik.rowcount or 0)
 
 
@@ -146,7 +127,7 @@ async def _urzadzenie(session: AsyncSession, kod: OidcKod) -> OidcUrzadzenie:
             if kod.urzadzenie_nazwa:
                 istniejace.nazwa = kod.urzadzenie_nazwa
             return istniejace
-    from nexus.oidc.klienci import KLIENCI
+    from nexus_home.oidc.klienci import KLIENCI
 
     urzadzenie = OidcUrzadzenie(
         owner_id=kod.owner_id,
@@ -280,7 +261,6 @@ async def cofnij_urzadzenie(database: Database, owner: uuid.UUID, urzadzenie_id:
             return False
         wpis.cofniete_at = wpis.cofniete_at or utcnow()
         await _uniewaznij_rodziny(session, "cofniecie", OidcRodzina.urzadzenie_id == wpis.id)
-        await _oznacz_hasla_chmury(session, OidcHasloChmury.urzadzenie_id == wpis.id)
     return True
 
 
@@ -312,12 +292,7 @@ async def urzadzenia_konta(database: Database, owner: uuid.UUID) -> list[OidcUrz
 
 
 async def usun_konto(session: AsyncSession, owner: uuid.UUID) -> None:
-    """Usuwa dane OIDC konta (usunięcie konta, wygasłe konto próbne).
-
-    Wpisy haseł aplikacji chmury zostają oznaczone do usunięcia — znikają dopiero po usunięciu
-    haseł w Nextcloud (``nexus.oidc.chmura.cofnij_oznaczone``).
-    """
-    await _oznacz_hasla_chmury(session, OidcHasloChmury.owner_id == owner)
+    """Usuwa dane OIDC konta (usunięcie konta)."""
     rodziny = select(OidcRodzina.id).where(OidcRodzina.owner_id == owner)
     await session.execute(delete(OidcRefresh).where(OidcRefresh.rodzina_id.in_(rodziny)))
     await session.execute(delete(OidcRodzina).where(OidcRodzina.owner_id == owner))

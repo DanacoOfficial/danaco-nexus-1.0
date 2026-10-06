@@ -1,1 +1,1 @@
-"""Dostawca OIDC Nexusa: logowanie aplikacji Nexus One kontem Nexusa (authorization code + PKCE)."""
+"""Dostawca OIDC Nexus Home: logowanie aplikacji kontem Nexus Home (authorization code + PKCE)."""

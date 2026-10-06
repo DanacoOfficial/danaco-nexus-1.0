@@ -1,93 +1,61 @@
-"""Konta klientów portalu: rejestracja, logowanie, sesje, profil, odzyskiwanie hasła i usunięcie konta.
+"""Konta klientów: rejestracja, logowanie, sesje, profil, hasło, odzyskiwanie i usunięcie konta.
 
-Mechanizmy są te same co w ``nexus.api.auth``: hasła haszuje Argon2 (``auth.hasher``), sesja to
-losowy token w ciasteczku ``HttpOnly`` (w bazie wyłącznie skrót SHA-256), a żądania zmieniające
-stan wymagają nagłówka ``X-Nexus-Request``. Konto klienta jest odrębne od konta administratora –
-sesja administratora (ciasteczko ``nexus_session``) nie daje dostępu do panelu klienta i odwrotnie.
-
-Adres klienta do licznika prób ustala ``adres_klienta``: nagłówkowi ``X-Forwarded-For`` wierzy
-wyłącznie w żądaniu z pętli zwrotnej, czyli od Caddy stojącego na tej samej maszynie. Inaczej
-limit prób omija się jednym nagłówkiem.
-
-Adres poczty potwierdza się jednorazowym odsyłaczem (``token_potwierdzenia``, ``potwierdz_adres``).
-Potwierdzenie niczego nie blokuje: konto działa od razu, a brak potwierdzenia widać w profilu.
-
-Sesja gaśnie z dwóch powodów: po upływie czasu życia (``NEXUS_PORTAL_SESSION_DAYS``) oraz po
-``BEZCZYNNOSC`` bez żadnego żądania. Usunięcie konta kasuje rekord klienta razem z sesjami i tokenami.
+Hasła haszuje Argon2 (``auth.hasher``), sesja to losowy token w ciasteczku ``HttpOnly``
+(w bazie wyłącznie skrót SHA-256), a żądania zmieniające stan wymagają nagłówka ``X-Nexus-Request``.
+Sesja gaśnie po upływie czasu życia (``NEXUS_HOME_SESSION_DAYS``) albo po ``BEZCZYNNOSC``.
+Potwierdzenie adresu poczty niczego nie blokuje: konto działa od razu.
 """
 
 from __future__ import annotations
 
-import ipaddress
+import re
 import secrets
-import uuid
 from datetime import datetime, timedelta
 
 from argon2.exceptions import InvalidHashError, VerificationError
 from fastapi import HTTPException, Request, Response, status
-from sqlalchemy import delete, or_, select, update
+from sqlalchemy import delete, or_, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from nexus.api import auth
-from nexus.config import Settings
-from nexus.db import DeviceToken, UserSession, utcnow
-from nexus.models.portal import (
+from nexus_home.api import auth
+from nexus_home.config import Settings
+from nexus_home.db import utcnow
+from nexus_home.models.konta import (
     PortalEmailConfirmation,
     PortalPasswordReset,
     PortalSession,
     PortalUser,
 )
-from nexus.models.zgody import PortalZgoda
-from nexus.portal.tresc import BladTresci, sprawdz_adres_poczty
+from nexus_home.models.zgody import PortalZgoda
+from nexus_home.oidc.serwis import uniewaznij_konto
 
-COOKIE_NAME = "nexus_portal"
 MIN_HASLO = 12
 MAX_HASLO = 500
 ODSWIEZ_PO = timedelta(minutes=5)
 # Wygaszanie sesji bezczynnej: niezależnie od daty wygaśnięcia ciasteczka sesja przestaje działać,
-# gdy klient nie korzystał z portalu przez ten czas. Krótsze z dwóch ograniczeń rozstrzyga.
+# gdy klient nie korzystał z konta przez ten czas. Krótsze z dwóch ograniczeń rozstrzyga.
 BEZCZYNNOSC = timedelta(days=7)
 POTWIERDZENIE_USUNIECIA = "USUWAM"
 # Odsyłacz potwierdzający adres żyje dobę: klient czyta pocztę także następnego dnia, a token
 # niczego nie odblokowuje, więc dłuższy termin nie jest potrzebny.
 POTWIERDZENIE_WAZNE = timedelta(hours=24)
-# Odwrotne proxy wdrożenia (Caddy) stoi na tej samej maszynie i łączy się z API po pętli
-# zwrotnej, więc tylko stamtąd nagłówek ``X-Forwarded-For`` może pochodzić od proxy. Szersze
-# zakresy prywatne obejmowałyby maszyny, które w tym wdrożeniu proxy nie są – a każda z nich
-# mogłaby wtedy podstawić dowolny adres do licznika prób.
-SIECI_PROXY = tuple(ipaddress.ip_network(zapis) for zapis in ("127.0.0.0/8", "::1/128"))
 # Skrót porównywany, gdy konto nie istnieje – wyrównuje czas odpowiedzi logowania (brak wskazówki,
-# czy adres jest zarejestrowany). Ten sam, którego używa logowanie do aplikacji.
+# czy adres jest zarejestrowany).
 HASLO_ZASTEPCZE = auth.HASLO_ZASTEPCZE
-
-
-def _proxy_zaufane(adres: str) -> bool:
-    """Czy żądanie przyszło od własnego proxy, czyli z pętli zwrotnej tej maszyny."""
-    try:
-        return any(ipaddress.ip_address(adres) in siec for siec in SIECI_PROXY)
-    except ValueError:
-        return False
-
-
-def adres_klienta(request: Request) -> str:
-    """Adres klienta odporny na podszycie nagłówkiem ``X-Forwarded-For``.
-
-    Nagłówek liczy się wyłącznie w żądaniu z pętli zwrotnej i brany jest jego ostatni wpis – ten
-    dopisuje proxy z adresu, który samo zobaczyło. Wpisy wcześniejsze przysyła klient, więc
-    ufanie pierwszemu pozwalało obejść licznik prób jednym nagłówkiem. We wdrożeniu adres klienta
-    wyznacza już uvicorn (``--proxy-headers --forwarded-allow-ips 127.0.0.1``) i gałąź nagłówka
-    się nie wykonuje; zostaje jako zabezpieczenie uruchomienia API bez tych przełączników.
-    """
-    peer = request.client.host if request.client else ""
-    if not _proxy_zaufane(peer):
-        return peer or "?"
-    wpisy = [wpis.strip() for wpis in request.headers.get("x-forwarded-for", "").split(",") if wpis.strip()]
-    return wpisy[-1][:64] if wpisy else peer
+ADRES_POCZTY = re.compile(r"^[^@\s,;<>]{1,64}@[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9-]+)+$", re.IGNORECASE)
 
 
 class BladKonta(ValueError):
     """Niepoprawne dane konta (adres, hasło, zajęty adres)."""
+
+
+def sprawdz_adres_poczty(wartosc: str) -> str:
+    """Adres pocztowy małymi literami albo ``BladKonta``."""
+    oczyszczony = wartosc.strip().lower()
+    if len(oczyszczony) > 320 or not ADRES_POCZTY.match(oczyszczony):
+        raise BladKonta("Podaj poprawny adres e-mail.")
+    return oczyszczony
 
 
 def sprawdz_haslo_polityka(haslo: str, email: str = "") -> str:
@@ -132,10 +100,7 @@ async def utworz_konto(
     session: AsyncSession, email: str, haslo: str, name: str = "", company: str = ""
 ) -> PortalUser:
     """Zakłada konto klienta; adres musi być wolny, hasło zgodne z polityką."""
-    try:
-        adres = sprawdz_adres_poczty(email)
-    except BladTresci as error:
-        raise BladKonta(str(error)) from error
+    adres = sprawdz_adres_poczty(email)
     sprawdz_haslo_polityka(haslo, adres)
     zajety = BladKonta("Konto o tym adresie już istnieje. Zaloguj się albo odzyskaj hasło.")
     if await znajdz_konto(session, adres) is not None:
@@ -163,24 +128,11 @@ def haslo_zgodne(user: PortalUser | None, haslo: str) -> bool:
         return False
 
 
-async def ustaw_haslo(
-    session: AsyncSession,
-    user: PortalUser,
-    haslo: str,
-    *,
-    wyloguj_wszedzie: bool,
-    zachowaj_sesje_aplikacji: str = "",
-    zachowaj_klucz: uuid.UUID | None = None,
-) -> None:
+async def ustaw_haslo(session: AsyncSession, user: PortalUser, haslo: str, *, wyloguj_wszedzie: bool) -> None:
     """Zmienia hasło konta i unieważnia jego tokeny odzyskiwania.
 
-    ``wyloguj_wszedzie`` wybiera klient przy zmianie hasła (odzyskanie hasła zawsze go
-    ustawia). Bez niego zalogowane urządzenia działają dalej. Z nim kończą się wszystkie
-    sesje konta — portalu i okien aplikacji — klucze urządzeń (także rozszerzenia
-    i wklejone, bo dają pełny dostęp bez hasła) i logowania aplikacji Nexus One (OIDC).
-    ``zachowaj_sesje_aplikacji`` to skrót tokenu sesji okna, z którego klient zmienia hasło
-    w aplikacji — ta sesja zostaje razem z kluczem okna założonym z niej;
-    ``zachowaj_klucz`` — klucz urządzenia, które wysłało zmianę.
+    ``wyloguj_wszedzie`` kończy wszystkie sesje konta w przeglądarce i logowania aplikacji (OIDC);
+    bez niego zalogowane urządzenia działają dalej. Odzyskanie hasła zawsze go ustawia.
     """
     sprawdz_haslo_polityka(haslo, user.email)
     user.password_hash = auth.hasher.hash(haslo)
@@ -189,23 +141,6 @@ async def ustaw_haslo(
     if not wyloguj_wszedzie:
         return
     await session.execute(delete(PortalSession).where(PortalSession.user_id == user.id))
-    await session.execute(
-        delete(UserSession).where(
-            UserSession.owner_id == user.id, UserSession.token_hash != zachowaj_sesje_aplikacji
-        )
-    )
-    warunki = [DeviceToken.owner_id == user.id, DeviceToken.revoked.is_(False)]
-    if zachowaj_sesje_aplikacji:
-        # Samo ``sesja_hash != :zachowaj`` w SQL pomija wiersze z NULL (klucze bez sesji okna).
-        warunki.append(
-            or_(DeviceToken.sesja_hash.is_(None), DeviceToken.sesja_hash != zachowaj_sesje_aplikacji)
-        )
-    if zachowaj_klucz is not None:
-        warunki.append(DeviceToken.id != zachowaj_klucz)
-    await session.execute(update(DeviceToken).where(*warunki).values(revoked=True))
-    # Aplikacje Nexus One (OIDC) logują się ponownie — refresh tokeny konta przestają działać.
-    from nexus.oidc.serwis import uniewaznij_konto
-
     await uniewaznij_konto(session, user.id, "haslo")
 
 
@@ -220,33 +155,11 @@ async def zaloz_sesje(
             token_hash=auth.token_hash(token),
             user_id=user.id,
             expires_at=utcnow() + czas,
-            ip_address=adres_klienta(request)[:64],
+            ip_address=auth.client_ip(request)[:64],
             user_agent=request.headers.get("user-agent", "")[:300],
         )
     )
     user.last_login_at = utcnow()
-    return token, czas
-
-
-async def zaloz_sesje_aplikacji(
-    session: AsyncSession, user: PortalUser, request: Request, dni: int
-) -> tuple[str, timedelta]:
-    """Sesja okna aplikacji dla konta klienta — ta sama, którą wydaje logowanie do aplikacji.
-
-    Po rejestracji klient ma od razu obie sesje: portalu i aplikacji, więc wezwanie „Wybierz plan”
-    prowadzi z formularza rejestracji wprost do modułu Płatności, bez drugiego logowania.
-    """
-    token = secrets.token_urlsafe(32)
-    czas = timedelta(days=dni)
-    session.add(
-        UserSession(
-            token_hash=auth.token_hash(token),
-            owner_id=user.id,
-            expires_at=utcnow() + czas,
-            ip_address=adres_klienta(request)[:64],
-            user_agent=request.headers.get("user-agent", "")[:300],
-        )
-    )
     return token, czas
 
 
@@ -259,9 +172,9 @@ def bezpieczny_adres(wartosc: str) -> str:
 
 
 def ustaw_ciasteczko(response: Response, token: str, czas: timedelta, settings: Settings) -> None:
-    """Zapisuje ciasteczko sesji portalu (``HttpOnly``, ``SameSite=Lax``)."""
+    """Zapisuje ciasteczko sesji konta (``HttpOnly``, ``SameSite=Lax``)."""
     response.set_cookie(
-        COOKIE_NAME,
+        settings.cookie_name,
         token,
         max_age=int(czas.total_seconds()),
         httponly=True,
@@ -273,8 +186,8 @@ def ustaw_ciasteczko(response: Response, token: str, czas: timedelta, settings: 
 
 
 def usun_ciasteczko(response: Response, settings: Settings) -> None:
-    """Kasuje ciasteczko sesji portalu."""
-    response.delete_cookie(COOKIE_NAME, path="/", domain=settings.cookie_domain or None)
+    """Kasuje ciasteczko sesji konta."""
+    response.delete_cookie(settings.cookie_name, path="/", domain=settings.cookie_domain or None)
 
 
 def sprawdz_naglowek(request: Request) -> None:
@@ -283,18 +196,23 @@ def sprawdz_naglowek(request: Request) -> None:
         raise HTTPException(status.HTTP_403_FORBIDDEN, "Brak nagłówka żądania aplikacji.")
 
 
+def _token_sesji(request: Request) -> str:
+    settings: Settings = request.app.state.settings
+    return request.cookies.get(settings.cookie_name, "")
+
+
 def sesja_wazna(record: PortalSession, teraz: datetime) -> bool:
     """Czy sesja nie wygasła: ani z upływu czasu życia, ani z bezczynności klienta."""
     return record.expires_at >= teraz and (teraz - record.last_seen_at) <= BEZCZYNNOSC
 
 
 async def konto_sesji(request: Request) -> PortalUser | None:
-    """Konto z ważnej sesji portalu albo ``None`` — bez wyjątku, gdy nikt nie jest zalogowany.
+    """Konto z ważnej sesji albo ``None`` — bez wyjątku, gdy nikt nie jest zalogowany.
 
     ``wymagaj_konta`` odmawia 401, bo strzeże zasobów. Pytanie „czy ktoś tu jest” to co
     innego: brak sesji jest poprawną odpowiedzią, nie błędem.
     """
-    token = request.cookies.get(COOKIE_NAME)
+    token = _token_sesji(request)
     if not token:
         return None
     database = request.app.state.database
@@ -307,11 +225,11 @@ async def konto_sesji(request: Request) -> PortalUser | None:
 
 
 async def wymagaj_konta(request: Request) -> PortalUser:
-    """Zależność FastAPI: ważna sesja klienta portalu (i nagłówek CSRF przy zmianach stanu)."""
-    token = request.cookies.get(COOKIE_NAME)
+    """Zależność FastAPI: ważna sesja konta (i nagłówek CSRF przy zmianach stanu)."""
+    token = _token_sesji(request)
     if not token:
         raise HTTPException(
-            status.HTTP_401_UNAUTHORIZED, "Zaloguj się do portalu, aby zobaczyć dane konta."
+            status.HTTP_401_UNAUTHORIZED, "Zaloguj się, aby zobaczyć dane konta."
         )
     database = request.app.state.database
     async with database.session() as session:

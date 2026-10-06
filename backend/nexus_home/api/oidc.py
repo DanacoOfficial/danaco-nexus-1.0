@@ -1,8 +1,8 @@
 """Punkty dostawcy OIDC: odkrywanie, JWKS, authorize, token, userinfo, revoke, end-session.
 
-Logowanie w ``/oauth/authorize`` to istniejąca sesja aplikacji albo portalu; bez niej
+Logowanie w ``/oauth/authorize`` to istniejąca sesja konta Nexus Home; bez niej
 przekierowanie na ``/zaloguj`` z powrotem do authorize. Klienci są aplikacjami pierwszej
-strony, więc nie ma ekranu zgody. Szczegóły protokołu: ``nexus/oidc/serwis.py``.
+strony, więc nie ma ekranu zgody. Szczegóły protokołu: ``nexus_home/oidc/serwis.py``.
 """
 
 from __future__ import annotations
@@ -20,14 +20,16 @@ from fastapi import APIRouter, Request
 from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse, Response
 from sqlalchemy import delete
 
-from nexus.api.auth import LoginThrottle, client_ip, token_hash
-from nexus.config import Settings
-from nexus.db import Database, UserSession, utcnow
-from nexus.oidc import chmura, serwis
-from nexus.oidc.klienci import KLIENCI, ZAKRESY, ZASOBY, Klient, odbiorcy
-from nexus.oidc.klucze import ALGORYTM, BrakKlucza, magazyn
-from nexus.oidc.roszczenia import roszczenia_konta
-from nexus.oidc.tokeny import (
+from nexus_home import konta
+from nexus_home.api.auth import LoginThrottle, client_ip, token_hash
+from nexus_home.config import Settings
+from nexus_home.db import Database, utcnow
+from nexus_home.models.konta import PortalSession
+from nexus_home.oidc import serwis
+from nexus_home.oidc.klienci import KLIENCI, ZAKRESY, ZASOBY, Klient, odbiorcy
+from nexus_home.oidc.klucze import ALGORYTM, BrakKlucza, magazyn
+from nexus_home.oidc.roszczenia import roszczenia_konta
+from nexus_home.oidc.tokeny import (
     TTL_DOSTEPU,
     TYP_DOSTEPU,
     TYP_ID,
@@ -75,9 +77,9 @@ def _strona(tytul: str, tresc: str, kod: int = 200) -> HTMLResponse:
         '<!doctype html><html lang="pl"><head><meta charset="utf-8">'
         '<meta name="viewport" content="width=device-width, initial-scale=1">'
         f"<title>{html.escape(tytul)} – Danaco Nexus</title>"
-        "<style>body{font-family:system-ui,sans-serif;background:#0f1115;color:#e8eaf0;display:grid;"
+        "<style>body{font-family:system-ui,sans-serif;background:#f7f7f5;color:#1b1d22;display:grid;"
         "place-items:center;min-height:100vh;margin:0;padding:16px}main{max-width:28rem;text-align:center}"
-        "h1{font-size:1.5rem}p{color:#aab0bd}</style></head>"
+        "h1{font-size:1.5rem}p{color:#4a4f5a}</style></head>"
         f"<body><main><h1>{html.escape(tytul)}</h1><p>{html.escape(tresc)}</p></main></body></html>"
     )
     return HTMLResponse(dokument, status_code=kod, headers=BEZ_PAMIECI)
@@ -145,20 +147,7 @@ async def jwks(request: Request) -> Response:
 
 
 async def _zalogowane_konto(request: Request) -> tuple[uuid.UUID, datetime] | None:
-    """Konto z ważnej sesji aplikacji albo portalu i chwila zalogowania."""
-    from nexus.portal import konta
-
-    database = _baza(request)
-    token = request.cookies.get(_ustawienia(request).cookie_name, "")
-    if token:
-        async with database.session() as session:
-            sesja = await session.get(UserSession, token_hash(token))
-            if (
-                sesja is not None
-                and sesja.expires_at >= utcnow()
-                and await serwis.konto_aktywne(session, sesja.owner_id)
-            ):
-                return sesja.owner_id, sesja.created_at
+    """Konto z ważnej sesji Nexus Home i chwila zalogowania."""
     konto = await konta.konto_sesji(request)
     if konto is not None:
         return konto.id, konto.last_login_at or utcnow()
@@ -346,7 +335,7 @@ async def _wymiana(request: Request) -> Response:
     try:
         return await _odpowiedz_tokenu(request, klient, wydanie, zakresy, zasob)
     except BrakKlucza:
-        logger.error("OIDC: brak klucza podpisu — uruchom nexus-cli oidc-klucze pokaz.")
+        logger.error("OIDC: brak klucza podpisu — uruchom nexus-home-cli oidc-klucze pokaz.")
         return _nieskonfigurowany()
 
 
@@ -367,28 +356,21 @@ async def revoke(request: Request) -> Response:
     wartosc = str(formularz.get("token") or "")
     database = _baza(request)
     rodzina = await serwis.rodzina_tokenu(database, wartosc) if wartosc else None
-    owner: uuid.UUID | None = None
     if rodzina is not None:
-        if await serwis.uniewaznij_rodzine(database, rodzina.id, "wylogowanie", klient.client_id):
-            owner = rodzina.owner_id
+        await serwis.uniewaznij_rodzine(database, rodzina.id, "wylogowanie", klient.client_id)
     elif wartosc.startswith("eyJ") and wystawca(settings):
         try:
             dane = zweryfikuj(settings, wartosc, TYP_DOSTEPU)
-            if dane.get("client_id") == klient.client_id and await serwis.uniewaznij_rodzine(
-                database, uuid.UUID(str(dane["sid"])), "wylogowanie"
-            ):
-                owner = uuid.UUID(str(dane["sub"]))
+            if dane.get("client_id") == klient.client_id:
+                await serwis.uniewaznij_rodzine(database, uuid.UUID(str(dane["sid"])), "wylogowanie")
         except (BladTokenu, KeyError, ValueError):
             pass
-    if owner is not None:
-        # Wylogowane urządzenie traci od razu hasło aplikacji chmury (WebDAV).
-        await chmura.cofnij_bez_bledu(settings, database, owner)
     return Response(status_code=200, headers=BEZ_PAMIECI)
 
 
 @router.api_route("/oauth/end-session", methods=["GET", "POST"])
 async def end_session(request: Request) -> Response:
-    """Wylogowanie aplikacji: kończy rodzinę z ``id_token_hint`` i sesję Nexusa tego konta w przeglądarce."""
+    """Wylogowanie aplikacji: kończy rodzinę z ``id_token_hint`` i sesję tego konta w przeglądarce."""
     settings = _ustawienia(request)
     adres = wystawca(settings)
     if not adres:
@@ -406,8 +388,7 @@ async def end_session(request: Request) -> Response:
             if klient_tokenu is None or (klient is not None and klient is not klient_tokenu):
                 raise BladTokenu("Token innego klienta.")
             klient, owner = klient_tokenu, uuid.UUID(str(dane["sub"]))
-            if await serwis.uniewaznij_rodzine(database, uuid.UUID(str(dane["sid"])), "wylogowanie"):
-                await chmura.cofnij_bez_bledu(settings, database, owner)
+            await serwis.uniewaznij_rodzine(database, uuid.UUID(str(dane["sid"])), "wylogowanie")
         except (BladTokenu, KeyError, ValueError):
             return _strona("Nie wylogowano", "Aplikacja podała nieprawidłowy token wylogowania.", 400)
     token = request.cookies.get(settings.cookie_name, "")
@@ -423,8 +404,8 @@ async def end_session(request: Request) -> Response:
     if token and owner is not None:
         async with database.session() as session:
             usuniete = await session.execute(
-                delete(UserSession).where(
-                    UserSession.token_hash == token_hash(token), UserSession.owner_id == owner
+                delete(PortalSession).where(
+                    PortalSession.token_hash == token_hash(token), PortalSession.user_id == owner
                 )
             )
         if usuniete.rowcount:
