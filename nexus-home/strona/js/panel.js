@@ -21,13 +21,17 @@ function pokazKonto(konto) {
   szukaj("[data-zalozone]").textContent = formatDaty.format(new Date(konto.created_at));
 }
 
-const komunikatKonta = (wynik) => {
+// 401 oznacza wygasłą sesję albo błędne obecne hasło; o tym, które z nich, rozstrzyga stan sesji.
+async function komunikatKonta(wynik) {
   if (wynik.status === 401) {
-    przejdzDoLogowania();
-    return null;
+    const sesja = await zadanie("GET", "/api/konto/sesja");
+    if (sesja.ok && !sesja.dane.konto) {
+      przejdzDoLogowania();
+      return "";
+    }
   }
   return wynik.komunikat;
-};
+}
 
 // Lista zalogowanych aplikacji
 
@@ -119,7 +123,7 @@ podlaczPokazywanieHasla(panel);
 
 podlaczFormularz(szukaj("#profil-formularz"), async (dane) => {
   const wynik = await zadanie("PATCH", "/api/konto/profil", { name: dane.name, company: dane.company });
-  if (!wynik.ok) return { blad: komunikatKonta(wynik) || "" };
+  if (!wynik.ok) return { blad: await komunikatKonta(wynik) };
   pokazKonto(wynik.dane);
   return { sukces: "Zapisano zmiany." };
 });
@@ -131,7 +135,7 @@ const poprawkaFormularzaHasla = podlaczFormularz(formularzHasla, async (dane) =>
     new_password: dane.nowe,
     wyloguj_wszedzie: dane.wszedzie,
   });
-  if (!wynik.ok) return { blad: komunikatKonta(wynik) || "" };
+  if (!wynik.ok) return { blad: await komunikatKonta(wynik) };
   if (dane.wszedzie) {
     przejdzDoLogowania();
     return { dalej: true };
