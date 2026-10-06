@@ -256,11 +256,14 @@ DO_ZAPISU = {
 #: Zależności budów → podkatalog pamięci budów (``srodowisko_programow(pamiec=…)``), a bez niej
 #: katalogu domowego. Ustawiane zawsze: bez zmiennej nakładka podstawia katalog wspólny, w
 #: piaskownicy tylko do odczytu (``zasoby/pnpm/store``, ``/danaco/cache/npm``, ``/danaco/cache/gradle``).
+#: Tectonic przy każdym uruchomieniu zakłada plik blokady w pamięci pakietów TeX, więc wspólna
+#: ``/danaco/cache/tectonic`` tylko do odczytu kończyła kompilację błędem „Read-only file system”.
 ZALEZNOSCI_BUDOW = {
     "GRADLE_USER_HOME": "gradle",
     "PNPM_CONFIG_STORE_DIR": "pnpm/store",
     "PNPM_CONFIG_CACHE_DIR": "pnpm/cache",
     "npm_config_cache": "npm",
+    "TECTONIC_CACHE_DIR": "tectonic",
 }
 #: Wspólne pamięci serwera (modele, moduły Go, zależności Gradle i Mavena): w piaskownicy tylko do odczytu.
 PAMIEC_SERWERA = Path("/danaco/cache")
