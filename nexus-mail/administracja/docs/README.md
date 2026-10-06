@@ -2,7 +2,7 @@
 
 - Decyzja: ADR-0025 (`docs/adr/0025-panel-administratora-rbac.md` w repozytorium koordynacji).
 - API: `apps/admin-api/openapi.json` (OpenAPI 3.1, zgodność pilnuje `openapi.test.ts`).
-- Interfejs portalu: `nexus-mail/apps/admin` (BFF Next.js, port 13102).
+- Interfejs portalu: `aplikacja/apps/admin` (BFF Next.js, port 13102).
 
 ## Model uprawnień (`packages/rbac`)
 
