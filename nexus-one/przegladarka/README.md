@@ -45,7 +45,7 @@ Testy UI (`browser_tests`, `interactive_ui_tests`) kodu Nexus: filtr `--gtest_fi
 każdy test w osobnym procesie pod `xvfb-run -a`. Dostarczanie prefów rodzinnych przez Sync
 (ADR-0033): `sync_integration_tests --gtest_filter='*FamilyPrefsSyncTest*'`.
 
-WebUI (`webui/`, Lit) korzysta z sąsiedniego repozytorium `../nexus-design-system` (zbudowany:
+WebUI (`webui/`, Lit) korzysta z sąsiedniego repozytorium `../system-projektowy` (zbudowany:
 `pnpm install && pnpm build`) — bez niego `pnpm -C webui build` nie rozwiąże importów. Asystent,
 pliki i kalendarz to API Danaco Nexus (ADR-0043, ADR-0045), konto i Sync — Nexus One Account
 (ADR-0046).

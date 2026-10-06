@@ -13,7 +13,7 @@ concurrency:
   cancel-in-progress: true
 
 # Chromium builds need self-hosted runners with a synced tree and a warm siso cache
-# (nexus-infra/docs/ci-runners.md). The checks job runs anywhere.
+# (infrastruktura/docs/ci-runners.md). The checks job runs anywhere.
 jobs:
   checks:
     runs-on: ubuntu-24.04
@@ -27,12 +27,12 @@ jobs:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           repository: nexus-one/nexus-design-system
-          path: nexus-design-system
+          path: system-projektowy
       - name: Design tokens match the design system build
         run: |
           corepack enable
-          pnpm -C nexus-design-system install --frozen-lockfile
-          pnpm -C nexus-design-system build
+          pnpm -C system-projektowy install --frozen-lockfile
+          pnpm -C system-projektowy build
           NEXUS_DESIGN_SYSTEM="$PWD/nexus-design-system" scripts/sync-design-tokens.sh --check
       - name: No TODO or FIXME in production code
         run: '! grep -rnE "TODO|FIXME" --include=*.cc --include=*.h --include=*.gn --include=*.py --exclude=*_test.py --exclude=*_unittest.cc --exclude=*_browsertest.cc .'
@@ -42,35 +42,35 @@ jobs:
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
-          path: nexus-one-browser
+          path: przegladarka
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           repository: nexus-one/nexus-design-system
-          path: nexus-design-system
+          path: system-projektowy
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           repository: nexus-one/nexus-copilot
-          path: nexus-copilot
+          path: asystent
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           repository: nexus-one/nexus-cloud
-          path: nexus-cloud
+          path: chmura
       - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
         with:
-          package_json_file: nexus-one-browser/webui/package.json
+          package_json_file: przegladarka/webui/package.json
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
         with:
           node-version: 24
-      - run: pnpm -C nexus-design-system install --frozen-lockfile && pnpm -C nexus-design-system build
-      - run: pnpm -C nexus-one-browser/webui install --frozen-lockfile
-      - run: pnpm -C nexus-one-browser/webui exec playwright-core install --with-deps chromium
+      - run: pnpm -C system-projektowy install --frozen-lockfile && pnpm -C system-projektowy build
+      - run: pnpm -C przegladarka/webui install --frozen-lockfile
+      - run: pnpm -C przegladarka/webui exec playwright-core install --with-deps chromium
       # Lit pages in Chromium, axe audit, 95% coverage gate.
-      - run: pnpm -C nexus-one-browser/webui lint && pnpm -C nexus-one-browser/webui typecheck
-      - run: pnpm -C nexus-one-browser/webui test
-      - run: pnpm -C nexus-one-browser/webui build
+      - run: pnpm -C przegladarka/webui lint && pnpm -C przegladarka/webui typecheck
+      - run: pnpm -C przegladarka/webui test
+      - run: pnpm -C przegladarka/webui build
 
   build:
-    # Stable check name for branch protection (nexus-infra/github/repositories.json).
+    # Stable check name for branch protection (infrastruktura/github/repositories.json).
     name: build-${{ matrix.variant }}
     strategy:
       fail-fast: false

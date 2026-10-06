@@ -3,7 +3,7 @@
 
 // End of the ADR-0033 chain on the browser side: family prefs written by the
 // Nexus Sync server (exact PreferenceSpecifics values of
-// nexus-account/apps/api/src/sync/family-prefs.ts) reach the profile and turn
+// sync/apps/api/src/sync/family-prefs.ts) reach the profile and turn
 // on the family filter, in both sync modes the browser can run in.
 
 #include "base/test/run_until.h"

@@ -4,7 +4,7 @@
 #   variant: linux-x64 or linux-arm64 (out/<variant> must be built with build.sh).
 # Writes nexus-one-<version>-<arch>.tar.xz and nexus-one_<version>_<arch>.deb with SHA-256 sums.
 # Windows (MSIX/NSIS) and macOS (.dmg, notarisation) packages are produced by their CI jobs
-# (nexus-infra/ci), which need the platform toolchains and signing keys.
+# (infrastruktura/ci), which need the platform toolchains and signing keys.
 set -euo pipefail
 . "$(dirname "$0")/env.sh"
 

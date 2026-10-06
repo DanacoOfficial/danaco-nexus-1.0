@@ -4,7 +4,7 @@
 nexus_issuer = "https://test.danaco-nexus.pl"
 
 # Nexus One services of this workspace on the same staging host
-# (nexus-infra/deploy/stos, etap przedsionek): the OAuth/Gaia facade with the
+# (infrastruktura/deploy/stos, etap przedsionek): the OAuth/Gaia facade with the
 # Nexus token exchange, Chromium Sync and the update server with the threat
 # list.
 nexus_account_origin = "https://test.danaco-nexus.pl/nexus-one2/konto"

@@ -16,9 +16,9 @@
     "smoke": "node smoke/verify-browser.mjs"
   },
   "dependencies": {
-    "@nexus/lit": "link:../../nexus-design-system/packages/lit",
-    "@nexus/styles": "link:../../nexus-design-system/packages/styles",
-    "@nexus/tokens": "link:../../nexus-design-system/packages/tokens",
+    "@nexus/lit": "link:../../system-projektowy/packages/lit",
+    "@nexus/styles": "link:../../system-projektowy/packages/styles",
+    "@nexus/tokens": "link:../../system-projektowy/packages/tokens",
     "lit": "3.3.3",
     "marked": "^16.3.0"
   },
