@@ -3,7 +3,7 @@
 #   api.danaco-nexus.pl    → samo API (integracje) oraz usługi drugiego toru Nexus One (8990–8992)
 #   cloud.danaco-nexus.pl  → Nextcloud na FrankenPHP (127.0.0.1:8940)
 #   test.danaco-nexus.pl   → przedsionek (127.0.0.1:8950), jego chmura testowa pod /chmura/ (127.0.0.1:8945)
-# Instalacja: skopiować do /etc/caddy/witryny/ i przeładować Caddy hosta (procedura: deploy/caddy/README.md).
+# Instalacja: skopiować do /etc/caddy/witryny/ i przeładować Caddy hosta (procedura: platforma/caddy/README.md).
 # Sekrety (hasz hasła przedsionka, sekret SSO chmury) czyta się wprost z /etc/danaco/caddy/ (root:caddy, 0640);
 # /etc/danaco/<nazwa> to tylko dowiązania do tych plików. Treści sekretów nie ma w repozytorium.
 # Surowe dzienniki dostępu (z adresami IP) najwyżej 30 dni — decyzja D7 z 28.09.2026; agregaty bez IP

@@ -1,6 +1,6 @@
 [Unit]
 Description=Danaco Nexus — Valkey przedsionka (osobna instancja na koncie przedsionka, gniazdo przedsionek/dane/run)
-Documentation=file://@NEXUS_KOD@/deploy/serwer/ODDZIELENIE-PRZEDSIONKA.md
+Documentation=file://@PLATFORMA@/kontrole/ODDZIELENIE-PRZEDSIONKA.md
 OnFailure=danaco-powiadom@%n.service
 After=network.target
 RequiresMountsFor=@NEXUS_MONTOWANIE@

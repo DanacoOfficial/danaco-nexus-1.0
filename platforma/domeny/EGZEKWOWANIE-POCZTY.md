@@ -1,7 +1,7 @@
 # CAA i egzekwowanie DMARC oraz MTA-STS (Z58), domena nexus.mail.pl (Z59)
 
-Rekordy są gotowe w `deploy/dns/danaco-nexus.pl.json` (etapy `z58a`, `z58b`, `z58c`); zmiany w DNS robi Operator
-skryptem `deploy/dns/ustaw-dns.py` — każdy krok najpierw z `--sprawdz`. Poświadczenia OVH: `/danaco/uzytkownik/admin/.sekrety/ovh.env`.
+Rekordy są gotowe w `platforma/domeny/danaco-nexus.pl.json` (etapy `z58a`, `z58b`, `z58c`); zmiany w DNS robi Operator
+skryptem `platforma/domeny/ustaw-dns.py` — każdy krok najpierw z `--sprawdz`. Poświadczenia OVH: `/danaco/uzytkownik/admin/.sekrety/ovh.env`.
 
 ## Stan 29.09.2026 (dig @1.1.1.1)
 
@@ -17,7 +17,7 @@ skryptem `deploy/dns/ustaw-dns.py` — każdy krok najpierw z `--sprawdz`. Pośw
 
 | Krok | Kiedy | Polecenie | Sprawdzenie |
 |---|---|---|---|
-| z58a — CAA | od razu | `deploy/dns/ustaw-dns.py --etap z58a --sprawdz`, potem bez `--sprawdz` | `dig CAA danaco-nexus.pl` → 4 rekordy; `testssl.sh` bez `DNS_CAArecord` |
+| z58a — CAA | od razu | `platforma/domeny/ustaw-dns.py --etap z58a --sprawdz`, potem bez `--sprawdz` | `dig CAA danaco-nexus.pl` → 4 rekordy; `testssl.sh` bez `DNS_CAArecord` |
 | obserwacja | 2–4 tygodnie | raporty zbiorcze DMARC (`dmarc@`) i TLS-RPT (`tlsrpt@`): czy każdy nadawca w imieniu domeny przechodzi SPF/DKIM z wyrównaniem; czy nadawcy zdalni nie zgłaszają błędów TLS | lista nadawców w raportach = serwer poczty (5.39.69.152) i nic więcej |
 | z58b — kwarantanna, MTA-STS enforce | po obserwacji | w `deploy/poczta/www/mta-sts/.well-known/mta-sts.txt` `mode: testing` → `mode: enforce`, `sudo deploy/poczta/instaluj.sh` (pliki statyczne), potem `ustaw-dns.py --etap z58b` (nowe `id` — kolejność: najpierw plik, potem DNS) | `curl https://mta-sts.danaco-nexus.pl/.well-known/mta-sts.txt` → `mode: enforce`; `dig TXT _dmarc.danaco-nexus.pl` → `p=quarantine` |
 | z58c — odrzucanie | 2 tygodnie po z58b, po raportach | `ustaw-dns.py --etap z58c` | `dig TXT _dmarc.danaco-nexus.pl` → `p=reject` |
@@ -32,13 +32,13 @@ decyzja w raporcie toru R1 (pytanie do właściciela). Bez zapasu: usunąć reko
 
 ## nexus.mail.pl (Z59, decyzja D30)
 
-Brama podaje dziś nazwy `mta-sts.nexus.mail.pl` i `autoconfig.nexus.mail.pl` (`deploy/caddy/poczta.caddy`), których
+Brama podaje dziś nazwy `mta-sts.nexus.mail.pl` i `autoconfig.nexus.mail.pl` (`platforma/caddy/poczta.caddy`), których
 nie ma w DNS — Caddy od 28.09 próbuje zdobyć dla nich certyfikat (w `caddy.log` 609 wpisów o nexus.mail.pl, 220 błędów
 ACME „NXDOMAIN”).
 
 - **Wariant A — skrzynki @nexus.mail.pl teraz:** `ustaw-dns.py --strefa nexus.mail.pl --etap w3b --dkim nexus.mail.pl=<plik> --sprawdz`,
   potem bez `--sprawdz` (MX na mail.danaco-nexus.pl — koniec poczty OVH w tej domenie), test odbioru i wysyłki; kryterium:
   `dig MX nexus.mail.pl` → `mail.danaco-nexus.pl`, `curl https://mta-sts.nexus.mail.pl/.well-known/mta-sts.txt` → polityka.
-- **Wariant B — odłożyć:** z `deploy/caddy/poczta.caddy` (plik bramy — koordynator) usunąć `mta-sts.nexus.mail.pl` i
+- **Wariant B — odłożyć:** z `platforma/caddy/poczta.caddy` (plik bramy — koordynator) usunąć `mta-sts.nexus.mail.pl` i
   `autoconfig.nexus.mail.pl` z nagłówków bloków (zostają nazwy danaco-nexus.pl), wdrożyć kopię i przeładować Caddy;
   cennik bez skrzynek @nexus.mail.pl (orkiestracja lejka). Kryterium: 24 h bez nowych błędów ACME dla nexus.mail.pl.

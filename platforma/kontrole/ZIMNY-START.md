@@ -19,7 +19,7 @@ jednym poleceniem; wzór protokołu próbnego restartu jest na końcu.
 
 ## Lista kontrolna
 
-| Co | Sprawdzenie (w `deploy/serwer/po-starcie.sh`) |
+| Co | Sprawdzenie (w `platforma/kontrole/po-starcie.sh`) |
 |---|---|
 | `/danaco` zamontowany | `findmnt -n /danaco` |
 | cel i usługi Nexusa | `systemctl is-active danaco-nexus.target` i każda jednostka z `systemctl show -p Wants danaco-nexus.target` (PostgreSQL, Valkey, Qdrant, LanguageTool, API, worker, chmura, zegar chmury, przedsionek, jego worker, chmura testowa i jej zegar) |
@@ -36,8 +36,8 @@ jednym poleceniem; wzór protokołu próbnego restartu jest na końcu.
 ## Po rozruchu
 
 ```
-sudo /danaco/nexus/aplikacja/produkcja/biezaca/deploy/serwer/po-starcie.sh --czekaj 900
-/danaco/nexus/aplikacja/produkcja/biezaca/deploy/nexus-cli.sh doctor --cykliczny
+sudo /danaco-projects/danaco-nexus-1.0/repozytorium/platforma/kontrole/po-starcie.sh --czekaj 900
+/danaco-projects/danaco-nexus-1.0/nexus/produkcja/biezaca/deploy/nexus-cli.sh doctor --cykliczny
 ```
 
 Kod 0 i wiersz „wszystko działa — N s od rozruchu jądra” to czas powrotu usługi. Przy kodzie 1 skrypt wypisuje
@@ -45,7 +45,7 @@ listę problemów; dziennik jednostki: `journalctl -b -u <jednostka>`.
 
 ## Próbny restart (Operator, okno serwisowe z decyzji D28)
 
-1. Tydzień wcześniej: komunikat do klientów (D28), `sudo deploy/serwer/po-starcie.sh` → kod 0 (stan
+1. Tydzień wcześniej: komunikat do klientów (D28), `sudo platforma/kontrole/po-starcie.sh` → kod 0 (stan
    wyjściowy; wymaga aktywnego celu — `systemctl start danaco-nexus.target`, który niczego nie restartuje).
    Serwer nie ma kopii zapasowej — próbny restart odbywa się bez niej.
 2. Okno: `sudo systemctl reboot`; czas rozpoczęcia do protokołu.

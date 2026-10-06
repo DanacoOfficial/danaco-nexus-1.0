@@ -6,7 +6,7 @@ SMART (smartd) kończą się wiadomością e-mail do właściciela. Wszystko idz
 
 | Element | Plik | Rola |
 |---|---|---|
-| `danaco-powiadom@.service` | szablon `deploy/systemd/szablony/`, program `/usr/local/sbin/danaco-powiadom` (z `deploy/serwer/danaco-powiadom`) | cel `OnFailure=` każdej usługi Nexusa; stan jednostki i 20 wierszy dziennika; najwyżej jedna wiadomość na jednostkę na godzinę |
+| `danaco-powiadom@.service` | szablon `platforma/jednostki/szablony/`, program `/usr/local/sbin/danaco-powiadom` (z `platforma/kontrole/danaco-powiadom`) | cel `OnFailure=` każdej usługi Nexusa; stan jednostki i 20 wierszy dziennika; najwyżej jedna wiadomość na jednostkę na godzinę |
 | `OnFailure=danaco-powiadom@%n.service` | wszystkie szablony `danaco-nexus-*.service` i `deploy/poczta/danaco-poczta.service` | usługa z `Restart=` przechodzi przez stan „failed” przy każdym upadku (`RestartMode=normal`, systemd 259) — powiadomienie przychodzi, a samoczynny restart zostaje |
 | `danaco-nexus-kontrola.service` + `.timer` | szablony | `nexus-cli doctor --cykliczny` co 5 min (lekkie kontrole offline, bez zapytań do kont silnika; pełna diagnostyka offline trwa ok. 6 s); czerwona kontrola → kod 1 → `OnFailure=` |
 | `/etc/msmtprc`, `/etc/danaco/msmtp-haslo`, `/etc/aliases` | konfiguracja hosta (root, 600 dla hasła) | konto wysyłki i adresat |
@@ -19,7 +19,7 @@ cykliczna świeciłaby na czerwono przy każdym przebiegu (brak kopii) albo nie 
 1. Pakiety: `sudo apt install msmtp-mta bsd-mailx` (`/usr/sbin/sendmail` dla mdadm i powiadomień,
    `/usr/bin/mail` dla smartd — skrypt `/etc/smartmontools/run.d/10mail` bez niego nic nie wysyła).
 2. Hasło konta nadawcy (to samo konto co poczta systemowa portalu), bez wypisywania:
-   `sudo sh -c 'umask 077; python3 -c "import json,sys; print(json.load(open(sys.argv[1]))[\"password\"])" /danaco/nexus/aplikacja/produkcja/konfiguracja/poczta-systemowa.json > /etc/danaco/msmtp-haslo'`
+   `sudo sh -c 'umask 077; python3 -c "import json,sys; print(json.load(open(sys.argv[1]))[\"password\"])" /danaco-projects/danaco-nexus-1.0/nexus/produkcja/konfiguracja/poczta-systemowa.json > /etc/danaco/msmtp-haslo'`
 3. `/etc/msmtprc` (root, 600):
    ```
    defaults
@@ -41,8 +41,8 @@ cykliczna świeciłaby na czerwono przy każdym przebiegu (brak kopii) albo nie 
    ```
 4. `/etc/aliases`: `root: <adres właściciela>` (drugi adres po przecinku, jeśli ma być druga osoba).
    `mdadm.conf` (`MAILADDR root`) i `smartd.conf` (`-m root`) zostają bez zmian — alias kieruje je dalej.
-5. `sudo install -m 755 -o root -g root deploy/serwer/danaco-powiadom /usr/local/sbin/danaco-powiadom`
-6. Jednostki: render (`deploy/systemd/renderuj.py --wartosci deploy/serwer/wartosci-ns341156.env --do /tmp/jednostki`),
+5. `sudo install -m 755 -o root -g root platforma/kontrole/danaco-powiadom /usr/local/sbin/danaco-powiadom`
+6. Jednostki: render (`platforma/jednostki/renderuj.py --wartosci platforma/kontrole/wartosci-ns341156.env --do /tmp/jednostki`),
    `sudo install -m 644` do `/etc/systemd/system/` (wszystkie `danaco-nexus-*.service`, `danaco-powiadom@.service`,
    `danaco-nexus-kontrola.timer`), `deploy/poczta/danaco-poczta.service` — przez `deploy/poczta/instaluj.sh`
    albo `install` tak samo, `sudo systemctl daemon-reload`. Restart usług nie jest potrzebny: `OnFailure=`

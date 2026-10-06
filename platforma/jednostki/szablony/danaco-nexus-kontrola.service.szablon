@@ -1,6 +1,6 @@
 [Unit]
 Description=Danaco Nexus — kontrola cykliczna (nexus-cli doctor --cykliczny, bez zapytań online)
-Documentation=file://@NEXUS_KOD@/deploy/serwer/POWIADOMIENIA.md
+Documentation=file://@PLATFORMA@/kontrole/POWIADOMIENIA.md
 After=danaco-nexus-postgres.service
 OnFailure=danaco-powiadom@%n.service
 

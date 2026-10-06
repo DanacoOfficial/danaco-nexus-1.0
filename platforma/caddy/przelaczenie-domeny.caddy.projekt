@@ -11,7 +11,7 @@
 # przekierowaniu (plan rozdziału, ryzyka). Przejście klientów na app. to etap 5.
 #
 # Witryna stoi w ostatnim handle, nie na poziomie bloku. Próba na przedsionku 28.09.2026
-# (/danaco/nexus/skille-robocze/proba-domeny/RAPORT.md) pokazała, że import na poziomie bloku
+# (/danaco-projects/danaco-nexus-1.0/skille-robocze/proba-domeny/RAPORT.md) pokazała, że import na poziomie bloku
 # nadpisywał nagłówki aplikacji (Permissions-Policy bez mikrofonu — dyktowanie, X-Frame-Options,
 # Referrer-Policy, podwójne Cache-Control zasobów) i zapętlał przekierowania /s/… (aplikacja
 # dopisuje ukośnik, reguła witryny go zdejmuje). Fragment witryny od wersji bced2b7 nie ma
@@ -19,7 +19,7 @@
 #
 # Przełączenie (Z31):
 #   1. kopia dzisiejszego pliku poza /etc/caddy:
-#      sudo cp -p /etc/caddy/witryny/danaco-nexus.caddy /danaco/nexus/aplikacja/kopie-caddy-<data>/danaco-nexus.caddy
+#      sudo cp -p /etc/caddy/witryny/danaco-nexus.caddy /danaco-projects/danaco-nexus-1.0/nexus/kopie-caddy-<data>/danaco-nexus.caddy
 #   2. w /etc/caddy/witryny/danaco-nexus.caddy blok danaco-nexus.pl zamieniony na blok z tego pliku
 #   3. sudo -u caddy /danaco/uslugi/caddy/caddy validate --config /etc/caddy/Caddyfile,
 #      potem sudo systemctl reload danaco-caddy
@@ -28,7 +28,7 @@
 #      /portal/blog/plany-nexusa → strona witryny, /robots.txt i /sitemap.xml → pliki witryny,
 #      nagłówki aplikacji bez zmian (Permissions-Policy z microphone=(self), jedno Cache-Control
 #      zasobów /assets/*), /s/<adres> bez pętli, /404 → 404, plik klucza IndexNow → 200.
-#      Skrypt: /danaco/nexus/skille-robocze/proba-domeny/etap4-test-proba.sh (adres bloku w zmiennej B).
+#      Skrypt: /danaco-projects/danaco-nexus-1.0/skille-robocze/proba-domeny/etap4-test-proba.sh (adres bloku w zmiennej B).
 # Cofnięcie (Z30): przywrócenie kopii z punktu 1, walidacja i reload — aplikacja nadal podaje
 # wszystkie dawne strony portalu, więc powrót nie gubi adresów. W pierwszych tygodniach
 # przekierowania 301 witryny idą z „no-cache”, więc cofnięcie działa od razu.
@@ -94,6 +94,6 @@ danaco-nexus.pl {
 	# Z30: przekierowania 301 witryny mają „Cache-Control: no-cache” (@strony w szablonie), więc
 	# cofnięcie działa od razu, bez czekania na pamięć przeglądarek.
 	handle {
-		import /danaco/nexus/witryna/produkcja/biezaca/caddy/witryna.caddy /danaco/nexus/witryna/produkcja/biezaca/strona
+		import /danaco-projects/danaco-nexus-1.0/nexus/witryna/produkcja/biezaca/caddy/witryna.caddy /danaco-projects/danaco-nexus-1.0/nexus/witryna/produkcja/biezaca/strona
 	}
 }

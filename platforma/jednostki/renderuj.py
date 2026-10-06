@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Renderuje jednostki systemd Danaco Nexus z szablonów i pliku wartości serwera.
 
-Szablony leżą w deploy/systemd/szablony/<jednostka>.szablon, wartości serwera
-w deploy/serwer/wartosci-<serwer>.env. Gotowe jednostki kopiuje do /etc/systemd/system
+Szablony leżą w platforma/jednostki/szablony/<jednostka>.szablon, wartości serwera
+w platforma/kontrole/wartosci-<serwer>.env. Gotowe jednostki kopiuje do /etc/systemd/system
 deploy/instalacja.sh — repozytorium nie trzyma wyrenderowanych jednostek.
 
 Składnia szablonu:
@@ -12,8 +12,8 @@ Składnia szablonu:
 Plik wartości: wiersze NAZWA=wartość bez spacji i cudzysłowów (czyta go też powłoka), # komentarz.
 
 Użycie:
-  deploy/systemd/renderuj.py --wartosci deploy/serwer/wartosci-ns341156.env --do <katalog>
-  deploy/systemd/renderuj.py --wartosci <plik> --do <katalog> --sprawdz
+  platforma/jednostki/renderuj.py --wartosci platforma/kontrole/wartosci-ns341156.env --do <katalog>
+  platforma/jednostki/renderuj.py --wartosci <plik> --do <katalog> --sprawdz
   --sprawdz       niczego nie zapisuje, porównuje z plikami w katalogu (kod 1 przy różnicy),
   --bez-naglowka  bez komentarza o pochodzeniu pliku.
 """
@@ -111,8 +111,8 @@ def renderuj(szablon: str, wartosci: Mapping[str, str], nazwa: str = "szablon") 
 
 def naglowek(szablon: str, plik_wartosci: str) -> str:
     return (
-        f"# Wygenerowano z szablonu deploy/systemd/szablony/{szablon} i wartości {plik_wartosci}\n"
-        "# (deploy/systemd/renderuj.py). Nie edytuj tutaj — zmień szablon i wyrenderuj ponownie.\n"
+        f"# Wygenerowano z szablonu platforma/jednostki/szablony/{szablon} i wartości {plik_wartosci}\n"
+        "# (platforma/jednostki/renderuj.py). Nie edytuj tutaj — zmień szablon i wyrenderuj ponownie.\n"
     )
 
 

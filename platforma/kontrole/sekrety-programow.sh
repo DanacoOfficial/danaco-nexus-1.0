@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Przegląd sekretów w katalogu programów (/danaco/programy) bez wypisywania wartości (Z16).
 #
-#   sudo deploy/serwer/sekrety-programow.sh [katalog]
+#   sudo platforma/kontrole/sekrety-programow.sh [katalog]
 #
 # 1) Pliki według wzorców planu naprawy (jak piaskownica agenta, Z24): *.env poza go.env, .npmrc,
 #    .git-credentials, gh.env, *secret*, *credentials*, *klucz*; bez *token*. Dla każdego: właściciel,

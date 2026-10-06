@@ -3,11 +3,11 @@
 # danaco-nexus.target i jego usługi, brama, poczta z certyfikatem, chmura, aplikacja i przedsionek.
 # Tylko odczyt. Jako root (kontrola certyfikatu poczty czyta magazyn Caddy):
 #
-#   sudo deploy/serwer/po-starcie.sh               jeden przebieg, kod 0 = wszystko działa
-#   sudo deploy/serwer/po-starcie.sh --czekaj 900  powtarza co 10 s do skutku (najwyżej 900 s) i podaje
+#   sudo platforma/kontrole/po-starcie.sh               jeden przebieg, kod 0 = wszystko działa
+#   sudo platforma/kontrole/po-starcie.sh --czekaj 900  powtarza co 10 s do skutku (najwyżej 900 s) i podaje
 #                                                  czas od rozruchu jądra — „czas powrotu” do protokołu
 #
-# Lista i procedura próby: deploy/serwer/ZIMNY-START.md.
+# Lista i procedura próby: platforma/kontrole/ZIMNY-START.md.
 set -uo pipefail
 export PATH=/usr/sbin:/usr/bin:/sbin:/bin
 

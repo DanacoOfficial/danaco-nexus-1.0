@@ -22,7 +22,7 @@ Brak pliku z `import` to błąd wczytania całej konfiguracji, więc plik musi i
 `sudo test -f /etc/danaco/caddy/przedsionek-haslo && sudo test -f /etc/danaco/caddy/chmura-sso-sekret`.
 `deploy/instalacja.sh` zakłada katalog `/etc/danaco/caddy` (`root:caddy`, `0750`) i sekret SSO wprost w nim;
 zwykły plik z dawnego układu (`/etc/danaco/<nazwa>`) przenosi do `caddy/`. Dowiązań `/etc/danaco/<nazwa>` nie ma
-(usunięte 04.10.2026). Przy rotacji pisz wprost do `/etc/danaco/caddy/` (`deploy/serwer/ROTACJA-SEKRETOW.md`).
+(usunięte 04.10.2026). Przy rotacji pisz wprost do `/etc/danaco/caddy/` (`platforma/kontrole/ROTACJA-SEKRETOW.md`).
 
 ## Procedura wdrożenia
 
@@ -30,15 +30,15 @@ Wdrożenie wykonuje orkiestrator na polecenie właściciela.
 
 1. Kopia zapasowa i porównanie:
    ```bash
-   K=/danaco/nexus/aplikacja/kopie-caddy-$(date +%Y%m%d-%H%M)
+   K=/danaco-projects/danaco-nexus-1.0/nexus/kopie-caddy-$(date +%Y%m%d-%H%M)
    sudo mkdir -p "$K" && sudo cp -a /etc/caddy/. "$K"/
-   diff -u /etc/caddy/witryny/danaco-nexus.caddy deploy/caddy/danaco-nexus.caddy
-   diff -u /etc/caddy/witryny/danaco-nexus.rozdzial-app.caddy deploy/caddy/rozdzial-app.caddy.projekt
+   diff -u /etc/caddy/witryny/danaco-nexus.caddy platforma/caddy/danaco-nexus.caddy
+   diff -u /etc/caddy/witryny/danaco-nexus.rozdzial-app.caddy platforma/caddy/rozdzial-app.caddy.projekt
    ```
    Repozytorium jest źródłem: przed zmianą oba pliki są zgodne co do bajtu (stan z 1.10.2026), więc
    różnica to wyłącznie zmiana z tej gałęzi. Różnica, której nie ma w repozytorium (ręczna poprawka na
    serwerze), najpierw trafia do repozytorium. `deploy/wydania/wypchnij.sh` ostrzega przed promocją,
-   gdy `deploy/caddy/*.caddy` wydania różni się od `/etc/caddy/witryny`.
+   gdy `platforma/caddy/*.caddy` wydania różni się od `/etc/caddy/witryny`.
 2. Próba na kopii (nie na żywym katalogu): skopiować `/etc/caddy` do katalogu tymczasowego,
    podmienić plik, w kopii przestawić `import /etc/caddy/witryny/…` oraz ścieżki dzienników
    `output file /danaco-services/logs/…` (walidacja jako root otworzyłaby dzienniki i mogłaby założyć
@@ -49,7 +49,7 @@ Wdrożenie wykonuje orkiestrator na polecenie właściciela.
    Oczekiwane: `Valid configuration`, kod 0.
 3. Instalacja i przeładowanie:
    ```bash
-   sudo install -m 0644 -o root -g root deploy/caddy/danaco-nexus.caddy /etc/caddy/witryny/danaco-nexus.caddy
+   sudo install -m 0644 -o root -g root platforma/caddy/danaco-nexus.caddy /etc/caddy/witryny/danaco-nexus.caddy
    sudo -u caddy /danaco/uslugi/caddy/caddy validate --config /etc/caddy/Caddyfile
    sudo systemctl reload danaco-caddy
    systemctl is-active danaco-caddy

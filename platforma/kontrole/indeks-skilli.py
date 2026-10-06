@@ -23,7 +23,7 @@ Użycie:
                                                     zapis KATALOG/indeks.json (albo PLIK)
   indeks-skilli.py ... --sprawdz     kod 0 = zapisany indeks aktualny, 1 = różnica (bez zapisu)
 
-Skrypt uruchamia się z drzewa repozytorium (``python3 deploy/serwer/indeks-skilli.py``): postać
+Skrypt uruchamia się z drzewa repozytorium (``python3 platforma/kontrole/indeks-skilli.py``): postać
 nazwy polecenia bierze z ``backend/nexus/programy_serwera.py``, tak samo jak Nexus
 czytający indeks — skopiowany osobno na serwer nie zadziała.
 

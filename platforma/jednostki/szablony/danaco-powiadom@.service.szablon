@@ -1,6 +1,6 @@
 [Unit]
 Description=Danaco — powiadomienie e-mail o awarii %i
-Documentation=file://@NEXUS_KOD@/deploy/serwer/POWIADOMIENIA.md
+Documentation=file://@PLATFORMA@/kontrole/POWIADOMIENIA.md
 
 [Service]
 Type=oneshot
