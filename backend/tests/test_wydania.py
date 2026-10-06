@@ -103,11 +103,6 @@ ATRAPA_SENDMAIL = """\
 echo "sendmail $*" >> "$DZIENNIK_ATRAP"
 cat >> "$DZIENNIK_ATRAP"
 """
-# GitHub CLI: `gh run list … --jq` podaje wiersze „przepływ=wynik” z ATRAPA_GH_WYNIKI — bez sieci.
-ATRAPA_GH = """\
-echo "gh $*" >> "$DZIENNIK_ATRAP"
-printf '%s' "${ATRAPA_GH_WYNIKI:-}"
-"""
 
 
 def _atrapa(katalog: Path, nazwa: str, tresc: str) -> None:
@@ -136,7 +131,6 @@ def repo(tmp_path: Path) -> Path:
     _atrapa(atrapy, "uv", ATRAPA_UV)
     _atrapa(atrapy, "curl", ATRAPA_CURL)
     _atrapa(atrapy, "sendmail", ATRAPA_SENDMAIL)
-    _atrapa(atrapy, "gh", ATRAPA_GH)
     return repo
 
 
@@ -160,15 +154,14 @@ def _srodowisko(tmp_path: Path, aplikacja: Path | None, **dodatkowe: str) -> dic
     env["NEXUS_DYM_KONTO"] = str(tmp_path / "brak-konta-testowego.env")
     env["NEXUS_CADDY_WITRYNY"] = str(tmp_path / "brama-atrapa")
     env["NEXUS_JEDNOSTKI_SYSTEMD"] = str(tmp_path / "jednostki-atrapa")
-    # Warunki promocji z własnymi testami niżej: CI na GitHubie i konto testowe produkcji. Tu wyłączone.
-    env["NEXUS_WYDANIE_CI"] = "0"
+    # Warunek promocji z własnym testem niżej: konto testowe produkcji. Tu wyłączony.
     env["NEXUS_DYM_KONTO_WYMAGANE"] = "0"
     if aplikacja is not None:
         env["NEXUS_APLIKACJA_DIR"] = str(aplikacja)
     env.update(dodatkowe)
     # Bezpiecznik: atrapy muszą wygrać z prawdziwymi poleceniami, zanim cokolwiek ruszy —
     # systemctl i sudo (usługi), curl (etapy na serwerze), sendmail (poczta do właściciela).
-    for polecenie in ("systemctl", "sudo", "curl", "sendmail", "gh"):
+    for polecenie in ("systemctl", "sudo", "curl", "sendmail"):
         assert shutil.which(polecenie, path=env["PATH"]) == str(tmp_path / "bin" / polecenie)
     return env
 
@@ -448,9 +441,9 @@ def test_zbuduj_nie_zabiera_plikow_env_w_obu_ukladach(repo: Path, tmp_path: Path
     assert not list(wydanie.rglob("*.env"))
     assert not (wydanie / ".venv").exists()
     assert (repo / "wydania" / ".bramka.lock").exists()
-    # Poza gitem źródło wydania jest nieznane — i wydanie mówi to wprost.
+    # Poza gitem źródło wydania jest nieznane — i wydanie mówi to wprost; bez bramki nie trafi na produkcję.
     zrodlo = (wydanie / "WYDANIE-ZRODLO").read_text(encoding="utf-8")
-    assert "na-origin-main=nieznane" in zrodlo and "podglad=tak" in zrodlo
+    assert "na-origin-main=nieznane" in zrodlo and "podglad=tak" in zrodlo and "bramka=pominieta" in zrodlo
     assert (wydanie / "WYDANIE-ZMIANY").read_text(encoding="utf-8") == ""
 
     # Układ ns341156: wersja w aplikacja/wersje z własnym .venv, blokada poza magazynem.
@@ -631,6 +624,7 @@ def test_kopia_budowy_z_origin_main_i_zrodlo_wydania(repo: Path, tmp_path: Path)
         "galezie-zdalne": "origin/main",
         "drzewo": "czyste",
         "podglad": "nie",
+        "bramka": "pominieta",
     }
     assert (aplikacja / "wersje" / znacznik / "WYDANIE-ZMIANY").read_text(encoding="utf-8") == ""
     # Jedyna uwaga to niesprawdzony język witryny (atrapa nie ma prerenderu); o źródle wydania nie ma żadnej.
@@ -732,7 +726,9 @@ def test_promocja_origin_main_brama_indeksy_dym_i_cofniecie(repo: Path, tmp_path
         katalog.mkdir()
         (katalog / "WYDANIE-COMMIT").write_text(commit + "\n", encoding="utf-8")
         _jezyk(katalog)
-        (katalog / "WYDANIE-ZRODLO").write_text(f"commit={commit}\npodglad={podglad}\n", encoding="utf-8")
+        (katalog / "WYDANIE-ZRODLO").write_text(
+            f"commit={commit}\npodglad={podglad}\nbramka=pelna\n", encoding="utf-8"
+        )
         return katalog
 
     z_main, spoza, podglad, swieza, zepsuta = Z[:5]
@@ -832,46 +828,34 @@ def test_promocja_porownuje_jednostki_systemd_z_szablonami_wersji(repo: Path, tm
     assert _cel(biezaca) == Z[1] and "jednostki systemd: zgodne z szablonami" in wynik.stderr
 
 
-def test_produkcja_wymaga_udanego_ci_bez_czasu_oczekiwania(repo: Path, tmp_path: Path) -> None:
-    """Audyt 03.10.2026: wydanie szło na produkcję 10 s po przedsionku, przy czerwonym CI na main."""
+def test_produkcja_wymaga_pelnej_lokalnej_bramki_bez_czasu_oczekiwania(repo: Path, tmp_path: Path) -> None:
+    """Na produkcję tylko wersja po pełnej bramce na serwerze; GitHub nie uruchamia testów (06.10.2026)."""
     aplikacja = _aplikacja(tmp_path, [])
     env = _srodowisko_git(tmp_path, aplikacja)
     origin_main = _repozytorium_z_origin(repo, tmp_path, env)
     biezaca = aplikacja / "produkcja" / "biezaca"
-    znacznik = Z[0]
-    wersja = aplikacja / "wersje" / znacznik
-    wersja.mkdir()
-    (wersja / "WYDANIE-COMMIT").write_text(origin_main + "\n", encoding="utf-8")
-    (wersja / "WYDANIE-ZRODLO").write_text(f"commit={origin_main}\npodglad=nie\n", encoding="utf-8")
-    _jezyk(wersja)
-    _uruchom(repo, env, "wypchnij.sh", "przedsionek", znacznik)
 
-    # Świeżo wystawiona wersja nie czeka w przedsionku; o promocji decyduje CI na GitHubie.
-    ci = {**env, "NEXUS_WYDANIE_CI": "1"}
-    wynik = _uruchom(
-        repo,
-        {**ci, "ATRAPA_GH_WYNIKI": "CI=failure\nmain tylko przez PR=success\n"},
-        "wypchnij.sh",
-        "produkcja",
-        kod=1,
-    )
-    assert "nie ma udanego przebiegu na GitHubie: CI " in wynik.stderr and not biezaca.exists()
-    assert f"--commit {origin_main}" in (tmp_path / "atrapy.log").read_text(encoding="utf-8")
-    wynik = _uruchom(
-        repo,
-        {**ci, "ATRAPA_GH_WYNIKI": "CI=success\nmain tylko przez PR=failure\n"},
-        "wypchnij.sh",
-        "produkcja",
-        kod=1,
-    )
-    assert "na GitHubie: main tylko przez PR" in wynik.stderr and not biezaca.exists()
-    wynik = _uruchom(
-        repo,
-        {**ci, "ATRAPA_GH_WYNIKI": "CI=success\nmain tylko przez PR=success\n"},
-        "wypchnij.sh",
-        "produkcja",
-    )
-    assert _cel(biezaca) == znacznik and "CI: przebiegi CI oraz main tylko przez PR" in wynik.stderr
+    def wersja(znacznik: str, bramka: str | None) -> None:
+        katalog = aplikacja / "wersje" / znacznik
+        katalog.mkdir()
+        (katalog / "WYDANIE-COMMIT").write_text(origin_main + "\n", encoding="utf-8")
+        pole = f"bramka={bramka}\n" if bramka else ""
+        zrodlo = f"commit={origin_main}\npodglad=nie\n{pole}"
+        (katalog / "WYDANIE-ZRODLO").write_text(zrodlo, encoding="utf-8")
+        _jezyk(katalog)
+
+    # Wersja z bramką częściową, pominiętą albo sprzed tego warunku (bez pola) — odmowa.
+    for znacznik, bramka in zip(Z[:3], ["czesciowa", "pominieta", None], strict=True):
+        wersja(znacznik, bramka)
+        _uruchom(repo, env, "wypchnij.sh", "przedsionek", znacznik)
+        wynik = _uruchom(repo, env, "wypchnij.sh", "produkcja", kod=1)
+        assert f"bramka={bramka or 'brak'}" in wynik.stderr and not biezaca.exists()
+
+    # Pełna bramka: świeżo wystawiona wersja idzie od razu na produkcję, bez czasu oczekiwania.
+    wersja(Z[3], "pelna")
+    _uruchom(repo, env, "wypchnij.sh", "przedsionek", Z[3])
+    wynik = _uruchom(repo, env, "wypchnij.sh", "produkcja")
+    assert _cel(biezaca) == Z[3] and "przeszła pełną lokalną bramkę" in wynik.stderr
 
 
 def test_dym_produkcji_wymaga_konta_testowego(repo: Path, tmp_path: Path) -> None:

@@ -13,9 +13,10 @@
 #
 # W układzie ns341156 promocja (Z47):
 #   - odmawia wersji z podglad=tak (zbuduj.sh --podglad) na oba etapy;
-#   - na produkcję przyjmuje tylko commit z origin/main (git merge-base --is-ancestor), z udanymi
-#     przebiegami „CI” i „main tylko przez PR” na GitHubie (NEXUS_WYDANIE_CI=0 wyłącza); te warunki
-#     omija --pilne, zapisane w dzienniku promocji (decyzja D26). Bez czasu oczekiwania w przedsionku:
+#   - na produkcję przyjmuje tylko commit z origin/main (git merge-base --is-ancestor), zbudowany
+#     z pełną lokalną bramką na serwerze (bramka=pelna w WYDANIE-ZRODLO, zbuduj.sh z NEXUS_BRAMKA_PELNA=1);
+#     GitHub służy wyłącznie jako zdalne repozytorium, bez Actions (decyzja właściciela 06.10.2026);
+#     te warunki omija --pilne, zapisane w dzienniku promocji (decyzja D26). Bez czasu oczekiwania w przedsionku:
 #     przedsionek służy do testu end-to-end, po którym wydanie od razu idzie na produkcję
 #     (decyzja właściciela 06.10.2026);
 #   - ostrzega, gdy jednostki systemd serwera różnią się od szablonów wersji (renderuj.py --sprawdz);
@@ -216,46 +217,20 @@ if [ "$UKLAD" = aplikacja ]; then
     mow "UWAGA: jednostki systemd w $katalog różnią się od szablonów wersji $1: $rozne — zainstaluj je (deploy/instalacja.sh, krok usług systemd); szczegóły: $DZIENNIK_PROMOCJI"
   }
 
-  # gh jako konto, które zleciło promocję: promocja biegnie przez sudo (root), a logowanie gh
-  # (~/.config/gh) ma konto właściciela repozytorium.
-  gh_konto() {
-    local gh="${NEXUS_GH:-$(command -v gh || echo /danaco/programy/bin/gh)}"
-    if [ "$(id -u)" -eq 0 ] && [ -n "${SUDO_USER:-}" ] && [ "$SUDO_USER" != root ]; then
-      runuser -u "$SUDO_USER" -- env HOME="$(getent passwd "$SUDO_USER" | cut -d: -f6)" "$gh" "$@"
-    else
-      "$gh" "$@"
-    fi
-  }
-
-  # Na produkcję tylko commit z udanym CI i z udanym sprawdzeniem „main tylko przez PR” (Z46):
-  # czerwony CI albo commit wypchnięty na main z pominięciem PR to kod bez pełnych testów i przeglądu.
-  sprawdz_ci() {
-    local commit repozytorium wyniki przeplyw lista
-    local brak=()
-    if [ "${NEXUS_WYDANIE_CI:-1}" = 0 ]; then
-      mow "CI: sprawdzenie wyłączone (NEXUS_WYDANIE_CI=0)"
-      return 0
-    fi
-    commit="$(commit_wersji "$1")"
-    repozytorium="${NEXUS_REPOZYTORIUM_GH:-DanacoGroup/danaco-nexus}"
-    if [ -n "$commit" ]; then
-      wyniki="$(gh_konto run list --repo "$repozytorium" --commit "$commit" --limit 20 \
-        --json workflowName,conclusion --jq '.[] | "\(.workflowName)=\(.conclusion)"' 2>/dev/null || true)"
-    fi
-    for przeplyw in "CI" "main tylko przez PR"; do
-      printf '%s\n' "${wyniki:-}" | grep -qxF "$przeplyw=success" || brak+=("$przeplyw")
-    done
-    lista="$(printf '%s, ' "${brak[@]}")"
-    lista="${lista%, }"
-    if [ ${#brak[@]} -eq 0 ]; then
-      mow "CI: przebiegi CI oraz main tylko przez PR dla ${commit:0:12} zakończone sukcesem"
+  # Na produkcję tylko wersja po pełnej lokalnej bramce: wszystkie testy na serwerze, a nie wybór
+  # testów zmienionych ani budowa --bez-bramki.
+  sprawdz_bramke() {
+    local bramka
+    bramka="$(pole_zrodla "$1" bramka || true)"
+    if [ "$bramka" = pelna ]; then
+      mow "bramka: wersja $1 przeszła pełną lokalną bramkę"
       return 0
     fi
     if [ "$PILNE" -eq 1 ]; then
-      mow "PILNE: $1 (commit ${commit:-nieznany}) bez udanego przebiegu: $lista — promocja w trybie pilnym, zlecił ${SUDO_USER:-$(id -un)}"
+      mow "PILNE: $1 bez pełnej lokalnej bramki (bramka=${bramka:-brak}) — promocja w trybie pilnym, zlecił ${SUDO_USER:-$(id -un)}"
       return 0
     fi
-    mow "ODMOWA: commit ${commit:-nieznany} wersji $1 nie ma udanego przebiegu na GitHubie: $lista (gh run list --commit ${commit:-…}) — tryb pilny: --pilne"
+    mow "ODMOWA: wersja $1 nie przeszła pełnej lokalnej bramki (bramka=${bramka:-brak}) — zbuduj ją z NEXUS_BRAMKA_PELNA=1 (tryb pilny: --pilne)"
     exit 1
   }
 
@@ -417,7 +392,7 @@ if [ "$UKLAD" = aplikacja ]; then
       sprawdz_manifest "$ZNACZNIK"
       sprawdz_jezyk "$ZNACZNIK"
       sprawdz_origin_main "$ZNACZNIK"
-      sprawdz_ci "$ZNACZNIK"
+      sprawdz_bramke "$ZNACZNIK"
       sprawdz_pule_kont
       porownaj_brame "$ZNACZNIK"
       porownaj_jednostki "$ZNACZNIK"

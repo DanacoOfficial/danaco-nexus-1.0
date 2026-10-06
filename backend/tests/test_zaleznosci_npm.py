@@ -30,13 +30,9 @@ def test_blokady_npm_nie_maja_wersji_z_podatnosciami() -> None:
 
 def test_skan_podatnosci_obejmuje_wszystkie_blokady() -> None:
     zbuduj = (KORZEN / "deploy" / "wydania" / "zbuduj.sh").read_text(encoding="utf-8")
-    ci = (KORZEN / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
-    krok_ci = ci[ci.index("- name: osv-scanner") :]
-    krok_ci = krok_ci[: krok_ci.index("\n      - ")]
     blokady = [str(p.relative_to(KORZEN)) for p in sorted(KORZEN.glob("*/package-lock.json"))]
     for blokada in ["backend/uv.lock", *blokady]:
         assert blokada in zbuduj, f"zbuduj.sh: {blokada}"
-        assert f"-L {blokada}" in krok_ci, f"ci.yml: {blokada}"
 
 
 def test_wyjatki_osv_maja_termin_i_powod() -> None:
