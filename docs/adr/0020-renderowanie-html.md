@@ -4,7 +4,7 @@
 |---|---|
 | **Status** | przyjęta |
 | **Data** | 2026-09-30 |
-| **Dotyczy** | `nexus-mail/packages/domain` (`sanitizeEmailHtml`), `apps/web`, `apps/desktop`, `apps/mobile` |
+| **Dotyczy** | `aplikacja/packages/domain` (`sanitizeEmailHtml`), `apps/web`, `apps/desktop`, `apps/mobile` |
 
 ## Kontekst
 

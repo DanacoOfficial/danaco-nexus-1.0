@@ -27,7 +27,7 @@ i konfiguracji usług.
 - Akcje GitHub przypięte do SHA; actionlint w CI każdego repozytorium.
 - Obrazy: Trivy blokuje wydanie (`--exit-code 1`), podpis cosign (keyless, OIDC GitHub), `stalwart-cli`
   pobierane z weryfikacją SHA-256.
-- Ochrona gałęzi `main` jako kod (`nexus-mail-infra/terraform/github`): PR, CI, podpisane commity.
+- Ochrona gałęzi `main` jako kod (`infrastruktura/terraform/github`): PR, CI, podpisane commity.
 
 ## Zasady w kodzie
 

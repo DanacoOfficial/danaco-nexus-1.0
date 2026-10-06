@@ -9,7 +9,7 @@ odtworzenia, raport z pomiarami.
 
 ## Stan wyjściowy
 
-- Stos deweloperski: Stalwart 0.16.24 z binarki (`nexus-mail-server/scripts/dev-stack.sh`), PostgreSQL
+- Stos deweloperski: Stalwart 0.16.24 z binarki (`serwer/scripts/dev-stack.sh`), PostgreSQL
   i Valkey w kontenerach projektu, usługi Node z `dist` (`tests/e2e/stack.sh`), Ollama w kontenerze.
 - Brak Dockerfile i brak treści w `nexus-mail-infra`.
 - CI: po jednym workflow w `nexus-mail`, `nexus-mail-server`, `nexus-mail-accounts` (akcje przypięte do SHA).
@@ -19,7 +19,7 @@ odtworzenia, raport z pomiarami.
 1. **Obrazy** — Dockerfile w każdym repozytorium usług: Node 24 (wieloetapowo: `pnpm fetch` → build →
    `pnpm deploy --prod`), użytkownik bez uprawnień, `HEALTHCHECK`, bez sekretów w warstwach; Next.js
    w trybie `output: 'standalone'`. Trivy na obrazach (zero High/Critical).
-2. **Compose** (`nexus-mail-infra/compose/`) — jedno polecenie `docker compose up -d`: PostgreSQL, Valkey,
+2. **Compose** (`infrastruktura/compose/`) — jedno polecenie `docker compose up -d`: PostgreSQL, Valkey,
    Stalwart (oficjalny obraz w wersji 0.16.24), clamd, Ollama (profil `assistant`), Accounts, płaszczyzna
    sterowania, asystent, `admin-api`, webmail, Account Center, portal administratora, Caddy jako brzeg (TLS,
    nagłówki, limity). Sekrety z plików `secrets:` generowanych skryptem `make secrets`. `make check`:

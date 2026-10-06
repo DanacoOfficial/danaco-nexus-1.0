@@ -4,7 +4,7 @@
 |---|---|
 | **Status** | przyjęta |
 | **Data** | 2026-09-29 |
-| **Dotyczy** | `nexus-mail/packages/jmap-client`, `packages/sync`, wszystkie aplikacje |
+| **Dotyczy** | `aplikacja/packages/jmap-client`, `packages/sync`, wszystkie aplikacje |
 
 ## Kontekst
 

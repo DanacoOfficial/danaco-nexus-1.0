@@ -14,7 +14,7 @@ nie ma JWKS, WebAuthn ani przepływów OAuth. Zlecenie wymaga jednego konta w ek
 
 Fakty ze źródeł Stalwarta 0.16.24 (`crates/common/src/auth/authentication.rs`,
 `crates/directory/src/backend/oidc/{lookup,config}.rs`), potwierdzone testem
-`nexus-mail-server/tests/integration/oidc-directory.test.ts`:
+`serwer/tests/integration/oidc-directory.test.ts`:
 1. przypisanie katalogu **per domena** (`Domain.directoryId`) działa wyłącznie w wydaniu Enterprise
    (fragment `LicenseRef-SEL`); w AGPL obowiązuje **jeden katalog domyślny** `Authentication.directoryId`
    dla wszystkich logowań;

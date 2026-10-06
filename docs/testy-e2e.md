@@ -1,7 +1,7 @@
 # Testy end-to-end (Playwright)
 
-Uprząż: `nexus-mail/tests/e2e` (scenariusze), `nexus-mail/playwright.config.ts`, skrypt stosu
-`nexus-mail/tests/e2e/stack.sh` i przełączniki Stalwarta `nexus-mail-server/scripts/e2e-stalwart.mjs`.
+Uprząż: `aplikacja/tests/e2e` (scenariusze), `aplikacja/playwright.config.ts`, skrypt stosu
+`aplikacja/tests/e2e/stack.sh` i przełączniki Stalwarta `serwer/scripts/e2e-stalwart.mjs`.
 
 ## Stos
 
@@ -40,11 +40,11 @@ Wyszukiwanie obejmuje wszystkie foldery, więc wiadomość wysłana do siebie ma
 
 ```bash
 cd nexus-mail-server && scripts/dev-stack.sh up
-cd ../nexus-mail && tests/e2e/stack.sh up && pnpm test:e2e
+cd ../aplikacja && tests/e2e/stack.sh up && pnpm test:e2e
 tests/e2e/stack.sh down
 ```
 
-Raport HTML: `nexus-mail/.run/e2e/report`, ślady nieudanych testów: `.run/e2e/results`.
+Raport HTML: `aplikacja/.run/e2e/report`, ślady nieudanych testów: `.run/e2e/results`.
 
 ### Wysyłka z załącznikiem (`attachments.spec.ts`)
 

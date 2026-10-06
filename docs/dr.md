@@ -33,6 +33,6 @@ z kopii sprzed wycieku i unieważnienia sesji (`COOKIE_KEYS` — nowy zestaw).
 
 ## Test odtworzenia
 
-`nexus-mail-infra/scripts/smoke.sh` przy każdej zmianie wdrożenia i co kwartał na kopii produkcyjnej:
+`infrastruktura/scripts/smoke.sh` przy każdej zmianie wdrożenia i co kwartał na kopii produkcyjnej:
 czysty projekt, `up --wait`, znacznik w każdej bazie, kopia, `down --volumes`, odtworzenie, porównanie.
 Wynik ostatniego testu: `docs/wydajnosc/odtworzenie.md`.

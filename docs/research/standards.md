@@ -1,7 +1,7 @@
 # Standardy i protokoły
 
 Lista standardów, które Nexus Mail realizuje, z miejscem realizacji. Serwer: Stalwart 0.16.24 z planem
-Nexusa (`nexus-mail-server/packages/stalwart-plan`); klienci: `nexus-mail/packages/jmap-client`.
+Nexusa (`serwer/packages/stalwart-plan`); klienci: `aplikacja/packages/jmap-client`.
 
 ## Transport i dostęp do poczty
 

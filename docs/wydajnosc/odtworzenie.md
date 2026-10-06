@@ -1,7 +1,7 @@
 # Test „compose zdrowy” i odtworzenia z kopii (bramka F15)
 
 Data: 2026-09-30, host danaco-nexus (współdzielony), projekt izolowany `nexus-mail-smoke` bez
-publikowanych portów (`compose.test.yaml`). Skrypt: `nexus-mail-infra/scripts/smoke.sh`, log:
+publikowanych portów (`compose.test.yaml`). Skrypt: `infrastruktura/scripts/smoke.sh`, log:
 `logs/smoke.log`.
 
 | Etap | Wynik | Czas |

@@ -15,10 +15,10 @@ oszacowaniem), ≥ 10 powtórzeń, mediana i p95. Szczegóły i surowe dane w do
 
 ## Metoda
 
-- SMTP: `nexus-mail-infra/perf/smtp-load.mjs` — sesje jak serwer nadawcy, opóźnienie od `MAIL FROM` do
+- SMTP: `infrastruktura/perf/smtp-load.mjs` — sesje jak serwer nadawcy, opóźnienie od `MAIL FROM` do
   `250` po `DATA`.
-- HTTP: k6 (`nexus-mail-infra/perf/web.k6.js`, `run-web.sh`), progi w scenariuszu.
-- Skrzynka: Playwright (`nexus-mail/tests/perf/mailbox.perf.ts`) — zapytania JMAP przez BFF webmaila, tak jak
+- HTTP: k6 (`infrastruktura/perf/web.k6.js`, `run-web.sh`), progi w scenariuszu.
+- Skrzynka: Playwright (`aplikacja/tests/perf/mailbox.perf.ts`) — zapytania JMAP przez BFF webmaila, tak jak
   wykonuje je zalogowana przeglądarka.
 
 ## Poza zakresem pomiaru na tym hoście

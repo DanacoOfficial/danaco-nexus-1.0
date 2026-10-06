@@ -1,6 +1,6 @@
 # Pomiar: skrzynka 10 000 wiadomości
 
-Data: 2026-09-30. `nexus-mail/tests/perf/mailbox.perf.ts` (`pnpm test:perf`), surowe dane:
+Data: 2026-09-30. `aplikacja/tests/perf/mailbox.perf.ts` (`pnpm test:perf`), surowe dane:
 `logs/perf/mailbox.jsonl`. Stos E2E na danaco-nexus; 10 000 wiadomości dostarczonych przez SMTP (MX),
 zapytania JMAP przez BFF webmaila (jak zalogowana przeglądarka), 10 powtórzeń.
 

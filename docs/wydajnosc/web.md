@@ -1,6 +1,6 @@
 # Pomiar: punkty wejścia aplikacji web i OIDC (k6)
 
-Data: 2026-09-30. Scenariusz `nexus-mail-infra/perf/web.k6.js` (uruchamiany przez `perf/run-web.sh`),
+Data: 2026-09-30. Scenariusz `infrastruktura/perf/web.k6.js` (uruchamiany przez `perf/run-web.sh`),
 surowe wyniki: `logs/perf/web-k6-clean.jsonl`.
 
 ## Warunki

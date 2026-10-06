@@ -4,7 +4,7 @@
 |---|---|
 | **Status** | przyjęta |
 | **Data** | 2026-09-30 |
-| **Dotyczy** | `nexus-mail/apps/web`, `apps/account-center`, `nexus-mail-admin`, `@nexus-mail/jmap-client` |
+| **Dotyczy** | `aplikacja/apps/web`, `apps/account-center`, `nexus-mail-admin`, `@nexus-mail/jmap-client` |
 
 ## Kontekst
 

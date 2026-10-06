@@ -6,7 +6,7 @@ audyt, RBAC. Bramka: testy i E2E, test braku eskalacji uprawnień.
 
 ## Co już istnieje
 
-- Płaszczyzna sterowania (`nexus-mail-server/apps/control-plane`, 13002): `v1/domains` (weryfikacja DNS,
+- Płaszczyzna sterowania (`serwer/apps/control-plane`, 13002): `v1/domains` (weryfikacja DNS,
   DKIM z rotacją), `v1/mailboxes`, aliasy, `v1/domains/:domain/lists`, `v1/audit`, message trace, legal hold,
   organizacje — z uwierzytelnieniem usług (`SERVICE_TOKENS`) i tokenami Accounts z zakresem `mail:admin`.
 - Nexus Accounts (13001): `v1/admin` (użytkownicy, blokady, role), MFA wymuszane przez organizację,
@@ -27,13 +27,13 @@ Repozytorium `nexus-mail-admin`:
 
 ## Stan (2026-09-30)
 
-- `nexus-mail-admin/packages/rbac`: macierz 4 ról × 21 operacji, granica organizacji, nadawanie ról bez
+- `administracja/packages/rbac`: macierz 4 ról × 21 operacji, granica organizacji, nadawanie ról bez
   eskalacji — 92 testy (każda para rola/operacja).
-- `nexus-mail-admin/apps/admin-api` (13004): role portalu i audyt w PostgreSQL, operacje domen i użytkowników
+- `administracja/apps/admin-api` (13004): role portalu i audyt w PostgreSQL, operacje domen i użytkowników
   przez płaszczyznę sterowania i Accounts, organizacja celu z danych celu, audyt odmów; replika organizacji
   w płaszczyźnie sterowania (`PUT /v1/organizations/{id}`) przed pierwszą domeną; 123 testy, 100% linii.
 - Nexus Accounts: zasób `urn:nexus:admin` (zakres `portal`).
-- `nexus-mail/apps/admin` (13102): BFF z sesją (klient `nexus-admin`), zakładki domen, użytkowników,
+- `aplikacja/apps/admin` (13102): BFF z sesją (klient `nexus-admin`), zakładki domen, użytkowników,
   administratorów i audytu; odmowy wyjaśniane; 19 testów.
 - Stos E2E: klienci `nexus-admin` i `nexus-admin-service`, `admin-api` i portal; scenariusz
   `tests/e2e/admin.spec.ts` (właściciel działa, helpdesk dostaje odmowę na żywym API, audyt ją pokazuje).

@@ -11,7 +11,7 @@ kopią zapasową z testem odtworzenia i monitoringiem. Stalwart 0.16 trzyma konf
 
 ## Decyzja
 
-1. **Repozytorium `nexus-mail-infra/compose`**: jeden `compose.yaml` z nakładkami
+1. **Repozytorium `infrastruktura/compose`**: jeden `compose.yaml` z nakładkami
    `compose.dev.yaml` (porty 127.0.0.1 z tabeli CLAUDE.md), `compose.test.yaml` (bez portów, do testu
    dymnego), `compose.assistant.yaml` (asystent i Ollama; bez nakładki webmail nie ma `ASSISTANT_URL`)
    i `compose.observability.yaml`.
