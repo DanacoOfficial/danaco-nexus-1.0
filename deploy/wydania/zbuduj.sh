@@ -8,7 +8,7 @@
 #
 #   deploy/wydania/zbuduj.sh [--bez-bramki] [--podglad]
 #
-# Wypisuje znacznik wydania na standardowe wyjście (ostatni wiersz).
+# Wypisuje znacznik wydania na standardowe wyjście (ostatni wiersz), np. 2026-10-06_1858_nr-12.
 #
 # Wydanie powstaje wyłącznie ze stanu zatwierdzonego i wypchniętego: drzewo bez zmian i bez
 # plików nieśledzonych, commit na gałęzi zdalnej, a bramka nie może zmienić pliku śledzonego.
@@ -80,7 +80,13 @@ if ! flock -n 9; then
   exit 1
 fi
 
-ZNACZNIK="$(date +%Y%m%d-%H%M%S)-$(git rev-parse --short HEAD 2>/dev/null || echo brak)"
+# Nazwa wersji czytelna dla właściciela: data i godzina (czas polski) oraz kolejny numer wydania,
+# np. 2026-10-06_1858_nr-12. Commit, z którego powstała wersja, jest w WYDANIE-COMMIT i WYDANIE-ZRODLO.
+# Numer to największy numer w magazynie wersji plus jeden (pod blokadą budowy); bieżąca wersja
+# produkcji zostaje w magazynie zawsze, więc numer nie wraca do wartości już użytej na produkcji.
+NUMER=$(( $(find "$WERSJE" -mindepth 1 -maxdepth 1 -name '*_nr-*' -printf '%f\n' 2>/dev/null \
+  | sed -n 's/.*_nr-\([0-9]*\).*/\1/p' | sort -n | tail -n 1) + 1 ))
+ZNACZNIK="$(TZ=Europe/Warsaw date +%Y-%m-%d_%H%M)_nr-$NUMER"
 DOCELOWY="$WERSJE/$ZNACZNIK"
 DZIENNIK="$DZIENNIKI/wydanie-$ZNACZNIK.log"
 mkdir -p "$DZIENNIKI"

@@ -521,7 +521,12 @@ kolumny z list `COLUMNS` sprawdza w bramce `backend/tests/test_schemat_dodajacy.
 Produkcja i przedsionek działają w tym układzie. Skrypty wydań dostają go parametrem
 `NEXUS_APLIKACJA_DIR=/danaco/nexus/aplikacja` — ustawionym w środowisku konta, które wydaje,
 i w konfiguracji usług (tę samą wartość czyta `doctor`). Bez parametru pracują w katalogu
-`wydania/` repozytorium — tylko do prób poza serwerem (testy skryptów wydań):
+`wydania/` repozytorium — tylko do prób poza serwerem (testy skryptów wydań).
+
+Znacznik wersji to data i godzina budowy (czas polski) oraz kolejny numer wydania, np.
+`2026-10-06_1858_nr-12`; commit wersji jest w `WYDANIE-COMMIT` i `WYDANIE-ZRODLO`. Wersje sprzed
+06.10.2026 mają znacznik `RRRRMMDD-GGMMSS-<commit>`; lista wersji (`lista_wersji` w `uklad.sh`)
+porządkuje oba układy po dacie.
 
 | Ścieżka | Co to jest |
 |---|---|
