@@ -126,3 +126,12 @@ def test_przenies_konta_bez_adresu_zrodla(
     monkeypatch.delenv(cli.ZMIENNA_ZRODLA, raising=False)
     assert cli.main(["przenies-konta"]) == 2
     assert cli.ZMIENNA_ZRODLA in capsys.readouterr().err
+
+
+def test_przenosi_tylko_brakujace_i_pomija_obce_pliki(settings: Settings, katalog_nexusa: Path) -> None:
+    pierwszy, drugi = sorted(katalog_nexusa.glob("*.pem"))
+    (katalog_nexusa / "0-notatka.pem").write_text("nie klucz")
+    settings.oidc_klucze_dir.mkdir(mode=0o700, parents=True)
+    (settings.oidc_klucze_dir / pierwszy.name).write_bytes(pierwszy.read_bytes())
+    assert klucze.magazyn(settings.oidc_klucze_dir).przyjmij(katalog_nexusa) == [drugi.stem]
+    assert not (settings.oidc_klucze_dir / "0-notatka.pem").exists()

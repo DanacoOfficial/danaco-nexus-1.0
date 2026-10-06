@@ -404,7 +404,9 @@ def test_bez_offline_access_nie_ma_refresh_tokenu(client: TestClient) -> None:
     assert _odczytaj(client, wynik["access_token"], AUD_API)["aud"] == AUD_API
 
 
-def test_wygasanie_kodu_refresh_i_access_tokenu(client: TestClient, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_wygasanie_kodu_refresh_i_access_tokenu(  # bramka: wydmuszka-ok — podmieniany jest zegar
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
     _zaloguj(client, KLIENT)
     _, _, zapytanie = _authorize(client)
     pierwsze = _tokeny(client)
@@ -420,7 +422,9 @@ def test_wygasanie_kodu_refresh_i_access_tokenu(client: TestClient, monkeypatch:
     assert client.get("/oauth/userinfo", headers={"Authorization": f"Bearer {stary}"}).status_code == 401
 
 
-def test_refresh_przesuwa_waznosc(client: TestClient, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_refresh_przesuwa_waznosc(  # bramka: wydmuszka-ok — podmieniany jest zegar
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
     _zaloguj(client, KLIENT)
     token = _tokeny(client)["refresh_token"]
     teraz = utcnow()
@@ -603,6 +607,49 @@ def test_katalog_kluczy_tylko_do_odczytu_daje_503(tmp_path: Path, settings: Sett
             assert test_client.get("/.well-known/jwks.json").status_code == 503
     finally:
         katalog.chmod(0o700)
+
+
+def test_brak_klucza_przy_wymianie_kodu_daje_503(
+    tmp_path: Path, settings: Settings, caplog: pytest.LogCaptureFixture
+) -> None:
+    katalog = tmp_path / "konfiguracja-ro"
+    katalog.mkdir(mode=0o500)
+    ustawienia = settings.model_copy(update={"oidc_klucze_dir": katalog / "oidc-klucze"})
+    _zapisz(ustawienia, PortalUser(email=KLIENT, password_hash=hasher.hash(HASLO_KLIENTA)))
+    try:
+        with TestClient(create_app(ustawienia, dzienniki=False), base_url=WYSTAWCA) as test_client:
+            _zaloguj(test_client, KLIENT)
+            _, _, zapytanie = _authorize(test_client)
+            odpowiedz = _wymien(test_client, zapytanie["code"], zapytanie["_weryfikator"])
+        assert odpowiedz.status_code == 503 and odpowiedz.json()["error"] == "temporarily_unavailable"
+        assert "nexus-home-cli oidc-klucze pokaz" in caplog.text
+    finally:
+        katalog.chmod(0o700)
+
+
+def test_oswiadczenia_konta_bez_potwierdzonego_adresu(client: TestClient) -> None:
+    _zaloguj(client, KLIENT)
+    dane = _oswiadczenia(client)
+    assert dane["email"] == KLIENT and dane["email_verified"] is False
+    assert (dane["nexus_plan"], dane["nexus_active"]) == (None, False)
+
+
+async def test_plan_konta_nieistniejacego_i_nieaktywnego(settings: Settings) -> None:
+    from nexus_home.oidc.roszczenia import BRAK_USLUGI, plan_i_aktywnosc
+
+    database = Database(settings.database_url)
+    await database.create_schema()
+    async with database.session() as session:
+        konto = PortalUser(email="zablokowany@example.com", password_hash="x", active=False)
+        session.add(konto)
+        await session.flush()
+        session.add(Subskrypcja(uzytkownik=str(konto.id), plan_kod="pro", status="aktywna"))
+    assert await plan_i_aktywnosc(database, konto.id) == BRAK_USLUGI
+    assert await plan_i_aktywnosc(database, uuid.uuid4()) == BRAK_USLUGI
+    async with database.session() as session:
+        (await session.get(PortalUser, konto.id)).active = True
+    assert (await plan_i_aktywnosc(database, konto.id)).plan == "pro"
+    await database.close()
 
 
 def test_wyzwanie_pkce_tylko_z_alfabetu_base64url(client: TestClient) -> None:
