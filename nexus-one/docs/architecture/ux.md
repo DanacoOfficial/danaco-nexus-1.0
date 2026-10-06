@@ -49,6 +49,6 @@ subskrypcja), Cloud `/cloud/` (pliki, kosz, kopie przeglądarki, udostępnianie:
 portalami, link „Przejdź do treści”, komunikaty stanu w regionach `role=status`/`alert`.
 
 ## Weryfikacja
-- WebUI przeglądarki: testy Lit + axe (`pnpm -C nexus-one-browser/webui test`), `browser_tests Nexus*`.
+- WebUI przeglądarki: testy Lit + axe (`pnpm -C przegladarka/webui test`), `browser_tests Nexus*`.
 - Portale: testy komponentów w Chromium, Playwright E2E z axe (Account; stos przez bramę portali).
-- Pomiar wydajności widoków: `nexus-one-browser/docs/performance.md`.
+- Pomiar wydajności widoków: `przegladarka/docs/performance.md`.

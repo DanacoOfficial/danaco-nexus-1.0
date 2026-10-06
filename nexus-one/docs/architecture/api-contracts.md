@@ -3,15 +3,15 @@
 > **Stan od 1.10.2026 (ADR-0041, ADR-0043, ADR-0045):** asystent, pliki i kalendarz przeglądarka bierze
 > z API Danaco Nexus — kontrakt `docs/integracje/nexus-one.md` w repozytorium Nexusa (OIDC
 > `nexus-one-desktop`, `/api/conversations`, `/api/runs/{id}/events`, `/api/cloud/*`,
-> `/api/nexus-one/*`), sprawdzany na żywo przez `nexus-infra/e2e/nexus-staging-smoke.py`. Usługi
+> `/api/nexus-one/*`), sprawdzany na żywo przez `infrastruktura/e2e/nexus-staging-smoke.py`. Usługi
 > `nexus-cloud` i `nexus-copilot` są wycofane; ich specyfikacje poniżej mają znaczenie historyczne.
 > Nexus One Account zostaje: fasada OAuth/Gaia dla Chromium, wymiana tokenu Nexusa (RFC 8693), Sync.
 
 Źródłem prawdy są specyfikacje OpenAPI 3.1 generowane z kodu NestJS i trzymane w repozytoriach:
-`nexus-account/apps/api/openapi.json`, `nexus-cloud/apps/api/openapi.json`,
-`nexus-copilot/apps/api/openapi.json` (strumień SSE jako `text/event-stream`). Test kontraktu w każdej
+`sync/apps/api/openapi.json`, `chmura/apps/api/openapi.json`,
+`asystent/apps/api/openapi.json` (strumień SSE jako `text/event-stream`). Test kontraktu w każdej
 usłudze porównuje plik z kodem, a CI sprawdza, że nie ma niezatwierdzonej różnicy (Account publikuje też
-plik jako artefakt `openapi`). Serwer aktualizacji mówi protokołem Omaha 4 (`nexus-infra/update-server`, ADR-0029).
+plik jako artefakt `openapi`). Serwer aktualizacji mówi protokołem Omaha 4 (`infrastruktura/update-server`, ADR-0029).
 Ten dokument opisuje zasady i przegląd zasobów; szczegóły pól — w tych specyfikacjach.
 
 ## Zasady wspólne

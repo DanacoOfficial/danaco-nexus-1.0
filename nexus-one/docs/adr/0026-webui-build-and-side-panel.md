@@ -16,7 +16,7 @@ Nexus Design System (`@nexus/lit`, tokeny) i tych samych adapterów modeli co br
 
 ## Rozważane warianty
 
-| Kryterium | A. `build_webui` upstream | B. Vite w `nexus-one-browser/webui`, wynik pakowany przez GRIT | C. Strony jako portal webowy w `WebView` |
+| Kryterium | A. `build_webui` upstream | B. Vite w `przegladarka/webui`, wynik pakowany przez GRIT | C. Strony jako portal webowy w `WebView` |
 |---|---|---|---|
 | Komponenty DS i adaptery | kopiowanie do drzewa przy każdej zmianie | import pakietów wprost | import pakietów wprost |
 | Kanał do przeglądarki (treść karty, token) | Mojo | `WebUIMessageHandler` (pkt 3) | brak |
@@ -28,7 +28,7 @@ Nexus Design System (`@nexus/lit`, tokeny) i tych samych adapterów modeli co br
 
 Wariant B.
 
-1. `nexus-one-browser/webui` to projekt pnpm: strony Lit w `src/pages/<strona>/`, Vite buduje każdą
+1. `przegladarka/webui` to projekt pnpm: strony Lit w `src/pages/<strona>/`, Vite buduje każdą
    stronę do `dist/<strona>/`, a wtyczka budowy zapisuje `dist/nexus_webui_resources.grd` z listą plików.
    `scripts/build.sh` uruchamia `pnpm -C webui build` przed `ninja`; GN (`//nexus/webui`) pakuje wynik
    przez `grit` do `nexus_webui_resources.pak`, dołączanego do `resources.pak`.

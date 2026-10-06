@@ -11,7 +11,7 @@
 | Klucze Google | `google_apis/BUILD.gn`, `google_apis/google_api_keys.cc` | argumenty `google_api_key`, puste = brak kluczy |
 | depot_tools | `./tools/depot_tools` (obszar roboczy) | `gclient`, `gn`, `autoninja`, `siso` |
 
-## Warianty Nexus (`nexus-one-browser/build/args/`)
+## Warianty Nexus (`przegladarka/build/args/`)
 
 | Plik | Użycie |
 |---|---|

@@ -10,8 +10,8 @@ decision-makers: Nexus One Engineering
 
 Zlecenie wymaga czterech kierunków logo i wyboru jednego według kryteriów: rozpoznawalność w 16 px,
 czytelność w monochromie, unikalność względem Edge, Chrome, Brave, Arc i Opera, skalowalność.
-Źródła: `nexus-design-system/packages/brand/src/logo/directions/`, makiety:
-`nexus-design-system/docs/design-system/mockups/*.png` (ikona 128/64/32/16 px na jasnym i ciemnym tle,
+Źródła: `system-projektowy/packages/brand/src/logo/directions/`, makiety:
+`system-projektowy/docs/design-system/mockups/*.png` (ikona 128/64/32/16 px na jasnym i ciemnym tle,
 wersja monochromatyczna, karta przeglądarki).
 
 ## Kierunki

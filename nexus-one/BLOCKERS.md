@@ -8,14 +8,14 @@ Każda pozycja: co jest gotowe, czego brakuje, jedyny brakujący krok.
 - Testy integracyjne: Testcontainers (ADR-0016 zaktualizowany).
 
 ## B-02. Klucze dostawców AI (OpenAI, Anthropic, Google Gemini, OpenRouter)
-- Gotowe: adaptery wszystkich pięciu dostawców (`nexus-copilot/packages/assistant-adapters`), brama
+- Gotowe: adaptery wszystkich pięciu dostawców (`asystent/packages/assistant-adapters`), brama
   z fallbackiem, klucze serwerowe przez zmienne (`OPENAI_API_KEY`, `ANTHROPIC_API_KEY`,
   `GEMINI_API_KEY`, `OPENROUTER_API_KEY`) i własne klucze użytkowników; testy integracyjne na
   prawdziwej Ollamie (`qwen2.5:0.5b`).
 - Brakuje: kluczy. Strumienie OpenAI/Anthropic/Gemini/OpenRouter w testach kontraktowych są
   zbudowane z publicznej dokumentacji dostawców, nie nagrane (ADR-0025) — działanie na żywo tych
   czterech dostawców nie zostało zweryfikowane.
-- Jedyny krok: ustawić klucze i uruchomić `nexus-copilot/scripts/record-fixtures.sh`, potem
+- Jedyny krok: ustawić klucze i uruchomić `asystent/scripts/record-fixtures.sh`, potem
   `pnpm test` — testy mają przejść bez zmian w adapterach.
 
 ## B-03. Identyfikatory klientów OAuth/SSO dostawców tożsamości
@@ -26,11 +26,11 @@ Każda pozycja: co jest gotowe, czego brakuje, jedyny brakujący krok.
 - Jedyny krok: rejestracja aplikacji i ustawienie zmiennych `OIDC_*` w sekretach wdrożenia.
 
 ## B-04. Produkcyjny klucz CUP serwera aktualizacji — klucz wersji 2 wygenerowany 1.10 (ADR-0046); zostaje przypięcie w `release.gni` przy wdrożeniu produkcyjnym
-- Gotowe: serwer `nexus-infra/update-server` podpisuje odpowiedzi Omaha 4 (CUP, ECDSA P-256, wiele
+- Gotowe: serwer `infrastruktura/update-server` podpisuje odpowiedzi Omaha 4 (CUP, ECDSA P-256, wiele
   wersji kluczy przez `CUP_KEYS`); łatka `080-updater.patch` weryfikuje odpowiedzi
   `update.nexus-one.app` kluczem z `nexus_cup_public_key`/`nexus_cup_key_version`, inne serwery
   (Chrome Web Store) kluczem upstream. Lokalnie działa klucz deweloperski
-  (`nexus-infra/update-server/dev-keys`, poza repozytorium).
+  (`infrastruktura/update-server/dev-keys`, poza repozytorium).
 - Brakuje: klucza produkcyjnego wygenerowanego i przechowywanego w magazynie sekretów produkcji
   (HSM/Vault) — nie może powstać w środowisku deweloperskim.
 - Jedyny krok: wygenerować parę P-256 w magazynie sekretów, wpisać SPKI (base64) i wersję do
@@ -102,4 +102,4 @@ Każda pozycja: co jest gotowe, czego brakuje, jedyny brakujący krok.
   `serviceWorkers: 'block'`) dostaje `302` z `/oauth/authorize` i loguje się poprawnie
   (`logs/sync-two-browsers-6.log`); test E2E Sync blokuje je do czasu poprawki.
 - Jedyny krok (repozytorium Nexusa): dopisać do `denylist` `NavigationRoute` wzorce `/^\/oauth\//`
-  i `/^\/\.well-known\//`, wdrożyć na przedsionek; potem `nexus-infra/e2e/sync-two-browsers.mjs`.
+  i `/^\/\.well-known\//`, wdrożyć na przedsionek; potem `infrastruktura/e2e/sync-two-browsers.mjs`.
