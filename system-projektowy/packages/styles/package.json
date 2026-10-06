@@ -1,0 +1,24 @@
+{
+  "name": "@nexus/styles",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Component and motion CSS shared by the Lit and React implementations",
+  "exports": {
+    ".": {
+      "nexus-source": "./src/index.ts",
+      "types": "./dist/lib/index.d.ts",
+      "default": "./dist/lib/index.js"
+    },
+    "./nexus.css": "./dist/nexus.css"
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json && node scripts/build-css.mjs",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@nexus/tokens": "workspace:*"
+  }
+}
