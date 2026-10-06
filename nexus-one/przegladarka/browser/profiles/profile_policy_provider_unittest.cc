@@ -1,0 +1,168 @@
+// Copyright 2026 Danaco. All rights reserved.
+// Use of this source code is governed by the license in the LICENSE file.
+
+#include "nexus/browser/profiles/profile_policy_provider.h"
+
+#include "base/files/file_util.h"
+#include "base/files/scoped_temp_dir.h"
+#include "base/json/json_reader.h"
+#include "base/strings/string_number_conversions.h"
+#include "base/test/task_environment.h"
+#include "components/policy/core/common/policy_namespace.h"
+#include "components/policy/core/common/schema_registry.h"
+#include "testing/gtest/include/gtest/gtest.h"
+
+namespace nexus {
+namespace {
+
+base::Value Json(std::string_view text) {
+  return *base::JSONReader::Read(text, base::JSON_PARSE_RFC);
+}
+
+policy::PolicyNamespace Chrome() {
+  return policy::PolicyNamespace(policy::POLICY_DOMAIN_CHROME, "");
+}
+
+TEST(ParseProfilePolicyTest, AcceptsContractAnswers) {
+  std::optional<ProfilePolicy> personal = ParseProfilePolicy(
+      Json(R"({"kind": "personal", "organization": null, "policies": {}})"));
+  ASSERT_TRUE(personal);
+  EXPECT_EQ(personal->kind, ProfileKind::kPersonal);
+  EXPECT_TRUE(personal->organization.empty());
+  EXPECT_TRUE(personal->policies.empty());
+
+  std::optional<ProfilePolicy> business = ParseProfilePolicy(Json(
+      R"({"kind": "business", "organization": {"id": "o1", "name": "Danaco"},
+          "policies": {"URLBlocklist": ["example.com"]}})"));
+  ASSERT_TRUE(business);
+  EXPECT_EQ(business->kind, ProfileKind::kBusiness);
+  EXPECT_EQ(business->organization, "Danaco");
+  EXPECT_TRUE(business->policies.FindList("URLBlocklist"));
+
+  // A missing organization is the same as none.
+  EXPECT_TRUE(
+      ParseProfilePolicy(Json(R"({"kind": "family", "policies": {}})")));
+}
+
+TEST(ParseProfilePolicyTest, TellsManagedProfiles) {
+  EXPECT_FALSE(ParseProfilePolicy(Json(R"({"kind": "personal",
+      "organization": null, "policies": {}})"))
+                   ->IsManaged());
+  EXPECT_TRUE(ParseProfilePolicy(Json(R"({"kind": "family",
+      "policies": {}})"))
+                  ->IsManaged());
+  EXPECT_TRUE(ParseProfilePolicy(Json(R"({"kind": "personal",
+      "organization": {"name": "Danaco"}, "policies": {}})"))
+                  ->IsManaged());
+  EXPECT_TRUE(ParseProfilePolicy(Json(R"({"kind": "personal",
+      "policies": {"ForceGoogleSafeSearch": true}})"))
+                  ->IsManaged());
+}
+
+TEST(ParseProfilePolicyTest, RejectsMalformedAnswers) {
+  for (const char* text : {
+           R"([])",
+           R"({"policies": {}})",
+           R"({"kind": "school", "policies": {}})",
+           R"({"kind": "personal"})",
+           R"({"kind": "personal", "policies": []})",
+           R"({"kind": "personal", "organization": "Danaco", "policies": {}})",
+           R"({"kind": "personal", "organization": {"id": "o1"},
+               "policies": {}})",
+       }) {
+    EXPECT_FALSE(ParseProfilePolicy(Json(text))) << text;
+  }
+  base::DictValue many;
+  for (int i = 0; i < 501; ++i) {
+    many.Set("Policy" + base::NumberToString(i), true);
+  }
+  base::DictValue answer;
+  answer.Set("kind", "personal");
+  answer.Set("policies", std::move(many));
+  EXPECT_FALSE(ParseProfilePolicy(base::Value(std::move(answer))));
+}
+
+class ProfilePolicyProviderTest : public testing::Test {
+ protected:
+  void SetUp() override { ASSERT_TRUE(dir_.CreateUniqueTempDir()); }
+
+  base::FilePath StoredPath() const {
+    return dir_.GetPath().Append(kProfilePolicyFileName);
+  }
+
+  base::test::TaskEnvironment task_environment_;
+  base::ScopedTempDir dir_;
+  policy::SchemaRegistry registry_;
+};
+
+TEST_F(ProfilePolicyProviderTest, StartsEmptyWithoutStoredPolicies) {
+  ProfilePolicyProvider provider(dir_.GetPath(), /*load_now=*/false);
+  EXPECT_EQ(ProfilePolicyProvider::ForProfile(dir_.GetPath()), &provider);
+  provider.Init(&registry_);
+  EXPECT_FALSE(provider.IsInitializationComplete(policy::POLICY_DOMAIN_CHROME));
+  task_environment_.RunUntilIdle();
+  EXPECT_TRUE(provider.IsInitializationComplete(policy::POLICY_DOMAIN_CHROME));
+  EXPECT_TRUE(provider.IsFirstPolicyLoadComplete(policy::POLICY_DOMAIN_CHROME));
+  EXPECT_TRUE(provider.policies().Get(Chrome()).empty());
+  provider.Shutdown();
+}
+
+TEST_F(ProfilePolicyProviderTest, AppliesAndStoresPolicies) {
+  {
+    ProfilePolicyProvider provider(dir_.GetPath(), /*load_now=*/true);
+    provider.Init(&registry_);
+    EXPECT_TRUE(
+        provider.IsInitializationComplete(policy::POLICY_DOMAIN_CHROME));
+    std::optional<ProfilePolicy> policy = ParseProfilePolicy(Json(
+        R"({"kind": "business", "organization": {"id": "o1", "name": "Danaco"},
+            "policies": {"IncognitoModeAvailability": 1}})"));
+    provider.Apply(*policy);
+    const policy::PolicyMap::Entry* entry =
+        provider.policies().Get(Chrome()).Get("IncognitoModeAvailability");
+    ASSERT_TRUE(entry);
+    EXPECT_EQ(entry->level, policy::POLICY_LEVEL_MANDATORY);
+    EXPECT_EQ(entry->scope, policy::POLICY_SCOPE_USER);
+    EXPECT_EQ(*entry->value(base::Value::Type::INTEGER), base::Value(1));
+    provider.Shutdown();
+    task_environment_.RunUntilIdle();
+  }
+  EXPECT_FALSE(ProfilePolicyProvider::ForProfile(dir_.GetPath()));
+
+  // The next start serves them before any answer from Nexus.
+  ProfilePolicyProvider provider(dir_.GetPath(), /*load_now=*/true);
+  provider.Init(&registry_);
+  EXPECT_TRUE(
+      provider.policies().Get(Chrome()).Get("IncognitoModeAvailability"));
+  // A refresh request is answered with the same policies.
+  provider.RefreshPolicies(policy::PolicyFetchReason::kTest);
+  EXPECT_TRUE(
+      provider.policies().Get(Chrome()).Get("IncognitoModeAvailability"));
+  provider.Shutdown();
+}
+
+TEST_F(ProfilePolicyProviderTest, IgnoresDamagedStoredPolicies) {
+  ASSERT_TRUE(base::WriteFile(StoredPath(), "{not json"));
+  ProfilePolicyProvider provider(dir_.GetPath(), /*load_now=*/true);
+  provider.Init(&registry_);
+  EXPECT_TRUE(provider.IsInitializationComplete(policy::POLICY_DOMAIN_CHROME));
+  EXPECT_TRUE(provider.policies().Get(Chrome()).empty());
+  provider.Shutdown();
+}
+
+TEST_F(ProfilePolicyProviderTest, AnswerBeforeStoredLoadWins) {
+  ASSERT_TRUE(base::WriteFile(
+      StoredPath(),
+      R"({"kind": "personal", "policies": {"URLBlocklist": ["old.test"]}})"));
+  ProfilePolicyProvider provider(dir_.GetPath(), /*load_now=*/false);
+  provider.Init(&registry_);
+  std::optional<ProfilePolicy> policy = ParseProfilePolicy(Json(
+      R"({"kind": "personal", "policies": {"URLAllowlist": ["a.test"]}})"));
+  provider.Apply(*policy);
+  task_environment_.RunUntilIdle();
+  EXPECT_FALSE(provider.policies().Get(Chrome()).Get("URLBlocklist"));
+  EXPECT_TRUE(provider.policies().Get(Chrome()).Get("URLAllowlist"));
+  provider.Shutdown();
+}
+
+}  // namespace
+}  // namespace nexus

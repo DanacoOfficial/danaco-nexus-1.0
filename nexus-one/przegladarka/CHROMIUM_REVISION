@@ -1,0 +1,6 @@
+version=154.0.8037.57
+commit=73c14f6228d7cd537c855007e8f88678969cc0eb
+branch_position=1689415
+channel=Stable
+source=https://chromiumdash.appspot.com/fetch_releases?channel=Stable&platform=Linux
+retrieved=2026-09-29

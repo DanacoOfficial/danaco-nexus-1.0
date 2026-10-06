@@ -1,0 +1,20 @@
+# Patches applied in order by scripts/apply-patches.sh (paths relative to patches/).
+010-build-hooks.patch
+020-url-scheme.patch
+030-services.patch
+040-side-panel.patch
+045-pages.patch
+050-color-mixers.patch
+060-privacy-defaults.patch
+070-sync-prefs.patch
+080-updater.patch
+090-profiles.patch
+100-pinned-nexus-actions.patch
+110-no-api-keys-infobar.patch
+120-windows-install-identity.patch
+130-first-run.patch
+140-module-rail.patch
+150-protection-page-action.patch
+160-profile-policy.patch
+170-nexus-keyword.patch
+190-omnibox-ask.patch

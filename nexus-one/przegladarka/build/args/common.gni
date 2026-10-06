@@ -1,0 +1,17 @@
+# Arguments shared by every Nexus One build variant (imported by the per-platform files).
+# No Google API keys and no Google-branded features (ADR-0010).
+google_api_key = ""
+google_default_client_id = ""
+google_default_client_secret = ""
+use_official_google_api_keys = false
+is_chrome_branded = false
+enable_hangout_services_extension = false
+
+# Codecs and DRM require licences Nexus does not hold yet (ADR-0014).
+proprietary_codecs = false
+ffmpeg_branding = "Chromium"
+enable_widevine = false
+
+# Local builds; no remote execution service.
+use_remoteexec = false
+use_siso = true

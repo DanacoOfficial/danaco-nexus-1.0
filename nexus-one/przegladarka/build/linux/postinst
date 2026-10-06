@@ -1,0 +1,14 @@
+#!/bin/sh
+# The setuid sandbox helper is needed where unprivileged user namespaces are disabled.
+set -e
+if [ -e /opt/nexus-one/chrome-sandbox ]; then
+  chown root:root /opt/nexus-one/chrome-sandbox
+  chmod 4755 /opt/nexus-one/chrome-sandbox
+fi
+if command -v update-desktop-database > /dev/null 2>&1; then
+  update-desktop-database -q /usr/share/applications || true
+fi
+if command -v update-alternatives > /dev/null 2>&1; then
+  update-alternatives --install /usr/bin/x-www-browser x-www-browser /usr/bin/nexus-one 200
+fi
+exit 0

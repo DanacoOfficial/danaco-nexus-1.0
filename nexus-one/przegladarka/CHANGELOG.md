@@ -1,0 +1,53 @@
+# Changelog
+
+Format: [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/), wersjonowanie: wersja Chromium +
+numer wydania Nexus.
+
+## [Unreleased]
+
+### Dodane
+- Znak Nexus One jako ikona kart nowej karty, ustawień Nexus i powitania (makieta).
+- Pasek adresu jak na makiecie: „Zapytaj Nexus, szukaj w … albo wpisz adres”; pod podpowiedziami
+  każdego wpisanego pytania (nie adresu) wiersz „@nexus – Zapytaj Nexus” (łatka 190, ADR-0049).
+- Podpowiedzi nowej karty z makiety: „Podsumuj otwarte karty” i „Porównaj otwarte strony” (treść
+  stron otwartych w oknie idzie do asystenta jako dane strony, tylko na to żądanie), „Znajdź plik
+  w Cloud”; cztery karty nowej karty w dwóch rzędach po dwie.
+- Panel asystenta jak na makiecie: nagłówek ze znakiem, odpowiedzi w kartach z podpisem „Asystent
+  Nexus”, pytania w gradientowych dymkach, pole „Napisz do Nexusa…” z przyciskiem wysyłania na dole.
+- Zasady profilu z konta Nexus (`/api/nexus-one/zasady-profilu`) jako zasady Chromium profilu,
+  „Zarządzany przez” w ustawieniach (ADR-0048); wiersz stanu Sync i Cloud na nowej karcie.
+- `@nexus <pytanie>` w pasku adresu pyta asystenta Nexusa (w miejscu `@gemini`, ADR-0049).
+- Edycja plików tekstowych Nexus Cloud w panelu, karta „Dziś w kalendarzu”, rozmowy incognito,
+  przełącznik Google Safe Browsing (ADR-0047); pakiet `.rpm`.
+- Ikony aplikacji z rodziny Danaco Nexus (ADR-0020) i nazwa produktu „Nexus One” (`BRANDING`,
+  podmiana w tekstach interfejsu).
+- Schemat `nexus://` jako wyświetlana postać stron wewnętrznych (ADR-0011).
+- Wbudowana konfiguracja Gaia: logowanie kontem Nexus i synchronizacja z Nexus Sync (ADR-0019).
+- Sidebar: Asystent, Cloud, Kolekcje (z Workspaces), Notatki, Historia (własny moduł), Zakładki
+  (upstream); `Ctrl+Shift+.` przełącza sidebar (ADR-0026).
+- Weryfikacja odpowiedzi serwera aktualizacji kluczem CUP Nexus (tylko host Nexus; CWS bez zmian).
+- Logowanie kontem Nexus (OAuth 2.1 + PKCE) i tokeny per usługa dla paneli.
+- Motywy z tokenów Nexus Design System, warianty ciemne Dark/AMOLED/Midnight.
+- Synchronizacja kolekcji i Workspaces przez prefy Sync (ADR-0027).
+- Wpis „Nexus settings” w menu aplikacji otwierający `chrome://nexus-settings`.
+- Przełączniki `--nexus-account-origin`, `--nexus-sync-url`, `--nexus-portal-origin`,
+  `--nexus-assistant-api`, `--nexus-cloud-api` (ADR-0034; tylko https albo http pętli zwrotnej).
+- Rodzaje profili i filtr treści profilu rodzinnego; katalog polityk `/etc/nexus-one/policies`
+  (ADR-0028).
+- Nexus One Updater: tożsamość i serwer aktualizacji Nexus (`chrome/updater/branding.gni`).
+- Strona nowej karty `chrome://nexus-newtab` pod `chrome://newtab` (ADR-0030).
+- Strona powitalna przy pierwszym uruchomieniu (konto, rodzaj profilu; ADR-0031) i ustawienia Nexus
+  `chrome://nexus-settings`.
+- „Zapisz w Cloud” dla pobranych plików i kopia zapasowa danych Nexus profilu do Cloud (ADR-0032).
+- Pakiety Linux `.deb` i `.tar.xz` (`scripts/package.sh`).
+- Test dostarczania prefów rodzinnych przez Sync (`sync_integration_tests`, ADR-0033), test MV3 + CWS.
+
+### Poprawione
+- Strony WebUI ładują teksty przeglądarki (wcześniej zawsze po angielsku).
+- Sekcja Workspaces nie nadpisuje `Element.remove()`.
+- Przełączanie sidebara nie zamyka panelu, który dopiero się ładuje.
+- Logowanie kontem Nexus zaczyna autoryzację na originie portalu, gdzie jest sesja użytkownika;
+  wcześniej niezalogowany użytkownik nie wracał z portalu do przeglądarki (ADR-0023).
+
+### Dodane (cd.)
+- `nexus_unittests`, skrypty `export-patches.sh`, `rebrand-strings.py`, `generate-strings.py`.

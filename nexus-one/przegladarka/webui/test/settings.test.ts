@@ -1,0 +1,61 @@
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import '@nexus/lit';
+import { defineSettingsApp, type NexusSettingsApp } from '../src/pages/settings/settings-app.js';
+import { button, click, FakeBridge, install, mount, textOf, until } from './support.js';
+
+defineSettingsApp();
+
+let bridge: FakeBridge;
+
+beforeEach(() => {
+  bridge = install();
+});
+afterEach(() => {
+  document.body.replaceChildren();
+});
+
+describe('settings page', () => {
+  it('shows the account, profile and theme and links the browser settings', async () => {
+    const element = mount<NexusSettingsApp>('nexus-settings-app');
+    await until(() => textOf(element).includes('Manage account'));
+    expect(textOf(element)).toContain('Personal');
+    expect(textOf(element)).not.toContain('managed');
+    expect(element.querySelector('nexus-appearance-section')).not.toBeNull();
+    expect(textOf(element)).toContain('Signed in as ala@nexus.test');
+    click(button(element, 'Manage account'));
+    expect(bridge.opened).toEqual(['https://nexus.test/portal/konto']);
+    const visited: string[] = [];
+    element.navigate = (url) => visited.push(url);
+    click(button(element, 'All browser settings'));
+    expect(visited).toEqual(['chrome://settings/']);
+    click(button(element, 'Sign out'));
+    await until(() => textOf(element).includes('Sign in'));
+    expect(bridge.signOut).toHaveBeenCalledTimes(1);
+  });
+
+  it('offers sign-in and marks a managed profile', async () => {
+    bridge.config.signedIn = false;
+    bridge.profileKind = 'family';
+    const element = mount<NexusSettingsApp>('nexus-settings-app');
+    await until(() => textOf(element).includes('Family'));
+    expect(textOf(element)).toContain('managed');
+    click(button(element, 'Sign in'));
+    await until(() => bridge.signIns === 1);
+  });
+
+  it('names the organisation whose policies apply', async () => {
+    bridge.config.organization = 'Danaco';
+    bridge.profileKind = 'business';
+    const element = mount<NexusSettingsApp>('nexus-settings-app');
+    await until(() => textOf(element).includes('Managed by Danaco'));
+    expect(element.querySelector('.settings__managed')).not.toBeNull();
+  });
+
+  it('retries after a failure', async () => {
+    bridge.getProfileKind.mockRejectedValueOnce(new Error('bridge'));
+    const element = mount<NexusSettingsApp>('nexus-settings-app');
+    await until(() => textOf(element).includes('Try again'));
+    click(button(element, 'Try again'));
+    await until(() => textOf(element).includes('Personal'));
+  });
+});
