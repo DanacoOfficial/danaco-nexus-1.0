@@ -1,7 +1,7 @@
 # Usługi Nexus One (obszar nexus-one2) obok Danaco Nexus
 
 Jeden stos na etap; ustawienia publiczne w `../<etap>.env`, sekrety w
-`/etc/danaco/nexus-one2/<etap>.env` (hasło bazy, KEK, CSRF), dane w `/danaco/uslugi/nexus-one2/<etap>/`.
+`/etc/danaco/nexus-one2/<etap>.env` (hasło bazy, KEK, CSRF), dane w `/danaco-projects/danaco-nexus-1.0/nexus-one/<etap>/`.
 Trasy Caddy (po stronie Danaco Nexus, prefiks zdejmowany, bez Basic Auth):
 
 | Etap | Konto/Gaia + wymiana tokenu | Sync | Aktualizacje + lista zagrożeń |
