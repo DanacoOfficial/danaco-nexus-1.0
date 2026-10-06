@@ -15,7 +15,7 @@ Na macOS do wyboru jest `//chrome/updater` albo Sparkle.
 
 | Platforma | Mechanizm |
 |---|---|
-| Windows | `//chrome/updater` (protokół Omaha 4, JSON), serwer aktualizacji Nexus (`nexus-infra/update-server`) |
+| Windows | `//chrome/updater` (protokół Omaha 4, JSON), serwer aktualizacji Nexus (`infrastruktura/update-server`) |
 | macOS | `//chrome/updater` — ten sam protokół i serwer co Windows |
 | Linux | repozytoria APT i RPM podpisane GPG; paczka dodaje plik źródła repozytorium i klucz (wzorzec `chrome/installer/linux/common/repo.cron`) |
 

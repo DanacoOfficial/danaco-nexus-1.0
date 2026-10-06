@@ -11,7 +11,7 @@ decision-makers: Nexus One Engineering
 Nexus Account, Nexus Cloud i Nexus Copilot to osobne repozytoria (rozdz. 5 zlecenia), a wszystkie
 potrzebują tej samej podstawy: walidacji konfiguracji, błędów RFC 9457, logów pino, OpenTelemetry,
 weryfikacji tokenów JWT (JWKS Account), szyfrowania kopertowego, limitów, health i OpenAPI.
-Pakiet `@nexus/service-kit` powstał w `nexus-account/packages/service-kit`.
+Pakiet `@nexus/service-kit` powstał w `sync/packages/service-kit`.
 
 ## Rozważane warianty
 
@@ -24,10 +24,10 @@ Pakiet `@nexus/service-kit` powstał w `nexus-account/packages/service-kit`.
 
 ## Decyzja
 
-Wariant C, ten sam wzorzec co dla Nexus Design System (`link:../nexus-design-system/...`).
+Wariant C, ten sam wzorzec co dla Nexus Design System (`link:../system-projektowy/...`).
 
 - W obszarze roboczym i CI pull requestów usługi zależą od
-  `file:../../../nexus-account/packages/service-kit` z `dependenciesMeta.injected: true`
+  `file:../../../sync/packages/service-kit` z `dependenciesMeta.injected: true`
   (warunek eksportu `nexus-source` — kod źródłowy, bez kroku budowania); CI wykonuje checkout
   `nexus-account` obok repozytorium usługi. Framework (`@nestjs/*`, `fastify`, `zod`,
   `reflect-metadata`, `rxjs`) jest zależnością typu peer: wstrzyknięta kopia rozwiązuje go

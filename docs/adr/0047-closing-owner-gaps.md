@@ -19,7 +19,7 @@ Nexus udostępnił w E2 kalendarz (`GET /api/nexus-one/kalendarz/nastepne`, zakr
 - **Kalendarz na nowej karcie** („przenikanie”, ADR-0043): karta „Dziś w kalendarzu” z do trzech
   wydarzeń do końca dnia; kliknięcie otwiera moduł kalendarza Nexusa. Bez planu, zakresu albo
   kalendarza karty nie ma. Przeglądarka prosi o zakres `nexus.calendar`.
-- **Repozytorium apt:** `nexus-infra/deploy/publish-packages.sh` buduje repozytorium z pakietów
+- **Repozytorium apt:** `infrastruktura/deploy/publish-packages.sh` buduje repozytorium z pakietów
   `.deb` i podpisuje `InRelease`/`Release.gpg` kluczem pakietów; serwery aktualizacji podają je
   pod `<adres aktualizacji>/repo/` (nigdy poza katalogiem repozytorium).
 - **Google Safe Browsing:** przełącznik w ustawieniach ochrony obok otwartych list. Włącza

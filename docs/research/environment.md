@@ -55,7 +55,7 @@ a czasy kompilacji w raportach nie są porównywane między sesjami.
 | Pozycja gałęzi main | 1689415 |
 | Źródło | `https://chromiumdash.appspot.com/fetch_releases?channel=Stable&platform=Linux` |
 
-Wersja przypięta w `nexus-one-browser/CHROMIUM_VERSION`, commit w `nexus-one-browser/CHROMIUM_REVISION`
+Wersja przypięta w `przegladarka/CHROMIUM_VERSION`, commit w `przegladarka/CHROMIUM_REVISION`
 (tag może zostać przesunięty, skrót commitu nie; `scripts/sync.sh` porównuje oba po pobraniu).
 
 Drzewo: `/danaco/nexus-one2/chromium/src` (poza repozytoriami, w `.gitignore`), pobierane bez historii.

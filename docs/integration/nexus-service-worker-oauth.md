@@ -25,5 +25,5 @@ Dopisać do `navigateFallbackDenylist` / `denylist` `NavigationRoute`:
 ## Sprawdzenie
 1. Wdrożyć na przedsionek.
 2. `curl -s https://test.danaco-nexus.pl/sw.js | grep -o 'denylist:\[[^]]*'` zawiera `oauth`.
-3. Z obszaru nexus-one2: `node nexus-infra/e2e/sync-two-browsers.mjs chromium/src/out/linux-x64/chrome`
+3. Z obszaru nexus-one2: `node infrastruktura/e2e/sync-two-browsers.mjs chromium/src/out/linux-x64/chrome`
    (logowanie dwóch przeglądarek i synchronizacja zakładki) — oczekiwane `OK` we wszystkich krokach.

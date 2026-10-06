@@ -16,5 +16,5 @@
 
 - Branding updatera przez `chrome/updater/branding.gni` (łatka) — nazwa „Nexus One Updater”, adres
   `https://update.<domena>/service/update2/json`, klucz publiczny CUP.
-- Serwer aktualizacji w `nexus-infra/update-server` implementuje odpowiedzi Omaha 4 z podpisem CUP.
+- Serwer aktualizacji w `infrastruktura/update-server` implementuje odpowiedzi Omaha 4 z podpisem CUP.
 - Linux: pakiety z `chrome/installer/linux` z nazwą `nexus-one`, repozytoria APT/RPM podpisane GPG.

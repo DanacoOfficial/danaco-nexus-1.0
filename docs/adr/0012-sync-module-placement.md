@@ -22,7 +22,7 @@ Serwer Sync (ADR-0005) potrzebuje tożsamości konta i urządzeń (Account) oraz
 
 ## Decyzja
 
-Wariant środkowy: kod w `nexus-account/src/sync/` (schemat bazy `sync`), dwa punkty wejścia:
+Wariant środkowy: kod w `sync/src/sync/` (schemat bazy `sync`), dwa punkty wejścia:
 `main.ts` (API kont) i `sync-main.ts` (endpoint `/chrome-sync/command`), osobne Deploymenty w Helm
 i osobne HPA. Tokeny dostępu weryfikowane lokalnie przez JWKS, bez wywołań sieciowych.
 

@@ -43,7 +43,7 @@ Dotychczas strony WebUI brały tokeny z `IdentityManager` (konto Gaia przez `nex
   (kod, rotacja, unieważnienie, wylogowanie) i zapytanie strony do API bez CORS.
 
 ## Uzupełnienie 2026-10-01 — sprawdzenie na żywo i wymiana tokenu dla Sync
-- `nexus-infra/e2e/nexus-staging-smoke.py` odtwarza żądania przeglądarki na przedsionku: logowanie,
+- `infrastruktura/e2e/nexus-staging-smoke.py` odtwarza żądania przeglądarki na przedsionku: logowanie,
   kod, tokeny, rotacja per zasób, rozmowa z kontekstem strony i SSE — zgodne z kontraktem.
   Nexus wydaje `email_verified=false` dla niepotwierdzonych adresów (u niego to nie blokada).
 - `nexus-account` przyjmuje wymianę tokenu (RFC 8693) `subject_token` = token Nexusa dla

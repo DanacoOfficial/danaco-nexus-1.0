@@ -12,7 +12,7 @@ Google, więc klucz nie może zostać podmieniony globalnie.
 
 ## Decyzja
 
-1. `nexus-infra/update-server`: usługa na `node:http` + zod (bez NestJS) — trzy trasy, brak bazy,
+1. `infrastruktura/update-server`: usługa na `node:http` + zod (bez NestJS) — trzy trasy, brak bazy,
    katalog wydań jako plik JSON (przeładowanie `SIGHUP`). NestJS (ADR-0006) zostaje dla usług z
    kontami, bazą i OpenAPI; tu jego koszt nie daje korzyści.
 2. CUP: ECDSA P-256, podpis `SHA256(SHA256(req) | SHA256(resp) | cup2key)` jak w

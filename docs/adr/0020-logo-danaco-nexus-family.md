@@ -31,8 +31,8 @@ produktu — *one*; to przeniesienie reguły „danaco (Medium) / nexus (Bold)�
 
 ## Kierunki
 
-Źródła: `nexus-design-system/packages/brand/src/draw.ts` (funkcja `figure`), makiety:
-`nexus-design-system/docs/design-system/mockups/*.png` (128/64/32/16 px na jasnym i ciemnym tle,
+Źródła: `system-projektowy/packages/brand/src/draw.ts` (funkcja `figure`), makiety:
+`system-projektowy/docs/design-system/mockups/*.png` (128/64/32/16 px na jasnym i ciemnym tle,
 monochrom, karta przeglądarki).
 
 | # | Nazwa | Figura | Koncepcja |
