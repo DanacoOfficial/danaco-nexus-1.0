@@ -77,15 +77,16 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 @media (max-width: 420px) { .naglowek__wnetrze { gap: 10px; } .naglowek__logo img { height: 20px; } .naglowek__akcje .przycisk { padding: 0 14px; } }
 
 /* Początek strony */
-.hero { position: relative; overflow: hidden; padding: clamp(72px, 12vw, 148px) 0 clamp(120px, 20vw, 260px); isolation: isolate; }
-.hero__luk { position: absolute; z-index: -1; left: 50%; bottom: -2px; width: min(1180px, 150vw); transform: translateX(-50%); height: auto; }
-.hero__swiatlo { position: absolute; z-index: -2; left: 50%; bottom: 6%; width: min(560px, 90vw); aspect-ratio: 1; transform: translateX(-50%); border-radius: 50%; background: var(--aurora); filter: blur(90px); opacity: .34; animation: oddech 2.4s var(--wejscie) infinite alternate; }
+.hero { position: relative; padding: clamp(72px, 12vw, 148px) 0 0; }
+.hero__scena { -webkit-mask-image: linear-gradient(to bottom, transparent, #000 30%); mask-image: linear-gradient(to bottom, transparent, #000 30%); position: relative; height: clamp(150px, 24vw, 320px); margin-top: clamp(32px, 6vw, 72px); overflow: hidden; pointer-events: none; }
+.hero__scena::before { content: ""; position: absolute; inset: 0; background: url(../zasoby/luk.svg) center top / min(1180px, 150vw) auto no-repeat; }
+.hero__scena::after { content: ""; position: absolute; left: 50%; top: 22%; width: min(480px, 80vw); aspect-ratio: 1; transform: translateX(-50%); border-radius: 50%; background: var(--aurora); filter: blur(80px); opacity: .34; animation: oddech 2.4s var(--wejscie) infinite alternate; }
 @keyframes oddech { from { opacity: .28; transform: translateX(-50%) scale(.94); } to { opacity: .38; transform: translateX(-50%) scale(1); } }
-.hero__tresc { text-align: center; max-width: 960px; margin-inline: auto; }
+.hero__tresc { text-align: center; max-width: 1120px; margin-inline: auto; }
 .nadtytul { font: 600 13px/1 var(--krój-tekst); letter-spacing: .08em; text-transform: uppercase; color: var(--tekst-2); }
-.hero h1 { margin-top: 20px; font-size: clamp(48px, 9.4vw, 124px); font-weight: 700; letter-spacing: -0.04em; line-height: 1; }
+.hero h1 { margin-top: 20px; font-size: clamp(48px, 9vw, 116px); font-weight: 700; letter-spacing: -0.04em; line-height: 1; }
 .hero h1 span { display: block; color: var(--tekst-2); }
-.hero__opis { margin: 32px auto 0; max-width: 620px; font-size: clamp(17px, 1.6vw, 20px); color: var(--tekst-2); }
+.hero__opis { text-wrap: balance; margin: 32px auto 0; max-width: 620px; font-size: clamp(17px, 1.6vw, 20px); color: var(--tekst-2); }
 .hero__przyciski { margin-top: 40px; display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
 
 /* Kafel znaku */
@@ -143,7 +144,7 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 .wynik { margin-top: 20px; display: flex; align-items: center; gap: 14px; padding: 14px; border-radius: 16px; border: 1px solid var(--linia); }
 .wynik__plik { width: 44px; height: 54px; border-radius: 8px; background: var(--tekst); color: var(--tlo); display: grid; place-items: end center; padding-bottom: 6px; font: 700 10px/1 var(--krój-tekst); flex: none; }
 .wynik strong { display: block; font-size: 15px; }
-.wynik span { color: var(--tekst-2); font-size: 13px; }
+.wynik div span { color: var(--tekst-2); font-size: 13px; }
 
 .przegladarka { padding: 0; overflow: hidden; }
 .przegladarka__karty { display: flex; gap: 6px; padding: 12px 14px 0; background: var(--tlo-2); }
@@ -212,12 +213,13 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 .plan__cena small { font: 400 15px var(--krój-tekst); color: var(--tekst-2); letter-spacing: 0; }
 .plan__znacznik { display: inline-block; margin-bottom: 12px; font: 600 12px/1 var(--krój-tekst); padding: 6px 10px; border-radius: 999px; border: 1px solid var(--akcent); color: var(--akcent); }
 .plany tbody th { color: var(--tekst-2); font-weight: 500; }
-.plany .ik { color: var(--akcent); }
+.plany .ik { color: var(--akcent); display: inline-block; vertical-align: -4px; margin-right: 6px; }
 .tabela-uwaga { margin-top: 20px; font-size: 14px; color: var(--tekst-2); max-width: 760px; }
 @media (max-width: 760px) {
   .tabela-ramka { margin-top: 32px; }
-  .plany, .plany tbody, .plany tr, .plany th, .plany td { display: block; }
-  .plany thead tr { display: grid; gap: 0; }
+  .plany, .plany thead, .plany tbody, .plany tr, .plany th, .plany td { display: block; }
+  .plany thead tr { display: block; }
+  .plany thead th, .plany thead th:first-child { width: auto; }
   .plany thead th:first-child { display: none; }
   .plany thead th { padding: 24px 0; border-top: 1px solid var(--linia); }
   .plany thead th:nth-child(2) { border-top: 0; padding-top: 0; }
