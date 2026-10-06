@@ -1,4 +1,5 @@
 import { base64Key, baseEnv, loadConfig } from '@nexus/service-kit';
+import { readFileSync } from 'node:fs';
 import { z } from 'zod';
 
 const optionalSecret = z.string().min(1).optional();
@@ -76,6 +77,8 @@ export const accountEnvSchema = z.object({
    * deleted Nexus account. Without it the internal deletion endpoint rejects every call.
    */
   NEXUS_ONE_SYNC_SEKRET: optionalSecret,
+  /** File holding NEXUS_ONE_SYNC_SEKRET (a mounted secret); read at start when the variable is unset. */
+  NEXUS_ONE_SYNC_SEKRET_FILE: z.string().min(1).optional(),
   /** Port of the separate Sync entry point (ADR-0012). */
   SYNC_PORT: z.coerce.number().int().min(1).max(65535).default(8081),
 });
@@ -92,6 +95,11 @@ export function loadAccountConfig(
     !(config.STRIPE_API_KEY && config.STRIPE_WEBHOOK_SECRET)
   ) {
     throw new Error('PAYMENT_PROVIDER=stripe requires STRIPE_API_KEY and STRIPE_WEBHOOK_SECRET');
+  }
+  if (config.NEXUS_ONE_SYNC_SEKRET_FILE && !config.NEXUS_ONE_SYNC_SEKRET) {
+    const secret = readFileSync(config.NEXUS_ONE_SYNC_SEKRET_FILE, 'utf8').trim();
+    if (!secret) throw new Error('NEXUS_ONE_SYNC_SEKRET_FILE points to an empty file');
+    config.NEXUS_ONE_SYNC_SEKRET = secret;
   }
   return config;
 }

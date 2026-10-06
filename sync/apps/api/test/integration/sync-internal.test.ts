@@ -4,19 +4,13 @@ import { randomBytes, randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { uuidv7 } from '../../src/common/ids';
 import { DATABASE, type Database } from '../../src/database/db';
-import {
-  auditEvents,
-  devices,
-  externalIdentities,
-  syncEntities,
-  syncStores,
-} from '../../src/database/schema';
+import { auditEvents, devices, syncEntities, syncStores } from '../../src/database/schema';
+import { ExternalIdentityService } from '../../src/identity/external-identity.service';
 import { NEXUS_PROVIDER } from '../../src/oauth/oauth.service';
 import { createSyncApp } from '../../src/sync/sync.module';
-import { PortalClient, startApp, uniqueEmail, type TestApp } from '../support/app';
+import { startApp, uniqueEmail, type TestApp } from '../support/app';
 
 const SECRET = randomBytes(32).toString('base64url');
-const PASSWORD = 'correct horse battery staple';
 
 let t: TestApp;
 let sync: NestFastifyApplication;
@@ -43,22 +37,17 @@ afterAll(async () => {
   await t.close();
 });
 
-/** A Nexus One account linked to a Danaco Nexus `sub`, optionally with Sync data and devices. */
+/** A Nexus One account created by Nexus sign-in (ADR-0041), optionally with Sync data and devices. */
 async function nexusAccount(withData: boolean) {
-  const email = uniqueEmail('nexus-sync');
-  const client = new PortalClient(t.app);
-  await client.request('POST', '/v1/auth/register', {
-    email,
-    password: PASSWORD,
-    displayName: 'Nexus User',
-  });
-  await client.request('POST', '/v1/auth/verify-email', { token: t.mailbox.token(email) });
-  const login = await client.request('POST', '/v1/auth/login', { email, password: PASSWORD });
-  const accountId = login.json.accountId as string;
   const sub = randomUUID();
-  await db
-    .insert(externalIdentities)
-    .values({ id: uuidv7(), accountId, provider: NEXUS_PROVIDER, subject: sub, email });
+  const email = uniqueEmail('nexus-sync');
+  const { id: accountId } = await t.app
+    .get(ExternalIdentityService)
+    .resolveOwnerAccount(
+      NEXUS_PROVIDER,
+      { subject: sub, email, emailVerified: true, name: 'Nexus User' },
+      { ip: '10.0.0.1', userAgent: 'NexusOne/154' },
+    );
   if (withData) {
     await db.insert(syncStores).values({
       accountId,
