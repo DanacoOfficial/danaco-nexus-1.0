@@ -1,0 +1,50 @@
+---
+// Lista pozycji jednego rodzaju treści portalu (blog, wiedza, dokumentacja) w kolejności spisu z aplikacji.
+import Uklad from "../layouts/Uklad.astro";
+import KartaWpisu from "./KartaWpisu.astro";
+import NaglowekStrony from "./NaglowekStrony.astro";
+import { RODZAJE, pozycje } from "../lib/tresci.js";
+import { okruszki, pelny } from "../lib/seo.js";
+
+interface Props {
+  rodzaj: "blog" | "wiedza" | "dokumentacja";
+}
+const { rodzaj } = Astro.props;
+const opisRodzaju = RODZAJE[rodzaj];
+const lista = pozycje(rodzaj);
+const PORTAL = ["dokumentacja", "wiedza", "blog"] as const;
+const daneLd = [
+  {
+    "@type": rodzaj === "blog" ? "Blog" : "CollectionPage",
+    name: `${opisRodzaju.nazwa} — Danaco Nexus`,
+    url: pelny(opisRodzaju.sciezka),
+    inLanguage: "pl-PL",
+    hasPart: lista.map((p) => ({ "@type": rodzaj === "blog" ? "BlogPosting" : "Article", headline: p.tytul, url: pelny(p.sciezka) })),
+  },
+  okruszki([{ nazwa: "Danaco Nexus", sciezka: "/" }, { nazwa: opisRodzaju.nazwa, sciezka: opisRodzaju.sciezka }]),
+];
+---
+<Uklad tytul={opisRodzaju.nazwa} opis={opisRodzaju.opis} sciezka={opisRodzaju.sciezka} daneLd={daneLd} sekcja={rodzaj}>
+  <NaglowekStrony
+    okruszki={[{ nazwa: "Strona główna", sciezka: "/" }, { nazwa: opisRodzaju.nazwa, sciezka: opisRodzaju.sciezka }]}
+    nadtytul="Portal"
+    tytul={opisRodzaju.nazwa}
+    wstep={opisRodzaju.opis}
+  >
+    <nav class="rodzaje-portalu" aria-label="Portal">
+      {PORTAL.map((r) => <a href={RODZAJE[r].sciezka} aria-current={r === rodzaj ? "page" : undefined}>{RODZAJE[r].nazwa}</a>)}
+      {rodzaj === "blog" && <a href="/portal/atom.xml">Kanał Atom</a>}
+    </nav>
+  </NaglowekStrony>
+  <section class="sekcja sekcja--ciasna" aria-label={`Lista: ${opisRodzaju.nazwa}`}>
+    <div class="kontener">
+      {lista.length === 0 ? (
+        <p class="brak-tresci">Nic tu jeszcze nie opublikowaliśmy. Zajrzyj wkrótce.</p>
+      ) : (
+        <div class="lista-wpisow">
+          {lista.map((p, i) => <KartaWpisu pozycja={p} numer={rodzaj === "dokumentacja" ? i + 1 : undefined} />)}
+        </div>
+      )}
+    </div>
+  </section>
+</Uklad>

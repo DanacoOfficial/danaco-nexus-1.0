@@ -1,0 +1,57 @@
+---
+// Dokument prawny (polityka prywatności, regulamin, pliki cookie) z src/dane/tresc-prawna.json.
+// Treść jest przeniesiona z aplikacji bez zmian (narzedzia/przenies-tresc-prawna.mjs); rozdziały
+// zachowują kotwice z aplikacji (#administrator, #plany…), więc stare odsyłacze do rozdziałów działają.
+import Uklad from "../layouts/Uklad.astro";
+import NaglowekStrony from "./NaglowekStrony.astro";
+import tresc from "../dane/tresc-prawna.json";
+import { renderuj } from "../lib/markdown.js";
+import { okruszki } from "../lib/seo.js";
+
+interface Props {
+  klucz: "prywatnosc" | "regulamin" | "cookies";
+}
+const { klucz } = Astro.props;
+const dokument = tresc.dokumenty[klucz];
+const sciezka = `/${klucz}`;
+const zajete = new Set(dokument.sekcje.map((s) => s.id));
+const rozdzialy = dokument.sekcje.map((s) => ({ ...s, html: renderuj(s.tresc, zajete).html }));
+const INNE = [
+  { klucz: "prywatnosc", nazwa: "Polityka prywatności" },
+  { klucz: "regulamin", nazwa: "Regulamin" },
+  { klucz: "cookies", nazwa: "Pliki cookie" },
+].filter((d) => d.klucz !== klucz);
+const daneLd = [okruszki([{ nazwa: "Danaco Nexus", sciezka: "/" }, { nazwa: dokument.tytul, sciezka }])];
+---
+<Uklad tytul={dokument.tytul} opis={dokument.opis} sciezka={sciezka} daneLd={daneLd}>
+  <NaglowekStrony
+    okruszki={[{ nazwa: "Strona główna", sciezka: "/" }, { nazwa: dokument.tytul, sciezka }]}
+    nadtytul="Dokumenty"
+    tytul={dokument.tytul}
+    wstep={dokument.opis}
+  >
+    <p class="dokument__meta"><span>Wersja {dokument.wersja}</span><span>Obowiązuje od {dokument.obowiazujeOd}</span><span>{tresc.administrator.nazwa}</span></p>
+  </NaglowekStrony>
+  <div class="sekcja sekcja--ciasna">
+    <div class="kontener z-bokiem">
+      <nav class="bok" aria-label="Spis treści">
+        <h2>Spis treści</h2>
+        <ol>
+          {rozdzialy.map((r) => <li><a href={`#${r.id}`}>{r.tytul}</a></li>)}
+        </ol>
+      </nav>
+      <article class="proza proza--rozdzialy">
+        {rozdzialy.map((r) => (
+          <Fragment>
+            <h2 id={r.id}>{r.tytul}</h2>
+            <Fragment set:html={r.html} />
+          </Fragment>
+        ))}
+        <nav class="dokument__inne" aria-label="Inne dokumenty">
+          {INNE.map((d) => <a class="odsylacz-strzalka" href={`/${d.klucz}`}>{d.nazwa} <svg class="ik" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>)}
+          <a class="odsylacz-strzalka" href="/kontakt">Pytanie o dokument? Napisz <svg class="ik" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
+        </nav>
+      </article>
+    </div>
+  </div>
+</Uklad>

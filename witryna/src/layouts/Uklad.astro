@@ -1,0 +1,107 @@
+---
+// Układ każdej strony: nagłówek dokumentu (SEO, Open Graph, dane strukturalne), zestaw ikon,
+// nawigacja i stopka. Style i skrypt wspólny dołącza Astro (pliki z odciskiem w /_astro/).
+import "../style/tokens.css";
+import "../style/strona.css";
+import "../style/witryna.css";
+import Gradienty from "../components/Gradienty.astro";
+import Ikony from "../components/Ikony.astro";
+import Nawigacja from "../components/Nawigacja.astro";
+import Stopka from "../components/Stopka.astro";
+import witryna from "../dane/witryna.json";
+import { adresObrazu, graf, pelny } from "../lib/seo.js";
+
+interface Props {
+  /** Tytuł strony; w <title> dostaje dopisek „— Danaco Nexus”, chyba że podano tytulPelny. */
+  tytul: string;
+  tytulPelny?: string;
+  opis: string;
+  /** Ścieżka kanoniczna bez ukośnika na końcu, np. /cennik. */
+  sciezka: string;
+  kanoniczny?: string;
+  obrazOg?: string;
+  /** Opis obrazu podglądu; bez niego obraz strony dostaje opis z tytułu (jak portal aplikacji). */
+  obrazOgOpis?: string;
+  typOg?: "website" | "article";
+  /** Elementy grafu JSON-LD strony (organizacja i serwis dochodzą same). */
+  daneLd?: Record<string, unknown>[];
+  noindex?: boolean;
+  /** Ekran ładowania marki (strony z łukiem hero). */
+  ladowanie?: boolean;
+  /** Pozycja nawigacji do podświetlenia. */
+  sekcja?: string;
+  opublikowano?: string;
+  zmieniono?: string;
+}
+
+const { tytul, tytulPelny, opis, sciezka, kanoniczny, obrazOg, obrazOgOpis, typOg = "website", daneLd = [], noindex = false, ladowanie = false, sekcja = "", opublikowano, zmieniono } = Astro.props;
+// Tytuł z metadanych treści ma już nazwę marki (seo_tytul „… — Danaco Nexus”): bez drugiego dopisku.
+const tytulDokumentu = tytulPelny ?? (tytul.includes(witryna.nazwa) ? tytul : `${tytul} — ${witryna.nazwa}`);
+const adresKanoniczny = kanoniczny || pelny(sciezka);
+const obraz = adresObrazu(obrazOg ?? witryna.obrazOg.adres);
+// Wymiary są znane tylko dla obrazu domyślnego; obrazu wpisu serwis podglądu sam je odczyta.
+const obrazOpis = obrazOg ? (obrazOgOpis ?? tytul) : witryna.obrazOg.opis;
+const ld = JSON.stringify(graf(daneLd)).replace(/</g, "\\u003c");
+---
+<!doctype html>
+<html lang="pl" class="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{tytulDokumentu}</title>
+<meta name="description" content={opis}>
+{/* Strona z „noindex” (np. strona błędu) nie deklaruje adresu kanonicznego — to byłby sprzeczny sygnał. */}
+{!noindex && <link rel="canonical" href={adresKanoniczny}>}
+{noindex && <meta name="robots" content="noindex, follow">}
+<meta property="og:type" content={typOg}>
+<meta property="og:locale" content="pl_PL">
+<meta property="og:site_name" content={witryna.nazwa}>
+<meta property="og:title" content={tytulDokumentu}>
+<meta property="og:description" content={opis}>
+<meta property="og:url" content={adresKanoniczny}>
+<meta property="og:image" content={obraz}>
+{!obrazOg && <meta property="og:image:width" content={String(witryna.obrazOg.szerokosc)}>}
+{!obrazOg && <meta property="og:image:height" content={String(witryna.obrazOg.wysokosc)}>}
+<meta property="og:image:alt" content={obrazOpis}>
+{opublikowano && <meta property="article:published_time" content={opublikowano}>}
+{zmieniono && <meta property="article:modified_time" content={zmieniono}>}
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0D0F17" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#F9FAFE" media="(prefers-color-scheme: light)">
+<meta name="format-detection" content="telephone=no">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="alternate" type="application/atom+xml" title="Danaco Nexus — blog" href="/portal/atom.xml">
+<link rel="preload" href="/kroje/figtree.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/kroje/inter.woff2" as="font" type="font/woff2" crossorigin>
+{ladowanie && <link rel="stylesheet" href="/ladowanie/ladowanie.css">}
+<script is:inline>
+  (function () {
+    var d = document.documentElement, q = location.search;
+    // Motyw zapisany przez aplikację albo witrynę (klucz nexus-theme: dark, light, system — polityka cookies, rozdz. 3).
+    try {
+      var m = localStorage.getItem('nexus-theme');
+      if (m === 'light' || (m === 'system' && matchMedia('(prefers-color-scheme: light)').matches)) d.classList.remove('dark');
+    } catch (e) {}
+    if (q.indexOf('jasny') > -1) d.classList.remove('dark');
+    if (q.indexOf('nagranie') > -1) d.dataset.nagranie = '';
+    if (q.indexOf('kadry') > -1) d.dataset.kadry = '';
+    d.classList.add('js');
+  })();
+</script>
+<script type="application/ld+json" set:html={ld} />
+</head>
+<body>
+{ladowanie && <script is:inline src="/ladowanie/ladowanie.js"></script>}
+<Ikony />
+<Gradienty />
+<a class="pomin" href="#tresc">Przejdź do treści</a>
+<Nawigacja sekcja={sekcja} />
+<main id="tresc">
+  <slot />
+</main>
+<Stopka />
+<script src="../skrypty/witryna.js"></script>
+</body>
+</html>
