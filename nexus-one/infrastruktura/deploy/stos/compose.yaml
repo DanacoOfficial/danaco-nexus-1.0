@@ -71,9 +71,16 @@ services:
   account-sync:
     image: nexus-account-api:nexus-one2
     command: ['node', 'dist/sync-main.js']
+    # Danaco Nexus sends this secret when it asks Sync to delete the data of a deleted account;
+    # the file is Nexus's copy for Sync (root:nexus-one-sync 0640, rotated by sekret-sync.sh).
+    group_add:
+      - '${SYNC_SEKRET_GID:?}'
+    volumes:
+      - ${SYNC_SEKRET_PLIK:?}:/run/secrets/nexus-one-sync-sekret:ro
     environment:
       <<: *account-env
       SYNC_PORT: '8081'
+      NEXUS_ONE_SYNC_SEKRET_FILE: /run/secrets/nexus-one-sync-sekret
     depends_on:
       account-api: { condition: service_started }
     ports:
