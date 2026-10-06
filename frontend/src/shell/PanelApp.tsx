@@ -6,6 +6,7 @@ import { api, ApiError, setDeviceToken, type AssistantTurn, type FileInfo } from
 import { Composer } from "../components/Composer";
 import { CheckIcon, CloseIcon, Logo, MonitorIcon, PlusIcon } from "../components/icons";
 import { OknoPodgladu } from "../components/OknoPodgladu";
+import { BrakKredytow } from "../platnosci/BrakKredytow";
 import { buttonClass } from "../modules/_biuro/ui";
 import { Button, Select } from "../ui";
 import { ObszarOgloszen } from "../ui/ObszarOgloszen";
@@ -225,10 +226,22 @@ export function PanelApp() {
       </div>
 
       <div className="safe-bottom px-2.5">
-        {chat.error && (
-          <div role="alert" onClick={() => chat.setError("")} className="mb-2 cursor-pointer rounded-xl border border-danger/40 bg-danger-soft px-3 py-2 text-sm text-danger">
-            {chat.error}
+        {chat.brakKredytow ? (
+          <div className="mb-2">
+            <BrakKredytow
+              komunikat={chat.error}
+              onZamknij={() => {
+                chat.setBrakKredytow(false);
+                chat.setError("");
+              }}
+            />
           </div>
+        ) : (
+          chat.error && (
+            <div role="alert" onClick={() => chat.setError("")} className="mb-2 cursor-pointer rounded-xl border border-danger/40 bg-danger-soft px-3 py-2 text-sm text-danger">
+              {chat.error}
+            </div>
+          )
         )}
         {context && (
           <div className="mb-2 flex items-center gap-2 rounded-xl border border-line bg-raised/70 px-2.5 py-1.5 text-xs">

@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { BeforeAfter } from "../modules/_tworczy/BeforeAfter";
 import { requestJson, waitForJob, type JobState } from "../modules/_tworczy/http";
@@ -16,6 +16,7 @@ import {
   type StudioOptions,
 } from "../modules/_tworczy/logic";
 import { MODULES } from "../modules/registry";
+import { ErrorBanner } from "../modules/_tworczy/ui";
 
 describe("adresy stron", () => {
   it("tworzy adres z polskiego tytułu zgodny z walidacją serwera", () => {
@@ -121,5 +122,39 @@ describe("komponenty", () => {
     const ids = MODULES.map((item) => item.id);
     for (const id of ["strony", "obrazy", "tlumacz", "studio"]) expect(ids).toContain(id);
     expect(ids).not.toContain("_tworczy");
+  });
+});
+
+describe("odmowa z braku środków w module", () => {
+  afterEach(() => {
+    cleanup();
+    vi.unstubAllGlobals();
+  });
+
+  async function odmowa(komunikat: string, naglowki: Record<string, string>): Promise<string> {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => new Response(JSON.stringify({ detail: komunikat }), { status: 402, headers: naglowki })),
+    );
+    const blad = await requestJson("POST", "/api/tlumacz/zadania", {}).catch((wyjatek: Error) => wyjatek);
+    return (blad as Error).message;
+  }
+
+  it("baner błędu modułu proponuje dokupienie dostępu i zmianę planu", async () => {
+    const tekst = await odmowa("Środki na koncie nie wystarczą na to zadanie. Dokup dostęp albo przejdź na wyższy plan.", {
+      "content-type": "application/json",
+      "X-Nexus-Odmowa": "brak-srodkow",
+    });
+    render(<ErrorBanner text={tekst} onClose={vi.fn()} />);
+    expect(screen.getByRole("alert").textContent).toMatch(/nie wystarczą na to zadanie/);
+    expect(screen.getByRole("button", { name: "Dokup dostęp" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Zmień plan" })).toBeTruthy();
+  });
+
+  it("odmowa 402 z limitu planu zostaje zwykłym błędem", async () => {
+    const tekst = await odmowa("Publikacja wymaga wyższego planu.", { "content-type": "application/json" });
+    render(<ErrorBanner text={tekst} onClose={vi.fn()} />);
+    expect(screen.getByRole("alert").textContent).toBe("Publikacja wymaga wyższego planu.");
+    expect(screen.queryByRole("button", { name: "Dokup dostęp" })).toBeNull();
   });
 });

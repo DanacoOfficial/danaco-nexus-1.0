@@ -181,9 +181,21 @@ def test_zuzyte_konto_nie_przyjmuje_zlecenia(baza: Database) -> None:
         # a użytkownik nigdy nie widzi jej liczby, więc nie ma jej po czym rozpoznać.
         tresc = str(blad.value).lower()
         assert "kredyt" not in tresc
-        assert "dostęp" in tresc and "przedłuż" in tresc
+        assert "wyczerpały" in tresc
+        assert "dokup dostęp" in tresc and "wyższy plan" in tresc
 
     asyncio.run(przebieg())
+
+
+def test_saldo_mniejsze_od_kosztu_nie_jest_wyczerpaniem() -> None:
+    """Konto z kilkoma kredytami i droższym zadaniem słyszy „nie wystarczą”, nie „wyczerpały się”."""
+    za_malo = str(kredyty.BrakKredytow(3, 6))
+    assert za_malo == kredyty.KOMUNIKAT_ZA_MALO
+    assert "wyczerpa" not in za_malo
+    assert "dokup dostęp" in za_malo.lower() and "wyższy plan" in za_malo
+    # Saldo poniżej progu zlecenia to wyczerpanie, nawet gdy znany jest koszt zadania.
+    assert str(kredyty.BrakKredytow(0, 6)) == kredyty.KOMUNIKAT_WYCZERPANY
+    assert str(kredyty.BrakKredytow(0)) == kredyty.KOMUNIKAT_WYCZERPANY
 
 
 def test_przydzial_z_planu_uzywa_katalogu(baza: Database) -> None:

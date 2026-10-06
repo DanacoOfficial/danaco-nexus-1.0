@@ -504,7 +504,7 @@ async def send_message(
     except kredyty.BrakKredytow as blad:
         if getattr(request.state, "token_oidc", None) is not None:
             raise brak_kredytow(request, str(blad)) from blad
-        raise HTTPException(blad.status, str(blad)) from blad
+        raise HTTPException(blad.status, str(blad), headers=kredyty.NAGLOWEK_BRAKU_SRODKOW) from blad
     async with database.session() as session:
         records = (
             (

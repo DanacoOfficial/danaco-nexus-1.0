@@ -2,6 +2,7 @@
 
 import { daneWejscia } from "./lejek/wejscie";
 import { BRAK_POLACZENIA, czyBladSieci, komunikatHttp, zglosSiec } from "./bledy";
+import { odpowiedzBrakuSrodkow, oznaczBrakSrodkow } from "./platnosci/brakSrodkow";
 import { fetchEventStream } from "./shell/sse";
 
 export interface FileInfo {
@@ -151,6 +152,13 @@ export async function szczegolBledu(response: Response): Promise<string | null> 
   return null;
 }
 
+/** Wyjątek dla odpowiedzi HTTP z błędem; odmowę z braku środków zapamiętuje dla banera błędu. */
+export async function bladOdpowiedzi(response: Response): Promise<ApiError> {
+  const blad = new ApiError(response.status, komunikatHttp(response.status, await szczegolBledu(response)));
+  if (odpowiedzBrakuSrodkow(response)) oznaczBrakSrodkow(blad.message);
+  return blad;
+}
+
 const APP_HEADER = { "X-Nexus-Request": "1" };
 
 // Tryb klucza urządzenia (panel osadzony w rozszerzeniu, Nexus Desktop, Android): zamiast
@@ -194,7 +202,7 @@ async function request<T>(method: string, url: string, body?: unknown): Promise<
   }
   zglosSiec(true);
   if (!response.ok) {
-    throw new ApiError(response.status, komunikatHttp(response.status, await szczegolBledu(response)));
+    throw await bladOdpowiedzi(response);
   }
   return (await response.json()) as T;
 }

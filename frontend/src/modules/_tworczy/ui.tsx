@@ -3,6 +3,8 @@
 import { useRef, useState, type ReactNode } from "react";
 import { uploadFile, type FileInfo } from "../../api";
 import { CloseIcon } from "../../components/icons";
+import { BrakKredytow } from "../../platnosci/BrakKredytow";
+import { czyBrakSrodkow } from "../../platnosci/brakSrodkow";
 import { buttonClass } from "../_biuro/ui";
 import { UploadIcon } from "./icons";
 
@@ -73,6 +75,7 @@ export function Segmented<T extends string>({
 
 export function ErrorBanner({ text, onClose }: { text: string; onClose: () => void }) {
   if (!text) return null;
+  if (czyBrakSrodkow(text)) return <BrakKredytow komunikat={text} onZamknij={onClose} />;
   return (
     <div role="alert" className="flex items-start gap-2 rounded-xl border border-danger/40 bg-danger-soft px-3.5 py-2.5 text-sm text-danger">
       <span className="flex-1">{text}</span>

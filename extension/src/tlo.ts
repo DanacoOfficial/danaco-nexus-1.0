@@ -3,7 +3,7 @@
 // Każde API spoza podstawy jest sprawdzane przed użyciem – w przeglądarkach z niepełnym
 // API rozszerzeń (Danaco Lynx) panel działa wtedy z przycisku i skrótu na stronie.
 
-import type { AkcjaMenu, DoTla, Mozliwosci, TloDoTresci, WynikSzybkiejAkcji } from "./wspolne/komunikaty";
+import type { AdresyPlanu, AkcjaMenu, DoTla, Mozliwosci, TloDoTresci, WynikSzybkiejAkcji } from "./wspolne/komunikaty";
 import { wczytaj } from "./wspolne/ustawienia";
 import { przeladujSkrypt } from "./wspolne/zakres";
 
@@ -70,6 +70,10 @@ try {
   // brak zdarzeń uprawnień
 }
 
+function adresyPlanu(serwer: string): AdresyPlanu {
+  return { dostep: `${serwer}/m/platnosci?widok=subskrypcja`, plany: `${serwer}/m/platnosci?widok=plany` };
+}
+
 /** Wykonuje szybką akcję przybornika na serwerze Nexusa.
  *
  * Bez klucza urządzenia nie ma czym się uwierzytelnić — wtedy zamiast błędu HTTP
@@ -98,7 +102,10 @@ async function szybkaAkcja(
   }
   if (!odpowiedz.ok) {
     const tresc = (await odpowiedz.json().catch(() => null)) as { detail?: string } | null;
-    return { blad: tresc?.detail || `Nexus odmówił (${odpowiedz.status}).` };
+    const blad = tresc?.detail || `Nexus odmówił (${odpowiedz.status}).`;
+    // Jedyna odmowa 402 tej trasy to brak środków na akcję.
+    if (odpowiedz.status === 402) return { blad, plan: adresyPlanu(ustawienia.serwer) };
+    return { blad };
   }
   const dane = (await odpowiedz.json()) as { wynik?: string };
   return dane.wynik ? { wynik: dane.wynik } : { blad: "Nexus nie zwrócił treści." };

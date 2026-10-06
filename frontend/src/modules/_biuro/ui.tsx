@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { CloseIcon } from "../../components/icons";
+import { BrakKredytow } from "../../platnosci/BrakKredytow";
+import { czyBrakSrodkow } from "../../platnosci/brakSrodkow";
 import { Button, Input } from "../../ui";
 import { useOknoModalne } from "../../ui/useOknoModalne";
 
@@ -88,6 +90,7 @@ export function Field({ label, children, hint }: { label: string; children: Reac
 
 export function ErrorBanner({ message, onClose }: { message: string; onClose?: () => void }) {
   if (!message) return null;
+  if (czyBrakSrodkow(message)) return <BrakKredytow komunikat={message} onZamknij={onClose} />;
   return (
     <div
       role="alert"

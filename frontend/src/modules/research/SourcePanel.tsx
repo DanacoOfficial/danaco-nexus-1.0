@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { CheckIcon, CloseIcon } from "../../components/icons";
+import { BrakKredytow } from "../../platnosci/BrakKredytow";
+import { czyBrakSrodkow } from "../../platnosci/brakSrodkow";
 import { Button, Select } from "../../ui";
 import { errorText, nazwaKolekcji, researchApi, type Collection, type PagePreview } from "./api";
 import { hostname, type Citation } from "./citations";
@@ -136,10 +138,16 @@ export function SourcePanel({ citation, collections, defaultCollection, onClose,
             </div>
           </div>
         )}
-        {error && (
-          <div role="alert" className="mt-4 rounded-xl border border-danger/40 bg-danger-soft px-3 py-2 text-sm text-danger">
-            {error}
+        {error && czyBrakSrodkow(error) ? (
+          <div className="mt-4">
+            <BrakKredytow komunikat={error} onZamknij={() => setError("")} />
           </div>
+        ) : (
+          error && (
+            <div role="alert" className="mt-4 rounded-xl border border-danger/40 bg-danger-soft px-3 py-2 text-sm text-danger">
+              {error}
+            </div>
+          )
         )}
         {preview && (
           <article className="mt-5 border-t border-line pt-4">

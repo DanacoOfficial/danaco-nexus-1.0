@@ -11,6 +11,7 @@
 // Całość mieszka w zamkniętym Shadow DOM: style strony nie wpływają na przybornik,
 // a skrypty strony nie sięgną do jego elementów ani do treści odpowiedzi.
 
+import type { WynikSzybkiejAkcji } from "../wspolne/komunikaty";
 import type { SkrotPrzybornika, Ustawienia } from "../wspolne/ustawienia";
 
 /** Najkrótsze zaznaczenie, przy którym przybornik ma sens (poniżej to zwykle klik). */
@@ -56,12 +57,9 @@ interface Polozenie {
   y: number;
 }
 
-/** Wynik akcji zwrócony przez serwer albo powód, dla którego go nie ma. */
-type Odpowiedz = { wynik: string } | { blad: string };
-
 export interface PrzybornikOpcje {
   /** Wysyła akcję do tła rozszerzenia (ono zna klucz urządzenia, skrypt treści nie). */
-  wykonaj: (polecenie: string, tekst: string) => Promise<Odpowiedz>;
+  wykonaj: (polecenie: string, tekst: string) => Promise<WynikSzybkiejAkcji>;
 }
 
 export class Przybornik {
@@ -70,6 +68,8 @@ export class Przybornik {
   private readonly baner: HTMLDivElement;
   private readonly tresc: HTMLDivElement;
   private readonly kopiuj: HTMLButtonElement;
+  private readonly dokup: HTMLButtonElement;
+  private readonly zmienPlan: HTMLButtonElement;
   private skroty: SkrotPrzybornika[] = [];
   private wlaczony = true;
   private zaznaczenie = "";
@@ -98,14 +98,28 @@ export class Przybornik {
     this.kopiuj.className = "glowny";
     this.kopiuj.textContent = "Kopiuj";
     this.kopiuj.addEventListener("click", () => void this.skopiuj());
+    this.dokup = this.przyciskPlanu("Dokup dostęp", "glowny");
+    this.zmienPlan = this.przyciskPlanu("Zmień plan", "");
     const zamknij = document.createElement("button");
     zamknij.textContent = "Zamknij";
     zamknij.addEventListener("click", () => this.schowaj());
-    stopka.append(this.kopiuj, zamknij);
+    stopka.append(this.dokup, this.zmienPlan, this.kopiuj, zamknij);
     this.baner.append(this.tresc, stopka);
 
     this.cien.append(styl, this.pasek, this.baner);
     this.nasluchuj();
+  }
+
+  private przyciskPlanu(etykieta: string, klasa: string): HTMLButtonElement {
+    const przycisk = document.createElement("button");
+    przycisk.textContent = etykieta;
+    przycisk.className = klasa;
+    przycisk.hidden = true;
+    przycisk.addEventListener("click", () => {
+      if (przycisk.dataset.adres) window.open(przycisk.dataset.adres, "_blank", "noopener");
+      this.schowaj();
+    });
+    return przycisk;
   }
 
   /** Przyjmuje bieżące ustawienia; pusty zestaw skrótów wyłącza przybornik. */
@@ -183,6 +197,12 @@ export class Przybornik {
     const odpowiedz = await this.opcje.wykonaj(skrot.polecenie, this.zaznaczenie);
     if ("blad" in odpowiedz) {
       this.pokazBaner(odpowiedz.blad, srodek, "blad");
+      // Odmowa z braku środków: obok powodu przejście do dokupienia dostępu i zmiany planu.
+      if (odpowiedz.plan) {
+        this.dokup.dataset.adres = odpowiedz.plan.dostep;
+        this.zmienPlan.dataset.adres = odpowiedz.plan.plany;
+        this.dokup.hidden = this.zmienPlan.hidden = false;
+      }
       return;
     }
     this.ostatniWynik = odpowiedz.wynik;
@@ -193,6 +213,7 @@ export class Przybornik {
     this.tresc.textContent = tekst;
     this.tresc.className = `tresc ${klasa}`.trim();
     this.kopiuj.hidden = klasa !== "";
+    this.dokup.hidden = this.zmienPlan.hidden = true;
     this.baner.hidden = false;
     this.ustawPolozenie(this.baner, srodek);
   }

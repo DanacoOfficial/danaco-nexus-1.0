@@ -241,8 +241,14 @@ async def start_tool_job(
         try:
             await kredyty.sprawdz_przed_zleceniem(database, konto)
         except kredyty.BrakKredytow as brak:
-            raise HTTPException(status.HTTP_402_PAYMENT_REQUIRED, str(brak)) from brak
+            raise HTTPException(
+                status.HTTP_402_PAYMENT_REQUIRED, str(brak), headers=kredyty.NAGLOWEK_BRAKU_SRODKOW
+            ) from brak
         saldo = (await kredyty.stan(database, konto)).saldo
         if saldo < koszt + rejestr.koszt_w_toku(konto):
-            raise HTTPException(status.HTTP_402_PAYMENT_REQUIRED, str(kredyty.BrakKredytow(saldo)))
+            raise HTTPException(
+                status.HTTP_402_PAYMENT_REQUIRED,
+                str(kredyty.BrakKredytow(saldo, koszt)),
+                headers=kredyty.NAGLOWEK_BRAKU_SRODKOW,
+            )
         return rejestr.start(tool_name, work, wlasciciel, konto=konto, koszt=koszt)

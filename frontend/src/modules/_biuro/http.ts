@@ -1,7 +1,7 @@
 // Wspólny klient HTTP modułów Cloud, Poczta i Kalendarz (sesja przeglądarki + nagłówek CSRF).
 
-import { ApiError, bladPolaczenia, szczegolBledu } from "../../api";
-import { komunikatDlaKlienta, komunikatHttp, zglosSiec } from "../../bledy";
+import { ApiError, bladOdpowiedzi, bladPolaczenia } from "../../api";
+import { komunikatDlaKlienta, zglosSiec } from "../../bledy";
 
 const APP_HEADER = { "X-Nexus-Request": "1" };
 
@@ -20,7 +20,7 @@ export async function call<T>(method: string, url: string, body?: unknown, signa
     throw bladPolaczenia(blad);
   }
   zglosSiec(true);
-  if (!response.ok) throw new ApiError(response.status, komunikatHttp(response.status, await szczegolBledu(response)));
+  if (!response.ok) throw await bladOdpowiedzi(response);
   return (await response.json()) as T;
 }
 

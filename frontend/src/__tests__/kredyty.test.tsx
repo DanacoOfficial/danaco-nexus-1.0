@@ -82,7 +82,7 @@ describe("odmowa z braku kredytów w rozmowie", () => {
       "fetch",
       vi.fn(async (adres: string) =>
         String(adres).endsWith("/messages")
-          ? new Response(JSON.stringify({ detail: "Dostęp na tym koncie się wyczerpał." }), {
+          ? new Response(JSON.stringify({ detail: "Środki na tym koncie się wyczerpały. Dokup dostęp albo przejdź na wyższy plan, a zadania ruszą od razu." }), {
               status: 402,
               headers: { "content-type": "application/json" },
             })
@@ -96,6 +96,6 @@ describe("odmowa z braku kredytów w rozmowie", () => {
       await result.current.send("policz to", []);
     });
     await waitFor(() => expect(result.current.brakKredytow).toBe(true));
-    expect(result.current.error).toMatch(/się wyczerpał/);
+    expect(result.current.error).toMatch(/się wyczerpały/);
   });
 });

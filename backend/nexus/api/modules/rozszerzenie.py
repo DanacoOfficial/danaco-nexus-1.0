@@ -128,10 +128,16 @@ async def szybka_akcja(
         try:
             await ksiega.sprawdz_przed_zleceniem(database, konto)
         except ksiega.BrakKredytow as brak:
-            raise HTTPException(status.HTTP_402_PAYMENT_REQUIRED, str(brak)) from brak
+            raise HTTPException(
+                status.HTTP_402_PAYMENT_REQUIRED, str(brak), headers=ksiega.NAGLOWEK_BRAKU_SRODKOW
+            ) from brak
         saldo = (await ksiega.stan(database, konto)).saldo
         if saldo - w_toku.rezerwacje.get(konto, 0) < KOSZT_AKCJI:
-            raise HTTPException(status.HTTP_402_PAYMENT_REQUIRED, str(ksiega.BrakKredytow(saldo)))
+            raise HTTPException(
+                status.HTTP_402_PAYMENT_REQUIRED,
+                str(ksiega.BrakKredytow(saldo, KOSZT_AKCJI)),
+                headers=ksiega.NAGLOWEK_BRAKU_SRODKOW,
+            )
         w_toku.zajmij(konto)
     try:
         return await _wykonaj(request, payload, konto)

@@ -1,7 +1,7 @@
 // Zapytania modułu Kod: projekty, pliki, git i rozmowy programistyczne.
 
-import { ApiError, bladPolaczenia, szczegolBledu } from "../../api";
-import { komunikatHttp, zglosSiec } from "../../bledy";
+import { bladOdpowiedzi, bladPolaczenia } from "../../api";
+import { zglosSiec } from "../../bledy";
 import { request } from "../agenci/api";
 
 export interface Project {
@@ -118,7 +118,7 @@ export const kodApi = {
       throw bladPolaczenia(blad);
     }
     zglosSiec(true);
-    if (!odpowiedz.ok) throw new ApiError(odpowiedz.status, komunikatHttp(odpowiedz.status, await szczegolBledu(odpowiedz)));
+    if (!odpowiedz.ok) throw await bladOdpowiedzi(odpowiedz);
     return (await odpowiedz.json()) as Array<{ sciezka: string; rozmiar: number }>;
   },
   conversations: (name: string) => request<CodeConversation[]>("GET", `${base(name)}/rozmowy`),
