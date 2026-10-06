@@ -2,7 +2,7 @@
 # OAuth/Gaia facade and token exchange of Nexus One Account, the Chromium Sync server and the
 # update server with the threat list. One stack per stage (przedsionek, produkcja): the stage's
 # public settings in ../<etap>.env, secrets in /etc/danaco/nexus-one2/<etap>.env (never in git),
-# data in /danaco/uslugi/nexus-one2/<etap>. Caddy of danaco-nexus routes
+# data in /danaco-projects/danaco-nexus-1.0/nexus-one/<etap>. Caddy of danaco-nexus routes
 # <host>/nexus-one2/{konto,sync,update}/* to the stage's ports (prefix stripped).
 # Run by nexus-one2-<etap>.service.
 x-account-env: &account-env
@@ -102,7 +102,7 @@ services:
     volumes:
       - /etc/danaco/nexus-one2/cup-2.pem:/keys/cup-2.pem:ro
       - ${DATA_DIR:?}/update:/data
-      - /danaco/nexus-one2/dist/repo:/repo:ro
+      - /danaco-projects/danaco-nexus-1.0/nexus-one/kod/dist/repo:/repo:ro
     ports:
       - '127.0.0.1:${PORT_UPDATE:?}:8080'
     restart: unless-stopped
