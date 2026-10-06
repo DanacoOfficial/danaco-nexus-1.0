@@ -1,0 +1,475 @@
+import { type Actor, authorize, authorizeGrant, type Operation, type Role } from '@nexus-mail/rbac';
+import { type AuditRecord, type AuditStore, type RoleAssignment, type RoleStore } from './stores.js';
+import type {
+  AccountsClient,
+  ControlPlaneClient,
+  Domain,
+  Mailbox,
+  MailingList,
+  OrganizationPolicy,
+  QuarantineListing,
+  ServiceState,
+  SharedMailbox,
+  SharedRights,
+  TraceEvent,
+  TraceQuery,
+  UserProfile,
+} from './upstream.js';
+import { UpstreamError } from './upstream.js';
+
+/** A refused portal operation; the controller turns it into an RFC 9457 problem. */
+export class PortalDenied extends Error {
+  constructor(readonly reason: string) {
+    super(`denied: ${reason}`);
+    this.name = 'PortalDenied';
+  }
+}
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+export interface OrganizationOverview {
+  domains: { total: number; verified: number } | null;
+  /** Users of the organization; `disabled` counts the locked ones. */
+  users: { total: number; disabled: number } | null;
+  policy: OrganizationPolicy | null;
+  retention: { retentionDays: number | null } | null;
+  /** Refused portal operations about the organization in the last 24 hours. */
+  deniedLast24h: number;
+  services: { controlPlane: ServiceState; accounts: ServiceState };
+}
+
+export class PortalNotFound extends Error {
+  constructor() {
+    super('not found');
+    this.name = 'PortalNotFound';
+  }
+}
+
+/**
+ * Operations of the administration portal (ADR-0025). Every method resolves the target organization
+ * from the target itself, decides with the role matrix, records the decision and only then calls the
+ * control plane or Nexus Accounts.
+ */
+export class PortalService {
+  constructor(
+    private readonly roles: RoleStore,
+    private readonly audit: AuditStore,
+    private readonly controlPlane: ControlPlaneClient,
+    private readonly accounts: AccountsClient,
+  ) {}
+
+  private async guard(
+    subject: string,
+    operation: Operation,
+    organizationId: string | null,
+    target: string | null,
+  ): Promise<Actor> {
+    const actor = await this.roles.actorFor(subject, organizationId);
+    if (!actor) {
+      await this.audit.record({
+        actor: subject,
+        role: null,
+        operation,
+        organizationId,
+        target,
+        outcome: 'denied',
+        reason: 'no-role',
+      });
+      throw new PortalDenied('no-role');
+    }
+    const decision = authorize(actor, operation, organizationId);
+    if (!decision.allowed) {
+      await this.audit.record({
+        actor: subject,
+        role: actor.role,
+        operation,
+        organizationId,
+        target,
+        outcome: 'denied',
+        reason: decision.reason,
+      });
+      throw new PortalDenied(decision.reason);
+    }
+    await this.audit.record({
+      actor: subject,
+      role: actor.role,
+      operation,
+      organizationId,
+      target,
+      outcome: 'allowed',
+    });
+    return actor;
+  }
+
+  /** The caller's roles; a platform administrator of Nexus Accounts becomes platform owner first. */
+  async me(subject: string): Promise<RoleAssignment[]> {
+    const roles = await this.roles.rolesOf(subject);
+    if (roles.length > 0) return roles;
+    const profile = await this.accounts.user(subject);
+    if (!profile.roles.includes('admin')) return [];
+    await this.roles.bootstrapPlatformOwner(subject);
+    return this.roles.rolesOf(subject);
+  }
+
+  async admins(subject: string, organizationId: string): Promise<RoleAssignment[]> {
+    await this.guard(subject, 'users.read', organizationId, null);
+    return this.roles.members(organizationId);
+  }
+
+  async grant(subject: string, organizationId: string, target: string, role: Role): Promise<void> {
+    await this.changeRole(subject, organizationId, target, role, () =>
+      this.roles.grant({ subject: target, organizationId, role }, subject),
+    );
+  }
+
+  /** Removing a role is limited like granting it: nobody removes a role above their own. */
+  async revoke(subject: string, organizationId: string, target: string): Promise<void> {
+    const current = (await this.roles.members(organizationId)).find((entry) => entry.subject === target);
+    if (!current) throw new PortalNotFound();
+    await this.changeRole(subject, organizationId, target, current.role, async () => {
+      await this.roles.revoke(target, organizationId);
+    });
+  }
+
+  private async changeRole(
+    subject: string,
+    organizationId: string,
+    target: string,
+    role: Role,
+    apply: () => Promise<void>,
+  ): Promise<void> {
+    const actor = await this.roles.actorFor(subject, organizationId);
+    const decision = actor
+      ? authorizeGrant(actor, { subject: target, organizationId }, role)
+      : ({ allowed: false, reason: 'no-role' } as const);
+    await this.audit.record({
+      actor: subject,
+      role: actor?.role ?? null,
+      operation: 'admins.manage',
+      organizationId,
+      target,
+      outcome: decision.allowed ? 'allowed' : 'denied',
+      ...(decision.allowed ? {} : { reason: decision.reason }),
+    });
+    if (!decision.allowed) throw new PortalDenied(decision.reason);
+    await apply();
+  }
+
+  async auditLog(subject: string, organizationId: string, limit: number): Promise<AuditRecord[]> {
+    await this.guard(subject, 'audit.read', organizationId, null);
+    return this.audit.list(organizationId, limit);
+  }
+
+  async domains(subject: string, organizationId: string): Promise<Domain[]> {
+    await this.guard(subject, 'domains.read', organizationId, null);
+    return (await this.controlPlane.domains()).filter((domain) => domain.organizationId === organizationId);
+  }
+
+  async addDomain(subject: string, organizationId: string, name: string): Promise<Domain> {
+    await this.guard(subject, 'domains.write', organizationId, name);
+    // Organizations are mastered in Accounts; the control plane needs its replica before the domain.
+    const organization = (await this.accounts.organizations()).find((entry) => entry.id === organizationId);
+    if (!organization) throw new PortalNotFound();
+    await this.controlPlane.upsertOrganization(organization.id, organization.name);
+    return this.controlPlane.createDomain(name, organizationId);
+  }
+
+  async users(subject: string, organizationId: string, query: string): Promise<UserProfile[]> {
+    await this.guard(subject, 'users.read', organizationId, null);
+    return (await this.accounts.users(query, 100)).filter((user) => user.organizationId === organizationId);
+  }
+
+  /**
+   * Message trace for the organization: the control plane searches every domain, so only events whose
+   * sender or recipient is in one of the organization's domains are returned.
+   */
+  async trace(subject: string, organizationId: string, query: TraceQuery): Promise<TraceEvent[]> {
+    await this.guard(subject, 'trace.read', organizationId, query.address ?? query.messageId ?? null);
+    const owned = new Set(
+      (await this.controlPlane.domains())
+        .filter((domain) => domain.organizationId === organizationId)
+        .map((domain) => domain.name.toLowerCase()),
+    );
+    const inOrganization = (address: string | null) =>
+      address !== null && owned.has(address.slice(address.lastIndexOf('@') + 1).toLowerCase());
+    return (await this.controlPlane.trace(query))
+      .filter((event) => inOrganization(event.sender) || inOrganization(event.recipient))
+      .map(({ at, event, queueId, messageId, sender, recipient, remoteHost, status }) => ({
+        at,
+        event,
+        queueId,
+        messageId,
+        sender,
+        recipient,
+        remoteHost,
+        status,
+      }));
+  }
+
+  /** Groups of one of the organization's domains; the domain's owner decides, not the request path. */
+  async lists(subject: string, organizationId: string, domain: string): Promise<MailingList[]> {
+    await this.ownedDomain(subject, organizationId, domain, 'domains.read');
+    return this.controlPlane.lists(domain);
+  }
+
+  async createList(
+    subject: string,
+    organizationId: string,
+    domain: string,
+    localPart: string,
+    recipients: string[],
+  ): Promise<MailingList> {
+    await this.ownedDomain(subject, organizationId, domain, 'groups.write', `${localPart}@${domain}`);
+    return this.controlPlane.createList(domain, localPart, recipients);
+  }
+
+  async setListRecipients(
+    subject: string,
+    organizationId: string,
+    domain: string,
+    id: string,
+    recipients: string[],
+  ): Promise<MailingList> {
+    await this.ownedDomain(subject, organizationId, domain, 'groups.write', id);
+    return this.controlPlane.setListRecipients(domain, id, recipients);
+  }
+
+  async deleteList(subject: string, organizationId: string, domain: string, id: string): Promise<void> {
+    await this.ownedDomain(subject, organizationId, domain, 'groups.write', id);
+    await this.controlPlane.deleteList(domain, id);
+  }
+
+  private async ownedDomain(
+    subject: string,
+    organizationId: string,
+    domain: string,
+    operation: Operation,
+    target: string = domain,
+  ): Promise<void> {
+    const found = await this.controlPlane.domain(domain);
+    // A domain of another organization is reported as missing, like one that does not exist.
+    if (found.organizationId !== organizationId) throw new PortalNotFound();
+    await this.guard(subject, operation, organizationId, target);
+  }
+
+  /** Sign-in policy of the organization (Nexus Accounts). */
+  async policy(subject: string, organizationId: string): Promise<OrganizationPolicy> {
+    await this.guard(subject, 'policies.read', organizationId, null);
+    const organization = (await this.accounts.organizations()).find((entry) => entry.id === organizationId);
+    if (!organization) throw new PortalNotFound();
+    return { mfaRequired: organization.mfaRequired, passwordMinLength: organization.passwordMinLength };
+  }
+
+  async setPolicy(
+    subject: string,
+    organizationId: string,
+    policy: Partial<OrganizationPolicy>,
+  ): Promise<OrganizationPolicy> {
+    await this.guard(subject, 'policies.write', organizationId, JSON.stringify(policy));
+    const updated = await this.accounts.updatePolicy(organizationId, policy);
+    return { mfaRequired: updated.mfaRequired, passwordMinLength: updated.passwordMinLength };
+  }
+
+  /**
+   * Mail retention of the organization (control plane). An organization without a replica in the
+   * control plane has never had a domain or a retention period, so it keeps mail without a limit.
+   */
+  async retention(subject: string, organizationId: string): Promise<{ retentionDays: number | null }> {
+    await this.guard(subject, 'policies.read', organizationId, null);
+    return this.retentionOf(organizationId);
+  }
+
+  async setRetention(
+    subject: string,
+    organizationId: string,
+    retentionDays: number | null,
+  ): Promise<{ retentionDays: number | null }> {
+    await this.guard(subject, 'policies.write', organizationId, JSON.stringify({ retentionDays }));
+    const organization = (await this.accounts.organizations()).find((entry) => entry.id === organizationId);
+    if (!organization) throw new PortalNotFound();
+    await this.controlPlane.upsertOrganization(organization.id, organization.name);
+    return this.controlPlane.setRetention(organizationId, retentionDays);
+  }
+
+  /**
+   * Summary of the organization for the portal's first tab. A section whose service does not answer
+   * is `null`, so the summary still shows which service is down; the cause is not passed on.
+   */
+  async overview(subject: string, organizationId: string): Promise<OrganizationOverview> {
+    await this.guard(subject, 'monitoring.read', organizationId, null);
+    const orNull = <T>(promise: Promise<T>): Promise<T | null> => promise.catch(() => null);
+    const [domains, users, organizations, retention, deniedLast24h, controlPlane, accounts] =
+      await Promise.all([
+        orNull(this.controlPlane.domains()),
+        orNull(this.accounts.everyUser()),
+        orNull(this.accounts.organizations()),
+        orNull(this.retentionOf(organizationId)),
+        this.audit.countDenied(organizationId, new Date(Date.now() - DAY_MS)),
+        this.controlPlane.live(),
+        this.accounts.live(),
+      ]);
+    const owned = domains?.filter((domain) => domain.organizationId === organizationId);
+    const members = users?.filter((user) => user.organizationId === organizationId);
+    const organization = organizations?.find((entry) => entry.id === organizationId);
+    return {
+      domains: owned
+        ? { total: owned.length, verified: owned.filter((domain) => domain.verified).length }
+        : null,
+      users: members
+        ? { total: members.length, disabled: members.filter((user) => user.status === 'disabled').length }
+        : null,
+      policy: organization
+        ? { mfaRequired: organization.mfaRequired, passwordMinLength: organization.passwordMinLength }
+        : null,
+      retention,
+      deniedLast24h,
+      services: { controlPlane, accounts },
+    };
+  }
+
+  private async retentionOf(organizationId: string): Promise<{ retentionDays: number | null }> {
+    try {
+      return await this.controlPlane.retention(organizationId);
+    } catch (error) {
+      if (error instanceof UpstreamError && error.status === 404) return { retentionDays: null };
+      throw error;
+    }
+  }
+
+  /**
+   * Quarantined messages of the organization: headers only (ADR-0029). An organization unknown to
+   * the control plane has no mailboxes, so its quarantine is empty.
+   */
+  async quarantine(subject: string, organizationId: string, limit: number): Promise<QuarantineListing> {
+    await this.guard(subject, 'quarantine.read', organizationId, null);
+    try {
+      return await this.controlPlane.quarantine(organizationId, limit);
+    } catch (error) {
+      if (error instanceof UpstreamError && error.status === 404) return { messages: [], failed: 0 };
+      throw error;
+    }
+  }
+
+  async releaseQuarantined(
+    subject: string,
+    organizationId: string,
+    mailboxId: string,
+    emailId: string,
+  ): Promise<void> {
+    await this.guard(subject, 'quarantine.release', organizationId, `${mailboxId}/${emailId}`);
+    await this.controlPlane.releaseQuarantined(organizationId, mailboxId, emailId);
+  }
+
+  /** The control plane refuses deletion in a mailbox under legal hold (409). */
+  async deleteQuarantined(
+    subject: string,
+    organizationId: string,
+    mailboxId: string,
+    emailId: string,
+  ): Promise<void> {
+    await this.guard(subject, 'quarantine.write', organizationId, `${mailboxId}/${emailId}`);
+    await this.controlPlane.deleteQuarantined(organizationId, mailboxId, emailId);
+  }
+
+  /**
+   * Shared mailboxes of the organization (ADR-0030). An organization unknown to the control plane
+   * has no domains, so it has no shared mailboxes either.
+   */
+  async sharedMailboxes(subject: string, organizationId: string): Promise<SharedMailbox[]> {
+    await this.guard(subject, 'mailboxes.read', organizationId, null);
+    try {
+      return await this.controlPlane.sharedMailboxes(organizationId);
+    } catch (error) {
+      if (error instanceof UpstreamError && error.status === 404) return [];
+      throw error;
+    }
+  }
+
+  /** The control plane accepts only a verified domain of the same organization. */
+  async createSharedMailbox(
+    subject: string,
+    organizationId: string,
+    input: { localPart: string; domain: string; displayName?: string },
+  ): Promise<SharedMailbox> {
+    await this.guard(subject, 'shared.write', organizationId, `${input.localPart}@${input.domain}`);
+    const organization = (await this.accounts.organizations()).find((entry) => entry.id === organizationId);
+    if (!organization) throw new PortalNotFound();
+    await this.controlPlane.upsertOrganization(organization.id, organization.name);
+    return this.controlPlane.createSharedMailbox(organizationId, input);
+  }
+
+  /** The member must be a user mailbox in the organization's domains; the control plane checks it. */
+  async grantSharedMailbox(
+    subject: string,
+    organizationId: string,
+    mailboxId: string,
+    address: string,
+    rights: SharedRights,
+  ): Promise<SharedMailbox> {
+    await this.guard(subject, 'shared.write', organizationId, `${mailboxId}:${address}:${rights}`);
+    return this.controlPlane.grantSharedMailbox(organizationId, mailboxId, address, rights);
+  }
+
+  async revokeSharedMailbox(
+    subject: string,
+    organizationId: string,
+    mailboxId: string,
+    memberId: string,
+  ): Promise<void> {
+    await this.guard(subject, 'shared.write', organizationId, `${mailboxId}:${memberId}`);
+    await this.controlPlane.revokeSharedMailbox(organizationId, mailboxId, memberId);
+  }
+
+  async deleteSharedMailbox(subject: string, organizationId: string, mailboxId: string): Promise<void> {
+    await this.guard(subject, 'shared.write', organizationId, mailboxId);
+    await this.controlPlane.deleteSharedMailbox(organizationId, mailboxId);
+  }
+
+  /** Mailboxes owned by a user of the organization (the organization is the user's own). */
+  async mailboxes(subject: string, userId: string): Promise<Mailbox[]> {
+    const user = await this.accounts.user(userId);
+    await this.guard(subject, 'mailboxes.read', user.organizationId, userId);
+    return this.controlPlane.mailboxesOf(userId);
+  }
+
+  /** Quota of a mailbox; the organization comes from the mailbox's owner. */
+  async setQuota(subject: string, mailboxId: string, quotaBytes: number): Promise<Mailbox> {
+    const mailbox = await this.ownedMailbox(subject, mailboxId, 'quotas.write');
+    return this.controlPlane.setQuota(mailbox.id, quotaBytes);
+  }
+
+  /** Replaces the aliases of a mailbox; the control plane checks each address is free and in a usable domain. */
+  async setAliases(subject: string, mailboxId: string, aliases: string[]): Promise<Mailbox> {
+    const mailbox = await this.ownedMailbox(subject, mailboxId, 'aliases.write');
+    return this.controlPlane.setAliases(mailbox.id, aliases);
+  }
+
+  /** Legal hold: the mailbox and its mail cannot be deleted (also by the account's own deletion). */
+  async setLegalHold(subject: string, mailboxId: string, enabled: boolean): Promise<Mailbox> {
+    const mailbox = await this.ownedMailbox(subject, mailboxId, 'policies.write');
+    return this.controlPlane.setLegalHold(mailbox.id, enabled);
+  }
+
+  /** Stops (or allows again) sending from a mailbox, e.g. after an account takeover. */
+  async setSuspended(subject: string, mailboxId: string, enabled: boolean): Promise<Mailbox> {
+    const mailbox = await this.ownedMailbox(subject, mailboxId, 'users.lock');
+    return this.controlPlane.setSuspended(mailbox.id, enabled);
+  }
+
+  private async ownedMailbox(subject: string, mailboxId: string, operation: Operation): Promise<Mailbox> {
+    const mailbox = await this.controlPlane.mailbox(mailboxId);
+    // System and shared mailboxes have no owner; shared ones are managed through the organization's
+    // shared-mailbox operations (ADR-0030), not through these per-user mailbox operations.
+    if (!mailbox.ownerSubject) throw new PortalNotFound();
+    const owner = await this.accounts.user(mailbox.ownerSubject);
+    await this.guard(subject, operation, owner.organizationId, mailbox.address);
+    return mailbox;
+  }
+
+  /** Locks a user; the organization is the user's own, whatever the request path says. */
+  async disableUser(subject: string, userId: string): Promise<void> {
+    const user = await this.accounts.user(userId);
+    await this.guard(subject, 'users.lock', user.organizationId, userId);
+    await this.accounts.disable(userId);
+  }
+}
