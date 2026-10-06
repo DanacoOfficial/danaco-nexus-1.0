@@ -11,6 +11,8 @@ from typing import Any
 from pydantic import Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
+from nexus_home.oidc.klienci import APLIKACJE
+
 
 def _w_konfiguracji(nazwa: str) -> Callable[[dict[str, Any]], Path]:
     return lambda pola: Path(pola["data_dir"]).parent / "konfiguracja" / nazwa
@@ -35,6 +37,19 @@ class Settings(BaseSettings):
     # Ten sam wystawca i te same klucze co w Nexusie zachowują ważność wydanych tokenów.
     oidc_wystawca: str = ""
     oidc_klucze_dir: Path = Field(default_factory=_w_konfiguracji("oidc-klucze"))
+
+    # Skróty SHA-256 (hex) kluczy, którymi serwery aplikacji pytają o dostęp kont: {"nexus": "<skrót>"}.
+    klucze_aplikacji: dict[str, str] = Field(default_factory=dict)
+
+    @field_validator("klucze_aplikacji")
+    @classmethod
+    def _klucze_aplikacji(cls, wartosc: dict[str, str]) -> dict[str, str]:
+        for aplikacja, skrot in wartosc.items():
+            if aplikacja not in APLIKACJE:
+                raise ValueError(f"NEXUS_HOME_KLUCZE_APLIKACJI: nieznana aplikacja {aplikacja!r}")
+            if not re.fullmatch(r"[0-9a-f]{64}", skrot):
+                raise ValueError(f"NEXUS_HOME_KLUCZE_APLIKACJI: skrót {aplikacja!r} to nie SHA-256 hex")
+        return wartosc
 
     @field_validator("cookie_name")
     @classmethod
