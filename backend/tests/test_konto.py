@@ -95,9 +95,34 @@ def test_rejestracja_logowanie_i_profil(client: TestClient) -> None:
     assert zalogowanie.json()["last_login_at"] is not None
 
 
-@pytest.mark.parametrize("adres", ["//obcy.example/x", "https://obcy.example", "/a\\b", "plany"])
+ADRESY_ODRZUCONE = ["//obcy.example/x", "https://obcy.example", "/a\\b", "plany", "/\t/obcy.example", "/a\nb"]
+
+
+@pytest.mark.parametrize("adres", ADRESY_ODRZUCONE)
 def test_adres_powrotu_tylko_w_witrynie(client: TestClient, adres: str) -> None:
     assert zarejestruj(client, next=adres)["dalej"] == ""
+
+
+def test_logowanie_zwraca_adres_powrotu_tylko_z_witryny(client: TestClient) -> None:
+    zarejestruj(client)
+    dane = {"email": "klient@example.com", "password": HASLO_KLIENTA}
+    cel = "/oauth/authorize?client_id=nexus-one-desktop&state=a%26b"
+    z_adresem = client.post("/api/konto/logowanie", json={**dane, "next": cel}, headers=HEADERS)
+    assert z_adresem.json()["dalej"] == cel
+    assert client.post("/api/konto/logowanie", json=dane, headers=HEADERS).json()["dalej"] == ""
+    for adres in ADRESY_ODRZUCONE:
+        odpowiedz = client.post("/api/konto/logowanie", json={**dane, "next": adres}, headers=HEADERS)
+        assert odpowiedz.json()["dalej"] == ""
+
+
+@pytest.mark.parametrize("adres", ADRESY_ODRZUCONE)
+def test_stan_sesji_odrzuca_obcy_adres_powrotu(client: TestClient, adres: str) -> None:
+    assert client.get("/api/konto/sesja", params={"next": adres}).json() == {"konto": None, "dalej": ""}
+
+
+def test_stan_sesji_zwraca_dozwolony_adres_powrotu(client: TestClient) -> None:
+    odpowiedz = client.get("/api/konto/sesja", params={"next": "/konto"})
+    assert odpowiedz.json() == {"konto": None, "dalej": "/konto"}
 
 
 def test_zmiany_stanu_wymagaja_naglowka_aplikacji(client: TestClient) -> None:
@@ -479,3 +504,27 @@ def test_domena_ciasteczka_przy_logowaniu_i_wylogowaniu(settings: Settings) -> N
             naglowek = klient.post("/api/konto/wylogowanie", headers=HEADERS).headers["set-cookie"]
         assert ("Domain=danaco-nexus.pl" in naglowek) is bool(domena)
         assert ("Domain=" in naglowek) is bool(domena)
+
+
+@pytest.mark.parametrize(
+    ("adres", "dozwolony"),
+    [
+        ("/a b", True),
+        ("/a\u0080b", True),
+        ("/a\x1fb", False),
+        ("/a\x7fb", False),
+        ("/" + "a" * 499, True),
+    ],
+)
+def test_adres_powrotu_granice_znakow_i_dlugosci(client: TestClient, adres: str, dozwolony: bool) -> None:
+    dalej = client.get("/api/konto/sesja", params={"next": adres}).json()["dalej"]
+    assert dalej == (adres if dozwolony else "")
+
+
+def test_logowanie_odrzuca_zbyt_dlugi_adres_powrotu(client: TestClient) -> None:
+    zarejestruj(client)
+    dane = {"email": "klient@example.com", "password": HASLO_KLIENTA}
+    za_dlugi = client.post("/api/konto/logowanie", json={**dane, "next": "/" + "a" * 500}, headers=HEADERS)
+    assert za_dlugi.status_code == 422
+    najdluzszy = client.post("/api/konto/logowanie", json={**dane, "next": "/" + "a" * 499}, headers=HEADERS)
+    assert najdluzszy.status_code == 200 and najdluzszy.json()["dalej"] == "/" + "a" * 499
