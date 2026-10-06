@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="pl">
 <head>
 <meta charset="utf-8">
@@ -20,7 +20,6 @@
 <meta property="og:image:alt" content="Znak Danaco Nexus na tle zorzy">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="color-scheme" content="light">
-<link rel="preload" href="kroje/figtree.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/strona.css">
 <script defer src="js/strona.js"></script>
 </head>
@@ -63,12 +62,6 @@
 
 <main id="tresc">
   <section class="hero" id="poczatek" aria-labelledby="hero-tytul">
-    <div class="hero__swiatlo" aria-hidden="true"></div>
-    <svg class="hero__luk" viewBox="0 0 1180 640" fill="none" aria-hidden="true">
-      <path d="M190 640V420a400 400 0 0 1 800 0v220" stroke="rgba(25,27,37,.16)" stroke-width="1.5"/>
-      <path d="M330 640V420a260 260 0 0 1 520 0v220" stroke="rgba(25,27,37,.11)" stroke-width="1.5"/>
-      <path d="M40 640V420a550 550 0 0 1 1100 0v220" stroke="rgba(25,27,37,.07)" stroke-width="1.5"/>
-    </svg>
     <div class="kontener hero__tresc">
       <p class="nadtytul">Danaco Nexus</p>
       <h1 id="hero-tytul">Twoja AI.<span>Pod Twoim dachem.</span></h1>
@@ -78,6 +71,7 @@
         <a class="przycisk przycisk--drugi" href="#marka">O marce</a>
       </div>
     </div>
+    <div class="hero__scena" aria-hidden="true"></div>
   </section>
 
   <section class="sekcja sekcja--linia" id="marka" aria-labelledby="marka-tytul">
@@ -298,7 +292,7 @@
     <h3 id="logowanie-tytul">Zaloguj się</h3>
     <div class="pole">
       <label for="l-email">Adres e-mail</label>
-      <input id="l-email" name="email" type="email" autocomplete="username" required aria-describedby="l-email-blad">
+      <input id="l-email" name="email" type="email" autocomplete="email" required aria-describedby="l-email-blad">
       <p class="blad" id="l-email-blad" data-blad></p>
     </div>
     <div class="pole">
