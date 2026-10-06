@@ -13,7 +13,7 @@ Zlecenie źródłowe: treść polecenia `/loop` (dostarczana przy każdym wznowi
 | `asystent/` | NestJS: brama modeli (`assistant`), adaptery, SSE; portal React | jw. |
 | `infrastruktura/` | compose, Helm, Terraform, Nginx, serwer aktualizacji, monitoring, CI | `scripts/native-stack.sh`, `scripts/verify.sh` |
 
-Obszar roboczy (ten katalog) jest osobnym repozytorium: pliki pamięci, `docs/research`, `docs/adr` wspólne.
+Pliki pamięci, `docs/research` i `docs/adr` w katalogu głównym są wspólne dla wszystkich składników.
 
 ## Konwencje
 - Commity: Conventional Commits, stopka `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`.
