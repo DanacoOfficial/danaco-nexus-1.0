@@ -13,7 +13,7 @@
 set -euo pipefail
 
 KORZEN="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-WITRYNA="${1:?Podaj katalog repozytorium witryny (np. /danaco/nexus/witryna/repozytorium)}"
+WITRYNA="${1:?Podaj katalog repozytorium witryny (np. /danaco-projects/danaco-nexus-1.0/nexus/witryna/repozytorium)}"
 WYKONAJ=0
 case "${2:-}" in
   "") ;;

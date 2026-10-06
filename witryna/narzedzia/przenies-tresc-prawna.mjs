@@ -1,7 +1,7 @@
 // Przenosi treści prawne (polityka prywatności, regulamin, pliki cookie) z repozytorium aplikacji
 // do src/dane/tresc-prawna.json — bez zmian w treści.
 //
-//   node narzedzia/przenies-tresc-prawna.mjs [--repozytorium /danaco/nexus/repozytorium] [--ref main]
+//   node narzedzia/przenies-tresc-prawna.mjs [--repozytorium /danaco-projects/danaco-nexus-1.0/nexus/kod] [--ref main]
 //
 // Źródłem jest plik frontend/src/portal/tresc-prawna.ts z zatwierdzonej wersji (domyślnie gałąź main),
 // a nie z drzewa roboczego: w witrynie ląduje tylko tekst, który przeszedł przegląd w aplikacji.
@@ -20,7 +20,7 @@ function argument(nazwa, domyslna) {
   return indeks > -1 && process.argv[indeks + 1] ? process.argv[indeks + 1] : domyslna;
 }
 
-const repozytorium = argument("--repozytorium", "/danaco/nexus/repozytorium");
+const repozytorium = argument("--repozytorium", "/danaco-projects/danaco-nexus-1.0/nexus/kod");
 const ref = argument("--ref", "main");
 const git = (...args) => execFileSync("git", ["-C", repozytorium, ...args], { encoding: "utf8" }).trim();
 

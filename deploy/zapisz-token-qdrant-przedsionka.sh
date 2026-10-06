@@ -17,8 +17,8 @@ set -euo pipefail
 export PATH=/usr/sbin:/usr/bin:/sbin:/bin
 umask 077
 
-KONFIGURACJA="${NEXUS_KONFIGURACJA:-/danaco/nexus/aplikacja/produkcja/konfiguracja}"
-PRZEDSIONEK="${NEXUS_PRZEDSIONEK_KONFIGURACJA:-/danaco/nexus/aplikacja/przedsionek/konfiguracja}"
+KONFIGURACJA="${NEXUS_KONFIGURACJA:-/danaco-projects/danaco-nexus-1.0/nexus/produkcja/konfiguracja}"
+PRZEDSIONEK="${NEXUS_PRZEDSIONEK_KONFIGURACJA:-/danaco-projects/danaco-nexus-1.0/nexus/przedsionek/konfiguracja}"
 URL="${NEXUS_QDRANT_URL:-http://127.0.0.1:6335}"
 read -r -a KOLEKCJE <<<"${NEXUS_QDRANT_KOLEKCJE:-nexus_przedsionek nexus_przedsionek_demo}"
 WYMIAR="${NEXUS_QDRANT_WYMIAR:-384}"

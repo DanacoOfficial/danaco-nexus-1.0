@@ -333,8 +333,8 @@ def test_piaskownica_run_program_ma_jdk_tylko_do_odczytu(harness: ToolHarness) -
 
 def test_programy_pdf_czytaja_pliki_w_katalogach_danaco() -> None:
     """Profile AppArmor `gs` i `qpdf` wpuszczały tylko $HOME, /tmp, /mnt i /media — katalog roboczy
-    zadania Nexusa (/danaco/nexus/aplikacja/…) dostawał „Permission denied”, a z nim rasteryzacja
-    PDF w ImageMagick i ocrmypdf (28.09.2026, naprawa: /etc/apparmor.d/local/{gs,qpdf})."""
+    zadania Nexusa (/danaco-projects/danaco-nexus-1.0/nexus/…) dostawał „Permission denied”, a z nim
+    rasteryzacja PDF w ImageMagick i ocrmypdf (28.09.2026, naprawa: /etc/apparmor.d/local/{gs,qpdf})."""
     katalog = Path(
         tempfile.mkdtemp(prefix="test-pdf-", dir=REPO / ".tmp" if (REPO / ".tmp").is_dir() else REPO)
     )

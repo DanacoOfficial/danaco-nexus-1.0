@@ -9,7 +9,7 @@
 # produkcja), a nie z drzewa roboczego: polecenia wołają create_schema, więc kod spoza bramki
 # zmieniłby schemat bazy. Interpreter to .venv wersji (każda wersja z bramki ma własne).
 #
-# Parametry instalacji; nieustawione dają układ serwera ns341156 (/danaco/nexus/aplikacja/<etap>):
+# Parametry instalacji; nieustawione dają układ serwera ns341156 (/danaco-projects/danaco-nexus-1.0/nexus/<etap>):
 #   NEXUS_USLUGA_UZYTKOWNIK     konto usług [danaco-nexus]
 #   NEXUS_PRZEDSIONEK_KONTO     konto przedsionka [właściciel katalogu jego plików zmiennych]
 #   NEXUS_<ETAP>_WERSJA        dowiązanie do wersji etapu [produkcja/biezaca, przedsionek/wersja]
@@ -20,7 +20,7 @@
 set -euo pipefail
 
 PROJEKT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-APLIKACJA=/danaco/nexus/aplikacja
+APLIKACJA=/danaco-projects/danaco-nexus-1.0/nexus
 # sync-sekret zaloz|rotuj zapisuje też kopię dla serwera Sync w /etc (konto usługi tam nie pisze),
 # więc idzie przez skrypt roota, który sam woła to polecenie (NEXUS_SEKRET_SYNC_SKRYPT) i dopisuje kopię.
 if [ -z "${NEXUS_SEKRET_SYNC_SKRYPT:-}" ]; then

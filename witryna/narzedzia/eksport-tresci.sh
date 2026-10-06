@@ -15,8 +15,8 @@ set -euo pipefail
 
 KORZEN="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 CEL="${1:-$KORZEN/tresci/tresci-portalu.json}"
-REPO="${NEXUS_REPOZYTORIUM:-/danaco/nexus/repozytorium}"
-APLIKACJA="${NEXUS_APLIKACJA_DIR:-/danaco/nexus/aplikacja}"
+REPO="${NEXUS_REPOZYTORIUM:-/danaco-projects/danaco-nexus-1.0/nexus/kod}"
+APLIKACJA="${NEXUS_APLIKACJA_DIR:-/danaco-projects/danaco-nexus-1.0/nexus}"
 
 [ -x "$REPO/deploy/nexus-cli.sh" ] || { echo "Nie ma $REPO/deploy/nexus-cli.sh (NEXUS_REPOZYTORIUM)." >&2; exit 1; }
 

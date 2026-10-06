@@ -1,4 +1,4 @@
-# Łatki wydań witryny (repozytorium `/danaco/nexus/witryna/repozytorium`)
+# Łatki wydań witryny (repozytorium `/danaco-projects/danaco-nexus-1.0/nexus/witryna/repozytorium`)
 
 Witryna ma własne repozytorium i własne skrypty wydań (`wydania/*.sh`). Zmiany planu naprawy,
 które jej dotyczą, leżą tu jako łatki do nałożenia w repozytorium witryny — tor wydań aplikacji
@@ -11,7 +11,7 @@ nie zmienia cudzego drzewa roboczego.
 ## Nałożenie
 
 ```bash
-cd /danaco/nexus/witryna/repozytorium
+cd /danaco-projects/danaco-nexus-1.0/nexus/witryna/repozytorium
 git apply --check <ścieżka>/0001-Z45-wersja-witryny-tylko-ze-stanu-zatwierdzonego.patch
 git apply <ścieżka>/0001-Z45-wersja-witryny-tylko-ze-stanu-zatwierdzonego.patch
 git commit -am "Z45: wersja witryny tylko ze stanu zatwierdzonego i wypchniętego"

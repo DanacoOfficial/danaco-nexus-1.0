@@ -22,9 +22,9 @@ from nexus.sciezki_programow import sciezka_programu
 
 logger = logging.getLogger(__name__)
 
-#: Produkcja na serwerze (układ ``/danaco/nexus/aplikacja``): ``biezaca`` to dowiązanie do wersji,
-#: na której stoi. Wartość domyślna skryptu occ — chmura jest jedna, produkcyjna.
-KATALOG_PRODUKCJI = Path("/danaco/nexus/aplikacja/produkcja")
+#: Produkcja na serwerze (układ ``/danaco-projects/danaco-nexus-1.0/nexus``): ``biezaca`` to dowiązanie
+#: do wersji, na której stoi. Wartość domyślna skryptu occ — chmura jest jedna, produkcyjna.
+KATALOG_PRODUKCJI = Path("/danaco-projects/danaco-nexus-1.0/nexus/produkcja")
 #: Platforma serwera Nexus 1.0 w repozytorium głównym: szablony jednostek systemd (``jednostki/``),
 #: pliki wartości serwera i skrypty serwera (``kontrole/``), brama (``caddy/``), DNS (``domeny/``).
 #: Kod wersji jej nie niesie — wdraża się ją osobno; ``NEXUS_PLATFORMA_DIR`` wskazuje inną.
@@ -401,10 +401,10 @@ class Settings(BaseSettings):
     # Najstarsza wersja rozszerzenia przeglądarki zgodna z serwerem (zwracana klientowi).
     rozszerzenie_wersja_minimalna: str = "0.1.0"
     # --- wydania ---
-    # Katalog aplikacji (/danaco/nexus/aplikacja: wersje/, przedsionek/, produkcja/). Pusty =
-    # wydania w repozytorium (wydania/wersje) — układ prób lokalnych, nie serwera.
-    # Ten sam parametr czytają skrypty deploy/wydania/*.sh.
-    aplikacja_dir: str = ""
+    # Katalog aplikacji (wersje/, przedsionek/, produkcja/, przywracanie/) — ten sam, który skrypty
+    # wydań biorą z repozytorium/wydania/nexus.conf (KATALOG_APLIKACJI). Pusty = wersje liczone
+    # w katalogu wydania/ repozytorium (próby lokalne).
+    aplikacja_dir: str = str(KATALOG_PRODUKCJI.parent)
 
 
 @lru_cache

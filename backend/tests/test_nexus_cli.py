@@ -164,11 +164,11 @@ def test_wersja_bez_wlasnego_srodowiska_nie_bierze_interpretera_repozytorium(rep
     [("doctor", "produkcja", "biezaca"), ("--przedsionek", "przedsionek", "wersja")],
 )
 def test_bez_parametrow_uklad_serwera(argument: str, etap: str, dowiazanie: str) -> None:
-    """Wartości domyślne to katalogi etapu w /danaco/nexus/aplikacja i konto danaco-nexus."""
+    """Wartości domyślne to katalogi etapu w /danaco-projects/danaco-nexus-1.0/nexus i konto danaco-nexus."""
     tresc = SKRYPT.read_text(encoding="utf-8")
     assert 'USLUGA_UZYTKOWNIK="${NEXUS_USLUGA_UZYTKOWNIK:-danaco-nexus}"' in tresc
     blok = f"""set -euo pipefail
-APLIKACJA=/danaco/nexus/aplikacja
+APLIKACJA=/danaco-projects/danaco-nexus-1.0/nexus
 set -- {argument}
 eval "$(sed -n '/^if \\[ "${{1:-}}" = "--przedsionek" \\]; then$/,/^fi$/p' {SKRYPT})"
 printf '%s\\n' "$WERSJA" "$KONFIGURACJA" "$DOM"
@@ -176,7 +176,7 @@ printf '%s\\n' "$WERSJA" "$KONFIGURACJA" "$DOM"
     srodowisko = {"PATH": os.environ["PATH"]}
     wynik = subprocess.run(["bash", "-c", blok], capture_output=True, text=True, check=True, env=srodowisko)
 
-    katalog = f"/danaco/nexus/aplikacja/{etap}"
+    katalog = f"/danaco-projects/danaco-nexus-1.0/nexus/{etap}"
     assert wynik.stdout.splitlines() == [
         f"{katalog}/{dowiazanie}",
         f"{katalog}/konfiguracja/nexus.env:{katalog}/konfiguracja/{etap}.env",

@@ -545,7 +545,7 @@ Tytuł SEO z marką „— Danaco Nexus” nie dostaje jej drugi raz: serwer (`z
 i przeglądarka (`portal/seo.ts`) dopisują markę tylko do tytułu, który jej nie ma. Odnośniki
 wewnętrzne w treści (`[wypróbuj Nexusa bez rejestracji](/wyprobuj)`) otwierają się w tej samej
 karcie, zewnętrzne — w nowej (`components/Markdown.tsx`). Wytyczne redakcyjne: plan wdrożenia
-SEO, `/danaco/nexus/audyt/03-seo/02-tresc-i-on-page.md`, rozdz. 4.7.
+SEO, `/danaco-projects/danaco-nexus-1.0/audyt/03-seo/02-tresc-i-on-page.md`, rozdz. 4.7.
 
 Z `--synchronizuj` katalog jest jedynym źródłem prawdy dla swojego rodzaju: pozycje,
 których nie ma wśród plików, znikają z portalu. Bez tej opcji wycofany materiał zostaje

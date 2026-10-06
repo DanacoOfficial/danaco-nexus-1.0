@@ -23,8 +23,8 @@ KORZEN = Path(__file__).resolve().parents[2]
 SYSTEMD = KATALOG_PLATFORMY / "jednostki"
 RENDERER = SYSTEMD / "renderuj.py"
 WARTOSCI_NS341156 = KATALOG_PLATFORMY / "kontrole" / "wartosci-ns341156.env"
-PRODUKCJA = "/danaco/nexus/aplikacja/produkcja"
-PRZEDSIONEK = "/danaco/nexus/aplikacja/przedsionek"
+PRODUKCJA = "/danaco-projects/danaco-nexus-1.0/nexus/produkcja"
+PRZEDSIONEK = "/danaco-projects/danaco-nexus-1.0/nexus/przedsionek"
 KATALOGI_PROGRAMOW = tuple(f"{katalog_programu(pozycja)}/" for pozycja in UKLAD)
 
 
@@ -219,10 +219,11 @@ def test_wartosci_ns341156_daja_uklad_planu(tmp_path: Path) -> None:
     assert not [p for p in SYSTEMD.iterdir() if p.suffix in {".service", ".timer", ".target"}]
 
     for nazwa, tekst in jednostki.items():
-        assert tekst.startswith("# Wygenerowano z szablonu deploy/systemd/szablony/"), nazwa
+        assert tekst.startswith("# Wygenerowano z szablonu platforma/jednostki/szablony/"), nazwa
         # Jednostki nie mogą zależeć od drzewa roboczego — przełączenie gałęzi zmieniałoby produkcję.
         wiersze = tekst.splitlines()
-        for obce in ("/danaco/projekty", "/danaco/nexus/repozytorium", "danaco-serwis", "danaco-projekty"):
+        obce_sciezki = ("/danaco/projekty", "/danaco-projects/danaco-nexus-1.0/nexus/kod", "danaco-serwis")
+        for obce in (*obce_sciezki, "danaco-projekty"):
             assert not [w for w in wiersze if obce in w], f"{nazwa}: {obce}"
         # Wpis bez wartości zeruje ustawienie, np. pusty ReadWritePaths= kasuje wcześniejsze.
         # Wyjątek zamierzony: pusty CapabilityBoundingSet= to pusty zbiór uprawnień (Z51).
@@ -568,7 +569,7 @@ def test_postgres_ma_katalog_gniazd_wspolnych_dla_sync() -> None:
     renderuj = _renderer()
     wartosci = renderuj.wczytaj_wartosci(WARTOSCI_NS341156)
     assert wartosci["GNIAZDA_WSPOLNE"] == "/run/danaco-nexus-gniazda"
-    assert wartosci["PRZEDSIONEK_GNIAZDA"] == "/danaco/nexus/aplikacja/produkcja/dane/run"
+    assert wartosci["PRZEDSIONEK_GNIAZDA"] == "/danaco-projects/danaco-nexus-1.0/nexus/produkcja/dane/run"
     szablon = (SYSTEMD / "szablony" / "danaco-nexus-postgres.service.szablon").read_text(encoding="utf-8")
     jednostka = renderuj.renderuj(szablon, wartosci)
     assert f"unix_socket_directories={PRODUKCJA}/dane/run,/run/danaco-nexus-gniazda" in jednostka

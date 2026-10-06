@@ -25,7 +25,7 @@ Jedno repozytorium `DanacoGroup/danaco-nexus`. Witrynę renderuje interfejs apli
 | API portalu | `backend/nexus/api/modules/portal.py`: `/api/portal` (publiczne), `/api/portal/konto`, `/api/portal/admin`, kanały RSS/Atom |
 | Logika portalu | `backend/nexus/portal/` (konta, treść, kanały, materiały, poczta portalu, ustawienia) |
 
-Poza gitem (pakiety marki na ns341156, `/danaco/nexus/repozytorium/`): `landing/` 395 MB (w tym
+Poza gitem (pakiety marki na ns341156, `/danaco-projects/danaco-nexus-1.0/nexus/kod/`): `landing/` 395 MB (w tym
 prototyp statyczny `landing/strona`, makiety, tła WebGL, ekran ładowania), `logo/`, `branding/`,
 `motion/`, `promocja/` 3,2 GB, `design-system/`, `prezentacja/`, `product/`, `ui-kit/`. Aplikacja
 korzysta z części z nich (ekran ładowania, logo, tokeny).
@@ -47,7 +47,7 @@ Kolejne produkty rodziny dostają własne repozytoria; witryna ma dla nich stron
    eksport treści portalu z aplikacji (`portal_content` → JSON, polecenie `nexus-cli`) i budowa blogu,
    wiedzy i dokumentacji; sitemap, Atom, robots, dane strukturalne. Adresy blogu, wiedzy i
    dokumentacji zachowane albo przekierowane 301.
-2. **Wydania witryny na ns341156.** `/danaco/nexus/witryna/{wersje,przedsionek,produkcja/biezaca,
+2. **Wydania witryny na ns341156.** `/danaco-projects/danaco-nexus-1.0/nexus/witryna/{wersje,przedsionek,produkcja/biezaca,
    produkcja/poprzednie}`, skrypty budowy, wypchnięcia i cofnięcia (wzorem `deploy/wydania/`),
    bramka: walidacja HTML, odnośniki, dostępność, Lighthouse; Caddy dla `test.danaco-nexus.pl`.
 3. **Aplikacja na `app.danaco-nexus.pl`.** Rekordy DNS i certyfikaty (`app`, `test-app`),

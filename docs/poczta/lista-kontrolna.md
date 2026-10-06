@@ -57,7 +57,7 @@ w konfiguracji przedsionka. Wysyłka drogą produkcji — kontem systemowym z ko
 testową właściciela (zewnętrzną: Gmail albo Outlook):
 
 ```
-sudo -u danaco-nexus bash -c 'set -a; . /danaco/nexus/aplikacja/przedsionek/konfiguracja/nexus.env; \
+sudo -u danaco-nexus bash -c 'set -a; . /danaco-projects/danaco-nexus-1.0/nexus/przedsionek/konfiguracja/nexus.env; \
   exec <venv przedsionka>/bin/python tools/poczta/wysylka_probna.py --do <skrzynka testowa> --przez-portal'
 ```
 

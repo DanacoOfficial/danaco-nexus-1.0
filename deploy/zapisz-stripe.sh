@@ -26,7 +26,7 @@ set -euo pipefail
 umask 077
 
 USLUGA_UZYTKOWNIK="${NEXUS_USLUGA_UZYTKOWNIK:-danaco-nexus}"
-KONFIGURACJA=/danaco/nexus/aplikacja/produkcja/konfiguracja
+KONFIGURACJA=/danaco-projects/danaco-nexus-1.0/nexus/produkcja/konfiguracja
 KLUCZ_PLIK="${NEXUS_PLATNOSCI_STRIPE_KLUCZ_PLIK:-$KONFIGURACJA/stripe-klucz}"
 WEBHOOK_PLIK="${NEXUS_PLATNOSCI_WEBHOOK_SEKRET_PLIK:-$KONFIGURACJA/stripe-webhook}"
 ENV_PLIK="${NEXUS_ENV_PLIK:-$KONFIGURACJA/nexus.env}"

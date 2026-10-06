@@ -9,7 +9,7 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const KORZEN = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const ZRODLO = process.argv[2] ?? "/danaco/nexus/repozytorium/ui-kit/ikony/sprite.svg";
+const ZRODLO = process.argv[2] ?? "/danaco-projects/danaco-nexus-1.0/nexus/kod/ui-kit/ikony/sprite.svg";
 
 const IKONY = [
   "ai-sparkle", "arrow-left", "arrow-right", "arrow-up", "background-remove", "bell", "calendar", "chat",

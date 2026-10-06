@@ -8,8 +8,8 @@ powiadomienie. Pełne przeliczenie najwyżej raz na godzinę na wersję: wynik c
 w katalogu danych, a nowy manifest (inna wersja) liczy się od razu.
 
 Układ wersji wynika z położenia tego modułu (…/aplikacja/wersje/<znacznik>/backend/nexus/kontrole) —
-nie ze zmiennej środowiska: bramka wydań uruchamia testy z NEXUS_APLIKACJA_DIR i kontrola
-w testach sięgałaby do prawdziwych wersji. Poza układem wersji (repozytorium, testy) nie dotyczy.
+nie z ustawień: NEXUS_APLIKACJA_DIR ma domyślnie katalog serwera i kontrola w testach sięgałaby
+do prawdziwych wersji. Poza układem wersji (repozytorium, testy) nie dotyczy.
 """
 
 from __future__ import annotations

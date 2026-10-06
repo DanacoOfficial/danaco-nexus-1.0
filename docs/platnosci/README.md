@@ -298,8 +298,8 @@ i widać, czy ktoś naprawdę płaci. Tryb testowy Stripe służy wyłącznie do
 Ręcznie, gdyby skrypt nie pasował:
 
 ```bash
-sudo install -m 600 -o danaco-nexus -g danaco-nexus /dev/null /danaco/nexus/aplikacja/produkcja/konfiguracja/stripe-klucz
-printf '%s' 'sk_live_…' | sudo -u danaco-nexus tee /danaco/nexus/aplikacja/produkcja/konfiguracja/stripe-klucz >/dev/null
+sudo install -m 600 -o danaco-nexus -g danaco-nexus /dev/null /danaco-projects/danaco-nexus-1.0/nexus/produkcja/konfiguracja/stripe-klucz
+printf '%s' 'sk_live_…' | sudo -u danaco-nexus tee /danaco-projects/danaco-nexus-1.0/nexus/produkcja/konfiguracja/stripe-klucz >/dev/null
 ```
 
 ## 7. Konfiguracja produktów i cen w panelu Stripe

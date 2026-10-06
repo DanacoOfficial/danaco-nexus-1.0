@@ -10,7 +10,7 @@
 # Za każdym razem ustawia konfigurację systemową (domeny, proxy, pamięć podręczna, język).
 #
 # Konto i ścieżki to parametry instalacji; bez nich obowiązuje układ produkcji ns341156
-# (ścieżki wyżej względem /danaco/nexus/aplikacja/produkcja). Oprócz parametrów
+# (ścieżki wyżej względem /danaco-projects/danaco-nexus-1.0/nexus/produkcja). Oprócz parametrów
 # deploy/chmura/occ.sh (NEXUS_CHMURA_KONTO, _KATALOG, _PHP_INI, _TMP):
 #   NEXUS_CHMURA_DANE        pliki kont Nextcloud [uzytkownicy/chmura],
 #   NEXUS_CHMURA_GNIAZDA     gniazda PostgreSQL i Valkey [dane/run],
@@ -28,7 +28,7 @@
 # zmieniono).
 set -euo pipefail
 
-PRODUKCJA=/danaco/nexus/aplikacja/produkcja
+PRODUKCJA=/danaco-projects/danaco-nexus-1.0/nexus/produkcja
 KONTO="${NEXUS_CHMURA_KONTO:-danaco-nexus}"
 NC_KATALOG="${NEXUS_CHMURA_KATALOG:-$PRODUKCJA/dane/nextcloud}"
 NC="$NC_KATALOG/nextcloud"

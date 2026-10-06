@@ -67,7 +67,7 @@ $W/zbuduj.sh nexus --podglad --kod .
 
 Od fali 0 planu naprawy (28.09.2026) wydania powstają wyłącznie z commitów na `origin/main`.
 Wcześniej produkcja dwa razy jednego dnia stanęła na commicie z gałęzi, której nie było na
-`origin/main`, a drzewo wspólne `/danaco/nexus/repozytorium` bywa na innej gałęzi i z cudzymi
+`origin/main`, a drzewo wspólne `/danaco-projects/danaco-nexus-1.0/nexus/kod` bywa na innej gałęzi i z cudzymi
 niezatwierdzonymi zmianami — budowa z niego dawała wydanie niezgodne z żadnym commitem.
 
 `kopia-budowy.sh nexus` (wołany też przez `zbuduj.sh nexus` bez `--kod`) pobiera `origin`, zakłada
@@ -603,10 +603,10 @@ Nextcloud — zakłada `deploy/chmura/przedsionek.sh`:
 | Zasób | Produkcja | Przedsionek |
 |---|---|---|
 | baza PostgreSQL (ten sam klaster) | `nexus` | `nexus_przedsionek` |
-| katalog danych | `/danaco/nexus/aplikacja/produkcja/dane` | `/danaco/nexus/aplikacja/przedsionek/dane` |
+| katalog danych | `/danaco-projects/danaco-nexus-1.0/nexus/produkcja/dane` | `/danaco-projects/danaco-nexus-1.0/nexus/przedsionek/dane` |
 | kolekcja Qdrant (ten sam Qdrant) | `nexus_documents` | `nexus_przedsionek` |
 | baza Valkey (to samo gniazdo; 1 to Nextcloud) | 0 | 2 |
-| profil Claude (token i sesje agenta) | `/danaco/nexus/aplikacja/produkcja/dane/claude-profil` | `/danaco/nexus/aplikacja/przedsionek/dane/claude-profil` |
+| profil Claude (token i sesje agenta) | `/danaco-projects/danaco-nexus-1.0/nexus/produkcja/dane/claude-profil` | `/danaco-projects/danaco-nexus-1.0/nexus/przedsionek/dane/claude-profil` |
 | chmura (Nextcloud) | `cloud.danaco-nexus.pl`, 127.0.0.1:8940, baza `nextcloud` | `test.danaco-nexus.pl/chmura/`, 127.0.0.1:8945, baza `nextcloud_test` |
 
 Wzór konfiguracji przedsionka bez sekretów to `przedsionek.env.example`, a opcje skryptu

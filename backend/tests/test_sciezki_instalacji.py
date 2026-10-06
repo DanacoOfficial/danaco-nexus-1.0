@@ -18,6 +18,9 @@ from nexus import mcp_server, worker
 from nexus.api import app as modul_api
 from nexus.config import Settings
 
+#: Skrypt occ chmury zawsze z wersji produkcji (chmura jest jedna).
+OCC_PRODUKCJI = Path("/danaco-projects/danaco-nexus-1.0/nexus/produkcja/biezaca/deploy/chmura/occ.sh")
+
 #: Zmienne, które przestawiają sprawdzane tu ścieżki (conftest ustawia occ na atrapę).
 ZMIENNE = (
     "NEXUS_DATA_DIR",
@@ -40,7 +43,7 @@ def test_bez_zmiennych_sciezki_ukladu_serwera(srodowisko: pytest.MonkeyPatch) ->
     ustawienia = Settings()
 
     assert ustawienia.logi_dir == Path("dane/app/logs") == ustawienia.data_dir / "logs"
-    assert ustawienia.chmura_occ == Path("/danaco/nexus/aplikacja/produkcja/biezaca/deploy/chmura/occ.sh")
+    assert ustawienia.chmura_occ == OCC_PRODUKCJI
     assert ustawienia.voice_google_key_file == Path("dane/konfiguracja/google-api-key")
     assert ustawienia.research_semantic_scholar_key_file == Path("dane/konfiguracja/semantic-scholar-key")
 
@@ -48,7 +51,7 @@ def test_bez_zmiennych_sciezki_ukladu_serwera(srodowisko: pytest.MonkeyPatch) ->
 @pytest.mark.parametrize("etap", ["produkcja", "przedsionek"])
 def test_klucze_etapu_w_jego_konfiguracji(srodowisko: pytest.MonkeyPatch, etap: str) -> None:
     """Jak na serwerze: NEXUS_DATA_DIR=<etap>/dane, klucze w <etap>/konfiguracja."""
-    katalog = Path("/danaco/nexus/aplikacja") / etap
+    katalog = Path("/danaco-projects/danaco-nexus-1.0/nexus") / etap
     srodowisko.setenv("NEXUS_DATA_DIR", str(katalog / "dane"))
 
     ustawienia = Settings()
@@ -56,7 +59,7 @@ def test_klucze_etapu_w_jego_konfiguracji(srodowisko: pytest.MonkeyPatch, etap: 
     assert ustawienia.voice_google_key_file == katalog / "konfiguracja" / "google-api-key"
     assert ustawienia.research_semantic_scholar_key_file == katalog / "konfiguracja" / "semantic-scholar-key"
     # Chmura jest jedna — occ zawsze z wersji produkcji.
-    assert ustawienia.chmura_occ == Path("/danaco/nexus/aplikacja/produkcja/biezaca/deploy/chmura/occ.sh")
+    assert ustawienia.chmura_occ == OCC_PRODUKCJI
 
 
 def test_dzienniki_ida_za_katalogiem_danych(srodowisko: pytest.MonkeyPatch, tmp_path: Path) -> None:
