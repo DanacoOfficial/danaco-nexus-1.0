@@ -7,4 +7,5 @@ Aplikacja domeny głównej `danaco-nexus.pl`: konta, logowanie (dostawca OIDC) d
 | Katalog | Rola |
 |---|---|
 | `backend/` | API kont i dostawca OIDC (Python, FastAPI, PostgreSQL) |
-| `strona/` | strona główna `danaco-nexus.pl` |
+| `strona/` | strona główna `danaco-nexus.pl` oraz logowanie, zakładanie konta i panel konta |
+| `e2e/` | testy przeglądarkowe stron konta (Playwright, Caddy, zaplecze na tymczasowej bazie SQLite): `e2e/uruchom.sh` |
