@@ -71,6 +71,11 @@ export const accountEnvSchema = z.object({
   STRIPE_PRICE_PLUS: optionalSecret,
   STRIPE_PRICE_PRO: optionalSecret,
   STRIPE_PRICE_BUSINESS: optionalSecret,
+  /**
+   * Secret Danaco Nexus sends in X-Nexus-One-Sekret when it asks Sync to delete the data of a
+   * deleted Nexus account. Without it the internal deletion endpoint rejects every call.
+   */
+  NEXUS_ONE_SYNC_SEKRET: optionalSecret,
   /** Port of the separate Sync entry point (ADR-0012). */
   SYNC_PORT: z.coerce.number().int().min(1).max(65535).default(8081),
 });

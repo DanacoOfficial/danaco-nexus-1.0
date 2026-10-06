@@ -14,6 +14,7 @@ import { coreProviders } from '../app.module.js';
 import { Clock } from '../common/clock.js';
 import type { AccountConfig } from '../config.js';
 import { SigningKeysService } from '../keys/signing-keys.service.js';
+import { InternalController } from './internal.controller.js';
 import { SyncController } from './sync.controller.js';
 import { SyncService } from './sync.service.js';
 
@@ -48,7 +49,7 @@ export class SyncModule {
           },
         }),
       ],
-      controllers: [SyncController],
+      controllers: [SyncController, InternalController],
       providers: [
         ...shared,
         SyncService,
