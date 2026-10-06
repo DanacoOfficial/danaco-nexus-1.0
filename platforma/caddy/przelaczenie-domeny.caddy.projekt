@@ -41,7 +41,7 @@ danaco-nexus.pl {
 		max_size 2GB
 	}
 	log {
-		output file /var/log/caddy/danaco-nexus.access.log {
+		output file /danaco-services/logs/nexus/production/caddy/danaco-nexus.access.log {
 			roll_size 50MiB
 			roll_keep 60
 			roll_keep_for 720h
