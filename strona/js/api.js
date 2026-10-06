@@ -15,14 +15,11 @@ const komunikatBledu = (status, dane) => {
 export async function zadanie(metoda, sciezka, cialo) {
   const naglowki = { ...NAGLOWEK_ZADANIA };
   if (cialo !== undefined) naglowki["Content-Type"] = "application/json";
+  const opcje = { method: metoda, headers: naglowki, credentials: "same-origin" };
+  if (cialo !== undefined) opcje.body = JSON.stringify(cialo);
   let odpowiedz;
   try {
-    odpowiedz = await fetch(sciezka, {
-      method: metoda,
-      headers: naglowki,
-      body: cialo === undefined ? undefined : JSON.stringify(cialo),
-      credentials: "same-origin",
-    });
+    odpowiedz = await fetch(sciezka, opcje);
   } catch {
     return { ok: false, status: 0, dane: null, komunikat: BLAD_SIECI };
   }
@@ -44,7 +41,8 @@ export const parametrNext = () => new URLSearchParams(window.location.search).ge
 
 // Adres powrotu zatwierdza zaplecze; tu tylko ostatnia zapora przed przekierowaniem poza witrynę.
 export function przejdz(dalej, domyslny = "/konto") {
-  const poprawny = typeof dalej === "string" && /^\/(?![/\\])[^\\\u0000-\u001f\u007f]*$/.test(dalej);
+  const bezZnakowSterujacych = (tekst) => [...tekst].every((znak) => znak.charCodeAt(0) > 0x1f && znak !== "\x7f");
+  const poprawny = typeof dalej === "string" && /^\/(?![/\\])[^\\]*$/.test(dalej) && bezZnakowSterujacych(dalej);
   window.location.assign(poprawny ? dalej : domyslny);
 }
 
