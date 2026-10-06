@@ -1,0 +1,94 @@
+"""Dostęp do bazy PostgreSQL kont Nexus Home (SQLAlchemy, asyncio)."""
+
+from __future__ import annotations
+
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+from datetime import UTC, datetime
+from typing import Any
+
+from sqlalchemy import JSON, DateTime, TypeDecorator, event, inspect, text
+from sqlalchemy.dialects.postgresql import JSONB
+from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker, create_async_engine
+from sqlalchemy.orm import DeclarativeBase
+
+JsonType = JSON().with_variant(JSONB(), "postgresql")
+SCHEMA_LOCK_ID = 7_314_226  # bramka: bez-mutacji — każdy stały identyfikator blokady doradczej działa
+
+
+def _sqlite_pragmas(connection: Any, _record: Any) -> None:
+    cursor = connection.cursor()
+    cursor.execute("PRAGMA journal_mode=WAL")
+    cursor.execute("PRAGMA busy_timeout=30000")
+    cursor.close()
+
+
+def _existing_columns(connection: Any) -> dict[str, set[str]]:
+    inspector = inspect(connection)
+    return {
+        table: {column["name"] for column in inspector.get_columns(table)}
+        for table in inspector.get_table_names()
+    }
+
+
+def utcnow() -> datetime:
+    return datetime.now(UTC)
+
+
+class UtcDateTime(TypeDecorator[datetime]):
+    """Znacznik czasu zawsze ze strefą UTC (SQLite zwraca wartości bez strefy)."""
+
+    impl = DateTime(timezone=True)
+    cache_ok = True
+
+    def process_result_value(self, value: datetime | None, dialect: Any) -> datetime | None:
+        if value is not None and value.tzinfo is None:
+            return value.replace(tzinfo=UTC)
+        return value
+
+
+class Base(DeclarativeBase):
+    pass
+
+
+class Database:
+    def __init__(self, url: str) -> None:
+        sqlite = url.startswith("sqlite")
+        self.engine: AsyncEngine = create_async_engine(
+            url, pool_pre_ping=True, connect_args={"timeout": 30} if sqlite else {}
+        )
+        if sqlite:
+            event.listen(self.engine.sync_engine, "connect", _sqlite_pragmas)
+        self.sessions = async_sessionmaker(self.engine, expire_on_commit=False)
+
+    async def create_schema(self) -> None:
+        """Tworzy brakujące tabele i kolumny modułów; w PostgreSQL pod blokadą doradczą."""
+        from nexus_home.models import extra_columns
+
+        columns = extra_columns()
+        async with self.engine.begin() as connection:
+            postgres = connection.dialect.name == "postgresql"
+            if postgres:
+                await connection.execute(text(f"SELECT pg_advisory_xact_lock({SCHEMA_LOCK_ID})"))
+            await connection.run_sync(Base.metadata.create_all)
+            existing = await connection.run_sync(_existing_columns)
+            for table, column, pg_type, sqlite_type in columns:
+                if table in existing and column not in existing[table]:
+                    await connection.execute(
+                        text(
+                            f"ALTER TABLE {table} ADD COLUMN {column} {pg_type if postgres else sqlite_type}"
+                        )
+                    )
+
+    @asynccontextmanager
+    async def session(self) -> AsyncIterator[AsyncSession]:
+        async with self.sessions() as session:
+            try:
+                yield session
+                await session.commit()
+            except BaseException:
+                await session.rollback()
+                raise
+
+    async def close(self) -> None:
+        await self.engine.dispose()

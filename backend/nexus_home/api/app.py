@@ -1,0 +1,43 @@
+"""Aplikacja FastAPI Nexus Home: punkty konta i dostawca OIDC."""
+
+from __future__ import annotations
+
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+
+from fastapi import FastAPI
+
+from nexus_home.api import auth, konto, oidc
+from nexus_home.config import Settings, get_settings
+from nexus_home.db import Database
+from nexus_home.logging_setup import configure_logging, maskuj_tokeny_w_dzienniku_dostepu
+
+
+def create_app(settings: Settings | None = None, dzienniki: bool = True) -> FastAPI:
+    settings = settings or get_settings()
+
+    @asynccontextmanager
+    async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+        if dzienniki:
+            configure_logging(settings.data_dir / "logs", "api")
+        maskuj_tokeny_w_dzienniku_dostepu()
+        database = Database(settings.database_url)
+        await database.create_schema()
+        app.state.settings = settings
+        app.state.database = database
+        app.state.liczniki_prob = {}
+        app.state.login_throttle_konta = auth.LoginThrottle(settings.login_attempts_per_account_15_min)
+        app.state.oidc_throttle = auth.LoginThrottle(oidc.NIEUDANE_WYMIANY_NA_15_MIN)
+        yield
+        await database.close()
+
+    app = FastAPI(
+        title="Danaco Nexus Home",
+        lifespan=lifespan,
+        docs_url=None,
+        redoc_url=None,
+        openapi_url=None,
+    )
+    app.include_router(konto.router)
+    app.include_router(oidc.router)
+    return app
