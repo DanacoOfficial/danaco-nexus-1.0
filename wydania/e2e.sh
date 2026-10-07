@@ -3,7 +3,7 @@
 # Nexus Home loguje się do Nexusa (przeglądarka) i do Nexus One (API tokenów, Sync); Nexus Mail
 # jest pominięty do wdrożenia.
 #
-#   wydania/e2e.sh przedsionek|produkcja
+#   wydania/e2e.sh przedsionek|produkcja [--tylko scenariusze] [--oczekujace]
 #
 # Pliki konta testowego czyta tylko root, więc konto bez roota uruchamia testy przez sudo -n.
 # Hasła nie trafiają na wyjście. Kod 0 — zielone, 1 — błąd testu, 2 — złe użycie lub brak danych konta.
@@ -14,7 +14,7 @@ set -euo pipefail
 case "${1:-}" in
   przedsionek | produkcja) ;;
   -h | --help)
-    sed -n '2,10p' "$0" | sed 's/^# \{0,1\}//'
+    sed -n '2,11p' "$0" | sed 's/^# \{0,1\}//'
     exit 0
     ;;
   *)
@@ -32,11 +32,11 @@ ZMIENNE=(
   "E2E_NODE=$E2E_NODE"
   "PLAYWRIGHT_BROWSERS_PATH=${PLAYWRIGHT_BROWSERS_PATH_E2E:-/danaco/programy/web/playwright}"
 )
-for nazwa in E2E_PLIK_KONTA E2E_PLIK_BRAMY E2E_PLAYWRIGHT_MODULY; do
+for nazwa in E2E_PLIK_KONTA E2E_PLIK_BRAMY E2E_PLAYWRIGHT_MODULY E2E_PLIK_KONTA_BEZ_ASYSTENTA E2E_OCZEKUJACE; do
   if [ -n "${!nazwa:-}" ]; then ZMIENNE+=("$nazwa=${!nazwa}"); fi
 done
 
 if [ "$(id -u)" -eq 0 ]; then
-  exec env "${ZMIENNE[@]}" "$PYTHON" "$REPOZYTORIUM/testy-e2e/e2e_platformy.py" "$1"
+  exec env "${ZMIENNE[@]}" "$PYTHON" "$REPOZYTORIUM/testy-e2e/e2e_platformy.py" "$@"
 fi
-exec sudo -n env "${ZMIENNE[@]}" "$PYTHON" "$REPOZYTORIUM/testy-e2e/e2e_platformy.py" "$1"
+exec sudo -n env "${ZMIENNE[@]}" "$PYTHON" "$REPOZYTORIUM/testy-e2e/e2e_platformy.py" "$@"
