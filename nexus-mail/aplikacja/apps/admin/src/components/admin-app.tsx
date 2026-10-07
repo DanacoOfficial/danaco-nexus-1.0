@@ -9,7 +9,7 @@ import {
   type Domain,
   type Group,
   type Mailbox,
-  type OrganizationPolicy,
+  type Organization,
   type Overview,
   type QuarantineListing,
   type Role,
@@ -59,6 +59,8 @@ export function AdminApp({ email, locale, client: given }: AdminAppProps) {
   const client = useMemo(() => given ?? new AdminClient(), [given]);
   const [roles, setRoles] = useState<RoleAssignment[] | null>(null);
   const [organization, setOrganization] = useState<string | null>(null);
+  const [known, setKnown] = useState<Organization[]>([]);
+  const [newOrganization, setNewOrganization] = useState('');
   const [tab, setTab] = useState<Tab>('overview');
   const [notice, setNotice] = useState<string | null>(null);
 
@@ -67,6 +69,7 @@ export function AdminApp({ email, locale, client: given }: AdminAppProps) {
       (assigned) => {
         setRoles(assigned);
         setOrganization(assigned.find((entry) => entry.organizationId)?.organizationId ?? null);
+        if (assigned.length > 0) client.organizations().then(setKnown, () => undefined);
       },
       () => {
         setRoles([]);
@@ -89,9 +92,7 @@ export function AdminApp({ email, locale, client: given }: AdminAppProps) {
       </main>
     );
 
-  const organizations = [
-    ...new Set(roles.map((entry) => entry.organizationId).filter((id): id is string => id !== null)),
-  ];
+  const platformOwner = roles.some((entry) => entry.organizationId === null && entry.role === 'owner');
   return (
     <main className="mx-auto flex max-w-5xl flex-col gap-4 p-6">
       <header className="flex flex-wrap items-center justify-between gap-3">
@@ -110,11 +111,41 @@ export function AdminApp({ email, locale, client: given }: AdminAppProps) {
           }}
         />
         <datalist id="nm-organizations">
-          {organizations.map((id) => (
-            <option key={id} value={id} />
+          {known.map((entry) => (
+            <option key={entry.id} value={entry.id} label={entry.name} />
           ))}
         </datalist>
       </label>
+      {platformOwner ? (
+        <form
+          className="flex items-center gap-2"
+          onSubmit={(event) => {
+            event.preventDefault();
+            client.createOrganization(newOrganization.trim()).then((created) => {
+              setKnown((current) => [...current, created]);
+              setOrganization(created.id);
+              setNewOrganization('');
+              setNotice(t.saved);
+            }, report);
+          }}
+        >
+          <input
+            aria-label={t.organizationName}
+            className="w-72 rounded-lg border border-line bg-canvas px-3 py-2"
+            value={newOrganization}
+            onChange={(event) => {
+              setNewOrganization(event.target.value);
+            }}
+          />
+          <button
+            type="submit"
+            className="rounded-lg border border-line px-3 py-2"
+            disabled={!newOrganization.trim()}
+          >
+            {t.createOrganization}
+          </button>
+        </form>
+      ) : null}
       <nav className="flex gap-2" role="tablist">
         {TABS.map((name) => (
           <button
@@ -395,7 +426,7 @@ function OverviewPanel({ client, organization, t, onError }: PanelProps) {
     client.overview(organization).then(setOverview, onError);
   }, [client, organization, onError]);
   if (!overview) return null;
-  const { domains, users, policy, retention, deniedLast24h, services } = overview;
+  const { domains, users, retention, deniedLast24h, services } = overview;
   const state = (value: ServiceState) => (value === 'up' ? t.serviceUp : t.serviceDown);
   return (
     <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -419,11 +450,6 @@ function OverviewPanel({ client, organization, t, onError }: PanelProps) {
       </Tile>
       <Tile title={t.policy}>
         <p>
-          {policy
-            ? `${policy.mfaRequired ? t.overviewMfaOn : t.overviewMfaOff}, ${t.overviewPasswordLength.replace('{n}', String(policy.passwordMinLength))}`
-            : t.unavailable}
-        </p>
-        <p>
           {retention
             ? retention.retentionDays === null
               ? t.overviewNoRetention
@@ -441,7 +467,7 @@ function OverviewPanel({ client, organization, t, onError }: PanelProps) {
           {t.serviceControlPlane}: {state(services.controlPlane)}
         </p>
         <p>
-          {t.serviceAccounts}: {state(services.accounts)}
+          {t.serviceHome}: {state(services.home)}
         </p>
       </Tile>
     </div>
@@ -541,25 +567,14 @@ function Users({ client, organization, t, onError }: PanelProps) {
       <ul>
         {users.map((user) => (
           <li key={user.id} className="flex items-center gap-3">
-            {user.displayName} &lt;{user.email}&gt;
-            {user.status === 'disabled' ? (
-              <span>{t.disabled}</span>
-            ) : (
-              <button
-                type="button"
-                className={button}
-                aria-label={`${t.disable} ${user.email}`}
-                onClick={() => {
-                  client.disable(user.id).then(search, onError);
-                }}
-              >
-                {t.disable}
-              </button>
-            )}
+            {user.displayName ?? user.id} {user.email ? <>&lt;{user.email}&gt;</> : null}
+            {user.status === 'disabled' ? <span>{t.disabled}</span> : null}
+            {user.status === 'deleted' ? <span>{t.deleted}</span> : null}
+            <span className="text-muted">{user.mailboxes.map((mailbox) => mailbox.address).join(', ')}</span>
             <button
               type="button"
               className={button}
-              aria-label={`${t.mailboxes} ${user.email}`}
+              aria-label={`${t.mailboxes} ${user.email ?? user.id}`}
               onClick={() => {
                 setOpen(user.id);
               }}
@@ -569,7 +584,9 @@ function Users({ client, organization, t, onError }: PanelProps) {
           </li>
         ))}
       </ul>
-      {open ? <Mailboxes client={client} userId={open} t={t} onError={onError} /> : null}
+      {open ? (
+        <Mailboxes client={client} organization={organization} userId={open} t={t} onError={onError} />
+      ) : null}
     </div>
   );
 }
@@ -577,18 +594,13 @@ function Users({ client, organization, t, onError }: PanelProps) {
 const GB = 1024 ** 3;
 
 /** Mailboxes of one user: usage, quota in GB and sending on or off (e.g. after an account takeover). */
-function Mailboxes({
-  client,
-  userId,
-  t,
-  onError,
-}: Pick<PanelProps, 'client' | 't' | 'onError'> & { userId: string }) {
+function Mailboxes({ client, organization, userId, t, onError }: PanelProps & { userId: string }) {
   const [mailboxes, setMailboxes] = useState<Mailbox[]>([]);
   const [quotas, setQuotas] = useState<Record<string, string>>({});
   const [aliases, setAliases] = useState<Record<string, string>>({});
   const load = useCallback(() => {
-    client.mailboxes(userId).then(setMailboxes, onError);
-  }, [client, userId, onError]);
+    client.mailboxes(organization, userId).then(setMailboxes, onError);
+  }, [client, organization, userId, onError]);
   useEffect(load, [load]);
   if (mailboxes.length === 0) return <p>{t.empty}</p>;
   return (
@@ -836,84 +848,44 @@ function Admins({ client, organization, t, onError, onSaved }: PanelProps & { on
 }
 
 /** Sign-in rules of the organization; Nexus Accounts applies them at the next sign-in. */
+/** Mail retention of the organization; sign-in rules of accounts are set in Nexus Home. */
 function Policy({ client, organization, t, onError, onSaved }: PanelProps & { onSaved: () => void }) {
-  const [policy, setPolicy] = useState<OrganizationPolicy | null>(null);
   const [retention, setRetention] = useState<string | null>(null);
   useEffect(() => {
-    client.policy(organization).then(setPolicy, onError);
     client.retention(organization).then((loaded) => {
       setRetention(loaded.retentionDays === null ? '' : String(loaded.retentionDays));
     }, onError);
   }, [client, organization, onError]);
-  if (!policy || retention === null) return null;
+  if (retention === null) return null;
   return (
-    <div className="flex flex-col gap-6">
-      <form
-        className="flex flex-col gap-3"
-        onSubmit={(event) => {
-          event.preventDefault();
-          client.setPolicy(organization, policy).then((saved) => {
-            setPolicy(saved);
-            onSaved();
-          }, onError);
-        }}
-      >
-        <label className="flex items-center gap-2">
-          <input
-            type="checkbox"
-            checked={policy.mfaRequired}
-            onChange={(event) => {
-              setPolicy({ ...policy, mfaRequired: event.target.checked });
-            }}
-          />
-          {t.mfaRequired}
-        </label>
-        <label className="flex items-center gap-2">
-          {t.passwordMinLength}
-          <input
-            type="number"
-            min={8}
-            max={128}
-            className="w-24 rounded-lg border border-line bg-canvas px-3 py-2"
-            value={policy.passwordMinLength}
-            onChange={(event) => {
-              setPolicy({ ...policy, passwordMinLength: Number(event.target.value) });
-            }}
-          />
-        </label>
-        <button type="submit" className="self-start rounded-lg bg-accent px-3 py-2 text-on-accent">
-          {t.savePolicy}
-        </button>
-      </form>
-      <form
-        className="flex flex-col gap-3"
-        onSubmit={(event) => {
-          event.preventDefault();
-          const days = retention.trim() === '' ? null : Number(retention);
-          client.setRetention(organization, days).then((saved) => {
-            setRetention(saved.retentionDays === null ? '' : String(saved.retentionDays));
-            onSaved();
-          }, onError);
-        }}
-      >
-        <label className="flex items-center gap-2">
-          {t.retentionDays}
-          <input
-            type="number"
-            min={1}
-            max={3650}
-            className="w-24 rounded-lg border border-line bg-canvas px-3 py-2"
-            value={retention}
-            onChange={(event) => {
-              setRetention(event.target.value);
-            }}
-          />
-        </label>
-        <button type="submit" className="self-start rounded-lg bg-accent px-3 py-2 text-on-accent">
-          {t.saveRetention}
-        </button>
-      </form>
-    </div>
+    <form
+      className="flex flex-col gap-3"
+      onSubmit={(event) => {
+        event.preventDefault();
+        const days = retention.trim() === '' ? null : Number(retention);
+        client.setRetention(organization, days).then((saved) => {
+          setRetention(saved.retentionDays === null ? '' : String(saved.retentionDays));
+          onSaved();
+        }, onError);
+      }}
+    >
+      <label className="flex items-center gap-2">
+        {t.retentionDays}
+        <input
+          type="number"
+          min={1}
+          max={3650}
+          className="w-24 rounded-lg border border-line bg-canvas px-3 py-2"
+          value={retention}
+          onChange={(event) => {
+            setRetention(event.target.value);
+          }}
+        />
+      </label>
+      <button type="submit" className="self-start rounded-lg bg-accent px-3 py-2 text-on-accent">
+        {t.saveRetention}
+      </button>
+    </form>
   );
 }
 

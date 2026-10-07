@@ -1,21 +1,34 @@
 import { readFileSync } from 'node:fs';
 import { z } from 'zod';
 
+/** Comma-separated list without empty entries. */
+const list = z
+  .string()
+  .transform((value) =>
+    value
+      .split(',')
+      .map((entry) => entry.trim())
+      .filter(Boolean),
+  )
+  .pipe(z.array(z.string().min(1)));
+
 export const configSchema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   HOST: z.string().default('127.0.0.1'),
   PORT: z.coerce.number().int().min(1).max(65535).default(13004),
   DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/ }),
-  /** Issuer of Nexus Accounts (with `/oidc`); its JWKS verifies portal tokens. */
-  ACCOUNTS_ISSUER: z.url(),
-  /** Base URL of Nexus Accounts for its administration API and token endpoint. */
-  ACCOUNTS_URL: z.url(),
-  ADMIN_AUDIENCE: z.string().min(1).default('nexus-mail-admin'),
+  /** Issuer of Nexus Home (accounts); its key set verifies portal tokens. */
+  HOME_ISSUER: z.url(),
+  HOME_AUDIENCE: z.string().min(1).default('nexus-mail'),
+  /** Nexus Home clients whose tokens open the portal: the portal's own. */
+  HOME_CLIENTS: list.default(['nexus-mail-admin']),
+  /** Application key of Nexus Mail at Nexus Home (`nxa_…`): who an account is. */
+  HOME_APP_KEY: z.string().regex(/^nxa_[A-Za-z0-9_-]{20,}$/, 'must be a Nexus Home application key (nxa_…)'),
+  /** Nexus Home accounts (`sub`) that become platform owners at their first sign-in (ADR-0025). */
+  PLATFORM_OWNERS: list.default([]),
   CONTROL_PLANE_URL: z.url(),
   /** One of the control plane's `SERVICE_TOKENS`. */
   CONTROL_PLANE_TOKEN: z.string().min(32),
-  SERVICE_CLIENT_ID: z.string().min(1).default('nexus-admin-service'),
-  SERVICE_CLIENT_SECRET: z.string().min(32),
 });
 
 export type AppConfig = z.output<typeof configSchema>;

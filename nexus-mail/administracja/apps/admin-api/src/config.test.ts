@@ -11,30 +11,29 @@ describe('withFileSecrets', () => {
       withFileSecrets(
         {
           CONTROL_PLANE_TOKEN_FILE: '/run/secrets/token',
-          SERVICE_CLIENT_SECRET: 'set',
-          SERVICE_CLIENT_SECRET_FILE: '/x',
+          HOME_APP_KEY: 'set',
+          HOME_APP_KEY_FILE: '/x',
           EMPTY_FILE: '',
         },
         read,
       ),
-    ).toMatchObject({ CONTROL_PLANE_TOKEN: 't'.repeat(32), SERVICE_CLIENT_SECRET: 'set' });
+    ).toMatchObject({ CONTROL_PLANE_TOKEN: 't'.repeat(32), HOME_APP_KEY: 'set' });
   });
 
   it('loads the configuration with secrets from real files', () => {
     const directory = mkdtempSync(join(tmpdir(), 'secrets-'));
     writeFileSync(join(directory, 'db'), 'postgres://u:p@127.0.0.1:15432/admin\n');
-    writeFileSync(join(directory, 'secret'), 's'.repeat(40));
+    writeFileSync(join(directory, 'key'), `nxa_${'k'.repeat(43)}\n`);
     const config = loadConfig({
       DATABASE_URL_FILE: join(directory, 'db'),
-      ACCOUNTS_ISSUER: 'https://accounts.example.com/oidc',
-      ACCOUNTS_URL: 'https://accounts.example.com',
+      HOME_ISSUER: 'https://home.example.com',
+      HOME_APP_KEY_FILE: join(directory, 'key'),
       CONTROL_PLANE_URL: 'http://127.0.0.1:13002',
       CONTROL_PLANE_TOKEN: 't'.repeat(32),
-      SERVICE_CLIENT_SECRET_FILE: join(directory, 'secret'),
     });
     expect(config).toMatchObject({
       DATABASE_URL: 'postgres://u:p@127.0.0.1:15432/admin',
-      SERVICE_CLIENT_SECRET: 's'.repeat(40),
+      HOME_APP_KEY: `nxa_${'k'.repeat(43)}`,
     });
   });
 });

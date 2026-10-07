@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { loadConfig } from './config.js';
 import { providerChain } from './providers.js';
 
-const base = { ACCOUNTS_ISSUER: 'https://accounts.example.com' };
+const base = { HOME_ISSUER: 'https://home.example.com' };
 const keys = {
   OPENAI_API_KEY: 'o',
   OPENROUTER_API_KEY: 'r',

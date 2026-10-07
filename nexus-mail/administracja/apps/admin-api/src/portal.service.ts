@@ -1,12 +1,13 @@
+import { randomUUID } from 'node:crypto';
 import { type Actor, authorize, authorizeGrant, type Operation, type Role } from '@nexus-mail/rbac';
 import { type AuditRecord, type AuditStore, type RoleAssignment, type RoleStore } from './stores.js';
 import type {
-  AccountsClient,
   ControlPlaneClient,
   Domain,
+  HomeClient,
   Mailbox,
   MailingList,
-  OrganizationPolicy,
+  Organization,
   QuarantineListing,
   ServiceState,
   SharedMailbox,
@@ -29,14 +30,16 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 
 export interface OrganizationOverview {
   domains: { total: number; verified: number } | null;
-  /** Users of the organization; `disabled` counts the locked ones. */
+  /** Users of the organization; `disabled` counts accounts Nexus Home locked or no longer knows. */
   users: { total: number; disabled: number } | null;
-  policy: OrganizationPolicy | null;
   retention: { retentionDays: number | null } | null;
   /** Refused portal operations about the organization in the last 24 hours. */
   deniedLast24h: number;
-  services: { controlPlane: ServiceState; accounts: ServiceState };
+  services: { controlPlane: ServiceState; home: ServiceState };
 }
+
+/** A user of an organization: the Nexus Home account and its mailboxes in the organization's domains. */
+export type OrganizationUser = UserProfile & { mailboxes: { id: string; address: string }[] };
 
 export class PortalNotFound extends Error {
   constructor() {
@@ -46,16 +49,17 @@ export class PortalNotFound extends Error {
 }
 
 /**
- * Operations of the administration portal (ADR-0025). Every method resolves the target organization
- * from the target itself, decides with the role matrix, records the decision and only then calls the
- * control plane or Nexus Accounts.
+ * Operations of the administration portal (ADR-0025, ADR-0031). Every method resolves the target
+ * organization from the target itself, decides with the role matrix, records the decision and only then
+ * calls the control plane. Accounts are Nexus Home accounts; their sign-in rules and locks live there.
  */
 export class PortalService {
   constructor(
     private readonly roles: RoleStore,
     private readonly audit: AuditStore,
     private readonly controlPlane: ControlPlaneClient,
-    private readonly accounts: AccountsClient,
+    private readonly home: HomeClient,
+    private readonly platformOwners: readonly string[] = [],
   ) {}
 
   private async guard(
@@ -101,14 +105,37 @@ export class PortalService {
     return actor;
   }
 
-  /** The caller's roles; a platform administrator of Nexus Accounts becomes platform owner first. */
+  /** The caller's roles; a Nexus Home account listed in PLATFORM_OWNERS becomes platform owner first. */
   async me(subject: string): Promise<RoleAssignment[]> {
     const roles = await this.roles.rolesOf(subject);
-    if (roles.length > 0) return roles;
-    const profile = await this.accounts.user(subject);
-    if (!profile.roles.includes('admin')) return [];
+    if (roles.length > 0 || !this.platformOwners.includes(subject)) return roles;
     await this.roles.bootstrapPlatformOwner(subject);
     return this.roles.rolesOf(subject);
+  }
+
+  /** Organizations the caller may pick: every one for platform roles, otherwise those of their roles. */
+  async organizations(subject: string): Promise<Organization[]> {
+    const roles = await this.roles.rolesOf(subject);
+    if (roles.length === 0) return [];
+    const all = await this.controlPlane.organizations();
+    if (roles.some((entry) => entry.organizationId === null)) return all;
+    return all.filter((organization) => roles.some((entry) => entry.organizationId === organization.id));
+  }
+
+  /** A new organization; only platform owners manage organizations. */
+  async createOrganization(subject: string, name: string): Promise<Organization> {
+    await this.guard(subject, 'admins.manage', null, name);
+    const organization = { id: randomUUID(), name };
+    await this.controlPlane.upsertOrganization(organization.id, organization.name);
+    return organization;
+  }
+
+  private async requireOrganization(organizationId: string): Promise<Organization> {
+    const organization = (await this.controlPlane.organizations()).find(
+      (entry) => entry.id === organizationId,
+    );
+    if (!organization) throw new PortalNotFound();
+    return organization;
   }
 
   async admins(subject: string, organizationId: string): Promise<RoleAssignment[]> {
@@ -167,16 +194,30 @@ export class PortalService {
 
   async addDomain(subject: string, organizationId: string, name: string): Promise<Domain> {
     await this.guard(subject, 'domains.write', organizationId, name);
-    // Organizations are mastered in Accounts; the control plane needs its replica before the domain.
-    const organization = (await this.accounts.organizations()).find((entry) => entry.id === organizationId);
-    if (!organization) throw new PortalNotFound();
-    await this.controlPlane.upsertOrganization(organization.id, organization.name);
+    await this.requireOrganization(organizationId);
     return this.controlPlane.createDomain(name, organizationId);
   }
 
-  async users(subject: string, organizationId: string, query: string): Promise<UserProfile[]> {
+  /** Users of the organization matching `query` in their name, e-mail or mailbox addresses. */
+  async users(subject: string, organizationId: string, query: string): Promise<OrganizationUser[]> {
     await this.guard(subject, 'users.read', organizationId, null);
-    return (await this.accounts.users(query, 100)).filter((user) => user.organizationId === organizationId);
+    const users = await this.organizationUsers(organizationId);
+    const needle = query.trim().toLowerCase();
+    return users.filter((user) =>
+      [user.email, user.displayName, ...user.mailboxes.map((mailbox) => mailbox.address)].some((value) =>
+        value?.toLowerCase().includes(needle),
+      ),
+    );
+  }
+
+  private async organizationUsers(organizationId: string): Promise<OrganizationUser[]> {
+    const members = await this.controlPlane.members(organizationId);
+    return Promise.all(
+      members.map(async (member) => ({
+        ...(await this.home.user(member.subject)),
+        mailboxes: member.mailboxes,
+      })),
+    );
   }
 
   /**
@@ -252,24 +293,6 @@ export class PortalService {
     await this.guard(subject, operation, organizationId, target);
   }
 
-  /** Sign-in policy of the organization (Nexus Accounts). */
-  async policy(subject: string, organizationId: string): Promise<OrganizationPolicy> {
-    await this.guard(subject, 'policies.read', organizationId, null);
-    const organization = (await this.accounts.organizations()).find((entry) => entry.id === organizationId);
-    if (!organization) throw new PortalNotFound();
-    return { mfaRequired: organization.mfaRequired, passwordMinLength: organization.passwordMinLength };
-  }
-
-  async setPolicy(
-    subject: string,
-    organizationId: string,
-    policy: Partial<OrganizationPolicy>,
-  ): Promise<OrganizationPolicy> {
-    await this.guard(subject, 'policies.write', organizationId, JSON.stringify(policy));
-    const updated = await this.accounts.updatePolicy(organizationId, policy);
-    return { mfaRequired: updated.mfaRequired, passwordMinLength: updated.passwordMinLength };
-  }
-
   /**
    * Mail retention of the organization (control plane). An organization without a replica in the
    * control plane has never had a domain or a retention period, so it keeps mail without a limit.
@@ -285,9 +308,7 @@ export class PortalService {
     retentionDays: number | null,
   ): Promise<{ retentionDays: number | null }> {
     await this.guard(subject, 'policies.write', organizationId, JSON.stringify({ retentionDays }));
-    const organization = (await this.accounts.organizations()).find((entry) => entry.id === organizationId);
-    if (!organization) throw new PortalNotFound();
-    await this.controlPlane.upsertOrganization(organization.id, organization.name);
+    await this.requireOrganization(organizationId);
     return this.controlPlane.setRetention(organizationId, retentionDays);
   }
 
@@ -298,32 +319,25 @@ export class PortalService {
   async overview(subject: string, organizationId: string): Promise<OrganizationOverview> {
     await this.guard(subject, 'monitoring.read', organizationId, null);
     const orNull = <T>(promise: Promise<T>): Promise<T | null> => promise.catch(() => null);
-    const [domains, users, organizations, retention, deniedLast24h, controlPlane, accounts] =
-      await Promise.all([
-        orNull(this.controlPlane.domains()),
-        orNull(this.accounts.everyUser()),
-        orNull(this.accounts.organizations()),
-        orNull(this.retentionOf(organizationId)),
-        this.audit.countDenied(organizationId, new Date(Date.now() - DAY_MS)),
-        this.controlPlane.live(),
-        this.accounts.live(),
-      ]);
+    const [domains, members, retention, deniedLast24h, controlPlane, home] = await Promise.all([
+      orNull(this.controlPlane.domains()),
+      orNull(this.organizationUsers(organizationId)),
+      orNull(this.retentionOf(organizationId)),
+      this.audit.countDenied(organizationId, new Date(Date.now() - DAY_MS)),
+      this.controlPlane.live(),
+      this.home.live(),
+    ]);
     const owned = domains?.filter((domain) => domain.organizationId === organizationId);
-    const members = users?.filter((user) => user.organizationId === organizationId);
-    const organization = organizations?.find((entry) => entry.id === organizationId);
     return {
       domains: owned
         ? { total: owned.length, verified: owned.filter((domain) => domain.verified).length }
         : null,
       users: members
-        ? { total: members.length, disabled: members.filter((user) => user.status === 'disabled').length }
-        : null,
-      policy: organization
-        ? { mfaRequired: organization.mfaRequired, passwordMinLength: organization.passwordMinLength }
+        ? { total: members.length, disabled: members.filter((user) => user.status !== 'active').length }
         : null,
       retention,
       deniedLast24h,
-      services: { controlPlane, accounts },
+      services: { controlPlane, home },
     };
   }
 
@@ -392,9 +406,7 @@ export class PortalService {
     input: { localPart: string; domain: string; displayName?: string },
   ): Promise<SharedMailbox> {
     await this.guard(subject, 'shared.write', organizationId, `${input.localPart}@${input.domain}`);
-    const organization = (await this.accounts.organizations()).find((entry) => entry.id === organizationId);
-    if (!organization) throw new PortalNotFound();
-    await this.controlPlane.upsertOrganization(organization.id, organization.name);
+    await this.requireOrganization(organizationId);
     return this.controlPlane.createSharedMailbox(organizationId, input);
   }
 
@@ -425,11 +437,15 @@ export class PortalService {
     await this.controlPlane.deleteSharedMailbox(organizationId, mailboxId);
   }
 
-  /** Mailboxes owned by a user of the organization (the organization is the user's own). */
-  async mailboxes(subject: string, userId: string): Promise<Mailbox[]> {
-    const user = await this.accounts.user(userId);
-    await this.guard(subject, 'mailboxes.read', user.organizationId, userId);
-    return this.controlPlane.mailboxesOf(userId);
+  /** Mailboxes of a user in the organization's domains; mailboxes elsewhere are not the organization's. */
+  async mailboxes(subject: string, organizationId: string, userId: string): Promise<Mailbox[]> {
+    await this.guard(subject, 'mailboxes.read', organizationId, userId);
+    const owned = new Set(
+      (await this.controlPlane.domains())
+        .filter((domain) => domain.organizationId === organizationId)
+        .map((domain) => domain.name),
+    );
+    return (await this.controlPlane.mailboxesOf(userId)).filter((mailbox) => owned.has(mailbox.domain));
   }
 
   /** Quota of a mailbox; the organization comes from the mailbox's owner. */
@@ -461,15 +477,9 @@ export class PortalService {
     // System and shared mailboxes have no owner; shared ones are managed through the organization's
     // shared-mailbox operations (ADR-0030), not through these per-user mailbox operations.
     if (!mailbox.ownerSubject) throw new PortalNotFound();
-    const owner = await this.accounts.user(mailbox.ownerSubject);
-    await this.guard(subject, operation, owner.organizationId, mailbox.address);
+    // The organization is the one of the mailbox's domain, whatever the request path says.
+    const { organizationId } = await this.controlPlane.domain(mailbox.domain);
+    await this.guard(subject, operation, organizationId, mailbox.address);
     return mailbox;
-  }
-
-  /** Locks a user; the organization is the user's own, whatever the request path says. */
-  async disableUser(subject: string, userId: string): Promise<void> {
-    const user = await this.accounts.user(userId);
-    await this.guard(subject, 'users.lock', user.organizationId, userId);
-    await this.accounts.disable(userId);
   }
 }

@@ -22,29 +22,30 @@ describe('withFileSecrets', () => {
 
   it('reads real files by default', () => {
     const directory = mkdtempSync(join(tmpdir(), 'secrets-'));
-    writeFileSync(join(directory, 'issuer'), 'https://accounts.example.com');
-    expect(loadConfig({ ACCOUNTS_ISSUER_FILE: join(directory, 'issuer') }).ACCOUNTS_ISSUER).toBe(
-      'https://accounts.example.com',
+    writeFileSync(join(directory, 'issuer'), 'https://home.example.com');
+    expect(loadConfig({ HOME_ISSUER_FILE: join(directory, 'issuer') }).HOME_ISSUER).toBe(
+      'https://home.example.com',
     );
   });
 });
 
 describe('loadConfig', () => {
   it('defaults to a local Ollama on the development port', () => {
-    const config = loadConfig({ ACCOUNTS_ISSUER: 'https://accounts.example.com' });
+    const config = loadConfig({ HOME_ISSUER: 'https://home.example.com' });
     expect(config).toMatchObject({
       HOST: '127.0.0.1',
       PORT: 13003,
       ASSISTANT_PROVIDERS: ['ollama'],
       ASSISTANT_LOCAL_ONLY: false,
       OLLAMA_MODEL: 'qwen2.5:0.5b',
-      ASSISTANT_AUDIENCE: 'nexus-mail-assistant',
+      HOME_AUDIENCE: 'nexus-mail',
+      HOME_CLIENTS: ['nexus-mail-web', 'nexus-mail-mobile'],
     });
   });
 
   it('reads a fallback chain and local mode', () => {
     const config = loadConfig({
-      ACCOUNTS_ISSUER: 'https://accounts.example.com',
+      HOME_ISSUER: 'https://home.example.com',
       ASSISTANT_PROVIDERS: 'anthropic, ollama',
       ASSISTANT_LOCAL_ONLY: 'true',
     });
@@ -53,12 +54,10 @@ describe('loadConfig', () => {
   });
 
   it('rejects unknown providers, local mode without Ollama and a missing issuer', () => {
-    expect(() =>
-      loadConfig({ ACCOUNTS_ISSUER: 'https://a.example', ASSISTANT_PROVIDERS: 'skynet' }),
-    ).toThrow();
+    expect(() => loadConfig({ HOME_ISSUER: 'https://a.example', ASSISTANT_PROVIDERS: 'skynet' })).toThrow();
     expect(() =>
       loadConfig({
-        ACCOUNTS_ISSUER: 'https://a.example',
+        HOME_ISSUER: 'https://a.example',
         ASSISTANT_PROVIDERS: 'openai',
         ASSISTANT_LOCAL_ONLY: 'true',
       }),

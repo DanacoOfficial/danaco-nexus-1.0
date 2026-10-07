@@ -32,7 +32,7 @@ describe('productionDependencies', () => {
     const lines: string[] = [];
     const logger = new JsonLogger((line) => lines.push(line));
     const dependencies = productionDependencies(
-      loadConfig({ ACCOUNTS_ISSUER: 'https://accounts.example.com' }),
+      loadConfig({ HOME_ISSUER: 'https://home.example.com' }),
       {},
       logger,
     );
@@ -68,7 +68,7 @@ describe('bearerToken', () => {
   });
 
   it('builds a verifier that fetches the issuer JWKS', async () => {
-    const verify = tokenVerifier(loadConfig({ ACCOUNTS_ISSUER: 'https://accounts.example.com/' }));
+    const verify = tokenVerifier(loadConfig({ HOME_ISSUER: 'https://home.example.com/' }));
     expect(await verify('x.y.z')).toBeNull();
   });
 });

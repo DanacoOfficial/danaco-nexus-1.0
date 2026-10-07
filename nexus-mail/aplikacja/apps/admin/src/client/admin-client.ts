@@ -12,12 +12,18 @@ export interface Domain {
   verified: boolean;
 }
 
+export interface Organization {
+  id: string;
+  name: string;
+}
+
+/** A Nexus Home account owning mailboxes in the organization's domains. */
 export interface UserProfile {
   id: string;
-  email: string;
-  displayName: string;
-  organizationId: string | null;
-  status: string;
+  email: string | null;
+  displayName: string | null;
+  status: 'active' | 'disabled' | 'deleted';
+  mailboxes: { id: string; address: string }[];
 }
 
 export interface AuditRecord {
@@ -72,10 +78,11 @@ export class AdminError extends Error {
 /** What the portal interface needs from the admin API. */
 export interface AdminApi {
   me: () => Promise<RoleAssignment[]>;
+  organizations: () => Promise<Organization[]>;
+  createOrganization: (name: string) => Promise<Organization>;
   domains: (organization: string) => Promise<Domain[]>;
   addDomain: (organization: string, name: string) => Promise<Domain>;
   users: (organization: string, query: string) => Promise<UserProfile[]>;
-  disable: (userId: string) => Promise<void>;
   admins: (organization: string) => Promise<RoleAssignment[]>;
   grant: (organization: string, subject: string, role: Role) => Promise<void>;
   revoke: (organization: string, subject: string) => Promise<void>;
@@ -91,13 +98,11 @@ export interface AdminApi {
   ) => Promise<Group>;
   setGroupMembers: (organization: string, domain: string, id: string, recipients: string[]) => Promise<Group>;
   deleteGroup: (organization: string, domain: string, id: string) => Promise<void>;
-  mailboxes: (userId: string) => Promise<Mailbox[]>;
+  mailboxes: (organization: string, userId: string) => Promise<Mailbox[]>;
   setQuota: (mailboxId: string, quotaBytes: number) => Promise<Mailbox>;
   setSuspended: (mailboxId: string, enabled: boolean) => Promise<Mailbox>;
   setAliases: (mailboxId: string, aliases: string[]) => Promise<Mailbox>;
   setLegalHold: (mailboxId: string, enabled: boolean) => Promise<Mailbox>;
-  policy: (organization: string) => Promise<OrganizationPolicy>;
-  setPolicy: (organization: string, policy: OrganizationPolicy) => Promise<OrganizationPolicy>;
   retention: (organization: string) => Promise<Retention>;
   setRetention: (organization: string, retentionDays: number | null) => Promise<Retention>;
   overview: (organization: string) => Promise<Overview>;
@@ -153,21 +158,14 @@ export type ServiceState = 'up' | 'down';
 export interface Overview {
   domains: { total: number; verified: number } | null;
   users: { total: number; disabled: number } | null;
-  policy: OrganizationPolicy | null;
   retention: Retention | null;
   deniedLast24h: number;
-  services: { controlPlane: ServiceState; accounts: ServiceState };
+  services: { controlPlane: ServiceState; home: ServiceState };
 }
 
 /** Mail retention of an organization in days; `null` keeps mail without a time limit. */
 export interface Retention {
   retentionDays: number | null;
-}
-
-/** Sign-in rules of an organization, enforced by Nexus Accounts. */
-export interface OrganizationPolicy {
-  mfaRequired: boolean;
-  passwordMinLength: number;
 }
 
 /** Calls of the portal BFF (`/api/admin/...`); state-changing calls carry the CSRF marker. */
@@ -191,6 +189,14 @@ export class AdminClient implements AdminApi {
     return (await this.call<{ roles: RoleAssignment[] }>('me')).roles;
   }
 
+  organizations(): Promise<Organization[]> {
+    return this.call('organizations');
+  }
+
+  createOrganization(name: string): Promise<Organization> {
+    return this.call('organizations', 'POST', { name });
+  }
+
   domains(organization: string): Promise<Domain[]> {
     return this.call(`organizations/${organization}/domains`);
   }
@@ -201,10 +207,6 @@ export class AdminClient implements AdminApi {
 
   users(organization: string, query: string): Promise<UserProfile[]> {
     return this.call(`organizations/${organization}/users?query=${encodeURIComponent(query)}`);
-  }
-
-  disable(userId: string): Promise<void> {
-    return this.call(`users/${userId}/disable`, 'POST');
   }
 
   admins(organization: string): Promise<RoleAssignment[]> {
@@ -221,14 +223,6 @@ export class AdminClient implements AdminApi {
 
   audit(organization: string): Promise<AuditRecord[]> {
     return this.call(`organizations/${organization}/audit?limit=100`);
-  }
-
-  policy(organization: string): Promise<OrganizationPolicy> {
-    return this.call(`organizations/${organization}/policy`);
-  }
-
-  setPolicy(organization: string, policy: OrganizationPolicy): Promise<OrganizationPolicy> {
-    return this.call(`organizations/${organization}/policy`, 'PUT', policy);
   }
 
   retention(organization: string): Promise<Retention> {
@@ -319,8 +313,8 @@ export class AdminClient implements AdminApi {
     return this.call(`${this.listsPath(organization, domain)}/${encodeURIComponent(id)}`, 'DELETE');
   }
 
-  mailboxes(userId: string): Promise<Mailbox[]> {
-    return this.call(`users/${userId}/mailboxes`);
+  mailboxes(organization: string, userId: string): Promise<Mailbox[]> {
+    return this.call(`organizations/${organization}/users/${userId}/mailboxes`);
   }
 
   setQuota(mailboxId: string, quotaBytes: number): Promise<Mailbox> {

@@ -11,9 +11,20 @@ export const configSchema = z
     NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
     HOST: z.string().default('127.0.0.1'),
     PORT: z.coerce.number().int().min(1).max(65535).default(13003),
-    /** Issuer of Nexus Accounts; its JWKS verifies the callers' access tokens. */
-    ACCOUNTS_ISSUER: z.url(),
-    ASSISTANT_AUDIENCE: z.string().min(1).default('nexus-mail-assistant'),
+    /** Issuer of Nexus Home (accounts); its key set verifies the callers' access tokens. */
+    HOME_ISSUER: z.url(),
+    HOME_AUDIENCE: z.string().min(1).default('nexus-mail'),
+    /** Nexus Home clients of Nexus Mail whose tokens may use the assistant. */
+    HOME_CLIENTS: z
+      .string()
+      .default('nexus-mail-web,nexus-mail-mobile')
+      .transform((value) =>
+        value
+          .split(',')
+          .map((entry) => entry.trim())
+          .filter(Boolean),
+      )
+      .pipe(z.array(z.string().min(1)).min(1)),
     /** Providers in fallback order, e.g. `ollama,anthropic`. */
     ASSISTANT_PROVIDERS: z
       .string()

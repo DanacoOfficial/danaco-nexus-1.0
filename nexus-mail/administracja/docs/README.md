@@ -10,7 +10,8 @@ Cztery role w organizacji — `owner`, `admin`, `helpdesk`, `auditor` — i rola
 `null`). Macierz 4 × 21 operacji jest w `packages/rbac/src/rbac.ts`; testy sprawdzają każdą parę.
 Zasady, których pilnuje `admin-api`:
 
-1. Organizację celu bierze się z danych celu (domena, użytkownik), nigdy z parametru żądania.
+1. Organizację celu bierze się z danych celu (domena, domena skrzynki), nigdy z parametru żądania.
 2. Nie można nadać roli wyższej niż własna ani zmienić własnej roli.
 3. Każda operacja — dozwolona, odrzucona i nieudana — trafia do audytu (bez danych osobowych).
-4. Operacje na płaszczyźnie sterowania i w Accounts wykonuje poświadczenie usługi, po sprawdzeniu roli.
+4. Operacje na płaszczyźnie sterowania wykonuje token usługi, po sprawdzeniu roli; o konta pyta się
+   Nexus Home kluczem aplikacji (ADR-0031).
