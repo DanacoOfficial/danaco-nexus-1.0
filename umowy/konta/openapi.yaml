@@ -206,9 +206,9 @@ paths:
           application/x-www-form-urlencoded:
             schema:
               type: object
-              required: [token, client_id]
+              required: [client_id]
               properties:
-                token: { type: string }
+                token: { type: string, description: "Brak tokenu też daje 200." }
                 client_id: { $ref: "#/components/schemas/IdentyfikatorKlienta" }
       responses:
         "200":
@@ -392,7 +392,7 @@ components:
       schema: { $ref: "#/components/schemas/Aplikacja" }
   responses:
     DostawcaNieskonfigurowany:
-      description: Dostawca nie ma wystawcy albo klucza podpisu.
+      description: Dostawca nie ma wystawcy (metadane) albo klucza podpisu (JWKS).
       content:
         application/json:
           schema:
@@ -591,10 +591,9 @@ components:
       required: [detail]
       properties:
         detail: { type: string }
-    OswiadczeniaKonta:
-      description: Treść `userinfo` i — poza `iss`, `aud`, `azp`, `sid`, `auth_time`, `iat`, `exp`, `nonce` — także `id_token`.
+    PolaKonta:
+      description: Oświadczenia o koncie wspólne dla `userinfo` i `id_token`.
       type: object
-      additionalProperties: false
       required: [sub, nexus_plan, nexus_active, nexus_apps]
       properties:
         sub: { type: string, format: uuid, description: Stały identyfikator konta. }
@@ -614,6 +613,11 @@ components:
           description: ZAPROPONOWANE — grupa konta i plan członka grupy, dochodzą z modułem grup (3.1c); dziś nieobecne.
           x-stan: zaproponowane
           type: object
+    OswiadczeniaKonta:
+      description: Treść `userinfo` według zakresów tokenu dostępu.
+      allOf:
+        - $ref: "#/components/schemas/PolaKonta"
+      unevaluatedProperties: false
     TokenDostepu:
       description: Treść tokenu dostępu (JWT `typ=at+jwt`, ES256, RFC 9068).
       type: object
@@ -634,7 +638,7 @@ components:
     TokenId:
       description: Treść `id_token` (JWT `typ=JWT`, ES256) — oświadczenia konta plus pola tokenu.
       allOf:
-        - $ref: "#/components/schemas/OswiadczeniaKonta"
+        - $ref: "#/components/schemas/PolaKonta"
         - type: object
           required: [iss, aud, azp, sid, auth_time, iat, exp]
           properties:
@@ -646,6 +650,7 @@ components:
             iat: { type: integer }
             exp: { type: integer }
             nonce: { type: string }
+      unevaluatedProperties: false
     TokenWylogowania:
       description: ZAPROPONOWANE — treść `logout_token` (JWT `typ=logout+jwt`, ES256) wysyłanego do aplikacji.
       x-stan: zaproponowane

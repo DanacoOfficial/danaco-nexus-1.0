@@ -1,0 +1,101 @@
+"""Schemathesis na działającym Home: odpowiedzi na wygenerowane żądania zgodne z umową.
+
+Home startuje jako osobny proces (uvicorn) na tymczasowej bazie. Sprawdzane są status, typ treści,
+nagłówki i schemat odpowiedzi oraz brak błędów 500. Kontroli, czy serwer przyjmuje dokładnie to, co
+dopuszcza schemat, nie włączamy: Home sprawdza semantykę (kod, PKCE, zakresy) ostrzej niż schemat.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import socket
+import subprocess
+import sys
+import time
+from collections.abc import Iterator
+from pathlib import Path
+
+import httpx
+import pytest
+from conftest import KLUCZ_APLIKACJI, SPECYFIKACJA
+from nexus_home import dostep
+
+KONTROLE = (
+    "not_a_server_error,status_code_conformance,content_type_conformance,"
+    "response_headers_conformance,response_schema_conformance"
+)
+
+
+def _wolny_port() -> int:
+    with socket.socket() as gniazdo:
+        gniazdo.bind(("127.0.0.1", 0))
+        return gniazdo.getsockname()[1]
+
+
+@pytest.fixture
+def adres_home(tmp_path: Path) -> Iterator[str]:
+    port = _wolny_port()
+    adres = f"http://127.0.0.1:{port}"
+    srodowisko = {
+        **os.environ,
+        "NEXUS_HOME_DATA_DIR": str(tmp_path / "dane"),
+        "NEXUS_HOME_DATABASE_URL": f"sqlite+aiosqlite:///{(tmp_path / 'home.db').as_posix()}",
+        "NEXUS_HOME_PUBLIC_URL": adres,
+        "NEXUS_HOME_COOKIE_SECURE": "false",
+        "NEXUS_HOME_KLUCZE_APLIKACJI": json.dumps({"nexus": dostep.skrot_klucza(KLUCZ_APLIKACJI)}),
+    }
+    serwer = subprocess.Popen(
+        [
+            sys.executable,
+            "-m",
+            "uvicorn",
+            "nexus_home.api.app:create_app",
+            "--factory",
+            "--port",
+            str(port),
+            "--log-level",
+            "warning",
+        ],
+        env=srodowisko,
+        cwd=tmp_path,
+    )
+    try:
+        for _ in range(100):
+            try:
+                if httpx.get(f"{adres}/.well-known/openid-configuration", timeout=1).status_code == 200:
+                    break
+            except httpx.TransportError:
+                time.sleep(0.1)
+        else:
+            raise RuntimeError("Home nie wystartował w 10 s")
+        yield adres
+    finally:
+        serwer.terminate()
+        serwer.wait(timeout=10)
+
+
+def test_odpowiedzi_home_zgodne_z_umowa_dla_wygenerowanych_zadan(adres_home: str, tmp_path: Path) -> None:
+    schemathesis = Path(sys.executable).with_name("schemathesis")
+    wynik = subprocess.run(
+        [
+            str(schemathesis),
+            "run",
+            str(SPECYFIKACJA),
+            "--url",
+            adres_home,
+            "--checks",
+            KONTROLE,
+            "--max-examples",
+            "40",
+            "--seed",
+            "20261006",
+            "-H",
+            f"Authorization: Bearer {KLUCZ_APLIKACJI}",
+        ],
+        capture_output=True,
+        text=True,
+        timeout=600,
+        cwd=tmp_path,
+    )
+    assert wynik.returncode == 0, wynik.stdout[-4000:] + wynik.stderr[-1000:]
