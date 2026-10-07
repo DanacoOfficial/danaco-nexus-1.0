@@ -1,0 +1,44 @@
+"""Kolejka wiadomości systemowych kont (``nexus_home.poczta.kolejka``).
+
+Wiersz powstaje w transakcji zdarzenia (rejestracja, prośba o odsyłacz, zmiana hasła, usunięcie konta),
+więc zdarzenie nie przepadnie bez wiadomości, a żądanie nie czeka na serwer poczty. Bez klucza obcego
+do ``portal_users``: wiadomość o usunięciu konta wychodzi już po jego usunięciu. Zmienne (z odsyłaczem
+niosącym token) znikają z wiersza, gdy wiadomość wyjdzie albo przepadnie.
+"""
+
+from __future__ import annotations
+
+import uuid
+from datetime import datetime
+from typing import Any
+
+from sqlalchemy import Integer, String, Uuid
+from sqlalchemy.orm import Mapped, mapped_column
+
+from nexus_home.db import Base, JsonType, UtcDateTime, utcnow
+
+STAN_CZEKA = "czeka"
+STAN_WYSLANA = "wyslana"
+#: Termin ważności minął przed wysyłką (np. odsyłacz odzyskiwania hasła już nie działa).
+STAN_PRZETERMINOWANA = "przeterminowana"
+#: Wiadomość nie wyszła po ``kolejka.MAKS_PROB`` próbach albo nie daje się złożyć.
+STAN_BLAD = "blad"
+
+
+class WiadomoscPoczty(Base):
+    """Wiadomość systemowa do jednego odbiorcy."""
+
+    __tablename__ = "poczta_kolejka"
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
+    kod: Mapped[str] = mapped_column(String(60))
+    odbiorca: Mapped[str] = mapped_column(String(320))
+    konto_id: Mapped[uuid.UUID | None] = mapped_column(Uuid, nullable=True, index=True)
+    zmienne: Mapped[dict[str, Any]] = mapped_column(JsonType, default=dict)
+    stan: Mapped[str] = mapped_column(String(20), default=STAN_CZEKA, index=True)
+    proby: Mapped[int] = mapped_column(Integer, default=0)
+    ostatni_blad: Mapped[str] = mapped_column(String(300), default="")
+    utworzona_at: Mapped[datetime] = mapped_column(UtcDateTime(), default=utcnow, index=True)
+    nastepna_at: Mapped[datetime] = mapped_column(UtcDateTime(), default=utcnow, index=True)
+    wazna_do: Mapped[datetime] = mapped_column(UtcDateTime())
+    zakonczona_at: Mapped[datetime | None] = mapped_column(UtcDateTime(), nullable=True, index=True)
