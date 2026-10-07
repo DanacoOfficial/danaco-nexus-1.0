@@ -1,0 +1,189 @@
+# Wdrożenie Nexus Home
+
+## Cel
+
+Instalacja etapów Nexus Home (przedsionek i produkcja) na serwerze ns341156 i wydania wspólnymi
+skryptami repozytorium głównego (`repozytorium/wydania`, konfiguracja `wydania/nexus-home.conf`).
+Do przełączenia domen (krok 5.1) Nexus Home działa tylko na pętli zwrotnej, bez adresu publicznego.
+
+## Kto korzysta
+
+Koordynator wdrożenia (konto `admin`, kroki administracyjne przez `sudo`), wspólne skrypty wydań
+(haki z `wydania/aplikacja.sh`) i jednostki systemd etapów.
+
+## Wykaz
+
+| Plik/katalog | Rola | Kto tworzy | Trwały |
+|---|---|---|---|
+| `wydania/aplikacja.sh` | haki wydań: bramka (zaplecze, skrypty, strona), skład wersji z `.venv`, kontrole etapu, schemat przed przełączeniem produkcji, test dymny | człowiek | tak |
+| `zainstaluj-etap.sh` | instalacja etapu: katalogi, `nexus-home.env`, `sekrety.env`, rola i baza PostgreSQL, schemat | człowiek | tak |
+| `nexus-home-cli.sh` | `nexus-home-cli` wersji z konfiguracją etapu, na koncie usług (schemat, klucze OIDC, konta, klucze aplikacji) | człowiek | tak |
+| `postgres/rola-i-baza.sql` | rola aplikacji i baza etapu (idempotentne; woła je `zainstaluj-etap.sh`) | człowiek | tak |
+| `stripe-zaloz-produkty.py` | produkty i ceny planów w Stripe (opis: `docs/platnosci/README.md`) | człowiek | tak |
+
+## Układ na serwerze
+
+| Co | Produkcja | Przedsionek |
+|---|---|---|
+| jednostka systemd | `danaco-nexus-home.service` | `danaco-nexus-home-przedsionek.service` |
+| zaplecze | `127.0.0.1:8920`, 2 procesy uvicorn | `127.0.0.1:8921`, 2 procesy uvicorn |
+| kod, `.venv`, strona | `nexus-home/produkcja/biezaca` → `wersje/<znacznik>` | `nexus-home/przedsionek/wersja` → `wersje/<znacznik>` |
+| konfiguracja (0700) | `nexus-home/produkcja/konfiguracja/` | `nexus-home/przedsionek/konfiguracja/` |
+| dane (0750, jedyny zapis usługi) | `nexus-home/produkcja/dane/` (dzienniki: `dane/logs/`) | `nexus-home/przedsionek/dane/` |
+| baza i rola | `nexus_home`, `nexus_home_app` | `nexus_home_przedsionek`, `nexus_home_test_app` |
+| wystawca OIDC | `https://danaco-nexus.pl` | `https://test.danaco-nexus.pl` |
+
+Ścieżki względem `/danaco-projects/danaco-nexus-1.0`. Konto usług obu etapów: `danaco-nexus`.
+Szablony jednostek: `repozytorium/platforma/jednostki/szablony/danaco-nexus-home*.service.szablon`,
+wartości: `platforma/kontrole/wartosci-ns341156.env` (`NEXUS_HOME_*`). Dzienniki wydań:
+`/danaco-services/logs/danaco-nexus-1.0/nexus-home/{budowa,przedsionek,produkcja}`.
+
+W katalogu konfiguracji etapu:
+
+| Plik | Prawa | Treść |
+|---|---|---|
+| `nexus-home.env` | 0640 | zmienne bez sekretów (niżej); `zainstaluj-etap.sh` dopisuje brakujące, istniejących nie zmienia |
+| `sekrety.env` | 0600 | sekrety w postaci zmiennych (na start pusty) |
+| `sekrety/` | 0700 | pliki sekretów 0600, np. klucz Stripe i sekret webhooka |
+| `oidc-klucze/` | 0700 | klucze podpisu OIDC (`<kid>.pem`, 0600); usługa czyta je tylko do odczytu |
+| `dym-konto.env` | 0600 | konto testowe testu dymnego: `NEXUS_DYM_LOGIN=<adres e-mail>`, `NEXUS_DYM_HASLO=…` |
+
+Pliki `*.env` czytają systemd (`EnvironmentFile=`) i powłoka (`nexus-home-cli.sh`): wartość ze znakami
+specjalnymi stoi w apostrofach, np. `NEXUS_HOME_KLUCZE_APLIKACJI='{"nexus": "<skrót>"}'` — w cudzysłowach
+systemd zdjąłby cudzysłowy z JSON-a.
+
+| Zmienna `nexus-home.env` | Wartość po instalacji |
+|---|---|
+| `NEXUS_HOME_DATABASE_URL` | `'postgresql+asyncpg://<rola>@/<baza>?host=…/nexus/produkcja/dane/run&port=5433'` |
+| `NEXUS_HOME_DATA_DIR` | `<etap>/dane` |
+| `NEXUS_HOME_PUBLIC_URL`, `NEXUS_HOME_OIDC_WYSTAWCA` | adres etapu z tabeli wyżej |
+| `NEXUS_HOME_COOKIE_SECURE` | `true` |
+| `NEXUS_HOME_PLATNOSCI_STRIPE_KLUCZ_PLIK`, `…_WEBHOOK_SEKRET_PLIK` | puste — sprzedaż wyłączona |
+
+Pozostałe zmienne (`NEXUS_HOME_KLUCZE_APLIKACJI`, `NEXUS_HOME_PLATNOSCI_CENY`, `…_KWOTY` i inne
+z `docs/platnosci/README.md`) dopisuje koordynator, gdy są potrzebne.
+
+## Baza
+
+PostgreSQL w klastrze Nexusa (`danaco-nexus-postgres`, gniazdo `nexus/produkcja/dane/run`, port 5433),
+nie SQLite: zaplecze pracuje w kilku procesach uvicorn, schemat uzgadnia pod blokadą doradczą
+PostgreSQL (`create_schema`), a płatności i kredyty zapisują równolegle z webhookami Stripe; SQLite
+szeregowałby te zapisy jednym zamkiem pliku. Konta przenosi `przenies-konta` z bazy Nexusa w tym samym
+klastrze. SQLite zostaje dla testów i e2e.
+
+Konto usług loguje się rolą etapu przez gniazdo metodą `peer` z mapą `pg_ident` — bez haseł. Wpisy
+należą do szablonów klastra w repozytorium Nexusa (`nexus/kod/deploy/postgres/*.szablon`):
+
+```text
+# pg_hba.conf.szablon
+local   nexus_home              nexus_home_app       peer map=nexus_home
+local   nexus_home_przedsionek  nexus_home_test_app  peer map=nexus_home_przedsionek
+# pg_ident.conf.szablon
+nexus_home              {{NEXUS_UZYTKOWNIK}}  nexus_home_app
+nexus_home_przedsionek  {{NEXUS_UZYTKOWNIK}}  nexus_home_test_app
+```
+
+Bez nich `zainstaluj-etap.sh` kończy się kodem 3 i wypisuje te wiersze. Limit połączeń ról: 30
+(produkcja) i 15 (przedsionek) przy `max_connections=80` klastra.
+
+## Uruchomienie (koordynator)
+
+```bash
+N=/danaco-projects/danaco-nexus-1.0
+W=$N/repozytorium/wydania
+```
+
+1. **Scalenie gałęzi.** `wdrozenie/home` do `main` w `nexus-home/kod` i w `repozytorium`; wpisy z sekcji
+   „Baza” do szablonów Nexusa (`nexus/kod/deploy/postgres/pg_hba.conf.szablon`, `pg_ident.conf.szablon`).
+2. **Konfiguracja klastra** (wpisy z kroku 1, przeładowanie bez restartu bazy):
+   ```bash
+   for f in pg_hba.conf pg_ident.conf; do
+     sudo -u danaco-nexus python3 $N/repozytorium/platforma/kontrole/renderuj.py \
+       -w $N/repozytorium/platforma/kontrole/wartosci-ns341156.env \
+       $N/nexus/kod/deploy/postgres/$f.szablon -o $N/nexus/produkcja/konfiguracja/postgres/$f --tryb 640
+   done
+   sudo systemctl reload danaco-nexus-postgres
+   ```
+3. **Pierwsza wersja** (bez sudo; ostatni wiersz to znacznik):
+   ```bash
+   $W/zbuduj.sh nexus-home
+   Z=<znacznik>
+   ```
+4. **Instalacja etapów** skryptem z wersji (drzewo `nexus-home/kod` bywa na innej gałęzi):
+   ```bash
+   sudo $N/nexus-home/wersje/$Z/deploy/zainstaluj-etap.sh przedsionek --sprawdz
+   sudo $N/nexus-home/wersje/$Z/deploy/zainstaluj-etap.sh przedsionek
+   sudo $N/nexus-home/wersje/$Z/deploy/zainstaluj-etap.sh produkcja
+   ```
+   Drugi bieg niczego nie zmienia (`--sprawdz` kończy się kodem 0). Schemat bazy powstaje kodem wersji `$Z`.
+5. **Klucze OIDC Nexusa** (ten sam wystawca i klucze zachowują ważność wydanych tokenów):
+   ```bash
+   CLI=$N/nexus-home/wersje/$Z/deploy/nexus-home-cli.sh
+   sudo ls $N/nexus/produkcja/konfiguracja/oidc-klucze $N/nexus/przedsionek/konfiguracja/oidc-klucze
+   sudo $CLI produkcja --wersja $Z oidc-klucze przenies --z $N/nexus/produkcja/konfiguracja/oidc-klucze
+   sudo $CLI przedsionek --wersja $Z oidc-klucze przenies --z $N/nexus/przedsionek/konfiguracja/oidc-klucze
+   ```
+   Etap bez kluczy Nexusa dostaje nowy klucz: `sudo $CLI przedsionek --wersja $Z oidc-klucze pokaz`.
+6. **Konta i konto testowe.** Konta z bazy Nexusa (najpierw próba, potem zapis):
+   ```bash
+   B='postgresql+asyncpg://nexus_app@/nexus?host='$N'/nexus/produkcja/dane/run&port=5433'
+   sudo $CLI produkcja --wersja $Z przenies-konta --z "$B" --proba
+   sudo $CLI produkcja --wersja $Z przenies-konta --z "$B"
+   ```
+   Konto testowe testu dymnego (produkcja go wymaga, przedsionek pomija logowanie bez niego):
+   ```bash
+   sudo install -m 600 -o danaco-nexus -g danaco-nexus \
+     $N/nexus/produkcja/konfiguracja/dym-konto.env $N/nexus-home/produkcja/konfiguracja/dym-konto.env
+   sudo grep -c '^NEXUS_DYM_LOGIN=.*@' $N/nexus-home/produkcja/konfiguracja/dym-konto.env
+   ```
+   Nexus Home loguje adresem e-mail: gdy wynik to `0`, `NEXUS_DYM_LOGIN` trzeba zmienić na adres e-mail
+   konta testowego przeniesionego z Nexusa.
+7. **Jednostki systemd** (tylko jednostki Nexus Home):
+   ```bash
+   J=$(mktemp -d)
+   python3 $N/repozytorium/platforma/jednostki/renderuj.py \
+     --wartosci $N/repozytorium/platforma/kontrole/wartosci-ns341156.env --do "$J"
+   sudo install -m 0644 -o root -g root "$J"/danaco-nexus-home.service "$J"/danaco-nexus-home-przedsionek.service /etc/systemd/system/
+   sudo systemctl daemon-reload
+   sudo systemctl enable danaco-nexus-home.service danaco-nexus-home-przedsionek.service
+   rm -r "$J"
+   ```
+   Jednostki startują przy pierwszym wypchnięciu (przeładowanie etapu).
+8. **Pierwsze wydanie:**
+   ```bash
+   sudo $W/wypchnij.sh nexus-home przedsionek $Z   # test dymny przedsionka
+   #    … test end-to-end na 127.0.0.1:8921 …
+   sudo $W/wypchnij.sh nexus-home produkcja         # schemat kodem wersji, test dymny, tag w repozytorium
+   $W/wersje.sh nexus-home
+   ```
+
+Kolejne wydania: `$W/zbuduj.sh nexus-home`, `sudo $W/wypchnij.sh nexus-home przedsionek`,
+`sudo $W/wypchnij.sh nexus-home produkcja`; cofnięcie: `sudo $W/cofnij.sh nexus-home 1`.
+
+## Bramka i wersja
+
+Bramka (`zbuduj.sh` bez `--bez-bramki`): `bramka backend --pelna` na pakiecie z drzewa budowy, `shellcheck`
+i `shfmt` skryptów `deploy/`, `html-validate` strony, `lychee --offline` (odnośniki lokalne i kotwice;
+adresów zewnętrznych bramka nie sprawdza), `pa11y` WCAG 2 AA (htmlcs i axe) każdej strony serwowanej
+przez Caddy jak na serwerze. Wersja: `backend/` (kod, `pyproject.toml`, `uv.lock`), `strona/`, `deploy/`,
+`docs/`, `README.md` i `.venv` z blokady (z sumami skrótu, pakiet `nexus_home` zainstalowany zwykle).
+
+## Test dymny
+
+Po przeładowaniu etapu (`wydania/dym.sh`): `GET /api/konto/stan` (proces wstaje dopiero po połączeniu
+z bazą i uzgodnieniu schematu), odkrywanie OIDC z wystawcą z `nexus-home.env`, JWKS z co najmniej
+jednym kluczem, strona główna wersji, a z `dym-konto.env` — logowanie i `GET /api/konto/ja`.
+Zmienne: `NEXUS_HOME_DYM_ADRES` (adres zaplecza), `NEXUS_HOME_DYM_STRONA` (strona przez bramę, po kroku 5.1),
+`NEXUS_HOME_DYM_KONTO`, `NEXUS_HOME_DYM_KONTO_WYMAGANE`, `DYM_LIMIT_S`. Porażka na produkcji cofa wersję
+(`przywracanie/1`); pierwsze wydanie nie ma do czego wrócić.
+
+## Krok 5.1
+
+Fragment bramy: `repozytorium/platforma/caddy/danaco-nexus-home.caddy.projekt` (opis instalacji w pliku).
+Po włączeniu: `ADRES_PRZEDSIONKA` i `ADRES_PRODUKCJI` w `wydania/nexus-home.conf` na adresy publiczne,
+`NEXUS_HOME_DYM_STRONA` przy wypchnięciu, webhook Stripe na `https://danaco-nexus.pl/api/konto/platnosci/webhook`
+(sekret do `sekrety/`, ścieżka w `NEXUS_HOME_PLATNOSCI_WEBHOOK_SEKRET_PLIK`).
+
+## Sprzątanie
+
+Katalog nie zbiera plików roboczych. Wersje sprząta `$W/sprzataj.sh nexus-home --wykonaj`.
