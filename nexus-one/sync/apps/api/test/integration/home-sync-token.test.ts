@@ -14,7 +14,8 @@ import { SyncEnums_ErrorType } from '../../src/proto/generated/components/sync/p
 import { createSyncApp } from '../../src/sync/sync.module';
 import { TokensService } from '../../src/tokens/tokens.service';
 import { startApp, uniqueEmail, type TestApp } from '../support/app';
-import { FakeHome } from '../support/home';
+import { FakeHome, HOME_APP_KEY } from '../support/home';
+import { homeSignIn, postToken } from '../support/home-session';
 
 const META = { ip: '10.0.0.1', userAgent: 'NexusOne/154' };
 
@@ -25,7 +26,7 @@ let withoutHome: NestFastifyApplication;
 
 beforeAll(async () => {
   home = await new FakeHome().start();
-  t = await startApp({ NEXUS_HOME_ISSUER: home.issuer });
+  t = await startApp({ NEXUS_HOME_ISSUER: home.issuer, NEXUS_HOME_APP_KEY: HOME_APP_KEY });
   sync = await createSyncApp(t.config, undefined, t.clock);
   await sync.init();
   await sync.getHttpAdapter().getInstance().ready();
@@ -148,5 +149,24 @@ describe('Sync accepts access tokens of Nexus Home', () => {
       ['ext'],
     );
     expect((await getUpdates(sync, accessToken)).statusCode).toBe(200);
+  });
+
+  it('stops serving the access token of a session Home has stopped vouching for', async () => {
+    const user = await homeSignIn(t, home);
+    const syncScope = 'https://www.googleapis.com/auth/chromesync';
+    const refresh = (scope: string) =>
+      postToken(t, {
+        grant_type: 'refresh_token',
+        client_id: 'nexus-browser',
+        refresh_token: user.refreshToken,
+        scope,
+      });
+    const issued = (await refresh(syncScope)).json.access_token as string;
+    expect((await getUpdates(sync, issued)).statusCode).toBe(200);
+    home.accounts.get(user.sub)!.active = false;
+    expect((await refresh(syncScope)).json.error).toBe('invalid_grant');
+    const after = await getUpdates(sync, issued);
+    expect(after.statusCode).toBe(401);
+    expect(after.json().code).toBe('session_revoked');
   });
 });

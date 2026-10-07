@@ -18,11 +18,10 @@ import { preferenceTagHash } from '../../src/sync/family-prefs';
 import { SYNC_SCOPE } from '../../src/sync/sync.controller';
 import { createSyncApp } from '../../src/sync/sync.module';
 import { TokensService } from '../../src/tokens/tokens.service';
-import { PortalClient, startApp, uniqueEmail, type TestApp } from '../support/app';
+import { AccountClient, startApp, type TestApp } from '../support/app';
 
 let t: TestApp;
 let sync: NestFastifyApplication;
-const PASSWORD = 'correct horse battery staple';
 
 beforeAll(async () => {
   t = await startApp();
@@ -36,16 +35,8 @@ afterAll(async () => {
 });
 
 async function user(name: string) {
-  const email = uniqueEmail(name);
-  const client = new PortalClient(t.app);
-  await client.request('POST', '/v1/auth/register', {
-    email,
-    password: PASSWORD,
-    displayName: name,
-  });
-  await client.request('POST', '/v1/auth/verify-email', { token: t.mailbox.token(email) });
-  const login = await client.request('POST', '/v1/auth/login', { email, password: PASSWORD });
-  return { client, accountId: login.json.accountId as string };
+  const client = await AccountClient.create(t, name);
+  return { client, accountId: client.accountId };
 }
 
 async function syncCall(
