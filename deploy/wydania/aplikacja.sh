@@ -52,7 +52,7 @@ CADDY
   pid=$!
   SPRZATANIE+=("kill $pid 2>/dev/null")
   for proba in $(seq 1 50); do
-    if curl -fsS -o /dev/null "http://127.0.0.1:$port/"; then break; fi
+    if curl -fsS -o /dev/null "http://127.0.0.1:$port/" 2>/dev/null; then break; fi
     if [ "$proba" -eq 50 ]; then
       cat "$robocze/caddy.log" >>"$DZIENNIK"
       kill "$pid" 2>/dev/null || true
