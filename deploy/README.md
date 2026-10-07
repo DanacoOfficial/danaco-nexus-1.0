@@ -216,6 +216,12 @@ W=$N/repozytorium/wydania
    sudo $CLI produkcja --wersja $Z przenies-konta --z "$B" --proba
    sudo $CLI produkcja --wersja $Z przenies-konta --z "$B"
    ```
+   Po wydaniu z umową planów platformy (07.10.2026) etap przechodzi na nowe plany przed startem API —
+   bez tego kolumna `miejsca` (NOT NULL w PostgreSQL) blokuje zapis subskrypcji w nowym modelu:
+   ```bash
+   sudo $CLI produkcja --wersja $Z plany-platformy
+   sudo $CLI produkcja --wersja $Z plany-platformy --wykonaj
+   ```
    Konto testowe testu dymnego (produkcja go wymaga, przedsionek pomija logowanie bez niego):
    ```bash
    sudo install -m 600 -o danaco-nexus -g danaco-nexus \
