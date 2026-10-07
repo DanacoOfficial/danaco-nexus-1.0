@@ -10,4 +10,4 @@ Aplikacja domeny głównej `danaco-nexus.pl`: konta, logowanie (dostawca OIDC) d
 | `strona/` | strona główna `danaco-nexus.pl` oraz logowanie, zakładanie konta i panel konta |
 | `e2e/` | testy przeglądarkowe stron konta (Playwright, Caddy, zaplecze na tymczasowej bazie SQLite): `e2e/uruchom.sh` |
 | `docs/platnosci/` | plany, płatności, grupy i kredyty: trasy, zdarzenia Stripe, zmienne środowiskowe, oświadczenia planu |
-| `deploy/` | `stripe-zaloz-produkty.py` — produkty i ceny planów w Stripe, wpisy `NEXUS_HOME_PLATNOSCI_CENY` i `…_KWOTY` |
+| `deploy/` | wdrożenie etapów i haki wydań (`deploy/README.md`) oraz `stripe-zaloz-produkty.py` — produkty i ceny planów w Stripe |
