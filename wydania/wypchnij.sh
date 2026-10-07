@@ -243,7 +243,7 @@ scal_do_repozytorium() {
     mow "repozytorium główne: pominięte (WYDANIA_REPOZYTORIUM=0)"
     return 0
   }
-  powtorka="git -C $repo subtree pull --prefix=$PREFIKS_REPOZYTORIUM $KOD $commit && git -C $repo -c credential.helper='!gh auth git-credential' push origin main"
+  powtorka="git -C $repo subtree pull --prefix=$PREFIKS_REPOZYTORIUM $KOD $commit && git -C $repo -c credential.helper='!/danaco/programy/bin/gh auth git-credential' push origin main"
   if [ -z "$commit" ]; then
     mow "UWAGA: repozytorium główne bez zmian — commit wersji nieznany"
     return 0
@@ -264,10 +264,10 @@ scal_do_repozytorium() {
     return 0
   fi
   mow "repozytorium główne: $PREFIKS_REPOZYTORIUM/ = ${commit:0:12} ($(git_jako_wlasciciel "$repo" rev-parse --short HEAD))"
-  if git_jako_wlasciciel "$repo" -c credential.helper='!gh auth git-credential' push --quiet origin main >>"$DZIENNIK_PROMOCJI" 2>&1; then
+  if git_jako_wlasciciel "$repo" -c credential.helper='!/danaco/programy/bin/gh auth git-credential' push --quiet origin main >>"$DZIENNIK_PROMOCJI" 2>&1; then
     mow "repozytorium główne wypchnięte (origin main)"
   else
-    mow "UWAGA: push repozytorium głównego nie powiódł się — git -C $repo -c credential.helper='!gh auth git-credential' push origin main"
+    mow "UWAGA: push repozytorium głównego nie powiódł się — git -C $repo -c credential.helper='!/danaco/programy/bin/gh auth git-credential' push origin main"
   fi
 }
 
