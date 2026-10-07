@@ -59,7 +59,8 @@ danaco-nexus.pl {
 	}
 	redir @panel_aplikacji https://app.danaco-nexus.pl{uri} 301
 	# Strony witryny Nexusa → nexus. (301); pozostałe adresy /portal/* (blog, kanały) też należą do witryny.
-	@adresy_witryny path /nexus /nexus/* /cennik /cennik/* /zastosowania /zastosowania/* /kontakt /kontakt/* /prywatnosc /prywatnosc/* /regulamin /regulamin/* /cookies /cookies/* /start /start/* /portal /portal/*
+	# Regulamin, polityka prywatności, cookies i kontakt są dokumentami platformy i podaje je Nexus Home.
+	@adresy_witryny path /nexus /nexus/* /cennik /cennik/* /zastosowania /zastosowania/* /start /start/* /portal /portal/*
 	redir @adresy_witryny https://nexus.danaco-nexus.pl{uri} 301
 	import danaco-nexus-home-strona /danaco-projects/danaco-nexus-1.0/nexus-home/produkcja/biezaca/strona
 }
