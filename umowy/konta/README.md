@@ -1,7 +1,7 @@
 # Umowa kont Nexus Home
 
 ## Cel
-Opis (OpenAPI 3.1) tego, czego aplikacje Nexus, Nexus One i Nexus Mail używają od Nexus Home: logowanie OIDC (odkrywanie, authorize z PKCE, token, userinfo, revoke, end-session, JWKS), roszczenia tokenów, punkty „kto to jest i czy ma dostęp" oraz sposób powiadamiania o unieważnieniu dostępu. Pole `x-stan` przy operacjach i schematach oddziela to, co działa w Home (`zaimplementowane`), od propozycji na etap 4 (`zaproponowane`: back-channel logout, klienci Nexusa i Nexus Mail, roszczenie grupy).
+Opis (OpenAPI 3.1) tego, czego aplikacje Nexus, Nexus One i Nexus Mail używają od Nexus Home: logowanie OIDC (odkrywanie, authorize z PKCE, token, userinfo, revoke, end-session, JWKS), roszczenia tokenów, punkty „kto to jest i czy ma dostęp" oraz sposób powiadamiania o unieważnieniu dostępu. Pole `x-stan` przy operacjach i schematach oddziela to, co działa w Home (`zaimplementowane`), od propozycji na etap 4 (`zaproponowane`: back-channel logout, klienci Nexusa i Nexus Mail).
 
 ## Kto korzysta
 Zespoły aplikacji przy przejściu na logowanie kontem Home (etap 4) oraz zaplecze Nexus Home, które musi pozostać zgodne z tym opisem.
@@ -29,7 +29,7 @@ uv pip install --python .venv/bin/python -e "$NEXUS_HOME_KOD/backend" aiosqlite 
 
 Co sprawdzają testy:
 - `test_specyfikacja.py` — poprawność OpenAPI 3.1, `x-stan` przy każdej operacji, zgodność wyliczeń (aplikacje, klienci, zakresy) ze stałymi w kodzie Home;
-- `test_zgodnosc.py` — pełne logowanie na prawdziwym zapleczu (authorize, token, odświeżenie, userinfo, dostęp tokenem i kluczem aplikacji, wylogowanie, zmiana hasła, blokada) i walidacja każdej odpowiedzi (status, nagłówki, treść) względem specyfikacji; test przypominający o zmianie `x-stan`, gdy Home zacznie ogłaszać back-channel logout;
+- `test_zgodnosc.py` — pełne logowanie na prawdziwym zapleczu (authorize, token, odświeżenie, userinfo, dostęp tokenem i kluczem aplikacji, grupa konta w oświadczeniach i dostępie, wylogowanie, zmiana hasła, blokada) i walidacja każdej odpowiedzi (status, nagłówki, treść) względem specyfikacji; test przypominający o zmianie `x-stan`, gdy Home zacznie ogłaszać back-channel logout;
 - `test_schemathesis.py` — Schemathesis na działającym procesie Home: wygenerowane żądania, odpowiedzi zgodne z umową, brak błędów 500.
 
 Narzędzia kontroli samej specyfikacji (programy serwera):
