@@ -12,7 +12,7 @@ object NexusConfig {
 
     val ORIGIN: String = BASE_URL
 
-    val HOST: String = Uri.parse(BASE_URL).host ?: "danaco-nexus.pl"
+    val HOST: String = Uri.parse(BASE_URL).host ?: "app.danaco-nexus.pl"
 
     /** Czy adres należy do Nexusa (aplikacja, API, chmura) – wtedy zostaje w oknie aplikacji. */
     fun isNexusHost(host: String?): Boolean {

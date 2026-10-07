@@ -1,4 +1,4 @@
-// Mostek aplikacji Android w oknie Nexusa (wstrzykiwany na początku dokumentu, tylko https://danaco-nexus.pl).
+// Mostek aplikacji Android w oknie Nexusa (wstrzykiwany na początku dokumentu, tylko https://app.danaco-nexus.pl).
 // Po zalogowaniu tworzy klucz urządzenia (POST /api/urzadzenia) i przekazuje go do natywnego magazynu,
 // zgłasza rozpoczęte zadania (lokalne powiadomienia po ich zakończeniu) i udostępnia window.nexusAndroid.
 (function () {

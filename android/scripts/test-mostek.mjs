@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 import vm from "node:vm";
 
 const assets = join(dirname(fileURLToPath(import.meta.url)), "..", "android", "app", "src", "main", "assets", "nexus");
-const ORIGIN = "https://danaco-nexus.pl";
+const ORIGIN = "https://app.danaco-nexus.pl";
 const RUN = "11111111-2222-3333-4444-555555555555";
 const CONVERSATION = "66666666-7777-8888-9999-000000000000";
 const TOKEN = "nxd_" + "k".repeat(43);

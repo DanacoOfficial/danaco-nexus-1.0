@@ -15,7 +15,7 @@ import pl.danaco.nexus.overlay.EdgeTabService
 import pl.danaco.nexus.web.BridgeMessage
 import pl.danaco.nexus.web.NexusAndroidPlugin
 
-/** Główne okno: aplikacja https://danaco-nexus.pl w WebView (Capacitor) z mostkiem natywnym. */
+/** Główne okno: aplikacja https://app.danaco-nexus.pl w WebView (Capacitor) z mostkiem natywnym. */
 class MainActivity : BridgeActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         installSplashScreen()
