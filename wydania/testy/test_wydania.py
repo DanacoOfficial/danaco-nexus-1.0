@@ -706,9 +706,14 @@ def test_hak_po_przelaczeniu_w_promocjach_i_cofnieciu(proba: Proba) -> None:
     proba.uruchom("wypchnij.sh", "przedsionek")
     wynik = proba.uruchom("wypchnij.sh", "produkcja", WYDANIA_REPOZYTORIUM="0")
     atrapy = proba.atrapy()
-    assert f"po przełączeniu przedsionek {pierwsza}" in atrapy and f"po przełączeniu produkcja {pierwsza}" in atrapy
+    assert (
+        f"po przełączeniu przedsionek {pierwsza}" in atrapy
+        and f"po przełączeniu produkcja {pierwsza}" in atrapy
+    )
     # Kolejność: restart jednostek, potem hak — przed testem dymnym.
-    assert atrapy.index("systemctl restart probna.service") < atrapy.index(f"po przełączeniu produkcja {pierwsza}")
+    assert atrapy.index("systemctl restart probna.service") < atrapy.index(
+        f"po przełączeniu produkcja {pierwsza}"
+    )
     assert f"brama przeładowana: {pierwsza}" in wynik.stderr
     promocje = (proba.dzienniki / APLIKACJA / "produkcja" / "promocje.log").read_text(encoding="utf-8")
     assert f"[produkcja] brama przeładowana: {pierwsza}" in promocje
@@ -726,7 +731,10 @@ def test_hak_po_przelaczeniu_w_promocjach_i_cofnieciu(proba: Proba) -> None:
     assert f"automatyczne cofnięcie {druga} → {pierwsza}" in wynik.stderr
     assert _cel(proba.biezaca) == pierwsza
     # Cofnięcie woła hak wersji, na którą cofnięto.
-    assert f"po przełączeniu produkcja {pierwsza}" in proba.atrapy().split(f"po przełączeniu produkcja {druga}")[1]
+    assert (
+        f"po przełączeniu produkcja {pierwsza}"
+        in proba.atrapy().split(f"po przełączeniu produkcja {druga}")[1]
+    )
     assert "nie przeszedł; produkcja wróciła do" in proba.atrapy()
 
     proba.uruchom("wypchnij.sh", "produkcja", druga, WYDANIA_REPOZYTORIUM="0")
