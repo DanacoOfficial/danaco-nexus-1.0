@@ -91,9 +91,8 @@
 .plan[data-obecny] { border-color: var(--tekst); }
 .plan h3 { margin: 0; font: 600 20px/1.2 var(--krój-naglowki); }
 .plan__cena { font-weight: 600; }
+.plan__netto { display: block; margin-top: 6px; font: 400 13px/1.4 var(--krój-tekst); letter-spacing: 0; color: var(--tekst-2); }
+.plan .plan__znacznik { justify-self: start; margin-bottom: 0; }
 .plan__zawartosc { display: grid; gap: 6px; padding-left: 18px; list-style: disc; color: var(--tekst-2); font-size: 14px; }
 .plan .przycisk, .plan .stan { justify-self: start; }
 .kupon { margin-top: 24px; }
-.zmiana { margin-top: 24px; padding-top: 8px; border-top: 1px solid var(--linia); }
-.odsylacz { margin-top: 12px; max-width: 560px; }
-.odsylacz input { font-family: var(--krój-kod, monospace); font-size: 13px; }

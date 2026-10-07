@@ -115,78 +115,39 @@ def test_saldo_nie_schodzi_ponizej_zera(baza: Database) -> None:
     asyncio.run(przebieg())
 
 
-def test_nowe_konto_dostaje_przydzial_startowy(baza: Database) -> None:
-    """Świeże konto ma móc od razu pracować — inaczej po rejestracji nic się nie dzieje.
-
-    Start to zakres okresu próbnego, a nie pełny przydział planu: pełny przychodzi dopiero
-    z opłaconą fakturą, a cennik obiecuje na początek właśnie zakres próbny.
-    """
+def test_nowe_konto_bez_przydzialu_nie_przyjmuje_zlecenia(baza: Database) -> None:
+    """Kredyty przychodzą wyłącznie z planu z asystentem albo z przedłużenia — nie ma startu."""
     konto = uuid.uuid4()
 
     async def przebieg() -> None:
-        from nexus_home.platnosci.plany import PLAN_DOMYSLNY, pozycja_katalogu
-
-        await kredyty.sprawdz_przed_zleceniem(baza, konto)
-        pozycja = pozycja_katalogu(PLAN_DOMYSLNY)
-        assert pozycja is not None and 0 < pozycja.probny_kredyty < pozycja.kredyty_okresowo
-        assert (await kredyty.stan(baza, konto)).saldo == pozycja.probny_kredyty
-        assert (await kredyty.historia(baza, konto))[0]["powod"] == "start"
-        # Przydział startowy jest jednorazowy.
-        await kredyty.pierwszy_przydzial(baza, konto)
-        assert (await kredyty.stan(baza, konto)).saldo == pozycja.probny_kredyty
+        with pytest.raises(kredyty.BrakKredytow):
+            await kredyty.sprawdz_przed_zleceniem(baza, konto)
+        assert (await kredyty.stan(baza, konto)).saldo == 0
+        assert await kredyty.historia(baza, konto) == []
 
     asyncio.run(przebieg())
 
 
-def test_zakres_probny_tylko_dla_planu_z_okresem_probnym(baza: Database) -> None:
-    """Plan bez okresu próbnego nie ma węższego zakresu — dostaje pełny przydział."""
-    osobiste, pro = uuid.uuid4(), uuid.uuid4()
+@pytest.mark.parametrize(
+    ("plan", "oczekiwane"),
+    [("free", 0), ("standard", 0), ("premium", 4_000), ("professional", 20_000), ("ultra", 80_000)],
+)
+def test_kredyty_planu_wedlug_krotnosci_agenta(baza: Database, plan: str, oczekiwane: int) -> None:
+    """Podstawą jest zakres dawnego planu Osobisty (4000); premium ×1, professional ×5, ultra ×20."""
+    konto = uuid.uuid4()
 
     async def przebieg() -> None:
-        from nexus_home.platnosci.plany import pozycja_katalogu
-
-        assert await kredyty.przydziel_z_planu(baza, osobiste, "osobisty", "okres-probny", probny=True) == (
-            pozycja_katalogu("osobisty").probny_kredyty
-        )
-        assert await kredyty.przydziel_z_planu(baza, pro, "pro", "okres-probny", probny=True) == (
-            pozycja_katalogu("pro").kredyty_okresowo
-        )
-
-    asyncio.run(przebieg())
-
-
-def test_zakup_ani_wpis_zerowy_nie_odbieraja_zakresu_probnego(baza: Database) -> None:
-    """Zakres próbny blokuje wyłącznie wcześniejszy przydział, a nie zakup czy wpis zerowy.
-
-    Konto, które najpierw dokupiło dostęp kwotą, a potem zaczęło okres próbny, nie dostało
-    nigdy przydziału startowego — faktura otwierająca okres próbny ma mu go dać.
-    """
-    po_zakupie, po_pustym_przebiegu = uuid.uuid4(), uuid.uuid4()
-
-    async def przebieg() -> None:
-        from nexus_home.platnosci.plany import pozycja_katalogu
-
-        probny = pozycja_katalogu("osobisty").probny_kredyty
-        await kredyty.przydziel(baza, po_zakupie, 630, "zakup", "Przedłużenie dostępu")
-        saldo = await kredyty.pierwszy_przydzial(baza, po_zakupie, "osobisty", "okres-probny")
-        assert saldo == 630 + probny
-        powody = [wpis["powod"] for wpis in await kredyty.historia(baza, po_zakupie)]
-        assert powody == ["okres-probny", "zakup"]
-
-        # Obciążenie przy saldzie zero zapisuje wpis ze zmianą 0 — to nie był przydział.
-        await kredyty.obciaz(baza, po_pustym_przebiegu, 5, "Praca agenta")
-        saldo = await kredyty.pierwszy_przydzial(baza, po_pustym_przebiegu, "osobisty", "okres-probny")
-        assert saldo == probny
+        assert await kredyty.przydziel_z_planu(baza, konto, plan, "odnowienie") == oczekiwane
 
     asyncio.run(przebieg())
 
 
 def test_zuzyte_konto_nie_przyjmuje_zlecenia(baza: Database) -> None:
-    """Przydział startowy jest jednorazowy: po wyczerpaniu konto dostaje odmowę."""
+    """Po wyczerpaniu przydziału konto dostaje odmowę."""
     konto = uuid.uuid4()
 
     async def przebieg() -> None:
-        await kredyty.przydziel(baza, konto, 5, "start")
+        await kredyty.przydziel(baza, konto, 5, "odnowienie")
         await kredyty.obciaz(baza, konto, 5, "Praca agenta")
         assert (await kredyty.stan(baza, konto)).saldo == 0
 
@@ -220,11 +181,11 @@ def test_przydzial_z_planu_uzywa_katalogu(baza: Database) -> None:
     async def przebieg() -> None:
         from nexus_home.platnosci.plany import pozycja_katalogu
 
-        saldo = await kredyty.przydziel_z_planu(baza, konto, "pro", "odnowienie")
-        assert saldo == pozycja_katalogu("pro").kredyty_okresowo
-        # Nieznany plan nie może zostawić konta bez kredytów — wpada plan domyślny.
-        await kredyty.przydziel_z_planu(baza, konto, "nie-ma-takiego")
-        assert (await kredyty.stan(baza, konto)).saldo > saldo
+        saldo = await kredyty.przydziel_z_planu(baza, konto, "professional", "odnowienie")
+        assert saldo == pozycja_katalogu("professional").kredyty_okresowo
+        # Nieznany plan niczego nie dopisuje — nie ma z czego wziąć zakresu.
+        assert await kredyty.przydziel_z_planu(baza, konto, "nie-ma-takiego") == saldo
+        assert len(await kredyty.historia(baza, konto)) == 1
 
     asyncio.run(przebieg())
 
@@ -245,53 +206,36 @@ def test_konta_nie_dzielą_salda(baza: Database) -> None:
 # --- zakres planów ---------------------------------------------------------------------
 
 
-def test_okres_probny_jest_wezszym_zakresem_planu_nie_osobnym_planem() -> None:
-    """7 dni próbnych to ten sam plan z mniejszą przestrzenią i bez funkcji zaufanych."""
-    from nexus_home.platnosci.plany import pozycja_katalogu
-    from nexus_home.platnosci.uprawnienia import limity_planu
-
-    probne = limity_planu("osobisty", "probna")
-    oplacone = limity_planu("osobisty", "aktywna")
-    pozycja = pozycja_katalogu("osobisty")
-    assert pozycja is not None and pozycja.okres_probny_dni == 7
-
-    # Ten sam plan, nie inny.
-    assert probne.plan == oplacone.plan == "osobisty"
-    assert probne.probny is True and oplacone.probny is False
-    # Węższy zakres: mniej miejsca, bez poczty, bez automatyzacji.
-    assert probne.przestrzen_mb < oplacone.przestrzen_mb
-    assert probne.skrzynki == 0 and oplacone.skrzynki >= 1
-    assert probne.automatyzacje == 0
-    # Synchronizacja i wersje plików zaczynają się dopiero w planie Pro — to one są
-    # powodem przejścia wyżej, więc Osobisty ich nie ma ani w okresie próbnym, ani po
-    # opłaceniu.
-    assert probne.synchronizacja is False and oplacone.synchronizacja is False
-    assert limity_planu("pro", "aktywna").synchronizacja is True
-
-
-def test_przestrzen_rosnie_wraz_z_planem() -> None:
-    """Przestrzeń jest wspólna dla plików i poczty; Grupa (od 28.09.2026) ma 2 GB jak Pro."""
+def test_przestrzen_i_funkcje_rosna_wraz_z_planem() -> None:
+    """Przestrzeń według umowy planów; wersje i synchronizacja od planu Professional."""
     from nexus_home.platnosci.uprawnienia import limity_planu, opis_przestrzeni
 
-    osobisty = limity_planu("osobisty", "aktywna")
-    pro = limity_planu("pro", "aktywna")
-    zespol = limity_planu("zespol", "aktywna")
-    assert osobisty.przestrzen_mb < pro.przestrzen_mb == zespol.przestrzen_mb == 2_048
-    assert (osobisty.skrzynki, pro.skrzynki) == (1, 10)
-    assert osobisty.wersjonowanie is False and pro.wersjonowanie is True
+    kody = ("free", "standard", "premium", "professional", "ultra")
+    przestrzen = [limity_planu(kod, "aktywna").przestrzen_mb for kod in kody]
+    assert przestrzen == [0, 100, 1_024, 2_048, 2_048]
+    assert limity_planu("premium", "aktywna").wersjonowanie is False
+    assert limity_planu("professional", "aktywna").wersjonowanie is True
     assert opis_przestrzeni(100) == "100 MB"
     assert opis_przestrzeni(1024) == "1 GB"
     assert opis_przestrzeni(10240) == "10 GB"
 
 
-def test_poczta_dopiero_od_planu_platnego() -> None:
-    """Skrzynka wymaga opłaconego planu — darmowa skrzynka samoobsługowa ściąga spamerów."""
+def test_poczta_w_kazdym_planie_takze_bez_oplaty() -> None:
+    """Nexus Mail w każdym planie, także free i dla konta bez opłaconego planu (umowa planów)."""
     from nexus_home.platnosci.uprawnienia import limity_planu
 
-    assert limity_planu("osobisty", "probna").skrzynki == 0
-    assert limity_planu("osobisty", "brak").skrzynki == 0
-    for kod in ("osobisty", "pro", "zespol"):
-        assert limity_planu(kod, "aktywna").skrzynki >= 1
+    assert limity_planu("premium", "brak").skrzynki == 1
+    for kod in ("free", "standard", "premium", "professional", "ultra"):
+        assert limity_planu(kod, "aktywna").skrzynki == 1
+
+
+def test_bez_oplaty_konto_pracuje_na_planie_free() -> None:
+    from nexus_home.platnosci.uprawnienia import limity_planu
+
+    for status in ("brak", "anulowana", "niepelna"):
+        limity = limity_planu("ultra", status)
+        assert (limity.plan, limity.uslugi, limity.krotnosc_agenta) == ("free", (), 0)
+    assert limity_planu("ultra", "zalegla").plan == "ultra"
 
 
 # --- Dostęp bez liczb i doładowanie kwotą ------------------------------------------
@@ -345,51 +289,45 @@ def test_api_kredytow_nie_wystawia_zadnych_liczb(client: TestClient, settings: S
     zaloguj(client, settings)
 
     dane = client.get("/api/konto/platnosci/kredyty").json()
-    assert set(dane) == {
-        "zuzycie",
-        "stan",
-        "wyczerpane",
-        "start_dostepny",
-        "historia",
-        "grupa",
-        "doladowanie",
-    }
+    assert set(dane) == {"zuzycie", "stan", "wyczerpane", "historia", "doladowanie"}
     assert 0.0 <= dane["zuzycie"] <= 1.0
     assert dane["stan"] in {"w_porzadku", "konczy_sie", "wyczerpany"}
     assert dane["doladowanie"]["minimum_gr"] == 2_000
+    # Konto bez planu z asystentem nie ma czego przedłużać.
+    assert dane["doladowanie"]["dostepne"] is False
     for wpis in dane["historia"]:
         assert set(wpis) == {"powod", "opis", "kiedy"}, "historia nie może nieść wartości"
 
 
 def test_nowe_konto_bez_komunikatu_o_wyczerpaniu(client: TestClient, settings: Settings) -> None:
-    """Konto bez przydziału nie jest „wyczerpane”: start przyjdzie z pierwszym zadaniem.
+    """Konto bez przydziału (plan bez asystenta) nie jest „wyczerpane” — nie miało czego zużyć.
 
     Dopiero konto, które zużyło przydział, widzi komunikat o wyczerpaniu dostępu.
     """
     zaloguj(client, settings)
 
     dane = client.get("/api/konto/platnosci/kredyty").json()
-    assert (dane["stan"], dane["wyczerpane"], dane["start_dostepny"]) == ("w_porzadku", False, True)
+    assert (dane["stan"], dane["wyczerpane"]) == ("w_porzadku", False)
     assert dane["zuzycie"] == 0.0
 
     async def zuzyj_przydzial() -> None:
         database = Database(settings.database_url)
         try:
-            await kredyty.przydziel(database, KONTO, 50, "start", "Przydział startowy")
+            await kredyty.przydziel(database, KONTO, 50, "odnowienie", "Plan Personal Premium")
             await kredyty.obciaz(database, KONTO, 40, "Praca agenta")
         finally:
             await database.close()
 
     asyncio.run(zuzyj_przydzial())
     dane = client.get("/api/konto/platnosci/kredyty").json()
-    assert (dane["stan"], dane["zuzycie"], dane["start_dostepny"]) == ("w_porzadku", 0.8, False)
+    assert (dane["stan"], dane["zuzycie"]) == ("w_porzadku", 0.8)
     asyncio.run(dociagnij(settings, 3))
     dane = client.get("/api/konto/platnosci/kredyty").json()
     assert (dane["stan"], dane["zuzycie"]) == ("konczy_sie", 0.86)
     asyncio.run(dociagnij(settings, 7))
     dane = client.get("/api/konto/platnosci/kredyty").json()
-    assert (dane["stan"], dane["wyczerpane"], dane["start_dostepny"]) == ("wyczerpany", True, False)
-    assert [wpis["powod"] for wpis in dane["historia"]] == ["przebieg", "przebieg", "przebieg", "start"]
+    assert (dane["stan"], dane["wyczerpane"]) == ("wyczerpany", True)
+    assert [wpis["powod"] for wpis in dane["historia"]] == ["przebieg", "przebieg", "przebieg", "odnowienie"]
 
 
 async def dociagnij(settings: Settings, ile: int) -> None:

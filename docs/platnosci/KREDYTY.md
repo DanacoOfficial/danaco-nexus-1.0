@@ -5,7 +5,7 @@ Kredyt jest **naszą** jednostką pracy i nigdy nie wychodzi do użytkownika. Kl
 przedłuża się kwotą z cennika. W interfejsie widać pasek wykorzystania bez liczb.
 
 **Czego nie robić:** nie wprowadzać słowa „kredyt”, liczby kredytów ani „pakietów kredytów” do
-cennika, opisu okresu próbnego, regulaminu i komunikatów. Ten dokument opisuje mechanikę
+cennika, opisów planów, regulaminu i komunikatów. Ten dokument opisuje mechanikę
 rozliczeń, a nie język produktu.
 
 ## Podział: księga w Nexus Home, cennik pracy w aplikacji
@@ -20,17 +20,20 @@ narzędzia, minuty maszyn), liczy aplikacja według własnego cennika i obciąż
 
 | Zdarzenie | Co się dzieje | Powód w księdze |
 |---|---|---|
-| Pierwsze zlecenie na koncie bez wcześniejszego przydziału (`POWODY_PRZYDZIALU`; zakup i wpis zerowy się nie liczą) | zakres próbny planu domyślnego (`probny_kredyty` Osobistego) — `kredyty.sprawdz_przed_zleceniem` → `pierwszy_przydzial` | `start` |
-| Opłacona faktura na 0 zł otwierająca okres próbny | zakres próbny planu przez `pierwszy_przydzial`, tylko gdy konto nie dostało jeszcze przydziału; przy `NEXUS_HOME_PLATNOSCI_PROBNY_UZUPELNIENIE` — saldo uzupełnione do zakresu próbnego, raz na konto | `okres-probny` |
-| Pierwsza opłacona faktura okresu płatnego i każde odnowienie (`invoice.paid`) | pełny przydział planu (`kredyty_okresowo`); plan z faktury (cena pozycji, potem metadane subskrypcji), rekord w bazie jest rezerwą | `odnowienie` |
-| Przedłużenie dostępu (sesja Checkout `mode: "payment"` z metadaną `doladowanie`, potwierdzona wpłata) | kredyty z `kredyty_za_kwote` liczone z wpłaconej kwoty: 30 za złotówkę, wyłącznie kwoty z cennika (20, 50, 100, 150, 200 zł) | `zakup` |
+| Każda opłacona faktura subskrypcji (`invoice.paid`): zakup i odnowienie | pełny przydział planu (`kredyty_okresowo`); plan z ceny pozycji (klucz wyszukiwania albo identyfikator ceny zapamiętany w `platnosci_plany`), przy odnowieniu tej samej subskrypcji z bazy, potem z metadanych subskrypcji. Plan bez asystenta (Standard) dostaje wpis zerowy | `odnowienie` |
+| Przedłużenie dostępu (sesja Checkout `mode: "payment"` z metadaną `doladowanie`, potwierdzona wpłata), tylko w planach z asystentem | kredyty z `kredyty_za_kwote` liczone z wpłaconej kwoty: 30 za złotówkę, wyłącznie kwoty z cennika (20, 50, 100, 150, 200 zł) | `zakup` |
+
+Przydziału startowego ani zakresu okresu próbnego nie ma (umowa planów z 07.10.2026): konto bez
+planu z asystentem nie dostaje kredytów. Wpisy `start` i `okres-probny` zostają w księgach sprzed tej
+zmiany jako historia.
 
 Przydział z obiektu Stripe (faktura, sesja zakupu) ma `klucz_stripe` i jest jednorazowy: ponowione
 zdarzenie i drugie zdarzenie o tym samym obiekcie niczego nie dopisują (indeks unikalny częściowy).
 
-Kredyty w katalogu planów (`kredyty_okresowo`): Osobisty 4 000, Pro 20 000, Grupa 20 000. Zakres
-próbny (`probny_kredyty`) ma tylko Osobisty: 300 (7 dni). Praca członka grupy schodzi z salda
-założyciela (`grupy.konto_rozliczeniowe`).
+Kredyty w katalogu planów (`kredyty_okresowo`) to 4 000 (zakres dawnego planu Osobisty) razy krotność
+pracy agenta: Nexus Free i Personal Standard 0, Personal Premium 4 000 (×1), Professional 20 000 (×5),
+Ultra AI 80 000 (×20); plan wewnętrzny `bez_limitu` 1 000 000. Praca zawsze schodzi z salda tego samego
+konta.
 
 ## Zasady księgi
 
@@ -42,6 +45,6 @@ założyciela (`grupy.konto_rozliczeniowe`).
   z jakim saldem po operacji, identyfikator zadania aplikacji i dane rozliczenia.
 - **Pasek wykorzystania** (`GET /api/konto/platnosci/kredyty`): udział zużycia 0–1, stan
   `w_porzadku`, `konczy_sie` (od 85%) albo `wyczerpany`, historia bez wartości. Konto bez żadnego
-  przydziału nie jest „wyczerpane” — start przyjdzie z pierwszym zleceniem (`start_dostepny`).
+  przydziału nie jest „wyczerpane”; `doladowanie.dostepne` mówi, czy plan pozwala przedłużyć dostęp.
 - **Alarm przydziału.** Płatność (faktura subskrypcji powyżej 0 zł albo doładowanie) bez wpisu
   w księdze dłużej niż godzinę zgłasza `nexus-home-cli platnosci kontrola`.

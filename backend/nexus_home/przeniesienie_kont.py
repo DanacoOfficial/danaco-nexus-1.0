@@ -1,12 +1,12 @@
 """Przeniesienie kont z bazy Nexusa do bazy Nexus Home.
 
-Przenoszone są konta (bez kont próbnych gości), ich zgody, subskrypcje, grupy (z członkami
-i zaproszeniami), saldo i księga kredytów oraz logowania aplikacji (urządzenia, rodziny i refresh
-tokeny OIDC) — przy tych samych kluczach podpisu i wystawcy zalogowane urządzenia działają dalej.
-Grupa przechodzi, gdy przechodzi jej założyciel; członek — gdy przechodzi jego konto. Baza Nexusa
-jest tylko czytana. Zapis w bazie Nexus Home idzie w jednej transakcji; wiersz o istniejącym kluczu
-jest pomijany, więc ponowne uruchomienie niczego nie powiela. Konto o tym samym adresie, a innym
-identyfikatorze, i członek, który w Nexus Home należy już do innej grupy, przerywają całość.
+Przenoszone są konta (bez kont próbnych gości), ich zgody, subskrypcje, saldo i księga kredytów
+oraz logowania aplikacji (urządzenia, rodziny i refresh tokeny OIDC) — przy tych samych kluczach
+podpisu i wystawcy zalogowane urządzenia działają dalej. Grup nie przenosi się: planu „Grupa” już
+nie ma. Baza Nexusa jest tylko czytana. Zapis w bazie Nexus Home idzie w jednej transakcji; wiersz
+o istniejącym kluczu jest pomijany, więc ponowne uruchomienie niczego nie powiela. Konto o tym samym
+adresie, a innym identyfikatorze, przerywa całość. Kody dawnych planów w subskrypcjach zamienia potem
+``nexus-home-cli plany-platformy``.
 """
 
 from __future__ import annotations
@@ -26,9 +26,6 @@ TABELE = (
     "portal_users",
     "portal_zgody",
     "platnosci_subskrypcje",
-    "grupy",
-    "grupy_czlonkowie",
-    "grupy_zaproszenia",
     "platnosci_kredyty",
     "platnosci_kredyty_ruchy",
     "oidc_urzadzenia",
@@ -146,16 +143,6 @@ async def przenies_konta(zrodlo: Database, cel: Database, proba: bool) -> dict[s
         wyniki["platnosci_subskrypcje"],
         lambda w: w["uzytkownik"] in nazwy_kont,
     )
-    grupy = _filtr(dane["grupy"], wyniki["grupy"], lambda w: w["zalozyciel_id"] in identyfikatory)
-    numery_grup = {wiersz["id"] for wiersz in grupy}
-    czlonkowie = _filtr(
-        dane["grupy_czlonkowie"],
-        wyniki["grupy_czlonkowie"],
-        lambda w: w["grupa_id"] in numery_grup and w["uzytkownik_id"] in identyfikatory,
-    )
-    zaproszenia = _filtr(
-        dane["grupy_zaproszenia"], wyniki["grupy_zaproszenia"], lambda w: w["grupa_id"] in numery_grup
-    )
     salda = _filtr(
         dane["platnosci_kredyty"], wyniki["platnosci_kredyty"], lambda w: w["owner_id"] in identyfikatory
     )
@@ -188,11 +175,6 @@ async def przenies_konta(zrodlo: Database, cel: Database, proba: bool) -> dict[s
                 wyniki["platnosci_subskrypcje"],
                 unikalne=("uzytkownik",),
             )
-            await _zapisz(zapis, "grupy", grupy, wyniki["grupy"])
-            await _zapisz(
-                zapis, "grupy_czlonkowie", czlonkowie, wyniki["grupy_czlonkowie"], unikalne=("uzytkownik_id",)
-            )
-            await _zapisz(zapis, "grupy_zaproszenia", zaproszenia, wyniki["grupy_zaproszenia"])
             await _zapisz(zapis, "platnosci_kredyty", salda, wyniki["platnosci_kredyty"])
             await _zapisz(
                 zapis,

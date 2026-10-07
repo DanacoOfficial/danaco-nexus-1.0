@@ -13,7 +13,6 @@ from sqlalchemy import select, update
 from test_oidc import (  # type: ignore[import-not-found]
     DESKTOP,
     WYSTAWCA,
-    _grupa_z_czlonkiem,
     _konto,
     _tokeny,
     _zaloguj,
@@ -71,15 +70,19 @@ def _pytaj_kluczem(klient: TestClient, konto: uuid.UUID | str, klucz: str = KLUC
 
 
 @pytest.mark.parametrize(
-    ("plan", "status", "dostepne"),
+    ("plan", "status", "asystent"),
     [
-        ("pro", "aktywna", WSZYSTKIE),
-        ("osobisty", "zalegla", WSZYSTKIE),
-        ("pro", "anulowana", WSZYSTKIE),
-        (None, "brak", WSZYSTKIE),
+        ("professional", "aktywna", True),
+        ("premium", "zalegla", True),
+        ("standard", "aktywna", False),
+        ("free", "aktywna", False),
+        ("professional", "anulowana", False),
+        (None, "brak", False),
     ],
 )
-def test_dostep_tokenem_wedlug_planu(klient_dostepu, plan, status, dostepne) -> None:
+def test_dostep_tokenem_wedlug_planu(klient_dostepu, plan, status, asystent) -> None:
+    """Każdy plan daje wszystkie aplikacje; asystent Nexus tylko premium, professional i ultra."""
+    dostepne = WSZYSTKIE
     klient, ustawienia = klient_dostepu
     email = _konto(ustawienia, plan, status, email_confirmed_at=utcnow())
     _zaloguj(klient, email)
@@ -94,12 +97,13 @@ def test_dostep_tokenem_wedlug_planu(klient_dostepu, plan, status, dostepne) -> 
         assert dane["aplikacje"] == dostepne and dane["aplikacja"] == aplikacja
         assert (dane["email"], dane["email_verified"], dane["name"]) == (email, True, "Klient")
         assert dane["konto_aktywne"] is True and dane["grupa"] is None
-        assert dane["nexus_active"] is (plan is not None and status in ("aktywna", "zalegla"))
+        assert dane["nexus_active"] is asystent
+        assert dane["nexus_uslugi"] == (["agent"] if asystent else [])
 
 
 def test_dostep_tokenem_wymaga_znanej_aplikacji_i_tokenu(klient_dostepu) -> None:
     klient, ustawienia = klient_dostepu
-    _zaloguj(klient, _konto(ustawienia, "pro"))
+    _zaloguj(klient, _konto(ustawienia, "professional"))
     token = _tokeny(klient)["access_token"]
     zla = _pytaj_tokenem(klient, token, "nieznana")
     assert zla.status_code == 422 and "nexus-one" in zla.json()["detail"]
@@ -109,7 +113,7 @@ def test_dostep_tokenem_wymaga_znanej_aplikacji_i_tokenu(klient_dostepu) -> None
 
 def test_dostep_tokenem_konczy_sie_przy_wylogowaniu_i_blokadzie(klient_dostepu) -> None:
     klient, ustawienia = klient_dostepu
-    email = _konto(ustawienia, "pro")
+    email = _konto(ustawienia, "professional")
     _zaloguj(klient, email)
     wylogowany = _tokeny(klient)
     zablokowany = _tokeny(klient, device_id="drugie-urzadzenie")
@@ -124,15 +128,16 @@ def test_dostep_tokenem_konczy_sie_przy_wylogowaniu_i_blokadzie(klient_dostepu) 
 
 def test_dostep_kluczem_aplikacji(klient_dostepu) -> None:
     klient, ustawienia = klient_dostepu
-    email = _konto(ustawienia, "pro", email_confirmed_at=utcnow())
+    email = _konto(ustawienia, "professional", email_confirmed_at=utcnow())
     konto = _zmien_konto(ustawienia, email)
     dane = _pytaj_kluczem(klient, konto).json()
     assert (dane["sub"], dane["aplikacja"], dane["dostep"], dane["plan"]) == (
         str(konto),
         "nexus",
         True,
-        "pro",
+        "professional",
     )
+    assert (dane["nexus_uslugi"], dane["nexus_krotnosc_agenta"]) == (["agent"], 5)
     assert dane["email"] == email and dane["aplikacje"] == WSZYSTKIE
     assert _pytaj_kluczem(klient, konto, KLUCZ_MAIL).json()["aplikacja"] == "nexus-mail"
 
@@ -140,32 +145,23 @@ def test_dostep_kluczem_aplikacji(klient_dostepu) -> None:
     # Każde aktywne konto ma dostęp do wszystkich aplikacji, także bez planu.
     bez = _pytaj_kluczem(klient, bez_planu, KLUCZ_MAIL).json()
     assert (bez["dostep"], bez["powod"], bez["aplikacje"]) == (True, None, WSZYSTKIE)
-
-
-def test_dostep_podaje_grupe_konta_i_plan_grupy(klient_dostepu) -> None:
-    """Członek opłaconej grupy: grupa z rolą i plan Grupa założyciela, tokenem i kluczem."""
-    klient, ustawienia = klient_dostepu
-    grupa, zalozyciel_email, czlonek_email = _grupa_z_czlonkiem(ustawienia, "aktywna")
-    czlonek = _zmien_konto(ustawienia, czlonek_email)
-    dane = _pytaj_kluczem(klient, czlonek).json()
-    assert dane["grupa"] == {"id": str(grupa.id), "rola": "czlonek"}
-    assert (dane["plan"], dane["nexus_active"], dane["dostep"]) == ("zespol", True, True)
-    _zaloguj(klient, zalozyciel_email)
-    tokenem = _pytaj_tokenem(klient, _tokeny(klient)["access_token"], "nexus-one").json()
-    assert tokenem["grupa"] == {"id": str(grupa.id), "rola": "zalozyciel"}
-    # Konto zablokowane nie zdradza przynależności do grupy.
-    zablokowany = _pytaj_kluczem(klient, _zmien_konto(ustawienia, czlonek_email, active=False)).json()
-    assert (zablokowany["dostep"], zablokowany["grupa"]) == (False, None)
+    assert (bez["plan"], bez["nexus_active"], bez["nexus_uslugi"], bez["nexus_krotnosc_agenta"]) == (
+        None,
+        False,
+        [],
+        0,
+    )
 
 
 def test_dostep_kluczem_dla_konta_zablokowanego_i_usunietego_bez_danych_osobowych(klient_dostepu) -> None:
     klient, ustawienia = klient_dostepu
-    email = _konto(ustawienia, "pro")
+    email = _konto(ustawienia, "professional")
     konto = _zmien_konto(ustawienia, email, active=False)
     dane = _pytaj_kluczem(klient, konto).json()
     assert (dane["dostep"], dane["powod"], dane["konto_aktywne"]) == (False, "konto_nieaktywne", False)
     assert (dane["email"], dane["name"], dane["plan"], dane["aplikacje"]) == (None, None, None, [])
     assert (dane["nexus_active"], dane["email_verified"]) == (False, False)
+    assert (dane["nexus_uslugi"], dane["nexus_krotnosc_agenta"], dane["grupa"]) == ([], 0, None)
     nieznane = _pytaj_kluczem(klient, uuid.uuid4())
     assert nieznane.status_code == 200
     assert (nieznane.json()["dostep"], nieznane.json()["powod"]) == (False, "konto_nieznane")
@@ -173,7 +169,7 @@ def test_dostep_kluczem_dla_konta_zablokowanego_i_usunietego_bez_danych_osobowyc
 
 def test_dostep_kluczem_odrzuca_zle_klucze_i_identyfikatory(klient_dostepu) -> None:
     klient, ustawienia = klient_dostepu
-    konto = _zmien_konto(ustawienia, _konto(ustawienia, "pro"))
+    konto = _zmien_konto(ustawienia, _konto(ustawienia, "professional"))
     for naglowki in (
         {},
         {"Authorization": "Basic eDp5"},
@@ -213,7 +209,9 @@ def test_polecenie_klucz_aplikacji(capsys: pytest.CaptureFixture[str], tmp_path)
 def test_roszczenie_aplikacji_w_userinfo_i_odkrywaniu(klient_dostepu) -> None:
     klient, ustawienia = klient_dostepu
     assert "nexus_apps" in klient.get("/.well-known/openid-configuration").json()["claims_supported"]
-    for plan, oczekiwane in (("pro", WSZYSTKIE), (None, WSZYSTKIE)):
+    for nazwa in ("nexus_apps", "nexus_uslugi", "nexus_krotnosc_agenta"):
+        assert nazwa in klient.get("/.well-known/openid-configuration").json()["claims_supported"]
+    for plan, oczekiwane in (("professional", WSZYSTKIE), ("free", WSZYSTKIE), (None, WSZYSTKIE)):
         _zaloguj(klient, _konto(ustawienia, plan))
         wydane = _tokeny(klient)
         info = klient.get("/oauth/userinfo", headers={"Authorization": f"Bearer {wydane['access_token']}"})
@@ -222,13 +220,13 @@ def test_roszczenie_aplikacji_w_userinfo_i_odkrywaniu(klient_dostepu) -> None:
 
 def test_niepotwierdzony_adres_nie_jest_zweryfikowany(klient_dostepu) -> None:
     klient, ustawienia = klient_dostepu
-    konto = _zmien_konto(ustawienia, _konto(ustawienia, "pro"))
+    konto = _zmien_konto(ustawienia, _konto(ustawienia, "professional"))
     assert _pytaj_kluczem(klient, konto).json()["email_verified"] is False
 
 
 def test_roszczenia_konta_zablokowanego_i_nieznanego_bez_aplikacji(klient_dostepu) -> None:
     _, ustawienia = klient_dostepu
-    email = _konto(ustawienia, "pro")
+    email = _konto(ustawienia, "professional")
     konto = _zmien_konto(ustawienia, email, active=False)
 
     async def oswiadczenia(owner: uuid.UUID) -> dict:

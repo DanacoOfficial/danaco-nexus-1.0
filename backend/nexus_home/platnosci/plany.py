@@ -1,21 +1,22 @@
-"""Katalog planów sprzedażowych: jedyne miejsce, w którym opisany jest plan.
+"""Katalog planów platformy: jedyne miejsce, w którym opisany jest plan i jego cena.
 
-Katalog rozstrzyga nazwy, opisy, zakres, przydział kredytów i limity; strona Nexus Home bierze
-to wszystko z ``GET /api/konto/platnosci/cennik`` i niczego o planach nie dopisuje od siebie.
-Kwoty dopisuje środowisko (``NEXUS_HOME_PLATNOSCI_KWOTY``), bo ceny podawane są przy starcie
-sprzedaży. Plan jest do kupienia dopiero wtedy, gdy sprzedaż jest włączona i plan ma
-kwotę oraz identyfikator ceny Stripe – do tego czasu interfejs pokazuje go jako „Wkrótce”.
+Katalog rozstrzyga nazwy, opisy, kwoty netto, usługi, krotność pracy agenta, przydział kredytów,
+przestrzeń i limity. Strony i aplikacje biorą to wszystko z ``GET /api/konto/platnosci/cennik`` i niczego
+o planach nie dopisują od siebie (umowa planów z 07.10.2026, plany jak w Nexus 2.0 bez planu Business).
 
-Plan wybiera się dla całego konta. Nexus Home prowadzi przydział kredytów (``kredyty_okresowo``,
-``nexus_home/platnosci/kredyty.py``) i liczbę miejsc grupy (``konta`` tylko do czasu, gdy
-subskrypcja poda opłacone miejsca, ``nexus_home/platnosci/grupy.py``). Pozostałe limity
-(zadania naraz, przestrzeń, skrzynki, wersje, synchronizacja, automatyzacje) egzekwują aplikacje:
-dostają plan w oświadczeniach tokenu i limity z ``GET /api/konto/platnosci/subskrypcja``.
+Kwoty są netto w groszach; brutto liczy się ze stawki VAT, a rok to 11 × cena miesięczna.
+Identyfikatory cen Stripe (klucze wyszukiwania) ustala konfiguracja (``konfiguracja.KLUCZE_CEN``),
+nie katalog: cena w Stripe jest rzeczą środowiska, a kwota — decyzją o produkcie.
+
+Nexus Home prowadzi przydział kredytów (``kredyty_okresowo``, ``nexus_home/platnosci/kredyty.py``).
+Pozostałe limity (zadania naraz, przestrzeń, skrzynki, automatyzacje) egzekwują aplikacje: dostają
+plan, usługi i krotność w oświadczeniach tokenu, a limity z ``/api/dostep/konta/{id}/rozliczenie``.
 """
 
 from __future__ import annotations
 
 from dataclasses import dataclass
+from decimal import ROUND_HALF_UP, Decimal
 
 from sqlalchemy import select
 
@@ -23,167 +24,192 @@ from nexus_home.db import Database, utcnow
 from nexus_home.platnosci.konfiguracja import UstawieniaPlatnosci
 from nexus_home.platnosci.model import Plan
 
-PLAN_DOMYSLNY = "osobisty"
+PLAN_DOMYSLNY = "free"
+STAWKA_VAT = 23
+MIESIECY_ZA_ROK = 11
+#: Usługa asystenta Nexus (rozmowy, zlecenia). Bez niej aplikacja Nexus odmawia pracy agenta.
+USLUGA_AGENT = "agent"
+#: Kredyty okresu planu z krotnością ×1. Podstawą jest zakres dawnego planu „Osobisty”
+#: (decyzja właściciela 07.10.2026), więc dotychczasowi testerzy nie tracą zakresu pracy.
+KREDYTY_PODSTAWY = 4_000
+
+
+def brutto(netto_gr: int) -> int:
+    """Kwota brutto w groszach, zaokrąglona handlowo (jak w cenniku Nexus 2.0)."""
+    wynik = Decimal(netto_gr) * (100 + STAWKA_VAT) / 100
+    return int(wynik.quantize(Decimal(1), rounding=ROUND_HALF_UP))
 
 
 @dataclass(frozen=True)
 class PlanKatalogu:
-    """Opis planu w katalogu (bez cen – te ustala środowisko).
-
-    Okres próbny **nie jest osobnym planem**, tylko ograniczonym trybem planu, który go
-    otwiera: ta sama subskrypcja, mniejsza przestrzeń, mniej kredytów i bez funkcji
-    wymagających zaufania (poczta, synchronizacja, wersje). Dzięki temu Stripe prowadzi
-    jedną subskrypcję od początku do końca, a użytkownik po 7 dniach nie musi niczego
-    wybierać – dostaje pełny zakres planu, za który już podał kartę.
-    """
+    """Opis planu w katalogu."""
 
     kod: str
     nazwa: str
     opis: str
-    limity: dict[str, int]
-    # Kredyty dopisywane do konta przy uruchomieniu planu i przy każdym odnowieniu.
-    # Kredyt to jednostka pracy agenta, nie waluta – chroni wspólny limit silnika.
-    kredyty_okresowo: int
-    # Przestrzeń konta w MB – wspólna dla plików rozmów, chmury osobistej i skrzynek
-    # pocztowych. Jeden licznik, bo użytkownik i tak myśli o „swoim miejscu”, a nie
-    # o trzech osobnych pulach.
+    cena_miesiac_gr: int
+    # Krotność pracy agenta względem Personal Premium; 0 = plan bez asystenta Nexus.
+    krotnosc_agenta: int
+    # Przestrzeń konta w MB na pliki w aplikacjach (0 = bez przestrzeni plików).
     przestrzen_mb: int
-    # Ile skrzynek pocztowych @nexus.mail.pl wolno założyć (0 = funkcja niedostępna).
-    skrzynki_poczty: int
-    # Wersje plików w chmurze i synchronizacja z komputerem – funkcje planów płatnych.
-    wersjonowanie: bool
-    synchronizacja: bool
+    # Limity egzekwowane przez aplikacje; wersjonowanie i synchronizacja jako 0/1.
+    limity: dict[str, int]
     zawartosc: tuple[str, ...]
     kolejnosc: int
-    # Plan bezpłatny nie przechodzi przez Stripe (przydzielany od razu po zalogowaniu).
-    bezplatny: bool = False
-    # Dni okresu próbnego przy zakupie. Karta jest podawana od razu, a po tym czasie
-    # subskrypcja przechodzi w płatną bez dodatkowego kroku – użytkownik nie musi
-    # niczego potwierdzać, a my widzimy, czy płatność weszła.
-    okres_probny_dni: int = 0
-    # Zakres w czasie okresu próbnego. Poczta i synchronizacja są wyłączone celowo:
-    # darmowa skrzynka zakładana samoobsługowo to produkt, który spamerzy biorą masowo,
-    # a koszt jednego takiego incydentu ponoszą wszyscy użytkownicy domeny naraz.
-    probny_przestrzen_mb: int = 0
-    probny_kredyty: int = 0
     znacznik: str = ""
     # Plan nadawany ręcznie (właściciel instalacji): poza cennikiem, poza Stripe, nie do kupienia.
     wewnetrzny: bool = False
-    # Plan z opłatą za każdego użytkownika obok opłaty za plan (Grupa): w kasie dwie pozycje,
-    # a cena miejsca stoi w cenniku pod kluczem ``miejsca:<okres>``.
-    oplata_za_miejsce: bool = False
+    # Kredyty okresu podane wprost; bez tego wynikają z krotności agenta.
+    kredyty_wprost: int | None = None
 
     @property
-    def przestrzen_gb(self) -> float:
-        """Przestrzeń planu w gigabajtach – do wyświetlenia w cenniku."""
-        return round(self.przestrzen_mb / 1024, 2)
+    def bezplatny(self) -> bool:
+        return self.cena_miesiac_gr == 0 and not self.wewnetrzny
+
+    @property
+    def cena_rok_gr(self) -> int:
+        return self.cena_miesiac_gr * MIESIECY_ZA_ROK
+
+    @property
+    def uslugi(self) -> tuple[str, ...]:
+        return (USLUGA_AGENT,) if self.krotnosc_agenta > 0 else ()
+
+    @property
+    def kredyty_okresowo(self) -> int:
+        """Kredyty dopisywane przy uruchomieniu planu i każdym odnowieniu (jednostka pracy agenta)."""
+        if self.kredyty_wprost is not None:
+            return self.kredyty_wprost
+        return KREDYTY_PODSTAWY * self.krotnosc_agenta
+
+    def cena_gr(self, okres: str) -> int:
+        """Kwota netto planu za okres rozliczeniowy (``miesiac`` albo ``rok``)."""
+        return self.cena_rok_gr if okres == "rok" else self.cena_miesiac_gr
+
+
+def _limity(
+    zadania: int, automatyzacje: int, wysylka: int, *, wersje: bool = False, synchronizacja: bool = False
+) -> dict[str, int]:
+    # Jedna skrzynka i limit wysyłki dziennej jak w FAKTY.md Nexus 2.0 (poczta w każdym planie).
+    return {
+        "zadania_rownolegle": zadania,
+        "automatyzacje": automatyzacje,
+        "konta": 1,
+        "skrzynki": 1,
+        "poczta_wysylka_dzien": wysylka,
+        "wersjonowanie": int(wersje),
+        "synchronizacja": int(synchronizacja),
+    }
 
 
 KATALOG: tuple[PlanKatalogu, ...] = (
     PlanKatalogu(
-        kod="osobisty",
-        nazwa="Osobisty",
-        opis=(
-            "Dla jednej osoby, do pracy i do domu: rozmowa, dokumenty, zdjęcia "
-            "i nagrania. Pierwsze 7 dni bez opłaty."
-        ),
-        limity={"zadania_rownolegle": 4, "automatyzacje": 0, "konta": 1, "skrzynki": 1},
-        kredyty_okresowo=4_000,
-        przestrzen_mb=1_024,
-        skrzynki_poczty=1,
-        wersjonowanie=False,
-        # Synchronizacja i wersje plików zaczynają się w planie Pro: to one są powodem,
-        # dla którego ktoś z Osobistego przechodzi wyżej.
-        synchronizacja=False,
+        kod="free",
+        nazwa="Nexus Free",
+        opis="Konto Nexus Home z przeglądarką Nexus One i pocztą Nexus Mail — bez opłat.",
+        cena_miesiac_gr=0,
+        krotnosc_agenta=0,
+        przestrzen_mb=0,
+        limity=_limity(0, 0, 100),
         zawartosc=(
-            "Rozmowa z Nexusem, także głosowa",
-            "Dokumenty, zdjęcia i nagrania – wynikiem jest plik",
-            "OCR skanów z językiem polskim",
-            "Wyszukiwanie w Twoich plikach i notatkach",
-            "1 GB na pliki i chmurę – poczta nie zajmuje miejsca",
+            "Konto Nexus Home",
+            "Przeglądarka Nexus One z synchronizacją",
             "Adres e-mail @nexus.mail.pl – w przygotowaniu",
-            "Miesięczny zakres pracy na codzienne sprawy",
-            "Cztery zadania naraz",
         ),
         kolejnosc=10,
-        okres_probny_dni=7,
-        probny_przestrzen_mb=100,
-        probny_kredyty=300,
-        znacznik="7 dni próbnych",
     ),
     PlanKatalogu(
-        kod="pro",
-        nazwa="Pro",
-        opis=(
-            "Dla codziennej pracy. Wersje plików, synchronizacja z komputerem i osiem "
-            "zadań naraz – to są powody przejścia z planu Osobistego."
-        ),
-        limity={"zadania_rownolegle": 8, "automatyzacje": 20, "konta": 1, "skrzynki": 10},
-        kredyty_okresowo=20_000,
-        przestrzen_mb=2_048,
-        skrzynki_poczty=10,
-        wersjonowanie=True,
-        synchronizacja=True,
+        kod="standard",
+        nazwa="Personal Standard",
+        opis="Wszystkie aplikacje Nexus z miejscem na pliki.",
+        cena_miesiac_gr=850,
+        krotnosc_agenta=0,
+        przestrzen_mb=100,
+        limity=_limity(0, 0, 300),
         zawartosc=(
-            "Wszystko z planu Osobistego",
-            "Wersje plików – powrót do wczorajszej wersji dokumentu",
-            "Synchronizacja z komputerem i telefonem",
-            "Osiem zadań naraz zamiast czterech",
-            "5 razy więcej pracy w miesiącu niż w planie Osobistym",
-            "2 GB na pliki i chmurę – poczta nie zajmuje miejsca",
-            "Do 10 adresów e-mail @nexus.mail.pl – w przygotowaniu",
+            "Wszystko z planu Nexus Free",
+            "100 MB na pliki w aplikacjach Nexus",
         ),
         kolejnosc=20,
     ),
     PlanKatalogu(
-        kod="zespol",
-        # Nazwa „Grupa”, bo tak działa: rodzina, wspólnicy, mały zespół. Cena (28.09.2026):
-        # opłata jak za plan Pro i 49 zł za każdego użytkownika, co najmniej dwóch; zakres pracy
-        # jest wspólny i kupuje go założyciel grupy, a przestrzeń (2 GB) ma każde konto osobno.
-        # „konta: 5” jest tylko wartością zastępczą, zanim powstanie subskrypcja: o liczbie
-        # miejsc rozstrzyga to, za ile zapłacono w kasie (`platnosci.grupy.miejsca_grupy`).
-        nazwa="Grupa",
-        opis=(
-            "Dla rodziny albo małego zespołu. Każdy pracuje na własnym koncie z 2 GB przestrzeni, "
-            "a zakres pracy dzieli cała grupa. Opłata za plan i za każdego użytkownika."
-        ),
-        limity={"zadania_rownolegle": 8, "automatyzacje": 100, "konta": 5, "skrzynki": 10},
-        kredyty_okresowo=20_000,
-        przestrzen_mb=2_048,
-        skrzynki_poczty=10,
-        wersjonowanie=True,
-        synchronizacja=True,
+        kod="premium",
+        nazwa="Personal Premium",
+        opis="Asystent Nexus do pracy i do domu: rozmowa, dokumenty, zdjęcia i nagrania.",
+        cena_miesiac_gr=8_900,
+        krotnosc_agenta=1,
+        przestrzen_mb=1_024,
+        limity=_limity(4, 20, 500),
         zawartosc=(
-            "Wszystko z planu Pro",
-            "Własne konto i własna skrzynka dla każdej osoby w grupie",
-            "Wspólny zakres pracy – przedłuża go założyciel grupy",
-            "Osiem zadań naraz, więc kilka osób pracuje jednocześnie",
-            "2 GB na pliki i chmurę dla każdej osoby – poczta nie zajmuje miejsca",
-            "Rolę założyciela można przekazać innej osobie",
-            "Opłata za plan i za każdego użytkownika (co najmniej 2)",
+            "Asystent Nexus: rozmowa, także głosowa, i zlecenia",
+            "Dokumenty, zdjęcia i nagrania – wynikiem jest plik",
+            "OCR skanów z językiem polskim",
+            "Miesięczny zakres pracy asystenta na codzienne sprawy",
+            "Cztery zadania naraz",
+            "1 GB na pliki",
         ),
         kolejnosc=30,
-        oplata_za_miejsce=True,
+        znacznik="Polecany",
+    ),
+    PlanKatalogu(
+        kod="professional",
+        nazwa="Professional",
+        opis="Do codziennej pracy: pięć razy większy zakres pracy asystenta i wersje plików.",
+        cena_miesiac_gr=24_900,
+        krotnosc_agenta=5,
+        przestrzen_mb=2_048,
+        limity=_limity(8, 100, 1_000, wersje=True, synchronizacja=True),
+        zawartosc=(
+            "Wszystko z planu Personal Premium",
+            "Pięć razy większy zakres pracy asystenta niż w Personal Premium",
+            "Osiem zadań naraz",
+            "Wersje plików i synchronizacja z komputerem",
+            "2 GB na pliki",
+        ),
+        kolejnosc=40,
+    ),
+    PlanKatalogu(
+        kod="ultra",
+        nazwa="Ultra AI",
+        opis="Największy zakres pracy asystenta Nexus — dwadzieścia razy więcej niż w Personal Premium.",
+        cena_miesiac_gr=88_900,
+        krotnosc_agenta=20,
+        przestrzen_mb=2_048,
+        limity=_limity(8, 100, 1_000, wersje=True, synchronizacja=True),
+        zawartosc=(
+            "Wszystko z planu Professional",
+            "Dwadzieścia razy większy zakres pracy asystenta niż w Personal Premium",
+            "2 GB na pliki",
+        ),
+        kolejnosc=50,
     ),
 )
-#: Plan właściciela instalacji. Nie jest w ``KATALOG``, więc nie trafia do cennika ani do
-#: planów w bazie, a ``do_kupienia`` go odrzuca. Nadaje się go ręcznie subskrypcją konta;
-#: limity są tak wysokie, że o pracy rozstrzyga pojemność serwera, a nie plan.
+#: Plan właściciela instalacji. Nie jest w ``KATALOG``, więc nie trafia do cennika ani do planów
+#: w bazie, a ``do_kupienia`` go odrzuca. Nadaje się go ręcznie subskrypcją konta; limity są tak
+#: wysokie, że o pracy rozstrzyga pojemność serwera, a nie plan.
 PLAN_BEZ_LIMITU = PlanKatalogu(
     kod="bez_limitu",
     nazwa="Właściciel",
     opis="Konto właściciela instalacji – bez limitów planu.",
-    limity={"zadania_rownolegle": 1_000, "automatyzacje": 100_000, "konta": 1_000, "skrzynki": 1_000},
-    kredyty_okresowo=1_000_000,
+    cena_miesiac_gr=0,
+    krotnosc_agenta=20,
     przestrzen_mb=10_000_000,
-    skrzynki_poczty=1_000,
-    wersjonowanie=True,
-    synchronizacja=True,
+    limity={
+        "zadania_rownolegle": 1_000,
+        "automatyzacje": 100_000,
+        "konta": 1_000,
+        "skrzynki": 1_000,
+        "poczta_wysylka_dzien": 100_000,
+        "wersjonowanie": 1,
+        "synchronizacja": 1,
+    },
     zawartosc=("Bez limitów planu",),
     kolejnosc=999,
     wewnetrzny=True,
+    kredyty_wprost=1_000_000,
 )
 KATALOG_WG_KODU: dict[str, PlanKatalogu] = {pozycja.kod: pozycja for pozycja in (*KATALOG, PLAN_BEZ_LIMITU)}
+#: Plany sprzed 07.10.2026 i ich odpowiedniki (umowa planów: przeniesienie kont testowych).
+DAWNE_PLANY: dict[str, str] = {"osobisty": "premium", "pro": "professional", "zespol": "professional"}
 
 
 def pozycja_katalogu(kod: str) -> PlanKatalogu | None:
@@ -191,8 +217,18 @@ def pozycja_katalogu(kod: str) -> PlanKatalogu | None:
     return KATALOG_WG_KODU.get(kod.strip().lower())
 
 
+def obecny_kod(kod: str) -> str:
+    """Kod planu z katalogu; kod dawnego planu daje jego odpowiednik, nieznany — pusty napis.
+
+    Metadane subskrypcji Stripe sprzed zmiany planów wciąż niosą dawne kody.
+    """
+    czysty = kod.strip().lower()
+    czysty = DAWNE_PLANY.get(czysty, czysty)
+    return czysty if czysty in KATALOG_WG_KODU else ""
+
+
 def limity_pozycji(pozycja: PlanKatalogu) -> dict[str, int]:
-    """Limity planu zapisywane w bazie i podawane aplikacjom.
+    """Limity planu zapisywane w bazie i podawane w cenniku.
 
     Rozmiar jednego pliku nie jest cechą planu, tylko ustawieniem serwera aplikacji wspólnym
     dla wszystkich planów, więc go tu nie ma.
@@ -200,9 +236,8 @@ def limity_pozycji(pozycja: PlanKatalogu) -> dict[str, int]:
     return dict(pozycja.limity)
 
 
-async def synchronizuj_plany(database: Database, ustawienia: UstawieniaPlatnosci) -> None:
-    """Zapisuje katalog planów w bazie wraz z kwotami z konfiguracji środowiska."""
-    kwoty = ustawienia.kwoty_groszy
+async def synchronizuj_plany(database: Database) -> None:
+    """Zapisuje katalog planów w bazie; plany spoza katalogu (dawne Osobisty, Pro, Grupa) wyłącza."""
     async with database.session() as session:
         istniejace = {row.kod: row for row in (await session.scalars(select(Plan))).all()}
         for pozycja in KATALOG:
@@ -215,22 +250,47 @@ async def synchronizuj_plany(database: Database, ustawienia: UstawieniaPlatnosci
             rekord.limity = limity_pozycji(pozycja)
             rekord.kolejnosc = pozycja.kolejnosc
             rekord.aktywny = True
-            rekord.cena_miesiac_gr = 0 if pozycja.bezplatny else kwoty.get(f"{pozycja.kod}:miesiac", 0)
-            rekord.cena_rok_gr = 0 if pozycja.bezplatny else kwoty.get(f"{pozycja.kod}:rok", 0)
+            rekord.cena_miesiac_gr = pozycja.cena_miesiac_gr
+            rekord.cena_rok_gr = pozycja.cena_rok_gr
             rekord.updated_at = utcnow()
         for kod, rekord in istniejace.items():
             if kod not in KATALOG_WG_KODU:
                 rekord.aktywny = False
 
 
-def do_kupienia(pozycja: PlanKatalogu, okres: str, ustawienia: UstawieniaPlatnosci, kwota_gr: int) -> bool:
-    """Czy plan można kupić: sprzedaż włączona, jest kwota i identyfikator ceny Stripe.
+async def zapamietaj_cene(database: Database, plan: str, okres: str, cena: str) -> None:
+    """Zapisuje identyfikator ceny Stripe planu i okresu, poznany po kluczu wyszukiwania."""
+    if not cena or okres not in ("miesiac", "rok"):
+        return
+    async with database.session() as session:
+        rekord = await session.get(Plan, plan)
+        if rekord is None:
+            return
+        if okres == "miesiac" and rekord.stripe_cena_miesiac != cena:
+            rekord.stripe_cena_miesiac = cena
+        elif okres == "rok" and rekord.stripe_cena_rok != cena:
+            rekord.stripe_cena_rok = cena
+
+
+async def plan_dla_ceny(database: Database, cena: str) -> tuple[str, str] | None:
+    """Plan i okres dla identyfikatora ceny Stripe zapamiętanego przez ``zapamietaj_cene``."""
+    if not cena:
+        return None
+    async with database.session() as session:
+        rekord = await session.scalar(
+            select(Plan).where((Plan.stripe_cena_miesiac == cena) | (Plan.stripe_cena_rok == cena))
+        )
+    if rekord is None:
+        return None
+    return rekord.kod, "miesiac" if rekord.stripe_cena_miesiac == cena else "rok"
+
+
+def do_kupienia(pozycja: PlanKatalogu, okres: str, ustawienia: UstawieniaPlatnosci) -> bool:
+    """Czy plan można kupić: sprzedaż włączona, plan płatny i ma klucz ceny Stripe.
 
     Brak klucza Stripe (także nieczytelny plik klucza) zatrzymuje zakup w API, więc
     znacznik „Dostępny” nie może się wtedy pojawić przy żadnym planie.
     """
     if pozycja.bezplatny or pozycja.wewnetrzny or not ustawienia.skonfigurowane:
         return False
-    if pozycja.oplata_za_miejsce and not ustawienia.cena_miejsca(okres):
-        return False
-    return kwota_gr > 0 and bool(ustawienia.cena_stripe(pozycja.kod, okres))
+    return pozycja.cena_gr(okres) > 0 and bool(ustawienia.klucz_ceny(pozycja.kod, okres))
