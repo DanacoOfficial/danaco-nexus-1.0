@@ -1,7 +1,7 @@
 # e2e
 
 ## Cel
-Testy przeglądarkowe ścieżek konta Nexus Home (rejestracja, logowanie, panel, strona planu, wylogowanie, logowanie z adresem powrotu `/oauth/authorize`, założenie konta z powrotem do aplikacji, przyjęcie zaproszenia do grupy z odsyłacza) na prawdziwym zapleczu i stronach statycznych.
+Testy przeglądarkowe ścieżek konta Nexus Home (rejestracja, logowanie, panel, strona planu, wylogowanie, logowanie z adresem powrotu `/oauth/authorize`, założenie konta z powrotem do aplikacji) na prawdziwym zapleczu i stronach statycznych.
 
 ## Kto korzysta
 Autorzy zmian w `strona/` i `backend/nexus_home/api`; uruchamiane ręcznie przed scaleniem.
