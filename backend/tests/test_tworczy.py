@@ -6,6 +6,7 @@ import io
 import json
 import sys
 import time
+import uuid
 from collections.abc import Iterator
 from pathlib import Path
 
@@ -15,7 +16,9 @@ import pytest
 from conftest import FONT_FILE, ToolHarness
 from docx import Document as DocxDocument
 from fastapi.testclient import TestClient
+from home_atrapa import AtrapaHome, KontoAtrapy
 from PIL import Image
+from sesja_pomoc import zaloguj
 from test_api import HEADERS, login, przygotuj_baze
 
 from nexus.api.app import create_app
@@ -362,108 +365,66 @@ def _zmien_tlo(client: TestClient, file_id: str):  # noqa: ANN202
     return client.post("/api/obrazy/zmien-tlo", json=tresc, headers=HEADERS)
 
 
-def test_zadanie_modulu_obciaza_konto_kosztem_narzedzia(client: TestClient, settings: Settings) -> None:
-    import asyncio
-    import uuid
+def _konto_klienta(client: TestClient, home: AtrapaHome, saldo: int = 1_000) -> KontoAtrapy:
+    """Konto Home klienta z podanym saldem, zalogowane w kliencie testowym."""
+    konto = home.konto(saldo=saldo, przydzielone=max(saldo, 1_000))
+    zaloguj(client, konto.sub)
+    return konto
 
-    from sqlalchemy import select
 
-    from nexus.db import Database
+def _obciazenia_zadania(home: AtrapaHome, zadanie: str) -> list[int]:
+    przebieg = str(uuid.UUID(zadanie))
+    return [int(o["kredyty"]) for o in home.obciazenia if o.get("przebieg") == przebieg]
+
+
+def test_zadanie_modulu_obciaza_konto_kosztem_narzedzia(client: TestClient, home: AtrapaHome) -> None:
     from nexus.platnosci import kredyty
 
+    konto = _konto_klienta(client, home)
     zadanie = _zmien_tlo(client, _wyslij_wycinek(client))
     assert zadanie.status_code == 202, zadanie.text
     assert _wait(client, f"/api/obrazy/zadania/{zadanie.json()['id']}")["status"] == "done"
-
-    async def obciazenia() -> list[int]:
-        baza = Database(settings.database_url)
-        async with baza.session() as sesja:
-            zapytanie = select(kredyty.RuchKredytow.zmiana).where(
-                kredyty.RuchKredytow.run_id == uuid.UUID(zadanie.json()["id"])
-            )
-            wynik = list((await sesja.scalars(zapytanie)).all())
-        await baza.close()
-        return wynik
-
-    assert asyncio.run(obciazenia()) == [-kredyty.KOSZT_NARZEDZI["change_background"]]
+    koszt = kredyty.KOSZT_NARZEDZI["change_background"]
+    assert _obciazenia_zadania(home, zadanie.json()["id"]) == [koszt]
+    assert konto.saldo == 1_000 - koszt
 
 
-
-def _ustaw_saldo(settings: Settings, saldo: int) -> None:
-    import asyncio
-
-    from sqlalchemy import update
-
-    from nexus.db import ADMIN_OWNER, Database
-    from nexus.platnosci import kredyty
-
-    async def ustaw() -> None:
-        baza = Database(settings.database_url)
-        await kredyty.sprawdz_przed_zleceniem(baza, ADMIN_OWNER)
-        async with baza.session() as sesja:
-            await sesja.execute(
-                update(kredyty.SaldoKredytow)
-                .where(kredyty.SaldoKredytow.owner_id == ADMIN_OWNER)
-                .values(saldo=saldo)
-            )
-        await baza.close()
-
-    asyncio.run(ustaw())
-
-
-def test_zadanie_modulu_drozsze_od_salda_mowi_o_braku_srodkow(client: TestClient, settings: Settings) -> None:
+def test_zadanie_modulu_drozsze_od_salda_mowi_o_braku_srodkow(client: TestClient, home: AtrapaHome) -> None:
     """Saldo 3 przy zadaniu za 6: odmowa 402 mówi, że środki nie wystarczą, a nie że się wyczerpały."""
     from nexus.platnosci import kredyty
 
-    plik = _wyslij_wycinek(client)
-    _ustaw_saldo(settings, 3)
-    odmowa = _zmien_tlo(client, plik)
+    _konto_klienta(client, home, saldo=3)
+    odmowa = _zmien_tlo(client, _wyslij_wycinek(client))
     assert odmowa.status_code == 402
     assert odmowa.json()["detail"] == kredyty.KOMUNIKAT_ZA_MALO
     assert odmowa.headers["X-Nexus-Odmowa"] == "brak-srodkow"
 
 
 def test_zadanie_modulu_na_wyczerpanym_koncie_proponuje_doladowanie(
-    client: TestClient, settings: Settings
+    client: TestClient, home: AtrapaHome
 ) -> None:
     from nexus.platnosci import kredyty
 
-    plik = _wyslij_wycinek(client)
-    _ustaw_saldo(settings, 0)
-    odmowa = _zmien_tlo(client, plik)
+    _konto_klienta(client, home, saldo=0)
+    odmowa = _zmien_tlo(client, _wyslij_wycinek(client))
     assert odmowa.status_code == 402
     assert odmowa.json()["detail"] == kredyty.KOMUNIKAT_WYCZERPANY
     assert odmowa.headers["X-Nexus-Odmowa"] == "brak-srodkow"
 
 
 def test_dluzsze_zadanie_modulu_doplaca_za_czas(
-    client: TestClient, settings: Settings, monkeypatch: pytest.MonkeyPatch
+    client: TestClient, home: AtrapaHome, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """Rezerwacja to stawka narzędzia; gdy praca trwała dłużej, liczy się dopłata czasowa (wyższa)."""
-    import asyncio
-    import uuid
-
-    from sqlalchemy import select
-
-    from nexus.db import Database
     from nexus.platnosci import kredyty
 
     monkeypatch.setattr(kredyty, "doplata_czasowa", lambda _czas_ms: 50)
+    _konto_klienta(client, home)
     zadanie = _zmien_tlo(client, _wyslij_wycinek(client))
     assert zadanie.status_code == 202, zadanie.text
     assert _wait(client, f"/api/obrazy/zadania/{zadanie.json()['id']}")["status"] == "done"
+    assert _obciazenia_zadania(home, zadanie.json()["id"]) == [50]
 
-    async def obciazenia() -> list[int]:
-        baza = Database(settings.database_url)
-        async with baza.session() as sesja:
-            zapytanie = select(kredyty.RuchKredytow.zmiana).where(
-                kredyty.RuchKredytow.run_id == uuid.UUID(zadanie.json()["id"])
-            )
-            wynik = list((await sesja.scalars(zapytanie)).all())
-        await baza.close()
-        return wynik
-
-    assert asyncio.run(obciazenia()) == [-50]
 
 # --- tłumaczenie ----------------------------------------------------------------------------------
 

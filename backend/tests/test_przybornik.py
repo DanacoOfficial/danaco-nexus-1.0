@@ -7,39 +7,26 @@ w historii. Testy pilnują trzech rzeczy: że zaznaczenie idzie do modelu jako d
 
 from __future__ import annotations
 
-import asyncio
+import uuid
 
 from fastapi.testclient import TestClient
-from sesja_pomoc import zaloguj_administratora
+from home_atrapa import AtrapaHome
+from sesja_pomoc import zaloguj, zaloguj_administratora
 from test_api import HEADERS, client, przygotuj_baze, settings  # noqa: F401
 
 from nexus.api.modules.rozszerzenie import KOSZT_AKCJI
 from nexus.config import Settings
-from nexus.db import ADMIN_OWNER, Database
 from nexus.platnosci import kredyty as ksiega
-
-
-def zaloguj(klient: TestClient) -> None:
-
-    zaloguj_administratora(klient)
-
-
-def historia(ustawienia: Settings) -> list[dict[str, object]]:  # noqa: F811
-    async def run() -> list[dict[str, object]]:
-        database = Database(ustawienia.database_url)
-        wpisy = await ksiega.historia(database, ADMIN_OWNER)
-        await database.close()
-        return wpisy
-
-    return asyncio.run(run())
 
 
 def test_szybka_akcja_oddaje_wynik_i_obciaza_konto(
     client: TestClient,  # noqa: F811
     settings: Settings,  # noqa: F811
+    home: AtrapaHome,
 ) -> None:
     przygotuj_baze(settings)
-    zaloguj_administratora(client)
+    konto = home.konto(saldo=100)
+    zaloguj(client, konto.sub)
     zapis: list[str] = []
 
     def udawany_model(polecenie, srodowisko, katalog):  # type: ignore[no-untyped-def]
@@ -67,10 +54,10 @@ def test_szybka_akcja_oddaje_wynik_i_obciaza_konto(
     assert "Przetłumacz na polski." in pytanie
     assert "https://przyklad.test/artykul" in pytanie
 
-    # Saldo startowe konto dostaje dopiero przy pierwszym zleceniu, więc liczy się nie
-    # sama liczba, tylko to, że w księdze jest obciążenie za tę akcję.
-    obciazenia = [wpis for wpis in historia(settings) if wpis["zmiana"] == -KOSZT_AKCJI]
-    assert obciazenia, "akcja ma kosztować kredyty"
+    # Krótka akcja kosztuje najmniej KOSZT_AKCJI; obciążenie idzie do księgi Nexus Home.
+    [obciazenie] = home.obciazenia
+    assert (obciazenie["kredyty"], obciazenie["opis"]) == (KOSZT_AKCJI, "Szybka akcja")
+    assert konto.saldo == 100 - KOSZT_AKCJI
 
 
 def test_szybka_akcja_wymaga_logowania(client: TestClient, settings: Settings) -> None:  # noqa: F811
@@ -123,17 +110,15 @@ def test_szybka_akcja_mowi_po_ludzku_gdy_model_zawiedzie(
 def test_szybka_akcja_czlonka_grupy_schodzi_z_puli_zalozyciela(
     client: TestClient,  # noqa: F811
     settings: Settings,  # noqa: F811
+    home: AtrapaHome,
 ) -> None:
     """Jak zlecenie w rozmowie: członek grupy pracuje na puli założyciela, a nie na własnym
     przydziale startowym, który po wyczerpaniu dawał odmowę mimo kredytów w puli grupy."""
-    from test_grupy import HASLO, grupa_w_aplikacji, w_bazie
-
-    szef, pracownik = grupa_w_aplikacji(settings)
-    w_bazie(settings, lambda baza: ksiega.przydziel(baza, szef, 50, "zakup"))
-    zalogowanie = client.post(
-        "/api/auth/login", json={"username": "pracownik@example.com", "password": HASLO}, headers=HEADERS
-    )
-    assert zalogowanie.status_code == 200, zalogowanie.text
+    przygotuj_baze(settings)
+    szef = home.konto(saldo=50, przydzielone=50)
+    grupa = {"id": str(uuid.uuid4()), "rola": "czlonek"}
+    pracownik = home.konto(saldo=0, przydzielone=0, grupa=grupa, konto_rozliczeniowe=szef.sub)
+    zaloguj(client, pracownik.sub)
     client.app.state.szybka_akcja_runner = lambda polecenie, srodowisko, katalog: (
         '{"type":"result","subtype":"success","result":"Gotowe."}'
     )
@@ -143,8 +128,8 @@ def test_szybka_akcja_czlonka_grupy_schodzi_z_puli_zalozyciela(
     )
 
     assert odpowiedz.status_code == 200, odpowiedz.text
-    assert w_bazie(settings, lambda baza: ksiega.stan(baza, szef)).saldo == 50 - KOSZT_AKCJI
-    assert w_bazie(settings, lambda baza: ksiega.historia(baza, pracownik)) == []
+    assert (szef.saldo, pracownik.saldo) == (50 - KOSZT_AKCJI, 0)
+    assert home.obciazenia[0]["konto"] == str(pracownik.sub)
 
 
 def _rownolegle_akcje(klient: TestClient, liczba: int) -> list[int]:
@@ -185,25 +170,11 @@ def test_szybka_akcja_bez_limitu_akcji_w_toku(
 def test_szybka_akcja_rezerwuje_koszt_akcji_w_toku(
     client: TestClient,  # noqa: F811
     settings: Settings,  # noqa: F811
+    home: AtrapaHome,
 ) -> None:
     """Konto z saldem na jedną akcję nie uruchomi drugiej, zanim pierwsza zostanie rozliczona."""
-    from sqlalchemy import update
-
     przygotuj_baze(settings)
-    zaloguj_administratora(client)
-
-    async def jedna_akcja() -> None:
-        baza = Database(settings.database_url)
-        await ksiega.sprawdz_przed_zleceniem(baza, ADMIN_OWNER)
-        async with baza.session() as sesja:
-            await sesja.execute(
-                update(ksiega.SaldoKredytow)
-                .where(ksiega.SaldoKredytow.owner_id == ADMIN_OWNER)
-                .values(saldo=KOSZT_AKCJI + 1)
-            )
-        await baza.close()
-
-    asyncio.run(jedna_akcja())
+    zaloguj(client, home.konto(saldo=KOSZT_AKCJI + 1).sub)
     assert _rownolegle_akcje(client, 2) == [200, 402]
     # Konto ma jeszcze kredyt, tylko mniej niż koszt akcji: komunikat nie twierdzi, że się wyczerpało.
     tresc = {"tekst": "fragment", "polecenie": "skróć"}
@@ -216,20 +187,12 @@ def test_szybka_akcja_rezerwuje_koszt_akcji_w_toku(
 def test_szybka_akcja_placi_wedlug_zetonow_modelu(
     client: TestClient,  # noqa: F811
     settings: Settings,  # noqa: F811
+    home: AtrapaHome,
 ) -> None:
     """Dłuższa akcja kosztuje według żetonów (jak praca agenta), krótka — najmniej KOSZT_AKCJI."""
     przygotuj_baze(settings)
-    zaloguj_administratora(client)
-
-    async def saldo(zmiana: int = 0) -> int:
-        baza = Database(settings.database_url)
-        if zmiana:
-            await ksiega.przydziel(baza, ADMIN_OWNER, zmiana, "test")
-        wynik = (await ksiega.stan(baza, ADMIN_OWNER)).saldo
-        await baza.close()
-        return wynik
-
-    przed = asyncio.run(saldo(100))
+    konto = home.konto(saldo=100)
+    zaloguj(client, konto.sub)
     client.app.state.szybka_akcja_runner = lambda polecenie, srodowisko, katalog: (
         '{"type":"result","subtype":"success","result":"Gotowe.",'
         '"usage":{"input_tokens":500,"output_tokens":2000}}'
@@ -239,4 +202,4 @@ def test_szybka_akcja_placi_wedlug_zetonow_modelu(
     assert odpowiedz.status_code == 200, odpowiedz.text
     oczekiwany = ksiega.koszt_przebiegu({"input_tokens": 500, "output_tokens": 2000})
     assert oczekiwany > KOSZT_AKCJI
-    assert przed - asyncio.run(saldo()) == oczekiwany
+    assert 100 - konto.saldo == oczekiwany

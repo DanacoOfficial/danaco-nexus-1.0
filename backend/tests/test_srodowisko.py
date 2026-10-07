@@ -90,14 +90,12 @@ def _zmienne_wzorow() -> set[str]:
 def test_wzory_wymieniaja_kazde_ustawienie_aplikacji() -> None:
     """Zmienna spoza wzoru zostaje na wartości domyślnej, o której operator nie wie — tak produkcja
     wskazywała Sync Nexus One przez domyślny adres nieopisany we wzorze."""
-    from nexus.platnosci.konfiguracja import UstawieniaPlatnosci
-
     from nexus.config import Settings
     from nexus.lejek.ustawienia import UstawieniaLejka
     from nexus.skrzynki.konfiguracja import UstawieniaSkrzynek
 
     oczekiwane: set[str] = set()
-    for klasa in (Settings, UstawieniaPlatnosci, UstawieniaLejka, UstawieniaSkrzynek):
+    for klasa in (Settings, UstawieniaLejka, UstawieniaSkrzynek):
         prefiks = klasa.model_config.get("env_prefix", "")
         for nazwa, pole in klasa.model_fields.items():
             alias = pole.validation_alias

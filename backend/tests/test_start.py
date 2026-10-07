@@ -23,7 +23,6 @@ from nexus.config import Settings
 from nexus.db import ADMIN_OWNER, Database
 from nexus.push_service import ensure_vapid_key, run_finished_message, send_to_owner
 
-PASSWORD = "bardzo-tajne-haslo-2026"
 HEADERS = {"X-Nexus-Request": "1"}
 
 

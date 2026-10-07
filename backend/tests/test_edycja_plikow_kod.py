@@ -14,7 +14,7 @@ from pathlib import Path
 
 from fastapi.testclient import TestClient
 from sesja_pomoc import zaloguj_administratora
-from test_api import HEADERS, PASSWORD, client, przygotuj_baze, settings  # noqa: F401
+from test_api import HEADERS, client, przygotuj_baze, settings  # noqa: F401
 
 from nexus.config import Settings
 from nexus.db import Conversation, Database, Run

@@ -13,7 +13,7 @@ import socket
 import pytest
 from fastapi.testclient import TestClient
 from sesja_pomoc import zaloguj_administratora
-from test_api import HEADERS, PASSWORD, client, przygotuj_baze, settings  # noqa: F401
+from test_api import HEADERS, client, przygotuj_baze, settings  # noqa: F401
 
 from nexus.agent import piaskownica
 from nexus.config import Settings

@@ -15,7 +15,6 @@ from nexus.api.app import create_app
 from nexus.config import Settings
 from nexus.db import Database
 
-PASSWORD = "bardzo-tajne-haslo-2026"
 HEADERS = {"X-Nexus-Request": "1"}
 
 

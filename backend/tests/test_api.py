@@ -24,7 +24,6 @@ from nexus.api.app import create_app
 from nexus.config import Settings
 from nexus.db import Base, Database, Run
 
-PASSWORD = "bardzo-tajne-haslo-2026"
 HEADERS = {"X-Nexus-Request": "1"}
 
 
@@ -57,7 +56,6 @@ def settings(tmp_path: Path) -> Settings:
         voice_stt_model_dir=tmp_path / "brak-modelu",
         voice_tts_dir=tmp_path / "brak-glosow",
         voice_google_key_file=tmp_path / "brak-klucza-google",
-        login_attempts_per_15_min=3,
         qdrant_url="http://127.0.0.1:1",
     )
 

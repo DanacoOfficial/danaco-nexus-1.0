@@ -13,6 +13,7 @@ from pathlib import Path
 
 import pytest
 
+from nexus.config import Settings
 from nexus.db import Database, StoredFile
 from nexus.file_service import FileService
 from nexus.knowledge import KnowledgeBase
@@ -29,11 +30,11 @@ def test_usluga_plikow_wymaga_konta_i_nie_oznacza_cudzego_pliku(tmp_path: Path) 
             FileService(database, magazyn)  # type: ignore[call-arg]
         wynik = tmp_path / "wynik.txt"
         wynik.write_text("dokument", encoding="utf-8")
-        zapisane = await FileService(database, magazyn, uuid.uuid4()).store_outputs(
+        zapisane = await FileService(database, magazyn, uuid.uuid4(), Settings()).store_outputs(
             uuid.uuid4(), None, [OutputFile(wynik, "wynik.txt", "Wynik")]
         )
         identyfikator = uuid.UUID(zapisane[0]["id"])
-        await FileService(database, magazyn, uuid.uuid4()).mark_indexed(identyfikator)
+        await FileService(database, magazyn, uuid.uuid4(), Settings()).mark_indexed(identyfikator)
         async with database.session() as session:
             rekord = await session.get(StoredFile, identyfikator)
         assert rekord is not None and rekord.indexed is False

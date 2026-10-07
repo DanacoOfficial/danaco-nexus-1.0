@@ -27,7 +27,7 @@ import pytest
 from fastapi.testclient import TestClient
 from sesja_pomoc import zaloguj_administratora
 from starlette.testclient import WebSocketTestSession
-from test_api import HEADERS, PASSWORD, client, przygotuj_baze, settings  # noqa: F401
+from test_api import HEADERS, client, przygotuj_baze, settings  # noqa: F401
 
 from nexus.agent import piaskownica
 from nexus.agent.przestrzenie import przypisz_projekt
