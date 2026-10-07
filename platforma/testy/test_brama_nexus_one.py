@@ -1,7 +1,8 @@
-"""Brama (pliki platforma/caddy/danaco-nexus-*.caddy) kieruje ruch Nexus One tylko do działających usług.
+"""Brama (pliki platforma/caddy/*.caddy) kieruje ruch Nexus One tylko do działających usług.
 
-Pierwszy tor Nexus One nie ma serwera produkcji. Import bramy na jego porty 8960/8961 wystawiał
-w internecie dowolną usługę, która zajęła wolny port pętli zwrotnej (03.10.2026: diagnostykę serwera).
+Pierwszy tor Nexus One nie ma serwera produkcji, a jego serwer Sync przedsionka (8970, aktualizacje 8971)
+zastąpił stos nexus-one@przedsionek (8980–8982). Import bramy na porty bez usługi wystawiałby w internecie
+dowolną usługę, która zajęła wolny port pętli zwrotnej (03.10.2026: diagnostykę serwera na 8960).
 """
 
 from __future__ import annotations
@@ -9,18 +10,27 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
+import pytest
+
 PLATFORMA = Path(__file__).resolve().parents[1]
 CADDY = PLATFORMA / "caddy"
 BRAMA_API = CADDY / "danaco-nexus-aplikacja.caddy"
-#: Porty pierwszego toru Nexus One na produkcji (Sync, aktualizacje) — bez usług, które by na nich działały.
-PORTY_WYCOFANE = frozenset({"8960", "8961"})
+BRAMA_HOME = CADDY / "danaco-nexus-home.caddy"
+#: Porty pierwszego toru Nexus One (Sync i aktualizacje produkcji oraz przedsionka) — bez usług.
+PORTY_WYCOFANE = frozenset({"8960", "8961", "8970", "8971"})
+#: Usługi stosów nexus-one@<etap> pod prefiksem /nexus-one2, wkompilowanym w wydane przeglądarki.
+PORTY_STOSOW = {
+    "api.danaco-nexus.pl": ("8990", "8991", "8992"),
+    "test.danaco-nexus.pl": ("8980", "8981", "8982"),
+}
+BLOKI = [(BRAMA_API, "api.danaco-nexus.pl"), (BRAMA_HOME, "test.danaco-nexus.pl")]
 
 
 def _bez_komentarzy(tekst: str) -> str:
     return "\n".join(wiersz for wiersz in tekst.splitlines() if not wiersz.lstrip().startswith("#"))
 
 
-def test_brama_nie_kieruje_ruchu_na_porty_pierwszego_toru_produkcji() -> None:
+def test_brama_nie_kieruje_ruchu_na_porty_pierwszego_toru() -> None:
     tekst = "\n".join(
         _bez_komentarzy(plik.read_text(encoding="utf-8")) for plik in sorted(CADDY.glob("*.caddy"))
     )
@@ -28,7 +38,26 @@ def test_brama_nie_kieruje_ruchu_na_porty_pierwszego_toru_produkcji() -> None:
     assert not porty & PORTY_WYCOFANE, sorted(porty & PORTY_WYCOFANE)
 
 
-def test_sciezki_pierwszego_toru_na_api_koncza_sie_404() -> None:
-    tekst = _bez_komentarzy(BRAMA_API.read_text(encoding="utf-8"))
-    blok_api = tekst.split("\napi.danaco-nexus.pl {", 1)[1].split("\n}\n", 1)[0]
-    assert re.search(r"handle /nexus-one/\* \{\s*respond 404\s*\}", blok_api)
+def _blok(plik: Path, host: str) -> str:
+    tekst = _bez_komentarzy(plik.read_text(encoding="utf-8"))
+    return tekst.split(f"\n{host} {{", 1)[1].split("\n}\n", 1)[0]
+
+
+@pytest.mark.parametrize(("plik", "host"), BLOKI)
+def test_sciezki_pierwszego_toru_koncza_sie_404(plik: Path, host: str) -> None:
+    blok = _blok(plik, host)
+    assert re.search(r"handle /nexus-one/\* \{\s*respond 404\s*\}", blok)
+    assert "import danaco-nexus-one " not in blok
+
+
+def test_brak_fragmentu_pierwszego_toru() -> None:
+    tekst = "\n".join(
+        _bez_komentarzy(plik.read_text(encoding="utf-8")) for plik in sorted(CADDY.glob("*.caddy"))
+    )
+    assert "(danaco-nexus-one)" not in tekst and "import danaco-nexus-one " not in tekst
+
+
+@pytest.mark.parametrize(("plik", "host"), BLOKI)
+def test_uslugi_stosow_pod_prefiksem_nexus_one2(plik: Path, host: str) -> None:
+    porty = " ".join(f"127.0.0.1:{port}" for port in PORTY_STOSOW[host])
+    assert f"import danaco-nexus-one2 {porty}" in _blok(plik, host)

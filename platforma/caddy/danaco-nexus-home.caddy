@@ -110,8 +110,11 @@ test.danaco-nexus.pl {
 		}
 		import danaco-nexus-dziennik-bez-kodu
 	}
-	# Usługi Nexus One przedsionka: Sync 8970, serwer aktualizacji 8971.
-	import danaco-nexus-one 127.0.0.1:8970 127.0.0.1:8971
+	# Dawny tor usług Nexus One przedsionka (/nexus-one/…, porty 8970 i 8971) jest wycofany: brama nie kieruje
+	# go na pętlę zwrotną, bo pod wolnym portem może słuchać dowolna inna usługa serwera.
+	handle /nexus-one/* {
+		respond 404
+	}
 	# Drugi tor Nexus One: fasada konta 8980, Sync 8981, aktualizacje 8982.
 	import danaco-nexus-one2 127.0.0.1:8980 127.0.0.1:8981 127.0.0.1:8982
 	# Chmura testowa przedsionka: osobny Nextcloud (deploy/chmura/README.md) pod ścieżką, bez rekordu DNS.

@@ -2,7 +2,7 @@
 # adresy przekierowują (302, tymczasowo) na sekcję produktu w Nexus Home, a przedsionki — na sekcję
 # w przedsionku Nexus Home. Po powstaniu stron bloki zastępuje obsługa własnej witryny.
 # Usługi Nexus One (produkcja) działają pod api.danaco-nexus.pl/nexus-one2/* (danaco-nexus-aplikacja.caddy),
-# a usługi przedsionka — pod test.danaco-nexus.pl/nexus-one/* i /nexus-one2/* (danaco-nexus-home.caddy);
+# a usługi przedsionka — pod test.danaco-nexus.pl/nexus-one2/* (danaco-nexus-home.caddy);
 # pod domeną główną ich nie było, więc one. ich nie przejmuje.
 
 one.danaco-nexus.pl {

@@ -10,7 +10,7 @@ repozytorium to źródło plików witryn. Układ domen z kroku 5.1 planu Nexus 1
 |---|---|---|
 | `danaco-nexus.pl` | Nexus Home: strona `nexus-home/produkcja/biezaca/strona`, zaplecze `127.0.0.1:8920` (`/api/konto`, `/api/dostep/*`, `/oauth/*`, `/.well-known/*`); zgodność wsteczna: pozostałe `/api/*` i `/marka/e-mail/*` do aplikacji `127.0.0.1:8930`; stare adresy aplikacji 301 na `app.`, witryny 301 na `nexus.` | `danaco-nexus-home.caddy` |
 | `www.` (https i http) | 301 na `https://danaco-nexus.pl{uri}` | `danaco-nexus-home.caddy` |
-| `test.` | przedsionek Nexus Home (`127.0.0.1:8921`, strona `nexus-home/przedsionek/wersja/strona`), hasło; zgodność wsteczna: usługi Nexus One przedsionka (`/nexus-one/*`, `/nexus-one2/*`), API przedsionka aplikacji (`/api/*`) i chmura testowa (`/chmura/*`) | `danaco-nexus-home.caddy` |
+| `test.` | przedsionek Nexus Home (`127.0.0.1:8921`, strona `nexus-home/przedsionek/wersja/strona`), hasło; zgodność wsteczna: usługi Nexus One przedsionka (`/nexus-one2/*`; wycofany tor `/nexus-one/*` → 404), API przedsionka aplikacji (`/api/*`) i chmura testowa (`/chmura/*`) | `danaco-nexus-home.caddy` |
 | `app.` | aplikacja Nexus `127.0.0.1:8930` | `danaco-nexus-aplikacja.caddy` |
 | `test-app.` | przedsionek aplikacji `127.0.0.1:8950`, hasło | `danaco-nexus-aplikacja.caddy` |
 | `api.` | samo API `8930` i usługi Nexus One drugiego toru `8990–8992`; reszta 301 na `danaco-nexus.pl` (bez zmian) | `danaco-nexus-aplikacja.caddy` |

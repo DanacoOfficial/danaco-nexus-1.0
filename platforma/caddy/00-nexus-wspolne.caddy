@@ -34,33 +34,11 @@
 	}
 }
 
-# Usługi Nexus One za /nexus-one/…: prefiks jest zdejmowany, a ścieżki wewnętrzne serwera Sync
-# (/wewnetrzne/…, wołane tylko z localhost) nie wychodzą na zewnątrz. Sekret współdzielony nadaje wyłącznie
-# Nexus, więc nagłówek od klienta jest usuwany. Bez buforowania (flush_interval -1) i bez kompresji
-# (protobuf, długie zapytania), żądania Sync do 16 MB. Argumenty: adres Sync, adres serwera aktualizacji.
-(danaco-nexus-one) {
-	handle /nexus-one/sync/* {
-		uri strip_prefix /nexus-one/sync
-		@wewnetrzne path_regexp (?i)^/+wewnetrzne(/|$)
-		respond @wewnetrzne 404
-		request_header -X-Nexus-One-Sekret
-		request_body {
-			max_size 16MB
-		}
-		reverse_proxy {args[0]} {
-			flush_interval -1
-		}
-	}
-	handle /nexus-one/update/* {
-		uri strip_prefix /nexus-one/update
-		reverse_proxy {args[1]} {
-			flush_interval -1
-		}
-	}
-}
-
-# Drugi tor budowy Nexus One za /nexus-one2/…: fasada konta, Sync i aktualizacje, z tymi samymi zasadami
-# co wyżej (ścieżki wewnętrzne 404, sekret Sync usuwany, bez buforowania).
+# Usługi Nexus One za /nexus-one2/…: fasada konta, Sync i aktualizacje (stos nexus-one@<etap>). Prefiks
+# /nexus-one2 jest wkompilowany w wydane przeglądarki, więc zostaje mimo nazw usług bez „2”. Prefiks jest
+# zdejmowany, a ścieżki wewnętrzne (/wewnetrzne/…, wołane tylko z localhost) nie wychodzą na zewnątrz.
+# Sekret współdzielony Sync nadaje wyłącznie Nexus, więc nagłówek od klienta jest usuwany. Bez buforowania
+# (flush_interval -1) i bez kompresji (protobuf, długie zapytania), żądania Sync do 16 MB.
 # Argumenty: adres fasady konta, adres Sync, adres serwera aktualizacji.
 (danaco-nexus-one2) {
 	handle /nexus-one2/konto/* {
