@@ -111,6 +111,15 @@ describe("pytanie o cenę w cenniku portalu", () => {
     expect(limitPliku(plan({}))).toBe("Plik do 2 GB, w granicach miejsca na pliki w planie (w okresie próbnym 100 MB).");
     expect(limitPliku(plan({ okres_probny_dni: 0 }))).toBe("Plik do 2 GB, w granicach miejsca na pliki w planie.");
   });
+
+  it("pomija limit pliku, gdy cennik go nie podaje, zamiast pisać „NaN GB”", () => {
+    const bezLimitu = plan({});
+    bezLimitu.limity = { zadania_rownolegle: 4, automatyzacje: 0, konta: 1 };
+    expect(limitPliku(bezLimitu)).toBe("");
+    expect(limitPliku(plan({ limity: { ...bezLimitu.limity, plik_mb: 1024 } }))).toBe(
+      "Plik do 1 GB, w granicach miejsca na pliki w planie (w okresie próbnym 100 MB).",
+    );
+  });
 });
 
 describe("wezwania i znaczniki w cenniku portalu (karta 6.8)", () => {

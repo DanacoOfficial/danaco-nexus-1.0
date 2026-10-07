@@ -388,3 +388,32 @@ def test_cennik_z_home_pamietany_i_niedostepny_bez_home(
     # Ostatnia odpowiedź Home zostaje, gdy Home chwilowo nie odpowiada.
     assert client.get("/api/platnosci/cennik").json() == {"plany": [{"kod": "pro", "nazwa": "Pro"}]}
     platnosci._cennik.clear()
+
+
+def test_cennik_podaje_limit_pliku_aplikacji(
+    client: TestClient,  # noqa: F811
+    settings: Settings,  # noqa: F811
+    home: AtrapaHome,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Katalog planów Home nie zna rozmiaru pliku; strona produktu dostaje limit, który egzekwuje Nexus."""
+    from nexus.api.modules import platnosci
+    from nexus.home import klient
+
+    async def cennik_home(_settings: Settings) -> dict[str, object]:
+        return {
+            "plany": [
+                {"kod": "osobisty", "limity": {"zadania_rownolegle": 4, "konta": 1}},
+                {"kod": "pro", "limity": {"zadania_rownolegle": 8, "plik_mb": 1}},
+                {"kod": "bez_limitow"},
+            ]
+        }
+
+    monkeypatch.setattr(klient, "cennik", cennik_home)
+    platnosci._cennik.clear()
+    plany = client.get("/api/platnosci/cennik").json()["plany"]
+    platnosci._cennik.clear()
+    assert settings.upload_limit_mb == 2048
+    assert plany[0]["limity"] == {"zadania_rownolegle": 4, "konta": 1, "plik_mb": 2048}
+    assert plany[1]["limity"] == {"zadania_rownolegle": 8, "plik_mb": 2048}
+    assert plany[2] == {"kod": "bez_limitow"}
