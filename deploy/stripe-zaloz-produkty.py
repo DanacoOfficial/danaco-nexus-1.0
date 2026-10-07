@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
-"""Zakłada w Stripe produkty i ceny Danaco Nexus; wypisuje gotowe wpisy do `.env`.
+"""Zakłada w Stripe produkty i ceny planów Danaco Nexus; wypisuje wpisy środowiska Nexus Home.
 
 Skrypt jest idempotentny: produkt i cenę rozpoznaje po znaczniku `metadata.nexus`,
-więc powtórne uruchomienie niczego nie dubluje. Cen w Stripe nie da się zmienić —
+więc powtórne uruchomienie niczego nie dubluje — także produktów założonych wcześniej dla Nexusa. Cen w Stripe nie da się zmienić —
 zmiana kwoty znaczy nową cenę, a stara zostaje przy tych, którzy już płacą. Dlatego
 przy innej kwocie skrypt zakłada nową cenę i to jej identyfikator wypisuje.
 
   deploy/stripe-zaloz-produkty.py [--na-sucho]
 
-Klucz bierze wyłącznie z pliku wskazanego przez `NEXUS_PLATNOSCI_STRIPE_KLUCZ_PLIK` —
-tego samego, który czyta aplikacja; pliki innych produktów nie są zapasem.
+Klucz bierze wyłącznie z pliku wskazanego przez `NEXUS_HOME_PLATNOSCI_STRIPE_KLUCZ_PLIK` —
+tego samego, który czyta Nexus Home; pliki innych produktów nie są zapasem.
 """
 
 from __future__ import annotations
@@ -34,7 +34,7 @@ PLANY: list[tuple[str, str, str, int]] = [
 ]
 
 #: Cena miejsca (użytkownika) w planie Grupa — klucz cennika ``miejsca:<okres>``, co najmniej
-#: dwa miejsca w kasie (``nexus/platnosci/uslugi.py``, ``MIEJSC_MIN``).
+#: dwa miejsca w kasie (``nexus_home/platnosci/uslugi.py``, ``MIEJSC_MIN``).
 MIEJSCA: tuple[str, str, str, int] = (
     "miejsca",
     "Danaco Nexus — Grupa, użytkownik",
@@ -47,14 +47,14 @@ MIEJSCA: tuple[str, str, str, int] = (
 OKRESY_SPRZEDAZY: tuple[str, ...] = ("miesiac",)
 
 # Pakietów kredytów skrypt nie zakłada: wycofano je 28.09.2026, a dostęp przedłuża się kwotami
-# z cennika (20–200 zł, ``nexus/platnosci/kredyty.py``) bez gotowej ceny w Stripe.
+# z cennika (20–200 zł, ``nexus_home/platnosci/kredyty.py``) bez gotowej ceny w Stripe.
 
 
 def klucz_stripe() -> str:
-    plik = os.environ.get("NEXUS_PLATNOSCI_STRIPE_KLUCZ_PLIK", "")
+    plik = os.environ.get("NEXUS_HOME_PLATNOSCI_STRIPE_KLUCZ_PLIK", "")
     if plik and pathlib.Path(plik).is_file():
         return pathlib.Path(plik).read_text(encoding="utf-8").strip()
-    raise SystemExit("Nie znalazłem klucza Stripe. Ustaw NEXUS_PLATNOSCI_STRIPE_KLUCZ_PLIK.")
+    raise SystemExit("Nie znalazłem klucza Stripe. Ustaw NEXUS_HOME_PLATNOSCI_STRIPE_KLUCZ_PLIK.")
 
 
 def wywolaj(klucz: str, sciezka: str, dane: dict[str, str] | None = None, **zapytanie: str):  # type: ignore[no-untyped-def]
@@ -153,9 +153,9 @@ def main() -> int:
             ceny.append(f"{kod}:{okres}={zapewnij_cene(klucz, produkt, kwota, okres, opis_ceny, na_sucho)}")
             kwoty.append(f"{kod}:{okres}={kwota}")
 
-    print("\n# Wpisy do .env:", file=sys.stderr)
-    print(f"NEXUS_PLATNOSCI_CENY={';'.join(ceny)}")
-    print(f"NEXUS_PLATNOSCI_KWOTY={';'.join(kwoty)}")
+    print("\n# Wpisy do pliku środowiska Nexus Home:", file=sys.stderr)
+    print(f"NEXUS_HOME_PLATNOSCI_CENY={';'.join(ceny)}")
+    print(f"NEXUS_HOME_PLATNOSCI_KWOTY={';'.join(kwoty)}")
     return 0
 
 
