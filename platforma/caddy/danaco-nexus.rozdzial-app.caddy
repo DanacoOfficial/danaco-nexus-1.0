@@ -1,0 +1,67 @@
+# PROJEKT (nie instalować bez rekordów DNS i decyzji o terminie) — rozdział witryny i aplikacji,
+# etap 3 planu rozdziału (docs/PLAN-ROZDZIALU.md repozytorium witryny), zadania Z20 i Z21 planu
+# wdrożenia SEO. Wymaga rekordów A/AAAA: app.danaco-nexus.pl i test-app.danaco-nexus.pl → 5.39.69.152.
+#
+# Kolejność: (1) NEXUS_PORTAL_PUBLIC_URL=https://danaco-nexus.pl w konfiguracji obu etapów,
+# (2) rekordy DNS, (3) ten plik do /etc/caddy/witryny/ i przeładowanie Caddy, (4) sprawdzenie:
+#   curl -sI https://app.danaco-nexus.pl/portal/blog | grep -i x-robots-tag   → noindex
+#   curl -s  https://app.danaco-nexus.pl/robots.txt | grep -c Sitemap          → 0
+# Aplikacja sama dokłada X-Robots-Tag: noindex na hostach app./test-app. i robots.txt bez Sitemap
+# (backend/nexus/portal/kanaly.py, host_aplikacji) — nagłówek w Caddy jest drugą warstwą.
+# Etap 4 (przełączenie domeny na witrynę) to osobna zmiana bloku danaco-nexus.pl; do tego czasu
+# domena główna podaje aplikację jak dziś.
+
+# Aplikacja pod własnym hostem — nigdy w indeksie (kopia portalu ma kanoniczny na domenę główną).
+app.danaco-nexus.pl {
+	import danaco-nexus-bez-indeksu
+	encode zstd gzip
+	request_body {
+		max_size 2GB
+	}
+	log {
+		output file /danaco-services/logs/danaco-nexus-1.0/nexus/produkcja/caddy/danaco-nexus-app.access.log {
+			roll_size 50MiB
+			roll_keep 60
+			roll_keep_for 720h
+		}
+	}
+	reverse_proxy 127.0.0.1:8930 {
+		flush_interval -1
+		transport http {
+			read_timeout 30m
+			write_timeout 30m
+		}
+	}
+}
+
+# Przedsionek aplikacji pod test-app. — zwalnia test. dla przedsionka witryny (Z20). Te same
+# zasady co dzisiejszy test.: hasło dla ruchu z zewnątrz, robots.txt zamykający wszystko.
+test-app.danaco-nexus.pl {
+	import danaco-nexus-naglowki
+	header X-Robots-Tag "noindex, nofollow, noarchive"
+	respond /robots.txt 200 {
+		body "User-agent: *\nDisallow: /\n"
+	}
+	@z_zewnatrz not remote_ip 127.0.0.1/32 ::1
+	basic_auth @z_zewnatrz {
+		import /etc/danaco/caddy/przedsionek-haslo
+	}
+	encode zstd gzip
+	request_body {
+		max_size 2GB
+	}
+	log {
+		output file /danaco-services/logs/danaco-nexus-1.0/nexus/przedsionek/caddy/danaco-nexus-przedsionek.access.log {
+			roll_size 20MiB
+			roll_keep 60
+			roll_keep_for 720h
+		}
+	}
+	reverse_proxy 127.0.0.1:8950 {
+		flush_interval -1
+		transport http {
+			read_timeout 30m
+			write_timeout 30m
+		}
+	}
+}

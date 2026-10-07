@@ -3,6 +3,10 @@
 Opis całości: z jakich aplikacji składa się Nexus 1.0, gdzie działają, jak się ze sobą łączą i jak się je wydaje.
 Szczegóły każdej aplikacji są w jej repozytorium (`<aplikacja>/README.md`, `<aplikacja>/docs/`).
 
+Opis przedstawia układ docelowy po przełączeniu domen (konfiguracja bramy na gałęzi `domeny/przelaczenie`,
+przełączenie wstrzymane decyzją właściciela 07.10.2026). Do przełączenia `danaco-nexus.pl` podaje aplikację Nexus,
+`test.` — jej przedsionek, a Nexus Home działa tylko lokalnie (127.0.0.1:8920 i 8921).
+
 ## Aplikacje
 
 | Aplikacja | Co robi | Adres publiczny | Zaplecze na serwerze |

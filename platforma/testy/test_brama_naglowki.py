@@ -35,18 +35,9 @@ def test_strony_poczty_maja_csp_i_zakaz_ramek() -> None:
 
 def test_bledy_przedsionka_dostaja_naglowki_witryny() -> None:
     """Odpowiedź 401 basic_auth omija odroczone nagłówki; handle_errors nakłada je na każdy błąd."""
-    wspolne = (CADDY / "00-nexus-wspolne.caddy").read_text(encoding="utf-8")
-    bledy = _blok(_blok(wspolne, "(danaco-nexus-przedsionek) {"), "\thandle_errors {")
+    blok = _blok((CADDY / "danaco-nexus.caddy").read_text(encoding="utf-8"), "test.danaco-nexus.pl {")
+    bledy = _blok(blok, "\thandle_errors {")
     assert "import danaco-nexus-naglowki" in bledy
-    for plik, host in (
-        ("danaco-nexus-home.caddy", "test.danaco-nexus.pl {"),
-        ("danaco-nexus-aplikacja.caddy", "test-app.danaco-nexus.pl {"),
-        ("danaco-nexus-witryna.caddy", "test-nexus.danaco-nexus.pl {"),
-        ("danaco-nexus-produkty.caddy", "test-one.danaco-nexus.pl {"),
-        ("danaco-nexus-produkty.caddy", "test-poczta.danaco-nexus.pl {"),
-    ):
-        blok = _blok((CADDY / plik).read_text(encoding="utf-8"), host)
-        assert "\timport danaco-nexus-przedsionek\n" in blok, host
 
 
 @pytest.mark.skipif(shutil.which("caddy") is None, reason="brak programu caddy")
