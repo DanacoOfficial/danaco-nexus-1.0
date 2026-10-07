@@ -5,7 +5,7 @@ import { jestSkrotemPanelu } from "../src/tresc/skrot";
 import { sprawdzPolaczenie } from "../src/wspolne/polaczenie";
 import { DOMYSLNE, normalizujSerwer, poprawnyKlucz, wczytaj, zapisz } from "../src/wspolne/ustawienia";
 
-const SERWER = "https://danaco-nexus.pl";
+const SERWER = "https://app.danaco-nexus.pl";
 
 function ramkaNexusa() {
   const ramka = document.createElement("iframe");
@@ -112,6 +112,14 @@ describe("ustawienia", () => {
     expect((await wczytaj(true)).jezyk).toBe("niemiecki");
     expect((await wczytaj(true)).szerokosc).toBe(900);
     expect((await wczytaj(false)).jezyk).toBe(DOMYSLNE.jezyk);
+  });
+
+  it("dawny adres danaco-nexus.pl przechodzi na aplikację app.danaco-nexus.pl", async () => {
+    expect(DOMYSLNE.serwer).toBe("https://app.danaco-nexus.pl");
+    await zapisz({ serwer: "https://danaco-nexus.pl/" }, true);
+    expect((await wczytaj(true)).serwer).toBe("https://app.danaco-nexus.pl");
+    await zapisz({ serwer: "https://test-app.danaco-nexus.pl" }, true);
+    expect((await wczytaj(true)).serwer).toBe("https://test-app.danaco-nexus.pl");
   });
 
   it("korzysta z chrome.storage.local, gdy jest dostępne", async () => {
