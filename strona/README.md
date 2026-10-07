@@ -23,7 +23,9 @@ Sekcja `#plan` w `konto.html` pokazuje plan z `GET /api/konto/ja` i prowadzi do 
 | `js/api.js` | żądania do `/api/konto/*` z nagłówkiem `X-Nexus-Request`, komunikaty błędów, bezpieczne przejście na adres powrotu | ręcznie | tak |
 | `js/formularz.js` | walidacja pól, stan „w toku”, komunikaty formularza, pokazywanie hasła | ręcznie | tak |
 | `js/konto-formularze.js` | obsługa formularzy logowania i zakładania konta (strona główna, `/zaloguj`, `/zaloz-konto`) | ręcznie | tak |
-| `js/zaloguj.js`, `js/zaloz-konto.js`, `js/panel.js` | skrypty stron `/zaloguj`, `/zaloz-konto`, `/konto` | ręcznie | tak |
+| `js/zaloguj.js`, `js/zaloz-konto.js`, `js/panel.js` | skrypty stron `/zaloguj`, `/zaloz-konto`, `/konto` (panel: także ponowne wysłanie odsyłacza potwierdzającego i usunięcie konta) | ręcznie | tak |
+| `odzyskaj-haslo.html`, `nowe-haslo.html`, `potwierdz-adres.html` | prośba o odsyłacz do nowego hasła, ustawienie hasła i potwierdzenie adresu z odsyłacza w wiadomości (`#token=…`) | ręcznie | tak |
+| `js/odzyskaj-haslo.js`, `js/nowe-haslo.js`, `js/potwierdz-adres.js`, `js/token-odsylacza.js` | skrypty tych stron; `token-odsylacza.js` czyta token z fragmentu adresu i usuwa go z paska adresu | ręcznie | tak |
 | `konto/plany.html`, `js/plany.js` | plan i płatności (`/konto/plany`): plan, doładowanie, zmiana planu, kod rabatowy, grupa i zaproszenia, faktury | ręcznie | tak |
 | `zasoby/znaki.svg` | znaki produktów (`nexus`, `nexus-one`) — jedyne miejsce zmiany znaków produktów; Nexus Mail do czasu wyboru znaku ma w nagłówku produktu samą nazwę (`produkt__nazwa--sama`), po wyborze znaku: symbol `nexus-mail` w tym pliku i `span.kafel` przed nazwą w `index.html` | ręcznie | tak |
 | `zasoby/logo-horizontal-on-light.svg`, `zasoby/logo-horizontal-on-dark.svg`, `zasoby/favicon-32.svg`, `zasoby/apple-touch-icon.png`, `zasoby/og-1200x630.png` | logotyp, ikona i obraz udostępniania z repozytorium marki (`nexus/kod/marka`, `nexus/kod/witryna/public`) | kopia z marki | tak |

@@ -9,10 +9,10 @@ Autorzy zmian w `strona/` i `backend/nexus_home/api`; uruchamiane ręcznie przed
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
-| `uruchom.sh` | zakłada tymczasowy katalog w `$TMPDIR`, uruchamia `playwright test`, po testach sprząta; argumenty trafiają do `playwright test` | ręcznie | tak |
-| `playwright.config.mjs` | projekty `chromium` i `telefon` (Pixel 7), serwery pomocnicze: zaplecze na SQLite i Caddy na `127.0.0.1:19100` | ręcznie | tak |
+| `uruchom.sh` | zakłada tymczasowy katalog w `$TMPDIR` (z certyfikatem TLS i kontem SMTP dla Mailpita), uruchamia `playwright test`, po testach sprząta; argumenty trafiają do `playwright test` | ręcznie | tak |
+| `playwright.config.mjs` | projekty `chromium` i `telefon` (Pixel 7), serwery pomocnicze: zaplecze na SQLite, Caddy na `127.0.0.1:19100` i Mailpit (SMTP ze STARTTLS na `19102`, API na `19103`) przyjmujący pocztę systemową | ręcznie | tak |
 | `Caddyfile` | brama testowa: pliki z `strona/`, `/api` i `/oauth` do zaplecza, nagłówek CSP `default-src 'self'` | ręcznie | tak |
-| `tests/` | scenariusze (`konto.spec.mjs` — konto, `plany.spec.mjs` — strona planu i płatności) i pomocnicy (`pomoc.mjs`) | ręcznie | tak |
+| `tests/` | scenariusze (`konto.spec.mjs` — konto, `plany.spec.mjs` — strona planu i płatności, `poczta.spec.mjs` — odzyskanie hasła, potwierdzenie adresu i usunięcie konta odsyłaczami z poczty) i pomocnicy (`pomoc.mjs`) | ręcznie | tak |
 | `package.json`, `package-lock.json` | zależność `@playwright/test` w wersji serwerowej | ręcznie | tak |
 | `node_modules/` | Zawartość zarządzana przez npm. | npm | nie |
 

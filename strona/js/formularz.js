@@ -4,6 +4,7 @@ const KOMUNIKATY = {
   obecne: { valueMissing: "Wpisz obecne hasło." },
   nowe: { valueMissing: "Wpisz nowe hasło.", tooShort: "Hasło musi mieć co najmniej 12 znaków." },
   zgoda: { valueMissing: "Bez akceptacji regulaminu nie założysz konta." },
+  potwierdzenie: { valueMissing: "Wpisz słowo USUWAM.", patternMismatch: "Wpisz dokładnie słowo USUWAM." },
 };
 
 const komunikatPola = (pole) => {
