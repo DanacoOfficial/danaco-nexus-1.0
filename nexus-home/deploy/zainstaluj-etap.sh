@@ -200,23 +200,24 @@ katalog() {
   fi
 }
 
-# Plik z właścicielem konta usług i prawami; treść ze standardowego wejścia tylko przy zakładaniu.
+# Plik z właścicielem konta usług i prawami. Treść ze standardowego wejścia (czytana zawsze, także
+# w --sprawdz i przy istniejącym pliku) trafia do pliku tylko przy jego zakładaniu.
 ustaw_plik() {
-  local plik="$1" prawa="$2" nowy="${3:-}"
-  if [ -n "$nowy" ]; then
-    (umask 077 && cat >"$plik")
+  local plik="$1" prawa="$2" tresc="${3-}"
+  if [ $# -ge 3 ]; then
+    (umask 077 && printf '%s\n' "$tresc" >"$plik")
   fi
   chown "$KONTO:$KONTO_GRUPA" "$plik"
   chmod "$prawa" "$plik"
   if command -v setfacl >/dev/null 2>&1; then setfacl -b "$plik"; fi
 }
 plik() {
-  local plik="$1" prawa="$2" stan
+  local plik="$1" prawa="$2" stan tresc
+  tresc="$(cat)"
   if [ ! -e "$plik" ]; then
-    zrob "plik $plik ($KONTO $prawa)" ustaw_plik "$plik" "$prawa" nowy
+    zrob "plik $plik ($KONTO $prawa)" ustaw_plik "$plik" "$prawa" "$tresc"
     return 0
   fi
-  cat >/dev/null
   stan="$(stat -c '%U:%G %a' "$plik")"
   if [ "$stan" != "$KONTO:$KONTO_GRUPA $prawa" ] || ma_acl "$plik"; then
     zrob "właściciel i prawa $plik: $stan → $KONTO:$KONTO_GRUPA $prawa" ustaw_plik "$plik" "$prawa"
