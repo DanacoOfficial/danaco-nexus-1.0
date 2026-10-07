@@ -242,7 +242,7 @@ async def uzgodnij(
                 continue
             owner = skrzynka.owner_id
             if owner not in limity_kont:
-                limity_kont[owner] = await limity_uzytkownika(database, str(owner))
+                limity_kont[owner] = await limity_uzytkownika(settings, owner)
             # Plan obejmuje N skrzynek: czynne zostają najstarsze, reszta czeka na wyższy plan.
             uprawniona = uzyte_miejsca[owner] < limity_kont[owner].skrzynki
             uzyte_miejsca[owner] += 1

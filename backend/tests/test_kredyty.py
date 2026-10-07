@@ -13,7 +13,8 @@ from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
-from test_api import HEADERS, PASSWORD, client, set_password, settings  # noqa: F401
+from sesja_pomoc import zaloguj_administratora
+from test_api import HEADERS, PASSWORD, client, przygotuj_baze, settings  # noqa: F401
 
 from nexus.config import Settings
 from nexus.db import Base, Database
@@ -153,8 +154,9 @@ def test_wlasciciel_instalacji_dostaje_na_start_pelny_plan(baza: Database) -> No
     Z zakresem próbnym świeża instalacja stawała po kilkudziesięciu zleceniach, a konta
     administratora nie da się doładować poleceniem CLI.
     """
-    from nexus.db import ADMIN_OWNER
     from nexus.platnosci.plany import PLAN_DOMYSLNY, pozycja_katalogu
+
+    from nexus.db import ADMIN_OWNER
 
     async def przebieg() -> None:
         await kredyty.sprawdz_przed_zleceniem(baza, ADMIN_OWNER)
@@ -283,6 +285,7 @@ def test_cennik_kredytow_da_sie_zmienic_srodowiskiem(monkeypatch: pytest.MonkeyP
 def test_okres_probny_jest_wezszym_zakresem_planu_nie_osobnym_planem() -> None:
     """7 dni próbnych to ten sam plan z mniejszą przestrzenią i bez funkcji zaufanych."""
     from nexus.platnosci.plany import pozycja_katalogu
+
     from nexus.platnosci.uprawnienia import limity_planu
 
     probne = limity_planu("osobisty", "probna")
@@ -380,13 +383,8 @@ def test_api_kredytow_nie_wystawia_zadnych_liczb(
     settings: Settings,  # noqa: F811
 ) -> None:
     """Saldo, przydział i koszt pojedynczej pracy zostają po stronie serwera."""
-    set_password(settings)
-    assert (
-        client.post(
-            "/api/auth/login", json={"username": "admin", "password": PASSWORD}, headers=HEADERS
-        ).status_code
-        == 200
-    )
+    przygotuj_baze(settings)
+    zaloguj_administratora(client)
 
     dane = client.get("/api/platnosci/kredyty").json()
     # Pola zgodności (`saldo`, `przydzielone`, `zuzyte`) zostają dla okien sprzed
@@ -409,11 +407,8 @@ def test_nowe_konto_bez_komunikatu_o_wyczerpaniu(
     """
     from nexus.db import ADMIN_OWNER
 
-    set_password(settings)
-    logowanie = client.post(
-        "/api/auth/login", json={"username": "admin", "password": PASSWORD}, headers=HEADERS
-    )
-    assert logowanie.status_code == 200
+    przygotuj_baze(settings)
+    zaloguj_administratora(client)
 
     dane = client.get("/api/platnosci/kredyty").json()
     assert (dane["stan"], dane["wyczerpane"], dane["start_dostepny"]) == ("w_porzadku", False, True)

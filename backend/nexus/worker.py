@@ -28,13 +28,12 @@ from nexus.agent.runner import AgentRunner, usun_zapis_sesji
 from nexus.config import Settings, get_settings
 from nexus.db import Conversation, Database, Run, RunEvent, utcnow
 from nexus.events import QUEUE_CHANNEL, EventBus
+from nexus.home.rozliczenie import ponow_obciazenia
 from nexus.logging_setup import configure_logging
-from nexus.oidc import chmura as oidc_chmura
+from nexus.nexus_one import chmura as oidc_chmura
 from nexus.platnosci import kredyty
-from nexus.platnosci.grupy import konto_rozliczeniowe
 from nexus.platnosci.publikacja import wycofaj_ponad_limit
-from nexus.platnosci.zdarzenia import PONAWIANIE_CO_SEKUND, ponow_zdarzenia
-from nexus.portal import cykl_zycia, kolejka_poczty
+from nexus.portal import kolejka_poczty
 from nexus.portal.zgloszenia import usun_obsluzone
 from nexus.skrzynki.uzgodnienie import PRACA_CO_SEKUND, PracaSkrzynek
 from nexus.tools import registry
@@ -57,6 +56,7 @@ SPRZATANIE_GOSCI_CO_SEKUND = 3600.0
 KOLEJKA_POCZTY_CO_SEKUND = 10.0
 # Publikacje stron ponad limit planu: karencja liczy się w dniach, godzina wystarcza.
 WYCOFANIE_STRON_CO_SEKUND = 3600.0
+PONAWIANIE_OBCIAZEN_CO_SEKUND = 60.0
 # Rozmowy incognito po bezczynności: przy kroku co godzinę rozmowa z limitem 2 h żyłaby do 3 h.
 SPRZATANIE_INCOGNITO_CO_SEKUND = 300.0
 
@@ -77,21 +77,14 @@ class PetlaProdukcyjna:
 #: Pętle tylko dla produkcji. Dopisuje je zadanie, któremu potrzebna jest praca w tle na
 #: wspólnej bazie; uruchamia je ``petle_produkcyjne`` wyłącznie przy NEXUS_PETLE_PRODUKCYJNE=1.
 PETLE_PRODUKCYJNE: tuple[PetlaProdukcyjna, ...] = (
-    # Zdarzenia webhooka Stripe z błędem albo osierocone (proces przerwany w trakcie).
-    PetlaProdukcyjna("ponawianie zdarzeń Stripe", PONAWIANIE_CO_SEKUND, ponow_zdarzenia),
+    # Obciążenia kredytów, których Nexus Home nie przyjął (przerwa w Home): wykonana praca nie znika.
+    PetlaProdukcyjna("ponawianie obciążeń w Nexus Home", PONAWIANIE_OBCIAZEN_CO_SEKUND, ponow_obciazenia),
     # Publikacje stron ponad limit planu (wygasły albo niższy plan): zapowiedź, po karencji
     # wycofanie. Bez NEXUS_STRONY_LIMITY krok nic nie robi.
     PetlaProdukcyjna("wycofanie stron ponad limit planu", WYCOFANIE_STRON_CO_SEKUND, wycofaj_ponad_limit),
     # Obsłużone zgłoszenia z formularza kontaktowego po okresie przechowywania (CZ-4, D41);
     # bez NEXUS_PORTAL_KONTAKT_PRZECHOWANIE_DNI krok nic nie robi.
     PetlaProdukcyjna("usuwanie obsłużonych zgłoszeń", WYCOFANIE_STRON_CO_SEKUND, usun_obsluzone),
-    # Przypomnienia 24 h i 72 h po rejestracji dla kont bez zadania (wiadomości aktywacyjne).
-    # Bez NEXUS_PORTAL_POCZTA_AKTYWACYJNA=1 krok nic nie robi.
-    PetlaProdukcyjna(
-        "przypomnienia o pierwszym zadaniu",
-        cykl_zycia.CO_SEKUND,
-        cykl_zycia.przypomnienia_o_pierwszym_zadaniu,
-    ),
 )
 
 
@@ -99,7 +92,7 @@ def petle_produkcyjne(settings: Settings) -> tuple[PetlaProdukcyjna, ...]:
     """Pętle tylko dla produkcji, które ten proces roboczy ma uruchomić — poza produkcją żadna.
 
     Przedsionek dzieli z produkcją bazę (i Valkey), więc pętla zmieniająca stan — ponawianie
-    zdarzeń Stripe, wycofywanie publikacji — szłaby z dwóch procesów naraz, na dwóch wersjach
+    obciążeń w Home, wycofywanie publikacji — szłaby z dwóch procesów naraz, na dwóch wersjach
     kodu. Przełącznik jest domyślnie wyłączony: brak wpisu w konfiguracji to brak pętli.
     """
     return PETLE_PRODUKCYJNE if settings.petle_produkcyjne else ()
@@ -197,8 +190,7 @@ async def zwolnij_sesje_bez_kredytow(settings: Settings, database: Database) -> 
             )
         wynik = "kredyty_doladowane"
         if rozmowa is not None and kontynuowana is None:
-            konto = await konto_rozliczeniowe(database, rozmowa.owner_id)
-            if (await kredyty.stan(database, konto)).saldo < kredyty.PROG_ZLECENIA:
+            if (await kredyty.stan(settings, rozmowa.owner_id)).saldo < kredyty.PROG_ZLECENIA:
                 if rozmowa.claude_session_id:
                     usun_zapis_sesji(settings.claude_profile_dir, rozmowa.claude_session_id)
                 wynik = "kredyty_sesja_usunieta"

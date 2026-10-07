@@ -12,7 +12,8 @@ import socket
 
 import pytest
 from fastapi.testclient import TestClient
-from test_api import HEADERS, PASSWORD, client, set_password, settings  # noqa: F401
+from sesja_pomoc import zaloguj_administratora
+from test_api import HEADERS, PASSWORD, client, przygotuj_baze, settings  # noqa: F401
 
 from nexus.agent import piaskownica
 from nexus.config import Settings
@@ -21,14 +22,12 @@ PROJEKT = "probny"
 
 
 def zaloguj(klient: TestClient) -> None:
-    assert klient.post(
-        "/api/auth/login", json={"username": "admin", "password": PASSWORD}, headers=HEADERS
-    ).status_code == 200
+    zaloguj_administratora(klient)
 
 
 def z_projektem(klient: TestClient, ustawienia: Settings) -> None:  # noqa: F811
-    set_password(ustawienia)
-    zaloguj(klient)
+    przygotuj_baze(ustawienia)
+    zaloguj_administratora(klient)
     utworzony = klient.post("/api/kod/projekty", json={"name": PROJEKT}, headers=HEADERS)
     assert utworzony.status_code == 201, utworzony.text
 
@@ -90,15 +89,15 @@ def test_polecenie_wymaga_istniejacego_projektu(
     client: TestClient,  # noqa: F811
     settings: Settings,  # noqa: F811
 ) -> None:
-    set_password(settings)
-    zaloguj(client)
+    przygotuj_baze(settings)
+    zaloguj_administratora(client)
     assert client.post(
         "/api/kod/projekty/nie-ma/polecenie", json={"polecenie": "echo x"}, headers=HEADERS
     ).status_code == 404
 
 
 def test_polecenie_wymaga_logowania(client: TestClient, settings: Settings) -> None:  # noqa: F811
-    set_password(settings)
+    przygotuj_baze(settings)
     assert client.post(
         f"/api/kod/projekty/{PROJEKT}/polecenie", json={"polecenie": "echo x"}, headers=HEADERS
     ).status_code == 401

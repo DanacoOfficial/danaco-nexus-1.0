@@ -10,14 +10,14 @@ import io
 import uuid
 
 from fastapi.testclient import TestClient
-from test_api import HEADERS, client, set_password, settings  # noqa: F401
+from test_api import HEADERS, client, przygotuj_baze, settings  # noqa: F401
 from test_izolacja_kont import KLIENT_HASLO, zaloguj, zaloz_konto  # noqa: F401
 
 from nexus.config import Settings
 
 
 def przygotuj(klient: TestClient, ustawienia: Settings, email: str = "pliki@example.com") -> None:
-    set_password(ustawienia)
+    przygotuj_baze(ustawienia)
     zaloz_konto(ustawienia, email)
     zaloguj(klient, email, KLIENT_HASLO)
 

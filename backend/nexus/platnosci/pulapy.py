@@ -12,10 +12,9 @@ from __future__ import annotations
 import logging
 import uuid
 
-from sqlalchemy import select
-
 from nexus.config import Settings
-from nexus.db import ADMIN_OWNER, Database
+from nexus.db import ADMIN_OWNER
+from nexus.home import rozliczenie
 
 logger = logging.getLogger(__name__)
 
@@ -53,36 +52,28 @@ def pulap_dla(pulapy: dict[str, int], klucz: str) -> int:
     return pulapy.get(klucz, pulapy.get(KLUCZ_DOMYSLNY, 0))
 
 
-async def czy_gosc(database: Database, owner: uuid.UUID) -> bool:
-    """Czy konto jest kontem próbnym bez rejestracji (plan „probny”, adres techniczny)."""
-    from nexus.api.auth import GOSC_DOMENA, GOSC_PLAN
-    from nexus.models.portal import PortalUser
-
-    if owner == ADMIN_OWNER:
-        return False
-    async with database.session() as session:
-        wiersz = (
-            await session.execute(select(PortalUser.plan, PortalUser.email).where(PortalUser.id == owner))
-        ).first()
-    return wiersz is not None and wiersz.plan == GOSC_PLAN and wiersz.email.endswith(f"@{GOSC_DOMENA}")
+async def czy_gosc(settings: Settings, owner: uuid.UUID) -> bool:
+    """Czy konto jest kontem próbnym bez rejestracji (Nexus Home: ``konto_probne``)."""
+    stan = await rozliczenie.pobierz(settings, owner)
+    return stan is not None and stan.konto_probne
 
 
-async def klucz_planu(database: Database, owner: uuid.UUID) -> str:
+async def klucz_planu(settings: Settings, owner: uuid.UUID) -> str:
     """Klucz pułapu konta: „gosc”, „probny” albo kod opłaconego planu; pusty dla właściciela instalacji."""
-    from nexus.platnosci.uprawnienia import limity_uzytkownika
-
     if owner == ADMIN_OWNER:
         return ""
-    if await czy_gosc(database, owner):
+    stan = await rozliczenie.pobierz(settings, owner)
+    if stan is None:
+        return ""
+    if stan.konto_probne:
         return KLUCZ_GOSCIA
-    limity = await limity_uzytkownika(database, str(owner))
-    return KLUCZ_PROBNY if limity.probny else limity.plan
+    return KLUCZ_PROBNY if stan.probny else stan.plan
 
 
-async def pulap_przebiegu(settings: Settings, database: Database, owner: uuid.UUID) -> int:
+async def pulap_przebiegu(settings: Settings, owner: uuid.UUID) -> int:
     """Ile kredytów może zużyć jedno zadanie konta (0 = bez pułapu)."""
     pulapy = odczytaj_pulapy(settings.pulap_przebiegu)
     if not pulapy:
         return 0
-    klucz = await klucz_planu(database, owner)
+    klucz = await klucz_planu(settings, owner)
     return pulap_dla(pulapy, klucz) if klucz else 0

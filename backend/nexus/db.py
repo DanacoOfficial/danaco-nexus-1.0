@@ -134,6 +134,10 @@ class UserSession(Base):
     last_seen_at: Mapped[datetime] = mapped_column(UtcDateTime(), default=utcnow)
     ip_address: Mapped[str] = mapped_column(String(64), default="")
     user_agent: Mapped[str] = mapped_column(String(300), default="")
+    home_refresh: Mapped[str] = mapped_column(Text, default="")
+    home_id_token: Mapped[str] = mapped_column(Text, default="")
+    home_sprawdzono_at: Mapped[datetime | None] = mapped_column(UtcDateTime(), nullable=True)
+    home_odswiezanie_at: Mapped[datetime | None] = mapped_column(UtcDateTime(), nullable=True)
 
 
 class DeviceToken(Base):

@@ -15,11 +15,11 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 from PIL import Image
+from sesja_pomoc import zaloguj
 from sqlalchemy import update
 
 from nexus.api import conversations
 from nexus.api.app import create_app
-from nexus.api.auth import set_admin_credentials
 from nexus.config import Settings
 from nexus.db import Base, Database, Run
 
@@ -67,21 +67,18 @@ def client(settings: Settings) -> Iterator[TestClient]:
         yield test_client
 
 
-def set_password(settings: Settings) -> None:
+def przygotuj_baze(settings: Settings) -> None:
     async def run() -> None:
         database = Database(settings.database_url)
         await database.create_schema()
-        await set_admin_credentials(database, "admin", PASSWORD)
         await database.close()
 
     asyncio.run(run())
 
 
 def login(client: TestClient) -> None:
-    response = client.post(
-        "/api/auth/login", json={"username": "admin", "password": PASSWORD}, headers=HEADERS
-    )
-    assert response.status_code == 200, response.text
+    """Sesja administratora instalacji (konto Home ``NEXUS_ADMIN_SUB`` loguje się do tej przestrzeni)."""
+    zaloguj(client)
 
 
 def test_health_is_public(client: TestClient) -> None:
@@ -95,7 +92,7 @@ def test_login_requires_configured_password(client: TestClient) -> None:
 
 
 def test_login_flow_and_throttling(client: TestClient, settings: Settings) -> None:
-    set_password(settings)
+    przygotuj_baze(settings)
     assert client.get("/api/auth/me").status_code == 401
     assert client.post("/api/auth/login", json={"username": "admin", "password": PASSWORD}).status_code == 403
     for _ in range(3):
@@ -108,7 +105,7 @@ def test_login_flow_and_throttling(client: TestClient, settings: Settings) -> No
 
 
 def test_session_cookie_and_csrf(client: TestClient, settings: Settings) -> None:
-    set_password(settings)
+    przygotuj_baze(settings)
     login(client)
     cookie = client.cookies.get("nexus_session")
     assert cookie and len(cookie) > 30
@@ -132,7 +129,7 @@ def test_nazwa_ciasteczka_sesji_z_konfiguracji(settings: Settings) -> None:
     Przedsionek dzieli z produkcją bazę sesji, a ciasteczko produkcji jest wystawione na domenę
     nadrzędną — pod tą samą nazwą przedsionek uznałby je za własne. Produkcja bez zmian.
     """
-    set_password(settings)
+    przygotuj_baze(settings)
     produkcja = settings.model_copy(update={"cookie_domain": "danaco-nexus.test"})
     with TestClient(create_app(produkcja)) as client:
         naglowek = client.post(
@@ -181,7 +178,7 @@ def test_nazwa_ciasteczka_sesji_sprawdzana(monkeypatch: pytest.MonkeyPatch) -> N
 def test_cloud_single_sign_on(settings: Settings) -> None:
     settings.public_url = "https://nexus.example.pl"
     settings.cookie_domain = "testserver.local"
-    set_password(settings)
+    przygotuj_baze(settings)
     with TestClient(create_app(settings), base_url="http://app.testserver.local") as client:
         anonymous = client.get("/api/auth/sso", headers={"X-Forwarded-Uri": "/apps/files/"})
         assert anonymous.status_code == 204 and "x-nexus-user" not in anonymous.headers
@@ -205,7 +202,7 @@ def test_cloud_single_sign_on(settings: Settings) -> None:
 
 
 def test_conversation_message_run_and_events(client: TestClient, settings: Settings, tmp_path: Path) -> None:
-    set_password(settings)
+    przygotuj_baze(settings)
     login(client)
     conversation = client.post("/api/conversations", json={}, headers=HEADERS).json()
     upload = client.post(
@@ -262,7 +259,7 @@ def test_conversation_message_run_and_events(client: TestClient, settings: Setti
 
 
 def _rozmowa_z_zadaniem(client: TestClient, settings: Settings) -> tuple[str, str]:
-    set_password(settings)
+    przygotuj_baze(settings)
     login(client)
     rozmowa = client.post("/api/conversations", json={}, headers=HEADERS).json()
     wyslana = client.post(
@@ -339,7 +336,7 @@ def test_usuniecie_rozmowy_gdy_zadanie_jeszcze_sie_zatrzymuje(
 
 
 def test_upload_limit(client: TestClient, settings: Settings) -> None:
-    set_password(settings)
+    przygotuj_baze(settings)
     login(client)
     client.app.state.settings.upload_limit_mb = 1  # type: ignore[attr-defined]
     response = client.post(
@@ -414,7 +411,7 @@ def test_pwa_files_served_with_cache_rules(settings: Settings) -> None:
 
 
 def test_voice_endpoints_without_models(client: TestClient, settings: Settings) -> None:
-    set_password(settings)
+    przygotuj_baze(settings)
     login(client)
     config = client.get("/api/voice/config").json()
     assert config == {"available": False, "voices": [], "default_voice": ""}
@@ -431,7 +428,7 @@ def test_voice_endpoints_without_models(client: TestClient, settings: Settings) 
 
 
 def test_device_tokens(client: TestClient, settings: Settings) -> None:
-    set_password(settings)
+    przygotuj_baze(settings)
     login(client)
     created = client.post("/api/urzadzenia", json={"name": "Telefon", "kind": "android"}, headers=HEADERS)
     assert created.status_code == 201
@@ -454,7 +451,7 @@ def test_device_tokens(client: TestClient, settings: Settings) -> None:
 
 def _sesja_telefonu_i_przegladarki(client: TestClient, settings: Settings) -> tuple[dict, dict]:
     """Dwie niezależne sesje tego samego konta: okno aplikacji na telefonie i przeglądarka."""
-    set_password(settings)
+    przygotuj_baze(settings)
     login(client)
     telefon = dict(client.cookies)
     client.cookies.clear()
@@ -757,7 +754,7 @@ def test_adres_publiczny_dostaje_wlasne_znaczniki(settings: Settings) -> None:
 
 def test_miniatura_filmu_powstaje_z_klatki(client: TestClient, settings: Settings, tmp_path: Path) -> None:
     """Film bez miniatury to w wykazie plików i w storyboardzie montażu szary prostokąt."""
-    set_password(settings)
+    przygotuj_baze(settings)
     login(client)
     film = tmp_path / "ujecie.mp4"
     subprocess.run(
@@ -785,7 +782,7 @@ def test_miniatura_filmu_powstaje_z_klatki(client: TestClient, settings: Setting
 
 
 def test_miniatura_pliku_bez_obrazu_zwraca_404(client: TestClient, settings: Settings) -> None:
-    set_password(settings)
+    przygotuj_baze(settings)
     login(client)
     wyslany = client.post(
         "/api/files",

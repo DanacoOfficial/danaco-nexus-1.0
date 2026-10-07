@@ -22,8 +22,10 @@ import pytest
 from biuro_pomoc import HEADERS as HEADERS_BIURO
 from biuro_pomoc import api, biuro_settings  # noqa: F401
 from fastapi.testclient import TestClient
+from nexus.platnosci.model import Subskrypcja
+from nexus.platnosci.plany import PLAN_DOMYSLNY
 from sqlalchemy import select
-from test_api import HEADERS, client, set_password, settings  # noqa: F401
+from test_api import HEADERS, client, przygotuj_baze, settings  # noqa: F401
 from test_bezpieczenstwo import _klient_w_chmurze, chmura  # noqa: F401
 from test_biuro_cloud import FakeNextcloud
 from test_izolacja_kont import KLIENT_HASLO, zaloguj, zaloz_konto, zapelnij_przestrzen
@@ -32,8 +34,6 @@ from nexus.api.files import zajete_miejsce
 from nexus.config import Settings
 from nexus.db import Database
 from nexus.models.portal import PortalUser
-from nexus.platnosci.model import Subskrypcja
-from nexus.platnosci.plany import PLAN_DOMYSLNY
 from nexus.platnosci.uprawnienia import komunikat_braku_miejsca, limity_planu, opis_przestrzeni
 from nexus.skrzynki.model import STAN_CZYNNA, STAN_USUWANA, Skrzynka
 from nexus.storage import CHUNK, FileStorage
@@ -58,7 +58,7 @@ def _przydzial_probny() -> int:
 
 def przygotuj(klient: TestClient, ustawienia: Settings, email: str) -> uuid.UUID:
     """Zalogowane konto klienta bez opłaconego planu; zwraca jego identyfikator."""
-    set_password(ustawienia)
+    przygotuj_baze(ustawienia)
     zaloz_konto(ustawienia, email)
     zaloguj(klient, email, KLIENT_HASLO)
 

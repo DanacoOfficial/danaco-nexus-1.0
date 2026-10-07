@@ -15,9 +15,9 @@ from typing import Any
 
 import pytest
 from fastapi.testclient import TestClient
+from sesja_pomoc import zaloguj_administratora
 
 from nexus.api.app import create_app
-from nexus.api.auth import set_admin_credentials
 from nexus.api.modules.osadzanie import panel_csp
 from nexus.config import Settings
 from nexus.db import ADMIN_OWNER, Database
@@ -59,7 +59,6 @@ def _prepare(settings: Settings) -> None:
     async def run() -> None:
         database = Database(settings.database_url)
         await database.create_schema()
-        await set_admin_credentials(database, "admin", PASSWORD)
         await database.close()
 
     asyncio.run(run())
@@ -80,10 +79,7 @@ def client(settings: Settings, sender: FakeSender) -> Iterator[TestClient]:
 
 
 def _login(client: TestClient) -> None:
-    response = client.post(
-        "/api/auth/login", json={"username": "admin", "password": PASSWORD}, headers=HEADERS
-    )
-    assert response.status_code == 200, response.text
+    zaloguj_administratora(client)
 
 
 # --- pobieranie ---

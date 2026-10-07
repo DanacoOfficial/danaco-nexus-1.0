@@ -18,10 +18,10 @@ from sqlalchemy import Select, delete, func, select
 
 from nexus.api.auth import require_session, wlasciciel
 from nexus.api.conversations import ACTIVE_STATUSES, SendMessage, send_message
+from nexus.config import Settings
 from nexus.db import Conversation, Database, Message, Run, StoredFile, utcnow
 from nexus.models.research import KnowledgeCollection, KnowledgeNote, KnowledgeSource, ResearchReport
 from nexus.platnosci import kredyty
-from nexus.platnosci.grupy import konto_rozliczeniowe
 from nexus.research import store
 from nexus.research.web import FetchError, fetch_page
 from nexus.storage import FileStorage
@@ -163,20 +163,18 @@ def _schedule_index(request: Request, tasks: BackgroundTasks, model: type, entry
 
 
 async def _sprawdz_saldo(request: Request, owner: uuid.UUID) -> uuid.UUID:
-    """Konto rozliczeniowe zlecenia płatnego indeksowania; 402, gdy saldo nie wystarcza."""
-    database = _database(request)
-    konto = await konto_rozliczeniowe(database, owner)
+    """Konto obciążane za płatne indeksowanie (Home rozlicza je z konta rozliczeniowego); 402 bez środków."""
     try:
-        await kredyty.sprawdz_przed_zleceniem(database, konto)
+        await kredyty.sprawdz_przed_zleceniem(request.app.state.settings, owner)
     except kredyty.BrakKredytow as brak:
         raise HTTPException(
             status.HTTP_402_PAYMENT_REQUIRED, str(brak), headers=kredyty.NAGLOWEK_BRAKU_SRODKOW
         ) from brak
-    return konto
+    return owner
 
 
 async def _indeksuj_platnie(
-    database: Database, knowledge: Any, entry_id: uuid.UUID, konto: uuid.UUID
+    settings: Settings, database: Database, knowledge: Any, entry_id: uuid.UUID, konto: uuid.UUID
 ) -> None:
     """Indeksuje źródło i — gdy się udało — obciąża konto stawką narzędzia ``index_documents``."""
     blad = await store.index_entry(database, knowledge, KnowledgeSource, entry_id)
@@ -184,7 +182,7 @@ async def _indeksuj_platnie(
         return
     try:
         koszt = kredyty.KOSZT_NARZEDZI["index_documents"]
-        await kredyty.obciaz(database, konto, koszt, entry_id, opis="Indeksowanie źródła")
+        await kredyty.obciaz(settings, database, konto, koszt, entry_id, opis="Indeksowanie źródła")
     except Exception:  # noqa: BLE001 - brak naliczenia nie może cofnąć indeksu
         _dziennik.exception("Nie udało się naliczyć kredytów za indeksowanie %s", entry_id)
 
@@ -192,7 +190,14 @@ async def _indeksuj_platnie(
 def _schedule_paid_index(
     request: Request, tasks: BackgroundTasks, entry_id: uuid.UUID, konto: uuid.UUID
 ) -> None:
-    tasks.add_task(_indeksuj_platnie, _database(request), request.app.state.knowledge, entry_id, konto)
+    tasks.add_task(
+        _indeksuj_platnie,
+        request.app.state.settings,
+        _database(request),
+        request.app.state.knowledge,
+        entry_id,
+        konto,
+    )
 
 
 async def _fetch(request: Request, url: str) -> Any:

@@ -28,6 +28,7 @@ from nexus.config import Settings
 from nexus.db import ADMIN_OWNER, Database, utcnow
 from nexus.logging_setup import bez_adresow, maskuj_adres
 from nexus.mail import ZRODLO_NEXUS, MailConfig, MailError, load_accounts, save_accounts
+from nexus.models.konta_home import KontoHome
 from nexus.platnosci.uprawnienia import Limity, limity_uzytkownika
 from nexus.skrzynki.adresy import BladNazwy, alternatywy, nazwa_skrzynki, propozycja
 from nexus.skrzynki.klient import ISTNIEJE, BladSerweraPoczty, KlientSerweraPoczty, KontoSerwera
@@ -103,14 +104,12 @@ def powod_odmowy(limity: Limity, zalozone: int) -> str:
 
 
 async def dane_konta(database: Database, owner: uuid.UUID) -> tuple[str, str]:
-    """Adres e-mail i nazwa konta portalu (dla administratora instalacji puste)."""
+    """Adres e-mail i nazwa konta z pamięci kont Nexus Home (dla administratora instalacji puste)."""
     if owner == ADMIN_OWNER:
         return "", ""
-    from nexus.models.portal import PortalUser
-
     async with database.session() as session:
-        konto = await session.get(PortalUser, owner)
-    return (konto.email, konto.name) if konto is not None else ("", "")
+        konto = await session.get(KontoHome, owner)
+    return (konto.email, konto.nazwa) if konto is not None else ("", "")
 
 
 async def skrzynki_konta(database: Database, owner: uuid.UUID) -> list[Skrzynka]:
@@ -182,7 +181,9 @@ def zajmujace_limit(skrzynki: list[Skrzynka]) -> list[Skrzynka]:
     return [skrzynka for skrzynka in skrzynki if skrzynka.stan != STAN_USUWANA]
 
 
-async def stan_konta(ustawienia: UstawieniaSkrzynek, database: Database, owner: uuid.UUID) -> dict[str, Any]:
+async def stan_konta(
+    settings: Settings, ustawienia: UstawieniaSkrzynek, database: Database, owner: uuid.UUID
+) -> dict[str, Any]:
     """Skrzynki konta i to, czy może założyć kolejną (z powodem odmowy)."""
     skrzynki = await skrzynki_konta(database, owner)
     hasla = await hasla_konta(database, owner)
@@ -211,7 +212,7 @@ async def stan_konta(ustawienia: UstawieniaSkrzynek, database: Database, owner: 
     if not otwarte:
         wynik["powod"] = KOMUNIKAT_ZAMKNIETE
         return wynik
-    limity = await limity_uzytkownika(database, str(owner))
+    limity = await limity_uzytkownika(settings, owner)
     wynik.update(limit=limity.skrzynki, plan=limity.nazwa_planu, przestrzen_bajtow=limit_planu(limity))
     wynik["powod"] = powod_odmowy(limity, len(zajmujace_limit(skrzynki)))
     wynik["mozna_zalozyc"] = not wynik["powod"]
@@ -438,7 +439,7 @@ async def zaloz(
         raise BladSkrzynki(str(blad), 400) from blad
     adres = f"{nazwa}@{ustawienia.domena}"
     async with _blokady.setdefault(owner, asyncio.Lock()):
-        limity = await limity_uzytkownika(database, str(owner))
+        limity = await limity_uzytkownika(settings, owner)
         powod = powod_odmowy(limity, len(zajmujace_limit(await skrzynki_konta(database, owner))))
         if powod:
             raise BladSkrzynki(powod, 402)

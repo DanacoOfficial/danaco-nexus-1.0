@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from fastapi.testclient import TestClient
-from test_api import client, login, set_password, settings  # noqa: F401 - fikstury pytest
+from test_api import client, login, przygotuj_baze, settings  # noqa: F401 - fikstury pytest
 
 from nexus.agent import polecenia
 from nexus.config import Settings
@@ -11,7 +11,7 @@ from nexus.config import Settings
 
 def test_api_polecen_dla_menu(client: TestClient, settings: Settings) -> None:  # noqa: F811
     assert client.get("/api/polecenia").status_code == 401
-    set_password(settings)
+    przygotuj_baze(settings)
     login(client)
     dane = client.get("/api/polecenia").json()
     nazwy = {p["nazwa"] for p in dane["polecenia"]}

@@ -25,8 +25,9 @@ from typing import Any
 
 import pytest
 from fastapi.testclient import TestClient
+from sesja_pomoc import zaloguj_administratora
 from starlette.testclient import WebSocketTestSession
-from test_api import HEADERS, PASSWORD, client, set_password, settings  # noqa: F401
+from test_api import HEADERS, PASSWORD, client, przygotuj_baze, settings  # noqa: F401
 
 from nexus.agent import piaskownica
 from nexus.agent.przestrzenie import przypisz_projekt
@@ -116,17 +117,12 @@ class Gniazdo:
 
 
 def zaloguj(klient: TestClient) -> None:
-    assert (
-        klient.post(
-            "/api/auth/login", json={"username": "admin", "password": PASSWORD}, headers=HEADERS
-        ).status_code
-        == 200
-    )
+    zaloguj_administratora(klient)
 
 
 def z_projektem(klient: TestClient, ustawienia: Settings, nazwa: str = PROJEKT) -> Path:  # noqa: F811
-    set_password(ustawienia)
-    zaloguj(klient)
+    przygotuj_baze(ustawienia)
+    zaloguj_administratora(klient)
     utworzony = klient.post("/api/kod/projekty", json={"name": nazwa}, headers=HEADERS)
     assert utworzony.status_code == 201, utworzony.text
     return ustawienia.kod_dir / nazwa

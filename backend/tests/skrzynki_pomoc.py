@@ -110,8 +110,9 @@ async def konto_portalu(
     nazwa: str = "Jan Nowak",
 ) -> uuid.UUID:
     """Konto portalu z subskrypcją (``status`` = ``brak`` — bez opłaconego planu)."""
-    from nexus.models.portal import PortalUser
     from nexus.platnosci.model import Subskrypcja
+
+    from nexus.models.portal import PortalUser
 
     owner = uuid.uuid4()
     async with database.session() as session:
@@ -123,9 +124,8 @@ async def konto_portalu(
 
 
 async def zmien_subskrypcje(database: Database, owner: uuid.UUID, plan: str, status: str) -> None:
-    from sqlalchemy import select
-
     from nexus.platnosci.model import Subskrypcja
+    from sqlalchemy import select
 
     async with database.session() as session:
         rekord = await session.scalar(select(Subskrypcja).where(Subskrypcja.uzytkownik == str(owner)))

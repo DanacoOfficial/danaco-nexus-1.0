@@ -1,4 +1,4 @@
-"""Punkty API Nexusa dla przeglądarki Nexus One (uwierzytelnianie tokenem OIDC).
+"""Punkty API Nexusa dla przeglądarki Nexus One (token dostępu wydany przez Nexus Home).
 
 Kolejność sprawdzeń jak w asystencie: token (401), zakres (403), aktywny plan płatny (402
 ``wymagana_usluga_nexus``), dopiero potem zasób. Zasady profilu nie wymagają planu: ograniczenia
@@ -19,14 +19,11 @@ from fastapi.responses import JSONResponse
 from nexus.calendar import CalendarClient, CalendarError, CalendarNotConfigured
 from nexus.chmura_konta import BladKontaChmury
 from nexus.db import ADMIN_OWNER, utcnow
-from nexus.oidc import chmura
-from nexus.oidc.klienci import ZAKRESY
-from nexus.oidc.roszczenia import plan_i_aktywnosc
-from nexus.oidc.tokeny import sprawdz_token_dostepu
-from nexus.oidc.usluga import OdmowaUslugi, wymagaj_uslugi, zakup_url
-from nexus.oidc.zasady import zasady_profilu
+from nexus.home.usluga import OdmowaUslugi, wymagaj_uslugi, zakup_url
+from nexus.home.zasob import sprawdz_token_dostepu
+from nexus.nexus_one import chmura
+from nexus.nexus_one.zasady import zasady_profilu
 from nexus.platnosci import kredyty
-from nexus.platnosci.grupy import konto_rozliczeniowe
 
 router = APIRouter(prefix="/api/nexus-one", tags=["nexus-one"])
 logger = logging.getLogger(__name__)
@@ -40,7 +37,9 @@ KOMUNIKAT_BRAK_SYNCHRONIZACJI = (
 #: Najwięcej wydarzeń w odpowiedzi ``kalendarz/nastepne`` (karta „Następne” nowej karty).
 NASTEPNE_WYDARZENIA = 3
 
-ZAKRESY_NEXUS_ONE = frozenset(ZAKRESY) - {"openid", "email", "profile", "offline_access"}
+ZAKRESY_NEXUS_ONE = frozenset(
+    {"nexus.sync", "nexus.assistant", "nexus.cloud", "nexus.browser_policy", "nexus.calendar"}
+)
 
 
 @router.get("/uprawnienia")
@@ -53,16 +52,14 @@ async def uprawnienia(request: Request) -> dict[str, Any]:
             "Brak zakresu Nexus One.",
             headers={"WWW-Authenticate": 'Bearer error="insufficient_scope"'},
         )
-    database = request.app.state.database
-    usluga = await plan_i_aktywnosc(database, token.owner_id)
     saldo = None
-    if usluga.aktywna:
-        saldo = (await kredyty.stan(database, await konto_rozliczeniowe(database, token.owner_id))).saldo
+    if token.nexus_active:
+        saldo = (await kredyty.stan(request.app.state.settings, token.owner_id)).saldo
     return {
-        "plan": usluga.plan,
-        "aktywny": usluga.aktywna,
-        "asystent": usluga.aktywna,
-        "chmura": usluga.aktywna,
+        "plan": token.plan,
+        "aktywny": token.nexus_active,
+        "asystent": token.nexus_active,
+        "chmura": token.nexus_active,
         "kredyty": saldo,
         "zakup_url": zakup_url(request),
     }

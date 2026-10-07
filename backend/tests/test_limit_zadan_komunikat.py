@@ -8,11 +8,11 @@ sprzedaży żaden plan nie jest do kupienia.
 from __future__ import annotations
 
 from fastapi.testclient import TestClient
-from test_api import HEADERS, client, login, set_password, settings  # noqa: F401
-
-from nexus.api.conversations import komunikat_limitu_zadan
 from nexus.platnosci.konfiguracja import UstawieniaPlatnosci
 from nexus.platnosci.plany import wyzszy_plan_w_sprzedazy
+from test_api import HEADERS, client, login, przygotuj_baze, settings  # noqa: F401
+
+from nexus.api.conversations import komunikat_limitu_zadan
 from nexus.platnosci.uprawnienia import limity_planu
 
 SPRZEDAZ = UstawieniaPlatnosci(
@@ -51,7 +51,7 @@ def test_komunikat_bez_wyzszego_planu_nie_odsyla_do_niego() -> None:
 
 
 def test_api_odmawia_z_komunikatem_o_liczbie_zadan(client: TestClient, settings) -> None:  # noqa: F811
-    set_password(settings)
+    przygotuj_baze(settings)
     login(client)
     limit = limity_planu("osobisty", "brak").zadania_rownolegle
     for numer in range(limit):

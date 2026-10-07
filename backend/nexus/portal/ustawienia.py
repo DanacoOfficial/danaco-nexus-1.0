@@ -55,11 +55,6 @@ class PortalSettings:
     # administratora, jak przed własnym serwerem poczty (``nexus.portal.poczta_portalu``).
     mail_konto: str
     mail_konto_plik: str
-    reset_ttl_minutes: int
-    session_days: int
-    registration_open: bool
-    login_attempts: int
-    reset_attempts: int
     contact_attempts: int
     # Nagłówek Reply-To wiadomości portalu; pusty = bez nagłówka.
     mail_reply_to: str = REPLY_TO_DOMYSLNY
@@ -74,13 +69,6 @@ class PortalSettings:
     # Po ilu dniach od odpowiedzi obsłużone zgłoszenie znika z bazy (okres CZ-4, decyzja D41);
     # 0 = zgłoszenia zostają (bez decyzji niczego nie kasujemy).
     kontakt_przechowanie_dni: int = 0
-    # Wymóg akceptacji regulaminu przy rejestracji (``nexus.portal.zgody``). Domyślnie wyłączony:
-    # brzmienie pola czeka na przegląd prawny (docs/zgodnosc/PROJEKT-1.4.md).
-    zgoda_regulaminu: bool = False
-    # Wiadomości aktywacyjne (``nexus.portal.cykl_zycia``): pierwszy krok w powitaniu, przypomnienia
-    # po 24 i 72 godzinach bez zadania, bilans pracy przed końcem okresu próbnego. Domyślnie
-    # wyłączone: treści czekają na akceptację właściciela.
-    poczta_aktywacyjna: bool = False
 
     @property
     def base_url(self) -> str:
@@ -107,11 +95,6 @@ def portal_settings(settings: Settings) -> PortalSettings:
         mail_from=_text("MAIL_FROM"),
         mail_konto=_text("MAIL_KONTO").lower(),
         mail_konto_plik=_text("MAIL_KONTO_PLIK"),
-        reset_ttl_minutes=_number("RESET_TTL_MINUTES", 30, 5, 240),
-        session_days=_number("SESSION_DAYS", 14, 1, 90),
-        registration_open=_flag("REJESTRACJA", True),
-        login_attempts=_number("LOGIN_PROBY_15MIN", 8, 1, 100),
-        reset_attempts=_number("RESET_PROBY_15MIN", 5, 1, 100),
         contact_attempts=_number("KONTAKT_PROBY_15MIN", 5, 1, 100),
         mail_reply_to=_text("MAIL_REPLY_TO", REPLY_TO_DOMYSLNY),
         firma_nazwa=_text("FIRMA_NAZWA") or FIRMA_DOMYSLNA,
@@ -120,6 +103,4 @@ def portal_settings(settings: Settings) -> PortalSettings:
         kontakt_zespol_adres=_text("KONTAKT_ZESPOL"),
         kontakt_czas_odpowiedzi=_text("KONTAKT_CZAS_ODPOWIEDZI"),
         kontakt_przechowanie_dni=_number("KONTAKT_PRZECHOWANIE_DNI", 0, 0, 3650),
-        zgoda_regulaminu=_flag("ZGODA_REGULAMINU", False),
-        poczta_aktywacyjna=_flag("POCZTA_AKTYWACYJNA", False),
     )

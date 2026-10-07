@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import pytest
 from fastapi.testclient import TestClient
-from test_api import HEADERS, client, set_password, settings  # noqa: F401
+from test_api import HEADERS, client, przygotuj_baze, settings  # noqa: F401
 from test_izolacja_kont import KLIENT_HASLO, zaloguj, zaloz_konto  # noqa: F401
 
 from nexus.config import Settings
@@ -40,7 +40,7 @@ def test_blad_zakladania_konta_goscia_oddaje_rezerwacje(
 
 
 def test_gosc_dostaje_wlasne_konto_i_kredyty(client: TestClient, settings: Settings) -> None:  # noqa: F811
-    set_password(settings)
+    przygotuj_baze(settings)
     odpowiedz = client.post("/api/auth/gosc", headers=HEADERS)
     assert odpowiedz.status_code == 200, odpowiedz.text
     assert odpowiedz.json()["gosc"] == "1"
@@ -60,7 +60,7 @@ def test_gosc_dostaje_wlasne_konto_i_kredyty(client: TestClient, settings: Setti
 
 
 def test_gosc_nie_widzi_cudzych_rozmow(client: TestClient, settings: Settings) -> None:  # noqa: F811
-    set_password(settings)
+    przygotuj_baze(settings)
     zaloz_konto(settings, "klient@example.com")
     zaloguj(client, "klient@example.com", KLIENT_HASLO)
     client.post("/api/conversations", json={"title": "Sprawy klienta"}, headers=HEADERS)
@@ -71,7 +71,7 @@ def test_gosc_nie_widzi_cudzych_rozmow(client: TestClient, settings: Settings) -
 
 
 def test_kazde_wejscie_to_osobne_konto(client: TestClient, settings: Settings) -> None:  # noqa: F811
-    set_password(settings)
+    przygotuj_baze(settings)
     client.post("/api/auth/gosc", headers=HEADERS)
     client.post("/api/conversations", json={"title": "Pierwszy gość"}, headers=HEADERS)
     client.post("/api/auth/logout", headers=HEADERS)
@@ -81,7 +81,7 @@ def test_kazde_wejscie_to_osobne_konto(client: TestClient, settings: Settings) -
 
 
 def test_limit_kont_z_jednego_adresu(client: TestClient, settings: Settings) -> None:  # noqa: F811
-    set_password(settings)
+    przygotuj_baze(settings)
     for _ in range(settings.goscie_na_adres):
         assert client.post("/api/auth/gosc", headers=HEADERS).status_code == 200
     odmowa = client.post("/api/auth/gosc", headers=HEADERS)
@@ -89,11 +89,11 @@ def test_limit_kont_z_jednego_adresu(client: TestClient, settings: Settings) -> 
 
 
 def test_gosc_wymaga_naglowka_aplikacji(client: TestClient, settings: Settings) -> None:  # noqa: F811
-    set_password(settings)
+    przygotuj_baze(settings)
     assert client.post("/api/auth/gosc").status_code == 403
 
 
 @pytest.mark.parametrize("sciezka", ["/api/conversations", "/api/platnosci/kredyty"])
 def test_bez_wejscia_brak_dostepu(client: TestClient, settings: Settings, sciezka: str) -> None:  # noqa: F811
-    set_password(settings)
+    przygotuj_baze(settings)
     assert client.get(sciezka).status_code == 401

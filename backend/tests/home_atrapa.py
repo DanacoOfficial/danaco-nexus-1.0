@@ -1,0 +1,301 @@
+"""Atrapa Nexus Home dla testów Nexusa: punkty z umowy kont (``repozytorium/umowy/konta/openapi.yaml``).
+
+Konto bez wpisu jest aktywne z planem Pro i dużym saldem, więc testy niezwiązane z kontami nie muszą
+go zakładać. Testy kont ustawiają wpis (``konto``), czytają zgłoszone obciążenia i wydają tokeny
+podpisane kluczem atrapy (JWKS atrapy). Testy integracyjne z prawdziwym Home: ``test_home_integracja.py``.
+"""
+
+from __future__ import annotations
+
+import json
+import secrets
+import time
+import uuid
+from dataclasses import dataclass, field
+from typing import Any
+from urllib.parse import parse_qs
+
+import httpx
+import jwt
+from cryptography.hazmat.primitives.asymmetric import ec
+
+ADRES = "http://home.test"
+KLUCZ_APLIKACJI = "nxa_klucz-testowy-nexusa"
+KLIENT = "nexus-web"
+LIMITY_PRO = {
+    "zadania_rownolegle": 4,
+    "automatyzacje": 5,
+    "konta": 1,
+    "przestrzen_mb": 2048,
+    "skrzynki": 1,
+    "wersjonowanie": 1,
+    "synchronizacja": 1,
+}
+
+
+@dataclass
+class KontoAtrapy:
+    sub: uuid.UUID
+    plan: str = "pro"
+    nazwa_planu: str = "Pro"
+    status: str = "aktywna"
+    probny: bool = False
+    konto_probne: bool = False
+    aktywne: bool = True
+    istnieje: bool = True
+    nexus_active: bool = True
+    email: str = ""
+    name: str = "Konto testowe"
+    saldo: int = 100_000
+    przydzielone: int = 100_000
+    zuzyte: int = 0
+    grupa: dict[str, str] | None = None
+    konto_rozliczeniowe: uuid.UUID | None = None
+    limity: dict[str, int] = field(default_factory=lambda: dict(LIMITY_PRO))
+
+
+class AtrapaHome:
+    def __init__(self) -> None:
+        self.konta: dict[uuid.UUID, KontoAtrapy] = {}
+        self.obciazenia: list[dict[str, Any]] = []
+        self.klucze_obciazen: dict[str, dict[str, Any]] = {}
+        self.wywolania: list[tuple[str, str]] = []
+        self.usuniete_probne: list[uuid.UUID] = []
+        self.awaria = False
+        self.wylogowane_rodziny: set[str] = set()
+        self.odrzucone_refresh: set[str] = set()
+        self.kody: dict[str, dict[str, Any]] = {}
+        self._klucz = ec.generate_private_key(ec.SECP256R1())
+        self._kid = "klucz-atrapy"
+
+    def konto(self, sub: uuid.UUID | None = None, **pola: Any) -> KontoAtrapy:
+        sub = sub or uuid.uuid4()
+        wpis = self.konta.get(sub) or KontoAtrapy(sub=sub, email=f"{sub.hex[:8]}@example.com")
+        for nazwa, wartosc in pola.items():
+            setattr(wpis, nazwa, wartosc)
+        self.konta[sub] = wpis
+        return wpis
+
+    def _wpis(self, sub: uuid.UUID) -> KontoAtrapy:
+        return self.konta.get(sub) or self.konto(sub)
+
+    def jwks(self) -> dict[str, Any]:
+        jwk = json.loads(jwt.algorithms.ECAlgorithm.to_jwk(self._klucz.public_key()))
+        return {"keys": [{**jwk, "kid": self._kid, "alg": "ES256", "use": "sig"}]}
+
+    def podpisz(self, dane: dict[str, Any], typ: str) -> str:
+        return jwt.encode(dane, self._klucz, algorithm="ES256", headers={"kid": self._kid, "typ": typ})
+
+    def token_dostepu(
+        self,
+        sub: uuid.UUID,
+        zakres: str = "nexus.assistant nexus.cloud",
+        sid: str = "",
+        aud: str = "nexus-api",
+    ) -> str:
+        teraz = int(time.time())
+        return self.podpisz(
+            {
+                "iss": ADRES,
+                "sub": str(sub),
+                "aud": aud,
+                "client_id": "nexus-one-desktop",
+                "scope": zakres,
+                "sid": sid or str(uuid.uuid4()),
+                "jti": secrets.token_urlsafe(8),
+                "iat": teraz,
+                "exp": teraz + 900,
+            },
+            "at+jwt",
+        )
+
+    def id_token(self, sub: uuid.UUID, nonce: str, sid: str = "") -> str:
+        wpis = self._wpis(sub)
+        teraz = int(time.time())
+        return self.podpisz(
+            {
+                "iss": ADRES,
+                "sub": str(sub),
+                "aud": KLIENT,
+                "azp": KLIENT,
+                "sid": sid or str(uuid.uuid4()),
+                "auth_time": teraz,
+                "iat": teraz,
+                "exp": teraz + 900,
+                "nonce": nonce,
+                "email": wpis.email,
+                "email_verified": True,
+                "name": wpis.name,
+                "nexus_plan": wpis.plan if wpis.nexus_active else None,
+                "nexus_active": wpis.nexus_active,
+                "nexus_apps": ["nexus", "nexus-one", "nexus-mail"] if wpis.aktywne else [],
+                "nexus_grupa": wpis.grupa,
+            },
+            "JWT",
+        )
+
+    def wydaj_kod(self, sub: uuid.UUID, nonce: str) -> str:
+        kod = secrets.token_urlsafe(16)
+        self.kody[kod] = {"sub": sub, "nonce": nonce}
+        return kod
+
+    def _dostep(self, sub: uuid.UUID) -> dict[str, Any]:
+        wpis = self._wpis(sub)
+        aktywne = wpis.istnieje and wpis.aktywne
+        powod = None if aktywne else ("konto_nieznane" if not wpis.istnieje else "konto_nieaktywne")
+        return {
+            "sub": str(sub),
+            "aplikacja": "nexus",
+            "dostep": aktywne,
+            "powod": powod,
+            "konto_aktywne": aktywne,
+            "plan": wpis.plan if aktywne and wpis.nexus_active else None,
+            "nexus_active": aktywne and wpis.nexus_active,
+            "aplikacje": ["nexus", "nexus-one", "nexus-mail"] if aktywne else [],
+            "grupa": wpis.grupa if aktywne else None,
+            "email": wpis.email if aktywne else None,
+            "email_verified": aktywne,
+            "name": wpis.name if aktywne else None,
+        }
+
+    def _kredyty(self, wpis: KontoAtrapy) -> dict[str, int]:
+        platnik = self._wpis(wpis.konto_rozliczeniowe) if wpis.konto_rozliczeniowe else wpis
+        return {"saldo": platnik.saldo, "przydzielone": platnik.przydzielone, "zuzyte": platnik.zuzyte}
+
+    def _rozliczenie(self, wpis: KontoAtrapy) -> dict[str, Any]:
+        return {
+            "sub": str(wpis.sub),
+            "plan": wpis.plan,
+            "nazwa_planu": wpis.nazwa_planu,
+            "status": wpis.status,
+            "probny": wpis.probny,
+            "konto_probne": wpis.konto_probne,
+            "limity": dict(wpis.limity),
+            "grupa": wpis.grupa,
+            "konto_rozliczeniowe": str(wpis.konto_rozliczeniowe or wpis.sub),
+            "kredyty": self._kredyty(wpis),
+        }
+
+    def obsluz(self, zadanie: httpx.Request) -> httpx.Response:
+        sciezka = zadanie.url.path
+        self.wywolania.append((zadanie.method, sciezka))
+        if self.awaria:
+            return httpx.Response(503, json={"detail": "awaria"})
+        if sciezka == "/.well-known/jwks.json":
+            return httpx.Response(200, json=self.jwks())
+        if sciezka == "/oauth/token":
+            return self._token(dict(parse_qs(zadanie.content.decode())))
+        if sciezka == "/api/dostep/ja":
+            return self._dostep_tokenu(zadanie)
+        if sciezka == "/api/konto/platnosci/cennik":
+            return httpx.Response(200, json={"plany": [{"kod": "pro", "nazwa": "Pro"}]})
+        if zadanie.headers.get("authorization") != f"Bearer {KLUCZ_APLIKACJI}":
+            return httpx.Response(401, json={"detail": "Wymagany klucz aplikacji."})
+        if sciezka == "/api/dostep/konta-probne" and zadanie.method == "POST":
+            wpis = self.konto(
+                konto_probne=True,
+                plan="osobisty",
+                nazwa_planu="Osobisty",
+                probny=True,
+                status="brak",
+                saldo=300,
+                przydzielone=300,
+                nexus_active=False,
+                name="Konto próbne",
+            )
+            return httpx.Response(201, json={"sub": str(wpis.sub), "name": wpis.name})
+        czesci = sciezka.strip("/").split("/")
+        if czesci[:3] == ["api", "dostep", "konta-probne"] and zadanie.method == "DELETE":
+            sub = uuid.UUID(czesci[3])
+            wpis = self.konta.get(sub)
+            if wpis is not None and not wpis.konto_probne:
+                return httpx.Response(409, json={"detail": "To nie jest konto próbne."})
+            self.usuniete_probne.append(sub)
+            self.konta.pop(sub, None)
+            return httpx.Response(204)
+        if czesci[:3] != ["api", "dostep", "konta"] or len(czesci) < 4:
+            return httpx.Response(404, json={"detail": "Nie ma takiego punktu."})
+        sub = uuid.UUID(czesci[3])
+        if len(czesci) == 4:
+            return httpx.Response(200, json=self._dostep(sub))
+        wpis = self._wpis(sub)
+        if not wpis.istnieje:
+            return httpx.Response(404, json={"detail": "Nie ma takiego konta."})
+        reszta = "/".join(czesci[4:])
+        if reszta == "rozliczenie":
+            if not wpis.aktywne:
+                return httpx.Response(409, json={"detail": "Konto jest zablokowane."})
+            return httpx.Response(200, json=self._rozliczenie(wpis))
+        if reszta == "kredyty/przed-zleceniem":
+            if not wpis.aktywne:
+                return httpx.Response(409, json={"detail": "Konto jest zablokowane."})
+            kredyty = self._kredyty(wpis)
+            return httpx.Response(200, json={"wystarczy": kredyty["saldo"] >= 1, "kredyty": kredyty})
+        if reszta == "kredyty/obciazenia":
+            return self._obciaz(wpis, json.loads(zadanie.content))
+        return httpx.Response(404, json={"detail": "Nie ma takiego punktu."})
+
+    def _obciaz(self, wpis: KontoAtrapy, tresc: dict[str, Any]) -> httpx.Response:
+        klucz = tresc["klucz"]
+        platnik = self._wpis(wpis.konto_rozliczeniowe) if wpis.konto_rozliczeniowe else wpis
+        if klucz in self.klucze_obciazen:
+            poprzednie = self.klucze_obciazen[klucz]
+            return httpx.Response(
+                200, json={**poprzednie, "powtorzone": True, "kredyty": self._kredyty(wpis)}
+            )
+        ile = min(int(tresc["kredyty"]), platnik.saldo)
+        platnik.saldo -= ile
+        platnik.zuzyte += ile
+        wynik = {"zaksiegowane": ile, "powtorzone": False, "konto_rozliczeniowe": str(platnik.sub)}
+        self.klucze_obciazen[klucz] = wynik
+        self.obciazenia.append({**tresc, "konto": str(wpis.sub), "zaksiegowane": ile})
+        return httpx.Response(200, json={**wynik, "kredyty": self._kredyty(wpis)})
+
+    def _dostep_tokenu(self, zadanie: httpx.Request) -> httpx.Response:
+        token = zadanie.headers.get("authorization", "")[7:]
+        try:
+            dane = jwt.decode(
+                token, self._klucz.public_key(), algorithms=["ES256"], options={"verify_aud": False}
+            )
+        except jwt.PyJWTError:
+            return httpx.Response(401, json={"detail": "Token nieprawidłowy."})
+        if dane.get("sid") in self.wylogowane_rodziny:
+            return httpx.Response(401, json={"detail": "Token wylogowany."})
+        odpowiedz = self._dostep(uuid.UUID(dane["sub"]))
+        if not odpowiedz["dostep"]:
+            return httpx.Response(401, json={"detail": "Konto nieaktywne."})
+        return httpx.Response(200, json=odpowiedz)
+
+    def _token(self, pola: dict[str, list[str]]) -> httpx.Response:
+        rodzaj = pola.get("grant_type", [""])[0]
+        if rodzaj == "authorization_code":
+            wpis = self.kody.pop(pola.get("code", [""])[0], None)
+            if wpis is None:
+                return httpx.Response(
+                    400, json={"error": "invalid_grant", "error_description": "Kod nieważny."}
+                )
+            return httpx.Response(200, json=self._tokeny(wpis["sub"], wpis["nonce"]))
+        if rodzaj == "refresh_token":
+            refresh = pola.get("refresh_token", [""])[0]
+            sub_tekst = refresh.split(":")[0]
+            if refresh in self.odrzucone_refresh or not refresh.startswith(sub_tekst):
+                return httpx.Response(400, json={"error": "invalid_grant", "error_description": "Odrzucony."})
+            sub = uuid.UUID(sub_tekst)
+            wpis = self.konta.get(sub)
+            if wpis is not None and not wpis.aktywne:
+                return httpx.Response(
+                    400, json={"error": "invalid_grant", "error_description": "Konto zablokowane."}
+                )
+            self.odrzucone_refresh.add(refresh)
+            return httpx.Response(200, json=self._tokeny(sub, ""))
+        return httpx.Response(400, json={"error": "unsupported_grant_type", "error_description": "?"})
+
+    def _tokeny(self, sub: uuid.UUID, nonce: str) -> dict[str, Any]:
+        return {
+            "access_token": self.token_dostepu(sub),
+            "token_type": "Bearer",
+            "expires_in": 900,
+            "scope": "openid email profile offline_access nexus.assistant",
+            "id_token": self.id_token(sub, nonce),
+            "refresh_token": f"{sub}:{secrets.token_urlsafe(16)}",
+        }

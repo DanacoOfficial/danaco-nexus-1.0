@@ -2,11 +2,11 @@
 
 Hasło wydaje ``occ user:auth-tokens:add`` na własnym koncie Nextcloud klienta
 (``nexus/chmura_konta.py``); w bazie jest tylko identyfikator tokenu w Nextcloud i jego unikalna
-nazwa. Hasło żyje tak długo jak urządzenie na liście urządzeń konta: unieważnienie rodziny
-(wylogowanie, cofnięcie urządzenia, zmiana hasła, blokada konta, ponowne logowanie instalacji),
-usunięcie konta, wygaśnięcie logowania i ponowne wydanie dla tego samego urządzenia oznaczają je
-do usunięcia (``cofniecie_at``). Usuwa je ``cofnij_oznaczone`` — od razu po tych zdarzeniach
-i co godzinę w procesie roboczym, aż Nextcloud potwierdzi.
+nazwa. Urządzeniem jest logowanie aplikacji w Nexus Home — rodzina tokenów (``sid``). Hasło jest
+oznaczane do usunięcia (``cofniecie_at``), gdy Home odpowie, że rodzina już nie żyje, gdy konto jest
+nieaktywne, gdy urządzenie nie odezwało się dłużej niż żyje refresh token Home i przy ponownym
+wydaniu dla tej samej rodziny. Usuwa je ``cofnij_oznaczone`` — od razu i co godzinę w procesie
+roboczym, aż Nextcloud potwierdzi.
 """
 
 from __future__ import annotations
@@ -21,14 +21,14 @@ from datetime import timedelta
 from typing import Any
 
 import httpx
-from sqlalchemy import and_, exists, not_, or_, select, update
+from sqlalchemy import and_, exists, func, or_, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from nexus import chmura_konta
 from nexus.config import Settings
 from nexus.db import Database, utcnow
-from nexus.models.oidc import OidcHasloChmury, OidcRefresh, OidcRodzina, OidcUrzadzenie
-from nexus.models.portal import PortalUser
+from nexus.models.konta_home import KontoHome
+from nexus.models.nexus_one import OidcHasloChmury
 
 logger = logging.getLogger(__name__)
 
@@ -36,11 +36,11 @@ DOMYSLNA_CHMURA = "https://cloud.danaco-nexus.pl"
 PRZEDROSTEK_NAZWY = "Nexus One"
 #: Wpis bez identyfikatora tokenu młodszy niż ten czas to wydanie w toku — sprzątanie go pomija.
 WYDANIE_W_TOKU = timedelta(minutes=5)
-#: Rodzina bez żywego refresh tokenu liczy się jako zalogowana tyle, ile żyje jej access token.
-ZYCIE_BEZ_REFRESH = timedelta(minutes=15)
+#: Urządzenie milczące dłużej niż żyje refresh token Home (30 dni) nie jest już zalogowane.
+ZYCIE_BEZ_UZYCIA = timedelta(days=30)
 PACZKA = 200
 
-# Jedno wydanie naraz dla urządzenia: równoległe wywołania kończą się jednym ważnym hasłem.
+# Jedno wydanie naraz dla rodziny: równoległe wywołania kończą się jednym ważnym hasłem.
 _blokady: dict[uuid.UUID, asyncio.Lock] = {}
 
 
@@ -99,29 +99,44 @@ def _haslo_z_wyjscia(wyjscie: str) -> str:
 
 
 def _oznacz_martwe(teraz: Any) -> Any:
-    """Warunek haseł, których urządzenie zniknęło z listy urządzeń konta (jak ``urzadzenia_konta``)."""
-    zywy_refresh = exists().where(
-        OidcRefresh.rodzina_id == OidcRodzina.id,
-        OidcRefresh.uzyty_at.is_(None),
-        OidcRefresh.wygasa_at > teraz,
-    )
-    zywa_rodzina = exists().where(
-        OidcRodzina.id == OidcHasloChmury.rodzina_id,
-        OidcRodzina.uniewazniona_at.is_(None),
-        or_(zywy_refresh, OidcRodzina.utworzona_at > teraz - ZYCIE_BEZ_REFRESH),
-    )
-    zywe_urzadzenie = exists().where(
-        OidcUrzadzenie.id == OidcHasloChmury.urzadzenie_id, OidcUrzadzenie.cofniete_at.is_(None)
-    )
-    # Zablokowane konto traci chmurę urządzeń od razu, jak access tokeny (``konto_aktywne``).
-    aktywne_konto = exists().where(PortalUser.id == OidcHasloChmury.owner_id, PortalUser.active.is_(True))
+    """Warunek haseł urządzeń milczących ponad życie refresh tokenu i kont nieaktywnych w Home."""
+    ostatnio = func.coalesce(OidcHasloChmury.widziane_at, OidcHasloChmury.utworzone_at)
+    nieaktywne_konto = exists().where(KontoHome.sub == OidcHasloChmury.owner_id, KontoHome.aktywne.is_(False))
     return and_(
-        OidcHasloChmury.cofniecie_at.is_(None), not_(and_(zywa_rodzina, zywe_urzadzenie, aktywne_konto))
+        OidcHasloChmury.cofniecie_at.is_(None), or_(ostatnio < teraz - ZYCIE_BEZ_UZYCIA, nieaktywne_konto)
     )
+
+
+async def oznacz_rodzine(database: Database, rodzina_id: uuid.UUID) -> None:
+    """Home odpowiedział, że rodzina tokenów nie żyje: hasła jej urządzenia idą do usunięcia."""
+    async with database.session() as session:
+        await session.execute(
+            update(OidcHasloChmury)
+            .where(OidcHasloChmury.rodzina_id == rodzina_id, OidcHasloChmury.cofniecie_at.is_(None))
+            .values(cofniecie_at=utcnow())
+        )
+
+
+async def oznacz_konto(session: AsyncSession, owner: uuid.UUID) -> None:
+    """Usunięcie danych konta: wszystkie hasła jego urządzeń idą do usunięcia (w transakcji usuwania)."""
+    await session.execute(
+        update(OidcHasloChmury)
+        .where(OidcHasloChmury.owner_id == owner, OidcHasloChmury.cofniecie_at.is_(None))
+        .values(cofniecie_at=utcnow())
+    )
+
+
+async def widziana_rodzina(database: Database, rodzina_id: uuid.UUID) -> None:
+    async with database.session() as session:
+        await session.execute(
+            update(OidcHasloChmury)
+            .where(OidcHasloChmury.rodzina_id == rodzina_id, OidcHasloChmury.cofniecie_at.is_(None))
+            .values(widziane_at=utcnow())
+        )
 
 
 async def oznacz_wygasle(session: AsyncSession) -> int:
-    """Oznacza do usunięcia hasła urządzeń wylogowanych, cofniętych, wygasłych i kont zablokowanych."""
+    """Oznacza do usunięcia hasła urządzeń milczących ponad życie logowania i kont nieaktywnych."""
     teraz = utcnow()
     wynik = await session.execute(
         update(OidcHasloChmury).where(_oznacz_martwe(teraz)).values(cofniecie_at=teraz)
@@ -137,24 +152,24 @@ async def wydaj(
     transport: httpx.AsyncBaseTransport | None = None,
     occ: chmura_konta.Occ | None = None,
 ) -> DostepChmury:
-    """Nowe hasło aplikacji dla urządzenia rodziny; poprzednie hasła tego urządzenia tracą ważność.
+    """Nowe hasło aplikacji dla urządzenia (rodziny tokenów Home); poprzednie hasła rodziny tracą ważność.
 
     Konto bez własnego konta Nextcloud dostaje je, gdy plan obejmuje synchronizację
     (``konto_wedlug_planu``); w przeciwnym razie ``BrakKontaChmury``.
     """
     occ = _occ(settings, occ)
-    async with database.session() as session:
-        rodzina = await session.get(OidcRodzina, rodzina_id)
-        urzadzenie = await session.get(OidcUrzadzenie, rodzina.urzadzenie_id) if rodzina else None
-    if rodzina is None or urzadzenie is None or rodzina.owner_id != owner:
-        raise BladHaslaChmury("Logowanie urządzenia nie istnieje.")
     konto = await chmura_konta.konto_wedlug_planu(settings, database, owner, transport)
     if konto is None:
         raise BrakKontaChmury
-    async with _blokady.setdefault(urzadzenie.id, asyncio.Lock()):
-        nazwa = f"{PRZEDROSTEK_NAZWY} – {urzadzenie.nazwa[:60]} ({secrets.token_hex(4)})"
+    async with _blokady.setdefault(rodzina_id, asyncio.Lock()):
+        nazwa = f"{PRZEDROSTEK_NAZWY} ({secrets.token_hex(4)})"
         wpis = OidcHasloChmury(
-            owner_id=owner, urzadzenie_id=urzadzenie.id, rodzina_id=rodzina.id, uid=konto.uid, nazwa=nazwa
+            owner_id=owner,
+            urzadzenie_id=rodzina_id,
+            rodzina_id=rodzina_id,
+            uid=konto.uid,
+            nazwa=nazwa,
+            widziane_at=utcnow(),
         )
         # Wpis powstaje przed tokenem: przerwane wydanie zostawia ślad, po którym sprzątanie
         # znajdzie token w Nextcloud po nazwie i go usunie.
@@ -182,7 +197,7 @@ async def wydaj(
                 await session.execute(
                     update(OidcHasloChmury)
                     .where(
-                        OidcHasloChmury.urzadzenie_id == urzadzenie.id,
+                        OidcHasloChmury.rodzina_id == rodzina_id,
                         OidcHasloChmury.id != wpis.id,
                         OidcHasloChmury.utworzone_at < biezacy.utworzone_at,
                         OidcHasloChmury.cofniecie_at.is_(None),
@@ -194,7 +209,7 @@ async def wydaj(
     if not haslo or token_id is None:
         # Wyjście udanego polecenia zawiera hasło — do dziennika trafia tylko opis.
         raise BladHaslaChmury(f"occ user:auth-tokens:add {konto.uid}: brak hasła albo tokenu na liście")
-    logger.info("Wydano hasło aplikacji chmury urządzeniu %s konta %s", urzadzenie.id, owner)
+    logger.info("Wydano hasło aplikacji chmury urządzeniu %s konta %s", rodzina_id, owner)
     await cofnij_bez_bledu(settings, database, owner, occ)
     return DostepChmury(adres_webdav(settings, konto.uid), konto.uid, haslo)
 

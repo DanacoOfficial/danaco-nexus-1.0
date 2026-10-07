@@ -295,7 +295,7 @@ async def lista_plikow(
     # Ta sama zajętość, którą sprawdza wysyłka — razem ze skrzynkami poczty. Pasek liczący
     # same pliki pokazywał wolne miejsce, którego wysyłka już nie przyjmowała.
     zajete = await zajete_miejsce(database, owner)
-    limity = await limity_uzytkownika(database, str(owner))
+    limity = await limity_uzytkownika(request.app.state.settings, owner)
     return {
         "pliki": [
             _opis_pliku(rekord) for rekord in rekordy

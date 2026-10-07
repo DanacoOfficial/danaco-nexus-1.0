@@ -100,7 +100,7 @@ async def sprawdz_publikacje(settings: Settings, database: Database, owner: uuid
     """
     if owner == ADMIN_OWNER:
         return
-    limity = await limity_uzytkownika(database, str(owner))
+    limity = await limity_uzytkownika(settings, owner)
     if limity.strony == STRONY_BEZ_LIMITU:
         return
     adres = check_address(adres)
@@ -117,7 +117,7 @@ async def stan_publikacji(settings: Settings, database: Database, owner: uuid.UU
     strony = await asyncio.to_thread(opublikowane, site_store(settings, owner))
     if owner == ADMIN_OWNER:
         return {"limit": None, "opublikowane": len(strony), "probny": False}
-    limity = await limity_uzytkownika(database, str(owner))
+    limity = await limity_uzytkownika(settings, owner)
     limit = None if limity.strony == STRONY_BEZ_LIMITU else limity.strony
     return {"limit": limit, "opublikowane": len(strony), "probny": limity.probny}
 
@@ -141,18 +141,18 @@ async def _powiadom(
     database: Database, owner: uuid.UUID, limity: Limity, adresy: list[str], termin: datetime
 ) -> bool:
     """Wiadomość do właściciela o zapowiedzianym wycofaniu (raz na termin); ``True`` — w kolejce."""
-    from nexus.platnosci.powiadomienia import odbiorca
+    from nexus.home import konta
     from nexus.portal import formaty_poczty as formaty
     from nexus.portal import kolejka_poczty
     from nexus.portal.ustawienia import portal_settings
 
-    kto = await odbiorca(database, owner)
-    if kto is None:
+    kto = await konta.pobierz(database, owner)
+    if kto is None or not kto.email or kto.konto_probne:
         return False
     zmienne = _zmienne(
         {
             "email": kto.email,
-            "imie": kto.imie,
+            "imie": formaty.imie(kto.nazwa),
             "plan": limity.nazwa_planu,
             "limit": max(0, limity.strony),
             "strony": ", ".join(f"/s/{adres}/" for adres in adresy),
@@ -185,7 +185,7 @@ async def wycofaj_ponad_limit(
     for owner, strony in wg_konta.items():
         if owner == ADMIN_OWNER:
             continue
-        limity = await limity_uzytkownika(database, str(owner))
+        limity = await limity_uzytkownika(settings, owner)
         store = site_store(settings, owner)
         zostaja = w_limicie(strony, limity.strony)
         adresy_zostaja = {meta["address"] for meta in zostaja}

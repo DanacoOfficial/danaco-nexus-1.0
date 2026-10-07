@@ -16,7 +16,7 @@ from conftest import FONT_FILE, ToolHarness
 from docx import Document as DocxDocument
 from fastapi.testclient import TestClient
 from PIL import Image
-from test_api import HEADERS, login, set_password
+from test_api import HEADERS, login, przygotuj_baze
 
 from nexus.api.app import create_app
 from nexus.api.modules import strony as strony_api
@@ -152,7 +152,7 @@ def settings(tmp_path: Path) -> Settings:
 
 @pytest.fixture
 def client(settings: Settings) -> Iterator[TestClient]:
-    set_password(settings)
+    przygotuj_baze(settings)
     with TestClient(create_app(settings)) as test_client:
         login(test_client)
         yield test_client

@@ -78,7 +78,9 @@ class ToolServer:
         self._owner_id = uuid.UUID(wlasciciel) if wlasciciel else ADMIN_OWNER
         # Runner ustalił raz na przebieg, czy to konto próbne (``pulapy.czy_gosc``).
         self._gosc = os.environ.get(ZMIENNA_KONTO_PROBNE, "") == "1"
-        self._files = FileService(self._database, FileStorage(self._settings.files_dir), self._owner_id)
+        self._files = FileService(
+            self._database, FileStorage(self._settings.files_dir), self._owner_id, self._settings
+        )
         self._cancel = threading.Event()
         self._events = EventBus(self._settings.redis_url)
         self._incognito: bool | None = None

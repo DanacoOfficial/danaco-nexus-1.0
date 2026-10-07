@@ -14,16 +14,16 @@ from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
+from nexus.platnosci.plany import PLAN_DOMYSLNY
+from nexus.portal.konta import utworz_konto
 from sqlalchemy import update
-from test_api import HEADERS, PASSWORD, client, set_password, settings  # noqa: F401
+from test_api import HEADERS, PASSWORD, client, przygotuj_baze, settings  # noqa: F401
 from test_research import FakeKnowledge
 
 from nexus.api.app import create_app
 from nexus.config import Settings
 from nexus.db import ADMIN_OWNER, Database, StoredFile
-from nexus.platnosci.plany import PLAN_DOMYSLNY
 from nexus.platnosci.uprawnienia import limity_planu, opis_przestrzeni
-from nexus.portal.konta import utworz_konto
 
 KLIENT_HASLO = "Haslo-Testera-2026!"
 
@@ -63,7 +63,7 @@ def zaloguj(klient: TestClient, login: str, haslo: str) -> None:
 
 
 def test_konto_portalu_loguje_sie_do_aplikacji(client: TestClient, settings: Settings) -> None:  # noqa: F811
-    set_password(settings)
+    przygotuj_baze(settings)
     zaloz_konto(settings, "tester@example.com")
     zaloguj(client, "tester@example.com", KLIENT_HASLO)
     assert client.get("/api/conversations").json() == []
@@ -73,7 +73,7 @@ def test_rozmowy_nie_przeciekaja_miedzy_kontami(
     client: TestClient,  # noqa: F811
     settings: Settings,  # noqa: F811
 ) -> None:
-    set_password(settings)
+    przygotuj_baze(settings)
     zaloz_konto(settings, "pierwszy@example.com")
     zaloz_konto(settings, "drugi@example.com")
 
@@ -102,7 +102,7 @@ def test_pliki_nie_przeciekaja_miedzy_kontami(
     client: TestClient,  # noqa: F811
     settings: Settings,  # noqa: F811
 ) -> None:
-    set_password(settings)
+    przygotuj_baze(settings)
     zaloz_konto(settings, "wlasciciel@example.com")
     zaloz_konto(settings, "obcy@example.com")
 
@@ -127,7 +127,7 @@ def test_administrator_nie_widzi_rozmow_klientow(
     settings: Settings,  # noqa: F811
 ) -> None:
     """Konto administratora serwera jest osobną przestrzenią, nie widokiem na wszystkie."""
-    set_password(settings)
+    przygotuj_baze(settings)
     zaloz_konto(settings, "klient@example.com")
     zaloguj(client, "klient@example.com", KLIENT_HASLO)
     client.post("/api/conversations", json={"title": "Sprawy klienta"}, headers=HEADERS)
@@ -144,7 +144,7 @@ def test_limit_przestrzeni_konta(client: TestClient, settings: Settings, tmp_pat
     opłaconej subskrypcji ma zakres okresu próbnego planu wejściowego. Komunikat podaje tę
     samą liczbę, o której mówi polityka prywatności (rozdz. 2).
     """
-    set_password(settings)
+    przygotuj_baze(settings)
     zaloz_konto(settings, "pelne@example.com")
     zaloguj(client, "pelne@example.com", KLIENT_HASLO)
     limity = limity_planu(PLAN_DOMYSLNY, "brak")
@@ -190,7 +190,7 @@ def test_baza_wiedzy_nie_przecieka_miedzy_kontami(
     settings: Settings,  # noqa: F811
 ) -> None:
     """Kolekcje bazy wiedzy to prywatne dokumenty — wyszukiwanie po cudzych byłoby wyciekiem."""
-    set_password(settings)
+    przygotuj_baze(settings)
     zaloz_konto(settings, "autor@example.com")
     zaloz_konto(settings, "ciekawski@example.com")
 
@@ -223,7 +223,7 @@ def test_research_nie_przecieka_miedzy_kontami(
     Cudzy wpis daje 404 jak nieistniejący: sam kod odpowiedzi nie może potwierdzać, że pod
     identyfikatorem coś jest. Źródło i notatka należą do konta przez kolekcję, badanie przez rozmowę.
     """
-    set_password(settings)
+    przygotuj_baze(settings)
     zaloz_konto(settings, "badacz@example.com")
     zaloz_konto(settings, "podgladacz@example.com")
     client.app.state.knowledge = FakeKnowledge()  # type: ignore[attr-defined]
@@ -359,7 +359,7 @@ def test_klucze_urzadzen_nie_przeciekaja_miedzy_kontami(
     Bez właściciela telefon jednego użytkownika logowałby się do cudzych rozmów i plików,
     a lista urządzeń pokazywałaby wszystkim wszystko.
     """
-    set_password(settings)
+    przygotuj_baze(settings)
     zaloz_konto(settings, "wlasciciel-telefonu@example.com")
     zaloz_konto(settings, "obcy-telefon@example.com")
 
@@ -391,7 +391,7 @@ def test_klient_nie_dostaje_chmury_wlasciciela(tmp_path: Path) -> None:
         voice_warm_up=False,
         qdrant_url="http://127.0.0.1:1",
     )
-    set_password(ustawienia)
+    przygotuj_baze(ustawienia)
     zaloz_konto(ustawienia, "klient@example.com")
     with TestClient(create_app(ustawienia)) as klient:
         zaloguj(klient, "admin", PASSWORD)
@@ -411,8 +411,9 @@ def test_klient_nie_dostaje_chmury_wlasciciela(tmp_path: Path) -> None:
 
 def test_klient_z_wlasnym_kontem_chmury_wchodzi_na_nie_przez_sso(tmp_path: Path) -> None:
     """Plan z synchronizacją daje konto Nextcloud — SSO i /me prowadzą na nie, nie na konto techniczne."""
-    from nexus.chmura_konta import _zapisz_haslo, uid_konta
     from nexus.portal.konta import znajdz_konto
+
+    from nexus.chmura_konta import _zapisz_haslo, uid_konta
 
     ustawienia = Settings(
         data_dir=tmp_path / "data",
@@ -427,7 +428,7 @@ def test_klient_z_wlasnym_kontem_chmury_wchodzi_na_nie_przez_sso(tmp_path: Path)
         voice_warm_up=False,
         qdrant_url="http://127.0.0.1:1",
     )
-    set_password(ustawienia)
+    przygotuj_baze(ustawienia)
     zaloz_konto(ustawienia, "pro@example.com")
 
     async def wlasciciel() -> uuid.UUID:

@@ -1,103 +1,21 @@
-"""Polecenia administracyjne: ``python -m nexus.cli set-password``, ``doctor``,
-``konto-testowe``, ``materialy-portalu``, ``eksport-tresci-portalu``, ``zmiana-dokumentow``
-``schemat --indeksy``, ``poczta-testowa``, ``subskrypcje-osierocone``, ``oidc-klucze`` oraz ``lejek``
-(widoki zestawień i konta testowe, ``nexus.lejek.polecenia``)."""
+"""Polecenia administracyjne: ``python -m nexus.cli doctor``, ``materialy-portalu``,
+``eksport-tresci-portalu``, ``schemat --indeksy``, ``poczta-testowa``, ``sync-sekret``, ``home-klucz``,
+``usun-dane-konta`` i ``tabele-kont`` (konta prowadzi Nexus Home)."""
 
 from __future__ import annotations
 
 import argparse
 import asyncio
-import getpass
 import json
 import os
 import sys
 import uuid
-from datetime import date
 from pathlib import Path
 from typing import Any
 
-from nexus.api.auth import DEFAULT_USERNAME, set_admin_credentials
 from nexus.config import get_settings
 from nexus.db import Database
 from nexus.doctor import run_checks
-from nexus.lejek import polecenia as lejek_polecenia
-
-
-async def _set_password(username: str, password: str, wyloguj_wszedzie: bool) -> None:
-    database = Database(get_settings().database_url)
-    try:
-        await database.create_schema()
-        await set_admin_credentials(database, username, password, wyloguj_wszedzie=wyloguj_wszedzie)
-    finally:
-        await database.close()
-
-
-async def _aktywuj_plan_konta_testowego(database: Database, konto: uuid.UUID, plan: str) -> None:
-    """Zakłada aktywną subskrypcję planu bez Stripe: konto testowe ma usługę Nexus jak płacący klient.
-
-    Subskrypcji z identyfikatorami Stripe nie nadpisuje — to płatność prawdziwego klienta.
-    Bez ``okres_do`` nie powstają wiadomości o odnowieniu.
-    """
-    from nexus.platnosci.model import STATUS_AKTYWNA, Subskrypcja
-    from nexus.platnosci.uslugi import zmien_rekord_subskrypcji
-
-    def zmiana(rekord: Subskrypcja) -> bool:
-        if rekord.stripe_subscription_id or rekord.stripe_customer_id:
-            raise ValueError("Konto ma subskrypcję powiązaną ze Stripe – plan zmienia się przez płatność.")
-        rekord.plan_kod = plan
-        rekord.status = STATUS_AKTYWNA
-        rekord.okres = ""
-        rekord.okres_od = None
-        rekord.okres_do = None
-        rekord.anuluj_na_koniec = False
-        return True
-
-    await zmien_rekord_subskrypcji(database, str(konto), zmiana)
-
-
-async def _konto_testowe(email: str, haslo: str, plan: str, kredyty_dodatkowe: int) -> str:
-    """Zakłada konto klienta z kredytami i aktywną subskrypcją planu, z pominięciem płatności.
-
-    Do wydania testerom i na własne konto właściciela: pełna przestrzeń i pełne możliwości,
-    bez przechodzenia przez Stripe. Konto jest zwykłym kontem portalu – testerzy pracują
-    dokładnie tak, jak będą pracować klienci, także w aplikacji Nexus One (usługa Nexus
-    wymaga aktywnego planu płatnego).
-    """
-    from nexus.lejek import konta_testowe
-    from nexus.platnosci import kredyty
-    from nexus.platnosci.plany import pozycja_katalogu
-    from nexus.portal.konta import BladKonta, utworz_konto, znajdz_konto
-
-    pozycja = pozycja_katalogu(plan)
-    if pozycja is None:
-        raise ValueError(f"Nieznany plan „{plan}”.")
-    plan = pozycja.kod
-    settings = get_settings()
-    database = Database(settings.database_url)
-    try:
-        await database.create_schema()
-        async with database.session() as session:
-            istniejace = await znajdz_konto(session, email.strip().lower())
-            if istniejace is not None:
-                user = istniejace
-                utworzone = False
-            else:
-                try:
-                    user = await utworz_konto(session, email=email, haslo=haslo, name="Konto testowe")
-                except BladKonta as error:
-                    raise ValueError(str(error)) from error
-                utworzone = True
-        await _aktywuj_plan_konta_testowego(database, user.id, plan)
-        await kredyty.przydziel_z_planu(database, user.id, plan, "konto-testowe")
-        # Konto testowe nie wchodzi do zestawień lejka (plan lejka S17).
-        await konta_testowe.oznacz(database, user.id, konta_testowe.POWOD_POLECENIE)
-        if kredyty_dodatkowe > 0:
-            await kredyty.przydziel(database, user.id, kredyty_dodatkowe, "konto-testowe", "Przydział ręczny")
-        saldo = (await kredyty.stan(database, user.id)).saldo
-    finally:
-        await database.close()
-    stan_konta = "założone" if utworzone else "już istniało"
-    return f"Konto {email} ({stan_konta}). Plan {plan}, saldo kredytów: {saldo}."
 
 
 async def _eksport_tresci_portalu() -> dict[str, Any]:
@@ -260,66 +178,6 @@ async def _poczta_testowa(adres: str) -> str:
     return f"Wysłano wiadomość testową na {adres} z konta {konto}. Sprawdź nagłówek Authentication-Results."
 
 
-async def _zmiana_dokumentow(zapowiedz: Any, wyslij: bool) -> str:
-    """Zapowiedź zmiany dokumentów: bez ``wyslij`` tylko liczba odbiorców i temat wiadomości."""
-    from nexus.db import utcnow
-    from nexus.portal import formaty_poczty, korespondencja, zmiana_dokumentow
-    from nexus.portal.poczta_portalu import NadawcaDoDziennika, nadawca
-    from nexus.portal.ustawienia import portal_settings
-
-    zmiana_dokumentow.sprawdz(zapowiedz, utcnow().astimezone(formaty_poczty.STREFA).date())
-    settings = get_settings()
-    portal = portal_settings(settings)
-    # Bez wysyłki SMTP kolejka odda wiadomości do dziennika — klienci niczego nie dostaną.
-    uwaga = (
-        "UWAGA: poczta nie wychodzi (NEXUS_PORTAL_MAIL_NADAWCA albo konto SMTP) — wiadomości trafią "
-        "do dziennika, nie do klientów.\n"
-        if isinstance(nadawca(settings, portal), NadawcaDoDziennika)
-        else ""
-    )
-    zmienne = zmiana_dokumentow.zmienne(zapowiedz, portal.base_url)
-    zmienne.update(email="klient@example.com", imie="")
-    temat = korespondencja.zbuduj("zmiana-dokumentow", portal, **zmienne).temat
-    database = Database(settings.database_url)
-    try:
-        await database.create_schema()
-        if not wyslij:
-            liczba = len(await zmiana_dokumentow.odbiorcy(database))
-            konta = formaty_poczty.liczebnik(liczba, "konto", "konta", "kont")
-            return f"{uwaga}Podgląd: wiadomość „{temat}” dla {konta}. Dodaj --wyslij, żeby ją zakolejkować."
-        liczba, dodane = await zmiana_dokumentow.zakolejkuj(database, zapowiedz, portal.base_url)
-    finally:
-        await database.close()
-    return (
-        f"{uwaga}Wiadomość „{temat}” w kolejce: dodano {dodane}, odbiorców {liczba}, wcześniej "
-        f"zakolejkowane {liczba - dodane}. Wysyła proces roboczy, paczkami."
-    )
-
-
-async def _subskrypcje_osierocone(usun: bool) -> str:
-    """Rekordy subskrypcji bez konta i bez Stripe: podgląd (plan i stan), z ``usun`` — usunięcie."""
-    from collections import Counter
-
-    from nexus.usuwanie_konta import osierocone_subskrypcje, usun_osierocone_subskrypcje
-
-    database = Database(get_settings().database_url)
-    try:
-        await database.create_schema()
-        rekordy = await osierocone_subskrypcje(database)
-        podzial = Counter(f"{rekord.plan_kod or '—'}/{rekord.status}" for rekord in rekordy)
-        opis = ", ".join(f"{klucz}: {liczba}" for klucz, liczba in sorted(podzial.items())) or "brak"
-        if not usun:
-            return (
-                f"Podgląd: rekordów subskrypcji bez konta i bez Stripe: {len(rekordy)} ({opis}). "
-                "Dodaj --usun, żeby je usunąć."
-            )
-        usuniete = await usun_osierocone_subskrypcje(database)
-        zostalo = len(await osierocone_subskrypcje(database))
-    finally:
-        await database.close()
-    return f"Usunięto rekordów subskrypcji bez konta i bez Stripe: {usuniete} ({opis}); zostało: {zostalo}."
-
-
 def _sekret_sync(dzialanie: str) -> str:
     """Zakłada albo rotuje sekret ``X-Nexus-One-Sekret`` (plik 0600); wartości nie wypisuje."""
     import secrets
@@ -343,32 +201,77 @@ def _sekret_sync(dzialanie: str) -> str:
     )
 
 
-def _klucze_oidc(dzialanie: str) -> str:
-    """Stan, rotacja albo sprzątanie kluczy ES256 w katalogu konfiguracji etapu."""
-    from nexus.oidc.klucze import magazyn
+def _home_klucz(dzialanie: str, wejscie: str = "") -> str:
+    """Klucz aplikacji Nexus Home w pliku 0600: ``pokaz`` (bez wartości) albo ``zapisz`` z wejścia.
 
-    klucze = magazyn(get_settings().oidc_klucze_dir)
-    if dzialanie == "rotuj":
-        return f"Nowy aktywny klucz: {klucze.rotuj()}. Poprzednie zostają w JWKS przez dobę."
-    if dzialanie == "sprzataj":
-        usuniete = klucze.sprzataj()
-        return f"Usunięte klucze: {', '.join(usuniete)}." if usuniete else "Nie ma kluczy do usunięcia."
-    aktywny = klucze.aktywny().kid
-    opublikowane = ", ".join(klucz.kid for klucz in klucze.opublikowane())
-    return f"Katalog: {klucze.katalog}\nAktywny: {aktywny}\nW JWKS: {opublikowane}"
+    Wejściem może być całe wyjście ``nexus-home-cli klucz-aplikacji nexus`` — brany jest wiersz z kluczem.
+    """
+    from nexus.home.klient import klucz_aplikacji
+
+    ustawienia = get_settings()
+    plik = ustawienia.home_klucz_file
+    if dzialanie == "pokaz":
+        return f"Klucz aplikacji {'jest' if klucz_aplikacji(ustawienia) else 'nie jest'} zapisany: {plik}."
+    klucz = next((wiersz.strip() for wiersz in wejscie.splitlines() if wiersz.strip().startswith("nxa_")), "")
+    if not klucz:
+        raise ValueError("Na wejściu nie ma klucza aplikacji (wiersz zaczynający się od nxa_).")
+    plik.parent.mkdir(parents=True, exist_ok=True)
+    tymczasowy = plik.with_name(plik.name + ".nowy")
+    tymczasowy.unlink(missing_ok=True)
+    with os.fdopen(os.open(tymczasowy, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), "w") as zapis:
+        zapis.write(klucz + "\n")
+    tymczasowy.replace(plik)
+    return f"Zapisano klucz aplikacji Nexus Home: {plik} (prawa 0600)."
+
+
+async def _usun_dane_konta(konto: uuid.UUID, wykonaj: bool) -> str:
+    """Dane konta w Nexusie po usunięciu konta w Home; Home musi odpowiadać, że konta nie zna."""
+    from nexus.home import klient
+    from nexus.usuwanie_konta import usun_dane_konta
+
+    settings = get_settings()
+    odpowiedz = await klient.dostep_konta(settings, konto)
+    if odpowiedz.get("powod") != "konto_nieznane":
+        raise ValueError(f"Konto {konto} istnieje w Nexus Home — usuń je najpierw w Home.")
+    if not wykonaj:
+        return f"Podgląd: konta {konto} nie ma w Home. Dodaj --wykonaj, żeby usunąć jego dane w Nexusie."
+    database = Database(settings.database_url)
+    try:
+        await database.create_schema()
+        wynik = await usun_dane_konta(settings, database, konto)
+    finally:
+        await database.close()
+    return f"Usunięto dane konta {konto}: {wynik}."
+
+
+async def _tabele_kont(usun: bool) -> tuple[str, bool]:
+    """Pozostałe tabele kont, OIDC i płatności: podgląd albo usunięcie (gdy każde konto jest w Home)."""
+    from nexus.home import migracja
+
+    settings = get_settings()
+    database = Database(settings.database_url)
+    try:
+        stan = await migracja.stan(settings, database)
+        opis = ", ".join(f"{tabela}: {liczba}" for tabela, liczba in stan.wiersze.items()) or "brak"
+        raport = (
+            f"Tabele do usunięcia: {opis}.\nKonta portalu sprawdzone w Home: {stan.sprawdzone}, "
+            f"nieznane w Home: {len(stan.nieprzeniesione)}"
+        )
+        if stan.nieprzeniesione:
+            lista = ", ".join(str(konto) for konto in stan.nieprzeniesione[:10])
+            return f"{raport} ({lista}). Uruchom nexus-home-cli przenies-konta przed usunięciem.", False
+        if not usun:
+            return f"{raport}.\nDodaj --usun, żeby usunąć tabele (nieodwracalne).", True
+        usuniete = await migracja.usun(database)
+    finally:
+        await database.close()
+    return f"{raport}.\nUsunięte tabele: {', '.join(usuniete) or 'żadne'}.", True
 
 
 def main(argv: list[str] | None = None) -> int:
     """Punkt wejścia poleceń administracyjnych."""
     parser = argparse.ArgumentParser(prog="nexus.cli", description="Administracja Danaco Nexus")
     commands = parser.add_subparsers(dest="command", required=True)
-    set_password = commands.add_parser("set-password", help="Ustaw login i hasło administratora")
-    set_password.add_argument("--username", default=DEFAULT_USERNAME)
-    set_password.add_argument(
-        "--wyloguj-wszedzie",
-        action="store_true",
-        help="Wyloguj wszystkie sesje i cofnij klucze urządzeń administratora",
-    )
     doctor = commands.add_parser("doctor", help="Sprawdź bazę, usługi, narzędzia i Claude Code CLI")
     tryb_doctor = doctor.add_mutually_exclusive_group()
     tryb_doctor.add_argument(
@@ -382,15 +285,6 @@ def main(argv: list[str] | None = None) -> int:
         help="Tylko kontrole lekkie, bez modelu i ciężkich programów (kontrola z timera); "
         "kod wyjścia 1 przy błędzie",
     )
-    konto = commands.add_parser(
-        "konto-testowe", help="Załóż konto z kredytami bez przechodzenia przez płatność"
-    )
-    konto.add_argument("--email", required=True)
-    konto.add_argument("--plan", default="pro", help="Kod planu z katalogu (domyślnie pro)")
-    konto.add_argument(
-        "--kredyty", type=int, default=0, help="Kredyty ponad przydział planu (domyślnie 0)"
-    )
-    lejek_polecenia.dodaj_parser(commands)
     materialy = commands.add_parser(
         "materialy-portalu", help="Wczytaj materiały portalu z plików Markdown do bazy treści"
     )
@@ -439,67 +333,51 @@ def main(argv: list[str] | None = None) -> int:
         help="Wyślij wiadomość testową pocztą systemową (sprawdzenie SPF, DKIM i DMARC u odbiorcy)",
     )
     poczta_testowa.add_argument("--do", required=True, help="Adres odbiorcy (np. skrzynka zewnętrzna)")
-    dokumenty = commands.add_parser(
-        "zmiana-dokumentow",
-        help="Zapowiedz wszystkim kontom zmianę regulaminu albo polityki prywatności (min. 14 dni wcześniej)",
-    )
-    dokumenty.add_argument("--od", required=True, help="Data wejścia w życie, RRRR-MM-DD")
-    dokumenty.add_argument(
-        "--dokument",
-        action="append",
-        required=True,
-        help="regulamin=WERSJA albo prywatnosc=WERSJA (można powtórzyć)",
-    )
-    dokumenty.add_argument(
-        "--zmiana", action="append", required=True, help="Zdanie o zmianie (od 1 do 5 razy)"
-    )
-    dokumenty.add_argument(
-        "--odsylacz", default="", help="Adres dokumentu (domyślnie strona pierwszego z nich)"
-    )
-    dokumenty.add_argument(
-        "--wyslij",
-        action="store_true",
-        help="Dodaj wiadomości do kolejki (bez tego: podgląd liczby odbiorców)",
-    )
-    osierocone = commands.add_parser(
-        "subskrypcje-osierocone",
-        help="Rekordy subskrypcji bez konta portalu i bez Stripe (po skasowanych kontach): "
-        "podgląd albo --usun",
-    )
-    osierocone.add_argument("--usun", action="store_true", help="Usuń rekordy (bez tego: podgląd)")
-    klucze_oidc = commands.add_parser(
-        "oidc-klucze", help="Klucze podpisu tokenów OIDC: pokaz (zakłada pierwszy), rotuj, sprzataj"
-    )
-    klucze_oidc.add_argument("dzialanie", choices=("pokaz", "rotuj", "sprzataj"))
     sekret_sync = commands.add_parser(
         "sync-sekret", help="Sekret współdzielony z serwerem Sync Nexus One: zaloz (brakujący), rotuj, pokaz"
     )
     sekret_sync.add_argument("dzialanie", choices=("zaloz", "rotuj", "pokaz"))
+    home_klucz = commands.add_parser(
+        "home-klucz", help="Klucz aplikacji Nexus Home (plik 0600): pokaz albo zapisz (z wejścia)"
+    )
+    home_klucz.add_argument("dzialanie", choices=("pokaz", "zapisz"))
+    usun_dane = commands.add_parser(
+        "usun-dane-konta", help="Usuń dane konta w Nexusie po usunięciu konta w Nexus Home"
+    )
+    usun_dane.add_argument("konto", type=uuid.UUID, help="Identyfikator konta (sub)")
+    usun_dane.add_argument("--wykonaj", action="store_true", help="Usuń (bez tego: podgląd)")
+    tabele = commands.add_parser(
+        "tabele-kont", help="Tabele kont, OIDC i płatności po przejściu na Nexus Home: podgląd albo --usun"
+    )
+    tabele.add_argument("--usun", action="store_true", help="Usuń tabele (nieodwracalne)")
     arguments = parser.parse_args(argv)
 
-    if arguments.command == "oidc-klucze":
-        print(_klucze_oidc(arguments.dzialanie))
+    if arguments.command == "home-klucz":
+        try:
+            wejscie = sys.stdin.read() if arguments.dzialanie == "zapisz" else ""
+            print(_home_klucz(arguments.dzialanie, wejscie))
+        except ValueError as error:
+            print(str(error), file=sys.stderr)
+            return 1
+
+    if arguments.command == "usun-dane-konta":
+        try:
+            print(asyncio.run(_usun_dane_konta(arguments.konto, arguments.wykonaj)))
+        except Exception as error:  # noqa: BLE001 - komunikat dla operatora zamiast śladu stosu
+            print(str(error) or error.__class__.__name__, file=sys.stderr)
+            return 1
+
+    if arguments.command == "tabele-kont":
+        try:
+            raport, udane = asyncio.run(_tabele_kont(arguments.usun))
+        except Exception as error:  # noqa: BLE001 - komunikat dla operatora zamiast śladu stosu
+            print(str(error) or error.__class__.__name__, file=sys.stderr)
+            return 1
+        print(raport)
+        return 0 if udane else 1
 
     if arguments.command == "sync-sekret":
         print(_sekret_sync(arguments.dzialanie))
-
-    if arguments.command == "subskrypcje-osierocone":
-        print(asyncio.run(_subskrypcje_osierocone(arguments.usun)))
-
-    if arguments.command == "zmiana-dokumentow":
-        from nexus.portal.zmiana_dokumentow import BladZapowiedzi, Zapowiedz
-
-        try:
-            zapowiedz = Zapowiedz(
-                data_wejscia=date.fromisoformat(arguments.od),
-                dokumenty=dict(pozycja.partition("=")[::2] for pozycja in arguments.dokument),
-                zmiany=list(arguments.zmiana),
-                odsylacz=arguments.odsylacz,
-            )
-            print(asyncio.run(_zmiana_dokumentow(zapowiedz, arguments.wyslij)))
-        except (BladZapowiedzi, ValueError) as error:
-            print(str(error), file=sys.stderr)
-            return 1
 
     if arguments.command == "eksport-tresci-portalu":
         dane = asyncio.run(_eksport_tresci_portalu())
@@ -537,41 +415,6 @@ def main(argv: list[str] | None = None) -> int:
         dopisek = f", {uwagi} z ostrzeżeniem" if uwagi else ""
         print(f"\nKontrole: {len(results) - failed} poprawnych{dopisek}, {failed} z błędem.")
         return 1 if failed else 0
-
-    if arguments.command == "set-password":
-        password = getpass.getpass("Nowe hasło (min. 12 znaków): ")
-        if password != getpass.getpass("Powtórz hasło: "):
-            print("Hasła nie są identyczne.", file=sys.stderr)
-            return 1
-        try:
-            asyncio.run(_set_password(arguments.username.strip(), password, arguments.wyloguj_wszedzie))
-        except ValueError as error:
-            print(str(error), file=sys.stderr)
-            return 1
-        if arguments.wyloguj_wszedzie:
-            print(f"Ustawiono hasło administratora „{arguments.username}”. Wszystkie sesje wylogowano.")
-        else:
-            print(f"Ustawiono hasło administratora „{arguments.username}”. Sesji nie wylogowano.")
-
-    if arguments.command == "konto-testowe":
-        haslo = getpass.getpass("Hasło konta (min. 12 znaków): ")
-        if haslo != getpass.getpass("Powtórz hasło: "):
-            print("Hasła nie są identyczne.", file=sys.stderr)
-            return 1
-        try:
-            print(
-                asyncio.run(
-                    _konto_testowe(arguments.email, haslo, arguments.plan, max(arguments.kredyty, 0))
-                )
-            )
-        except ValueError as error:
-            print(str(error), file=sys.stderr)
-            return 1
-
-    if arguments.command == "lejek":
-        kod, komunikat = lejek_polecenia.wykonaj(arguments)
-        print(komunikat, file=sys.stderr if kod else sys.stdout)
-        return kod
 
     if arguments.command == "materialy-portalu":
         try:

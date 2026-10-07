@@ -8,7 +8,7 @@ from datetime import timedelta
 from pathlib import Path
 
 from fastapi.testclient import TestClient
-from test_api import HEADERS, client, login, set_password, settings  # noqa: F401
+from test_api import HEADERS, client, login, przygotuj_baze, settings  # noqa: F401
 
 from nexus import kolejka_zadan
 from nexus.config import Settings
@@ -137,7 +137,7 @@ def test_stan_zadania_podaje_miejsce_w_kolejce(
     client: TestClient,  # noqa: F811
     settings: Settings,  # noqa: F811
 ) -> None:
-    set_password(settings)
+    przygotuj_baze(settings)
     login(client)
     rozmowa = client.post("/api/conversations", json={}, headers=HEADERS).json()
     wyslana = client.post(

@@ -3,48 +3,39 @@
 from __future__ import annotations
 
 import asyncio
-import base64
-import hashlib
 import json
 import secrets
 import uuid
 from collections.abc import Iterator
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
-from urllib.parse import parse_qs, urlsplit
 
 import httpx
 import pytest
 from biuro_pomoc import FakeCalDAV
 from fastapi.testclient import TestClient
+from home_atrapa import ADRES, LIMITY_PRO, AtrapaHome
 from sqlalchemy import select, update
 from test_chmura_konta import AtrapaNextcloud, occ_atrapy
 
 import nexus.chmura_konta as chmura_konta
 from nexus.api.app import create_app
-from nexus.api.auth import hasher, set_admin_credentials
 from nexus.api.modules import nexus_one
 from nexus.calendar import przedrostek_konta
 from nexus.chmura_konta import uid_konta
 from nexus.config import Settings
-from nexus.db import ADMIN_OWNER, Database, utcnow
-from nexus.models.oidc import OidcHasloChmury
-from nexus.models.portal import PortalUser
-from nexus.oidc import chmura
-from nexus.platnosci.model import Subskrypcja
+from nexus.db import Database, utcnow
+from nexus.home import konta, zasob
+from nexus.models.nexus_one import OidcHasloChmury
+from nexus.nexus_one import chmura
 from nexus.usuwanie_konta import usun_dane_konta
 
 WYSTAWCA = "https://test.danaco-nexus.pl"
-DESKTOP = "nexus-one-desktop"
-POWROT = f"{WYSTAWCA}/oauth/nexus-one/callback"
-HASLO = "haslo-administratora-2026"
-HASLO_KLIENTA = "Haslo-klienta-2026!"
-HEADERS = {"X-Nexus-Request": "1"}
 ZAKRES = (
     "openid email profile offline_access nexus.sync nexus.assistant nexus.cloud "
     "nexus.browser_policy nexus.calendar"
 )
-ZAKUP = f"{WYSTAWCA}/portal/cennik?z=nexus-one"
+ZAKUP = f"{ADRES}/konto?z=nexus-one"
 DOSTEP = "/api/nexus-one/chmura/dostep"
 
 
@@ -148,23 +139,6 @@ def _baza(settings: Settings, zadanie):  # type: ignore[no-untyped-def]
     return asyncio.run(wykonaj())
 
 
-def _konto(settings: Settings, plan: str | None = None, status: str = "aktywna") -> tuple[str, uuid.UUID]:
-    email = f"klient-{secrets.token_hex(4)}@example.com"
-    uzytkownik = PortalUser(
-        email=email, password_hash=hasher.hash(HASLO_KLIENTA), name="Klient", email_confirmed_at=utcnow()
-    )
-
-    async def zapisz(database: Database) -> None:
-        async with database.session() as session:
-            session.add(uzytkownik)
-            await session.flush()
-            if plan is not None:
-                session.add(Subskrypcja(uzytkownik=str(uzytkownik.id), plan_kod=plan, status=status))
-
-    _baza(settings, zapisz)
-    return email, uzytkownik.id
-
-
 def _hasla_w_bazie(settings: Settings) -> list[OidcHasloChmury]:
     async def odczytaj(database: Database) -> list[OidcHasloChmury]:
         async with database.session() as session:
@@ -175,76 +149,38 @@ def _hasla_w_bazie(settings: Settings) -> list[OidcHasloChmury]:
 
 @pytest.fixture
 def client(settings: Settings, nextcloud: AtrapaNextcloud) -> Iterator[TestClient]:
-    async def przygotuj(database: Database) -> None:
-        await set_admin_credentials(database, "admin", HASLO)
-        async with database.session() as session:
-            session.add(Subskrypcja(uzytkownik=str(ADMIN_OWNER), plan_kod="bez_limitu", status="aktywna"))
-
-    _baza(settings, przygotuj)
     with TestClient(create_app(settings), base_url=WYSTAWCA) as test_client:
         test_client.app.state.cloud_transport = httpx.MockTransport(nextcloud)
         yield test_client
-
-
-def _zaloguj(client: TestClient, login: str, haslo: str = HASLO_KLIENTA) -> None:
-    odpowiedz = client.post("/api/auth/login", json={"username": login, "password": haslo}, headers=HEADERS)
-    assert odpowiedz.status_code == 200, odpowiedz.text
-
-
-def _tokeny(client: TestClient, zakres: str = ZAKRES, urzadzenie: str = "instalacja-1") -> dict:
-    weryfikator = secrets.token_urlsafe(48)
-    wyzwanie = base64.urlsafe_b64encode(hashlib.sha256(weryfikator.encode()).digest()).rstrip(b"=").decode()
-    odpowiedz = client.get(
-        "/oauth/authorize",
-        params={
-            "response_type": "code",
-            "client_id": DESKTOP,
-            "redirect_uri": POWROT,
-            "scope": zakres,
-            "state": "stan",
-            "nonce": "jednorazowe",
-            "code_challenge": wyzwanie,
-            "code_challenge_method": "S256",
-            "device_id": urzadzenie,
-            "device_name": "Laptop Ani",
-        },
-        follow_redirects=False,
-    )
-    kod = parse_qs(urlsplit(odpowiedz.headers["location"]).query)["code"][0]
-    wymiana = client.post(
-        "/oauth/token",
-        data={
-            "grant_type": "authorization_code",
-            "code": kod,
-            "redirect_uri": POWROT,
-            "client_id": DESKTOP,
-            "code_verifier": weryfikator,
-        },
-    )
-    assert wymiana.status_code == 200, wymiana.text
-    return wymiana.json()
 
 
 def _bearer(wydane: dict) -> dict[str, str]:
     return {"Authorization": f"Bearer {wydane['access_token']}"}
 
 
+def _tokeny(
+    home: AtrapaHome, owner: uuid.UUID, zakres: str = ZAKRES, urzadzenie: str = "instalacja-1"
+) -> dict:
+    """Token aplikacji Nexus One; rodzina tokenów (``sid``) to instalacja urządzenia."""
+    sid = str(uuid.uuid5(owner, urzadzenie))
+    return {"access_token": home.token_dostepu(owner, zakres, sid=sid), "sid": sid}
+
+
 def _klient_z_planem(
-    client: TestClient, settings: Settings, plan: str | None = "pro", **opcje: str
-) -> tuple[dict, uuid.UUID, str]:
-    email, owner = _konto(settings, plan)
-    _zaloguj(client, email)
-    return _tokeny(client, **opcje), owner, email
+    home: AtrapaHome, plan: str | None = "pro", **opcje: str
+) -> tuple[dict, uuid.UUID, uuid.UUID]:
+    limity = {**LIMITY_PRO, "synchronizacja": 0 if plan in (None, "osobisty") else 1}
+    konto = home.konto(plan=plan or "osobisty", nexus_active=plan is not None, limity=limity)
+    return _tokeny(home, konto.sub, **opcje), konto.sub, konto.sub
 
 
 # --- POST /api/nexus-one/chmura/dostep ---
 
 
 def test_dostep_zaklada_konto_i_wydaje_haslo_urzadzenia(
-    client: TestClient, settings: Settings, nextcloud: AtrapaNextcloud, occ: TokenyNextcloud
+    client: TestClient, settings: Settings, nextcloud: AtrapaNextcloud, occ: TokenyNextcloud, home: AtrapaHome
 ) -> None:
-    wydane, owner, _ = _klient_z_planem(client, settings, "pro")
-    client.cookies.clear()
+    wydane, owner, _ = _klient_z_planem(home, "pro")
     odpowiedz = client.post(DOSTEP, headers=_bearer(wydane))
     assert odpowiedz.status_code == 200, odpowiedz.text
     assert odpowiedz.headers["cache-control"] == "no-store"
@@ -255,9 +191,10 @@ def test_dostep_zaklada_konto_i_wydaje_haslo_urzadzenia(
     assert dane["webdav_url"] == f"https://cloud.danaco-nexus.pl/remote.php/dav/files/{uid}/"
     assert list(occ.hasla(uid).values()) == [dane["haslo_aplikacji"]]
     (nazwa,) = occ.hasla(uid)
-    assert nazwa.startswith("Nexus One – Laptop Ani (")
+    assert nazwa.startswith("Nexus One (")
     (wpis,) = _hasla_w_bazie(settings)
     assert wpis.owner_id == owner and wpis.token_id is not None and wpis.cofniecie_at is None
+    assert str(wpis.rodzina_id) == wydane["sid"] and wpis.widziane_at is not None
     assert dane["haslo_aplikacji"] not in json.dumps([wpis.nazwa, wpis.uid, wpis.ostatni_blad])
 
     # Ponowne wywołanie: nowe hasło, poprzednie usunięte w Nextcloud od razu.
@@ -267,60 +204,39 @@ def test_dostep_zaklada_konto_i_wydaje_haslo_urzadzenia(
     assert len(_hasla_w_bazie(settings)) == 1
 
 
-def test_dwa_urzadzenia_maja_osobne_hasla(
-    client: TestClient, settings: Settings, occ: TokenyNextcloud
-) -> None:
-    pierwsze, owner, _ = _klient_z_planem(client, settings, "zespol")
-    drugie = _tokeny(client, urzadzenie="instalacja-2")
-    client.cookies.clear()
+def test_dwa_urzadzenia_maja_osobne_hasla(client: TestClient, occ: TokenyNextcloud, home: AtrapaHome) -> None:
+    pierwsze, owner, _ = _klient_z_planem(home, "zespol")
+    drugie = _tokeny(home, owner, urzadzenie="instalacja-2")
     a = client.post(DOSTEP, headers=_bearer(pierwsze)).json()["haslo_aplikacji"]
     b = client.post(DOSTEP, headers=_bearer(drugie)).json()["haslo_aplikacji"]
     assert sorted(occ.hasla(uid_konta(owner)).values()) == sorted([a, b])
 
 
-def test_cofniecie_urzadzenia_usuwa_haslo(
-    client: TestClient, settings: Settings, occ: TokenyNextcloud
+def test_wylogowane_w_home_urzadzenie_traci_haslo(
+    client: TestClient, settings: Settings, occ: TokenyNextcloud, home: AtrapaHome
 ) -> None:
-    wydane, owner, _ = _klient_z_planem(client, settings, "pro")
+    """Wylogowanie urządzenia, zmiana hasła z wylogowaniem i cofnięcie w Home kończą rodzinę tokenów."""
+    wydane, owner, _ = _klient_z_planem(home, "pro")
+    drugie = _tokeny(home, owner, urzadzenie="instalacja-2")
     assert client.post(DOSTEP, headers=_bearer(wydane)).status_code == 200
-    aplikacja = next(w for w in client.get("/api/urzadzenia").json() if w["kind"] == "nexus-one")
-    assert client.delete(f"/api/urzadzenia/{aplikacja['id']}", headers=HEADERS).json() == {"ok": True}
-    assert occ.hasla(uid_konta(owner)) == {} and _hasla_w_bazie(settings) == []
-    client.cookies.clear()
+    assert client.post(DOSTEP, headers=_bearer(drugie)).status_code == 200
+    home.wylogowane_rodziny.add(wydane["sid"])
+    zasob.wyczysc_pamiec()
     assert client.post(DOSTEP, headers=_bearer(wydane)).status_code == 401
-
-
-def test_zmiana_hasla_konta_usuwa_hasla(client: TestClient, settings: Settings, occ: TokenyNextcloud) -> None:
-    wydane, owner, _ = _klient_z_planem(client, settings, "pro")
-    assert client.post(DOSTEP, headers=_bearer(wydane)).status_code == 200
-    zmiana = client.post(
-        "/api/konto/haslo",
-        json={
-            "current_password": HASLO_KLIENTA,
-            "new_password": "Nowe-haslo-klienta-2026!",
-            "wyloguj_wszedzie": True,
-        },
-        headers=HEADERS,
-    )
-    assert zmiana.status_code == 200, zmiana.text
-    assert occ.hasla(uid_konta(owner)) == {} and _hasla_w_bazie(settings) == []
-
-
-def test_wylogowanie_urzadzenia_usuwa_haslo(
-    client: TestClient, settings: Settings, occ: TokenyNextcloud
-) -> None:
-    wydane, owner, _ = _klient_z_planem(client, settings, "pro")
-    client.cookies.clear()
-    assert client.post(DOSTEP, headers=_bearer(wydane)).status_code == 200
-    odwolanie = client.post("/oauth/revoke", data={"token": wydane["refresh_token"], "client_id": DESKTOP})
-    assert odwolanie.status_code == 200
-    assert occ.hasla(uid_konta(owner)) == {} and _hasla_w_bazie(settings) == []
+    _baza(settings, lambda database: chmura.cofnij_oznaczone(settings, database))
+    assert len(occ.hasla(uid_konta(owner))) == 1
+    (zostalo,) = _hasla_w_bazie(settings)
+    assert str(zostalo.rodzina_id) == drugie["sid"]
 
 
 def test_usuniecie_konta_usuwa_hasla(
-    client: TestClient, settings: Settings, occ: TokenyNextcloud, monkeypatch: pytest.MonkeyPatch
+    client: TestClient,
+    settings: Settings,
+    occ: TokenyNextcloud,
+    monkeypatch: pytest.MonkeyPatch,
+    home: AtrapaHome,
 ) -> None:
-    wydane, owner, _ = _klient_z_planem(client, settings, "pro")
+    wydane, owner, _ = _klient_z_planem(home, "pro")
     assert client.post(DOSTEP, headers=_bearer(wydane)).status_code == 200
     uid = uid_konta(owner)
 
@@ -336,38 +252,30 @@ def test_usuniecie_konta_usuwa_hasla(
     assert _hasla_w_bazie(settings) == []
 
 
-def test_wygasle_logowanie_i_blokada_konta_usuwa_hasla_w_sprzataniu(
-    client: TestClient, settings: Settings, occ: TokenyNextcloud
+def test_milczace_urzadzenie_i_nieaktywne_konto_traca_hasla_w_sprzataniu(
+    client: TestClient, settings: Settings, occ: TokenyNextcloud, home: AtrapaHome
 ) -> None:
-    pierwsze, owner, email = _klient_z_planem(client, settings, "pro")
-    drugie = _tokeny(client, urzadzenie="instalacja-2")
-    client.cookies.clear()
+    pierwsze, owner, _ = _klient_z_planem(home, "pro")
+    drugie = _tokeny(home, owner, urzadzenie="instalacja-2")
     assert client.post(DOSTEP, headers=_bearer(pierwsze)).status_code == 200
     assert client.post(DOSTEP, headers=_bearer(drugie)).status_code == 200
     uid = uid_konta(owner)
     assert len(occ.hasla(uid)) == 2
 
-    async def wygas_refresh_pierwszego(database: Database) -> None:
-        from nexus.models.oidc import OidcRefresh, OidcRodzina
-
+    async def przemilcz_pierwsze(database: Database) -> None:
         async with database.session() as session:
-            rodzina = (await session.scalars(select(OidcHasloChmury.rodzina_id))).first()
             await session.execute(
-                update(OidcRefresh).where(OidcRefresh.rodzina_id == rodzina).values(wygasa_at=utcnow())
-            )
-            await session.execute(
-                update(OidcRodzina)
-                .where(OidcRodzina.id == rodzina)
-                .values(utworzona_at=utcnow() - timedelta(hours=1))
+                update(OidcHasloChmury)
+                .where(OidcHasloChmury.rodzina_id == uuid.UUID(pierwsze["sid"]))
+                .values(widziane_at=utcnow() - chmura.ZYCIE_BEZ_UZYCIA - timedelta(minutes=1))
             )
         await chmura.cofnij_oznaczone(settings, database)
 
-    _baza(settings, wygas_refresh_pierwszego)
+    _baza(settings, przemilcz_pierwsze)
     assert len(occ.hasla(uid)) == 1
 
     async def zablokuj(database: Database) -> None:
-        async with database.session() as session:
-            await session.execute(update(PortalUser).where(PortalUser.email == email).values(active=False))
+        await konta.zapisz(database, owner, {"dostep": False})
         await chmura.cofnij_oznaczone(settings, database)
 
     _baza(settings, zablokuj)
@@ -375,10 +283,13 @@ def test_wygasle_logowanie_i_blokada_konta_usuwa_hasla_w_sprzataniu(
 
 
 def test_przerwane_wydanie_jest_sprzatane_po_nazwie(
-    client: TestClient, settings: Settings, occ: TokenyNextcloud, monkeypatch: pytest.MonkeyPatch
+    client: TestClient,
+    settings: Settings,
+    occ: TokenyNextcloud,
+    monkeypatch: pytest.MonkeyPatch,
+    home: AtrapaHome,
 ) -> None:
-    wydane, owner, _ = _klient_z_planem(client, settings, "pro")
-    client.cookies.clear()
+    wydane, owner, _ = _klient_z_planem(home, "pro")
     occ.awaria_listy = True
     odpowiedz = client.post(DOSTEP, headers=_bearer(wydane))
     assert odpowiedz.status_code == 502 and odpowiedz.json()["kod"] == "chmura_niedostepna"
@@ -397,10 +308,9 @@ def test_przerwane_wydanie_jest_sprzatane_po_nazwie(
 
 
 def test_blad_usuwania_zostaje_do_ponowienia(
-    client: TestClient, settings: Settings, occ: TokenyNextcloud
+    client: TestClient, settings: Settings, occ: TokenyNextcloud, home: AtrapaHome
 ) -> None:
-    wydane, owner, _ = _klient_z_planem(client, settings, "pro")
-    client.cookies.clear()
+    wydane, owner, _ = _klient_z_planem(home, "pro")
     assert client.post(DOSTEP, headers=_bearer(wydane)).status_code == 200
     oryginal = TokenyNextcloud.__call__
 
@@ -409,9 +319,13 @@ def test_blad_usuwania_zostaje_do_ponowienia(
             return 1, "Nextcloud is in maintenance mode"
         return await oryginal(self, argumenty, srodowisko)
 
+    async def wyloguj_rodzine(database: Database) -> None:
+        await chmura.oznacz_rodzine(database, uuid.UUID(wydane["sid"]))
+        await chmura.cofnij_bez_bledu(settings, database, owner)
+
     TokenyNextcloud.__call__ = awaria  # type: ignore[method-assign]
     try:
-        client.post("/oauth/revoke", data={"token": wydane["refresh_token"], "client_id": DESKTOP})
+        _baza(settings, wyloguj_rodzine)
     finally:
         TokenyNextcloud.__call__ = oryginal  # type: ignore[method-assign]
     (wpis,) = _hasla_w_bazie(settings)
@@ -420,29 +334,27 @@ def test_blad_usuwania_zostaje_do_ponowienia(
     assert occ.hasla(uid_konta(owner)) == {} and _hasla_w_bazie(settings) == []
 
 
-def test_dostep_odmowy(client: TestClient, settings: Settings, occ: TokenyNextcloud) -> None:
+def test_dostep_odmowy(
+    client: TestClient, settings: Settings, occ: TokenyNextcloud, home: AtrapaHome
+) -> None:
     # Plan bez synchronizacji (Osobisty) i bez własnego konta Nextcloud: 402 z własnym kodem.
-    osobisty, _, _ = _klient_z_planem(client, settings, "osobisty")
-    client.cookies.clear()
+    osobisty, _, _ = _klient_z_planem(home, "osobisty")
     odpowiedz = client.post(DOSTEP, headers=_bearer(osobisty))
     assert odpowiedz.status_code == 402
     assert (
         odpowiedz.json()["kod"] == "wymagana_synchronizacja_chmury" and odpowiedz.json()["zakup_url"] == ZAKUP
     )
     # Bez aktywnego planu: wspólne 402 usługi Nexus.
-    bez_planu, _, _ = _klient_z_planem(client, settings, None)
-    client.cookies.clear()
+    bez_planu, _, _ = _klient_z_planem(home, None)
     assert client.post(DOSTEP, headers=_bearer(bez_planu)).json()["kod"] == "wymagana_usluga_nexus"
     # Bez zakresu nexus.cloud: 403.
-    waski, _, _ = _klient_z_planem(client, settings, "pro", zakres="openid offline_access nexus.assistant")
-    client.cookies.clear()
+    waski, _, _ = _klient_z_planem(home, "pro", zakres="openid offline_access nexus.assistant")
     odpowiedz = client.post(DOSTEP, headers=_bearer(waski))
     assert odpowiedz.status_code == 403 and 'scope="nexus.cloud"' in odpowiedz.headers["www-authenticate"]
-    # Właściciel instalacji: konto techniczne nie dostaje hasła aplikacji.
-    _zaloguj(client, "admin", HASLO)
-    admin = _tokeny(client)
-    client.cookies.clear()
-    odpowiedz = client.post(DOSTEP, headers=_bearer(admin))
+    # Właściciel instalacji (konto Home NEXUS_ADMIN_SUB): konto techniczne nie dostaje hasła aplikacji.
+    administrator = home.konto(plan="bez_limitu")
+    client.app.state.settings = settings.model_copy(update={"admin_sub": str(administrator.sub)})
+    odpowiedz = client.post(DOSTEP, headers=_bearer(_tokeny(home, administrator.sub)))
     assert odpowiedz.status_code == 409 and odpowiedz.json()["kod"] == "chmura_konto_techniczne"
     assert client.post(DOSTEP).status_code == 401
     assert occ.tokeny == {}
@@ -451,15 +363,13 @@ def test_dostep_odmowy(client: TestClient, settings: Settings, occ: TokenyNextcl
 # --- GET /api/nexus-one/zasady-profilu ---
 
 
-def test_zasady_profilu_zwyklego(client: TestClient, settings: Settings) -> None:
-    wydane, _, _ = _klient_z_planem(client, settings, None)
-    client.cookies.clear()
+def test_zasady_profilu_zwyklego(client: TestClient, home: AtrapaHome) -> None:
+    wydane, _, _ = _klient_z_planem(home, None)
     # Bez planu też: zasady organizacji i rodziny nie mogą zależeć od płatności.
     odpowiedz = client.get("/api/nexus-one/zasady-profilu", headers=_bearer(wydane))
     assert odpowiedz.status_code == 200
     assert odpowiedz.json() == {"kind": "personal", "organization": None, "policies": {}}
-    waski, _, _ = _klient_z_planem(client, settings, "pro", zakres="openid offline_access nexus.cloud")
-    client.cookies.clear()
+    waski, _, _ = _klient_z_planem(home, "pro", zakres="openid offline_access nexus.cloud")
     assert client.get("/api/nexus-one/zasady-profilu", headers=_bearer(waski)).status_code == 403
     assert client.get("/api/nexus-one/zasady-profilu").status_code == 401
 
@@ -508,9 +418,8 @@ def _wydarzenie(uid: str, tytul: str, poczatek: str, koniec: str, miejsce: str =
     return "\r\n".join([*linie, "END:VEVENT", "END:VCALENDAR", ""])
 
 
-def test_kalendarz_nastepne(client: TestClient, settings: Settings, monkeypatch: pytest.MonkeyPatch) -> None:
-    wydane, owner, _ = _klient_z_planem(client, settings, "osobisty")
-    client.cookies.clear()
+def test_kalendarz_nastepne(client: TestClient, monkeypatch: pytest.MonkeyPatch, home: AtrapaHome) -> None:
+    wydane, owner, _ = _klient_z_planem(home, "osobisty")
     caldav = FakeCalDAV(przedrostek_konta(owner))
     client.app.state.calendar_transport = caldav.transport()
     monkeypatch.setattr(nexus_one, "utcnow", lambda: TERAZ)
@@ -560,25 +469,20 @@ def test_kalendarz_nastepne(client: TestClient, settings: Settings, monkeypatch:
     assert [w["tytul"] for w in wieczor["wydarzenia"]] == ["Kino"] and wieczor["pozostale_dzis"] == 0
 
 
-def test_kalendarz_odmowy_i_odkrywanie(client: TestClient, settings: Settings) -> None:
-    assert "nexus.calendar" in client.get("/.well-known/openid-configuration").json()["scopes_supported"]
-    bez_planu, _, _ = _klient_z_planem(client, settings, None)
-    client.cookies.clear()
+def test_kalendarz_odmowy(client: TestClient, home: AtrapaHome) -> None:
+    bez_planu, _, _ = _klient_z_planem(home, None)
     odpowiedz = client.get("/api/nexus-one/kalendarz/nastepne", headers=_bearer(bez_planu))
     assert odpowiedz.status_code == 402 and odpowiedz.json()["kod"] == "wymagana_usluga_nexus"
-    waski, _, _ = _klient_z_planem(client, settings, "pro", zakres="openid offline_access nexus.cloud")
-    client.cookies.clear()
+    waski, _, _ = _klient_z_planem(home, "pro", zakres="openid offline_access nexus.cloud")
     odpowiedz = client.get("/api/nexus-one/kalendarz/nastepne", headers=_bearer(waski))
     assert odpowiedz.status_code == 403 and 'scope="nexus.calendar"' in odpowiedz.headers["www-authenticate"]
     # Uprawnienia przyjmują także token z samym zakresem kalendarza.
-    kalendarz, _, _ = _klient_z_planem(client, settings, "pro", zakres="openid offline_access nexus.calendar")
-    client.cookies.clear()
+    kalendarz, _, _ = _klient_z_planem(home, "pro", zakres="openid offline_access nexus.calendar")
     assert client.get("/api/nexus-one/uprawnienia", headers=_bearer(kalendarz)).status_code == 200
 
 
-def test_kalendarz_niedostepny(client: TestClient, settings: Settings) -> None:
-    wydane, _, _ = _klient_z_planem(client, settings, "pro")
-    client.cookies.clear()
+def test_kalendarz_niedostepny(client: TestClient, home: AtrapaHome) -> None:
+    wydane, _, _ = _klient_z_planem(home, "pro")
     client.app.state.calendar_transport = httpx.MockTransport(lambda _r: httpx.Response(500))
     odpowiedz = client.get("/api/nexus-one/kalendarz/nastepne", headers=_bearer(wydane))
     assert odpowiedz.status_code == 502 and odpowiedz.json()["kod"] == "kalendarz_niedostepny"

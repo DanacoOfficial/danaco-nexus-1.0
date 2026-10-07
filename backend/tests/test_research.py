@@ -17,10 +17,10 @@ import httpx
 import pymupdf
 import pytest
 from fastapi.testclient import TestClient
+from sesja_pomoc import zaloguj_administratora
 from sqlalchemy import select
 
 from nexus.api.app import create_app
-from nexus.api.auth import set_admin_credentials
 from nexus.config import Settings
 from nexus.db import ADMIN_OWNER, Conversation, Database, Message, Run
 from nexus.models.research import ResearchReport
@@ -721,7 +721,6 @@ def api_client(
     async def prepare() -> None:
         database = Database(settings.database_url)
         await database.create_schema()
-        await set_admin_credentials(database, "admin", PASSWORD)
         await database.close()
 
     asyncio.run(prepare())
@@ -739,10 +738,7 @@ def api_client(
     knowledge = FakeKnowledge()
     with TestClient(create_app(settings)) as client:
         client.app.state.knowledge = knowledge  # type: ignore[attr-defined]
-        response = client.post(
-            "/api/auth/login", json={"username": "admin", "password": PASSWORD}, headers=HEADERS
-        )
-        assert response.status_code == 200, response.text
+        zaloguj_administratora(client)
         yield client, knowledge, settings
 
 

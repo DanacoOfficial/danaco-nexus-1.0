@@ -7,7 +7,7 @@ import uuid
 from datetime import timedelta
 
 from fastapi.testclient import TestClient
-from test_api import client, set_password, settings  # noqa: F401
+from test_api import client, przygotuj_baze, settings  # noqa: F401
 
 from nexus.api.auth import token_hash
 from nexus.config import Settings
@@ -15,7 +15,7 @@ from nexus.db import Database, DeviceToken, UserSession, utcnow
 
 
 def test_sesja_i_klucz_konta_bez_rekordu_dostaja_401(client: TestClient, settings: Settings) -> None:  # noqa: F811
-    set_password(settings)
+    przygotuj_baze(settings)
     usuniete_konto = uuid.uuid4()
     token = uuid.uuid4().hex
     klucz = f"nxd_{uuid.uuid4().hex}"

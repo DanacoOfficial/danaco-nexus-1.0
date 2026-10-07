@@ -314,20 +314,12 @@ KOLEJKA_ALARM_MIN = 5
 
 
 async def check_poczta_portalu(settings: Settings) -> Check:
-    """Czy wiadomości portalu mają jak dotrzeć do klienta.
+    """Czy wiadomości portalu (odpowiedzi na zgłoszenia, zapowiedzi wycofania stron) wychodzą.
 
-    Portal wysyła dwie wiadomości, bez których konta nie da się używać: potwierdzenie
-    adresu przy rejestracji i odsyłacz do nowego hasła. Domyślny nadawca zapisuje je
-    **do dziennika** — ekran i tak mówi „wysłaliśmy odsyłacz”, więc brak wysyłki wychodzi
-    dopiero wtedy, gdy klient czeka na wiadomość, która nigdy nie przyjdzie.
-
-    Zamknięcie rejestracji nie zdejmuje sprawy: odzyskanie hasła dotyczy kont, które już
-    są. Dlatego kontrola pyta też bazę, ile ich jest. Przy wysyłce SMTP sprawdza jeszcze, czy
-    nagłówek From jest w domenie konta — inaczej wiadomość wychodzi, ale nie przechodzi DMARC.
+    Domyślny nadawca zapisuje je do dziennika. Wiadomości kont (potwierdzenie adresu, nowe hasło)
+    wysyła Nexus Home. Przy wysyłce SMTP kontrola sprawdza, czy nagłówek From jest w domenie konta —
+    inaczej wiadomość wychodzi, ale nie przechodzi DMARC.
     """
-    from sqlalchemy import func, select
-
-    from nexus.models.portal import PortalUser
     from nexus.portal.poczta_portalu import konto_wysylki, plik_konta, rozjazd_dmarc
     from nexus.portal.ustawienia import NADAWCA_SMTP, portal_settings
 
@@ -346,22 +338,7 @@ async def check_poczta_portalu(settings: Settings) -> Check:
         powod = f"wybrano SMTP, ale konta systemowego {portal.mail_konto} nie ma w {plik}"
     else:
         powod = "wybrano SMTP, ale konto pocztowe nie jest podłączone"
-    database = Database(settings.database_url)
-    try:
-        async with database.session() as session:
-            konta = int(await session.scalar(select(func.count()).select_from(PortalUser)) or 0)
-    except Exception:  # noqa: BLE001 - brak bazy rozstrzyga inna kontrola
-        konta = 0
-    finally:
-        await database.close()
-    if not portal.registration_open and not konta:
-        return Check("poczta portalu", True, f"{powod}; rejestracja zamknięta i nie ma kont klientów")
-    kto_czeka = (
-        "potwierdzenie adresu i odzyskanie hasła nie dotrą do klienta"
-        if portal.registration_open
-        else f"odzyskanie hasła nie dotrze do {konta} założonych kont"
-    )
-    return Check("poczta portalu", False, f"{powod} — {kto_czeka}")
+    return Check("poczta portalu", True, f"{powod} — odpowiedzi na zgłoszenia trafiają do dziennika", True)
 
 
 async def check_korespondencja(settings: Settings) -> Check:

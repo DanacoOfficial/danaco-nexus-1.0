@@ -10,7 +10,8 @@ from __future__ import annotations
 import asyncio
 
 from fastapi.testclient import TestClient
-from test_api import HEADERS, client, set_password, settings  # noqa: F401
+from sesja_pomoc import zaloguj_administratora
+from test_api import HEADERS, client, przygotuj_baze, settings  # noqa: F401
 
 from nexus.api.modules.rozszerzenie import KOSZT_AKCJI
 from nexus.config import Settings
@@ -19,12 +20,8 @@ from nexus.platnosci import kredyty as ksiega
 
 
 def zaloguj(klient: TestClient) -> None:
-    from test_api import PASSWORD
 
-    odpowiedz = klient.post(
-        "/api/auth/login", json={"username": "admin", "password": PASSWORD}, headers=HEADERS
-    )
-    assert odpowiedz.status_code == 200, odpowiedz.text
+    zaloguj_administratora(klient)
 
 
 def historia(ustawienia: Settings) -> list[dict[str, object]]:  # noqa: F811
@@ -41,8 +38,8 @@ def test_szybka_akcja_oddaje_wynik_i_obciaza_konto(
     client: TestClient,  # noqa: F811
     settings: Settings,  # noqa: F811
 ) -> None:
-    set_password(settings)
-    zaloguj(client)
+    przygotuj_baze(settings)
+    zaloguj_administratora(client)
     zapis: list[str] = []
 
     def udawany_model(polecenie, srodowisko, katalog):  # type: ignore[no-untyped-def]
@@ -77,7 +74,7 @@ def test_szybka_akcja_oddaje_wynik_i_obciaza_konto(
 
 
 def test_szybka_akcja_wymaga_logowania(client: TestClient, settings: Settings) -> None:  # noqa: F811
-    set_password(settings)
+    przygotuj_baze(settings)
     odmowa = client.post(
         "/api/rozszerzenie/szybka-akcja",
         json={"tekst": "cokolwiek", "polecenie": "zrób coś"},
@@ -90,8 +87,8 @@ def test_szybka_akcja_odrzuca_zbyt_dlugie_zaznaczenie(
     client: TestClient,  # noqa: F811
     settings: Settings,  # noqa: F811
 ) -> None:
-    set_password(settings)
-    zaloguj(client)
+    przygotuj_baze(settings)
+    zaloguj_administratora(client)
     odmowa = client.post(
         "/api/rozszerzenie/szybka-akcja",
         json={"tekst": "x" * 20_001, "polecenie": "streść"},
@@ -105,8 +102,8 @@ def test_szybka_akcja_mowi_po_ludzku_gdy_model_zawiedzie(
     settings: Settings,  # noqa: F811
 ) -> None:
     """Użytkownik ma dostać zdanie, a nie ślad wykonania procesu."""
-    set_password(settings)
-    zaloguj(client)
+    przygotuj_baze(settings)
+    zaloguj_administratora(client)
 
     def awaria(polecenie, srodowisko, katalog):  # type: ignore[no-untyped-def]
         raise RuntimeError("Traceback: subprocess timed out")
@@ -180,8 +177,8 @@ def test_szybka_akcja_bez_limitu_akcji_w_toku(
     settings: Settings,  # noqa: F811
 ) -> None:
     """Bez limitu liczby akcji na konto (decyzja właściciela 04.10.2026): ogranicza tylko saldo."""
-    set_password(settings)
-    zaloguj(client)
+    przygotuj_baze(settings)
+    zaloguj_administratora(client)
     assert _rownolegle_akcje(client, 3) == [200, 200, 200]
 
 
@@ -192,8 +189,8 @@ def test_szybka_akcja_rezerwuje_koszt_akcji_w_toku(
     """Konto z saldem na jedną akcję nie uruchomi drugiej, zanim pierwsza zostanie rozliczona."""
     from sqlalchemy import update
 
-    set_password(settings)
-    zaloguj(client)
+    przygotuj_baze(settings)
+    zaloguj_administratora(client)
 
     async def jedna_akcja() -> None:
         baza = Database(settings.database_url)
@@ -221,8 +218,8 @@ def test_szybka_akcja_placi_wedlug_zetonow_modelu(
     settings: Settings,  # noqa: F811
 ) -> None:
     """Dłuższa akcja kosztuje według żetonów (jak praca agenta), krótka — najmniej KOSZT_AKCJI."""
-    set_password(settings)
-    zaloguj(client)
+    przygotuj_baze(settings)
+    zaloguj_administratora(client)
 
     async def saldo(zmiana: int = 0) -> int:
         baza = Database(settings.database_url)

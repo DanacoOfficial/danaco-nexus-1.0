@@ -296,3 +296,24 @@ def _isolated_settings(monkeypatch: pytest.MonkeyPatch) -> None:
     """Testy nie zależą od ustawień produkcyjnych obecnych w środowisku."""
     for name in PRODUCTION_ONLY_SETTINGS:
         monkeypatch.delenv(name, raising=False)
+
+
+@pytest.fixture(autouse=True)
+def home(monkeypatch: pytest.MonkeyPatch, tmp_path_factory: pytest.TempPathFactory):  # type: ignore[no-untyped-def]
+    """Atrapa Nexus Home (konta, rozliczenie, tokeny) dla każdego testu; prawdziwy Home: test integracyjny."""
+    import httpx
+    from home_atrapa import ADRES, KLUCZ_APLIKACJI, AtrapaHome
+
+    from nexus.home import klient, rozliczenie, tokeny, zasob
+
+    atrapa = AtrapaHome()
+    plik = tmp_path_factory.mktemp("home") / "klucz"
+    plik.write_text(KLUCZ_APLIKACJI + "\n", encoding="utf-8")
+    monkeypatch.setenv("NEXUS_HOME_URL", ADRES)
+    monkeypatch.setenv("NEXUS_HOME_KLUCZ_FILE", str(plik))
+    monkeypatch.setattr(klient, "TRANSPORT", httpx.MockTransport(atrapa.obsluz))
+    for modul in (rozliczenie, tokeny, zasob):
+        modul.wyczysc_pamiec()
+    yield atrapa
+    for modul in (rozliczenie, tokeny, zasob):
+        modul.wyczysc_pamiec()

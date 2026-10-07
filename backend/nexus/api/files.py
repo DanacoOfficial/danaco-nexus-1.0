@@ -95,7 +95,7 @@ async def upload(
                 raise HTTPException(status.HTTP_404_NOT_FOUND, "Nie znaleziono rozmowy.")
     # Przestrzeń rozstrzyga plan konta, nie jedna wartość dla wszystkich: okres próbny
     # ma 100 MB, plan Osobisty 1 GB, Pro i Grupa 2 GB.
-    limity = await limity_uzytkownika(database, str(owner))
+    limity = await limity_uzytkownika(request.app.state.settings, owner)
     limit = limity.przestrzen_mb * 1024 * 1024
     zajete = await zajete_miejsce(database, owner)
     if limit > 0 and zajete >= limit:
@@ -402,7 +402,7 @@ async def zapisz_tresc(
                     f"Plik jest obrazem {format_pliku}, a przesłano {_FORMATY_OBRAZOW[nowy_mime]}. "
                     f"Zapisz obraz w formacie {format_pliku}.",
                 )
-        limity = await limity_uzytkownika(database, str(owner))
+        limity = await limity_uzytkownika(request.app.state.settings, owner)
         limit = limity.przestrzen_mb * 1024 * 1024
         async with _blokada_przestrzeni(owner):
             async with database.session() as sesja:

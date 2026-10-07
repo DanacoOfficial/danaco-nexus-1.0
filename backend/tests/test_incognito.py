@@ -12,13 +12,14 @@ from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
+from home_atrapa import AtrapaHome
+from sesja_pomoc import zaloguj
 from sqlalchemy import update
 from test_api import _reset_postgres
-from test_nexus_one import HASLO, HEADERS, WYSTAWCA, _baza, _bearer, _konto, _kredyty, _tokeny, _zaloguj
+from test_nexus_one import HEADERS, WYSTAWCA, _baza, _bearer
 
 from nexus import incognito
 from nexus.api.app import create_app
-from nexus.api.auth import set_admin_credentials
 from nexus.config import Settings
 from nexus.db import Conversation, Database, Run, StoredFile, utcnow
 
@@ -49,19 +50,15 @@ def settings(tmp_path: Path) -> Settings:
 
 @pytest.fixture
 def client(settings: Settings) -> Iterator[TestClient]:
-    async def przygotuj(database: Database) -> None:
-        await set_admin_credentials(database, "admin", HASLO)
-
-    _baza(settings, przygotuj)
     with TestClient(create_app(settings), base_url=WYSTAWCA) as test_client:
         yield test_client
 
 
-def _klient_z_planem(client: TestClient, settings: Settings) -> str:
-    email = _konto(settings, "pro", email_confirmed_at=utcnow())
-    _kredyty(settings, email, 50)
-    _zaloguj(client, email)
-    return email
+def _klient_z_planem(client: TestClient, settings: Settings) -> uuid.UUID:
+    """Konto klienta z planem Pro (atrapa Home: konto bez wpisu ma plan Pro i saldo)."""
+    konto = uuid.uuid4()
+    zaloguj(client, konto)
+    return konto
 
 
 def _nowa(client: TestClient, incognito_: bool, naglowki: dict[str, str] | None = None) -> str:
@@ -167,9 +164,9 @@ def test_rozmowa_incognito_dziala_ale_nie_ma_jej_na_liscie(client: TestClient, s
     assert [rozmowa["id"] for rozmowa in client.get("/api/conversations").json()] == [zwykla]
 
 
-def test_incognito_przez_bearer(client: TestClient, settings: Settings) -> None:
-    email = _klient_z_planem(client, settings)
-    naglowek = _bearer(_tokeny(client)["access_token"])
+def test_incognito_przez_bearer(client: TestClient, settings: Settings, home: AtrapaHome) -> None:
+    konto = _klient_z_planem(client, settings)
+    naglowek = _bearer(home.token_dostepu(konto))
     client.cookies.clear()
     ukryta = _nowa(client, True, naglowek)
     assert client.get("/api/conversations", headers=naglowek).json() == []
@@ -180,7 +177,7 @@ def test_incognito_przez_bearer(client: TestClient, settings: Settings) -> None:
     assert client.get(f"/api/conversations/{ukryta}", headers=naglowek).json()["incognito"] is True
     assert client.delete(f"/api/conversations/{ukryta}", headers=naglowek).json() == {"ok": True}
     assert _rozmowa(settings, ukryta) is None
-    _zaloguj(client, email)
+    zaloguj(client, konto)
     assert client.get("/api/conversations").json() == []
 
 

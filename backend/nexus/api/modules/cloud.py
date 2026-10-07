@@ -46,7 +46,7 @@ from nexus.chmura_konta import BladKontaChmury, KontoChmury, konto_wedlug_planu
 from nexus.cloud_service import CloudError, CloudService, check_name, clean_path
 from nexus.config import Settings
 from nexus.db import ADMIN_OWNER, Conversation, Database, StoredFile
-from nexus.oidc.usluga import wymagaj_uslugi
+from nexus.home.usluga import wymagaj_uslugi
 from nexus.platnosci.uprawnienia import Limity, komunikat_braku_miejsca, limity_uzytkownika
 from nexus.storage import FileStorage, guess_mime, safe_filename
 
@@ -690,9 +690,9 @@ async def upload_abort(upload_id: str, request: Request) -> dict[str, bool]:
 # --- plik z chmury do rozmowy ---
 
 
-async def _przestrzen_konta(database: Database, owner: uuid.UUID) -> tuple[int, Limity]:
+async def _przestrzen_konta(settings: Settings, owner: uuid.UUID) -> tuple[int, Limity]:
     """Przydział przestrzeni planu konta w bajtach i limity, z których wynika (komunikat)."""
-    limity = await limity_uzytkownika(database, str(owner))
+    limity = await limity_uzytkownika(settings, owner)
     return limity.przestrzen_mb * 1024 * 1024, limity
 
 
@@ -773,7 +773,7 @@ async def to_conversation(payload: ToConversation, request: Request) -> dict[str
             raise HTTPException(status.HTTP_404_NOT_FOUND, "Nie znaleziono rozmowy.")
 
     async def run(cloud: CloudService) -> list[StoredFile]:
-        przydzial, limity = await _przestrzen_konta(database, wlasciciel_konta)
+        przydzial, limity = await _przestrzen_konta(request.app.state.settings, wlasciciel_konta)
         zajete = await zajete_miejsce(database, wlasciciel_konta)
         pobrane: list[StoredFile] = []
         for path in payload.paths:

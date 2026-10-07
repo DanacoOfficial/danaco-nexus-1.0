@@ -8,10 +8,10 @@ from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
+from sesja_pomoc import zaloguj_administratora
 
 from nexus import __version__
 from nexus.api.app import create_app
-from nexus.api.auth import set_admin_credentials
 from nexus.config import Settings
 from nexus.db import Database
 
@@ -48,12 +48,10 @@ def client(settings: Settings) -> Iterator[TestClient]:
 def _device_token(client: TestClient, settings: Settings) -> str:
     async def run() -> None:
         database = Database(settings.database_url)
-        await set_admin_credentials(database, "admin", PASSWORD)
         await database.close()
 
     asyncio.run(run())
-    login = client.post("/api/auth/login", json={"username": "admin", "password": PASSWORD}, headers=HEADERS)
-    assert login.status_code == 200
+    zaloguj_administratora(client)
     created = client.post(
         "/api/urzadzenia", json={"name": "Chrome – biuro", "kind": "rozszerzenie"}, headers=HEADERS
     )

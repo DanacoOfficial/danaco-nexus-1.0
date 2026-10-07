@@ -13,7 +13,8 @@ import uuid
 from pathlib import Path
 
 from fastapi.testclient import TestClient
-from test_api import HEADERS, PASSWORD, client, set_password, settings  # noqa: F401
+from sesja_pomoc import zaloguj_administratora
+from test_api import HEADERS, PASSWORD, client, przygotuj_baze, settings  # noqa: F401
 
 from nexus.config import Settings
 from nexus.db import Conversation, Database, Run
@@ -26,12 +27,7 @@ def sha(tresc: str | bytes) -> str:
 
 
 def zaloguj(klient: TestClient) -> None:
-    assert (
-        klient.post(
-            "/api/auth/login", json={"username": "admin", "password": PASSWORD}, headers=HEADERS
-        ).status_code
-        == 200
-    )
+    zaloguj_administratora(klient)
 
 
 def drugi_klient(klient: TestClient) -> TestClient:
@@ -46,8 +42,8 @@ def drugi_klient(klient: TestClient) -> TestClient:
 
 
 def z_projektem(klient: TestClient, ustawienia: Settings, nazwa: str = PROJEKT) -> Path:  # noqa: F811
-    set_password(ustawienia)
-    zaloguj(klient)
+    przygotuj_baze(ustawienia)
+    zaloguj_administratora(klient)
     assert klient.post("/api/kod/projekty", json={"name": nazwa}, headers=HEADERS).status_code == 201
     return ustawienia.kod_dir / nazwa
 
@@ -197,5 +193,5 @@ def test_cudzy_projekt_jest_jak_nieistniejacy(client: TestClient, settings: Sett
 
 
 def test_zapis_wymaga_logowania(client: TestClient, settings: Settings) -> None:  # noqa: F811
-    set_password(settings)
+    przygotuj_baze(settings)
     assert zapisz(client, "a.txt", "x").status_code == 401

@@ -14,9 +14,9 @@ from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
+from sesja_pomoc import zaloguj_administratora
 
 from nexus.api.app import create_app
-from nexus.api.auth import set_admin_credentials
 from nexus.config import Settings
 from nexus.db import Database
 
@@ -49,15 +49,11 @@ def client(settings: Settings) -> Iterator[TestClient]:
     async def przygotuj() -> None:
         database = Database(settings.database_url)
         await database.create_schema()
-        await set_admin_credentials(database, "admin", HASLO)
         await database.close()
 
     asyncio.run(przygotuj())
     with TestClient(create_app(settings)) as test_client:
-        response = test_client.post(
-            "/api/auth/login", json={"username": "admin", "password": HASLO}, headers=HEADERS
-        )
-        assert response.status_code == 200, response.text
+        zaloguj_administratora(test_client)
         yield test_client
 
 

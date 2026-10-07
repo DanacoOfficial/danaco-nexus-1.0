@@ -137,9 +137,9 @@ import subprocess  # noqa: E402
 from types import SimpleNamespace  # noqa: E402
 
 import httpx  # noqa: E402
-
 from nexus.platnosci.klient import BladStripe, KlientHttpStripe  # noqa: E402
 from nexus.platnosci.konfiguracja import UstawieniaPlatnosci  # noqa: E402
+
 from nexus.tworczy import tlumaczenie  # noqa: E402
 
 #: Fragmenty, które nie mogą trafić do klienta w komunikacie o błędzie.

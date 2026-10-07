@@ -8,7 +8,8 @@ trafia do zlecenia i że konto nie widzi cudzych agentów.
 from __future__ import annotations
 
 from fastapi.testclient import TestClient
-from test_api import HEADERS, PASSWORD, client, set_password, settings  # noqa: F401
+from sesja_pomoc import zaloguj_administratora
+from test_api import HEADERS, PASSWORD, client, przygotuj_baze, settings  # noqa: F401
 from test_izolacja_kont import KLIENT_HASLO, zaloguj, zaloz_konto  # noqa: F401
 
 from nexus.config import Settings
@@ -22,13 +23,11 @@ AGENT = {
 
 
 def zaloguj_admina(klient: TestClient) -> None:
-    assert klient.post(
-        "/api/auth/login", json={"username": "admin", "password": PASSWORD}, headers=HEADERS
-    ).status_code == 200
+    zaloguj_administratora(klient)
 
 
 def test_agent_powstaje_i_jest_na_liscie(client: TestClient, settings: Settings) -> None:  # noqa: F811
-    set_password(settings)
+    przygotuj_baze(settings)
     zaloguj_admina(client)
 
     utworzony = client.post("/api/agenci/wlasni", json=AGENT, headers=HEADERS)
@@ -45,7 +44,7 @@ def test_uruchomienie_dokleja_instrukcje_agenta(
     settings: Settings,  # noqa: F811
 ) -> None:
     """Zlecenie ma nieść rolę agenta, inaczej zapisanie go niczego by nie dawało."""
-    set_password(settings)
+    przygotuj_baze(settings)
     zaloguj_admina(client)
     agent_id = client.post("/api/agenci/wlasni", json=AGENT, headers=HEADERS).json()["id"]
 
@@ -76,7 +75,7 @@ def test_agenci_nie_przeciekaja_miedzy_kontami(
     client: TestClient,  # noqa: F811
     settings: Settings,  # noqa: F811
 ) -> None:
-    set_password(settings)
+    przygotuj_baze(settings)
     zaloz_konto(settings, "obcy@example.com")
     zaloguj_admina(client)
     agent_id = client.post("/api/agenci/wlasni", json=AGENT, headers=HEADERS).json()["id"]
@@ -95,7 +94,7 @@ def test_tryb_kodu_wymaga_istniejacego_projektu(
     client: TestClient,  # noqa: F811
     settings: Settings,  # noqa: F811
 ) -> None:
-    set_password(settings)
+    przygotuj_baze(settings)
     zaloguj_admina(client)
     odmowa = client.post(
         "/api/agenci/wlasni",

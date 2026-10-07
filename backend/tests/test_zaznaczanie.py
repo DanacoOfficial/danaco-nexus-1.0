@@ -13,7 +13,7 @@ import pytest
 from conftest import ToolHarness
 from fastapi.testclient import TestClient
 from PIL import Image
-from test_api import HEADERS, login, set_password
+from test_api import HEADERS, login, przygotuj_baze
 from test_api import settings as settings  # noqa: F401 — fikstura
 
 from nexus import zaznaczenia
@@ -132,7 +132,7 @@ def test_narzedzie_widzi_agent() -> None:
 
 @pytest.fixture
 def client(settings: Settings) -> Iterator[TestClient]:
-    set_password(settings)
+    przygotuj_baze(settings)
     with TestClient(create_app(settings)) as test_client:
         login(test_client)
         yield test_client

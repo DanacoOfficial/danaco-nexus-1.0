@@ -20,10 +20,10 @@ from typing import Any
 import pytest
 import pytest_asyncio
 from fastapi.testclient import TestClient
+from sesja_pomoc import zaloguj_administratora
 from sqlalchemy import select, update
 
 from nexus.api.app import create_app
-from nexus.api.auth import set_admin_credentials
 from nexus.config import Settings
 from nexus.db import ADMIN_OWNER, Database, utcnow
 from nexus.models.korespondencja import (
@@ -932,11 +932,6 @@ async def test_bez_oplaconego_planu_nie_ma_wiadomosci_o_dostepie(baza: Database)
 
 @pytest.fixture
 def client(settings_portalu: Settings) -> Iterator[TestClient]:
-    async def haslo_administratora(baza: Database) -> None:
-        # Logowanie w aplikacji odmawia (503), dopóki instalacja nie ma hasła administratora.
-        await set_admin_credentials(baza, "admin", "Haslo-Administratora-2026")
-
-    w_bazie(settings_portalu, haslo_administratora)
     with TestClient(create_app(settings_portalu)) as test_client:
         yield test_client
 

@@ -7,7 +7,8 @@ from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
-from test_api import HEADERS, PASSWORD, client, set_password, settings  # noqa: F401
+from sesja_pomoc import zaloguj_administratora
+from test_api import HEADERS, PASSWORD, client, przygotuj_baze, settings  # noqa: F401
 
 from nexus.api.modules import kod
 from nexus.config import Settings
@@ -39,10 +40,8 @@ def test_klon_repozytorium_w_piaskownicy(
     monkeypatch.setattr(kod, "znajdz_bwrap", lambda: str(atrapa))
     # Zmienne procesu API, których klon nie może zobaczyć: adres bazy i ścieżki sekretów.
     monkeypatch.setenv("NEXUS_PLATNOSCI_STRIPE_KLUCZ", "sk_test_tajny")
-    set_password(settings)
-    assert client.post(
-        "/api/auth/login", json={"username": "admin", "password": PASSWORD}, headers=HEADERS
-    ).status_code == 200
+    przygotuj_baze(settings)
+    zaloguj_administratora(client)
 
     odpowiedz = client.post(
         "/api/kod/projekty", json={"repo_url": "https://example.com/zespol/biblioteka.git"}, headers=HEADERS

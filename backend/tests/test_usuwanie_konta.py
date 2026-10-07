@@ -9,6 +9,7 @@ from datetime import timedelta
 from pathlib import Path
 
 import pytest
+from nexus.platnosci.model import Subskrypcja
 from sqlalchemy import func, select
 
 from nexus.agent.piaskownica import pamiec_budow
@@ -17,7 +18,6 @@ from nexus.config import Settings
 from nexus.db import ADMIN_OWNER, Conversation, Database, Message, Run, StoredFile, UserSession, utcnow
 from nexus.models.portal import PortalUser
 from nexus.models.research import KnowledgeCollection, KnowledgeNote
-from nexus.platnosci.model import Subskrypcja
 from nexus.storage import FileStorage
 from nexus.usuwanie_konta import UsuniecieNiedozwolone, usun_dane_konta, usun_wygasle_konta_probne
 

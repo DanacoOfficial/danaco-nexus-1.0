@@ -13,7 +13,7 @@ from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
-from test_api import HEADERS, client, login, set_password, settings  # noqa: F401 - fikstury pytest
+from test_api import HEADERS, client, login, przygotuj_baze, settings  # noqa: F401 - fikstury pytest
 
 from nexus.agent import runner
 from nexus.agent.przestrzenie import WorkspaceError, safe_path, valid_project_name
@@ -321,7 +321,7 @@ def test_summarize_events_builds_agent_tree() -> None:
 
 @pytest.fixture
 def logged(client: TestClient, settings: Settings) -> TestClient:  # noqa: F811
-    set_password(settings)
+    przygotuj_baze(settings)
     login(client)
     return client
 

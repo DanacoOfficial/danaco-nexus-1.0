@@ -8,22 +8,21 @@ import re
 import smtplib
 import socket
 from collections.abc import Iterator
-from datetime import timedelta
 from email.utils import parseaddr
 from pathlib import Path
 from typing import Any
 
 import pytest
 from fastapi.testclient import TestClient
-from sqlalchemy import func, select, update
+from sesja_pomoc import zaloguj_administratora
+from sqlalchemy import func, select
 
 from nexus import mail
 from nexus.api.app import create_app
-from nexus.api.auth import set_admin_credentials
 from nexus.config import Settings
-from nexus.db import Database, utcnow
-from nexus.models.portal import PortalContent, PortalEmailConfirmation, PortalSession
-from nexus.portal import kanaly, konta, poczta_portalu, repozytorium, tresc
+from nexus.db import Database
+from nexus.models.portal import PortalContent
+from nexus.portal import kanaly, poczta_portalu, repozytorium, tresc
 from nexus.portal.korespondencja import Wiadomosc
 from nexus.portal.materialy import POMIJANE, BladMaterialu, wczytaj_katalog, zapisz
 from nexus.portal.ustawienia import portal_settings
@@ -99,7 +98,6 @@ def settings(tmp_path: Path) -> Settings:
         chmura_public_url="",
         redis_url="",
         voice_warm_up=False,
-        login_attempts_per_15_min=3,
         qdrant_url="http://127.0.0.1:1",
     )
 
@@ -117,20 +115,10 @@ def nadawca(monkeypatch: pytest.MonkeyPatch) -> NadawcaTestowy:
     return zapis
 
 
-def zaloguj_administratora(client: TestClient, settings: Settings) -> None:
-    async def ustaw() -> None:
-        database = Database(settings.database_url)
-        await database.create_schema()
-        await set_admin_credentials(database, "admin", HASLO_ADMINISTRATORA)
-        await database.close()
-
-    asyncio.run(ustaw())
-    odpowiedz = client.post(
-        "/api/auth/login",
-        json={"username": "admin", "password": HASLO_ADMINISTRATORA},
-        headers=HEADERS,
-    )
-    assert odpowiedz.status_code == 200, odpowiedz.text
+def zaloguj_redaktora(client: TestClient, settings: Settings) -> None:
+    """Panel redakcji wymaga sesji właściciela instalacji."""
+    del settings
+    zaloguj_administratora(client)
 
 
 def utworz_tresc(client: TestClient, **pola: Any) -> dict[str, Any]:
@@ -147,57 +135,6 @@ def opublikuj(client: TestClient, identyfikator: str) -> dict[str, Any]:
         headers=HEADERS,
     )
     assert odpowiedz.status_code == 200, odpowiedz.text
-    return odpowiedz.json()
-
-
-def postarz_sesje(settings: Settings, dni: int) -> None:
-    """Cofa datę ostatniej aktywności sesji klienta – symuluje bezczynność."""
-
-    async def zmien() -> None:
-        database = Database(settings.database_url)
-        async with database.session() as session:
-            await session.execute(
-                update(PortalSession).values(last_seen_at=utcnow() - timedelta(days=dni))
-            )
-        await database.close()
-
-    asyncio.run(zmien())
-
-
-def postarz_potwierdzenia(settings: Settings) -> None:
-    """Cofa termin ważności tokenów potwierdzenia adresu – symuluje przeterminowany odsyłacz."""
-
-    async def zmien() -> None:
-        database = Database(settings.database_url)
-        async with database.session() as session:
-            await session.execute(
-                update(PortalEmailConfirmation).values(expires_at=utcnow() - timedelta(minutes=1))
-            )
-        await database.close()
-
-    asyncio.run(zmien())
-
-
-def liczba_sesji(settings: Settings) -> int:
-    """Liczba rekordów sesji klienta w bazie."""
-
-    async def policz() -> int:
-        database = Database(settings.database_url)
-        async with database.session() as session:
-            wynik = await session.scalar(select(func.count()).select_from(PortalSession))
-        await database.close()
-        return int(wynik or 0)
-
-    return asyncio.run(policz())
-
-
-def zarejestruj(client: TestClient, email: str = "klient@example.com") -> dict[str, Any]:
-    odpowiedz = client.post(
-        "/api/portal/konto/rejestracja",
-        json={"email": email, "password": HASLO_KLIENTA, "name": "Jan Kowalski"},
-        headers=HEADERS,
-    )
-    assert odpowiedz.status_code == 201, odpowiedz.text
     return odpowiedz.json()
 
 
@@ -272,7 +209,7 @@ def test_edycja_wymaga_sesji_administratora(client: TestClient) -> None:
 
 
 def test_edycja_wymaga_naglowka_csrf(client: TestClient, settings: Settings) -> None:
-    zaloguj_administratora(client, settings)
+    zaloguj_redaktora(client, settings)
     bez_naglowka = client.post("/api/portal/admin/tresci", json={"kind": "blog", "title": "Wpis"})
     assert bez_naglowka.status_code == 403
     z_naglowkiem = client.post(
@@ -285,7 +222,7 @@ def test_edycja_wymaga_naglowka_csrf(client: TestClient, settings: Settings) -> 
 
 
 def test_szkic_jest_niewidoczny_publicznie(client: TestClient, settings: Settings) -> None:
-    zaloguj_administratora(client, settings)
+    zaloguj_redaktora(client, settings)
     wpis = utworz_tresc(client)
     assert wpis["status"] == "szkic"
     assert wpis["published_at"] is None
@@ -298,7 +235,7 @@ def test_szkic_jest_niewidoczny_publicznie(client: TestClient, settings: Setting
 
 
 def test_adres_pozycji_jest_unikalny_w_rodzaju(client: TestClient, settings: Settings) -> None:
-    zaloguj_administratora(client, settings)
+    zaloguj_redaktora(client, settings)
     pierwszy = utworz_tresc(client, title="Pierwsze kroki")
     drugi = utworz_tresc(client, title="Pierwsze kroki")
     assert pierwszy["slug"] == "pierwsze-kroki"
@@ -309,7 +246,7 @@ def test_adres_pozycji_jest_unikalny_w_rodzaju(client: TestClient, settings: Set
 
 
 def test_zmiana_tresci_aktualizuje_zajawke_i_metadane(client: TestClient, settings: Settings) -> None:
-    zaloguj_administratora(client, settings)
+    zaloguj_redaktora(client, settings)
     wpis = utworz_tresc(client)
     zmiana = client.patch(
         f"/api/portal/admin/tresci/{wpis['id']}",
@@ -328,7 +265,7 @@ def test_zmiana_tresci_aktualizuje_zajawke_i_metadane(client: TestClient, settin
 
 
 def test_metadane_seo_odrzucaja_obcy_schemat(client: TestClient, settings: Settings) -> None:
-    zaloguj_administratora(client, settings)
+    zaloguj_redaktora(client, settings)
     wpis = utworz_tresc(client)
     odpowiedz = client.patch(
         f"/api/portal/admin/tresci/{wpis['id']}",
@@ -339,7 +276,7 @@ def test_metadane_seo_odrzucaja_obcy_schemat(client: TestClient, settings: Setti
 
 
 def test_nieznany_rodzaj_i_status_sa_odrzucane(client: TestClient, settings: Settings) -> None:
-    zaloguj_administratora(client, settings)
+    zaloguj_redaktora(client, settings)
     assert client.post(
         "/api/portal/admin/tresci", json={"kind": "cennik", "title": "X"}, headers=HEADERS
     ).status_code == 422
@@ -350,7 +287,7 @@ def test_nieznany_rodzaj_i_status_sa_odrzucane(client: TestClient, settings: Set
 
 
 def test_usuniecie_pozycji(client: TestClient, settings: Settings) -> None:
-    zaloguj_administratora(client, settings)
+    zaloguj_redaktora(client, settings)
     wpis = utworz_tresc(client)
     assert client.delete(f"/api/portal/admin/tresci/{wpis['id']}", headers=HEADERS).status_code == 200
     assert client.get(f"/api/portal/admin/tresci/{wpis['id']}").status_code == 404
@@ -361,7 +298,7 @@ def test_usuniecie_pozycji(client: TestClient, settings: Settings) -> None:
 
 
 def test_wyszukiwanie_pelnotekstowe(client: TestClient, settings: Settings) -> None:
-    zaloguj_administratora(client, settings)
+    zaloguj_redaktora(client, settings)
     pierwszy = utworz_tresc(client, title="Pompy ciepła w domu", body="Współczynnik COP i koszty.")
     drugi = utworz_tresc(
         client, kind="wiedza", title="Fotowoltaika", body="Panele i magazyn energii dla domu."
@@ -384,7 +321,7 @@ def test_wyszukiwanie_nie_trafia_w_srodek_wyrazu(client: TestClient, settings: S
     Dopasowanie ``LIKE '%slowo%'`` wchodziło w środek wyrazów, więc dwuliterowe zapytanie
     wyciągało z bazy wszystko — a wynik wyglądał, jakby wyszukiwarka zgadywała.
     """
-    zaloguj_administratora(client, settings)
+    zaloguj_redaktora(client, settings)
     wpis = utworz_tresc(
         client, title="Który moduł wybrać", body="Opis modułu, który podpowiada wybór."
     )
@@ -397,7 +334,7 @@ def test_wyszukiwanie_nie_trafia_w_srodek_wyrazu(client: TestClient, settings: S
 
 
 def test_lista_z_filtrem_znacznika(client: TestClient, settings: Settings) -> None:
-    zaloguj_administratora(client, settings)
+    zaloguj_redaktora(client, settings)
     wpis = utworz_tresc(client, tags=["Energia"])
     opublikuj(client, wpis["id"])
     assert client.get("/api/portal/tresci", params={"tag": "Energia"}).json()["total"] == 1
@@ -417,7 +354,7 @@ def test_robots_zamyka_aplikacje(client: TestClient) -> None:
 
 
 def test_llms_txt_opisuje_produkt_i_strony(client: TestClient, settings: Settings) -> None:
-    zaloguj_administratora(client, settings)
+    zaloguj_redaktora(client, settings)
     wpis = utworz_tresc(client, title="Wpis dla asystentów")
     opublikuj(client, wpis["id"])
     odpowiedz = client.get("/llms.txt")
@@ -429,7 +366,7 @@ def test_llms_txt_opisuje_produkt_i_strony(client: TestClient, settings: Setting
 
 
 def test_mapa_witryny_i_kanal_atom(client: TestClient, settings: Settings) -> None:
-    zaloguj_administratora(client, settings)
+    zaloguj_redaktora(client, settings)
     wpis = utworz_tresc(client, title="Wpis w kanale")
     opublikuj(client, wpis["id"])
     mapa = client.get("/sitemap.xml")
@@ -443,7 +380,7 @@ def test_mapa_witryny_i_kanal_atom(client: TestClient, settings: Settings) -> No
 
 
 def test_mapa_witryny_pomija_pozycje_noindex(client: TestClient, settings: Settings) -> None:
-    zaloguj_administratora(client, settings)
+    zaloguj_redaktora(client, settings)
     wpis = utworz_tresc(client, title="Strona techniczna", seo={"noindex": True})
     opublikuj(client, wpis["id"])
     assert f"/portal/blog/{wpis['slug']}" not in client.get("/sitemap.xml").text
@@ -474,676 +411,7 @@ def test_kanal_escapuje_znaki_xml(settings: Settings) -> None:
 # --- konta klientów -------------------------------------------------------------------------------
 
 
-def test_rejestracja_logowanie_i_profil(client: TestClient) -> None:
-    dane = zarejestruj(client)
-    assert dane["email"] == "klient@example.com"
-    assert client.get("/api/portal/konto/ja").json()["name"] == "Jan Kowalski"
-    zmiana = client.patch(
-        "/api/portal/konto/profil", json={"name": "Jan Nowak", "company": "Danaco"}, headers=HEADERS
-    )
-    assert zmiana.json()["company"] == "Danaco"
-    assert client.post("/api/portal/konto/wylogowanie", headers=HEADERS).status_code == 200
-    assert client.get("/api/portal/konto/ja").status_code == 401
-    zalogowanie = client.post(
-        "/api/portal/konto/logowanie",
-        json={"email": "klient@example.com", "password": HASLO_KLIENTA},
-        headers=HEADERS,
-    )
-    assert zalogowanie.status_code == 200
-    assert zalogowanie.json()["last_login_at"] is not None
-
-
-def test_rejestracja_odrzuca_zajety_adres_i_krotkie_haslo(client: TestClient) -> None:
-    zarejestruj(client)
-    powtorzona = client.post(
-        "/api/portal/konto/rejestracja",
-        json={"email": "klient@example.com", "password": HASLO_KLIENTA},
-        headers=HEADERS,
-    )
-    assert powtorzona.status_code == 422
-    krotkie = client.post(
-        "/api/portal/konto/rejestracja",
-        json={"email": "inny@example.com", "password": "krotkie"},
-        headers=HEADERS,
-    )
-    assert krotkie.status_code == 422
-
-
-def test_rejestracje_mozna_wylaczyc(client: TestClient, monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setenv("NEXUS_PORTAL_REJESTRACJA", "wylaczona")
-    odpowiedz = client.post(
-        "/api/portal/konto/rejestracja",
-        json={"email": "klient@example.com", "password": HASLO_KLIENTA},
-        headers=HEADERS,
-    )
-    assert odpowiedz.status_code == 403
-    assert client.get("/api/portal/stan").json()["registration_open"] is False
-
-
-def test_logowanie_klienta_ma_ograniczone_tempo(
-    client: TestClient, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    monkeypatch.setenv("NEXUS_PORTAL_LOGIN_PROBY_15MIN", "2")
-    zarejestruj(client)
-    zle = {"email": "klient@example.com", "password": "zle-haslo-2026"}
-    assert client.post("/api/portal/konto/logowanie", json=zle, headers=HEADERS).status_code == 401
-    assert client.post("/api/portal/konto/logowanie", json=zle, headers=HEADERS).status_code == 401
-    assert client.post("/api/portal/konto/logowanie", json=zle, headers=HEADERS).status_code == 429
-
-
-def test_naglowek_przekierowania_nie_obchodzi_limitu(
-    client: TestClient, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    """Klient spoza proxy nie zmienia klucza licznika nagłówkiem ``X-Forwarded-For``."""
-    monkeypatch.setenv("NEXUS_PORTAL_LOGIN_PROBY_15MIN", "2")
-    monkeypatch.setenv("NEXUS_PORTAL_RESET_PROBY_15MIN", "2")
-    zarejestruj(client)
-    zle = {"email": "klient@example.com", "password": "zle-haslo-2026"}
-    kody = []
-    for numer in range(4):
-        naglowki = HEADERS | {"X-Forwarded-For": f"203.0.113.{numer}"}
-        kody.append(client.post("/api/portal/konto/logowanie", json=zle, headers=naglowki).status_code)
-    assert kody == [401, 401, 429, 429]
-
-    prosby = []
-    for numer in range(4):
-        naglowki = HEADERS | {"X-Forwarded-For": f"198.51.100.{numer}, 203.0.113.9"}
-        prosby.append(
-            client.post(
-                "/api/portal/konto/odzyskiwanie", json={"email": "klient@example.com"}, headers=naglowki
-            ).status_code
-        )
-    assert prosby == [200, 200, 429, 429]
-
-
-def test_za_proxy_liczy_sie_ostatni_wpis_przekierowania(
-    settings: Settings, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    """Za własnym proxy licznik rozróżnia klientów po adresie dopisanym przez proxy na końcu."""
-    monkeypatch.setenv("NEXUS_PORTAL_LOGIN_PROBY_15MIN", "3")
-    dane = {"email": "nieznany@example.com", "password": "zle-haslo-2026"}
-    with TestClient(create_app(settings), client=("127.0.0.1", 9000)) as lokalny:
-        # Pierwszy wpis podstawia klient, ostatni dopisuje proxy – liczy się ostatni.
-        rozni = [
-            lokalny.post(
-                "/api/portal/konto/logowanie",
-                json=dane,
-                headers=HEADERS | {"X-Forwarded-For": f"203.0.113.7, 198.51.100.{numer}"},
-            ).status_code
-            for numer in range(3)
-        ]
-        assert rozni == [401, 401, 401]
-        ten_sam = [
-            lokalny.post(
-                "/api/portal/konto/logowanie",
-                json=dane,
-                headers=HEADERS | {"X-Forwarded-For": f"203.0.113.{numer}, 198.51.100.9"},
-            ).status_code
-            for numer in range(4)
-        ]
-        assert ten_sam == [401, 401, 401, 429]
-
-
-def test_zmiana_limitu_prob_dziala_bez_restartu(
-    client: TestClient, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    monkeypatch.setenv("NEXUS_PORTAL_LOGIN_PROBY_15MIN", "1")
-    zarejestruj(client)
-    zle = {"email": "klient@example.com", "password": "zle-haslo-2026"}
-    assert client.post("/api/portal/konto/logowanie", json=zle, headers=HEADERS).status_code == 401
-    assert client.post("/api/portal/konto/logowanie", json=zle, headers=HEADERS).status_code == 429
-    monkeypatch.setenv("NEXUS_PORTAL_LOGIN_PROBY_15MIN", "50")
-    assert client.post("/api/portal/konto/logowanie", json=zle, headers=HEADERS).status_code == 401
-
-
-def test_zmiana_hasla_konczy_sesje(client: TestClient) -> None:
-    zarejestruj(client)
-    zla = client.post(
-        "/api/portal/konto/haslo",
-        json={"current_password": "nie-to-haslo", "new_password": "nowe-haslo-portalu"},
-        headers=HEADERS,
-    )
-    assert zla.status_code == 401
-    zmiana = client.post(
-        "/api/portal/konto/haslo",
-        json={
-            "current_password": HASLO_KLIENTA,
-            "new_password": "nowe-haslo-portalu",
-            "wyloguj_wszedzie": True,
-        },
-        headers=HEADERS,
-    )
-    assert zmiana.status_code == 200
-    assert client.get("/api/portal/konto/ja").status_code == 401
-    ponowne = client.post(
-        "/api/portal/konto/logowanie",
-        json={"email": "klient@example.com", "password": "nowe-haslo-portalu"},
-        headers=HEADERS,
-    )
-    assert ponowne.status_code == 200
-
-
-def _ustaw_administratora(settings: Settings) -> None:
-    """Logowanie do aplikacji wymaga konta administratora instalacji — bez niego serwer
-    odpowiada 503, zanim sprawdzi konto klienta. Ustawienie hasła kończy sesje, więc raz na test."""
-
-    async def ustaw() -> None:
-        database = Database(settings.database_url)
-        await set_admin_credentials(database, "admin", HASLO_ADMINISTRATORA)
-        await database.close()
-
-    asyncio.run(ustaw())
-
-
-def _okno_aplikacji(client: TestClient) -> TestClient:
-    """Drugie urządzenie klienta: osobne ciasteczka, ta sama aplikacja."""
-    okno = TestClient(client.app)
-    zalogowanie = okno.post(
-        "/api/auth/login",
-        json={"username": "klient@example.com", "password": HASLO_KLIENTA},
-        headers=HEADERS,
-    )
-    assert zalogowanie.status_code == 200, zalogowanie.text
-    assert okno.get("/api/konto").status_code == 200
-    return okno
-
-
-def test_zmiana_hasla_w_portalu_wylogowuje_okna_aplikacji(client: TestClient, settings: Settings) -> None:
-    """Hasło zmienia się po to, żeby odciąć urządzenie, które je zna — także okno aplikacji."""
-    zarejestruj(client)
-    _ustaw_administratora(settings)
-    telefon = _okno_aplikacji(client)
-
-    zmiana = client.post(
-        "/api/portal/konto/haslo",
-        json={
-            "current_password": HASLO_KLIENTA,
-            "new_password": "nowe-haslo-portalu",
-            "wyloguj_wszedzie": True,
-        },
-        headers=HEADERS,
-    )
-
-    assert zmiana.status_code == 200
-    assert telefon.get("/api/konto").status_code == 401
-
-
-def test_zmiana_hasla_w_aplikacji_zostawia_tylko_biezace_okno(client: TestClient, settings: Settings) -> None:
-    zarejestruj(client)
-    _ustaw_administratora(settings)
-    komputer = _okno_aplikacji(client)
-    telefon = _okno_aplikacji(client)
-
-    zmiana = komputer.post(
-        "/api/konto/haslo",
-        json={
-            "current_password": HASLO_KLIENTA,
-            "new_password": "nowe-haslo-aplikacji",
-            "wyloguj_wszedzie": True,
-        },
-        headers=HEADERS,
-    )
-
-    assert zmiana.status_code == 200, zmiana.text
-    assert komputer.get("/api/konto").status_code == 200
-    assert telefon.get("/api/konto").status_code == 401
-
-
-def _klucz(okno: TestClient, rodzaj: str, dla_innego_urzadzenia: bool = False) -> dict[str, str]:
-    """Klucz urządzenia założony z okna aplikacji; zwraca nagłówek ``Authorization``."""
-    zalozony = okno.post(
-        "/api/urzadzenia",
-        json={"name": rodzaj, "kind": rodzaj, "dla_innego_urzadzenia": dla_innego_urzadzenia},
-        headers=HEADERS,
-    )
-    assert zalozony.status_code == 201, zalozony.text
-    return {"Authorization": f"Bearer {zalozony.json()['token']}"}
-
-
-def test_zmiana_hasla_z_wylogowaniem_cofa_klucze_okien_i_klucze_innych_urzadzen(
-    client: TestClient, settings: Settings
-) -> None:
-    """„Wyloguj mnie ze wszystkich urządzeń” odcina każde urządzenie — także rozszerzenie.
-
-    Klucz okna wskazuje sesję, z której go założono, a klucz rozszerzenia nie ma sesji: oba
-    dają pełny dostęp bez hasła, więc po zmianie hasła z wylogowaniem oba przestają działać.
-    """
-    zarejestruj(client)
-    _ustaw_administratora(settings)
-    telefon = _okno_aplikacji(client)
-    klucz_telefonu = _klucz(telefon, "android")
-    klucz_rozszerzenia = _klucz(telefon, "rozszerzenie", dla_innego_urzadzenia=True)
-    obcy = TestClient(client.app)
-    assert obcy.get("/api/conversations", headers=klucz_telefonu).status_code == 200
-
-    zmiana = client.post(
-        "/api/portal/konto/haslo",
-        json={
-            "current_password": HASLO_KLIENTA,
-            "new_password": "nowe-haslo-portalu",
-            "wyloguj_wszedzie": True,
-        },
-        headers=HEADERS,
-    )
-
-    assert zmiana.status_code == 200
-    assert obcy.get("/api/conversations", headers=klucz_telefonu).status_code == 401
-    assert obcy.get("/api/conversations", headers=klucz_rozszerzenia).status_code == 401
-
-
-def test_zmiana_hasla_bez_wylogowania_zostawia_sesje_i_klucze(client: TestClient, settings: Settings) -> None:
-    """Bez zaznaczenia „Wyloguj mnie ze wszystkich urządzeń” zmienia się tylko hasło."""
-    zarejestruj(client)
-    _ustaw_administratora(settings)
-    telefon = _okno_aplikacji(client)
-    klucz_telefonu = _klucz(telefon, "android")
-    klucz_rozszerzenia = _klucz(telefon, "rozszerzenie", dla_innego_urzadzenia=True)
-    obcy = TestClient(client.app)
-
-    w_portalu = client.post(
-        "/api/portal/konto/haslo",
-        json={"current_password": HASLO_KLIENTA, "new_password": "nowe-haslo-portalu"},
-        headers=HEADERS,
-    )
-    w_aplikacji = telefon.post(
-        "/api/konto/haslo",
-        json={"current_password": "nowe-haslo-portalu", "new_password": "nowe-haslo-aplikacji"},
-        headers=HEADERS,
-    )
-
-    assert w_portalu.status_code == 200 and w_aplikacji.status_code == 200, w_aplikacji.text
-    assert konta.COOKIE_NAME not in w_portalu.headers.get("set-cookie", "")
-    assert client.get("/api/portal/konto/ja").status_code == 200
-    assert telefon.get("/api/konto").status_code == 200
-    assert obcy.get("/api/conversations", headers=klucz_telefonu).status_code == 200
-    assert obcy.get("/api/conversations", headers=klucz_rozszerzenia).status_code == 200
-    ponowne = TestClient(client.app).post(
-        "/api/portal/konto/logowanie",
-        json={"email": "klient@example.com", "password": "nowe-haslo-aplikacji"},
-        headers=HEADERS,
-    )
-    assert ponowne.status_code == 200
-
-
-def test_zmiana_hasla_kluczem_urzadzenia_zostawia_tylko_ten_klucz(
-    client: TestClient, settings: Settings
-) -> None:
-    zarejestruj(client)
-    _ustaw_administratora(settings)
-    okno = _okno_aplikacji(client)
-    klucz_desktopu = _klucz(okno, "desktop", dla_innego_urzadzenia=True)
-    klucz_rozszerzenia = _klucz(okno, "rozszerzenie", dla_innego_urzadzenia=True)
-    urzadzenie = TestClient(client.app)
-
-    zmiana = urzadzenie.post(
-        "/api/konto/haslo",
-        json={
-            "current_password": HASLO_KLIENTA,
-            "new_password": "nowe-haslo-z-desktopu",
-            "wyloguj_wszedzie": True,
-        },
-        headers=klucz_desktopu,
-    )
-
-    assert zmiana.status_code == 200, zmiana.text
-    assert urzadzenie.get("/api/conversations", headers=klucz_desktopu).status_code == 200
-    assert urzadzenie.get("/api/conversations", headers=klucz_rozszerzenia).status_code == 401
-
-
-def test_nowe_haslo_administratora_z_wylogowaniem_cofa_jego_klucze_urzadzen(
-    client: TestClient, settings: Settings
-) -> None:
-    zaloguj_administratora(client, settings)
-    klucz = _klucz(client, "rozszerzenie", dla_innego_urzadzenia=True)
-    obcy = TestClient(client.app)
-
-    async def ustaw(wyloguj_wszedzie: bool) -> None:
-        database = Database(settings.database_url)
-        await set_admin_credentials(
-            database, "admin", HASLO_ADMINISTRATORA, wyloguj_wszedzie=wyloguj_wszedzie
-        )
-        await database.close()
-
-    asyncio.run(ustaw(False))
-    assert obcy.get("/api/conversations", headers=klucz).status_code == 200
-    asyncio.run(ustaw(True))
-    assert obcy.get("/api/conversations", headers=klucz).status_code == 401
-
-
-def test_zmiana_hasla_w_aplikacji_zostawia_klucz_biezacego_okna(
-    client: TestClient, settings: Settings
-) -> None:
-    zarejestruj(client)
-    _ustaw_administratora(settings)
-    komputer = _okno_aplikacji(client)
-    telefon = _okno_aplikacji(client)
-    klucz_komputera = _klucz(komputer, "desktop")
-    klucz_telefonu = _klucz(telefon, "android")
-
-    zmiana = komputer.post(
-        "/api/konto/haslo",
-        json={
-            "current_password": HASLO_KLIENTA,
-            "new_password": "nowe-haslo-aplikacji",
-            "wyloguj_wszedzie": True,
-        },
-        headers=HEADERS,
-    )
-
-    assert zmiana.status_code == 200, zmiana.text
-    obcy = TestClient(client.app)
-    assert obcy.get("/api/conversations", headers=klucz_komputera).status_code == 200
-    assert obcy.get("/api/conversations", headers=klucz_telefonu).status_code == 401
-
-
-def test_odzyskiwanie_wysyla_wiadomosc_dopiero_po_odpowiedzi(
-    client: TestClient, nadawca: NadawcaTestowy, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    """Czas odpowiedzi nie zależy od istnienia konta: połączenie SMTP idzie po odpowiedzi."""
-    zarejestruj(client)
-    client.post("/api/portal/konto/wylogowanie", headers=HEADERS)
-    kolejnosc: list[str] = []
-    zapis_wiadomosci = nadawca.wyslij
-
-    def wyslij(odbiorca: str, wiadomosc_portalu: Wiadomosc) -> None:
-        kolejnosc.append("wiadomość")
-        zapis_wiadomosci(odbiorca, wiadomosc_portalu)
-
-    monkeypatch.setattr(nadawca, "wyslij", wyslij)
-    aplikacja = client.app
-
-    async def z_zapisem_odpowiedzi(scope: Any, receive: Any, send: Any) -> None:
-        async def wyslij_odpowiedz(komunikat: dict[str, Any]) -> None:
-            if komunikat["type"] == "http.response.body" and not komunikat.get("more_body", False):
-                kolejnosc.append("odpowiedź")
-            await send(komunikat)
-
-        await aplikacja(scope, receive, wyslij_odpowiedz)
-
-    prosba = TestClient(z_zapisem_odpowiedzi).post(
-        "/api/portal/konto/odzyskiwanie", json={"email": "klient@example.com"}, headers=HEADERS
-    )
-
-    assert prosba.status_code == 200
-    assert kolejnosc == ["odpowiedź", "wiadomość"]
-
-
-def test_odzyskiwanie_hasla_tokenem(client: TestClient, nadawca: NadawcaTestowy) -> None:
-    zarejestruj(client)
-    client.post("/api/portal/konto/wylogowanie", headers=HEADERS)
-    prosba = client.post(
-        "/api/portal/konto/odzyskiwanie", json={"email": "klient@example.com"}, headers=HEADERS
-    )
-    assert prosba.status_code == 200
-    token = nadawca.ostatni_token
-    ustawienie = client.post(
-        "/api/portal/konto/odzyskiwanie/potwierdz",
-        json={"token": token, "password": "odzyskane-haslo-2026"},
-        headers=HEADERS,
-    )
-    assert ustawienie.status_code == 200
-    # Token jest jednorazowy.
-    assert client.post(
-        "/api/portal/konto/odzyskiwanie/potwierdz",
-        json={"token": token, "password": "inne-haslo-2026"},
-        headers=HEADERS,
-    ).status_code == 422
-    zalogowanie = client.post(
-        "/api/portal/konto/logowanie",
-        json={"email": "klient@example.com", "password": "odzyskane-haslo-2026"},
-        headers=HEADERS,
-    )
-    assert zalogowanie.status_code == 200
-
-
-def test_odzyskiwanie_nie_zdradza_istnienia_konta(client: TestClient, nadawca: NadawcaTestowy) -> None:
-    odpowiedz = client.post(
-        "/api/portal/konto/odzyskiwanie", json={"email": "nieznany@example.com"}, headers=HEADERS
-    )
-    assert odpowiedz.status_code == 200
-    assert nadawca.wiadomosci == []
-
-
-def test_odzyskiwanie_ma_ograniczone_tempo(
-    client: TestClient, nadawca: NadawcaTestowy, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    monkeypatch.setenv("NEXUS_PORTAL_RESET_PROBY_15MIN", "1")
-    dane = {"email": "klient@example.com"}
-    assert client.post("/api/portal/konto/odzyskiwanie", json=dane, headers=HEADERS).status_code == 200
-    assert client.post("/api/portal/konto/odzyskiwanie", json=dane, headers=HEADERS).status_code == 429
-
-
-def test_zmiana_hasla_ma_ograniczone_tempo(client: TestClient, monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setenv("NEXUS_PORTAL_LOGIN_PROBY_15MIN", "2")
-    zarejestruj(client)
-    zle = {"current_password": "nie-to-haslo", "new_password": "nowe-haslo-portalu"}
-    assert client.post("/api/portal/konto/haslo", json=zle, headers=HEADERS).status_code == 401
-    assert client.post("/api/portal/konto/haslo", json=zle, headers=HEADERS).status_code == 401
-    assert client.post("/api/portal/konto/haslo", json=zle, headers=HEADERS).status_code == 429
-
-
-def test_zmiana_hasla_powiadamia_poczta(client: TestClient, nadawca: NadawcaTestowy) -> None:
-    zarejestruj(client)
-    zmiana = client.post(
-        "/api/portal/konto/haslo",
-        json={"current_password": HASLO_KLIENTA, "new_password": "nowe-haslo-portalu"},
-        headers=HEADERS,
-    )
-    assert zmiana.status_code == 200
-    odbiorca, temat, tresc_wiadomosci = nadawca.wiadomosci[-1]
-    assert odbiorca == "klient@example.com"
-    assert "hasło" in temat.lower()
-    assert "https://danaco-nexus.pl/portal/konto" in tresc_wiadomosci
-
-
-def test_zmiana_hasla_kasuje_ciasteczko_sesji(client: TestClient) -> None:
-    zarejestruj(client)
-    assert client.cookies.get(konta.COOKIE_NAME)
-    zmiana = client.post(
-        "/api/portal/konto/haslo",
-        json={
-            "current_password": HASLO_KLIENTA,
-            "new_password": "nowe-haslo-portalu",
-            "wyloguj_wszedzie": True,
-        },
-        headers=HEADERS,
-    )
-    assert zmiana.status_code == 200
-    assert konta.COOKIE_NAME in zmiana.headers.get("set-cookie", "")
-    assert client.cookies.get(konta.COOKIE_NAME) is None
-
-
-def test_nowe_haslo_musi_sie_roznic_od_obecnego(client: TestClient) -> None:
-    zarejestruj(client)
-    odpowiedz = client.post(
-        "/api/portal/konto/haslo",
-        json={"current_password": HASLO_KLIENTA, "new_password": HASLO_KLIENTA},
-        headers=HEADERS,
-    )
-    assert odpowiedz.status_code == 422
-    assert "różnić od obecnego" in odpowiedz.json()["detail"]
-    # Sesja trwa dalej – odrzucona zmiana niczego nie kasuje.
-    assert client.get("/api/portal/konto/ja").status_code == 200
-
-
-def test_haslo_nie_moze_powtarzac_adresu(client: TestClient) -> None:
-    odpowiedz = client.post(
-        "/api/portal/konto/rejestracja",
-        json={"email": "dlugi.adres@example.com", "password": "dlugi.adres@example.com"},
-        headers=HEADERS,
-    )
-    assert odpowiedz.status_code == 422
-    assert "adresu e-mail" in odpowiedz.json()["detail"]
-
-
-def test_komunikaty_bledow_mowia_co_zrobic(client: TestClient) -> None:
-    zarejestruj(client)
-    zajety = client.post(
-        "/api/portal/konto/rejestracja",
-        json={"email": "klient@example.com", "password": HASLO_KLIENTA},
-        headers=HEADERS,
-    )
-    assert "Zaloguj się albo odzyskaj hasło" in zajety.json()["detail"]
-    krotkie = client.post(
-        "/api/portal/konto/rejestracja",
-        json={"email": "inny@example.com", "password": "krotkie"},
-        headers=HEADERS,
-    )
-    assert "co najmniej 12" in krotkie.json()["detail"]
-    client.post("/api/portal/konto/wylogowanie", headers=HEADERS)
-    zle = client.post(
-        "/api/portal/konto/logowanie",
-        json={"email": "klient@example.com", "password": "zle-haslo-2026"},
-        headers=HEADERS,
-    )
-    assert "ustaw nowe hasło" in zle.json()["detail"]
-    assert "Zaloguj się do portalu" in client.get("/api/portal/konto/ja").json()["detail"]
-
-
-def test_sesja_gasnie_po_bezczynnosci(client: TestClient, settings: Settings) -> None:
-    zarejestruj(client)
-    assert client.get("/api/portal/konto/ja").status_code == 200
-    postarz_sesje(settings, konta.BEZCZYNNOSC.days + 1)
-    odpowiedz = client.get("/api/portal/konto/ja")
-    assert odpowiedz.status_code == 401
-    assert "Sesja wygasła" in odpowiedz.json()["detail"]
-    assert liczba_sesji(settings) == 1
-    # Kolejne logowanie sprząta bezczynne sesje – w bazie zostaje wyłącznie sesja świeża.
-    zalogowanie = client.post(
-        "/api/portal/konto/logowanie",
-        json={"email": "klient@example.com", "password": HASLO_KLIENTA},
-        headers=HEADERS,
-    )
-    assert zalogowanie.status_code == 200
-    assert liczba_sesji(settings) == 1
-    assert client.get("/api/portal/konto/ja").status_code == 200
-
-
 # --- usunięcie konta ------------------------------------------------------------------------------
-
-
-def test_usuniecie_konta_wymaga_sesji_i_naglowka(client: TestClient) -> None:
-    dane = {"password": HASLO_KLIENTA, "confirmation": "USUWAM"}
-    assert client.post("/api/portal/konto/usuniecie", json=dane).status_code == 401
-    zarejestruj(client)
-    assert client.post("/api/portal/konto/usuniecie", json=dane).status_code == 403
-
-
-def test_usuniecie_konta_wymaga_hasla_i_slowa_potwierdzenia(client: TestClient) -> None:
-    zarejestruj(client)
-    bez_slowa = client.post(
-        "/api/portal/konto/usuniecie",
-        json={"password": HASLO_KLIENTA, "confirmation": "tak"},
-        headers=HEADERS,
-    )
-    assert bez_slowa.status_code == 422
-    assert "USUWAM" in bez_slowa.json()["detail"]
-    zle_haslo = client.post(
-        "/api/portal/konto/usuniecie",
-        json={"password": "nie-to-haslo", "confirmation": "USUWAM"},
-        headers=HEADERS,
-    )
-    assert zle_haslo.status_code == 401
-    assert client.get("/api/portal/konto/ja").status_code == 200
-
-
-def test_usuniecie_konta_kasuje_dane_i_konczy_sesje(
-    client: TestClient, settings: Settings, nadawca: NadawcaTestowy
-) -> None:
-    zarejestruj(client)
-    usuniecie = client.post(
-        "/api/portal/konto/usuniecie",
-        json={"password": HASLO_KLIENTA, "confirmation": "usuwam"},
-        headers=HEADERS,
-    )
-    assert usuniecie.status_code == 200
-    assert nadawca.wiadomosci[-1][0] == "klient@example.com"
-    assert client.get("/api/portal/konto/ja").status_code == 401
-    assert liczba_sesji(settings) == 0
-    ponowne = client.post(
-        "/api/portal/konto/logowanie",
-        json={"email": "klient@example.com", "password": HASLO_KLIENTA},
-        headers=HEADERS,
-    )
-    assert ponowne.status_code == 401
-    zaloguj_administratora(client, settings)
-    assert client.get("/api/portal/admin/klienci").json() == []
-    # Adres jest znowu wolny – można założyć konto od nowa.
-    assert zarejestruj(client)["email"] == "klient@example.com"
-
-
-def test_nieudane_usuniecie_danych_zostawia_konto_w_calosci(
-    client: TestClient, nadawca: NadawcaTestowy, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    """Błąd w transakcji usuwania nie może zostawić sesji i danych konta, którego już nie ma."""
-    from nexus import usuwanie_konta
-
-    zarejestruj(client)
-
-    async def awaria(*_: object) -> None:
-        raise RuntimeError("zerwane połączenie z bazą")
-
-    monkeypatch.setattr(usuwanie_konta.oidc, "usun_konto", awaria)
-    with pytest.raises(RuntimeError):
-        client.post(
-            "/api/portal/konto/usuniecie",
-            json={"password": HASLO_KLIENTA, "confirmation": "USUWAM"},
-            headers=HEADERS,
-        )
-
-    assert client.get("/api/portal/konto/ja").status_code == 200, "konto zostaje, gdy jego dane zostały"
-    assert client.get("/api/konto").json()["wlasne_konto"] is True
-
-
-def test_usuniecie_konta_najpierw_zatrzymuje_trwajace_zadanie(
-    client: TestClient, settings: Settings, nadawca: NadawcaTestowy, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    """Trwający przebieg dostaje polecenie zatrzymania; dopóki trwa, konto i jego dane zostają (409)."""
-    import uuid
-
-    from nexus import usuwanie_konta
-    from nexus.db import Conversation, Run
-
-    konto = uuid.UUID(zarejestruj(client)["id"])
-    monkeypatch.setattr(usuwanie_konta, "ZATRZYMANIE_PRZED_USUNIECIEM_S", 0.3, raising=False)
-
-    async def trwajace_zadanie() -> uuid.UUID:
-        database = Database(settings.database_url)
-        async with database.session() as session:
-            rozmowa = Conversation(owner_id=konto, title="Raport")
-            session.add(rozmowa)
-            await session.flush()
-            przebieg = Run(conversation_id=rozmowa.id, status="running")
-            session.add(przebieg)
-            await session.flush()
-            identyfikator = przebieg.id
-        await database.close()
-        return identyfikator
-
-    async def stan(identyfikator: uuid.UUID) -> tuple[str, bool] | None:
-        database = Database(settings.database_url)
-        async with database.session() as session:
-            przebieg = await session.get(Run, identyfikator)
-            wynik = (przebieg.status, przebieg.cancel_requested) if przebieg else None
-        await database.close()
-        return wynik
-
-    przebieg = asyncio.run(trwajace_zadanie())
-    usuniecie = client.post(
-        "/api/portal/konto/usuniecie",
-        json={"password": HASLO_KLIENTA, "confirmation": "USUWAM"},
-        headers=HEADERS,
-    )
-
-    assert usuniecie.status_code == 409, usuniecie.text
-    assert asyncio.run(stan(przebieg)) == ("running", True)
-    assert client.get("/api/portal/konto/ja").status_code == 200
-
-
-def test_konto_i_administrator_to_osobne_sesje(client: TestClient, settings: Settings) -> None:
-    zaloguj_administratora(client, settings)
-    assert client.get("/api/portal/konto/ja").status_code == 401
-    assert client.get("/api/portal/stan").json()["admin"] is True
 
 
 # --- formularz kontaktu ---------------------------------------------------------------------------
@@ -1159,7 +427,7 @@ def test_formularz_kontaktu_trafia_do_panelu(client: TestClient, settings: Setti
     assert client.post("/api/portal/kontakt", json=wiadomosc, headers=HEADERS).status_code == 201
     assert client.post("/api/portal/kontakt", json=wiadomosc).status_code == 403
     assert client.get("/api/portal/admin/wiadomosci").status_code == 401
-    zaloguj_administratora(client, settings)
+    zaloguj_redaktora(client, settings)
     skrzynka = client.get("/api/portal/admin/wiadomosci").json()
     assert skrzynka[0]["email"] == "anna@example.com"
 
@@ -1179,10 +447,10 @@ def test_formularz_kontaktu_ma_ograniczone_tempo(
 def test_ustawienia_portalu_maja_bezpieczne_wartosci(
     settings: Settings, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.setenv("NEXUS_PORTAL_RESET_TTL_MINUTES", "9999")
+    monkeypatch.setenv("NEXUS_PORTAL_KONTAKT_PROBY_15MIN", "9999")
     monkeypatch.setenv("NEXUS_PORTAL_MAIL_NADAWCA", "nieznany")
     portal = portal_settings(settings)
-    assert portal.reset_ttl_minutes == 240
+    assert portal.contact_attempts == 100
     assert portal.mail_sender == "dziennik"
     assert portal.base_url == "https://danaco-nexus.pl"
 
@@ -1224,33 +492,6 @@ def test_wyslij_zapisuje_w_dzienniku_gdy_wysylka_zawiedzie(
     assert "Serwer poczty nie odpowiada." in caplog.text
     assert "k***@example.com" in caplog.text and "klient@example.com" not in caplog.text
     assert "token=" not in caplog.text and "abc123" not in caplog.text
-
-
-def test_wysylka_poczty_nie_blokuje_petli_zdarzen(
-    client: TestClient, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    """Nadawca jest synchroniczny (smtplib), więc API musi wołać go w wątku, nie na pętli."""
-
-    class NadawcaSprawdzajacyPetle:
-        def __init__(self) -> None:
-            self.poza_petla = False
-
-        def wyslij(self, odbiorca: str, wiadomosc: Wiadomosc) -> None:
-            try:
-                asyncio.get_running_loop()
-            except RuntimeError:
-                self.poza_petla = True
-
-    sprawdzajacy = NadawcaSprawdzajacyPetle()
-    monkeypatch.setattr(poczta_portalu, "nadawca", lambda *_: sprawdzajacy)
-    zarejestruj(client)
-    zmiana = client.post(
-        "/api/portal/konto/haslo",
-        json={"current_password": HASLO_KLIENTA, "new_password": "nowe-haslo-portalu"},
-        headers=HEADERS,
-    )
-    assert zmiana.status_code == 200
-    assert sprawdzajacy.poza_petla is True
 
 
 # --- poczta systemowa: konto noreply@ na własnym serwerze poczty ------------------------------------
@@ -1444,44 +685,6 @@ def test_stan_portalu_widzi_konto_systemowe_bez_skrzynki_wlasciciela(
     assert client.get("/api/portal/stan").json()["poczta_dziala"] is False
 
 
-def test_blad_smtp_nie_zostawia_tokenow_w_dzienniku(
-    client: TestClient,
-    settings: Settings,
-    monkeypatch: pytest.MonkeyPatch,
-    tmp_path: Path,
-    serwer_smtp: list[dict[str, Any]],
-    caplog: pytest.LogCaptureFixture,
-) -> None:
-    """Przy błędzie SMTP dziennik mówi, komu i dlaczego nie wysłano — bez ``token=`` i ``potwierdzenie=``."""
-    plik = zapisz_konto_systemowe(tmp_path / "poczta-systemowa.json")
-    monkeypatch.setenv("NEXUS_PORTAL_MAIL_NADAWCA", "smtp")
-    monkeypatch.setenv("NEXUS_PORTAL_MAIL_KONTO", KONTO_SYSTEMOWE)
-    monkeypatch.setenv("NEXUS_PORTAL_MAIL_KONTO_PLIK", str(plik))
-    testowy: Any = smtplib.SMTP_SSL
-
-    class SmtpZerwany(testowy):
-        def send_message(self, *_args: Any, **_kwargs: Any) -> None:
-            raise smtplib.SMTPServerDisconnected("Połączenie zerwane")
-
-    monkeypatch.setattr(smtplib, "SMTP_SSL", SmtpZerwany)
-
-    with caplog.at_level("INFO", logger="nexus.portal.poczta"):
-        zarejestruj(client)
-        client.post("/api/portal/konto/wylogowanie", headers=HEADERS)
-        prosba = client.post(
-            "/api/portal/konto/odzyskiwanie", json={"email": "klient@example.com"}, headers=HEADERS
-        )
-
-    assert prosba.status_code == 200
-    assert serwer_smtp == []
-    assert "nie powiodła się" in caplog.text and "Połączenie zerwane" in caplog.text
-    # Nieudana wysyłka nie zostawia wpisu o wiadomości przekazanej serwerowi.
-    assert "przekazana serwerowi" not in caplog.text
-    assert "k***@example.com" in caplog.text and "klient@example.com" not in caplog.text
-    assert "token=" not in caplog.text
-    assert "potwierdzenie=" not in caplog.text
-
-
 def test_diagnostyka_pilnuje_zgodnosci_naglowka_from_z_koperta(
     settings: Settings, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
@@ -1507,134 +710,6 @@ def test_diagnostyka_pilnuje_zgodnosci_naglowka_from_z_koperta(
 
 
 # --- potwierdzenie adresu poczty ------------------------------------------------------------------
-
-
-def test_rejestracja_wysyla_odsylacz_potwierdzenia(
-    client: TestClient, nadawca: NadawcaTestowy
-) -> None:
-    dane = zarejestruj(client)
-    assert dane["email_confirmed"] is False
-    odbiorca, temat, tresc_wiadomosci = nadawca.wiadomosci[0]
-    assert odbiorca == "klient@example.com"
-    assert "potwierdź adres" in temat.lower()
-    assert "https://danaco-nexus.pl/portal/konto?potwierdzenie=" in tresc_wiadomosci
-
-
-def test_potwierdzenie_adresu_dziala_tylko_raz(
-    client: TestClient, nadawca: NadawcaTestowy
-) -> None:
-    zarejestruj(client)
-    token = nadawca.token_potwierdzenia("klient@example.com")
-    pierwsze = client.post("/api/portal/konto/potwierdzenie", json={"token": token}, headers=HEADERS)
-    assert pierwsze.status_code == 200
-    assert client.get("/api/portal/konto/ja").json()["email_confirmed"] is True
-    powtorne = client.post("/api/portal/konto/potwierdzenie", json={"token": token}, headers=HEADERS)
-    assert powtorne.status_code == 422
-    assert "wygasł albo został już użyty" in powtorne.json()["detail"]
-
-
-def test_przeterminowany_odsylacz_potwierdzenia_jest_odrzucany(
-    client: TestClient, settings: Settings, nadawca: NadawcaTestowy
-) -> None:
-    zarejestruj(client)
-    token = nadawca.token_potwierdzenia("klient@example.com")
-    postarz_potwierdzenia(settings)
-    odpowiedz = client.post("/api/portal/konto/potwierdzenie", json={"token": token}, headers=HEADERS)
-    assert odpowiedz.status_code == 422
-    assert client.get("/api/portal/konto/ja").json()["email_confirmed"] is False
-
-
-def test_konto_dziala_bez_skonfigurowanej_wysylki(
-    client: TestClient, caplog: pytest.LogCaptureFixture
-) -> None:
-    """Bez nadawcy SMTP konto działa ze stanem „niepotwierdzony”, a dziennik nie dostaje odsyłacza.
-
-    Tak jest dziś na serwerze bez własnej poczty (nadawca „dziennik”): w dzienniku zostaje
-    odbiorca i temat wiadomości, bez tokenu potwierdzenia.
-    """
-    with caplog.at_level("INFO", logger="nexus.portal.poczta"):
-        dane = zarejestruj(client)
-    assert dane["email_confirmed"] is False
-    assert "k***@example.com" in caplog.text and "klient@example.com" not in caplog.text
-    assert "potwierdź adres" in caplog.text.lower()
-    assert "potwierdzenie=" not in caplog.text
-    assert client.get("/api/portal/konto/ja").status_code == 200
-    zalogowanie = client.post(
-        "/api/portal/konto/logowanie",
-        json={"email": "klient@example.com", "password": HASLO_KLIENTA},
-        headers=HEADERS,
-    )
-    assert zalogowanie.status_code == 200
-    assert zalogowanie.json()["email_confirmed"] is False
-
-
-def test_ponowna_wysylka_potwierdzenia_wymaga_sesji_i_ma_limit(
-    client: TestClient, monkeypatch: pytest.MonkeyPatch, nadawca: NadawcaTestowy
-) -> None:
-    monkeypatch.setenv("NEXUS_PORTAL_RESET_PROBY_15MIN", "2")
-    assert client.post("/api/portal/konto/potwierdzenie/wyslij", headers=HEADERS).status_code == 401
-    zarejestruj(client)
-    assert client.post("/api/portal/konto/potwierdzenie/wyslij").status_code == 403
-    assert client.post("/api/portal/konto/potwierdzenie/wyslij", headers=HEADERS).status_code == 200
-    assert client.post("/api/portal/konto/potwierdzenie/wyslij", headers=HEADERS).status_code == 200
-    assert client.post("/api/portal/konto/potwierdzenie/wyslij", headers=HEADERS).status_code == 429
-    # Nowy odsyłacz unieważnia poprzedni – działa wyłącznie token z ostatniej wiadomości.
-    stary = nadawca.wiadomosci[0][2].split("potwierdzenie=")[1].split()[0]
-    assert client.post(
-        "/api/portal/konto/potwierdzenie", json={"token": stary}, headers=HEADERS
-    ).status_code == 422
-    nowy = nadawca.token_potwierdzenia("klient@example.com")
-    assert client.post(
-        "/api/portal/konto/potwierdzenie", json={"token": nowy}, headers=HEADERS
-    ).status_code == 200
-
-
-def test_usuniecie_konta_kasuje_tokeny_potwierdzenia(
-    client: TestClient, settings: Settings, nadawca: NadawcaTestowy
-) -> None:
-    zarejestruj(client)
-    token = nadawca.token_potwierdzenia("klient@example.com")
-    usuniecie = client.post(
-        "/api/portal/konto/usuniecie",
-        json={"password": HASLO_KLIENTA, "confirmation": "USUWAM"},
-        headers=HEADERS,
-    )
-    assert usuniecie.status_code == 200
-    assert client.post(
-        "/api/portal/konto/potwierdzenie", json={"token": token}, headers=HEADERS
-    ).status_code == 422
-
-
-def test_siec_prywatna_nie_jest_zaufanym_proxy(
-    settings: Settings, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    """Proxy wdrożenia stoi na pętli zwrotnej; maszyna z sieci prywatnej nie rozsypuje licznika."""
-    monkeypatch.setenv("NEXUS_PORTAL_LOGIN_PROBY_15MIN", "2")
-    dane = {"email": "nieznany@example.com", "password": "zle-haslo-2026"}
-    with TestClient(create_app(settings), client=("10.0.0.5", 9000)) as z_sieci:
-        kody = [
-            z_sieci.post(
-                "/api/portal/konto/logowanie",
-                json=dane,
-                headers=HEADERS | {"X-Forwarded-For": f"198.51.100.{numer}"},
-            ).status_code
-            for numer in range(3)
-        ]
-    assert kody == [401, 401, 429]
-
-
-def test_stan_sesji_nie_jest_bledem_dla_goscia(client: TestClient) -> None:
-    """Pytanie „czy ktoś jest zalogowany” to stan, nie zasób chroniony.
-
-    Portal pytał o to przez `/konto/ja`, które gościowi odpowiada 401 — przeglądarka
-    zapisywała wtedy błąd w konsoli na każdej stronie publicznej, choć nic złego się nie
-    działo. Ten punkt odpowiada gościowi zwyczajnie.
-    """
-    odpowiedz = client.get("/api/portal/konto/sesja", headers=HEADERS)
-    assert odpowiedz.status_code == 200, odpowiedz.text
-    assert odpowiedz.json() == {"konto": None}
-    # Zasób chroniony nadal odmawia — to nie jest obejście uwierzytelnienia.
-    assert client.get("/api/portal/konto/ja", headers=HEADERS).status_code == 401
 
 
 KORZEN = Path(__file__).resolve().parents[2]
@@ -1939,41 +1014,6 @@ def test_dwa_pliki_o_tym_samym_adresie_sa_bledem(tmp_path: Path) -> None:
         wczytaj_katalog(katalog, "dokumentacja")
 
 
-def test_diagnostyka_ostrzega_gdy_poczta_portalu_nie_dochodzi(
-    settings: Settings, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    """Rejestracja otwarta plus nadawca „dziennik” = klient czeka na wiadomość, która nie przyjdzie.
-
-    Ekran i tak mówi „wysłaliśmy odsyłacz”, więc po stronie użytkownika nic tego nie zdradza.
-    """
-    from nexus.doctor import check_poczta_portalu
-
-    monkeypatch.setenv("NEXUS_PORTAL_REJESTRACJA", "true")
-    monkeypatch.delenv("NEXUS_PORTAL_MAIL_NADAWCA", raising=False)
-
-    wynik = asyncio.run(check_poczta_portalu(settings))
-
-    assert wynik.ok is False
-    assert "nie dotrą" in wynik.detail
-
-    # Zamknięta rejestracja i pusta baza kont: nikt nie czeka na wiadomość.
-    monkeypatch.setenv("NEXUS_PORTAL_REJESTRACJA", "false")
-    assert asyncio.run(check_poczta_portalu(settings)).ok is True
-
-    # Ale gdy konta już są, odzyskanie hasła dotyczy ich niezależnie od rejestracji.
-    async def zaloz_konto() -> None:
-        database = Database(settings.database_url)
-        await database.create_schema()
-        async with database.session() as session:
-            await konta.utworz_konto(session, email="klient@example.com", haslo=HASLO_KLIENTA, name="Klient")
-        await database.close()
-
-    asyncio.run(zaloz_konto())
-    z_kontami = asyncio.run(check_poczta_portalu(settings))
-    assert z_kontami.ok is False
-    assert "odzyskanie hasła" in z_kontami.detail
-
-
 def test_mapa_modulow_wymienia_wszystkie_moduly_okna() -> None:
     """Artykuł „Co gdzie znajdziesz” ma nadążać za paskiem modułów.
 
@@ -2057,88 +1097,14 @@ def test_znacznik_z_procentem_nie_pasuje_do_wszystkiego() -> None:
     assert _zaslon("cennik") == "cennik"
 
 
-def _znajdz_owner(settings: Settings, email: str) -> Any:
-    from nexus.models.portal import PortalUser
-
-    async def run() -> Any:
-        database = Database(settings.database_url)
-        async with database.session() as session:
-            konto = await session.scalar(select(PortalUser).where(PortalUser.email == email))
-        await database.close()
-        return konto.id if konto else None
-
-    return asyncio.run(run())
 
 
-def test_usuniecie_konta_kasuje_dane_aplikacji_i_konczy_sesje_aplikacji(
-    client: TestClient, settings: Settings, nadawca: NadawcaTestowy
+def test_diagnostyka_poczty_portalu_ostrzega_przy_nadawcy_dziennik(
+    settings: Settings, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Konto portalu jest kontem aplikacji: po usunięciu nie zostaje ani sesja okna, ani rozmowy."""
-    from nexus.db import Conversation
+    """Nadawca „dziennik”: odpowiedzi na zgłoszenia nie wychodzą — ostrzeżenie (konta wysyłają w Home)."""
+    from nexus.doctor import check_poczta_portalu
 
-    zarejestruj(client)
-    owner = _znajdz_owner(settings, "klient@example.com")
-
-    async def haslo_instalacji() -> None:
-        database = Database(settings.database_url)
-        await set_admin_credentials(database, "admin", HASLO_ADMINISTRATORA)
-        await database.close()
-
-    # Okno aplikacji przyjmuje logowanie dopiero na instalacji z ustawionym administratorem.
-    asyncio.run(haslo_instalacji())
-    with TestClient(client.app) as okno:
-        logowanie = okno.post(
-            "/api/auth/login",
-            json={"username": "klient@example.com", "password": HASLO_KLIENTA},
-            headers=HEADERS,
-        )
-        assert logowanie.status_code == 200, logowanie.text
-        assert okno.post("/api/conversations", json={"title": "Moja"}, headers=HEADERS).status_code == 201
-
-        usuniecie = client.post(
-            "/api/portal/konto/usuniecie",
-            json={"password": HASLO_KLIENTA, "confirmation": "USUWAM"},
-            headers=HEADERS,
-        )
-        assert usuniecie.status_code == 200, usuniecie.text
-        # Sesja okna aplikacji ma wygasnąć razem z kontem.
-        assert okno.get("/api/conversations").status_code == 401
-
-    async def rozmowy() -> int:
-        database = Database(settings.database_url)
-        async with database.session() as session:
-            liczba = await session.scalar(
-                select(func.count()).select_from(Conversation).where(Conversation.owner_id == owner)
-            )
-        await database.close()
-        return int(liczba or 0)
-
-    assert asyncio.run(rozmowy()) == 0
-
-
-def test_konta_z_oplacanym_planem_nie_da_sie_usunac(client: TestClient, settings: Settings) -> None:
-    """Subskrypcja w Stripe pobierałaby opłaty za konto, którego już nie ma."""
-    from nexus.platnosci.model import Subskrypcja
-
-    zarejestruj(client)
-    owner = _znajdz_owner(settings, "klient@example.com")
-
-    async def oplacony() -> None:
-        database = Database(settings.database_url)
-        async with database.session() as session:
-            session.add(
-                Subskrypcja(
-                    uzytkownik=str(owner), plan_kod="pro", status="aktywna", stripe_subscription_id="sub_1"
-                )
-            )
-        await database.close()
-
-    asyncio.run(oplacony())
-    odmowa = client.post(
-        "/api/portal/konto/usuniecie",
-        json={"password": HASLO_KLIENTA, "confirmation": "USUWAM"},
-        headers=HEADERS,
-    )
-    assert odmowa.status_code == 409
-    assert "Twój plan" in odmowa.json()["detail"]
-    assert client.get("/api/portal/konto/ja").status_code == 200
+    monkeypatch.delenv("NEXUS_PORTAL_MAIL_NADAWCA", raising=False)
+    wynik = asyncio.run(check_poczta_portalu(settings))
+    assert (wynik.ok, wynik.ostrzezenie) == (True, True) and "dziennika" in wynik.detail

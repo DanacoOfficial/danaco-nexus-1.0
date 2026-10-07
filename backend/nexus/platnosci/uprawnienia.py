@@ -1,8 +1,8 @@
 """Egzekwowanie limitów planu po stronie serwera.
 
-Limity rozstrzyga aktywna subskrypcja użytkownika, nigdy dane przysłane przez klienta.
-Członek opłaconej grupy bierze je z subskrypcji założyciela (``limity_uzytkownika``).
-Egzekwowane są dziś: przydział kredytów (``nexus/platnosci/kredyty.py``), liczba zadań
+Limity planu podaje Nexus Home (``/api/dostep/konta/{id}/rozliczenie``), nigdy dane przysłane przez
+klienta; członek opłaconej grupy dostaje je z planu Grupa założyciela. Nexus egzekwuje: przydział
+kredytów (``nexus/platnosci/kredyty.py``), liczbę zadań
 naraz (``nexus/api/conversations.py``), przestrzeń konta (``nexus/api/files.py``) i — przy
 włączonej bramce ``NEXUS_STRONY_LIMITY`` — liczba opublikowanych stron
 (``nexus/platnosci/publikacja.py``).
@@ -17,13 +17,12 @@ from __future__ import annotations
 import uuid
 from dataclasses import dataclass
 
-from nexus.config import get_settings
-from nexus.db import ADMIN_OWNER, Database
-from nexus.platnosci.grupy import subskrypcja_grupy
-from nexus.platnosci.model import STATUS_PROBNA, STATUSY_UPRAWNIAJACE, Subskrypcja
-from nexus.platnosci.plany import KATALOG, PLAN_DOMYSLNY, limity_pozycji, pozycja_katalogu
+from nexus.config import Settings, get_settings
+from nexus.home import rozliczenie
 from nexus.platnosci.pulapy import KLUCZ_DOMYSLNY, KLUCZ_PROBNY, odczytaj_pulapy
-from nexus.platnosci.uslugi import subskrypcja_uzytkownika
+
+#: Plan, od którego rada „przejdź na wyższy plan” traci sens (więcej miejsca dają tylko plany wyższe).
+PLAN_PODSTAWOWY = "osobisty"
 
 # Nazwa limitu → dopełniacz używany w komunikacie dla użytkownika.
 OPISY = {
@@ -115,16 +114,25 @@ def opis_rozmiaru(bajty: int) -> str:
     return f"{liczba.replace('.', ',')} {jednostki[stopien]}"
 
 
-def jest_plan_z_wieksza_przestrzenia(przestrzen_mb: int) -> bool:
-    """Czy któryś plan z cennika daje więcej miejsca niż ``przestrzen_mb``."""
-    return any(pozycja.przestrzen_mb > przestrzen_mb for pozycja in KATALOG)
+def jest_plan_z_wieksza_przestrzenia(limity: Limity) -> bool:
+    """Czy wyższy plan daje więcej miejsca: okres próbny i plan podstawowy mają najmniejszą przestrzeń."""
+    return limity.probny or limity.plan == PLAN_PODSTAWOWY
+
+
+#: Plany, ponad którymi nie ma wyższego planu z większą liczbą zadań naraz.
+PLANY_NAJWYZSZE = frozenset({"zespol", "bez_limitu"})
+
+
+def jest_plan_z_wiekszym_limitem_zadan(limity: Limity) -> bool:
+    """Czy rada „przejdź na wyższy plan” ma sens przy limicie zadań naraz."""
+    return limity.probny or limity.plan not in PLANY_NAJWYZSZE
 
 
 def komunikat_braku_miejsca(limity: Limity, zajete: int, nazwa: str = "") -> str:
     """Powód odmowy przyjęcia pliku, który nie mieści się w przestrzeni konta.
 
     Wspólny dla wysyłki (``nexus/api/files.py``) i importu z chmury
-    (``nexus/api/modules/cloud.py``). Rada o wyższym planie pada tylko wtedy, gdy któryś
+    (``nexus/api/modules/cloud.py``). Rada o wyższym planie pada tylko wtedy, gdy wyższy
     plan daje więcej miejsca: Pro i Grupa mają po 2 GB na osobę.
     """
     opis = opis_przestrzeni(limity.przestrzen_mb)
@@ -137,7 +145,7 @@ def komunikat_braku_miejsca(limity: Limity, zajete: int, nazwa: str = "") -> str
             f"{plik} nie mieści się w przestrzeni konta ({opis}): "
             f"wolnego miejsca zostało {opis_rozmiaru(wolne)}."
         )
-    if jest_plan_z_wieksza_przestrzenia(limity.przestrzen_mb):
+    if jest_plan_z_wieksza_przestrzenia(limity):
         return f"{powod} Usuń niepotrzebne pliki albo przejdź na wyższy plan."
     return f"{powod} Usuń niepotrzebne pliki."
 
@@ -156,67 +164,47 @@ def limit_stron(kod: str, probny: bool) -> int:
     return limity.get(kod, limity.get(KLUCZ_DOMYSLNY, 0))
 
 
-def limity_planu(kod: str, status: str) -> Limity:
-    """Limity dla kodu planu; nieznany plan i brak opłaty dają plan domyślny.
+#: Limity przestrzeni administratora bez konta Home (``NEXUS_ADMIN_SUB`` pusty).
+NIEOGRANICZONE = 1_000_000
 
-    Okres próbny (``status`` = ``probna``) nie jest osobnym planem: to ten sam plan
-    z węższym zakresem. Poczta i wersje plików są wtedy wyłączone, a przestrzeń
-    zmniejszona — darmowa skrzynka zakładana samoobsługowo jest dokładnie tym, co
-    spamerzy biorą masowo, a blokada domeny dotyka wszystkich użytkowników naraz.
-    """
-    uprawniony = status in STATUSY_UPRAWNIAJACE
-    pozycja = pozycja_katalogu(kod) if uprawniony else None
-    if pozycja is None:
-        pozycja = pozycja_katalogu(PLAN_DOMYSLNY)
-    assert pozycja is not None  # katalog zawsze zawiera plan domyślny
-    wartosci = limity_pozycji(pozycja)
-    # Konto bez opłaconego planu ma ten sam wąski zakres co okres próbny. Żaden plan nie
-    # jest już bezpłatny, więc rezygnacja albo brak zakupu nie może zostawiać pełnego
-    # miejsca ani skrzynki pocztowej.
-    probny = not uprawniony or (status == STATUS_PROBNA and pozycja.okres_probny_dni > 0)
+
+def _z_rozliczenia(settings: Settings, stan: rozliczenie.Rozliczenie | None) -> Limity:
+    if stan is None:
+        return Limity(
+            plan="bez_limitu",
+            nazwa_planu="Bez limitu",
+            status="aktywna",
+            zadania_rownolegle=NIEOGRANICZONE,
+            plik_mb=settings.upload_limit_mb,
+            automatyzacje=NIEOGRANICZONE,
+            konta=NIEOGRANICZONE,
+            przestrzen_mb=NIEOGRANICZONE,
+            skrzynki=NIEOGRANICZONE,
+            wersjonowanie=True,
+            synchronizacja=True,
+            strony=STRONY_BEZ_LIMITU,
+        )
+    wartosci = stan.limity
     return Limity(
-        plan=pozycja.kod,
-        nazwa_planu=pozycja.nazwa,
-        status=status,
+        plan=stan.plan,
+        nazwa_planu=stan.nazwa_planu,
+        status=stan.status,
         zadania_rownolegle=int(wartosci.get("zadania_rownolegle", 1)),
-        plik_mb=int(wartosci.get("plik_mb", 0)),
-        automatyzacje=0 if probny else int(wartosci.get("automatyzacje", 0)),
+        plik_mb=settings.upload_limit_mb,
+        automatyzacje=int(wartosci.get("automatyzacje", 0)),
         konta=int(wartosci.get("konta", 1)),
-        przestrzen_mb=(pozycja.probny_przestrzen_mb if probny else pozycja.przestrzen_mb),
-        skrzynki=0 if probny else pozycja.skrzynki_poczty,
-        wersjonowanie=pozycja.wersjonowanie and not probny,
-        synchronizacja=pozycja.synchronizacja and not probny,
-        probny=probny,
-        strony=limit_stron(pozycja.kod, probny),
+        przestrzen_mb=int(wartosci.get("przestrzen_mb", 0)),
+        skrzynki=int(wartosci.get("skrzynki", 0)),
+        wersjonowanie=bool(wartosci.get("wersjonowanie", 0)),
+        synchronizacja=bool(wartosci.get("synchronizacja", 0)),
+        probny=stan.probny,
+        strony=limit_stron(stan.plan, stan.probny or stan.konto_probne),
     )
 
 
-def limity_subskrypcji(subskrypcja: Subskrypcja | None) -> Limity:
-    """Limity wynikające z rekordu subskrypcji (brak rekordu = plan domyślny)."""
-    if subskrypcja is None:
-        return limity_planu(PLAN_DOMYSLNY, "brak")
-    return limity_planu(subskrypcja.plan_kod, subskrypcja.status)
-
-
-async def limity_uzytkownika(database: Database, uzytkownik: str = "") -> Limity:
-    """Limity wskazanego konta; bez wskazania — konta administratora instalacji.
-
-    Kluczem subskrypcji jest identyfikator konta (``UserSession.owner_id``), a nie login:
-    limity, kredyty i rozmowy mają się rozstrzygać po tym samym koncie.
-
-    Członek opłaconej grupy ma limity planu Grupa z subskrypcji założyciela
-    (``grupy.subskrypcja_grupy``) — tak jak założyciel, choć sam planu nie kupował.
-    """
-    nazwa = uzytkownik or str(ADMIN_OWNER)
-    try:
-        konto: uuid.UUID | None = uuid.UUID(nazwa)
-    except ValueError:
-        # Login zamiast identyfikatora konta (administrator instalacji) — poza grupami.
-        konto = None
-    grupowa = await subskrypcja_grupy(database, konto) if konto is not None else None
-    if grupowa is not None:
-        return limity_subskrypcji(grupowa)
-    return limity_subskrypcji(await subskrypcja_uzytkownika(database, nazwa))
+async def limity_uzytkownika(settings: Settings, owner: uuid.UUID) -> Limity:
+    """Limity konta przestrzeni ``owner`` według planu w Nexus Home."""
+    return _z_rozliczenia(settings, await rozliczenie.pobierz(settings, owner))
 
 
 def sprawdz(limity: Limity, rodzaj: str, wartosc: int) -> None:
@@ -226,8 +214,8 @@ def sprawdz(limity: Limity, rodzaj: str, wartosc: int) -> None:
         raise LimitPrzekroczony(rodzaj, limit, wartosc, limity.nazwa_planu)
 
 
-async def sprawdz_limit(database: Database, rodzaj: str, wartosc: int, uzytkownik: str = "") -> Limity:
+async def sprawdz_limit(settings: Settings, owner: uuid.UUID, rodzaj: str, wartosc: int) -> Limity:
     """Sprawdza limit planu przed wykonaniem działania i zwraca obowiązujące limity."""
-    limity = await limity_uzytkownika(database, uzytkownik)
+    limity = await limity_uzytkownika(settings, owner)
     sprawdz(limity, rodzaj, wartosc)
     return limity

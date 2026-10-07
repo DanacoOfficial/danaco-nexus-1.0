@@ -383,7 +383,7 @@ async def konto_wedlug_planu(
     if owner == ADMIN_OWNER:
         return None
     istniejace = konto_chmury(settings, owner)
-    limity = await limity_uzytkownika(database, str(owner))
+    limity = await limity_uzytkownika(settings, owner)
     if istniejace is not None:
         # Limit przestrzeni idzie za planem: po zmianie planu Nextcloud dostaje nowy limit
         # przy najbliższym wejściu, także po obniżeniu planu (konto i pliki zostają).
@@ -402,25 +402,3 @@ async def konto_wedlug_planu(
     if not limity.synchronizacja:
         return None
     return await zapewnij_konto(settings, owner, limity.przestrzen_mb, transport)
-
-
-async def uzgodnij_limit_po_zmianie_planu(settings: Settings, database: Any, owner: uuid.UUID) -> None:
-    """Po zdarzeniu subskrypcji: konto z własnym Nextcloudem dostaje limit nowego planu od razu.
-
-    Bez tego klient, który synchronizuje wyłącznie aplikacją Nextcloud na komputerze, zostawał
-    ze starym limitem do czasu wejścia do Nexusa. Konto bez własnego Nextclouda — bez zmian.
-    Subskrypcja założyciela grupy wyznacza też limity członków, więc uzgadniamy i ich konta.
-    """
-    from nexus.platnosci.grupy import czlonkowie, grupa_uzytkownika
-
-    konta = [owner]
-    grupa = await grupa_uzytkownika(database, owner)
-    if grupa is not None and grupa.zalozyciel_id == owner:
-        konta += [c.uzytkownik_id for c in await czlonkowie(database, grupa.id) if c.uzytkownik_id != owner]
-    for konto in konta:
-        # Błąd jednego konta (occ, baza) nie może zostawić pozostałych członków ze starym limitem.
-        try:
-            if konto != ADMIN_OWNER and konto_chmury(settings, konto) is not None:
-                await konto_wedlug_planu(settings, database, konto)
-        except Exception:  # noqa: BLE001
-            logger.warning("Nie udało się uzgodnić limitu chmury konta %s", konto, exc_info=True)

@@ -22,8 +22,11 @@ import pytest
 from biuro_pomoc import HEADERS as HEADERS_BIURO
 from biuro_pomoc import api, biuro_settings  # noqa: F401
 from fastapi.testclient import TestClient
+from nexus.platnosci.klient import BladStripe
+from nexus.platnosci.plany import PLAN_DOMYSLNY
+from nexus.platnosci.uslugi import zsynchronizuj_po_powrocie
 from sqlalchemy import select
-from test_api import HEADERS, PASSWORD, client, set_password, settings  # noqa: F401
+from test_api import HEADERS, PASSWORD, client, przygotuj_baze, settings  # noqa: F401
 from test_biuro_cloud import FakeNextcloud
 from test_izolacja_kont import KLIENT_HASLO, zaloguj, zaloz_konto, zapelnij_przestrzen  # noqa: F401
 
@@ -43,10 +46,7 @@ from nexus.demo.przebieg import (
 )
 from nexus.demo.scenariusze import Krok, Scenariusz
 from nexus.demo.sesje import BladPiaskownicy, Piaskownica
-from nexus.platnosci.klient import BladStripe
-from nexus.platnosci.plany import PLAN_DOMYSLNY
 from nexus.platnosci.uprawnienia import limity_planu, opis_przestrzeni
-from nexus.platnosci.uslugi import zsynchronizuj_po_powrocie
 from nexus.pulpit import MEMORY_BROKER, online_computers
 from nexus.tools import pc as narzedzia_pc
 from nexus.tools.base import ToolContext, ToolError
@@ -69,7 +69,7 @@ def test_panel_portalu_zamkniety_dla_konta_klienta(
     sciezka: str,
 ) -> None:
     """Konto klienta loguje się do aplikacji, ale nie do panelu redakcyjnego portalu."""
-    set_password(settings)
+    przygotuj_baze(settings)
     zaloz_konto(settings, KLIENT_POCZTA)
     zaloguj(client, KLIENT_POCZTA, KLIENT_HASLO)
     assert client.get(sciezka).status_code == 403, "konto klienta widziało dane wszystkich klientów"
@@ -80,7 +80,7 @@ def test_panel_portalu_otwarty_dla_administratora(
     settings: Settings,  # noqa: F811
 ) -> None:
     """Ta sama ścieżka działa dla właściciela instalacji — poprawka niczego mu nie odbiera."""
-    set_password(settings)
+    przygotuj_baze(settings)
     zaloguj(client, "admin", PASSWORD)
     assert client.get("/api/portal/admin/klienci").status_code == 200
 
@@ -90,7 +90,7 @@ def test_konto_probne_nie_redaguje_portalu(
     settings: Settings,  # noqa: F811
 ) -> None:
     """Gość bez rejestracji dostaje sesję aplikacji — i nadal żadnego wpływu na portal."""
-    set_password(settings)
+    przygotuj_baze(settings)
     assert client.post("/api/auth/gosc", headers=HEADERS).status_code == 200
     nowa = client.post(
         "/api/portal/admin/tresci",
@@ -109,7 +109,7 @@ def test_naglowek_przekazania_nie_omija_limitu_kont_probnych(
     settings: Settings,  # noqa: F811
 ) -> None:
     """Zmienny ``X-Forwarded-For`` nie rozdziela limitu kont próbnych na wiele adresów."""
-    set_password(settings)
+    przygotuj_baze(settings)
     for numer in range(settings.goscie_na_adres):
         naglowki = {**HEADERS, "X-Forwarded-For": PODSZYCIE % numer}
         assert client.post("/api/auth/gosc", headers=naglowki).status_code == 200
@@ -122,7 +122,7 @@ def test_naglowek_przekazania_nie_omija_licznika_logowan(
     settings: Settings,  # noqa: F811
 ) -> None:
     """Zmienny ``X-Forwarded-For`` nie zeruje licznika nieudanych logowań."""
-    set_password(settings)
+    przygotuj_baze(settings)
     for numer in range(settings.login_attempts_per_15_min):
         naglowki = {**HEADERS, "X-Forwarded-For": PODSZYCIE % numer}
         odpowiedz = client.post(
@@ -240,7 +240,7 @@ def test_webhook_odrzuca_zbyt_duza_tresc(
     settings: Settings,  # noqa: F811
 ) -> None:
     """Nieuwierzytelnione żądanie nie wprowadza do pamięci procesu dowolnej ilości danych."""
-    set_password(settings)
+    przygotuj_baze(settings)
     odpowiedz = client.post(
         "/api/platnosci/webhook",
         content=b"x" * (2 * 1024 * 1024),
@@ -329,7 +329,7 @@ def test_sso_nie_wpuszcza_konta_probnego_do_chmury(
     settings: Settings,  # noqa: F811
 ) -> None:
     """Sesja konta próbnego nie wydaje nagłówka, którym Caddy loguje konto w Nextcloud."""
-    set_password(settings)
+    przygotuj_baze(settings)
     assert client.post("/api/auth/gosc", headers=HEADERS).status_code == 200
     odpowiedz = client.get("/api/auth/sso")
     assert odpowiedz.status_code == 204
@@ -341,7 +341,7 @@ def test_sso_nie_wpuszcza_konta_klienta_do_chmury(
     settings: Settings,  # noqa: F811
 ) -> None:
     """Konto klienta portalu loguje się do aplikacji, ale nie do chmury osobistej właściciela."""
-    set_password(settings)
+    przygotuj_baze(settings)
     zaloz_konto(settings, KLIENT_POCZTA)
     zaloguj(client, KLIENT_POCZTA, KLIENT_HASLO)
     odpowiedz = client.get("/api/auth/sso")
@@ -354,7 +354,7 @@ def test_sso_wpuszcza_wlasciciela_instalacji(
     settings: Settings,  # noqa: F811
 ) -> None:
     """Ta sama ścieżka nadal loguje właściciela instalacji — poprawka niczego mu nie odbiera."""
-    set_password(settings)
+    przygotuj_baze(settings)
     zaloguj(client, "admin", PASSWORD)
     odpowiedz = client.get("/api/auth/sso")
     assert odpowiedz.headers[SSO_USER_HEADER] == settings.chmura_user
@@ -369,7 +369,7 @@ def test_konto_probne_nie_widzi_komputera_wlasciciela(
 ) -> None:
     """Wykaz komputerów pokazuje maszyny konta, nie wszystkie podłączone do instalacji."""
     MEMORY_BROKER._online.clear()
-    set_password(settings)
+    przygotuj_baze(settings)
     zaloguj(client, "admin", PASSWORD)
     klucz = client.post("/api/urzadzenia", json={"name": "Laptop", "kind": "desktop"}, headers=HEADERS)
     assert klucz.status_code == 201, klucz.text
@@ -521,7 +521,7 @@ def test_svg_z_parametrem_nie_wyswietla_sie_w_przegladarce(
     settings: Settings,  # noqa: F811
 ) -> None:
     """Parametr przy typie nośnika nie omija zakazu wyświetlania dokumentów SVG."""
-    set_password(settings)
+    przygotuj_baze(settings)
     zaloguj(client, "admin", PASSWORD)
     wgrany = client.post(
         "/api/files",
@@ -549,7 +549,7 @@ def _projekt_wlasciciela(
     klient: TestClient, ustawienia: Settings, nazwa: str = "projekt-wlasciciela"
 ) -> None:
     """Właściciel instalacji zakłada projekt modułu Kod."""
-    set_password(ustawienia)
+    przygotuj_baze(ustawienia)
     zaloguj(klient, "admin", PASSWORD)
     utworzony = klient.post("/api/kod/projekty", json={"name": nazwa}, headers=HEADERS)
     assert utworzony.status_code == 201, utworzony.text
@@ -613,7 +613,7 @@ def test_konto_probne_nie_kasuje_strony_wlasciciela(
     settings: Settings,  # noqa: F811
 ) -> None:
     """Gość widział wszystkie strony instalacji i mógł skasować witrynę właściciela."""
-    set_password(settings)
+    przygotuj_baze(settings)
     zaloguj(client, "admin", PASSWORD)
     strona = client.post("/api/strony", json={"title": "Strona właściciela"}, headers=HEADERS)
     assert strona.status_code == 201, strona.text
@@ -640,7 +640,7 @@ def test_wykazy_zadan_nie_pokazuja_cudzych_rozmow(
     settings: Settings,  # noqa: F811
 ) -> None:
     """Gość czytał tytuły rozmów, opisy podagentów i błędy zadań całej instalacji."""
-    set_password(settings)
+    przygotuj_baze(settings)
     zaloguj(client, "admin", PASSWORD)
     rozmowa = client.post("/api/conversations", json={}, headers=HEADERS).json()
     wyslane = client.post(
