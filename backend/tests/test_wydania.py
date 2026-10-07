@@ -544,7 +544,8 @@ def test_promocja_origin_main_indeksy_dym_i_cofniecie(repo: Path, tmp_path: Path
     Wersje bez pliku haków (zbudowane przed wspólnymi skryptami) dostają haki z origin/main.
     """
     aplikacja = _aplikacja(tmp_path, [])
-    env = _srodowisko_git(tmp_path, aplikacja)
+    # E2E platformy wymaga żywych przedsionków i sudo — tu atrapa, żeby sprawdzać samą promocję.
+    env = {**_srodowisko_git(tmp_path, aplikacja), "WYDANIA_E2E": "true"}
     origin_main = _repozytorium_z_origin(repo, tmp_path, env)
     praca = _git(repo, env, "rev-parse", "HEAD")
     wersje = aplikacja / "wersje"

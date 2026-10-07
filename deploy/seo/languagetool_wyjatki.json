@@ -369,6 +369,26 @@
   {
    "slowo": "jpg",
    "powod": "Nazwa pliku pokazana w atrapie okna aplikacji na stronie produktu."
+  },
+  {
+   "slowo": "nexus_home",
+   "powod": "Nazwa ciasteczka, wpisu pamięci przeglądarki albo ustawienia serwera w tabeli cookies (identyfikator pokazywany dosłownie)."
+  },
+  {
+   "slowo": "nexus_logowanie_home",
+   "powod": "Nazwa ciasteczka, wpisu pamięci przeglądarki albo ustawienia serwera w tabeli cookies (identyfikator pokazywany dosłownie)."
+  },
+  {
+   "slowo": "NEXUS_HOME_COOKIE_DOMAIN",
+   "powod": "Nazwa ciasteczka, wpisu pamięci przeglądarki albo ustawienia serwera w tabeli cookies (identyfikator pokazywany dosłownie)."
+  },
+  {
+   "slowo": "NEXUS_HOME_COOKIE_SECURE",
+   "powod": "Nazwa ciasteczka, wpisu pamięci przeglądarki albo ustawienia serwera w tabeli cookies (identyfikator pokazywany dosłownie)."
+  },
+  {
+   "slowo": "auth",
+   "powod": "Człon nazwy domeny albo ścieżki wymienionej w polityce prywatności i cookies (pokazywany dosłownie)."
   }
  ],
  "trafienia_poprawne": [
@@ -524,6 +544,18 @@
    "fragment": "kasowane",
    "kontekst": "kasowane z serwera",
    "powod": "Komórka tabeli w polityce prywatności zaczyna się małą literą."
+  },
+  {
+   "regula": "PREP_CASUS",
+   "fragment": "Nexus",
+   "kontekst": "Nexus Home",
+   "powod": "Nazwa usługi kont „Nexus Home” po przyimku („w Nexus Home”, „do Nexus Home”, „przez Nexus Home”) – nazwa własna, nie odmienia się."
+  },
+  {
+   "regula": "UPPERCASE_SENTENCE_START",
+   "fragment": "zapytanie",
+   "kontekst": "zapytanie wyszukiwania i adres strony",
+   "powod": "Komórka tabeli odbiorców w polityce prywatności zaczyna się małą literą; przy podziale długiej strony na części trafia na początek części."
   }
  ],
  "zawsze_bledy_kontekst": []
