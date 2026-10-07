@@ -77,6 +77,20 @@ class Settings(BaseSettings):
 
     # Skróty SHA-256 (hex) kluczy, którymi serwery aplikacji pytają o dostęp kont: {"nexus": "<skrót>"}.
     klucze_aplikacji: dict[str, str] = Field(default_factory=dict)
+    # Adresy aplikacji na własnych hostach (klient OIDC witryny Nexusa): {"nexus": "https://nexus.example"}.
+    adresy_aplikacji: dict[str, str] = Field(default_factory=dict)
+
+    @field_validator("adresy_aplikacji")
+    @classmethod
+    def _adresy_aplikacji(cls, wartosc: dict[str, str]) -> dict[str, str]:
+        wynik: dict[str, str] = {}
+        for aplikacja, adres in wartosc.items():
+            if aplikacja not in APLIKACJE:
+                raise ValueError(f"NEXUS_HOME_ADRESY_APLIKACJI: nieznana aplikacja {aplikacja!r}")
+            if not re.fullmatch(r"https://[a-z0-9.-]+(:\d+)?|http://(127\.0\.0\.1|localhost)(:\d+)?", adres):
+                raise ValueError(f"NEXUS_HOME_ADRESY_APLIKACJI: {aplikacja!r} — adres https bez ścieżki")
+            wynik[aplikacja] = adres
+        return wynik
 
     # Serwer Sync Nexus One, któremu Home zgłasza usunięcia kont (``nexus_home.sync_usuwanie``);
     # pusty adres albo brak pliku sekretu wyłącza wysyłkę, a usunięcia czekają w kolejce.

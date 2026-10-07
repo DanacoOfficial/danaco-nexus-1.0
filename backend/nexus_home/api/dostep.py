@@ -1,4 +1,8 @@
-"""Punkty dla aplikacji: ``/api/dostep/ja`` (token konta) i ``/api/dostep/konta/{id}`` (klucz aplikacji)."""
+"""Punkty dla aplikacji: ``/api/dostep/ja`` (token konta) i ``/api/dostep/konta/…`` (klucz aplikacji).
+
+Kluczem aplikacji serwer pyta o konto znane z ``sub``, rozlicza pracę (kredyty konta rozliczeniowego)
+i zakłada konta próbne. Odpowiedzi nie trafiają do pamięci pośredników (``Cache-Control: no-store``).
+"""
 
 from __future__ import annotations
 
@@ -6,14 +10,16 @@ import uuid
 from typing import Any
 
 from fastapi import APIRouter, HTTPException, Request, Response, status
+from pydantic import BaseModel, Field
 
-from nexus_home import dostep
-from nexus_home.config import Settings
+from nexus_home import aplikacje, dostep
 from nexus_home.oidc.klienci import APLIKACJE
 from nexus_home.oidc.tokeny import sprawdz_token_dostepu
 
 router = APIRouter(prefix="/api/dostep", tags=["dostep"])
 BEZ_PAMIECI = "no-store"
+#: Konta próbne „Wypróbuj” zakłada wyłącznie witryna Nexusa — tylko tam działa próba w przeglądarce.
+APLIKACJE_KONT_PROBNYCH = frozenset({"nexus"})
 
 
 def _nieprawidlowy_klucz() -> HTTPException:
@@ -22,6 +28,27 @@ def _nieprawidlowy_klucz() -> HTTPException:
         "Wymagany klucz aplikacji.",
         headers={"WWW-Authenticate": 'Bearer error="invalid_token"'},
     )
+
+
+def _aplikacja(request: Request, response: Response) -> str:
+    aplikacja = dostep.aplikacja_zadania(request.app.state.settings, request)
+    if aplikacja is None:
+        raise _nieprawidlowy_klucz()
+    response.headers["Cache-Control"] = BEZ_PAMIECI
+    return aplikacja
+
+
+def _konto(konto_id: str) -> uuid.UUID:
+    try:
+        return uuid.UUID(konto_id)
+    except ValueError:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "Identyfikator konta to UUID.") from None
+
+
+def _niedostepne(blad: aplikacje.KontoNiedostepne) -> HTTPException:
+    kod = status.HTTP_404_NOT_FOUND if blad.powod == dostep.POWOD_KONTO_NIEZNANE else status.HTTP_409_CONFLICT
+    opis = "Nie ma takiego konta." if kod == status.HTTP_404_NOT_FOUND else "Konto jest zablokowane."
+    return HTTPException(kod, opis)
 
 
 @router.get("/ja")
@@ -40,16 +67,72 @@ async def dostep_tokenu(request: Request, response: Response, aplikacja: str = "
 @router.get("/konta/{konto_id}")
 async def dostep_konta(konto_id: str, request: Request, response: Response) -> dict[str, Any]:
     """Decyzja dla konta o identyfikatorze ``konto_id``; aplikacja wynika z klucza, którym pyta serwer."""
-    settings: Settings = request.app.state.settings
-    naglowek = request.headers.get("authorization", "")
-    klucz = naglowek[7:].strip() if naglowek.lower().startswith("bearer ") else ""
-    aplikacja = dostep.aplikacja_klucza(settings, klucz) if klucz.startswith(dostep.PREFIKS_KLUCZA) else None
-    if aplikacja is None:
-        raise _nieprawidlowy_klucz()
-    try:
-        konto = uuid.UUID(konto_id)
-    except ValueError:
-        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "Identyfikator konta to UUID.") from None
-    ocena = await dostep.ocen_dostep(request.app.state.database, konto, aplikacja)
-    response.headers["Cache-Control"] = BEZ_PAMIECI
+    aplikacja = _aplikacja(request, response)
+    ocena = await dostep.ocen_dostep(request.app.state.database, _konto(konto_id), aplikacja)
     return ocena.jako_slownik()
+
+
+@router.get("/konta/{konto_id}/rozliczenie")
+async def rozliczenie(konto_id: str, request: Request, response: Response) -> dict[str, Any]:
+    """Plan, limity planu, grupa i saldo konta rozliczeniowego."""
+    _aplikacja(request, response)
+    try:
+        return await aplikacje.rozliczenie(request.app.state.database, _konto(konto_id))
+    except aplikacje.KontoNiedostepne as blad:
+        raise _niedostepne(blad) from None
+
+
+@router.post("/konta/{konto_id}/kredyty/przed-zleceniem")
+async def przed_zleceniem(konto_id: str, request: Request, response: Response) -> dict[str, Any]:
+    """Czy saldo wystarcza na nowe zlecenie; pierwsze pytanie konta daje mu przydział startowy."""
+    _aplikacja(request, response)
+    try:
+        return await aplikacje.przed_zleceniem(request.app.state.database, _konto(konto_id))
+    except aplikacje.KontoNiedostepne as blad:
+        raise _niedostepne(blad) from None
+
+
+class ObciazenieZadanie(BaseModel):
+    klucz: str = Field(min_length=1, max_length=120, pattern=r"^[A-Za-z0-9:._-]+$")
+    kredyty: int = Field(ge=1, le=1_000_000)
+    opis: str = Field(min_length=1, max_length=200)
+    przebieg: uuid.UUID | None = None
+    szczegoly: dict[str, Any] = Field(default_factory=dict)
+
+
+@router.post("/konta/{konto_id}/kredyty/obciazenia")
+async def obciazenie(
+    konto_id: str, zadanie: ObciazenieZadanie, request: Request, response: Response
+) -> dict[str, Any]:
+    """Obciążenie za zakończoną pracę; ten sam ``klucz`` drugi raz niczego nie zmienia."""
+    aplikacja = _aplikacja(request, response)
+    zgloszenie = aplikacje.ZgloszenieObciazenia(
+        zadanie.klucz, zadanie.kredyty, zadanie.opis, zadanie.przebieg, zadanie.szczegoly
+    )
+    try:
+        return await aplikacje.obciaz(request.app.state.database, aplikacja, _konto(konto_id), zgloszenie)
+    except aplikacje.KontoNiedostepne as blad:
+        raise _niedostepne(blad) from None
+
+
+def _tylko_witryna(aplikacja: str) -> None:
+    if aplikacja not in APLIKACJE_KONT_PROBNYCH:
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "Ta aplikacja nie zakłada kont próbnych.")
+
+
+@router.post("/konta-probne", status_code=status.HTTP_201_CREATED)
+async def zaloz_konto_probne(request: Request, response: Response) -> dict[str, Any]:
+    """Konto próbne bez rejestracji; limit kont z jednego adresu prowadzi aplikacja."""
+    _tylko_witryna(_aplikacja(request, response))
+    return await aplikacje.zaloz_konto_probne(request.app.state.database)
+
+
+@router.delete("/konta-probne/{konto_id}", status_code=status.HTTP_204_NO_CONTENT)
+async def usun_konto_probne(konto_id: str, request: Request, response: Response) -> Response:
+    """Usuwa wygasłe konto próbne; nieznane konto to też 204 (ponowienie po zerwanym połączeniu)."""
+    _tylko_witryna(_aplikacja(request, response))
+    try:
+        await aplikacje.usun_konto_probne(request.app.state.database, _konto(konto_id))
+    except aplikacje.UsuniecieOdrzucone as blad:
+        raise HTTPException(status.HTTP_409_CONFLICT, str(blad)) from None
+    return Response(status_code=status.HTTP_204_NO_CONTENT, headers={"Cache-Control": BEZ_PAMIECI})
