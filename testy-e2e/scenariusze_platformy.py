@@ -823,8 +823,9 @@ def tabela_domen() -> list[WierszDomeny]:
         for nazwa in ("test", "test-app", "test-nexus")
     ]
     wiersze += [
-        WierszDomeny(f"{nazwa}.{DOMENA}", "/", (302,), f"https://test.{DOMENA}/#nexus-", haslo_bramy=True)
-        for nazwa in ("test-one", "test-poczta")
+        WierszDomeny(f"test-one.{DOMENA}", "/", (302,), f"https://test.{DOMENA}/#nexus-one", haslo_bramy=True),
+        # Przedsionek Nexus Mail: webmail etapu (stos nexus-mail@przedsionek) za hasłem bramy.
+        WierszDomeny(f"test-poczta.{DOMENA}", "/signed-out", (200,), haslo_bramy=True),
     ]
     return wiersze
 
