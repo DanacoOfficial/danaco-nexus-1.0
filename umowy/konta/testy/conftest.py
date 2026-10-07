@@ -39,6 +39,7 @@ POCZTA = "https://poczta.test.danaco-nexus.pl"
 POWROT_POCZTY = f"{POCZTA}/auth/callback"
 WYLOGOWANIE_POCZTY = f"{POCZTA}/"
 ZAKRESY_POCZTY = "openid email profile offline_access nexus.mail"
+ADRES_NEXUSA = "https://nexus.test.danaco-nexus.pl"
 
 
 @pytest.fixture(scope="session")
@@ -104,6 +105,7 @@ def ustawienia(tmp_path: Path) -> Settings:
         public_url=WYSTAWCA,
         klucze_aplikacji={"nexus": dostep.skrot_klucza(KLUCZ_APLIKACJI)},
         oidc_adresy_klientow={KLIENT_POCZTY: AdresyKlienta((POWROT_POCZTY,), (WYLOGOWANIE_POCZTY,))},
+        adresy_aplikacji={"nexus": ADRES_NEXUSA},
     )
 
 

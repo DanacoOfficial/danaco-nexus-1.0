@@ -1,7 +1,7 @@
 # Umowa kont Nexus Home
 
 ## Cel
-Opis (OpenAPI 3.1) tego, czego aplikacje Nexus, Nexus One i Nexus Mail używają od Nexus Home: logowanie OIDC (odkrywanie, authorize z PKCE, token, userinfo, revoke, end-session, JWKS), roszczenia tokenów, punkty „kto to jest i czy ma dostęp" oraz sposób powiadamiania o unieważnieniu dostępu. Pole `x-stan` przy operacjach i schematach oddziela to, co działa w Home (`zaimplementowane`), od propozycji na etap 4 (`zaproponowane`: back-channel logout, klient Nexusa). Klienci Nexus Mail mają adresy powrotu z konfiguracji etapu Home (`NEXUS_HOME_OIDC_ADRESY_KLIENTOW`), a zakres `nexus.mail` daje token dla odbiorcy `nexus-mail`.
+Opis (OpenAPI 3.1) tego, czego aplikacje Nexus, Nexus One i Nexus Mail używają od Nexus Home: logowanie OIDC (odkrywanie, authorize z PKCE, token, userinfo, revoke, end-session, JWKS), roszczenia tokenów, punkty „kto to jest i czy ma dostęp", rozliczenie pracy w aplikacji (plan i limity, kredyty, konta próbne) oraz sposób powiadamiania o unieważnieniu dostępu. Pole `x-stan` przy operacjach i schematach oddziela to, co działa w Home (`zaimplementowane`), od propozycji (`zaproponowane`: back-channel logout). Witryna Nexusa (`nexus-web`) ma adresy powrotu od adresu aplikacji etapu (`NEXUS_HOME_ADRESY_APLIKACJI`), klienci Nexus Mail — z konfiguracji etapu Home (`NEXUS_HOME_OIDC_ADRESY_KLIENTOW`); zakres `nexus.mail` daje token dla odbiorcy `nexus-mail`.
 
 ## Kto korzysta
 Zespoły aplikacji przy przejściu na logowanie kontem Home (etap 4) oraz zaplecze Nexus Home, które musi pozostać zgodne z tym opisem.
@@ -30,6 +30,7 @@ uv pip install --python .venv/bin/python -e "$NEXUS_HOME_KOD/backend" aiosqlite 
 Co sprawdzają testy:
 - `test_specyfikacja.py` — poprawność OpenAPI 3.1, `x-stan` przy każdej operacji, zgodność wyliczeń (aplikacje, klienci, zakresy) ze stałymi w kodzie Home;
 - `test_zgodnosc.py` — pełne logowanie na prawdziwym zapleczu (authorize, token, odświeżenie, userinfo, dostęp tokenem i kluczem aplikacji, grupa konta w oświadczeniach i dostępie, wylogowanie, zmiana hasła, blokada) i walidacja każdej odpowiedzi (status, nagłówki, treść) względem specyfikacji; test przypominający o zmianie `x-stan`, gdy Home zacznie ogłaszać back-channel logout;
+- `test_rozliczenie.py` — logowanie klientem `nexus-web` (adres powrotu i strona po wylogowaniu na hoście Nexusa, wymiana z kluczem aplikacji), rozliczenie konta, sprawdzenie przed zleceniem, obciążenie jednorazowe po kluczu, konta próbne i błędy tych punktów;
 - `test_schemathesis.py` — Schemathesis na działającym procesie Home: wygenerowane żądania, odpowiedzi zgodne z umową, brak błędów 500.
 
 Narzędzia kontroli samej specyfikacji (programy serwera):
@@ -39,6 +40,13 @@ oasdiff validate openapi.yaml
 openapi-generator validate -i openapi.yaml
 oasdiff breaking <stara> openapi.yaml --fail-on ERR   # przed zmianą wydaną aplikacjom
 ```
+
+## Konfiguracja Home dla aplikacji
+- `NEXUS_HOME_KLUCZE_APLIKACJI` — skróty kluczy serwerów aplikacji (`nexus-home-cli klucz-aplikacji <aplikacja>`); klucz otwiera `/api/dostep/konta/…`, rozliczenie, kredyty i (tylko `nexus`) konta próbne.
+- `NEXUS_HOME_ADRESY_APLIKACJI` — adresy aplikacji na własnych hostach, np. `{"nexus": "https://nexus.danaco-nexus.pl"}`; bez wpisu klient `nexus-web` nie zaloguje (authorize odpowiada 400).
+
+## Zmiany wydane aplikacjom
+`oasdiff breaking` względem poprzedniej wersji zgłasza dodanie `nexus-web` do wyliczenia klientów w treści tokenów (`response-property-enum-value-added`). Token z `client_id`/`aud` równym `nexus-web` dostaje wyłącznie klient `nexus-web`, więc istniejący klienci Nexus One takiej wartości nie zobaczą.
 
 ## Sprzątanie
 Środowisko `.venv/` można usunąć i odtworzyć. Zmiana umowy idzie razem ze zmianą w Nexus Home i testami; zmianę łamiącą sprawdza `oasdiff breaking`.
