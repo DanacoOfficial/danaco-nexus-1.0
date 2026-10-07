@@ -10,6 +10,7 @@ to źródło plików witryn.
 | `poczta.caddy` | `/etc/caddy/witryny/poczta.caddy` | witryny poczty (MTA-STS, autokonfiguracja) |
 | `rozdzial-app.caddy.projekt` | `/etc/caddy/witryny/danaco-nexus.rozdzial-app.caddy` | hosty `app.` i `test-app.`; wdrożony pod inną nazwą |
 | `przelaczenie-domeny.caddy.projekt` | brak | projekt, nie instalować bez decyzji właściciela |
+| `danaco-nexus-home.caddy.projekt` | brak (w kroku 5.1: `/etc/caddy/witryny/danaco-nexus-home.caddy`) | fragment `nexus-home` (zaplecze Nexus Home i strona wersji); projekt na przełączenie domen, nazwa musi sortować się przed `danaco-nexus.caddy` |
 | brak | `/etc/caddy/witryny/00-domyslna.caddy` | tylko na serwerze: nieznane hosty → 404, wyzwania ACME |
 
 ## Sekrety
