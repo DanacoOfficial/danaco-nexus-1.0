@@ -24,3 +24,8 @@ export function wDziedzinach(liczba: number): string {
 export function ponadProgramow(liczba: number): string {
   return `ponad ${liczba} ${odmiana(liczba, "program", "programy", "programów")}`;
 }
+
+/** Tekst z wielką pierwszą literą — dla wyrażeń, które otwierają zdanie. */
+export function zWielkiej(tekst: string): string {
+  return tekst.charAt(0).toLocaleUpperCase("pl-PL") + tekst.slice(1);
+}

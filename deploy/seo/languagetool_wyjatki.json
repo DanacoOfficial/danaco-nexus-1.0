@@ -389,6 +389,10 @@
   {
    "slowo": "auth",
    "powod": "Człon nazwy domeny albo ścieżki wymienionej w polityce prywatności i cookies (pokazywany dosłownie)."
+  },
+  {
+   "slowo": "Professional",
+   "powod": "Nazwa własna planu z katalogu Nexus Home; nie podlega słownikowi."
   }
  ],
  "trafienia_poprawne": [
