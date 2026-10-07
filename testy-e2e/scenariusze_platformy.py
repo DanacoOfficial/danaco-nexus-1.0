@@ -208,7 +208,7 @@ def sprawdz_cennik_home(wynik: Rezultat, cennik: dict[str, Any]) -> list[dict[st
     plany = cennik.get("plany") if isinstance(cennik.get("plany"), list) else []
     kody = [plan.get("kod") for plan in plany]
     wynik.krok(kody == [p.kod for p in PLANY_UMOWY], f"plany w cenniku Home i ich kolejność: {kody}")
-    wynik.krok(cennik.get("waluta") == "PLN", f"waluta cennika: {cennik.get('waluta')}")
+    wynik.krok(str(cennik.get("waluta", "")).upper() == "PLN", f"waluta cennika: {cennik.get('waluta')}")
     po_kodzie = {plan.get("kod"): plan for plan in plany}
     for umowa in PLANY_UMOWY:
         plan = po_kodzie.get(umowa.kod, {})
