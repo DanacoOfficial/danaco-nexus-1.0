@@ -1,0 +1,52 @@
+#!/usr/bin/env bash
+# Runs the Nexus Mail stack of a stage from the release this file belongs to (unit nexus-mail@<etap>).
+#
+#   stack.sh przedsionek|produkcja up|stop|down|ps|config
+#
+# Compose project nexus-mail-<etap>: compose.yaml with compose.host.yaml and the stage overlay
+# (produkcja: compose.host-mail.yaml — the host mail server; przedsionek: compose.host-staging.yaml — its own).
+# Public settings: <etap>.env next to this file; secrets and data: SECRETS_DIR and DATA_DIR of that file;
+# image tags of the release: obrazy.env, written by the release build (repozytorium/wydania/zbuduj.sh
+# nexus-mail). A working tree has no obrazy.env, so the stack never runs from unreleased files.
+# PLATFORM_OWNERS (sub of Nexus Home accounts) comes from SECRETS_DIR/platform-owners.env.
+set -euo pipefail
+
+here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
+compose_dir="$(cd "$here/../../compose" && pwd -P)"
+usage() { echo "usage: $0 przedsionek|produkcja up|stop|down|ps|config" >&2; }
+
+stage="${1:-}"
+case "$stage" in
+  produkcja) overlay=compose.host-mail.yaml ;;
+  przedsionek) overlay=compose.host-staging.yaml ;;
+  *)
+    usage
+    exit 2
+    ;;
+esac
+action="${2:-}"
+if [ ! -f "$here/obrazy.env" ]; then
+  echo "$here/obrazy.env is missing: the stack runs only from a release (repozytorium/wydania/zbuduj.sh nexus-mail)" >&2
+  exit 1
+fi
+secrets_dir="$(sed -n 's/^SECRETS_DIR=//p' "$here/$stage.env")"
+owners="$secrets_dir/platform-owners.env"
+env_files=(--env-file "$here/$stage.env")
+if [ -f "$owners" ]; then env_files+=(--env-file "$owners"); fi
+# The image tags come last, so a stray line in the other files cannot point the stage at other images.
+env_files+=(--env-file "$here/obrazy.env")
+compose=(docker compose -p "nexus-mail-$stage" -f "$compose_dir/compose.yaml" -f "$compose_dir/compose.host.yaml"
+  -f "$compose_dir/$overlay" "${env_files[@]}")
+
+case "$action" in
+  up) exec "${compose[@]}" up -d --wait --remove-orphans ;;
+  stop) exec "${compose[@]}" stop ;;
+  # Removes the containers and the network; data lives in bind mounts of the stage directory.
+  down) exec "${compose[@]}" down ;;
+  ps) exec "${compose[@]}" ps ;;
+  config) exec "${compose[@]}" config --quiet ;;
+  *)
+    usage
+    exit 2
+    ;;
+esac
