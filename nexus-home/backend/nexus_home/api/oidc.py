@@ -133,6 +133,8 @@ async def konfiguracja(request: Request) -> Response:
                 "locale",
                 "nexus_plan",
                 "nexus_active",
+                "nexus_uslugi",
+                "nexus_krotnosc_agenta",
                 "nexus_apps",
                 "nexus_grupa",
             ],

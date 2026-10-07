@@ -1,5 +1,5 @@
-"""Polecenia Nexus Home: ``schemat``, ``oidc-klucze``, ``klucz-aplikacji``, ``przenies-konta``, ``platnosci``,
-``usuwanie-sync``, ``poczta``.
+"""Polecenia Nexus Home: ``schemat``, ``oidc-klucze``, ``klucz-aplikacji``, ``przenies-konta``,
+``plany-platformy``, ``platnosci``, ``usuwanie-sync``, ``poczta``.
 
 Wyjście podaje identyfikatory kluczy (``kid``), identyfikatory obiektów Stripe i liczby wierszy — nigdy
 treści kluczy OIDC ani danych kont. Wyjątek: ``klucz-aplikacji`` drukuje nowy klucz aplikacji jeden raz.
@@ -25,6 +25,8 @@ from nexus_home.platnosci.zdarzenia import ponow_zdarzenia, stan_dziennika
 from nexus_home.poczta import kolejka as kolejka_poczty
 from nexus_home.poczta import smtp
 from nexus_home.przeniesienie_kont import BladPrzeniesienia, opis_wyniku, przenies_konta
+from nexus_home.przeniesienie_planow import opis_wyniku as opis_planow
+from nexus_home.przeniesienie_planow import przenies_plany
 
 ZMIENNA_ZRODLA = "NEXUS_HOME_ZRODLO_DATABASE_URL"
 #: Tyle płatności bez przydziału wypisuje kontrola; resztę podaje liczbą.
@@ -74,6 +76,15 @@ async def _przenies_konta(adres_zrodla: str, proba: bool) -> str:
     finally:
         await zrodlo.close()
         await cel.close()
+
+
+async def _plany_platformy(wykonaj: bool) -> str:
+    database = Database(get_settings().database_url)
+    try:
+        await database.create_schema()
+        return opis_planow(await przenies_plany(database, wykonaj), wykonaj)
+    finally:
+        await database.close()
 
 
 async def _platnosci(dzialanie: str) -> tuple[str, int]:
@@ -184,6 +195,12 @@ def main(argv: list[str] | None = None) -> int:
     )
     konta.add_argument("--z", dest="zrodlo", default="", help="Adres SQLAlchemy bazy Nexusa")
     konta.add_argument("--proba", action="store_true", help="Policz i wycofaj zapis")
+    plany = polecenia.add_parser(
+        "plany-platformy",
+        help="Przejście na plany z 07.10.2026: dawne plany kont testowych, konta próbne, grupy; "
+        "bez --wykonaj tylko pokazuje zmiany",
+    )
+    plany.add_argument("--wykonaj", action="store_true", help="Zapisz zmiany (bez tego: tryb próbny)")
     platnosci = polecenia.add_parser(
         "platnosci",
         help="Zdarzenia Stripe: ponow (z błędem i osierocone), kontrola (kod 1, gdy coś wymaga uwagi)",
@@ -209,6 +226,8 @@ def main(argv: list[str] | None = None) -> int:
         print(_klucz_aplikacji(argumenty.aplikacja))
     elif argumenty.command == "oidc-klucze":
         print(_klucze_oidc(argumenty.dzialanie, argumenty.zrodlo))
+    elif argumenty.command == "plany-platformy":
+        print(asyncio.run(_plany_platformy(argumenty.wykonaj)))
     elif argumenty.command == "platnosci":
         opis, kod = asyncio.run(_platnosci(argumenty.dzialanie))
         print(opis)

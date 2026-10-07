@@ -18,19 +18,19 @@ from nexus_home.db import Base, JsonType, UtcDateTime, utcnow
 
 # Stany subskrypcji w Nexusie (wartości kolumny ``status``).
 STATUS_BRAK = "brak"
-STATUS_PROBNA = "probna"
 STATUS_AKTYWNA = "aktywna"
 STATUS_ZALEGLA = "zalegla"
 STATUS_ANULOWANA = "anulowana"
 STATUS_NIEPELNA = "niepelna"
-STATUSY_UPRAWNIAJACE = frozenset({STATUS_PROBNA, STATUS_AKTYWNA, STATUS_ZALEGLA})
+# Zaległa płatność to okres łaski Stripe — plan nadal działa.
+STATUSY_UPRAWNIAJACE = frozenset({STATUS_AKTYWNA, STATUS_ZALEGLA})
 
 
 class Plan(Base):
     """Plan sprzedażowy: nazwa, opis, ceny w groszach i limity egzekwowane przez serwer.
 
-    Zawartość tabeli pochodzi z katalogu planów w kodzie (``nexus_home.platnosci.plany``) oraz
-    z kwot podanych w zmiennych środowiskowych; klient nigdy nie ustala ceny.
+    Zawartość tabeli, z kwotami netto, pochodzi z katalogu planów w kodzie
+    (``nexus_home.platnosci.plany``); klient nigdy nie ustala ceny.
     """
 
     __tablename__ = "platnosci_plany"
@@ -40,11 +40,22 @@ class Plan(Base):
     opis: Mapped[str] = mapped_column(Text, default="")
     cena_miesiac_gr: Mapped[int] = mapped_column(Integer, default=0)
     cena_rok_gr: Mapped[int] = mapped_column(Integer, default=0)
-    # Limity planu, np. {"zadania_rownolegle": 4, "plik_mb": 2048, "automatyzacje": 20}.
+    # Limity planu, np. {"zadania_rownolegle": 4, "automatyzacje": 20, "skrzynki": 1}.
     limity: Mapped[dict[str, Any]] = mapped_column(JsonType, default=dict)
     kolejnosc: Mapped[int] = mapped_column(Integer, default=0)
     aktywny: Mapped[bool] = mapped_column(Boolean, default=True)
+    # Identyfikatory cen Stripe poznane po kluczu wyszukiwania (kasa, zdarzenia subskrypcji). Pozycja
+    # faktury w nowszym API Stripe niesie sam identyfikator ceny, bez klucza wyszukiwania.
+    stripe_cena_miesiac: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    stripe_cena_rok: Mapped[str | None] = mapped_column(String(64), nullable=True)
     updated_at: Mapped[datetime] = mapped_column(UtcDateTime(), default=utcnow)
+
+
+#: Kolumny dopisane do istniejącej tabeli planów — ``create_all`` ich nie doda (``Database.create_schema``).
+COLUMNS: list[tuple[str, str, str, str]] = [
+    ("platnosci_plany", "stripe_cena_miesiac", "VARCHAR(64)", "VARCHAR(64)"),
+    ("platnosci_plany", "stripe_cena_rok", "VARCHAR(64)", "VARCHAR(64)"),
+]
 
 
 class Subskrypcja(Base):
@@ -63,10 +74,6 @@ class Subskrypcja(Base):
     okres_od: Mapped[datetime | None] = mapped_column(UtcDateTime(), nullable=True)
     okres_do: Mapped[datetime | None] = mapped_column(UtcDateTime(), nullable=True)
     anuluj_na_koniec: Mapped[bool] = mapped_column(Boolean, default=False)
-    # Liczba opłaconych miejsc. Plan „Grupa” kosztuje za każdego użytkownika, więc ilość
-    # z pozycji subskrypcji Stripe jest tym, za co klient naprawdę zapłacił — i tym, ile
-    # osób zmieści się w grupie. Plany jednoosobowe mają tu 1.
-    miejsca: Mapped[int] = mapped_column(Integer, default=1)
     kupon: Mapped[str] = mapped_column(String(64), default="")
     # Czas utworzenia (w Stripe) ostatniego zastosowanego zdarzenia ``customer.subscription.*``.
     # Zdarzenie starsze — ponowione po błędzie albo doręczone z opóźnieniem — nie cofa stanu.
