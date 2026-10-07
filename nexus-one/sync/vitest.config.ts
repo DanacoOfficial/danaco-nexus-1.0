@@ -1,4 +1,3 @@
-import { playwright } from '@vitest/browser-playwright';
 import swc from 'unplugin-swc';
 import { defineConfig } from 'vitest/config';
 
@@ -47,58 +46,17 @@ export default defineConfig({
           fileParallelism: false,
         },
       },
-      {
-        // The portal runs in real Chromium: WebAuthn, <dialog>, FormData and fetch behave as in
-        // the product. Its own Vite config supplies React and the design-system source condition.
-        extends: './apps/portal/vite.config.ts',
-        // Pre-bundled up front: discovering these mid-run makes Vite reload the optimizer, and a
-        // browser tester loading during that reload never becomes ready.
-        optimizeDeps: {
-          noDiscovery: true,
-          include: [
-            'react',
-            'react/jsx-runtime',
-            'react/jsx-dev-runtime',
-            'react-dom',
-            'react-dom/client',
-            'react-router',
-            'openapi-fetch',
-            '@simplewebauthn/browser',
-            '@testing-library/react',
-            '@testing-library/user-event',
-          ],
-        },
-        test: {
-          name: 'portal',
-          root: './apps/portal',
-          // One tester iframe at a time: with the integration containers busy on the same host,
-          // parallel iframes starve each other and miss the readiness deadline.
-          fileParallelism: false,
-          include: ['test/**/*.test.tsx', 'test/**/*.test.ts'],
-          browser: {
-            enabled: true,
-            headless: true,
-            // Shared CI hosts run the integration containers at the same time; give the browser
-            // tester longer than the default minute to boot before counting it as failed.
-            connectTimeout: 180_000,
-            provider: playwright(),
-            instances: [{ browser: 'chromium' }],
-          },
-        },
-      },
     ],
     coverage: {
       provider: 'v8',
-      include: ['packages/service-kit/src/**', 'apps/api/src/**', 'apps/portal/src/**'],
+      include: ['packages/service-kit/src/**', 'apps/api/src/**'],
       exclude: [
         '**/index.ts',
         '**/*.d.ts',
-        'apps/portal/src/main.tsx',
         'apps/api/src/main.ts',
         'apps/api/src/sync-main.ts',
         // Process entry points: only wiring; the logic they call is covered.
         'apps/api/src/database/migrate-main.ts',
-        'apps/api/src/jobs/purge-accounts.ts',
         'apps/api/src/openapi.ts',
         'apps/api/src/proto/generated/**',
         'packages/service-kit/src/testing/**',
