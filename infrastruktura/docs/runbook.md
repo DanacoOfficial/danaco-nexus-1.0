@@ -21,6 +21,10 @@ Dotyczy stosu z `compose/compose.yaml` (lokalnie i na pojedynczym hoście) oraz 
 Kubernetes (Helm). Nazwy usług jak w compose.
 
 ## Uruchomienie lokalne
+> Od ADR-0051 portal Account i logowanie hasłem w Account nie istnieją (konta w Nexus Home); poniższy stos
+> lokalny (`compose/`, E2E F14) wymaga przeróbki na logowanie kontem Home albo wycofania (Cloud i Copilot
+> są wycofane, ADR-0043). Stos etapów: `deploy/stos/README.md`.
+
 ```bash
 compose/gen-dev-env.sh            # sekrety deweloperskie do compose/.env (poza repozytorium)
 docker compose -f compose/compose.yaml up -d
