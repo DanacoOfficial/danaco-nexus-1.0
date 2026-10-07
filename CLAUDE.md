@@ -4,7 +4,7 @@ Pełne zlecenie właściciela: `docs/zlecenie.md` (źródło wymagań i Definicj
 
 Obszar roboczy: `/danaco-projects/danaco-nexus-1.0/nexus-mail/kod` (repozytorium git koordynacji) z sześcioma
 składnikami w podkatalogach (jedno repozytorium). Po wznowieniu pracy najpierw czytaj ten plik
-i `PROGRESS.md`.
+.
 
 ## Składniki
 
@@ -17,7 +17,7 @@ i `PROGRESS.md`.
 | `administracja/` | API portalu administratora (`apps/admin-api`) i macierz ról (`packages/rbac`) | NestJS, PostgreSQL |
 | `infrastruktura/` | Docker Compose, Helm, Terraform, Caddy/Nginx, DNS, monitoring, kopie, DR | |
 
-Pliki koordynacji w katalogu głównym: `CLAUDE.md`, `PROGRESS.md`, `BLOCKERS.md`, `DECISIONS.md`,
+Pliki koordynacji w katalogu głównym: `CLAUDE.md`, `DECISIONS.md`,
 `docs/` (badania, architektura, ADR, bezpieczeństwo, wydajność).
 
 ## Zasady stałe
