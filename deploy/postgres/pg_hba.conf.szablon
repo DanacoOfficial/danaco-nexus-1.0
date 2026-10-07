@@ -16,6 +16,9 @@ local   nexus        nexus_app      peer map=nexus
 # Przedsionek na własnym koncie systemowym (Z30): rola bez superużytkownika, tylko baza przedsionka,
 # przez mapę „przedsionek” z pg_ident.conf. Do oddzielenia przedsionek łączy się kontem usług (niżej).
 local   nexus_przedsionek  nexus_test_app  peer map=przedsionek
+# Nexus Home: role etapów bez superużytkownika, tylko własne bazy; konto usług przez mapy z pg_ident.conf.
+local   nexus_home              nexus_home_app       peer map=nexus_home
+local   nexus_home_przedsionek  nexus_home_test_app  peer map=nexus_home_przedsionek
 # Administracja i przedsionek: użytkownik systemowy usług (peer).
 local   all          {{NEXUS_UZYTKOWNIK}}  peer
 local   replication  {{NEXUS_UZYTKOWNIK}}  peer
