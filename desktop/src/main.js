@@ -7,7 +7,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const electron = require('electron');
-const { Config, normalizeServerUrl } = require('./config');
+const { Config, normalizeServerUrl, siteHostname } = require('./config');
 const { Logger } = require('./logger');
 const { WindowHelper } = require('./powershell');
 const { PanelController } = require('./panel');
@@ -53,12 +53,13 @@ function serverUrl() {
   return state.config.get('serverUrl');
 }
 
-/** Adres z tej samej witryny co serwer Nexusa (także poddomeny, np. chmura). */
+/** Adres z tej samej witryny co serwer Nexusa: domena główna (Nexus Home) i poddomeny, np. chmura. */
 function sameSite(url) {
   try {
     const target = new URL(url);
     const base = new URL(serverUrl());
-    return target.protocol === base.protocol && (target.hostname === base.hostname || target.hostname.endsWith(`.${base.hostname}`));
+    const site = siteHostname(base.hostname);
+    return target.protocol === base.protocol && (target.hostname === site || target.hostname.endsWith(`.${site}`));
   } catch {
     return false;
   }
