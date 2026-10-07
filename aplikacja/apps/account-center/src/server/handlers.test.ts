@@ -1,4 +1,5 @@
-import { type KeyValue, OidcClient, SESSION_COOKIE, SessionStore } from '@nexus-mail/bff';
+import { type KeyValue, OidcClient, SessionStore } from '@nexus-mail/bff';
+import { COOKIES } from './cookies';
 import { afterEach, describe, expect, it } from 'vitest';
 import { aliases, availability, create, domainRoute, groupRoute, mailboxes, me } from './handlers';
 import type { Counters } from './rate-limit';
@@ -35,7 +36,7 @@ async function install(respond: (url: string, init?: RequestInit) => Response) {
     createdAt: Date.now(),
   });
   useRuntime({
-    auth: { oidc, sessions, key, publicUrl: PUBLIC },
+    auth: { oidc, sessions, key, publicUrl: PUBLIC, cookies: COOKIES },
     mailboxes: {
       sessions,
       oidc,
@@ -49,7 +50,7 @@ async function install(respond: (url: string, init?: RequestInit) => Response) {
     domains: ['example.com'],
     counters,
   });
-  return { cookie: `${SESSION_COOKIE}=${sessionId}`, counters };
+  return { cookie: `${COOKIES.session}=${sessionId}`, counters };
 }
 
 class MemoryCounters implements Counters {

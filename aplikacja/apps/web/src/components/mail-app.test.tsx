@@ -229,6 +229,23 @@ describe('mail app', () => {
     vi.stubGlobal('indexedDB', {});
   });
 
+  it('links to the mail settings on the same host only when they are configured', () => {
+    const { unmount } = render(
+      <MailApp
+        email="jan@example.com"
+        name="Jan"
+        locale="pl"
+        settingsUrl="https://poczta.example.com/ustawienia"
+      />,
+    );
+    expect(screen.getByText(t.mailboxSettings).getAttribute('href')).toBe(
+      'https://poczta.example.com/ustawienia',
+    );
+    unmount();
+    render(<MailApp email="jan@example.com" name="Jan" locale="pl" />);
+    expect(screen.queryByText(t.mailboxSettings)).toBeNull();
+  });
+
   it('opens the reader, acts on the message and shows the undo toast', async () => {
     render(<MailApp email="jan@example.com" name="" locale="en" />);
     await waitFor(() => {

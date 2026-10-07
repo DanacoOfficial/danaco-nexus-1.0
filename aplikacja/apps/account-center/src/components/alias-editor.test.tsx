@@ -31,7 +31,7 @@ describe('alias editor', () => {
     await waitFor(() => {
       expect(onChange).toHaveBeenCalledWith(['ewa@example.com', 'biuro@example.com']);
     });
-    expect(fetchMock.mock.calls[0]?.[0]).toBe('/api/mailboxes/m%201/aliases');
+    expect(fetchMock.mock.calls[0]?.[0]).toBe('/ustawienia/api/mailboxes/m%201/aliases');
 
     fireEvent.click(screen.getByRole('button', { name: `${t.removeAlias} ewa@example.com` }));
     await waitFor(() => {

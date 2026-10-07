@@ -5,6 +5,7 @@ import { type Locale, messages } from '../i18n/messages';
 import { AliasEditor } from './alias-editor';
 import { DomainWizard } from './domain-wizard';
 import { GroupManager } from './group-manager';
+import { withBasePath } from '../base-path';
 
 interface Mailbox {
   id: string;
@@ -54,9 +55,9 @@ export function MailboxManager({ name, locale }: { name: string; locale: Locale 
   const [created, setCreated] = useState<string | null>(null);
 
   const load = useCallback(async () => {
-    const response = await fetch('/api/mailboxes', { headers: HEADERS });
+    const response = await fetch(withBasePath('/api/mailboxes'), { headers: HEADERS });
     if (response.status === 401) {
-      window.location.assign('/auth/login');
+      window.location.assign(withBasePath('/auth/login'));
       return;
     }
     if (!response.ok) {
@@ -78,7 +79,7 @@ export function MailboxManager({ name, locale }: { name: string; locale: Locale 
     setChecking(true);
     const timer = setTimeout(() => {
       const query = new URLSearchParams({ localPart: localPart.trim(), domain });
-      void fetch(`/api/availability?${query.toString()}`, { headers: HEADERS })
+      void fetch(withBasePath(`/api/availability?${query.toString()}`), { headers: HEADERS })
         .then(async (response) => (response.ok ? ((await response.json()) as Availability) : null))
         .then((result) => {
           setCheck(result);
@@ -92,7 +93,7 @@ export function MailboxManager({ name, locale }: { name: string; locale: Locale 
 
   async function submit() {
     setFailure(null);
-    const response = await fetch('/api/mailboxes', {
+    const response = await fetch(withBasePath('/api/mailboxes'), {
       method: 'POST',
       headers: HEADERS,
       body: JSON.stringify({ localPart: localPart.trim(), domain, displayName: name }),
@@ -242,7 +243,7 @@ export function MailboxManager({ name, locale }: { name: string; locale: Locale 
       <form
         onSubmit={(event) => {
           event.preventDefault();
-          void fetch('/auth/logout', { method: 'POST', headers: HEADERS })
+          void fetch(withBasePath('/auth/logout'), { method: 'POST', headers: HEADERS })
             .then((response) => response.json() as Promise<{ location: string }>)
             .then((body) => {
               window.location.assign(body.location);

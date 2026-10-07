@@ -1,5 +1,6 @@
 import { randomBytes } from 'node:crypto';
-import { type OidcClient, SESSION_COOKIE, SessionExpiredError, type SessionStore } from '@nexus-mail/bff';
+import { type OidcClient, SessionExpiredError, type SessionStore } from '@nexus-mail/bff';
+import { COOKIES } from './cookies';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { localeFromLanguage } from '../i18n/messages';
 import { type AdminProxyContext, proxyAdmin } from './admin-proxy';
@@ -213,7 +214,7 @@ describe('runtime and handlers', () => {
       fetch: fetchImpl as typeof fetch,
     });
     const response = await admin(
-      new Request(`${ORIGIN}/api/admin/me`, { headers: { cookie: `${SESSION_COOKIE}=s9` } }),
+      new Request(`${ORIGIN}/api/admin/me`, { headers: { cookie: `${COOKIES.session}=s9` } }),
       'me',
     );
     expect(response.status).toBe(200);

@@ -19,7 +19,7 @@ function stubServer(
   vi.stubGlobal('location', { ...window.location, assign });
   const fetchMock = vi.fn((input: RequestInfo | URL, init?: RequestInit) => {
     const url = String(input);
-    if (url.startsWith('/api/availability'))
+    if (url.startsWith('/ustawienia/api/availability'))
       return Promise.resolve(
         options.available === undefined
           ? new Response(null, { status: 500 })
@@ -29,11 +29,11 @@ function stubServer(
               reason: options.available ? null : 'Ten adres jest niedostępny.',
             }),
       );
-    if (url === '/api/mailboxes' && init?.method === 'POST') {
+    if (url === '/ustawienia/api/mailboxes' && init?.method === 'POST') {
       mailboxes = [{ id: 'm1', address: 'ewa@example.com', usedBytes: 0, quotaBytes: 16 * 1024 ** 3 }];
       return Promise.resolve(options.create ?? Response.json(mailboxes[0]));
     }
-    if (url === '/auth/logout') return Promise.resolve(Response.json({ location: '/bye' }));
+    if (url === '/ustawienia/auth/logout') return Promise.resolve(Response.json({ location: '/bye' }));
     return Promise.resolve(
       options.overview ??
         Response.json({
@@ -114,7 +114,7 @@ describe('mailbox manager', () => {
     const signedOut = stubServer({ overview: new Response(null, { status: 401 }) });
     render(<MailboxManager name="Ewa" locale="pl" />);
     await waitFor(() => {
-      expect(signedOut.assign).toHaveBeenCalledWith('/auth/login');
+      expect(signedOut.assign).toHaveBeenCalledWith('/ustawienia/auth/login');
     });
     cleanup();
 

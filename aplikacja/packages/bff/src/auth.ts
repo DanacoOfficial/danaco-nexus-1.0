@@ -4,6 +4,22 @@ import { HOME_TOKEN, SessionStore } from './session.js';
 
 export const SESSION_COOKIE = '__Host-nm_session';
 export const LOGIN_COOKIE = '__Host-nm_login';
+
+/** Names of the session and sign-in cookies of one application. */
+export interface CookieNames {
+  session: string;
+  login: string;
+}
+
+/**
+ * Cookie names of an application. Applications sharing one host (webmail at the root, settings and the
+ * admin portal under their own paths) need their own names, because `__Host-` cookies are host-wide.
+ */
+export function cookieNames(application?: string): CookieNames {
+  if (!application) return { session: SESSION_COOKIE, login: LOGIN_COOKIE };
+  if (!/^[a-z][a-z0-9-]*$/.test(application)) throw new Error(`Invalid application name: ${application}`);
+  return { session: `__Host-nm_${application}_session`, login: `__Host-nm_${application}_login` };
+}
 const LOGIN_TTL_MS = 10 * 60_000;
 
 interface LoginTransaction {
@@ -21,6 +37,8 @@ export interface AuthContext {
   publicUrl: string;
   /** Requested scopes; the Nexus Mail scopes (`HOME_SCOPE`) when omitted. */
   scope?: string;
+  /** Cookie names of the application; the webmail names (`cookieNames()`) when omitted. */
+  cookies?: CookieNames;
   now?: () => number;
 }
 
@@ -71,11 +89,12 @@ export async function startLogin(
     nonce: transaction.nonce,
     ...(context.scope ? { scope: context.scope } : {}),
   });
+  const name = (context.cookies ?? cookieNames()).login;
   return {
     location,
     cookie: {
-      name: LOGIN_COOKIE,
-      value: seal(context.key, JSON.stringify(transaction), LOGIN_COOKIE),
+      name,
+      value: seal(context.key, JSON.stringify(transaction), name),
       maxAgeSeconds: LOGIN_TTL_MS / 1000,
     },
   };
@@ -93,7 +112,9 @@ export async function completeLogin(
   if (!loginCookie) throw new OidcError('login_expired', 'The sign-in request expired');
   let transaction: LoginTransaction;
   try {
-    transaction = JSON.parse(open(context.key, loginCookie, LOGIN_COOKIE)) as LoginTransaction;
+    transaction = JSON.parse(
+      open(context.key, loginCookie, (context.cookies ?? cookieNames()).login),
+    ) as LoginTransaction;
   } catch {
     throw new OidcError('login_expired', 'The sign-in request expired');
   }

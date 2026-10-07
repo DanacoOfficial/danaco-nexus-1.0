@@ -36,7 +36,7 @@ describe('group manager', () => {
     const members = screen.getAllByLabelText(t.members)[0]!;
     fireEvent.blur(members, { target: { value: 'a@x.pl\nb@x.pl' } });
     await waitFor(() => {
-      expect(calls).toContain('PUT /api/groups/g%201 {"recipients":["a@x.pl","b@x.pl"]}');
+      expect(calls).toContain('PUT /ustawienia/api/groups/g%201 {"recipients":["a@x.pl","b@x.pl"]}');
     });
 
     fireEvent.change(screen.getByLabelText(t.groupName), { target: { value: 'znajomi' } });
@@ -45,7 +45,7 @@ describe('group manager', () => {
     fireEvent.click(screen.getByRole('button', { name: t.createGroup }));
     await waitFor(() => {
       expect(calls).toContain(
-        'POST /api/groups {"localPart":"znajomi","domain":"example.net","recipients":["c@x.pl"]}',
+        'POST /ustawienia/api/groups {"localPart":"znajomi","domain":"example.net","recipients":["c@x.pl"]}',
       );
     });
     await waitFor(() => {

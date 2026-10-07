@@ -1,3 +1,5 @@
+import { withBasePath } from '../base-path';
+
 export type Role = 'owner' | 'admin' | 'helpdesk' | 'auditor';
 
 export interface RoleAssignment {
@@ -173,7 +175,7 @@ export class AdminClient implements AdminApi {
   constructor(private readonly fetchImpl: typeof fetch = (input, init) => fetch(input, init)) {}
 
   private async call<T>(path: string, method = 'GET', body?: unknown): Promise<T> {
-    const response = await this.fetchImpl(`/api/admin/${path}`, {
+    const response = await this.fetchImpl(withBasePath(`/api/admin/${path}`), {
       method,
       headers: {
         'x-requested-with': 'nexus',
