@@ -119,8 +119,9 @@ def jest_plan_z_wieksza_przestrzenia(limity: Limity) -> bool:
     return limity.probny or limity.plan == PLAN_PODSTAWOWY
 
 
-#: Plany, ponad którymi nie ma wyższego planu z większą liczbą zadań naraz.
-PLANY_NAJWYZSZE = frozenset({"zespol", "bez_limitu"})
+#: Plany, ponad którymi nie ma planu z większą liczbą zadań naraz: w katalogu Nexus Home Pro i Grupa
+#: (``zespol``) mają po osiem zadań, więc rada „przejdź na wyższy plan” ma sens tylko poniżej Pro.
+PLANY_NAJWYZSZE = frozenset({"pro", "zespol", "bez_limitu"})
 
 
 def jest_plan_z_wiekszym_limitem_zadan(limity: Limity) -> bool:

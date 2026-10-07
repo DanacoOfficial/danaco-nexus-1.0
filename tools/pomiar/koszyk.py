@@ -5,9 +5,10 @@ Trzy kroki, każdy osobnym poleceniem:
 
   przygotuj — pliki wejściowe koszyka w katalogu roboczym: 10 skanów faktur, nagranie 1 h
               i dokument 10 stron po angielsku, zrobione z plików przykładowych pokazu;
-  uruchom   — zadania koszyka po kolei przez API przedsionka, kontem testowym; po każdym
-              zadaniu zapisuje identyfikator przebiegu i czasy w pliku wyników (JSON);
-  zbierz    — z bazy wyłącznie do odczytu: kredyty z księgi, koszt i żetony przebiegu,
+  uruchom   — zadania koszyka po kolei przez API przedsionka, kluczem urządzenia konta testowego
+              (konto Nexus Home); po każdym zadaniu zapisuje identyfikator przebiegu i czasy
+              w pliku wyników (JSON);
+  zbierz    — z bazy wyłącznie do odczytu: kredyty zgłoszone do Nexus Home, koszt i żetony przebiegu,
               czas w kolejce i zajęcia miejsca, narzędzia; tabela Markdown, na życzenie
               wpisana w docs/platnosci/pomiar-koszyka.md.
 
@@ -415,8 +416,7 @@ def _zapisz_wyniki(sciezka: Path, wyniki: list[dict[str, Any]]) -> None:
 
 def uruchom(
     klient: Any,
-    email: str,
-    haslo: str,
+    klucz: str,
     katalog: Path,
     wyniki_sciezka: Path,
     wybrane: Iterable[str] = (),
@@ -436,7 +436,9 @@ def uruchom(
     if nieznane:
         raise BladPomiaru(f"Nieznane zadania: {', '.join(sorted(nieznane))}")
     ile = powtorzenia or int(koszyk.get("powtorzenia", 2))
-    _json(klient.post("/api/auth/login", json={"username": email, "password": haslo}), "logowanie")
+    # Klucz urządzenia konta testowego (moduł Sprzęt): Nexus nie ma haseł, logowanie prowadzi Nexus Home.
+    klient.headers["Authorization"] = f"Bearer {klucz}"
+    _json(klient.get("/api/auth/me"), "logowanie kluczem urządzenia")
     wyniki = wczytaj_wyniki(wyniki_sciezka)
     gotowe = {(w["zadanie"], w["powtorzenie"]) for w in wyniki if w.get("status") == "done"}
     for zadanie in zadania:
@@ -520,12 +522,12 @@ def silnik_tylko_do_odczytu(adres: str) -> Any:
 
 
 async def dane_przebiegow(silnik: Any, wyniki: list[dict[str, Any]]) -> dict[str, Any]:
-    """Przebiegi, kredyty, narzędzia i znacznik konta testowego dla przebiegów z pliku wyników."""
+    """Przebiegi, kredyty zgłoszone do Nexus Home i narzędzia dla przebiegów z pliku wyników."""
     _nexus()
     from sqlalchemy import func, select
 
     from nexus.db import Conversation, Run, ToolCall
-    from nexus.platnosci.kredyty import RuchKredytow
+    from nexus.models.konta_home import ObciazenieHome
 
     ids = [uuid.UUID(w["run_id"]) for w in wyniki if w.get("run_id")]
     if not ids:
@@ -549,12 +551,12 @@ async def dane_przebiegow(silnik: Any, wyniki: list[dict[str, Any]]) -> dict[str
             )
         ).all()
         kredyty = {
-            str(przebieg): -int(suma or 0)
+            str(przebieg): int(suma or 0)
             for przebieg, suma in (
                 await polaczenie.execute(
-                    select(RuchKredytow.run_id, func.sum(RuchKredytow.zmiana))
-                    .where(RuchKredytow.run_id.in_(ids), RuchKredytow.powod == "przebieg")
-                    .group_by(RuchKredytow.run_id)
+                    select(ObciazenieHome.run_id, func.sum(ObciazenieHome.kredyty))
+                    .where(ObciazenieHome.run_id.in_(ids))
+                    .group_by(ObciazenieHome.run_id)
                 )
             ).all()
         }
@@ -563,26 +565,10 @@ async def dane_przebiegow(silnik: Any, wyniki: list[dict[str, Any]]) -> dict[str
             await polaczenie.execute(select(ToolCall.run_id, ToolCall.name).where(ToolCall.run_id.in_(ids)))
         ).all():
             narzedzia.setdefault(str(przebieg), Counter())[nazwa] += 1
-        wlasciciele = {wiersz.owner_id for wiersz in wiersze}
-        testowe = (
-            set(
-                (
-                    await polaczenie.execute(
-                        select(RuchKredytow.owner_id)
-                        .where(RuchKredytow.owner_id.in_(wlasciciele), RuchKredytow.powod == "konto-testowe")
-                        .distinct()
-                    )
-                ).scalars()
-            )
-            if wlasciciele
-            else set()
-        )
     return {
         "przebiegi": {str(wiersz.id): wiersz for wiersz in wiersze},
         "kredyty": kredyty,
         "narzedzia": narzedzia,
-        "testowe": testowe,
-        "wlasciciele": wlasciciele,
     }
 
 
@@ -645,15 +631,21 @@ def wiersze_pomiaru(wyniki: list[dict[str, Any]], dane: dict[str, Any]) -> list[
     return wiersze
 
 
-def przydzialy_planow() -> dict[str, int]:
-    """Zakres kredytów: próba i plany z katalogu (odczyt, bez zmian w katalogu planów)."""
-    _nexus()
-    from nexus.platnosci.plany import KATALOG, PLAN_DOMYSLNY, pozycja_katalogu
+#: Zakres kredytów konta próbnego i planów katalogu Nexus Home (``nexus_home/platnosci/plany.py``);
+#: zmiana katalogu w Home — ``zbierz --przydzialy``.
+PRZYDZIALY_HOME = {"próba": 300, "Osobisty": 4_000, "Pro": 20_000, "Grupa": 20_000}
 
-    domyslny = pozycja_katalogu(PLAN_DOMYSLNY)
-    przydzialy = {"próba": domyslny.probny_kredyty if domyslny else 0}
-    for pozycja in KATALOG:
-        przydzialy[pozycja.nazwa] = pozycja.kredyty_okresowo
+
+def przydzialy_planow(tekst: str = "") -> dict[str, int]:
+    """Przydziały do kolumn „mieści się”: ``nazwa=kredyty`` po przecinku albo katalog Home."""
+    if not tekst.strip():
+        return dict(PRZYDZIALY_HOME)
+    przydzialy: dict[str, int] = {}
+    for wpis in tekst.split(","):
+        nazwa, _, ile = wpis.partition("=")
+        if not nazwa.strip() or not ile.strip().isdigit():
+            raise BladPomiaru(f"Przydział „{wpis}” — oczekiwano nazwa=liczba")
+        przydzialy[nazwa.strip()] = int(ile)
     return przydzialy
 
 
@@ -732,6 +724,7 @@ async def zbierz(
     kurs_usd: float | None = None,
     model: str = "",
     wydanie: str = "",
+    przydzialy: str = "",
 ) -> str:
     silnik = silnik_tylko_do_odczytu(adres)
     try:
@@ -739,20 +732,15 @@ async def zbierz(
     finally:
         await silnik.dispose()
     wiersze = wiersze_pomiaru(wyniki, dane)
-    wlasciciele = dane["wlasciciele"]
-    testowe = (
-        "tak" if wlasciciele and wlasciciele <= dane["testowe"] else "NIE — konto bez wpisu „konto-testowe”"
-    )
     naglowek = {
         "Data pomiaru": min((w["start"] for w in wyniki if w.get("start")), default="—")[:10],
         "model": model or "—",
         "wydanie": wydanie or "—",
         "przebiegów": f"{len(wiersze)} (zakończonych `done`: {sum(w['status'] == 'done' for w in wiersze)})",
-        "konto testowe": testowe,
     }
     if kurs_usd is not None:
         naglowek["kurs USD"] = _liczba(kurs_usd, 4)
-    return tabela_markdown(wiersze, przydzialy_planow(), kurs_usd, naglowek)
+    return tabela_markdown(wiersze, przydzialy_planow(przydzialy), kurs_usd, naglowek)
 
 
 # --- wiersz poleceń -----------------------------------------------------------------------
@@ -772,7 +760,6 @@ def main(argumenty: list[str] | None = None) -> int:
     p.add_argument("--ffmpeg", default=None)
     u = polecenia.add_parser("uruchom", help="Zadania koszyka przez API przedsionka")
     u.add_argument("--adres", default="http://127.0.0.1:8950", help="API przedsionka bez bramy")
-    u.add_argument("--email", required=True, help="Konto testowe (nexus-cli konto-testowe)")
     u.add_argument("--katalog", type=Path, required=True, help="Katalog z kroku przygotuj")
     u.add_argument("--wyniki", type=Path, required=True)
     u.add_argument("--zadania", default="", help="Wybrane identyfikatory po przecinku")
@@ -785,6 +772,7 @@ def main(argumenty: list[str] | None = None) -> int:
     z.add_argument("--kurs-usd", type=float, default=None, help="Kurs USD/PLN do kolumny w zł")
     z.add_argument("--model", default="")
     z.add_argument("--wydanie", default="")
+    z.add_argument("--przydzialy", default="", help="Przydziały planów: nazwa=kredyty po przecinku")
     z.add_argument("--do-dokumentu", action="store_true", help=f"Wpisz wynik w {DOKUMENT.relative_to(REPO)}")
     args = parser.parse_args(argumenty)
     try:
@@ -795,12 +783,11 @@ def main(argumenty: list[str] | None = None) -> int:
         if args.polecenie == "uruchom":
             import httpx
 
-            haslo = os.environ.get("NEXUS_POMIAR_HASLO") or getpass.getpass(f"Hasło konta {args.email}: ")
+            klucz = os.environ.get("NEXUS_POMIAR_KLUCZ") or getpass.getpass("Klucz urządzenia konta testowego: ")
             with httpx.Client(base_url=args.adres, timeout=120, headers={"x-nexus-request": "1"}) as klient:
                 wyniki = uruchom(
                     klient,
-                    args.email,
-                    haslo,
+                    klucz,
                     args.katalog,
                     args.wyniki,
                     [nazwa for nazwa in args.zadania.split(",") if nazwa],
@@ -818,6 +805,7 @@ def main(argumenty: list[str] | None = None) -> int:
                 args.kurs_usd,
                 args.model or model_z_konfiguracji(args.konfiguracja),
                 args.wydanie or _wydanie_przedsionka(),
+                args.przydzialy,
             )
         )
         if args.do_dokumentu:
