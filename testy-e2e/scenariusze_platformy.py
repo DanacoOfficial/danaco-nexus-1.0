@@ -11,9 +11,14 @@ E2E_OCZEKUJACE=1 uruchamia go mimo to, a po wydaniu zmiany wystarczy usunąć po
 
 from __future__ import annotations
 
+import base64
+import hashlib
+import hmac
 import json
 import re
+import secrets
 import subprocess
+import time
 import urllib.error
 import urllib.parse
 import uuid
@@ -29,6 +34,14 @@ DOMENA = "danaco-nexus.pl"
 PLIK_KONTA_BEZ_ASYSTENTA = (
     "/danaco-projects/danaco-nexus-1.0/nexus-home/{etap}/konfiguracja/dym-konto-bez-asystenta.env"
 )
+PLIK_SEKRETU_WEBHOOKA = (
+    "/danaco-projects/danaco-nexus-1.0/nexus-home/{etap}/konfiguracja/sekrety/stripe-webhook-sekret"
+)
+KLIENT_HOME = "nexus-one-desktop"
+ZAKRESY_HOME = "openid email profile offline_access nexus.sync"
+# Klucz wyszukiwania ceny planu Personal Premium (miesiąc) z konfiguracji płatności Home.
+KLUCZ_CENY_PREMIUM = "nexus_premium_month"
+POTWIERDZENIE_USUNIECIA = "USUWAM"
 
 Krok = tuple[bool, str]
 
@@ -94,6 +107,7 @@ class Kontekst:
     naglowki_bramy: Mapping[str, str]
     polecenie_node: tuple[str, ...]
     konto_bez_asystenta: tuple[str, str] | None = None
+    plik_sekretu_webhooka: str = ""
 
     def na_etap(self, adres: str) -> str:
         """Adres kanoniczny (produkcja) przepisany na host sprawdzanego etapu."""
@@ -468,6 +482,310 @@ def scenariusz_wyprobuj(kontekst: Kontekst) -> Rezultat:
     return wynik
 
 
+# --- 8. wybór planu -> płatność -> dostęp w Nexusie --------------------------------------------
+
+
+def podpisz_zdarzenie(ladunek: bytes, sekret: str, znacznik: int) -> str:
+    """Nagłówek ``Stripe-Signature`` jak go liczy Stripe: HMAC-SHA256 z ``<znacznik>.<treść>``."""
+    podpis = hmac.new(sekret.encode(), f"{znacznik}.".encode() + ladunek, hashlib.sha256).hexdigest()
+    return f"t={znacznik},v1={podpis}"
+
+
+def zdarzenie_subskrypcji(typ: str, konto: str, numer: str, status: str, czas: int) -> dict[str, Any]:
+    """Zdarzenie Stripe o subskrypcji planu Personal Premium, w postaci, jaką przyjmuje webhook Home.
+
+    Konto wskazują metadane subskrypcji, plan — klucz wyszukiwania ceny pozycji; Home nie odpytuje
+    przy tym API Stripe.
+    """
+    return {
+        "id": f"evt_e2e_{numer}_{typ.rsplit('.', 1)[-1]}",
+        "object": "event",
+        "type": typ,
+        "created": czas,
+        "data": {
+            "object": {
+                "id": f"sub_e2e_{numer}",
+                "object": "subscription",
+                "customer": f"cus_e2e_{numer}",
+                "status": status,
+                "cancel_at_period_end": False,
+                "metadata": {"uzytkownik": konto, "plan": "premium", "okres": "miesiac"},
+                "items": {
+                    "data": [
+                        {
+                            "id": f"si_e2e_{numer}",
+                            "price": {"id": f"price_e2e_{numer}", "lookup_key": KLUCZ_CENY_PREMIUM},
+                            "current_period_start": czas,
+                            "current_period_end": czas + 30 * 86400,
+                        }
+                    ]
+                },
+            }
+        },
+    }
+
+
+def plik_sekretu_webhooka(srodowisko: Mapping[str, str], nazwa_etapu: str) -> str:
+    """Ścieżka pliku z sekretem webhooka etapu (sam sekret czyta dopiero scenariusz)."""
+    return srodowisko.get("E2E_PLIK_SEKRETU_WEBHOOKA") or PLIK_SEKRETU_WEBHOOKA.format(etap=nazwa_etapu)
+
+
+def roszczenia_tokenu(jwt: str) -> dict[str, Any]:
+    """Treść JWT bez sprawdzania podpisu; pusty słownik, gdy token jest nieczytelny."""
+    try:
+        czesc = jwt.split(".")[1]
+        dane = json.loads(base64.urlsafe_b64decode(czesc + "=" * (-len(czesc) % 4)))
+    except (IndexError, ValueError):
+        return {}
+    return dane if isinstance(dane, dict) else {}
+
+
+def _b64url(dane: bytes) -> str:
+    return base64.urlsafe_b64encode(dane).rstrip(b"=").decode()
+
+
+def tokeny_home(kontekst: Kontekst, klient: Any, wynik: Rezultat, etykieta: str) -> dict[str, Any]:
+    """Kod z PKCE dla zalogowanego w Home klienta i jego wymiana na tokeny; pusty słownik przy błędzie.
+
+    Adresy ``/oauth/*`` i ``/api/dostep/*`` przedsionka są poza hasłem bramy, więc nagłówek bramy
+    nie jest tu wysyłany (``/api/dostep/ja`` potrzebuje Authorization: Bearer).
+    """
+    weryfikator = _b64url(secrets.token_bytes(48))
+    stan = _b64url(secrets.token_bytes(16))
+    powrot = f"{kontekst.home}/oauth/nexus-one/callback"
+    parametry = {
+        "response_type": "code",
+        "client_id": KLIENT_HOME,
+        "redirect_uri": powrot,
+        "scope": ZAKRESY_HOME,
+        "state": stan,
+        "nonce": _b64url(secrets.token_bytes(16)),
+        "code_challenge": _b64url(hashlib.sha256(weryfikator.encode()).digest()),
+        "code_challenge_method": "S256",
+        "device_name": "Testy E2E płatności",
+    }
+    odpowiedz = klient.zadanie("GET", f"{kontekst.home}/oauth/authorize?" + urllib.parse.urlencode(parametry))
+    cel = urllib.parse.urlsplit(lokalizacja(odpowiedz))
+    zapytanie = urllib.parse.parse_qs(cel.query)
+    if not wynik.krok(
+        odpowiedz.status in (302, 303) and "code" in zapytanie and zapytanie.get("state") == [stan],
+        f"{etykieta}: autoryzacja klienta {KLIENT_HOME} — HTTP {odpowiedz.status}",
+    ):
+        return {}
+    odpowiedz = klient.zadanie(
+        "POST",
+        f"{kontekst.home}/oauth/token",
+        formularz={
+            "grant_type": "authorization_code",
+            "code": zapytanie["code"][0],
+            "redirect_uri": powrot,
+            "client_id": KLIENT_HOME,
+            "code_verifier": weryfikator,
+        },
+    )
+    tokeny = odpowiedz.json()
+    if not wynik.krok(
+        odpowiedz.status == 200 and "access_token" in tokeny and "id_token" in tokeny,
+        f"{etykieta}: wymiana kodu na tokeny Home — HTTP {odpowiedz.status}",
+    ):
+        return {}
+    return tokeny
+
+
+def sprawdz_dostep_home(
+    kontekst: Kontekst, klient: Any, wynik: Rezultat, etykieta: str, tokeny: dict[str, Any], plan: str | None
+) -> None:
+    """Plan konta w ``/api/dostep/ja`` i w ``id_token`` (nexus_plan, nexus_krotnosc_agenta) według umowy."""
+    umowa = next((p for p in PLANY_UMOWY if p.kod == plan), None)
+    krotnosc = umowa.krotnosc_agenta if umowa else 0
+    uslugi = ["agent"] if umowa and umowa.asystent else []
+    odpowiedz = klient.zadanie(
+        "GET",
+        f"{kontekst.home}/api/dostep/ja?aplikacja=nexus",
+        naglowki={"authorization": f"Bearer {tokeny['access_token']}"},
+    )
+    dostep = odpowiedz.json()
+    wynik.krok(
+        odpowiedz.status == 200
+        and dostep.get("plan") == plan
+        and dostep.get("nexus_uslugi") == uslugi
+        and dostep.get("nexus_krotnosc_agenta") == krotnosc
+        and dostep.get("nexus_active") is bool(uslugi),
+        f"{etykieta}: /api/dostep/ja — HTTP {odpowiedz.status}, plan {dostep.get('plan')}, "
+        f"krotność {dostep.get('nexus_krotnosc_agenta')} (oczekiwano {plan}, {krotnosc})",
+    )
+    tozsamosc = roszczenia_tokenu(tokeny["id_token"])
+    wynik.krok(
+        tozsamosc.get("nexus_plan") == plan and tozsamosc.get("nexus_krotnosc_agenta") == krotnosc,
+        f"{etykieta}: id_token niesie nexus_plan {tozsamosc.get('nexus_plan')} "
+        f"i nexus_krotnosc_agenta {tozsamosc.get('nexus_krotnosc_agenta')}",
+    )
+
+
+def wyslij_zdarzenie(kontekst: Kontekst, klient: Any, sekret: str, zdarzenie: dict[str, Any]) -> Any:
+    """Wysyła podpisane zdarzenie Stripe na webhook Home (za bramą przedsionka)."""
+    ladunek = json.dumps(zdarzenie, separators=(",", ":")).encode()
+    naglowki = {
+        **kontekst.naglowki_bramy,
+        "content-type": "application/json",
+        "stripe-signature": podpisz_zdarzenie(ladunek, sekret, int(time.time())),
+    }
+    return klient.zadanie(
+        "POST", f"{kontekst.home}/api/konto/platnosci/webhook", dane=ladunek, naglowki=naglowki
+    )
+
+
+def przyjete(odpowiedz: Any) -> bool:
+    """Webhook odpowiedział 200 i zdarzenie zostało obsłużone (a nie pominięte jako obce)."""
+    tresc = odpowiedz.json()
+    return odpowiedz.status == 200 and tresc.get("obsluzone") is True and not tresc.get("duplikat")
+
+
+def scenariusz_platnosc(kontekst: Kontekst) -> Rezultat:
+    wynik = Rezultat("platnosc-plan")
+    if kontekst.nazwa_etapu == "produkcja":
+        wynik.stan = "POMINIĘTY"
+        wynik.powod = (
+            "scenariusz podpisuje zdarzenia Stripe sekretem webhooka i zakłada konto testowe; "
+            "na produkcji nie wolno symulować płatności, uruchamia się go wyłącznie na przedsionku"
+        )
+        return wynik
+    try:
+        sekret = Path(kontekst.plik_sekretu_webhooka).read_text(encoding="utf-8").strip()
+    except OSError as blad:
+        wynik.krok(False, f"nie można odczytać sekretu webhooka przedsionka: {blad.strerror}")
+        return wynik
+    if not wynik.krok(sekret.startswith("whsec_"), "sekret webhooka przedsionka ma postać whsec_…"):
+        return wynik
+
+    numer = secrets.token_hex(6)
+    email = f"e2e-platnosc-{numer}@test.invalid"
+    haslo = secrets.token_urlsafe(24)
+    klient = kontekst.nowy_klient()
+    naglowki = {"x-nexus-request": "1", **kontekst.naglowki_bramy}
+    konto = ""
+    czas = int(time.time())
+    subskrypcja_aktywna = False
+    tokeny: dict[str, Any] = {}
+    zalogowano_w_nexusie = False
+    try:
+        odpowiedz = klient.zadanie(
+            "POST",
+            f"{kontekst.home}/api/konto/rejestracja",
+            json_={"email": email, "password": haslo, "name": "Test E2E płatności"},
+            naglowki=naglowki,
+        )
+        konto = str(odpowiedz.json().get("id") or "")
+        if not wynik.krok(
+            odpowiedz.status == 201 and bool(konto),
+            f"założenie konta testowego w Home — HTTP {odpowiedz.status}",
+        ):
+            return wynik
+        tokeny = tokeny_home(kontekst, klient, wynik, "przed płatnością")
+        if not tokeny:
+            return wynik
+        sprawdz_dostep_home(kontekst, klient, wynik, "przed płatnością", tokeny, None)
+
+        utworzona = zdarzenie_subskrypcji("customer.subscription.created", konto, numer, "active", czas)
+        odpowiedz = wyslij_zdarzenie(kontekst, klient, sekret, utworzona)
+        subskrypcja_aktywna = odpowiedz.status == 200
+        if not wynik.krok(
+            przyjete(odpowiedz), f"webhook: customer.subscription.created — HTTP {odpowiedz.status}"
+        ):
+            return wynik
+        powtorzone = wyslij_zdarzenie(kontekst, klient, sekret, utworzona)
+        wynik.krok(
+            powtorzone.status == 200 and powtorzone.json().get("duplikat") is True,
+            f"webhook: powtórzone zdarzenie rozpoznane jako duplikat — HTTP {powtorzone.status}",
+        )
+        zle_podpisane = klient.zadanie(
+            "POST",
+            f"{kontekst.home}/api/konto/platnosci/webhook",
+            dane=b"{}",
+            naglowki={**kontekst.naglowki_bramy, "stripe-signature": "t=1,v1=00"},
+        )
+        wynik.krok(
+            zle_podpisane.status == 400, f"webhook: zły podpis odrzucony — HTTP {zle_podpisane.status}"
+        )
+
+        # Nowy kod autoryzacji: tokeny sprzed płatności niosą stary plan.
+        tokeny_po = tokeny_home(kontekst, klient, wynik, "po płatności")
+        if tokeny_po:
+            tokeny = tokeny_po
+            sprawdz_dostep_home(kontekst, klient, wynik, "po płatności", tokeny, "premium")
+
+        zalogowano_w_nexusie = przejdz_logowanie_aplikacji(kontekst, klient, wynik, email, haslo)
+        if zalogowano_w_nexusie:
+            asystent = klient.zadanie(
+                "GET", f"{kontekst.nexus}/api/conversations", naglowki=dict(kontekst.naglowki_bramy)
+            )
+            wynik.krok(
+                asystent.status == 200, f"asystent Nexus na planie Personal Premium — HTTP {asystent.status}"
+            )
+    except (urllib.error.URLError, TimeoutError, OSError) as blad:
+        wynik.krok(False, f"brak połączenia: {getattr(blad, 'reason', blad)}")
+    finally:
+        sprzatnij_konto_platnosci(
+            kontekst,
+            klient,
+            wynik,
+            sekret,
+            (konto, numer, email, haslo),
+            subskrypcja_aktywna,
+            zalogowano_w_nexusie,
+        )
+    return wynik
+
+
+def sprzatnij_konto_platnosci(
+    kontekst: Kontekst,
+    klient: Any,
+    wynik: Rezultat,
+    sekret: str,
+    dane: tuple[str, str, str, str],
+    subskrypcja_aktywna: bool,
+    zalogowano_w_nexusie: bool,
+) -> None:
+    """Kończy symulowaną subskrypcję, zamyka sesje i usuwa konto testowe; każdy krok niezależnie."""
+    konto, numer, email, haslo = dane
+    naglowki = {"x-nexus-request": "1", **kontekst.naglowki_bramy}
+    if not konto:
+        return
+
+    def krok(opis: str, wywolanie: Callable[[], Any], oczekiwany: Callable[[Any], bool]) -> None:
+        try:
+            odpowiedz = wywolanie()
+            wynik.krok(oczekiwany(odpowiedz), f"sprzątanie: {opis} — HTTP {odpowiedz.status}")
+        except (urllib.error.URLError, TimeoutError, OSError) as blad:
+            wynik.krok(False, f"sprzątanie: {opis}: {getattr(blad, 'reason', blad)}")
+
+    if subskrypcja_aktywna:
+        usunieta = zdarzenie_subskrypcji(
+            "customer.subscription.deleted", konto, numer, "canceled", int(time.time()) + 1
+        )
+        krok(
+            "zakończenie symulowanej subskrypcji (customer.subscription.deleted)",
+            lambda: wyslij_zdarzenie(kontekst, klient, sekret, usunieta),
+            przyjete,
+        )
+    if zalogowano_w_nexusie:
+        krok(
+            "wylogowanie z aplikacji",
+            lambda: klient.zadanie("POST", f"{kontekst.nexus}/api/auth/logout", naglowki=naglowki),
+            lambda odpowiedz: odpowiedz.status == 200,
+        )
+    krok(
+        f"usunięcie konta testowego {email}",
+        lambda: klient.zadanie(
+            "DELETE",
+            f"{kontekst.home}/api/konto",
+            json_={"password": haslo, "potwierdzenie": POTWIERDZENIE_USUNIECIA},
+            naglowki=naglowki,
+        ),
+        lambda odpowiedz: odpowiedz.status == 200,
+    )
+
+
 # --- 7. tabela domen ---------------------------------------------------------------------------
 
 
@@ -594,6 +912,16 @@ SCENARIUSZE: tuple[Scenariusz, ...] = (
         scenariusz_linki_prawne,
         "linki prawne na stronach platformy i Nexusa oraz w aplikacji prowadzą do danaco-nexus.pl, 200",
         oczekuje="czeka na wydanie dokumentów platformy w Home i odsyłaczy do nich w Nexusie",
+    ),
+    Scenariusz(
+        "platnosc-plan",
+        scenariusz_platnosc,
+        "konto testowe → podpisane zdarzenie Stripe na webhook Home → plan Personal Premium w /api/dostep "
+        "i dostęp do asystenta w Nexusie; tylko przedsionek, na produkcji pominięty",
+        oczekuje=(
+            "czeka na wydanie Nexus Home przedsionka, który wczyta sekret webhooka z "
+            "NEXUS_HOME_PLATNOSCI_WEBHOOK_SEKRET_PLIK i plany z umowy"
+        ),
     ),
     Scenariusz(
         "tabela-domen",

@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+import base64
+import hashlib
+import hmac
 import importlib.util
 import json
 import sys
@@ -156,6 +159,7 @@ def test_kazdy_scenariusz_zalezny_od_wydania_ma_czytelny_powod() -> None:
         "konto-bez-asystenta",
         "wyprobuj-zamkniete",
         "linki-prawne",
+        "platnosc-plan",
         "tabela-domen",
     }
     assert nazwy["tabela-domen"].oczekuje == ""
@@ -316,3 +320,167 @@ def test_raport_liczy_oczekujace_osobno() -> None:
     )
     assert kod == 0 and "OCZEKUJE   cennik — czeka na wydanie katalogu planów" in tekst
     assert tekst.splitlines()[-1] == "WYNIK: OK — zielone 1, błędy 0, pominięte 0, oczekujące na wydanie 1"
+
+
+SEKRET_TESTOWY = "whsec_" + "t" * 40
+
+
+class AtrapaPlatnosci:
+    """Home przedsionka i Nexus w pamięci: webhook z weryfikacją podpisu, plan, tokeny, usuwanie konta."""
+
+    def __init__(self, home: str, nexus: str, *, sekret: str = SEKRET_TESTOWY, zepsuty_webhook: bool = False):
+        self.home, self.nexus, self.sekret = home, nexus, sekret
+        self.zepsuty_webhook = zepsuty_webhook
+        self.plan: str | None = None
+        self.konto_istnieje = False
+        self.zdarzenia: list[dict] = []
+        self.widziane: set[str] = set()
+        self.zadania: list[tuple[str, str]] = []
+        self.stan_oauth = ""
+
+    @staticmethod
+    def _jwt(roszczenia: dict) -> str:
+        czesc = base64.urlsafe_b64encode(json.dumps(roszczenia).encode()).rstrip(b"=").decode()
+        return f"e30.{czesc}.x"
+
+    def _pola_planu(self) -> dict:
+        asystent = self.plan == "premium"
+        return {
+            "plan": self.plan,
+            "nexus_uslugi": ["agent"] if asystent else [],
+            "nexus_krotnosc_agenta": 1 if asystent else 0,
+            "nexus_active": asystent,
+        }
+
+    def _webhook(self, dane: bytes, naglowki: dict) -> Odp:
+        podpis = naglowki.get("stripe-signature", "")
+        znacznik, _, reszta = podpis.partition(",v1=")
+        oczekiwany = hmac.new(
+            self.sekret.encode(), f"{znacznik[2:]}.".encode() + dane, hashlib.sha256
+        ).hexdigest()
+        if not hmac.compare_digest(reszta, oczekiwany):
+            return Odp(400)
+        zdarzenie = json.loads(dane)
+        if zdarzenie["id"] in self.widziane:
+            return Odp(200, tresc=b'{"otrzymano": true, "duplikat": true}')
+        self.widziane.add(zdarzenie["id"])
+        self.zdarzenia.append(zdarzenie)
+        if self.zepsuty_webhook:
+            return Odp(200, tresc=b'{"otrzymano": true, "obsluzone": false}')
+        self.plan = "premium" if zdarzenie["type"].endswith("created") else None
+        return Odp(200, tresc=b'{"otrzymano": true, "obsluzone": true}')
+
+    def zadanie(
+        self, metoda: str, adres: str, *, naglowki=None, json_=None, formularz=None, dane=None
+    ) -> Odp:
+        sciezka = adres.split("?")[0]
+        self.zadania.append((metoda, sciezka))
+        naglowki = {k.lower(): v for k, v in (naglowki or {}).items()}
+        home, nexus = self.home, self.nexus
+        if (metoda, sciezka) == ("POST", f"{home}/api/konto/rejestracja"):
+            self.konto_istnieje = True
+            return Odp(201, tresc=json.dumps({"id": "7d3b0f6e-2f9b-4b53-8a53-3f5f6c1a9a10"}).encode())
+        if (metoda, sciezka) == ("GET", f"{home}/oauth/authorize"):
+            stan = adres.split("state=")[1].split("&")[0]
+            return Odp(302, {"Location": f"{home}/oauth/nexus-one/callback?code=k&state={stan}"})
+        if (metoda, sciezka) == ("POST", f"{home}/oauth/token"):
+            pola = self._pola_planu()
+            id_token = self._jwt(
+                {"nexus_plan": pola["plan"], "nexus_krotnosc_agenta": pola["nexus_krotnosc_agenta"]}
+            )
+            return Odp(200, tresc=json.dumps({"access_token": "a", "id_token": id_token}).encode())
+        if (metoda, sciezka) == ("GET", f"{home}/api/dostep/ja"):
+            if naglowki.get("authorization") != "Bearer a":
+                return Odp(401)
+            return Odp(200, tresc=json.dumps(self._pola_planu()).encode())
+        if (metoda, sciezka) == ("POST", f"{home}/api/konto/platnosci/webhook"):
+            if self.zepsuty_webhook and not dane:
+                return Odp(400)
+            return self._webhook(dane or b"", naglowki)
+        if (metoda, sciezka) == ("POST", f"{home}/api/konto/logowanie"):
+            return Odp(200)
+        if (metoda, sciezka) == ("GET", f"{nexus}/api/auth/home/zaloguj"):
+            return Odp(200)
+        if (metoda, sciezka) == ("GET", f"{nexus}/api/auth/me"):
+            return Odp(200)
+        if (metoda, sciezka) == ("GET", f"{nexus}/api/conversations"):
+            return Odp(200 if self.plan == "premium" else 402)
+        if (metoda, sciezka) == ("POST", f"{nexus}/api/auth/logout"):
+            return Odp(200)
+        if (metoda, sciezka) == ("DELETE", f"{home}/api/konto"):
+            if self.plan or json_ != {"password": json_["password"], "potwierdzenie": "USUWAM"}:
+                return Odp(409)
+            self.konto_istnieje = False
+            return Odp(200)
+        return Odp(404)
+
+
+def kontekst_platnosci(tmp_path: Path, atrapa: AtrapaPlatnosci, nazwa: str = "przedsionek") -> object:
+    plik = tmp_path / "stripe-webhook-sekret"
+    plik.write_text(SEKRET_TESTOWY + "\n", encoding="utf-8")
+    return kontekst(atrapa, nazwa, plik_sekretu_webhooka=str(plik))
+
+
+def nowa_atrapa_platnosci(**opcje: object) -> AtrapaPlatnosci:
+    return AtrapaPlatnosci("https://test.danaco-nexus.pl", "https://test-app.danaco-nexus.pl", **opcje)
+
+
+def test_platnosc_nadaje_plan_premium_i_sprzata_konto(tmp_path: Path) -> None:
+    atrapa = nowa_atrapa_platnosci()
+    wynik = sc.scenariusz_platnosc(kontekst_platnosci(tmp_path, atrapa))
+    assert wynik.stan == "OK", [k for k in wynik.kroki if not k[0]]
+    assert [z["type"] for z in atrapa.zdarzenia] == [
+        "customer.subscription.created",
+        "customer.subscription.deleted",
+    ]
+    cena = atrapa.zdarzenia[0]["data"]["object"]["items"]["data"][0]["price"]["lookup_key"]
+    assert cena == "nexus_premium_month"
+    assert atrapa.plan is None and not atrapa.konto_istnieje
+    kolejnosc = [z for z in atrapa.zadania if z[0] == "DELETE" or z[1].endswith("/webhook")]
+    assert kolejnosc[-1][0] == "DELETE"
+    opisy = " ".join(opis for _, opis in wynik.kroki)
+    assert "SEKRET" not in opisy and SEKRET_TESTOWY not in opisy
+
+
+def test_platnosc_pomijana_na_produkcji_z_powodem(tmp_path: Path) -> None:
+    atrapa = AtrapaPlatnosci("https://danaco-nexus.pl", "https://app.danaco-nexus.pl")
+    wynik = sc.scenariusz_platnosc(kontekst_platnosci(tmp_path, atrapa, "produkcja"))
+    assert wynik.stan == "POMINIĘTY" and "produkcji" in wynik.powod
+    assert atrapa.zadania == []
+
+
+def test_platnosc_bez_pliku_sekretu_konczy_sie_bledem_bez_zadan(tmp_path: Path) -> None:
+    atrapa = nowa_atrapa_platnosci()
+    ctx = kontekst(atrapa, plik_sekretu_webhooka=str(tmp_path / "brak"))
+    wynik = sc.scenariusz_platnosc(ctx)
+    assert wynik.stan == "BŁĄD" and "sekretu webhooka" in wynik.kroki[0][1]
+    assert atrapa.zadania == []
+
+
+def test_platnosc_odrzucona_przez_webhook_psuje_wynik_i_mimo_to_sprzata(tmp_path: Path) -> None:
+    atrapa = nowa_atrapa_platnosci(zepsuty_webhook=True)
+    wynik = sc.scenariusz_platnosc(kontekst_platnosci(tmp_path, atrapa))
+    zle = [opis for ok, opis in wynik.kroki if not ok]
+    assert wynik.stan == "BŁĄD" and any("customer.subscription.created" in o for o in zle)
+    assert not atrapa.konto_istnieje
+
+
+def test_platnosc_z_innym_sekretem_jest_odrzucona(tmp_path: Path) -> None:
+    atrapa = nowa_atrapa_platnosci(sekret="whsec_" + "x" * 40)
+    wynik = sc.scenariusz_platnosc(kontekst_platnosci(tmp_path, atrapa))
+    assert wynik.stan == "BŁĄD" and atrapa.zdarzenia == []
+
+
+def test_podpis_zdarzenia_zgodny_ze_schematem_stripe() -> None:
+    ladunek = b'{"id":"evt_1"}'
+    naglowek = sc.podpisz_zdarzenie(ladunek, SEKRET_TESTOWY, 1_700_000_000)
+    oczekiwany = hmac.new(SEKRET_TESTOWY.encode(), b"1700000000." + ladunek, hashlib.sha256).hexdigest()
+    assert naglowek == f"t=1700000000,v1={oczekiwany}"
+
+
+def test_scenariusz_platnosci_jest_w_rejestrze_i_czeka_na_wydanie() -> None:
+    wpis = next(s for s in sc.SCENARIUSZE if s.nazwa == "platnosc-plan")
+    assert wpis.oczekuje.startswith("czeka na wydanie")
+    assert sc.plik_sekretu_webhooka({}, "przedsionek").endswith(
+        "nexus-home/przedsionek/konfiguracja/sekrety/stripe-webhook-sekret"
+    )
