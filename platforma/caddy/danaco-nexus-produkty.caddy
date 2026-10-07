@@ -1,7 +1,7 @@
 # Nexus One (one.) i Nexus Mail (poczta.) oraz ich przedsionki. Nexus One nie ma jeszcze strony: adres
 # przekierowuje (302, tymczasowo) na sekcję produktu w Nexus Home, a przedsionek — na sekcję w przedsionku
 # Nexus Home. Nexus Mail (poczta.) to webmail z ustawieniami i portalem administratora (stos nexus-mail@<etap>:
-# produkcja 127.0.0.1:8960–8963 i serwer poczty hosta 127.0.0.1:8080, przedsionek 8970–8973 i 8977).
+# produkcja 127.0.0.1:8910–8913 i serwer poczty hosta 127.0.0.1:8080, przedsionek 8900–8903 i 8907).
 # Usługi Nexus One (produkcja) działają pod api.danaco-nexus.pl/nexus-one2/* (danaco-nexus-aplikacja.caddy),
 # a usługi przedsionka — pod test.danaco-nexus.pl/nexus-one2/* (danaco-nexus-home.caddy);
 # pod domeną główną ich nie było, więc one. ich nie przejmuje.
@@ -22,7 +22,7 @@ poczta.danaco-nexus.pl {
 		}
 		import danaco-nexus-dziennik-bez-kodu
 	}
-	import danaco-nexus-mail 127.0.0.1:8960 127.0.0.1:8961 127.0.0.1:8962 127.0.0.1:8963 127.0.0.1:8080
+	import danaco-nexus-mail 127.0.0.1:8910 127.0.0.1:8911 127.0.0.1:8912 127.0.0.1:8913 127.0.0.1:8080
 }
 
 test-one.danaco-nexus.pl {
@@ -51,5 +51,5 @@ test-poczta.danaco-nexus.pl {
 		}
 		import danaco-nexus-dziennik-bez-kodu
 	}
-	import danaco-nexus-mail 127.0.0.1:8970 127.0.0.1:8971 127.0.0.1:8972 127.0.0.1:8973 127.0.0.1:8977
+	import danaco-nexus-mail 127.0.0.1:8900 127.0.0.1:8901 127.0.0.1:8902 127.0.0.1:8903 127.0.0.1:8907
 }

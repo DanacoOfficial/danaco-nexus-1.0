@@ -16,9 +16,9 @@ repozytorium to źródło plików witryn. Układ domen z kroku 5.1 planu Nexus 1
 | `api.` | samo API `8930` i usługi Nexus One drugiego toru `8990–8992`; reszta 301 na `danaco-nexus.pl` (bez zmian) | `danaco-nexus-aplikacja.caddy` |
 | `nexus.`, `test-nexus.` | witryna Nexusa: wydania `nexus/witryna/produkcja/biezaca` i `nexus/witryna/przedsionek/wersja` | `danaco-nexus-witryna.caddy` |
 | `one.` | 302 na `https://danaco-nexus.pl/#nexus-one` | `danaco-nexus-produkty.caddy` |
-| `poczta.` | Nexus Mail: webmail `127.0.0.1:8960`, `/ustawienia` 8961, `/admin` 8962, wymiana tokenu poczty 8963, JMAP i DAV do serwera poczty `127.0.0.1:8080` | `danaco-nexus-produkty.caddy` |
+| `poczta.` | Nexus Mail: webmail `127.0.0.1:8910`, `/ustawienia` 8911, `/admin` 8912, wymiana tokenu poczty 8913, JMAP i DAV do serwera poczty `127.0.0.1:8080` | `danaco-nexus-produkty.caddy` |
 | `test-one.` | hasło, potem 302 na `https://test.danaco-nexus.pl/#nexus-one` | `danaco-nexus-produkty.caddy` |
-| `test-poczta.` | hasło; przedsionek Nexus Mail 8970–8973, JMAP do serwera poczty przedsionka 8977 | `danaco-nexus-produkty.caddy` |
+| `test-poczta.` | hasło; przedsionek Nexus Mail 8900–8903, JMAP do serwera poczty przedsionka 8907 | `danaco-nexus-produkty.caddy` |
 | `cloud.` | Nextcloud `127.0.0.1:8940` (bez zmian) | `danaco-nexus-chmura.caddy` |
 | `mail.`, `mta-sts.`, `autoconfig.`, `nexus.mail.pl` | poczta (bez zmian) | `poczta.caddy` |
 | fragmenty wspólne | nagłówki, dziennik, Nexus One, zaplecze i strona Nexus Home, proxy aplikacji, wspólne cechy przedsionków | `00-nexus-wspolne.caddy` |

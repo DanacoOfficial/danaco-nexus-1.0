@@ -24,13 +24,13 @@ def test_etapy_poczty_na_swoich_portach() -> None:
     produkty = (CADDY / "danaco-nexus-produkty.caddy").read_text(encoding="utf-8")
     produkcja = _blok(produkty, "poczta.danaco-nexus.pl {")
     assert (
-        "import danaco-nexus-mail 127.0.0.1:8960 127.0.0.1:8961 127.0.0.1:8962 127.0.0.1:8963 127.0.0.1:8080"
+        "import danaco-nexus-mail 127.0.0.1:8910 127.0.0.1:8911 127.0.0.1:8912 127.0.0.1:8913 127.0.0.1:8080"
         in produkcja
     )
     assert "redir" not in produkcja
     przedsionek = _blok(produkty, "test-poczta.danaco-nexus.pl {")
     assert "\timport danaco-nexus-przedsionek\n" in przedsionek and "basic_auth @z_zewnatrz" in przedsionek
     assert (
-        "import danaco-nexus-mail 127.0.0.1:8970 127.0.0.1:8971 127.0.0.1:8972 127.0.0.1:8973 127.0.0.1:8977"
+        "import danaco-nexus-mail 127.0.0.1:8900 127.0.0.1:8901 127.0.0.1:8902 127.0.0.1:8903 127.0.0.1:8907"
         in przedsionek
     )
