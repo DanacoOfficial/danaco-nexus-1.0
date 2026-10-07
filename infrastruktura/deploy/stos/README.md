@@ -22,7 +22,7 @@ Wersja to obrazy `nexus-account-api:<znacznik>` i `nexus-update-server:<znacznik
 
 | Ścieżka w wersji | Co |
 |---|---|
-| `infrastruktura/deploy/stos/compose.yaml`, `stack.sh` | stos i jego uruchomienie (`stack.sh <etap> up\|stop\|threats\|ps\|config`) |
+| `infrastruktura/deploy/stos/compose.yaml`, `stack.sh` | stos i jego uruchomienie (`stack.sh <etap> up\|stop\|down\|threats\|ps\|config`) |
 | `infrastruktura/deploy/stos/<etap>.env` | ustawienia publiczne etapu (porty, wystawca, katalog danych) |
 | `infrastruktura/deploy/stos/obrazy.env` | obrazy wersji dla compose (`NEXUS_ONE_OBRAZ_KONTO`, `NEXUS_ONE_OBRAZ_AKTUALIZACJE`) |
 | `infrastruktura/deploy/stos/obrazy.id` | identyfikatory obrazów z budowy; promocja odmawia, gdy znacznik wskazuje inny obraz |
