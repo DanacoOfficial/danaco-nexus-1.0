@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Runs the Nexus Mail stack of a stage from the release this file belongs to (unit nexus-mail@<etap>).
+# Runs the Nexus Mail stack of a stage from the release this file belongs to (unit danaco-nexus-mail@<etap>).
 #
 #   stack.sh przedsionek|produkcja up|stop|down|ps|config
 #
