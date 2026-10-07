@@ -3,7 +3,7 @@ import { z } from 'zod';
 
 /** Server-side configuration of the Account Center BFF (ADR-0021, ADR-0022), validated once per process. */
 export const CenterConfigSchema = z.object({
-  /** Public origin of Account Center, for example `https://poczta.danaco-nexus.pl/skrzynki`. */
+  /** Public origin of Account Center, for example `https://poczta.danaco-nexus.pl/ustawienia` (with the base path). */
   PUBLIC_URL: z.url(),
   /** Issuer of Nexus Home (accounts), for example `https://danaco-nexus.pl`. */
   HOME_ISSUER: z.url(),

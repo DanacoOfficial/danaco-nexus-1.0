@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import type { MessageKey } from '../i18n/messages';
+import { withBasePath } from '../base-path';
 
 interface Group {
   id: string;
@@ -33,7 +34,7 @@ export function GroupManager({ t, domains }: { t: Record<MessageKey, string>; do
   const [failure, setFailure] = useState<string | null>(null);
 
   const load = useCallback(async () => {
-    const response = await fetch('/api/groups', { headers: HEADERS });
+    const response = await fetch(withBasePath('/api/groups'), { headers: HEADERS });
     const body: unknown = response.ok ? await response.json() : [];
     setList(Array.isArray(body) ? (body as Group[]) : []);
   }, []);
@@ -76,7 +77,9 @@ export function GroupManager({ t, domains }: { t: Record<MessageKey, string>; do
               <button
                 type="button"
                 className="text-danger"
-                onClick={() => void send(`/api/groups/${encodeURIComponent(group.id)}`, 'DELETE')}
+                onClick={() =>
+                  void send(withBasePath(`/api/groups/${encodeURIComponent(group.id)}`), 'DELETE')
+                }
               >
                 {t.deleteGroup}
               </button>
@@ -87,7 +90,7 @@ export function GroupManager({ t, domains }: { t: Record<MessageKey, string>; do
                 className={input}
                 defaultValue={group.recipients.join('\n')}
                 onBlur={(event) =>
-                  void send(`/api/groups/${encodeURIComponent(group.id)}`, 'PUT', {
+                  void send(withBasePath(`/api/groups/${encodeURIComponent(group.id)}`), 'PUT', {
                     recipients: parseMembers(event.target.value),
                   })
                 }
@@ -100,7 +103,7 @@ export function GroupManager({ t, domains }: { t: Record<MessageKey, string>; do
         className="flex flex-col gap-2"
         onSubmit={(event) => {
           event.preventDefault();
-          void send('/api/groups', 'POST', {
+          void send(withBasePath('/api/groups'), 'POST', {
             localPart: name,
             domain,
             recipients: parseMembers(members),

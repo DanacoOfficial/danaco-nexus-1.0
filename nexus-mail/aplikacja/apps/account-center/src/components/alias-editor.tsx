@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import type { MessageKey } from '../i18n/messages';
+import { withBasePath } from '../base-path';
 
 const HEADERS = { 'content-type': 'application/json', 'x-requested-with': 'nexus' };
 
@@ -22,7 +23,7 @@ export function AliasEditor({
 
   async function save(next: string[]) {
     setFailure(null);
-    const response = await fetch(`/api/mailboxes/${encodeURIComponent(mailboxId)}/aliases`, {
+    const response = await fetch(withBasePath(`/api/mailboxes/${encodeURIComponent(mailboxId)}/aliases`), {
       method: 'PUT',
       headers: HEADERS,
       body: JSON.stringify({ aliases: next }),

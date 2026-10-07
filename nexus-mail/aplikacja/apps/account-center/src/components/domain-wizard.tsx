@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import type { MessageKey } from '../i18n/messages';
+import { withBasePath } from '../base-path';
 
 interface Domain {
   name: string;
@@ -33,7 +34,7 @@ export function DomainWizard({ t, onVerified }: { t: Record<MessageKey, string>;
   const [failure, setFailure] = useState<string | null>(null);
 
   const load = useCallback(async () => {
-    const response = await fetch('/api/domains', { headers: HEADERS });
+    const response = await fetch(withBasePath('/api/domains'), { headers: HEADERS });
     const body: unknown = response.ok ? await response.json() : [];
     setList(Array.isArray(body) ? (body as Domain[]) : []);
   }, []);
@@ -57,14 +58,17 @@ export function DomainWizard({ t, onVerified }: { t: Record<MessageKey, string>;
   }
 
   async function showDns(domain: string) {
-    const result = (await request(`/api/domains/${encodeURIComponent(domain)}`)) as {
+    const result = (await request(withBasePath(`/api/domains/${encodeURIComponent(domain)}`))) as {
       zoneFile: string;
     } | null;
     if (result) setZone({ domain, zoneFile: result.zoneFile });
   }
 
   async function verify(domain: string) {
-    const result = (await request(`/api/domains/${encodeURIComponent(domain)}/verify`, 'POST')) as {
+    const result = (await request(
+      withBasePath(`/api/domains/${encodeURIComponent(domain)}/verify`),
+      'POST',
+    )) as {
       ready: boolean;
       checks: Check[];
     } | null;
@@ -103,9 +107,11 @@ export function DomainWizard({ t, onVerified }: { t: Record<MessageKey, string>;
               type="button"
               className="text-danger"
               onClick={() =>
-                void request(`/api/domains/${encodeURIComponent(domain.name)}`, 'DELETE').then((done) => {
-                  if (done) void load();
-                })
+                void request(withBasePath(`/api/domains/${encodeURIComponent(domain.name)}`), 'DELETE').then(
+                  (done) => {
+                    if (done) void load();
+                  },
+                )
               }
             >
               {t.deleteDomain}
@@ -135,7 +141,7 @@ export function DomainWizard({ t, onVerified }: { t: Record<MessageKey, string>;
         className="flex items-end gap-2"
         onSubmit={(event) => {
           event.preventDefault();
-          void request('/api/domains', 'POST', { name }).then(async (created) => {
+          void request(withBasePath('/api/domains'), 'POST', { name }).then(async (created) => {
             if (!created) return;
             setName('');
             await load();

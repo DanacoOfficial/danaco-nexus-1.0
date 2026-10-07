@@ -1,6 +1,7 @@
 import { type AuthContext, type KeyValue, OidcClient, SessionStore } from '@nexus-mail/bff';
 import { Redis } from 'ioredis';
 import { adminConfig } from './config';
+import { COOKIES } from './cookies';
 
 export interface AdminRuntime {
   auth: AuthContext;
@@ -20,7 +21,7 @@ export function runtime(): AdminRuntime {
   const sessions = new SessionStore(kv, key, config.SESSION_TTL_DAYS * 86_400);
   const oidc = new OidcClient(config.HOME_ISSUER, config.OIDC_CLIENT_ID);
   current = {
-    auth: { oidc, sessions, key, publicUrl: config.PUBLIC_URL },
+    auth: { oidc, sessions, key, publicUrl: config.PUBLIC_URL, cookies: COOKIES },
     adminApiUrl: config.ADMIN_API_URL,
     publicOrigin: new URL(config.PUBLIC_URL).origin,
   };

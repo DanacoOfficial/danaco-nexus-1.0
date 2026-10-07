@@ -43,6 +43,8 @@ export interface MailAppProps {
   locale: Locale;
   /** The deployment has an assistant service (ADR-0024). */
   assistant?: boolean;
+  /** Mailbox settings (addresses, aliases, domains) on the same host. */
+  settingsUrl?: string;
 }
 
 /** Adds an event proposed by the assistant to the default calendar, after the user confirmed it. */
@@ -153,7 +155,7 @@ async function connect(
 
 const noop = () => () => undefined;
 
-export function MailApp({ email, name, locale, assistant = false }: MailAppProps) {
+export function MailApp({ email, name, locale, assistant = false, settingsUrl }: MailAppProps) {
   const t = messages(locale);
   const [ready, setReady] = useState<Ready | null>(null);
   const [failure, setFailure] = useState<string | null>(null);
@@ -490,6 +492,11 @@ export function MailApp({ email, name, locale, assistant = false }: MailAppProps
             >
               {t.enableNotifications}
             </button>
+          ) : null}
+          {settingsUrl ? (
+            <a href={settingsUrl} className="rounded-lg px-3 py-1 hover:bg-hover">
+              {t.mailboxSettings}
+            </a>
           ) : null}
           <ThemeSwitcher t={t} />
           <form

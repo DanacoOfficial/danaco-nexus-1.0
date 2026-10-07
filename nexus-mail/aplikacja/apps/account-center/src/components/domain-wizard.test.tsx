@@ -20,11 +20,11 @@ describe('domain wizard', () => {
       vi.fn<typeof fetch>((input, init) => {
         const url = String(input);
         const method = init?.method ?? 'GET';
-        if (url === '/api/domains' && method === 'POST') {
+        if (url === '/ustawienia/api/domains' && method === 'POST') {
           domains = [...domains, { name: 'firma.example', verified: false }];
           return Promise.resolve(Response.json({ name: 'firma.example', verified: false }));
         }
-        if (url === '/api/domains') return Promise.resolve(Response.json(domains));
+        if (url === '/ustawienia/api/domains') return Promise.resolve(Response.json(domains));
         if (url.endsWith('/verify')) {
           const ready = checksReady;
           if (ready) domains = domains.map((domain) => ({ ...domain, verified: true }));

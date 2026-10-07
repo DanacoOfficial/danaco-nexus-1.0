@@ -1,4 +1,5 @@
-import { authRoutes, crossSiteRejected, readCookie, SESSION_COOKIE } from '@nexus-mail/bff';
+import { authRoutes, crossSiteRejected, readCookie } from '@nexus-mail/bff';
+import { COOKIES } from './cookies';
 import { z } from 'zod';
 import {
   CenterError,
@@ -55,7 +56,7 @@ export function clientAddress(request: Request): string {
   return forwarded?.split(',').pop()?.trim() || 'unknown';
 }
 
-const session = (request: Request) => readCookie(request.headers.get('cookie'), SESSION_COOKIE);
+const session = (request: Request) => readCookie(request.headers.get('cookie'), COOKIES.session);
 
 /** `GET /api/mailboxes` — the signed-in person's mailboxes and the domains offered to them. */
 export function mailboxes(request: Request): Promise<Response> {

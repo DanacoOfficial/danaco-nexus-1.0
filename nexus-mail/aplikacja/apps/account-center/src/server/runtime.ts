@@ -1,4 +1,5 @@
 import { type AuthContext, type KeyValue, OidcClient, SessionStore } from '@nexus-mail/bff';
+import { COOKIES } from './cookies';
 import { Redis } from 'ioredis';
 import { centerConfig } from './config';
 import type { MailboxContext } from './mailboxes';
@@ -26,7 +27,7 @@ export function runtime(): CenterRuntime {
   const sessions = new SessionStore(kv, key, config.SESSION_TTL_DAYS * 86_400);
   const oidc = new OidcClient(config.HOME_ISSUER, config.OIDC_CLIENT_ID);
   current = {
-    auth: { oidc, sessions, key, publicUrl: config.PUBLIC_URL },
+    auth: { oidc, sessions, key, publicUrl: config.PUBLIC_URL, cookies: COOKIES },
     mailboxes: { sessions, oidc, controlPlaneUrl: config.CONTROL_PLANE_URL, fetch: globalThis.fetch },
     publicOrigin: new URL(config.PUBLIC_URL).origin,
     webmailUrl: config.WEBMAIL_URL,

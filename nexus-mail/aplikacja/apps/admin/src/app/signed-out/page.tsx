@@ -1,5 +1,6 @@
 import { headers } from 'next/headers';
 import { localeFromLanguage } from '../../i18n/messages';
+import { withBasePath } from '../../base-path';
 
 export const dynamic = 'force-dynamic';
 
@@ -16,7 +17,10 @@ export default async function SignedOut({ searchParams }: { searchParams: Promis
       <div className="flex max-w-md flex-col items-center gap-4 rounded-2xl bg-surface p-8 text-center shadow-lg">
         <h1 className="text-xl font-semibold">{text.title}</h1>
         {reason ? <p className="text-muted">{reason}</p> : null}
-        <a href="/auth/login" className="rounded-xl bg-accent px-5 py-2 font-semibold text-on-accent">
+        <a
+          href={withBasePath('/auth/login')}
+          className="rounded-xl bg-accent px-5 py-2 font-semibold text-on-accent"
+        >
           {text.retry}
         </a>
       </div>
