@@ -6,7 +6,7 @@
 # Usage: publish-windows.sh <mini_installer.exe> <version> [repository dir]
 #   default repository: <workspace>/dist/repo (served at <update URL>/repo/)
 # Needs: the CRX3 tool of the Chromium tree (out/linux-x64/crx3_build_action) and the release
-# key /etc/danaco/nexus-one2/crx-wydania.der (group admin).
+# key /etc/danaco/nexus-one/crx-wydania.der (group admin).
 set -euo pipefail
 
 workspace="$(cd "$(dirname "$0")/../.." && pwd)"
@@ -14,7 +14,7 @@ installer="$(realpath "${1:?installer}")"
 version="${2:?version}"
 repo="$(realpath -m "${3:-${workspace}/dist/repo}")"
 crx_tool="${workspace}/chromium/src/out/linux-x64/crx3_build_action"
-key=/etc/danaco/nexus-one2/crx-wydania.der
+key=/etc/danaco/nexus-one/crx-wydania.der
 appid='{8a4e2b91-5c3d-4f76-a1e8-6b9d0c2f4e37}'
 base_url='https://api.danaco-nexus.pl/nexus-one2/update/repo'
 name="nexus-one-${version}-win-x64.crx3"
@@ -54,7 +54,7 @@ PY
 
 # The update servers of both stages read the same catalog.
 for stage in przedsionek produkcja; do
-  /usr/bin/sg docker -c "docker kill -s HUP nexus-one2-${stage}-update-server-1" > /dev/null 2>&1 ||
+  /usr/bin/sg docker -c "docker kill -s HUP nexus-one-${stage}-update-server-1" > /dev/null 2>&1 ||
     true
 done
 echo "published ${name}"

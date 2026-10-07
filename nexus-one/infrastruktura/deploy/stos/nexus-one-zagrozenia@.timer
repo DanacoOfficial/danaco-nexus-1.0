@@ -1,5 +1,5 @@
 [Unit]
-Description=Nexus One (nexus-one2) — codzienne odświeżenie listy zagrożeń etapu %i
+Description=Nexus One — codzienne odświeżenie listy zagrożeń etapu %i
 
 [Timer]
 OnCalendar=*-*-* 03:20:00

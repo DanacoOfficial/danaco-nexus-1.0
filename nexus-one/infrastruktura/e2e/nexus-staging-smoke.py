@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Live check of the Nexus contract the browser relies on (ADR-0045), against Danaco Nexus staging.
+"""Live check of the Nexus contract the browser relies on (ADR-0045), against a Danaco Nexus stage.
 
 Replays what Nexus One sends: portal sign-in, /oauth/authorize with the browser's parameters,
 code exchange, refresh per resource, a conversation with page context and its SSE events, and
@@ -7,7 +7,10 @@ code exchange, refresh per resource, a conversation with page context and its SS
 
 Usage: nexus-staging-smoke.py [credentials env file]
   (default /etc/danaco/nexus-one/przedsionek-konto-testowe.env: NEXUS_ONE_TEST_ADRES, _EMAIL,
-  _HASLO, _BASIC_UZYTKOWNIK, _BASIC_HASLO)
+  _HASLO; on a stage behind Basic Auth also _BASIC_UZYTKOWNIK, _BASIC_HASLO; when the Nexus One
+  services live on another host than the issuer, NEXUS_ONE_TEST_USLUGI, e.g. https://api.danaco-nexus.pl)
+The release smoke test (infrastruktura/deploy/wydania/aplikacja.sh) runs it with
+/etc/danaco/nexus-one/<etap>-konto-testowe.env.
 """
 
 import base64
@@ -56,9 +59,12 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
 def main():
     env = load_env(sys.argv[1] if len(sys.argv) > 1 else "/etc/danaco/nexus-one/przedsionek-konto-testowe.env")
     issuer = env["NEXUS_ONE_TEST_ADRES"].rstrip("/")
-    basic = "Basic " + base64.b64encode(
-        f'{env["NEXUS_ONE_TEST_BASIC_UZYTKOWNIK"]}:{env["NEXUS_ONE_TEST_BASIC_HASLO"]}'.encode()
-    ).decode()
+    services = env.get("NEXUS_ONE_TEST_USLUGI", issuer).rstrip("/")
+    portal_headers = {"x-nexus-request": "1"}
+    if env.get("NEXUS_ONE_TEST_BASIC_UZYTKOWNIK"):
+        portal_headers["authorization"] = "Basic " + base64.b64encode(
+            f'{env["NEXUS_ONE_TEST_BASIC_UZYTKOWNIK"]}:{env["NEXUS_ONE_TEST_BASIC_HASLO"]}'.encode()
+        ).decode()
     jar = http.cookiejar.CookieJar()
     opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(jar), NoRedirect())
     results = []
@@ -95,11 +101,11 @@ def main():
     status, _, _ = call("GET", "/.well-known/openid-configuration")
     check("discovery without Basic Auth", status == 200)
 
-    status, _, body = call(
+    status, _, _ = call(
         "POST",
         "/api/portal/konto/logowanie",
         {"email": env["NEXUS_ONE_TEST_EMAIL"], "password": env["NEXUS_ONE_TEST_HASLO"]},
-        {"x-nexus-request": "1", "authorization": basic},
+        portal_headers,
     )
     check("portal sign-in (staging Basic Auth)", status == 200, f"HTTP {status}")
 
@@ -117,7 +123,7 @@ def main():
         "device_id": "00000000-0000-4000-8000-000000000001",
         "device_name": "Nexus One (smoke)",
     }
-    status, headers, body = call("GET", "/oauth/authorize?" + urllib.parse.urlencode(params))
+    status, headers, _ = call("GET", "/oauth/authorize?" + urllib.parse.urlencode(params))
     location = headers.get("Location") or headers.get("location") or ""
     callback = urllib.parse.urlparse(location)
     query = urllib.parse.parse_qs(callback.query)
@@ -167,7 +173,7 @@ def main():
     # Nexus One Account (this workspace) trades the sign-in for a Chromium Sync session (RFC 8693).
     status, _, facade = call(
         "POST",
-        f"{issuer}/nexus-one2/konto/oauth2/v4/token",
+        f"{services}/nexus-one2/konto/oauth2/v4/token",
         {
             "grant_type": "urn:ietf:params:oauth:grant-type:token-exchange",
             "client_id": "nexus-browser",
@@ -181,9 +187,9 @@ def main():
     )
     check("token exchange at Nexus One Account", status == 200 and "refresh_token" in (facade or {}), f"HTTP {status} {facade if status != 200 else ''}")
     if status == 200:
-        status, _, chrome_sync = call(
+        status, _, _ = call(
             "POST",
-            f"{issuer}/nexus-one2/konto/oauth2/v4/token",
+            f"{services}/nexus-one2/konto/oauth2/v4/token",
             {"grant_type": "refresh_token", "client_id": "nexus-browser", "refresh_token": facade["refresh_token"], "scope": "https://www.googleapis.com/auth/chromesync"},
             form=True,
         )
@@ -205,7 +211,7 @@ def main():
                 pool.map(
                     lambda scope: call(
                         "POST",
-                        f"{issuer}/nexus-one2/konto/oauth2/v4/token",
+                        f"{services}/nexus-one2/konto/oauth2/v4/token",
                         {"grant_type": "refresh_token", "client_id": "nexus-browser", "refresh_token": facade["refresh_token"], "scope": scope},
                         form=True,
                     ),
@@ -215,7 +221,7 @@ def main():
         check("five concurrent token requests at startup", all(r[0] == 200 for r in startup), " ".join(str(r[0]) for r in startup))
         status, _, info_token = startup[2]
         info_status, _, info = (
-            call("GET", f"{issuer}/nexus-one2/konto/oauth2/v1/userinfo", headers={"authorization": f"Bearer {info_token['access_token']}"})
+            call("GET", f"{services}/nexus-one2/konto/oauth2/v1/userinfo", headers={"authorization": f"Bearer {info_token['access_token']}"})
             if status == 200
             else (status, None, None)
         )
@@ -320,7 +326,7 @@ def main():
         check("incognito conversation deleted", status == 200 and gone == 404, f"DELETE {status}, GET {gone}")
 
     # Cloud: list, a file, a link with editing (external sharing like OneDrive, ADR-0041).
-    status, _, listing = call("GET", "/api/cloud/lista?path=%2F", headers=bearer)
+    status, _, _ = call("GET", "/api/cloud/lista?path=%2F", headers=bearer)
     check("cloud listing", status == 200, f"HTTP {status}")
     if status == 200:
         name = f"nexus-one-smoke-{secrets.token_hex(4)}.txt"

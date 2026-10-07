@@ -7,3 +7,6 @@
 /dist/
 /logs/*
 !/logs/.gitkeep
+# Build copies and the build lock of repozytorium/wydania (kopia-budowy.sh, zbuduj.sh), work trees
+/.tmp/
+/.logs/
