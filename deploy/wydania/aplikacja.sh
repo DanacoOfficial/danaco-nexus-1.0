@@ -124,7 +124,7 @@ artefakt_aplikacji() {
   uv="$(command -v uv)"
   tar -cf - \
     --exclude='__pycache__' --exclude='*.pyc' --exclude='*.egg-info' --exclude='*.env' \
-    README.md backend/nexus_home backend/pyproject.toml backend/uv.lock strona deploy docs |
+    README.md backend/nexus_home backend/pyproject.toml backend/uv.lock strona deploy dokumentacja |
     tar -xf - -C "$wersja"
 
   powiedz "--- środowisko Pythona wersji (z blokady backend/uv.lock) ---"
