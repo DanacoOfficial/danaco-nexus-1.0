@@ -6,7 +6,9 @@ import { DomainProblem } from './problem.js';
 /**
  * The mail-server client. With `STALWART_API_KEY_PATH` the key is read at the first call that needs
  * it and kept from then on; until the file exists every call fails with 503, while the rest of the
- * service (the mail-token issuer above all) already answers.
+ * service (the mail-token issuer above all) already answers. Names that are not client methods (Nest
+ * looking for lifecycle hooks, `then` of promise checks) are undefined and never read the key, so the
+ * service starts before the mail server has created it.
  */
 export function stalwartClient(
   config: Pick<AppConfig, 'STALWART_URL' | 'STALWART_API_KEY' | 'STALWART_API_KEY_PATH'>,
@@ -31,6 +33,7 @@ export function stalwartClient(
   };
   return new Proxy({} as StalwartAdminClient, {
     get: (_target, name) => {
+      if (typeof name !== 'string' || !(name in StalwartAdminClient.prototype)) return undefined;
       const value: unknown = Reflect.get(current(), name);
       return typeof value === 'function' ? (value as (...args: unknown[]) => unknown).bind(current()) : value;
     },
