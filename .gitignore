@@ -75,6 +75,8 @@ wydania/
 # i miejsca na klucze, a te do repozytorium nie należą.
 !deploy/wydania/
 deploy/wydania/*.env
+# Haki wydań witryny (witryna/wydania/aplikacja.sh) i jej narzędzia podglądu — z tego samego powodu.
+!witryna/wydania/
 
 # Pakiety marki (`marka/`: branding, design-system, landing, logo, motion, prezentacja, product,
 # promocja, ui-kit). W gicie są tylko lekkie źródła (Z61): kod ekranu ładowania i teł na żywo,

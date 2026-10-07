@@ -5,8 +5,9 @@
 #   wydania/kontrola.sh [znacznik]        — domyślnie najnowsza wersja
 #   KONTROLA_PORT=8962 wydania/kontrola.sh …
 #
-# Wyniki: $NEXUS_WITRYNA_DIR/kontrola/<znacznik>/ (podglady/, axe.json, kontrast.json, przelew.json, pa11y/,
-# lighthouse/, podsumowanie.txt).
+# Wyniki: $WITRYNA_KONTROLA_DIR/<znacznik>/, domyślnie $TMPDIR/witryna-kontrola (podglady/, axe.json,
+# kontrast.json, przelew.json, pa11y/, lighthouse/, podsumowanie.txt). Bramka budowy wersji (vnu, axe,
+# język) leży w wersji: wersje/<znacznik>/kontrola.
 # Wersja zostaje nietknięta. Chrome i Playwright pracują bez okna (bez DISPLAY); ciężkie kroki idą
 # przez wspólną blokadę serwera i z najniższym priorytetem.
 
