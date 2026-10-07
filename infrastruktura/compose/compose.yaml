@@ -201,7 +201,6 @@ services:
     volumes:
       - ./portal-gateway.conf:/etc/nginx/conf.d/default.conf:ro
       - ./portal-headers.conf:/etc/nginx/portal-headers.conf:ro
-      - ../../sync/apps/portal/dist:/srv/account:ro
       - ../../chmura/apps/portal/dist:/srv/cloud:ro
       - ../../asystent/apps/portal/dist:/srv/assistant:ro
     # nginx resolves the API names once at start; restart with them so it never keeps the address
