@@ -27,7 +27,6 @@ Jednostki systemd aplikacji czytają dowiązania `produkcja/biezaca` i `przedsio
 | `e2e.sh` | testy E2E platformy na etapie (`testy-e2e/`); w przedsionku warunek promocji na produkcję | człowiek | tak |
 | `nexus.conf` | ustawienia wydań aplikacji Nexus | człowiek | tak |
 | `nexus-home.conf` | ustawienia wydań aplikacji Nexus Home (instalacja etapów: `nexus-home/kod/deploy/README.md`) | człowiek | tak |
-| `nexus-witryna.conf` | ustawienia wydań witryny Nexusa (`nexus.danaco-nexus.pl`): kod w `nexus/kod/witryna`, haki `witryna/wydania/aplikacja.sh` | człowiek | tak |
 | `nexus-one.conf` | ustawienia wydań usług serwerowych Nexus One: obrazy Docker i stos compose wersji (instalacja etapów: `nexus-one/kod/infrastruktura/deploy/stos/README.md`) | człowiek | tak |
 | `nexus-mail.conf` | ustawienia wydań Nexus Mail: obrazy Docker i stos Compose wersji (instalacja etapów: `nexus-mail/kod/infrastruktura/deploy/stos/README.md`) | człowiek | tak |
 | `testy/` | testy skryptów na aplikacji próbnej (pytest, `bramka`) | człowiek | tak |
@@ -87,19 +86,6 @@ katalog `wersje/<znacznik>` ze stosem compose, ustawieniami publicznymi etapów,
 i restartują `nexus-one@<etap>`, a ta jednostka uruchamia stos z wersji, na którą wskazuje etap — zmiana
 znacznika obrazów to zmiana wersji. Sprzątanie usuwa obrazy usuniętych wersji (hak
 `po_usunieciu_wersji_aplikacji`). Szczegóły: `nexus-one/kod/infrastruktura/deploy/stos/README.md`.
-
-## Witryna Nexusa
-
-Aplikacja `nexus-witryna` to strona statyczna Astro z repozytorium Nexusa (`nexus/kod/witryna`);
-wersje i etapy leżą w `nexus/witryna`. Wersja: `strona/` (katalog WWW), `caddy/witryna.caddy`
-(fragment, który importuje brama `/etc/caddy/witryny/danaco-nexus-witryna.caddy`), `zrodla/`
-(eksport treści portalu), `kontrola/` (raporty bramki), `WYDANIE-TRESCI` i haki. Bramka budowy:
-cennik zgodny z aplikacją, odnośniki i mapa witryny, cele starych adresów, HTML (vnu), język
-(LanguageTool, bramka i wyjątki portalu aplikacji), adresy na podglądzie Caddy (strona główna,
-przekierowania 301, 404) i dostępność (axe). Jednostek nie ma: po zmianie etapu hak przeładowuje
-bramę (`danaco-caddy`). Tagi `wydanie-witryny-<znacznik>` w repozytorium Nexusa; repozytorium główne
-dostaje kod przy wydaniu aplikacji Nexus (`SCAL_DO_REPOZYTORIUM=0`). Parametry budowy:
-`nexus/kod/witryna/wydania/aplikacja.sh`.
 
 ## Konfiguracja `<aplikacja>.conf`
 

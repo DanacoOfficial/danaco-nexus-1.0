@@ -14,7 +14,7 @@ repozytorium to źródło plików witryn. Układ domen z kroku 5.1 planu Nexus 1
 | `app.` | aplikacja Nexus `127.0.0.1:8930` | `danaco-nexus-aplikacja.caddy` |
 | `test-app.` | przedsionek aplikacji `127.0.0.1:8950`, hasło | `danaco-nexus-aplikacja.caddy` |
 | `api.` | samo API `8930` i usługi Nexus One drugiego toru `8990–8992`; reszta 301 na `danaco-nexus.pl` (bez zmian) | `danaco-nexus-aplikacja.caddy` |
-| `nexus.`, `test-nexus.` | witryna Nexusa: wydania `nexus/witryna/produkcja/biezaca` i `nexus/witryna/przedsionek/wersja` | `danaco-nexus-witryna.caddy` |
+| `nexus.`, `test-nexus.` | strona produktu z aplikacji Nexus (`127.0.0.1:8930`, przedsionek `127.0.0.1:8950`, hasło); adresy aplikacji (czat, moduły, pobieranie, logowanie) 301 na `app.` i `test-app.`; konta, plany i dokumenty prawne na `danaco-nexus.pl` (`test.`) | `danaco-nexus-witryna.caddy` |
 | `one.` | 302 na `https://danaco-nexus.pl/#nexus-one` | `danaco-nexus-produkty.caddy` |
 | `poczta.` | Nexus Mail: webmail `127.0.0.1:8910`, `/ustawienia` 8911, `/admin` 8912, wymiana tokenu poczty 8913, JMAP i DAV do serwera poczty `127.0.0.1:8080` | `danaco-nexus-produkty.caddy` |
 | `test-one.` | hasło, potem 302 na `https://test.danaco-nexus.pl/#nexus-one` | `danaco-nexus-produkty.caddy` |
