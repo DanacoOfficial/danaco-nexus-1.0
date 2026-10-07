@@ -30,7 +30,10 @@ export class OidcError extends Error {
   }
 }
 
-/** Relying-party side of the webmail's sign-in: discovery, authorization request, token calls. */
+/** Scopes of a Nexus Mail sign-in at Nexus Home: identity, refresh and the `nexus-mail` audience. */
+export const HOME_SCOPE = 'openid email profile offline_access nexus.mail';
+
+/** Relying-party side of the sign-in with a Nexus Home account: discovery, authorization, tokens. */
 export class OidcClient {
   private metadata: Promise<ProviderMetadata> | null = null;
   private keys: JWTVerifyGetKey | null = null;
@@ -64,7 +67,6 @@ export class OidcClient {
     challenge: string;
     state: string;
     nonce: string;
-    resources: readonly string[];
     scope?: string;
   }): Promise<string> {
     const metadata = await this.discover();
@@ -73,13 +75,12 @@ export class OidcClient {
       client_id: this.clientId,
       redirect_uri: options.redirectUri,
       response_type: 'code',
-      scope: options.scope ?? 'openid email profile offline_access mail account',
+      scope: options.scope ?? HOME_SCOPE,
       code_challenge: options.challenge,
       code_challenge_method: 'S256',
       state: options.state,
       nonce: options.nonce,
     }).toString();
-    for (const resource of options.resources) url.searchParams.append('resource', resource);
     return url.toString();
   }
 
@@ -100,23 +101,17 @@ export class OidcClient {
     return TokenResponseSchema.parse(payload);
   }
 
-  exchangeCode(
-    code: string,
-    verifier: string,
-    redirectUri: string,
-    resource: string,
-  ): Promise<TokenResponse> {
+  exchangeCode(code: string, verifier: string, redirectUri: string): Promise<TokenResponse> {
     return this.token({
       grant_type: 'authorization_code',
       code,
       code_verifier: verifier,
       redirect_uri: redirectUri,
-      resource,
     });
   }
 
-  refresh(refreshToken: string, resource: string): Promise<TokenResponse> {
-    return this.token({ grant_type: 'refresh_token', refresh_token: refreshToken, resource });
+  refresh(refreshToken: string): Promise<TokenResponse> {
+    return this.token({ grant_type: 'refresh_token', refresh_token: refreshToken });
   }
 
   /** Validates the ID token: signature from JWKS, issuer, audience, expiry and the request nonce. */

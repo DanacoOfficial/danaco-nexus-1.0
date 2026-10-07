@@ -1,7 +1,7 @@
 /**
- * The signed-in session of the mobile app. The app is a public OIDC client (`nexus-mobile`, PKCE,
- * RFC 8252 private-use redirect); tokens live in the platform keystore (Keychain / Android
- * Keystore via expo-secure-store), never in plain app storage.
+ * The signed-in session of the mobile app. The app is a public OIDC client of Nexus Home
+ * (`nexus-mail-mobile`, PKCE, RFC 8252 private-use redirect); tokens live in the platform keystore
+ * (Keychain / Android Keystore via expo-secure-store), never in plain app storage.
  */
 
 export interface Tokens {
@@ -36,8 +36,12 @@ export class Session {
     await this.store.setItemAsync(KEY, JSON.stringify(tokens));
   }
 
-  async signOut(): Promise<void> {
+  /** Forgets the tokens; `revoke` also ends the device's session at Nexus Home (best effort). */
+  async signOut(revoke?: (refreshToken: string) => Promise<unknown>): Promise<void> {
+    const saved = await this.store.getItemAsync(KEY);
     await this.store.deleteItemAsync(KEY);
+    const refreshToken = saved ? (JSON.parse(saved) as Tokens).refreshToken : undefined;
+    if (revoke && refreshToken) await revoke(refreshToken).catch(() => undefined);
   }
 
   /**

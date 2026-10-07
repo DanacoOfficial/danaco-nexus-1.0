@@ -3,11 +3,15 @@ import { z } from 'zod';
 
 /** Server-side configuration of the webmail BFF (ADR-0021), validated once per process. */
 export const WebConfigSchema = z.object({
-  /** Public origin of the webmail, for example `https://mail.danaco-nexus.pl`. */
+  /** Public origin of the webmail, for example `https://poczta.danaco-nexus.pl`. */
   PUBLIC_URL: z.url(),
-  /** Issuer of Nexus Accounts, for example `https://accounts.danaco-nexus.pl/oidc`. */
-  ACCOUNTS_ISSUER: z.url(),
-  OIDC_CLIENT_ID: z.string().min(1).default('nexus-webmail'),
+  /** Issuer of Nexus Home (accounts), for example `https://danaco-nexus.pl`. */
+  HOME_ISSUER: z.url(),
+  OIDC_CLIENT_ID: z.string().min(1).default('nexus-mail-web'),
+  /** Control plane exchanging the Home token for a token of the mail server (ADR-0031). */
+  CONTROL_PLANE_URL: z.url(),
+  /** Account Center, where a person without a mailbox creates one. */
+  ACCOUNT_CENTER_URL: z.url(),
   /** Base URL of Stalwart's HTTP listener reachable from the server (JMAP). */
   JMAP_URL: z.url(),
   VALKEY_URL: z.url(),
@@ -28,7 +32,3 @@ export function webConfig(environment: NodeJS.ProcessEnv = process.env): WebConf
   cached ??= WebConfigSchema.parse(withFileSecrets(environment));
   return cached;
 }
-
-/** Resource indicators requested at sign-in (RFC 8707): mail for JMAP, accounts for settings. */
-export const RESOURCES = { mail: 'urn:nexus:mail', accounts: 'urn:nexus:accounts' } as const;
-export type Resource = (typeof RESOURCES)[keyof typeof RESOURCES];

@@ -5,7 +5,6 @@ import { type Locale, messages } from '../i18n/messages';
 import { AliasEditor } from './alias-editor';
 import { DomainWizard } from './domain-wizard';
 import { GroupManager } from './group-manager';
-import { SecurityPanel } from './security-panel';
 
 interface Mailbox {
   id: string;
@@ -19,6 +18,7 @@ interface Overview {
   mailboxes: Mailbox[];
   domains: string[];
   webmailUrl: string;
+  homeAccountUrl: string;
 }
 
 interface Availability {
@@ -229,7 +229,16 @@ export function MailboxManager({ name, locale }: { name: string; locale: Locale 
       </form>
       {overview ? <GroupManager t={t} domains={overview.domains} /> : null}
       <DomainWizard t={t} onVerified={() => void load()} />
-      <SecurityPanel t={t} locale={locale} />
+      {overview ? (
+        <section aria-labelledby="nm-security" className="flex flex-col gap-2">
+          <h2 id="nm-security" className="text-lg font-semibold">
+            {t.security}
+          </h2>
+          <a href={overview.homeAccountUrl} className="self-start font-semibold text-accent underline">
+            {t.accountSettings}
+          </a>
+        </section>
+      ) : null}
       <form
         onSubmit={(event) => {
           event.preventDefault();

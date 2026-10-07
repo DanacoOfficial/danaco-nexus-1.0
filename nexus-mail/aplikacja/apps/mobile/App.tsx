@@ -2,6 +2,8 @@ import {
   exchangeCodeAsync,
   makeRedirectUri,
   refreshAsync,
+  revokeAsync,
+  TokenTypeHint,
   useAuthRequest,
   useAutoDiscovery,
   type DiscoveryDocument,
@@ -26,11 +28,14 @@ import { type Outgoing, send, type SendResult } from './src/compose';
 import { mobileConfig } from './src/config';
 import type { MailApi } from '@nexus-mail/jmap-client';
 import { inbox, type InboxRow, openMail } from './src/inbox';
+import { MailTokens, NoMailboxError } from './src/mail-token';
 import { openMessage, type OpenedMessage } from './src/reader';
 import { expiresAt, Session } from './src/session';
 import { palette } from './src/theme';
 
 WebBrowser.maybeCompleteAuthSession();
+
+const NO_MAILBOX = 'Nie masz jeszcze skrzynki. Załóż ją w Nexus Mail w przeglądarce.';
 
 const config = mobileConfig(process.env);
 const redirectUri = makeRedirectUri({ scheme: 'pl.danaco-core.nexus-mail', path: 'callback' });
@@ -52,13 +57,16 @@ export default function App() {
   const colors = palette(dark ? 'dark' : 'light');
   const discovery = useAutoDiscovery(config.issuer);
   const tokens = useMemo(() => session(discovery), [discovery]);
+  const mailTokens = useMemo(
+    () => new MailTokens(config.mailTokenUrl, (force) => tokens.accessToken(force)),
+    [tokens],
+  );
   const [request, result, prompt] = useAuthRequest(
     {
       clientId: config.clientId,
       redirectUri,
       scopes: config.scopes,
       usePKCE: true,
-      extraParams: { resource: config.resource },
     },
     discovery,
   );
@@ -78,16 +86,18 @@ export default function App() {
       const token = await tokens.accessToken();
       setSignedIn(token !== null);
       if (token) {
-        const api = await openMail(config.sessionUrl, (force) => tokens.accessToken(force));
+        const api = await openMail(config.sessionUrl, (force) => mailTokens.token(force));
         setMail(api);
         setRows(await inbox(api));
       }
     } catch (error) {
-      setFailure(error instanceof Error ? error.message : String(error));
+      setFailure(
+        error instanceof NoMailboxError ? NO_MAILBOX : error instanceof Error ? error.message : String(error),
+      );
     } finally {
       setLoading(false);
     }
-  }, [tokens]);
+  }, [tokens, mailTokens]);
 
   useEffect(() => {
     void load();
@@ -101,7 +111,7 @@ export default function App() {
         clientId: config.clientId,
         code: result.params.code ?? '',
         redirectUri,
-        extraParams: { code_verifier: request.codeVerifier, resource: config.resource },
+        extraParams: { code_verifier: request.codeVerifier },
       },
       discovery,
     )
@@ -149,7 +159,15 @@ export default function App() {
   };
 
   const signOut = () => {
-    void tokens.signOut().then(() => {
+    mailTokens.forget();
+    const revoke = discovery
+      ? (token: string) =>
+          revokeAsync(
+            { clientId: config.clientId, token, tokenTypeHint: TokenTypeHint.RefreshToken },
+            discovery,
+          )
+      : undefined;
+    void tokens.signOut(revoke).then(() => {
       setRows(null);
       setSignedIn(false);
     });

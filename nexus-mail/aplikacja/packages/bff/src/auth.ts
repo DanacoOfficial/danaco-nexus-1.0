@@ -1,6 +1,6 @@
 import { open, pkcePair, randomToken, seal } from './crypto.js';
 import { OidcError, type OidcClient } from './oidc.js';
-import { SessionStore } from './session.js';
+import { HOME_TOKEN, SessionStore } from './session.js';
 
 export const SESSION_COOKIE = '__Host-nm_session';
 export const LOGIN_COOKIE = '__Host-nm_login';
@@ -19,12 +19,7 @@ export interface AuthContext {
   sessions: SessionStore;
   key: Buffer;
   publicUrl: string;
-  /**
-   * Resource indicators requested at sign-in (RFC 8707); the first one is exchanged with the code and
-   * the others are obtained with the refresh token when first needed.
-   */
-  resources: readonly [string, ...string[]];
-  /** Requested scopes; the OIDC client's default (webmail) when omitted. */
+  /** Requested scopes; the Nexus Mail scopes (`HOME_SCOPE`) when omitted. */
   scope?: string;
   now?: () => number;
 }
@@ -74,7 +69,6 @@ export async function startLogin(
     challenge,
     state: transaction.state,
     nonce: transaction.nonce,
-    resources: context.resources,
     ...(context.scope ? { scope: context.scope } : {}),
   });
   return {
@@ -109,12 +103,7 @@ export async function completeLogin(
     throw new OidcError('state_mismatch', 'The sign-in response does not match');
   const code = callback.searchParams.get('code');
   if (!code) throw new OidcError('missing_code', 'The sign-in response has no code');
-  const tokens = await context.oidc.exchangeCode(
-    code,
-    transaction.verifier,
-    redirectUri(context.publicUrl),
-    context.resources[0],
-  );
+  const tokens = await context.oidc.exchangeCode(code, transaction.verifier, redirectUri(context.publicUrl));
   if (!tokens.id_token) throw new OidcError('invalid_id_token', 'The sign-in response has no ID token');
   const identity = await context.oidc.verifyIdToken(tokens.id_token, transaction.nonce);
   const sessionId = await context.sessions.create({
@@ -123,7 +112,7 @@ export async function completeLogin(
     name: identity.name,
     idToken: tokens.id_token,
     refreshToken: tokens.refresh_token ?? null,
-    access: { [context.resources[0]]: SessionStore.accessFrom(tokens, now) },
+    access: { [HOME_TOKEN]: SessionStore.accessFrom(tokens, now) },
     createdAt: now,
   });
   return { sessionId, returnTo: transaction.returnTo };

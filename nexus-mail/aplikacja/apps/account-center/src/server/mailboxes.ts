@@ -19,9 +19,6 @@ export interface MailboxContext {
   sessions: SessionStore;
   oidc: OidcClient;
   controlPlaneUrl: string;
-  accountsUrl: string;
-  /** Client-credentials token of Account Center for the `accounts:admin` API. */
-  serviceToken: () => Promise<string>;
   fetch: typeof fetch;
 }
 
@@ -40,7 +37,7 @@ export class CenterError extends Error {
 async function userToken(context: MailboxContext, sessionId: string | undefined): Promise<string> {
   if (!sessionId) throw new CenterError(401, 'sign-in-required', 'Sign-in required');
   try {
-    return await context.sessions.accessToken(sessionId, 'urn:nexus:control-plane', context.oidc);
+    return await context.sessions.accessToken(sessionId, context.oidc);
   } catch (error) {
     if (error instanceof SessionExpiredError)
       throw new CenterError(401, 'sign-in-required', 'Sign-in required');
@@ -192,7 +189,7 @@ export async function setAliases(
 }
 
 /**
- * Creates a mailbox for the signed-in person and, when it is their first, makes it the address
+ * Creates a mailbox for the signed-in person; the control plane makes the first one the address
  * they sign in to mail with (ADR-0022).
  */
 export async function createMailbox(
@@ -200,30 +197,9 @@ export async function createMailbox(
   sessionId: string | undefined,
   input: { localPart: string; domain: string; displayName?: string | undefined },
 ): Promise<MailboxView> {
-  const session = await context.sessions.get(sessionId);
-  if (!session) throw new CenterError(401, 'sign-in-required', 'Sign-in required');
   const token = await userToken(context, sessionId);
-  const existing = await call<MailboxView[]>(
-    context,
-    `${base(context.controlPlaneUrl)}/v1/me/mailboxes`,
-    token,
-  );
-  const created = await call<MailboxView>(
-    context,
-    `${base(context.controlPlaneUrl)}/v1/me/mailboxes`,
-    token,
-    {
-      method: 'POST',
-      body: JSON.stringify(input),
-    },
-  );
-  if (existing.length === 0) {
-    await call(
-      context,
-      `${base(context.accountsUrl)}/v1/admin/users/${encodeURIComponent(session.subject)}/mail-address`,
-      await context.serviceToken(),
-      { method: 'PUT', body: JSON.stringify({ address: created.address }) },
-    );
-  }
-  return created;
+  return call(context, `${base(context.controlPlaneUrl)}/v1/me/mailboxes`, token, {
+    method: 'POST',
+    body: JSON.stringify(input),
+  });
 }
