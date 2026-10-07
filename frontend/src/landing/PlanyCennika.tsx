@@ -79,14 +79,9 @@ const BARWY_PLANOW = [
   "var(--color-brand-sky)",
 ];
 
-/** Kart w rzędzie siatki na szerokim ekranie (sześć kolumn, karta zajmuje dwie). */
-export const KART_W_RZEDZIE = 3;
-
-/** Pierwsza karta niepełnego ostatniego rzędu przesuwa go na środek siatki. */
-export function przesuniecieRzedu(indeks: number, liczba: number): string {
-  const wOstatnim = liczba % KART_W_RZEDZIE;
-  if (wOstatnim === 0 || indeks !== liczba - wOstatnim) return "";
-  return wOstatnim === 1 ? "lg:col-start-3" : "lg:col-start-2";
+/** Plany płatne stoją w jednym rzędzie kart; plan bezpłatny ma wiersz pod nimi, żeby rząd nie łamał się na dwa. */
+export function podzielPlany(plany: PlanInfo[]): { platne: PlanInfo[]; bezplatne: PlanInfo[] } {
+  return { platne: plany.filter((plan) => !plan.bezplatny), bezplatne: plany.filter((plan) => plan.bezplatny) };
 }
 
 /** Co dokładnie obejmuje plan: asystent i krotność pracy, miejsce, plik i aplikacje — wszystko z cennika. */
@@ -103,7 +98,6 @@ export function KartaPlanu({
   sprzedaz,
   adres,
   indeks,
-  liczba,
   widoczne,
 }: {
   plan: PlanInfo;
@@ -112,7 +106,6 @@ export function KartaPlanu({
   adres: string;
   indeks: number;
   /** Ile kart stoi w siatce — niepełny ostatni rząd jest wyśrodkowany. */
-  liczba: number;
   widoczne: boolean;
 }) {
   const polecany = plan.kod === PLAN_POLECANY;
@@ -124,7 +117,7 @@ export function KartaPlanu({
 
   return (
     <div
-      className={`ui-ujawnij relative lg:col-span-2 ${przesuniecieRzedu(indeks, liczba)} ${polecany ? "z-10 lg:-my-5" : ""}`}
+      className={`ui-ujawnij relative ${polecany ? "z-10 lg:-my-5" : ""}`}
       data-widoczny={widoczne ? "true" : "false"}
       style={kaskada(polecany ? 0 : indeks + 1)}
     >

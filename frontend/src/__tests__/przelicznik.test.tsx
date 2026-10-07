@@ -131,8 +131,10 @@ describe("sekcja cennika na stronie produktu", () => {
     const { container } = render(<SekcjaCennik />);
     await waitFor(() => expect(screen.getByRole("link", { name: /Wybierz plan Professional/ })).toBeTruthy());
     const nazwy = [...container.querySelectorAll("article h3")].map((naglowek) => naglowek.textContent);
-    expect(nazwy).toEqual(["Nexus Free", "Personal Standard", "Personal Premium", "Professional", "Ultra AI"]);
+    // Plany płatne stoją w jednym rzędzie kart, plan bezpłatny ma wiersz pod nimi.
+    expect(nazwy).toEqual(["Personal Standard", "Personal Premium", "Professional", "Ultra AI"]);
     const tekst = zwykle(container.textContent);
+    expect(tekst).toContain("Nexus Free – bez opłat.");
     expect(screen.getByRole("heading", { level: 2 }).textContent).toBe("Płacisz za pracę, którą Nexus wykona za Ciebie");
     expect(tekst).toContain("109,47 zł");
     expect(tekst).toContain("89 zł netto + 23% VAT");

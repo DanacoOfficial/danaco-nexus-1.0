@@ -598,13 +598,13 @@ export function SekcjaZaufanie() {
   );
 }
 
-import { KartaPlanu, PLAN_POLECANY, PrzelicznikZakresu } from "./PlanyCennika";
+import { KartaPlanu, PLAN_POLECANY, podzielPlany, PrzelicznikZakresu } from "./PlanyCennika";
 import { zdanieOPlanieWiekszym } from "./przelicznik";
 
 /** Cennik – plany, ceny i dostępność bierzemy z cennika Nexus Home, nie z treści strony.
  *
- * Plan polecany jest większy i podświetlony; pięć kart stoi w dwóch rzędach z wyśrodkowanym
- * drugim (`landing/PlanyCennika.tsx`). Przycisk prowadzi do wyboru planu w panelu konta Home —
+ * Plan polecany jest większy i podświetlony; plany płatne stoją w jednym rzędzie kart jak na stronie
+ * z 01.10, a plan bezpłatny ma wiersz pod nimi (`landing/PlanyCennika.tsx`). Przycisk prowadzi do wyboru planu w panelu konta Home —
  * bez konta Home najpierw zakłada je i wraca do planów.
  */
 export function SekcjaCennik() {
@@ -613,6 +613,7 @@ export function SekcjaCennik() {
   const zServera = useCennikPubliczny();
   const sprzedaz = Boolean(zServera?.sprzedaz_aktywna);
   const wKolejnosci = planyWKolejnosci(zServera);
+  const { platne, bezplatne } = podzielPlany(wKolejnosci);
 
   return (
     <Sekcja id="cennik">
@@ -628,21 +629,30 @@ export function SekcjaCennik() {
           .join(" ")}
       />
       <div ref={plany}>
-        {wKolejnosci.length > 0 ? (
-          <div className="mt-16 grid gap-6 md:grid-cols-2 lg:grid-cols-6 lg:items-stretch lg:gap-5">
-            {wKolejnosci.map((plan, indeks) => (
-              <KartaPlanu
-                key={plan.kod}
-                plan={plan}
-                waluta={zServera?.waluta}
-                sprzedaz={sprzedaz}
-                adres={ADRES_PLANOW}
-                indeks={indeks}
-                liczba={wKolejnosci.length}
-                widoczne={widoczne}
-              />
+        {platne.length > 0 ? (
+          <>
+            <div className="mt-16 grid gap-6 md:grid-cols-2 lg:grid-cols-4 lg:items-stretch lg:gap-5">
+              {platne.map((plan, indeks) => (
+                <KartaPlanu
+                  key={plan.kod}
+                  plan={plan}
+                  waluta={zServera?.waluta}
+                  sprzedaz={sprzedaz}
+                  adres={ADRES_PLANOW}
+                  indeks={indeks}
+                  widoczne={widoczne}
+                />
+              ))}
+            </div>
+            {bezplatne.map((plan) => (
+              <p key={plan.kod} className="mt-10 text-center text-muted text-pretty">
+                <span className="font-medium text-fg">{plan.nazwa}</span> – bez opłat. {plan.opis}{" "}
+                <a href={ADRES_PLANOW} className="odsylacz-w-tekscie">
+                  Załóż konto
+                </a>
+              </p>
             ))}
-          </div>
+          </>
         ) : (
           <p className="mt-16 text-muted">
             Cennik wczytuje się z Nexus Home.{" "}

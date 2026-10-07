@@ -5,7 +5,7 @@ import { cleanup, render } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import { FREE, PREMIUM, PROFESSIONAL, STANDARD, ULTRA } from "../platnosci/__tests__/cennik-umowy";
 import type { PlanInfo } from "../platnosci/api";
-import { KartaPlanu, przesuniecieRzedu, szczegolyPlanu } from "./PlanyCennika";
+import { KartaPlanu, podzielPlany, szczegolyPlanu } from "./PlanyCennika";
 
 afterEach(() => {
   cleanup();
@@ -15,7 +15,7 @@ const zwykle = (tekst: string | null | undefined) => (tekst ?? "").replace(/[\u0
 
 function karta(plan: PlanInfo, sprzedaz = true): string {
   const { container } = render(
-    <KartaPlanu plan={plan} waluta="pln" sprzedaz={sprzedaz} adres="#" indeks={0} liczba={5} widoczne />,
+    <KartaPlanu plan={plan} waluta="pln" sprzedaz={sprzedaz} adres="#" indeks={0} widoczne />,
   );
   return zwykle(container.textContent);
 }
@@ -56,10 +56,15 @@ describe("cena na karcie planu", () => {
   });
 });
 
-describe("układ siatki planów", () => {
-  it("niepełny ostatni rząd stoi na środku: dwie karty od drugiej kolumny, jedna od trzeciej", () => {
-    expect([0, 1, 2, 3, 4].map((indeks) => przesuniecieRzedu(indeks, 5))).toEqual(["", "", "", "lg:col-start-2", ""]);
-    expect([0, 1, 2, 3].map((indeks) => przesuniecieRzedu(indeks, 4))).toEqual(["", "", "", "lg:col-start-3"]);
-    expect([0, 1, 2].map((indeks) => przesuniecieRzedu(indeks, 3))).toEqual(["", "", ""]);
+describe("podział planów w cenniku", () => {
+  it("plany płatne idą do jednego rzędu kart, plan bezpłatny do wiersza pod nimi", () => {
+    const plany = [
+      { kod: "free", bezplatny: true },
+      { kod: "standard", bezplatny: false },
+      { kod: "premium", bezplatny: false },
+    ] as PlanInfo[];
+    const { platne, bezplatne } = podzielPlany(plany);
+    expect(platne.map((plan) => plan.kod)).toEqual(["standard", "premium"]);
+    expect(bezplatne.map((plan) => plan.kod)).toEqual(["free"]);
   });
 });
