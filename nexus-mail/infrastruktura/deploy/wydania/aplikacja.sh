@@ -155,8 +155,8 @@ kontrole_etapu_aplikacji() {
     mow "ODMOWA: $sekrety ma prawa $prawa — inni nie mogą do niego wejść (0700)"
     exit 1
   fi
-  if [ -z "$(systemctl list-unit-files --no-legend "nexus-mail@.service" 2>/dev/null)" ]; then
-    mow "ODMOWA: nie ma jednostki nexus-mail@.service (instalacja etapu: $wersja/$NEXUS_MAIL_STOS/README.md)"
+  if [ -z "$(systemctl list-unit-files --no-legend "danaco-nexus-mail@.service" 2>/dev/null)" ]; then
+    mow "ODMOWA: nie ma jednostki danaco-nexus-mail@.service (instalacja etapu: $wersja/$NEXUS_MAIL_STOS/README.md)"
     exit 1
   fi
   if [ ! -f "$wersja/$NEXUS_MAIL_STOS/obrazy.id" ] || [ ! -f "$wersja/$NEXUS_MAIL_STOS/obrazy.env" ]; then
