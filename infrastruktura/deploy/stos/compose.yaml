@@ -1,10 +1,12 @@
-# Nexus One (workspace nexus-one2) services next to Nexus Home (ADR-0045, ADR-0046, ADR-0051): the
-# OAuth/Gaia facade and token exchange of Nexus One Account, the Chromium Sync server and the
-# update server with the threat list. Accounts live only at Nexus Home. One stack per stage
-# (przedsionek, produkcja): the stage's public settings in ../<etap>.env, secrets in /etc/danaco/nexus-one2/<etap>.env (never in git),
-# data in /danaco-projects/danaco-nexus-1.0/nexus-one/<etap>. Caddy of danaco-nexus routes
-# <host>/nexus-one2/{konto,sync,update}/* to the stage's ports (prefix stripped).
-# Run by nexus-one2-<etap>.service.
+# Nexus One services next to Nexus Home (ADR-0045, ADR-0046, ADR-0051): the OAuth/Gaia facade and
+# token exchange of Nexus One Account, the Chromium Sync server and the update server with the
+# threat list. Accounts live only at Nexus Home. One stack per stage (przedsionek, produkcja),
+# started from the release the stage points to by stos.sh (unit nexus-one@<etap>): the stage's
+# public settings in <etap>.env, secrets in /etc/danaco/nexus-one/<etap>.env (never in git), the
+# image tag of the release in obrazy.env (written by the release build), data in
+# /danaco-projects/danaco-nexus-1.0/nexus-one/<etap>. Caddy of danaco-nexus routes
+# <host>/nexus-one2/{konto,sync,update}/* to the stage's ports (prefix stripped; the public prefix
+# is compiled into released browsers).
 x-account-env: &account-env
   NODE_ENV: production
   NEXUS_REGION: eu-central-1
@@ -46,7 +48,7 @@ services:
     restart: unless-stopped
 
   account-migrate:
-    image: nexus-account-api:nexus-one2
+    image: ${NEXUS_ONE_OBRAZ_KONTO:?}
     command: ['node', 'dist/database/migrate-main.js']
     environment:
       <<: *account-env
@@ -54,7 +56,7 @@ services:
       postgres: { condition: service_healthy }
 
   account-api:
-    image: nexus-account-api:nexus-one2
+    image: ${NEXUS_ONE_OBRAZ_KONTO:?}
     environment:
       <<: *account-env
     depends_on:
@@ -65,7 +67,7 @@ services:
     restart: unless-stopped
 
   account-sync:
-    image: nexus-account-api:nexus-one2
+    image: ${NEXUS_ONE_OBRAZ_KONTO:?}
     command: ['node', 'dist/sync-main.js']
     # Danaco Nexus sends this secret when it asks Sync to delete the data of a deleted account;
     # the file is Nexus's copy for Sync (root:nexus-one-sync 0640, rotated by sekret-sync.sh).
@@ -84,7 +86,7 @@ services:
     restart: unless-stopped
 
   update-server:
-    image: nexus-update-server:nexus-one2
+    image: ${NEXUS_ONE_OBRAZ_AKTUALIZACJE:?}
     # Group admin (1001) reads the CUP key, which stays root:admin 0640.
     user: '1000:1001'
     environment:
@@ -96,7 +98,7 @@ services:
       # Signed apt repository (../publish-packages.sh), served at /repo/.
       REPO_DIR: /repo
     volumes:
-      - /etc/danaco/nexus-one2/cup-2.pem:/keys/cup-2.pem:ro
+      - /etc/danaco/nexus-one/cup-2.pem:/keys/cup-2.pem:ro
       - ${DATA_DIR:?}/update:/data
       - /danaco-projects/danaco-nexus-1.0/nexus-one/kod/dist/repo:/repo:ro
     ports:
