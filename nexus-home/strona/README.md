@@ -10,7 +10,7 @@ Wydanie strony (koordynator, Caddy serwuje katalog jako pliki statyczne), autorz
 Strony są plikami statycznymi, a zaplecze (`backend/`) obsługuje wyłącznie `/api/*` i `/oauth/*`. Adresy bez rozszerzenia (`/zaloguj`, `/zaloz-konto`, `/konto`) wymagają w Caddy `try_files {path} {path}.html {path}/index.html`; `/api/*` i `/oauth/*` idą do zaplecza przez `reverse_proxy`. Wzorzec konfiguracji: `e2e/Caddyfile`. Strony działają tylko na tej samej domenie co API (ciasteczko sesji, nagłówek `X-Nexus-Request`). `/oauth/authorize` przekierowuje niezalogowanych na `/zaloguj?next=…`; adres powrotu zatwierdza zaplecze (`konta.bezpieczny_adres`, `GET /api/konto/sesja?next=`).
 
 ### Miejsce na plany i płatności
-Sekcja `#plan` w `konto.html` pokazuje plan z `GET /api/konto/ja` i prowadzi do strony `konto/plany.html` (`/konto/plany`, `js/plany.js`): plan, wykorzystanie dostępu i doładowanie, zmiana planu z kodem rabatowym, grupa z zaproszeniami (token we fragmencie `#zaproszenie=…`), faktury i portal rozliczeń Stripe. Adres `/konto#plan` (odsyłacze z aplikacji) przechodzi na `/konto/plany`.
+Sekcja `#plan` w `konto.html` pokazuje plan z `GET /api/konto/ja` i prowadzi do strony `konto/plany.html` (`/konto/plany`, `js/plany.js`): plan, wykorzystanie dostępu i doładowanie, zmiana planu z kodem rabatowym, grupa z zaproszeniami (token we fragmencie `#zaproszenie=…`; niezalogowany zaproszony idzie na `/zaloguj?next=/konto/plany`, a token czeka w `sessionStorage` karty, żeby nie trafił do zapytania), faktury i portal rozliczeń Stripe. Adres `/konto#plan` (odsyłacze z aplikacji) przechodzi na `/konto/plany`.
 
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |

@@ -1,7 +1,7 @@
 # e2e
 
 ## Cel
-Testy przeglądarkowe ścieżek konta Nexus Home (rejestracja, logowanie, panel, strona planu, wylogowanie, logowanie z adresem powrotu `/oauth/authorize`) na prawdziwym zapleczu i stronach statycznych.
+Testy przeglądarkowe ścieżek konta Nexus Home (rejestracja, logowanie, panel, strona planu, wylogowanie, logowanie z adresem powrotu `/oauth/authorize`, założenie konta z powrotem do aplikacji, przyjęcie zaproszenia do grupy z odsyłacza) na prawdziwym zapleczu i stronach statycznych.
 
 ## Kto korzysta
 Autorzy zmian w `strona/` i `backend/nexus_home/api`; uruchamiane ręcznie przed scaleniem.
@@ -10,7 +10,7 @@ Autorzy zmian w `strona/` i `backend/nexus_home/api`; uruchamiane ręcznie przed
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
 | `uruchom.sh` | zakłada tymczasowy katalog w `$TMPDIR`, uruchamia `playwright test`, po testach sprząta; argumenty trafiają do `playwright test` | ręcznie | tak |
-| `playwright.config.mjs` | projekty `chromium` i `telefon` (Pixel 7), serwery pomocnicze: zaplecze na SQLite i Caddy na `127.0.0.1:19100` | ręcznie | tak |
+| `playwright.config.mjs` | projekty `chromium` i `telefon` (Pixel 7), serwery pomocnicze: zaplecze na SQLite (adres aplikacji `http://localhost:19102` na liście `NEXUS_HOME_POWROT_DOZWOLONE`) i Caddy na `127.0.0.1:19100` | ręcznie | tak |
 | `Caddyfile` | brama testowa: pliki z `strona/`, `/api` i `/oauth` do zaplecza, nagłówek CSP `default-src 'self'` | ręcznie | tak |
 | `tests/` | scenariusze (`konto.spec.mjs` — konto, `plany.spec.mjs` — strona planu i płatności) i pomocnicy (`pomoc.mjs`) | ręcznie | tak |
 | `package.json`, `package-lock.json` | zależność `@playwright/test` w wersji serwerowej | ręcznie | tak |

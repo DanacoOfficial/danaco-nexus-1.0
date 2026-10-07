@@ -13,8 +13,47 @@ const data = (iso) => (iso ? formatDaty.format(new Date(iso)) : "");
 
 const stan = { subskrypcja: null, cennik: null, kupon: "" };
 
-const przejdzDoLogowania = () =>
-  przejdz(adresZNext("/zaloguj", window.location.pathname + window.location.hash), "/zaloguj");
+// Token zaproszenia czeka w pamięci karty, gdy zaproszony musi się najpierw zalogować albo założyć
+// konto: w adresie powrotu (`next`) trafiłby do zapytania, a z nim do dziennika bramy i nagłówka Referer.
+const KLUCZ_ZAPROSZENIA = "nexus-home-zaproszenie";
+
+function zapamietajZaproszenie(token) {
+  try {
+    sessionStorage.setItem(KLUCZ_ZAPROSZENIA, token);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function zapamietaneZaproszenie() {
+  try {
+    return sessionStorage.getItem(KLUCZ_ZAPROSZENIA) || "";
+  } catch {
+    return "";
+  }
+}
+
+function zapomnijZaproszenie() {
+  try {
+    sessionStorage.removeItem(KLUCZ_ZAPROSZENIA);
+  } catch {
+    // Bez dostępu do pamięci karty nic tam nie zapisano, więc nie ma czego usuwać.
+  }
+}
+
+function tokenZaproszenia() {
+  const parametry = new URLSearchParams(window.location.hash.slice(1));
+  return parametry.get("zaproszenie") || "";
+}
+
+// Gdy pamięć karty jest niedostępna, token wraca we fragmencie adresu powrotu — zaproszenie ważniejsze.
+function przejdzDoLogowania() {
+  const token = tokenZaproszenia();
+  const zapamietany = token !== "" && zapamietajZaproszenie(token);
+  const powrot = window.location.pathname + (zapamietany ? "" : window.location.hash);
+  przejdz(adresZNext("/zaloguj", powrot), "/zaloguj");
+}
 
 // Odpowiedź 401 kończy pracę strony: sesja wygasła, a logowanie wraca tu tym samym adresem.
 async function zapytaj(metoda, sciezka, cialo) {
@@ -376,12 +415,7 @@ const poprawkaZaproszenia = podlaczFormularz(formularzZaproszenia, async (dane) 
   return { sukces: "Zaproszenie gotowe. Przekaż zaproszonej osobie odsyłacz poniżej." };
 });
 
-// Zaproszenie z odsyłacza: token we fragmencie adresu, przyjęcie żądaniem POST.
-
-function tokenZaproszenia() {
-  const parametry = new URLSearchParams(window.location.hash.slice(1));
-  return parametry.get("zaproszenie") || "";
-}
+// Zaproszenie z odsyłacza: token we fragmencie adresu albo w pamięci karty, przyjęcie żądaniem POST.
 
 async function pokazZaproszenie(token) {
   const sekcja = szukaj("#zaproszenie");
@@ -391,6 +425,7 @@ async function pokazZaproszenie(token) {
   const wynik = await zapytaj("POST", `${GRUPA}/podglad`, { token });
   if (!wynik) return;
   if (!wynik.ok) {
+    zapomnijZaproszenie();
     szukaj("[data-zaproszenie-opis]").textContent = "";
     przyjmij.hidden = true;
     blad.textContent = wynik.komunikat;
@@ -409,6 +444,7 @@ async function pokazZaproszenie(token) {
       blad.textContent = przyjecie.komunikat;
       return;
     }
+    zapomnijZaproszenie();
     history.replaceState(null, "", EKRAN);
     sekcja.hidden = true;
     szukaj("[data-wynik-powrotu]").textContent = `Dołączono do grupy ${z.grupa}.`;
@@ -528,7 +564,7 @@ async function wczytajStrone() {
     return;
   }
   panel.hidden = false;
-  const token = tokenZaproszenia();
+  const token = tokenZaproszenia() || zapamietaneZaproszenie();
   if (token) await pokazZaproszenie(token);
   await Promise.all([wczytajGrupe(), wczytajFaktury(odswiezFaktury)]);
 }
