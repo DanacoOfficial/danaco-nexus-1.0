@@ -2,11 +2,14 @@
 
 from __future__ import annotations
 
+import asyncio
+import contextlib
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
+from nexus_home import sync_usuwanie
 from nexus_home.api import auth, dostep, grupy, konto, oidc, platnosci
 from nexus_home.config import Settings, get_settings
 from nexus_home.db import Database
@@ -32,7 +35,14 @@ def create_app(settings: Settings | None = None, dzienniki: bool = True) -> Fast
         app.state.liczniki_prob = {}
         app.state.login_throttle_konta = auth.LoginThrottle(settings.login_attempts_per_account_15_min)
         app.state.oidc_throttle = auth.LoginThrottle(oidc.NIEUDANE_WYMIANY_NA_15_MIN)
+        # Wysyłka usunięć kont do serwera Sync Nexus One w każdym procesie uvicorn etapu z adresem Sync;
+        # procesy dzielą kolejkę w bazie bez podwójnej wysyłki (sync_usuwanie).
+        wysylka = asyncio.create_task(sync_usuwanie.petla(settings, database)) if settings.sync_url else None
         yield
+        if wysylka is not None:
+            wysylka.cancel()
+            with contextlib.suppress(asyncio.CancelledError):
+                await wysylka
         await database.close()
 
     app = FastAPI(

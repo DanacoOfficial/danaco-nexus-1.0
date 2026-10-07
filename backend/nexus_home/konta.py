@@ -18,6 +18,7 @@ from sqlalchemy import delete, or_, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from nexus_home import sync_usuwanie
 from nexus_home.api import auth
 from nexus_home.config import Settings
 from nexus_home.db import utcnow
@@ -330,7 +331,12 @@ async def potwierdz_adres(session: AsyncSession, token: str) -> PortalUser:
 
 
 async def usun_konto(session: AsyncSession, user: PortalUser) -> None:
-    """Usuwa konto klienta wraz z sesjami, tokenami i zgodami (operacja nieodwracalna)."""
+    """Usuwa konto klienta wraz z sesjami, tokenami i zgodami (operacja nieodwracalna).
+
+    W tej samej transakcji zgłasza usunięcie danych konta w serwerze Sync Nexus One
+    (``sync_usuwanie``): konto nie zniknie bez wpisu w kolejce.
+    """
+    await sync_usuwanie.zglos(session, user.id)
     await session.execute(delete(PortalSession).where(PortalSession.user_id == user.id))
     await session.execute(delete(PortalPasswordReset).where(PortalPasswordReset.user_id == user.id))
     await session.execute(

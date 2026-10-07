@@ -1,4 +1,5 @@
-"""Polecenia Nexus Home: ``schemat``, ``oidc-klucze``, ``klucz-aplikacji``, ``przenies-konta``, ``platnosci``.
+"""Polecenia Nexus Home: ``schemat``, ``oidc-klucze``, ``klucz-aplikacji``, ``przenies-konta``, ``platnosci``,
+``usuwanie-sync``.
 
 Wyjście podaje identyfikatory kluczy (``kid``), identyfikatory obiektów Stripe i liczby wierszy — nigdy
 treści kluczy OIDC ani danych kont. Wyjątek: ``klucz-aplikacji`` drukuje nowy klucz aplikacji jeden raz.
@@ -13,6 +14,7 @@ import secrets
 import sys
 from pathlib import Path
 
+from nexus_home import sync_usuwanie
 from nexus_home.config import get_settings
 from nexus_home.db import Database
 from nexus_home.dostep import PREFIKS_KLUCZA, skrot_klucza
@@ -25,6 +27,7 @@ from nexus_home.przeniesienie_kont import BladPrzeniesienia, opis_wyniku, przeni
 ZMIENNA_ZRODLA = "NEXUS_HOME_ZRODLO_DATABASE_URL"
 #: Tyle płatności bez przydziału wypisuje kontrola; resztę podaje liczbą.
 POKAZ_PRZYPADKOW = 5
+WYSYLKA_WYLACZONA = "Wysyłka wyłączona: brak NEXUS_HOME_SYNC_URL albo pliku NEXUS_HOME_SYNC_SEKRET_PLIK."
 
 
 def _klucze_oidc(dzialanie: str, zrodlo: Path | None) -> str:
@@ -98,6 +101,34 @@ async def _platnosci(dzialanie: str) -> tuple[str, int]:
     return "\n".join(wiersze), 1 if braki or any(dziennik.values()) else 0
 
 
+async def _usuwanie_sync(dzialanie: str) -> tuple[str, int]:
+    """``ponow`` wysyła od razu wszystkie oczekujące usunięcia danych Sync (także te w przerwie);
+    ``kontrola`` zgłasza kodem 1 wpisy zaległe dłużej niż ``ALARM_PO`` i po ``MAKS_PROB`` próbach."""
+    settings = get_settings()
+    database = Database(settings.database_url)
+    try:
+        await database.create_schema()
+        if dzialanie == "ponow":
+            if not sync_usuwanie.wlaczone(settings):
+                return WYSYLKA_WYLACZONA, 1
+            wynik = await sync_usuwanie.ponow_oczekujace(settings, database, wszystkie=True)
+            opis = f"Wysłane usunięcia danych Sync: {wynik['wykonane']}, z błędem: {wynik['bledy']}."
+            return opis, 1 if wynik["bledy"] else 0
+        stan = await sync_usuwanie.stan_kolejki(database)
+    finally:
+        await database.close()
+    wiersze = [
+        f"Usunięcia danych Sync: oczekujące {stan['oczekujace']}, "
+        f"zaległe (ponad {sync_usuwanie.ALARM_PO_H} h) {stan['zalegle']}, "
+        f"po {sync_usuwanie.MAKS_PROB} próbach {stan['po_limicie']}, wykonane {stan['wykonane']}.",
+    ]
+    if sync_usuwanie.wlaczone(settings):
+        wiersze.append(f"Serwer Sync: {await sync_usuwanie.sprawdz_serwer(settings)}")
+    else:
+        wiersze.append(WYSYLKA_WYLACZONA)
+    return "\n".join(wiersze), 1 if stan["zalegle"] or stan["po_limicie"] else 0
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="nexus-home-cli", description="Administracja Nexus Home")
     polecenia = parser.add_subparsers(dest="command", required=True)
@@ -123,6 +154,12 @@ def main(argv: list[str] | None = None) -> int:
         help="Zdarzenia Stripe: ponow (z błędem i osierocone), kontrola (kod 1, gdy coś wymaga uwagi)",
     )
     platnosci.add_argument("dzialanie", choices=("ponow", "kontrola"))
+    usuwanie = polecenia.add_parser(
+        "usuwanie-sync",
+        help="Usunięcia danych kont w serwerze Sync: ponow (wszystkie oczekujące teraz), "
+        "kontrola (kod 1 przy zaległych)",
+    )
+    usuwanie.add_argument("dzialanie", choices=("ponow", "kontrola"))
     argumenty = parser.parse_args(argv)
 
     if argumenty.command == "schemat":
@@ -133,6 +170,10 @@ def main(argv: list[str] | None = None) -> int:
         print(_klucze_oidc(argumenty.dzialanie, argumenty.zrodlo))
     elif argumenty.command == "platnosci":
         opis, kod = asyncio.run(_platnosci(argumenty.dzialanie))
+        print(opis)
+        return kod
+    elif argumenty.command == "usuwanie-sync":
+        opis, kod = asyncio.run(_usuwanie_sync(argumenty.dzialanie))
         print(opis)
         return kod
     else:
