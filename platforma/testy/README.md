@@ -16,6 +16,7 @@ Bramka repozytorium głównego (`bramka . --pelna`, konfiguracja `.bramka.toml`)
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
 | `test_brama_naglowki.py` | nagłówki bezpieczeństwa bramy (`caddy/`) | człowiek | tak |
+| `test_brama_nexus_mail.py` | trasy Nexus Mail w `caddy/*.caddy` (`poczta.`, `test-poczta.`: webmail, `/ustawienia`, `/admin`, JMAP) | człowiek | tak |
 | `test_brama_nexus_one.py` | trasy Nexus One w `caddy/*.caddy` (stosy pod `/nexus-one2`, wycofany pierwszy tor → 404) | człowiek | tak |
 | `test_polecenie_programy.py` | polecenie `kontrole/programy` | człowiek | tak |
 | `test_po_starcie.py` | `kontrole/po-starcie.sh` | człowiek | tak |

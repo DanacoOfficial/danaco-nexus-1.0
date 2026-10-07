@@ -106,6 +106,33 @@
 	}
 }
 
+# Nexus Mail na jednym adresie (ADR-0032 Nexus Mail): JMAP i DAV prosto do serwera poczty etapu, wymiana
+# tokenu Home na token poczty (aplikacja mobilna) do płaszczyzny sterowania, ustawienia pod /ustawienia,
+# portal administratora pod /admin, reszta do webmaila. Bez buforowania: EventSource JMAP i webmaila.
+# Argumenty: webmail, ustawienia, portal administratora, płaszczyzna sterowania, serwer poczty (HTTP).
+(danaco-nexus-mail) {
+	@jmap path /jmap /jmap/* /.well-known/jmap /dav/* /.well-known/caldav /.well-known/carddav
+	handle @jmap {
+		reverse_proxy {args[4]} {
+			flush_interval -1
+		}
+	}
+	handle /v1/me/mail-token {
+		reverse_proxy {args[3]}
+	}
+	handle /ustawienia* {
+		reverse_proxy {args[1]}
+	}
+	handle /admin* {
+		reverse_proxy {args[2]}
+	}
+	handle {
+		reverse_proxy {args[0]} {
+			flush_interval -1
+		}
+	}
+}
+
 # Wspólne cechy przedsionków: poza indeksem, własny robots.txt i nagłówki także w odpowiedzi 401
 # basic_auth (i każdym innym błędzie), które Caddy wysyła z pominięciem odroczonych nagłówków witryny —
 # bez trasy błędów pierwsza wizyta nie dostawała HSTS, a nagłówek Server zostawał.
