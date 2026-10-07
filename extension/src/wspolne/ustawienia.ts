@@ -59,7 +59,7 @@ export const SKROTY_STARTOWE: SkrotPrzybornika[] = [
 ];
 
 export const DOMYSLNE: Ustawienia = {
-  serwer: "https://danaco-nexus.pl",
+  serwer: "https://app.danaco-nexus.pl",
   klucz: "",
   przycisk: true,
   ukryteHosty: [],
@@ -73,6 +73,9 @@ export const DOMYSLNE: Ustawienia = {
 export const SZEROKOSC_MIN = 320;
 export const SZEROKOSC_MAX = 900;
 const KLUCZ_LOCAL = "nexus-rozszerzenie";
+// Dawny adres domyślny: pod domeną główną działa teraz Nexus Home, a ramka panelu z app. nie
+// przeszłaby kontroli pochodzenia wiadomości, gdyby w ustawieniach został stary adres.
+const DAWNY_SERWER = "https://danaco-nexus.pl";
 const KLUCZ_URZADZENIA = /^nxd_[A-Za-z0-9_-]{20,200}$/;
 
 type Magazyn = chrome.storage.StorageArea;
@@ -110,7 +113,8 @@ export function normalizujSerwer(adres: string): string | null {
 
 function uzupelnij(surowe: Partial<Ustawienia> | undefined): Ustawienia {
   const wynik: Ustawienia = { ...DOMYSLNE, ...(surowe ?? {}) };
-  wynik.serwer = normalizujSerwer(wynik.serwer) ?? DOMYSLNE.serwer;
+  const serwer = normalizujSerwer(wynik.serwer);
+  wynik.serwer = serwer && serwer !== DAWNY_SERWER ? serwer : DOMYSLNE.serwer;
   wynik.szerokosc = Math.min(SZEROKOSC_MAX, Math.max(SZEROKOSC_MIN, Number(wynik.szerokosc) || DOMYSLNE.szerokosc));
   wynik.ukryteHosty = Array.isArray(wynik.ukryteHosty) ? wynik.ukryteHosty.filter((h) => typeof h === "string") : [];
   wynik.przybornik = wynik.przybornik !== false;

@@ -2,7 +2,7 @@
 //
 //   node e2e/panel.e2e.mjs <katalog-rozpakowanego-rozszerzenia>
 //
-// Strony https://admin.booking.com/… i https://danaco-nexus.pl/… są podstawiane przez
+// Strony https://admin.booking.com/… i https://app.danaco-nexus.pl/… są podstawiane przez
 // context.route (bez sieci): strona testowa z opiniami i atrapa trybu ?widok=panel.
 // Opcjonalnie NEXUS_TEST_SERWER + NEXUS_TEST_KLUCZ: prawdziwy serwer testowy Nexusa
 // do sprawdzenia ekranu opcji (GET /api/rozszerzenie/konfiguracja z kluczem urządzenia).
@@ -58,7 +58,7 @@ const context = await chromium.launchPersistentContext(profil, {
 });
 
 let naglowekRamki = "";
-await context.route("https://danaco-nexus.pl/**", (trasa) =>
+await context.route("https://app.danaco-nexus.pl/**", (trasa) =>
   trasa.fulfill({
     status: 200,
     contentType: "text/html; charset=utf-8",
@@ -76,13 +76,13 @@ try {
   const pochodzenieRozszerzenia = `chrome-extension://${idRozszerzenia}`;
   sprawdz("rozszerzenie załadowane (service worker)", !!idRozszerzenia, idRozszerzenia);
   await sw.evaluate(
-    (klucz) => chrome.storage.local.set({ "nexus-rozszerzenie": { serwer: "https://danaco-nexus.pl", klucz } }),
+    (klucz) => chrome.storage.local.set({ "nexus-rozszerzenie": { serwer: "https://app.danaco-nexus.pl", klucz } }),
     KLUCZ_TESTOWY,
   );
 
   const ramki = (strona) => ({
     panel: strona.frames().find((f) => f.url().startsWith(`${pochodzenieRozszerzenia}/panel.html`)),
-    nexus: strona.frames().find((f) => f.url().startsWith("https://danaco-nexus.pl/?widok=panel")),
+    nexus: strona.frames().find((f) => f.url().startsWith("https://app.danaco-nexus.pl/?widok=panel")),
   });
   const odebrane = (nexus, typ) =>
     nexus.evaluate((t) => window.__odebrane.filter((m) => m.data.type === t), typ).catch(() => []);

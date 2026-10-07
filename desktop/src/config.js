@@ -6,7 +6,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const DEFAULTS = {
-  serverUrl: 'https://danaco-nexus.pl',
+  serverUrl: 'https://app.danaco-nexus.pl',
   shortcut: 'Control+Space',
   screenShortcut: 'Control+Shift+Space',
   autostart: false,
@@ -24,6 +24,8 @@ const DEFAULTS = {
 };
 
 const KEY_PREFIX = 'nxd_';
+// Dawny adres domyślny: pod domeną główną działa teraz Nexus Home, a aplikacja przeszła na app.
+const FORMER_DEFAULT_SERVER_URL = 'https://danaco-nexus.pl';
 
 class Config {
   /**
@@ -43,6 +45,7 @@ class Config {
     try {
       const stored = JSON.parse(fs.readFileSync(this.file, 'utf8'));
       if (stored && typeof stored === 'object') this.values = { ...DEFAULTS, ...stored };
+      if (normalizeServerUrl(this.values.serverUrl) === FORMER_DEFAULT_SERVER_URL) this.values.serverUrl = DEFAULTS.serverUrl;
     } catch {
       this.values = { ...DEFAULTS };
     }
@@ -114,4 +117,15 @@ function normalizeServerUrl(value) {
   }
 }
 
-module.exports = { Config, DEFAULTS, normalizeServerUrl };
+/**
+ * Domena witryny serwera: nazwa hosta bez pierwszej etykiety (app.danaco-nexus.pl → danaco-nexus.pl).
+ * Logowanie prowadzi przez Nexus Home pod domeną główną, a chmura działa w osobnej poddomenie,
+ * więc okno aplikacji obejmuje całą domenę, nie tylko host aplikacji.
+ */
+function siteHostname(hostname) {
+  const labels = String(hostname || '').toLowerCase().split('.');
+  if (labels.length < 3 || /^[\d.]+$/.test(hostname)) return labels.join('.');
+  return labels.slice(1).join('.');
+}
+
+module.exports = { Config, DEFAULTS, normalizeServerUrl, siteHostname };
