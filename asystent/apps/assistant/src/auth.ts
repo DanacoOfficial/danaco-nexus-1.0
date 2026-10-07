@@ -1,8 +1,8 @@
 import { createRemoteJWKSet, type JWTVerifyGetKey, jwtVerify } from 'jose';
 import type { AppConfig } from './config.js';
 
-/** Scope of the `urn:nexus:assistant` resource in Nexus Accounts. */
-export const ASSISTANT_SCOPE = 'assistant';
+/** Scope of Nexus Home access tokens for Nexus Mail (audience `nexus-mail`). */
+export const MAIL_SCOPE = 'nexus.mail';
 
 export interface Caller {
   subject: string;
@@ -11,22 +11,27 @@ export interface Caller {
 export type TokenVerifier = (token: string) => Promise<Caller | null>;
 
 /**
- * Verifies access tokens of Nexus Accounts (ES256 `at+jwt`) issued for the assistant audience, the
- * same way the control plane does; any failure — signature, issuer, audience, expiry — yields null.
+ * Verifies Nexus Home access tokens (ES256 `at+jwt`) of the Nexus Mail clients, the same way the
+ * control plane does; any failure — signature, issuer, audience, expiry, scope, client — yields null.
  */
-export function tokenVerifier(config: AppConfig, keys?: JWTVerifyGetKey): TokenVerifier {
-  const issuer = config.ACCOUNTS_ISSUER;
-  const keySet = keys ?? createRemoteJWKSet(new URL(`${issuer.replace(/\/+$/, '')}/jwks`));
+export function tokenVerifier(
+  config: Pick<AppConfig, 'HOME_ISSUER' | 'HOME_AUDIENCE' | 'HOME_CLIENTS'>,
+  keys?: JWTVerifyGetKey,
+): TokenVerifier {
+  const issuer = config.HOME_ISSUER.replace(/\/+$/, '');
+  const keySet = keys ?? createRemoteJWKSet(new URL(`${issuer}/.well-known/jwks.json`));
   return async (token) => {
     try {
       const { payload } = await jwtVerify(token, keySet, {
         issuer,
-        audience: config.ASSISTANT_AUDIENCE,
+        audience: config.HOME_AUDIENCE,
         algorithms: ['ES256'],
         typ: 'at+jwt',
       });
       const scopes = typeof payload['scope'] === 'string' ? payload['scope'].split(' ') : [];
-      if (!scopes.includes(ASSISTANT_SCOPE)) return null;
+      const clientId = payload['client_id'];
+      if (!scopes.includes(MAIL_SCOPE) || typeof clientId !== 'string') return null;
+      if (!config.HOME_CLIENTS.includes(clientId)) return null;
       return typeof payload.sub === 'string' ? { subject: payload.sub } : null;
     } catch {
       return null;

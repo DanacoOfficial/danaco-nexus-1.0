@@ -48,9 +48,7 @@ const Recipients = z.array(z.email()).max(5000);
 const ListBody = z.object({ localPart: z.string().regex(/^[a-z0-9._-]{1,64}$/), recipients: Recipients });
 const RecipientsBody = z.object({ recipients: Recipients });
 const AliasesBody = z.object({ aliases: z.array(z.email()).max(50) });
-const PolicyBody = z
-  .object({ mfaRequired: z.boolean(), passwordMinLength: z.number().int().min(8).max(128) })
-  .partial();
+const OrganizationBody = z.object({ name: z.string().trim().min(1).max(200) });
 const SharedMailboxBody = z.object({
   localPart: z.string().regex(/^[a-z0-9._-]{1,64}$/),
   domain: DomainName,
@@ -143,6 +141,17 @@ export class PortalController {
   async me(@Req() request: Request) {
     const subject = await this.subject(request);
     return { subject, roles: await this.portal.me(subject) };
+  }
+
+  @Get('organizations')
+  async organizations(@Req() request: Request) {
+    return this.portal.organizations(await this.subject(request));
+  }
+
+  @Post('organizations')
+  async createOrganization(@Req() request: Request, @Body() body: unknown) {
+    const { name } = parse(OrganizationBody, body);
+    return this.portal.createOrganization(await this.subject(request), name);
   }
 
   @Get('organizations/:org/admins')
@@ -268,20 +277,6 @@ export class PortalController {
     );
   }
 
-  @Get('organizations/:org/policy')
-  async policy(@Req() request: Request, @Param('org') org: string) {
-    return this.portal.policy(await this.subject(request), parse(Organization, org));
-  }
-
-  @Put('organizations/:org/policy')
-  async setPolicy(@Req() request: Request, @Param('org') org: string, @Body() body: unknown) {
-    const policy = parse(PolicyBody, body);
-    return this.portal.setPolicy(await this.subject(request), parse(Organization, org), {
-      ...(policy.mfaRequired !== undefined ? { mfaRequired: policy.mfaRequired } : {}),
-      ...(policy.passwordMinLength !== undefined ? { passwordMinLength: policy.passwordMinLength } : {}),
-    });
-  }
-
   @Get('organizations/:org/overview')
   async overview(@Req() request: Request, @Param('org') org: string) {
     return this.portal.overview(await this.subject(request), parse(Organization, org));
@@ -398,9 +393,9 @@ export class PortalController {
     );
   }
 
-  @Get('users/:id/mailboxes')
-  async mailboxes(@Req() request: Request, @Param('id') id: string) {
-    return this.portal.mailboxes(await this.subject(request), parse(z.uuid(), id));
+  @Get('organizations/:org/users/:id/mailboxes')
+  async mailboxes(@Req() request: Request, @Param('org') org: string, @Param('id') id: string) {
+    return this.portal.mailboxes(await this.subject(request), parse(Organization, org), parse(z.uuid(), id));
   }
 
   @Put('mailboxes/:id/quota')
@@ -425,11 +420,5 @@ export class PortalController {
   async suspended(@Req() request: Request, @Param('id') id: string, @Body() body: unknown) {
     const { enabled } = parse(FlagBody, body);
     return this.portal.setSuspended(await this.subject(request), parse(MailboxId, id), enabled);
-  }
-
-  @Post('users/:id/disable')
-  @HttpCode(204)
-  async disable(@Req() request: Request, @Param('id') id: string): Promise<void> {
-    await this.portal.disableUser(await this.subject(request), parse(z.uuid(), id));
   }
 }

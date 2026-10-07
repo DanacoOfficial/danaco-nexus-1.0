@@ -3,7 +3,7 @@
   "info": {
     "title": "Nexus Mail admin-api",
     "version": "0.1.0",
-    "description": "API of the administration portal (ADR-0025). Every call needs a Nexus Accounts access token for the resource urn:nexus:admin (scope portal); the role is checked against the organization of the target. Errors are RFC 9457 problems."
+    "description": "API of the administration portal (ADR-0025, ADR-0031). Every call needs a Nexus Home access token of the portal client nexus-mail-admin (audience nexus-mail, scope nexus.mail); the role is checked against the organization of the target. Sign-in rules and locks of accounts belong to Nexus Home. Errors are RFC 9457 problems."
   },
   "servers": [
     {
@@ -55,6 +55,73 @@
             }
           },
           "401": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      }
+    },
+    "/v1/organizations": {
+      "get": {
+        "operationId": "listOrganizations",
+        "summary": "Organizations the caller may administer (all for platform roles)",
+        "responses": {
+          "200": {
+            "description": "Organizations",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Organization"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      },
+      "post": {
+        "operationId": "createOrganization",
+        "summary": "Creates an organization (platform owners only)",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["name"],
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created organization",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Organization"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
             "$ref": "#/components/responses/Problem"
           }
         }
@@ -413,42 +480,11 @@
         }
       }
     },
-    "/v1/users/{id}/disable": {
+    "/v1/organizations/{org}/users/{id}/mailboxes": {
       "parameters": [
         {
-          "name": "id",
-          "in": "path",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "format": "uuid"
-          }
-        }
-      ],
-      "post": {
-        "operationId": "disableUser",
-        "summary": "Disable a user of an organization the caller administers",
-        "responses": {
-          "204": {
-            "description": "Disabled"
-          },
-          "400": {
-            "$ref": "#/components/responses/Problem"
-          },
-          "401": {
-            "$ref": "#/components/responses/Problem"
-          },
-          "403": {
-            "$ref": "#/components/responses/Problem"
-          },
-          "404": {
-            "$ref": "#/components/responses/Problem"
-          }
-        }
-      }
-    },
-    "/v1/users/{id}/mailboxes": {
-      "parameters": [
+          "$ref": "#/components/parameters/Organization"
+        },
         {
           "name": "id",
           "in": "path",
@@ -461,7 +497,7 @@
       ],
       "get": {
         "operationId": "userMailboxes",
-        "summary": "Mailboxes owned by a user of the organization",
+        "summary": "Mailboxes of a user in the organization's domains",
         "responses": {
           "200": {
             "description": "Mailboxes",
@@ -939,86 +975,6 @@
         }
       }
     },
-    "/v1/organizations/{org}/policy": {
-      "parameters": [
-        {
-          "$ref": "#/components/parameters/Organization"
-        }
-      ],
-      "get": {
-        "operationId": "getPolicy",
-        "summary": "Sign-in policy of the organization (policies.read)",
-        "responses": {
-          "200": {
-            "description": "Policy",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/OrganizationPolicy"
-                }
-              }
-            }
-          },
-          "401": {
-            "$ref": "#/components/responses/Problem"
-          },
-          "403": {
-            "$ref": "#/components/responses/Problem"
-          },
-          "404": {
-            "$ref": "#/components/responses/Problem"
-          }
-        }
-      },
-      "put": {
-        "operationId": "setPolicy",
-        "summary": "Change the sign-in policy (policies.write)",
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "mfaRequired": {
-                    "type": "boolean"
-                  },
-                  "passwordMinLength": {
-                    "type": "integer",
-                    "minimum": 8,
-                    "maximum": 128
-                  }
-                }
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Policy",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/OrganizationPolicy"
-                }
-              }
-            }
-          },
-          "400": {
-            "$ref": "#/components/responses/Problem"
-          },
-          "401": {
-            "$ref": "#/components/responses/Problem"
-          },
-          "403": {
-            "$ref": "#/components/responses/Problem"
-          },
-          "502": {
-            "$ref": "#/components/responses/Problem"
-          }
-        }
-      }
-    },
     "/v1/organizations/{org}/overview": {
       "parameters": [
         {
@@ -1052,7 +1008,11 @@
       }
     },
     "/v1/organizations/{org}/quarantine": {
-      "parameters": [{ "$ref": "#/components/parameters/Organization" }],
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/Organization"
+        }
+      ],
       "get": {
         "operationId": "listQuarantine",
         "summary": "Headers of quarantined (Junk) messages of the organization, newest first (quarantine.read)",
@@ -1061,64 +1021,143 @@
             "name": "limit",
             "in": "query",
             "required": false,
-            "schema": { "type": "integer", "minimum": 1, "maximum": 500, "default": 100 }
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 500,
+              "default": 100
+            }
           }
         ],
         "responses": {
           "200": {
             "description": "Quarantine",
             "content": {
-              "application/json": { "schema": { "$ref": "#/components/schemas/QuarantineListing" } }
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QuarantineListing"
+                }
+              }
             }
           },
-          "400": { "$ref": "#/components/responses/Problem" },
-          "401": { "$ref": "#/components/responses/Problem" },
-          "403": { "$ref": "#/components/responses/Problem" },
-          "502": { "$ref": "#/components/responses/Problem" }
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "502": {
+            "$ref": "#/components/responses/Problem"
+          }
         }
       }
     },
     "/v1/organizations/{org}/quarantine/{mailbox}/{email}": {
       "parameters": [
-        { "$ref": "#/components/parameters/Organization" },
-        { "name": "mailbox", "in": "path", "required": true, "schema": { "type": "string" } },
-        { "name": "email", "in": "path", "required": true, "schema": { "type": "string" } }
+        {
+          "$ref": "#/components/parameters/Organization"
+        },
+        {
+          "name": "mailbox",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "email",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
       ],
       "delete": {
         "operationId": "deleteQuarantined",
         "summary": "Delete a quarantined message; 409 when the mailbox is under legal hold (quarantine.write)",
         "responses": {
-          "204": { "description": "Deleted" },
-          "400": { "$ref": "#/components/responses/Problem" },
-          "401": { "$ref": "#/components/responses/Problem" },
-          "403": { "$ref": "#/components/responses/Problem" },
-          "404": { "$ref": "#/components/responses/Problem" },
-          "409": { "$ref": "#/components/responses/Problem" },
-          "502": { "$ref": "#/components/responses/Problem" }
+          "204": {
+            "description": "Deleted"
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "409": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "502": {
+            "$ref": "#/components/responses/Problem"
+          }
         }
       }
     },
     "/v1/organizations/{org}/quarantine/{mailbox}/{email}/release": {
       "parameters": [
-        { "$ref": "#/components/parameters/Organization" },
-        { "name": "mailbox", "in": "path", "required": true, "schema": { "type": "string" } },
-        { "name": "email", "in": "path", "required": true, "schema": { "type": "string" } }
+        {
+          "$ref": "#/components/parameters/Organization"
+        },
+        {
+          "name": "mailbox",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "email",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
       ],
       "post": {
         "operationId": "releaseQuarantined",
         "summary": "Move a quarantined message to the Inbox and mark it as not junk (quarantine.release)",
         "responses": {
-          "204": { "description": "Released" },
-          "400": { "$ref": "#/components/responses/Problem" },
-          "401": { "$ref": "#/components/responses/Problem" },
-          "403": { "$ref": "#/components/responses/Problem" },
-          "404": { "$ref": "#/components/responses/Problem" },
-          "502": { "$ref": "#/components/responses/Problem" }
+          "204": {
+            "description": "Released"
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "502": {
+            "$ref": "#/components/responses/Problem"
+          }
         }
       }
     },
     "/v1/organizations/{org}/shared-mailboxes": {
-      "parameters": [{ "$ref": "#/components/parameters/Organization" }],
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/Organization"
+        }
+      ],
       "get": {
         "operationId": "listSharedMailboxes",
         "summary": "Shared mailboxes of the organization with the users who may use them (mailboxes.read)",
@@ -1127,14 +1166,27 @@
             "description": "Shared mailboxes",
             "content": {
               "application/json": {
-                "schema": { "type": "array", "items": { "$ref": "#/components/schemas/SharedMailbox" } }
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SharedMailbox"
+                  }
+                }
               }
             }
           },
-          "400": { "$ref": "#/components/responses/Problem" },
-          "401": { "$ref": "#/components/responses/Problem" },
-          "403": { "$ref": "#/components/responses/Problem" },
-          "502": { "$ref": "#/components/responses/Problem" }
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "502": {
+            "$ref": "#/components/responses/Problem"
+          }
         }
       },
       "post": {
@@ -1148,9 +1200,19 @@
                 "type": "object",
                 "required": ["localPart", "domain"],
                 "properties": {
-                  "localPart": { "type": "string", "pattern": "^[a-z0-9._-]{1,64}$" },
-                  "domain": { "type": "string", "pattern": "^[a-z0-9.-]{3,253}$" },
-                  "displayName": { "type": "string", "minLength": 1, "maxLength": 200 }
+                  "localPart": {
+                    "type": "string",
+                    "pattern": "^[a-z0-9._-]{1,64}$"
+                  },
+                  "domain": {
+                    "type": "string",
+                    "pattern": "^[a-z0-9.-]{3,253}$"
+                  },
+                  "displayName": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200
+                  }
                 }
               }
             }
@@ -1159,40 +1221,90 @@
         "responses": {
           "201": {
             "description": "Created",
-            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/SharedMailbox" } } }
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SharedMailbox"
+                }
+              }
+            }
           },
-          "400": { "$ref": "#/components/responses/Problem" },
-          "401": { "$ref": "#/components/responses/Problem" },
-          "403": { "$ref": "#/components/responses/Problem" },
-          "404": { "$ref": "#/components/responses/Problem" },
-          "409": { "$ref": "#/components/responses/Problem" },
-          "502": { "$ref": "#/components/responses/Problem" }
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "409": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "502": {
+            "$ref": "#/components/responses/Problem"
+          }
         }
       }
     },
     "/v1/organizations/{org}/shared-mailboxes/{mailbox}": {
       "parameters": [
-        { "$ref": "#/components/parameters/Organization" },
-        { "name": "mailbox", "in": "path", "required": true, "schema": { "type": "string" } }
+        {
+          "$ref": "#/components/parameters/Organization"
+        },
+        {
+          "name": "mailbox",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
       ],
       "delete": {
         "operationId": "deleteSharedMailbox",
         "summary": "Delete a shared mailbox; 409 under legal hold, the address stays reserved (shared.write)",
         "responses": {
-          "204": { "description": "Deleted" },
-          "400": { "$ref": "#/components/responses/Problem" },
-          "401": { "$ref": "#/components/responses/Problem" },
-          "403": { "$ref": "#/components/responses/Problem" },
-          "404": { "$ref": "#/components/responses/Problem" },
-          "409": { "$ref": "#/components/responses/Problem" },
-          "502": { "$ref": "#/components/responses/Problem" }
+          "204": {
+            "description": "Deleted"
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "409": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "502": {
+            "$ref": "#/components/responses/Problem"
+          }
         }
       }
     },
     "/v1/organizations/{org}/shared-mailboxes/{mailbox}/members": {
       "parameters": [
-        { "$ref": "#/components/parameters/Organization" },
-        { "name": "mailbox", "in": "path", "required": true, "schema": { "type": "string" } }
+        {
+          "$ref": "#/components/parameters/Organization"
+        },
+        {
+          "name": "mailbox",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
       ],
       "put": {
         "operationId": "grantSharedMailbox",
@@ -1205,8 +1317,13 @@
                 "type": "object",
                 "required": ["address", "rights"],
                 "properties": {
-                  "address": { "type": "string", "format": "email" },
-                  "rights": { "$ref": "#/components/schemas/SharedRights" }
+                  "address": {
+                    "type": "string",
+                    "format": "email"
+                  },
+                  "rights": {
+                    "$ref": "#/components/schemas/SharedRights"
+                  }
                 }
               }
             }
@@ -1215,33 +1332,79 @@
         "responses": {
           "200": {
             "description": "Shared mailbox",
-            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/SharedMailbox" } } }
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SharedMailbox"
+                }
+              }
+            }
           },
-          "400": { "$ref": "#/components/responses/Problem" },
-          "401": { "$ref": "#/components/responses/Problem" },
-          "403": { "$ref": "#/components/responses/Problem" },
-          "404": { "$ref": "#/components/responses/Problem" },
-          "409": { "$ref": "#/components/responses/Problem" },
-          "502": { "$ref": "#/components/responses/Problem" }
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "409": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "502": {
+            "$ref": "#/components/responses/Problem"
+          }
         }
       }
     },
     "/v1/organizations/{org}/shared-mailboxes/{mailbox}/members/{member}": {
       "parameters": [
-        { "$ref": "#/components/parameters/Organization" },
-        { "name": "mailbox", "in": "path", "required": true, "schema": { "type": "string" } },
-        { "name": "member", "in": "path", "required": true, "schema": { "type": "string" } }
+        {
+          "$ref": "#/components/parameters/Organization"
+        },
+        {
+          "name": "mailbox",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "member",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
       ],
       "delete": {
         "operationId": "revokeSharedMailbox",
         "summary": "Withdraw the access of a member mailbox (shared.write)",
         "responses": {
-          "204": { "description": "Revoked" },
-          "400": { "$ref": "#/components/responses/Problem" },
-          "401": { "$ref": "#/components/responses/Problem" },
-          "403": { "$ref": "#/components/responses/Problem" },
-          "404": { "$ref": "#/components/responses/Problem" },
-          "502": { "$ref": "#/components/responses/Problem" }
+          "204": {
+            "description": "Revoked"
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "502": {
+            "$ref": "#/components/responses/Problem"
+          }
         }
       }
     },
@@ -1464,28 +1627,38 @@
       },
       "UserProfile": {
         "type": "object",
-        "required": ["id", "email", "displayName", "roles", "organizationId", "status"],
+        "description": "A Nexus Home account owning mailboxes in the organization's domains",
+        "required": ["id", "email", "displayName", "status", "mailboxes"],
         "properties": {
           "id": {
-            "type": "string"
+            "type": "string",
+            "description": "Nexus Home sub"
           },
           "email": {
-            "type": "string"
+            "type": ["string", "null"]
           },
           "displayName": {
-            "type": "string"
-          },
-          "roles": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          },
-          "organizationId": {
             "type": ["string", "null"]
           },
           "status": {
-            "type": "string"
+            "type": "string",
+            "enum": ["active", "disabled", "deleted"],
+            "description": "disabled: locked in Nexus Home; deleted: unknown to Nexus Home"
+          },
+          "mailboxes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["id", "address"],
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "address": {
+                  "type": "string"
+                }
+              }
+            }
           }
         }
       },
@@ -1584,19 +1757,35 @@
         "type": "object",
         "required": ["id", "address", "domain", "legalHold", "members"],
         "properties": {
-          "id": { "type": "string" },
-          "address": { "type": "string", "format": "email" },
-          "domain": { "type": "string" },
-          "legalHold": { "type": "boolean" },
+          "id": {
+            "type": "string"
+          },
+          "address": {
+            "type": "string",
+            "format": "email"
+          },
+          "domain": {
+            "type": "string"
+          },
+          "legalHold": {
+            "type": "boolean"
+          },
           "members": {
             "type": "array",
             "items": {
               "type": "object",
               "required": ["mailboxId", "address", "rights"],
               "properties": {
-                "mailboxId": { "type": "string" },
-                "address": { "type": "string", "format": "email" },
-                "rights": { "$ref": "#/components/schemas/SharedRights" }
+                "mailboxId": {
+                  "type": "string"
+                },
+                "address": {
+                  "type": "string",
+                  "format": "email"
+                },
+                "rights": {
+                  "$ref": "#/components/schemas/SharedRights"
+                }
               }
             }
           }
@@ -1613,17 +1802,37 @@
               "type": "object",
               "required": ["id", "mailboxId", "mailbox", "from", "subject", "receivedAt", "spamScore"],
               "properties": {
-                "id": { "type": "string" },
-                "mailboxId": { "type": "string" },
-                "mailbox": { "type": "string", "description": "Address of the recipient mailbox" },
-                "from": { "type": "string" },
-                "subject": { "type": "string" },
-                "receivedAt": { "type": "string", "format": "date-time" },
-                "spamScore": { "type": ["number", "null"], "description": "From X-Spam-Status" }
+                "id": {
+                  "type": "string"
+                },
+                "mailboxId": {
+                  "type": "string"
+                },
+                "mailbox": {
+                  "type": "string",
+                  "description": "Address of the recipient mailbox"
+                },
+                "from": {
+                  "type": "string"
+                },
+                "subject": {
+                  "type": "string"
+                },
+                "receivedAt": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "spamScore": {
+                  "type": ["number", "null"],
+                  "description": "From X-Spam-Status"
+                }
               }
             }
           },
-          "failed": { "type": "integer", "description": "Mailboxes the mail server failed on" }
+          "failed": {
+            "type": "integer",
+            "description": "Mailboxes the mail server failed on"
+          }
         }
       },
       "Retention": {
@@ -1643,31 +1852,43 @@
       },
       "OrganizationOverview": {
         "type": "object",
-        "required": ["domains", "users", "policy", "retention", "deniedLast24h", "services"],
+        "required": ["domains", "users", "retention", "deniedLast24h", "services"],
         "properties": {
           "domains": {
             "type": ["object", "null"],
             "description": "null when the control plane does not answer",
             "required": ["total", "verified"],
             "properties": {
-              "total": { "type": "integer" },
-              "verified": { "type": "integer" }
+              "total": {
+                "type": "integer"
+              },
+              "verified": {
+                "type": "integer"
+              }
             }
           },
           "users": {
             "type": ["object", "null"],
-            "description": "null when Nexus Accounts does not answer; disabled counts locked users",
+            "description": "null when the control plane or Nexus Home does not answer; disabled counts accounts locked in or unknown to Nexus Home",
             "required": ["total", "disabled"],
             "properties": {
-              "total": { "type": "integer" },
-              "disabled": { "type": "integer" }
+              "total": {
+                "type": "integer"
+              },
+              "disabled": {
+                "type": "integer"
+              }
             }
           },
-          "policy": {
-            "oneOf": [{ "$ref": "#/components/schemas/OrganizationPolicy" }, { "type": "null" }]
-          },
           "retention": {
-            "oneOf": [{ "$ref": "#/components/schemas/Retention" }, { "type": "null" }]
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Retention"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "deniedLast24h": {
             "type": "integer",
@@ -1675,23 +1896,28 @@
           },
           "services": {
             "type": "object",
-            "required": ["controlPlane", "accounts"],
+            "required": ["controlPlane", "home"],
             "properties": {
-              "controlPlane": { "$ref": "#/components/schemas/ServiceState" },
-              "accounts": { "$ref": "#/components/schemas/ServiceState" }
+              "controlPlane": {
+                "$ref": "#/components/schemas/ServiceState"
+              },
+              "home": {
+                "$ref": "#/components/schemas/ServiceState"
+              }
             }
           }
         }
       },
-      "OrganizationPolicy": {
+      "Organization": {
         "type": "object",
-        "required": ["mfaRequired", "passwordMinLength"],
+        "required": ["id", "name"],
         "properties": {
-          "mfaRequired": {
-            "type": "boolean"
+          "id": {
+            "type": "string",
+            "format": "uuid"
           },
-          "passwordMinLength": {
-            "type": "integer"
+          "name": {
+            "type": "string"
           }
         }
       }

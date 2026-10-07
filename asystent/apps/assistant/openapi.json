@@ -3,7 +3,7 @@
   "info": {
     "title": "Nexus Mail assistant (Copilot)",
     "version": "0.1.0",
-    "description": "Assistant tasks on mail the user explicitly sends (ADR-0024). Needs a Nexus Accounts access token for urn:nexus:assistant (scope assistant). Mail content is treated as data, never as instructions; proposed actions need the user's confirmation in the client. Errors before the stream starts are RFC 9457 problems."
+    "description": "Assistant tasks on mail the user explicitly sends (ADR-0024). Needs a Nexus Home access token of a Nexus Mail client (audience nexus-mail, scope nexus.mail; ADR-0031). Mail content is treated as data, never as instructions; proposed actions need the user's confirmation in the client. Errors before the stream starts are RFC 9457 problems."
   },
   "servers": [{ "url": "http://127.0.0.1:13003" }],
   "security": [{ "bearer": [] }],

@@ -1,7 +1,7 @@
 /** A failure of a service behind the portal; `status` is passed on only for 404/409/422. */
 export class UpstreamError extends Error {
   constructor(
-    readonly service: 'control-plane' | 'accounts',
+    readonly service: 'control-plane' | 'home',
     readonly status: number,
   ) {
     super(`${service} answered HTTP ${status}`);
@@ -96,7 +96,22 @@ export class ControlPlaneClient {
     );
   }
 
-  /** Creates or renames the control plane's replica of an Accounts organization. */
+  /** Organizations of Nexus Mail, kept by the control plane. */
+  organizations(): Promise<Organization[]> {
+    return call('control-plane', this.fetchImpl, this.url('/v1/organizations'), this.token);
+  }
+
+  /** Nexus Home accounts owning user mailboxes in the organization's domains. */
+  members(organizationId: string): Promise<Member[]> {
+    return call(
+      'control-plane',
+      this.fetchImpl,
+      this.url(`/v1/organizations/${encodeURIComponent(organizationId)}/members`),
+      this.token,
+    );
+  }
+
+  /** Creates or renames an organization. */
   async upsertOrganization(id: string, name: string): Promise<void> {
     await call(
       'control-plane',
@@ -393,126 +408,63 @@ export interface TraceEvent {
   status: string | null;
 }
 
-export interface OrganizationPolicy {
-  mfaRequired: boolean;
-  passwordMinLength: number;
-}
-
-export interface Organization extends OrganizationPolicy {
+export interface Organization {
   id: string;
   name: string;
 }
 
+export interface Member {
+  subject: string;
+  mailboxes: { id: string; address: string }[];
+}
+
+/** A Nexus Home account as the portal shows it; `deleted` when Home no longer knows it. */
 export interface UserProfile {
   id: string;
-  email: string;
-  displayName: string;
-  roles: string[];
-  organizationId: string | null;
-  status: string;
+  email: string | null;
+  displayName: string | null;
+  status: 'active' | 'disabled' | 'deleted';
+}
+
+interface HomeAccess {
+  sub: string;
+  dostep: boolean;
+  powod: 'konto_nieznane' | 'konto_nieaktywne' | null;
+  email: string | null;
+  name: string | null;
 }
 
 /**
- * Nexus Accounts' administration API with a client-credentials token of `nexus-admin-service`
- * (scope `accounts:admin`), renewed a minute before it expires.
+ * Nexus Home (contract `umowy/konta`): who an account is, asked with the application key of Nexus Mail
+ * (`/api/dostep/konta/{sub}`), and whether Home answers at all.
  */
-export class AccountsClient {
-  private cached: { token: string; expiresAt: number } | null = null;
-
+export class HomeClient {
   constructor(
-    private readonly options: { baseUrl: string; clientId: string; clientSecret: string },
+    private readonly options: { issuer: string; appKey: string },
     private readonly fetchImpl: typeof fetch = fetch,
-    private readonly now: () => number = Date.now,
   ) {}
 
   private url(path: string): string {
-    return `${this.options.baseUrl.replace(/\/+$/, '')}${path}`;
-  }
-
-  private async token(): Promise<string> {
-    if (this.cached && this.cached.expiresAt - 60_000 > this.now()) return this.cached.token;
-    const response = await this.fetchImpl(this.url('/oidc/token'), {
-      method: 'POST',
-      headers: {
-        'content-type': 'application/x-www-form-urlencoded',
-        authorization: `Basic ${Buffer.from(`${this.options.clientId}:${this.options.clientSecret}`).toString('base64')}`,
-      },
-      body: new URLSearchParams({
-        grant_type: 'client_credentials',
-        scope: 'accounts:admin',
-        resource: 'urn:nexus:accounts',
-      }).toString(),
-    });
-    if (!response.ok) throw new UpstreamError('accounts', response.status);
-    const body = (await response.json()) as { access_token: string; expires_in?: number };
-    this.cached = { token: body.access_token, expiresAt: this.now() + (body.expires_in ?? 300) * 1000 };
-    return body.access_token;
+    return `${this.options.issuer.replace(/\/+$/, '')}${path}`;
   }
 
   async user(id: string): Promise<UserProfile> {
-    return call(
-      'accounts',
+    const access = await call<HomeAccess>(
+      'home',
       this.fetchImpl,
-      this.url(`/v1/admin/users/${encodeURIComponent(id)}`),
-      await this.token(),
+      this.url(`/api/dostep/konta/${encodeURIComponent(id)}`),
+      this.options.appKey,
     );
-  }
-
-  async users(query: string, limit: number): Promise<UserProfile[]> {
-    const search = new URLSearchParams({ query, limit: String(limit) });
-    const result = await call<{ users: UserProfile[] }>(
-      'accounts',
-      this.fetchImpl,
-      this.url(`/v1/admin/users?${search.toString()}`),
-      await this.token(),
-    );
-    return result.users;
-  }
-
-  /** Every user, page by page (Accounts returns at most 200 per request). */
-  async everyUser(): Promise<UserProfile[]> {
-    const users: UserProfile[] = [];
-    for (;;) {
-      const search = new URLSearchParams({ query: '', limit: '200', offset: String(users.length) });
-      const page = await call<{ users: UserProfile[]; total: number }>(
-        'accounts',
-        this.fetchImpl,
-        this.url(`/v1/admin/users?${search.toString()}`),
-        await this.token(),
-      );
-      users.push(...page.users);
-      if (page.users.length === 0 || users.length >= page.total) return users;
-    }
+    const status =
+      access.powod === 'konto_nieznane'
+        ? 'deleted'
+        : access.powod === 'konto_nieaktywne'
+          ? 'disabled'
+          : 'active';
+    return { id: access.sub, email: access.email, displayName: access.name, status };
   }
 
   live(timeoutMs: number = PROBE_TIMEOUT_MS): Promise<ServiceState> {
-    return probe(this.fetchImpl, this.url('/health/live'), timeoutMs);
-  }
-
-  async organizations(): Promise<Organization[]> {
-    return call('accounts', this.fetchImpl, this.url('/v1/admin/organizations'), await this.token());
-  }
-
-  /** Sign-in policy of an organization: second factor required and minimum password length. */
-  async updatePolicy(id: string, policy: Partial<OrganizationPolicy>): Promise<Organization> {
-    return call(
-      'accounts',
-      this.fetchImpl,
-      this.url(`/v1/admin/organizations/${encodeURIComponent(id)}`),
-      await this.token(),
-      { method: 'PATCH', body: policy },
-    );
-  }
-
-  async disable(id: string): Promise<void> {
-    await call(
-      'accounts',
-      this.fetchImpl,
-      this.url(`/v1/admin/users/${encodeURIComponent(id)}/disable`),
-      await this.token(),
-      {
-        method: 'POST',
-      },
-    );
+    return probe(this.fetchImpl, this.url('/.well-known/openid-configuration'), timeoutMs);
   }
 }

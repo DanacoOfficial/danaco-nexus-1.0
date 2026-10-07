@@ -63,7 +63,7 @@ export class RoleStore {
     return (result.rowCount ?? 0) > 0;
   }
 
-  /** Platform administrators of Nexus Accounts become platform owners on first sign-in (ADR-0025). */
+  /** Accounts listed in PLATFORM_OWNERS become platform owners on first sign-in (ADR-0025). */
   async bootstrapPlatformOwner(subject: string): Promise<void> {
     if ((await this.rolesOf(subject)).some((entry) => entry.organizationId === null)) return;
     await this.grant({ subject, organizationId: null, role: 'owner' }, null);
