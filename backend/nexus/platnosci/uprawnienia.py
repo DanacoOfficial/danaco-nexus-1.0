@@ -68,7 +68,7 @@ class Limity:
     skrzynki: int = 0
     wersjonowanie: bool = False
     synchronizacja: bool = False
-    # Czy konto jest w okresie próbnym: zakres jest wtedy węższy niż w opłaconym planie.
+    # Konto bez opłaconego planu (plan `free`): zakres jest węższy niż w opłaconym planie.
     probny: bool = False
     # Ile stron konto może mieć opublikowanych naraz; ``STRONY_BEZ_LIMITU`` — bramka wyłączona.
     strony: int = STRONY_BEZ_LIMITU

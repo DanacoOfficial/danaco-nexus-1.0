@@ -62,7 +62,7 @@ class PublikacjaPonadLimit(LimitPrzekroczony):
         super().__init__("strony", limity.strony, opublikowanych + 1, limity.nazwa_planu)
         if limity.probny:
             komunikat = (
-                "Publikacja stron jest dostępna w opłaconym planie. W okresie próbnym strona "
+                "Publikacja stron jest dostępna w opłaconym planie. Bez niego strona "
                 "zostaje szkicem z podglądem."
             )
         elif limity.strony <= 0:

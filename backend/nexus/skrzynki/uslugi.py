@@ -5,7 +5,7 @@ w procesie roboczym i usuwanie konta. Odmowę dla użytkownika zgłasza ``BladSk
 HTTP i komunikatem po polsku.
 
 Skrzynka przysługuje wyłącznie przy opłaconym planie (``Limity.skrzynki`` > 0: plan płatny
-w stanie uprawniającym, poza okresem próbnym) — bariera płatności jest najtańszym filtrem
+w stanie uprawniającym) — bariera płatności jest najtańszym filtrem
 antyspamowym (PLAN-USLUGI-POCZTY rozdz. 4.6). Hasło skrzynki generuje Nexus i zapisuje je tą
 samą drogą co hasła kont dodanych ręcznie (plik kont modułu Poczta, prawa 600).
 """

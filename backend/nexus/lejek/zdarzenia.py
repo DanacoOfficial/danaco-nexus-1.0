@@ -1,6 +1,6 @@
 """Zdarzenia lejka: taksonomia i zapis zdarzeń, których nie da się wyliczyć z danych.
 
-Konto próbne, rejestracja, płatności, rezygnacje i zaproszenia mają ślad w danych Nexus Home.
+Założenie konta, płatności, rezygnacje i zaproszenia mają ślad w danych Nexus Home.
 Nexus zapisuje zdarzenia, które zachodzą u niego, np. pobranie pliku wynikowego.
 """
 

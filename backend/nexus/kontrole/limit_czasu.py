@@ -3,7 +3,7 @@
 Limit przebiegu agenta (``NEXUS_RUN_TIMEOUT_MINUTES``) ma w kodzie wartość domyślną — dobę — a na
 serwerze bywa ustawiony w ``nexus.env`` inaczej. Sama różnica nie jest błędem, ale bez zapisu decyzji
 nie wiadomo, czy to wybór, czy pozostałość; a od limitu zależą obietnice planów (zadania trwające
-dobę) i krótsze limity kont próbnych. Decyzję zapisuje się w pliku wartości serwera
+dobę) i krótsze limity kont bez opłaconego planu. Decyzję zapisuje się w pliku wartości serwera
 (``platforma/kontrole/wartosci-<serwer>.env`` repozytorium głównego, ``LIMIT_CZASU_ZADANIA_MIN``).
 """
 
