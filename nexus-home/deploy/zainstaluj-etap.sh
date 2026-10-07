@@ -28,6 +28,7 @@ PG_BIN=/danaco/uslugi/postgresql/usr/lib/postgresql/18/bin
 PG_LIB=/danaco/uslugi/postgresql/usr/lib/x86_64-linux-gnu
 ADRES=""
 WYSTAWCA=""
+SYNC=""
 BAZA=""
 ROLA=""
 LIMIT=""
@@ -48,6 +49,7 @@ Opcje (domyślne: układ serwera ns341156):
   --pg-lib KATALOG      biblioteki PostgreSQL                      [$PG_LIB]
   --adres URL           NEXUS_HOME_PUBLIC_URL     [produkcja https://danaco-nexus.pl, przedsionek https://test.danaco-nexus.pl]
   --wystawca URL        NEXUS_HOME_OIDC_WYSTAWCA                   [adres]
+  --sync URL            NEXUS_HOME_SYNC_URL       [produkcja http://127.0.0.1:8991, przedsionek http://127.0.0.1:8981]
   --baza NAZWA          baza etapu                [nexus_home, nexus_home_przedsionek]
   --rola NAZWA          rola aplikacji etapu      [nexus_home_app, nexus_home_test_app]
   --limit-polaczen N    CONNECTION LIMIT roli     [produkcja 30, przedsionek 15]
@@ -70,7 +72,7 @@ while [ $# -gt 0 ]; do
       shift
       ;;
     --aplikacja | --konto | --operator | --pg-gniazdo | --pg-port | --pg-admin | --pg-bin | --pg-lib | \
-      --adres | --wystawca | --baza | --rola | --limit-polaczen | --wersja)
+      --adres | --wystawca | --sync | --baza | --rola | --limit-polaczen | --wersja)
       [ $# -ge 2 ] || {
         echo "$1 wymaga wartości." >&2
         exit 2
@@ -86,6 +88,7 @@ while [ $# -gt 0 ]; do
         --pg-lib) PG_LIB="$2" ;;
         --adres) ADRES="${2%/}" ;;
         --wystawca) WYSTAWCA="${2%/}" ;;
+        --sync) SYNC="${2%/}" ;;
         --baza) BAZA="$2" ;;
         --rola) ROLA="$2" ;;
         --limit-polaczen) LIMIT="$2" ;;
@@ -109,11 +112,13 @@ done
 }
 if [ "$ETAP" = produkcja ]; then
   ADRES="${ADRES:-https://danaco-nexus.pl}"
+  SYNC="${SYNC:-http://127.0.0.1:8991}"
   BAZA="${BAZA:-nexus_home}"
   ROLA="${ROLA:-nexus_home_app}"
   LIMIT="${LIMIT:-30}"
 else
   ADRES="${ADRES:-https://test.danaco-nexus.pl}"
+  SYNC="${SYNC:-http://127.0.0.1:8981}"
   BAZA="${BAZA:-nexus_home_przedsionek}"
   ROLA="${ROLA:-nexus_home_test_app}"
   LIMIT="${LIMIT:-15}"
@@ -251,13 +256,16 @@ WPISY=(
   "NEXUS_HOME_COOKIE_SECURE=true"
   "NEXUS_HOME_PLATNOSCI_STRIPE_KLUCZ_PLIK="
   "NEXUS_HOME_PLATNOSCI_WEBHOOK_SEKRET_PLIK="
+  "NEXUS_HOME_SYNC_URL=$SYNC"
+  "NEXUS_HOME_SYNC_SEKRET_PLIK=$KONFIGURACJA/sekrety/nexus-one-sync-sekret"
 )
 naglowek_zmiennych() {
   cat <<NAGLOWEK
 # Nexus Home — zmienne etapu $ETAP, bez sekretów (opis: deploy/README.md, backend/nexus_home/config.py,
 # docs/platnosci/README.md). Plik czytają systemd i powłoka: wartości ze znakami specjalnymi
 # w apostrofach, np. NEXUS_HOME_KLUCZE_APLIKACJI='{"nexus": "<skrót>"}'. Sekrety: sekrety.env (0600)
-# i pliki w sekrety/ (0600). Puste NEXUS_HOME_PLATNOSCI_*_PLIK = sprzedaż wyłączona.
+# i pliki w sekrety/ (0600). Puste NEXUS_HOME_PLATNOSCI_*_PLIK = sprzedaż wyłączona. Bez pliku
+# NEXUS_HOME_SYNC_SEKRET_PLIK usunięcia kont czekają w kolejce na serwer Sync Nexus One.
 NAGLOWEK
   printf '%s\n' "${WPISY[@]}"
 }

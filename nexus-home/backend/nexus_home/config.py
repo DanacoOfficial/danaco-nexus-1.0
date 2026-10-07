@@ -59,6 +59,12 @@ class Settings(BaseSettings):
     # Skróty SHA-256 (hex) kluczy, którymi serwery aplikacji pytają o dostęp kont: {"nexus": "<skrót>"}.
     klucze_aplikacji: dict[str, str] = Field(default_factory=dict)
 
+    # Serwer Sync Nexus One, któremu Home zgłasza usunięcia kont (``nexus_home.sync_usuwanie``);
+    # pusty adres albo brak pliku sekretu wyłącza wysyłkę, a usunięcia czekają w kolejce.
+    sync_url: str = ""
+    sync_sekret_plik: Path = Field(default_factory=_w_konfiguracji("sekrety/nexus-one-sync-sekret"))
+    sync_odstep_s: float = Field(default=60.0, gt=0)
+
     @field_validator("klucze_aplikacji")
     @classmethod
     def _klucze_aplikacji(cls, wartosc: dict[str, str]) -> dict[str, str]:
@@ -86,6 +92,16 @@ class Settings(BaseSettings):
                 if not _adres_klienta(adres):
                     raise ValueError(f"NEXUS_HOME_OIDC_ADRESY_KLIENTOW: niedozwolony adres {adres!r}")
         return wartosc
+
+    @field_validator("sync_url")
+    @classmethod
+    def _adres_sync(cls, wartosc: str) -> str:
+        adres = wartosc.strip().rstrip("/")
+        if adres:
+            czesci = urlsplit(adres)
+            if czesci.scheme not in ("http", "https") or not czesci.hostname or czesci.query:
+                raise ValueError(f"NEXUS_HOME_SYNC_URL: niedozwolony adres serwera Sync {adres!r}")
+        return adres
 
     @field_validator("cookie_name")
     @classmethod
