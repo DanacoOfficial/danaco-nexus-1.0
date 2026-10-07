@@ -23,6 +23,7 @@ Jednostki systemd aplikacji czytają dowiązania `produkcja/biezaca` i `przedsio
 | `wersje.sh` | stan: przedsionek, produkcja, punkty przywracania, wersje | człowiek | tak |
 | `kopia-budowy.sh` | czysta kopia repozytorium aplikacji (git worktree) do budowy | człowiek | tak |
 | `dym.sh` | test dymny etapu po przeładowaniu | człowiek | tak |
+| `e2e.sh` | testy E2E platformy na etapie (`testy-e2e/`); w przedsionku warunek promocji na produkcję | człowiek | tak |
 | `nexus.conf` | ustawienia wydań aplikacji Nexus | człowiek | tak |
 | `nexus-home.conf` | ustawienia wydań aplikacji Nexus Home (instalacja etapów: `nexus-home/kod/deploy/README.md`) | człowiek | tak |
 | `nexus-one.conf` | ustawienia wydań usług serwerowych Nexus One: obrazy Docker i stos compose wersji (instalacja etapów: `nexus-one/kod/infrastruktura/deploy/stos/README.md`) | człowiek | tak |
@@ -37,17 +38,19 @@ Katalog nie zbiera plików roboczych. Wersje aplikacji sprząta `sprzataj.sh <ap
 ```bash
 W=/danaco-projects/danaco-nexus-1.0/repozytorium/wydania
 NEXUS_BRAMKA_PELNA=1 NEXUS_PATH_USLUGI='…' $W/zbuduj.sh nexus   # wersja z origin/main, ostatni wiersz: znacznik
-sudo $W/wypchnij.sh nexus przedsionek                          # najnowsza wersja do przedsionka + test dymny
-#    … test end-to-end na przedsionku …
-sudo $W/wypchnij.sh nexus produkcja                            # to, co w przedsionku, od razu na produkcję
+sudo $W/wypchnij.sh nexus przedsionek                          # najnowsza wersja do przedsionka + test dymny + E2E
+sudo $W/wypchnij.sh nexus produkcja                            # to, co w przedsionku (E2E zielone), na produkcję
+$W/e2e.sh przedsionek|produkcja                                # same testy E2E platformy
 sudo $W/cofnij.sh nexus 1                                      # produkcja na przywracanie/1
 $W/wersje.sh nexus
 $W/sprzataj.sh nexus [--ile N] [--wykonaj]
 ```
 
-Przedsionek służy wyłącznie testowi end-to-end: po udanym teście wersja idzie na produkcję bez
-okresu oczekiwania. Na produkcję trafia tylko wersja z gałęzi źródłowej i z pełną bramką
-(`bramka=pelna` w `WYDANIE-ZRODLO`); `--pilne` omija oba warunki z wpisem w dzienniku.
+Przedsionek służy wyłącznie testowi end-to-end: `wypchnij.sh … przedsionek` po teście dymnym uruchamia
+`e2e.sh przedsionek` (inne polecenie: `WYDANIA_E2E`), a zielony wynik zapisuje znacznik wersji
+w `przedsionek/e2e-zielone` dzienników aplikacji. Po udanym teście wersja idzie na produkcję bez okresu oczekiwania.
+Na produkcję trafia tylko wersja z gałęzi źródłowej, z pełną bramką (`bramka=pelna` w `WYDANIE-ZRODLO`)
+i z zielonymi testami E2E w przedsionku; `--pilne` omija te warunki z wpisem w dzienniku.
 
 ## Układ aplikacji
 
@@ -63,6 +66,7 @@ okresu oczekiwania. Na produkcję trafia tylko wersja z gałęzi źródłowej i 
 | `<kod>/.logs/.bramka.lock` | blokada budowy (flock) i dane przyrostowych testów aplikacji |
 | `/danaco-services/logs/danaco-nexus-1.0/<aplikacja>/budowa/wydanie-<znacznik>.log` | dziennik budowy |
 | `/danaco-services/logs/danaco-nexus-1.0/<aplikacja>/{przedsionek,produkcja}/promocje.log` | dzienniki promocji i cofnięć |
+| `/danaco-services/logs/danaco-nexus-1.0/<aplikacja>/przedsionek/e2e-zielone` | znacznik wersji z ostatnimi zielonymi testami E2E w przedsionku |
 
 Dawne punkty cofnięcia (`produkcja/poprzednie/N`, `produkcja/bazowa`) przenosi do `przywracanie/`
 jednorazowa migracja; dopóki istnieją, `wypchnij.sh`, `cofnij.sh` i `sprzataj.sh` odmawiają.
@@ -120,4 +124,5 @@ haki pochodzą z drzewa budowy, przy promocji, cofnięciu, teście dymnym i sprz
 `WYDANIA_CZEKAJ_S` (oczekiwanie na blokadę etapów, 900 s), `WYDANIA_UTWARDZ=0`,
 `WYDANIA_REPOZYTORIUM=0` (bez subtree po produkcji), `WYDANIA_KOSZ_RM`, `WYDANIA_PROMOCJE_DNI` (90),
 `WYDANIA_JEDNOSTKI_SYSTEMD`, `WYDANIA_CADDY_WITRYNY`, `WYDANIA_SERWER` (`ns341156`),
-`WYDANIA_KONFIGURACJA` (katalog konfiguracji), `DZIENNIKI_WYDAN`, `BRAMKA_LOCK`, `DYM_LIMIT_S` (60).
+`WYDANIA_KONFIGURACJA` (katalog konfiguracji), `DZIENNIKI_WYDAN`, `BRAMKA_LOCK`, `DYM_LIMIT_S` (60),
+`WYDANIA_E2E` (polecenie testów E2E zamiast `e2e.sh`, np. atrapa w testach).
