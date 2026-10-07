@@ -61,8 +61,10 @@ CADDY
     fi
     sleep 0.2
   done
-  for plik in "$KORZEN_KODU"/strona/*.html; do
-    adres="/$(basename "$plik" .html)"
+  for plik in "$KORZEN_KODU"/strona/*.html "$KORZEN_KODU"/strona/*/*.html; do
+    [ -f "$plik" ] || continue
+    adres="${plik#"$KORZEN_KODU"/strona}"
+    adres="${adres%.html}"
     [ "$adres" != /index ] || adres=/
     printf 'pa11y %s\n' "$adres" >>"$DZIENNIK"
     pa11y "http://127.0.0.1:$port$adres" --standard WCAG2AA --runner htmlcs --runner axe \
@@ -100,9 +102,13 @@ zbuduj_aplikacji() {
   powiedz "--- strona: poprawność HTML (html-validate) ---"
   html-validate strona >>"$DZIENNIK" 2>&1
 
+  # Adres /konto to plik konto.html, a obok leży katalog konto/ (podstrony panelu): Caddy wybiera plik
+  # (try_files {path} {path}.html), lychee — katalog, więc kierujemy go na plik tak jak bramę.
   powiedz "--- strona: odnośniki lokalne i kotwice (lychee --offline) ---"
   lychee --no-progress --offline --root-dir "$KORZEN_KODU/strona" --include-fragments \
-    --fallback-extensions html --index-files index.html 'strona/**/*.html' >>"$DZIENNIK" 2>&1
+    --fallback-extensions html --index-files index.html \
+    --remap "^(file://$KORZEN_KODU/strona/konto)(#.*)?\$ \$1.html\$2" \
+    'strona/**/*.html' >>"$DZIENNIK" 2>&1
 
   powiedz "--- strona: dostępność WCAG 2 AA (pa11y, htmlcs i axe) ---"
   sprawdz_dostepnosc_strony
