@@ -13,7 +13,10 @@ import type { Logger } from 'pino';
 import { coreProviders } from '../app.module.js';
 import { Clock } from '../common/clock.js';
 import type { AccountConfig } from '../config.js';
+import { HomeLinks } from '../home/home-links.js';
+import { HomeClient } from '../home/home.client.js';
 import { SigningKeysService } from '../keys/signing-keys.service.js';
+import { HomeAwareJwtVerifier } from './home-token.verifier.js';
 import { InternalController } from './internal.controller.js';
 import { SyncController } from './sync.controller.js';
 import { SyncService } from './sync.service.js';
@@ -23,7 +26,8 @@ export const SYNC_BODY_LIMIT = 16 * 1024 * 1024;
 
 /**
  * Sync runs as its own process and Deployment (ADR-0012): it shares the database, keys and code
- * with the Account API but scales with sync traffic and accepts only tokens issued for `aud=sync`.
+ * with the Account API but scales with sync traffic and accepts only tokens issued for `aud=sync`
+ * and, when Nexus Home is configured, Home's tokens for Sync.
  */
 @Module({})
 export class SyncModule {
@@ -53,17 +57,23 @@ export class SyncModule {
       providers: [
         ...shared,
         SyncService,
+        HomeClient,
+        HomeLinks,
         {
           provide: JwtVerifier,
-          inject: [SigningKeysService],
-          useFactory: (keys: SigningKeysService) =>
-            new JwtVerifier({
-              issuer: config.PUBLIC_ORIGIN,
-              audience: 'sync',
-              jwks: async (header: JWTHeaderParameters) =>
-                createLocalJWKSet({ keys: await keys.verificationKeys() })(header),
-              revocations: core.valkey,
-            }),
+          inject: [SigningKeysService, HomeClient, HomeLinks],
+          useFactory: (keys: SigningKeysService, home: HomeClient, links: HomeLinks) =>
+            new HomeAwareJwtVerifier(
+              {
+                issuer: config.PUBLIC_ORIGIN,
+                audience: 'sync',
+                jwks: async (header: JWTHeaderParameters) =>
+                  createLocalJWKSet({ keys: await keys.verificationKeys() })(header),
+                revocations: core.valkey,
+              },
+              home,
+              links,
+            ),
         },
         {
           provide: APP_GUARD,

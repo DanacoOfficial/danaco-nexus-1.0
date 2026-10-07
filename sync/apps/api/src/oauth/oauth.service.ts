@@ -7,7 +7,7 @@ import {
   UnauthorizedError,
 } from '@nexus/service-kit';
 import { and, eq, gt, isNull } from 'drizzle-orm';
-import { createRemoteJWKSet, jwtVerify, type JWTPayload, type JWTVerifyGetKey } from 'jose';
+import type { JWTPayload } from 'jose';
 import { createHash } from 'node:crypto';
 import { AccountsService, type AccountRow } from '../accounts/accounts.service.js';
 import { AuditService } from '../audit/audit.service.js';
@@ -17,17 +17,23 @@ import type { RequestMeta } from '../common/request-meta.js';
 import { ACCOUNT_CONFIG, type AccountConfig } from '../config.js';
 import { DATABASE, type Database } from '../database/db.js';
 import { authorizationCodes, devices, sessions } from '../database/schema.js';
-import { ExternalIdentityService } from '../identity/external-identity.service.js';
+import { HomeIdentityService } from '../home/home-identity.service.js';
+import { HomeLinks } from '../home/home-links.js';
+import {
+  HOME_SYNC_AUDIENCE,
+  HOME_SYNC_SCOPE,
+  HomeClient,
+  HomeRejectedError,
+  HomeUnavailableError,
+} from '../home/home.client.js';
 import { SigningKeysService } from '../keys/signing-keys.service.js';
 import { SCOPE_AUDIENCES, TokensService, type Audience } from '../tokens/tokens.service.js';
 
 export const AUTHORIZATION_CODE_TTL_MS = 60_000;
-/** RFC 8693 token exchange; the browser trades its Danaco Nexus token for a Sync session. */
+/** RFC 8693 token exchange; the browser trades its Nexus Home token for a Sync session. */
 export const TOKEN_EXCHANGE_GRANT = 'urn:ietf:params:oauth:grant-type:token-exchange';
-/** Provider name of Danaco Nexus identities (external_identities.provider). */
-export const NEXUS_PROVIDER = 'danaco-nexus';
-/** Scopes of a session created from a Nexus token: Chromium's identity and Sync. */
-const NEXUS_SESSION_SCOPES = [
+/** Scopes of a session created from a Home token: Chromium's identity and Sync. */
+const HOME_SESSION_SCOPES = [
   'openid',
   'email',
   'profile',
@@ -61,7 +67,9 @@ export class OAuthError extends DomainError {
       | 'invalid_grant'
       | 'unsupported_grant_type'
       | 'invalid_scope'
-      | 'invalid_token',
+      | 'invalid_token'
+      | 'access_denied'
+      | 'temporarily_unavailable',
     description: string,
     status = 400,
   ) {
@@ -105,37 +113,39 @@ export class OAuthService {
     private readonly audit: AuditService,
     private readonly verifier: JwtVerifier,
     private readonly clock: Clock,
-    private readonly identities: ExternalIdentityService,
+    private readonly home: HomeClient,
+    private readonly homeIdentities: HomeIdentityService,
+    private readonly homeLinks: HomeLinks,
   ) {}
 
-  private nexusKeys: JWTVerifyGetKey | undefined;
-
-  /** Verifies a JWT of the Danaco Nexus issuer (ES256, keys from its JWKS). */
-  private async verifyNexus(token: string, audience: string | string[]): Promise<JWTPayload> {
-    const issuer = this.config.NEXUS_ISSUER!.replace(/\/+$/, '');
-    this.nexusKeys ??= createRemoteJWKSet(
-      new URL(this.config.NEXUS_JWKS_URL ?? `${issuer}/.well-known/jwks.json`),
-      { cacheMaxAge: 300_000 },
-    );
+  private async verifyHome(token: string, audience: string | string[]): Promise<JWTPayload> {
     try {
-      const { payload } = await jwtVerify(token, this.nexusKeys, {
-        issuer,
-        audience,
-        algorithms: ['ES256'],
-        clockTolerance: 5,
-      });
-      return payload;
+      return await this.home.verify(token, audience);
     } catch {
-      throw new OAuthError('invalid_grant', 'The Nexus token is not valid');
+      throw new OAuthError('invalid_grant', 'The Nexus Home token is not valid');
+    }
+  }
+
+  /** Home's decision as an OAuth error: unreachable is retryable, anything else is a refusal. */
+  private async homeDecision<T>(ask: () => Promise<T>): Promise<T> {
+    try {
+      return await ask();
+    } catch (error) {
+      if (error instanceof HomeUnavailableError)
+        throw new OAuthError('temporarily_unavailable', 'Nexus Home is not reachable', 503);
+      if (error instanceof HomeRejectedError)
+        throw new OAuthError('invalid_grant', 'Nexus Home no longer accepts this sign-in');
+      throw error;
     }
   }
 
   /**
-   * Signs the browser in with its Danaco Nexus account (ADR-0045): the access token for
-   * nexus-one-sync proves the account, the ID token of the same sign-in names it. The Nexus `sub`
-   * links the Nexus One account; Chromium gets a refresh token of its own Sync session.
+   * Signs the browser in with its Nexus Home account (ADR-0045): the access token for
+   * nexus-one-sync proves the account, the ID token of the same sign-in names it, and Home is
+   * asked whether the account may use Nexus One. The Home `sub` links the Nexus One account;
+   * Chromium gets a refresh token of its own Sync session.
    */
-  async exchangeNexusToken(
+  async exchangeHomeToken(
     input: {
       clientId: string;
       subjectToken: string;
@@ -144,21 +154,25 @@ export class OAuthService {
     },
     meta: RequestMeta,
   ): Promise<TokenResponse> {
-    if (!this.config.NEXUS_ISSUER)
-      throw new OAuthError('unsupported_grant_type', 'Nexus sign-in is not configured');
+    if (!this.home.configured)
+      throw new OAuthError('unsupported_grant_type', 'Nexus Home sign-in is not configured');
     if (input.clientId !== this.config.BROWSER_CLIENT_ID)
       throw new OAuthError('invalid_client', 'Unknown client', 401);
-    const access = await this.verifyNexus(input.subjectToken, 'nexus-one-sync');
+    const access = await this.verifyHome(input.subjectToken, HOME_SYNC_AUDIENCE);
     const scopes = typeof access.scope === 'string' ? access.scope.split(' ') : [];
-    if (!scopes.includes('nexus.sync'))
-      throw new OAuthError('invalid_scope', 'The Nexus token does not allow Sync');
-    const identity = await this.verifyNexus(input.idToken, this.config.NEXUS_BROWSER_CLIENT_IDS);
+    if (!scopes.includes(HOME_SYNC_SCOPE))
+      throw new OAuthError('invalid_scope', 'The Nexus Home token does not allow Sync');
+    const identity = await this.verifyHome(input.idToken, this.home.clientIds);
     if (!access.sub || identity.sub !== access.sub)
       throw new OAuthError('invalid_grant', 'The tokens belong to different accounts');
     if (typeof identity.email !== 'string' || !identity.email.includes('@'))
-      throw new OAuthError('invalid_grant', 'The Nexus ID token has no e-mail address');
-    const account = await this.identities.resolveOwnerAccount(
-      NEXUS_PROVIDER,
+      throw new OAuthError('invalid_grant', 'The Nexus Home ID token has no e-mail address');
+    const decision = await this.homeDecision(() => this.home.accessOfToken(input.subjectToken));
+    if (decision.sub !== access.sub)
+      throw new OAuthError('invalid_grant', 'Nexus Home answered about another account');
+    if (!decision.dostep)
+      throw new OAuthError('access_denied', 'This account has no access to Nexus One', 403);
+    const account = await this.homeIdentities.resolveAccount(
       {
         subject: access.sub,
         email: identity.email,
@@ -170,7 +184,7 @@ export class OAuthService {
     return this.startBrowserSession(
       account,
       input.clientId,
-      NEXUS_SESSION_SCOPES,
+      HOME_SESSION_SCOPES,
       ['ext'],
       input.deviceName ?? 'Nexus One',
       'unknown',
@@ -338,6 +352,7 @@ export class OAuthService {
     }
     if (exchanged.clientId !== input.clientId)
       throw new OAuthError('invalid_grant', 'Token was issued to another client');
+    if (this.home.configured) await this.requireHomeAccess(exchanged.accountId);
     const scopes = (input.scope ?? 'openid').split(' ').filter(Boolean);
     const audiences = this.audiences(scopes);
     // One token per request; Chromium requests one scope set per consumer (sync, userinfo, ...).
@@ -362,6 +377,21 @@ export class OAuthService {
       scope: scopes.join(' '),
       id_token: await this.idToken(account, input.clientId),
     };
+  }
+
+  /**
+   * A session lives only while Home says the person may use Nexus One: a blocked or deleted
+   * account, or one that was never linked to Home, cannot refresh. Home is asked on every refresh
+   * because the access token's own signature cannot show a revocation.
+   */
+  private async requireHomeAccess(accountId: string): Promise<void> {
+    const sub = await this.homeLinks.subjectOf(accountId);
+    if (!sub)
+      throw new OAuthError('invalid_grant', 'Sign in with your Nexus Home account to continue');
+    const decision = await this.homeDecision(() => this.home.accessOfAccount(sub));
+    if (!decision.dostep)
+      throw new OAuthError('invalid_grant', 'This account has no access to Nexus One');
+    await this.homeIdentities.followHomeProfile(accountId, decision);
   }
 
   private async sessionDevice(sessionId: string): Promise<string | null> {

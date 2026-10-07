@@ -106,11 +106,11 @@ export class AccountsService {
 
   /** Account created from a provider-verified identity (OIDC, SAML); no password. */
   async createExternal(
-    input: { email: string; displayName: string; locale: string },
+    input: { id?: string; email: string; displayName: string; locale: string },
     meta: RequestMeta,
     method: string,
   ): Promise<AccountRow> {
-    const id = uuidv7();
+    const id = input.id ?? uuidv7();
     const now = this.clock.now();
     await this.db.transaction(async (tx) => {
       await tx.insert(accounts).values({

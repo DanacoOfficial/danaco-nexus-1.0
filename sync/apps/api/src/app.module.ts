@@ -32,6 +32,9 @@ import {
   systemTxtResolver,
   type TxtResolver,
 } from './identity/organizations.service.js';
+import { HomeIdentityService } from './home/home-identity.service.js';
+import { HomeLinks } from './home/home-links.js';
+import { HomeClient } from './home/home.client.js';
 import { JwksController } from './keys/jwks.controller.js';
 import { KEYRING, SigningKeysService } from './keys/signing-keys.service.js';
 import { MailService } from './mail/mail.service.js';
@@ -139,6 +142,9 @@ export class AppModule {
         SessionsService,
         OAuthService,
         ExternalIdentityService,
+        HomeClient,
+        HomeLinks,
+        HomeIdentityService,
         OrganizationsService,
         { provide: DNS_RESOLVER, useValue: txtResolver },
         ServiceClient,
