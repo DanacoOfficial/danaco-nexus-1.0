@@ -2,6 +2,8 @@
 . /etc/profile.d/51-danaco-cache.sh
 export PNPM_CONFIG_STORE_DIR=/danaco/cache/konta/admin/pnpm-store
 export PLAYWRIGHT_BROWSERS_PATH=/danaco/cache/playwright
+# @swc/core unpacks its addon into a cache whose parents nobody else may write to (not /danaco/cache).
+export SWC_NATIVE_BINDING_CACHE=${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/swc-native
 # Android (apps/mobile): the server's shared build SDK, read-only; Gradle cannot install packages into it,
 # so the NDK is pinned to the one the SDK ships instead of the React Native default.
 # Writes (Gradle in GRADLE_USER_HOME, adb/AVD state, build outputs) go to the account cache or the project.

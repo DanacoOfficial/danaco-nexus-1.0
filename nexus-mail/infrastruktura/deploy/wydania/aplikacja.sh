@@ -42,6 +42,9 @@ sprawdz_parametry_aplikacji() {
 zbuduj_aplikacji() {
   if [ "$BEZ_BRAMKI" = --bez-bramki ]; then return 0; fi
   local skladnik
+  # The @swc/core addon (vitest of the NestJS workspaces) unpacks itself into a cache whose parents
+  # nobody else may write to; /danaco/cache is group-writable, so the cache goes to the runtime directory.
+  export SWC_NATIVE_BINDING_CACHE="${SWC_NATIVE_BINDING_CACHE:-${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/swc-native}"
   for skladnik in "${NEXUS_MAIL_SKLADNIKI[@]}"; do
     powiedz "--- $skladnik: zależności (pnpm install --frozen-lockfile) ---"
     pnpm -C "$skladnik" install --frozen-lockfile >>"$DZIENNIK" 2>&1
