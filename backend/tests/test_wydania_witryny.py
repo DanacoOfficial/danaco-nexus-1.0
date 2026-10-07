@@ -165,6 +165,7 @@ class Witryna:
         _atrapa(atrapy / "vnu", ATRAPA_VNU)
         _atrapa(atrapy / "systemctl", ATRAPA_SYSTEMCTL)
         _atrapa(atrapy / "sudo", ATRAPA_SUDO)
+        _atrapa(atrapy / "e2e", 'echo "e2e $*" >> "$DZIENNIK_ATRAP"\n')
         for katalog in (self.wersje, self.przedsionek.parent, self.aplikacja / "produkcja"):
             katalog.mkdir(parents=True)
         konfiguracja = tmp / "konfiguracja"
@@ -184,6 +185,7 @@ class Witryna:
             WYDANIA_REPOZYTORIUM="0",
             WITRYNA_TRESCI="migawka",
             WITRYNA_BRAMA=str(self.brama),
+            WYDANIA_E2E=str(atrapy / "e2e"),
             CADDY=CADDY,
             DYM_LIMIT_S="1",
             BRAMKA_LOCK=str(tmp / "budowa.lock"),
