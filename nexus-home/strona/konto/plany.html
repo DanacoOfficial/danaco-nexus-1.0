@@ -41,15 +41,6 @@
       <p class="komunikat" role="alert" data-blad-powrotu></p>
 
       <div class="panel__sekcje panel__sekcje--pelne">
-        <section class="karta" id="zaproszenie" aria-labelledby="zaproszenie-tytul" hidden>
-          <h2 id="zaproszenie-tytul">Zaproszenie do grupy</h2>
-          <p class="tekst-pomocniczy" data-zaproszenie-opis></p>
-          <div class="wiersz-akcji">
-            <button class="przycisk przycisk--glowny" type="button" data-przyjmij data-zajety="Dołączam…">Dołącz do grupy</button>
-            <p class="komunikat" role="alert" data-blad-zaproszenia></p>
-          </div>
-        </section>
-
         <section class="karta" id="obecny" aria-labelledby="obecny-tytul">
           <h2 id="obecny-tytul">Twój plan</h2>
           <dl class="dane">
@@ -70,10 +61,13 @@
 
         <section class="karta" id="dostep" aria-labelledby="dostep-tytul">
           <h2 id="dostep-tytul">Wykorzystanie dostępu</h2>
-          <div class="pasek" role="meter" aria-labelledby="dostep-tytul" aria-valuemin="0" aria-valuemax="100" data-pasek>
-            <span class="pasek__wypelnienie" data-pasek-wypelnienie></span>
+          <p class="tekst-pomocniczy" data-bez-asystenta hidden></p>
+          <div data-wykorzystanie>
+            <div class="pasek" role="meter" aria-labelledby="dostep-tytul" aria-valuemin="0" aria-valuemax="100" data-pasek>
+              <span class="pasek__wypelnienie" data-pasek-wypelnienie></span>
+            </div>
+            <p class="tekst-pomocniczy" data-stan-dostepu></p>
           </div>
-          <p class="tekst-pomocniczy" data-stan-dostepu></p>
           <div data-doladowanie hidden>
             <h3>Dokup dostęp</h3>
             <div class="wybor-kwoty" role="group" aria-label="Kwota doładowania" data-kwoty></div>
@@ -102,63 +96,6 @@
             <p class="komunikat" role="alert" data-blad-formularza></p>
             <p class="komunikat komunikat--sukces" role="status" data-sukces-formularza></p>
           </form>
-
-          <div class="zmiana" data-zmiana hidden>
-            <h3>Podsumowanie zmiany</h3>
-            <p data-zmiana-opis></p>
-            <div class="wiersz-akcji">
-              <button class="przycisk przycisk--glowny" type="button" data-zmiana-potwierdz data-zajety="Zmieniam plan…">Potwierdź zmianę</button>
-              <button class="przycisk-tekst" type="button" data-zmiana-anuluj>Anuluj</button>
-              <p class="komunikat" role="alert" data-blad-zmiany></p>
-            </div>
-          </div>
-        </section>
-
-        <section class="karta" id="grupa" aria-labelledby="grupa-tytul">
-          <h2 id="grupa-tytul">Grupa</h2>
-          <p class="stan-listy" role="status" data-grupa-ladowanie>Wczytuję grupę…</p>
-          <div data-grupa-brak hidden>
-            <p class="tekst-pomocniczy">Wspólny plan dla kilku osób, opłacany przez założyciela.</p>
-            <form class="formularz formularz--w-karcie" id="grupa-formularz" method="post" novalidate>
-              <div class="pole">
-                <label for="grupa-nazwa">Nazwa grupy</label>
-                <input id="grupa-nazwa" name="nazwa" type="text" maxlength="120">
-              </div>
-              <p class="komunikat" role="alert" data-blad-formularza></p>
-              <button class="przycisk przycisk--drugi" type="submit" data-zajety="Zakładam…">Załóż grupę</button>
-            </form>
-          </div>
-          <div data-grupa hidden>
-            <dl class="dane">
-              <div><dt>Nazwa</dt><dd data-grupa-nazwa></dd></div>
-              <div><dt>Miejsca</dt><dd data-grupa-miejsca></dd></div>
-            </dl>
-            <h3>Członkowie</h3>
-            <ul class="wiersze" data-czlonkowie></ul>
-            <div data-zapraszanie hidden>
-              <h3>Zaproś osobę</h3>
-              <form class="formularz formularz--w-karcie" id="zaproszenie-formularz" method="post" novalidate>
-                <div class="pole">
-                  <label for="z-email">Adres e-mail</label>
-                  <input id="z-email" name="email" type="email" autocomplete="off" required aria-describedby="z-email-blad">
-                  <p class="blad" id="z-email-blad"></p>
-                </div>
-                <p class="komunikat" role="alert" data-blad-formularza></p>
-                <p class="komunikat komunikat--sukces" role="status" data-sukces-formularza></p>
-                <button class="przycisk przycisk--drugi" type="submit" data-zajety="Tworzę zaproszenie…">Utwórz zaproszenie</button>
-              </form>
-              <div class="pole odsylacz" data-odsylacz hidden>
-                <label for="odsylacz-pole">Odsyłacz dla zaproszonej osoby</label>
-                <input id="odsylacz-pole" type="text" readonly>
-              </div>
-              <ul class="wiersze" data-zaproszenia></ul>
-            </div>
-            <div class="wiersz-akcji">
-              <button class="przycisk-tekst" type="button" data-opusc hidden data-zajety="Opuszczam…">Opuść grupę</button>
-              <button class="przycisk-tekst" type="button" data-rozwiaz hidden data-zajety="Rozwiązuję…">Rozwiąż grupę</button>
-              <p class="komunikat" role="alert" data-blad-grupy></p>
-            </div>
-          </div>
         </section>
 
         <section class="karta" id="faktury" aria-labelledby="faktury-tytul">

@@ -3,8 +3,8 @@ import { podlaczFormularz } from "./formularz.js";
 
 const szukaj = (selektor) => document.querySelector(selektor);
 const API = "/api/konto/platnosci";
-const GRUPA = "/api/konto/grupa";
 const EKRAN = "/konto/plany";
+const USLUGA_AGENT = "agent";
 
 const formatDaty = new Intl.DateTimeFormat("pl-PL", { dateStyle: "long" });
 let formatKwoty = new Intl.NumberFormat("pl-PL", { style: "currency", currency: "PLN" });
@@ -13,46 +13,8 @@ const data = (iso) => (iso ? formatDaty.format(new Date(iso)) : "");
 
 const stan = { subskrypcja: null, cennik: null, kupon: "" };
 
-// Token zaproszenia czeka w pamięci karty, gdy zaproszony musi się najpierw zalogować albo założyć
-// konto: w adresie powrotu (`next`) trafiłby do zapytania, a z nim do dziennika bramy i nagłówka Referer.
-const KLUCZ_ZAPROSZENIA = "nexus-home-zaproszenie";
-
-function zapamietajZaproszenie(token) {
-  try {
-    sessionStorage.setItem(KLUCZ_ZAPROSZENIA, token);
-    return true;
-  } catch {
-    return false;
-  }
-}
-
-function zapamietaneZaproszenie() {
-  try {
-    return sessionStorage.getItem(KLUCZ_ZAPROSZENIA) || "";
-  } catch {
-    return "";
-  }
-}
-
-function zapomnijZaproszenie() {
-  try {
-    sessionStorage.removeItem(KLUCZ_ZAPROSZENIA);
-  } catch {
-    // Bez dostępu do pamięci karty nic tam nie zapisano, więc nie ma czego usuwać.
-  }
-}
-
-function tokenZaproszenia() {
-  const parametry = new URLSearchParams(window.location.hash.slice(1));
-  return parametry.get("zaproszenie") || "";
-}
-
-// Gdy pamięć karty jest niedostępna, token wraca we fragmencie adresu powrotu — zaproszenie ważniejsze.
 function przejdzDoLogowania() {
-  const token = tokenZaproszenia();
-  const zapamietany = token !== "" && zapamietajZaproszenie(token);
-  const powrot = window.location.pathname + (zapamietany ? "" : window.location.hash);
-  przejdz(adresZNext("/zaloguj", powrot), "/zaloguj");
+  przejdz(adresZNext("/zaloguj", window.location.pathname), "/zaloguj");
 }
 
 // Odpowiedź 401 kończy pracę strony: sesja wygasła, a logowanie wraca tu tym samym adresem.
@@ -93,10 +55,8 @@ async function doStripe(przycisk, sciezka, cialo, miejsceBledu) {
 
 function pokazPlan(subskrypcja) {
   stan.subskrypcja = subskrypcja;
-  szukaj("[data-nazwa-planu]").textContent = subskrypcja.grupa
-    ? `${subskrypcja.grupa.nazwa_planu} (grupa ${subskrypcja.grupa.nazwa})`
-    : subskrypcja.nazwa_planu;
-  const okresDo = subskrypcja.grupa ? subskrypcja.grupa.okres_do : subskrypcja.okres_do;
+  szukaj("[data-nazwa-planu]").textContent = subskrypcja.nazwa_planu;
+  const okresDo = subskrypcja.okres_do;
   szukaj("[data-wiersz-okresu]").hidden = !okresDo;
   szukaj("[data-etykieta-okresu]").textContent = subskrypcja.anuluj_na_koniec ? "Plan kończy się" : "Opłacony do";
   szukaj("[data-okres-do]").textContent = data(okresDo);
@@ -116,10 +76,8 @@ function pokazPlan(subskrypcja) {
     zaplac.target = "_blank";
     zaplac.rel = "noopener";
   }
-  const czlonek = Boolean(subskrypcja.grupa);
   szukaj("[data-portal]").hidden = !subskrypcja.ma_konto_stripe;
   szukaj("[data-rezygnacja]").hidden = !subskrypcja.ma_platny_plan || subskrypcja.anuluj_na_koniec;
-  szukaj("#plany").hidden = czlonek && !subskrypcja.ma_platny_plan;
 }
 
 szukaj("[data-portal]").addEventListener("click", (zdarzenie) =>
@@ -135,22 +93,34 @@ const OPIS_DOSTEPU = {
   wyczerpany: "Dostęp w tym okresie się wyczerpał.",
 };
 
+// Plan bez asystenta Nexus nie ma zakresu pracy agenta: zamiast paska strona mówi, gdzie asystent jest.
+function opisBezAsystenta() {
+  const plany = (stan.cennik ? stan.cennik.plany : []).filter((plan) => (plan.uslugi || []).includes(USLUGA_AGENT));
+  const nazwy = plany.map((plan) => plan.nazwa);
+  const lista = nazwy.length > 1 ? `${nazwy.slice(0, -1).join(", ")} i ${nazwy[nazwy.length - 1]}` : nazwy.join("");
+  return lista
+    ? `Twój plan nie obejmuje asystenta Nexus. Asystent jest w planach ${lista}.`
+    : "Twój plan nie obejmuje asystenta Nexus.";
+}
+
 function pokazDostep(kredyty) {
+  const zAsystentem = (stan.subskrypcja.uslugi || []).includes(USLUGA_AGENT);
+  const bezAsystenta = szukaj("[data-bez-asystenta]");
+  bezAsystenta.hidden = zAsystentem;
+  bezAsystenta.textContent = zAsystentem ? "" : opisBezAsystenta();
+  szukaj("[data-wykorzystanie]").hidden = !zAsystentem;
+
   const procent = Math.round(Math.min(1, Math.max(0, kredyty.zuzycie)) * 100);
   const pasek = szukaj("[data-pasek]");
   pasek.setAttribute("aria-valuenow", String(procent));
   pasek.setAttribute("aria-valuetext", `Wykorzystano ${procent}%`);
   pasek.dataset.stan = kredyty.stan;
   szukaj("[data-pasek-wypelnienie]").style.width = `${procent}%`;
-  szukaj("[data-stan-dostepu]").textContent = kredyty.start_dostepny
-    ? "Dostęp startowy przyjdzie z pierwszym zadaniem."
-    : kredyty.grupa
-      ? `${OPIS_DOSTEPU[kredyty.stan]} Wspólny dostęp grupy przedłuża ${kredyty.grupa.zalozyciel || "założyciel grupy"}.`
-      : OPIS_DOSTEPU[kredyty.stan];
+  szukaj("[data-stan-dostepu]").textContent = OPIS_DOSTEPU[kredyty.stan];
 
   const doladowanie = kredyty.doladowanie || {};
   const sekcja = szukaj("[data-doladowanie]");
-  sekcja.hidden = !doladowanie.sprzedaz || Boolean(kredyty.grupa);
+  sekcja.hidden = !doladowanie.sprzedaz || !doladowanie.dostepne;
   const kwoty = szukaj("[data-kwoty]");
   kwoty.replaceChildren(...(doladowanie.kwoty_szybkie_gr || []).map((grosze) => {
     const przycisk = document.createElement("button");
@@ -168,12 +138,17 @@ function pokazDostep(kredyty) {
 
 const wybranyOkres = () => szukaj("input[name=okres]:checked").value;
 
+// Cena brutto jest główna (klient konsumencki), netto obok — jak na stronach platformy.
 function cenaPlanu(plan, okres) {
-  const grosze = okres === "rok" ? plan.cena_rok_gr : plan.cena_miesiac_gr;
-  if (plan.bezplatny || !grosze) return "Bez opłat";
-  const podstawa = `${kwota(grosze)} ${okres === "rok" ? "rocznie" : "miesięcznie"}`;
-  const miejsce = okres === "rok" ? plan.cena_miejsca_rok_gr : plan.cena_miejsca_miesiac_gr;
-  return plan.oplata_za_miejsce && miejsce ? `${podstawa} + ${kwota(miejsce)} za osobę` : podstawa;
+  const rok = okres === "rok";
+  const brutto = rok ? plan.cena_rok_brutto_gr : plan.cena_miesiac_brutto_gr;
+  const netto = rok ? plan.cena_rok_gr : plan.cena_miesiac_gr;
+  if (plan.bezplatny || !netto) return { glowna: "Bez opłat", okres: "", netto: "" };
+  return {
+    glowna: kwota(brutto),
+    okres: rok ? " rocznie" : " miesięcznie",
+    netto: `${kwota(netto)} netto + ${plan.stawka_vat}% VAT`,
+  };
 }
 
 function wierszPlanu(plan, okres) {
@@ -187,9 +162,21 @@ function wierszPlanu(plan, okres) {
   const opis = document.createElement("p");
   opis.className = "tekst-pomocniczy";
   opis.textContent = plan.opis;
+  const ceny = cenaPlanu(plan, okres);
   const cena = document.createElement("p");
   cena.className = "plan__cena";
-  cena.textContent = cenaPlanu(plan, okres);
+  cena.textContent = ceny.glowna;
+  if (ceny.okres) {
+    const okresCeny = document.createElement("small");
+    okresCeny.textContent = ceny.okres;
+    cena.append(okresCeny);
+  }
+  if (ceny.netto) {
+    const netto = document.createElement("span");
+    netto.className = "plan__netto";
+    netto.textContent = ceny.netto;
+    cena.append(netto);
+  }
   const zawartosc = document.createElement("ul");
   zawartosc.className = "plan__zawartosc";
   zawartosc.replaceChildren(...(plan.zawartosc || []).map((punkt) => {
@@ -197,6 +184,12 @@ function wierszPlanu(plan, okres) {
     element.textContent = punkt;
     return element;
   }));
+  if (plan.znacznik) {
+    const znacznik = document.createElement("span");
+    znacznik.className = "plan__znacznik";
+    znacznik.textContent = plan.znacznik;
+    wiersz.append(znacznik);
+  }
   wiersz.append(nazwa, opis, cena, zawartosc);
 
   if (obecny) {
@@ -223,67 +216,9 @@ function pokazPlany() {
 
 document.querySelectorAll("input[name=okres]").forEach((pole) => pole.addEventListener("change", pokazPlany));
 
-// Przejście na Grupę albo z Grupy przy opłaconym planie ma podgląd kosztu; pozostałe zmiany robi Stripe.
-const czyZmianaGrupy = (plan) => {
-  const obecny = stan.cennik.plany.find((pozycja) => pozycja.kod === stan.subskrypcja.plan);
-  return stan.cennik.zmiana_grupy && stan.subskrypcja.ma_platny_plan
-    && (plan.oplata_za_miejsce || Boolean(obecny && obecny.oplata_za_miejsce));
-};
-
-let oczekujacaZmiana = null;
-
 async function wybierzPlan(plan, okres, przycisk) {
-  const bladZakupu = szukaj("[data-blad-zakupu]");
-  if (!czyZmianaGrupy(plan)) {
-    await doStripe(przycisk, `${API}/checkout`, { plan: plan.kod, okres, kupon: stan.kupon }, bladZakupu);
-    return;
-  }
-  bladZakupu.textContent = "";
-  zajety(przycisk, true);
-  const cialo = { plan: plan.kod, okres, miejsca: plan.miejsca_min || 1 };
-  const wynik = await zapytaj("POST", `${API}/zmiana/podglad`, cialo);
-  zajety(przycisk, false);
-  if (!wynik) return;
-  if (!wynik.ok) {
-    bladZakupu.textContent = wynik.komunikat;
-    return;
-  }
-  const podglad = wynik.dane;
-  oczekujacaZmiana = { ...cialo, znacznik: podglad.znacznik };
-  const czesci = [`Przejście na plan ${podglad.nazwa_planu}: ${kwota(podglad.kwota_zmiany_gr)} teraz`];
-  if (podglad.data_rozliczenia) czesci.push(`potem ${kwota(podglad.kwota_odnowienia_gr)} od ${data(podglad.data_rozliczenia)}`);
-  let tekst = `${czesci.join(", ")}.`;
-  if (podglad.odlaczeni_czlonkowie) {
-    tekst += ` Grupa zostanie rozwiązana, a ${podglad.odlaczeni_czlonkowie} ${podglad.odlaczeni_czlonkowie === 1 ? "osoba wróci" : "osoby wrócą"} do własnych planów.`;
-  }
-  szukaj("[data-zmiana-opis]").textContent = tekst;
-  szukaj("[data-zmiana]").hidden = false;
-  szukaj("[data-zmiana-potwierdz]").focus();
+  await doStripe(przycisk, `${API}/checkout`, { plan: plan.kod, okres, kupon: stan.kupon }, szukaj("[data-blad-zakupu]"));
 }
-
-szukaj("[data-zmiana-anuluj]").addEventListener("click", () => {
-  oczekujacaZmiana = null;
-  szukaj("[data-zmiana]").hidden = true;
-});
-
-szukaj("[data-zmiana-potwierdz]").addEventListener("click", async (zdarzenie) => {
-  const przycisk = zdarzenie.currentTarget;
-  const blad = szukaj("[data-blad-zmiany]");
-  if (!oczekujacaZmiana) return;
-  blad.textContent = "";
-  zajety(przycisk, true);
-  const wynik = await zapytaj("POST", `${API}/zmiana`, oczekujacaZmiana);
-  zajety(przycisk, false);
-  if (!wynik) return;
-  if (!wynik.ok) {
-    blad.textContent = wynik.komunikat;
-    return;
-  }
-  oczekujacaZmiana = null;
-  szukaj("[data-zmiana]").hidden = true;
-  szukaj("[data-wynik-powrotu]").textContent = `Plan zmieniony na ${wynik.dane.nazwa_planu}.`;
-  await wczytajPlan();
-});
 
 podlaczFormularz(szukaj("#kupon-formularz"), async (dane) => {
   const kod = (dane.kod || "").trim();
@@ -298,160 +233,6 @@ podlaczFormularz(szukaj("#kupon-formularz"), async (dane) => {
     : kwota(wynik.dane.rabat_gr || 0);
   return { sukces: `Kod przyjęty: rabat ${rabat} przy zakupie planu.` };
 });
-
-// Grupa
-
-const grupa = {
-  ladowanie: szukaj("[data-grupa-ladowanie]"),
-  brak: szukaj("[data-grupa-brak]"),
-  widok: szukaj("[data-grupa]"),
-};
-const bladGrupy = szukaj("[data-blad-grupy]");
-
-function przyciskTekstowy(tekst, etykieta, akcja) {
-  const przycisk = document.createElement("button");
-  przycisk.type = "button";
-  przycisk.className = "przycisk przycisk--drugi przycisk--maly";
-  przycisk.textContent = tekst;
-  przycisk.setAttribute("aria-label", etykieta);
-  przycisk.addEventListener("click", () => akcja(przycisk));
-  return przycisk;
-}
-
-async function akcjaGrupy(przycisk, metoda, sciezka, cialo) {
-  bladGrupy.textContent = "";
-  zajety(przycisk, true);
-  const wynik = await zapytaj(metoda, sciezka, cialo);
-  if (!wynik) return;
-  zajety(przycisk, false);
-  if (!wynik.ok) {
-    bladGrupy.textContent = wynik.komunikat;
-    return;
-  }
-  pokazGrupe(wynik.dane);
-  await wczytajPlan();
-}
-
-function pokazGrupe(dane) {
-  grupa.ladowanie.hidden = true;
-  const opis = dane.grupa;
-  grupa.brak.hidden = Boolean(opis);
-  grupa.widok.hidden = !opis;
-  if (!opis) return;
-  szukaj("[data-grupa-nazwa]").textContent = opis.nazwa || "Grupa bez nazwy";
-  szukaj("[data-grupa-miejsca]").textContent = `${opis.czlonkowie.length} z ${opis.miejsca}`;
-  szukaj("[data-czlonkowie]").replaceChildren(...opis.czlonkowie.map((osoba) => {
-    const wiersz = document.createElement("li");
-    wiersz.className = "wiersz";
-    const tekst = document.createElement("div");
-    tekst.className = "wiersz__opis wiersz__opis--kolumna";
-    const nazwa = document.createElement("strong");
-    nazwa.textContent = osoba.nazwa || osoba.email;
-    const rola = document.createElement("span");
-    rola.textContent = `${osoba.email}${osoba.rola === "zalozyciel" ? " · założyciel" : ""}${osoba.to_ja ? " · to Ty" : ""}`;
-    tekst.append(nazwa, rola);
-    wiersz.append(tekst);
-    if (opis.jestem_zalozycielem && !osoba.to_ja) {
-      wiersz.append(przyciskTekstowy("Usuń", `Usuń ${osoba.email} z grupy`, (przycisk) =>
-        akcjaGrupy(przycisk, "DELETE", `${GRUPA}/czlonkowie/${encodeURIComponent(osoba.uzytkownik_id)}`)));
-    }
-    return wiersz;
-  }));
-  szukaj("[data-zapraszanie]").hidden = !opis.jestem_zalozycielem;
-  szukaj("[data-zaproszenia]").replaceChildren(...opis.zaproszenia.map((zaproszenie) => {
-    const wiersz = document.createElement("li");
-    wiersz.className = "wiersz";
-    const tekst = document.createElement("div");
-    tekst.className = "wiersz__opis wiersz__opis--kolumna";
-    const email = document.createElement("strong");
-    email.textContent = zaproszenie.email;
-    const wygasa = document.createElement("span");
-    wygasa.textContent = `Zaproszenie ważne do ${data(zaproszenie.wygasa)}`;
-    tekst.append(email, wygasa);
-    wiersz.append(tekst);
-    return wiersz;
-  }));
-  const ja = opis.czlonkowie.find((osoba) => osoba.to_ja);
-  const opusc = szukaj("[data-opusc]");
-  opusc.hidden = opis.jestem_zalozycielem || !ja;
-  opusc.onclick = () => akcjaGrupy(opusc, "DELETE", `${GRUPA}/czlonkowie/${encodeURIComponent(ja.uzytkownik_id)}`);
-  szukaj("[data-rozwiaz]").hidden = !opis.jestem_zalozycielem;
-}
-
-szukaj("[data-rozwiaz]").addEventListener("click", (zdarzenie) =>
-  akcjaGrupy(zdarzenie.currentTarget, "DELETE", GRUPA));
-
-async function wczytajGrupe() {
-  grupa.ladowanie.hidden = false;
-  const wynik = await zapytaj("GET", GRUPA);
-  if (!wynik) return;
-  if (!wynik.ok) {
-    grupa.ladowanie.hidden = true;
-    bladGrupy.textContent = wynik.komunikat;
-    grupa.widok.hidden = false;
-    return;
-  }
-  pokazGrupe(wynik.dane);
-}
-
-podlaczFormularz(szukaj("#grupa-formularz"), async (dane) => {
-  const wynik = await zapytaj("POST", GRUPA, { nazwa: dane.nazwa || "" });
-  if (!wynik) return { dalej: true };
-  if (!wynik.ok) return { blad: wynik.komunikat };
-  pokazGrupe(wynik.dane);
-  return {};
-});
-
-const formularzZaproszenia = szukaj("#zaproszenie-formularz");
-const poprawkaZaproszenia = podlaczFormularz(formularzZaproszenia, async (dane) => {
-  const wynik = await zapytaj("POST", `${GRUPA}/zaproszenia`, { email: dane.email });
-  if (!wynik) return { dalej: true };
-  if (!wynik.ok) return { blad: wynik.komunikat };
-  pokazGrupe(wynik.dane);
-  const pole = szukaj("#odsylacz-pole");
-  pole.value = wynik.dane.odsylacz;
-  szukaj("[data-odsylacz]").hidden = false;
-  poprawkaZaproszenia.wyczysc();
-  return { sukces: "Zaproszenie gotowe. Przekaż zaproszonej osobie odsyłacz poniżej." };
-});
-
-// Zaproszenie z odsyłacza: token we fragmencie adresu albo w pamięci karty, przyjęcie żądaniem POST.
-
-async function pokazZaproszenie(token) {
-  const sekcja = szukaj("#zaproszenie");
-  const blad = szukaj("[data-blad-zaproszenia]");
-  const przyjmij = szukaj("[data-przyjmij]");
-  sekcja.hidden = false;
-  const wynik = await zapytaj("POST", `${GRUPA}/podglad`, { token });
-  if (!wynik) return;
-  if (!wynik.ok) {
-    zapomnijZaproszenie();
-    szukaj("[data-zaproszenie-opis]").textContent = "";
-    przyjmij.hidden = true;
-    blad.textContent = wynik.komunikat;
-    return;
-  }
-  const z = wynik.dane.zaproszenie;
-  szukaj("[data-zaproszenie-opis]").textContent =
-    `${z.zalozyciel || z.zalozyciel_email} zaprasza Cię do grupy ${z.grupa}. Zaproszenie jest ważne do ${data(z.wygasa)}.`;
-  przyjmij.onclick = async () => {
-    blad.textContent = "";
-    zajety(przyjmij, true);
-    const przyjecie = await zapytaj("POST", `${GRUPA}/przyjmij`, { token });
-    if (!przyjecie) return;
-    zajety(przyjmij, false);
-    if (!przyjecie.ok) {
-      blad.textContent = przyjecie.komunikat;
-      return;
-    }
-    zapomnijZaproszenie();
-    history.replaceState(null, "", EKRAN);
-    sekcja.hidden = true;
-    szukaj("[data-wynik-powrotu]").textContent = `Dołączono do grupy ${z.grupa}.`;
-    pokazGrupe(przyjecie.dane);
-    await wczytajPlan();
-  };
-}
 
 // Faktury
 
@@ -503,7 +284,7 @@ async function obsluzPowrot() {
   const sesja = parametry.get("sesja");
   const powrot = parametry.get("powrot");
   if (!zakup && !powrot) return false;
-  history.replaceState(null, "", EKRAN + window.location.hash);
+  history.replaceState(null, "", EKRAN);
   if (zakup === "anulowany") {
     szukaj("[data-blad-powrotu]").textContent = "Płatność została przerwana. Plan się nie zmienił.";
     return false;
@@ -564,9 +345,7 @@ async function wczytajStrone() {
     return;
   }
   panel.hidden = false;
-  const token = tokenZaproszenia() || zapamietaneZaproszenie();
-  if (token) await pokazZaproszenie(token);
-  await Promise.all([wczytajGrupe(), wczytajFaktury(odswiezFaktury)]);
+  await wczytajFaktury(odswiezFaktury);
 }
 
 szukaj("[data-ponow]").addEventListener("click", wczytajStrone);

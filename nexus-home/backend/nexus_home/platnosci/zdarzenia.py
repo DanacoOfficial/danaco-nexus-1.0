@@ -32,8 +32,8 @@ from nexus_home.db import Database, utcnow
 from nexus_home.models.konta import PortalUser
 from nexus_home.platnosci import kredyty
 from nexus_home.platnosci.konfiguracja import UstawieniaPlatnosci
-from nexus_home.platnosci.model import STATUS_PROBNA, Subskrypcja, ZdarzenieStripe
-from nexus_home.platnosci.plany import PLAN_DOMYSLNY, pozycja_katalogu
+from nexus_home.platnosci.model import Subskrypcja, ZdarzenieStripe
+from nexus_home.platnosci.plany import PLAN_DOMYSLNY, obecny_kod, plan_dla_ceny, pozycja_katalogu
 from nexus_home.platnosci.uslugi import (
     _identyfikator,
     _starsze_niz_zastosowane,
@@ -67,7 +67,6 @@ OBSLUGIWANE = (
     "customer.subscription.created",
     "customer.subscription.updated",
     "customer.subscription.deleted",
-    "customer.subscription.trial_will_end",
     "invoice.paid",
     "invoice.payment_failed",
     "invoice.payment_action_required",
@@ -152,30 +151,42 @@ async def _wlasciciel_konta(database: Database, uzytkownik: str) -> uuid.UUID | 
     return None
 
 
-def _ceny_obiektu(obiekt: dict[str, Any]) -> set[str]:
-    """Identyfikatory cen z pozycji subskrypcji albo faktury (starszy i nowszy kształt API)."""
-    ceny: set[str] = set()
+def _ceny_obiektu(obiekt: dict[str, Any]) -> list[Any]:
+    """Ceny pozycji subskrypcji albo faktury: obiekt ceny albo sam identyfikator (nowsze API)."""
+    ceny: list[Any] = []
     for pole in ("items", "lines"):
         for wpis in ((obiekt.get(pole) or {}).get("data")) or []:
             linia = wpis or {}
-            ceny.add(_identyfikator(linia.get("price")))
-            ceny.add(_identyfikator(((linia.get("pricing") or {}).get("price_details") or {}).get("price")))
-    ceny.discard("")
-    return ceny
+            ceny.append(
+                linia.get("price") or ((linia.get("pricing") or {}).get("price_details") or {}).get("price")
+            )
+    return [cena for cena in ceny if cena]
+
+
+async def _plan_ceny(database: Database, ustawienia: UstawieniaPlatnosci, cena: Any) -> str:
+    """Plan ceny: po kluczu wyszukiwania, a gdy go nie ma — po zapamiętanym identyfikatorze."""
+    klucz = str(cena.get("lookup_key") or "") if isinstance(cena, dict) else ""
+    rozpoznany = (
+        ustawienia.plan_dla_klucza(klucz) if klucz else await plan_dla_ceny(database, _identyfikator(cena))
+    )
+    return rozpoznany[0] if rozpoznany else ""
 
 
 POMINIETE_OBCE = "Obce zdarzenie: brak konta Nexusa w metadanych i nieznany klient Stripe."
 POMINIETE_CENA_NEXUSA = "Cena z cennika Nexusa, ale bez konta Nexusa w metadanych ani znanego klienta Stripe."
 
 
-def _powod_pominiecia(ustawienia: UstawieniaPlatnosci, obiekt: dict[str, Any]) -> str:
+async def _powod_pominiecia(
+    database: Database, ustawienia: UstawieniaPlatnosci, obiekt: dict[str, Any]
+) -> str:
     """Opis pominiętego zdarzenia bez konta Nexusa do dziennika zdarzeń.
 
     Cena z cennika Nexusa świadczy, że to sprzedaż Nexusa, ale nie mówi, czyja — takie
     zdarzenie (np. subskrypcja założona ręcznie w panelu Stripe) wymaga wyjaśnienia.
     """
-    if _ceny_obiektu(obiekt) & set(ustawienia.cennik.values()):
-        return POMINIETE_CENA_NEXUSA
+    for cena in _ceny_obiektu(obiekt):
+        if await _plan_ceny(database, ustawienia, cena):
+            return POMINIETE_CENA_NEXUSA
     return POMINIETE_OBCE
 
 
@@ -208,74 +219,26 @@ async def _dopisz_doladowanie(
 
 
 async def _przydziel_kredyty_planu(
-    database: Database,
-    uzytkownik: str,
-    plan_kod: str,
-    powod: str,
-    probny: bool = False,
-    klucz_stripe: str | None = None,
+    database: Database, uzytkownik: str, plan_kod: str, powod: str, klucz_stripe: str | None = None
 ) -> None:
-    """Przydział kredytów po uruchomieniu albo odnowieniu subskrypcji.
-
-    Okres próbny dostaje zakres próbny i tylko wtedy, gdy konto nie miało jeszcze żadnego
-    przydziału (także startowego przy pierwszym zleceniu) — inaczej zakres by się dublował.
-    ``klucz_stripe`` (faktura) czyni przydział jednorazowym także przy ponowieniu zdarzenia.
-    """
+    """Przydział kredytów planu po opłaconej fakturze; ``klucz_stripe`` czyni go jednorazowym."""
     konto = await _wlasciciel_konta(database, uzytkownik)
     if konto is None:
         logger.warning("Nie rozpoznano konta %r — kredyty planu nie przydzielone.", uzytkownik)
         return
-    if probny:
-        saldo = await kredyty.pierwszy_przydzial(database, konto, plan_kod, powod, klucz_stripe=klucz_stripe)
-    else:
-        saldo = await kredyty.przydziel_z_planu(database, konto, plan_kod, powod, klucz_stripe=klucz_stripe)
+    saldo = await kredyty.przydziel_z_planu(database, konto, plan_kod, powod, klucz_stripe=klucz_stripe)
     logger.info("Przydział kredytów planu %s dla konta %s; saldo: %s", plan_kod, konto, saldo)
 
 
-async def _uzupelnij_okres_probny(
-    database: Database,
-    ustawienia: UstawieniaPlatnosci,
-    uzytkownik: str,
-    plan_kod: str,
-    klucz_stripe: str | None,
-) -> None:
-    """Okres próbny z kartą: saldo := max(saldo, zakres próbny), raz na konto (S26).
+async def _plan_z_faktury(
+    database: Database, ustawienia: UstawieniaPlatnosci, obiekt: dict[str, Any], rekord: Subskrypcja
+) -> str:
+    """Plan opłacony fakturą; pusty napis, gdy faktura go nie wskazuje.
 
-    Działa przy ``NEXUS_HOME_PLATNOSCI_PROBNY_UZUPELNIENIE``. Dotąd konto, które zużyło start (konto próbne,
-    pierwsze zlecenie przed fakturą), zaczynało okres próbny z pustym saldem — ``pierwszy_przydzial``
-    nic nie dopisywał po wcześniejszym przydziale.
-    """
-    konto = await _wlasciciel_konta(database, uzytkownik)
-    pozycja = pozycja_katalogu(plan_kod)
-    if konto is None or pozycja is None:
-        logger.warning(
-            "Nie rozpoznano konta %r albo planu %r — zakres próbny nie przydzielony.", uzytkownik, plan_kod
-        )
-        return
-    if await kredyty.mial_przydzial(database, konto, "okres-probny"):
-        logger.info("Konto %s miało już zakres okresu próbnego — bez drugiego uzupełnienia.", konto)
-        return
-    zakres = ustawienia.probny_zakres_kredyty or pozycja.probny_kredyty
-    saldo = await kredyty.uzupelnij_do(
-        database, konto, zakres, "okres-probny", f"Okres próbny planu {pozycja.nazwa}", klucz_stripe
-    )
-    logger.info(
-        "Uzupełnienie okresu próbnego %s dla konta %s do %s; saldo: %s", plan_kod, konto, zakres, saldo
-    )
-
-
-def _kwota_faktury(obiekt: dict[str, Any]) -> int:
-    """Kwota faktury w groszach — największa z zapłaconej, łącznej i należnej."""
-    pola = (obiekt.get(pole) for pole in ("amount_paid", "total", "amount_due"))
-    return max((int(wartosc) for wartosc in pola if isinstance(wartosc, int | float)), default=0)
-
-
-def _plan_z_faktury(ustawienia: UstawieniaPlatnosci, obiekt: dict[str, Any]) -> str:
-    """Plan opłacony fakturą: z ceny pozycji, a bez niej z metadanych subskrypcji na fakturze.
-
-    Pusty napis, gdy faktura planu nie wskazuje. Cena pozycji leży w ``price`` albo
-    (nowsze API Stripe) w ``pricing.price_details.price``; metadane subskrypcji Stripe
-    kopiuje do ``subscription_details`` albo ``parent.subscription_details``.
+    Kolejno: cena pozycji (``_plan_ceny``), potem — dla faktury odnowienia
+    tej samej subskrypcji — plan zapisany w bazie, bo metadane subskrypcji zostają z zakupu
+    i po zmianie planu w portalu wskazują plan poprzedni; na końcu metadane subskrypcji
+    (``subscription_details`` albo ``parent.subscription_details``), zgodne z planem przy zakupie.
     """
     for wpis in ((obiekt.get("lines") or {}).get("data")) or []:
         linia = wpis or {}
@@ -283,16 +246,19 @@ def _plan_z_faktury(ustawienia: UstawieniaPlatnosci, obiekt: dict[str, Any]) -> 
         if isinstance(kwota, int | float) and kwota < 0:
             # Zwrot za niewykorzystany czas poprzedniego planu przy zmianie planu.
             continue
-        cena = _identyfikator(linia.get("price")) or _identyfikator(
-            ((linia.get("pricing") or {}).get("price_details") or {}).get("price")
-        )
-        rozpoznany = ustawienia.plan_dla_ceny(cena) if cena else None
-        if rozpoznany:
-            return rozpoznany[0]
+        cena = linia.get("price") or ((linia.get("pricing") or {}).get("price_details") or {}).get("price")
+        plan = await _plan_ceny(database, ustawienia, cena) if cena else ""
+        if plan:
+            return plan
+    odnowienie = str(obiekt.get("billing_reason") or "") not in ("", "subscription_create")
+    subskrypcja = rekord.stripe_subscription_id
+    ta_sama = bool(subskrypcja) and subskrypcja == _subskrypcja_faktury(obiekt)
+    if odnowienie and ta_sama and pozycja_katalogu(rekord.plan_kod) is not None:
+        return rekord.plan_kod
     rodzic = obiekt.get("parent") or {}
     for szczegoly in (obiekt.get("subscription_details"), rodzic.get("subscription_details")):
-        plan = str(((szczegoly or {}).get("metadata") or {}).get("plan") or "")
-        if pozycja_katalogu(plan) is not None:
+        plan = obecny_kod(str(((szczegoly or {}).get("metadata") or {}).get("plan") or ""))
+        if plan:
             return plan
     return ""
 
@@ -314,23 +280,6 @@ def _subskrypcja_faktury(obiekt: dict[str, Any]) -> str:
     if isinstance(wartosc, dict):
         return str(wartosc.get("id", ""))
     return str(wartosc or "")
-
-
-def _otwiera_okres_probny(obiekt: dict[str, Any], rekord: Subskrypcja, plan_kod: str) -> bool:
-    """Czy opłacona faktura na 0 zł otwiera okres próbny planu ``plan_kod``.
-
-    Stripe wystawia ją z ``billing_reason`` = ``subscription_create``, a kolejność zdarzeń
-    nie jest gwarantowana — o okresie próbnym rozstrzyga więc sama faktura, a stan
-    subskrypcji w bazie tylko wtedy, gdy faktura nie podaje powodu. Faktura
-    ``subscription_cycle`` zaczyna okres płatny także przy pełnym rabacie.
-    """
-    pozycja = pozycja_katalogu(plan_kod)
-    if pozycja is None or pozycja.okres_probny_dni <= 0 or _kwota_faktury(obiekt) > 0:
-        return False
-    powod = str(obiekt.get("billing_reason") or "")
-    if powod == "subscription_cycle":
-        return False
-    return powod == "subscription_create" or rekord.status == STATUS_PROBNA
 
 
 def _czas_zdarzenia(zdarzenie: dict[str, Any]) -> datetime | None:
@@ -385,7 +334,7 @@ async def _checkout_zakonczony(
         if subskrypcja_id:
             rekord.stripe_subscription_id = subskrypcja_id
         if not _starsze_niz_zastosowane(rekord, kiedy):
-            rekord.plan_kod = str(metadane.get("plan") or rekord.plan_kod or PLAN_DOMYSLNY)
+            rekord.plan_kod = obecny_kod(str(metadane.get("plan") or rekord.plan_kod)) or PLAN_DOMYSLNY
             rekord.okres = str(metadane.get("okres") or rekord.okres)
         return True
 
@@ -443,29 +392,20 @@ async def _faktura(
     """Zapis faktury i — przy opłaconej fakturze subskrypcji — przydział kredytów okresu.
 
     Przydział wiążemy z opłaconą fakturą, a nie ze zmianą subskrypcji: faktura przychodzi
-    raz na okres rozliczeniowy i tylko wtedy, gdy pieniądze naprawdę wpłynęły. Faktura
-    otwierająca okres próbny opiewa na zero i daje zakres próbny z katalogu
-    (``probny_kredyty``); pełny przydział planu wchodzi z pierwszą fakturą okresu płatnego.
+    raz na okres rozliczeniowy i tylko wtedy, gdy pieniądze naprawdę wpłynęły.
     """
     await zapisz_fakture(database, uzytkownik, obiekt)
     if str(obiekt.get("status") or "") != "paid" or not _subskrypcja_faktury(obiekt):
         return
     rekord = await subskrypcja_uzytkownika(database, uzytkownik)
     # Rekord w bazie jest tylko rezerwą: faktura bywa doręczona przed zdarzeniem subskrypcji,
-    # a do tego czasu rekord ma plan domyślny, więc zakup Pro dałby przydział Osobistego.
-    plan_kod = _plan_z_faktury(ustawienia, obiekt) or rekord.plan_kod or PLAN_DOMYSLNY
+    # a do tego czasu rekord ma plan domyślny, więc zakup dałby przydział planu bezpłatnego.
+    plan_kod = await _plan_z_faktury(database, ustawienia, obiekt, rekord) or rekord.plan_kod or PLAN_DOMYSLNY
     # Przydział raz na fakturę: ponowione zdarzenie i drugie zdarzenie o tej samej fakturze
     # nie dopisują kredytów drugi raz.
-    klucz = _identyfikator(obiekt) or None
-    if _otwiera_okres_probny(obiekt, rekord, plan_kod):
-        if ustawienia.probny_uzupelnienie:
-            await _uzupelnij_okres_probny(database, ustawienia, uzytkownik, plan_kod, klucz)
-            return
-        await _przydziel_kredyty_planu(
-            database, uzytkownik, plan_kod, "okres-probny", probny=True, klucz_stripe=klucz
-        )
-        return
-    await _przydziel_kredyty_planu(database, uzytkownik, plan_kod, "odnowienie", klucz_stripe=klucz)
+    await _przydziel_kredyty_planu(
+        database, uzytkownik, plan_kod, "odnowienie", klucz_stripe=_identyfikator(obiekt) or None
+    )
 
 
 async def _zapowiedz(
@@ -475,7 +415,7 @@ async def _zapowiedz(
     obiekt: dict[str, Any],
     zdarzenie: dict[str, Any],
 ) -> None:
-    """Zapowiedź (koniec okresu próbnego, nadchodzące odnowienie) — bez zmiany stanu.
+    """Zapowiedź nadchodzącego odnowienia — bez zmiany stanu.
 
     Faktura z ``invoice.upcoming`` nie ma identyfikatora: to podgląd, nie faktura, więc nie
     trafia do ``platnosci_faktury``. Zdarzenie zostaje w dzienniku jako przetworzone.
@@ -487,7 +427,6 @@ OBSLUGA = {
     "customer.subscription.created": _subskrypcja_zmieniona,
     "customer.subscription.updated": _subskrypcja_zmieniona,
     "customer.subscription.deleted": _subskrypcja_usunieta,
-    "customer.subscription.trial_will_end": _zapowiedz,
     "invoice.paid": _faktura,
     "invoice.payment_failed": _faktura,
     "invoice.payment_action_required": _faktura,
@@ -609,7 +548,7 @@ async def _przetworz(
     try:
         uzytkownik = await _uzytkownik(database, obiekt)
         if not uzytkownik:
-            powod = _powod_pominiecia(ustawienia, obiekt)
+            powod = await _powod_pominiecia(database, ustawienia, obiekt)
             # Obcych zdarzeń na wspólnym koncie jest wiele; ostrzeżenie tylko przy cenie Nexusa.
             poziom = logging.INFO if powod == POMINIETE_OBCE else logging.WARNING
             logger.log(poziom, "Zdarzenie Stripe %s (%s) pominięte: %s", identyfikator, typ, powod)

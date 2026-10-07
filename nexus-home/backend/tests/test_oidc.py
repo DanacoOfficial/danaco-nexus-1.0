@@ -25,7 +25,6 @@ from nexus_home.api.app import create_app
 from nexus_home.api.auth import hasher
 from nexus_home.config import Settings
 from nexus_home.db import Database, utcnow
-from nexus_home.models.grupy import CzlonekGrupy, Grupa
 from nexus_home.models.konta import PortalUser
 from nexus_home.oidc import klucze as klucze_oidc
 from nexus_home.oidc import serwis, tokeny
@@ -462,7 +461,7 @@ def test_ponowne_logowanie_instalacji_zastepuje_poprzednie(client: TestClient) -
 
 
 def test_cudzego_urzadzenia_nie_da_sie_cofnac(client: TestClient, settings: Settings) -> None:
-    _zaloguj(client, _konto(settings, "pro"))
+    _zaloguj(client, _konto(settings, "professional"))
     wydane = _tokeny(client)
     [urzadzenie] = client.get("/api/konto/urzadzenia").json()
     client.cookies.clear()
@@ -526,6 +525,8 @@ def _oswiadczenia(client: TestClient) -> dict:
         "locale",
         "nexus_plan",
         "nexus_active",
+        "nexus_uslugi",
+        "nexus_krotnosc_agenta",
         "nexus_grupa",
     ):
         assert info.json().get(nazwa) == tozsamosc.get(nazwa), nazwa
@@ -535,89 +536,32 @@ def _oswiadczenia(client: TestClient) -> dict:
 @pytest.mark.parametrize(
     ("plan", "status", "oczekiwany"),
     [
-        ("osobisty", "aktywna", ("osobisty", True)),
-        ("pro", "aktywna", ("pro", True)),
-        ("zespol", "aktywna", ("zespol", True)),
-        ("pro", "zalegla", ("pro", True)),
-        ("osobisty", "probna", (None, False)),
-        ("pro", "anulowana", (None, False)),
-        (None, "brak", (None, False)),
+        ("premium", "aktywna", ("premium", True, ["agent"], 1)),
+        ("professional", "aktywna", ("professional", True, ["agent"], 5)),
+        ("ultra", "aktywna", ("ultra", True, ["agent"], 20)),
+        ("bez_limitu", "aktywna", ("bez_limitu", True, ["agent"], 20)),
+        ("professional", "zalegla", ("professional", True, ["agent"], 5)),
+        ("standard", "aktywna", (None, False, [], 0)),
+        ("free", "aktywna", (None, False, [], 0)),
+        ("professional", "anulowana", (None, False, [], 0)),
+        (None, "brak", (None, False, [], 0)),
     ],
 )
 def test_oswiadczenia_planu(client: TestClient, settings: Settings, plan, status, oczekiwany) -> None:
+    """Asystent Nexus tylko w planach premium, professional i ultra; aplikacje w każdym planie."""
     email = _konto(settings, plan, status, email_confirmed_at=utcnow())
     _zaloguj(client, email)
     dane = _oswiadczenia(client)
-    assert (dane["nexus_plan"], dane["nexus_active"]) == oczekiwany
+    pola = ("nexus_plan", "nexus_active", "nexus_uslugi", "nexus_krotnosc_agenta")
+    assert tuple(dane[pole] for pole in pola) == oczekiwany
+    assert dane["nexus_apps"] == ["nexus", "nexus-one", "nexus-mail"]
     assert dane["email"] == email and dane["email_verified"] is True and dane["name"] == "Klient"
     assert dane["nexus_grupa"] is None
     uuid.UUID(dane["sub"])
 
 
-def _grupa_z_czlonkiem(settings: Settings, status_zalozyciela: str) -> tuple[Grupa, str, str]:
-    """Grupa „Biuro”: założyciel z subskrypcją planu Grupa w podanym stanie i członek bez planu."""
-    zalozyciel_email, czlonek_email = _konto(settings), _konto(settings)
-
-    async def identyfikatory() -> tuple[uuid.UUID, uuid.UUID]:
-        database = Database(settings.database_url)
-        try:
-            async with database.session() as session:
-                wiersze = (await session.execute(select(PortalUser.email, PortalUser.id))).all()
-        finally:
-            await database.close()
-        adresy = dict(wiersze)
-        return adresy[zalozyciel_email], adresy[czlonek_email]
-
-    zalozyciel, czlonek = asyncio.run(identyfikatory())
-    grupa = Grupa(nazwa="Biuro", zalozyciel_id=zalozyciel)
-    _zapisz(
-        settings,
-        grupa,
-        Subskrypcja(uzytkownik=str(zalozyciel), plan_kod="zespol", status=status_zalozyciela),
-    )
-    _zapisz(
-        settings,
-        CzlonekGrupy(grupa_id=grupa.id, uzytkownik_id=zalozyciel, rola="zalozyciel"),
-        CzlonekGrupy(grupa_id=grupa.id, uzytkownik_id=czlonek, rola="czlonek"),
-    )
-    return grupa, zalozyciel_email, czlonek_email
-
-
-def test_czlonek_oplaconej_grupy_ma_plan_zespol(client: TestClient, settings: Settings) -> None:
-    """Plan wybiera się dla całego konta, a członek opłaconej grupy pracuje na planie Grupa założyciela."""
-    grupa, zalozyciel_email, czlonek_email = _grupa_z_czlonkiem(settings, "aktywna")
-    _zaloguj(client, czlonek_email)
-    dane = _oswiadczenia(client)
-    assert (dane["nexus_plan"], dane["nexus_active"]) == ("zespol", True)
-    assert dane["nexus_grupa"] == {"id": str(grupa.id), "rola": "czlonek"}
-    _zaloguj(client, zalozyciel_email)
-    dane = _oswiadczenia(client)
-    assert (dane["nexus_plan"], dane["nexus_active"]) == ("zespol", True)
-    assert dane["nexus_grupa"] == {"id": str(grupa.id), "rola": "zalozyciel"}
-
-
-def test_czlonek_nieoplaconej_grupy_bez_uslugi(client: TestClient, settings: Settings) -> None:
-    """Grupa bez opłaconego planu nie daje członkowi usługi, ale przynależność zostaje w oświadczeniach."""
-    grupa, _, czlonek_email = _grupa_z_czlonkiem(settings, "anulowana")
-    _zaloguj(client, czlonek_email)
-    dane = _oswiadczenia(client)
-    assert (dane["nexus_plan"], dane["nexus_active"]) == (None, False)
-    assert dane["nexus_grupa"] == {"id": str(grupa.id), "rola": "czlonek"}
-
-
-def test_konto_probne_goscia_bez_uslugi(client: TestClient, settings: Settings) -> None:
-    gosc = PortalUser(
-        email="gosc@goscie.danaco-nexus.local", password_hash=hasher.hash(HASLO_KLIENTA), plan="probny"
-    )
-    _zapisz(settings, gosc, Subskrypcja(uzytkownik=str(gosc.id), plan_kod="pro", status="aktywna"))
-    _zaloguj(client, "gosc@goscie.danaco-nexus.local")
-    dane = _oswiadczenia(client)
-    assert dane["nexus_plan"] is None and dane["nexus_active"] is False
-    assert dane["email_verified"] is False
-
-
 def test_zmiana_hasla_i_blokada_konta_wylogowuja_aplikacje(client: TestClient, settings: Settings) -> None:
-    email = _konto(settings, "pro")
+    email = _konto(settings, "professional")
     _zaloguj(client, email)
     wydane = _tokeny(client)
     zmiana = client.post(
@@ -693,7 +637,7 @@ def test_oswiadczenia_konta_bez_potwierdzonego_adresu(client: TestClient) -> Non
     _zaloguj(client, KLIENT)
     dane = _oswiadczenia(client)
     assert dane["email"] == KLIENT and dane["email_verified"] is False
-    assert (dane["nexus_plan"], dane["nexus_active"]) == (None, False)
+    assert (dane["nexus_plan"], dane["nexus_active"], dane["nexus_uslugi"]) == (None, False, [])
 
 
 async def test_plan_konta_nieistniejacego_i_nieaktywnego(settings: Settings) -> None:
@@ -705,12 +649,12 @@ async def test_plan_konta_nieistniejacego_i_nieaktywnego(settings: Settings) -> 
         konto = PortalUser(email="zablokowany@example.com", password_hash="x", active=False)
         session.add(konto)
         await session.flush()
-        session.add(Subskrypcja(uzytkownik=str(konto.id), plan_kod="pro", status="aktywna"))
+        session.add(Subskrypcja(uzytkownik=str(konto.id), plan_kod="professional", status="aktywna"))
     assert await plan_i_aktywnosc(database, konto.id) == BRAK_USLUGI
     assert await plan_i_aktywnosc(database, uuid.uuid4()) == BRAK_USLUGI
     async with database.session() as session:
         (await session.get(PortalUser, konto.id)).active = True
-    assert (await plan_i_aktywnosc(database, konto.id)).plan == "pro"
+    assert (await plan_i_aktywnosc(database, konto.id)).plan == "professional"
     await database.close()
 
 
@@ -806,7 +750,7 @@ def test_wymiana_bez_wymaganych_pol(client: TestClient) -> None:
 
 
 def test_zablokowane_konto_traci_dostep_od_razu(client: TestClient, settings: Settings) -> None:
-    email = _konto(settings, "pro")
+    email = _konto(settings, "professional")
     _zaloguj(client, email)
     wydane = _tokeny(client)
     naglowek = {"Authorization": f"Bearer {wydane['access_token']}"}
@@ -827,7 +771,7 @@ def test_zablokowane_konto_traci_dostep_od_razu(client: TestClient, settings: Se
 
 
 def test_usuniete_dane_konta_to_401(client: TestClient, settings: Settings) -> None:
-    email = _konto(settings, "pro")
+    email = _konto(settings, "professional")
     _zaloguj(client, email)
     wydane = _tokeny(client)
     owner = uuid.UUID(_odczytaj(client, wydane["access_token"], AUD_API)["sub"])

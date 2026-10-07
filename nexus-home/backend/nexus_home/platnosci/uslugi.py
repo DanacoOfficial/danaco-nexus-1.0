@@ -1,7 +1,7 @@
 """Operacje sprzedaży: zakup planu, portal rozliczeniowy, subskrypcja, faktury i kupony.
 
-Cała arytmetyka cen dzieje się tutaj – klient przekazuje wyłącznie kod planu i okres
-rozliczeniowy, a identyfikator ceny Stripe bierze się z konfiguracji środowiska.
+Klient przekazuje wyłącznie kod planu i okres rozliczeniowy; cenę Stripe wskazuje klucz
+wyszukiwania z konfiguracji (``UstawieniaPlatnosci.klucz_ceny``), a kwotę — katalog planów.
 """
 
 from __future__ import annotations
@@ -18,7 +18,6 @@ from sqlalchemy.exc import IntegrityError
 
 from nexus_home.db import Database, utcnow
 from nexus_home.models.konta import PortalUser
-from nexus_home.platnosci.grupy import plan_grupy_czlonka
 from nexus_home.platnosci.klient import CZAS_ODPOWIEDZI, BladStripe, KlientStripe
 from nexus_home.platnosci.konfiguracja import OKRESY, AdresyPowrotu, UstawieniaPlatnosci
 from nexus_home.platnosci.model import (
@@ -26,21 +25,23 @@ from nexus_home.platnosci.model import (
     STATUS_ANULOWANA,
     STATUS_BRAK,
     STATUS_NIEPELNA,
-    STATUS_PROBNA,
     STATUS_ZALEGLA,
     STATUSY_UPRAWNIAJACE,
     Faktura,
     Kupon,
     Subskrypcja,
 )
-from nexus_home.platnosci.plany import PLAN_DOMYSLNY, PlanKatalogu, do_kupienia, pozycja_katalogu
-from nexus_home.platnosci.stany import (
-    KOMUNIKATY_KUPONU,
-    STATUSY_FAKTURY_DO_ZAPLATY,
-    odmowa_doladowania_w_grupie,
-    odmowa_zakupu_w_grupie,
-    zapis_daty,
+from nexus_home.platnosci.plany import (
+    PLAN_DOMYSLNY,
+    USLUGA_AGENT,
+    do_kupienia,
+    obecny_kod,
+    plan_dla_ceny,
+    pozycja_katalogu,
+    zapamietaj_cene,
 )
+from nexus_home.platnosci.stany import KOMUNIKATY_KUPONU, STATUSY_FAKTURY_DO_ZAPLATY, zapis_daty
+from nexus_home.platnosci.uprawnienia import limity_uzytkownika
 
 logger = logging.getLogger(__name__)
 
@@ -48,9 +49,10 @@ logger = logging.getLogger(__name__)
 TRYB_CHECKOUT = "checkout"
 TRYB_PORTAL = "portal"
 
-# Stany subskrypcji Stripe przełożone na stany Nexusa.
+# Stany subskrypcji Stripe przełożone na stany Nexusa. Okresu próbnego w sprzedaży nie ma;
+# subskrypcja w nim (założona przed 07.10.2026) działa jak opłacona.
 STATUSY_STRIPE = {
-    "trialing": STATUS_PROBNA,
+    "trialing": STATUS_AKTYWNA,
     "active": STATUS_AKTYWNA,
     "past_due": STATUS_ZALEGLA,
     "unpaid": STATUS_ZALEGLA,
@@ -318,90 +320,30 @@ def ma_platna_subskrypcje(rekord: Subskrypcja) -> bool:
     return bool(rekord.stripe_subscription_id) and rekord.status in STATUSY_UPRAWNIAJACE
 
 
-#: Plan rozliczany także za każdego użytkownika — kupujący sam ustala liczbę miejsc w kasie.
-PLAN_ZA_UZYTKOWNIKA = "zespol"
-MIEJSC_MIN = 2
-MIEJSC_MAX = 20
+async def _cena_planu(
+    database: Database, klient: KlientStripe, ustawienia: UstawieniaPlatnosci, plan: str, okres: str
+) -> str:
+    """Identyfikator ceny Stripe planu, wyszukany po kluczu z konfiguracji i zapamiętany w bazie.
 
-#: Odpowiedź kasy na przejście z Grupą, dopóki zmiana w aplikacji (S52) jest wyłączona.
-KOMUNIKAT_ZMIANA_GRUPY_WYLACZONA = (
-    "Przejście na plan Grupa i z planu Grupa przygotujemy bez podwójnej opłaty — "
-    "napisz do nas na support@danaco-nexus.pl."
-)
-#: To samo przejście przy włączonej zmianie w aplikacji: prowadzi przez podgląd kosztu.
-KOMUNIKAT_ZMIANA_GRUPY_W_APLIKACJI = (
-    "Zmianę na plan Grupa i z planu Grupa potwierdzasz na ekranie planów konta, po sprawdzeniu kosztu zmiany."
-)
-#: Rozliczenie zmiany planu w Stripe: proporcjonalne pozycje trafiają na najbliższą fakturę
-#: (odnowienie). Faktura od razu (``always_invoice``) dałaby pełny przydział zakresu za samą
-#: dopłatę, bo ``zdarzenia._faktura`` przydziela plan za każdą opłaconą fakturę subskrypcji.
-ROZLICZENIE_ZMIANY = "create_prorations"
-#: Jak długo podgląd kosztu zmiany jest ważny. Potem kwoty mogłyby się rozejść z fakturą,
-#: bo rozliczenie liczy się od chwili podglądu (``proration_date``).
-WAZNOSC_PODGLADU_S = 3600
-
-
-def przejscie_grupy(biezacy_kod: str, docelowy: PlanKatalogu) -> bool:
-    """Czy zmiana planu dotyczy planu Grupa: subskrypcja ma wtedy dwie pozycje (plan i miejsca)."""
-    biezacy = pozycja_katalogu(biezacy_kod)
-    return docelowy.oplata_za_miejsce or (biezacy is not None and biezacy.oplata_za_miejsce)
-
-
-def _pozycje_zakupu(pozycja: PlanKatalogu, cena: str, cena_miejsca: str = "") -> list[dict[str, Any]]:
-    """Pozycje kasy Stripe. Grupa to opłata za plan i osobno za każde miejsce (użytkownika).
-
-    Według cennika Grupa kosztuje tyle co plan Pro plus 49 zł za każdego użytkownika,
-    co najmniej dwóch. ``adjustable_quantity`` pozwala ustalić liczbę miejsc w kasie i zmienić
-    ją później w portalu rozliczeniowym; liczbę zapisuje webhook z pozycji miejsc.
+    Kwota ceny w Stripe musi zgadzać się z kwotą netto z katalogu — inaczej kasa pobrałaby
+    inną kwotę niż ta, którą pokazuje cennik.
     """
-    if not pozycja.oplata_za_miejsce:
-        return [{"price": cena, "quantity": 1}]
-    return [
-        {"price": cena, "quantity": 1},
-        {
-            "price": cena_miejsca,
-            "quantity": MIEJSC_MIN,
-            "adjustable_quantity": {"enabled": True, "minimum": MIEJSC_MIN, "maximum": MIEJSC_MAX},
-        },
-    ]
-
-
-def _faktura_subskrypcji(faktura: dict[str, Any]) -> bool:
-    """Czy faktura Stripe pochodzi z subskrypcji (pole starego i nowego API)."""
-    szczegoly = (faktura.get("parent") or {}).get("subscription_details") or {}
-    return bool(faktura.get("subscription") or szczegoly.get("subscription"))
-
-
-async def probny_wykorzystany(
-    database: Database, rekord: Subskrypcja, klient: KlientStripe | None = None
-) -> bool:
-    """Czy konto albo jego klient Stripe miał już subskrypcję — okres próbny tylko raz (S26).
-
-    Lokalnie: identyfikator subskrypcji Stripe, początek okresu, faktury konta albo zakres
-    okresu próbnego w księdze. W Stripe (gdy podano ``klient``): faktury subskrypcji klienta —
-    ten sam klient Stripe mógł kupować wcześniej, zanim rekord konta cokolwiek zapisał.
-    """
-    if rekord.stripe_subscription_id or rekord.okres_od is not None:
-        return True
-    async with database.session() as session:
-        faktura = await session.scalar(
-            select(Faktura.id).where(Faktura.uzytkownik == rekord.uzytkownik).limit(1)
+    klucz = ustawienia.klucz_ceny(plan, okres)
+    znaleziona = await klient.znajdz_cene(klucz)
+    cena = _identyfikator(znaleziona) if znaleziona else ""
+    if not cena:
+        raise BladStripe("Ten plan nie jest jeszcze w sprzedaży. Spróbuj później albo napisz do nas.", 409)
+    pozycja = pozycja_katalogu(plan)
+    kwota = (znaleziona or {}).get("unit_amount")
+    if pozycja is not None and kwota is not None and kwota != pozycja.cena_gr(okres):
+        logger.warning(
+            "Cena Stripe %s (%s): %s gr zamiast %s gr z katalogu.", cena, klucz, kwota, pozycja.cena_gr(okres)
         )
-    if faktura is not None:
-        return True
-    try:
-        konto: uuid.UUID | None = uuid.UUID(rekord.uzytkownik)
-    except ValueError:
-        konto = None
-    if konto is not None:
-        from nexus_home.platnosci import kredyty
-
-        if await kredyty.mial_przydzial(database, konto, "okres-probny"):
-            return True
-    if klient is not None and rekord.stripe_customer_id:
-        faktury = await klient.lista_faktur(rekord.stripe_customer_id, 10)
-        return any(_faktura_subskrypcji(faktura_stripe) for faktura_stripe in faktury)
-    return False
+        raise BladStripe(
+            "Ten plan jest chwilowo niedostępny w kasie. Spróbuj później albo napisz do nas.", 409
+        )
+    await zapamietaj_cene(database, plan, okres, cena)
+    return cena
 
 
 async def rozpocznij_zakup(
@@ -414,42 +356,25 @@ async def rozpocznij_zakup(
     okres: str,
     kupon: str = "",
 ) -> Zakup:
-    """Prowadzi do zakupu planu: nowa sesja Checkout albo zmiana planu w portalu.
-
-    Członek opłaconej grupy nie kupuje ani nie zmienia planu (odmowa 409, zanim cokolwiek
-    trafi do Stripe) — po wyjściu z grupy albo wygaśnięciu jej planu kupuje jak każdy.
-    """
-    grupowy = await plan_grupy_czlonka(database, uzytkownik)
-    if grupowy is not None:
-        # Plan członka kupił założyciel dla całej grupy, a limity idą za nim, nie za planem
-        # członka (``limity_uzytkownika``) — własny zakup byłby drugą opłatą za to samo.
-        raise BladStripe(
-            odmowa_zakupu_w_grupie(grupowy.subskrypcja, grupowy.grupa, grupowy.opis_zalozyciela), 409
-        )
+    """Prowadzi do zakupu planu: nowa sesja Checkout albo zmiana planu w portalu."""
     if okres not in OKRESY:
         raise BladStripe("Nieznany okres rozliczeniowy. Wybierz rozliczenie miesięczne albo roczne.", 400)
     pozycja = pozycja_katalogu(plan)
-    if pozycja is None:
+    if pozycja is None or pozycja.wewnetrzny:
         raise BladStripe("Nie znamy takiego planu. Wybierz plan z cennika.", 400)
-    kwota = ustawienia.kwoty_groszy.get(f"{pozycja.kod}:{okres}", 0)
-    if not do_kupienia(pozycja, okres, ustawienia, kwota):
+    if pozycja.bezplatny:
         raise BladStripe(
-            f"Plan {pozycja.nazwa} nie jest jeszcze w sprzedaży. Zostań przy planie Osobistym — "
-            "damy znać, gdy ruszy sprzedaż.",
+            f"Plan {pozycja.nazwa} jest bezpłatny i nie wymaga zakupu. Z płatnego planu zrezygnujesz "
+            "w rozliczeniach.",
             409,
         )
+    if not do_kupienia(pozycja, okres, ustawienia):
+        raise BladStripe(f"Plan {pozycja.nazwa} nie jest jeszcze w sprzedaży — damy znać, gdy ruszy.", 409)
     biezaca = await subskrypcja_uzytkownika(database, uzytkownik)
     zmiana_planu = ma_platna_subskrypcje(biezaca)
     if zmiana_planu and biezaca.plan_kod == pozycja.kod and biezaca.okres == okres:
         raise BladStripe(f"Plan {pozycja.nazwa} jest już aktywny na tym koncie.", 409)
-    if zmiana_planu and przejscie_grupy(biezaca.plan_kod, pozycja):
-        # Portal Stripe zmienia jedną pozycję subskrypcji, a Grupa ma dwie (plan i miejsca):
-        # zmiana w portalu zostawiłaby opłatę za miejsca albo Grupę bez miejsc. Przy włączonej
-        # zmianie w aplikacji (S52) idzie ona osobną drogą: podgląd kosztu i potwierdzenie.
-        if ustawienia.zmiana_grupy:
-            raise BladStripe(KOMUNIKAT_ZMIANA_GRUPY_W_APLIKACJI, 409)
-        raise BladStripe(KOMUNIKAT_ZMIANA_GRUPY_WYLACZONA, 409)
-    cena = ustawienia.cena_stripe(pozycja.kod, okres)
+    cena = await _cena_planu(database, klient, ustawienia, pozycja.kod, okres)
     promocja = ""
     if kupon.strip():
         promocja = (await sprawdz_kupon(database, klient, kupon)).stripe_promotion_id
@@ -478,24 +403,12 @@ async def rozpocznij_zakup(
         "customer": rekord.stripe_customer_id,
         "client_reference_id": uzytkownik,
         "locale": "pl",
-        "line_items": _pozycje_zakupu(pozycja, cena, ustawienia.cena_miejsca(okres)),
+        "line_items": [{"price": cena, "quantity": 1}],
         "success_url": adresy.sukces,
         "cancel_url": adresy.anulowanie,
         "metadata": {"uzytkownik": uzytkownik, "plan": pozycja.kod, "okres": okres},
         "subscription_data": {"metadata": {"uzytkownik": uzytkownik, "plan": pozycja.kod, "okres": okres}},
     }
-    # Okres próbny tylko raz na konto i klienta Stripe (NEXUS_HOME_PLATNOSCI_PROBNY_JEDEN_RAZ): konto,
-    # które miało już subskrypcję, kupuje od razu okres płatny.
-    probny = pozycja.okres_probny_dni > 0 and not (
-        ustawienia.probny_jeden_raz and await probny_wykorzystany(database, rekord, klient)
-    )
-    if probny:
-        # Karta jest podawana od razu, a po okresie próbnym subskrypcja przechodzi w płatną
-        # bez dodatkowego kroku. Bez pobrania karty Stripe pozwoliłby skończyć okres próbny
-        # bez płatności, a wtedy nie da się sprawdzić, czy rozliczenie działa.
-        dane["subscription_data"]["trial_period_days"] = pozycja.okres_probny_dni
-        dane["subscription_data"]["trial_settings"] = {"end_behavior": {"missing_payment_method": "cancel"}}
-        dane["payment_method_collection"] = "always"
     if promocja:
         dane["discounts"] = [{"promotion_code": promocja}]
     else:
@@ -505,222 +418,6 @@ async def rozpocznij_zakup(
     if not adres:
         raise BladStripe("Stripe nie zwrócił adresu płatności. Spróbuj ponownie za chwilę.")
     return Zakup(adres, TRYB_CHECKOUT, pozycja.kod, okres)
-
-
-# --- Zmiana planu z Grupą w aplikacji (S52) -------------------------------------------------
-#
-# Grupa ma w subskrypcji dwie pozycje (opłata za plan i miejsca), a portal Stripe zmienia tylko
-# jedną — dlatego przejście Pro ↔ Grupa idzie przez API subskrypcji: najpierw podgląd kosztu
-# (faktura, jaką wystawi Stripe), potem zmiana z tym samym ``proration_date``, więc faktura
-# zgadza się z podglądem co do grosza. Stan subskrypcji i wiadomość „plan zmieniony” przynosi
-# webhook, tak jak po zmianie w portalu rozliczeniowym.
-
-
-@dataclass(frozen=True)
-class ZmianaPlanu:
-    """Zmiana subskrypcji z Grupą: plan docelowy i pozycje subskrypcji do wysłania do Stripe."""
-
-    subskrypcja: str
-    klient: str
-    pozycja: PlanKatalogu
-    okres: str
-    miejsca: int
-    pozycje: list[dict[str, Any]]
-    #: Koniec bieżącego okresu — wtedy Stripe wystawi fakturę z rozliczeniem zmiany.
-    okres_do: datetime | None
-    #: Przejście z planu Grupa: grupa założyciela zostanie rozwiązana.
-    z_grupy: bool
-
-
-@dataclass(frozen=True)
-class PodgladZmiany:
-    """Koszt zmiany planu według podglądu faktury Stripe (kwoty w groszach)."""
-
-    zmiana: ZmianaPlanu
-    #: Chwila rozliczenia (``proration_date``) — ta sama wraca przy potwierdzeniu.
-    znacznik: int
-    #: Rozliczenie pozostałych dni okresu: dodatnie — dopłata, ujemne — zwrot na poczet faktury.
-    kwota_zmiany_gr: int
-    #: Opłata za kolejny okres w nowym planie.
-    kwota_odnowienia_gr: int
-    #: Cała najbliższa faktura (rozliczenie zmiany i kolejny okres).
-    kwota_faktury_gr: int
-    waluta: str
-
-
-def pozycje_zmiany(
-    dane_subskrypcji: dict[str, Any],
-    ustawienia: UstawieniaPlatnosci,
-    docelowy: PlanKatalogu,
-    okres: str,
-    miejsca: int,
-) -> list[dict[str, Any]]:
-    """Pozycje subskrypcji po zmianie: pozycja planu dostaje nową cenę, pozycja miejsc — nową
-    liczbę osób, a przy wyjściu z Grupy znika. Nowa pozycja miejsc nie ma identyfikatora."""
-    ceny_miejsc = ustawienia.ceny_miejsc()
-    obecne = [pozycja or {} for pozycja in ((dane_subskrypcji.get("items") or {}).get("data")) or []]
-    planu = next((p for p in obecne if _identyfikator(p.get("price")) not in ceny_miejsc), None)
-    miejsc = next((p for p in obecne if _identyfikator(p.get("price")) in ceny_miejsc), None)
-    if planu is None or not _identyfikator(planu):
-        raise BladStripe(
-            "Stripe nie podał pozycji planu w subskrypcji, więc nie można przygotować zmiany. "
-            "Spróbuj ponownie za chwilę."
-        )
-    wynik: list[dict[str, Any]] = [
-        {"id": _identyfikator(planu), "price": ustawienia.cena_stripe(docelowy.kod, okres), "quantity": 1}
-    ]
-    if docelowy.oplata_za_miejsce:
-        pozycja_miejsc: dict[str, Any] = {"price": ustawienia.cena_miejsca(okres), "quantity": miejsca}
-        if miejsc is not None:
-            pozycja_miejsc = {"id": _identyfikator(miejsc), **pozycja_miejsc}
-        wynik.append(pozycja_miejsc)
-    elif miejsc is not None:
-        wynik.append({"id": _identyfikator(miejsc), "deleted": True})
-    return wynik
-
-
-async def przygotuj_zmiane_grupy(
-    database: Database,
-    klient: KlientStripe,
-    ustawienia: UstawieniaPlatnosci,
-    uzytkownik: str,
-    plan: str,
-    okres: str,
-    miejsca: int,
-) -> ZmianaPlanu:
-    """Sprawdza, czy konto może przejść na plan Grupa albo z niego, i układa pozycje zmiany."""
-    if not ustawienia.zmiana_grupy:
-        raise BladStripe(KOMUNIKAT_ZMIANA_GRUPY_WYLACZONA, 409)
-    grupowy = await plan_grupy_czlonka(database, uzytkownik)
-    if grupowy is not None:
-        raise BladStripe(
-            odmowa_zakupu_w_grupie(grupowy.subskrypcja, grupowy.grupa, grupowy.opis_zalozyciela), 409
-        )
-    if okres not in OKRESY:
-        raise BladStripe("Nieznany okres rozliczeniowy. Wybierz rozliczenie miesięczne albo roczne.", 400)
-    docelowy = pozycja_katalogu(plan)
-    if docelowy is None:
-        raise BladStripe("Nie znamy takiego planu. Wybierz plan z cennika.", 400)
-    kwota = ustawienia.kwoty_groszy.get(f"{docelowy.kod}:{okres}", 0)
-    if not do_kupienia(docelowy, okres, ustawienia, kwota):
-        raise BladStripe(f"Plan {docelowy.nazwa} nie jest jeszcze w sprzedaży.", 409)
-    biezaca = await subskrypcja_uzytkownika(database, uzytkownik)
-    if not ma_platna_subskrypcje(biezaca):
-        raise BladStripe("Na tym koncie nie ma opłaconego planu do zmiany. Wybierz plan w cenniku.", 409)
-    if not przejscie_grupy(biezaca.plan_kod, docelowy):
-        raise BladStripe("Tę zmianę planu potwierdzisz w rozliczeniach Stripe — wybierz plan w cenniku.", 409)
-    if biezaca.plan_kod == docelowy.kod and biezaca.okres == okres:
-        raise BladStripe(f"Plan {docelowy.nazwa} jest już aktywny na tym koncie.", 409)
-    liczba = miejsca if docelowy.oplata_za_miejsce else 1
-    if docelowy.oplata_za_miejsce and not MIEJSC_MIN <= liczba <= MIEJSC_MAX:
-        raise BladStripe(f"Plan {docelowy.nazwa} obejmuje od {MIEJSC_MIN} do {MIEJSC_MAX} osób.", 400)
-    dane = await klient.pobierz_subskrypcje(biezaca.stripe_subscription_id)
-    biezacy = pozycja_katalogu(biezaca.plan_kod)
-    return ZmianaPlanu(
-        subskrypcja=biezaca.stripe_subscription_id,
-        klient=biezaca.stripe_customer_id or _identyfikator(dane.get("customer")),
-        pozycja=docelowy,
-        okres=okres,
-        miejsca=liczba,
-        pozycje=pozycje_zmiany(dane, ustawienia, docelowy, okres, liczba),
-        okres_do=_okres_subskrypcji(dane)[1] or biezaca.okres_do,
-        z_grupy=biezacy is not None and biezacy.oplata_za_miejsce,
-    )
-
-
-def _linia_rozliczenia(linia: dict[str, Any]) -> bool:
-    """Czy pozycja faktury to rozliczenie zmiany (proration) — pole starego i nowego API."""
-    if linia.get("proration"):
-        return True
-    rodzic = linia.get("parent") or {}
-    return any(
-        bool((rodzic.get(klucz) or {}).get("proration"))
-        for klucz in ("subscription_item_details", "invoice_item_details")
-    )
-
-
-def _kwota(wartosc: Any) -> int:
-    return int(wartosc) if isinstance(wartosc, int | float) and not isinstance(wartosc, bool) else 0
-
-
-async def podglad_zmiany_planu(
-    database: Database,
-    klient: KlientStripe,
-    ustawienia: UstawieniaPlatnosci,
-    uzytkownik: str,
-    plan: str,
-    okres: str,
-    miejsca: int,
-    teraz: datetime | None = None,
-) -> PodgladZmiany:
-    """Koszt zmiany planu z Grupą według podglądu najbliższej faktury Stripe."""
-    zmiana = await przygotuj_zmiane_grupy(database, klient, ustawienia, uzytkownik, plan, okres, miejsca)
-    znacznik = int((teraz or utcnow()).timestamp())
-    faktura = await klient.podglad_faktury(
-        {
-            "customer": zmiana.klient,
-            "subscription": zmiana.subskrypcja,
-            "subscription_details": {
-                "items": zmiana.pozycje,
-                "proration_behavior": ROZLICZENIE_ZMIANY,
-                "proration_date": znacznik,
-            },
-        }
-    )
-    rozliczenie = odnowienie = 0
-    for wpis in ((faktura.get("lines") or {}).get("data")) or []:
-        linia = wpis or {}
-        if _linia_rozliczenia(linia):
-            rozliczenie += _kwota(linia.get("amount"))
-        else:
-            odnowienie += _kwota(linia.get("amount"))
-    return PodgladZmiany(
-        zmiana=zmiana,
-        znacznik=znacznik,
-        kwota_zmiany_gr=rozliczenie,
-        kwota_odnowienia_gr=odnowienie,
-        kwota_faktury_gr=_kwota(faktura.get("total")),
-        waluta=str(faktura.get("currency") or ustawienia.waluta),
-    )
-
-
-async def zmien_plan_z_grupa(
-    database: Database,
-    klient: KlientStripe,
-    ustawienia: UstawieniaPlatnosci,
-    uzytkownik: str,
-    plan: str,
-    okres: str,
-    miejsca: int,
-    znacznik: int,
-    teraz: datetime | None = None,
-) -> ZmianaPlanu:
-    """Zmienia subskrypcję po podglądzie: te same pozycje i ta sama chwila rozliczenia.
-
-    Nowy stan subskrypcji zapisze webhook (``customer.subscription.updated``) — on też wysyła
-    wiadomość o zmianie planu, porównując stan sprzed zdarzenia z nowym.
-    """
-    zmiana = await przygotuj_zmiane_grupy(database, klient, ustawienia, uzytkownik, plan, okres, miejsca)
-    chwila = int((teraz or utcnow()).timestamp())
-    koniec = int(zmiana.okres_do.timestamp()) if zmiana.okres_do is not None else None
-    swiezy = chwila - WAZNOSC_PODGLADU_S <= znacznik <= chwila + 60
-    if not swiezy or (koniec is not None and znacznik >= koniec):
-        raise BladStripe("Podgląd kosztu zmiany jest już nieaktualny. Sprawdź koszt jeszcze raz.", 409)
-    klucz = (
-        f"nexus-zmiana-planu-{zmiana.subskrypcja}-{zmiana.pozycja.kod}-{zmiana.okres}-"
-        f"{zmiana.miejsca}-{znacznik}"
-    )
-    await klient.zmien_subskrypcje(
-        zmiana.subskrypcja,
-        {
-            "items": zmiana.pozycje,
-            "proration_behavior": ROZLICZENIE_ZMIANY,
-            "proration_date": znacznik,
-            "metadata": {"uzytkownik": uzytkownik, "plan": zmiana.pozycja.kod, "okres": zmiana.okres},
-        },
-        klucz,
-    )
-    return zmiana
 
 
 async def rozpocznij_doladowanie(
@@ -739,16 +436,19 @@ async def rozpocznij_doladowanie(
     ponownie. Ile kredytów przypada na tę kwotę, liczy serwer; nie trafia to ani na
     ekran, ani na fakturę, bo użytkownik kupuje dostęp, nie sztuki jednostek.
 
-    Członkowi opłaconej grupy kasa odmawia: zakres pracy grupy przedłuża założyciel.
+    Przedłużenie dotyczy pracy asystenta, więc jest tylko w planach z asystentem Nexus.
     """
     from nexus_home.platnosci import kredyty as ksiega
 
-    grupowy = await plan_grupy_czlonka(database, uzytkownik)
-    if grupowy is not None:
-        raise BladStripe(odmowa_doladowania_w_grupie(grupowy.grupa, grupowy.opis_zalozyciela), 409)
     if kwota_gr not in ksiega.KWOTY_DOLADOWANIA_GR:
         kwoty = ", ".join(f"{gr // 100}" for gr in ksiega.KWOTY_DOLADOWANIA_GR)
         raise BladStripe(f"Wybierz jedną z kwot doładowania: {kwoty} zł.", 400)
+    if USLUGA_AGENT not in (await limity_uzytkownika(database, uzytkownik)).uslugi:
+        raise BladStripe(
+            "Przedłużenie dostępu dotyczy pracy asystenta Nexus. Wybierz plan z asystentem, "
+            "a zakres pracy przyjdzie razem z nim.",
+            409,
+        )
     ile_kredytow = ksiega.kredyty_za_kwote(kwota_gr)
     if ile_kredytow <= 0:
         raise BladStripe("Ta kwota jest za niska, żeby przedłużyć dostęp.")
@@ -844,34 +544,24 @@ def _okres_subskrypcji(dane: dict[str, Any]) -> tuple[datetime | None, datetime 
     return od, do
 
 
-def _ceny_subskrypcji(dane: dict[str, Any]) -> list[str]:
-    """Identyfikatory cen wszystkich pozycji subskrypcji, w kolejności Stripe."""
-    pozycje = (dane.get("items") or {}).get("data") or []
-    return [cena for pozycja in pozycje if (cena := _identyfikator((pozycja or {}).get("price")))]
+async def _plan_subskrypcji(
+    database: Database, ustawienia: UstawieniaPlatnosci, dane: dict[str, Any]
+) -> tuple[str, str] | None:
+    """Plan i okres z cen pozycji subskrypcji: po kluczu wyszukiwania, a bez niego po identyfikatorze.
 
-
-def _ilosc(pozycja: dict[str, Any]) -> int:
-    try:
-        return max(1, int(pozycja.get("quantity") or 1))
-    except (TypeError, ValueError):
-        return 1
-
-
-def _miejsca_subskrypcji(dane: dict[str, Any], ceny_miejsc: set[str] | None = None) -> int:
-    """Liczba opłaconych miejsc: ilość w pozycji ceny miejsca (Grupa), inaczej w pierwszej pozycji.
-
-    Grupa ma dwie pozycje — opłatę za plan (ilość 1) i miejsca (ilość = liczba użytkowników).
-    Subskrypcje z poprzedniego cennika mają jedną pozycję z ceną za osobę, więc bez rozpoznanej
-    pozycji miejsc liczy się pierwsza pozycja. Brak pozycji albo ilość mniejsza od 1 to jedno
-    miejsce — nie zgadujemy w górę, bo to byłoby rozdanie miejsc, za które nikt nie zapłacił.
+    Cena rozpoznana po kluczu zostaje zapamiętana — faktury w nowszym API niosą sam identyfikator.
     """
-    pozycje = [pozycja or {} for pozycja in ((dane.get("items") or {}).get("data")) or []]
-    if not pozycje:
-        return 1
-    for pozycja in pozycje:
-        if ceny_miejsc and _identyfikator(pozycja.get("price")) in ceny_miejsc:
-            return _ilosc(pozycja)
-    return _ilosc(pozycje[0])
+    rozpoznany: tuple[str, str] | None = None
+    for pozycja in (dane.get("items") or {}).get("data") or []:
+        cena = (pozycja or {}).get("price")
+        klucz = str(cena.get("lookup_key") or "") if isinstance(cena, dict) else ""
+        plan = ustawienia.plan_dla_klucza(klucz) if klucz else None
+        if plan is not None:
+            await zapamietaj_cene(database, *plan, _identyfikator(cena))
+        else:
+            plan = await plan_dla_ceny(database, _identyfikator(cena))
+        rozpoznany = rozpoznany or plan
+    return rozpoznany
 
 
 async def zastosuj_subskrypcje(
@@ -883,7 +573,7 @@ async def zastosuj_subskrypcje(
     *,
     tylko_nowsze: bool = False,
 ) -> tuple[Subskrypcja, bool]:
-    """Przepisuje stan subskrypcji Stripe do bazy (plan rozpoznany po cenie); drugi element wyniku
+    """Przepisuje stan subskrypcji Stripe do bazy (plan rozpoznany po kluczu ceny); drugi element wyniku
     mówi, czy stan zastosowano.
 
     ``zdarzenie_at`` — czas zdarzenia webhooka, z którego pochodzi stan; znacznik wiersza
@@ -894,15 +584,12 @@ async def zastosuj_subskrypcje(
     """
     klient_id = _identyfikator(dane.get("customer"))
     status = STATUSY_STRIPE.get(str(dane.get("status") or ""), STATUS_NIEPELNA)
-    rozpoznany = next(
-        (plan for cena in _ceny_subskrypcji(dane) if (plan := ustawienia.plan_dla_ceny(cena))), None
-    )
+    rozpoznany = await _plan_subskrypcji(database, ustawienia, dane)
     metadane = dane.get("metadata") or {}
     okres_od, okres_do = _okres_subskrypcji(dane)
     # W trybie rozliczeń „flexible” (od 2025-09-30.clover domyślnym) Stripe odradza
     # cancel_at_period_end na rzecz cancel_at z datą, więc rezygnację znaczy każde z nich.
     anuluj_na_koniec = bool(dane.get("cancel_at_period_end")) or bool(czas(dane.get("cancel_at")))
-    miejsca = _miejsca_subskrypcji(dane, ustawienia.ceny_miejsc())
 
     def przepisz(rekord: Subskrypcja) -> bool:
         if tylko_nowsze and _starsze_niz_zastosowane(rekord, zdarzenie_at):
@@ -916,11 +603,10 @@ async def zastosuj_subskrypcje(
         if rozpoznany:
             rekord.plan_kod, rekord.okres = rozpoznany
         else:
-            rekord.plan_kod = str(metadane.get("plan") or rekord.plan_kod or PLAN_DOMYSLNY)
+            rekord.plan_kod = obecny_kod(str(metadane.get("plan") or rekord.plan_kod)) or PLAN_DOMYSLNY
             rekord.okres = str(metadane.get("okres") or rekord.okres)
         rekord.okres_od, rekord.okres_do = okres_od, okres_do
         rekord.anuluj_na_koniec = anuluj_na_koniec
-        rekord.miejsca = miejsca
         if status == STATUS_ANULOWANA:
             rekord.plan_kod = PLAN_DOMYSLNY
             rekord.okres = ""
@@ -936,7 +622,7 @@ async def zapisz_subskrypcje(
     dane: dict[str, Any],
     zdarzenie_at: datetime | None = None,
 ) -> Subskrypcja:
-    """Przepisuje stan subskrypcji Stripe do bazy (plan rozpoznany po cenie) i zwraca rekord.
+    """Przepisuje stan subskrypcji Stripe do bazy (plan rozpoznany po kluczu ceny) i zwraca rekord.
 
     ``zdarzenie_at`` — czas, na który stan jest aktualny; starsze zdarzenie nie nadpisze potem
     tego stanu (webhook: ``zastosuj_subskrypcje`` z ``tylko_nowsze``). Sam zapis stanu nie zależy

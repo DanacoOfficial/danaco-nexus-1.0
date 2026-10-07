@@ -1,4 +1,4 @@
-"""Usługi Home dla serwerów aplikacji: klient OIDC witryny Nexusa, rozliczenie, kredyty, konta próbne."""
+"""Usługi Home dla serwerów aplikacji: klient OIDC witryny Nexusa, rozliczenie i kredyty."""
 
 from __future__ import annotations
 
@@ -13,11 +13,9 @@ from pydantic import ValidationError
 from sqlalchemy import select, text
 from test_oidc import (  # type: ignore[import-not-found]
     WYSTAWCA,
-    _grupa_z_czlonkiem,
     _konto,
     _pkce,
     _zaloguj,
-    _zapisz,
     settings,  # noqa: F401  (fixture)
 )
 
@@ -28,7 +26,6 @@ from nexus_home.db import Database
 from nexus_home.models.konta import PortalUser
 from nexus_home.platnosci import kredyty
 from nexus_home.platnosci.kredyty import RuchKredytow, SaldoKredytow
-from nexus_home.platnosci.model import Subskrypcja
 
 KLUCZ_NEXUS = "nxa_klucz-serwera-nexus"
 KLUCZ_MAIL = "nxa_klucz-serwera-poczty"
@@ -202,43 +199,53 @@ def test_rozliczenie_wymaga_klucza_i_konta(klient: TestClient, ustawienia: Setti
     assert odpowiedz.status_code == 409 and odpowiedz.json()["detail"] == "Konto jest zablokowane."
 
 
-def test_rozliczenie_planu_i_grupy(klient: TestClient, ustawienia: Settings) -> None:
-    konto = _id(ustawienia, _konto(ustawienia, plan="pro", status="aktywna"))
+@pytest.mark.parametrize(
+    ("plan", "status", "oczekiwany"),
+    [
+        ("professional", "aktywna", ("professional", ["agent"], 5, 8, 2_048)),
+        ("premium", "zalegla", ("premium", ["agent"], 1, 4, 1_024)),
+        ("standard", "aktywna", ("standard", [], 0, 0, 100)),
+        ("professional", "anulowana", ("free", [], 0, 0, 0)),
+        (None, "brak", ("free", [], 0, 0, 0)),
+    ],
+)
+def test_rozliczenie_planu(klient: TestClient, ustawienia: Settings, plan, status, oczekiwany) -> None:
+    konto = _id(ustawienia, _konto(ustawienia, plan=plan, status=status))
     odpowiedz = klient.get(f"/api/dostep/konta/{konto}/rozliczenie", headers=_klucz())
     assert odpowiedz.status_code == 200 and odpowiedz.headers["cache-control"] == "no-store"
     dane = odpowiedz.json()
-    assert (dane["plan"], dane["status"], dane["probny"], dane["konto_probne"]) == (
-        "pro",
-        "aktywna",
-        False,
-        False,
+    wynik = (
+        dane["plan"],
+        dane["uslugi"],
+        dane["krotnosc_agenta"],
+        dane["limity"]["zadania_rownolegle"],
+        dane["limity"]["przestrzen_mb"],
     )
+    assert wynik == oczekiwany
+    assert dane["status"] == status
     assert dane["konto_rozliczeniowe"] == str(konto) and dane["grupa"] is None
     assert dane["kredyty"] == {"saldo": 0, "przydzielone": 0, "zuzyte": 0}
-    assert dane["limity"]["zadania_rownolegle"] >= 1 and dane["limity"]["przestrzen_mb"] > 0
-    grupa, zalozyciel, czlonek = _grupa_z_czlonkiem(ustawienia, "aktywna")
-    czlonek_id, zalozyciel_id = _id(ustawienia, czlonek), _id(ustawienia, zalozyciel)
-    dane = klient.get(f"/api/dostep/konta/{czlonek_id}/rozliczenie", headers=_klucz()).json()
-    assert dane["plan"] == "zespol" and dane["konto_rozliczeniowe"] == str(zalozyciel_id)
-    assert dane["grupa"] == {"id": str(grupa.id), "rola": "czlonek"}
+    assert "probny" not in dane and "konto_probne" not in dane
 
 
-def test_przed_zleceniem_daje_przydzial_startowy_raz(klient: TestClient, ustawienia: Settings) -> None:
+def test_przed_zleceniem_bez_przydzialu_startowego(klient: TestClient, ustawienia: Settings) -> None:
+    """Kredyty przychodzą wyłącznie z planu albo przedłużenia — nowe konto nie dostaje startu."""
     konto = _id(ustawienia, _konto(ustawienia))
     adres = f"/api/dostep/konta/{konto}/kredyty/przed-zleceniem"
     pierwsze = klient.post(adres, headers=_klucz())
-    assert pierwsze.status_code == 200 and pierwsze.json()["wystarczy"] is True
-    saldo = pierwsze.json()["kredyty"]["saldo"]
-    assert saldo == aplikacje._kredyty_konta_probnego() == 300
-    obciazenie = {"klucz": "przebieg:1", "kredyty": saldo, "opis": "Praca agenta"}
-    assert (
-        klient.post(
-            f"/api/dostep/konta/{konto}/kredyty/obciazenia", json=obciazenie, headers=_klucz()
-        ).json()["kredyty"]["saldo"]
-        == 0
+    assert pierwsze.status_code == 200
+    assert pierwsze.json() == {"wystarczy": False, "kredyty": {"saldo": 0, "przydzielone": 0, "zuzyte": 0}}
+    _w_bazie(ustawienia, lambda baza: kredyty.przydziel(baza, konto, 4_000, "odnowienie", "Plan Premium"))
+    obciazenie = {"klucz": "przebieg:1", "kredyty": 3_999, "opis": "Praca agenta"}
+    klient.post(f"/api/dostep/konta/{konto}/kredyty/obciazenia", json=obciazenie, headers=_klucz())
+    assert klient.post(adres, headers=_klucz()).json() == {
+        "wystarczy": True,
+        "kredyty": {"saldo": 1, "przydzielone": 4_000, "zuzyte": 3_999},
+    }
+    klient.post(
+        f"/api/dostep/konta/{konto}/kredyty/obciazenia", json={**obciazenie, "klucz": "p2"}, headers=_klucz()
     )
-    drugie = klient.post(adres, headers=_klucz()).json()
-    assert drugie == {"wystarczy": False, "kredyty": {"saldo": 0, "przydzielone": 300, "zuzyte": 300}}
+    assert klient.post(adres, headers=_klucz()).json()["wystarczy"] is False
     assert (
         klient.post(f"/api/dostep/konta/{uuid.uuid4()}/kredyty/przed-zleceniem", headers=_klucz()).status_code
         == 404
@@ -290,18 +297,6 @@ def test_obciazenie_jednorazowe_po_kluczu_i_nie_ponizej_zera(
     }
 
 
-def test_obciazenie_czlonka_grupy_schodzi_z_zalozyciela(klient: TestClient, ustawienia: Settings) -> None:
-    _, zalozyciel, czlonek = _grupa_z_czlonkiem(ustawienia, "aktywna")
-    zalozyciel_id, czlonek_id = _id(ustawienia, zalozyciel), _id(ustawienia, czlonek)
-    _w_bazie(ustawienia, lambda baza: kredyty.przydziel(baza, zalozyciel_id, 50, "plan", "Plan"))
-    tresc = {"klucz": "k1", "kredyty": 20, "opis": "Praca agenta"}
-    dane = klient.post(
-        f"/api/dostep/konta/{czlonek_id}/kredyty/obciazenia", json=tresc, headers=_klucz()
-    ).json()
-    assert dane["konto_rozliczeniowe"] == str(zalozyciel_id) and dane["kredyty"]["saldo"] == 30
-    assert _w_bazie(ustawienia, lambda baza: kredyty.stan(baza, czlonek_id)).saldo == 0
-
-
 def test_obciazenie_konta_zablokowanego_i_nieznanego(klient: TestClient, ustawienia: Settings) -> None:
     zablokowane = _id(ustawienia, _konto(ustawienia, active=False))
     _w_bazie(ustawienia, lambda baza: kredyty.przydziel(baza, zablokowane, 10, "plan", "Plan"))
@@ -332,50 +327,11 @@ def test_obciazenie_walidacja(klient: TestClient, ustawienia: Settings, tresc: d
     assert klient.post(adres, json={"klucz": "k", "kredyty": 1, "opis": "x"}).status_code == 401
 
 
-def test_konto_probne_zakladane_i_usuwane(klient: TestClient, ustawienia: Settings) -> None:
-    assert klient.post("/api/dostep/konta-probne").status_code == 401
-    assert klient.post("/api/dostep/konta-probne", headers=_klucz(KLUCZ_MAIL)).status_code == 403
-    odpowiedz = klient.post("/api/dostep/konta-probne", headers=_klucz())
-    assert odpowiedz.status_code == 201
-    dane = odpowiedz.json()
-    assert dane["name"] == "Konto próbne"
-    konto = uuid.UUID(dane["sub"])
-    rozliczenie = klient.get(f"/api/dostep/konta/{konto}/rozliczenie", headers=_klucz()).json()
-    assert rozliczenie["konto_probne"] is True and rozliczenie["kredyty"]["saldo"] == 300
-    dostep_konta = klient.get(f"/api/dostep/konta/{konto}", headers=_klucz()).json()
-    assert dostep_konta["dostep"] is True and dostep_konta["email_verified"] is False
-    assert klient.delete(f"/api/dostep/konta-probne/{konto}", headers=_klucz(KLUCZ_MAIL)).status_code == 403
-    usuniete = klient.delete(f"/api/dostep/konta-probne/{konto}", headers=_klucz())
-    assert usuniete.status_code == 204 and usuniete.headers["cache-control"] == "no-store"
-
-    async def pozostale(baza: Database) -> tuple[object, object, object]:
-        async with baza.session() as session:
-            return (
-                await session.get(PortalUser, konto),
-                await session.get(SaldoKredytow, konto),
-                await session.scalar(select(Subskrypcja).where(Subskrypcja.uzytkownik == str(konto))),
-            )
-
-    assert _w_bazie(ustawienia, pozostale) == (None, None, None)
-    assert klient.delete(f"/api/dostep/konta-probne/{konto}", headers=_klucz()).status_code == 204
-
-
-def test_usuniecie_konta_probnego_odrzucone(klient: TestClient, ustawienia: Settings) -> None:
-    zwykle = _id(ustawienia, _konto(ustawienia))
-    odpowiedz = klient.delete(f"/api/dostep/konta-probne/{zwykle}", headers=_klucz())
-    assert odpowiedz.status_code == 409 and odpowiedz.json()["detail"] == "To nie jest konto próbne."
-    probne = uuid.UUID(klient.post("/api/dostep/konta-probne", headers=_klucz()).json()["sub"])
-    _zapisz(ustawienia, Subskrypcja(uzytkownik=str(probne), plan_kod="osobisty", status="aktywna"))
-    odpowiedz = klient.delete(f"/api/dostep/konta-probne/{probne}", headers=_klucz())
-    assert odpowiedz.status_code == 409 and "płatność" in odpowiedz.json()["detail"]
-    zplatnoscia = uuid.UUID(klient.post("/api/dostep/konta-probne", headers=_klucz()).json()["sub"])
-    _zapisz(
-        ustawienia,
-        Subskrypcja(
-            uzytkownik=str(zplatnoscia), plan_kod="osobisty", status="brak", stripe_customer_id="cus_1"
-        ),
-    )
-    assert klient.delete(f"/api/dostep/konta-probne/{zplatnoscia}", headers=_klucz()).status_code == 409
+def test_punktow_kont_probnych_nie_ma(klient: TestClient, ustawienia: Settings) -> None:
+    """Wejście do aplikacji wyłącznie z kontem Nexus Home (umowa planów z 07.10.2026)."""
+    assert klient.post("/api/dostep/konta-probne", headers=_klucz()).status_code in (404, 405)
+    konto = _id(ustawienia, _konto(ustawienia))
+    assert klient.delete(f"/api/dostep/konta-probne/{konto}", headers=_klucz()).status_code in (404, 405)
 
 
 async def test_kolumna_klucza_dopisana_do_istniejacej_tabeli(tmp_path: Path) -> None:
@@ -409,32 +365,6 @@ def test_klient_aplikacji_bez_adresu_nie_ma_adresow() -> None:
     desktop = KLIENCI["nexus-one-desktop"]
     powrot = f"{WYSTAWCA}/oauth/nexus-one/callback"
     assert adresy_klienta(desktop, WYSTAWCA, {}, {}) == AdresyKlienta((powrot,), (powrot,))
-
-
-@pytest.mark.parametrize(
-    ("plan", "domena"), [("probny", "example.com"), ("start", aplikacje.DOMENA_KONT_PROBNYCH)]
-)
-def test_usuniecie_wymaga_planu_i_adresu_konta_probnego(
-    klient: TestClient, ustawienia: Settings, plan: str, domena: str
-) -> None:
-    konto = PortalUser(email=f"probny-x@{domena}", password_hash="x", name="x", plan=plan)
-    _zapisz(ustawienia, konto)
-    assert klient.delete(f"/api/dostep/konta-probne/{konto.id}", headers=_klucz()).status_code == 409
-
-
-def test_usuniecie_konta_probnego_nie_rusza_cudzej_ksiegi(klient: TestClient, ustawienia: Settings) -> None:
-    inne = _id(ustawienia, _konto(ustawienia))
-    _w_bazie(ustawienia, lambda baza: kredyty.przydziel(baza, inne, 7, "plan", "Plan"))
-    probne = klient.post("/api/dostep/konta-probne", headers=_klucz()).json()["sub"]
-    assert klient.delete(f"/api/dostep/konta-probne/{probne}", headers=_klucz()).status_code == 204
-
-    async def ruchy_innego(baza: Database) -> int:
-        async with baza.session() as session:
-            return len(
-                (await session.scalars(select(RuchKredytow).where(RuchKredytow.owner_id == inne))).all()
-            )
-
-    assert _w_bazie(ustawienia, ruchy_innego) == 1
 
 
 async def test_obciazenie_bez_salda_i_klucz_uzyty_przy_innym_koncie(tmp_path: Path) -> None:

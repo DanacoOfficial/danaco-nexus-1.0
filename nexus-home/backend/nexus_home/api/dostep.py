@@ -1,7 +1,7 @@
 """Punkty dla aplikacji: ``/api/dostep/ja`` (token konta) i ``/api/dostep/konta/…`` (klucz aplikacji).
 
-Kluczem aplikacji serwer pyta o konto znane z ``sub``, rozlicza pracę (kredyty konta rozliczeniowego)
-i zakłada konta próbne. Odpowiedzi nie trafiają do pamięci pośredników (``Cache-Control: no-store``).
+Kluczem aplikacji serwer pyta o konto znane z ``sub`` i rozlicza pracę (kredyty konta). Odpowiedzi
+nie trafiają do pamięci pośredników (``Cache-Control: no-store``).
 """
 
 from __future__ import annotations
@@ -18,8 +18,6 @@ from nexus_home.oidc.tokeny import sprawdz_token_dostepu
 
 router = APIRouter(prefix="/api/dostep", tags=["dostep"])
 BEZ_PAMIECI = "no-store"
-#: Konta próbne „Wypróbuj” zakłada wyłącznie witryna Nexusa — tylko tam działa próba w przeglądarce.
-APLIKACJE_KONT_PROBNYCH = frozenset({"nexus"})
 
 
 def _nieprawidlowy_klucz() -> HTTPException:
@@ -74,7 +72,7 @@ async def dostep_konta(konto_id: str, request: Request, response: Response) -> d
 
 @router.get("/konta/{konto_id}/rozliczenie")
 async def rozliczenie(konto_id: str, request: Request, response: Response) -> dict[str, Any]:
-    """Plan, limity planu, grupa i saldo konta rozliczeniowego."""
+    """Plan, usługi, limity planu i saldo konta."""
     _aplikacja(request, response)
     try:
         return await aplikacje.rozliczenie(request.app.state.database, _konto(konto_id))
@@ -84,7 +82,7 @@ async def rozliczenie(konto_id: str, request: Request, response: Response) -> di
 
 @router.post("/konta/{konto_id}/kredyty/przed-zleceniem")
 async def przed_zleceniem(konto_id: str, request: Request, response: Response) -> dict[str, Any]:
-    """Czy saldo wystarcza na nowe zlecenie; pierwsze pytanie konta daje mu przydział startowy."""
+    """Czy saldo konta wystarcza na nowe zlecenie."""
     _aplikacja(request, response)
     try:
         return await aplikacje.przed_zleceniem(request.app.state.database, _konto(konto_id))
@@ -113,26 +111,3 @@ async def obciazenie(
         return await aplikacje.obciaz(request.app.state.database, aplikacja, _konto(konto_id), zgloszenie)
     except aplikacje.KontoNiedostepne as blad:
         raise _niedostepne(blad) from None
-
-
-def _tylko_witryna(aplikacja: str) -> None:
-    if aplikacja not in APLIKACJE_KONT_PROBNYCH:
-        raise HTTPException(status.HTTP_403_FORBIDDEN, "Ta aplikacja nie zakłada kont próbnych.")
-
-
-@router.post("/konta-probne", status_code=status.HTTP_201_CREATED)
-async def zaloz_konto_probne(request: Request, response: Response) -> dict[str, Any]:
-    """Konto próbne bez rejestracji; limit kont z jednego adresu prowadzi aplikacja."""
-    _tylko_witryna(_aplikacja(request, response))
-    return await aplikacje.zaloz_konto_probne(request.app.state.database)
-
-
-@router.delete("/konta-probne/{konto_id}", status_code=status.HTTP_204_NO_CONTENT)
-async def usun_konto_probne(konto_id: str, request: Request, response: Response) -> Response:
-    """Usuwa wygasłe konto próbne; nieznane konto to też 204 (ponowienie po zerwanym połączeniu)."""
-    _tylko_witryna(_aplikacja(request, response))
-    try:
-        await aplikacje.usun_konto_probne(request.app.state.database, _konto(konto_id))
-    except aplikacje.UsuniecieOdrzucone as blad:
-        raise HTTPException(status.HTTP_409_CONFLICT, str(blad)) from None
-    return Response(status_code=status.HTTP_204_NO_CONTENT, headers={"Cache-Control": BEZ_PAMIECI})

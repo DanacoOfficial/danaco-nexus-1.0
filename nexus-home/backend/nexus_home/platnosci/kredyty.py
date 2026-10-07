@@ -18,7 +18,7 @@ from dataclasses import dataclass
 from datetime import datetime
 from typing import Any
 
-from sqlalchemy import BigInteger, Index, Integer, String, Uuid, func, select, text
+from sqlalchemy import BigInteger, Index, Integer, String, Uuid, select, text
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -28,10 +28,6 @@ from nexus_home.db import Base, Database, JsonType, UtcDateTime, utcnow
 PROG_ZLECENIA = 1
 #: Udział zużycia, od którego dostęp „dobiega końca” (pasek w aplikacji, wiadomość e-mail).
 PROG_OSTRZEZENIA = 0.85
-
-#: Powody wpisów, które są przydziałem z planu albo startu. Tylko one odbierają kontu
-#: przydział startowy i zakres próbny — zakup (``zakup``) i praca (``przebieg``) nie.
-POWODY_PRZYDZIALU = ("start", "okres-probny", "plan", "odnowienie", "konto-testowe")
 
 
 class SaldoKredytow(Base):
@@ -315,103 +311,24 @@ async def przydziel_z_planu(
     owner: uuid.UUID,
     plan_kod: str,
     powod: str = "plan",
-    probny: bool = False,
     klucz_stripe: str | None = None,
 ) -> int:
-    """Dopisuje kredyty wynikające z planu (uruchomienie subskrypcji, odnowienie okresu).
+    """Dopisuje kredyty wynikające z planu (uruchomienie subskrypcji, odnowienie okresu)."""
+    from nexus_home.platnosci.plany import pozycja_katalogu
 
-    ``probny`` daje zakres okresu próbnego (``probny_kredyty``), który obiecuje cennik.
-    Plan bez okresu próbnego nie ma węższego zakresu i dostaje pełny przydział.
-    """
-    from nexus_home.platnosci.plany import PLAN_DOMYSLNY, pozycja_katalogu
-
-    pozycja = pozycja_katalogu(plan_kod) or pozycja_katalogu(PLAN_DOMYSLNY)
+    pozycja = pozycja_katalogu(plan_kod)
     if pozycja is None:
         return (await stan(database, owner)).saldo
-    if probny and pozycja.okres_probny_dni > 0 and pozycja.probny_kredyty > 0:
-        opis = f"Plan {pozycja.nazwa}, okres próbny"
-        return await przydziel(database, owner, pozycja.probny_kredyty, powod, opis, klucz_stripe)
     opis = f"Plan {pozycja.nazwa}"
+    if pozycja.kredyty_okresowo <= 0 and klucz_stripe:
+        # Wpis zerowy: faktura planu bez asystenta jest rozliczona, więc alarm przydziału jej nie zgłasza.
+        return await _zapisz(database, owner, 0, powod, opis, klucz_stripe=klucz_stripe)
     return await przydziel(database, owner, pozycja.kredyty_okresowo, powod, opis, klucz_stripe)
-
-
-async def pierwszy_przydzial(
-    database: Database,
-    owner: uuid.UUID,
-    plan_kod: str = "",
-    powod: str = "start",
-    probny: bool = True,
-    klucz_stripe: str | None = None,
-) -> int:
-    """Przydział startowy dla konta, które nigdy żadnego nie dostało.
-
-    Bez tego świeżo założone konto nie mogłoby
-    zlecić ani jednego zadania. Przydział jest jednorazowy: liczy się wcześniejszy przydział
-    (``POWODY_PRZYDZIALU``), a nie zerowe saldo po zużyciu. Zakup i wpis zerowy go nie blokują.
-
-    Start to zakres okresu próbnego, nie pełny plan: pełny przydział przychodzi z pierwszą
-    opłaconą fakturą. Tej samej funkcji używa faktura otwierająca okres próbny, więc konto,
-    które zleciło pracę przed jej nadejściem, nie dostaje zakresu próbnego drugi raz.
-    ``probny=False`` daje pełny plan.
-    """
-    from nexus_home.platnosci.plany import PLAN_DOMYSLNY
-
-    async with database.session() as session:
-        byly_przydzialy = await session.scalar(
-            select(func.count())
-            .select_from(RuchKredytow)
-            .where(
-                RuchKredytow.owner_id == owner,
-                RuchKredytow.powod.in_(POWODY_PRZYDZIALU),
-                RuchKredytow.zmiana > 0,
-            )
-        )
-    if byly_przydzialy:
-        return (await stan(database, owner)).saldo
-    return await przydziel_z_planu(
-        database, owner, plan_kod or PLAN_DOMYSLNY, powod, probny=probny, klucz_stripe=klucz_stripe
-    )
-
-
-async def mial_przydzial(database: Database, owner: uuid.UUID, powod: str) -> bool:
-    """Czy konto dostało już przydział z tym powodem (np. „okres-probny”)."""
-    async with database.session() as session:
-        liczba = await session.scalar(
-            select(func.count())
-            .select_from(RuchKredytow)
-            .where(RuchKredytow.owner_id == owner, RuchKredytow.powod == powod, RuchKredytow.zmiana > 0)
-        )
-    return bool(liczba)
-
-
-async def uzupelnij_do(
-    database: Database,
-    owner: uuid.UUID,
-    cel: int,
-    powod: str,
-    opis: str = "",
-    klucz_stripe: str | None = None,
-) -> int:
-    """Uzupełnia saldo do ``cel`` (saldo := max(saldo, cel)); zwraca saldo po zmianie.
-
-    Okres próbny z kartą ma dać zakres próbny także kontu, które zużyło już start — bez
-    dokładania go do resztki startu. ``klucz_stripe`` (faktura otwierająca okres próbny) czyni
-    uzupełnienie jednorazowym: ponowione zdarzenie nic nie dopisuje.
-    """
-    biezace = await stan(database, owner)
-    brakuje = cel - biezace.saldo
-    if brakuje <= 0:
-        return biezace.saldo
-    return await przydziel(database, owner, brakuje, powod, opis, klucz_stripe=klucz_stripe)
 
 
 async def sprawdz_przed_zleceniem(database: Database, owner: uuid.UUID) -> None:
     """Zatrzymuje zlecenie, gdy konto nie ma już kredytów."""
-    biezace = await stan(database, owner)
-    if biezace.saldo >= PROG_ZLECENIA:
-        return
-    # Konto bez historii dostaje przydział startowy zamiast odmowy.
-    saldo = await pierwszy_przydzial(database, owner)
+    saldo = (await stan(database, owner)).saldo
     if saldo < PROG_ZLECENIA:
         raise BrakKredytow(saldo)
 
