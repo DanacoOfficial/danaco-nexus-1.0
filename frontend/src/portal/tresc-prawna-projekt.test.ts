@@ -74,7 +74,7 @@ describe("projekt dokumentów 1.4 — S19", () => {
 
   it("regulamin mówi o zakresie pracy, a nie o kredytach", () => {
     expect(calosc(REGULAMIN_PROJEKT)).not.toMatch(/kredyt/i);
-    expect(sekcja(REGULAMIN_PROJEKT, "plany")).toContain("jedną z kwot podanych w Aplikacji (obecnie 20, 50, 100, 150 albo 200 zł)");
+    expect(sekcja(REGULAMIN_PROJEKT, "plany")).toContain("jedną z kwot podanych w Nexus Home (obecnie 20, 50, 100, 150 albo 200 zł)");
   });
 
   it("konto próbne: praca nie przechodzi, termin 2 dni, jedno znaczenie przydziału", () => {
