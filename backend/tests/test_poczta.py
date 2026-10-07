@@ -30,7 +30,6 @@ from nexus_home import cli
 from nexus_home.api.app import create_app
 from nexus_home.config import Settings
 from nexus_home.db import Database, utcnow
-from nexus_home.models.grupy import CzlonekGrupy, Grupa
 from nexus_home.models.konta import PortalUser
 from nexus_home.models.poczta import (
     STAN_BLAD,
@@ -581,7 +580,7 @@ def test_usuniecie_konta_wymaga_slowa_i_hasla_i_wysyla_wiadomosc(
     assert konto is None and sync is not None
 
 
-def test_usuniecie_wstrzymuje_odnawiany_plan_i_grupa_z_czlonkami(
+def test_usuniecie_wstrzymuje_odnawiany_plan(
     client: TestClient, settings: Settings
 ) -> None:
     zarejestruj(client)
@@ -604,7 +603,7 @@ def test_usuniecie_wstrzymuje_odnawiany_plan_i_grupa_z_czlonkami(
         dodaj(
             Subskrypcja(
                 uzytkownik=str(konto_id),
-                plan_kod="pro",
+                plan_kod="professional",
                 status=STATUS_AKTYWNA,
                 okres="miesiac",
                 stripe_customer_id="cus_test",
@@ -615,18 +614,11 @@ def test_usuniecie_wstrzymuje_odnawiany_plan_i_grupa_z_czlonkami(
     odpowiedz = client.request("DELETE", "/api/konto", json=usun, headers=HEADERS)
     assert odpowiedz.status_code == 409 and "odnawiany plan" in odpowiedz.json()["detail"]
 
-    _uruchom(anuluj_na_koniec())
-    grupa = Grupa(zalozyciel_id=konto_id, nazwa="Biuro")
-    _uruchom(dodaj(grupa))
-    _uruchom(
-        dodaj(
-            CzlonekGrupy(grupa_id=grupa.id, uzytkownik_id=konto_id, rola="zalozyciel"),
-            CzlonekGrupy(grupa_id=grupa.id, uzytkownik_id=uuid.uuid4()),
-        )
-    )
-    odpowiedz = client.request("DELETE", "/api/konto", json=usun, headers=HEADERS)
-    assert odpowiedz.status_code == 409 and "założycielem grupy" in odpowiedz.json()["detail"]
     assert client.get("/api/konto/ja").status_code == 200
+    # Złożona rezygnacja: plan się nie odnowi, więc konto można usunąć.
+    _uruchom(anuluj_na_koniec())
+    odpowiedz = client.request("DELETE", "/api/konto", json=usun, headers=HEADERS)
+    assert odpowiedz.status_code == 200, odpowiedz.text
 
 
 def test_proces_roboczy_wysyla_wiadomosc_zaraz_po_rejestracji(

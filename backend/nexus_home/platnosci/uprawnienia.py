@@ -1,41 +1,37 @@
-"""Limity planu konta rozstrzygane po stronie serwera Nexus Home.
+"""Plan konta, jego usługi i limity rozstrzygane po stronie serwera Nexus Home.
 
-Limity rozstrzyga aktywna subskrypcja konta, nigdy dane przysłane przez klienta. Członek
-opłaconej grupy bierze je z subskrypcji założyciela (``limity_uzytkownika``). Nexus Home
-egzekwuje przydział kredytów (``nexus_home/platnosci/kredyty.py``) i liczbę miejsc grupy;
-pozostałe limity egzekwują aplikacje, które dostają je w odpowiedzi
-``GET /api/konto/platnosci/subskrypcja``.
+Rozstrzyga subskrypcja konta, nigdy dane przysłane przez klienta. Konto bez opłaconego planu
+pracuje na planie bezpłatnym. Nexus Home egzekwuje przydział kredytów
+(``nexus_home/platnosci/kredyty.py``); pozostałe limity egzekwują aplikacje.
 """
 
 from __future__ import annotations
 
-import uuid
 from dataclasses import dataclass
 
+from sqlalchemy import select
+
 from nexus_home.db import Database
-from nexus_home.platnosci.grupy import subskrypcja_grupy
-from nexus_home.platnosci.model import STATUS_PROBNA, STATUSY_UPRAWNIAJACE, Subskrypcja
-from nexus_home.platnosci.plany import PLAN_DOMYSLNY, limity_pozycji, pozycja_katalogu
-from nexus_home.platnosci.uslugi import subskrypcja_uzytkownika
+from nexus_home.platnosci.model import STATUS_BRAK, STATUSY_UPRAWNIAJACE, Subskrypcja
+from nexus_home.platnosci.plany import PLAN_DOMYSLNY, pozycja_katalogu
 
 
 @dataclass(frozen=True)
 class Limity:
-    """Limity obowiązujące użytkownika wraz z planem, z którego wynikają."""
+    """Plan obowiązujący konto: kod, usługi, krotność pracy agenta i limity."""
 
     plan: str
     nazwa_planu: str
     status: str
+    uslugi: tuple[str, ...]
+    krotnosc_agenta: int
     zadania_rownolegle: int
     automatyzacje: int
     konta: int
-    # Przestrzeń konta w MB — wspólna dla plików, chmury i skrzynek pocztowych.
-    przestrzen_mb: int = 0
-    skrzynki: int = 0
-    wersjonowanie: bool = False
-    synchronizacja: bool = False
-    # Czy konto jest w okresie próbnym: zakres jest wtedy węższy niż w opłaconym planie.
-    probny: bool = False
+    przestrzen_mb: int
+    skrzynki: int
+    wersjonowanie: bool
+    synchronizacja: bool
 
     def mapa(self) -> dict[str, int]:
         """Limity jako słownik (odpowiedź API, interfejs)."""
@@ -59,56 +55,37 @@ def opis_przestrzeni(mb: int) -> str:
 
 
 def limity_planu(kod: str, status: str) -> Limity:
-    """Limity dla kodu planu; nieznany plan i brak opłaty dają plan domyślny.
-
-    Okres próbny (``status`` = ``probna``) nie jest osobnym planem: to ten sam plan
-    z węższym zakresem. Poczta i wersje plików są wtedy wyłączone, a przestrzeń
-    zmniejszona — darmowa skrzynka zakładana samoobsługowo jest dokładnie tym, co
-    spamerzy biorą masowo, a blokada domeny dotyka wszystkich użytkowników naraz.
-    """
-    uprawniony = status in STATUSY_UPRAWNIAJACE
-    pozycja = pozycja_katalogu(kod) if uprawniony else None
+    """Limity dla kodu planu; nieznany plan i brak opłaty dają plan bezpłatny."""
+    pozycja = pozycja_katalogu(kod) if status in STATUSY_UPRAWNIAJACE else None
     if pozycja is None:
         pozycja = pozycja_katalogu(PLAN_DOMYSLNY)
     assert pozycja is not None  # katalog zawsze zawiera plan domyślny
-    wartosci = limity_pozycji(pozycja)
-    # Konto bez opłaconego planu ma ten sam wąski zakres co okres próbny. Żaden plan nie
-    # jest już bezpłatny, więc rezygnacja albo brak zakupu nie może zostawiać pełnego
-    # miejsca ani skrzynki pocztowej.
-    probny = not uprawniony or (status == STATUS_PROBNA and pozycja.okres_probny_dni > 0)
+    wartosci = pozycja.limity
     return Limity(
         plan=pozycja.kod,
         nazwa_planu=pozycja.nazwa,
         status=status,
-        zadania_rownolegle=int(wartosci.get("zadania_rownolegle", 1)),
-        automatyzacje=0 if probny else int(wartosci.get("automatyzacje", 0)),
+        uslugi=pozycja.uslugi,
+        krotnosc_agenta=pozycja.krotnosc_agenta,
+        zadania_rownolegle=int(wartosci.get("zadania_rownolegle", 0)),
+        automatyzacje=int(wartosci.get("automatyzacje", 0)),
         konta=int(wartosci.get("konta", 1)),
-        przestrzen_mb=(pozycja.probny_przestrzen_mb if probny else pozycja.przestrzen_mb),
-        skrzynki=0 if probny else pozycja.skrzynki_poczty,
-        wersjonowanie=pozycja.wersjonowanie and not probny,
-        synchronizacja=pozycja.synchronizacja and not probny,
-        probny=probny,
+        przestrzen_mb=pozycja.przestrzen_mb,
+        skrzynki=int(wartosci.get("skrzynki", 0)),
+        wersjonowanie=bool(wartosci.get("wersjonowanie", 0)),
+        synchronizacja=bool(wartosci.get("synchronizacja", 0)),
     )
 
 
 def limity_subskrypcji(subskrypcja: Subskrypcja | None) -> Limity:
-    """Limity wynikające z rekordu subskrypcji (brak rekordu = plan domyślny)."""
+    """Limity wynikające z rekordu subskrypcji (brak rekordu = plan bezpłatny)."""
     if subskrypcja is None:
-        return limity_planu(PLAN_DOMYSLNY, "brak")
+        return limity_planu(PLAN_DOMYSLNY, STATUS_BRAK)
     return limity_planu(subskrypcja.plan_kod, subskrypcja.status)
 
 
 async def limity_uzytkownika(database: Database, uzytkownik: str) -> Limity:
-    """Limity konta o podanym identyfikatorze.
-
-    Członek opłaconej grupy ma limity planu Grupa z subskrypcji założyciela
-    (``grupy.subskrypcja_grupy``) — tak jak założyciel, choć sam planu nie kupował.
-    """
-    try:
-        konto: uuid.UUID | None = uuid.UUID(uzytkownik)
-    except ValueError:
-        konto = None
-    grupowa = await subskrypcja_grupy(database, konto) if konto is not None else None
-    if grupowa is not None:
-        return limity_subskrypcji(grupowa)
-    return limity_subskrypcji(await subskrypcja_uzytkownika(database, uzytkownik))
+    """Limity konta o podanym kluczu subskrypcji; sam odczyt, bez zakładania rekordu."""
+    async with database.session() as session:
+        rekord = await session.scalar(select(Subskrypcja).where(Subskrypcja.uzytkownik == uzytkownik))
+    return limity_subskrypcji(rekord)

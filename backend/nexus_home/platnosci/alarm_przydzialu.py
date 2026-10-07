@@ -6,10 +6,10 @@ Nexusa bez konta Nexus Home), klient zapłacił i nie ma dostępu, a nikt o tym 
 dzienniku zdarzeń (``platnosci_zdarzenia`` — ładunek Stripe) i księdze (``klucz_stripe`` = obiekt
 Stripe przydziału): płatność starsza niż ``PROG`` bez wpisu w księdze to przypadek alarmu.
 
-Nie liczy się faktura na 0 zł otwierająca okres próbny (nie ma pieniędzy; zakres próbny bywa
-słusznie pominięty przy wcześniejszym przydziale startowym) ani obce zdarzenia wspólnego konta
-Stripe. Sprawdzenie uruchamia ``nexus-home-cli platnosci kontrola``: przypadek alarmu albo zdarzenia
-dziennika wymagające uwagi kończą je kodem 1, który monitorowanie serwera zamienia na wiadomość.
+Nie liczy się faktura na 0 zł (pełny rabat — nie ma pieniędzy) ani obce zdarzenia wspólnego konta
+Stripe. Faktura planu bez asystenta ma w księdze wpis zerowy, więc też nie alarmuje. Sprawdzenie
+uruchamia ``nexus-home-cli platnosci kontrola``: przypadek alarmu albo zdarzenia dziennika wymagające
+uwagi kończą je kodem 1, który monitorowanie serwera zamienia na wiadomość.
 """
 
 from __future__ import annotations
@@ -47,9 +47,15 @@ def _czas(wartosc: Any) -> datetime | None:
     return datetime.fromtimestamp(int(wartosc), UTC)
 
 
+def _kwota_faktury(obiekt: dict[str, Any]) -> int:
+    """Kwota faktury w groszach — największa z zapłaconej, łącznej i należnej."""
+    pola = (obiekt.get(pole) for pole in ("amount_paid", "total", "amount_due"))
+    return max((int(wartosc) for wartosc in pola if isinstance(wartosc, int | float)), default=0)
+
+
 def _platnosc(typ: str, obiekt: dict[str, Any], otrzymane: datetime) -> tuple[str, datetime] | None:
     """Rodzaj płatności wymagającej przydziału i chwila zapłaty; ``None`` — zdarzenie bez pieniędzy."""
-    from nexus_home.platnosci.zdarzenia import _kwota_faktury, _subskrypcja_faktury
+    from nexus_home.platnosci.zdarzenia import _subskrypcja_faktury
 
     if typ == "invoice.paid":
         if str(obiekt.get("status") or "") != "paid" or not _subskrypcja_faktury(obiekt):

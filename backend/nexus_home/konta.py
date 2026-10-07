@@ -24,7 +24,6 @@ from nexus_home import sync_usuwanie
 from nexus_home.api import auth
 from nexus_home.config import Settings
 from nexus_home.db import utcnow
-from nexus_home.models.grupy import CzlonekGrupy, Grupa, ZaproszenieGrupy
 from nexus_home.models.konta import (
     PortalEmailConfirmation,
     PortalPasswordReset,
@@ -57,7 +56,7 @@ class BladKonta(ValueError):
 
 
 class UsuniecieWstrzymane(BladKonta):
-    """Konta nie można jeszcze usunąć: odnawiany plan albo grupa z członkami."""
+    """Konta nie można jeszcze usunąć: plan nadal się odnawia."""
 
 
 def sprawdz_adres_poczty(wartosc: str) -> str:
@@ -367,11 +366,11 @@ async def usun_konto(session: AsyncSession, user: PortalUser) -> None:
 
 
 async def usun_konto_klienta(session: AsyncSession, user: PortalUser) -> None:
-    """Usunięcie konta na prośbę klienta: najpierw rozliczenia i grupa, potem ``usun_konto``.
+    """Usunięcie konta na prośbę klienta: najpierw rozliczenia, potem ``usun_konto``.
 
-    Odnawiany plan (Stripe pobrałby kolejną opłatę za konto, którego nie ma) i grupa z innymi
-    członkami (ich praca schodzi z puli tego konta) wstrzymują usunięcie. Subskrypcja ze Stripe
-    zostaje w bazie dla zdarzeń rozliczeniowych i faktur; pozostałe dane rozliczeń konta znikają.
+    Odnawiany plan wstrzymuje usunięcie — Stripe pobrałby kolejną opłatę za konto, którego nie ma.
+    Subskrypcja ze Stripe zostaje w bazie dla zdarzeń rozliczeniowych i faktur; pozostałe dane
+    rozliczeń konta znikają.
     """
     owner = str(user.id)
     subskrypcja = await session.scalar(select(Subskrypcja).where(Subskrypcja.uzytkownik == owner))
@@ -384,21 +383,6 @@ async def usun_konto_klienta(session: AsyncSession, user: PortalUser) -> None:
         raise UsuniecieWstrzymane(
             "Konto ma odnawiany plan. Zrezygnuj z planu na stronie Plan i płatności, a potem usuń konto."
         )
-    grupa = await session.scalar(select(Grupa).where(Grupa.zalozyciel_id == user.id))
-    if grupa is not None:
-        inni = await session.scalar(
-            select(CzlonekGrupy.id).where(
-                CzlonekGrupy.grupa_id == grupa.id, CzlonekGrupy.uzytkownik_id != user.id
-            )
-        )
-        if inni is not None:
-            raise UsuniecieWstrzymane(
-                "Jesteś założycielem grupy z innymi członkami. Przekaż rolę założyciela albo rozwiąż grupę."
-            )
-        await session.execute(delete(ZaproszenieGrupy).where(ZaproszenieGrupy.grupa_id == grupa.id))
-        await session.execute(delete(CzlonekGrupy).where(CzlonekGrupy.grupa_id == grupa.id))
-        await session.delete(grupa)
-    await session.execute(delete(CzlonekGrupy).where(CzlonekGrupy.uzytkownik_id == user.id))
     if subskrypcja is not None and not (subskrypcja.stripe_customer_id or subskrypcja.stripe_subscription_id):
         await session.delete(subskrypcja)
     await session.execute(delete(RuchKredytow).where(RuchKredytow.owner_id == user.id))

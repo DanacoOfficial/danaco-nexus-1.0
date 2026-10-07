@@ -4,24 +4,22 @@ faktury, kupony rabatowe, kredyty i webhook Stripe.
 Punkty zmieniające stan działają pod ochroną sesji konta i nagłówka aplikacji (CSRF).
 Wyjątkiem jest ``POST /api/konto/platnosci/webhook`` – wywołuje go Stripe, więc nie ma
 tam sesji; jego jedynym uwierzytelnieniem jest podpis treści żądania, bez którego
-odpowiedź to 400. Publiczny jest wyłącznie ``GET /api/konto/platnosci/cennik``: katalog
-planów i kwoty, czyli treść przeznaczona do publikacji na stronie.
+odpowiedź to 400. Publiczny jest wyłącznie ``GET /api/konto/platnosci/cennik``: katalog planów
+i kwoty, czyli treść przeznaczona do publikacji na stronach platformy.
 """
 
 from __future__ import annotations
 
-import uuid
 from typing import Any
 
 from fastapi import APIRouter, Depends, Header, HTTPException, Request, status
 from pydantic import BaseModel, Field
-from sqlalchemy import func, select
 
 from nexus_home.db import Database
 from nexus_home.konta import wymagaj_konta
 from nexus_home.models.konta import PortalUser
-from nexus_home.platnosci import grupy, kredyty
-from nexus_home.platnosci.grupy import PlanGrupyCzlonka, konto_rozliczeniowe, plan_grupy_czlonka
+from nexus_home.oidc.klienci import APLIKACJE
+from nexus_home.platnosci import kredyty
 from nexus_home.platnosci.klient import BladStripe, KlientHttpStripe, KlientStripe
 from nexus_home.platnosci.konfiguracja import (
     OKRESY,
@@ -29,26 +27,29 @@ from nexus_home.platnosci.konfiguracja import (
     adresy_powrotu,
     ustawienia_platnosci,
 )
-from nexus_home.platnosci.model import STATUS_PROBNA, Faktura, Plan, Subskrypcja
-from nexus_home.platnosci.plany import KATALOG_WG_KODU, PlanKatalogu, do_kupienia
+from nexus_home.platnosci.model import Faktura, Subskrypcja
+from nexus_home.platnosci.plany import (
+    KATALOG,
+    KATALOG_WG_KODU,
+    STAWKA_VAT,
+    USLUGA_AGENT,
+    brutto,
+    do_kupienia,
+)
 from nexus_home.platnosci.podpis import BladPodpisu, odczytaj_zdarzenie
-from nexus_home.platnosci.stany import KOMUNIKAT_SPRZEDAZ_WYLACZONA, stan_czlonka_grupy, stan_sprzedazy
-from nexus_home.platnosci.uprawnienia import limity_planu, limity_uzytkownika, opis_przestrzeni
+from nexus_home.platnosci.stany import KOMUNIKAT_SPRZEDAZ_WYLACZONA, stan_sprzedazy
+from nexus_home.platnosci.uprawnienia import limity_uzytkownika
 from nexus_home.platnosci.uslugi import (
-    MIEJSC_MIN,
     faktura_do_zaplaty,
     faktury_uzytkownika,
     ma_platna_subskrypcje,
     odswiez_faktury,
     otworz_portal,
-    podglad_zmiany_planu,
-    probny_wykorzystany,
     rozpocznij_doladowanie,
     rozpocznij_rezygnacje,
     rozpocznij_zakup,
     sprawdz_kupon,
     subskrypcja_uzytkownika,
-    zmien_plan_z_grupa,
     zsynchronizuj_po_powrocie,
 )
 from nexus_home.platnosci.zdarzenia import przyjmij_zdarzenie
@@ -73,20 +74,6 @@ class KuponBody(BaseModel):
 
 class PowrotBody(BaseModel):
     sesja: str = Field(min_length=1, max_length=200)
-
-
-class ZmianaPlanuBody(BaseModel):
-    """Zmiana planu z Grupą: plan docelowy, okres i liczba osób (liczy się tylko dla Grupy)."""
-
-    plan: str = Field(min_length=1, max_length=30)
-    okres: str = Field("miesiac", max_length=10)
-    miejsca: int = Field(MIEJSC_MIN, ge=1, le=100)
-
-
-class PotwierdzenieZmianyBody(ZmianaPlanuBody):
-    """Potwierdzenie zmiany z chwilą rozliczenia z podglądu — faktura zgodzi się z podglądem."""
-
-    znacznik: int = Field(ge=0)
 
 
 def _klient(request: Request) -> KlientStripe:
@@ -114,7 +101,7 @@ async def _wywolaj(request: Request, operacja: Any) -> Any:
 
 
 def klucz_konta(konto: PortalUser) -> str:
-    """Klucz subskrypcji: identyfikator konta — ten sam, po którym rozdzielone są kredyty i grupy."""
+    """Klucz subskrypcji: identyfikator konta — ten sam, po którym rozdzielone są kredyty."""
     return str(konto.id)
 
 
@@ -128,52 +115,15 @@ def _adresy(request: Request) -> Any:
     return adresy_powrotu(ustawienia_platnosci(), request.app.state.settings.public_url)
 
 
-def _plan_grupy_json(plan: PlanGrupyCzlonka | None) -> dict[str, Any] | None:
-    """Plan Grupa członka: grupa, założyciel i koniec opłaconego okresu (``None`` poza nim).
-
-    Stanu płatności założyciela ani jego rezygnacji członek nie dostaje — to rozliczenie
-    założyciela; członkowi wystarczy wiedzieć, kto płaci i do kiedy plan jest opłacony.
-    """
-    if plan is None:
-        return None
-    pozycja = KATALOG_WG_KODU.get(plan.subskrypcja.plan_kod)
-    return {
-        "nazwa": plan.grupa,
-        "zalozyciel": plan.zalozyciel,
-        "zalozyciel_email": plan.zalozyciel_email,
-        "plan": plan.subskrypcja.plan_kod,
-        "nazwa_planu": pozycja.nazwa if pozycja else plan.subskrypcja.plan_kod,
-        "okres_do": plan.subskrypcja.okres_do.isoformat() if plan.subskrypcja.okres_do else None,
-    }
-
-
 async def _subskrypcja_json(
     database: Database, subskrypcja: Subskrypcja, ustawienia: UstawieniaPlatnosci
 ) -> dict[str, Any]:
-    """Subskrypcja, limity planu i stan sprzedaży wraz z komunikatem dla użytkownika.
-
-    Limity to te, które serwer naprawdę stosuje: członek opłaconej grupy dostaje limity
-    planu Grupa z subskrypcji założyciela, choć jego własny rekord to plan domyślny.
-    Dlatego członek dostaje też własny stan (``czlonek_grupy``) i opis planu grupy w polu
-    ``grupa``. Pozostałe pola opisują własną subskrypcję konta: od nich zależą rezygnacja,
-    portal rozliczeniowy i zaległa faktura, a członek może mieć też własny, opłacony plan.
-    """
+    """Subskrypcja, limity planu i stan sprzedaży wraz z komunikatem dla użytkownika."""
     limity = await limity_uzytkownika(database, subskrypcja.uzytkownik)
     pozycja = KATALOG_WG_KODU.get(subskrypcja.plan_kod)
     zalegla = await faktura_do_zaplaty(database, subskrypcja.uzytkownik)
-    grupowy = await plan_grupy_czlonka(database, subskrypcja.uzytkownik)
-    if grupowy is not None:
-        stan = stan_czlonka_grupy(
-            grupowy.subskrypcja,
-            grupowy.grupa,
-            grupowy.opis_zalozyciela,
-            opis_przestrzeni(limity.przestrzen_mb),
-        )
-    else:
-        stan = stan_sprzedazy(subskrypcja, ustawienia.skonfigurowane, zalegla)
     return {
-        "stan": stan.mapa(),
-        "grupa": _plan_grupy_json(grupowy),
+        "stan": stan_sprzedazy(subskrypcja, ustawienia.skonfigurowane, zalegla).mapa(),
         "faktura_do_zaplaty": _faktura_json(zalegla) if zalegla is not None else None,
         "plan": subskrypcja.plan_kod,
         "nazwa_planu": pozycja.nazwa if pozycja else subskrypcja.plan_kod,
@@ -184,11 +134,8 @@ async def _subskrypcja_json(
         "anuluj_na_koniec": subskrypcja.anuluj_na_koniec,
         "ma_konto_stripe": bool(subskrypcja.stripe_customer_id),
         "ma_platny_plan": ma_platna_subskrypcje(subskrypcja),
-        # Okres próbny już wykorzystany (NEXUS_HOME_PLATNOSCI_PROBNY_JEDEN_RAZ): ekran planów mówi
-        # o tym zamiast obiecywać dni bez opłaty. Tu tylko dane lokalne — Stripe pyta się przy zakupie.
-        "probny_wykorzystany": bool(
-            ustawienia.probny_jeden_raz and await probny_wykorzystany(database, subskrypcja)
-        ),
+        "uslugi": list(limity.uslugi),
+        "krotnosc_agenta": limity.krotnosc_agenta,
         "limity": limity.mapa(),
     }
 
@@ -207,118 +154,50 @@ def _faktura_json(faktura: Faktura) -> dict[str, Any]:
     }
 
 
-def _probny_json(pozycja: PlanKatalogu) -> dict[str, int]:
-    """Zakres okresu próbnego wzięty stamtąd, skąd bierze go egzekwowanie.
+def _cennik_json() -> dict[str, Any]:
+    """Cennik rozstrzygnięty przez serwer w kształcie z umowy planów (07.10.2026).
 
-    Cennik obiecuje pełny zakres planu, a przez pierwsze dni obowiązuje węższy
-    (`limity_planu` ze statusem próbnym). Gdyby cennik przepisywał te liczby z katalogu
-    po swojemu, rozjechałby się z limitami, które aplikacje dostają z subskrypcji.
-    """
-    if pozycja.okres_probny_dni <= 0:
-        return dict.fromkeys(
-            ("dni", "przestrzen_mb", "kredyty", "skrzynki", "wersjonowanie", "synchronizacja"), 0
-        )
-    limity = limity_planu(pozycja.kod, STATUS_PROBNA)
-    return {
-        "dni": pozycja.okres_probny_dni,
-        "przestrzen_mb": limity.przestrzen_mb,
-        "kredyty": pozycja.probny_kredyty,
-        "skrzynki": limity.skrzynki,
-        "wersjonowanie": int(limity.wersjonowanie),
-        "synchronizacja": int(limity.synchronizacja),
-    }
-
-
-async def _cennik_json(request: Request) -> dict[str, Any]:
-    """Cennik rozstrzygnięty przez serwer: plany, kwoty w groszach i możliwość zakupu.
-
-    Jedna definicja obsługuje ekran planów konta i publiczny cennik strony, więc obie
-    powierzchnie pokazują te same nazwy, zakresy i kwoty.
+    Jedna definicja obsługuje ekran planów konta i publiczny cennik stron, więc obie
+    powierzchnie pokazują te same nazwy, zakresy i kwoty. Kwoty ``cena_*_gr`` są netto.
     """
     ustawienia = ustawienia_platnosci()
-    database: Database = request.app.state.database
-    async with database.session() as session:
-        rekordy = (await session.scalars(select(Plan).where(Plan.aktywny.is_(True)))).all()
     lista = []
-    for rekord in sorted(rekordy, key=lambda pozycja: pozycja.kolejnosc):
-        pozycja = KATALOG_WG_KODU.get(rekord.kod)
-        if pozycja is None:
-            continue
+    for pozycja in sorted(KATALOG, key=lambda plan: plan.kolejnosc):
         lista.append(
             {
-                "kod": rekord.kod,
-                "nazwa": rekord.nazwa,
-                "opis": rekord.opis,
+                "kod": pozycja.kod,
+                "nazwa": pozycja.nazwa,
+                "opis": pozycja.opis,
                 "bezplatny": pozycja.bezplatny,
                 "znacznik": pozycja.znacznik,
                 "zawartosc": list(pozycja.zawartosc),
-                # Kredyty i dni próbne rozstrzygają decyzję o zakupie: kredyty mówią, ile
-                # pracy obejmuje plan, a okres próbny — od kiedy naliczamy opłatę.
+                "kolejnosc": pozycja.kolejnosc,
+                # Każda aplikacja w każdym planie, także bezpłatnym (umowa planów).
+                "aplikacje": list(APLIKACJE),
+                "uslugi": list(pozycja.uslugi),
+                "krotnosc_agenta": pozycja.krotnosc_agenta,
                 "kredyty_okresowo": pozycja.kredyty_okresowo,
-                "okres_probny_dni": pozycja.okres_probny_dni,
-                # Zakres planu rozstrzyga serwer: witryna i aplikacja mają pokazywać te
-                # liczby, a nie wpisywać własnych. Okres próbny to ten sam plan w węższym
-                # zakresie, więc jedzie w osobnym polu obok docelowego.
                 "przestrzen_mb": pozycja.przestrzen_mb,
-                "skrzynki_poczty": pozycja.skrzynki_poczty,
-                "wersjonowanie": pozycja.wersjonowanie,
-                "synchronizacja": pozycja.synchronizacja,
-                "probny": _probny_json(pozycja),
-                "limity": rekord.limity,
-                "cena_miesiac_gr": rekord.cena_miesiac_gr,
-                "cena_rok_gr": rekord.cena_rok_gr,
-                # Grupa: do opłaty za plan dochodzi cena za każde miejsce (co najmniej MIEJSC_MIN).
-                "oplata_za_miejsce": pozycja.oplata_za_miejsce,
-                "cena_miejsca_miesiac_gr": ustawienia.kwoty_groszy.get("miejsca:miesiac", 0)
-                if pozycja.oplata_za_miejsce
-                else 0,
-                "cena_miejsca_rok_gr": ustawienia.kwoty_groszy.get("miejsca:rok", 0)
-                if pozycja.oplata_za_miejsce
-                else 0,
-                "miejsca_min": MIEJSC_MIN if pozycja.oplata_za_miejsce else 1,
-                "do_kupienia": {
-                    okres: do_kupienia(
-                        pozycja,
-                        okres,
-                        ustawienia,
-                        rekord.cena_miesiac_gr if okres == "miesiac" else rekord.cena_rok_gr,
-                    )
-                    for okres in OKRESY
-                },
+                "limity": dict(pozycja.limity),
+                "cena_miesiac_gr": pozycja.cena_miesiac_gr,
+                "cena_rok_gr": pozycja.cena_rok_gr,
+                "cena_miesiac_brutto_gr": brutto(pozycja.cena_miesiac_gr),
+                "cena_rok_brutto_gr": brutto(pozycja.cena_rok_gr),
+                "stawka_vat": STAWKA_VAT,
+                "do_kupienia": {okres: do_kupienia(pozycja, okres, ustawienia) for okres in OKRESY},
             }
         )
     return {
         "waluta": ustawienia.waluta,
         "sprzedaz_aktywna": ustawienia.skonfigurowane,
         "plany": lista,
-        # Przedłużenie dostępu idzie wyłącznie kwotami z cennika — witryna podaje je stąd,
-        # zamiast wpisywać własne.
+        # Przedłużenie dostępu idzie wyłącznie kwotami z cennika — strony podają je stąd.
         "doladowania_gr": list(kredyty.KWOTY_DOLADOWANIA_GR),
     }
 
 
 #: Próg, od którego mówimy użytkownikowi, że dostęp się kończy (udział zużycia).
 PROG_OSTRZEZENIA = kredyty.PROG_OSTRZEZENIA
-
-
-async def _start_dostepny(database: Database, konto: uuid.UUID) -> bool:
-    """Czy konto nie dostało jeszcze żadnego przydziału — start przyjdzie z pierwszym zadaniem.
-
-    Przydział startowy dopisuje ``kredyty.sprawdz_przed_zleceniem`` dopiero przy pierwszym
-    zleceniu w aplikacji, więc świeże konto ma saldo 0. Bez tego rozróżnienia nowy użytkownik widział
-    „Dostęp w tym okresie się wyczerpał”, zanim zlecił cokolwiek.
-    """
-    async with database.session() as session:
-        przydzialy = await session.scalar(
-            select(func.count())
-            .select_from(kredyty.RuchKredytow)
-            .where(
-                kredyty.RuchKredytow.owner_id == konto,
-                kredyty.RuchKredytow.powod.in_(kredyty.POWODY_PRZYDZIALU),
-                kredyty.RuchKredytow.zmiana > 0,
-            )
-        )
-    return not przydzialy
 
 
 @router.get("/kredyty")
@@ -333,37 +212,28 @@ async def kredyty_konta(request: Request, konto: PortalUser = Depends(wymagaj_ko
     Historia zmian zostaje, ale bez wartości: mówi, co się działo, a nie ile czego ubyło.
     """
     database: Database = request.app.state.database
-    # W grupie pasek pokazuje wspólną pulę: to z niej schodzi praca każdego członka,
-    # więc pokazywanie mu własnego, nietykanego konta byłoby wprowadzaniem w błąd.
-    rozliczeniowe = await konto_rozliczeniowe(database, konto.id)
-    biezace = await kredyty.stan(database, rozliczeniowe)
+    biezace = await kredyty.stan(database, konto.id)
     udzial = kredyty.udzial_zuzycia(biezace)
-    wyczerpane = biezace.saldo < kredyty.PROG_ZLECENIA
-    # Konto bez żadnego przydziału dostanie start przy pierwszym zadaniu — nie jest „wyczerpane”.
-    start_dostepny = wyczerpane and await _start_dostepny(database, rozliczeniowe)
-    if start_dostepny:
-        udzial, wyczerpane = 0.0, False
+    # Konto, które nigdy nie dostało przydziału (plan bez asystenta), nie ma czego wyczerpać.
+    wyczerpane = biezace.przydzielone > 0 and biezace.saldo < kredyty.PROG_ZLECENIA
     stan = "wyczerpany" if wyczerpane else "konczy_sie" if udzial >= PROG_OSTRZEZENIA else "w_porzadku"
     historia = [
         {"powod": wpis["powod"], "opis": wpis["opis"], "kiedy": wpis["kiedy"]}
-        for wpis in await kredyty.historia(database, rozliczeniowe, 30)
+        for wpis in await kredyty.historia(database, konto.id, 30)
     ]
+    limity = await limity_uzytkownika(database, klucz_konta(konto))
     return {
         "zuzycie": round(udzial, 4),
         "stan": stan,
         "wyczerpane": wyczerpane,
-        # Świeże konto: dostęp startowy przyjdzie z pierwszym zadaniem (interfejs: „Zacznij od
-        # pierwszego zadania” zamiast paska).
-        "start_dostepny": start_dostepny,
         "historia": historia,
-        # Członek opłaconej grupy: pasek pokazuje wspólny zakres, a przedłuża go założyciel,
-        # więc interfejs nie proponuje członkowi ani przedłużenia, ani zmiany planu.
-        "grupa": _plan_grupy_json(await plan_grupy_czlonka(database, konto.id)),
         "doladowanie": {
             "minimum_gr": kredyty.MINIMUM_DOLADOWANIA_GR,
             "maksimum_gr": kredyty.MAKSIMUM_DOLADOWANIA_GR,
             "kwoty_szybkie_gr": list(kredyty.KWOTY_SZYBKIE_GR),
             "sprzedaz": ustawienia_platnosci().skonfigurowane,
+            # Przedłużenie dotyczy pracy asystenta — tylko w planach z asystentem Nexus.
+            "dostepne": USLUGA_AGENT in limity.uslugi,
         },
     }
 
@@ -397,21 +267,19 @@ async def checkout_doladowania(
 
 
 @router.get("/cennik")
-async def cennik(request: Request) -> dict[str, Any]:
-    """Publiczny cennik dla portalu i strony produktu (bez danych konta)."""
-    return await _cennik_json(request)
+async def cennik() -> dict[str, Any]:
+    """Publiczny cennik platformy dla stron i aplikacji (bez danych konta)."""
+    return _cennik_json()
 
 
 @router.get("/plany")
 async def plany(request: Request, konto: PortalUser = Depends(wymagaj_konta)) -> dict[str, Any]:
     """Cennik wraz z bieżącą subskrypcją konta i stanem sprzedaży."""
     database: Database = request.app.state.database
-    dane = await _cennik_json(request)
+    dane = _cennik_json()
     uzytkownik = klucz_konta(konto)
     subskrypcja = await subskrypcja_uzytkownika(database, uzytkownik)
     dane["subskrypcja"] = await _subskrypcja_json(database, subskrypcja, ustawienia_platnosci())
-    # Przejście na Grupę i z Grupy z podglądem kosztu (NEXUS_HOME_PLATNOSCI_ZMIANA_GRUPY).
-    dane["zmiana_grupy"] = ustawienia_platnosci().zmiana_grupy
     return dane
 
 
@@ -449,79 +317,6 @@ async def checkout(
         ),
     )
     return {"url": wynik.adres, "tryb": wynik.tryb, "plan": wynik.plan, "okres": wynik.okres}
-
-
-@router.post("/zmiana/podglad")
-async def podglad_zmiany(
-    payload: ZmianaPlanuBody, request: Request, konto: PortalUser = Depends(wymagaj_konta)
-) -> dict[str, Any]:
-    """Koszt przejścia na plan Grupa albo z niego — z podglądu najbliższej faktury Stripe."""
-    ustawienia = ustawienia_platnosci()
-    _wymagaj_sprzedazy(ustawienia)
-    database: Database = request.app.state.database
-    podglad = await _wywolaj(
-        request,
-        lambda klient: podglad_zmiany_planu(
-            database,
-            klient,
-            ustawienia,
-            klucz_konta(konto),
-            payload.plan.strip().lower(),
-            payload.okres.strip().lower(),
-            payload.miejsca,
-        ),
-    )
-    zmiana = podglad.zmiana
-    odlaczani = await grupy.czlonkowie_do_odlaczenia(database, konto.id) if zmiana.z_grupy else []
-    return {
-        "plan": zmiana.pozycja.kod,
-        "nazwa_planu": zmiana.pozycja.nazwa,
-        "okres": zmiana.okres,
-        "miejsca": zmiana.miejsca,
-        "znacznik": podglad.znacznik,
-        "kwota_zmiany_gr": podglad.kwota_zmiany_gr,
-        "kwota_odnowienia_gr": podglad.kwota_odnowienia_gr,
-        "kwota_faktury_gr": podglad.kwota_faktury_gr,
-        "waluta": podglad.waluta,
-        "data_rozliczenia": zmiana.okres_do.isoformat() if zmiana.okres_do else None,
-        # Przejście z Grupy rozwiązuje grupę: tylu członków wróci do własnych planów.
-        "odlaczeni_czlonkowie": len(odlaczani),
-    }
-
-
-@router.post("/zmiana")
-async def zmiana_planu(
-    payload: PotwierdzenieZmianyBody, request: Request, konto: PortalUser = Depends(wymagaj_konta)
-) -> dict[str, Any]:
-    """Zmienia plan na Grupę albo z Grupy z rozliczeniem z podglądu; przy wyjściu z Grupy
-    rozwiązuje grupę. Nowy stan planu przynosi webhook Stripe."""
-    ustawienia = ustawienia_platnosci()
-    _wymagaj_sprzedazy(ustawienia)
-    database: Database = request.app.state.database
-    zmiana = await _wywolaj(
-        request,
-        lambda klient: zmien_plan_z_grupa(
-            database,
-            klient,
-            ustawienia,
-            klucz_konta(konto),
-            payload.plan.strip().lower(),
-            payload.okres.strip().lower(),
-            payload.miejsca,
-            payload.znacznik,
-        ),
-    )
-    odlaczeni = 0
-    if zmiana.z_grupy and not zmiana.pozycja.oplata_za_miejsce:
-        rozwiazana = await grupy.rozwiaz_po_zmianie_planu(database, konto.id)
-        odlaczeni = len(rozwiazana.czlonkowie) if rozwiazana is not None else 0
-    return {
-        "plan": zmiana.pozycja.kod,
-        "nazwa_planu": zmiana.pozycja.nazwa,
-        "okres": zmiana.okres,
-        "miejsca": zmiana.miejsca,
-        "odlaczeni_czlonkowie": odlaczeni,
-    }
 
 
 @router.post("/portal")
