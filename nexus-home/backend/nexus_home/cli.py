@@ -1,7 +1,7 @@
-"""Polecenia administracyjne Nexus Home: ``schemat``, ``oidc-klucze`` i ``przenies-konta``.
+"""Polecenia Nexus Home: ``schemat``, ``oidc-klucze``, ``klucz-aplikacji`` i ``przenies-konta``.
 
-Wyjście podaje wyłącznie identyfikatory kluczy (``kid``) i liczby wierszy — nigdy treści kluczy
-ani danych kont.
+Wyjście podaje identyfikatory kluczy (``kid``) i liczby wierszy — nigdy treści kluczy OIDC
+ani danych kont. Wyjątek: ``klucz-aplikacji`` drukuje nowy klucz aplikacji jeden raz.
 """
 
 from __future__ import annotations
@@ -9,11 +9,14 @@ from __future__ import annotations
 import argparse
 import asyncio
 import os
+import secrets
 import sys
 from pathlib import Path
 
 from nexus_home.config import get_settings
 from nexus_home.db import Database
+from nexus_home.dostep import PREFIKS_KLUCZA, skrot_klucza
+from nexus_home.oidc.klienci import APLIKACJE
 from nexus_home.oidc.klucze import magazyn
 from nexus_home.przeniesienie_kont import BladPrzeniesienia, opis_wyniku, przenies_konta
 
@@ -36,6 +39,14 @@ def _klucze_oidc(dzialanie: str, zrodlo: Path | None) -> str:
     aktywny = klucze.aktywny().kid
     opublikowane = ", ".join(klucz.kid for klucz in klucze.opublikowane())
     return f"Katalog: {klucze.katalog}\nAktywny: {aktywny}\nW JWKS: {opublikowane}"
+
+
+def _klucz_aplikacji(aplikacja: str) -> str:
+    klucz = PREFIKS_KLUCZA + secrets.token_urlsafe(32)
+    return (
+        f"Klucz aplikacji (dla jej serwera, nie zostanie pokazany ponownie):\n{klucz}\n"
+        f'Wpis w NEXUS_HOME_KLUCZE_APLIKACJI:\n"{aplikacja}": "{skrot_klucza(klucz)}"'
+    )
 
 
 async def _schemat() -> str:
@@ -66,6 +77,11 @@ def main(argv: list[str] | None = None) -> int:
     )
     klucze.add_argument("dzialanie", choices=("pokaz", "rotuj", "sprzataj", "przenies"))
     klucze.add_argument("--z", dest="zrodlo", type=Path, help="Katalog kluczy Nexusa (dla przenies)")
+    klucz = polecenia.add_parser(
+        "klucz-aplikacji",
+        help="Wygeneruj klucz serwera aplikacji do pytania o dostęp kont; skrót idzie do konfiguracji",
+    )
+    klucz.add_argument("aplikacja", choices=APLIKACJE)
     konta = polecenia.add_parser(
         "przenies-konta", help=f"Przenieś konta z bazy Nexusa (adres w --z albo {ZMIENNA_ZRODLA})"
     )
@@ -75,6 +91,8 @@ def main(argv: list[str] | None = None) -> int:
 
     if argumenty.command == "schemat":
         print(asyncio.run(_schemat()))
+    elif argumenty.command == "klucz-aplikacji":
+        print(_klucz_aplikacji(argumenty.aplikacja))
     elif argumenty.command == "oidc-klucze":
         print(_klucze_oidc(argumenty.dzialanie, argumenty.zrodlo))
     else:
