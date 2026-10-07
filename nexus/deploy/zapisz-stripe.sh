@@ -26,7 +26,7 @@ set -euo pipefail
 umask 077
 
 USLUGA_UZYTKOWNIK="${NEXUS_USLUGA_UZYTKOWNIK:-danaco-nexus}"
-KONFIGURACJA=/danaco/nexus/aplikacja/produkcja/konfiguracja
+KONFIGURACJA=/danaco-projects/danaco-nexus-1.0/nexus/produkcja/konfiguracja
 KLUCZ_PLIK="${NEXUS_PLATNOSCI_STRIPE_KLUCZ_PLIK:-$KONFIGURACJA/stripe-klucz}"
 WEBHOOK_PLIK="${NEXUS_PLATNOSCI_WEBHOOK_SEKRET_PLIK:-$KONFIGURACJA/stripe-webhook}"
 ENV_PLIK="${NEXUS_ENV_PLIK:-$KONFIGURACJA/nexus.env}"
@@ -35,7 +35,7 @@ if [ "$(id -u)" -ne 0 ] && [ "$(id -un)" != "$USLUGA_UZYTKOWNIK" ]; then
   echo "Uruchom jako root (sudo $0) albo jako $USLUGA_UZYTKOWNIK — inne konto zostawiłoby pliki, których usługi nie przeczytają." >&2
   exit 1
 fi
-[ -f "$ENV_PLIK" ] || { echo "Nie ma pliku środowiska $ENV_PLIK — zakłada go administrator (deploy/serwer)." >&2; exit 1; }
+[ -f "$ENV_PLIK" ] || { echo "Nie ma pliku środowiska $ENV_PLIK — zakłada go administrator (platforma/kontrole repozytorium głównego)." >&2; exit 1; }
 
 # Wpisy trafiają do nexus.env w cudzysłowach, a deploy/nexus-cli.sh wczytuje plik poleceniem `.`:
 # w cudzysłowie powłoka nadal rozwija $, ` i \, a cudzysłów kończy wartość. Dozwolony jest tylko

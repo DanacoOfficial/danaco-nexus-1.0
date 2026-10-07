@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Token Qdranta przedsionka ograniczony do jego kolekcji (Z30): JWT HS256 podpisany kluczem API
 # produkcji, z dostępem „rw” wyłącznie do kolekcji przedsionka — na kolekcji produkcji Qdrant odpowiada
-# 403. Wymaga Qdranta z jwt_rbac (QDRANT_JWT_RBAC=true w deploy/serwer/wartosci-<serwer>.env).
+# 403. Wymaga Qdranta z jwt_rbac (QDRANT_JWT_RBAC=true w repozytorium/platforma/kontrole/wartosci-<serwer>.env).
 #
 #   sudo deploy/zapisz-token-qdrant-przedsionka.sh
 #
@@ -17,8 +17,8 @@ set -euo pipefail
 export PATH=/usr/sbin:/usr/bin:/sbin:/bin
 umask 077
 
-KONFIGURACJA="${NEXUS_KONFIGURACJA:-/danaco/nexus/aplikacja/produkcja/konfiguracja}"
-PRZEDSIONEK="${NEXUS_PRZEDSIONEK_KONFIGURACJA:-/danaco/nexus/aplikacja/przedsionek/konfiguracja}"
+KONFIGURACJA="${NEXUS_KONFIGURACJA:-/danaco-projects/danaco-nexus-1.0/nexus/produkcja/konfiguracja}"
+PRZEDSIONEK="${NEXUS_PRZEDSIONEK_KONFIGURACJA:-/danaco-projects/danaco-nexus-1.0/nexus/przedsionek/konfiguracja}"
 URL="${NEXUS_QDRANT_URL:-http://127.0.0.1:6335}"
 read -r -a KOLEKCJE <<<"${NEXUS_QDRANT_KOLEKCJE:-nexus_przedsionek nexus_przedsionek_demo}"
 WYMIAR="${NEXUS_QDRANT_WYMIAR:-384}"

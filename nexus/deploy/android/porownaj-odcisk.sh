@@ -11,7 +11,7 @@
 set -euo pipefail
 
 KATALOG_SKRYPTU="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-KLUCZE="${1:-${KLUCZE:-/danaco/nexus/aplikacja/produkcja/konfiguracja/android-keystore}}"
+KLUCZE="${1:-${KLUCZE:-/danaco-projects/danaco-nexus-1.0/nexus/produkcja/konfiguracja/android-keystore}}"
 ODCISK_PLIK="${NEXUS_ODCISK_PLIK:-$KATALOG_SKRYPTU/odcisk-certyfikatu.txt}"
 KEYTOOL="${KEYTOOL:-/danaco/programy/kod/java/jdk-21/bin/keytool}"
 ALIAS="${NEXUS_KLUCZ_ALIAS:-nexus}"

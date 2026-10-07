@@ -22,11 +22,17 @@
 # standardowe wyjście błędów. Na koniec MANIFEST.json: commit, wersja, opis, pliki (nazwa, rozmiar,
 # sha256) i pominięci klienci z powodem. Kod ≠ 0, gdy budowa klienta, który miał się zbudować, nie wyszła.
 
-# shellcheck source-path=SCRIPTDIR
 set -euo pipefail
 
-# shellcheck source=uklad.sh
-. "$(dirname "${BASH_SOURCE[0]}")/uklad.sh"
+KORZEN="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+# Katalog aplikacji (wersje, produkcja, przedsionek); haki wydań podają go z konfiguracji wydań.
+APLIKACJA="${NEXUS_APLIKACJA_DIR:-}"
+# Drzewo główne repozytorium: kopia do budowy (git worktree) dzieli z nim katalog .git.
+KORZEN_WSPOLNY="$KORZEN"
+if WSPOLNY_GIT="$(git -C "$KORZEN" rev-parse --path-format=absolute --git-common-dir 2>/dev/null)" \
+    && [ "$(git -C "$KORZEN" rev-parse --show-toplevel 2>/dev/null)" = "$(cd "$KORZEN" && pwd -P)" ]; then
+  case "$WSPOLNY_GIT" in */.git) KORZEN_WSPOLNY="$(dirname "$WSPOLNY_GIT")" ;; esac
+fi
 
 WYJSCIE="${1:?Podaj katalog wyjściowy}"
 mkdir -p "$WYJSCIE"
@@ -67,12 +73,12 @@ fi
 
 echo "--- Android ---" >&2
 # Klucz: wskazany (KLUCZE), a bez tego miejsce z buduj-apk.sh w układzie serwera (konfiguracja
-# produkcji). W układzie repozytorium (próby poza serwerem) bez KLUCZE — pominięty.
+# produkcji). Bez katalogu aplikacji (próby poza serwerem) i bez KLUCZE — pominięty.
 KLUCZE_JAWNIE=0
 if [ -n "${KLUCZE:-}" ]; then
   KLUCZE_ANDROID="$KLUCZE"
   KLUCZE_JAWNIE=1
-elif [ "$UKLAD" = aplikacja ]; then
+elif [ -n "$APLIKACJA" ]; then
   KLUCZE_ANDROID="$APLIKACJA/produkcja/konfiguracja/android-keystore"
 else
   KLUCZE_ANDROID=""

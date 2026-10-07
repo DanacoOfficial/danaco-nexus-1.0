@@ -8,7 +8,7 @@
 #           reverse_proxy 127.0.0.1:8930
 #       }
 #       handle {
-#           import /danaco/nexus/witryna/produkcja/biezaca/caddy/witryna.caddy /danaco/nexus/witryna/produkcja/biezaca/strona
+#           import /danaco-projects/danaco-nexus-1.0/nexus/witryna/produkcja/biezaca/caddy/witryna.caddy /danaco-projects/danaco-nexus-1.0/nexus/witryna/produkcja/biezaca/strona
 #       }
 #   }
 #

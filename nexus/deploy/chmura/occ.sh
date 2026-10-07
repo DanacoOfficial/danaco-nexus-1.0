@@ -5,7 +5,7 @@
 #   deploy/chmura/occ.sh files:scan --all              # po ręcznym dodaniu plików na dysku
 #
 # Konto i ścieżki to parametry instalacji; bez nich obowiązuje układ produkcji ns341156
-# (/danaco/nexus/aplikacja/produkcja):
+# (/danaco-projects/danaco-nexus-1.0/nexus/produkcja):
 #   NEXUS_CHMURA_KONTO    konto usługi [danaco-nexus],
 #   NEXUS_CHMURA_KATALOG  katalog Nextcloud z kodem w nextcloud/ [dane/nextcloud],
 #   NEXUS_CHMURA_PHP_INI  katalog ustawień PHP [konfiguracja/chmura/php],
@@ -14,7 +14,7 @@
 # być w środowisku usług API i procesu roboczego (produkcja.env).
 set -euo pipefail
 
-PRODUKCJA=/danaco/nexus/aplikacja/produkcja
+PRODUKCJA=/danaco-projects/danaco-nexus-1.0/nexus/produkcja
 KONTO="${NEXUS_CHMURA_KONTO:-danaco-nexus}"
 KATALOG="${NEXUS_CHMURA_KATALOG:-$PRODUKCJA/dane/nextcloud}"
 PHP_INI="${NEXUS_CHMURA_PHP_INI:-$PRODUKCJA/konfiguracja/chmura/php}"

@@ -499,7 +499,7 @@ skrypt respektuje też `NEXUS_SYNC_NEXUS_ONE_SEKRET_FILE`.
 
 ## 7. Baza `nexus_one_sync`
 
-W klastrze PostgreSQL Nexusa (port 5433, gniazdo `/danaco/nexus/aplikacja/produkcja/dane/run`, tylko gniazdo
+W klastrze PostgreSQL Nexusa (port 5433, gniazdo `/danaco-projects/danaco-nexus-1.0/nexus/produkcja/dane/run`, tylko gniazdo
 uniksowe): baza `nexus_one_sync` należąca do roli `nexus_one_sync` (LOGIN, bez uprawnień administracyjnych, hasło
 scram-sha-256). Pozostałe role klastra nie mają do niej dostępu, a rola `nexus_one_sync` — do innych baz.
 Dane połączenia dla zespołu Nexus One: `/etc/danaco/nexus-one/sync-db.env` (`root:root`, 0640;
@@ -514,8 +514,8 @@ procedura musi obejmować wszystkie bazy klastra (`pg_dumpall` albo pętla po `p
 
 ## 8. Caddy
 
-Plik `deploy/caddy/danaco-nexus.caddy` — od 1.10.2026 zgodny co do bajtu z `/etc/caddy/witryny/danaco-nexus.caddy`
-(procedura zmian: `deploy/caddy/README.md`):
+Plik `repozytorium/platforma/caddy/danaco-nexus.caddy` — od 1.10.2026 zgodny co do bajtu z `/etc/caddy/witryny/danaco-nexus.caddy`
+(procedura zmian: `repozytorium/platforma/caddy/README.md`):
 
 - domena główna: `/.well-known/openid-configuration`, `/.well-known/jwks.json` i `/oauth/*` kierowane do API
   (127.0.0.1:8930), `/oauth/*` z `X-Robots-Tag: noindex`;

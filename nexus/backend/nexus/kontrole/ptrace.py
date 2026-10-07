@@ -4,7 +4,8 @@ Zadania agenta, API i worker działają na jednym koncie usług. Przy ``kernel.y
 każdy proces tego konta może podpiąć się do innego (``ptrace``, ``/proc/<pid>/mem``) — także kod
 uruchomiony przez agenta do procesu CLI silnika, który trzyma w pamięci token konta. Wartość 1
 zostawia ``ptrace`` tylko rodzicowi wobec potomków. Ustawienie wdraża
-``deploy/serwer/sysctl-danaco-nexus.conf`` (``/etc/sysctl.d/90-danaco-nexus.conf``).
+``platforma/kontrole/sysctl-danaco-nexus.conf`` repozytorium głównego
+(``/etc/sysctl.d/90-danaco-nexus.conf``).
 """
 
 from __future__ import annotations
@@ -19,7 +20,7 @@ if TYPE_CHECKING:
 
 NAZWA = "ptrace"
 PLIK = Path("/proc/sys/kernel/yama/ptrace_scope")
-WDROZENIE = "deploy/serwer/sysctl-danaco-nexus.conf"
+WDROZENIE = "platforma/kontrole/sysctl-danaco-nexus.conf"
 
 
 @kontrola(LEKKA, kolejnosc=38)

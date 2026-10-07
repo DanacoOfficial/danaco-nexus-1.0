@@ -38,7 +38,7 @@ def test_wartosc_zgodna_z_decyzja(tmp_path: Path) -> None:
 def test_rozjazd_z_decyzja_ostrzega(tmp_path: Path) -> None:
     wartosci = _wartosci(tmp_path, "LIMIT_CZASU_ZADANIA_MIN=1440")
     wynik = limit_czasu.sprawdz(Settings(run_timeout_minutes=120), wartosci)
-    assert wynik.ok and wynik.ostrzezenie and "decyzja w deploy/serwer: 1440 min" in wynik.detail
+    assert wynik.ok and wynik.ostrzezenie and "decyzja w platforma/kontrole: 1440 min" in wynik.detail
 
 
 def test_plik_wartosci_ns341156_ma_miejsce_na_decyzje() -> None:

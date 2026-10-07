@@ -2,13 +2,13 @@
 # Instalacja i aktualizacja Danaco Nexus na serwerze ns341156 (bez Dockera).
 #
 # Układ serwera:
-#   /danaco/nexus/repozytorium           repozytorium (stąd uruchamia się instalację)
-#   /danaco/nexus/aplikacja/wersje/      niezmienne wersje z bramki (kod, interfejs, .venv)
-#   /danaco/nexus/aplikacja/produkcja/   biezaca → wersja produkcji, konfiguracja/ (zmienne
+#   /danaco-projects/danaco-nexus-1.0/nexus/kod           repozytorium (stąd uruchamia się instalację)
+#   /danaco-projects/danaco-nexus-1.0/nexus/wersje/      niezmienne wersje z bramki (kod, interfejs, .venv)
+#   /danaco-projects/danaco-nexus-1.0/nexus/produkcja/   biezaca → wersja produkcji, konfiguracja/ (zmienne
 #                                        środowiska, klucze, pliki usług pomocniczych), dane/
 #                                        (klaster PostgreSQL, Qdrant, Valkey, Nextcloud, profil
 #                                        Claude), logi/, uzytkownicy/
-#   /danaco/nexus/aplikacja/przedsionek/ wersja → wersja przedsionka, konfiguracja/, dane/
+#   /danaco-projects/danaco-nexus-1.0/nexus/przedsionek/ wersja → wersja przedsionka, konfiguracja/, dane/
 #   /danaco/uslugi/<usługa>              PostgreSQL, Valkey, Qdrant, FrankenPHP, LanguageTool —
 #                                        usługi samego Nexusa poza katalogiem programów agenta
 # Programy agenta (/danaco/programy: Tika, Tesseract, LibreOffice, FFmpeg, Real-ESRGAN, Node,
@@ -18,7 +18,7 @@
 # Skrypt jest idempotentny: ponowne uruchomienie aktualizuje zależności i konfigurację.
 #   - konto usług danaco-nexus; plików środowiska i kluczy w konfiguracja/ skrypt nie zakłada
 #     (robi to administrator według .env.example i deploy/wydania/*.env.example);
-#   - jednostki systemd renderowane z szablonów i wartości serwera (deploy/serwer/wartosci-<serwer>.env)
+#   - jednostki systemd renderowane z szablonów i wartości serwera (platforma/kontrole/wartosci-<serwer>.env)
 #     i kopiowane do /etc/systemd/system, a nie dowiązywane do repozytorium — przełączenie
 #     gałęzi nie zmienia jednostek produkcji;
 #   - diagnostyka rozstrzyga o wyniku; czerwone wolno tylko kontrolom z NEXUS_CZERWONE_Z_ZALOZENIA.
@@ -27,23 +27,30 @@
 #   NEXUS_DANE                   katalog danych usług
 #   NEXUS_WYDANIE_PRODUKCJI      dowiązanie do wydania, z którego działa produkcja
 #   NEXUS_PROGRAMY               programy serwera
-#   NEXUS_SERWER                 <serwer> pliku deploy/serwer/wartosci-<serwer>.env dla jednostek
+#   NEXUS_SERWER                 <serwer> pliku platforma/kontrole/wartosci-<serwer>.env dla jednostek
 #                                systemd [ns341156]; konto, dane i wydanie produkcji muszą się
 #                                z nim zgadzać
 #   NEXUS_PAMIEC                 pamięć podręczna pip/uv/npm i pobieranych archiwów
 #   NEXUS_CZERWONE_Z_ZALOZENIA   nazwy kontroli doctor po przecinku
 #   NEXUS_APLIKACJA_DIR          katalog aplikacji (domyślnie wydanie produkcji bez /produkcja/biezaca)
 #   NEXUS_PATH_USLUGI            PATH usług dla bramki pierwszego wydania
+#   NEXUS_REPOZYTORIUM_GLOWNE    repozytorium główne Nexus 1.0 (wydania/, platforma/)
+#                                [<katalog projektu>/repozytorium]
 #   NEXUS_CHMURA_TOKEN_FILE      hasło aplikacji chmury dla Nexusa
 #                                (bez tych dwóch: wartości z plików środowiska usług produkcji)
 set -euo pipefail
 
 PROJEKT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+# Repozytorium główne Nexus 1.0 obok katalogu aplikacji: wspólne skrypty wydań i platforma serwera
+# (szablony jednostek systemd, pliki wartości serwera, renderery, brama).
+REPOZYTORIUM_GLOWNE="${NEXUS_REPOZYTORIUM_GLOWNE:-$(cd "$PROJEKT/../.." && pwd)/repozytorium}"
+WYDANIA="$REPOZYTORIUM_GLOWNE/wydania"
+PLATFORMA="$REPOZYTORIUM_GLOWNE/platforma"
 USLUGA_UZYTKOWNIK="${NEXUS_KONTO:-danaco-nexus}"
-DANE="${NEXUS_DANE:-/danaco/nexus/aplikacja/produkcja/dane}"
-WYDANIE_PRODUKCJI="${NEXUS_WYDANIE_PRODUKCJI:-/danaco/nexus/aplikacja/produkcja/biezaca}"
+DANE="${NEXUS_DANE:-/danaco-projects/danaco-nexus-1.0/nexus/produkcja/dane}"
+WYDANIE_PRODUKCJI="${NEXUS_WYDANIE_PRODUKCJI:-/danaco-projects/danaco-nexus-1.0/nexus/produkcja/biezaca}"
 SERWER="${NEXUS_SERWER:-ns341156}"
-WARTOSCI_JEDNOSTEK="$PROJEKT/deploy/serwer/wartosci-$SERWER.env"
+WARTOSCI_JEDNOSTEK="$PLATFORMA/kontrole/wartosci-$SERWER.env"
 # Jednostki biorą konto i ścieżki z pliku wartości serwera, a nie z NEXUS_* — rozjazd
 # sprawdzamy od razu, zanim instalacja cokolwiek pobierze albo założy.
 zgodne_z_plikiem() { # plik NAZWA=wartość…
@@ -63,7 +70,7 @@ if [ ! -f "$WARTOSCI_JEDNOSTEK" ]; then
 fi
 zgodne_z_plikiem "$WARTOSCI_JEDNOSTEK" "NEXUS_UZYTKOWNIK=$USLUGA_UZYTKOWNIK" "PRODUKCJA_DANE=$DANE" \
     "PRODUKCJA_KOD=$WYDANIE_PRODUKCJI"
-# Pliki usług pomocniczych (pg_hba.conf, valkey.conf, Qdrant, chmura) renderuje deploy/serwer/renderuj.py
+# Pliki usług pomocniczych (pg_hba.conf, valkey.conf, Qdrant, chmura) renderuje platforma/kontrole/renderuj.py
 # z tego samego pliku wartości serwera.
 WARTOSCI_USLUG="$WARTOSCI_JEDNOSTEK"
 wartosc_serwera() { sed -n "s/^$1=//p" "$WARTOSCI_JEDNOSTEK"; }
@@ -78,7 +85,7 @@ for sciezka in "$KONFIGURACJA_USLUG" "$ENV_WSPOLNE" "$ENV_ETAPU"; do
         *) echo "${WARTOSCI_JEDNOSTEK##*/}: oczekiwano ścieżki bezwzględnej, a jest: $sciezka" >&2; exit 2 ;;
     esac
 done
-# Układ wydań (deploy/wydania/uklad.sh): produkcja stoi na <aplikacja>/produkcja/biezaca.
+# Układ wydań (repozytorium/wydania, konfiguracja nexus.conf): produkcja stoi na <aplikacja>/produkcja/biezaca.
 APLIKACJA="${NEXUS_APLIKACJA_DIR:-${WYDANIE_PRODUKCJI%/produkcja/biezaca}}"
 APLIKACJA="${APLIKACJA%/}"
 if [ "$APLIKACJA/produkcja/biezaca" != "$WYDANIE_PRODUKCJI" ]; then
@@ -136,7 +143,7 @@ jest_w_danych() { sudo -u "$USLUGA_UZYTKOWNIK" test -f "$1"; }
 # trafiają przez sudo install; na końcu --sprawdz porównuje je z szablonami co do bajtu.
 JEDNOSTKI_SYSTEMD=/etc/systemd/system
 zainstaluj_jednostki() {
-    local renderer="$PROJEKT/deploy/systemd/renderuj.py" katalog plik nazwa cel wynik
+    local renderer="$PLATFORMA/jednostki/renderuj.py" katalog plik nazwa cel wynik
     local -a jednostki
     if [ ! -f "$renderer" ]; then
         echo "Brak $renderer — instalacja nie ma z czego zbudować jednostek systemd." >&2
@@ -169,14 +176,14 @@ zainstaluj_jednostki() {
     fi
 }
 
-# Pliki usług pomocniczych z szablonów (deploy/serwer/renderuj.py, wartości
+# Pliki usług pomocniczych z szablonów (platforma/kontrole/renderuj.py, wartości
 # $WARTOSCI_USLUG) w $KONFIGURACJA_USLUG, skąd czytają je jednostki. Katalog należy do konta
 # usług i tylko ono w nim pisze, więc renderer działa jako to konto (zapis atomowy, prawa 640);
 # plik zgodny z szablonem zostaje nietknięty. Nazwy jednostek, których plik się zmienił,
 # trafiają do ZMIENIONE_USLUGI — działająca usługa sama go nie przeczyta.
 ZMIENIONE_USLUGI=()
 zainstaluj_konfiguracje_uslug() {
-    local renderer="$PROJEKT/deploy/serwer/renderuj.py" szablon wzgledny cel kod i jednostka
+    local renderer="$PLATFORMA/kontrole/renderuj.py" szablon wzgledny cel kod i jednostka
     local -a pary=(postgres/pg_hba.conf.szablon postgres/pg_hba.conf
         postgres/pg_ident.conf.szablon postgres/pg_ident.conf
         valkey/valkey.conf.szablon valkey/valkey.conf
@@ -212,7 +219,7 @@ zainstaluj_konfiguracje_uslug() {
 }
 
 # Sekrety, które Caddy czyta wprost: plik leży w /etc/danaco/caddy (root:caddy, 0640), bez dowiązań
-# w /etc/danaco (deploy/caddy/README.md, „Sekrety”). Zwykły plik z dawnego układu (/etc/danaco/<nazwa>)
+# w /etc/danaco (platforma/caddy/README.md, „Sekrety”). Zwykły plik z dawnego układu (/etc/danaco/<nazwa>)
 # trafia do katalogu Caddy; brak pliku nie jest tu błędem — zakłada go właściciel sekretu.
 ustaw_sekret_caddy() {
     local nazwa=$1 plik=/etc/danaco/caddy/$1 dawny=/etc/danaco/$1
@@ -396,8 +403,8 @@ sudo systemctl enable --now danaco-nexus-postgres.service danaco-nexus-valkey.se
 krok "Ustawienia jądra (/etc/sysctl.d)"
 # kernel.yama.ptrace_scope = 1 (Z76): procesy konta usług nie czytają nawzajem swojej pamięci.
 # Nazwa 90-… stawia plik po ustawieniach pakietów; kontrola doctor „ptrace” sprawdza wartość bieżącą.
-if ! cmp -s deploy/serwer/sysctl-danaco-nexus.conf /etc/sysctl.d/90-danaco-nexus.conf; then
-    sudo install -m 644 -o root -g root deploy/serwer/sysctl-danaco-nexus.conf /etc/sysctl.d/90-danaco-nexus.conf
+if ! cmp -s "$PLATFORMA/kontrole/sysctl-danaco-nexus.conf" /etc/sysctl.d/90-danaco-nexus.conf; then
+    sudo install -m 644 -o root -g root "$PLATFORMA/kontrole/sysctl-danaco-nexus.conf" /etc/sysctl.d/90-danaco-nexus.conf
     sudo sysctl --load=/etc/sysctl.d/90-danaco-nexus.conf
 fi
 
@@ -446,21 +453,21 @@ krok "Pierwsze wydanie"
 # z czego wstać. Na świeżej maszynie robi je bramka — ta sama, którą przechodzi każda
 # późniejsza zmiana; istniejącej instalacji ten krok nie rusza.
 if [ ! -e "$WYDANIE_PRODUKCJI" ]; then
-    # Układ wydań deploy/wydania/uklad.sh; bramka sprawdza programy narzędzi PATH-em usług,
-    # a ten leży w plikach środowiska produkcji, nie w repozytorium.
+    # Wspólne skrypty wydań (WYDANIA, konfiguracja nexus.conf z tym samym katalogiem aplikacji); bramka
+    # sprawdza programy narzędzi PATH-em usług, a ten leży w plikach środowiska produkcji, nie w repozytorium.
     PATH_USLUGI="${NEXUS_PATH_USLUGI:-$(zmienna_uslug PATH)}"
     if [ -z "$PATH_USLUGI" ]; then
         echo "Brak PATH w $ENV_WSPOLNE ani $ENV_ETAPU — dopisz go tam albo podaj NEXUS_PATH_USLUGI." >&2
         exit 1
     fi
-    ZNACZNIK="$(NEXUS_APLIKACJA_DIR="$APLIKACJA" NEXUS_PATH_USLUGI="$PATH_USLUGI" deploy/wydania/zbuduj.sh | tail -1)"
+    ZNACZNIK="$(NEXUS_PATH_USLUGI="$PATH_USLUGI" "$WYDANIA/zbuduj.sh" nexus | tail -1)"
     if [ -z "$ZNACZNIK" ] || [ ! -d "$APLIKACJA/wersje/$ZNACZNIK" ]; then
         echo "Bramka nie zbudowała wersji w $APLIKACJA/wersje (znacznik: ${ZNACZNIK:-pusty})." >&2
         exit 1
     fi
     # Katalog produkcja/ należy do root (w środku konfiguracja/ usług), więc dowiązania wydania
     # przestawia root — jako admin wypchnij.sh kończył się „Permission denied” (28.09).
-    sudo env NEXUS_APLIKACJA_DIR="$APLIKACJA" deploy/wydania/wypchnij.sh produkcja "$ZNACZNIK"
+    sudo "$WYDANIA/wypchnij.sh" nexus produkcja "$ZNACZNIK"
 fi
 
 krok "Aplikacja"

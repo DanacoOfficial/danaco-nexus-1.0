@@ -33,7 +33,7 @@ WYJSCIE="${WYJSCIE:-$PROJEKT/.tmp/android/out}"
 # Klucz podpisu musi przetrwać sprzątanie katalogu roboczego — jego utrata oznacza,
 # że kolejnej wersji nie da się zainstalować jako aktualizacji. Stąd konfiguracja produkcji,
 # a nie .tmp.
-KLUCZE="${KLUCZE:-/danaco/nexus/aplikacja/produkcja/konfiguracja/android-keystore}"
+KLUCZE="${KLUCZE:-/danaco-projects/danaco-nexus-1.0/nexus/produkcja/konfiguracja/android-keystore}"
 NODE_BIN="${NODE_BIN:-$PROGRAMY/kod/node/bin}"
 
 CMDLINE_TOOLS_ZIP="commandlinetools-linux-16111833_latest.zip"

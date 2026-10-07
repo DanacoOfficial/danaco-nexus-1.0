@@ -17,9 +17,9 @@ PostgreSQL (5433), poza tym rozdzielone: kod, dane, konfiguracja, baza, sekrety 
 | jednostki | `danaco-nexus-chmura.service`, `danaco-nexus-chmura-cron.timer` (5 min) | `danaco-nexus-chmura-przedsionek.service`, `danaco-nexus-chmura-cron-przedsionek.timer` (15 min) |
 | zakłada | `deploy/instalacja.sh` | `deploy/chmura/przedsionek.sh` |
 
-Ścieżki względne liczą się od `/danaco/nexus/aplikacja`. Obie instancje działają na koncie usług przedsionka
+Ścieżki względne liczą się od `/danaco-projects/danaco-nexus-1.0/nexus`. Obie instancje działają na koncie usług przedsionka
 i produkcji (`PRZEDSIONEK_UZYTKOWNIK`, dziś `danaco-nexus`); po oddzieleniu przedsionka
-(`deploy/serwer/ODDZIELENIE-PRZEDSIONKA.md`) chmura testowa przechodzi na jego konto razem z resztą.
+(`repozytorium/platforma/kontrole/ODDZIELENIE-PRZEDSIONKA.md`) chmura testowa przechodzi na jego konto razem z resztą.
 
 ## Pliki
 
@@ -33,7 +33,7 @@ i produkcji (`PRZEDSIONEK_UZYTKOWNIK`, dziś `danaco-nexus`); po oddzieleniu prz
 | `przedsionek.sh` | zakłada i utrzymuje chmurę testową przedsionka |
 | `sprawdz-sso-sekret.sh` | test: bez poprawnego sekretu `X-Nexus-User` nikogo nie loguje |
 
-Wartości produkcji (`CHMURA_DANE`, `CHMURA_PORT=8940`) leżą w `deploy/serwer/wartosci-ns341156.env` i dają pliki
+Wartości produkcji (`CHMURA_DANE`, `CHMURA_PORT=8940`) leżą w `repozytorium/platforma/kontrole/wartosci-ns341156.env` i dają pliki
 identyczne co do bajtu z dotychczasowymi. `przedsionek.sh` renderuje te same szablony z podmienionymi
 `CHMURA_DANE=$PRZEDSIONEK_DANE` i `CHMURA_PORT=$PRZEDSIONEK_CHMURA_PORT` (drugi plik `-w` renderera).
 
@@ -56,7 +56,7 @@ Rola i baza pochodzą wyłącznie z parametru: skrypt uruchomiony dla drugiej in
 ## Chmura przedsionka pod ścieżką
 
 Adres `https://test.danaco-nexus.pl/chmura/` nie wymaga zmian DNS ani certyfikatu. Caddy hosta (blok `test.`
-w `deploy/caddy/danaco-nexus.caddy`) zdejmuje prefiks `/chmura` i łączy się z FrankenPHP **z adresu
+w `repozytorium/platforma/caddy/danaco-nexus.caddy`) zdejmuje prefiks `/chmura` i łączy się z FrankenPHP **z adresu
 127.0.0.2** (`transport http { local_address 127.0.0.2 }`). Nextcloud dokleja `/chmura` do adresów
 (`overwritewebroot`) tylko połączeniom z tego adresu (`overwritecondaddr ^127\.0\.0\.2$`). Nexus przedsionka
 łączy się wprost z `127.0.0.1:8945` i dostaje odnośniki WebDAV bez prefiksu — inaczej
@@ -87,8 +87,8 @@ wypisuje) i restartuje przedsionek z workerem:
 |---|---|
 | `NEXUS_CHMURA_URL` | `http://127.0.0.1:8945` |
 | `NEXUS_CHMURA_PUBLIC_URL` | `https://test.danaco-nexus.pl/chmura` |
-| `NEXUS_CHMURA_TOKEN_FILE` | `/danaco/nexus/aplikacja/przedsionek/konfiguracja/chmura-token` |
-| `NEXUS_CHMURA_OCC` | `/danaco/nexus/aplikacja/przedsionek/wersja/deploy/chmura/occ.sh` |
+| `NEXUS_CHMURA_TOKEN_FILE` | `/danaco-projects/danaco-nexus-1.0/nexus/przedsionek/konfiguracja/chmura-token` |
+| `NEXUS_CHMURA_OCC` | `/danaco-projects/danaco-nexus-1.0/nexus/przedsionek/wersja/deploy/chmura/occ.sh` |
 | `NEXUS_CHMURA_KONTO`, `_KATALOG`, `_PHP_INI`, `_TMP` | konto, `przedsionek/dane/nextcloud`, `przedsionek/konfiguracja/chmura/php`, `przedsionek/dane/tmp` |
 
 `NEXUS_CHMURA_OCC` i cztery parametry `occ.sh` są obowiązkowe: bez nich Nexus przedsionka zakładałby konta
@@ -100,9 +100,9 @@ traktuje ich brak przy ustawionym `NEXUS_CHMURA_URL` jako błąd.
 ```bash
 deploy/chmura/przedsionek.sh --sprawdz     # stan (kod 1, gdy czegoś brakuje); nic nie zmienia
 deploy/chmura/przedsionek.sh               # zakłada brakujące, ustawia konfigurację; idempotentny
-NEXUS_CHMURA_KATALOG=/danaco/nexus/aplikacja/przedsionek/dane/nextcloud \
-NEXUS_CHMURA_PHP_INI=/danaco/nexus/aplikacja/przedsionek/konfiguracja/chmura/php \
-NEXUS_CHMURA_TMP=/danaco/nexus/aplikacja/przedsionek/dane/tmp deploy/chmura/occ.sh status
+NEXUS_CHMURA_KATALOG=/danaco-projects/danaco-nexus-1.0/nexus/przedsionek/dane/nextcloud \
+NEXUS_CHMURA_PHP_INI=/danaco-projects/danaco-nexus-1.0/nexus/przedsionek/konfiguracja/chmura/php \
+NEXUS_CHMURA_TMP=/danaco-projects/danaco-nexus-1.0/nexus/przedsionek/dane/tmp deploy/chmura/occ.sh status
 ```
 
 Wymaganie wstępne: wpis `local nextcloud_test nextcloud_test scram-sha-256` w `pg_hba.conf` klastra
@@ -117,7 +117,7 @@ Sprawdzenie:
   → 200, a konto `nexus-<id>` istnieje tylko w chmurze testowej (`occ.sh user:list` obu instancji);
 - `PROPFIND` wprost na `:8945` daje `href` bez `/chmura`, przez Caddy hosta — z `/chmura`;
 - `deploy/chmura/sprawdz-sso-sekret.sh --adres http://127.0.0.1:8945 --sciezka /index.php/apps/user_saml/saml/login
-  --konto nexus-<id> --z-sekretem /danaco/nexus/aplikacja/przedsionek/konfiguracja/chmura-sso-sekret`
+  --konto nexus-<id> --z-sekretem /danaco-projects/danaco-nexus-1.0/nexus/przedsionek/konfiguracja/chmura-sso-sekret`
   (jako konto usług) → `DOBRZE`;
 - rola `nextcloud_test` wchodzi tylko do bazy `nextcloud_test` (`no pg_hba.conf entry` dla `nextcloud`, `nexus`).
 

@@ -12,7 +12,7 @@
 # podaje się je przez env:  sudo -u <konto> env NEXUS_…=… deploy/zapisz-poczte.sh
 set -euo pipefail
 
-PRODUKCJA=/danaco/nexus/aplikacja/produkcja
+PRODUKCJA=/danaco-projects/danaco-nexus-1.0/nexus/produkcja
 USLUGA_UZYTKOWNIK="${NEXUS_USLUGA_UZYTKOWNIK:-danaco-nexus}"
 # Jak w aplikacji: bez NEXUS_POCZTA_CONFIG_FILE — poczta.json w katalogu danych.
 PLIK="${NEXUS_POCZTA_CONFIG_FILE:-poczta.json}"
