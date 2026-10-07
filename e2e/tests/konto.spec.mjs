@@ -1,4 +1,13 @@
-import { test, expect, HASLO, nowyAdres, zalozKontoPrzezApi, wyzwaniePkce, adresAuthorize } from "./pomoc.mjs";
+import {
+  test,
+  expect,
+  HASLO,
+  ADRES_APLIKACJI,
+  nowyAdres,
+  zalozKontoPrzezApi,
+  wyzwaniePkce,
+  adresAuthorize,
+} from "./pomoc.mjs";
 
 const wyloguj = (page) => page.getByRole("button", { name: "Wyloguj się" }).last().click();
 
@@ -30,6 +39,33 @@ test("rejestracja, panel, wylogowanie i ponowne logowanie", async ({ page }) => 
   await page.getByRole("button", { name: "Zaloguj się" }).click();
   await expect(page).toHaveURL(/\/konto$/);
   await expect(page.getByLabel("Imię i nazwisko")).toHaveValue("Anna Nowak");
+});
+
+async function zalozKontoFormularzem(page, email = nowyAdres()) {
+  await page.getByLabel("Imię i nazwisko").fill("Anna Nowak");
+  await page.getByLabel("Adres e-mail").fill(email);
+  await page.getByLabel("Hasło", { exact: true }).fill(HASLO);
+  await page.getByRole("checkbox", { name: /regulamin/ }).check();
+  await page.getByRole("button", { name: "Załóż konto" }).click();
+}
+
+test("założenie konta z adresem aplikacji wraca do aplikacji", async ({ page }) => {
+  const powrot = `${ADRES_APLIKACJI}/api/auth/home/zaloguj`;
+  await page.route(`${ADRES_APLIKACJI}/**`, (trasa) =>
+    trasa.fulfill({ status: 200, contentType: "text/html", body: "<!doctype html><title>Aplikacja</title>" }),
+  );
+  await page.goto(`/zaloguj?next=${encodeURIComponent(powrot)}`);
+  await page.getByRole("link", { name: "Załóż konto" }).last().click();
+  await expect(page).toHaveURL(`/zaloz-konto?next=${encodeURIComponent(powrot)}`);
+  await zalozKontoFormularzem(page);
+  await page.waitForURL(powrot);
+});
+
+test("założenie konta z adresem spoza listy dozwolonych zostaje w Home", async ({ page }) => {
+  await page.goto(`/zaloz-konto?next=${encodeURIComponent("https://obca-strona.example/przejecie")}`);
+  await zalozKontoFormularzem(page);
+  await expect(page).toHaveURL(/\/konto$/);
+  await expect(page.getByRole("heading", { name: "Twoje konto", level: 1 })).toBeVisible();
 });
 
 test("panel bez logowania kieruje na logowanie i wraca do konta [bez kontroli konsoli]", async ({ page }) => {
