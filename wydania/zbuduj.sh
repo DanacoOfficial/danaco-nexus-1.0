@@ -124,6 +124,9 @@ powiedz() {
 na_bledzie() {
   kod=$?
   [ "$BASHPID" = "$$" ] || return 0
+  # Jedno zgłoszenie na budowę: błąd zapisu w samej obsłudze (np. zamknięty potok `tee`) nie może
+  # jej wywołać ponownie — bez tego zgłoszenie powtarzało się w dzienniku bez końca.
+  trap - ERR
   printf 'przerwano na kroku: %s (kod %d)\n' "$KROK" "$kod" >&2
   printf 'dziennik wydania: %s\n' "$DZIENNIK" >&2
   # Końcówkę dziennika czytamy w całości przed wypisaniem: gdy wywołujący kieruje stderr do tego
