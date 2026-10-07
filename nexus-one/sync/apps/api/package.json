@@ -16,29 +16,19 @@
   },
   "dependencies": {
     "@bufbuild/protobuf": "^2.15.0",
-    "@fastify/cookie": "11.1.2",
-    "@fastify/multipart": "10.1.2",
     "@nestjs/common": "12.1.1",
     "@nestjs/core": "12.1.1",
     "@nestjs/platform-fastify": "12.1.1",
     "@nestjs/swagger": "12.0.2",
     "@nexus/service-kit": "workspace:*",
-    "@node-rs/argon2": "2.2.1",
-    "@node-saml/node-saml": "5.1.0",
-    "@simplewebauthn/server": "14.0.3",
     "drizzle-orm": "0.45.3",
     "fastify": "5.12.5",
     "ioredis": "6.0.0",
     "jose": "6.2.12",
-    "nodemailer": "10.0.12",
-    "openid-client": "6.8.8",
-    "otpauth": "9.5.2",
     "pino": "10.3.1",
     "postgres": "3.4.9",
-    "qrcode": "^1.5.4",
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.2",
-    "sharp": "0.35.5",
     "zod": "4.6.5"
   },
   "devDependencies": {
@@ -47,11 +37,9 @@
     "@swc-node/register": "^1.12.1",
     "@testcontainers/postgresql": "12.2.0",
     "@testcontainers/redis": "12.2.0",
-    "@types/nodemailer": "^8.0.2",
-    "@types/qrcode": "^1.5.6",
-    "@types/smtp-server": "^3.5.13",
+    "ajv": "8.20.0",
+    "ajv-formats": "3.0.1",
     "drizzle-kit": "0.31.11",
-    "smtp-server": "^3.19.15",
-    "xml-crypto": "^6.3.2"
+    "yaml": "^2.9.1"
   }
 }

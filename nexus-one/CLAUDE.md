@@ -1,7 +1,7 @@
 # Nexus One — zasady obszaru roboczego
 
-Obszar: `/danaco/nexus-one2`. Po wznowieniu pracy najpierw czytasz ten plik i `PROGRESS.md`.
-Zlecenie źródłowe: treść polecenia `/loop` (dostarczana przy każdym wznowieniu). Blokady zewnętrzne: `BLOCKERS.md`. Indeks decyzji: `DECISIONS.md`.
+Obszar: `/danaco-projects/danaco-nexus-1.0/nexus-one/kod`. Po wznowieniu pracy najpierw czytasz ten plik.
+Zlecenie źródłowe: treść polecenia `/loop` (dostarczana przy każdym wznowieniu). Indeks decyzji: `DECISIONS.md`.
 
 ## Składniki (katalogi jednego repozytorium)
 | Katalog | Zawartość | Budowa / testy |
