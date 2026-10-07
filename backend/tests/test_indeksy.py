@@ -97,10 +97,16 @@ def test_instrukcja_postgres_concurrently_bez_transakcji() -> None:
     assert indeksy.instrukcja(wszystkie["ix_device_tokens_token_hash"], postgresql.dialect()).startswith(
         "CREATE UNIQUE INDEX CONCURRENTLY IF NOT EXISTS ix_device_tokens_token_hash"
     )
-    # Częściowy indeks unikalny księgi kredytów (jeden przydział na obiekt Stripe).
-    assert indeksy.instrukcja(wszystkie["ix_platnosci_kredyty_ruchy_klucz_stripe"], postgresql.dialect()) == (
-        "CREATE UNIQUE INDEX CONCURRENTLY IF NOT EXISTS ix_platnosci_kredyty_ruchy_klucz_stripe "
-        "ON platnosci_kredyty_ruchy (klucz_stripe) WHERE klucz_stripe IS NOT NULL"
+    # Częściowy indeks unikalny: warunek WHERE przechodzi do instrukcji PostgreSQL.
+    from sqlalchemy import Column, Index, MetaData, String, Table
+
+    tabela = Table("ruchy", MetaData(), Column("klucz", String))
+    czesciowy = Index(
+        "ix_ruchy_klucz", tabela.c.klucz, unique=True, postgresql_where=tabela.c.klucz.isnot(None)
+    )
+    assert indeksy.instrukcja(czesciowy, postgresql.dialect()) == (
+        "CREATE UNIQUE INDEX CONCURRENTLY IF NOT EXISTS ix_ruchy_klucz "
+        "ON ruchy (klucz) WHERE klucz IS NOT NULL"
     )
 
 
