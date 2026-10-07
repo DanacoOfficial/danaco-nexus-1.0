@@ -44,6 +44,12 @@ ATRAPA_BRAMKA = """\
 echo "bramka $*" >> "$DZIENNIK_ATRAP"
 exit "${ATRAPA_BRAMKA_KOD:-0}"
 """
+# Testy E2E platformy wymagają żywego przedsionka: tu tylko zapis wywołania i wynik na żądanie.
+ATRAPA_E2E = """\
+echo "e2e $*" >> "$DZIENNIK_ATRAP"
+echo "WYNIK: atrapa E2E ${ATRAPA_E2E_KOD:-0}"
+exit "${ATRAPA_E2E_KOD:-0}"
+"""
 # Haki aplikacji próbnej: artefakt to pliki commita i plik od haka, kontrola etapu odmawia na
 # żądanie, test dymny pada na żądanie (ATRAPA_DYM_ZLY), krok po przełączeniu — dla wskazanej
 # wersji (ATRAPA_PO_PRZELACZENIU_ZLY).
@@ -112,6 +118,7 @@ class Proba:
             ("sudo", ATRAPA_SUDO),
             ("sendmail", ATRAPA_SENDMAIL),
             ("bramka", ATRAPA_BRAMKA),
+            ("e2e", ATRAPA_E2E),
         ):
             _atrapa(atrapy, nazwa, tresc)
         env = {k: v for k, v in os.environ.items() if not k.startswith(("WYDANIA_", "GIT_", "SUDO_"))}
@@ -121,6 +128,7 @@ class Proba:
             DZIENNIKI_WYDAN=str(self.dzienniki),
             WYDANIA_KONFIGURACJA=str(self.konfiguracja),
             DYM_LIMIT_S="1",
+            WYDANIA_E2E=str(atrapy / "e2e"),
             GIT_CONFIG_NOSYSTEM="1",
             GIT_CONFIG_GLOBAL=os.devnull,
             GIT_AUTHOR_NAME="Test",
@@ -481,9 +489,12 @@ def test_nieudany_dym_cofa_produkcje_i_powiadamia(proba: Proba) -> None:
     proba.uruchom("wypchnij.sh", "produkcja", WYDANIA_REPOZYTORIUM="0")
     proba.zatwierdz("wersja zepsuta\n")
     druga = proba.zbuduj()
-    # Przedsionek nie cofa się sam.
+    # Przedsionek nie cofa się sam, a po nieudanym teście dymnym testy E2E nie ruszają.
+    przebiegi_e2e = proba.atrapy().count("e2e przedsionek")
     wynik = proba.uruchom("wypchnij.sh", "przedsionek", kod=1, ATRAPA_DYM_ZLY="1")
     assert "test dymny przedsionka nie przeszedł" in wynik.stderr and _cel(proba.przedsionek) == druga
+    assert proba.atrapy().count("e2e przedsionek") == przebiegi_e2e
+    proba.uruchom("wypchnij.sh", "przedsionek")
     wynik = proba.uruchom("wypchnij.sh", "produkcja", kod=1, ATRAPA_DYM_ZLY="1", WYDANIA_REPOZYTORIUM="0")
     assert "automatyczne cofnięcie" in wynik.stderr and "Inna promocja" not in wynik.stderr
     assert _cel(proba.biezaca) == pierwsza
@@ -780,3 +791,52 @@ def test_migracja_ukladu_konflikt_nic_nie_zmienia(proba: Proba) -> None:
     wynik = proba.uruchom("migracja-ukladu.sh", "--wykonaj", kod=1, WYDANIA_KOSZ_RM="rm")
     assert "KONFLIKT" in wynik.stderr
     assert (poprzednie / "1").is_symlink() and _cel(proba.przywracanie / "1") == z[1]
+
+
+def test_e2e_przedsionka_jest_warunkiem_produkcji(proba: Proba) -> None:
+    pierwsza = proba.zbuduj()
+    wynik = proba.uruchom("wypchnij.sh", "przedsionek", kod=1, ATRAPA_E2E_KOD="1")
+    assert "testy E2E platformy na przedsionku nie przeszły (kod 1)" in wynik.stderr
+    assert "WYNIK: atrapa E2E 1" in wynik.stderr and "e2e przedsionek" in proba.atrapy()
+    # Wersja stoi w przedsionku (do obejrzenia), ale na produkcję nie idzie.
+    assert _cel(proba.przedsionek) == pierwsza
+    wynik = proba.uruchom("wypchnij.sh", "produkcja", kod=1, WYDANIA_REPOZYTORIUM="0")
+    assert f"wersja {pierwsza} nie ma zielonych testów E2E" in wynik.stderr and "żadna" in wynik.stderr
+    assert _cel(proba.biezaca) is None
+
+    wynik = proba.uruchom("wypchnij.sh", "przedsionek")
+    assert f"testy E2E platformy na przedsionku: zielone dla {pierwsza}" in wynik.stderr
+    wynik = proba.uruchom("wypchnij.sh", "produkcja", WYDANIA_REPOZYTORIUM="0")
+    assert f"wersja {pierwsza} przeszła je w przedsionku" in wynik.stderr
+    assert _cel(proba.biezaca) == pierwsza
+    dziennik = (proba.dzienniki / APLIKACJA / "przedsionek" / "promocje.log").read_text(encoding="utf-8")
+    assert "[przedsionek] e2e: WYNIK: atrapa E2E 0" in dziennik
+
+    # Nowa wersja z czerwonym E2E: produkcja odmawia mimo zielonej poprzedniej, tryb pilny przepuszcza.
+    proba.zatwierdz("druga\n")
+    druga = proba.zbuduj()
+    proba.uruchom("wypchnij.sh", "przedsionek", kod=1, ATRAPA_E2E_KOD="1")
+    wynik = proba.uruchom("wypchnij.sh", "produkcja", kod=1, WYDANIA_REPOZYTORIUM="0")
+    assert f"ostatnio zielona: {pierwsza}" in wynik.stderr and _cel(proba.biezaca) == pierwsza
+    wynik = proba.uruchom("wypchnij.sh", "produkcja", "--pilne", WYDANIA_REPOZYTORIUM="0")
+    assert f"PILNE: {druga} bez zielonych testów E2E" in wynik.stderr and _cel(proba.biezaca) == druga
+
+
+def test_e2e_sh_uruchamia_testy_platformy_jako_root(proba: Proba) -> None:
+    skrypt = SKRYPTY / "e2e.sh"
+    wynik = subprocess.run(["bash", str(skrypt), "gdzies"], capture_output=True, text=True, check=False)
+    assert wynik.returncode == 2 and "przedsionek albo produkcja" in wynik.stderr
+    wynik = subprocess.run(
+        ["bash", str(skrypt), "przedsionek"],
+        capture_output=True,
+        text=True,
+        env={**proba.env, "E2E_PYTHON": "python-testow", "E2E_PLIK_KONTA": "/x/konto.env"},
+        check=False,
+    )
+    assert wynik.returncode == 0, wynik.stderr
+    wywolanie = proba.atrapy()
+    if os.geteuid() != 0:
+        assert wywolanie.startswith("sudo -n env E2E_NODE=")
+    assert "PLAYWRIGHT_BROWSERS_PATH=/danaco/programy/web/playwright" in wywolanie
+    assert "E2E_PLIK_KONTA=/x/konto.env" in wywolanie
+    assert f"python-testow {SKRYPTY.parent / 'testy-e2e' / 'e2e_platformy.py'} przedsionek" in wywolanie

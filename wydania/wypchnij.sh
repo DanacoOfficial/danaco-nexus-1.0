@@ -11,8 +11,8 @@
 #
 # Warunki i kroki:
 #   - odmowa wersji z podglad=tak (zbuduj.sh --podglad) i wersji niezgodnej z MANIFEST.sha256;
-#   - na produkcję tylko commit z gałęzi źródłowej (GALAZ_ZRODLOWA) i bramka=pelna w WYDANIE-ZRODLO;
-#     oba warunki omija --pilne, zapisane w dzienniku;
+#   - na produkcję tylko commit z gałęzi źródłowej (GALAZ_ZRODLOWA), bramka=pelna w WYDANIE-ZRODLO
+#     i zielone testy E2E platformy tej wersji w przedsionku; te warunki omija --pilne, zapisane w dzienniku;
 #   - kontrole aplikacji (hak kontrole_etapu_aplikacji wersji) i, przy SPRAWDZ_PLATFORME=1,
 #     porównanie jednostek systemd i konfiguracji Caddy z repozytorium/platforma (ostrzeżenie);
 #   - przed przełączeniem produkcji hak przed_przelaczeniem_aplikacji (np. schemat bazy);
@@ -20,6 +20,8 @@
 #   - po przeładowaniu jednostek hak po_przelaczeniu_aplikacji wersji (np. przeładowanie bramy)
 #     i test dymny (dym.sh); na produkcji porażka któregokolwiek cofa wersję (cofnij.sh 1), wysyła
 #     powiadomienie i kończy się kodem 1;
+#   - w przedsionku po teście dymnym testy E2E platformy (e2e.sh przedsionek, inne polecenie: WYDANIA_E2E);
+#     zielone zapisują znacznik wersji w $DZIENNIKI/przedsionek/e2e-zielone, czerwone kończą się kodem 1;
 #   - po udanej produkcji: tag <PREFIKS_TAGU><znacznik> (domyślnie wydanie-<znacznik>) w repozytorium
 #     aplikacji (i push do jego zdalnego), potem w repozytorium głównym
 #     `git subtree pull --prefix=<aplikacja> <kod> <commit>` i push (SCAL_DO_REPOZYTORIUM=0
@@ -33,7 +35,7 @@ set -euo pipefail
 # shellcheck source=uklad.sh
 . "$(dirname "${BASH_SOURCE[0]}")/uklad.sh"
 case "${1:-}" in -h | --help)
-  sed -n '2,28p' "$0" | sed 's/^# \{0,1\}//'
+  sed -n '2,30p' "$0" | sed 's/^# \{0,1\}//'
   exit 0
   ;;
 esac
@@ -141,6 +143,40 @@ sprawdz_bramke() {
     return 0
   fi
   mow "ODMOWA: wersja $1 nie przeszła pełnej bramki (bramka=${bramka:-brak}) — zbuduj ją z pełną bramką (tryb pilny: --pilne)"
+  exit 1
+}
+
+# Testy E2E platformy na przedsionku: logowanie konta testowego Home do aplikacji (e2e.sh). Zielony
+# wynik zapisuje znacznik wersji — tylko ta wersja przechodzi potem na produkcję bez --pilne.
+PLIK_E2E_ZIELONE="$(dziennik_etapu przedsionek)/e2e-zielone"
+testy_e2e() {
+  local wynik kod=0
+  local -a polecenie=(bash "$SKRYPTY/e2e.sh")
+  if [ -n "${WYDANIA_E2E:-}" ]; then read -ra polecenie <<<"$WYDANIA_E2E"; fi
+  wynik="$("${polecenie[@]}" przedsionek 2>&1)" || kod=$?
+  printf '%s\n' "$wynik" >&2
+  printf '%s\n' "$wynik" | sed "s/^/$(date -Is) [przedsionek] e2e: /" >>"$DZIENNIK_PROMOCJI" 2>/dev/null || true
+  if [ "$kod" -ne 0 ]; then
+    mow "BŁĄD: testy E2E platformy na przedsionku nie przeszły (kod $kod) — $1 nie nadaje się do promocji"
+    return 1
+  fi
+  printf '%s\n' "$1" >"$PLIK_E2E_ZIELONE"
+  mow "testy E2E platformy na przedsionku: zielone dla $1"
+}
+
+# Na produkcję tylko wersja, dla której testy E2E w przedsionku były zielone (ostatni zielony przebieg).
+sprawdz_e2e() {
+  local zielona=""
+  if [ -f "$PLIK_E2E_ZIELONE" ]; then zielona="$(head -n 1 "$PLIK_E2E_ZIELONE")"; fi
+  if [ -n "$zielona" ] && [ "$zielona" = "$1" ]; then
+    mow "testy E2E: wersja $1 przeszła je w przedsionku"
+    return 0
+  fi
+  if [ "$PILNE" -eq 1 ]; then
+    mow "PILNE: $1 bez zielonych testów E2E w przedsionku — promocja w trybie pilnym, zlecił $(zlecil)"
+    return 0
+  fi
+  mow "ODMOWA: wersja $1 nie ma zielonych testów E2E w przedsionku (ostatnio zielona: ${zielona:-żadna}) — najpierw $SKRYPTY/wypchnij.sh $APLIKACJA przedsionek $1 (tryb pilny: --pilne)"
   exit 1
 }
 
@@ -322,7 +358,8 @@ case "$ETAP" in
       mow "BŁĄD: test dymny przedsionka nie przeszedł — $ZNACZNIK nie nadaje się do promocji"
       exit 1
     fi
-    mow "przedsionek: $ZNACZNIK${ADRES_PRZEDSIONKA:+ → $ADRES_PRZEDSIONKA} (po teście end-to-end: $SKRYPTY/wypchnij.sh $APLIKACJA produkcja)"
+    testy_e2e "$ZNACZNIK" || exit 1
+    mow "przedsionek: $ZNACZNIK${ADRES_PRZEDSIONKA:+ → $ADRES_PRZEDSIONKA} (testy E2E zielone, dalej: $SKRYPTY/wypchnij.sh $APLIKACJA produkcja)"
     ;;
   produkcja)
     zablokuj_etapy
@@ -346,6 +383,7 @@ case "$ETAP" in
     sprawdz_manifest "$ZNACZNIK"
     sprawdz_galaz_zrodlowa "$ZNACZNIK"
     sprawdz_bramke "$ZNACZNIK"
+    sprawdz_e2e "$ZNACZNIK"
     kontrole_etapu_aplikacji "$ZNACZNIK"
     porownaj_platforme
     przed_przelaczeniem_aplikacji "$ZNACZNIK"
