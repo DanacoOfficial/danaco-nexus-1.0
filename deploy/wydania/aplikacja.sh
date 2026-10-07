@@ -425,6 +425,30 @@ print(f'{len(dziedziny())} dziedzin, {liczba_programow()} programów, instrukcja
         JEZYK_POWOD="brak deploy/seo/languagetool_witryny.py"
         powiedz "--- język witryny: pominięte (brak deploy/seo/languagetool_witryny.py) ---"
       fi
+      # Strona produktu jest zaakceptowana przez właściciela (znacznik witryna-zaakceptowana-2026-10-01):
+      # zmiana jej wyglądu zatrzymuje bramkę, chyba że commit od wydania produkcyjnego niesie wiersz
+      # „Zgoda-wlasciciela: strona-produktu” (wtedy porównanie jest tylko informacją, a nowy wzorzec
+      # zapisuje `node frontend/scripts/wzorzec-strony.mjs zrob` po odbiorze właściciela).
+      if [ ! -f frontend/scripts/wzorzec-strony.mjs ] || [ ! -d deploy/strona-wzorzec ]; then
+        powiedz "--- wygląd strony produktu: pominięte (brak frontend/scripts/wzorzec-strony.mjs albo deploy/strona-wzorzec) ---"
+      else
+        powiedz "--- wygląd strony produktu (wzorzec) ---"
+        ZGODA_STRONY=""
+        if [ -n "${BAZA_ZMIAN:-}" ] && git cat-file -e "$BAZA_ZMIAN^{commit}" 2>/dev/null &&
+          git log --format=%B "$BAZA_ZMIAN..HEAD" | grep -q '^Zgoda-wlasciciela: strona-produktu$'; then
+          ZGODA_STRONY=1
+        fi
+        if (cd frontend && NODE_PATH="${NODE_PATH:-/danaco/programy/kod/node/lib/node_modules}" \
+          PLAYWRIGHT_BROWSERS_PATH="${PLAYWRIGHT_BROWSERS_PATH_WZORCA:-/danaco/programy/web/playwright}" \
+          node scripts/wzorzec-strony.mjs porownaj --dist dist) 2>&1 | tee -a "$DZIENNIK" >&2; then
+          powiedz "wygląd strony produktu zgodny ze wzorcem"
+        elif [ -n "$ZGODA_STRONY" ]; then
+          powiedz "UWAGA: wygląd strony produktu różni się od wzorca — zmiana ma zgodę właściciela (Zgoda-wlasciciela: strona-produktu)"
+        else
+          powiedz "PRZERWANE: wygląd strony produktu różni się od zaakceptowanego wzorca (deploy/strona-wzorzec); zmiana wymaga zgody właściciela"
+          exit 1
+        fi
+      fi
     else
       JEZYK_POWOD="budowa z --bez-bramki"
     fi
