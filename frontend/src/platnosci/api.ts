@@ -1,5 +1,5 @@
-// Klient API sprzedaży: cennik, zakup planu, portal rozliczeniowy, faktury i kupony.
-// Klient nigdy nie przekazuje kwoty – wyłącznie kod planu i okres rozliczeniowy.
+// Plan i dostęp konta (fasady Nexusa nad Nexus Home) oraz publiczny cennik dla strony produktu.
+// Zakup, zmiana planu, faktury i grupy są w panelu konta Nexus Home.
 
 import { apiRequest } from "../api";
 
@@ -59,50 +59,7 @@ export interface PlanInfo {
   do_kupienia: Record<Okres, boolean>;
 }
 
-export type TonStanu = "informacja" | "sukces" | "uwaga" | "blad";
-export type DzialanieStanu = "brak" | "wybierz_plan" | "portal" | "zaplac_fakture";
-
-/** Stan sprzedaży rozstrzygnięty przez serwer: co się dzieje i co zrobić dalej. */
-export interface StanSprzedazy {
-  kod: string;
-  tytul: string;
-  komunikat: string;
-  dzialanie: DzialanieStanu;
-  etykieta_dzialania: string;
-  ton: TonStanu;
-}
-
-/** Plan Grupa, na którym pracuje członek opłaconej grupy — opłaca go założyciel. */
-export interface PlanGrupyInfo {
-  /** Nazwa grupy (bywa pusta). */
-  nazwa: string;
-  zalozyciel: string;
-  zalozyciel_email: string;
-  plan: string;
-  nazwa_planu: string;
-  okres_do: string | null;
-}
-
-export interface SubskrypcjaInfo {
-  stan: StanSprzedazy;
-  /** Członek opłaconej grupy: plan, na którym pracuje; pozostałe pola opisują jego własną subskrypcję. */
-  grupa?: PlanGrupyInfo | null;
-  faktura_do_zaplaty: FakturaInfo | null;
-  ma_platny_plan: boolean;
-  /** Konto miało już subskrypcję — okres próbny się nie powtórzy (przy włączonej zasadzie jednej próby). */
-  probny_wykorzystany?: boolean;
-  plan: string;
-  nazwa_planu: string;
-  status: string;
-  okres: string;
-  okres_od: string | null;
-  okres_do: string | null;
-  anuluj_na_koniec: boolean;
-  ma_konto_stripe: boolean;
-  limity: LimityPlanu;
-}
-
-/** Cennik publiczny: te same plany co w module, bez danych konta. */
+/** Cennik publiczny Nexus Home: plany i kwoty bez danych konta. */
 export interface CennikPubliczny {
   waluta: string;
   sprzedaz_aktywna: boolean;
@@ -111,218 +68,36 @@ export interface CennikPubliczny {
   doladowania_gr?: number[];
 }
 
-export interface CennikInfo extends CennikPubliczny {
-  subskrypcja: SubskrypcjaInfo;
-  /** Przejście na plan Grupa i z niego w aplikacji, z podglądem kosztu (przełącznik serwera). */
-  zmiana_grupy?: boolean;
-  /** Pola przed kasą (przełącznik akceptacji regulaminu); brak pola — starszy serwer, bez pól. */
-  zgody_kasy?: ZgodyKasy;
-}
-
-/** Pola przed kasą: wymóg, wersja regulaminu i brzmienie obu pól — serwer zapisuje dokładnie ten tekst. */
-export interface ZgodyKasy {
-  wymagana: boolean;
-  wersja: string;
-  data: string;
-  /** Akceptacja regulaminu z numerem i datą wersji. */
-  regulamin: string;
-  /** Żądanie rozpoczęcia usługi przed upływem terminu odstąpienia. */
-  wykonanie: string;
-}
-
-/** Zaznaczone pola przed kasą, wysyłane razem z zakupem. */
-export interface ZgodyZakupu {
-  akceptacja_regulaminu: boolean;
-  natychmiastowe_wykonanie: boolean;
-}
-
-/** Koszt zmiany planu z Grupą według podglądu faktury Stripe (kwoty w groszach). */
-export interface PodgladZmiany {
+/** Stan planu według Nexus Home (`GET /api/platnosci/subskrypcja`): plan i limity, które Nexus stosuje. */
+export interface SubskrypcjaInfo {
   plan: string;
   nazwa_planu: string;
-  okres: Okres;
-  miejsca: number;
-  /** Chwila rozliczenia z podglądu — wraca przy potwierdzeniu, więc faktura zgadza się z podglądem. */
-  znacznik: number;
-  /** Rozliczenie pozostałych dni okresu: dodatnie — dopłata, ujemne — zwrot na poczet faktury. */
-  kwota_zmiany_gr: number;
-  /** Opłata za kolejny okres w nowym planie. */
-  kwota_odnowienia_gr: number;
-  kwota_faktury_gr: number;
-  waluta: string;
-  /** Kiedy Stripe wystawi fakturę z rozliczeniem zmiany (koniec bieżącego okresu). */
-  data_rozliczenia: string | null;
-  /** Przejście z Grupy rozwiązuje grupę: tylu członków wróci do własnych planów. */
-  odlaczeni_czlonkowie: number;
-}
-
-export interface WynikZmiany {
-  plan: string;
-  nazwa_planu: string;
-  okres: Okres;
-  miejsca: number;
-  odlaczeni_czlonkowie: number;
-}
-
-/** Tryb rozpoczęcia zakupu: nowa płatność albo zmiana planu w portalu rozliczeniowym. */
-export interface ZakupInfo {
-  url: string;
-  tryb: "checkout" | "portal";
-  plan: string;
-  okres: Okres;
-}
-
-export interface FakturaInfo {
-  id: string;
-  numer: string;
-  kwota_gr: number;
-  waluta: string;
   status: string;
-  pdf_url: string;
-  strona_url: string;
-  wystawiona_at: string | null;
-  oplacona_at: string | null;
+  /** Okres próbny planu — limity węższe niż w opłaconym planie. */
+  probny: boolean;
+  limity: LimityPlanu;
 }
 
-export interface KuponInfo {
-  kod: string;
-  rabat_procent: number;
-  rabat_gr: number;
-  waluta: string;
-  opis: string;
-  wygasa_at: string | null;
-}
-
-/** Zdarzenie w historii dostępu — co się wydarzyło, bez wartości.
- *
- * Liczby kredytów nie wychodzą poza serwer: użytkownik kupuje dostęp, nie sztuki
- * jednostek rozliczeniowych, więc historia mówi „praca agenta”, a nie „−437”.
- */
-export interface ZdarzenieDostepu {
-  powod: string;
-  opis: string;
-  kiedy: string;
-}
-
-/** Warunki przedłużenia dostępu podane przez serwer (kwoty w groszach). */
-export interface WarunkiDoladowania {
-  minimum_gr: number;
-  maksimum_gr: number;
-  kwoty_szybkie_gr: number[];
-  sprzedaz: boolean;
-}
-
+/** Wykorzystanie dostępu (`GET /api/platnosci/kredyty`) — interfejs pokazuje pasek, nie liczby. */
 export interface KredytyInfo {
-  /** Udział zużycia od 0 do 1 — z tego interfejs rysuje pasek. */
+  /** Udział zużycia od 0 do 1. */
   zuzycie: number;
   stan: "w_porzadku" | "konczy_sie" | "wyczerpany";
   wyczerpane: boolean;
   /** Konto bez żadnego przydziału: dostęp startowy przyjdzie z pierwszym zadaniem. */
   start_dostepny?: boolean;
-  historia: ZdarzenieDostepu[];
-  doladowanie: WarunkiDoladowania;
-  /** Członek opłaconej grupy: pasek pokazuje wspólny zakres pracy, który przedłuża założyciel. */
-  grupa?: PlanGrupyInfo | null;
+  /** Członek grupy: pasek pokazuje wspólny zakres pracy, który przedłuża założyciel. */
+  grupa?: { czlonek: boolean } | null;
 }
-
-/** Opis powodu zmiany salda w języku użytkownika. */
-export const POWODY: Record<string, string> = {
-  start: "Dostęp na start",
-  plan: "Dostęp z planu",
-  zakup: "Przedłużenie dostępu",
-  odnowienie: "Odnowienie planu",
-  przebieg: "Praca agenta",
-  "konto-testowe": "Dostęp konta testowego",
-};
 
 /** Plan z opłatą także za każdego użytkownika (Grupa) — przy cenie planu stoi dopisek za osobę. */
 export const PLAN_ZA_UZYTKOWNIKA = "zespol";
 
-/** Kto opłaca plan członka, w postaci do zdania: nazwa konta założyciela, jego adres albo „grupy”. */
-export function zalozycielGrupy(grupa: PlanGrupyInfo): string {
-  return grupa.zalozyciel || grupa.zalozyciel_email || "grupy";
-}
-
-/** Grupa w zdaniu: „w grupie „Kancelaria”” albo, bez nazwy, samo „w grupie”. */
-export function wGrupie(grupa: PlanGrupyInfo): string {
-  return grupa.nazwa ? `w grupie „${grupa.nazwa}”` : "w grupie";
-}
-
-/** Członek grupy widziany w panelu: adres, nazwa konta i rola. */
-export interface CzlonekGrupy {
-  uzytkownik_id: string;
-  email: string;
-  nazwa: string;
-  rola: "zalozyciel" | "czlonek";
-  to_ja: boolean;
-}
-
-export interface GrupaInfo {
-  id: string;
-  nazwa: string;
-  jestem_zalozycielem: boolean;
-  miejsca: number;
-  czlonkowie: CzlonekGrupy[];
-  zaproszenia: Array<{ email: string; wygasa: string }>;
-}
-
-export interface OdpowiedzGrupy {
-  grupa: GrupaInfo | null;
-  miejsca?: number;
-}
-
-/** Parametr adresu z tokenem zaproszenia; odsyłacz buduje serwer (`grupy.odsylacz_zaproszenia`). */
-export const PARAMETR_ZAPROSZENIA = "zaproszenie";
-
-/** Zaproszenie widziane przez zaproszonego przed przyjęciem. */
-export interface PodgladZaproszenia {
-  grupa: string;
-  zalozyciel: string;
-  zalozyciel_email: string;
-  email: string;
-  wygasa: string;
-}
-
-/** Grupa: wspólna pula dostępu kupiona przez założyciela. */
-export const grupaApi = {
-  moja: () => apiRequest<OdpowiedzGrupy>("GET", "/api/grupa"),
-  zaloz: (nazwa: string) => apiRequest<OdpowiedzGrupy>("POST", "/api/grupa", { nazwa }),
-  zapros: (email: string) =>
-    apiRequest<OdpowiedzGrupy & { odsylacz: string }>("POST", "/api/grupa/zaproszenia", { email }),
-  podglad: (token: string) =>
-    apiRequest<{ zaproszenie: PodgladZaproszenia }>("POST", "/api/grupa/podglad", { token }),
-  przyjmij: (token: string) => apiRequest<OdpowiedzGrupy>("POST", "/api/grupa/przyjmij", { token }),
-  usun: (uzytkownikId: string) =>
-    apiRequest<OdpowiedzGrupy>("DELETE", `/api/grupa/czlonkowie/${uzytkownikId}`),
-  przekaz: (uzytkownikId: string) =>
-    apiRequest<OdpowiedzGrupy>("POST", "/api/grupa/zalozyciel", { uzytkownik_id: uzytkownikId }),
-  rozwiaz: () => apiRequest<OdpowiedzGrupy>("DELETE", "/api/grupa"),
-};
-
 export const platnosciApi = {
   kredyty: () => apiRequest<KredytyInfo>("GET", "/api/platnosci/kredyty"),
-  /** Przedłużenie dostępu kwotą podaną przez użytkownika (w groszach). */
-  doladowanie: (kwotaGr: number) =>
-    apiRequest<{ url: string; tryb: string }>("POST", "/api/platnosci/doladowanie/checkout", {
-      kwota_gr: kwotaGr,
-    }),
-  cennik: () => apiRequest<CennikInfo>("GET", "/api/platnosci/plany"),
-  cennikPubliczny: () => apiRequest<CennikPubliczny>("GET", "/api/platnosci/cennik"),
   subskrypcja: () => apiRequest<SubskrypcjaInfo>("GET", "/api/platnosci/subskrypcja"),
-  faktury: (odswiez = false) =>
-    apiRequest<FakturaInfo[]>("GET", `/api/platnosci/faktury${odswiez ? "?odswiez=1" : ""}`),
-  kupon: (kod: string) => apiRequest<KuponInfo>("POST", "/api/platnosci/kupon", { kod }),
-  zakup: (plan: string, okres: Okres, kupon = "", zgody?: ZgodyZakupu) =>
-    apiRequest<ZakupInfo>("POST", "/api/platnosci/checkout", { plan, okres, kupon, ...zgody }),
-  /** Koszt przejścia na plan Grupa albo z niego — przed zmianą, bez żadnej zmiany w Stripe. */
-  podgladZmiany: (plan: string, okres: Okres, miejsca: number) =>
-    apiRequest<PodgladZmiany>("POST", "/api/platnosci/zmiana/podglad", { plan, okres, miejsca }),
-  /** Zmiana planu z Grupą z rozliczeniem z podglądu (`znacznik`). */
-  zmianaPlanu: (plan: string, okres: Okres, miejsca: number, znacznik: number) =>
-    apiRequest<WynikZmiany>("POST", "/api/platnosci/zmiana", { plan, okres, miejsca, znacznik }),
-  portal: () => apiRequest<{ url: string }>("POST", "/api/platnosci/portal"),
-  rezygnacja: () => apiRequest<{ url: string }>("POST", "/api/platnosci/rezygnacja"),
-  powrot: (sesja: string) => apiRequest<SubskrypcjaInfo>("POST", "/api/platnosci/powrot", { sesja }),
+  /** Publiczny cennik Nexus Home dla strony produktu. */
+  cennikPubliczny: () => apiRequest<CennikPubliczny>("GET", "/api/platnosci/cennik"),
 };
 
 export const WALUTA_DOMYSLNA = "pln";
@@ -364,14 +139,6 @@ export const OPISY_STATUSU: Record<string, string> = {
   zalegla: "Zaległa płatność",
   anulowana: "Zakończona",
   niepelna: "Płatność niedokończona",
-};
-
-export const OPISY_FAKTURY: Record<string, string> = {
-  paid: "Opłacona",
-  open: "Do zapłaty",
-  draft: "Szkic",
-  void: "Anulowana",
-  uncollectible: "Nieściągalna",
 };
 
 /** Cena planu za wybrany okres (w groszach). */
@@ -434,13 +201,6 @@ function opisZakresuProbnego(_zakres: PlanInfo["probny"]): string {
   return "kilka pierwszych zadań";
 }
 
-/** Nazwa okresu rozliczeniowego w zdaniu („rozliczenie roczne”). */
-export function opisOkresu(okres: string): string {
-  if (okres === "rok") return "rozliczenie roczne";
-  if (okres === "miesiac") return "rozliczenie miesięczne";
-  return "";
-}
-
 /** Zakres pracy planu jako obietnica, bez jednostek rozliczeniowych.
  *
  * Plan Osobisty (`jednostka`) jest punktem odniesienia: plan z jego wielokrotnością zakresu
@@ -475,12 +235,6 @@ export function zadaniaNaraz(liczba: number): string {
   const setki = liczba % 100;
   const forma = jednosci >= 2 && jednosci <= 4 && (setki < 12 || setki > 14) ? "zadania" : "zadań";
   return `${liczba} ${forma} naraz`;
-}
-
-/** Czy plan w danym okresie jest właśnie tym, który konto ma opłacony. */
-export function planBiezacy(plan: PlanInfo, subskrypcja: SubskrypcjaInfo, okres: Okres): boolean {
-  if (plan.kod !== subskrypcja.plan) return false;
-  return !subskrypcja.ma_platny_plan || subskrypcja.okres === okres;
 }
 
 /** Dopisek do ceny planu z opłatą za miejsca, np. „+ 49 zł za osobę (min. 2)”; pusty dla pozostałych. */

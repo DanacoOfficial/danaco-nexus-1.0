@@ -53,7 +53,6 @@ function Uklad({ poczatkowy }: { poczatkowy: StanUkladu }) {
     onPodglad: () => undefined,
     onZadanieWyslane: () => undefined,
     onOtworzModul: () => undefined,
-    onOtworzPlan: () => undefined,
     onZalozKonto: () => undefined,
     onPliki: () => undefined,
     onUchwyt: () => undefined,

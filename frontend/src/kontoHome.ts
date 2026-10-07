@@ -41,6 +41,6 @@ export function przeniesienieDoHome(pathname: string, search: string): string | 
   if (sciezka === "/portal/konto") {
     return new URLSearchParams(search).get("widok") === "rejestracja" ? ADRES_ZALOZENIA_KONTA : adresPaneluKonta();
   }
-  if (sciezka === "/portal/panel") return adresPaneluKonta();
+  if (sciezka === "/portal/panel" || sciezka === "/portal/grupa") return adresPaneluKonta();
   return null;
 }

@@ -1,26 +1,14 @@
-// Moduł Płatności: wybór planu, powrót po zakupie i zarządzanie subskrypcją.
-//
-// Ekran domyka ścieżkę zakupu: „?zakup=udany&sesja=…” uzgadnia stan bez czekania na
-// webhook, „?zakup=anulowany” wraca do cennika, a „?powrot=rozliczenia” pokazuje stan
-// po zmianie planu albo rezygnacji w portalu Stripe. „?zaproszenie=…” to odsyłacz
-// zaproszenia do Grupy — kartę przyjęcia pokazuje sekcja Grupa (`Grupa.tsx`).
+// Moduł „Twój plan”: plan i limity według Nexus Home oraz wykorzystanie dostępu. Zmiana planu,
+// przedłużenie dostępu, faktury i grupa są w panelu konta Nexus Home.
 
-import { useCallback, useEffect, useState, type ReactNode, type SVGProps } from "react";
+import { useEffect, useState, type ReactNode, type SVGProps } from "react";
 import { ApiError } from "../api";
-import { AlertIcon, CheckIcon } from "../components/icons";
+import { AlertIcon } from "../components/icons";
 import { ModuleHeader } from "../modules/_tworczy/ui";
 import type { NexusModule } from "../modules/registry";
-import { Grupa } from "./Grupa";
-import { nasluchujWidokuPlanu, odbierzWidokPlanu, widokZAdresu } from "./brakSrodkow";
 import { Kredyty } from "./Kredyty";
-import { MojaSubskrypcja } from "./MojaSubskrypcja";
-import { Plany } from "./Plany";
-import { StanPlanu } from "./StanPlanu";
-import { cenaPlanu, data, kwota, opisOkresu, platnosciApi, type CennikInfo, type Okres } from "./api";
-import { Button } from "../ui";
-
-type Widok = "subskrypcja" | "plany";
-type Powrot = "" | "udany" | "anulowany" | "rozliczenia";
+import { OdsylaczPaneluKonta } from "./OdsylaczPaneluKonta";
+import { OPISY_STATUSU, opisPrzestrzeni, opisPublikacjiStron, platnosciApi, zadaniaNaraz, type SubskrypcjaInfo } from "./api";
 
 const RAMKA = "mx-auto max-w-page space-y-5 px-4 py-6 md:px-6";
 
@@ -55,216 +43,70 @@ export function PlatnosciIcon({ size = 24, ...reszta }: SVGProps<SVGSVGElement> 
   );
 }
 
-/** Odczytuje wynik powrotu ze Stripe i czyści adres z parametrów zakupu. */
-export function odczytajPowrot(zapytanie: string): { wynik: Powrot; sesja: string } {
-  const parametry = new URLSearchParams(zapytanie);
-  const zakup = parametry.get("zakup");
-  const powrot = parametry.get("powrot");
-  if (zakup === "udany" || zakup === "anulowany") {
-    return { wynik: zakup, sesja: parametry.get("sesja") ?? "" };
+/** Limity planu, które Nexus stosuje, jako krótkie wiersze; pozycje bez wartości pomija. */
+export function wierszeLimitow(limity: SubskrypcjaInfo["limity"]): string[] {
+  const wiersze = [`Zadania: ${zadaniaNaraz(limity.zadania_rownolegle)}`, `Plik do ${opisPrzestrzeni(limity.plik_mb)}`];
+  if (typeof limity.przestrzen_mb === "number" && limity.przestrzen_mb > 0) {
+    wiersze.push(`Miejsce na pliki: ${opisPrzestrzeni(limity.przestrzen_mb)}`);
   }
-  if (powrot === "rozliczenia") return { wynik: "rozliczenia", sesja: "" };
-  return { wynik: "", sesja: "" };
+  const strony = opisPublikacjiStron(limity.strony);
+  if (strony) wiersze.push(strony);
+  return wiersze;
 }
 
-/** Usuwa z adresu parametry powrotu, żeby odświeżenie strony nie powtarzało komunikatu. */
-function wyczyscAdres(): void {
-  const parametry = new URLSearchParams(window.location.search);
-  ["zakup", "sesja", "powrot", "widok"].forEach((nazwa) => parametry.delete(nazwa));
-  const zapytanie = parametry.toString();
-  window.history.replaceState(null, "", `${window.location.pathname}${zapytanie ? `?${zapytanie}` : ""}`);
-}
-
-/** Zakup przyjęty. W okresie próbnym — do kiedy trwa, kiedy i ile pobierzemy, gdzie zrezygnować. */
-export function Potwierdzenie({ cennik }: { cennik: CennikInfo }) {
-  const { nazwa_planu, okres, okres_do, status, plan } = cennik.subskrypcja;
-  const rozliczenie = opisOkresu(okres);
-  if (status === "probna" && okres_do) {
-    const pozycja = cennik.plany.find((wpis) => wpis.kod === plan);
-    const groszy = pozycja ? cenaPlanu(pozycja, (okres === "rok" ? "rok" : "miesiac") as Okres) : 0;
-    const koniec = data(okres_do);
-    return (
-      <section className="rounded-3xl border border-success/40 bg-raised/40 p-5 md:p-6">
-        <h2 className="flex items-center gap-2 font-heading text-lg text-success">
-          <CheckIcon size={18} /> Okres próbny rozpoczęty
-        </h2>
-        <p className="mt-2 text-sm text-muted">
-          Okres próbny planu {nazwa_planu} trwa do {koniec}.{" "}
-          {groszy > 0
-            ? `${koniec} pobierzemy ${kwota(groszy, cennik.waluta)}${rozliczenie ? ` (${rozliczenie})` : ""}.`
-            : `Po tym dniu plan przechodzi w płatny${rozliczenie ? ` (${rozliczenie})` : ""}.`}{" "}
-          Zrezygnujesz w każdej chwili w zakładce „Twój plan” przyciskiem „Zrezygnuj z planu” – do końca
-          okresu próbnego bez opłaty.
-        </p>
-      </section>
-    );
-  }
+function Plan({ subskrypcja }: { subskrypcja: SubskrypcjaInfo }) {
+  const status = OPISY_STATUSU[subskrypcja.status] ?? "";
   return (
-    <section className="rounded-3xl border border-success/40 bg-raised/40 p-5 md:p-6">
-      <h2 className="flex items-center gap-2 font-heading text-lg text-success">
-        <CheckIcon size={18} /> Zakup przyjęty
+    <section aria-labelledby="plan-naglowek" className="rounded-2xl border border-line bg-raised p-5">
+      <h2 id="plan-naglowek" className="font-heading text-base font-semibold text-fg">
+        {subskrypcja.nazwa_planu || "Bez planu"}
       </h2>
-      <p className="mt-2 text-sm text-muted">
-        Plan {nazwa_planu} jest włączony{rozliczenie ? ` – ${rozliczenie}` : ""}
-        {okres_do ? `, kolejne odnowienie ${data(okres_do)}` : ""}. Faktura pojawia się na liście niżej
-        w ciągu kilku minut od potwierdzenia płatności przez Stripe.
-      </p>
+      {(status || subskrypcja.probny) && (
+        <p className="mt-1 text-sm text-muted">{subskrypcja.probny ? "Okres próbny – zakres węższy niż w opłaconym planie" : status}</p>
+      )}
+      <ul className="mt-4 space-y-1.5 text-sm text-fg">
+        {wierszeLimitow(subskrypcja.limity).map((wiersz) => (
+          <li key={wiersz}>{wiersz}</li>
+        ))}
+      </ul>
+      <div className="mt-5 flex flex-wrap gap-2">
+        <OdsylaczPaneluKonta sekcja="plan" wariant="primary">
+          Zmień plan
+        </OdsylaczPaneluKonta>
+        <OdsylaczPaneluKonta>Zarządzaj kontem</OdsylaczPaneluKonta>
+      </div>
     </section>
   );
 }
 
 export function PlatnosciPage() {
-  const [cennik, setCennik] = useState<CennikInfo | null>(null);
-  const [widok, setWidok] = useState<Widok>(
-    () => odbierzWidokPlanu() ?? widokZAdresu(window.location.search) ?? "subskrypcja",
-  );
-  const [powrot, setPowrot] = useState<Powrot>("");
-  const [zajety, setZajety] = useState(false);
+  const [subskrypcja, setSubskrypcja] = useState<SubskrypcjaInfo | null>(null);
   const [blad, setBlad] = useState("");
-  // Przyjęcie zaproszenia do Grupy przenosi konto na pulę założyciela i jego limity planu,
-  // a wyjście z grupy i przekazanie roli założyciela — z powrotem albo na plan nowego
-  // założyciela: nowa wartość przeładowuje pasek dostępu, a `wczytaj` — stan i limity planu.
-  const [wersjaDostepu, setWersjaDostepu] = useState(0);
-
-  const wczytaj = useCallback(async () => {
-    try {
-      setCennik(await platnosciApi.cennik());
-    } catch (awaria) {
-      setBlad(awaria instanceof ApiError ? awaria.message : "Nie udało się wczytać cennika.");
-    }
-  }, []);
-
-  const poZmianieGrupy = useCallback(() => {
-    setWersjaDostepu((wersja) => wersja + 1);
-    void wczytaj();
-  }, [wczytaj]);
-
-  useEffect(() => nasluchujWidokuPlanu(setWidok), []);
 
   useEffect(() => {
-    const { wynik, sesja } = odczytajPowrot(window.location.search);
-    setPowrot(wynik);
-    if (wynik || widokZAdresu(window.location.search)) wyczyscAdres();
-    if (wynik === "anulowany") setWidok("plany");
-    const start = async () => {
-      if (wynik === "udany" && sesja) {
-        try {
-          await platnosciApi.powrot(sesja);
-        } catch (awaria) {
-          // Brak uzgodnienia nie jest błędem zakupu – stan przyniesie webhook Stripe.
-          setBlad(awaria instanceof ApiError ? awaria.message : "");
-        }
-      }
-      await wczytaj();
-    };
-    void start();
-  }, [wczytaj]);
-
-  const otworzPortal = useCallback(async () => {
-    setZajety(true);
-    setBlad("");
-    try {
-      const { url } = await platnosciApi.portal();
-      window.location.assign(url);
-    } catch (awaria) {
-      setBlad(awaria instanceof ApiError ? awaria.message : "Nie udało się otworzyć rozliczeń.");
-      setZajety(false);
-    }
+    platnosciApi
+      .subskrypcja()
+      .then(setSubskrypcja)
+      .catch((awaria) => setBlad(awaria instanceof ApiError ? awaria.message : "Nie udało się wczytać planu."));
   }, []);
 
-  if (blad && !cennik) {
-    return (
-      <Przewijany>
+  return (
+    <Przewijany>
+      {blad ? (
         <p
           role="alert"
           className="flex items-center gap-2 rounded-xl border border-danger/40 bg-danger-soft px-3.5 py-2.5 text-sm text-danger"
         >
           <AlertIcon size={16} /> {blad}
         </p>
-        <p className="text-sm text-muted">
-          Cennik pobiera się z serwera. Odśwież stronę za chwilę – dostęp i plan pozostają
-          bez zmian.
-        </p>
-      </Przewijany>
-    );
-  }
-  if (!cennik) {
-    return (
-      <Przewijany>
-        <p className="flex items-center gap-2 text-sm text-muted">
-          <span className="spinner" /> Wczytywanie cennika…
-        </p>
-      </Przewijany>
-    );
-  }
-
-  return (
-    <Przewijany>
-      {powrot === "udany" && <Potwierdzenie cennik={cennik} />}
-      {powrot === "anulowany" && (
-        <p className="rounded-xl border border-line px-3.5 py-2.5 text-sm text-muted">
-          Zakup został przerwany, nic nie zostało pobrane. Plan wybierzesz ponownie w każdej chwili.
-        </p>
-      )}
-      {powrot === "rozliczenia" && (
-        <p className="rounded-xl border border-line px-3.5 py-2.5 text-sm text-muted">
-          Wracasz z rozliczeń Stripe. Zmiany widać poniżej – jeżeli jeszcze ich nie ma, odśwież stronę
-          za chwilę.
-        </p>
-      )}
-
-      <StanPlanu
-        stan={cennik.subskrypcja.stan}
-        faktura={cennik.subskrypcja.faktura_do_zaplaty}
-        zajety={zajety}
-        onWybierzPlan={() => setWidok("plany")}
-        onPortal={() => void otworzPortal()}
-      />
-
-      <nav className="inline-flex rounded-xl border border-line bg-raised/40 p-1" aria-label="Sekcje planu">
-        {(
-          [
-            ["subskrypcja", "Twój plan"],
-            ["plany", "Plany i ceny"],
-          ] as const
-        ).map(([klucz, etykieta]) => (
-          <Button
-            variant={widok === klucz ? "primary" : "ghost"}
-            key={klucz}
-            type="button"
-            aria-current={widok === klucz}
-            onClick={() => setWidok(klucz)}
-          >
-            {etykieta}
-          </Button>
-        ))}
-      </nav>
-
-      {blad && (
-        <p role="alert" className="flex items-center gap-2 rounded-xl border border-line px-3.5 py-2.5 text-sm text-muted">
-          <AlertIcon size={16} /> {blad}
-        </p>
-      )}
-
-      {widok === "plany" ? (
-        <Plany
-          cennik={cennik}
-          // Zmiana planu z Grupą: nowy stan subskrypcji zapisuje webhook Stripe, zwykle w ciągu sekund.
-          onZmieniono={() => window.setTimeout(() => void wczytaj(), 4000)}
-        />
+      ) : subskrypcja ? (
+        <Plan subskrypcja={subskrypcja} />
       ) : (
-        <>
-          <Kredyty key={wersjaDostepu} />
-          <Grupa onPrzyjecie={poZmianieGrupy} onZmianaPlanu={poZmianieGrupy} />
-          <MojaSubskrypcja
-            subskrypcja={cennik.subskrypcja}
-            poZakupie={powrot === "udany"}
-            onZmienPlan={() => setWidok("plany")}
-            onPortal={() => void otworzPortal()}
-            onOdswiez={() => void wczytaj()}
-          />
-        </>
+        <p className="flex items-center gap-2 text-sm text-muted">
+          <span className="spinner" /> Wczytywanie planu…
+        </p>
       )}
+      <Kredyty />
     </Przewijany>
   );
 }
@@ -274,7 +116,7 @@ export const module: NexusModule = {
   id: "platnosci",
   aliasy: ["plan"],
   label: "Twój plan",
-  description: "Plan, subskrypcja, faktury i kody rabatowe. Płatność obsługuje Stripe.",
+  description: "Plan, limity i wykorzystanie dostępu. Zmiany planu i płatności – w panelu konta Nexus Home.",
   icon: PlatnosciIcon,
   order: 95,
   Page: PlatnosciPage,

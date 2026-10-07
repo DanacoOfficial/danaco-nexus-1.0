@@ -49,15 +49,16 @@ describe("adresy konta Nexus Home", () => {
 });
 
 describe("dawne strony kont portalu", () => {
-  it("rejestracja prowadzi do zakładania konta, reszta do panelu konta Home", () => {
+  it("rejestracja prowadzi do zakładania konta, konto, panel i grupa do panelu konta Home", () => {
     expect(przeniesienieDoHome("/portal/konto", "?widok=rejestracja&next=%2Fm%2Fplatnosci")).toBe(ADRES_ZALOZENIA_KONTA);
     expect(przeniesienieDoHome("/portal/konto", "?widok=odzyskiwanie")).toBe("/api/auth/home/konto");
     expect(przeniesienieDoHome("/portal/konto/", "")).toBe("/api/auth/home/konto");
     expect(przeniesienieDoHome("/portal/panel", "")).toBe("/api/auth/home/konto");
+    expect(przeniesienieDoHome("/portal/grupa", "?zaproszenie=abc")).toBe("/api/auth/home/konto");
   });
 
   it("nie rusza pozostałych adresów", () => {
-    for (const adres of ["/", "/portal", "/portal/cennik", "/portal/konto/x", "/zaloguj"]) {
+    for (const adres of ["/", "/portal", "/portal/cennik", "/portal/konto/x", "/portal/grupa/x", "/m/platnosci", "/zaloguj"]) {
       expect(przeniesienieDoHome(adres, "?widok=rejestracja")).toBeNull();
     }
   });

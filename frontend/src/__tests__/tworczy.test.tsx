@@ -147,14 +147,14 @@ describe("odmowa z braku środków w module", () => {
     });
     render(<ErrorBanner text={tekst} onClose={vi.fn()} />);
     expect(screen.getByRole("alert").textContent).toMatch(/nie wystarczą na to zadanie/);
-    expect(screen.getByRole("button", { name: "Dokup dostęp" })).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Zmień plan" })).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Dokup dostęp" }).getAttribute("href")).toBe("/api/auth/home/konto#plan");
+    expect(screen.getByRole("link", { name: "Zmień plan" }).getAttribute("href")).toBe("/api/auth/home/konto#plan");
   });
 
   it("odmowa 402 z limitu planu zostaje zwykłym błędem", async () => {
     const tekst = await odmowa("Publikacja wymaga wyższego planu.", { "content-type": "application/json" });
     render(<ErrorBanner text={tekst} onClose={vi.fn()} />);
     expect(screen.getByRole("alert").textContent).toBe("Publikacja wymaga wyższego planu.");
-    expect(screen.queryByRole("button", { name: "Dokup dostęp" })).toBeNull();
+    expect(screen.queryByRole("link", { name: "Dokup dostęp" })).toBeNull();
   });
 });

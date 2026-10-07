@@ -10,7 +10,7 @@ import { isStandalone, jestOknemAplikacji } from "./pwa";
 import { EkranStartowy } from "./shell/EkranStartowy";
 import { applyIndexing } from "./seo";
 import { zapamietajZalogowanie } from "./sladLogowania";
-import { adresStronyProduktu, parseRoute, przeniesienie, resolveScreen, safeNext, SCIEZKA, type Screen } from "./shell/route";
+import { adresStronyProduktu, parseRoute, resolveScreen, safeNext, SCIEZKA, type Screen } from "./shell/route";
 
 /** Ile plansza otwarcia czeka na odpowiedź o sesji, zanim ustąpi ujęciu uruchomienia. */
 const CZEKANIE_NA_SESJE_MS = 2500;
@@ -58,13 +58,11 @@ interface Location {
   search: string;
 }
 
-/** Bieżący adres. Adres przeniesiony (stary odsyłacz) podmienia się w miejscu, bez przeładowania
- * i przed wyborem ekranu — także przy wejściu z zewnątrz, „wstecz” i `navigate`. */
+/** Bieżący adres. Dawne strony kont portalu (stare odsyłacze) przechodzą do Nexus Home przed
+ * wyborem ekranu — także przy wejściu z zewnątrz, „wstecz” i `navigate`. */
 const currentLocation = (): Location => {
   const doHome = przeniesienieDoHome(window.location.pathname, window.location.search);
   if (doHome) window.location.replace(doHome);
-  const cel = przeniesienie(window.location.pathname, window.location.search);
-  if (cel) window.history.replaceState(null, "", cel);
   return { pathname: window.location.pathname, search: window.location.search };
 };
 

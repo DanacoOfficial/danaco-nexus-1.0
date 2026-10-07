@@ -4,7 +4,6 @@ import {
   adresZUkladu,
   indeksGlownegoPanelu,
   parseRoute,
-  przeniesienie,
   resolveScreen,
   routePath,
   safeNext,
@@ -107,21 +106,6 @@ describe("resolveScreen", () => {
     expect(resolveScreen(parseRoute("/start", ""), true)).toBe("landing");
     expect(resolveScreen(parseRoute("/start", ""), false)).toBe("landing");
     expect(resolveScreen(parseRoute("/", "?widok=panel"), false)).toBe("panel");
-  });
-});
-
-describe("przeniesienie", () => {
-  it("stary odsyłacz zaproszenia do Grupy prowadzi do modułu Płatności z tokenem we fragmencie", () => {
-    expect(przeniesienie("/portal/grupa", "?zaproszenie=abc")).toBe("/m/platnosci#zaproszenie=abc");
-    expect(przeniesienie("/portal/grupa/", "?zaproszenie=abc")).toBe("/m/platnosci#zaproszenie=abc");
-    expect(przeniesienie("/portal/grupa", "?zaproszenie=abc&z=poczta")).toBe("/m/platnosci?z=poczta#zaproszenie=abc");
-    expect(przeniesienie("/portal/grupa", "")).toBe("/m/platnosci");
-  });
-
-  it("aktualne adresy zostają na miejscu", () => {
-    for (const adres of ["/", "/portal", "/portal/cennik", "/m/platnosci", "/portal/grupa/x"]) {
-      expect(przeniesienie(adres, "?zaproszenie=abc")).toBeNull();
-    }
   });
 });
 

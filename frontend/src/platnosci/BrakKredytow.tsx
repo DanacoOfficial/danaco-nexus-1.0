@@ -1,12 +1,11 @@
-// Odmowa z braku środków (402): stan konta, nie awaria — powód od serwera i dwa wyjścia.
-// Bez słowa „kredyty”: jednostka rozliczeniowa jest nasza, nie użytkownika.
+// Odmowa z braku środków (402): stan konta, nie awaria — powód od serwera i wyjście do planu
+// w panelu konta Nexus Home. Bez słowa „kredyty”: jednostka rozliczeniowa jest nasza, nie użytkownika.
 
 import { useId } from "react";
 import { Button } from "../ui";
-import { useOtwieraniePlanu } from "./brakSrodkow";
+import { OdsylaczPaneluKonta } from "./OdsylaczPaneluKonta";
 
 export function BrakKredytow({ komunikat, onZamknij }: { komunikat: string; onZamknij?: () => void }) {
-  const otworzPlan = useOtwieraniePlanu();
   const naglowek = useId();
   return (
     <section
@@ -19,12 +18,10 @@ export function BrakKredytow({ komunikat, onZamknij }: { komunikat: string; onZa
       </h2>
       <p className="mt-1 text-sm text-muted">{komunikat}</p>
       <div className="mt-3 flex flex-wrap gap-2">
-        <Button variant="primary" onClick={() => otworzPlan("subskrypcja")}>
+        <OdsylaczPaneluKonta sekcja="plan" wariant="primary">
           Dokup dostęp
-        </Button>
-        <Button variant="secondary" onClick={() => otworzPlan("plany")}>
-          Zmień plan
-        </Button>
+        </OdsylaczPaneluKonta>
+        <OdsylaczPaneluKonta sekcja="plan">Zmień plan</OdsylaczPaneluKonta>
         {onZamknij && (
           <Button variant="ghost" onClick={onZamknij}>
             Zamknij

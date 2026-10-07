@@ -1,70 +1,73 @@
-// Pasek „Zmień plan” nad rozmową: widać go tylko wtedy, gdy wyższy plan jest potrzebny.
+// Pasek „Zmień plan” nad rozmową: widać go tylko wtedy, gdy wyższy plan jest potrzebny,
+// i prowadzi do planu w panelu konta Nexus Home.
 
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 const kredyty = vi.fn();
-const subskrypcja = vi.fn();
 
 vi.mock("../platnosci/api", async (oryginal) => {
   const rzeczywisty = await oryginal<typeof import("../platnosci/api")>();
-  return { ...rzeczywisty, platnosciApi: { ...rzeczywisty.platnosciApi, kredyty, subskrypcja } };
+  return { ...rzeczywisty, platnosciApi: { ...rzeczywisty.platnosciApi, kredyty } };
 });
 
-const { PasekPlanu } = await import("../platnosci/PasekPlanu");
+const { PasekPlanu, procentZuzycia } = await import("../platnosci/PasekPlanu");
 
 afterEach(() => {
   cleanup();
   kredyty.mockReset();
-  subskrypcja.mockReset();
 });
 
 describe("PasekPlanu", () => {
   it("przy dostępie w porządku nie zajmuje miejsca", async () => {
-    kredyty.mockResolvedValue({ stan: "w_porzadku" });
-    const { container } = render(<PasekPlanu onZmienPlan={() => undefined} />);
+    kredyty.mockResolvedValue({ stan: "w_porzadku", zuzycie: 0.2 });
+    const { container } = render(<PasekPlanu />);
     await waitFor(() => expect(kredyty).toHaveBeenCalled());
     expect(container.textContent).toBe("");
   });
 
   it("świeże konto (start z pierwszym zadaniem) nie widzi komunikatu o wyczerpaniu", async () => {
     kredyty.mockResolvedValue({ stan: "w_porzadku", wyczerpane: false, start_dostepny: true });
-    render(<PasekPlanu onZmienPlan={() => undefined} />);
+    render(<PasekPlanu />);
     expect(await screen.findByText(/Zacznij od pierwszego zadania/)).toBeTruthy();
     expect(screen.queryByText(/wyczerpał/)).toBeNull();
-    expect(screen.queryByRole("button", { name: "Zmień plan" })).toBeNull();
+    expect(screen.queryByRole("link", { name: "Zmień plan" })).toBeNull();
   });
 
-  it("przy wyczerpanym dostępie prowadzi do zmiany planu", async () => {
-    kredyty.mockResolvedValue({ stan: "wyczerpany" });
-    const zmien = vi.fn();
-    render(<PasekPlanu onZmienPlan={zmien} />);
-    fireEvent.click(await screen.findByRole("button", { name: "Zmień plan" }));
-    expect(zmien).toHaveBeenCalledOnce();
-    expect(screen.getByText("Dostęp w tym okresie się wyczerpał.")).toBeTruthy();
-  });
-
-  it("przy kończącym się dostępie podaje procent wykorzystania i datę odnowienia", async () => {
-    kredyty.mockResolvedValue({ stan: "konczy_sie", zuzycie: 0.874 });
-    subskrypcja.mockResolvedValue({ ma_platny_plan: true, okres_do: "2026-10-12T00:00:00Z", anuluj_na_koniec: false });
-    render(<PasekPlanu onZmienPlan={() => undefined} />);
-    expect(await screen.findByText(/Wykorzystano 87%\./)).toBeTruthy();
-    await waitFor(() => expect(screen.getByText(/Odnowienie: 12 października 2026\./)).toBeTruthy());
-  });
-
-  it("przy anulowanym planie mówi, kiedy plan się kończy, a nie że się odnowi", async () => {
+  it("przy wyczerpanym dostępie prowadzi do planu w panelu konta Home", async () => {
     kredyty.mockResolvedValue({ stan: "wyczerpany", zuzycie: 1 });
-    subskrypcja.mockResolvedValue({ ma_platny_plan: true, okres_do: "2026-10-12T00:00:00Z", anuluj_na_koniec: true });
-    render(<PasekPlanu onZmienPlan={() => undefined} />);
-    await waitFor(() => expect(screen.getByText(/Plan kończy się 12 października 2026\./)).toBeTruthy());
-    expect(screen.queryByText(/Odnowienie:/)).toBeNull();
+    render(<PasekPlanu />);
+    const odsylacz = await screen.findByRole("link", { name: "Zmień plan" });
+    expect(odsylacz.getAttribute("href")).toBe("/api/auth/home/konto#plan");
+    expect(odsylacz.getAttribute("target")).toBe("_blank");
+    expect(screen.getByText(/Dostęp w tym okresie się wyczerpał\. Wykorzystano 100%\./)).toBeTruthy();
   });
 
-  it("bez daty okresu podaje sam procent", async () => {
-    kredyty.mockResolvedValue({ stan: "konczy_sie", zuzycie: 0.9 });
-    subskrypcja.mockRejectedValue(new Error("brak"));
-    render(<PasekPlanu onZmienPlan={() => undefined} />);
-    expect(await screen.findByText(/Wykorzystano 90%\./)).toBeTruthy();
-    expect(screen.queryByText(/Odnowienie:/)).toBeNull();
+  it("przy kończącym się dostępie podaje procent wykorzystania", async () => {
+    kredyty.mockResolvedValue({ stan: "konczy_sie", zuzycie: 0.874 });
+    render(<PasekPlanu />);
+    expect(await screen.findByText(/Wykorzystano 87%\./)).toBeTruthy();
+  });
+
+  it("członek grupy nie zmienia planu — przedłuża go założyciel", async () => {
+    kredyty.mockResolvedValue({ stan: "konczy_sie", zuzycie: 0.9, grupa: { czlonek: true } });
+    render(<PasekPlanu />);
+    expect(await screen.findByText(/Wspólny zakres pracy grupy w tym okresie dobiega końca\. Wykorzystano 90%\. Przedłuża go założyciel grupy\./)).toBeTruthy();
+    expect(screen.queryByRole("link", { name: "Zmień plan" })).toBeNull();
+  });
+
+  it("bez odpowiedzi serwera nic nie pokazuje", async () => {
+    kredyty.mockRejectedValue(new Error("brak"));
+    const { container } = render(<PasekPlanu />);
+    await waitFor(() => expect(kredyty).toHaveBeenCalled());
+    expect(container.textContent).toBe("");
+  });
+
+  it("procent zużycia w granicach 0–100, `null` bez wartości", () => {
+    expect(procentZuzycia(0.874)).toBe(87);
+    expect(procentZuzycia(1.4)).toBe(100);
+    expect(procentZuzycia(-0.2)).toBe(0);
+    expect(procentZuzycia(undefined)).toBeNull();
+    expect(procentZuzycia(Number.NaN)).toBeNull();
   });
 });
