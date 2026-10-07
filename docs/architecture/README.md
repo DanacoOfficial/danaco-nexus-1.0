@@ -17,11 +17,11 @@
                  └───────────────────│ control-plane│◄─┼───┼───┤  domeny, skrzynki, DNS, ślad
                                      │  (NestJS)    │  │   │   │
                                      └──────▲───────┘  │   │   │
-┌───────────────┐  OIDC/RFC 8707   ┌───────┴──────┐   │   │   │
-│ Nexus Accounts│◄────────────────│  admin-api   │◄──┼───┼───┤  role, audyt
-│ OIDC, MFA,    │                 └──────────────┘   │   │   │
-│ passkeys      │◄──────────── BFF: webmail (13100), Account Center (13101), portal (13102)
-└──────┬────────┘                                    │
+┌───────────────┐  OIDC, /api/dostep ┌─────┴──────┐  │   │   │
+│ Nexus Home    │◄───────────────────│  admin-api  │◄─┼───┼───┤  role, audyt
+│ (konta, OIDC, │                    └─────────────┘  │   │   │
+│ MFA, plany)   │◄──────────── BFF: webmail (13100), Account Center (13101), portal (13102)
+└───────────────┘                                    │
        │                     assistant (13003) ◄─────┘  brama modeli: Ollama / OpenAI / Anthropic / Gemini
   PostgreSQL · Valkey
 ```
@@ -30,8 +30,8 @@
 |---|---|---|---|
 | Stalwart 0.16.24 | konfiguracja w `nexus-mail-server` | wszystkie protokoły poczty, kalendarza i kontaktów; antyspam, DKIM/SPF/DMARC/ARC | 0001, 0002, 0003 |
 | `stalwart-plan`, `stalwart-init` | `nexus-mail-server` | konfiguracja serwera jako kod, nakładana w trybie recovery | 0016, 0026 |
-| control-plane | `nexus-mail-server` | domeny i kreator DNS, skrzynki, samoobsługa, ślad wiadomości, organizacje | 0019, 0022 |
-| Nexus Accounts | `nexus-mail-accounts` | dostawca OIDC, rejestracja, MFA (TOTP, passkeys), urządzenia, provisioning | 0008, 0011, 0014 |
+| control-plane | `nexus-mail-server` | domeny i kreator DNS, skrzynki, samoobsługa, ślad wiadomości, organizacje, tokeny serwera poczty (`/mail-tokens`) | 0019, 0022, 0031 |
+| Nexus Home (poza Nexus Mail) | `nexus-home` | konta, logowanie OIDC, MFA, urządzenia, plany; umowa `repozytorium/umowy/konta` | 0031 |
 | assistant (Copilot) | `nexus-mail-copilot` | brama modeli z przełączaniem, limity, treść poczty jako dane | 0012, 0024 |
 | admin-api + portal | `nexus-mail-admin`, `aplikacja/apps/admin` | RBAC 4 role × 21 operacji, audyt | 0025 |
 | webmail, Account Center | `aplikacja/apps/web`, `apps/account-center` | Next.js z BFF: tokeny tylko na serwerze, sesje szyfrowane w Valkey | 0007, 0020, 0021 |
@@ -41,13 +41,14 @@
 
 ## Uwierzytelnianie i autoryzacja
 
-- Jeden dostawca tożsamości: Nexus Accounts (OIDC, PKCE). Tokeny dostępu mają odbiorcę z RFC 8707:
-  `urn:nexus:mail` (JMAP w Stalwarcie — katalog OIDC jako domyślny), `urn:nexus:accounts`,
-  `urn:nexus:control-plane`, `urn:nexus:assistant`, `urn:nexus:admin`.
+- Jeden dostawca tożsamości: Nexus Home (OIDC, PKCE; ADR-0031). Klienci Nexus Mail dostają token dla odbiorcy
+  `nexus-mail` (zakres `nexus.mail`), który przyjmują płaszczyzna sterowania (`/v1/me`), asystent i `admin-api`.
+  Do Stalwarta idzie krótki token serwera poczty wydany przez płaszczyznę sterowania za token Home
+  (`POST /v1/me/mail-token`; `email` = skrzynka logowania); katalog OIDC Stalwarta wskazuje `/mail-tokens`.
 - Aplikacje web nie trzymają tokenów w przeglądarce (BFF, ciasteczko sesji `__Host-`, sesja AES-256-GCM
   w Valkey). Natywne: PKCE i bezpieczny magazyn systemu.
-- Usługi między sobą: client credentials (`accounts:admin`) i tokeny usług płaszczyzny sterowania;
-  Stalwart — klucz API tworzony przez `stalwart-init`.
+- Usługi między sobą: tokeny usług płaszczyzny sterowania; Nexus Home — klucz aplikacji `nexus-mail`
+  (`/api/dostep/konta/{sub}`); Stalwart — klucz API tworzony przez `stalwart-init`.
 - Portal: rola sprawdzana w `admin-api` wobec organizacji celu wziętej z danych celu, nie z żądania.
 
 ## Przepływy
@@ -56,8 +57,8 @@
   użytkownika → skrzynka; webhook do płaszczyzny sterowania zapisuje ślad (bez treści).
 - **Wysyłka**: klient (JMAP `EmailSubmission` lub SMTP 587/465) → limity (godzinowe, dobowe, nowe konta)
   → podpis DKIM (RSA i Ed25519) → doręczenie MX z MTA-STS/DANE.
-- **Rejestracja**: Account Center → Accounts (konto, e-mail weryfikacyjny od `no-reply@`) → control-plane
-  tworzy skrzynkę w domenie samoobsługowej → webmail.
+- **Rejestracja**: konto w Nexus Home → Account Center (logowanie kontem Home) → control-plane tworzy
+  skrzynkę w domenie samoobsługowej (pierwsza = adres logowania) → webmail.
 - **Czas rzeczywisty**: JMAP push (EventSource) do webmaila i desktopu.
 
 ## Dane
@@ -65,7 +66,6 @@
 | Magazyn | Zawartość | Kopia |
 |---|---|---|
 | RocksDB Stalwarta | poczta, kalendarze, kontakty, zadania, notatki, ustawienia serwera | archiwum wolumenu |
-| PostgreSQL `accounts` | konta, MFA (sekrety szyfrowane), sesje OIDC, klienci | `pg_dump` |
-| PostgreSQL `control` | domeny, organizacje, ślad wiadomości (retencja 30 dni) | `pg_dump` |
+| PostgreSQL `control` | domeny, organizacje, skrzynki z właścicielem (`sub` Home), konta poczty, ślad wiadomości (retencja 30 dni) | `pg_dump` |
 | PostgreSQL `admin` | role portalu, audyt | `pg_dump` |
 | Valkey | sesje BFF (szyfrowane), limity, pamięć podręczna | nie (ulotne) |

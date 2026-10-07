@@ -1,6 +1,5 @@
 COMPOSE := docker compose -f compose/compose.yaml --env-file compose/.env.example
-SECRETS := postgres_password accounts_data_key accounts_cookie_keys captcha_secret admin_service_secret \
-	center_service_secret control_plane_service_token stalwart_admin_password stalwart_system_password \
+SECRETS := postgres_password control_plane_service_token stalwart_admin_password stalwart_system_password \
 	webhook_secret web_session_key center_session_key admin_session_key grafana_admin_password
 
 
@@ -27,8 +26,11 @@ secrets:
 	  file=compose/secrets/$$name; \
 	  [ -f $$file ] || (umask 022; openssl rand -base64 32 | tr -d '\n' >$$file); \
 	done
+	@[ -f compose/secrets/mail_token_signing_key ] || (umask 022; \
+	  openssl genpkey -algorithm EC -pkeyopt ec_paramgen_curve:P-256 -out compose/secrets/mail_token_signing_key)
+	@[ -f compose/secrets/home_app_key ] || echo 'compose/secrets/home_app_key missing: nexus-home-cli klucz-aplikacji nexus-mail' >&2
 	@password=$$(cat compose/secrets/postgres_password); \
-	for db in accounts control admin; do \
+	for db in control admin; do \
 	  file=compose/secrets/$${db}_database_url; \
 	  [ "$$db" = control ] && file=compose/secrets/control_plane_database_url; \
 	  [ -f $$file ] || (umask 022; printf 'postgres://nexus:%s@postgres:5432/%s' \
@@ -41,7 +43,6 @@ REGISTRY ?= nexus-mail
 TAG ?= dev
 BUILD := DOCKER_BUILDKIT=0 docker build -q
 images:
-	$(BUILD) -t $(REGISTRY)/accounts:$(TAG) ../konta
 	$(BUILD) -t $(REGISTRY)/control-plane:$(TAG) ../serwer
 	$(BUILD) -t $(REGISTRY)/stalwart-init:$(TAG) -f ../serwer/docker/stalwart-init/Dockerfile ../serwer
 	$(BUILD) -t $(REGISTRY)/assistant:$(TAG) ../asystent

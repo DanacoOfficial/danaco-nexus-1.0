@@ -1,6 +1,6 @@
 # ADR-0025: Panel administratora — role portalu i wykonywanie operacji
 
-- Status: przyjęta
+- Status: przyjęta; konta, organizacje i właściciele platformy według ADR-0031
 - Data: 2026-09-30
 - Faza: F13 (panel administratora)
 

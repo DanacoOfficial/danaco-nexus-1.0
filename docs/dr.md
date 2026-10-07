@@ -10,7 +10,7 @@
 
 ## Co jest w kopii
 
-Bazy `accounts`, `control`, `admin` (`pg_dump -Fc`), wolumen Stalwarta (skrzynki, kolejka, ustawienia —
+Bazy `control`, `admin` (`pg_dump -Fc`), wolumen Stalwarta (skrzynki, kolejka, ustawienia —
 RocksDB, archiwum przy wstrzymanym kontenerze), sekrety, certyfikat SMTP/IMAP i klucze DKIM; sumy
 SHA-256 sprawdzane przed odtworzeniem. Poza kopią: obrazy (rejestr), konfiguracja (repozytorium
 `nexus-mail-infra`), stan Terraform (zdalny backend operatora).
@@ -28,8 +28,8 @@ Gdy IP jest nowe: zaktualizować A/AAAA i PTR, rozpocząć rozgrzewanie (`docs/d
 w `restore.sh`), uruchomić; wiadomości z okna od ostatniej kopii nadawcy dostarczą ponownie, poczta
 wysłana w tym oknie jest w skrzynkach „Wysłane” klientów offline (synchronizacja JMAP).
 
-**Wyciek sekretu** — rotacja według `docs/operations.md`; wyciek `accounts_data_key` wymaga odtworzenia
-z kopii sprzed wycieku i unieważnienia sesji (`COOKIE_KEYS` — nowy zestaw).
+**Wyciek sekretu** — rotacja według `docs/operations.md`; wyciek `mail_token_signing_key` wymaga nowego klucza
+bez `MAIL_TOKEN_PREVIOUS_KEY` (stare tokeny poczty przestają działać od razu).
 
 ## Test odtworzenia
 

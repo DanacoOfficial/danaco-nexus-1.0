@@ -1,7 +1,7 @@
 import { type DynamicModule, Module } from '@nestjs/common';
 import { APP_FILTER } from '@nestjs/core';
 import { type DnsQuery, serverQuery } from '@nexus-mail/dns-zone';
-import { StalwartAdminClient } from '@nexus-mail/stalwart-client';
+import type { StalwartAdminClient } from '@nexus-mail/stalwart-client';
 import pg from 'pg';
 import { AuditController } from './audit.controller.js';
 import { APP_CONFIG, type AppConfig } from './config.js';
@@ -34,6 +34,7 @@ import { OrganizationsController } from './organizations.controller.js';
 import { QuarantineService } from './quarantine.service.js';
 import { RetentionService } from './retention.service.js';
 import { SharedMailboxesService } from './shared-mailboxes.service.js';
+import { stalwartClient } from './stalwart-key.js';
 import { TraceService } from './trace/trace.service.js';
 
 /** Collaborators that talk to the outside world; tests pass doubles for them. */
@@ -49,10 +50,7 @@ export interface ControlPlaneDependencies {
 export function productionDependencies(config: AppConfig): ControlPlaneDependencies {
   return {
     pool: new pg.Pool({ connectionString: config.DATABASE_URL, max: 10 }),
-    stalwart: new StalwartAdminClient({
-      baseUrl: config.STALWART_URL,
-      auth: { type: 'bearer', token: config.STALWART_API_KEY },
-    }),
+    stalwart: stalwartClient(config),
     dns: serverQuery(config.DNS_RESOLVER),
     clock: () => new Date(),
     verifyAccessToken: homeTokenVerifier(config),

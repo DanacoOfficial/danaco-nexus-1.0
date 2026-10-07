@@ -15,13 +15,15 @@ const list = (item: z.ZodType) =>
     )
     .refine((entries) => entries.every((entry) => item.safeParse(entry).success), 'invalid list entry');
 
-export const configSchema = z.object({
+const fields = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   HOST: z.string().default('127.0.0.1'),
   PORT: z.coerce.number().int().min(1).max(65535).default(13002),
   DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/ }),
   STALWART_URL: z.url({ protocol: /^https?$/ }),
-  STALWART_API_KEY: z.string().min(1),
+  /** API key of the mail server, given directly or as a file written by `stalwart-init` (read on first use). */
+  STALWART_API_KEY: z.string().min(1).optional(),
+  STALWART_API_KEY_PATH: z.string().min(1).optional(),
   /** Bearer tokens of the services allowed to call the control plane (admin API, operators, jobs). */
   SERVICE_TOKENS: z
     .string()
@@ -140,6 +142,13 @@ export const configSchema = z.object({
   /** Aliases a person may give each of their mailboxes. */
   SELF_SERVICE_MAX_ALIASES: z.coerce.number().int().min(0).max(50).default(10),
 });
+
+// The mail-token issuer of this service must answer before the mail server starts (its OIDC directory
+// reads the discovery document), so the API key the server's initialiser writes may come later.
+export const configSchema = fields.refine(
+  (config) => (config.STALWART_API_KEY === undefined) !== (config.STALWART_API_KEY_PATH === undefined),
+  { message: 'set exactly one of STALWART_API_KEY and STALWART_API_KEY_PATH', path: ['STALWART_API_KEY'] },
+);
 
 export type AppConfig = z.infer<typeof configSchema>;
 

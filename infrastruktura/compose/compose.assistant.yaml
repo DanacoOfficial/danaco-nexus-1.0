@@ -12,13 +12,12 @@ services:
     environment:
       NODE_ENV: production
       HOST: 0.0.0.0
-      ACCOUNTS_ISSUER: ${ACCOUNTS_URL}/oidc
+      HOME_ISSUER: ${HOME_URL}
       ASSISTANT_PROVIDERS: ${ASSISTANT_PROVIDERS:-ollama}
       ASSISTANT_LOCAL_ONLY: ${ASSISTANT_LOCAL_ONLY:-true}
       OLLAMA_URL: http://ollama:11434
       OLLAMA_MODEL: ${OLLAMA_MODEL:-qwen2.5:0.5b}
     depends_on:
-      accounts: { condition: service_healthy }
       ollama: { condition: service_started }
 
   ollama:

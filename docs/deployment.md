@@ -32,7 +32,7 @@ ostatnie 32 bajty `-outform DER`.
 
 | Nazwa | Typ | Wartość |
 |---|---|---|
-| `mail`, `accounts`, `konto`, `admin`, `mta-sts` | A / AAAA | IPv4 / IPv6 hosta |
+| `mail`, `konto`, `admin`, `mta-sts` | A / AAAA | IPv4 / IPv6 hosta |
 | `danaco-nexus.pl` | MX 10 | `mail.danaco-nexus.pl.` |
 | `danaco-nexus.pl` | TXT | `v=spf1 mx -all` |
 | `r<sufiks>._domainkey` | TXT | `v=DKIM1; k=rsa; p=<RSA>` |
@@ -56,7 +56,8 @@ make secrets                     # losowe sekrety w compose/secrets (katalog 070
 cp compose/.env.example compose/.env && $EDITOR compose/.env
 # certyfikat SMTP/IMAP (np. certbot DNS-01 dla mail.<domena>) → compose/tls/mail.crt, mail.key, ca.crt
 # klucze DKIM → compose/dkim/<domena>/rsa.key i ed25519.key
-$EDITOR compose/accounts/clients.json   # adresy powrotu klientów OIDC dla własnej domeny
+# klucz aplikacji Nexus Mail z Nexus Home → compose/secrets/home_app_key
+#   (nexus-home-cli klucz-aplikacji nexus-mail; adresy klientów nexus-mail-* w NEXUS_HOME_OIDC_ADRESY_KLIENTOW Home)
 docker compose -f compose/compose.yaml up -d --wait
 ```
 
@@ -67,17 +68,14 @@ Weryfikacja:
 
 ```bash
 docker compose -f compose/compose.yaml ps
-curl -fsS https://accounts.danaco-nexus.pl/oidc/.well-known/openid-configuration | jq .issuer
+docker compose -f compose/compose.yaml exec control-plane \
+  node -e "fetch('http://127.0.0.1:13002/mail-tokens/.well-known/openid-configuration').then(r=>r.json()).then(d=>console.log(d.issuer))"
 openssl s_client -connect mail.danaco-nexus.pl:465 -quiet </dev/null | head -n1   # 220 …
 ```
 
-Pierwszy administrator platformy: rejestracja w Account Center (`https://konto.<domena>`), potem
-jednorazowo rola platformy w bazie `accounts` (kolejnych administratorów nadaje już portal):
-
-```bash
-docker compose -f compose/compose.yaml exec postgres \
-  psql -U nexus -d accounts -c "UPDATE users SET roles = '{admin}' WHERE email = 'ja@danaco-nexus.pl'"
-```
+Pierwszy administrator platformy: `sub` jego konta Nexus Home w `PLATFORM_OWNERS` (`compose/.env`);
+przy pierwszym logowaniu do portalu dostaje rolę właściciela platformy, kolejnych administratorów nadaje
+już portal.
 
 ## 3a. Monitoring i ślady
 
@@ -87,7 +85,7 @@ docker compose -f compose/compose.yaml -f compose/compose.observability.yaml up 
 ```
 
 Prometheus (zdrowie usług, powitanie SMTP, ważność certyfikatów, 5 reguł alertów), Loki (logi JSON
-kontenerów przez Alloy), Tempo (ślady OpenTelemetry z Accounts, płaszczyzny sterowania i admin-api;
+kontenerów przez Alloy), Tempo (ślady OpenTelemetry z płaszczyzny sterowania i admin-api;
 nakładka ustawia `OTEL_EXPORTER_OTLP_ENDPOINT`) i Grafana z pulpitem „Nexus Mail — stan usług”
 (ADR-0027). Grafana nie ma publicznego portu — dostęp przez tunel SSH albo dodatkowy host w Caddy
 z uwierzytelnieniem.

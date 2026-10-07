@@ -1,8 +1,0 @@
-node_modules/
-dist/
-coverage/
-.run/
-*.log
-.env
-.env.*
-!.env.example

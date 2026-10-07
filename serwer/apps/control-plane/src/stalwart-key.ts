@@ -1,0 +1,38 @@
+import { readFileSync } from 'node:fs';
+import { StalwartAdminClient } from '@nexus-mail/stalwart-client';
+import type { AppConfig } from './config.js';
+import { DomainProblem } from './problem.js';
+
+/**
+ * The mail-server client. With `STALWART_API_KEY_PATH` the key is read at the first call that needs
+ * it and kept from then on; until the file exists every call fails with 503, while the rest of the
+ * service (the mail-token issuer above all) already answers.
+ */
+export function stalwartClient(
+  config: Pick<AppConfig, 'STALWART_URL' | 'STALWART_API_KEY' | 'STALWART_API_KEY_PATH'>,
+  read: (path: string) => string = (path) => readFileSync(path, 'utf8'),
+): StalwartAdminClient {
+  const connect = (token: string) =>
+    new StalwartAdminClient({ baseUrl: config.STALWART_URL, auth: { type: 'bearer', token } });
+  if (config.STALWART_API_KEY !== undefined) return connect(config.STALWART_API_KEY);
+  const path = String(config.STALWART_API_KEY_PATH);
+  let client: StalwartAdminClient | null = null;
+  const current = (): StalwartAdminClient => {
+    if (client) return client;
+    let key: string;
+    try {
+      key = read(path).trim();
+    } catch {
+      key = '';
+    }
+    if (!key) throw new DomainProblem(503, 'mail-server-unavailable', 'The mail server is not ready yet');
+    client = connect(key);
+    return client;
+  };
+  return new Proxy({} as StalwartAdminClient, {
+    get: (_target, name) => {
+      const value: unknown = Reflect.get(current(), name);
+      return typeof value === 'function' ? (value as (...args: unknown[]) => unknown).bind(current()) : value;
+    },
+  });
+}

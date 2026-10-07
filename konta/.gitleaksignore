@@ -1,9 +1,0 @@
-# Verified findings (docs/security/skany/gitleaks.md in the coordination repository).
-d4fed07f06940296b769d4fb8fc7a2a912b1b665:test/support/flows.ts:generic-api-key:5
-d4fed07f06940296b769d4fb8fc7a2a912b1b665:test/integration/services.test.ts:generic-api-key:49
-d4fed07f06940296b769d4fb8fc7a2a912b1b665:test/integration/services.test.ts:generic-api-key:105
-d4fed07f06940296b769d4fb8fc7a2a912b1b665:test/integration/services.test.ts:generic-api-key:115
-d4fed07f06940296b769d4fb8fc7a2a912b1b665:test/integration/services.test.ts:generic-api-key:159
-d4fed07f06940296b769d4fb8fc7a2a912b1b665:test/integration/account-api.test.ts:generic-api-key:108
-d4fed07f06940296b769d4fb8fc7a2a912b1b665:test/integration/account-api.test.ts:generic-api-key:112
-be1034967f7e3238a2c2dfca05b41d356d95ee80:test/integration/oidc-flow.test.ts:generic-api-key:17

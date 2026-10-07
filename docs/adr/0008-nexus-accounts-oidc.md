@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | przyjęta |
+| **Status** | zastąpiona przez ADR-0031 (konta w Nexus Home); fakty o katalogu OIDC Stalwarta nadal obowiązują |
 | **Data** | 2026-09-29 |
 | **Dotyczy** | `nexus-mail-accounts`, Stalwart (`x:Directory` typu `Oidc`), wszystkie klienty |
 

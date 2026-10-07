@@ -46,8 +46,6 @@ services:
       - tempo:/var/tempo
     networks: [internal]
 
-  accounts:
-    environment: { OTEL_EXPORTER_OTLP_ENDPOINT: 'http://tempo:4318', OTEL_SERVICE_NAME: accounts }
   control-plane:
     environment: { OTEL_EXPORTER_OTLP_ENDPOINT: 'http://tempo:4318', OTEL_SERVICE_NAME: control-plane }
   admin-api:

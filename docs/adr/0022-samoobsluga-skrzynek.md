@@ -1,6 +1,6 @@
 # ADR-0022: Samoobsługowe zakładanie skrzynek (Account Center)
 
-- Status: przyjęta
+- Status: przyjęta; adres logowania i tokeny zmienione przez ADR-0031 (pierwsza skrzynka konta Home w płaszczyźnie sterowania)
 - Data: 2026-09-30
 
 ## Kontekst

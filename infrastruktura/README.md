@@ -15,16 +15,23 @@ i kopie zapasowe — kolejne etapy F15 (`docs/plan-f15.md` w repozytorium koordy
 
 ## Kolejność startu
 
-1. `postgres` (bazy `accounts`, `control`, `admin` z `postgres/init.sql`), `valkey`, `clamd` (z milterem na 7357).
-2. `stalwart-init` — jednorazowo: Stalwart w trybie recovery na wolumenie danych, nałożenie planu
+1. `postgres` (bazy `control`, `admin` z `postgres/init.sql`), `valkey`, `clamd` (z milterem na 7357).
+2. `control-plane` — wystawca tokenów serwera poczty (`/mail-tokens`, ADR-0031) musi odpowiadać, zanim Stalwart
+   zbuduje katalog OIDC; klucz API Stalwarta czyta z wolumenu przy pierwszym użyciu (`STALWART_API_KEY_PATH`).
+3. `stalwart-init` — jednorazowo: Stalwart w trybie recovery na wolumenie danych, nałożenie planu
    (`stalwart-plan --container`), nowy klucz API płaszczyzny sterowania w wolumenie `stalwart-credentials`.
-3. `stalwart`, potem `accounts`, `control-plane` (klucz API z wolumenu), `admin-api`, aplikacje Next.js, `caddy`.
+4. `stalwart`, `admin-api`, aplikacje Next.js, `caddy`.
+
+Konta są wyłącznie w Nexus Home (`HOME_URL`): aplikacje logują klientami OIDC Home (`nexus-mail-web`,
+`nexus-mail-account-center`, `nexus-mail-admin`, `nexus-mail-mobile`), których adresy powrotu i wylogowania
+(`https://mail.<domena>/auth/callback`, `https://mail.<domena>/` itd.) wpisuje się w konfiguracji etapu Home
+(`NEXUS_HOME_OIDC_ADRESY_KLIENTOW`).
 
 ## Zadania okresowe
 
 `scripts/maintenance.sh` wywołuje zadania płaszczyzny sterowania tokenem usługowym
-(`control_plane_service_token`): `end-probations` co godzinę i `apply-retention` (retencja poczty
-organizacji) raz na dobę. W Compose robi to usługa `maintenance` (`maintenance.sh loop`, godzina
+(`control_plane_service_token`): `end-probations` i `sync-accounts` (skrzynki kont usuniętych z Nexus Home)
+co godzinę oraz `apply-retention` (retencja poczty organizacji) raz na dobę. W Compose robi to usługa `maintenance` (`maintenance.sh loop`, godzina
 retencji UTC w `RETENTION_HOUR`, domyślnie 3), w Helm — CronJoby `maintenance-<zadanie>` z harmonogramem
 `maintenance.jobs` (kopia skryptu w `helm/nexus-mail/files`, zgodność pilnuje `make check`).
 
@@ -32,7 +39,9 @@ retencji UTC w `RETENTION_HOUR`, domyślnie 3), w Helm — CronJoby `maintenance
 
 - `compose/tls/mail.crt`, `mail.key`, `ca.crt` — certyfikat serwera poczty (SMTP/IMAP; HTTPS robi Caddy).
 - `compose/dkim/<domena>/rsa.key` i `ed25519.key` — klucze DKIM; rekordy DNS podaje płaszczyzna sterowania.
-- `compose/accounts/clients.json` — adresy powrotu klientów OIDC dla własnej domeny.
+- `compose/secrets/home_app_key` — klucz aplikacji Nexus Mail w Nexus Home (`nexus-home-cli klucz-aplikacji
+  nexus-mail`; Home trzyma tylko jego skrót w `NEXUS_HOME_KLUCZE_APLIKACJI`). `make secrets` go nie tworzy.
+- `compose/secrets/mail_token_signing_key` — klucz ES256 tokenów serwera poczty; tworzy go `make secrets`.
 
 Sekrety trafiają do usług wyłącznie jako pliki (`*_FILE`, `/run/secrets`); `.env` nie zawiera sekretów.
 
@@ -40,7 +49,7 @@ Sekrety trafiają do usług wyłącznie jako pliki (`*_FILE`, `/run/secrets`); `
 
 | Plik | Cel |
 |---|---|
-| `compose.dev.yaml` | porty na 127.0.0.1 (tabela CLAUDE.md), bez Caddy; katalog OIDC tylko z `DEV_ACCOUNTS_ISSUER` |
+| `compose.dev.yaml` | porty na 127.0.0.1 (tabela CLAUDE.md), bez Caddy |
 | `compose.test.yaml` | bez portów i bez Caddy — test dymny obok innych usług hosta |
 | `compose.assistant.yaml` | asystent i Ollama; ustawia `ASSISTANT_URL` webmaila |
 | `compose.observability.yaml` | Prometheus, blackbox, alerty, Loki, Alloy, Grafana |
@@ -54,7 +63,7 @@ znacznik w każdej bazie, kopia, `down --volumes`, odtworzenie, porównanie znac
 
 `helm/nexus-mail` — te same obrazy i zmienne: Deploymenty usług Node z sondami zdrowia, StatefulSet
 Stalwarta z `stalwart-init` jako init container (klucz API publikowany do Secretu płaszczyzny sterowania),
-Ingress dla czterech hostów (JMAP/DAV prosto do Stalwarta), Service `LoadBalancer` dla portów poczty.
+Ingress dla trzech hostów (JMAP/DAV prosto do Stalwarta, wymiana tokenu poczty do płaszczyzny sterowania), Service `LoadBalancer` dla portów poczty.
 PostgreSQL i Valkey — zewnętrzne (usługi zarządzane lub operatory). `helm lint helm/nexus-mail`.
 
 ## Terraform

@@ -21,12 +21,11 @@ provider "github" {
 
 locals {
   repositories = {
-    "nexus-mail"          = ["verify"]
-    "nexus-mail-server"   = ["verify", "integration"]
-    "nexus-mail-accounts" = ["verify"]
-    "nexus-mail-copilot"  = ["verify", "image"]
-    "nexus-mail-admin"    = ["verify", "image"]
-    "nexus-mail-infra"    = ["check"]
+    "nexus-mail"         = ["verify"]
+    "nexus-mail-server"  = ["verify", "integration"]
+    "nexus-mail-copilot" = ["verify", "image"]
+    "nexus-mail-admin"   = ["verify", "image"]
+    "nexus-mail-infra"   = ["check"]
   }
 }
 

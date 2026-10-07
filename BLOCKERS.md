@@ -16,7 +16,6 @@ Kolumna „Jedyny brakujący krok” to czynność właściciela lub dostawcy.
 | Aplikacja iOS i macOS | (w toku — F11/F15) | runner macOS z Xcode, konto Apple Developer |
 | Budowa Windows | (w toku — F15) | runner Windows w CI |
 | Publikacja w sklepach | (w toku — F15) | konta Google Play i App Store Connect |
-| Captcha rejestracji | Turnstile i hCaptcha w Nexus Accounts, obowiązkowa w trybie produkcyjnym, sekret `captcha_secret` w Compose | klucze Cloudflare Turnstile albo hCaptcha |
 | Podpięcie Account Center pod `danaco-nexus.pl` | (w toku — F6) | wdrożenie fragmentu Caddy na produkcji (decyzja właściciela) |
 | Uruchomienie CI na GitHub | workflow `ci` i `release` (release-please, Trivy, cosign) we wszystkich 6 repozytoriach, akcje przypięte do SHA, actionlint czysty, ochrona gałęzi jako kod (`terraform/github`) | zdalne repozytoria GitHub i sekrety |
 | Publikacja historii `nexus-mail` | klucze lokalnych buildów `.next` w historii opisane (`docs/security/skany/gitleaks.md`), `.next/` ignorowany | przed pierwszym `git push`: `git filter-repo --path-glob '*/.next/*' --invert-paths` (przepisanie historii — decyzja właściciela przy publikacji) |
