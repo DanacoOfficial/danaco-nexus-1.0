@@ -17,6 +17,29 @@ config=/tmp/stalwart-init.json
 echo '{"@type": "RocksDb", "path": "/var/lib/stalwart/"}' >"$config"
 recovery=$(head -c 24 /dev/urandom | od -An -tx1 | tr -d ' \n')
 port=18080
+accounts=/var/lib/stalwart/.nexus-accounts
+
+# Stalwart 0.16 creates the default roles and the Authentication object that assigns them to administrators
+# and users only on a normal start (recovery mode skips them, manager/defaults.rs), and only while no
+# Authentication object exists. The plan's switch of the default directory writes that object, so on an
+# empty volume it must not come first: administrators would keep the Admin role with no permissions (403).
+# A fresh volume therefore gets one normal start that creates the defaults; nothing listens outside this
+# container and the server stops as soon as it answers.
+if [ ! -f "$accounts" ]; then
+  stalwart --config="$config" &
+  defaults=$!
+  attempt=0
+  until node -e "fetch('http://127.0.0.1:8080/healthz/live').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"; do
+    attempt=$((attempt + 1))
+    if [ "$attempt" -ge 150 ]; then
+      echo 'stalwart-init: server did not start to create its defaults' >&2
+      exit 1
+    fi
+    sleep 0.2
+  done
+  kill -INT "$defaults"
+  wait "$defaults" || true
+fi
 
 # Recovery mode lives only in this one-shot container, for the duration of the apply, behind a random
 # password; the port is not published.
@@ -43,11 +66,10 @@ apply_plan() {
   stalwart-cli --no-color create Action/ReloadSettings >/dev/null
 }
 
-# Once the mail-token directory is the default, Stalwart treats every account as external: it refuses
-# their credentials, and an API key made in the same apply gets no permissions. So the first run creates the
-# accounts with their passwords and the control plane's API key under the internal directory, and only then
+# Once the mail-token directory is the default, Stalwart treats every account as external and refuses to
+# set their credentials (jmap registry/mapping/principal.rs). So the first run creates the accounts with
+# their passwords and the control plane's API key under the internal directory, and only then
 # switches the default; later runs leave the credentials (and the key and app passwords kept with them).
-accounts=/var/lib/stalwart/.nexus-accounts
 default_directory=${OIDC_DEFAULT_DIRECTORY:-true}
 if [ ! -f "$accounts" ]; then
   apply_plan false true
