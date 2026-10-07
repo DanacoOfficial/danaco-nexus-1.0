@@ -120,7 +120,7 @@ def test_authorize_bez_sesji_i_zle_zadania(klient, odpowiedzi) -> None:
 
 @pytest.mark.parametrize(
     ("plan", "status", "dostepne"),
-    [("pro", "aktywna", WSZYSTKIE), ("osobisty", "zalegla", WSZYSTKIE), (None, "brak", ["nexus"])],
+    [("pro", "aktywna", WSZYSTKIE), ("osobisty", "zalegla", WSZYSTKIE), (None, "brak", WSZYSTKIE)],
 )
 def test_dostep_tokenem_i_kluczem_daja_ta_sama_decyzje(
     klient, odpowiedzi, zaloz_konto, plan, status, dostepne

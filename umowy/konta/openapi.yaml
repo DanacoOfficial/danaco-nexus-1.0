@@ -449,8 +449,7 @@ components:
       enum: [nexus, nexus-one, nexus-mail]
       description: |
         `nexus` — aplikacja i witryna Nexusa (każde aktywne konto, bo próba działa w przeglądarce);
-        `nexus-one` i `nexus-mail` — wymagają opłaconego planu. Reguła dla `nexus-mail` jest założeniem
-        do potwierdzenia przed etapem 4.
+        `nexus-one` i `nexus-mail` — każde aktywne konto, niezależnie od planu (decyzja właściciela 07.10.2026).
     Zakres:
       type: string
       enum:
@@ -694,7 +693,7 @@ components:
         dostep: { type: boolean, description: Czy konto ma dostęp do pytanej aplikacji. }
         powod:
           type: [string, "null"]
-          enum: [konto_nieznane, konto_nieaktywne, brak_planu, null]
+          enum: [konto_nieznane, konto_nieaktywne, null]
           description: Powód odmowy; `null`, gdy dostęp jest.
         konto_aktywne: { type: boolean, description: "`false` dla konta zablokowanego i nieistniejącego." }
         plan: { type: [string, "null"] }
