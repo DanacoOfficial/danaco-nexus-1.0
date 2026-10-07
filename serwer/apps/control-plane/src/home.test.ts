@@ -58,14 +58,23 @@ describe('Nexus Home access tokens', () => {
 });
 
 describe('Nexus Home access decisions', () => {
+  // Answer shaped as `Dostep` of the account contract (plans of 07.10.2026): a `free` account has no
+  // assistant plan, yet every active account has access to Nexus Mail.
   const decision = {
     sub: 'konto-1',
     aplikacja: 'nexus-mail',
     dostep: true,
     powod: null,
+    konto_aktywne: true,
+    plan: null,
+    nexus_active: false,
+    nexus_uslugi: [],
+    nexus_krotnosc_agenta: 0,
+    aplikacje: ['nexus', 'nexus-one', 'nexus-mail'],
+    grupa: null,
     email: 'ewa@example.com',
+    email_verified: true,
     name: 'Ewa',
-    plan: 'pro',
   };
 
   function home(status: number, body: unknown = decision) {
@@ -89,6 +98,17 @@ describe('Nexus Home access decisions', () => {
     expect(calls).toEqual([
       { url: `${HOME_ISSUER}/api/dostep/ja?aplikacja=nexus-mail`, authorization: 'Bearer person-token' },
     ]);
+  });
+
+  it('decides on access alone, whatever the plan and services of the account', async () => {
+    const ultra = {
+      ...decision,
+      plan: 'ultra',
+      nexus_active: true,
+      nexus_uslugi: ['agent'],
+      nexus_krotnosc_agenta: 20,
+    };
+    expect(await home(200, ultra).accounts.byToken('t')).toEqual(await home(200).accounts.byToken('t'));
   });
 
   it('treats 401 as an ended session and other errors as Home being unavailable', async () => {
