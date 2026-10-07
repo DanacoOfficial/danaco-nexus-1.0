@@ -10,7 +10,7 @@ Type=oneshot
 User=caddy
 Group=caddy
 ExecStart=/usr/bin/python3 /usr/local/sbin/danaco-nexus-seo-agregaty \
-    --dziennik /danaco-services/logs/danaco-nexus-1.0/nexus-home/produkcja/caddy/danaco-nexus.access.log \
+    --dziennik /danaco-services/logs/danaco-nexus-1.0/nexus/produkcja/caddy/danaco-nexus.access.log \
     --wyniki /var/lib/danaco-nexus-seo/dziennik --dns
 StateDirectory=danaco-nexus-seo
 StateDirectoryMode=0755
