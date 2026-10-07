@@ -38,8 +38,13 @@ export const ADMINISTRATOR = {
     "pod numerem KRS\u00a00000882447; NIP\u00a05482734802, REGON\u00a0388115432, kapitał zakładowy 555\u00a0000,00\u00a0zł.",
 };
 
-const WERSJA = "1.3";
-const OBOWIAZUJE_OD = "28 września 2026";
+/** Konto, plany, płatności i grupy prowadzi Nexus Home pod adresem `ADMINISTRATOR.witryna`;
+ * aplikacja działa pod osobnym adresem i loguje kontem Nexus Home. */
+const HOME = "Nexus Home";
+const ADRES_APLIKACJI = "https://app.danaco-nexus.pl";
+
+const WERSJA = "1.3.1";
+const OBOWIAZUJE_OD = "7 października 2026";
 
 const REJESTR = ADMINISTRATOR.daneRejestrowe ? `\n\n${ADMINISTRATOR.daneRejestrowe}` : "";
 
@@ -65,10 +70,10 @@ Do działania usługi potrzebni są natomiast dostawcy zewnętrzni: dostawca sil
       tytul: "2. Czego dotyczy ta polityka",
       tresc: `Polityka obejmuje wszystkie części produktu ${ADMINISTRATOR.produkt}:
 
-- stronę produktu i portal pod adresem ${ADMINISTRATOR.witryna},
-- konto klienta zakładane w portalu,
-- aplikację Nexus (rozmowy z agentem, rozmowa głosowa, pliki, poczta, kalendarz, chmura osobista, baza wiedzy),
-- wejście bez rejestracji pod adresem \`/wyprobuj\`, czyli tę samą aplikację na koncie próbnym,
+- ${HOME} pod adresem ${ADMINISTRATOR.witryna}, w którym zakładasz konto i zarządzasz nim: logowanie, profil, plany, płatności i grupy,
+- stronę produktu i portal (blog, centrum wiedzy, dokumentacja, formularz kontaktu),
+- aplikację Nexus pod adresem ${ADRES_APLIKACJI}, do której logujesz się kontem ${HOME} (rozmowy z agentem, rozmowa głosowa, pliki, poczta, kalendarz, chmura osobista, baza wiedzy),
+- wejście bez rejestracji pod adresem \`/wyprobuj\` w aplikacji, czyli tę samą aplikację na koncie próbnym, które Nexus zakłada w ${HOME},
 - okno aplikacji dodane z przeglądarki na telefonie, tablecie albo komputerze – ta sama usługa, jedno logowanie.
 
 Każde konto ma w Nexusie własną przestrzeń. Rozmowy, pliki, przebiegi zadań, podłączone skrzynki pocztowe, spis Twoich kolekcji bazy wiedzy i materiały badawcze są przypisane do konta, które je założyło, i widzi je wyłącznie jego właściciel – także wtedy, gdy ta sama osoba ma u nas kilka kont. Na urządzeniu nie zostaje nic poza oknem aplikacji.
@@ -86,10 +91,12 @@ Polityka nie obejmuje serwisów, do których przejdziesz z odsyłacza w wynikach
 
 | Kategoria | Co dokładnie | Skąd pochodzi |
 |---|---|---|
-| Konto klienta portalu | adres poczty, hasło wyłącznie jako skrót Argon2, imię lub nazwa, nazwa firmy, wybrany plan, daty założenia, zmiany i ostatniego logowania | formularz rejestracji i profil |
+| Konto w ${HOME} | adres poczty, hasło wyłącznie jako skrót Argon2, imię lub nazwa, nazwa firmy, wybrany plan, daty założenia, zmiany i ostatniego logowania | formularz rejestracji i profil w ${HOME} |
+| Dane konta w aplikacji Nexus | identyfikator konta ${HOME}, adres poczty, imię lub nazwa, plan, przynależność do grupy i rola w niej, daty pierwszego logowania i ostatniego sprawdzenia konta | przekazywane przez ${HOME} przy logowaniu do aplikacji i przy jej pracy |
 | Sesja i logowanie | skrót tokenu sesji, adres IP, nagłówek przeglądarki (User-Agent), daty założenia, ostatniej aktywności i wygaśnięcia | zapisywane automatycznie przy logowaniu |
-| Odzyskiwanie hasła | skrót tokenu jednorazowego, data utworzenia, wygaśnięcia i użycia | formularz odzyskiwania hasła |
-| Potwierdzenie adresu poczty | skrót tokenu jednorazowego, data utworzenia, wygaśnięcia i użycia | odsyłacz potwierdzający wysłany po rejestracji |
+| Logowanie do aplikacji kontem ${HOME} | zaszyfrowany token odświeżania sesji wydany przez ${HOME}, token tożsamości i daty jego sprawdzenia; na czas logowania także jednorazowe dane, które wiążą powrót z ${HOME} z rozpoczętym logowaniem | logowanie w aplikacji Nexus |
+| Odzyskiwanie hasła | skrót tokenu jednorazowego, data utworzenia, wygaśnięcia i użycia | formularz odzyskiwania hasła w ${HOME} |
+| Potwierdzenie adresu poczty | skrót tokenu jednorazowego, data utworzenia, wygaśnięcia i użycia | odsyłacz potwierdzający wysłany po rejestracji w ${HOME} |
 | Wiadomość z formularza kontaktu | imię lub nazwa, adres poczty, temat, treść wiadomości, data i stan obsługi | formularz kontaktu |
 | Praca z agentem | rozmowy i ich tytuły, wiadomości, przebiegi zadań wraz z liczbą zużytych tokenów, wywołania narzędzi z danymi wejściowymi i podsumowaniem wyniku | Twoje polecenia w aplikacji |
 | Rozmowa głosowa | nagranie Twojej wypowiedzi z mikrofonu, rozpoznany z niego tekst oraz tekst odpowiedzi czytanej na głos | włączenie rozmowy głosowej w aplikacji |
@@ -101,13 +108,15 @@ Polityka nie obejmuje serwisów, do których przejdziesz z odsyłacza w wynikach
 | Chmura osobista | nazwy, ścieżki i treść plików oraz folderów | magazyn Nextcloud tej instalacji |
 | Klucze urządzeń | nazwa i rodzaj urządzenia, skrót klucza, data ostatniego użycia | włączenie połączenia z komputerem albo dodatku do przeglądarki |
 | Powiadomienia | adres punktu odbioru powiadomień w przeglądarce, klucze szyfrujące, nagłówek przeglądarki, nazwa urządzenia | zgoda na powiadomienia udzielona w przeglądarce |
-| Płatności | wybrany plan, okres i stan subskrypcji wraz z datą końca okresu próbnego, identyfikatory klienta i subskrypcji w Stripe, numer, kwota i stan faktury, odsyłacze do dokumentu, treść zdarzeń rozliczeniowych | zakup planu i przedłużenie zakresu pracy |
-| Kredyty konta | saldo kredytów, suma przydzielonych i zużytych oraz księga zmian: data, liczba kredytów, powód, saldo po operacji i wskazanie zadania, którego dotyczy | przydział z planu, doładowanie i praca agenta |
+| Płatności | wybrany plan, okres i stan subskrypcji wraz z datą końca okresu próbnego, identyfikatory klienta i subskrypcji w Stripe, numer, kwota i stan faktury, odsyłacze do dokumentu, treść zdarzeń rozliczeniowych | zakup planu i przedłużenie zakresu pracy w ${HOME} |
+| Kredyty konta | saldo kredytów, suma przydzielonych i zużytych oraz księga zmian: data, liczba kredytów, powód, saldo po operacji i wskazanie zadania, którego dotyczy; księgę prowadzi ${HOME}, a aplikacja Nexus przekazuje do niej naliczenia za wykonane zadania | przydział z planu, doładowanie i praca agenta |
 | Pokaz bez konta | sesja gościa, adres IP, pliki wgrane na pokaz i treść wiadomości do agenta | wejście na stronę pokazu |
 
 Nagranie z mikrofonu leży w katalogu roboczym serwera tylko na czas rozpoznania mowy i jest kasowane zaraz po nim. Zapisany zostaje rozpoznany tekst, jeżeli wyślesz go jako wiadomość do agenta.
 
 Wiadomości poczty, wydarzenia kalendarza i pliki chmury osobistej zostają tam, gdzie są: na serwerze Twojego dostawcy poczty oraz w chmurze osobistej tej instalacji. Nexus nie prowadzi ich własnej kopii. Do bazy trafia wyłącznie to, co powstaje w czasie pracy: treść rozmowy z agentem, pliki, które zapiszesz, oraz działanie przygotowane do zatwierdzenia – wysyłka wiadomości albo usunięcie wydarzenia – razem z jego treścią.
+
+Konto, plany, płatności i grupy prowadzi ${HOME}. Aplikacja Nexus nie przechowuje hasła do konta: logowanie odbywa się w ${HOME}, a aplikacja dostaje od niego wyłącznie potwierdzenie tożsamości i dane konta wymienione w tabeli.
 
 Numerów kart płatniczych nie przyjmujemy i nie przechowujemy – dane karty podajesz bezpośrednio na stronie Stripe.`,
     },
@@ -128,7 +137,7 @@ Numerów kart płatniczych nie przyjmujemy i nie przechowujemy – dane karty po
 | Wysyłka powiadomień do przeglądarki | punkt odbioru i klucze szyfrujące | art. 6 ust. 1 lit. a RODO – zgoda udzielona w przeglądarce |
 | Obrona przed roszczeniami i dochodzenie roszczeń | dane konta, rozliczeń i korespondencji | art. 6 ust. 1 lit. f RODO – prawnie uzasadniony interes |
 
-Podanie adresu poczty i hasła jest konieczne do założenia konta. Bez nich nie da się zawrzeć umowy. Pozostałe dane profilu podajesz dobrowolnie.`,
+Podanie adresu poczty i hasła jest konieczne do założenia konta w ${HOME}. Bez nich nie da się zawrzeć umowy. Pozostałe dane profilu podajesz dobrowolnie.`,
     },
     {
       id: "model",
@@ -165,8 +174,8 @@ Agent pracuje wyłącznie narzędziami zarejestrowanymi w Nexusie. Działanie na
 |---|---|---|---|
 | Dostawca silnika (Stany Zjednoczone) | podmiot przetwarzający | treść bieżącego zadania w zakresie opisanym w rozdziale 5 | przy każdym poleceniu dla agenta |
 | Google (usługa mowy Google Cloud) | podmiot przetwarzający | nagranie Twojej wypowiedzi z mikrofonu wraz z kodem języka oraz tekst, który agent ma przeczytać na głos | przy rozmowie głosowej, gdy na serwerze jest zapisany klucz Google Cloud – wtedy mowę rozpoznaje Google, a model lokalny jest zapasem |
-| Stripe | podmiot przetwarzający | adres poczty i nazwa klienta, wybrany plan, dane płatności podane w kasie Stripe | wyłącznie przy zakupie i obsłudze planu płatnego |
-| Dostawca serwera poczty | odbiorca techniczny | adres odbiorcy, temat i treść wysyłanej wiadomości | przy wiadomościach portalu o odzyskaniu hasła, zmianie hasła i usunięciu konta, jeżeli wysyłka przez serwer SMTP jest włączona, oraz gdy zatwierdzisz wysyłkę zleconą agentowi |
+| Stripe | podmiot przetwarzający | adres poczty i nazwa klienta, wybrany plan, dane płatności podane w kasie Stripe | wyłącznie przy zakupie i obsłudze planu płatnego w ${HOME} |
+| Dostawca serwera poczty | odbiorca techniczny | adres odbiorcy, temat i treść wysyłanej wiadomości | gdy portal potwierdza wiadomość z formularza kontaktu albo zawiadamia o wycofaniu opublikowanych stron (jeżeli wysyłka przez serwer SMTP jest włączona) oraz gdy zatwierdzisz wysyłkę zleconą agentowi |
 | Dostawca usługi powiadomień przeglądarki | odbiorca techniczny | adres punktu odbioru i zaszyfrowana treść powiadomienia | gdy włączysz powiadomienia |
 | Serwisy wskazane w zadaniu | odbiorca | zapytanie wyszukiwania i adres strony | gdy zlecisz zadanie badawcze |
 
@@ -193,8 +202,10 @@ Kopię lub opis zastosowanego zabezpieczenia otrzymasz po napisaniu na ${ADMINIS
       tresc: `| Dane | Okres |
 |---|---|
 | Konto próbne („Wypróbuj bez rejestracji”) | 2 dni od założenia; potem usuwane automatycznie razem z rozmowami, plikami i pozostałymi danymi konta |
-| Konto klienta portalu | do czasu usunięcia konta; usunięcie jest nieodwracalne i kasuje konto wraz z sesjami, tokenami odzyskiwania oraz rozmowami, plikami, bazą wiedzy, stronami, projektami i chmurą konta |
-| Sesja portalu | do wygaśnięcia ciasteczka (domyślnie 14 dni) albo do 7 dni bezczynności – rozstrzyga krótszy termin; rekordy wygasłe są kasowane przy kolejnym logowaniu |
+| Konto w ${HOME} | do czasu usunięcia konta; usunięcie jest nieodwracalne i kasuje konto wraz z sesjami i tokenami odzyskiwania, a aplikacja Nexus automatycznie kasuje potem rozmowy, pliki, bazę wiedzy, strony, projekty i chmurę konta |
+| Dane konta w aplikacji Nexus | do usunięcia konta w ${HOME}; aplikacja kasuje je razem z pozostałymi danymi konta |
+| Sesja ${HOME} | do wygaśnięcia ciasteczka (domyślnie 14 dni) albo do 7 dni bezczynności – rozstrzyga krótszy termin; rekordy wygasłe są kasowane przy kolejnym logowaniu |
+| Jednorazowe dane rozpoczętego logowania do aplikacji | 10 minut |
 | Sesja aplikacji | do wygaśnięcia (domyślnie 30 dni) albo do wylogowania |
 | Token odzyskiwania hasła | do użycia albo do wygaśnięcia (domyślnie 30 minut) |
 | Token potwierdzenia adresu poczty | do użycia albo do wygaśnięcia (24 godziny) |
@@ -220,7 +231,7 @@ Kopię lub opis zastosowanego zabezpieczenia otrzymasz po napisaniu na ${ADMINIS
 
 - **dostępu** do danych i uzyskania ich kopii,
 - **sprostowania** danych nieprawidłowych lub niekompletnych,
-- **usunięcia** danych; konto klienta usuniesz samodzielnie w panelu – operacja wymaga hasła i słowa potwierdzenia, i jest nieodwracalna,
+- **usunięcia** danych; konto prowadzi ${HOME}, a jego usunięcie jest nieodwracalne i kasuje także dane konta w aplikacji Nexus,
 - **ograniczenia przetwarzania**,
 - **przenoszenia** danych przetwarzanych na podstawie umowy lub zgody,
 - **sprzeciwu** wobec przetwarzania opartego na prawnie uzasadnionym interesie,
@@ -233,9 +244,10 @@ Masz też prawo wnieść skargę do Prezesa Urzędu Ochrony Danych Osobowych, ul
     {
       id: "bezpieczenstwo",
       tytul: "10. Jak chronimy dane",
-      tresc: `- Hasło Twojego konta zapisujemy wyłącznie jako skrót algorytmem Argon2. Nie trzymamy go w postaci jawnej i nie jesteśmy w stanie go odczytać – przy logowaniu porównujemy wyłącznie skróty.
+      tresc: `- Hasło Twojego konta zapisujemy wyłącznie jako skrót algorytmem Argon2, i to tylko w ${HOME} – aplikacja Nexus hasła nie dostaje. Nie trzymamy go w postaci jawnej i nie jesteśmy w stanie go odczytać – przy logowaniu porównujemy wyłącznie skróty.
+- Token odświeżania sesji, który aplikacja Nexus dostaje od ${HOME}, przechowujemy zaszyfrowany. Aplikacja co kilka minut sprawdza go w ${HOME}, więc wylogowanie albo blokada konta w ${HOME} kończy także sesję aplikacji.
 - Inaczej jest z hasłem do skrzynki pocztowej, którą podłączasz samodzielnie. Musi zostać w postaci czytelnej, bo serwer loguje się nim w Twoim imieniu przy każdym sprawdzeniu i wysłaniu wiadomości. Leży w pliku na serwerze dostępnym wyłącznie dla konta usługi, osobnym dla każdego konta użytkownika. Usuniesz je, kasując konto poczty w module Poczta. Tak samo przechowywane jest hasło aplikacji do chmury osobistej.
-- Ciasteczko sesji ma flagi \`HttpOnly\` i \`SameSite=Lax\`. Flagę \`Secure\` włącza ustawienie serwera \`NEXUS_COOKIE_SECURE\`, domyślnie włączone; nie zależy ona od tego, czy dane połączenie jest szyfrowane. W bazie leży wyłącznie skrót tokenu; tokenu w postaci jawnej nie zapisujemy.
+- Ciasteczka sesji aplikacji i ${HOME} mają flagi \`HttpOnly\` i \`SameSite=Lax\`. Flagę \`Secure\` włączają ustawienia serwera \`NEXUS_COOKIE_SECURE\` i \`NEXUS_HOME_COOKIE_SECURE\`, domyślnie włączone; nie zależy ona od tego, czy dane połączenie jest szyfrowane. W bazie leży wyłącznie skrót tokenu; tokenu w postaci jawnej nie zapisujemy.
 - Połączenie z serwerem idzie przez HTTPS.
 - Liczba prób logowania, odzyskiwania hasła, wysyłki formularza kontaktu i usunięcia konta jest ograniczona w czasie.
 - Żądania zmieniające stan wymagają nagłówka aplikacji, co blokuje żądania wywołane z obcej witryny.
@@ -303,9 +315,9 @@ Kontakt: ${ADMINISTRATOR.poczta}.
 
 W regulaminie używamy następujących pojęć:
 
-- **Usługa** – ${ADMINISTRATOR.produkt} wraz z portalem i aplikacją. Aplikację dodaje się z przeglądarki jako osobne okno na telefonie, tablecie albo komputerze; to ta sama usługa i to samo konto, nie osobny produkt do kupienia.
+- **Usługa** – ${ADMINISTRATOR.produkt} wraz z ${HOME}, portalem i aplikacją. Aplikację dodaje się z przeglądarki jako osobne okno na telefonie, tablecie albo komputerze; to ta sama usługa i to samo konto, nie osobny produkt do kupienia.
 - **Użytkownik** – osoba korzystająca z Usługi, w tym osoba korzystająca z pokazu bez konta.
-- **Konto** – konto klienta zakładane w portalu.
+- **Konto** – konto klienta zakładane i prowadzone w ${HOME} pod adresem ${ADMINISTRATOR.witryna}. Tym samym kontem Użytkownik loguje się do aplikacji Nexus pod adresem ${ADRES_APLIKACJI}.
 - **Agent** – część Usługi wykonująca zadania na polecenie Użytkownika z udziałem silnika dostawcy opisanego w polityce prywatności.
 - **Plan** – zakres Usługi wybrany przez Użytkownika. Wszystkie plany są płatne.
 - **Zakres pracy** – ilość pracy Agenta przypadająca na okres rozliczeniowy planu. Rozlicza ją wewnętrzna jednostka Usługodawcy, której Użytkownik nie kupuje osobno i nie przelicza: w Usłudze widzi wykorzystanie zakresu, a nie liczbę jednostek. Po wyczerpaniu zakresu dostęp przedłuża się kwotą wskazaną przez Użytkownika.`,
@@ -316,8 +328,8 @@ W regulaminie używamy następujących pojęć:
       tresc: `Usługodawca świadczy następujące usługi:
 
 1. **Portal** – dostęp do treści informacyjnych, dokumentacji, bloga i centrum wiedzy oraz formularz kontaktu. Nie wymaga Konta.
-2. **Konto klienta** – rejestracja, logowanie, profil, wgląd w plan i faktury, odzyskiwanie hasła, usunięcie Konta.
-3. **Aplikacja Nexus** – rozmowa z Agentem, praca na plikach, rozpoznawanie tekstu, konwersje dokumentów i obrazów, transkrypcja nagrań, poczta, kalendarz, chmura osobista, baza wiedzy, moduł badawczy, tworzenie stron oraz rozmowa głosowa.
+2. **Konto klienta w ${HOME}** – rejestracja, logowanie, profil, zakup i zmiana planu, wgląd w plan i faktury, grupy, odzyskiwanie hasła, usunięcie Konta.
+3. **Aplikacja Nexus** – dostępna po zalogowaniu Kontem: rozmowa z Agentem, praca na plikach, rozpoznawanie tekstu, konwersje dokumentów i obrazów, transkrypcja nagrań, poczta, kalendarz, chmura osobista, baza wiedzy, moduł badawczy, tworzenie stron oraz rozmowa głosowa.
 4. **Wejście bez rejestracji** – pod adresem \`/wyprobuj\` Usługodawca zakłada Konto próbne i udostępnia na nim Aplikację Nexus w pełnym zakresie funkcji, z przydziałem kredytów i przestrzeni okresu próbnego oraz terminem ważności. Po jego upływie Konto próbne wraz z rozmowami i plikami jest kasowane. Założenie Konta klienta przenosi pracę na konto stałe.
 
 Agent działa wyłącznie narzędziami zarejestrowanymi w Usłudze. Usługodawca nie obiecuje funkcji spoza tego zestawu; aktualny wykaz podaje strona **Funkcje** i dokumentacja.`,
@@ -338,29 +350,31 @@ Korzystanie z internetu wiąże się z ryzykiem typowym dla sieci publicznej. Us
     {
       id: "konto",
       tytul: "4. Konto klienta",
-      tresc: `1. Umowa o prowadzenie Konta zostaje zawarta z chwilą poprawnej rejestracji.
+      tresc: `Konto zakłada się i prowadzi w ${HOME} pod adresem ${ADMINISTRATOR.witryna}. Aplikacja Nexus nie ma osobnej rejestracji: logowanie do niej przekierowuje do ${HOME}.
+
+1. Umowa o prowadzenie Konta zostaje zawarta z chwilą poprawnej rejestracji.
 2. Hasło musi mieć co najmniej 12 znaków. Przechowujemy wyłącznie jego skrót algorytmem Argon2.
 3. Użytkownik odpowiada za zachowanie hasła w poufności i za działania podjęte z użyciem jego Konta.
 4. Rejestracja może być czasowo zamknięta; informuje o tym formularz rejestracji.
-5. Sesja wygasa po upływie ważności albo po 7 dniach bezczynności. Wygaśnięcie sesji nie usuwa Konta.
-6. Użytkownik może w każdej chwili usunąć Konto w panelu klienta. Operacja wymaga hasła i słowa potwierdzenia, jest **nieodwracalna** i kasuje Konto wraz z sesjami, tokenami odzyskiwania hasła oraz danymi aplikacji: rozmowami, plikami, bazą wiedzy, stronami, projektami i chmurą. Konta z opłacanym planem nie da się usunąć przed rezygnacją z planu.
+5. Sesja w ${HOME} wygasa po upływie ważności albo po 7 dniach bezczynności. Sesja aplikacji Nexus kończy się po upływie ważności, po wylogowaniu w aplikacji, a także po wylogowaniu albo zablokowaniu Konta w ${HOME}. Wygaśnięcie sesji nie usuwa Konta.
+6. Użytkownik może w każdej chwili usunąć Konto w ${HOME}. Usunięcie jest **nieodwracalne** i kasuje Konto wraz z sesjami i tokenami odzyskiwania hasła, a aplikacja Nexus kasuje potem automatycznie dane aplikacji: rozmowy, pliki, bazę wiedzy, strony, projekty i chmurę. Konta z opłacanym planem nie da się usunąć przed rezygnacją z planu.
 7. Usługodawca może zablokować lub usunąć Konto, gdy Użytkownik rażąco narusza regulamin albo przepisy prawa, po uprzednim wezwaniu do zaprzestania naruszenia, chyba że naruszenie zagraża bezpieczeństwu Usługi lub innych osób.`,
     },
     {
       id: "plany",
       tytul: "5. Plany i płatności",
-      tresc: `1. Usługa jest dostępna w planach **Osobisty**, **Pro** i **Grupa**. Zakres każdego planu podaje strona **Cennik**.
+      tresc: `1. Usługa jest dostępna w planach **Osobisty**, **Pro** i **Grupa**. Zakres każdego planu podaje strona **Cennik**. Plan kupuje się, zmienia i opłaca w ${HOME}.
 2. Wszystkie trzy plany są płatne. Plan Osobisty zaczyna się okresem próbnym: przez pierwsze 7 dni nie pobieramy opłaty, kartę podajesz od razu przy zakupie, a po upływie tych dni subskrypcja przechodzi w płatną bez dodatkowego kroku. Rezygnacja przed końcem okresu próbnego nie kosztuje nic.
-3. Plan **Grupa** składa się z opłaty za plan i opłaty za każde miejsce (użytkownika), co najmniej dwa: liczbę miejsc wskazuje Użytkownik przy zakupie, a cena jest sumą opłaty za plan i iloczynu ceny za miejsce i liczby miejsc. Zakres pracy w grupie jest wspólny i przedłuża go założyciel grupy; rolę założyciela można przekazać innemu członkowi grupy.
+3. Plan **Grupa** składa się z opłaty za plan i opłaty za każde miejsce (użytkownika), co najmniej dwa: liczbę miejsc wskazuje Użytkownik przy zakupie, a cena jest sumą opłaty za plan i iloczynu ceny za miejsce i liczby miejsc. Grupę zakłada się i prowadzi w ${HOME}. Zakres pracy w grupie jest wspólny i przedłuża go założyciel grupy; rolę założyciela można przekazać innemu członkowi grupy.
 4. Ceny i limity planów rozstrzyga serwer. Cena widoczna w kasie płatności jest ceną wiążącą.
 5. Płatności obsługuje **Stripe**. Dane karty podajesz bezpośrednio na stronie Stripe; Usługodawca ich nie przyjmuje ani nie przechowuje.
 6. Subskrypcję rozlicza się w okresie miesięcznym albo rocznym, z góry, w złotych, i odnawia automatycznie na kolejny okres.
-7. Faktury wystawia Stripe. Wykaz faktur i odsyłacze do dokumentów są dostępne w panelu klienta.
-8. Rezygnację zgłasza się w panelu rozliczeniowym. Subskrypcja kończy się z upływem opłaconego okresu; do tego czasu Usługa działa bez zmian.
+7. Faktury wystawia Stripe. Wykaz faktur i odsyłacze do dokumentów są dostępne w ${HOME}.
+8. Rezygnację zgłasza się w ${HOME}. Subskrypcja kończy się z upływem opłaconego okresu; do tego czasu Usługa działa bez zmian.
 9. Kod rabatowy jest sprawdzany przed zakupem. Kod nieważny, wykorzystany albo przeterminowany nie obniża ceny.
 10. Brak zapłaty w terminie skutkuje przejściem subskrypcji w stan zaległy, a po bezskutecznym upływie terminu – utratą uprawnień planu i zatrzymaniem pracy Agenta do czasu uregulowania płatności.
 11. Plan obejmuje zakres pracy Agenta na każdy okres rozliczeniowy. Każde zadanie zmniejsza pozostały zakres, a po jego wyczerpaniu Usługa nie przyjmuje kolejnego zlecenia i informuje o tym w interfejsie. Wykorzystanie zakresu i historię zdarzeń pokazuje Aplikacja.
-12. Zakres można przedłużyć poza subskrypcją, wskazując kwotę (nie mniejszą niż kwota minimalna podana w Aplikacji). Jest to płatność jednorazowa; przeliczenie kwoty na zakres pracy prowadzi Usługodawca według przelicznika obowiązującego w chwili zapłaty, a zakres dopisuje się po potwierdzeniu wpłaty przez Stripe.`,
+12. Zakres można przedłużyć poza subskrypcją w ${HOME}, wskazując kwotę (nie mniejszą niż podana tam kwota minimalna). Jest to płatność jednorazowa; przeliczenie kwoty na zakres pracy prowadzi Usługodawca według przelicznika obowiązującego w chwili zapłaty, a zakres dopisuje się po potwierdzeniu wpłaty przez Stripe.`,
     },
     {
       id: "odstapienie",
@@ -467,7 +481,7 @@ Regulamin obowiązuje od ${OBOWIAZUJE_OD}, wersja ${WERSJA}.`,
 
 export const COOKIES: DokumentPrawny = {
   tytul: "Pliki cookie",
-  opis: "Trzy ciasteczka niezbędne do działania usługi, wpisy pamięci przeglądarki, dwa zasobniki pamięci podręcznej, zero narzędzi śledzących.",
+  opis: "Cztery ciasteczka niezbędne do działania usługi, wpisy pamięci przeglądarki, dwa zasobniki pamięci podręcznej, zero narzędzi śledzących.",
   wersja: WERSJA,
   obowiazujeOd: OBOWIAZUJE_OD,
   sekcje: [
@@ -478,7 +492,7 @@ export const COOKIES: DokumentPrawny = {
 
 Obok ciasteczek przeglądarka udostępnia pamięć lokalną (\`localStorage\`), pamięć sesji (\`sessionStorage\`) oraz pamięć podręczną aplikacji. Nexus korzysta z każdej z nich – wykaz podają rozdziały 2 i 3.
 
-**Nexus nie używa ciasteczek analitycznych, reklamowych ani ciasteczek podmiotów trzecich.** Na stronach Nexusa – w portalu, w aplikacji i w pokazie bez konta – nie ma skryptów śledzących, pikseli ani wtyczek serwisów społecznościowych.
+**Nexus nie używa ciasteczek analitycznych, reklamowych ani ciasteczek podmiotów trzecich.** Na stronach Nexusa – w ${HOME}, w portalu, w aplikacji i w pokazie bez konta – nie ma skryptów śledzących, pikseli ani wtyczek serwisów społecznościowych.
 
 Osobną sprawą są strony zbudowane przez użytkowników modułem Twórca stron i publikowane pod adresami \`/s/<adres>\`. Ich treść układa autor strony, a zasady bezpieczeństwa serwera dopuszczają w nich skrypty z zewnętrznych sieci dostarczania treści (unpkg.com, cdn.jsdelivr.net, cdnjs.cloudflare.com, esm.sh, cdn.tailwindcss.com) oraz połączenia do innych serwerów. Za to, co taka strona zapisuje w Twojej przeglądarce i dokąd wysyła dane, odpowiada jej autor; ta informacja tego nie obejmuje.`,
     },
@@ -488,12 +502,13 @@ Osobną sprawą są strony zbudowane przez użytkowników modułem Twórca stron
       tresc: `| Nazwa | Do czego służy | Zasięg | Czas życia |
 |---|---|---|---|
 | \`nexus_session\` | utrzymanie sesji zalogowanego użytkownika aplikacji | domena \`danaco-nexus.pl\` wraz z poddomenami, w tym \`cloud.danaco-nexus.pl\` – jedno logowanie do aplikacji i chmury osobistej | domyślnie 30 dni |
-| \`nexus_portal\` | utrzymanie sesji konta klienta w portalu | domena \`danaco-nexus.pl\` wraz z poddomenami | domyślnie 14 dni; sesja wygasa też po 7 dniach bezczynności |
+| \`nexus_logowanie_home\` | powiązanie powrotu z ${HOME} z logowaniem rozpoczętym w aplikacji | wyłącznie ścieżka \`/api/auth/home\` w adresie aplikacji | 10 minut; kasowane po zalogowaniu |
+| \`nexus_home\` | utrzymanie sesji konta w ${HOME} | wyłącznie domena \`danaco-nexus.pl\`, bez poddomen | domyślnie 14 dni; sesja wygasa też po 7 dniach bezczynności |
 | \`nexus_demo\` | utrzymanie sesji pokazu bez konta | wyłącznie ścieżka \`/api/demo\` | 30 minut |
 
-Domenę dwóch pierwszych ciasteczek ustawia serwer (\`NEXUS_COOKIE_DOMAIN\`). Gdy pole jest puste, ciasteczko obowiązuje wyłącznie w tej domenie, która je zapisała, bez poddomen.
+Domenę ciasteczka \`nexus_session\` ustawia serwer (\`NEXUS_COOKIE_DOMAIN\`), a ciasteczka \`nexus_home\` – serwer ${HOME} (\`NEXUS_HOME_COOKIE_DOMAIN\`). Gdy pole jest puste, ciasteczko obowiązuje wyłącznie w tej domenie, która je zapisała, bez poddomen.
 
-Wszystkie trzy są **niezbędne do działania usługi**. Każde ma flagę \`HttpOnly\`, czyli nie jest czytelne dla skryptów na stronie, oraz \`SameSite=Lax\`, co blokuje wysyłkę przy żądaniach z obcych witryn. Flagę \`Secure\` włącza ustawienie serwera \`NEXUS_COOKIE_SECURE\`, domyślnie włączone; nie zależy ona od tego, czy dane połączenie jest szyfrowane.
+Wszystkie cztery są **niezbędne do działania usługi**. Każde ma flagę \`HttpOnly\`, czyli nie jest czytelne dla skryptów na stronie, oraz \`SameSite=Lax\`, co blokuje wysyłkę przy żądaniach z obcych witryn. Flagę \`Secure\` włączają ustawienia serwera \`NEXUS_COOKIE_SECURE\` i \`NEXUS_HOME_COOKIE_SECURE\`, domyślnie włączone; nie zależy ona od tego, czy dane połączenie jest szyfrowane.
 
 Ciasteczko przechowuje wyłącznie losowy token. W bazie po stronie serwera leży jego skrót; token w postaci jawnej nigdy tam nie trafia.`,
     },
@@ -522,7 +537,7 @@ Poza treścią, którą udostępniasz i wysyłasz, żaden z tych wpisów nie jes
       tytul: "4. Dlaczego nie ma okna zgody",
       tresc: `Zgody wymaga zapis informacji na urządzeniu, który nie jest konieczny do świadczenia usługi żądanej przez użytkownika. Zasadę tę wyraża art. 397 ustawy z 12 lipca 2024 r. – Prawo komunikacji elektronicznej.
 
-Wszystkie trzy ciasteczka Nexusa służą utrzymaniu sesji, o którą prosi użytkownik: logując się albo uruchamiając pokaz. Bez nich logowanie nie działa. Nie zbieramy przy tym danych o zachowaniu na potrzeby analityki ani reklamy.
+Wszystkie cztery ciasteczka Nexusa służą logowaniu i utrzymaniu sesji, o które prosi użytkownik: logując się w ${HOME} albo w aplikacji lub uruchamiając pokaz. Bez nich logowanie nie działa. Nie zbieramy przy tym danych o zachowaniu na potrzeby analityki ani reklamy.
 
 Przepis obejmuje każdy zapis informacji w Twoim urządzeniu, nie tylko pliki cookie. Dotyczy więc także wpisów z rozdziału 3. Trzy klucze pamięci lokalnej zapamiętują ustawienia, o które prosisz, wybierając motyw, głos albo tryb badania. Wpis \`dn-ladowanie\` służy wyświetleniu strony, o którą prosisz: pilnuje, by ekran ładowania pokazał się raz na sesję. Pamięć podręczna powłoki jest warunkiem działania aplikacji dodanej do ekranu. Zasobnik \`nexus-share\` powstaje wyłącznie w odpowiedzi na Twoje polecenie „Udostępnij” i znika, gdy aplikacja odbierze przekazaną treść. Żaden z nich nie zbiera danych o zachowaniu ani nie trafia na serwer bez Twojego polecenia.
 
@@ -533,9 +548,9 @@ Dlatego Nexus nie wyświetla okna zgody na pliki cookie. Gdyby w przyszłości p
       tytul: "5. Zarządzanie plikami cookie",
       tresc: `Pliki cookie skasujesz i zablokujesz w ustawieniach przeglądarki – zwykle w sekcji „Prywatność i bezpieczeństwo”. Możesz też otworzyć Nexusa w oknie prywatnym; ciasteczka znikną wtedy po jego zamknięciu.
 
-Zablokowanie ciasteczek Nexusa uniemożliwia zalogowanie się do aplikacji i do konta klienta oraz uruchomienie pokazu bez konta. Treści informacyjne portalu pozostaną dostępne.
+Zablokowanie ciasteczek Nexusa uniemożliwia zalogowanie się do aplikacji i do ${HOME} oraz uruchomienie pokazu bez konta. Treści informacyjne portalu pozostaną dostępne.
 
-Sesję kończysz też wylogowaniem w aplikacji albo zakończeniem pokazu. Serwer kasuje wtedy ciasteczko i unieważnia sesję po swojej stronie.`,
+Sesję kończysz też wylogowaniem w aplikacji albo w ${HOME} lub zakończeniem pokazu. Serwer kasuje wtedy ciasteczko i unieważnia sesję po swojej stronie.`,
     },
     {
       id: "powiadomienia",
