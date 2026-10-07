@@ -93,6 +93,11 @@ describe('containerEnvironment', () => {
     });
   });
 
+  it("sets the system accounts' credentials unless told to leave them", () => {
+    expect(containerEnvironment(BASE).accountCredentials).toBe(true);
+    expect(containerEnvironment({ ...BASE, ACCOUNT_CREDENTIALS: 'false' }).accountCredentials).toBe(false);
+  });
+
   it('keeps the internal directory as default on request', () => {
     expect(containerEnvironment({ ...BASE, OIDC_DEFAULT_DIRECTORY: 'false' }).oidc?.defaultDirectory).toBe(
       false,

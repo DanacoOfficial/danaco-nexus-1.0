@@ -1,7 +1,8 @@
 // Creates the API key of the control plane on the server in recovery mode and writes its secret to the
 // credentials volume, which the control plane mounts read-only as STALWART_API_KEY_FILE (mode 0644: only
 // the initialiser and the control plane mount that volume, and they run as different users).
-// A fresh key every run: applying the plan may remove keys the plan does not know.
+// init.sh calls it on the first run, before the mail-token directory becomes the default, and again only
+// when the file is gone; later plans leave the accounts' credentials, so the key survives them.
 // Recovery mode admits only the recovery administrator, which has no account of its own, so the key is
 // created in the account of the plan's `administrator` (the `accountId` of the call).
 import { writeFileSync } from 'node:fs';

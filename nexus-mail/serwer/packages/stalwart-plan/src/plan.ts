@@ -424,22 +424,26 @@ function accountsOperation(env: PlanEnvironment, secret: SecretResolver): PlanOp
   if (env.systemAccounts.length === 0) return null;
   const value: Record<string, Record<string, unknown>> = {};
   for (const account of env.systemAccounts) {
-    const credential: Record<string, unknown> = {
-      '@type': 'Password',
-      secret: secret(account.passwordVariable),
-    };
-    if (account.role === 'admin') {
-      // The administrator logs in only from the host itself; remote administration goes through the control plane.
-      credential['allowedIps'] = set(['127.0.0.1/32', '::1/128']);
-    }
-    value[`account-${account.name}-${domainRef(account.domain)}`] = {
+    const entry: Record<string, unknown> = {
       '@type': 'User',
       name: account.name,
       domainId: `#${domainRef(account.domain)}`,
       locale: 'pl-PL',
-      credentials: objectList([credential]),
       roles: { '@type': account.role === 'admin' ? 'Admin' : 'User' },
     };
+    // Without credentials a later apply needs no account secrets and keeps the API keys and app passwords.
+    if (env.accountCredentials) {
+      const credential: Record<string, unknown> = {
+        '@type': 'Password',
+        secret: secret(account.passwordVariable),
+      };
+      if (account.role === 'admin') {
+        // The administrator logs in only from the host itself; remote administration goes through the control plane.
+        credential['allowedIps'] = set(['127.0.0.1/32', '::1/128']);
+      }
+      entry['credentials'] = objectList([credential]);
+    }
+    value[`account-${account.name}-${domainRef(account.domain)}`] = entry;
   }
   return { '@type': 'upsert', object: 'Account', matchOn: ['name', 'domainId'], value };
 }

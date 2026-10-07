@@ -37,7 +37,8 @@ function hostPort(name: string, value: string): { host: string; port: number } {
  * - `MAIL_TOKEN_ISSUER` (control plane, required with `OIDC_DOMAINS`), `CONTROL_PLANE_URL` (message trace webhook),
  * - `CLAMAV_MILTER` and `OUTBOUND_RELAY` as `host:port` (direct MX delivery without a relay),
  * - `TLS_DIR` and `DKIM_DIR` (`<domain>/rsa.key`, `<domain>/ed25519.key`), `DKIM_SELECTOR_SUFFIX`,
- * - `SPAM_REJECT_SCORE`, `LOG_LEVEL`, `PROXY_TRUSTED_NETWORKS`.
+ * - `SPAM_REJECT_SCORE`, `LOG_LEVEL`, `PROXY_TRUSTED_NETWORKS`,
+ * - `OIDC_DEFAULT_DIRECTORY` and `ACCOUNT_CREDENTIALS` (`false`: leave the system accounts' credentials).
  *
  * Secrets are named, never included: `NEXUS_ADMIN_PASSWORD`, `NEXUS_SYSTEM_PASSWORD`, `NEXUS_WEBHOOK_KEY`.
  */
@@ -120,6 +121,7 @@ export function containerEnvironment(variables: Record<string, string | undefine
         })),
       ),
     ],
+    accountCredentials: variables['ACCOUNT_CREDENTIALS'] !== 'false',
     logDirectory: '/var/lib/stalwart/logs',
     logLevel: (variables['LOG_LEVEL'] ?? 'info') as PlanEnvironmentInput['logLevel'],
     proxyTrustedNetworks: list(variables['PROXY_TRUSTED_NETWORKS']),

@@ -32,14 +32,37 @@ until node -e "fetch('http://127.0.0.1:$port/healthz/live').then(r=>process.exit
   sleep 0.2
 done
 
-export STALWART_URL=http://127.0.0.1:$port STALWART_USER=admin STALWART_PASSWORD=$recovery
+export STALWART_URL=http://127.0.0.1:$port STALWART_USER=admin STALWART_PASSWORD="$recovery"
 # stalwart-cli keeps state under the home directory, which the unprivileged user cannot write.
 export HOME=/tmp XDG_CONFIG_HOME=/tmp XDG_CACHE_HOME=/tmp XDG_DATA_HOME=/tmp
-node /opt/stalwart-plan/dist/cli.js --container | stalwart-cli --no-color apply --stdin
-stalwart-cli --no-color create Action/ReloadSettings >/dev/null
-echo 'stalwart-init: plan applied'
 
-# The control plane manages Stalwart with an API key (Basic stops working with the OIDC default directory).
-if [ -n "${API_KEY_FILE:-}" ]; then
-  node /opt/create-api-key.mjs "$STALWART_URL" admin "$recovery" "$API_KEY_FILE"
+# apply_plan <mail-token directory as default: true|false> <set account credentials: true|false>
+apply_plan() {
+  OIDC_DEFAULT_DIRECTORY=$1 ACCOUNT_CREDENTIALS=$2 node /opt/stalwart-plan/dist/cli.js --container |
+    stalwart-cli --no-color apply --stdin
+  stalwart-cli --no-color create Action/ReloadSettings >/dev/null
+}
+
+# Once the mail-token directory is the default, Stalwart treats every account as external: it refuses
+# their credentials, and an API key made in the same apply gets no permissions. So the first run creates the
+# accounts with their passwords and the control plane's API key under the internal directory, and only then
+# switches the default; later runs leave the credentials (and the key and app passwords kept with them).
+accounts=/var/lib/stalwart/.nexus-accounts
+default_directory=${OIDC_DEFAULT_DIRECTORY:-true}
+if [ ! -f "$accounts" ]; then
+  apply_plan false true
+  if [ -n "${API_KEY_FILE:-}" ]; then
+    node /opt/create-api-key.mjs "$STALWART_URL" admin "$recovery" "$API_KEY_FILE"
+  fi
+  : >"$accounts"
+  if [ "$default_directory" != false ]; then
+    apply_plan true false
+  fi
+else
+  apply_plan "$default_directory" false
+  # The control plane manages Stalwart with this key (Basic stops working with the OIDC default directory).
+  if [ -n "${API_KEY_FILE:-}" ] && [ ! -s "$API_KEY_FILE" ]; then
+    node /opt/create-api-key.mjs "$STALWART_URL" admin "$recovery" "$API_KEY_FILE"
+  fi
 fi
+echo 'stalwart-init: plan applied'
