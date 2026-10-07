@@ -504,7 +504,12 @@ def test_instalacja_odrzuca_rozjazd_z_plikiem_wartosci(srodowisko: dict[str, str
     """Rozjazd parametrów z plikiem wartości zatrzymuje instalację przed pierwszym krokiem."""
     wynik = subprocess.run(
         ["bash", str(INSTALACJA)],
-        env={"PATH": "/usr/bin:/bin", **srodowisko},
+        # Kopia budowy nie leży obok repozytorium głównego: platformę wskazuje się jawnie.
+        env={
+            "PATH": "/usr/bin:/bin",
+            "NEXUS_REPOZYTORIUM_GLOWNE": str(KATALOG_PLATFORMY.parent),
+            **srodowisko,
+        },
         capture_output=True,
         text=True,
         timeout=60,
