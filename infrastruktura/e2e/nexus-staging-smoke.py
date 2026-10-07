@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Live check of the Nexus contract the browser relies on (ADR-0045), against a Danaco Nexus stage.
 
-Replays what Nexus One sends: portal sign-in, /oauth/authorize with the browser's parameters,
+Replays what Nexus One sends: Nexus Home sign-in, /oauth/authorize with the browser's parameters,
 code exchange, refresh per resource, a conversation with page context and its SSE events, and
 /api/cloud. Prints claims and event names only, never tokens or passwords.
 
@@ -103,11 +103,11 @@ def main():
 
     status, _, _ = call(
         "POST",
-        "/api/portal/konto/logowanie",
+        "/api/konto/logowanie",
         {"email": env["NEXUS_ONE_TEST_EMAIL"], "password": env["NEXUS_ONE_TEST_HASLO"]},
         portal_headers,
     )
-    check("portal sign-in (staging Basic Auth)", status == 200, f"HTTP {status}")
+    check("Nexus Home sign-in (staging Basic Auth)", status == 200, f"HTTP {status}")
 
     verifier = b64url(secrets.token_bytes(48))
     state = b64url(secrets.token_bytes(16))
