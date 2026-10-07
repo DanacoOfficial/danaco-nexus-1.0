@@ -1,0 +1,32 @@
+# strona
+
+## Cel
+Statyczna strona `danaco-nexus.pl`: strona główna (marka Danaco Nexus, produkty, konto, plany, pytania) oraz strony konta: logowanie, zakładanie konta i panel konta. HTML, CSS i JavaScript (moduły ES) bez zależności zewnętrznych, kroje lokalnie, jeden jasny motyw.
+
+## Kto korzysta
+Wydanie strony (koordynator, Caddy serwuje katalog jako pliki statyczne), autorzy treści i interfejsu Nexus Home.
+
+### Podział serwowania
+Strony są plikami statycznymi, a zaplecze (`backend/`) obsługuje wyłącznie `/api/*` i `/oauth/*`. Adresy bez rozszerzenia (`/zaloguj`, `/zaloz-konto`, `/konto`) wymagają w Caddy `try_files {path} {path}.html {path}/index.html`; `/api/*` i `/oauth/*` idą do zaplecza przez `reverse_proxy`. Wzorzec konfiguracji: `e2e/Caddyfile`. Strony działają tylko na tej samej domenie co API (ciasteczko sesji, nagłówek `X-Nexus-Request`). `/oauth/authorize` przekierowuje niezalogowanych na `/zaloguj?next=…`; adres powrotu zatwierdza zaplecze (`konta.bezpieczny_adres`, `GET /api/konto/sesja?next=`).
+
+### Miejsce na plany i płatności
+Sekcja `#plan` w `konto.html` ma jeden punkt podpięcia: element `[data-miejsce-planu]`. Dziś pokazuje tylko plan zwracany przez `GET /api/konto/ja`; krok z planami i płatnościami zastępuje jego zawartość i dopisuje obsługę w `js/panel.js`.
+
+## Wykaz
+| Plik/katalog | Rola | Kto tworzy | Trwały |
+|---|---|---|---|
+| `index.html` | cała strona; produkt to jeden element `li.produkt` na liście `ul.produkty` | ręcznie | tak |
+| `css/strona.css` | style strony, kolory i kroje jako zmienne w `:root` | ręcznie | tak |
+| `konto.html`, `zaloguj.html`, `zaloz-konto.html` | panel konta (profil, plan, bezpieczeństwo, aplikacje), logowanie, zakładanie konta | ręcznie | tak |
+| `css/konto.css` | style stron konta (układ panelu, listy, stany); wspólne formularze i komunikaty są w `css/strona.css` | ręcznie | tak |
+| `js/strona.js` | menu, okno logowania, przejście do konta dla zalogowanego; formularze logowania i zakładania konta strony głównej | ręcznie | tak |
+| `js/api.js` | żądania do `/api/konto/*` z nagłówkiem `X-Nexus-Request`, komunikaty błędów, bezpieczne przejście na adres powrotu | ręcznie | tak |
+| `js/formularz.js` | walidacja pól, stan „w toku”, komunikaty formularza, pokazywanie hasła | ręcznie | tak |
+| `js/konto-formularze.js` | obsługa formularzy logowania i zakładania konta (strona główna, `/zaloguj`, `/zaloz-konto`) | ręcznie | tak |
+| `js/zaloguj.js`, `js/zaloz-konto.js`, `js/panel.js` | skrypty stron `/zaloguj`, `/zaloz-konto`, `/konto` | ręcznie | tak |
+| `zasoby/znaki.svg` | znaki produktów (`nexus`, `nexus-one`) — jedyne miejsce zmiany znaków produktów; Nexus Mail do czasu wyboru znaku ma w nagłówku produktu samą nazwę (`produkt__nazwa--sama`), po wyborze znaku: symbol `nexus-mail` w tym pliku i `span.kafel` przed nazwą w `index.html` | ręcznie | tak |
+| `zasoby/logo-horizontal-on-light.svg`, `zasoby/logo-horizontal-on-dark.svg`, `zasoby/favicon-32.svg`, `zasoby/apple-touch-icon.png`, `zasoby/og-1200x630.png` | logotyp, ikona i obraz udostępniania z repozytorium marki (`nexus/kod/marka`, `nexus/kod/witryna/public`) | kopia z marki | tak |
+| `kroje/` | Figtree i Inter (woff2) z licencją OFL | kopia z `nexus/kod/marka/landing/strona/kroje` | tak |
+
+## Sprzątanie
+Brak plików tymczasowych. Formularze wysyłają dane do `/api/konto/*`. Strona nie ustawia nagłówków: CSP (`default-src 'self'`, bez `unsafe-inline`) i pozostałe nagłówki ustawia serwer.
