@@ -25,7 +25,7 @@ def _przydziel(ustawienia, konto: uuid.UUID, ile: int) -> None:
 
 
 def test_logowanie_i_wylogowanie_witryny_nexusa(klient, odpowiedzi, zaloz_konto) -> None:
-    email, konto = zaloz_konto("pro")
+    email, konto = zaloz_konto("professional")
     zaloguj(klient, email)
     weryfikator, wyzwanie = pkce()
     parametry = parametry_logowania(
@@ -71,14 +71,20 @@ def test_logowanie_i_wylogowanie_witryny_nexusa(klient, odpowiedzi, zaloz_konto)
 
 
 def test_rozliczenie_i_kredyty(klient, odpowiedzi, ustawienia, zaloz_konto) -> None:
-    _, konto = zaloz_konto("pro")
+    _, konto = zaloz_konto("professional")
     rozliczenie = klient.get(f"/api/dostep/konta/{konto}/rozliczenie", headers=KLUCZ)
     odpowiedzi.sprawdz("/api/dostep/konta/{konto_id}/rozliczenie", "get", rozliczenie)
-    assert rozliczenie.json()["plan"] == "pro"
+    dane = rozliczenie.json()
+    assert (dane["plan"], dane["uslugi"], dane["krotnosc_agenta"]) == ("professional", ["agent"], 5)
+    assert (dane["grupa"], dane["konto_rozliczeniowe"]) == (None, str(konto))
+    # Przydziału startowego nie ma: kredyty przychodzą z opłaconej faktury planu.
     przed = klient.post(f"/api/dostep/konta/{konto}/kredyty/przed-zleceniem", headers=KLUCZ)
     odpowiedzi.sprawdz("/api/dostep/konta/{konto_id}/kredyty/przed-zleceniem", "post", przed)
-    assert przed.json()["wystarczy"] is True
+    assert przed.json()["wystarczy"] is False
     _przydziel(ustawienia, konto, 10)
+    po_przydziale = klient.post(f"/api/dostep/konta/{konto}/kredyty/przed-zleceniem", headers=KLUCZ)
+    odpowiedzi.sprawdz("/api/dostep/konta/{konto_id}/kredyty/przed-zleceniem", "post", po_przydziale)
+    assert po_przydziale.json()["wystarczy"] is True
     tresc = {"klucz": "przebieg:umowa:1", "kredyty": 4, "opis": "Praca agenta", "przebieg": str(uuid.uuid4())}
     sciezka = "/api/dostep/konta/{konto_id}/kredyty/obciazenia"
     for powtorka in (False, True):
@@ -128,20 +134,14 @@ def test_bledy_rozliczenia(klient, odpowiedzi, zaloz_konto) -> None:
     odpowiedzi.sprawdz(sciezka, "post", brak_konta)
 
 
-def test_konto_probne(klient, odpowiedzi, zaloz_konto) -> None:
-    zalozone = klient.post("/api/dostep/konta-probne", headers=KLUCZ)
-    odpowiedzi.sprawdz("/api/dostep/konta-probne", "post", zalozone)
-    assert zalozone.status_code == 201
-    sub = zalozone.json()["sub"]
-    sciezka = "/api/dostep/konta-probne/{konto_id}"
-    _, zwykle = zaloz_konto()
-    odrzucone = klient.delete(f"/api/dostep/konta-probne/{zwykle}", headers=KLUCZ)
-    assert odrzucone.status_code == 409
-    odpowiedzi.sprawdz(sciezka, "delete", odrzucone)
-    for _ in range(2):
-        usuniete = klient.delete(f"/api/dostep/konta-probne/{sub}", headers=KLUCZ)
-        assert usuniete.status_code == 204
-        odpowiedzi.sprawdz(sciezka, "delete", usuniete)
-    bez_klucza = klient.post("/api/dostep/konta-probne")
-    assert bez_klucza.status_code == 401
-    odpowiedzi.sprawdz("/api/dostep/konta-probne", "post", bez_klucza)
+def test_punktow_kont_probnych_nie_ma(klient) -> None:
+    """Konta próbne usunięte (umowa planów z 07.10.2026): punktów nie ma w Home ani w umowie."""
+    assert klient.post("/api/dostep/konta-probne", headers=KLUCZ).status_code in (404, 405)
+
+
+def test_rozliczenie_konta_bez_planu(klient, odpowiedzi, zaloz_konto) -> None:
+    _, konto = zaloz_konto()
+    rozliczenie = klient.get(f"/api/dostep/konta/{konto}/rozliczenie", headers=KLUCZ)
+    odpowiedzi.sprawdz("/api/dostep/konta/{konto_id}/rozliczenie", "get", rozliczenie)
+    dane = rozliczenie.json()
+    assert (dane["plan"], dane["uslugi"], dane["krotnosc_agenta"], dane["status"]) == ("free", [], 0, "brak")
