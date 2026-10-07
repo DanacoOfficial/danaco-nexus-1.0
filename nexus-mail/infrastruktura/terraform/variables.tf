@@ -1,5 +1,5 @@
 variable "domain" {
-  description = "Primary mail domain; web hosts are mail., accounts., konto. and admin. under it."
+  description = "Primary mail domain; web hosts are mail., konto. and admin. under it."
   type        = string
 }
 
@@ -52,4 +52,10 @@ variable "dmarc_policy" {
     condition     = contains(["none", "quarantine", "reject"], var.dmarc_policy)
     error_message = "One of none, quarantine, reject."
   }
+}
+
+variable "home_url" {
+  description = "Nexus Home, where accounts sign in (OIDC issuer of the Nexus Mail clients)."
+  type        = string
+  default     = "https://danaco-nexus.pl"
 }

@@ -70,7 +70,7 @@ services:
       MAIL_HOSTNAME: mail.${DOMAIN}
       MAIL_DOMAINS: ${MAIL_DOMAINS}
       OIDC_DOMAINS: ${OIDC_DOMAINS:-}
-      ACCOUNTS_ISSUER: ${ACCOUNTS_URL}/oidc
+      MAIL_TOKEN_ISSUER: http://control-plane:13002/mail-tokens
       CONTROL_PLANE_URL: http://control-plane:13002
       CLAMAV_MILTER: clamd:7357
       DKIM_SELECTOR_SUFFIX: ${DKIM_SELECTOR_SUFFIX:-1}
@@ -86,10 +86,9 @@ services:
       - ./dkim:/etc/stalwart/dkim:ro
     networks: [internal]
     # Stalwart validates the OIDC directory against the issuer's discovery document when settings are
-    # reloaded, so Accounts must answer under its public name (Caddy, aliased on the internal network).
+    # reloaded, so the mail-token issuer of the control plane must answer first (ADR-0031).
     depends_on:
-      accounts: { condition: service_healthy }
-      caddy: { condition: service_started }
+      control-plane: { condition: service_healthy }
 
   stalwart:
     # The initialiser image is the official v0.16.24 with patched OpenSSL; here it runs the server itself.
@@ -127,45 +126,6 @@ services:
       retries: 10
       start_period: 30s
 
-  accounts:
-    <<: *service
-    image: ${REGISTRY:-nexus-mail}/accounts:${TAG:-dev}
-    environment:
-      NODE_ENV: production
-      HOST: 0.0.0.0
-      PUBLIC_URL: ${ACCOUNTS_URL}
-      ACCOUNT_CENTER_URL: https://konto.${DOMAIN}
-      TRUSTED_PROXIES: ${TRUSTED_PROXIES:-172.16.0.0/12}
-      DATABASE_URL_FILE: /run/secrets/accounts_database_url
-      VALKEY_URL: redis://valkey:6379/1
-      DATA_ENCRYPTION_KEY_FILE: /run/secrets/accounts_data_key
-      COOKIE_KEYS_FILE: /run/secrets/accounts_cookie_keys
-      OIDC_CLIENTS_FILE: /config/clients.json
-      CONTROL_PLANE_URL: http://control-plane:13002
-      SMTP_HOST: stalwart
-      SMTP_PORT: '587'
-      SMTP_SECURE: 'false'
-      SMTP_USER: no-reply@${PRIMARY_DOMAIN}
-      SMTP_PASSWORD_FILE: /run/secrets/stalwart_system_password
-      SMTP_CA_FILE: /config/tls/ca.crt
-      MAIL_FROM: Nexus <no-reply@${PRIMARY_DOMAIN}>
-      CAPTCHA_PROVIDER: ${CAPTCHA_PROVIDER:-turnstile}
-      CAPTCHA_SECRET_FILE: /run/secrets/captcha_secret
-      WEBAUTHN_RP_ID: ${DOMAIN}
-      WEBAUTHN_ORIGINS: ${ACCOUNTS_URL},https://konto.${DOMAIN},https://mail.${DOMAIN}
-      ACCOUNT_CENTER_SERVICE_SECRET_FILE: /run/secrets/center_service_secret
-      # clients.json names these variables; *_FILE resolution fills them before the clients are read.
-      ADMIN_SERVICE_SECRET_FILE: /run/secrets/admin_service_secret
-    secrets:
-      [accounts_database_url, accounts_data_key, accounts_cookie_keys, stalwart_system_password, captcha_secret,
-       center_service_secret, admin_service_secret]
-    volumes:
-      - ./accounts/clients.json:/config/clients.json:ro
-      - ./tls/ca.crt:/config/tls/ca.crt:ro
-    depends_on:
-      postgres: { condition: service_healthy }
-      valkey: { condition: service_healthy }
-
   control-plane:
     <<: *service
     image: ${REGISTRY:-nexus-mail}/control-plane:${TAG:-dev}
@@ -174,10 +134,14 @@ services:
       HOST: 0.0.0.0
       DATABASE_URL_FILE: /run/secrets/control_plane_database_url
       STALWART_URL: http://stalwart:8080
-      STALWART_API_KEY_FILE: /credentials/stalwart_api_key
+      # Written by stalwart-init, which needs this service's mail-token issuer first: read at first use.
+      STALWART_API_KEY_PATH: /credentials/stalwart_api_key
       SERVICE_TOKENS_FILE: /run/secrets/control_plane_service_token
       WEBHOOK_SECRET_FILE: /run/secrets/webhook_secret
-      ACCOUNTS_ISSUER: ${ACCOUNTS_URL}/oidc
+      HOME_ISSUER: ${HOME_URL}
+      HOME_APP_KEY_FILE: /run/secrets/home_app_key
+      MAIL_TOKEN_ISSUER: http://control-plane:13002/mail-tokens
+      MAIL_TOKEN_SIGNING_KEY_FILE: /run/secrets/mail_token_signing_key
       SYSTEM_DOMAINS: ${MAIL_DOMAINS}
       SELF_SERVICE_DOMAINS: ${SELF_SERVICE_DOMAINS:-}
       MAIL_HOST: mail.${DOMAIN}
@@ -186,12 +150,12 @@ services:
       MAIL_HOST_IPV6: ${MAIL_HOST_IPV6:-}
       REPORT_DOMAIN: ${PRIMARY_DOMAIN}
       DNS_RESOLVER: ${DNS_RESOLVER:-127.0.0.11:53}
-    secrets: [control_plane_database_url, control_plane_service_token, webhook_secret]
+    secrets:
+      [control_plane_database_url, control_plane_service_token, webhook_secret, home_app_key, mail_token_signing_key]
     volumes:
       - stalwart-credentials:/credentials:ro
     depends_on:
       postgres: { condition: service_healthy }
-      stalwart: { condition: service_healthy }
 
   admin-api:
     <<: *service
@@ -200,18 +164,17 @@ services:
       NODE_ENV: production
       HOST: 0.0.0.0
       DATABASE_URL_FILE: /run/secrets/admin_database_url
-      ACCOUNTS_ISSUER: ${ACCOUNTS_URL}/oidc
-      ACCOUNTS_URL: http://accounts:13001
+      HOME_ISSUER: ${HOME_URL}
+      HOME_APP_KEY_FILE: /run/secrets/home_app_key
+      PLATFORM_OWNERS: ${PLATFORM_OWNERS:-}
       CONTROL_PLANE_URL: http://control-plane:13002
       CONTROL_PLANE_TOKEN_FILE: /run/secrets/control_plane_service_token
-      SERVICE_CLIENT_SECRET_FILE: /run/secrets/admin_service_secret
-    secrets: [admin_database_url, control_plane_service_token, admin_service_secret]
+    secrets: [admin_database_url, control_plane_service_token, home_app_key]
     depends_on:
       postgres: { condition: service_healthy }
-      accounts: { condition: service_healthy }
       control-plane: { condition: service_healthy }
 
-  # Periodic control-plane jobs: end-probations hourly, apply-retention (mail retention) daily.
+  # Periodic control-plane jobs: end-probations and sync-accounts hourly, apply-retention daily.
   maintenance:
     <<: *service
     image: curlimages/curl:8.16.0
@@ -232,13 +195,15 @@ services:
     environment:
       PORT: '13100'
       PUBLIC_URL: https://mail.${DOMAIN}
-      ACCOUNTS_ISSUER: ${ACCOUNTS_URL}/oidc
+      HOME_ISSUER: ${HOME_URL}
+      CONTROL_PLANE_URL: http://control-plane:13002
+      ACCOUNT_CENTER_URL: https://konto.${DOMAIN}
       JMAP_URL: http://stalwart:8080
       VALKEY_URL: redis://valkey:6379/2
       SESSION_KEY_FILE: /run/secrets/web_session_key
     secrets: [web_session_key]
     depends_on:
-      accounts: { condition: service_healthy }
+      control-plane: { condition: service_healthy }
       stalwart: { condition: service_healthy }
 
   account-center:
@@ -247,17 +212,15 @@ services:
     environment:
       PORT: '13101'
       PUBLIC_URL: https://konto.${DOMAIN}
-      ACCOUNTS_ISSUER: ${ACCOUNTS_URL}/oidc
-      ACCOUNTS_URL: http://accounts:13001
-      SERVICE_CLIENT_SECRET_FILE: /run/secrets/center_service_secret
+      HOME_ISSUER: ${HOME_URL}
+      HOME_ACCOUNT_URL: ${HOME_URL}/konto
       CONTROL_PLANE_URL: http://control-plane:13002
       WEBMAIL_URL: https://mail.${DOMAIN}
       MAIL_DOMAINS: ${SELF_SERVICE_DOMAINS:-${PRIMARY_DOMAIN}}
       VALKEY_URL: redis://valkey:6379/3
       SESSION_KEY_FILE: /run/secrets/center_session_key
-    secrets: [center_session_key, center_service_secret]
+    secrets: [center_session_key]
     depends_on:
-      accounts: { condition: service_healthy }
       control-plane: { condition: service_healthy }
 
   admin:
@@ -266,7 +229,7 @@ services:
     environment:
       PORT: '13102'
       PUBLIC_URL: https://admin.${DOMAIN}
-      ACCOUNTS_ISSUER: ${ACCOUNTS_URL}/oidc
+      HOME_ISSUER: ${HOME_URL}
       ADMIN_API_URL: http://admin-api:13004
       VALKEY_URL: redis://valkey:6379/4
       SESSION_KEY_FILE: /run/secrets/admin_session_key
@@ -287,9 +250,9 @@ services:
     # Internal clients reach the public names through the edge, as external ones do.
     networks:
       internal:
-        aliases: ['accounts.${DOMAIN}', 'mail.${DOMAIN}', 'konto.${DOMAIN}', 'admin.${DOMAIN}']
+        aliases: ['mail.${DOMAIN}', 'konto.${DOMAIN}', 'admin.${DOMAIN}']
     depends_on:
-      accounts: { condition: service_healthy }
+      web: { condition: service_started }
 
 networks:
   internal: {}
@@ -306,12 +269,9 @@ volumes:
 # Generated by `make secrets` into ./secrets (never committed, mode 0600).
 secrets:
   postgres_password: { file: ./secrets/postgres_password }
-  accounts_database_url: { file: ./secrets/accounts_database_url }
-  accounts_data_key: { file: ./secrets/accounts_data_key }
-  accounts_cookie_keys: { file: ./secrets/accounts_cookie_keys }
-  captcha_secret: { file: ./secrets/captcha_secret }
-  admin_service_secret: { file: ./secrets/admin_service_secret }
-  center_service_secret: { file: ./secrets/center_service_secret }
+  # Application key of Nexus Mail at Nexus Home (`nexus-home-cli klucz-aplikacji nexus-mail`), placed by hand.
+  home_app_key: { file: ./secrets/home_app_key }
+  mail_token_signing_key: { file: ./secrets/mail_token_signing_key }
   control_plane_database_url: { file: ./secrets/control_plane_database_url }
   control_plane_service_token: { file: ./secrets/control_plane_service_token }
   stalwart_admin_password: { file: ./secrets/stalwart_admin_password }

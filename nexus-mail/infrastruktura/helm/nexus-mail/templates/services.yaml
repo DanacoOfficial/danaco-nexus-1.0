@@ -39,10 +39,6 @@ spec:
           volumeMounts:
             - { name: secrets, mountPath: /run/secrets, readOnly: true }
             - { name: tmp, mountPath: /tmp }
-            {{- if eq $name "accounts" }}
-            - { name: clients, mountPath: /config, readOnly: true }
-            - { name: tls, mountPath: /etc/nexus/tls, readOnly: true }
-            {{- end }}
             {{- if eq $name "control-plane" }}
             - { name: credentials, mountPath: /credentials, readOnly: true }
             {{- end }}
@@ -51,15 +47,10 @@ spec:
           secret: { secretName: {{ $.Values.secretName }} }
         - name: tmp
           emptyDir: {}
-        {{- if eq $name "accounts" }}
-        - name: clients
-          configMap: { name: nexus-mail-oidc-clients }
-        - name: tls
-          secret: { secretName: {{ $.Values.tlsSecretName }} }
-        {{- end }}
         {{- if eq $name "control-plane" }}
         - name: credentials
-          secret: { secretName: nexus-mail-stalwart-credentials }
+          # Optional: the key appears once Stalwart's initialiser ran; the control plane reads it at first use.
+          secret: { secretName: nexus-mail-stalwart-credentials, optional: true }
         {{- end }}
 ---
 apiVersion: v1

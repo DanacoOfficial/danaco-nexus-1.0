@@ -1,5 +1,5 @@
 // k6: latency of the public entry points under load (no session): webmail and Account Center sign-in
-// pages, the admin portal, and the OIDC discovery and JWKS documents of Nexus Accounts.
+// pages, the admin portal, and the discovery and JWKS documents of the mail-token issuer (control plane).
 // docker run --rm --network host -v "$PWD/perf:/perf" grafana/k6 run /perf/web.k6.js
 import http from 'k6/http';
 import { check } from 'k6';
@@ -8,7 +8,7 @@ const base = {
   web: __ENV.WEB_URL || 'http://127.0.0.1:13100',
   center: __ENV.CENTER_URL || 'http://127.0.0.1:13101',
   admin: __ENV.ADMIN_URL || 'http://127.0.0.1:13102',
-  accounts: __ENV.ACCOUNTS_URL || 'http://127.0.0.1:13001',
+  issuer: __ENV.MAIL_TOKEN_ISSUER || 'http://127.0.0.1:13002/mail-tokens',
 };
 
 export const options = {
@@ -28,8 +28,8 @@ export default function () {
     ['GET', `${base.web}/signed-out`, null, { tags: { endpoint: 'signed-out' } }],
     ['GET', `${base.center}/signed-out`, null, { tags: { endpoint: 'signed-out' } }],
     ['GET', `${base.admin}/signed-out`, null, { tags: { endpoint: 'signed-out' } }],
-    ['GET', `${base.accounts}/oidc/.well-known/openid-configuration`, null, { tags: { endpoint: 'discovery' } }],
-    ['GET', `${base.accounts}/oidc/jwks`, null, { tags: { endpoint: 'discovery' } }],
+    ['GET', `${base.issuer}/.well-known/openid-configuration`, null, { tags: { endpoint: 'discovery' } }],
+    ['GET', `${base.issuer}/jwks`, null, { tags: { endpoint: 'discovery' } }],
   ]);
   for (const response of responses) check(response, { 'status 200': (r) => r.status === 200 });
 }

@@ -1,6 +1,6 @@
 #!/bin/sh
 # Consistent backup of a Compose installation into one directory:
-#   <db>.dump        — pg_dump (custom format) of each Nexus database (accounts, control, admin),
+#   <db>.dump        — pg_dump (custom format) of each Nexus database (control, admin),
 #   stalwart.tar.gz  — the Stalwart data volume (RocksDB) taken with the server paused,
 #   secrets.tar.gz   — ./compose/secrets, TLS and DKIM keys,
 #   SHA256SUMS       — checksums verified by restore.sh.
@@ -9,7 +9,7 @@ set -eu
 
 target=${1:?target directory required}
 compose=${COMPOSE:-docker compose -f compose/compose.yaml}
-DATABASES=${DATABASES:-accounts control admin}
+DATABASES=${DATABASES:-control admin}
 project=$($compose config --format json | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>console.log(JSON.parse(s).name))')
 mkdir -p "$target"
 chmod 700 "$target"

@@ -15,8 +15,7 @@ PRIMARY_DOMAIN=example.com
 MAIL_DOMAINS=example.com
 OIDC_DOMAINS=
 SELF_SERVICE_DOMAINS=example.com
-ACCOUNTS_URL=https://accounts.example.com
-CAPTCHA_PROVIDER=turnstile
+HOME_URL=https://home.example.com
 ENV
 compose="docker compose --env-file $env -f compose/compose.yaml -f compose/compose.test.yaml"
 export COMPOSE="$compose"
@@ -29,6 +28,8 @@ $compose down --volumes --remove-orphans
 
 step 'secrets and keys'
 make secrets
+# Format only: the smoke installation never asks Nexus Home anything.
+[ -f compose/secrets/home_app_key ] || (umask 022; printf 'nxa_%s' "$(openssl rand -hex 22)" >compose/secrets/home_app_key)
 scripts/dev-keys.sh mail.example.com example.com
 
 step 'up --wait'
@@ -39,7 +40,7 @@ $compose ps --format '{{.Service}} {{.Status}}'
 
 step 'marker and backup'
 marker="smoke-$(date +%s)"
-for db in accounts control admin; do
+for db in control admin; do
   $compose exec -T postgres psql -q -U nexus -d "$db" -c \
     "CREATE TABLE IF NOT EXISTS smoke_marker (value text); INSERT INTO smoke_marker VALUES ('$marker');"
 done
@@ -52,7 +53,7 @@ backup/restore.sh "$backup/copy"
 echo "restored and healthy after $(($(date +%s) - started)) s"
 
 step 'compare'
-for db in accounts control admin; do
+for db in control admin; do
   found=$($compose exec -T postgres psql -tA -U nexus -d "$db" -c 'SELECT value FROM smoke_marker')
   [ "$found" = "$marker" ] || { echo "restore check failed for $db: '$found'" >&2; exit 1; }
   echo "$db: marker restored"

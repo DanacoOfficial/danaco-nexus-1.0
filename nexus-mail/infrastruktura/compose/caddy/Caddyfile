@@ -19,16 +19,13 @@
 	}
 }
 
-accounts.{$DOMAIN} {
-	import common
-	reverse_proxy accounts:13001
-}
-
 mail.{$DOMAIN} {
 	import common
-	# JMAP and DAV go straight to Stalwart; everything else is the webmail BFF.
+	# JMAP and DAV go straight to Stalwart; the mobile app exchanges its Nexus Home token for a mail
+	# token at the control plane (ADR-0031); everything else is the webmail BFF.
 	@stalwart path /jmap* /.well-known/jmap /dav/* /.well-known/caldav /.well-known/carddav
 	reverse_proxy @stalwart stalwart:8080
+	reverse_proxy /v1/me/mail-token control-plane:13002
 	reverse_proxy web:13100
 }
 

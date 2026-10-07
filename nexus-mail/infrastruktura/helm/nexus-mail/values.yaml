@@ -9,9 +9,11 @@ primaryDomain: example.com
 mailDomains: example.com
 oidcDomains: ''
 selfServiceDomains: example.com
-accountsUrl: https://accounts.example.com
+# Nexus Home (accounts, sign-in) and its accounts that become platform owners of the admin portal.
+homeUrl: https://danaco-nexus.pl
+platformOwners: ''
 
-# Kubernetes Secret with one key per file of `make secrets` (postgres_password, accounts_data_key, ...);
+# Kubernetes Secret with one key per file of `make secrets` (postgres_password, home_app_key, ...);
 # it is mounted at /run/secrets in every pod.
 secretName: nexus-mail-secrets
 # Secrets with TLS (mail.crt, mail.key, ca.crt) and DKIM keys (<domain>-rsa.key, <domain>-ed25519.key).
@@ -32,7 +34,6 @@ ingress:
   annotations: {}
 
 services:
-  accounts: { port: 13001, replicas: 2, health: /oidc/.well-known/openid-configuration }
   control-plane: { port: 13002, replicas: 1, health: /health }
   admin-api: { port: 13004, replicas: 2, health: /health }
   web: { port: 13100, replicas: 2, health: /signed-out }
@@ -49,6 +50,7 @@ maintenance:
   image: curlimages/curl:8.16.0
   jobs:
     end-probations: '5 * * * *'
+    sync-accounts: '20 * * * *'
     apply-retention: '30 3 * * *'
   resources:
     requests: { cpu: 10m, memory: 16Mi }

@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | przyjęta |
+| **Status** | przyjęta; dostawca tożsamości i tokeny zmienione przez ADR-0031 (Nexus Home, token poczty z płaszczyzny sterowania) |
 | **Data** | 2026-09-30 |
 | **Dotyczy** | `aplikacja/apps/web`, `apps/account-center`, `nexus-mail-admin`, `@nexus-mail/jmap-client` |
 

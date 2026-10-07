@@ -4,11 +4,11 @@ Każda usługa z własnym API ma dokument OpenAPI 3.1 w repozytorium; zgodność
 
 | Usługa | Dokument | Pilnowanie zgodności | Uwierzytelnianie |
 |---|---|---|---|
-| Nexus Accounts (13001) | `konta/openapi.json` | `pnpm openapi:check` (eksport z metadanych Nest) | OIDC; API konta: token `urn:nexus:accounts`; administracyjne: client credentials `accounts:admin` |
-| control-plane (13002) | `serwer/apps/control-plane/openapi.json` | `pnpm openapi:check` | token usługi (`SERVICE_TOKENS`) z nagłówkiem `x-nexus-actor` albo token `urn:nexus:control-plane` (samoobsługa) |
-| assistant (13003) | `asystent/apps/assistant/openapi.json` | test `openapi.test.ts` (trasy kontrolerów = ścieżki dokumentu) | token `urn:nexus:assistant` |
-| admin-api (13004) | `administracja/apps/admin-api/openapi.json` | test `openapi.test.ts` | token `urn:nexus:admin` (zakres `portal`) |
-| Stalwart | JMAP (RFC 8620/8621, Calendars, Contacts), CalDAV, CardDAV, IMAP, POP3, SMTP, ManageSieve | standardy | token `urn:nexus:mail` (katalog OIDC) albo hasło aplikacji |
+| Nexus Home (konta) | `repozytorium/umowy/konta/openapi.yaml` | testy zgodności umowy | OIDC; `/api/dostep` tokenem konta albo kluczem aplikacji |
+| control-plane (13002) | `serwer/apps/control-plane/openapi.json` | `pnpm openapi:check` | token usługi (`SERVICE_TOKENS`) z nagłówkiem `x-nexus-actor` albo token Nexus Home dla `nexus-mail` (`/v1/me`); `/mail-tokens` bez uwierzytelnienia (discovery, JWKS) |
+| assistant (13003) | `asystent/apps/assistant/openapi.json` | test `openapi.test.ts` (trasy kontrolerów = ścieżki dokumentu) | token Nexus Home dla `nexus-mail` (klienci webmail i mobile) |
+| admin-api (13004) | `administracja/apps/admin-api/openapi.json` | test `openapi.test.ts` | token Nexus Home klienta `nexus-mail-admin` |
+| Stalwart | JMAP (RFC 8620/8621, Calendars, Contacts), CalDAV, CardDAV, IMAP, POP3, SMTP, ManageSieve | standardy | token serwera poczty z płaszczyzny sterowania (katalog OIDC) albo hasło aplikacji |
 
 ## Wspólne zasady
 

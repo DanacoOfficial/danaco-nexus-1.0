@@ -39,23 +39,23 @@ właścicielem skrzynek jest `sub` konta Home. Błędy mają format RFC 9457
 
 Konfiguracja (zmienne środowiskowe, walidowane przy starcie — `apps/control-plane/src/config.ts`):
 
-| Zmienna                                                                      | Znaczenie                                                                           |
-| ---------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
-| `DATABASE_URL`                                                               | PostgreSQL płaszczyzny sterowania (migracje przy starcie)                           |
-| `STALWART_URL`, `STALWART_API_KEY`                                           | API zarządzania Stalwarta i klucz API konta administracyjnego                       |
-| `SERVICE_TOKENS`                                                             | tokeny usług uprawnionych do wywołań (po przecinku, min. 32 znaki)                  |
-| `HOME_ISSUER`, `HOME_AUDIENCE`, `HOME_CLIENTS`                               | wystawca Nexus Home, odbiorca (`nexus-mail`) i klienci Nexus Mail tokenów `/v1/me`  |
-| `HOME_APP_KEY`                                                               | klucz aplikacji Nexus Mail w Home (`nxa_…`, `/api/dostep/konta/{sub}`)              |
-| `MAIL_TOKEN_ISSUER`, `MAIL_TOKEN_SIGNING_KEY`, `MAIL_TOKEN_PREVIOUS_KEY`     | wystawca (kończy się `/mail-tokens`) i klucze ES256 (PKCS#8) tokenów serwera poczty |
-| `MAIL_TOKEN_AUDIENCE`, `MAIL_TOKEN_SCOPE`, `MAIL_TOKEN_TTL_SECONDS`          | `requireAudience`/`requireScopes` katalogu OIDC Stalwarta i czas życia tokenu       |
-| `ACCOUNT_SYNC_BATCH_SIZE`, `ACCOUNT_SYNC_INTERVAL_HOURS`                     | synchronizacja kont: liczba kont na przebieg i odstęp sprawdzeń konta               |
-| `WEBHOOK_SECRET`                                                             | wspólny sekret podpisu webhooków Stalwarta (`NEXUS_WEBHOOK_KEY` po stronie serwera) |
-| `SYSTEM_DOMAINS`                                                             | domeny platformy (weryfikowane od razu), domyślnie `danaco-nexus.pl`                |
-| `MAIL_HOST`, `WEB_HOST`, `MAIL_HOST_IPV4`, `MAIL_HOST_IPV6`, `REPORT_DOMAIN` | parametry generowanych rekordów DNS                                                 |
-| `DNS_RESOLVER`                                                               | resolver do weryfikacji rekordów klientów (`host:port`)                             |
-| `NEW_ACCOUNT_LIST`, `PROBATION_DAYS`                                         | lista Stalwarta z obniżonym limitem wysyłki i długość okresu próbnego               |
-| `ADDRESS_GRACE_DAYS`                                                         | karencja usuniętych adresów (domyślnie 365 dni)                                     |
-| `DEFAULT_QUOTA_BYTES`, `TRACE_RETENTION_DAYS`                                | domyślna quota i retencja message trace                                             |
+| Zmienna                                                                      | Znaczenie                                                                                                                                                 |
+| ---------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `DATABASE_URL`                                                               | PostgreSQL płaszczyzny sterowania (migracje przy starcie)                                                                                                 |
+| `STALWART_URL`, `STALWART_API_KEY` albo `STALWART_API_KEY_PATH`              | API zarządzania Stalwarta i klucz API konta administracyjnego (z pliku: czytany przy pierwszym użyciu, bo wystawca tokenów musi działać przed Stalwartem) |
+| `SERVICE_TOKENS`                                                             | tokeny usług uprawnionych do wywołań (po przecinku, min. 32 znaki)                                                                                        |
+| `HOME_ISSUER`, `HOME_AUDIENCE`, `HOME_CLIENTS`                               | wystawca Nexus Home, odbiorca (`nexus-mail`) i klienci Nexus Mail tokenów `/v1/me`                                                                        |
+| `HOME_APP_KEY`                                                               | klucz aplikacji Nexus Mail w Home (`nxa_…`, `/api/dostep/konta/{sub}`)                                                                                    |
+| `MAIL_TOKEN_ISSUER`, `MAIL_TOKEN_SIGNING_KEY`, `MAIL_TOKEN_PREVIOUS_KEY`     | wystawca (kończy się `/mail-tokens`) i klucze ES256 (PKCS#8) tokenów serwera poczty                                                                       |
+| `MAIL_TOKEN_AUDIENCE`, `MAIL_TOKEN_SCOPE`, `MAIL_TOKEN_TTL_SECONDS`          | `requireAudience`/`requireScopes` katalogu OIDC Stalwarta i czas życia tokenu                                                                             |
+| `ACCOUNT_SYNC_BATCH_SIZE`, `ACCOUNT_SYNC_INTERVAL_HOURS`                     | synchronizacja kont: liczba kont na przebieg i odstęp sprawdzeń konta                                                                                     |
+| `WEBHOOK_SECRET`                                                             | wspólny sekret podpisu webhooków Stalwarta (`NEXUS_WEBHOOK_KEY` po stronie serwera)                                                                       |
+| `SYSTEM_DOMAINS`                                                             | domeny platformy (weryfikowane od razu), domyślnie `danaco-nexus.pl`                                                                                      |
+| `MAIL_HOST`, `WEB_HOST`, `MAIL_HOST_IPV4`, `MAIL_HOST_IPV6`, `REPORT_DOMAIN` | parametry generowanych rekordów DNS                                                                                                                       |
+| `DNS_RESOLVER`                                                               | resolver do weryfikacji rekordów klientów (`host:port`)                                                                                                   |
+| `NEW_ACCOUNT_LIST`, `PROBATION_DAYS`                                         | lista Stalwarta z obniżonym limitem wysyłki i długość okresu próbnego                                                                                     |
+| `ADDRESS_GRACE_DAYS`                                                         | karencja usuniętych adresów (domyślnie 365 dni)                                                                                                           |
+| `DEFAULT_QUOTA_BYTES`, `TRACE_RETENTION_DAYS`                                | domyślna quota i retencja message trace                                                                                                                   |
 
 Zadania okresowe (harmonogram w `nexus-mail-infra`): `POST /v1/domains/{name}/dkim/advance`
 (codziennie dla każdej domeny), `POST /v1/mailboxes/maintenance/end-probations` (co godzinę),
