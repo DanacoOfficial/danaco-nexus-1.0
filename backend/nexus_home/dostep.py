@@ -20,7 +20,6 @@ from nexus_home.oidc.roszczenia import PLAN_GOSCIA, aplikacje_z_dostepem, plan_i
 PREFIKS_KLUCZA = "nxa_"
 POWOD_KONTO_NIEZNANE = "konto_nieznane"
 POWOD_KONTO_NIEAKTYWNE = "konto_nieaktywne"
-POWOD_BRAK_PLANU = "brak_planu"
 
 
 def skrot_klucza(klucz: str) -> str:
@@ -76,17 +75,15 @@ async def ocen_dostep(database: Database, owner: uuid.UUID, aplikacja: str) -> D
         powod = POWOD_KONTO_NIEZNANE if konto is None else POWOD_KONTO_NIEAKTYWNE
         return Dostep(owner, aplikacja, False, powod, False, None, False, [], None, False, None)
     usluga = await plan_i_aktywnosc(database, owner)
-    aplikacje = aplikacje_z_dostepem(True, usluga)
-    ma_dostep = aplikacja in aplikacje
     return Dostep(
         sub=owner,
         aplikacja=aplikacja,
-        dostep=ma_dostep,
-        powod=None if ma_dostep else POWOD_BRAK_PLANU,
+        dostep=True,
+        powod=None,
         konto_aktywne=True,
         plan=usluga.plan,
         nexus_active=usluga.aktywna,
-        aplikacje=aplikacje,
+        aplikacje=aplikacje_z_dostepem(True),
         email=konto.email,
         email_verified=bool(konto.email_confirmed_at and konto.plan != PLAN_GOSCIA),
         name=konto.name or konto.email,
