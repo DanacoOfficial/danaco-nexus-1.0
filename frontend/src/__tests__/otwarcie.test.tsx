@@ -178,7 +178,7 @@ describe("otwarcie ekranu logowania", () => {
 
   it("karta logowania czeka, aż plansza naprawdę zejdzie", () => {
     plansza();
-    render(<Login onLoggedIn={() => undefined} />);
+    render(<Login />);
     // Pauza w pierwszej klatce `rise` znaczy krycie zero — karty nie widać.
     expect(karta()?.getAttribute("data-otwarcie")).toBe("gra");
     // Strona produktu wchodzi już przy **początku** przelotu, bo znak wtapia się w łuk
@@ -196,12 +196,12 @@ describe("otwarcie ekranu logowania", () => {
 
   it("plansza zdjęta bez przelotu nie wstrzymuje karty", () => {
     plansza("dn-ladowanie--pomin");
-    render(<Login onLoggedIn={() => undefined} />);
+    render(<Login />);
     expect(karta()?.getAttribute("data-otwarcie")).toBe("po");
   });
 
   it("bez planszy karta wchodzi od razu", () => {
-    render(<Login onLoggedIn={() => undefined} />);
+    render(<Login />);
     expect(karta()?.getAttribute("data-otwarcie")).toBe("po");
   });
 });

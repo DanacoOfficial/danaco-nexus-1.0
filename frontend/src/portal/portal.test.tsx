@@ -6,7 +6,7 @@ import { okruszki, tytulZMarka, usePozycjonowanie, witryna } from "./seo";
 import { liczbaSlow, TYTUL_SEO_BLOGA, TYTUL_SEO_DOKUMENTACJI, TYTUL_SEO_WIEDZY, WSTEP_BLOGA, WSTEP_DOKUMENTACJI, WSTEP_WIEDZY } from "./strony/wstepy";
 import { Wpis } from "./strony/Wpis";
 import { portalApi } from "./api";
-import { dataPolska, komunikat, brakSesji } from "./api";
+import { dataPolska, komunikat } from "./api";
 import { ApiError } from "../api";
 import { adresStronyProduktu } from "./Portal";
 import { Rozwijany } from "./strony/Rozwijany";
@@ -24,7 +24,8 @@ describe("trasy portalu", () => {
     expect(parsujTrase("/portal/").strona).toBe("glowna");
     expect(parsujTrase("/portal/oferta").strona).toBe("oferta");
     expect(parsujTrase("/portal/cennik").strona).toBe("cennik");
-    expect(parsujTrase("/portal/panel").strona).toBe("panel");
+    expect(parsujTrase("/portal/panel").strona).toBe("nieznana");
+    expect(parsujTrase("/portal/konto").strona).toBe("nieznana");
     expect(parsujTrase("/portal/admin").strona).toBe("admin");
   });
 
@@ -46,9 +47,9 @@ describe("trasy portalu", () => {
     expect(parsujTrase("/portal/s").strona).toBe("nieznana");
   });
 
-  it("czyta zapytanie wyszukiwania i token odzyskiwania", () => {
+  it("czyta zapytanie wyszukiwania", () => {
     expect(parsujTrase("/portal/szukaj", "?q=pompy").parametr).toBe("pompy");
-    expect(parsujTrase("/portal/konto", "?token=abc123").parametr).toBe("abc123");
+    expect(parsujTrase("/portal/szukaj", "?token=abc123").parametr).toBe("");
   });
 
   it("buduje adresy i rozpoznaje przynależność do portalu", () => {
@@ -170,15 +171,8 @@ describe("elementy interfejsu", () => {
 describe("powłoka portalu", () => {
   it("pokazuje nawigację, obszar treści i odsyłacz pomijający nawigację", async () => {
     vi.stubGlobal("fetch", async (adres: string) => {
-      const dane = adres.includes("/konto/ja")
-        ? { detail: "Wymagane logowanie." }
-        : adres.includes("/stan")
-          ? { registration_open: true, admin: false }
-          : { items: [], total: 0, page: 1, pages: 1, per_page: 10 };
-      return new Response(JSON.stringify(dane), {
-        status: adres.includes("/konto/ja") ? 401 : 200,
-        headers: { "Content-Type": "application/json" },
-      });
+      const dane = adres.includes("/stan") ? { admin: false } : { items: [], total: 0, page: 1, pages: 1, per_page: 10 };
+      return new Response(JSON.stringify(dane), { status: 200, headers: { "Content-Type": "application/json" } });
     });
     const { Portal } = await import("./Portal");
     render(<Portal />);
@@ -197,15 +191,8 @@ describe("powłoka portalu", () => {
 
   it("pasek witryny: strony portalu w jednym wierszu, materiały pod jednym przyciskiem", async () => {
     vi.stubGlobal("fetch", async (adres: string) => {
-      const dane = adres.includes("/konto/ja")
-        ? { detail: "Wymagane logowanie." }
-        : adres.includes("/stan")
-          ? { registration_open: true, admin: false }
-          : { items: [], total: 0, page: 1, pages: 1, per_page: 10 };
-      return new Response(JSON.stringify(dane), {
-        status: adres.includes("/konto/ja") ? 401 : 200,
-        headers: { "Content-Type": "application/json" },
-      });
+      const dane = adres.includes("/stan") ? { admin: false } : { items: [], total: 0, page: 1, pages: 1, per_page: 10 };
+      return new Response(JSON.stringify(dane), { status: 200, headers: { "Content-Type": "application/json" } });
     });
     const { Portal } = await import("./Portal");
     render(<Portal />);
@@ -266,9 +253,7 @@ describe("puste sekcje portalu", () => {
 });
 
 describe("pomocnicze funkcje API", () => {
-  it("rozpoznaje brak sesji i przepisuje komunikat błędu", () => {
-    expect(brakSesji(new ApiError(401, "Wymagane logowanie."))).toBe(true);
-    expect(brakSesji(new ApiError(500, "Błąd"))).toBe(false);
+  it("przepisuje komunikat błędu", () => {
     expect(komunikat(new ApiError(422, "Adres zajęty."))).toBe("Adres zajęty.");
     expect(komunikat(null, "Zapasowy")).toBe("Zapasowy");
   });

@@ -28,8 +28,7 @@
     "sciezki": {
       "wyprobuj": "/wyprobuj",
       "zaloguj": "/zaloguj",
-      "platnosci": "/m/platnosci",
-      "konto": "/portal/konto"
+      "zalozKonto": "/api/auth/home/zaloz-konto"
     }
   },
   "api": {

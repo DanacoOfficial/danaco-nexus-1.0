@@ -24,7 +24,7 @@ export const NAWIGACJA_POZA_POWLOKA: RegExp[] = [
   // Kanały dla wyszukiwarek: bez tego przejście pod /sitemap.xml zwracałoby powłokę aplikacji.
   /^\/robots\.txt$/,
   /^\/sitemap\.xml$/,
-  // Portal w całości (strony z prerenderu, kanały /portal/atom.xml i /portal/rss.xml, konto i panel).
+  // Portal w całości (strony z prerenderu, kanały /portal/atom.xml i /portal/rss.xml, dawne adresy kont).
   /^\/portal(?:[/?]|$)/,
   // Strona produktu pod „/”; „/?source=pwa” i inne wejścia do aplikacji zostają w powłoce.
   KORZEN_BEZ_PARAMETROW_POWLOKI,

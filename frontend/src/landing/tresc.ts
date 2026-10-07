@@ -545,7 +545,7 @@ export const PLANY: Plan[] = [
   {
     kod: "osobisty",
     nazwa: "Osobisty",
-    // Znacznik i cena idą za katalogiem planów (backend/nexus/platnosci/plany.py): plan jest
+    // Znacznik i cena idą za katalogiem planów Nexus Home (nexus_home/platnosci/plany.py): plan jest
     // płatny od początku, a 7 dni próbnych to tryb tego samego planu, nie osobna oferta.
     znacznik: "7 dni próbnych",
     dostepny: true,

@@ -2,6 +2,7 @@
 // dla strony produktu i portalu. Adresy portalu idą z trasownika (`portal/trasy.ts`),
 // więc zmiana ścieżki nie zostawia martwego odsyłacza w żadnym z tych miejsc.
 
+import { adresPaneluKonta } from "../kontoHome";
 import { sciezka } from "../portal/trasy";
 import { SCIEZKA } from "../shell/route";
 
@@ -72,8 +73,7 @@ export function kolumnyStopki(miejsce: Miejsce): { tytul: string; pozycje: Odsyl
       pozycje: [
         { etykieta: "Cennik", adres: sciezka("cennik") },
         { etykieta: "Oferta", adres: sciezka("oferta") },
-        { etykieta: "Konto klienta", adres: sciezka("konto") },
-        { etykieta: "Panel klienta", adres: sciezka("panel") },
+        { etykieta: "Konto", adres: adresPaneluKonta() },
         { etykieta: "Wypróbuj bez rejestracji", adres: SCIEZKA.piaskownica },
         { etykieta: "Pytania", adres: kotwica("pytania", miejsce) },
       ],

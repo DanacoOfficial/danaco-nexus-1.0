@@ -11,7 +11,7 @@ import { PASMO, useWejscieDoAplikacji } from "../landing/uzyj";
 import { Odsylacz as OdsylaczPortalu } from "../portal/ui";
 import { LogotypStrony } from "../prerender/logotyp";
 import { SCIEZKA } from "../shell/route";
-import { sciezka } from "../portal/trasy";
+import { ADRES_ZALOZENIA_KONTA } from "../kontoHome";
 import { kotwica, MATERIALY, type Miejsce, type Odsylacz } from "./mapa-witryny";
 import "./witryna.css";
 
@@ -157,13 +157,12 @@ export function MenuMobilne({
             >
               {wejscie.etykieta}
             </a>
-            <OdsylaczPortalu
-              adres={`${sciezka("konto")}?widok=rejestracja`}
-              onClick={() => setOtwarte(false)}
+            <a
+              href={ADRES_ZALOZENIA_KONTA}
               className="flex h-11 items-center justify-center rounded-full text-sm font-medium text-muted transition-colors hover:text-fg"
             >
               Załóż konto
-            </OdsylaczPortalu>
+            </a>
           </div>
         </div>
       )}

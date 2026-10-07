@@ -102,7 +102,7 @@ describe("nagłówek portalu (karta 6.8)", () => {
       const dane = adres.includes("/konto/ja")
         ? { detail: "Wymagane logowanie." }
         : adres.includes("/stan")
-          ? { registration_open: true, admin: false }
+          ? { admin: false }
           : { items: [], total: 0, page: 1, pages: 1, per_page: 10 };
       return new Response(JSON.stringify(dane), {
         status: adres.includes("/konto/ja") ? 401 : 200,

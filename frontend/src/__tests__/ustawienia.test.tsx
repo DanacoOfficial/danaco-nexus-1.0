@@ -3,7 +3,7 @@
 import { afterEach, describe, expect, it, beforeEach, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { DOMYSLNE, preferencje, zapiszPreferencje } from "../preferencje";
-import { apiRequest } from "../api";
+import { api, apiRequest } from "../api";
 import { CoNowego, module as modulUstawien } from "../modules/ustawienia";
 
 vi.mock("../api", () => ({
@@ -12,6 +12,7 @@ vi.mock("../api", () => ({
     voiceConfig: vi.fn(async () => {
       throw new Error("brak konfiguracji głosu w teście");
     }),
+    logout: vi.fn(async () => ({ ok: true, wyloguj: "" })),
   },
   speakText: vi.fn(),
 }));
@@ -74,19 +75,18 @@ describe("konto i sesje logowania", () => {
   afterEach(cleanup);
 
   const PROFIL = {
+    nazwa: "Ala",
     email: "ala@example.pl",
-    name: "Ala",
-    company: "",
+    plan: "pro",
     gosc: false,
     wlasne_konto: true,
-    adres_potwierdzony: true,
+    panel_konta: "/api/auth/home/konto",
   };
 
-  function odpowiedzi(sesje: unknown[]) {
-    vi.mocked(apiRequest).mockImplementation(async (metoda: string, adres: string, cialo?: unknown) => {
+  function odpowiedzi(sesje: unknown[], profil: object = PROFIL) {
+    vi.mocked(apiRequest).mockImplementation(async (metoda: string, adres: string) => {
       if (adres === "/api/konto/sesje") return sesje;
-      if (adres === "/api/konto" && metoda === "GET") return PROFIL;
-      if (adres === "/api/konto" && metoda === "PATCH") return { ...PROFIL, ...(cialo as object) };
+      if (adres === "/api/konto" && metoda === "GET") return profil;
       if (adres === "/api/nowosci") return { pozycje: [], wszystkich: 0, wydanie: "" };
       return {};
     });
@@ -110,13 +110,75 @@ describe("konto i sesje logowania", () => {
     expect(container.textContent).not.toContain("AppleWebKit");
   });
 
-  it("komunikat „Zapisane.” trafia do obszaru role=status", async () => {
+  it("konto pokazuje dane z Nexus Home i prowadzi do panelu konta, bez edycji w Nexusie", async () => {
     odpowiedzi([]);
     const Strona = modulUstawien.Page;
     render(<Strona openModule={() => undefined} openConversation={() => undefined} openChat={() => undefined} />);
-    fireEvent.click(await screen.findByRole("button", { name: "Zapisz profil" }));
-    await waitFor(() =>
-      expect(screen.getAllByRole("status").some((el) => el.textContent === "Zapisane.")).toBe(true),
-    );
+    const zarzadzaj = await screen.findByRole("link", { name: "Zarządzaj kontem" });
+    expect(zarzadzaj.getAttribute("href")).toBe("/api/auth/home/konto");
+    expect(screen.getByText("ala@example.pl")).toBeTruthy();
+    expect(screen.getByText("Pro")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Zapisz profil" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Zmień hasło" })).toBeNull();
+    expect(screen.queryByLabelText("Obecne hasło")).toBeNull();
+  });
+
+  it("pod danymi konta mówi, gdzie zmienia się nazwę, hasło i plan — tylko przy własnym koncie", async () => {
+    odpowiedzi([]);
+    const Strona = modulUstawien.Page;
+    const { unmount } = render(<Strona openModule={() => undefined} openConversation={() => undefined} openChat={() => undefined} />);
+    expect(await screen.findByText("Nazwę, hasło, plan i płatności zmienisz w panelu konta Nexus Home.")).toBeTruthy();
+    unmount();
+    odpowiedzi([], { ...PROFIL, gosc: true });
+    const drugi = render(<Strona openModule={() => undefined} openConversation={() => undefined} openChat={() => undefined} />);
+    await screen.findByRole("link", { name: "Załóż konto" });
+    expect(screen.queryByText(/zmienisz w panelu konta/)).toBeNull();
+    drugi.unmount();
+    odpowiedzi([], { ...PROFIL, wlasne_konto: false, gosc: false, plan: "administrator", nazwa: "", email: "" });
+    render(<Strona openModule={() => undefined} openConversation={() => undefined} openChat={() => undefined} />);
+    expect(await screen.findByText("Administrator instalacji")).toBeTruthy();
+    expect(screen.queryByText(/zmienisz w panelu konta/)).toBeNull();
+    expect(screen.queryByRole("link", { name: "Zarządzaj kontem" })).toBeNull();
+  });
+
+  it("brak nazwy i nieznany plan nie zostawiają pustych pól", async () => {
+    odpowiedzi([], { ...PROFIL, nazwa: "", plan: "firmowy" });
+    const Strona = modulUstawien.Page;
+    render(<Strona openModule={() => undefined} openConversation={() => undefined} openChat={() => undefined} />);
+    const nazwa = (await screen.findByText("Nazwa:")).nextElementSibling;
+    expect(nazwa?.textContent).toBe("–");
+    expect(screen.getByText("Plan:").nextElementSibling?.textContent).toBe("firmowy");
+  });
+
+  it("konto bez planu pokazuje kreskę zamiast pustego pola", async () => {
+    odpowiedzi([], { ...PROFIL, plan: "" });
+    const Strona = modulUstawien.Page;
+    render(<Strona openModule={() => undefined} openConversation={() => undefined} openChat={() => undefined} />);
+    expect((await screen.findByText("Plan:")).nextElementSibling?.textContent).toBe("–");
+  });
+
+  it("konto próbne dostaje zakładanie konta zamiast panelu", async () => {
+    odpowiedzi([], { ...PROFIL, plan: "probny", gosc: true });
+    const Strona = modulUstawien.Page;
+    render(<Strona openModule={() => undefined} openConversation={() => undefined} openChat={() => undefined} />);
+    const zaloz = await screen.findByRole("link", { name: "Załóż konto" });
+    expect(zaloz.getAttribute("href")).toBe("/api/auth/home/zaloz-konto");
+    expect(screen.queryByRole("link", { name: "Zarządzaj kontem" })).toBeNull();
+  });
+
+  it("wylogowanie przechodzi pod adres wylogowania w Nexus Home", async () => {
+    odpowiedzi([]);
+    const przejscie = vi.fn();
+    const pierwotne = Object.getOwnPropertyDescriptor(window, "location");
+    Object.defineProperty(window, "location", { configurable: true, value: { ...window.location, assign: przejscie } });
+    vi.mocked(api.logout).mockResolvedValueOnce({ ok: true, wyloguj: "https://danaco-nexus.pl/oauth/end-session?x=1" });
+    try {
+      const Strona = modulUstawien.Page;
+      render(<Strona openModule={() => undefined} openConversation={() => undefined} openChat={() => undefined} />);
+      fireEvent.click(await screen.findByRole("button", { name: "Wyloguj" }));
+      await waitFor(() => expect(przejscie).toHaveBeenCalledWith("https://danaco-nexus.pl/oauth/end-session?x=1"));
+    } finally {
+      if (pierwotne) Object.defineProperty(window, "location", pierwotne);
+    }
   });
 });

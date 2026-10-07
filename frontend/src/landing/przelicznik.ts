@@ -14,7 +14,7 @@
 
 import { kwota, type CennikPubliczny, type PlanInfo } from "../platnosci/api";
 
-/** Ile jednostek zakresu pracy daje złotówka przedłużenia dostępu – lustro `KREDYTY_ZA_ZLOTOWKE` z serwera. */
+/** Ile jednostek zakresu pracy daje złotówka przedłużenia dostępu – lustro `KREDYTY_ZA_ZLOTOWKE` z modułu kredytów Nexus Home. */
 export const ZAKRES_ZA_ZLOTOWKE = 30;
 
 /** Plan, którego miesięczny zakres jest jednostką przelicznika. */

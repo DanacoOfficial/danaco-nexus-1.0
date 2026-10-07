@@ -647,3 +647,41 @@ describe("okno robocze – sesja Kodu i zmiana adresu", () => {
     );
   });
 });
+
+describe("wylogowanie", () => {
+  async function wylogujZMenu(wyloguj: string) {
+    atrapa();
+    vi.spyOn(api, "logout").mockResolvedValueOnce({ ok: true, wyloguj });
+    const przejscie = vi.fn();
+    const pierwotne = Object.getOwnPropertyDescriptor(window, "location");
+    Object.defineProperty(window, "location", { configurable: true, value: { ...window.location, assign: przejscie } });
+    const poWylogowaniu = vi.fn();
+    render(<Workspace username="Anna" cloudUrl="" route={chat("A")} navigate={vi.fn()} onLoggedOut={poWylogowaniu} />);
+    await screen.findByText("Przygotuj ofertę");
+    fireEvent.click(screen.getAllByRole("button", { name: /Anna/ })[0]!);
+    fireEvent.click(screen.getByRole("menuitem", { name: /Wyloguj/ }));
+    return { przejscie, poWylogowaniu, przywroc: () => pierwotne && Object.defineProperty(window, "location", pierwotne) };
+  }
+
+  it("po ekranie wylogowania przechodzi pod adres wylogowania w Nexus Home", async () => {
+    const { przejscie, poWylogowaniu, przywroc } = await wylogujZMenu("https://danaco-nexus.pl/oauth/end-session?id_token_hint=t");
+    try {
+      await waitFor(() => expect(przejscie).toHaveBeenCalledWith("https://danaco-nexus.pl/oauth/end-session?id_token_hint=t"), {
+        timeout: 4000,
+      });
+      expect(poWylogowaniu).not.toHaveBeenCalled();
+    } finally {
+      przywroc();
+    }
+  });
+
+  it("bez adresu Home (konto próbne) wraca do ekranu logowania Nexusa", async () => {
+    const { przejscie, poWylogowaniu, przywroc } = await wylogujZMenu("");
+    try {
+      await waitFor(() => expect(poWylogowaniu).toHaveBeenCalled(), { timeout: 4000 });
+      expect(przejscie).not.toHaveBeenCalled();
+    } finally {
+      przywroc();
+    }
+  });
+});

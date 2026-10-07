@@ -203,7 +203,7 @@ export const METADANE_MODULOW: readonly MetadaneModulu[] = [
     id: "platnosci",
     aliasy: ["plan"],
     label: "Twój plan",
-    description: "Plan, subskrypcja, faktury i kody rabatowe. Płatność obsługuje Stripe.",
+    description: "Plan, limity i wykorzystanie dostępu. Zmiany planu i płatności – w panelu konta Nexus Home.",
     icon: PlatnosciIkona,
     order: 95,
   },

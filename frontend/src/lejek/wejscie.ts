@@ -3,16 +3,16 @@
 //
 // Nic nie trafia do pamięci przeglądarki (ciasteczka, localStorage): migawka żyje wyłącznie
 // w pamięci karty, więc przetrwa nawigację wewnątrz aplikacji, ale nie przeładowanie. Pełne
-// przejścia na /wyprobuj i do rejestracji niosą parametry dalej w samym adresie — dopisuje je
+// przejścia na /wyprobuj niosą parametry dalej w samym adresie — dopisuje je
 // `przenosParametryWejscia`. Serwer zapisuje źródło tylko przy włączonym ustawieniu
 // (po wejściu w życie polityki 1.4); konwencja parametrów: docs/lejek/utm.md. Wysyłkę po
-// założeniu konta robi `wyslijZrodloWejscia` w src/api.ts.
+// założeniu konta próbnego robi `wyslijZrodloWejscia` w src/api.ts.
 
 export const POLA_UTM = ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term"] as const;
 /** Parametry, które odsyłacze niosą dalej: kampania i znacznik wezwania. */
 const PRZENOSZONE = [...POLA_UTM, "z"] as const;
-/** Adresy, na które warto nieść kampanię: konto próbne i rejestracja. */
-const CELE = ["/wyprobuj", "/portal/konto"];
+/** Adresy, na które warto nieść kampanię: konto próbne. */
+const CELE = ["/wyprobuj"];
 
 export interface DaneWejscia {
   utm_source?: string;
@@ -66,8 +66,8 @@ export function wyczyscWejscie(): void {
 }
 
 /**
- * Odsyłacz z parametrami kampanii i wezwania z `search`, jeśli prowadzi na /wyprobuj albo do
- * rejestracji w tej samej witrynie. Parametry już obecne w odsyłaczu mają pierwszeństwo.
+ * Odsyłacz z parametrami kampanii i wezwania z `search`, jeśli prowadzi na /wyprobuj
+ * w tej samej witrynie. Parametry już obecne w odsyłaczu mają pierwszeństwo.
  */
 export function zParametramiWejscia(href: string, search: string, origin: string): string {
   let adres: URL;
@@ -92,8 +92,8 @@ export function zParametramiWejscia(href: string, search: string, origin: string
 }
 
 /**
- * Dopisuje parametry kampanii do klikanych odsyłaczy na /wyprobuj i do rejestracji (także
- * otwieranych w nowej karcie). Zwraca funkcję zdejmującą obsługę.
+ * Dopisuje parametry kampanii do klikanych odsyłaczy na /wyprobuj (także otwieranych
+ * w nowej karcie). Zwraca funkcję zdejmującą obsługę.
  */
 export function przenosParametryWejscia(dokument: Document = document): () => void {
   const obsluga = (zdarzenie: Event) => {

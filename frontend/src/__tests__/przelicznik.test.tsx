@@ -14,7 +14,6 @@ import {
   wierszePrzelicznika,
   zdanieOCenachPlanow,
   zdanieOPlanieWiekszym,
-  ZAKRES_ZA_ZLOTOWKE,
 } from "../landing/przelicznik";
 import { wezwanieDoPlanu } from "../landing/wezwania";
 import type { CennikPubliczny, PlanInfo } from "../platnosci/api";
@@ -147,32 +146,7 @@ describe("przelicznik zakresu pracy z cennika serwera", () => {
   });
 });
 
-describe("przelicznik zgodny z księgą rozliczeń (backend)", () => {
-  // Frontend nie ma dostępu do przydziałów w kodzie, więc test czyta źródła serwera: mnożnik
-  // przedłużenia i przydziały planów muszą być takie, jak zakłada tekst strony.
-  async function zrodlo(sciezka: string): Promise<string> {
-    const modul = "node:fs";
-    const fs = (await import(/* @vite-ignore */ modul)) as { readFileSync: (s: string, k: "utf-8") => string };
-    return fs.readFileSync(sciezka, "utf-8");
-  }
-
-  it("mnożnik przedłużenia to 30 jednostek za złotówkę", async () => {
-    const kredyty = await zrodlo("../backend/nexus/platnosci/kredyty.py");
-    expect(kredyty).toMatch(new RegExp(`^KREDYTY_ZA_ZLOTOWKE = ${ZAKRES_ZA_ZLOTOWKE}$`, "m"));
-  });
-
-  it("kwoty przedłużenia to 20, 50, 100, 150 i 200 zł", async () => {
-    const kredyty = await zrodlo("../backend/nexus/platnosci/kredyty.py");
-    expect(kredyty).toContain("KWOTY_DOLADOWANIA_GR: tuple[int, ...] = (2_000, 5_000, 10_000, 15_000, 20_000)");
-  });
-
-  it("przydziały planów: Osobisty 4 000, Pro i Grupa po 20 000 (krotność 5)", async () => {
-    const plany = await zrodlo("../backend/nexus/platnosci/plany.py");
-    const przydzialy = [...plany.matchAll(/kredyty_okresowo=([\d_]+)/g)].map((m) => Number(m[1].replace(/_/g, "")));
-    expect(przydzialy.slice(0, 3)).toEqual([4000, 20000, 20000]);
-    expect(przydzialy[1] / przydzialy[0]).toBe(5);
-  });
-
+describe("karty planów na stronie produktu", () => {
   it("karta planu Pro na stronie produktu mówi „5 razy”, zgodnie z przydziałami", async () => {
     const { PLANY } = await import("../landing/tresc");
     const pro = PLANY.find((p) => p.kod === "pro");
