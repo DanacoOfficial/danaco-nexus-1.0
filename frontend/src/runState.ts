@@ -188,7 +188,6 @@ export function applyRunEvent(turn: AssistantTurn, event: RunEvent): AssistantTu
           summary: String(data.summary ?? ""),
           files: (data.files as FileInfo[]) ?? [],
           duration_ms: Number(data.duration_ms ?? 0),
-          data: data.data as ToolItem["data"],
           progress: undefined,
         }),
       };

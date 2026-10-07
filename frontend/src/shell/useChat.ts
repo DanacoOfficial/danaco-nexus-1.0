@@ -95,6 +95,8 @@ export function useChat({ onUnauthorized, onOpened }: Options) {
     setError: rozmowa.setError,
     brakKredytow: rozmowa.brakKredytow,
     setBrakKredytow: rozmowa.setBrakKredytow,
+    wymaganyPlan: rozmowa.wymaganyPlan,
+    setWymaganyPlan: rozmowa.setWymaganyPlan,
     handleError: rozmowa.handleError,
     refreshList: lista.refreshList,
     open: rozmowa.open,

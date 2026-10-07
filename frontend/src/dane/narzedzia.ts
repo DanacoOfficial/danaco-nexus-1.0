@@ -5,8 +5,8 @@
 export type Narzedzie = { id: string; nazwa: string; opis: string; przyklad: string };
 export type DziedzinaNarzedzi = { id: string; tytul: string; opis: string; narzedzia: Narzedzie[] };
 
-/** Programy serwera, z których agent korzysta sam (0 = budowa bez katalogu serwera). */
-export const LICZBA_PROGRAMOW = 1117;
+/** Programy serwera, z których agent korzysta sam — w dół do pełnych setek, na stronie z „ponad”. */
+export const LICZBA_PROGRAMOW = 1100;
 
 export const DZIEDZINY: DziedzinaNarzedzi[] = [
   {
@@ -488,7 +488,7 @@ export const DZIEDZINY: DziedzinaNarzedzi[] = [
   {
     "id": "aplikacje",
     "tytul": "Aplikacje i kod",
-    "opis": `Panel, strona sprzedażowa albo sklep powstaje z gotowej aplikacji przebranej w Twoją markę. Obok stoi kontrola jakości kodu i ${LICZBA_PROGRAMOW} programów serwera do użycia na Twoich plikach.`,
+    "opis": `Panel, strona sprzedażowa albo sklep powstaje z gotowej aplikacji przebranej w Twoją markę. Obok stoi kontrola jakości kodu i ponad ${LICZBA_PROGRAMOW} programów serwera do użycia na Twoich plikach.`,
     "narzedzia": [
       {
         "id": "app_templates",
@@ -517,7 +517,7 @@ export const DZIEDZINY: DziedzinaNarzedzi[] = [
       {
         "id": "server_programs",
         "nazwa": "Programy serwera",
-        "opis": `Katalog programów serwera – ${LICZBA_PROGRAMOW} pozycji w dziedzinach: grafika i zdjęcia, dźwięk i muzyka, nuty i MIDI, wideo, 3D i CAD, dokumenty, druk, OCR, dane, kod.`,
+        "opis": `Katalog programów serwera – ponad ${LICZBA_PROGRAMOW} pozycji w dziedzinach: grafika i zdjęcia, dźwięk i muzyka, nuty i MIDI, wideo, 3D i CAD, dokumenty, druk, OCR, dane, kod.`,
         "przyklad": "Jakie programy do nut i muzyki masz na serwerze?"
       },
       {
@@ -529,7 +529,7 @@ export const DZIEDZINY: DziedzinaNarzedzi[] = [
       {
         "id": "run_program",
         "nazwa": "Uruchom program serwera",
-        "opis": `Uruchamia dowolny z ${LICZBA_PROGRAMOW} programów serwera na plikach z rozmowy: nuty i MIDI, zdjęcia RAW i HDR, filtry obrazu, 3D i CAD, dźwięk, PDF, skład dokumentów i dane.`,
+        "opis": `Uruchamia dowolny z ponad ${LICZBA_PROGRAMOW} programów serwera na plikach z rozmowy: nuty i MIDI, zdjęcia RAW i HDR, filtry obrazu, 3D i CAD, dźwięk, PDF, skład dokumentów i dane.`,
         "przyklad": "Złóż nuty tej melodii w LilyPond i daj mi PDF z plikiem MIDI."
       }
     ]

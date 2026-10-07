@@ -3,16 +3,14 @@
 //
 // Nic nie trafia do pamięci przeglądarki (ciasteczka, localStorage): migawka żyje wyłącznie
 // w pamięci karty, więc przetrwa nawigację wewnątrz aplikacji, ale nie przeładowanie. Pełne
-// przejścia na /wyprobuj niosą parametry dalej w samym adresie — dopisuje je
-// `przenosParametryWejscia`. Serwer zapisuje źródło tylko przy włączonym ustawieniu
-// (po wejściu w życie polityki 1.4); konwencja parametrów: docs/lejek/utm.md. Wysyłkę po
-// założeniu konta próbnego robi `wyslijZrodloWejscia` w src/api.ts.
+// przejścia na zakładanie konta Nexus Home niosą parametry dalej w samym adresie — dopisuje je
+// `przenosParametryWejscia`, a serwer przekazuje je do Home; konwencja parametrów: docs/lejek/utm.md.
 
 export const POLA_UTM = ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term"] as const;
 /** Parametry, które odsyłacze niosą dalej: kampania i znacznik wezwania. */
 const PRZENOSZONE = [...POLA_UTM, "z"] as const;
-/** Adresy, na które warto nieść kampanię: konto próbne. */
-const CELE = ["/wyprobuj"];
+/** Adresy, na które warto nieść kampanię: zakładanie konta Nexus Home. */
+const CELE = ["/api/auth/home/zaloz-konto"];
 
 export interface DaneWejscia {
   utm_source?: string;
@@ -66,7 +64,7 @@ export function wyczyscWejscie(): void {
 }
 
 /**
- * Odsyłacz z parametrami kampanii i wezwania z `search`, jeśli prowadzi na /wyprobuj
+ * Odsyłacz z parametrami kampanii i wezwania z `search`, jeśli prowadzi na zakładanie konta
  * w tej samej witrynie. Parametry już obecne w odsyłaczu mają pierwszeństwo.
  */
 export function zParametramiWejscia(href: string, search: string, origin: string): string {
@@ -92,7 +90,7 @@ export function zParametramiWejscia(href: string, search: string, origin: string
 }
 
 /**
- * Dopisuje parametry kampanii do klikanych odsyłaczy na /wyprobuj (także otwieranych
+ * Dopisuje parametry kampanii do klikanych odsyłaczy zakładania konta (także otwieranych
  * w nowej karcie). Zwraca funkcję zdejmującą obsługę.
  */
 export function przenosParametryWejscia(dokument: Document = document): () => void {

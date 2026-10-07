@@ -11,7 +11,6 @@ import {
   KROKI,
   LICZBY,
   NAGRANIA,
-  PLANY,
   PRZED_I_PO,
   PRZYKLADY_DO_POBRANIA,
   ROZNICE,
@@ -63,7 +62,8 @@ export function nazwyNarzedzi(opis: string): string {
   });
   return [...new Set(nazwy)].join(" · ");
 }
-import { ADRES_ZALOZENIA_KONTA } from "../kontoHome";
+import { ADRES_PLANOW, ADRES_ZALOZENIA_KONTA } from "../kontoHome";
+import { planyWKolejnosci } from "../platnosci/api";
 import { pytaniaZCenami, useCennikPubliczny } from "./ceny";
 import { useTlo, useWejscieDoAplikacji } from "./uzyj";
 import { kaskada, TloNaZywo, useOgraniczonyRuch, useOdtwarzajWWidoku, useWidocznosc, WarstwaZiarna } from "../ruch";
@@ -170,9 +170,9 @@ export function SekcjaKroki() {
         ))}
       </ol>
       <p className="mt-10 text-sm text-muted">
-        Wypróbuj to na własnym zdjęciu.{" "}
-        <a href="/wyprobuj" className="odsylacz-w-tekscie">
-          Otwórz Nexusa bez rejestracji
+        Sprawdź to na własnym zdjęciu.{" "}
+        <a href={ADRES_ZALOZENIA_KONTA} className="odsylacz-w-tekscie">
+          Załóż konto Nexus Home
         </a>
         , dodaj zdjęcie i odbierz gotową kartkę bez wychodzenia z rozmowy.
       </p>
@@ -226,10 +226,10 @@ export function SekcjaRoznice() {
       </ul>
       <p className="mt-10 text-sm text-muted">
         Przekonaj się na własnym dokumencie.{" "}
-        <a href="/wyprobuj" className="odsylacz-w-tekscie">
-          Otwórz Nexusa bez rejestracji
+        <a href={ADRES_ZALOZENIA_KONTA} className="odsylacz-w-tekscie">
+          Załóż konto Nexus Home
         </a>{" "}
-        i powierz mu pierwsze zadanie.
+        i powierz Nexusowi pierwsze zadanie.
       </p>
     </Sekcja>
   );
@@ -476,7 +476,7 @@ export function SekcjaPrywatnosc() {
         <Naglowek
           nad="Prywatność i bezpieczeństwo"
           tytul="Twoje dane pod dobrą ochroną"
-          akapit="Każde konto ma w chmurze Nexusa własne, oddzielone miejsce: 1 GB w planie Osobistym, 2 GB w Pro i 2 GB na osobę w Grupie. Trafiają tam Twoje pliki, historia rozmów, baza wiedzy i wyniki pracy. Dostęp do nich masz tylko Ty, bo żadne konto nie widzi zawartości innego. Co dokładnie wychodzi poza serwer, wyjaśnia karta o serwerze w Unii Europejskiej poniżej."
+          akapit="Każde konto ma w chmurze Nexusa własne, oddzielone miejsce – tyle, ile obejmuje jego plan. Trafiają tam Twoje pliki, historia rozmów, baza wiedzy i wyniki pracy. Dostęp do nich masz tylko Ty, bo żadne konto nie widzi zawartości innego. Co dokładnie wychodzi poza serwer, wyjaśnia karta o serwerze w Unii Europejskiej poniżej."
         />
         <DrogaDanych />
       </div>
@@ -598,35 +598,21 @@ export function SekcjaZaufanie() {
   );
 }
 
-import { KalkulatorGrupy, KartaPlanu, maCeneMiejsca, PrzelicznikZakresu } from "./PlanyCennika";
+import { KartaPlanu, PLAN_POLECANY, PrzelicznikZakresu } from "./PlanyCennika";
 import { zdanieOPlanieWiekszym } from "./przelicznik";
 
-/** Cennik – ceny i dostępność bierzemy z serwera, nie z treści strony.
+/** Cennik – plany, ceny i dostępność bierzemy z cennika Nexus Home, nie z treści strony.
  *
- * Kwoty i przyciski pochodzą z `GET /api/platnosci/cennik`, żeby strona nie mówiła
- * o niedostępnej sprzedaży, gdy zakup działa; treść strony zostaje przy tym, czego serwer
- * nie zna – dla kogo jest plan i co obejmuje. Gdy sprzedaż jest wyłączona albo serwer nie
- * odpowiada, wracamy do treści statycznej.
- *
- * Plan polecany jest większy i podświetlony, a plan Grupa ma pod kartami kalkulator kosztu
- * dla wybranej liczby osób (`landing/PlanyCennika.tsx`) – trzy równe bloki niczego nie podpowiadają.
+ * Plan polecany jest większy i podświetlony; pięć kart stoi w dwóch rzędach z wyśrodkowanym
+ * drugim (`landing/PlanyCennika.tsx`). Przycisk prowadzi do wyboru planu w panelu konta Home —
+ * bez konta Home najpierw zakłada je i wraca do planów.
  */
 export function SekcjaCennik() {
   const [plany, widoczne] = useWidocznosc<HTMLDivElement>();
   // Jedno pobranie cennika dla tej sekcji i odpowiedzi o cenie (`landing/ceny.ts`).
   const zServera = useCennikPubliczny();
-
-  const zywe = (kod: string) => zServera?.plany.find((pozycja) => pozycja.kod === kod);
   const sprzedaz = Boolean(zServera?.sprzedaz_aktywna);
-  const adresPlanu = (plan: { kod: string; nazwa: string; dostepny: boolean }) =>
-    // Plan wybiera się w panelu konta Nexus Home: gość zakłada tam konto, zalogowanego Home przenosi do panelu.
-    sprzedaz && zywe(plan.kod)?.do_kupienia.miesiac
-      ? ADRES_ZALOZENIA_KONTA
-      : plan.dostepny
-        ? "#instalacja"
-        : `mailto:support@danaco-nexus.pl?subject=Powiadom%20mnie%20o%20planie%20${plan.nazwa}`;
-  const grupa = zywe("zespol");
-  const planGrupy = PLANY.find((plan) => plan.kod === "zespol");
+  const wKolejnosci = planyWKolejnosci(zServera);
 
   return (
     <Sekcja id="cennik">
@@ -634,40 +620,39 @@ export function SekcjaCennik() {
         nad="Plany i ceny"
         tytul="Płacisz za pracę, którą Nexus wykona za Ciebie"
         akapit={[
-          "Plan Osobisty zaczynasz od 7 dni próbnych. Kartę podajesz na początku, a zrezygnować możesz w każdym dniu okresu próbnego.",
-          "Pro i Grupa rozliczają się co miesiąc od pierwszego dnia.",
-          // Krotność zakresu i ceny z cennika serwera; bez cennika zdania nie ma.
-          zdanieOPlanieWiekszym(zServera),
-          "Zanim zapłacisz, możesz wypróbować Nexusa bez rejestracji i bez karty.",
+          "Jedno konto Nexus Home obejmuje wszystkie aplikacje platformy. Asystent Nexus pracuje w planach, które mają go w zawartości.",
+          zdanieOPlanieWiekszym(zServera, PLAN_POLECANY),
+          "Ceny podajemy brutto, a obok kwotę netto.",
         ]
           .filter(Boolean)
           .join(" ")}
       />
       <div ref={plany}>
-        <div className="mt-16 grid gap-6 lg:grid-cols-3 lg:items-stretch lg:gap-5">
-          {PLANY.map((plan, indeks) => (
-            <KartaPlanu
-              key={plan.kod}
-              plan={plan}
-              zywy={zywe(plan.kod)}
-              waluta={zServera?.waluta}
-              sprzedaz={sprzedaz}
-              adres={adresPlanu(plan)}
-              indeks={indeks}
-              widoczne={widoczne}
-            />
-          ))}
-        </div>
-        <PrzelicznikZakresu cennik={zServera} className="mt-16" />
-        {maCeneMiejsca(grupa) && planGrupy && (
-          <KalkulatorGrupy
-            plan={grupa}
-            waluta={zServera?.waluta}
-            adres={adresPlanu(planGrupy)}
-            doKupienia={sprzedaz && Boolean(grupa.do_kupienia.miesiac)}
-            widoczne={widoczne}
-          />
+        {wKolejnosci.length > 0 ? (
+          <div className="mt-16 grid gap-6 md:grid-cols-2 lg:grid-cols-6 lg:items-stretch lg:gap-5">
+            {wKolejnosci.map((plan, indeks) => (
+              <KartaPlanu
+                key={plan.kod}
+                plan={plan}
+                waluta={zServera?.waluta}
+                sprzedaz={sprzedaz}
+                adres={ADRES_PLANOW}
+                indeks={indeks}
+                liczba={wKolejnosci.length}
+                widoczne={widoczne}
+              />
+            ))}
+          </div>
+        ) : (
+          <p className="mt-16 text-muted">
+            Cennik wczytuje się z Nexus Home.{" "}
+            <a href={ADRES_PLANOW} className="odsylacz-w-tekscie">
+              Zobacz plany w Nexus Home
+            </a>
+            .
+          </p>
         )}
+        <PrzelicznikZakresu cennik={zServera} className="mt-16" />
       </div>
     </Sekcja>
   );
@@ -677,7 +662,7 @@ export function SekcjaCennik() {
  * („Tak.”, „Nie musisz.”) dostaje następne, żeby zajawka coś mówiła. */
 export function zajawka(odpowiedz: string): string {
   // Koniec zdania to znak [.!?] przed spacją albo końcem tekstu – kropka w adresie
-  // („danaco-nexus.pl/wyprobuj”) zdania nie kończy.
+  // („danaco-nexus.pl/konto”) zdania nie kończy.
   const koniec = /[.!?](?=\s|$)/g;
   for (const dopasowanie of odpowiedz.matchAll(koniec)) {
     const kawalek = odpowiedz.slice(0, (dopasowanie.index ?? 0) + 1);
@@ -728,7 +713,7 @@ export function SekcjaPytania() {
           <Naglowek
             nad="Warto wiedzieć"
             tytul="Odpowiedzi na najczęstsze pytania"
-            akapit="Zebraliśmy tu odpowiedzi na pytania o pliki, prywatność, ceny i instalację. Opisują to, co Nexus potrafi już dziś. Jeśli czegoś brakuje, wypróbuj Nexusa bez rejestracji albo napisz do nas."
+            akapit="Zebraliśmy tu odpowiedzi na pytania o pliki, prywatność, ceny i instalację. Opisują to, co Nexus potrafi już dziś. Jeśli czegoś brakuje, załóż konto Nexus Home i sprawdź Nexusa na własnym zadaniu albo napisz do nas."
           />
           {przycisk("mt-8 hidden lg:inline-flex")}
           <p className="mt-6 text-sm text-muted">
@@ -798,10 +783,10 @@ export function Brama({ instaluj }: { instaluj: ReactNode }) {
           </a>
         </div>
         <p className="mt-5 text-sm text-muted">
-          <a href="/wyprobuj" className="odsylacz-w-tekscie">
-            Wypróbuj Nexusa bez rejestracji
+          <a href={ADRES_ZALOZENIA_KONTA} className="odsylacz-w-tekscie">
+            Załóż konto Nexus Home
           </a>{" "}
-          na własnym zadaniu. Konto próbne działa przez 2 dni i nie wymaga podawania karty.
+          i sprawdź Nexusa na własnym zadaniu. Jedno konto otwiera wszystkie aplikacje platformy.
         </p>
       </div>
     </Sekcja>

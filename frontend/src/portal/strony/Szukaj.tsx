@@ -4,6 +4,7 @@ import { useState } from "react";
 import { portalApi, type RodzajTresci } from "../api";
 import { useZasob } from "../dane";
 import { usePozycjonowanie } from "../seo";
+import { DOKUMENTY_PLATFORMY } from "../../kontoHome";
 import { sciezka, type PortalStrona } from "../trasy";
 import { Komunikat, Ladowanie, NaglowekStrony, Odsylacz, Pole, Przycisk, useNawigacja } from "../ui";
 import { BlokMedium, Karta } from "../../witryna";
@@ -74,7 +75,7 @@ export function Szukaj({ zapytanie }: { zapytanie: string }) {
                 centrum wiedzy
               </Odsylacz>
               . Jeżeli opisu nadal nie ma,{" "}
-              <Odsylacz adres={sciezka("kontakt")} className="odsylacz-w-tekscie">
+              <Odsylacz adres={DOKUMENTY_PLATFORMY.kontakt} className="odsylacz-w-tekscie">
                 napisz, czego szukasz
               </Odsylacz>{" "}
               – odpowiemy i dopiszemy brakujący materiał.

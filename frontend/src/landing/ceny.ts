@@ -6,7 +6,7 @@
 
 import { useEffect, useState } from "react";
 
-import { kwota, platnosciApi, type CennikPubliczny, type PlanInfo } from "../platnosci/api";
+import { kwota, opisNetto, planyWKolejnosci, platnosciApi, type CennikPubliczny, type PlanInfo } from "../platnosci/api";
 import { useDanePoczatkowe } from "../prerender/kontekst";
 import { PYTANIA, PYTANIE_O_CENE } from "./tresc";
 
@@ -45,19 +45,13 @@ export function useCennikPubliczny(): CennikPubliczny | null {
 }
 
 function cenaPlanu(plan: PlanInfo, waluta: string): string {
-  const miesiac = `${kwota(plan.cena_miesiac_gr, waluta)} miesięcznie`;
-  // Starsze wydania serwera nie podają opłaty za miejsce — wtedy plan ma jedną cenę.
-  const zaMiejsce = plan.cena_miejsca_miesiac_gr ?? 0;
-  if (!plan.oplata_za_miejsce || zaMiejsce <= 0) return `${plan.nazwa} – ${miesiac}`;
-  const najmniej = plan.miejsca_min ?? 1;
-  const minimum = najmniej > 1 ? ` (co najmniej ${najmniej})` : "";
-  return `${plan.nazwa} – ${miesiac} za plan i ${kwota(zaMiejsce, waluta)} za każdego użytkownika${minimum}`;
+  return `${plan.nazwa} – ${kwota(plan.cena_miesiac_brutto_gr, waluta)} miesięcznie brutto (${opisNetto(plan, "miesiac", waluta)})`;
 }
 
-/** Zdanie z cenami planów w sprzedaży albo pusty napis, gdy sprzedaży nie ma lub brak cen. */
+/** Zdanie z cenami planów płatnych w sprzedaży albo pusty napis, gdy sprzedaży nie ma lub brak cen. */
 export function zdanieOCenach(cennik: CennikPubliczny | null): string {
   if (!cennik?.sprzedaz_aktywna) return "";
-  const plany = cennik.plany.filter((plan) => !plan.bezplatny && plan.cena_miesiac_gr > 0);
+  const plany = planyWKolejnosci(cennik).filter((plan) => !plan.bezplatny && plan.cena_miesiac_brutto_gr > 0);
   if (!plany.length) return "";
   return `Ceny: ${plany.map((plan) => cenaPlanu(plan, cennik.waluta)).join("; ")}.`;
 }

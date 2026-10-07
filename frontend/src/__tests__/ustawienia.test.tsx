@@ -77,8 +77,9 @@ describe("konto i sesje logowania", () => {
   const PROFIL = {
     nazwa: "Ala",
     email: "ala@example.pl",
-    plan: "pro",
-    gosc: false,
+    plan: "professional",
+    asystent: true,
+    plany: "https://danaco-nexus.pl/konto/plany",
     wlasne_konto: true,
     panel_konta: "/api/auth/home/konto",
   };
@@ -117,7 +118,7 @@ describe("konto i sesje logowania", () => {
     const zarzadzaj = await screen.findByRole("link", { name: "Zarządzaj kontem" });
     expect(zarzadzaj.getAttribute("href")).toBe("/api/auth/home/konto");
     expect(screen.getByText("ala@example.pl")).toBeTruthy();
-    expect(screen.getByText("Pro")).toBeTruthy();
+    expect(screen.getByText("Professional")).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Zapisz profil" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Zmień hasło" })).toBeNull();
     expect(screen.queryByLabelText("Obecne hasło")).toBeNull();
@@ -129,12 +130,7 @@ describe("konto i sesje logowania", () => {
     const { unmount } = render(<Strona openModule={() => undefined} openConversation={() => undefined} openChat={() => undefined} />);
     expect(await screen.findByText("Nazwę, hasło, plan i płatności zmienisz w panelu konta Nexus Home.")).toBeTruthy();
     unmount();
-    odpowiedzi([], { ...PROFIL, gosc: true });
-    const drugi = render(<Strona openModule={() => undefined} openConversation={() => undefined} openChat={() => undefined} />);
-    await screen.findByRole("link", { name: "Załóż konto" });
-    expect(screen.queryByText(/zmienisz w panelu konta/)).toBeNull();
-    drugi.unmount();
-    odpowiedzi([], { ...PROFIL, wlasne_konto: false, gosc: false, plan: "administrator", nazwa: "", email: "" });
+    odpowiedzi([], { ...PROFIL, wlasne_konto: false, plan: "administrator", nazwa: "", email: "" });
     render(<Strona openModule={() => undefined} openConversation={() => undefined} openChat={() => undefined} />);
     expect(await screen.findByText("Administrator instalacji")).toBeTruthy();
     expect(screen.queryByText(/zmienisz w panelu konta/)).toBeNull();
@@ -157,13 +153,15 @@ describe("konto i sesje logowania", () => {
     expect((await screen.findByText("Plan:")).nextElementSibling?.textContent).toBe("–");
   });
 
-  it("konto próbne dostaje zakładanie konta zamiast panelu", async () => {
-    odpowiedzi([], { ...PROFIL, plan: "probny", gosc: true });
+  it("plan bez asystenta dostaje komunikat i wybór planu w Nexus Home obok panelu konta", async () => {
+    odpowiedzi([], { ...PROFIL, plan: "standard", asystent: false });
     const Strona = modulUstawien.Page;
     render(<Strona openModule={() => undefined} openConversation={() => undefined} openChat={() => undefined} />);
-    const zaloz = await screen.findByRole("link", { name: "Załóż konto" });
-    expect(zaloz.getAttribute("href")).toBe("/api/auth/home/zaloz-konto");
-    expect(screen.queryByRole("link", { name: "Zarządzaj kontem" })).toBeNull();
+    const wybor = await screen.findByRole("link", { name: "Wybierz plan" });
+    expect(wybor.getAttribute("href")).toBe("https://danaco-nexus.pl/konto/plany");
+    expect(screen.getByText(/Twój plan nie obejmuje asystenta Nexus/)).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Zarządzaj kontem" })).toBeTruthy();
+    expect(screen.queryByRole("link", { name: "Załóż konto" })).toBeNull();
   });
 
   it("wylogowanie przechodzi pod adres wylogowania w Nexus Home", async () => {

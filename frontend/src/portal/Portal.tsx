@@ -23,7 +23,6 @@ const Funkcje = lazy(() => import("./strony/Funkcje").then((m) => ({ default: m.
 const Narzedzia = lazy(() => import("./strony/Narzedzia").then((m) => ({ default: m.Narzedzia })));
 const Zastosowania = lazy(() => import("./strony/Zastosowania").then((m) => ({ default: m.Zastosowania })));
 const Cennik = lazy(() => import("./strony/Cennik").then((m) => ({ default: m.Cennik })));
-const Kontakt = lazy(() => import("./strony/Kontakt").then((m) => ({ default: m.Kontakt })));
 const Dokumentacja = lazy(() => import("./strony/Dokumentacja").then((m) => ({ default: m.Dokumentacja })));
 const ListaWpisow = lazy(() => import("./strony/ListaWpisow").then((m) => ({ default: m.ListaWpisow })));
 const Wpis = lazy(() => import("./strony/Wpis").then((m) => ({ default: m.Wpis })));
@@ -31,9 +30,6 @@ const Szukaj = lazy(() => import("./strony/Szukaj").then((m) => ({ default: m.Sz
 const PanelAdministratora = lazy(() =>
   import("./strony/PanelAdministratora").then((m) => ({ default: m.PanelAdministratora })),
 );
-const Prywatnosc = lazy(() => import("./strony/Prywatnosc").then((m) => ({ default: m.Prywatnosc })));
-const Regulamin = lazy(() => import("./strony/Regulamin").then((m) => ({ default: m.Regulamin })));
-const Cookies = lazy(() => import("./strony/Cookies").then((m) => ({ default: m.Cookies })));
 
 /**
  * Adres odnośnika „Strona produktu”: w przeglądarce to „/” (adres kanoniczny, do którego
@@ -110,8 +106,6 @@ function Zawartosc({
       return <Zastosowania />;
     case "cennik":
       return <Cennik />;
-    case "kontakt":
-      return <Kontakt />;
     case "blog":
       return (
         <ListaWpisow
@@ -136,12 +130,6 @@ function Zawartosc({
       return <Szukaj zapytanie={trasa.parametr} />;
     case "admin":
       return <PanelAdministratora administrator={stan?.admin ?? false} />;
-    case "prywatnosc":
-      return <Prywatnosc />;
-    case "regulamin":
-      return <Regulamin />;
-    case "cookies":
-      return <Cookies />;
     default:
       return <Nieznana adres={adres} />;
   }
@@ -169,7 +157,7 @@ export function Portal() {
   // bez tego przełącznik „Wycisz animacje” nie wyciszał tu animacji CSS.
   useReducedMotion();
 
-  // Adres spoza portalu (aplikacja, strona produktu, piaskownica, kotwica, adres zewnętrzny)
+  // Adres spoza portalu (aplikacja, strona produktu, kotwica, adres zewnętrzny)
   // wymaga zwykłego przejścia — trasowanie portalu nie obsłużyłoby go i pokazałoby stronę główną.
   const nawiguj = useCallback((docelowy: string) => {
     if (!czyPortal(docelowy.split(/[?#]/)[0])) {

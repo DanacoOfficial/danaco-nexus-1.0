@@ -6,6 +6,7 @@ import { CloudIcon, InstallIcon, ShareIcon } from "../components/icons";
 import { isIos, isStandalone, usePwa } from "../pwa";
 import { kaskada, PrzejscieWidoku, useWidocznosc, ZnakRuchu } from "../ruch";
 import { DevicesIcon, GlobeIcon, PhoneIcon, WindowsIcon, type IconProps } from "../shell/icons";
+import { ADRES_ZALOZENIA_KONTA } from "../kontoHome";
 import { SCIEZKA } from "../shell/route";
 import { PokazInstalacji } from "./PokazInstalacji";
 import { Naglowek, Sekcja } from "./sekcje";
@@ -223,10 +224,10 @@ export function InstallSection() {
       </ul>
       <p className="mt-6 text-center text-sm text-muted">
         Chcesz najpierw zobaczyć Nexusa w działaniu?{" "}
-        <a href="/wyprobuj" className="odsylacz-w-tekscie">
-          Otwórz go bez rejestracji
+        <a href={ADRES_ZALOZENIA_KONTA} className="odsylacz-w-tekscie">
+          Załóż konto Nexus Home
         </a>{" "}
-        i wypróbuj w karcie przeglądarki.
+        i otwórz go w karcie przeglądarki.
       </p>
     </Sekcja>
   );

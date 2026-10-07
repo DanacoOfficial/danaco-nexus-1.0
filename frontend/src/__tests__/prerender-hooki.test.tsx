@@ -5,7 +5,7 @@ import { hydrateRoot } from "react-dom/client";
 import { renderToString } from "react-dom/server";
 import { cleanup, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { WEJSCIE_GOSCIA } from "../landing/uzyj";
+import { WEJSCIE_LOGOWANIA } from "../sladLogowania";
 import { useWidocznosc } from "../ruch";
 import { useOgraniczonyRuch } from "../ruch/ograniczony";
 import { useOtwarcie } from "../ruch/otwarcie";
@@ -110,9 +110,9 @@ describe("plansza otwarcia i ograniczony ruch", () => {
   });
 });
 
-describe("wejście do aplikacji gościa", () => {
-  it("wejście gościa z prerenderu jest tym, co zwraca sladLogowania bez śladu logowania", () => {
-    expect(WEJSCIE_GOSCIA).toEqual(wejscieDoAplikacji());
+describe("wejście do aplikacji bez śladu logowania", () => {
+  it("wejście z prerenderu jest tym, co zwraca sladLogowania bez śladu logowania", () => {
+    expect(WEJSCIE_LOGOWANIA).toEqual(wejscieDoAplikacji());
   });
 });
 

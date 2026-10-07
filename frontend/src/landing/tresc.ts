@@ -1,7 +1,8 @@
 // Treść strony produktu. Źródło: landing/LANDING_PAGE_SPEC.md, rozdz. 7 (dokument wiążący).
 
-// Liczba narzędzi pochodzi z rejestru agenta – wpisana ręcznie rozjechałaby się z aplikacją.
+// Liczba programów pochodzi z rejestru programów serwera – wpisana ręcznie rozjechałaby się z aplikacją.
 import { LICZBA_PROGRAMOW } from "../dane/narzedzia";
+import { ponadProgramow } from "../dane/odmiana";
 import { OPIS_DANYCH_POZA_SERWEREM } from "../dane/opis-danych";
 
 /** Znak nad hasłami pierwszego ekranu. */
@@ -126,7 +127,6 @@ export const KOLEJNOSC_SEKCJI: WstepSekcji[] = [
 /** Odznaki pod przyciskami pierwszego ekranu; odznaka z adresem jest odsyłaczem. */
 export const HERO_ODZNAKI: { etykieta: string; adres?: string }[] = [
   { etykieta: "Bez instalacji" },
-  { etykieta: "Bez rejestracji", adres: "/wyprobuj" },
   { etykieta: "Działa w przeglądarce" },
   { etykieta: "Windows · Android · iPhone" },
 ];
@@ -288,7 +288,7 @@ export const KARTY: Karta[] = [
   {
     rodzaj: "praca",
     naglowek: "Twoje pliki zawsze przy Tobie",
-    opis: "Pliki i gotowe wyniki pracy trafiają do Twojej chmury w Nexusie, dostępnej po jednym logowaniu. Od planu Pro zsynchronizujesz je z komputerem i telefonem.",
+    opis: "Pliki i gotowe wyniki pracy trafiają do Twojej chmury w Nexusie, dostępnej po jednym logowaniu. W planach z synchronizacją zsynchronizujesz je z komputerem i telefonem.",
     plakietka: "Jedna chmura na wszystko",
     narzedzia: "cloud_browse · cloud_import · cloud_save",
   },
@@ -424,7 +424,7 @@ export const NAGRANIA: Nagranie[] = [
 export const GWARANCJE = [
   {
     tytul: "Twoje pliki, tylko dla Ciebie",
-    opis: "Własne miejsce w chmurze Nexusa: 1 GB w planie Osobistym, 2 GB w Pro i 2 GB na osobę w Grupie. Pliki, wyniki i historię rozmów widzisz tylko Ty i możesz je usunąć w dowolnej chwili.",
+    opis: "Własne miejsce w chmurze Nexusa, tyle, ile obejmuje Twój plan. Pliki, wyniki i historię rozmów widzisz tylko Ty i możesz je usunąć w dowolnej chwili.",
   },
   {
     tytul: "Serwer w Unii Europejskiej",
@@ -441,7 +441,7 @@ export const GWARANCJE = [
 ];
 
 export const LICZBY = [
-  { liczba: String(LICZBA_PROGRAMOW), podpis: "specjalistycznych programów do Twojej dyspozycji" },
+  { liczba: `${LICZBA_PROGRAMOW}+`, podpis: "specjalistycznych programów do Twojej dyspozycji" },
   { liczba: "2 GB", podpis: "tyle może mieć jeden plik" },
   { liczba: "6 h", podpis: "tyle może trwać badanie tematu" },
   // Bez liczby głosów czytających: katalog głosów pobiera się z usługi mowy i zmienia bez
@@ -456,7 +456,7 @@ export const LICZBY = [
 export const ROZNICE = [
   {
     tytul: "Gotowy rezultat zamiast instrukcji",
-    opis: `Zamiast podpowiedzi, jak coś zrobić, dostajesz gotowy dokument, arkusz albo poprawione zdjęcie, które możesz od razu wydrukować, wysłać księgowej albo pokazać rodzinie. Do pracy Nexus ma ${LICZBA_PROGRAMOW} specjalistycznych programów.`,
+    opis: `Zamiast podpowiedzi, jak coś zrobić, dostajesz gotowy dokument, arkusz albo poprawione zdjęcie, które możesz od razu wydrukować, wysłać księgowej albo pokazać rodzinie. Do pracy Nexus ma ${ponadProgramow(LICZBA_PROGRAMOW)} specjalistycznych.`,
   },
   {
     tytul: "Pamięta Twoje dokumenty",
@@ -529,90 +529,6 @@ export const TECHNOLOGIE = [
   "Pliki PDF, DOCX i XLSX",
 ];
 
-export interface Plan {
-  /** Kod planu z katalogu serwera – po nim dobieramy żywą cenę i dostępność zakupu. */
-  kod: string;
-  nazwa: string;
-  znacznik: string;
-  dostepny: boolean;
-  dlaKogo: string;
-  cena: string;
-  przycisk: string;
-  zawartosc: string[];
-}
-
-export const PLANY: Plan[] = [
-  {
-    kod: "osobisty",
-    nazwa: "Osobisty",
-    // Znacznik i cena idą za katalogiem planów Nexus Home (nexus_home/platnosci/plany.py): plan jest
-    // płatny od początku, a 7 dni próbnych to tryb tego samego planu, nie osobna oferta.
-    znacznik: "7 dni próbnych",
-    dostepny: true,
-    dlaKogo: "Osobisty asystent do codziennych spraw i pracy. Powiedz, czego potrzebujesz, a otrzymasz gotowy rezultat.",
-    cena: "Cena w pełnym cenniku",
-    przycisk: "Zacznij 7 dni próbnych",
-    zawartosc: [
-      "Rozmowa pisana i głosowa z Nexusem",
-      "Gotowe pliki z dokumentów, zdjęć i nagrań",
-      "Odczytywanie polskiego tekstu ze skanów",
-      "Wyszukiwanie w Twoich plikach i notatkach",
-      "Cztery zadania naraz",
-      // Miejsce na pliki konta jest jedno i wspólne (`plany.py`: „wspólna dla plików rozmów,
-      // chmury osobistej i skrzynek”). „Chmura – 1 GB” czytało się tak, jakby pliki
-      // rozmów miały osobny zapas. Poczta podłączona przez IMAP zostaje u dostawcy i tej
-      // miejsca nie zajmuje – tak samo mówi portal (`portal/tresc.ts`).
-      "1 GB na pliki i chmurę – poczta nie zajmuje miejsca",
-      "Adres e-mail @nexus.mail.pl – w przygotowaniu",
-      "Aplikacja na komputer i telefon",
-    ],
-  },
-  {
-    kod: "pro",
-    nazwa: "Pro",
-    znacznik: "Dostępny",
-    dostepny: true,
-    dlaKogo: "Dla osób, dla których Nexus jest codziennym narzędziem pracy. Więcej zadań naraz, historia wersji plików i synchronizacja z Twoimi urządzeniami.",
-    cena: "Cena w pełnym cenniku",
-    przycisk: "Wybierz plan Pro",
-    zawartosc: [
-      "Wszystko z planu Osobistego",
-      "Osiem zadań naraz zamiast czterech",
-      "5 razy więcej pracy w miesiącu niż w planie Osobistym",
-      "Wersje plików – wracasz do wczorajszej wersji dokumentu",
-      "Synchronizacja z komputerem i telefonem",
-      "2 GB na pliki i chmurę – poczta nie zajmuje miejsca",
-      // Zamiast „automatyzacji według harmonogramu”: katalog planów takiej pozycji nie zna
-      // (`platnosci/uprawnienia.py` – „automatyzacje nie mają jeszcze modułu”), a karta
-      // planu na stronie sprzedażowej nie może obiecywać czegoś, czego produkt nie robi.
-      // Z tego samego powodu adresy @nexus.mail.pl są „w przygotowaniu”: skrzynki ruszają
-      // dopiero po testach własnego serwera poczty (docs/poczta/PLAN-USLUGI-POCZTY.md), a własne
-      // skrzynki IMAP podłącza się bez limitu planu. Domena zawsze w pełnej postaci – nexus.pl
-      // to cudza domena z czynną pocztą.
-      "Do 10 adresów e-mail @nexus.mail.pl – w przygotowaniu",
-    ],
-  },
-  {
-    kod: "zespol",
-    nazwa: "Grupa",
-    znacznik: "Dostępny",
-    dostepny: true,
-    dlaKogo: "Dla rodziny, wspólników i małych zespołów. Każda osoba ma własne konto, a wszyscy korzystają ze wspólnego zakresu pracy.",
-    cena: "Cena w pełnym cenniku",
-    przycisk: "Wybierz plan Grupa",
-    zawartosc: [
-      "Wszystko z planu Pro",
-      "Własne konto i 2 GB miejsca dla każdej osoby",
-      "Wspólny zakres pracy – przedłuża go założyciel grupy",
-      "Osiem zadań naraz – kilka osób pracuje jednocześnie",
-      "Zapraszasz kolejne osoby adresem e‑mail",
-      "Rolę założyciela przekażesz innej osobie",
-      // Cena za plan i za każdą osobę stoi w bloku ceny karty i w kalkulatorze grupy
-      // (`landing/PlanyCennika.tsx`), więc lista korzyści jej nie powtarza.
-    ],
-  },
-];
-
 /** Pytanie, do którego odpowiedzi `landing/ceny.ts` dopisuje kwoty z cennika serwera. */
 export const PYTANIE_O_CENE = "Ile kosztuje Danaco Nexus?";
 
@@ -620,7 +536,7 @@ export const PYTANIA = [
   {
     pytanie: "Gdzie trzymacie moje pliki?",
     odpowiedz:
-      "Na Twoim koncie w chmurze Nexusa. Ilość miejsca zależy od planu: 100 MB przez pierwsze 7 dni, 1 GB w planie Osobistym, 2 GB w Pro i 2 GB na osobę w Grupie. Trafiają tam przesłane pliki, wyniki pracy, historia rozmów i baza wiedzy. Ich zawartości nie zobaczy nikt inny, kto korzysta z Nexusa.",
+      "Na Twoim koncie w chmurze Nexusa. Ilość miejsca zależy od planu – podaje ją cennik na tej stronie. Trafiają tam przesłane pliki, wyniki pracy, historia rozmów i baza wiedzy. Ich zawartości nie zobaczy nikt inny, kto korzysta z Nexusa.",
   },
   {
     pytanie: "Czy muszę coś instalować?",
@@ -647,7 +563,7 @@ export const PYTANIA = [
     // miejscem, w którym czytelnik jeszcze waha się przed wejściem do aplikacji.
     pytanie: "Od czego zacząć?",
     odpowiedz:
-      "Od jednego zadania, które naprawdę masz do zrobienia. Wejdź na danaco-nexus.pl/wyprobuj, dodaj skan albo nagranie i napisz jednym zdaniem, czego potrzebujesz. Gotowy plik odbierzesz bez wychodzenia z rozmowy. Gdy efekt Cię przekona, załóż zwykłe konto. Konto próbne znika po 2 dniach, a jego rozmów i plików nie przenosimy, więc to, co chcesz zachować, pobierz przed rejestracją.",
+      "Od jednego zadania, które naprawdę masz do zrobienia. Załóż konto Nexus Home na danaco-nexus.pl, wybierz plan z asystentem, dodaj skan albo nagranie i napisz jednym zdaniem, czego potrzebujesz. Gotowy plik odbierzesz bez wychodzenia z rozmowy, a rozmowy i pliki zostają na Twoim koncie.",
   },
   {
     pytanie: "Co Nexus wykonuje na własnym serwerze?",
@@ -662,19 +578,19 @@ export const PYTANIA = [
   {
     pytanie: "Jakie są limity plików i zadań?",
     odpowiedz:
-      "Jeden plik może mieć do 2 GB, niezależnie od planu. Miejsce na całym koncie zależy już od planu: 1 GB w Osobistym, 2 GB w Pro i 2 GB na osobę w Grupie. Zwykłe zadanie trwa najwyżej 2 godziny, a badanie tematu zakończone raportem – do 6 godzin.",
+      "Jeden plik może mieć do 2 GB, niezależnie od planu. Miejsce na całym koncie zależy już od planu i podaje je cennik na tej stronie. Zwykłe zadanie trwa najwyżej 2 godziny, a badanie tematu zakończone raportem – do 6 godzin.",
   },
   {
     pytanie: "Czym jest chmura osobista?",
     odpowiedz:
-      "To Twój dysk w Nexusie. Przechowuje pliki i wyniki pracy, a Nexus pobiera z niego materiały i zapisuje w nim gotowe pliki. W planach Pro i Grupa dostajesz też własne konto pod adresem cloud.danaco-nexus.pl, z synchronizacją z komputerem i telefonem oraz udostępnianiem plików. Logujesz się raz, bo sesja Nexusa otwiera także chmurę.",
+      "To Twój dysk w Nexusie. Przechowuje pliki i wyniki pracy, a Nexus pobiera z niego materiały i zapisuje w nim gotowe pliki. W planach z synchronizacją dostajesz też własne konto pod adresem cloud.danaco-nexus.pl, z synchronizacją z komputerem i telefonem oraz udostępnianiem plików. Logujesz się raz, bo sesja Nexusa otwiera także chmurę.",
   },
   {
     pytanie: PYTANIE_O_CENE,
     // Kwoty dopisuje `landing/ceny.ts` z `GET /api/platnosci/cennik` – tu tylko zdanie,
     // które jest prawdą także wtedy, gdy cennik się nie wczyta.
     odpowiedz:
-      "Każdy z trzech planów jest płatny miesięcznie. Plan Osobisty zaczyna się od 7 dni próbnych: kartę podajesz od razu, a po tym czasie subskrypcja przechodzi w płatną. Zrezygnować możesz w dowolnym dniu okresu próbnego. Aktualne ceny wszystkich planów są w cenniku na tej stronie.",
+      "Plany wybierasz w Nexus Home: od bezpłatnego, przez plany z miejscem na pliki, po plany z asystentem Nexus o coraz większym zakresie pracy. Płacisz miesięcznie albo rocznie. Aktualne ceny wszystkich planów są w cenniku na tej stronie.",
   },
   {
     pytanie: "Jak Nexus chroni dostęp do moich danych?",
@@ -697,14 +613,14 @@ export const PYTANIA = [
       "Okno aplikacji otworzy się bez połączenia, ale zadania wykonuje serwer Nexusa, dlatego do pracy potrzebujesz internetu.",
   },
   {
-    pytanie: "Czy mogę zobaczyć Nexusa bez zakładania konta?",
+    pytanie: "Czy do Nexusa potrzebuję konta?",
     odpowiedz:
-      "Tak. Pod adresem danaco-nexus.pl/wyprobuj otworzysz pełną aplikację, z której korzystają klienci: rozmowę, pliki i narzędzia. Konto próbne powstaje po kliknięciu „Zacznij”, bez rejestracji, bez podawania adresu e-mail i bez karty. Ma własny, ograniczony zakres pracy i po dwóch dniach znika razem z rozmowami i plikami. Zwykłe konto zakładasz od nowa, więc to, co chcesz zachować, pobierz wcześniej.",
+      "Tak. Do Nexusa logujesz się kontem Nexus Home – tym samym, które otwiera wszystkie aplikacje platformy. Konto założysz na danaco-nexus.pl, a plan wybierzesz w panelu konta. Asystent Nexus pracuje w planach, które mają go w zawartości.",
   },
   {
     pytanie: "Czy Nexus obsłuży moją pocztę i kalendarz?",
     odpowiedz:
-      "Tak. Możesz podłączyć swoje skrzynki pocztowe, także kilka naraz, każdą z własnym podpisem. Nexus czyta pocztę, odnajduje sprawy i przygotowuje odpowiedzi, ale każda wiadomość czeka w „Oczekujących”, aż wyślesz ją własnym kliknięciem. Kalendarz działa w Twojej chmurze osobistej, a w planach Pro i Grupa terminy zobaczysz też w telefonie.",
+      "Tak. Możesz podłączyć swoje skrzynki pocztowe, także kilka naraz, każdą z własnym podpisem. Nexus czyta pocztę, odnajduje sprawy i przygotowuje odpowiedzi, ale każda wiadomość czeka w „Oczekujących”, aż wyślesz ją własnym kliknięciem. Kalendarz działa w Twojej chmurze osobistej, a w planach z synchronizacją terminy zobaczysz też w telefonie.",
   },
   {
     pytanie: "Czy Nexus szuka w internecie?",

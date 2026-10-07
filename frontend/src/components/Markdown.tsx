@@ -18,7 +18,7 @@ function wewnetrzny(adres: string): boolean {
 }
 
 DOMPurify.addHook("afterSanitizeAttributes", (node) => {
-  // Odnośniki kontekstowe artykułów portalu (do cennika, poradników, konta próbnego) zostają
+  // Odnośniki kontekstowe artykułów portalu (do cennika, poradników, zakładania konta) zostają
   // w tej samej karcie; nowa karta tylko dla adresów zewnętrznych.
   if (node.tagName === "A" && !wewnetrzny(node.getAttribute("href") ?? "")) {
     node.setAttribute("target", "_blank");

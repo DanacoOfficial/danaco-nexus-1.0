@@ -8,7 +8,6 @@ import { KartaZaznaczenia } from "./KartaZaznaczenia";
 import { NagranieKroku } from "./NagranieKroku";
 import { ograniczonyRuch, ZnakRuchu, type MomentZnaku } from "../ruch";
 import { adresNaZywo, useOtwieraniePaneli } from "../shell/panele/kontekstPaneli";
-import { CEL_PLANOW } from "./podglad-www/kanalNaZywo";
 import { FileCard } from "./FileCard";
 import { AlertIcon, CheckIcon, ChevronIcon, Logo, MicIcon, ToolIcon } from "./icons";
 import { Markdown } from "./Markdown";
@@ -189,43 +188,9 @@ function adresStronyZKroku(item: ToolItemData): string {
   return typeof adres === "string" ? adres : "";
 }
 
-// Konto gościa nie ogląda przeglądarki agenta na żywo (blokada jest też po stronie serwera);
-// odpowiedź jest wspólna dla wszystkich kroków, więc pytanie o konto idzie raz.
-let kontoGoscia: Promise<boolean> | null = null;
-
-function czyKontoGoscia(): Promise<boolean> {
-  kontoGoscia ??= api.me().then(
-    (konto) => Boolean(konto.gosc),
-    () => {
-      kontoGoscia = null;
-      return true;
-    },
-  );
-  return kontoGoscia;
-}
-
-/** Zapomina odpowiedź o koncie (wylogowanie, testy). */
-export function zapomnijKontoGoscia(): void {
-  kontoGoscia = null;
-}
-
-function useMozeOgladacNaZywo(wlaczone: boolean): boolean {
-  const [moze, setMoze] = useState(false);
-  useEffect(() => {
-    if (!wlaczone) return;
-    let aktualne = true;
-    void czyKontoGoscia().then((gosc) => aktualne && setMoze(!gosc));
-    return () => {
-      aktualne = false;
-    };
-  }, [wlaczone]);
-  return wlaczone && moze;
-}
-
 function PokazNaZywo({ item }: { item: ToolItemData }) {
   const panele = useOtwieraniePaneli();
-  const widoczny = useMozeOgladacNaZywo(panele !== null && jestKrokiemPrzegladarki(item.name));
-  if (!panele || !widoczny) return null;
+  if (!panele || !jestKrokiemPrzegladarki(item.name)) return null;
   return (
     <div className="mt-1.5 pl-7">
       <button
@@ -235,27 +200,6 @@ function PokazNaZywo({ item }: { item: ToolItemData }) {
       >
         Pokaż na żywo
       </button>
-    </div>
-  );
-}
-
-/** Krok przeglądarki odrzucony dla konta próbnego: przejście do planów (w oknie roboczym – moduł „Twój plan” w panelu). */
-function ZobaczPlany({ item }: { item: ToolItemData }) {
-  const panele = useOtwieraniePaneli();
-  if (!jestKrokiemPrzegladarki(item.name) || item.data?.kod !== "gosc") return null;
-  return (
-    <div className="mt-1.5 pl-7">
-      <a
-        href={item.data.plany || CEL_PLANOW}
-        className="inline-flex min-h-8 items-center rounded-md border border-line-control bg-raised px-2.5 text-xs font-medium text-fg hover:bg-hover pointer-coarse:min-h-11"
-        onClick={(zdarzenie) => {
-          if (!panele) return;
-          zdarzenie.preventDefault();
-          panele.otworzTutaj({ rodzaj: "modul", modul: "platnosci" });
-        }}
-      >
-        Zobacz plany
-      </a>
     </div>
   );
 }
@@ -290,7 +234,6 @@ function ToolItem({ item, onPreview }: { item: ToolItemData; onPreview: Preview 
           {running ? item.progress : item.summary}
         </div>
       )}
-      {!running && <ZobaczPlany item={item} />}
       {running && item.name === "ask_user_selection" && item.zaznaczenie && (
         <KartaZaznaczenia prosba={item.zaznaczenie} />
       )}

@@ -8,16 +8,12 @@ export type PortalStrona =
   | "narzedzia"
   | "zastosowania"
   | "cennik"
-  | "kontakt"
   | "dokumentacja"
   | "blog"
   | "wiedza"
   | "strona"
   | "szukaj"
   | "admin"
-  | "prywatnosc"
-  | "regulamin"
-  | "cookies"
   | "nieznana";
 
 export interface PortalTrasa {
@@ -44,12 +40,8 @@ const PROSTE: Record<string, PortalStrona> = {
   narzedzia: "narzedzia",
   zastosowania: "zastosowania",
   cennik: "cennik",
-  kontakt: "kontakt",
   szukaj: "szukaj",
   admin: "admin",
-  prywatnosc: "prywatnosc",
-  regulamin: "regulamin",
-  cookies: "cookies",
 };
 
 /** Czy adres należy do portalu. */

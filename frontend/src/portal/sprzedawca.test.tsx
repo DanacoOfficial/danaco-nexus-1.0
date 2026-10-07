@@ -1,7 +1,7 @@
-// Dane sprzedawcy na powierzchniach przed zakupem: pełne na stronie kontaktu, a stopki strony
+// Dane sprzedawcy na powierzchniach przed zakupem: pełne w dokumentach prawnych, a stopki strony
 // produktu i portalu podają samą nazwę spółki. Jedno źródło — portal/sprzedawca.ts.
 
-import { cleanup, render, screen, waitFor, within } from "@testing-library/react";
+import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   adresSiedziby,
@@ -15,8 +15,6 @@ import {
 import { ADMINISTRATOR, POLITYKA_PRYWATNOSCI, REGULAMIN } from "./tresc-prawna";
 import zrodloTresciPrawnej from "./tresc-prawna.ts?raw";
 import { Stopka as StopkaStronyProduktu } from "../landing/Landing";
-import { Kontakt } from "./strony/Kontakt";
-import { DostawcaNawigacji } from "./ui";
 
 afterEach(() => {
   cleanup();
@@ -120,16 +118,5 @@ describe("powierzchnie przed zakupem", () => {
     expect(tekst).toContain(SPRZEDAWCA.nazwa);
     expect(tekst).not.toContain("KRS 0000882447");
     expect(tekst).not.toContain(SPRZEDAWCA.ulica);
-  });
-
-  it("strona kontaktu podaje dane firmy obok adresu poczty", () => {
-    render(
-      <DostawcaNawigacji nawiguj={() => {}}>
-        <Kontakt />
-      </DostawcaNawigacji>,
-    );
-    const dane = screen.getByRole("heading", { name: "Dane firmy" }).nextElementSibling;
-    expect(dane?.tagName).toBe("ADDRESS");
-    sprawdzDane(zwykle(within(dane as HTMLElement).getByText(/Danaco Holding/).closest("address")?.textContent));
   });
 });

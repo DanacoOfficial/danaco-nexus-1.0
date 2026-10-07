@@ -33,7 +33,6 @@ function Uklad({ poczatkowy }: { poczatkowy: StanUkladu }) {
   const okno: OtoczenieRozmowy = {
     conversations: [],
     entries: [],
-    gosc: false,
     voiceConfig: null,
     panelZwiniety: false,
     przyciskZadan: null,
@@ -53,7 +52,6 @@ function Uklad({ poczatkowy }: { poczatkowy: StanUkladu }) {
     onPodglad: () => undefined,
     onZadanieWyslane: () => undefined,
     onOtworzModul: () => undefined,
-    onZalozKonto: () => undefined,
     onPliki: () => undefined,
     onUchwyt: () => undefined,
   };

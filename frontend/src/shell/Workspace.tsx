@@ -10,10 +10,8 @@ import { api, type FileInfo, type VoiceConfig } from "../api";
 import { Logo } from "../components/icons";
 import { OknoPodgladu } from "../components/OknoPodgladu";
 import { Sidebar } from "../components/Sidebar";
-import { zapomnijKontoGoscia } from "../components/Turns";
 import { PanelSesjiKodu } from "../modules/kod/PanelSesjiKodu";
 import { findModule, MODULES } from "../modules/registry";
-import { ADRES_ZALOZENIA_KONTA } from "../kontoHome";
 import { takeSharedContent } from "../share";
 import { Button } from "../ui";
 import { ObszarOgloszen } from "../ui/ObszarOgloszen";
@@ -54,8 +52,6 @@ import { ZDARZENIE_PLIKI_DO_ROZMOWY, zZdarzenia } from "./plikiDoRozmowy";
 interface Props {
   username: string;
   cloudUrl: string;
-  /** Sesja konta próbnego (wejście bez rejestracji) – okno dokłada pasek zachęty. */
-  gosc?: boolean;
   route: Route;
   navigate: (path: string, replace?: boolean) => void;
   onLoggedOut: () => void;
@@ -124,7 +120,7 @@ interface Oczekujace {
   wykonaj: (uchwyt: UchwytRozmowy) => void;
 }
 
-export function Workspace({ username, cloudUrl, gosc = false, route, navigate, onLoggedOut }: Props) {
+export function Workspace({ username, cloudUrl, route, navigate, onLoggedOut }: Props) {
   const [theme, setTheme] = useState<ThemeChoice>(storedTheme());
   // Jedna droga zmiany motywu (menu konta, paleta, Ustawienia): zapis na koncie i zastosowanie.
   const zmienMotyw = useCallback((wybor: ThemeChoice) => {
@@ -133,8 +129,6 @@ export function Workspace({ username, cloudUrl, gosc = false, route, navigate, o
   }, []);
   // Motyw zapisany gdzie indziej (Ustawienia, wczytanie preferencji konta) dochodzi tu zdarzeniem.
   useEffect(() => przySmianiePreferencji((dane) => setTheme(dane.motyw)), []);
-  // Odpowiedź „czy konto gościa” (przycisk „Pokaż na żywo”) należy do zalogowanego konta.
-  useEffect(() => zapomnijKontoGoscia, [username]);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   // Pytanie o wydanie zadajemy raz, tutaj: pasek modułów jest w drzewie dwa razy (bok na komputerze, dół na telefonie).
   const noweZmiany = useNieprzeczytaneNowosci();
@@ -638,7 +632,6 @@ export function Workspace({ username, cloudUrl, gosc = false, route, navigate, o
   const okno: OtoczenieRozmowy = {
     conversations: lista.conversations,
     entries,
-    gosc,
     voiceConfig,
     panelZwiniety,
     przyciskZadan,
@@ -662,7 +655,6 @@ export function Workspace({ username, cloudUrl, gosc = false, route, navigate, o
     onPodglad: setPreview,
     onZadanieWyslane: () => void refreshTasks(),
     onOtworzModul: otworzModul,
-    onZalozKonto: () => window.location.assign(ADRES_ZALOZENIA_KONTA),
     onPliki: (indeks, pliki) =>
       setPlikiPaneli((biezace) => {
         const kopia: [FileInfo[], FileInfo[]] = [biezace[0], biezace[1]];

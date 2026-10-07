@@ -61,7 +61,7 @@ describe("parseRoute", () => {
 
   // Ta sama lista co w `backend/tests/test_znaczniki.py` (biała lista tras aplikacji poza portalem).
   it("biała lista tras aplikacji: każda trasa jest rozpoznana, a nie notFound", () => {
-    const ZNANE = ["/", "/start", "/wyprobuj", "/zaloguj", "/czat", `/c/${ID}`, "/m/pliki", "/m/deep-research/", "/share-target"];
+    const ZNANE = ["/", "/start", "/zaloguj", "/czat", `/c/${ID}`, "/m/pliki", "/m/deep-research/", "/share-target"];
     for (const adres of ZNANE) {
       expect(parseRoute(adres, "", true).view, adres).not.toBe("notFound");
     }

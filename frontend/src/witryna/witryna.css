@@ -3,7 +3,7 @@
    `prefers-reduced-motion: no-preference`; bez `animation-timeline` nagłówek stoi od razu. */
 
 @layer components {
-  /* ── Pasek nawigacji: zakładki, „Wypróbuj” i „Zaloguj się” ───── */
+  /* ── Pasek nawigacji: zakładki i „Zaloguj się” ───── */
   /* Przygaszony tekst w spoczynku; najechanie i fokus dają pełny tekst na pigułce w barwie akcentu. */
   .pasek-zakladka {
     display: inline-flex;

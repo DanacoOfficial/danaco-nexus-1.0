@@ -13,7 +13,6 @@ import {
   KROKI,
   LICZBY,
   NAGRANIA,
-  PLANY,
   PYTANIA as PYTANIA_PRODUKTU,
   ROZNICE,
   WSTEPY_SEKCJI,
@@ -26,7 +25,6 @@ import { module as modulStron } from "../modules/strony";
 import { nazwaRodzaju } from "../modules/research";
 import { FUNKCJONALNOSCI, OFERTA, PYTANIA } from "../portal/tresc";
 import { Funkcje } from "../portal/strony/Funkcje";
-import { parsujTrase } from "../portal/trasy";
 // Źródło strony produktu jako tekst: hero jest w JSX, więc nie da się go objąć
 // przez stałe treści, a to właśnie w nim przeżyła obietnica „pod swoim adresem”.
 import zrodloLandingu from "../landing/Landing.tsx?raw";
@@ -44,10 +42,13 @@ describe("moduł Badania", () => {
 });
 
 describe("stopka strony produktu", () => {
-  it("prowadzi do polityki prywatności, regulaminu i plików cookie", () => {
+  it("prowadzi do polityki prywatności, regulaminu i plików cookie w Nexus Home", () => {
     const adresy = ODSYLACZE_PRAWNE.map((pozycja) => pozycja.adres);
-    expect(adresy).toEqual(["/portal/prywatnosc", "/portal/regulamin", "/portal/cookies"]);
-    expect(adresy.map((adres) => parsujTrase(adres).strona)).toEqual(["prywatnosc", "regulamin", "cookies"]);
+    expect(adresy).toEqual([
+      "https://danaco-nexus.pl/prywatnosc",
+      "https://danaco-nexus.pl/regulamin",
+      "https://danaco-nexus.pl/cookies",
+    ]);
     expect(ODSYLACZE_PRAWNE.map((pozycja) => pozycja.etykieta)).toEqual([
       "Polityka prywatności",
       "Regulamin",
@@ -56,26 +57,21 @@ describe("stopka strony produktu", () => {
   });
 });
 
-describe("liczba narzędzi na stronie produktu", () => {
+describe("liczba programów na stronie produktu", () => {
   const teksty = [
     ...GWARANCJE.map((pozycja) => pozycja.opis),
     ...ROZNICE.map((pozycja) => pozycja.opis),
     ...LICZBY.map((pozycja) => `${pozycja.liczba} ${pozycja.podpis}`),
   ];
 
-  it("podaje liczbę programów serwera, którymi pracuje agent", () => {
-    // Od 28.09.2026 agent pracuje programami serwera, a nie gotowcami — to ich liczba mówi,
-    // co Nexus potrafi. Liczba bierze się z katalogu serwera przy budowie (narzedzia.ts).
-    expect(LICZBY[0]).toEqual({ liczba: String(LICZBA_PROGRAMOW), podpis: "specjalistycznych programów do Twojej dyspozycji" });
-    expect(teksty.some((tekst) => tekst.includes(`${LICZBA_PROGRAMOW} specjalistycznych programów`))).toBe(true);
+  it("podaje „ponad” liczbę programów serwera, zaokrągloną w dół do setek z rejestru", () => {
+    expect(LICZBA_PROGRAMOW % 100).toBe(0);
+    expect(LICZBY[0]).toEqual({ liczba: `${LICZBA_PROGRAMOW}+`, podpis: "specjalistycznych programów do Twojej dyspozycji" });
+    expect(teksty.some((tekst) => tekst.includes(`ponad ${LICZBA_PROGRAMOW} programów`))).toBe(true);
   });
 
-  it("nie wpisuje żadnej innej liczby narzędzi", () => {
-    for (const tekst of teksty) {
-      for (const [, liczba] of tekst.matchAll(/(\d+)\s+narzędzi/g)) {
-        expect(liczba).toBe(String(LICZBA_NARZEDZI));
-      }
-    }
+  it("nie wpisuje liczby narzędzi agenta poza katalogiem narzędzi", () => {
+    for (const tekst of teksty) expect(tekst).not.toMatch(/\d+\s+narzędzi/);
   });
 });
 
@@ -142,49 +138,24 @@ describe("obietnica publikacji strony", () => {
 });
 
 describe("cennik na stronie produktu i w portalu", () => {
-  // Katalog planów (backend/nexus/platnosci/plany.py) nie ma planu bezpłatnego: wszystkie trzy
-  // poziomy są płatne, a Osobisty otwiera 7 dni próbnych z kartą podaną od razu. Obietnica
-  // darmowego produktu na stronie sprzedażowej byłaby więc nieprawdziwa wobec tego, co dzieje
-  // się po siódmym dniu, a tego czytelnik sam nie sprawdzi.
-  // „0 zł” tylko jako cała kwota: „20 zł” i „200 zł” z przelicznika planów darmowością nie są.
-  const DARMOWE = /bezpłatn|za darmo|bez opłat|(?<![\d,.])0 zł/;
+  // Umowa planów platformy (07.10.2026): bez okresu próbnego i bez wejścia bez konta.
+  const PROBNE = /próbn|wypróbuj|bez rejestracji|7 dni/i;
 
-  it("nie obiecuje planu bez opłaty w danych planów", () => {
-    for (const plan of PLANY) {
-      expect(`${plan.znacznik} ${plan.cena}`, plan.nazwa).not.toMatch(DARMOWE);
-    }
-  });
-
-  // Katalog planów zna limit „automatyzacje”, ale modułu, w którym dałoby się je ustawić,
-  // w produkcie nie ma (`backend/nexus/platnosci/uprawnienia.py`). Dopóki go nie ma, karta
-  // planu nie może ich obiecywać — kupujący sprawdzi to pierwszego dnia.
-  it("nie obiecuje automatyzacji, których produkt jeszcze nie robi", () => {
-    for (const plan of PLANY) {
-      expect(plan.zawartosc.join(" "), plan.nazwa).not.toMatch(/automatyzacj/i);
-    }
-  });
-
-  it("odpowiada o cenie okresem próbnym, nie bezpłatnością", () => {
+  it("odpowiedzi o cenie i pytania nie obiecują okresu próbnego ani wejścia bez konta", () => {
     const oCenie = PYTANIA_PRODUKTU.filter((pozycja) => pozycja.pytanie.includes("kosztuje"));
     expect(oCenie.length).toBeGreaterThan(0);
-    for (const pozycja of [...oCenie, ...PYTANIA_PRODUKTU, ...PYTANIA]) {
-      expect(pozycja.odpowiedz, pozycja.pytanie).not.toMatch(DARMOWE);
-    }
-    for (const pozycja of oCenie) {
-      expect(pozycja.odpowiedz).toContain("7 dni próbnych");
+    for (const pozycja of [...PYTANIA_PRODUKTU, ...PYTANIA]) {
+      expect(pozycja.odpowiedz, pozycja.pytanie).not.toMatch(PROBNE);
+      expect(pozycja.odpowiedz, pozycja.pytanie).not.toMatch(/planie Osobistym|Pro i Grup/);
     }
   });
 
-  it("nie obiecuje bezpłatności w sekcjach, które widzi gość", () => {
+  it("sekcje, które widzi gość, nie mówią o okresie próbnym", () => {
     const { container: cennik, unmount } = render(<SekcjaCennik />);
-    expect(cennik.textContent).not.toMatch(DARMOWE);
-    expect(cennik.textContent).toContain("7 dni próbnych");
+    expect(cennik.textContent).not.toMatch(PROBNE);
     unmount();
-
-    // Wstęp bramy („Przyszłość zaczyna się teraz”, brzmienie właściciela) nie mówi o okresie
-    // próbnym, ale też nie może obiecywać bezpłatności.
     const { container: brama } = render(<Brama instaluj={null} />);
-    expect(brama.textContent).not.toMatch(DARMOWE);
+    expect(brama.textContent).not.toMatch(PROBNE);
   });
 });
 
@@ -199,8 +170,8 @@ describe("uruchomienie opisane w portalu", () => {
     expect(uruchomienie?.odpowiedz).not.toMatch(/nexus-cli|set-password|administrator/i);
   });
 
-  it("mówi, że do aplikacji wpuszcza konto portalu", () => {
-    expect(uruchomienie?.odpowiedz).toContain("konto w portalu");
+  it("mówi, że do aplikacji wpuszcza konto Nexus Home", () => {
+    expect(uruchomienie?.odpowiedz).toContain("konto Nexus Home");
     expect(uruchomienie?.odpowiedz).toMatch(/logujesz się do aplikacji/);
   });
 });

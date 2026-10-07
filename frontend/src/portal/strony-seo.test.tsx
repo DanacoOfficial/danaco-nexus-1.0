@@ -4,14 +4,12 @@ import { beforeEach, describe, expect, it } from "vitest";
 import indeksHtml from "../../index.html?raw";
 import { STRONY_SEO } from "../dane/strony-seo";
 import { artykul, dolaczOferteAplikacji, oferta, ofertaAplikacji, seoStrony, usePozycjonowanie, witryna } from "./seo";
-import { COOKIES, POLITYKA_PRYWATNOSCI, REGULAMIN } from "./tresc-prawna";
 import { PREFIKS } from "./trasy";
 
 /** Strony stałe portalu i strony produktu; tyle wpisów ma serwer (`znaczniki.STALE`). */
 const STALE = [
   "/",
   "/start",
-  "/wyprobuj",
   "/portal",
   "/portal/oferta",
   "/portal/funkcje",
@@ -21,10 +19,6 @@ const STALE = [
   "/portal/dokumentacja",
   "/portal/blog",
   "/portal/wiedza",
-  "/portal/kontakt",
-  "/portal/prywatnosc",
-  "/portal/regulamin",
-  "/portal/cookies",
 ];
 
 function Strona({ adres }: { adres: string }) {
@@ -63,14 +57,6 @@ describe("wspólne źródło tytułów i opisów (dane/strony-seo.json)", () => 
     }
   });
 
-  it("dokumenty prawne mają w komponentach tytuł i opis zgodne z wpisami", () => {
-    const dokumenty = { "/portal/prywatnosc": POLITYKA_PRYWATNOSCI, "/portal/regulamin": REGULAMIN, "/portal/cookies": COOKIES };
-    for (const [adres, dokument] of Object.entries(dokumenty)) {
-      expect(`${dokument.tytul} – Danaco Nexus`, adres).toBe(STRONY_SEO[adres].tytul);
-      expect(dokument.opis, adres).toBe(STRONY_SEO[adres].opis);
-    }
-  });
-
   it("statyczny index.html ma tytuł i opis wpisu „/” — surowy HTML strony produktu zgadza się z wykonanym", () => {
     const tytul = /<title>(.*?)<\/title>/s.exec(indeksHtml)?.[1];
     const opis = /<meta\s+name="description"\s+content="([^"]*)"/s.exec(indeksHtml)?.[1];
@@ -96,9 +82,9 @@ describe("dane strukturalne: jedna organizacja i oferta z cennika", () => {
     const graf = (JSON.parse(blok) as { "@graph": Record<string, unknown>[] })["@graph"];
     const organizacje = graf.filter((wezel) => wezel["@type"] === "Organization");
     expect(organizacje).toHaveLength(1);
-    expect(organizacje[0]["@id"]).toBe("https://danaco-nexus.pl/#organizacja");
+    expect(organizacje[0]["@id"]).toBe("https://nexus.danaco-nexus.pl/#organizacja");
     for (const wezel of graf.filter((w) => w["@type"] !== "Organization")) {
-      expect(wezel.publisher).toEqual({ "@id": "https://danaco-nexus.pl/#organizacja" });
+      expect(wezel.publisher).toEqual({ "@id": "https://nexus.danaco-nexus.pl/#organizacja" });
     }
     // Kwoty nie stoją w statycznym dokumencie — rozjeżdżałyby się z cennikiem serwera.
     expect(blok).not.toContain('"offers"');
@@ -141,7 +127,7 @@ describe("dane strukturalne: jedna organizacja i oferta z cennika", () => {
     const graf = (JSON.parse(skrypty[0].textContent ?? "{}") as { "@graph": Record<string, unknown>[] })["@graph"];
     const aplikacje = graf.filter((wezel) => wezel["@type"] === "WebApplication");
     expect(aplikacje).toHaveLength(1);
-    expect(aplikacje[0]["@id"]).toBe("https://danaco-nexus.pl/#aplikacja");
+    expect(aplikacje[0]["@id"]).toBe("https://nexus.danaco-nexus.pl/#aplikacja");
     expect((aplikacje[0].offers as { lowPrice: string }).lowPrice).toBe("89.00");
     expect(graf.filter((wezel) => wezel["@type"] === "Organization")).toHaveLength(1);
   });

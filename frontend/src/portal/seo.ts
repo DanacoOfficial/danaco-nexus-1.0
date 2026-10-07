@@ -200,6 +200,8 @@ export interface PlanCennika {
   nazwa: string;
   opis: string;
   cena_miesiac_gr: number;
+  /** Cena brutto — kwota, którą płaci konsument (cennik Nexus Home). */
+  cena_miesiac_brutto_gr?: number;
   do_kupienia?: Partial<Record<"miesiac" | "rok", boolean>>;
 }
 
@@ -210,7 +212,7 @@ export function ofertaAplikacji(cennik: { waluta: string; plany: PlanCennika[] }
       kod: plan.kod,
       nazwa: plan.nazwa,
       opis: plan.opis,
-      cenaMiesiacGr: plan.cena_miesiac_gr,
+      cenaMiesiacGr: plan.cena_miesiac_brutto_gr ?? plan.cena_miesiac_gr,
       doKupienia: Boolean(plan.do_kupienia?.miesiac),
     })),
     (cennik.waluta || "pln").toUpperCase(),

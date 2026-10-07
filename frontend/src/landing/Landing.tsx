@@ -1,4 +1,4 @@
-// Publiczna strona produktu Danaco Nexus (dla gościa niezalogowanego).
+// Publiczna strona produktu Danaco Nexus (dla odwiedzającego bez sesji).
 // Treść, układ i ruch: landing/LANDING_PAGE_SPEC.md. Wartości wizualne: design-tokens.
 
 import { Fragment, useRef } from "react";
@@ -161,9 +161,9 @@ export function Stopka() {
 }
 
 /** Ikony odznak pierwszego ekranu, w kolejności `HERO_ODZNAKI`. */
-const IKONY_ODZNAK = [CheckIcon, CheckIcon, GlobeIcon, PhoneIcon];
+const IKONY_ODZNAK = [CheckIcon, GlobeIcon, PhoneIcon];
 
-/** Odznaki pod przyciskami; „Bez rejestracji” wygląda jak pozostałe, a cała odznaka prowadzi na konto próbne. */
+/** Odznaki pod przyciskami; odznaka z adresem jest odsyłaczem, wyglądem taka jak pozostałe. */
 function OdznakiHero() {
   return (
     <ul className="mx-auto flex max-w-[45rem] flex-wrap justify-center gap-2" aria-label="W skrócie">

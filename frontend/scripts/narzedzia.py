@@ -8,10 +8,10 @@ i przykład użycia są tu, bo rejestr ich nie zna.
 
 Uruchamiane razem z `zasoby.py` przed `dev`, `build` i `test`.
 
-Liczba programów serwera (`LICZBA_PROGRAMOW`) zależy od katalogu serwera, a nie od kodu, i zmienia
-się niezależnie od commitów. Wydanie ma nieść liczbę z historii zmian — bramka wydań odmawia, gdy
-budowa zmieniła plik śledzony — więc skrypt zostawia liczbę zapisaną w pliku i tylko ostrzega,
-że katalog serwera ma inną. Odświeżenie: `npm run narzedzia -- --odswiez-programy`, potem commit.
+Liczba programów serwera (`LICZBA_PROGRAMOW`) jest liczona przy każdej budowie z rejestru programów
+(`/danaco/programy/katalog/rejestr`) i zaokrąglana w dół do pełnych setek — strona mówi „ponad 1100
+programów”. Plik śledzony zmienia się więc tylko wtedy, gdy rejestr przekroczy kolejną setkę; wtedy
+bramka wydań wskaże zmianę do zatwierdzenia. Bez katalogu serwera zostaje liczba zapisana w pliku.
 """
 
 from __future__ import annotations
@@ -525,25 +525,27 @@ def pierwsze_zdanie(opis: str) -> str:
     return tekst
 
 
-#: Przybliżenie, które rejestr narzędzi (docstringi w `backend/nexus/tools/programy.py`) i opis
-#: dziedziny wpisują ręcznie. Katalog nie może go powtórzyć: strona produktu i portal podają tę samą,
-#: jedną liczbę (`LICZBA_PROGRAMOW`), a „ponad 500” obok „1050” to dwa różne fakty (audyt 6.4, karta 6.2).
+#: Przybliżenie, które rejestr narzędzi (docstringi w `backend/nexus/tools/programy.py`) wpisuje ręcznie.
+#: Katalog go nie powtarza: strona produktu i portal podają jedną liczbę (`LICZBA_PROGRAMOW`).
 PRZYBLIZENIE_W_OPISIE = "ponad 500"
+#: Krok zaokrąglenia liczby programów w dół — liczba na stronie nie zmienia się z każdym nowym programem.
+ZAOKRAGLENIE = 100
+
+
+def zaokraglona_liczba_programow(liczba: int) -> int:
+    """Liczba programów zaokrąglona w dół do pełnych setek (na stronie zawsze z „ponad”)."""
+    return liczba // ZAOKRAGLENIE * ZAOKRAGLENIE
 
 
 def z_liczba_programow(opis: str, programow: int) -> str:
-    """Opis katalogu z liczbą programów z jednego źródła.
-
-    Zamienia `{programow}` (opisy dziedzin z tego skryptu) oraz przybliżenie „ponad 500” z rejestru
-    na liczbę zapisaną w `LICZBA_PROGRAMOW`. Sama liczba, bez „ponad”: to dokładnie tyle, ile jest
-    na serwerze, więc „ponad” byłoby zaniżeniem albo przesadą, zależnie od dnia.
-    """
-    return opis.replace("{programow}", ZNACZNIK_LICZBY).replace(PRZYBLIZENIE_W_OPISIE, ZNACZNIK_LICZBY)
+    """Opis katalogu z liczbą programów z jednego źródła: `{programow}` i „ponad 500” → „ponad <setki>”."""
+    return opis.replace("{programow}", f"ponad {ZNACZNIK_LICZBY}").replace(
+        PRZYBLIZENIE_W_OPISIE, f"ponad {ZNACZNIK_LICZBY}"
+    )
 
 
 #: Miejsce liczby programów w opisie. W pliku katalogu opis z tym znacznikiem staje się szablonem
-#: `${LICZBA_PROGRAMOW}`, więc plik zmienia się przy nowej liczbie tylko w wierszu stałej – hak
-#: `prebuild` bez `--odswiez-programy` nie zmienia pliku śledzonego (bramka wydania, Z45).
+#: `${LICZBA_PROGRAMOW}`, więc nowa setka programów zmienia tylko wiersz stałej (bramka wydania, Z45).
 ZNACZNIK_LICZBY = "{LICZBA_PROGRAMOW}"
 
 
@@ -599,16 +601,10 @@ def main() -> int:
     except Exception:  # noqa: BLE001 - budowa bez katalogu serwera zostaje przy przybliżeniu
         na_serwerze = 0
     zapisana = zapisana_liczba_programow(cel)
-    if "--odswiez-programy" in sys.argv[1:] or zapisana is None:
-        programow = na_serwerze or 500
+    if na_serwerze:
+        programow = zaokraglona_liczba_programow(na_serwerze)
     else:
-        programow = zapisana
-        if na_serwerze and na_serwerze != zapisana:
-            print(
-                f"katalog narzędzi: katalog serwera ma {na_serwerze} programów, zapisane jest {zapisana} — "
-                "odśwież: npm run narzedzia -- --odswiez-programy i zatwierdź",
-                file=sys.stderr,
-            )
+        programow = zapisana or 500
     dziedziny = [
         {
             "id": klucz,
@@ -639,7 +635,7 @@ def main() -> int:
         "// które agent wykonuje sam programami serwera (MOZLIWOSCI_PROGRAMOW w skrypcie).\n\n"
         "export type Narzedzie = { id: string; nazwa: string; opis: string; przyklad: string };\n"
         "export type DziedzinaNarzedzi = { id: string; tytul: string; opis: string; narzedzia: Narzedzie[] };\n\n"
-        f"/** Programy serwera, z których agent korzysta sam (0 = budowa bez katalogu serwera). */\n"
+        f"/** Programy serwera, z których agent korzysta sam — w dół do pełnych setek, na stronie z „ponad”. */\n"
         f"export const LICZBA_PROGRAMOW = {programow};\n\n"
         f"export const DZIEDZINY: DziedzinaNarzedzi[] = {jako_ts(dziedziny)};\n\n"
         f"/** Pozycje katalogu: narzędzia agenta i możliwości wykonywane programami serwera. */\n"

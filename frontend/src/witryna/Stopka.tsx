@@ -1,5 +1,5 @@
 // Jedna stopka całej witryny: kolumna marki, cztery kolumny mapy witryny i wiersz prawny
-// z przełącznikiem animacji. Wariant `skrocona` (sam wiersz prawny) – konto próbne i logowanie.
+// z przełącznikiem animacji. Wariant `skrocona` (sam wiersz prawny) – logowanie.
 
 import { Logo } from "../components/icons";
 import { PASMO } from "../landing/uzyj";
@@ -10,7 +10,7 @@ import { useRenderZPrerenderu } from "../prerender/kontekst";
 import { LogotypStrony } from "../prerender/logotyp";
 import { PauseIcon, PlayIcon } from "../components/icons";
 import { ArrowRightIcon } from "../shell/icons";
-import { SCIEZKA } from "../shell/route";
+import { ADRES_ZALOZENIA_KONTA } from "../kontoHome";
 import { useReducedMotion } from "../ui/useReducedMotion";
 import { kolumnyStopki, ODSYLACZE_PRAWNE, type Miejsce } from "./mapa-witryny";
 
@@ -115,10 +115,10 @@ export function Stopka({ miejsce = "produkt", skrocona = false }: { miejsce?: Mi
           <LogotypStrony height={26} />
           <p className="mt-5 max-w-sm text-sm leading-relaxed text-muted">{OPIS_MARKI}</p>
           <a
-            href={SCIEZKA.piaskownica}
+            href={ADRES_ZALOZENIA_KONTA}
             className="ui-nacisk group/przycisk mt-6 inline-flex h-11 items-center gap-2 rounded-full border border-accent/45 px-4 text-sm font-medium transition-colors hover:border-transparent hover:bg-accent-fill hover:text-on-accent"
           >
-            Wejdź bez rejestracji
+            Załóż konto
             <ArrowRightIcon size={15} className="transition-transform group-hover/przycisk:translate-x-1" />
           </a>
         </div>

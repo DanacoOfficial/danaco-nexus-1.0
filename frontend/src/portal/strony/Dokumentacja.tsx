@@ -7,7 +7,7 @@ import { Markdown } from "../../components/Markdown";
 import { dataPolska, portalApi, type SkrotTresci } from "../api";
 import { useZasob } from "../dane";
 import { artykul, okruszki, seoStrony, usePozycjonowanie } from "../seo";
-import { SCIEZKA } from "../../shell/route";
+import { ADRES_ZALOZENIA_KONTA, DOKUMENTY_PLATFORMY } from "../../kontoHome";
 import { sciezka } from "../trasy";
 import { WSTEP_DOKUMENTACJI } from "./wstepy";
 import { Rozwijany } from "./Rozwijany";
@@ -165,11 +165,11 @@ function Wprowadzenie({ pusty }: { pusty: boolean }) {
       {pusty ? (
         <p className="mt-4 max-w-prose text-muted">
           Spis dokumentacji jeszcze powstaje. Zanim się zapełni:{" "}
-          <Odsylacz adres={SCIEZKA.piaskownica} className="odsylacz-w-tekscie">
-            wypróbuj Nexusa bez rejestracji
+          <Odsylacz adres={ADRES_ZALOZENIA_KONTA} className="odsylacz-w-tekscie">
+            załóż konto i sprawdź Nexusa na własnym zadaniu
           </Odsylacz>{" "}
           albo{" "}
-          <Odsylacz adres={sciezka("kontakt")} className="odsylacz-w-tekscie">
+          <Odsylacz adres={DOKUMENTY_PLATFORMY.kontakt} className="odsylacz-w-tekscie">
             napisz, czego potrzebujesz
           </Odsylacz>{" "}
           – podeślemy opis zagadnienia.

@@ -1,4 +1,4 @@
-// Widoczność w wyszukiwarkach dla ekranów poza portalem: strona produktu i piaskownica.
+// Widoczność w wyszukiwarkach dla ekranów poza portalem: strona produktu.
 //
 // Aplikacja jest jednostronicowa, więc znaczniki z index.html opisują tylko pierwszy ekran.
 // Ten moduł podmienia je przy każdej zmianie ekranu: tytuł, opis, adres kanoniczny, Open Graph
@@ -39,14 +39,13 @@ function zWpisu(wpis: WpisSeo, sciezka: string): MetadaneEkranu {
 
 /**
  * Ekrany dostępne bez logowania, z pliku wspólnego z serwerem. Strona produktu pod „/start” ma
- * własny wpis (serwer podaje go w surowym HTML), pod „/” — wpis korzenia; piaskownica jest poza indeksem.
+ * własny wpis (serwer podaje go w surowym HTML), pod „/” — wpis korzenia.
  */
 function publiczne(screen: Screen): MetadaneEkranu | undefined {
   if (screen === "landing") {
     const start = window.location.pathname.replace(/\/+$/, "") === SCIEZKA.stronaProduktu;
     return zWpisu(STRONY_SEO[start ? SCIEZKA.stronaProduktu : "/"], "/");
   }
-  if (screen === "demo") return zWpisu(STRONY_SEO[SCIEZKA.piaskownica], SCIEZKA.piaskownica);
   return undefined;
 }
 

@@ -11,9 +11,6 @@ import {
   WERSJA_PROJEKTU,
   ZMIANY,
 } from "./tresc-prawna-projekt";
-import zrodloRegulaminu from "./strony/Regulamin.tsx?raw";
-import zrodloPolityki from "./strony/Prywatnosc.tsx?raw";
-import zrodloCookies from "./strony/Cookies.tsx?raw";
 import zrodloPortalu from "./Portal.tsx?raw";
 
 function calosc(dokument: DokumentPrawny): string {
@@ -28,7 +25,7 @@ function sekcja(dokument: DokumentPrawny, id: string): string {
 
 describe("projekt dokumentów 1.4 — bezpieczeństwo publikacji", () => {
   it("nie jest importowany przez żadną stronę portalu", () => {
-    for (const zrodlo of [zrodloRegulaminu, zrodloPolityki, zrodloCookies, zrodloPortalu]) {
+    for (const zrodlo of [zrodloPortalu]) {
       expect(zrodlo).not.toContain("tresc-prawna-projekt");
     }
   });

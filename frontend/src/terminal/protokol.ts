@@ -5,7 +5,7 @@
 
 /** Limity przesyłane w pierwszej ramce `gotowe`. */
 export interface LimityTerminala {
-  /** Ile terminali naraz może mieć konto (2, w planie Pro 4). */
+  /** Ile terminali naraz może mieć konto (według planu). */
   terminale: number;
   /** Po ilu sekundach bez ruchu serwer kończy sesję. */
   bezczynnosc_s: number;

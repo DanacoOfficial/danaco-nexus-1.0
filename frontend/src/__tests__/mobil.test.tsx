@@ -11,43 +11,8 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { MenuMobilne } from "../landing/Landing";
 import { SEKCJE_NAWIGACJI } from "../landing/sekcje";
 import { EkranWylogowania } from "../shell/EkranWylogowania";
-import { PasekKontaProbnego } from "../shell/PasekKontaProbnego";
 
 afterEach(cleanup);
-
-/** Element jest schowany na telefonie, jeśli ma klasę `hidden` bez wariantu `max-`. */
-function schowanyNaTelefonie(element: Element | null): boolean {
-  const klasy = String(element?.className ?? "").split(/\s+/);
-  return klasy.includes("hidden") && klasy.some((k) => /^(sm|md|lg|xl):(inline|block|flex|grid)/.test(k));
-}
-
-describe("pasek konta próbnego na telefonie", () => {
-  it("ma krótszą wersję zdania i pełną dopiero od `sm`", () => {
-    const { container } = render(<PasekKontaProbnego onZaloz={() => undefined} />);
-    const pelne = [...container.querySelectorAll("span")].find((s) =>
-      s.textContent?.includes("Pracujesz w pełnej aplikacji"),
-    );
-    const krotkie = [...container.querySelectorAll("span")].find(
-      (s) => s.textContent === "dane znikną po 2 dniach",
-    );
-    expect(schowanyNaTelefonie(pelne ?? null)).toBe(true);
-    expect(krotkie).toBeTruthy();
-    expect(String(krotkie?.className)).toContain("sm:hidden");
-  });
-
-  it("przycisk „Załóż konto” nie kurczy się przy wąskim ekranie", () => {
-    render(<PasekKontaProbnego onZaloz={() => undefined} />);
-    const przycisk = screen.getByRole("button", { name: "Załóż konto" });
-    expect(przycisk.className).toContain("shrink-0");
-  });
-
-  it("wywołuje założenie konta po kliknięciu", () => {
-    let wywolane = false;
-    render(<PasekKontaProbnego onZaloz={() => (wywolane = true)} />);
-    fireEvent.click(screen.getByRole("button", { name: "Załóż konto" }));
-    expect(wywolane).toBe(true);
-  });
-});
 
 describe("menu strony produktu na telefonie", () => {
   it("jest zwinięte, dopóki nikt go nie otworzy", () => {
@@ -57,14 +22,15 @@ describe("menu strony produktu na telefonie", () => {
     expect(screen.queryByRole("link", { name: "Cennik" })).toBeNull();
   });
 
-  it("po otwarciu podaje wszystkie sekcje paska oraz logowanie i wypróbowanie", () => {
+  it("po otwarciu podaje wszystkie sekcje paska oraz logowanie i zakładanie konta", () => {
     render(<MenuMobilne aktywna="funkcje" />);
     fireEvent.click(screen.getByRole("button", { name: "Otwórz menu" }));
     for (const { etykieta } of SEKCJE_NAWIGACJI) {
       expect(screen.getByRole("link", { name: etykieta })).toBeTruthy();
     }
     expect(screen.getByRole("link", { name: "Zaloguj się" })).toBeTruthy();
-    expect(screen.getByRole("link", { name: "Wypróbuj bez rejestracji" })).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Załóż konto" })).toBeTruthy();
+    expect(screen.queryByRole("link", { name: /bez rejestracji/i })).toBeNull();
   });
 
   it("zaznacza sekcję, na której stoi strona", () => {

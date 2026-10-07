@@ -34,7 +34,6 @@ const PasekPubliczny = lazy(() =>
 const StopkaPubliczna = lazy(() =>
   import("./witryna/Stopka").then((m) => ({ default: () => <m.Stopka miejsce="portal" skrocona /> })),
 );
-const WejscieGoscia = lazy(() => import("./demo/WejscieGoscia").then((m) => ({ default: m.WejscieGoscia })));
 
 /** Znaczniki strony dla bieżącego ekranu; podmiana poza cyklem renderowania Reacta. */
 function aktualizujZnaczniki(screen: Screen): void {
@@ -48,7 +47,7 @@ const Pusto = () => <div className="h-full bg-app" />;
  *
  * Tam, gdzie tuż przedtem stał ekran startowy (`user === undefined`), pusta powierzchnia
  * robiła mignięcie: znak marki znikał, przez ułamek sekundy było czarno, dopiero potem
- * wchodziło okno. Zmierzone na wejściu „bez rejestracji”: ekran startowy do ~2,2 s,
+ * wchodziło okno. Zmierzone na pierwszym wejściu: ekran startowy do ~2,2 s,
  * czarno do ~2,5 s, potem pasek modułów. Ten sam ekran startowy w zasłonie znaczy,
  * że nic nie znika i nic nie mignie — ruch jest jeden, od pierwszej klatki do okna. */
 const Zaslona = () => <EkranStartowy />;
@@ -143,7 +142,6 @@ function MainApp({
 }) {
   const [user, setUser] = useState<string | null | undefined>(undefined);
   const [cloudUrl, setCloudUrl] = useState("");
-  const [gosc, setGosc] = useState(false);
   const route = parseRoute(location.pathname, location.search, jestOknemAplikacji());
 
   const loadMe = useCallback(
@@ -152,7 +150,6 @@ function MainApp({
         .me()
         .then((me) => {
           setCloudUrl(me.cloud_url ?? "");
-          setGosc(Boolean(me.gosc));
           setUser(me.username);
           zapamietajZalogowanie(true);
         })
@@ -176,7 +173,6 @@ function MainApp({
     // Strona produktu (`/`, `/start`) nie dochodzi do `MainApp`, więc gość na niej nie
     // pobiera 560 kB pakietu okna, którego nie zobaczy.
     void import("./shell/Workspace").catch(() => undefined);
-    if (location.pathname === "/wyprobuj") void import("./demo/WejscieGoscia").catch(() => undefined);
 
     const sesja = loadMe();
     // Otwarcie okna rysuje ekran ładowania marki — ten sam, co na stronie produktu.
@@ -261,18 +257,6 @@ function MainApp({
         <Landing />
       </Suspense>
     );
-  // „Wypróbuj” nie otwiera pokazu obok produktu: zakłada konto próbne i wpuszcza do aplikacji.
-  if (screen === "demo")
-    return (
-      <Suspense fallback={<Zaslona />}>
-        <WejscieGoscia
-          onWejscie={() => {
-            navigate(SCIEZKA.czat, true);
-            void loadMe();
-          }}
-        />
-      </Suspense>
-    );
   if (screen === "login" || !user) {
     return (
       <div className="relative flex h-full flex-col overflow-y-auto">
@@ -293,7 +277,6 @@ function MainApp({
       <Workspace
         username={user}
         cloudUrl={cloudUrl}
-        gosc={gosc}
         route={route}
         navigate={navigate}
         onLoggedOut={() => {

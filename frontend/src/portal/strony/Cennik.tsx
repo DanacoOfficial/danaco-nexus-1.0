@@ -1,16 +1,16 @@
-// Cennik portalu: plany i kwoty prosto z serwera (ta sama definicja co w module Płatności)
-// oraz najczęstsze pytania jako dane strukturalne FAQPage.
+// Cennik portalu: plany i kwoty prosto z cennika Nexus Home (ceny brutto, obok netto) oraz najczęstsze
+// pytania jako dane strukturalne FAQPage.
 
 import { useEffect, useState } from "react";
 import { ApiError } from "../../api";
 import {
-  dopisekMiejsc,
   cenaPlanu,
   kwota,
-  opisOkresuProbnego,
+  opisNetto,
   opisPrzestrzeni,
   opisZakresuPracy,
   oszczednoscRoczna,
+  planyWKolejnosci,
   platnosciApi,
   wyliczenieKwot,
   znanyLimitMb,
@@ -21,9 +21,7 @@ import { CheckIcon, SparkIcon } from "../../components/icons";
 import { KLUCZ_CENNIKA, ODESLANIE_DO_CENNIKA, zdanieOCenach } from "../../landing/ceny";
 import { useDanePoczatkowe } from "../../prerender/kontekst";
 import { PLAN_POLECANY, PrzelicznikZakresu } from "../../landing/PlanyCennika";
-import { PLAN_JEDNOSTKI, planWedlugKodu } from "../../landing/przelicznik";
-import { wezwanieDoPlanu } from "../../landing/wezwania";
-import { ADRES_ZALOZENIA_KONTA } from "../../kontoHome";
+import { ADRES_PLANOW, DOKUMENTY_PLATFORMY } from "../../kontoHome";
 import { dolaczOferteAplikacji, okruszki, seoStrony, usePozycjonowanie } from "../seo";
 import { PYTANIA, PYTANIE_O_CENE_PORTALU } from "../tresc";
 import { sciezka } from "../trasy";
@@ -31,7 +29,7 @@ import { Karta as KartaPortalu, Komunikat, Ladowanie, NaglowekStrony, OdsylaczPr
 import { Akordeon, Karta, SiatkaKart } from "../../witryna";
 
 const OPIS =
-  "Trzy plany Danaco Nexusa. Przy każdym widać, co obejmuje i co dokłada względem niższego.";
+  "Plany platformy Nexus z cennika Nexus Home. Przy każdym widać, co obejmuje i ile kosztuje – brutto i netto.";
 const BLAD = "Cennik nie wczytał się z serwera. Odśwież stronę za chwilę albo napisz do nas.";
 
 /** Pytania cennika z odpowiedzią o cenie uzupełnioną kwotami z serwera — ta sama funkcja co na
@@ -58,9 +56,17 @@ function pytaniaSchema(pytania: typeof PYTANIA): Record<string, unknown> {
   };
 }
 
-/** Kwota planu z podziałem na okres; plan bez ceny czeka na start sprzedaży. */
+/** Kwota brutto planu z podziałem na okres i kwotą netto obok; plan bez ceny czeka na start sprzedaży. */
 function Cena({ plan, waluta }: { plan: PlanInfo; waluta: string }) {
-  const miesiac = cenaPlanu(plan, "miesiac");
+  const miesiac = cenaPlanu(plan, "miesiac") ?? 0;
+  if (plan.bezplatny) {
+    return (
+      <p>
+        <span className="font-heading text-2xl font-semibold text-fg">{kwota(0, waluta)}</span>{" "}
+        <span className="text-sm text-subtle">plan bezpłatny</span>
+      </p>
+    );
+  }
   if (miesiac <= 0) {
     return (
       <p>
@@ -69,23 +75,18 @@ function Cena({ plan, waluta }: { plan: PlanInfo; waluta: string }) {
       </p>
     );
   }
-  const rok = cenaPlanu(plan, "rok");
+  const rok = cenaPlanu(plan, "rok") ?? 0;
   const oszczednosc = oszczednoscRoczna(plan);
-  // Grupa: opłata za plan i osobno za każdego użytkownika (co najmniej dwóch) — tak jak w kasie.
-  const miejsca = dopisekMiejsc(plan, "miesiac", waluta);
   return (
     <div>
       <p>
         <span className="font-heading text-2xl font-semibold text-fg">{kwota(miesiac, waluta)}</span>{" "}
-        <span className="text-sm text-subtle">miesięcznie</span>
+        <span className="text-sm text-subtle">miesięcznie brutto</span>
       </p>
-      {miejsca && <p className="mt-1 text-sm text-muted">{miejsca}, miesięcznie</p>}
-      {/* Bez „brutto (z VAT)”: spółka nie figuruje jako czynny podatnik VAT (biała lista MF).
-          Kwota z cennika to kwota, którą klient płaci. */}
-      <p className="mt-1 text-xs text-subtle">Ceny końcowe</p>
+      <p className="mt-1 text-xs text-subtle">{opisNetto(plan, "miesiac", waluta)}</p>
       {rok > 0 && (
         <p className="mt-1 text-sm text-muted">
-          Rocznie {kwota(rok, waluta)}
+          Rocznie {kwota(rok, waluta)} brutto
           {oszczednosc > 0 ? ` – taniej o ${oszczednosc}%` : ""}
         </p>
       )}
@@ -93,30 +94,23 @@ function Cena({ plan, waluta }: { plan: PlanInfo; waluta: string }) {
   );
 }
 
-/** „Plik do 2 GB, w granicach miejsca na pliki w planie (w okresie próbnym 100 MB).” — jak mówi człowiek, nie „2048 MB”. */
+/** „Plik do 2 GB, w granicach miejsca na pliki w planie.” — jak mówi człowiek, nie „2048 MB”. */
 export function limitPliku(plan: PlanInfo): string {
-  if (!znanyLimitMb(plan.limity.plik_mb)) return "";
-  const probny =
-    plan.okres_probny_dni > 0 ? ` (w okresie próbnym ${opisPrzestrzeni(plan.probny.przestrzen_mb)})` : "";
-  return `Plik do ${opisPrzestrzeni(plan.limity.plik_mb)}, w granicach miejsca na pliki w planie${probny}.`;
+  if (!znanyLimitMb(plan.limity?.plik_mb)) return "";
+  return `Plik do ${opisPrzestrzeni(plan.limity.plik_mb)}, w granicach miejsca na pliki w planie.`;
 }
 
-/** Wezwanie do działania zależne od tego, czy plan da się już kupić.
- *
- * Prowadzi do zakładania konta w Nexus Home; zalogowanego Home przenosi od razu do panelu konta,
- * gdzie wybiera się plan. Przycisk opisuje
- * skutek jak na stronie produktu: „Zacznij 7 dni próbnych” przy planie z okresem próbnym,
- * „Wybierz plan Pro” przy pozostałych (`landing/wezwania.ts`). */
+/** Wezwanie do wyboru planu w panelu konta Nexus Home (bez konta Home — najpierw zakładanie konta). */
 function Przejscie({ dostepny, plan }: { dostepny: boolean; plan: PlanInfo }) {
   if (dostepny) {
     return (
-      <OdsylaczPrzycisk adres={ADRES_ZALOZENIA_KONTA} wariant="glowny" className="w-full">
-        {wezwanieDoPlanu(plan.nazwa, plan.okres_probny_dni)}
+      <OdsylaczPrzycisk adres={ADRES_PLANOW} wariant="glowny" className="w-full">
+        {plan.bezplatny ? "Załóż konto" : `Wybierz plan ${plan.nazwa}`}
       </OdsylaczPrzycisk>
     );
   }
   return (
-    <OdsylaczPrzycisk adres={sciezka("kontakt")} wariant="drugorzedny" className="w-full">
+    <OdsylaczPrzycisk adres={DOKUMENTY_PLATFORMY.kontakt} wariant="drugorzedny" className="w-full">
       Powiadom mnie
     </OdsylaczPrzycisk>
   );
@@ -198,16 +192,16 @@ export function Cennik() {
             Sprzedaż rusza wkrótce
           </h2>
           <p className="mt-2 text-sm text-muted">
-            Planów nie da się jeszcze kupić. Zostaw nam wiadomość, a napiszemy w dniu startu
-            sprzedaży. Aplikację możesz sprawdzić już teraz pod adresem /wyprobuj.
+            Planów płatnych nie da się jeszcze kupić. Zostaw nam wiadomość, a napiszemy w dniu startu
+            sprzedaży. Konto Nexus Home możesz założyć już teraz.
           </p>
         </KartaPortalu>
       )}
 
       {cennik && (
         <ul className="mt-8 grid gap-6 lg:grid-cols-3">
-          {cennik.plany.map((plan) => {
-            const dostepny = plan.do_kupienia.miesiac || plan.do_kupienia.rok;
+          {planyWKolejnosci(cennik).map((plan) => {
+            const dostepny = plan.bezplatny || plan.do_kupienia.miesiac || plan.do_kupienia.rok;
             const doladowania = wyliczenieKwot(cennik.doladowania_gr ?? [], cennik.waluta);
             // Plan polecany wyróżniony jak na stronie produktu — trzy równe bloki niczego nie podpowiadają.
             const polecany = plan.kod === PLAN_POLECANY;
@@ -232,7 +226,7 @@ export function Cennik() {
                       )}
                     </h2>
                     {/* Znacznik jest tylko ostrzeżeniem („Wkrótce”): „Dostępny” przy każdym planie
-                        nie niósł informacji, a okres próbny mówi przycisk pod kartą. */}
+                        nie niósł informacji. */}
                     {!dostepny && <Znacznik tekst="Wkrótce" ton="cichy" />}
                   </div>
                   <Cena plan={plan} waluta={cennik.waluta} />
@@ -246,7 +240,10 @@ export function Cennik() {
                     ))}
                   </ul>
                   {/* Bez liczby kredytów – patrz `opisZakresuPracy` w module płatności. */}
-                  <p className="text-sm text-muted">{opisZakresuPracy(plan, planWedlugKodu(cennik, PLAN_JEDNOSTKI))}</p>
+                  <p className="text-sm text-muted">
+                    {opisZakresuPracy(plan)}
+                    {znanyLimitMb(plan.przestrzen_mb) ? ` · ${opisPrzestrzeni(plan.przestrzen_mb)} na pliki` : ""}
+                  </p>
                   {/* Bez słowa „kredyt”: jednostka rozliczeniowa jest nasza, nie
                     użytkownika. Klient ma wiedzieć, ile pracy mieści się w planie i jak
                     duży plik wgra, a nie przeliczać zdania na sztuki. */}
@@ -255,9 +252,6 @@ export function Cennik() {
                     {doladowania ? `: ${doladowania}` : ""}. {limitPliku(plan)}
                   </p>
                   <div className="mt-auto space-y-2 pt-2">
-                    {opisOkresuProbnego(plan) && (
-                      <p className="text-xs text-muted">{opisOkresuProbnego(plan)}</p>
-                    )}
                     <Przejscie dostepny={dostepny} plan={plan} />
                   </div>
                 </KartaPortalu>
@@ -272,12 +266,12 @@ export function Cennik() {
       <Sekcja nad="Wybór planu" tytul="Kiedy wyższy plan ma sens" identyfikator="wybor-planu">
         <SiatkaKart kolumny={2}>
           <Karta
-            tytul="Z planu Osobistego na Pro"
-            opis="Gdy zaczynasz pracować w Nexusie codziennie. Pro dokłada wersje plików, czyli powrót do wczorajszej wersji dokumentu, synchronizację z komputerem i telefonem oraz osiem zadań naraz zamiast czterech. Zakres pracy rośnie pięciokrotnie, a miejsce na pliki – do 2 GB. Adresów e-mail @nexus.mail.pl, gdy je uruchomimy, będzie do 10 zamiast jednego."
+            tytul="Gdy potrzebujesz asystenta"
+            opis="Aplikacje platformy i miejsce na pliki działają już w planach bez asystenta. Rozmowy i zlecenia dla Nexusa – od dokumentu po stronę internetową – otwiera plan, który ma asystenta w zawartości. Karty powyżej mówią, które to plany."
           />
           <Karta
-            tytul="Z planu Pro na Grupę"
-            opis="Gdy z Nexusa ma korzystać więcej niż jedna osoba. Każdy pracuje na własnym koncie i własnej skrzynce, a wspólny zakres pracy przedłuża założyciel grupy. Osiem zadań naraz pozwala pracować kilku osobom jednocześnie, każda osoba ma własne 2 GB na pliki, a do opłaty za plan dochodzi opłata za każdego użytkownika."
+            tytul="Gdy pracujesz z Nexusem codziennie"
+            opis="Wyższe plany z asystentem mają wielokrotność zakresu pracy i więcej miejsca na pliki. Krotność, miejsce i cenę każdego planu podaje cennik Nexus Home na kartach powyżej, a przelicznik pokazuje, ile więcej pracy daje każdy z nich."
           />
         </SiatkaKart>
       </Sekcja>

@@ -7,6 +7,7 @@ import { Composer } from "../components/Composer";
 import { CheckIcon, CloseIcon, Logo, MonitorIcon, PlusIcon } from "../components/icons";
 import { OknoPodgladu } from "../components/OknoPodgladu";
 import { BrakKredytow } from "../platnosci/BrakKredytow";
+import { WymaganyPlan } from "../platnosci/WymaganyPlan";
 import { buttonClass } from "../modules/_biuro/ui";
 import { Button, Select } from "../ui";
 import { ObszarOgloszen } from "../ui/ObszarOgloszen";
@@ -227,7 +228,18 @@ export function PanelApp() {
       </div>
 
       <div className="safe-bottom px-2.5">
-        {chat.brakKredytow ? (
+        {chat.wymaganyPlan ? (
+          <div className="mb-2">
+            <WymaganyPlan
+              komunikat={chat.error}
+              plany={chat.wymaganyPlan}
+              onZamknij={() => {
+                chat.setWymaganyPlan("");
+                chat.setError("");
+              }}
+            />
+          </div>
+        ) : chat.brakKredytow ? (
           <div className="mb-2">
             <BrakKredytow
               komunikat={chat.error}

@@ -17,6 +17,7 @@ import {
 } from "../api";
 import { komunikatDlaKlienta } from "../bledy";
 import { kluczWersji, zapomnijWersje } from "../components/wersjeRobocze";
+import { ADRES_PLANOW, KOD_WYMAGANY_PLAN } from "../kontoHome";
 import { applyRunEvent, emptyAssistantTurn } from "../runState";
 
 export interface OpcjeRozmowy {
@@ -35,6 +36,8 @@ export function useRozmowa({ onUnauthorized, onOpened, onListaZmieniona }: Opcje
   const [error, setError] = useState("");
   // Odmowa z braku kredytów ma własny widok; sam czerwony pasek wyglądałby na awarię.
   const [brakKredytow, setBrakKredytow] = useState(false);
+  // Plan bez asystenta (402 `wymagany_plan_z_asystentem`): adres wyboru planu w Nexus Home.
+  const [wymaganyPlan, setWymaganyPlan] = useState("");
   // Przełączanie trybu incognito trwa (zakładanie albo kasowanie rozmowy na serwerze).
   const [przelaczaIncognito, setPrzelaczaIncognito] = useState(false);
   const activeRunRef = useRef<string | null>(null);
@@ -50,7 +53,10 @@ export function useRozmowa({ onUnauthorized, onOpened, onListaZmieniona }: Opcje
       callbacks.current.onUnauthorized();
       return;
     }
-    if (failure instanceof ApiError && failure.status === 402) setBrakKredytow(true);
+    if (failure instanceof ApiError && failure.status === 402) {
+      if (failure.kod === KOD_WYMAGANY_PLAN) setWymaganyPlan(failure.plany || ADRES_PLANOW);
+      else setBrakKredytow(true);
+    }
     setError(komunikatDlaKlienta(failure));
   }, []);
 
@@ -162,6 +168,7 @@ export function useRozmowa({ onUnauthorized, onOpened, onListaZmieniona }: Opcje
   /** Wysyła wiadomość (tworzy rozmowę, gdy żadna nie jest otwarta); zwraca identyfikator zadania. */
   const send = async (text: string, files: FileInfo[], voice = false): Promise<string | null> => {
     setBrakKredytow(false);
+    setWymaganyPlan("");
     try {
       let conversationId = currentId;
       if (!conversationId) {
@@ -271,6 +278,8 @@ export function useRozmowa({ onUnauthorized, onOpened, onListaZmieniona }: Opcje
     setError,
     brakKredytow,
     setBrakKredytow,
+    wymaganyPlan,
+    setWymaganyPlan,
     handleError,
     open,
     send,

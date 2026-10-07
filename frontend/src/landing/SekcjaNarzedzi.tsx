@@ -5,7 +5,8 @@
 // nagrania z pakietu motion/stany — nic tu nie jest przepisane ręcznie ani obiecane na wyrost.
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { DZIEDZINY, LICZBA_NARZEDZI } from "../dane/narzedzia";
+import { DZIEDZINY, LICZBA_PROGRAMOW } from "../dane/narzedzia";
+import { ADRES_ZALOZENIA_KONTA } from "../kontoHome";
 import { odtworz } from "../modules/mozliwosci/odtwarzanie";
 import { nagranieNarzedzia } from "../modules/mozliwosci/ruch";
 import { Naglowek, Sekcja, wstep } from "./sekcje";
@@ -17,7 +18,7 @@ import { CodeIcon, DocumentIcon, GlobeIcon, ImageIcon, LayoutIcon, MailIcon, Sea
 import "./akcja.css";
 import { useTlo } from "./uzyj";
 import { MediumSekcji } from "./animacje/media-sekcji";
-import { liczbaNarzedzi } from "../dane/odmiana";
+import { ponadProgramow } from "../dane/odmiana";
 
 /** Nagranie dziedziny: pierwsze narzędzie, dla którego pakiet ruchu ma ujęcie. */
 function nagranieDziedziny(indeks: number) {
@@ -152,7 +153,7 @@ export function SekcjaNarzedzi() {
       <Naglowek nad="Na każde zadanie" {...wstep("zespol")} />
       <MediumSekcji klucz="zespol" />
       <p className="mt-6 leading-relaxed text-muted text-pretty">
-        {`Za Nexusem stoi ${liczbaNarzedzi(LICZBA_NARZEDZI)} w dziesięciu dziedzinach, od grafiki i dokumentów po pocztę, strony internetowe i Twój komputer. Nie musisz ich znać ani wybierać. Opisz jednym zdaniem, czego potrzebujesz, a Nexus dobierze właściwe narzędzia za Ciebie.`}
+        {`Za Nexusem stoi ${ponadProgramow(LICZBA_PROGRAMOW)} w dziesięciu dziedzinach, od grafiki i dokumentów po pocztę, strony internetowe i Twój komputer. Nie musisz ich znać ani wybierać. Opisz jednym zdaniem, czego potrzebujesz, a Nexus dobierze właściwe narzędzia za Ciebie.`}
       </p>
 
       <div
@@ -325,13 +326,13 @@ export function SekcjaNarzedzi() {
             </ul>
             {/* Podkreślony sam tekst: strzałka w kontenerze elastycznym dostałaby kreskę razem z nim. */}
             <a href="/portal/narzedzia" className="mt-7 inline-flex items-center gap-2 text-sm font-medium text-accent">
-              <span className="odsylacz-w-tekscie">Zobacz wszystkie {liczbaNarzedzi(LICZBA_NARZEDZI)}</span>
+              <span className="odsylacz-w-tekscie">Zobacz katalog narzędzi</span>
               <span aria-hidden="true">→</span>
             </a>
             <p className="mt-4 text-sm text-muted">
-              Wypróbujesz je od razu:{" "}
-              <a href="/wyprobuj" className="odsylacz-w-tekscie">
-                otwórz Nexusa bez rejestracji
+              Sprawdzisz je od razu:{" "}
+              <a href={ADRES_ZALOZENIA_KONTA} className="odsylacz-w-tekscie">
+                załóż konto Nexus Home
               </a>{" "}
               i opisz zadanie własnymi słowami.
             </p>

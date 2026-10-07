@@ -6,7 +6,7 @@
 // ręcznie, więc strona nie może obiecać narzędzia, którego agent nie ma.
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { DZIEDZINY, LICZBA_NARZEDZI, type Narzedzie } from "../../dane/narzedzia";
+import { DZIEDZINY, LICZBA_NARZEDZI, LICZBA_PROGRAMOW, type Narzedzie } from "../../dane/narzedzia";
 import { odtworz } from "../../modules/mozliwosci/odtwarzanie";
 import { ograniczonyRuch } from "../../preferencje";
 import { nagranieNarzedzia } from "../../modules/mozliwosci/ruch";
@@ -14,11 +14,13 @@ import { okruszki, seoStrony, usePozycjonowanie } from "../seo";
 import { sciezka } from "../trasy";
 import { NaglowekStrony, OdsylaczPrzycisk, Znacznik } from "../ui";
 import { Karta, Wezwanie } from "../../witryna";
-import { liczbaNarzedzi } from "../../dane/odmiana";
+import { liczbaNarzedzi, ponadProgramow } from "../../dane/odmiana";
+import { ADRES_ZALOZENIA_KONTA } from "../../kontoHome";
 
 const OPIS =
   `${liczbaNarzedzi(LICZBA_NARZEDZI)}, po które Nexus sięga w Twoim imieniu – od odczytania skanu po ` +
-  "publikację strony. Nie musisz ich znać ani wybierać: piszesz zdaniem, co ma powstać, a Nexus dobiera, czym to zrobić.";
+  `publikację strony, a jedno z nich, „Uruchom program serwera”, uruchamia ${ponadProgramow(LICZBA_PROGRAMOW)}. ` +
+  "Nie musisz ich znać ani wybierać: piszesz zdaniem, co ma powstać, a Nexus dobiera, czym to zrobić.";
 
 function Nagranie({ id }: { id: string }) {
   const zrodla = nagranieNarzedzia(id);
@@ -179,9 +181,9 @@ export function Narzedzia() {
 
       <Wezwanie
         tytul="Cały zespół do Twojej dyspozycji"
-        opis="Zleć jedno z tych zadań na własnym pliku – wynik dostaniesz w tej samej rozmowie. Bez rejestracji, bez karty, bez instalacji."
+        opis="Zleć jedno z tych zadań na własnym pliku – wynik dostaniesz w tej samej rozmowie, bez instalacji. Wystarczy konto Nexus Home i plan z asystentem."
       >
-        <OdsylaczPrzycisk adres="/wyprobuj">Wypróbuj bez rejestracji</OdsylaczPrzycisk>
+        <OdsylaczPrzycisk adres={ADRES_ZALOZENIA_KONTA}>Załóż konto</OdsylaczPrzycisk>
         <OdsylaczPrzycisk adres={sciezka("cennik")} wariant="drugorzedny">
           Zobacz cennik
         </OdsylaczPrzycisk>

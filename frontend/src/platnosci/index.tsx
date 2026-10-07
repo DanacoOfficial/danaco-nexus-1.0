@@ -62,9 +62,7 @@ function Plan({ subskrypcja }: { subskrypcja: SubskrypcjaInfo }) {
       <h2 id="plan-naglowek" className="font-heading text-base font-semibold text-fg">
         {subskrypcja.nazwa_planu || "Bez planu"}
       </h2>
-      {(status || subskrypcja.probny) && (
-        <p className="mt-1 text-sm text-muted">{subskrypcja.probny ? "Okres próbny – zakres węższy niż w opłaconym planie" : status}</p>
-      )}
+      {status && <p className="mt-1 text-sm text-muted">{status}</p>}
       <ul className="mt-4 space-y-1.5 text-sm text-fg">
         {wierszeLimitow(subskrypcja.limity).map((wiersz) => (
           <li key={wiersz}>{wiersz}</li>

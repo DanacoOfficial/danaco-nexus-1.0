@@ -7,6 +7,7 @@ import { NaglowekStrony, OdsylaczPrzycisk, Sekcja } from "../ui";
 import { BlokMedium, Karta, SiatkaKart, Wezwanie } from "../../witryna";
 import { petlaStanu } from "../okladki";
 import type { IdStanu } from "../../ruch";
+import { ADRES_ZALOZENIA_KONTA } from "../../kontoHome";
 
 /** Hasło i pętla stanu aplikacji dla każdej grupy funkcji. */
 const GRUPY: Record<string, { tytul: string; petla: IdStanu }> = {
@@ -63,9 +64,9 @@ export function Funkcje() {
       })}
       <Wezwanie
         tytul="Zleć pierwsze zadanie jeszcze dziś"
-        opis="Przepisz skan, spisz nagranie albo zaprojektuj logo. Gotowy plik dostaniesz w tej samej rozmowie – bez rejestracji i bez karty."
+        opis="Przepisz skan, spisz nagranie albo zaprojektuj logo. Gotowy plik dostaniesz w tej samej rozmowie – wystarczy konto Nexus Home."
       >
-        <OdsylaczPrzycisk adres="/wyprobuj">Wypróbuj bez rejestracji</OdsylaczPrzycisk>
+        <OdsylaczPrzycisk adres={ADRES_ZALOZENIA_KONTA}>Załóż konto</OdsylaczPrzycisk>
         <OdsylaczPrzycisk adres={sciezka("dokumentacja")} wariant="drugorzedny">
           Szczegóły w dokumentacji
         </OdsylaczPrzycisk>

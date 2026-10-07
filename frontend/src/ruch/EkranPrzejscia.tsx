@@ -1,6 +1,6 @@
 // Ekran przejścia: ujęcie z pakietu ruchu na czas zmiany stanu aplikacji.
 //
-// Logowanie i wejście na konto próbne kończyły się skokiem — formularz znikał, okno
+// Logowanie i wylogowanie kończyły się skokiem — formularz znikał, okno
 // aplikacji pojawiało się w tej samej klatce. Pakiet ruchu ma na tę chwilę gotowe ujęcie;
 // tutaj jest jego jedyne miejsce, wspólne dla obu wejść i dla wyjścia.
 //

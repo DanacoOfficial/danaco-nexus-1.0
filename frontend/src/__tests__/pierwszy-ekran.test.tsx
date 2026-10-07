@@ -38,14 +38,13 @@ describe("warianty pierwszego ekranu strony produktu", () => {
 });
 
 describe("odznaki pierwszego ekranu", () => {
-  it("odznaka „Bez rejestracji” prowadzi na konto próbne, pozostałe są tekstem", () => {
+  it("bez odznaki „Bez rejestracji” — pozostałe odznaki zostają tekstem", () => {
     expect(HERO_ODZNAKI.map((odznaka) => odznaka.etykieta)).toEqual([
       "Bez instalacji",
-      "Bez rejestracji",
       "Działa w przeglądarce",
       "Windows · Android · iPhone",
     ]);
-    expect(HERO_ODZNAKI.filter((odznaka) => odznaka.adres)).toEqual([{ etykieta: "Bez rejestracji", adres: "/wyprobuj" }]);
+    expect(HERO_ODZNAKI.filter((odznaka) => odznaka.adres)).toEqual([]);
   });
 });
 
@@ -97,7 +96,7 @@ describe("Brama na końcu strony produktu", () => {
 });
 
 describe("nagłówek portalu (karta 6.8)", () => {
-  it("pasek portalu to pasek witryny: „Wypróbuj”, logowanie i „Pobierz Nexus” jak na stronie produktu", async () => {
+  it("pasek portalu to pasek witryny: logowanie kontem Home i „Pobierz Nexus” jak na stronie produktu", async () => {
     vi.stubGlobal("fetch", async (adres: string) => {
       const dane = adres.includes("/konto/ja")
         ? { detail: "Wymagane logowanie." }
@@ -113,14 +112,12 @@ describe("nagłówek portalu (karta 6.8)", () => {
     render(<Portal />);
     const naglowek = document.querySelector("body header") as HTMLElement;
     expect(naglowek.hasAttribute("data-pasek-witryny")).toBe(true);
-    const wyprobuj = within(naglowek).getByRole("link", { name: "Wypróbuj" });
     const aplikacja = within(naglowek).getByRole("link", { name: "Zaloguj się" });
     const pobierz = within(naglowek).getByRole("link", { name: "Pobierz Nexus" });
-    expect(wyprobuj.getAttribute("href")).toBe("/wyprobuj");
-    expect(aplikacja.getAttribute("href")).toBe("/zaloguj");
+    expect(within(naglowek).queryByRole("link", { name: /Wypróbuj/ })).toBeNull();
+    expect(aplikacja.getAttribute("href")).toBe("/api/auth/home/zaloguj?next=%2Fczat");
     expect(pobierz.getAttribute("href")).toBe("/#instalacja");
-    // Kolejność w pasku jak na stronie produktu: „Wypróbuj”, logowanie, instalacja.
-    expect(wyprobuj.compareDocumentPosition(aplikacja) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    // Kolejność w pasku jak na stronie produktu: logowanie, instalacja.
     expect(aplikacja.compareDocumentPosition(pobierz) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 });

@@ -3,9 +3,11 @@
 import { OPIS_DANYCH_POZA_SERWEREM } from "../../dane/opis-danych";
 import { useCennikPubliczny } from "../../landing/ceny";
 import { najnizszaCenaMiesieczna, zdanieOCenachPlanow, zdanieOPlanieWiekszym } from "../../landing/przelicznik";
+import { PLAN_POLECANY } from "../../landing/PlanyCennika";
 import { kwota } from "../../platnosci/api";
 import { okruszki, seoStrony, usePozycjonowanie } from "../seo";
 import { OFERTA } from "../tresc";
+import { ADRES_ZALOZENIA_KONTA, DOKUMENTY_PLATFORMY } from "../../kontoHome";
 import { sciezka } from "../trasy";
 import { NaglowekStrony, OdsylaczPrzycisk, Sekcja } from "../ui";
 import { BlokMedium, Karta, SiatkaKart, Wezwanie } from "../../witryna";
@@ -94,9 +96,9 @@ export function Oferta() {
         opis={ceny}
       >
         <p className="max-w-3xl text-lg leading-relaxed text-muted">
-          Osobisty, Pro i Grupa różnią się miejscem na pliki i liczbą zadań prowadzonych naraz. Plan Osobisty zaczyna się od
-          7&nbsp;dni próbnych ze 100&nbsp;MB miejsca. W planie Grupa płacisz za plan i za każdego użytkownika, a zakres pracy
-          jest wspólny. {zdanieOPlanieWiekszym(cennik)}
+          Plany różnią się asystentem, zakresem jego pracy i miejscem na pliki. Jedno konto Nexus Home obejmuje wszystkie
+          aplikacje platformy, a asystent Nexus pracuje w planach, które mają go w zawartości.{" "}
+          {zdanieOPlanieWiekszym(cennik, PLAN_POLECANY)}
         </p>
       </Sekcja>
 
@@ -108,12 +110,12 @@ export function Oferta() {
         </SiatkaKart>
       </Sekcja>
 
-      <Wezwanie tytul="Sprawdź na własnym zadaniu" opis="Przepisz jeden skan na koncie próbnym – gotowy plik dostaniesz w tej samej rozmowie.">
-        <OdsylaczPrzycisk adres="/wyprobuj">Wypróbuj bez rejestracji</OdsylaczPrzycisk>
+      <Wezwanie tytul="Sprawdź na własnym zadaniu" opis="Przepisz jeden skan na swoim koncie – gotowy plik dostaniesz w tej samej rozmowie.">
+        <OdsylaczPrzycisk adres={ADRES_ZALOZENIA_KONTA}>Załóż konto</OdsylaczPrzycisk>
         <OdsylaczPrzycisk adres={sciezka("cennik")} wariant="drugorzedny">
           Zobacz plany i ceny
         </OdsylaczPrzycisk>
-        <OdsylaczPrzycisk adres={sciezka("kontakt")} wariant="drugorzedny">
+        <OdsylaczPrzycisk adres={DOKUMENTY_PLATFORMY.kontakt} wariant="drugorzedny">
           Zapytaj o swoją sprawę
         </OdsylaczPrzycisk>
       </Wezwanie>

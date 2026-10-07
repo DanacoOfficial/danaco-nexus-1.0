@@ -14,3 +14,8 @@ export function odmiana(liczba: number, jeden: string, kilka: string, wiele: str
 export function liczbaNarzedzi(liczba: number): string {
   return `${liczba} ${odmiana(liczba, "narzędzie", "narzędzia", "narzędzi")}`;
 }
+
+/** „ponad 1100 programów” — liczba programów serwera jest zaokrąglona w dół do setek (`dane/narzedzia.ts`). */
+export function ponadProgramow(liczba: number): string {
+  return `ponad ${liczba} ${odmiana(liczba, "program", "programy", "programów")}`;
+}

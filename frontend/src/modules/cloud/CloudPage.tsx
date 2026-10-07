@@ -109,7 +109,7 @@ export function CloudPage({ openConversation, openModule }: ModulePageProps) {
   const [query, setQuery] = useState("");
   const [searchResults, setSearchResults] = useState<CloudEntry[] | null>(null);
   const [error, setError] = useState("");
-  /** Konto bez własnej przestrzeni w chmurze (m.in. konto próbne). */
+  /** Konto bez własnej przestrzeni w chmurze (plan bez synchronizacji). */
   const [niepodlaczona, setNiepodlaczona] = useState(false);
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [layout, setLayout] = useState<Layout>(odczytajUklad);

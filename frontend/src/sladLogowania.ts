@@ -1,3 +1,4 @@
+import { adresLogowania } from "./kontoHome";
 import { SCIEZKA } from "./shell/route";
 
 /** Ślad „ktoś się tu logował” — podpowiedź dla przycisku na stronie produktu
@@ -26,9 +27,10 @@ export function zapamietajZalogowanie(tak: boolean): void {
   }
 }
 
-/** Wejście do aplikacji ze strony produktu: zalogowany idzie prosto do okna, gość na logowanie. */
+/** Logowanie ze strony produktu: wprost kontem Nexus Home, z powrotem do okna aplikacji. */
+export const WEJSCIE_LOGOWANIA = { adres: adresLogowania(SCIEZKA.czat), etykieta: "Zaloguj się" };
+
+/** Wejście do aplikacji ze strony produktu: zalogowany idzie prosto do okna, pozostali logują się w Home. */
 export function wejscieDoAplikacji(): { adres: string; etykieta: string } {
-  return bylZalogowany()
-    ? { adres: SCIEZKA.czat, etykieta: "Otwórz aplikację" }
-    : { adres: SCIEZKA.aplikacja, etykieta: "Zaloguj się" };
+  return bylZalogowany() ? { adres: SCIEZKA.czat, etykieta: "Otwórz aplikację" } : WEJSCIE_LOGOWANIA;
 }

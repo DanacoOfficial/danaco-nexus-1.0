@@ -68,7 +68,7 @@ export const KROKI_SAMOUCZKA: readonly KrokSamouczka[] = [
     tytul: "Karty",
     tresc: [
       "Każda karta to osobna powłoka, a plus dodaje kolejną. Zamknięcie karty przerywa wszystkie uruchomione w niej procesy.",
-      "Liczba kart jest ograniczona limitem konta (dwie, a w planie Pro cztery). Licznik przy kartach pokazuje, ile z nich jest w użyciu.",
+      "Liczba kart jest ograniczona limitem planu konta. Licznik przy kartach pokazuje, ile z nich jest w użyciu.",
     ],
   },
   {

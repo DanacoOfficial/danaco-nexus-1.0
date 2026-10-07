@@ -19,6 +19,7 @@ import { CloseIcon, Logo, MenuIcon, PaperclipIcon, PlusIcon } from "../component
 import { AssistantMessage, UserMessage } from "../components/Turns";
 import { BrakKredytow } from "../platnosci/BrakKredytow";
 import { PasekPlanu } from "../platnosci/PasekPlanu";
+import { WymaganyPlan } from "../platnosci/WymaganyPlan";
 import { NagranieStartu, ograniczonyRuch, ZnakRuchu } from "../ruch";
 import { VoiceMode } from "../voice/VoiceMode";
 import { BezPolaczenia } from "./BezPolaczenia";
@@ -28,7 +29,6 @@ import { ArrowRightIcon, PanelIcon } from "./icons";
 import type { IndeksPanelu } from "./panele/model";
 import { useInfoPanelu } from "./panele/UkladPaneli";
 import { PasekAktualizacji } from "./PasekAktualizacji";
-import { PasekKontaProbnego } from "./PasekKontaProbnego";
 import { zPrzeciagania, zPrzeciaganiaChmury } from "./plikiDoRozmowy";
 import type { NavEntry } from "./ModuleNav";
 import { displayTurn } from "./turnDisplay";
@@ -134,8 +134,6 @@ export interface UchwytRozmowy {
 export interface OtoczenieRozmowy {
   conversations: ConversationSummary[];
   entries: NavEntry[];
-  /** Sesja konta próbnego – zamiast paska planu pokazuje pasek zachęty. */
-  gosc: boolean;
   voiceConfig: VoiceConfig | null;
   /** Panel rozmów jest zwinięty na komputerze. */
   panelZwiniety: boolean;
@@ -145,7 +143,7 @@ export interface OtoczenieRozmowy {
   uchwyty: MutableRefObject<Array<UchwytRozmowy | null>>;
   /** Panel, który niesie pasek braku połączenia (pierwszy z rozmową albo modułem). */
   panelBezPolaczenia: IndeksPanelu | null;
-  /** Panel, który niesie paski rozmowy: aktualizacja, konto próbne, plan (pierwszy z rozmową). */
+  /** Panel, który niesie paski rozmowy: aktualizacja i plan (pierwszy z rozmową). */
   panelPaskowCzatu: IndeksPanelu | null;
   /** Panel z rozmową, do którego prowadzi odsyłacz „Przejdź do pola wiadomości” (aktywny albo pierwszy z rozmową). */
   panelOdsylacza: IndeksPanelu | null;
@@ -161,7 +159,6 @@ export interface OtoczenieRozmowy {
   onPodglad: (plik: FileInfo) => void;
   onZadanieWyslane: () => void;
   onOtworzModul: (id: string) => void;
-  onZalozKonto: () => void;
   onPliki: (indeks: IndeksPanelu, pliki: FileInfo[]) => void;
   /** Widok zarejestrował uchwyt – powłoka może wykonać oczekujące działania na jego polu wiadomości. */
   onUchwyt: () => void;
@@ -180,7 +177,6 @@ export function WidokRozmowy({ id, okno }: Props) {
   const {
     conversations,
     entries,
-    gosc,
     voiceConfig,
     panelZwiniety,
     przyciskZadan,
@@ -200,7 +196,6 @@ export function WidokRozmowy({ id, okno }: Props) {
     onPodglad,
     onZadanieWyslane,
     onOtworzModul,
-    onZalozKonto,
     onPliki,
     onUchwyt,
   } = okno;
@@ -398,8 +393,7 @@ export function WidokRozmowy({ id, okno }: Props) {
         />
       )}
       {paski && <PasekAktualizacji />}
-      {paski && gosc && <PasekKontaProbnego onZaloz={onZalozKonto} />}
-      {paski && !gosc && <PasekPlanu />}
+      {paski && <PasekPlanu />}
       <div
         className="min-h-0 flex-1 overflow-y-auto"
         ref={scroller}
@@ -501,7 +495,18 @@ export function WidokRozmowy({ id, okno }: Props) {
         </div>
       </div>
       <div className="safe-bottom relative mx-auto w-full max-w-3xl px-3 md:px-6">
-        {rozmowa.brakKredytow ? (
+        {rozmowa.wymaganyPlan ? (
+          <div className="absolute inset-x-3 bottom-full mb-2 md:inset-x-6">
+            <WymaganyPlan
+              komunikat={rozmowa.error}
+              plany={rozmowa.wymaganyPlan}
+              onZamknij={() => {
+                rozmowa.setWymaganyPlan("");
+                rozmowa.setError("");
+              }}
+            />
+          </div>
+        ) : rozmowa.brakKredytow ? (
           <div className="absolute inset-x-3 bottom-full mb-2 md:inset-x-6">
             <BrakKredytow
               komunikat={rozmowa.error}
