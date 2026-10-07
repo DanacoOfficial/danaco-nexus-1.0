@@ -162,6 +162,7 @@ def stopka(dane: dict) -> str:
     </div>
   </div>
 </footer>
+<script src="/_o.js" defer></script>
 </body>
 </html>
 """
