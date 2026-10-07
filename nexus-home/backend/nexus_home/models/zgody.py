@@ -1,9 +1,11 @@
 """Rejestr zgód: akceptacja regulaminu przy zakładaniu konta, a dalej — przy zakupie planu.
 
 Wpis mówi, kto, kiedy i na jakie brzmienie się zgodził, z wersjami regulaminu i polityki
-prywatności z chwili zgody. Wpisów się nie zmienia: nowa wersja dokumentów to nowy wpis, a nie
-nadpisanie starego — tak zostaje ślad, na jakich warunkach zawarto umowę. Wpisy znikają razem
-z kontem (``konta.usun_konto``, a w PostgreSQL także ``ON DELETE CASCADE``).
+prywatności z chwili zgody. Dokumenty platformy są pod adresami ``/regulamin`` i ``/prywatnosc``
+w Nexus Home, a ich wersje wynikają z ``deploy/dokumenty/tresc.json``. Wpisów się nie zmienia: nowa
+wersja dokumentów to nowy wpis, a nie nadpisanie starego — tak zostaje ślad, na jakich warunkach
+zawarto umowę. Wpisy znikają razem z kontem (``konta.usun_konto``, a w PostgreSQL także
+``ON DELETE CASCADE``).
 """
 
 from __future__ import annotations
@@ -16,10 +18,10 @@ from sqlalchemy.orm import Mapped, mapped_column
 
 from nexus_home.db import Base, UtcDateTime, utcnow
 
-#: Rodzaje zgód. „rejestracja” i „konto-probne” to akceptacja regulaminu przy zakładaniu konta;
+#: Rodzaje zgód. „rejestracja” to akceptacja regulaminu przy zakładaniu konta;
 #: „kasa” i „natychmiastowe-wykonanie” zapisuje zakup planu (akceptacja regulaminu przed kasą
 #: i żądanie rozpoczęcia świadczenia przed upływem terminu odstąpienia).
-RODZAJE_ZGOD = ("rejestracja", "konto-probne", "kasa", "natychmiastowe-wykonanie")
+RODZAJE_ZGOD = ("rejestracja", "kasa", "natychmiastowe-wykonanie")
 
 
 class PortalZgoda(Base):
