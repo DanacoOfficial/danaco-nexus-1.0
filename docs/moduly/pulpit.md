@@ -2,7 +2,7 @@
 
 Nexus Desktop to aplikacja Windows (Electron 44 + electron-builder, instalator NSIS), która:
 
-1. otwiera Nexusa (`https://danaco-nexus.pl`) we własnym oknie z ikoną, zapamiętanym rozmiarem
+1. otwiera Nexusa (`https://app.danaco-nexus.pl`; logowanie w Nexus Home pod `danaco-nexus.pl` zostaje w oknie) we własnym oknie z ikoną, zapamiętanym rozmiarem
    i położeniem, ikoną w zasobniku i opcjonalnym autostartem (`--ukryty`, tylko zasobnik);
 2. ma **wysuwany panel** przy prawej krawędzi ekranu – zawsze na wierzchu, otwierany najechaniem
    na cienki języczek, kliknięciem albo skrótem (domyślnie `Ctrl+Spacja`, konfigurowalny);
@@ -98,7 +98,7 @@ Nexus Desktop (Windows) ─ PcTools: pc_info, pc_find_files, pc_read_file, pc_po
 ## Panel i umowa postMessage
 
 Panel to okno z dwoma widokami: lokalny pasek narzędzi (Zobacz ekran, Cały ekran, Przypnij, Pełne okno,
-Odśwież, Ustawienia, Schowaj) i strona `https://danaco-nexus.pl/?widok=panel` we wspólnej sesji
+Odśwież, Ustawienia, Schowaj) i strona `https://app.danaco-nexus.pl/?widok=panel` we wspólnej sesji
 (`persist:nexus`) z oknem głównym – logowanie w oknie działa też w panelu. Strona jest oknem najwyższego
 poziomu (nie iframe), więc `window.parent === window`:
 
