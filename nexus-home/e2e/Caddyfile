@@ -1,0 +1,21 @@
+# Brama testowa: strona jako pliki statyczne, /api i /oauth do zaplecza, jak na serwerze produkcyjnym.
+{
+	admin off
+	auto_https off
+}
+
+:{$E2E_PORT_BRAMY} {
+	bind 127.0.0.1
+
+	@zaplecze path /api/* /oauth/*
+	handle @zaplecze {
+		reverse_proxy 127.0.0.1:{$E2E_PORT_API}
+	}
+
+	handle {
+		root * {$E2E_STRONA}
+		header Content-Security-Policy "default-src 'self'"
+		try_files {path} {path}.html {path}/index.html
+		file_server
+	}
+}

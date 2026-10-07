@@ -7,7 +7,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
-from nexus_home.api import auth, grupy, konto, oidc, platnosci
+from nexus_home.api import auth, dostep, grupy, konto, oidc, platnosci
 from nexus_home.config import Settings, get_settings
 from nexus_home.db import Database
 from nexus_home.logging_setup import configure_logging, maskuj_tokeny_w_dzienniku_dostepu
@@ -43,6 +43,7 @@ def create_app(settings: Settings | None = None, dzienniki: bool = True) -> Fast
         openapi_url=None,
     )
     app.include_router(konto.router)
+    app.include_router(dostep.router)
     app.include_router(oidc.router)
     app.include_router(platnosci.router)
     app.include_router(grupy.router)
