@@ -117,7 +117,7 @@ function domainsOperation(env: PlanEnvironment): PlanOperation {
       dnsManagement: { '@type': 'Manual' },
       dkimManagement: { '@type': 'Manual' },
       certificateManagement: { '@type': 'Manual' },
-      directoryId: domain.directory === 'oidc' ? '#dir-nexus-accounts' : null,
+      directoryId: domain.directory === 'oidc' ? '#dir-nexus-mail-tokens' : null,
     };
   }
   return { '@type': 'upsert', object: 'Domain', matchOn: ['name'], value };
@@ -130,9 +130,9 @@ function directoryOperation(env: PlanEnvironment): PlanOperation | null {
     object: 'Directory',
     matchOn: ['description'],
     value: {
-      'dir-nexus-accounts': {
+      'dir-nexus-mail-tokens': {
         '@type': 'Oidc',
-        description: 'Nexus Accounts',
+        description: 'Nexus Mail tokens (Nexus Home accounts)',
         issuerUrl: env.oidc.issuerUrl,
         claimUsername: env.oidc.usernameClaim,
         claimName: 'name',
@@ -460,7 +460,7 @@ function systemSettingsOperation(env: PlanEnvironment): PlanOperation {
 
 function authenticationOperation(env: PlanEnvironment): PlanOperation | null {
   if (!env.oidc?.defaultDirectory) return null;
-  return { '@type': 'update', object: 'Authentication', value: { directoryId: '#dir-nexus-accounts' } };
+  return { '@type': 'update', object: 'Authentication', value: { directoryId: '#dir-nexus-mail-tokens' } };
 }
 
 function tracerOperation(env: PlanEnvironment): PlanOperation {

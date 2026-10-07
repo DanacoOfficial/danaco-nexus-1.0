@@ -6,7 +6,7 @@ import { environmentSecrets, renderPlan } from './plan.js';
 const BASE = {
   MAIL_DOMAINS: 'Example.com, example.net',
   OIDC_DOMAINS: 'example.net',
-  ACCOUNTS_ISSUER: 'https://accounts.example.com/oidc',
+  MAIL_TOKEN_ISSUER: 'http://control-plane:13002/mail-tokens',
   CONTROL_PLANE_URL: 'http://control-plane:13002/',
   CLAMAV_MILTER: 'clamd:7357',
   DKIM_SELECTOR_SUFFIX: '202610',
@@ -25,7 +25,7 @@ describe('containerEnvironment', () => {
         signatureKeyVariable: 'NEXUS_WEBHOOK_KEY',
       },
       oidc: {
-        issuerUrl: 'https://accounts.example.com/oidc',
+        issuerUrl: 'http://control-plane:13002/mail-tokens',
         audience: 'nexus-mail',
         defaultDirectory: true,
       },

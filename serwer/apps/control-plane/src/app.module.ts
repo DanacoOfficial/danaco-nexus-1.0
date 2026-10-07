@@ -3,7 +3,6 @@ import { APP_FILTER } from '@nestjs/core';
 import { type DnsQuery, serverQuery } from '@nexus-mail/dns-zone';
 import { StalwartAdminClient } from '@nexus-mail/stalwart-client';
 import pg from 'pg';
-import { accessTokenVerifier } from './access-token.js';
 import { AuditController } from './audit.controller.js';
 import { APP_CONFIG, type AppConfig } from './config.js';
 import { SQL_POOL, type SqlPool } from './database/database.js';
@@ -11,11 +10,11 @@ import { ControlPlaneStore } from './database/store.js';
 import { DomainsController, MyDomainsController } from './domains/domains.controller.js';
 import { DomainsService } from './domains/domains.service.js';
 import { HealthController } from './health.controller.js';
-import {
-  AccountLifecycleController,
-  MailboxesController,
-  MyMailboxesController,
-} from './mailboxes/mailboxes.controller.js';
+import { homeAccounts, homeTokenVerifier } from './home.js';
+import { AccountSyncService } from './mailboxes/account-sync.service.js';
+import { MailTokenIssuerController, MyMailTokenController } from './mail-tokens/mail-tokens.controller.js';
+import { MailTokensService } from './mail-tokens/mail-tokens.service.js';
+import { MailboxesController, MyMailboxesController } from './mailboxes/mailboxes.controller.js';
 import { MailboxesService } from './mailboxes/mailboxes.service.js';
 import { MailingListsController, MyListsController } from './mailing-lists/mailing-lists.controller.js';
 import { MailingListsService } from './mailing-lists/mailing-lists.service.js';
@@ -26,6 +25,8 @@ import {
   CLOCK,
   type Clock,
   DNS_QUERY,
+  HOME_ACCOUNTS,
+  type HomeAccounts,
   STALWART,
 } from './tokens.js';
 import { TraceController } from './trace/trace.controller.js';
@@ -42,6 +43,7 @@ export interface ControlPlaneDependencies {
   dns: DnsQuery;
   clock: Clock;
   verifyAccessToken: AccessTokenVerifier;
+  home: HomeAccounts;
 }
 
 export function productionDependencies(config: AppConfig): ControlPlaneDependencies {
@@ -53,7 +55,8 @@ export function productionDependencies(config: AppConfig): ControlPlaneDependenc
     }),
     dns: serverQuery(config.DNS_RESOLVER),
     clock: () => new Date(),
-    verifyAccessToken: accessTokenVerifier(config),
+    verifyAccessToken: homeTokenVerifier(config),
+    home: homeAccounts(config),
   };
 }
 
@@ -65,7 +68,8 @@ export class AppModule {
       controllers: [
         HealthController,
         AuditController,
-        AccountLifecycleController,
+        MailTokenIssuerController,
+        MyMailTokenController,
         MyMailboxesController,
         MyListsController,
         MyDomainsController,
@@ -82,10 +86,13 @@ export class AppModule {
         { provide: DNS_QUERY, useValue: dependencies.dns },
         { provide: CLOCK, useValue: dependencies.clock },
         { provide: ACCESS_TOKEN_VERIFIER, useValue: dependencies.verifyAccessToken },
+        { provide: HOME_ACCOUNTS, useValue: dependencies.home },
         { provide: APP_FILTER, useClass: ProblemDetailsFilter },
         ControlPlaneStore,
         DomainsService,
         MailboxesService,
+        AccountSyncService,
+        MailTokensService,
         MailingListsService,
         TraceService,
         RetentionService,

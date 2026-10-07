@@ -30,6 +30,7 @@ const dependencies: ControlPlaneDependencies = {
   dns: unavailable,
   clock: () => new Date(0),
   verifyAccessToken: () => Promise.resolve(null),
+  home: inert,
 };
 const config = loadConfig({
   DATABASE_URL: 'postgres://export@127.0.0.1/export',
@@ -37,6 +38,11 @@ const config = loadConfig({
   STALWART_API_KEY: 'export',
   SERVICE_TOKENS: 'x'.repeat(32),
   WEBHOOK_SECRET: 'x'.repeat(32),
+  HOME_ISSUER: 'https://danaco-nexus.pl',
+  HOME_APP_KEY: `nxa_${'x'.repeat(43)}`,
+  MAIL_TOKEN_ISSUER: 'http://127.0.0.1/mail-tokens',
+  // The document is built without signing anything, so the key is never read.
+  MAIL_TOKEN_SIGNING_KEY: '-----BEGIN PRIVATE KEY-----',
 });
 
 const [mode, target] = process.argv.slice(2);

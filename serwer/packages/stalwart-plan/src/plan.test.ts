@@ -56,7 +56,7 @@ function baseEnvironment(): PlanEnvironmentInput {
       signatureKeyVariable: 'WEBHOOK_KEY',
     },
     oidc: {
-      issuerUrl: 'http://127.0.0.1:13001',
+      issuerUrl: 'http://127.0.0.1:13002/mail-tokens',
       audience: 'nexus-mail',
       scopes: ['mail'],
       usernameClaim: 'email',
@@ -165,19 +165,19 @@ describe('buildPlan', () => {
     expect(objects.at(-1)).toBe('Tracer');
   });
 
-  it('links oidc domains to the Nexus Accounts directory and leaves the others internal', () => {
+  it('links oidc domains to the mail-token directory and leaves the others internal', () => {
     const domains = find('Domain');
     expect(domains['@type']).toBe('upsert');
     const value = (domains as { value: Record<string, Record<string, unknown>> }).value;
     expect(value['dom-nexus-mail-test']).toMatchObject({
-      directoryId: '#dir-nexus-accounts',
+      directoryId: '#dir-nexus-mail-tokens',
       reportAddressUri: 'mailto:dmarc@nexus-mail.test',
       subAddressing: { '@type': 'Enabled' },
     });
     expect(value['dom-partner-test']).toMatchObject({ directoryId: null, reportAddressUri: null });
     expect(find('Directory')).toMatchObject({
       value: {
-        'dir-nexus-accounts': {
+        'dir-nexus-mail-tokens': {
           '@type': 'Oidc',
           requireAudience: 'nexus-mail',
           requireScopes: { mail: true },
@@ -186,7 +186,7 @@ describe('buildPlan', () => {
     });
   });
 
-  it('makes Nexus Accounts the default directory only when asked', () => {
+  it('makes the mail-token directory the default only when asked', () => {
     expect(() => find('Authentication')).toThrow('no Authentication operation');
     const input = baseEnvironment();
     if (!input.oidc) throw new Error('fixture has OIDC');
@@ -194,7 +194,7 @@ describe('buildPlan', () => {
     expect(find('Authentication', parsePlanEnvironment(input))).toEqual({
       '@type': 'update',
       object: 'Authentication',
-      value: { directoryId: '#dir-nexus-accounts' },
+      value: { directoryId: '#dir-nexus-mail-tokens' },
     });
   });
 

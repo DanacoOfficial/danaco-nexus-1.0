@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 // Stalwart switches for the end-to-end stack of the clients (aplikacja/tests/e2e/stack.sh).
 //
-//   node scripts/e2e-stalwart.mjs default-directory on|off   Nexus Accounts (OIDC) as the default directory
-//   node scripts/e2e-stalwart.mjs provision <address>        create the mailbox of a Nexus Accounts user
+//   node scripts/e2e-stalwart.mjs default-directory on|off   mail tokens (OIDC) as the default directory
+//   node scripts/e2e-stalwart.mjs provision <address>        create a mailbox on the server
 //
 // Bearer tokens are only verified against the default directory. While it is the OIDC directory the
 // administrator's Basic password stops working (API keys are checked before the directory), so every

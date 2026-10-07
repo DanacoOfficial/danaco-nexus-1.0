@@ -8,9 +8,9 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { adminClient, eventually, inboundTransport, loadStack, signAs, type Stack } from './support/stack.js';
 
 /**
- * Contract between Nexus Accounts (OIDC provider) and Stalwart's OIDC directory (ADR-0008): a throwaway
- * issuer signs ES256 access tokens and becomes the default directory — per-domain directories are a
- * Stalwart Enterprise feature — and mailboxes are provisioned before their first login.
+ * Contract between the mail-token issuer of the control plane and Stalwart's OIDC directory (ADR-0008,
+ * ADR-0031): a throwaway issuer signs ES256 access tokens and becomes the default directory — per-domain
+ * directories are a Stalwart Enterprise feature — and mailboxes are provisioned before their first login.
  */
 
 interface Issuer {
@@ -98,7 +98,7 @@ beforeAll(async () => {
   issuer = await startIssuer();
   const directory = await admin.create('x:Directory', {
     '@type': 'Oidc',
-    description: `Nexus Accounts contract test ${domain}`,
+    description: `Mail token contract test ${domain}`,
     issuerUrl: issuer.url,
     claimUsername: 'email',
     claimName: 'name',

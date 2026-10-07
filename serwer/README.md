@@ -17,9 +17,11 @@ deweloperski z bramką integracyjną oraz płaszczyzna sterowania NestJS (`apps/
 
 ## Płaszczyzna sterowania
 
-Usługa słucha na `127.0.0.1:13002`. Wywołują ją wyłącznie usługi Nexus (konta, API panelu
-administratora) tokenem usługowym `Authorization: Bearer …`; osoba, w imieniu której działa usługa,
-trafia do dziennika audytu z nagłówka `x-nexus-actor`. Błędy mają format RFC 9457
+Usługa słucha na `127.0.0.1:13002`. Trasy `/v1/*` (poza `/v1/me/*`) wywołują wyłącznie usługi Nexus Mail
+(API panelu administratora, zadania okresowe) tokenem usługowym `Authorization: Bearer …`; osoba, w imieniu
+której działa usługa, trafia do dziennika audytu z nagłówka `x-nexus-actor`. Trasy `/v1/me/*` przyjmują
+token dostępu konta Nexus Home (odbiorca `nexus-mail`, zakres `nexus.mail`, klient Nexus Mail, ADR-0031);
+właścicielem skrzynek jest `sub` konta Home. Błędy mają format RFC 9457
 (`application/problem+json`). Kontrakt: `apps/control-plane/openapi.json` (OpenAPI 3.1, generowany).
 
 | Obszar               | Punkty końcowe                                                                                                                                                                                          |
@@ -29,6 +31,9 @@ trafia do dziennika audytu z nagłówka `x-nexus-actor`. Błędy mają format RF
 | Skrzynki             | `GET /v1/mailboxes/availability`, `GET/POST /v1/mailboxes`, `GET/DELETE /v1/mailboxes/{id}`, `PUT …/quota`, `…/suspended`, `…/legal-hold`, `…/aliases`, `POST /v1/mailboxes/maintenance/end-probations` |
 | Listy dystrybucyjne  | `GET/POST /v1/domains/{domain}/lists`, `PUT …/{id}/recipients`, `DELETE …/{id}`                                                                                                                         |
 | Śledzenie wiadomości | `GET /v1/trace`, `POST /internal/webhooks/stalwart` (podpis HMAC-SHA256 w `X-Signature`)                                                                                                                |
+| Organizacje          | `GET /v1/organizations`, `PUT /v1/organizations/{id}`, `GET /v1/organizations/{id}/members` (właściciele skrzynek w domenach organizacji)                                                               |
+| Konta Nexus Home     | `POST /v1/me/mail-token` (token konta → token serwera poczty), `POST /v1/mailboxes/maintenance/sync-accounts`                                                                                           |
+| Wystawca tokenów     | `GET /mail-tokens/.well-known/openid-configuration`, `GET /mail-tokens/jwks`, `GET /mail-tokens/userinfo` (dla katalogu OIDC Stalwarta)                                                                 |
 | Audyt                | `GET /v1/audit`                                                                                                                                                                                         |
 | Stan                 | `GET /health/live`, `GET /health/ready`                                                                                                                                                                 |
 
@@ -39,6 +44,11 @@ Konfiguracja (zmienne środowiskowe, walidowane przy starcie — `apps/control-p
 | `DATABASE_URL`                                                               | PostgreSQL płaszczyzny sterowania (migracje przy starcie)                           |
 | `STALWART_URL`, `STALWART_API_KEY`                                           | API zarządzania Stalwarta i klucz API konta administracyjnego                       |
 | `SERVICE_TOKENS`                                                             | tokeny usług uprawnionych do wywołań (po przecinku, min. 32 znaki)                  |
+| `HOME_ISSUER`, `HOME_AUDIENCE`, `HOME_CLIENTS`                               | wystawca Nexus Home, odbiorca (`nexus-mail`) i klienci Nexus Mail tokenów `/v1/me`  |
+| `HOME_APP_KEY`                                                               | klucz aplikacji Nexus Mail w Home (`nxa_…`, `/api/dostep/konta/{sub}`)              |
+| `MAIL_TOKEN_ISSUER`, `MAIL_TOKEN_SIGNING_KEY`, `MAIL_TOKEN_PREVIOUS_KEY`     | wystawca (kończy się `/mail-tokens`) i klucze ES256 (PKCS#8) tokenów serwera poczty |
+| `MAIL_TOKEN_AUDIENCE`, `MAIL_TOKEN_SCOPE`, `MAIL_TOKEN_TTL_SECONDS`          | `requireAudience`/`requireScopes` katalogu OIDC Stalwarta i czas życia tokenu       |
+| `ACCOUNT_SYNC_BATCH_SIZE`, `ACCOUNT_SYNC_INTERVAL_HOURS`                     | synchronizacja kont: liczba kont na przebieg i odstęp sprawdzeń konta               |
 | `WEBHOOK_SECRET`                                                             | wspólny sekret podpisu webhooków Stalwarta (`NEXUS_WEBHOOK_KEY` po stronie serwera) |
 | `SYSTEM_DOMAINS`                                                             | domeny platformy (weryfikowane od razu), domyślnie `danaco-nexus.pl`                |
 | `MAIL_HOST`, `WEB_HOST`, `MAIL_HOST_IPV4`, `MAIL_HOST_IPV6`, `REPORT_DOMAIN` | parametry generowanych rekordów DNS                                                 |
@@ -49,6 +59,8 @@ Konfiguracja (zmienne środowiskowe, walidowane przy starcie — `apps/control-p
 
 Zadania okresowe (harmonogram w `nexus-mail-infra`): `POST /v1/domains/{name}/dkim/advance`
 (codziennie dla każdej domeny), `POST /v1/mailboxes/maintenance/end-probations` (co godzinę),
+`POST /v1/mailboxes/maintenance/sync-accounts` (co godzinę; konto, którego Nexus Home już nie zna —
+`konto_nieznane` — traci skrzynki, skrzynki pod legal hold zostają),
 `POST /v1/organizations/maintenance/apply-retention` (codziennie; usuwa wiadomości starsze niż
 retencja organizacji ustawiona przez `PUT /v1/organizations/{id}/retention`, z pominięciem skrzynek
 objętych legal hold; paczka `RETENTION_BATCH_SIZE`, domyślnie 500). Retencja woła `Email/query`

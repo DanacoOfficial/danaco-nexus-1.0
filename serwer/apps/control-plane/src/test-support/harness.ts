@@ -3,17 +3,60 @@ import type { INestApplication } from '@nestjs/common';
 import type { DnsQuery } from '@nexus-mail/dns-zone';
 import type { DnsRecord } from '@nexus-mail/dns-zone';
 import type { StalwartAdminClient } from '@nexus-mail/stalwart-client';
+import { generateKeyPairSync } from 'node:crypto';
 import { newDb } from 'pg-mem';
 import { createApp } from '../bootstrap.js';
 import { type AppConfig, loadConfig } from '../config.js';
 import { migrate, type SqlPool } from '../database/database.js';
-import type { AccessTokenCaller } from '../tokens.js';
+import type { AccessTokenCaller, HomeAccess, HomeAccounts } from '../tokens.js';
 import { FakeStalwart } from './fake-stalwart.js';
 
 export const SERVICE_TOKEN = 's'.repeat(40);
 export const WEBHOOK_SECRET = 'w'.repeat(40);
-/** A JWT-shaped token the verifier double accepts as a Nexus Accounts service token. */
-export const ACCOUNTS_JWT_DOUBLE = 'aaaa.bbbb.cccc';
+export const HOME_ISSUER = 'https://home.example.com';
+export const MAIL_TOKEN_ISSUER = 'http://control-plane.example.com/mail-tokens';
+
+const pkcs8 = () =>
+  generateKeyPairSync('ec', {
+    namedCurve: 'prime256v1',
+    privateKeyEncoding: { type: 'pkcs8', format: 'pem' },
+    publicKeyEncoding: { type: 'spki', format: 'pem' },
+  }).privateKey;
+export const MAIL_TOKEN_KEY = pkcs8();
+export const PREVIOUS_MAIL_TOKEN_KEY = pkcs8();
+
+/**
+ * Nexus Home double: every account is active unless the test marks it `locked`, `deleted` or
+ * `signedOut` (Home refuses its tokens); `failing` makes Home unreachable.
+ */
+export class FakeHome implements HomeAccounts {
+  readonly locked = new Set<string>();
+  readonly deleted = new Set<string>();
+  readonly signedOut = new Set<string>();
+  failing = false;
+  readonly asked: string[] = [];
+
+  private decision(subject: string): HomeAccess {
+    if (this.deleted.has(subject))
+      return { subject, access: false, reason: 'konto_nieznane', email: null, name: null };
+    if (this.locked.has(subject))
+      return { subject, access: false, reason: 'konto_nieaktywne', email: null, name: null };
+    return { subject, access: true, reason: null, email: `${subject}@home.example`, name: `Name ${subject}` };
+  }
+
+  byToken(token: string): Promise<HomeAccess | null> {
+    const subject = token.split('.')[1] ?? '';
+    if (this.failing) return Promise.reject(new Error('home down'));
+    if (this.signedOut.has(subject) || this.deleted.has(subject)) return Promise.resolve(null);
+    return Promise.resolve(this.decision(subject));
+  }
+
+  bySubject(subject: string): Promise<HomeAccess> {
+    this.asked.push(subject);
+    if (this.failing) return Promise.reject(new Error('home down'));
+    return Promise.resolve(this.decision(subject));
+  }
+}
 
 /** DNS double: tests publish records into `zone` to simulate a customer editing their DNS. */
 export class FakeDns {
@@ -38,6 +81,7 @@ export interface Harness {
   pool: SqlPool;
   stalwart: FakeStalwart;
   dns: FakeDns;
+  home: FakeHome;
   config: AppConfig;
   now: { value: Date };
   auth: { authorization: string };
@@ -56,30 +100,23 @@ export function testConfig(overrides: Record<string, string> = {}): AppConfig {
     MAIL_HOST: 'mail.example.com',
     WEB_HOST: 'mail.example.com',
     MAIL_HOST_IPV4: '192.0.2.10',
+    HOME_ISSUER,
+    HOME_APP_KEY: `nxa_${'k'.repeat(43)}`,
+    MAIL_TOKEN_ISSUER,
+    MAIL_TOKEN_SIGNING_KEY: MAIL_TOKEN_KEY,
     ...overrides,
   });
 }
 
-/** A person's access token double: `user.<subject>.<scope>` (JWT-shaped, verified by this table only). */
-export function userToken(
-  subject: string,
-  scope = 'mailboxes',
-  account: 'user' | 'young' | 'unknown' = 'user',
-): string {
-  return `${account}.${subject}.${scope}`;
+/** A person's Nexus Home token double: `user.<subject>.<scope>` (JWT-shaped, verified by this table only). */
+export function userToken(subject: string, scope = 'nexus.mail'): string {
+  return `user.${subject}.${scope.replaceAll('.', '_')}`;
 }
 
 function accessTokenDouble(token: string): AccessTokenCaller | null {
-  if (token === ACCOUNTS_JWT_DOUBLE)
-    return { subject: null, clientId: 'nexus-accounts', scopes: ['mail:admin'] };
   const [kind, subject, scope] = token.split('.');
-  if (!subject || !scope) return null;
-  const caller = { subject, clientId: 'nexus-account-center', scopes: [scope] };
-  // `user` accounts are a year old, `young` ones a day, `unknown` tokens carry no creation time.
-  if (kind === 'user') return { ...caller, accountCreatedAt: new Date('2025-09-15T10:00:00Z') };
-  if (kind === 'young') return { ...caller, accountCreatedAt: new Date('2026-09-14T10:00:00Z') };
-  if (kind === 'unknown') return caller;
-  return null;
+  if (kind !== 'user' || !subject || !scope) return null;
+  return { subject, clientId: 'nexus-mail-account-center', scopes: [scope.replaceAll('_', '.')] };
 }
 
 export function memoryPool(): SqlPool {
@@ -94,6 +131,7 @@ export async function createHarness(overrides: Record<string, string> = {}): Pro
   await migrate(pool);
   const stalwart = new FakeStalwart();
   const dns = new FakeDns();
+  const home = new FakeHome();
   const now = { value: new Date('2026-09-15T10:00:00Z') };
   const app = await createApp(
     config,
@@ -103,9 +141,10 @@ export async function createHarness(overrides: Record<string, string> = {}): Pro
       dns: dns.query,
       clock: () => now.value,
       verifyAccessToken: (token) => Promise.resolve(accessTokenDouble(token)),
+      home,
     },
     false,
   );
   await app.init();
-  return { app, pool, stalwart, dns, config, now, auth: { authorization: `Bearer ${SERVICE_TOKEN}` } };
+  return { app, pool, stalwart, dns, home, config, now, auth: { authorization: `Bearer ${SERVICE_TOKEN}` } };
 }
