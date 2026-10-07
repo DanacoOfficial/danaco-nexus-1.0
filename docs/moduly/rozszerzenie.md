@@ -57,7 +57,7 @@ strona WWW (np. admin.booking.com)
        ├─ <danaco-nexus> z zamkniętym Shadow DOM: przycisk, panel, podświetlenie
        │    └─ iframe chrome-extension://…/panel.html#k=<jednorazowy klucz>
        │         ├─ pasek akcji, lista opinii, formularz połączenia
-       │         └─ iframe https://danaco-nexus.pl/?widok=panel   ← umowa postMessage „nexus:*”
+       │         └─ iframe https://app.danaco-nexus.pl/?widok=panel ← umowa postMessage „nexus:*”
        ├─ ekstraktor treści, rozpoznawanie opinii, śledzenie aktywnego pola, wstawianie
        └─ MessagePort ↔ panel (prywatny kanał, klucz z adresu ramki)
 tło tlo.js (service worker): ikona, skróty, menu kontekstowe, zrzut karty (captureVisibleTab)
@@ -179,7 +179,7 @@ Nexusa na SQLite pod `127.0.0.1:18913`):
 extension/e2e/uruchom.sh /danaco-projects/danaco-nexus-1.0/nexus/kod/.tmp/rozszerzenie 18913
 ```
 
-Strony `admin.booking.com` i `danaco-nexus.pl` są podstawiane przez `context.route` (bez sieci):
+Strony `admin.booking.com` i `app.danaco-nexus.pl` są podstawiane przez `context.route` (bez sieci):
 strona testowa z opiniami (`e2e/strona-opinie.html`) i atrapa trybu panelu (`e2e/atrapa-panelu.html`).
 Test sprawdza wstrzyknięcie panelu, `nexus:auth`, kontekst strony i opinii, polecenia, wstawianie
 (textarea, contenteditable, zastąpienie treści), zrzut karty, akcję z menu kontekstowego, izolację

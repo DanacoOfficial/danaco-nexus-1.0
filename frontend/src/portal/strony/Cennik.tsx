@@ -13,6 +13,7 @@ import {
   oszczednoscRoczna,
   platnosciApi,
   wyliczenieKwot,
+  znanyLimitMb,
   type CennikPubliczny,
   type PlanInfo,
 } from "../../platnosci/api";
@@ -94,6 +95,7 @@ function Cena({ plan, waluta }: { plan: PlanInfo; waluta: string }) {
 
 /** „Plik do 2 GB, w granicach miejsca na pliki w planie (w okresie próbnym 100 MB).” — jak mówi człowiek, nie „2048 MB”. */
 export function limitPliku(plan: PlanInfo): string {
+  if (!znanyLimitMb(plan.limity.plik_mb)) return "";
   const probny =
     plan.okres_probny_dni > 0 ? ` (w okresie próbnym ${opisPrzestrzeni(plan.probny.przestrzen_mb)})` : "";
   return `Plik do ${opisPrzestrzeni(plan.limity.plik_mb)}, w granicach miejsca na pliki w planie${probny}.`;

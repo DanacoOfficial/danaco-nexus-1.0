@@ -10,7 +10,7 @@ import { useId, useState, type CSSProperties, type PointerEvent } from "react";
 
 import { CheckIcon, ChevronIcon, SparkIcon } from "../components/icons";
 import { ArrowRightIcon } from "../shell/icons";
-import { kwota, opisPrzestrzeni, opisZakresuPracy, type CennikPubliczny, type PlanInfo } from "../platnosci/api";
+import { kwota, opisPrzestrzeni, opisZakresuPracy, znanyLimitMb, type CennikPubliczny, type PlanInfo } from "../platnosci/api";
 import { kaskada } from "../ruch";
 import { useCennikPubliczny } from "./ceny";
 import { obietnicaPrzelicznika, PLAN_JEDNOSTKI, planWedlugKodu, wierszePrzelicznika } from "./przelicznik";
@@ -251,7 +251,8 @@ export function KartaPlanu({
               ))}
             </ul>
             <p className="mt-3 text-xs text-subtle">
-              {opisZakresuPracy(zywy, jednostka)} · plik do {opisPrzestrzeni(zywy.limity.plik_mb)}
+              {opisZakresuPracy(zywy, jednostka)}
+              {znanyLimitMb(zywy.limity.plik_mb) && ` · plik do ${opisPrzestrzeni(zywy.limity.plik_mb)}`}
             </p>
           </details>
         )}

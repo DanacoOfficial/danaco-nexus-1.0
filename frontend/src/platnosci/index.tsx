@@ -8,7 +8,7 @@ import { ModuleHeader } from "../modules/_tworczy/ui";
 import type { NexusModule } from "../modules/registry";
 import { Kredyty } from "./Kredyty";
 import { OdsylaczPaneluKonta } from "./OdsylaczPaneluKonta";
-import { OPISY_STATUSU, opisPrzestrzeni, opisPublikacjiStron, platnosciApi, zadaniaNaraz, type SubskrypcjaInfo } from "./api";
+import { OPISY_STATUSU, opisPrzestrzeni, opisPublikacjiStron, platnosciApi, zadaniaNaraz, znanyLimitMb, type SubskrypcjaInfo } from "./api";
 
 const RAMKA = "mx-auto max-w-page space-y-5 px-4 py-6 md:px-6";
 
@@ -45,7 +45,8 @@ export function PlatnosciIcon({ size = 24, ...reszta }: SVGProps<SVGSVGElement> 
 
 /** Limity planu, które Nexus stosuje, jako krótkie wiersze; pozycje bez wartości pomija. */
 export function wierszeLimitow(limity: SubskrypcjaInfo["limity"]): string[] {
-  const wiersze = [`Zadania: ${zadaniaNaraz(limity.zadania_rownolegle)}`, `Plik do ${opisPrzestrzeni(limity.plik_mb)}`];
+  const wiersze = [`Zadania: ${zadaniaNaraz(limity.zadania_rownolegle)}`];
+  if (znanyLimitMb(limity.plik_mb)) wiersze.push(`Plik do ${opisPrzestrzeni(limity.plik_mb)}`);
   if (typeof limity.przestrzen_mb === "number" && limity.przestrzen_mb > 0) {
     wiersze.push(`Miejsce na pliki: ${opisPrzestrzeni(limity.przestrzen_mb)}`);
   }
