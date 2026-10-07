@@ -14,3 +14,10 @@ Katalogów aplikacji nie edytuje się w tym repozytorium; zmiany robi się w rep
 | `testy-e2e/` | testy end-to-end całego Nexus 1.0 |
 | `dokumentacja/` | dokumentacja całego Nexus 1.0 |
 | `wydania/` | skrypty wydań aplikacji |
+
+## Pliki w katalogu głównym
+
+| Plik | Rola |
+|---|---|
+| `README.md` | opis repozytorium głównego |
+| `ruff.toml` | wspólna konfiguracja lintera Pythona (ruff) dla skryptów repozytorium |
