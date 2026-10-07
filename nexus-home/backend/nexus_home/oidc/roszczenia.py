@@ -7,7 +7,8 @@ próbne korzystanie jest wyłącznie w przeglądarce na stronie Nexusa.
 Plan członka grupy (subskrypcja grupy) dochodzi razem z modułem grup i płatności.
 
 Dostęp do aplikacji: Nexus (aplikacja i witryna) przyjmuje każde aktywne konto, bo okres próbny
-działa w przeglądarce, a plan wyznacza tam limity; Nexus One i Nexus Mail wymagają opłaconego planu.
+działa w przeglądarce, a plan wyznacza tam limity; Nexus One i Nexus Mail są dla każdego aktywnego konta
+(decyzja właściciela 07.10.2026; plany ustalane później).
 """
 
 from __future__ import annotations
@@ -27,7 +28,6 @@ PLANY_UPRAWNIAJACE = frozenset({"osobisty", "pro", "zespol", "bez_limitu"})
 # Zaległa płatność to okres łaski Stripe — plan nadal działa, jak w limitach (STATUSY_UPRAWNIAJACE).
 STATUSY_OPLACONE = frozenset({STATUS_AKTYWNA, STATUS_ZALEGLA})
 PLAN_GOSCIA = "probny"
-APLIKACJE_Z_OPLACONYM_PLANEM = frozenset({"nexus-one", "nexus-mail"})
 
 
 @dataclass(frozen=True)
@@ -49,15 +49,9 @@ def _oplacona(rekord: Subskrypcja | None) -> bool:
     )
 
 
-def aplikacje_z_dostepem(konto_aktywne: bool, usluga: UslugaNexus) -> list[str]:
-    """Aplikacje, do których konto ma dostęp: aktywne konto z planem albo bez, gdy aplikacja go nie wymaga."""
-    if not konto_aktywne:
-        return []
-    return [
-        aplikacja
-        for aplikacja in APLIKACJE
-        if usluga.aktywna or aplikacja not in APLIKACJE_Z_OPLACONYM_PLANEM
-    ]
+def aplikacje_z_dostepem(konto_aktywne: bool) -> list[str]:
+    """Aplikacje, do których konto ma dostęp: każde aktywne konto ma wszystkie, niezależnie od planu."""
+    return list(APLIKACJE) if konto_aktywne else []
 
 
 async def plan_i_aktywnosc(database: Database, owner: uuid.UUID) -> UslugaNexus:
@@ -82,7 +76,7 @@ async def roszczenia_konta(database: Database, owner: uuid.UUID, zakresy: set[st
         "sub": str(owner),
         "nexus_plan": usluga.plan,
         "nexus_active": usluga.aktywna,
-        "nexus_apps": aplikacje_z_dostepem(bool(konto and konto.active), usluga),
+        "nexus_apps": aplikacje_z_dostepem(bool(konto and konto.active)),
     }
     email = konto.email if konto else ""
     potwierdzony = bool(konto and konto.email_confirmed_at and konto.plan != PLAN_GOSCIA)

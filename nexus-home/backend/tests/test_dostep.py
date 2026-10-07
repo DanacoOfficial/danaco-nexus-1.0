@@ -74,8 +74,8 @@ def _pytaj_kluczem(klient: TestClient, konto: uuid.UUID | str, klucz: str = KLUC
     [
         ("pro", "aktywna", WSZYSTKIE),
         ("osobisty", "zalegla", WSZYSTKIE),
-        ("pro", "anulowana", ["nexus"]),
-        (None, "brak", ["nexus"]),
+        ("pro", "anulowana", WSZYSTKIE),
+        (None, "brak", WSZYSTKIE),
     ],
 )
 def test_dostep_tokenem_wedlug_planu(klient_dostepu, plan, status, dostepne) -> None:
@@ -89,7 +89,7 @@ def test_dostep_tokenem_wedlug_planu(klient_dostepu, plan, status, dostepne) -> 
         dane = odpowiedz.json()
         assert odpowiedz.headers["cache-control"] == "no-store"
         assert dane["dostep"] is (aplikacja in dostepne)
-        assert dane["powod"] == (None if aplikacja in dostepne else "brak_planu")
+        assert dane["powod"] is None
         assert dane["aplikacje"] == dostepne and dane["aplikacja"] == aplikacja
         assert (dane["email"], dane["email_verified"], dane["name"]) == (email, True, "Klient")
         assert dane["konto_aktywne"] is True and dane["grupa"] is None
@@ -136,8 +136,9 @@ def test_dostep_kluczem_aplikacji(klient_dostepu) -> None:
     assert _pytaj_kluczem(klient, konto, KLUCZ_MAIL).json()["aplikacja"] == "nexus-mail"
 
     bez_planu = _zmien_konto(ustawienia, _konto(ustawienia, None))
-    odmowa = _pytaj_kluczem(klient, bez_planu, KLUCZ_MAIL).json()
-    assert (odmowa["dostep"], odmowa["powod"], odmowa["aplikacje"]) == (False, "brak_planu", ["nexus"])
+    # Każde aktywne konto ma dostęp do wszystkich aplikacji, także bez planu.
+    bez = _pytaj_kluczem(klient, bez_planu, KLUCZ_MAIL).json()
+    assert (bez["dostep"], bez["powod"], bez["aplikacje"]) == (True, None, WSZYSTKIE)
 
 
 def test_dostep_kluczem_dla_konta_zablokowanego_i_usunietego_bez_danych_osobowych(klient_dostepu) -> None:
@@ -195,7 +196,7 @@ def test_polecenie_klucz_aplikacji(capsys: pytest.CaptureFixture[str], tmp_path)
 def test_roszczenie_aplikacji_w_userinfo_i_odkrywaniu(klient_dostepu) -> None:
     klient, ustawienia = klient_dostepu
     assert "nexus_apps" in klient.get("/.well-known/openid-configuration").json()["claims_supported"]
-    for plan, oczekiwane in (("pro", WSZYSTKIE), (None, ["nexus"])):
+    for plan, oczekiwane in (("pro", WSZYSTKIE), (None, WSZYSTKIE)):
         _zaloguj(klient, _konto(ustawienia, plan))
         wydane = _tokeny(klient)
         info = klient.get("/oauth/userinfo", headers={"Authorization": f"Bearer {wydane['access_token']}"})
