@@ -35,15 +35,6 @@ def _number(name: str, default: int, minimum: int, maximum: int) -> int:
     return max(minimum, min(maximum, int(raw)))
 
 
-def _flag(name: str, default: bool) -> bool:
-    raw = _text(name).lower()
-    if raw in {"1", "tak", "true", "wlaczona", "włączona"}:
-        return True
-    if raw in {"0", "nie", "false", "wylaczona", "wyłączona"}:
-        return False
-    return default
-
-
 @dataclass(frozen=True)
 class PortalSettings:
     """Ustawienia portalu odczytane ze środowiska."""

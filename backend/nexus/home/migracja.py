@@ -38,6 +38,7 @@ TABELE = (
     "grupy_zaproszenia",
     "grupy_czlonkowie",
     "grupy",
+    "logowania_urzadzenia",
     "lejek_konta_testowe",
     "lejek_parametry_marzy",
 )

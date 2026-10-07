@@ -486,8 +486,6 @@ return 0
 # Konto próbne: pełna aplikacja bez rejestracji. Zakłada je Nexus Home na prośbę Nexusa (klucz
 # aplikacji): adres techniczny, losowe hasło, którego nikt nie zna — wejście daje wyłącznie
 # ciasteczko sesji wydane przy zakładaniu konta.
-GOSC_DOMENA = "goscie.danaco-nexus.local"
-GOSC_PLAN = "probny"
 GOSC_NAZWA = "Konto próbne"
 GOSC_DNI = 2
 

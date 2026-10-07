@@ -91,21 +91,13 @@ async def test_dzienniki_bez_adresow(
         rekord.eksport_zlecony_at = rekord.utworzona_at
     assert await wykonaj_zlecone_eksporty(settings, database) == 0
 
-    # Poczta portalu: wiadomość nie daje się złożyć (komunikat powtarza zmienną z adresem)…
+    # Poczta portalu: serwer SMTP odrzuca odbiorcę przy wysyłce od razu i z kolejki.
     portal = portal_settings(settings)
-    with monkeypatch.context() as zmiana:
-
-        def zbuduj_zawodzi(kod: str, _portal: Any, **zmienne: Any) -> Wiadomosc:
-            raise ValueError(f"Szablon {kod}: zła zmienna email={zmienne['email']}")
-
-        zmiana.setattr(korespondencja, "zbuduj", zbuduj_zawodzi)
-        await poczta_portalu.wyslij_teraz(settings, portal, KLIENT, "reset-hasla")
-    # …serwer SMTP odrzuca odbiorcę przy wysyłce od razu i z kolejki.
     monkeypatch.setattr(poczta_portalu, "nadawca", lambda *_: NadawcaOdrzuca())
-    wiadomosc = korespondencja.zbuduj("reset-hasla", portal, **_przyklady("reset-hasla"))
+    wiadomosc = korespondencja.zbuduj("kontakt-potwierdzenie", portal, **_przyklady("kontakt-potwierdzenie"))
     poczta_portalu.wyslij(settings, portal, KLIENT, wiadomosc)
-    zmienne = {**_przyklady("zaproszenie-do-grupy"), "email": KLIENT}
-    assert await kolejka_poczty.dodaj(database, "zaproszenie-do-grupy", KLIENT, zmienne, "z35", owner)
+    zmienne = {**_przyklady("kontakt-potwierdzenie"), "email": KLIENT}
+    assert await kolejka_poczty.dodaj(database, "kontakt-potwierdzenie", KLIENT, zmienne, "z35", owner)
     assert await kolejka_poczty.wyslij_oczekujace(settings, database) == {"ponowienie": 1}
 
     tekst = caplog.text
@@ -120,11 +112,9 @@ async def test_dzienniki_bez_adresow(
         f"Zlecony eksport skrzynki {ola.id} (o***@nexus.mail.pl) nie powiódł się: "
         "Skrzynka o***@nexus.mail.pl nie ma wpisu w module Poczta."
     ) in tekst
-    assert "Wiadomość reset-hasla do k***@example.com nie daje się złożyć." in tekst
-    assert "zła zmienna email=k***@example.com" in tekst
     assert "Wysyłka poczty portalu nie powiodła się (Serwer odrzucił odbiorców: k***@example.com)" in tekst
     assert "Poczta portalu (tylko dziennik, bez treści) do k***@example.com" in tekst
-    assert f"Wiadomość zaproszenie-do-grupy do konto {owner} (k***@example.com) nie wyszła (próba" in tekst
+    assert f"Wiadomość kontakt-potwierdzenie do konto {owner} (k***@example.com) nie wyszła (próba" in tekst
 
 
 def test_maskowanie_adresow() -> None:

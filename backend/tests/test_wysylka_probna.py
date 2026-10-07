@@ -30,7 +30,7 @@ def proba():
 def test_wszystkie_wiadomosci_przechodza_kontrole_z_danymi_firmy(proba) -> None:
     portal = proba.ustawienia(ADRES, REJESTR)
     wyniki = {kod: proba.sprawdz(proba.zbuduj(kod, portal), portal) for kod in korespondencja.kody()}
-    assert len(wyniki) == 27
+    assert sorted(wyniki) == ["kontakt-potwierdzenie", "kontakt-zespol", "strony-wycofanie"]
     assert {kod: usterki for kod, usterki in wyniki.items() if usterki} == {}
 
 
@@ -63,7 +63,7 @@ def test_bez_trybu_portalu_wysyla_tylko_na_petle_zwrotna(proba) -> None:
         proba.main(["--do", "proba@example.com", "--host", "smtp.example.com"])
 
 
-def test_wysylka_do_mailpit_sklada_27_wiadomosci(proba, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_wysylka_do_mailpit_sklada_3_wiadomosci(proba, monkeypatch: pytest.MonkeyPatch) -> None:
     wyslane: list[EmailMessage] = []
 
     class SerwerTestowy:
@@ -81,7 +81,7 @@ def test_wysylka_do_mailpit_sklada_27_wiadomosci(proba, monkeypatch: pytest.Monk
 
     monkeypatch.setattr(proba.smtplib, "SMTP", SerwerTestowy)
     assert proba.main(["--do", "proba@example.com"]) == 0
-    assert len(wyslane) == 27
+    assert len(wyslane) == 3
     assert all(str(w["Subject"]).startswith("[Próba] ") for w in wyslane)
     assert {str(w["To"]) for w in wyslane} == {"proba@example.com"}
     assert all(w.get_content_type() == "multipart/alternative" for w in wyslane)

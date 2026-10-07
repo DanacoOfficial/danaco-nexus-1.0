@@ -43,8 +43,6 @@ from nexus.models.konta_home import KontoHome, LogowanieHome
 from nexus.models.korespondencja import (
     PRZECHOWYWANIE_KOLEJKI,
     STANY_KONCOWE,
-    ZNANE_URZADZENIE,
-    UrzadzenieLogowania,
     WiadomoscWKolejce,
 )
 from nexus.models.pliki import KatalogPlikow
@@ -163,7 +161,6 @@ async def usun_dane_konta(
         await session.execute(delete(PushSubscription).where(PushSubscription.owner_id == owner))
         await session.execute(delete(PendingAction).where(PendingAction.owner_id == owner))
         await session.execute(delete(WiadomoscWKolejce).where(WiadomoscWKolejce.konto == owner))
-        await session.execute(delete(UrzadzenieLogowania).where(UrzadzenieLogowania.owner_id == owner))
         await session.execute(delete(KontoHome).where(KontoHome.sub == owner))
         await oidc_chmura.oznacz_konto(session, owner)
         wynik.update(rozmowy=len(rozmowy), pliki=len(pliki_na_dysku), kolekcje=len(kolekcje))
@@ -316,12 +313,11 @@ HISTORIA_DZIALAN_DNI = 30
 
 
 async def sprzataj_przeterminowane(database: Database) -> dict[str, int]:
-    """Kasuje wygasłe sesje aplikacji, starą historię działań oczekujących i poczty.
+    """Kasuje wygasłe sesje aplikacji i logowania w toku, starą historię działań oczekujących i poczty.
 
     Polityka prywatności podaje dla sesji „do wygaśnięcia”, a dla działań do zatwierdzenia
     — czas do decyzji i 30 dni historii. Bez tego wpisy (w tym treść szkiców maili) zostawały
-    w bazie na zawsze. Obsłużone wiadomości kolejki poczty (bez treści) znikają po ponad roku,
-    znane urządzenia logowania — po 90 dniach nieużywania.
+    w bazie na zawsze. Obsłużone wiadomości kolejki poczty (bez treści) znikają po ponad roku.
     """
     teraz = utcnow()
     async with database.session() as session:
@@ -338,15 +334,11 @@ async def sprzataj_przeterminowane(database: Database) -> dict[str, int]:
                 WiadomoscWKolejce.utworzona_at < teraz - PRZECHOWYWANIE_KOLEJKI,
             )
         )
-        urzadzenia = await session.execute(
-            delete(UrzadzenieLogowania).where(UrzadzenieLogowania.ostatnie_at < teraz - ZNANE_URZADZENIE)
-        )
         logowania = await session.execute(delete(LogowanieHome).where(LogowanieHome.wygasa_at < teraz))
     return {
         "sesje": sesje.rowcount or 0,
         "dzialania": dzialania.rowcount or 0,
         "poczta": poczta.rowcount or 0,
-        "urzadzenia": urzadzenia.rowcount or 0,
         "logowania": logowania.rowcount or 0,
     }
 

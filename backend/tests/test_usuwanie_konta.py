@@ -201,7 +201,6 @@ def test_sprzatanie_kasuje_wygasle_sesje_i_stara_historie_dzialan(ustawienia: Se
             "sesje": 1,
             "dzialania": 1,
             "poczta": 0,
-            "urzadzenia": 0,
             "oidc": 0,
         }
         assert await _liczba(database, UserSession) == 1

@@ -42,6 +42,16 @@ LIMITY_BEZ_PLANU = {
     "synchronizacja": 0,
 }
 PRZYDZIAL_PROBNY = 300
+#: Katalog planów Home (``nexus_home/platnosci/plany.py``): limity opłaconego planu i nazwa.
+PLANY = {
+    "osobisty": ("Osobisty", {**LIMITY_BEZ_PLANU, "przestrzen_mb": 1024, "skrzynki": 1}),
+    "pro": ("Pro", {**LIMITY_PRO, "zadania_rownolegle": 8, "automatyzacje": 20, "skrzynki": 10}),
+    "zespol": (
+        "Grupa",
+        {**LIMITY_PRO, "zadania_rownolegle": 8, "automatyzacje": 100, "konta": 5, "skrzynki": 10},
+    ),
+}
+STATUSY_UPRAWNIAJACE = frozenset({"probna", "aktywna", "zalegla"})
 
 
 @dataclass
@@ -103,6 +113,22 @@ class AtrapaHome:
                 **pola,
             },
         )
+
+    def plan(self, sub: uuid.UUID | None, plan: str, status: str, **pola: Any) -> KontoAtrapy:
+        """Konto z subskrypcją jak w Home: bez uprawniającego statusu (albo w okresie próbnym planu
+        Osobisty) — zakres okresu próbnego, inaczej limity planu z katalogu."""
+        if (
+            status not in STATUSY_UPRAWNIAJACE
+            or plan not in PLANY
+            or (status == "probna" and plan == "osobisty")
+        ):
+            return self.bez_planu(sub, status=status, **pola)
+        nazwa, limity = PLANY[plan]
+        return self.konto(
+            sub,
+            **{"plan": plan, "nazwa_planu": nazwa, "status": status, "probny": False, "nexus_active": True,
+               "limity": dict(limity), **pola},
+        )  # fmt: skip
 
     def _wpis(self, sub: uuid.UUID) -> KontoAtrapy:
         return self.konta.get(sub) or self.konto(sub)

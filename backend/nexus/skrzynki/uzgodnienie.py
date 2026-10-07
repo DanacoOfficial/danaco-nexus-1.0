@@ -1,7 +1,8 @@
 """Uzgodnienie skrzynek ze stanem subskrypcji i z serwerem poczty — gwarancja cyklu życia.
 
-Plan konta zmienia się w Nexus Home, a Nexus nie dostaje o tym zdarzeń; ten bieg nadrabia zmiany. Raz na dobę (``NEXUS_SKRZYNKI_UZGODNIENIE_CO_GODZIN``) proces roboczy przechodzi przez
-wszystkie skrzynki i dla każdej:
+Plan konta zmienia się w Nexus Home, a Nexus nie dostaje o tym zdarzeń; ten bieg nadrabia zmiany.
+Raz na dobę (``NEXUS_SKRZYNKI_UZGODNIENIE_CO_GODZIN``) proces roboczy przechodzi przez wszystkie
+skrzynki i dla każdej:
 
 - skrzynkę „zakladana” (odpowiedź serwera nie dotarła) dokańcza albo cofa;
 - skrzynkę „usuwana” dokańcza (konto na serwerze, wpis w Poczcie, hasła aplikacji);

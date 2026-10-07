@@ -79,7 +79,7 @@ async def test_wygasla_subskrypcja_wstrzymuje_a_odnowiona_wznawia(
     # Poczta przychodząca odrzucana, ale właściciel loguje się i czyta (eksport, odczyt).
     assert atrapa.dostarcz("jan@nexus.mail.pl") == 550
     assert atrapa.sprawdz_logowanie(wpis.login, wpis.password)
-    (opis,) = (await uslugi.stan_konta(ustawienia, database, owner))["skrzynki"]
+    (opis,) = (await uslugi.stan_konta(settings, ustawienia, database, owner))["skrzynki"]
     assert opis["usuniecie_at"] == (teraz + timedelta(days=30)).isoformat()
     # Drugi bieg niczego nie zmienia (idempotencja).
     assert "wstrzymane" not in await uzgodnij(
