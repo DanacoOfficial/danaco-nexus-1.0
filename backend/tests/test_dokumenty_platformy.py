@@ -57,3 +57,13 @@ def test_formularz_zakladania_konta_linkuje_do_dokumentow() -> None:
     formularz = (STRONA / "zaloz-konto.html").read_text(encoding="utf-8")
     assert 'href="regulamin"' in formularz
     assert 'href="prywatnosc"' in formularz
+
+
+@pytest.mark.parametrize("nazwa", ("regulamin", "prywatnosc"))
+def test_nazwy_planow_zgodne_z_katalogiem(nazwa: str) -> None:
+    from nexus_home.platnosci.plany import KATALOG
+
+    tresc = (STRONA / f"{nazwa}.html").read_text(encoding="utf-8")
+    for plan in KATALOG:
+        assert plan.nazwa in tresc, (nazwa, plan.nazwa)
+    assert "grup" not in tresc.lower(), nazwa
