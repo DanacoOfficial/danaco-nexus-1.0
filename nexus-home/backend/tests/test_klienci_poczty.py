@@ -205,6 +205,8 @@ def test_klienci_poczty_w_wykazie() -> None:
         "http://127.0.0.1:13100/auth/callback",
         "http://localhost:13100/auth/callback",
         "pl.danaco.nexusmail:/auth",
+        "pl.danaco-core.nexus-mail://callback",
+        "http://poczta.localhost:13100/auth/callback",
     ],
 )
 def test_konfiguracja_przyjmuje_adres(tmp_path, adres: str) -> None:
@@ -223,7 +225,8 @@ def test_konfiguracja_przyjmuje_adres(tmp_path, adres: str) -> None:
         {WEB: {"powrot": ["https:///auth/callback"]}},
         {WEB: {"powrot": [" https://poczta.danaco-nexus.pl/"]}},
         {WEB: {"powrot": ["nexusmail:/auth"]}},
-        {WEB: {"powrot": ["pl.danaco.nexusmail://host/auth"]}},
+        {WEB: {"powrot": ["pl.danaco.nexusmail:"]}},
+        {WEB: {"powrot": ["http://localhost.example.com/auth/callback"]}},
         {WEB: {"powrot": ["https://[zly/"]}},
         {WEB: {"powrot": ["https://poczta.danaco-nexus.pl/"], "wylogowanie": ["javascript:alert(1)"]}},
     ],

@@ -16,8 +16,8 @@ from nexus_home.oidc.klienci import APLIKACJE, KLIENCI, AdresyKlienta
 
 
 def _adres_klienta(adres: str) -> bool:
-    """Adres powrotu klienta publicznego: HTTPS, HTTP tylko na pętli zwrotnej albo schemat własny aplikacji
-    w odwróconej domenie (RFC 8252 §7.1); bez fragmentu."""
+    """Adres powrotu klienta publicznego: HTTPS, HTTP tylko na pętli zwrotnej (także nazwy ``*.localhost``,
+    RFC 6761) albo schemat własny aplikacji w odwróconej domenie (RFC 8252 §7); bez fragmentu."""
     try:
         czesci = urlsplit(adres)
     except ValueError:
@@ -27,8 +27,9 @@ def _adres_klienta(adres: str) -> bool:
     if czesci.scheme == "https":
         return bool(czesci.hostname)
     if czesci.scheme == "http":
-        return czesci.hostname in ("127.0.0.1", "localhost", "::1")
-    return "." in czesci.scheme and not czesci.netloc and czesci.path.startswith("/")
+        host = czesci.hostname or ""
+        return host in ("127.0.0.1", "localhost", "::1") or host.endswith(".localhost")
+    return "." in czesci.scheme and bool(czesci.netloc or czesci.path)
 
 
 def _w_konfiguracji(nazwa: str) -> Callable[[dict[str, Any]], Path]:
