@@ -11,6 +11,7 @@ wywołanie — test nie może zrestartować żadnej prawdziwej usługi.
 from __future__ import annotations
 
 import hashlib
+import importlib.util
 import json
 import os
 import re
@@ -779,11 +780,9 @@ def test_klienci_wersja_z_commita_manifest_i_podpis_warunkowy(repo: Path, tmp_pa
 def test_katalog_narzedzi_odtwarza_sie_z_kodu_a_liczbe_programow_z_rejestru(tmp_path: Path) -> None:
     """Z45: katalog narzędzi wynika z kodu, a liczba programów — z rejestru serwera, w dół do setek.
 
-    Poza wierszem `LICZBA_PROGRAMOW` plik musi być taki jak zatwierdzony w repozytorium; bez katalogu
-    serwera zostaje liczba zapisana w pliku.
+    Poza wierszem `LICZBA_PROGRAMOW` plik musi być taki jak zatwierdzony w repozytorium, a liczba
+    to liczba programów rejestru zaokrąglona w dół do pełnych setek.
     """
-    from nexus.programy_serwera import liczba_programow
-
     projekt = tmp_path / "projekt"
     skrypt = projekt / "frontend" / "scripts" / "narzedzia.py"
     skrypt.parent.mkdir(parents=True)
@@ -798,18 +797,73 @@ def test_katalog_narzedzi_odtwarza_sie_z_kodu_a_liczbe_programow_z_rejestru(tmp_
     assert wynik.returncode == 0, wynik.stderr
     wygenerowany = cel.read_text(encoding="utf-8")
 
-    na_serwerze = liczba_programow()
-    oczekiwana = na_serwerze // 100 * 100 if na_serwerze else 777
-    assert f"export const LICZBA_PROGRAMOW = {oczekiwana};" in wygenerowany
+    wpisy = sum(
+        len(json.loads(plik.read_text(encoding="utf-8"))["narzedzia"])
+        for plik in Path("/danaco/programy/katalog/rejestr").glob("*.json")
+    )
+    assert wpisy > 0, "brak rejestru programów serwera"
+    assert f"export const LICZBA_PROGRAMOW = {wpisy // 100 * 100};" in wygenerowany
+    dzialy = {
+        json.loads(plik.read_text(encoding="utf-8"))["dzial"]
+        for plik in Path("/danaco/programy/katalog/rejestr").glob("*.json")
+    }
+    assert f"export const LICZBA_DZIEDZIN_PROGRAMOW = {len(dzialy)};" in wygenerowany
     zatwierdzony = (KORZEN / "frontend" / "src" / "dane" / "narzedzia.ts").read_text(encoding="utf-8")
 
     def bez_liczby(tekst: str) -> str:
-        return re.sub(r"LICZBA_PROGRAMOW = \d+;", "LICZBA_PROGRAMOW = N;", tekst)
+        return re.sub(r"(LICZBA_PROGRAMOW|LICZBA_DZIEDZIN_PROGRAMOW) = \d+;", r"\1 = N;", tekst)
 
     assert bez_liczby(wygenerowany) == bez_liczby(zatwierdzony), (
         "katalog narzędzi w repozytorium nie odpowiada rejestrowi w kodzie — "
         "cd frontend && npm run narzedzia, potem zatwierdź frontend/src/dane/narzedzia.ts"
     )
+
+
+def _skrypt_narzedzi() -> object:
+    plik = KORZEN / "frontend" / "scripts" / "narzedzia.py"
+    spec = importlib.util.spec_from_file_location("narzedzia_skrypt", plik)
+    assert spec and spec.loader
+    modul = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(modul)
+    return modul
+
+
+@pytest.mark.parametrize(
+    ("liczba", "na_stronie"), [(1175, 1100), (1199, 1100), (1200, 1200), (1201, 1200), (99, 0), (2350, 2300)]
+)
+def test_liczba_programow_zaokraglona_w_dol_do_setek(liczba: int, na_stronie: int) -> None:
+    assert _skrypt_narzedzi().zaokraglona_liczba_programow(liczba) == na_stronie  # type: ignore[attr-defined]
+
+
+def test_liczba_programow_to_wpisy_narzedzia_wszystkich_plikow_rejestru(tmp_path: Path) -> None:
+    for dzial, liczba in (("kod", 3), ("web", 2)):
+        wpisy = [{"polecenie": f"{dzial}-{i}"} for i in range(liczba)]
+        tresc = json.dumps({"dzial": dzial, "narzedzia": wpisy})
+        (tmp_path / f"{dzial}.json").write_text(tresc, encoding="utf-8")
+    skrypt = _skrypt_narzedzi()
+    assert skrypt.liczba_wpisow_rejestru(tmp_path) == 5  # type: ignore[attr-defined]
+    assert skrypt.liczba_dziedzin_rejestru(tmp_path) == 2  # type: ignore[attr-defined]
+
+
+def test_katalog_narzedzi_bez_rejestru_programow_przerywa_budowe(tmp_path: Path) -> None:
+    """Bez rejestru programów budowa staje z jasnym komunikatem zamiast podstawiać liczbę zastępczą."""
+    projekt = tmp_path / "projekt"
+    skrypt = projekt / "frontend" / "scripts" / "narzedzia.py"
+    skrypt.parent.mkdir(parents=True)
+    shutil.copy2(KORZEN / "frontend" / "scripts" / "narzedzia.py", skrypt)
+    (projekt / "backend").symlink_to(KORZEN / "backend")
+    cel = projekt / "frontend" / "src" / "dane" / "narzedzia.ts"
+    cel.parent.mkdir(parents=True)
+    cel.write_text("export const LICZBA_PROGRAMOW = 777;\n", encoding="utf-8")
+
+    srodowisko = {**os.environ, "NEXUS_REJESTR_PROGRAMOW": str(tmp_path / "brak-rejestru")}
+    polecenie = [sys.executable, str(skrypt)]
+    wynik = subprocess.run(
+        polecenie, capture_output=True, text=True, timeout=300, check=False, env=srodowisko
+    )
+    assert wynik.returncode == 1
+    assert "brak rejestru programów serwera" in wynik.stderr
+    assert cel.read_text(encoding="utf-8") == "export const LICZBA_PROGRAMOW = 777;\n"
 
 
 NODE = shutil.which("node") or "/danaco/programy/kod/node/bin/node"

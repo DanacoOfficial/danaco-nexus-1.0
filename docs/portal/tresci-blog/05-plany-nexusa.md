@@ -1,6 +1,6 @@
 ---
 seo_tytul: Plany platformy Nexus: czym się różnią – Danaco Nexus
-seo_opis: Asystent w planie, krotność zakresu pracy, miejsce na pliki, zadania naraz, wersje i synchronizacja – czym różnią się plany platformy Nexus i jak liczy się rozliczenie.
+seo_opis: Asystent, zakres pracy, miejsce na pliki, zadania naraz, wersje i synchronizacja – czym różnią się plany platformy Nexus i jak liczy się rozliczenie.
 zajawka: Plany wybierasz na koncie Nexus Home. Czym się różnią, które obejmują asystenta Nexus i na czym opiera się rozliczenie.
 znaczniki: plany, cennik
 autor: Dariusz Naharnowicz

@@ -7,7 +7,7 @@ import uuid
 
 from fastapi.testclient import TestClient
 from home_atrapa import ADRES, AtrapaHome
-from sesja_pomoc import zaloguj
+from sesja_pomoc import zaloguj, zaloguj_przez_home
 from test_api import HEADERS, client, przygotuj_baze, settings  # noqa: F401
 
 from nexus.config import Settings
@@ -19,7 +19,8 @@ PLANY = f"{ADRES}/konto/plany"
 
 def _wyslij(klient: TestClient) -> object:
     rozmowa = klient.post("/api/conversations", json={}, headers=HEADERS)
-    assert rozmowa.status_code == 201, rozmowa.text
+    if rozmowa.status_code != 201:
+        return rozmowa
     return klient.post(
         f"/api/conversations/{rozmowa.json()['id']}/messages", json={"text": "Streść umowę"}, headers=HEADERS
     )
@@ -42,6 +43,62 @@ def test_konto_bez_uslugi_agent_dostaje_402_z_odeslaniem_do_planow(
     }
     profil = client.get("/api/konto").json()
     assert profil["asystent"] is False and profil["plany"] == PLANY
+
+
+def test_konto_bez_asystenta_wchodzi_do_aplikacji_ale_rozmowy_i_zlecenia_sa_zamkniete(
+    client: TestClient,  # noqa: F811
+    settings: Settings,  # noqa: F811
+    home: AtrapaHome,
+) -> None:
+    """Scenariusz E2E ``konto-bez-asystenta``: logowanie działa, część asystenta odpowiada 402."""
+    przygotuj_baze(settings)
+    powrot = zaloguj_przez_home(client, home, home.bez_planu().sub)
+    assert powrot.status_code == 302, powrot.text
+    assert client.get("/api/auth/me").status_code == 200
+    for metoda, adres in (
+        ("GET", "/api/conversations"),
+        ("POST", "/api/conversations"),
+        ("GET", f"/api/conversations/{uuid.UUID(int=0)}"),
+        ("GET", f"/api/runs/{uuid.UUID(int=0)}"),
+    ):
+        odpowiedz = client.request(metoda, adres, json={} if metoda == "POST" else None, headers=HEADERS)
+        assert odpowiedz.status_code == 402, (adres, odpowiedz.text)
+        assert odpowiedz.json()["kod"] == "wymagany_plan_z_asystentem"
+        assert odpowiedz.json()["plany"] == PLANY
+
+
+def test_odczyt_listy_rozmow_nie_pyta_home_na_swiezo(
+    client: TestClient,  # noqa: F811
+    settings: Settings,  # noqa: F811
+    home: AtrapaHome,
+) -> None:
+    """Lista, rozmowa i zlecenie czytają plan z pamięci kont; świeże pytanie Home zostaje dla zapisu."""
+    przygotuj_baze(settings)
+    konto = home.konto(plan="free", uslugi=[], krotnosc_agenta=0)
+    zaloguj(client, konto.sub)
+    assert client.post("/api/conversations", json={}, headers=HEADERS).status_code == 402
+    przed = len(home.wywolania)
+    for _ in range(5):
+        assert client.get("/api/conversations").status_code == 402
+        assert client.get(f"/api/runs/{uuid.UUID(int=0)}").status_code == 402
+    assert home.wywolania[przed:] == []
+    home.konto(konto.sub, plan="premium", uslugi=["agent"], krotnosc_agenta=1)
+    assert client.post("/api/conversations", json={}, headers=HEADERS).status_code == 201
+    assert len(home.wywolania) == przed + 1
+    assert client.get("/api/conversations").status_code == 200
+    assert len(home.wywolania) == przed + 1
+
+
+def test_konto_z_usluga_agent_widzi_rozmowy_i_zlecenia(
+    client: TestClient,  # noqa: F811
+    settings: Settings,  # noqa: F811
+    home: AtrapaHome,
+) -> None:
+    przygotuj_baze(settings)
+    konto = home.konto(plan="ultra", uslugi=["agent"], krotnosc_agenta=20)
+    zaloguj(client, konto.sub)
+    assert client.get("/api/conversations").status_code == 200
+    assert client.get(f"/api/runs/{uuid.UUID(int=0)}").status_code == 404
 
 
 def test_konto_z_usluga_agent_zleca_prace(

@@ -11,12 +11,13 @@ Uruchamiane razem z `zasoby.py` przed `dev`, `build` i `test`.
 Liczba programów serwera (`LICZBA_PROGRAMOW`) jest liczona przy każdej budowie z rejestru programów
 (`/danaco/programy/katalog/rejestr`) i zaokrąglana w dół do pełnych setek — strona mówi „ponad 1100
 programów”. Plik śledzony zmienia się więc tylko wtedy, gdy rejestr przekroczy kolejną setkę; wtedy
-bramka wydań wskaże zmianę do zatwierdzenia. Bez katalogu serwera zostaje liczba zapisana w pliku.
+bramka wydań wskaże zmianę do zatwierdzenia. Bez rejestru budowa staje (NEXUS_REJESTR_PROGRAMOW wskazuje inny).
 """
 
 from __future__ import annotations
 
 import json
+import os
 import re
 import sys
 from pathlib import Path
@@ -532,6 +533,27 @@ PRZYBLIZENIE_W_OPISIE = "ponad 500"
 ZAOKRAGLENIE = 100
 
 
+def rejestr_programow() -> Path:
+    """Rejestr programów serwera; inny katalog wskazuje ``NEXUS_REJESTR_PROGRAMOW``."""
+    return Path(os.environ.get("NEXUS_REJESTR_PROGRAMOW", "/danaco/programy/katalog/rejestr"))
+
+
+def liczba_wpisow_rejestru(rejestr: Path) -> int:
+    """Liczba wpisów ``narzedzia`` we wszystkich plikach ``*.json`` rejestru (nie poleceń z ``bin/``)."""
+    pliki = sorted(rejestr.glob("*.json")) if rejestr.is_dir() else []
+    if not pliki:
+        raise FileNotFoundError(f"brak rejestru programów serwera ({rejestr})")
+    return sum(len(json.loads(plik.read_text(encoding="utf-8"))["narzedzia"]) for plik in pliki)
+
+
+def liczba_dziedzin_rejestru(rejestr: Path) -> int:
+    """Liczba dziedzin rejestru: różne wartości pola ``dzial`` w plikach ``*.json``."""
+    pliki = sorted(rejestr.glob("*.json")) if rejestr.is_dir() else []
+    if not pliki:
+        raise FileNotFoundError(f"brak rejestru programów serwera ({rejestr})")
+    return len({json.loads(plik.read_text(encoding="utf-8"))["dzial"] for plik in pliki})
+
+
 def zaokraglona_liczba_programow(liczba: int) -> int:
     """Liczba programów zaokrąglona w dół do pełnych setek (na stronie zawsze z „ponad”)."""
     return liczba // ZAOKRAGLENIE * ZAOKRAGLENIE
@@ -557,16 +579,6 @@ def jako_ts(dane: object) -> str:
         lambda m: "`" + m.group(1).replace("`", "\\`").replace(ZNACZNIK_LICZBY, "${LICZBA_PROGRAMOW}") + "`",
         tekst,
     )
-
-
-def zapisana_liczba_programow(cel: Path) -> int | None:
-    """`LICZBA_PROGRAMOW` z istniejącego pliku katalogu albo None, gdy pliku lub wpisu nie ma."""
-    try:
-        tekst = cel.read_text(encoding="utf-8")
-    except OSError:
-        return None
-    dopasowanie = re.search(r"^export const LICZBA_PROGRAMOW = (\d+);$", tekst, re.MULTILINE)
-    return int(dopasowanie.group(1)) if dopasowanie else None
 
 
 def main() -> int:
@@ -595,16 +607,17 @@ def main() -> int:
 
     cel = REPO / "frontend" / "src" / "dane" / "narzedzia.ts"
     try:
-        from nexus.programy_serwera import liczba_programow
-
-        na_serwerze = liczba_programow()
-    except Exception:  # noqa: BLE001 - budowa bez katalogu serwera zostaje przy przybliżeniu
-        na_serwerze = 0
-    zapisana = zapisana_liczba_programow(cel)
-    if na_serwerze:
-        programow = zaokraglona_liczba_programow(na_serwerze)
-    else:
-        programow = zapisana or 500
+        na_serwerze = liczba_wpisow_rejestru(rejestr_programow())
+        dziedzin = liczba_dziedzin_rejestru(rejestr_programow())
+    except (OSError, ValueError, KeyError, TypeError) as blad:
+        # Liczba na stronie ma pochodzić z rejestru; liczba zastępcza wyglądałaby na prawdziwą.
+        print(
+            f"katalog narzędzi: {blad} — liczba programów na stronie pochodzi z rejestru, więc budowa "
+            "poza serwerem danaco-nexus nie jest możliwa (inny katalog: NEXUS_REJESTR_PROGRAMOW)",
+            file=sys.stderr,
+        )
+        return 1
+    programow = zaokraglona_liczba_programow(na_serwerze)
     dziedziny = [
         {
             "id": klucz,
@@ -637,6 +650,8 @@ def main() -> int:
         "export type DziedzinaNarzedzi = { id: string; tytul: string; opis: string; narzedzia: Narzedzie[] };\n\n"
         f"/** Programy serwera, z których agent korzysta sam — w dół do pełnych setek, na stronie z „ponad”. */\n"
         f"export const LICZBA_PROGRAMOW = {programow};\n\n"
+        "/** Dziedziny rejestru programów serwera (pole `dzial`), liczone przy budowie. */\n"
+        f"export const LICZBA_DZIEDZIN_PROGRAMOW = {dziedzin};\n\n"
         f"export const DZIEDZINY: DziedzinaNarzedzi[] = {jako_ts(dziedziny)};\n\n"
         f"/** Pozycje katalogu: narzędzia agenta i możliwości wykonywane programami serwera. */\n"
         f"export const LICZBA_NARZEDZI = {len(opisy) + len(programowe)};\n"

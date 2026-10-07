@@ -288,7 +288,7 @@ export const KARTY: Karta[] = [
   {
     rodzaj: "praca",
     naglowek: "Twoje pliki zawsze przy Tobie",
-    opis: "Pliki i gotowe wyniki pracy trafiają do Twojej chmury w Nexusie, dostępnej po jednym logowaniu. W planach z synchronizacją zsynchronizujesz je z komputerem i telefonem.",
+    opis: "Pliki i gotowe wyniki pracy trafiają do Twojej chmury w Nexusie, dostępnej po jednym logowaniu. W planie Professional zsynchronizujesz je z komputerem i telefonem.",
     plakietka: "Jedna chmura na wszystko",
     narzedzia: "cloud_browse · cloud_import · cloud_save",
   },
@@ -583,7 +583,7 @@ export const PYTANIA = [
   {
     pytanie: "Czym jest chmura osobista?",
     odpowiedz:
-      "To Twój dysk w Nexusie. Przechowuje pliki i wyniki pracy, a Nexus pobiera z niego materiały i zapisuje w nim gotowe pliki. W planach z synchronizacją dostajesz też własne konto pod adresem cloud.danaco-nexus.pl, z synchronizacją z komputerem i telefonem oraz udostępnianiem plików. Logujesz się raz, bo sesja Nexusa otwiera także chmurę.",
+      "To Twój dysk w Nexusie. Przechowuje pliki i wyniki pracy, a Nexus pobiera z niego materiały i zapisuje w nim gotowe pliki. W planach Professional i Ultra AI dostajesz też własne konto pod adresem cloud.danaco-nexus.pl, z synchronizacją z komputerem i telefonem oraz udostępnianiem plików. Logujesz się raz, bo sesja Nexusa otwiera także chmurę.",
   },
   {
     pytanie: PYTANIE_O_CENE,

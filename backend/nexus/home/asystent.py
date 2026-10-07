@@ -9,8 +9,10 @@ from __future__ import annotations
 import uuid
 from dataclasses import dataclass
 
+from fastapi import Depends, Request
 from fastapi.responses import JSONResponse
 
+from nexus.api.auth import wlasciciel
 from nexus.config import Settings
 from nexus.db import ADMIN_OWNER, Database
 from nexus.home import klient, konta
@@ -76,13 +78,26 @@ async def dostep(
     return _z_wpisu(wpis)
 
 
-async def wymagaj(settings: Settings, database: Database, owner: uuid.UUID) -> None:
+async def wymagaj(
+    settings: Settings, database: Database, owner: uuid.UUID, *, potwierdz: bool = True
+) -> None:
     """Odmowa ``WymaganyPlanZAsystentem`` dla konta bez usługi ``agent``.
 
-    Odmowę z pamięci kont potwierdza świeża odpowiedź Home, żeby plan kupiony przed chwilą działał od razu.
+    ``potwierdz`` sprawdza odmowę z pamięci kont świeżą odpowiedzią Home (plan kupiony przed chwilą).
     """
     if (await dostep(settings, database, owner)).asystent:
         return
-    if (await dostep(settings, database, owner, swieze=True)).asystent:
+    if potwierdz and (await dostep(settings, database, owner, swieze=True)).asystent:
         return
     raise WymaganyPlanZAsystentem(adres_planow(settings))
+
+
+async def wymagaj_asystenta(request: Request, owner: uuid.UUID = Depends(wlasciciel)) -> None:
+    """Zależność routerów rozmów i zleceń: część asystenta zamknięta bez usługi ``agent``.
+
+    Odczyty (lista, rozmowa, strumień zdarzeń) biorą plan z pamięci kont; Home pyta tylko zapis
+    (nowa rozmowa, wiadomość, zlecenie), żeby odczyty nie obciążały Home i nie padały razem z nim.
+    """
+    await wymagaj(
+        request.app.state.settings, request.app.state.database, owner, potwierdz=request.method == "POST"
+    )

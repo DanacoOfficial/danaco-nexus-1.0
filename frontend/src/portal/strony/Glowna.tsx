@@ -3,7 +3,7 @@
 
 import { ADRES_ZALOZENIA_KONTA, DOKUMENTY_PLATFORMY } from "../../kontoHome";
 import { portalApi } from "../api";
-import { LICZBA_PROGRAMOW } from "../../dane/narzedzia";
+import { LICZBA_DZIEDZIN_PROGRAMOW, LICZBA_PROGRAMOW } from "../../dane/narzedzia";
 import { OPIS_DANYCH_POZA_SERWEREM } from "../../dane/opis-danych";
 import { ScenaHero } from "../../landing/ScenaHero";
 import { PrzyciskInstalacji } from "../../landing/InstallSection";
@@ -16,7 +16,7 @@ import { sciezka } from "../trasy";
 import { Ladowanie, NaglowekStrony, Odsylacz, OdsylaczPrzycisk, Sekcja } from "../ui";
 import { KartaWpisu } from "./ListaWpisow";
 import type { IdStanu } from "../../ruch";
-import { ponadProgramow } from "../../dane/odmiana";
+import { ponadProgramow, wDziedzinach } from "../../dane/odmiana";
 
 /** Hasło strony głównej portalu: uniwersalne, bez wyliczania funkcji. */
 export const HASLO_PORTALU = "Jedna aplikacja. Nieskończone możliwości";
@@ -68,7 +68,7 @@ const PODSTRONY: { adres: string; nazwa: string; opis: string }[] = [
   {
     adres: sciezka("narzedzia"),
     nazwa: "Narzędzia",
-    opis: `${ponadProgramow(LICZBA_PROGRAMOW)} w dziesięciu dziedzinach, po które Nexus sięga za Ciebie.`,
+    opis: `${ponadProgramow(LICZBA_PROGRAMOW)} ${wDziedzinach(LICZBA_DZIEDZIN_PROGRAMOW)}, po które Nexus sięga za Ciebie.`,
   },
   { adres: sciezka("cennik"), nazwa: "Cennik", opis: "Plany platformy Nexus – i podpowiedź, kiedy opłaca się wyższy." },
   { adres: sciezka("wiedza"), nazwa: "Centrum wiedzy", opis: "Poradniki krok po kroku i odpowiedzi na częste pytania." },

@@ -160,7 +160,7 @@ export const FUNKCJONALNOSCI: Funkcjonalnosc[] = [
   {
     grupa: "Biuro",
     nazwa: "Chmura osobista",
-    opis: "Miejsce na pliki zależne od planu – podaje je cennik. Poczta zostaje u Twojego dostawcy i nie zajmuje tego miejsca. W planach z synchronizacją wersje plików oraz synchronizacja z komputerem.",
+    opis: "Miejsce na pliki zależne od planu – podaje je cennik. Poczta zostaje u Twojego dostawcy i nie zajmuje tego miejsca. W planach Professional i Ultra AI wersje plików oraz synchronizacja z komputerem.",
   },
   {
     grupa: "Biuro",

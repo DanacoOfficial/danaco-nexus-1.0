@@ -15,6 +15,11 @@ export function liczbaNarzedzi(liczba: number): string {
   return `${liczba} ${odmiana(liczba, "narzędzie", "narzędzia", "narzędzi")}`;
 }
 
+/** „w 15 dziedzinach”, „w 1 dziedzinie” — miejscownik po „w” jest jeden dla każdej liczby większej od 1. */
+export function wDziedzinach(liczba: number): string {
+  return `w ${liczba} ${liczba === 1 ? "dziedzinie" : "dziedzinach"}`;
+}
+
 /** „ponad 1100 programów” — liczba programów serwera jest zaokrąglona w dół do setek (`dane/narzedzia.ts`). */
 export function ponadProgramow(liczba: number): string {
   return `ponad ${liczba} ${odmiana(liczba, "program", "programy", "programów")}`;

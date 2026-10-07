@@ -5,7 +5,7 @@
 // nagrania z pakietu motion/stany — nic tu nie jest przepisane ręcznie ani obiecane na wyrost.
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { DZIEDZINY, LICZBA_PROGRAMOW } from "../dane/narzedzia";
+import { DZIEDZINY, LICZBA_DZIEDZIN_PROGRAMOW, LICZBA_PROGRAMOW } from "../dane/narzedzia";
 import { ADRES_ZALOZENIA_KONTA } from "../kontoHome";
 import { odtworz } from "../modules/mozliwosci/odtwarzanie";
 import { nagranieNarzedzia } from "../modules/mozliwosci/ruch";
@@ -18,7 +18,7 @@ import { CodeIcon, DocumentIcon, GlobeIcon, ImageIcon, LayoutIcon, MailIcon, Sea
 import "./akcja.css";
 import { useTlo } from "./uzyj";
 import { MediumSekcji } from "./animacje/media-sekcji";
-import { ponadProgramow } from "../dane/odmiana";
+import { ponadProgramow, wDziedzinach } from "../dane/odmiana";
 
 /** Nagranie dziedziny: pierwsze narzędzie, dla którego pakiet ruchu ma ujęcie. */
 function nagranieDziedziny(indeks: number) {
@@ -153,7 +153,7 @@ export function SekcjaNarzedzi() {
       <Naglowek nad="Na każde zadanie" {...wstep("zespol")} />
       <MediumSekcji klucz="zespol" />
       <p className="mt-6 leading-relaxed text-muted text-pretty">
-        {`Za Nexusem stoi ${ponadProgramow(LICZBA_PROGRAMOW)} w dziesięciu dziedzinach, od grafiki i dokumentów po pocztę, strony internetowe i Twój komputer. Nie musisz ich znać ani wybierać. Opisz jednym zdaniem, czego potrzebujesz, a Nexus dobierze właściwe narzędzia za Ciebie.`}
+        {`Za Nexusem stoi ${ponadProgramow(LICZBA_PROGRAMOW)} ${wDziedzinach(LICZBA_DZIEDZIN_PROGRAMOW)}, od grafiki i dokumentów po pocztę, strony internetowe i Twój komputer. Nie musisz ich znać ani wybierać. Opisz jednym zdaniem, czego potrzebujesz, a Nexus dobierze właściwe narzędzia za Ciebie.`}
       </p>
 
       <div

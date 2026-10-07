@@ -26,7 +26,12 @@ from nexus.storage import FileStorage
 router = APIRouter(
     prefix="/api/conversations",
     tags=["conversations"],
-    dependencies=[Depends(oidc_zakres("nexus.assistant")), Depends(require_session), Depends(wymagaj_uslugi)],
+    dependencies=[
+        Depends(oidc_zakres("nexus.assistant")),
+        Depends(require_session),
+        Depends(wymagaj_uslugi),
+        Depends(asystent.wymagaj_asystenta),
+    ],
 )
 
 DEFAULT_TITLE = "Nowa rozmowa"
@@ -482,7 +487,6 @@ async def send_message(
     text = payload.text.strip()
     if not text and not payload.file_ids:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "Wiadomość jest pusta.")
-    await asystent.wymagaj(request.app.state.settings, database, owner)
     # Brak kredytów zatrzymuje zlecenie, zanim ruszy praca. Dowiedzenie się o pustym
     # saldzie w połowie zadania byłoby gorsze niż odmowa na wejściu.
     try:
