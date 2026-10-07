@@ -42,6 +42,8 @@ async function browser() {
     // The Nexus web app's service worker answers /oauth/authorize with its SPA (BLOCKERS B-13);
     // the check is about the browser and Sync, so service workers stay off until Nexus fixes it.
     serviceWorkers: 'block',
+    // Playwright starts Chromium with --disable-sync by default; this check is about Sync.
+    ignoreDefaultArgs: ['--disable-sync'],
     args: ['--no-first-run', '--force-prefers-reduced-motion', '--host-resolver-rules=MAP test.danaco-nexus.pl 127.0.0.1', ...switches],
   });
 }
