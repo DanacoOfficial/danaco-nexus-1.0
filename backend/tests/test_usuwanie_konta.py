@@ -26,7 +26,6 @@ from nexus.storage import FileStorage
 from nexus.usuwanie_konta import (
     UsuniecieNiedozwolone,
     usun_dane_konta,
-    usun_wygasle_konta_probne,
     uzgodnij_konta_z_home,
 )
 
@@ -124,58 +123,6 @@ def test_danych_wlasciciela_instalacji_nie_da_sie_usunac(ustawienia: Settings) -
         await database.create_schema()
         with pytest.raises(UsuniecieNiedozwolone):
             await usun_dane_konta(ustawienia, database, ADMIN_OWNER)
-        await database.close()
-
-    asyncio.run(run())
-
-
-def test_sprzatanie_usuwa_tylko_wygasle_konta_probne(ustawienia: Settings, home: AtrapaHome) -> None:
-    """Wygasłe konto próbne bez aktywnej sesji znika w Home i w Nexusie; konto z płatnością zostaje."""
-
-    async def run() -> None:
-        database = Database(ustawienia.database_url)
-        await database.create_schema()
-        dawno = utcnow() - timedelta(days=5)
-        wygasly, z_sesja, swiezy, z_platnoscia = (home.bez_planu(konto_probne=True).sub for _ in range(4))
-        home.konto(z_platnoscia, konto_probne=False)
-        klient = home.konto().sub
-        for sub, utworzone, probne in (
-            (wygasly, dawno, True),
-            (z_sesja, dawno, True),
-            (swiezy, utcnow(), True),
-            (z_platnoscia, dawno, True),
-            (klient, dawno, False),
-        ):
-            await konta.zapisz(database, sub, {"name": "Konto"}, konto_probne=probne)
-            async with database.session() as session:
-                await session.execute(
-                    update(KontoHome).where(KontoHome.sub == sub).values(utworzone_at=utworzone)
-                )
-        async with database.session() as session:
-            session.add_all(
-                [
-                    Conversation(id=uuid.uuid4(), owner_id=wygasly, title="Próba"),
-                    UserSession(
-                        token_hash=token_hash("aktywna"),
-                        owner_id=z_sesja,
-                        expires_at=utcnow() + timedelta(hours=3),
-                    ),
-                ]
-            )
-
-        assert await usun_wygasle_konta_probne(ustawienia, database) == 1
-        assert home.usuniete_probne == [wygasly]
-        async with database.session() as session:
-            zostaly = set((await session.scalars(select(KontoHome.sub))).all())
-            platne = await session.get(KontoHome, z_platnoscia)
-        assert zostaly == {z_sesja, swiezy, z_platnoscia, klient}
-        assert platne is not None and platne.konto_probne is False, "konto z płatnością przestaje być próbne"
-        assert await _liczba(database, Conversation, owner_id=wygasly) == 0
-        # Przerwa w Home: konto próbne czeka na następny bieg.
-        home.awaria = True
-        async with database.session() as session:
-            await session.execute(update(KontoHome).where(KontoHome.sub == swiezy).values(utworzone_at=dawno))
-        assert await usun_wygasle_konta_probne(ustawienia, database) == 0
         await database.close()
 
     asyncio.run(run())

@@ -27,10 +27,12 @@ from nexus.config import Settings, get_settings
 from nexus.db import Database
 from nexus.events import EventBus
 from nexus.home import klient as klient_home
+from nexus.home.asystent import WymaganyPlanZAsystentem
 from nexus.home.usluga import OdmowaUslugi
 from nexus.knowledge import KnowledgeBase
 from nexus.logging_setup import configure_logging, maskuj_tokeny_w_dzienniku_dostepu
-from nexus.portal.kanaly import host_aplikacji
+from nexus.portal.kanaly import PRZENIESIONE_DO_HOME, host_aplikacji
+from nexus.portal.ustawienia import portal_settings
 from nexus.storage import FileStorage, katalog_miniatur
 from nexus.voice import VoiceEngine
 
@@ -228,12 +230,6 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         app.state.settings = settings
         app.state.database = database
         app.state.storage = FileStorage(settings.files_dir, katalog_miniatur(settings.cache_dir))
-        app.state.goscie = auth.LicznikKontGoscia(
-            settings.goscie_na_adres,
-            settings.redis_url,
-            etap=auth.etap_licznika(settings),
-            sol=settings.sol_gosci,
-        )
         app.state.events = EventBus(settings.redis_url)
         app.state.voice = VoiceEngine(settings)
         if settings.voice_warm_up:
@@ -293,6 +289,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     @app.exception_handler(OdmowaUslugi)
     async def odmowa_uslugi(_: Request, blad: OdmowaUslugi) -> JSONResponse:
+        return blad.odpowiedz()
+
+    @app.exception_handler(WymaganyPlanZAsystentem)
+    async def wymagany_plan(_: Request, blad: WymaganyPlanZAsystentem) -> JSONResponse:
         return blad.odpowiedz()
 
     @app.exception_handler(klient_home.KontoNiedostepne)
@@ -394,9 +394,13 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             # Strona autora zniknęła z witryny (plan spójności, R1); adres był w mapie witryny,
             # więc wyszukiwarka dostaje stały odsyłacz do strony o produkcie.
             kanoniczny = _PRZENIESIONE.get(kanoniczny, kanoniczny)
+            zapytanie = request.url.query
+            if (cel := PRZENIESIONE_DO_HOME.get(kanoniczny)) is not None:
+                # Znaczniki kampanii z dawnych odnośników „/wyprobuj” idą dalej do zakładania konta.
+                zachowaj = zapytanie and cel.startswith("/")
+                return RedirectResponse(f"{cel}?{zapytanie}" if zachowaj else cel, status_code=301)
             if "/" + sciezka == kanoniczny:
                 return None
-            zapytanie = request.url.query
             return RedirectResponse(f"{kanoniczny}?{zapytanie}" if zapytanie else kanoniczny, status_code=301)
 
         def _prerender_adresu(adres: str, request: Request, ustawienia: Settings) -> Path | None:
@@ -465,7 +469,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             except OSError:
                 return plik_z_warunkiem(plik, "no-cache", request)
             if isinstance(znaleziony, znaczniki.Znaczniki):
-                dokument = znaczniki.zastosuj(dokument, znaleziony, ustawienia.public_url)
+                dokument = znaczniki.zastosuj(dokument, znaleziony, portal_settings(ustawienia).base_url)
             if na_hoscie_aplikacji:
                 dokument = znaczniki.bez_indeksu(dokument)
             naglowki = {"Cache-Control": "no-cache"}

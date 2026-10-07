@@ -1,10 +1,9 @@
 """Pułapy jednego zadania: ile kredytów może zużyć przebieg, niezależnie od salda konta.
 
-Strażnik przebiegu zatrzymywał dotąd pracę dopiero przy wyczerpanym saldzie, więc jedno
-zadanie konta z dużym saldem mogło zużyć cały przydział okresu (a na koncie próbnym —
-cały zakres naraz). Pułap według planu ustawia ``NEXUS_PULAP_PRZEBIEGU`` („gosc=…,probny=…,
-osobisty=…,pro=…,grupa=…,*=…”); bez wpisu pułapu nie ma, jak dotąd. Wartości ustala
-właściciel (decyzja D12).
+Bez pułapu jedno zadanie konta z dużym saldem mogło zużyć cały przydział okresu. Pułap ustawia
+``NEXUS_PULAP_PRZEBIEGU`` („osobisty=…,probny=…,bez_limitu=…,*=…”); bez wpisu pułapu nie ma.
+Podstawą jest zakres dawnego planu Osobisty, mnożony przez krotność pracy agenta z planu w Nexus Home
+(``nexus_krotnosc_agenta``: 1, 5, 20). Wartości ustala właściciel (decyzja D12).
 """
 
 from __future__ import annotations
@@ -13,25 +12,21 @@ import logging
 import uuid
 
 from nexus.config import Settings
-from nexus.db import ADMIN_OWNER
-from nexus.home import rozliczenie
+from nexus.db import ADMIN_OWNER, Database
+from nexus.home import asystent, rozliczenie
 
 logger = logging.getLogger(__name__)
 
-#: Konto próbne założone bez rejestracji („Wypróbuj”).
-KLUCZ_GOSCIA = "gosc"
-#: Okres próbny planu i konto bez opłaconego planu (węższy zakres).
+#: Pułap przy krotności 1; plany z asystentem dostają jego wielokrotność.
+KLUCZ_PODSTAWY = "osobisty"
 KLUCZ_PROBNY = "probny"
-#: Wartość dla planów bez własnego wpisu.
+#: Plan bez opłaty (umowa planów platformy) — liczy się jak konto bez opłaconego planu.
+PLAN_BEZ_OPLATY = "free"
 KLUCZ_DOMYSLNY = "*"
 
 
 def odczytaj_pulapy(tekst: str, zmienna: str = "NEXUS_PULAP_PRZEBIEGU") -> dict[str, int]:
-    """Pary „klucz=liczba” rozdzielone przecinkiem albo średnikiem; błędne wpisy są pomijane.
-
-    ``zmienna`` to nazwa ustawienia w ostrzeżeniu o błędnym wpisie (ten sam zapis ma
-    ``NEXUS_STRONY_LIMITY``).
-    """
+    """Pary „klucz=liczba” po przecinku albo średniku (też ``NEXUS_STRONY_LIMITY``); błędne pomijane."""
     pulapy: dict[str, int] = {}
     for wpis in tekst.replace(";", ",").split(","):
         klucz, _, wartosc = wpis.partition("=")
@@ -52,28 +47,23 @@ def pulap_dla(pulapy: dict[str, int], klucz: str) -> int:
     return pulapy.get(klucz, pulapy.get(KLUCZ_DOMYSLNY, 0))
 
 
-async def czy_gosc(settings: Settings, owner: uuid.UUID) -> bool:
-    """Czy konto jest kontem próbnym bez rejestracji (Nexus Home: ``konto_probne``)."""
-    stan = await rozliczenie.pobierz(settings, owner)
-    return stan is not None and stan.konto_probne
-
-
 async def klucz_planu(settings: Settings, owner: uuid.UUID) -> str:
-    """Klucz pułapu konta: „gosc”, „probny” albo kod opłaconego planu; pusty dla właściciela instalacji."""
+    """Klucz pułapu konta: „probny” albo kod opłaconego planu; pusty dla właściciela instalacji."""
     if owner == ADMIN_OWNER:
         return ""
     stan = await rozliczenie.pobierz(settings, owner)
     if stan is None:
         return ""
-    if stan.konto_probne:
-        return KLUCZ_GOSCIA
-    return KLUCZ_PROBNY if stan.probny else stan.plan
+    return KLUCZ_PROBNY if stan.probny or stan.plan == PLAN_BEZ_OPLATY else stan.plan
 
 
-async def pulap_przebiegu(settings: Settings, owner: uuid.UUID) -> int:
+async def pulap_przebiegu(settings: Settings, database: Database, owner: uuid.UUID) -> int:
     """Ile kredytów może zużyć jedno zadanie konta (0 = bez pułapu)."""
     pulapy = odczytaj_pulapy(settings.pulap_przebiegu)
     if not pulapy:
         return 0
+    krotnosc = (await asystent.dostep(settings, database, owner)).krotnosc
+    if krotnosc:
+        return pulap_dla(pulapy, KLUCZ_PODSTAWY) * krotnosc
     klucz = await klucz_planu(settings, owner)
     return pulap_dla(pulapy, klucz) if klucz else 0

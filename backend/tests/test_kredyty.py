@@ -330,7 +330,11 @@ def test_api_kredytow_pokazuje_pasek_i_odsyla_do_panelu_home(
         "panel_konta": "/api/auth/home/konto",
     }
     plan = client.get("/api/platnosci/subskrypcja").json()
-    assert (plan["plan"], plan["nazwa_planu"], plan["panel_konta"]) == ("pro", "Pro", "/api/auth/home/konto")
+    assert (plan["plan"], plan["nazwa_planu"], plan["panel_konta"]) == (
+        "professional",
+        "Professional",
+        "/api/auth/home/konto",
+    )
     assert plan["limity"]["przestrzen_mb"] == 2048
 
 
@@ -383,10 +387,14 @@ def test_cennik_z_home_pamietany_i_niedostepny_bez_home(
     home.awaria = True
     assert client.get("/api/platnosci/cennik").status_code == 503
     home.awaria = False
-    assert client.get("/api/platnosci/cennik").json() == {"plany": [{"kod": "pro", "nazwa": "Pro"}]}
+    assert client.get("/api/platnosci/cennik").json() == {
+        "plany": [{"kod": "professional", "nazwa": "Professional"}]
+    }
     home.awaria = True
     # Ostatnia odpowiedź Home zostaje, gdy Home chwilowo nie odpowiada.
-    assert client.get("/api/platnosci/cennik").json() == {"plany": [{"kod": "pro", "nazwa": "Pro"}]}
+    assert client.get("/api/platnosci/cennik").json() == {
+        "plany": [{"kod": "professional", "nazwa": "Professional"}]
+    }
     platnosci._cennik.clear()
 
 

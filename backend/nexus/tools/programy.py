@@ -1014,8 +1014,7 @@ def run_program(ctx: ToolContext, args: UruchomInput) -> ToolResult:
     przed = _stan(katalog)
 
     bwrap = piaskownica.znajdz_bwrap()
-    # Konto próbne bez trwałej pamięci budów: zależności w katalogu zadania.
-    pamiec = None if ctx.gosc else piaskownica.pamiec_budow(ctx.settings.cache_dir, ctx.owner_id)
+    pamiec = piaskownica.pamiec_budow(ctx.settings.cache_dir, ctx.owner_id)
     (dom / ".bazelrc").write_text(piaskownica.bazelrc(pamiec), encoding="utf-8")
     dodatkowe = {
         **piaskownica.srodowisko_programow(dom, pamiec=pamiec),

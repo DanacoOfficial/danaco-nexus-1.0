@@ -252,7 +252,7 @@ def online_computers(
     """Podłączone komputery konta ``owner`` (najpierw najświeższe), bez nieaktualnych wpisów.
 
     Konto podaje się zawsze: rejestr jest wspólny dla całej instalacji, a komputer należy
-    do konta, które wydało klucz urządzenia. Bez zawężenia konto próbne sięgało narzędziami
+    do konta, które wydało klucz urządzenia. Bez zawężenia inne konto sięgało narzędziami
     ``pc_*`` do maszyny właściciela instalacji.
     """
     now = time.time() if now is None else now

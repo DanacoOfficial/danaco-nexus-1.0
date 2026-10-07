@@ -15,8 +15,8 @@ i każdą obsługuje nową turą. Scenariusz ``dopisek`` w połowie pracy czeka 
 ``FAKE_CLAUDE_SLEEP`` sekund na dopisek i wplata go w bieżącą turę.
 
 Sterowanie zmiennymi: ``FAKE_CLAUDE_SCENARIO`` (``tool``, ``agents``, ``text``,
-``sleep``, ``auth``, ``hang``, ``zuzycie``, ``tlo``, ``crash``, ``dopisek``, ``limit``,
-``przegladarka-gosc``), ``FAKE_CLAUDE_SLEEP`` (sekundy dla ``sleep`` i ``dopisek``)
+``sleep``, ``auth``, ``hang``, ``zuzycie``, ``tlo``, ``crash``, ``dopisek``, ``limit``),
+``FAKE_CLAUDE_SLEEP`` (sekundy dla ``sleep`` i ``dopisek``)
 i ``FAKE_CLAUDE_LOG`` (plik JSONL z argumentami wywołań).
 
 Scenariusz ``limit``: konto, którego token jest na liście ``FAKE_CLAUDE_LIMIT_TOKENY`` (po
@@ -465,27 +465,6 @@ def main() -> int:
                     with open(log + ".przerwania", "a", encoding="utf-8") as handle:
                         handle.write(json.dumps({"przerwanie": dane["request_id"]}) + "\n")
         return 0
-    if scenario == "przegladarka-gosc":
-        # Krok browser_open odrzucony dla konta próbnego: ta sama postać wyniku, którą oddaje serwer MCP.
-        wejscie_kroku = {"adres": "https://przyklad.pl"}
-        assistant(
-            session,
-            [
-                {
-                    "type": "tool_use",
-                    "id": "toolu_gosc",
-                    "name": f"{MCP_PREFIX}browser_open",
-                    "input": wejscie_kroku,
-                }
-            ],
-        )
-        odmowa = "Przeglądarka agenta jest dostępna w planach z subskrypcją."
-        wynik = {"summary": odmowa, "result": {"kod": "gosc", "blad": odmowa, "plany": "/m/plan"}}
-        tool_result(
-            session,
-            "toolu_gosc",
-            {"content": [{"type": "text", "text": json.dumps(wynik, ensure_ascii=False)}], "is_error": False},
-        )
     if scenario == "tool":
         match = re.search(r"file_id: ([0-9a-f-]{36})", prompt)
         assert match, prompt

@@ -1,6 +1,6 @@
 """Źródło pierwszego wejścia konta: parametry kampanii, strona wejścia i domena odsyłająca.
 
-Interfejs wysyła je po założeniu konta próbnego i po rejestracji (``POST /api/lejek/zrodlo``),
+Interfejs wysyła je po pierwszym logowaniu (``POST /api/lejek/zrodlo``),
 biorąc je z adresu, pod którym ktoś wszedł do aplikacji — bez zapisu w przeglądarce.
 Serwer przyjmuje wyłącznie znane pola i wyłącznie w bezpiecznej postaci: parametry kampanii
 z ograniczonego zestawu znaków, ścieżkę bez zapytania i samą domenę odsyłającą (bez ścieżki,

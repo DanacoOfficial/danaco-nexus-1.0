@@ -107,6 +107,19 @@ def test_zakladanie_konta_wraca_do_logowania_nexusa(client: TestClient) -> None:
     assert bez_adresu.headers["location"] == "https://home.example/zaloz-konto"
 
 
+def test_zakladanie_konta_niesie_kampanie_do_home(client: TestClient) -> None:
+    """Parametry kampanii ze strony produktu idą do Home; inne parametry adresu zostają w Nexusie."""
+    ustawienia = client.app.state.settings  # type: ignore[attr-defined]
+    ustawienia.home_url = "https://home.example"
+    ustawienia.public_url = ""
+    odpowiedz = client.get(
+        "/api/auth/home/zaloz-konto",
+        params={"utm_source": "newsletter", "z": "cennik", "sesja": "obca"},
+        follow_redirects=False,
+    )
+    assert odpowiedz.headers["location"] == "https://home.example/zaloz-konto?utm_source=newsletter&z=cennik"
+
+
 def test_logowanie_kontem_home(client: TestClient, settings: Settings, home: AtrapaHome) -> None:
     """Powrót z Home zakłada sesję przestrzeni konta i prowadzi pod zapamiętany adres."""
     przygotuj_baze(settings)
@@ -114,7 +127,7 @@ def test_logowanie_kontem_home(client: TestClient, settings: Settings, home: Atr
     konto = home.konto(name="Jan Kowalski")
     powrot = zaloguj_przez_home(client, home, konto.sub, "/m/pliki")
     assert powrot.status_code == 302 and powrot.headers["location"] == "/m/pliki"
-    assert client.get("/api/auth/me").json() == {"username": "Jan Kowalski", "cloud_url": "", "gosc": ""}
+    assert client.get("/api/auth/me").json() == {"username": "Jan Kowalski", "cloud_url": ""}
     assert client.post("/api/auth/login", json={}, headers=HEADERS).status_code == 404
 
 
@@ -123,7 +136,7 @@ def test_session_cookie_and_csrf(client: TestClient, settings: Settings) -> None
     login(client)
     cookie = client.cookies.get("nexus_session")
     assert cookie and len(cookie) > 30
-    assert client.get("/api/auth/me").json() == {"username": "Administrator", "cloud_url": "", "gosc": ""}
+    assert client.get("/api/auth/me").json() == {"username": "Administrator", "cloud_url": ""}
     assert client.post("/api/conversations", json={}).status_code == 403
     assert client.post("/api/conversations", json={}, headers=HEADERS).status_code == 201
     client.post("/api/auth/logout", headers=HEADERS)

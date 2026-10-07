@@ -225,7 +225,10 @@ def test_spis_bibliotek_liczy_z_dysku_i_nie_wybiera_za_model(tmp_path: Path) -> 
 # Poniżej testy serwera Kodu (podgląd, operacje na plikach, przestrzeń nazw projektów, sesje).
 # Nazwa pliku pochodzi z planu naprawy – historycznie leżą tu też testy zestawu stron.
 
+import uuid  # noqa: E402
+
 from fastapi.testclient import TestClient  # noqa: E402
+from sesja_pomoc import zaloguj as zaloguj_przestrzen  # noqa: E402
 from test_api import HEADERS, client, przygotuj_baze, settings  # noqa: E402, F401
 from test_edycja_plikow_kod import (  # noqa: E402, F401
     PROJEKT,
@@ -305,7 +308,7 @@ def test_podglad_cudzy_projekt_i_sciezki_poza_projektem(client: TestClient, sett
     (katalog / "dowiazanie.txt").symlink_to(katalog.parent / "tajne.txt")
     assert client.get(f"/api/kod/projekty/{PROJEKT}/podglad/dowiazanie.txt").status_code == 404
     obcy = drugi_klient(client)
-    assert obcy.post("/api/auth/gosc", headers=HEADERS).status_code == 200
+    zaloguj_przestrzen(obcy, uuid.uuid4())
     assert obcy.get(f"/api/kod/projekty/{PROJEKT}/podglad/index.html").status_code == 404
     assert drugi_klient(client).get(f"/api/kod/projekty/{PROJEKT}/podglad/index.html").status_code == 401
 
@@ -494,7 +497,7 @@ def test_operacje_na_plikach_wylacznie_dla_wlasciciela(client: TestClient, setti
     katalog = z_projektem(client, settings)
     (katalog / "a.txt").write_text("a", encoding="utf-8")
     obcy = drugi_klient(client)
-    assert obcy.post("/api/auth/gosc", headers=HEADERS).status_code == 200
+    zaloguj_przestrzen(obcy, uuid.uuid4())
     baza = f"/api/kod/projekty/{PROJEKT}"
     assert obcy.post(f"{baza}/pliki", json={"sciezka": "x"}, headers=HEADERS).status_code == 404
     assert obcy.patch(f"{baza}/pliki", json={"z": "a.txt", "na": "b.txt"}, headers=HEADERS).status_code == 404
@@ -525,7 +528,7 @@ def test_operacje_na_plikach_czekaja_na_przebieg_agenta(client: TestClient, sett
 
 def _drugie_konto(klient: TestClient) -> TestClient:
     obcy = drugi_klient(klient)
-    assert obcy.post("/api/auth/gosc", headers=HEADERS).status_code == 200
+    zaloguj_przestrzen(obcy, uuid.uuid4())
     return obcy
 
 

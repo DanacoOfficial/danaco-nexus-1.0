@@ -74,7 +74,7 @@ def test_konto_home_zaczyna_od_pustej_przestrzeni(client: TestClient, settings: 
     zaloz_konto(settings, "tester@example.com")
     zaloguj(client, "tester@example.com")
     assert client.get("/api/conversations").json() == []
-    assert client.get("/api/auth/me").json() == {"username": "Tester", "cloud_url": "", "gosc": ""}
+    assert client.get("/api/auth/me").json() == {"username": "Tester", "cloud_url": ""}
 
 
 def test_rozmowy_nie_przeciekaja_miedzy_kontami(
@@ -232,6 +232,10 @@ def test_research_nie_przecieka_miedzy_kontami(
     przygotuj_baze(settings)
     zaloz_konto(settings, "badacz@example.com")
     zaloz_konto(settings, "podgladacz@example.com")
+    # Badanie to zlecenie asystenta, więc oba konta mają plan z usługą ``agent``.
+    assert home_atrapa.biezaca is not None
+    for adres in ("badacz@example.com", "podgladacz@example.com"):
+        home_atrapa.biezaca.plan(konto(adres), "premium", "aktywna")
     client.app.state.knowledge = FakeKnowledge()  # type: ignore[attr-defined]
 
     zaloguj(client, "badacz@example.com")

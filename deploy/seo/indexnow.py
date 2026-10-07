@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """Zgłasza adresy z mapy witryny przez IndexNow (Bing, Yandex, Seznam) — bez konta w Bing Webmaster Tools.
 
-Klucz podaje Caddy pod /<klucz>.txt (repozytorium/platforma/caddy/danaco-nexus.caddy). Uruchamiać po publikacji
-albo zmianie treści portalu:
+Strona produktu i portal mają adres kanoniczny https://nexus.danaco-nexus.pl; klucz leży pod /<klucz>.txt
+(plik ``frontend/public/<klucz>.txt``, podawany przez aplikację). Uruchamiać po publikacji albo zmianie
+treści portalu:
 
-    deploy/seo/indexnow.py                    # wszystkie adresy z https://danaco-nexus.pl/sitemap.xml
+    deploy/seo/indexnow.py                    # wszystkie adresy z https://nexus.danaco-nexus.pl/sitemap.xml
     deploy/seo/indexnow.py /portal/blog/x ... # tylko wskazane ścieżki
 """
 
@@ -15,7 +16,7 @@ import re
 import sys
 import urllib.request
 
-HOST = "danaco-nexus.pl"
+HOST = "nexus.danaco-nexus.pl"
 KLUCZ = "36c2901183302bd2084a3bc50df7f324"
 CELE = ("https://api.indexnow.org/indexnow", "https://www.bing.com/indexnow")
 

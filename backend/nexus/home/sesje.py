@@ -67,7 +67,7 @@ async def zaloz(
     przegladarka: str,
     tokeny: dict[str, Any] | None = None,
 ) -> None:
-    """Zapisuje sesję przestrzeni ``owner``; ``tokeny`` z logowania OIDC (konto próbne ich nie ma)."""
+    """Zapisuje sesję przestrzeni ``owner``; ``tokeny`` z logowania OIDC."""
     refresh = (tokeny or {}).get("refresh_token", "")
     async with database.session() as session:
         session.add(
@@ -104,7 +104,7 @@ async def _zajmij_odswiezenie(database: Database, token_hash: str) -> bool:
 async def sprawdz(settings: Settings, database: Database, sesja: UserSession) -> bool:
     """Czy sesja nadal obowiązuje w Home; ``False`` kończy ją (usuwa z bazy).
 
-    Sesja bez refresh tokenu (konto próbne) pyta Home kluczem aplikacji o aktywność konta. Gdy Home nie
+    Sesja bez refresh tokenu pyta Home kluczem aplikacji o aktywność konta. Gdy Home nie
     odpowiada, sesja trwa — przerwa w Home nie wylogowuje użytkowników Nexusa.
     """
     if sesja.home_sprawdzono_at is not None and utcnow() - sesja.home_sprawdzono_at < CO_ILE_SPRAWDZAC:

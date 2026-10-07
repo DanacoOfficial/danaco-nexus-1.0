@@ -20,8 +20,7 @@ for _info in sorted(pkgutil.iter_modules(__path__), key=lambda item: item.name):
 #: za model: zna dziedziny programów serwera i sam z programów korzysta przez ``run_program``,
 #: z pełnymi możliwościami każdego programu. Nakładek, z których korzystałby tylko agent, w kodzie
 #: nie ma. Te poniżej zostają wyłącznie dla
-#: tych, którzy wołają je wprost: moduł „Obrazy” (tło, gumka, powiększanie), moduł „Tłumacz”
-#: i pokaz dla gości (``nexus.demo.scenariusze``).
+#: tych, którzy wołają je wprost: moduł „Obrazy” (tło, gumka, powiększanie) i moduł „Tłumacz”.
 UKRYTE_PRZED_AGENTEM = frozenset(
     {
         "change_background",

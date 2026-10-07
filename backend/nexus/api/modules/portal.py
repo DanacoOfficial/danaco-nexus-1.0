@@ -542,7 +542,7 @@ async def stan_portalu(request: Request) -> dict[str, Any]:
     if token:
         async with _baza(request).session() as session:
             record = await session.get(UserSession, token_hash(token))
-        # Konto klienta i konto próbne też mają ważną sesję aplikacji, a panelu redakcyjnego
+        # Konto klienta też ma ważną sesję aplikacji, a panelu redakcyjnego
         # nie dostają — stan musi pytać o właściciela instalacji, nie o samo zalogowanie.
         administrator = (
             record is not None and record.expires_at >= utcnow() and record.owner_id == ADMIN_OWNER

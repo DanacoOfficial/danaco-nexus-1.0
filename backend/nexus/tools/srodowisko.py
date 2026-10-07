@@ -482,10 +482,6 @@ def _ekran(
 
 @registry.register("srodowisko", OPIS, SrodowiskoInput)
 def srodowisko(ctx: ToolContext, args: SrodowiskoInput) -> ToolResult:  # noqa: C901
-    if ctx.gosc:
-        raise ToolError(
-            "Maszyny Windows, Android i Linux są dostępne w planach z subskrypcją, nie na koncie próbnym."
-        )
     baza = {"strefa": args.strefa}
     op = args.operacja
     system = NAZWA_SYSTEMU[args.strefa]

@@ -149,19 +149,15 @@ def test_hook_zgody_bash_odmawia_zakazanych_polecen() -> None:
 # --- instrukcja: granica cache, zasady serwera ---------------------------------------------
 
 
-def test_instrukcja_z_zasadami_nad_granica_i_konto_probne_pod(tmp_path: Path) -> None:
-    """Zasady serwera (z instrukcją właściciela) i katalog nad znacznikiem, część konta pod nim."""
+def test_instrukcja_z_zasadami_nad_granica_i_przegladarka_pod(tmp_path: Path) -> None:
+    """Zasady serwera (z instrukcją właściciela) i katalog nad znacznikiem, sekcja przeglądarki pod nim."""
     zasady = tmp_path / "nexus.md"
     zasady.write_text("<!-- UKRYTY-KOMENTARZ-9 -->\n## Zasady serwera\n- ZASADA-PROBNA-7\n", encoding="utf-8")
     settings = Settings(claude_zasady_serwera=zasady)
     zwykle = instrukcja_przebiegu(settings, RunOptions())
-    gosc = instrukcja_przebiegu(settings, RunOptions(gosc=True))
     stala, _, zmienna = zwykle.glowna.partition(ZNACZNIK_GRANICY)
     assert "ZASADA-PROBNA-7" in stala and "UKRYTY-KOMENTARZ-9" not in zwykle.glowna
     assert "Przeglądarka" in zmienna and "ZASADA-PROBNA-7" not in zmienna
-    # Część stała jest identyczna dla każdej rozmowy (cache wspólny), różni się tylko zmienna.
-    assert gosc.glowna.partition(ZNACZNIK_GRANICY)[0] == stala
-    assert gosc.glowna != zwykle.glowna
     assert "ZASADA-PROBNA-7" in zwykle.podagent
     assert zwykle.glowna.count(ZNACZNIK_GRANICY) == 1
 

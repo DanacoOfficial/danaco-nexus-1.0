@@ -99,17 +99,12 @@ class ToolContext:
         mark_indexed: Callable[[uuid.UUID], None] | None = None,
         zdarzenie: Callable[[str, dict[str, Any]], None] | None = None,
         sprawdz_publikacje: Callable[[str], None] | None = None,
-        gosc: bool = False,
         opis_przed_uzyciem: bool = False,
     ) -> None:
         self.settings = settings
         # Agent w rozmowie uruchamia program dopiero po pobraniu jego opisu w tym zadaniu
         # (``tools.programy``). Moduły okna i zadania w tle wołają programy same, bez modelu.
         self.opis_przed_uzyciem = opis_przed_uzyciem
-        # Konto próbne bez rejestracji: narzędzia zarezerwowane dla planów z subskrypcją
-        # (np. przeglądarka agenta) odmawiają od razu. Flagę podaje serwer MCP z ustawienia
-        # runnera, który ustalił ją raz na przebieg.
-        self.gosc = gosc
         self.run_id = run_id
         # Konto, w którego przestrzeni pracuje narzędzie: skrzynka pocztowa, chmura
         # i baza wiedzy należą do konta użytkownika, nie do serwera — wskazywane zawsze jawnie.

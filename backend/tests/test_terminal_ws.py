@@ -554,7 +554,7 @@ def test_limit_terminali_konta_osobistego(client: TestClient, settings: Settings
         kod, blad = zamkniecie_po_odmowie(client)
         assert kod == 4429
         assert blad is not None and blad["kod"] == "LIMIT_TERMINALI"
-        assert "2" in blad["komunikat"] and "Pro" in blad["komunikat"]
+        assert "2" in blad["komunikat"] and "Professional" in blad["komunikat"]
         # Po zamknięciu jednego wolne miejsce wraca od razu.
         pierwszy.sesja.close(1000)
         time.sleep(1.5)
@@ -565,7 +565,7 @@ def test_limit_terminali_konta_osobistego(client: TestClient, settings: Settings
 @bez_powloki
 def test_limit_terminali_planu_pro(client: TestClient, settings: Settings) -> None:  # noqa: F811
     z_projektem(client, settings)
-    zapisz_plan(settings, "pro")
+    zapisz_plan(settings, "professional")
     with contextlib.ExitStack() as stos:
         gniazda = [stos.enter_context(terminal_ws(client)) for _ in range(4)]
         for gniazdo in gniazda:
@@ -573,7 +573,7 @@ def test_limit_terminali_planu_pro(client: TestClient, settings: Settings) -> No
         assert gniazda[0].ramki[0]["limity"]["terminale"] == 4
         kod, blad = zamkniecie_po_odmowie(client)
         assert kod == 4429
-        assert blad is not None and "4" in blad["komunikat"] and "Pro" not in blad["komunikat"]
+        assert blad is not None and "4" in blad["komunikat"] and "Professional" not in blad["komunikat"]
 
 
 @bez_powloki

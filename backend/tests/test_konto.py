@@ -14,7 +14,7 @@ from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
-from home_atrapa import AtrapaHome
+from home_atrapa import ADRES, AtrapaHome
 from sesja_pomoc import zaloguj, zaloguj_administratora
 
 from nexus.api.app import create_app
@@ -64,7 +64,8 @@ def test_profil_administratora_nie_jest_kontem_klienta(client: TestClient) -> No
         "nazwa": "Administrator",
         "email": "",
         "plan": "administrator",
-        "gosc": False,
+        "asystent": True,
+        "plany": f"{ADRES}/konto/plany",
         "wlasne_konto": False,
         "panel_konta": "/api/auth/home/konto",
     }
@@ -83,7 +84,8 @@ def test_profil_konta_klienta_z_pamieci_kont_home(client: TestClient, home: Atra
         "nazwa": "Anna Kowalska",
         "email": "anna@example.com",
         "plan": "pro",
-        "gosc": False,
+        "asystent": True,
+        "plany": f"{ADRES}/konto/plany",
         "wlasne_konto": True,
         "panel_konta": "/api/auth/home/konto",
     }

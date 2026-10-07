@@ -14,11 +14,8 @@ from nexus.models.portal import PortalContent
 
 # Ścieżki stron portalu bez własnego wpisu w bazie (sekcje stałe interfejsu). Kolejność i zestaw
 # odpowiadają trasowaniu w ``frontend/src/portal/trasy.ts``; adres strony produktu to korzeń witryny,
-# bo „/start” pokazuje tę samą treść i wskazuje „/” jako kanoniczny. Trzy strony zgodności są
-# publiczne i indeksowalne, więc mają wpis w mapie — rzadko się zmieniają, stąd niski priorytet.
-#: ``/wyprobuj`` celowo poza mapą: to ekran wejścia do aplikacji, nie treść do indeksowania
-#: (konto próbne powstaje dopiero po kliknięciu „Zacznij”, nie przy wczytaniu adresu); strona ma
-#: „noindex” (``nexus.api.znaczniki``).
+# bo „/start” pokazuje tę samą treść i wskazuje „/” jako kanoniczny. Dokumenty prawne i kontakt
+# są na stronie platformy Nexus Home (``nexus.api.znaczniki.PRZENIESIONE_DO_HOME``), nie w tej mapie.
 STRONY_STALE = (
     ("/", "1.0", "daily"),
     ("/portal", "0.9", "daily"),
@@ -30,11 +27,20 @@ STRONY_STALE = (
     ("/portal/dokumentacja", "0.8", "weekly"),
     ("/portal/blog", "0.8", "daily"),
     ("/portal/wiedza", "0.8", "weekly"),
-    ("/portal/kontakt", "0.5", "monthly"),
-    ("/portal/prywatnosc", "0.4", "yearly"),
-    ("/portal/regulamin", "0.4", "yearly"),
-    ("/portal/cookies", "0.4", "yearly"),
 )
+#: Strona platformy Nexus Home: konto, plany, dokumenty prawne i kontakt (umowa planów platformy).
+ADRES_PLATFORMY = "https://danaco-nexus.pl"
+
+#: Dawne adresy Nexusa, które prowadzą dziś do Nexus Home (301). Wejście bez konta zastąpiło
+#: zakładanie konta Home, a dokumenty prawne i kontakt są wspólne dla całej platformy.
+PRZENIESIONE_DO_HOME: dict[str, str] = {
+    "/wyprobuj": "/api/auth/home/zaloz-konto",
+    "/portal/regulamin": f"{ADRES_PLATFORMY}/regulamin",
+    "/portal/prywatnosc": f"{ADRES_PLATFORMY}/prywatnosc",
+    "/portal/cookies": f"{ADRES_PLATFORMY}/cookies",
+    "/portal/kontakt": f"{ADRES_PLATFORMY}/kontakt",
+}
+
 # Ścieżka listy dla każdego rodzaju treści; pozycje trafiają pod ``<lista>/<slug>``.
 SCIEZKI = {
     "blog": "/portal/blog",
@@ -164,15 +170,20 @@ OPISY_STRON_LLMS = {
     "/portal/funkcje": "Funkcje asystenta i aplikacji",
     "/portal/zastosowania": "Zastosowania w domu, w firmie i w biurze",
     "/portal/narzedzia": "Narzędzia i programy, z których korzysta agent",
-    "/portal/cennik": "Cennik planów Osobisty, Pro i Grupa",
+    "/portal/cennik": "Cennik planów platformy Nexus z cenami brutto i netto",
     "/portal/dokumentacja": "Dokumentacja dla użytkowników",
     "/portal/blog": "Blog",
     "/portal/wiedza": "Centrum wiedzy",
-    "/portal/kontakt": "Kontakt i dane firmy",
-    "/portal/prywatnosc": "Polityka prywatności",
-    "/portal/regulamin": "Regulamin",
-    "/portal/cookies": "Pliki cookie",
 }
+#: Konto, plany i dokumenty prawne w /llms.txt — strony platformy Nexus Home.
+STRONY_PLATFORMY_LLMS = (
+    ("/zaloz-konto", "Zakładanie konta Nexus Home – jedno konto do wszystkich aplikacji"),
+    ("/konto/plany", "Wybór planu"),
+    ("/regulamin", "Regulamin"),
+    ("/prywatnosc", "Polityka prywatności"),
+    ("/cookies", "Pliki cookie"),
+    ("/kontakt", "Kontakt i dane firmy"),
+)
 OPIS_LLMS = (
     "Danaco Nexus to osobisty asystent AI po polsku, działający w chmurze na serwerze w Unii Europejskiej "
     "i otwierany jako aplikacja w przeglądarce, na Windows, Androidzie i iPhonie. Na polecenie wykonuje "
@@ -189,6 +200,8 @@ def llms(baza: str, pozycje: list[PortalContent]) -> str:
             continue
         opis = OPISY_STRON_LLMS.get(sciezka, "")
         wiersze.append(f"- [{opis or sciezka}]({baza}{sciezka})")
+    wiersze += ["", "## Konto, plany i dokumenty", ""]
+    wiersze += [f"- [{opis}]({ADRES_PLATFORMY}{sciezka})" for sciezka, opis in STRONY_PLATFORMY_LLMS]
     rodzaje = (("dokumentacja", "Dokumentacja"), ("wiedza", "Centrum wiedzy"), ("blog", "Blog"))
     for rodzaj, naglowek in rodzaje:
         wpisy = [r for r in pozycje if r.kind == rodzaj and not (r.seo or {}).get("noindex")]

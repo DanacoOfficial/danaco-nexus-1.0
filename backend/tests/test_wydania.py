@@ -776,12 +776,14 @@ def test_klienci_wersja_z_commita_manifest_i_podpis_warunkowy(repo: Path, tmp_pa
     assert _git(repo, env, "status", "--porcelain") == stan_przed
 
 
-def test_katalog_narzedzi_odtwarza_sie_z_kodu_bez_zmiany_liczby_programow(tmp_path: Path) -> None:
-    """Z45: hak `prebuild` nie może zmieniać pliku śledzonego — katalog narzędzi wynika z kodu.
+def test_katalog_narzedzi_odtwarza_sie_z_kodu_a_liczbe_programow_z_rejestru(tmp_path: Path) -> None:
+    """Z45: katalog narzędzi wynika z kodu, a liczba programów — z rejestru serwera, w dół do setek.
 
-    Liczba programów zależy od katalogu serwera, więc generator zostawia zapisaną, dopóki nie
-    dostanie `--odswiez-programy`; reszta pliku musi być taka jak zatwierdzona w repozytorium.
+    Poza wierszem `LICZBA_PROGRAMOW` plik musi być taki jak zatwierdzony w repozytorium; bez katalogu
+    serwera zostaje liczba zapisana w pliku.
     """
+    from nexus.programy_serwera import liczba_programow
+
     projekt = tmp_path / "projekt"
     skrypt = projekt / "frontend" / "scripts" / "narzedzia.py"
     skrypt.parent.mkdir(parents=True)
@@ -791,23 +793,23 @@ def test_katalog_narzedzi_odtwarza_sie_z_kodu_bez_zmiany_liczby_programow(tmp_pa
     cel.parent.mkdir(parents=True)
     cel.write_text("export const LICZBA_PROGRAMOW = 777;\n", encoding="utf-8")
 
-    def generuj(*argumenty: str) -> str:
-        polecenie = [sys.executable, str(skrypt), *argumenty]
-        wynik = subprocess.run(polecenie, capture_output=True, text=True, timeout=300, check=False)
-        assert wynik.returncode == 0, wynik.stderr
-        return cel.read_text(encoding="utf-8")
+    polecenie = [sys.executable, str(skrypt)]
+    wynik = subprocess.run(polecenie, capture_output=True, text=True, timeout=300, check=False)
+    assert wynik.returncode == 0, wynik.stderr
+    wygenerowany = cel.read_text(encoding="utf-8")
+
+    na_serwerze = liczba_programow()
+    oczekiwana = na_serwerze // 100 * 100 if na_serwerze else 777
+    assert f"export const LICZBA_PROGRAMOW = {oczekiwana};" in wygenerowany
+    zatwierdzony = (KORZEN / "frontend" / "src" / "dane" / "narzedzia.ts").read_text(encoding="utf-8")
 
     def bez_liczby(tekst: str) -> str:
         return re.sub(r"LICZBA_PROGRAMOW = \d+;", "LICZBA_PROGRAMOW = N;", tekst)
 
-    wygenerowany = generuj()
-    assert "export const LICZBA_PROGRAMOW = 777;" in wygenerowany
-    zatwierdzony = (KORZEN / "frontend" / "src" / "dane" / "narzedzia.ts").read_text(encoding="utf-8")
     assert bez_liczby(wygenerowany) == bez_liczby(zatwierdzony), (
         "katalog narzędzi w repozytorium nie odpowiada rejestrowi w kodzie — "
         "cd frontend && npm run narzedzia, potem zatwierdź frontend/src/dane/narzedzia.ts"
     )
-    assert "LICZBA_PROGRAMOW = 777;" not in generuj("--odswiez-programy")
 
 
 NODE = shutil.which("node") or "/danaco/programy/kod/node/bin/node"

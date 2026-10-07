@@ -262,7 +262,7 @@ async def computers(request: Request, sesja: UserSession = Depends(require_sessi
     """Komputery konta podłączone w tej chwili do Nexus Desktop.
 
     Wykaz zawęża się do kluczy urządzeń tego konta: rejestr jest wspólny dla instalacji,
-    więc bez zawężenia konto próbne widziało maszynę właściciela instalacji.
+    więc bez zawężenia inne konto widziało maszynę właściciela instalacji.
     """
     settings = request.app.state.settings
     broker = sync_broker(settings)

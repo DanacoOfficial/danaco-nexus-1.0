@@ -1,6 +1,6 @@
 """Pomiar lejka: ``POST /api/lejek/zrodlo`` — źródło pierwszego wejścia konta.
 
-Interfejs wysyła je zaraz po założeniu konta próbnego i po pierwszym logowaniu. Przy wyłączonym
+Interfejs wysyła je po pierwszym logowaniu. Przy wyłączonym
 ``NEXUS_LEJEK_ZRODLO_WEJSCIA`` odpowiada ``zapisane: false`` i niczego nie zapisuje.
 """
 

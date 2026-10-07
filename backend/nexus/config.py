@@ -89,15 +89,11 @@ class Settings(BaseSettings):
     # Ile razy przebieg przerwany restartem procesu roboczego (wydanie, awaria) wraca do
     # kolejki i kontynuuje tę samą sesję CLI; granica chroni przed pętlą awarii.
     run_resume_max: int = 10
-    # Pułap kredytów jednego zadania według planu konta, niezależny od salda: pary
-    # „klucz=kredyty” po przecinku — „gosc” (konto próbne bez rejestracji), „probny” (okres
-    # próbny i konto bez opłaconego planu), kod planu z katalogu i „*” dla pozostałych.
-    # Pusto albo 0 = bez pułapu. Strażnik przebiegu zatrzymuje zadanie z powodem „pulap”.
+    # Pułap kredytów jednego zadania, niezależny od salda: pary „klucz=kredyty” po przecinku.
+    # „osobisty” to podstawa mnożona przez krotność pracy agenta z planu Home
+    # (``nexus_krotnosc_agenta``); kod planu bez krotności (np. „bez_limitu”), „probny”
+    # (konto bez opłaconego planu) i „*” dla pozostałych. Pusto albo 0 = bez pułapu.
     pulap_przebiegu: str = ""
-    # Konto próbne (bez rejestracji): krótszy limit czasu zadania i zadania badawczego w minutach;
-    # 0 = jak dla pozostałych kont (run_timeout_minutes, run_timeout_research_minutes).
-    gosc_run_timeout_minutes: int = 0
-    gosc_run_timeout_research_minutes: int = 0
     tool_timeout_minutes: int = 90
     mcp_startup_timeout_s: int = 60
 
@@ -209,23 +205,6 @@ class Settings(BaseSettings):
     @property
     def home_wystawca_tokenow(self) -> str:
         return (self.home_wystawca or self.home_url).rstrip("/")
-    #: Ile kont próbnych wolno założyć z jednego adresu IP na dobę. Piątka blokowała całe
-    #: biuro i użytkowników jednego operatora komórkowego (wspólny adres za NAT-em), a
-    #: „Wejdź bez rejestracji” jest główną drogą wejścia ze strony produktu.
-    goscie_na_adres: int = 20
-    # Sól skrótu adresu w liczniku kont próbnych w Valkey (adres IP nie leży tam jawnie).
-    # Pusta — sól wyprowadzona z ustawień instalacji; ustawiona — nie da się jej odgadnąć.
-    goscie_sol: str = ""
-
-    @property
-    def sol_gosci(self) -> str:
-        """Sól licznika kont próbnych: ``NEXUS_GOSCIE_SOL`` albo skrót ustawień tej instalacji."""
-        if self.goscie_sol:
-            return self.goscie_sol
-        import hashlib
-
-        return hashlib.sha256(f"{self.database_url}|{self.data_dir}".encode()).hexdigest()
-
     # --- moduł research ---
     # Pobieranie stron (web_fetch_page, zapis strony w bazie wiedzy): limity i czas oczekiwania.
     research_page_max_mb: int = 8
@@ -241,9 +220,7 @@ class Settings(BaseSettings):
     # --- moduł biuro ---
     # Poczta: plik z loginem, hasłem i serwerami (deploy/zapisz-poczte.sh; ścieżka względna = w data_dir).
     poczta_config_file: Path = Path("poczta.json")
-    # Zapasowa przestrzeń konta, gdy plan nie podaje własnej (katalog planów w
-    # nexus/platnosci/plany.py rozstrzyga pierwszy: 100 MB w okresie próbnym, 1 GB
-    # w planie Osobistym, 2 GB w Pro i w Grupie).
+    # Zapasowa przestrzeń konta, gdy Nexus Home nie podaje przestrzeni planu (ta ma pierwszeństwo).
     konto_limit_mb: int = 1024
     poczta_timeout_s: int = 30
     poczta_attachments_limit_mb: int = 25
@@ -349,8 +326,9 @@ class Settings(BaseSettings):
     kod_clone_timeout_s: int = 600
     kod_file_preview_kb: int = 1024
     # Terminal powłoki (nexus/api/modules/terminal.py, WebSocket + PTY w piaskownicy): bezczynność
-    # w sekundach (brak wejścia), liczba terminali na konto (plan Pro – osobny limit), czas życia
-    # powłoki po zerwaniu połączenia oraz limity zasobów zakresu systemd (`systemd-run --user --scope`).
+    # w sekundach (brak wejścia), liczba terminali na konto (od planu Professional – osobny limit),
+    # czas życia powłoki po zerwaniu połączenia oraz limity zasobów zakresu systemd
+    # (`systemd-run --user --scope`).
     terminal_bezczynnosc_s: int = 900
     terminal_terminale: int = 2
     terminal_terminale_pro: int = 4
@@ -387,8 +365,8 @@ class Settings(BaseSettings):
     # Strony WWW (Twórca stron): limit rozmiaru jednej strony.
     tworczy_site_max_mb: int = 200
     # Ile stron konto może mieć opublikowanych naraz według planu (``platnosci.publikacja``):
-    # pary „klucz=liczba” po przecinku — kod planu z katalogu, „probny” (okres próbny, konto
-    # próbne i konto bez opłaconego planu; bez wpisu 0) i „*” dla planów bez własnego wpisu
+    # pary „klucz=liczba” po przecinku — kod planu z katalogu, „probny” (konto bez opłaconego
+    # planu; bez wpisu 0) i „*” dla planów bez własnego wpisu
     # (bez wpisu 0). Pusto = bramka wyłączona, publikacja bez limitu, jak dotąd (decyzja D13).
     strony_limity: str = ""
     # Po ilu dniach od wykrycia publikacja ponad limit planu (plan wygasł albo zmienił się na

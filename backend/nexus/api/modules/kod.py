@@ -121,7 +121,7 @@ async def _project(request: Request, name: str) -> Path:
     """Projekt konta, które wykonuje żądanie; cudzy jest jak nieistniejący.
 
     Projekt to miejsce, w którym agent i terminal uruchamiają programy na serwerze, więc
-    sama ważna sesja nie wystarcza — konto klienta i konto próbne dostają taką samą sesję
+    sama ważna sesja nie wystarcza — konto klienta dostaje taką samą sesję
     jak właściciel instalacji.
     """
     owner = (await require_session(request)).owner_id
@@ -820,7 +820,7 @@ LIMIT_CZASU_S = 600
 #: Ile poleceń wolno wykonać na jednym koncie w oknie czasu.
 #:
 #: Każde polecenie to proces w piaskownicy, a te potrafią zająć rdzeń na kilka minut
-#: (`pytest`, `npm install`, `cargo build`). Bez ograniczenia jedno konto próbne trzymało
+#: (`pytest`, `npm install`, `cargo build`). Bez ograniczenia jedno konto trzymało
 #: serwer w pętli tak długo, jak chciało. Limit jest hojny — ma zatrzymać zalew, a nie
 #: przeszkadzać w pracy.
 POLECEN_NA_OKNO = 60
@@ -1008,7 +1008,7 @@ def _w_piaskownicy(
         raise
     # Środowisko budowane od zera. Poprzednio szło tu całe `os.environ` procesu roboczego:
     # adres bazy, ścieżki do plików z kluczem aplikacji Home i hasłem chmury, adresy usług
-    # wewnętrznych. `node -p process.env` z konta próbnego wypisywał to jednym poleceniem.
+    # wewnętrznych. `node -p process.env` z konta klienta wypisywał to jednym poleceniem.
     return argumenty, czyste, lacze
 
 

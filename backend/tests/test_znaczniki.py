@@ -26,6 +26,9 @@ from nexus.portal.materialy import Material, zapisz
 #: Korzeń repozytorium — test sięga po spis stron trzymany po stronie klienta.
 KORZEN = Path(__file__).resolve().parents[2]
 
+#: Kanoniczny adres strony produktu: host ``nexus.``, nie adres aplikacji z ``Settings.public_url``.
+STRONA = "https://nexus.danaco-nexus.pl"
+
 DOKUMENT = """<!doctype html><html lang="pl"><head>
 <meta charset="utf-8">
 <title>Danaco Nexus</title>
@@ -37,7 +40,7 @@ DOKUMENT = """<!doctype html><html lang="pl"><head>
 def test_podmienia_tytul_opis_i_open_graph() -> None:
     wynik = znaczniki.zastosuj(DOKUMENT, znaczniki.STALE["/portal/cennik"], "https://danaco-nexus.pl")
 
-    assert "<title>Cennik Danaco Nexus – plany Osobisty, Pro i Grupa</title>" in wynik
+    assert "<title>Cennik Danaco Nexus – plany platformy Nexus</title>" in wynik
     assert "Stary opis" not in wynik
     assert "Stary tytuł" not in wynik
     assert 'property="og:url" content="https://danaco-nexus.pl/portal/cennik"' in wynik
@@ -59,12 +62,6 @@ def test_start_wskazuje_korzen_jako_kanoniczny() -> None:
     wynik = znaczniki.zastosuj(DOKUMENT, znaczniki.STALE["/start"], "https://danaco-nexus.pl")
     assert 'rel="canonical" href="https://danaco-nexus.pl/"' in wynik
     assert 'property="og:url" content="https://danaco-nexus.pl/"' in wynik
-
-
-def test_wyprobuj_poza_indeksem() -> None:
-    """Otwarcie „/wyprobuj” zakłada konto próbne — adres nie ma trafiać do wyników."""
-    wynik = znaczniki.zastosuj(DOKUMENT, znaczniki.STALE["/wyprobuj"], "https://danaco-nexus.pl")
-    assert "noindex" in wynik
 
 
 def test_marka_w_tytule_raz() -> None:
@@ -238,10 +235,10 @@ def test_kandydaci_pliku_json_obejmuja_repozytorium_i_wersje_wydania() -> None:
 
 
 def test_plik_json_obejmuje_strone_produktu_i_wszystkie_strony_stale() -> None:
-    """Komplet: „/”, „/start”, „/wyprobuj” i 13 stron portalu z mapy witryny (razem 16 wpisów)."""
+    """Komplet: „/”, „/start” i strony portalu z mapy witryny; dokumenty prawne i kontakt są w Home."""
     z_mapy = {adres for adres, _, _ in kanaly.STRONY_STALE}
-    assert len(z_mapy) == 14
-    assert set(znaczniki.STALE) == z_mapy | {"/start", "/wyprobuj"}
+    assert len(z_mapy) == 10
+    assert set(znaczniki.STALE) == z_mapy | {"/start"}
 
 
 def test_wpis_korzenia_ma_kanoniczny_i_podglad_spoleczny() -> None:
@@ -272,11 +269,12 @@ def _index_html() -> str:
 def test_strona_poza_indeksem_nie_ma_adresu_kanonicznego() -> None:
     """``noindex`` razem z ``canonical`` to sprzeczne sygnały — kanoniczny znika, także ten z dokumentu."""
     z_kanonicznym = DOKUMENT.replace("</head>", '<link rel="canonical" href="https://danaco-nexus.pl/"></head>')
-    wynik = znaczniki.zastosuj(z_kanonicznym, znaczniki.STALE["/wyprobuj"], "https://danaco-nexus.pl")
+    pozycja = znaczniki.Znaczniki("Szkic", "Opis", "/portal/blog/szkic", indeksuj=False)
+    wynik = znaczniki.zastosuj(z_kanonicznym, pozycja, "https://danaco-nexus.pl")
     assert 'content="noindex, nofollow"' in wynik
     assert "canonical" not in wynik
     # Podgląd odsyłacza dalej wskazuje ten adres: to og:url, nie sygnał dla indeksu.
-    assert 'property="og:url" content="https://danaco-nexus.pl/wyprobuj"' in wynik
+    assert 'property="og:url" content="https://danaco-nexus.pl/portal/blog/szkic"' in wynik
 
 
 def test_bez_indeksu_zdejmuje_kanoniczny_i_ustawia_noindex() -> None:
@@ -300,7 +298,6 @@ TABELA_ADRESOW: list[tuple[str, int, str | None]] = [
     # trasy aplikacji z białej listy
     ("/", 200, None),
     ("/start", 200, None),
-    ("/wyprobuj", 200, None),
     ("/zaloguj", 200, None),
     ("/czat", 200, None),
     (f"/c/{UUID}", 200, None),
@@ -336,6 +333,12 @@ TABELA_ADRESOW: list[tuple[str, int, str | None]] = [
     ("/portal/dokumentacja/nie-ma-takiej-strony", 404, None),
     ("/portal/s/nie-ma-takiej-strony", 404, None),
     ("/portal/a/b/c/d", 404, None),
+    # wejście bez konta i dokumenty platformy przeniesione do Nexus Home
+    ("/wyprobuj", 301, "/api/auth/home/zaloz-konto"),
+    ("/portal/regulamin", 301, "https://danaco-nexus.pl/regulamin"),
+    ("/portal/prywatnosc", 301, "https://danaco-nexus.pl/prywatnosc"),
+    ("/portal/cookies", 301, "https://danaco-nexus.pl/cookies"),
+    ("/portal/kontakt", 301, "https://danaco-nexus.pl/kontakt"),
     # jeden adres na stronę: małe litery, bez ukośnika końcowego, „/index.html” to „/”
     ("/Portal/Cennik", 301, "/portal/cennik"),
     ("/PORTAL", 301, "/portal"),
@@ -355,7 +358,8 @@ TABELA_ADRESOW: list[tuple[str, int, str | None]] = [
 
 
 @pytest.fixture
-def ustawienia(tmp_path: Path) -> Settings:
+def ustawienia(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Settings:
+    monkeypatch.delenv("NEXUS_PORTAL_PUBLIC_URL", raising=False)
     (tmp_path / "static").mkdir()
     (tmp_path / "static" / "index.html").write_text(_index_html(), encoding="utf-8")
     return Settings(
@@ -430,9 +434,9 @@ def test_index_html_przy_nawigacji_nadal_przekierowuje(klient: TestClient) -> No
     assert odpowiedz.status_code == 301 and odpowiedz.headers["location"] == "/"
 
 
-def test_biala_lista_tras_aplikacji_ma_dokladnie_osiem_wzorcow() -> None:
+def test_biala_lista_tras_aplikacji_ma_dokladnie_siedem_wzorcow() -> None:
     assert znaczniki.TRASY_APLIKACJI == (
-        "/", "/start", "/wyprobuj", "/zaloguj", "/czat", "/c/<uuid>", "/m/<id>", "/share-target",
+        "/", "/start", "/zaloguj", "/czat", "/c/<uuid>", "/m/<id>", "/share-target",
     )
 
 
@@ -464,7 +468,7 @@ def test_strona_portalu_odrzuca_nieznane_sekcje_i_zbyt_dlugie_adresy(sciezka: st
     [
         ("/", True),
         ("/start", True),
-        ("/wyprobuj", True),
+        ("/wyprobuj", False),
         ("/zaloguj", True),
         ("/czat", True),
         ("/czat/", True),
@@ -509,20 +513,19 @@ def test_adresy_za_logowaniem_dostaja_naglowek_noindex(klient: TestClient) -> No
         assert "x-robots-tag" not in klient.get(adres).headers, adres
 
 
-def test_wyprobuj_ma_noindex_i_nie_ma_adresu_kanonicznego(klient: TestClient) -> None:
-    odpowiedz = klient.get("/wyprobuj")
-    assert 'name="robots" content="noindex, nofollow"' in odpowiedz.text
-    assert "canonical" not in odpowiedz.text
-    assert odpowiedz.headers["x-robots-tag"] == "noindex"
+def test_wyprobuj_odsyla_do_zakladania_konta_w_home(klient: TestClient) -> None:
+    odpowiedz = klient.get("/wyprobuj?utm_source=x")
+    assert odpowiedz.status_code == 301
+    assert odpowiedz.headers["location"] == "/api/auth/home/zaloz-konto?utm_source=x"
 
 
 def test_strona_stala_i_tresc_zachowuja_znaczniki_z_serwera(klient: TestClient) -> None:
     korzen = klient.get("/").text
     assert '<title>Danaco Nexus – osobisty asystent AI w chmurze</title>' in korzen
-    assert 'rel="canonical" href="https://danaco-nexus.pl/"' in korzen
+    assert f'rel="canonical" href="{STRONA}/"' in korzen
     wpis = klient.get("/portal/blog/pierwszy-wpis").text
     assert "<title>Pierwszy wpis – Danaco Nexus</title>" in wpis
-    assert 'rel="canonical" href="https://danaco-nexus.pl/portal/blog/pierwszy-wpis"' in wpis
+    assert f'rel="canonical" href="{STRONA}/portal/blog/pierwszy-wpis"' in wpis
 
 
 def test_host_aplikacji_ma_noindex_w_meta_i_bez_kanonicznego(klient: TestClient) -> None:
@@ -618,8 +621,8 @@ def test_prerender_podaje_tresc_z_root_i_po_jednym_znaczniku(
 
     assert odpowiedz.status_code == 200
     assert "<h1>Cennik</h1>" in odpowiedz.text and "Treść z prerenderu." in odpowiedz.text
-    assert re.search(r"<title>Cennik Danaco Nexus – plany Osobisty, Pro i Grupa</title>", odpowiedz.text)
-    assert 'rel="canonical" href="https://danaco-nexus.pl/portal/cennik"' in odpowiedz.text
+    assert re.search(r"<title>Cennik Danaco Nexus – plany platformy Nexus</title>", odpowiedz.text)
+    assert f'rel="canonical" href="{STRONA}/portal/cennik"' in odpowiedz.text
     assert "Tytuł z budowy" not in odpowiedz.text and "z-budowy" not in odpowiedz.text
     _tylko_jeden(odpowiedz.text)
     assert odpowiedz.headers["cache-control"] == "no-cache"
@@ -636,7 +639,7 @@ def test_prerender_strony_glownej_i_wpisu_z_bazy(klient: TestClient, ustawienia:
 
     assert "<h1>Strona produktu</h1>" in glowna and "<h1>Pierwszy wpis</h1>" in wpis
     assert re.search(r"<title>Pierwszy wpis – Danaco Nexus</title>", wpis)
-    assert 'rel="canonical" href="https://danaco-nexus.pl/portal/blog/pierwszy-wpis"' in wpis
+    assert f'rel="canonical" href="{STRONA}/portal/blog/pierwszy-wpis"' in wpis
     _tylko_jeden(glowna)
     _tylko_jeden(wpis)
 
@@ -651,7 +654,7 @@ def test_bez_pliku_prerenderu_powloka_jak_dotad(klient: TestClient, ustawienia: 
     odpowiedz = klient.get("/portal/cennik")
     assert odpowiedz.status_code == 200
     assert '<div id="root"></div>' in odpowiedz.text
-    assert re.search(r"<title>Cennik Danaco Nexus – plany Osobisty, Pro i Grupa</title>", odpowiedz.text)
+    assert re.search(r"<title>Cennik Danaco Nexus – plany platformy Nexus</title>", odpowiedz.text)
 
 
 @pytest.mark.parametrize("zapytanie", ["widok=chmura", "source=pwa", "share=1", "tekst=abc", "next=%2Fczat"])

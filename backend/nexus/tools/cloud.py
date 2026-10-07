@@ -71,7 +71,7 @@ class CloudClient:
 
     Nextcloud ma jedno konto techniczne. Właściciel instalacji widzi jego całość, a konto
     klienta wyłącznie ``/Konta/<owner>`` — tę samą przestrzeń, którą pokazuje mu moduł
-    Pliki. Bez zawężenia agent konta próbnego przeglądał i pobierał pliki właściciela
+    Pliki. Bez zawężenia agent innego konta przeglądał i pobierał pliki właściciela
     i wszystkich pozostałych kont.
     """
 

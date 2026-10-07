@@ -14,9 +14,9 @@ from sqlalchemy import delete, func, select, update
 from nexus import dopiski, incognito
 from nexus.agent import sesje_kodu
 from nexus.agent.przestrzenie import WorkspaceError, projekt_konta
-from nexus.agent.runner import dane_odmowy
 from nexus.api.auth import oidc_zakres, require_session, wlasciciel
 from nexus.db import Conversation, Database, Message, Run, RunEvent, StoredFile, ToolCall, utcnow
+from nexus.home import asystent
 from nexus.home.rozliczenie import konta_wspolnego_limitu
 from nexus.home.usluga import brak_kredytow, wymagaj_uslugi
 from nexus.platnosci import kredyty
@@ -288,15 +288,6 @@ def build_turns(
 ) -> list[dict[str, Any]]:
     """Składa historię Messages API w tury do wyświetlenia w czacie."""
     turns: list[dict[str, Any]] = []
-    # Odmowy dla konta próbnego (``browser_*``): po odświeżeniu czatu krok znów dostaje „Zobacz plany”.
-    odmowy: dict[str, dict[str, str]] = {}
-    for message in messages:
-        if message.kind != "tool_results":
-            continue
-        for block in message.content:
-            dane = None if block.get("is_error") else dane_odmowy(block)
-            if dane:
-                odmowy[str(block.get("tool_use_id", ""))] = dane
 
     def tura_agenta(message: Message) -> dict[str, Any]:
         """Tura agenta dla przebiegu wiadomości: ostatnia, jeśli to ten sam przebieg, inaczej nowa."""
@@ -363,8 +354,6 @@ def build_turns(
                     "duration_ms": call.duration_ms if call else 0,
                     "files": [files[fid] for fid in (call.output_file_ids if call else []) if fid in files],
                 }
-                if dane := odmowy.get(str(block.get("id", ""))):
-                    krok["data"] = dane
                 previous["items"].append(krok)
     present = {turn["run_id"] for turn in turns if turn["type"] == "assistant"}
     for run_id, run in runs.items():
@@ -493,6 +482,7 @@ async def send_message(
     text = payload.text.strip()
     if not text and not payload.file_ids:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "Wiadomość jest pusta.")
+    await asystent.wymagaj(request.app.state.settings, database, owner)
     # Brak kredytów zatrzymuje zlecenie, zanim ruszy praca. Dowiedzenie się o pustym
     # saldzie w połowie zadania byłoby gorsze niż odmowa na wejściu.
     try:

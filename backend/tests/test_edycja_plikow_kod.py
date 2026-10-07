@@ -13,6 +13,7 @@ import uuid
 from pathlib import Path
 
 from fastapi.testclient import TestClient
+from sesja_pomoc import zaloguj as zaloguj_przestrzen
 from sesja_pomoc import zaloguj_administratora
 from test_api import HEADERS, client, przygotuj_baze, settings  # noqa: F401
 
@@ -186,7 +187,7 @@ def test_cudzy_projekt_jest_jak_nieistniejacy(client: TestClient, settings: Sett
     katalog = z_projektem(client, settings)
     (katalog / "a.txt").write_text("x", encoding="utf-8")
     obcy = drugi_klient(client)
-    assert obcy.post("/api/auth/gosc", headers=HEADERS).status_code == 200
+    zaloguj_przestrzen(obcy, uuid.uuid4())
     wynik = zapisz(obcy, "a.txt", "podmiana", if_match=sha("x"))
     assert wynik.status_code == 404
     assert (katalog / "a.txt").read_text(encoding="utf-8") == "x"

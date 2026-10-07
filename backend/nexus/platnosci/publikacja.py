@@ -1,8 +1,8 @@
 """Publikacja stron klientów według planu: ile stron konto może mieć opublikowanych naraz.
 
 Bramkę włącza ``NEXUS_STRONY_LIMITY`` (``Limity.strony``, ``uprawnienia.limit_stron``); bez
-wpisu publikacja działa jak dotąd, bez limitu. Okres próbny, konto próbne i konto bez
-opłaconego planu nie publikują (klucz „probny”, domyślnie 0) — strona zostaje szkicem
+wpisu publikacja działa jak dotąd, bez limitu. Konto bez
+opłaconego planu nie publikuje (klucz „probny”, domyślnie 0) — strona zostaje szkicem
 z podglądem. Wartości ustala właściciel (decyzja D13).
 
 Sprawdzenie jest w jednym miejscu (``sprawdz_publikacje``). Woła je trasa publikacji
@@ -147,7 +147,7 @@ async def _powiadom(
     from nexus.portal.ustawienia import portal_settings
 
     kto = await konta.pobierz(database, owner)
-    if kto is None or not kto.email or kto.konto_probne:
+    if kto is None or not kto.email:
         return False
     zmienne = _zmienne(
         {

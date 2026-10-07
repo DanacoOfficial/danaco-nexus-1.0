@@ -270,7 +270,6 @@ WSPOLNE_ZASOBY = frozenset(
         "test_kod_terminal.py",
         "test_przegladarka_agenta.py",
         "test_przegladarka_na_zywo.py",
-        "test_przegladarka_na_zywo_gosc.py",
     }
 )
 

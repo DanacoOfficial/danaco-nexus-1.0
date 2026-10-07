@@ -38,7 +38,8 @@ class Rozliczenie:
     nazwa_planu: str
     status: str
     probny: bool
-    konto_probne: bool
+    uslugi: tuple[str, ...]
+    krotnosc_agenta: int
     limity: dict[str, int]
     grupa_id: uuid.UUID | None
     konto_rozliczeniowe: uuid.UUID
@@ -59,7 +60,8 @@ def _z_odpowiedzi(dane: dict[str, Any]) -> Rozliczenie:
         nazwa_planu=str(dane.get("nazwa_planu", "")),
         status=str(dane.get("status", "")),
         probny=bool(dane.get("probny")),
-        konto_probne=bool(dane.get("konto_probne")),
+        uslugi=tuple(str(nazwa) for nazwa in dane.get("uslugi") or ()),
+        krotnosc_agenta=int(dane.get("krotnosc_agenta") or 0),
         limity={nazwa: int(wartosc) for nazwa, wartosc in (dane.get("limity") or {}).items()},
         grupa_id=uuid.UUID(str(grupa["id"])) if grupa.get("id") else None,
         konto_rozliczeniowe=uuid.UUID(str(dane["konto_rozliczeniowe"])),

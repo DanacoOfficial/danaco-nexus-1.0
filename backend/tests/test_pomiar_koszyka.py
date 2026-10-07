@@ -112,7 +112,7 @@ class AtrapaApi:
         assert zadanie.headers.get("x-nexus-request") == "1"
         if sciezka == "/api/auth/me":
             assert zadanie.headers.get("authorization") == f"Bearer {KLUCZ}"
-            return httpx.Response(200, json={"username": "Konto testowe", "cloud_url": "", "gosc": False})
+            return httpx.Response(200, json={"username": "Konto testowe", "cloud_url": ""})
         if sciezka == "/api/conversations":
             return httpx.Response(201, json={"id": str(uuid.uuid4())})
         if sciezka == "/api/files":

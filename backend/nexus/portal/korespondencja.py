@@ -17,6 +17,7 @@ from typing import Any
 from jinja2 import Environment, FileSystemLoader, StrictUndefined, Template
 
 from nexus.portal import formaty_poczty as formaty
+from nexus.portal.kanaly import ADRES_PLATFORMY
 from nexus.portal.ustawienia import PortalSettings
 
 KATALOG = Path(__file__).with_name("szablony_poczty")
@@ -76,8 +77,8 @@ def wspolne(portal: PortalSettings) -> dict[str, str]:
         "link_konta": f"{baza}/portal/konto",
         "link_planu": f"{baza}/m/platnosci",
         "link_ustawien": f"{baza}/m/ustawienia",
-        "link_regulaminu": f"{baza}/portal/regulamin",
-        "link_prywatnosci": f"{baza}/portal/prywatnosc",
+        "link_regulaminu": f"{ADRES_PLATFORMY}/regulamin",
+        "link_prywatnosci": f"{ADRES_PLATFORMY}/prywatnosc",
         "email_pomocy": portal.email_pomocy,
         "firma_nazwa": portal.firma_nazwa,
         "firma_adres": portal.firma_adres,

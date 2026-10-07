@@ -30,7 +30,7 @@ Granice bezpieczeństwa (każda działa niezależnie od pozostałych):
    albo ``systemd-run`` nie działają, terminal odmawia — powłoka nigdy nie startuje bez izolacji,
    także dla właściciela instalacji.
 4. **Limity.** Zakres systemd (``systemd-run --user --scope``): pamięć, CPU, liczba procesów;
-   bezczynność (brak wejścia) kończy sesję; najwyżej 2 terminale na konto (Pro: 4).
+   bezczynność (brak wejścia) kończy sesję; najwyżej 2 terminale na konto (Professional i Ultra AI: 4).
 
 Sesje żyją w pamięci procesu API (jeden proces ``uvicorn``, bez ``--workers``): po zerwaniu
 połączenia powłoka działa jeszcze 60 s i można do niej wrócić (``?sesja=``), dostając ostatnie
@@ -777,9 +777,13 @@ async def _konto(websocket: WebSocket, settings: Settings) -> uuid.UUID | None:
     return rekord.owner_id
 
 
+#: Plany z większą liczbą terminali (``terminal_terminale_pro``); właściciel instalacji ma zwykły limit.
+PLANY_Z_WIEKSZA_LICZBA_TERMINALI = frozenset({"professional", "ultra"})
+
+
 async def _limit_terminali(websocket: WebSocket, settings: Settings, owner: uuid.UUID) -> int:
-    """Terminali na konto: plan Pro ma ``terminal_terminale_pro``, pozostałe (także właściciel
-    instalacji bez planu) ``terminal_terminale``."""
+    """Terminali na konto: Professional i Ultra AI mają ``terminal_terminale_pro``, pozostałe (także
+    właściciel instalacji bez planu) ``terminal_terminale``."""
     from nexus.platnosci.uprawnienia import limity_uzytkownika
 
     try:
@@ -787,7 +791,9 @@ async def _limit_terminali(websocket: WebSocket, settings: Settings, owner: uuid
     except Exception:  # noqa: BLE001 - błąd odczytu planu nie może dać większego limitu
         logger.exception("Terminal: nie udało się odczytać planu konta %s.", owner)
         return settings.terminal_terminale
-    return settings.terminal_terminale_pro if limity.plan == "pro" else settings.terminal_terminale
+    if limity.plan in PLANY_Z_WIEKSZA_LICZBA_TERMINALI:
+        return settings.terminal_terminale_pro
+    return settings.terminal_terminale
 
 
 async def _odmow(polaczenie: Polaczenie, zamkniecie: int, kod: str, komunikat: str = "") -> None:
@@ -890,7 +896,8 @@ async def terminal_projektu(
             komunikat = f"Masz już {limit} otwarte terminale – to najwięcej, na co pozwala Twój plan."
             if limit < settings.terminal_terminale_pro:
                 komunikat += (
-                    f" Zamknij jeden z nich albo przejdź na plan Pro ({settings.terminal_terminale_pro})."
+                    " Zamknij jeden z nich albo przejdź na plan Professional"
+                    f" ({settings.terminal_terminale_pro})."
                 )
             else:
                 komunikat += " Zamknij jeden z nich i spróbuj ponownie."
