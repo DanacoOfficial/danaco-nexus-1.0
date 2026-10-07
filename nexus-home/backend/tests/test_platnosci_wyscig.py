@@ -73,7 +73,7 @@ def _czas(sekundy: int) -> datetime:
     return datetime.fromtimestamp(sekundy, UTC)
 
 
-#: Opłacona sesja kasy planu Pro — tak, jak zakłada ją ``rozpocznij_zakup``.
+#: Opłacona sesja kasy planu Professional — tak, jak zakłada ją ``rozpocznij_zakup``.
 SESJA_KASY: dict[str, Any] = {
     "id": "cs_test_1",
     "object": "checkout.session",
@@ -82,7 +82,7 @@ SESJA_KASY: dict[str, Any] = {
     "customer": KLIENT_STRIPE,
     "subscription": SUBSKRYPCJA_STRIPE,
     "client_reference_id": KONTO_TESTOWE,
-    "metadata": {"uzytkownik": KONTO_TESTOWE, "plan": "pro", "okres": "miesiac"},
+    "metadata": {"uzytkownik": KONTO_TESTOWE, "plan": "professional", "okres": "miesiac"},
 }
 #: Wiersz przed zakupem: ``zapewnij_klienta`` założył klienta Stripe, plan jeszcze bezpłatny.
 PRZED_ZAKUPEM: dict[str, Any] = {
@@ -90,17 +90,17 @@ PRZED_ZAKUPEM: dict[str, Any] = {
     "status": "brak",
     "stripe_customer_id": KLIENT_STRIPE,
 }
-#: Stan po zakupie planu Pro (subskrypcja ``subskrypcja_stripe()``).
+#: Stan po zakupie planu Professional (subskrypcja ``subskrypcja_stripe()``).
 PO_ZAKUPIE: dict[str, Any] = {
     "status": "aktywna",
-    "plan_kod": "pro",
+    "plan_kod": "professional",
     "okres": "miesiac",
     "stripe_customer_id": KLIENT_STRIPE,
     "stripe_subscription_id": SUBSKRYPCJA_STRIPE,
     "okres_od": _czas(OKRES_OD),
     "okres_do": _czas(OKRES_DO),
 }
-#: Opłacony plan Pro, ostatnio zastosowane zdarzenie subskrypcji z chwili 50.
+#: Opłacony plan Professional, ostatnio zastosowane zdarzenie subskrypcji z chwili 50.
 AKTYWNA: dict[str, Any] = {**PO_ZAKUPIE, "zdarzenie_at": _czas(50)}
 
 Zapis = Callable[[Database, str], Awaitable[Any]]

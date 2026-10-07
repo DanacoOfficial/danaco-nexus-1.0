@@ -17,7 +17,7 @@ from fastapi import Request
 from nexus_home.config import Settings
 from nexus_home.db import Database
 from nexus_home.models.konta import PortalUser
-from nexus_home.oidc.roszczenia import PLAN_GOSCIA, aplikacje_z_dostepem, grupa_konta, plan_i_aktywnosc
+from nexus_home.oidc.roszczenia import aplikacje_z_dostepem, plan_i_aktywnosc
 
 PREFIKS_KLUCZA = "nxa_"
 POWOD_KONTO_NIEZNANE = "konto_nieznane"
@@ -54,12 +54,12 @@ class Dostep:
     konto_aktywne: bool
     plan: str | None
     nexus_active: bool
+    uslugi: list[str]
+    krotnosc_agenta: int
     aplikacje: list[str]
     email: str | None
     email_verified: bool
     name: str | None
-    # Grupa konta i rola w niej (``grupa_konta``); ``None`` poza grupą i dla konta nieaktywnego.
-    grupa: dict[str, str] | None = None
 
     def jako_slownik(self) -> dict[str, Any]:
         return {
@@ -70,8 +70,11 @@ class Dostep:
             "konto_aktywne": self.konto_aktywne,
             "plan": self.plan,
             "nexus_active": self.nexus_active,
+            "nexus_uslugi": self.uslugi,
+            "nexus_krotnosc_agenta": self.krotnosc_agenta,
             "aplikacje": self.aplikacje,
-            "grupa": self.grupa,
+            # Grup już nie ma; pole zostaje dla zgodności aplikacji (umowa kont: wycofywane).
+            "grupa": None,
             "email": self.email,
             "email_verified": self.email_verified,
             "name": self.name,
@@ -84,7 +87,7 @@ async def ocen_dostep(database: Database, owner: uuid.UUID, aplikacja: str) -> D
         konto = await session.get(PortalUser, owner)
     if konto is None or not konto.active:
         powod = POWOD_KONTO_NIEZNANE if konto is None else POWOD_KONTO_NIEAKTYWNE
-        return Dostep(owner, aplikacja, False, powod, False, None, False, [], None, False, None)
+        return Dostep(owner, aplikacja, False, powod, False, None, False, [], 0, [], None, False, None)
     usluga = await plan_i_aktywnosc(database, owner)
     return Dostep(
         sub=owner,
@@ -94,9 +97,10 @@ async def ocen_dostep(database: Database, owner: uuid.UUID, aplikacja: str) -> D
         konto_aktywne=True,
         plan=usluga.plan,
         nexus_active=usluga.aktywna,
+        uslugi=list(usluga.uslugi),
+        krotnosc_agenta=usluga.krotnosc_agenta,
         aplikacje=aplikacje_z_dostepem(True),
         email=konto.email,
-        email_verified=bool(konto.email_confirmed_at and konto.plan != PLAN_GOSCIA),
+        email_verified=bool(konto.email_confirmed_at),
         name=konto.name or konto.email,
-        grupa=await grupa_konta(database, owner),
     )

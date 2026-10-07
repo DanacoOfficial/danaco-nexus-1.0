@@ -7,7 +7,9 @@ od kolejności ładowania modułów.
 
 from __future__ import annotations
 
-from nexus_home.platnosci.kredyty import COLUMNS, RuchKredytow, SaldoKredytow  # noqa: F401
+from nexus_home.platnosci.kredyty import COLUMNS as KOLUMNY_KREDYTOW
+from nexus_home.platnosci.kredyty import RuchKredytow, SaldoKredytow  # noqa: F401
+from nexus_home.platnosci.model import COLUMNS as KOLUMNY_PLANOW
 from nexus_home.platnosci.model import (  # noqa: F401
     Faktura,
     Kupon,
@@ -15,3 +17,5 @@ from nexus_home.platnosci.model import (  # noqa: F401
     Subskrypcja,
     ZdarzenieStripe,
 )
+
+COLUMNS = [*KOLUMNY_KREDYTOW, *KOLUMNY_PLANOW]

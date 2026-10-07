@@ -1,7 +1,7 @@
 # strona
 
 ## Cel
-Statyczna strona `danaco-nexus.pl`: strona główna (marka Danaco Nexus, produkty, konto, plany, pytania) oraz strony konta: logowanie, zakładanie konta i panel konta. HTML, CSS i JavaScript (moduły ES) bez zależności zewnętrznych, kroje lokalnie, jeden jasny motyw.
+Statyczna strona `danaco-nexus.pl`: strona główna (marka Danaco Nexus, produkty, konto, plany, pytania), strony konta: logowanie, zakładanie konta i panel konta, oraz dokumenty platformy: regulamin, polityka prywatności, pliki cookie i kontakt. HTML, CSS i JavaScript (moduły ES) bez zależności zewnętrznych, kroje lokalnie, jeden jasny motyw.
 
 ## Kto korzysta
 Wydanie strony (koordynator, Caddy serwuje katalog jako pliki statyczne), autorzy treści i interfejsu Nexus Home.
@@ -18,6 +18,7 @@ Sekcja `#plan` w `konto.html` pokazuje plan z `GET /api/konto/ja` i prowadzi do 
 | `index.html` | cała strona; produkt to jeden element `li.produkt` na liście `ul.produkty` | ręcznie | tak |
 | `css/strona.css` | style strony, kolory i kroje jako zmienne w `:root` | ręcznie | tak |
 | `konto.html`, `zaloguj.html`, `zaloz-konto.html` | panel konta (profil, plan, bezpieczeństwo, aplikacje), logowanie, zakładanie konta | ręcznie | tak |
+| `regulamin.html`, `prywatnosc.html`, `cookies.html`, `kontakt.html`, `css/dokumenty.css` | dokumenty platformy pod `/regulamin`, `/prywatnosc`, `/cookies`, `/kontakt` (Nexus Home, Nexus, Nexus One, Nexus Mail); strony generowane z `deploy/dokumenty/tresc.json` poleceniem `deploy/dokumenty/generuj.py`, nie edytuje się ich ręcznie | generator | tak |
 | `css/konto.css` | style stron konta (układ panelu, listy, stany); wspólne formularze i komunikaty są w `css/strona.css` | ręcznie | tak |
 | `js/strona.js` | menu, okno logowania, przejście do konta dla zalogowanego; formularze logowania i zakładania konta strony głównej | ręcznie | tak |
 | `js/api.js` | żądania do `/api/konto/*` z nagłówkiem `X-Nexus-Request`, komunikaty błędów, bezpieczne przejście na adres powrotu | ręcznie | tak |

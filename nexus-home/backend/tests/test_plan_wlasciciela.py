@@ -19,4 +19,4 @@ def test_plan_wlasciciela_nie_jest_w_cenniku_ani_do_kupienia() -> None:
     assert PLAN_BEZ_LIMITU not in KATALOG, "cennik i plany w bazie powstają z KATALOG"
     ustawienia = UstawieniaPlatnosci()
     for okres in ("miesiac", "rok"):
-        assert do_kupienia(PLAN_BEZ_LIMITU, okres, ustawienia, 10_000) is False
+        assert do_kupienia(PLAN_BEZ_LIMITU, okres, ustawienia) is False
