@@ -62,7 +62,7 @@ def wiersz_tekstu(tekst: str) -> str:
     return re.sub("\x00(\\d+)\x00", lambda m: kod[int(m.group(1))], tekst)
 
 
-def tabela(linie: list[str], etykieta: str) -> str:
+def tabela(linie: list[str]) -> str:
     def komorki(linia: str) -> list[str]:
         return [komorka.strip() for komorka in linia.strip().strip("|").split("|")]
 
@@ -72,13 +72,13 @@ def tabela(linie: list[str], etykieta: str) -> str:
     cialo = "".join(
         "<tr>" + "".join(f"<td>{wiersz_tekstu(k)}</td>" for k in wiersz) + "</tr>" for wiersz in wiersze
     )
-    return f'<div class="tabela-przewijana" tabindex="0" role="region" aria-label="{html.escape(etykieta, quote=True)}"><table><thead><tr>{glowa}</tr></thead><tbody>{cialo}</tbody></table></div>'
+    return f'<div class="tabela-przewijana" tabindex="0"><table><thead><tr>{glowa}</tr></thead><tbody>{cialo}</tbody></table></div>'
 
 
-def blok(tekst: str, etykieta: str) -> str:
+def blok(tekst: str) -> str:
     linie = tekst.split("\n")
     if linie[0].startswith("|"):
-        return tabela(linie, etykieta)
+        return tabela(linie)
     if linie[0].startswith("- "):
         return "<ul>" + "".join(f"<li>{wiersz_tekstu(l[2:])}</li>" for l in linie) + "</ul>"
     if re.match(r"\d+\. ", linie[0]):
@@ -90,8 +90,8 @@ def blok(tekst: str, etykieta: str) -> str:
     return f"<p>{wiersz_tekstu(tekst)}</p>"
 
 
-def markdown(tekst: str, etykieta: str) -> str:
-    return "\n".join(blok(b, etykieta) for b in tekst.split("\n\n"))
+def markdown(tekst: str) -> str:
+    return "\n".join(blok(b) for b in tekst.split("\n\n"))
 
 
 def naglowek_strony(tytul: str, opis: str, adres: str, robots: str = "index") -> str:
@@ -149,7 +149,7 @@ def stopka(dane: dict) -> str:
       <nav aria-labelledby="st-konto"><h2 id="st-konto">Konto</h2><ul>
         <li><a href="zaloz-konto">Załóż konto</a></li>
         <li><a href="zaloguj">Zaloguj się</a></li>
-        <li><a href="/#plany">Plany</a></li>
+        <li><a href="{ADRES_STRONY}/#plany">Plany</a></li>
       </ul></nav>
       <nav aria-labelledby="st-kontakt"><h2 id="st-kontakt">Kontakt</h2><ul>
         <li><a href="kontakt">Dane kontaktowe</a></li>
@@ -172,7 +172,7 @@ def strona_dokumentu(klucz: str, dane: dict) -> str:
     spis = "".join(f'<li><a href="#{s["id"]}">{html.escape(s["tytul"])}</a></li>' for s in dok["sekcje"])
     rozdzialy = "".join(
         f'<section aria-labelledby="{s["id"]}" class="rozdzial"><h2 id="{s["id"]}">{html.escape(s["tytul"])}</h2>'
-        f"{markdown(s['tresc'], s['tytul'])}</section>\n"
+        f"{markdown(s['tresc'])}</section>\n"
         for s in dok["sekcje"]
     )
     powiazane = "".join(
@@ -238,7 +238,7 @@ def strona_kontaktu(dane: dict) -> str:
       <ul class="karty-odsylaczy">{karty}</ul>
     </section>
     <nav class="powiazane" aria-labelledby="powiazane-tytul">
-      <h2 id="powiazane-tytul">Dokumenty</h2>
+      <h2 id="powiazane-tytul">Dokumenty platformy</h2>
       <ul>{"".join(f'<li><a href="{k}">{ETYKIETY_ODSYLACZY[k]}</a></li>' for k in KOLEJNOSC)}</ul>
     </nav>
   </div>
