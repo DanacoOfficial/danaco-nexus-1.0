@@ -1,8 +1,9 @@
 """Usunięcie danych konta w Nexusie: rozmowy, pliki, baza wiedzy, strony, projekty, chmura.
 
-Konto istnieje w Nexus Home; Nexus trzyma dane pracy przypięte do ``sub``. Po usunięciu konta w Home
-dane w Nexusie usuwa ``nexus-cli usun-dane-konta <sub>`` (regulamin i polityka prywatności mówią
-o przechowywaniu „do czasu usunięcia konta”). Konto właściciela instalacji nie da się tędy usunąć.
+Konto istnieje w Nexus Home; Nexus trzyma dane pracy przypięte do ``sub``. Regulamin i polityka
+prywatności mówią o przechowywaniu „do czasu usunięcia konta”, więc proces roboczy produkcji raz na dobę
+pyta Home o każde znane konto (``uzgodnij_konta_z_home``) i usuwa dane konta, którego Home już nie zna.
+Ręcznie to samo robi ``nexus-cli usun-dane-konta <sub>``. Konto właściciela instalacji nie da się tędy usunąć.
 
 Konto próbne ma znikać po dwóch dniach razem z rozmowami i plikami: proces roboczy usuwa jego dane
 w Nexusie i konto w Home. Konto próbne, które w Home kupiło plan, zostaje (Home odpowiada 409).
@@ -36,7 +37,8 @@ from nexus.db import (
     UserSession,
     utcnow,
 )
-from nexus.home import klient
+from nexus.demo.przebieg import WLASCICIEL_POKAZU
+from nexus.home import klient, konta
 from nexus.models.agenci import AgentUzytkownika
 from nexus.models.biuro import PendingAction
 from nexus.models.konta_home import KontoHome, LogowanieHome
@@ -62,6 +64,12 @@ class UsuniecieNiedozwolone(ValueError):
 class PrzebiegiTrwaja(RuntimeError):
     """Zadania konta nie zatrzymały się w wyznaczonym czasie; dane zostają do ponownej próby."""
 
+
+#: Jak często to samo konto jest sprawdzane w Home i ile kont sprawdza jeden bieg uzgodnienia.
+SPRAWDZANIE_KONTA_CO = timedelta(hours=24)
+KONT_NA_BIEG = 200
+#: Odpowiedź Home o koncie, którego nie ma (usunięte albo nigdy nie istniało).
+KONTO_NIEZNANE = "konto_nieznane"
 
 #: Jak długo usunięcie konta czeka na zatrzymanie jego zadań (tyle samo co usunięcie rozmowy).
 ZATRZYMANIE_PRZED_USUNIECIEM_S = 20.0
@@ -398,4 +406,67 @@ async def usun_wygasle_konta_probne(settings: Settings, database: Database) -> i
         usuniete += 1
     if usuniete:
         logger.info("Usunięto %d wygasłych kont próbnych.", usuniete)
+    return usuniete
+
+
+async def _konta_do_sprawdzenia(
+    settings: Settings, database: Database
+) -> tuple[list[uuid.UUID], set[uuid.UUID]]:
+    """Konta do zapytania Home: znane (dawno niesprawdzane) i przestrzenie z danymi bez wpisu konta.
+
+    Zwraca listę do sprawdzenia i zbiór tych, które Nexus już kiedyś widział w Home (mają wpis).
+    """
+    granica = utcnow() - SPRAWDZANIE_KONTA_CO
+    pomijane = {ADMIN_OWNER, WLASCICIEL_POKAZU}
+    if settings.admin_sub:
+        pomijane.add(uuid.UUID(settings.admin_sub))
+    async with database.session() as session:
+        znane = set((await session.scalars(select(KontoHome.sub))).all())
+        do_sprawdzenia = list(
+            (
+                await session.scalars(
+                    select(KontoHome.sub)
+                    .where(KontoHome.sprawdzono_at < granica)
+                    .order_by(KontoHome.sprawdzono_at)
+                )
+            ).all()
+        )
+        for model in (Conversation, StoredFile):
+            wlasciciele = (await session.scalars(select(model.owner_id).distinct())).all()
+            do_sprawdzenia.extend(owner for owner in wlasciciele if owner not in znane)
+    kolejka = list(dict.fromkeys(owner for owner in do_sprawdzenia if owner not in pomijane))
+    return kolejka[:KONT_NA_BIEG], znane
+
+
+async def uzgodnij_konta_z_home(settings: Settings, database: Database) -> int:
+    """Usuwa dane kont, których Nexus Home już nie zna; zwraca liczbę kont z usuniętymi danymi.
+
+    Usuwane są tylko konta, które Nexus wcześniej widział w Home (wpis w pamięci kont): przestrzeń
+    z danymi bez takiego wpisu i nieznana w Home to konto sprzed przeniesienia do Home — zostaje
+    i trafia do dziennika (przeniesienie albo ``nexus-cli usun-dane-konta`` decyduje operator).
+    Gdy Home nie odpowiada, bieg kończy się bez zmian. Tylko produkcja (``NEXUS_PETLE_PRODUKCYJNE``):
+    przedsionek pyta własnego Home i uznałby konta produkcji za nieznane.
+    """
+    kolejka, znane = await _konta_do_sprawdzenia(settings, database)
+    usuniete = 0
+    for sub in kolejka:
+        try:
+            dane = await klient.dostep_konta(settings, sub)
+        except klient.BladHome as blad:
+            logger.warning("Uzgodnienie kont z Nexus Home przerwane: %s", blad)
+            break
+        if dane.get("powod") != KONTO_NIEZNANE:
+            await konta.zapisz(database, sub, dane)
+            continue
+        if sub not in znane:
+            logger.warning("Przestrzeń %s ma dane, a Nexus Home nie zna takiego konta — zostaje.", sub)
+            continue
+        try:
+            await usun_dane_konta(settings, database, sub)
+        except PrzebiegiTrwaja:
+            logger.info("Konto %s usunięte w Home: zadanie jeszcze się zatrzymuje, usunięcie później.", sub)
+            continue
+        usuniete += 1
+    if usuniete:
+        logger.info("Usunięto dane %d kont usuniętych w Nexus Home.", usuniete)
     return usuniete

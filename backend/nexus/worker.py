@@ -41,6 +41,7 @@ from nexus.usuwanie_konta import (
     sprzataj_przeterminowane,
     usun_osierocone_miniatury,
     usun_wygasle_konta_probne,
+    uzgodnij_konta_z_home,
 )
 
 logger = logging.getLogger("nexus.worker")
@@ -57,6 +58,8 @@ KOLEJKA_POCZTY_CO_SEKUND = 10.0
 # Publikacje stron ponad limit planu: karencja liczy się w dniach, godzina wystarcza.
 WYCOFANIE_STRON_CO_SEKUND = 3600.0
 PONAWIANIE_OBCIAZEN_CO_SEKUND = 60.0
+# Jeden bieg sprawdza do 200 kont; każde konto co dobę (``usuwanie_konta.SPRAWDZANIE_KONTA_CO``).
+UZGODNIENIE_KONT_CO_SEKUND = 3600.0
 # Rozmowy incognito po bezczynności: przy kroku co godzinę rozmowa z limitem 2 h żyłaby do 3 h.
 SPRZATANIE_INCOGNITO_CO_SEKUND = 300.0
 
@@ -85,6 +88,10 @@ PETLE_PRODUKCYJNE: tuple[PetlaProdukcyjna, ...] = (
     # Obsłużone zgłoszenia z formularza kontaktowego po okresie przechowywania (CZ-4, D41);
     # bez NEXUS_PORTAL_KONTAKT_PRZECHOWANIE_DNI krok nic nie robi.
     PetlaProdukcyjna("usuwanie obsłużonych zgłoszeń", WYCOFANIE_STRON_CO_SEKUND, usun_obsluzone),
+    # Konta usunięte w Nexus Home: dane w Nexusie znikają (RODO — przechowywanie do usunięcia konta).
+    PetlaProdukcyjna(
+        "usuwanie danych kont usuniętych w Home", UZGODNIENIE_KONT_CO_SEKUND, uzgodnij_konta_z_home
+    ),
 )
 
 
@@ -96,6 +103,7 @@ def petle_produkcyjne(settings: Settings) -> tuple[PetlaProdukcyjna, ...]:
     kodu. Przełącznik jest domyślnie wyłączony: brak wpisu w konfiguracji to brak pętli.
     """
     return PETLE_PRODUKCYJNE if settings.petle_produkcyjne else ()
+
 
 _CLAIM_TEMPLATE = """
 UPDATE runs SET status = 'running', worker_id = :worker, started_at = COALESCE(started_at, {now}),
@@ -233,9 +241,7 @@ class Worker:
         await self._database.create_schema()
         # Sprawdzenie bwrap i lista sekretów łańcucha w tle, zanim ruszą przebiegi (też wznowione).
         asyncio.get_running_loop().run_in_executor(None, piaskownica.przygotuj)
-        recovered = await recover_stale_runs(
-            self._database, self._worker_id, self._settings.run_resume_max
-        )
+        recovered = await recover_stale_runs(self._database, self._worker_id, self._settings.run_resume_max)
         if recovered:
             logger.warning(
                 "Zadania przerwane awarią procesu roboczego: %d (wznowione albo zamknięte).", recovered
@@ -287,9 +293,8 @@ class Worker:
                         logger.exception("Błąd odzyskiwania przerwanych zadań")
                 # Sprzątanie idzie obok kolejki: pierwsze po wdrożeniu obejmuje dziesiątki kont
                 # i każde pyta chmurę, a zadania agenta nie mogą w tym czasie stać.
-                if (
-                    time.monotonic() - ostatnie_sprzatanie >= SPRZATANIE_GOSCI_CO_SEKUND
-                    and (sprzatanie is None or sprzatanie.done())
+                if time.monotonic() - ostatnie_sprzatanie >= SPRZATANIE_GOSCI_CO_SEKUND and (
+                    sprzatanie is None or sprzatanie.done()
                 ):
                     ostatnie_sprzatanie = time.monotonic()
                     sprzatanie = asyncio.create_task(self._sprzataj_konta_probne())
