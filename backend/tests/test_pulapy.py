@@ -9,15 +9,16 @@ from datetime import timedelta
 from pathlib import Path
 
 import pytest
+from home_atrapa import AtrapaHome
 from sqlalchemy import update
 from test_agent import prepare
 
 from nexus.agent.runner import AgentRunner, run_timeout_minutes
-from nexus.api.auth import GOSC_DOMENA, GOSC_PLAN, ZWOLNIENIE_LUA, LicznikKontGoscia, grupa_adresu
+from nexus.api.auth import ZWOLNIENIE_LUA, LicznikKontGoscia, grupa_adresu
 from nexus.config import Settings
 from nexus.db import ADMIN_OWNER, Conversation, Database, Run, UserSession, utcnow
-from nexus.models.portal import PortalUser
-from nexus.platnosci import kredyty, pulapy
+from nexus.models.konta_home import KontoHome
+from nexus.platnosci import pulapy
 
 
 class AtrapaValkey:
@@ -118,29 +119,27 @@ def test_odczyt_pulapow_z_ustawien() -> None:
     assert pulapy.pulap_dla({"pro": 10}, "grupa") == 0
 
 
-async def test_klucz_pulapu_wedlug_konta(tmp_path: Path) -> None:
+async def test_klucz_pulapu_wedlug_konta(home: AtrapaHome) -> None:
     """Konto próbne bez rejestracji ma klucz „gosc”, konto bez opłaconego planu — „probny”,
-    właściciel instalacji pułapu nie ma."""
-    database = Database(f"sqlite+aiosqlite:///{(tmp_path / 'p.db').as_posix()}")
-    await database.create_schema()
-    gosc, klient = uuid.uuid4(), uuid.uuid4()
-    async with database.session() as session:
-        session.add(PortalUser(id=gosc, email=f"probny-1@{GOSC_DOMENA}", password_hash="-", plan=GOSC_PLAN))
-        session.add(PortalUser(id=klient, email="klient@example.com", password_hash="-"))
-    try:
-        assert await pulapy.klucz_planu(database, gosc) == "gosc"
-        assert await pulapy.klucz_planu(database, klient) == "probny"
-        assert await pulapy.klucz_planu(database, ADMIN_OWNER) == ""
-        adres = database.engine.url.render_as_string(False)
-        ustawienia = Settings(database_url=adres, pulap_przebiegu="gosc=30")
-        assert await pulapy.pulap_przebiegu(ustawienia, database, gosc) == 30
-        assert await pulapy.pulap_przebiegu(ustawienia, database, klient) == 0
-    finally:
-        await database.close()
+    opłacone — kod planu; właściciel instalacji pułapu nie ma."""
+    gosc = home.bez_planu(konto_probne=True).sub
+    klient = home.bez_planu().sub
+    pro = home.konto(plan="pro").sub
+    ustawienia = Settings(pulap_przebiegu="gosc=30,pro=70")
+    assert await pulapy.klucz_planu(ustawienia, gosc) == "gosc"
+    assert await pulapy.klucz_planu(ustawienia, klient) == "probny"
+    assert await pulapy.klucz_planu(ustawienia, pro) == "pro"
+    assert await pulapy.klucz_planu(ustawienia, ADMIN_OWNER) == ""
+    assert await pulapy.czy_gosc(ustawienia, gosc) is True
+    assert await pulapy.czy_gosc(ustawienia, klient) is False
+    assert await pulapy.pulap_przebiegu(ustawienia, gosc) == 30
+    assert await pulapy.pulap_przebiegu(ustawienia, pro) == 70
+    assert await pulapy.pulap_przebiegu(ustawienia, klient) == 0
+    assert await pulapy.pulap_przebiegu(Settings(pulap_przebiegu=""), gosc) == 0
 
 
 async def test_straznik_zatrzymuje_po_pulapie_przebiegu(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, home: AtrapaHome
 ) -> None:
     """Duże saldo, mały pułap planu: zadanie staje z powodem „pulap”, a nie po zużyciu salda.
 
@@ -150,21 +149,24 @@ async def test_straznik_zatrzymuje_po_pulapie_przebiegu(
     settings, database, _conversation_id, run_id, _file_id, _log = await prepare(
         tmp_path, monkeypatch, "zuzycie"
     )
-    settings = settings.model_copy(update={"run_check_s": 0.2, "pulap_przebiegu": "pro=50,*=100000"})
+    wlasciciel = home.konto(saldo=10_000, przydzielone=10_000)
+    settings = settings.model_copy(
+        update={"run_check_s": 0.2, "pulap_przebiegu": "pro=50,*=100000", "admin_sub": str(wlasciciel.sub)}
+    )
 
-    async def plan_pro(_database: Database, _owner: uuid.UUID) -> str:
+    async def plan_pro(_settings: Settings, _owner: uuid.UUID) -> str:
         return "pro"
 
-    # Atrapa CLI pracuje poza piaskownicą, więc zadanie należy do właściciela instalacji —
-    # plan ustawiamy wprost (klucze kont sprawdza test wyżej).
+    # Atrapa CLI pracuje poza piaskownicą, więc zadanie należy do właściciela instalacji (jego konto
+    # Home to ``NEXUS_ADMIN_SUB``) — plan ustawiamy wprost (klucze kont sprawdza test wyżej).
     monkeypatch.setattr(pulapy, "klucz_planu", plan_pro)
-    await kredyty.przydziel(database, ADMIN_OWNER, 10_000, "test")
     await asyncio.wait_for(AgentRunner(settings, database).execute(run_id), 30)
     async with database.session() as session:
         run = await session.get(Run, run_id)
     assert run is not None and run.status == "failed" and run.powod_konca == "pulap"
     assert "górną granicę pracy jednego zadania" in run.error
-    assert (await kredyty.stan(database, ADMIN_OWNER)).saldo == 10_000 - 100
+    assert wlasciciel.saldo == 10_000 - 100
+    assert [obciazenie["kredyty"] for obciazenie in home.obciazenia] == [100]
     await database.close()
 
 
@@ -186,13 +188,14 @@ def test_gosc_krotszy_limit_czasu_ustawienia() -> None:
     assert run_timeout_minutes(Settings(run_timeout_minutes=120), "chat", gosc=True) == 120
 
 
-async def test_gosc_krotszy_limit_czasu(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+async def test_gosc_krotszy_limit_czasu(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, home: AtrapaHome
+) -> None:
     """Zadanie konta próbnego kończy się po krótszym limicie (liczonym od pierwszego startu)."""
     settings, database, conversation_id, run_id, _file_id, _log = await prepare(tmp_path, monkeypatch, "hang")
     settings = settings.model_copy(update={"run_timeout_minutes": 120, "gosc_run_timeout_minutes": 1})
-    gosc = uuid.uuid4()
+    gosc = home.bez_planu(konto_probne=True).sub
     async with database.session() as session:
-        session.add(PortalUser(id=gosc, email=f"probny-2@{GOSC_DOMENA}", password_hash="-", plan=GOSC_PLAN))
         await session.execute(
             update(Conversation).where(Conversation.id == conversation_id).values(owner_id=gosc)
         )
@@ -332,12 +335,7 @@ async def test_limit_kont_goscia_bez_valkey_liczy_z_bazy(tmp_path: Path) -> None
         konto = uuid.uuid4()
         kiedy = utcnow() - timedelta(hours=ile_godzin_temu)
         async with database.session() as session:
-            session.add(
-                PortalUser(
-                    id=konto, email=f"probny-{konto.hex[:8]}@{GOSC_DOMENA}", password_hash="-",
-                    plan=GOSC_PLAN, created_at=kiedy,
-                )
-            )  # fmt: skip
+            session.add(KontoHome(sub=konto, konto_probne=True, utworzone_at=kiedy))
             session.add(
                 UserSession(
                     token_hash=uuid.uuid4().hex, owner_id=konto, expires_at=utcnow() + timedelta(days=2),

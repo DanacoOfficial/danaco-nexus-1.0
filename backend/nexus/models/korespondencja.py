@@ -1,6 +1,6 @@
 """Tabele korespondencji stałej: kolejka wysyłki i znane urządzenia logowania.
 
-Kolejka niesie wiadomości ze zdarzeń Stripe, grupy, zużycia dostępu i poleceń administracyjnych.
+Kolejka niesie wiadomości o wycofaniu publikacji, zgłoszeniach z formularza i poleceniach administracyjnych.
 Klucz jednoznaczności (``klucz``) sprawia, że dwa różne zdarzenia o tym samym fakcie dają jedną
 wiadomość. Zmienne wiadomości znikają z wiersza po wysyłce albo po ostatniej nieudanej próbie —
 zostaje kod, odbiorca i stan, bez treści (a więc i bez odsyłacza zaproszenia z tokenem).

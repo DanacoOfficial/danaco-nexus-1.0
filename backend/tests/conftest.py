@@ -301,6 +301,7 @@ def _isolated_settings(monkeypatch: pytest.MonkeyPatch) -> None:
 @pytest.fixture(autouse=True)
 def home(monkeypatch: pytest.MonkeyPatch, tmp_path_factory: pytest.TempPathFactory):  # type: ignore[no-untyped-def]
     """Atrapa Nexus Home (konta, rozliczenie, tokeny) dla każdego testu; prawdziwy Home: test integracyjny."""
+    import home_atrapa
     import httpx
     from home_atrapa import ADRES, KLUCZ_APLIKACJI, AtrapaHome
 
@@ -314,6 +315,7 @@ def home(monkeypatch: pytest.MonkeyPatch, tmp_path_factory: pytest.TempPathFacto
     monkeypatch.setattr(klient, "TRANSPORT", httpx.MockTransport(atrapa.obsluz))
     for modul in (rozliczenie, tokeny, zasob):
         modul.wyczysc_pamiec()
+    monkeypatch.setattr(home_atrapa, "biezaca", atrapa)
     yield atrapa
     for modul in (rozliczenie, tokeny, zasob):
         modul.wyczysc_pamiec()

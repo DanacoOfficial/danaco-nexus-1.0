@@ -39,10 +39,38 @@ def zaloguj(client: Any, owner: uuid.UUID = ADMIN_OWNER, **pola: Any) -> str:
     """Loguje klienta testowego do przestrzeni ``owner`` (ciasteczko sesji etapu)."""
     settings = client.app.state.settings
     token = zaloz_sesje(settings.database_url, owner, **pola)
+    # Ciasteczko z poprzedniego logowania (ustawione przez serwer dla hosta) wygrałoby z nowym.
+    client.cookies.delete(settings.cookie_name)
     client.cookies.set(settings.cookie_name, token)
     return token
 
 
 def zaloguj_administratora(client: Any) -> str:
-    """Sesja właściciela instalacji (konto Home ``NEXUS_ADMIN_SUB`` loguje się do przestrzeni ``ADMIN_OWNER``)."""
+    """Sesja właściciela instalacji (konto Home ``NEXUS_ADMIN_SUB`` pracuje w przestrzeni ``ADMIN_OWNER``)."""
     return zaloguj(client, ADMIN_OWNER)
+
+
+def zaloguj_przez_home(client: Any, home: Any, sub: uuid.UUID | None = None, dalej: str = "/") -> Any:
+    """Pełne logowanie kontem Home przez atrapę: ``/home/zaloguj``, kod od Home, ``/home/powrot``.
+
+    Zwraca odpowiedź powrotu (302 z ciasteczkiem sesji). Bez ``public_url`` w ustawieniach przyjmuje
+    adres klienta testowego, bo adres powrotu musi być bezwzględny.
+    """
+    from urllib.parse import parse_qs, urlsplit
+
+    from home_atrapa import ADRES
+
+    settings = client.app.state.settings
+    if not settings.public_url:
+        settings.public_url = str(client.base_url)
+    wpis = home.konto(sub)
+    start = client.get("/api/auth/home/zaloguj", params={"next": dalej}, follow_redirects=False)
+    assert start.status_code == 302, start.text
+    zapytanie = parse_qs(urlsplit(start.headers["location"]).query)
+    parametry = {klucz: wartosci[0] for klucz, wartosci in zapytanie.items()}
+    kod = home.wydaj_kod(wpis.sub, parametry["nonce"])
+    return client.get(
+        "/api/auth/home/powrot",
+        params={"code": kod, "state": parametry["state"], "iss": ADRES},
+        follow_redirects=False,
+    )

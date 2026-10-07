@@ -31,6 +31,17 @@ LIMITY_PRO = {
     "wersjonowanie": 1,
     "synchronizacja": 1,
 }
+#: Konto bez opłaconego planu (i konto próbne): plan Osobisty w zakresie okresu próbnego, jak w Home.
+LIMITY_BEZ_PLANU = {
+    "zadania_rownolegle": 4,
+    "automatyzacje": 0,
+    "konta": 1,
+    "przestrzen_mb": 100,
+    "skrzynki": 0,
+    "wersjonowanie": 0,
+    "synchronizacja": 0,
+}
+PRZYDZIAL_PROBNY = 300
 
 
 @dataclass
@@ -75,6 +86,23 @@ class AtrapaHome:
             setattr(wpis, nazwa, wartosc)
         self.konta[sub] = wpis
         return wpis
+
+    def bez_planu(self, sub: uuid.UUID | None = None, **pola: Any) -> KontoAtrapy:
+        """Konto bez opłaconego planu: zakres okresu próbnego planu Osobisty i przydział startowy."""
+        return self.konto(
+            sub,
+            **{
+                "plan": "osobisty",
+                "nazwa_planu": "Osobisty",
+                "status": "brak",
+                "probny": True,
+                "nexus_active": False,
+                "limity": dict(LIMITY_BEZ_PLANU),
+                "saldo": PRZYDZIAL_PROBNY,
+                "przydzielone": PRZYDZIAL_PROBNY,
+                **pola,
+            },
+        )
 
     def _wpis(self, sub: uuid.UUID) -> KontoAtrapy:
         return self.konta.get(sub) or self.konto(sub)
@@ -192,17 +220,7 @@ class AtrapaHome:
         if zadanie.headers.get("authorization") != f"Bearer {KLUCZ_APLIKACJI}":
             return httpx.Response(401, json={"detail": "Wymagany klucz aplikacji."})
         if sciezka == "/api/dostep/konta-probne" and zadanie.method == "POST":
-            wpis = self.konto(
-                konto_probne=True,
-                plan="osobisty",
-                nazwa_planu="Osobisty",
-                probny=True,
-                status="brak",
-                saldo=300,
-                przydzielone=300,
-                nexus_active=False,
-                name="Konto próbne",
-            )
+            wpis = self.bez_planu(konto_probne=True, name="Konto próbne")
             return httpx.Response(201, json={"sub": str(wpis.sub), "name": wpis.name})
         czesci = sciezka.strip("/").split("/")
         if czesci[:3] == ["api", "dostep", "konta-probne"] and zadanie.method == "DELETE":
@@ -299,3 +317,7 @@ class AtrapaHome:
             "id_token": self.id_token(sub, nonce),
             "refresh_token": f"{sub}:{secrets.token_urlsafe(16)}",
         }
+
+
+#: Atrapa bieżącego testu (ustawia ją fikstura ``home`` z ``conftest.py``) — dla pomocników bez fikstur.
+biezaca: AtrapaHome | None = None

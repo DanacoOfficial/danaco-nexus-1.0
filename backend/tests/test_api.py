@@ -14,8 +14,9 @@ from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
+from home_atrapa import AtrapaHome
 from PIL import Image
-from sesja_pomoc import zaloguj
+from sesja_pomoc import zaloguj, zaloguj_przez_home
 from sqlalchemy import update
 
 from nexus.api import conversations
@@ -85,23 +86,23 @@ def test_health_is_public(client: TestClient) -> None:
     assert client.get("/api/health").json()["status"] == "ok"
 
 
-def test_login_requires_configured_password(client: TestClient) -> None:
-    response = client.post("/api/auth/login", json={"username": "admin", "password": "x"}, headers=HEADERS)
-    assert response.status_code == 503
-    assert "set-password" in response.json()["detail"]
+def test_logowanie_bez_adresu_home_wraca_z_bledem(client: TestClient) -> None:
+    """Instalacja bez ``NEXUS_HOME_URL`` nie ma kogo zapytać o konto: ekran logowania z kodem błędu."""
+    client.app.state.settings.home_url = ""  # type: ignore[attr-defined]
+    odpowiedz = client.get("/api/auth/home/zaloguj", params={"next": "/m/pliki"}, follow_redirects=False)
+    assert odpowiedz.status_code == 302
+    assert odpowiedz.headers["location"] == "/zaloguj?blad=niedostepne&next=%2Fm%2Fpliki"
 
 
-def test_login_flow_and_throttling(client: TestClient, settings: Settings) -> None:
+def test_logowanie_kontem_home(client: TestClient, settings: Settings, home: AtrapaHome) -> None:
+    """Powrót z Home zakłada sesję przestrzeni konta i prowadzi pod zapamiętany adres."""
     przygotuj_baze(settings)
     assert client.get("/api/auth/me").status_code == 401
-    assert client.post("/api/auth/login", json={"username": "admin", "password": PASSWORD}).status_code == 403
-    for _ in range(3):
-        bad = client.post("/api/auth/login", json={"username": "admin", "password": "zle"}, headers=HEADERS)
-        assert bad.status_code == 401
-    blocked = client.post(
-        "/api/auth/login", json={"username": "admin", "password": PASSWORD}, headers=HEADERS
-    )
-    assert blocked.status_code == 429
+    konto = home.konto(name="Jan Kowalski")
+    powrot = zaloguj_przez_home(client, home, konto.sub, "/m/pliki")
+    assert powrot.status_code == 302 and powrot.headers["location"] == "/m/pliki"
+    assert client.get("/api/auth/me").json() == {"username": "Jan Kowalski", "cloud_url": "", "gosc": ""}
+    assert client.post("/api/auth/login", json={}, headers=HEADERS).status_code == 404
 
 
 def test_session_cookie_and_csrf(client: TestClient, settings: Settings) -> None:
@@ -109,7 +110,7 @@ def test_session_cookie_and_csrf(client: TestClient, settings: Settings) -> None
     login(client)
     cookie = client.cookies.get("nexus_session")
     assert cookie and len(cookie) > 30
-    assert client.get("/api/auth/me").json() == {"username": "admin", "cloud_url": "", "gosc": ""}
+    assert client.get("/api/auth/me").json() == {"username": "Administrator", "cloud_url": "", "gosc": ""}
     assert client.post("/api/conversations", json={}).status_code == 403
     assert client.post("/api/conversations", json={}, headers=HEADERS).status_code == 201
     client.post("/api/auth/logout", headers=HEADERS)
@@ -123,7 +124,7 @@ def _atrybuty_ciasteczka(naglowek: str) -> tuple[str, dict[str, str]]:
     return nazwa_wartosc.partition("=")[0], {klucz.lower(): wartosc for klucz, wartosc in pary.items()}
 
 
-def test_nazwa_ciasteczka_sesji_z_konfiguracji(settings: Settings) -> None:
+def test_nazwa_ciasteczka_sesji_z_konfiguracji(settings: Settings, home: AtrapaHome) -> None:
     """Przedsionek ma własne ciasteczko sesji, tylko dla swojego hosta (Z09).
 
     Przedsionek dzieli z produkcją bazę sesji, a ciasteczko produkcji jest wystawione na domenę
@@ -132,10 +133,8 @@ def test_nazwa_ciasteczka_sesji_z_konfiguracji(settings: Settings) -> None:
     przygotuj_baze(settings)
     produkcja = settings.model_copy(update={"cookie_domain": "danaco-nexus.test"})
     with TestClient(create_app(produkcja)) as client:
-        naglowek = client.post(
-            "/api/auth/login", json={"username": "admin", "password": PASSWORD}, headers=HEADERS
-        ).headers["set-cookie"]
-    nazwa, atrybuty = _atrybuty_ciasteczka(naglowek)
+        naglowki = zaloguj_przez_home(client, home).headers.get_list("set-cookie")
+    nazwa, atrybuty = _atrybuty_ciasteczka(next(n for n in naglowki if n.startswith("nexus_session=")))
     assert nazwa == "nexus_session"
     assert atrybuty == {
         "domain": "danaco-nexus.test",
@@ -147,10 +146,9 @@ def test_nazwa_ciasteczka_sesji_z_konfiguracji(settings: Settings) -> None:
 
     przedsionek = settings.model_copy(update={"cookie_name": "nexus_session_test", "cookie_domain": ""})
     with TestClient(create_app(przedsionek)) as client:
-        odpowiedz = client.post(
-            "/api/auth/login", json={"username": "admin", "password": PASSWORD}, headers=HEADERS
-        )
-        nazwa, atrybuty = _atrybuty_ciasteczka(odpowiedz.headers["set-cookie"])
+        naglowki = zaloguj_przez_home(client, home).headers.get_list("set-cookie")
+        sesja = next(n for n in naglowki if n.startswith("nexus_session_test="))
+        nazwa, atrybuty = _atrybuty_ciasteczka(sesja)
         assert nazwa == "nexus_session_test" and "domain" not in atrybuty
         token = client.cookies.get("nexus_session_test")
         assert token and client.get("/api/auth/me").status_code == 200
@@ -175,9 +173,11 @@ def test_nazwa_ciasteczka_sesji_sprawdzana(monkeypatch: pytest.MonkeyPatch) -> N
         Settings()
 
 
-def test_cloud_single_sign_on(settings: Settings) -> None:
+def test_cloud_single_sign_on(settings: Settings, home: AtrapaHome) -> None:
+    administrator = home.konto()
     settings.public_url = "https://nexus.example.pl"
     settings.cookie_domain = "testserver.local"
+    settings.admin_sub = str(administrator.sub)
     przygotuj_baze(settings)
     with TestClient(create_app(settings), base_url="http://app.testserver.local") as client:
         anonymous = client.get("/api/auth/sso", headers={"X-Forwarded-Uri": "/apps/files/"})
@@ -191,10 +191,9 @@ def test_cloud_single_sign_on(settings: Settings) -> None:
         assert to_login.headers["location"] == "https://nexus.example.pl/?next=cloud"
         direct = client.get("/api/auth/sso", headers={"X-Forwarded-Uri": "/login?direct=1"})
         assert direct.status_code == 204
-        response = client.post(
-            "/api/auth/login", json={"username": "admin", "password": PASSWORD}, headers=HEADERS
-        )
-        assert "domain=testserver.local" in response.headers["set-cookie"].lower()
+        response = zaloguj_przez_home(client, home, administrator.sub)
+        sesja = next(n for n in response.headers.get_list("set-cookie") if n.startswith("nexus_session="))
+        assert "domain=testserver.local" in sesja.lower()
         signed = client.get("/api/auth/sso", headers={"X-Forwarded-Uri": "/login"})
         assert signed.status_code == 204 and signed.headers["x-nexus-user"] == "admin"
         client.post("/api/auth/logout", headers=HEADERS)
@@ -677,7 +676,7 @@ def test_istniejacy_punkt_api_z_inna_metoda_daje_405(settings: Settings, interfe
     """Adres istnieje, metoda nie ta: 405 z nagłówkiem ``Allow`` — także dla ``GET``.
 
     Przy interfejsie zapas stron odpowiadał na każdy ``GET`` pod ``/api/``, więc ``GET`` na
-    punkt przyjmujący tylko ``POST`` (logowanie) kończył się 404, choć adres istnieje.
+    punkt przyjmujący tylko ``POST`` (wylogowanie) kończył się 404, choć adres istnieje.
     """
     if interfejs:
         _zbuduj_interfejs(settings)
@@ -685,7 +684,7 @@ def test_istniejacy_punkt_api_z_inna_metoda_daje_405(settings: Settings, interfe
         for metoda, adres, dozwolone in (
             ("DELETE", "/api/health", {"GET", "HEAD"}),
             ("POST", "/api/health", {"GET", "HEAD"}),
-            ("GET", "/api/auth/login", {"POST"}),
+            ("GET", "/api/auth/logout", {"POST"}),
             ("POST", "/api/runs/nie-ma-takiego-przebiegu", {"GET"}),
         ):
             odpowiedz = klient.request(metoda, adres, headers=HEADERS, follow_redirects=False)
@@ -833,8 +832,8 @@ def test_dwa_brakujace_pola_to_brak_a_nie_bledna_wartosc(client: TestClient) -> 
     Pole, którego nie przysłano, nie ma wartości — więc nie może mieć nieprawidłowej.
     Użytkownik czyta z takiego zdania, że wpisał coś źle, i szuka błędu tam, gdzie go nie ma.
     """
-    odpowiedz = client.post("/api/auth/login", json={}, headers=HEADERS)
+    odpowiedz = client.post("/api/portal/kontakt", json={"name": "Jan Kowalski"}, headers=HEADERS)
     assert odpowiedz.status_code == 422
     tresc = odpowiedz.json()
-    assert tresc["detail"] == "Brakuje pól: „username”, „password”."
-    assert tresc["pola"] == ["username", "password"]
+    assert tresc["detail"] == "Brakuje pól: „email”, „message”."
+    assert tresc["pola"] == ["email", "message"]

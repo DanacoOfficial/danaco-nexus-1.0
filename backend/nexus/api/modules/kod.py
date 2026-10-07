@@ -1007,7 +1007,7 @@ def _w_piaskownicy(
             lacze.zamknij()
         raise
     # Środowisko budowane od zera. Poprzednio szło tu całe `os.environ` procesu roboczego:
-    # adres bazy, ścieżki do plików z kluczem Stripe i hasłem chmury, adresy usług
+    # adres bazy, ścieżki do plików z kluczem aplikacji Home i hasłem chmury, adresy usług
     # wewnętrznych. `node -p process.env` z konta próbnego wypisywał to jednym poleceniem.
     return argumenty, czyste, lacze
 

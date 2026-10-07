@@ -310,7 +310,7 @@ async def powrot_home(request: Request) -> Response:
         )
     except logowanie.BladLogowania as blad:
         logger.info("Logowanie kontem Nexus Home nieudane: %s", blad.kod)
-        odmowa = _na_ekran_logowania(blad.kod)
+        odmowa = _na_ekran_logowania(blad.kod, blad.dalej)
         odmowa.delete_cookie(CIASTECZKO_LOGOWANIA, path=SCIEZKA_LOGOWANIA)
         return odmowa
     token = sesje.nowy_token()

@@ -11,7 +11,7 @@ import uuid
 
 from fastapi.testclient import TestClient
 from test_api import HEADERS, client, przygotuj_baze, settings  # noqa: F401
-from test_izolacja_kont import KLIENT_HASLO, zaloguj, zaloz_konto  # noqa: F401
+from test_izolacja_kont import zaloguj, zaloz_konto  # noqa: F401
 
 from nexus.config import Settings
 
@@ -19,7 +19,7 @@ from nexus.config import Settings
 def przygotuj(klient: TestClient, ustawienia: Settings, email: str = "pliki@example.com") -> None:
     przygotuj_baze(ustawienia)
     zaloz_konto(ustawienia, email)
-    zaloguj(klient, email, KLIENT_HASLO)
+    zaloguj(klient, email)
 
 
 def wyslij(klient: TestClient, nazwa: str, tresc: bytes, mime: str) -> str:
@@ -143,7 +143,7 @@ def test_przestrzen_plikow_nie_przecieka_miedzy_kontami(
 
     zaloz_konto(settings, "drugi-plik@example.com")
     client.post("/api/auth/logout", headers=HEADERS)
-    zaloguj(client, "drugi-plik@example.com", KLIENT_HASLO)
+    zaloguj(client, "drugi-plik@example.com")
 
     assert client.get("/api/pliki").json()["pliki"] == []
     assert client.get("/api/pliki/katalogi").json() == []
@@ -172,7 +172,7 @@ def test_opis_pliku_obcego_i_nieistniejacego_ta_sama_odpowiedz(
     plik = wyslij(client, "prywatne.txt", b"tresc", "text/plain")
     zaloz_konto(settings, "opis-drugi@example.com")
     client.post("/api/auth/logout", headers=HEADERS)
-    zaloguj(client, "opis-drugi@example.com", KLIENT_HASLO)
+    zaloguj(client, "opis-drugi@example.com")
     obcy = client.get(f"/api/pliki/{plik}")
     brak = client.get(f"/api/pliki/{uuid.uuid4()}")
     assert obcy.status_code == brak.status_code == 404

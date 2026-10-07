@@ -9,8 +9,8 @@ from __future__ import annotations
 
 from fastapi.testclient import TestClient
 from sesja_pomoc import zaloguj_administratora
-from test_api import HEADERS, PASSWORD, client, przygotuj_baze, settings  # noqa: F401
-from test_izolacja_kont import KLIENT_HASLO, zaloguj, zaloz_konto  # noqa: F401
+from test_api import HEADERS, client, przygotuj_baze, settings  # noqa: F401
+from test_izolacja_kont import zaloguj, zaloz_konto  # noqa: F401
 
 from nexus.config import Settings
 
@@ -81,7 +81,7 @@ def test_agenci_nie_przeciekaja_miedzy_kontami(
     agent_id = client.post("/api/agenci/wlasni", json=AGENT, headers=HEADERS).json()["id"]
 
     client.post("/api/auth/logout", headers=HEADERS)
-    zaloguj(client, "obcy@example.com", KLIENT_HASLO)
+    zaloguj(client, "obcy@example.com")
     assert client.get("/api/agenci/wlasni").json() == []
     # Cudzy agent nie różni się od nieistniejącego.
     assert client.delete(f"/api/agenci/wlasni/{agent_id}", headers=HEADERS).status_code == 404

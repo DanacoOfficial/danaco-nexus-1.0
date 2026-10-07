@@ -14,7 +14,7 @@ from fastapi.testclient import TestClient
 from PIL import Image
 from test_api import HEADERS, client, settings  # noqa: F401
 from test_biuro_cloud import FakeNextcloud, konto
-from test_izolacja_kont import KLIENT_HASLO, zaloguj, zaloz_konto, zapelnij_przestrzen  # noqa: F401
+from test_izolacja_kont import zaloguj, zaloz_konto, zapelnij_przestrzen  # noqa: F401
 from test_pliki import przygotuj, wyslij
 
 from nexus.config import Settings
@@ -165,17 +165,17 @@ def test_cudzy_plik_daje_404(client: TestClient, settings: Settings) -> None:  #
     plik = wyslij(client, "notatka.txt", b"tajne", "text/plain")
     client.cookies.clear()
     zaloz_konto(settings, "obcy@example.com")
-    zaloguj(client, "obcy@example.com", KLIENT_HASLO)
+    zaloguj(client, "obcy@example.com")
     assert client.get(f"/api/files/{plik}/tresc").status_code == 404
     assert zapisz(client, plik, b"podmiana", sha(b"tajne")).status_code == 404
     assert client.get(f"/api/files/{uuid.uuid4()}/tresc").status_code == 404
 
 
 def test_zapis_ponad_przestrzen_planu_jest_odrzucony(client: TestClient, settings: Settings) -> None:  # noqa: F811
-    from nexus.platnosci.uprawnienia import PLAN_DOMYSLNY, limity_planu
+    from home_atrapa import LIMITY_BEZ_PLANU
 
     przygotuj(client, settings)
-    przydzial = limity_planu(PLAN_DOMYSLNY, "brak").przestrzen_mb * 1024 * 1024
+    przydzial = LIMITY_BEZ_PLANU["przestrzen_mb"] * 1024 * 1024
     stara = b"x" * 10
     plik = wyslij(client, "notatka.txt", stara, "text/plain")
     wypelniacz = wyslij(client, "archiwum.txt", b"a", "text/plain")
@@ -464,10 +464,10 @@ def test_zip_pomija_cudze_pliki_a_bez_zadnego_daje_404(client: TestClient, setti
     moj = wyslij(client, "moj.txt", b"moje", "text/plain")
     client.cookies.clear()
     zaloz_konto(settings, "cudze@example.com")
-    zaloguj(client, "cudze@example.com", KLIENT_HASLO)
+    zaloguj(client, "cudze@example.com")
     cudzy = wyslij(client, "cudzy.txt", b"cudze", "text/plain")
     client.cookies.clear()
-    zaloguj(client, "moje@example.com", KLIENT_HASLO)
+    zaloguj(client, "moje@example.com")
     odpowiedz = client.post("/api/pliki/zip", json={"ids": [moj, cudzy]}, headers=HEADERS)
     assert zawartosc_zip(odpowiedz.content) == {"moj.txt": b"moje"}
     assert client.post("/api/pliki/zip", json={"ids": [cudzy]}, headers=HEADERS).status_code == 404
@@ -508,10 +508,10 @@ def test_usuniecie_zbiorcze_nie_rusza_cudzych_plikow(client: TestClient, setting
     cudzy = wyslij(client, "a.txt", b"a", "text/plain")
     client.cookies.clear()
     zaloz_konto(settings, "b@example.com")
-    zaloguj(client, "b@example.com", KLIENT_HASLO)
+    zaloguj(client, "b@example.com")
     assert client.post("/api/pliki/usun", json={"ids": [cudzy]}, headers=HEADERS).json()["usuniete"] == 0
     client.cookies.clear()
-    zaloguj(client, "a@example.com", KLIENT_HASLO)
+    zaloguj(client, "a@example.com")
     assert client.get(f"/api/files/{cudzy}/tresc").status_code == 200
 
 

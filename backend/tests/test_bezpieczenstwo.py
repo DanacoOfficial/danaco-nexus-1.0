@@ -1,9 +1,8 @@
-"""Testy poprawek bezpieczeństwa nowych powierzchni publicznych: konta, płatności, pokaz.
+"""Testy poprawek bezpieczeństwa nowych powierzchni publicznych: konta, chmura, pokaz.
 
 Każdy test opisuje jedno nadużycie, które przed poprawką było możliwe: wejście konta
-klienta do panelu redakcyjnego portalu, obejście liczników prób nagłówkiem przekazania,
-przejęcie cudzej rozmowy przez import z chmury, przyjęcie webhooka o dowolnym rozmiarze,
-przypisanie planu z cudzej sesji zakupu i wyciek treści błędu serwera do gościa pokazu.
+klienta do panelu redakcyjnego portalu, obejście limitu kont próbnych nagłówkiem przekazania,
+przejęcie cudzej rozmowy przez import z chmury i wyciek treści błędu serwera do gościa pokazu.
 """
 
 from __future__ import annotations
@@ -22,13 +21,12 @@ import pytest
 from biuro_pomoc import HEADERS as HEADERS_BIURO
 from biuro_pomoc import api, biuro_settings  # noqa: F401
 from fastapi.testclient import TestClient
-from nexus.platnosci.klient import BladStripe
-from nexus.platnosci.plany import PLAN_DOMYSLNY
-from nexus.platnosci.uslugi import zsynchronizuj_po_powrocie
+from home_atrapa import LIMITY_BEZ_PLANU
+from sesja_pomoc import zaloguj as zaloguj_przestrzen
 from sqlalchemy import select
-from test_api import HEADERS, PASSWORD, client, przygotuj_baze, settings  # noqa: F401
+from test_api import HEADERS, client, przygotuj_baze, settings  # noqa: F401
 from test_biuro_cloud import FakeNextcloud
-from test_izolacja_kont import KLIENT_HASLO, zaloguj, zaloz_konto, zapelnij_przestrzen  # noqa: F401
+from test_izolacja_kont import zaloguj, zaloz_konto, zapelnij_przestrzen  # noqa: F401
 
 from nexus import model_krotki as model_pokazu
 from nexus.api.auth import SSO_USER_HEADER
@@ -46,7 +44,7 @@ from nexus.demo.przebieg import (
 )
 from nexus.demo.scenariusze import Krok, Scenariusz
 from nexus.demo.sesje import BladPiaskownicy, Piaskownica
-from nexus.platnosci.uprawnienia import limity_planu, opis_przestrzeni
+from nexus.platnosci.uprawnienia import opis_przestrzeni
 from nexus.pulpit import MEMORY_BROKER, online_computers
 from nexus.tools import pc as narzedzia_pc
 from nexus.tools.base import ToolContext, ToolError
@@ -60,9 +58,7 @@ KLIENT_POCZTA = "klient@example.com"
 # --- panel redakcyjny portalu: sesja to za mało, potrzebny właściciel instalacji ---
 
 
-@pytest.mark.parametrize(
-    "sciezka", ["/api/portal/admin/klienci", "/api/portal/admin/wiadomosci", "/api/portal/admin/tresci"]
-)
+@pytest.mark.parametrize("sciezka", ["/api/portal/admin/wiadomosci", "/api/portal/admin/tresci"])
 def test_panel_portalu_zamkniety_dla_konta_klienta(
     client: TestClient,  # noqa: F811
     settings: Settings,  # noqa: F811
@@ -71,7 +67,7 @@ def test_panel_portalu_zamkniety_dla_konta_klienta(
     """Konto klienta loguje się do aplikacji, ale nie do panelu redakcyjnego portalu."""
     przygotuj_baze(settings)
     zaloz_konto(settings, KLIENT_POCZTA)
-    zaloguj(client, KLIENT_POCZTA, KLIENT_HASLO)
+    zaloguj(client, KLIENT_POCZTA)
     assert client.get(sciezka).status_code == 403, "konto klienta widziało dane wszystkich klientów"
 
 
@@ -81,8 +77,8 @@ def test_panel_portalu_otwarty_dla_administratora(
 ) -> None:
     """Ta sama ścieżka działa dla właściciela instalacji — poprawka niczego mu nie odbiera."""
     przygotuj_baze(settings)
-    zaloguj(client, "admin", PASSWORD)
-    assert client.get("/api/portal/admin/klienci").status_code == 200
+    zaloguj(client, "admin")
+    assert client.get("/api/portal/admin/wiadomosci").status_code == 200
 
 
 def test_konto_probne_nie_redaguje_portalu(
@@ -101,7 +97,7 @@ def test_konto_probne_nie_redaguje_portalu(
     assert client.get("/api/portal/stan").json()["admin"] is False
 
 
-# --- liczniki prób: nagłówek przekazania nie może pochodzić od klienta ---
+# --- limit kont próbnych: nagłówek przekazania nie może pochodzić od klienta ---
 
 
 def test_naglowek_przekazania_nie_omija_limitu_kont_probnych(
@@ -115,26 +111,6 @@ def test_naglowek_przekazania_nie_omija_limitu_kont_probnych(
         assert client.post("/api/auth/gosc", headers=naglowki).status_code == 200
     odmowa = client.post("/api/auth/gosc", headers={**HEADERS, "X-Forwarded-For": PODSZYCIE % 99})
     assert odmowa.status_code == 429, "każdy nagłówek zakładał konta próbne od nowa"
-
-
-def test_naglowek_przekazania_nie_omija_licznika_logowan(
-    client: TestClient,  # noqa: F811
-    settings: Settings,  # noqa: F811
-) -> None:
-    """Zmienny ``X-Forwarded-For`` nie zeruje licznika nieudanych logowań."""
-    przygotuj_baze(settings)
-    for numer in range(settings.login_attempts_per_15_min):
-        naglowki = {**HEADERS, "X-Forwarded-For": PODSZYCIE % numer}
-        odpowiedz = client.post(
-            "/api/auth/login", json={"username": "admin", "password": "zle"}, headers=naglowki
-        )
-        assert odpowiedz.status_code == 401
-    zablokowane = client.post(
-        "/api/auth/login",
-        json={"username": "admin", "password": "zle"},
-        headers={**HEADERS, "X-Forwarded-For": PODSZYCIE % 99},
-    )
-    assert zablokowane.status_code == 429, "zgadywanie hasła szło bez ograniczenia"
 
 
 # --- import z chmury: plik i rozmowa należą do konta, które go zleciło ---
@@ -176,27 +152,11 @@ def _pliki_konta(ustawienia: Settings, owner: uuid.UUID) -> list[str]:
 
 
 def _klient_w_chmurze(api: TestClient, ustawienia: Settings) -> uuid.UUID:  # noqa: F811
-    """Loguje konto klienta w kliencie testowym i zwraca jego identyfikator."""
-    zaloz_konto(ustawienia, KLIENT_POCZTA)
+    """Loguje konto klienta bez opłaconego planu (bez własnego konta Nextcloud); zwraca jego identyfikator."""
+    konto = zaloz_konto(ustawienia, KLIENT_POCZTA)
     api.post("/api/auth/logout", headers=HEADERS_BIURO)
-    api.post(
-        "/api/auth/login",
-        json={"username": KLIENT_POCZTA, "password": KLIENT_HASLO},
-        headers=HEADERS_BIURO,
-    )
-
-    async def run() -> uuid.UUID:
-        from nexus.models.portal import PortalUser
-
-        database = Database(ustawienia.database_url)
-        async with database.session() as session:
-            user = await session.scalar(select(PortalUser).where(PortalUser.email == KLIENT_POCZTA))
-            assert user is not None
-            identyfikator = user.id
-        await database.close()
-        return identyfikator
-
-    return asyncio.run(run())
+    zaloguj_przestrzen(api, konto)
+    return konto
 
 
 def test_plik_z_chmury_nalezy_do_konta_klienta(
@@ -230,44 +190,6 @@ def test_chmura_nie_dolaczy_plikow_do_cudzej_rozmowy(
         headers=HEADERS_BIURO,
     )
     assert odpowiedz.status_code == 404, "pliki dopisywały się do rozmowy innego konta"
-
-
-# --- webhook płatności: rozmiar treści ograniczony przed sprawdzeniem podpisu ---
-
-
-def test_webhook_odrzuca_zbyt_duza_tresc(
-    client: TestClient,  # noqa: F811
-    settings: Settings,  # noqa: F811
-) -> None:
-    """Nieuwierzytelnione żądanie nie wprowadza do pamięci procesu dowolnej ilości danych."""
-    przygotuj_baze(settings)
-    odpowiedz = client.post(
-        "/api/platnosci/webhook",
-        content=b"x" * (2 * 1024 * 1024),
-        headers={"Stripe-Signature": "t=1,v1=nieprawda"},
-    )
-    assert odpowiedz.status_code == 413, odpowiedz.text
-
-
-# --- powrót z Checkoutu: sesja zakupu musi wskazywać konto ---
-
-
-class _SesjaBezKonta:
-    """Atrapa Stripe zwracająca sesję Checkout bez oznaczenia konta."""
-
-    async def pobierz_sesje_checkout(self, identyfikator: str) -> dict[str, Any]:
-        return {"id": identyfikator, "subscription": "sub_obce"}
-
-
-def test_powrot_wymaga_oznaczenia_konta() -> None:
-    """Sesja zakupu bez ``client_reference_id`` nie przypisuje planu do konta pytającego."""
-
-    async def run() -> None:
-        await zsynchronizuj_po_powrocie(None, _SesjaBezKonta(), None, str(uuid.uuid4()), "cs_obce")
-
-    with pytest.raises(BladStripe) as blad:
-        asyncio.run(run())
-    assert blad.value.status == 403
 
 
 # --- pokaz: komunikat dla gościa bez treści z serwera ---
@@ -343,7 +265,7 @@ def test_sso_nie_wpuszcza_konta_klienta_do_chmury(
     """Konto klienta portalu loguje się do aplikacji, ale nie do chmury osobistej właściciela."""
     przygotuj_baze(settings)
     zaloz_konto(settings, KLIENT_POCZTA)
-    zaloguj(client, KLIENT_POCZTA, KLIENT_HASLO)
+    zaloguj(client, KLIENT_POCZTA)
     odpowiedz = client.get("/api/auth/sso")
     assert odpowiedz.status_code == 204
     assert SSO_USER_HEADER.lower() not in odpowiedz.headers
@@ -355,7 +277,7 @@ def test_sso_wpuszcza_wlasciciela_instalacji(
 ) -> None:
     """Ta sama ścieżka nadal loguje właściciela instalacji — poprawka niczego mu nie odbiera."""
     przygotuj_baze(settings)
-    zaloguj(client, "admin", PASSWORD)
+    zaloguj(client, "admin")
     odpowiedz = client.get("/api/auth/sso")
     assert odpowiedz.headers[SSO_USER_HEADER] == settings.chmura_user
 
@@ -370,7 +292,7 @@ def test_konto_probne_nie_widzi_komputera_wlasciciela(
     """Wykaz komputerów pokazuje maszyny konta, nie wszystkie podłączone do instalacji."""
     MEMORY_BROKER._online.clear()
     przygotuj_baze(settings)
-    zaloguj(client, "admin", PASSWORD)
+    zaloguj(client, "admin")
     klucz = client.post("/api/urzadzenia", json={"name": "Laptop", "kind": "desktop"}, headers=HEADERS)
     assert klucz.status_code == 201, klucz.text
     with client.websocket_connect("/api/pulpit/ws") as gniazdo:
@@ -494,15 +416,15 @@ def test_import_z_chmury_respektuje_przestrzen_planu(
     chmura: FakeNextcloud,
 ) -> None:
     """Pełna przestrzeń konta odrzuca plik z chmury tak samo jak plik wgrany z dysku."""
+    przestrzen_mb = LIMITY_BEZ_PLANU["przestrzen_mb"]
     _klient_w_chmurze(api, biuro_settings)
-    limity = limity_planu(PLAN_DOMYSLNY, "brak")
     pierwszy = api.post(
         "/api/files",
         files={"file": ("notatka.txt", io.BytesIO(b"x" * 10), "text/plain")},
         headers=HEADERS_BIURO,
     )
     assert pierwszy.status_code == 201, pierwszy.text
-    zapelnij_przestrzen(biuro_settings, uuid.UUID(pierwszy.json()["id"]), limity.przestrzen_mb * 1024 * 1024)
+    zapelnij_przestrzen(biuro_settings, uuid.UUID(pierwszy.json()["id"]), przestrzen_mb * 1024 * 1024)
 
     api.put("/api/cloud/plik", params={"path": "/Notatka.txt"}, content=b"Tekst", headers=HEADERS_BIURO)
     odrzucony = api.post(
@@ -510,7 +432,7 @@ def test_import_z_chmury_respektuje_przestrzen_planu(
     )
     assert odrzucony.status_code == 413, odrzucony.text
     detail = odrzucony.json()["detail"]
-    assert "Przestrzeń konta" in detail and opis_przestrzeni(limity.przestrzen_mb) in detail
+    assert "Przestrzeń konta" in detail and opis_przestrzeni(przestrzen_mb) in detail
 
 
 # --- pliki: dokument SVG nie wyświetla się w domenie aplikacji ---
@@ -522,7 +444,7 @@ def test_svg_z_parametrem_nie_wyswietla_sie_w_przegladarce(
 ) -> None:
     """Parametr przy typie nośnika nie omija zakazu wyświetlania dokumentów SVG."""
     przygotuj_baze(settings)
-    zaloguj(client, "admin", PASSWORD)
+    zaloguj(client, "admin")
     wgrany = client.post(
         "/api/files",
         files={
@@ -550,7 +472,7 @@ def _projekt_wlasciciela(
 ) -> None:
     """Właściciel instalacji zakłada projekt modułu Kod."""
     przygotuj_baze(ustawienia)
-    zaloguj(klient, "admin", PASSWORD)
+    zaloguj(klient, "admin")
     utworzony = klient.post("/api/kod/projekty", json={"name": nazwa}, headers=HEADERS)
     assert utworzony.status_code == 201, utworzony.text
 
@@ -614,7 +536,7 @@ def test_konto_probne_nie_kasuje_strony_wlasciciela(
 ) -> None:
     """Gość widział wszystkie strony instalacji i mógł skasować witrynę właściciela."""
     przygotuj_baze(settings)
-    zaloguj(client, "admin", PASSWORD)
+    zaloguj(client, "admin")
     strona = client.post("/api/strony", json={"title": "Strona właściciela"}, headers=HEADERS)
     assert strona.status_code == 201, strona.text
     adres = strona.json()["address"]
@@ -628,7 +550,7 @@ def test_konto_probne_nie_kasuje_strony_wlasciciela(
     skasowana = client.delete(f"/api/strony/{adres}", headers=HEADERS)
     assert skasowana.status_code == 404, skasowana.text
 
-    zaloguj(client, "admin", PASSWORD)
+    zaloguj(client, "admin")
     assert [item["address"] for item in client.get("/api/strony").json()] == [adres], "strona zniknęła"
 
 
@@ -641,7 +563,7 @@ def test_wykazy_zadan_nie_pokazuja_cudzych_rozmow(
 ) -> None:
     """Gość czytał tytuły rozmów, opisy podagentów i błędy zadań całej instalacji."""
     przygotuj_baze(settings)
-    zaloguj(client, "admin", PASSWORD)
+    zaloguj(client, "admin")
     rozmowa = client.post("/api/conversations", json={}, headers=HEADERS).json()
     wyslane = client.post(
         f"/api/conversations/{rozmowa['id']}/messages",
@@ -681,9 +603,7 @@ class ChmuraZeSvg(FakeNextcloud):
     def handle(self, request: httpx.Request) -> httpx.Response:
         odpowiedz = super().handle(request)
         if request.method == "GET" and request.url.path.endswith(".svg"):
-            return httpx.Response(
-                200, content=odpowiedz.content, headers={"content-type": "image/SVG+xml"}
-            )
+            return httpx.Response(200, content=odpowiedz.content, headers={"content-type": "image/SVG+xml"})
         return odpowiedz
 
 

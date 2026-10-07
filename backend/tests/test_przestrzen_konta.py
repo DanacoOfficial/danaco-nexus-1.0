@@ -28,7 +28,7 @@ from sqlalchemy import select
 from test_api import HEADERS, client, przygotuj_baze, settings  # noqa: F401
 from test_bezpieczenstwo import _klient_w_chmurze, chmura  # noqa: F401
 from test_biuro_cloud import FakeNextcloud
-from test_izolacja_kont import KLIENT_HASLO, zaloguj, zaloz_konto, zapelnij_przestrzen
+from test_izolacja_kont import zaloguj, zaloz_konto, zapelnij_przestrzen
 
 from nexus.api.files import zajete_miejsce
 from nexus.config import Settings
@@ -60,7 +60,7 @@ def przygotuj(klient: TestClient, ustawienia: Settings, email: str) -> uuid.UUID
     """Zalogowane konto klienta bez opłaconego planu; zwraca jego identyfikator."""
     przygotuj_baze(ustawienia)
     zaloz_konto(ustawienia, email)
-    zaloguj(klient, email, KLIENT_HASLO)
+    zaloguj(klient, email)
 
     async def identyfikator(database: Database) -> uuid.UUID:
         async with database.session() as session:

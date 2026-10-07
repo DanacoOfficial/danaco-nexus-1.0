@@ -772,7 +772,7 @@ def srodowisko_mcp(
 #: Zmienne, których proces CLI naprawdę potrzebuje w piaskownicy.
 #:
 #: Wszystko poza tym wykazem zostaje po stronie serwera. Nie ma tu żadnej zmiennej
-#: ``NEXUS_*``: konfiguracja instalacji (adres bazy, ścieżki do plików z kluczem Stripe
+#: ``NEXUS_*``: konfiguracja instalacji (adres bazy, ścieżki do plików z kluczem aplikacji Home
 #: i hasłem chmury) nie jest agentowi do niczego potrzebna, a wypisuje się jednym
 #: poleceniem. Serwer narzędzi MCP stoi poza piaskownicą i ma swoje własne środowisko.
 #: Zmienne pośrednika sieci (``HTTPS_PROXY``, ``HTTP_PROXY`` i ``NO_PROXY`` na przekaźnik

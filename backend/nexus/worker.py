@@ -51,7 +51,7 @@ RECOVER_EVERY_SECONDS = 60.0
 # Konta próbne żyją dwa dni; sprzątanie co godzinę wystarcza, żeby „znikają razem
 # z kontem” było prawdą, a nie obciąża bazy.
 SPRZATANIE_GOSCI_CO_SEKUND = 3600.0
-# Kolejka poczty (wiadomości ze zdarzeń Stripe, grupy i dostępu) — osobna pętla, żeby zajęte
+# Kolejka poczty (wycofanie publikacji, zgłoszenia) — osobna pętla, żeby zajęte
 # miejsca na przebiegi agenta nie wstrzymywały wysyłki.
 KOLEJKA_POCZTY_CO_SEKUND = 10.0
 # Publikacje stron ponad limit planu: karencja liczy się w dniach, godzina wystarcza.

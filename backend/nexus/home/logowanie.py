@@ -29,11 +29,15 @@ SCIEZKA_POWROTU = "/api/auth/home/powrot"
 
 
 class BladLogowania(Exception):
-    """Logowanie nie powiodło się; ``kod`` trafia na ekran logowania (``/zaloguj?blad=``)."""
+    """Logowanie nie powiodło się; ``kod`` trafia na ekran logowania (``/zaloguj?blad=``).
 
-    def __init__(self, kod: str, opis: str) -> None:
+    ``dalej`` to adres zapamiętany przy rozpoczęciu logowania (``/``, gdy logowanie w toku jest nieznane),
+    żeby ponowna próba prowadziła tam, dokąd użytkownik szedł.
+    """
+
+    def __init__(self, kod: str, opis: str, dalej: str = "/") -> None:
         super().__init__(opis)
-        self.kod = kod
+        self.kod, self.dalej = kod, dalej
 
 
 def _skrot(wartosc: str) -> str:
@@ -116,20 +120,21 @@ async def dokoncz(
     if wpis is None:
         raise BladLogowania("wygaslo", "Logowanie w toku wygasło albo zostało już użyte.")
     if parametry.get("iss", "").rstrip("/") != settings.home_wystawca_tokenow:
-        raise BladLogowania("obcy-serwer", "Parametr iss niezgodny z wystawcą Home.")
+        raise BladLogowania("obcy-serwer", "Parametr iss niezgodny z wystawcą Home.", wpis.dalej)
     if parametry.get("error") or not parametry.get("code"):
-        raise BladLogowania("przerwane", f"Home zwrócił błąd: {parametry.get('error', 'brak kodu')}.")
+        opis = f"Home zwrócił błąd: {parametry.get('error', 'brak kodu')}."
+        raise BladLogowania("przerwane", opis, wpis.dalej)
     try:
         wydane = await klient.wymien_kod(
             settings, parametry["code"], wpis.weryfikator, adres_powrotu(settings)
         )
         roszczenia = await tokeny.zweryfikuj_id_token(settings, str(wydane.get("id_token", "")), wpis.nonce)
     except (klient.TokenOdrzucony, tokeny.BladTokenu) as blad:
-        raise BladLogowania("niepotwierdzone", f"Kod albo id_token odrzucony: {blad}") from blad
+        raise BladLogowania("niepotwierdzone", f"Kod albo id_token odrzucony: {blad}", wpis.dalej) from blad
     except klient.BladHome as blad:
-        raise BladLogowania("niedostepne", f"Nexus Home nie odpowiada: {blad}") from blad
+        raise BladLogowania("niedostepne", f"Nexus Home nie odpowiada: {blad}", wpis.dalej) from blad
     if "nexus" not in roszczenia.get("nexus_apps", []):
-        raise BladLogowania("brak-dostepu", "Konto bez dostępu do aplikacji nexus.")
+        raise BladLogowania("brak-dostepu", "Konto bez dostępu do aplikacji nexus.", wpis.dalej)
     sub = uuid.UUID(str(roszczenia["sub"]))
     await konta.zapisz(database, sub, {**roszczenia, "dostep": True}, konto_probne=False)
     nazwa = str(roszczenia.get("name") or roszczenia.get("email") or "")
