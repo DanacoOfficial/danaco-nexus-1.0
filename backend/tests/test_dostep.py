@@ -13,6 +13,7 @@ from sqlalchemy import select, update
 from test_oidc import (  # type: ignore[import-not-found]
     DESKTOP,
     WYSTAWCA,
+    _grupa_z_czlonkiem,
     _konto,
     _tokeny,
     _zaloguj,
@@ -139,6 +140,22 @@ def test_dostep_kluczem_aplikacji(klient_dostepu) -> None:
     # Każde aktywne konto ma dostęp do wszystkich aplikacji, także bez planu.
     bez = _pytaj_kluczem(klient, bez_planu, KLUCZ_MAIL).json()
     assert (bez["dostep"], bez["powod"], bez["aplikacje"]) == (True, None, WSZYSTKIE)
+
+
+def test_dostep_podaje_grupe_konta_i_plan_grupy(klient_dostepu) -> None:
+    """Członek opłaconej grupy: grupa z rolą i plan Grupa założyciela, tokenem i kluczem."""
+    klient, ustawienia = klient_dostepu
+    grupa, zalozyciel_email, czlonek_email = _grupa_z_czlonkiem(ustawienia, "aktywna")
+    czlonek = _zmien_konto(ustawienia, czlonek_email)
+    dane = _pytaj_kluczem(klient, czlonek).json()
+    assert dane["grupa"] == {"id": str(grupa.id), "rola": "czlonek"}
+    assert (dane["plan"], dane["nexus_active"], dane["dostep"]) == ("zespol", True, True)
+    _zaloguj(klient, zalozyciel_email)
+    tokenem = _pytaj_tokenem(klient, _tokeny(klient)["access_token"], "nexus-one").json()
+    assert tokenem["grupa"] == {"id": str(grupa.id), "rola": "zalozyciel"}
+    # Konto zablokowane nie zdradza przynależności do grupy.
+    zablokowany = _pytaj_kluczem(klient, _zmien_konto(ustawienia, czlonek_email, active=False)).json()
+    assert (zablokowany["dostep"], zablokowany["grupa"]) == (False, None)
 
 
 def test_dostep_kluczem_dla_konta_zablokowanego_i_usunietego_bez_danych_osobowych(klient_dostepu) -> None:

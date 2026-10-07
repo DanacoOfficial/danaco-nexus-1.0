@@ -1,10 +1,12 @@
 """Przeniesienie kont z bazy Nexusa do bazy Nexus Home.
 
-Przenoszone są konta (bez kont próbnych gości), ich zgody, subskrypcje oraz logowania aplikacji
-(urządzenia, rodziny i refresh tokeny OIDC) — przy tych samych kluczach podpisu i wystawcy
-zalogowane urządzenia działają dalej. Baza Nexusa jest tylko czytana. Zapis w bazie Nexus Home
-idzie w jednej transakcji; wiersz o istniejącym kluczu jest pomijany, więc ponowne uruchomienie
-niczego nie powiela. Konto o tym samym adresie, a innym identyfikatorze przerywa całość.
+Przenoszone są konta (bez kont próbnych gości), ich zgody, subskrypcje, grupy (z członkami
+i zaproszeniami), saldo i księga kredytów oraz logowania aplikacji (urządzenia, rodziny i refresh
+tokeny OIDC) — przy tych samych kluczach podpisu i wystawcy zalogowane urządzenia działają dalej.
+Grupa przechodzi, gdy przechodzi jej założyciel; członek — gdy przechodzi jego konto. Baza Nexusa
+jest tylko czytana. Zapis w bazie Nexus Home idzie w jednej transakcji; wiersz o istniejącym kluczu
+jest pomijany, więc ponowne uruchomienie niczego nie powiela. Konto o tym samym adresie, a innym
+identyfikatorze, i członek, który w Nexus Home należy już do innej grupy, przerywają całość.
 """
 
 from __future__ import annotations
@@ -24,6 +26,11 @@ TABELE = (
     "portal_users",
     "portal_zgody",
     "platnosci_subskrypcje",
+    "grupy",
+    "grupy_czlonkowie",
+    "grupy_zaproszenia",
+    "platnosci_kredyty",
+    "platnosci_kredyty_ruchy",
     "oidc_urzadzenia",
     "oidc_rodziny",
     "oidc_refresh",
@@ -88,6 +95,9 @@ async def _zapisz(
             for w in await polaczenie.execute(select(tabela.c[kolumna], *tabela.primary_key.columns))
         }
         for wiersz in wiersze:
+            # Pusta wartość nie zajmuje miejsca w indeksie unikalnym (np. ruch kredytów bez obiektu Stripe).
+            if wiersz[kolumna] is None:
+                continue
             wlasciciel = zajete.get(wiersz[kolumna])
             if wlasciciel is not None and (wlasciciel,) != _klucz(tabela, wiersz):
                 raise BladPrzeniesienia(
@@ -136,6 +146,24 @@ async def przenies_konta(zrodlo: Database, cel: Database, proba: bool) -> dict[s
         wyniki["platnosci_subskrypcje"],
         lambda w: w["uzytkownik"] in nazwy_kont,
     )
+    grupy = _filtr(dane["grupy"], wyniki["grupy"], lambda w: w["zalozyciel_id"] in identyfikatory)
+    numery_grup = {wiersz["id"] for wiersz in grupy}
+    czlonkowie = _filtr(
+        dane["grupy_czlonkowie"],
+        wyniki["grupy_czlonkowie"],
+        lambda w: w["grupa_id"] in numery_grup and w["uzytkownik_id"] in identyfikatory,
+    )
+    zaproszenia = _filtr(
+        dane["grupy_zaproszenia"], wyniki["grupy_zaproszenia"], lambda w: w["grupa_id"] in numery_grup
+    )
+    salda = _filtr(
+        dane["platnosci_kredyty"], wyniki["platnosci_kredyty"], lambda w: w["owner_id"] in identyfikatory
+    )
+    ruchy = _filtr(
+        dane["platnosci_kredyty_ruchy"],
+        wyniki["platnosci_kredyty_ruchy"],
+        lambda w: w["owner_id"] in identyfikatory,
+    )
     urzadzenia = _filtr(
         dane["oidc_urzadzenia"], wyniki["oidc_urzadzenia"], lambda w: w["owner_id"] in identyfikatory
     )
@@ -159,6 +187,19 @@ async def przenies_konta(zrodlo: Database, cel: Database, proba: bool) -> dict[s
                 subskrypcje,
                 wyniki["platnosci_subskrypcje"],
                 unikalne=("uzytkownik",),
+            )
+            await _zapisz(zapis, "grupy", grupy, wyniki["grupy"])
+            await _zapisz(
+                zapis, "grupy_czlonkowie", czlonkowie, wyniki["grupy_czlonkowie"], unikalne=("uzytkownik_id",)
+            )
+            await _zapisz(zapis, "grupy_zaproszenia", zaproszenia, wyniki["grupy_zaproszenia"])
+            await _zapisz(zapis, "platnosci_kredyty", salda, wyniki["platnosci_kredyty"])
+            await _zapisz(
+                zapis,
+                "platnosci_kredyty_ruchy",
+                ruchy,
+                wyniki["platnosci_kredyty_ruchy"],
+                unikalne=("klucz_stripe",),
             )
             await _zapisz(zapis, "oidc_urzadzenia", urzadzenia, wyniki["oidc_urzadzenia"])
             await _zapisz(zapis, "oidc_rodziny", rodziny, wyniki["oidc_rodziny"])

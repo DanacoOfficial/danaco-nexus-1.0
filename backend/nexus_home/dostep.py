@@ -15,7 +15,7 @@ from typing import Any
 from nexus_home.config import Settings
 from nexus_home.db import Database
 from nexus_home.models.konta import PortalUser
-from nexus_home.oidc.roszczenia import PLAN_GOSCIA, aplikacje_z_dostepem, plan_i_aktywnosc
+from nexus_home.oidc.roszczenia import PLAN_GOSCIA, aplikacje_z_dostepem, grupa_konta, plan_i_aktywnosc
 
 PREFIKS_KLUCZA = "nxa_"
 POWOD_KONTO_NIEZNANE = "konto_nieznane"
@@ -49,6 +49,8 @@ class Dostep:
     email: str | None
     email_verified: bool
     name: str | None
+    # Grupa konta i rola w niej (``grupa_konta``); ``None`` poza grupą i dla konta nieaktywnego.
+    grupa: dict[str, str] | None = None
 
     def jako_slownik(self) -> dict[str, Any]:
         return {
@@ -60,7 +62,7 @@ class Dostep:
             "plan": self.plan,
             "nexus_active": self.nexus_active,
             "aplikacje": self.aplikacje,
-            "grupa": None,
+            "grupa": self.grupa,
             "email": self.email,
             "email_verified": self.email_verified,
             "name": self.name,
@@ -87,4 +89,5 @@ async def ocen_dostep(database: Database, owner: uuid.UUID, aplikacja: str) -> D
         email=konto.email,
         email_verified=bool(konto.email_confirmed_at and konto.plan != PLAN_GOSCIA),
         name=konto.name or konto.email,
+        grupa=await grupa_konta(database, owner),
     )
