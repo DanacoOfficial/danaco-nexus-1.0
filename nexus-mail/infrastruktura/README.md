@@ -53,6 +53,7 @@ Sekrety trafiają do usług wyłącznie jako pliki (`*_FILE`, `/run/secrets`); `
 | `compose.test.yaml` | bez portów i bez Caddy — test dymny obok innych usług hosta |
 | `compose.assistant.yaml` | asystent i Ollama; ustawia `ASSISTANT_URL` webmaila |
 | `compose.observability.yaml` | Prometheus, blackbox, alerty, Loki, Alloy, Grafana |
+| `compose.host-mail.yaml` | host z własnym serwerem poczty i bramą (danaco-nexus, ADR-0032): bez Stalwarta, milteru i Caddy, usługi na 127.0.0.1 |
 
 ## Test „compose zdrowy” i odtworzenia
 
