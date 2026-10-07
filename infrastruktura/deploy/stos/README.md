@@ -36,6 +36,7 @@ sudo $W/cofnij.sh nexus-mail 1
 | dane | `/danaco-projects/danaco-nexus-1.0/nexus-mail/<etap>/{postgres,valkey}` (przedsionek także `stalwart`, `stalwart-credentials`) |
 | Nexus Home etapu | `NEXUS_HOME_KLUCZE_APLIKACJI` z `nexus-mail`, `NEXUS_HOME_OIDC_ADRESY_KLIENTOW` dla `nexus-mail-web` (`https://<host>/auth/callback`), `nexus-mail-account-center` (`…/ustawienia/auth/callback`), `nexus-mail-admin` (`…/admin/auth/callback`); wylogowanie: `https://<host>/`, `…/ustawienia/`, `…/admin/` |
 | brama | `repozytorium/platforma/caddy` (`poczta.`, `test-poczta.`) |
+| domeny poczty w płaszczyźnie sterowania | po pierwszym starcie etapu każda domena z `MAIL_DOMAINS` raz: `POST http://127.0.0.1:<PORT_CONTROL_PLANE>/v1/domains` z `{"name": "<domena>"}` i tokenem `control_plane_service_token`; domenę, którą serwer poczty już ma z planu, płaszczyzna przejmuje bez własnych kluczy DKIM. Bez tego zakładanie skrzynek kończy się 404 `domain-not-found` |
 
 Serwer poczty hosta (produkcja): katalog tokenów poczty jako domyślny katalog `danaco-poczta`, konta systemowe
 na hasłach aplikacji — `nexus/kod/deploy/poczta` i ADR-0032.

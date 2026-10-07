@@ -1,4 +1,5 @@
 import { generateMailZone } from '@nexus-mail/dns-zone';
+import { StalwartError } from '@nexus-mail/stalwart-client';
 import request from 'supertest';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { createHarness, type Harness, userToken } from '../test-support/harness.js';
@@ -55,6 +56,22 @@ describe('domains', () => {
       'SELECT actor, action FROM audit_log',
     );
     expect(audit.rows).toEqual([{ actor: 'admin@example.com', action: 'domain.create' }]);
+  });
+
+  it('adopts a system domain the mail server already serves, without keys of its own', async () => {
+    h.stalwart.failNext = new StalwartError('Could not create x:Domain', 'primaryKeyViolation', 409);
+    const { body } = await api().post('/v1/domains').set(h.auth).send({ name: 'example.com' }).expect(201);
+    expect(body).toMatchObject({ name: 'example.com', kind: 'system', verified: true, dkim: [] });
+    expect(h.stalwart.dkim.size).toBe(0);
+    const audit = await h.pool.query<{ details: Record<string, unknown> }>('SELECT details FROM audit_log');
+    expect(audit.rows).toEqual([{ details: { organizationId: null, adopted: true } }]);
+  });
+
+  it('does not adopt a customer domain the mail server already serves', async () => {
+    h.stalwart.failNext = new StalwartError('Could not create x:Domain', 'primaryKeyViolation', 409);
+    await api().post('/v1/domains').set(h.auth).send({ name: 'customer.example' }).expect(409);
+    const list = await api().get('/v1/domains').set(h.auth).expect(200);
+    expect(list.body).toEqual([]);
   });
 
   it('refuses duplicates and invalid names', async () => {
