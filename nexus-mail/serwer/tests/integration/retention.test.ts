@@ -5,7 +5,7 @@ import { StalwartAdminClient } from '@nexus-mail/stalwart-client';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createApp } from '../../apps/control-plane/src/bootstrap.js';
 import { migrate, type SqlPool } from '../../apps/control-plane/src/database/database.js';
-import { memoryPool, testConfig } from '../../apps/control-plane/src/test-support/harness.js';
+import { FakeHome, memoryPool, testConfig } from '../../apps/control-plane/src/test-support/harness.js';
 import { adminClient, createMailbox, loadStack, type TestMailbox, withImap } from './support/stack.js';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -99,6 +99,7 @@ describe('mail retention with Stalwart', () => {
         dns: () => Promise.resolve([]),
         clock: () => new Date(),
         verifyAccessToken: () => Promise.resolve(null),
+        home: new FakeHome(),
       },
       false,
     );

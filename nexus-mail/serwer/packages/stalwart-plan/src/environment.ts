@@ -31,7 +31,7 @@ export type ListenerName = (typeof ListenerNames)[number];
 
 const domainSchema = z.object({
   name: hostname,
-  /** `oidc` delegates bearer-token authentication of the domain's accounts to Nexus Accounts. */
+  /** `oidc`: the domain's accounts sign in with mail tokens of the control plane (Nexus Home accounts). */
   directory: z.enum(['internal', 'oidc']).default('internal'),
   reportAddress: z.email().optional(),
   subAddressing: z.boolean().default(true),
@@ -101,7 +101,7 @@ export const PlanEnvironmentSchema = z.object({
       scopes: z.array(z.string().min(1)).min(1),
       usernameClaim: z.string().min(1),
       /**
-       * Makes Nexus Accounts the default directory: Stalwart verifies bearer tokens only there. The
+       * Makes the mail-token directory the default: Stalwart verifies bearer tokens only there. The
        * administrator's password then stops working; the plan is applied with an API key instead.
        */
       defaultDirectory: z.boolean().default(false),

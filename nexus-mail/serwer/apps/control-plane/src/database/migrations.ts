@@ -118,4 +118,17 @@ export const MIGRATIONS: readonly { id: string; sql: string }[] = [
       CREATE INDEX shared_mailbox_grants_member ON shared_mailbox_grants (member_id);
     `,
   },
+  {
+    // Nexus Home accounts as Nexus Mail knows them: the mailbox they sign in to mail with, when they
+    // first used Nexus Mail (new-account limits) and when Home last confirmed the account exists.
+    id: '0005_mail_accounts',
+    sql: `
+      CREATE TABLE mail_accounts (
+        subject text PRIMARY KEY,
+        primary_mailbox_id text,
+        first_seen_at timestamptz NOT NULL,
+        checked_at timestamptz
+      );
+    `,
+  },
 ];

@@ -1,9 +1,9 @@
 import { Body, Controller, Delete, Get, HttpCode, Param, Post, Put, Query, UseGuards } from '@nestjs/common';
-import { ApiExcludeController } from '@nestjs/swagger';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { z } from 'zod';
 import { Actor, BodySchema, parse, QuerySchema } from '../http.js';
-import { AccountCreatedAt, ServiceTokenGuard, Subject, UserTokenGuard } from '../service-auth.js';
+import { ServiceTokenGuard, Subject, UserTokenGuard } from '../service-auth.js';
+import { type AccountSyncRun, AccountSyncService } from './account-sync.service.js';
 import { type Availability, type MailboxView, MailboxesService } from './mailboxes.service.js';
 
 const AvailabilityQuery = z.object({
@@ -27,7 +27,10 @@ const AliasesSchema = z.object({ aliases: z.array(z.string().min(1).max(320)).ma
 @UseGuards(ServiceTokenGuard)
 @Controller('v1/mailboxes')
 export class MailboxesController {
-  constructor(private readonly mailboxes: MailboxesService) {}
+  constructor(
+    private readonly mailboxes: MailboxesService,
+    private readonly accounts: AccountSyncService,
+  ) {}
 
   @Get('availability')
   @QuerySchema(AvailabilityQuery)
@@ -88,6 +91,13 @@ export class MailboxesController {
   async endProbations(): Promise<{ released: string[] }> {
     return { released: await this.mailboxes.endProbations() };
   }
+
+  /** Periodic job: removes the mailboxes of accounts Nexus Home no longer knows. */
+  @Post('maintenance/sync-accounts')
+  @HttpCode(200)
+  syncAccounts(): Promise<AccountSyncRun> {
+    return this.accounts.run();
+  }
 }
 
 const SelfCreateSchema = z.object({
@@ -121,35 +131,13 @@ export class MyMailboxesController {
 
   @Post()
   @BodySchema(SelfCreateSchema)
-  create(
-    @Body() body: unknown,
-    @Subject() subject: string,
-    @AccountCreatedAt() accountCreatedAt: Date | null,
-  ): Promise<MailboxView> {
-    return this.mailboxes.createForSelf(
-      { ...parse(SelfCreateSchema, body), ownerSubject: subject },
-      subject,
-      accountCreatedAt,
-    );
+  create(@Body() body: unknown, @Subject() subject: string): Promise<MailboxView> {
+    return this.mailboxes.createForSelf({ ...parse(SelfCreateSchema, body), ownerSubject: subject }, subject);
   }
 
   @Put(':id/aliases')
   @BodySchema(AliasesSchema)
   aliases(@Param('id') id: string, @Body() body: unknown, @Subject() subject: string): Promise<MailboxView> {
     return this.mailboxes.setAliasesForSelf(id, parse(AliasesSchema, body).aliases, subject);
-  }
-}
-
-/** Lifecycle calls from Nexus Accounts (ADR-0008): deleting an account removes its mailboxes. */
-@ApiExcludeController()
-@UseGuards(ServiceTokenGuard)
-@Controller('internal/accounts')
-export class AccountLifecycleController {
-  constructor(private readonly mailboxes: MailboxesService) {}
-
-  @Delete(':subject')
-  @HttpCode(204)
-  async accountDeleted(@Param('subject') subject: string, @Actor() actor: string): Promise<void> {
-    await this.mailboxes.removeAllOf(subject, actor);
   }
 }
