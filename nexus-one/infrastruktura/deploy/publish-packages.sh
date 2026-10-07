@@ -17,13 +17,16 @@ fingerprint="$(cat /etc/danaco/nexus-one/gpg-odcisk)"
 
 shopt -s nullglob
 debs=("${packages}"/*.deb)
-[[ ${#debs[@]} -gt 0 ]] || { echo "no .deb in ${packages}" >&2; exit 2; }
+[[ ${#debs[@]} -gt 0 ]] || {
+  echo "no .deb in ${packages}" >&2
+  exit 2
+}
 
 mkdir -p "${repo}/pool/main" "${repo}/dists/stable/main/binary-amd64"
 cp -f "${debs[@]}" "${repo}/pool/main/"
 
 cd "${repo}"
-dpkg-scanpackages --multiversion pool/main > dists/stable/main/binary-amd64/Packages
+dpkg-scanpackages --multiversion pool/main >dists/stable/main/binary-amd64/Packages
 gzip -9kf dists/stable/main/binary-amd64/Packages
 # Release index (what apt-ftparchive release writes): checksums of every index file.
 {
@@ -42,7 +45,7 @@ gzip -9kf dists/stable/main/binary-amd64/Packages
         "$(stat -c %s "dists/stable/${index}")" "${index}"
     done
   done
-} > dists/stable/Release
+} >dists/stable/Release
 
 # gpg writes lock files into its home: sign from a private copy of the keyring.
 home="$(mktemp -d)"
@@ -52,8 +55,8 @@ chmod 700 "${home}"
 gpg=(gpg --homedir "${home}" --batch --yes --pinentry-mode loopback --passphrase '' --local-user "${fingerprint}")
 "${gpg[@]}" --clearsign -o dists/stable/InRelease dists/stable/Release
 "${gpg[@]}" --armor --detach-sign -o dists/stable/Release.gpg dists/stable/Release
-"${gpg[@]}" --armor --export "${fingerprint}" > nexus-one.asc
-"${gpg[@]}" --verify dists/stable/InRelease 2> /dev/null
+"${gpg[@]}" --armor --export "${fingerprint}" >nexus-one.asc
+"${gpg[@]}" --verify dists/stable/InRelease 2>/dev/null
 
 # yum/dnf repository of the .rpm packages: signed packages, repodata signed by the same key.
 rpms=("${packages}"/*.rpm)
@@ -64,13 +67,13 @@ if [[ ${#rpms[@]} -gt 0 ]]; then
     GNUPGHOME="${home}" rpmsign --addsign --define "_gpg_path ${home}" \
       --define "_openpgp_sign_id ${fingerprint}" --define "_gpg_name ${fingerprint}" \
       --define "_gpg_sign_cmd_extra_args --batch --pinentry-mode loopback --passphrase ''" \
-      "${package}" > /dev/null
+      "${package}" >/dev/null
   done
   # createrepo_c is not packaged on this host; a Fedora container indexes the directory.
   /usr/bin/sg docker -c "docker run --rm -v '${repo}/rpm:/repo' fedora:latest sh -c \
     'dnf -y -q install createrepo_c > /dev/null && createrepo_c -q /repo && chown -R $(id -u):$(id -g) /repo'"
   "${gpg[@]}" --armor --detach-sign -o rpm/repodata/repomd.xml.asc rpm/repodata/repomd.xml
-  cat > nexus-one.repo << REPO
+  cat >nexus-one.repo <<REPO
 [nexus-one]
 name=Nexus One
 baseurl=https://api.danaco-nexus.pl/nexus-one2/update/repo/rpm

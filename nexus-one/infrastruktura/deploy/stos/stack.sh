@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Runs the Nexus One stack of a stage from the release this file belongs to (unit nexus-one@<etap>).
 #
-#   stack.sh przedsionek|produkcja up|stop|threats|ps|config
+#   stack.sh przedsionek|produkcja up|stop|down|threats|ps|config
 #
 # Compose project nexus-one-<etap>. Public settings: <etap>.env next to this file; secrets:
 # /etc/danaco/nexus-one/<etap>.env (NEXUS_ONE_SECRETS_DIR changes the directory); image tags of the
@@ -10,7 +10,7 @@
 set -euo pipefail
 
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
-usage() { echo "usage: $0 przedsionek|produkcja up|stop|threats|ps|config" >&2; }
+usage() { echo "usage: $0 przedsionek|produkcja up|stop|down|threats|ps|config" >&2; }
 
 stage="${1:-}"
 case "$stage" in
@@ -33,6 +33,8 @@ compose=(docker compose -p "nexus-one-$stage" -f "$here/compose.yaml"
 case "$action" in
   up) exec "${compose[@]}" up -d --wait --remove-orphans ;;
   stop) exec "${compose[@]}" stop ;;
+  # Removes the containers and the network; data lives in bind mounts of the stage directory.
+  down) exec "${compose[@]}" down ;;
   threats) exec "${compose[@]}" exec -T update-server node dist/update-threats.js ;;
   ps) exec "${compose[@]}" ps ;;
   config) exec "${compose[@]}" config --quiet ;;

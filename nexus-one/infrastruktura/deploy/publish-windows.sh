@@ -19,7 +19,10 @@ appid='{8a4e2b91-5c3d-4f76-a1e8-6b9d0c2f4e37}'
 base_url='https://api.danaco-nexus.pl/nexus-one2/update/repo'
 name="nexus-one-${version}-win-x64.crx3"
 
-[[ "${version}" =~ ^[0-9]+(\.[0-9]+){3}$ ]] || { echo "bad version ${version}" >&2; exit 2; }
+[[ "${version}" =~ ^[0-9]+(\.[0-9]+){3}$ ]] || {
+  echo "bad version ${version}" >&2
+  exit 2
+}
 work="$(mktemp -d)"
 trap 'rm -rf "${work}"' EXIT
 cp "${installer}" "${work}/mini_installer.exe"
@@ -28,7 +31,7 @@ mkdir -p "${repo}/windows"
 "${crx_tool}" "${repo}/windows/${name}" "${work}/payload.zip" "${key}"
 
 python3 - "${repo}/releases.json" "${repo}/windows/${name}" "${version}" "${appid}" \
-  "${base_url}/windows/${name}" << 'PY'
+  "${base_url}/windows/${name}" <<'PY'
 import hashlib, json, pathlib, sys
 
 catalog, crx, version, appid, url = sys.argv[1:]
@@ -54,7 +57,7 @@ PY
 
 # The update servers of both stages read the same catalog.
 for stage in przedsionek produkcja; do
-  /usr/bin/sg docker -c "docker kill -s HUP nexus-one-${stage}-update-server-1" > /dev/null 2>&1 ||
+  /usr/bin/sg docker -c "docker kill -s HUP nexus-one-${stage}-update-server-1" >/dev/null 2>&1 ||
     true
 done
 echo "published ${name}"
