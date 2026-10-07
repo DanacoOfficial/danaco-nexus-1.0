@@ -16,6 +16,7 @@ from nexus_home.db import Database
 from nexus_home.logging_setup import configure_logging, maskuj_tokeny_w_dzienniku_dostepu
 from nexus_home.platnosci.konfiguracja import ustawienia_platnosci
 from nexus_home.platnosci.plany import synchronizuj_plany
+from nexus_home.poczta import kolejka as kolejka_poczty
 
 
 def create_app(settings: Settings | None = None, dzienniki: bool = True) -> FastAPI:
@@ -38,11 +39,16 @@ def create_app(settings: Settings | None = None, dzienniki: bool = True) -> Fast
         # Wysyłka usunięć kont do serwera Sync Nexus One w każdym procesie uvicorn etapu z adresem Sync;
         # procesy dzielą kolejkę w bazie bez podwójnej wysyłki (sync_usuwanie).
         wysylka = asyncio.create_task(sync_usuwanie.petla(settings, database)) if settings.sync_url else None
+        # Wiadomości systemowe kont: każdy proces uvicorn wysyła z kolejki w bazie (bez podwójnej wysyłki);
+        # proces, który przyjął żądanie, budzi się od razu po zapisie wiadomości.
+        app.state.poczta_budzik = asyncio.Event()
+        poczta = asyncio.create_task(kolejka_poczty.petla(settings, database, app.state.poczta_budzik))
         yield
-        if wysylka is not None:
-            wysylka.cancel()
-            with contextlib.suppress(asyncio.CancelledError):
-                await wysylka
+        for zadanie in (wysylka, poczta):
+            if zadanie is not None:
+                zadanie.cancel()
+                with contextlib.suppress(asyncio.CancelledError):
+                    await zadanie
         await database.close()
 
     app = FastAPI(

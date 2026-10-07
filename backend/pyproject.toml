@@ -20,16 +20,21 @@ dependencies = [
     "pyjwt[crypto]>=2.10,<3",
     # Publiczne API REST Stripe (nexus_home/platnosci/klient.py) bez biblioteki stripe.
     "httpx>=0.28,<1",
+    # Szablony wiadomości systemowych (nexus_home/poczta/szablony): autoescape i StrictUndefined.
+    "jinja2>=3.1,<4",
 ]
 
 [project.optional-dependencies]
-test = ["pytest>=9", "pytest-asyncio>=1.4", "pytest-xdist>=3.8", "aiosqlite>=0.21", "ruff>=0.15"]
+test = ["pytest>=9", "pytest-asyncio>=1.4", "pytest-xdist>=3.8", "aiosqlite>=0.21", "ruff>=0.15", "aiosmtpd>=1.4"]
 
 [project.scripts]
 nexus-home-cli = "nexus_home.cli:main"
 
 [tool.setuptools.packages.find]
 include = ["nexus_home*"]
+
+[tool.setuptools.package-data]
+"nexus_home.poczta" = ["szablony/*.html", "szablony/*.txt", "szablony/*.json"]
 
 [tool.ruff]
 line-length = 110
