@@ -387,8 +387,15 @@ def _git(katalog: Path, env: dict[str, str], *argumenty: str) -> str:
 
 
 def _srodowisko_git(tmp_path: Path, aplikacja: Path | None) -> dict[str, str]:
-    """Środowisko z atrapami i gitem odciętym od konfiguracji konta (tożsamość, haki, podpisy)."""
+    """Środowisko z atrapami i gitem odciętym od konfiguracji konta (tożsamość, haki, podpisy).
+
+    Testy gita sprawdzają budowę z gałęzi zdalnej (``origin/main``, klon atrapy): konfiguracja Nexusa
+    buduje dziś z lokalnej ``main``, a skrypty obsługują oba tryby.
+    """
     env = _srodowisko(tmp_path, aplikacja)
+    if aplikacja is not None:
+        with (tmp_path / "konfiguracja" / "nexus.conf").open("a", encoding="utf-8") as konfiguracja:
+            konfiguracja.write("GALAZ_ZRODLOWA=origin/main\n")
     env.update(
         GIT_CONFIG_NOSYSTEM="1",
         GIT_CONFIG_GLOBAL=os.devnull,
