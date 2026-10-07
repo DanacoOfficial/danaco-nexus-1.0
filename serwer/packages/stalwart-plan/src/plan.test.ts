@@ -356,6 +356,19 @@ describe('buildPlan', () => {
     ).toBeUndefined();
   });
 
+  it('leaves the credentials of the system accounts when asked, without resolving their secrets', () => {
+    const input = { ...baseEnvironment(), accountCredentials: false };
+    const plan = buildPlan(parsePlanEnvironment(input), (name) => {
+      throw new Error(`secret ${name} resolved`);
+    });
+    const accounts = plan.find((op) => op.object === 'Account') as {
+      value: Record<string, Record<string, unknown>>;
+    };
+    const admin = accounts.value['account-administrator-dom-nexus-mail-test'];
+    expect(admin).toMatchObject({ name: 'administrator', roles: { '@type': 'Admin' } });
+    expect(admin).not.toHaveProperty('credentials');
+  });
+
   it('omits optional objects that are switched off', () => {
     const input = baseEnvironment();
     input.oidc = null;

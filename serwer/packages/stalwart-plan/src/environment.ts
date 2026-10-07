@@ -124,6 +124,12 @@ export const PlanEnvironmentSchema = z.object({
     rulesUrl: z.url().nullable(),
   }),
   systemAccounts: z.array(systemAccountSchema),
+  /**
+   * Whether the plan sets the passwords of the system accounts. Once a mail-token directory is the default,
+   * Stalwart treats every account as external and refuses their credentials, so later applies leave them
+   * (and the API keys and app passwords stored with them) untouched.
+   */
+  accountCredentials: z.boolean().default(true),
   logDirectory: absolutePath,
   logLevel: z.enum(['error', 'warn', 'info', 'debug', 'trace']),
   /** Networks allowed to send PROXY protocol headers (reverse proxy in front of the listeners). */
