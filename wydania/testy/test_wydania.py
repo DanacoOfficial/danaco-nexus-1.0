@@ -24,7 +24,8 @@ APLIKACJA = "probna"
 ATRAPA_SYSTEMCTL = """\
 echo "systemctl $*" >> "$DZIENNIK_ATRAP"
 case "${1:-}" in
-  list-unit-files) echo "${!#} enabled enabled" ;;
+  # Jak systemd: list-unit-files zna pliki jednostek (także szablony nazwa@.service), nie instancje.
+  list-unit-files) case "${!#}" in *@?*.*) ;; *) echo "${!#} enabled enabled" ;; esac ;;
   is-active) [ -z "${ATRAPA_NIEAKTYWNE:-}" ] ;;
 esac
 """
@@ -669,3 +670,14 @@ def test_odmowa_przed_migracja_dawnego_ukladu(proba: Proba) -> None:
         assert "najpierw migracja" in wynik.stderr, argumenty
     assert all((proba.wersje / znacznik).is_dir() for znacznik in z) and _cel(proba.przedsionek) is None
     assert "wersje w" in proba.uruchom("wersje.sh").stdout
+
+
+def test_instancja_szablonu_jest_restartowana(proba: Proba) -> None:
+    """Jednostka-instancja (nazwa@etap.service) ma plik szablonu nazwa@.service i też jest restartowana."""
+    proba.konfiguruj(JEDNOSTKI_PRZEDSIONKA="(probna@przedsionek.service)")
+    [znacznik] = _atrapy_wersji(proba, 1)
+    wynik = proba.uruchom("wypchnij.sh", "przedsionek", znacznik)
+    assert "nie ma jednostki" not in wynik.stdout + wynik.stderr
+    atrapy = proba.atrapy()
+    assert "systemctl list-unit-files --no-legend probna@.service" in atrapy
+    assert "systemctl restart probna@przedsionek.service" in atrapy

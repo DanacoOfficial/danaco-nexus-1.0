@@ -179,9 +179,14 @@ porownaj_platforme() {
 przeladuj() {
   [ $# -gt 0 ] || return 0
   systemctl daemon-reload 2>/dev/null || sudo systemctl daemon-reload
+  local plik
   for jednostka in "$@"; do
+    # Instancja szablonu (np. nexus-one@przedsionek.service) ma plik szablonu nexus-one@.service:
+    # list-unit-files nie wypisuje instancji.
+    plik="$jednostka"
+    case "$jednostka" in *@?*.*) plik="${jednostka%%@*}@.${jednostka##*.}" ;; esac
     # Brak jednostki nie jest błędem wypchnięcia, ale musi być widoczny.
-    if [ -z "$(systemctl list-unit-files --no-legend "$jednostka" 2>/dev/null)" ]; then
+    if [ -z "$(systemctl list-unit-files --no-legend "$plik" 2>/dev/null)" ]; then
       mow "pominięto: nie ma jednostki $jednostka"
       continue
     fi
