@@ -58,7 +58,7 @@ WSPOLNE: dict[str, tuple[str, str]] = {
         "sąd rejestrowy, KRS, NIP, kapitał zakładowy (art. 206 KSH, NEXUS_PORTAL_FIRMA_REJESTR); pusty = bez wiersza",
         "KRS 0000882447, NIP 5482734802, REGON 388115432",
     ),
-    "regulamin_wersja": ("wersja regulaminu z tresc-prawna.ts", "1.3"),
+    "regulamin_wersja": ("wersja regulaminu platformy w Nexus Home", "1.3"),
     "regulamin_data": ("data obowiązywania regulaminu", "28 września 2026"),
 }
 

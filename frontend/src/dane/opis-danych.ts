@@ -1,5 +1,5 @@
 // Jeden opis tego, co wychodzi poza serwer przy zadaniu agenta. Źródło: polityka prywatności
-// (`portal/tresc-prawna.ts`, rozdz. 5–7): ten sam zakres w każdym miejscu witryny, bo
+// platformy (Nexus Home, https://danaco-nexus.pl/prywatnosc): ten sam zakres w każdym miejscu witryny, bo
 // prywatność jest głównym argumentem produktu, a cztery różne wersje podważały każdą z nich.
 // Zmiana brzmienia wymaga przeglądu prawnego i sprawdzenia rozdziału 5 polityki.
 //

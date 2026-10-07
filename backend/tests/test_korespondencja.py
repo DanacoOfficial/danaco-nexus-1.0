@@ -201,12 +201,6 @@ def test_wycofanie_stron_przy_limicie_zero_bez_nazwy_planu() -> None:
     assert "Otwórz moduł Strony: https://danaco-nexus.pl/m/strony" in wiadomosc.tekst
 
 
-def test_regulamin_w_stopce_zgodny_z_dokumentami_prawnymi() -> None:
-    zrodlo = (KORZEN / "frontend" / "src" / "portal" / "tresc-prawna.ts").read_text(encoding="utf-8")
-    assert re.search(r'const WERSJA = "([^"]+)"', zrodlo).group(1) == korespondencja.REGULAMIN_WERSJA
-    assert re.search(r'const OBOWIAZUJE_OD = "([^"]+)"', zrodlo).group(1) == korespondencja.REGULAMIN_DATA
-
-
 def test_formaty_wartosci() -> None:
     assert formaty.data(datetime(2026, 10, 4, 23, 30, tzinfo=UTC)) == f"5{NBSP}października 2026"
     assert formaty.data_czas(datetime(2026, 9, 28, 12, 5, tzinfo=UTC)) == f"28{NBSP}września 2026, 14:05"

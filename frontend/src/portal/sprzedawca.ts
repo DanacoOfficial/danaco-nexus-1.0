@@ -1,5 +1,5 @@
 // Dane sprzedawcy i usługodawcy — jedno źródło dla interfejsu: stopka strony produktu i portalu
-// (także pod /portal/cennik), strona kontaktu i dokumenty prawne (`tresc-prawna.ts`).
+// (także pod /portal/cennik), a dokumenty prawne i kontakt są w Nexus Home.
 //
 // Wiadomości e-mail składa serwer i bierze te same dane z konfiguracji: `NEXUS_PORTAL_FIRMA_NAZWA`,
 // `NEXUS_PORTAL_FIRMA_ADRES` i `NEXUS_PORTAL_FIRMA_REJESTR` (docs/portal/README.md). Zmiana tutaj

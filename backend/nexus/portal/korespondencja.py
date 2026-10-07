@@ -21,7 +21,7 @@ from nexus.portal.kanaly import ADRES_PLATFORMY
 from nexus.portal.ustawienia import PortalSettings
 
 KATALOG = Path(__file__).with_name("szablony_poczty")
-#: Wersja i data regulaminu — te same co ``WERSJA`` i ``OBOWIAZUJE_OD`` w ``tresc-prawna.ts``.
+#: Wersja i data regulaminu platformy w Nexus Home (https://danaco-nexus.pl/regulamin).
 REGULAMIN_WERSJA = "1.3.1"
 REGULAMIN_DATA = "7 października 2026"
 #: Obrazy i kroje wiadomości: katalog wersjonowany, żeby zmiana znaku nie zmieniała wiadomości już wysłanych.

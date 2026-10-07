@@ -1,5 +1,5 @@
-// Dane sprzedawcy na powierzchniach przed zakupem: pełne w dokumentach prawnych, a stopki strony
-// produktu i portalu podają samą nazwę spółki. Jedno źródło — portal/sprzedawca.ts.
+// Dane sprzedawcy na powierzchniach przed zakupem: stopki strony produktu i portalu podają samą nazwę
+// spółki, a dokumenty prawne są w Nexus Home. Jedno źródło — portal/sprzedawca.ts.
 
 import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -12,8 +12,6 @@ import {
   wierszSprzedawcy,
   zdanieRejestrowe,
 } from "./sprzedawca";
-import { ADMINISTRATOR, POLITYKA_PRYWATNOSCI, REGULAMIN } from "./tresc-prawna";
-import zrodloTresciPrawnej from "./tresc-prawna.ts?raw";
 import { Stopka as StopkaStronyProduktu } from "../landing/Landing";
 
 afterEach(() => {
@@ -24,14 +22,6 @@ afterEach(() => {
 
 /** Tekst bez twardych spacji — w asercjach wygodniej porównywać zwykłe. */
 const zwykle = (tekst: string | null | undefined) => (tekst ?? "").replace(/ /g, " ");
-
-function sprawdzDane(tekst: string) {
-  expect(tekst).toContain(SPRZEDAWCA.nazwa);
-  expect(tekst).toContain("ul. Gen. J. Hallera 81, 43-400 Cieszyn");
-  expect(tekst).toContain("KRS 0000882447");
-  expect(tekst).toContain("NIP 5482734802");
-  expect(tekst).toContain("REGON 388115432");
-}
 
 describe("dane sprzedawcy", () => {
   it("mają poprawne numery z rejestru", () => {
@@ -61,24 +51,7 @@ describe("dane sprzedawcy", () => {
   });
 });
 
-describe("dane sprzedawcy w dokumentach prawnych", () => {
-  it("są tym samym zdaniem co w sprzedawca.ts", () => {
-    expect(ADMINISTRATOR.nazwa).toBe(SPRZEDAWCA.nazwa);
-    expect(ADMINISTRATOR.poczta).toBe(SPRZEDAWCA.poczta);
-    expect(ADMINISTRATOR.daneRejestrowe).toBe(zdanieRejestrowe());
-  });
-
-  it("stoją w regulaminie i w polityce prywatności zaraz po nazwie spółki", () => {
-    for (const tresc of [REGULAMIN.sekcje[0].tresc, POLITYKA_PRYWATNOSCI.sekcje[0].tresc]) {
-      sprawdzDane(zwykle(tresc));
-    }
-  });
-
-  it("plik treści prawnych nie ma importów — witryna wczytuje go w izolacji", () => {
-    // narzedzia/przenies-tresc-prawna.mjs w repozytorium witryny wyciąga z gita sam ten plik.
-    expect(zrodloTresciPrawnej).not.toMatch(/^\s*import\s/m);
-  });
-
+describe("zdanie rejestrowe sprzedawcy", () => {
   it("dopisuje sąd rejestrowy i kapitał w zdaniu rejestrowym, gdy są znane", () => {
     const zdanie = zwykle(
       zdanieRejestrowe({ ...SPRZEDAWCA, sadRejestrowy: "Sąd Rejonowy (przykład)", kapitalZakladowy: "5000 zł" }),

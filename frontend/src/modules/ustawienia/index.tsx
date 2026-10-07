@@ -77,7 +77,7 @@ function Sekcja({
 }) {
   return (
     // `min-w-0`: bez tego kafel jako element siatki bierze szerokość najdłuższej treści
-    // (adres e-mail konta próbnego to jeden nierozdzielny wyraz) i na telefonie wychodzi
+    // (długi adres e-mail konta to jeden nierozdzielny wyraz) i na telefonie wychodzi
     // poza ekran — pomiar pokazał kafel 506 px w kolumnie szerokiej na 358 px.
     <section className="min-w-0 rounded-2xl border border-line bg-raised p-5">
       <h2 className="font-heading text-base font-semibold text-fg">{tytul}</h2>

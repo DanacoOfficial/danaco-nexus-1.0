@@ -22,7 +22,7 @@ REPLY_TO_DOMYSLNY = "Pomoc Danaco Nexus <support@danaco-nexus.pl>"
 POMOC_DOMYSLNA = "support@danaco-nexus.pl"
 #: Adres kanoniczny strony produktu i portalu (umowa planów platformy); host ``app.`` jest poza indeksem.
 ADRES_STRONY = "https://nexus.danaco-nexus.pl"
-#: Firma usługodawcy — ta sama, którą podają dokumenty prawne (``frontend/src/portal/tresc-prawna.ts``).
+#: Firma usługodawcy — ta sama, którą podają dokumenty prawne platformy w Nexus Home.
 FIRMA_DOMYSLNA = "Danaco Holding Group Sp. z o.o."
 
 
