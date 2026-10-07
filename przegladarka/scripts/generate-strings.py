@@ -15,6 +15,13 @@ import pathlib
 import re
 import sys
 
+
+def zapisz_tekst(sciezka, tekst, **opcje):
+    """Zapis przez nowy plik i podmianę: drzewo budowy dzieli pliki ze źródłami w /danaco/programy."""
+    tymczasowy = sciezka.with_name(sciezka.name + ".zapis")
+    tymczasowy.write_text(tekst, **opcje)
+    tymczasowy.replace(sciezka)
+
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SOURCE = ROOT / "app" / "strings.json"
 GRD = ROOT / "app" / "nexus_strings.grd"
@@ -193,7 +200,7 @@ def main(argv: list[str]) -> int:
     return 1 if stale else 0
   for path, text in files.items():
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(text, encoding="utf-8")
+    zapisz_tekst(path, text, encoding="utf-8")
   print(f"strings: {len(files)} files written")
   return 0
 

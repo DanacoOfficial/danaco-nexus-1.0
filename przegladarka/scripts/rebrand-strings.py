@@ -20,6 +20,13 @@ import re
 import subprocess
 import sys
 
+
+def zapisz_tekst(sciezka, tekst, **opcje):
+    """Zapis przez nowy plik i podmianę: drzewo budowy dzieli pliki ze źródłami w /danaco/programy."""
+    tymczasowy = sciezka.with_name(sciezka.name + ".zapis")
+    tymczasowy.write_text(tekst, **opcje)
+    tymczasowy.replace(sciezka)
+
 PRODUCT = "Nexus One"
 
 # Files whose messages name the product; paths relative to the Chromium src directory.
@@ -126,7 +133,7 @@ def remap_bundles(src: pathlib.Path, message_ids=grit_message_ids) -> int:
             text = xtb.read_text(encoding="utf-8")
             remapped = remap_translations(text, mapping)
             if remapped != text:
-                xtb.write_text(remapped, encoding="utf-8")
+                zapisz_tekst(xtb, remapped, encoding="utf-8")
                 updated += 1
     return updated
 
@@ -153,7 +160,7 @@ def main(argv: list[str]) -> int:
         original = path.read_text(encoding="utf-8")
         updated = rebrand_text(original)
         if updated != original:
-            path.write_text(updated, encoding="utf-8")
+            zapisz_tekst(path, updated, encoding="utf-8")
             changed += 1
     print(f"rebrand: {changed} of {len(files)} string files updated")
     print(f"rebrand: translations re-keyed in {remap_bundles(src)} bundles")
