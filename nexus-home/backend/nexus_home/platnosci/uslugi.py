@@ -323,11 +323,25 @@ def ma_platna_subskrypcje(rekord: Subskrypcja) -> bool:
 async def _cena_planu(
     database: Database, klient: KlientStripe, ustawienia: UstawieniaPlatnosci, plan: str, okres: str
 ) -> str:
-    """Identyfikator ceny Stripe planu, wyszukany po kluczu z konfiguracji i zapamiętany w bazie."""
-    znaleziona = await klient.znajdz_cene(ustawienia.klucz_ceny(plan, okres))
+    """Identyfikator ceny Stripe planu, wyszukany po kluczu z konfiguracji i zapamiętany w bazie.
+
+    Kwota ceny w Stripe musi zgadzać się z kwotą netto z katalogu — inaczej kasa pobrałaby
+    inną kwotę niż ta, którą pokazuje cennik.
+    """
+    klucz = ustawienia.klucz_ceny(plan, okres)
+    znaleziona = await klient.znajdz_cene(klucz)
     cena = _identyfikator(znaleziona) if znaleziona else ""
     if not cena:
         raise BladStripe("Ten plan nie jest jeszcze w sprzedaży. Spróbuj później albo napisz do nas.", 409)
+    pozycja = pozycja_katalogu(plan)
+    kwota = (znaleziona or {}).get("unit_amount")
+    if pozycja is not None and kwota is not None and kwota != pozycja.cena_gr(okres):
+        logger.warning(
+            "Cena Stripe %s (%s): %s gr zamiast %s gr z katalogu.", cena, klucz, kwota, pozycja.cena_gr(okres)
+        )
+        raise BladStripe(
+            "Ten plan jest chwilowo niedostępny w kasie. Spróbuj później albo napisz do nas.", 409
+        )
     await zapamietaj_cene(database, plan, okres, cena)
     return cena
 
