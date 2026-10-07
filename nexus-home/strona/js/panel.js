@@ -19,6 +19,7 @@ function pokazKonto(konto) {
   szukaj("#p-firma").value = konto.company || "";
   szukaj("[data-plan]").textContent = konto.plan.charAt(0).toUpperCase() + konto.plan.slice(1);
   szukaj("[data-zalozone]").textContent = formatDaty.format(new Date(konto.created_at));
+  szukaj("[data-adres-niepotwierdzony]").hidden = konto.email_confirmed;
 }
 
 // 401 oznacza wygasłą sesję albo błędne obecne hasło; o tym, które z nich, rozstrzyga stan sesji.
@@ -142,6 +143,38 @@ const poprawkaFormularzaHasla = podlaczFormularz(formularzHasla, async (dane) =>
   }
   poprawkaFormularzaHasla.wyczysc();
   return { sukces: "Hasło zostało zmienione." };
+});
+
+// Potwierdzenie adresu
+
+const przyciskPotwierdzenia = szukaj("[data-wyslij-potwierdzenie]");
+przyciskPotwierdzenia.addEventListener("click", async () => {
+  const sukces = szukaj("[data-potwierdzenie-sukces]");
+  const bladPotwierdzenia = szukaj("[data-potwierdzenie-blad]");
+  sukces.textContent = "";
+  bladPotwierdzenia.textContent = "";
+  przyciskPotwierdzenia.disabled = true;
+  const wynik = await zadanie("POST", "/api/konto/potwierdzenie");
+  przyciskPotwierdzenia.disabled = false;
+  if (wynik.status === 409) {
+    szukaj("[data-adres-niepotwierdzony]").hidden = true;
+    sukces.textContent = "Adres jest już potwierdzony.";
+    return;
+  }
+  if (!wynik.ok) {
+    bladPotwierdzenia.textContent = await komunikatKonta(wynik);
+    return;
+  }
+  sukces.textContent = `Wysłaliśmy odsyłacz na adres ${szukaj("[data-pole-email]").value}.`;
+});
+
+// Usunięcie konta
+
+podlaczFormularz(szukaj("#usuniecie-formularz"), async (dane) => {
+  const wynik = await zadanie("DELETE", "/api/konto", { password: dane.haslo, potwierdzenie: dane.potwierdzenie });
+  if (!wynik.ok) return { blad: await komunikatKonta(wynik) };
+  przejdz("/", "/");
+  return { dalej: true };
 });
 
 // Wczytanie panelu

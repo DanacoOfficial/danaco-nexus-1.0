@@ -1,0 +1,24 @@
+{
+  "wiadomosci": [
+    {
+      "kod": "potwierdzenie-adresu",
+      "temat": "Potwierdź adres e-mail w Danaco Nexus",
+      "zmienne": ["email", "imie", "link", "waznosc"]
+    },
+    {
+      "kod": "reset-hasla",
+      "temat": "Ustaw nowe hasło do Danaco Nexus",
+      "zmienne": ["adres_ip", "czas", "email", "imie", "link", "urzadzenie", "waznosc"]
+    },
+    {
+      "kod": "haslo-zmienione",
+      "temat": "Hasło do Twojego konta zostało zmienione",
+      "zmienne": ["adres_ip", "czas", "email", "imie", "urzadzenie", "wylogowano"]
+    },
+    {
+      "kod": "konto-usuniete",
+      "temat": "Konto w Danaco Nexus zostało usunięte",
+      "zmienne": ["czas", "email", "imie"]
+    }
+  ]
+}

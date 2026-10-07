@@ -1,4 +1,5 @@
-"""Punkty konta: rejestracja, logowanie, wylogowanie, profil, zmiana hasła, stan sesji i urządzenia.
+"""Punkty konta: rejestracja, logowanie, wylogowanie, profil, hasło i jego odzyskiwanie, potwierdzenie adresu,
+usunięcie konta, stan sesji i urządzenia.
 
 Sesja konta (``nexus_home.konta``) jest tą samą sesją, którą ``/oauth/authorize`` uznaje
 za zalogowanie przy logowaniu aplikacji.
@@ -18,6 +19,7 @@ from nexus_home.config import Settings
 from nexus_home.db import Database, utcnow
 from nexus_home.models.konta import PortalUser
 from nexus_home.oidc import serwis
+from nexus_home.poczta import kolejka, zdarzenia_kont
 
 router = APIRouter(prefix="/api/konto", tags=["konto"])
 
@@ -49,6 +51,37 @@ class ZmianaHasla(BaseModel):
     wyloguj_wszedzie: bool = False
 
 
+class ProsbaOdzyskania(BaseModel):
+    email: str = Field(max_length=320)
+
+
+class NoweHaslo(BaseModel):
+    token: str = Field(max_length=200)
+    password: str = Field(max_length=konta.MAX_HASLO)
+
+
+class PotwierdzenieAdresu(BaseModel):
+    token: str = Field(max_length=200)
+
+
+class UsuniecieKonta(BaseModel):
+    password: str = Field(max_length=konta.MAX_HASLO)
+    # Wpisane słowo ``konta.POTWIERDZENIE_USUNIECIA`` — świadoma decyzja, nie przypadkowe kliknięcie.
+    potwierdzenie: str = Field(max_length=40)
+
+
+#: Ile odsyłaczy odzyskiwania hasła może wyjść na jeden adres w 15 minut (ochrona cudzej skrzynki).
+ODSYLACZE_NA_ADRES = 3
+ZA_DUZO_ODSYLACZY = (
+    "Odsyłacz na ten adres wysłaliśmy już kilka razy. Sprawdź skrzynkę, także folder spam, "
+    "albo spróbuj za 15 minut."
+)
+#: Odpowiedź na prośbę o odsyłacz jest ta sama dla każdego adresu: nie zdradza, czy konto istnieje.
+ODSYLACZ_WYSLANY = (
+    "Jeśli konto o tym adresie istnieje, wysłaliśmy na nie odsyłacz do ustawienia nowego hasła."
+)
+
+
 def _ustawienia(request: Request) -> Settings:
     return request.app.state.settings
 
@@ -57,11 +90,11 @@ def _baza(request: Request) -> Database:
     return request.app.state.database
 
 
-def _limit(request: Request, nazwa: str) -> LoginThrottle:
+def _limit(request: Request, nazwa: str, prob: int | None = None) -> LoginThrottle:
     """Licznik nieudanych prób operacji ``nazwa`` (wspólny dla procesu API)."""
     liczniki: dict[str, LoginThrottle] = request.app.state.liczniki_prob
     if nazwa not in liczniki:
-        liczniki[nazwa] = LoginThrottle(_ustawienia(request).login_attempts_per_15_min)
+        liczniki[nazwa] = LoginThrottle(prob or _ustawienia(request).login_attempts_per_15_min)
     return liczniki[nazwa]
 
 
@@ -74,6 +107,10 @@ def _sprawdz_limit(licznik: LoginThrottle, adres: str) -> None:
 
 def _blad(error: Exception) -> HTTPException:
     return HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, str(error))
+
+
+def _obudz_poczte(request: Request) -> None:
+    kolejka.obudz(getattr(request.app.state, "poczta_budzik", None))
 
 
 @router.get("/stan")
@@ -103,7 +140,9 @@ async def rejestracja(payload: Rejestracja, request: Request, response: Response
             licznik.failure(adres_ip)
             raise _blad(error) from error
         token, czas = await konta.zaloz_sesje(session, user, request, settings.session_days)
+        await zdarzenia_kont.potwierdzenie_adresu(session, settings, user)
         dane = konta.profil(user)
+    _obudz_poczte(request)
     konta.ustaw_ciasteczko(response, token, czas, settings)
     dane["dalej"] = konta.bezpieczny_adres(payload.next, settings.powrot_dozwolone)
     return dane
@@ -210,6 +249,8 @@ async def zmien_haslo(
             )
         except konta.BladKonta as error:
             raise _blad(error) from error
+        zdarzenia_kont.haslo_zmienione(session, record, request, wylogowano=payload.wyloguj_wszedzie)
+    _obudz_poczte(request)
     licznik.success(adres_ip)
     if payload.wyloguj_wszedzie:
         konta.usun_ciasteczko(response, _ustawienia(request))
@@ -240,4 +281,121 @@ async def cofnij_urzadzenie(
     """Wylogowuje aplikację: refresh tokeny przestają działać od razu."""
     if not await serwis.cofnij_urzadzenie(_baza(request), user.id, urzadzenie_id):
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Nie znaleziono urządzenia.")
+    return {"ok": True}
+
+
+@router.post("/odzyskiwanie", status_code=status.HTTP_202_ACCEPTED)
+async def odzyskiwanie(payload: ProsbaOdzyskania, request: Request) -> dict[str, Any]:
+    """Wysyła odsyłacz do ustawienia nowego hasła; odpowiedź nie zdradza, czy konto istnieje.
+
+    Każda prośba liczy się do limitu adresu IP i adresu konta — inaczej formularz służyłby do zasypywania
+    cudzej skrzynki wiadomościami.
+    """
+    konta.sprawdz_naglowek(request)
+    licznik = _limit(request, "odzyskiwanie")
+    licznik_konta = _limit(request, "odzyskiwanie-konto", ODSYLACZE_NA_ADRES)
+    adres_ip = grupa_adresu(client_ip(request))
+    konto_proby = klucz_konta(payload.email)
+    _sprawdz_limit(licznik, adres_ip)
+    if licznik_konta.blocked(konto_proby):
+        raise HTTPException(status.HTTP_429_TOO_MANY_REQUESTS, ZA_DUZO_ODSYLACZY)
+    licznik.failure(adres_ip)
+    licznik_konta.failure(konto_proby)
+    async with _baza(request).session() as session:
+        user = await konta.znajdz_konto(session, payload.email)
+        if user is not None and user.active:
+            await zdarzenia_kont.odzyskiwanie_hasla(session, _ustawienia(request), user, request)
+    _obudz_poczte(request)
+    return {"ok": True, "komunikat": ODSYLACZ_WYSLANY}
+
+
+@router.post("/odzyskiwanie/haslo")
+async def ustaw_nowe_haslo(payload: NoweHaslo, request: Request) -> dict[str, bool]:
+    """Nowe hasło z odsyłacza: kończy wszystkie sesje i logowania aplikacji (ktoś mógł znać stare hasło)."""
+    konta.sprawdz_naglowek(request)
+    licznik = _limit(request, "odzyskiwanie-token")
+    adres_ip = client_ip(request)
+    _sprawdz_limit(licznik, adres_ip)
+    async with _baza(request).session() as session:
+        try:
+            user = await konta.konto_z_tokenu(session, payload.token.strip())
+        except konta.BladKonta as error:
+            licznik.failure(adres_ip)
+            raise _blad(error) from error
+        try:
+            # Hasło niezgodne z polityką wycofuje transakcję, więc odsyłacz działa dalej.
+            await konta.ustaw_haslo(session, user, payload.password, wyloguj_wszedzie=True)
+        except konta.BladKonta as error:
+            raise _blad(error) from error
+        zdarzenia_kont.haslo_zmienione(session, user, request, wylogowano=True)
+    _obudz_poczte(request)
+    return {"ok": True}
+
+
+@router.post("/potwierdzenie", status_code=status.HTTP_202_ACCEPTED)
+async def wyslij_potwierdzenie(
+    request: Request, user: PortalUser = Depends(konta.wymagaj_konta)
+) -> dict[str, bool]:
+    """Nowy odsyłacz potwierdzający adres zalogowanego konta (wcześniejszy przestaje działać)."""
+    if user.email_confirmed_at is not None:
+        raise HTTPException(status.HTTP_409_CONFLICT, "Adres e-mail jest już potwierdzony.")
+    licznik = _limit(request, "potwierdzenie")
+    klucz = str(user.id)
+    _sprawdz_limit(licznik, klucz)
+    licznik.failure(klucz)
+    async with _baza(request).session() as session:
+        record = await session.get(PortalUser, user.id)
+        if record is None:
+            raise HTTPException(status.HTTP_404_NOT_FOUND, "Konto nie istnieje.")
+        await zdarzenia_kont.potwierdzenie_adresu(session, _ustawienia(request), record)
+    _obudz_poczte(request)
+    return {"ok": True}
+
+
+@router.post("/potwierdzenie/adres")
+async def potwierdz_adres(payload: PotwierdzenieAdresu, request: Request) -> dict[str, Any]:
+    """Potwierdza adres tokenem z odsyłacza; nie wymaga logowania (odsyłacz bywa otwierany na telefonie)."""
+    konta.sprawdz_naglowek(request)
+    licznik = _limit(request, "potwierdzenie-token")
+    adres_ip = client_ip(request)
+    _sprawdz_limit(licznik, adres_ip)
+    async with _baza(request).session() as session:
+        try:
+            user = await konta.potwierdz_adres(session, payload.token.strip())
+        except konta.BladKonta as error:
+            licznik.failure(adres_ip)
+            raise _blad(error) from error
+        return {"ok": True, "email": user.email}
+
+
+@router.delete("")
+async def usun_konto(
+    payload: UsuniecieKonta,
+    request: Request,
+    response: Response,
+    user: PortalUser = Depends(konta.wymagaj_konta),
+) -> dict[str, bool]:
+    """Usuwa konto po podaniu hasła i słowa potwierdzenia; operacja nieodwracalna."""
+    if payload.potwierdzenie.strip().upper() != konta.POTWIERDZENIE_USUNIECIA:
+        raise HTTPException(
+            status.HTTP_422_UNPROCESSABLE_CONTENT,
+            f"Wpisz słowo {konta.POTWIERDZENIE_USUNIECIA}, aby potwierdzić usunięcie konta.",
+        )
+    licznik = _limit(request, "usuniecie")
+    adres_ip = client_ip(request)
+    _sprawdz_limit(licznik, adres_ip)
+    async with _baza(request).session() as session:
+        record = await session.get(PortalUser, user.id)
+        if record is None or not konta.haslo_zgodne(record, payload.password):
+            licznik.failure(adres_ip)
+            raise HTTPException(
+                status.HTTP_401_UNAUTHORIZED, "Hasło jest nieprawidłowe. Wpisz je ponownie."
+            )
+        try:
+            await konta.usun_konto_klienta(session, record)
+        except konta.UsuniecieWstrzymane as error:
+            raise HTTPException(status.HTTP_409_CONFLICT, str(error)) from error
+        zdarzenia_kont.konto_usuniete(session, record)
+    _obudz_poczte(request)
+    konta.usun_ciasteczko(response, _ustawienia(request))
     return {"ok": True}

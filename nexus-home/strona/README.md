@@ -10,7 +10,7 @@ Wydanie strony (koordynator, Caddy serwuje katalog jako pliki statyczne), autorz
 Strony są plikami statycznymi, a zaplecze (`backend/`) obsługuje wyłącznie `/api/*` i `/oauth/*`. Adresy bez rozszerzenia (`/zaloguj`, `/zaloz-konto`, `/konto`) wymagają w Caddy `try_files {path} {path}.html {path}/index.html`; `/api/*` i `/oauth/*` idą do zaplecza przez `reverse_proxy`. Wzorzec konfiguracji: `e2e/Caddyfile`. Strony działają tylko na tej samej domenie co API (ciasteczko sesji, nagłówek `X-Nexus-Request`). `/oauth/authorize` przekierowuje niezalogowanych na `/zaloguj?next=…`; adres powrotu zatwierdza zaplecze (`konta.bezpieczny_adres`, `GET /api/konto/sesja?next=`).
 
 ### Miejsce na plany i płatności
-Sekcja `#plan` w `konto.html` pokazuje plan z `GET /api/konto/ja` i prowadzi do strony `konto/plany.html` (`/konto/plany`, `js/plany.js`): plan, wykorzystanie dostępu i doładowanie, zmiana planu z kodem rabatowym, grupa z zaproszeniami (token we fragmencie `#zaproszenie=…`), faktury i portal rozliczeń Stripe. Adres `/konto#plan` (odsyłacze z aplikacji) przechodzi na `/konto/plany`.
+Sekcja `#plan` w `konto.html` pokazuje plan z `GET /api/konto/ja` i prowadzi do strony `konto/plany.html` (`/konto/plany`, `js/plany.js`): plan, wykorzystanie dostępu i doładowanie, zmiana planu z kodem rabatowym, grupa z zaproszeniami (token we fragmencie `#zaproszenie=…`; niezalogowany zaproszony idzie na `/zaloguj?next=/konto/plany`, a token czeka w `sessionStorage` karty, żeby nie trafił do zapytania), faktury i portal rozliczeń Stripe. Adres `/konto#plan` (odsyłacze z aplikacji) przechodzi na `/konto/plany`.
 
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |
@@ -23,7 +23,9 @@ Sekcja `#plan` w `konto.html` pokazuje plan z `GET /api/konto/ja` i prowadzi do 
 | `js/api.js` | żądania do `/api/konto/*` z nagłówkiem `X-Nexus-Request`, komunikaty błędów, bezpieczne przejście na adres powrotu | ręcznie | tak |
 | `js/formularz.js` | walidacja pól, stan „w toku”, komunikaty formularza, pokazywanie hasła | ręcznie | tak |
 | `js/konto-formularze.js` | obsługa formularzy logowania i zakładania konta (strona główna, `/zaloguj`, `/zaloz-konto`) | ręcznie | tak |
-| `js/zaloguj.js`, `js/zaloz-konto.js`, `js/panel.js` | skrypty stron `/zaloguj`, `/zaloz-konto`, `/konto` | ręcznie | tak |
+| `js/zaloguj.js`, `js/zaloz-konto.js`, `js/panel.js` | skrypty stron `/zaloguj`, `/zaloz-konto`, `/konto` (panel: także ponowne wysłanie odsyłacza potwierdzającego i usunięcie konta) | ręcznie | tak |
+| `odzyskaj-haslo.html`, `nowe-haslo.html`, `potwierdz-adres.html` | prośba o odsyłacz do nowego hasła, ustawienie hasła i potwierdzenie adresu z odsyłacza w wiadomości (`#token=…`) | ręcznie | tak |
+| `js/odzyskaj-haslo.js`, `js/nowe-haslo.js`, `js/potwierdz-adres.js`, `js/token-odsylacza.js` | skrypty tych stron; `token-odsylacza.js` czyta token z fragmentu adresu i usuwa go z paska adresu | ręcznie | tak |
 | `konto/plany.html`, `js/plany.js` | plan i płatności (`/konto/plany`): plan, doładowanie, zmiana planu, kod rabatowy, grupa i zaproszenia, faktury | ręcznie | tak |
 | `zasoby/znaki.svg` | znaki produktów (`nexus`, `nexus-one`) — jedyne miejsce zmiany znaków produktów; Nexus Mail do czasu wyboru znaku ma w nagłówku produktu samą nazwę (`produkt__nazwa--sama`), po wyborze znaku: symbol `nexus-mail` w tym pliku i `span.kafel` przed nazwą w `index.html` | ręcznie | tak |
 | `zasoby/logo-horizontal-on-light.svg`, `zasoby/logo-horizontal-on-dark.svg`, `zasoby/favicon-32.svg`, `zasoby/apple-touch-icon.png`, `zasoby/og-1200x630.png` | logotyp, ikona i obraz udostępniania z repozytorium marki (`nexus/kod/marka`, `nexus/kod/witryna/public`) | kopia z marki | tak |

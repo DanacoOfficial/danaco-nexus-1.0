@@ -3,6 +3,9 @@ import { test as bazowy, expect } from "@playwright/test";
 
 export const HASLO = "haslo-testowe-2026-abc";
 export const NAGLOWEK = { "X-Nexus-Request": "1" };
+// Ten sam adres co w NEXUS_HOME_POWROT_DOZWOLONE z playwright.config.mjs; pod nim nic nie działa,
+// więc testy podstawiają odpowiedź aplikacji przez page.route.
+export const ADRES_APLIKACJI = `http://localhost:${process.env.E2E_PORT_APLIKACJI || "19102"}`;
 
 let licznik = 0;
 export const nowyAdres = () => `osoba-${process.pid}-${Date.now()}-${licznik++}@example.com`;
@@ -51,3 +54,21 @@ export const test = bazowy.extend({
   ],
 });
 export { expect };
+
+const POCZTA = `http://127.0.0.1:${process.env.E2E_PORT_POCZTY || "19104"}`;
+
+// Odsyłacz z najnowszej wiadomości do `adres` o temacie zawierającym `temat` (Mailpit, czekanie do 15 s).
+export async function odsylaczZPoczty(request, adres, temat) {
+  const zapytanie = encodeURIComponent(`to:"${adres}" subject:"${temat}"`);
+  let wiadomosc;
+  await expect
+    .poll(async () => {
+      const wynik = await (await request.get(`${POCZTA}/api/v1/search?query=${zapytanie}`)).json();
+      wiadomosc = wynik.messages?.[0];
+      return Boolean(wiadomosc);
+    }, { timeout: 15_000 })
+    .toBe(true);
+  const tresc = await (await request.get(`${POCZTA}/api/v1/message/${wiadomosc.ID}`)).json();
+  const odsylacz = tresc.Text.match(/https?:\/\/\S+#token=[\w-]+/);
+  return { tresc, odsylacz: odsylacz ? odsylacz[0] : "" };
+}

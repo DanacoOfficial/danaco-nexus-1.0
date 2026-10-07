@@ -1,5 +1,5 @@
 """Polecenia Nexus Home: ``schemat``, ``oidc-klucze``, ``klucz-aplikacji``, ``przenies-konta``, ``platnosci``,
-``usuwanie-sync``.
+``usuwanie-sync``, ``poczta``.
 
 Wyjście podaje identyfikatory kluczy (``kid``), identyfikatory obiektów Stripe i liczby wierszy — nigdy
 treści kluczy OIDC ani danych kont. Wyjątek: ``klucz-aplikacji`` drukuje nowy klucz aplikacji jeden raz.
@@ -22,6 +22,8 @@ from nexus_home.oidc.klienci import APLIKACJE
 from nexus_home.oidc.klucze import magazyn
 from nexus_home.platnosci.alarm_przydzialu import platnosci_bez_przydzialu
 from nexus_home.platnosci.zdarzenia import ponow_zdarzenia, stan_dziennika
+from nexus_home.poczta import kolejka as kolejka_poczty
+from nexus_home.poczta import smtp
 from nexus_home.przeniesienie_kont import BladPrzeniesienia, opis_wyniku, przenies_konta
 
 ZMIENNA_ZRODLA = "NEXUS_HOME_ZRODLO_DATABASE_URL"
@@ -129,6 +131,39 @@ async def _usuwanie_sync(dzialanie: str) -> tuple[str, int]:
     return "\n".join(wiersze), 1 if stan["zalegle"] or stan["po_limicie"] else 0
 
 
+async def _poczta(dzialanie: str) -> tuple[str, int]:
+    """``ponow`` wysyła od razu wszystkie oczekujące wiadomości systemowe (także te w przerwie);
+    ``kontrola`` sprawdza plik konta i logowanie SMTP oraz zgłasza kodem 1 zaległe i nieudane wiadomości."""
+    settings = get_settings()
+    database = Database(settings.database_url)
+    try:
+        await database.create_schema()
+        if dzialanie == "ponow":
+            wynik = await kolejka_poczty.wyslij_oczekujace(settings, database, wszystkie=True)
+            opis = f"Wiadomości systemowe: {wynik or 'brak oczekujących'}."
+            udane = {kolejka_poczty.STAN_WYSLANA, kolejka_poczty.STAN_PRZETERMINOWANA}
+            return opis, 1 if set(wynik) - udane else 0
+        stan = await kolejka_poczty.stan_kolejki(database)
+    finally:
+        await database.close()
+    wiersze = [
+        f"Wiadomości systemowe: oczekujące {stan['oczekujace']}, zaległe (ponad godzinę) {stan['zalegle']}; "
+        f"z ostatniej doby: wysłane {stan['wyslane']}, nieudane {stan['bledy']}, "
+        f"przeterminowane {stan['przeterminowane']}."
+    ]
+    kod = 1 if stan["zalegle"] or stan["bledy"] else 0
+    try:
+        konto = smtp.wczytaj_konto(settings.poczta_plik)
+        await asyncio.to_thread(smtp.sprawdz_logowanie, konto, settings.poczta_czas_polaczenia_s)
+    except smtp.BladPoczty as blad:
+        wiersze.append(f"Konto SMTP ({settings.poczta_plik}): {blad}.")
+        return "\n".join(wiersze), 1
+    wiersze.append(
+        f"Konto SMTP {konto.login} na {konto.host}:{konto.port} ({konto.bezpieczenstwo}): logowanie działa."
+    )
+    return "\n".join(wiersze), kod
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="nexus-home-cli", description="Administracja Nexus Home")
     polecenia = parser.add_subparsers(dest="command", required=True)
@@ -160,6 +195,12 @@ def main(argv: list[str] | None = None) -> int:
         "kontrola (kod 1 przy zaległych)",
     )
     usuwanie.add_argument("dzialanie", choices=("ponow", "kontrola"))
+    poczta = polecenia.add_parser(
+        "poczta",
+        help="Wiadomości systemowe kont: ponow (wszystkie oczekujące teraz), "
+        "kontrola (konto SMTP i kolejka; kod 1, gdy coś wymaga uwagi)",
+    )
+    poczta.add_argument("dzialanie", choices=("ponow", "kontrola"))
     argumenty = parser.parse_args(argv)
 
     if argumenty.command == "schemat":
@@ -174,6 +215,10 @@ def main(argv: list[str] | None = None) -> int:
         return kod
     elif argumenty.command == "usuwanie-sync":
         opis, kod = asyncio.run(_usuwanie_sync(argumenty.dzialanie))
+        print(opis)
+        return kod
+    elif argumenty.command == "poczta":
+        opis, kod = asyncio.run(_poczta(argumenty.dzialanie))
         print(opis)
         return kod
     else:

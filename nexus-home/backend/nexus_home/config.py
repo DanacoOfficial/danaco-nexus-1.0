@@ -98,6 +98,32 @@ class Settings(BaseSettings):
     sync_sekret_plik: Path = Field(default_factory=_w_konfiguracji("sekrety/nexus-one-sync-sekret"))
     sync_odstep_s: float = Field(default=60.0, gt=0)
 
+    # Wiadomości systemowe kont (``nexus_home.poczta``): plik konta SMTP w formacie pliku
+    # ``poczta-systemowa.json`` Nexusa, czytany przy każdej wysyłce. Bez pliku wiadomości czekają w kolejce.
+    poczta_plik: Path = Field(default_factory=_w_konfiguracji("sekrety/poczta-systemowa.json"))
+    # Pole From; pusty — adres konta SMTP z nazwą „Danaco Nexus”.
+    poczta_nadawca: str = ""
+    poczta_odpowiedz_do: str = "Pomoc Danaco Nexus <support@danaco-nexus.pl>"
+    # Witryna z obrazami wiadomości (``/marka/e-mail``) i witryna produktu z regulaminem i polityką
+    # prywatności — te same na obu etapach; odsyłacze z tokenami prowadzą zawsze do ``public_url`` etapu.
+    poczta_adres_witryny: str = "https://danaco-nexus.pl"
+    poczta_adres_dokumentow: str = "https://nexus.danaco-nexus.pl"
+    poczta_firma_nazwa: str = "Danaco Holding Group Sp. z o.o."
+    poczta_firma_adres: str = ""
+    poczta_firma_rejestr: str = ""
+    poczta_odstep_s: float = Field(default=15.0, gt=0)
+    poczta_czas_polaczenia_s: float = Field(default=20.0, gt=0)
+    # Ważność odsyłacza odzyskiwania hasła (minuty).
+    odzyskiwanie_minuty: int = Field(default=60, ge=5, le=24 * 60)
+
+    @field_validator("poczta_adres_witryny", "poczta_adres_dokumentow")
+    @classmethod
+    def _adres_witryny(cls, wartosc: str) -> str:
+        adres = wartosc.strip().rstrip("/")
+        if not re.fullmatch(r"https://[a-z0-9.-]+(:\d+)?|http://(127\.0\.0\.1|localhost)(:\d+)?", adres):
+            raise ValueError(f"NEXUS_HOME_POCZTA_ADRES_*: {wartosc!r} — adres https bez ścieżki")
+        return adres
+
     @field_validator("klucze_aplikacji")
     @classmethod
     def _klucze_aplikacji(cls, wartosc: dict[str, str]) -> dict[str, str]:

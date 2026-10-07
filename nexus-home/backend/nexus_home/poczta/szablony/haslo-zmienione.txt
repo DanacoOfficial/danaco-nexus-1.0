@@ -1,0 +1,26 @@
+Hasło zostało zmienione
+
+Dzień dobry{% if imie %}, {{ imie }}{% endif %}.
+
+Hasło do konta {{ email }} zmieniono {{ czas }}. {% if wylogowano %}Wszystkie urządzenia zostały wylogowane — zaloguj się na nich nowym hasłem.{% else %}Zalogowane urządzenia działają dalej. Jeśli chcesz je wylogować, zmień hasło jeszcze raz i zaznacz „Wyloguj mnie ze wszystkich urządzeń i aplikacji”.{% endif %}
+
+Szczegóły zmiany
+  Kiedy:       {{ czas }}
+  Urządzenie:  {{ urzadzenie }}
+  Adres IP:    {{ adres_ip }}
+
+Jeśli to Ty — nic więcej nie musisz robić.
+
+Ktoś może znać Twoje dane logowania
+Ustaw nowe hasło od razu: otwórz odzyskiwanie hasła i wpisz ten adres. Potem napisz na {{ email_pomocy }} — pomoc Danaco Nexus sprawdzi zdarzenia na koncie.
+Odzyskaj hasło: {{ link_odzyskiwania }}
+
+-- 
+Danaco Nexus · Twoja AI. Pod Twoim dachem.
+Ta wiadomość trafiła na adres {{ email }}, bo zmieniono hasło do konta w Danaco Nexus przypisanego do tego adresu. To wiadomość o Twoim koncie, nie reklama — przychodzi niezależnie od zgód marketingowych.
+Pomoc: {{ email_pomocy }}
+Regulamin: {{ link_regulaminu }}
+Polityka prywatności: {{ link_prywatnosci }}
+{{ firma_nazwa }}{% if firma_adres %}, {{ firma_adres }}{% endif %}
+{% if firma_rejestr %}{{ firma_rejestr }}
+{% endif %}
