@@ -4,7 +4,7 @@
 // (`landing/ceny.ts`); treść strony (`tresc.ts`, `PLANY`) mówi tylko, dla kogo jest plan
 // i co z niego ma kupujący. Karta wyróżniona i kalkulator grupy niczego nie liczą „na oko”:
 // koszt grupy to opłata za plan i cena miejsca razy liczba osób — dokładnie tak, jak kasa
-// Stripe składa zamówienie (`backend/nexus/platnosci/uslugi.py`, `_pozycje_zakupu`).
+// Stripe składa zamówienie w Nexus Home (`nexus_home/platnosci/uslugi.py`, `_pozycje_zakupu`).
 
 import { useId, useState, type CSSProperties, type PointerEvent } from "react";
 

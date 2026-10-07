@@ -17,10 +17,11 @@ import httpx
 import pymupdf
 import pytest
 from fastapi.testclient import TestClient
+from home_atrapa import AtrapaHome
+from sesja_pomoc import zaloguj
 from sqlalchemy import select
 
 from nexus.api.app import create_app
-from nexus.api.auth import set_admin_credentials
 from nexus.config import Settings
 from nexus.db import ADMIN_OWNER, Conversation, Database, Message, Run
 from nexus.models.research import ResearchReport
@@ -30,7 +31,8 @@ from nexus.tools import registry
 from nexus.tools.base import ToolError
 
 PUBLIC_IP = "93.184.215.14"
-PASSWORD = "bardzo-tajne-haslo-2026"
+#: Konto Home klienta, którym loguje się ``api_client``.
+KONTO_RESEARCH = uuid.UUID("5e5e5e5e-0000-4000-8000-000000000001")
 HEADERS = {"X-Nexus-Request": "1"}
 
 ARTICLE_HTML = """<!doctype html>
@@ -700,7 +702,7 @@ def test_scholar_search_tool(harness: Any, monkeypatch: pytest.MonkeyPatch) -> N
 
 @pytest.fixture
 def api_client(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, home: AtrapaHome
 ) -> Iterator[tuple[TestClient, FakeKnowledge, Settings]]:
     settings = Settings(
         data_dir=tmp_path / "data",
@@ -721,7 +723,6 @@ def api_client(
     async def prepare() -> None:
         database = Database(settings.database_url)
         await database.create_schema()
-        await set_admin_credentials(database, "admin", PASSWORD)
         await database.close()
 
     asyncio.run(prepare())
@@ -739,10 +740,8 @@ def api_client(
     knowledge = FakeKnowledge()
     with TestClient(create_app(settings)) as client:
         client.app.state.knowledge = knowledge  # type: ignore[attr-defined]
-        response = client.post(
-            "/api/auth/login", json={"username": "admin", "password": PASSWORD}, headers=HEADERS
-        )
-        assert response.status_code == 200, response.text
+        # Konto klienta bez opłaconego planu (cztery zadania naraz), z zapasem salda.
+        zaloguj(client, home.bez_planu(KONTO_RESEARCH, saldo=100_000, przydzielone=100_000).sub)
         yield client, knowledge, settings
 
 
@@ -1061,22 +1060,16 @@ def test_narzedzia_bazy_wiedzy_nie_pokazuja_cudzych_wpisow(tool_env: tuple[Any, 
         )
 
 
-def test_indeksowanie_zrodla_jest_platne(api_client: tuple[TestClient, FakeKnowledge, Settings]) -> None:
+def test_indeksowanie_zrodla_jest_platne(
+    api_client: tuple[TestClient, FakeKnowledge, Settings], home: AtrapaHome
+) -> None:
     """Dodanie źródła i ponowne indeksowanie kosztują jak narzędzie index_documents — tylko gdy się udało."""
-    from nexus.db import ADMIN_OWNER
     from nexus.platnosci import kredyty
 
     client, knowledge, settings = api_client
 
     def obciazenia() -> list[tuple[int, str]]:
-        async def odczyt() -> list[tuple[int, str]]:
-            baza = Database(settings.database_url)
-            wpisy = await kredyty.historia(baza, ADMIN_OWNER)
-            wynik = [(int(w["zmiana"]), str(w["opis"])) for w in wpisy if int(w["zmiana"]) < 0]
-            await baza.close()
-            return wynik
-
-        return asyncio.run(odczyt())
+        return [(-int(o["kredyty"]), str(o["opis"])) for o in home.obciazenia]
 
     cid = client.post("/api/research/kolekcje", json={"name": "Koszty"}, headers=HEADERS).json()["id"]
     zrodlo = client.post(

@@ -704,27 +704,16 @@ przed_przelaczeniem_aplikacji() {
 }
 
 # Test dymny Nexusa (Z47) po aktywnych jednostkach: GET /api/health odpowiada 200 ze statusem
-# „ok” (czeka do DYM_LIMIT_S), strona główna 200 i HTML, a gdy jest plik konta testowego —
-# logowanie i GET /api/auth/me. Żaden krok nie uruchamia zadania agenta: test nie zużywa kredytów.
-#
-# Konto testowe: plik NEXUS_DYM_KONTO (domyślnie <etap>/konfiguracja/dym-konto.env) z wierszami
-# NEXUS_DYM_LOGIN=… i NEXUS_DYM_HASLO=…, prawa 600 (inaczej odmowa). Brak pliku na produkcji to
-# błąd testu, w przedsionku — ostrzeżenie; NEXUS_DYM_KONTO_WYMAGANE=1|0 zmienia to dla etapu.
-# Hasło nie trafia do argumentów procesów ani do dziennika; ciasteczko sesji też nie.
+# „ok” (czeka do DYM_LIMIT_S), strona główna 200 i HTML, początek logowania kontem Nexus Home
+# (302 do /oauth/authorize Home z klientem nexus-web) i GET /api/auth/me bez sesji — 401. Nexus nie ma
+# własnych kont, więc test nie loguje się hasłem; żaden krok nie uruchamia zadania agenta.
 # NEXUS_DYM_ADRES zmienia adres etapu (domyślnie http://127.0.0.1:8930 produkcja, :8950 przedsionek).
 dym_aplikacji() {
-  local etap="$1" adres konto konto_wymagane roboczy kod kod_zdrowia kod_sesji login haslo ciastka bledy=0 koniec
+  local etap="$1" adres roboczy kod kod_zdrowia cel bledy=0 koniec
   case "$etap" in
-    produkcja)
-      adres="${NEXUS_DYM_ADRES:-http://127.0.0.1:8930}"
-      konto_wymagane="${NEXUS_DYM_KONTO_WYMAGANE:-1}"
-      ;;
-    *)
-      adres="${NEXUS_DYM_ADRES:-http://127.0.0.1:8950}"
-      konto_wymagane="${NEXUS_DYM_KONTO_WYMAGANE:-0}"
-      ;;
+    produkcja) adres="${NEXUS_DYM_ADRES:-http://127.0.0.1:8930}" ;;
+    *) adres="${NEXUS_DYM_ADRES:-http://127.0.0.1:8950}" ;;
   esac
-  konto="${NEXUS_DYM_KONTO:-$KATALOG_APLIKACJI/$etap/konfiguracja/dym-konto.env}"
   roboczy="$(mktemp -d)"
   chmod 700 "$roboczy"
   # Kod HTTP odpowiedzi; treść w $roboczy/odpowiedz. Dodatkowe argumenty idą do curl.
@@ -758,40 +747,18 @@ dym_aplikacji() {
     zle "$adres/ — ${kod:-brak odpowiedzi} (oczekiwane 200 i HTML)"
   fi
 
-  if [ ! -e "$konto" ]; then
-    if [ "$konto_wymagane" = 1 ]; then
-      zle "brak pliku konta testowego ($konto) — logowanie i /api/auth/me niesprawdzone"
-    else
-      echo "dym: UWAGA — brak pliku konta testowego ($konto); logowanie pominięte"
-    fi
-  elif [ "$(stat -c '%a' "$konto")" != 600 ]; then
-    zle "plik konta $konto ma prawa $(stat -c '%a' "$konto"), a musi mieć 600 — nie używam go"
+  kod="$(zapytaj "$adres/api/auth/home/zaloguj?next=%2F" -D "$roboczy/naglowki")"
+  cel="$(sed -n 's/^[Ll]ocation: *//p' "$roboczy/naglowki" 2>/dev/null | tr -d '\r' | tail -n 1)"
+  case "$kod $cel" in
+    "302 "*/oauth/authorize\?*client_id=nexus-web*)
+      echo "dym: logowanie kontem Home — 302 do ${cel%%\?*}" ;;
+    *) zle "logowanie kontem Home — ${kod:-brak odpowiedzi} ${cel:-bez przekierowania} (oczekiwane 302 do /oauth/authorize Home, klient nexus-web)" ;;
+  esac
+  kod="$(zapytaj "$adres/api/auth/me")"
+  if [ "$kod" = 401 ]; then
+    echo "dym: /api/auth/me bez sesji — 401"
   else
-    login="$(sed -n 's/^NEXUS_DYM_LOGIN=//p' "$konto" | tail -n 1)"
-    haslo="$(sed -n 's/^NEXUS_DYM_HASLO=//p' "$konto" | tail -n 1)"
-    # Ciało żądania ze zmiennych środowiska (nie z argumentów jq ani curl — te widać w ps).
-    NEXUS_DYM_LOGIN="$login" NEXUS_DYM_HASLO="$haslo" \
-      jq -n '{username: env.NEXUS_DYM_LOGIN, password: env.NEXUS_DYM_HASLO}' >"$roboczy/logowanie.json"
-    haslo=""
-    kod="$(zapytaj "$adres/api/auth/login" -X POST -H 'content-type: application/json' \
-      -H 'x-nexus-request: 1' --data-binary @"$roboczy/logowanie.json" -D "$roboczy/naglowki")"
-    rm -f "$roboczy/logowanie.json"
-    # Ciasteczko przekazujemy nagłówkiem z pliku: obsługa ciasteczek w curl nie odeśle ciasteczka
-    # z atrybutem Secure na http://127.0.0.1, a wartość sesji nie może trafić do argumentów.
-    ciastka="$(sed -n 's/^[Ss]et-[Cc]ookie: *\([^;]*\).*/\1/p' "$roboczy/naglowki" 2>/dev/null | paste -sd';' - || true)"
-    printf 'Cookie: %s\n' "$ciastka" >"$roboczy/ciasteczko"
-    ciastka=""
-    if [ "$kod" = 200 ]; then
-      kod_sesji="$(zapytaj "$adres/api/auth/me" -H @"$roboczy/ciasteczko")"
-      if [ "$kod_sesji" = 200 ]; then
-        echo "dym: logowanie konta testowego i /api/auth/me — 200"
-      else
-        zle "po zalogowaniu /api/auth/me — ${kod_sesji:-brak odpowiedzi} (oczekiwane 200)"
-      fi
-      zapytaj "$adres/api/auth/logout" -X POST -H 'x-nexus-request: 1' -H @"$roboczy/ciasteczko" >/dev/null
-    else
-      zle "logowanie konta testowego — ${kod:-brak odpowiedzi} (oczekiwane 200)"
-    fi
+    zle "/api/auth/me bez sesji — ${kod:-brak odpowiedzi} (oczekiwane 401)"
   fi
   rm -rf "$roboczy"
   [ "$bledy" -eq 0 ]

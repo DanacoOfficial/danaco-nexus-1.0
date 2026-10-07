@@ -7,7 +7,7 @@ from typing import Any
 import pytest
 from fastapi.testclient import TestClient
 from starlette.websockets import WebSocketDisconnect
-from test_api import HEADERS, client, login, set_password, settings  # noqa: F401
+from test_api import HEADERS, client, login, przygotuj_baze, settings  # noqa: F401
 
 from nexus.api.modules import przegladarka_na_zywo as kanal
 from nexus.config import Settings
@@ -37,7 +37,7 @@ def test_gosc_dostaje_odmowe_z_komunikatem_i_kodem_zamkniecia(
     settings: Settings,  # noqa: F811
     bez_chromium: list[str],
 ) -> None:
-    set_password(settings)
+    przygotuj_baze(settings)
     assert client.post("/api/auth/gosc", headers=HEADERS).status_code == 200
     with client.websocket_connect(SCIEZKA, headers=ORIGIN) as ws:
         odmowa = ws.receive_json()
@@ -59,7 +59,7 @@ def test_gosc_nie_startuje_przegladarki_z_paska_adresu(
     settings: Settings,  # noqa: F811
     bez_chromium: list[str],
 ) -> None:
-    set_password(settings)
+    przygotuj_baze(settings)
     client.post("/api/auth/gosc", headers=HEADERS)
     with client.websocket_connect(SCIEZKA, headers=ORIGIN) as ws:
         ws.receive_json()
@@ -75,7 +75,7 @@ def test_zwykle_konto_przechodzi_kontrole_goscia(
     settings: Settings,  # noqa: F811
     bez_chromium: list[str],
 ) -> None:
-    set_password(settings)
+    przygotuj_baze(settings)
     login(client)
     with client.websocket_connect(SCIEZKA, headers=ORIGIN) as ws:
         stan = ws.receive_json()

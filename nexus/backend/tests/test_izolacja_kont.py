@@ -1,6 +1,6 @@
 """Izolacja kont: rozmowy, pliki i przebiegi widzi wyłącznie ich właściciel.
 
-Aplikacja przyjmuje logowanie administratora serwera i kont klientów założonych w portalu.
+Aplikacja przyjmuje logowanie administratora instalacji i kont klientów z Nexus Home.
 Każde konto ma własną przestrzeń — bez tego każdy, komu przekazano dostęp do testów,
 czytałby cudzą historię rozmów i cudze pliki.
 """
@@ -12,33 +12,40 @@ import io
 import uuid
 from pathlib import Path
 
+import home_atrapa
 import pytest
+import sesja_pomoc
 from fastapi.testclient import TestClient
+from home_atrapa import LIMITY_BEZ_PLANU
 from sqlalchemy import update
-from test_api import HEADERS, PASSWORD, client, set_password, settings  # noqa: F401
+from test_api import HEADERS, client, przygotuj_baze, settings  # noqa: F401
 from test_research import FakeKnowledge
 
 from nexus.api.app import create_app
 from nexus.config import Settings
 from nexus.db import ADMIN_OWNER, Database, StoredFile
-from nexus.platnosci.plany import PLAN_DOMYSLNY
-from nexus.platnosci.uprawnienia import limity_planu, opis_przestrzeni
-from nexus.portal.konta import utworz_konto
-
-KLIENT_HASLO = "Haslo-Testera-2026!"
+from nexus.home import konta
+from nexus.platnosci.uprawnienia import opis_przestrzeni
 
 
-def zaloz_konto(ustawienia: Settings, email: str) -> None:  # noqa: F811
-    """Konto klienta portalu — takie samo, jakie powstaje przy rejestracji na stronie."""
+def konto(email: str) -> uuid.UUID:
+    """Identyfikator konta Home (``sub``) klienta o danym adresie — stały dla testu."""
+    return uuid.uuid5(uuid.NAMESPACE_URL, f"konto-home:{email}")
+
+
+def zaloz_konto(ustawienia: Settings, email: str) -> uuid.UUID:  # noqa: F811
+    """Konto klienta w Nexus Home bez opłaconego planu, które Nexus już widział (pamięć kont)."""
+    assert home_atrapa.biezaca is not None
+    home_atrapa.biezaca.bez_planu(konto(email), email=email, name="Tester")
 
     async def run() -> None:
         database = Database(ustawienia.database_url)
         await database.create_schema()
-        async with database.session() as session:
-            await utworz_konto(session, email=email, haslo=KLIENT_HASLO, name="Tester")
+        await konta.zapisz(database, konto(email), {"email": email, "name": "Tester", "dostep": True})
         await database.close()
 
     asyncio.run(run())
+    return konto(email)
 
 
 def zapelnij_przestrzen(ustawienia: Settings, plik: uuid.UUID, rozmiar: int) -> None:
@@ -57,44 +64,43 @@ def zapelnij_przestrzen(ustawienia: Settings, plik: uuid.UUID, rozmiar: int) -> 
     asyncio.run(run())
 
 
-def zaloguj(klient: TestClient, login: str, haslo: str) -> None:
-    odpowiedz = klient.post("/api/auth/login", json={"username": login, "password": haslo}, headers=HEADERS)
-    assert odpowiedz.status_code == 200, odpowiedz.text
+def zaloguj(klient: TestClient, login: str) -> None:
+    """Sesja konta klienta o adresie ``login``; ``admin`` — przestrzeń administratora instalacji."""
+    sesja_pomoc.zaloguj(klient, ADMIN_OWNER if login == "admin" else konto(login))
 
 
-def test_konto_portalu_loguje_sie_do_aplikacji(client: TestClient, settings: Settings) -> None:  # noqa: F811
-    set_password(settings)
+def test_konto_home_zaczyna_od_pustej_przestrzeni(client: TestClient, settings: Settings) -> None:  # noqa: F811
+    przygotuj_baze(settings)
     zaloz_konto(settings, "tester@example.com")
-    zaloguj(client, "tester@example.com", KLIENT_HASLO)
+    zaloguj(client, "tester@example.com")
     assert client.get("/api/conversations").json() == []
+    assert client.get("/api/auth/me").json() == {"username": "Tester", "cloud_url": "", "gosc": ""}
 
 
 def test_rozmowy_nie_przeciekaja_miedzy_kontami(
     client: TestClient,  # noqa: F811
     settings: Settings,  # noqa: F811
 ) -> None:
-    set_password(settings)
+    przygotuj_baze(settings)
     zaloz_konto(settings, "pierwszy@example.com")
     zaloz_konto(settings, "drugi@example.com")
 
-    zaloguj(client, "pierwszy@example.com", KLIENT_HASLO)
+    zaloguj(client, "pierwszy@example.com")
     utworzona = client.post("/api/conversations", json={"title": "Sprawy pierwszego"}, headers=HEADERS)
     assert utworzona.status_code == 201, utworzona.text
     identyfikator = utworzona.json()["id"]
     assert [pozycja["title"] for pozycja in client.get("/api/conversations").json()] == ["Sprawy pierwszego"]
 
     client.post("/api/auth/logout", headers=HEADERS)
-    zaloguj(client, "drugi@example.com", KLIENT_HASLO)
+    zaloguj(client, "drugi@example.com")
     assert client.get("/api/conversations").json() == [], "drugie konto nie może widzieć cudzych rozmów"
     assert client.get(f"/api/conversations/{identyfikator}").status_code == 404
-    zmiana = client.patch(
-        f"/api/conversations/{identyfikator}", json={"title": "Przejęte"}, headers=HEADERS
-    )
+    zmiana = client.patch(f"/api/conversations/{identyfikator}", json={"title": "Przejęte"}, headers=HEADERS)
     assert zmiana.status_code == 404
     assert client.delete(f"/api/conversations/{identyfikator}", headers=HEADERS).status_code == 404
 
     client.post("/api/auth/logout", headers=HEADERS)
-    zaloguj(client, "pierwszy@example.com", KLIENT_HASLO)
+    zaloguj(client, "pierwszy@example.com")
     assert client.get(f"/api/conversations/{identyfikator}").status_code == 200, "właściciel dalej ma dostęp"
 
 
@@ -102,11 +108,11 @@ def test_pliki_nie_przeciekaja_miedzy_kontami(
     client: TestClient,  # noqa: F811
     settings: Settings,  # noqa: F811
 ) -> None:
-    set_password(settings)
+    przygotuj_baze(settings)
     zaloz_konto(settings, "wlasciciel@example.com")
     zaloz_konto(settings, "obcy@example.com")
 
-    zaloguj(client, "wlasciciel@example.com", KLIENT_HASLO)
+    zaloguj(client, "wlasciciel@example.com")
     wyslany = client.post(
         "/api/files",
         files={"file": ("notatka.txt", io.BytesIO(b"tresc prywatna"), "text/plain")},
@@ -117,7 +123,7 @@ def test_pliki_nie_przeciekaja_miedzy_kontami(
     assert client.get(f"/api/files/{plik}/download").status_code == 200
 
     client.post("/api/auth/logout", headers=HEADERS)
-    zaloguj(client, "obcy@example.com", KLIENT_HASLO)
+    zaloguj(client, "obcy@example.com")
     assert client.get(f"/api/files/{plik}/download").status_code == 404
     assert client.get(f"/api/files/{plik}/thumbnail").status_code == 404
 
@@ -127,28 +133,30 @@ def test_administrator_nie_widzi_rozmow_klientow(
     settings: Settings,  # noqa: F811
 ) -> None:
     """Konto administratora serwera jest osobną przestrzenią, nie widokiem na wszystkie."""
-    set_password(settings)
+    przygotuj_baze(settings)
     zaloz_konto(settings, "klient@example.com")
-    zaloguj(client, "klient@example.com", KLIENT_HASLO)
+    zaloguj(client, "klient@example.com")
     client.post("/api/conversations", json={"title": "Sprawy klienta"}, headers=HEADERS)
 
     client.post("/api/auth/logout", headers=HEADERS)
-    zaloguj(client, "admin", PASSWORD)
+    zaloguj(client, "admin")
     assert client.get("/api/conversations").json() == []
 
 
-def test_limit_przestrzeni_konta(client: TestClient, settings: Settings, tmp_path: Path) -> None:  # noqa: F811
+def test_limit_przestrzeni_konta(
+    client: TestClient,  # noqa: F811
+    settings: Settings,  # noqa: F811
+    tmp_path: Path,
+) -> None:
     """Po wypełnieniu przestrzeni konta kolejny plik ma zostać odrzucony z czytelnym powodem.
 
-    Przestrzeń wyznacza plan konta, nie jedna wartość wspólna dla wszystkich: konto bez
-    opłaconej subskrypcji ma zakres okresu próbnego planu wejściowego. Komunikat podaje tę
-    samą liczbę, o której mówi polityka prywatności (rozdz. 2).
+    Przestrzeń wyznacza plan konta w Nexus Home, nie jedna wartość wspólna dla wszystkich: okres
+    próbny planu wejściowego ma 100 MB. Komunikat podaje liczbę z planu.
     """
-    set_password(settings)
+    przygotuj_baze(settings)
     zaloz_konto(settings, "pelne@example.com")
-    zaloguj(client, "pelne@example.com", KLIENT_HASLO)
-    limity = limity_planu(PLAN_DOMYSLNY, "brak")
-    assert limity.przestrzen_mb == 100
+    zaloguj(client, "pelne@example.com")
+    przestrzen_mb = LIMITY_BEZ_PLANU["przestrzen_mb"]
 
     pierwszy = client.post(
         "/api/files",
@@ -156,7 +164,7 @@ def test_limit_przestrzeni_konta(client: TestClient, settings: Settings, tmp_pat
         headers=HEADERS,
     )
     assert pierwszy.status_code == 201, pierwszy.text
-    zapelnij_przestrzen(settings, uuid.UUID(pierwszy.json()["id"]), limity.przestrzen_mb * 1024 * 1024)
+    zapelnij_przestrzen(settings, uuid.UUID(pierwszy.json()["id"]), przestrzen_mb * 1024 * 1024)
 
     odrzucony = client.post(
         "/api/files",
@@ -166,7 +174,7 @@ def test_limit_przestrzeni_konta(client: TestClient, settings: Settings, tmp_pat
     assert odrzucony.status_code == 413, odrzucony.text
     detail = odrzucony.json()["detail"]
     assert "Przestrzeń konta" in detail
-    assert opis_przestrzeni(limity.przestrzen_mb) in detail
+    assert opis_przestrzeni(przestrzen_mb) in detail
 
 
 def test_skrzynki_pocztowe_sa_osobne_dla_kont(settings: Settings) -> None:  # noqa: F811
@@ -190,11 +198,11 @@ def test_baza_wiedzy_nie_przecieka_miedzy_kontami(
     settings: Settings,  # noqa: F811
 ) -> None:
     """Kolekcje bazy wiedzy to prywatne dokumenty — wyszukiwanie po cudzych byłoby wyciekiem."""
-    set_password(settings)
+    przygotuj_baze(settings)
     zaloz_konto(settings, "autor@example.com")
     zaloz_konto(settings, "ciekawski@example.com")
 
-    zaloguj(client, "autor@example.com", KLIENT_HASLO)
+    zaloguj(client, "autor@example.com")
     utworzona = client.post(
         "/api/research/kolekcje", json={"name": "Umowy", "description": ""}, headers=HEADERS
     )
@@ -203,13 +211,11 @@ def test_baza_wiedzy_nie_przecieka_miedzy_kontami(
     assert [pozycja["name"] for pozycja in client.get("/api/research/kolekcje").json()] == ["Umowy"]
 
     client.post("/api/auth/logout", headers=HEADERS)
-    zaloguj(client, "ciekawski@example.com", KLIENT_HASLO)
+    zaloguj(client, "ciekawski@example.com")
     assert client.get("/api/research/kolekcje").json() == []
     assert client.get(f"/api/research/kolekcje/{kolekcja}/zrodla").status_code == 404
     assert client.get(f"/api/research/kolekcje/{kolekcja}/notatki").status_code == 404
-    zmiana = client.patch(
-        f"/api/research/kolekcje/{kolekcja}", json={"name": "Przejęte"}, headers=HEADERS
-    )
+    zmiana = client.patch(f"/api/research/kolekcje/{kolekcja}", json={"name": "Przejęte"}, headers=HEADERS)
     assert zmiana.status_code == 404
     assert client.delete(f"/api/research/kolekcje/{kolekcja}", headers=HEADERS).status_code == 404
 
@@ -223,12 +229,12 @@ def test_research_nie_przecieka_miedzy_kontami(
     Cudzy wpis daje 404 jak nieistniejący: sam kod odpowiedzi nie może potwierdzać, że pod
     identyfikatorem coś jest. Źródło i notatka należą do konta przez kolekcję, badanie przez rozmowę.
     """
-    set_password(settings)
+    przygotuj_baze(settings)
     zaloz_konto(settings, "badacz@example.com")
     zaloz_konto(settings, "podgladacz@example.com")
     client.app.state.knowledge = FakeKnowledge()  # type: ignore[attr-defined]
 
-    zaloguj(client, "badacz@example.com", KLIENT_HASLO)
+    zaloguj(client, "badacz@example.com")
     kolekcja = client.post("/api/research/kolekcje", json={"name": "Najem"}, headers=HEADERS).json()["id"]
     dodane = client.post(
         f"/api/research/kolekcje/{kolekcja}/zrodla",
@@ -259,7 +265,7 @@ def test_research_nie_przecieka_miedzy_kontami(
     badanie = rozpoczete.json()["id"]
 
     client.post("/api/auth/logout", headers=HEADERS)
-    zaloguj(client, "podgladacz@example.com", KLIENT_HASLO)
+    zaloguj(client, "podgladacz@example.com")
     wlasna = client.post("/api/research/kolekcje", json={"name": "Moje"}, headers=HEADERS).json()["id"]
     wlasne_zrodlo = client.post(
         f"/api/research/kolekcje/{wlasna}/zrodla",
@@ -310,7 +316,7 @@ def test_research_nie_przecieka_miedzy_kontami(
     assert wykaz == [wlasne_badanie.json()["id"]], "wykaz badań nie może pokazywać cudzych raportów"
 
     client.post("/api/auth/logout", headers=HEADERS)
-    zaloguj(client, "badacz@example.com", KLIENT_HASLO)
+    zaloguj(client, "badacz@example.com")
     zachowane = client.get(f"/api/research/zrodla/{zrodlo}")
     assert zachowane.status_code == 200, "właściciel dalej ma dostęp"
     assert zachowane.json()["title"] == "Umowa najmu" and zachowane.json()["collection_id"] == kolekcja
@@ -359,26 +365,24 @@ def test_klucze_urzadzen_nie_przeciekaja_miedzy_kontami(
     Bez właściciela telefon jednego użytkownika logowałby się do cudzych rozmów i plików,
     a lista urządzeń pokazywałaby wszystkim wszystko.
     """
-    set_password(settings)
+    przygotuj_baze(settings)
     zaloz_konto(settings, "wlasciciel-telefonu@example.com")
     zaloz_konto(settings, "obcy-telefon@example.com")
 
-    zaloguj(client, "wlasciciel-telefonu@example.com", KLIENT_HASLO)
-    utworzone = client.post(
-        "/api/urzadzenia", json={"name": "Telefon", "kind": "android"}, headers=HEADERS
-    )
+    zaloguj(client, "wlasciciel-telefonu@example.com")
+    utworzone = client.post("/api/urzadzenia", json={"name": "Telefon", "kind": "android"}, headers=HEADERS)
     assert utworzone.status_code == 201, utworzone.text
     urzadzenie = utworzone.json()["id"]
     assert [pozycja["name"] for pozycja in client.get("/api/urzadzenia").json()] == ["Telefon"]
 
     client.post("/api/auth/logout", headers=HEADERS)
-    zaloguj(client, "obcy-telefon@example.com", KLIENT_HASLO)
+    zaloguj(client, "obcy-telefon@example.com")
     assert client.get("/api/urzadzenia").json() == [], "drugie konto nie może widzieć cudzych kluczy"
     assert client.delete(f"/api/urzadzenia/{urzadzenie}", headers=HEADERS).status_code == 404
 
 
 def test_klient_nie_dostaje_chmury_wlasciciela(tmp_path: Path) -> None:
-    """Nextcloud ma jedno konto — właściciela. Klient nie dostaje ani odsyłacza, ani loginu."""
+    """Nextcloud ma konto właściciela. Klient bez synchronizacji nie dostaje ani odsyłacza, ani loginu."""
     ustawienia = Settings(
         data_dir=tmp_path / "data",
         static_dir=tmp_path / "static",
@@ -391,15 +395,15 @@ def test_klient_nie_dostaje_chmury_wlasciciela(tmp_path: Path) -> None:
         voice_warm_up=False,
         qdrant_url="http://127.0.0.1:1",
     )
-    set_password(ustawienia)
+    przygotuj_baze(ustawienia)
     zaloz_konto(ustawienia, "klient@example.com")
     with TestClient(create_app(ustawienia)) as klient:
-        zaloguj(klient, "admin", PASSWORD)
+        zaloguj(klient, "admin")
         assert klient.get("/api/auth/me").json()["cloud_url"] == "https://cloud.example.pl"
         assert klient.get("/api/cloud/synchronizacja").json()["user"] == ustawienia.chmura_user
 
         klient.post("/api/auth/logout", headers=HEADERS)
-        zaloguj(klient, "klient@example.com", KLIENT_HASLO)
+        zaloguj(klient, "klient@example.com")
         assert klient.get("/api/auth/me").json()["cloud_url"] == ""
         odmowa = klient.get("/api/cloud/synchronizacja")
         assert odmowa.status_code == 403
@@ -412,7 +416,6 @@ def test_klient_nie_dostaje_chmury_wlasciciela(tmp_path: Path) -> None:
 def test_klient_z_wlasnym_kontem_chmury_wchodzi_na_nie_przez_sso(tmp_path: Path) -> None:
     """Plan z synchronizacją daje konto Nextcloud — SSO i /me prowadzą na nie, nie na konto techniczne."""
     from nexus.chmura_konta import _zapisz_haslo, uid_konta
-    from nexus.portal.konta import znajdz_konto
 
     ustawienia = Settings(
         data_dir=tmp_path / "data",
@@ -427,20 +430,10 @@ def test_klient_z_wlasnym_kontem_chmury_wchodzi_na_nie_przez_sso(tmp_path: Path)
         voice_warm_up=False,
         qdrant_url="http://127.0.0.1:1",
     )
-    set_password(ustawienia)
-    zaloz_konto(ustawienia, "pro@example.com")
-
-    async def wlasciciel() -> uuid.UUID:
-        database = Database(ustawienia.database_url)
-        async with database.session() as session:
-            konto = await znajdz_konto(session, "pro@example.com")
-        await database.close()
-        assert konto is not None
-        return konto.id
-
-    owner = asyncio.run(wlasciciel())
+    przygotuj_baze(ustawienia)
+    owner = zaloz_konto(ustawienia, "pro@example.com")
     with TestClient(create_app(ustawienia)) as klient:
-        zaloguj(klient, "pro@example.com", KLIENT_HASLO)
+        zaloguj(klient, "pro@example.com")
         assert klient.get("/api/auth/sso").headers.get("x-nexus-user") is None
         assert klient.get("/api/auth/me").json()["cloud_url"] == ""
 

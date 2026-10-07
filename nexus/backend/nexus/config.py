@@ -98,16 +98,6 @@ class Settings(BaseSettings):
     # 0 = jak dla pozostałych kont (run_timeout_minutes, run_timeout_research_minutes).
     gosc_run_timeout_minutes: int = 0
     gosc_run_timeout_research_minutes: int = 0
-    # Okres próbny z kartą (S26; wielkość zakresu i mechanikę rozstrzyga właściciel po konsultacji
-    # prawnej). ``probny_uzupelnienie``: faktura otwierająca okres próbny uzupełnia saldo do zakresu
-    # próbnego (saldo := max(saldo, zakres)), raz na konto — także po wykorzystanym starcie konta.
-    # Wyłączone: jak dotąd, zakres próbny dostaje tylko konto bez wcześniejszego przydziału.
-    probny_uzupelnienie: bool = False
-    # Zakres próbny w kredytach dla uzupełnienia; 0 = z katalogu planów (``probny_kredyty``).
-    probny_zakres_kredyty: int = 0
-    # Jedna próba na konto i klienta Stripe: kasa bez okresu próbnego, gdy konto albo klient
-    # Stripe miał już subskrypcję; ekran planów mówi wtedy, że okres próbny został wykorzystany.
-    probny_jeden_raz: bool = False
     tool_timeout_minutes: int = 90
     mcp_startup_timeout_s: int = 60
 
@@ -191,19 +181,34 @@ class Settings(BaseSettings):
             raise ValueError(f"NEXUS_COOKIE_NAME: niedozwolona nazwa ciasteczka {nazwa!r}")
         return nazwa
     public_url: str = ""
-    # --- dostawca OIDC (nexus/oidc) ---
-    # Wystawca tokenów; pusty — ``public_url`` etapu (produkcja i przedsionek mają własny).
-    oidc_wystawca: str = ""
-    # Klucze podpisu ES256 (``<kid>.pem``, 0600); zakłada je pierwsze użycie albo ``nexus-cli oidc-klucze``.
-    oidc_klucze_dir: Path = Field(default_factory=_w_konfiguracji("oidc-klucze"))
-    # Serwer Sync Nexus One: adres wewnętrzny (przedsionek: 127.0.0.1:8970) i sekret współdzielony
-    # dla ``/wewnetrzne/…``. Bez pliku sekretu usuwanie konta nie wywołuje serwera Sync.
-    sync_nexus_one_url: str = "http://127.0.0.1:8960"
-    sync_nexus_one_sekret_file: Path = Field(default_factory=_w_konfiguracji("nexus-one-sync-sekret"))
-    login_attempts_per_15_min: int = 8
-    # Nieudane logowania na jeden login (e-mail) z dowolnych adresów — licznik po adresie nie hamuje
-    # zgadywania hasła jednego konta z wielu adresów.
-    login_attempts_per_account_15_min: int = 10
+    # --- konta Nexus Home (nexus/home) ---
+    # Adres Home dla przeglądarki (logowanie, panel konta) i dla zaplecza (pusty — ten sam), wystawca
+    # tokenów (pusty — adres Home), identyfikator klienta OIDC i plik z kluczem aplikacji (0600).
+    home_url: str = ""
+    home_url_wewnetrzny: str = ""
+    home_wystawca: str = ""
+    home_klient: str = "nexus-web"
+    home_klucz_file: Path = Field(default_factory=_w_konfiguracji("home-klucz-aplikacji"))
+    # Konto Home właściciela instalacji: loguje się do przestrzeni administratora (``ADMIN_OWNER``).
+    admin_sub: str = ""
+
+    @field_validator("admin_sub")
+    @classmethod
+    def _konto_administratora(cls, wartosc: str) -> str:
+        """Identyfikator konta Home to UUID; literówka zatrzymuje start zamiast odciąć administratora."""
+        if wartosc.strip():
+            import uuid
+
+            return str(uuid.UUID(wartosc.strip()))
+        return ""
+
+    @property
+    def home_adres_wewnetrzny(self) -> str:
+        return (self.home_url_wewnetrzny or self.home_url).rstrip("/")
+
+    @property
+    def home_wystawca_tokenow(self) -> str:
+        return (self.home_wystawca or self.home_url).rstrip("/")
     #: Ile kont próbnych wolno założyć z jednego adresu IP na dobę. Piątka blokowała całe
     #: biuro i użytkowników jednego operatora komórkowego (wspólny adres za NAT-em), a
     #: „Wejdź bez rejestracji” jest główną drogą wejścia ze strony produktu.

@@ -9,7 +9,6 @@ nie zostaje żaden proces.
 
 from __future__ import annotations
 
-import asyncio
 import contextlib
 import json
 import logging
@@ -25,15 +24,15 @@ from typing import Any
 
 import pytest
 from fastapi.testclient import TestClient
+from sesja_pomoc import zaloguj_administratora
 from starlette.testclient import WebSocketTestSession
-from test_api import HEADERS, PASSWORD, client, set_password, settings  # noqa: F401
+from test_api import HEADERS, client, przygotuj_baze, settings  # noqa: F401
 
 from nexus.agent import piaskownica
 from nexus.agent.przestrzenie import przypisz_projekt
 from nexus.api.app import create_app
 from nexus.api.modules import terminal
 from nexus.config import Settings
-from nexus.db import ADMIN_OWNER, Database
 
 PROJEKT = "powloka"
 ORIGIN = "http://testserver"
@@ -116,17 +115,12 @@ class Gniazdo:
 
 
 def zaloguj(klient: TestClient) -> None:
-    assert (
-        klient.post(
-            "/api/auth/login", json={"username": "admin", "password": PASSWORD}, headers=HEADERS
-        ).status_code
-        == 200
-    )
+    zaloguj_administratora(klient)
 
 
 def z_projektem(klient: TestClient, ustawienia: Settings, nazwa: str = PROJEKT) -> Path:  # noqa: F811
-    set_password(ustawienia)
-    zaloguj(klient)
+    przygotuj_baze(ustawienia)
+    zaloguj_administratora(klient)
     utworzony = klient.post("/api/kod/projekty", json={"name": nazwa}, headers=HEADERS)
     assert utworzony.status_code == 201, utworzony.text
     return ustawienia.kod_dir / nazwa
@@ -193,19 +187,14 @@ def czekaj_bez_zakresu(jednostka: str, czas: float = 10.0) -> None:
 
 
 def zapisz_plan(ustawienia: Settings, plan: str) -> None:  # noqa: F811
-    from nexus.platnosci.model import STATUS_AKTYWNA, Subskrypcja
+    """Przestrzeń administratora należy do konta Home z aktywnym planem ``plan``."""
+    import home_atrapa
 
-    async def zapis() -> None:
-        baza = Database(ustawienia.database_url)
-        async with baza.session() as sesja:
-            sesja.add(
-                Subskrypcja(
-                    uzytkownik=str(ADMIN_OWNER), plan_kod=plan, status=STATUS_AKTYWNA, okres="miesiac"
-                )
-            )
-        await baza.close()
+    from nexus.home import rozliczenie
 
-    asyncio.run(zapis())
+    assert home_atrapa.biezaca is not None
+    ustawienia.admin_sub = str(home_atrapa.biezaca.plan(None, plan, "aktywna").sub)
+    rozliczenie.wyczysc_pamiec()
 
 
 @pytest.fixture(autouse=True)

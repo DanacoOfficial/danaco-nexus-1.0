@@ -71,8 +71,7 @@ function odpowiedz(url: string): unknown {
     return { items: pozycje, total: pozycje.length, page: 1, pages: 1, per_page: 12 };
   }
   if (sciezka === "/api/portal/znaczniki") return [{ tag: "plany", count: 1 }];
-  if (sciezka === "/api/portal/konto/sesja") return { konto: null };
-  if (sciezka === "/api/portal/stan") return { registration_open: true, admin: false };
+  if (sciezka === "/api/portal/stan") return { admin: false };
   throw new Error(`Nieoczekiwane żądanie ${url}`);
 }
 

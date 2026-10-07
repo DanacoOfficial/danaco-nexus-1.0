@@ -462,11 +462,10 @@ z haków `aplikacja.sh` wersji:
    Wersja bez tego polecenia — krok pominięty; `NEXUS_WYDANIE_INDEKSY=0` pomija go świadomie.
 7. **Przełączenie i przeładowanie** (punkty przywracania, dowiązanie, restart obu jednostek).
 8. **Test dymny** `wydania/dym.sh nexus <etap>` z hakiem `dym_aplikacji`: do 60 s (`DYM_LIMIT_S`) na obie aktywne jednostki
-   i `GET /api/health` 200 ze statusem `ok`, strona główna 200 z HTML, a przy pliku konta testowego —
-   logowanie i `GET /api/auth/me` 200 (bez zadań agenta, bez kredytów). Konto: plik
-   `<etap>/konfiguracja/dym-konto.env` (albo `NEXUS_DYM_KONTO`) z wierszami `NEXUS_DYM_LOGIN=`
-   i `NEXUS_DYM_HASLO=`, prawa 600 — inne prawa to błąd testu; bez pliku logowanie jest pomijane
-   z ostrzeżeniem. Hasło i ciasteczko sesji nie trafiają do argumentów procesów ani do dzienników.
+   i `GET /api/health` 200 ze statusem `ok`, strona główna 200 z HTML, początek logowania kontem
+   Nexus Home (`GET /api/auth/home/zaloguj` — 302 do `/oauth/authorize` Home z klientem `nexus-web`)
+   i `GET /api/auth/me` bez sesji — 401 (bez zadań agenta, bez kredytów). Nexus nie ma własnych kont,
+   więc test nie loguje się hasłem; etap bez `NEXUS_HOME_URL` nie przechodzi testu.
 9. **Porażka testu dymnego na produkcji:** automatyczne `cofnij.sh nexus 1`, ponowny test dymny,
    powiadomienie e-mail (sendmail → alias `root`, jak awarie usług z Z18), kod 1. W przedsionku
    porażka kończy się kodem 1 bez cofania — zepsutą wersję trzeba móc obejrzeć.

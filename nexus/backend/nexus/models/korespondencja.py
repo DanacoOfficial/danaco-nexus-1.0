@@ -1,12 +1,9 @@
-"""Tabele korespondencji stałej: kolejka wysyłki i znane urządzenia logowania.
+"""Tabela korespondencji stałej: kolejka wysyłki.
 
-Kolejka niesie wiadomości ze zdarzeń Stripe, grupy, zużycia dostępu i poleceń administracyjnych.
+Kolejka niesie wiadomości o wycofaniu publikacji, zgłoszeniach z formularza i poleceniach administracyjnych.
 Klucz jednoznaczności (``klucz``) sprawia, że dwa różne zdarzenia o tym samym fakcie dają jedną
 wiadomość. Zmienne wiadomości znikają z wiersza po wysyłce albo po ostatniej nieudanej próbie —
 zostaje kod, odbiorca i stan, bez treści (a więc i bez odsyłacza zaproszenia z tokenem).
-
-Znane urządzenie to skrót (SHA-256) rodziny przeglądarki, systemu i sieci /24 — bez adresu IP
-i bez pełnego nagłówka User-Agent. Wpis starszy niż 90 dni przestaje się liczyć i jest kasowany.
 """
 
 from __future__ import annotations
@@ -15,7 +12,7 @@ import uuid
 from datetime import datetime, timedelta
 from typing import Any
 
-from sqlalchemy import Index, Integer, String, Text, UniqueConstraint, Uuid
+from sqlalchemy import Index, Integer, String, Text, Uuid
 from sqlalchemy.orm import Mapped, mapped_column
 
 from nexus.db import Base, JsonType, UtcDateTime, utcnow
@@ -29,8 +26,6 @@ STAN_BLAD = "blad"
 STANY_KONCOWE = (STAN_WYSLANA, STAN_DZIENNIK, STAN_BLAD)
 #: Obsłużone wiersze (już bez treści) pilnują klucza jednoznaczności przez rok z zapasem.
 PRZECHOWYWANIE_KOLEJKI = timedelta(days=400)
-#: Urządzenie nieużywane dłużej przestaje być znane.
-ZNANE_URZADZENIE = timedelta(days=90)
 
 
 class WiadomoscWKolejce(Base):
@@ -54,15 +49,3 @@ class WiadomoscWKolejce(Base):
     blad: Mapped[str] = mapped_column(Text, default="")
     utworzona_at: Mapped[datetime] = mapped_column(UtcDateTime(), default=utcnow, index=True)
 
-
-class UrzadzenieLogowania(Base):
-    """Urządzenie, z którego konto się logowało (skrót przeglądarki, systemu i sieci)."""
-
-    __tablename__ = "logowania_urzadzenia"
-    __table_args__ = (UniqueConstraint("owner_id", "odcisk", name="uq_logowania_urzadzenia_odcisk"),)
-
-    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
-    owner_id: Mapped[uuid.UUID] = mapped_column(Uuid, index=True)
-    odcisk: Mapped[str] = mapped_column(String(64))
-    pierwsze_at: Mapped[datetime] = mapped_column(UtcDateTime(), default=utcnow)
-    ostatnie_at: Mapped[datetime] = mapped_column(UtcDateTime(), default=utcnow)

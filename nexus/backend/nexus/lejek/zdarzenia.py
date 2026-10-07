@@ -1,11 +1,7 @@
 """Zdarzenia lejka: taksonomia i zapis zdarzeń, których nie da się wyliczyć z danych.
 
-Większość zdarzeń wynika z tego, co aplikacja i tak zapisuje: konto próbne i rejestracja
-z ``portal_users``, pierwsze zadanie z księgi kredytów, płatność z faktur, rezygnacja
-z subskrypcji, zaproszenia z grupy. Liczy je widok ``lejek_zdarzenia_wszystkie``
-(``nexus.lejek.widoki``) — działa wstecz, bez haka w kodzie, który je wytwarza.
-Zapisywane są wyłącznie zdarzenia bez śladu w danych: pobranie wyniku, obejrzenie planów,
-otwarcie kasy i nieudana płatność.
+Konto próbne, rejestracja, płatności, rezygnacje i zaproszenia mają ślad w danych Nexus Home.
+Nexus zapisuje zdarzenia, które zachodzą u niego, np. pobranie pliku wynikowego.
 """
 
 from __future__ import annotations

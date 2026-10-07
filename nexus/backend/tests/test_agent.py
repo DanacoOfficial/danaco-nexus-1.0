@@ -21,6 +21,7 @@ from typing import Any
 
 import pytest
 from conftest import render_text_image, write_image
+from home_atrapa import AtrapaHome
 from sqlalchemy import delete, select, update
 
 from nexus.agent.runner import (
@@ -46,8 +47,6 @@ from nexus.db import (
     ToolCall,
     utcnow,
 )
-from nexus.platnosci import kredyty
-from nexus.platnosci.kredyty import RuchKredytow
 from nexus.storage import FileStorage
 from nexus.tools import registry
 from nexus.worker import Worker, recover_stale_runs, zwolnij_sesje_bez_kredytow
@@ -313,14 +312,15 @@ async def test_przebieg_usuniety_z_bazy_zatrzymuje_cli(
 
 
 async def test_anulowany_przebieg_placi_za_niedokonczona_ture(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, home: AtrapaHome
 ) -> None:
     # Zużycie znał dopiero wynik tury, więc anulowanie w jej trakcie kosztowało tylko opłatę
     # minimalną. Odpowiedź modelu przysłana przez CLI dwa razy liczy się raz.
     settings, database, _conversation_id, run_id, _file_id, log = await prepare(
         tmp_path, monkeypatch, "zuzycie"
     )
-    await kredyty.przydziel(database, ADMIN_OWNER, 1_000, "test")
+    konto = home.konto(saldo=1_000, przydzielone=1_000)
+    settings = settings.model_copy(update={"admin_sub": str(konto.sub)})
     task = asyncio.create_task(AgentRunner(settings, database).execute(run_id))
     for _ in range(100):
         if log.exists():
@@ -330,29 +330,28 @@ async def test_anulowany_przebieg_placi_za_niedokonczona_ture(
     async with database.session() as session:
         await session.execute(update(Run).where(Run.id == run_id).values(cancel_requested=True))
     await asyncio.wait_for(task, 30)
-    async with database.session() as session:
-        zmiany = (
-            await session.scalars(select(RuchKredytow.zmiana).where(RuchKredytow.run_id == run_id))
-        ).all()
+    zmiany = [
+        obciazenie["kredyty"] for obciazenie in home.obciazenia if obciazenie.get("przebieg") == str(run_id)
+    ]
     # 80 tys. żetonów wejścia to 80 kredytów, 4 tys. wyjścia — 20.
-    assert list(zmiany) == [-100]
+    assert zmiany == [100]
 
 
 async def test_przebieg_zatrzymany_gdy_koncza_sie_kredyty(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, home: AtrapaHome
 ) -> None:
     settings, database, _conversation_id, run_id, _file_id, _log = await prepare(
         tmp_path, monkeypatch, "zuzycie"
     )
-    settings = settings.model_copy(update={"run_check_s": 0.2})
-    await kredyty.przydziel(database, ADMIN_OWNER, 50, "test")
+    konto = home.konto(saldo=50, przydzielone=50)
+    settings = settings.model_copy(update={"run_check_s": 0.2, "admin_sub": str(konto.sub)})
     await asyncio.wait_for(AgentRunner(settings, database).execute(run_id), 30)
     async with database.session() as session:
         run = await session.get(Run, run_id)
     assert run is not None and run.status == "failed" and run.powod_konca == "kredyty"
     assert "Skończyły się kredyty" in run.error and "24 h" in run.error
-    # Koszt (100) przekroczył saldo (50): schodzi tyle, ile było — konto nie ma długu.
-    assert (await kredyty.stan(database, ADMIN_OWNER)).saldo == 0
+    # Koszt (100) przekroczył saldo (50): Home zdejmuje tyle, ile było — konto nie ma długu.
+    assert home.konta[konto.sub].saldo == 0
 
 
 async def test_bezczynny_agent_zatrzymany_razem_z_procesami(
@@ -362,7 +361,6 @@ async def test_bezczynny_agent_zatrzymany_razem_z_procesami(
         tmp_path, monkeypatch, "hang"
     )
     settings = settings.model_copy(update={"run_check_s": 0.2, "run_idle_s": 1})
-    await kredyty.przydziel(database, ADMIN_OWNER, 1_000, "test")
     await asyncio.wait_for(AgentRunner(settings, database).execute(run_id), 30)
     async with database.session() as session:
         run = await session.get(Run, run_id)
@@ -374,14 +372,11 @@ async def test_bezczynnosc_po_wyniku_konczy_prace_w_tle_bez_bledu(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     # Odpowiedź gotowa, w tle został tylko np. serwer podglądu: to koniec pracy, nie awaria.
-    settings, database, _conversation_id, run_id, _file_id, _log = await prepare(
-        tmp_path, monkeypatch, "tlo"
-    )
+    settings, database, _conversation_id, run_id, _file_id, _log = await prepare(tmp_path, monkeypatch, "tlo")
     # Bezczynność liczy się od startu przebiegu. Atrapa CLI pod obciążeniem serwera (bramka wydań:
     # 24 procesy testów) potrafi wystartować dłużej niż sekundę, a strażnik zatrzymałby przebieg
     # przed wynikiem tury — stąd zapas.
     settings = settings.model_copy(update={"run_check_s": 0.2, "run_idle_s": 5})
-    await kredyty.przydziel(database, ADMIN_OWNER, 1_000, "test")
     await asyncio.wait_for(AgentRunner(settings, database).execute(run_id), 60)
     async with database.session() as session:
         run = await session.get(Run, run_id)
@@ -390,7 +385,7 @@ async def test_bezczynnosc_po_wyniku_konczy_prace_w_tle_bez_bledu(
 
 
 async def test_stan_pracy_skasowany_po_dobie_bez_doladowania(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, home: AtrapaHome
 ) -> None:
     settings, database, _conversation_id, _run_id, _file_id, _log = await prepare(
         tmp_path, monkeypatch, "text"
@@ -416,11 +411,10 @@ async def test_stan_pracy_skasowany_po_dobie_bez_doladowania(
         (katalog / f"{sesja}.jsonl").write_text("{}\n", encoding="utf-8")
         return przebieg.id
 
-    bez_kredytow = await zatrzymana(uuid.uuid4(), "s-bez", 25)
+    bez_kredytow = await zatrzymana(home.konto(saldo=0).sub, "s-bez", 25)
     doladowana = await zatrzymana(ADMIN_OWNER, "s-dol", 25)
     swieza = await zatrzymana(uuid.uuid4(), "s-swieza", 2)
     kontynuowana = await zatrzymana(uuid.uuid4(), "s-dalej", 25)
-    await kredyty.przydziel(database, ADMIN_OWNER, 100, "test")
     async with database.session() as session:
         # Nowa wiadomość po zatrzymaniu: użytkownik doładował konto i pracuje dalej.
         rozmowa_dalej = await session.scalar(select(Run.conversation_id).where(Run.id == kontynuowana))
@@ -642,9 +636,7 @@ async def test_restart_procesu_roboczego_wznawia_przebieg(
 ) -> None:
     # Wydanie restartuje proces roboczy: przebieg wraca do kolejki, a nowy proces kontynuuje
     # tę samą rozmowę poleceniem wznowienia, z limitem czasu liczonym od pierwszego startu.
-    settings, database, _conversation_id, run_id, _file_id, log = await prepare(
-        tmp_path, monkeypatch, "hang"
-    )
+    settings, database, _conversation_id, run_id, _file_id, log = await prepare(tmp_path, monkeypatch, "hang")
     worker = Worker(settings.model_copy(update={"worker_stop_grace_s": 0}), database)
     loop = asyncio.create_task(worker.run())
     for _ in range(100):
@@ -754,9 +746,7 @@ async def test_odzyskiwanie_po_awarii_wznawia_tylko_cudze_przebiegi(
 async def test_limit_czasu_liczony_od_pierwszego_startu(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    settings, database, _conversation_id, run_id, _file_id, log = await prepare(
-        tmp_path, monkeypatch, "text"
-    )
+    settings, database, _conversation_id, run_id, _file_id, log = await prepare(tmp_path, monkeypatch, "text")
     async with database.session() as session:
         await session.execute(
             update(Run)
@@ -876,7 +866,7 @@ def bwrap_nie_dziala(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterato
 
 
 async def konto_klienta(database: Database, conversation_id: uuid.UUID) -> uuid.UUID:
-    """Rozmowa przechodzi na nowe konto klienta portalu; zwraca jego identyfikator."""
+    """Rozmowa przechodzi na nowe konto klienta (konto Nexus Home); zwraca jego identyfikator."""
     klient = uuid.uuid4()
     async with database.session() as session:
         await session.execute(
@@ -886,7 +876,7 @@ async def konto_klienta(database: Database, conversation_id: uuid.UUID) -> uuid.
 
 
 async def test_niedzialajacy_bwrap_konto_klienta_odmawia_pracy(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, bwrap_nie_dziala: Path
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, bwrap_nie_dziala: Path, home: AtrapaHome
 ) -> None:
     """Niedziałający ``bwrap`` nie może dać agentowi konta klienta całego dysku serwera.
 
@@ -896,14 +886,13 @@ async def test_niedzialajacy_bwrap_konto_klienta_odmawia_pracy(
     """
     from nexus.agent import piaskownica
     from nexus.agent.runner import BrakPiaskownicy
-    from nexus.platnosci import kredyty
 
     settings, database, conversation_id, run_id, _file_id, log = await prepare(tmp_path, monkeypatch, "text")
     settings = settings.model_copy(update={"agent_piaskownica": True})
     assert piaskownica.znajdz_bwrap() == str(bwrap_nie_dziala)
     assert piaskownica.dostepna() is False
     klient = await konto_klienta(database, conversation_id)
-    await kredyty.przydziel(database, klient, 10, "plan")
+    home.konto(klient, saldo=10, przydzielone=10)
 
     await AgentRunner(settings, database).execute(run_id)
 
@@ -911,9 +900,6 @@ async def test_niedzialajacy_bwrap_konto_klienta_odmawia_pracy(
     async with database.session() as session:
         run = await session.get(Run, run_id)
         conversation = await session.get(Conversation, conversation_id)
-        ruchy = (
-            await session.scalars(select(kredyty.RuchKredytow).where(kredyty.RuchKredytow.run_id == run_id))
-        ).all()
     assert run is not None and run.status == "failed" and run.error == odmowa
     assert not log.exists(), "CLI konta klienta nie może wystartować bez piaskownicy"
     # Odmowa przed sesją CLI i katalogiem zadania: po zadaniu nic nie zostaje.
@@ -921,8 +907,8 @@ async def test_niedzialajacy_bwrap_konto_klienta_odmawia_pracy(
     assert not (settings.work_dir / f"cli-{run_id}").exists()
     koniec = [event for event in await events(database, run_id) if event.type == "run.failed"]
     assert koniec and koniec[-1].data["error"] == odmowa
-    assert (await kredyty.stan(database, klient)).saldo == 10
-    assert not ruchy
+    assert home.konta[klient].saldo == 10
+    assert not home.obciazenia
 
 
 async def test_niedzialajacy_bwrap_wlasciciel_instalacji_pracuje_jak_dotad(

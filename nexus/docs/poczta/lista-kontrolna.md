@@ -1,8 +1,8 @@
-# Korespondencja stała — lista kontrolna 27 wiadomości
+# Korespondencja stała — lista kontrolna wiadomości Nexusa
 
 | | |
 |---|---|
-| **Dotyczy** | 27 wiadomości z `backend/nexus/portal/szablony_poczty` (źródło: `tools/poczta/tresci.py`, `system.py`) |
+| **Dotyczy** | 3 wiadomości z `backend/nexus/portal/szablony_poczty` (`strony-wycofanie`, `kontakt-zespol`, `kontakt-potwierdzenie`; źródło: `tools/poczta/tresci.py`, `system.py`). Wiadomości kont, płatności i grup wysyła Nexus Home — w `tresci.py` mają `wdrozona=False` |
 | **Narzędzie** | `tools/poczta/wysylka_probna.py` — kontrola treści i wysyłka próbna z przykładowymi zmiennymi |
 | **Kiedy powtarzać** | po każdej zmianie w `tools/poczta/`, po zmianie `NEXUS_PORTAL_FIRMA_*` albo nadawcy poczty, przed każdą kampanią |
 | **Ostatnia próba** | 2026-09-28: kontrola treści 23/23, render w lokalnym mailpit 23/23; 2026-09-29 (wiadomości aktywacyjne, S41): kontrola treści 24/24, render w lokalnym mailpit `potwierdzenie-adresu` z pierwszym krokiem, `pierwsze-zadanie` (24 h i 72 h) i `okres-probny-konczy-sie` z bilansem — drogą kolejki i procesu roboczego; 2026-09-29: kontrola treści i render w lokalnym mailpit 27/27 (nowe `strony-wycofanie`, `kontakt-zespol`, `kontakt-potwierdzenie` — OK); doręczenie i zdarzenia Stripe — do wykonania |

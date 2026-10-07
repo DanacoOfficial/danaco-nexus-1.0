@@ -200,7 +200,7 @@ DNS_RUNTIME = Path("/run/systemd/resolve")
 #: Zmienne środowiska, które wolno wpuścić do piaskownicy.
 #:
 #: ``bwrap`` bez ``--clearenv`` dziedziczy całe środowisko procesu roboczego, a w nim stoją
-#: adres bazy, ścieżki do plików z kluczami Stripe i hasłem chmury oraz adresy usług
+#: adres bazy, ścieżki do plików z kluczem aplikacji Home i hasłem chmury oraz adresy usług
 #: wewnętrznych. Program uruchomiony w piaskownicy (``python``, ``node``, ``make``) czyta
 #: je jednym wywołaniem — to wyciek, choć samych plików z sekretami i tak nie widać.
 #: Dlatego środowisko jest budowane od zera: tylko to, bez czego programy nie ruszą.

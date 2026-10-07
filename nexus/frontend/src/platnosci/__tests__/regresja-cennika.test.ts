@@ -1,7 +1,7 @@
 // Regresje cennika (plan lejka S15): krotność zakresu Pro, odmiana „zadań naraz” i przestrzeń
 // Grupy „2 GB dla każdej osoby”. Zdania cennika są pisane na stałe, a liczby idą z serwera —
-// test składa jedno z drugim na danych jak w katalogu planów (backend/nexus/platnosci/plany.py;
-// ten sam związek na prawdziwym katalogu sprawdza backend/tests/test_regresja_lejka.py).
+// test składa jedno z drugim na danych jak w katalogu planów Nexus Home (cennik przychodzi
+// z Home przez `GET /api/platnosci/cennik`).
 
 import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import { createElement } from "react";

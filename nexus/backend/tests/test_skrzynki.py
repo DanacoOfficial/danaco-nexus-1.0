@@ -32,7 +32,7 @@ from nexus.api.files import zajete_miejsce
 from nexus.config import Settings
 from nexus.db import Database
 from nexus.mail import ZRODLO_NEXUS, MailConfig, MailError, config_path, load_accounts, save_accounts
-from nexus.platnosci.uprawnienia import limity_planu
+from nexus.platnosci.uprawnienia import limity_uzytkownika
 from nexus.skrzynki import uslugi
 from nexus.skrzynki.adresy import BladNazwy, nazwa_skrzynki, propozycja
 from nexus.skrzynki.klient import KlientStalwart
@@ -146,7 +146,7 @@ async def test_bez_oplaconego_planu_nie_ma_skrzynki(
 
     assert odmowa.value.status == 402
     assert atrapa.konta == {}
-    stan = await uslugi.stan_konta(ustawienia, database, owner)
+    stan = await uslugi.stan_konta(settings, ustawienia, database, owner)
     assert not stan["mozna_zalozyc"] and "okresie próbnym" in stan["powod"]
 
 
@@ -160,7 +160,7 @@ async def test_limit_liczby_skrzynek_planu(
         await uslugi.zaloz(settings, ustawienia, database, klient, owner, "anna2")
 
     assert odmowa.value.status == 402
-    stan = await uslugi.stan_konta(ustawienia, database, owner)
+    stan = await uslugi.stan_konta(settings, ustawienia, database, owner)
     assert stan["limit"] == 1 and not stan["mozna_zalozyc"]
     assert [skrzynka["adres"] for skrzynka in stan["skrzynki"]] == ["anna@nexus.mail.pl"]
 
@@ -242,7 +242,7 @@ async def test_modul_bez_ustawien_niczego_nie_zaklada(
     klient = KlientStalwart(wylaczone, transport=atrapa.transport())
     owner = await konto_portalu(database)
 
-    stan = await uslugi.stan_konta(wylaczone, database, owner)
+    stan = await uslugi.stan_konta(settings, wylaczone, database, owner)
     with pytest.raises(uslugi.BladSkrzynki) as odmowa:
         await uslugi.zaloz(settings, wylaczone, database, klient, owner, "jan")
 
@@ -265,10 +265,9 @@ async def test_limit_skrzynki_to_przestrzen_planu(
     skrzynka = await uslugi.zaloz(settings, ustawienia, database, klient, owner, "ola")
     assert atrapa.konta[skrzynka.stalwart_id].limity == {"maxDiskQuota": 1024 * MB}
 
-    assert uslugi.limit_planu(limity_planu("pro", "aktywna")) == 2048 * MB
-
     # Wyższy plan: uzgodnienie ustawia limit nowego planu, drugi bieg niczego nie zmienia.
     await zmien_subskrypcje(database, owner, "pro", "aktywna")
+    assert uslugi.limit_planu(await limity_uzytkownika(settings, owner)) == 2048 * MB
     assert (await uzgodnij(settings, ustawienia, database, klient))["limity"] == 1
     assert atrapa.konta[skrzynka.stalwart_id].limity == {"maxDiskQuota": 2048 * MB}
     assert "limity" not in await uzgodnij(settings, ustawienia, database, klient)
@@ -293,7 +292,7 @@ async def test_zajetosc_skrzynki_liczy_sie_do_przestrzeni_konta(
     assert await zajete_miejsce(database, owner) == 5 * MB
     # Pomiar dotyczy wyłącznie skrzynek konta, które pytało.
     assert await zajete_miejsce(database, obcy) == 0
-    (opisana,) = (await uslugi.stan_konta(ustawienia, database, owner))["skrzynki"]
+    (opisana,) = (await uslugi.stan_konta(settings, ustawienia, database, owner))["skrzynki"]
     assert opisana["uzyte_bajty"] == 5 * MB and opisana["pomiar_at"]
 
     # Serwer nie odpowiada: zostaje poprzedni pomiar, ekran działa.
@@ -319,7 +318,7 @@ async def test_hasla_aplikacji_zakladanie_limit_i_odwolanie(
 
     assert telefon.etykieta == "Telefon"
     assert atrapa.sprawdz_logowanie("piotr@nexus.mail.pl", tajne)
-    (opisana,) = (await uslugi.stan_konta(ustawienia, database, owner))["skrzynki"]
+    (opisana,) = (await uslugi.stan_konta(settings, ustawienia, database, owner))["skrzynki"]
     assert [haslo["etykieta"] for haslo in opisana["hasla_aplikacji"]] == ["Telefon", "Program pocztowy"]
     assert tajne not in str(opisana), "treść hasła nie wraca w stanie skrzynki"
     with pytest.raises(uslugi.BladSkrzynki, match="najwyżej 2") as limit:
@@ -416,7 +415,7 @@ async def test_usuwanie_przy_awarii_serwera_czeka_na_uzgodnienie(
     assert usuwana.stan == STAN_USUWANA and usuwana.blad
     assert await uslugi.adres_zajety(database, "ola@nexus.mail.pl")
     # Usuwana skrzynka nie zajmuje miejsca w limicie planu.
-    assert (await uslugi.stan_konta(ustawienia, database, owner))["mozna_zalozyc"]
+    assert (await uslugi.stan_konta(settings, ustawienia, database, owner))["mozna_zalozyc"]
 
 
 async def test_usuniecie_konta_portalu_kasuje_skrzynki_od_razu(

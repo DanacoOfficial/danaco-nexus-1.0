@@ -21,7 +21,7 @@ from conftest import ToolHarness
 from fastapi.testclient import TestClient
 from PIL import Image
 from starlette.websockets import WebSocketDisconnect
-from test_api import HEADERS, login, set_password
+from test_api import HEADERS, login, przygotuj_baze
 
 from nexus.api.app import create_app
 from nexus.api.modules.pulpit import SPRZATANIE_SEKUND
@@ -64,7 +64,7 @@ def settings(request: pytest.FixtureRequest, tmp_path: Path) -> Settings:
 @pytest.fixture
 def client(settings: Settings) -> Iterator[TestClient]:
     """Klient z zalogowaną przeglądarką (może wydawać klucze urządzeń)."""
-    set_password(settings)
+    przygotuj_baze(settings)
     with TestClient(create_app(settings)) as test_client:
         login(test_client)
         yield test_client

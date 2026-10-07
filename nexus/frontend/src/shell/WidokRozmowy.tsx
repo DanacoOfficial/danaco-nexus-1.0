@@ -161,7 +161,6 @@ export interface OtoczenieRozmowy {
   onPodglad: (plik: FileInfo) => void;
   onZadanieWyslane: () => void;
   onOtworzModul: (id: string) => void;
-  onOtworzPlan: () => void;
   onZalozKonto: () => void;
   onPliki: (indeks: IndeksPanelu, pliki: FileInfo[]) => void;
   /** Widok zarejestrował uchwyt – powłoka może wykonać oczekujące działania na jego polu wiadomości. */
@@ -201,7 +200,6 @@ export function WidokRozmowy({ id, okno }: Props) {
     onPodglad,
     onZadanieWyslane,
     onOtworzModul,
-    onOtworzPlan,
     onZalozKonto,
     onPliki,
     onUchwyt,
@@ -401,7 +399,7 @@ export function WidokRozmowy({ id, okno }: Props) {
       )}
       {paski && <PasekAktualizacji />}
       {paski && gosc && <PasekKontaProbnego onZaloz={onZalozKonto} />}
-      {paski && !gosc && <PasekPlanu onZmienPlan={onOtworzPlan} />}
+      {paski && !gosc && <PasekPlanu />}
       <div
         className="min-h-0 flex-1 overflow-y-auto"
         ref={scroller}

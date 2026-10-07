@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import logging
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from email.utils import parsedate
@@ -21,16 +22,19 @@ from starlette.types import Receive, Scope, Send
 
 from nexus import __version__
 from nexus.agent import piaskownica
-from nexus.api import auth, conversations, files, modules, oidc, runs, voice, znaczniki
+from nexus.api import auth, conversations, files, modules, runs, voice, znaczniki
 from nexus.config import Settings, get_settings
 from nexus.db import Database
 from nexus.events import EventBus
+from nexus.home import klient as klient_home
+from nexus.home.usluga import OdmowaUslugi
 from nexus.knowledge import KnowledgeBase
 from nexus.logging_setup import configure_logging, maskuj_tokeny_w_dzienniku_dostepu
-from nexus.oidc.usluga import OdmowaUslugi
 from nexus.portal.kanaly import host_aplikacji
 from nexus.storage import FileStorage, katalog_miniatur
 from nexus.voice import VoiceEngine
+
+logger = logging.getLogger(__name__)
 
 SECURITY_HEADERS = {
     "X-Content-Type-Options": "nosniff",
@@ -224,9 +228,6 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         app.state.settings = settings
         app.state.database = database
         app.state.storage = FileStorage(settings.files_dir, katalog_miniatur(settings.cache_dir))
-        app.state.login_throttle = auth.LoginThrottle(settings.login_attempts_per_15_min)
-        app.state.login_throttle_konta = auth.LoginThrottle(settings.login_attempts_per_account_15_min)
-        app.state.oidc_throttle = auth.LoginThrottle(oidc.NIEUDANE_WYMIANY_NA_15_MIN)
         app.state.goscie = auth.LicznikKontGoscia(
             settings.goscie_na_adres,
             settings.redis_url,
@@ -294,7 +295,18 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     async def odmowa_uslugi(_: Request, blad: OdmowaUslugi) -> JSONResponse:
         return blad.odpowiedz()
 
-    for module in (auth, conversations, files, oidc, runs, voice):
+    @app.exception_handler(klient_home.KontoNiedostepne)
+    async def konto_niedostepne(_: Request, __: klient_home.KontoNiedostepne) -> JSONResponse:
+        return JSONResponse({"detail": "Konto jest nieaktywne – zaloguj się ponownie."}, status_code=401)
+
+    @app.exception_handler(klient_home.BladHome)
+    async def home_niedostepny(_: Request, blad: klient_home.BladHome) -> JSONResponse:
+        logger.warning("Nexus Home: %s", blad)
+        return JSONResponse(
+            {"detail": "Konta Nexus Home są chwilowo niedostępne. Spróbuj za chwilę."}, status_code=503
+        )
+
+    for module in (auth, conversations, files, runs, voice):
         app.include_router(module.router)
     # Moduły aplikacji (nexus/api/modules/*.py) – podłączane automatycznie.
     for router in modules.routers():

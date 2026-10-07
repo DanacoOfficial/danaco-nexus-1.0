@@ -122,8 +122,8 @@ class Wiadomosc:
     zmienne: dict[str, tuple[str, object]]
     warianty: dict[str, dict[str, object]] = field(default_factory=dict)
     dopisek: str = ""
-    # Wiadomości czekające na funkcję, której jeszcze nie ma (drugi krok logowania, zmiana
-    # adresu konta): treść zostaje w projekcie, ale szablon nie trafia do pakietu.
+    # Szablon nie trafia do pakietu: wiadomości kont, płatności i grup (wysyła je teraz Nexus Home)
+    # oraz czekające na funkcję, której jeszcze nie ma. Treść zostaje jako materiał źródłowy.
     wdrozona: bool = True
 
 
@@ -139,6 +139,7 @@ W: list[Wiadomosc] = []
 
 W.append(Wiadomosc(
     kod="potwierdzenie-adresu",
+    wdrozona=False,
     kategoria="Konto i bezpieczeństwo",
     nazwa="Potwierdzenie adresu po założeniu konta",
     zdarzenie="Rejestracja konta w portalu; także „Wyślij odsyłacz ponownie” na stronie konta.",
@@ -177,6 +178,7 @@ W.append(Wiadomosc(
 
 W.append(Wiadomosc(
     kod="reset-hasla",
+    wdrozona=False,
     kategoria="Konto i bezpieczeństwo",
     nazwa="Ustawienie nowego hasła (odzyskiwanie)",
     zdarzenie="Prośba o odsyłacz „Odzyskaj hasło” dla istniejącego, aktywnego konta.",
@@ -211,6 +213,7 @@ W.append(Wiadomosc(
 
 W.append(Wiadomosc(
     kod="haslo-zmienione",
+    wdrozona=False,
     kategoria="Konto i bezpieczeństwo",
     nazwa="Powiadomienie o zmianie hasła",
     zdarzenie="Zmiana hasła w portalu, ustawienie hasła odsyłaczem, zmiana hasła w aplikacji (Ustawienia → Konto).",
@@ -245,6 +248,7 @@ W.append(Wiadomosc(
 
 W.append(Wiadomosc(
     kod="nowe-logowanie",
+    wdrozona=False,
     kategoria="Konto i bezpieczeństwo",
     nazwa="Logowanie z nowego urządzenia",
     zdarzenie="Udane logowanie konta klienta z przeglądarki i sieci, których konto nie używało w ostatnich 90 dniach (nie przy pierwszym logowaniu po rejestracji).",
@@ -376,6 +380,7 @@ W.append(Wiadomosc(
 
 W.append(Wiadomosc(
     kod="konto-usuniete",
+    wdrozona=False,
     kategoria="Konto i bezpieczeństwo",
     nazwa="Potwierdzenie usunięcia konta",
     zdarzenie="Usunięcie konta w panelu klienta (hasło + słowo USUWAM).",
@@ -415,6 +420,7 @@ W.append(Wiadomosc(
 
 W.append(Wiadomosc(
     kod="pierwsze-zadanie",
+    wdrozona=False,
     kategoria="Pierwsze kroki",
     nazwa="Przypomnienie o pierwszym zadaniu (24 h i 72 h po rejestracji)",
     zdarzenie="Proces roboczy co godzinę (nexus.portal.cykl_zycia, pętla tylko dla produkcji): konto zarejestrowane 24–48 h albo 72–96 h temu, z potwierdzonym adresem, bez żadnego zadania. Tylko przy NEXUS_PORTAL_POCZTA_AKTYWACYJNA=1.",
@@ -458,6 +464,7 @@ PRAWNE_UMOWA = (
 
 W.append(Wiadomosc(
     kod="okres-probny-start",
+    wdrozona=False,
     kategoria="Plan i płatności",
     nazwa="Start planu z okresem próbnym (Osobisty)",
     zdarzenie="Faktura 0 zł otwierająca okres próbny (invoice.paid, billing_reason = subscription_create) — ta sama chwila, w której serwer daje zakres próbny.",
@@ -504,6 +511,7 @@ W.append(Wiadomosc(
 
 W.append(Wiadomosc(
     kod="okres-probny-konczy-sie",
+    wdrozona=False,
     kategoria="Plan i płatności",
     nazwa="Przypomnienie o końcu okresu próbnego",
     zdarzenie="Stripe customer.subscription.trial_will_end (3 dni przed końcem okresu próbnego).",
@@ -553,6 +561,7 @@ W.append(Wiadomosc(
 
 W.append(Wiadomosc(
     kod="plan-aktywny",
+    wdrozona=False,
     kategoria="Plan i płatności",
     nazwa="Zakup planu — plan aktywny (z rachunkiem)",
     zdarzenie="Pierwsza opłacona faktura subskrypcji (invoice.paid, billing_reason = subscription_create, kwota > 0): zakup Pro, Grupa albo planu bez okresu próbnego.",
@@ -602,6 +611,7 @@ W.append(Wiadomosc(
 
 W.append(Wiadomosc(
     kod="platnosc-przyjeta",
+    wdrozona=False,
     kategoria="Plan i płatności",
     nazwa="Płatność przyjęta — odnowienie planu",
     zdarzenie="Opłacona faktura cykliczna (invoice.paid, billing_reason = subscription_cycle, kwota > 0). Wariant po_okresie_probnym, gdy poprzedni stan subskrypcji to okres próbny.",
@@ -643,6 +653,7 @@ W.append(Wiadomosc(
 
 W.append(Wiadomosc(
     kod="odnowienie-wkrotce",
+    wdrozona=False,
     kategoria="Plan i płatności",
     nazwa="Zapowiedź odnowienia planu rocznego",
     zdarzenie="Stripe invoice.upcoming dla subskrypcji rocznych (liczba dni ustawiana w panelu Stripe: Billing → Subscriptions → Upcoming renewal events; zalecane 7).",
@@ -681,6 +692,7 @@ W.append(Wiadomosc(
 
 W.append(Wiadomosc(
     kod="plan-zmieniony",
+    wdrozona=False,
     kategoria="Plan i płatności",
     nazwa="Zmiana planu albo liczby miejsc",
     zdarzenie="customer.subscription.updated ze zmianą ceny albo ilości (previous_attributes.items); rozliczenie zmiany z invoice.paid (billing_reason = subscription_update).",
@@ -723,6 +735,7 @@ W.append(Wiadomosc(
 
 W.append(Wiadomosc(
     kod="rezygnacja-przyjeta",
+    wdrozona=False,
     kategoria="Plan i płatności",
     nazwa="Rezygnacja z planu przyjęta",
     zdarzenie="customer.subscription.updated: cancel_at_period_end z false na true albo ustawione cancel_at.",
@@ -759,6 +772,7 @@ W.append(Wiadomosc(
 
 W.append(Wiadomosc(
     kod="plan-wznowiony",
+    wdrozona=False,
     kategoria="Plan i płatności",
     nazwa="Plan wznowiony po rezygnacji",
     zdarzenie="customer.subscription.updated: cancel_at_period_end z true na false.",
@@ -794,6 +808,7 @@ W.append(Wiadomosc(
 
 W.append(Wiadomosc(
     kod="plan-zakonczony",
+    wdrozona=False,
     kategoria="Plan i płatności",
     nazwa="Koniec planu",
     zdarzenie="customer.subscription.deleted (po rezygnacji albo po nieudanych ponowieniach płatności).",
@@ -829,6 +844,7 @@ W.append(Wiadomosc(
 
 W.append(Wiadomosc(
     kod="platnosc-nieudana",
+    wdrozona=False,
     kategoria="Plan i płatności",
     nazwa="Nieudana płatność",
     zdarzenie="invoice.payment_failed dla faktury subskrypcji.",
@@ -873,6 +889,7 @@ W.append(Wiadomosc(
 
 W.append(Wiadomosc(
     kod="platnosc-wymaga-potwierdzenia",
+    wdrozona=False,
     kategoria="Plan i płatności",
     nazwa="Płatność czeka na potwierdzenie w banku (3-D Secure)",
     zdarzenie="invoice.payment_action_required (uwierzytelnienie SCA przy odnowieniu albo zmianie planu).",
@@ -908,6 +925,7 @@ W.append(Wiadomosc(
 
 W.append(Wiadomosc(
     kod="dostep-przedluzony",
+    wdrozona=False,
     kategoria="Plan i płatności",
     nazwa="Przedłużenie dostępu (zakup jednorazowy)",
     zdarzenie="checkout.session.completed w trybie payment z metadata.doladowanie = 1 (albo pakiet), payment_status = paid — ta sama chwila, w której serwer dopisuje zakres.",
@@ -949,6 +967,7 @@ W.append(Wiadomosc(
 
 W.append(Wiadomosc(
     kod="dostep-konczy-sie",
+    wdrozona=False,
     kategoria="Plan i płatności",
     nazwa="Dostęp w okresie dobiega końca (85 %)",
     zdarzenie="Po obciążeniu przebiegu udział zużycia przekracza 85 % (PROG_OSTRZEZENIA) — raz na okres rozliczeniowy.",
@@ -983,6 +1002,7 @@ W.append(Wiadomosc(
 
 W.append(Wiadomosc(
     kod="dostep-wyczerpany",
+    wdrozona=False,
     kategoria="Plan i płatności",
     nazwa="Dostęp w okresie wyczerpany",
     zdarzenie="Saldo spada poniżej PROG_ZLECENIA po przebiegu albo zlecenie odrzucone BrakKredytow — raz na okres, tylko gdy użytkownik nie ma otwartego okna aplikacji.",
@@ -1020,6 +1040,7 @@ W.append(Wiadomosc(
 
 W.append(Wiadomosc(
     kod="zaproszenie-do-grupy",
+    wdrozona=False,
     kategoria="Grupa",
     nazwa="Zaproszenie do grupy",
     zdarzenie="Założyciel zaprasza adres e-mail do grupy (plan Grupa).",
@@ -1060,6 +1081,7 @@ W.append(Wiadomosc(
 
 W.append(Wiadomosc(
     kod="grupa-opuszczona",
+    wdrozona=False,
     kategoria="Grupa",
     nazwa="Odłączenie od grupy albo rozwiązanie grupy",
     zdarzenie="Założyciel usuwa członka albo rozwiązuje grupę (nie przy własnym wyjściu członka).",
@@ -1093,6 +1115,7 @@ W.append(Wiadomosc(
 
 W.append(Wiadomosc(
     kod="grupa-nowy-zalozyciel",
+    wdrozona=False,
     kategoria="Grupa",
     nazwa="Przejęcie roli założyciela grupy",
     zdarzenie="Przekazanie roli założyciela innemu członkowi (odbiorca musi mieć własny opłacony plan Grupa).",
@@ -1140,6 +1163,7 @@ W.append(Wiadomosc(
 
 W.append(Wiadomosc(
     kod="zmiana-dokumentow",
+    wdrozona=False,
     kategoria="Dokumenty",
     nazwa="Zapowiedź zmiany regulaminu lub polityki prywatności",
     zdarzenie="Publikacja nowej wersji regulaminu albo polityki prywatności — wysyłka do wszystkich aktywnych kont co najmniej 14 dni przed wejściem w życie.",

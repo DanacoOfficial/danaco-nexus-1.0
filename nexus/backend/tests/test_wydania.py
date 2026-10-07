@@ -94,30 +94,39 @@ if [ "$1" = venv ]; then
 fi
 if [ "$1 $2" = "pip freeze" ]; then echo "pakiet==1.0"; fi
 """
-# Test dymny (dym.sh) pyta curl o /api/health i stronę główną. Atrapa odpowiada kodem
-# ATRAPA_HTTP_KOD (domyślnie 200) i treścią jak prawdziwe API — nic nie wychodzi do sieci.
+# Test dymny (dym.sh) pyta curl o /api/health, stronę główną, początek logowania kontem Home i /api/auth/me.
+# Atrapa odpowiada jak prawdziwe API (302 do Home, 401 bez sesji, 200 dla reszty) albo — dla każdego
+# adresu — kodem ATRAPA_HTTP_KOD; nic nie wychodzi do sieci.
 
 ATRAPA_CURL = """\
 echo "curl $*" >> "$DZIENNIK_ATRAP"
 wyjscie=""
 format=""
 adres=""
+naglowki=""
 while [ $# -gt 0 ]; do
   case "$1" in
     -o) wyjscie="$2"; shift 2 ;;
     -w) format="$2"; shift 2 ;;
-    -D) : > "$2"; shift 2 ;;
+    -D) naglowki="$2"; : > "$2"; shift 2 ;;
     -H|-X|--data-binary|--max-time) shift 2 ;;
     -*) shift ;;
     *) adres="$1"; shift ;;
   esac
 done
+kod=200
 case "$adres" in
   */api/health) tresc='{"status":"ok","version":"1.0.0"}' ;;
+  */api/auth/home/zaloguj*)
+    kod=302 tresc=''
+    if [ -n "$naglowki" ]; then
+      printf 'Location: https://home.test/oauth/authorize?client_id=nexus-web\r\n' > "$naglowki"
+    fi ;;
+  */api/auth/me) kod=401 tresc='{"detail":"Brak sesji."}' ;;
   *) tresc='<!doctype html><html><body>Nexus</body></html>' ;;
 esac
 if [ -n "$wyjscie" ]; then printf '%s' "$tresc" > "$wyjscie"; fi
-if [ -n "$format" ]; then printf '%s' "${ATRAPA_HTTP_KOD:-200}"; fi
+if [ -n "$format" ]; then printf '%s' "${ATRAPA_HTTP_KOD:-$kod}"; fi
 """
 
 ATRAPA_SENDMAIL = """\
@@ -169,8 +178,8 @@ def _srodowisko(tmp_path: Path, aplikacja: Path | None, **dodatkowe: str) -> dic
     env.pop("BRAMKA_LOCK", None)
     for zmienna in ("SUDO_USER", "DANACO_POWIADOM_DO"):
         env.pop(zmienna, None)
-    # Test dymny: krótki limit, adres, pod którym nic nie słucha (odpowiada atrapa curl), konto
-    # testowe spoza serwera; bez porównania z platformą i bez scalania do repozytorium głównego.
+    # Test dymny: krótki limit, adres, pod którym nic nie słucha (odpowiada atrapa curl);
+    # bez porównania z platformą i bez scalania do repozytorium głównego.
     env["DYM_LIMIT_S"] = "2"
     env["NEXUS_DYM_ADRES"] = "http://127.0.0.1:1"
     env["WYDANIA_REPOZYTORIUM"] = "0"
@@ -179,9 +188,6 @@ def _srodowisko(tmp_path: Path, aplikacja: Path | None, **dodatkowe: str) -> dic
     env["NEXUS_WYDANIE_KLIENCI"] = "0"
     for zmienna in ("NEXUS_PODPIS_PFX", "KLUCZE"):
         env.pop(zmienna, None)
-    env["NEXUS_DYM_KONTO"] = str(tmp_path / "brak-konta-testowego.env")
-    # Warunek promocji z własnym testem niżej: konto testowe produkcji. Tu wyłączony.
-    env["NEXUS_DYM_KONTO_WYMAGANE"] = "0"
     if aplikacja is not None:
         if WYDANIA is None:
             pytest.skip("brak wspólnych skryptów wydań (repozytorium/wydania)")
@@ -381,8 +387,15 @@ def _git(katalog: Path, env: dict[str, str], *argumenty: str) -> str:
 
 
 def _srodowisko_git(tmp_path: Path, aplikacja: Path | None) -> dict[str, str]:
-    """Środowisko z atrapami i gitem odciętym od konfiguracji konta (tożsamość, haki, podpisy)."""
+    """Środowisko z atrapami i gitem odciętym od konfiguracji konta (tożsamość, haki, podpisy).
+
+    Testy gita sprawdzają budowę z gałęzi zdalnej (``origin/main``, klon atrapy): konfiguracja Nexusa
+    buduje dziś z lokalnej ``main``, a skrypty obsługują oba tryby.
+    """
     env = _srodowisko(tmp_path, aplikacja)
+    if aplikacja is not None:
+        with (tmp_path / "konfiguracja" / "nexus.conf").open("a", encoding="utf-8") as konfiguracja:
+            konfiguracja.write("GALAZ_ZRODLOWA=origin/main\n")
     env.update(
         GIT_CONFIG_NOSYSTEM="1",
         GIT_CONFIG_GLOBAL=os.devnull,
@@ -608,35 +621,20 @@ def _ustaw_etapy(aplikacja: Path, znacznik: str) -> None:
         dowiazanie.symlink_to(aplikacja / "wersje" / znacznik)
 
 
-def test_dym_produkcji_wymaga_konta_testowego(repo: Path, tmp_path: Path) -> None:
-    """Bez konta testowego test dymny produkcji nie sprawdza logowania — to błąd, nie ostrzeżenie."""
+def test_dym_sprawdza_logowanie_kontem_home(repo: Path, tmp_path: Path) -> None:
+    """Początek logowania prowadzi do Home (klient nexus-web), a /api/auth/me bez sesji daje 401."""
     aplikacja = _aplikacja(tmp_path, Z[:1])
     _ustaw_etapy(aplikacja, Z[0])
-    env = {k: v for k, v in _srodowisko(tmp_path, aplikacja).items() if k != "NEXUS_DYM_KONTO_WYMAGANE"}
-    wynik = _uruchom(repo, env, "dym.sh", "produkcja", kod=1)
-    assert "dym: brak pliku konta testowego" in wynik.stdout
-    assert "dym: nexus produkcja NIE DZIAŁA" in wynik.stdout
-    wynik = _uruchom(repo, env, "dym.sh", "przedsionek")
-    assert (
-        "UWAGA — brak pliku konta testowego" in wynik.stdout
-        and "dym: nexus przedsionek działa" in wynik.stdout
-    )
-
-
-def test_dym_loguje_konto_testowe_bez_hasla_w_argumentach(repo: Path, tmp_path: Path) -> None:
-    """Plik konta 600: logowanie i /api/auth/me; hasło nie trafia do argumentów curl."""
-    aplikacja = _aplikacja(tmp_path, Z[:1])
-    _ustaw_etapy(aplikacja, Z[0])
-    konto = tmp_path / "dym-konto.env"
-    konto.write_text("NEXUS_DYM_LOGIN=dym@example.com\nNEXUS_DYM_HASLO=tajne-haslo-dymu\n", encoding="utf-8")
-    konto.chmod(0o644)
-    env = _srodowisko(tmp_path, aplikacja, NEXUS_DYM_KONTO=str(konto), NEXUS_DYM_KONTO_WYMAGANE="1")
-    wynik = _uruchom(repo, env, "dym.sh", "produkcja", kod=1)
-    assert "ma prawa 644, a musi mieć 600" in wynik.stdout
-    konto.chmod(0o600)
+    env = _srodowisko(tmp_path, aplikacja)
     wynik = _uruchom(repo, env, "dym.sh", "produkcja")
-    assert "dym: logowanie konta testowego i /api/auth/me — 200" in wynik.stdout
-    assert "tajne-haslo-dymu" not in (tmp_path / "atrapy.log").read_text(encoding="utf-8")
+    assert "dym: logowanie kontem Home — 302 do https://home.test/oauth/authorize" in wynik.stdout
+    assert "dym: /api/auth/me bez sesji — 401" in wynik.stdout
+    assert "dym: nexus produkcja działa" in wynik.stdout
+    # Etap bez adresu Home (przekierowanie na ekran logowania z błędem) nie przechodzi testu.
+    wynik = _uruchom(repo, {**env, "ATRAPA_HTTP_KOD": "200"}, "dym.sh", "przedsionek", kod=1)
+    assert "logowanie kontem Home — 200" in wynik.stdout
+    assert "/api/auth/me bez sesji — 200 (oczekiwane 401)" in wynik.stdout
+    assert "dym: nexus przedsionek NIE DZIAŁA" in wynik.stdout
 
 
 def test_produkcja_odmawia_wersji_z_niesprawdzonym_jezykiem(repo: Path, tmp_path: Path) -> None:

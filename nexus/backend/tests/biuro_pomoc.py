@@ -15,13 +15,12 @@ from typing import Any
 import httpx
 import pytest
 from fastapi.testclient import TestClient
+from sesja_pomoc import zaloguj
 
 from nexus.api.app import create_app
-from nexus.api.auth import set_admin_credentials
 from nexus.config import Settings
 from nexus.db import Database
 
-PASSWORD = "bardzo-tajne-haslo-2026"
 HEADERS = {"X-Nexus-Request": "1"}
 
 
@@ -50,12 +49,10 @@ def make_settings(tmp_path: Path) -> Settings:
     )
 
 
-def create_schema(settings: Settings, password: bool = False) -> None:
+def create_schema(settings: Settings) -> None:
     async def run() -> None:
         database = Database(settings.database_url)
         await database.create_schema()
-        if password:
-            await set_admin_credentials(database, "admin", PASSWORD)
         await database.close()
 
     asyncio.run(run())
@@ -64,7 +61,7 @@ def create_schema(settings: Settings, password: bool = False) -> None:
 @pytest.fixture
 def biuro_settings(tmp_path: Path) -> Settings:
     settings = make_settings(tmp_path)
-    create_schema(settings, password=True)
+    create_schema(settings)
     return settings
 
 
@@ -72,10 +69,7 @@ def biuro_settings(tmp_path: Path) -> Settings:
 def api(biuro_settings: Settings) -> Iterator[TestClient]:
     """Klient API zalogowany jako administrator."""
     with TestClient(create_app(biuro_settings)) as client:
-        response = client.post(
-            "/api/auth/login", json={"username": "admin", "password": PASSWORD}, headers=HEADERS
-        )
-        assert response.status_code == 200, response.text
+        zaloguj(client)
         yield client
 
 

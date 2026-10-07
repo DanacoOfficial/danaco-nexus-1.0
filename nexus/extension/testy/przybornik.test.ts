@@ -6,7 +6,7 @@
 
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { Przybornik } from "../src/tresc/przybornik";
-import type { WynikSzybkiejAkcji } from "../src/wspolne/komunikaty";
+import { adresyPlanu, type WynikSzybkiejAkcji } from "../src/wspolne/komunikaty";
 import { DOMYSLNE, oczyscSkroty, type Ustawienia } from "../src/wspolne/ustawienia";
 
 /** Podstawia zaznaczenie o znanym położeniu — jsdom nie liczy układu strony. */
@@ -116,7 +116,7 @@ describe("przybornik zaznaczenia", () => {
   });
 
   it("przy braku środków proponuje dokupienie dostępu albo zmianę planu", async () => {
-    const plan = { dostep: "https://nexus.test/m/platnosci?widok=subskrypcja", plany: "https://nexus.test/m/platnosci?widok=plany" };
+    const plan = adresyPlanu("https://nexus.test");
     const wykonaj = vi.fn(async () => ({ blad: "Środki na koncie nie wystarczą na to zadanie.", plan }));
     const okno = vi.spyOn(window, "open").mockReturnValue(null);
     const { przybornik, cien } = zamontuj(wykonaj);
@@ -129,8 +129,17 @@ describe("przybornik zaznaczenia", () => {
     await vi.waitFor(() => expect(przyciskStopki(cien, "Dokup dostęp").hidden).toBe(false));
     expect(przyciskStopki(cien, "Zmień plan").hidden).toBe(false);
     przyciskStopki(cien, "Zmień plan").click();
-    expect(okno).toHaveBeenCalledWith(plan.plany, "_blank", "noopener");
+    expect(okno).toHaveBeenCalledWith("https://nexus.test/api/auth/home/konto#plan", "_blank", "noopener");
+    przyciskStopki(cien, "Dokup dostęp").click();
+    expect(okno).toHaveBeenLastCalledWith("https://nexus.test/api/auth/home/konto#plan", "_blank", "noopener");
     okno.mockRestore();
+  });
+
+  it("adresy planu prowadzą do planu w panelu konta Nexus Home przez serwer Nexusa", () => {
+    expect(adresyPlanu("https://app.danaco-nexus.pl")).toEqual({
+      dostep: "https://app.danaco-nexus.pl/api/auth/home/konto#plan",
+      plany: "https://app.danaco-nexus.pl/api/auth/home/konto#plan",
+    });
   });
 
   it("kliknięcie poza przybornikiem zamyka go", async () => {

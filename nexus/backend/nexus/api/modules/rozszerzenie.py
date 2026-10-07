@@ -27,8 +27,8 @@ from pydantic import BaseModel, Field
 
 from nexus import __version__, model_krotki
 from nexus.api.auth import require_session, wlasciciel
+from nexus.home.rozliczenie import konto_rozliczeniowe
 from nexus.platnosci import kredyty as ksiega
-from nexus.platnosci.grupy import konto_rozliczeniowe
 
 router = APIRouter(prefix="/api/rozszerzenie", tags=["rozszerzenie"], dependencies=[Depends(require_session)])
 
@@ -118,20 +118,20 @@ async def szybka_akcja(
     payload: SzybkaAkcja, request: Request, owner: uuid.UUID = Depends(wlasciciel)
 ) -> dict[str, str]:
     """Jedna krótka akcja na zaznaczonym tekście; odpowiedź wraca wprost do przybornika."""
-    database = request.app.state.database
     # Członek grupy pracuje na puli założyciela, tak jak przy zleceniach w rozmowie.
-    konto = await konto_rozliczeniowe(database, owner)
+    settings = request.app.state.settings
+    konto = await konto_rozliczeniowe(settings, owner)
     w_toku = akcje_w_toku(request.app)
     # Saldo liczone razem z akcjami w toku: obciążenie przychodzi po odpowiedzi modelu,
     # a bez rezerwacji konto z jednym kredytem uruchamiało dowolnie wiele akcji naraz.
     async with w_toku.zamek:
         try:
-            await ksiega.sprawdz_przed_zleceniem(database, konto)
+            await ksiega.sprawdz_przed_zleceniem(settings, owner)
         except ksiega.BrakKredytow as brak:
             raise HTTPException(
                 status.HTTP_402_PAYMENT_REQUIRED, str(brak), headers=ksiega.NAGLOWEK_BRAKU_SRODKOW
             ) from brak
-        saldo = (await ksiega.stan(database, konto)).saldo
+        saldo = (await ksiega.stan(settings, owner)).saldo
         if saldo - w_toku.rezerwacje.get(konto, 0) < KOSZT_AKCJI:
             raise HTTPException(
                 status.HTTP_402_PAYMENT_REQUIRED,
@@ -140,12 +140,12 @@ async def szybka_akcja(
             )
         w_toku.zajmij(konto)
     try:
-        return await _wykonaj(request, payload, konto)
+        return await _wykonaj(request, payload, owner)
     finally:
         w_toku.zwolnij(konto)
 
 
-async def _wykonaj(request: Request, payload: SzybkaAkcja, konto: uuid.UUID) -> dict[str, str]:
+async def _wykonaj(request: Request, payload: SzybkaAkcja, owner: uuid.UUID) -> dict[str, str]:
     settings = request.app.state.settings
     database = request.app.state.database
     uruchamiacz = getattr(request.app.state, "szybka_akcja_runner", None)
@@ -169,5 +169,5 @@ async def _wykonaj(request: Request, payload: SzybkaAkcja, konto: uuid.UUID) -> 
             status.HTTP_502_BAD_GATEWAY, "Nexus nie zwrócił treści dla tego zaznaczenia."
         )
     koszt = max(KOSZT_AKCJI, ksiega.koszt_przebiegu(uzycie))
-    await ksiega.obciaz(database, konto, koszt, uuid.uuid4(), uzycie, opis="Szybka akcja")
+    await ksiega.obciaz(settings, database, owner, koszt, uuid.uuid4(), uzycie, opis="Szybka akcja")
     return {"wynik": tresc}

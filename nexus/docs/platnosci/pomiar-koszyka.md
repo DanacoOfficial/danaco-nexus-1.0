@@ -41,13 +41,12 @@ Ograniczenia wejścia, o których trzeba pamiętać przy odczycie wyników:
 
 | Wielkość | Źródło (baza etapu, tylko do odczytu) |
 |---|---|
-| kredyty | `platnosci_kredyty_ruchy`, suma wpisów `przebieg` przebiegu (ze znakiem odwróconym) |
+| kredyty | `obciazenia_home`, suma obciążeń przebiegu zgłoszonych do Nexus Home |
 | koszt silnika [USD] | `runs.usage.total_cost_usd` |
 | żetony wejścia, wyjścia, pamięci podręcznej; tury | `runs.usage` |
 | czas w kolejce | `runs.started_at − runs.created_at` |
 | czas zajęcia miejsca | `runs.finished_at − runs.started_at` |
 | narzędzia | `tool_calls.name` przebiegu |
-| konto testowe | wpis `konto-testowe` w księdze właściciela przebiegów |
 
 „Ile mieści się w przydziale” to przydział kredytów (próba — `probny_kredyty` planu
 domyślnego, plany — `kredyty_okresowo` z katalogu) podzielony przez medianę kredytów zadania.
@@ -63,12 +62,9 @@ i dwa tłumaczenia po 10 stron) — **uruchamiać poza godzinami pracy klientów
 produkcji nic nie czeka. Przedsionek musi mieć silnik skonfigurowany jak produkcja (ten sam
 model). Czas: kilka godzin, głównie transkrypcje.
 
-1. Konto testowe w przedsionku (przydział `konto-testowe` oznacza je w księdze; kredyty
-   z zapasem, żeby pomiar nie stanął na wyczerpanym saldzie):
-
-   ```bash
-   deploy/nexus-cli.sh --przedsionek konto-testowe --email pomiar-koszyka@danaco-nexus.pl --plan pro --kredyty 50000
-   ```
+1. Konto testowe `pomiar-koszyka@danaco-nexus.pl` w Nexus Home przedsionka z planem Pro i kredytami
+   z zapasem, żeby pomiar nie stanął na wyczerpanym saldzie. Po zalogowaniu w przedsionku Nexusa
+   klucz urządzenia z modułu Sprzęt (`nxd_…`) — nim skrypt loguje się do API.
 
 2. Pliki wejściowe (katalog roboczy poza repozytorium):
 
@@ -77,12 +73,12 @@ model). Czas: kilka godzin, głównie transkrypcje.
    $PY tools/pomiar/koszyk.py przygotuj --katalog "$TMPDIR/pomiar-koszyka"
    ```
 
-3. Przebiegi przez API przedsionka (bez bramy Caddy, więc bez hasła przedsionka); hasło konta
-   testowego z pytania albo ze zmiennej `NEXUS_POMIAR_HASLO`. Przerwany pomiar wznawia się tym
-   samym poleceniem — przebiegi zakończone `done` są pomijane:
+3. Przebiegi przez API przedsionka (bez bramy Caddy, więc bez hasła przedsionka); klucz urządzenia
+   z pytania albo ze zmiennej `NEXUS_POMIAR_KLUCZ`. Przerwany pomiar wznawia się tym samym
+   poleceniem — przebiegi zakończone `done` są pomijane:
 
    ```bash
-   $PY tools/pomiar/koszyk.py uruchom --email pomiar-koszyka@danaco-nexus.pl \
+   $PY tools/pomiar/koszyk.py uruchom \
      --katalog "$TMPDIR/pomiar-koszyka" --wyniki "$TMPDIR/pomiar-koszyka/wyniki.json"
    ```
 
@@ -102,13 +98,13 @@ model). Czas: kilka godzin, głównie transkrypcje.
    `--do-dokumentu` wpisuje wynik w sekcję niżej zamiast wypisywać go na ekran. Plik wyników
    musi być czytelny dla konta usług (np. skopiowany do katalogu tymczasowego z prawami 644).
 
-5. Po pomiarze: wyniki w tym dokumencie (commit), konto testowe zostaje oznaczone w księdze;
+5. Po pomiarze: wyniki w tym dokumencie (commit), klucz urządzenia cofnięty w module Sprzęt;
    przebiegi i pliki pomiaru można usunąć z konta testowego w aplikacji.
 
 ## Wyniki
 
 Kryterium akceptacji S07: data, model, wersja wydania i tabela (kredyty, koszt silnika, czas)
-dla co najmniej 16 przebiegów, konto testowe rozpoznawalne po wpisie „konto-testowe”.
+dla co najmniej 16 przebiegów konta testowego.
 
 <!-- wyniki-pomiaru:start -->
 Pomiaru jeszcze nie wykonano.

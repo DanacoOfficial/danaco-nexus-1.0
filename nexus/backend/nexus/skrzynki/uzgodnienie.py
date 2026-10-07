@@ -1,8 +1,8 @@
 """Uzgodnienie skrzynek ze stanem subskrypcji i z serwerem poczty — gwarancja cyklu życia.
 
-Webhooków Stripe dla Nexusa jeszcze nie ma, a nawet gdy będą, zdarzenia się gubią; ten bieg
-nie. Raz na dobę (``NEXUS_SKRZYNKI_UZGODNIENIE_CO_GODZIN``) proces roboczy przechodzi przez
-wszystkie skrzynki i dla każdej:
+Plan konta zmienia się w Nexus Home, a Nexus nie dostaje o tym zdarzeń; ten bieg nadrabia zmiany.
+Raz na dobę (``NEXUS_SKRZYNKI_UZGODNIENIE_CO_GODZIN``) proces roboczy przechodzi przez wszystkie
+skrzynki i dla każdej:
 
 - skrzynkę „zakladana” (odpowiedź serwera nie dotarła) dokańcza albo cofa;
 - skrzynkę „usuwana” dokańcza (konto na serwerze, wpis w Poczcie, hasła aplikacji);
@@ -242,7 +242,7 @@ async def uzgodnij(
                 continue
             owner = skrzynka.owner_id
             if owner not in limity_kont:
-                limity_kont[owner] = await limity_uzytkownika(database, str(owner))
+                limity_kont[owner] = await limity_uzytkownika(settings, owner)
             # Plan obejmuje N skrzynek: czynne zostają najstarsze, reszta czeka na wyższy plan.
             uprawniona = uzyte_miejsca[owner] < limity_kont[owner].skrzynki
             uzyte_miejsca[owner] += 1

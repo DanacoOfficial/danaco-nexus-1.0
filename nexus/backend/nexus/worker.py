@@ -22,19 +22,18 @@ from datetime import timedelta
 
 from sqlalchemy import or_, select, text, update
 
-from nexus import incognito, nexus_one_sync
+from nexus import incognito
 from nexus.agent import piaskownica
 from nexus.agent.runner import AgentRunner, usun_zapis_sesji
 from nexus.config import Settings, get_settings
 from nexus.db import Conversation, Database, Run, RunEvent, utcnow
 from nexus.events import QUEUE_CHANNEL, EventBus
+from nexus.home.rozliczenie import ponow_obciazenia
 from nexus.logging_setup import configure_logging
-from nexus.oidc import chmura as oidc_chmura
+from nexus.nexus_one import chmura as oidc_chmura
 from nexus.platnosci import kredyty
-from nexus.platnosci.grupy import konto_rozliczeniowe
 from nexus.platnosci.publikacja import wycofaj_ponad_limit
-from nexus.platnosci.zdarzenia import PONAWIANIE_CO_SEKUND, ponow_zdarzenia
-from nexus.portal import cykl_zycia, kolejka_poczty
+from nexus.portal import kolejka_poczty
 from nexus.portal.zgloszenia import usun_obsluzone
 from nexus.skrzynki.uzgodnienie import PRACA_CO_SEKUND, PracaSkrzynek
 from nexus.tools import registry
@@ -42,6 +41,7 @@ from nexus.usuwanie_konta import (
     sprzataj_przeterminowane,
     usun_osierocone_miniatury,
     usun_wygasle_konta_probne,
+    uzgodnij_konta_z_home,
 )
 
 logger = logging.getLogger("nexus.worker")
@@ -52,11 +52,14 @@ RECOVER_EVERY_SECONDS = 60.0
 # Konta próbne żyją dwa dni; sprzątanie co godzinę wystarcza, żeby „znikają razem
 # z kontem” było prawdą, a nie obciąża bazy.
 SPRZATANIE_GOSCI_CO_SEKUND = 3600.0
-# Kolejka poczty (wiadomości ze zdarzeń Stripe, grupy i dostępu) — osobna pętla, żeby zajęte
+# Kolejka poczty (wycofanie publikacji, zgłoszenia) — osobna pętla, żeby zajęte
 # miejsca na przebiegi agenta nie wstrzymywały wysyłki.
 KOLEJKA_POCZTY_CO_SEKUND = 10.0
 # Publikacje stron ponad limit planu: karencja liczy się w dniach, godzina wystarcza.
 WYCOFANIE_STRON_CO_SEKUND = 3600.0
+PONAWIANIE_OBCIAZEN_CO_SEKUND = 60.0
+# Jeden bieg sprawdza do 200 kont; każde konto co dobę (``usuwanie_konta.SPRAWDZANIE_KONTA_CO``).
+UZGODNIENIE_KONT_CO_SEKUND = 3600.0
 # Rozmowy incognito po bezczynności: przy kroku co godzinę rozmowa z limitem 2 h żyłaby do 3 h.
 SPRZATANIE_INCOGNITO_CO_SEKUND = 300.0
 
@@ -77,20 +80,17 @@ class PetlaProdukcyjna:
 #: Pętle tylko dla produkcji. Dopisuje je zadanie, któremu potrzebna jest praca w tle na
 #: wspólnej bazie; uruchamia je ``petle_produkcyjne`` wyłącznie przy NEXUS_PETLE_PRODUKCYJNE=1.
 PETLE_PRODUKCYJNE: tuple[PetlaProdukcyjna, ...] = (
-    # Zdarzenia webhooka Stripe z błędem albo osierocone (proces przerwany w trakcie).
-    PetlaProdukcyjna("ponawianie zdarzeń Stripe", PONAWIANIE_CO_SEKUND, ponow_zdarzenia),
+    # Obciążenia kredytów, których Nexus Home nie przyjął (przerwa w Home): wykonana praca nie znika.
+    PetlaProdukcyjna("ponawianie obciążeń w Nexus Home", PONAWIANIE_OBCIAZEN_CO_SEKUND, ponow_obciazenia),
     # Publikacje stron ponad limit planu (wygasły albo niższy plan): zapowiedź, po karencji
     # wycofanie. Bez NEXUS_STRONY_LIMITY krok nic nie robi.
     PetlaProdukcyjna("wycofanie stron ponad limit planu", WYCOFANIE_STRON_CO_SEKUND, wycofaj_ponad_limit),
     # Obsłużone zgłoszenia z formularza kontaktowego po okresie przechowywania (CZ-4, D41);
     # bez NEXUS_PORTAL_KONTAKT_PRZECHOWANIE_DNI krok nic nie robi.
     PetlaProdukcyjna("usuwanie obsłużonych zgłoszeń", WYCOFANIE_STRON_CO_SEKUND, usun_obsluzone),
-    # Przypomnienia 24 h i 72 h po rejestracji dla kont bez zadania (wiadomości aktywacyjne).
-    # Bez NEXUS_PORTAL_POCZTA_AKTYWACYJNA=1 krok nic nie robi.
+    # Konta usunięte w Nexus Home: dane w Nexusie znikają (RODO — przechowywanie do usunięcia konta).
     PetlaProdukcyjna(
-        "przypomnienia o pierwszym zadaniu",
-        cykl_zycia.CO_SEKUND,
-        cykl_zycia.przypomnienia_o_pierwszym_zadaniu,
+        "usuwanie danych kont usuniętych w Home", UZGODNIENIE_KONT_CO_SEKUND, uzgodnij_konta_z_home
     ),
 )
 
@@ -99,10 +99,11 @@ def petle_produkcyjne(settings: Settings) -> tuple[PetlaProdukcyjna, ...]:
     """Pętle tylko dla produkcji, które ten proces roboczy ma uruchomić — poza produkcją żadna.
 
     Przedsionek dzieli z produkcją bazę (i Valkey), więc pętla zmieniająca stan — ponawianie
-    zdarzeń Stripe, wycofywanie publikacji — szłaby z dwóch procesów naraz, na dwóch wersjach
+    obciążeń w Home, wycofywanie publikacji — szłaby z dwóch procesów naraz, na dwóch wersjach
     kodu. Przełącznik jest domyślnie wyłączony: brak wpisu w konfiguracji to brak pętli.
     """
     return PETLE_PRODUKCYJNE if settings.petle_produkcyjne else ()
+
 
 _CLAIM_TEMPLATE = """
 UPDATE runs SET status = 'running', worker_id = :worker, started_at = COALESCE(started_at, {now}),
@@ -197,8 +198,7 @@ async def zwolnij_sesje_bez_kredytow(settings: Settings, database: Database) -> 
             )
         wynik = "kredyty_doladowane"
         if rozmowa is not None and kontynuowana is None:
-            konto = await konto_rozliczeniowe(database, rozmowa.owner_id)
-            if (await kredyty.stan(database, konto)).saldo < kredyty.PROG_ZLECENIA:
+            if (await kredyty.stan(settings, rozmowa.owner_id)).saldo < kredyty.PROG_ZLECENIA:
                 if rozmowa.claude_session_id:
                     usun_zapis_sesji(settings.claude_profile_dir, rozmowa.claude_session_id)
                 wynik = "kredyty_sesja_usunieta"
@@ -241,9 +241,7 @@ class Worker:
         await self._database.create_schema()
         # Sprawdzenie bwrap i lista sekretów łańcucha w tle, zanim ruszą przebiegi (też wznowione).
         asyncio.get_running_loop().run_in_executor(None, piaskownica.przygotuj)
-        recovered = await recover_stale_runs(
-            self._database, self._worker_id, self._settings.run_resume_max
-        )
+        recovered = await recover_stale_runs(self._database, self._worker_id, self._settings.run_resume_max)
         if recovered:
             logger.warning(
                 "Zadania przerwane awarią procesu roboczego: %d (wznowione albo zamknięte).", recovered
@@ -295,9 +293,8 @@ class Worker:
                         logger.exception("Błąd odzyskiwania przerwanych zadań")
                 # Sprzątanie idzie obok kolejki: pierwsze po wdrożeniu obejmuje dziesiątki kont
                 # i każde pyta chmurę, a zadania agenta nie mogą w tym czasie stać.
-                if (
-                    time.monotonic() - ostatnie_sprzatanie >= SPRZATANIE_GOSCI_CO_SEKUND
-                    and (sprzatanie is None or sprzatanie.done())
+                if time.monotonic() - ostatnie_sprzatanie >= SPRZATANIE_GOSCI_CO_SEKUND and (
+                    sprzatanie is None or sprzatanie.done()
                 ):
                     ostatnie_sprzatanie = time.monotonic()
                     sprzatanie = asyncio.create_task(self._sprzataj_konta_probne())
@@ -359,12 +356,6 @@ class Worker:
                 logger.info("Usunięto miniatury plików, których już nie ma: %d", miniatury)
         except Exception:  # noqa: BLE001 - sprzątanie nie może zatrzymać procesu roboczego
             logger.exception("Błąd sprzątania miniatur usuniętych plików")
-        try:
-            ponowione = await nexus_one_sync.ponow_oczekujace(self._settings, self._database)
-            if ponowione["wykonane"]:
-                logger.info("Usuwanie danych synchronizacji Nexus One: %s", ponowione)
-        except Exception:  # noqa: BLE001 - sprzątanie nie może zatrzymać procesu roboczego
-            logger.exception("Błąd ponawiania usunięć danych synchronizacji Nexus One")
         try:
             hasla = await oidc_chmura.cofnij_oznaczone(self._settings, self._database)
             if any(hasla.values()):

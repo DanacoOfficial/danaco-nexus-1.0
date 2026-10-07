@@ -24,8 +24,8 @@ from fastapi import FastAPI, HTTPException, Request, status
 
 from nexus.api.auth import require_session
 from nexus.file_service import FileService
+from nexus.home.rozliczenie import konto_rozliczeniowe
 from nexus.platnosci import kredyty
-from nexus.platnosci.grupy import konto_rozliczeniowe
 from nexus.tools.base import FileRef, ToolCancelled, ToolContext, ToolError
 
 logger = logging.getLogger(__name__)
@@ -190,9 +190,9 @@ async def start_tool_job(
     rejestr = job_registry(app)
     wlasciciel = (await require_session(request)).owner_id
     # Członek grupy pracuje na puli założyciela, tak jak przy zleceniach w rozmowie.
-    konto = await konto_rozliczeniowe(database, wlasciciel)
+    konto = await konto_rozliczeniowe(app.state.settings, wlasciciel)
     koszt = kredyty.koszt_przebiegu(None, [tool_name])
-    files = FileService(database, app.state.storage, wlasciciel)
+    files = FileService(database, app.state.storage, wlasciciel, app.state.settings)
     resolved: dict[uuid.UUID, FileRef] = {}
     for file_id in file_ids:
         try:
@@ -231,7 +231,9 @@ async def start_tool_job(
         wywolanie = kredyty.WywolanieNarzedzia(tool_name, czas_ms)
         naliczone = max(koszt, kredyty.koszt_przebiegu(None, [wywolanie]))
         try:
-            await kredyty.obciaz(database, konto, naliczone, uuid.UUID(job.id), opis="Zadanie modułu")
+            await kredyty.obciaz(
+                app.state.settings, database, wlasciciel, naliczone, uuid.UUID(job.id), opis="Zadanie modułu"
+            )
         except Exception:  # noqa: BLE001 - brak naliczenia nie może odebrać użytkownikowi wyniku
             logger.exception("Nie udało się naliczyć kredytów za zadanie %s (%s)", job.id, tool_name)
         return {"summary": result.summary, "files": stored, "data": result.data}
@@ -239,12 +241,12 @@ async def start_tool_job(
     # Saldo liczone razem z kosztem trwających zadań konta: obciążenie przychodzi po wykonaniu.
     async with rejestr.zamek_konta(konto):
         try:
-            await kredyty.sprawdz_przed_zleceniem(database, konto)
+            await kredyty.sprawdz_przed_zleceniem(app.state.settings, wlasciciel)
         except kredyty.BrakKredytow as brak:
             raise HTTPException(
                 status.HTTP_402_PAYMENT_REQUIRED, str(brak), headers=kredyty.NAGLOWEK_BRAKU_SRODKOW
             ) from brak
-        saldo = (await kredyty.stan(database, konto)).saldo
+        saldo = (await kredyty.stan(app.state.settings, wlasciciel)).saldo
         if saldo < koszt + rejestr.koszt_w_toku(konto):
             raise HTTPException(
                 status.HTTP_402_PAYMENT_REQUIRED,

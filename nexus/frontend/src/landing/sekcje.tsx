@@ -63,7 +63,7 @@ export function nazwyNarzedzi(opis: string): string {
   });
   return [...new Set(nazwy)].join(" · ");
 }
-import { adresZakupu } from "../rejestracja";
+import { ADRES_ZALOZENIA_KONTA } from "../kontoHome";
 import { pytaniaZCenami, useCennikPubliczny } from "./ceny";
 import { useTlo, useWejscieDoAplikacji } from "./uzyj";
 import { kaskada, TloNaZywo, useOgraniczonyRuch, useOdtwarzajWWidoku, useWidocznosc, WarstwaZiarna } from "../ruch";
@@ -619,9 +619,9 @@ export function SekcjaCennik() {
   const zywe = (kod: string) => zServera?.plany.find((pozycja) => pozycja.kod === kod);
   const sprzedaz = Boolean(zServera?.sprzedaz_aktywna);
   const adresPlanu = (plan: { kod: string; nazwa: string; dostepny: boolean }) =>
-    // Gość trafia z wezwania wprost do rejestracji z powrotem do tego planu, zalogowany – do Płatności.
+    // Plan wybiera się w panelu konta Nexus Home: gość zakłada tam konto, zalogowanego Home przenosi do panelu.
     sprzedaz && zywe(plan.kod)?.do_kupienia.miesiac
-      ? adresZakupu(plan.kod, "strona-produktu")
+      ? ADRES_ZALOZENIA_KONTA
       : plan.dostepny
         ? "#instalacja"
         : `mailto:support@danaco-nexus.pl?subject=Powiadom%20mnie%20o%20planie%20${plan.nazwa}`;

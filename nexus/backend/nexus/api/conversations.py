@@ -17,12 +17,10 @@ from nexus.agent.przestrzenie import WorkspaceError, projekt_konta
 from nexus.agent.runner import dane_odmowy
 from nexus.api.auth import oidc_zakres, require_session, wlasciciel
 from nexus.db import Conversation, Database, Message, Run, RunEvent, StoredFile, ToolCall, utcnow
-from nexus.oidc.usluga import brak_kredytow, wymagaj_uslugi
+from nexus.home.rozliczenie import konta_wspolnego_limitu
+from nexus.home.usluga import brak_kredytow, wymagaj_uslugi
 from nexus.platnosci import kredyty
-from nexus.platnosci.grupy import konta_wspolnego_limitu_zadan, konto_rozliczeniowe
-from nexus.platnosci.konfiguracja import ustawienia_platnosci
-from nexus.platnosci.plany import wyzszy_plan_w_sprzedazy
-from nexus.platnosci.uprawnienia import Limity, limity_uzytkownika
+from nexus.platnosci.uprawnienia import Limity, jest_plan_z_wiekszym_limitem_zadan, limity_uzytkownika
 from nexus.storage import FileStorage
 
 router = APIRouter(
@@ -498,9 +496,8 @@ async def send_message(
     # Brak kredytów zatrzymuje zlecenie, zanim ruszy praca. Dowiedzenie się o pustym
     # saldzie w połowie zadania byłoby gorsze niż odmowa na wejściu.
     try:
-        # Członek grupy pracuje na puli założyciela — to jego konto kupiło dostęp dla
-        # wszystkich. Poza grupą konto rozliczeniowe to po prostu konto użytkownika.
-        await kredyty.sprawdz_przed_zleceniem(database, await konto_rozliczeniowe(database, owner))
+        # Członek grupy pracuje na puli założyciela — Home sprawdza saldo konta rozliczeniowego.
+        await kredyty.sprawdz_przed_zleceniem(request.app.state.settings, owner)
     except kredyty.BrakKredytow as blad:
         if getattr(request.state, "token_oidc", None) is not None:
             raise brak_kredytow(request, str(blad)) from blad
@@ -558,7 +555,7 @@ async def send_message(
                 + " Ta sesja działa w trybie przeglądu – do równoległej pracy służy osobne drzewo robocze.",
             )
     # W opłaconej grupie limit „zadania naraz” dotyczy całej grupy, nie każdego członka z osobna.
-    konta_limitu = await konta_wspolnego_limitu_zadan(database, owner)
+    konta_limitu = await konta_wspolnego_limitu(request.app.state.settings, database, owner)
     async with database.session() as session:
         # Zadania równoległe to obietnica z cennika, więc musi być egzekwowana: inaczej
         # plan wyższy sprzedaje coś, czego nie dostarcza, a jeden użytkownik potrafi
@@ -572,7 +569,7 @@ async def send_message(
             )
             or 0
         )
-    limity = await limity_uzytkownika(database, str(owner))
+    limity = await limity_uzytkownika(request.app.state.settings, owner)
     if trwajace >= max(1, limity.zadania_rownolegle):
         raise HTTPException(
             status.HTTP_409_CONFLICT,
@@ -580,7 +577,7 @@ async def send_message(
                 trwajace,
                 limity,
                 len(konta_limitu) > 1,
-                wyzszy_plan_w_sprzedazy(limity.zadania_rownolegle, ustawienia_platnosci()),
+                jest_plan_z_wiekszym_limitem_zadan(limity),
             ),
         )
     run = Run(conversation_id=conversation_id)

@@ -1,8 +1,9 @@
-"""Kredyty konta: naliczanie za pracę, przydział z planu, zatrzymanie pustego konta.
+"""Kredyty konta: cennik pracy w Nexusie i rozliczenie w księdze Nexus Home.
 
-Kredyt jest w tej fazie zaworem na wspólny limit silnika: jeden tester nie może wyczerpać
-zasobu całej grupy. Dlatego liczy się i to, że przebieg zawsze coś kosztuje, i to, że saldo
-nie schodzi poniżej zera, i to, że puste konto nie przyjmuje kolejnego zlecenia.
+Nexus liczy koszt pracy i zgłasza obciążenie do Home (``/api/dostep/konta/{id}/kredyty/…``);
+saldo, przydziały i historię prowadzi Home. Testy idą na atrapie Home (``home_atrapa``): przebieg
+zawsze coś kosztuje, puste konto nie przyjmuje zlecenia, obciążenie jest idempotentne i nie ginie,
+gdy Home chwilowo nie odpowiada.
 """
 
 from __future__ import annotations
@@ -13,10 +14,14 @@ from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
-from test_api import HEADERS, PASSWORD, client, set_password, settings  # noqa: F401
+from home_atrapa import AtrapaHome
+from sesja_pomoc import zaloguj
+from test_api import HEADERS, client, przygotuj_baze, settings  # noqa: F401
 
 from nexus.config import Settings
-from nexus.db import Base, Database
+from nexus.db import ADMIN_OWNER, Base, Database
+from nexus.home import rozliczenie
+from nexus.models.konta_home import ObciazenieHome
 from nexus.platnosci import kredyty
 
 
@@ -30,6 +35,11 @@ def baza(tmp_path: Path) -> Database:
 
     asyncio.run(utworz())
     return database
+
+
+@pytest.fixture
+def ustawienia(tmp_path: Path) -> Settings:
+    return Settings(data_dir=tmp_path / "dane")
 
 
 def test_koszt_przebiegu_zawsze_niezerowy() -> None:
@@ -48,145 +58,6 @@ def test_koszt_rosnie_z_zuzyciem_i_wyzej_wycenia_wyjscie() -> None:
     assert kredyty.koszt_przebiegu({"cache_read_input_tokens": 10_000}) == 10
 
 
-def test_przydzial_zuzycie_i_ksiega(baza: Database) -> None:
-    konto = uuid.uuid4()
-
-    async def przebieg() -> None:
-        assert (await kredyty.stan(baza, konto)).saldo == 0
-        await kredyty.przydziel(baza, konto, 100, "zakup", "Pakiet testowy")
-        assert (await kredyty.stan(baza, konto)).saldo == 100
-
-        await kredyty.obciaz(baza, konto, 30, uuid.uuid4(), {"output_tokens": 6000})
-        biezacy = await kredyty.stan(baza, konto)
-        assert (biezacy.saldo, biezacy.przydzielone, biezacy.zuzyte) == (70, 100, 30)
-
-        wpisy = await kredyty.historia(baza, konto)
-        assert [wpis["powod"] for wpis in wpisy] == ["przebieg", "zakup"]
-        assert wpisy[0]["zmiana"] == -30 and wpisy[0]["saldo_po"] == 70
-        assert wpisy[1]["zmiana"] == 100
-
-    asyncio.run(przebieg())
-
-
-def test_saldo_nie_schodzi_ponizej_zera(baza: Database) -> None:
-    """Przebieg droższy niż saldo zabiera resztę, ale nie tworzy długu na koncie."""
-    konto = uuid.uuid4()
-
-    async def przebieg() -> None:
-        await kredyty.przydziel(baza, konto, 10, "zakup")
-        await kredyty.obciaz(baza, konto, 500, uuid.uuid4(), {"output_tokens": 100_000})
-        assert (await kredyty.stan(baza, konto)).saldo == 0
-        assert (await kredyty.historia(baza, konto))[0]["zmiana"] == -10
-
-    asyncio.run(przebieg())
-
-
-def test_nowe_konto_dostaje_przydzial_startowy(baza: Database) -> None:
-    """Świeże konto ma móc od razu pracować — inaczej po rejestracji nic się nie dzieje.
-
-    Start to zakres okresu próbnego, a nie pełny przydział planu: pełny przychodzi dopiero
-    z opłaconą fakturą, a cennik obiecuje na początek właśnie zakres próbny.
-    """
-    konto = uuid.uuid4()
-
-    async def przebieg() -> None:
-        from nexus.platnosci.plany import PLAN_DOMYSLNY, pozycja_katalogu
-
-        await kredyty.sprawdz_przed_zleceniem(baza, konto)
-        pozycja = pozycja_katalogu(PLAN_DOMYSLNY)
-        assert pozycja is not None and 0 < pozycja.probny_kredyty < pozycja.kredyty_okresowo
-        assert (await kredyty.stan(baza, konto)).saldo == pozycja.probny_kredyty
-        assert (await kredyty.historia(baza, konto))[0]["powod"] == "start"
-        # Przydział startowy jest jednorazowy.
-        await kredyty.pierwszy_przydzial(baza, konto)
-        assert (await kredyty.stan(baza, konto)).saldo == pozycja.probny_kredyty
-
-    asyncio.run(przebieg())
-
-
-def test_zakres_probny_tylko_dla_planu_z_okresem_probnym(baza: Database) -> None:
-    """Plan bez okresu próbnego nie ma węższego zakresu — dostaje pełny przydział."""
-    osobiste, pro = uuid.uuid4(), uuid.uuid4()
-
-    async def przebieg() -> None:
-        from nexus.platnosci.plany import pozycja_katalogu
-
-        assert await kredyty.przydziel_z_planu(baza, osobiste, "osobisty", "okres-probny", probny=True) == (
-            pozycja_katalogu("osobisty").probny_kredyty
-        )
-        assert await kredyty.przydziel_z_planu(baza, pro, "pro", "okres-probny", probny=True) == (
-            pozycja_katalogu("pro").kredyty_okresowo
-        )
-
-    asyncio.run(przebieg())
-
-
-def test_zakup_ani_wpis_zerowy_nie_odbieraja_zakresu_probnego(baza: Database) -> None:
-    """Zakres próbny blokuje wyłącznie wcześniejszy przydział, a nie zakup czy wpis zerowy.
-
-    Konto, które najpierw dokupiło dostęp kwotą, a potem zaczęło okres próbny, nie dostało
-    nigdy przydziału startowego — faktura otwierająca okres próbny ma mu go dać.
-    """
-    po_zakupie, po_pustym_przebiegu = uuid.uuid4(), uuid.uuid4()
-
-    async def przebieg() -> None:
-        from nexus.platnosci.plany import pozycja_katalogu
-
-        probny = pozycja_katalogu("osobisty").probny_kredyty
-        await kredyty.przydziel(baza, po_zakupie, 630, "zakup", "Przedłużenie dostępu")
-        saldo = await kredyty.pierwszy_przydzial(baza, po_zakupie, "osobisty", "okres-probny")
-        assert saldo == 630 + probny
-        powody = [wpis["powod"] for wpis in await kredyty.historia(baza, po_zakupie)]
-        assert powody == ["okres-probny", "zakup"]
-
-        # Obciążenie przy saldzie zero zapisuje wpis ze zmianą 0 — to nie był przydział.
-        await kredyty.obciaz(baza, po_pustym_przebiegu, 5, uuid.uuid4())
-        saldo = await kredyty.pierwszy_przydzial(baza, po_pustym_przebiegu, "osobisty", "okres-probny")
-        assert saldo == probny
-
-    asyncio.run(przebieg())
-
-
-def test_wlasciciel_instalacji_dostaje_na_start_pelny_plan(baza: Database) -> None:
-    """Właściciel instalacji nie ma okresu próbnego ani faktury, która dałaby mu pełny przydział.
-
-    Z zakresem próbnym świeża instalacja stawała po kilkudziesięciu zleceniach, a konta
-    administratora nie da się doładować poleceniem CLI.
-    """
-    from nexus.db import ADMIN_OWNER
-    from nexus.platnosci.plany import PLAN_DOMYSLNY, pozycja_katalogu
-
-    async def przebieg() -> None:
-        await kredyty.sprawdz_przed_zleceniem(baza, ADMIN_OWNER)
-        pelny = pozycja_katalogu(PLAN_DOMYSLNY).kredyty_okresowo
-        assert (await kredyty.stan(baza, ADMIN_OWNER)).saldo == pelny
-        assert [wpis["powod"] for wpis in await kredyty.historia(baza, ADMIN_OWNER)] == ["start"]
-
-    asyncio.run(przebieg())
-
-
-def test_zuzyte_konto_nie_przyjmuje_zlecenia(baza: Database) -> None:
-    """Przydział startowy jest jednorazowy: po wyczerpaniu konto dostaje odmowę."""
-    konto = uuid.uuid4()
-
-    async def przebieg() -> None:
-        await kredyty.przydziel(baza, konto, 5, "start")
-        await kredyty.obciaz(baza, konto, 5, uuid.uuid4())
-        assert (await kredyty.stan(baza, konto)).saldo == 0
-
-        with pytest.raises(kredyty.BrakKredytow) as blad:
-            await kredyty.sprawdz_przed_zleceniem(baza, konto)
-        assert blad.value.status == 402
-        # Komunikat mówi o dostępie, nie o kredytach: jednostka rozliczeniowa jest nasza,
-        # a użytkownik nigdy nie widzi jej liczby, więc nie ma jej po czym rozpoznać.
-        tresc = str(blad.value).lower()
-        assert "kredyt" not in tresc
-        assert "wyczerpały" in tresc
-        assert "dokup dostęp" in tresc and "wyższy plan" in tresc
-
-    asyncio.run(przebieg())
-
-
 def test_saldo_mniejsze_od_kosztu_nie_jest_wyczerpaniem() -> None:
     """Konto z kilkoma kredytami i droższym zadaniem słyszy „nie wystarczą”, nie „wyczerpały się”."""
     za_malo = str(kredyty.BrakKredytow(3, 6))
@@ -196,34 +67,6 @@ def test_saldo_mniejsze_od_kosztu_nie_jest_wyczerpaniem() -> None:
     # Saldo poniżej progu zlecenia to wyczerpanie, nawet gdy znany jest koszt zadania.
     assert str(kredyty.BrakKredytow(0, 6)) == kredyty.KOMUNIKAT_WYCZERPANY
     assert str(kredyty.BrakKredytow(0)) == kredyty.KOMUNIKAT_WYCZERPANY
-
-
-def test_przydzial_z_planu_uzywa_katalogu(baza: Database) -> None:
-    konto = uuid.uuid4()
-
-    async def przebieg() -> None:
-        from nexus.platnosci.plany import pozycja_katalogu
-
-        saldo = await kredyty.przydziel_z_planu(baza, konto, "pro", "odnowienie")
-        assert saldo == pozycja_katalogu("pro").kredyty_okresowo
-        # Nieznany plan nie może zostawić konta bez kredytów — wpada plan domyślny.
-        await kredyty.przydziel_z_planu(baza, konto, "nie-ma-takiego")
-        assert (await kredyty.stan(baza, konto)).saldo > saldo
-
-    asyncio.run(przebieg())
-
-
-def test_konta_nie_dzielą_salda(baza: Database) -> None:
-    pierwsze, drugie = uuid.uuid4(), uuid.uuid4()
-
-    async def przebieg() -> None:
-        await kredyty.przydziel(baza, pierwsze, 100, "zakup")
-        assert (await kredyty.stan(baza, drugie)).saldo == 0
-        await kredyty.obciaz(baza, pierwsze, 40, uuid.uuid4())
-        assert (await kredyty.stan(baza, drugie)).saldo == 0
-        assert (await kredyty.stan(baza, pierwsze)).saldo == 60
-
-    asyncio.run(przebieg())
 
 
 def test_komunikaty_bledow_nie_zdradzaja_kont_silnika() -> None:
@@ -277,94 +120,6 @@ def test_cennik_kredytow_da_sie_zmienic_srodowiskiem(monkeypatch: pytest.MonkeyP
     assert kredyty.koszt_przebiegu({"output_tokens": 1000}) == kredyty.DOMYSLNIE_1K_WYJSCIE
 
 
-# --- zakres planów ---------------------------------------------------------------------
-
-
-def test_okres_probny_jest_wezszym_zakresem_planu_nie_osobnym_planem() -> None:
-    """7 dni próbnych to ten sam plan z mniejszą przestrzenią i bez funkcji zaufanych."""
-    from nexus.platnosci.plany import pozycja_katalogu
-    from nexus.platnosci.uprawnienia import limity_planu
-
-    probne = limity_planu("osobisty", "probna")
-    oplacone = limity_planu("osobisty", "aktywna")
-    pozycja = pozycja_katalogu("osobisty")
-    assert pozycja is not None and pozycja.okres_probny_dni == 7
-
-    # Ten sam plan, nie inny.
-    assert probne.plan == oplacone.plan == "osobisty"
-    assert probne.probny is True and oplacone.probny is False
-    # Węższy zakres: mniej miejsca, bez poczty, bez automatyzacji.
-    assert probne.przestrzen_mb < oplacone.przestrzen_mb
-    assert probne.skrzynki == 0 and oplacone.skrzynki >= 1
-    assert probne.automatyzacje == 0
-    # Synchronizacja i wersje plików zaczynają się dopiero w planie Pro — to one są
-    # powodem przejścia wyżej, więc Osobisty ich nie ma ani w okresie próbnym, ani po
-    # opłaceniu.
-    assert probne.synchronizacja is False and oplacone.synchronizacja is False
-    assert limity_planu("pro", "aktywna").synchronizacja is True
-
-
-def test_przestrzen_rosnie_wraz_z_planem() -> None:
-    """Przestrzeń jest wspólna dla plików i poczty; Grupa (od 28.09.2026) ma 2 GB jak Pro."""
-    from nexus.platnosci.uprawnienia import limity_planu, opis_przestrzeni
-
-    osobisty = limity_planu("osobisty", "aktywna")
-    pro = limity_planu("pro", "aktywna")
-    zespol = limity_planu("zespol", "aktywna")
-    assert osobisty.przestrzen_mb < pro.przestrzen_mb == zespol.przestrzen_mb == 2_048
-    assert (osobisty.skrzynki, pro.skrzynki) == (1, 10)
-    assert osobisty.wersjonowanie is False and pro.wersjonowanie is True
-    assert opis_przestrzeni(100) == "100 MB"
-    assert opis_przestrzeni(1024) == "1 GB"
-    assert opis_przestrzeni(10240) == "10 GB"
-
-
-def test_poczta_dopiero_od_planu_platnego() -> None:
-    """Skrzynka wymaga opłaconego planu — darmowa skrzynka samoobsługowa ściąga spamerów."""
-    from nexus.platnosci.uprawnienia import limity_planu
-
-    assert limity_planu("osobisty", "probna").skrzynki == 0
-    assert limity_planu("osobisty", "brak").skrzynki == 0
-    for kod in ("osobisty", "pro", "zespol"):
-        assert limity_planu(kod, "aktywna").skrzynki >= 1
-
-
-# --- Dostęp bez liczb i doładowanie kwotą ------------------------------------------
-
-
-def test_doladowanie_tylko_kwotami_z_cennika_po_30_kredytow_za_zlotowke() -> None:
-    """Cennik z 28.09.2026: 20, 50, 100, 150 albo 200 zł; 1 zł = 30 kredytów, bez progów."""
-    from nexus.platnosci import kredyty as ksiega
-
-    assert ksiega.KWOTY_DOLADOWANIA_GR == (2_000, 5_000, 10_000, 15_000, 20_000)
-    assert [ksiega.kredyty_za_kwote(gr) for gr in ksiega.KWOTY_DOLADOWANIA_GR] == [
-        600,
-        1_500,
-        3_000,
-        4_500,
-        6_000,
-    ]
-    assert ksiega.KWOTY_SZYBKIE_GR == ksiega.KWOTY_DOLADOWANIA_GR
-
-
-def test_kwota_spoza_cennika_nie_daje_dostepu() -> None:
-    from nexus.platnosci import kredyty as ksiega
-
-    for kwota in (0, 1_000, 1_999, 2_500, 20_001, 50_000):
-        assert ksiega.kredyty_za_kwote(kwota) == 0, kwota
-
-
-@pytest.mark.asyncio
-async def test_kasa_odrzuca_kwote_spoza_cennika() -> None:
-    """Kwota spoza cennika kończy się czytelnym błędem danych (400), zanim cokolwiek pójdzie do Stripe."""
-    from nexus.platnosci.klient import BladStripe
-    from nexus.platnosci.uslugi import rozpocznij_doladowanie
-
-    with pytest.raises(BladStripe) as blad:
-        await rozpocznij_doladowanie(None, None, None, None, "konto", 2_500)  # type: ignore[arg-type]
-    assert blad.value.status == 400 and "20, 50, 100, 150, 200 zł" in str(blad.value)
-
-
 def test_udzial_zuzycia_bez_przydzialu_to_zero() -> None:
     """Konto bez przydziału nie może pokazywać pełnego zużycia — nie ma czego dzielić."""
     from nexus.platnosci.kredyty import StanKredytow, udzial_zuzycia
@@ -375,59 +130,261 @@ def test_udzial_zuzycia_bez_przydzialu_to_zero() -> None:
     assert udzial_zuzycia(StanKredytow(saldo=0, przydzielone=100, zuzyte=250)) == 1.0
 
 
-def test_api_kredytow_nie_wystawia_zadnych_liczb(
+# --- rozliczenie w Nexus Home --------------------------------------------------------------
+
+
+def test_obciazenie_zmniejsza_saldo_w_home_i_jest_idempotentne(
+    baza: Database, ustawienia: Settings, home: AtrapaHome
+) -> None:
+    konto = home.konto(saldo=100, przydzielone=100)
+    przebieg = uuid.uuid4()
+
+    async def przebieg_pracy() -> None:
+        assert (await kredyty.stan(ustawienia, konto.sub)) == kredyty.StanKredytow(100, 100, 0)
+        assert await kredyty.obciaz(ustawienia, baza, konto.sub, 30, przebieg, {"output_tokens": 6000}) == 70
+        # Ten sam przebieg zgłoszony drugi raz (np. po wznowieniu procesu) nie idzie do Home ponownie.
+        assert await kredyty.obciaz(ustawienia, baza, konto.sub, 30, przebieg) is None
+        assert (await kredyty.stan(ustawienia, konto.sub)).saldo == 70
+
+    asyncio.run(przebieg_pracy())
+    [obciazenie] = home.obciazenia
+    assert (obciazenie["klucz"], obciazenie["kredyty"], obciazenie["przebieg"]) == (
+        f"przebieg:{przebieg}:0:0",
+        30,
+        str(przebieg),
+    )
+    assert obciazenie["szczegoly"] == {"uzycie": {"output_tokens": 6000}}
+    assert obciazenie["opis"] == "Praca agenta"
+
+
+def test_saldo_nie_schodzi_ponizej_zera(baza: Database, ustawienia: Settings, home: AtrapaHome) -> None:
+    """Przebieg droższy niż saldo zabiera resztę (decyduje Home), ale nie tworzy długu."""
+    konto = home.konto(saldo=10, przydzielone=10)
+    assert asyncio.run(kredyty.obciaz(ustawienia, baza, konto.sub, 500, uuid.uuid4())) == 0
+    assert home.obciazenia[0]["zaksiegowane"] == 10
+
+
+def test_wznowiony_przebieg_ma_wlasny_klucz_i_pamieta_rozliczone_narzedzia(
+    baza: Database, ustawienia: Settings, home: AtrapaHome
+) -> None:
+    konto = home.konto()
+    przebieg = uuid.uuid4()
+
+    async def przebieg_pracy() -> int:
+        assert await kredyty.rozliczone_narzedzia(baza, przebieg) == 0
+        await kredyty.obciaz(ustawienia, baza, konto.sub, 5, przebieg, narzedzia_do=3)
+        await kredyty.obciaz(ustawienia, baza, konto.sub, 7, przebieg, narzedzia_do=9, wznowienie=1)
+        # Część po kolejnym wznowieniu bez nowych narzędzi: to samo narzedzia_do, inny klucz.
+        await kredyty.obciaz(ustawienia, baza, konto.sub, 4, przebieg, narzedzia_do=9, wznowienie=2)
+        return await kredyty.rozliczone_narzedzia(baza, przebieg)
+
+    assert asyncio.run(przebieg_pracy()) == 9
+    assert [o["klucz"] for o in home.obciazenia] == [
+        f"przebieg:{przebieg}:0:3",
+        f"przebieg:{przebieg}:1:9",
+        f"przebieg:{przebieg}:2:9",
+    ]
+    assert home.obciazenia[1]["szczegoly"][kredyty.KLUCZ_NARZEDZIA_DO] == 9
+
+
+def test_obciazenie_czeka_gdy_home_nie_odpowiada_i_wraca_przy_ponowieniu(
+    baza: Database, ustawienia: Settings, home: AtrapaHome
+) -> None:
+    """Wykonana praca nie znika z rozliczenia: wpis czeka w ``obciazenia_home`` i idzie przy ponowieniu."""
+    konto = home.konto(saldo=100, przydzielone=100)
+    home.awaria = True
+
+    async def odczyt() -> ObciazenieHome:
+        async with baza.session() as session:
+            wpisy = list((await session.scalars(ObciazenieHome.__table__.select())).all())
+            [klucz] = [wpis for wpis in wpisy]
+            wpis = await session.get(ObciazenieHome, klucz)
+            assert wpis is not None
+            return wpis
+
+    async def przebieg_pracy() -> None:
+        assert await kredyty.obciaz(ustawienia, baza, konto.sub, 30, uuid.uuid4()) is None
+        wpis = await odczyt()
+        assert (wpis.proby, wpis.zaksiegowane_at) == (1, None)
+        assert "503" in wpis.ostatni_blad
+        # Termin ponowienia jeszcze nie minął — nic nie idzie do Home.
+        home.awaria = False
+        assert await rozliczenie.ponow_obciazenia(ustawienia, baza) == 0
+        async with baza.session() as session:
+            biezacy = await session.get(ObciazenieHome, wpis.klucz)
+            assert biezacy is not None
+            biezacy.nastepna_at = biezacy.utworzone_at
+        assert await rozliczenie.ponow_obciazenia(ustawienia, baza) == 1
+        assert (await odczyt()).zaksiegowane_at is not None
+        assert await rozliczenie.ponow_obciazenia(ustawienia, baza) == 0
+
+    asyncio.run(przebieg_pracy())
+    assert konto.saldo == 70 and len(home.obciazenia) == 1
+
+
+def test_konto_usuniete_w_home_nie_blokuje_kolejki(
+    baza: Database, ustawienia: Settings, home: AtrapaHome
+) -> None:
+    konto = home.konto(istnieje=False)
+
+    async def przebieg_pracy() -> ObciazenieHome | None:
+        assert await kredyty.obciaz(ustawienia, baza, konto.sub, 30, uuid.uuid4()) is None
+        async with baza.session() as session:
+            return (await session.scalars(ObciazenieHome.__table__.select())).first()
+
+    asyncio.run(przebieg_pracy())
+    assert home.obciazenia == []
+
+
+def test_zuzyte_konto_nie_przyjmuje_zlecenia(ustawienia: Settings, home: AtrapaHome) -> None:
+    """Po wyczerpaniu przydziału konto dostaje odmowę 402 z komunikatem bez kredytów."""
+    konto = home.konto(saldo=0, przydzielone=5, zuzyte=5)
+    with pytest.raises(kredyty.BrakKredytow) as blad:
+        asyncio.run(kredyty.sprawdz_przed_zleceniem(ustawienia, konto.sub))
+    assert blad.value.status == 402 and blad.value.saldo == 0
+    # Komunikat mówi o dostępie, nie o kredytach: jednostka rozliczeniowa jest nasza,
+    # a użytkownik nigdy nie widzi jej liczby, więc nie ma jej po czym rozpoznać.
+    tresc = str(blad.value).lower()
+    assert "kredyt" not in tresc
+    assert "wyczerpały" in tresc
+    assert "dokup dostęp" in tresc and "wyższy plan" in tresc
+    home.konto(konto.sub, saldo=1)
+    rozliczenie.wyczysc_pamiec()
+    asyncio.run(kredyty.sprawdz_przed_zleceniem(ustawienia, konto.sub))
+
+
+def test_wlasciciel_instalacji_bez_konta_home_pracuje_bez_limitu(
+    baza: Database, ustawienia: Settings, home: AtrapaHome
+) -> None:
+    """Bez ``NEXUS_ADMIN_SUB`` przestrzeń administratora nie ma kogo rozliczać — pracuje bez limitu."""
+
+    async def przebieg_pracy() -> None:
+        assert (await kredyty.stan(ustawienia, ADMIN_OWNER)).saldo == rozliczenie.BEZ_LIMITU
+        await kredyty.sprawdz_przed_zleceniem(ustawienia, ADMIN_OWNER)
+        assert await kredyty.obciaz(ustawienia, baza, ADMIN_OWNER, 30, uuid.uuid4()) is None
+
+    asyncio.run(przebieg_pracy())
+    assert home.obciazenia == [] and home.wywolania == []
+
+
+def test_wlasciciel_instalacji_z_kontem_home_rozlicza_je(
+    baza: Database, ustawienia: Settings, home: AtrapaHome
+) -> None:
+    """``NEXUS_ADMIN_SUB``: przestrzeń administratora to konto Home właściciela i z niego schodzi praca."""
+    wlasciciel = home.konto(saldo=50, przydzielone=50)
+    ustawienia = ustawienia.model_copy(update={"admin_sub": str(wlasciciel.sub)})
+    assert asyncio.run(kredyty.obciaz(ustawienia, baza, ADMIN_OWNER, 20, uuid.uuid4())) == 30
+    assert home.obciazenia[0]["konto"] == str(wlasciciel.sub)
+
+
+def test_czlonek_grupy_pracuje_na_puli_zalozyciela(
+    baza: Database, ustawienia: Settings, home: AtrapaHome
+) -> None:
+    zalozyciel = home.konto(saldo=1000, przydzielone=1000)
+    grupa = {"id": str(uuid.uuid4()), "rola": "czlonek"}
+    czlonek = home.konto(saldo=0, przydzielone=0, grupa=grupa, konto_rozliczeniowe=zalozyciel.sub)
+
+    async def przebieg_pracy() -> None:
+        assert (await kredyty.stan(ustawienia, czlonek.sub)).saldo == 1000
+        assert await rozliczenie.konto_rozliczeniowe(ustawienia, czlonek.sub) == zalozyciel.sub
+        assert await kredyty.obciaz(ustawienia, baza, czlonek.sub, 100, uuid.uuid4()) == 900
+
+    asyncio.run(przebieg_pracy())
+    assert zalozyciel.saldo == 900 and czlonek.saldo == 0
+
+
+def test_konta_nie_dziela_salda(baza: Database, ustawienia: Settings, home: AtrapaHome) -> None:
+    pierwsze, drugie = home.konto(saldo=100), home.konto(saldo=0, przydzielone=0)
+
+    async def przebieg_pracy() -> None:
+        await kredyty.obciaz(ustawienia, baza, pierwsze.sub, 40, uuid.uuid4())
+        assert (await kredyty.stan(ustawienia, drugie.sub)).saldo == 0
+        assert (await kredyty.stan(ustawienia, pierwsze.sub)).saldo == 60
+
+    asyncio.run(przebieg_pracy())
+
+
+# --- API ---------------------------------------------------------------------------------
+
+
+def test_api_kredytow_pokazuje_pasek_i_odsyla_do_panelu_home(
     client: TestClient,  # noqa: F811
     settings: Settings,  # noqa: F811
+    home: AtrapaHome,
 ) -> None:
-    """Saldo, przydział i koszt pojedynczej pracy zostają po stronie serwera."""
-    set_password(settings)
-    assert (
-        client.post(
-            "/api/auth/login", json={"username": "admin", "password": PASSWORD}, headers=HEADERS
-        ).status_code
-        == 200
-    )
-
+    """Pasek wykorzystania bez historii i zakupu: przedłużenie i historia są w panelu konta Home."""
+    przygotuj_baze(settings)
+    konto = home.konto(saldo=150, przydzielone=1000, zuzyte=850)
+    zaloguj(client, konto.sub)
     dane = client.get("/api/platnosci/kredyty").json()
-    # Pola zgodności (`saldo`, `przydzielone`, `zuzyte`) zostają dla okien sprzed
-    # aktualizacji; interfejs ich nie czyta i nie pokazuje.
-    assert {"zuzycie", "stan", "wyczerpane", "historia", "doladowanie"} <= set(dane)
-    assert 0.0 <= dane["zuzycie"] <= 1.0
-    assert dane["stan"] in {"w_porzadku", "konczy_sie", "wyczerpany"}
-    assert dane["doladowanie"]["minimum_gr"] == 2_000
-    for wpis in dane["historia"]:
-        assert set(wpis) == {"powod", "opis", "kiedy"}, "historia nie może nieść wartości"
+    assert dane == {
+        "zuzycie": 0.85,
+        "stan": "konczy_sie",
+        "wyczerpane": False,
+        "start_dostepny": False,
+        "historia": [],
+        "grupa": None,
+        "saldo": 150,
+        "przydzielone": 1000,
+        "zuzyte": 850,
+        "panel_konta": "/api/auth/home/konto",
+    }
+    plan = client.get("/api/platnosci/subskrypcja").json()
+    assert (plan["plan"], plan["nazwa_planu"], plan["panel_konta"]) == ("pro", "Pro", "/api/auth/home/konto")
+    assert plan["limity"]["przestrzen_mb"] == 2048
 
 
 def test_nowe_konto_bez_komunikatu_o_wyczerpaniu(
     client: TestClient,  # noqa: F811
     settings: Settings,  # noqa: F811
+    home: AtrapaHome,
 ) -> None:
-    """Konto bez przydziału nie jest „wyczerpane”: start przyjdzie z pierwszym zadaniem.
+    """Konto bez przydziału nie jest „wyczerpane”: start przyjdzie z pierwszym zadaniem (daje go Home).
 
     Dopiero konto, które zużyło przydział, widzi komunikat o wyczerpaniu dostępu.
     """
-    from nexus.db import ADMIN_OWNER
-
-    set_password(settings)
-    logowanie = client.post(
-        "/api/auth/login", json={"username": "admin", "password": PASSWORD}, headers=HEADERS
-    )
-    assert logowanie.status_code == 200
-
+    przygotuj_baze(settings)
+    konto = home.konto(saldo=0, przydzielone=0)
+    zaloguj(client, konto.sub)
     dane = client.get("/api/platnosci/kredyty").json()
-    assert (dane["stan"], dane["wyczerpane"], dane["start_dostepny"]) == ("w_porzadku", False, True)
-    assert dane["zuzycie"] == 0.0
-
-    async def zuzyj_przydzial() -> None:
-        database = Database(settings.database_url)
-        try:
-            await kredyty.przydziel(database, ADMIN_OWNER, 50, "start", "Przydział startowy")
-            await kredyty.obciaz(database, ADMIN_OWNER, 50, uuid.uuid4())
-        finally:
-            await database.close()
-
-    asyncio.run(zuzyj_przydzial())
+    assert (dane["stan"], dane["wyczerpane"], dane["start_dostepny"], dane["zuzycie"]) == (
+        "w_porzadku",
+        False,
+        True,
+        0.0,
+    )
+    home.konto(konto.sub, przydzielone=50, zuzyte=50)
     dane = client.get("/api/platnosci/kredyty").json()
     assert (dane["stan"], dane["wyczerpane"], dane["start_dostepny"]) == ("wyczerpany", True, False)
 
+
+def test_czlonek_grupy_widzi_wspolna_pule(
+    client: TestClient,  # noqa: F811
+    settings: Settings,  # noqa: F811
+    home: AtrapaHome,
+) -> None:
+    przygotuj_baze(settings)
+    zalozyciel = home.konto(saldo=500, przydzielone=1000, zuzyte=500)
+    grupa = {"id": str(uuid.uuid4()), "rola": "czlonek"}
+    czlonek = home.konto(grupa=grupa, konto_rozliczeniowe=zalozyciel.sub)
+    zaloguj(client, czlonek.sub)
+    dane = client.get("/api/platnosci/kredyty").json()
+    assert (dane["grupa"], dane["zuzycie"], dane["saldo"]) == ({"czlonek": True}, 0.5, 500)
+
+
+def test_cennik_z_home_pamietany_i_niedostepny_bez_home(
+    client: TestClient,  # noqa: F811
+    settings: Settings,  # noqa: F811
+    home: AtrapaHome,
+) -> None:
+    from nexus.api.modules import platnosci
+
+    platnosci._cennik.clear()
+    home.awaria = True
+    assert client.get("/api/platnosci/cennik").status_code == 503
+    home.awaria = False
+    assert client.get("/api/platnosci/cennik").json() == {"plany": [{"kod": "pro", "nazwa": "Pro"}]}
+    home.awaria = True
+    # Ostatnia odpowiedź Home zostaje, gdy Home chwilowo nie odpowiada.
+    assert client.get("/api/platnosci/cennik").json() == {"plany": [{"kod": "pro", "nazwa": "Pro"}]}
+    platnosci._cennik.clear()

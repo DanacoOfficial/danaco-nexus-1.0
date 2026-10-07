@@ -783,7 +783,7 @@ async def _limit_terminali(websocket: WebSocket, settings: Settings, owner: uuid
     from nexus.platnosci.uprawnienia import limity_uzytkownika
 
     try:
-        limity = await limity_uzytkownika(websocket.app.state.database, str(owner))
+        limity = await limity_uzytkownika(settings, owner)
     except Exception:  # noqa: BLE001 - błąd odczytu planu nie może dać większego limitu
         logger.exception("Terminal: nie udało się odczytać planu konta %s.", owner)
         return settings.terminal_terminale

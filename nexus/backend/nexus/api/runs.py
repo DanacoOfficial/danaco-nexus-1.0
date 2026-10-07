@@ -16,7 +16,7 @@ from nexus import kolejka_zadan
 from nexus.api.auth import oidc_zakres, require_session, wlasciciel
 from nexus.db import Conversation, Database, Run, RunEvent
 from nexus.events import EventBus, channel
-from nexus.oidc.usluga import wymagaj_uslugi
+from nexus.home.usluga import wymagaj_uslugi
 
 router = APIRouter(
     prefix="/api/runs",

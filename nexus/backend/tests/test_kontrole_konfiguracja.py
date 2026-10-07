@@ -20,7 +20,8 @@ def _etap(tmp_path: Path, etap: str, pliki: list[str]) -> tuple[Settings, Path]:
 
 
 def test_kopia_z_przyrostkiem_daje_ostrzezenie(tmp_path: Path) -> None:
-    ustawienia, katalog = _etap(tmp_path, "produkcja", ["nexus.env", "nexus.env.przed-x", "stripe-klucz"])
+    pliki = ["nexus.env", "nexus.env.przed-x", "home-klucz-aplikacji"]
+    ustawienia, katalog = _etap(tmp_path, "produkcja", pliki)
     wynik = konfiguracja.sprawdz(ustawienia, katalog)
     assert wynik.ok and wynik.ostrzezenie
     assert "spoza wykazu — nexus.env.przed-x" in wynik.detail
@@ -33,10 +34,10 @@ def test_czysty_katalog_bez_zgloszen(tmp_path: Path) -> None:
 
 
 def test_wykaz_etapu_rozni_produkcje_od_przedsionka(tmp_path: Path) -> None:
-    """Klucz Stripe w konfiguracji przedsionka to plik spoza wykazu — przedsionek nie sprzedaje."""
-    ustawienia, katalog = _etap(tmp_path, "przedsionek", ["nexus.env", "stripe-klucz"])
+    """Pliki usług produkcji (``qdrant.env``) w konfiguracji przedsionka są spoza jego wykazu."""
+    ustawienia, katalog = _etap(tmp_path, "przedsionek", ["nexus.env", "qdrant.env", "stripe-klucz"])
     wynik = konfiguracja.sprawdz(ustawienia, katalog)
-    assert wynik.ostrzezenie and "stripe-klucz" in wynik.detail
+    assert wynik.ostrzezenie and "qdrant.env" in wynik.detail and "stripe-klucz" in wynik.detail
 
 
 def test_brak_katalogu_to_blad(tmp_path: Path) -> None:
@@ -52,21 +53,21 @@ def test_wykaz_zgodny_z_runbookiem_rotacji() -> None:
         assert nazwy <= w_tabelach, (etap, sorted(nazwy - w_tabelach))
 
 
-def test_klucze_oidc_naleza_do_wykazu_obu_etapow(tmp_path: Path) -> None:
-    """Katalog kluczy podpisu dostawcy OIDC (``oidc-klucze``) nie jest plikiem spoza wykazu."""
+def test_klucz_aplikacji_home_nalezy_do_wykazu_obu_etapow(tmp_path: Path) -> None:
+    """Klucz aplikacji Nexusa w Nexus Home (``home-klucz-aplikacji``) nie jest plikiem spoza wykazu."""
     for etap in ("produkcja", "przedsionek"):
-        ustawienia, katalog = _etap(tmp_path, etap, ["nexus.env", "nexus-one-sync-sekret"])
-        (katalog / "oidc-klucze").mkdir()
+        ustawienia, katalog = _etap(tmp_path, etap, ["nexus.env", "home-klucz-aplikacji"])
         wynik = konfiguracja.sprawdz(ustawienia, katalog)
         assert wynik.ok and not wynik.ostrzezenie, (etap, wynik.detail)
 
 
-def test_konto_testu_dymnego_nalezy_do_wykazu_obu_etapow(tmp_path: Path) -> None:
-    """Plik konta testu dymnego (``repozytorium/wydania/dym.sh``) nie jest plikiem spoza wykazu."""
-    for etap in ("produkcja", "przedsionek"):
-        ustawienia, katalog = _etap(tmp_path, etap, ["nexus.env", "dym-konto.env"])
-        wynik = konfiguracja.sprawdz(ustawienia, katalog)
-        assert wynik.ok and not wynik.ostrzezenie, (etap, wynik.detail)
+def test_pliki_kont_sprzed_home_sa_spoza_wykazu(tmp_path: Path) -> None:
+    """Klucze Stripe i dostawcy OIDC, hasło administratora i konto testu dymnego zostały po kontach Nexusa."""
+    stare = ["stripe-klucz", "stripe-webhook", "oidc-klucze", "haslo-administratora", "dym-konto.env"]
+    ustawienia, katalog = _etap(tmp_path, "produkcja", ["nexus.env", *stare])
+    wynik = konfiguracja.sprawdz(ustawienia, katalog)
+    assert wynik.ok and wynik.ostrzezenie
+    assert all(nazwa in wynik.detail for nazwa in stare), wynik.detail
 
 
 def test_konto_poczty_portalu_nalezy_do_wykazu_przedsionka(tmp_path: Path) -> None:

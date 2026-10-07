@@ -24,6 +24,7 @@ import {
 import { CopyIcon, ExternalIcon, GlobeIcon, InsertIcon } from "./icons";
 import { displayTurn } from "./turnDisplay";
 import { useChat } from "./useChat";
+import { adresLogowania } from "../kontoHome";
 
 type AuthState = "waiting" | "ok" | "missing";
 
@@ -146,7 +147,7 @@ export function PanelApp() {
         </div>
         <div className="flex gap-2">
           <a
-            href="/zaloguj?next=/m/urzadzenia"
+            href={adresLogowania("/m/urzadzenia")}
             target="_blank"
             rel="noopener"
             className={buttonClass.primary}

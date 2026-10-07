@@ -9,6 +9,7 @@ from pathlib import Path
 import pytest
 from sqlalchemy import event, select
 
+from nexus.config import Settings
 from nexus.db import ADMIN_OWNER, Database, StoredFile
 from nexus.file_service import FileService
 from nexus.platnosci import uprawnienia
@@ -33,10 +34,10 @@ def _limity(przestrzen_mb: int) -> uprawnienia.Limity:
 
 @pytest.fixture(autouse=True)
 def przestrzen_planu(monkeypatch: pytest.MonkeyPatch) -> list[int]:
-    """Przestrzeń planu konta w MB (0 = bez limitu); test bazy plików nie ma tabel subskrypcji."""
+    """Przestrzeń planu konta w MB (0 = bez limitu) zamiast odpowiedzi Nexus Home."""
     przestrzen = [0]
 
-    async def limity(_database: Database, _konto: str = "") -> uprawnienia.Limity:
+    async def limity(_settings: Settings, _konto: uuid.UUID) -> uprawnienia.Limity:
         return _limity(przestrzen[0])
 
     monkeypatch.setattr(uprawnienia, "limity_uzytkownika", limity)
@@ -56,7 +57,7 @@ def test_wyniki_naleza_do_konta_i_obce_konto_ich_nie_otworzy(tmp_path: Path) -> 
         wynik = tmp_path / "wynik.txt"
         wynik.write_text("wynik zlecenia klienta", encoding="utf-8")
 
-        zapisane = await FileService(database, magazyn, klient).store_outputs(
+        zapisane = await FileService(database, magazyn, klient, Settings()).store_outputs(
             uuid.uuid4(), None, [OutputFile(wynik, "wynik.txt", "Wynik")]
         )
         identyfikator = uuid.UUID(zapisane[0]["id"])
@@ -65,11 +66,13 @@ def test_wyniki_naleza_do_konta_i_obce_konto_ich_nie_otworzy(tmp_path: Path) -> 
         # Plik ma należeć do klienta — inaczej API plików odmawia mu pobrania własnego wyniku.
         assert rekord is not None and rekord.owner_id == klient
 
-        assert (await FileService(database, magazyn, klient).resolve(identyfikator)).name == "wynik.txt"
+        assert (
+            await FileService(database, magazyn, klient, Settings()).resolve(identyfikator)
+        ).name == "wynik.txt"
         with pytest.raises(ToolError, match="nie istnieje"):
-            await FileService(database, magazyn, ADMIN_OWNER).resolve(identyfikator)
+            await FileService(database, magazyn, ADMIN_OWNER, Settings()).resolve(identyfikator)
         with pytest.raises(ToolError, match="nie istnieje"):
-            await FileService(database, magazyn, uuid.uuid4()).resolve(identyfikator)
+            await FileService(database, magazyn, uuid.uuid4(), Settings()).resolve(identyfikator)
         await database.close()
 
     asyncio.run(run())
@@ -86,7 +89,7 @@ def test_wynik_ponad_przestrzen_planu_nie_trafia_do_magazynu(
         wynik.write_bytes(b"0" * (2 * MB))
         klient = uuid.uuid4()
         with pytest.raises(ToolError, match="nie mieści się"):
-            await FileService(database, FileStorage(tmp_path / "magazyn"), klient).store_outputs(
+            await FileService(database, FileStorage(tmp_path / "magazyn"), klient, Settings()).store_outputs(
                 uuid.uuid4(), None, [OutputFile(wynik, "duzy.bin", "Wynik")]
             )
         async with database.session() as session:
@@ -110,9 +113,9 @@ def test_nieudany_zapis_rekordu_nie_zostawia_pliku_w_magazynie(tmp_path: Path) -
         event.listen(StoredFile, "before_insert", odmowa)
         try:
             with pytest.raises(RuntimeError):
-                await FileService(database, FileStorage(tmp_path / "magazyn"), uuid.uuid4()).store_outputs(
-                    uuid.uuid4(), None, [OutputFile(wynik, "wynik.txt", "Wynik")]
-                )
+                await FileService(
+                    database, FileStorage(tmp_path / "magazyn"), uuid.uuid4(), Settings()
+                ).store_outputs(uuid.uuid4(), None, [OutputFile(wynik, "wynik.txt", "Wynik")])
         finally:
             event.remove(StoredFile, "before_insert", odmowa)
         assert _pliki_magazynu(tmp_path / "magazyn") == []

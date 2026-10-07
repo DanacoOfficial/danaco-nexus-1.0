@@ -1,16 +1,14 @@
 """Pomiar lejka: ``POST /api/lejek/zrodlo`` — źródło pierwszego wejścia konta.
 
-Interfejs wysyła je zaraz po założeniu konta próbnego (sesja aplikacji) i po rejestracji
-(sesja portalu), dlatego punkt przyjmuje obie sesje. Przy wyłączonym
+Interfejs wysyła je zaraz po założeniu konta próbnego i po pierwszym logowaniu. Przy wyłączonym
 ``NEXUS_LEJEK_ZRODLO_WEJSCIA`` odpowiada ``zapisane: false`` i niczego nie zapisuje.
 """
 
 from __future__ import annotations
 
-import uuid
 from typing import Any
 
-from fastapi import APIRouter, HTTPException, Request, status
+from fastapi import APIRouter, Request
 from pydantic import BaseModel, Field
 
 from nexus.api.auth import require_session
@@ -31,20 +29,8 @@ class ZrodloWejscia(BaseModel):
     z: str = Field("", max_length=120)
 
 
-async def _konto(request: Request) -> uuid.UUID:
-    """Konto z sesji aplikacji albo — gdy jej nie ma — z sesji portalu (rejestracja)."""
-    try:
-        return (await require_session(request)).owner_id
-    except HTTPException as blad:
-        if blad.status_code != status.HTTP_401_UNAUTHORIZED:
-            raise
-    from nexus.portal import konta
-
-    return (await konta.wymagaj_konta(request)).id
-
-
 @router.post("/zrodlo")
 async def zapisz_zrodlo_wejscia(payload: ZrodloWejscia, request: Request) -> dict[str, Any]:
-    konto = await _konto(request)
+    konto = (await require_session(request)).owner_id
     database: Database = request.app.state.database
     return {"zapisane": await zapisz_zrodlo(database, konto, payload.model_dump())}

@@ -9,6 +9,7 @@ from typing import Any
 
 from sqlalchemy import func, select, update
 
+from nexus.config import Settings
 from nexus.db import Database, StoredFile
 from nexus.skrzynki.model import STAN_USUWANA, Skrzynka
 from nexus.storage import FileStorage, guess_mime
@@ -52,8 +53,11 @@ class FileService:
     wyników własnego zlecenia, a narzędzie przyjmowało plik dowolnego konta po numerze.
     """
 
-    def __init__(self, database: Database, storage: FileStorage, owner_id: uuid.UUID) -> None:
+    def __init__(
+        self, database: Database, storage: FileStorage, owner_id: uuid.UUID, settings: Settings
+    ) -> None:
         self._db = database
+        self._settings = settings
         self._storage = storage
         self._owner_id = owner_id
 
@@ -88,7 +92,7 @@ class FileService:
         pliki = [output for output in outputs if output.path.is_file()]
         if not pliki:
             return []
-        limity = await limity_uzytkownika(self._db, str(self._owner_id))
+        limity = await limity_uzytkownika(self._settings, self._owner_id)
         limit = limity.przestrzen_mb * 1024 * 1024
         stored: list[dict[str, Any]] = []
         async with blokada_przestrzeni(self._owner_id):

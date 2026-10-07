@@ -59,8 +59,8 @@ from nexus.db import (
     utcnow,
 )
 from nexus.events import EventBus
+from nexus.home.rozliczenie import konto_rozliczeniowe
 from nexus.platnosci import kredyty, pulapy
-from nexus.platnosci.grupy import konto_rozliczeniowe
 
 logger = logging.getLogger(__name__)
 
@@ -772,7 +772,7 @@ def srodowisko_mcp(
 #: Zmienne, których proces CLI naprawdę potrzebuje w piaskownicy.
 #:
 #: Wszystko poza tym wykazem zostaje po stronie serwera. Nie ma tu żadnej zmiennej
-#: ``NEXUS_*``: konfiguracja instalacji (adres bazy, ścieżki do plików z kluczem Stripe
+#: ``NEXUS_*``: konfiguracja instalacji (adres bazy, ścieżki do plików z kluczem aplikacji Home
 #: i hasłem chmury) nie jest agentowi do niczego potrzebna, a wypisuje się jednym
 #: poleceniem. Serwer narzędzi MCP stoi poza piaskownicą i ma swoje własne środowisko.
 #: Zmienne pośrednika sieci (``HTTPS_PROXY``, ``HTTP_PROXY`` i ``NO_PROXY`` na przekaźnik
@@ -1408,7 +1408,7 @@ class AgentRunner:
         bez_cli = False
         # Konto próbne może mieć krótszy limit czasu zadania (NEXUS_GOSC_RUN_TIMEOUT_*).
         # Wynik „gość” liczy się raz na przebieg: limit czasu, podpowiedź systemowa i serwer MCP.
-        gosc = await pulapy.czy_gosc(self._db, state.owner_id)
+        gosc = await pulapy.czy_gosc(self._settings, state.owner_id)
         timeout = run_timeout_minutes(self._settings, mode, gosc)
         # Limit liczy się od pierwszego startu: powrót do kolejki po restarcie go nie odnawia.
         pozostalo_s = timeout * 60 - _sekundy_od(run.started_at)
@@ -1549,9 +1549,17 @@ class AgentRunner:
             uzyte_narzedzia = [wywolanie for _, wywolanie in narzedzia]
             koszt = 0 if odmowa or bez_cli else kredyty.koszt_przebiegu(usage, uzyte_narzedzia)
             # Praca członka grupy schodzi z puli założyciela; poza grupą — z własnej.
-            konto = await konto_rozliczeniowe(self._db, state.owner_id)
             narzedzia_do = max((numer for numer, _ in narzedzia), default=state.narzedzia_od)
-            saldo_po = await kredyty.obciaz(self._db, konto, koszt, run_id, usage, narzedzia_do)
+            saldo_po = await kredyty.obciaz(
+                self._settings,
+                self._db,
+                state.owner_id,
+                koszt,
+                run_id,
+                usage,
+                narzedzia_do,
+                wznowienie=run.wznowienia,
+            )
         except Exception:  # noqa: BLE001 - brak naliczenia nie może przerwać zamknięcia przebiegu
             logger.exception("Nie udało się naliczyć kredytów za przebieg %s", run_id)
         finally:
@@ -2105,8 +2113,8 @@ class AgentRunner:
             # Błąd bazy pomija jedno sprawdzenie; wyjątek kończyłby strażnika bez śladu.
             try:
                 if w_toku is None:
-                    konto = await konto_rozliczeniowe(self._db, state.owner_id)
-                    state.pulap = await pulapy.pulap_przebiegu(self._settings, self._db, state.owner_id)
+                    konto = await konto_rozliczeniowe(self._settings, state.owner_id)
+                    state.pulap = await pulapy.pulap_przebiegu(self._settings, state.owner_id)
                     state.konto = konto
                     w_toku = self._w_toku.setdefault(konto, {})
                 w_toku[state.run_id] = await self._koszt_do_tej_pory(state)
@@ -2114,7 +2122,7 @@ class AgentRunner:
                     state.powod_konca = "pulap"
                     zatrzymanie.set()
                     return
-                saldo = (await kredyty.stan(self._db, state.konto)).saldo
+                saldo = (await kredyty.stan(self._settings, state.owner_id)).saldo
             except Exception:  # noqa: BLE001 - chwilowa niedostępność bazy nie wyłącza kontroli kredytów
                 logger.warning(
                     "Przebieg %s: kontrola kredytów pominięta (błąd bazy)", state.run_id, exc_info=True

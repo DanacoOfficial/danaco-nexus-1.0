@@ -1,19 +1,12 @@
-"""Usunięcie danych konta klienta: rozmowy, pliki, baza wiedzy, strony, projekty, chmura.
+"""Usunięcie danych konta w Nexusie: rozmowy, pliki, baza wiedzy, strony, projekty, chmura.
 
-Konto portalu jest kontem aplikacji. Samo skasowanie konta (logowanie, sesje portalu) zostawiało
-na serwerze rozmowy, pliki i przestrzeń w chmurze, do których nikt już nie miał dostępu, a sesja
-aplikacji działała dalej do wygaśnięcia. Regulamin i polityka prywatności mówią o przechowywaniu
-„do czasu usunięcia konta”, a konto próbne ma znikać po dwóch dniach razem z rozmowami i plikami.
+Konto istnieje w Nexus Home; Nexus trzyma dane pracy przypięte do ``sub``. Regulamin i polityka
+prywatności mówią o przechowywaniu „do czasu usunięcia konta”, więc proces roboczy produkcji raz na dobę
+pyta Home o każde znane konto (``uzgodnij_konta_z_home``) i usuwa dane konta, którego Home już nie zna.
+Ręcznie to samo robi ``nexus-cli usun-dane-konta <sub>``. Konto właściciela instalacji nie da się tędy usunąć.
 
-Zostają dane rozliczeniowe (subskrypcje powiązane ze Stripe, faktury) — obowiązek przechowywania
-dokumentów księgowych jest niezależny od konta. Rekord subskrypcji bez identyfikatorów Stripe
-(konto nigdy nie kupowało) nie jest takim dokumentem i znika razem z kontem — inaczej zostawał
-osierocony (na produkcji ok. 20 rekordów „osobisty/brak” po skasowanych kontach próbnych).
-Konto właściciela instalacji nie da się tędy usunąć.
-
-Sprzątanie kont próbnych pomija konto z klientem Stripe albo subskrypcją uprawniającą: konto
-próbne może kupić plan, a skasowanie konta płacącego klienta zabrałoby mu opłaconą usługę.
-Takie konto zostaje, trafia do dziennika i do diagnostyki (``kontrole/konta_probne.py``).
+Konto próbne ma znikać po dwóch dniach razem z rozmowami i plikami: proces roboczy usuwa jego dane
+w Nexusie i konto w Home. Konto próbne, które w Home kupiło plan, zostaje (Home odpowiada 409).
 """
 
 from __future__ import annotations
@@ -29,7 +22,6 @@ from typing import Any
 import httpx
 from sqlalchemy import delete, func, select, update
 
-from nexus import nexus_one_sync
 from nexus.config import Settings
 from nexus.db import (
     ADMIN_OWNER,
@@ -44,30 +36,24 @@ from nexus.db import (
     UserSession,
     utcnow,
 )
+from nexus.demo.przebieg import WLASCICIEL_POKAZU
+from nexus.home import klient, konta
 from nexus.models.agenci import AgentUzytkownika
 from nexus.models.biuro import PendingAction
-from nexus.models.grupy import CzlonekGrupy, Grupa, ZaproszenieGrupy
+from nexus.models.konta_home import KontoHome, LogowanieHome
 from nexus.models.korespondencja import (
     PRZECHOWYWANIE_KOLEJKI,
     STANY_KONCOWE,
-    ZNANE_URZADZENIE,
-    UrzadzenieLogowania,
     WiadomoscWKolejce,
 )
 from nexus.models.pliki import KatalogPlikow
 from nexus.models.push import PushSubscription
 from nexus.models.research import KnowledgeCollection, KnowledgeNote, KnowledgeSource, ResearchReport
 from nexus.models.ustawienia import UstawieniaKonta
-from nexus.oidc import chmura as oidc_chmura
-from nexus.oidc import serwis as oidc
-from nexus.platnosci.model import STATUSY_UPRAWNIAJACE, Subskrypcja
+from nexus.nexus_one import chmura as oidc_chmura
 from nexus.storage import FileStorage, katalog_miniatur
 
 logger = logging.getLogger(__name__)
-
-
-#: Rekord subskrypcji bez klienta i bez subskrypcji Stripe — nie jest dokumentem rozliczeniowym.
-BEZ_STRIPE = (Subskrypcja.stripe_customer_id == "", Subskrypcja.stripe_subscription_id == "")
 
 
 class UsuniecieNiedozwolone(ValueError):
@@ -77,6 +63,12 @@ class UsuniecieNiedozwolone(ValueError):
 class PrzebiegiTrwaja(RuntimeError):
     """Zadania konta nie zatrzymały się w wyznaczonym czasie; dane zostają do ponownej próby."""
 
+
+#: Jak często to samo konto jest sprawdzane w Home i ile kont sprawdza jeden bieg uzgodnienia.
+SPRAWDZANIE_KONTA_CO = timedelta(hours=24)
+KONT_NA_BIEG = 200
+#: Odpowiedź Home o koncie, którego nie ma (usunięte albo nigdy nie istniało).
+KONTO_NIEZNANE = "konto_nieznane"
 
 #: Jak długo usunięcie konta czeka na zatrzymanie jego zadań (tyle samo co usunięcie rozmowy).
 ZATRZYMANIE_PRZED_USUNIECIEM_S = 20.0
@@ -120,12 +112,11 @@ async def usun_dane_konta(
     database: Database,
     owner: uuid.UUID,
     transport: httpx.AsyncBaseTransport | None = None,
-    z_kontem: bool = False,
 ) -> dict[str, int]:
-    """Usuwa wszystkie dane konta poza rozliczeniowymi; zwraca liczby usuniętych pozycji.
+    """Usuwa wszystkie dane konta w Nexusie; zwraca liczby usuniętych pozycji.
 
-    Baza jest czyszczona w jednej transakcji — z ``z_kontem`` razem z rekordem konta portalu,
-    więc nieudane usuwanie nie zostawia sesji i kluczy konta, którego już nie ma. Pliki na dysku,
+    Baza jest czyszczona w jednej transakcji, razem z pamięcią konta Home, więc nieudane usuwanie
+    nie zostawia sesji i kluczy konta, którego już nie ma. Pliki na dysku,
     indeks wektorowy, strony, projekty, poczta i chmura — po niej; błąd któregoś z tych kroków
     trafia do dziennika i nie cofa pozostałych, bo konto i tak przestało istnieć.
     """
@@ -170,38 +161,16 @@ async def usun_dane_konta(
             await session.execute(delete(KnowledgeSource).where(KnowledgeSource.collection_id.in_(kolekcje)))
             await session.execute(delete(KnowledgeCollection).where(KnowledgeCollection.id.in_(kolekcje)))
 
-        grupy = list((await session.scalars(select(Grupa.id).where(Grupa.zalozyciel_id == owner))).all())
-        if grupy:
-            await session.execute(delete(ZaproszenieGrupy).where(ZaproszenieGrupy.grupa_id.in_(grupy)))
-            await session.execute(delete(CzlonekGrupy).where(CzlonekGrupy.grupa_id.in_(grupy)))
-            await session.execute(delete(Grupa).where(Grupa.id.in_(grupy)))
-        await session.execute(delete(CzlonekGrupy).where(CzlonekGrupy.uzytkownik_id == owner))
-
         await session.execute(delete(AgentUzytkownika).where(AgentUzytkownika.owner_id == owner))
         await session.execute(delete(UstawieniaKonta).where(UstawieniaKonta.owner_id == owner))
         await session.execute(delete(UserSession).where(UserSession.owner_id == owner))
         await session.execute(delete(DeviceToken).where(DeviceToken.owner_id == owner))
-        await oidc.usun_konto(session, owner)
         await session.execute(delete(PushSubscription).where(PushSubscription.owner_id == owner))
         await session.execute(delete(PendingAction).where(PendingAction.owner_id == owner))
         await session.execute(delete(WiadomoscWKolejce).where(WiadomoscWKolejce.konto == owner))
-        await session.execute(delete(UrzadzenieLogowania).where(UrzadzenieLogowania.owner_id == owner))
-        subskrypcje = await session.execute(
-            delete(Subskrypcja).where(Subskrypcja.uzytkownik == str(owner), *BEZ_STRIPE)
-        )
-        if z_kontem:
-            from nexus.models.portal import PortalUser
-            from nexus.portal.konta import usun_konto
-
-            rekord = await session.get(PortalUser, owner)
-            if rekord is not None:
-                await usun_konto(session, rekord)
-        wynik.update(
-            rozmowy=len(rozmowy),
-            pliki=len(pliki_na_dysku),
-            kolekcje=len(kolekcje),
-            subskrypcje=subskrypcje.rowcount or 0,
-        )
+        await session.execute(delete(KontoHome).where(KontoHome.sub == owner))
+        await oidc_chmura.oznacz_konto(session, owner)
+        wynik.update(rozmowy=len(rozmowy), pliki=len(pliki_na_dysku), kolekcje=len(kolekcje))
 
     magazyn = FileStorage(settings.files_dir, katalog_miniatur(settings.cache_dir))
     for rekord in pliki_na_dysku:
@@ -220,7 +189,6 @@ async def usun_dane_konta(
     # Hasła aplikacji urządzeń Nexus One znikają przed kontem Nextcloud — także gdy jego usunięcie zawiedzie.
     await _krok("hasła chmury Nexus One", oidc_chmura.cofnij_oznaczone(settings, database, owner))
     await _krok("chmura", _usun_chmure(settings, owner, transport))
-    await _krok("Sync Nexus One", nexus_one_sync.zglos_usuniecie(settings, database, owner, transport))
     logger.info("Usunięto dane konta %s: %s", owner, wynik)
     return wynik
 
@@ -351,12 +319,11 @@ HISTORIA_DZIALAN_DNI = 30
 
 
 async def sprzataj_przeterminowane(database: Database) -> dict[str, int]:
-    """Kasuje wygasłe sesje aplikacji, starą historię działań oczekujących i poczty.
+    """Kasuje wygasłe sesje aplikacji i logowania w toku, starą historię działań oczekujących i poczty.
 
     Polityka prywatności podaje dla sesji „do wygaśnięcia”, a dla działań do zatwierdzenia
     — czas do decyzji i 30 dni historii. Bez tego wpisy (w tym treść szkiców maili) zostawały
-    w bazie na zawsze. Obsłużone wiadomości kolejki poczty (bez treści) znikają po ponad roku,
-    znane urządzenia logowania — po 90 dniach nieużywania.
+    w bazie na zawsze. Obsłużone wiadomości kolejki poczty (bez treści) znikają po ponad roku.
     """
     teraz = utcnow()
     async with database.session() as session:
@@ -373,137 +340,131 @@ async def sprzataj_przeterminowane(database: Database) -> dict[str, int]:
                 WiadomoscWKolejce.utworzona_at < teraz - PRZECHOWYWANIE_KOLEJKI,
             )
         )
-        urzadzenia = await session.execute(
-            delete(UrzadzenieLogowania).where(UrzadzenieLogowania.ostatnie_at < teraz - ZNANE_URZADZENIE)
-        )
-        aplikacje = await oidc.sprzataj(session, teraz)
+        logowania = await session.execute(delete(LogowanieHome).where(LogowanieHome.wygasa_at < teraz))
     return {
         "sesje": sesje.rowcount or 0,
         "dzialania": dzialania.rowcount or 0,
         "poczta": poczta.rowcount or 0,
-        "urzadzenia": urzadzenia.rowcount or 0,
-        "oidc": aplikacje,
+        "logowania": logowania.rowcount or 0,
     }
 
 
-async def _wygasle_konta_probne(database: Database) -> list[Any]:
-    """Konta próbne (plan próbny, adres techniczny gościa) starsze niż ich czas życia."""
-    from nexus.api.auth import GOSC_DNI, GOSC_DOMENA, GOSC_PLAN
-    from nexus.models.portal import PortalUser
+async def _wygasle_konta_probne(database: Database) -> list[uuid.UUID]:
+    """Konta próbne (pamięć kont Home) starsze niż ich czas życia."""
+    from nexus.api.auth import GOSC_DNI
 
     granica = utcnow() - timedelta(days=GOSC_DNI)
     async with database.session() as session:
         return list(
             (
                 await session.scalars(
-                    select(PortalUser).where(
-                        PortalUser.plan == GOSC_PLAN,
-                        PortalUser.email.endswith(f"@{GOSC_DOMENA}"),
-                        PortalUser.created_at < granica,
+                    select(KontoHome.sub).where(
+                        KontoHome.konto_probne.is_(True), KontoHome.utworzone_at < granica
                     )
                 )
             ).all()
         )
 
 
-async def z_platnoscia(database: Database, konta: list[uuid.UUID]) -> set[uuid.UUID]:
-    """Konta z klientem Stripe albo subskrypcją uprawniającą — sprzątanie kont próbnych ich nie kasuje."""
-    if not konta:
-        return set()
-    async with database.session() as session:
-        rekordy = (
-            await session.scalars(
-                select(Subskrypcja).where(Subskrypcja.uzytkownik.in_([str(konto) for konto in konta]))
-            )
-        ).all()
-    return {
-        uuid.UUID(rekord.uzytkownik)
-        for rekord in rekordy
-        if rekord.stripe_customer_id or rekord.stripe_subscription_id or rekord.status in STATUSY_UPRAWNIAJACE
-    }
-
-
-async def konta_probne_z_platnoscia(database: Database) -> list[uuid.UUID]:
-    """Wygasłe konta próbne, które zostają, bo mają płatność (diagnostyka, dziennik)."""
-    konta = [konto.id for konto in await _wygasle_konta_probne(database)]
-    zostaja = await z_platnoscia(database, konta)
-    return [konto for konto in konta if konto in zostaja]
-
-
-async def osierocone_subskrypcje(database: Database) -> list[Subskrypcja]:
-    """Rekordy subskrypcji bez konta portalu i bez identyfikatorów Stripe.
-
-    Zostawiają je konta skasowane przed zmianą, która usuwa rekord razem z kontem. Pominięte:
-    właściciel instalacji, rekordy kluczowane loginem (nie identyfikatorem konta) i subskrypcje
-    uprawniające — niczego, co może dotyczyć płatności, to czyszczenie nie rusza.
-    """
-    from nexus.models.portal import PortalUser
-
-    async with database.session() as session:
-        rekordy = list((await session.scalars(select(Subskrypcja).where(*BEZ_STRIPE))).all())
-        konta = set((await session.scalars(select(PortalUser.id))).all())
-    osierocone: list[Subskrypcja] = []
-    for rekord in rekordy:
-        try:
-            konto = uuid.UUID(rekord.uzytkownik)
-        except ValueError:
-            continue
-        if konto == ADMIN_OWNER or konto in konta or rekord.status in STATUSY_UPRAWNIAJACE:
-            continue
-        osierocone.append(rekord)
-    return osierocone
-
-
-async def usun_osierocone_subskrypcje(database: Database) -> int:
-    """Usuwa rekordy z ``osierocone_subskrypcje``; zwraca ich liczbę (polecenie administracyjne)."""
-    rekordy = await osierocone_subskrypcje(database)
-    if not rekordy:
-        return 0
-    async with database.session() as session:
-        # Warunek bez Stripe powtórzony w usuwaniu: rekord, który w międzyczasie dostał klienta
-        # Stripe (zakup w trakcie czyszczenia), zostaje.
-        wynik = await session.execute(
-            delete(Subskrypcja).where(Subskrypcja.id.in_([rekord.id for rekord in rekordy]), *BEZ_STRIPE)
-        )
-    liczba = wynik.rowcount or 0
-    logger.info("Usunięto osierocone rekordy subskrypcji bez Stripe: %d", liczba)
-    return liczba
-
-
 async def usun_wygasle_konta_probne(settings: Settings, database: Database) -> int:
-    """Usuwa konta próbne starsze niż ich czas życia — razem z rozmowami i plikami.
+    """Usuwa konta próbne starsze niż ich czas życia — dane w Nexusie i konto w Home.
 
     Konto próbne ma sesję na ``GOSC_DNI`` dni i nie da się do niego wrócić po jej wygaśnięciu
     (hasło jest losowe i nigdzie nie ujawnione), a portal obiecuje, że rozmowy i pliki znikają
-    razem z nim. Usuwane jest wyłącznie konto z planem próbnym i adresem technicznym gościa —
-    i nie to, które ma klienta Stripe albo subskrypcję uprawniającą (zostaje, wpis w dzienniku).
+    razem z nim. Konto, które w Home ma płatność, zostaje (wpis w dzienniku) i przestaje być
+    traktowane jak próbne.
     """
-    konta = await _wygasle_konta_probne(database)
-    z_oplata = await z_platnoscia(database, [konto.id for konto in konta])
-    if z_oplata:
-        logger.warning(
-            "Wygasłe konta próbne z klientem Stripe albo opłaconym planem zostają (%d): %s",
-            len(z_oplata),
-            ", ".join(sorted(str(konto) for konto in z_oplata)),
-        )
     usuniete = 0
-    for konto in konta:
-        if konto.id in z_oplata:
-            continue
+    for konto in await _wygasle_konta_probne(database):
         async with database.session() as session:
             aktywna = await session.scalar(
                 select(UserSession.token_hash)
-                .where(UserSession.owner_id == konto.id, UserSession.expires_at > utcnow())
+                .where(UserSession.owner_id == konto, UserSession.expires_at > utcnow())
                 .limit(1)
             )
         if aktywna is not None:
             continue
         try:
-            await usun_dane_konta(settings, database, konto.id, z_kontem=True)
+            await klient.usun_konto_probne(settings, konto)
+        except klient.KontoNiedostepne:
+            logger.warning("Wygasłe konto próbne %s ma płatność w Nexus Home — zostaje.", konto)
+            async with database.session() as session:
+                wpis = await session.get(KontoHome, konto)
+                if wpis is not None:
+                    wpis.konto_probne = False
+            continue
+        except klient.BladHome as blad:
+            logger.info("Konto próbne %s: Nexus Home nie odpowiada (%s), usunięcie później.", konto, blad)
+            continue
+        try:
+            await usun_dane_konta(settings, database, konto)
         except PrzebiegiTrwaja:
-            logger.info("Konto próbne %s: zadanie jeszcze się zatrzymuje, usunięcie później.", konto.id)
+            logger.info("Konto próbne %s: zadanie jeszcze się zatrzymuje, usunięcie później.", konto)
             continue
         usuniete += 1
     if usuniete:
         logger.info("Usunięto %d wygasłych kont próbnych.", usuniete)
+    return usuniete
+
+
+async def _konta_do_sprawdzenia(
+    settings: Settings, database: Database
+) -> tuple[list[uuid.UUID], set[uuid.UUID]]:
+    """Konta do zapytania Home: znane (dawno niesprawdzane) i przestrzenie z danymi bez wpisu konta.
+
+    Zwraca listę do sprawdzenia i zbiór tych, które Nexus już kiedyś widział w Home (mają wpis).
+    """
+    granica = utcnow() - SPRAWDZANIE_KONTA_CO
+    pomijane = {ADMIN_OWNER, WLASCICIEL_POKAZU}
+    if settings.admin_sub:
+        pomijane.add(uuid.UUID(settings.admin_sub))
+    async with database.session() as session:
+        znane = set((await session.scalars(select(KontoHome.sub))).all())
+        do_sprawdzenia = list(
+            (
+                await session.scalars(
+                    select(KontoHome.sub)
+                    .where(KontoHome.sprawdzono_at < granica)
+                    .order_by(KontoHome.sprawdzono_at)
+                )
+            ).all()
+        )
+        for model in (Conversation, StoredFile):
+            wlasciciele = (await session.scalars(select(model.owner_id).distinct())).all()
+            do_sprawdzenia.extend(owner for owner in wlasciciele if owner not in znane)
+    kolejka = list(dict.fromkeys(owner for owner in do_sprawdzenia if owner not in pomijane))
+    return kolejka[:KONT_NA_BIEG], znane
+
+
+async def uzgodnij_konta_z_home(settings: Settings, database: Database) -> int:
+    """Usuwa dane kont, których Nexus Home już nie zna; zwraca liczbę kont z usuniętymi danymi.
+
+    Usuwane są tylko konta, które Nexus wcześniej widział w Home (wpis w pamięci kont): przestrzeń
+    z danymi bez takiego wpisu i nieznana w Home to konto sprzed przeniesienia do Home — zostaje
+    i trafia do dziennika (przeniesienie albo ``nexus-cli usun-dane-konta`` decyduje operator).
+    Gdy Home nie odpowiada, bieg kończy się bez zmian. Tylko produkcja (``NEXUS_PETLE_PRODUKCYJNE``):
+    przedsionek pyta własnego Home i uznałby konta produkcji za nieznane.
+    """
+    kolejka, znane = await _konta_do_sprawdzenia(settings, database)
+    usuniete = 0
+    for sub in kolejka:
+        try:
+            dane = await klient.dostep_konta(settings, sub)
+        except klient.BladHome as blad:
+            logger.warning("Uzgodnienie kont z Nexus Home przerwane: %s", blad)
+            break
+        if dane.get("powod") != KONTO_NIEZNANE:
+            await konta.zapisz(database, sub, dane)
+            continue
+        if sub not in znane:
+            logger.warning("Przestrzeń %s ma dane, a Nexus Home nie zna takiego konta — zostaje.", sub)
+            continue
+        try:
+            await usun_dane_konta(settings, database, sub)
+        except PrzebiegiTrwaja:
+            logger.info("Konto %s usunięte w Home: zadanie jeszcze się zatrzymuje, usunięcie później.", sub)
+            continue
+        usuniete += 1
+    if usuniete:
+        logger.info("Usunięto dane %d kont usuniętych w Nexus Home.", usuniete)
     return usuniete

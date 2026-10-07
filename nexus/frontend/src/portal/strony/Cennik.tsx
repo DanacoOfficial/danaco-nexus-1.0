@@ -22,7 +22,7 @@ import { useDanePoczatkowe } from "../../prerender/kontekst";
 import { PLAN_POLECANY, PrzelicznikZakresu } from "../../landing/PlanyCennika";
 import { PLAN_JEDNOSTKI, planWedlugKodu } from "../../landing/przelicznik";
 import { wezwanieDoPlanu } from "../../landing/wezwania";
-import { adresZakupu } from "../../rejestracja";
+import { ADRES_ZALOZENIA_KONTA } from "../../kontoHome";
 import { dolaczOferteAplikacji, okruszki, seoStrony, usePozycjonowanie } from "../seo";
 import { PYTANIA, PYTANIE_O_CENE_PORTALU } from "../tresc";
 import { sciezka } from "../trasy";
@@ -101,14 +101,14 @@ export function limitPliku(plan: PlanInfo): string {
 
 /** Wezwanie do działania zależne od tego, czy plan da się już kupić.
  *
- * Nowa osoba trafia z niego wprost do formularza rejestracji z powrotem do wybranego planu,
- * a zalogowana – do modułu Płatności (rozstrzyga okno aplikacji, `adresZakupu`). Przycisk opisuje
+ * Prowadzi do zakładania konta w Nexus Home; zalogowanego Home przenosi od razu do panelu konta,
+ * gdzie wybiera się plan. Przycisk opisuje
  * skutek jak na stronie produktu: „Zacznij 7 dni próbnych” przy planie z okresem próbnym,
  * „Wybierz plan Pro” przy pozostałych (`landing/wezwania.ts`). */
 function Przejscie({ dostepny, plan }: { dostepny: boolean; plan: PlanInfo }) {
   if (dostepny) {
     return (
-      <OdsylaczPrzycisk adres={adresZakupu(plan.kod, "cennik-portalu")} wariant="glowny" className="w-full">
+      <OdsylaczPrzycisk adres={ADRES_ZALOZENIA_KONTA} wariant="glowny" className="w-full">
         {wezwanieDoPlanu(plan.nazwa, plan.okres_probny_dni)}
       </OdsylaczPrzycisk>
     );

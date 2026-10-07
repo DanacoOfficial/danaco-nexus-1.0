@@ -64,8 +64,8 @@ class AndroidSmokeTest {
         )
         val activity = Robolectric.buildActivity(MainActivity::class.java).setup().get()
         val webView = activity.bridge.webView
-        assertEquals("https://danaco-nexus.pl", activity.bridge.serverUrl)
-        assertTrue(shadowOf(webView).lastLoadedUrl.startsWith("https://danaco-nexus.pl"))
+        assertEquals("https://app.danaco-nexus.pl", activity.bridge.serverUrl)
+        assertTrue(shadowOf(webView).lastLoadedUrl.startsWith("https://app.danaco-nexus.pl"))
         assertTrue(shadowOf(webView).webViewClient is pl.danaco.nexus.web.NexusWebViewClient)
         assertNotNull(activity.bridge.getPlugin("NexusAndroid"))
     }

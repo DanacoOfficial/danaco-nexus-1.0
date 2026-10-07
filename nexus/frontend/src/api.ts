@@ -1,5 +1,6 @@
 // Klient API Danaco Nexus: zapytania JSON, przesyłanie plików z postępem, strumień zdarzeń.
 
+import { adresLogowania } from "./kontoHome";
 import { daneWejscia } from "./lejek/wejscie";
 import { BRAK_POLACZENIA, czyBladSieci, komunikatHttp, zglosSiec } from "./bledy";
 import { odpowiedzBrakuSrodkow, oznaczBrakSrodkow } from "./platnosci/brakSrodkow";
@@ -269,9 +270,8 @@ export const api = {
     void wyslijZrodloWejscia();
     return wynik;
   },
-  login: (username: string, password: string) =>
-    request<{ username: string }>("POST", "/api/auth/login", { username, password }),
-  logout: () => request<{ ok: boolean }>("POST", "/api/auth/logout"),
+  /** `wyloguj` to adres wylogowania w Nexus Home (pusty dla konta próbnego i administratora bez Home). */
+  logout: () => request<{ ok: boolean; wyloguj: string }>("POST", "/api/auth/logout"),
   conversations: () => request<ConversationSummary[]>("GET", "/api/conversations"),
   createConversation: (opcje: { incognito?: boolean } = {}) =>
     request<ConversationSummary>("POST", "/api/conversations", opcje.incognito ? { incognito: true } : {}),
@@ -365,9 +365,9 @@ export const FINAL_EVENTS = new Set(["run.completed", "run.failed", "run.cancell
 export const UTRACONO_PODGLAD =
   "Utracono podgląd zadania. Widzisz ostatni zapisany stan – jeśli zadanie jeszcze trwa, odśwież stronę.";
 
-/** Adres logowania, po którym aplikacja wraca na bieżącą stronę (sesja wygasła w trakcie zadania). */
+/** Logowanie kontem Nexus Home z powrotem na bieżącą stronę (sesja wygasła w trakcie zadania). */
 export function adresLogowaniaZPowrotem(): string {
-  return `/zaloguj?next=${encodeURIComponent(window.location.pathname + window.location.search)}`;
+  return adresLogowania(window.location.pathname + window.location.search);
 }
 
 export interface SubscribeOptions {

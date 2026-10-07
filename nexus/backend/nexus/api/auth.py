@@ -1,8 +1,9 @@
-"""Uwierzytelnianie administratora: hasło (Argon2), sesje w bazie, ochrona CSRF.
+"""Logowanie kontem Nexus Home, sesje Nexusa w bazie, klucze urządzeń, ochrona CSRF.
 
-Sesja to losowy token w ciasteczku ``HttpOnly``; w bazie przechowywany jest
-wyłącznie jego skrót SHA-256. Żądania zmieniające stan wymagają nagłówka
-``X-Nexus-Request`` (niedostępnego dla formularzy innych witryn).
+Konta istnieją wyłącznie w Nexus Home. Witryna loguje kodem autoryzacji z PKCE (``nexus.home.logowanie``),
+a sesja to losowy token w ciasteczku ``HttpOnly`` — w bazie wyłącznie jego skrót SHA-256 i zaszyfrowany
+refresh token Home (``nexus.home.sesje``). Żądania zmieniające stan wymagają nagłówka ``X-Nexus-Request``
+(niedostępnego dla formularzy innych witryn).
 """
 
 from __future__ import annotations
@@ -11,7 +12,6 @@ import asyncio
 import hashlib
 import ipaddress
 import logging
-import secrets
 import time
 import uuid
 from collections import deque
@@ -20,38 +20,29 @@ from dataclasses import dataclass
 from datetime import timedelta
 from pathlib import Path
 from typing import Any
-from urllib.parse import urlsplit
+from urllib.parse import quote, urlsplit
 
-from argon2 import PasswordHasher
-from argon2.exceptions import InvalidHashError, VerificationError
 from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
-from pydantic import BaseModel, Field
-from sqlalchemy import delete, select, update
+from fastapi.responses import RedirectResponse
+from sqlalchemy import select
 
 from nexus.chmura_konta import konto_chmury
-from nexus.db import ADMIN_OWNER, Database, DeviceToken, Setting, UserSession, utcnow
-from nexus.oidc.serwis import konto_aktywne, uniewaznij_konto
-from nexus.oidc.tokeny import sprawdz_token_dostepu, token_z_naglowka
+from nexus.db import ADMIN_OWNER, Database, DeviceToken, UserSession, utcnow
+from nexus.home import klient, konta, logowanie, sesje
+from nexus.home.zasob import sprawdz_token_dostepu, token_z_naglowka
+from nexus.models.konta_home import KontoHome
 
 #: Domyślna nazwa ciasteczka sesji; obowiązująca pochodzi z ustawień (``NEXUS_COOKIE_NAME``).
 COOKIE_NAME = "nexus_session"
 CSRF_HEADER = "x-nexus-request"
-USERNAME_KEY = "admin_username"
-PASSWORD_KEY = "admin_password_hash"
-DEFAULT_USERNAME = "admin"
 SAFE_METHODS = frozenset({"GET", "HEAD", "OPTIONS"})
+#: Ciasteczko z ``state`` logowania w toku: powrót z Home musi trafić do tej samej przeglądarki.
+CIASTECZKO_LOGOWANIA = "nexus_logowanie_home"
+SCIEZKA_LOGOWANIA = "/api/auth/home"
+NAZWA_ADMINISTRATORA = "Administrator"
 
-hasher = PasswordHasher()
-# Skrót porównywany, gdy login nie wskazuje konta — każda próba logowania liczy tyle samo Argon2,
-# więc czas odpowiedzi nie zdradza loginu administratora ani adresów klientów.
-HASLO_ZASTEPCZE = hasher.hash(secrets.token_urlsafe(32))
 router = APIRouter(prefix="/api/auth", tags=["auth"])
 logger = logging.getLogger(__name__)
-
-
-class LoginRequest(BaseModel):
-    username: str = Field(max_length=100)
-    password: str = Field(max_length=500)
 
 
 def token_hash(token: str) -> str:
@@ -67,31 +58,6 @@ def nazwa_ciasteczka(request: Request) -> str:
 def token_sesji(request: Request) -> str:
     """Token sesji z ciasteczka tego etapu (pusty, gdy go nie ma)."""
     return request.cookies.get(nazwa_ciasteczka(request), "")
-
-
-async def set_admin_credentials(
-    database: Database, username: str, password: str, *, wyloguj_wszedzie: bool = False
-) -> None:
-    """Ustawia login i hasło administratora.
-
-    ``wyloguj_wszedzie`` (``set-password --wyloguj-wszedzie``) unieważnia dodatkowo wszystkie
-    sesje okien, klucze urządzeń administratora i jego logowania aplikacji Nexus One.
-    """
-    if len(password) < 12:
-        raise ValueError("Hasło musi mieć co najmniej 12 znaków.")
-    async with database.session() as session:
-        for key, value in ((USERNAME_KEY, username), (PASSWORD_KEY, hasher.hash(password))):
-            existing = await session.get(Setting, key)
-            if existing is None:
-                session.add(Setting(key=key, value=value))
-            else:
-                existing.value, existing.updated_at = value, utcnow()
-        if wyloguj_wszedzie:
-            await session.execute(delete(UserSession))
-            await session.execute(
-                update(DeviceToken).where(DeviceToken.owner_id == ADMIN_OWNER).values(revoked=True)
-            )
-            await uniewaznij_konto(session, ADMIN_OWNER, "haslo")
 
 
 class LoginThrottle:
@@ -147,6 +113,12 @@ class LoginThrottle:
         self._failures.pop(key, None)
 
 
+def sprawdz_naglowek(request: Request) -> None:
+    """Ochrona CSRF punktów bez sesji: żądanie musi pochodzić z aplikacji (nagłówek ``X-Nexus-Request``)."""
+    if request.headers.get(CSRF_HEADER) != "1":
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "Brak nagłówka żądania aplikacji.")
+
+
 # Odwrotne proxy wdrożenia (Caddy) stoi na tej samej maszynie i łączy się z API po pętli
 # zwrotnej, więc tylko stamtąd nagłówek ``X-Forwarded-For`` może pochodzić od proxy.
 SIECI_PROXY = tuple(ipaddress.ip_network(zapis) for zapis in ("127.0.0.0/8", "::1/128"))
@@ -189,11 +161,18 @@ async def device_session(request: Request) -> UserSession | None:
     database: Database = request.app.state.database
     async with database.session() as session:
         record = await session.scalar(select(DeviceToken).where(DeviceToken.token_hash == token_hash(token)))
-        if record is None or record.revoked or not await konto_aktywne(session, record.owner_id):
-            raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Klucz urządzenia jest nieważny lub cofnięty.")
-        if record.last_used_at is None or (utcnow() - record.last_used_at) > timedelta(minutes=5):
-            record.last_used_at = utcnow()
-        request.state.device = {"id": str(record.id), "name": record.name, "kind": record.kind}
+    if (
+        record is None
+        or record.revoked
+        or not await konta.konto_aktywne(request.app.state.settings, database, record.owner_id)
+    ):
+        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Klucz urządzenia jest nieważny lub cofnięty.")
+    if record.last_used_at is None or (utcnow() - record.last_used_at) > timedelta(minutes=5):
+        async with database.session() as session:
+            biezacy = await session.get(DeviceToken, record.id)
+            if biezacy is not None:
+                biezacy.last_used_at = utcnow()
+    request.state.device = {"id": str(record.id), "name": record.name, "kind": record.kind}
     now = utcnow()
     return UserSession(
         token_hash=f"device:{record.id}",
@@ -205,7 +184,7 @@ async def device_session(request: Request) -> UserSession | None:
 
 
 def oidc_zakres(zakres: str) -> Callable[[Request], None]:
-    """Zależność routera, który przyjmuje token OIDC z zakresem ``zakres`` obok sesji.
+    """Zależność routera, który przyjmuje token Nexus One z zakresem ``zakres`` obok sesji.
 
     Musi stać przed ``require_session``; routery bez niej odrzucają każdy token JWT.
     """
@@ -217,7 +196,7 @@ def oidc_zakres(zakres: str) -> Callable[[Request], None]:
 
 
 async def sesja_tokenu(request: Request) -> UserSession:
-    """Sesja konta z tokenu OIDC; zakres wyznacza router (``oidc_zakres``)."""
+    """Sesja konta z tokenu Nexus One; zakres wyznacza router (``oidc_zakres``)."""
     zakres = getattr(request.state, "oidc_zakres", "")
     if not zakres:
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Ten punkt nie przyjmuje tokenów aplikacji.")
@@ -237,7 +216,8 @@ async def require_session(request: Request) -> UserSession:
 
     Urządzenia (Android, Desktop, rozszerzenie) uwierzytelniają się kluczem w nagłówku
     ``Authorization`` – takie żądania nie korzystają z ciasteczek, więc nie wymagają CSRF.
-    Token OIDC (``eyJ…``) działa tylko w routerach z ``oidc_zakres`` i też nie wymaga CSRF.
+    Token Nexus One (``eyJ…``) działa tylko w routerach z ``oidc_zakres`` i też nie wymaga CSRF.
+    Sesja przeglądarki co kilka minut potwierdza logowanie w Home (``sesje.sprawdz``).
     """
     if token_z_naglowka(request) is not None:
         return await sesja_tokenu(request)
@@ -250,15 +230,16 @@ async def require_session(request: Request) -> UserSession:
     database: Database = request.app.state.database
     async with database.session() as session:
         record = await session.get(UserSession, token_hash(token))
-        # Sesja konta, którego już nie ma (albo zablokowanego), nie może trafić do gałęzi administratora.
-        if (
-            record is None
-            or record.expires_at < utcnow()
-            or not await konto_aktywne(session, record.owner_id)
-        ):
-            raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Sesja wygasła – zaloguj się ponownie.")
-        if (utcnow() - record.last_seen_at) > timedelta(minutes=5):
-            record.last_seen_at = utcnow()
+    wygasla = HTTPException(status.HTTP_401_UNAUTHORIZED, "Sesja wygasła – zaloguj się ponownie.")
+    if record is None or record.expires_at < utcnow():
+        raise wygasla
+    if not await sesje.sprawdz(request.app.state.settings, database, record):
+        raise wygasla
+    if (utcnow() - record.last_seen_at) > timedelta(minutes=5):
+        async with database.session() as session:
+            biezacy = await session.get(UserSession, record.token_hash)
+            if biezacy is not None:
+                biezacy.last_seen_at = utcnow()
     if request.method not in SAFE_METHODS and request.headers.get(CSRF_HEADER) != "1":
         raise HTTPException(status.HTTP_403_FORBIDDEN, "Brak nagłówka żądania aplikacji.")
     return record
@@ -270,12 +251,7 @@ async def wlasciciel(sesja: UserSession = Depends(require_session)) -> uuid.UUID
 
 
 async def require_admin(sesja: UserSession = Depends(require_session)) -> UserSession:
-    """Zależność FastAPI: sesja właściciela instalacji, nie dowolnego konta.
-
-    Sama ważna sesja nie wystarcza do części administracyjnych: konto klienta portalu
-    i konto próbne dostają taką samą sesję przy logowaniu, więc sprawdzenie musi pytać
-    o właściciela, a nie o to, że ktokolwiek jest zalogowany.
-    """
+    """Zależność FastAPI: sesja właściciela instalacji (konto ``NEXUS_ADMIN_SUB``), nie dowolnego konta."""
     if sesja.owner_id != ADMIN_OWNER:
         raise HTTPException(
             status.HTTP_403_FORBIDDEN, "Ta część panelu jest dostępna tylko dla administratora instalacji."
@@ -283,33 +259,7 @@ async def require_admin(sesja: UserSession = Depends(require_session)) -> UserSe
     return sesja
 
 
-async def _konto_portalu(database: Database, login: str, haslo: str) -> tuple[uuid.UUID, str] | None:
-    """Konto klienta portalu o podanym adresie e-mail, gdy hasło się zgadza.
-
-    Import jest lokalny, bo moduł portalu korzysta z tego pliku (zależność w drugą stronę).
-    """
-    from nexus.models.portal import PortalUser
-
-    adres = login.strip().lower()
-    user = None
-    if "@" in adres:
-        async with database.session() as session:
-            user = await session.scalar(select(PortalUser).where(PortalUser.email == adres))
-    zgodne = skrot_zgodny(user.password_hash if user is not None else HASLO_ZASTEPCZE, haslo)
-    if user is None or not user.active or not zgodne:
-        return None
-    return user.id, user.name or user.email
-
-
-def skrot_zgodny(skrot: str, haslo: str) -> bool:
-    """Czy hasło pasuje do skrótu Argon2; uszkodzony skrót to brak zgodności, nie błąd."""
-    try:
-        return hasher.verify(skrot, haslo)
-    except (VerificationError, InvalidHashError):
-        return False
-
-
-def _ciasteczko_sesji(response: Response, settings, token: str, czas: timedelta) -> None:
+def _ciasteczko_sesji(response: Response, settings: Any, token: str, czas: timedelta) -> None:
     """Ustawia ciasteczko sesji — identycznie dla logowania i dla konta próbnego."""
     response.set_cookie(
         settings.cookie_name,
@@ -324,75 +274,73 @@ def _ciasteczko_sesji(response: Response, settings, token: str, czas: timedelta)
     )
 
 
-@router.post("/login")
-async def login(payload: LoginRequest, request: Request, response: Response) -> dict[str, str]:
-    """Logowanie administratora."""
-    if request.headers.get(CSRF_HEADER) != "1":
-        raise HTTPException(status.HTTP_403_FORBIDDEN, "Brak nagłówka żądania aplikacji.")
-    settings = request.app.state.settings
-    throttle: LoginThrottle = request.app.state.login_throttle
-    throttle_konta: LoginThrottle = request.app.state.login_throttle_konta
-    ip = client_ip(request)
-    grupa = grupa_adresu(ip)
-    konto_proby = klucz_konta(payload.username)
-    if throttle.blocked(grupa) or throttle_konta.blocked(konto_proby):
-        raise HTTPException(status.HTTP_429_TOO_MANY_REQUESTS, ZA_DUZO_PROB)
-    database: Database = request.app.state.database
-    async with database.session() as session:
-        stored = {
-            row.key: row.value
-            for row in (
-                await session.scalars(select(Setting).where(Setting.key.in_([USERNAME_KEY, PASSWORD_KEY])))
-            ).all()
-        }
-    password_hash = stored.get(PASSWORD_KEY)
-    if not password_hash:
-        raise HTTPException(
-            status.HTTP_503_SERVICE_UNAVAILABLE,
-            "Hasło administratora nie jest ustawione. Na serwerze uruchom: deploy/nexus-cli.sh set-password",
-        )
-    username_ok = secrets.compare_digest(
-        payload.username.strip().lower(), stored.get(USERNAME_KEY, DEFAULT_USERNAME).lower()
-    )
-    skrot_admina = password_hash if username_ok else HASLO_ZASTEPCZE
-    password_ok = skrot_zgodny(skrot_admina, payload.password) and username_ok
-    owner = ADMIN_OWNER
-    nazwa = stored.get(USERNAME_KEY, DEFAULT_USERNAME)
-    if not (username_ok and password_ok):
-        # Aplikacja przyjmuje też konta klientów założone w portalu. Każde ma własną
-        # przestrzeń: rozmowy, pliki i przebiegi widzi wyłącznie właściciel.
-        konto = await _konto_portalu(database, payload.username, payload.password)
-        if konto is None:
-            throttle.failure(grupa)
-            throttle_konta.failure(konto_proby)
-            raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Nieprawidłowy login lub hasło.")
-        owner, nazwa = konto
-    throttle.success(grupa)
-    throttle_konta.success(konto_proby)
-    token = secrets.token_urlsafe(32)
-    lifetime = timedelta(days=settings.session_days)
-    async with database.session() as session:
-        session.add(
-            UserSession(
-                token_hash=token_hash(token),
-                owner_id=owner,
-                expires_at=utcnow() + lifetime,
-                ip_address=ip[:64],
-                user_agent=request.headers.get("user-agent", "")[:300],
-            )
-        )
-        if owner == ADMIN_OWNER and hasher.check_needs_rehash(password_hash):
-            record = await session.get(Setting, PASSWORD_KEY)
-            if record is not None:
-                record.value = hasher.hash(payload.password)
-    if owner != ADMIN_OWNER:
-        # Logowanie klienta z nieznanego urządzenia — wiadomość na adres konta (moduł portalu
-        # korzysta z tego pliku, stąd import na miejscu).
-        from nexus.portal.logowania import po_logowaniu
+def _na_ekran_logowania(kod: str, dalej: str = "/") -> RedirectResponse:
+    return RedirectResponse(f"/zaloguj?blad={kod}&next={quote(dalej, safe='')}", status_code=302)
 
-        await po_logowaniu(database, owner, request)
-    _ciasteczko_sesji(response, settings, token, lifetime)
-    return {"username": nazwa}
+
+@router.get("/home/zaloguj", include_in_schema=False)
+async def zaloguj_home(request: Request, next: str = "/") -> Response:
+    """Początek logowania kontem Nexus Home: przekierowanie na ``/oauth/authorize`` Home."""
+    settings = request.app.state.settings
+    if not (settings.home_url and settings.public_url):
+        return _na_ekran_logowania("niedostepne", next)
+    adres, stan = await logowanie.rozpocznij(settings, request.app.state.database, next)
+    odpowiedz = RedirectResponse(adres, status_code=302, headers={"Cache-Control": "no-store"})
+    odpowiedz.set_cookie(
+        CIASTECZKO_LOGOWANIA,
+        stan,
+        max_age=int(logowanie.CZAS_LOGOWANIA.total_seconds()),
+        httponly=True,
+        secure=settings.cookie_secure,
+        samesite="lax",
+        path=SCIEZKA_LOGOWANIA,
+    )
+    return odpowiedz
+
+
+@router.get("/home/powrot", include_in_schema=False)
+async def powrot_home(request: Request) -> Response:
+    """Powrót z Home: sesja Nexusa dla przestrzeni konta i przejście pod zapamiętany adres."""
+    settings = request.app.state.settings
+    database: Database = request.app.state.database
+    parametry = dict(request.query_params)
+    try:
+        wynik = await logowanie.dokoncz(
+            settings, database, parametry, request.cookies.get(CIASTECZKO_LOGOWANIA, "")
+        )
+    except logowanie.BladLogowania as blad:
+        logger.info("Logowanie kontem Nexus Home nieudane: %s", blad.kod)
+        odmowa = _na_ekran_logowania(blad.kod, blad.dalej)
+        odmowa.delete_cookie(CIASTECZKO_LOGOWANIA, path=SCIEZKA_LOGOWANIA)
+        return odmowa
+    token = sesje.nowy_token()
+    czas = timedelta(days=settings.session_days)
+    await sesje.zaloz(
+        settings,
+        database,
+        konta.przestrzen(settings, wynik.sub),
+        token_hash(token),
+        czas,
+        client_ip(request),
+        request.headers.get("user-agent", ""),
+        wynik.tokeny,
+    )
+    odpowiedz = RedirectResponse(wynik.dalej, status_code=302, headers={"Cache-Control": "no-store"})
+    odpowiedz.delete_cookie(CIASTECZKO_LOGOWANIA, path=SCIEZKA_LOGOWANIA)
+    _ciasteczko_sesji(odpowiedz, settings, token, czas)
+    return odpowiedz
+
+
+@router.get("/home/konto", include_in_schema=False)
+async def konto_home(request: Request) -> Response:
+    """Panel konta w Nexus Home: profil, hasło, plan, płatności i grupa."""
+    return RedirectResponse(f"{request.app.state.settings.home_url.rstrip('/')}/konto", status_code=302)
+
+
+@router.get("/home/zaloz-konto", include_in_schema=False)
+async def zaloz_konto_home(request: Request) -> Response:
+    """Zakładanie konta w Nexus Home; po założeniu użytkownik loguje się do Nexusa tym kontem."""
+    return RedirectResponse(f"{request.app.state.settings.home_url.rstrip('/')}/zaloz-konto", status_code=302)
 
 
 def grupa_adresu(ip: str) -> str:
@@ -410,17 +358,6 @@ def grupa_adresu(ip: str) -> str:
     if isinstance(adres, ipaddress.IPv6Address):
         return str(ipaddress.IPv6Network(f"{adres}/64", strict=False))
     return str(adres)
-
-
-ZA_DUZO_PROB = "Zbyt wiele nieudanych prób logowania. Spróbuj za 15 minut."
-
-
-def klucz_konta(login: str) -> str:
-    """Klucz licznika prób dla loginu — znormalizowany jak przy wyszukiwaniu konta.
-
-    Liczy się każdy login, także nieistniejący, więc blokada nie zdradza, czy konto jest.
-    """
-    return login.strip().lower()[:320]
 
 
 def etap_licznika(settings: Any) -> str:
@@ -486,19 +423,13 @@ class LicznikKontGoscia:
 
     async def _z_bazy(self, database: Database, ip: str) -> bool:
         """Konta próbne założone z tego adresu (grupy adresów) w oknie — z sesji zapisanych w bazie."""
-        from nexus.models.portal import PortalUser
-
         od = utcnow() - timedelta(seconds=self._okno)
         async with database.session() as session:
             adresy = (
                 await session.execute(
                     select(UserSession.owner_id, UserSession.ip_address)
-                    .join(PortalUser, PortalUser.id == UserSession.owner_id)
-                    .where(
-                        PortalUser.plan == GOSC_PLAN,
-                        PortalUser.email.endswith(f"@{GOSC_DOMENA}"),
-                        PortalUser.created_at >= od,
-                    )
+                    .join(KontoHome, KontoHome.sub == UserSession.owner_id)
+                    .where(KontoHome.konto_probne.is_(True), KontoHome.utworzone_at >= od)
                 )
             ).all()
         grupa = grupa_adresu(ip)
@@ -552,44 +483,21 @@ return 0
 """
 
 
-# Konto próbne: pełna aplikacja bez rejestracji. Adres jest techniczny (nikt go nie
-# podaje i nie odbiera poczty), hasło losowe i nigdzie nie ujawniane — wejście daje
-# wyłącznie ciasteczko sesji wydane przy zakładaniu konta.
-GOSC_DOMENA = "goscie.danaco-nexus.local"
-GOSC_PLAN = "probny"
+# Konto próbne: pełna aplikacja bez rejestracji. Zakłada je Nexus Home na prośbę Nexusa (klucz
+# aplikacji): adres techniczny, losowe hasło, którego nikt nie zna — wejście daje wyłącznie
+# ciasteczko sesji wydane przy zakładaniu konta.
 GOSC_NAZWA = "Konto próbne"
 GOSC_DNI = 2
 
 
-async def _konto_goscia(database: Database) -> tuple[uuid.UUID, str]:
-    """Zakłada świeże konto próbne i zwraca jego identyfikator oraz nazwę."""
-    from nexus.models.portal import PortalUser
-
-    znacznik = secrets.token_hex(8)
-    uzytkownik = PortalUser(
-        email=f"probny-{znacznik}@{GOSC_DOMENA}",
-        password_hash=hasher.hash(secrets.token_urlsafe(32)),
-        name=GOSC_NAZWA,
-        plan=GOSC_PLAN,
-        active=True,
-    )
-    async with database.session() as session:
-        session.add(uzytkownik)
-        await session.flush()
-        owner = uzytkownik.id
-    return owner, GOSC_NAZWA
-
-
 @router.post("/gosc")
 async def gosc(request: Request, response: Response) -> dict[str, str]:
-    """Wejście do aplikacji bez rejestracji: własne konto próbne, własna przestrzeń.
+    """Wejście do aplikacji bez rejestracji: własne konto próbne w Home, własna przestrzeń w Nexusie.
 
-    Gość dostaje to samo okno co klient płacący — rozmowę, pliki i narzędzia — tyle że
-    na koncie, które wygasa i ma przydział startowy z okresu próbnego. Bez tego przycisk
-    „Wypróbuj” pokazywałby makietę zamiast produktu.
+    Gość dostaje to samo okno co klient płacący — rozmowę, pliki i narzędzia — tyle że na koncie,
+    które wygasa i ma przydział startowy z okresu próbnego (nadaje go Home).
     """
-    if request.headers.get(CSRF_HEADER) != "1":
-        raise HTTPException(status.HTTP_403_FORBIDDEN, "Brak nagłówka żądania aplikacji.")
+    sprawdz_naglowek(request)
     settings = request.app.state.settings
     database: Database = request.app.state.database
     limit: LicznikKontGoscia = request.app.state.goscie
@@ -602,25 +510,22 @@ async def gosc(request: Request, response: Response) -> dict[str, str]:
         )
     utworzone = False
     try:
-        owner, nazwa = await _konto_goscia(database)
-
-        from nexus.platnosci import kredyty as ksiega
-
-        await ksiega.przydziel(
-            database, owner, _kredyty_goscia(), "start", "Przydział konta próbnego"
+        try:
+            dane = await klient.zaloz_konto_probne(settings)
+        except klient.BladHome as blad:
+            logger.warning("Konto próbne: Nexus Home nie założył konta (%s).", blad)
+            raise HTTPException(
+                status.HTTP_503_SERVICE_UNAVAILABLE, "Wejście bez rejestracji jest chwilowo niedostępne."
+            ) from None
+        sub = uuid.UUID(str(dane["sub"]))
+        await konta.zapisz(
+            database, sub, {"name": dane.get("name", GOSC_NAZWA), "dostep": True}, konto_probne=True
         )
-        token = secrets.token_urlsafe(32)
+        token = sesje.nowy_token()
         czas = timedelta(days=GOSC_DNI)
-        async with database.session() as session:
-            session.add(
-                UserSession(
-                    token_hash=token_hash(token),
-                    owner_id=owner,
-                    expires_at=utcnow() + czas,
-                    ip_address=ip[:64],
-                    user_agent=request.headers.get("user-agent", "")[:300],
-                )
-            )
+        await sesje.zaloz(
+            settings, database, sub, token_hash(token), czas, ip, request.headers.get("user-agent", "")
+        )
         utworzone = True
     finally:
         if not utworzone:
@@ -628,29 +533,19 @@ async def gosc(request: Request, response: Response) -> dict[str, str]:
             # adresu, inaczej nieudane próby zjadałyby dobowy limit kont próbnych z tego łącza.
             await asyncio.shield(limit.zwolnij(ip, rezerwacja))
     _ciasteczko_sesji(response, settings, token, czas)
-    return {"username": nazwa, "gosc": "1"}
-
-
-def _kredyty_goscia() -> int:
-    """Przydział kredytów konta próbnego — tyle, ile daje okres próbny planu domyślnego."""
-    from nexus.platnosci.plany import PLAN_DOMYSLNY, pozycja_katalogu
-
-    pozycja = pozycja_katalogu(PLAN_DOMYSLNY)
-    return pozycja.probny_kredyty if pozycja else 300
+    return {"username": GOSC_NAZWA, "gosc": "1"}
 
 
 @router.post("/logout")
 async def logout(
     request: Request, response: Response, _: UserSession = Depends(require_session)
-) -> dict[str, bool]:
-    """Wylogowanie (usunięcie sesji)."""
-    token = token_sesji(request)
+) -> dict[str, Any]:
+    """Wylogowanie z Nexusa; ``wyloguj`` to adres wylogowania w Home (pusty dla konta próbnego)."""
     database: Database = request.app.state.database
-    async with database.session() as session:
-        await session.execute(delete(UserSession).where(UserSession.token_hash == token_hash(token)))
+    id_token = await sesje.zakoncz(database, token_hash(token_sesji(request)))
     settings = request.app.state.settings
     response.delete_cookie(settings.cookie_name, path="/", domain=settings.cookie_domain or None)
-    return {"ok": True}
+    return {"ok": True, "wyloguj": logowanie.adres_wylogowania(settings, id_token)}
 
 
 SSO_USER_HEADER = "X-Nexus-User"
@@ -699,34 +594,26 @@ async def sso(request: Request) -> Response:
 
 @router.get("/me")
 async def me(request: Request, sesja: UserSession = Depends(require_session)) -> dict[str, str]:
-    """Dane zalogowanego użytkownika i adres chmury osobistej (pusty, gdy brak).
+    """Nazwa zalogowanego konta (z Home), adres chmury osobistej (pusty, gdy brak) i znacznik konta próbnego.
 
-    Konto klienta widzi własną nazwę, nie nazwę administratora instalacji: nazwa z ustawień
-    dotyczy wyłącznie właściciela instalacji.
-
-    Adres chmury dostaje wyłącznie właściciel. Logowanie jednokrotne (``sso``) wpuszcza do
-    Nextcloud tylko jego, a klienci nie mają tam jeszcze własnych kont — odsyłacz prowadziłby
-    ich na ekran logowania, którego nie przejdą. Pliki klienta działają w Nexusie bez zmian.
+    Adres chmury dostaje właściciel instalacji i konto z własnym kontem Nextcloud (plan z synchronizacją).
     """
-    from nexus.models.portal import PortalUser
-
+    settings = request.app.state.settings
     database: Database = request.app.state.database
-    async with database.session() as session:
-        if sesja.owner_id != ADMIN_OWNER:
-            konto = await session.get(PortalUser, sesja.owner_id)
-            if konto is None:
-                raise HTTPException(
-                    status.HTTP_401_UNAUTHORIZED, "Konto nie istnieje – zaloguj się ponownie."
-                )
-            chmura = konto_chmury(request.app.state.settings, sesja.owner_id)
-            return {
-                "username": konto.name or konto.email,
-                "cloud_url": request.app.state.settings.chmura_public_url if chmura else "",
-                "gosc": "1" if konto.plan == GOSC_PLAN else "",
-            }
-        record = await session.get(Setting, USERNAME_KEY)
+    sub = konta.konto_home(settings, sesja.owner_id)
+    wpis = await konta.pobierz(database, sub) if sub is not None else None
+    if sesja.owner_id == ADMIN_OWNER:
+        nazwa = (wpis.nazwa or wpis.email) if wpis is not None else ""
+        return {
+            "username": nazwa or NAZWA_ADMINISTRATORA,
+            "cloud_url": settings.chmura_public_url,
+            "gosc": "",
+        }
+    if wpis is None:
+        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Konto nie istnieje – zaloguj się ponownie.")
+    chmura = konto_chmury(settings, sesja.owner_id)
     return {
-        "username": record.value if record else DEFAULT_USERNAME,
-        "cloud_url": request.app.state.settings.chmura_public_url,
-        "gosc": "",
+        "username": wpis.nazwa or wpis.email,
+        "cloud_url": settings.chmura_public_url if chmura else "",
+        "gosc": "1" if wpis.konto_probne else "",
     }

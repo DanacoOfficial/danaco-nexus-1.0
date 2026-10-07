@@ -2,8 +2,9 @@
 
 Moduł Ustawienia w aplikacji miał do tej pory trzy kafelki motywu i listę głosów —
 wszystko inne albo nie istniało, albo siedziało w ``localStorage`` jednej przeglądarki.
-Tu są ustawienia, które należą do konta i jadą za nim na każde urządzenie: profil,
-hasło, preferencje pracy, sesje zalogowanych przeglądarek i eksport danych.
+Tu są ustawienia, które należą do konta i jadą za nim na każde urządzenie: preferencje pracy,
+sesje zalogowanych przeglądarek i eksport danych. Profil, hasło, plan i płatności zmienia się
+w panelu konta Nexus Home (``/api/auth/home/konto``).
 
 Preferencje są dokumentem JSON w ``ustawienia_konta`` z wykazem dozwolonych kluczy
 (``POLA``). Klucz spoza wykazu jest odrzucany, a nie zapisywany po cichu: dokument ma
@@ -12,30 +13,15 @@ zostać zbiorem ustawień, a nie workiem, do którego dowolny klient wrzuca, co 
 
 from __future__ import annotations
 
-import uuid
 from typing import Any
 
 from fastapi import APIRouter, Depends, HTTPException, Request, status
-from pydantic import BaseModel, Field
 from sqlalchemy import delete, select
 
-from nexus.api.auth import (
-    ADMIN_OWNER,
-    DEFAULT_USERNAME,
-    GOSC_PLAN,
-    USERNAME_KEY,
-    client_ip,
-    require_session,
-    token_hash,
-    token_sesji,
-)
-from nexus.db import Conversation, Database, Setting, UserSession, utcnow
-from nexus.models.portal import PortalUser
+from nexus.api.auth import require_session, token_hash, token_sesji
+from nexus.db import ADMIN_OWNER, Conversation, Database, UserSession, utcnow
+from nexus.home import konta
 from nexus.models.ustawienia import UstawieniaKonta
-from nexus.oidc import chmura as chmura_oidc
-from nexus.portal import formaty_poczty as formaty
-from nexus.portal import konta, poczta_portalu
-from nexus.portal.ustawienia import portal_settings
 
 router = APIRouter(prefix="/api/konto", tags=["konto"], dependencies=[Depends(require_session)])
 
@@ -57,12 +43,6 @@ DOMYSLNE: dict[str, Any] = {nazwa: wartosc for nazwa, (_, wartosc, _) in POLA.it
 
 def _baza(request: Request) -> Database:
     return request.app.state.database
-
-
-async def _konto(session: Any, owner_id: uuid.UUID) -> PortalUser | None:
-    if owner_id == ADMIN_OWNER:
-        return None
-    return await session.get(PortalUser, owner_id)
 
 
 def _oczysc(dane: dict[str, Any]) -> dict[str, Any]:
@@ -93,119 +73,21 @@ def _oczysc(dane: dict[str, Any]) -> dict[str, Any]:
     return wynik
 
 
-class ZmianaProfilu(BaseModel):
-    name: str = Field("", max_length=120)
-    company: str = Field("", max_length=200)
-
-
-class ZmianaHasla(BaseModel):
-    current_password: str = Field(min_length=1, max_length=200)
-    new_password: str = Field(min_length=1, max_length=200)
-    #: Wybór klienta: bez niego zalogowane urządzenia działają dalej.
-    wyloguj_wszedzie: bool = False
-
-
 @router.get("")
 async def profil(request: Request, sesja: UserSession = Depends(require_session)) -> dict[str, Any]:
-    """Kto jest zalogowany: nazwa, adres, plan i stan potwierdzenia adresu."""
-    async with _baza(request).session() as session:
-        konto = await _konto(session, sesja.owner_id)
-        if konto is None:
-            record = await session.get(Setting, USERNAME_KEY)
-            return {
-                "nazwa": record.value if record else DEFAULT_USERNAME,
-                "email": "",
-                "firma": "",
-                "plan": "administrator",
-                "gosc": False,
-                "adres_potwierdzony": True,
-                "wlasne_konto": False,
-            }
-        return {
-            "nazwa": konto.name or konto.email,
-            "email": konto.email,
-            "firma": konto.company,
-            "plan": konto.plan,
-            "gosc": konto.plan == GOSC_PLAN,
-            "adres_potwierdzony": konto.email_confirmed_at is not None,
-            "wlasne_konto": True,
-        }
-
-
-@router.patch("")
-async def zmien_profil(
-    payload: ZmianaProfilu, request: Request, sesja: UserSession = Depends(require_session)
-) -> dict[str, Any]:
-    """Zmienia nazwę wyświetlaną i firmę."""
-    async with _baza(request).session() as session:
-        konto = await _konto(session, sesja.owner_id)
-        if konto is None:
-            raise HTTPException(
-                status.HTTP_400_BAD_REQUEST,
-                "Profil administratora instalacji zmienia się w panelu administratora.",
-            )
-        konto.name = payload.name.strip()[:120]
-        konto.company = payload.company.strip()[:200]
-        konto.updated_at = utcnow()
-    return await profil(request, sesja)
-
-
-@router.post("/haslo")
-async def zmien_haslo(
-    payload: ZmianaHasla, request: Request, sesja: UserSession = Depends(require_session)
-) -> dict[str, bool]:
-    """Zmienia hasło konta klienta (wymaga obecnego); nie dotyczy konta próbnego.
-
-    Powiadomienie idzie na adres konta tak samo jak po zmianie w portalu — zmiany, której
-    właściciel nie zlecił, nie da się inaczej zauważyć.
-    """
-    async with _baza(request).session() as session:
-        konto = await _konto(session, sesja.owner_id)
-        if konto is None:
-            raise HTTPException(
-                status.HTTP_400_BAD_REQUEST,
-                "Hasło administratora instalacji zmienia się w panelu administratora.",
-            )
-        if konto.plan == GOSC_PLAN:
-            raise HTTPException(
-                status.HTTP_400_BAD_REQUEST,
-                "Konto próbne nie ma hasła. Żeby pracować dłużej niż 2 dni, załóż zwykłe konto — "
-                "pliki z konta próbnego pobierz wcześniej.",
-            )
-        if not konta.haslo_zgodne(konto, payload.current_password):
-            raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Obecne hasło jest nieprawidłowe.")
-        try:
-            konta.sprawdz_nowe_haslo(konto, payload.new_password)
-            # Przy wylogowaniu wszędzie bieżące okno (albo urządzenie) zostaje zalogowane.
-            biezacy = token_sesji(request)
-            urzadzenie = getattr(request.state, "device", None)
-            await konta.ustaw_haslo(
-                session,
-                konto,
-                payload.new_password,
-                wyloguj_wszedzie=payload.wyloguj_wszedzie,
-                zachowaj_sesje_aplikacji=token_hash(biezacy) if biezacy else "",
-                zachowaj_klucz=uuid.UUID(urzadzenie["id"]) if urzadzenie else None,
-            )
-        except konta.BladKonta as error:
-            raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, str(error)) from error
-        adres, imie = konto.email, formaty.imie(konto.name)
+    """Kto jest zalogowany: nazwa, adres i plan według Nexus Home; zmiany — w panelu konta Home."""
     settings = request.app.state.settings
-    if payload.wyloguj_wszedzie:
-        await chmura_oidc.cofnij_bez_bledu(settings, request.app.state.database, sesja.owner_id)
-    await poczta_portalu.wyslij_teraz(
-        settings,
-        portal_settings(settings),
-        adres,
-        "haslo-zmienione",
-        imie=imie,
-        czas=formaty.data_czas(utcnow()),
-        urzadzenie=formaty.urzadzenie(request.headers.get("user-agent", "")),
-        adres_ip=client_ip(request),
-        zachowana_sesja=True,
-        wylogowano=payload.wyloguj_wszedzie,
-    )
-    return {"ok": True}
+    sub = konta.konto_home(settings, sesja.owner_id)
+    wpis = await konta.pobierz(_baza(request), sub) if sub is not None else None
+    administrator = sesja.owner_id == ADMIN_OWNER
+    return {
+        "nazwa": (wpis.nazwa or wpis.email) if wpis is not None else "Administrator",
+        "email": wpis.email if wpis is not None else "",
+        "plan": "administrator" if administrator else (wpis.plan if wpis is not None else ""),
+        "gosc": bool(wpis is not None and wpis.konto_probne),
+        "wlasne_konto": not administrator,
+        "panel_konta": "/api/auth/home/konto",
+    }
 
 
 @router.get("/preferencje")

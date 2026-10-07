@@ -1092,7 +1092,7 @@ async def kanal(websocket: WebSocket) -> None:
         return
     wlasciciel = sesja_konta.owner_id
     # Chromium na serwerze nie jest dostępny w koncie próbnym: ani podgląd, ani start z paska adresu.
-    if await pulapy.czy_gosc(websocket.app.state.database, wlasciciel):
+    if await pulapy.czy_gosc(websocket.app.state.settings, wlasciciel):
         await websocket.send_json(
             {
                 "typ": "blad",

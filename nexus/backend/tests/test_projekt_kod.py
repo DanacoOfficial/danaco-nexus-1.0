@@ -226,7 +226,7 @@ def test_spis_bibliotek_liczy_z_dysku_i_nie_wybiera_za_model(tmp_path: Path) -> 
 # Nazwa pliku pochodzi z planu naprawy – historycznie leżą tu też testy zestawu stron.
 
 from fastapi.testclient import TestClient  # noqa: E402
-from test_api import HEADERS, client, set_password, settings  # noqa: E402, F401
+from test_api import HEADERS, client, przygotuj_baze, settings  # noqa: E402, F401
 from test_edycja_plikow_kod import (  # noqa: E402, F401
     PROJEKT,
     dodaj_przebieg,
@@ -579,7 +579,7 @@ def test_usuniecie_projektu_jednego_konta_nie_dotyka_drugiego(client: TestClient
 
 def test_projekt_sprzed_przestrzeni_kont_zostaje_na_miejscu(client: TestClient, settings: Settings) -> None:  # noqa: F811
     """Migracja bez przenoszenia: katalogi i wykaz z poprzedniego układu działają bez zmian."""
-    set_password(settings)
+    przygotuj_baze(settings)
     zaloguj(client)
     stary = settings.kod_dir / "stary"
     stary.mkdir(parents=True)

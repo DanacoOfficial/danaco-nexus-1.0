@@ -107,7 +107,7 @@ describe("powierzchnie przed zakupem", () => {
   it("stopka portalu pokazuje nazwę firmy bez oznaczeń rejestrowych ani adresu", async () => {
     vi.stubGlobal("fetch", async (adres: string) => {
       const dane = adres.includes("/stan")
-        ? { registration_open: true, admin: false }
+        ? { admin: false }
         : adres.includes("/sesja")
           ? { konto: null }
           : { items: [], total: 0, page: 1, pages: 1, per_page: 10 };

@@ -17,10 +17,10 @@ from typing import Any
 
 import pytest
 from fastapi.testclient import TestClient
+from sesja_pomoc import zaloguj_administratora
 
 from nexus import cli
 from nexus.api.app import create_app
-from nexus.api.auth import set_admin_credentials
 from nexus.config import Settings
 from nexus.db import Database
 from nexus.portal import prerender
@@ -208,17 +208,11 @@ def klient(ustawienia: Settings, monkeypatch: pytest.MonkeyPatch) -> Iterator[Te
     async def ustaw() -> None:
         baza = Database(ustawienia.database_url)
         await baza.create_schema()
-        await set_admin_credentials(baza, "admin", HASLO)
         await baza.close()
 
     asyncio.run(ustaw())
     with TestClient(create_app(ustawienia)) as k:
-        assert (
-            k.post(
-                "/api/auth/login", json={"username": "admin", "password": HASLO}, headers=HEADERS
-            ).status_code
-            == 200
-        )
+        zaloguj_administratora(k)
         yield k
 
 

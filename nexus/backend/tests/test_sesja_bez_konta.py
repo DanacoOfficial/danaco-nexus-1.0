@@ -1,4 +1,4 @@
-"""Sesja okna albo klucz urządzenia konta, którego nie ma w portalu, nie dostaje danych administratora."""
+"""Sesja okna albo klucz urządzenia konta, którego Nexus Home już nie zna, nie dostaje żadnych danych."""
 
 from __future__ import annotations
 
@@ -7,16 +7,21 @@ import uuid
 from datetime import timedelta
 
 from fastapi.testclient import TestClient
-from test_api import client, set_password, settings  # noqa: F401
+from home_atrapa import AtrapaHome
+from test_api import client, przygotuj_baze, settings  # noqa: F401
 
 from nexus.api.auth import token_hash
 from nexus.config import Settings
 from nexus.db import Database, DeviceToken, UserSession, utcnow
 
 
-def test_sesja_i_klucz_konta_bez_rekordu_dostaja_401(client: TestClient, settings: Settings) -> None:  # noqa: F811
-    set_password(settings)
-    usuniete_konto = uuid.uuid4()
+def test_sesja_i_klucz_konta_bez_rekordu_dostaja_401(
+    client: TestClient,  # noqa: F811
+    settings: Settings,  # noqa: F811
+    home: AtrapaHome,
+) -> None:
+    przygotuj_baze(settings)
+    usuniete_konto = home.konto(istnieje=False).sub
     token = uuid.uuid4().hex
     klucz = f"nxd_{uuid.uuid4().hex}"
 

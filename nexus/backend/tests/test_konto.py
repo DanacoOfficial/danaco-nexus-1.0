@@ -1,26 +1,27 @@
-"""Ustawienia konta: profil, hasło, preferencje, sesje i eksport danych.
+"""Ustawienia konta: profil z Nexus Home, preferencje, sesje i eksport danych.
 
-Moduł Ustawienia w aplikacji pokazywał wcześniej wyłącznie motyw i listę głosów, bo nic
-innego nie miało po stronie serwera swojego punktu. Te testy pilnują, że ma: preferencje
-przeżywają wylogowanie, obce klucze są odrzucane, a hasło konta próbnego pozostaje poza
-zasięgiem (konto próbne go nie ma).
+Profil, hasło, plan i płatności zmienia się w panelu konta Nexus Home; Nexus pokazuje profil
+i prowadzi preferencje, sesje przeglądarek i eksport. Preferencje przeżywają wylogowanie,
+a obce klucze są odrzucane.
 """
 
 from __future__ import annotations
 
 import asyncio
+import uuid
 from collections.abc import Iterator
 from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
+from home_atrapa import AtrapaHome
+from sesja_pomoc import zaloguj, zaloguj_administratora
 
 from nexus.api.app import create_app
-from nexus.api.auth import set_admin_credentials
 from nexus.config import Settings
 from nexus.db import Database
+from nexus.home import konta
 
-HASLO = "haslo-administratora-2026"
 HEADERS = {"X-Nexus-Request": "1"}
 
 
@@ -49,28 +50,49 @@ def client(settings: Settings) -> Iterator[TestClient]:
     async def przygotuj() -> None:
         database = Database(settings.database_url)
         await database.create_schema()
-        await set_admin_credentials(database, "admin", HASLO)
         await database.close()
 
     asyncio.run(przygotuj())
     with TestClient(create_app(settings)) as test_client:
-        response = test_client.post(
-            "/api/auth/login", json={"username": "admin", "password": HASLO}, headers=HEADERS
-        )
-        assert response.status_code == 200, response.text
+        zaloguj_administratora(test_client)
         yield test_client
 
 
 def test_profil_administratora_nie_jest_kontem_klienta(client: TestClient) -> None:
     dane = client.get("/api/konto").json()
-    assert dane["nazwa"] == "admin"
-    assert dane["wlasne_konto"] is False
-    # Profil i hasło właściciela instalacji zmienia się w panelu administratora, nie tutaj.
-    assert client.patch("/api/konto", json={"name": "Inny"}, headers=HEADERS).status_code == 400
-    odpowiedz = client.post(
-        "/api/konto/haslo", json={"current_password": HASLO, "new_password": "x"}, headers=HEADERS
+    assert dane == {
+        "nazwa": "Administrator",
+        "email": "",
+        "plan": "administrator",
+        "gosc": False,
+        "wlasne_konto": False,
+        "panel_konta": "/api/auth/home/konto",
+    }
+    # Profil i hasło zmienia się w panelu konta Nexus Home, nie tutaj.
+    assert client.patch("/api/konto", json={"name": "Inny"}, headers=HEADERS).status_code == 405
+    assert client.post("/api/konto/haslo", json={}, headers=HEADERS).status_code == 404
+
+
+def test_profil_konta_klienta_z_pamieci_kont_home(client: TestClient, home: AtrapaHome) -> None:
+    konto = home.konto(name="Anna Kowalska", email="anna@example.com")
+    asyncio.run(
+        _zapamietaj(client, konto.sub, {"name": "Anna Kowalska", "email": "anna@example.com", "plan": "pro"})
     )
-    assert odpowiedz.status_code == 400
+    zaloguj(client, konto.sub)
+    assert client.get("/api/konto").json() == {
+        "nazwa": "Anna Kowalska",
+        "email": "anna@example.com",
+        "plan": "pro",
+        "gosc": False,
+        "wlasne_konto": True,
+        "panel_konta": "/api/auth/home/konto",
+    }
+
+
+async def _zapamietaj(client: TestClient, sub: uuid.UUID, dane: dict[str, str]) -> None:
+    database = Database(client.app.state.settings.database_url)  # type: ignore[attr-defined]
+    await konta.zapisz(database, sub, {**dane, "dostep": True})
+    await database.close()
 
 
 def test_preferencje_maja_wartosci_domyslne_i_zapisuja_sie(client: TestClient) -> None:
@@ -119,7 +141,7 @@ def test_sesje_pokazuja_biezaca_przegladarke(client: TestClient) -> None:
 def test_eksport_zawiera_profil_preferencje_i_spis_rozmow(client: TestClient) -> None:
     dane = client.get("/api/konto/eksport").json()
     assert set(dane) == {"wygenerowano", "profil", "preferencje", "rozmowy"}
-    assert dane["profil"]["nazwa"] == "admin"
+    assert dane["profil"]["nazwa"] == "Administrator"
     assert dane["preferencje"]["motyw"] == "dark"
     assert isinstance(dane["rozmowy"], list)
 
@@ -128,7 +150,6 @@ def test_ustawienia_wymagaja_zalogowania(settings: Settings) -> None:
     with TestClient(create_app(settings)) as anonim:
         assert anonim.get("/api/konto").status_code == 401
         assert anonim.get("/api/konto/preferencje").status_code == 401
-
 
 
 def test_katalog_kitu_podaje_presety_z_polskimi_nazwami(client: TestClient) -> None:

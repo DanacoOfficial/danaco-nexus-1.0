@@ -28,7 +28,7 @@ from nexus.api.auth import COOKIE_NAME
 from nexus.config import Settings, get_settings
 from nexus.db import Database
 from nexus.platnosci import publikacja
-from nexus.platnosci.uprawnienia import STRONY_BEZ_LIMITU, limity_planu
+from nexus.platnosci.uprawnienia import STRONY_BEZ_LIMITU, limit_stron, limity_uzytkownika
 from nexus.tools import registry
 from nexus.tools.base import ToolContext, ToolError
 from nexus.tworczy.strony import SiteStore, site_store
@@ -74,20 +74,23 @@ def klient(settings: Settings) -> Iterator[TestClient]:
         yield client
 
 
-def test_limity_zawieraja_strony(bramka: None) -> None:
+def test_limity_zawieraja_strony(bramka: None, settings: Settings) -> None:
     """Odpowiedź API limitów (``Limity.mapa``) ma klucz „strony”; okres próbny i brak planu — 0."""
-    assert limity_planu("pro", "aktywna").mapa()["strony"] == 2
-    assert limity_planu("osobisty", "aktywna").strony == 1
-    assert limity_planu("zespol", "aktywna").strony == 0  # „*=0”
+    assert limit_stron("pro", False) == 2
+    assert limit_stron("osobisty", False) == 1
+    assert limit_stron("zespol", False) == 0  # „*=0”
     # Okres próbny planu i konto bez opłaconego planu — klucz „probny”, bez wpisu 0.
-    assert limity_planu("osobisty", "probna").strony == 0
-    assert limity_planu("pro", "brak").strony == 0
+    assert limit_stron("osobisty", True) == 0
+    pro, _ = _konto(settings, "pro")
+    bez_planu, _ = _konto(settings, "pro", "brak")
+    assert asyncio.run(limity_uzytkownika(settings, pro)).mapa()["strony"] == 2
+    assert asyncio.run(limity_uzytkownika(settings, bez_planu)).strony == 0
 
 
 def test_bez_bramki_limitu_stron_nie_ma() -> None:
     """Bez ``NEXUS_STRONY_LIMITY`` (dziś na produkcji) publikacja działa jak dotąd."""
     get_settings.cache_clear()
-    assert limity_planu("osobisty", "probna").mapa()["strony"] == STRONY_BEZ_LIMITU
+    assert limit_stron("osobisty", True) == STRONY_BEZ_LIMITU
     assert not publikacja.bramka_wlaczona()
 
 

@@ -209,7 +209,7 @@ def test_wartosci_ns341156_daja_uklad_planu(tmp_path: Path) -> None:
     assert wynik.returncode == 0, wynik.stderr
     jednostki = {p.name: p.read_text(encoding="utf-8") for p in tmp_path.iterdir()}
     uslugi = {nazwa: tekst for nazwa, tekst in jednostki.items() if nazwa.endswith(".service")}
-    assert len(jednostki) == len(_szablony()) and len(uslugi) == 16
+    assert len(jednostki) == len(_szablony()) and len(uslugi) == 18
     # Powiadomienie o awarii działa jako root (hasło poczty w pliku roota, stan każdej jednostki) —
     # jedyna usługa poza kontem usług; reszta testu dotyczy usług Nexusa.
     powiadom = uslugi.pop("danaco-powiadom@.service").splitlines()
@@ -598,6 +598,8 @@ LIMITY_USLUG = {
     "danaco-nexus-valkey.service": ("1536M", "128"),
     "danaco-nexus-valkey-przedsionek.service": ("512M", "64"),
     "danaco-nexus-languagetool.service": ("3G", "256"),
+    "danaco-nexus-home.service": ("2G", "512"),
+    "danaco-nexus-home-przedsionek.service": ("1G", "256"),
 }
 
 

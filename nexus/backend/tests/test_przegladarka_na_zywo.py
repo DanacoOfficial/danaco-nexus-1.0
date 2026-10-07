@@ -251,7 +251,7 @@ from typing import Any  # noqa: E402
 
 from fastapi.testclient import TestClient  # noqa: E402
 from starlette.websockets import WebSocketDisconnect  # noqa: E402
-from test_api import login, set_password  # noqa: E402
+from test_api import login, przygotuj_baze  # noqa: E402
 
 from nexus.api.app import create_app  # noqa: E402
 from nexus.api.modules import przegladarka_na_zywo as kanal  # noqa: E402
@@ -1050,7 +1050,7 @@ def ustawienia(tmp_path: Path) -> Settings:
 
 @pytest.fixture
 def klient(ustawienia: Settings) -> Iterator[TestClient]:
-    set_password(ustawienia)
+    przygotuj_baze(ustawienia)
     with TestClient(create_app(ustawienia)) as testowy:
         login(testowy)
         yield testowy

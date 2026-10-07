@@ -7,7 +7,7 @@ from collections.abc import Iterator
 
 import pytest
 from fastapi.testclient import TestClient
-from test_api import HEADERS, login, set_password
+from test_api import HEADERS, login, przygotuj_baze
 from test_tworczy import settings  # noqa: F401  (fixture)
 
 from nexus.api.app import create_app
@@ -20,7 +20,7 @@ SKRYPT = '<script src="/podglad/narzedzia.js"></script>'
 
 @pytest.fixture
 def client(settings: Settings) -> Iterator[TestClient]:
-    set_password(settings)
+    przygotuj_baze(settings)
     with TestClient(create_app(settings)) as test_client:
         login(test_client)
         yield test_client

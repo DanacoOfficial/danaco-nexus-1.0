@@ -1,4 +1,7 @@
-"""Usunięcie danych konta: tylko dane tego konta, razem z plikami na dysku; konto właściciela nietykalne."""
+"""Usunięcie danych konta: tylko dane tego konta, razem z plikami na dysku; konto właściciela nietykalne.
+
+Konto usunięte w Nexus Home traci dane w Nexusie przy uzgodnieniu kont; konto próbne — po wygaśnięciu.
+"""
 
 from __future__ import annotations
 
@@ -9,17 +12,23 @@ from datetime import timedelta
 from pathlib import Path
 
 import pytest
-from sqlalchemy import func, select
+from home_atrapa import AtrapaHome
+from sqlalchemy import func, select, update
 
 from nexus.agent.piaskownica import pamiec_budow
-from nexus.api.auth import GOSC_DOMENA, GOSC_PLAN, token_hash
+from nexus.api.auth import token_hash
 from nexus.config import Settings
 from nexus.db import ADMIN_OWNER, Conversation, Database, Message, Run, StoredFile, UserSession, utcnow
-from nexus.models.portal import PortalUser
+from nexus.home import konta
+from nexus.models.konta_home import KontoHome
 from nexus.models.research import KnowledgeCollection, KnowledgeNote
-from nexus.platnosci.model import Subskrypcja
 from nexus.storage import FileStorage
-from nexus.usuwanie_konta import UsuniecieNiedozwolone, usun_dane_konta, usun_wygasle_konta_probne
+from nexus.usuwanie_konta import (
+    UsuniecieNiedozwolone,
+    usun_dane_konta,
+    usun_wygasle_konta_probne,
+    uzgodnij_konta_z_home,
+)
 
 
 @pytest.fixture
@@ -94,7 +103,7 @@ def test_usuwa_dane_konta_i_zostawia_cudze(ustawienia: Settings) -> None:
 
         wynik = await usun_dane_konta(ustawienia, database, klient)
 
-        assert wynik == {"rozmowy": 1, "pliki": 1, "kolekcje": 1, "subskrypcje": 0}
+        assert wynik == {"rozmowy": 1, "pliki": 1, "kolekcje": 1}
         assert not plik_klienta.exists(), "plik konta ma zniknąć z dysku"
         assert plik_innego.is_file(), "pliki innego konta zostają"
         assert not budowy[klient].exists(), "pamięć budów konta ma zniknąć"
@@ -120,50 +129,99 @@ def test_danych_wlasciciela_instalacji_nie_da_sie_usunac(ustawienia: Settings) -
     asyncio.run(run())
 
 
-def test_sprzatanie_usuwa_tylko_wygasle_konta_probne(ustawienia: Settings) -> None:
+def test_sprzatanie_usuwa_tylko_wygasle_konta_probne(ustawienia: Settings, home: AtrapaHome) -> None:
+    """Wygasłe konto próbne bez aktywnej sesji znika w Home i w Nexusie; konto z płatnością zostaje."""
+
     async def run() -> None:
         database = Database(ustawienia.database_url)
         await database.create_schema()
         dawno = utcnow() - timedelta(days=5)
-
-        def gosc(znacznik: str, utworzone: object) -> PortalUser:
-            return PortalUser(
-                email=f"probny-{znacznik}@{GOSC_DOMENA}",
-                password_hash="x",
-                name="Konto próbne",
-                plan=GOSC_PLAN,
-                active=True,
-                created_at=utworzone,
-            )
-
-        wygasly, z_sesja, swiezy = gosc("a", dawno), gosc("b", dawno), gosc("c", utcnow())
-        klient = PortalUser(
-            email="klient@example.com",
-            password_hash="x",
-            name="Klient",
-            plan="start",
-            active=True,
-            created_at=dawno,
-        )
+        wygasly, z_sesja, swiezy, z_platnoscia = (home.bez_planu(konto_probne=True).sub for _ in range(4))
+        home.konto(z_platnoscia, konto_probne=False)
+        klient = home.konto().sub
+        for sub, utworzone, probne in (
+            (wygasly, dawno, True),
+            (z_sesja, dawno, True),
+            (swiezy, utcnow(), True),
+            (z_platnoscia, dawno, True),
+            (klient, dawno, False),
+        ):
+            await konta.zapisz(database, sub, {"name": "Konto"}, konto_probne=probne)
+            async with database.session() as session:
+                await session.execute(
+                    update(KontoHome).where(KontoHome.sub == sub).values(utworzone_at=utworzone)
+                )
         async with database.session() as session:
-            session.add_all([wygasly, z_sesja, swiezy, klient])
-            await session.flush()
             session.add_all(
                 [
-                    Conversation(id=uuid.uuid4(), owner_id=wygasly.id, title="Próba"),
+                    Conversation(id=uuid.uuid4(), owner_id=wygasly, title="Próba"),
                     UserSession(
                         token_hash=token_hash("aktywna"),
-                        owner_id=z_sesja.id,
+                        owner_id=z_sesja,
                         expires_at=utcnow() + timedelta(hours=3),
                     ),
                 ]
             )
 
         assert await usun_wygasle_konta_probne(ustawienia, database) == 1
+        assert home.usuniete_probne == [wygasly]
         async with database.session() as session:
-            zostaly = set((await session.scalars(select(PortalUser.email))).all())
-        assert zostaly == {z_sesja.email, swiezy.email, klient.email}
-        assert await _liczba(database, Conversation, owner_id=wygasly.id) == 0
+            zostaly = set((await session.scalars(select(KontoHome.sub))).all())
+            platne = await session.get(KontoHome, z_platnoscia)
+        assert zostaly == {z_sesja, swiezy, z_platnoscia, klient}
+        assert platne is not None and platne.konto_probne is False, "konto z płatnością przestaje być próbne"
+        assert await _liczba(database, Conversation, owner_id=wygasly) == 0
+        # Przerwa w Home: konto próbne czeka na następny bieg.
+        home.awaria = True
+        async with database.session() as session:
+            await session.execute(update(KontoHome).where(KontoHome.sub == swiezy).values(utworzone_at=dawno))
+        assert await usun_wygasle_konta_probne(ustawienia, database) == 0
+        await database.close()
+
+    asyncio.run(run())
+
+
+def test_uzgodnienie_usuwa_dane_kont_usunietych_w_home(ustawienia: Settings, home: AtrapaHome) -> None:
+    """RODO: konto usunięte w Home traci dane w Nexusie; konto nieznane Nexusowi (sprzed Home) zostaje."""
+
+    async def run() -> None:
+        database = Database(ustawienia.database_url)
+        await database.create_schema()
+        magazyn = FileStorage(ustawienia.files_dir)
+        usuniete, zywe, sprzed_home = home.konto(), home.konto(), uuid.uuid4()
+        home.konto(sprzed_home, istnieje=False)
+        plik_usunietego = await _konto_z_danymi(database, magazyn, usuniete.sub)
+        await _konto_z_danymi(database, magazyn, zywe.sub)
+        await _konto_z_danymi(database, magazyn, sprzed_home)
+        await _konto_z_danymi(database, magazyn, ADMIN_OWNER)
+        for konto in (usuniete, zywe):
+            await konta.zapisz(database, konto.sub, {"name": "Konto"})
+        dawno = utcnow() - timedelta(days=2)
+        async with database.session() as session:
+            await session.execute(update(KontoHome).values(sprawdzono_at=dawno))
+
+        home.konto(usuniete.sub, istnieje=False)
+        assert await uzgodnij_konta_z_home(ustawienia, database) == 1
+        assert not plik_usunietego.exists()
+        for owner, liczba in ((usuniete.sub, 0), (zywe.sub, 1), (sprzed_home, 1), (ADMIN_OWNER, 1)):
+            assert await _liczba(database, Conversation, owner_id=owner) == liczba, owner
+        async with database.session() as session:
+            assert await session.get(KontoHome, usuniete.sub) is None
+            wpis = await session.get(KontoHome, zywe.sub)
+        assert wpis is not None and wpis.sprawdzono_at > dawno
+        sprawdzone = [sciezka for _, sciezka in home.wywolania]
+        assert f"/api/dostep/konta/{ADMIN_OWNER}" not in sprawdzone
+
+        # Świeżo sprawdzone konta nie są pytane ponownie; przerwa w Home niczego nie usuwa.
+        home.wywolania.clear()
+        home.konto(zywe.sub, istnieje=False)
+        assert await uzgodnij_konta_z_home(ustawienia, database) == 0
+        assert [s for _, s in home.wywolania] == [f"/api/dostep/konta/{sprzed_home}"]
+        async with database.session() as session:
+            await session.execute(update(KontoHome).values(sprawdzono_at=dawno))
+        home.awaria = True
+        assert await uzgodnij_konta_z_home(ustawienia, database) == 0
+        assert await _liczba(database, Conversation, owner_id=zywe.sub) == 1
         await database.close()
 
     asyncio.run(run())
@@ -201,144 +259,10 @@ def test_sprzatanie_kasuje_wygasle_sesje_i_stara_historie_dzialan(ustawienia: Se
             "sesje": 1,
             "dzialania": 1,
             "poczta": 0,
-            "urzadzenia": 0,
-            "oidc": 0,
+            "logowania": 0,
         }
         assert await _liczba(database, UserSession) == 1
         assert await _liczba(database, PendingAction) == 2
         await database.close()
 
     asyncio.run(run())
-
-
-def _gosc(znacznik: str, utworzone: object) -> PortalUser:
-    return PortalUser(
-        email=f"probny-{znacznik}@{GOSC_DOMENA}",
-        password_hash="x",
-        name="Konto próbne",
-        plan=GOSC_PLAN,
-        active=True,
-        created_at=utworzone,
-    )
-
-
-def test_usuniecie_konta_zabiera_subskrypcje_bez_stripe(ustawienia: Settings) -> None:
-    """Rekord bez identyfikatorów Stripe znika z kontem; z klientem Stripe zostaje (dane rozliczeniowe)."""
-
-    async def run() -> None:
-        database = Database(ustawienia.database_url)
-        await database.create_schema()
-        bez_stripe, ze_stripe = uuid.uuid4(), uuid.uuid4()
-        async with database.session() as session:
-            session.add_all(
-                [
-                    Subskrypcja(uzytkownik=str(bez_stripe), plan_kod="osobisty", status="brak"),
-                    Subskrypcja(
-                        uzytkownik=str(ze_stripe),
-                        plan_kod="pro",
-                        status="anulowana",
-                        stripe_customer_id="cus_1",
-                    ),
-                ]
-            )
-
-        assert (await usun_dane_konta(ustawienia, database, bez_stripe))["subskrypcje"] == 1
-        assert (await usun_dane_konta(ustawienia, database, ze_stripe))["subskrypcje"] == 0
-
-        assert await _liczba(database, Subskrypcja, uzytkownik=str(bez_stripe)) == 0
-        assert await _liczba(database, Subskrypcja, uzytkownik=str(ze_stripe)) == 1
-        await database.close()
-
-    asyncio.run(run())
-
-
-def test_sprzatanie_pomija_konta_probne_z_platnoscia(
-    ustawienia: Settings, caplog: pytest.LogCaptureFixture
-) -> None:
-    """Konto próbne z klientem Stripe albo subskrypcją uprawniającą zostaje — w dzienniku i w diagnostyce."""
-    from nexus.kontrole.konta_probne import check_konta_probne_z_platnoscia
-
-    async def run() -> None:
-        database = Database(ustawienia.database_url)
-        await database.create_schema()
-        dawno = utcnow() - timedelta(days=5)
-        z_klientem, z_planem, zwykly = _gosc("stripe", dawno), _gosc("plan", dawno), _gosc("zwykly", dawno)
-        async with database.session() as session:
-            session.add_all([z_klientem, z_planem, zwykly])
-            await session.flush()
-            session.add_all(
-                [
-                    Subskrypcja(uzytkownik=str(z_klientem.id), status="brak", stripe_customer_id="cus_gosc"),
-                    Subskrypcja(uzytkownik=str(z_planem.id), plan_kod="osobisty", status="aktywna"),
-                    Subskrypcja(uzytkownik=str(zwykly.id), plan_kod="osobisty", status="brak"),
-                ]
-            )
-
-        with caplog.at_level("WARNING", logger="nexus.usuwanie_konta"):
-            assert await usun_wygasle_konta_probne(ustawienia, database) == 1
-
-        async with database.session() as session:
-            zostaly = set((await session.scalars(select(PortalUser.id))).all())
-        assert zostaly == {z_klientem.id, z_planem.id}
-        # Rekord subskrypcji skasowanego konta próbnego (bez Stripe) znika razem z nim.
-        assert await _liczba(database, Subskrypcja, uzytkownik=str(zwykly.id)) == 0
-        assert str(z_klientem.id) in caplog.text and str(z_planem.id) in caplog.text
-        await database.close()
-
-        wynik = await check_konta_probne_z_platnoscia(ustawienia)
-        assert wynik.ok and wynik.ostrzezenie
-        assert wynik.detail.startswith("2 wygasłych kont próbnych zostaje")
-        assert str(z_klientem.id) in wynik.detail and str(z_planem.id) in wynik.detail
-
-    asyncio.run(run())
-
-
-def test_czyszczenie_osieroconych_subskrypcji(
-    ustawienia: Settings, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
-) -> None:
-    """Jednorazowe polecenie: podgląd, potem usunięcie rekordów bez konta i bez Stripe — nic ponadto."""
-    from nexus import cli
-    from nexus.usuwanie_konta import osierocone_subskrypcje
-
-    monkeypatch.setattr(cli, "get_settings", lambda: ustawienia)
-
-    async def przygotuj() -> uuid.UUID:
-        database = Database(ustawienia.database_url)
-        await database.create_schema()
-        klient = PortalUser(email="klient@example.com", password_hash="x", name="Klient", plan="osobisty")
-        async with database.session() as session:
-            session.add(klient)
-            await session.flush()
-            session.add_all(
-                [
-                    Subskrypcja(uzytkownik=str(uuid.uuid4()), plan_kod="osobisty", status="brak"),
-                    Subskrypcja(uzytkownik=str(uuid.uuid4()), plan_kod="osobisty", status="brak"),
-                    Subskrypcja(uzytkownik=str(uuid.uuid4()), status="brak", stripe_customer_id="cus_2"),
-                    Subskrypcja(uzytkownik=str(uuid.uuid4()), plan_kod="pro", status="aktywna"),
-                    Subskrypcja(uzytkownik=str(ADMIN_OWNER), plan_kod="bez_limitu", status="aktywna"),
-                    Subskrypcja(uzytkownik="admin", plan_kod="osobisty", status="brak"),
-                    Subskrypcja(uzytkownik=str(klient.id), plan_kod="osobisty", status="brak"),
-                ]
-            )
-        await database.close()
-        return klient.id
-
-    async def zostale() -> tuple[int, int]:
-        database = Database(ustawienia.database_url)
-        try:
-            return len(await osierocone_subskrypcje(database)), await _liczba(database, Subskrypcja)
-        finally:
-            await database.close()
-
-    asyncio.run(przygotuj())
-
-    assert cli.main(["subskrypcje-osierocone"]) == 0
-    podglad = capsys.readouterr().out
-    assert "Podgląd: rekordów subskrypcji bez konta i bez Stripe: 2 (osobisty/brak: 2)" in podglad
-    assert asyncio.run(zostale()) == (2, 7)
-
-    assert cli.main(["subskrypcje-osierocone", "--usun"]) == 0
-    assert "Usunięto rekordów subskrypcji bez konta i bez Stripe: 2" in capsys.readouterr().out
-    # SELECT rekordów bez konta = 0; zostały: ze Stripe, uprawniający, właściciel, login, konto klienta.
-    assert asyncio.run(zostale()) == (0, 5)
-

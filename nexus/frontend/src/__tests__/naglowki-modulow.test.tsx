@@ -3,14 +3,19 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, render, screen, waitFor } from "@testing-library/react";
 
-const { zadania, wlasni, cennik } = vi.hoisted(() => ({ zadania: vi.fn(), wlasni: vi.fn(), cennik: vi.fn() }));
+const { zadania, wlasni, subskrypcja, kredyty } = vi.hoisted(() => ({
+  zadania: vi.fn(),
+  wlasni: vi.fn(),
+  subskrypcja: vi.fn(),
+  kredyty: vi.fn(),
+}));
 vi.mock("../modules/agenci/api", async (oryginal) => {
   const rzeczywisty = await oryginal<typeof import("../modules/agenci/api")>();
   return { ...rzeczywisty, agenciApi: { ...rzeczywisty.agenciApi, tasks: zadania, wlasni } };
 });
 vi.mock("../platnosci/api", async (oryginal) => {
   const rzeczywisty = await oryginal<typeof import("../platnosci/api")>();
-  return { ...rzeczywisty, platnosciApi: { ...rzeczywisty.platnosciApi, cennik } };
+  return { ...rzeczywisty, platnosciApi: { ...rzeczywisty.platnosciApi, subskrypcja, kredyty } };
 });
 
 import { AgenciPage } from "../modules/agenci";
@@ -41,14 +46,15 @@ describe("nagłówek modułu", () => {
   });
 
   it("Twój plan: ModuleHeader także w stanie wczytywania i błędu", async () => {
-    cennik.mockReturnValue(new Promise(() => undefined));
+    kredyty.mockReturnValue(new Promise(() => undefined));
+    subskrypcja.mockReturnValue(new Promise(() => undefined));
     const wczytywanie = render(<PlatnosciPage />);
-    naglowekModulu("Twój plan");
+    expect(naglowekModulu("Twój plan").textContent).toContain("Twój plan");
     wczytywanie.unmount();
-    cennik.mockRejectedValue(new Error("awaria"));
+    subskrypcja.mockRejectedValue(new Error("awaria"));
     render(<PlatnosciPage />);
-    await screen.findByRole("alert");
-    naglowekModulu("Twój plan");
+    expect((await screen.findByRole("alert")).textContent).toContain("Nie udało się wczytać planu.");
+    expect(naglowekModulu("Twój plan").textContent).toContain("Twój plan");
   });
 
   it("Narzędzia: ModuleHeader", () => {

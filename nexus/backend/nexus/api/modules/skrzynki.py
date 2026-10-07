@@ -57,7 +57,7 @@ async def stan(
     ustawienia = _ustawienia(request)
     if odswiez and ustawienia.wlaczone:
         await uslugi.odswiez_uzycie(_baza(request), _klient(request, ustawienia), owner)
-    return await uslugi.stan_konta(ustawienia, _baza(request), owner)
+    return await uslugi.stan_konta(request.app.state.settings, ustawienia, _baza(request), owner)
 
 
 @router.get("/sprawdz")

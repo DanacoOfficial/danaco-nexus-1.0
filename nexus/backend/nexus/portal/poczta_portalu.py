@@ -12,16 +12,14 @@ z kodem, zamaskowanym odbiorcą i Message-ID (bez treści). Szczegóły: ``docs/
 
 from __future__ import annotations
 
-import asyncio
 import logging
 from email.message import EmailMessage
 from email.utils import formataddr, formatdate, make_msgid, parseaddr
 from pathlib import Path
-from typing import Any, Protocol
+from typing import Protocol
 
 from nexus.config import Settings
-from nexus.logging_setup import bez_adresow, maskuj_adres, slad_bez_adresow
-from nexus.portal import korespondencja
+from nexus.logging_setup import bez_adresow, maskuj_adres
 from nexus.portal.korespondencja import Wiadomosc
 from nexus.portal.ustawienia import NADAWCA_SMTP, PortalSettings
 
@@ -204,17 +202,3 @@ def wyslij(settings: Settings, portal: PortalSettings, odbiorca: str, wiadomosc:
         logger.warning("Wysyłka poczty portalu nie powiodła się (%s).", bez_adresow(error))
         NadawcaDoDziennika().wyslij(odbiorca, wiadomosc)
 
-
-async def wyslij_teraz(
-    settings: Settings, portal: PortalSettings, odbiorca: str, kod: str, **zmienne: Any
-) -> None:
-    """Wiadomość wywołana żądaniem użytkownika — od razu, w wątku (nadawca SMTP jest synchroniczny)."""
-    try:
-        wiadomosc = korespondencja.zbuduj(kod, portal, email=odbiorca, **zmienne)
-    except Exception as blad:  # noqa: BLE001 - operacja na koncie już się udała; brak wiadomości trafia do dziennika
-        # Ślad wyjątku z zamaskowanymi adresami zamiast ``logger.exception``: komunikat błędu
-        # może powtarzać zmienne szablonu, a wśród nich adres odbiorcy.
-        do_kogo = maskuj_adres(odbiorca)
-        logger.error("Wiadomość %s do %s nie daje się złożyć.\n%s", kod, do_kogo, slad_bez_adresow(blad))
-        return
-    await asyncio.to_thread(wyslij, settings, portal, odbiorca, wiadomosc)

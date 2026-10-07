@@ -15,31 +15,15 @@ function odpowiedz(dane: unknown) {
   );
 }
 
-const DOLADOWANIE = {
-  minimum_gr: 2000,
-  maksimum_gr: 20_000,
-  kwoty_szybkie_gr: [2000, 5000, 10_000, 15_000, 20_000],
-  sprzedaz: true,
-};
-
-const PELNE = {
-  zuzycie: 0.08,
-  stan: "w_porzadku",
-  wyczerpane: false,
-  historia: [
-    { powod: "przebieg", opis: "", kiedy: "2026-09-20T10:00:00Z" },
-    { powod: "start", opis: "", kiedy: "2026-09-19T10:00:00Z" },
-  ],
-  doladowanie: DOLADOWANIE,
-};
+const PELNE = { zuzycie: 0.08, stan: "w_porzadku", wyczerpane: false, start_dostepny: false, grupa: null };
 
 describe("panel wykorzystania dostępu", () => {
-  it("pokazuje pasek i historię po polsku, bez liczb", async () => {
+  it("pokazuje pasek po polsku, bez liczb", async () => {
     odpowiedz(PELNE);
     const { container } = render(<Kredyty />);
     await waitFor(() => expect(screen.getByRole("meter", { name: "Wykorzystanie dostępu" })).toBeTruthy());
-    expect(screen.getByText("Praca agenta")).toBeTruthy();
-    expect(screen.getByText("Dostęp na start")).toBeTruthy();
+    expect(container.textContent).toContain("Dostęp w tym okresie rozliczeniowym.");
+    expect(container.textContent).not.toMatch(/\d/);
     // Kredyt jest jednostką rozliczeniową między nami a dostawcą — nie pada na ekranie.
     expect((container.textContent ?? "").toLowerCase()).not.toContain("kredyt");
   });
@@ -60,8 +44,7 @@ describe("panel wykorzystania dostępu", () => {
     odpowiedz(PELNE);
     const { container } = render(<Kredyty />);
     await waitFor(() => expect(screen.getByRole("meter", { name: "Wykorzystanie dostępu" })).toBeTruthy());
-    expect(container.textContent).toContain("ile pracy Nexusa wykorzystano w tym okresie");
-    expect(container.textContent).not.toMatch(/wykorzystałeś|będziesz musiał/);
+    expect(container.textContent).not.toMatch(/wykorzystałeś|będziesz musiał|przedłużysz/);
   });
 
   it("nie pokazuje niczego o silniku ani o kontach usługodawcy", async () => {

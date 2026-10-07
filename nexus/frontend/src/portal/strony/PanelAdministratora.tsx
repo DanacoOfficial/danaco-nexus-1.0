@@ -17,6 +17,7 @@ import { useZasob } from "../dane";
 import { usePozycjonowanie } from "../seo";
 import { sciezka } from "../trasy";
 import { Karta, Komunikat, Ladowanie, NaglowekStrony, OdsylaczPrzycisk, Pole, Przycisk } from "../ui";
+import { adresLogowania } from "../../kontoHome";
 
 const RODZAJE: { wartosc: RodzajTresci; nazwa: string }[] = [
   { wartosc: "blog", nazwa: "Wpis bloga" },
@@ -192,7 +193,7 @@ export function PanelAdministratora({ administrator }: { administrator: boolean 
         <div className="mt-6">
           <Komunikat tekst="Zaloguj się kontem administratora aplikacji, aby redagować treści." />
           <div className="mt-5">
-            <OdsylaczPrzycisk adres={`/zaloguj?next=${encodeURIComponent(sciezka("admin"))}`}>
+            <OdsylaczPrzycisk adres={adresLogowania(sciezka("admin"))}>
               Zaloguj się
             </OdsylaczPrzycisk>
           </div>

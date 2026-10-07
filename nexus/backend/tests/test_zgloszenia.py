@@ -15,10 +15,10 @@ from typing import Any
 
 import pytest
 from fastapi.testclient import TestClient
+from sesja_pomoc import zaloguj_administratora
 from sqlalchemy import select
 
 from nexus.api.app import create_app
-from nexus.api.auth import set_admin_credentials
 from nexus.config import Settings, get_settings
 from nexus.db import Database
 from nexus.models.korespondencja import STAN_WYSLANA, WiadomoscWKolejce
@@ -284,12 +284,10 @@ def _zaloguj_administratora(client: TestClient, settings: Settings) -> None:
     async def ustaw() -> None:
         database = Database(settings.database_url)
         await database.create_schema()
-        await set_admin_credentials(database, "admin", HASLO)
         await database.close()
 
     asyncio.run(ustaw())
-    odpowiedz = client.post("/api/auth/login", json={"username": "admin", "password": HASLO}, headers=HEADERS)
-    assert odpowiedz.status_code == 200, odpowiedz.text
+    zaloguj_administratora(client)
 
 
 def test_panel_oznacza_odpowiedz_i_kategorie(client: TestClient, settings: Settings) -> None:

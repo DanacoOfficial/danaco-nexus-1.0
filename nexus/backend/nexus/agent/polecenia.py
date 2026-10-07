@@ -569,17 +569,17 @@ async def _kontekst(database: Database, conversation_id: uuid.UUID) -> str:
 
 
 async def _zuzycie(database: Database, conversation_id: uuid.UUID) -> str:
-    from nexus.platnosci.kredyty import RuchKredytow
+    from nexus.models.konta_home import ObciazenieHome
 
     async with database.session() as session:
         runy = list((await session.scalars(select(Run).where(Run.conversation_id == conversation_id))).all())
         identyfikatory = [run.id for run in runy]
         kredyty = 0
         if identyfikatory:
-            kredyty = -int(
+            kredyty = int(
                 await session.scalar(
-                    select(func.coalesce(func.sum(RuchKredytow.zmiana), 0)).where(
-                        RuchKredytow.run_id.in_(identyfikatory), RuchKredytow.zmiana < 0
+                    select(func.coalesce(func.sum(ObciazenieHome.kredyty), 0)).where(
+                        ObciazenieHome.run_id.in_(identyfikatory)
                     )
                 )
                 or 0

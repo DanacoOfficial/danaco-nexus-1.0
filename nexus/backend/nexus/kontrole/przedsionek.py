@@ -3,7 +3,7 @@
 Przedsionek i produkcja stoją obok siebie w ``/danaco-projects/danaco-nexus-1.0/nexus/<etap>``. Do pełnego
 oddzielenia przedsionek dzieli z produkcją wyłącznie gniazda bazy i Valkey w
 ``produkcja/dane/run``. Każde inne wskazanie produkcji w zmiennych przedsionka — katalog danych,
-``TMPDIR``, pamięć podręczna, plik klucza Stripe, token chmury — znaczy, że test na przedsionku
+``TMPDIR``, pamięć podręczna, plik klucza aplikacji Home, token chmury — znaczy, że test na przedsionku
 czyta albo zapisuje dane i sekrety klientów produkcji. Kontrola patrzy na wszystkie zmienne
 procesu, a nie na wybrane nazwy: nadpisanie w ``przedsionek.env`` łatwo pominąć przy nowej zmiennej.
 """

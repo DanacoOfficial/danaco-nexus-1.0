@@ -1,4 +1,4 @@
-"""Wspólne dane testów modułu skrzynek: ustawienia, baza, konta portalu z planem i atrapa Stalwarta."""
+"""Wspólne dane testów modułu skrzynek: ustawienia, baza, konta Home z planem i atrapa Stalwarta."""
 
 from __future__ import annotations
 
@@ -9,6 +9,7 @@ from datetime import timedelta
 from pathlib import Path
 from typing import Any
 
+import home_atrapa
 import pytest
 from biuro_pomoc import FakeIMAP, MailServer
 from stalwart_atrapa import KLUCZ_API, AtrapaStalwarta
@@ -17,6 +18,7 @@ from nexus import mail
 from nexus.api.auth import token_hash
 from nexus.config import Settings
 from nexus.db import Database, UserSession, utcnow
+from nexus.home import konta, rozliczenie
 from nexus.skrzynki import uslugi
 from nexus.skrzynki.klient import KlientStalwart
 from nexus.skrzynki.konfiguracja import UstawieniaSkrzynek
@@ -109,28 +111,20 @@ async def konto_portalu(
     email: str = "",
     nazwa: str = "Jan Nowak",
 ) -> uuid.UUID:
-    """Konto portalu z subskrypcją (``status`` = ``brak`` — bez opłaconego planu)."""
-    from nexus.models.portal import PortalUser
-    from nexus.platnosci.model import Subskrypcja
-
+    """Konto Nexus Home z subskrypcją (``status`` = ``brak`` — bez opłaconego planu), znane Nexusowi."""
+    assert home_atrapa.biezaca is not None
     owner = uuid.uuid4()
-    async with database.session() as session:
-        session.add(
-            PortalUser(id=owner, email=email or f"{owner.hex[:8]}@example.com", password_hash="-", name=nazwa)
-        )
-        session.add(Subskrypcja(uzytkownik=str(owner), plan_kod=plan, status=status))
+    adres = email or f"{owner.hex[:8]}@example.com"
+    home_atrapa.biezaca.plan(owner, plan, status, email=adres, name=nazwa)
+    await konta.zapisz(database, owner, {"email": adres, "name": nazwa, "dostep": True})
     return owner
 
 
 async def zmien_subskrypcje(database: Database, owner: uuid.UUID, plan: str, status: str) -> None:
-    from sqlalchemy import select
-
-    from nexus.platnosci.model import Subskrypcja
-
-    async with database.session() as session:
-        rekord = await session.scalar(select(Subskrypcja).where(Subskrypcja.uzytkownik == str(owner)))
-        assert rekord is not None
-        rekord.plan_kod, rekord.status = plan, status
+    """Zmiana planu w Home; Nexus widzi ją przy następnym pytaniu (pamięć rozliczeń wyczyszczona)."""
+    assert home_atrapa.biezaca is not None
+    home_atrapa.biezaca.plan(owner, plan, status)
+    rozliczenie.wyczysc_pamiec()
 
 
 async def sesja(database: Database, owner: uuid.UUID) -> str:
