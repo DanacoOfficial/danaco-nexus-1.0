@@ -161,6 +161,7 @@ def repo(tmp_path: Path) -> Path:
     _atrapa(atrapy, "uv", ATRAPA_UV)
     _atrapa(atrapy, "curl", ATRAPA_CURL)
     _atrapa(atrapy, "sendmail", ATRAPA_SENDMAIL)
+    _atrapa(atrapy, "e2e", 'echo "e2e $*" >> "$DZIENNIK_ATRAP"\n')
     return repo
 
 
@@ -183,6 +184,8 @@ def _srodowisko(tmp_path: Path, aplikacja: Path | None, **dodatkowe: str) -> dic
     env["DYM_LIMIT_S"] = "2"
     env["NEXUS_DYM_ADRES"] = "http://127.0.0.1:1"
     env["WYDANIA_REPOZYTORIUM"] = "0"
+    # Testy E2E platformy po przedsionku (wypchnij.sh) mają własne testy w repozytorium głównym.
+    env["WYDANIA_E2E"] = str(tmp_path / "bin" / "e2e")
     # Klienci natywni (Z53) mają własny test; bramka na atrapach buduje ich tylko jawnie
     # (test_bramka_uruchamia_testy_klientow), a certyfikat i klucz ze środowiska nie przenikają.
     env["NEXUS_WYDANIE_KLIENCI"] = "0"
