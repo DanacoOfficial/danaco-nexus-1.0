@@ -82,9 +82,9 @@ export const ZMIANY: ZmianaProjektu[] = [
     zadanie: "Z37",
     powod: "Nowa tabela portal_zgody (rejestr zgód) – kategoria danych musi mieć odpowiednik w polityce.",
     stare:
-      "| Konto klienta portalu | adres poczty, hasło wyłącznie jako skrót Argon2, imię lub nazwa, nazwa firmy, wybrany plan, daty założenia, zmiany i ostatniego logowania | formularz rejestracji i profil |",
+      "| Konto w Nexus Home | adres poczty, hasło wyłącznie jako skrót Argon2, imię lub nazwa, nazwa firmy, wybrany plan, daty założenia, zmiany i ostatniego logowania | formularz rejestracji i profil w Nexus Home |",
     nowe:
-      "| Konto klienta portalu | adres poczty, hasło wyłącznie jako skrót Argon2, imię lub nazwa, nazwa firmy, wybrany plan, daty założenia, zmiany i ostatniego logowania | formularz rejestracji i profil |\n| Akceptacja regulaminu | wersja zaakceptowanego regulaminu i polityki prywatności, brzmienie zaznaczonego pola, data akceptacji | formularz rejestracji, a przy zakupie planu – kasa płatności |",
+      "| Konto w Nexus Home | adres poczty, hasło wyłącznie jako skrót Argon2, imię lub nazwa, nazwa firmy, wybrany plan, daty założenia, zmiany i ostatniego logowania | formularz rejestracji i profil w Nexus Home |\n| Akceptacja regulaminu | wersja zaakceptowanego regulaminu i polityki prywatności, brzmienie zaznaczonego pola, data akceptacji | formularz rejestracji, a przy zakupie planu – kasa płatności |",
   },
   {
     dokument: "prywatnosc",
@@ -115,7 +115,7 @@ export const ZMIANY: ZmianaProjektu[] = [
     powod:
       "Doładowanie przyjmuje wyłącznie stałe kwoty (KWOTY_DOLADOWANIA_GR), a nie „kwotę wskazaną przez Użytkownika”. Jednostka wewnętrzna – wariant B decyzji S05 (przy wariancie A zdanie o jednostce się zmienia).",
     stare: "Po wyczerpaniu zakresu dostęp przedłuża się kwotą wskazaną przez Użytkownika.",
-    nowe: "Po wyczerpaniu zakresu dostęp przedłuża się jedną z kwot podanych w Aplikacji (rozdział 5 pkt 12).",
+    nowe: "Po wyczerpaniu zakresu dostęp przedłuża się jedną z kwot podanych w Nexus Home (rozdział 5 pkt 12).",
   },
   {
     dokument: "regulamin",
@@ -134,9 +134,9 @@ export const ZMIANY: ZmianaProjektu[] = [
     zadanie: "S19",
     powod:
       "Fakturę wystawia sprzedawca, a Stripe ją przygotowuje i udostępnia; faktury dla nabywców z NIP i KSeF – według decyzji S06 (z księgowością).",
-    stare: "7. Faktury wystawia Stripe. Wykaz faktur i odsyłacze do dokumentów są dostępne w panelu klienta.",
+    stare: "7. Faktury wystawia Stripe. Wykaz faktur i odsyłacze do dokumentów są dostępne w Nexus Home.",
     nowe:
-      "7. Faktury wystawia Usługodawca za pośrednictwem Stripe. Wykaz faktur i odsyłacze do dokumentów są dostępne w panelu klienta.",
+      "7. Faktury wystawia Usługodawca za pośrednictwem Stripe. Wykaz faktur i odsyłacze do dokumentów są dostępne w Nexus Home.",
   },
   {
     dokument: "regulamin",
@@ -144,9 +144,9 @@ export const ZMIANY: ZmianaProjektu[] = [
     zadanie: "S19",
     powod: "Pięć stałych kwot doładowania (20–200 zł) zamiast kwoty wskazanej przez Użytkownika z minimum.",
     stare:
-      "12. Zakres można przedłużyć poza subskrypcją, wskazując kwotę (nie mniejszą niż kwota minimalna podana w Aplikacji).",
+      "12. Zakres można przedłużyć poza subskrypcją w Nexus Home, wskazując kwotę (nie mniejszą niż podana tam kwota minimalna).",
     nowe:
-      "12. Zakres można przedłużyć poza subskrypcją jedną z kwot podanych w Aplikacji (obecnie 20, 50, 100, 150 albo 200 zł).",
+      "12. Zakres można przedłużyć poza subskrypcją jedną z kwot podanych w Nexus Home (obecnie 20, 50, 100, 150 albo 200 zł).",
   },
 
   // --- S19: polityka — jedna jednostka, konto próbne -------------------------------------------------

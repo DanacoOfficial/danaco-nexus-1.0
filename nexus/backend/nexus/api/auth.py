@@ -339,8 +339,13 @@ async def konto_home(request: Request) -> Response:
 
 @router.get("/home/zaloz-konto", include_in_schema=False)
 async def zaloz_konto_home(request: Request) -> Response:
-    """Zakładanie konta w Nexus Home; po założeniu użytkownik loguje się do Nexusa tym kontem."""
-    return RedirectResponse(f"{request.app.state.settings.home_url.rstrip('/')}/zaloz-konto", status_code=302)
+    """Zakładanie konta w Home z powrotem do logowania Nexusa (adres z NEXUS_HOME_POWROT_DOZWOLONE)."""
+    settings = request.app.state.settings
+    adres = f"{settings.home_url.rstrip('/')}/zaloz-konto"
+    if settings.public_url:
+        powrot = f"{settings.public_url.rstrip('/')}/api/auth/home/zaloguj"
+        adres = f"{adres}?next={quote(powrot, safe='')}"
+    return RedirectResponse(adres, status_code=302)
 
 
 def grupa_adresu(ip: str) -> str:

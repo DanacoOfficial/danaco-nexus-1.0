@@ -64,17 +64,17 @@ zestawienie podaje [mapa danych w kodzie](DANE-W-KODZIE.md). Najważniejsze zale
 
 | Twierdzenie w dokumencie | Źródło |
 |---|---|
-| Trzy ciasteczka: `nexus_session`, `nexus_portal`, `nexus_demo` | `backend/nexus/api/auth.py`, `backend/nexus/portal/konta.py`, `backend/nexus/demo/sesje.py` |
+| Cztery ciasteczka: `nexus_session`, `nexus_logowanie_home` (10 minut, ścieżka `/api/auth/home`), `nexus_demo` i `nexus_home` w Nexus Home | `backend/nexus/api/auth.py` (`CIASTECZKO_LOGOWANIA`, `SCIEZKA_LOGOWANIA`), `backend/nexus/home/logowanie.py` (`CZAS_LOGOWANIA`), `backend/nexus/demo/sesje.py`, `nexus-home/kod/backend/nexus_home/config.py` (`cookie_name`), `nexus-home/kod/backend/nexus_home/konta.py` (`ustaw_ciasteczko`) |
 | Flagi `HttpOnly`, `SameSite=Lax`; `Secure` z ustawienia, nie z rodzaju połączenia | te same pliki, wywołania `set_cookie`; `settings.cookie_secure` — `backend/nexus/config.py:64` |
-| Zasięg `nexus_session` i `nexus_portal` obejmuje poddomeny | `domain=settings.cookie_domain or None` — `backend/nexus/api/auth.py:244`, `backend/nexus/portal/konta.py:189`; `NEXUS_COOKIE_DOMAIN` — `.env.example:60` |
-| Sesja portalu: 14 dni, wygaszanie po 7 dniach bezczynności | `backend/nexus/portal/ustawienia.py`, `konta.py` (`BEZCZYNNOSC`) |
+| Zasięg `nexus_session` obejmuje poddomeny, `nexus_home` tylko domenę, która je zapisała | `domain=settings.cookie_domain or None` — `backend/nexus/api/auth.py` (`_ciasteczko_sesji`), `nexus-home/kod/backend/nexus_home/konta.py` (`ustaw_ciasteczko`); `NEXUS_COOKIE_DOMAIN` — `.env.example:60`, `NEXUS_HOME_COOKIE_DOMAIN` domyślnie puste — `nexus-home/kod/backend/nexus_home/config.py` |
+| Sesja Nexus Home: 14 dni, wygaszanie po 7 dniach bezczynności | `nexus-home/kod/backend/nexus_home/config.py` (`session_days`), `nexus-home/kod/backend/nexus_home/konta.py` (`BEZCZYNNOSC`) |
 | Sesja aplikacji: 30 dni | `backend/nexus/config.py` (`session_days`) |
-| Token odzyskiwania hasła: 30 minut | `backend/nexus/portal/ustawienia.py` (`reset_ttl_minutes`) |
-| Hasło konta wyłącznie jako skrót Argon2, minimum 12 znaków | `backend/nexus/portal/konta.py` (`MIN_HASLO`, `auth.hasher.hash`), `backend/nexus/api/auth.py:49-52` |
+| Token odzyskiwania hasła: 30 minut | `nexus-home/kod/backend/nexus_home/konta.py` (`token_odzyskiwania(minuty)`); Nexus Home nie ma jeszcze trasy odzyskiwania hasła, więc czasu nic nie ustawia — do uzupełnienia w Nexus Home |
+| Hasło konta wyłącznie jako skrót Argon2, minimum 12 znaków, tylko w Nexus Home | `nexus-home/kod/backend/nexus_home/konta.py` (`MIN_HASLO`), `nexus-home/kod/backend/nexus_home/api/auth.py` (`hasher`); Nexus loguje przez OIDC — `backend/nexus/home/logowanie.py` |
 | Hasło podłączonej skrzynki i hasło do chmury przechowywane czytelnie, bo serwer loguje się nimi w imieniu użytkownika | `backend/nexus/mail.py` (`config_path`, `save_accounts`), `settings.chmura_token_file` |
 | Każde konto ma własną przestrzeń; na pliki przypada 2 GB | `owner_id` w `backend/nexus/db.py:45-52` i `models/research.py:28`, `auth.wlasciciel`, `mail.config_path`; limit `config.py:86-87` i `api/files.py:73-79` |
-| Kredyty konta i księga ich zmian | `backend/nexus/platnosci/kredyty.py`, `docs/platnosci/KREDYTY.md`, `GET /api/platnosci/kredyty` |
-| Usunięcie konta wymaga hasła i słowa potwierdzenia, jest nieodwracalne | `backend/nexus/api/modules/portal.py`, `konta.py` (`usun_konto`) |
+| Kredyty konta i księga ich zmian w Nexus Home; naliczenia z Nexusa | `nexus-home/kod/backend/nexus_home/platnosci/kredyty.py`, `backend/nexus/home/rozliczenie.py` (`ObciazenieHome`), `backend/nexus/platnosci/kredyty.py` (fasada), `GET /api/platnosci/kredyty` |
+| Usunięcie konta w Nexus Home jest nieodwracalne, a Nexus kasuje potem dane konta | `nexus-home/kod/backend/nexus_home/konta.py` (`usun_konto`; trasy dla klienta Nexus Home jeszcze nie ma), `backend/nexus/usuwanie_konta.py` (`uzgodnij_konta_z_home`, `usun_dane_konta`) |
 | Limity pokazu bez konta: 6 wiadomości, 4 pliki po 8 MB, 500 znaków, 30 minut | `backend/nexus/demo/sesje.py` (`Limity`) |
 | Trzy klucze pamięci lokalnej i wpis pamięci sesji `dn-ladowanie` | `frontend/src/theme.ts`, `frontend/src/voice/VoiceMode.tsx`, `frontend/src/modules/research/index.tsx`, `frontend/public/ladowanie/ladowanie.js:32-33` |
 | Zasobnik `nexus-share` z plikami przekazanymi przez „Udostępnij” | `frontend/public/share-target.js:14-31`, `frontend/src/share.ts:14-28` |
@@ -82,12 +82,12 @@ zestawienie podaje [mapa danych w kodzie](DANE-W-KODZIE.md). Najważniejsze zale
 | Co trafia do silnika (Claude), wersja domyślna i zapasowa | `backend/nexus/agent/runner.py`, `backend/nexus/agent/prompt.py`, `backend/nexus/config.py` |
 | Wyszukiwanie i odczyt stron po stronie Anthropic | `backend/nexus/agent/runner.py` (`WEB_TOOLS`) |
 | Rozmowa głosowa przez Google Cloud: nagranie i tekst czytany na głos, model lokalny jako zapas | `backend/nexus/voice.py:97-99` i `:179-181`, `backend/nexus/voice_google.py`, `settings.voice_google_key_file` |
-| Serwer poczty jako odbiorca: wiadomości portalu i wysyłka zlecona agentowi | `backend/nexus/portal/poczta_portalu.py` (`NadawcaSmtp`), `backend/nexus/mail.py` |
+| Serwer poczty jako odbiorca: wiadomości portalu (formularz kontaktu, wycofanie stron) i wysyłka zlecona agentowi | `backend/nexus/portal/poczta_portalu.py` (`NadawcaSmtp`), `backend/nexus/portal/szablony_poczty/wiadomosci.json`, `backend/nexus/mail.py` |
 | Poczta, kalendarz i chmura osobista jako kategorie danych | `backend/nexus/mail.py`, `backend/nexus/calendar.py`, `backend/nexus/cloud_service.py`, `backend/nexus/config.py:49-52` |
 | Strony użytkownika pod `/s/<adres>` mogą wczytywać skrypty zewnętrzne | `backend/nexus/api/modules/strony.py:35-44` (`SITE_CSP`) |
-| Plany Osobisty, Pro, Grupa — wszystkie płatne; Osobisty z 7-dniowym okresem próbnym | `backend/nexus/platnosci/plany.py` (`KATALOG`, `okres_probny_dni`), `backend/nexus/platnosci/uslugi.py` |
-| Przedłużenie dostępu jedną płatnością, wyłącznie kwotami z cennika (pakiety kredytów wycofane 28.09.2026) | `backend/nexus/platnosci/kredyty.py` (`KWOTY_DOLADOWANIA_GR`, `kredyty_za_kwote`), `POST /api/platnosci/doladowanie/checkout` |
-| Płatności i faktury przez Stripe, bez przyjmowania danych kart | `backend/nexus/platnosci/klient.py`, `docs/platnosci/README.md` |
+| Plany Osobisty, Pro, Grupa — wszystkie płatne; Osobisty z 7-dniowym okresem próbnym | `nexus-home/kod/backend/nexus_home/platnosci/plany.py` (`KATALOG`, `okres_probny_dni`), `nexus-home/kod/backend/nexus_home/platnosci/uslugi.py` |
+| Przedłużenie dostępu jedną płatnością, wyłącznie kwotami z cennika (pakiety kredytów wycofane 28.09.2026) | `nexus-home/kod/backend/nexus_home/platnosci/kredyty.py` (`KWOTY_DOLADOWANIA_GR`), `POST /api/platnosci/doladowanie/checkout` w Nexus Home |
+| Płatności i faktury przez Stripe w Nexus Home, bez przyjmowania danych kart | `nexus-home/kod/backend/nexus_home/platnosci/klient.py`, `nexus-home/kod/docs/platnosci/` |
 | Działania poza Nexusem dopiero po zatwierdzeniu | `backend/nexus/models/biuro.py` (`PendingAction`), `desktop/src/agent/powershellPolicy.js` |
 
 ## 3. Trasowanie
@@ -115,7 +115,7 @@ Zmiana w kodzie wymaga zmiany dokumentu w następujących przypadkach:
 | Zmiana zakresu danych przekazywanych do Claude | rozdz. 5 polityki |
 | Dodanie albo usunięcie klucza Google Cloud dla mowy (`voice_google_key_file`) | rozdz. 3, 6, 7 i 10 polityki, CZ-11 rejestru, rozdz. 5 mapy danych |
 | Zmiana `NEXUS_CHMURA_URL` na adres poza serwerem Danaco | rozdz. 3, 6 i 7 polityki, CZ-12 rejestru, rozdz. 4 i 5 mapy danych |
-| Rozliczenie planu Grupa za każdego użytkownika i wspólny zakres pracy | rozdz. 5 regulaminu; `backend/nexus/platnosci/grupy.py` |
+| Rozliczenie planu Grupa za każdego użytkownika i wspólny zakres pracy | rozdz. 5 regulaminu; `nexus-home/kod/backend/nexus_home/platnosci/grupy.py` |
 | Rozdzielenie kolekcji w bazie wektorowej albo chmury osobistej między konta | rozdz. 2 i 3 polityki, rozdz. 5 rejestru — dziś opisują stan nierozdzielony |
 | Zmiana limitów pokazu bez konta | rozdz. 2 regulaminu |
 

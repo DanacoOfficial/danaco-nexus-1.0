@@ -61,7 +61,7 @@ export async function formularzPolaczenia(
     type: "url",
     autocomplete: "url",
     spellcheck: "false",
-    placeholder: "https://danaco-nexus.pl",
+    placeholder: "https://app.danaco-nexus.pl",
   });
   poleSerwera.value = ustawienia.serwer;
   const poleKlucza = element("input", {
@@ -110,7 +110,7 @@ export async function formularzPolaczenia(
     e.preventDefault();
     const serwer = normalizujSerwer(poleSerwera.value);
     if (!serwer) {
-      pokazStan("Podaj adres HTTPS serwera, np. https://danaco-nexus.pl.", true);
+      pokazStan("Podaj adres HTTPS serwera, np. https://app.danaco-nexus.pl.", true);
       poleSerwera.focus();
       return;
     }
