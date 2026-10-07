@@ -6,5 +6,7 @@ Aplikacja domeny głównej `danaco-nexus.pl`: konta, logowanie (dostawca OIDC) d
 
 | Katalog | Rola |
 |---|---|
-| `backend/` | API kont i dostawca OIDC (Python, FastAPI, PostgreSQL) |
+| `backend/` | API kont, planów i płatności (Stripe), grup i kredytów oraz dostawca OIDC (Python, FastAPI, PostgreSQL) |
 | `strona/` | strona główna `danaco-nexus.pl` |
+| `docs/platnosci/` | plany, płatności, grupy i kredyty: trasy, zdarzenia Stripe, zmienne środowiskowe, oświadczenia planu |
+| `deploy/` | `stripe-zaloz-produkty.py` — produkty i ceny planów w Stripe, wpisy `NEXUS_HOME_PLATNOSCI_CENY` i `…_KWOTY` |
