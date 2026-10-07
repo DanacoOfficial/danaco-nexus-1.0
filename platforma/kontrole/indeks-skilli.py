@@ -47,7 +47,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "backend"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "nexus" / "backend"))
 
 from nexus.programy_serwera import NAZWA_SKILLA, klucz_polecenia  # noqa: E402
 
