@@ -51,3 +51,21 @@ export const test = bazowy.extend({
   ],
 });
 export { expect };
+
+const POCZTA = `http://127.0.0.1:${process.env.E2E_PORT_POCZTY || "19103"}`;
+
+// Odsyłacz z najnowszej wiadomości do `adres` o temacie zawierającym `temat` (Mailpit, czekanie do 15 s).
+export async function odsylaczZPoczty(request, adres, temat) {
+  const zapytanie = encodeURIComponent(`to:"${adres}" subject:"${temat}"`);
+  let wiadomosc;
+  await expect
+    .poll(async () => {
+      const wynik = await (await request.get(`${POCZTA}/api/v1/search?query=${zapytanie}`)).json();
+      wiadomosc = wynik.messages?.[0];
+      return Boolean(wiadomosc);
+    }, { timeout: 15_000 })
+    .toBe(true);
+  const tresc = await (await request.get(`${POCZTA}/api/v1/message/${wiadomosc.ID}`)).json();
+  const odsylacz = tresc.Text.match(/https?:\/\/\S+#token=[\w-]+/);
+  return { tresc, odsylacz: odsylacz ? odsylacz[0] : "" };
+}

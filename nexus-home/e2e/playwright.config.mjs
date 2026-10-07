@@ -2,6 +2,8 @@ import { defineConfig, devices } from "@playwright/test";
 
 const PORT_BRAMY = process.env.E2E_PORT_BRAMY || "19100";
 const PORT_API = process.env.E2E_PORT_API || "19101";
+const PORT_SMTP = process.env.E2E_PORT_SMTP || "19102";
+const PORT_POCZTY = process.env.E2E_PORT_POCZTY || "19103";
 const DANE = process.env.E2E_DANE;
 if (!DANE) throw new Error("Uruchom testy przez e2e/uruchom.sh (ustawia katalog danych E2E_DANE).");
 const BAZA = `http://127.0.0.1:${PORT_BRAMY}`;
@@ -30,7 +32,20 @@ export default defineConfig({
         NEXUS_HOME_DATA_DIR: `${DANE}/dane/app`,
         NEXUS_HOME_COOKIE_SECURE: "false",
         NEXUS_HOME_PUBLIC_URL: BAZA,
+        NEXUS_HOME_POCZTA_PLIK: `${DANE}/poczta-systemowa.json`,
+        NEXUS_HOME_POCZTA_ODSTEP_S: "1",
+        SSL_CERT_FILE: `${DANE}/smtp.pem`,
       },
+    },
+    {
+      command: [
+        "mailpit --disable-version-check",
+        `--smtp 127.0.0.1:${PORT_SMTP} --listen 127.0.0.1:${PORT_POCZTY} --database ${DANE}/mailpit.db`,
+        `--smtp-tls-cert ${DANE}/smtp.pem --smtp-tls-key ${DANE}/smtp.key --smtp-require-starttls`,
+        `--smtp-auth-file ${DANE}/smtp-hasla`,
+      ].join(" "),
+      url: `http://127.0.0.1:${PORT_POCZTY}/readyz`,
+      reuseExistingServer: false,
     },
     {
       command: "caddy run --config Caddyfile --adapter caddyfile",

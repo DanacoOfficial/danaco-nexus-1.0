@@ -61,12 +61,56 @@ systemd zdjąłby cudzysłowy z JSON-a.
 | `NEXUS_HOME_PLATNOSCI_STRIPE_KLUCZ_PLIK`, `…_WEBHOOK_SEKRET_PLIK` | puste — sprzedaż wyłączona |
 | `NEXUS_HOME_SYNC_URL` | serwer Sync Nexus One etapu: `http://127.0.0.1:8991` (produkcja), `http://127.0.0.1:8981` (przedsionek); pusty — wysyłka usunięć wyłączona |
 | `NEXUS_HOME_SYNC_SEKRET_PLIK` | `<etap>/konfiguracja/sekrety/nexus-one-sync-sekret` (sekret współdzielony z serwerem Sync) |
+| `NEXUS_HOME_POCZTA_PLIK` | `<etap>/konfiguracja/sekrety/poczta-systemowa.json` — konto SMTP poczty systemowej (sekcja „Poczta systemowa”) |
 
 Pozostałe zmienne (`NEXUS_HOME_KLUCZE_APLIKACJI`, `NEXUS_HOME_PLATNOSCI_CENY`, `…_KWOTY` i inne
 z `docs/platnosci/README.md`, `NEXUS_HOME_SYNC_ODSTEP_S` — co ile sekund proces sprawdza kolejkę
 usunięć Sync, domyślnie 60) dopisuje koordynator, gdy są potrzebne. `NEXUS_HOME_POWROT_DOZWOLONE`
 to początki adresów aplikacji, do których logowanie i zakładanie konta wracają z parametru `next`,
 np. `'["https://app.danaco-nexus.pl"]'`; bez niej wolno wracać tylko na ścieżki tej witryny.
+
+## Poczta systemowa
+
+Wiadomości kont — potwierdzenie adresu, odzyskiwanie hasła, powiadomienie o zmianie hasła i potwierdzenie
+usunięcia konta — wychodzą z konta `noreply@danaco-nexus.pl` przez SMTP serwera poczty (te same ustawienia co
+poczta portalu Nexusa). Kod: `backend/nexus_home/poczta/`.
+
+- Żądanie zapisuje wiadomość w tabeli `poczta_kolejka` w transakcji zdarzenia; każdy proces uvicorn wysyła
+  ją co `NEXUS_HOME_POCZTA_ODSTEP_S` (domyślnie 15 s), a proces, który przyjął żądanie, od razu. Nieudana
+  próba wraca po 1, 2, 5, 15, 30, 60, 120 minutach; po 8 próbach wiadomość dostaje stan błędu, a dziennik
+  wpis. Wiadomość po terminie ważności (odsyłacz odzyskiwania: `NEXUS_HOME_ODZYSKIWANIE_MINUTY`, domyślnie
+  60; potwierdzenie adresu: 24 h; powiadomienia: 3 doby) nie wychodzi. Zmienne z odsyłaczem znikają z wiersza
+  po wysyłce, wiersze — po 30 dniach.
+- Plik konta proces czyta przy każdej wysyłce: nowe hasło działa bez restartu. Bez pliku wiadomości czekają
+  do terminu ważności, a dziennik dostaje ostrzeżenie.
+- Odsyłacze prowadzą na `NEXUS_HOME_PUBLIC_URL` etapu: `/nowe-haslo#token=…`, `/potwierdz-adres#token=…`.
+
+| Zmienna `nexus-home.env` | Wartość |
+|---|---|
+| `NEXUS_HOME_POCZTA_PLIK` | plik konta SMTP (0600, konto usług), domyślnie `<etap>/konfiguracja/sekrety/poczta-systemowa.json` |
+| `NEXUS_HOME_POCZTA_NADAWCA` | pole From; puste — adres konta z nazwą „Danaco Nexus” |
+| `NEXUS_HOME_POCZTA_ODPOWIEDZ_DO` | Reply-To, domyślnie `Pomoc Danaco Nexus <support@danaco-nexus.pl>` |
+| `NEXUS_HOME_POCZTA_ADRES_WITRYNY` | obrazy wiadomości (`/marka/e-mail/v1`), domyślnie `https://danaco-nexus.pl` |
+| `NEXUS_HOME_POCZTA_ADRES_DOKUMENTOW` | regulamin i polityka prywatności, domyślnie `https://nexus.danaco-nexus.pl` |
+| `NEXUS_HOME_POCZTA_FIRMA_NAZWA`, `…_FIRMA_ADRES`, `…_FIRMA_REJESTR` | stopka; domyślnie `Danaco Holding Group Sp. z o.o.`, adres i rejestr puste |
+| `NEXUS_HOME_POCZTA_ODSTEP_S`, `NEXUS_HOME_POCZTA_CZAS_POLACZENIA_S` | co ile sekund proces sprawdza kolejkę (15) i limit czasu SMTP (20) |
+| `NEXUS_HOME_ODZYSKIWANIE_MINUTY` | ważność odsyłacza odzyskiwania hasła, 5–1440 (60) |
+
+Plik konta ma format `poczta-systemowa.json` Nexusa: `{"login": "noreply@danaco-nexus.pl", "password": "…",
+"smtp_host": "mail.danaco-nexus.pl", "smtp_port": 465, "smtp_security": "ssl"}` (`ssl` albo `starttls`;
+także lista `{"default": …, "accounts": […]}`). Certyfikat serwera jest sprawdzany, więc host podaje się nazwą
+z certyfikatu. Włączenie na etapie (bez wypisywania hasła; `CLI=$N/nexus-home/wersje/$Z/deploy/nexus-home-cli.sh`):
+
+```bash
+for E in przedsionek produkcja; do
+  sudo install -m 600 -o danaco-nexus -g danaco-nexus \
+    $N/nexus/$E/konfiguracja/poczta-systemowa.json $N/nexus-home/$E/konfiguracja/sekrety/poczta-systemowa.json
+  sudo $CLI $E poczta kontrola   # logowanie SMTP i stan kolejki; kod 1 przy błędzie, zaległych albo nieudanych
+done
+```
+
+`poczta ponow` wysyła od razu wszystkie oczekujące wiadomości. Zmiana hasła konta `noreply` w Nexusie
+(`poczta-systemowa.json`) wymaga powtórzenia `install` dla Home.
 
 ## Usuwanie danych Sync Nexus One
 

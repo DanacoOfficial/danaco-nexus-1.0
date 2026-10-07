@@ -55,6 +55,9 @@
               <div class="pole">
                 <label for="p-email">Adres e-mail</label>
                 <input id="p-email" type="email" readonly data-pole-email>
+                <p class="podpowiedz" data-adres-niepotwierdzony hidden>Adres niepotwierdzony. <button class="przycisk-tekst" type="button" data-wyslij-potwierdzenie>Wyślij odsyłacz potwierdzający</button></p>
+                <p class="komunikat komunikat--sukces" role="status" data-potwierdzenie-sukces></p>
+                <p class="komunikat" role="alert" data-potwierdzenie-blad></p>
               </div>
               <div class="pole">
                 <label for="p-imie">Imię i nazwisko</label>
@@ -126,6 +129,23 @@
               <button class="przycisk przycisk--drugi" type="button" data-wyloguj data-zajety="Wylogowuję…">Wyloguj się</button>
               <p class="komunikat" role="alert" data-blad-wylogowania></p>
             </div>
+
+            <h3>Usunięcie konta</h3>
+            <form class="formularz formularz--w-karcie" id="usuniecie-formularz" method="post" novalidate>
+              <p class="tekst-pomocniczy">Usunięcia nie da się cofnąć: znikną konto, logowania aplikacji oraz dane w Nexusie i Nexus One.</p>
+              <div class="pole">
+                <label for="u-haslo">Hasło</label>
+                <input id="u-haslo" name="haslo" type="password" autocomplete="current-password" required aria-describedby="u-haslo-blad">
+                <p class="blad" id="u-haslo-blad"></p>
+              </div>
+              <div class="pole">
+                <label for="u-slowo">Wpisz słowo USUWAM</label>
+                <input id="u-slowo" name="potwierdzenie" type="text" autocomplete="off" spellcheck="false" required pattern="[Uu][Ss][Uu][Ww][Aa][Mm]" aria-describedby="u-slowo-blad">
+                <p class="blad" id="u-slowo-blad"></p>
+              </div>
+              <p class="komunikat" role="alert" data-blad-formularza></p>
+              <button class="przycisk przycisk--usun" type="submit" data-zajety="Usuwam konto…">Usuń konto</button>
+            </form>
           </section>
 
           <section class="karta" id="aplikacje" aria-labelledby="aplikacje-tytul">

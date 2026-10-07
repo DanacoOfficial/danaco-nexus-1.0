@@ -258,6 +258,7 @@ WPISY=(
   "NEXUS_HOME_PLATNOSCI_WEBHOOK_SEKRET_PLIK="
   "NEXUS_HOME_SYNC_URL=$SYNC"
   "NEXUS_HOME_SYNC_SEKRET_PLIK=$KONFIGURACJA/sekrety/nexus-one-sync-sekret"
+  "NEXUS_HOME_POCZTA_PLIK=$KONFIGURACJA/sekrety/poczta-systemowa.json"
 )
 naglowek_zmiennych() {
   cat <<NAGLOWEK
@@ -265,7 +266,8 @@ naglowek_zmiennych() {
 # docs/platnosci/README.md). Plik czytają systemd i powłoka: wartości ze znakami specjalnymi
 # w apostrofach, np. NEXUS_HOME_KLUCZE_APLIKACJI='{"nexus": "<skrót>"}'. Sekrety: sekrety.env (0600)
 # i pliki w sekrety/ (0600). Puste NEXUS_HOME_PLATNOSCI_*_PLIK = sprzedaż wyłączona. Bez pliku
-# NEXUS_HOME_SYNC_SEKRET_PLIK usunięcia kont czekają w kolejce na serwer Sync Nexus One.
+# NEXUS_HOME_SYNC_SEKRET_PLIK usunięcia kont czekają w kolejce na serwer Sync Nexus One, a bez pliku
+# NEXUS_HOME_POCZTA_PLIK wiadomości kont (odzyskiwanie hasła, potwierdzenie adresu) czekają na konto SMTP.
 NAGLOWEK
   printf '%s\n' "${WPISY[@]}"
 }

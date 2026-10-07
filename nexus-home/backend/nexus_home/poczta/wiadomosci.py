@@ -96,8 +96,8 @@ def wspolne(settings: Settings) -> dict[str, str]:
     return {
         "zasoby": f"{witryna}{ZASOBY}",
         "adres_portalu": witryna,
-        "link_regulaminu": f"{witryna}/regulamin",
-        "link_prywatnosci": f"{witryna}/prywatnosc",
+        "link_regulaminu": f"{settings.poczta_adres_dokumentow}/regulamin",
+        "link_prywatnosci": f"{settings.poczta_adres_dokumentow}/prywatnosc",
         "link_odzyskiwania": f"{adres_etapu(settings)}/odzyskaj-haslo",
         "email_pomocy": email_pomocy(settings),
         "firma_nazwa": settings.poczta_firma_nazwa,

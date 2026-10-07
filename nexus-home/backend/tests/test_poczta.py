@@ -405,7 +405,7 @@ def test_szablony_jasne_z_odsylaczami_witryny(kod: str, settings: Settings) -> N
     gotowa = wiadomosci.zbuduj(kod, settings, zmienne)
     assert "Dzień dobry." in gotowa.tekst and "{{" not in gotowa.html + gotowa.tekst
     assert "prefers-color-scheme" not in gotowa.html and "light dark" not in gotowa.html
-    assert "https://danaco-nexus.pl/regulamin" in gotowa.tekst
+    assert "https://nexus.danaco-nexus.pl/regulamin" in gotowa.tekst
     assert "Danaco Holding Group Sp. z o.o." in gotowa.tekst
     if "czas" in zmienne:
         assert "7 października 2026, 14:05" in gotowa.tekst
