@@ -71,11 +71,11 @@ bywają to też fragmenty z bazy wiedzy (także z innych rozmów), pliki z ch
 z poczty. Pełna treść plików, których zadanie nie wymaga, zostaje na Twoim koncie.
 Silnik nie jest jedynym odbiorcą: rozmowa głosowa korzysta z usługi mowy Google Cloud,
 a wiadomość, której wysyłkę zatwierdzisz, wychodzi przez serwer poczty. Pełny wykaz odbiorców
-podaje [polityka prywatności](/portal/prywatnosc) w rozdziale 6, a to, co trafia do silnika, streszcza
+podaje [polityka prywatności](https://danaco-nexus.pl/prywatnosc) w rozdziale 6, a to, co trafia do silnika, streszcza
 wpis [„Prywatność w Nexusie: gdzie leżą Twoje pliki”](/portal/blog/prywatnosc-i-dane).
 
 ## Od czego zacząć
 
-[Wypróbuj Nexusa bez rejestracji](/wyprobuj) i zleć zadanie, które kończy się plikiem,
+[Załóż konto Nexus Home](/api/auth/home/zaloz-konto) i zleć zadanie, które kończy się plikiem,
 a nie wysyłką. Zobaczysz, gdzie
 Nexus pracuje samodzielnie i w którym momencie zatrzymuje się po Twoją zgodę.

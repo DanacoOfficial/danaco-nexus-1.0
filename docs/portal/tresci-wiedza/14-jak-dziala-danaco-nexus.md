@@ -38,10 +38,10 @@ wychodzi poza serwer.
 Poza treścią przekazywaną silnikowi przy bieżącym zadaniu: dane potrzebne do płatności,
 do wiadomości z portalu (na przykład przy odzyskiwaniu hasła) i do powiadomień w przeglądarce,
 jeśli je włączysz. Pełny wykaz odbiorców i podstawy prawne zawiera
-[polityka prywatności](/portal/prywatnosc), a streszczenie – wpis
+[polityka prywatności](https://danaco-nexus.pl/prywatnosc), a streszczenie – wpis
 [„Prywatność w Nexusie: gdzie leżą Twoje pliki”](/portal/blog/prywatnosc-i-dane).
 
 ## Sprawdź na własnym pliku
 
-[Wypróbuj Nexusa bez rejestracji](/wyprobuj) na pliku, który nie jest wrażliwy, i zobacz, jaki
+[Załóż konto Nexus Home](/api/auth/home/zaloz-konto) na pliku, który nie jest wrażliwy, i zobacz, jaki
 wynik dostajesz. Aktualne plany są w [cenniku](/portal/cennik).

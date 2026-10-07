@@ -53,4 +53,4 @@ chcą wiedzieć, co dokładnie się z nimi stanie.
 Otwórz [katalog narzędzi](/portal/narzedzia) i wpisz w wyszukiwarkę nazwę swojego zadania –
 „faktury”, „napisy”, „logo”. Gotowe sytuacje z poleceniem i wynikiem pokazują
 [zastosowania Nexusa](/portal/zastosowania). Potem
-[wypróbuj Nexusa bez rejestracji](/wyprobuj) i zleć to samo zadanie na własnym pliku.
+[załóż konto Nexus Home](/api/auth/home/zaloz-konto) i zleć to samo zadanie na własnym pliku.

@@ -40,8 +40,8 @@ Gdzie leżą Twoje pliki i co dzieje się z poleceniem, opisuje poradnik
 
 ## Jak zacząć
 
-[Wypróbuj Nexusa bez rejestracji](/wyprobuj) – konto próbne pokazuje pełną aplikację bez karty
-i bez instalacji. Po założeniu konta masz siedem dni próbnych planu Osobistego. Trzy plany:
-Osobisty, Pro i Grupa, opisuje [cennik](/portal/cennik).
+[Załóż konto Nexus Home](/api/auth/home/zaloz-konto) – jedno konto otwiera wszystkie aplikacje
+platformy Nexus, a Nexus działa w przeglądarce bez instalacji. Asystenta obejmują plany Personal Premium,
+Professional i Ultra AI; wszystkie plany z cenami opisuje [cennik](/portal/cennik).
 
-Produkt prowadzi Danaco Group – dane spółki są na stronie [Kontakt](/portal/kontakt).
+Produkt prowadzi Danaco Group – dane spółki są na stronie [Kontakt](https://danaco-nexus.pl/kontakt).

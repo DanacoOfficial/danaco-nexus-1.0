@@ -58,5 +58,5 @@ zastrzeżonymi i nie prowadzi zgłoszenia.
 
 ## Od czego zacząć
 
-[Wypróbuj Nexusa bez rejestracji](/wyprobuj) i opisz firmę w trzech zdaniach: nazwa, czym się zajmuje, dla kogo
+[Załóż konto Nexus Home](/api/auth/home/zaloz-konto) i opisz firmę w trzech zdaniach: nazwa, czym się zajmuje, dla kogo
 pracuje. Pierwsze warianty zobaczysz w tej samej rozmowie, a pliki odbierzesz w module Pliki.

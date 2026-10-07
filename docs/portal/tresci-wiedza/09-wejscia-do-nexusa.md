@@ -65,6 +65,6 @@ urządzeniach i od razu odłącza ich klucze, a klucze rozszerzeń zostają.
 
 ## Od czego zacząć
 
-[Wypróbuj Nexusa bez rejestracji](/wyprobuj) w przeglądarce i zleć jedno własne zadanie. Jeśli wrócisz do Nexusa
+[Załóż konto Nexus Home](/api/auth/home/zaloz-konto) w przeglądarce i zleć jedno własne zadanie. Jeśli wrócisz do Nexusa
 nazajutrz, dodaj go jako własne okno – resztę wejść podłączysz z modułu Sprzęt, gdy okażą
 się potrzebne.

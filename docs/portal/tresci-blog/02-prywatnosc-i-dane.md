@@ -13,7 +13,7 @@ Konto, rozmowy, pliki i wyniki pracy leżą na serwerze w Unii Europejskiej, a
 zostaje tylko interfejs. Poza serwer wychodzi to, czego wymaga bieżące zadanie, a także dane
 potrzebne do płatności, do wiadomości z portalu (na przykład przy odzyskiwaniu hasła)
 i do powiadomień w przeglądarce, jeśli je włączysz. Poniżej streszczenie zasad; wiążące
-brzmienie, z pełnym wykazem odbiorców, zawiera [polityka prywatności](/portal/prywatnosc).
+brzmienie, z pełnym wykazem odbiorców, zawiera [polityka prywatności](https://danaco-nexus.pl/prywatnosc).
 
 ## Praca po stronie serwera
 
@@ -78,5 +78,5 @@ z opłacanym planem nie usuniesz, dopóki nie zrezygnujesz z planu w module T
 
 ## Co z tego wynika w praktyce
 
-[Wypróbuj Nexusa bez rejestracji](/wyprobuj) i sprawdź to na własnym pliku, zanim wgrasz cokolwiek wrażliwego. Połączone
+[Załóż konto Nexus Home](/api/auth/home/zaloz-konto) i sprawdź to na własnym pliku, zanim wgrasz cokolwiek wrażliwego. Połączone
 urządzenia i ich klucze przejrzysz później w module Sprzęt, a dane konta w Ustawieniach.

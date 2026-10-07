@@ -50,7 +50,7 @@ stanowiska, przeczytaj jedno i drugie, a potem wyślij albo popraw.
 ## Kalendarz i chmura osobista
 
 Kalendarz stoi na chmurze osobistej, a terminy widzisz i dodajesz w module Kalendarz.
-W planach Pro i Grupa pokaże je także systemowa aplikacja kalendarza
+W planach Professional i Ultra AI pokaże je także systemowa aplikacja kalendarza
 w telefonie. Podłączasz ją protokołem CalDAV do własnego konta w chmurze: adres i nazwę
 użytkownika podaje moduł Kalendarz pod ikoną synchronizacji z telefonem, a hasłem jest hasło
 aplikacji utworzone w chmurze (Ustawienia → Bezpieczeństwo), nie hasło do Nexusa.
@@ -70,5 +70,5 @@ z Nexusem”, najpierw przejrzy Twoje terminy, żeby nie nakładać nowych spot
 ## Od czego zacząć
 
 Przygotuj hasło do aplikacji i dane serwerów, a potem przejdź przez ekran podłączenia
-w module Poczta – także na koncie próbnym: [wypróbuj Nexusa bez rejestracji](/wyprobuj). Zaraz po podłączeniu skrzynki poproś o streszczenie nieprzeczytanych
+w module Poczta. Nie masz jeszcze konta? [Załóż konto Nexus Home](/api/auth/home/zaloz-konto). Zaraz po podłączeniu skrzynki poproś o streszczenie nieprzeczytanych
 wiadomości – zobaczysz przygotowaną odpowiedź, zanim cokolwiek wyślesz.

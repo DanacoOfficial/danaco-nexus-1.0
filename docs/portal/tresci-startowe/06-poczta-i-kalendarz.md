@@ -55,4 +55,4 @@ Zadanie na podstawie widocznych terminów zlecasz przyciskiem **Zaplanuj z Nexu
 
 ## Kalendarz w telefonie
 
-W planach Pro i Grupa ([porównanie planów](/portal/cennik)) przycisk **Synchronizacja z telefonem** pokazuje adres CalDAV Twojego kalendarza i nazwę Twojego konta w chmurze, a adres kopiuje przyciskiem **Kopiuj adres CalDAV**. Ten adres wpisujesz w aplikacji kalendarza na telefonie albo na komputerze. Terminy dodane tam pojawiają się w Nexusie i odwrotnie. W pozostałych planach przycisk mówi, gdzie synchronizacja jest dostępna – terminy widzisz i dodajesz wtedy w module Kalendarz.
+W planach Professional i Ultra AI ([porównanie planów](/portal/cennik)) przycisk **Synchronizacja z telefonem** pokazuje adres CalDAV Twojego kalendarza i nazwę Twojego konta w chmurze, a adres kopiuje przyciskiem **Kopiuj adres CalDAV**. Ten adres wpisujesz w aplikacji kalendarza na telefonie albo na komputerze. Terminy dodane tam pojawiają się w Nexusie i odwrotnie. W pozostałych planach przycisk mówi, gdzie synchronizacja jest dostępna – terminy widzisz i dodajesz wtedy w module Kalendarz.

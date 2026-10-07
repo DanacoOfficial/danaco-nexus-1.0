@@ -48,7 +48,7 @@ wątku kasuje je razem z nim. Co chcesz zachować, pobierz przed jego usunięci
 
 Od planu zależą miejsce na pliki, liczba zadań wykonywanych naraz i zakres pracy
 na okres rozliczeniowy. Wersje plików i synchronizację z komputerem i telefonem mają
-plany Pro i Grupa. Bieżące wartości pokazuje moduł Twój plan, a porównanie planów –
+plany Professional i Ultra AI. Bieżące wartości pokazuje moduł Twój plan, a porównanie planów –
 [cennik](/portal/cennik).
 
 Gdy dostęp w okresie dobiega końca albo się wyczerpał, nad rozmową pojawia się pasek
@@ -77,6 +77,6 @@ gorzej niż rozmowa z komunikatora, gdzie każdy mówi do własnego urządzenia
 
 ## Od czego zacząć
 
-[Wypróbuj Nexusa bez rejestracji](/wyprobuj) i dołącz plik w formacie, którego używasz
+[Załóż konto Nexus Home](/api/auth/home/zaloz-konto) i dołącz plik w formacie, którego używasz
 najczęściej. Zobaczysz od razu,
 czy wchodzi bez konwersji, a gotowy wynik odbierzesz w module Pliki.

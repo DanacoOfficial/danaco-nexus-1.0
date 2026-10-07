@@ -21,13 +21,13 @@ Na komputerze pięć pozycji stoi pod kreską **Więcej**: Agenci, Narzędzia, S
 ## Twoje rzeczy
 
 - **Pliki** – wyniki pracy Nexusa i Twoje wgrane pliki: własne katalogi, wyszukiwanie, porządkowanie.
-- **Chmura** – Twoje miejsce na pliki w chmurze osobistej, obok modułu Pliki: udostępnianie odsyłaczem, a w planach Pro i Grupa także wersje plików i synchronizacja z komputerem i telefonem.
+- **Chmura** – Twoje miejsce na pliki w chmurze osobistej, obok modułu Pliki: udostępnianie odsyłaczem, a w planach Professional i Ultra AI także wersje plików i synchronizacja z komputerem i telefonem.
 - **Wiedza** – kolekcje stron, plików, prac i notatek; wyszukiwanie po znaczeniu i rozmowa z dokumentami.
 
 ## Biuro
 
 - **Poczta** – skrzynka: czytanie, wyszukiwanie, odpowiedzi przygotowane przez Nexusa i wysyłka po Twoim zatwierdzeniu.
-- **Kalendarz** – terminy i spotkania: widok listy, tygodnia i miesiąca, planowanie z Nexusem, a w planach Pro i Grupa synchronizacja z telefonem.
+- **Kalendarz** – terminy i spotkania: widok listy, tygodnia i miesiąca, planowanie z Nexusem, a w planach Professional i Ultra AI synchronizacja z telefonem.
 
 ## Tworzenie
 

@@ -22,7 +22,7 @@ niczego nie konwertujesz przed wysłaniem.
 
 Dłuższe nagranie spisuje się dłużej, a postęp widzisz na karcie pracy. Do końca spisywania
 w tej rozmowie nie wyślesz kolejnej wiadomości. W innej rozmowie możesz pracować równolegle:
-plan Osobisty prowadzi cztery zadania naraz, a Pro i Grupa osiem ([cennik](/portal/cennik)).
+plan Personal Premium prowadzi cztery zadania naraz, a Professional i Ultra AI osiem ([cennik](/portal/cennik)).
 
 ## Polecenie, które oszczędza poprawki
 
@@ -54,6 +54,6 @@ dostarczasz.
 
 ## Od czego zacząć
 
-[Wypróbuj Nexusa bez rejestracji](/wyprobuj), dołącz nagranie z ostatniego spotkania i poproś
+[Załóż konto Nexus Home](/api/auth/home/zaloz-konto), dołącz nagranie z ostatniego spotkania i poproś
 o notatkę z listą zadań.
 Gotowe pliki znajdziesz w rozmowie i w module Pliki.

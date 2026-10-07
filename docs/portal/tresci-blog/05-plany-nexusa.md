@@ -1,48 +1,40 @@
 ---
-seo_tytul: Plany Osobisty, Pro i Grupa: czym się różnią – Danaco Nexus
-seo_opis: Zakres pracy, miejsce na pliki, zadania naraz, wersje i synchronizacja – sześć różnic między planami Danaco Nexus i to, jak liczy się rozliczenie.
-zajawka: Nexus ma trzy plany: Osobisty, Pro i Grupa. Czym się różnią, na czym opiera się rozliczenie i jak zmienić plan.
+seo_tytul: Plany platformy Nexus: czym się różnią – Danaco Nexus
+seo_opis: Asystent w planie, krotność zakresu pracy, miejsce na pliki, zadania naraz, wersje i synchronizacja – czym różnią się plany platformy Nexus i jak liczy się rozliczenie.
+zajawka: Plany wybierasz na koncie Nexus Home. Czym się różnią, które obejmują asystenta Nexus i na czym opiera się rozliczenie.
 znaczniki: plany, cennik
 autor: Dariusz Naharnowicz
 opublikowano: 2026-09-21
-zmieniono: 2026-10-01
+zmieniono: 2026-10-07
 ---
-# Trzy plany Nexusa i co je różni
+# Plany platformy Nexus i co je różni
 
-Nexus ma trzy plany: Osobisty, Pro i Grupa (ceny podaje [cennik Danaco Nexus](/portal/cennik)). Różnią się zakresem pracy na okres
-rozliczeniowy, miejscem na dane i liczbą zadań liczonych równocześnie, a od planu Pro
-dochodzą wersje plików oraz synchronizacja chmury i kalendarza z Twoimi urządzeniami.
-Rodzaje pracy – rozmowa, pliki, odczyt dokumentów, obraz, dźwięk, tłumaczenia, strony –
-są w każdym te same.
+Plan wybierasz na koncie [Nexus Home](https://danaco-nexus.pl/konto/plany) – jedno konto otwiera
+wszystkie aplikacje platformy, a ten sam plan obowiązuje w każdej z nich. Ceny brutto z kwotą netto obok
+podaje [cennik Danaco Nexus](/portal/cennik). Plany zaczynają się od bezpłatnego Nexus Free, a asystenta
+Nexus obejmują Personal Premium, Professional i Ultra AI.
 
-## Sześć różnic między planami
+## Różnice między planami
 
-**Zakres pracy.** Plan Osobisty wystarcza na pracę od czasu do czasu. Pro daje
-pięciokrotnie większy zakres, na codzienną pracę z Nexusem. W Grupie zakres jest
-wspólny dla całej grupy.
+**Asystent Nexus.** Rozmowy i zlecenia dla asystenta są w planach, które mają go w zawartości.
+W planie bez asystenta Nexus pokazuje komunikat z przyciskiem **Wybierz plan**, który otwiera wybór planu
+w Nexus Home. Rodzaje pracy – rozmowa, pliki, odczyt dokumentów, obraz, dźwięk, tłumaczenia, strony –
+są w każdym planie z asystentem te same.
 
-**Miejsce.** Na pliki masz 1 GB w planie Osobistym, 2 GB w Pro i 2 GB
-na każdą osobę w Grupie. Do tej puli liczą się także pliki dołączone do rozmowy z chmury. Wiadomości
-z podłączonych skrzynek zostają u dostawcy i nie zajmują miejsca; skrzynka @nexus.mail.pl,
-gdy ruszy, będzie się do niej liczyć. Archiwum skanów zapełnia ją szybciej niż dokumenty
-tekstowe.
+**Zakres pracy.** Personal Premium to podstawowy zakres pracy asystenta, na pracę od czasu do czasu.
+Professional daje pięć razy, a Ultra AI dwadzieścia razy więcej pracy w każdym miesiącu.
 
-**Poczta.** Własne skrzynki (IMAP i SMTP) podłączasz w każdym planie, bez limitu ich
-liczby. Adresy e-mail @nexus.mail.pl, na przykład `jan.nowak@nexus.mail.pl`, są
-w przygotowaniu: cennik zapowiada jeden w planie Osobistym i do dziesięciu w Pro
-i w Grupie. Ruszą przy aktywnej subskrypcji, poza okresem próbnym. Adres kończy się
-na @nexus.mail.pl, nie na @nexus.pl – domena nexus.pl należy do kogoś innego.
+**Miejsce.** Ile miejsca na pliki daje plan, podaje cennik przy każdym planie. Do tej puli liczą się także
+pliki dołączone do rozmowy z chmury. Wiadomości z podłączonych skrzynek zostają u dostawcy i nie zajmują
+miejsca. Archiwum skanów zapełnia ją szybciej niż dokumenty tekstowe.
 
-**Zadania naraz.** Cztery w planie Osobistym, osiem w Pro i w Grupie. Ma to znaczenie
-przy pracy, która idzie w tle – transkrypcji nagrań, odczycie dużych stosów, przeliczaniu
-arkuszy.
+**Poczta.** Własne skrzynki (IMAP i SMTP) podłączasz w każdym planie z asystentem, bez limitu ich liczby.
 
-**Wersje i synchronizacja.** Od planu Pro chmura pamięta poprzednie postaci pliku
+**Zadania naraz.** Cztery w planie Personal Premium, osiem w Professional i Ultra AI. Ma to znaczenie
+przy pracy, która idzie w tle – transkrypcji nagrań, odczycie dużych stosów, przeliczaniu arkuszy.
+
+**Wersje i synchronizacja.** W planach Professional i Ultra AI chmura pamięta poprzednie postaci pliku
 i podłącza się do komputera jako dysk.
-
-**Praca zespołowa.** Plan Grupa to opłata za plan i za każdego użytkownika (co najmniej dwóch). Każda osoba pracuje na własnym
-koncie, a jej rozmowy i pliki należą tylko do niej. Wspólny zakres pracy kupuje
-i przedłuża założyciel grupy, a korzystają z niego wszyscy członkowie.
 
 ## Na czym opiera się rozliczenie
 
@@ -62,11 +54,11 @@ przepisanie stosu skanów to jedno zdanie i wiele godzin pracy maszyny.
 
 ## Zmiana planu
 
-Plan zmienia się w module Twój plan, tam też stoją faktury i kody rabatowe. Płatność
-obsługuje Stripe. Przejście na wyższy plan zwiększa miejsce na pliki od razu, bez przenoszenia
-danych.
+Plan zmieniasz na koncie Nexus Home, w części **Plany**. Płatność
+obsługuje Stripe. Nexus widzi nowy plan od razu, a przejście na wyższy plan zwiększa miejsce na pliki
+bez przenoszenia danych.
 
 ## Od czego zacząć
 
-Zanim wybierzesz plan, [wypróbuj Nexusa bez rejestracji](/wyprobuj) i zleć jedno własne
+[Załóż konto Nexus Home](/api/auth/home/zaloz-konto), wybierz plan z asystentem i zleć jedno własne
 zadanie. Po nim będziesz wiedzieć, czy wystarczą Ci cztery zadania naraz, czy potrzebujesz od razu ośmiu.

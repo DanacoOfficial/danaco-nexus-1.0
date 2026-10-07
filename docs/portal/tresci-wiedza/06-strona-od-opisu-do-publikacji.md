@@ -66,8 +66,6 @@ zanim przeniesiesz ją na docelowy hosting.
 
 ## Od czego zacząć
 
-[Wypróbuj Nexusa bez rejestracji](/wyprobuj), otwórz moduł Strony i opisz witrynę w pięciu
+[Załóż konto Nexus Home](/api/auth/home/zaloz-konto), otwórz moduł Strony i opisz witrynę w pięciu
 zdaniach. Pierwszy szkic
-zobaczysz w tej samej rozmowie. Konto próbne jest usuwane automatycznie po 2 dniach, a razem
-z nim wszystkie jego strony, także opublikowane. Stronę, którą chcesz zachować, zbuduj
-i opublikuj na własnym koncie.
+zobaczysz w tej samej rozmowie.

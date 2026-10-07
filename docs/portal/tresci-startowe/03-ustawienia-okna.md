@@ -44,7 +44,7 @@ Sekcja **Konto** trzyma nazwę, firmę i adres e-mail. W tej sekcji zmieniasz 
 - **Skrzynki pocztowe** – podłączenie własnej poczty, podpis i konto do wysyłki ([jak podłączyć pocztę](/portal/wiedza/poczta-i-kalendarz)).
 - **Urządzenia** – klucze dla telefonu, Nexus Desktop i rozszerzenia przeglądarki.
 - **Plan i dostęp** – wykorzystanie, przedłużenie dostępu, faktury.
-- **Chmura osobista** – pliki; wersje plików oraz synchronizacja z komputerem i telefonem w planach Pro i Grupa.
+- **Chmura osobista** – pliki; wersje plików oraz synchronizacja z komputerem i telefonem w planach Professional i Ultra AI.
 
 ## Co nowego
 

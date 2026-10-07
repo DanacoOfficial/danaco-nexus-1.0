@@ -51,5 +51,5 @@ przekład z Nexusa wystarcza. Umowy i wersje językowe opisuje poradnik
 
 ## Od czego zacząć
 
-[Wypróbuj Nexusa bez rejestracji](/wyprobuj), dołącz jeden PDF i napisz: „Przetłumacz na
+[Załóż konto Nexus Home](/api/auth/home/zaloz-konto), dołącz jeden PDF i napisz: „Przetłumacz na
 polski z zachowaniem układu”. Przetłumaczony plik odbierzesz w tej samej rozmowie.
