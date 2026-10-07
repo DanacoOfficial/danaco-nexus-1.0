@@ -39,6 +39,7 @@ TABELE = (
     "grupy_czlonkowie",
     "grupy",
     "logowania_urzadzenia",
+    "nexus_one_usuniecia_sync",
     "lejek_konta_testowe",
     "lejek_parametry_marzy",
 )

@@ -1,6 +1,6 @@
 """Kontrola „pliki konfiguracji”: w katalogu konfiguracji etapu tylko pliki z wykazu.
 
-Ręczne kopie przed zmianą (``nexus.env.przed-…``, ``stripe-webhook.przed-…``) zostają w katalogu
+Ręczne kopie przed zmianą (``nexus.env.przed-…``, ``home-klucz-aplikacji.przed-…``) zostają w katalogu
 na zawsze: nie obejmuje ich kopia zapasowa (część należy do roota), a stara wartość sekretu leży
 obok nowej. Kopią konfiguracji jest kopia zapasowa (``sekrety.tar.zst``), a nie przyrostek nazwy.
 Wykaz odpowiada tabelom ``repozytorium/platforma/kontrole/ROTACJA-SEKRETOW.md`` — nowy plik
@@ -25,11 +25,9 @@ WYKAZ: dict[str, frozenset[str]] = {
             "chmura",
             "chmura-sso-sekret",
             "chmura-token",
-            "dym-konto.env",
             "google-api-key",
-            "nexus-one-sync-sekret",
+            "home-klucz-aplikacji",
             "nexus.env",
-            "oidc-klucze",
             "poczta-systemowa.json",
             "postgres",
             "produkcja.env",
@@ -37,8 +35,6 @@ WYKAZ: dict[str, frozenset[str]] = {
             "qdrant-api-key",
             "qdrant.env",
             "semantic-scholar-key",
-            "stripe-klucz",
-            "stripe-webhook",
             "test-poczta.env",
             "test-produkcja-poczta.env",
             "test-saldo-poczta.env",
@@ -52,12 +48,9 @@ WYKAZ: dict[str, frozenset[str]] = {
             "chmura",
             "chmura-sso-sekret",
             "chmura-token",
-            "dym-konto.env",
             "google-api-key",
-            "haslo-administratora",
-            "nexus-one-sync-sekret",
+            "home-klucz-aplikacji",
             "nexus.env",
-            "oidc-klucze",
             "poczta-systemowa.json",
             "przedsionek.env",
             "qdrant-api-key",

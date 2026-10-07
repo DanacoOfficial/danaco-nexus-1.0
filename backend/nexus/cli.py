@@ -1,5 +1,5 @@
 """Polecenia administracyjne: ``python -m nexus.cli doctor``, ``materialy-portalu``,
-``eksport-tresci-portalu``, ``schemat --indeksy``, ``poczta-testowa``, ``sync-sekret``, ``home-klucz``,
+``eksport-tresci-portalu``, ``schemat --indeksy``, ``poczta-testowa``, ``home-klucz``,
 ``usun-dane-konta`` i ``tabele-kont`` (konta prowadzi Nexus Home)."""
 
 from __future__ import annotations
@@ -178,29 +178,6 @@ async def _poczta_testowa(adres: str) -> str:
     return f"Wysłano wiadomość testową na {adres} z konta {konto}. Sprawdź nagłówek Authentication-Results."
 
 
-def _sekret_sync(dzialanie: str) -> str:
-    """Zakłada albo rotuje sekret ``X-Nexus-One-Sekret`` (plik 0600); wartości nie wypisuje."""
-    import secrets
-
-    from nexus.nexus_one_sync import sekret
-
-    ustawienia = get_settings()
-    plik = ustawienia.sync_nexus_one_sekret_file
-    istnieje = bool(sekret(ustawienia))
-    if dzialanie == "pokaz" or (dzialanie == "zaloz" and istnieje):
-        return f"Sekret {'jest' if istnieje else 'nie jest'} ustawiony: {plik}."
-    plik.parent.mkdir(parents=True, exist_ok=True)
-    tymczasowy = plik.with_name(plik.name + ".nowy")
-    tymczasowy.unlink(missing_ok=True)
-    with os.fdopen(os.open(tymczasowy, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), "w") as zapis:
-        zapis.write(secrets.token_urlsafe(48) + "\n")
-    tymczasowy.replace(plik)
-    return (
-        f"Zapisano nowy sekret: {plik} (prawa 0600). "
-        "Kopię dla serwera Sync zapisuje deploy/nexus-one/sekret-sync.sh (kopiuj)."
-    )
-
-
 def _home_klucz(dzialanie: str, wejscie: str = "") -> str:
     """Klucz aplikacji Nexus Home w pliku 0600: ``pokaz`` (bez wartości) albo ``zapisz`` z wejścia.
 
@@ -333,10 +310,6 @@ def main(argv: list[str] | None = None) -> int:
         help="Wyślij wiadomość testową pocztą systemową (sprawdzenie SPF, DKIM i DMARC u odbiorcy)",
     )
     poczta_testowa.add_argument("--do", required=True, help="Adres odbiorcy (np. skrzynka zewnętrzna)")
-    sekret_sync = commands.add_parser(
-        "sync-sekret", help="Sekret współdzielony z serwerem Sync Nexus One: zaloz (brakujący), rotuj, pokaz"
-    )
-    sekret_sync.add_argument("dzialanie", choices=("zaloz", "rotuj", "pokaz"))
     home_klucz = commands.add_parser(
         "home-klucz", help="Klucz aplikacji Nexus Home (plik 0600): pokaz albo zapisz (z wejścia)"
     )
@@ -375,9 +348,6 @@ def main(argv: list[str] | None = None) -> int:
             return 1
         print(raport)
         return 0 if udane else 1
-
-    if arguments.command == "sync-sekret":
-        print(_sekret_sync(arguments.dzialanie))
 
     if arguments.command == "eksport-tresci-portalu":
         dane = asyncio.run(_eksport_tresci_portalu())

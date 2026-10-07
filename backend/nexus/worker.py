@@ -22,7 +22,7 @@ from datetime import timedelta
 
 from sqlalchemy import or_, select, text, update
 
-from nexus import incognito, nexus_one_sync
+from nexus import incognito
 from nexus.agent import piaskownica
 from nexus.agent.runner import AgentRunner, usun_zapis_sesji
 from nexus.config import Settings, get_settings
@@ -356,12 +356,6 @@ class Worker:
                 logger.info("Usunięto miniatury plików, których już nie ma: %d", miniatury)
         except Exception:  # noqa: BLE001 - sprzątanie nie może zatrzymać procesu roboczego
             logger.exception("Błąd sprzątania miniatur usuniętych plików")
-        try:
-            ponowione = await nexus_one_sync.ponow_oczekujace(self._settings, self._database)
-            if ponowione["wykonane"]:
-                logger.info("Usuwanie danych synchronizacji Nexus One: %s", ponowione)
-        except Exception:  # noqa: BLE001 - sprzątanie nie może zatrzymać procesu roboczego
-            logger.exception("Błąd ponawiania usunięć danych synchronizacji Nexus One")
         try:
             hasla = await oidc_chmura.cofnij_oznaczone(self._settings, self._database)
             if any(hasla.values()):

@@ -22,7 +22,6 @@ from typing import Any
 import httpx
 from sqlalchemy import delete, func, select, update
 
-from nexus import nexus_one_sync
 from nexus.config import Settings
 from nexus.db import (
     ADMIN_OWNER,
@@ -190,7 +189,6 @@ async def usun_dane_konta(
     # Hasła aplikacji urządzeń Nexus One znikają przed kontem Nextcloud — także gdy jego usunięcie zawiedzie.
     await _krok("hasła chmury Nexus One", oidc_chmura.cofnij_oznaczone(settings, database, owner))
     await _krok("chmura", _usun_chmure(settings, owner, transport))
-    await _krok("Sync Nexus One", nexus_one_sync.zglos_usuniecie(settings, database, owner, transport))
     logger.info("Usunięto dane konta %s: %s", owner, wynik)
     return wynik
 

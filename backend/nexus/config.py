@@ -209,10 +209,6 @@ class Settings(BaseSettings):
     @property
     def home_wystawca_tokenow(self) -> str:
         return (self.home_wystawca or self.home_url).rstrip("/")
-    # Serwer Sync Nexus One: adres wewnętrzny (przedsionek: 127.0.0.1:8970) i sekret współdzielony
-    # dla ``/wewnetrzne/…``. Bez pliku sekretu usuwanie konta nie wywołuje serwera Sync.
-    sync_nexus_one_url: str = "http://127.0.0.1:8960"
-    sync_nexus_one_sekret_file: Path = Field(default_factory=_w_konfiguracji("nexus-one-sync-sekret"))
     #: Ile kont próbnych wolno założyć z jednego adresu IP na dobę. Piątka blokowała całe
     #: biuro i użytkowników jednego operatora komórkowego (wspólny adres za NAT-em), a
     #: „Wejdź bez rejestracji” jest główną drogą wejścia ze strony produktu.

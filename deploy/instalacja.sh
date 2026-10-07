@@ -481,10 +481,10 @@ diagnostyka_scisla
 # domyślnych skryptów, gdy podano NEXUS_KONTO albo NEXUS_DANE).
 ZAPIS_TOKENU="sudo -u $USLUGA_UZYTKOWNIK env NEXUS_USLUGA_UZYTKOWNIK=$USLUGA_UZYTKOWNIK"
 ZAPIS_TOKENU+=" NEXUS_CLAUDE_PROFILE_DIR=$DANE/claude-profil deploy/zapisz-token.sh"
-HASLO="${PARAMETRY_CLI[*]} deploy/nexus-cli.sh set-password"
+KLUCZ_HOME="${PARAMETRY_CLI[*]} deploy/nexus-cli.sh home-klucz zapisz"
 printf '
 Instalacja zakończona. Pozostałe kroki wykonuje administrator:
   1. token Claude Code CLI:   claude setup-token  →  %s
-  2. hasło administratora:    %s
+  2. konto Nexus Home:        NEXUS_HOME_URL i NEXUS_ADMIN_SUB w nexus.env, klucz aplikacji: %s
   3. domena (Caddy):          patrz README, sekcja „Publikacja pod domeną”
-' "$ZAPIS_TOKENU" "$HASLO"
+' "$ZAPIS_TOKENU" "$KLUCZ_HOME"

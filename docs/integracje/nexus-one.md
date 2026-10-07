@@ -2,16 +2,16 @@
 
 Stan: gałąź `nexus-one/e1-oidc` z torami E2 (`e2-api`, `e2-incognito-link`, `e2-infra`, `e2-zaleglosci`), 01.10.2026 (etapy E1, E2 i E6 po stronie API).
 Kontrakt po stronie Nexus One:
-`/danaco/nexus-one1/docs/architecture/integracja-nexus.md`. Dostawca logowania szczegółowo:
-[`docs/architektura/NEXUS-ONE-OIDC.md`](../architektura/NEXUS-ONE-OIDC.md).
+`/danaco/nexus-one1/docs/architecture/integracja-nexus.md`. Dostawcą logowania jest Nexus Home — umowa
+kont: `repozytorium/umowy/konta/openapi.yaml`.
 
-Przeglądarka Nexus One nie ma własnych kont, planów, chmury ani agenta: używa kont, planów i agenta Nexusa.
-Logowanie to OIDC (Nexus jest dostawcą), a zasoby — asystent i chmura — przyjmują token dostępu w nagłówku
-`Authorization: Bearer`.
+Przeglądarka Nexus One nie ma własnych kont, planów, chmury ani agenta: konta i plany są w Nexus Home,
+a chmura i agent w Nexusie. Logowanie to OIDC u Nexus Home, a zasoby Nexusa — asystent i chmura — przyjmują
+token dostępu Home w nagłówku `Authorization: Bearer`.
 
 ## 1. Adresy
 
-| Etap | Wystawca (`iss`) | Usługi Nexus One |
+| Etap | API Nexusa (zasób) | Usługi Nexus One |
 |---|---|---|
 | produkcja | `https://danaco-nexus.pl` | `https://api.danaco-nexus.pl/nexus-one/sync/*` (Sync, 127.0.0.1:8960), `…/nexus-one/update/*` (127.0.0.1:8961) |
 | przedsionek | `https://test.danaco-nexus.pl` (hasło Basic Auth poza wyjątkami z rozdz. 8) | `https://test.danaco-nexus.pl/nexus-one/sync/*` (127.0.0.1:8970), `…/nexus-one/update/*` (127.0.0.1:8971) |
@@ -29,125 +29,17 @@ przedsionka (uwierzytelnia Nextcloud hasłem aplikacji).
 
 ## 2. Logowanie (OIDC)
 
-| Ścieżka | Metoda | Opis |
-|---|---|---|
-| `/.well-known/openid-configuration` | GET | odkrywanie |
-| `/.well-known/jwks.json` | GET | klucze publiczne ES256 (`kid`); serwer Sync weryfikuje tokeny samym JWKS, bez introspekcji |
-| `/oauth/authorize` | GET | kod autoryzacji z PKCE S256 |
-| `/oauth/token` | POST (formularz) | `authorization_code` i `refresh_token` |
-| `/oauth/userinfo` | GET, POST | oświadczenia konta (Bearer z zakresem `openid`) |
-| `/oauth/revoke` | POST | RFC 7009, zawsze 200 |
-| `/oauth/end-session` | GET, POST | wylogowanie |
-| `/oauth/nexus-one/callback`, `/oauth/nexus-one/android` | GET | adresy powrotu klientów; strona „Zalogowano” |
+Odkrywanie, `/oauth/authorize`, `/oauth/token`, `/oauth/revoke`, `/oauth/end-session`, zakresy, klienci
+(`nexus-one-desktop`, `nexus-one-android`) i oświadczenia (`nexus_plan`, `nexus_active`, `nexus_apps`,
+`nexus_grupa`) opisuje umowa kont Nexus Home. Wystawcą (`iss`) jest adres Home etapu (`NEXUS_HOME_URL`,
+albo `NEXUS_HOME_WYSTAWCA`, gdy różni się od adresu publicznego).
 
-Klienci publiczni (bez sekretu): `nexus-one-desktop` (`<wystawca>/oauth/nexus-one/callback`) i `nexus-one-android`
-(`<wystawca>/oauth/nexus-one/android`). Adres powrotu musi się zgadzać dokładnie. Pusty `client_secret`
-(w formularzu albo `Authorization: Basic <client_id>:`) jest tolerowany; niepusty daje `401 invalid_client`
-w `/oauth/token` i `/oauth/revoke`.
-
-### Zakresy
-
-| Zakres | Znaczenie | Odbiorca (`aud`) |
-|---|---|---|
-| `openid`, `email`, `profile` | tożsamość i oświadczenia | — |
-| `offline_access` | refresh token (30 dni przesuwnie, rotacja) | — |
-| `nexus.assistant` | rozmowy i przebiegi agenta | `nexus-api` |
-| `nexus.cloud` | chmura | `nexus-api` |
-| `nexus.browser_policy` | zasady profilu (E2) | `nexus-api` |
-| `nexus.calendar` | następne wydarzenia kalendarza (E6) | `nexus-api` |
-| `nexus.sync` | serwer Sync | `nexus-one-sync` |
-
-Wykaz zakresów jest wspólny dla obu klientów (`nexus-one-desktop`, `nexus-one-android`) i w całości jest
-w `scopes_supported` odkrywania; klient prosi w `/oauth/authorize` o te, których używa.
-
-Parametr `resource` (RFC 8707) zawęża token do jednego odbiorcy: `nexus-api` albo `nexus-one-sync`.
-
-#### `aud` access tokenu
-
-Bez `resource` odbiorcy wynikają z zakresów access tokenu — przyznanych przy wymianie kodu albo
-zawężonych parametrem `scope` przy `grant_type=refresh_token`:
-
-- `nexus.sync` → `nexus-one-sync`;
-- `nexus.assistant`, `nexus.cloud`, `nexus.browser_policy`, `nexus.calendar` → `nexus-api`;
-- zakresy obu grup → oba odbiorcy;
-- żaden z powyższych (np. `scope=openid email`) → `nexus-api`.
-
-Jeden odbiorca jest napisem, kilku — tablicą (JWT, RFC 7519 §4.1.3).
-
-| `scope` przy odświeżeniu (bez `resource`) | `aud` | `scope` w odpowiedzi | `id_token` |
-|---|---|---|---|
-| `nexus.sync` | `"nexus-one-sync"` | `nexus.sync` | nie |
-| `openid nexus.sync` | `"nexus-one-sync"` | `openid nexus.sync` | tak |
-| `openid nexus.cloud` | `"nexus-api"` | `openid nexus.cloud` | tak |
-| `openid email` | `"nexus-api"` | `openid email` | tak |
-| `nexus.assistant nexus.sync` | `["nexus-api", "nexus-one-sync"]` | `nexus.assistant nexus.sync` | nie |
-| (brak) | odbiorcy pełnego zakresu logowania | pełny przyznany zakres | gdy przyznano `openid` |
-
-Zawężenie dotyczy wyłącznie wydanego access tokenu. Refresh token zachowuje zakres przyznany przy logowaniu,
-więc następne odświeżenie bez `scope` daje znów pełny zakres. Zakres spoza przyznanych daje `invalid_scope`,
-a `resource` bez pasującego zakresu — `invalid_target`. Oba błędy pojawiają się przed rotacją: odrzucone
-żądanie nie zużywa refresh tokenu i klient może go użyć ponownie z poprawionym `scope` albo `resource`
-(tak samo zły `resource` przy wymianie kodu nie zużywa kodu). Zużywa go dopiero udana rotacja; ponowne
-użycie zużytego tokenu unieważnia rodzinę (`invalid_grant`, wylogowanie urządzenia).
-
-### Oświadczenia (`id_token`, `userinfo`)
-
-`sub` (stały identyfikator konta, UUID), `email` i `email_verified` (zakres `email`), `name` i `locale`
-(zakres `profile`), `nexus_plan` (`osobisty`, `pro`, `zespol`, `bez_limitu` albo `null`), `nexus_active` (bool).
-
-`id_token` z wymiany kodu przy `scope=openid email profile` zawiera: `iss`, `sub`, `aud` (= `client_id`), `azp`,
-`exp`, `iat`, `auth_time`, `nonce`, `sid` oraz `email`, `email_verified`, `name`, `locale` (`pl`), `nexus_plan`
-i `nexus_active`. `email` i `email_verified` pojawiają się tylko wtedy, gdy konto ma adres. Konto administratora
-go nie ma, więc jego `id_token` nie ma tych dwóch pól. `id_token` z odświeżenia nie ma `nonce`.
-
-`nexus_active=true` tylko dla pełnoprawnych użytkowników z aktywnym planem płatnym: `osobisty`, `pro`, `zespol`
-(nazwa handlowa „Grupa”, także członek opłaconej grupy) i wewnętrznego `bez_limitu`; status subskrypcji
-`aktywna` albo `zalegla` (okres łaski płatności). Konto próbne (300 kredytów), gość, okres próbny planu, plan
-anulowany i brak planu dają `nexus_active=false` oraz `nexus_plan=null`. Próbne korzystanie jest dostępne tylko
-w przeglądarce, na stronie Nexusa — nie w aplikacji Nexus One.
-
-### Przykład przepływu PKCE (curl)
-
-Aplikacja przechwytuje przekierowanie na `redirect_uri`; poniżej ten sam przebieg z wiersza poleceń na koncie
-testowym (logowanie sesją portalu, potem `authorize` odsyła kod w nagłówku `Location`).
-
-```bash
-W=https://test.danaco-nexus.pl        # wystawca etapu
-R="$W/oauth/nexus-one/callback"        # adres powrotu klienta nexus-one-desktop
-V=$(openssl rand -base64 48 | tr '+/' '-_' | tr -d '=\n')                     # code_verifier
-C=$(printf %s "$V" | openssl dgst -sha256 -binary | openssl base64 -A | tr '+/' '-_' | tr -d '=')
-
-# 1. Sesja Nexusa (w aplikacji robi to strona logowania otwarta w przeglądarce)
-curl -s -c jar -X POST "$W/api/auth/login" -H 'X-Nexus-Request: 1' -H 'Content-Type: application/json' \
-  -d '{"username":"klient@example.com","password":"…"}'
-
-# 2. Kod autoryzacji: 302 na redirect_uri z code, state i iss
-curl -s -b jar -i -G "$W/oauth/authorize" \
-  --data-urlencode response_type=code --data-urlencode client_id=nexus-one-desktop \
-  --data-urlencode redirect_uri="$R" --data-urlencode "scope=openid email profile offline_access nexus.assistant nexus.cloud nexus.browser_policy nexus.calendar nexus.sync" \
-  --data-urlencode state=abc --data-urlencode nonce=xyz \
-  --data-urlencode code_challenge="$C" --data-urlencode code_challenge_method=S256 \
-  --data-urlencode device_id=instalacja-1 --data-urlencode device_name="Laptop Ani"
-# Location: https://test.danaco-nexus.pl/oauth/nexus-one/callback?code=<KOD>&state=abc&iss=https%3A%2F%2Ftest.danaco-nexus.pl
-
-# 3. Wymiana kodu (ważny 60 s, jednorazowy)
-curl -s -X POST "$W/oauth/token" -d grant_type=authorization_code -d code=<KOD> \
-  -d redirect_uri="$R" -d client_id=nexus-one-desktop -d code_verifier="$V"
-# {"access_token":"eyJ…","token_type":"Bearer","expires_in":900,"scope":"…","id_token":"eyJ…","refresh_token":"…"}
-
-# 4. Uprawnienia i asystent z tokenem
-curl -s "$W/api/nexus-one/uprawnienia" -H "Authorization: Bearer $TOKEN"
-curl -s -X POST "$W/api/conversations" -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' -d '{}'
-
-# 5. Odświeżenie (rotacja: stary refresh token przestaje działać), dla serwera Sync z resource
-curl -s -X POST "$W/oauth/token" -d grant_type=refresh_token -d refresh_token="$REFRESH" \
-  -d client_id=nexus-one-desktop -d resource=nexus-one-sync
-
-# 6. Wylogowanie urządzenia
-curl -s -X POST "$W/oauth/revoke" -d token="$REFRESH" -d client_id=nexus-one-desktop
-```
-
-Na przedsionku żądania spoza wyjątków z rozdz. 8 (np. krok 1) wymagają hasła Basic Auth (`curl -u`).
+Nexus jako zasób (`backend/nexus/home/zasob.py`) przyjmuje token dostępu typu `at+jwt` z odbiorcą
+`nexus-api` (punkty Sync — także `nexus-one-sync`): podpis ES256 sprawdza JWKS Home (pamiętany godzinę,
+pobierany ponownie przy nieznanym `kid`), potem wystawcę, odbiorcę, ważność i zakres. Decyzję o koncie
+i urządzeniu (`GET /api/dostep/ja` w Home) Nexus pamięta na rodzinę tokenu (`sid`) przez 60 sekund, więc
+wylogowane urządzenie i zablokowane konto tracą dostęp najpóźniej po minucie. Konto Home właściciela
+instalacji (`NEXUS_ADMIN_SUB`) pracuje w przestrzeni administratora Nexusa.
 
 ## 3. Punkty dla przeglądarki
 
@@ -455,47 +347,11 @@ dzięki temu czat po odświeżeniu znów pokazuje przycisk „Zobacz plany”). 
 
 ## 6. Usunięcie konta a serwer Sync
 
-Po usunięciu konta (portal, wygaśnięcie konta próbnego) Nexus woła serwer Sync:
-
-```
-POST http://127.0.0.1:8960/wewnetrzne/konta/<sub>/usun
-X-Nexus-One-Sekret: <sekret współdzielony>
-```
-
-Usunięcie potwierdza wyłącznie odpowiedź 200, 202 albo 204. Serwer Sync jest idempotentny: konto bez danych
-też daje 204. Odpowiedź 404 znaczy, że pod adresem nie ma punktu usuwania (inna usługa na porcie Sync), i tak jak
-każda inna odpowiedź oraz błąd połączenia oznacza „ponów”. Błąd nie blokuje usunięcia konta w Nexusie: jest
-logowany, a konto trafia do tabeli `nexus_one_usuniecia_sync`, z której cogodzinne sprzątanie procesu roboczego
-ponawia wywołanie (odstępy 2, 4, 8… do 24 godzin, bez limitu prób; po 40 próbach wpis w dzienniku błędów).
-Kontrola `doctor` „usuwanie danych Sync” jest czerwona, gdy wpis czeka dłużej niż 48 godzin, a „serwer Sync
-Nexus One” ostrzega, gdy pod `NEXUS_SYNC_NEXUS_ONE_URL` punkt `/health/live` nie odpowiada `{"status": "ok"}`.
-
-Konfiguracja etapu: `NEXUS_SYNC_NEXUS_ONE_URL` (domyślnie `http://127.0.0.1:8960`; przedsionek:
-`http://127.0.0.1:8970`) i plik sekretu `NEXUS_SYNC_NEXUS_ONE_SEKRET_FILE` (domyślnie
-`<etap>/konfiguracja/nexus-one-sync-sekret`). Bez pliku sekretu integracja jest wyłączona.
-
-### Sekret współdzielony z serwerem Sync
-
-Nexus i serwer Sync używają tych samych bajtów. Sekret zakłada i rotuje
-`deploy/nexus-cli.sh [--przedsionek] sync-sekret zaloz|rotuj`; to polecenie przechodzi przez skrypt roota
-`deploy/nexus-one/sekret-sync.sh [--przedsionek] zaloz|rotuj|kopiuj`, który:
-
-1. sprawdza przed rotacją katalog docelowy i grupę (bez nich kończy się błędem i niczego nie rotuje),
-2. woła CLI jako konto usługi (`danaco-nexus`; ono pisze tylko plik w `konfiguracja/` etapu),
-3. zapisuje kopię dla jednostki Sync atomowo (plik tymczasowy w tym samym katalogu, `chown`, `chmod`, `mv`).
-
-| Etap | Plik Nexusa (0600, konto usługi) | Kopia dla jednostki Sync (`root:nexus-one-sync`, 0640) |
-|---|---|---|
-| przedsionek | `przedsionek/konfiguracja/nexus-one-sync-sekret` | `/etc/danaco/nexus-one/sync-sekret-test` |
-| produkcja | `produkcja/konfiguracja/nexus-one-sync-sekret` | `/etc/danaco/nexus-one/sync-sekret` |
-
-Jednostka Sync czyta kopię przy starcie, więc po `rotuj` trzeba ją zrestartować; do restartu Sync zna stary sekret
-i odrzuca wywołania Nexusa, a Nexus ponawia je (rozdz. 6). `kopiuj` nic nie
-rotuje: odtwarza kopię z obecnego sekretu i jest idempotentne (aktualna kopia zostaje bez zmian). Plik źródłowy czyta
-konto, do którego należy, a nie root; sekret musi mieć postać jednej linii znaków URL-safe (min. 32), inaczej
-skrypt kończy się błędem. Rotacja bez zapisanej kopii kończy się niezerowym kodem i poleceniem naprawy
-(`kopiuj`); wartość sekretu nie jest wypisywana. Ścieżkę pliku Nexusa podaje CLI (`sync-sekret pokaz`), więc
-skrypt respektuje też `NEXUS_SYNC_NEXUS_ONE_SEKRET_FILE`.
+Konta prowadzi Nexus Home i to Home po usunięciu konta prosi serwer Sync o skasowanie jego danych
+(kolejka usunięć Home, sekret współdzielony Home i Sync). Nexus nie woła serwera Sync: usuwa wyłącznie
+własne dane konta — przy uzgodnieniu kont z Home (konto, którego Home już nie zna) albo poleceniem
+`nexus-cli usun-dane-konta <sub>`. Dawna tabela kolejki Nexusa `nexus_one_usuniecia_sync` znika razem
+z tabelami kont (`nexus-cli tabele-kont --usun`).
 
 ## 7. Baza `nexus_one_sync`
 
@@ -530,15 +386,14 @@ Plik `repozytorium/platforma/caddy/danaco-nexus.caddy` — od 1.10.2026 zgodny c
 
 ## 9. Wdrożenie i ograniczenia
 
-Przed pierwszym logowaniem na etapie: `deploy/nexus-cli.sh [--przedsionek] oidc-klucze pokaz` (jednostka API nie
-może pisać w katalogu konfiguracji; bez klucza `jwks.json` i `/oauth/token` odpowiadają 503). Usuwanie konta
-woła Sync dopiero po `sync-sekret zaloz` (rozdz. 6), które zapisuje też kopię `/etc/danaco/nexus-one/sync-sekret`
-(przedsionek: `sync-sekret-test`); przy wdrożeniu E1 na produkcję plik Nexusa i kopia powstają od razu.
+Przed pierwszym logowaniem na etapie: `NEXUS_HOME_URL` w konfiguracji etapu, klucz aplikacji Nexus
+w Home zapisany poleceniem `deploy/nexus-cli.sh [--przedsionek] home-klucz zapisz` (plik 0600, wartość
+z wejścia) i `NEXUS_ADMIN_SUB` — konto Home właściciela instalacji. Bez klucza Nexus nie rozlicza pracy
+ani nie zakłada kont próbnych.
 
 - Zablokowanie konta i cofnięcie urządzenia w module Sprzęt działają w API Nexusa od razu (każde żądanie z
   tokenem sprawdza rodzinę i konto), w serwerze Sync po wygaśnięciu access tokenu (≤ 15 min).
 - `POST /api/konto/sesje/zakoncz-pozostale` nie wylogowuje urządzeń Nexus One.
-- `prompt=login` i `max_age` w `/oauth/authorize` są ignorowane.
 - Tabela `oidc_hasla_chmury` (hasła aplikacji chmury urządzeń) powstaje sama przy starcie API i procesu
   roboczego (`create_schema`), bez kroku ręcznego. Wydawanie i usuwanie haseł idzie przez `occ` z
   `NEXUS_CHMURA_OCC`, tak jak zakładanie kont Nextcloud.
