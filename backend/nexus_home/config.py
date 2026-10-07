@@ -52,6 +52,25 @@ class Settings(BaseSettings):
     login_attempts_per_account_15_min: int = 10
 
     public_url: str = ""
+    # Początki adresów aplikacji, do których wolno wrócić po logowaniu i założeniu konta (parametr
+    # ``next`` z pełnym adresem), JSON: ["https://app.danaco-nexus.pl"]. Ścieżki tej witryny zawsze wolno.
+    powrot_dozwolone: list[str] = Field(default_factory=list)
+
+    @field_validator("powrot_dozwolone")
+    @classmethod
+    def _powrot_dozwolone(cls, wartosc: list[str]) -> list[str]:
+        wynik: list[str] = []
+        for adres in wartosc:
+            poczatek = adres.strip().rstrip("/").lower()
+            if not re.fullmatch(
+                r"https://[a-z0-9.-]+(:\d+)?|http://(127\.0\.0\.1|localhost)(:\d+)?", poczatek
+            ):
+                raise ValueError(
+                    f"NEXUS_HOME_POWROT_DOZWOLONE: {adres!r} — początek adresu https bez ścieżki"
+                )
+            wynik.append(poczatek)
+        return wynik
+
     # Ten sam wystawca i te same klucze co w Nexusie zachowują ważność wydanych tokenów.
     oidc_wystawca: str = ""
     oidc_klucze_dir: Path = Field(default_factory=_w_konfiguracji("oidc-klucze"))

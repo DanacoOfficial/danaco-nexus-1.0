@@ -1,4 +1,4 @@
-import { zadanie, parametrNext, przejdz, adresZNext } from "./api.js";
+import { zadanie, parametrNext, przejdzZatwierdzony, adresZNext } from "./api.js";
 import { podlaczPokazywanieHasla } from "./formularz.js";
 import { formularzRejestracji } from "./konto-formularze.js";
 
@@ -18,7 +18,7 @@ const [sesja, stan] = await Promise.all([
   zadanie("GET", "/api/konto/stan"),
 ]);
 if (sesja.ok && sesja.dane.konto) {
-  przejdz(sesja.dane.dalej);
+  przejdzZatwierdzony(sesja.dane.dalej);
 } else {
   ladowanie.hidden = true;
   if (stan.ok && stan.dane.registration_open === false) {

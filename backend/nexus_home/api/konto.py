@@ -27,14 +27,14 @@ class Rejestracja(BaseModel):
     password: str = Field(max_length=konta.MAX_HASLO)
     name: str = Field("", max_length=120)
     company: str = Field("", max_length=200)
-    # Adres powrotu po rejestracji (np. strona planów) — tylko ścieżka witryny.
+    # Adres powrotu po rejestracji: ścieżka witryny albo adres aplikacji z ``powrot_dozwolone``.
     next: str = Field("", max_length=500)
 
 
 class Logowanie(BaseModel):
     email: str = Field(max_length=320)
     password: str = Field(max_length=konta.MAX_HASLO)
-    # Adres powrotu po logowaniu (np. wznowienie ``/oauth/authorize``) — tylko ścieżka witryny.
+    # Adres powrotu po logowaniu (np. wznowienie ``/oauth/authorize``): ścieżka witryny albo adres aplikacji.
     next: str = Field("", max_length=500)
 
 
@@ -105,7 +105,7 @@ async def rejestracja(payload: Rejestracja, request: Request, response: Response
         token, czas = await konta.zaloz_sesje(session, user, request, settings.session_days)
         dane = konta.profil(user)
     konta.ustaw_ciasteczko(response, token, czas, settings)
-    dane["dalej"] = konta.bezpieczny_adres(payload.next)
+    dane["dalej"] = konta.bezpieczny_adres(payload.next, settings.powrot_dozwolone)
     return dane
 
 
@@ -136,7 +136,7 @@ async def logowanie(payload: Logowanie, request: Request, response: Response) ->
     licznik.success(adres_ip)
     licznik_konta.success(konto_proby)
     konta.ustaw_ciasteczko(response, token, czas, settings)
-    dane["dalej"] = konta.bezpieczny_adres(payload.next)
+    dane["dalej"] = konta.bezpieczny_adres(payload.next, settings.powrot_dozwolone)
     return dane
 
 
@@ -166,7 +166,7 @@ async def stan_sesji(request: Request, next: str | None = None) -> dict[str, Any
     user = await konta.konto_sesji(request)
     odpowiedz: dict[str, Any] = {"konto": konta.profil(user) if user is not None else None}
     if next is not None:
-        odpowiedz["dalej"] = konta.bezpieczny_adres(next)
+        odpowiedz["dalej"] = konta.bezpieczny_adres(next, _ustawienia(request).powrot_dozwolone)
     return odpowiedz
 
 
