@@ -26,6 +26,7 @@ Jednostki systemd aplikacji czytają dowiązania `produkcja/biezaca` i `przedsio
 | `nexus.conf` | ustawienia wydań aplikacji Nexus | człowiek | tak |
 | `nexus-home.conf` | ustawienia wydań aplikacji Nexus Home (instalacja etapów: `nexus-home/kod/deploy/README.md`) | człowiek | tak |
 | `nexus-one.conf` | ustawienia wydań usług serwerowych Nexus One: obrazy Docker i stos compose wersji (instalacja etapów: `nexus-one/kod/infrastruktura/deploy/stos/README.md`) | człowiek | tak |
+| `nexus-mail.conf` | ustawienia wydań Nexus Mail: obrazy Docker i stos Compose wersji (instalacja etapów: `nexus-mail/kod/infrastruktura/deploy/stos/README.md`) | człowiek | tak |
 | `testy/` | testy skryptów na aplikacji próbnej (pytest, `bramka`) | człowiek | tak |
 
 ## Sprzątanie

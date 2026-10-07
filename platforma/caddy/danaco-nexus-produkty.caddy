@@ -1,6 +1,7 @@
-# Nexus One (one.) i Nexus Mail (poczta.) oraz ich przedsionki. Strony produktów jeszcze nie istnieją:
-# adresy przekierowują (302, tymczasowo) na sekcję produktu w Nexus Home, a przedsionki — na sekcję
-# w przedsionku Nexus Home. Po powstaniu stron bloki zastępuje obsługa własnej witryny.
+# Nexus One (one.) i Nexus Mail (poczta.) oraz ich przedsionki. Nexus One nie ma jeszcze strony: adres
+# przekierowuje (302, tymczasowo) na sekcję produktu w Nexus Home, a przedsionek — na sekcję w przedsionku
+# Nexus Home. Nexus Mail (poczta.) to webmail z ustawieniami i portalem administratora (stos nexus-mail@<etap>:
+# produkcja 127.0.0.1:8960–8963 i serwer poczty hosta 127.0.0.1:8080, przedsionek 8970–8973 i 8977).
 # Usługi Nexus One (produkcja) działają pod api.danaco-nexus.pl/nexus-one2/* (danaco-nexus-aplikacja.caddy),
 # a usługi przedsionka — pod test.danaco-nexus.pl/nexus-one2/* (danaco-nexus-home.caddy);
 # pod domeną główną ich nie było, więc one. ich nie przejmuje.
@@ -11,8 +12,17 @@ one.danaco-nexus.pl {
 }
 
 poczta.danaco-nexus.pl {
-	import danaco-nexus-naglowki
-	redir https://danaco-nexus.pl/#nexus-mail 302
+	import danaco-nexus-bez-indeksu
+	encode zstd gzip
+	log {
+		output file /danaco-services/logs/danaco-nexus-1.0/nexus-mail/produkcja/caddy/poczta.access.log {
+			roll_size 50MiB
+			roll_keep 60
+			roll_keep_for 720h
+		}
+		import danaco-nexus-dziennik-bez-kodu
+	}
+	import danaco-nexus-mail 127.0.0.1:8960 127.0.0.1:8961 127.0.0.1:8962 127.0.0.1:8963 127.0.0.1:8080
 }
 
 test-one.danaco-nexus.pl {
@@ -33,8 +43,13 @@ test-poczta.danaco-nexus.pl {
 	basic_auth @z_zewnatrz {
 		import /etc/danaco/caddy/przedsionek-haslo
 	}
-	# W handle, bo samo redir wykonuje się przed basic_auth i ominęłoby hasło.
-	handle {
-		redir https://test.danaco-nexus.pl/#nexus-mail 302
+	log {
+		output file /danaco-services/logs/danaco-nexus-1.0/nexus-mail/przedsionek/caddy/test-poczta.access.log {
+			roll_size 50MiB
+			roll_keep 20
+			roll_keep_for 720h
+		}
+		import danaco-nexus-dziennik-bez-kodu
 	}
+	import danaco-nexus-mail 127.0.0.1:8970 127.0.0.1:8971 127.0.0.1:8972 127.0.0.1:8973 127.0.0.1:8977
 }

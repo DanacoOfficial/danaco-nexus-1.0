@@ -15,8 +15,10 @@ repozytorium to źródło plików witryn. Układ domen z kroku 5.1 planu Nexus 1
 | `test-app.` | przedsionek aplikacji `127.0.0.1:8950`, hasło | `danaco-nexus-aplikacja.caddy` |
 | `api.` | samo API `8930` i usługi Nexus One drugiego toru `8990–8992`; reszta 301 na `danaco-nexus.pl` (bez zmian) | `danaco-nexus-aplikacja.caddy` |
 | `nexus.`, `test-nexus.` | witryna Nexusa: wydania `nexus/witryna/produkcja/biezaca` i `nexus/witryna/przedsionek/wersja` | `danaco-nexus-witryna.caddy` |
-| `one.`, `poczta.` | 302 na `https://danaco-nexus.pl/#nexus-one` i `#nexus-mail` | `danaco-nexus-produkty.caddy` |
-| `test-one.`, `test-poczta.` | hasło, potem 302 na `https://test.danaco-nexus.pl/#nexus-one` i `#nexus-mail` | `danaco-nexus-produkty.caddy` |
+| `one.` | 302 na `https://danaco-nexus.pl/#nexus-one` | `danaco-nexus-produkty.caddy` |
+| `poczta.` | Nexus Mail: webmail `127.0.0.1:8960`, `/ustawienia` 8961, `/admin` 8962, wymiana tokenu poczty 8963, JMAP i DAV do serwera poczty `127.0.0.1:8080` | `danaco-nexus-produkty.caddy` |
+| `test-one.` | hasło, potem 302 na `https://test.danaco-nexus.pl/#nexus-one` | `danaco-nexus-produkty.caddy` |
+| `test-poczta.` | hasło; przedsionek Nexus Mail 8970–8973, JMAP do serwera poczty przedsionka 8977 | `danaco-nexus-produkty.caddy` |
 | `cloud.` | Nextcloud `127.0.0.1:8940` (bez zmian) | `danaco-nexus-chmura.caddy` |
 | `mail.`, `mta-sts.`, `autoconfig.`, `nexus.mail.pl` | poczta (bez zmian) | `poczta.caddy` |
 | fragmenty wspólne | nagłówki, dziennik, Nexus One, zaplecze i strona Nexus Home, proxy aplikacji, wspólne cechy przedsionków | `00-nexus-wspolne.caddy` |
@@ -125,7 +127,7 @@ c http://www.danaco-nexus.pl/x?y=1; c https://www.danaco-nexus.pl/x?y=1      # j
 c https://app.danaco-nexus.pl/; curl -sI https://app.danaco-nexus.pl/portal/blog | grep -i x-robots-tag      # noindex
 c https://nexus.danaco-nexus.pl/; c https://nexus.danaco-nexus.pl/cennik; c https://nexus.danaco-nexus.pl/nie-ma   # 200 200 404
 c https://one.danaco-nexus.pl/                                 # 302 https://danaco-nexus.pl/#nexus-one
-c https://poczta.danaco-nexus.pl/                              # 302 https://danaco-nexus.pl/#nexus-mail
+c https://poczta.danaco-nexus.pl/signed-out                    # 200 (webmail Nexus Mail)
 c https://mail.danaco-nexus.pl/                                # 404 (jak dotąd)
 c http://api.danaco-nexus.pl/x; c https://api.danaco-nexus.pl/x      # 301 na https://danaco-nexus.pl/x (jedno)
 c https://api.danaco-nexus.pl/nexus-one2/sync/wewnetrzne/x     # 404
