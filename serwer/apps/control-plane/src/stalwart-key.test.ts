@@ -34,6 +34,19 @@ describe('mail-server API key', () => {
     expect(read).toHaveBeenCalledTimes(3);
   });
 
+  it('answers lookups of names that are not client methods without the key file', () => {
+    const read = vi.fn(() => {
+      throw new Error('ENOENT');
+    });
+    const client = stalwartClient({ STALWART_URL: 'http://s', STALWART_API_KEY_PATH: '/k' }, read);
+    expect(Reflect.get(client, 'onModuleInit')).toBeUndefined();
+    expect(Reflect.get(client, 'then')).toBeUndefined();
+    expect(Reflect.get(client, Symbol.toStringTag)).toBeUndefined();
+    expect(read).not.toHaveBeenCalled();
+    expect(() => Reflect.get(client, 'listDomains')).toThrow(DomainProblem);
+    expect(read).toHaveBeenCalledTimes(1);
+  });
+
   it('requires exactly one of the key and its file', () => {
     expect(testConfig().STALWART_API_KEY).toBe('api_test');
     const fromFile = loadConfig({ ...base(), STALWART_API_KEY: undefined, STALWART_API_KEY_PATH: '/k' });
