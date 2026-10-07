@@ -20,6 +20,9 @@ ZAKRESY = (
     "nexus.calendar",
 )
 
+#: Aplikacje Nexus, o których dostęp konta można zapytać Home (``/api/dostep``).
+APLIKACJE = ("nexus", "nexus-one", "nexus-mail")
+
 #: Odbiorcy access tokenu (``aud``) i zakresy, które każdy z nich przyjmuje.
 AUD_API = "nexus-api"
 AUD_SYNC = "nexus-one-sync"

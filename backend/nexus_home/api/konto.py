@@ -34,6 +34,8 @@ class Rejestracja(BaseModel):
 class Logowanie(BaseModel):
     email: str = Field(max_length=320)
     password: str = Field(max_length=konta.MAX_HASLO)
+    # Adres powrotu po logowaniu (np. wznowienie ``/oauth/authorize``) — tylko ścieżka witryny.
+    next: str = Field("", max_length=500)
 
 
 class ZmianaProfilu(BaseModel):
@@ -134,6 +136,7 @@ async def logowanie(payload: Logowanie, request: Request, response: Response) ->
     licznik.success(adres_ip)
     licznik_konta.success(konto_proby)
     konta.ustaw_ciasteczko(response, token, czas, settings)
+    dane["dalej"] = konta.bezpieczny_adres(payload.next)
     return dane
 
 
@@ -155,10 +158,16 @@ async def moje_konto(user: PortalUser = Depends(konta.wymagaj_konta)) -> dict[st
 
 
 @router.get("/sesja")
-async def stan_sesji(request: Request) -> dict[str, Any]:
-    """Czy ktoś jest zalogowany: brak sesji to zwykła odpowiedź ``{"konto": null}``, nie 401."""
+async def stan_sesji(request: Request, next: str | None = None) -> dict[str, Any]:
+    """Czy ktoś jest zalogowany: brak sesji to zwykła odpowiedź ``{"konto": null}``, nie 401.
+
+    Z parametrem ``next`` odpowiedź niesie też ``dalej`` — adres powrotu, o ile zaplecze go dopuszcza.
+    """
     user = await konta.konto_sesji(request)
-    return {"konto": konta.profil(user) if user is not None else None}
+    odpowiedz: dict[str, Any] = {"konto": konta.profil(user) if user is not None else None}
+    if next is not None:
+        odpowiedz["dalej"] = konta.bezpieczny_adres(next)
+    return odpowiedz
 
 
 @router.patch("/profil")
