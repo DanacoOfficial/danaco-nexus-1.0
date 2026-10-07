@@ -288,7 +288,7 @@ export const KARTY: Karta[] = [
   {
     rodzaj: "praca",
     naglowek: "Twoje pliki zawsze przy Tobie",
-    opis: "Pliki i gotowe wyniki pracy trafiają do Twojej chmury w Nexusie, dostępnej po jednym logowaniu. W planie Professional zsynchronizujesz je z komputerem i telefonem.",
+    opis: "Pliki i gotowe wyniki pracy trafiają do Twojej chmury w Nexusie, dostępnej po jednym logowaniu. Professional synchronizuje je z komputerem i telefonem.",
     plakietka: "Jedna chmura na wszystko",
     narzedzia: "cloud_browse · cloud_import · cloud_save",
   },
