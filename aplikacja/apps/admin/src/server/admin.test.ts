@@ -3,7 +3,7 @@ import { type OidcClient, SESSION_COOKIE, SessionExpiredError, type SessionStore
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { localeFromLanguage } from '../i18n/messages';
 import { type AdminProxyContext, proxyAdmin } from './admin-proxy';
-import { AdminConfigSchema, RESOURCES, SCOPE } from './config';
+import { AdminConfigSchema } from './config';
 import { admin } from './handlers';
 import { runtime, useRuntime } from './runtime';
 
@@ -40,7 +40,7 @@ describe('proxyAdmin', () => {
     );
     expect(response.status).toBe(200);
     expect(response.headers.get('cache-control')).toBe('no-store');
-    expect(accessToken).toHaveBeenCalledWith('s1', 'urn:nexus:admin', value.oidc);
+    expect(accessToken).toHaveBeenCalledWith('s1', value.oidc);
     const [url, init] = fetchImpl.mock.calls[0] as [string, RequestInit];
     expect(url).toBe(`http://127.0.0.1:13004/v1/organizations/${ORG}/users?query=a`);
     expect(new Headers(init.headers).get('authorization')).toBe('Bearer portal-token');
@@ -186,8 +186,6 @@ describe('runtime and handlers', () => {
         oidc: {} as OidcClient,
         key: randomBytes(32),
         publicUrl: ORIGIN,
-        resources: RESOURCES,
-        scope: SCOPE,
       },
       adminApiUrl: 'http://127.0.0.1:13004',
       publicOrigin: ORIGIN,
@@ -204,12 +202,12 @@ describe('runtime and handlers', () => {
     expect((await admin(new Request(`${ORIGIN}/api/admin/me`), 'me')).status).toBe(401);
   });
 
-  it('builds the runtime from the environment once and requests only the portal resource', () => {
+  it('builds the runtime from the environment once with the Nexus Mail scopes of Home', () => {
     const environment = process.env;
     process.env = {
       ...environment,
       PUBLIC_URL: ORIGIN,
-      ACCOUNTS_ISSUER: 'https://accounts.example.com/oidc',
+      HOME_ISSUER: 'https://home.example.com',
       ADMIN_API_URL: 'http://127.0.0.1:13004',
       VALKEY_URL: 'redis://127.0.0.1:1',
       SESSION_KEY: randomBytes(32).toString('base64'),
@@ -217,8 +215,8 @@ describe('runtime and handlers', () => {
     try {
       const first = runtime();
       expect(runtime()).toBe(first);
-      expect(first.auth.resources).toEqual(['urn:nexus:admin']);
-      expect(first.auth.scope).toContain('portal');
+      expect(first.auth.scope).toBeUndefined();
+      expect(first.publicOrigin).toBe(ORIGIN);
       (first.auth.sessions as unknown as { kv: { disconnect: () => void } }).kv.disconnect();
     } finally {
       process.env = environment;
@@ -234,14 +232,14 @@ describe('runtime and handlers', () => {
   it('keeps administrator sessions short', () => {
     const base = {
       PUBLIC_URL: ORIGIN,
-      ACCOUNTS_ISSUER: 'https://a.example/oidc',
+      HOME_ISSUER: 'https://a.example',
       ADMIN_API_URL: 'http://127.0.0.1:13004',
       VALKEY_URL: 'redis://127.0.0.1:1',
       SESSION_KEY: randomBytes(32).toString('base64'),
     };
     expect(AdminConfigSchema.parse(base)).toMatchObject({
       SESSION_TTL_DAYS: 1,
-      OIDC_CLIENT_ID: 'nexus-admin',
+      OIDC_CLIENT_ID: 'nexus-mail-admin',
     });
     expect(() => AdminConfigSchema.parse({ ...base, SESSION_TTL_DAYS: '30' })).toThrow();
   });

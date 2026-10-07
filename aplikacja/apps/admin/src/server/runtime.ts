@@ -1,6 +1,6 @@
 import { type AuthContext, type KeyValue, OidcClient, SessionStore } from '@nexus-mail/bff';
 import { Redis } from 'ioredis';
-import { adminConfig, RESOURCES, SCOPE } from './config';
+import { adminConfig } from './config';
 
 export interface AdminRuntime {
   auth: AuthContext;
@@ -18,9 +18,9 @@ export function runtime(): AdminRuntime {
   const key = Buffer.from(config.SESSION_KEY, 'base64');
   const kv: KeyValue = new Redis(config.VALKEY_URL, { maxRetriesPerRequest: 3 });
   const sessions = new SessionStore(kv, key, config.SESSION_TTL_DAYS * 86_400);
-  const oidc = new OidcClient(config.ACCOUNTS_ISSUER, config.OIDC_CLIENT_ID);
+  const oidc = new OidcClient(config.HOME_ISSUER, config.OIDC_CLIENT_ID);
   current = {
-    auth: { oidc, sessions, key, publicUrl: config.PUBLIC_URL, resources: RESOURCES, scope: SCOPE },
+    auth: { oidc, sessions, key, publicUrl: config.PUBLIC_URL },
     adminApiUrl: config.ADMIN_API_URL,
     publicOrigin: new URL(config.PUBLIC_URL).origin,
   };

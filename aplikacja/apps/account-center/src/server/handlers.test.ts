@@ -24,29 +24,28 @@ class MemoryKv implements KeyValue {
 async function install(respond: (url: string, init?: RequestInit) => Response) {
   const key = Buffer.alloc(32, 3);
   const sessions = new SessionStore(new MemoryKv(), key, 3600);
-  const oidc = new OidcClient('https://accounts.example.com/oidc', 'nexus-account-center');
+  const oidc = new OidcClient('https://home.example.com', 'nexus-mail-account-center');
   const sessionId = await sessions.create({
     subject: 'u-1',
     email: 'ewa@example.org',
     name: 'Ewa',
     idToken: 'id',
     refreshToken: null,
-    access: { 'urn:nexus:control-plane': { token: 't', expiresAt: Date.now() + 600_000 } },
+    access: { home: { token: 't', expiresAt: Date.now() + 600_000 } },
     createdAt: Date.now(),
   });
   useRuntime({
-    auth: { oidc, sessions, key, publicUrl: PUBLIC, resources: ['urn:nexus:control-plane'] },
+    auth: { oidc, sessions, key, publicUrl: PUBLIC },
     mailboxes: {
       sessions,
       oidc,
       controlPlaneUrl: 'http://cp',
-      accountsUrl: 'http://acc',
-      serviceToken: () => Promise.resolve('svc'),
       fetch: ((url: RequestInfo | URL, init?: RequestInit) =>
         Promise.resolve(respond(String(url), init))) as typeof fetch,
     },
     publicOrigin: PUBLIC,
     webmailUrl: 'https://mail.example.com',
+    homeAccountUrl: 'https://home.example.com/konto',
     domains: ['example.com'],
     counters,
   });
@@ -126,9 +125,8 @@ describe('runtime', () => {
     process.env = {
       ...environment,
       PUBLIC_URL: PUBLIC,
-      ACCOUNTS_ISSUER: 'https://accounts.example.com/oidc',
-      SERVICE_CLIENT_SECRET: 's'.repeat(32),
-      ACCOUNTS_URL: 'https://accounts.example.com',
+      HOME_ISSUER: 'https://home.example.com',
+      HOME_ACCOUNT_URL: 'https://home.example.com/konto',
       CONTROL_PLANE_URL: 'http://127.0.0.1:13002',
       WEBMAIL_URL: 'https://mail.example.com',
       MAIL_DOMAINS: 'example.com',
@@ -139,7 +137,7 @@ describe('runtime', () => {
       const first = runtime();
       expect(runtime()).toBe(first);
       expect(first).toMatchObject({ publicOrigin: PUBLIC, domains: ['example.com'] });
-      expect(first.auth.resources[0]).toBe('urn:nexus:control-plane');
+      expect(first.homeAccountUrl).toBe('https://home.example.com/konto');
       (first.auth.sessions as unknown as { kv: { disconnect: () => void } }).kv.disconnect();
     } finally {
       process.env = environment;
@@ -159,6 +157,7 @@ describe('Account Center routes', () => {
       mailboxes: [],
       domains: ['example.com'],
       webmailUrl: 'https://mail.example.com',
+      homeAccountUrl: 'https://home.example.com/konto',
     });
     const check = await availability(
       new Request(`${PUBLIC}/api/availability?localPart=a&domain=example.com`, { headers: { cookie } }),

@@ -40,6 +40,7 @@ function stubServer(
           mailboxes,
           domains: ['example.com', 'example.net'],
           webmailUrl: 'https://mail.example.com',
+          homeAccountUrl: 'https://home.example.com/konto',
         }),
     );
   });
@@ -65,6 +66,14 @@ describe('mailbox manager', () => {
     fireEvent.change(screen.getByPlaceholderText(t.newAlias), { target: { value: 'biuro' } });
     fireEvent.click(screen.getByRole('button', { name: t.addAlias }));
     expect(await screen.findByText('biuro')).toBeTruthy();
+  });
+
+  it('links account security to the Nexus account settings', async () => {
+    stubServer({ available: true });
+    render(<MailboxManager name="Ewa" locale="pl" />);
+    const link = await screen.findByRole('link', { name: t.accountSettings });
+    expect(link.getAttribute('href')).toBe('https://home.example.com/konto');
+    expect(screen.getByRole('heading', { name: t.security })).toBeTruthy();
   });
 
   it('explains an unavailable address and keeps the button disabled', async () => {

@@ -3,16 +3,14 @@ import { z } from 'zod';
 
 /** Server-side configuration of the Account Center BFF (ADR-0021, ADR-0022), validated once per process. */
 export const CenterConfigSchema = z.object({
-  /** Public origin of Account Center, for example `https://konto.danaco-nexus.pl`. */
+  /** Public origin of Account Center, for example `https://poczta.danaco-nexus.pl/skrzynki`. */
   PUBLIC_URL: z.url(),
-  /** Issuer of Nexus Accounts, for example `https://accounts.danaco-nexus.pl/oidc`. */
-  ACCOUNTS_ISSUER: z.url(),
-  OIDC_CLIENT_ID: z.string().min(1).default('nexus-account-center'),
-  /** Service client of Account Center (client credentials, `accounts:admin`) and its secret. */
-  SERVICE_CLIENT_ID: z.string().min(1).default('nexus-account-center-service'),
-  SERVICE_CLIENT_SECRET: z.string().min(32),
-  /** Base URL of Nexus Accounts (admin API) and of the mail control plane. */
-  ACCOUNTS_URL: z.url(),
+  /** Issuer of Nexus Home (accounts), for example `https://danaco-nexus.pl`. */
+  HOME_ISSUER: z.url(),
+  OIDC_CLIENT_ID: z.string().min(1).default('nexus-mail-account-center'),
+  /** Account settings of Nexus Home (password, second factor, devices). */
+  HOME_ACCOUNT_URL: z.url(),
+  /** Base URL of the mail control plane. */
   CONTROL_PLANE_URL: z.url(),
   /** Webmail the person continues to once the mailbox exists. */
   WEBMAIL_URL: z.url(),
@@ -42,7 +40,3 @@ export function centerConfig(environment: NodeJS.ProcessEnv = process.env): Cent
   cached ??= CenterConfigSchema.parse(withFileSecrets(environment));
   return cached;
 }
-
-/** Resources requested at sign-in: the control plane first (mailboxes), then the account API. */
-export const RESOURCES = ['urn:nexus:control-plane', 'urn:nexus:accounts'] as const;
-export const SCOPE = 'openid email profile offline_access mailboxes account';

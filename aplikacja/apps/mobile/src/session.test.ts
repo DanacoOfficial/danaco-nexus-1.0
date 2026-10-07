@@ -94,4 +94,19 @@ describe('expiresAt', () => {
     expect(expiresAt(NOW, 3600)).toBe(NOW + 3_600_000);
     expect(expiresAt(NOW, undefined)).toBe(NOW + 300_000);
   });
+
+  it('signs out locally and ends the device session at Nexus Home when asked', async () => {
+    const store = memoryStore();
+    const session = new Session(store, vi.fn(), () => NOW);
+    await session.save({ accessToken: 'a', refreshToken: 'r1', expiresAt: NOW + 600_000 });
+    const revoke = vi.fn().mockRejectedValue(new Error('offline'));
+    await session.signOut(revoke);
+    expect(revoke).toHaveBeenCalledWith('r1');
+    expect(store.items.size).toBe(0);
+    const unused = vi.fn();
+    await session.save({ accessToken: 'a', expiresAt: NOW + 600_000 });
+    await session.signOut(unused);
+    await session.signOut();
+    expect(unused).not.toHaveBeenCalled();
+  });
 });

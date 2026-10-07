@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { LOGIN_COOKIE, SESSION_COOKIE } from '@nexus-mail/bff';
 import { assistant, callback, jmap, login, me, signOut } from './handlers';
 import { OidcClient } from '@nexus-mail/bff';
-import { runtime, signInRequest, useRuntime } from './runtime';
+import { runtime, useRuntime } from './runtime';
 import { type KeyValue, SessionStore } from '@nexus-mail/bff';
 
 const PUBLIC = 'https://mail.example.com';
@@ -33,10 +33,12 @@ function install(oidc: Partial<OidcClient>) {
       sessions,
       key,
       publicUrl: PUBLIC,
-      resources: ['urn:nexus:mail', 'urn:nexus:accounts'] as const,
     },
+    mailTokens: () =>
+      Promise.resolve({ token: 'mail-token', expiresAt: Date.now() + 300_000, address: 'jan@example.com' }),
     jmapUrl: 'http://127.0.0.1:12080',
     publicOrigin: PUBLIC,
+    accountCenterUrl: 'https://mail.example.com/skrzynki',
     assistantUrl: null,
     fetch: (input: RequestInfo | URL) => {
       upstream.push(String(input));
@@ -84,7 +86,7 @@ describe('route handlers', () => {
       name: 'Jan',
       idToken: 'id',
       refreshToken: 'r',
-      access: { 'urn:nexus:mail': { token: 'at', expiresAt: Date.now() + 300_000 } },
+      access: { home: { token: 'at', expiresAt: Date.now() + 300_000 } },
       createdAt: Date.now(),
     });
     const cookie = `${SESSION_COOKIE}=${id}`;
@@ -178,21 +180,15 @@ describe('route handlers', () => {
     expect(response.status).toBe(404);
   });
 
-  it('requests the assistant resource and scope at sign-in only when it is deployed', () => {
-    expect(signInRequest(false)).toEqual({ resources: ['urn:nexus:mail', 'urn:nexus:accounts'] });
-    expect(signInRequest(true)).toEqual({
-      resources: ['urn:nexus:mail', 'urn:nexus:accounts', 'urn:nexus:assistant'],
-      scope: 'openid email profile offline_access mail account assistant',
-    });
-  });
-
   it('builds the runtime from the environment once', () => {
     useRuntime(null);
     const environment = process.env;
     process.env = {
       ...environment,
       PUBLIC_URL: PUBLIC,
-      ACCOUNTS_ISSUER: 'https://accounts.example.com/oidc',
+      HOME_ISSUER: 'https://home.example.com',
+      CONTROL_PLANE_URL: 'http://127.0.0.1:13002',
+      ACCOUNT_CENTER_URL: 'https://mail.example.com/skrzynki',
       JMAP_URL: 'http://127.0.0.1:12080',
       VALKEY_URL: 'redis://127.0.0.1:1',
       SESSION_KEY: randomBytes(32).toString('base64'),
@@ -201,6 +197,8 @@ describe('route handlers', () => {
       const first = runtime();
       expect(runtime()).toBe(first);
       expect(first.publicOrigin).toBe(PUBLIC);
+      expect(first.accountCenterUrl).toBe('https://mail.example.com/skrzynki');
+      expect(first.auth.scope).toBeUndefined();
       (first.auth.sessions as unknown as { kv: { disconnect: () => void } }).kv.disconnect();
     } finally {
       process.env = environment;

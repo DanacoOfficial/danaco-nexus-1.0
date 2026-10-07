@@ -1,11 +1,12 @@
 import { frameDocument, sanitizeEmailHtml } from '@nexus-mail/domain';
 import { JSDOM } from 'jsdom';
-import type { OidcClient } from '@nexus-mail/bff';
-import { SessionExpiredError, type SessionStore } from '@nexus-mail/bff';
+import type { MailTokenExchange, OidcClient } from '@nexus-mail/bff';
+import { NoMailboxError, SessionExpiredError, type SessionStore } from '@nexus-mail/bff';
 
 export interface RenderContext {
   sessions: SessionStore;
   oidc: OidcClient;
+  mailTokens: MailTokenExchange;
   jmapUrl: string;
   publicOrigin: string;
   sessionId: string | undefined;
@@ -60,9 +61,10 @@ export async function renderEmail(
   if (!context.sessionId) return new Response('Sign-in required', { status: 401 });
   let token: string;
   try {
-    token = await context.sessions.accessToken(context.sessionId, 'urn:nexus:mail', context.oidc);
+    ({ token } = await context.sessions.mailToken(context.sessionId, context.oidc, context.mailTokens));
   } catch (error) {
-    if (error instanceof SessionExpiredError) return new Response('Sign-in required', { status: 401 });
+    if (error instanceof SessionExpiredError || error instanceof NoMailboxError)
+      return new Response('Sign-in required', { status: 401 });
     throw error;
   }
   const response = await (context.fetch ?? fetch)(`${context.jmapUrl.replace(/\/+$/, '')}/jmap/`, {

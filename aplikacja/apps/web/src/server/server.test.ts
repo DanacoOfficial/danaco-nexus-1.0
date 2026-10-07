@@ -6,9 +6,13 @@ import { createLocalJWKSet, exportJWK, generateKeyPair, SignJWT } from 'jose';
 import { describe, expect, it } from 'vitest';
 import {
   completeLogin,
+  controlPlaneMailTokens,
   cookieHeader,
+  HOME_SCOPE,
   LOGIN_COOKIE,
   logout,
+  type MailTokenExchange,
+  NoMailboxError,
   readCookie,
   safeReturnPath,
   startLogin,
@@ -20,7 +24,7 @@ import { crossSiteRejected, withFileSecrets } from '@nexus-mail/bff';
 import { proxyJmap } from './proxy';
 import { type KeyValue, REFRESH_MARGIN_MS, SessionExpiredError, SessionStore } from '@nexus-mail/bff';
 
-const ISSUER = 'https://accounts.example.com/oidc';
+const ISSUER = 'https://home.example.com';
 const PUBLIC = 'https://mail.example.com';
 const KEY = randomBytes(32);
 
@@ -52,7 +56,7 @@ async function provider(options: { endSession?: boolean } = {}) {
     new SignJWT({ email: 'jan@example.com', name: 'Jan', nonce, ...claims })
       .setProtectedHeader({ alg: 'ES256', kid: 'k1' })
       .setIssuer(ISSUER)
-      .setAudience('nexus-webmail')
+      .setAudience('nexus-mail-web')
       .setSubject('user-1')
       .setIssuedAt()
       .setExpirationTime('5m')
@@ -82,14 +86,14 @@ async function provider(options: { endSession?: boolean } = {}) {
     counter += 1;
     refreshTokens.add(`rt-${counter}`);
     return Response.json({
-      access_token: `at-${counter}-${body['resource']}`,
+      access_token: `at-${counter}`,
       token_type: 'Bearer',
       expires_in: 300,
       refresh_token: `rt-${counter}`,
       ...(body['grant_type'] === 'authorization_code' ? { id_token: await idToken() } : {}),
     });
   }) as typeof fetch;
-  const oidc = new OidcClient(ISSUER, 'nexus-webmail', fetchImpl, () => createLocalJWKSet({ keys: [jwk] }));
+  const oidc = new OidcClient(ISSUER, 'nexus-mail-web', fetchImpl, () => createLocalJWKSet({ keys: [jwk] }));
   return {
     oidc,
     calls,
@@ -115,7 +119,6 @@ function context(oidc: OidcClient, now = { value: 1_000_000 }) {
       sessions,
       key: KEY,
       publicUrl: PUBLIC,
-      resources: ['urn:nexus:mail', 'urn:nexus:accounts'] as const,
       now: () => now.value,
     },
   };
@@ -133,13 +136,15 @@ describe('configuration and crypto helpers', () => {
   it('validates the environment once', () => {
     const environment = {
       PUBLIC_URL: PUBLIC,
-      ACCOUNTS_ISSUER: ISSUER,
+      HOME_ISSUER: ISSUER,
+      CONTROL_PLANE_URL: 'http://127.0.0.1:13002',
+      ACCOUNT_CENTER_URL: `${PUBLIC}/skrzynki`,
       JMAP_URL: 'http://127.0.0.1:12080',
       VALKEY_URL: 'redis://127.0.0.1:16379',
       SESSION_KEY: KEY.toString('base64'),
     };
     expect(WebConfigSchema.parse(environment)).toMatchObject({
-      OIDC_CLIENT_ID: 'nexus-webmail',
+      OIDC_CLIENT_ID: 'nexus-mail-web',
       SESSION_TTL_DAYS: 14,
     });
     expect(webConfig(environment as unknown as NodeJS.ProcessEnv).PUBLIC_URL).toBe(PUBLIC);
@@ -195,14 +200,14 @@ describe('sign-in flow', () => {
     const ctx = context(idp.oidc);
     const { authorize, result, started } = await signIn(idp, ctx);
     expect(authorize.searchParams.get('code_challenge_method')).toBe('S256');
-    expect(authorize.searchParams.getAll('resource')).toEqual(['urn:nexus:mail', 'urn:nexus:accounts']);
+    expect(authorize.searchParams.getAll('resource')).toEqual([]);
+    expect(authorize.searchParams.get('scope')).toBe(HOME_SCOPE);
+    expect(authorize.searchParams.get('client_id')).toBe('nexus-mail-web');
+    expect(authorize.searchParams.get('redirect_uri')).toBe(`${PUBLIC}/auth/callback`);
     expect(started.cookie.name).toBe(LOGIN_COOKIE);
     expect(result.returnTo).toBe('/inbox?view=unread');
-    expect(idp.calls[0]).toMatchObject({
-      grant_type: 'authorization_code',
-      resource: 'urn:nexus:mail',
-      client_id: 'nexus-webmail',
-    });
+    expect(idp.calls[0]).toMatchObject({ grant_type: 'authorization_code', client_id: 'nexus-mail-web' });
+    expect(idp.calls[0]).not.toHaveProperty('resource');
     const session = await ctx.sessions.get(result.sessionId);
     expect(session).toMatchObject({ subject: 'user-1', email: 'jan@example.com', refreshToken: 'rt-1' });
     // Valkey holds ciphertext only.
@@ -243,7 +248,7 @@ describe('sign-in flow', () => {
   it('refuses a token response without an ID token and a token endpoint error', async () => {
     const idp = await provider();
     const ctx = context(idp.oidc);
-    const noIdToken = new OidcClient(ISSUER, 'nexus-webmail', (input: RequestInfo | URL) =>
+    const noIdToken = new OidcClient(ISSUER, 'nexus-mail-web', (input: RequestInfo | URL) =>
       Promise.resolve(
         String(input).endsWith('openid-configuration')
           ? Response.json({
@@ -331,46 +336,106 @@ describe('OIDC client', () => {
           : new Response('<html>', { status: 500 }),
       ),
     );
-    await expect(odd.refresh('r', 'urn:nexus:mail')).rejects.toMatchObject({ code: 'token_error' });
+    await expect(odd.refresh('r')).rejects.toMatchObject({ code: 'token_error' });
   });
 });
+
+/** Control plane double: mail tokens naming `ewa@example.com`, counted per call. */
+function mailTokens(
+  now: { value: number },
+  answer?: () => Promise<never>,
+): MailTokenExchange & { homeTokens: string[] } {
+  const homeTokens: string[] = [];
+  const exchange = (homeToken: string) => {
+    homeTokens.push(homeToken);
+    if (answer) return answer();
+    return Promise.resolve({
+      token: `mail-${homeTokens.length}`,
+      expiresAt: now.value + 300_000,
+      address: 'ewa@example.com',
+    });
+  };
+  return Object.assign(exchange, { homeTokens });
+}
 
 describe('session tokens', () => {
   it('reuses fresh tokens, refreshes near expiry and serialises concurrent refreshes', async () => {
     const idp = await provider();
     const ctx = context(idp.oidc);
     const { result } = await signIn(idp, ctx);
-    expect(await ctx.sessions.accessToken(result.sessionId, 'urn:nexus:mail', idp.oidc)).toBe(
-      'at-1-urn:nexus:mail',
-    );
+    expect(await ctx.sessions.accessToken(result.sessionId, idp.oidc)).toBe('at-1');
     ctx.now.value += 300_000 - REFRESH_MARGIN_MS + 1;
-    const [mail, accounts, mailAgain] = await Promise.all([
-      ctx.sessions.accessToken(result.sessionId, 'urn:nexus:mail', idp.oidc),
-      ctx.sessions.accessToken(result.sessionId, 'urn:nexus:accounts', idp.oidc),
-      ctx.sessions.accessToken(result.sessionId, 'urn:nexus:mail', idp.oidc),
+    const [first, second, third] = await Promise.all([
+      ctx.sessions.accessToken(result.sessionId, idp.oidc),
+      ctx.sessions.accessToken(result.sessionId, idp.oidc),
+      ctx.sessions.accessToken(result.sessionId, idp.oidc),
     ]);
-    expect(mail).toBe(mailAgain);
-    expect(accounts).toContain('urn:nexus:accounts');
-    // Each refresh used the token issued by the previous one: no reuse was detected.
+    expect([first, second, third]).toEqual(['at-2', 'at-2', 'at-2']);
     const refreshes = idp.calls
       .filter((call) => call['grant_type'] === 'refresh_token')
       .map((call) => call['refresh_token']);
-    expect(refreshes).toEqual(['rt-1', 'rt-2']);
+    expect(refreshes).toEqual(['rt-1']);
+    expect(idp.calls.at(-1)).not.toHaveProperty('resource');
+  });
+
+  it('exchanges the Home token for a mail token, keeps it until near expiry and stores the mailbox', async () => {
+    const idp = await provider();
+    const ctx = context(idp.oidc);
+    const { result } = await signIn(idp, ctx);
+    const exchange = mailTokens(ctx.now);
+    expect(await ctx.sessions.mailToken(result.sessionId, idp.oidc, exchange)).toEqual({
+      token: 'mail-1',
+      mailbox: 'ewa@example.com',
+    });
+    expect(await ctx.sessions.mailToken(result.sessionId, idp.oidc, exchange)).toEqual({
+      token: 'mail-1',
+      mailbox: 'ewa@example.com',
+    });
+    expect(exchange.homeTokens).toEqual(['at-1']);
+    expect(await ctx.sessions.get(result.sessionId)).toMatchObject({ mailbox: 'ewa@example.com' });
+    ctx.now.value += 300_000 - REFRESH_MARGIN_MS + 1;
+    expect((await ctx.sessions.mailToken(result.sessionId, idp.oidc, exchange)).token).toBe('mail-2');
+    // The Home token of the double lives as long as the mail token, so it was refreshed too.
+    expect(exchange.homeTokens).toEqual(['at-1', 'at-2']);
+  });
+
+  it('keeps the rotated refresh token when a mail token is saved during a refresh', async () => {
+    const idp = await provider();
+    const ctx = context(idp.oidc);
+    const { result } = await signIn(idp, ctx);
+    ctx.now.value += 900_000;
+    await Promise.all([
+      ctx.sessions.mailToken(result.sessionId, idp.oidc, mailTokens(ctx.now)),
+      ctx.sessions.accessToken(result.sessionId, idp.oidc),
+    ]);
+    const session = await ctx.sessions.get(result.sessionId);
+    expect(session).toMatchObject({ refreshToken: 'rt-2', mailbox: 'ewa@example.com' });
+    expect(await ctx.sessions.accessToken(result.sessionId, idp.oidc)).toBe('at-2');
+  });
+
+  it('passes exchange refusals on and requires a session', async () => {
+    const idp = await provider();
+    const ctx = context(idp.oidc);
+    const { result } = await signIn(idp, ctx);
+    const none = mailTokens(ctx.now, () => Promise.reject(new NoMailboxError()));
+    await expect(ctx.sessions.mailToken(result.sessionId, idp.oidc, none)).rejects.toBeInstanceOf(
+      NoMailboxError,
+    );
+    await expect(ctx.sessions.mailToken('gone', idp.oidc, none)).rejects.toBeInstanceOf(SessionExpiredError);
+    expect(new NoMailboxError().name).toBe('NoMailboxError');
   });
 
   it('ends the session when refreshing is impossible', async () => {
     const idp = await provider();
     const ctx = context(idp.oidc);
     const { result } = await signIn(idp, ctx);
-    ctx.now.value += 600_000;
+    ctx.now.value += 1_000_000;
     idp.failNextToken('invalid_grant');
-    await expect(
-      ctx.sessions.accessToken(result.sessionId, 'urn:nexus:mail', idp.oidc),
-    ).rejects.toBeInstanceOf(SessionExpiredError);
-    expect(await ctx.sessions.get(result.sessionId)).toBeNull();
-    await expect(ctx.sessions.accessToken('gone', 'urn:nexus:mail', idp.oidc)).rejects.toBeInstanceOf(
+    await expect(ctx.sessions.accessToken(result.sessionId, idp.oidc)).rejects.toBeInstanceOf(
       SessionExpiredError,
     );
+    expect(await ctx.sessions.get(result.sessionId)).toBeNull();
+    await expect(ctx.sessions.accessToken('gone', idp.oidc)).rejects.toBeInstanceOf(SessionExpiredError);
 
     const noRefresh = await ctx.sessions.create({
       subject: 's',
@@ -381,9 +446,7 @@ describe('session tokens', () => {
       access: {},
       createdAt: 0,
     });
-    await expect(ctx.sessions.accessToken(noRefresh, 'urn:nexus:mail', idp.oidc)).rejects.toBeInstanceOf(
-      SessionExpiredError,
-    );
+    await expect(ctx.sessions.accessToken(noRefresh, idp.oidc)).rejects.toBeInstanceOf(SessionExpiredError);
   });
 
   it('treats undecryptable records and missing cookies as signed out', async () => {
@@ -401,18 +464,63 @@ describe('session tokens', () => {
     const rotated = new SessionStore(ctx.kv, randomBytes(32), 3600);
     expect(await rotated.get(id)).toBeNull();
     expect(await ctx.sessions.get(undefined)).toBeNull();
+    expect(ctx.sessions.ttl).toBe(3600);
   });
 
   it('fails waiting requests when the session disappears during a refresh', async () => {
     const idp = await provider();
     const ctx = context(idp.oidc);
     const { result } = await signIn(idp, ctx);
-    ctx.now.value += 600_000;
-    const first = ctx.sessions.accessToken(result.sessionId, 'urn:nexus:mail', idp.oidc);
-    const second = ctx.sessions.accessToken(result.sessionId, 'urn:nexus:accounts', idp.oidc);
+    ctx.now.value += 1_000_000;
+    const first = ctx.sessions.accessToken(result.sessionId, idp.oidc);
+    const second = ctx.sessions.mailToken(result.sessionId, idp.oidc, mailTokens(ctx.now));
     await first;
     await ctx.sessions.destroy(result.sessionId);
     await expect(second).rejects.toBeInstanceOf(SessionExpiredError);
+  });
+});
+
+describe('mail tokens of the control plane', () => {
+  function control(status: number, body: unknown = {}) {
+    const seen: { url: string; authorization: string | null; method: string }[] = [];
+    const exchange = controlPlaneMailTokens(
+      'http://127.0.0.1:13002/',
+      ((input: RequestInfo | URL, init?: RequestInit) => {
+        seen.push({
+          url: String(input),
+          authorization: new Headers(init?.headers).get('authorization'),
+          method: init?.method ?? 'GET',
+        });
+        return Promise.resolve(Response.json(body, { status }));
+      }) as typeof fetch,
+      () => 1_000,
+    );
+    return { exchange, seen };
+  }
+
+  it('posts the Home token and returns the mail token with its expiry and mailbox', async () => {
+    const { exchange, seen } = control(200, {
+      access_token: 'm',
+      expires_in: 300,
+      address: 'ewa@example.com',
+    });
+    expect(await exchange('home-token')).toEqual({
+      token: 'm',
+      expiresAt: 301_000,
+      address: 'ewa@example.com',
+    });
+    expect(seen).toEqual([
+      { url: 'http://127.0.0.1:13002/v1/me/mail-token', authorization: 'Bearer home-token', method: 'POST' },
+    ]);
+  });
+
+  it('turns refusals into an ended session, a missing mailbox or an error', async () => {
+    await expect(control(401).exchange('t')).rejects.toBeInstanceOf(SessionExpiredError);
+    await expect(control(403).exchange('t')).rejects.toBeInstanceOf(SessionExpiredError);
+    await expect(control(409).exchange('t')).rejects.toBeInstanceOf(NoMailboxError);
+    await expect(control(502).exchange('t')).rejects.toThrow('HTTP 502');
+    await expect(control(200, { access_token: '' }).exchange('t')).rejects.toThrow();
+    expect(typeof controlPlaneMailTokens('http://127.0.0.1:13002')).toBe('function');
   });
 });
 
@@ -428,6 +536,7 @@ describe('JMAP proxy', () => {
       base: {
         sessions: ctx.sessions,
         oidc: idp.oidc,
+        mailTokens: mailTokens(ctx.now),
         jmapUrl: 'http://127.0.0.1:12080/',
         publicOrigin: PUBLIC,
         fetch: ((input: RequestInfo | URL, init?: RequestInit) => {
@@ -462,7 +571,7 @@ describe('JMAP proxy', () => {
     expect(response.headers.get('x-content-type-options')).toBe('nosniff');
     expect(seen[0]?.url).toBe('http://127.0.0.1:12080/jmap/');
     const headers = seen[0]?.init.headers as Headers;
-    expect(headers.get('authorization')).toBe('Bearer at-1-urn:nexus:mail');
+    expect(headers.get('authorization')).toBe('Bearer mail-1');
     expect(headers.get('cookie')).toBeNull();
     const download = await proxyJmap(
       new Request(`${PUBLIC}/jmap/download/a1/b1/plik.pdf?accept=application%2Fpdf`),
@@ -516,11 +625,19 @@ describe('JMAP proxy', () => {
     ).toBe(401);
   });
 
+  it('answers 409 for an account without a mailbox', async () => {
+    const { base, sessionId } = await proxyContext(() => new Response(null, { status: 200 }));
+    const none = { ...base, mailTokens: (() => Promise.reject(new NoMailboxError())) as MailTokenExchange };
+    const response = await proxyJmap(new Request(`${PUBLIC}/jmap/session`), { ...none, sessionId });
+    expect(response.status).toBe(409);
+    expect(await response.json()).toMatchObject({ title: 'The account has no mailbox yet' });
+  });
+
   it('passes unexpected failures of the session store on', async () => {
     const { base, sessionId } = await proxyContext(() => new Response(null, { status: 200 }));
     const broken = {
       ...base,
-      sessions: { accessToken: () => Promise.reject(new Error('valkey down')) } as unknown as SessionStore,
+      sessions: { mailToken: () => Promise.reject(new Error('valkey down')) } as unknown as SessionStore,
     };
     await expect(proxyJmap(new Request(`${PUBLIC}/jmap/session`), { ...broken, sessionId })).rejects.toThrow(
       'valkey down',

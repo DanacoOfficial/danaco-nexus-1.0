@@ -65,7 +65,7 @@ function problem(status: number, title: string): Response {
 }
 
 /**
- * `/api/admin/{path}` of the portal BFF: attaches the session token for `urn:nexus:admin` and passes the
+ * `/api/admin/{path}` of the portal BFF: attaches the session's Nexus Home token and passes the
  * answer of `admin-api` through, problems included. Roles are decided there, never here (ADR-0025).
  */
 export async function proxyAdmin(
@@ -79,7 +79,7 @@ export async function proxyAdmin(
   if (!context.sessionId) return problem(401, 'Sign-in required');
   let token: string;
   try {
-    token = await context.sessions.accessToken(context.sessionId, 'urn:nexus:admin', context.oidc);
+    token = await context.sessions.accessToken(context.sessionId, context.oidc);
   } catch (error) {
     if (error instanceof SessionExpiredError) return problem(401, 'Sign-in required');
     throw error;
