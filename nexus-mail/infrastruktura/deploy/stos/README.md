@@ -9,7 +9,7 @@ Jeden stos Docker Compose na etap; wydania wspólnymi skryptami `repozytorium/wy
 | przedsionek | `https://test-poczta.danaco-nexus.pl` (hasło przedsionka) | własny Stalwart stosu, bez portów poczty | `compose.host-staging.yaml` |
 
 Obie nakładki idą z `compose.host.yaml` (sekrety z `SECRETS_DIR`, dane w `DATA_DIR`, obrazy wersji). Porty
-na 127.0.0.1: produkcja 8960–8966, przedsionek 8970–8977 (`<etap>.env`).
+na 127.0.0.1: produkcja 8910–8916, przedsionek 8900–8907 (`<etap>.env`).
 
 ## Wersja
 
