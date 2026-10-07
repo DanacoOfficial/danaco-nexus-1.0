@@ -1,5 +1,5 @@
 {
-  "opis": "Jedyne źródło cen witryny. Kwoty w złotych za miesiąc. Zmiana ceny, zakresu pracy, przestrzeni albo liczby miejsc to zmiana tego pliku — strony (cennik, strona Nexusa, pytania, dane strukturalne) liczą resztę same. Pole kredyty to wewnętrzna jednostka zakresu pracy z katalogu planów aplikacji (backend/nexus/platnosci/plany.py): strony jej nie pokazują, a zakres opisują słowami jak cennik aplikacji.",
+  "opis": "Jedyne źródło cen witryny. Kwoty w złotych za miesiąc. Zmiana ceny, zakresu pracy, przestrzeni albo liczby miejsc to zmiana tego pliku — strony (cennik, strona Nexusa, pytania, dane strukturalne) liczą resztę same. Pole kredyty to wewnętrzna jednostka zakresu pracy z katalogu planów Nexus Home (nexus_home/platnosci/plany.py): strony jej nie pokazują, a zakres opisują słowami jak cennik aplikacji.",
   "decyzja": "Decyzja właściciela z 28.09.2026",
   "waluta": "PLN",
   "okres": "miesiąc",

@@ -90,9 +90,6 @@ export interface KredytyInfo {
   grupa?: { czlonek: boolean } | null;
 }
 
-/** Plan z opłatą także za każdego użytkownika (Grupa) — przy cenie planu stoi dopisek za osobę. */
-export const PLAN_ZA_UZYTKOWNIKA = "zespol";
-
 export const platnosciApi = {
   kredyty: () => apiRequest<KredytyInfo>("GET", "/api/platnosci/kredyty"),
   subskrypcja: () => apiRequest<SubskrypcjaInfo>("GET", "/api/platnosci/subskrypcja"),
@@ -100,7 +97,7 @@ export const platnosciApi = {
   cennikPubliczny: () => apiRequest<CennikPubliczny>("GET", "/api/platnosci/cennik"),
 };
 
-export const WALUTA_DOMYSLNA = "pln";
+const WALUTA_DOMYSLNA = "pln";
 const FORMATY = new Map<string, Intl.NumberFormat>();
 
 /** Formater kwot dla waluty podanej przez serwer; nieznany kod wraca do złotych. */
@@ -124,12 +121,6 @@ function formater(waluta: string, pelne: boolean): Intl.NumberFormat {
 /** Kwota w groszach jako cena w walucie serwera (pełne jednostki bez końcówki „,00”). */
 export function kwota(groszy: number, waluta: string = WALUTA_DOMYSLNA): string {
   return formater(waluta, groszy % 100 === 0).format(groszy / 100);
-}
-
-/** Data w zapisie polskim (pusta wartość → myślnik). */
-export function data(wartosc: string | null): string {
-  if (!wartosc) return "—";
-  return new Date(wartosc).toLocaleDateString("pl-PL", { dateStyle: "long" });
 }
 
 export const OPISY_STATUSU: Record<string, string> = {

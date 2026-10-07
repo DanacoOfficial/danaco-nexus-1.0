@@ -73,7 +73,7 @@ const daneLd = [
                 </div>
               </div>
             )}
-            <a class:list={["przycisk", "plan-karta__akcja", p.wyrozniony ? "przycisk--glowny" : "przycisk--drugi"]} href={wAplikacji("platnosci")}>Wybierz plan {p.nazwa}</a>
+            <a class:list={["przycisk", "plan-karta__akcja", p.wyrozniony ? "przycisk--glowny" : "przycisk--drugi"]} href={wAplikacji("zalozKonto")}>Wybierz plan {p.nazwa}</a>
             <ul>
               {zawartosc(p).map((z) => <li>{z}</li>)}
             </ul>
@@ -82,7 +82,7 @@ const daneLd = [
       </div>
       <div class="uwagi-cennika">
         <p>Kwoty w złotych, płatne z góry co miesiąc; subskrypcja odnawia się sama do czasu rezygnacji. Wiążąca jest kwota pokazana w kasie płatności.</p>
-        <p>Plan wybierasz i opłacasz w aplikacji po zalogowaniu. Zanim zapłacisz, możesz otworzyć Nexusa pod <a class="odsylacz" href={wAplikacji("wyprobuj")}>/wyprobuj</a> — bez konta i bez karty.</p>
+        <p>Plan wybierasz i opłacasz w panelu konta Danaco Nexus Home. Zanim zapłacisz, możesz otworzyć Nexusa pod <a class="odsylacz" href={wAplikacji("wyprobuj")}>/wyprobuj</a> — bez konta i bez karty.</p>
       </div>
     </div>
   </section>
