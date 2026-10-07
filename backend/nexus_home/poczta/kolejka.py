@@ -206,7 +206,8 @@ async def wyslij_oczekujace(
                 )
                 await _odloz(database, identyfikator, rekord.proby, opis)
                 wynik["ponowienie"] += 1
-            wynik["czeka"] += len(kandydaci) - numer - 1
+            if pozostale := len(kandydaci) - numer - 1:
+                wynik["czeka"] = pozostale
             break
         await _zakoncz(database, identyfikator, STAN_WYSLANA)
         wynik[STAN_WYSLANA] += 1
