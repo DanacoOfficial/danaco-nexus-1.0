@@ -135,41 +135,49 @@ Parametry adresu (z prototypu): `?jasny` — motyw jasny, `?kadry` — stany ko�
 
 ## 8. Wydania na ns341156
 
+Wydania witryny prowadzą wspólne skrypty Nexus 1.0 (`repozytorium/wydania`, aplikacja `nexus-witryna`,
+konfiguracja `wydania/nexus-witryna.conf`); część właściwa witrynie to haki `wydania/aplikacja.sh`.
+
 | Ścieżka | Zawartość |
 |---|---|
-| `/danaco-projects/danaco-nexus-1.0/nexus/witryna/repozytorium` | to repozytorium (strefa robocza) |
-| `/danaco-projects/danaco-nexus-1.0/nexus/witryna/wersje/<znacznik>` | niezmienne wersje: `strona/` (katalog WWW), `caddy/witryna.caddy`, `zrodla/` (eksport treści), `WYDANIE-*` |
-| `/danaco-projects/danaco-nexus-1.0/nexus/witryna/przedsionek/wersja` | → wersja do sprawdzenia (`test.danaco-nexus.pl`) |
-| `/danaco-projects/danaco-nexus-1.0/nexus/witryna/produkcja/biezaca` | → wersja publiczna (`danaco-nexus.pl`, `www`) |
-| `/danaco-projects/danaco-nexus-1.0/nexus/witryna/produkcja/poprzednie/1…5` | → pięć poprzednich wersji produkcji (cofnięcie) |
-| `/danaco-projects/danaco-nexus-1.0/nexus/witryna/kontrola/<znacznik>` | podglądy PNG, axe, pa11y, Lighthouse, pomiar kontrastu |
+| `/danaco-projects/danaco-nexus-1.0/nexus/kod/witryna` | to drzewo (repozytorium Nexusa) |
+| `/danaco-projects/danaco-nexus-1.0/nexus/witryna/wersje/<znacznik>` | niezmienne wersje: `strona/` (katalog WWW), `caddy/witryna.caddy`, `zrodla/` (eksport treści), `kontrola/` (raporty bramki), `WYDANIE-*`, haki |
+| `/danaco-projects/danaco-nexus-1.0/nexus/witryna/przedsionek/wersja` | → wersja do sprawdzenia (`test-nexus.danaco-nexus.pl`) |
+| `/danaco-projects/danaco-nexus-1.0/nexus/witryna/produkcja/biezaca` | → wersja publiczna (`nexus.danaco-nexus.pl`) |
+| `/danaco-projects/danaco-nexus-1.0/nexus/witryna/przywracanie/1…20` | → poprzednie wersje produkcji (cofnięcie) |
 
 ```bash
-wydania/zbuduj.sh                  # świeży eksport treści, budowa, bramka odnośników → wersje/<znacznik>
-wydania/zbuduj.sh --migawka        # bez łączenia z aplikacją (migawka z repozytorium)
-wydania/kontrola.sh [znacznik]     # podglądy 1440/390, axe, pa11y, Lighthouse → kontrola/<znacznik>
+W=/danaco-projects/danaco-nexus-1.0/repozytorium/wydania
+$W/zbuduj.sh nexus-witryna                    # wersja z main: eksport treści z produkcji, budowa, bramka
+WITRYNA_TRESCI=migawka $W/zbuduj.sh nexus-witryna   # treści z tresci/tresci-portalu.json
+sudo $W/wypchnij.sh nexus-witryna przedsionek  # przeładowanie bramy i test dymny
+sudo $W/wypchnij.sh nexus-witryna produkcja
+sudo $W/cofnij.sh nexus-witryna 1
+$W/wersje.sh nexus-witryna
+wydania/kontrola.sh [znacznik]     # podglądy 1440/390, pa11y, Lighthouse, kontrast → $TMPDIR/witryna-kontrola/<znacznik>
 wydania/podglad.sh [znacznik] [port]   # osobny Caddy na 127.0.0.1 (admin off), z przekierowaniami wersji
-wydania/wypchnij.sh przedsionek [znacznik]
-wydania/wypchnij.sh produkcja      # to, co stoi w przedsionku
-wydania/cofnij.sh [N]              # produkcja → poprzednie/N
-wydania/wersje.sh                  # co gdzie stoi
-wydania/sprzataj.sh [--ile N] [--wykonaj]
 ```
 
-Wypchnięcie i cofnięcie przestawiają dowiązanie jednym `rename` — bez restartu usług. Skrypty nie
-zmieniają Caddy ani DNS. Konfigurację dla Caddy (etap 2 i 4) niesie każda wersja:
+Bramka budowy (pełna — warunek produkcji): cennik zgodny z aplikacją (`narzedzia/kontrola/cennik.mjs`),
+cele adresów aplikacji (`migracja.mjs`), odnośniki i mapa witryny (`odnosniki.mjs`), HTML (vnu), język
+(`narzedzia/kontrola/jezyk.mjs` i bramka LanguageTool portalu aplikacji `deploy/seo/languagetool_witryny.py`
+z jej wyjątkami), adresy na podglądzie Caddy (strona główna, przekierowania 301, 404) i dostępność (axe).
+Cennik z pliku (`CENNIK_PLIK`) albo niedostępny LanguageTool dają bramkę częściową. Parametry: nagłówek
+`wydania/aplikacja.sh`.
+
+Wersja niesie fragment Caddy, który importuje brama (`/etc/caddy/witryny/danaco-nexus-witryna.caddy`):
 
 ```caddy
-test.danaco-nexus.pl {
-	import /danaco-projects/danaco-nexus-1.0/nexus/witryna/przedsionek/wersja/caddy/witryna.caddy /danaco-projects/danaco-nexus-1.0/nexus/witryna/przedsionek/wersja/strona
-	# etap 2: reverse_proxy /api/portal/kontakt do przedsionka aplikacji, inaczej formularz dostaje 404
+nexus.danaco-nexus.pl {
+	import /danaco-projects/danaco-nexus-1.0/nexus/witryna/produkcja/biezaca/caddy/witryna.caddy /danaco-projects/danaco-nexus-1.0/nexus/witryna/produkcja/biezaca/strona
 }
 ```
 
 Plik zawiera przekierowania 301, adres kanoniczny (bez `.html` i ukośnika), `try_files`, kompresję,
 nagłówki bezpieczeństwa i pamięci podręcznej (`/_astro/*` na rok, zasoby na tydzień, strony `no-cache`)
-oraz stronę 404. Caddy czyta go przy wczytaniu konfiguracji: wersja ze zmienioną mapą przekierowań
-wymaga przeładowania Caddy (skrypt wypchnięcia to wypisuje).
+oraz stronę 404. Caddy czyta go przy wczytaniu konfiguracji, dlatego po każdej zmianie etapu (także
+po cofnięciu) hak przeładowuje bramę (`danaco-caddy`), a test dymny sprawdza przez nią stronę główną,
+przekierowania 301 wersji i 404.
 
 ## 9. Kontrola jakości — wyniki wersji
 
