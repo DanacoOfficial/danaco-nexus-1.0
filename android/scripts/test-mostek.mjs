@@ -31,7 +31,6 @@ function environment({ loggedIn = true } = {}) {
     if (url === "/api/auth/me") return loggedIn ? response(200, { username: "admin" }) : response(401, {});
     if (url === "/api/urzadzenia") return response(201, { id: "d1", token: TOKEN });
     if (url.endsWith("/messages")) return response(202, { run_id: RUN });
-    if (url === "/api/auth/login") return response(200, { username: "admin" });
     return response(404, {});
   };
   const window = {
@@ -72,11 +71,22 @@ const flush = () => new Promise((resolve) => setTimeout(resolve, 20));
   assert.deepEqual(env.sent.at(-1), { type: "voice.start", conversationId: CONVERSATION });
   assert.ok(Object.isFrozen(env.window.nexusAndroid));
 
+  // Logowanie kontem Nexus Home przeładowuje stronę; zwykłe żądania nie wysyłają ponownie „hello”.
   const before = env.sent.length;
-  await env.window.fetch("/api/auth/login", { method: "POST" });
-  await new Promise((resolve) => setTimeout(resolve, 400));
-  assert.equal(env.sent.at(-1).type, "hello", "po zalogowaniu mostek zgłasza się ponownie");
-  assert.ok(env.sent.length > before);
+  await env.window.fetch("/api/auth/me", { method: "GET" });
+  await env.window.fetch("/api/auth/logout", { method: "POST" });
+  await flush();
+  assert.equal(env.sent.length, before);
+}
+
+// --- most.js po powrocie z logowania w Home: nowe wczytanie strony zgłasza się mostkowi ------
+{
+  const env = environment();
+  env.window.location.pathname = "/czat";
+  env.window.location.href = ORIGIN + "/czat";
+  env.window.NexusAndroidBridge = env.bridge;
+  vm.runInContext(readFileSync(join(assets, "most.js"), "utf8"), env.context);
+  assert.deepEqual(env.sent, [{ type: "hello", path: "/czat" }]);
 }
 
 // --- most.js bez zalogowania: brak klucza ------------------------------------------------

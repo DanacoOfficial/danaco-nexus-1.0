@@ -3,7 +3,7 @@
 // Każde API spoza podstawy jest sprawdzane przed użyciem – w przeglądarkach z niepełnym
 // API rozszerzeń (Danaco Lynx) panel działa wtedy z przycisku i skrótu na stronie.
 
-import type { AdresyPlanu, AkcjaMenu, DoTla, Mozliwosci, TloDoTresci, WynikSzybkiejAkcji } from "./wspolne/komunikaty";
+import { adresyPlanu, type AkcjaMenu, type DoTla, type Mozliwosci, type TloDoTresci, type WynikSzybkiejAkcji } from "./wspolne/komunikaty";
 import { wczytaj } from "./wspolne/ustawienia";
 import { przeladujSkrypt } from "./wspolne/zakres";
 
@@ -68,10 +68,6 @@ try {
   chrome.permissions?.onRemoved?.addListener(() => void przeladujSkrypt());
 } catch {
   // brak zdarzeń uprawnień
-}
-
-function adresyPlanu(serwer: string): AdresyPlanu {
-  return { dostep: `${serwer}/m/platnosci?widok=subskrypcja`, plany: `${serwer}/m/platnosci?widok=plany` };
 }
 
 /** Wykonuje szybką akcję przybornika na serwerze Nexusa.

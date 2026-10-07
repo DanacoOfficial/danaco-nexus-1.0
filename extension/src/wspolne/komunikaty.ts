@@ -85,8 +85,13 @@ export type DoTla =
   | { type: "nexus-ext:szybka-akcja"; polecenie: string; tekst: string; adres: string };
 
 /** Odpowiedź na szybką akcję przybornika: sama treść albo zdanie o tym, czego brakuje. */
-/** Adresy modułu „Twój plan” w aplikacji: dokupienie dostępu i zmiana planu. */
+/** Adresy dokupienia dostępu i zmiany planu: plan w panelu konta Nexus Home (przez trasę serwera Nexusa). */
 export type AdresyPlanu = { dostep: string; plany: string };
+
+export function adresyPlanu(serwer: string): AdresyPlanu {
+  const plan = `${serwer}/api/auth/home/konto#plan`;
+  return { dostep: plan, plany: plan };
+}
 
 /** `plan` przychodzi przy odmowie z braku środków (402). */
 export type WynikSzybkiejAkcji = { wynik: string } | { blad: string; plan?: AdresyPlanu };

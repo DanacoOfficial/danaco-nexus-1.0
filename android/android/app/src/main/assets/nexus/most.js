@@ -26,16 +26,14 @@
     }
   }
 
-  // Obserwacja odpowiedzi aplikacji: logowanie (utworzenie klucza) i nowe zadania (powiadomienia).
+  // Obserwacja odpowiedzi aplikacji: nowe zadania (powiadomienia). Logowania nie trzeba śledzić:
+  // logowanie kontem Nexus Home kończy się przeładowaniem strony, a każde wczytanie wysyła „hello”.
   window.fetch = function (input, init) {
     var method = ((init && init.method) || (input && input.method) || "GET").toUpperCase();
     return nativeFetch(input, init).then(function (response) {
       try {
         var url = requestUrl(input);
         if (url && url.origin === location.origin && method === "POST") {
-          if (url.pathname === "/api/auth/login" && response.ok) {
-            setTimeout(hello, 300);
-          }
           var match = MESSAGES.exec(url.pathname);
           if (match && response.status === 202) {
             response.clone().json().then(function (data) {
