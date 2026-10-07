@@ -18,6 +18,7 @@ from conftest import (
     pkce,
     wydaj_tokeny,
     zaloguj,
+    zapisz,
 )
 from fastapi.testclient import TestClient
 from nexus_home.api.app import create_app
@@ -137,6 +138,45 @@ def test_dostep_tokenem_i_kluczem_daja_ta_sama_decyzje(
     assert po_kluczu.json()["aplikacje"] == dostepne
     userinfo = klient.get("/oauth/userinfo", headers=_bearer(token)).json()
     assert userinfo["nexus_apps"] == dostepne
+
+
+def test_grupa_konta_w_oswiadczeniach_i_dostepie(klient, odpowiedzi, ustawienia, zaloz_konto) -> None:
+    """Członek opłaconej grupy: `nexus_grupa` i `grupa` z rolą, plan Grupa założyciela; poza grupą `null`."""
+    from nexus_home.models.grupy import CzlonekGrupy, Grupa
+    from nexus_home.platnosci.model import Subskrypcja
+
+    _, zalozyciel = zaloz_konto()
+    email, czlonek = zaloz_konto()
+    grupa = Grupa(id=uuid.uuid4(), zalozyciel_id=zalozyciel, nazwa="Biuro")
+    zapisz(ustawienia, grupa, Subskrypcja(uzytkownik=str(zalozyciel), plan_kod="zespol", status="aktywna"))
+    zapisz(
+        ustawienia,
+        CzlonekGrupy(grupa_id=grupa.id, uzytkownik_id=zalozyciel, rola="zalozyciel"),
+        CzlonekGrupy(grupa_id=grupa.id, uzytkownik_id=czlonek, rola="czlonek"),
+    )
+    oczekiwana = {"id": str(grupa.id), "rola": "czlonek"}
+
+    zaloguj(klient, email)
+    tokeny = wydaj_tokeny(klient, odpowiedzi)
+    tozsamosc = odczytaj_token(klient, tokeny["id_token"], KLIENT_OIDC)
+    assert odpowiedzi.schemat("TokenId").is_valid(tozsamosc), tozsamosc
+    assert (tozsamosc["nexus_grupa"], tozsamosc["nexus_plan"]) == (oczekiwana, "zespol")
+    info = klient.get("/oauth/userinfo", headers=_bearer(tokeny["access_token"]))
+    odpowiedzi.sprawdz("/oauth/userinfo", "get", info)
+    assert info.json()["nexus_grupa"] == oczekiwana
+    po_tokenie = klient.get(
+        "/api/dostep/ja", params={"aplikacja": "nexus-one"}, headers=_bearer(tokeny["access_token"])
+    )
+    odpowiedzi.sprawdz("/api/dostep/ja", "get", po_tokenie)
+    assert po_tokenie.json()["grupa"] == oczekiwana
+    po_kluczu = klient.get(f"/api/dostep/konta/{zalozyciel}", headers=_bearer(KLUCZ_APLIKACJI))
+    odpowiedzi.sprawdz("/api/dostep/konta/{konto_id}", "get", po_kluczu)
+    assert po_kluczu.json()["grupa"] == {"id": str(grupa.id), "rola": "zalozyciel"}
+
+    poza_grupa, _ = zaloz_konto("pro")
+    zaloguj(klient, poza_grupa)
+    tokeny = wydaj_tokeny(klient, odpowiedzi)
+    assert odczytaj_token(klient, tokeny["id_token"], KLIENT_OIDC)["nexus_grupa"] is None
 
 
 def test_bledy_punktow_dostepu(klient, odpowiedzi, zaloz_konto) -> None:

@@ -593,7 +593,7 @@ components:
     PolaKonta:
       description: Oświadczenia o koncie wspólne dla `userinfo` i `id_token`.
       type: object
-      required: [sub, nexus_plan, nexus_active, nexus_apps]
+      required: [sub, nexus_plan, nexus_active, nexus_apps, nexus_grupa]
       properties:
         sub: { type: string, format: uuid, description: Stały identyfikator konta. }
         nexus_plan:
@@ -608,10 +608,11 @@ components:
         email_verified: { type: boolean, description: Zakres `email`. }
         name: { type: string, description: Zakres `profile`. }
         locale: { type: string, description: Zakres `profile`; dziś zawsze `pl`. }
-        nexus_group:
-          description: ZAPROPONOWANE — grupa konta i plan członka grupy, dochodzą z modułem grup (3.1c); dziś nieobecne.
-          x-stan: zaproponowane
-          type: object
+        nexus_grupa:
+          description: |
+            Grupa konta i rola w niej; `null` poza grupą. Członek opłaconej grupy ma w `nexus_plan` plan
+            Grupa (`zespol`) z subskrypcji założyciela. Aplikacja sumuje zadania naraz grupy po `id`.
+          $ref: "#/components/schemas/GrupaKonta"
     OswiadczeniaKonta:
       description: Treść `userinfo` według zakresów tokenu dostępu.
       allOf:
@@ -671,6 +672,19 @@ components:
           type: string
           enum: [haslo, blokada, usuniecie, wylogowanie, cofniecie]
           description: Powód wylogowania; pole dodatkowe Home, nie część standardu.
+    GrupaKonta:
+      description: |
+        Przynależność konta do grupy (plan Grupa) albo `null` poza grupą; konto należy najwyżej do jednej grupy.
+      x-stan: zaimplementowane
+      type: [object, "null"]
+      additionalProperties: false
+      required: [id, rola]
+      properties:
+        id: { type: string, format: uuid, description: Identyfikator grupy. }
+        rola:
+          type: string
+          enum: [zalozyciel, czlonek]
+          description: "`zalozyciel` płaci za grupę i nią zarządza; `czlonek` pracuje na jej planie i puli."
     Dostep:
       type: object
       additionalProperties: false
@@ -702,8 +716,8 @@ components:
           type: array
           items: { $ref: "#/components/schemas/Aplikacja" }
         grupa:
-          type: [object, "null"]
-          description: Grupa konta; dziś zawsze `null`, kształt obiektu ustali moduł grup (3.1c).
+          description: Grupa konta i rola w niej (jak `nexus_grupa`); `null` poza grupą i dla konta nieaktywnego.
+          $ref: "#/components/schemas/GrupaKonta"
         email: { type: [string, "null"], description: "`null` dla konta nieaktywnego i nieznanego." }
         email_verified: { type: boolean }
         name: { type: [string, "null"] }
