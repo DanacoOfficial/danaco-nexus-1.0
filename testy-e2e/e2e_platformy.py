@@ -14,7 +14,8 @@ Testy:
               Nexus One Account, token Sync i polecenie Sync; na końcu unieważnienie tokenów
   nexus-mail  pominięty do wdrożenia Nexus Mail
   scenariusze platformy (scenariusze_platformy.py): załóż konto z Nexusa, cennik, konto bez asystenta
-              (402), /wyprobuj, linki prawne, tabela domen. Scenariusz zależny od niewydanych zmian ma stan
+              (402), płatność planu podpisanym zdarzeniem Stripe (tylko przedsionek), /wyprobuj, linki
+              prawne, tabela domen. Scenariusz zależny od niewydanych zmian ma stan
               OCZEKUJE z powodem i nie psuje wyniku; --oczekujace albo E2E_OCZEKUJACE=1 uruchamia go mimo to.
   --tylko a,b  tylko wymienione scenariusze platformy (np. tabela-domen,cennik), bez testów Nexusa i Nexus One
 
@@ -509,6 +510,7 @@ def sprawdz_scenariusze(
         naglowki_bramy=konto.naglowek_bramy(),
         polecenie_node=(srodowisko.get("E2E_NODE", "node"),),
         konto_bez_asystenta=scenariusze.konto_bez_asystenta(srodowisko, etap.nazwa),
+        plik_sekretu_webhooka=scenariusze.plik_sekretu_webhooka(srodowisko, etap.nazwa),
     )
     wyniki = scenariusze.uruchom(kontekst, wybrane=wybrane, oczekujace=oczekujace)
     return [Wynik(w.nazwa, w.stan, w.kroki, w.powod) for w in wyniki]
