@@ -64,7 +64,9 @@ systemd zdjąłby cudzysłowy z JSON-a.
 
 Pozostałe zmienne (`NEXUS_HOME_KLUCZE_APLIKACJI`, `NEXUS_HOME_PLATNOSCI_CENY`, `…_KWOTY` i inne
 z `docs/platnosci/README.md`, `NEXUS_HOME_SYNC_ODSTEP_S` — co ile sekund proces sprawdza kolejkę
-usunięć Sync, domyślnie 60) dopisuje koordynator, gdy są potrzebne.
+usunięć Sync, domyślnie 60) dopisuje koordynator, gdy są potrzebne. `NEXUS_HOME_POWROT_DOZWOLONE`
+to początki adresów aplikacji, do których logowanie i zakładanie konta wracają z parametru `next`,
+np. `'["https://app.danaco-nexus.pl"]'`; bez niej wolno wracać tylko na ścieżki tej witryny.
 
 ## Usuwanie danych Sync Nexus One
 

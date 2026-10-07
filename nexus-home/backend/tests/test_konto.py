@@ -125,6 +125,66 @@ def test_stan_sesji_zwraca_dozwolony_adres_powrotu(client: TestClient) -> None:
     assert odpowiedz.json() == {"konto": None, "dalej": "/konto"}
 
 
+APLIKACJA = "https://app.danaco-nexus.pl"
+
+
+@pytest.fixture
+def klient_z_aplikacja(settings: Settings) -> Iterator[TestClient]:
+    ustawienia = settings.model_copy(update={"powrot_dozwolone": [APLIKACJA, "http://127.0.0.1:5173"]})
+    with TestClient(create_app(ustawienia, dzienniki=False)) as test_client:
+        yield test_client
+
+
+@pytest.mark.parametrize(
+    ("adres", "dozwolony"),
+    [
+        (f"{APLIKACJA}/platnosci?plan=pro", True),
+        (APLIKACJA, True),
+        ("HTTPS://APP.danaco-nexus.pl/", True),
+        ("http://127.0.0.1:5173/plan", True),
+        ("http://app.danaco-nexus.pl/", False),
+        (f"{APLIKACJA}:8443/", False),
+        ("https://app.danaco-nexus.pl.obcy.example/", False),
+        ("https://obcy.example/", False),
+        ("https://uzytkownik@app.danaco-nexus.pl/", False),
+        ("https://app.danaco-nexus.pl:x/", False),
+        ("javascript://app.danaco-nexus.pl/%0aalert(1)", False),
+        ("https:///app.danaco-nexus.pl", False),
+        ("//app.danaco-nexus.pl/", False),
+    ],
+)
+def test_adres_powrotu_do_aplikacji_z_listy(
+    klient_z_aplikacja: TestClient, adres: str, dozwolony: bool
+) -> None:
+    dalej = klient_z_aplikacja.get("/api/konto/sesja", params={"next": adres}).json()["dalej"]
+    assert dalej == (adres if dozwolony else "")
+
+
+def test_rejestracja_i_logowanie_wracaja_do_aplikacji(
+    klient_z_aplikacja: TestClient, client: TestClient
+) -> None:
+    cel = f"{APLIKACJA}/platnosci"
+    assert zarejestruj(klient_z_aplikacja, next=cel)["dalej"] == cel
+    dane = {"email": "klient@example.com", "password": HASLO_KLIENTA, "next": cel}
+    assert klient_z_aplikacja.post("/api/konto/logowanie", json=dane, headers=HEADERS).json()["dalej"] == cel
+    # Bez wpisu na liście pełny adres aplikacji nie przechodzi.
+    assert client.get("/api/konto/sesja", params={"next": cel}).json()["dalej"] == ""
+
+
+@pytest.mark.parametrize(
+    "wpis",
+    ["https://app.danaco-nexus.pl/sciezka", "ftp://app.danaco-nexus.pl", "http://app.danaco-nexus.pl", "*"],
+)
+def test_lista_powrotu_przyjmuje_tylko_poczatki_adresow(settings: Settings, wpis: str) -> None:
+    with pytest.raises(ValueError, match="NEXUS_HOME_POWROT_DOZWOLONE"):
+        Settings(**{**settings.model_dump(), "powrot_dozwolone": [wpis]})
+
+
+def test_lista_powrotu_porzadkuje_zapis(settings: Settings) -> None:
+    ustawienia = Settings(**{**settings.model_dump(), "powrot_dozwolone": [" HTTPS://App.Danaco-Nexus.pl/ "]})
+    assert ustawienia.powrot_dozwolone == [APLIKACJA]
+
+
 def test_zmiany_stanu_wymagaja_naglowka_aplikacji(client: TestClient) -> None:
     dane = {"email": "klient@example.com", "password": HASLO_KLIENTA}
     assert client.post("/api/konto/rejestracja", json=dane).status_code == 403
