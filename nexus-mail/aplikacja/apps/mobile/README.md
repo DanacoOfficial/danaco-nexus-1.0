@@ -1,19 +1,22 @@
 # Nexus Mail — aplikacja mobilna
 
-Expo (React Native). Aplikacja jest publicznym klientem OIDC `nexus-mobile`: logowanie przez
-przeglądarkę systemową z PKCE i przekierowaniem `pl.danaco-core.nexus-mail:/callback` (RFC 8252),
-tokeny w magazynie systemu (Keychain / Android Keystore przez `expo-secure-store`), poczta przez
-JMAP z tokenem Bearer (`@nexus-mail/jmap-client`). Katalogi natywne (`android/`, `ios/`) generuje
+Expo (React Native). Aplikacja jest publicznym klientem OIDC Nexus Home `nexus-mail-mobile`: logowanie
+kontem Nexus przez przeglądarkę systemową z PKCE i przekierowaniem na schemat `pl.danaco-core.nexus-mail`
+(RFC 8252; adres musi być wpisany w `NEXUS_HOME_OIDC_ADRESY_KLIENTOW` etapu Home), tokeny Home w magazynie
+systemu (Keychain / Android Keystore przez `expo-secure-store`), wylogowanie unieważnia token odświeżania
+w Home. Poczta przez JMAP (`@nexus-mail/jmap-client`) z tokenem serwera poczty, który aplikacja wymienia
+za token Home w płaszczyźnie sterowania (`POST /v1/me/mail-token`, ADR-0031) i trzyma tylko w pamięci. Katalogi natywne (`android/`, `ios/`) generuje
 `expo prebuild` i nie są w repozytorium.
 
 ## Konfiguracja
 
-| Zmienna                    | Domyślnie                                                             |
-| -------------------------- | --------------------------------------------------------------------- |
-| `EXPO_PUBLIC_NEXUS_URL`    | `https://mail.nexus.danaco-core.pl` (sesja JMAP: `/.well-known/jmap`) |
-| `EXPO_PUBLIC_NEXUS_ISSUER` | `https://konto.nexus.danaco-core.pl`                                  |
+| Zmienna                            | Domyślnie                                                             |
+| ---------------------------------- | --------------------------------------------------------------------- |
+| `EXPO_PUBLIC_NEXUS_URL`            | `https://mail.nexus.danaco-core.pl` (sesja JMAP: `/.well-known/jmap`) |
+| `EXPO_PUBLIC_NEXUS_ISSUER`         | `https://danaco-nexus.pl` (Nexus Home)                                |
+| `EXPO_PUBLIC_NEXUS_MAIL_TOKEN_URL` | `${EXPO_PUBLIC_NEXUS_URL}/v1/me/mail-token`                           |
 
-Token poczty jest wydawany dla wskaźnika zasobu `urn:nexus:mail` (RFC 8707), jak w webmailu.
+Konto bez skrzynki dostaje komunikat, żeby założyć skrzynkę w Nexus Mail w przeglądarce.
 
 Poza HTTPS dopuszczony jest tylko loopback stosu deweloperskiego (`127.0.0.1`, w emulatorze `10.0.2.2`).
 

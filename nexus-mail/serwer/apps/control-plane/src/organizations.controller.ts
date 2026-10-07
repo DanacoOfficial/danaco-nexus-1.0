@@ -37,8 +37,9 @@ const GrantSchema = z.object({
 });
 
 /**
- * Organizations are mastered in Nexus Accounts; the control plane keeps a replica for its domain,
- * retention and legal-hold records. `PUT` creates or renames it and is safe to repeat.
+ * Organizations of Nexus Mail (customers with their own domains) are kept here with their domain,
+ * retention and legal-hold records. `PUT` creates or renames one and is safe to repeat; members are
+ * the Nexus Home accounts owning mailboxes in the organization's domains.
  */
 @ApiTags('organizations')
 @ApiBearerAuth()
@@ -52,6 +53,26 @@ export class OrganizationsController {
     private readonly quarantine: QuarantineService,
     private readonly shared: SharedMailboxesService,
   ) {}
+
+  @Get()
+  list(): Promise<{ id: string; name: string }[]> {
+    return this.store.organizations();
+  }
+
+  @Get(':id/members')
+  async members(
+    @Param('id', ParseUUIDPipe) id: string,
+  ): Promise<{ subject: string; mailboxes: { id: string; address: string }[] }[]> {
+    const members = new Map<string, { id: string; address: string }[]>();
+    for (const row of await this.store.organizationMailboxes(id)) {
+      if (row.kind !== 'user' || !row.ownerSubject) continue;
+      members.set(row.ownerSubject, [
+        ...(members.get(row.ownerSubject) ?? []),
+        { id: row.id, address: row.address },
+      ]);
+    }
+    return [...members].map(([subject, mailboxes]) => ({ subject, mailboxes }));
+  }
 
   @Put(':id')
   @HttpCode(204)

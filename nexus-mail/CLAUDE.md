@@ -2,20 +2,21 @@
 
 Pełne zlecenie właściciela: `docs/zlecenie.md` (źródło wymagań i Definicji Ukończenia).
 
-Obszar roboczy: `/danaco-projects/danaco-nexus-1.0/nexus-mail/kod` (repozytorium git koordynacji) z sześcioma
-składnikami w podkatalogach (jedno repozytorium). Po wznowieniu pracy najpierw czytaj ten plik
-.
+Obszar roboczy: `/danaco-projects/danaco-nexus-1.0/nexus-mail/kod` (repozytorium git koordynacji) z pięcioma
+składnikami w podkatalogach (jedno repozytorium). Po wznowieniu pracy najpierw czytaj ten plik.
 
 ## Składniki
 
 | Katalog | Zawartość | Technologia |
 |---|---|---|
 | `aplikacja/` | monorepo klientów: `apps/web`, `apps/desktop`, `apps/mobile`, `apps/account-center`, `apps/admin` (interfejs portalu administratora, ADR-0025); `packages/jmap-client`, `packages/domain`, `packages/sync`, `packages/design-system`, `packages/brand`, `packages/bff`; teksty i18n w `src/i18n` każdej aplikacji | pnpm workspaces, TypeScript strict, Next.js, Tauri 2, Expo |
-| `serwer/` | konfiguracja Stalwarta 0.16.24 (plan NDJSON, Sieve, antyspam), płaszczyzna sterowania `control-plane` | NestJS |
-| `konta/` | dostawca OIDC, konta, MFA, passkeys, urządzenia, provisioning | NestJS, PostgreSQL, Valkey |
+| `serwer/` | konfiguracja Stalwarta 0.16.24 (plan NDJSON, Sieve, antyspam), płaszczyzna sterowania `control-plane` (także wystawca tokenów serwera poczty, ADR-0031) | NestJS |
 | `asystent/` | brama modeli, adaptery dostawców, asystent (`assistant`) | NestJS |
 | `administracja/` | API portalu administratora (`apps/admin-api`) i macierz ról (`packages/rbac`) | NestJS, PostgreSQL |
 | `infrastruktura/` | Docker Compose, Helm, Terraform, Caddy/Nginx, DNS, monitoring, kopie, DR | |
+
+Konta są wyłącznie w Nexus Home (ADR-0031, umowa `repozytorium/umowy/konta`): aplikacje logują klientami OIDC
+Home, tożsamością jest `sub` konta Home, token serwera poczty wydaje płaszczyzna sterowania.
 
 Pliki koordynacji w katalogu głównym: `CLAUDE.md`, `DECISIONS.md`,
 `docs/` (badania, architektura, ADR, bezpieczeństwo, wydajność).
@@ -49,10 +50,9 @@ Pliki koordynacji w katalogu głównym: `CLAUDE.md`, `DECISIONS.md`,
 | Stalwart ManageSieve | 14190 |
 | Stalwart HTTPS (JMAP, CalDAV, CardDAV, WebDAV) | 12443 |
 | Stalwart HTTP (zarządzanie, JMAP bez TLS dla testów) | 12080 |
-| PostgreSQL projektu (kontener `nexus-mail-postgres`, baza `accounts`) | 15432 |
+| PostgreSQL projektu (kontener `nexus-mail-postgres`) | 15432 |
 | Valkey projektu (kontener `nexus-mail-valkey`) | 16379 |
 | clamd (TCP) | 13310 |
-| nexus-mail-accounts API | 13001 |
 | nexus-mail-server control-plane API | 13002 |
 | nexus-mail-copilot API | 13003 |
 | nexus-mail-admin API | 13004 |
@@ -70,7 +70,6 @@ jest źródłem; tu skrót).
 |---|---|---|---|
 | wszystkie Node (najpierw `. env.sh`) | `pnpm install` | `pnpm test` (z pokryciem: `pnpm test:cov`) | `pnpm build` |
 | `serwer` | `pnpm install` | `pnpm test:cov`; stos: `scripts/dev-stack.sh up`, potem `pnpm test:integration` | `pnpm build` |
-| `konta` | `pnpm install` | `TEST_DATABASE_URL=$(cat .run/test-database-url) TEST_VALKEY_URL=redis://127.0.0.1:16379 pnpm test:cov` (kontenery `nexus-mail-postgres`, `nexus-mail-valkey`; bez zmiennych — Testcontainers przez `/usr/bin/sg docker`) | `pnpm build` |
 | `aplikacja` (klienci) | `pnpm install` | `pnpm test:cov` | `pnpm build`; logo i ikony: `python3 packages/brand/scripts/build-logos.py`, `build-assets.py` |
 | `aplikacja` E2E | `pnpm install` | stos serwera `up`, potem `tests/e2e/stack.sh up` (Accounts 13001, webmail 13100), `pnpm test:e2e`; `stack.sh up` ponownie stosuje plan i ustawia katalog OIDC jako domyślny w Stalwarcie (wtedy Basic administratora nie działa — `dev-stack.sh up` i testy integracyjne serwera dopiero po `tests/e2e/stack.sh down`; plan dev ma katalog OIDC dla `example.edu`, więc przeładowanie ustawień Stalwarta wymaga działającego Accounts na 13001 — uruchom je osobno, inaczej `control-plane.test.ts` i `oidc-directory.test.ts` kończą się timeoutem) | — |
 | `infrastruktura` | — | `make check` | `docker compose up -d` |

@@ -1,0 +1,110 @@
+import { createLocalJWKSet, exportJWK, generateKeyPair, type JWK, SignJWT } from 'jose';
+import { describe, expect, it } from 'vitest';
+import { HomeUnavailableError, homeAccounts, homeTokenVerifier } from './home.js';
+import { HOME_ISSUER, testConfig } from './test-support/harness.js';
+
+async function setup() {
+  const { privateKey, publicKey } = await generateKeyPair('ES256');
+  const jwk: JWK = { ...(await exportJWK(publicKey)), kid: 'k1', alg: 'ES256' };
+  const verify = homeTokenVerifier(testConfig(), createLocalJWKSet({ keys: [jwk] }));
+  const sign = (
+    claims: Record<string, unknown>,
+    options: { audience?: string; issuer?: string; typ?: string; subject?: string | null } = {},
+  ) => {
+    const jwt = new SignJWT({ scope: 'openid nexus.mail', client_id: 'nexus-mail-web', ...claims })
+      .setProtectedHeader({ alg: 'ES256', kid: 'k1', typ: options.typ ?? 'at+jwt' })
+      .setIssuer(options.issuer ?? HOME_ISSUER)
+      .setAudience(options.audience ?? 'nexus-mail')
+      .setIssuedAt()
+      .setExpirationTime('2m');
+    if (options.subject !== null) jwt.setSubject(options.subject ?? 'konto-1');
+    return jwt.sign(privateKey);
+  };
+  return { verify, sign };
+}
+
+describe('Nexus Home access tokens', () => {
+  it('returns the account, client and scopes of a token for Nexus Mail', async () => {
+    const { verify, sign } = await setup();
+    expect(await verify(await sign({}))).toEqual({
+      subject: 'konto-1',
+      clientId: 'nexus-mail-web',
+      scopes: ['openid', 'nexus.mail'],
+    });
+    expect(await verify(await sign({ client_id: 'nexus-mail-mobile' }))).toMatchObject({
+      clientId: 'nexus-mail-mobile',
+    });
+  });
+
+  it('refuses tokens of other applications, audiences, issuers, types and without the scope', async () => {
+    const { verify, sign } = await setup();
+    expect(await verify(await sign({ client_id: 'nexus-one-desktop' }))).toBeNull();
+    expect(await verify(await sign({ client_id: 7 }))).toBeNull();
+    expect(await verify(await sign({ scope: 'openid nexus.sync' }))).toBeNull();
+    expect(await verify(await sign({ scope: ['nexus.mail'] }))).toBeNull();
+    expect(await verify(await sign({}, { audience: 'nexus-api' }))).toBeNull();
+    expect(await verify(await sign({}, { issuer: 'https://evil.example' }))).toBeNull();
+    expect(await verify(await sign({}, { typ: 'JWT' }))).toBeNull();
+    expect(await verify(await sign({}, { subject: null }))).toBeNull();
+    expect(await verify('a.b.c')).toBeNull();
+  });
+
+  it('accepts the issuer with a trailing slash and builds a remote key set by default', async () => {
+    const { sign } = await setup();
+    const verify = homeTokenVerifier(testConfig({ HOME_ISSUER: `${HOME_ISSUER}/` }));
+    expect(typeof verify).toBe('function');
+    expect(await verify(await sign({}, { issuer: 'https://evil.example' }))).toBeNull();
+  });
+});
+
+describe('Nexus Home access decisions', () => {
+  const decision = {
+    sub: 'konto-1',
+    aplikacja: 'nexus-mail',
+    dostep: true,
+    powod: null,
+    email: 'ewa@example.com',
+    name: 'Ewa',
+    plan: 'pro',
+  };
+
+  function home(status: number, body: unknown = decision) {
+    const calls: { url: string; authorization: string | null }[] = [];
+    const fetchImpl = ((url: string, init?: RequestInit) => {
+      calls.push({ url, authorization: new Headers(init?.headers).get('authorization') });
+      return Promise.resolve(Response.json(body, { status }));
+    }) as typeof fetch;
+    return { calls, accounts: homeAccounts(testConfig({ HOME_ISSUER: `${HOME_ISSUER}/` }), fetchImpl) };
+  }
+
+  it('asks with the person token for Nexus Mail and maps the answer', async () => {
+    const { calls, accounts } = home(200);
+    expect(await accounts.byToken('person-token')).toEqual({
+      subject: 'konto-1',
+      access: true,
+      reason: null,
+      email: 'ewa@example.com',
+      name: 'Ewa',
+    });
+    expect(calls).toEqual([
+      { url: `${HOME_ISSUER}/api/dostep/ja?aplikacja=nexus-mail`, authorization: 'Bearer person-token' },
+    ]);
+  });
+
+  it('treats 401 as an ended session and other errors as Home being unavailable', async () => {
+    expect(await home(401).accounts.byToken('t')).toBeNull();
+    await expect(home(503).accounts.byToken('t')).rejects.toBeInstanceOf(HomeUnavailableError);
+    await expect(home(200, { sub: 1 }).accounts.byToken('t')).rejects.toThrow();
+  });
+
+  it('asks about an account with the application key', async () => {
+    const deleted = { ...decision, dostep: false, powod: 'konto_nieznane', email: null, name: null };
+    const { calls, accounts } = home(200, deleted);
+    expect(await accounts.bySubject('konto/1')).toMatchObject({ access: false, reason: 'konto_nieznane' });
+    expect(calls[0]).toEqual({
+      url: `${HOME_ISSUER}/api/dostep/konta/konto%2F1`,
+      authorization: `Bearer nxa_${'k'.repeat(43)}`,
+    });
+    await expect(home(401).accounts.bySubject('x')).rejects.toMatchObject({ status: 401 });
+  });
+});

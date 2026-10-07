@@ -15,14 +15,16 @@ const list = (item: z.ZodType) =>
     )
     .refine((entries) => entries.every((entry) => item.safeParse(entry).success), 'invalid list entry');
 
-export const configSchema = z.object({
+const fields = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   HOST: z.string().default('127.0.0.1'),
   PORT: z.coerce.number().int().min(1).max(65535).default(13002),
   DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/ }),
   STALWART_URL: z.url({ protocol: /^https?$/ }),
-  STALWART_API_KEY: z.string().min(1),
-  /** Bearer tokens of the services allowed to call the control plane (accounts, admin API). */
+  /** API key of the mail server, given directly or as a file written by `stalwart-init` (read on first use). */
+  STALWART_API_KEY: z.string().min(1).optional(),
+  STALWART_API_KEY_PATH: z.string().min(1).optional(),
+  /** Bearer tokens of the services allowed to call the control plane (admin API, operators, jobs). */
   SERVICE_TOKENS: z
     .string()
     .transform((value) =>
@@ -33,9 +35,44 @@ export const configSchema = z.object({
     )
     .pipe(z.array(secret).min(1)),
   WEBHOOK_SECRET: secret,
-  /** Issuer of Nexus Accounts; when set, its access tokens with the `mail:admin` scope are accepted. */
-  ACCOUNTS_ISSUER: z.url().optional(),
-  CONTROL_PLANE_AUDIENCE: z.string().min(1).default('nexus-mail-control'),
+  /** Issuer of Nexus Home (accounts, OIDC); people's `/v1/me` calls carry its access tokens. */
+  HOME_ISSUER: z.url(),
+  /** Audience of Nexus Home access tokens for Nexus Mail (scope `nexus.mail`). */
+  HOME_AUDIENCE: z.string().min(1).default('nexus-mail'),
+  /** Nexus Home clients of Nexus Mail whose tokens are accepted; tokens of other applications are not. */
+  HOME_CLIENTS: z
+    .string()
+    .default('nexus-mail-web,nexus-mail-account-center,nexus-mail-admin,nexus-mail-mobile')
+    .transform((value) =>
+      value
+        .split(',')
+        .map((entry) => entry.trim())
+        .filter(Boolean),
+    )
+    .pipe(z.array(z.string().min(1)).min(1)),
+  /** Application key of Nexus Mail at Nexus Home (`nxa_…`), for `/api/dostep/konta/{sub}`. */
+  HOME_APP_KEY: z.string().regex(/^nxa_[A-Za-z0-9_-]{20,}$/, 'must be a Nexus Home application key (nxa_…)'),
+  /**
+   * Issuer of the mail-server tokens this service signs for Stalwart's OIDC directory; its discovery
+   * document and keys are served under `/mail-tokens`, so the issuer must end with that path.
+   */
+  MAIL_TOKEN_ISSUER: z
+    .url({ protocol: /^https?$/ })
+    .refine((value) => new URL(value).pathname.replace(/\/+$/, '') === '/mail-tokens', {
+      message: 'must end with /mail-tokens',
+    })
+    .transform((value) => value.replace(/\/+$/, '')),
+  /** ES256 signing key of mail-server tokens (PKCS#8 PEM, P-256). */
+  MAIL_TOKEN_SIGNING_KEY: z.string().includes('-----BEGIN PRIVATE KEY-----'),
+  /** Previous signing key, still published in the key set for a rotation (PKCS#8 PEM). */
+  MAIL_TOKEN_PREVIOUS_KEY: z.string().includes('-----BEGIN PRIVATE KEY-----').optional(),
+  /** Audience and scope Stalwart's OIDC directory requires (`requireAudience`, `requireScopes`). */
+  MAIL_TOKEN_AUDIENCE: z.string().min(1).default('nexus-mail'),
+  MAIL_TOKEN_SCOPE: z.string().min(1).default('mail'),
+  MAIL_TOKEN_TTL_SECONDS: z.coerce.number().int().min(60).max(900).default(300),
+  /** Accounts checked against Nexus Home per run of the account sync job, and how often each one is. */
+  ACCOUNT_SYNC_BATCH_SIZE: z.coerce.number().int().min(1).max(5000).default(200),
+  ACCOUNT_SYNC_INTERVAL_HOURS: z.coerce.number().int().min(1).max(720).default(24),
   /** Domains owned by the platform; mailboxes there are created by the Account Center. */
   SYSTEM_DOMAINS: z
     .string()
@@ -91,7 +128,10 @@ export const configSchema = z.object({
     ),
   /** Mailboxes one person may create themselves. */
   SELF_SERVICE_MAX_MAILBOXES: z.coerce.number().int().min(0).max(100).default(3),
-  /** Lower limit for accounts younger than NEW_ACCOUNT_DAYS, which spam campaigns register in bulk. */
+  /**
+   * Lower limit for people who first used Nexus Mail less than NEW_ACCOUNT_DAYS ago, which spam
+   * campaigns do in bulk with fresh accounts.
+   */
   NEW_ACCOUNT_MAX_MAILBOXES: z.coerce.number().int().min(0).max(100).default(1),
   NEW_ACCOUNT_DAYS: z.coerce.number().int().min(0).max(365).default(7),
   /** Groups (distribution lists) one person may create, and members of each. */
@@ -102,6 +142,13 @@ export const configSchema = z.object({
   /** Aliases a person may give each of their mailboxes. */
   SELF_SERVICE_MAX_ALIASES: z.coerce.number().int().min(0).max(50).default(10),
 });
+
+// The mail-token issuer of this service must answer before the mail server starts (its OIDC directory
+// reads the discovery document), so the API key the server's initialiser writes may come later.
+export const configSchema = fields.refine(
+  (config) => (config.STALWART_API_KEY === undefined) !== (config.STALWART_API_KEY_PATH === undefined),
+  { message: 'set exactly one of STALWART_API_KEY and STALWART_API_KEY_PATH', path: ['STALWART_API_KEY'] },
+);
 
 export type AppConfig = z.infer<typeof configSchema>;
 

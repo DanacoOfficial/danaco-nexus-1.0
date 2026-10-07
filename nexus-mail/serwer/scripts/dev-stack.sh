@@ -115,7 +115,7 @@ stalwart_env() {
 # Integration tests create OIDC directories with a throwaway issuer and webhooks to throwaway receivers;
 # when a run is interrupted before its cleanup they stay in the registry. The reload then waits on the
 # dead issuer's discovery past the 60 s timeout of stalwart-cli, and the webhook floods the log with
-# delivery errors. Only the Nexus Accounts directory and the control-plane webhook belong to the stack.
+# delivery errors. Only the mail-token directory and the control-plane webhook belong to the stack.
 remove_test_leftovers() {
   local user=$1 password=$2 id webhooks
   local -a ids=()
@@ -123,7 +123,7 @@ remove_test_leftovers() {
     STALWART_PASSWORD="$password" "$STALWART_CLI" --no-color)
   ids=()
   for id in $("${cli[@]}" query Directory 2>/dev/null | awk 'NR > 1 { print $1 }'); do
-    "${cli[@]}" get Directory "$id" 2>/dev/null | grep -q 'Description: Nexus Accounts contract test' && ids+=("$id")
+    "${cli[@]}" get Directory "$id" 2>/dev/null | grep -q 'Description: Mail token contract test' && ids+=("$id")
   done
   if ((${#ids[@]})); then
     log "removing ${#ids[@]} OIDC directories left by integration tests"
@@ -199,7 +199,7 @@ up() {
   node "$SERVER/scripts/dev-environment.mjs" "$RUN" >/dev/null
 
   start dns node "$SERVER/packages/dns-zone/dist/dev-server-cli.js" "127.0.0.1:$(port dns)" "$RUN/dns/records.json"
-  # The sink offers STARTTLS with the stack certificate: Nexus Accounts refuses to send mail without TLS.
+  # The sink offers STARTTLS with the stack certificate: services refuse to send mail without TLS.
   start sink mailpit --smtp "127.0.0.1:$(port sinkSmtp)" --listen "127.0.0.1:$(port sinkHttp)" \
     --database "$RUN/mailpit/mailpit.db" --smtp-auth-accept-any --smtp-auth-allow-insecure --disable-version-check \
     --smtp-tls-cert "$RUN/tls/mail.crt" --smtp-tls-key "$RUN/tls/mail.key"

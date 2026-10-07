@@ -33,8 +33,8 @@ function hostPort(name: string, value: string): { host: string; port: number } {
 /**
  * The plan environment of a containerised Stalwart (Compose, Helm), from variables:
  *
- * - `MAIL_HOSTNAME`, `MAIL_DOMAINS` (first is primary), `OIDC_DOMAINS` (subset using Nexus Accounts),
- * - `ACCOUNTS_ISSUER` (required with `OIDC_DOMAINS`), `CONTROL_PLANE_URL` (message trace webhook),
+ * - `MAIL_HOSTNAME`, `MAIL_DOMAINS` (first is primary), `OIDC_DOMAINS` (subset signing in with mail tokens),
+ * - `MAIL_TOKEN_ISSUER` (control plane, required with `OIDC_DOMAINS`), `CONTROL_PLANE_URL` (message trace webhook),
  * - `CLAMAV_MILTER` and `OUTBOUND_RELAY` as `host:port` (direct MX delivery without a relay),
  * - `TLS_DIR` and `DKIM_DIR` (`<domain>/rsa.key`, `<domain>/ed25519.key`), `DKIM_SELECTOR_SUFFIX`,
  * - `SPAM_REJECT_SCORE`, `LOG_LEVEL`, `PROXY_TRUSTED_NETWORKS`.
@@ -51,7 +51,7 @@ export function containerEnvironment(variables: Record<string, string | undefine
   const milter = variables['CLAMAV_MILTER'] ? hostPort('CLAMAV_MILTER', variables['CLAMAV_MILTER']) : null;
   const relay = variables['OUTBOUND_RELAY'] ? hostPort('OUTBOUND_RELAY', variables['OUTBOUND_RELAY']) : null;
   const controlPlane = variables['CONTROL_PLANE_URL']?.replace(/\/+$/, '');
-  const issuer = variables['ACCOUNTS_ISSUER'];
+  const issuer = variables['MAIL_TOKEN_ISSUER'];
   const input: PlanEnvironmentInput = {
     hostname: (variables['MAIL_HOSTNAME'] ?? `mail.${primary}`).toLowerCase(),
     primaryDomain: primary,
@@ -84,7 +84,7 @@ export function containerEnvironment(variables: Record<string, string | undefine
     webhook: controlPlane
       ? { url: `${controlPlane}/internal/webhooks/stalwart`, signatureKeyVariable: 'NEXUS_WEBHOOK_KEY' }
       : null,
-    // Bearer tokens of the webmail are verified only by the default directory, so it is Nexus Accounts
+    // Bearer tokens are verified only by the default directory, so it is the mail-token directory
     // unless `OIDC_DEFAULT_DIRECTORY=false`; the plan is applied through recovery mode either way.
     oidc: issuer
       ? {
@@ -109,7 +109,7 @@ export function containerEnvironment(variables: Record<string, string | undefine
     },
     systemAccounts: [
       { name: 'administrator', domain: primary, role: 'admin', passwordVariable: 'NEXUS_ADMIN_PASSWORD' },
-      // Sender of transactional mail (Nexus Accounts: verification, security notices).
+      // Sender of transactional mail of Nexus Mail services.
       { name: 'no-reply', domain: primary, role: 'user', passwordVariable: 'NEXUS_SYSTEM_PASSWORD' },
       ...domains.flatMap((domain) =>
         ['postmaster', 'abuse', 'dmarc', 'tlsrpt'].map((name) => ({

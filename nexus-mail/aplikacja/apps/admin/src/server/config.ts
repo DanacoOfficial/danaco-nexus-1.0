@@ -5,9 +5,9 @@ import { z } from 'zod';
 export const AdminConfigSchema = z.object({
   /** Public origin of the portal, for example `https://admin.danaco-nexus.pl`. */
   PUBLIC_URL: z.url(),
-  /** Issuer of Nexus Accounts, for example `https://accounts.danaco-nexus.pl/oidc`. */
-  ACCOUNTS_ISSUER: z.url(),
-  OIDC_CLIENT_ID: z.string().min(1).default('nexus-admin'),
+  /** Issuer of Nexus Home (accounts), for example `https://danaco-nexus.pl`. */
+  HOME_ISSUER: z.url(),
+  OIDC_CLIENT_ID: z.string().min(1).default('nexus-mail-admin'),
   /** Base URL of `admin-api` (nexus-mail-admin). */
   ADMIN_API_URL: z.url(),
   VALKEY_URL: z.url(),
@@ -27,7 +27,3 @@ export function adminConfig(environment: NodeJS.ProcessEnv = process.env): Admin
   cached ??= AdminConfigSchema.parse(withFileSecrets(environment));
   return cached;
 }
-
-/** The portal needs only its own resource; roles are decided by `admin-api`. */
-export const RESOURCES = ['urn:nexus:admin'] as const;
-export const SCOPE = 'openid email profile offline_access portal';

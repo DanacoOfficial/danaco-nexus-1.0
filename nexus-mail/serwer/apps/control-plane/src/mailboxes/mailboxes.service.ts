@@ -142,6 +142,9 @@ export class MailboxesService {
       legalHold: false,
       probationUntil,
     });
+    // The first mailbox of an account becomes the address it signs in to mail with (ADR-0022).
+    if ((await this.store.primaryMailboxId(input.ownerSubject)) === null)
+      await this.store.setPrimaryMailbox(input.ownerSubject, id);
     if (probationUntil) {
       await this.stalwart.addLookupKey(this.config.NEW_ACCOUNT_LIST, address);
       await this.stalwart.reloadLookupStores();
@@ -217,13 +220,11 @@ export class MailboxesService {
 
   /**
    * A person creating a mailbox for themselves: only in the self-service system domains and up to
-   * the per-person limit; the default quota applies.
+   * the per-person limit; the default quota applies. Nexus Home does not tell when an account was
+   * made, so the new-account limit counts from the person's first use of Nexus Mail.
    */
-  async createForSelf(
-    input: Omit<CreateMailboxInput, 'quotaBytes'>,
-    actor: string,
-    accountCreatedAt: Date | null,
-  ): Promise<MailboxView> {
+  async createForSelf(input: Omit<CreateMailboxInput, 'quotaBytes'>, actor: string): Promise<MailboxView> {
+    const firstSeen = await this.store.firstSeen(input.ownerSubject);
     const domain = input.domain.trim().toLowerCase();
     if (!(await this.selfServiceDomains(input.ownerSubject)).includes(domain)) {
       throw new DomainProblem(
@@ -233,9 +234,7 @@ export class MailboxesService {
       );
     }
     const owned = await this.store.mailboxesOf(input.ownerSubject);
-    const young =
-      accountCreatedAt === null ||
-      this.clock().getTime() - accountCreatedAt.getTime() < this.config.NEW_ACCOUNT_DAYS * DAY_MS;
+    const young = this.clock().getTime() - firstSeen.getTime() < this.config.NEW_ACCOUNT_DAYS * DAY_MS;
     const limit = young ? this.config.NEW_ACCOUNT_MAX_MAILBOXES : this.config.SELF_SERVICE_MAX_MAILBOXES;
     if (owned.length >= limit) {
       throw new DomainProblem(409, 'mailbox-limit', 'Mailbox limit reached', undefined, {
@@ -351,7 +350,7 @@ export class MailboxesService {
 
   /**
    * Removes every mailbox of a deleted Nexus account. A legal hold on any of them refuses the whole
-   * request before anything is deleted, so Nexus Accounts keeps the account and retries later.
+   * request before anything is deleted, so the account sync tries again on its next run.
    */
   async removeAllOf(ownerSubject: string, actor: string): Promise<number> {
     const rows = await this.store.mailboxesOf(ownerSubject);

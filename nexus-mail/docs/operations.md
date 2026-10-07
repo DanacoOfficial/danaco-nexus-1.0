@@ -28,24 +28,26 @@ Logi są w JSON, bez treści wiadomości i danych osobowych (identyfikatory, kod
 ## Typowe zadania
 
 **Nowy administrator portalu** — w portalu: Role → nadaj rolę w organizacji (owner/admin/helpdesk/auditor);
-każda zmiana w audycie. Rola platformy tylko przez bazę (`docs/deployment.md`, krok 3).
+każda zmiana w audycie. Właściciele platformy: `PLATFORM_OWNERS` (`docs/deployment.md`, krok 3).
 
 **Rotacja klucza API Stalwarta** — `dc up -d --force-recreate stalwart-init control-plane`: inicjalizator
 tworzy nowy klucz przy każdym uruchomieniu.
 
+**Rotacja klucza tokenów serwera poczty** — obecny `mail_token_signing_key` przenieść do
+`MAIL_TOKEN_PREVIOUS_KEY` (publikowany w JWKS), nowy zapisać w `mail_token_signing_key`, odtworzyć
+`control-plane`; poprzedni usunąć po co najmniej 10 minutach (5 min tokenu + 5 min pamięci kluczy Stalwarta).
+
 **Rotacja sekretów** — nowy plik w `compose/secrets/<nazwa>`, `dc up -d --force-recreate <usługi>`.
-`accounts_cookie_keys` przyjmuje listę po przecinku (pierwszy podpisuje, wszystkie weryfikują) — dopisać
-nowy na początku, stary usunąć po czasie życia sesji. `accounts_data_key` szyfruje dane w spoczynku —
-jego zmiana wymaga migracji; bez niej nie rotować.
+Zmiana `home_app_key` — nowy klucz w Home (`nexus-home-cli klucz-aplikacji nexus-mail`), plik w
+`compose/secrets/home_app_key`, odtworzenie `control-plane` i `admin-api`.
 
 **Zmiana planu Stalwarta** (limity, antyspam, domeny systemowe) — zmienne w `compose/.env`, potem
 `dc up -d --force-recreate stalwart-init stalwart`. Ręczne zmiany w WebUI zostaną nadpisane przy
 następnym starcie — to zamierzone (plan jest jedynym źródłem konfiguracji).
 
 **Konto przejęte / spam z konta** — portal: Użytkownicy → Skrzynki → „Wstrzymaj wysyłkę” (rola
-helpdesk lub wyżej, zapis w audycie); w Account Center właściciel zmienia hasło, włącza aplikację
-uwierzytelniającą i wylogowuje obce urządzenia (sekcja „Bezpieczeństwo”); zakładka „Ślad wiadomości”
-pokazuje, co wyszło.
+helpdesk lub wyżej, zapis w audycie); właściciel zmienia hasło, włącza drugi składnik i wylogowuje obce
+urządzenia w panelu konta Nexus Home; zakładka „Ślad wiadomości” pokazuje, co wyszło.
 
 **Grupa (lista dystrybucyjna) w domenie organizacji** — portal: Domeny → „Grupy” przy domenie → nazwa
 i członkowie; zmiana członków i usunięcie w tym samym miejscu (rola admin lub owner). Dostępne dla
@@ -56,9 +58,10 @@ domen zweryfikowanych (rekordy DNS na miejscu) — serwer poczty nie obsługuje 
 **Legal hold** — portal: Użytkownicy → Skrzynki → „Zabezpiecz (legal hold)” (rola admin lub owner,
 `policies.write`); skrzynki i jej poczty nie da się usunąć, także przy usunięciu konta, do zdjęcia blokady.
 
-**Zasady logowania organizacji** — portal: Zasady → „Wymagaj drugiego składnika (MFA)” i „Minimalna
-długość hasła” (8–128; rola admin lub owner, `policies.write`). Egzekwuje je Nexus Accounts przy
-następnym logowaniu i przy zmianie hasła.
+**Zasady logowania** — należą do Nexus Home (ADR-0031); portal ich nie zmienia.
+
+**Konto usunięte w Nexus Home** — zadanie `sync-accounts` (co godzinę) usuwa skrzynki kont, których Home
+już nie zna; skrzynki z legal hold zostają do zdjęcia blokady (wynik zadania: `held`).
 
 **Retencja poczty** — portal: Zasady → „Retencja poczty (dni, puste = bez limitu)”. Dobowe zadanie
 płaszczyzny sterowania (`POST /v1/organizations/maintenance/apply-retention`) usuwa wiadomości starsze

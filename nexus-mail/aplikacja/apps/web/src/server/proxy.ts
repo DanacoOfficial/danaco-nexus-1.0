@@ -1,4 +1,11 @@
-import { crossSiteRejected, type OidcClient, SessionExpiredError, type SessionStore } from '@nexus-mail/bff';
+import {
+  crossSiteRejected,
+  type MailTokenExchange,
+  NoMailboxError,
+  type OidcClient,
+  SessionExpiredError,
+  type SessionStore,
+} from '@nexus-mail/bff';
 
 /** Upstream paths the webmail may reach; everything else on the mail server stays private. */
 const ALLOWED = [
@@ -23,6 +30,7 @@ const RESPONSE_HEADERS = [
 export interface ProxyContext {
   sessions: SessionStore;
   oidc: OidcClient;
+  mailTokens: MailTokenExchange;
   jmapUrl: string;
   publicOrigin: string;
   sessionId: string | undefined;
@@ -37,8 +45,8 @@ function problem(status: number, type: string, title: string): Response {
 }
 
 /**
- * JMAP pass-through of the BFF (ADR-0021): attaches the session's access token for the mail
- * resource and streams bodies both ways, so uploads, downloads and push are never buffered.
+ * JMAP pass-through of the BFF (ADR-0021): attaches the session's mail-server token (ADR-0031) and
+ * streams bodies both ways, so uploads, downloads and push are never buffered.
  */
 export async function proxyJmap(request: Request, context: ProxyContext): Promise<Response> {
   const url = new URL(request.url);
@@ -48,9 +56,10 @@ export async function proxyJmap(request: Request, context: ProxyContext): Promis
   if (!context.sessionId) return problem(401, 'about:blank', 'Sign-in required');
   let token: string;
   try {
-    token = await context.sessions.accessToken(context.sessionId, 'urn:nexus:mail', context.oidc);
+    ({ token } = await context.sessions.mailToken(context.sessionId, context.oidc, context.mailTokens));
   } catch (error) {
     if (error instanceof SessionExpiredError) return problem(401, 'about:blank', 'Sign-in required');
+    if (error instanceof NoMailboxError) return problem(409, 'about:blank', 'The account has no mailbox yet');
     throw error;
   }
   const headers = new Headers({ authorization: `Bearer ${token}` });

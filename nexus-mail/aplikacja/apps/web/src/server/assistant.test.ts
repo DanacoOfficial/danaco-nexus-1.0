@@ -1,6 +1,6 @@
 import { type OidcClient, SessionExpiredError, type SessionStore } from '@nexus-mail/bff';
 import { describe, expect, it, vi } from 'vitest';
-import { ASSISTANT_RESOURCE, type AssistantProxyContext, proxyAssistant } from './assistant';
+import { type AssistantProxyContext, proxyAssistant } from './assistant';
 
 const ORIGIN = 'https://mail.example.com';
 
@@ -32,14 +32,14 @@ const post = (headers: Record<string, string> = { origin: ORIGIN, 'x-requested-w
   });
 
 describe('proxyAssistant', () => {
-  it('attaches the session token for the assistant resource and streams the answer through', async () => {
+  it('attaches the Nexus Home token of the session and streams the answer through', async () => {
     const { value, accessToken, fetchImpl } = context();
     const response = await proxyAssistant(post(), 'summarize', value);
     expect(response.status).toBe(200);
     expect(response.headers.get('content-type')).toBe('text/event-stream');
     expect(response.headers.get('cache-control')).toBe('no-store');
     expect(await response.text()).toContain('event: start');
-    expect(accessToken).toHaveBeenCalledWith('s1', ASSISTANT_RESOURCE, value.oidc);
+    expect(accessToken).toHaveBeenCalledWith('s1', value.oidc);
     const [url, init] = fetchImpl.mock.calls[0] as [string, RequestInit];
     expect(url).toBe('http://127.0.0.1:13003/v1/assistant/summarize');
     expect(new Headers(init.headers).get('authorization')).toBe('Bearer assistant-token');

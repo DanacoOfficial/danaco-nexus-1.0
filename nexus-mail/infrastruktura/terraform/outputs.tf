@@ -13,7 +13,7 @@ output "compose_env" {
     PRIMARY_DOMAIN = var.domain
     MAIL_DOMAINS   = var.domain
     OIDC_DOMAINS   = var.domain
-    ACCOUNTS_URL   = "https://accounts.${var.domain}"
+    HOME_URL       = var.home_url
     MAIL_HOST_IPV4 = local.ipv4
     MAIL_HOST_IPV6 = local.ipv6
   }

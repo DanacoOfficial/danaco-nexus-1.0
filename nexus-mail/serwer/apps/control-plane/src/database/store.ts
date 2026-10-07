@@ -124,7 +124,71 @@ export class ControlPlaneStore {
     return rows.map((row) => ({ ...row, id: Number(row.id), at: asDate(row.at) }));
   }
 
+  // Mail accounts (Nexus Home `sub`)
+
+  /** When the person first used Nexus Mail; the first call records it. */
+  async firstSeen(subject: string): Promise<Date> {
+    await this.db.query(
+      'INSERT INTO mail_accounts (subject, first_seen_at) VALUES ($1, $2) ON CONFLICT (subject) DO NOTHING',
+      [subject, this.clock()],
+    );
+    const { rows } = await this.db.query<{ first_seen_at: Date }>(
+      'SELECT first_seen_at FROM mail_accounts WHERE subject = $1',
+      [subject],
+    );
+    return asDate(rows[0]?.first_seen_at);
+  }
+
+  async primaryMailboxId(subject: string): Promise<string | null> {
+    const { rows } = await this.db.query<{ primary_mailbox_id: string | null }>(
+      'SELECT primary_mailbox_id FROM mail_accounts WHERE subject = $1',
+      [subject],
+    );
+    return rows[0]?.primary_mailbox_id ?? null;
+  }
+
+  async setPrimaryMailbox(subject: string, mailboxId: string): Promise<void> {
+    await this.db.query(
+      `INSERT INTO mail_accounts (subject, primary_mailbox_id, first_seen_at) VALUES ($1, $2, $3)
+       ON CONFLICT (subject) DO UPDATE SET primary_mailbox_id = EXCLUDED.primary_mailbox_id`,
+      [subject, mailboxId, this.clock()],
+    );
+  }
+
+  /** Owners of mailboxes whose account Nexus Home has not confirmed since `before`, oldest check first. */
+  async accountsToCheck(before: Date, limit: number): Promise<string[]> {
+    const { rows } = await this.db.query<{ owner_subject: string; checked_at: Date | null }>(
+      `SELECT DISTINCT m.owner_subject, a.checked_at FROM mailboxes m
+       LEFT JOIN mail_accounts a ON a.subject = m.owner_subject
+       WHERE m.owner_subject IS NOT NULL AND (a.checked_at IS NULL OR a.checked_at < $1)`,
+      [before],
+    );
+    return rows
+      .sort(
+        (a, b) =>
+          (a.checked_at ? asDate(a.checked_at).getTime() : 0) -
+          (b.checked_at ? asDate(b.checked_at).getTime() : 0),
+      )
+      .slice(0, limit)
+      .map((row) => row.owner_subject);
+  }
+
+  async markChecked(subject: string): Promise<void> {
+    await this.db.query(
+      `INSERT INTO mail_accounts (subject, first_seen_at, checked_at) VALUES ($1, $2, $2)
+       ON CONFLICT (subject) DO UPDATE SET checked_at = EXCLUDED.checked_at`,
+      [subject, this.clock()],
+    );
+  }
+
   // Organizations
+
+  async organizations(): Promise<{ id: string; name: string }[]> {
+    const { rows } = await this.db.query<{ id: string; name: string }>(
+      'SELECT id, name FROM organizations ORDER BY name, id',
+    );
+    return rows.map((row) => ({ id: row.id, name: row.name }));
+  }
 
   /** Retention of an organization in days (`null` keeps mail forever); `undefined` when it is unknown. */
   async organizationRetention(id: string): Promise<number | null | undefined> {

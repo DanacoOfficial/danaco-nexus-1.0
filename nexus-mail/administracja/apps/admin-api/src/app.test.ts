@@ -9,26 +9,26 @@ import { loadConfig } from './config.js';
 import { PortalService } from './portal.service.js';
 import { AuditStore, RoleStore } from './stores.js';
 import { memoryDatabase } from './test-support/database.js';
-import { type AccountsClient, type ControlPlaneClient, UpstreamError } from './upstream.js';
+import { type ControlPlaneClient, type HomeClient, UpstreamError } from './upstream.js';
 
-const ISSUER = 'https://accounts.example.com/oidc';
+const ISSUER = 'https://home.example.com';
 const ORG_A = '0b6c7a2e-8d1f-4c3a-9e5b-1a2b3c4d5e6f';
 const ORG_B = '1c7d8b3f-9e2a-4d4b-8f6c-2b3c4d5e6f70';
 const ALICE = '2d8e9c4a-0f3b-4e5c-9a7d-3c4d5e6f7081';
 const BOB = '3e9f0d5b-1a4c-4f6d-8b8e-4d5e6f708192';
 
-let sign: (subject: string, scope?: string, audience?: string) => Promise<string>;
+let sign: (subject: string, scope?: string, audience?: string, clientId?: string) => Promise<string>;
 let verify: ReturnType<typeof tokenVerifier>;
 
 beforeAll(async () => {
   const { privateKey, publicKey } = await generateKeyPair('ES256');
   const jwk = { ...(await exportJWK(publicKey)), kid: 'k1', alg: 'ES256' };
   verify = tokenVerifier(
-    { ACCOUNTS_ISSUER: ISSUER, ADMIN_AUDIENCE: 'nexus-mail-admin' },
+    { HOME_ISSUER: `${ISSUER}/`, HOME_AUDIENCE: 'nexus-mail', HOME_CLIENTS: ['nexus-mail-admin'] },
     createLocalJWKSet({ keys: [jwk] }),
   );
-  sign = (subject, scope = 'portal', audience = 'nexus-mail-admin') =>
-    new SignJWT({ scope })
+  sign = (subject, scope = 'openid nexus.mail', audience = 'nexus-mail', clientId = 'nexus-mail-admin') =>
+    new SignJWT({ scope, client_id: clientId })
       .setProtectedHeader({ alg: 'ES256', kid: 'k1', typ: 'at+jwt' })
       .setIssuer(ISSUER)
       .setAudience(audience)
@@ -49,6 +49,13 @@ async function start(
   await roles.grant({ subject: 'helpdesk-a', organizationId: ORG_A, role: 'helpdesk' }, null);
   await roles.grant({ subject: 'owner-a', organizationId: ORG_A, role: 'owner' }, null);
   const controlPlane = {
+    organizations: vi.fn(() => Promise.resolve([{ id: ORG_A, name: 'Org A' }])),
+    members: vi.fn(() =>
+      Promise.resolve([
+        { subject: ALICE, mailboxes: [{ id: 'm1', address: 'a@a.example' }] },
+        { subject: BOB, mailboxes: [{ id: 'm2', address: 'b@a.example' }] },
+      ]),
+    ),
     domains: vi.fn(
       overrides.domains ??
         (() =>
@@ -59,7 +66,9 @@ async function start(
         ((name: string) => Promise.resolve({ name, kind: 'custom', organizationId: ORG_A, verified: false })),
     ),
     upsertOrganization: vi.fn(() => Promise.resolve()),
-    domain: vi.fn((name: string) => Promise.resolve({ name, organizationId: ORG_A })),
+    domain: vi.fn((name: string) =>
+      Promise.resolve({ name, organizationId: name === 'b.example' ? ORG_B : ORG_A }),
+    ),
     lists: vi.fn(() => Promise.resolve([])),
     createList: vi.fn((_d: string, localPart: string) =>
       Promise.resolve({ id: 'l1', address: `${localPart}@a.example` }),
@@ -96,8 +105,16 @@ async function start(
     grantSharedMailbox: vi.fn(() => Promise.resolve({ id: 's1', members: [] })),
     revokeSharedMailbox: vi.fn(() => Promise.resolve()),
     deleteSharedMailbox: vi.fn(() => Promise.reject(new UpstreamError('control-plane', 409))),
-    mailboxesOf: vi.fn(() => Promise.resolve([{ id: 'm1', ownerSubject: ALICE, address: 'a@a.example' }])),
-    mailbox: vi.fn(() => Promise.resolve({ id: 'm1', ownerSubject: ALICE, address: 'a@a.example' })),
+    mailboxesOf: vi.fn(() =>
+      Promise.resolve([{ id: 'm1', ownerSubject: ALICE, address: 'a@a.example', domain: 'a.example' }]),
+    ),
+    mailbox: vi.fn((id: string) =>
+      Promise.resolve(
+        id === 'm-b'
+          ? { id, ownerSubject: BOB, address: 'b@b.example', domain: 'b.example' }
+          : { id: 'm1', ownerSubject: ALICE, address: 'a@a.example', domain: 'a.example' },
+      ),
+    ),
     setQuota: vi.fn((id: string, quotaBytes: number) => Promise.resolve({ id, quotaBytes })),
     setAliases: vi.fn((id: string, aliases: string[]) => Promise.resolve({ id, aliases })),
     setLegalHold: vi.fn((id: string, legalHold: boolean) => Promise.resolve({ id, legalHold })),
@@ -118,55 +135,25 @@ async function start(
     ),
   };
   const directory: Record<string, unknown> = {
-    [ALICE]: {
-      id: ALICE,
-      email: 'a@example.com',
-      displayName: 'A',
-      roles: [],
-      organizationId: ORG_A,
-      status: 'active',
-    },
-    [BOB]: {
-      id: BOB,
-      email: 'b@example.com',
-      displayName: 'B',
-      roles: [],
-      organizationId: ORG_B,
-      status: 'active',
-    },
-    'admin-a': {
-      id: 'admin-a',
-      email: 'x@example.com',
-      displayName: 'X',
-      roles: [],
-      organizationId: ORG_A,
-      status: 'active',
-    },
+    [ALICE]: { id: ALICE, email: 'a@example.com', displayName: 'A', status: 'active' },
+    [BOB]: { id: BOB, email: 'b@example.com', displayName: 'B', status: 'disabled' },
   };
-  const accounts = {
+  const home = {
     user: vi.fn((id: string) =>
-      directory[id] ? Promise.resolve(directory[id]) : Promise.reject(new UpstreamError('accounts', 404)),
+      directory[id] ? Promise.resolve(directory[id]) : Promise.reject(new UpstreamError('home', 404)),
     ),
-    users: vi.fn(() => Promise.resolve(Object.values(directory))),
-    everyUser: vi.fn(() => Promise.resolve(Object.values(directory))),
     live: vi.fn(() => Promise.resolve('down')),
-    disable: vi.fn(() => Promise.resolve()),
-    organizations: vi.fn(() =>
-      Promise.resolve([{ id: ORG_A, name: 'Org A', mfaRequired: false, passwordMinLength: 12 }]),
-    ),
-    updatePolicy: vi.fn((id: string, policy: object) =>
-      Promise.resolve({ id, name: 'Org A', mfaRequired: false, passwordMinLength: 12, ...policy }),
-    ),
   };
   const portal = new PortalService(
     roles,
     new AuditStore(db),
     controlPlane as unknown as ControlPlaneClient,
-    accounts as unknown as AccountsClient,
+    home as unknown as HomeClient,
+    ['platform-owner'],
   );
   app = await createApp({ portal, verify }, false);
   await app.init();
-  return { server: app.getHttpServer() as never, controlPlane, accounts };
+  return { server: app.getHttpServer() as never, controlPlane, home };
 }
 
 afterEach(async () => {
@@ -200,15 +187,23 @@ describe('admin API', () => {
     expect(created.status).toBe(201);
     expect(controlPlane.createDomain).toHaveBeenCalledWith('new.example', ORG_A);
     expect(
-      (await request(server).get(`/v1/organizations/${ORG_A}/users?query=a`).set('authorization', token))
+      (await request(server).get(`/v1/organizations/${ORG_A}/users?query=a@`).set('authorization', token))
         .body,
-    ).toHaveLength(2);
+    ).toEqual([
+      {
+        id: ALICE,
+        email: 'a@example.com',
+        displayName: 'A',
+        status: 'active',
+        mailboxes: [{ id: 'm1', address: 'a@a.example' }],
+      },
+    ]);
     expect(
       (await request(server).get(`/v1/organizations/${ORG_A}/users`).set('authorization', token)).status,
     ).toBe(200);
     expect(
       (await request(server).post(`/v1/users/${ALICE}/disable`).set('authorization', token)).status,
-    ).toBe(204);
+    ).toBe(404);
     expect(
       (await request(server).get(`/v1/organizations/${ORG_A}/admins`).set('authorization', token)).body,
     ).toHaveLength(3);
@@ -241,7 +236,7 @@ describe('admin API', () => {
   });
 
   it('answers 403 to escalation attempts and 401 without a valid portal token', async () => {
-    const { server, accounts, controlPlane } = await start();
+    const { server, controlPlane } = await start();
     const helpdesk = await auth('helpdesk-a');
     const grant = await request(server)
       .put(`/v1/organizations/${ORG_A}/admins/helpdesk-a`)
@@ -263,8 +258,9 @@ describe('admin API', () => {
     expect(
       (
         await request(server)
-          .post(`/v1/users/${BOB}/disable`)
+          .put('/v1/mailboxes/m-b/suspended')
           .set('authorization', await auth('admin-a'))
+          .send({ enabled: true })
       ).status,
     ).toBe(403);
     expect(
@@ -274,7 +270,7 @@ describe('admin API', () => {
           .set('authorization', await auth('admin-a'))
       ).status,
     ).toBe(403);
-    expect(accounts.disable).not.toHaveBeenCalled();
+    expect(controlPlane.setSuspended).not.toHaveBeenCalled();
     expect(controlPlane.createDomain).not.toHaveBeenCalled();
 
     const missing = await request(server).get('/v1/me');
@@ -284,14 +280,22 @@ describe('admin API', () => {
       (
         await request(server)
           .get('/v1/me')
-          .set('authorization', `Bearer ${await sign('x', 'mail')}`)
+          .set('authorization', `Bearer ${await sign('x', 'openid nexus.sync')}`)
       ).status,
     ).toBe(401);
     expect(
       (
         await request(server)
           .get('/v1/me')
-          .set('authorization', `Bearer ${await sign('x', 'portal', 'nexus-mail-control')}`)
+          .set('authorization', `Bearer ${await sign('x', 'nexus.mail', 'nexus-api')}`)
+      ).status,
+    ).toBe(401);
+    // A webmail token is a Nexus Mail token too, but not one of the portal.
+    expect(
+      (
+        await request(server)
+          .get('/v1/me')
+          .set('authorization', `Bearer ${await sign('x', 'nexus.mail', 'nexus-mail', 'nexus-mail-web')}`)
       ).status,
     ).toBe(401);
   });
@@ -347,25 +351,38 @@ describe('admin API', () => {
   });
 });
 
-describe('organization policy', () => {
-  it('reads and changes the policy and validates the input', async () => {
-    const { server, accounts } = await start();
-    const token = await auth('owner-a');
-    const path = `/v1/organizations/${ORG_A}/policy`;
-    expect((await request(server).get(path).set('authorization', token)).body).toEqual({
-      mfaRequired: false,
-      passwordMinLength: 12,
-    });
-    const changed = await request(server)
-      .put(path)
-      .set('authorization', token)
-      .send({ mfaRequired: true, passwordMinLength: 14 });
-    expect(changed.body).toEqual({ mfaRequired: true, passwordMinLength: 14 });
-    await request(server).put(path).set('authorization', token).send({});
-    expect(accounts.updatePolicy).toHaveBeenLastCalledWith(ORG_A, {});
+describe('organizations', () => {
+  it('lists the organizations of the caller and lets a platform owner create one', async () => {
+    const { server, controlPlane } = await start();
+    const mine = await request(server)
+      .get('/v1/organizations')
+      .set('authorization', await auth('admin-a'));
+    expect(mine.body).toEqual([{ id: ORG_A, name: 'Org A' }]);
+    const owner = await auth('platform-owner');
+    expect((await request(server).get('/v1/me').set('authorization', owner)).body.roles).toEqual([
+      { subject: 'platform-owner', organizationId: null, role: 'owner' },
+    ]);
+    const created = await request(server)
+      .post('/v1/organizations')
+      .set('authorization', owner)
+      .send({ name: ' Nowa ' });
+    expect(created.status).toBe(201);
+    expect(created.body).toMatchObject({ name: 'Nowa' });
+    expect(controlPlane.upsertOrganization).toHaveBeenCalledWith(created.body.id, 'Nowa');
     expect(
-      (await request(server).put(path).set('authorization', token).send({ passwordMinLength: 4 })).status,
+      (
+        await request(server)
+          .post('/v1/organizations')
+          .set('authorization', await auth('owner-a'))
+          .send({ name: 'X' })
+      ).status,
+    ).toBe(403);
+    expect(
+      (await request(server).post('/v1/organizations').set('authorization', owner).send({ name: '' })).status,
     ).toBe(400);
+    expect(
+      (await request(server).get(`/v1/organizations/${ORG_A}/policy`).set('authorization', owner)).status,
+    ).toBe(404);
   });
 });
 
@@ -379,11 +396,10 @@ describe('organization overview', () => {
     expect(response.status).toBe(200);
     expect(response.body).toEqual({
       domains: { total: 1, verified: 1 },
-      users: { total: 2, disabled: 0 },
-      policy: { mfaRequired: false, passwordMinLength: 12 },
+      users: { total: 2, disabled: 1 },
       retention: { retentionDays: null },
       deniedLast24h: 0,
-      services: { controlPlane: 'up', accounts: 'down' },
+      services: { controlPlane: 'up', home: 'down' },
     });
     const refused = await request(server)
       .get(path)
@@ -562,8 +578,12 @@ describe('mailboxes', () => {
   it('lists the mailboxes of a user and changes quota and sending', async () => {
     const { server, controlPlane } = await start();
     const token = await auth('admin-a');
-    const listed = await request(server).get(`/v1/users/${ALICE}/mailboxes`).set('authorization', token);
-    expect(listed.body).toEqual([{ id: 'm1', ownerSubject: ALICE, address: 'a@a.example' }]);
+    const listed = await request(server)
+      .get(`/v1/organizations/${ORG_A}/users/${ALICE}/mailboxes`)
+      .set('authorization', token);
+    expect(listed.body).toEqual([
+      { id: 'm1', ownerSubject: ALICE, address: 'a@a.example', domain: 'a.example' },
+    ]);
     const quota = await request(server)
       .put('/v1/mailboxes/m1/quota')
       .set('authorization', token)
@@ -611,7 +631,11 @@ describe('mailboxes', () => {
       ).status,
     ).toBe(400);
     expect(
-      (await request(server).get('/v1/users/not-a-uuid/mailboxes').set('authorization', token)).status,
+      (
+        await request(server)
+          .get(`/v1/organizations/${ORG_A}/users/not-a-uuid/mailboxes`)
+          .set('authorization', token)
+      ).status,
     ).toBe(400);
   });
 });
@@ -651,17 +675,27 @@ describe('configuration and helpers', () => {
   it('validates the configuration at startup', () => {
     const config = loadConfig({
       DATABASE_URL: 'postgres://u:p@127.0.0.1:15432/admin',
-      ACCOUNTS_ISSUER: ISSUER,
-      ACCOUNTS_URL: 'https://accounts.example.com',
+      HOME_ISSUER: ISSUER,
+      HOME_APP_KEY: `nxa_${'k'.repeat(43)}`,
       CONTROL_PLANE_URL: 'http://127.0.0.1:13002',
       CONTROL_PLANE_TOKEN: 't'.repeat(32),
-      SERVICE_CLIENT_SECRET: 's'.repeat(32),
+      PLATFORM_OWNERS: ' a, ,b ',
     });
     expect(config).toMatchObject({
       PORT: 13004,
-      SERVICE_CLIENT_ID: 'nexus-admin-service',
-      ADMIN_AUDIENCE: 'nexus-mail-admin',
+      HOME_AUDIENCE: 'nexus-mail',
+      HOME_CLIENTS: ['nexus-mail-admin'],
+      PLATFORM_OWNERS: ['a', 'b'],
     });
+    expect(() =>
+      loadConfig({
+        DATABASE_URL: 'postgres://u:p@127.0.0.1:15432/admin',
+        HOME_ISSUER: ISSUER,
+        HOME_APP_KEY: 'short',
+        CONTROL_PLANE_URL: 'http://127.0.0.1:13002',
+        CONTROL_PLANE_TOKEN: 't'.repeat(32),
+      }),
+    ).toThrow('HOME_APP_KEY');
     expect(() => loadConfig({})).toThrow();
   });
 
@@ -669,7 +703,9 @@ describe('configuration and helpers', () => {
     expect(bearerToken('Bearer a.b.c')).toBe('a.b.c');
     expect(bearerToken('Basic x')).toBeNull();
     expect(bearerToken(undefined)).toBeNull();
-    expect(await tokenVerifier({ ACCOUNTS_ISSUER: `${ISSUER}/`, ADMIN_AUDIENCE: 'a' })('x.y.z')).toBeNull();
+    expect(
+      await tokenVerifier({ HOME_ISSUER: ISSUER, HOME_AUDIENCE: 'a', HOME_CLIENTS: ['c'] })('x.y.z'),
+    ).toBeNull();
   });
 
   it('logs JSON lines', () => {

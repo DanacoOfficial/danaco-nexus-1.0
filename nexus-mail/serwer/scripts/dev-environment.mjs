@@ -15,7 +15,7 @@ if (!run) {
 const ports = JSON.parse(
   readFileSync(new URL('../stalwart/environments/dev-ports.json', import.meta.url), 'utf8'),
 );
-// example.edu authenticates through Nexus Accounts (OIDC directory); the others use the internal directory.
+// example.edu signs in with mail tokens of the control plane (OIDC directory); the others use the internal one.
 const localDomains = ['example.com', 'example.net', 'example.edu'];
 const oidcDomains = new Set(['example.edu']);
 // example.org plays a remote sender: its DKIM key is held by the tests, its SPF authorizes 127.0.0.1.
@@ -62,7 +62,7 @@ const environment = {
     signatureKeyVariable: 'NEXUS_WEBHOOK_KEY',
   },
   oidc: {
-    issuerUrl: `http://127.0.0.1:${ports.accounts}/oidc`,
+    issuerUrl: `http://127.0.0.1:${ports.controlPlane}/mail-tokens`,
     audience: 'nexus-mail',
     scopes: ['mail'],
     usernameClaim: 'email',

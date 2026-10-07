@@ -2,20 +2,20 @@
 
 Monorepo klientów Nexus Mail (pnpm workspaces, TypeScript strict).
 
-| Katalog                   | Zawartość                                                                                                     |
-| ------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| `packages/brand`          | logo wyprowadzone ze znaku Danaco Nexus (ADR-0013), generator ikon platform, BIMI                             |
-| `packages/design-system`  | tokeny W3C (DTCG) → CSS / TS / React Native, motywy Light, Dark, AMOLED, Midnight, test kontrastu WCAG 2.2 AA |
-| `packages/jmap-client`    | klient JMAP: poczta, kalendarze, kontakty, notatki, push (EventSource), Web Push                              |
-| `packages/domain`         | model domenowy: adresy, odpowiedzi, wyszukiwanie z operatorami, reguły Sieve, HTML wiadomości                 |
-| `packages/sync`           | replika IndexedDB z kolejką zmian offline                                                                     |
-| `packages/bff`            | wspólny BFF aplikacji Next.js: OIDC z PKCE i RFC 8707, sesje AES-256-GCM w Valkey, ochrona CSRF               |
-| `apps/web`                | webmail (Next.js, port 13100) z asystentem „Copilot”                                                          |
-| `apps/account-center`     | Account Center (13101): skrzynki, aliasy, grupy, domeny, bezpieczeństwo konta                                 |
-| `apps/admin`              | portal administratora (13102) nad `admin-api`                                                                 |
-| `apps/desktop`            | aplikacja desktop (Tauri 2)                                                                                   |
-| `apps/mobile`             | aplikacja mobilna (Expo)                                                                                      |
-| `tests/e2e`, `tests/perf` | Playwright: E2E na żywym stosie, pomiary wydajności                                                           |
+| Katalog                   | Zawartość                                                                                                                                                         |
+| ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `packages/brand`          | logo wyprowadzone ze znaku Danaco Nexus (ADR-0013), generator ikon platform, BIMI                                                                                 |
+| `packages/design-system`  | tokeny W3C (DTCG) → CSS / TS / React Native, motywy Light, Dark, AMOLED, Midnight, test kontrastu WCAG 2.2 AA                                                     |
+| `packages/jmap-client`    | klient JMAP: poczta, kalendarze, kontakty, notatki, push (EventSource), Web Push                                                                                  |
+| `packages/domain`         | model domenowy: adresy, odpowiedzi, wyszukiwanie z operatorami, reguły Sieve, HTML wiadomości                                                                     |
+| `packages/sync`           | replika IndexedDB z kolejką zmian offline                                                                                                                         |
+| `packages/bff`            | wspólny BFF aplikacji Next.js: logowanie kontem Nexus Home (OIDC z PKCE), token serwera poczty z płaszczyzny sterowania, sesje AES-256-GCM w Valkey, ochrona CSRF |
+| `apps/web`                | webmail (Next.js, port 13100) z asystentem „Copilot”                                                                                                              |
+| `apps/account-center`     | Account Center (13101): skrzynki, aliasy, grupy, domeny; bezpieczeństwo konta w panelu Nexus Home                                                                 |
+| `apps/admin`              | portal administratora (13102) nad `admin-api`                                                                                                                     |
+| `apps/desktop`            | aplikacja desktop (Tauri 2)                                                                                                                                       |
+| `apps/mobile`             | aplikacja mobilna (Expo)                                                                                                                                          |
+| `tests/e2e`, `tests/perf` | Playwright: E2E na żywym stosie, pomiary wydajności                                                                                                               |
 
 ## Polecenia
 
@@ -36,6 +36,13 @@ tests/e2e/stack.sh up          # Accounts, płaszczyzna sterowania, asystent, ad
 pnpm test:e2e                  # scenariusze w tests/e2e, w tym scenariusz końcowy final.spec.ts
 pnpm test:perf                 # skrzynka 10 000 wiadomości (tests/perf)
 tests/e2e/stack.sh down
+```
+
+E2E logowania kontem Nexus Home bez serwera poczty (lokalny Home z checkoutu `nexus-home` z `.venv`, usługi na bazach w pamięci,
+dubler JMAP, dane w `$TMPDIR` usuwane po przebiegu; usługi i aplikacje budowane przed każdym przebiegiem):
+
+```bash
+NEXUS_HOME_KOD=<katalog nexus-home> tests/e2e/logowanie-home/uruchom.sh
 ```
 
 Obrazy kontenerów aplikacji web: `docker build --build-arg APP=web|account-center|admin .`

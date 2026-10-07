@@ -1,8 +1,5 @@
 import { crossSiteRejected, type OidcClient, SessionExpiredError, type SessionStore } from '@nexus-mail/bff';
 
-/** Resource indicator of the assistant in Nexus Accounts (ADR-0024). */
-export const ASSISTANT_RESOURCE = 'urn:nexus:assistant';
-
 const TASKS = new Set(['summarize', 'reply', 'event', 'ask']);
 
 export interface AssistantProxyContext {
@@ -24,7 +21,7 @@ function problem(status: number, title: string): Response {
 
 /**
  * `POST /api/assistant/{task}` of the BFF (ADR-0024): the browser never holds a token; the session's
- * token for the assistant resource is attached here and the event stream is passed through unbuffered.
+ * Nexus Home token is attached here and the event stream is passed through unbuffered.
  */
 export async function proxyAssistant(
   request: Request,
@@ -37,7 +34,7 @@ export async function proxyAssistant(
   if (!context.sessionId) return problem(401, 'Sign-in required');
   let token: string;
   try {
-    token = await context.sessions.accessToken(context.sessionId, ASSISTANT_RESOURCE, context.oidc);
+    token = await context.sessions.accessToken(context.sessionId, context.oidc);
   } catch (error) {
     if (error instanceof SessionExpiredError) return problem(401, 'Sign-in required');
     throw error;

@@ -11,7 +11,13 @@ import { ConfigError, loadConfig, withFileSecrets } from './config.js';
 import { inTransaction, migrate, type SqlPool } from './database/database.js';
 import { DomainProblem, errorName, toProblem } from './problem.js';
 import { matchesAnyToken } from './service-auth.js';
-import { createHarness, type Harness, memoryPool, testConfig } from './test-support/harness.js';
+import {
+  createHarness,
+  type Harness,
+  MAIL_TOKEN_KEY,
+  memoryPool,
+  testConfig,
+} from './test-support/harness.js';
 
 let h: Harness | undefined;
 afterEach(async () => {
@@ -40,6 +46,9 @@ describe('configuration', () => {
         WEBHOOK_SECRET: 'short',
         DNS_RESOLVER: 'nope',
         MAIL_HOST_IPV4: '300.1.1.1',
+        HOME_APP_KEY: 'klucz',
+        MAIL_TOKEN_ISSUER: 'https://control-plane.example.com/oidc',
+        MAIL_TOKEN_SIGNING_KEY: 'not a key',
       });
       expect.unreachable();
     } catch (error) {
@@ -52,6 +61,10 @@ describe('configuration', () => {
         'WEBHOOK_SECRET',
         'DNS_RESOLVER',
         'MAIL_HOST_IPV4',
+        'HOME_ISSUER',
+        'HOME_APP_KEY',
+        'MAIL_TOKEN_ISSUER',
+        'MAIL_TOKEN_SIGNING_KEY',
       ]) {
         expect(issues).toContain(name);
       }
@@ -74,14 +87,27 @@ describe('configuration', () => {
     ).toMatchObject({ SERVICE_TOKENS: 't'.repeat(32), WEBHOOK_SECRET: 'set' });
     const directory = mkdtempSync(join(tmpdir(), 'secrets-'));
     writeFileSync(join(directory, 'webhook'), 'w'.repeat(40));
+    writeFileSync(join(directory, 'mail-token-key'), `${MAIL_TOKEN_KEY}\n`);
     const config = loadConfig({
       DATABASE_URL: 'postgres://test@127.0.0.1/test',
       STALWART_URL: 'http://127.0.0.1:12080',
       STALWART_API_KEY: 'api_test',
       SERVICE_TOKENS: 't'.repeat(40),
       WEBHOOK_SECRET_FILE: join(directory, 'webhook'),
+      HOME_ISSUER: 'https://danaco-nexus.pl',
+      HOME_APP_KEY: `nxa_${'k'.repeat(43)}`,
+      MAIL_TOKEN_ISSUER: 'http://control-plane:13002/mail-tokens/',
+      MAIL_TOKEN_SIGNING_KEY_FILE: join(directory, 'mail-token-key'),
     });
     expect(config.WEBHOOK_SECRET).toBe('w'.repeat(40));
+    expect(config.MAIL_TOKEN_SIGNING_KEY).toBe(MAIL_TOKEN_KEY);
+    expect(config.MAIL_TOKEN_ISSUER).toBe('http://control-plane:13002/mail-tokens');
+    expect(config.HOME_CLIENTS).toEqual([
+      'nexus-mail-web',
+      'nexus-mail-account-center',
+      'nexus-mail-admin',
+      'nexus-mail-mobile',
+    ]);
   });
 
   it('builds production collaborators without connecting', async () => {
@@ -227,7 +253,7 @@ describe('request bodies', () => {
 });
 
 describe('organizations', () => {
-  it('keeps a replica of Accounts organizations for domains to reference', async () => {
+  it('creates and renames organizations for domains to reference', async () => {
     h = await createHarness();
     const api = request(h.app.getHttpServer());
     const id = '0b6c7a2e-8d1f-4c3a-9e5b-1a2b3c4d5e6f';
@@ -249,6 +275,44 @@ describe('organizations', () => {
     await api.put(`/v1/organizations/${id}`).send({ name: 'x' }).expect(401);
     const audit = await api.get('/v1/audit').set(h.auth).expect(200);
     expect(audit.body.map((entry: { action: string }) => entry.action)).toContain('organization.upsert');
+  });
+
+  it('lists organizations and their members: owners of user mailboxes in their domains', async () => {
+    h = await createHarness();
+    const api = request(h.app.getHttpServer());
+    const acme = '0b6c7a2e-8d1f-4c3a-9e5b-1a2b3c4d5e6f';
+    const beta = '1c7d8b3f-9e2a-4d4b-8f6c-2b3c4d5e6f70';
+    await api.put(`/v1/organizations/${beta}`).set(h.auth).send({ name: 'Beta' }).expect(204);
+    await api.put(`/v1/organizations/${acme}`).set(h.auth).send({ name: 'Acme' }).expect(204);
+    await h.pool.query(
+      `INSERT INTO domains (name, organization_id, kind, ownership_token) VALUES
+       ('acme.example', $1, 'customer', 't1'), ('beta.example', $2, 'customer', 't2')`,
+      [acme, beta],
+    );
+    await h.pool.query(
+      `INSERT INTO mailboxes (id, address, domain, kind, owner_subject, legal_hold) VALUES
+       ('a1', 'ann@acme.example', 'acme.example', 'user', 'ann', false),
+       ('a2', 'ann.biuro@acme.example', 'acme.example', 'user', 'ann', false),
+       ('a3', 'bob@acme.example', 'acme.example', 'user', 'bob', false),
+       ('a4', 'biuro@acme.example', 'acme.example', 'shared', null, false),
+       ('b1', 'eve@beta.example', 'beta.example', 'user', 'eve', false)`,
+    );
+    expect((await api.get('/v1/organizations').set(h.auth).expect(200)).body).toEqual([
+      { id: acme, name: 'Acme' },
+      { id: beta, name: 'Beta' },
+    ]);
+    expect((await api.get(`/v1/organizations/${acme}/members`).set(h.auth).expect(200)).body).toEqual([
+      {
+        subject: 'ann',
+        mailboxes: [
+          { id: 'a2', address: 'ann.biuro@acme.example' },
+          { id: 'a1', address: 'ann@acme.example' },
+        ],
+      },
+      { subject: 'bob', mailboxes: [{ id: 'a3', address: 'bob@acme.example' }] },
+    ]);
+    await api.get('/v1/organizations').expect(401);
+    await api.get('/v1/organizations/not-a-uuid/members').set(h.auth).expect(400);
   });
 });
 
@@ -640,6 +704,47 @@ describe('service tokens', () => {
   });
 });
 
+describe('Nexus Home and mail token settings', () => {
+  const valid = (overrides: Record<string, string>) => {
+    try {
+      return testConfig(overrides);
+    } catch (error) {
+      if (error instanceof ConfigError) return null;
+      throw error;
+    }
+  };
+
+  it('uses defaults for the mail token and the account sync', () => {
+    const config = testConfig();
+    expect(config.HOME_AUDIENCE).toBe('nexus-mail');
+    expect(config.MAIL_TOKEN_AUDIENCE).toBe('nexus-mail');
+    expect(config.MAIL_TOKEN_SCOPE).toBe('mail');
+    expect(config.MAIL_TOKEN_TTL_SECONDS).toBe(300);
+    expect(config.ACCOUNT_SYNC_BATCH_SIZE).toBe(200);
+    expect(config.ACCOUNT_SYNC_INTERVAL_HOURS).toBe(24);
+  });
+
+  it.each([
+    ['MAIL_TOKEN_TTL_SECONDS', '60', '900', ['59', '901']],
+    ['ACCOUNT_SYNC_BATCH_SIZE', '1', '5000', ['0', '5001']],
+    ['ACCOUNT_SYNC_INTERVAL_HOURS', '1', '720', ['0', '721']],
+  ])('accepts %s from %s to %s only', (name, lowest, highest, refused) => {
+    expect(valid({ [name]: lowest })?.[name as 'MAIL_TOKEN_TTL_SECONDS']).toBe(Number(lowest));
+    expect(valid({ [name]: highest })?.[name as 'MAIL_TOKEN_TTL_SECONDS']).toBe(Number(highest));
+    for (const value of refused) expect(valid({ [name]: value })).toBeNull();
+  });
+
+  it('refuses empty names, clients and short application keys', () => {
+    for (const name of ['HOME_AUDIENCE', 'MAIL_TOKEN_AUDIENCE', 'MAIL_TOKEN_SCOPE'])
+      expect(valid({ [name]: '' })).toBeNull();
+    expect(valid({ HOME_CLIENTS: ' , ' })).toBeNull();
+    expect(valid({ HOME_CLIENTS: 'nexus-mail-web' })?.HOME_CLIENTS).toEqual(['nexus-mail-web']);
+    expect(valid({ HOME_APP_KEY: `nxa_${'k'.repeat(19)}` })).toBeNull();
+    expect(valid({ HOME_APP_KEY: `nxa_${'k'.repeat(20)}` })?.HOME_APP_KEY).toBe(`nxa_${'k'.repeat(20)}`);
+    expect(valid({ MAIL_TOKEN_ISSUER: 'ftp://cp.example/mail-tokens' })).toBeNull();
+  });
+});
+
 describe('database', () => {
   it('applies migrations once', async () => {
     const pool = memoryPool();
@@ -648,6 +753,7 @@ describe('database', () => {
       '0002_list_owners',
       '0003_domain_owners',
       '0004_shared_mailbox_grants',
+      '0005_mail_accounts',
     ]);
     expect(await migrate(pool)).toEqual([]);
   });

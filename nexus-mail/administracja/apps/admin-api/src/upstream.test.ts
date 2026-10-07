@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { AccountsClient, ControlPlaneClient, UpstreamError } from './upstream.js';
+import { ControlPlaneClient, HomeClient, UpstreamError } from './upstream.js';
 
 function recorder(...responses: Response[]) {
   const calls: { url: string; init: RequestInit }[] = [];
@@ -45,16 +45,16 @@ describe('liveness probes', () => {
       Response.json({ status: 'ok' }),
     );
     const controlPlane = new ControlPlaneClient('http://cp/', 'service', fetch);
-    const accounts = new AccountsClient({ baseUrl: 'http://acc', clientId: 'c', clientSecret: 's' }, fetch);
+    const home = new HomeClient({ issuer: 'https://home.example/', appKey: 'nxa_key' }, fetch);
     expect(await controlPlane.live()).toBe('up');
     expect(await controlPlane.live()).toBe('down');
-    expect(await accounts.live()).toBe('up');
-    expect(await accounts.live()).toBe('down');
+    expect(await home.live()).toBe('up');
+    expect(await home.live()).toBe('down');
     expect(calls.map((call) => call.url)).toEqual([
       'http://cp/health/live',
       'http://cp/health/live',
-      'http://acc/health/live',
-      'http://acc/health/live',
+      'https://home.example/.well-known/openid-configuration',
+      'https://home.example/.well-known/openid-configuration',
     ]);
     expect(calls[0]?.init.signal).toBeInstanceOf(AbortSignal);
     expect(calls[0]?.init).not.toHaveProperty('headers');
@@ -71,23 +71,21 @@ describe('liveness probes', () => {
   });
 });
 
-describe('AccountsClient everyUser', () => {
-  it('reads every page of users', async () => {
-    const profile = (id: string) => ({ id });
+describe('ControlPlaneClient organizations', () => {
+  it('lists organizations and their members with the service token', async () => {
     const { fetch, calls } = recorder(
-      Response.json({ access_token: 't', expires_in: 300 }),
-      Response.json({ users: [profile('a'), profile('b')], total: 3 }),
-      Response.json({ users: [profile('c')], total: 3 }),
-      Response.json({ users: [], total: 5 }),
+      Response.json([{ id: 'o 1', name: 'Acme' }]),
+      Response.json([{ subject: 'u1', mailboxes: [] }]),
     );
-    const accounts = new AccountsClient({ baseUrl: 'http://acc', clientId: 'c', clientSecret: 's' }, fetch);
-    expect((await accounts.everyUser()).map((user) => user.id)).toEqual(['a', 'b', 'c']);
-    expect(await accounts.everyUser()).toEqual([]);
-    expect(calls.slice(1).map((call) => call.url)).toEqual([
-      'http://acc/v1/admin/users?query=&limit=200&offset=0',
-      'http://acc/v1/admin/users?query=&limit=200&offset=2',
-      'http://acc/v1/admin/users?query=&limit=200&offset=0',
+    const client = new ControlPlaneClient('http://cp', 'service', fetch);
+    expect(await client.organizations()).toEqual([{ id: 'o 1', name: 'Acme' }]);
+    expect(await client.members('o 1')).toEqual([{ subject: 'u1', mailboxes: [] }]);
+    expect(calls.map((call) => call.url)).toEqual([
+      'http://cp/v1/organizations',
+      'http://cp/v1/organizations/o%201/members',
     ]);
+    expect(new Headers(calls[1]?.init.headers).get('authorization')).toBe('Bearer service');
+    expect(new ControlPlaneClient('http://cp', 't')).toBeInstanceOf(ControlPlaneClient);
   });
 });
 
@@ -251,82 +249,41 @@ describe('ControlPlaneClient', () => {
   });
 });
 
-describe('AccountsClient.updatePolicy', () => {
-  it('patches the organization with the service token', async () => {
-    const { fetch, calls } = recorder(
-      Response.json({ access_token: 'svc', expires_in: 300 }),
-      Response.json({ id: 'o 1', mfaRequired: true }),
-    );
-    const client = new AccountsClient({ baseUrl: 'http://acc', clientId: 'c', clientSecret: 's' }, fetch);
-    expect(await client.updatePolicy('o 1', { mfaRequired: true })).toEqual({ id: 'o 1', mfaRequired: true });
-    expect(`${calls[1]?.init.method} ${calls[1]?.url} ${String(calls[1]?.init.body)}`).toBe(
-      'PATCH http://acc/v1/admin/organizations/o%201 {"mfaRequired":true}',
-    );
+describe('HomeClient', () => {
+  const access = (powod: string | null) => ({
+    sub: 'u 1',
+    aplikacja: 'nexus-mail',
+    dostep: powod === null,
+    powod,
+    email: powod === null ? 'a@example.com' : null,
+    name: powod === null ? 'Ania' : null,
   });
-});
 
-describe('AccountsClient', () => {
-  const options = {
-    baseUrl: 'http://127.0.0.1:13001',
-    clientId: 'nexus-admin-service',
-    clientSecret: 's'.repeat(32),
-  };
-  const token = (value: string, expiresIn?: number) =>
-    Response.json({
-      access_token: value,
-      token_type: 'Bearer',
-      ...(expiresIn ? { expires_in: expiresIn } : {}),
+  it('asks Home about an account with the application key and maps its state', async () => {
+    const { fetch, calls } = recorder(
+      Response.json(access(null)),
+      Response.json(access('konto_nieaktywne')),
+      Response.json(access('konto_nieznane')),
+    );
+    const home = new HomeClient({ issuer: 'https://home.example', appKey: 'nxa_key' }, fetch);
+    expect(await home.user('u 1')).toEqual({
+      id: 'u 1',
+      email: 'a@example.com',
+      displayName: 'Ania',
+      status: 'active',
     });
-  const USER = {
-    id: 'u1',
-    email: 'a@example.com',
-    displayName: 'A',
-    roles: [],
-    organizationId: 'org-a',
-    status: 'active',
-  };
-
-  it('gets a client-credentials token once and reuses it until shortly before expiry', async () => {
-    let now = 0;
-    const { fetch, calls } = recorder(
-      token('t1', 300),
-      Response.json(USER),
-      Response.json({ users: [USER], total: 1 }),
-      token('t2'),
-      new Response(null, { status: 204 }),
-    );
-    const client = new AccountsClient(options, fetch, () => now);
-    expect(await client.user('u1')).toEqual(USER);
-    expect(await client.users('a@', 20)).toEqual([USER]);
-    now = 241_000;
-    await client.disable('u1');
-    const tokenCall = calls[0];
-    expect(tokenCall?.url).toBe('http://127.0.0.1:13001/oidc/token');
-    expect(new Headers(tokenCall?.init.headers).get('authorization')).toBe(
-      `Basic ${Buffer.from(`nexus-admin-service:${'s'.repeat(32)}`).toString('base64')}`,
-    );
-    expect(String(tokenCall?.init.body)).toContain('grant_type=client_credentials');
-    expect(String(tokenCall?.init.body)).toContain('resource=urn%3Anexus%3Aaccounts');
-    expect(calls[2]?.url).toBe('http://127.0.0.1:13001/v1/admin/users?query=a%40&limit=20');
-    expect(new Headers(calls[2]?.init.headers).get('authorization')).toBe('Bearer t1');
-    expect(calls.map((call) => call.url)[3]).toBe('http://127.0.0.1:13001/oidc/token');
-    expect(`${calls[4]?.init.method} ${calls[4]?.url}`).toBe(
-      'POST http://127.0.0.1:13001/v1/admin/users/u1/disable',
-    );
+    expect((await home.user('u 1')).status).toBe('disabled');
+    expect((await home.user('u 1')).status).toBe('deleted');
+    expect(calls[0]?.url).toBe('https://home.example/api/dostep/konta/u%201');
+    expect(new Headers(calls[0]?.init.headers).get('authorization')).toBe('Bearer nxa_key');
   });
 
-  it('lists organizations', async () => {
-    const { fetch, calls } = recorder(token('t1', 300), Response.json([{ id: 'org-a', name: 'Acme' }]));
-    expect(await new AccountsClient(options, fetch).organizations()).toEqual([{ id: 'org-a', name: 'Acme' }]);
-    expect(calls[1]?.url).toBe('http://127.0.0.1:13001/v1/admin/organizations');
-  });
-
-  it('fails when the token endpoint refuses the client', async () => {
-    const client = new AccountsClient(options, recorder(new Response(null, { status: 401 })).fetch);
-    await expect(client.user('u1')).rejects.toEqual(new UpstreamError('accounts', 401));
-  });
-
-  it('uses the platform fetch and clock by default', () => {
-    expect(new AccountsClient(options)).toBeInstanceOf(AccountsClient);
+  it('reports a refused key as a failure of Home', async () => {
+    const home = new HomeClient(
+      { issuer: 'https://home.example', appKey: 'nxa_bad' },
+      recorder(new Response(null, { status: 401 })).fetch,
+    );
+    await expect(home.user('u1')).rejects.toEqual(new UpstreamError('home', 401));
+    expect(new HomeClient({ issuer: 'https://home.example', appKey: 'k' })).toBeInstanceOf(HomeClient);
   });
 });

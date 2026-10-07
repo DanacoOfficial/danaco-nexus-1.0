@@ -1,5 +1,5 @@
 import { type KeyValue, OidcClient, SessionStore } from '@nexus-mail/bff';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { centerConfig, CenterConfigSchema } from './config';
 import {
   CenterError,
@@ -8,7 +8,6 @@ import {
   listMailboxes,
   type MailboxContext,
 } from './mailboxes';
-import { serviceTokenSource } from './service-token';
 
 const KEY = Buffer.alloc(32, 7);
 
@@ -42,16 +41,14 @@ async function setup(respond: (call: Call) => Response) {
     name: 'Ewa',
     idToken: 'id',
     refreshToken: null,
-    access: { 'urn:nexus:control-plane': { token: 'user-token', expiresAt: Date.now() + 600_000 } },
+    access: { home: { token: 'user-token', expiresAt: Date.now() + 600_000 } },
     createdAt: Date.now(),
   });
   const calls: Call[] = [];
   const context: MailboxContext = {
     sessions,
-    oidc: new OidcClient('https://accounts.example.com/oidc', 'nexus-account-center'),
+    oidc: new OidcClient('https://home.example.com', 'nexus-mail-account-center'),
     controlPlaneUrl: 'http://127.0.0.1:13002/',
-    accountsUrl: 'http://127.0.0.1:13001',
-    serviceToken: () => Promise.resolve('service-token'),
     fetch: ((input: RequestInfo | URL, init?: RequestInit) => {
       const headers = new Headers(init?.headers);
       const call = {
@@ -87,26 +84,19 @@ describe('Account Center mailboxes', () => {
     expect(calls.every((call) => call.authorization === 'Bearer user-token')).toBe(true);
   });
 
-  it('makes the first mailbox the sign-in address and leaves it for later ones', async () => {
-    let owned: unknown[] = [];
-    const { context, sessionId, calls } = await setup((call) => {
-      if (call.method === 'PUT') return new Response(null, { status: 204 });
-      if (call.method === 'POST') return Response.json(mailbox, { status: 201 });
-      return Response.json(owned);
-    });
+  it('creates a mailbox with the person token only, without any other account service', async () => {
+    const { context, sessionId, calls } = await setup(() => Response.json(mailbox, { status: 201 }));
     expect(await createMailbox(context, sessionId, { localPart: 'ewa', domain: 'example.com' })).toEqual(
       mailbox,
     );
-    expect(calls.at(-1)).toMatchObject({
-      url: 'http://127.0.0.1:13001/v1/admin/users/u-ewa/mail-address',
-      method: 'PUT',
-      authorization: 'Bearer service-token',
-      body: { address: 'ewa@example.com' },
-    });
-    owned = [mailbox];
-    calls.length = 0;
-    await createMailbox(context, sessionId, { localPart: 'ewa2', domain: 'example.com' });
-    expect(calls.some((call) => call.method === 'PUT')).toBe(false);
+    expect(calls).toEqual([
+      {
+        url: 'http://127.0.0.1:13002/v1/me/mailboxes',
+        method: 'POST',
+        authorization: 'Bearer user-token',
+        body: { localPart: 'ewa', domain: 'example.com' },
+      },
+    ]);
   });
 
   it('turns problems of the control plane into errors and requires a session', async () => {
@@ -148,63 +138,11 @@ describe('Account Center mailboxes', () => {
   });
 });
 
-describe('service token', () => {
-  it('fetches a client-credentials token and caches it until shortly before expiry', async () => {
-    let now = 1_000_000;
-    const fetchMock = vi.fn((_input: RequestInfo | URL, init?: RequestInit) => {
-      expect(new Headers(init?.headers).get('authorization')).toBe(
-        `Basic ${Buffer.from('svc:secret').toString('base64')}`,
-      );
-      expect(String(init?.body)).toContain('grant_type=client_credentials');
-      return Promise.resolve(
-        Response.json({ access_token: `t${fetchMock.mock.calls.length}`, expires_in: 60 }),
-      );
-    });
-    const source = serviceTokenSource({
-      issuer: 'https://accounts.example.com/oidc/',
-      clientId: 'svc',
-      clientSecret: 'secret',
-      fetch: fetchMock as typeof fetch,
-      now: () => now,
-    });
-    expect(await source()).toBe('t1');
-    expect(await source()).toBe('t1');
-    now += 40_000;
-    expect(await source()).toBe('t2');
-    expect(fetchMock.mock.calls[0]?.[0]).toBe('https://accounts.example.com/oidc/token');
-  });
-
-  it('rejects refused and malformed token responses and defaults the lifetime', async () => {
-    const refused = serviceTokenSource({
-      issuer: 'https://a/oidc',
-      clientId: 'svc',
-      clientSecret: 's',
-      fetch: (() => Promise.resolve(new Response(null, { status: 401 }))) as typeof fetch,
-    });
-    await expect(refused()).rejects.toThrow('HTTP 401');
-    const malformed = serviceTokenSource({
-      issuer: 'https://a/oidc',
-      clientId: 'svc',
-      clientSecret: 's',
-      fetch: (() => Promise.resolve(Response.json({}))) as typeof fetch,
-    });
-    await expect(malformed()).rejects.toThrow('no access token');
-    const noLifetime = serviceTokenSource({
-      issuer: 'https://a/oidc',
-      clientId: 'svc',
-      clientSecret: 's',
-      fetch: (() => Promise.resolve(Response.json({ access_token: 'x' }))) as typeof fetch,
-    });
-    expect(await noLifetime()).toBe('x');
-  });
-});
-
 describe('configuration', () => {
   const environment = {
     PUBLIC_URL: 'https://konto.example.com',
-    ACCOUNTS_ISSUER: 'https://accounts.example.com/oidc',
-    SERVICE_CLIENT_SECRET: 's'.repeat(32),
-    ACCOUNTS_URL: 'https://accounts.example.com',
+    HOME_ISSUER: 'https://home.example.com',
+    HOME_ACCOUNT_URL: 'https://home.example.com/konto',
     CONTROL_PLANE_URL: 'http://127.0.0.1:13002',
     WEBMAIL_URL: 'https://mail.example.com',
     MAIL_DOMAINS: 'Example.com, example.net,',
@@ -215,7 +153,7 @@ describe('configuration', () => {
   it('validates the environment and lists the offered domains', () => {
     expect(CenterConfigSchema.parse(environment)).toMatchObject({
       MAIL_DOMAINS: ['example.com', 'example.net'],
-      OIDC_CLIENT_ID: 'nexus-account-center',
+      OIDC_CLIENT_ID: 'nexus-mail-account-center',
     });
     expect(centerConfig(environment as unknown as NodeJS.ProcessEnv).PUBLIC_URL).toBe(
       'https://konto.example.com',

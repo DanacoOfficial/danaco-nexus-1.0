@@ -1,4 +1,5 @@
 import { open, randomToken, seal, sessionKey } from './crypto.js';
+import type { MailGrant, MailTokenExchange } from './mail-token.js';
 import type { OidcClient, TokenResponse } from './oidc.js';
 
 /** Minimal key-value contract; Valkey in production (`ioredis`), a map in tests. */
@@ -20,8 +21,13 @@ export interface SessionData {
   idToken: string;
   refreshToken: string | null;
   access: Record<string, AccessToken>;
+  mailbox?: string;
   createdAt: number;
 }
+
+/** Keys of `SessionData.access`: the Nexus Home access token and the mail-server token. */
+export const HOME_TOKEN = 'home';
+export const MAIL_TOKEN = 'mail';
 
 /** Refresh an access token this long before it expires, so a request never carries a stale one. */
 export const REFRESH_MARGIN_MS = 30_000;
@@ -38,7 +44,7 @@ export class SessionExpiredError extends Error {
  * Valkey, encrypted with the session key and bound to the (hashed) id.
  */
 export class SessionStore {
-  private readonly refreshing = new Map<string, Promise<void>>();
+  private readonly queues = new Map<string, Promise<void>>();
 
   constructor(
     private readonly kv: KeyValue,
@@ -47,7 +53,6 @@ export class SessionStore {
     private readonly now: () => number = () => Date.now(),
   ) {}
 
-  /** Lifetime of a session in seconds (also the cookie's Max-Age). */
   get ttl(): number {
     return this.ttlSeconds;
   }
@@ -86,53 +91,79 @@ export class SessionStore {
   }
 
   /**
-   * A valid access token for a resource, refreshed with the (rotating) refresh token when needed.
-   * Refreshes of one session run one after another in this process, each reading the latest
-   * session first: a second use of a rotated refresh token would be treated as token theft and end
-   * the session. (Instances behind a load balancer share sessions through sticky routing.)
+   * Runs changes of one session one after another in this process, each on the latest record: a second
+   * use of a rotated refresh token would be treated as token theft, and a write of an older record
+   * would bring a used refresh token back. (Instances share sessions through sticky routing.)
    */
-  async accessToken(id: string, resource: string, oidc: OidcClient): Promise<string> {
-    const session = await this.get(id);
-    if (!session) throw new SessionExpiredError();
-    const current = session.access[resource];
-    if (current && this.fresh(current)) return current.token;
-    const previous = this.refreshing.get(id) ?? Promise.resolve();
-    const next = previous
+  private serial<T>(id: string, task: (latest: SessionData) => Promise<T>): Promise<T> {
+    const next = (this.queues.get(id) ?? Promise.resolve())
       .catch(() => undefined)
       .then(async () => {
         const latest = await this.get(id);
         if (!latest) throw new SessionExpiredError();
-        const token = latest.access[resource];
-        return token && this.fresh(token) ? token : this.refresh(id, latest, resource, oidc);
+        return task(latest);
       });
     const settled = next.then(
       () => undefined,
       () => undefined,
     );
-    this.refreshing.set(id, settled);
+    this.queues.set(id, settled);
     void settled.then(() => {
-      if (this.refreshing.get(id) === settled) this.refreshing.delete(id);
+      if (this.queues.get(id) === settled) this.queues.delete(id);
     });
-    return (await next).token;
+    return next;
+  }
+
+  /** A valid Nexus Home access token, refreshed with the (rotating) refresh token when needed. */
+  async accessToken(id: string, oidc: OidcClient): Promise<string> {
+    const session = await this.get(id);
+    if (!session) throw new SessionExpiredError();
+    const current = session.access[HOME_TOKEN];
+    if (current && this.fresh(current)) return current.token;
+    const renewed = await this.serial(id, (latest) => {
+      const token = latest.access[HOME_TOKEN];
+      return token && this.fresh(token) ? Promise.resolve(token) : this.refresh(id, latest, oidc);
+    });
+    return renewed.token;
+  }
+
+  /**
+   * A valid token of the mail server and the sign-in mailbox it names, exchanged for the Home token
+   * when needed (ADR-0031). A person without a mailbox gets `NoMailboxError` from the exchange.
+   */
+  async mailToken(
+    id: string,
+    oidc: OidcClient,
+    exchange: MailTokenExchange,
+  ): Promise<{ token: string; mailbox: string }> {
+    const session = await this.get(id);
+    if (!session) throw new SessionExpiredError();
+    const current = session.access[MAIL_TOKEN];
+    if (current && session.mailbox && this.fresh(current))
+      return { token: current.token, mailbox: session.mailbox };
+    const grant: MailGrant = await exchange(await this.accessToken(id, oidc));
+    await this.serial(id, (latest) =>
+      this.save(id, {
+        ...latest,
+        mailbox: grant.address,
+        access: { ...latest.access, [MAIL_TOKEN]: { token: grant.token, expiresAt: grant.expiresAt } },
+      }),
+    );
+    return { token: grant.token, mailbox: grant.address };
   }
 
   private fresh(token: AccessToken): boolean {
     return token.expiresAt - REFRESH_MARGIN_MS > this.now();
   }
 
-  private async refresh(
-    id: string,
-    session: SessionData,
-    resource: string,
-    oidc: OidcClient,
-  ): Promise<AccessToken> {
+  private async refresh(id: string, session: SessionData, oidc: OidcClient): Promise<AccessToken> {
     if (!session.refreshToken) {
       await this.destroy(id);
       throw new SessionExpiredError();
     }
     let tokens: TokenResponse;
     try {
-      tokens = await oidc.refresh(session.refreshToken, resource);
+      tokens = await oidc.refresh(session.refreshToken);
     } catch {
       await this.destroy(id);
       throw new SessionExpiredError();
@@ -141,7 +172,7 @@ export class SessionStore {
     await this.save(id, {
       ...session,
       refreshToken: tokens.refresh_token ?? session.refreshToken,
-      access: { ...session.access, [resource]: access },
+      access: { ...session.access, [HOME_TOKEN]: access },
     });
     return access;
   }

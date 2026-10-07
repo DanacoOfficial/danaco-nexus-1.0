@@ -3,7 +3,7 @@ import { JSDOM } from 'jsdom';
 import { afterEach, describe, expect, it } from 'vitest';
 import { SESSION_COOKIE } from '@nexus-mail/bff';
 import { imageProxy, render } from './handlers';
-import type { OidcClient } from '@nexus-mail/bff';
+import { type MailTokenExchange, NoMailboxError, type OidcClient } from '@nexus-mail/bff';
 import { renderEmail, textToHtml } from './render';
 import { useRuntime } from './runtime';
 import { type KeyValue, SessionStore } from '@nexus-mail/bff';
@@ -34,7 +34,8 @@ async function setup(email: Record<string, unknown> | null, status = 200) {
     name: 'Jan',
     idToken: 'id',
     refreshToken: null,
-    access: { 'urn:nexus:mail': { token: 'at', expiresAt: Date.now() + 300_000 } },
+    access: { mail: { token: 'at', expiresAt: Date.now() + 300_000 } },
+    mailbox: 'jan@example.com',
     createdAt: Date.now(),
   });
   const requests: { url: string; body: unknown; authorization: string | null }[] = [];
@@ -56,6 +57,7 @@ async function setup(email: Record<string, unknown> | null, status = 200) {
   const context = {
     sessions,
     oidc: {} as OidcClient,
+    mailTokens: (() => Promise.reject(new NoMailboxError())) as MailTokenExchange,
     jmapUrl: 'http://127.0.0.1:12080',
     publicOrigin: PUBLIC,
     sessionId,
@@ -167,11 +169,27 @@ describe('message rendering', () => {
     expect(
       (await renderEmail('a1', 'e1', false, 'light', { ...missing.context, sessionId: 'gone' })).status,
     ).toBe(401);
+    const withoutMailbox = await setup(htmlEmail);
+    const noMailboxSession = await withoutMailbox.sessions.create({
+      subject: 'u2',
+      email: 'ola@example.com',
+      name: 'Ola',
+      idToken: 'id',
+      refreshToken: null,
+      access: { home: { token: 'home', expiresAt: Date.now() + 300_000 } },
+      createdAt: Date.now(),
+    });
+    const refused = await renderEmail('a1', 'e1', false, 'light', {
+      ...withoutMailbox.context,
+      sessionId: noMailboxSession,
+    });
+    expect(refused.status).toBe(401);
+    expect(withoutMailbox.requests).toEqual([]);
     const failing = await setup(null, 500);
     expect((await renderEmail('a1', 'e1', false, 'light', failing.context)).status).toBe(502);
     const broken = {
       ...missing.context,
-      sessions: { accessToken: () => Promise.reject(new Error('valkey')) } as unknown as SessionStore,
+      sessions: { mailToken: () => Promise.reject(new Error('valkey')) } as unknown as SessionStore,
     };
     await expect(renderEmail('a1', 'e1', false, 'light', broken)).rejects.toThrow('valkey');
   });
@@ -184,10 +202,11 @@ describe('message rendering', () => {
         sessions,
         key,
         publicUrl: PUBLIC,
-        resources: ['urn:nexus:mail', 'urn:nexus:accounts'] as const,
       },
+      mailTokens: context.mailTokens,
       jmapUrl: context.jmapUrl,
       publicOrigin: PUBLIC,
+      accountCenterUrl: `${PUBLIC}/skrzynki`,
       assistantUrl: null,
       fetch: context.fetch,
     });
@@ -214,10 +233,11 @@ describe('message rendering', () => {
         sessions,
         key,
         publicUrl: PUBLIC,
-        resources: ['urn:nexus:mail', 'urn:nexus:accounts'] as const,
       },
+      mailTokens: context.mailTokens,
       jmapUrl: context.jmapUrl,
       publicOrigin: PUBLIC,
+      accountCenterUrl: `${PUBLIC}/skrzynki`,
       assistantUrl: null,
     });
     expect(typeof render).toBe('function');

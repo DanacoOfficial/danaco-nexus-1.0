@@ -13,10 +13,11 @@ export const signOut = routes.signOut;
 export const me = routes.me;
 
 export function jmap(request: Request): Promise<Response> {
-  const { auth, jmapUrl, publicOrigin, fetch } = runtime();
+  const { auth, mailTokens, jmapUrl, publicOrigin, fetch } = runtime();
   return proxyJmap(request, {
     sessions: auth.sessions,
     oidc: auth.oidc,
+    mailTokens,
     jmapUrl,
     publicOrigin,
     sessionId: readCookie(request.headers.get('cookie'), SESSION_COOKIE),
@@ -39,7 +40,7 @@ export function assistant(request: Request, task: string): Promise<Response> {
 
 /** `/api/render?account=…&email=…&remote=1&theme=dark` — the reader frame document. */
 export function render(request: Request): Promise<Response> {
-  const { auth, jmapUrl, publicOrigin, fetch } = runtime();
+  const { auth, mailTokens, jmapUrl, publicOrigin, fetch } = runtime();
   const query = new URL(request.url).searchParams;
   return renderEmail(
     query.get('account') ?? '',
@@ -49,6 +50,7 @@ export function render(request: Request): Promise<Response> {
     {
       sessions: auth.sessions,
       oidc: auth.oidc,
+      mailTokens,
       jmapUrl,
       publicOrigin,
       sessionId: readCookie(request.headers.get('cookie'), SESSION_COOKIE),

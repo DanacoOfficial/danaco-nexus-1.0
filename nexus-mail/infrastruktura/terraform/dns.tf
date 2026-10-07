@@ -4,7 +4,7 @@
 locals {
   ipv4  = hcloud_primary_ip.v4.ip_address
   ipv6  = "${trimsuffix(hcloud_primary_ip.v6.ip_network, "/64")}1"
-  hosts = ["mail", "accounts", "konto", "admin", "mta-sts"]
+  hosts = ["mail", "konto", "admin", "mta-sts"]
 }
 
 resource "cloudflare_dns_record" "a" {

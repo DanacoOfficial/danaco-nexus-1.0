@@ -2,23 +2,23 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { PortalDenied, PortalNotFound, PortalService } from './portal.service.js';
 import { AuditStore, RoleStore } from './stores.js';
 import { memoryDatabase } from './test-support/database.js';
-import { type AccountsClient, type ControlPlaneClient, UpstreamError, type UserProfile } from './upstream.js';
+import { type ControlPlaneClient, type HomeClient, UpstreamError, type UserProfile } from './upstream.js';
 
 const ORG_A = 'org-a';
 const ORG_B = 'org-b';
 
-const user = (id: string, organizationId: string | null, roles: string[] = []): UserProfile => ({
+const user = (id: string, status: UserProfile['status'] = 'active'): UserProfile => ({
   id,
   email: `${id}@example.com`,
   displayName: id,
-  roles,
-  organizationId,
-  status: 'active',
+  status,
 });
 
 let roles: RoleStore;
 let audit: AuditStore;
 let controlPlane: {
+  organizations: ReturnType<typeof vi.fn>;
+  members: ReturnType<typeof vi.fn>;
   domains: ReturnType<typeof vi.fn>;
   createDomain: ReturnType<typeof vi.fn>;
   upsertOrganization: ReturnType<typeof vi.fn>;
@@ -53,15 +53,7 @@ const shared = {
   legalHold: false,
   members: [{ mailboxId: 'm1', address: 'alice@a.example', rights: 'read' }],
 };
-let accounts: {
-  user: ReturnType<typeof vi.fn>;
-  users: ReturnType<typeof vi.fn>;
-  disable: ReturnType<typeof vi.fn>;
-  organizations: ReturnType<typeof vi.fn>;
-  updatePolicy: ReturnType<typeof vi.fn>;
-  everyUser: ReturnType<typeof vi.fn>;
-  live: ReturnType<typeof vi.fn>;
-};
+let home: { user: ReturnType<typeof vi.fn>; live: ReturnType<typeof vi.fn> };
 let portal: PortalService;
 
 beforeEach(async () => {
@@ -69,6 +61,20 @@ beforeEach(async () => {
   roles = new RoleStore(db);
   audit = new AuditStore(db);
   controlPlane = {
+    organizations: vi.fn().mockResolvedValue([
+      { id: ORG_A, name: 'Org A' },
+      { id: ORG_B, name: 'Org B' },
+    ]),
+    members: vi.fn((organizationId: string) =>
+      Promise.resolve(
+        organizationId === ORG_A
+          ? [
+              { subject: 'alice', mailboxes: [{ id: 'm-alice', address: 'alice@a.example' }] },
+              { subject: 'carol', mailboxes: [{ id: 'm-carol', address: 'biuro.carol@a.example' }] },
+            ]
+          : [{ subject: 'bob', mailboxes: [{ id: 'm-bob', address: 'bob@b.example' }] }],
+      ),
+    ),
     domains: vi.fn().mockResolvedValue([
       { name: 'a.example', kind: 'custom', organizationId: ORG_A, verified: true },
       { name: 'b.example', kind: 'custom', organizationId: ORG_B, verified: true },
@@ -106,9 +112,17 @@ beforeEach(async () => {
     grantSharedMailbox: vi.fn().mockResolvedValue(shared),
     revokeSharedMailbox: vi.fn().mockResolvedValue(undefined),
     deleteSharedMailbox: vi.fn().mockResolvedValue(undefined),
-    mailboxesOf: vi.fn((owner: string) => Promise.resolve([mailbox('m1', owner)])),
+    mailboxesOf: vi.fn((owner: string) =>
+      Promise.resolve([mailbox('m1', owner), { ...mailbox('m2', owner), domain: 'b.example' }]),
+    ),
     mailbox: vi.fn((id: string) =>
-      Promise.resolve(id === 'system' ? mailbox(id, null) : mailbox(id, id === 'm-bob' ? 'bob' : 'alice')),
+      Promise.resolve(
+        id === 'system'
+          ? mailbox(id, null)
+          : id === 'm-bob'
+            ? { ...mailbox(id, 'bob'), domain: 'b.example' }
+            : mailbox(id, 'alice'),
+      ),
     ),
     setQuota: vi.fn((id: string, quotaBytes: number) =>
       Promise.resolve({ ...mailbox(id, 'alice'), quotaBytes }),
@@ -132,32 +146,20 @@ beforeEach(async () => {
       ]),
   };
   const directory: Record<string, UserProfile> = {
-    root: user('root', null, ['admin']),
-    plain: user('plain', null),
-    alice: user('alice', ORG_A),
-    bob: user('bob', ORG_B),
+    alice: user('alice'),
+    bob: user('bob'),
+    carol: user('carol', 'disabled'),
   };
-  accounts = {
+  home = {
     user: vi.fn((id: string) => Promise.resolve(directory[id])),
-    users: vi.fn().mockResolvedValue(Object.values(directory)),
-    everyUser: vi
-      .fn()
-      .mockResolvedValue([...Object.values(directory), { ...user('carol', ORG_A), status: 'disabled' }]),
     live: vi.fn().mockResolvedValue('up'),
-    disable: vi.fn().mockResolvedValue(undefined),
-    organizations: vi.fn().mockResolvedValue([
-      { id: ORG_A, name: 'Org A', mfaRequired: false, passwordMinLength: 12 },
-      { id: ORG_B, name: 'Org B', mfaRequired: true, passwordMinLength: 14 },
-    ]),
-    updatePolicy: vi.fn((id: string, policy: object) =>
-      Promise.resolve({ id, name: 'Org A', mfaRequired: false, passwordMinLength: 12, ...policy }),
-    ),
   };
   portal = new PortalService(
     roles,
     audit,
     controlPlane as unknown as ControlPlaneClient,
-    accounts as unknown as AccountsClient,
+    home as unknown as HomeClient,
+    ['root'],
   );
   await roles.grant({ subject: 'owner-a', organizationId: ORG_A, role: 'owner' }, null);
   await roles.grant({ subject: 'admin-a', organizationId: ORG_A, role: 'admin' }, null);
@@ -181,21 +183,20 @@ function mailbox(id: string, ownerSubject: string | null) {
 }
 
 describe('PortalService overview', () => {
-  it('summarizes domains, users, policies, refusals and services of the organization', async () => {
+  it('summarizes domains, users, retention, refusals and services of the organization', async () => {
     controlPlane.domains.mockResolvedValueOnce([
       { name: 'a.example', kind: 'custom', organizationId: ORG_A, verified: true },
       { name: 'a2.example', kind: 'custom', organizationId: ORG_A, verified: false },
       { name: 'b.example', kind: 'custom', organizationId: ORG_B, verified: true },
     ]);
-    await expect(portal.setPolicy('helpdesk-a', ORG_A, { mfaRequired: true })).rejects.toThrow('denied');
-    await expect(portal.setPolicy('helpdesk-a', ORG_B, {})).rejects.toThrow('denied');
+    await expect(portal.setRetention('helpdesk-a', ORG_A, 30)).rejects.toThrow('denied');
+    await expect(portal.setRetention('helpdesk-a', ORG_B, 30)).rejects.toThrow('denied');
     expect(await portal.overview('auditor-a', ORG_A)).toEqual({
       domains: { total: 2, verified: 1 },
       users: { total: 2, disabled: 1 },
-      policy: { mfaRequired: false, passwordMinLength: 12 },
       retention: { retentionDays: 90 },
       deniedLast24h: 1,
-      services: { controlPlane: 'up', accounts: 'up' },
+      services: { controlPlane: 'up', home: 'up' },
     });
   });
 
@@ -203,19 +204,18 @@ describe('PortalService overview', () => {
     controlPlane.domains.mockRejectedValueOnce(new UpstreamError('control-plane', 502));
     controlPlane.retention.mockRejectedValueOnce(new UpstreamError('control-plane', 404));
     controlPlane.live.mockResolvedValueOnce('down');
-    accounts.everyUser.mockRejectedValueOnce(new UpstreamError('accounts', 502));
-    accounts.organizations.mockResolvedValueOnce([]);
+    home.user.mockRejectedValueOnce(new UpstreamError('home', 502));
+    home.live.mockResolvedValueOnce('down');
     expect(await portal.overview('helpdesk-a', ORG_A)).toEqual({
       domains: null,
       users: null,
-      policy: null,
       retention: { retentionDays: null },
       deniedLast24h: 0,
-      services: { controlPlane: 'down', accounts: 'up' },
+      services: { controlPlane: 'down', home: 'down' },
     });
     controlPlane.retention.mockRejectedValueOnce(new Error('connection refused'));
-    accounts.organizations.mockRejectedValueOnce(new UpstreamError('accounts', 502));
-    expect(await portal.overview('admin-a', ORG_A)).toMatchObject({ retention: null, policy: null });
+    controlPlane.members.mockRejectedValueOnce(new UpstreamError('control-plane', 502));
+    expect(await portal.overview('admin-a', ORG_A)).toMatchObject({ retention: null, users: null });
   });
 
   it('refuses a stranger to the organization', async () => {
@@ -224,29 +224,12 @@ describe('PortalService overview', () => {
   });
 });
 
-describe('PortalService policy', () => {
-  it('reads and changes the sign-in policy of the organization', async () => {
-    expect(await portal.policy('auditor-a', ORG_A)).toEqual({ mfaRequired: false, passwordMinLength: 12 });
-    expect(await portal.setPolicy('owner-a', ORG_A, { mfaRequired: true })).toEqual({
-      mfaRequired: true,
-      passwordMinLength: 12,
-    });
-    expect(accounts.updatePolicy).toHaveBeenCalledWith(ORG_A, { mfaRequired: true });
-  });
-
-  it('refuses helpdesk changes and reports an unknown organization', async () => {
-    await expect(portal.setPolicy('helpdesk-a', ORG_A, { mfaRequired: false })).rejects.toThrow('denied');
-    accounts.organizations.mockResolvedValueOnce([]);
-    await expect(portal.policy('admin-a', ORG_A)).rejects.toThrow('not found');
-  });
-});
-
 describe('PortalService retention', () => {
   it('reads and changes the mail retention of the organization', async () => {
     expect(await portal.retention('auditor-a', ORG_A)).toEqual({ retentionDays: 90 });
     expect(controlPlane.retention).toHaveBeenCalledWith(ORG_A);
     expect(await portal.setRetention('owner-a', ORG_A, 30)).toEqual({ retentionDays: 30 });
-    expect(controlPlane.upsertOrganization).toHaveBeenCalledWith(ORG_A, 'Org A');
+    expect(controlPlane.upsertOrganization).not.toHaveBeenCalled();
     expect(controlPlane.setRetention).toHaveBeenCalledWith(ORG_A, 30);
     expect(await portal.setRetention('admin-a', ORG_A, null)).toEqual({ retentionDays: null });
   });
@@ -261,7 +244,7 @@ describe('PortalService retention', () => {
   it('refuses helpdesk changes, other organizations and unknown organizations', async () => {
     await expect(portal.setRetention('helpdesk-a', ORG_A, 30)).rejects.toThrow('denied');
     await expect(portal.retention('admin-b', ORG_A)).rejects.toThrow('denied');
-    accounts.organizations.mockResolvedValueOnce([]);
+    controlPlane.organizations.mockResolvedValueOnce([]);
     await expect(portal.setRetention('admin-a', ORG_A, 30)).rejects.toThrow('not found');
     expect(controlPlane.setRetention).not.toHaveBeenCalled();
   });
@@ -297,7 +280,6 @@ describe('PortalService shared mailboxes', () => {
     expect(
       await portal.createSharedMailbox('admin-a', ORG_A, { localPart: 'biuro', domain: 'a.example' }),
     ).toEqual(shared);
-    expect(controlPlane.upsertOrganization).toHaveBeenCalledWith(ORG_A, 'Org A');
     expect(controlPlane.createSharedMailbox).toHaveBeenCalledWith(ORG_A, {
       localPart: 'biuro',
       domain: 'a.example',
@@ -339,7 +321,7 @@ describe('PortalService shared mailboxes', () => {
     expect(await portal.sharedMailboxes('admin-a', ORG_A)).toEqual([]);
     controlPlane.sharedMailboxes.mockRejectedValueOnce(new UpstreamError('control-plane', 502));
     await expect(portal.sharedMailboxes('admin-a', ORG_A)).rejects.toThrow('502');
-    accounts.organizations.mockResolvedValueOnce([]);
+    controlPlane.organizations.mockResolvedValueOnce([]);
     await expect(
       portal.createSharedMailbox('admin-a', ORG_A, { localPart: 'biuro', domain: 'a.example' }),
     ).rejects.toBeInstanceOf(PortalNotFound);
@@ -370,7 +352,8 @@ describe('PortalService groups', () => {
 
 describe('PortalService mailboxes', () => {
   it('lists, sets quotas and suspends mailboxes of the organization’s users', async () => {
-    expect((await portal.mailboxes('helpdesk-a', 'alice')).map((entry) => entry.id)).toEqual(['m1']);
+    // Only mailboxes in the organization's domains: m2 of the same account is in b.example.
+    expect((await portal.mailboxes('helpdesk-a', ORG_A, 'alice')).map((entry) => entry.id)).toEqual(['m1']);
     expect(await portal.setQuota('admin-a', 'm-alice', 5)).toMatchObject({ quotaBytes: 5 });
     expect(await portal.setSuspended('helpdesk-a', 'm-alice', true)).toMatchObject({ suspended: true });
     expect(controlPlane.setQuota).toHaveBeenCalledWith('m-alice', 5);
@@ -383,7 +366,7 @@ describe('PortalService mailboxes', () => {
   });
 
   it('refuses mailboxes of another organization and unowned mailboxes', async () => {
-    await expect(portal.mailboxes('admin-a', 'bob')).rejects.toThrow('denied');
+    await expect(portal.mailboxes('admin-a', ORG_B, 'bob')).rejects.toThrow('denied');
     await expect(portal.setQuota('admin-a', 'm-bob', 5)).rejects.toThrow('denied');
     await expect(portal.setSuspended('admin-a', 'system', true)).rejects.toThrow('not found');
     await expect(portal.setQuota('auditor-a', 'm-alice', 5)).rejects.toThrow('denied');
@@ -441,7 +424,7 @@ describe('PortalService.trace', () => {
 });
 
 describe('PortalService.me', () => {
-  it('returns existing roles, bootstraps a platform administrator and nothing for others', async () => {
+  it('returns existing roles, bootstraps a configured platform owner and nothing for others', async () => {
     expect(await portal.me('admin-a')).toEqual([
       { subject: 'admin-a', organizationId: ORG_A, role: 'admin' },
     ]);
@@ -454,9 +437,16 @@ describe('PortalService — operations within the role', () => {
   it('lets an organization administrator manage its domains and users', async () => {
     expect((await portal.domains('admin-a', ORG_A)).map((domain) => domain.name)).toEqual(['a.example']);
     expect(await portal.addDomain('admin-a', ORG_A, 'new.example')).toMatchObject({ organizationId: ORG_A });
-    expect((await portal.users('admin-a', ORG_A, '')).map((entry) => entry.id)).toEqual(['alice']);
-    await portal.disableUser('helpdesk-a', 'alice');
-    expect(accounts.disable).toHaveBeenCalledWith('alice');
+    expect(await portal.users('admin-a', ORG_A, '')).toEqual([
+      { ...user('alice'), mailboxes: [{ id: 'm-alice', address: 'alice@a.example' }] },
+      { ...user('carol', 'disabled'), mailboxes: [{ id: 'm-carol', address: 'biuro.carol@a.example' }] },
+    ]);
+    expect((await portal.users('helpdesk-a', ORG_A, ' BIURO ')).map((entry) => entry.id)).toEqual(['carol']);
+    expect((await portal.users('helpdesk-a', ORG_A, 'alice@EXAMPLE')).map((entry) => entry.id)).toEqual([
+      'alice',
+    ]);
+    expect(await portal.users('helpdesk-a', ORG_A, 'nikt')).toEqual([]);
+    expect(controlPlane.members).toHaveBeenCalledWith(ORG_A);
     expect((await portal.admins('auditor-a', ORG_A)).map((entry) => entry.subject)).toContain('owner-a');
     expect((await portal.auditLog('auditor-a', ORG_A, 50)).length).toBeGreaterThan(0);
   });
@@ -496,9 +486,9 @@ describe('PortalService — no privilege escalation', () => {
   it('keeps administrators inside their organization, even through their own organization path', async () => {
     await denied(portal.domains('admin-a', ORG_B), 'no-role');
     await denied(portal.grant('owner-a', ORG_B, 'x', 'auditor'), 'no-role');
-    // bob belongs to org-b: asking as an org-a administrator is decided for org-b.
-    await denied(portal.disableUser('admin-a', 'bob'), 'no-role');
-    expect(accounts.disable).not.toHaveBeenCalled();
+    // m-bob is in a domain of org-b: asking as an org-a administrator is decided for org-b.
+    await denied(portal.setSuspended('admin-a', 'm-bob', true), 'no-role');
+    expect(controlPlane.setSuspended).not.toHaveBeenCalled();
     const log = await audit.list(ORG_B, 10);
     expect(log.map((entry) => `${entry.actor}:${entry.operation}:${entry.reason ?? ''}`)).toContain(
       'admin-a:users.lock:no-role',
@@ -511,9 +501,9 @@ describe('PortalService — no privilege escalation', () => {
     await denied(portal.addDomain('op', ORG_B, 'z.example'), 'operation');
   });
 
-  it('replicates the organization before its first domain and refuses unknown organizations', async () => {
+  it('adds domains only to organizations the control plane knows', async () => {
     await portal.addDomain('admin-a', ORG_A, 'new.example');
-    expect(controlPlane.upsertOrganization).toHaveBeenCalledWith(ORG_A, 'Org A');
+    expect(controlPlane.upsertOrganization).not.toHaveBeenCalled();
     await roles.grant({ subject: 'admin-c', organizationId: 'org-c', role: 'admin' }, null);
     await expect(portal.addDomain('admin-c', 'org-c', 'c.example')).rejects.toBeInstanceOf(PortalNotFound);
     expect(controlPlane.createDomain).toHaveBeenCalledTimes(1);
@@ -521,5 +511,29 @@ describe('PortalService — no privilege escalation', () => {
 
   it('reports removing a role nobody holds as not found', async () => {
     await expect(portal.revoke('owner-a', ORG_A, 'ghost')).rejects.toBeInstanceOf(PortalNotFound);
+  });
+});
+
+describe('PortalService organizations', () => {
+  it('lists every organization for platform roles and the own ones for organization roles', async () => {
+    await roles.grant({ subject: 'op', organizationId: null, role: 'auditor' }, null);
+    expect(await portal.organizations('op')).toEqual([
+      { id: ORG_A, name: 'Org A' },
+      { id: ORG_B, name: 'Org B' },
+    ]);
+    expect(await portal.organizations('admin-b')).toEqual([{ id: ORG_B, name: 'Org B' }]);
+    expect(await portal.organizations('nobody')).toEqual([]);
+    expect(controlPlane.organizations).toHaveBeenCalledTimes(2);
+  });
+
+  it('lets only platform owners create organizations', async () => {
+    await roles.grant({ subject: 'root', organizationId: null, role: 'owner' }, null);
+    await roles.grant({ subject: 'op', organizationId: null, role: 'admin' }, null);
+    const created = await portal.createOrganization('root', 'Nowa firma');
+    expect(created).toEqual({ id: expect.stringMatching(/^[0-9a-f-]{36}$/), name: 'Nowa firma' });
+    expect(controlPlane.upsertOrganization).toHaveBeenCalledWith(created.id, 'Nowa firma');
+    await expect(portal.createOrganization('op', 'X')).rejects.toEqual(new PortalDenied('operation'));
+    await expect(portal.createOrganization('owner-a', 'X')).rejects.toEqual(new PortalDenied('no-role'));
+    expect(controlPlane.upsertOrganization).toHaveBeenCalledTimes(1);
   });
 });

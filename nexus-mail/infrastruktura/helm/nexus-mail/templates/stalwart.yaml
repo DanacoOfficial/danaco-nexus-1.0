@@ -26,7 +26,7 @@ spec:
             - { name: MAIL_HOSTNAME, value: "mail.{{ $v.domain }}" }
             - { name: MAIL_DOMAINS, value: {{ $v.mailDomains | quote }} }
             - { name: OIDC_DOMAINS, value: {{ $v.oidcDomains | quote }} }
-            - { name: ACCOUNTS_ISSUER, value: "{{ $v.accountsUrl }}/oidc" }
+            - { name: MAIL_TOKEN_ISSUER, value: "http://control-plane:13002/mail-tokens" }
             - { name: CONTROL_PLANE_URL, value: "http://control-plane:13002" }
             - { name: NEXUS_ADMIN_PASSWORD_FILE, value: /run/secrets/stalwart_admin_password }
             - { name: NEXUS_SYSTEM_PASSWORD_FILE, value: /run/secrets/stalwart_system_password }

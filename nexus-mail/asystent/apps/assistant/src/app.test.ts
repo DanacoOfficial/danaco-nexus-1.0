@@ -15,10 +15,10 @@ import { tokenVerifier } from './auth.js';
 import { createApp } from './bootstrap.js';
 import { loadConfig } from './config.js';
 
-const ISSUER = 'https://accounts.example.com';
-const config = loadConfig({ ACCOUNTS_ISSUER: ISSUER, MAX_INPUT_CHARS: '1000', RATE_LIMIT_BURST: '2' });
+const ISSUER = 'https://home.example.com';
+const config = loadConfig({ HOME_ISSUER: ISSUER, MAX_INPUT_CHARS: '1000', RATE_LIMIT_BURST: '2' });
 
-let sign: (claims: { sub?: string; aud?: string; scope?: string }) => Promise<string>;
+let sign: (claims: { sub?: string; aud?: string; scope?: string; client?: string }) => Promise<string>;
 let verify: ReturnType<typeof tokenVerifier>;
 let signingKey: Awaited<ReturnType<typeof generateKeyPair>>['privateKey'];
 
@@ -29,12 +29,13 @@ beforeAll(async () => {
   verify = tokenVerifier(config, createLocalJWKSet({ keys: [jwk] }));
   sign = (claims) => {
     const jwt = new SignJWT({
-      scope: claims.scope ?? 'assistant',
+      scope: claims.scope ?? 'openid nexus.mail',
+      client_id: claims.client ?? 'nexus-mail-web',
       ...(claims.sub ? { sub: claims.sub } : {}),
     })
       .setProtectedHeader({ alg: 'ES256', kid: 'k1', typ: 'at+jwt' })
       .setIssuer(ISSUER)
-      .setAudience(claims.aud ?? 'nexus-mail-assistant')
+      .setAudience(claims.aud ?? 'nexus-mail')
       .setIssuedAt()
       .setExpirationTime('5m');
     return jwt.sign(privateKey);
@@ -131,7 +132,7 @@ describe('POST /v1/assistant/:task', () => {
     expect(missing.headers['content-type']).toContain('application/problem+json');
     const foreign = await request(server)
       .post('/v1/assistant/summarize')
-      .set('authorization', `Bearer ${await sign({ sub: 'u1', aud: 'nexus-mail-control' })}`)
+      .set('authorization', `Bearer ${await sign({ sub: 'u1', aud: 'nexus-api' })}`)
       .send({ messages: [MAIL] });
     expect(foreign.status).toBe(401);
     const anonymous = await request(server)
@@ -139,11 +140,16 @@ describe('POST /v1/assistant/:task', () => {
       .set('authorization', `Bearer ${await sign({})}`)
       .send({ messages: [MAIL] });
     expect(anonymous.status).toBe(401);
-    const mailOnly = await request(server)
+    const otherScope = await request(server)
       .post('/v1/assistant/summarize')
-      .set('authorization', `Bearer ${await sign({ sub: 'u1', scope: 'mail' })}`)
+      .set('authorization', `Bearer ${await sign({ sub: 'u1', scope: 'openid nexus.sync' })}`)
       .send({ messages: [MAIL] });
-    expect(mailOnly.status).toBe(401);
+    expect(otherScope.status).toBe(401);
+    const otherClient = await request(server)
+      .post('/v1/assistant/summarize')
+      .set('authorization', `Bearer ${await sign({ sub: 'u1', client: 'nexus-one-desktop' })}`)
+      .send({ messages: [MAIL] });
+    expect(otherClient.status).toBe(401);
     const unscoped = await request(server)
       .post('/v1/assistant/summarize')
       .set(
@@ -151,7 +157,7 @@ describe('POST /v1/assistant/:task', () => {
         `Bearer ${await new SignJWT({ sub: 'u1' })
           .setProtectedHeader({ alg: 'ES256', kid: 'k1', typ: 'at+jwt' })
           .setIssuer(ISSUER)
-          .setAudience('nexus-mail-assistant')
+          .setAudience('nexus-mail')
           .setExpirationTime('5m')
           .sign(signingKey)}`,
       )

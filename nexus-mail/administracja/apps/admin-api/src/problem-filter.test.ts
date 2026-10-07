@@ -54,7 +54,7 @@ describe('ProblemFilter', () => {
     expect(JSON.stringify(log.mock.calls)).not.toContain('secret');
     filter.catch('text', host().value);
     expect(log).toHaveBeenLastCalledWith(expect.objectContaining({ error: 'string' }));
-    filter.catch(new UpstreamError('accounts', 409), host().value);
+    filter.catch(new UpstreamError('home', 409), host().value);
     expect(log).toHaveBeenLastCalledWith(expect.objectContaining({ status: 409, upstreamStatus: 409 }));
     log.mockClear();
     filter.catch(new PortalDenied('operation'), host().value);
