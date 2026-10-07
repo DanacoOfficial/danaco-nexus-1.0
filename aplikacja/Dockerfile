@@ -26,6 +26,7 @@ COPY --from=build --chown=node:node /app/apps/${APP}/.next/static ./apps/${APP}/
 COPY --from=build --chown=node:node /app/apps/${APP}/public ./apps/${APP}/public
 USER node
 EXPOSE 3000
+# Settings and the admin portal live under base paths of the webmail host (apps/*/src/base-path.ts).
 HEALTHCHECK --interval=15s --timeout=5s --start-period=30s --retries=5 \
-  CMD ["node", "-e", "fetch('http://127.0.0.1:'+process.env.PORT+'/signed-out').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"]
+  CMD ["node", "-e", "const base={'account-center':'/ustawienia',admin:'/admin'}[process.env.APP]||'';fetch('http://127.0.0.1:'+process.env.PORT+base+'/signed-out').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"]
 CMD ["sh", "-c", "exec node apps/${APP}/server.js"]

@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # Sign-in E2E of Nexus Mail with a Nexus Home account, without the mail server: Nexus Home (backend on
 # SQLite and its pages behind Caddy), the control plane and admin-api on in-memory databases
-# (uslugi.mjs), a JMAP double and the three Next.js applications under *.localhost names (separate
-# session cookies). Data, keys and logs live in a temporary directory under $TMPDIR, removed at the end;
+# (uslugi.mjs), a JMAP double and the three Next.js applications on one host as in production
+# (poczta.localhost behind Caddy: webmail at the root, settings under /ustawienia, admin portal under
+# /admin, each with its own session cookies). Data, keys and logs live in a temporary directory under $TMPDIR, removed at the end;
 # the sessions in the Valkey databases E2E_VALKEY_DB..+2 of the project Valkey are flushed.
 #
 #   NEXUS_HOME_KOD=<nexus-home checkout with .venv> tests/e2e/logowanie-home/uruchom.sh [playwright args]
@@ -19,6 +20,7 @@ export E2E_PORT_HOME=${E2E_PORT_HOME:-19300} E2E_PORT_HOME_API=${E2E_PORT_HOME_A
 export E2E_PORT_CONTROL_PLANE=${E2E_PORT_CONTROL_PLANE:-19302} E2E_PORT_ADMIN_API=${E2E_PORT_ADMIN_API:-19304}
 export E2E_PORT_JMAP=${E2E_PORT_JMAP:-19305} E2E_PORT_WEB=${E2E_PORT_WEB:-19310}
 export E2E_PORT_CENTER=${E2E_PORT_CENTER:-19311} E2E_PORT_ADMIN=${E2E_PORT_ADMIN:-19312}
+export E2E_PORT_POCZTA=${E2E_PORT_POCZTA:-19313}
 
 DANE=$(mktemp -d "${TMPDIR:-/tmp}/nexus-mail-logowanie.XXXXXX")
 PIDS=()
@@ -45,7 +47,7 @@ cleanup() {
 trap cleanup EXIT
 
 for port in "$E2E_PORT_HOME" "$E2E_PORT_HOME_API" "$E2E_PORT_CONTROL_PLANE" "$E2E_PORT_ADMIN_API" \
-  "$E2E_PORT_JMAP" "$E2E_PORT_WEB" "$E2E_PORT_CENTER" "$E2E_PORT_ADMIN"; do
+  "$E2E_PORT_JMAP" "$E2E_PORT_WEB" "$E2E_PORT_CENTER" "$E2E_PORT_ADMIN" "$E2E_PORT_POCZTA"; do
   ss -ltn "sport = :$port" | grep -q LISTEN && fail "port $port jest zajęty (zmienne E2E_PORT_*)"
 done
 
@@ -68,9 +70,9 @@ wait_http() {
 secret() { openssl rand -base64 32 | tr -d '\n'; }
 
 HOME_URL=http://127.0.0.1:$E2E_PORT_HOME
-WEB_URL=http://poczta.localhost:$E2E_PORT_WEB
-CENTER_URL=http://skrzynki.localhost:$E2E_PORT_CENTER
-ADMIN_URL=http://admin.localhost:$E2E_PORT_ADMIN
+WEB_URL=http://poczta.localhost:$E2E_PORT_POCZTA
+CENTER_URL=$WEB_URL/ustawienia
+ADMIN_URL=$WEB_URL/admin
 APP_KEY="nxa_$(openssl rand -hex 24)"
 APP_KEY_HASH=$(printf %s "$APP_KEY" | sha256sum | cut -d' ' -f1)
 openssl genpkey -algorithm EC -pkeyopt ec_paramgen_curve:P-256 -out "$DANE/mail-token.key" 2>/dev/null
@@ -100,6 +102,19 @@ cat >"$DANE/Caddyfile" <<CADDY
 		root * $HOME_KOD/strona
 		try_files {path} {path}.html {path}/index.html
 		file_server
+	}
+}
+
+:$E2E_PORT_POCZTA {
+	bind 127.0.0.1
+	handle /ustawienia* {
+		reverse_proxy 127.0.0.1:$E2E_PORT_CENTER
+	}
+	handle /admin* {
+		reverse_proxy 127.0.0.1:$E2E_PORT_ADMIN
+	}
+	handle {
+		reverse_proxy 127.0.0.1:$E2E_PORT_WEB
 	}
 }
 CADDY
@@ -142,8 +157,9 @@ start admin env NODE_ENV=production PUBLIC_URL="$ADMIN_URL" HOME_ISSUER="$HOME_U
   ADMIN_API_URL="http://127.0.0.1:$E2E_PORT_ADMIN_API" VALKEY_URL="$VALKEY/$((VALKEY_DB + 2))" SESSION_KEY="$(secret)" \
   bash -c "cd '$APP/apps/admin' && exec npx next start -H 127.0.0.1 -p $E2E_PORT_ADMIN"
 wait_http "http://127.0.0.1:$E2E_PORT_WEB/signed-out" web
-wait_http "http://127.0.0.1:$E2E_PORT_CENTER/signed-out" center
-wait_http "http://127.0.0.1:$E2E_PORT_ADMIN/signed-out" admin
+wait_http "http://127.0.0.1:$E2E_PORT_CENTER/ustawienia/signed-out" center
+wait_http "http://127.0.0.1:$E2E_PORT_ADMIN/admin/signed-out" admin
+wait_http "$WEB_URL/ustawienia/signed-out" caddy
 
 log 'testy'
 export E2E_HOME_URL=$HOME_URL E2E_WEB_URL=$WEB_URL E2E_CENTER_URL=$CENTER_URL E2E_ADMIN_URL=$ADMIN_URL
