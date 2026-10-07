@@ -4,8 +4,15 @@
 |---|---|
 | **Produkt** | Danaco Nexus — aplikacja |
 | **Rodzaj** | Decyzja i odsyłacz do planu |
-| **Status** | W realizacji |
+| **Status** | Wycofany 2026-10-07 |
 | **Data** | 2026-09-28 |
+
+**Decyzja właściciela (07.10.2026):** wersja witryny z repozytorium `danaco-nexus-witryna` (stan z 28.09.2026)
+nie została przez właściciela zaakceptowana i jest usunięta razem z kodem i wydaniami. Stroną produktu
+jest strona z aplikacji (`frontend/src/landing/`, `frontend/src/portal/`) w wersji zaakceptowanej 01.10.2026
+(znacznik `witryna-zaakceptowana-2026-10-01`); pod `https://nexus.danaco-nexus.pl` podaje ją aplikacja.
+Konto, plany, płatności i dokumenty prawne należą do Nexus Home (`https://danaco-nexus.pl`). Opis niżej
+jest zapisem pierwotnej decyzji.
 
 **Decyzja właściciela (28.09.2026):** aplikacja Nexus i witryna `danaco-nexus.pl` to osobne produkty
 i osobne repozytoria git. Witryna przedstawia całą rodzinę produktów Nexus i żyje w repozytorium
