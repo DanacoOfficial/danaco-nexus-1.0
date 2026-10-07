@@ -7,3 +7,6 @@
 /dist/
 /logs/*
 !/logs/.gitkeep
+
+# Robocze drzewa git (worktree)
+.tmp/
