@@ -322,6 +322,8 @@ def test_main_uzycie_i_brak_danych_bez_sekretow_na_wyjsciu(
 ) -> None:
     assert e2e.main([], {}) == 2
     assert e2e.main(["gdzies"], {}) == 2
+    assert e2e.main(["produkcja", "--tylko", "nie-ma-takiego"], {}) == 2
+    assert e2e.main(["produkcja", "przedsionek"], {}) == 2
     konto = tmp_path / "dym-konto.env"
     konto.write_text(f"NEXUS_DYM_LOGIN={EMAIL}\n", encoding="utf-8")
     assert e2e.main(["produkcja"], {"E2E_PLIK_KONTA": str(konto)}) == 2
@@ -334,6 +336,7 @@ def test_main_pelny_przebieg_na_atrapie(
 ) -> None:
     _, etap = atrapa
     monkeypatch.setitem(e2e.ETAPY, "przedsionek", etap)
+    monkeypatch.setattr(e2e.scenariusze, "SCENARIUSZE", ())
     monkeypatch.setattr(e2e, "TEST_PRZEGLADARKI", tmp_path / "przegladarka.py")
     (tmp_path / "przegladarka.py").write_text("print('OK sesja Nexusa')\n", encoding="utf-8")
     srodowisko = {

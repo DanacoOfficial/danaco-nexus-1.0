@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Testy end-to-end platformy Nexus 1.0 na żywym etapie: jedno konto testowe Nexus Home.
 
-    python3 testy-e2e/e2e_platformy.py przedsionek|produkcja
+    python3 testy-e2e/e2e_platformy.py przedsionek|produkcja [--tylko nazwy] [--oczekujace]
 
 Konto testowe: plik testu dymnego Nexus Home etapu (NEXUS_DYM_LOGIN, NEXUS_DYM_HASLO; inny plik:
 E2E_PLIK_KONTA), hasło bramy przedsionka z konta testowego Nexus One (NEXUS_ONE_TEST_BASIC_*; inny plik:
@@ -13,6 +13,10 @@ Testy:
   nexus-one   API tokenów: logowanie w Home, kod PKCE klienta przeglądarki, wymiana na sesję
               Nexus One Account, token Sync i polecenie Sync; na końcu unieważnienie tokenów
   nexus-mail  pominięty do wdrożenia Nexus Mail
+  scenariusze platformy (scenariusze_platformy.py): załóż konto z Nexusa, cennik, konto bez asystenta
+              (402), /wyprobuj, linki prawne, tabela domen. Scenariusz zależny od niewydanych zmian ma stan
+              OCZEKUJE z powodem i nie psuje wyniku; --oczekujace albo E2E_OCZEKUJACE=1 uruchamia go mimo to.
+  --tylko a,b  tylko wymienione scenariusze platformy (np. tabela-domen,cennik), bez testów Nexusa i Nexus One
 
 Testy tylko logują się i czytają; każda sesja, którą założyły, jest na końcu zamykana.
 Kod wyjścia: 0 — wszystko zielone (pominięte nie psują wyniku), 1 — co najmniej jeden błąd, 2 — złe użycie.
@@ -36,6 +40,11 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 KATALOG = Path(__file__).resolve().parent
+if str(KATALOG) not in sys.path:
+    sys.path.insert(0, str(KATALOG))
+
+import scenariusze_platformy as scenariusze  # noqa: E402  (ścieżka modułu ustawiona wyżej)
+
 TEST_PRZEGLADARKI = KATALOG / "nexus_przegladarka.mjs"
 
 
@@ -45,6 +54,8 @@ class Etap:
     nexus: str
     uslugi_nexus_one: str
     haslo_bramy: bool
+    nazwa: str = ""
+    strona_nexus: str = ""
 
 
 ETAPY: dict[str, Etap] = {
@@ -53,12 +64,16 @@ ETAPY: dict[str, Etap] = {
         nexus="https://test-app.danaco-nexus.pl",
         uslugi_nexus_one="https://test.danaco-nexus.pl/nexus-one2",
         haslo_bramy=True,
+        nazwa="przedsionek",
+        strona_nexus="https://test-nexus.danaco-nexus.pl",
     ),
     "produkcja": Etap(
         home="https://danaco-nexus.pl",
         nexus="https://app.danaco-nexus.pl",
         uslugi_nexus_one="https://api.danaco-nexus.pl/nexus-one2",
         haslo_bramy=False,
+        nazwa="produkcja",
+        strona_nexus="https://nexus.danaco-nexus.pl",
     ),
 }
 
@@ -466,25 +481,82 @@ def raport(nazwa_etapu: str, wyniki: list[Wynik]) -> tuple[str, int]:
             wiersze.append(f"    {'ok ' if ok else 'ŹLE'} {opis}")
     bledy = [w.nazwa for w in wyniki if w.stan == "BŁĄD"]
     pominiete = [w.nazwa for w in wyniki if w.stan == "POMINIĘTY"]
-    zielone = len(wyniki) - len(bledy) - len(pominiete)
+    oczekujace = [w.nazwa for w in wyniki if w.stan == "OCZEKUJE"]
+    zielone = len(wyniki) - len(bledy) - len(pominiete) - len(oczekujace)
     stan = "BŁĄD" if bledy else "OK"
-    wiersze.append(f"WYNIK: {stan} — zielone {zielone}, błędy {len(bledy)}, pominięte {len(pominiete)}")
+    wiersze.append(
+        f"WYNIK: {stan} — zielone {zielone}, błędy {len(bledy)}, pominięte {len(pominiete)}"
+        + (f", oczekujące na wydanie {len(oczekujace)}" if oczekujace else "")
+    )
     return "\n".join(wiersze), 1 if bledy else 0
 
 
+def sprawdz_scenariusze(
+    etap: Etap,
+    konto: Konto,
+    srodowisko: Mapping[str, str],
+    *,
+    wybrane: tuple[str, ...] = (),
+    oczekujace: bool = False,
+) -> list[Wynik]:
+    kontekst = scenariusze.Kontekst(
+        nazwa_etapu=etap.nazwa,
+        home=etap.home.rstrip("/"),
+        nexus=etap.nexus.rstrip("/"),
+        strona_nexus=etap.strona_nexus.rstrip("/"),
+        srodowisko=srodowisko,
+        nowy_klient=Klient,
+        naglowki_bramy=konto.naglowek_bramy(),
+        polecenie_node=(srodowisko.get("E2E_NODE", "node"),),
+        konto_bez_asystenta=scenariusze.konto_bez_asystenta(srodowisko, etap.nazwa),
+    )
+    wyniki = scenariusze.uruchom(kontekst, wybrane=wybrane, oczekujace=oczekujace)
+    return [Wynik(w.nazwa, w.stan, w.kroki, w.powod) for w in wyniki]
+
+
+def parametry(argumenty: list[str]) -> tuple[str, tuple[str, ...], bool] | None:
+    """Etap, wybrane scenariusze platformy i flaga --oczekujace; None przy złym użyciu."""
+    etap, wybrane, oczekujace = "", (), False
+    reszta = list(argumenty)
+    while reszta:
+        glowa = reszta.pop(0)
+        if glowa == "--oczekujace":
+            oczekujace = True
+        elif glowa == "--tylko" and reszta:
+            wybrane = tuple(n for n in reszta.pop(0).split(",") if n)
+        elif glowa in ETAPY and not etap:
+            etap = glowa
+        else:
+            return None
+    nieznane = set(wybrane) - {s.nazwa for s in scenariusze.SCENARIUSZE}
+    return None if not etap or nieznane else (etap, wybrane, oczekujace)
+
+
 def main(argumenty: list[str], srodowisko: Mapping[str, str]) -> int:
-    if len(argumenty) != 1 or argumenty[0] not in ETAPY:
-        print(f"Użycie: e2e_platformy.py {'|'.join(ETAPY)}", file=sys.stderr)
+    ustawienia = parametry(argumenty)
+    if ustawienia is None:
+        nazwy = [s.nazwa for s in scenariusze.SCENARIUSZE]
+        print(
+            f"Użycie: e2e_platformy.py {'|'.join(ETAPY)} [--tylko {','.join(nazwy)}] [--oczekujace]",
+            file=sys.stderr,
+        )
         return 2
-    etap = ETAPY[argumenty[0]]
+    nazwa_etapu, wybrane, oczekujace = ustawienia
+    oczekujace = oczekujace or srodowisko.get("E2E_OCZEKUJACE") == "1"
+    etap = ETAPY[nazwa_etapu]
     try:
-        srodowisko = {**srodowisko, **dane_konta(argumenty[0], srodowisko)}
+        srodowisko = {**srodowisko, **dane_konta(nazwa_etapu, srodowisko)}
         konto = konto_ze_zmiennych(srodowisko, etap)
     except BladUzycia as blad:
         print(blad, file=sys.stderr)
         return 2
-    wyniki = [sprawdz_nexus(etap, srodowisko), sprawdz_nexus_one(etap, konto), sprawdz_nexus_mail()]
-    tekst, kod = raport(argumenty[0], wyniki)
+    wyniki = (
+        []
+        if wybrane
+        else [sprawdz_nexus(etap, srodowisko), sprawdz_nexus_one(etap, konto), sprawdz_nexus_mail()]
+    )
+    wyniki += sprawdz_scenariusze(etap, konto, srodowisko, wybrane=wybrane, oczekujace=oczekujace)
+    tekst, kod = raport(nazwa_etapu, wyniki)
     print(tekst)
     return kod
 

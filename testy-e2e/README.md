@@ -12,13 +12,37 @@ na końcu zamykają.
 | Nexus One | API tokenów jak przeglądarka Nexus One: logowanie w Home, kod PKCE klienta `nexus-one-desktop`, sesja Nexus One Account, token Sync, `userinfo`, serwer Sync przyjmuje token; na końcu unieważnienie tokenów i wylogowanie |
 | Nexus Mail | pominięty do wdrożenia Nexus Mail |
 
+Scenariusze platformy (umowa planów i dostępu z 07.10.2026: wejście do aplikacji wyłącznie z kontem Nexus Home):
+
+| Scenariusz | Co sprawdza | Stan |
+|---|---|---|
+| `zaloz-konto-z-nexusa` | `nexus.` → „Załóż konto” → zakładanie konta Home z parametrem `next` → logowanie → powrót do aplikacji | oczekuje na wydanie |
+| logowanie istniejącym kontem → aplikacja | pokrywa go test `nexus` (przeglądarka: Home → powrót do aplikacji, sesja, wylogowanie) | działa |
+| `cennik` | strona Nexusa i strona platformy pokazują te same plany i kwoty co `GET /api/konto/platnosci/cennik` Home; cennik Home zgodny z umową (plany, kolejność, ceny netto, usługa `agent`, krotność, brak pól okresu próbnego i opłaty za miejsce) | oczekuje na wydanie |
+| `konto-bez-asystenta` | konto na planie bez asystenta dostaje w aplikacji 402 `wymagany_plan_z_asystentem` i odesłanie do `danaco-nexus.pl/konto/plany` | oczekuje na wydanie i na konto testowe |
+| `wyprobuj-zamkniete` | `/wyprobuj` nie otwiera aplikacji bez konta i nie zakłada sesji | oczekuje na wydanie |
+| `linki-prawne` | linki regulaminu, polityki, cookies i kontaktu na stronie platformy, w formularzu zakładania konta, na stronie Nexusa i w aplikacji prowadzą do `danaco-nexus.pl` i dają 200 | oczekuje na wydanie |
+| `tabela-domen` | `danaco-nexus.pl`, `www.`, `nexus.`, `app.` (poza indeksem), `one.`, `poczta.`, `api.` i przedsionki `test-*` (bez hasła 401, z hasłem 200 albo 302) zgodnie z `platforma/caddy/README.md` | działa, tylko odczyt |
+
+Scenariusz zależny od niewydanych zmian jest w pełni napisany, ale ma w rejestrze (`SCENARIUSZE` w
+`scenariusze_platformy.py`) powód w polu `oczekuje`: raport pokazuje stan `OCZEKUJE` z powodem, wynik
+zostaje zielony. Po wydaniu zmiany usuwa się powód z rejestru. Wymuszenie przed wydaniem:
+`wydania/e2e.sh przedsionek --oczekujace`; wybór scenariuszy bez testów Nexusa i Nexus One:
+`wydania/e2e.sh przedsionek --tylko tabela-domen,cennik` (scenariusze `cennik`, `tabela-domen` i
+`wyprobuj-zamkniete` tylko czytają; pozostałe logują się i na końcu zamykają sesje).
+
+Konto bez asystenta (`konto-bez-asystenta`): hasło i login jak konto dymne, z pliku
+`nexus-home/<etap>/konfiguracja/dym-konto-bez-asystenta.env` (`NEXUS_DYM_LOGIN`, `NEXUS_DYM_HASLO`; inny plik:
+`E2E_PLIK_KONTA_BEZ_ASYSTENTA`) albo ze zmiennych `E2E_EMAIL_BEZ_ASYSTENTA`, `E2E_HASLO_BEZ_ASYSTENTA`.
+Konto musi leżeć na planie Nexus Free i nie może być kontem własnym ani kontem z planem `bez_limitu`.
+
 ## Kto korzysta
 
 `wydania/wypchnij.sh` po teście dymnym przedsionka (zielony wynik jest warunkiem promocji na produkcję)
 i operator wydań ręcznie:
 
 ```bash
-wydania/e2e.sh przedsionek     # albo produkcja
+wydania/e2e.sh przedsionek     # albo produkcja; opcje: --tylko scenariusze, --oczekujace
 ```
 
 Konto testowe: `nexus-home/<etap>/konfiguracja/dym-konto.env`, hasło bramy przedsionka:
@@ -34,7 +58,9 @@ Logikę testów (bez żywego etapu) sprawdza bramka repozytorium: `testy/` na at
 |---|---|---|---|
 | `e2e_platformy.py` | uruchomienie testów etapu, test Nexus One, raport i kod wyjścia | człowiek | tak |
 | `nexus_przegladarka.mjs` | test Nexusa w przeglądarce (Playwright z `/danaco/programy`) | człowiek | tak |
-| `testy/` | testy jednostkowe logiki na atrapie Home, Nexus One Account i Sync | człowiek | tak |
+| `scenariusze_platformy.py` | scenariusze platformy, rejestr z powodami oczekiwania na wydanie, tabela domen | człowiek | tak |
+| `platforma_przegladarka.mjs` | części przeglądarkowe scenariuszy: wyrenderowana strona, „Załóż konto” → logowanie → aplikacja, linki w aplikacji | człowiek | tak |
+| `testy/` | testy jednostkowe logiki na atrapie Home, Nexus One Account i Sync oraz na atrapie klienta HTTP dla scenariuszy platformy | człowiek | tak |
 
 ## Sprzątanie
 
