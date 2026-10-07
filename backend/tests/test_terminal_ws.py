@@ -9,7 +9,6 @@ nie zostaje żaden proces.
 
 from __future__ import annotations
 
-import asyncio
 import contextlib
 import json
 import logging
@@ -34,7 +33,6 @@ from nexus.agent.przestrzenie import przypisz_projekt
 from nexus.api.app import create_app
 from nexus.api.modules import terminal
 from nexus.config import Settings
-from nexus.db import ADMIN_OWNER, Database
 
 PROJEKT = "powloka"
 ORIGIN = "http://testserver"
@@ -189,19 +187,14 @@ def czekaj_bez_zakresu(jednostka: str, czas: float = 10.0) -> None:
 
 
 def zapisz_plan(ustawienia: Settings, plan: str) -> None:  # noqa: F811
-    from nexus.platnosci.model import STATUS_AKTYWNA, Subskrypcja
+    """Przestrzeń administratora należy do konta Home z aktywnym planem ``plan``."""
+    import home_atrapa
 
-    async def zapis() -> None:
-        baza = Database(ustawienia.database_url)
-        async with baza.session() as sesja:
-            sesja.add(
-                Subskrypcja(
-                    uzytkownik=str(ADMIN_OWNER), plan_kod=plan, status=STATUS_AKTYWNA, okres="miesiac"
-                )
-            )
-        await baza.close()
+    from nexus.home import rozliczenie
 
-    asyncio.run(zapis())
+    assert home_atrapa.biezaca is not None
+    ustawienia.admin_sub = str(home_atrapa.biezaca.plan(None, plan, "aktywna").sub)
+    rozliczenie.wyczysc_pamiec()
 
 
 @pytest.fixture(autouse=True)

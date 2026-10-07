@@ -149,7 +149,7 @@ def test_obciazenie_zmniejsza_saldo_w_home_i_jest_idempotentne(
     asyncio.run(przebieg_pracy())
     [obciazenie] = home.obciazenia
     assert (obciazenie["klucz"], obciazenie["kredyty"], obciazenie["przebieg"]) == (
-        f"przebieg:{przebieg}:0",
+        f"przebieg:{przebieg}:0:0",
         30,
         str(przebieg),
     )
@@ -173,11 +173,17 @@ def test_wznowiony_przebieg_ma_wlasny_klucz_i_pamieta_rozliczone_narzedzia(
     async def przebieg_pracy() -> int:
         assert await kredyty.rozliczone_narzedzia(baza, przebieg) == 0
         await kredyty.obciaz(ustawienia, baza, konto.sub, 5, przebieg, narzedzia_do=3)
-        await kredyty.obciaz(ustawienia, baza, konto.sub, 7, przebieg, narzedzia_do=9)
+        await kredyty.obciaz(ustawienia, baza, konto.sub, 7, przebieg, narzedzia_do=9, wznowienie=1)
+        # Część po kolejnym wznowieniu bez nowych narzędzi: to samo narzedzia_do, inny klucz.
+        await kredyty.obciaz(ustawienia, baza, konto.sub, 4, przebieg, narzedzia_do=9, wznowienie=2)
         return await kredyty.rozliczone_narzedzia(baza, przebieg)
 
     assert asyncio.run(przebieg_pracy()) == 9
-    assert [o["klucz"] for o in home.obciazenia] == [f"przebieg:{przebieg}:3", f"przebieg:{przebieg}:9"]
+    assert [o["klucz"] for o in home.obciazenia] == [
+        f"przebieg:{przebieg}:0:3",
+        f"przebieg:{przebieg}:1:9",
+        f"przebieg:{przebieg}:2:9",
+    ]
     assert home.obciazenia[1]["szczegoly"][kredyty.KLUCZ_NARZEDZIA_DO] == 9
 
 

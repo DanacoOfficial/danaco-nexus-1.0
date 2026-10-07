@@ -22,9 +22,7 @@ import pytest
 from biuro_pomoc import HEADERS as HEADERS_BIURO
 from biuro_pomoc import api, biuro_settings  # noqa: F401
 from fastapi.testclient import TestClient
-from nexus.platnosci.model import Subskrypcja
-from nexus.platnosci.plany import PLAN_DOMYSLNY
-from sqlalchemy import select
+from home_atrapa import LIMITY_BEZ_PLANU, AtrapaHome
 from test_api import HEADERS, client, przygotuj_baze, settings  # noqa: F401
 from test_bezpieczenstwo import _klient_w_chmurze, chmura  # noqa: F401
 from test_biuro_cloud import FakeNextcloud
@@ -33,8 +31,8 @@ from test_izolacja_kont import zaloguj, zaloz_konto, zapelnij_przestrzen
 from nexus.api.files import zajete_miejsce
 from nexus.config import Settings
 from nexus.db import Database
-from nexus.models.portal import PortalUser
-from nexus.platnosci.uprawnienia import komunikat_braku_miejsca, limity_planu, opis_przestrzeni
+from nexus.home import rozliczenie
+from nexus.platnosci.uprawnienia import Limity, komunikat_braku_miejsca, limity_uzytkownika, opis_przestrzeni
 from nexus.skrzynki.model import STAN_CZYNNA, STAN_USUWANA, Skrzynka
 from nexus.storage import CHUNK, FileStorage
 
@@ -53,22 +51,22 @@ def _w_bazie(ustawienia: Settings, dzialanie: Callable[[Database], Awaitable[Any
 
 
 def _przydzial_probny() -> int:
-    return limity_planu(PLAN_DOMYSLNY, "brak").przestrzen_mb * MB
+    return LIMITY_BEZ_PLANU["przestrzen_mb"] * MB
+
+
+def _limity(home: AtrapaHome, ustawienia: Settings, plan: str, status: str) -> Limity:
+    """Limity konta z danym planem w Home, odczytane tak jak w aplikacji (rozliczenie z Home)."""
+    konto = home.plan(None, plan, status)
+    rozliczenie.wyczysc_pamiec()
+    return asyncio.run(limity_uzytkownika(ustawienia, konto.sub))
 
 
 def przygotuj(klient: TestClient, ustawienia: Settings, email: str) -> uuid.UUID:
     """Zalogowane konto klienta bez opłaconego planu; zwraca jego identyfikator."""
     przygotuj_baze(ustawienia)
-    zaloz_konto(ustawienia, email)
+    owner = zaloz_konto(ustawienia, email)
     zaloguj(klient, email)
-
-    async def identyfikator(database: Database) -> uuid.UUID:
-        async with database.session() as session:
-            konto = await session.scalar(select(PortalUser).where(PortalUser.email == email))
-        assert konto is not None
-        return konto.id
-
-    return _w_bazie(ustawienia, identyfikator)
+    return owner
 
 
 def wyslij(klient: TestClient, nazwa: str, rozmiar: int) -> httpx.Response:
@@ -108,7 +106,7 @@ def test_plik_rowny_wolnemu_miejscu_przechodzi_a_o_bajt_wiekszy_nie(
     """
     przygotuj(client, settings, "granica@example.com")
     przydzial = _przydzial_probny()
-    opis = opis_przestrzeni(limity_planu(PLAN_DOMYSLNY, "brak").przestrzen_mb)
+    opis = opis_przestrzeni(LIMITY_BEZ_PLANU["przestrzen_mb"])
     zostaw_wolne(client, settings, 1000, przydzial)
 
     za_duzy = wyslij(client, "notatki.txt", 1001)
@@ -262,7 +260,7 @@ def test_pliki_wyslane_naraz_nie_przekraczaja_przestrzeni(
     ("plan", "status", "rada"),
     [
         # Bez opłaconego planu obowiązuje zakres okresu próbnego (100 MB).
-        (PLAN_DOMYSLNY, "brak", True),
+        ("osobisty", "brak", True),
         ("osobisty", "probna", True),
         # Osobisty ma 1 GB, a Pro 2 GB.
         ("osobisty", "aktywna", True),
@@ -273,9 +271,13 @@ def test_pliki_wyslane_naraz_nie_przekraczaja_przestrzeni(
     ],
 )
 def test_rada_o_wyzszym_planie_tylko_gdy_ktorys_daje_wiecej_miejsca(
-    plan: str, status: str, rada: bool
+    plan: str,
+    status: str,
+    rada: bool,
+    home: AtrapaHome,
+    settings: Settings,  # noqa: F811
 ) -> None:
-    limity = limity_planu(plan, status)
+    limity = _limity(home, settings, plan, status)
     przydzial = limity.przestrzen_mb * MB
     opis = opis_przestrzeni(limity.przestrzen_mb)
 
@@ -295,16 +297,13 @@ def test_rada_o_wyzszym_planie_tylko_gdy_ktorys_daje_wiecej_miejsca(
 def test_pelna_przestrzen_planu_pro_bez_rady_o_wyzszym_planie(
     client: TestClient,  # noqa: F811
     settings: Settings,  # noqa: F811
+    home: AtrapaHome,
 ) -> None:
     """Pro ma tyle miejsca co Grupa, więc odmowa nie odsyła do wyższego planu."""
     owner = przygotuj(client, settings, "pro@example.com")
-
-    async def plan_pro(database: Database) -> None:
-        async with database.session() as session:
-            session.add(Subskrypcja(uzytkownik=str(owner), plan_kod="pro", status="aktywna"))
-
-    _w_bazie(settings, plan_pro)
-    limity = limity_planu("pro", "aktywna")
+    home.plan(owner, "pro", "aktywna")
+    rozliczenie.wyczysc_pamiec()
+    limity = asyncio.run(limity_uzytkownika(settings, owner))
     zostaw_wolne(client, settings, 0, limity.przestrzen_mb * MB)
 
     odrzucony = wyslij(client, "notatka.txt", 10)
@@ -318,10 +317,11 @@ def test_import_z_chmury_mowi_tym_samym_komunikatem(
     api: TestClient,  # noqa: F811
     biuro_settings: Settings,  # noqa: F811
     chmura: FakeNextcloud,  # noqa: F811
+    home: AtrapaHome,
 ) -> None:
     """Plik z chmury większy niż wolne miejsce dostaje ten sam komunikat co wysyłka z dysku."""
     _klient_w_chmurze(api, biuro_settings)
-    limity = limity_planu(PLAN_DOMYSLNY, "brak")
+    limity = _limity(home, biuro_settings, "osobisty", "brak")
     pierwszy = api.post(
         "/api/files",
         files={"file": ("notatka.txt", io.BytesIO(b"x" * 10), "text/plain")},

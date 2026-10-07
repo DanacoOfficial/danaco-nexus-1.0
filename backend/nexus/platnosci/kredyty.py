@@ -222,11 +222,14 @@ async def obciaz(
     uzycie: dict[str, Any] | None = None,
     narzedzia_do: int | None = None,
     opis: str = "Praca agenta",
+    wznowienie: int = 0,
 ) -> int | None:
     """Obciąża konto kosztem zakończonego przebiegu (albo jego części przed wznowieniem).
 
     ``narzedzia_do`` — najwyższy identyfikator wywołania narzędzia objętego tym obciążeniem: wznowiony
-    przebieg rozlicza już tylko wywołania o wyższym (``rozliczone_narzedzia``) i ma własny klucz.
+    przebieg rozlicza już tylko wywołania o wyższym (``rozliczone_narzedzia``). ``wznowienie`` — numer
+    części przebiegu; wchodzi do klucza, bo część po wznowieniu bez nowych narzędzi ma to samo
+    ``narzedzia_do`` co poprzednia, a jej praca też musi trafić do Home.
     Zwraca saldo po obciążeniu albo ``None``, gdy zgłoszenie czeka na ponowienie.
     """
     if ile <= 0:
@@ -234,7 +237,7 @@ async def obciaz(
     szczegoly: dict[str, Any] = {"uzycie": uzycie or {}}
     if narzedzia_do is not None:
         szczegoly[KLUCZ_NARZEDZIA_DO] = narzedzia_do
-    klucz = f"przebieg:{run_id}:{narzedzia_do or 0}"
+    klucz = f"przebieg:{run_id}:{wznowienie}:{narzedzia_do or 0}"
     return await rozliczenie.obciaz(
         settings, database, owner, klucz, ile, opis, run_id, narzedzia_do, szczegoly
     )

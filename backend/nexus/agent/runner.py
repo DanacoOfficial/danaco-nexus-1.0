@@ -1551,7 +1551,14 @@ class AgentRunner:
             # Praca członka grupy schodzi z puli założyciela; poza grupą — z własnej.
             narzedzia_do = max((numer for numer, _ in narzedzia), default=state.narzedzia_od)
             saldo_po = await kredyty.obciaz(
-                self._settings, self._db, state.owner_id, koszt, run_id, usage, narzedzia_do
+                self._settings,
+                self._db,
+                state.owner_id,
+                koszt,
+                run_id,
+                usage,
+                narzedzia_do,
+                wznowienie=run.wznowienia,
             )
         except Exception:  # noqa: BLE001 - brak naliczenia nie może przerwać zamknięcia przebiegu
             logger.exception("Nie udało się naliczyć kredytów za przebieg %s", run_id)

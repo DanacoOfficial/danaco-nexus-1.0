@@ -50,6 +50,17 @@ PLANY = {
         "Grupa",
         {**LIMITY_PRO, "zadania_rownolegle": 8, "automatyzacje": 100, "konta": 5, "skrzynki": 10},
     ),
+    "bez_limitu": (
+        "Właściciel",
+        {
+            **LIMITY_PRO,
+            "zadania_rownolegle": 1_000,
+            "automatyzacje": 100_000,
+            "konta": 1_000,
+            "przestrzen_mb": 10_000_000,
+            "skrzynki": 1_000,
+        },
+    ),
 }
 STATUSY_UPRAWNIAJACE = frozenset({"probna", "aktywna", "zalegla"})
 

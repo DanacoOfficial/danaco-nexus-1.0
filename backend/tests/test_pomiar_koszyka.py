@@ -21,7 +21,7 @@ import pytest
 from sqlalchemy import select, text
 
 from nexus.db import Conversation, Database, Run, ToolCall, utcnow
-from nexus.platnosci.kredyty import RuchKredytow
+from nexus.models.konta_home import ObciazenieHome
 
 KORZEN = Path(__file__).resolve().parents[2]
 SKRYPT = KORZEN / "tools" / "pomiar" / "koszyk.py"
@@ -97,7 +97,7 @@ def test_przygotuj_sklada_pliki_wejsciowe(koszyk: ModuleType, tmp_path: Path) ->
 
 
 class AtrapaApi:
-    """API przedsionka w pamięci: logowanie, rozmowy, pliki, zlecenia, przebiegi i moduł Tłumacz."""
+    """API przedsionka w pamięci: logowanie kluczem urządzenia, rozmowy, pliki, przebiegi i Tłumacz."""
 
     def __init__(self, stany_przebiegu: list[str]) -> None:
         self.wywolania: list[tuple[str, str]] = []
@@ -110,8 +110,9 @@ class AtrapaApi:
         self.wywolania.append((zadanie.method, sciezka))
         self.tresci.append(zadanie.content)
         assert zadanie.headers.get("x-nexus-request") == "1"
-        if sciezka == "/api/auth/login":
-            return httpx.Response(200, json={"username": "Konto testowe"})
+        if sciezka == "/api/auth/me":
+            assert zadanie.headers.get("authorization") == f"Bearer {KLUCZ}"
+            return httpx.Response(200, json={"username": "Konto testowe", "cloud_url": "", "gosc": False})
         if sciezka == "/api/conversations":
             return httpx.Response(201, json={"id": str(uuid.uuid4())})
         if sciezka == "/api/files":
@@ -133,6 +134,9 @@ class AtrapaApi:
         return httpx.Response(404, json={"detail": "Nie ma takiego adresu."})
 
 
+KLUCZ = "klucz-urzadzenia-konta-testowego"
+
+
 def _klient(atrapa: AtrapaApi) -> httpx.Client:
     return httpx.Client(
         transport=httpx.MockTransport(atrapa), base_url="http://przedsionek", headers={"x-nexus-request": "1"}
@@ -146,8 +150,7 @@ def test_uruchom_kolejno_zapisuje_wyniki_i_wznawia(koszyk: ModuleType, tmp_path:
     with _klient(atrapa) as klient:
         wyniki = koszyk.uruchom(
             klient,
-            "pomiar@example.com",
-            "haslo-konta-testowego",
+            KLUCZ,
             tmp_path,
             wyniki_plik,
             ["skan-docx", "tlumaczenie-modul"],
@@ -163,9 +166,9 @@ def test_uruchom_kolejno_zapisuje_wyniki_i_wznawia(koszyk: ModuleType, tmp_path:
     ]
     assert all(w.get("run_id") for w in wyniki if w["tryb"] == "agent")
     assert wyniki[2]["wynik"]["summary"] == "Przetłumaczono 10 stron."
-    # Dwa pliki umowy w każdej rozmowie, przypisane do rozmowy; hasło nie trafia do pliku wyników.
+    # Dwa pliki umowy w każdej rozmowie, przypisane do rozmowy; klucz nie trafia do pliku wyników.
     assert atrapa.wywolania.count(("POST", "/api/files")) == 2 * 2 + 2
-    assert "haslo-konta-testowego" not in wyniki_plik.read_text(encoding="utf-8")
+    assert KLUCZ not in wyniki_plik.read_text(encoding="utf-8")
     assert json.loads(wyniki_plik.read_text(encoding="utf-8")) == wyniki
 
     # Ponowne uruchomienie niczego nie powtarza: wszystkie przebiegi są już zakończone `done`.
@@ -173,8 +176,7 @@ def test_uruchom_kolejno_zapisuje_wyniki_i_wznawia(koszyk: ModuleType, tmp_path:
     with _klient(atrapa_2) as klient:
         koszyk.uruchom(
             klient,
-            "pomiar@example.com",
-            "haslo",
+            KLUCZ,
             tmp_path,
             wyniki_plik,
             ["skan-docx", "tlumaczenie-modul"],
@@ -182,19 +184,17 @@ def test_uruchom_kolejno_zapisuje_wyniki_i_wznawia(koszyk: ModuleType, tmp_path:
             30,
             0,
         )
-    assert atrapa_2.wywolania == [("POST", "/api/auth/login")]
+    assert atrapa_2.wywolania == [("GET", "/api/auth/me")]
 
 
 def test_uruchom_anuluje_przebieg_po_limicie_czasu(koszyk: ModuleType, tmp_path: Path) -> None:
     atrapa = AtrapaApi(["running"])
     with _klient(atrapa) as klient:
-        wyniki = koszyk.uruchom(
-            klient, "pomiar@example.com", "haslo", tmp_path, tmp_path / "w.json", ["krotkie-pytanie"], 1, 0, 0
-        )
+        wyniki = koszyk.uruchom(klient, KLUCZ, tmp_path, tmp_path / "w.json", ["krotkie-pytanie"], 1, 0, 0)
     assert wyniki[0]["status"] == "przekroczony-czas"
     assert any(metoda == "POST" and sciezka.endswith("/cancel") for metoda, sciezka in atrapa.wywolania)
     with _klient(AtrapaApi(["done"])) as klient, pytest.raises(koszyk.BladPomiaru, match="Nieznane zadania"):
-        koszyk.uruchom(klient, "a@example.com", "h", tmp_path, tmp_path / "x.json", ["nie-ma-takiego"])
+        koszyk.uruchom(klient, KLUCZ, tmp_path, tmp_path / "x.json", ["nie-ma-takiego"])
 
 
 async def _baza_z_przebiegami(adres: str) -> tuple[list[dict[str, Any]], uuid.UUID]:
@@ -226,8 +226,12 @@ async def _baza_z_przebiegami(adres: str) -> tuple[list[dict[str, Any]], uuid.UU
                 sesja.add(przebieg)
                 await sesja.flush()
                 sesja.add(
-                    RuchKredytow(
-                        owner_id=wlasciciel, zmiana=-kredyty, saldo_po=0, powod="przebieg", run_id=przebieg.id
+                    ObciazenieHome(
+                        klucz=f"przebieg:{przebieg.id}:0:0",
+                        owner_id=wlasciciel,
+                        kredyty=kredyty,
+                        opis="Praca agenta",
+                        run_id=przebieg.id,
                     )
                 )
                 sesja.add(
@@ -245,9 +249,6 @@ async def _baza_z_przebiegami(adres: str) -> tuple[list[dict[str, Any]], uuid.UU
                         "start": "2026-10-01T21:00:00+00:00",
                     }
                 )
-            sesja.add(
-                RuchKredytow(owner_id=wlasciciel, zmiana=50_000, saldo_po=50_000, powod="konto-testowe")
-            )
     finally:
         await baza.close()
     wyniki.append(
@@ -274,7 +275,6 @@ async def test_zbierz_liczy_kredyty_koszt_i_czas_tylko_czytajac(koszyk: ModuleTy
         wyniki, adres, kurs_usd=4.0, model="model-pomiaru", wydanie="20261001-2100-abc"
     )
     assert "model: model-pomiaru" in tresc and "wydanie: 20261001-2100-abc" in tresc
-    assert "konto testowe: tak" in tresc
     assert "przebiegów: 3 (zakończonych `done`: 3)" in tresc
     # Przebieg 1: 120 kredytów, 0,42 USD (1,68 zł), 60 s zajęcia miejsca po 4 s w kolejce.
     assert (
@@ -297,22 +297,6 @@ async def test_zbierz_liczy_kredyty_koszt_i_czas_tylko_czytajac(koszyk: ModuleTy
             assert len((await polaczenie.execute(select(Run.id))).all()) == 2
     finally:
         await silnik.dispose()
-
-
-async def test_zbierz_zglasza_konto_bez_znacznika_testowego(koszyk: ModuleType, tmp_path: Path) -> None:
-    adres = f"sqlite+aiosqlite:///{tmp_path / 'baza.db'}"
-    wyniki, wlasciciel = await _baza_z_przebiegami(adres)
-    baza = Database(adres)
-    try:
-        async with baza.session() as sesja:
-            await sesja.execute(
-                RuchKredytow.__table__.delete().where(
-                    RuchKredytow.owner_id == wlasciciel, RuchKredytow.powod == "konto-testowe"
-                )
-            )
-    finally:
-        await baza.close()
-    assert "konto testowe: NIE" in await koszyk.zbierz(wyniki, adres)
 
 
 def test_adres_bazy_z_konfiguracji_bez_innych_kluczy(
