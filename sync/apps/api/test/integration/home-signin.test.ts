@@ -1,10 +1,11 @@
 import { decodeJwt, generateKeyPair } from 'jose';
 import { eq } from 'drizzle-orm';
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { AccountsService } from '../../src/accounts/accounts.service';
 import { DATABASE, type Database } from '../../src/database/db';
 import { accounts } from '../../src/database/schema';
 import { HomeLinks } from '../../src/home/home-links';
+import { HomeClient } from '../../src/home/home.client';
 import { TOKEN_EXCHANGE_GRANT } from '../../src/oauth/oauth.service';
 import { TokensService } from '../../src/tokens/tokens.service';
 import { startApp, uniqueEmail, type TestApp } from '../support/app';
@@ -256,6 +257,19 @@ describe('sign-in with the Nexus Home account', () => {
       status: 400,
       json: { error: 'invalid_grant' },
     });
+  });
+
+  it('does not hide a failure of its own behind an OAuth error', async () => {
+    const user = await homeUser();
+    const spy = vi
+      .spyOn(HomeClient.prototype, 'accessOfToken')
+      .mockRejectedValueOnce(new Error('bug'));
+    try {
+      expect((await exchange(t, user.tokens)).status).toBe(500);
+    } finally {
+      spy.mockRestore();
+    }
+    expect(await t.app.get(HomeLinks).accountOf(user.sub)).toBeUndefined();
   });
 
   it('answers 503 and creates nothing while Home is down or breaks the contract', async () => {

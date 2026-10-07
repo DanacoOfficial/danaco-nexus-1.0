@@ -12,7 +12,7 @@ import { SYNC_SCOPE } from './sync.controller.js';
  */
 export class HomeAwareJwtVerifier extends JwtVerifier {
   constructor(
-    options: ConstructorParameters<typeof JwtVerifier>[0],
+    options: ConstructorParameters<typeof JwtVerifier>[0], // bramka: bez-mutacji — index into a type, not a value
     private readonly home: HomeClient,
     private readonly links: HomeLinks,
   ) {
