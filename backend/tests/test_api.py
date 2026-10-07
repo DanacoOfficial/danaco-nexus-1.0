@@ -92,6 +92,21 @@ def test_logowanie_bez_adresu_home_wraca_z_bledem(client: TestClient) -> None:
     assert odpowiedz.headers["location"] == "/zaloguj?blad=niedostepne&next=%2Fm%2Fpliki"
 
 
+def test_zakladanie_konta_wraca_do_logowania_nexusa(client: TestClient) -> None:
+    """Po założeniu konta Home odsyła do logowania Nexusa, więc użytkownik od razu jest w aplikacji."""
+    ustawienia = client.app.state.settings  # type: ignore[attr-defined]
+    ustawienia.home_url = "https://home.example"
+    ustawienia.public_url = "https://app.example/"
+    odpowiedz = client.get("/api/auth/home/zaloz-konto", follow_redirects=False)
+    assert odpowiedz.status_code == 302
+    assert odpowiedz.headers["location"] == (
+        "https://home.example/zaloz-konto?next=https%3A%2F%2Fapp.example%2Fapi%2Fauth%2Fhome%2Fzaloguj"
+    )
+    ustawienia.public_url = ""
+    bez_adresu = client.get("/api/auth/home/zaloz-konto", follow_redirects=False)
+    assert bez_adresu.headers["location"] == "https://home.example/zaloz-konto"
+
+
 def test_logowanie_kontem_home(client: TestClient, settings: Settings, home: AtrapaHome) -> None:
     """Powrót z Home zakłada sesję przestrzeni konta i prowadzi pod zapamiętany adres."""
     przygotuj_baze(settings)
@@ -755,8 +770,20 @@ def test_miniatura_filmu_powstaje_z_klatki(client: TestClient, settings: Setting
     login(client)
     film = tmp_path / "ujecie.mp4"
     subprocess.run(
-        ["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-f", "lavfi",
-         "-i", "testsrc=size=320x240:rate=25:duration=3", "-pix_fmt", "yuv420p", str(film)],
+        [
+            "ffmpeg",
+            "-hide_banner",
+            "-loglevel",
+            "error",
+            "-y",
+            "-f",
+            "lavfi",
+            "-i",
+            "testsrc=size=320x240:rate=25:duration=3",
+            "-pix_fmt",
+            "yuv420p",
+            str(film),
+        ],
         check=True,
         timeout=60,
     )
