@@ -7,11 +7,28 @@ from collections.abc import Callable
 from functools import lru_cache
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlsplit
 
 from pydantic import Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
-from nexus_home.oidc.klienci import APLIKACJE
+from nexus_home.oidc.klienci import APLIKACJE, KLIENCI, AdresyKlienta
+
+
+def _adres_klienta(adres: str) -> bool:
+    """Adres powrotu klienta publicznego: HTTPS, HTTP tylko na pętli zwrotnej albo schemat własny aplikacji
+    w odwróconej domenie (RFC 8252 §7.1); bez fragmentu."""
+    try:
+        czesci = urlsplit(adres)
+    except ValueError:
+        return False
+    if czesci.fragment or adres != adres.strip():
+        return False
+    if czesci.scheme == "https":
+        return bool(czesci.hostname)
+    if czesci.scheme == "http":
+        return czesci.hostname in ("127.0.0.1", "localhost", "::1")
+    return "." in czesci.scheme and not czesci.netloc and czesci.path.startswith("/")
 
 
 def _w_konfiguracji(nazwa: str) -> Callable[[dict[str, Any]], Path]:
@@ -49,6 +66,24 @@ class Settings(BaseSettings):
                 raise ValueError(f"NEXUS_HOME_KLUCZE_APLIKACJI: nieznana aplikacja {aplikacja!r}")
             if not re.fullmatch(r"[0-9a-f]{64}", skrot):
                 raise ValueError(f"NEXUS_HOME_KLUCZE_APLIKACJI: skrót {aplikacja!r} to nie SHA-256 hex")
+        return wartosc
+
+    # Adresy klientów bez ścieżki powrotu w wykazie (Nexus Mail), JSON:
+    # {"nexus-mail-web": {"powrot": ["https://…/auth/callback"], "wylogowanie": ["https://…/"]}}.
+    oidc_adresy_klientow: dict[str, AdresyKlienta] = Field(default_factory=dict)
+
+    @field_validator("oidc_adresy_klientow")
+    @classmethod
+    def _adresy_klientow(cls, wartosc: dict[str, AdresyKlienta]) -> dict[str, AdresyKlienta]:
+        for klient_id, adresy in wartosc.items():
+            klient = KLIENCI.get(klient_id)
+            if klient is None or klient.sciezka_powrotu is not None:
+                raise ValueError(f"NEXUS_HOME_OIDC_ADRESY_KLIENTOW: {klient_id!r} nie przyjmuje adresów")
+            if not adresy.powrot:
+                raise ValueError(f"NEXUS_HOME_OIDC_ADRESY_KLIENTOW: {klient_id!r} bez adresu powrotu")
+            for adres in (*adresy.powrot, *adresy.wylogowanie):
+                if not _adres_klienta(adres):
+                    raise ValueError(f"NEXUS_HOME_OIDC_ADRESY_KLIENTOW: niedozwolony adres {adres!r}")
         return wartosc
 
     @field_validator("cookie_name")
