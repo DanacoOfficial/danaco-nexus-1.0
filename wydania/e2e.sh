@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+# Testy end-to-end platformy na żywym etapie (testy-e2e/e2e_platformy.py): jedno konto testowe
+# Nexus Home loguje się do Nexusa (przeglądarka) i do Nexus One (API tokenów, Sync); Nexus Mail
+# jest pominięty do wdrożenia.
+#
+#   wydania/e2e.sh przedsionek|produkcja
+#
+# Pliki konta testowego czyta tylko root, więc konto bez roota uruchamia testy przez sudo -n.
+# Hasła nie trafiają na wyjście. Kod 0 — zielone, 1 — błąd testu, 2 — złe użycie lub brak danych konta.
+# wypchnij.sh uruchamia ten skrypt po teście dymnym przedsionka (WYDANIA_E2E — inne polecenie).
+
+set -euo pipefail
+
+case "${1:-}" in
+  przedsionek | produkcja) ;;
+  -h | --help)
+    sed -n '2,10p' "$0" | sed 's/^# \{0,1\}//'
+    exit 0
+    ;;
+  *)
+    echo "Podaj etap: przedsionek albo produkcja." >&2
+    exit 2
+    ;;
+esac
+
+REPOZYTORIUM="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+# Pod sudo PATH nie ma programów serwera: Node i Python wskazane wprost, jeśli są.
+PROGRAMY="${DANACO_PROGRAMY_BIN:-/danaco/programy/bin}"
+E2E_NODE="${E2E_NODE:-$([ -x "$PROGRAMY/node" ] && echo "$PROGRAMY/node" || echo node)}"
+PYTHON="${E2E_PYTHON:-$([ -x "$PROGRAMY/python3" ] && echo "$PROGRAMY/python3" || echo python3)}"
+ZMIENNE=(
+  "E2E_NODE=$E2E_NODE"
+  "PLAYWRIGHT_BROWSERS_PATH=${PLAYWRIGHT_BROWSERS_PATH_E2E:-/danaco/programy/web/playwright}"
+)
+for nazwa in E2E_PLIK_KONTA E2E_PLIK_BRAMY E2E_PLAYWRIGHT_MODULY; do
+  if [ -n "${!nazwa:-}" ]; then ZMIENNE+=("$nazwa=${!nazwa}"); fi
+done
+
+if [ "$(id -u)" -eq 0 ]; then
+  exec env "${ZMIENNE[@]}" "$PYTHON" "$REPOZYTORIUM/testy-e2e/e2e_platformy.py" "$1"
+fi
+exec sudo -n env "${ZMIENNE[@]}" "$PYTHON" "$REPOZYTORIUM/testy-e2e/e2e_platformy.py" "$1"
