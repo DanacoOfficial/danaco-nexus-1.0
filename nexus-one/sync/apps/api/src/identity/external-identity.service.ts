@@ -355,39 +355,6 @@ export class ExternalIdentityService {
     return account;
   }
 
-  /**
-   * Account for an identity of the provider that owns Nexus One accounts (Danaco Nexus, ADR-0041).
-   * The Nexus `sub` is the identity, so an unconfirmed address (allowed by Nexus) still gets an
-   * account; only linking an existing Nexus One account by e-mail needs a confirmed address.
-   */
-  async resolveOwnerAccount(provider: string, claims: ExternalClaims, meta: RequestMeta) {
-    const [link] = await this.db
-      .select()
-      .from(externalIdentities)
-      .where(
-        and(
-          eq(externalIdentities.provider, provider),
-          eq(externalIdentities.subject, claims.subject),
-        ),
-      );
-    if (link) return this.accounts.findById(link.accountId);
-    const existing = await this.accounts.findByEmail(claims.email);
-    if (existing && !claims.emailVerified)
-      throw new UnauthorizedError(
-        'external_email_unverified',
-        'Confirm your e-mail address in Danaco Nexus to use this Nexus One account',
-      );
-    const account =
-      existing ??
-      (await this.accounts.createExternal(
-        { email: claims.email, displayName: claims.name, locale: 'en' },
-        meta,
-        provider,
-      ));
-    await this.link(account.id, provider, claims, meta);
-    return account;
-  }
-
   private async link(
     accountId: string,
     provider: string,

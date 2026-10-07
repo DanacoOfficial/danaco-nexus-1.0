@@ -86,7 +86,7 @@ const tokenBody = z.discriminatedUnion('grant_type', [
     client_id: z.string(),
     subject_token: z.string().max(8192),
     subject_token_type: z.literal('urn:ietf:params:oauth:token-type:access_token'),
-    /** ID token of the same Nexus sign-in: names the account (e-mail, name). */
+    /** ID token of the same Nexus Home sign-in: names the account (e-mail, name). */
     actor_token: z.string().max(8192),
     actor_token_type: z.literal('urn:ietf:params:oauth:token-type:id_token'),
     device_name: z.string().max(100).optional(),
@@ -178,7 +178,7 @@ export class OAuthController {
       );
     }
     if (body.grant_type === TOKEN_EXCHANGE_GRANT) {
-      return this.oauth.exchangeNexusToken(
+      return this.oauth.exchangeHomeToken(
         {
           clientId: body.client_id,
           subjectToken: body.subject_token,
