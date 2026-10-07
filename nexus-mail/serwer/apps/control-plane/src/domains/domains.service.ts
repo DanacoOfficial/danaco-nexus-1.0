@@ -6,7 +6,7 @@ import {
   verifyZone,
   type ZoneRecord,
 } from '@nexus-mail/dns-zone';
-import type { StalwartAdminClient } from '@nexus-mail/stalwart-client';
+import { type StalwartAdminClient, StalwartError } from '@nexus-mail/stalwart-client';
 import { randomBytes } from 'node:crypto';
 import { APP_CONFIG, type AppConfig } from '../config.js';
 import { ControlPlaneStore, type DkimKeyRow, type DomainRow } from '../database/store.js';
@@ -139,7 +139,15 @@ export class DomainsService {
       throw new DomainProblem(409, 'domain-exists', 'Domain already exists');
     }
     const system = this.config.SYSTEM_DOMAINS.includes(name);
-    await this.stalwart.createDomain(name, { reportAddress: `dmarc@${this.config.REPORT_DOMAIN}` });
+    // A system domain the mail server already serves (its plan creates it, with the DKIM keys of the plan)
+    // is adopted as it is: recorded here, without a second domain or keys of the control plane.
+    let adopted = false;
+    try {
+      await this.stalwart.createDomain(name, { reportAddress: `dmarc@${this.config.REPORT_DOMAIN}` });
+    } catch (error) {
+      if (!(system && error instanceof StalwartError && error.type === 'primaryKeyViolation')) throw error;
+      adopted = true;
+    }
     const now = this.clock();
     await this.store.insertDomain({
       name,
@@ -148,8 +156,13 @@ export class DomainsService {
       ownershipToken: randomBytes(24).toString('base64url'),
       verifiedAt: system ? now : null,
     });
-    await this.addKeys(name, system ? 'active' : 'pending');
-    await this.store.audit({ actor, action: 'domain.create', target: name, details: { organizationId } });
+    if (!adopted) await this.addKeys(name, system ? 'active' : 'pending');
+    await this.store.audit({
+      actor,
+      action: 'domain.create',
+      target: name,
+      details: adopted ? { organizationId, adopted } : { organizationId },
+    });
     return this.get(name);
   }
 
