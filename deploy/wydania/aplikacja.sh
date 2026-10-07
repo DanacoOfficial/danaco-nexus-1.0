@@ -430,6 +430,11 @@ print(f'{len(dziedziny())} dziedzin, {liczba_programow()} programów, instrukcja
       # „Zgoda-wlasciciela: strona-produktu” (wtedy porównanie jest tylko informacją, a nowy wzorzec
       # zapisuje `node frontend/scripts/wzorzec-strony.mjs zrob` po odbiorze właściciela).
       if [ ! -f frontend/scripts/wzorzec-strony.mjs ] || [ ! -d deploy/strona-wzorzec ]; then
+        # Pełna bramka (jedyna przyjmowana na produkcję) nie może przejść bez ochrony strony.
+        if [ "${NEXUS_BRAMKA_PELNA:-0}" = 1 ]; then
+          powiedz "PRZERWANE: brak frontend/scripts/wzorzec-strony.mjs albo deploy/strona-wzorzec — pełna bramka wymaga kontroli wyglądu strony produktu"
+          exit 1
+        fi
         powiedz "--- wygląd strony produktu: pominięte (brak frontend/scripts/wzorzec-strony.mjs albo deploy/strona-wzorzec) ---"
       else
         powiedz "--- wygląd strony produktu (wzorzec) ---"

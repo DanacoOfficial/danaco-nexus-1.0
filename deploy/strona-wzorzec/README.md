@@ -7,7 +7,19 @@ z nimi każdą budowaną wersję i zatrzymuje wydanie, gdy wygląd się zmienił
 produkcyjnego niesie wiersz `Zgoda-wlasciciela: strona-produktu`.
 
 Źródło akceptacji: wersja z 01.10.2026 (znacznik `witryna-zaakceptowana-2026-10-01`), wystawiona ponownie
-pod `nexus.` 07.10.2026; wzorzec zrobiony z wydania produkcyjnego `2026-10-07_0922_nr-8`.
+pod `nexus.` 07.10.2026; wzorzec zrobiony z wydania produkcyjnego `2026-10-07_0922_nr-8` (commit `5074e812`).
+
+Różnica wobec znacznika (porównanie zrzutów: przy 1440 px strona wyższa o 61 px; 4% pikseli różnych już
+w pierwszej części, 14–26% w dalszych) ma dwa źródła. W pierwszej części mapa różnic pokazuje wyłącznie
+krawędzie liter na całej szerokości, bez przesunięcia elementów: zrzut znacznika powstał z budowy bez
+prerenderu, a wzorzec z wydania z prerenderem i hydratacją. Dalej dochodzi przesunięcie o 61 px przez
+treść dodaną po 01.10, bez zmian układu ani oprawy:
+- 02.10: nowa pozycja w katalogu narzędzi (`srodowisko`, maszyny Windows i Android) i nowe opisy dwóch
+  pozycji w `frontend/src/dane/narzedzia.ts`; „82 narzędzia” w polskiej odmianie;
+- 07.10: wiersz „plik do …” w kartach cennika tylko przy znanym limicie (wcześniej „NaN GB”);
+  „Załóż konto” i „Konto” w nawigacji prowadzą do Nexus Home.
+Zrzut wersji ze znacznika nie nadaje się na wzorzec bramki, bo nie odpowiada dzisiejszym danym (katalog
+narzędzi i cennik czytane przy budowie).
 
 ## Kto korzysta
 Bramka wydania Nexusa; koordynator wydań przy odbiorze zmian strony przez właściciela.
