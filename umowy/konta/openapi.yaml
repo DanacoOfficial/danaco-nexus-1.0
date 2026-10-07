@@ -39,6 +39,16 @@ info:
     | blokada konta (`active=false`) | tokeny dostępu i odświeżania przestają działać od razu | jak wyżej; `/api/dostep/konta/{id}` daje `konto_nieaktywne` |
     | usunięcie konta | dane OIDC konta usunięte | jak wyżej; `/api/dostep/konta/{id}` daje `konto_nieznane` |
 
+    ## Plany i usługi (umowa planów z 07.10.2026)
+    Plany konta: `free`, `standard`, `premium`, `professional`, `ultra` (cennik:
+    `GET /api/konto/platnosci/cennik`) oraz wewnętrzny `bez_limitu`. Każde aktywne konto ma dostęp do
+    wszystkich aplikacji, także w planie `free`; gościa ani konta próbnego nie ma. Asystent Nexus
+    (rozmowy, zlecenia) wymaga usługi `agent` (`nexus_uslugi`) — mają ją plany `premium`, `professional`,
+    `ultra` i `bez_limitu`; bez niej aplikacja Nexus odpowiada 402 z kodem `wymagany_plan_z_asystentem`
+    i odsyła do `https://danaco-nexus.pl/konto/plany`. `nexus_krotnosc_agenta` to zakres pracy agenta
+    względem Personal Premium (0, 1, 5, 20). Grup (plan „Grupa”) nie ma: `nexus_grupa`, `grupa`
+    i `konto_rozliczeniowe` zostają w odpowiedziach dla zgodności i są wycofywane.
+
     Token dostępu żyje 15 minut i jest podpisany (ES256), więc sam JWKS wystarcza do jego sprawdzenia, ale
     nie widzi unieważnienia. Aplikacja, która musi reagować od razu, pyta `/api/dostep/ja` albo
     `/api/dostep/konta/{id}`, a po wdrożeniu etapu 4 przyjmuje także wywołanie back-channel logout
@@ -57,7 +67,7 @@ tags:
   - name: dostep
     description: Kto to jest i czy ma dostęp do aplikacji.
   - name: rozliczenie
-    description: Plan i limity konta, kredyty za pracę w aplikacji, konta próbne (klucz aplikacji).
+    description: Plan, usługi i limity konta, kredyty za pracę w aplikacji (klucz aplikacji).
 paths:
   /.well-known/openid-configuration:
     get:
@@ -358,11 +368,10 @@ paths:
   /api/dostep/konta/{konto_id}/rozliczenie:
     get:
       operationId: pobierzRozliczenieKonta
-      summary: Plan, limity planu, grupa i saldo kredytów konta
+      summary: Plan, usługi, limity planu i saldo kredytów konta
       description: |
-        Limity egzekwuje aplikacja (przestrzeń, zadania naraz, skrzynki); Home podaje je z planu konta,
-        a członkowi opłaconej grupy — z planu Grupa założyciela. Saldo dotyczy konta rozliczeniowego:
-        dla członka grupy to założyciel (`konto_rozliczeniowe`).
+        Limity egzekwuje aplikacja (przestrzeń, zadania naraz, skrzynki); Home podaje je z planu konta.
+        Konto bez opłaconego planu ma plan `free`. Saldo dotyczy zawsze tego samego konta.
       x-stan: zaimplementowane
       tags: [rozliczenie]
       security:
@@ -392,9 +401,9 @@ paths:
       operationId: sprawdzKredytyPrzedZleceniem
       summary: Czy saldo wystarcza na nowe zlecenie
       description: |
-        Aplikacja pyta przed przyjęciem pracy. Konto, które nigdy nie dostało przydziału, dostaje tu
-        przydział startowy (zakres okresu próbnego planu domyślnego), stąd metoda POST. `wystarczy=false`
-        znaczy saldo poniżej progu zlecenia (1 kredyt).
+        Aplikacja pyta przed przyjęciem pracy. Kredyty przychodzą wyłącznie z planu z usługą `agent`
+        i z przedłużenia dostępu — przydziału startowego nie ma. `wystarczy=false` znaczy saldo poniżej
+        progu zlecenia (1 kredyt). Metoda POST zostaje dla zgodności aplikacji.
       x-stan: zaimplementowane
       tags: [rozliczenie]
       security:
@@ -424,8 +433,8 @@ paths:
       operationId: obciazKredyty
       summary: Obciążenie za zakończoną pracę (idempotentne po kluczu)
       description: |
-        Koszt liczy aplikacja własnym cennikiem; Home zapisuje go w księdze konta rozliczeniowego (członek
-        grupy — założyciel). Saldo nie schodzi poniżej zera: praca droższa niż reszta salda kosztuje tyle,
+        Koszt liczy aplikacja własnym cennikiem; Home zapisuje go w księdze konta. Saldo nie schodzi
+        poniżej zera: praca droższa niż reszta salda kosztuje tyle,
         ile zostało (`zaksiegowane`). `klucz` jest jednorazowy w obrębie aplikacji — ponowione zgłoszenie
         (zerwane połączenie, wznowiony proces) zwraca pierwszy wynik z `powtorzone=true`. Konto zablokowane
         po pracy nadal za nią płaci; nieznane daje 404.
@@ -463,57 +472,6 @@ paths:
           $ref: "#/components/responses/KontoNieznane"
         "422":
           $ref: "#/components/responses/BladWalidacji"
-  /api/dostep/konta-probne:
-    post:
-      operationId: zalozKontoProbne
-      summary: Konto próbne „Wypróbuj” bez rejestracji (tylko aplikacja nexus)
-      description: |
-        Konto z adresem technicznym i losowym hasłem, którego nikt nie zna; wchodzi do niego wyłącznie
-        aplikacja, która je założyła, własną sesją. Dostaje przydział okresu próbnego planu domyślnego.
-        Limit kont z jednego adresu IP i czas życia sesji prowadzi aplikacja; po wygaśnięciu usuwa konto
-        operacją `usunKontoProbne`.
-      x-stan: zaimplementowane
-      tags: [rozliczenie]
-      security:
-        - kluczAplikacji: []
-      responses:
-        "201":
-          description: Konto założone.
-          headers:
-            Cache-Control:
-              $ref: "#/components/headers/BezPamieci"
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/KontoProbne"
-        "401":
-          $ref: "#/components/responses/BladTokenu"
-        "403":
-          $ref: "#/components/responses/BladZadania"
-  /api/dostep/konta-probne/{konto_id}:
-    delete:
-      operationId: usunKontoProbne
-      summary: Usunięcie wygasłego konta próbnego (tylko aplikacja nexus)
-      description: |
-        Usuwa konto próbne z jego księgą kredytów. Konto nieznane też daje 204 (ponowienie). Konto, które nie
-        jest próbne, albo próbne z płatnością (klient Stripe, plan uprawniający) — 409 i zostaje.
-      x-stan: zaimplementowane
-      tags: [rozliczenie]
-      security:
-        - kluczAplikacji: []
-      parameters:
-        - $ref: "#/components/parameters/KontoId"
-      responses:
-        "204":
-          description: Konta próbnego już nie ma.
-        "401":
-          $ref: "#/components/responses/BladTokenu"
-        "403":
-          $ref: "#/components/responses/BladZadania"
-        "409":
-          $ref: "#/components/responses/BladZadania"
-        "422":
-          $ref: "#/components/responses/BladZadania"
 webhooks:
   wylogowanieZaplecza:
     post:
@@ -664,8 +622,8 @@ components:
       type: string
       enum: [nexus, nexus-one, nexus-mail]
       description: |
-        `nexus` — aplikacja i witryna Nexusa (każde aktywne konto, bo próba działa w przeglądarce);
-        `nexus-one` i `nexus-mail` — każde aktywne konto, niezależnie od planu (decyzja właściciela 07.10.2026).
+        `nexus`, `nexus-one` i `nexus-mail` — każde aktywne konto, w każdym planie, także `free`
+        (umowa planów z 07.10.2026). Asystenta Nexus rozstrzyga usługa `agent`, nie dostęp do aplikacji.
     Zakres:
       type: string
       enum:
@@ -828,27 +786,58 @@ components:
       additionalProperties: false
       required: [zadania_rownolegle, automatyzacje, konta, przestrzen_mb, skrzynki, wersjonowanie, synchronizacja]
       properties:
-        zadania_rownolegle: { type: integer, description: Zadania naraz (w grupie — suma po `grupa.id`). }
+        zadania_rownolegle: { type: integer, description: Zadania naraz (0 — plan bez asystenta). }
         automatyzacje: { type: integer }
         konta: { type: integer }
         przestrzen_mb: { type: integer, description: "Przestrzeń wspólna plików, chmury i skrzynek." }
         skrzynki: { type: integer }
         wersjonowanie: { type: integer, enum: [0, 1] }
         synchronizacja: { type: integer, enum: [0, 1] }
+    KodPlanu:
+      type: string
+      enum: [free, standard, premium, professional, ultra, bez_limitu]
+      description: Plan konta; `bez_limitu` to plan wewnętrzny (konta właściciela), poza cennikiem.
+    Usluga:
+      type: string
+      enum: [agent]
+      description: "`agent` — asystent Nexus (rozmowy, zlecenia) w aplikacji Nexus."
+    KrotnoscAgenta:
+      type: integer
+      enum: [0, 1, 5, 20]
+      description: Zakres pracy agenta względem Personal Premium; 0 — plan bez asystenta.
     Rozliczenie:
       type: object
       additionalProperties: false
-      required: [sub, plan, nazwa_planu, status, probny, konto_probne, limity, grupa, konto_rozliczeniowe, kredyty]
+      required:
+        - sub
+        - plan
+        - nazwa_planu
+        - status
+        - uslugi
+        - krotnosc_agenta
+        - limity
+        - grupa
+        - konto_rozliczeniowe
+        - kredyty
       properties:
         sub: { type: string, format: uuid }
-        plan: { type: string, description: "Kod planu, z którego wynikają limity (bez opłaty — plan domyślny)." }
+        plan:
+          description: Kod planu, z którego wynikają limity (bez opłaconego planu — `free`).
+          $ref: "#/components/schemas/KodPlanu"
         nazwa_planu: { type: string }
-        status: { type: string, description: "Stan subskrypcji: aktywna, probna, zalegla, anulowana, brak." }
-        probny: { type: boolean, description: Węższy zakres okresu próbnego albo konta bez opłaconego planu. }
-        konto_probne: { type: boolean, description: Konto „Wypróbuj” bez rejestracji. }
+        status: { type: string, description: "Stan subskrypcji: aktywna, zalegla, anulowana, niepelna, brak." }
+        uslugi: { type: array, items: { $ref: "#/components/schemas/Usluga" } }
+        krotnosc_agenta: { $ref: "#/components/schemas/KrotnoscAgenta" }
         limity: { $ref: "#/components/schemas/LimityPlanu" }
-        grupa: { $ref: "#/components/schemas/GrupaKonta" }
-        konto_rozliczeniowe: { type: string, format: uuid }
+        grupa:
+          description: WYCOFYWANE — grup już nie ma, zawsze `null`.
+          deprecated: true
+          type: "null"
+        konto_rozliczeniowe:
+          type: string
+          format: uuid
+          deprecated: true
+          description: WYCOFYWANE — zawsze równe `sub`.
         kredyty: { $ref: "#/components/schemas/StanKredytow" }
     PrzedZleceniem:
       type: object
@@ -879,25 +868,28 @@ components:
       properties:
         zaksiegowane: { type: integer, minimum: 0 }
         powtorzone: { type: boolean }
-        konto_rozliczeniowe: { type: string, format: uuid }
+        konto_rozliczeniowe:
+          type: string
+          format: uuid
+          deprecated: true
+          description: WYCOFYWANE — zawsze identyfikator obciążonego konta.
         kredyty: { $ref: "#/components/schemas/StanKredytow" }
-    KontoProbne:
-      type: object
-      additionalProperties: false
-      required: [sub, name]
-      properties:
-        sub: { type: string, format: uuid }
-        name: { type: string }
     PolaKonta:
       description: Oświadczenia o koncie wspólne dla `userinfo` i `id_token`.
       type: object
-      required: [sub, nexus_plan, nexus_active, nexus_apps, nexus_grupa]
+      required: [sub, nexus_plan, nexus_active, nexus_uslugi, nexus_krotnosc_agenta, nexus_apps, nexus_grupa]
       properties:
         sub: { type: string, format: uuid, description: Stały identyfikator konta. }
         nexus_plan:
           type: [string, "null"]
-          description: Kod planu, gdy daje usługę Nexus; inaczej `null` (konto próbne, plan nieopłacony).
-        nexus_active: { type: boolean }
+          enum: [premium, professional, ultra, bez_limitu, null]
+          description: Kod planu, gdy daje asystenta Nexus; inaczej `null` (`free`, `standard`, plan nieopłacony).
+        nexus_active: { type: boolean, description: Czy plan konta daje asystenta Nexus. }
+        nexus_uslugi:
+          type: array
+          items: { $ref: "#/components/schemas/Usluga" }
+          description: Usługi planu konta; asystent Nexus wymaga `agent`.
+        nexus_krotnosc_agenta: { $ref: "#/components/schemas/KrotnoscAgenta" }
         nexus_apps:
           type: array
           description: Aplikacje, do których konto ma dostęp (ta sama decyzja co w `/api/dostep`).
@@ -907,10 +899,9 @@ components:
         name: { type: string, description: Zakres `profile`. }
         locale: { type: string, description: Zakres `profile`; dziś zawsze `pl`. }
         nexus_grupa:
-          description: |
-            Grupa konta i rola w niej; `null` poza grupą. Członek opłaconej grupy ma w `nexus_plan` plan
-            Grupa (`zespol`) z subskrypcji założyciela. Aplikacja sumuje zadania naraz grupy po `id`.
-          $ref: "#/components/schemas/GrupaKonta"
+          description: WYCOFYWANE — grup (plan „Grupa”) już nie ma, zawsze `null`.
+          deprecated: true
+          type: "null"
     OswiadczeniaKonta:
       description: Treść `userinfo` według zakresów tokenu dostępu.
       allOf:
@@ -970,19 +961,6 @@ components:
           type: string
           enum: [haslo, blokada, usuniecie, wylogowanie, cofniecie]
           description: Powód wylogowania; pole dodatkowe Home, nie część standardu.
-    GrupaKonta:
-      description: |
-        Przynależność konta do grupy (plan Grupa) albo `null` poza grupą; konto należy najwyżej do jednej grupy.
-      x-stan: zaimplementowane
-      type: [object, "null"]
-      additionalProperties: false
-      required: [id, rola]
-      properties:
-        id: { type: string, format: uuid, description: Identyfikator grupy. }
-        rola:
-          type: string
-          enum: [zalozyciel, czlonek]
-          description: "`zalozyciel` płaci za grupę i nią zarządza; `czlonek` pracuje na jej planie i puli."
     Dostep:
       type: object
       additionalProperties: false
@@ -994,6 +972,8 @@ components:
         - konto_aktywne
         - plan
         - nexus_active
+        - nexus_uslugi
+        - nexus_krotnosc_agenta
         - aplikacje
         - grupa
         - email
@@ -1008,14 +988,20 @@ components:
           enum: [konto_nieznane, konto_nieaktywne, null]
           description: Powód odmowy; `null`, gdy dostęp jest.
         konto_aktywne: { type: boolean, description: "`false` dla konta zablokowanego i nieistniejącego." }
-        plan: { type: [string, "null"] }
+        plan:
+          type: [string, "null"]
+          enum: [premium, professional, ultra, bez_limitu, null]
+          description: Jak `nexus_plan`.
         nexus_active: { type: boolean }
+        nexus_uslugi: { type: array, items: { $ref: "#/components/schemas/Usluga" } }
+        nexus_krotnosc_agenta: { $ref: "#/components/schemas/KrotnoscAgenta" }
         aplikacje:
           type: array
           items: { $ref: "#/components/schemas/Aplikacja" }
         grupa:
-          description: Grupa konta i rola w niej (jak `nexus_grupa`); `null` poza grupą i dla konta nieaktywnego.
-          $ref: "#/components/schemas/GrupaKonta"
+          description: WYCOFYWANE — grup już nie ma, zawsze `null`.
+          deprecated: true
+          type: "null"
         email: { type: [string, "null"], description: "`null` dla konta nieaktywnego i nieznanego." }
         email_verified: { type: boolean }
         name: { type: [string, "null"] }

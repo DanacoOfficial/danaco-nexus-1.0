@@ -50,6 +50,18 @@ def test_stale_home_zgadzaja_sie_z_umowa(specyfikacja: dict[str, Any]) -> None:
     assert set(schematy["ZadanieTokenu"]["properties"]["resource"]["enum"]) == set(ZASOBY)
 
 
+def test_plany_i_uslugi_zgadzaja_sie_z_katalogiem_home(specyfikacja: dict[str, Any]) -> None:
+    from nexus_home.oidc.roszczenia import PLANY_UPRAWNIAJACE
+    from nexus_home.platnosci.plany import KATALOG_WG_KODU, USLUGA_AGENT
+
+    schematy = specyfikacja["components"]["schemas"]
+    assert set(schematy["KodPlanu"]["enum"]) == set(KATALOG_WG_KODU)
+    assert schematy["Usluga"]["enum"] == [USLUGA_AGENT]
+    assert set(schematy["KrotnoscAgenta"]["enum"]) == {p.krotnosc_agenta for p in KATALOG_WG_KODU.values()}
+    nexus_plan = schematy["PolaKonta"]["properties"]["nexus_plan"]["enum"]
+    assert set(nexus_plan) - {None} == PLANY_UPRAWNIAJACE
+
+
 @pytest.mark.parametrize(
     "nazwa", ["TokenDostepu", "TokenId", "TokenWylogowania", "OswiadczeniaKonta", "PolaKonta"]
 )

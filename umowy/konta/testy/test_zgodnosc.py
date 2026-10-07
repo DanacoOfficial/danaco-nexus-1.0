@@ -22,7 +22,6 @@ from conftest import (
     pkce,
     wydaj_tokeny,
     zaloguj,
-    zapisz,
 )
 from fastapi.testclient import TestClient
 from nexus_home.api.app import create_app
@@ -59,7 +58,7 @@ def test_propozycje_nie_sa_jeszcze_w_home(klient) -> None:
 
 
 def test_logowanie_tokeny_i_roszczenia(klient, odpowiedzi, zaloz_konto) -> None:
-    email, konto = zaloz_konto("pro")
+    email, konto = zaloz_konto("professional")
     zaloguj(klient, email)
     tokeny = wydaj_tokeny(klient, odpowiedzi)
     assert odpowiedzi.schemat("OdpowiedzTokenu").is_valid(tokeny)
@@ -71,9 +70,14 @@ def test_logowanie_tokeny_i_roszczenia(klient, odpowiedzi, zaloz_konto) -> None:
     blady = [b.message for b in odpowiedzi.schemat("TokenId").iter_errors(tozsamosc)]
     assert not blady, blady
     assert (tozsamosc["nexus_plan"], tozsamosc["nexus_active"], tozsamosc["nexus_apps"]) == (
-        "pro",
+        "professional",
         True,
         WSZYSTKIE,
+    )
+    assert (tozsamosc["nexus_uslugi"], tozsamosc["nexus_krotnosc_agenta"], tozsamosc["nexus_grupa"]) == (
+        ["agent"],
+        5,
+        None,
     )
 
     for metoda in ("get", "post"):
@@ -94,7 +98,7 @@ def test_blad_wymiany_tokenu_ma_ksztalt_oauth(klient, odpowiedzi, zaloz_konto) -
 
 
 def test_odswiezenie_jest_jednorazowe(klient, odpowiedzi, zaloz_konto) -> None:
-    email, _ = zaloz_konto("pro")
+    email, _ = zaloz_konto("professional")
     zaloguj(klient, email)
     refresh = wydaj_tokeny(klient, odpowiedzi)["refresh_token"]
     dane = {"grant_type": "refresh_token", "client_id": KLIENT_OIDC, "refresh_token": refresh}
@@ -124,67 +128,42 @@ def test_authorize_bez_sesji_i_zle_zadania(klient, odpowiedzi) -> None:
 
 
 @pytest.mark.parametrize(
-    ("plan", "status", "dostepne"),
-    [("pro", "aktywna", WSZYSTKIE), ("osobisty", "zalegla", WSZYSTKIE), (None, "brak", WSZYSTKIE)],
+    ("plan", "status", "uslugi"),
+    [
+        ("professional", "aktywna", ["agent"]),
+        ("premium", "zalegla", ["agent"]),
+        ("standard", "aktywna", []),
+        ("free", "aktywna", []),
+        (None, "brak", []),
+    ],
 )
 def test_dostep_tokenem_i_kluczem_daja_ta_sama_decyzje(
-    klient, odpowiedzi, zaloz_konto, plan, status, dostepne
+    klient, odpowiedzi, zaloz_konto, plan, status, uslugi
 ) -> None:
+    """Każdy plan daje wszystkie aplikacje; asystenta Nexus rozstrzyga usługa `agent`."""
     email, konto = zaloz_konto(plan, status)
     zaloguj(klient, email)
     token = wydaj_tokeny(klient, odpowiedzi)["access_token"]
     for aplikacja in WSZYSTKIE:
         po_tokenie = klient.get("/api/dostep/ja", params={"aplikacja": aplikacja}, headers=_bearer(token))
         odpowiedzi.sprawdz("/api/dostep/ja", "get", po_tokenie)
-        assert po_tokenie.json()["dostep"] is (aplikacja in dostepne)
+        assert po_tokenie.json()["dostep"] is True
+        assert po_tokenie.json()["nexus_uslugi"] == uslugi
     po_kluczu = klient.get(f"/api/dostep/konta/{konto}", headers=_bearer(KLUCZ_APLIKACJI))
     odpowiedzi.sprawdz("/api/dostep/konta/{konto_id}", "get", po_kluczu)
-    assert po_kluczu.json()["aplikacje"] == dostepne
+    assert (po_kluczu.json()["aplikacje"], po_kluczu.json()["nexus_uslugi"]) == (WSZYSTKIE, uslugi)
+    assert po_kluczu.json()["grupa"] is None
     userinfo = klient.get("/oauth/userinfo", headers=_bearer(token)).json()
-    assert userinfo["nexus_apps"] == dostepne
-
-
-def test_grupa_konta_w_oswiadczeniach_i_dostepie(klient, odpowiedzi, ustawienia, zaloz_konto) -> None:
-    """Członek opłaconej grupy: `nexus_grupa` i `grupa` z rolą, plan Grupa założyciela; poza grupą `null`."""
-    from nexus_home.models.grupy import CzlonekGrupy, Grupa
-    from nexus_home.platnosci.model import Subskrypcja
-
-    _, zalozyciel = zaloz_konto()
-    email, czlonek = zaloz_konto()
-    grupa = Grupa(id=uuid.uuid4(), zalozyciel_id=zalozyciel, nazwa="Biuro")
-    zapisz(ustawienia, grupa, Subskrypcja(uzytkownik=str(zalozyciel), plan_kod="zespol", status="aktywna"))
-    zapisz(
-        ustawienia,
-        CzlonekGrupy(grupa_id=grupa.id, uzytkownik_id=zalozyciel, rola="zalozyciel"),
-        CzlonekGrupy(grupa_id=grupa.id, uzytkownik_id=czlonek, rola="czlonek"),
+    assert (userinfo["nexus_apps"], userinfo["nexus_uslugi"], userinfo["nexus_grupa"]) == (
+        WSZYSTKIE,
+        uslugi,
+        None,
     )
-    oczekiwana = {"id": str(grupa.id), "rola": "czlonek"}
-
-    zaloguj(klient, email)
-    tokeny = wydaj_tokeny(klient, odpowiedzi)
-    tozsamosc = odczytaj_token(klient, tokeny["id_token"], KLIENT_OIDC)
-    assert odpowiedzi.schemat("TokenId").is_valid(tozsamosc), tozsamosc
-    assert (tozsamosc["nexus_grupa"], tozsamosc["nexus_plan"]) == (oczekiwana, "zespol")
-    info = klient.get("/oauth/userinfo", headers=_bearer(tokeny["access_token"]))
-    odpowiedzi.sprawdz("/oauth/userinfo", "get", info)
-    assert info.json()["nexus_grupa"] == oczekiwana
-    po_tokenie = klient.get(
-        "/api/dostep/ja", params={"aplikacja": "nexus-one"}, headers=_bearer(tokeny["access_token"])
-    )
-    odpowiedzi.sprawdz("/api/dostep/ja", "get", po_tokenie)
-    assert po_tokenie.json()["grupa"] == oczekiwana
-    po_kluczu = klient.get(f"/api/dostep/konta/{zalozyciel}", headers=_bearer(KLUCZ_APLIKACJI))
-    odpowiedzi.sprawdz("/api/dostep/konta/{konto_id}", "get", po_kluczu)
-    assert po_kluczu.json()["grupa"] == {"id": str(grupa.id), "rola": "zalozyciel"}
-
-    poza_grupa, _ = zaloz_konto("pro")
-    zaloguj(klient, poza_grupa)
-    tokeny = wydaj_tokeny(klient, odpowiedzi)
-    assert odczytaj_token(klient, tokeny["id_token"], KLIENT_OIDC)["nexus_grupa"] is None
+    assert userinfo["nexus_active"] is bool(uslugi)
 
 
 def test_bledy_punktow_dostepu(klient, odpowiedzi, zaloz_konto) -> None:
-    email, _ = zaloz_konto("pro")
+    email, _ = zaloz_konto("professional")
     zaloguj(klient, email)
     token = wydaj_tokeny(klient, odpowiedzi)["access_token"]
     przypadki: list[tuple[Any, int]] = [
@@ -207,7 +186,7 @@ def test_bledy_punktow_dostepu(klient, odpowiedzi, zaloz_konto) -> None:
 
 
 def test_wylogowanie_konczy_dostep_wedlug_umowy(klient, odpowiedzi, zaloz_konto) -> None:
-    email, _ = zaloz_konto("pro")
+    email, _ = zaloz_konto("professional")
     zaloguj(klient, email)
     tokeny = wydaj_tokeny(klient, odpowiedzi)
     sprawdz = {"params": {"aplikacja": "nexus-one"}, "headers": _bearer(tokeny["access_token"])}
@@ -231,7 +210,7 @@ def test_wylogowanie_konczy_dostep_wedlug_umowy(klient, odpowiedzi, zaloz_konto)
 
 
 def test_zmiana_hasla_i_koniec_sesji(klient, odpowiedzi, zaloz_konto) -> None:
-    email, _ = zaloz_konto("pro")
+    email, _ = zaloz_konto("professional")
     zaloguj(klient, email)
     token = wydaj_tokeny(klient, odpowiedzi)["access_token"]
     zmiana = klient.post(
@@ -250,7 +229,7 @@ def test_zmiana_hasla_i_koniec_sesji(klient, odpowiedzi, zaloz_konto) -> None:
 
 
 def test_zablokowane_konto_nie_ma_dostepu_i_nie_ujawnia_danych(klient, odpowiedzi, zaloz_konto) -> None:
-    _, konto = zaloz_konto("pro", active=False)
+    _, konto = zaloz_konto("professional", active=False)
     odpowiedz = klient.get(f"/api/dostep/konta/{konto}", headers=_bearer(KLUCZ_APLIKACJI))
     odpowiedzi.sprawdz("/api/dostep/konta/{konto_id}", "get", odpowiedz)
     dane = odpowiedz.json()
@@ -263,7 +242,7 @@ def test_zablokowane_konto_nie_ma_dostepu_i_nie_ujawnia_danych(klient, odpowiedz
 
 
 def test_wylogowanie_end_session(klient, odpowiedzi, zaloz_konto) -> None:
-    email, _ = zaloz_konto("pro")
+    email, _ = zaloz_konto("professional")
     zaloguj(klient, email)
     tokeny = wydaj_tokeny(klient, odpowiedzi)
     parametry = {
