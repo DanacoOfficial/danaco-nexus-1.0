@@ -234,4 +234,3 @@ def do_kupienia(pozycja: PlanKatalogu, okres: str, ustawienia: UstawieniaPlatnos
     if pozycja.oplata_za_miejsce and not ustawienia.cena_miejsca(okres):
         return False
     return kwota_gr > 0 and bool(ustawienia.cena_stripe(pozycja.kod, okres))
-

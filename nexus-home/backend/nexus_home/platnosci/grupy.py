@@ -126,9 +126,7 @@ async def miejsca_grupy(database: Database, zalozyciel: uuid.UUID) -> int:
     zastępczą, dopóki subskrypcji nie ma (konto testowe, okres przed pierwszą płatnością).
     """
     async with database.session() as session:
-        rekord = await session.scalar(
-            select(Subskrypcja).where(Subskrypcja.uzytkownik == str(zalozyciel))
-        )
+        rekord = await session.scalar(select(Subskrypcja).where(Subskrypcja.uzytkownik == str(zalozyciel)))
     if rekord is not None and rekord.plan_kod == PLAN_GRUPY and rekord.miejsca > 1:
         return rekord.miejsca
     return miejsca_planu(PLAN_GRUPY)
@@ -137,9 +135,7 @@ async def miejsca_grupy(database: Database, zalozyciel: uuid.UUID) -> int:
 async def czlonkostwo(database: Database, uzytkownik: uuid.UUID) -> CzlonekGrupy | None:
     """Wpis przynależności konta do grupy albo ``None``."""
     async with database.session() as session:
-        return await session.scalar(
-            select(CzlonekGrupy).where(CzlonekGrupy.uzytkownik_id == uzytkownik)
-        )
+        return await session.scalar(select(CzlonekGrupy).where(CzlonekGrupy.uzytkownik_id == uzytkownik))
 
 
 async def konto_rozliczeniowe(database: Database, uzytkownik: uuid.UUID) -> uuid.UUID:
@@ -220,9 +216,7 @@ async def grupa_uzytkownika(database: Database, uzytkownik: uuid.UUID) -> Grupa 
 async def czlonkowie(database: Database, grupa_id: uuid.UUID) -> list[CzlonekOpis]:
     """Skład grupy z adresami i nazwami kont; założyciel zawsze pierwszy."""
     async with database.session() as session:
-        wpisy = (
-            await session.scalars(select(CzlonekGrupy).where(CzlonekGrupy.grupa_id == grupa_id))
-        ).all()
+        wpisy = (await session.scalars(select(CzlonekGrupy).where(CzlonekGrupy.grupa_id == grupa_id))).all()
         konta = {
             konto.id: konto
             for konto in (
@@ -260,9 +254,7 @@ async def zaloz(database: Database, zalozyciel: uuid.UUID, nazwa: str = "") -> G
     async with database.session() as session:
         session.add(grupa)
         await session.flush()
-        session.add(
-            CzlonekGrupy(grupa_id=grupa.id, uzytkownik_id=zalozyciel, rola=ROLA_ZALOZYCIEL)
-        )
+        session.add(CzlonekGrupy(grupa_id=grupa.id, uzytkownik_id=zalozyciel, rola=ROLA_ZALOZYCIEL))
     return grupa
 
 
@@ -308,9 +300,7 @@ async def zaproszenia_oczekujace(database: Database, grupa_id: uuid.UUID) -> lis
     teraz = utcnow()
     async with database.session() as session:
         wszystkie = (
-            await session.scalars(
-                select(ZaproszenieGrupy).where(ZaproszenieGrupy.grupa_id == grupa_id)
-            )
+            await session.scalars(select(ZaproszenieGrupy).where(ZaproszenieGrupy.grupa_id == grupa_id))
         ).all()
     return [z for z in wszystkie if z.przyjete_at is None and z.wygasa_at > teraz]
 
@@ -357,9 +347,7 @@ async def _zaproszenie_do_przyjecia(
     return zaproszenie, grupa
 
 
-async def podglad_zaproszenia(
-    database: Database, token: str, uzytkownik: uuid.UUID
-) -> PodgladZaproszenia:
+async def podglad_zaproszenia(database: Database, token: str, uzytkownik: uuid.UUID) -> PodgladZaproszenia:
     """Grupa, założyciel i termin ważności — to, co zaproszony widzi przed przyjęciem.
 
     Warunki są te same co przy przyjęciu, więc odmowa pada już tutaj, zanim ktoś kliknie
@@ -398,14 +386,10 @@ async def usun_czlonka(database: Database, grupa: Grupa, kto: uuid.UUID, kogo: u
     if kto != kogo:
         await _sprawdz_zalozyciela(database, grupa, kto)
     if kogo == grupa.zalozyciel_id:
-        raise BladGrupy(
-            "Założyciel nie może wyjść z grupy, dopóki nie przekaże roli komuś innemu."
-        )
+        raise BladGrupy("Założyciel nie może wyjść z grupy, dopóki nie przekaże roli komuś innemu.")
     async with database.session() as session:
         await session.execute(
-            delete(CzlonekGrupy).where(
-                CzlonekGrupy.grupa_id == grupa.id, CzlonekGrupy.uzytkownik_id == kogo
-            )
+            delete(CzlonekGrupy).where(CzlonekGrupy.grupa_id == grupa.id, CzlonekGrupy.uzytkownik_id == kogo)
         )
 
 
@@ -431,16 +415,12 @@ async def przekaz_zalozyciela(database: Database, grupa: Grupa, kto: uuid.UUID, 
         )
     async with database.session() as session:
         nowy = await session.scalar(
-            select(CzlonekGrupy).where(
-                CzlonekGrupy.grupa_id == grupa.id, CzlonekGrupy.uzytkownik_id == komu
-            )
+            select(CzlonekGrupy).where(CzlonekGrupy.grupa_id == grupa.id, CzlonekGrupy.uzytkownik_id == komu)
         )
         if nowy is None:
             raise BladGrupy("Ta osoba nie należy do grupy.")
         stary = await session.scalar(
-            select(CzlonekGrupy).where(
-                CzlonekGrupy.grupa_id == grupa.id, CzlonekGrupy.uzytkownik_id == kto
-            )
+            select(CzlonekGrupy).where(CzlonekGrupy.grupa_id == grupa.id, CzlonekGrupy.uzytkownik_id == kto)
         )
         nowy.rola = ROLA_ZALOZYCIEL
         if stary is not None:

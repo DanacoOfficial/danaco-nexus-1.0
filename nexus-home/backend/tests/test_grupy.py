@@ -14,10 +14,10 @@ from pathlib import Path
 import pytest
 import pytest_asyncio
 
-from nexus.db import Database
-from nexus.models.portal import PortalUser
-from nexus.platnosci import grupy
-from nexus.portal.konta import utworz_konto
+from nexus_home.db import Database
+from nexus_home.konta import utworz_konto
+from nexus_home.models.konta import PortalUser
+from nexus_home.platnosci import grupy
 
 HASLO = "Haslo-Testera-2026!"
 
@@ -259,28 +259,45 @@ async def test_konto_nalezy_najwyzej_do_jednej_grupy(baza: Database) -> None:
 # Reguły grupy pilnuje warstwa usług (testy wyżej). Tu sprawdzamy, że API ich nie omija
 # i że odmowa dochodzi do użytkownika jako czytelny powód, a nie jako pięćsetka.
 
+from collections.abc import Iterator  # noqa: E402
+
 from fastapi.testclient import TestClient  # noqa: E402
-from test_api import HEADERS, PASSWORD, client, set_password, settings  # noqa: E402, F401
 
-from nexus.config import Settings  # noqa: E402
+from nexus_home.api.app import create_app  # noqa: E402
+from nexus_home.config import Settings  # noqa: E402
+
+HEADERS = {"X-Nexus-Request": "1"}
 
 
-def zaloguj(klient: TestClient, ustawienia: Settings) -> None:  # noqa: F811
-    set_password(ustawienia)
-    assert (
-        klient.post(
-            "/api/auth/login", json={"username": "admin", "password": PASSWORD}, headers=HEADERS
-        ).status_code
-        == 200
+@pytest.fixture
+def settings(tmp_path: Path) -> Settings:
+    return Settings(
+        data_dir=tmp_path / "data",
+        database_url=f"sqlite+aiosqlite:///{(tmp_path / 'nexus-home.db').as_posix()}",
+        cookie_secure=False,
+        cookie_domain="",
+        public_url="https://danaco-nexus.test",
     )
 
 
+@pytest.fixture
+def client(settings: Settings) -> Iterator[TestClient]:
+    with TestClient(create_app(settings, dzienniki=False)) as test_client:
+        yield test_client
+
+
+def zaloguj(klient: TestClient, ustawienia: Settings) -> None:
+    """Zakłada konto na planie Osobistym i loguje je sesją Nexus Home."""
+    w_bazie(ustawienia, lambda baza: konto(baza, "sam@example.com", plan="osobisty"))
+    zaloguj_konto(klient, "sam@example.com")
+
+
 def test_bez_grupy_api_mowi_ile_jest_miejsc(
-    client: TestClient,  # noqa: F811
-    settings: Settings,  # noqa: F811
+    client: TestClient,
+    settings: Settings,
 ) -> None:
     zaloguj(client, settings)
-    odpowiedz = client.get("/api/grupa", headers=HEADERS)
+    odpowiedz = client.get("/api/konto/grupa", headers=HEADERS)
     assert odpowiedz.status_code == 200, odpowiedz.text
     dane = odpowiedz.json()
     assert dane["grupa"] is None
@@ -288,45 +305,43 @@ def test_bez_grupy_api_mowi_ile_jest_miejsc(
 
 
 def test_zalozenie_bez_planu_grupowego_konczy_sie_czytelna_odmowa(
-    client: TestClient,  # noqa: F811
-    settings: Settings,  # noqa: F811
+    client: TestClient,
+    settings: Settings,
 ) -> None:
-    """Konto administratora instalacji nie jest kontem klienta — ma to usłyszeć wprost.
-
-    Komunikat „Nie znaleziono konta” wyglądałby na awarię bazy, a to jest zwykła odmowa
-    z powodu, który da się naprawić: grupę zakłada się z konta z portalu.
-    """
+    """Odmowa mówi, co zrobić: grupę zakłada się na planie Grupa — a nie wygląda na awarię."""
     zaloguj(client, settings)
-    odpowiedz = client.post("/api/grupa", json={"nazwa": "Zespół"}, headers=HEADERS)
+    odpowiedz = client.post("/api/konto/grupa", json={"nazwa": "Zespół"}, headers=HEADERS)
     assert odpowiedz.status_code == 400, odpowiedz.text
     detal = odpowiedz.json()["detail"]
-    assert "kontem klienta" in detal
+    assert "planie Grupa" in detal
     assert "Nie znaleziono" not in detal
 
 
 def test_dzialania_w_nieistniejacej_grupie_daja_404(
-    client: TestClient,  # noqa: F811
-    settings: Settings,  # noqa: F811
+    client: TestClient,
+    settings: Settings,
 ) -> None:
     zaloguj(client, settings)
     for metoda, adres, tresc in (
-        ("post", "/api/grupa/zaproszenia", {"email": "ktos@example.com"}),
-        ("delete", "/api/grupa", None),
+        ("post", "/api/konto/grupa/zaproszenia", {"email": "ktos@example.com"}),
+        ("delete", "/api/konto/grupa", None),
     ):
         odpowiedz = getattr(client, metoda)(adres, headers=HEADERS, **({"json": tresc} if tresc else {}))
         assert odpowiedz.status_code == 404, f"{adres}: {odpowiedz.text}"
 
 
-def test_punkty_grupy_wymagaja_sesji(client: TestClient) -> None:  # noqa: F811
-    assert client.get("/api/grupa", headers=HEADERS).status_code == 401
-    assert client.post("/api/grupa", json={"nazwa": "x"}, headers=HEADERS).status_code == 401
-    assert client.post("/api/grupa/podglad", json={"token": "t" * 20}, headers=HEADERS).status_code == 401
+def test_punkty_grupy_wymagaja_sesji(client: TestClient) -> None:
+    assert client.get("/api/konto/grupa", headers=HEADERS).status_code == 401
+    assert client.post("/api/konto/grupa", json={"nazwa": "x"}, headers=HEADERS).status_code == 401
+    assert (
+        client.post("/api/konto/grupa/podglad", json={"token": "t" * 20}, headers=HEADERS).status_code == 401
+    )
 
 
 @pytest.mark.asyncio
 async def test_miejsca_bierze_sie_z_oplaconej_subskrypcji(baza: Database) -> None:
     """Plan „Grupa” kosztuje za użytkownika — miejsc jest tyle, ile opłacono, nie tyle, ile w limicie."""
-    from nexus.platnosci.model import Subskrypcja
+    from nexus_home.platnosci.model import Subskrypcja
 
     szef = await konto(baza, "szef@example.com")
     async with baza.session() as session:
@@ -349,7 +364,7 @@ async def test_bez_subskrypcji_miejsca_biora_sie_z_limitu_planu(baza: Database) 
 
 
 async def subskrypcja(database: Database, konto_id: uuid.UUID, plan: str, status: str) -> None:
-    from nexus.platnosci.model import Subskrypcja
+    from nexus_home.platnosci.model import Subskrypcja
 
     async with database.session() as session:
         session.add(Subskrypcja(uzytkownik=str(konto_id), plan_kod=plan, status=status, okres="miesiac"))
@@ -358,7 +373,7 @@ async def subskrypcja(database: Database, konto_id: uuid.UUID, plan: str, status
 async def zmien_status(database: Database, konto_id: uuid.UUID, status: str) -> None:
     from sqlalchemy import update
 
-    from nexus.platnosci.model import Subskrypcja
+    from nexus_home.platnosci.model import Subskrypcja
 
     async with database.session() as session:
         await session.execute(
@@ -383,7 +398,7 @@ def zakres(limity) -> tuple[int, int, bool]:
 @pytest.mark.asyncio
 async def test_czlonek_oplaconej_grupy_ma_limity_planu_grupa(baza: Database) -> None:
     """Członek pracuje na tym samym planie co założyciel: 8 zadań naraz, 10 GB, synchronizacja."""
-    from nexus.platnosci.uprawnienia import limity_uzytkownika
+    from nexus_home.platnosci.uprawnienia import limity_uzytkownika
 
     _, szef, pracownik = await grupa_z_czlonkiem(baza)
 
@@ -397,7 +412,7 @@ async def test_czlonek_oplaconej_grupy_ma_limity_planu_grupa(baza: Database) -> 
 
 @pytest.mark.asyncio
 async def test_po_wyjsciu_z_grupy_czlonek_wraca_do_wlasnych_limitow(baza: Database) -> None:
-    from nexus.platnosci.uprawnienia import limity_uzytkownika
+    from nexus_home.platnosci.uprawnienia import limity_uzytkownika
 
     grupa, _, pracownik = await grupa_z_czlonkiem(baza)
     await grupy.usun_czlonka(baza, grupa, pracownik, pracownik)
@@ -408,7 +423,7 @@ async def test_po_wyjsciu_z_grupy_czlonek_wraca_do_wlasnych_limitow(baza: Databa
 @pytest.mark.asyncio
 async def test_po_wygasnieciu_subskrypcji_grupy_czlonek_wraca_do_wlasnego_planu(baza: Database) -> None:
     """Grupa bez opłaty nie daje nic ponad własny plan członka — także gdy ten ma własny Pro."""
-    from nexus.platnosci.uprawnienia import limity_uzytkownika
+    from nexus_home.platnosci.uprawnienia import limity_uzytkownika
 
     _, szef, pracownik = await grupa_z_czlonkiem(baza)
     await subskrypcja(baza, pracownik, "pro", "aktywna")
@@ -426,7 +441,7 @@ async def test_po_wygasnieciu_subskrypcji_grupy_czlonek_wraca_do_wlasnego_planu(
 
 @pytest.mark.asyncio
 async def test_grupa_bez_oplaconego_planu_nie_rozszerza_limitow_czlonka(baza: Database) -> None:
-    from nexus.platnosci.uprawnienia import limity_uzytkownika
+    from nexus_home.platnosci.uprawnienia import limity_uzytkownika
 
     szef = await konto(baza, "szef@example.com")
     pracownik = await konto(baza, "pracownik@example.com", plan="osobisty")
@@ -448,9 +463,9 @@ async def test_plan_grupy_czlonka_idzie_za_limitami(baza: Database) -> None:
     # Klucz subskrypcji to napis — ten sam wynik dla identyfikatora podanego tekstem.
     tekstem = await grupy.plan_grupy_czlonka(baza, str(pracownik))
     assert tekstem is not None and tekstem.grupa == "Kancelaria"
-    # Założyciel ma własną subskrypcję, a login administratora instalacji jest poza grupami.
+    # Założyciel ma własną subskrypcję, a klucz niebędący identyfikatorem konta jest poza grupami.
     assert await grupy.plan_grupy_czlonka(baza, szef) is None
-    assert await grupy.plan_grupy_czlonka(baza, "admin") is None
+    assert await grupy.plan_grupy_czlonka(baza, "szef@example.com") is None
 
     await zmien_status(baza, szef, "anulowana")
     assert await grupy.plan_grupy_czlonka(baza, pracownik) is None
@@ -460,56 +475,10 @@ async def test_plan_grupy_czlonka_idzie_za_limitami(baza: Database) -> None:
     assert await grupy.plan_grupy_czlonka(baza, pracownik) is None
 
 
-@pytest.mark.asyncio
-async def test_zmiana_subskrypcji_zalozyciela_uzgadnia_chmure_czlonkow(
-    baza: Database, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    """Członek z własnym Nextcloudem dostaje limit grupy od razu, a nie przy wejściu do Nexusa."""
-    import nexus.chmura_konta as chmura
-
-    _, szef, pracownik = await grupa_z_czlonkiem(baza)
-    uzgodnione: list[uuid.UUID] = []
-
-    async def zapisz(_ustawienia: object, _baza: object, owner: uuid.UUID, *_: object, **__: object) -> None:
-        uzgodnione.append(owner)
-
-    monkeypatch.setattr(chmura, "konto_chmury", lambda _ustawienia, _owner: object())
-    monkeypatch.setattr(chmura, "konto_wedlug_planu", zapisz)
-
-    await chmura.uzgodnij_limit_po_zmianie_planu(None, baza, szef)  # type: ignore[arg-type]
-    assert uzgodnione == [szef, pracownik]
-
-    uzgodnione.clear()
-    await chmura.uzgodnij_limit_po_zmianie_planu(None, baza, pracownik)  # type: ignore[arg-type]
-    assert uzgodnione == [pracownik], "członek nie pociąga za sobą reszty grupy"
-
-
-@pytest.mark.asyncio
-async def test_blad_chmury_jednego_konta_nie_zatrzymuje_uzgadniania_reszty(
-    baza: Database, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    """Wyjątek przy założycielu (np. błąd bazy przy limitach) nie może zostawić członków ze starym limitem."""
-    import nexus.chmura_konta as chmura
-
-    _, szef, pracownik = await grupa_z_czlonkiem(baza)
-    uzgodnione: list[uuid.UUID] = []
-
-    async def zapisz(_ustawienia: object, _baza: object, owner: uuid.UUID, *_: object, **__: object) -> None:
-        if owner == szef:
-            raise RuntimeError("baza chwilowo niedostępna")
-        uzgodnione.append(owner)
-
-    monkeypatch.setattr(chmura, "konto_chmury", lambda _ustawienia, _owner: object())
-    monkeypatch.setattr(chmura, "konto_wedlug_planu", zapisz)
-
-    await chmura.uzgodnij_limit_po_zmianie_planu(None, baza, szef)  # type: ignore[arg-type]
-    assert uzgodnione == [pracownik]
-
-
 def test_kasa_grupy_to_oplata_za_plan_i_za_miejsca() -> None:
     """Cennik z 28.09.2026: Grupa = opłata jak za Pro + 49 zł za każdego użytkownika (min. 2)."""
-    from nexus.platnosci.plany import pozycja_katalogu
-    from nexus.platnosci.uslugi import MIEJSC_MAX, MIEJSC_MIN, _pozycje_zakupu
+    from nexus_home.platnosci.plany import pozycja_katalogu
+    from nexus_home.platnosci.uslugi import MIEJSC_MAX, MIEJSC_MIN, _pozycje_zakupu
 
     grupowy = pozycja_katalogu("zespol")
     assert grupowy is not None and grupowy.oplata_za_miejsce
@@ -532,8 +501,8 @@ def test_miejsca_i_plan_z_subskrypcji_z_dwiema_pozycjami() -> None:
 
     Kolejność pozycji w subskrypcji nie ma znaczenia.
     """
-    from nexus.platnosci.konfiguracja import UstawieniaPlatnosci
-    from nexus.platnosci.uslugi import _ceny_subskrypcji, _miejsca_subskrypcji
+    from nexus_home.platnosci.konfiguracja import UstawieniaPlatnosci
+    from nexus_home.platnosci.uslugi import _ceny_subskrypcji, _miejsca_subskrypcji
 
     ustawienia = UstawieniaPlatnosci(
         stripe_klucz="sk_test_x", ceny="zespol:miesiac=price_plan;miejsca:miesiac=price_miejsce"
@@ -556,8 +525,8 @@ def test_miejsca_i_plan_z_subskrypcji_z_dwiema_pozycjami() -> None:
 
 
 def test_grupa_bez_ceny_miejsca_nie_jest_do_kupienia() -> None:
-    from nexus.platnosci.konfiguracja import UstawieniaPlatnosci
-    from nexus.platnosci.plany import do_kupienia, pozycja_katalogu
+    from nexus_home.platnosci.konfiguracja import UstawieniaPlatnosci
+    from nexus_home.platnosci.plany import do_kupienia, pozycja_katalogu
 
     grupowy = pozycja_katalogu("zespol")
     assert grupowy is not None
@@ -571,10 +540,10 @@ def test_grupa_bez_ceny_miejsca_nie_jest_do_kupienia() -> None:
 
 @pytest.mark.asyncio
 async def test_ekran_platnosci_czlonka_pokazuje_limity_grupy(baza: Database) -> None:
-    """Moduł Twój plan ma pokazywać limity, które serwer stosuje, a nie zakres próbny członka."""
-    from nexus.api.modules.platnosci import _subskrypcja_json
-    from nexus.platnosci.konfiguracja import ustawienia_platnosci
-    from nexus.platnosci.uslugi import subskrypcja_uzytkownika
+    """Ekran planów ma pokazywać limity, które obowiązują konto, a nie zakres próbny członka."""
+    from nexus_home.api.platnosci import _subskrypcja_json
+    from nexus_home.platnosci.konfiguracja import ustawienia_platnosci
+    from nexus_home.platnosci.uslugi import subskrypcja_uzytkownika
 
     _, _, pracownik = await grupa_z_czlonkiem(baza)
     rekord = await subskrypcja_uzytkownika(baza, str(pracownik))
@@ -585,15 +554,12 @@ async def test_ekran_platnosci_czlonka_pokazuje_limity_grupy(baza: Database) -> 
     assert dane["limity"]["synchronizacja"]
 
 
-# --- grupa w aplikacji: zadania naraz, przekazanie roli, przyjęcie zaproszenia -------------------
+# --- grupa przez API: przekazanie roli ----------------------------------------------------------
 
 import asyncio  # noqa: E402
 
-import nexus.api.modules.grupy as api_grupy  # noqa: E402
-from nexus.db import Conversation, Run  # noqa: E402
 
-
-def w_bazie(ustawienia: Settings, praca):  # type: ignore[no-untyped-def]  # noqa: F811
+def w_bazie(ustawienia: Settings, praca):  # type: ignore[no-untyped-def]
     """Wykonuje ``praca(baza)`` na bazie aplikacji testowej."""
 
     async def run():  # type: ignore[no-untyped-def]
@@ -607,9 +573,8 @@ def w_bazie(ustawienia: Settings, praca):  # type: ignore[no-untyped-def]  # noq
     return asyncio.run(run())
 
 
-def grupa_w_aplikacji(ustawienia: Settings) -> tuple[uuid.UUID, uuid.UUID]:  # noqa: F811
-    """Opłacona grupa z założycielem i członkiem — konta portalu logujące się do aplikacji."""
-    set_password(ustawienia)
+def grupa_w_aplikacji(ustawienia: Settings) -> tuple[uuid.UUID, uuid.UUID]:
+    """Opłacona grupa z założycielem i członkiem — konta logujące się sesją Nexus Home."""
 
     async def praca(baza: Database) -> tuple[uuid.UUID, uuid.UUID]:
         _, szef, pracownik = await grupa_z_czlonkiem(baza)
@@ -620,143 +585,56 @@ def grupa_w_aplikacji(ustawienia: Settings) -> tuple[uuid.UUID, uuid.UUID]:  # n
 
 def zaloguj_konto(klient: TestClient, email: str) -> None:
     klient.cookies.clear()
-    odpowiedz = klient.post("/api/auth/login", json={"username": email, "password": HASLO}, headers=HEADERS)
+    odpowiedz = klient.post("/api/konto/logowanie", json={"email": email, "password": HASLO}, headers=HEADERS)
     assert odpowiedz.status_code == 200, odpowiedz.text
 
 
-def sledz_chmure(monkeypatch: pytest.MonkeyPatch) -> list[uuid.UUID]:
-    """Zapisuje konta, dla których API zleca uzgodnienie limitu chmury."""
-    uzgodnione: list[uuid.UUID] = []
-
-    async def zapisz(_ustawienia: object, _baza: object, owner: uuid.UUID) -> None:
-        uzgodnione.append(owner)
-
-    monkeypatch.setattr(api_grupy, "uzgodnij_limit_po_zmianie_planu", zapisz)
-    return uzgodnione
-
-
-def test_zadania_naraz_licza_sie_dla_calej_grupy(
-    client: TestClient,  # noqa: F811
-    settings: Settings,  # noqa: F811
-) -> None:
-    """Cennik: „Osiem zadań naraz, więc kilka osób pracuje jednocześnie” — osiem na grupę.
-
-    Liczone osobno dla każdego członka dawało grupie z 20 miejscami 160 zadań naraz.
-    """
+def test_przekazanie_roli_wymaga_planu_grupa(client: TestClient, settings: Settings) -> None:
     szef, pracownik = grupa_w_aplikacji(settings)
-
-    async def zajmij(baza: Database) -> list[uuid.UUID]:
-        przebiegi = []
-        async with baza.session() as session:
-            for numer in range(8):
-                rozmowa = Conversation(owner_id=szef if numer < 5 else pracownik, title=f"Zadanie {numer}")
-                session.add(rozmowa)
-                await session.flush()
-                przebieg = Run(conversation_id=rozmowa.id, status="running")
-                session.add(przebieg)
-                await session.flush()
-                przebiegi.append(przebieg.id)
-        return przebiegi
-
-    przebiegi = w_bazie(settings, zajmij)
-
-    for email in ("pracownik@example.com", "szef@example.com"):
-        zaloguj_konto(client, email)
-        rozmowa = client.post("/api/conversations", json={}, headers=HEADERS).json()["id"]
-        odmowa = client.post(
-            f"/api/conversations/{rozmowa}/messages", json={"text": "Zadanie"}, headers=HEADERS
-        )
-        assert odmowa.status_code == 409, f"{email}: {odmowa.text}"
-        assert "8 zadań naraz" in odmowa.json()["detail"]
-
-    async def zakoncz(baza: Database) -> None:
-        async with baza.session() as session:
-            przebieg = await session.get(Run, przebiegi[0])
-            przebieg.status = "done"
-
-    w_bazie(settings, zakoncz)
-    zaloguj_konto(client, "pracownik@example.com")
-    rozmowa = client.post("/api/conversations", json={}, headers=HEADERS).json()["id"]
-    wolne = client.post(f"/api/conversations/{rozmowa}/messages", json={"text": "Zadanie"}, headers=HEADERS)
-    assert wolne.status_code == 202, wolne.text
-
-
-def test_przekazanie_roli_wymaga_planu_grupa_i_uzgadnia_chmure_grupy(
-    client: TestClient,  # noqa: F811
-    settings: Settings,  # noqa: F811
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    szef, pracownik = grupa_w_aplikacji(settings)
-    uzgodnione = sledz_chmure(monkeypatch)
     zaloguj_konto(client, "szef@example.com")
 
-    odmowa = client.post("/api/grupa/zalozyciel", json={"uzytkownik_id": str(pracownik)}, headers=HEADERS)
+    odmowa = client.post(
+        "/api/konto/grupa/zalozyciel", json={"uzytkownik_id": str(pracownik)}, headers=HEADERS
+    )
     assert odmowa.status_code == 400, odmowa.text
     assert "plan Grupa" in odmowa.json()["detail"]
-    assert client.get("/api/grupa", headers=HEADERS).json()["grupa"]["jestem_zalozycielem"] is True
-    assert uzgodnione == []
+    assert client.get("/api/konto/grupa", headers=HEADERS).json()["grupa"]["jestem_zalozycielem"] is True
 
     w_bazie(settings, lambda baza: subskrypcja(baza, pracownik, grupy.PLAN_GRUPY, "aktywna"))
     przekazanie = client.post(
-        "/api/grupa/zalozyciel", json={"uzytkownik_id": str(pracownik)}, headers=HEADERS
+        "/api/konto/grupa/zalozyciel", json={"uzytkownik_id": str(pracownik)}, headers=HEADERS
     )
     assert przekazanie.status_code == 200, przekazanie.text
     assert przekazanie.json()["grupa"]["jestem_zalozycielem"] is False
-    # Limity wszystkich członków idą teraz za subskrypcją nowego założyciela.
-    assert sorted(uzgodnione) == sorted([szef, pracownik])
-
-
-def test_przyjecie_zaproszenia_uzgadnia_chmure_przyjmujacego(
-    client: TestClient,  # noqa: F811
-    settings: Settings,  # noqa: F811
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    """Członek z własnym Nextcloudem dostaje limit grupy od razu, a nie przy wejściu do chmury."""
-    set_password(settings)
-
-    async def przygotuj(baza: Database) -> tuple[uuid.UUID, str]:
-        szef = await konto(baza, "szef@example.com")
-        pracownik = await konto(baza, "pracownik@example.com", plan="osobisty")
-        await subskrypcja(baza, szef, grupy.PLAN_GRUPY, "aktywna")
-        grupa = await grupy.zaloz(baza, szef)
-        return pracownik, await grupy.zapros(baza, grupa, szef, "pracownik@example.com")
-
-    pracownik, token = w_bazie(settings, przygotuj)
-    uzgodnione = sledz_chmure(monkeypatch)
     zaloguj_konto(client, "pracownik@example.com")
-
-    przyjecie = client.post("/api/grupa/przyjmij", json={"token": token}, headers=HEADERS)
-
-    assert przyjecie.status_code == 200, przyjecie.text
-    assert uzgodnione == [pracownik]
+    assert client.get("/api/konto/grupa", headers=HEADERS).json()["grupa"]["jestem_zalozycielem"] is True
 
 
 # --- odsyłacz zaproszenia, podgląd i przyjęcie ------------------------------------------------
 #
-# Odsyłacz prowadził do `/portal/grupa`, której portal nie ma (404), więc zaproszenia nie dało
-# się przyjąć. Teraz prowadzi do modułu Płatności, a karta zaproszenia pokazuje grupę
-# i założyciela tylko temu, na czyje konto zaproszenie wystawiono.
+# Odsyłacz prowadzi do ekranu planów konta, a karta zaproszenia pokazuje grupę i założyciela
+# tylko temu, na czyje konto zaproszenie wystawiono.
 
 from datetime import timedelta  # noqa: E402
 from urllib.parse import parse_qs, urlsplit  # noqa: E402
 
 from sqlalchemy import update  # noqa: E402
 
-from nexus.db import utcnow  # noqa: E402
-from nexus.models.grupy import ZaproszenieGrupy  # noqa: E402
+from nexus_home.db import utcnow  # noqa: E402
+from nexus_home.models.grupy import ZaproszenieGrupy  # noqa: E402
 
 
-def test_odsylacz_zaproszenia_prowadzi_do_modulu_platnosci() -> None:
-    """Jedna funkcja, jedna postać — ta sama dla API i dla wiadomości e-mail.
+def test_odsylacz_zaproszenia_prowadzi_do_ekranu_planow() -> None:
+    """Jedna funkcja, jedna postać odsyłacza.
 
     Token we fragmencie adresu: przeglądarka nie wysyła go serwerowi (dziennik dostępu, Referer).
     """
-    assert grupy.odsylacz_zaproszenia("abc_-1") == "/m/platnosci#zaproszenie=abc_-1"
+    assert grupy.odsylacz_zaproszenia("abc_-1") == "/konto/plany#zaproszenie=abc_-1"
     assert (
         grupy.odsylacz_zaproszenia("abc", "https://danaco-nexus.pl/")
-        == "https://danaco-nexus.pl/m/platnosci#zaproszenie=abc"
+        == "https://danaco-nexus.pl/konto/plany#zaproszenie=abc"
     )
-    assert grupy.odsylacz_zaproszenia("a&b=c") == "/m/platnosci#zaproszenie=a%26b%3Dc"
+    assert grupy.odsylacz_zaproszenia("a&b=c") == "/konto/plany#zaproszenie=a%26b%3Dc"
     assert "?" not in grupy.odsylacz_zaproszenia("abc", "https://danaco-nexus.pl")
 
 
@@ -814,7 +692,7 @@ async def test_wygasle_zaproszenie_odmawia_juz_w_podgladzie(baza: Database) -> N
 @pytest.mark.asyncio
 async def test_przyjecie_odmawia_gdy_miejsc_ubylo_po_zaproszeniu(baza: Database) -> None:
     """Zapraszanie liczy miejsca, ale założyciel może je potem zmniejszyć w portalu Stripe."""
-    from nexus.platnosci.model import Subskrypcja
+    from nexus_home.platnosci.model import Subskrypcja
 
     szef = await konto(baza, "szef@example.com")
     jeden = await konto(baza, "jeden@example.com", plan="osobisty")
@@ -832,13 +710,8 @@ async def test_przyjecie_odmawia_gdy_miejsc_ubylo_po_zaproszeniu(baza: Database)
     assert len(await grupy.czlonkowie(baza, grupa.id)) == 2
 
 
-def test_odsylacz_z_api_prowadzi_przez_podglad_do_przyjecia(
-    client: TestClient,  # noqa: F811
-    settings: Settings,  # noqa: F811
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    """Założyciel dostaje odsyłacz do modułu Płatności, a z niego zaproszony przyjmuje zaproszenie."""
-    set_password(settings)
+def test_odsylacz_z_api_prowadzi_przez_podglad_do_przyjecia(client: TestClient, settings: Settings) -> None:
+    """Założyciel dostaje odsyłacz do ekranu planów, a z niego zaproszony przyjmuje zaproszenie."""
 
     async def przygotuj(baza: Database) -> None:
         szef = await konto(baza, "szef@example.com")
@@ -847,25 +720,26 @@ def test_odsylacz_z_api_prowadzi_przez_podglad_do_przyjecia(
         await grupy.zaloz(baza, szef, "Kancelaria")
 
     w_bazie(settings, przygotuj)
-    sledz_chmure(monkeypatch)
 
     zaloguj_konto(client, "szef@example.com")
-    wydane = client.post("/api/grupa/zaproszenia", json={"email": "pracownik@example.com"}, headers=HEADERS)
+    wydane = client.post(
+        "/api/konto/grupa/zaproszenia", json={"email": "pracownik@example.com"}, headers=HEADERS
+    )
     assert wydane.status_code == 201, wydane.text
     odsylacz = urlsplit(wydane.json()["odsylacz"])
-    assert (odsylacz.scheme, odsylacz.netloc, odsylacz.path) == ("", "", "/m/platnosci")
+    assert (odsylacz.scheme, odsylacz.netloc, odsylacz.path) == ("https", "danaco-nexus.test", "/konto/plany")
     # Token we fragmencie adresu — przeglądarka nie wysyła go serwerowi.
     assert odsylacz.query == ""
     token = parse_qs(odsylacz.fragment)["zaproszenie"][0]
 
     zaloguj_konto(client, "obcy@example.com")
-    odmowa = client.post("/api/grupa/podglad", json={"token": token}, headers=HEADERS)
+    odmowa = client.post("/api/konto/grupa/podglad", json={"token": token}, headers=HEADERS)
     assert odmowa.status_code == 400, odmowa.text
     assert "inny adres" in odmowa.json()["detail"]
     assert "Kancelaria" not in odmowa.text and "szef@example.com" not in odmowa.text
 
     zaloguj_konto(client, "pracownik@example.com")
-    podglad = client.post("/api/grupa/podglad", json={"token": token}, headers=HEADERS)
+    podglad = client.post("/api/konto/grupa/podglad", json={"token": token}, headers=HEADERS)
     assert podglad.status_code == 200, podglad.text
     karta = podglad.json()["zaproszenie"]
     assert (karta["grupa"], karta["zalozyciel_email"], karta["email"]) == (
@@ -874,9 +748,9 @@ def test_odsylacz_z_api_prowadzi_przez_podglad_do_przyjecia(
         "pracownik@example.com",
     )
 
-    przyjecie = client.post("/api/grupa/przyjmij", json={"token": token}, headers=HEADERS)
+    przyjecie = client.post("/api/konto/grupa/przyjmij", json={"token": token}, headers=HEADERS)
     assert przyjecie.status_code == 200, przyjecie.text
     assert przyjecie.json()["grupa"]["nazwa"] == "Kancelaria"
-    powtorka = client.post("/api/grupa/przyjmij", json={"token": token}, headers=HEADERS)
+    powtorka = client.post("/api/konto/grupa/przyjmij", json={"token": token}, headers=HEADERS)
     assert powtorka.status_code == 400
     assert "wykorzystane" in powtorka.json()["detail"]
