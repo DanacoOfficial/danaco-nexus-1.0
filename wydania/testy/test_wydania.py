@@ -51,7 +51,8 @@ echo "WYNIK: atrapa E2E ${ATRAPA_E2E_KOD:-0}"
 exit "${ATRAPA_E2E_KOD:-0}"
 """
 # Haki aplikacji próbnej: artefakt to pliki commita i plik od haka, kontrola etapu odmawia na
-# żądanie, test dymny pada na żądanie (ATRAPA_DYM_ZLY).
+# żądanie, test dymny pada na żądanie (ATRAPA_DYM_ZLY), krok po przełączeniu — dla wskazanej
+# wersji (ATRAPA_PO_PRZELACZENIU_ZLY).
 HAKI = """\
 # shellcheck shell=bash
 artefakt_aplikacji() {
@@ -69,6 +70,11 @@ dym_aplikacji() {
 po_usunieciu_wersji_aplikacji() {
   echo "po usunięciu $1: katalog $([ -e "$WERSJE/$1" ] && echo jest || echo usunięty)" >> "$DZIENNIK_ATRAP"
   [ -z "${ATRAPA_HAK_USUNIECIA_ZLY:-}" ]
+}
+po_przelaczeniu_aplikacji() {
+  echo "po przełączeniu $ETAP $1" >> "$DZIENNIK_ATRAP"
+  if [ "$1" = "${ATRAPA_PO_PRZELACZENIU_ZLY:-}" ]; then echo "brama nie przyjęła wersji $1" >&2; return 1; fi
+  echo "brama przeładowana: $1" >&2
 }
 """
 
@@ -692,6 +698,107 @@ def test_instancja_szablonu_jest_restartowana(proba: Proba) -> None:
     atrapy = proba.atrapy()
     assert "systemctl list-unit-files --no-legend probna@.service" in atrapy
     assert "systemctl restart probna@przedsionek.service" in atrapy
+
+
+def test_hak_po_przelaczeniu_w_promocjach_i_cofnieciu(proba: Proba) -> None:
+    """po_przelaczeniu_aplikacji: po przełączeniu każdego etapu i po cofnięciu; porażka jak zły dym."""
+    pierwsza = proba.zbuduj()
+    proba.uruchom("wypchnij.sh", "przedsionek")
+    wynik = proba.uruchom("wypchnij.sh", "produkcja", WYDANIA_REPOZYTORIUM="0")
+    atrapy = proba.atrapy()
+    assert (
+        f"po przełączeniu przedsionek {pierwsza}" in atrapy
+        and f"po przełączeniu produkcja {pierwsza}" in atrapy
+    )
+    # Kolejność: restart jednostek, potem hak — przed testem dymnym.
+    assert atrapy.index("systemctl restart probna.service") < atrapy.index(
+        f"po przełączeniu produkcja {pierwsza}"
+    )
+    assert f"brama przeładowana: {pierwsza}" in wynik.stderr
+    promocje = (proba.dzienniki / APLIKACJA / "produkcja" / "promocje.log").read_text(encoding="utf-8")
+    assert f"[produkcja] brama przeładowana: {pierwsza}" in promocje
+
+    proba.zatwierdz("druga\n")
+    druga = proba.zbuduj()
+    wynik = proba.uruchom("wypchnij.sh", "przedsionek", kod=1, ATRAPA_PO_PRZELACZENIU_ZLY=druga)
+    assert "krok po przełączeniu przedsionka (hak po_przelaczeniu_aplikacji) nie przeszedł" in wynik.stderr
+    assert "dym: aplikacja przedsionek odpowiada" not in wynik.stderr
+    proba.uruchom("wypchnij.sh", "przedsionek")
+    wynik = proba.uruchom(
+        "wypchnij.sh", "produkcja", kod=1, ATRAPA_PO_PRZELACZENIU_ZLY=druga, WYDANIA_REPOZYTORIUM="0"
+    )
+    assert "krok po przełączeniu produkcji (hak po_przelaczeniu_aplikacji) nie przeszedł" in wynik.stderr
+    assert f"automatyczne cofnięcie {druga} → {pierwsza}" in wynik.stderr
+    assert _cel(proba.biezaca) == pierwsza
+    # Cofnięcie woła hak wersji, na którą cofnięto.
+    assert (
+        f"po przełączeniu produkcja {pierwsza}"
+        in proba.atrapy().split(f"po przełączeniu produkcja {druga}")[1]
+    )
+    assert "nie przeszedł; produkcja wróciła do" in proba.atrapy()
+
+    proba.uruchom("wypchnij.sh", "produkcja", druga, WYDANIA_REPOZYTORIUM="0")
+    wynik = proba.uruchom("cofnij.sh", "1", kod=1, ATRAPA_PO_PRZELACZENIU_ZLY=pierwsza)
+    assert f"po cofnięciu do {pierwsza} nie przeszedł" in wynik.stderr and _cel(proba.biezaca) == pierwsza
+
+
+def test_prefiks_tagu_i_wydanie_bez_repozytorium_glownego(proba: Proba) -> None:
+    proba.konfiguruj(PREFIKS_TAGU="wydanie-probnej-", SCAL_DO_REPOZYTORIUM="0")
+    glowne_przed = _git(proba.glowne, proba.env, "rev-parse", "HEAD")
+    proba.zatwierdz("wersja z prefiksem\n")
+    znacznik = proba.zbuduj()
+    proba.uruchom("wypchnij.sh", "przedsionek")
+    wynik = proba.uruchom("wypchnij.sh", "produkcja")
+    tagi = _git(proba.kod, proba.env, "tag").splitlines()
+    assert f"wydanie-probnej-{znacznik}" in tagi and f"wydanie-{znacznik}" not in tagi
+    assert "repozytorium główne: pominięte (SCAL_DO_REPOZYTORIUM=0" in wynik.stderr
+    assert _git(proba.glowne, proba.env, "rev-parse", "HEAD") == glowne_przed
+
+
+def test_migracja_ukladu_plan_i_wykonanie(proba: Proba) -> None:
+    z = _atrapy_wersji(proba, 4)
+    poprzednie = proba.katalog / "produkcja" / "poprzednie"
+    poprzednie.mkdir()
+    (poprzednie / ".blokada").touch()
+    (poprzednie / "1").symlink_to(proba.wersje / z[1])
+    (poprzednie / "2").symlink_to(proba.wersje / z[0])
+    (poprzednie / "3").symlink_to(proba.wersje / "nie-ma-takiej")
+    (proba.katalog / "produkcja" / "bazowa").symlink_to(proba.wersje / z[0])
+    proba.biezaca.symlink_to(proba.wersje / z[2])
+    kontrola = proba.katalog / "kontrola"
+    (kontrola / z[2]).mkdir(parents=True)
+    (kontrola / z[2] / "podsumowanie.txt").write_text("axe: 0\n", encoding="utf-8")
+
+    plan = proba.uruchom("migracja-ukladu.sh")
+    assert f"przywracanie/1 → {z[1]}" in plan.stdout and f"przywracanie/bazowa → {z[0]}" in plan.stdout
+    assert "POMINIĘTE" in plan.stderr and "To był plan" in plan.stdout
+    assert poprzednie.is_dir() and not proba.przywracanie.exists() and (kontrola / z[2]).is_dir()
+    proba.uruchom("wypchnij.sh", "przedsionek", z[3], kod=1)
+
+    wynik = proba.uruchom("migracja-ukladu.sh", "--wykonaj", WYDANIA_KOSZ_RM="rm")
+    assert "gotowe" in wynik.stdout
+    assert proba.punkty() == {"1": z[1], "2": z[0], "bazowa": z[0]}
+    assert not poprzednie.exists() and not (proba.katalog / "produkcja" / "bazowa").is_symlink()
+    assert _cel(proba.biezaca) == z[2]
+    assert (proba.wersje / z[2] / "kontrola" / "podsumowanie.txt").read_text(encoding="utf-8") == "axe: 0\n"
+    assert not kontrola.exists()
+    # Po migracji wspólne skrypty pracują: cofnięcie bierze dawny punkt 1.
+    proba.uruchom("cofnij.sh", "1")
+    assert _cel(proba.biezaca) == z[1]
+    # Drugi przebieg nie ma nic do zrobienia.
+    assert "brak dawnych punktów przywracania" in proba.uruchom("migracja-ukladu.sh", "--wykonaj").stdout
+
+
+def test_migracja_ukladu_konflikt_nic_nie_zmienia(proba: Proba) -> None:
+    z = _atrapy_wersji(proba, 2)
+    poprzednie = proba.katalog / "produkcja" / "poprzednie"
+    poprzednie.mkdir()
+    (poprzednie / "1").symlink_to(proba.wersje / z[0])
+    proba.przywracanie.mkdir()
+    (proba.przywracanie / "1").symlink_to(proba.wersje / z[1])
+    wynik = proba.uruchom("migracja-ukladu.sh", "--wykonaj", kod=1, WYDANIA_KOSZ_RM="rm")
+    assert "KONFLIKT" in wynik.stderr
+    assert (poprzednie / "1").is_symlink() and _cel(proba.przywracanie / "1") == z[1]
 
 
 def test_e2e_przedsionka_jest_warunkiem_produkcji(proba: Proba) -> None:

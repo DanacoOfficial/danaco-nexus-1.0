@@ -23,9 +23,11 @@ Jednostki systemd aplikacji czytają dowiązania `produkcja/biezaca` i `przedsio
 | `wersje.sh` | stan: przedsionek, produkcja, punkty przywracania, wersje | człowiek | tak |
 | `kopia-budowy.sh` | czysta kopia repozytorium aplikacji (git worktree) do budowy | człowiek | tak |
 | `dym.sh` | test dymny etapu po przeładowaniu | człowiek | tak |
+| `migracja-ukladu.sh` | jednorazowe przeniesienie aplikacji z dawnego układu (`produkcja/poprzednie`, `produkcja/bazowa`, `kontrola/`) na układ tych skryptów; bez `--wykonaj` tylko plan | człowiek | tak |
 | `e2e.sh` | testy E2E platformy na etapie (`testy-e2e/`); w przedsionku warunek promocji na produkcję | człowiek | tak |
 | `nexus.conf` | ustawienia wydań aplikacji Nexus | człowiek | tak |
 | `nexus-home.conf` | ustawienia wydań aplikacji Nexus Home (instalacja etapów: `nexus-home/kod/deploy/README.md`) | człowiek | tak |
+| `nexus-witryna.conf` | ustawienia wydań witryny Nexusa (`nexus.danaco-nexus.pl`): kod w `nexus/kod/witryna`, haki `witryna/wydania/aplikacja.sh` | człowiek | tak |
 | `nexus-one.conf` | ustawienia wydań usług serwerowych Nexus One: obrazy Docker i stos compose wersji (instalacja etapów: `nexus-one/kod/infrastruktura/deploy/stos/README.md`) | człowiek | tak |
 | `nexus-mail.conf` | ustawienia wydań Nexus Mail: obrazy Docker i stos Compose wersji (instalacja etapów: `nexus-mail/kod/infrastruktura/deploy/stos/README.md`) | człowiek | tak |
 | `testy/` | testy skryptów na aplikacji próbnej (pytest, `bramka`) | człowiek | tak |
@@ -70,7 +72,8 @@ i z zielonymi testami E2E w przedsionku; `--pilne` omija te warunki z wpisem w d
 | `/danaco-services/logs/danaco-nexus-1.0/<aplikacja>/przedsionek/e2e-zielone` | znacznik wersji z ostatnimi zielonymi testami E2E w przedsionku |
 
 Dawne punkty cofnięcia (`produkcja/poprzednie/N`, `produkcja/bazowa`) przenosi do `przywracanie/`
-jednorazowa migracja; dopóki istnieją, `wypchnij.sh`, `cofnij.sh` i `sprzataj.sh` odmawiają.
+jednorazowo `migracja-ukladu.sh <aplikacja> --wykonaj` (bez `--wykonaj` pokazuje plan); dopóki
+istnieją, `wypchnij.sh`, `cofnij.sh` i `sprzataj.sh` odmawiają.
 
 Każda wersja ma `WYDANIE-COMMIT`, `WYDANIE-ZRODLO` (commit, gałąź źródłowa, `podglad`,
 `bramka=pelna|czesciowa|pominieta`), `WYDANIE-ZMIANY`, `WYDANIE-DATA` i `MANIFEST.sha256`.
@@ -84,6 +87,19 @@ katalog `wersje/<znacznik>` ze stosem compose, ustawieniami publicznymi etapów,
 i restartują `nexus-one@<etap>`, a ta jednostka uruchamia stos z wersji, na którą wskazuje etap — zmiana
 znacznika obrazów to zmiana wersji. Sprzątanie usuwa obrazy usuniętych wersji (hak
 `po_usunieciu_wersji_aplikacji`). Szczegóły: `nexus-one/kod/infrastruktura/deploy/stos/README.md`.
+
+## Witryna Nexusa
+
+Aplikacja `nexus-witryna` to strona statyczna Astro z repozytorium Nexusa (`nexus/kod/witryna`);
+wersje i etapy leżą w `nexus/witryna`. Wersja: `strona/` (katalog WWW), `caddy/witryna.caddy`
+(fragment, który importuje brama `/etc/caddy/witryny/danaco-nexus-witryna.caddy`), `zrodla/`
+(eksport treści portalu), `kontrola/` (raporty bramki), `WYDANIE-TRESCI` i haki. Bramka budowy:
+cennik zgodny z aplikacją, odnośniki i mapa witryny, cele starych adresów, HTML (vnu), język
+(LanguageTool, bramka i wyjątki portalu aplikacji), adresy na podglądzie Caddy (strona główna,
+przekierowania 301, 404) i dostępność (axe). Jednostek nie ma: po zmianie etapu hak przeładowuje
+bramę (`danaco-caddy`). Tagi `wydanie-witryny-<znacznik>` w repozytorium Nexusa; repozytorium główne
+dostaje kod przy wydaniu aplikacji Nexus (`SCAL_DO_REPOZYTORIUM=0`). Parametry budowy:
+`nexus/kod/witryna/wydania/aplikacja.sh`.
 
 ## Konfiguracja `<aplikacja>.conf`
 
@@ -100,6 +116,8 @@ znacznika obrazów to zmiana wersji. Sprzątanie usuwa obrazy usuniętych wersji
 | `ILE_PUNKTOW` | `20` | liczba punktów przywracania |
 | `SPRAWDZ_PLATFORME` | `0` | porównanie jednostek systemd i Caddy z `platforma/` przed promocją (ostrzeżenie) |
 | `REPOZYTORIUM_GLOWNE`, `PREFIKS_REPOZYTORIUM` | to repozytorium, nazwa aplikacji | cel `git subtree pull` po produkcji |
+| `SCAL_DO_REPOZYTORIUM` | `1` | `0`: produkcja bez `git subtree pull` do repozytorium głównego |
+| `PREFIKS_TAGU` | `wydanie-` | początek nazwy tagu wersji na produkcji w repozytorium aplikacji |
 
 ## Haki aplikacji
 
@@ -117,13 +135,14 @@ haki pochodzą z drzewa budowy, przy promocji, cofnięciu, teście dymnym i sprz
 | `artefakt_aplikacji KATALOG` | skład wersji | `git archive HEAD` |
 | `kontrole_etapu_aplikacji ZNACZNIK` | przed wystawieniem na `$ETAP` | nic |
 | `przed_przelaczeniem_aplikacji ZNACZNIK` | tuż przed przełączeniem produkcji | nic |
+| `po_przelaczeniu_aplikacji ZNACZNIK` | po przełączeniu etapu `$ETAP` i restarcie jego jednostek, także po cofnięciu (np. przeładowanie bramy); porażka jak nieudany test dymny | nic |
 | `dym_aplikacji ETAP` | test dymny po aktywnych jednostkach | nic |
 | `po_usunieciu_wersji_aplikacji ZNACZNIK` | po usunięciu wersji przez `sprzataj.sh --wykonaj` (np. obrazy Docker wersji); błąd to ostrzeżenie | nic |
 
 ## Zmienne środowiska
 
 `WYDANIA_CZEKAJ_S` (oczekiwanie na blokadę etapów, 900 s), `WYDANIA_UTWARDZ=0`,
-`WYDANIA_REPOZYTORIUM=0` (bez subtree po produkcji), `WYDANIA_KOSZ_RM`, `WYDANIA_PROMOCJE_DNI` (90),
+`WYDANIA_REPOZYTORIUM=0` (bez subtree po produkcji; `1` wymusza je mimo `SCAL_DO_REPOZYTORIUM=0`), `WYDANIA_KOSZ_RM`, `WYDANIA_PROMOCJE_DNI` (90),
 `WYDANIA_JEDNOSTKI_SYSTEMD`, `WYDANIA_CADDY_WITRYNY`, `WYDANIA_SERWER` (`ns341156`),
 `WYDANIA_KONFIGURACJA` (katalog konfiguracji), `DZIENNIKI_WYDAN`, `BRAMKA_LOCK`, `DYM_LIMIT_S` (60),
 `WYDANIA_E2E` (polecenie testów E2E zamiast `e2e.sh`, np. atrapa w testach).

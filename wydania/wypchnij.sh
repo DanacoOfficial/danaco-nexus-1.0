@@ -17,13 +17,16 @@
 #     porównanie jednostek systemd i konfiguracji Caddy z repozytorium/platforma (ostrzeżenie);
 #   - przed przełączeniem produkcji hak przed_przelaczeniem_aplikacji (np. schemat bazy);
 #   - cały przebieg trzyma jedną blokadę zmian etapów (zablokuj_etapy, wspólną z cofnij.sh);
-#   - po przeładowaniu jednostek test dymny (dym.sh); na produkcji porażka cofa wersję
-#     (cofnij.sh 1), wysyła powiadomienie i kończy się kodem 1;
+#   - po przeładowaniu jednostek hak po_przelaczeniu_aplikacji wersji (np. przeładowanie bramy)
+#     i test dymny (dym.sh); na produkcji porażka któregokolwiek cofa wersję (cofnij.sh 1), wysyła
+#     powiadomienie i kończy się kodem 1;
 #   - w przedsionku po teście dymnym testy E2E platformy (e2e.sh przedsionek, inne polecenie: WYDANIA_E2E);
 #     zielone zapisują znacznik wersji w $DZIENNIKI/przedsionek/e2e-zielone, czerwone kończą się kodem 1;
-#   - po udanej produkcji: tag wydanie-<znacznik> w repozytorium aplikacji (i push do jego
-#     zdalnego), potem w repozytorium głównym `git subtree pull --prefix=<aplikacja> <kod> <commit>`
-#     i push (WYDANIA_REPOZYTORIUM=0 pomija; niepowodzenie to ostrzeżenie z poleceniem do powtórki).
+#   - po udanej produkcji: tag <PREFIKS_TAGU><znacznik> (domyślnie wydanie-<znacznik>) w repozytorium
+#     aplikacji (i push do jego zdalnego), potem w repozytorium głównym
+#     `git subtree pull --prefix=<aplikacja> <kod> <commit>` i push (SCAL_DO_REPOZYTORIUM=0
+#     w konfiguracji albo WYDANIA_REPOZYTORIUM=0 pomija; niepowodzenie to ostrzeżenie z poleceniem
+#     do powtórki).
 # Dziennik: $DZIENNIKI/<etap>/promocje.log.
 
 # shellcheck source-path=SCRIPTDIR
@@ -32,7 +35,7 @@ set -euo pipefail
 # shellcheck source=uklad.sh
 . "$(dirname "${BASH_SOURCE[0]}")/uklad.sh"
 case "${1:-}" in -h | --help)
-  sed -n '2,25p' "$0" | sed 's/^# \{0,1\}//'
+  sed -n '2,30p' "$0" | sed 's/^# \{0,1\}//'
   exit 0
   ;;
 esac
@@ -230,6 +233,17 @@ przeladuj() {
   done
 }
 
+# Hak aplikacji po przełączeniu etapu; jego komunikaty idą na ekran i do dziennika promocji.
+po_przelaczeniu() {
+  local wynik kod=0
+  wynik="$(po_przelaczeniu_aplikacji "$1" 2>&1)" || kod=$?
+  if [ -n "$wynik" ]; then
+    printf '%s\n' "$wynik" >&2
+    printf '%s\n' "$wynik" | sed "s/^/$(date -Is) [$ETAP] /" >>"$DZIENNIK_PROMOCJI" 2>/dev/null || true
+  fi
+  return "$kod"
+}
+
 test_dymny() {
   local wynik kod=0
   wynik="$(bash "$SKRYPTY/dym.sh" "$APLIKACJA" "$1" 2>&1)" || kod=$?
@@ -254,7 +268,7 @@ powiadom() {
 }
 
 oznacz_wydanie() {
-  local commit="$1" nazwa="wydanie-$2" zdalne
+  local commit="$1" nazwa="$PREFIKS_TAGU$2" zdalne
   if [ -z "$commit" ]; then
     mow "tag: commit wersji nieznany — bez tagu $nazwa"
     return 0
@@ -280,8 +294,8 @@ oznacz_wydanie() {
 # scalenie wymieszałoby się z cudzą pracą.
 scal_do_repozytorium() {
   local commit="$1" repo="$REPOZYTORIUM_GLOWNE" powtorka galaz
-  [ "${WYDANIA_REPOZYTORIUM:-1}" = 1 ] || {
-    mow "repozytorium główne: pominięte (WYDANIA_REPOZYTORIUM=0)"
+  [ "${WYDANIA_REPOZYTORIUM:-$SCAL_DO_REPOZYTORIUM}" = 1 ] || {
+    mow "repozytorium główne: pominięte (SCAL_DO_REPOZYTORIUM=0 w konfiguracji albo WYDANIA_REPOZYTORIUM=0)"
     return 0
   }
   powtorka="git -C $repo subtree pull --prefix=$PREFIKS_REPOZYTORIUM $KOD $commit && git -C $repo -c credential.helper='!/danaco/programy/bin/gh auth git-credential' push origin main"
@@ -335,6 +349,10 @@ case "$ETAP" in
     porownaj_platforme
     przestaw "$PRZEDSIONEK" "$WERSJE/$ZNACZNIK"
     przeladuj "${JEDNOSTKI_PRZEDSIONKA[@]}"
+    if ! po_przelaczeniu "$ZNACZNIK"; then
+      mow "BŁĄD: krok po przełączeniu przedsionka (hak po_przelaczeniu_aplikacji) nie przeszedł — $ZNACZNIK nie nadaje się do promocji"
+      exit 1
+    fi
     # Przedsionek nie cofa się sam: zepsutą wersję trzeba móc obejrzeć (dzienniki jednostek).
     if ! test_dymny przedsionek; then
       mow "BŁĄD: test dymny przedsionka nie przeszedł — $ZNACZNIK nie nadaje się do promocji"
@@ -381,17 +399,23 @@ case "$ETAP" in
     przestaw "$BIEZACA" "$WERSJE/$ZNACZNIK"
     przeladuj "${JEDNOSTKI_PRODUKCJI[@]}"
     COFNIECIE="$(znacznik_z "$PRZYWRACANIE/1")"
-    if ! test_dymny produkcja; then
+    NIEUDANE=""
+    if ! po_przelaczeniu "$ZNACZNIK"; then
+      NIEUDANE="krok po przełączeniu produkcji (hak po_przelaczeniu_aplikacji)"
+    elif ! test_dymny produkcja; then
+      NIEUDANE="test dymny produkcji"
+    fi
+    if [ -n "$NIEUDANE" ]; then
       if [ -n "$COFNIECIE" ]; then
-        mow "BŁĄD: test dymny produkcji nie przeszedł — automatyczne cofnięcie $ZNACZNIK → $COFNIECIE"
+        mow "BŁĄD: $NIEUDANE nie przeszedł — automatyczne cofnięcie $ZNACZNIK → $COFNIECIE"
         bash "$SKRYPTY/cofnij.sh" "$APLIKACJA" 1 >&2 || mow "BŁĄD: cofnięcie nie powiodło się — sprawdź produkcję ręcznie"
         test_dymny produkcja || mow "BŁĄD: po cofnięciu produkcja też nie przechodzi testu dymnego"
         powiadom "$APLIKACJA produkcja: wydanie $ZNACZNIK cofnięte do $COFNIECIE" \
-          "Test dymny wydania $ZNACZNIK nie przeszedł; produkcja wróciła do $COFNIECIE. Dziennik: $DZIENNIK_PROMOCJI"
+          "Wydanie $ZNACZNIK: $NIEUDANE nie przeszedł; produkcja wróciła do $COFNIECIE. Dziennik: $DZIENNIK_PROMOCJI"
       else
-        mow "BŁĄD: test dymny produkcji nie przeszedł, a nie ma punktu przywracania"
+        mow "BŁĄD: $NIEUDANE nie przeszedł, a nie ma punktu przywracania"
         powiadom "$APLIKACJA produkcja: wydanie $ZNACZNIK nie działa" \
-          "Test dymny wydania $ZNACZNIK nie przeszedł i nie ma wersji do cofnięcia. Dziennik: $DZIENNIK_PROMOCJI"
+          "Wydanie $ZNACZNIK: $NIEUDANE nie przeszedł i nie ma wersji do cofnięcia. Dziennik: $DZIENNIK_PROMOCJI"
       fi
       exit 1
     fi
