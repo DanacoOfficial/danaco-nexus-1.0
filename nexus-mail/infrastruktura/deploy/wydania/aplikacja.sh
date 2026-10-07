@@ -1,0 +1,234 @@
+# shellcheck shell=bash disable=SC2153,SC2034
+# Release hooks of Nexus Mail (webmail, settings, admin portal, control plane, admin API) for the shared
+# release scripts of the main repository (repozytorium/wydania, configuration wydania/nexus-mail.conf, hook
+# contract in wydania/README.md). Release layout and stage installation: infrastruktura/deploy/stos/README.md.
+#
+# The file only defines functions: zbuduj.sh loads it from the build tree, wypchnij.sh, cofnij.sh, dym.sh
+# and sprzataj.sh from the release they act on. Variables and functions of the shared scripts:
+# KORZEN_KODU, KATALOG_APLIKACJI, WERSJE, BIEZACA, PRZEDSIONEK, ZNACZNIK, DOCELOWY, DZIENNIK, BEZ_BRAMKI,
+# SPRZATANIE, TYMCZASOWE, ETAP, DZIENNIK_PROMOCJI, powiedz, mow.
+#
+# A release is the images tagged with the release name (nexus-mail/<service>:<znacznik>) plus
+# wersje/<znacznik> with the Compose files, the stage settings, obrazy.env (image references for Compose)
+# and obrazy.id (image IDs at build time).
+
+NEXUS_MAIL_STOS=infrastruktura/deploy/stos
+NEXUS_MAIL_OBRAZY=(control-plane admin-api web account-center admin stalwart-init)
+# Workspaces of the deployed services: lint, types and unit tests run in each.
+NEXUS_MAIL_SKLADNIKI=(aplikacja serwer administracja)
+
+# Programs of the gate and of the image build. The full gate never skips a step for a missing program.
+sprawdz_parametry_aplikacji() {
+  local brak=() program
+  local potrzebne=(docker git)
+  if [ "$BEZ_BRAMKI" != --bez-bramki ]; then
+    potrzebne+=(pnpm node shellcheck shfmt)
+  fi
+  for program in "${potrzebne[@]}"; do
+    command -v "$program" >/dev/null 2>&1 || brak+=("$program")
+  done
+  if [ ${#brak[@]} -gt 0 ]; then
+    echo "Brak programów potrzebnych do budowy Nexus Mail: ${brak[*]}" >&2
+    exit 2
+  fi
+  if ! docker info >/dev/null 2>&1; then
+    echo "Brak dostępu do Dockera (konto budujące w grupie docker) — obrazów wersji nie zbuduję" >&2
+    exit 2
+  fi
+}
+
+# Gate: dependencies from the committed lockfiles, lint, types and unit tests of the deployed workspaces,
+# the deployment scripts and the Compose model of both stages.
+zbuduj_aplikacji() {
+  if [ "$BEZ_BRAMKI" = --bez-bramki ]; then return 0; fi
+  local skladnik
+  for skladnik in "${NEXUS_MAIL_SKLADNIKI[@]}"; do
+    powiedz "--- $skladnik: zależności (pnpm install --frozen-lockfile) ---"
+    pnpm -C "$skladnik" install --frozen-lockfile >>"$DZIENNIK" 2>&1
+    powiedz "--- $skladnik: budowa pakietów, lint, typy, testy ---"
+    {
+      pnpm -C "$skladnik" -r --filter './packages/*' run build
+      pnpm -C "$skladnik" lint
+      pnpm -C "$skladnik" typecheck
+      pnpm -C "$skladnik" test
+    } >>"$DZIENNIK" 2>&1
+  done
+
+  powiedz "--- skrypty wdrożenia (shellcheck, shfmt) ---"
+  find infrastruktura/deploy -name '*.sh' -print0 | xargs -0 -r shellcheck -x >>"$DZIENNIK" 2>&1
+  find infrastruktura/deploy -name '*.sh' -print0 | xargs -0 -r shfmt -i 2 -ci -d >>"$DZIENNIK" 2>&1
+
+  powiedz "--- stos Compose obu etapów (docker compose config) ---"
+  sprawdz_stos_compose >>"$DZIENNIK" 2>&1
+
+  RODZAJ_BRAMKI=pelna
+}
+
+# Compose of each stage with placeholder secrets and image references must resolve: a missing variable
+# or a broken file stops the build, not the promotion.
+sprawdz_stos_compose() {
+  local etap robocze nakladka nazwa
+  robocze="$(mktemp -d)"
+  TYMCZASOWE+=("$robocze")
+  mkdir -p "$robocze/sekrety"
+  for nazwa in postgres_password home_app_key mail_token_signing_key control_plane_database_url \
+    control_plane_service_token stalwart_admin_password stalwart_system_password webhook_secret \
+    admin_database_url web_session_key center_session_key admin_session_key; do
+    printf 'x' >"$robocze/sekrety/$nazwa"
+  done
+  for nazwa in "${NEXUS_MAIL_OBRAZY[@]}"; do
+    printf 'NEXUS_MAIL_OBRAZ_%s=nexus-mail/%s:proba\n' "$(zmienna_obrazu "$nazwa")" "$nazwa"
+  done >"$robocze/obrazy.env"
+  for etap in przedsionek produkcja; do
+    nakladka=compose.host-mail.yaml
+    [ "$etap" = produkcja ] || nakladka=compose.host-staging.yaml
+    sed "s#^SECRETS_DIR=.*#SECRETS_DIR=$robocze/sekrety#" "$NEXUS_MAIL_STOS/$etap.env" >"$robocze/$etap.env"
+    docker compose -p "nexus-mail-$etap" -f infrastruktura/compose/compose.yaml \
+      -f infrastruktura/compose/compose.host.yaml -f "infrastruktura/compose/$nakladka" \
+      --env-file "$robocze/$etap.env" --env-file "$robocze/obrazy.env" config --quiet
+  done
+}
+
+# NEXUS_MAIL_OBRAZ_<NAME> for an image name (control-plane → CONTROL_PLANE).
+zmienna_obrazu() {
+  printf '%s' "$1" | tr '[:lower:]-' '[:upper:]_'
+}
+
+# Release contents in $1: the Compose files and stage settings, the hooks, and the images built from the
+# build tree and tagged with the release name. obrazy.id records the image IDs: a tag moved later to other
+# images stops the promotion (kontrole_etapu_aplikacji).
+artefakt_aplikacji() {
+  local wersja="$1" commit obraz
+  commit="$(git rev-parse HEAD 2>/dev/null || echo brak)"
+  git archive --format=tar HEAD infrastruktura/compose infrastruktura/scripts/maintenance.sh "$NEXUS_MAIL_STOS" \
+    infrastruktura/deploy/wydania | tar -xf - -C "$wersja"
+
+  # Tags of an unfinished release are removed with it (the release directory appears only at the end).
+  local tagi=("${NEXUS_MAIL_OBRAZY[@]/#/nexus-mail/}")
+  tagi=("${tagi[@]/%/:$ZNACZNIK}")
+  SPRZATANIE+=("[ -d '$DOCELOWY' ] || docker image rm ${tagi[*]} >/dev/null 2>&1")
+
+  for obraz in "${NEXUS_MAIL_OBRAZY[@]}"; do
+    powiedz "--- obraz nexus-mail/$obraz:$ZNACZNIK ---"
+    buduj_obraz "$obraz" "nexus-mail/$obraz:$ZNACZNIK" "$commit" >>"$DZIENNIK" 2>&1
+  done
+
+  for obraz in "${NEXUS_MAIL_OBRAZY[@]}"; do
+    printf 'NEXUS_MAIL_OBRAZ_%s=nexus-mail/%s:%s\n' "$(zmienna_obrazu "$obraz")" "$obraz" "$ZNACZNIK"
+  done >"$wersja/$NEXUS_MAIL_STOS/obrazy.env"
+  for obraz in "${NEXUS_MAIL_OBRAZY[@]}"; do
+    printf 'nexus-mail/%s:%s %s\n' "$obraz" "$ZNACZNIK" \
+      "$(docker image inspect --format '{{.Id}}' "nexus-mail/$obraz:$ZNACZNIK")"
+  done >"$wersja/$NEXUS_MAIL_STOS/obrazy.id"
+  powiedz "obrazy wersji: $(cut -d' ' -f1 "$wersja/$NEXUS_MAIL_STOS/obrazy.id" | paste -sd' ' -)"
+}
+
+buduj_obraz() {
+  local nazwa="$1" tag="$2" commit="$3"
+  local etykiety=(--label "pl.danaco.nexus-mail.wydanie=$ZNACZNIK" --label "pl.danaco.nexus-mail.commit=$commit")
+  case "$nazwa" in
+    control-plane) DOCKER_BUILDKIT=0 docker build "${etykiety[@]}" -t "$tag" serwer ;;
+    stalwart-init) DOCKER_BUILDKIT=0 docker build "${etykiety[@]}" -t "$tag" -f serwer/docker/stalwart-init/Dockerfile serwer ;;
+    admin-api) DOCKER_BUILDKIT=0 docker build "${etykiety[@]}" -t "$tag" administracja ;;
+    *) DOCKER_BUILDKIT=0 docker build "${etykiety[@]}" --build-arg "APP=$nazwa" -t "$tag" aplikacja ;;
+  esac
+}
+
+# Before release $1 goes to $ETAP: the stage's secrets exist and are not readable by others, the unit is
+# installed, and the images still are the ones the release was built with.
+kontrole_etapu_aplikacji() {
+  local wersja="$WERSJE/$1" sekrety prawa obraz oczekiwany obecny nazwa
+  sekrety="$(sed -n 's/^SECRETS_DIR=//p' "$wersja/$NEXUS_MAIL_STOS/$ETAP.env")"
+  for nazwa in postgres_password home_app_key mail_token_signing_key control_plane_database_url \
+    control_plane_service_token webhook_secret admin_database_url web_session_key center_session_key \
+    admin_session_key; do
+    if [ ! -s "$sekrety/$nazwa" ]; then
+      mow "ODMOWA: brak sekretu $sekrety/$nazwa (instalacja etapu: $wersja/$NEXUS_MAIL_STOS/README.md)"
+      exit 1
+    fi
+  done
+  prawa="$(stat -c '%a' "$sekrety")"
+  if [ "${prawa: -1}" != 0 ]; then
+    mow "ODMOWA: $sekrety ma prawa $prawa — inni nie mogą do niego wejść (0700)"
+    exit 1
+  fi
+  if [ -z "$(systemctl list-unit-files --no-legend "nexus-mail@.service" 2>/dev/null)" ]; then
+    mow "ODMOWA: nie ma jednostki nexus-mail@.service (instalacja etapu: $wersja/$NEXUS_MAIL_STOS/README.md)"
+    exit 1
+  fi
+  if [ ! -f "$wersja/$NEXUS_MAIL_STOS/obrazy.id" ] || [ ! -f "$wersja/$NEXUS_MAIL_STOS/obrazy.env" ]; then
+    mow "ODMOWA: wersja $1 nie ma obrazy.env i obrazy.id — zbuduj ją ponownie"
+    exit 1
+  fi
+  while read -r obraz oczekiwany; do
+    obecny="$(docker image inspect --format '{{.Id}}' "$obraz" 2>/dev/null || true)"
+    if [ "$obecny" != "$oczekiwany" ]; then
+      mow "ODMOWA: obraz $obraz wersji $1 to ${obecny:-brak obrazu}, a przy budowie był $oczekiwany — zbuduj wersję ponownie"
+      exit 1
+    fi
+  done <"$wersja/$NEXUS_MAIL_STOS/obrazy.id"
+  mow "obrazy wersji $1: zgodne z obrazy.id"
+}
+
+# Smoke test of the stage after its unit is active: readiness of the control plane (database) and of the
+# admin API, the sign-in pages of the webmail, the settings and the admin portal, the mail-token issuer
+# the mail server reads, and the running containers on the images of the release. Changes no data.
+dym_aplikacji() {
+  local etap="$1" wskazanie stos ustawienia koniec bledy=0 port adres kod obrazy usluga obraz oczekiwany
+  case "$etap" in
+    produkcja) wskazanie="$BIEZACA" ;;
+    *) wskazanie="$PRZEDSIONEK" ;;
+  esac
+  stos="$wskazanie/$NEXUS_MAIL_STOS"
+  ustawienia="$stos/$etap.env"
+  port() { sed -n "s/^$1=//p" "$ustawienia" 2>/dev/null | tail -n 1; }
+  zle() {
+    echo "dym: $*"
+    bledy=$((bledy + 1))
+  }
+  kod_http() { curl -sS --max-time 10 -o /dev/null -w '%{http_code}' "$1" 2>/dev/null || true; }
+  local adresy=(
+    "http://127.0.0.1:$(port PORT_CONTROL_PLANE)/health/ready"
+    "http://127.0.0.1:$(port PORT_CONTROL_PLANE)/mail-tokens/.well-known/openid-configuration"
+    "http://127.0.0.1:$(port PORT_ADMIN_API)/health"
+    "http://127.0.0.1:$(port PORT_WEB)/signed-out"
+    "http://127.0.0.1:$(port PORT_SETTINGS)/ustawienia/signed-out"
+    "http://127.0.0.1:$(port PORT_ADMIN)/admin/signed-out"
+  )
+  koniec=$((SECONDS + ${DYM_LIMIT_S:-120}))
+  while :; do
+    bledy=0
+    for adres in "${adresy[@]}"; do [ "$(kod_http "$adres")" = 200 ] || bledy=$((bledy + 1)); done
+    if [ "$bledy" -eq 0 ] || [ "$SECONDS" -ge "$koniec" ]; then break; fi
+    sleep 2
+  done
+  bledy=0
+  for adres in "${adresy[@]}"; do
+    kod="$(kod_http "$adres")"
+    if [ "$kod" = 200 ]; then echo "dym: $adres — 200"; else zle "$adres — ${kod:-brak odpowiedzi} (oczekiwane 200)"; fi
+  done
+
+  obrazy="$(docker ps --filter "label=com.docker.compose.project=nexus-mail-$etap" \
+    --format '{{.Label "com.docker.compose.service"}} {{.Image}}' 2>/dev/null || true)"
+  for usluga in control-plane admin-api web account-center admin; do
+    obraz="$(awk -v u="$usluga" '$1 == u { print $2 }' <<<"$obrazy")"
+    oczekiwany="$(sed -n "s/^NEXUS_MAIL_OBRAZ_$(zmienna_obrazu "$usluga")=//p" "$stos/obrazy.env" 2>/dev/null)"
+    if [ -n "$oczekiwany" ] && [ "$obraz" = "$oczekiwany" ]; then
+      echo "dym: kontener $usluga — $obraz"
+    else
+      zle "kontener $usluga — ${obraz:-nie działa} (oczekiwany ${oczekiwany:-nieznany})"
+    fi
+  done
+  [ "$bledy" -eq 0 ]
+}
+
+# After sprzataj.sh removed release $1: its image tags go too (an image shared with another tag stays).
+po_usunieciu_wersji_aplikacji() {
+  local obraz tagi=()
+  for obraz in "${NEXUS_MAIL_OBRAZY[@]}"; do
+    if docker image inspect "nexus-mail/$obraz:$1" >/dev/null 2>&1; then tagi+=("nexus-mail/$obraz:$1"); fi
+  done
+  [ ${#tagi[@]} -gt 0 ] || return 0
+  docker image rm "${tagi[@]}" >/dev/null
+  echo "usunięte obrazy: ${tagi[*]}"
+}
