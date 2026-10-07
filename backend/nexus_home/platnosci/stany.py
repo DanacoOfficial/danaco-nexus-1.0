@@ -34,8 +34,8 @@ STATUSY_FAKTURY_DO_ZAPLATY = frozenset({"open", "uncollectible"})
 # Słowo „kredyty” nie pada w komunikatach dla użytkownika: jednostka rozliczeniowa jest
 # nasza, nie jego. Na zewnątrz mówimy o zakresie pracy i dostępie w okresie rozliczeniowym.
 KOMUNIKAT_SPRZEDAZ_WYLACZONA = (
-    "Sprzedaż nie jest jeszcze włączona na tym serwerze. Konto ma przydzielony zakres "
-    "pracy i nie wymaga od Ciebie niczego."
+    "Sprzedaż nie jest jeszcze włączona na tym serwerze. Konto działa na obecnym planie "
+    "i nie wymaga od Ciebie niczego."
 )
 
 # Powody odrzucenia kodu rabatowego wraz z podpowiedzią, co zrobić dalej.
