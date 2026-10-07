@@ -74,6 +74,14 @@ async def subskrypcja(request: Request, sesja: UserSession = Depends(require_ses
     }
 
 
+def _dopisz_limit_pliku(dane: dict[str, Any], plik_mb: int) -> None:
+    """Rozmiar jednego pliku egzekwuje Nexus (``upload_limit_mb``), a nie katalog planów Home,
+    więc cennik Home go nie podaje; bez tego strona produktu pokazałaby „plik do NaN GB”."""
+    for plan in dane.get("plany") or []:
+        if isinstance(plan, dict) and isinstance(plan.get("limity"), dict):
+            plan["limity"]["plik_mb"] = plik_mb
+
+
 @router.get("/cennik")
 async def cennik(request: Request) -> dict[str, Any]:
     """Publiczny cennik Nexus Home dla strony produktu (pamiętany ``WAZNOSC_CENNIKA_S`` sekund)."""
@@ -90,5 +98,6 @@ async def cennik(request: Request) -> dict[str, Any]:
         raise HTTPException(
             status.HTTP_503_SERVICE_UNAVAILABLE, "Cennik jest chwilowo niedostępny."
         ) from blad
+    _dopisz_limit_pliku(dane, settings.upload_limit_mb)
     _cennik[adres] = (time.monotonic(), dane)
     return dane

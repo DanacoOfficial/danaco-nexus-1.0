@@ -7,7 +7,9 @@ export type Okres = "miesiac" | "rok";
 
 export interface LimityPlanu {
   zadania_rownolegle: number;
-  plik_mb: number;
+  /** Rozmiar jednego pliku w MB, który egzekwuje Nexus; katalog planów Home go nie zna, więc w cenniku
+   * dopisuje go fasada Nexusa, a bez niej pola nie ma. */
+  plik_mb?: number;
   automatyzacje: number;
   konta: number;
   /** Przestrzeń konta w MB — podaje ją stan subskrypcji (limity stosowane), a nie cennik. */
@@ -142,6 +144,11 @@ export function oszczednoscRoczna(plan: PlanInfo): number {
   if (plan.cena_miesiac_gr <= 0 || plan.cena_rok_gr <= 0) return 0;
   const pelny = plan.cena_miesiac_gr * 12;
   return Math.max(0, Math.round(((pelny - plan.cena_rok_gr) / pelny) * 100));
+}
+
+/** Czy limit w MB da się pokazać (brak pola dałby „NaN GB”). */
+export function znanyLimitMb(mb: number | undefined): mb is number {
+  return typeof mb === "number" && Number.isFinite(mb) && mb > 0;
 }
 
 /** Przestrzeń tak, jak mówi o niej człowiek: „100 MB”, „1 GB”, „10 GB”. */

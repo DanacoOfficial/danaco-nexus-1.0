@@ -195,6 +195,9 @@ describe("opisy planów", () => {
       "Zadania: jedno zadanie naraz",
       "Plik do 2 GB",
     ]);
+    expect(wierszeLimitow({ ...PLAN_OSOBISTY.limity, plik_mb: undefined, przestrzen_mb: 0, strony: -1 })).toEqual([
+      "Zadania: jedno zadanie naraz",
+    ]);
   });
 });
 
