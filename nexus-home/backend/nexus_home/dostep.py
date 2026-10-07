@@ -12,6 +12,8 @@ import uuid
 from dataclasses import dataclass
 from typing import Any
 
+from fastapi import Request
+
 from nexus_home.config import Settings
 from nexus_home.db import Database
 from nexus_home.models.konta import PortalUser
@@ -34,6 +36,13 @@ def aplikacja_klucza(settings: Settings, klucz: str) -> str | None:
         if hmac.compare_digest(skrot, oczekiwany):
             aplikacja = nazwa
     return aplikacja
+
+
+def aplikacja_zadania(settings: Settings, request: Request) -> str | None:  # bramka: bez-mutacji — adnotacja
+    """Aplikacja wskazana kluczem z ``Authorization: Bearer nxa_…``; ``None`` bez ważnego klucza."""
+    naglowek = request.headers.get("authorization", "")
+    klucz = naglowek[7:].strip() if naglowek.lower().startswith("bearer ") else ""
+    return aplikacja_klucza(settings, klucz) if klucz.startswith(PREFIKS_KLUCZA) else None
 
 
 @dataclass(frozen=True)

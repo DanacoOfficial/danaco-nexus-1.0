@@ -20,7 +20,7 @@ from fastapi import APIRouter, Request
 from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse, Response
 from sqlalchemy import delete
 
-from nexus_home import konta
+from nexus_home import dostep, konta
 from nexus_home.api.auth import LoginThrottle, client_ip, token_hash
 from nexus_home.config import Settings
 from nexus_home.db import Database, utcnow
@@ -86,7 +86,7 @@ def _strona(tytul: str, tresc: str, kod: int = 200) -> HTMLResponse:
 
 
 def _adresy(settings: Settings, klient: Klient, wystawca_etapu: str) -> AdresyKlienta:
-    return adresy_klienta(klient, wystawca_etapu, settings.oidc_adresy_klientow)
+    return adresy_klienta(klient, wystawca_etapu, settings.oidc_adresy_klientow, settings.adresy_aplikacji)
 
 
 def _przekierowanie(adres: str, parametry: dict[str, str]) -> RedirectResponse:
@@ -250,6 +250,10 @@ async def token(request: Request) -> Response:
         return _nieskonfigurowany()
     limit: LoginThrottle = request.app.state.oidc_throttle
     adres_ip = client_ip(request)
+    # Serwer aplikacji (witryna Nexusa) odświeża tokeny wszystkich swoich sesji z jednego adresu:
+    # licznik po adresie zablokowałby wszystkich jego użytkowników naraz, więc z kluczem aplikacji go nie ma.
+    if dostep.aplikacja_zadania(_ustawienia(request), request) is not None:
+        return await _wymiana(request)
     if limit.blocked(adres_ip):
         odpowiedz = _blad("temporarily_unavailable", "Zbyt wiele nieudanych prób. Spróbuj za 15 minut.", 429)
         odpowiedz.headers["Retry-After"] = "900"

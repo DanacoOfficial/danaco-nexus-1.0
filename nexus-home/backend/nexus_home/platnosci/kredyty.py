@@ -61,6 +61,13 @@ class RuchKredytow(Base):
             postgresql_where=text("klucz_stripe IS NOT NULL"),
             sqlite_where=text("klucz_stripe IS NOT NULL"),
         ),
+        Index(
+            "ix_platnosci_kredyty_ruchy_klucz_aplikacji",
+            "klucz_aplikacji",
+            unique=True,
+            postgresql_where=text("klucz_aplikacji IS NOT NULL"),
+            sqlite_where=text("klucz_aplikacji IS NOT NULL"),
+        ),
     )
 
     id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
@@ -75,6 +82,14 @@ class RuchKredytow(Base):
     created_at: Mapped[datetime] = mapped_column(UtcDateTime(), default=utcnow, index=True)
     #: Obiekt Stripe, z którego pochodzi przydział (``in_…`` faktura, ``cs_…`` sesja zakupu).
     klucz_stripe: Mapped[str | None] = mapped_column(String(80), nullable=True)
+    #: Obciążenie zgłoszone przez aplikację (``<aplikacja>:<klucz>``): ponowione zgłoszenie nic nie zmienia.
+    klucz_aplikacji: Mapped[str | None] = mapped_column(String(160), nullable=True)
+
+
+#: Kolumna doszła po wdrożeniu tabeli — ``create_all`` jej nie dopisze (``Database.create_schema``).
+COLUMNS: list[tuple[str, str, str, str]] = [
+    ("platnosci_kredyty_ruchy", "klucz_aplikacji", "VARCHAR(160)", "VARCHAR(160)"),
+]
 
 
 KOMUNIKAT_WYCZERPANY = (
@@ -241,6 +256,58 @@ async def obciaz(
     if ile <= 0:
         return (await stan(database, owner)).saldo
     return await _zapisz(database, owner, -ile, "przebieg", opis, run_id, szczegoly)
+
+
+@dataclass(frozen=True)  # bramka: bez-mutacji — zamrożenie nie zmienia działania
+class Obciazenie:
+    """Wynik obciążenia zgłoszonego przez aplikację: saldo po nim i czy to powtórzenie."""
+
+    saldo: int
+    zaksiegowane: int
+    powtorzone: bool
+
+
+async def obciaz_raz(
+    database: Database,
+    owner: uuid.UUID,
+    ile: int,
+    opis: str,
+    klucz: str,
+    run_id: uuid.UUID | None = None,
+    szczegoly: dict[str, Any] | None = None,
+) -> Obciazenie:
+    """Obciążenie z kluczem aplikacji: ponowione zgłoszenie (zerwane połączenie) nie liczy się drugi raz.
+
+    Blokada wiersza salda szereguje obciążenia jednego konta, więc sprawdzenie klucza i zapis są
+    jedną operacją także tam, gdzie indeks unikalny jeszcze nie powstał (tabela sprzed kolumny).
+    """
+    async with database.session() as session:
+        rekord = await session.get(SaldoKredytow, owner, with_for_update=True)  # bramka: bez-mutacji — PG
+        zapisany = await session.scalar(select(RuchKredytow).where(RuchKredytow.klucz_aplikacji == klucz))
+        if zapisany is not None:
+            saldo = int(rekord.saldo) if rekord is not None else 0
+            return Obciazenie(saldo, -int(zapisany.zmiana), True)
+        if rekord is None:
+            rekord = SaldoKredytow(owner_id=owner, saldo=0, przydzielone=0, zuzyte=0)
+            session.add(rekord)
+            await session.flush()
+        faktyczna = min(ile, int(rekord.saldo))
+        rekord.saldo = int(rekord.saldo) - faktyczna
+        rekord.zuzyte = int(rekord.zuzyte) + faktyczna
+        rekord.updated_at = utcnow()
+        session.add(
+            RuchKredytow(
+                owner_id=owner,
+                zmiana=-faktyczna,
+                saldo_po=int(rekord.saldo),
+                powod="przebieg",
+                opis=opis[:200],
+                run_id=run_id,
+                szczegoly=szczegoly or {},
+                klucz_aplikacji=klucz,
+            )
+        )
+        return Obciazenie(int(rekord.saldo), faktyczna, False)
 
 
 async def przydziel_z_planu(
