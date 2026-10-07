@@ -111,6 +111,27 @@ describe('proxyAdmin', () => {
     expect(await reach('DELETE', `${base}/s1/../members/m1`)).toBe(404);
   });
 
+  it('allows the organization list and its creation; sign-in policy and account blocking belong to Home', async () => {
+    const reach = async (method: string, path: string) =>
+      (
+        await proxyAdmin(
+          new Request(`${ORIGIN}/api/admin/x`, { method, headers: csrf }),
+          path,
+          context({}, new Response(null, { status: 204 })).value,
+        )
+      ).status;
+    const user = '1c2d3e4f-5a6b-4c7d-8e9f-0a1b2c3d4e5f';
+    expect(await reach('GET', 'organizations')).toBe(204);
+    expect(await reach('POST', 'organizations')).toBe(204);
+    expect(await reach('DELETE', 'organizations')).toBe(404);
+    expect(await reach('GET', `organizations/${ORG}/users/${user}/mailboxes`)).toBe(204);
+    expect(await reach('GET', `users/${user}/mailboxes`)).toBe(404);
+    expect(await reach('POST', `users/${user}/disable`)).toBe(404);
+    expect(await reach('GET', `organizations/${ORG}/policy`)).toBe(404);
+    expect(await reach('PUT', `organizations/${ORG}/policy`)).toBe(404);
+    expect(await reach('PUT', `organizations/${ORG}/retention`)).toBe(204);
+  });
+
   it('refuses unknown paths, cross-site writes and missing sessions', async () => {
     expect(
       (await proxyAdmin(new Request(`${ORIGIN}/api/admin/x`), 'internal/secrets', context().value)).status,
@@ -123,7 +144,7 @@ describe('proxyAdmin', () => {
       method: 'POST',
       headers: { origin: 'https://evil.example' },
     });
-    expect((await proxyAdmin(crossSite, `users/${ORG}/disable`, context().value)).status).toBe(403);
+    expect((await proxyAdmin(crossSite, 'organizations', context().value)).status).toBe(403);
     expect(
       (await proxyAdmin(new Request(`${ORIGIN}/api/admin/x`), 'me', context({ sessionId: undefined }).value))
         .status,

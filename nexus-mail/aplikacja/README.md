@@ -38,5 +38,12 @@ pnpm test:perf                 # skrzynka 10 000 wiadomości (tests/perf)
 tests/e2e/stack.sh down
 ```
 
+E2E logowania kontem Nexus Home bez serwera poczty (lokalny Home z checkoutu `nexus-home` z `.venv`, usługi na bazach w pamięci,
+dubler JMAP, dane w `$TMPDIR` usuwane po przebiegu; usługi i aplikacje budowane przed każdym przebiegiem):
+
+```bash
+NEXUS_HOME_KOD=<katalog nexus-home> tests/e2e/logowanie-home/uruchom.sh
+```
+
 Obrazy kontenerów aplikacji web: `docker build --build-arg APP=web|account-center|admin .`
 (opis wdrożenia: `docs/deployment.md` w repozytorium koordynacji).

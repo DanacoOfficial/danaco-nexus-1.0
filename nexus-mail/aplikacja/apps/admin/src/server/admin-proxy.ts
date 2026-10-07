@@ -3,10 +3,12 @@ import { crossSiteRejected, type OidcClient, SessionExpiredError, type SessionSt
 /** Paths of `admin-api` the portal may reach; everything else stays private. */
 const ALLOWED: { method: string; pattern: RegExp }[] = [
   { method: 'GET', pattern: /^me$/ },
+  { method: 'GET', pattern: /^organizations$/ },
+  { method: 'POST', pattern: /^organizations$/ },
   {
     method: 'GET',
     pattern:
-      /^organizations\/[0-9a-f-]{36}\/(admins|audit|domains|users|trace|policy|retention|overview|quarantine|shared-mailboxes)$/,
+      /^organizations\/[0-9a-f-]{36}\/(admins|audit|domains|users|trace|retention|overview|quarantine|shared-mailboxes)$/,
   },
   { method: 'POST', pattern: /^organizations\/[0-9a-f-]{36}\/shared-mailboxes$/ },
   { method: 'DELETE', pattern: /^organizations\/[0-9a-f-]{36}\/shared-mailboxes\/[A-Za-z0-9_-]{1,64}$/ },
@@ -29,11 +31,10 @@ const ALLOWED: { method: string; pattern: RegExp }[] = [
     pattern: /^organizations\/[0-9a-f-]{36}\/quarantine\/[A-Za-z0-9_-]{1,200}\/[A-Za-z0-9_-]{1,200}$/,
   },
   { method: 'POST', pattern: /^organizations\/[0-9a-f-]{36}\/domains$/ },
-  { method: 'PUT', pattern: /^organizations\/[0-9a-f-]{36}\/(policy|retention)$/ },
+  { method: 'PUT', pattern: /^organizations\/[0-9a-f-]{36}\/retention$/ },
   { method: 'PUT', pattern: /^organizations\/[0-9a-f-]{36}\/admins\/[^/]{1,200}$/ },
   { method: 'DELETE', pattern: /^organizations\/[0-9a-f-]{36}\/admins\/[^/]{1,200}$/ },
-  { method: 'POST', pattern: /^users\/[0-9a-f-]{36}\/disable$/ },
-  { method: 'GET', pattern: /^users\/[0-9a-f-]{36}\/mailboxes$/ },
+  { method: 'GET', pattern: /^organizations\/[0-9a-f-]{36}\/users\/[0-9a-f-]{36}\/mailboxes$/ },
   { method: 'GET', pattern: /^organizations\/[0-9a-f-]{36}\/domains\/[a-z0-9.-]{3,253}\/lists$/ },
   { method: 'POST', pattern: /^organizations\/[0-9a-f-]{36}\/domains\/[a-z0-9.-]{3,253}\/lists$/ },
   {

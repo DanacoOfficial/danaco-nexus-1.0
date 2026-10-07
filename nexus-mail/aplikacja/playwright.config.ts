@@ -23,6 +23,8 @@ process.env['MAILPIT_URL'] ??= settings['MAILPIT_URL'] ?? 'http://127.0.0.1:1802
 
 export default defineConfig({
   testDir: 'tests/e2e',
+  // The sign-in E2E without the mail server has its own runner and configuration.
+  testIgnore: ['logowanie-home/**'],
   outputDir: '.run/e2e/results',
   timeout: 90_000,
   expect: { timeout: 20_000 },
