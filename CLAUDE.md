@@ -3,8 +3,7 @@
 Pełne zlecenie właściciela: `docs/zlecenie.md` (źródło wymagań i Definicji Ukończenia).
 
 Obszar roboczy: `/danaco-projects/danaco-nexus-1.0/nexus-mail/kod` (repozytorium git koordynacji) z pięcioma
-składnikami w podkatalogach (jedno repozytorium). Po wznowieniu pracy najpierw czytaj ten plik
-i `PROGRESS.md`.
+składnikami w podkatalogach (jedno repozytorium). Po wznowieniu pracy najpierw czytaj ten plik.
 
 ## Składniki
 
@@ -19,7 +18,7 @@ i `PROGRESS.md`.
 Konta są wyłącznie w Nexus Home (ADR-0031, umowa `repozytorium/umowy/konta`): aplikacje logują klientami OIDC
 Home, tożsamością jest `sub` konta Home, token serwera poczty wydaje płaszczyzna sterowania.
 
-Pliki koordynacji w katalogu głównym: `CLAUDE.md`, `PROGRESS.md`, `BLOCKERS.md`, `DECISIONS.md`,
+Pliki koordynacji w katalogu głównym: `CLAUDE.md`, `DECISIONS.md`,
 `docs/` (badania, architektura, ADR, bezpieczeństwo, wydajność).
 
 ## Zasady stałe
