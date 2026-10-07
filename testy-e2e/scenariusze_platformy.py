@@ -493,6 +493,10 @@ def tabela_domen() -> list[WierszDomeny]:
         # Do uruchomienia Nexus Mail brama odsyła na sekcję produktu; po uruchomieniu odpowiada webmail.
         WierszDomeny(f"poczta.{DOMENA}", "/signed-out", (200, 302), f"https://{DOMENA}/#nexus-mail"),
         WierszDomeny(f"api.{DOMENA}", "/x", (301,), f"https://{DOMENA}/x"),
+        WierszDomeny(f"cloud.{DOMENA}", "/", (302,), f"https://cloud.{DOMENA}/login"),
+        WierszDomeny(f"mail.{DOMENA}", "/", (404,)),
+        WierszDomeny(f"autoconfig.{DOMENA}", "/mail/config-v1.1.xml", (200,)),
+        WierszDomeny(f"mta-sts.{DOMENA}", "/.well-known/mta-sts.txt", (200,)),
     ]
     przedsionki = ("test", "test-app", "test-nexus", "test-one", "test-poczta")
     wiersze += [WierszDomeny(f"{nazwa}.{DOMENA}", "/", (401,)) for nazwa in przedsionki]
