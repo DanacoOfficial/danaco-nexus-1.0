@@ -250,12 +250,21 @@ describe('ControlPlaneClient', () => {
 });
 
 describe('HomeClient', () => {
+  // `Dostep` of the account contract (plans of 07.10.2026): plan `free` (no assistant), no groups.
   const access = (powod: string | null) => ({
     sub: 'u 1',
     aplikacja: 'nexus-mail',
     dostep: powod === null,
     powod,
+    konto_aktywne: powod === null,
+    plan: null,
+    nexus_active: false,
+    nexus_uslugi: [],
+    nexus_krotnosc_agenta: 0,
+    aplikacje: powod === null ? ['nexus', 'nexus-one', 'nexus-mail'] : [],
+    grupa: null,
     email: powod === null ? 'a@example.com' : null,
+    email_verified: powod === null,
     name: powod === null ? 'Ania' : null,
   });
 
