@@ -130,6 +130,7 @@ async def konfiguracja(request: Request) -> Response:
                 "nexus_plan",
                 "nexus_active",
                 "nexus_apps",
+                "nexus_grupa",
             ],
             "resource_indicators_supported": list(ZASOBY),
         },

@@ -1,0 +1,412 @@
+"""Kredyty konta: przydział z planu, obciążenie za pracę w aplikacjach i historia zmian.
+
+Kredyt jest jednostką pracy, nie pieniądzem. Konto dostaje przydział z planu (przy zakupie
+i przy każdym odnowieniu) albo z doładowania kwotą, a aplikacja pomniejsza saldo o koszt
+zakończonej pracy, który sama liczy według swojego cennika. Saldo bliskie zeru zatrzymuje
+kolejne zlecenia, zanim zaczną się liczyć — inaczej użytkownik dowiadywałby się o braku
+środków w połowie pracy.
+
+Każda zmiana salda ma wpis w księdze (``RuchKredytow``): kiedy, ile, za co i z jakim saldem
+po operacji. Bez księgi nie da się odpowiedzieć na pytanie „za co zeszły mi kredyty”, a to
+pierwsze pytanie, jakie zadaje płacący użytkownik.
+"""
+
+from __future__ import annotations
+
+import uuid
+from dataclasses import dataclass
+from datetime import datetime
+from typing import Any
+
+from sqlalchemy import BigInteger, Index, Integer, String, Uuid, func, select, text
+from sqlalchemy.exc import IntegrityError
+from sqlalchemy.orm import Mapped, mapped_column
+
+from nexus_home.db import Base, Database, JsonType, UtcDateTime, utcnow
+
+# Poniżej tej wartości nie przyjmujemy nowego zlecenia.
+PROG_ZLECENIA = 1
+#: Udział zużycia, od którego dostęp „dobiega końca” (pasek w aplikacji, wiadomość e-mail).
+PROG_OSTRZEZENIA = 0.85
+
+#: Powody wpisów, które są przydziałem z planu albo startu. Tylko one odbierają kontu
+#: przydział startowy i zakres próbny — zakup (``zakup``) i praca (``przebieg``) nie.
+POWODY_PRZYDZIALU = ("start", "okres-probny", "plan", "odnowienie", "konto-testowe")
+
+
+class SaldoKredytow(Base):
+    """Bieżące saldo kredytów konta."""
+
+    __tablename__ = "platnosci_kredyty"
+
+    owner_id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True)
+    saldo: Mapped[int] = mapped_column(BigInteger, default=0)
+    przydzielone: Mapped[int] = mapped_column(BigInteger, default=0)
+    zuzyte: Mapped[int] = mapped_column(BigInteger, default=0)
+    updated_at: Mapped[datetime] = mapped_column(UtcDateTime(), default=utcnow)
+
+
+class RuchKredytow(Base):
+    """Wpis księgi kredytów: przydział, zużycie albo korekta."""
+
+    __tablename__ = "platnosci_kredyty_ruchy"
+    # Jeden przydział na obiekt Stripe (fakturę, sesję zakupu): ponowione zdarzenie webhooka
+    # i drugie zdarzenie o tej samej fakturze nie dopisują kredytów drugi raz. Częściowy,
+    # bo praca agenta i przydziały spoza Stripe klucza nie mają.
+    __table_args__ = (
+        Index(
+            "ix_platnosci_kredyty_ruchy_klucz_stripe",
+            "klucz_stripe",
+            unique=True,
+            postgresql_where=text("klucz_stripe IS NOT NULL"),
+            sqlite_where=text("klucz_stripe IS NOT NULL"),
+        ),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
+    owner_id: Mapped[uuid.UUID] = mapped_column(Uuid, index=True)
+    # Dodatnia zmiana to przydział, ujemna to zużycie.
+    zmiana: Mapped[int] = mapped_column(Integer)
+    saldo_po: Mapped[int] = mapped_column(BigInteger)
+    powod: Mapped[str] = mapped_column(String(40))
+    opis: Mapped[str] = mapped_column(String(200), default="")
+    run_id: Mapped[uuid.UUID | None] = mapped_column(Uuid, nullable=True, index=True)
+    szczegoly: Mapped[dict[str, Any]] = mapped_column(JsonType, default=dict)
+    created_at: Mapped[datetime] = mapped_column(UtcDateTime(), default=utcnow, index=True)
+    #: Obiekt Stripe, z którego pochodzi przydział (``in_…`` faktura, ``cs_…`` sesja zakupu).
+    klucz_stripe: Mapped[str | None] = mapped_column(String(80), nullable=True)
+
+
+KOMUNIKAT_WYCZERPANY = (
+    "Środki na tym koncie się wyczerpały. Dokup dostęp albo przejdź na wyższy plan, a zadania ruszą od razu."
+)
+KOMUNIKAT_ZA_MALO = (
+    "Środki na koncie nie wystarczą na to zadanie. Dokup dostęp albo przejdź na wyższy plan "
+    "i uruchom je ponownie."
+)
+
+
+class BrakKredytow(Exception):
+    """Konto nie ma środków na kolejne zlecenie: wyczerpane albo za małe na jego koszt.
+
+    Komunikat nie mówi o kredytach: jednostka rozliczeniowa jest nasza, nie użytkownika.
+    Ma on wiedzieć, że praca stanęła i jak ją wznowić — liczba, której nigdzie nie widział,
+    niczego by tu nie wyjaśniła. ``koszt`` podaje się, gdy saldo jest dodatnie, ale mniejsze
+    od kosztu zadania — wtedy konto się nie wyczerpało i komunikat nie może tak twierdzić.
+    """
+
+    def __init__(self, saldo: int, koszt: int | None = None) -> None:
+        za_malo = koszt is not None and saldo >= PROG_ZLECENIA
+        super().__init__(KOMUNIKAT_ZA_MALO if za_malo else KOMUNIKAT_WYCZERPANY)
+        self.saldo = saldo
+        # 402 Payment Required: dalsza praca wymaga doładowania.
+        self.status = 402
+
+
+@dataclass(frozen=True)
+class StanKredytow:
+    """Saldo konta w postaci przekazywanej do interfejsu."""
+
+    saldo: int
+    przydzielone: int
+    zuzyte: int
+
+    def mapa(self) -> dict[str, int]:
+        return {"saldo": self.saldo, "przydzielone": self.przydzielone, "zuzyte": self.zuzyte}
+
+
+async def stan(database: Database, owner: uuid.UUID) -> StanKredytow:
+    """Saldo konta; konto bez wpisu ma saldo zerowe."""
+    async with database.session() as session:
+        rekord = await session.get(SaldoKredytow, owner)
+        if rekord is None:
+            return StanKredytow(0, 0, 0)
+        return StanKredytow(int(rekord.saldo), int(rekord.przydzielone), int(rekord.zuzyte))
+
+
+async def _juz_zaksiegowane(database: Database, klucz_stripe: str) -> bool:
+    async with database.session() as session:
+        return (
+            await session.scalar(select(RuchKredytow.id).where(RuchKredytow.klucz_stripe == klucz_stripe))
+        ) is not None
+
+
+async def _zapisz(
+    database: Database,
+    owner: uuid.UUID,
+    zmiana: int,
+    powod: str,
+    opis: str = "",
+    run_id: uuid.UUID | None = None,
+    szczegoly: dict[str, Any] | None = None,
+    klucz_stripe: str | None = None,
+) -> int:
+    """Zmienia saldo i dopisuje wpis do księgi; zwraca saldo po operacji.
+
+    ``klucz_stripe`` czyni zapis idempotentnym: przydział z tego samego obiektu Stripe
+    (ponowione zdarzenie, dwa zdarzenia o jednej fakturze) jest już zaksięgowany, więc
+    saldo zostaje bez zmian. Wyścig dwóch zapisów rozstrzyga indeks unikalny.
+    """
+    if not klucz_stripe:
+        return await _zapisz_ruch(database, owner, zmiana, powod, opis, run_id, szczegoly, None)
+    try:
+        return await _zapisz_ruch(database, owner, zmiana, powod, opis, run_id, szczegoly, klucz_stripe)
+    except IntegrityError:
+        # Drugi zapis tego samego obiektu przegrał wyścig — albo naruszenie dotyczyło czegoś
+        # innego (np. równoległe założenie salda konta), i wtedy błąd musi wyjść.
+        if await _juz_zaksiegowane(database, klucz_stripe):
+            return (await stan(database, owner)).saldo
+        raise
+
+
+async def _zapisz_ruch(
+    database: Database,
+    owner: uuid.UUID,
+    zmiana: int,
+    powod: str,
+    opis: str,
+    run_id: uuid.UUID | None,
+    szczegoly: dict[str, Any] | None,
+    klucz_stripe: str | None,
+) -> int:
+    async with database.session() as session:
+        rekord = await session.get(SaldoKredytow, owner, with_for_update=True)
+        if (
+            klucz_stripe is not None
+            and (
+                await session.scalar(select(RuchKredytow.id).where(RuchKredytow.klucz_stripe == klucz_stripe))
+            )
+            is not None
+        ):
+            return int(rekord.saldo) if rekord is not None else 0
+        if rekord is None:
+            rekord = SaldoKredytow(owner_id=owner, saldo=0, przydzielone=0, zuzyte=0)
+            session.add(rekord)
+            await session.flush()
+        # Saldo nie schodzi poniżej zera: przebieg, który przekroczył przydział, kosztuje
+        # tyle, ile zostało. Dług na koncie byłby dla użytkownika niezrozumiały.
+        faktyczna = zmiana if zmiana >= 0 else -min(-zmiana, int(rekord.saldo))
+        rekord.saldo = int(rekord.saldo) + faktyczna
+        if faktyczna >= 0:
+            rekord.przydzielone = int(rekord.przydzielone) + faktyczna
+        else:
+            rekord.zuzyte = int(rekord.zuzyte) - faktyczna
+        rekord.updated_at = utcnow()
+        session.add(
+            RuchKredytow(
+                owner_id=owner,
+                zmiana=faktyczna,
+                saldo_po=int(rekord.saldo),
+                powod=powod,
+                opis=opis[:200],
+                run_id=run_id,
+                szczegoly=szczegoly or {},
+                klucz_stripe=klucz_stripe,
+            )
+        )
+        return int(rekord.saldo)
+
+
+async def przydziel(
+    database: Database,
+    owner: uuid.UUID,
+    ile: int,
+    powod: str,
+    opis: str = "",
+    klucz_stripe: str | None = None,
+) -> int:
+    """Dopisuje kredyty do konta (zakup, odnowienie planu, konto testowe, korekta).
+
+    ``klucz_stripe`` — obiekt Stripe przydziału (faktura, sesja zakupu): drugi przydział
+    z tego samego obiektu nic nie zmienia.
+    """
+    if ile <= 0:
+        return (await stan(database, owner)).saldo
+    return await _zapisz(database, owner, ile, powod, opis, klucz_stripe=klucz_stripe)
+
+
+async def obciaz(
+    database: Database,
+    owner: uuid.UUID,
+    ile: int,
+    opis: str,
+    run_id: uuid.UUID | None = None,
+    szczegoly: dict[str, Any] | None = None,
+) -> int:
+    """Pomniejsza saldo o koszt zakończonej pracy policzony przez aplikację.
+
+    ``run_id`` — identyfikator zadania w aplikacji, ``szczegoly`` — dane rozliczenia, które aplikacja
+    chce mieć w księdze (np. zużycie modelu); ``opis`` — wpis w historii konta.
+    """
+    if ile <= 0:
+        return (await stan(database, owner)).saldo
+    return await _zapisz(database, owner, -ile, "przebieg", opis, run_id, szczegoly)
+
+
+async def przydziel_z_planu(
+    database: Database,
+    owner: uuid.UUID,
+    plan_kod: str,
+    powod: str = "plan",
+    probny: bool = False,
+    klucz_stripe: str | None = None,
+) -> int:
+    """Dopisuje kredyty wynikające z planu (uruchomienie subskrypcji, odnowienie okresu).
+
+    ``probny`` daje zakres okresu próbnego (``probny_kredyty``), który obiecuje cennik.
+    Plan bez okresu próbnego nie ma węższego zakresu i dostaje pełny przydział.
+    """
+    from nexus_home.platnosci.plany import PLAN_DOMYSLNY, pozycja_katalogu
+
+    pozycja = pozycja_katalogu(plan_kod) or pozycja_katalogu(PLAN_DOMYSLNY)
+    if pozycja is None:
+        return (await stan(database, owner)).saldo
+    if probny and pozycja.okres_probny_dni > 0 and pozycja.probny_kredyty > 0:
+        opis = f"Plan {pozycja.nazwa}, okres próbny"
+        return await przydziel(database, owner, pozycja.probny_kredyty, powod, opis, klucz_stripe)
+    opis = f"Plan {pozycja.nazwa}"
+    return await przydziel(database, owner, pozycja.kredyty_okresowo, powod, opis, klucz_stripe)
+
+
+async def pierwszy_przydzial(
+    database: Database,
+    owner: uuid.UUID,
+    plan_kod: str = "",
+    powod: str = "start",
+    probny: bool = True,
+    klucz_stripe: str | None = None,
+) -> int:
+    """Przydział startowy dla konta, które nigdy żadnego nie dostało.
+
+    Bez tego świeżo założone konto nie mogłoby
+    zlecić ani jednego zadania. Przydział jest jednorazowy: liczy się wcześniejszy przydział
+    (``POWODY_PRZYDZIALU``), a nie zerowe saldo po zużyciu. Zakup i wpis zerowy go nie blokują.
+
+    Start to zakres okresu próbnego, nie pełny plan: pełny przydział przychodzi z pierwszą
+    opłaconą fakturą. Tej samej funkcji używa faktura otwierająca okres próbny, więc konto,
+    które zleciło pracę przed jej nadejściem, nie dostaje zakresu próbnego drugi raz.
+    ``probny=False`` daje pełny plan.
+    """
+    from nexus_home.platnosci.plany import PLAN_DOMYSLNY
+
+    async with database.session() as session:
+        byly_przydzialy = await session.scalar(
+            select(func.count())
+            .select_from(RuchKredytow)
+            .where(
+                RuchKredytow.owner_id == owner,
+                RuchKredytow.powod.in_(POWODY_PRZYDZIALU),
+                RuchKredytow.zmiana > 0,
+            )
+        )
+    if byly_przydzialy:
+        return (await stan(database, owner)).saldo
+    return await przydziel_z_planu(
+        database, owner, plan_kod or PLAN_DOMYSLNY, powod, probny=probny, klucz_stripe=klucz_stripe
+    )
+
+
+async def mial_przydzial(database: Database, owner: uuid.UUID, powod: str) -> bool:
+    """Czy konto dostało już przydział z tym powodem (np. „okres-probny”)."""
+    async with database.session() as session:
+        liczba = await session.scalar(
+            select(func.count())
+            .select_from(RuchKredytow)
+            .where(RuchKredytow.owner_id == owner, RuchKredytow.powod == powod, RuchKredytow.zmiana > 0)
+        )
+    return bool(liczba)
+
+
+async def uzupelnij_do(
+    database: Database,
+    owner: uuid.UUID,
+    cel: int,
+    powod: str,
+    opis: str = "",
+    klucz_stripe: str | None = None,
+) -> int:
+    """Uzupełnia saldo do ``cel`` (saldo := max(saldo, cel)); zwraca saldo po zmianie.
+
+    Okres próbny z kartą ma dać zakres próbny także kontu, które zużyło już start — bez
+    dokładania go do resztki startu. ``klucz_stripe`` (faktura otwierająca okres próbny) czyni
+    uzupełnienie jednorazowym: ponowione zdarzenie nic nie dopisuje.
+    """
+    biezace = await stan(database, owner)
+    brakuje = cel - biezace.saldo
+    if brakuje <= 0:
+        return biezace.saldo
+    return await przydziel(database, owner, brakuje, powod, opis, klucz_stripe=klucz_stripe)
+
+
+async def sprawdz_przed_zleceniem(database: Database, owner: uuid.UUID) -> None:
+    """Zatrzymuje zlecenie, gdy konto nie ma już kredytów."""
+    biezace = await stan(database, owner)
+    if biezace.saldo >= PROG_ZLECENIA:
+        return
+    # Konto bez historii dostaje przydział startowy zamiast odmowy.
+    saldo = await pierwszy_przydzial(database, owner)
+    if saldo < PROG_ZLECENIA:
+        raise BrakKredytow(saldo)
+
+
+async def historia(database: Database, owner: uuid.UUID, limit: int = 50) -> list[dict[str, Any]]:
+    """Ostatnie zmiany salda — odpowiedź na pytanie „za co zeszły mi kredyty”."""
+    async with database.session() as session:
+        wiersze = (
+            await session.scalars(
+                select(RuchKredytow)
+                .where(RuchKredytow.owner_id == owner)
+                .order_by(RuchKredytow.created_at.desc())
+                .limit(min(limit, 200))
+            )
+        ).all()
+    return [
+        {
+            "id": str(wiersz.id),
+            "zmiana": int(wiersz.zmiana),
+            "saldo_po": int(wiersz.saldo_po),
+            "powod": wiersz.powod,
+            "opis": wiersz.opis,
+            "run_id": str(wiersz.run_id) if wiersz.run_id else None,
+            "kiedy": wiersz.created_at.isoformat(),
+        }
+        for wiersz in wiersze
+    ]
+
+
+# --- Doładowanie dostępu kwotą, a nie pakietem ---------------------------------------
+#
+# Użytkownik nie kupuje „kredytów” i nie widzi ich liczby: wybiera kwotę z cennika, za jaką
+# chce przedłużyć pracę w aplikacjach Nexus. Kredyt zostaje jednostką wewnętrzną — tak samo jak koszt
+# maszyny nie jest pozycją na paragonie w kawiarni. Przelicznik trzymamy po naszej
+# stronie, żeby dało się go zmienić bez tłumaczenia się użytkownikowi z liczb, których
+# nigdy nie widział.
+
+#: Kwoty doładowania w groszach według cennika: tylko te pięć, bez kwoty wpisywanej ręcznie.
+KWOTY_DOLADOWANIA_GR: tuple[int, ...] = (2_000, 5_000, 10_000, 15_000, 20_000)
+
+#: Przelicznik doładowania: tyle kredytów za złotówkę, jednakowo dla każdej kwoty.
+KREDYTY_ZA_ZLOTOWKE = 30
+
+#: Najniższa i najwyższa kwota z cennika oraz kwoty wyboru pokazywane w interfejsie.
+MINIMUM_DOLADOWANIA_GR = KWOTY_DOLADOWANIA_GR[0]
+MAKSIMUM_DOLADOWANIA_GR = KWOTY_DOLADOWANIA_GR[-1]
+KWOTY_SZYBKIE_GR: tuple[int, ...] = KWOTY_DOLADOWANIA_GR
+
+
+def kredyty_za_kwote(kwota_gr: int) -> int:
+    """Ile kredytów dopisujemy za wpłatę w groszach: tylko kwoty z cennika, 30 kredytów za złotówkę."""
+    if kwota_gr not in KWOTY_DOLADOWANIA_GR:
+        return 0
+    return kwota_gr * KREDYTY_ZA_ZLOTOWKE // 100
+
+
+def udzial_zuzycia(stan_konta: StanKredytow) -> float:
+    """Jaka część przydziału została zużyta — liczba od 0 do 1, bez wartości bezwzględnych.
+
+    Interfejs pokazuje z tego pasek. Gdy konto nie dostało jeszcze żadnego przydziału,
+    nie ma czego dzielić i pasek stoi na zerze zamiast na „pełnym zużyciu”.
+    """
+    if stan_konta.przydzielone <= 0:
+        return 0.0
+    return min(1.0, stan_konta.zuzyte / stan_konta.przydzielone)

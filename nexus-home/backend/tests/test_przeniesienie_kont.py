@@ -26,9 +26,11 @@ from nexus_home.api.app import create_app
 from nexus_home.api.auth import hasher
 from nexus_home.config import Settings, get_settings
 from nexus_home.db import Database, utcnow
+from nexus_home.models.grupy import CzlonekGrupy, Grupa, ZaproszenieGrupy
 from nexus_home.models.konta import PortalSession, PortalUser
 from nexus_home.models.oidc import OidcRefresh, OidcRodzina, OidcUrzadzenie
 from nexus_home.models.zgody import PortalZgoda
+from nexus_home.platnosci.kredyty import RuchKredytow, SaldoKredytow
 from nexus_home.platnosci.model import Subskrypcja
 from nexus_home.przeniesienie_kont import BladPrzeniesienia, przenies_konta
 
@@ -115,6 +117,8 @@ class Zrodlo:
             zakres="openid email offline_access nexus.sync",
             auth_time=utcnow(),
         )
+        self.grupa = Grupa(id=uuid.uuid4(), zalozyciel_id=self.klient.id, nazwa="Kancelaria")
+        self.grupa_admina = Grupa(id=uuid.uuid4(), zalozyciel_id=ADMIN_NEXUSA, nazwa="Administrator")
 
     async def _przygotuj(self, z_oidc: bool) -> None:
         baza = Database(self.adres)
@@ -144,6 +148,47 @@ class Zrodlo:
                         token_hash=_skrot("sesja"),
                         user_id=self.klient.id,
                         expires_at=utcnow() + timedelta(days=1),
+                    ),
+                    self.grupa,
+                    self.grupa_admina,
+                    SaldoKredytow(owner_id=self.klient.id, saldo=1_400, przydzielone=1_500, zuzyte=100),
+                    SaldoKredytow(owner_id=ADMIN_NEXUSA, saldo=1_000_000, przydzielone=1_000_000, zuzyte=0),
+                    SaldoKredytow(owner_id=self.gosc.id, saldo=300, przydzielone=300, zuzyte=0),
+                    RuchKredytow(
+                        owner_id=self.klient.id,
+                        zmiana=1_500,
+                        saldo_po=1_500,
+                        powod="zakup",
+                        klucz_stripe="cs_test_zakup",
+                    ),
+                    RuchKredytow(owner_id=self.klient.id, zmiana=-100, saldo_po=1_400, powod="przebieg"),
+                    RuchKredytow(owner_id=ADMIN_NEXUSA, zmiana=1_000_000, saldo_po=1_000_000, powod="start"),
+                    RuchKredytow(owner_id=self.gosc.id, zmiana=300, saldo_po=300, powod="start"),
+                ]
+            )
+            await session.flush()
+            session.add_all(
+                [
+                    CzlonekGrupy(grupa_id=self.grupa.id, uzytkownik_id=self.klient.id, rola="zalozyciel"),
+                    CzlonekGrupy(grupa_id=self.grupa.id, uzytkownik_id=self.drugi.id, rola="czlonek"),
+                    # Konto próbne gościa nie przechodzi, więc jego członkostwo też nie.
+                    CzlonekGrupy(grupa_id=self.grupa.id, uzytkownik_id=self.gosc.id, rola="czlonek"),
+                    CzlonekGrupy(
+                        grupa_id=self.grupa_admina.id, uzytkownik_id=ADMIN_NEXUSA, rola="zalozyciel"
+                    ),
+                    ZaproszenieGrupy(
+                        token_hash=_skrot("zaproszenie"),
+                        grupa_id=self.grupa.id,
+                        email="nowy@example.com",
+                        zaprosil_id=self.klient.id,
+                        wygasa_at=utcnow() + timedelta(days=14),
+                    ),
+                    ZaproszenieGrupy(
+                        token_hash=_skrot("zaproszenie-admina"),
+                        grupa_id=self.grupa_admina.id,
+                        email="ktos@example.com",
+                        zaprosil_id=ADMIN_NEXUSA,
+                        wygasa_at=utcnow() + timedelta(days=14),
                     ),
                 ]
             )
@@ -219,12 +264,17 @@ def _policz(adres: str, model: type) -> int:
     return asyncio.run(policz())
 
 
-def test_przenosi_konta_zgody_subskrypcje_i_logowania(adresy: tuple[str, str]) -> None:
+def test_przenosi_konta_zgody_subskrypcje_grupy_kredyty_i_logowania(adresy: tuple[str, str]) -> None:
     zrodlo = Zrodlo(adresy[0]).przygotuj()
     assert _przenies(adresy) == {
         "portal_users": (3, 2, 0, 1),
         "portal_zgody": (2, 1, 0, 1),
         "platnosci_subskrypcje": (2, 1, 0, 1),
+        "grupy": (2, 1, 0, 1),
+        "grupy_czlonkowie": (4, 2, 0, 2),
+        "grupy_zaproszenia": (2, 1, 0, 1),
+        "platnosci_kredyty": (3, 1, 0, 2),
+        "platnosci_kredyty_ruchy": (4, 2, 0, 2),
         "oidc_urzadzenia": (2, 1, 0, 1),
         "oidc_rodziny": (3, 1, 0, 2),
         "oidc_refresh": (2, 1, 0, 1),
@@ -244,6 +294,25 @@ def test_przenosi_konta_zgody_subskrypcje_i_logowania(adresy: tuple[str, str]) -
             rodzina = await session.get(OidcRodzina, zrodlo.rodzina.id)
             assert rodzina is not None and rodzina.urzadzenie_id == zrodlo.urzadzenie.id
             assert await session.scalar(select(func.count()).select_from(PortalSession)) == 0
+            grupa = await session.get(Grupa, zrodlo.grupa.id)
+            assert grupa is not None and (grupa.nazwa, grupa.zalozyciel_id) == (
+                "Kancelaria",
+                zrodlo.klient.id,
+            )
+            czlonkowie = (await session.execute(select(CzlonekGrupy.uzytkownik_id, CzlonekGrupy.rola))).all()
+            assert sorted(czlonkowie) == sorted(
+                [(zrodlo.klient.id, "zalozyciel"), (zrodlo.drugi.id, "czlonek")]
+            )
+            zaproszenie = await session.get(ZaproszenieGrupy, _skrot("zaproszenie"))
+            assert zaproszenie is not None and zaproszenie.grupa_id == zrodlo.grupa.id
+            saldo = await session.get(SaldoKredytow, zrodlo.klient.id)
+            assert saldo is not None and (saldo.saldo, saldo.przydzielone, saldo.zuzyte) == (
+                1_400,
+                1_500,
+                100,
+            )
+            ruchy = (await session.execute(select(RuchKredytow.powod, RuchKredytow.klucz_stripe))).all()
+            assert sorted(ruchy, key=str) == sorted([("przebieg", None), ("zakup", "cs_test_zakup")], key=str)
         await baza.close()
 
     asyncio.run(sprawdz())
@@ -276,6 +345,12 @@ def test_przeniesione_konto_loguje_sie_a_aplikacja_odswieza_token(
         )
         assert info.json()["sub"] == str(zrodlo.klient.id)
         assert (info.json()["nexus_plan"], info.json()["nexus_active"]) == ("pro", True)
+        assert info.json()["nexus_grupa"] == {"id": str(zrodlo.grupa.id), "rola": "zalozyciel"}
+        grupa = klient.get("/api/konto/grupa").json()["grupa"]
+        assert grupa["nazwa"] == "Kancelaria" and len(grupa["czlonkowie"]) == 2
+        assert len(grupa["zaproszenia"]) == 1
+        historia = klient.get("/api/konto/platnosci/kredyty").json()["historia"]
+        assert sorted(wpis["powod"] for wpis in historia) == ["przebieg", "zakup"]
         nieaktywne = klient.post(
             "/api/konto/logowanie",
             json={"email": "drugi@example.com", "password": HASLO},
@@ -289,7 +364,9 @@ def test_ponowne_uruchomienie_niczego_nie_powiela(adresy: tuple[str, str]) -> No
     _przenies(adresy)
     drugi = _przenies(adresy)
     assert drugi["portal_users"] == (3, 0, 2, 1) and drugi["oidc_refresh"] == (2, 0, 1, 1)
+    assert drugi["grupy_czlonkowie"] == (4, 0, 2, 2) and drugi["platnosci_kredyty_ruchy"] == (4, 0, 2, 2)
     assert _policz(adresy[1], PortalUser) == 2
+    assert _policz(adresy[1], CzlonekGrupy) == 2 and _policz(adresy[1], RuchKredytow) == 2
 
 
 def test_proba_niczego_nie_zapisuje(adresy: tuple[str, str]) -> None:
@@ -312,6 +389,50 @@ def test_zajety_adres_przerywa_bez_zapisu(adresy: tuple[str, str]) -> None:
     with pytest.raises(BladPrzeniesienia, match="email"):
         _przenies(adresy)
     assert _policz(adresy[1], PortalUser) == 1 and _policz(adresy[1], PortalZgoda) == 0
+
+
+def test_czlonek_innej_grupy_w_nexus_home_przerywa_bez_zapisu(adresy: tuple[str, str]) -> None:
+    """Konto należy najwyżej do jednej grupy: członkostwo z Nexusa nie może zdublować członkostwa w Home."""
+    zrodlo = Zrodlo(adresy[0]).przygotuj()
+
+    async def dolacz_gdzie_indziej() -> None:
+        baza = Database(adresy[1])
+        await baza.create_schema()
+        async with baza.session() as session:
+            session.add(
+                PortalUser(id=zrodlo.drugi.id, email="drugi@example.com", password_hash=hasher.hash(HASLO))
+            )
+            inna = Grupa(id=uuid.uuid4(), zalozyciel_id=zrodlo.drugi.id, nazwa="Inna")
+            session.add(inna)
+            await session.flush()
+            session.add(CzlonekGrupy(grupa_id=inna.id, uzytkownik_id=zrodlo.drugi.id, rola="zalozyciel"))
+        await baza.close()
+
+    asyncio.run(dolacz_gdzie_indziej())
+    with pytest.raises(BladPrzeniesienia, match="uzytkownik_id"):
+        _przenies(adresy)
+    assert _policz(adresy[1], Grupa) == 1 and _policz(adresy[1], SaldoKredytow) == 0
+
+
+def test_ruch_kredytow_z_zajetym_obiektem_stripe_przerywa_bez_zapisu(adresy: tuple[str, str]) -> None:
+    """Przydział z tego samego obiektu Stripe jest już w Home przy innym wpisie — kredyty by się podwoiły."""
+    Zrodlo(adresy[0]).przygotuj()
+
+    async def zaksieguj() -> None:
+        baza = Database(adresy[1])
+        await baza.create_schema()
+        async with baza.session() as session:
+            session.add(
+                RuchKredytow(
+                    owner_id=uuid.uuid4(), zmiana=1, saldo_po=1, powod="zakup", klucz_stripe="cs_test_zakup"
+                )
+            )
+        await baza.close()
+
+    asyncio.run(zaksieguj())
+    with pytest.raises(BladPrzeniesienia, match="klucz_stripe"):
+        _przenies(adresy)
+    assert _policz(adresy[1], PortalUser) == 0 and _policz(adresy[1], RuchKredytow) == 1
 
 
 def test_zrodlo_bez_tabel_oidc(adresy: tuple[str, str]) -> None:

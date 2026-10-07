@@ -25,6 +25,7 @@ from nexus_home.api.app import create_app
 from nexus_home.api.auth import hasher
 from nexus_home.config import Settings
 from nexus_home.db import Database, utcnow
+from nexus_home.models.grupy import CzlonekGrupy, Grupa
 from nexus_home.models.konta import PortalUser
 from nexus_home.oidc import klucze as klucze_oidc
 from nexus_home.oidc import serwis, tokeny
@@ -517,7 +518,16 @@ def _oswiadczenia(client: TestClient) -> dict:
     info = client.get("/oauth/userinfo", headers={"Authorization": f"Bearer {wydane['access_token']}"})
     assert info.status_code == 200, info.text
     tozsamosc = _odczytaj(client, wydane["id_token"], DESKTOP)
-    for nazwa in ("sub", "email", "email_verified", "name", "locale", "nexus_plan", "nexus_active"):
+    for nazwa in (
+        "sub",
+        "email",
+        "email_verified",
+        "name",
+        "locale",
+        "nexus_plan",
+        "nexus_active",
+        "nexus_grupa",
+    ):
         assert info.json().get(nazwa) == tozsamosc.get(nazwa), nazwa
     return info.json()
 
@@ -540,7 +550,59 @@ def test_oswiadczenia_planu(client: TestClient, settings: Settings, plan, status
     dane = _oswiadczenia(client)
     assert (dane["nexus_plan"], dane["nexus_active"]) == oczekiwany
     assert dane["email"] == email and dane["email_verified"] is True and dane["name"] == "Klient"
+    assert dane["nexus_grupa"] is None
     uuid.UUID(dane["sub"])
+
+
+def _grupa_z_czlonkiem(settings: Settings, status_zalozyciela: str) -> tuple[Grupa, str, str]:
+    """Grupa „Biuro”: założyciel z subskrypcją planu Grupa w podanym stanie i członek bez planu."""
+    zalozyciel_email, czlonek_email = _konto(settings), _konto(settings)
+
+    async def identyfikatory() -> tuple[uuid.UUID, uuid.UUID]:
+        database = Database(settings.database_url)
+        try:
+            async with database.session() as session:
+                wiersze = (await session.execute(select(PortalUser.email, PortalUser.id))).all()
+        finally:
+            await database.close()
+        adresy = dict(wiersze)
+        return adresy[zalozyciel_email], adresy[czlonek_email]
+
+    zalozyciel, czlonek = asyncio.run(identyfikatory())
+    grupa = Grupa(nazwa="Biuro", zalozyciel_id=zalozyciel)
+    _zapisz(
+        settings,
+        grupa,
+        Subskrypcja(uzytkownik=str(zalozyciel), plan_kod="zespol", status=status_zalozyciela),
+    )
+    _zapisz(
+        settings,
+        CzlonekGrupy(grupa_id=grupa.id, uzytkownik_id=zalozyciel, rola="zalozyciel"),
+        CzlonekGrupy(grupa_id=grupa.id, uzytkownik_id=czlonek, rola="czlonek"),
+    )
+    return grupa, zalozyciel_email, czlonek_email
+
+
+def test_czlonek_oplaconej_grupy_ma_plan_zespol(client: TestClient, settings: Settings) -> None:
+    """Plan wybiera się dla całego konta, a członek opłaconej grupy pracuje na planie Grupa założyciela."""
+    grupa, zalozyciel_email, czlonek_email = _grupa_z_czlonkiem(settings, "aktywna")
+    _zaloguj(client, czlonek_email)
+    dane = _oswiadczenia(client)
+    assert (dane["nexus_plan"], dane["nexus_active"]) == ("zespol", True)
+    assert dane["nexus_grupa"] == {"id": str(grupa.id), "rola": "czlonek"}
+    _zaloguj(client, zalozyciel_email)
+    dane = _oswiadczenia(client)
+    assert (dane["nexus_plan"], dane["nexus_active"]) == ("zespol", True)
+    assert dane["nexus_grupa"] == {"id": str(grupa.id), "rola": "zalozyciel"}
+
+
+def test_czlonek_nieoplaconej_grupy_bez_uslugi(client: TestClient, settings: Settings) -> None:
+    """Grupa bez opłaconego planu nie daje członkowi usługi, ale przynależność zostaje w oświadczeniach."""
+    grupa, _, czlonek_email = _grupa_z_czlonkiem(settings, "anulowana")
+    _zaloguj(client, czlonek_email)
+    dane = _oswiadczenia(client)
+    assert (dane["nexus_plan"], dane["nexus_active"]) == (None, False)
+    assert dane["nexus_grupa"] == {"id": str(grupa.id), "rola": "czlonek"}
 
 
 def test_konto_probne_goscia_bez_uslugi(client: TestClient, settings: Settings) -> None:
