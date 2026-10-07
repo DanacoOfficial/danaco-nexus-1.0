@@ -1,13 +1,23 @@
-# Witryna Nexusa: nexus. (wydania statyczne) i przedsionek test-nexus.
-#   nexus.       → nexus/witryna/produkcja/biezaca
-#   test-nexus.  → nexus/witryna/przedsionek/wersja
-# Fragment witryna.caddy każdego wydania (generowany) podaje stronę, przekierowania 301 starych adresów
-# portalu, nagłówki i stronę błędu 404; Caddy czyta go przy wczytaniu konfiguracji, więc wydanie ze zmienioną
-# mapą przekierowań wymaga przeładowania Caddy (zmiana samych stron — nie, bo katalogi są dowiązaniami).
-# Hasło przedsionka i dzienniki jak w pozostałych przedsionkach.
+# Witryna Nexusa: nexus. i przedsionek test-nexus.
+#   nexus.       → strona produktu i portal z aplikacji Nexus (127.0.0.1:8930)
+#   test-nexus.  → to samo z przedsionka aplikacji (127.0.0.1:8950)
+# Strona zaakceptowana przez właściciela 01.10.2026 jest częścią aplikacji (frontend/src/landing, portal),
+# więc witryna nie ma osobnych wydań: wychodzi razem z wydaniem Nexusa. Wersja witryny z 28.09.2026 jest
+# wycofana decyzją właściciela (07.10.2026).
+# Ekrany aplikacji (rozmowy, moduły, pobieranie) należą do app. i dostają tam 301; adresy dawnej witryny
+# (/regulamin, /cennik…) prowadzą do odpowiedników w portalu.
+
+(danaco-nexus-witryna-adresy) {
+	@ekrany_aplikacji path /wyprobuj* /czat* /c/* /m/* /pobierz/* /share-target /zaloguj* /portal/konto* /portal/panel* /portal/admin* /portal/szukaj* /portal/s /portal/s/* /s/*
+	redir @ekrany_aplikacji https://{args[0]}{uri} 301
+	@dawne_adresy path /regulamin /prywatnosc /cookies /cennik /kontakt /zastosowania
+	redir @dawne_adresy /portal{path} 301
+	redir /nexus / 301
+}
 
 nexus.danaco-nexus.pl {
 	import danaco-nexus-naglowki
+	encode zstd gzip
 	request_body {
 		max_size 1MB
 	}
@@ -17,8 +27,10 @@ nexus.danaco-nexus.pl {
 			roll_keep 60
 			roll_keep_for 720h
 		}
+		import danaco-nexus-dziennik-bez-kodu
 	}
-	import /danaco-projects/danaco-nexus-1.0/nexus/witryna/produkcja/biezaca/caddy/witryna.caddy /danaco-projects/danaco-nexus-1.0/nexus/witryna/produkcja/biezaca/strona
+	import danaco-nexus-witryna-adresy app.danaco-nexus.pl
+	import danaco-nexus-aplikacja-proxy 127.0.0.1:8930
 }
 
 test-nexus.danaco-nexus.pl {
@@ -27,6 +39,7 @@ test-nexus.danaco-nexus.pl {
 	basic_auth @z_zewnatrz {
 		import /etc/danaco/caddy/przedsionek-haslo
 	}
+	encode zstd gzip
 	request_body {
 		max_size 1MB
 	}
@@ -36,6 +49,8 @@ test-nexus.danaco-nexus.pl {
 			roll_keep 60
 			roll_keep_for 720h
 		}
+		import danaco-nexus-dziennik-bez-kodu
 	}
-	import /danaco-projects/danaco-nexus-1.0/nexus/witryna/przedsionek/wersja/caddy/witryna.caddy /danaco-projects/danaco-nexus-1.0/nexus/witryna/przedsionek/wersja/strona
+	import danaco-nexus-witryna-adresy test-app.danaco-nexus.pl
+	import danaco-nexus-aplikacja-proxy 127.0.0.1:8950
 }
