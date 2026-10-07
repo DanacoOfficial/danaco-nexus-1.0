@@ -6,7 +6,8 @@
 # Wycofana wersja nie wraca na listę, a wersje nowsze od celu (przywracanie/1…N-1) wypadają
 # z listy — kolejne `cofnij.sh <aplikacja> 1` cofa więc dalej, a nie do zepsutej. Wersję bazową
 # (przywracanie/bazowa) albo dowolną inną z magazynu wystawia `wypchnij.sh <aplikacja> produkcja
-# <znacznik>`. Po przełączeniu restart jednostek produkcji (JEDNOSTKI_PRODUKCJI); wpis w dzienniku
+# <znacznik>`. Po przełączeniu restart jednostek produkcji (JEDNOSTKI_PRODUKCJI) i hak
+# po_przelaczeniu_aplikacji wersji, na którą cofnięto (jego porażka: kod 1); wpis w dzienniku
 # $DZIENNIKI/produkcja/promocje.log.
 
 # shellcheck source-path=SCRIPTDIR
@@ -15,7 +16,7 @@ set -euo pipefail
 # shellcheck source=uklad.sh
 . "$(dirname "${BASH_SOURCE[0]}")/uklad.sh"
 case "${1:-}" in -h | --help)
-  sed -n '2,11p' "$0" | sed 's/^# \{0,1\}//'
+  sed -n '2,12p' "$0" | sed 's/^# \{0,1\}//'
   exit 0
   ;;
 esac
@@ -58,6 +59,19 @@ zapisz_punkty_przywracania "${LISTA[@]}"
 for jednostka in "${JEDNOSTKI_PRODUKCJI[@]}"; do
   systemctl restart "$jednostka" 2>/dev/null || sudo systemctl restart "$jednostka"
 done
+DZIENNIK_PROMOCJI="$(dziennik_etapu produkcja)/promocje.log"
 KOMUNIKAT="produkcja cofnięta: ${WYCOFANA:-brak} → $ZNACZNIK (przywracanie/$NR)"
-printf '%s [produkcja] %s\n' "$(date -Is)" "$KOMUNIKAT" >>"$(dziennik_etapu produkcja)/promocje.log" 2>/dev/null || true
+printf '%s [produkcja] %s\n' "$(date -Is)" "$KOMUNIKAT" >>"$DZIENNIK_PROMOCJI" 2>/dev/null || true
 echo "$KOMUNIKAT"
+# Hak wersji, na którą cofnięto (np. brama z jej fragmentem konfiguracji); ETAP czytają haki.
+# shellcheck disable=SC2034
+ETAP=produkcja
+wczytaj_haki_wersji "$ZNACZNIK"
+if ! WYNIK_HAKA="$(po_przelaczeniu_aplikacji "$ZNACZNIK" 2>&1)"; then
+  printf '%s\n' "$WYNIK_HAKA" >&2
+  KOMUNIKAT="BŁĄD: krok po przełączeniu (hak po_przelaczeniu_aplikacji) po cofnięciu do $ZNACZNIK nie przeszedł"
+  printf '%s [produkcja] %s\n' "$(date -Is)" "$KOMUNIKAT" >>"$DZIENNIK_PROMOCJI" 2>/dev/null || true
+  echo "$KOMUNIKAT" >&2
+  exit 1
+fi
+if [ -n "$WYNIK_HAKA" ]; then printf '%s\n' "$WYNIK_HAKA" >&2; fi

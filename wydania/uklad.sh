@@ -37,7 +37,8 @@ wczytaj_aplikacje() {
   KATALOG_APLIKACJI="" KOD="" GALAZ_ZRODLOWA="origin/main" HAKI="" UTWARDZ=1 ILE_PUNKTOW=20
   JEDNOSTKI_PRZEDSIONKA=() JEDNOSTKI_PRODUKCJI=() KOPIA_PODPIETE=()
   ADRES_PRZEDSIONKA="" ADRES_PRODUKCJI="" SPRAWDZ_PLATFORME=0
-  REPOZYTORIUM_GLOWNE="$(dirname "$SKRYPTY")" PREFIKS_REPOZYTORIUM="$APLIKACJA"
+  REPOZYTORIUM_GLOWNE="$(dirname "$SKRYPTY")" PREFIKS_REPOZYTORIUM="$APLIKACJA" SCAL_DO_REPOZYTORIUM=1
+  PREFIKS_TAGU="wydanie-"
   # shellcheck source=/dev/null
   . "$KONFIGURACJA"
 
@@ -72,7 +73,7 @@ odmow_ukladu_sprzed_migracji() {
   local dawny
   for dawny in "$KATALOG_APLIKACJI/produkcja/poprzednie" "$KATALOG_APLIKACJI/produkcja/bazowa"; do
     if [ -e "$dawny" ] || [ -L "$dawny" ]; then
-      echo "ODMOWA: $dawny to punkty cofnięcia dawnego układu — najpierw migracja do $PRZYWRACANIE (nic nie zmieniono)." >&2
+      echo "ODMOWA: $dawny to punkty cofnięcia dawnego układu — najpierw migracja do $PRZYWRACANIE: $SKRYPTY/migracja-ukladu.sh $APLIKACJA (nic nie zmieniono)." >&2
       exit 1
     fi
   done
@@ -236,6 +237,11 @@ kontrole_etapu_aplikacji() { :; }
 
 # Krok tuż przed przełączeniem produkcji na wersję $1 (np. migracja schematu bazy).
 przed_przelaczeniem_aplikacji() { :; }
+
+# Po przełączeniu etapu $ETAP na wersję $1 i przeładowaniu jego jednostek, przed testem dymnym (także
+# po cofnięciu): to, czego restart jednostek nie obejmuje (np. przeładowanie bramy, gdy wersja niesie
+# fragment jej konfiguracji). Komunikaty na stderr; niepowodzenie traktuje się jak nieudany test dymny.
+po_przelaczeniu_aplikacji() { :; }
 
 # Test dymny etapu $1 po aktywnych jednostkach: wiersze „dym: …”, kod 0 działa, 1 nie działa.
 dym_aplikacji() { :; }
