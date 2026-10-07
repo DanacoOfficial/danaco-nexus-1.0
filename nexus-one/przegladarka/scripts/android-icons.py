@@ -10,6 +10,13 @@ import pathlib
 import re
 import subprocess
 
+
+def zapisz_tekst(sciezka, tekst, **opcje):
+    """Zapis przez nowy plik i podmianę: drzewo budowy dzieli pliki ze źródłami w /danaco/programy."""
+    tymczasowy = sciezka.with_name(sciezka.name + ".zapis")
+    tymczasowy.write_text(tekst, **opcje)
+    tymczasowy.replace(sciezka)
+
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 RES = ROOT / "overrides" / "chrome" / "android" / "java" / "res_chromium_base"
 TILE = re.search(r"const TILE =\s*'([^']+)'", (ROOT / "webui" / "src" / "brand-mark.ts").read_text())[1]
@@ -89,8 +96,10 @@ NAMES = """<?xml version="1.0" encoding="utf-8"?>
 
 def render(svg: str, size: int, target: pathlib.Path) -> None:
     target.parent.mkdir(parents=True, exist_ok=True)
-    subprocess.run(["rsvg-convert", "-w", str(size), "-h", str(size), "-o", str(target)],
+    tymczasowy = target.with_name(target.name + ".zapis")
+    subprocess.run(["rsvg-convert", "-w", str(size), "-h", str(size), "-o", str(tymczasowy)],
                    input=svg.encode(), check=True)
+    tymczasowy.replace(target)
 
 
 for density, scale in DENSITIES.items():
@@ -99,7 +108,7 @@ for density, scale in DENSITIES.items():
     render(BACKGROUND, round(108 * scale), folder / "layered_app_icon_background.png")
     render(FOREGROUND, round(108 * scale), folder / "layered_app_icon.png")
 (RES / "drawable").mkdir(parents=True, exist_ok=True)
-(RES / "drawable" / "themed_app_icon.xml").write_text(THEMED)
+zapisz_tekst(RES / "drawable" / "themed_app_icon.xml", THEMED)
 (RES / "values").mkdir(parents=True, exist_ok=True)
-(RES / "values" / "channel_constants.xml").write_text(NAMES)
+zapisz_tekst(RES / "values" / "channel_constants.xml", NAMES)
 print(f"wrote Android icons and names under {RES.relative_to(ROOT)}")

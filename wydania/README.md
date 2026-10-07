@@ -24,6 +24,7 @@ Jednostki systemd aplikacji czytają dowiązania `produkcja/biezaca` i `przedsio
 | `kopia-budowy.sh` | czysta kopia repozytorium aplikacji (git worktree) do budowy | człowiek | tak |
 | `dym.sh` | test dymny etapu po przeładowaniu | człowiek | tak |
 | `nexus.conf` | ustawienia wydań aplikacji Nexus | człowiek | tak |
+| `nexus-home.conf` | ustawienia wydań aplikacji Nexus Home (instalacja etapów: `nexus-home/kod/deploy/README.md`) | człowiek | tak |
 | `testy/` | testy skryptów na aplikacji próbnej (pytest, `bramka`) | człowiek | tak |
 
 ## Sprzątanie

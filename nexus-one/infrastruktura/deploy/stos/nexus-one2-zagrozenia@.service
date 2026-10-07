@@ -5,5 +5,5 @@ After=nexus-one2@%i.service
 
 [Service]
 Type=oneshot
-WorkingDirectory=/danaco/nexus-one2/nexus-infra/deploy/stos
+WorkingDirectory=/danaco-projects/danaco-nexus-1.0/nexus-one/kod/infrastruktura/deploy/stos
 ExecStart=/usr/bin/docker compose -p nexus-one2-%i --env-file ../%i.env --env-file /etc/danaco/nexus-one2/%i.env exec -T update-server node dist/update-threats.js

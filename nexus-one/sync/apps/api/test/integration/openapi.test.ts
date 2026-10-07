@@ -5,7 +5,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { startApp, type TestApp } from '../support/app';
 
 // The contract is generated from the running controllers and committed, so clients generated from
-// it (portal, browser, other services) change only when the API does. `pnpm openapi` rewrites it.
+// it (Nexus Home panel, other services) change only when the API does. `pnpm openapi` rewrites it.
 const contractPath = fileURLToPath(new URL('../../openapi.json', import.meta.url));
 
 describe('OpenAPI contract', () => {
@@ -19,7 +19,7 @@ describe('OpenAPI contract', () => {
     const document = buildOpenApiDocument(t.app, {
       title: 'Nexus Account API',
       description:
-        'Accounts, authentication, MFA, passkeys, SSO, sessions, subscriptions and privacy.',
+        'Browser data of Nexus One accounts: Sync data, family filters and the Gaia-compatible token facade. Accounts and sign-in live at Nexus Home.',
       version: '1.0.0',
       serverUrl: 'https://account.nexus-one.app',
     });
@@ -28,7 +28,8 @@ describe('OpenAPI contract', () => {
       writeFileSync(contractPath, text);
     }
     expect(document.openapi).toBe('3.1.0');
-    expect(Object.keys(document.paths)).toContain('/v1/auth/login');
+    expect(Object.keys(document.paths)).toContain('/v1/me/sync');
+    expect(Object.keys(document.paths)).not.toContain('/v1/auth/login');
     expect(readFileSync(contractPath, 'utf8')).toBe(text);
   });
 });

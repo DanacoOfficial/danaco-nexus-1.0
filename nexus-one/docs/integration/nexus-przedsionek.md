@@ -14,7 +14,7 @@ Wydanie przedsionka: 20261001-022627-1dd2200. Produkcja (`danaco-nexus.pl`) jesz
 | Pozostałe `/api/*` | wymagają hasła przedsionka |
 | Usługi Nexus One na przedsionku | `/nexus-one/sync/*` → 127.0.0.1:8970, `/nexus-one/update/*` → 127.0.0.1:8971 (bez Basic Auth, bez kompresji; `/wewnetrzne/*` → 404). 1.10: Sync nie działa (502) |
 | Access token | `aud` `["nexus-api","nexus-one-sync"]`, 15 min; z `resource=nexus-one-sync` → `aud` `nexus-one-sync`, `scope` `nexus.sync` |
-| Usunięcie konta | Nexus woła `POST http://127.0.0.1:8970/wewnetrzne/konta/<sub>/usun` z nagłówkiem `X-Nexus-One-Sekret` (sekret: `/danaco/nexus/aplikacja/przedsionek/konfiguracja/nexus-one-sync-sekret`) |
+| Usunięcie konta | Nexus woła `POST http://127.0.0.1:8970/wewnetrzne/konta/<sub>/usun` z nagłówkiem `X-Nexus-One-Sekret` (sekret: `/danaco-projects/danaco-nexus-1.0/nexus/przedsionek/konfiguracja/nexus-one-sync-sekret`) |
 | Baza testowa Sync | `nexus_one_sync_test`, dostęp `/etc/danaco/nexus-one/sync-db-test.env` |
 | Konto bez planu płatnego | `nexus_active=false`, 402 `{"kod":"wymagana_usluga_nexus"}` na rozmowach i chmurze |
 | Chmura na przedsionku | `/api/cloud/*` → 502 (przedsionek bez podpiętej chmury) |

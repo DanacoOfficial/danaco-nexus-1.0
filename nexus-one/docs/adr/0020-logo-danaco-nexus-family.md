@@ -11,7 +11,7 @@ supersedes: ADR-0017
 
 Właściciel marki polecił opracować nowy logotyp Nexus One spójny z tożsamością logotypu Danaco Nexus.
 Znak z ADR-0017 („Ciągła N”, kafel `rect rx=116`, gradient violet → blue, Manrope) nie ma żadnej cechy
-znaku rodzica. Źródło normatywne rodzica: `/danaco/nexus/repozytorium/marka/logo/LOGO_CONCEPTS.md`
+znaku rodzica. Źródło normatywne rodzica: `/danaco-projects/danaco-nexus-1.0/nexus/kod/marka/logo/LOGO_CONCEPTS.md`
 (rozdz. 4 geometria, 5 logotyp, 8 kolory) i generator `logo/zrodla/generuj.py`.
 
 ## Cechy wspólne rodziny (niezmienne we wszystkich kierunkach)

@@ -1,0 +1,20 @@
+# e2e
+
+## Cel
+Testy przeglądarkowe ścieżek konta Nexus Home (rejestracja, logowanie, panel, wylogowanie, logowanie z adresem powrotu `/oauth/authorize`) na prawdziwym zapleczu i stronach statycznych.
+
+## Kto korzysta
+Autorzy zmian w `strona/` i `backend/nexus_home/api`; uruchamiane ręcznie przed scaleniem.
+
+## Wykaz
+| Plik/katalog | Rola | Kto tworzy | Trwały |
+|---|---|---|---|
+| `uruchom.sh` | zakłada tymczasowy katalog w `$TMPDIR`, uruchamia `playwright test`, po testach sprząta; argumenty trafiają do `playwright test` | ręcznie | tak |
+| `playwright.config.mjs` | projekty `chromium` i `telefon` (Pixel 7), serwery pomocnicze: zaplecze na SQLite i Caddy na `127.0.0.1:19100` | ręcznie | tak |
+| `Caddyfile` | brama testowa: pliki z `strona/`, `/api` i `/oauth` do zaplecza, nagłówek CSP `default-src 'self'` | ręcznie | tak |
+| `tests/` | scenariusze (`konto.spec.mjs`) i pomocnicy (`pomoc.mjs`) | ręcznie | tak |
+| `package.json`, `package-lock.json` | zależność `@playwright/test` w wersji serwerowej | ręcznie | tak |
+| `node_modules/` | Zawartość zarządzana przez npm. | npm | nie |
+
+## Sprzątanie
+Tymczasowa baza, klucze i artefakty testów są w katalogu `$TMPDIR/nexus-home-e2e.*` usuwanym przez `uruchom.sh`. Wymaga zbudowanego środowiska zaplecza w `../.venv` (`cd backend && UV_PROJECT_ENVIRONMENT=../.venv uv sync --extra test`).

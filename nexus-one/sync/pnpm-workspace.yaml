@@ -12,8 +12,6 @@ allowBuilds:
   esbuild: true
   protobufjs: true
   ssh2: false
-  '@node-rs/argon2': true
-  sharp: true
   '@bufbuild/buf': true
 minimumReleaseAgeExclude:
   - '@testcontainers/postgresql@12.2.0'
@@ -31,8 +29,6 @@ minimumReleaseAgeExclude:
   - '@typescript-eslint/visitor-keys@8.71.0'
   - typescript-eslint@8.71.0
 onlyBuiltDependencies:
-  - '@node-rs/argon2'
-  - sharp
   - esbuild
   - '@swc/core'
   - protobufjs

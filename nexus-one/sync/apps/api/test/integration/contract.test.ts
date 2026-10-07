@@ -1,13 +1,12 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { z } from 'zod';
-import { PortalClient, startApp, uniqueEmail, type TestApp } from '../support/app';
+import { AccountClient, startApp, type TestApp } from '../support/app';
 
 /**
  * The OpenAPI document is generated from zod response schemas, and clients are generated from the
  * document; this test proves real responses satisfy those schemas, so the contract cannot drift.
  */
 let t: TestApp;
-const PASSWORD = 'correct horse battery staple';
 
 beforeAll(async () => {
   t = await startApp();
@@ -37,77 +36,27 @@ async function conforms(path: string, method: string, status: number, body: unkn
 }
 
 describe('response contracts', () => {
-  it('match the published schemas for the portal endpoints', async () => {
-    const email = uniqueEmail('contract');
-    const client = new PortalClient(t.app);
-    await client.request('POST', '/v1/auth/register', {
-      email,
-      password: PASSWORD,
-      displayName: 'Contract',
-      locale: 'pl',
-    });
-    const verified = await client.request('POST', '/v1/auth/verify-email', {
-      token: t.mailbox.token(email),
-    });
-    await conforms('/v1/auth/verify-email', 'post', 200, verified.json);
-    const login = await client.request('POST', '/v1/auth/login', { email, password: PASSWORD });
-    await conforms('/v1/auth/login', 'post', 200, login.json);
-    await conforms(
-      '/v1/auth/session',
-      'get',
-      200,
-      (await client.request('GET', '/v1/auth/session')).json,
-    );
+  it('match the published schemas for the browser data endpoints', async () => {
+    const parent = await AccountClient.create(t, 'Parent');
+    const child = await AccountClient.create(t, 'Child');
+    const sync = await parent.request('GET', '/v1/me/sync');
+    expect(sync.status).toBe(200);
+    await conforms('/v1/me/sync', 'get', 200, sync.json);
 
-    const checks: [string, string, number, string?][] = [
-      ['/v1/me', 'GET', 200],
-      ['/v1/me/sessions', 'GET', 200],
-      ['/v1/me/devices', 'GET', 200],
-      ['/v1/me/passkeys', 'GET', 200],
-      ['/v1/me/audit', 'GET', 200],
-      ['/v1/me/identities', 'GET', 200],
-      ['/v1/me/subscription', 'GET', 200],
-      ['/v1/plans', 'GET', 200],
-      ['/v1/auth/providers', 'GET', 200],
-      ['/v1/organizations', 'GET', 200],
-      ['/v1/me/mfa/totp/setup', 'POST', 201],
-      ['/v1/me/passkeys/options', 'POST', 201],
-      ['/v1/auth/passkeys/options', 'POST', 200],
-      ['/v1/me/export', 'POST', 201],
-    ];
-    for (const [path, method, status] of checks) {
-      const res = await client.request(method, path);
-      expect(res.status, `${method} ${path}`).toBe(status);
-      await conforms(path, method.toLowerCase(), status, res.json);
-    }
-    const patched = await client.request('PATCH', '/v1/me', { displayName: 'Renamed' });
-    await conforms('/v1/me', 'patch', 200, patched.json);
-    const org = await client.request('POST', '/v1/organizations', {
-      name: 'Contract Org',
-      domain: `c${Date.now()}.example.org`,
+    const invite = await parent.request('POST', '/v1/me/family/invites');
+    expect(invite.status).toBe(201);
+    await conforms('/v1/me/family/invites', 'post', 201, invite.json);
+    const accepted = await child.request('POST', '/v1/me/family/accept', {
+      code: invite.json.code,
     });
-    await conforms('/v1/organizations', 'post', 201, org.json);
-    await conforms(
-      '/v1/organizations/{id}',
-      'get',
-      200,
-      (await client.request('GET', `/v1/organizations/${org.json.id}`)).json,
-    );
-    await conforms(
-      '/v1/auth/sso/discover',
-      'get',
-      200,
-      (await client.request('GET', '/v1/auth/sso/discover?email=a@b.test')).json,
-    );
-    const revoked = await client.request('DELETE', '/v1/me/sessions');
-    await conforms('/v1/me/sessions', 'delete', 200, revoked.json);
-    const deletion = await client.request('POST', '/v1/me/deletion', { password: PASSWORD });
-    await conforms('/v1/me/deletion', 'post', 201, deletion.json);
-    await conforms(
-      '/v1/me/deletion',
-      'delete',
-      200,
-      (await client.request('DELETE', '/v1/me/deletion')).json,
-    );
+    expect(accepted.status).toBe(204);
+    for (const [client, path] of [
+      [parent, '/v1/me/family/children'],
+      [child, '/v1/me/family/parents'],
+    ] as const) {
+      const listed = await client.request('GET', path);
+      expect(listed.status).toBe(200);
+      await conforms(path, 'get', 200, listed.json);
+    }
   });
 });

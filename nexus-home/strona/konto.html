@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Twoje konto — Danaco Nexus</title>
+<meta name="robots" content="noindex">
+<meta name="color-scheme" content="light">
+<link rel="icon" type="image/svg+xml" href="zasoby/favicon-32.svg">
+<link rel="apple-touch-icon" href="zasoby/apple-touch-icon.png">
+<link rel="stylesheet" href="css/strona.css">
+<link rel="stylesheet" href="css/konto.css">
+<script type="module" src="js/panel.js"></script>
+</head>
+<body>
+<a class="pomin" href="#tresc">Przejdź do treści</a>
+
+<header class="naglowek">
+  <div class="kontener naglowek__wnetrze">
+    <a class="naglowek__logo" href="/" aria-label="Danaco Nexus — strona główna"><img src="zasoby/logo-horizontal-on-light.svg" alt="Danaco Nexus" width="152" height="24"></a>
+    <div class="naglowek__akcje naglowek__akcje--prawo">
+      <button class="przycisk przycisk--drugi przycisk--maly" type="button" data-wyloguj hidden data-zajety="Wylogowuję…">Wyloguj się</button>
+    </div>
+  </div>
+</header>
+
+<main id="tresc" class="panel">
+  <div class="kontener">
+    <p class="stan-strony" role="status" data-ladowanie>Wczytuję konto…</p>
+    <noscript><p class="komunikat">Panel konta wymaga włączonego JavaScriptu.</p></noscript>
+
+    <div class="formularz panel__blad" data-blad-wczytania hidden>
+      <h1>Nie udało się wczytać konta</h1>
+      <p class="komunikat" role="alert" data-komunikat-wczytania></p>
+      <button class="przycisk przycisk--glowny" type="button" data-ponow>Spróbuj ponownie</button>
+    </div>
+
+    <div data-panel hidden>
+      <h1 class="panel__tytul">Twoje konto</h1>
+      <p class="panel__email" data-email></p>
+      <div class="panel__uklad">
+        <nav class="panel__nawigacja" aria-label="Sekcje konta">
+          <ul>
+            <li><a href="#profil">Profil</a></li>
+            <li><a href="#plan">Plan</a></li>
+            <li><a href="#bezpieczenstwo">Bezpieczeństwo</a></li>
+            <li><a href="#aplikacje">Aplikacje</a></li>
+          </ul>
+        </nav>
+
+        <div class="panel__sekcje">
+          <section class="karta" id="profil" aria-labelledby="profil-tytul">
+            <h2 id="profil-tytul">Profil</h2>
+            <form class="formularz formularz--w-karcie" id="profil-formularz" method="post" novalidate>
+              <div class="pole">
+                <label for="p-email">Adres e-mail</label>
+                <input id="p-email" type="email" readonly data-pole-email>
+              </div>
+              <div class="pole">
+                <label for="p-imie">Imię i nazwisko</label>
+                <input id="p-imie" name="name" type="text" autocomplete="name" maxlength="120">
+              </div>
+              <div class="pole">
+                <label for="p-firma">Firma</label>
+                <input id="p-firma" name="company" type="text" autocomplete="organization" maxlength="200">
+              </div>
+              <p class="komunikat" role="alert" data-blad-formularza></p>
+              <p class="komunikat komunikat--sukces" role="status" data-sukces-formularza></p>
+              <button class="przycisk przycisk--glowny" type="submit" data-zajety="Zapisuję…">Zapisz zmiany</button>
+            </form>
+          </section>
+
+          <section class="karta" id="plan" aria-labelledby="plan-tytul">
+            <h2 id="plan-tytul">Plan</h2>
+            <div data-miejsce-planu>
+              <dl class="dane">
+                <div><dt>Obecny plan</dt><dd data-plan></dd></div>
+                <div><dt>Konto założone</dt><dd data-zalozone></dd></div>
+              </dl>
+            </div>
+          </section>
+
+          <section class="karta" id="bezpieczenstwo" aria-labelledby="bezpieczenstwo-tytul">
+            <h2 id="bezpieczenstwo-tytul">Bezpieczeństwo</h2>
+
+            <h3>Zmiana hasła</h3>
+            <form class="formularz formularz--w-karcie" id="haslo-formularz" method="post" novalidate>
+              <div class="pole">
+                <label for="h-obecne">Obecne hasło</label>
+                <input id="h-obecne" name="obecne" type="password" autocomplete="current-password" required aria-describedby="h-obecne-blad">
+                <p class="blad" id="h-obecne-blad"></p>
+              </div>
+              <div class="pole">
+                <label for="h-nowe">Nowe hasło</label>
+                <div class="pole__wiersz">
+                  <input id="h-nowe" name="nowe" type="password" autocomplete="new-password" required minlength="12" aria-describedby="h-nowe-podp h-nowe-blad">
+                  <button class="pokaz" type="button" aria-pressed="false" aria-controls="h-nowe" data-pokaz>Pokaż</button>
+                </div>
+                <p class="podpowiedz" id="h-nowe-podp">Co najmniej 12 znaków.</p>
+                <p class="blad" id="h-nowe-blad"></p>
+              </div>
+              <label class="zgoda"><input type="checkbox" name="wszedzie"><span>Wyloguj mnie ze wszystkich urządzeń i aplikacji</span></label>
+              <p class="komunikat" role="alert" data-blad-formularza></p>
+              <p class="komunikat komunikat--sukces" role="status" data-sukces-formularza></p>
+              <button class="przycisk przycisk--glowny" type="submit" data-zajety="Zmieniam hasło…">Zmień hasło</button>
+            </form>
+
+            <h3 id="urzadzenia-tytul" tabindex="-1">Zalogowane aplikacje</h3>
+            <div data-urzadzenia>
+              <p class="stan-listy" role="status" data-urzadzenia-ladowanie>Wczytuję listę…</p>
+              <div data-urzadzenia-blad hidden>
+                <p class="komunikat" role="alert" data-urzadzenia-komunikat></p>
+                <button class="przycisk przycisk--drugi przycisk--maly" type="button" data-urzadzenia-ponow>Spróbuj ponownie</button>
+              </div>
+              <p class="stan-listy" data-urzadzenia-pusto hidden>Żadna aplikacja nie jest teraz zalogowana tym kontem.</p>
+              <ul class="wiersze" data-urzadzenia-lista hidden></ul>
+              <p class="komunikat komunikat--sukces" role="status" data-urzadzenia-sukces></p>
+              <p class="komunikat" role="alert" data-urzadzenia-blad-akcji></p>
+            </div>
+
+            <h3>Wylogowanie</h3>
+            <div class="wiersz-akcji">
+              <button class="przycisk przycisk--drugi" type="button" data-wyloguj data-zajety="Wylogowuję…">Wyloguj się</button>
+              <p class="komunikat" role="alert" data-blad-wylogowania></p>
+            </div>
+          </section>
+
+          <section class="karta" id="aplikacje" aria-labelledby="aplikacje-tytul">
+            <h2 id="aplikacje-tytul">Aplikacje</h2>
+            <ul class="wiersze">
+              <li class="wiersz">
+                <div class="wiersz__opis"><strong>Nexus</strong><span class="stan stan--dostepny">Dostępny</span></div>
+                <a class="przycisk przycisk--glowny przycisk--maly" href="https://app.danaco-nexus.pl">Otwórz Nexusa</a>
+              </li>
+              <li class="wiersz">
+                <div class="wiersz__opis"><strong>Nexus One</strong><span class="stan stan--przygotowanie">W przygotowaniu</span></div>
+              </li>
+              <li class="wiersz">
+                <div class="wiersz__opis"><strong>Nexus Mail</strong><span class="stan stan--przygotowanie">W przygotowaniu</span></div>
+              </li>
+            </ul>
+          </section>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+</body>
+</html>

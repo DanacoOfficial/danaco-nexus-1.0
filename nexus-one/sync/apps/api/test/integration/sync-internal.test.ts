@@ -5,8 +5,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { uuidv7 } from '../../src/common/ids';
 import { DATABASE, type Database } from '../../src/database/db';
 import { auditEvents, devices, syncEntities, syncStores } from '../../src/database/schema';
-import { ExternalIdentityService } from '../../src/identity/external-identity.service';
-import { NEXUS_PROVIDER } from '../../src/oauth/oauth.service';
+import { HomeIdentityService } from '../../src/home/home-identity.service';
 import { createSyncApp } from '../../src/sync/sync.module';
 import { startApp, uniqueEmail, type TestApp } from '../support/app';
 
@@ -37,15 +36,14 @@ afterAll(async () => {
   await t.close();
 });
 
-/** A Nexus One account created by Nexus sign-in (ADR-0041), optionally with Sync data and devices. */
+/** A Nexus One account created by a Nexus Home sign-in, optionally with Sync data and devices. */
 async function nexusAccount(withData: boolean) {
   const sub = randomUUID();
   const email = uniqueEmail('nexus-sync');
   const { id: accountId } = await t.app
-    .get(ExternalIdentityService)
-    .resolveOwnerAccount(
-      NEXUS_PROVIDER,
-      { subject: sub, email, emailVerified: true, name: 'Nexus User' },
+    .get(HomeIdentityService)
+    .resolveAccount(
+      { subject: sub, email, emailVerified: true, name: 'Home User' },
       { ip: '10.0.0.1', userAgent: 'NexusOne/154' },
     );
   if (withData) {
@@ -179,7 +177,7 @@ describe('Sync data deletion for a deleted Danaco Nexus account', () => {
         and(eq(auditEvents.accountId, target.accountId), eq(auditEvents.type, 'sync_data_cleared')),
       );
     expect(events).toHaveLength(1);
-    expect(events[0]!.details).toEqual({ reason: 'nexus_account_deleted' });
+    expect(events[0]!.details).toEqual({ reason: 'home_account_deleted' });
     expect(events[0]!.ip).toBeNull();
     expect(events[0]!.userAgent).toBeNull();
 

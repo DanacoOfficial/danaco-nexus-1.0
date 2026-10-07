@@ -5,10 +5,11 @@ A cited path is a backticked token whose first segment is a top-level directory 
 workspace-relative paths are written with a leading "./" and are not checked.
 Exit code 1 lists missing paths (F1 gate).
 """
-import pathlib, re, sys
+import os, pathlib, re, sys
 
 root = pathlib.Path(__file__).resolve().parent.parent
-src = root / "chromium" / "src"
+# Czyste źródła Chromium serwera (program chromium-drzewo); CHROMIUM_SRC wskazuje inne drzewo.
+src = pathlib.Path(os.environ.get("CHROMIUM_SRC", "/danaco/programy/kod/chromium/154.0.8037.57/src"))
 top = {p.name for p in src.iterdir() if p.is_dir() and not p.name.startswith(".")} | {"BUILD.gn"}
 cited, missing = set(), []
 for doc in sorted((root / "docs" / "research").glob("*.md")):

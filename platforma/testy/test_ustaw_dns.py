@@ -26,8 +26,19 @@ STARY_IPV6 = "2001:41d0:303:c25::"
 NOWY_IPV4 = "5.39.69.152"
 POCZTA = "mail.danaco-nexus.pl."
 WITRYNA = (
-    "", "www", "api", "cloud", "test", "app", "test-app",
-    "nexus", "one", "poczta", "test-nexus", "test-one", "test-poczta",
+    "",
+    "www",
+    "api",
+    "cloud",
+    "test",
+    "app",
+    "test-app",
+    "nexus",
+    "one",
+    "poczta",
+    "test-nexus",
+    "test-one",
+    "test-poczta",
 )
 ADRESY = ("A", "AAAA")
 POZA_WITRYNA = [
@@ -442,8 +453,12 @@ def test_etapy_z58_caa_i_egzekwowanie_dmarc() -> None:
     assert _uruchom(atrapa, "--etap", "z58a")[0] == 0
     stan = _stan(atrapa, "danaco-nexus.pl")
     assert sorted(r[2] for r in stan if r[:2] == ("", "CAA")) == sorted(
-        ['0 issue "letsencrypt.org"', '0 issue "sectigo.com"', '0 issuewild ";"',
-         '0 iodef "mailto:support@danaco-nexus.pl"']
+        [
+            '0 issue "letsencrypt.org"',
+            '0 issue "sectigo.com"',
+            '0 issuewild ";"',
+            '0 iodef "mailto:support@danaco-nexus.pl"',
+        ]
     )
     assert [r[2] for r in stan if r[0] == "_dmarc"] == [
         "v=DMARC1; p=none; rua=mailto:dmarc@danaco-nexus.pl; adkim=s; aspf=s"
