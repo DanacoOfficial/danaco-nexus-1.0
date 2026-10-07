@@ -6,7 +6,7 @@ Katalogów aplikacji nie edytuje się w tym repozytorium; zmiany robi się w rep
 | Katalog | Co |
 |---|---|
 | `nexus-home/` | Nexus Home: strona marki, konta, logowanie (OIDC), plany i płatności |
-| `nexus/` | aplikacja Nexus i witryna Nexusa (`nexus/witryna`) |
+| `nexus/` | aplikacja Nexus; strona produktu pod `nexus.` jest częścią aplikacji |
 | `nexus-one/` | Nexus One: przeglądarka, Sync, chmura, asystent, system projektowy, infrastruktura |
 | `nexus-mail/` | Nexus Mail: aplikacja, administracja, asystent, infrastruktura, serwer poczty |
 | `platforma/` | wspólna platforma: domeny (DNS), Caddy, jednostki systemd, kontrole serwera |
