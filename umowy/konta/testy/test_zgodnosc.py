@@ -9,10 +9,14 @@ from urllib.parse import parse_qs, urlsplit
 import pytest
 from conftest import (
     KLIENT_OIDC,
+    KLIENT_POCZTY,
     KLUCZ_APLIKACJI,
     NAGLOWEK_CSRF,
     POWROT,
+    POWROT_POCZTY,
+    WYLOGOWANIE_POCZTY,
     WYSTAWCA,
+    ZAKRESY_POCZTY,
     odczytaj_token,
     parametry_logowania,
     pkce,
@@ -284,3 +288,59 @@ def test_bez_wystawcy_home_odpowiada_503_z_umowy(ustawienia, odpowiedzi) -> None
         odpowiedz = testowy.get("/.well-known/openid-configuration")
         assert odpowiedz.status_code == 503
         odpowiedzi.sprawdz("/.well-known/openid-configuration", "get", odpowiedz)
+
+
+def test_logowanie_nexus_mail_wedlug_umowy(klient, odpowiedzi, zaloz_konto) -> None:
+    """Klient Nexus Mail: adres powrotu z konfiguracji etapu, token `nexus-mail`, odświeżenie, wylogowanie."""
+    email, konto = zaloz_konto()
+    zaloguj(klient, email)
+    poczta = {"client_id": KLIENT_POCZTY, "redirect_uri": POWROT_POCZTY, "scope": ZAKRESY_POCZTY}
+    tokeny = wydaj_tokeny(klient, odpowiedzi, **poczta)
+    dostepu = odczytaj_token(klient, tokeny["access_token"], "nexus-mail")
+    assert odpowiedzi.schemat("TokenDostepu").is_valid(dostepu), dostepu
+    assert (dostepu["aud"], dostepu["client_id"], dostepu["sub"]) == ("nexus-mail", KLIENT_POCZTY, str(konto))
+    assert odpowiedzi.schemat("TokenId").is_valid(odczytaj_token(klient, tokeny["id_token"], KLIENT_POCZTY))
+
+    po_tokenie = klient.get(
+        "/api/dostep/ja", params={"aplikacja": "nexus-mail"}, headers=_bearer(tokeny["access_token"])
+    )
+    odpowiedzi.sprawdz("/api/dostep/ja", "get", po_tokenie)
+    assert po_tokenie.json()["dostep"] is True and po_tokenie.json()["email"] == email
+
+    odswiezenie = klient.post(
+        "/oauth/token",
+        data={
+            "grant_type": "refresh_token",
+            "client_id": KLIENT_POCZTY,
+            "refresh_token": tokeny["refresh_token"],
+        },
+    )
+    odpowiedzi.sprawdz("/oauth/token", "post", odswiezenie)
+    assert odczytaj_token(klient, odswiezenie.json()["access_token"], "nexus-mail")["aud"] == "nexus-mail"
+
+    _, wyzwanie = pkce()
+    obcy_powrot = klient.get(
+        "/oauth/authorize",
+        params=parametry_logowania(wyzwanie, **poczta) | {"redirect_uri": POWROT},
+        follow_redirects=False,
+    )
+    assert obcy_powrot.status_code == 400
+    odpowiedzi.sprawdz("/oauth/authorize", "get", obcy_powrot)
+
+    wylogowanie = klient.get(
+        "/oauth/end-session",
+        params={
+            "id_token_hint": odswiezenie.json()["id_token"],
+            "client_id": KLIENT_POCZTY,
+            "post_logout_redirect_uri": WYLOGOWANIE_POCZTY,
+            "state": "po-wylogowaniu",
+        },
+        follow_redirects=False,
+    )
+    odpowiedzi.sprawdz("/oauth/end-session", "get", wylogowanie)
+    assert wylogowanie.headers["location"] == f"{WYLOGOWANIE_POCZTY}?state=po-wylogowaniu"
+    po = klient.get(
+        "/api/dostep/ja", params={"aplikacja": "nexus-mail"}, headers=_bearer(tokeny["access_token"])
+    )
+    assert po.status_code == 401
+    odpowiedzi.sprawdz("/api/dostep/ja", "get", po)

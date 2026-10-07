@@ -23,6 +23,7 @@ from nexus_home.api.auth import hasher
 from nexus_home.config import Settings
 from nexus_home.db import Database, utcnow
 from nexus_home.models.konta import PortalUser
+from nexus_home.oidc.klienci import AdresyKlienta
 from nexus_home.platnosci.model import Subskrypcja
 
 SPECYFIKACJA = Path(__file__).resolve().parent.parent / "openapi.yaml"
@@ -33,6 +34,11 @@ HASLO = "Haslo-umowy-2026!"
 NAGLOWEK_CSRF = {"X-Nexus-Request": "1"}
 ZAKRESY = "openid email profile offline_access nexus.sync nexus.assistant"
 KLUCZ_APLIKACJI = "nxa_klucz-testowy-aplikacji-nexus"
+KLIENT_POCZTY = "nexus-mail-web"
+POCZTA = "https://poczta.test.danaco-nexus.pl"
+POWROT_POCZTY = f"{POCZTA}/auth/callback"
+WYLOGOWANIE_POCZTY = f"{POCZTA}/"
+ZAKRESY_POCZTY = "openid email profile offline_access nexus.mail"
 
 
 @pytest.fixture(scope="session")
@@ -97,6 +103,7 @@ def ustawienia(tmp_path: Path) -> Settings:
         cookie_secure=False,
         public_url=WYSTAWCA,
         klucze_aplikacji={"nexus": dostep.skrot_klucza(KLUCZ_APLIKACJI)},
+        oidc_adresy_klientow={KLIENT_POCZTY: AdresyKlienta((POWROT_POCZTY,), (WYLOGOWANIE_POCZTY,))},
     )
 
 
@@ -169,9 +176,8 @@ def parametry_logowania(wyzwanie: str, **zmiany: str) -> dict[str, str]:
 def wydaj_tokeny(klient: TestClient, odpowiedzi: Odpowiedzi, **zmiany: str) -> dict[str, Any]:
     """Pełne logowanie aplikacji: authorize (302 z kodem), potem wymiana kodu w /oauth/token."""
     weryfikator, wyzwanie = pkce()
-    logowanie = klient.get(
-        "/oauth/authorize", params=parametry_logowania(wyzwanie, **zmiany), follow_redirects=False
-    )
+    parametry = parametry_logowania(wyzwanie, **zmiany)
+    logowanie = klient.get("/oauth/authorize", params=parametry, follow_redirects=False)
     odpowiedzi.sprawdz("/oauth/authorize", "get", logowanie)
     zapytanie = parse_qs(urlsplit(logowanie.headers["location"]).query)
     assert zapytanie["state"] == ["stan-umowy"] and zapytanie["iss"] == [WYSTAWCA], zapytanie
@@ -179,9 +185,9 @@ def wydaj_tokeny(klient: TestClient, odpowiedzi: Odpowiedzi, **zmiany: str) -> d
         "/oauth/token",
         data={
             "grant_type": "authorization_code",
-            "client_id": KLIENT_OIDC,
+            "client_id": parametry["client_id"],
             "code": zapytanie["code"][0],
-            "redirect_uri": POWROT,
+            "redirect_uri": parametry["redirect_uri"],
             "code_verifier": weryfikator,
         },
     )

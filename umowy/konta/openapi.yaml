@@ -12,6 +12,24 @@ info:
     sprawdzane testami zgodności z tym plikiem) albo `zaproponowane` (część umowy do wdrożenia
     w etapie 4; Home jeszcze tego nie robi).
 
+    ## Klienci i adresy powrotu
+    | Klient | Aplikacja | `redirect_uri` | `post_logout_redirect_uri` |
+    |---|---|---|---|
+    | `nexus-one-desktop` | Nexus One na komputer | `{wystawca}/oauth/nexus-one/callback` | ten sam adres |
+    | `nexus-one-android` | Nexus One na Androida | `{wystawca}/oauth/nexus-one/android` | ten sam adres |
+    | `nexus-mail-web` | Nexus Mail w przeglądarce i w oknie aplikacji na komputer | z konfiguracji etapu | z konfiguracji etapu |
+    | `nexus-mail-account-center` | Nexus Mail: zakładanie skrzynek i domen | z konfiguracji etapu | z konfiguracji etapu |
+    | `nexus-mail-admin` | Nexus Mail: portal administratora | z konfiguracji etapu | z konfiguracji etapu |
+    | `nexus-mail-mobile` | Nexus Mail na telefon (schemat własny aplikacji, RFC 8252) | z konfiguracji etapu | z konfiguracji etapu |
+
+    Adresy klientów Nexus Mail podaje konfiguracja etapu Home (`NEXUS_HOME_OIDC_ADRESY_KLIENTOW`,
+    JSON `{"nexus-mail-web": {"powrot": [...], "wylogowanie": [...]}}`); porównanie jest dokładne.
+    Klient Nexus Mail bez wpisu w konfiguracji nie może się logować (strona HTML 400).
+
+    Zakres `nexus.mail` daje token dostępu dla odbiorcy `nexus-mail` (usługi Nexus Mail: płaszczyzna
+    sterowania, asystent, portal administratora). Adres skrzynki nie jest roszczeniem Home: Nexus Mail
+    wiąże skrzynki z `sub` i sam wydaje serwerowi poczty token z adresem skrzynki.
+
     ## Unieważnienie dostępu
     | Zdarzenie | Skutek w Home (zaimplementowane) | Powiadomienie aplikacji |
     |---|---|---|
@@ -83,8 +101,8 @@ paths:
       description: |
         Zawsze odpowiada przekierowaniem 302. Bez sesji konta w przeglądarce kieruje na `/zaloguj?next=...`
         (przy `prompt=none` wraca do aplikacji z `error=login_required`). Z sesją wraca na `redirect_uri`
-        z parametrami `code`, `state`, `iss`. Nieznany `client_id` albo `redirect_uri` kończy się
-        stroną HTML 400, bez przekierowania. Klienci to aplikacje pierwszej strony, bez ekranu zgody.
+        z parametrami `code`, `state`, `iss`. Nieznany `client_id` albo `redirect_uri` spoza adresów klienta
+        (tabela „Klienci i adresy powrotu”) kończy się stroną HTML 400, bez przekierowania. Klienci to aplikacje pierwszej strony, bez ekranu zgody.
       x-stan: zaimplementowane
       tags: [logowanie]
       parameters:
@@ -221,7 +239,8 @@ paths:
       summary: Wylogowanie aplikacji i sesji konta w przeglądarce
       description: |
         Z `id_token_hint` kończy rodzinę tokenów i sesję konta w przeglądarce. Gdy podano
-        `post_logout_redirect_uri` równe adresowi powrotu klienta, odpowiada 302, inaczej stroną „Wylogowano”.
+        `post_logout_redirect_uri` równe adresowi wylogowania klienta (tabela „Klienci i adresy powrotu”),
+        odpowiada 302 (z `state`, gdy podano), inaczej stroną „Wylogowano”.
       x-stan: zaimplementowane
       tags: [logowanie]
       parameters:
@@ -440,10 +459,16 @@ components:
   schemas:
     IdentyfikatorKlienta:
       type: string
-      enum: [nexus-one-desktop, nexus-one-android]
+      enum:
+        - nexus-one-desktop
+        - nexus-one-android
+        - nexus-mail-web
+        - nexus-mail-account-center
+        - nexus-mail-admin
+        - nexus-mail-mobile
       description: |
-        Klienci publiczni Home dziś. Nexus (witryna i aplikacja) oraz Nexus Mail dostaną własne wpisy w etapie 4
-        (`x-stan: zaproponowane`).
+        Klienci publiczni Home (tabela „Klienci i adresy powrotu”). Nexus (witryna i aplikacja) dostanie
+        własny wpis w etapie 4 (`x-stan: zaproponowane`).
     Aplikacja:
       type: string
       enum: [nexus, nexus-one, nexus-mail]
@@ -462,6 +487,7 @@ components:
         - nexus.cloud
         - nexus.browser_policy
         - nexus.calendar
+        - nexus.mail
     MetadaneDostawcy:
       type: object
       additionalProperties: false
@@ -548,7 +574,7 @@ components:
         scope: { type: string, description: "Zawężenie zakresu, nigdy rozszerzenie." }
         resource:
           type: string
-          enum: [nexus-api, nexus-one-sync]
+          enum: [nexus-api, nexus-one-sync, nexus-mail]
           description: Odbiorca tokenu dostępu (`aud`).
     OdpowiedzTokenu:
       type: object
@@ -627,8 +653,8 @@ components:
         sub: { type: string, format: uuid }
         aud:
           oneOf:
-            - { type: string, enum: [nexus-api, nexus-one-sync] }
-            - { type: array, items: { type: string, enum: [nexus-api, nexus-one-sync] } }
+            - { type: string, enum: [nexus-api, nexus-one-sync, nexus-mail] }
+            - { type: array, items: { type: string, enum: [nexus-api, nexus-one-sync, nexus-mail] } }
         client_id: { $ref: "#/components/schemas/IdentyfikatorKlienta" }
         scope: { type: string }
         sid: { type: string, format: uuid, description: Rodzina refresh tokenów (urządzenie). }
