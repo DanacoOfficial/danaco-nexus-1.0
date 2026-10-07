@@ -60,3 +60,36 @@
   .panel__nawigacja a { padding: 0 10px; }
   .dane div { grid-template-columns: 1fr; gap: 2px; }
 }
+
+/* Plan i płatności (/konto/plany) */
+.panel__sekcje--pelne { margin-top: clamp(24px, 4vw, 40px); max-width: 880px; }
+.panel > .kontener > [data-panel] > .komunikat { margin-top: 16px; max-width: 880px; }
+.stan-planu { margin-top: 20px; padding: 14px 16px; border-radius: 16px; background: var(--tlo-2); border: 1px solid var(--linia); display: grid; gap: 4px; }
+.stan-planu[data-ton="uwaga"], .stan-planu[data-ton="blad"] { background: #FCEDEC; border-color: #E8B7B3; }
+.stan-planu[data-ton="sukces"] { background: #E8F5EE; border-color: #A8D6BF; }
+.stan-planu p { color: var(--tekst-2); }
+[data-akcje-planu] { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+[data-akcje-planu] .komunikat { flex-basis: 100%; }
+
+.pasek { margin-top: 20px; height: 12px; border-radius: 999px; background: var(--tlo-2); border: 1px solid var(--linia); overflow: hidden; }
+.pasek__wypelnienie { display: block; height: 100%; width: 0; background: var(--sukces); border-radius: inherit; transition: width .4s; }
+.pasek[data-stan="konczy_sie"] .pasek__wypelnienie { background: #C98A1B; }
+.pasek[data-stan="wyczerpany"] .pasek__wypelnienie { background: var(--blad); }
+.pasek + .tekst-pomocniczy { margin-top: 10px; }
+.wybor-kwoty { margin-top: 12px; display: flex; flex-wrap: wrap; gap: 8px; }
+
+.okresy { margin-top: 20px; display: inline-flex; gap: 4px; padding: 4px; border-radius: 999px; background: var(--tlo-2); border: 1px solid var(--linia); }
+.okresy label { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 16px; border-radius: 999px; cursor: pointer; font-weight: 500; }
+.okresy label:has(input:checked) { background: var(--karta); box-shadow: 0 1px 2px rgba(25, 27, 37, .12); }
+.okresy input { accent-color: var(--tekst); }
+.plany { margin-top: 20px; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+.plan { border: 1px solid var(--linia); border-radius: 20px; padding: 20px; display: grid; gap: 10px; align-content: start; }
+.plan[data-obecny] { border-color: var(--tekst); }
+.plan h3 { margin: 0; font: 600 20px/1.2 var(--krój-naglowki); }
+.plan__cena { font-weight: 600; }
+.plan__zawartosc { display: grid; gap: 6px; padding-left: 18px; list-style: disc; color: var(--tekst-2); font-size: 14px; }
+.plan .przycisk, .plan .stan { justify-self: start; }
+.kupon { margin-top: 24px; }
+.zmiana { margin-top: 24px; padding-top: 8px; border-top: 1px solid var(--linia); }
+.odsylacz { margin-top: 12px; max-width: 560px; }
+.odsylacz input { font-family: var(--krój-kod, monospace); font-size: 13px; }
