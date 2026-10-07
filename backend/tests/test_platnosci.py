@@ -3120,3 +3120,27 @@ def test_klient_http_zmienia_subskrypcje_i_pobiera_podglad() -> None:
     assert zadania[1][:2] == ("POST", "/v1/subscriptions/sub_1")
     assert ("items[1][deleted]", "true") in zadania[1][2]
     assert zadania[1][3] == "klucz-zmiany-1"
+
+
+@pytest.mark.parametrize(
+    ("liczba", "reszta"), [(5, None), (6, "  i 1 innych — sprawdź platnosci_zdarzenia.")]
+)
+def test_kontrola_pokazuje_piec_platnosci_i_liczbe_reszty(
+    settings: Settings, monkeypatch: pytest.MonkeyPatch, liczba: int, reszta: str | None
+) -> None:
+    """Kontrola wypisuje najwyżej pięć płatności bez przydziału, resztę liczbą; kod 1 przy każdej."""
+    from nexus_home import cli
+    from nexus_home.platnosci.alarm_przydzialu import PlatnoscBezPrzydzialu
+
+    async def braki(_baza: object) -> list[PlatnoscBezPrzydzialu]:
+        return [
+            PlatnoscBezPrzydzialu(f"in_{numer}", "faktura subskrypcji", f"evt_{numer}", 90)
+            for numer in range(liczba)
+        ]
+
+    monkeypatch.setattr(cli, "platnosci_bez_przydzialu", braki)
+    kod, opis = kontrola_platnosci(settings, monkeypatch, "kontrola")
+    wiersze = opis.splitlines()
+    assert kod == 1 and wiersze[1] == f"Płatności bez przydziału kredytów: {liczba}."
+    assert wiersze[2:7] == [f"  faktura subskrypcji in_{n} (zdarzenie evt_{n}, 90 min)" for n in range(5)]
+    assert wiersze[7:] == ([reszta] if reszta else [])

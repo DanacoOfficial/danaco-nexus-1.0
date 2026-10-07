@@ -754,3 +754,60 @@ def test_odsylacz_z_api_prowadzi_przez_podglad_do_przyjecia(client: TestClient, 
     powtorka = client.post("/api/konto/grupa/przyjmij", json={"token": token}, headers=HEADERS)
     assert powtorka.status_code == 400
     assert "wykorzystane" in powtorka.json()["detail"]
+
+
+def test_grupa_przez_api_od_zalozenia_do_rozwiazania(client: TestClient, settings: Settings) -> None:
+    """Założenie, zaproszenie, usunięcie członka, własne wyjście i rozwiązanie grupy przez API."""
+
+    async def przygotuj(baza: Database) -> tuple[uuid.UUID, uuid.UUID]:
+        szef = await konto(baza, "szef@example.com", plan="osobisty")
+        pracownik = await konto(baza, "pracownik@example.com", plan="osobisty")
+        await subskrypcja(baza, szef, grupy.PLAN_GRUPY, "aktywna")
+        return szef, pracownik
+
+    szef, pracownik = w_bazie(settings, przygotuj)
+
+    def zaproszenie_przyjete() -> None:
+        zaloguj_konto(client, "szef@example.com")
+        wydane = client.post(
+            "/api/konto/grupa/zaproszenia", json={"email": "pracownik@example.com"}, headers=HEADERS
+        )
+        assert wydane.status_code == 201, wydane.text
+        token = parse_qs(urlsplit(wydane.json()["odsylacz"]).fragment)["zaproszenie"][0]
+        zaloguj_konto(client, "pracownik@example.com")
+        assert (
+            client.post("/api/konto/grupa/przyjmij", json={"token": token}, headers=HEADERS).status_code
+            == 200
+        )
+
+    zaloguj_konto(client, "szef@example.com")
+    zalozona = client.post("/api/konto/grupa", json={"nazwa": "Kancelaria"}, headers=HEADERS)
+    assert zalozona.status_code == 201, zalozona.text
+    assert (zalozona.json()["grupa"]["nazwa"], zalozona.json()["grupa"]["jestem_zalozycielem"]) == (
+        "Kancelaria",
+        True,
+    )
+
+    zaproszenie_przyjete()
+    zaloguj_konto(client, "szef@example.com")
+    usuniecie = client.delete(f"/api/konto/grupa/czlonkowie/{pracownik}", headers=HEADERS)
+    assert usuniecie.status_code == 200, usuniecie.text
+    assert [c["uzytkownik_id"] for c in usuniecie.json()["grupa"]["czlonkowie"]] == [str(szef)]
+
+    zaproszenie_przyjete()
+    wyjscie = client.delete(f"/api/konto/grupa/czlonkowie/{pracownik}", headers=HEADERS)
+    assert wyjscie.status_code == 200 and wyjscie.json() == {"grupa": None}
+    assert client.get("/api/konto/grupa", headers=HEADERS).json()["grupa"] is None
+
+    zaloguj_konto(client, "szef@example.com")
+    odmowa = client.delete(f"/api/konto/grupa/czlonkowie/{szef}", headers=HEADERS)
+    assert odmowa.status_code == 400 and "przekaże roli" in odmowa.json()["detail"]
+    rozwiazanie = client.delete("/api/konto/grupa", headers=HEADERS)
+    assert rozwiazanie.status_code == 200 and rozwiazanie.json() == {"grupa": None}
+    assert client.get("/api/konto/grupa", headers=HEADERS).json()["grupa"] is None
+
+
+@pytest.mark.asyncio
+async def test_grupy_nie_zaklada_nieistniejace_konto(baza: Database) -> None:
+    with pytest.raises(grupy.BladGrupy, match="Nie znaleziono konta"):
+        await grupy.zaloz(baza, uuid.uuid4())
