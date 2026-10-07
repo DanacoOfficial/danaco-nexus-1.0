@@ -19,7 +19,7 @@ import {
   ZASADY,
 } from "../landing/tresc";
 import { Brama, SekcjaCennik, SekcjaFilmy } from "../landing/sekcje";
-import { LICZBA_NARZEDZI, LICZBA_PROGRAMOW } from "../dane/narzedzia";
+import { LICZBA_PROGRAMOW } from "../dane/narzedzia";
 import { module as modulChmury } from "../modules/cloud";
 import { module as modulStron } from "../modules/strony";
 import { nazwaRodzaju } from "../modules/research";

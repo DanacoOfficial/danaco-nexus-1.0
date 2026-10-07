@@ -1,9 +1,8 @@
 // Wejście bez konta i własne dokumenty prawne portalu zostały usunięte (umowa planów platformy):
 // regulamin, prywatność, cookies i kontakt są w Nexus Home, a jedynym śladem „/wyprobuj” jest
-// przekierowanie na zakładanie konta w kontoHome.ts.
+// przekierowanie na zakładanie konta w kontoHome.ts. Treści portalu (docs/portal) pilnuje
+// backend/tests/test_tresci_portalu_bez_konta_probnego.py.
 
-import { readdirSync, readFileSync } from "node:fs";
-import path from "node:path";
 import { describe, expect, it } from "vitest";
 
 const ZRODLA = import.meta.glob(["../**/*.{ts,tsx}", "!../**/__tests__/**", "!../**/*.test.{ts,tsx}"], {
@@ -11,13 +10,6 @@ const ZRODLA = import.meta.glob(["../**/*.{ts,tsx}", "!../**/__tests__/**", "!..
   import: "default",
   eager: true,
 }) as Record<string, string>;
-
-const KATALOG_TRESCI = path.resolve(import.meta.dirname, "../../../docs/portal");
-const TRESCI_PORTALU: Record<string, string> = Object.fromEntries(
-  readdirSync(KATALOG_TRESCI, { recursive: true, encoding: "utf8" })
-    .filter((plik) => plik.startsWith("tresci-") && plik.endsWith(".md"))
-    .map((plik) => [plik, readFileSync(path.join(KATALOG_TRESCI, plik), "utf8")]),
-);
 
 const ZAKAZANE = [
   /wej(ście|scie) bez rejestracji/i,
@@ -38,11 +30,6 @@ describe("bez konta próbnego i własnych dokumentów prawnych", () => {
   it("kod aplikacji, strony i portalu nie zawiera sformułowań o koncie próbnym", () => {
     expect(Object.keys(ZRODLA).length).toBeGreaterThan(100);
     expect(naruszenia(ZRODLA)).toEqual([]);
-  });
-
-  it("treści portalu nie zawierają sformułowań o koncie próbnym", () => {
-    expect(Object.keys(TRESCI_PORTALU).length).toBeGreaterThan(10);
-    expect(naruszenia(TRESCI_PORTALU)).toEqual([]);
   });
 
   it("portal nie trzyma własnych wersji regulaminu, polityki prywatności i cookies", () => {
