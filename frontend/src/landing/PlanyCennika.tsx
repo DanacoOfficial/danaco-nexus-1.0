@@ -157,7 +157,7 @@ export function KartaPlanu({
           {plan.bezplatny || cena > 0 ? (
             <>
               <p className="flex items-baseline gap-2">
-                <span className="font-heading text-5xl font-bold tracking-tighter tabular-nums">{kwota(cena, waluta)}</span>
+                <span className="font-heading text-4xl font-bold tracking-tighter tabular-nums xl:text-5xl">{kwota(cena, waluta)}</span>
                 <span className="text-sm text-muted">/ mies.</span>
               </p>
               <p className="mt-2 text-sm text-muted">{plan.bezplatny ? "Plan bezpłatny" : opisNetto(plan, "miesiac", waluta)}</p>
@@ -199,7 +199,8 @@ export function KartaPlanu({
 
         <a
           href={adres}
-          className={`ui-nacisk group/przycisk mt-7 inline-flex h-12 items-center justify-center gap-2 rounded-full px-5 font-medium transition-[background-color,color,border-color,box-shadow] duration-(--duration-base) ${
+          aria-label={etykieta}
+          className={`ui-nacisk group/przycisk mt-7 inline-flex h-12 items-center whitespace-nowrap justify-center gap-2 rounded-full px-5 font-medium transition-[background-color,color,border-color,box-shadow] duration-(--duration-base) ${
             polecany
               ? "bg-accent-fill text-on-accent shadow-(--shadow-glow-ai) hover:bg-accent-fill-hover"
               : doKupienia
@@ -207,7 +208,8 @@ export function KartaPlanu({
                 : "border border-line-strong hover:bg-hover"
           }`}
         >
-          {etykieta}
+          {/* W rzędzie czterech kart pełna nazwa planu łamała przycisk na dwa wiersze; nazwa stoi w nagłówku karty. */}
+          {plan.bezplatny ? etykieta : "Wybierz plan"}
           <ArrowRightIcon size={17} className="transition-transform duration-(--duration-base) group-hover/przycisk:translate-x-1" />
         </a>
       </article>

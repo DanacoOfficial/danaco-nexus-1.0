@@ -40,7 +40,10 @@ describe("cena na karcie planu", () => {
     const tekst = karta(PREMIUM);
     expect(tekst).toContain("109,47 zł/ mies.");
     expect(tekst).toContain("89 zł netto + 23% VAT");
-    expect(tekst).toContain("Wybierz plan Personal Premium");
+    // Na przycisku stoi „Wybierz plan”; pełną nazwę planu podaje etykieta dostępności.
+    expect(tekst).toContain("Wybierz plan");
+    const { getAllByRole } = render(<KartaPlanu plan={PREMIUM} waluta="pln" sprzedaz adres="#" indeks={0} widoczne />);
+    expect(getAllByRole("link", { name: "Wybierz plan Personal Premium" }).length).toBeGreaterThan(0);
   });
 
   it("plan bezpłatny pokazuje 0 zł i prowadzi do zakładania konta także bez sprzedaży", () => {
