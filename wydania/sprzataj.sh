@@ -7,6 +7,7 @@
 #
 # Nigdy nie rusza wersji wskazanej przez przedsionek, produkcję ani punkt przywracania
 # (przywracanie/1…N i przywracanie/bazowa), nawet jeśli wypadła poza N najnowszych.
+# Po usunięciu wersji woła hak aplikacji po_usunieciu_wersji_aplikacji (np. obrazy Docker wersji).
 # Z --wykonaj przycina też dzienniki promocji ($DZIENNIKI/{przedsionek,produkcja}/promocje.log)
 # do wpisów z ostatnich WYDANIA_PROMOCJE_DNI dni (domyślnie 90) i usuwa dzienniki budowy
 # usuniętych wersji.
@@ -17,7 +18,7 @@ set -euo pipefail
 # shellcheck source=uklad.sh
 . "$(dirname "${BASH_SOURCE[0]}")/uklad.sh"
 case "${1:-}" in -h | --help)
-  sed -n '2,13p' "$0" | sed 's/^# \{0,1\}//'
+  sed -n '2,14p' "$0" | sed 's/^# \{0,1\}//'
   exit 0
   ;;
 esac
@@ -37,7 +38,7 @@ while [ $# -gt 0 ]; do
       shift 2
       ;;
     -h | --help)
-      sed -n '2,13p' "$0" | sed 's/^# \{0,1\}//'
+      sed -n '2,14p' "$0" | sed 's/^# \{0,1\}//'
       exit 0
       ;;
     *)
@@ -130,8 +131,18 @@ usun_wersje() {
   fi
 }
 
+# Haki aplikacji pochodzą z usuwanej wersji, więc czyta się je przed usunięciem jej katalogu, a hak
+# po_usunieciu_wersji_aplikacji woła po nim. Podpowłoka: haki kolejnych wersji się nie mieszają.
+usun_wersje_z_hakami() {
+  (
+    wczytaj_haki_wersji "$1"
+    usun_wersje "${WERSJE:?}/${1:?}"
+    po_usunieciu_wersji_aplikacji "$1" || echo "UWAGA: hak po_usunieciu_wersji_aplikacji wersji $1 nie powiódł się" >&2
+  )
+}
+
 while IFS= read -r znacznik; do
-  usun_wersje "${WERSJE:?}/${znacznik:?}"
+  usun_wersje_z_hakami "$znacznik"
   rm -f "$DZIENNIKI/budowa/wydanie-${znacznik:?}.log"
   echo "usunięte: $znacznik"
 done <<<"$DO_USUNIECIA"

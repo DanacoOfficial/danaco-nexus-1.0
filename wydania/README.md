@@ -19,12 +19,13 @@ Jednostki systemd aplikacji czytają dowiązania `produkcja/biezaca` i `przedsio
 | `zbuduj.sh` | budowa wersji w kopii do budowy (bramka, artefakt, manifest, utwardzenie, twarde dowiązania) | człowiek | tak |
 | `wypchnij.sh` | wersja do przedsionka albo na produkcję; po produkcji tag i `git subtree pull` do tego repozytorium | człowiek | tak |
 | `cofnij.sh` | produkcja na punkt przywracania `przywracanie/N` | człowiek | tak |
-| `sprzataj.sh` | usuwanie starych wersji i przycinanie dzienników promocji | człowiek | tak |
+| `sprzataj.sh` | usuwanie starych wersji (z hakiem aplikacji po usunięciu) i przycinanie dzienników promocji | człowiek | tak |
 | `wersje.sh` | stan: przedsionek, produkcja, punkty przywracania, wersje | człowiek | tak |
 | `kopia-budowy.sh` | czysta kopia repozytorium aplikacji (git worktree) do budowy | człowiek | tak |
 | `dym.sh` | test dymny etapu po przeładowaniu | człowiek | tak |
 | `nexus.conf` | ustawienia wydań aplikacji Nexus | człowiek | tak |
 | `nexus-home.conf` | ustawienia wydań aplikacji Nexus Home (instalacja etapów: `nexus-home/kod/deploy/README.md`) | człowiek | tak |
+| `nexus-one.conf` | ustawienia wydań usług serwerowych Nexus One: obrazy Docker i stos compose wersji (instalacja etapów: `nexus-one/kod/infrastruktura/deploy/stos/README.md`) | człowiek | tak |
 | `testy/` | testy skryptów na aplikacji próbnej (pytest, `bramka`) | człowiek | tak |
 
 ## Sprzątanie
@@ -70,6 +71,15 @@ Każda wersja ma `WYDANIE-COMMIT`, `WYDANIE-ZRODLO` (commit, gałąź źródłow
 `bramka=pelna|czesciowa|pominieta`), `WYDANIE-ZMIANY`, `WYDANIE-DATA` i `MANIFEST.sha256`.
 Pliki identyczne z innymi wersjami są twardymi dowiązaniami (`hardlink --keep-oldest --ignore-time`).
 
+## Wersje z obrazów Docker (Nexus One)
+
+Wersja `nexus-one` to obrazy `nexus-account-api:<znacznik>` i `nexus-update-server:<znacznik>` oraz
+katalog `wersje/<znacznik>` ze stosem compose, ustawieniami publicznymi etapów, plikiem znacznika obrazów
+(`obrazy.env`) i identyfikatorami obrazów (`obrazy.id`). Promocja i cofnięcie przestawiają dowiązanie etapu
+i restartują `nexus-one@<etap>`, a ta jednostka uruchamia stos z wersji, na którą wskazuje etap — zmiana
+znacznika obrazów to zmiana wersji. Sprzątanie usuwa obrazy usuniętych wersji (hak
+`po_usunieciu_wersji_aplikacji`). Szczegóły: `nexus-one/kod/infrastruktura/deploy/stos/README.md`.
+
 ## Konfiguracja `<aplikacja>.conf`
 
 | Zmienna | Domyślnie | Co |
@@ -89,8 +99,8 @@ Pliki identyczne z innymi wersjami są twardymi dowiązaniami (`hardlink --keep-
 ## Haki aplikacji
 
 Plik `HAKI` definiuje funkcje bash; brakujące mają wartości domyślne z `uklad.sh`. Przy budowie
-haki pochodzą z drzewa budowy, przy promocji, cofnięciu i teście dymnym — z wersji (zapasowo
-z gałęzi źródłowej, gdy wersja ich nie ma).
+haki pochodzą z drzewa budowy, przy promocji, cofnięciu, teście dymnym i sprzątaniu — z wersji
+(zapasowo z gałęzi źródłowej, gdy wersja ich nie ma).
 
 | Funkcja | Kiedy | Domyślnie |
 |---|---|---|
@@ -103,6 +113,7 @@ z gałęzi źródłowej, gdy wersja ich nie ma).
 | `kontrole_etapu_aplikacji ZNACZNIK` | przed wystawieniem na `$ETAP` | nic |
 | `przed_przelaczeniem_aplikacji ZNACZNIK` | tuż przed przełączeniem produkcji | nic |
 | `dym_aplikacji ETAP` | test dymny po aktywnych jednostkach | nic |
+| `po_usunieciu_wersji_aplikacji ZNACZNIK` | po usunięciu wersji przez `sprzataj.sh --wykonaj` (np. obrazy Docker wersji); błąd to ostrzeżenie | nic |
 
 ## Zmienne środowiska
 

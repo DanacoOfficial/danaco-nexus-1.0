@@ -59,6 +59,10 @@ dym_aplikacji() {
   if [ -n "${ATRAPA_DYM_ZLY:-}" ]; then echo "dym: aplikacja nie odpowiada"; return 1; fi
   echo "dym: aplikacja $1 odpowiada"
 }
+po_usunieciu_wersji_aplikacji() {
+  echo "po usunięciu $1: katalog $([ -e "$WERSJE/$1" ] && echo jest || echo usunięty)" >> "$DZIENNIK_ATRAP"
+  [ -z "${ATRAPA_HAK_USUNIECIA_ZLY:-}" ]
+}
 """
 
 
@@ -550,6 +554,23 @@ def test_sprzataj_utwardzone_przez_kosz_i_przycina_dzienniki(proba: Proba) -> No
     assert f"sudo -n /danaco/programy/bin/rm -rf {utwardzona}" in proba.atrapy()
     assert not (proba.wersje / z[1]).exists()
     assert dziennik.read_text(encoding="utf-8") == f"{nowy} [produkcja] nowa\n"
+
+
+def test_sprzataj_wola_hak_aplikacji_po_usunieciu_wersji(proba: Proba) -> None:
+    """Hak po_usunieciu_wersji_aplikacji: tylko przy --wykonaj, po usunięciu katalogu usuniętej wersji."""
+    z = _atrapy_wersji(proba, 4)
+    proba.uruchom("wypchnij.sh", "produkcja", z[1], "--pilne")
+    proba.uruchom("sprzataj.sh", "--ile", "1")
+    assert "po usunięciu" not in proba.atrapy()
+
+    wynik = proba.uruchom("sprzataj.sh", "--ile", "1", "--wykonaj", ATRAPA_HAK_USUNIECIA_ZLY="1")
+    atrapy = proba.atrapy()
+    assert f"po usunięciu {z[0]}: katalog usunięty" in atrapy
+    assert f"po usunięciu {z[2]}: katalog usunięty" in atrapy
+    assert f"po usunięciu {z[1]}" not in atrapy and f"po usunięciu {z[3]}" not in atrapy
+    # Błąd haka nie przerywa sprzątania: wersji już nie ma, zostaje ostrzeżenie.
+    assert f"UWAGA: hak po_usunieciu_wersji_aplikacji wersji {z[0]} nie powiódł się" in wynik.stderr
+    assert sorted(wpis.name for wpis in proba.wersje.iterdir()) == [z[1], z[3]]
 
 
 def test_kolejnosc_starych_i_nowych_nazw(proba: Proba) -> None:

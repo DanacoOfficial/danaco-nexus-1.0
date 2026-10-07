@@ -240,6 +240,10 @@ przed_przelaczeniem_aplikacji() { :; }
 # Test dymny etapu $1 po aktywnych jednostkach: wiersze „dym: …”, kod 0 działa, 1 nie działa.
 dym_aplikacji() { :; }
 
+# Po usunięciu wersji $1 przez sprzataj.sh: to, co wersja zostawia poza swoim katalogiem (np. obrazy
+# Docker oznaczone znacznikiem wersji). Niepowodzenie to ostrzeżenie — katalogu wersji już nie ma.
+po_usunieciu_wersji_aplikacji() { :; }
+
 wczytaj_haki() {
   if [ -n "$HAKI" ] && [ -f "$1/$HAKI" ]; then
     # shellcheck source=/dev/null
