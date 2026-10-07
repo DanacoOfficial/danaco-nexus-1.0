@@ -2643,3 +2643,54 @@ def test_faktura_planu_bez_asystenta_ma_wpis_zerowy_bez_alarmu(
     assert wyslij_zdarzenie(client, zdarzenie("invoice.paid", faktura, "evt_standard_1")).json()["obsluzone"]
     assert ksiega_klienta(settings) == (0, ["odnowienie"])
     assert _alarm(settings) == []
+
+
+def test_cena_stripe_z_inna_kwota_niz_katalog_nie_trafia_do_kasy(
+    client: TestClient, settings: Settings, atrapa: AtrapaStripe
+) -> None:
+    """Kwota ceny w Stripe różna od kwoty netto katalogu: zakup się zatrzymuje, bez sesji kasy."""
+    zaloguj(client, settings)
+
+    async def cena_z_kwota(klucz: str) -> dict[str, Any] | None:
+        return {"id": CENY_STRIPE[klucz], "lookup_key": klucz, "unit_amount": 4_900}
+
+    atrapa.znajdz_cene = cena_z_kwota  # type: ignore[method-assign]
+    odpowiedz = client.post(
+        "/api/konto/platnosci/checkout", json={"plan": "professional", "okres": "miesiac"}, headers=HEADERS
+    )
+    assert odpowiedz.status_code == 409 and "niedostępny" in odpowiedz.json()["detail"]
+    assert atrapa.sesje_checkout == []
+
+    async def cena_zgodna(klucz: str) -> dict[str, Any] | None:
+        return {"id": CENY_STRIPE[klucz], "lookup_key": klucz, "unit_amount": 24_900}
+
+    atrapa.znajdz_cene = cena_zgodna  # type: ignore[method-assign]
+    odpowiedz = client.post(
+        "/api/konto/platnosci/checkout", json={"plan": "professional", "okres": "miesiac"}, headers=HEADERS
+    )
+    assert (
+        odpowiedz.status_code == 200 and atrapa.sesje_checkout[-1]["line_items"][0]["price"] == CENA_MIESIAC
+    )
+
+
+def test_klient_http_szuka_ceny_po_kluczu() -> None:
+    """Zapytanie o aktywną cenę po kluczu wyszukiwania w zapisie formularza Stripe."""
+    zapytania: list[httpx.Request] = []
+
+    def obsluz(zadanie: httpx.Request) -> httpx.Response:
+        zapytania.append(zadanie)
+        return httpx.Response(200, json={"data": [{"id": "price_1", "lookup_key": KLUCZ_MIESIAC}]})
+
+    async def run() -> dict[str, Any] | None:
+        klient = KlientHttpStripe(
+            UstawieniaPlatnosci(stripe_klucz=KLUCZ_TESTOWY), httpx.MockTransport(obsluz)
+        )
+        try:
+            return await klient.znajdz_cene(KLUCZ_MIESIAC)
+        finally:
+            await klient.zamknij()
+
+    assert asyncio.run(run()) == {"id": "price_1", "lookup_key": KLUCZ_MIESIAC}
+    parametry = dict(parse_qsl(zapytania[0].url.query.decode()))
+    assert zapytania[0].url.path.endswith("/prices")
+    assert parametry == {"lookup_keys[0]": KLUCZ_MIESIAC, "active": "true", "limit": "1"}
