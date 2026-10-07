@@ -1,19 +1,25 @@
 # Runbook usług Nexus
 
 ## Produkcja i przedsionek na danaco-nexus (od 2026-10-01, ADR-0046)
+Wydania jak w całym Nexus 1.0 (`repozytorium/wydania`, konfiguracja `nexus-one.conf`); opis wersji i etapów:
+`deploy/stos/README.md`.
+
 | Zadanie | Polecenie |
 |---|---|
-| stan stosów | `systemctl status nexus-one2@produkcja nexus-one2@przedsionek` |
-| restart po nowym obrazie | `sudo systemctl restart nexus-one2@<etap>` |
-| logi usługi | `docker logs nexus-one2-<etap>-<usługa>-1` (`account-api`, `account-sync`, `update-server`) |
+| nowa wersja (bramka, obrazy) | `repozytorium/wydania/zbuduj.sh nexus-one` |
+| przedsionek, potem produkcja | `sudo repozytorium/wydania/wypchnij.sh nexus-one przedsionek`, po teście `… produkcja` |
+| cofnięcie produkcji | `sudo repozytorium/wydania/cofnij.sh nexus-one [N]` |
+| co gdzie stoi | `repozytorium/wydania/wersje.sh nexus-one` |
+| stan stosów | `systemctl status nexus-one@produkcja nexus-one@przedsionek` |
+| logi usługi | `docker logs nexus-one-<etap>-<usługa>-1` (`account-api`, `account-sync`, `update-server`) |
 | zdrowie z zewnątrz | `curl https://api.danaco-nexus.pl/nexus-one2/update/healthz` (200) |
-| lista zagrożeń | `systemctl list-timers 'nexus-one2-zagrozenia@*'` (03:20 codziennie), ręcznie `sudo systemctl start nexus-one2-zagrozenia@<etap>` |
+| lista zagrożeń | `systemctl list-timers 'nexus-one-zagrozenia@*'` (03:20 codziennie), ręcznie `sudo systemctl start nexus-one-zagrozenia@<etap>` |
 | pakiety Linux | `deploy/publish-packages.sh` (apt + dnf w `dist/repo`) |
-| przeładowanie katalogu wydań | `docker kill -s HUP nexus-one2-<etap>-update-server-1` |
-| test na żywo | `python3 e2e/nexus-staging-smoke.py` (przedsionek, 21 kroków) |
+| przeładowanie katalogu wydań | `docker kill -s HUP nexus-one-<etap>-update-server-1` |
+| test na żywo | `python3 e2e/nexus-staging-smoke.py` (przedsionek; test dymny wersji robi to sam) |
 
-Usunięcie konta w Nexusie czyści dane Sync (`POST /wewnetrzne/konta/<sub>/usun` z sekretem,
-kontrakt Nexusa rozdz. 6). Klucze (CUP 2, OpenPGP) i sekrety etapów: `/etc/danaco/nexus-one2/`.
+Usunięcie konta czyści dane Sync (`POST /wewnetrzne/konta/<sub>/usun` z sekretem,
+kontrakt Nexusa rozdz. 6). Klucze (CUP 2, OpenPGP) i sekrety etapów: `/etc/danaco/nexus-one/`.
 
 ## Pierwotny samodzielny stos
 
