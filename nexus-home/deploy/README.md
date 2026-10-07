@@ -179,7 +179,7 @@ Zmienne: `NEXUS_HOME_DYM_ADRES` (adres zaplecza), `NEXUS_HOME_DYM_STRONA` (stron
 
 ## Krok 5.1
 
-Fragment bramy: `repozytorium/platforma/caddy/danaco-nexus-home.caddy.projekt` (opis instalacji w pliku).
+Fragment bramy: `repozytorium/platforma/caddy/danaco-nexus-home.caddy` i fragmenty z `00-nexus-wspolne.caddy` (instalacja: `platforma/caddy/README.md`).
 Po włączeniu: `ADRES_PRZEDSIONKA` i `ADRES_PRODUKCJI` w `wydania/nexus-home.conf` na adresy publiczne,
 `NEXUS_HOME_DYM_STRONA` przy wypchnięciu, webhook Stripe na `https://danaco-nexus.pl/api/konto/platnosci/webhook`
 (sekret do `sekrety/`, ścieżka w `NEXUS_HOME_PLATNOSCI_WEBHOOK_SEKRET_PLIK`).
