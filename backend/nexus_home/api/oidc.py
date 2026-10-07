@@ -26,7 +26,7 @@ from nexus_home.config import Settings
 from nexus_home.db import Database, utcnow
 from nexus_home.models.konta import PortalSession
 from nexus_home.oidc import serwis
-from nexus_home.oidc.klienci import KLIENCI, ZAKRESY, ZASOBY, Klient, odbiorcy
+from nexus_home.oidc.klienci import KLIENCI, ZAKRESY, ZASOBY, AdresyKlienta, Klient, adresy_klienta, odbiorcy
 from nexus_home.oidc.klucze import ALGORYTM, BrakKlucza, magazyn
 from nexus_home.oidc.roszczenia import roszczenia_konta
 from nexus_home.oidc.tokeny import (
@@ -83,6 +83,10 @@ def _strona(tytul: str, tresc: str, kod: int = 200) -> HTMLResponse:
         f"<body><main><h1>{html.escape(tytul)}</h1><p>{html.escape(tresc)}</p></main></body></html>"
     )
     return HTMLResponse(dokument, status_code=kod, headers=BEZ_PAMIECI)
+
+
+def _adresy(settings: Settings, klient: Klient, wystawca_etapu: str) -> AdresyKlienta:
+    return adresy_klienta(klient, wystawca_etapu, settings.oidc_adresy_klientow)
 
 
 def _przekierowanie(adres: str, parametry: dict[str, str]) -> RedirectResponse:
@@ -164,13 +168,13 @@ async def authorize(request: Request) -> Response:
         return _nieskonfigurowany()
     p = request.query_params
     klient = KLIENCI.get(p.get("client_id", ""))
-    if klient is None or p.get("redirect_uri") != klient.redirect_uri(adres):
+    if klient is None or p.get("redirect_uri") not in _adresy(settings, klient, adres).powrot:
         return _strona(
             "Nieprawidłowe żądanie logowania",
             "Aplikacja podała nieznany identyfikator albo adres powrotu. Zaktualizuj aplikację.",
             400,
         )
-    powrot = klient.redirect_uri(adres)
+    powrot = p["redirect_uri"]
     stan = p.get("state", "")
 
     def odmowa(kod: str, opis: str) -> RedirectResponse:
@@ -396,13 +400,16 @@ async def end_session(request: Request) -> Response:
     token = request.cookies.get(settings.cookie_name, "")
     odpowiedz: Response
     powrot = p.get("post_logout_redirect_uri", "")
-    if klient is not None and owner is not None and powrot == klient.redirect_uri(adres):
+    if klient is not None and owner is not None and powrot in _adresy(settings, klient, adres).wylogowanie:
         parametry = {"state": p["state"]} if p.get("state") else {}
-        odpowiedz = RedirectResponse(
-            f"{powrot}?{urlencode(parametry)}" if parametry else powrot, 302, headers=BEZ_PAMIECI
+        odpowiedz = (
+            _przekierowanie(powrot, parametry)
+            if parametry
+            else RedirectResponse(powrot, 302, headers=BEZ_PAMIECI)
         )
     else:
-        odpowiedz = _strona("Wylogowano", "Aplikacja Nexus One została wylogowana. Możesz zamknąć tę kartę.")
+        aplikacja = klient.nazwa if klient is not None else "Aplikacja"
+        odpowiedz = _strona("Wylogowano", f"{aplikacja}: wylogowano. Możesz zamknąć tę kartę.")
     if token and owner is not None:
         async with database.session() as session:
             usuniete = await session.execute(
