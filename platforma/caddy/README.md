@@ -136,7 +136,8 @@ c https://cloud.danaco-nexus.pl/status.php                     # 200
 # przedsionki: bez hasła 401, z hasłem 200
 for h in test test-app test-nexus test-one test-poczta; do printf '%s ' $h; c https://$h.danaco-nexus.pl/; done          # 401 ×5
 for h in test test-app test-nexus; do printf '%s ' $h; c -u "przedsionek:$HASLO" https://$h.danaco-nexus.pl/; done      # 200 ×3
-for h in test-one test-poczta; do printf '%s ' $h; c -u "przedsionek:$HASLO" https://$h.danaco-nexus.pl/; done          # 302 na test.…/#nexus-…
+c -u "przedsionek:$HASLO" https://test-one.danaco-nexus.pl/                                # 302 na test.…/#nexus-one
+c -u "przedsionek:$HASLO" https://test-poczta.danaco-nexus.pl/signed-out                     # 200 (webmail przedsionka Nexus Mail)
 # przedsionek: wyjątki bez hasła i zgodność wsteczna
 c https://test.danaco-nexus.pl/.well-known/openid-configuration   # 200 (Nexus Home, bez hasła)
 c https://test.danaco-nexus.pl/nexus-one2/sync/wewnetrzne/x       # 404
