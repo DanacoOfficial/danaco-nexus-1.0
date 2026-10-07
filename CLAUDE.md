@@ -42,5 +42,4 @@ Pliki pamięci, `docs/research` i `docs/adr` w katalogu głównym są wspólne d
   sprawdzane wersją z `feat/omnibox-ask` lub nowszą (starsza nie nakładała łatek na kopie).
 - Pliki generowane (`nexus_webui_strings.h`, `strings.generated.ts`, `.grd`, `.xtb`) tylko z
   `generate-strings.py` — nie formatować ich ani nie przywracać `git checkout`.
-- Równolegle działa inna sesja w `/danaco/nexus-one1` — nie dotykać jej plików ani procesów.
 - Bez subagentów i workflow (wymóg zlecenia).
