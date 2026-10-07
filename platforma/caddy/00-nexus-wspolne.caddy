@@ -106,7 +106,11 @@
 (danaco-nexus-home-strona) {
 	handle {
 		root * {args[0]}
-		header Content-Security-Policy "default-src 'self'"
+		header {
+			Content-Security-Policy "default-src 'self'; frame-ancestors 'none'"
+			X-Content-Type-Options "nosniff"
+			Referrer-Policy "strict-origin-when-cross-origin"
+		}
 		try_files {path} {path}.html {path}/index.html
 		file_server
 	}

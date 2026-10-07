@@ -56,8 +56,17 @@ SKILLE = Path("/danaco/programy/katalog/skille")
 #: z jego katalogu (``uslugi`` z listy to ``serwery``).
 DZIEDZINY_KATALOGOW = frozenset(
     {
-        "obraz", "grafika", "wideo", "dzwiek", "3d", "dokumenty",
-        "web", "kod", "bezpieczenstwo", "serwery", "danaco",
+        "obraz",
+        "grafika",
+        "wideo",
+        "dzwiek",
+        "3d",
+        "dokumenty",
+        "web",
+        "kod",
+        "bezpieczenstwo",
+        "serwery",
+        "danaco",
     }
 )
 #: Rejestr programów — źródło nazw wielowyrazowych („mix credo”), gdy nie podano ``--rejestr``.

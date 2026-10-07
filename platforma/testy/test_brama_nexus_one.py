@@ -21,7 +21,9 @@ def _bez_komentarzy(tekst: str) -> str:
 
 
 def test_brama_nie_kieruje_ruchu_na_porty_pierwszego_toru_produkcji() -> None:
-    tekst = "\n".join(_bez_komentarzy(plik.read_text(encoding="utf-8")) for plik in sorted(CADDY.glob("*.caddy")))
+    tekst = "\n".join(
+        _bez_komentarzy(plik.read_text(encoding="utf-8")) for plik in sorted(CADDY.glob("*.caddy"))
+    )
     porty = set(re.findall(r"127\.0\.0\.1:(\d+)", tekst))
     assert not porty & PORTY_WYCOFANE, sorted(porty & PORTY_WYCOFANE)
 
