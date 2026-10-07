@@ -6,14 +6,14 @@
 # Usage: publish-packages.sh [packages dir] [repository dir]
 #   defaults: <workspace>/dist (*.deb) and <workspace>/dist/repo
 # Needs: dpkg-scanpackages (dpkg-dev), gpg, read access to
-# /etc/danaco/nexus-one2/gpg (group admin).
+# /etc/danaco/nexus-one/gpg (group admin).
 set -euo pipefail
 
 workspace="$(cd "$(dirname "$0")/../.." && pwd)"
 packages="$(realpath "${1:-${workspace}/dist}")"
 repo="$(realpath -m "${2:-${workspace}/dist/repo}")"
-keyring=/etc/danaco/nexus-one2/gpg
-fingerprint="$(cat /etc/danaco/nexus-one2/gpg-odcisk)"
+keyring=/etc/danaco/nexus-one/gpg
+fingerprint="$(cat /etc/danaco/nexus-one/gpg-odcisk)"
 
 shopt -s nullglob
 debs=("${packages}"/*.deb)

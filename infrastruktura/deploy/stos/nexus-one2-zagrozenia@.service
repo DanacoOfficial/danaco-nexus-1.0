@@ -1,9 +1,0 @@
-[Unit]
-Description=Nexus One (nexus-one2) — odświeżenie listy zagrożeń etapu %i (ADR-0044)
-Requires=nexus-one2@%i.service
-After=nexus-one2@%i.service
-
-[Service]
-Type=oneshot
-WorkingDirectory=/danaco-projects/danaco-nexus-1.0/nexus-one/kod/infrastruktura/deploy/stos
-ExecStart=/usr/bin/docker compose -p nexus-one2-%i --env-file ../%i.env --env-file /etc/danaco/nexus-one2/%i.env exec -T update-server node dist/update-threats.js
