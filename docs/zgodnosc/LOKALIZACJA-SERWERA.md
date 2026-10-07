@@ -25,7 +25,6 @@ dostawcy) — to podaje panel dostawcy przy danych serwera.
 |---|---|---|
 | Aplikacja: strona produktu (`frontend/src/landing/tresc.ts`), główna strona portalu (`portal/strony/Glowna.tsx`), materiały portalu (`docs/portal/tresci-*`) | „Serwer stoi w Unii Europejskiej” (commit 8a73cc3, decyzja D4 z 28.09.2026) | zgodne z dowodami |
 | Repozytorium aplikacji | `git grep -i -c 'serwer[a-z]* w Polsce'` → 0 | hasła „Serwer w Polsce” w aplikacji już nie ma |
-| Repozytorium witryny (`/danaco-projects/danaco-nexus-1.0/nexus/witryna/repozytorium`) | „Serwer w Polsce” w 8 miejscach (`src/dane/nexus.js`, `src/pages/index.astro`, `src/pages/nexus.astro`) | **nieprawdziwe** — do poprawy w torze witryny przed jej publikacją, ta sama formuła co w aplikacji |
 | Polityka prywatności | miejsca serwera nie podaje; rozdz. 7 dotyczy dostawców spoza EOG | serwer do nich nie należy — bez zmian |
 | Umowa powierzenia z dostawcą serwera ([DPA.md](DPA.md)) | przekazania poza EOG nie ma | wiersz uzupełniony; sama umowa nadal czeka na D19 |
 
