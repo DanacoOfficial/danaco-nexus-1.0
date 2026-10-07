@@ -5,12 +5,12 @@ import { api, ApiError } from "./api";
 import { przySmianiePreferencji, wczytajPreferencje, zastosujRuch } from "./preferencje";
 import { saveTheme } from "./theme";
 import { Login } from "./components/Login";
+import { przeniesienieDoHome } from "./kontoHome";
 import { isStandalone, jestOknemAplikacji } from "./pwa";
 import { EkranStartowy } from "./shell/EkranStartowy";
 import { applyIndexing } from "./seo";
 import { zapamietajZalogowanie } from "./sladLogowania";
 import { adresStronyProduktu, parseRoute, przeniesienie, resolveScreen, safeNext, SCIEZKA, type Screen } from "./shell/route";
-import { powrotDoSerwera, wejscieLogowania } from "./rejestracja";
 
 /** Ile plansza otwarcia czeka na odpowiedź o sesji, zanim ustąpi ujęciu uruchomienia. */
 const CZEKANIE_NA_SESJE_MS = 2500;
@@ -61,6 +61,8 @@ interface Location {
 /** Bieżący adres. Adres przeniesiony (stary odsyłacz) podmienia się w miejscu, bez przeładowania
  * i przed wyborem ekranu — także przy wejściu z zewnątrz, „wstecz” i `navigate`. */
 const currentLocation = (): Location => {
+  const doHome = przeniesienieDoHome(window.location.pathname, window.location.search);
+  if (doHome) window.location.replace(doHome);
   const cel = przeniesienie(window.location.pathname, window.location.search);
   if (cel) window.history.replaceState(null, "", cel);
   return { pathname: window.location.pathname, search: window.location.search };
@@ -235,17 +237,11 @@ function MainApp({
     }
   }, [user, cloudUrl, location.search]);
 
-  // Po zalogowaniu na /zaloguj – powrót pod adres z ?next= albo do czatu. Wezwanie zakupu
-  // (?widok=rejestracja) prowadzi gościa i konto próbne do formularza rejestracji z tym samym
-  // powrotem; zalogowany klient trafia wprost pod ?next=, bez ekranu logowania.
+  // Zalogowany na /zaloguj wraca pod adres z ?next= albo do czatu.
   useEffect(() => {
-    if (route.view !== "login" || user === undefined) return;
-    const wejscie = wejscieLogowania(Boolean(user), gosc, location.search);
-    if (wejscie && "rejestracja" in wejscie) window.location.replace(wejscie.rejestracja);
-    // Logowanie aplikacji (OIDC) wraca do punktu serwera, nie do trasy okna.
-    else if (wejscie && powrotDoSerwera(wejscie.powrot)) window.location.replace(wejscie.powrot);
-    else if (wejscie) navigate(wejscie.powrot, true);
-  }, [user, gosc, route.view]);
+    if (route.view !== "login" || !user) return;
+    navigate(safeNext(new URLSearchParams(location.search).get("next")) ?? SCIEZKA.czat, true);
+  }, [user, route.view]);
 
   // Dopóki nie wiadomo, kto patrzy, okno gra ujęciem uruchomienia zamiast stać puste.
   // W zwykłym otwarciu nie widać go wcale: plansza marki czeka na tę samą odpowiedź
@@ -282,7 +278,7 @@ function MainApp({
   if (screen === "login" || !user) {
     return (
       <div className="relative flex h-full flex-col overflow-y-auto">
-        <Login onLoggedIn={() => void loadMe()} />
+        <Login />
         {/* W przeglądarce logowanie stoi pod paskiem i nad stopką witryny – jak każda strona
             publiczna. Pasek i stopka dochodzą leniwie, żeby nie obciążać okna aplikacji. */}
         {!isStandalone() && (

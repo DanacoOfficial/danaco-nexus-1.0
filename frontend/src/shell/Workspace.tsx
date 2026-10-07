@@ -13,7 +13,7 @@ import { Sidebar } from "../components/Sidebar";
 import { zapomnijKontoGoscia } from "../components/Turns";
 import { PanelSesjiKodu } from "../modules/kod/PanelSesjiKodu";
 import { findModule, MODULES } from "../modules/registry";
-import { adresRejestracji } from "../rejestracja";
+import { ADRES_ZALOZENIA_KONTA } from "../kontoHome";
 import { takeSharedContent } from "../share";
 import { Button } from "../ui";
 import { ObszarOgloszen } from "../ui/ObszarOgloszen";
@@ -513,10 +513,22 @@ export function Workspace({ username, cloudUrl, gosc = false, route, navigate, o
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // Wylogowanie z Nexusa kończy też sesję w Nexus Home: po ekranie wylogowania przeglądarka idzie
+  // pod adres wylogowania Home, który wraca na stronę produktu.
+  const wylogowanieHome = useRef<Promise<string>>(Promise.resolve(""));
   const wyloguj = useCallback(() => {
     setWylogowanie(true);
-    void api.logout().catch(() => undefined);
+    wylogowanieHome.current = api
+      .logout()
+      .then((wynik) => wynik.wyloguj)
+      .catch(() => "");
   }, []);
+  const poWylogowaniu = useCallback(() => {
+    void wylogowanieHome.current.then((adres) => {
+      if (adres) window.location.assign(adres);
+      else onLoggedOut();
+    });
+  }, [onLoggedOut]);
 
   const dismissToast = useCallback((id: string) => setToasts((items) => items.filter((item) => item.id !== id)), []);
 
@@ -659,7 +671,7 @@ export function Workspace({ username, cloudUrl, gosc = false, route, navigate, o
     onZadanieWyslane: () => void refreshTasks(),
     onOtworzModul: otworzModul,
     onOtworzPlan: () => otworzModul("platnosci"),
-    onZalozKonto: () => window.location.assign(adresRejestracji(null, "pasek-konta-probnego")),
+    onZalozKonto: () => window.location.assign(ADRES_ZALOZENIA_KONTA),
     onPliki: (indeks, pliki) =>
       setPlikiPaneli((biezace) => {
         const kopia: [FileInfo[], FileInfo[]] = [biezace[0], biezace[1]];
@@ -698,7 +710,7 @@ export function Workspace({ username, cloudUrl, gosc = false, route, navigate, o
   };
 
   // Wyjście z aplikacji: ujęcie zamknięcia sesji zamiast natychmiastowego skoku na logowanie.
-  if (wylogowanie) return <EkranWylogowania onKoniec={onLoggedOut} />;
+  if (wylogowanie) return <EkranWylogowania onKoniec={poWylogowaniu} />;
 
   const zwinietyLacznie = panelZwiniety || zwinietyPrzezUklad;
 

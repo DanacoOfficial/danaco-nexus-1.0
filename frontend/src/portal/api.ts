@@ -1,7 +1,7 @@
-// Klient API portalu: treści, wyszukiwanie, konto klienta i punkty edycyjne administratora.
+// Klient API portalu: treści, wyszukiwanie, kontakt i punkty edycyjne administratora.
 // Uwierzytelnienie i nagłówek CSRF zapewnia wspólny klient aplikacji (src/api.ts).
 
-import { apiRequest, ApiError, wyslijZrodloWejscia } from "../api";
+import { apiRequest, ApiError } from "../api";
 
 export type RodzajTresci = "blog" | "wiedza" | "dokumentacja" | "strona";
 export type StatusTresci = "szkic" | "opublikowany";
@@ -49,18 +49,6 @@ export interface WynikSzukania {
   total: number;
 }
 
-export interface ProfilKlienta {
-  id: string;
-  email: string;
-  name: string;
-  company: string;
-  plan: string;
-  /** Czy adres e-mail konta został potwierdzony odsyłaczem z wiadomości. */
-  email_confirmed: boolean;
-  created_at: string;
-  last_login_at: string | null;
-}
-
 export interface WiadomoscKontaktowa {
   id: string;
   name: string;
@@ -86,25 +74,7 @@ export interface ObslugaZgloszenia {
 export const KATEGORIE_ZGLOSZEN = ["pytanie", "zakres pracy", "firma", "płatności", "błąd", "inne"] as const;
 
 export interface StanPortalu {
-  registration_open: boolean;
   admin: boolean;
-  /** Czy wiadomości portalu naprawdę wychodzą (podłączona skrzynka i nadawca SMTP).
-   *
-   * Bez tego interfejs obiecywał wiadomość, która nigdy nie przychodziła. Starsze wydania
-   * serwera tego pola nie mają — wtedy zostaje `undefined` i ekrany zachowują się jak dotąd.
-   */
-  poczta_dziala?: boolean;
-  /** Pole akceptacji regulaminu w formularzu rejestracji. Brak pola (starszy serwer) albo
-   * `wymagana: false` — formularz bez pola, jak dotąd. */
-  zgoda_regulaminu?: ZgodaRegulaminu;
-}
-
-/** Wymóg akceptacji regulaminu i brzmienie pola — serwer zapisuje dokładnie ten tekst. */
-export interface ZgodaRegulaminu {
-  wymagana: boolean;
-  wersja: string;
-  data: string;
-  tresc: string;
 }
 
 export interface ZnacznikTresci {
@@ -152,47 +122,6 @@ export const portalApi = {
   kontakt: (dane: { name: string; email: string; subject: string; message: string; strona?: string }) =>
     apiRequest<{ ok: boolean }>("POST", `${PORTAL}/kontakt`, dane),
 
-  konto: {
-    ja: () => apiRequest<ProfilKlienta>("GET", `${PORTAL}/konto/ja`),
-    /** Kto jest zalogowany (albo nikt) — pytanie o stan, więc bez 401 dla gościa. */
-    sesja: () => apiRequest<{ konto: ProfilKlienta | null }>("GET", `${PORTAL}/konto/sesja`),
-    rejestracja: async (dane: {
-      email: string;
-      password: string;
-      name: string;
-      company?: string;
-      akceptacja_regulaminu?: boolean;
-      /** Adres powrotu po rejestracji; serwer odsyła go w `dalej`, jeśli jest ścieżką tej witryny. */
-      next?: string;
-    }) => {
-      const profil = await apiRequest<ProfilKlienta & { dalej?: string }>(
-        "POST",
-        `${PORTAL}/konto/rejestracja`,
-        dane,
-      );
-      // Źródło wejścia z tej samej wizyty trafia do nowego konta (plan lejka S17).
-      void wyslijZrodloWejscia();
-      return profil;
-    },
-    logowanie: (dane: { email: string; password: string }) =>
-      apiRequest<ProfilKlienta>("POST", `${PORTAL}/konto/logowanie`, dane),
-    wylogowanie: () => apiRequest<{ ok: boolean }>("POST", `${PORTAL}/konto/wylogowanie`),
-    profil: (dane: { name: string; company: string }) =>
-      apiRequest<ProfilKlienta>("PATCH", `${PORTAL}/konto/profil`, dane),
-    haslo: (dane: { current_password: string; new_password: string; wyloguj_wszedzie: boolean }) =>
-      apiRequest<{ ok: boolean }>("POST", `${PORTAL}/konto/haslo`, dane),
-    odzyskiwanie: (email: string) =>
-      apiRequest<{ ok: boolean }>("POST", `${PORTAL}/konto/odzyskiwanie`, { email }),
-    ustawHaslo: (token: string, password: string) =>
-      apiRequest<{ ok: boolean }>("POST", `${PORTAL}/konto/odzyskiwanie/potwierdz`, { token, password }),
-    potwierdzAdres: (token: string) =>
-      apiRequest<{ ok: boolean }>("POST", `${PORTAL}/konto/potwierdzenie`, { token }),
-    wyslijPotwierdzenie: () =>
-      apiRequest<{ ok: boolean }>("POST", `${PORTAL}/konto/potwierdzenie/wyslij`),
-    usun: (dane: { password: string; confirmation: string }) =>
-      apiRequest<{ ok: boolean }>("POST", `${PORTAL}/konto/usuniecie`, dane),
-  },
-
   admin: {
     lista: (opcje: { typ?: RodzajTresci; status?: StatusTresci; q?: string; na_stronie?: number }) =>
       apiRequest<StronaListy>("GET", `${PORTAL}/admin/tresci${zapytanie(opcje)}`),
@@ -206,7 +135,6 @@ export const portalApi = {
     wiadomosci: () => apiRequest<WiadomoscKontaktowa[]>("GET", `${PORTAL}/admin/wiadomosci`),
     obsluzWiadomosc: (id: string, dane: { odpowiedziano?: boolean; kategoria?: string }) =>
       apiRequest<ObslugaZgloszenia>("PATCH", `${PORTAL}/admin/wiadomosci/${id}`, dane),
-    klienci: () => apiRequest<ProfilKlienta[]>("GET", `${PORTAL}/admin/klienci`),
   },
 };
 
@@ -216,17 +144,6 @@ export function komunikat(error: unknown, zapasowy = "Nie udało się wykonać o
   if (error instanceof Error && error.message) return error.message;
   return zapasowy;
 }
-
-/** Czy błąd oznacza brak sesji (klient niezalogowany). */
-export function brakSesji(error: unknown): boolean {
-  return error instanceof ApiError && error.status === 401;
-}
-
-/** Słowo, które klient wpisuje, aby potwierdzić nieodwracalne usunięcie konta. */
-export const POTWIERDZENIE_USUNIECIA = "USUWAM";
-
-/** Najkrótsze dopuszczalne hasło konta klienta (polityka serwera: nexus.portal.konta). */
-export const MIN_HASLO = 12;
 
 /** Data w formacie czytelnym dla czytelnika strony (np. 20 września 2026). */
 export function dataPolska(iso: string | null): string {

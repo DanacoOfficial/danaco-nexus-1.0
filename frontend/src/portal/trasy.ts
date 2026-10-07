@@ -14,8 +14,6 @@ export type PortalStrona =
   | "wiedza"
   | "strona"
   | "szukaj"
-  | "konto"
-  | "panel"
   | "admin"
   | "prywatnosc"
   | "regulamin"
@@ -26,7 +24,7 @@ export interface PortalTrasa {
   strona: PortalStrona;
   /** Adres pozycji treści albo null dla listy. */
   slug: string | null;
-  /** Zapytanie wyszukiwania albo token odzyskiwania hasła. */
+  /** Zapytanie wyszukiwania. */
   parametr: string;
 }
 
@@ -48,8 +46,6 @@ const PROSTE: Record<string, PortalStrona> = {
   cennik: "cennik",
   kontakt: "kontakt",
   szukaj: "szukaj",
-  konto: "konto",
-  panel: "panel",
   admin: "admin",
   prywatnosc: "prywatnosc",
   regulamin: "regulamin",
@@ -64,7 +60,7 @@ export function czyPortal(pathname: string): boolean {
 /** Trasa portalu z adresu; nieznane ścieżki dają stronę „nieznana” (odpowiednik 404). */
 export function parsujTrase(pathname: string, search = ""): PortalTrasa {
   const params = new URLSearchParams(search);
-  const parametr = (params.get("q") ?? params.get("token") ?? "").slice(0, 200);
+  const parametr = (params.get("q") ?? "").slice(0, 200);
   const czesci = pathname.replace(/\/+$/, "").slice(PREFIKS.length).split("/").filter(Boolean);
   if (czesci.length === 0) return { strona: "glowna", slug: null, parametr };
   const [sekcja, adres, nadmiar] = czesci;

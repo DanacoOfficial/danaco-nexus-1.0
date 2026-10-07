@@ -157,11 +157,11 @@ describe("nagrania na stronie", () => {
 describe("wejście i wyjście z aplikacji", () => {
   it("logowanie nie puszcza filmu o logowaniu pod formularzem", async () => {
     // Ujęcie „logowanie” pokazuje to, co dopiero ma się wydarzyć, a chodziło w tle pól,
-    // w których człowiek właśnie pisze.
+    // w których człowiek właśnie czyta.
     const { Login } = await import("../components/Login");
-    const { container } = render(<Login onLoggedIn={() => undefined} />);
+    const { container } = render(<Login />);
     expect(container.querySelector("video")).toBeNull();
-    expect(screen.getByRole("button", { name: "Zaloguj się" })).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Zaloguj się" })).toBeTruthy();
   });
 });
 

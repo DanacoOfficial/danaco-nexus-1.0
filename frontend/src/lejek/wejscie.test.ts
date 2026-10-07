@@ -1,6 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { api } from "../api";
-import { portalApi } from "../portal/api";
 import {
   daneWejscia,
   parametryWejscia,
@@ -41,15 +40,13 @@ describe("źródło wejścia", () => {
     expect(daneWejscia()).toMatchObject({ utm_campaign: "jesien", strona: "/" });
   });
 
-  it("dopisuje parametry tylko do /wyprobuj i rejestracji w tej samej witrynie", () => {
+  it("dopisuje parametry tylko do /wyprobuj w tej samej witrynie", () => {
     const search = "?utm_source=ads&utm_campaign=proba&z=hero";
     expect(zParametramiWejscia("/wyprobuj", search, ORIGIN)).toBe("/wyprobuj?utm_source=ads&utm_campaign=proba&z=hero");
-    expect(zParametramiWejscia("/portal/konto?widok=rejestracja#formularz", search, ORIGIN)).toBe(
-      "/portal/konto?widok=rejestracja&utm_source=ads&utm_campaign=proba&z=hero#formularz",
-    );
+    expect(zParametramiWejscia("/wyprobuj#start", search, ORIGIN)).toBe("/wyprobuj?utm_source=ads&utm_campaign=proba&z=hero#start");
     // Parametr już obecny w odsyłaczu ma pierwszeństwo.
     expect(zParametramiWejscia("/wyprobuj?z=stopka", search, ORIGIN)).toBe("/wyprobuj?z=stopka&utm_source=ads&utm_campaign=proba");
-    for (const href of ["/portal/cennik", "https://obca.pl/wyprobuj", "/wyprobujcie", "mailto:x@y.pl"]) {
+    for (const href of ["/portal/cennik", "/portal/konto?widok=rejestracja", "https://obca.pl/wyprobuj", "/wyprobujcie", "mailto:x@y.pl"]) {
       expect(zParametramiWejscia(href, search, ORIGIN)).toBe(href);
     }
     expect(zParametramiWejscia("/wyprobuj", "", ORIGIN)).toBe("/wyprobuj");
@@ -86,18 +83,12 @@ describe("wysyłka źródła po założeniu konta", () => {
     return wywolania;
   }
 
-  it("konto próbne i rejestracja wysyłają źródło z migawki karty", async () => {
+  it("konto próbne wysyła źródło z migawki karty", async () => {
     zapamietajWejscie();
     const wywolania = atrapaFetch();
     await api.gosc();
-    await portalApi.konto.rejestracja({ email: "a@b.pl", password: "haslo-dlugie-123", name: "A" });
-    await vi.waitFor(() => expect(wywolania.filter((w) => w.url === "/api/lejek/zrodlo")).toHaveLength(2));
-    expect(wywolania.map((w) => w.url)).toEqual([
-      "/api/auth/gosc",
-      "/api/lejek/zrodlo",
-      "/api/portal/konto/rejestracja",
-      "/api/lejek/zrodlo",
-    ]);
+    await vi.waitFor(() => expect(wywolania.filter((w) => w.url === "/api/lejek/zrodlo")).toHaveLength(1));
+    expect(wywolania.map((w) => w.url)).toEqual(["/api/auth/gosc", "/api/lejek/zrodlo"]);
     expect(wywolania[1].body).toMatchObject({ utm_source: "Newsletter", utm_campaign: "jesien", z: "cennik-pro", strona: "/" });
   });
 });

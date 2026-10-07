@@ -2,7 +2,7 @@
 //
 // Poprzednia wersja miała trzy kafelki motywu, natywną listę głosów i cztery odsyłacze —
 // i na tym kończyły się „ustawienia konta”. Tutaj są rzeczy, które naprawdę należą do
-// konta i działają: profil i hasło, sposób pracy (czym wysyła się wiadomość, od czego
+// konta i działają: konto Nexus Home, sposób pracy (czym wysyła się wiadomość, od czego
 // zaczyna się dzień, ograniczony ruch), głos, powiadomienia tej przeglądarki, zalogowane
 // urządzenia i eksport danych. Każde ustawienie jest podpięte pod działające API —
 // przełącznik, który niczego nie zmienia, jest gorszy niż jego brak.
@@ -13,24 +13,25 @@ import { oznaczNowosciPrzeczytane } from "../../nowosci";
 import { deviceLabel, disablePush, enablePush, pushStatus, type PushStatus } from "../../shell/push";
 import { SettingsIcon } from "../../shell/icons";
 import { ustawMotyw, type ThemeChoice } from "../../theme";
+import { ADRES_ZALOZENIA_KONTA, adresPaneluKonta } from "../../kontoHome";
+import { buttonClass } from "../_biuro/ui";
 import { ModuleHeader } from "../_tworczy/ui";
 import { MODULES } from "../registry";
 import type { ModulePageProps, NexusModule } from "../registry";
 import { preferencje, przySmianiePreferencji, wczytajPreferencje, zapiszPreferencje, type Preferencje } from "../../preferencje";
 import { PrzelacznikSilnika } from "../../components/podglad/PrzelacznikSilnika";
 import { useSilnikKodu } from "../../components/podglad/silnikKodu";
-import { Button, Checkbox, Input, Select, Switch } from "../../ui";
+import { Button, Select, Switch } from "../../ui";
 
 /** Klucz głosu — ten sam, którego używa okno rozmowy głosowej. */
 const KLUCZ_GLOSU = "nexus-voice";
 
+/** Profil z `GET /api/konto` — dane konta Nexus Home. */
 interface Profil {
   nazwa: string;
   email: string;
-  firma: string;
   plan: string;
   gosc: boolean;
-  adres_potwierdzony: boolean;
   wlasne_konto: boolean;
 }
 
@@ -105,19 +106,8 @@ function Wiersz({
   );
 }
 
-function Konto({ profil, onZmiana }: { profil: Profil | null; onZmiana: (dane: Profil) => void }) {
-  const [nazwa, setNazwa] = useState("");
-  const [firma, setFirma] = useState("");
+function Konto({ profil }: { profil: Profil | null }) {
   const [stan, setStan] = useState("");
-  const [haslo, setHaslo] = useState({ obecne: "", nowe: "", powtorz: "" });
-  const [wylogujWszedzie, setWylogujWszedzie] = useState(false);
-  const [stanHasla, setStanHasla] = useState("");
-  const [zmieniaHaslo, setZmieniaHaslo] = useState(false);
-
-  useEffect(() => {
-    setNazwa(profil?.nazwa ?? "");
-    setFirma(profil?.firma ?? "");
-  }, [profil?.nazwa, profil?.firma]);
 
   if (!profil) {
     return (
@@ -127,75 +117,26 @@ function Konto({ profil, onZmiana }: { profil: Profil | null; onZmiana: (dane: P
     );
   }
 
-  const zapisz = async () => {
-    setStan("Zapisuję…");
-    try {
-      const dane = await apiRequest<Profil>("PATCH", "/api/konto", { name: nazwa, company: firma });
-      onZmiana(dane);
-      setStan("Zapisane.");
-    } catch (powod) {
-      setStan(powod instanceof Error ? powod.message : "Nie udało się zapisać.");
-    }
-  };
-
-  /** Wylogowanie z okna konta: sesja kończy się na serwerze, a ekran wraca do logowania. */
+  /** Wylogowanie z okna konta: sesja kończy się w Nexusie i w Nexus Home. */
   const wyloguj = async () => {
     setStan("Wylogowywanie…");
+    let adres = "";
     try {
-      await api.logout();
+      adres = (await api.logout()).wyloguj;
     } catch {
       // Brak odpowiedzi serwera nie zatrzymuje wyjścia: ciasteczko sesji i tak wygasa.
     }
-    window.location.assign("/zaloguj");
-  };
-
-  const zmienHaslo = async () => {
-    if (haslo.nowe !== haslo.powtorz) {
-      setStanHasla("Nowe hasło i jego powtórzenie muszą być takie same.");
-      return;
-    }
-    setStanHasla("Zmieniam…");
-    try {
-      await apiRequest("POST", "/api/konto/haslo", {
-        current_password: haslo.obecne,
-        new_password: haslo.nowe,
-        wyloguj_wszedzie: wylogujWszedzie,
-      });
-      setHaslo({ obecne: "", nowe: "", powtorz: "" });
-      setZmieniaHaslo(false);
-      setStanHasla(
-        wylogujWszedzie
-          ? "Hasło zmienione. Pozostałe urządzenia zostały wylogowane, to okno zostaje zalogowane."
-          : "Hasło zmienione. Zalogowane urządzenia działają dalej.",
-      );
-      setWylogujWszedzie(false);
-    } catch (powod) {
-      setStanHasla(powod instanceof Error ? powod.message : "Nie udało się zmienić hasła.");
-    }
+    window.location.assign(adres || "/zaloguj");
   };
 
   return (
-    <Sekcja tytul="Konto" opis="Dane, którymi podpisuje się Twoja praca.">
-      <div className="grid gap-3 sm:grid-cols-2">
-        <Input
-          label="Nazwa"
-          value={nazwa}
-          onChange={setNazwa}
-          disabled={!profil.wlasne_konto}
-          description="Tak Nexus zwraca się do Ciebie."
-        />
-        <Input
-          label="Firma"
-          value={firma}
-          onChange={setFirma}
-          disabled={!profil.wlasne_konto}
-          description="Widać ją w profilu konta i w panelu klienta."
-        />
-      </div>
-      <dl className="mt-4 grid gap-2 text-sm sm:grid-cols-2">
-        {/* `min-w-0` na wierszu, nie tylko na wartości: bez tego wiersz siatki bierze
-          szerokość adresu e-mail (jeden nierozdzielny wyraz), a `truncate` w środku nie
-          ma czego skracać. */}
+    <Sekcja tytul="Konto" opis="Konto Danaco Nexus Home, którym pracujesz w Nexusie.">
+      <dl className="grid gap-2 text-sm sm:grid-cols-2">
+        {/* `min-w-0` na wierszu: adres e-mail to jeden nierozdzielny wyraz i bez tego rozpycha siatkę. */}
+        <div className="flex min-w-0 items-center gap-2">
+          <dt className="shrink-0 whitespace-nowrap text-muted">Nazwa:</dt>
+          <dd className="min-w-0 truncate text-fg">{profil.nazwa || "–"}</dd>
+        </div>
         <div className="flex min-w-0 items-center gap-2">
           <dt className="shrink-0 whitespace-nowrap text-muted">Adres e-mail:</dt>
           <dd className="min-w-0 truncate text-fg" title={profil.email}>
@@ -204,72 +145,35 @@ function Konto({ profil, onZmiana }: { profil: Profil | null; onZmiana: (dane: P
         </div>
         <div className="flex min-w-0 items-center gap-2">
           <dt className="shrink-0 whitespace-nowrap text-muted">Plan:</dt>
-          <dd className="min-w-0 truncate text-fg">{NAZWY_PLANOW[profil.plan] ?? profil.plan}</dd>
+          <dd className="min-w-0 truncate text-fg">{NAZWY_PLANOW[profil.plan] ?? (profil.plan || "–")}</dd>
         </div>
       </dl>
-      {profil.email && !profil.adres_potwierdzony && !profil.gosc && (
-        <p className="mt-3 rounded-lg bg-warning-soft px-3 py-2 text-sm text-warning">
-          Adres e-mail nie jest jeszcze potwierdzony. Odzyskanie hasła zadziała dopiero po potwierdzeniu.
-        </p>
-      )}
       {profil.gosc && (
         <p className="mt-3 rounded-lg bg-hover px-3 py-2 text-sm text-muted">
           Pracujesz na koncie próbnym – rozmowy i pliki znikną razem z nim. Załóż własne konto, żeby
           zachować pracę.
         </p>
       )}
-      {profil.wlasne_konto && (
-        <div className="mt-4 flex flex-wrap items-center gap-3">
-          <Button onClick={() => void zapisz()}>Zapisz profil</Button>
-          {!profil.gosc && (
-            <Button variant="secondary" onClick={() => setZmieniaHaslo((stan) => !stan)}>
-              {zmieniaHaslo ? "Anuluj zmianę hasła" : "Zmień hasło"}
-            </Button>
-          )}
-          <span role="status" className="text-sm text-muted">{stan}</span>
-        </div>
-      )}
-      {zmieniaHaslo && (
-        <div className="mt-4 grid gap-3 rounded-xl border border-line-control p-4 sm:grid-cols-3">
-          <Input
-            label="Obecne hasło"
-            type="password"
-            autoComplete="current-password"
-            value={haslo.obecne}
-            onChange={(wartosc) => setHaslo((dane) => ({ ...dane, obecne: wartosc }))}
-          />
-          <Input
-            label="Nowe hasło"
-            type="password"
-            autoComplete="new-password"
-            value={haslo.nowe}
-            onChange={(wartosc) => setHaslo((dane) => ({ ...dane, nowe: wartosc }))}
-          />
-          <Input
-            label="Powtórz nowe"
-            type="password"
-            autoComplete="new-password"
-            value={haslo.powtorz}
-            onChange={(wartosc) => setHaslo((dane) => ({ ...dane, powtorz: wartosc }))}
-          />
-          <Checkbox
-            className="sm:col-span-3"
-            checked={wylogujWszedzie}
-            onChange={setWylogujWszedzie}
-            label="Wyloguj mnie ze wszystkich urządzeń"
-            description="Pozostałe przeglądarki, aplikacje, rozszerzenie i Nexus Desktop. To okno zostaje zalogowane. Bez zaznaczenia zmienia się tylko hasło."
-          />
-          <div className="sm:col-span-3 flex flex-wrap items-center gap-3">
-            <Button onClick={() => void zmienHaslo()}>Zmień hasło</Button>
-            <span role="status" className="text-sm text-muted">{stanHasla}</span>
-          </div>
-        </div>
-      )}
-      <div className="mt-4 border-t border-line/60 pt-4">
+      <div className="mt-4 flex flex-wrap items-center gap-3 border-t border-line/60 pt-4">
+        {profil.gosc ? (
+          <a href={ADRES_ZALOZENIA_KONTA} className={`${buttonClass.primary} ui-nacisk`}>
+            Załóż konto
+          </a>
+        ) : (
+          profil.wlasne_konto && (
+            <a href={adresPaneluKonta()} className={`${buttonClass.primary} ui-nacisk`}>
+              Zarządzaj kontem
+            </a>
+          )
+        )}
         <Button variant="secondary" onClick={() => void wyloguj()}>
           Wyloguj
         </Button>
+        <span role="status" className="text-sm text-muted">{stan}</span>
       </div>
+      {profil.wlasne_konto && !profil.gosc && (
+        <p className="mt-3 text-xs text-muted">Nazwę, hasło, plan i płatności zmienisz w panelu konta Nexus Home.</p>
+      )}
     </Sekcja>
   );
 }
@@ -651,7 +555,7 @@ function UstawieniaPage({ openModule }: ModulePageProps) {
       <ModuleHeader title="Ustawienia" subtitle="Konto, wygląd, praca, głos, powiadomienia i Twoje dane." />
       <div className="mx-auto w-full max-w-3xl px-4 py-6 md:px-6">
         <div className="grid gap-4">
-          <Konto profil={profil} onZmiana={setProfil} />
+          <Konto profil={profil} />
           <Wyglad dane={dane} ustaw={ustaw} />
           <Praca dane={dane} ustaw={ustaw} />
           <EdytorKodu />

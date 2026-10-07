@@ -1,12 +1,12 @@
 // Portal produktowy danaco-nexus.pl: nawigacja, trasowanie /portal/… i leniwe ładowanie stron.
 //
-// Portal działa bez logowania i ma własny stan konta klienta; pasek i stopka są wspólne
+// Portal działa bez logowania; konta klientów prowadzi Nexus Home. Pasek i stopka są wspólne
 // z całą witryną (`witryna/`). Aplikacja użytkownika (rozmowy, moduły) pozostaje pod adresami / oraz /m/…
 
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { PASMO } from "../ui/pasmo";
 import { SCIEZKA } from "../shell/route";
-import { portalApi, type ProfilKlienta, type StanPortalu } from "./api";
+import { portalApi, type StanPortalu } from "./api";
 import { jestOknemAplikacji, useSamaAktualizacja } from "../pwa";
 import { czyAktywna, czyPortal, parsujTrase, PREFIKS, rodzajTresci, type PortalTrasa } from "./trasy";
 import { WSTEP_BLOGA, WSTEP_WIEDZY } from "./strony/wstepy";
@@ -28,8 +28,6 @@ const Dokumentacja = lazy(() => import("./strony/Dokumentacja").then((m) => ({ d
 const ListaWpisow = lazy(() => import("./strony/ListaWpisow").then((m) => ({ default: m.ListaWpisow })));
 const Wpis = lazy(() => import("./strony/Wpis").then((m) => ({ default: m.Wpis })));
 const Szukaj = lazy(() => import("./strony/Szukaj").then((m) => ({ default: m.Szukaj })));
-const Konto = lazy(() => import("./strony/Konto").then((m) => ({ default: m.Konto })));
-const PanelKlienta = lazy(() => import("./strony/PanelKlienta").then((m) => ({ default: m.PanelKlienta })));
 const PanelAdministratora = lazy(() =>
   import("./strony/PanelAdministratora").then((m) => ({ default: m.PanelAdministratora })),
 );
@@ -87,17 +85,10 @@ function Nieznana({ adres }: { adres: string }) {
 function Zawartosc({
   trasa,
   adres,
-  zapytanie,
-  konto,
-  odswiezKonto,
   stan,
 }: {
   trasa: PortalTrasa;
   adres: string;
-  /** Zapytanie adresu (`?widok=rejestracja`) — strona konta czyta je raz, przy montowaniu. */
-  zapytanie: string;
-  konto: ProfilKlienta | null;
-  odswiezKonto: () => void;
   stan: StanPortalu | null;
 }) {
   const rodzaj = rodzajTresci(trasa.strona);
@@ -143,22 +134,6 @@ function Zawartosc({
       );
     case "szukaj":
       return <Szukaj zapytanie={trasa.parametr} />;
-    case "konto":
-      // Klucz z zapytania: „Załóż konto” w nagłówku, kliknięte na stronie logowania, zmienia tylko
-      // zapytanie — bez nowego montowania strona zostałaby przy widoku logowania.
-      return (
-        <Konto
-          key={zapytanie}
-          konto={konto}
-          odswiez={odswiezKonto}
-          rejestracjaOtwarta={stan?.registration_open ?? true}
-          pocztaDziala={stan?.poczta_dziala ?? true}
-          zgodaRegulaminu={stan?.zgoda_regulaminu ?? null}
-          token={trasa.parametr}
-        />
-      );
-    case "panel":
-      return <PanelKlienta konto={konto} odswiez={odswiezKonto} />;
     case "admin":
       return <PanelAdministratora administrator={stan?.admin ?? false} />;
     case "prywatnosc":
@@ -186,11 +161,10 @@ function ZnacznikHydratacji({ gotowe }: { gotowe: () => void }) {
 export function Portal() {
   const adresPrerenderu = useAdresPrerenderu();
   const [adres, setAdres] = useState<Adres>(() => adresPoczatkowy(adresPrerenderu));
-  const [konto, setKonto] = useState<ProfilKlienta | null>(null);
   const [stan, setStan] = useState<StanPortalu | null>(null);
   const adresProduktu = useAdresStronyProduktu();
   const trasa = useMemo(() => parsujTrase(adres.pathname, adres.search), [adres.pathname, adres.search]);
-  useSamaAktualizacja(!["konto", "panel", "admin"].includes(trasa.strona));
+  useSamaAktualizacja(trasa.strona !== "admin");
   // Portal wychodzi z `App` przed efektem, który stawia znacznik ruchu na korzeniu dokumentu —
   // bez tego przełącznik „Wycisz animacje” nie wyciszał tu animacji CSS.
   useReducedMotion();
@@ -213,17 +187,9 @@ export function Portal() {
     return () => window.removeEventListener("popstate", powrot);
   }, []);
 
-  const wczytajKonto = useCallback(() => {
-    // Pytanie o stan sesji, a nie o zasób chroniony: gość dostaje `{konto: null}`, a nie
-    // 401. Poprzednio przeglądarka zapisywała błąd w konsoli na każdej stronie publicznej.
-    portalApi.konto
-      .sesja()
-      .then((odpowiedz) => setKonto(odpowiedz.konto))
-      .catch(() => setKonto(null));
+  useEffect(() => {
     portalApi.stan().then(setStan).catch(() => setStan(null));
   }, []);
-
-  useEffect(() => wczytajKonto(), [wczytajKonto]);
 
   // Zmiana trasy: powrót na górę strony i przeniesienie uwagi na nagłówek (nawigacja klawiaturą).
   // Pierwsze wejście jest pomijane — inaczej strona otwierałaby się z pierścieniem fokusu.
@@ -269,9 +235,6 @@ export function Portal() {
             <Zawartosc
               trasa={trasa}
               adres={adres.pathname}
-              zapytanie={adres.search}
-              konto={konto}
-              odswiezKonto={wczytajKonto}
               stan={stan}
             />
           </Suspense>
