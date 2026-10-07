@@ -7,12 +7,13 @@ przywraca pola, które między odczytem a zapisem zmienił równoległy zapis �
 Testy wymuszają tę kolejność bez losowania: zapis A zatrzymuje się po pierwszym odczycie wiersza
 subskrypcji w obsłudze zdarzenia i czeka, aż zapis B się zakończy (najdłużej ``CZEKANIE_S``).
 Bez blokady wiersza B zdąży zapisać swoje, a A zapisuje potem stan sprzed B. Na PostgreSQL
-(``NEXUS_TEST_POSTGRES_URL``) A trzyma blokadę wiersza (``SELECT … FOR UPDATE``), więc B czeka na A.
+(``NEXUS_HOME_TEST_POSTGRES_URL``, własna baza tymczasowa) A trzyma blokadę wiersza
+(``SELECT … FOR UPDATE``), więc B czeka na A.
 SQLite nie ma blokady wiersza: tam biegną scenariusze, które chroni sam zapis tylko zmienionych pól;
 kolejność zdarzeń pod blokadą sprawdza wyłącznie wariant PostgreSQL.
 
 Pomiar bez wstrzymania (liczba przebiegów, w których zginął stan) uruchamia
-``NEXUS_TEST_WYSCIG_PRZEBIEGI`` (np. 300) razem z ``NEXUS_TEST_POSTGRES_URL``.
+``NEXUS_HOME_TEST_WYSCIG_PRZEBIEGI`` (np. 300) razem z ``NEXUS_HOME_TEST_POSTGRES_URL``.
 """
 
 from __future__ import annotations
@@ -20,6 +21,8 @@ from __future__ import annotations
 import asyncio
 import os
 import random
+import secrets
+import uuid
 from collections.abc import AsyncIterator, Awaitable, Callable
 from contextvars import ContextVar
 from dataclasses import dataclass
@@ -29,27 +32,29 @@ from typing import Any
 
 import pytest
 from sqlalchemy import delete, func, select
+from sqlalchemy.engine import make_url
 from sqlalchemy.ext.asyncio import AsyncSession
 from test_platnosci import (  # noqa: F401
+    ADRES_TESTOWY,
     KLIENT_STRIPE,
-    KONTO_ADMINA,
+    KONTO_TESTOWE,
     SUBSKRYPCJA_STRIPE,
     AtrapaStripe,
     srodowisko,
     subskrypcja_stripe,
     zdarzenie,
 )
+from test_przeniesienie_kont import _wykonaj_bez_transakcji
 
-from nexus.db import Base, Database
-from nexus.lejek import widoki
-from nexus.models import extra_columns
-from nexus.platnosci import uslugi, zdarzenia
-from nexus.platnosci.konfiguracja import ustawienia_platnosci
-from nexus.platnosci.model import Subskrypcja
-from nexus.platnosci.plany import PLAN_DOMYSLNY
+from nexus_home.db import Database
+from nexus_home.models.konta import PortalUser
+from nexus_home.platnosci import uslugi, zdarzenia
+from nexus_home.platnosci.konfiguracja import ustawienia_platnosci
+from nexus_home.platnosci.model import Subskrypcja
+from nexus_home.platnosci.plany import PLAN_DOMYSLNY
 
-POSTGRES_URL = os.environ.get("NEXUS_TEST_POSTGRES_URL", "")
-PRZEBIEGI = int(os.environ.get("NEXUS_TEST_WYSCIG_PRZEBIEGI", "0") or 0)
+POSTGRES_URL = os.environ.get("NEXUS_HOME_TEST_POSTGRES_URL", "")
+PRZEBIEGI = int(os.environ.get("NEXUS_HOME_TEST_WYSCIG_PRZEBIEGI", "0") or 0)
 #: Jak długo zapis A czeka po odczycie na koniec zapisu B (bez blokady B kończy w ułamku sekundy).
 #: Z blokadą wiersza B nie skończy przed A, więc na PostgreSQL A czeka tyle w każdym scenariuszu z blokadą.
 CZEKANIE_S = 2.0
@@ -76,8 +81,8 @@ SESJA_KASY: dict[str, Any] = {
     "payment_status": "paid",
     "customer": KLIENT_STRIPE,
     "subscription": SUBSKRYPCJA_STRIPE,
-    "client_reference_id": KONTO_ADMINA,
-    "metadata": {"uzytkownik": KONTO_ADMINA, "plan": "pro", "okres": "miesiac"},
+    "client_reference_id": KONTO_TESTOWE,
+    "metadata": {"uzytkownik": KONTO_TESTOWE, "plan": "pro", "okres": "miesiac"},
 }
 #: Wiersz przed zakupem: ``zapewnij_klienta`` założył klienta Stripe, plan jeszcze bezpłatny.
 PRZED_ZAKUPEM: dict[str, Any] = {
@@ -112,9 +117,9 @@ def _webhook(typ: str, obiekt: dict[str, Any], kiedy: int) -> Zapis:
 
 
 async def _powrot(database: Database, znacznik: str) -> Any:
-    """Powrót z kasy (``/api/platnosci/powrot``): stan subskrypcji wprost ze Stripe."""
+    """Powrót z kasy (``/api/konto/platnosci/powrot``): stan subskrypcji wprost ze Stripe."""
     return await uslugi.zsynchronizuj_po_powrocie(
-        database, AtrapaStripe(), ustawienia_platnosci(), KONTO_ADMINA, "cs_test_1"
+        database, AtrapaStripe(), ustawienia_platnosci(), KONTO_TESTOWE, "cs_test_1"
     )
 
 
@@ -253,32 +258,37 @@ class Wstrzymanie:
 
 @pytest.fixture(params=["sqlite", "postgres"])
 async def baza(request: pytest.FixtureRequest, tmp_path: Path) -> AsyncIterator[tuple[str, Database]]:
-    """Baza z tabelami aplikacji: SQLite w katalogu testu albo pusta baza ``NEXUS_TEST_POSTGRES_URL``."""
+    """Baza z tabelami Nexus Home i kontem ``KONTO_TESTOWE``: SQLite w katalogu testu albo tymczasowa
+    baza na serwerze ``NEXUS_HOME_TEST_POSTGRES_URL``."""
     rodzaj = str(request.param)
+    tymczasowa = ""
     if rodzaj == "postgres":
         if not POSTGRES_URL:
-            pytest.skip("Brak NEXUS_TEST_POSTGRES_URL")
-        database = Database(POSTGRES_URL)
-        extra_columns()
-        # Widoki lejka (test_lejek) blokowałyby drop_all.
-        await widoki.usun_widoki(database)
-        async with database.engine.begin() as polaczenie:
-            await polaczenie.run_sync(Base.metadata.drop_all)
+            pytest.skip("Brak NEXUS_HOME_TEST_POSTGRES_URL")
+        tymczasowa = f"wyscig_{secrets.token_hex(4)}"
+        await _wykonaj_bez_transakcji(POSTGRES_URL, f"CREATE DATABASE {tymczasowa}")
+        database = Database(
+            make_url(POSTGRES_URL).set(database=tymczasowa).render_as_string(hide_password=False)
+        )
     else:
         database = Database(f"sqlite+aiosqlite:///{(tmp_path / 'wyscig.db').as_posix()}")
     await database.create_schema()
+    async with database.session() as session:
+        session.add(PortalUser(id=uuid.UUID(KONTO_TESTOWE), email=ADRES_TESTOWY, password_hash="-"))
     try:
         yield rodzaj, database
     finally:
         await database.close()
+        if tymczasowa:
+            await _wykonaj_bez_transakcji(POSTGRES_URL, f"DROP DATABASE IF EXISTS {tymczasowa} WITH (FORCE)")
 
 
 async def _ustaw_poczatek(database: Database, poczatek: dict[str, Any] | None) -> None:
     async with database.session() as session:
-        await session.execute(delete(Subskrypcja).where(Subskrypcja.uzytkownik == KONTO_ADMINA))
+        await session.execute(delete(Subskrypcja).where(Subskrypcja.uzytkownik == KONTO_TESTOWE))
     if poczatek is not None:
         async with database.session() as session:
-            session.add(Subskrypcja(uzytkownik=KONTO_ADMINA, **poczatek))
+            session.add(Subskrypcja(uzytkownik=KONTO_TESTOWE, **poczatek))
 
 
 async def _roznice(database: Database, oczekiwany: dict[str, Any]) -> dict[str, tuple[Any, Any]]:
@@ -286,11 +296,11 @@ async def _roznice(database: Database, oczekiwany: dict[str, Any]) -> dict[str, 
     async with database.session() as session:
         wiersze = int(
             await session.scalar(
-                select(func.count()).select_from(Subskrypcja).where(Subskrypcja.uzytkownik == KONTO_ADMINA)
+                select(func.count()).select_from(Subskrypcja).where(Subskrypcja.uzytkownik == KONTO_TESTOWE)
             )
             or 0
         )
-        rekord = await session.scalar(select(Subskrypcja).where(Subskrypcja.uzytkownik == KONTO_ADMINA))
+        rekord = await session.scalar(select(Subskrypcja).where(Subskrypcja.uzytkownik == KONTO_TESTOWE))
     if wiersze != 1 or rekord is None:
         return {"wiersze": (wiersze, 1)}
     return {
@@ -333,7 +343,8 @@ async def test_rownolegle_zapisy_subskrypcji_nie_gubia_stanu(
 
 
 @pytest.mark.skipif(
-    not PRZEBIEGI, reason="Pomiar wyścigu: ustaw NEXUS_TEST_WYSCIG_PRZEBIEGI i NEXUS_TEST_POSTGRES_URL"
+    not PRZEBIEGI,
+    reason="Pomiar wyścigu: ustaw NEXUS_HOME_TEST_WYSCIG_PRZEBIEGI i NEXUS_HOME_TEST_POSTGRES_URL",
 )
 @pytest.mark.parametrize("scenariusz", SCENARIUSZE, ids=NAZWY)
 async def test_pomiar_wyscigu_bez_wstrzymania(baza: tuple[str, Database], scenariusz: Scenariusz) -> None:

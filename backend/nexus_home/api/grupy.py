@@ -83,8 +83,7 @@ async def _opis(database: Database, grupa: Grupa, ja: uuid.UUID) -> dict[str, An
             for pozycja in skl
         ],
         "zaproszenia": [
-            {"email": pozycja.email, "wygasa": pozycja.wygasa_at.isoformat()}
-            for pozycja in zaproszenia
+            {"email": pozycja.email, "wygasa": pozycja.wygasa_at.isoformat()} for pozycja in zaproszenia
         ],
     }
 

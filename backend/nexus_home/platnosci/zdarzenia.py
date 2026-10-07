@@ -99,11 +99,14 @@ async def _uzytkownik(database: Database, obiekt: dict[str, Any]) -> str:
     ``platnosci_subskrypcje`` (kasa zakłada go przed każdą sesją zakupu). Oznaczenie, które
     nie wskazuje konta Nexusa, jest pomijane: pole ``client_reference_id`` ustawiają też inne
     produkty na wspólnym koncie Stripe. Zdarzenia bez takiego powiązania nie przypisujemy
-    właścicielowi instalacji — dostałby faktury i kredyty cudzych klientów.
+    żadnemu kontu — dostałoby faktury i kredyty cudzych klientów.
     """
     for nazwa in _wskazania_konta(obiekt):
-        if await _wlasciciel_konta(database, nazwa) is not None:
-            return nazwa
+        konto = await _wlasciciel_konta(database, nazwa)
+        if konto is not None:
+            # Kluczem subskrypcji, faktur i kredytów jest identyfikator konta, także gdy obiekt
+            # wskazuje konto adresem e-mail.
+            return str(konto)
     klient_id = _identyfikator(obiekt.get("customer"))
     if not klient_id:
         return ""
@@ -610,9 +613,7 @@ async def _przetworz(
             # Obcych zdarzeń na wspólnym koncie jest wiele; ostrzeżenie tylko przy cenie Nexusa.
             poziom = logging.INFO if powod == POMINIETE_OBCE else logging.WARNING
             logger.log(poziom, "Zdarzenie Stripe %s (%s) pominięte: %s", identyfikator, typ, powod)
-            await _oznacz(
-                database, identyfikator, STAN_POMINIETE, powod, bez_ladunku=powod == POMINIETE_OBCE
-            )
+            await _oznacz(database, identyfikator, STAN_POMINIETE, powod, bez_ladunku=powod == POMINIETE_OBCE)
             return {"otrzymano": True, "obsluzone": False, "typ": typ}
         await obsluga(database, ustawienia, uzytkownik, obiekt, zdarzenie)
     except Exception as blad:

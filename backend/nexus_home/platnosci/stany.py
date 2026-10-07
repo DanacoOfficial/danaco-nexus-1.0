@@ -218,10 +218,7 @@ def stan_sprzedazy(
         return StanSprzedazy(
             kod="sprzedaz_wylaczona",
             tytul="Sprzedaż nie jest jeszcze włączona",
-            komunikat=(
-                f"{KOMUNIKAT_SPRZEDAZ_WYLACZONA} Plany pojawią się w cenniku, "
-                "gdy ruszy sprzedaż."
-            ),
+            komunikat=(f"{KOMUNIKAT_SPRZEDAZ_WYLACZONA} Plany pojawią się w cenniku, gdy ruszy sprzedaż."),
             dzialanie=DZIALANIE_BRAK,
             ton="informacja",
         )

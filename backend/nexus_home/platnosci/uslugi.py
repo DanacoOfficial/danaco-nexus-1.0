@@ -341,31 +341,6 @@ ROZLICZENIE_ZMIANY = "create_prorations"
 WAZNOSC_PODGLADU_S = 3600
 
 
-@dataclass(frozen=True)
-class ZgodyKasy:
-    """Zgody i dane nabywcy zbierane w sesji kasy Stripe (S29, za przełącznikiem Z37)."""
-
-    #: ``custom_text.terms_of_service_acceptance.message`` — akceptacja regulaminu z odsyłaczem.
-    tekst_regulaminu: str
-
-
-def parametry_kasy(zgody: ZgodyKasy) -> dict[str, Any]:
-    """Pola sesji Checkout: akceptacja regulaminu w kasie, NIP i adres nabywcy zapisane u klienta.
-
-    Klient Stripe istnieje przed kasą (``zapewnij_klienta``), więc nazwa firmy, NIP i adres
-    z kasy trafiają do niego (``customer_update``) i stamtąd na tę i kolejne faktury. Stripe
-    wymaga ``name=auto`` przy zbieraniu NIP od istniejącego klienta. Akceptacja regulaminu
-    w kasie wymaga adresu regulaminu w ustawieniach konta Stripe (panel, dane publiczne).
-    """
-    return {
-        "consent_collection": {"terms_of_service": "required"},
-        "custom_text": {"terms_of_service_acceptance": {"message": zgody.tekst_regulaminu}},
-        "tax_id_collection": {"enabled": True},
-        "billing_address_collection": "required",
-        "customer_update": {"name": "auto", "address": "auto"},
-    }
-
-
 def przejscie_grupy(biezacy_kod: str, docelowy: PlanKatalogu) -> bool:
     """Czy zmiana planu dotyczy planu Grupa: subskrypcja ma wtedy dwie pozycje (plan i miejsca)."""
     biezacy = pozycja_katalogu(biezacy_kod)
@@ -438,14 +413,11 @@ async def rozpocznij_zakup(
     plan: str,
     okres: str,
     kupon: str = "",
-    zgody_kasy: ZgodyKasy | None = None,
 ) -> Zakup:
     """Prowadzi do zakupu planu: nowa sesja Checkout albo zmiana planu w portalu.
 
     Członek opłaconej grupy nie kupuje ani nie zmienia planu (odmowa 409, zanim cokolwiek
     trafi do Stripe) — po wyjściu z grupy albo wygaśnięciu jej planu kupuje jak każdy.
-    ``zgody_kasy`` (przełącznik Z37) dopisuje do sesji Checkout akceptację regulaminu, NIP
-    i adres nabywcy; zmiana planu w portalu ich nie ma — to zmiana zawartej już umowy.
     """
     grupowy = await plan_grupy_czlonka(database, uzytkownik)
     if grupowy is not None:
@@ -522,16 +494,12 @@ async def rozpocznij_zakup(
         # bez dodatkowego kroku. Bez pobrania karty Stripe pozwoliłby skończyć okres próbny
         # bez płatności, a wtedy nie da się sprawdzić, czy rozliczenie działa.
         dane["subscription_data"]["trial_period_days"] = pozycja.okres_probny_dni
-        dane["subscription_data"]["trial_settings"] = {
-            "end_behavior": {"missing_payment_method": "cancel"}
-        }
+        dane["subscription_data"]["trial_settings"] = {"end_behavior": {"missing_payment_method": "cancel"}}
         dane["payment_method_collection"] = "always"
     if promocja:
         dane["discounts"] = [{"promotion_code": promocja}]
     else:
         dane["allow_promotion_codes"] = True
-    if zgody_kasy is not None:
-        dane.update(parametry_kasy(zgody_kasy))
     sesja = await klient.utworz_sesje_checkout(dane)
     adres = str(sesja.get("url") or "")
     if not adres:

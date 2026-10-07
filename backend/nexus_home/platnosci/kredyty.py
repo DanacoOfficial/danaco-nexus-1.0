@@ -78,8 +78,7 @@ class RuchKredytow(Base):
 
 
 KOMUNIKAT_WYCZERPANY = (
-    "Środki na tym koncie się wyczerpały. Dokup dostęp albo przejdź na wyższy plan, "
-    "a zadania ruszą od razu."
+    "Środki na tym koncie się wyczerpały. Dokup dostęp albo przejdź na wyższy plan, a zadania ruszą od razu."
 )
 KOMUNIKAT_ZA_MALO = (
     "Środki na koncie nie wystarczą na to zadanie. Dokup dostęp albo przejdź na wyższy plan "
@@ -172,9 +171,13 @@ async def _zapisz_ruch(
 ) -> int:
     async with database.session() as session:
         rekord = await session.get(SaldoKredytow, owner, with_for_update=True)
-        if klucz_stripe is not None and (
-            await session.scalar(select(RuchKredytow.id).where(RuchKredytow.klucz_stripe == klucz_stripe))
-        ) is not None:
+        if (
+            klucz_stripe is not None
+            and (
+                await session.scalar(select(RuchKredytow.id).where(RuchKredytow.klucz_stripe == klucz_stripe))
+            )
+            is not None
+        ):
             return int(rekord.saldo) if rekord is not None else 0
         if rekord is None:
             rekord = SaldoKredytow(owner_id=owner, saldo=0, przydzielone=0, zuzyte=0)
