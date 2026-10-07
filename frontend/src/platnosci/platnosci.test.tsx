@@ -239,6 +239,14 @@ describe("wykorzystanie dostępu", () => {
     expect(pasek.getAttribute("aria-valuenow")).toBe("42");
     expect(container.textContent).not.toMatch(/\d/);
     expect(adresOdsylacza("Dokup dostęp")).toBe("/api/auth/home/konto#plan");
+    expect(screen.getByRole("link", { name: "Dokup dostęp" }).className).toContain("border-line-strong");
+  });
+
+  it("przy kończącym się dostępie „Dokup dostęp” jest przyciskiem głównym", async () => {
+    vi.spyOn(platnosciApi, "kredyty").mockResolvedValue(dostep({ zuzycie: 0.95, stan: "konczy_sie" }));
+    render(<Kredyty />);
+    const odsylacz = await screen.findByRole("link", { name: "Dokup dostęp" });
+    expect(odsylacz.className).toContain("bg-accent-fill");
   });
 
   it("świeże konto widzi zaproszenie do pierwszego zadania, nie wyczerpanie", async () => {

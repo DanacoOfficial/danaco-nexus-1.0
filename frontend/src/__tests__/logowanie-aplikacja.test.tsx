@@ -1,0 +1,65 @@
+// Ekran /zaloguj w oknie aplikacji: gość widzi logowanie kontem Nexus Home, zalogowany wraca
+// pod adres z ?next= (albo do czatu), a dawne strony kont portalu przechodzą do Nexus Home.
+
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { cleanup, render, screen, waitFor } from "@testing-library/react";
+
+const me = vi.hoisted(() => vi.fn());
+vi.mock("../api", async (oryginal) => {
+  const rzeczywisty = await oryginal<typeof import("../api")>();
+  return { ...rzeczywisty, api: { ...rzeczywisty.api, me } };
+});
+vi.mock("../shell/Workspace", () => ({ Workspace: () => <div data-testid="okno-robocze" /> }));
+vi.mock("../landing/Landing", () => ({ Landing: () => <div data-testid="strona-produktu" /> }));
+vi.mock("../portal/Portal", () => ({ Portal: () => <div data-testid="portal" /> }));
+
+import App from "../App";
+import { ApiError } from "../api";
+
+const PIERWOTNE = Object.getOwnPropertyDescriptor(window, "location");
+
+beforeEach(() => {
+  me.mockReset();
+});
+
+afterEach(() => {
+  cleanup();
+  if (PIERWOTNE) Object.defineProperty(window, "location", PIERWOTNE);
+  window.history.replaceState(null, "", "/");
+});
+
+describe("ekran /zaloguj w aplikacji", () => {
+  it("gość widzi przejście do logowania w Home z zachowanym powrotem", async () => {
+    me.mockRejectedValue(new ApiError(401, "Wymagane logowanie."));
+    window.history.replaceState(null, "", "/zaloguj?next=%2Fm%2Fpliki");
+    render(<App />);
+    const zaloguj = await screen.findByRole("link", { name: "Zaloguj się" });
+    expect(zaloguj.getAttribute("href")).toBe("/api/auth/home/zaloguj?next=%2Fm%2Fpliki");
+    expect(screen.queryByTestId("okno-robocze")).toBeNull();
+  });
+
+  it("zalogowany wraca pod adres z ?next=", async () => {
+    me.mockResolvedValue({ username: "Ala", cloud_url: "", gosc: "" });
+    window.history.replaceState(null, "", "/zaloguj?next=%2Fm%2Fpliki");
+    render(<App />);
+    await waitFor(() => expect(window.location.pathname).toBe("/m/pliki"));
+    expect(await screen.findByTestId("okno-robocze")).toBeTruthy();
+  });
+
+  it("zalogowany bez ?next= (albo z obcym adresem) trafia do czatu", async () => {
+    me.mockResolvedValue({ username: "Ala", cloud_url: "", gosc: "" });
+    window.history.replaceState(null, "", "/zaloguj?next=https%3A%2F%2Fobca.example");
+    render(<App />);
+    await waitFor(() => expect(window.location.pathname).toBe("/czat"));
+  });
+
+  it("dawna strona konta portalu przechodzi do panelu konta Nexus Home", () => {
+    const przejscie = vi.fn();
+    Object.defineProperty(window, "location", {
+      configurable: true,
+      value: { ...window.location, pathname: "/portal/konto", search: "?widok=rejestracja", replace: przejscie },
+    });
+    render(<App />);
+    expect(przejscie).toHaveBeenCalledWith("/api/auth/home/zaloz-konto");
+  });
+});

@@ -123,6 +123,40 @@ describe("konto i sesje logowania", () => {
     expect(screen.queryByLabelText("Obecne hasło")).toBeNull();
   });
 
+  it("pod danymi konta mówi, gdzie zmienia się nazwę, hasło i plan — tylko przy własnym koncie", async () => {
+    odpowiedzi([]);
+    const Strona = modulUstawien.Page;
+    const { unmount } = render(<Strona openModule={() => undefined} openConversation={() => undefined} openChat={() => undefined} />);
+    expect(await screen.findByText("Nazwę, hasło, plan i płatności zmienisz w panelu konta Nexus Home.")).toBeTruthy();
+    unmount();
+    odpowiedzi([], { ...PROFIL, gosc: true });
+    const drugi = render(<Strona openModule={() => undefined} openConversation={() => undefined} openChat={() => undefined} />);
+    await screen.findByRole("link", { name: "Załóż konto" });
+    expect(screen.queryByText(/zmienisz w panelu konta/)).toBeNull();
+    drugi.unmount();
+    odpowiedzi([], { ...PROFIL, wlasne_konto: false, gosc: false, plan: "administrator", nazwa: "", email: "" });
+    render(<Strona openModule={() => undefined} openConversation={() => undefined} openChat={() => undefined} />);
+    expect(await screen.findByText("Administrator instalacji")).toBeTruthy();
+    expect(screen.queryByText(/zmienisz w panelu konta/)).toBeNull();
+    expect(screen.queryByRole("link", { name: "Zarządzaj kontem" })).toBeNull();
+  });
+
+  it("brak nazwy i nieznany plan nie zostawiają pustych pól", async () => {
+    odpowiedzi([], { ...PROFIL, nazwa: "", plan: "firmowy" });
+    const Strona = modulUstawien.Page;
+    render(<Strona openModule={() => undefined} openConversation={() => undefined} openChat={() => undefined} />);
+    const nazwa = (await screen.findByText("Nazwa:")).nextElementSibling;
+    expect(nazwa?.textContent).toBe("–");
+    expect(screen.getByText("Plan:").nextElementSibling?.textContent).toBe("firmowy");
+  });
+
+  it("konto bez planu pokazuje kreskę zamiast pustego pola", async () => {
+    odpowiedzi([], { ...PROFIL, plan: "" });
+    const Strona = modulUstawien.Page;
+    render(<Strona openModule={() => undefined} openConversation={() => undefined} openChat={() => undefined} />);
+    expect((await screen.findByText("Plan:")).nextElementSibling?.textContent).toBe("–");
+  });
+
   it("konto próbne dostaje zakładanie konta zamiast panelu", async () => {
     odpowiedzi([], { ...PROFIL, plan: "probny", gosc: true });
     const Strona = modulUstawien.Page;

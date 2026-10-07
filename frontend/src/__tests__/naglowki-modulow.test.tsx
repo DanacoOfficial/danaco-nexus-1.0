@@ -49,12 +49,12 @@ describe("nagłówek modułu", () => {
     kredyty.mockReturnValue(new Promise(() => undefined));
     subskrypcja.mockReturnValue(new Promise(() => undefined));
     const wczytywanie = render(<PlatnosciPage />);
-    naglowekModulu("Twój plan");
+    expect(naglowekModulu("Twój plan").textContent).toContain("Twój plan");
     wczytywanie.unmount();
     subskrypcja.mockRejectedValue(new Error("awaria"));
     render(<PlatnosciPage />);
-    await screen.findByRole("alert");
-    naglowekModulu("Twój plan");
+    expect((await screen.findByRole("alert")).textContent).toContain("Nie udało się wczytać planu.");
+    expect(naglowekModulu("Twój plan").textContent).toContain("Twój plan");
   });
 
   it("Narzędzia: ModuleHeader", () => {
