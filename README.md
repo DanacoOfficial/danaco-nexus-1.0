@@ -403,7 +403,8 @@ przychodziła szybciej.
 
 | Adres | Zawartość |
 |---|---|
-| `https://danaco-nexus.pl` | aplikacja (PWA) i API; `/cloud` przechodzi do chmury |
+| `https://app.danaco-nexus.pl` | aplikacja (PWA) i API (przedsionek: `https://test-app.danaco-nexus.pl`) |
+| `https://danaco-nexus.pl` | Nexus Home: konta i logowanie; `/api/*` dawnych klientów trafia do aplikacji, `/cloud` przechodzi do chmury |
 | `https://api.danaco-nexus.pl` | samo API (`/api/*`) dla integracji i automatyzacji |
 | `https://cloud.danaco-nexus.pl` | chmura osobista Nextcloud z logowaniem jednokrotnym |
 

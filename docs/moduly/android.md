@@ -1,7 +1,7 @@
 # Moduł `android` – aplikacja Nexus dla Androida
 
 Natywna aplikacja Android (Capacitor 8 + moduły Kotlin) w katalogu `android/`. Główne okno to ta sama
-aplikacja co w przeglądarce (`https://danaco-nexus.pl`), a moduły natywne dodają to, czego przeglądarka
+aplikacja co w przeglądarce (`https://app.danaco-nexus.pl`), a moduły natywne dodają to, czego przeglądarka
 nie potrafi: rozmowę głosową w tle, Nexusa jako asystenta systemowego, języczek przy krawędzi ekranu,
 szkice odpowiedzi na SMS i lokalne powiadomienia.
 
@@ -20,7 +20,7 @@ szkice odpowiedzi na SMS i lokalne powiadomienia.
 
 | Funkcja | Jak działa | Wejście |
 |---|---|---|
-| Okno aplikacji | WebView Capacitor ładuje `https://danaco-nexus.pl`; ekran startowy w barwie `side` z tokenów, ciemne paski systemowe, ikona z pakietu marki (`logo/pwa`). `cloud.danaco-nexus.pl` i `api.` zostają w oknie, inne adresy otwiera przeglądarka systemowa, pliki pobiera DownloadManager (folder Pobrane). | ikona aplikacji, odnośniki `https://danaco-nexus.pl/c/<id>` |
+| Okno aplikacji | WebView Capacitor ładuje `https://app.danaco-nexus.pl`; ekran startowy w barwie `side` z tokenów, ciemne paski systemowe, ikona z pakietu marki (`logo/pwa`). Nexus Home (`danaco-nexus.pl`, logowanie), `cloud.danaco-nexus.pl` i `api.` zostają w oknie, inne adresy otwiera przeglądarka systemowa, pliki pobiera DownloadManager (folder Pobrane). | ikona aplikacji, odnośniki `https://app.danaco-nexus.pl/c/<id>` |
 | Połączenie z Nexusem | Po zalogowaniu w oknie mostek JS tworzy klucz urządzenia `POST /api/urzadzenia {kind: "android"}` i przekazuje go do magazynu natywnego (EncryptedSharedPreferences). Moduły natywne używają `Authorization: Bearer nxd_…`. Cofnięcie klucza na stronie „Urządzenia” kończy też sesję okna, z której klucz powstał — aplikacja usuwa klucz, a nowy tworzy dopiero po ponownym zalogowaniu w oknie aplikacji (klucze sprzed 24.09.2026 nie mają powiązanej sesji: tworzone są ponownie po wejściu do aplikacji). | automatycznie |
 | Rozmowa głosowa w tle | Usługa pierwszoplanowa `microphone|mediaPlayback` z powiadomieniem „Nexus słucha” (Wstrzymaj/Wznów, Zakończ). Natywna pętla jak w `VoiceMode.tsx`: VAD energetyczny (te same progi), `/api/voice/transcribe` (WAV 16 kHz), wiadomość `voice=true`, strumień `/api/runs/<id>/events`, `/api/voice/speak` zdanie po zdaniu (2 zdania naprzód), przerywanie głosem, audio focus, wstrzymanie przy rozmowie telefonicznej, auto-koniec po 10 min ciszy. | kafelek szybkich ustawień, skrót ikony, panel, ustawienia, `window.nexusAndroid.startVoice()` |
 | Asystent systemowy | `VoiceInteractionService` + sesja z małym panelem (72% wysokości) zamiast pełnego okna. Tekst ekranu (`AssistStructure`, bez pól haseł) i zrzut ekranu trafiają do panelu jako `nexus:context` (`kind: "screen"`). | przytrzymanie przycisku zasilania / gest asystenta |
@@ -34,7 +34,7 @@ szkice odpowiedzi na SMS i lokalne powiadomienia.
 
 ```
 android/
-├── package.json, capacitor.config.json, www/       projekt Capacitor (server.url = https://danaco-nexus.pl)
+├── package.json, capacitor.config.json, www/       projekt Capacitor (server.url = https://app.danaco-nexus.pl)
 ├── scripts/ikony.py                                ikony mipmap z marka/logo/pwa
 ├── scripts/test-mostek.mjs                         testy skryptów wstrzykiwanych do WebView (Node)
 └── android/app/src/main/
@@ -61,7 +61,7 @@ Decyzje:
   nagłówki odpowiedzi (m.in. CSP), a strony z service workera w ogóle nie dostają jego skryptu.
   Dlatego żądania do Nexusa idą prosto do sieci (`NexusWebViewClient`), a mostek jest wstrzykiwany
   przez `WebViewCompat.addDocumentStartJavaScript` i odbierany przez `addWebMessageListener`
-  – oba ograniczone do originu `https://danaco-nexus.pl` i ramki głównej.
+  – oba ograniczone do originu `https://app.danaco-nexus.pl` i ramki głównej.
 - **Pętla głosowa natywna, nie w WebView.** Przeglądarka zatrzymuje mikrofon i audio przy wygaszonym
   ekranie; usługa pierwszoplanowa działa dalej. Logika (progi VAD, podział na zdania, synteza z
   wyprzedzeniem, wypełniacz „Chwileczkę…” po 4,5 s) jest przeniesiona 1:1 z `VoiceMode.tsx`
@@ -73,7 +73,7 @@ Decyzje:
 
 ### Tryb osadzony (strumień `start`)
 
-Panel asystenta i języczka ładuje `https://danaco-nexus.pl/?widok=panel` i realizuje umowę:
+Panel asystenta i języczka ładuje `https://app.danaco-nexus.pl/?widok=panel` i realizuje umowę:
 
 | Kierunek | Wiadomość | Zachowanie aplikacji |
 |---|---|---|
