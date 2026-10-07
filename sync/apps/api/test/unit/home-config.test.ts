@@ -11,13 +11,7 @@ const baseEnv = {
   DATABASE_URL: 'postgres://u:p@db/nexus',
   VALKEY_URL: 'redis://cache:6379',
   PUBLIC_ORIGIN: 'https://account.nexus.test',
-  PORTAL_ORIGIN: 'https://account.nexus.test',
   NEXUS_KEK: `k1:${Buffer.alloc(32).toString('base64')}`,
-  CSRF_SECRET: Buffer.alloc(32).toString('base64'),
-  SMTP_URL: 'smtp://mail:25',
-  MAIL_FROM: 'Nexus <no-reply@nexus.test>',
-  WEBAUTHN_RP_ID: 'account.nexus.test',
-  CLOUD_INTERNAL_URL: 'http://cloud:8080',
 };
 const HOME = 'https://danaco-nexus.pl';
 

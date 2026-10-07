@@ -77,13 +77,7 @@ describe('Nexus One against the accounts contract', () => {
       DATABASE_URL: 'postgres://u:p@db/n',
       VALKEY_URL: 'redis://c:6379',
       PUBLIC_ORIGIN: 'https://a.test',
-      PORTAL_ORIGIN: 'https://a.test',
       NEXUS_KEK: `k1:${Buffer.alloc(32).toString('base64')}`,
-      CSRF_SECRET: Buffer.alloc(32).toString('base64'),
-      SMTP_URL: 'smtp://m:25',
-      MAIL_FROM: 'a <a@a.test>',
-      WEBAUTHN_RP_ID: 'a.test',
-      CLOUD_INTERNAL_URL: 'http://c:8080',
     }).NEXUS_HOME_CLIENT_IDS;
     for (const id of defaults) expect(schemas.IdentyfikatorKlienta!.enum).toContain(id);
   });

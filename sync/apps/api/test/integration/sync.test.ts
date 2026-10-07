@@ -22,11 +22,10 @@ import { createSyncApp } from '../../src/sync/sync.module';
 import { GET_UPDATES_BATCH } from '../../src/sync/sync.service';
 import { TokensService } from '../../src/tokens/tokens.service';
 import { gzipSync } from 'node:zlib';
-import { PortalClient, startApp, uniqueEmail, type TestApp } from '../support/app';
+import { AccountClient, createAccount, startApp, type TestApp } from '../support/app';
 
 let t: TestApp;
 let sync: NestFastifyApplication;
-const PASSWORD = 'correct horse battery staple';
 
 beforeAll(async () => {
   t = await startApp();
@@ -40,16 +39,7 @@ afterAll(async () => {
 });
 
 async function account() {
-  const email = uniqueEmail('sync');
-  const client = new PortalClient(t.app);
-  await client.request('POST', '/v1/auth/register', {
-    email,
-    password: PASSWORD,
-    displayName: 'Sync User',
-  });
-  await client.request('POST', '/v1/auth/verify-email', { token: t.mailbox.token(email) });
-  const login = await client.request('POST', '/v1/auth/login', { email, password: PASSWORD });
-  return login.json.accountId as string;
+  return (await createAccount(t)).id;
 }
 
 async function syncToken(
@@ -487,20 +477,12 @@ describe('Nexus Sync (Chromium Sync protocol, ADR-0005)', () => {
     expect(unsupported.response!.errorCode).toBe(SyncEnums_ErrorType.TRANSIENT_ERROR);
   });
 
-  it('shows sync data in the account portal and clears it', async () => {
-    const email = uniqueEmail('sync-portal');
-    const portal = new PortalClient(t.app);
-    await portal.request('POST', '/v1/auth/register', {
-      email,
-      password: PASSWORD,
-      displayName: 'Portal',
-    });
-    await portal.request('POST', '/v1/auth/verify-email', { token: t.mailbox.token(email) });
-    const login = await portal.request('POST', '/v1/auth/login', { email, password: PASSWORD });
+  it('lists sync data of an account and clears it', async () => {
+    const portal = await AccountClient.create(t, 'Portal');
     expect((await portal.request('GET', '/v1/me/sync')).json).toEqual({ types: [] });
     expect((await portal.request('DELETE', '/v1/me/sync')).status).toBe(204);
 
-    const profile = new Profile(await syncToken(login.json.accountId));
+    const profile = new Profile(await syncToken(portal.accountId));
     const folders = await profile.update([DataType.NIGORI, DataType.BOOKMARKS], true);
     const bar = folders.find((f) => f.serverDefinedUniqueTag === 'bookmark_bar')!;
     await profile.commit([

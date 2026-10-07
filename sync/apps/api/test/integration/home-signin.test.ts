@@ -286,13 +286,17 @@ describe('sign-in with the Nexus Home account', () => {
 });
 
 describe('refreshing a session that lives on a Home account', () => {
+  async function tokensOf(sub: string) {
+    return { access: await home.syncToken(sub), id: await home.idToken(sub) };
+  }
+
   async function signedIn() {
     const user = await homeUser();
     const exchanged = await exchange(t, user.tokens);
     return { ...user, refreshToken: exchanged.json.refresh_token as string };
   }
 
-  it('is refused for blocked, removed and unknown accounts and for lost access', async () => {
+  it('signs the session out for blocked, removed and unknown accounts and for lost access', async () => {
     const blocked = await signedIn();
     home.accounts.get(blocked.sub)!.active = false;
     expect(await refresh(t, blocked.refreshToken)).toMatchObject({
@@ -305,12 +309,15 @@ describe('refreshing a session that lives on a Home account', () => {
     const removed = await signedIn();
     home.accounts.delete(removed.sub);
     expect((await refresh(t, removed.refreshToken)).json.error).toBe('invalid_grant');
-    // Access restored: the same session works again.
+    // The session is gone for good: access restored at Home needs a new sign-in.
     home.accounts.get(noAccess.sub)!.access = true;
-    expect((await refresh(t, noAccess.refreshToken)).status).toBe(200);
+    expect((await refresh(t, noAccess.refreshToken)).json.error_description).toBe(
+      'Token has been expired or revoked.',
+    );
+    expect((await exchange(t, await tokensOf(noAccess.sub))).status).toBe(200);
   });
 
-  it('is refused for a session of an account never linked to Home', async () => {
+  it('signs out a session of an account never linked to Home', async () => {
     const legacy = await t.app
       .get(AccountsService)
       .createExternal(
