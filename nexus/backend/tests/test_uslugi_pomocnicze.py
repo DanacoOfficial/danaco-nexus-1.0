@@ -104,6 +104,9 @@ def test_pg_hba_ns341156_wpuszcza_przez_peer_role_danaco_nexus() -> None:
         ["local", "nexus", "nexus_app", "peer", "map=nexus"],
         # Przedsionek na własnym koncie — tylko jego baza, przez mapę pg_ident (Z30).
         ["local", "nexus_przedsionek", "nexus_test_app", "peer", "map=przedsionek"],
+        # Nexus Home: role etapów przez mapy pg_ident (nexus-home/kod/deploy/README.md, „Baza”).
+        ["local", "nexus_home", "nexus_home_app", "peer", "map=nexus_home"],
+        ["local", "nexus_home_przedsionek", "nexus_home_test_app", "peer", "map=nexus_home_przedsionek"],
         ["local", "all", "danaco-nexus", "peer"],
         ["local", "replication", "danaco-nexus", "peer"],
     ]
@@ -119,6 +122,8 @@ def test_pg_ident_ns341156_mapuje_konto_uslug_na_role_aplikacji() -> None:
     assert wpisy == [
         ["nexus", "danaco-nexus", "nexus_app"],
         ["przedsionek", "danaco-nexus-test", "nexus_test_app"],
+        ["nexus_home", "danaco-nexus", "nexus_home_app"],
+        ["nexus_home_przedsionek", "danaco-nexus", "nexus_home_test_app"],
     ]
 
 

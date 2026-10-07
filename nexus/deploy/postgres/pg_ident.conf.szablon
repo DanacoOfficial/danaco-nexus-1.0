@@ -6,3 +6,5 @@
 nexus    {{NEXUS_UZYTKOWNIK}}         nexus_app
 # Konto przedsionka loguje się rolą przedsionka bez superużytkownika (deploy/postgres/rola-nexus-test-app.sql).
 przedsionek  {{PRZEDSIONEK_KONTO_ODDZIELONE}}  nexus_test_app
+nexus_home              {{NEXUS_UZYTKOWNIK}}  nexus_home_app
+nexus_home_przedsionek  {{NEXUS_UZYTKOWNIK}}  nexus_home_test_app
