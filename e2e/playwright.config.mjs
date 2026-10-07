@@ -2,8 +2,10 @@ import { defineConfig, devices } from "@playwright/test";
 
 const PORT_BRAMY = process.env.E2E_PORT_BRAMY || "19100";
 const PORT_API = process.env.E2E_PORT_API || "19101";
-const PORT_SMTP = process.env.E2E_PORT_SMTP || "19102";
-const PORT_POCZTY = process.env.E2E_PORT_POCZTY || "19103";
+const PORT_SMTP = process.env.E2E_PORT_SMTP || "19103";
+const PORT_POCZTY = process.env.E2E_PORT_POCZTY || "19104";
+// Aplikacja na innym początku adresu niż Home: na nią wolno wrócić po logowaniu i założeniu konta.
+const ADRES_APLIKACJI = `http://localhost:${process.env.E2E_PORT_APLIKACJI || "19102"}`;
 const DANE = process.env.E2E_DANE;
 if (!DANE) throw new Error("Uruchom testy przez e2e/uruchom.sh (ustawia katalog danych E2E_DANE).");
 const BAZA = `http://127.0.0.1:${PORT_BRAMY}`;
@@ -32,6 +34,7 @@ export default defineConfig({
         NEXUS_HOME_DATA_DIR: `${DANE}/dane/app`,
         NEXUS_HOME_COOKIE_SECURE: "false",
         NEXUS_HOME_PUBLIC_URL: BAZA,
+        NEXUS_HOME_POWROT_DOZWOLONE: JSON.stringify([ADRES_APLIKACJI]),
         NEXUS_HOME_POCZTA_PLIK: `${DANE}/poczta-systemowa.json`,
         NEXUS_HOME_POCZTA_ODSTEP_S: "1",
         SSL_CERT_FILE: `${DANE}/smtp.pem`,
