@@ -59,9 +59,50 @@ systemd zdjąłby cudzysłowy z JSON-a.
 | `NEXUS_HOME_PUBLIC_URL`, `NEXUS_HOME_OIDC_WYSTAWCA` | adres etapu z tabeli wyżej |
 | `NEXUS_HOME_COOKIE_SECURE` | `true` |
 | `NEXUS_HOME_PLATNOSCI_STRIPE_KLUCZ_PLIK`, `…_WEBHOOK_SEKRET_PLIK` | puste — sprzedaż wyłączona |
+| `NEXUS_HOME_SYNC_URL` | serwer Sync Nexus One etapu: `http://127.0.0.1:8991` (produkcja), `http://127.0.0.1:8981` (przedsionek); pusty — wysyłka usunięć wyłączona |
+| `NEXUS_HOME_SYNC_SEKRET_PLIK` | `<etap>/konfiguracja/sekrety/nexus-one-sync-sekret` (sekret współdzielony z serwerem Sync) |
 
 Pozostałe zmienne (`NEXUS_HOME_KLUCZE_APLIKACJI`, `NEXUS_HOME_PLATNOSCI_CENY`, `…_KWOTY` i inne
-z `docs/platnosci/README.md`) dopisuje koordynator, gdy są potrzebne.
+z `docs/platnosci/README.md`, `NEXUS_HOME_SYNC_ODSTEP_S` — co ile sekund proces sprawdza kolejkę
+usunięć Sync, domyślnie 60) dopisuje koordynator, gdy są potrzebne. `NEXUS_HOME_POWROT_DOZWOLONE`
+to początki adresów aplikacji, do których logowanie i zakładanie konta wracają z parametru `next`,
+np. `'["https://app.danaco-nexus.pl"]'`; bez niej wolno wracać tylko na ścieżki tej witryny.
+
+## Usuwanie danych Sync Nexus One
+
+Wymóg RODO (karta 64 audytu z 03.10.2026): usunięcie konta w Home usuwa dane synchronizacji tego konta
+w serwerze Sync Nexus One. Umowa: `repozytorium/umowy/sync/openapi.yaml`; kod: `backend/nexus_home/sync_usuwanie.py`.
+
+- `konta.usun_konto` zapisuje w tej samej transakcji wpis w tabeli `sync_usuniecia_kont` (tabelę zakłada
+  `create_schema`, czyli `nexus-home-cli schemat` przy wydaniu).
+- Każdy proces uvicorn etapu z ustawionym `NEXUS_HOME_SYNC_URL` co `NEXUS_HOME_SYNC_ODSTEP_S` wysyła terminowe
+  wpisy: `POST <NEXUS_HOME_SYNC_URL>/wewnetrzne/konta/<sub>/usun` z nagłówkiem `X-Nexus-One-Sekret`. Procesy
+  przejmują wpis warunkową zmianą terminu, więc wpis nie idzie dwa razy naraz.
+- 200, 202 i 204 oznaczają wpis jako wykonany (wykonane znikają po 30 dniach). Każda inna odpowiedź
+  i błąd połączenia to kolejna próba po 2, 4, 8… minutach, najdłużej po dobie; wpis nie wypada z kolejki,
+  po 20 próbach dziennik dostaje błąd.
+- Plik sekretu proces czyta przy każdym przebiegu: nowy albo zmieniony sekret działa bez restartu Home.
+  Bez pliku albo adresu wpisy czekają w kolejce.
+
+Polecenia (konto usług etapu, `CLI=$N/nexus-home/wersje/$Z/deploy/nexus-home-cli.sh`):
+
+```bash
+sudo $CLI produkcja usuwanie-sync kontrola   # kod 1: wpis czeka ponad 48 h albo po 20 próbach; stan serwera Sync
+sudo $CLI produkcja usuwanie-sync ponow      # wszystkie oczekujące od razu, bez czekania na przerwę
+```
+
+Włączenie na etapie (te same bajty sekretu co kopia serwera Sync, której źródłem jest dziś plik Nexusa):
+
+```bash
+for E in przedsionek produkcja; do
+  sudo install -m 600 -o danaco-nexus -g danaco-nexus \
+    $N/nexus/$E/konfiguracja/nexus-one-sync-sekret $N/nexus-home/$E/konfiguracja/sekrety/nexus-one-sync-sekret
+  sudo $N/nexus-home/wersje/$Z/deploy/zainstaluj-etap.sh $E   # dopisuje NEXUS_HOME_SYNC_URL i …_SEKRET_PLIK
+done
+```
+
+Zmienne działają po przeładowaniu etapu (`wypchnij.sh`), potem `usuwanie-sync kontrola` na obu etapach.
+Rotacja sekretu w Nexusie (`deploy/nexus-one/sekret-sync.sh rotuj`) wymaga powtórzenia `install` dla Home.
 
 ## Baza
 

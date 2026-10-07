@@ -1,9 +1,9 @@
 """Klienci publiczni dostawcy OIDC i zakresy.
 
 Wykaz jest w kodzie, a nie w bazie: to aplikacje pierwszej strony. Adresy powrotu Nexus One
-wynikają z wystawcy etapu (produkcja, przedsionek); Nexus Mail działa pod własnymi adresami,
-więc jego adresy powrotu i wylogowania podaje konfiguracja etapu
-(``NEXUS_HOME_OIDC_ADRESY_KLIENTOW``).
+wynikają z wystawcy etapu (produkcja, przedsionek); witryna Nexusa liczy je od adresu aplikacji
+etapu (``NEXUS_HOME_ADRESY_APLIKACJI``); Nexus Mail działa pod własnymi adresami, więc jego adresy
+powrotu i wylogowania podaje konfiguracja etapu (``NEXUS_HOME_OIDC_ADRESY_KLIENTOW``).
 """
 
 from __future__ import annotations
@@ -41,8 +41,13 @@ ZASOBY: dict[str, frozenset[str]] = {
 class Klient:
     client_id: str
     nazwa: str
-    #: Ścieżka powrotu względem wystawcy; ``None`` — adresy powrotu i wylogowania z konfiguracji etapu.
+    #: Ścieżka powrotu względem wystawcy (albo adresu ``aplikacja``); ``None`` — adresy powrotu
+    #: i wylogowania z konfiguracji etapu.
     sciezka_powrotu: str | None = None
+    #: Aplikacja z ``NEXUS_HOME_ADRESY_APLIKACJI``, od której adresu liczą się ścieżki klienta.
+    aplikacja: str = ""
+    #: Dodatkowa ścieżka powrotu po wylogowaniu (obok ścieżki powrotu).
+    sciezka_po_wylogowaniu: str = ""
 
 
 @dataclass(frozen=True)
@@ -58,6 +63,7 @@ KLIENCI: dict[str, Klient] = {
     for klient in (
         Klient("nexus-one-desktop", "Nexus One", "/oauth/nexus-one/callback"),
         Klient("nexus-one-android", "Nexus One na Androida", "/oauth/nexus-one/android"),
+        Klient("nexus-web", "Nexus", "/api/auth/home/powrot", aplikacja="nexus", sciezka_po_wylogowaniu="/"),
         Klient("nexus-mail-web", "Nexus Mail"),
         Klient("nexus-mail-account-center", "Nexus Mail: skrzynki"),
         Klient("nexus-mail-admin", "Nexus Mail: administracja"),
@@ -66,10 +72,20 @@ KLIENCI: dict[str, Klient] = {
 }
 
 
-def adresy_klienta(klient: Klient, wystawca: str, skonfigurowane: dict[str, AdresyKlienta]) -> AdresyKlienta:
-    """Adresy klienta etapu; klient z adresami z konfiguracji, którego w niej brak, nie ma żadnych."""
+def adresy_klienta(
+    klient: Klient,
+    wystawca: str,
+    skonfigurowane: dict[str, AdresyKlienta],
+    adresy_aplikacji: dict[str, str] | None = None,
+) -> AdresyKlienta:
+    """Adresy klienta etapu; klient bez adresu aplikacji albo wpisu w konfiguracji nie ma żadnych."""
     if klient.sciezka_powrotu is not None:
-        powrot = wystawca + klient.sciezka_powrotu
+        baza = (adresy_aplikacji or {}).get(klient.aplikacja, "") if klient.aplikacja else wystawca
+        if not baza:
+            return AdresyKlienta((), ())
+        powrot = baza + klient.sciezka_powrotu
+        if klient.sciezka_po_wylogowaniu:
+            return AdresyKlienta((powrot,), (powrot, baza + klient.sciezka_po_wylogowaniu))
         return AdresyKlienta((powrot,), (powrot,))
     return skonfigurowane.get(klient.client_id, AdresyKlienta((), ()))
 

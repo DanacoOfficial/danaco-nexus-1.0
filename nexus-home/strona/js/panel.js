@@ -164,5 +164,11 @@ async function wczytajPanel() {
   return wczytajUrzadzenia();
 }
 
-szukaj("[data-ponow]").addEventListener("click", wczytajPanel);
-wczytajPanel();
+// Aplikacje (Nexus: „Zmień plan”, „Dokup dostęp”) kierują na panel z sekcją planu — plan i płatności
+// mają własną stronę.
+if (window.location.hash === "#plan") {
+  window.location.replace("/konto/plany");
+} else {
+  szukaj("[data-ponow]").addEventListener("click", wczytajPanel);
+  wczytajPanel();
+}

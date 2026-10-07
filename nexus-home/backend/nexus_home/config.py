@@ -52,12 +52,51 @@ class Settings(BaseSettings):
     login_attempts_per_account_15_min: int = 10
 
     public_url: str = ""
+    # Początki adresów aplikacji, do których wolno wrócić po logowaniu i założeniu konta (parametr
+    # ``next`` z pełnym adresem), JSON: ["https://app.danaco-nexus.pl"]. Ścieżki tej witryny zawsze wolno.
+    powrot_dozwolone: list[str] = Field(default_factory=list)
+
+    @field_validator("powrot_dozwolone")
+    @classmethod
+    def _powrot_dozwolone(cls, wartosc: list[str]) -> list[str]:
+        wynik: list[str] = []
+        for adres in wartosc:
+            poczatek = adres.strip().rstrip("/").lower()
+            if not re.fullmatch(
+                r"https://[a-z0-9.-]+(:\d+)?|http://(127\.0\.0\.1|localhost)(:\d+)?", poczatek
+            ):
+                raise ValueError(
+                    f"NEXUS_HOME_POWROT_DOZWOLONE: {adres!r} — początek adresu https bez ścieżki"
+                )
+            wynik.append(poczatek)
+        return wynik
+
     # Ten sam wystawca i te same klucze co w Nexusie zachowują ważność wydanych tokenów.
     oidc_wystawca: str = ""
     oidc_klucze_dir: Path = Field(default_factory=_w_konfiguracji("oidc-klucze"))
 
     # Skróty SHA-256 (hex) kluczy, którymi serwery aplikacji pytają o dostęp kont: {"nexus": "<skrót>"}.
     klucze_aplikacji: dict[str, str] = Field(default_factory=dict)
+    # Adresy aplikacji na własnych hostach (klient OIDC witryny Nexusa): {"nexus": "https://nexus.example"}.
+    adresy_aplikacji: dict[str, str] = Field(default_factory=dict)
+
+    @field_validator("adresy_aplikacji")
+    @classmethod
+    def _adresy_aplikacji(cls, wartosc: dict[str, str]) -> dict[str, str]:
+        wynik: dict[str, str] = {}
+        for aplikacja, adres in wartosc.items():
+            if aplikacja not in APLIKACJE:
+                raise ValueError(f"NEXUS_HOME_ADRESY_APLIKACJI: nieznana aplikacja {aplikacja!r}")
+            if not re.fullmatch(r"https://[a-z0-9.-]+(:\d+)?|http://(127\.0\.0\.1|localhost)(:\d+)?", adres):
+                raise ValueError(f"NEXUS_HOME_ADRESY_APLIKACJI: {aplikacja!r} — adres https bez ścieżki")
+            wynik[aplikacja] = adres
+        return wynik
+
+    # Serwer Sync Nexus One, któremu Home zgłasza usunięcia kont (``nexus_home.sync_usuwanie``);
+    # pusty adres albo brak pliku sekretu wyłącza wysyłkę, a usunięcia czekają w kolejce.
+    sync_url: str = ""
+    sync_sekret_plik: Path = Field(default_factory=_w_konfiguracji("sekrety/nexus-one-sync-sekret"))
+    sync_odstep_s: float = Field(default=60.0, gt=0)
 
     @field_validator("klucze_aplikacji")
     @classmethod
@@ -86,6 +125,16 @@ class Settings(BaseSettings):
                 if not _adres_klienta(adres):
                     raise ValueError(f"NEXUS_HOME_OIDC_ADRESY_KLIENTOW: niedozwolony adres {adres!r}")
         return wartosc
+
+    @field_validator("sync_url")
+    @classmethod
+    def _adres_sync(cls, wartosc: str) -> str:
+        adres = wartosc.strip().rstrip("/")
+        if adres:
+            czesci = urlsplit(adres)
+            if czesci.scheme not in ("http", "https") or not czesci.hostname or czesci.query:
+                raise ValueError(f"NEXUS_HOME_SYNC_URL: niedozwolony adres serwera Sync {adres!r}")
+        return adres
 
     @field_validator("cookie_name")
     @classmethod

@@ -1,4 +1,4 @@
-import { zadanie, parametrNext, przejdz, adresZNext } from "./api.js";
+import { zadanie, parametrNext, przejdzZatwierdzony, adresZNext } from "./api.js";
 import { podlaczPokazywanieHasla } from "./formularz.js";
 import { formularzLogowania } from "./konto-formularze.js";
 
@@ -14,7 +14,7 @@ formularzLogowania(formularz, next);
 
 const sesja = await zadanie("GET", adresZNext("/api/konto/sesja", next));
 if (sesja.ok && sesja.dane.konto) {
-  przejdz(sesja.dane.dalej);
+  przejdzZatwierdzony(sesja.dane.dalej);
 } else {
   ladowanie.hidden = true;
   formularz.hidden = false;

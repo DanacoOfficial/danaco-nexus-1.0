@@ -10,7 +10,9 @@ from __future__ import annotations
 
 import re
 import secrets
+from collections.abc import Collection
 from datetime import datetime, timedelta
+from urllib.parse import urlsplit
 
 from argon2.exceptions import InvalidHashError, VerificationError
 from fastapi import HTTPException, Request, Response, status
@@ -18,6 +20,7 @@ from sqlalchemy import delete, or_, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from nexus_home import sync_usuwanie
 from nexus_home.api import auth
 from nexus_home.config import Settings
 from nexus_home.db import utcnow
@@ -163,15 +166,26 @@ async def zaloz_sesje(
     return token, czas
 
 
-def bezpieczny_adres(wartosc: str) -> str:
-    """Adres powrotu po rejestracji i logowaniu: tylko ścieżka w tej witrynie."""
+def bezpieczny_adres(wartosc: str, dozwolone: Collection[str] = ()) -> str:
+    """Adres powrotu po rejestracji i logowaniu: ścieżka w tej witrynie albo pełny adres aplikacji,
+    której początek (schemat, host i port) jest na liście ``dozwolone`` (``NEXUS_HOME_POWROT_DOZWOLONE``)."""
     adres = (wartosc or "").strip()
-    if not adres.startswith("/") or adres.startswith("//") or "\\" in adres or len(adres) > 500:
+    if "\\" in adres or len(adres) > 500:
         return ""
     # Przeglądarka usuwa tabulatory i znaki nowej linii z adresu, więc "/\t/host" stałby się "//host".
     if any(ord(znak) < 0x20 or ord(znak) == 0x7F for znak in adres):
         return ""
-    return adres
+    if adres.startswith("/") and not adres.startswith("//"):
+        return adres
+    try:
+        czesci = urlsplit(adres)
+        port = czesci.port
+    except ValueError:
+        return ""
+    if czesci.scheme not in ("https", "http") or not czesci.hostname or czesci.username or czesci.password:
+        return ""
+    poczatek = f"{czesci.scheme}://{czesci.hostname}{f':{port}' if port is not None else ''}"
+    return adres if poczatek in dozwolone else ""
 
 
 def ustaw_ciasteczko(response: Response, token: str, czas: timedelta, settings: Settings) -> None:
@@ -330,7 +344,12 @@ async def potwierdz_adres(session: AsyncSession, token: str) -> PortalUser:
 
 
 async def usun_konto(session: AsyncSession, user: PortalUser) -> None:
-    """Usuwa konto klienta wraz z sesjami, tokenami i zgodami (operacja nieodwracalna)."""
+    """Usuwa konto klienta wraz z sesjami, tokenami i zgodami (operacja nieodwracalna).
+
+    W tej samej transakcji zgłasza usunięcie danych konta w serwerze Sync Nexus One
+    (``sync_usuwanie``): konto nie zniknie bez wpisu w kolejce.
+    """
+    await sync_usuwanie.zglos(session, user.id)
     await session.execute(delete(PortalSession).where(PortalSession.user_id == user.id))
     await session.execute(delete(PortalPasswordReset).where(PortalPasswordReset.user_id == user.id))
     await session.execute(

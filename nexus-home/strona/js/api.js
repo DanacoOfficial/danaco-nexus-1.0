@@ -39,11 +39,33 @@ export async function zadanie(metoda, sciezka, cialo) {
 
 export const parametrNext = () => new URLSearchParams(window.location.search).get("next") || "";
 
-// Adres powrotu zatwierdza zaplecze; tu tylko ostatnia zapora przed przekierowaniem poza witrynę.
+const bezZnakowSterujacych = (tekst) => [...tekst].every((znak) => znak.charCodeAt(0) > 0x1f && znak !== "\x7f");
+const sciezkaWitryny = (dalej) =>
+  typeof dalej === "string" && /^\/(?![/\\])[^\\]*$/.test(dalej) && bezZnakowSterujacych(dalej);
+
+// Ostatnia zapora przed przekierowaniem poza witrynę: tylko ścieżki tej witryny.
 export function przejdz(dalej, domyslny = "/konto") {
-  const bezZnakowSterujacych = (tekst) => [...tekst].every((znak) => znak.charCodeAt(0) > 0x1f && znak !== "\x7f");
-  const poprawny = typeof dalej === "string" && /^\/(?![/\\])[^\\]*$/.test(dalej) && bezZnakowSterujacych(dalej);
-  window.location.assign(poprawny ? dalej : domyslny);
+  window.location.assign(sciezkaWitryny(dalej) ? dalej : domyslny);
+}
+
+// Adres powrotu zatwierdzony przez zaplecze (`dalej`): ścieżka witryny albo adres aplikacji z listy
+// dozwolonych Home. Tu odpada wszystko, co nie jest adresem http(s), na wypadek błędu zaplecza.
+export function adresAplikacji(dalej) {
+  if (typeof dalej !== "string" || !bezZnakowSterujacych(dalej) || dalej.includes("\\")) return "";
+  try {
+    const adres = new URL(dalej);
+    return (adres.protocol === "https:" || adres.protocol === "http:") && adres.origin !== window.location.origin
+      ? adres.href
+      : "";
+  } catch {
+    return "";
+  }
+}
+
+export function przejdzZatwierdzony(dalej, domyslny = "/konto") {
+  const aplikacja = adresAplikacji(dalej);
+  if (aplikacja) window.location.assign(aplikacja);
+  else przejdz(dalej, domyslny);
 }
 
 export const adresZNext = (sciezka, next) =>
