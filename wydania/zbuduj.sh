@@ -126,7 +126,12 @@ na_bledzie() {
   [ "$BASHPID" = "$$" ] || return 0
   printf 'przerwano na kroku: %s (kod %d)\n' "$KROK" "$kod" >&2
   printf 'dziennik wydania: %s\n' "$DZIENNIK" >&2
-  tail -n 15 "$DZIENNIK" >&2
+  # Końcówkę dziennika czytamy w całości przed wypisaniem: gdy wywołujący kieruje stderr do tego
+  # samego pliku (`zbuduj.sh … >>dziennik 2>&1`), `tail` czytałby własne wyjście bez końca
+  # (07.10.2026: dziennik budowy Nexus Mail urósł tak do 277 GB).
+  local ostatnie
+  ostatnie="$(tail -n 15 "$DZIENNIK")"
+  printf '%s\n' "$ostatnie" >&2
 }
 trap na_bledzie ERR
 
