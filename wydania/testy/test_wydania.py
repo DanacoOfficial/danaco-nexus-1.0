@@ -565,11 +565,11 @@ def test_sprzataj_utwardzone_przez_kosz_i_przycina_dzienniki(proba: Proba) -> No
             "--ile",
             "1",
             "--wykonaj",
-            WYDANIA_KOSZ_RM="/danaco/programy/bin/rm",
+            WYDANIA_KOSZ_RM="/danaco-nexus/danaco-programs/bin/rm",
         )
     finally:
         utwardzona.chmod(0o755)
-    assert f"sudo -n /danaco/programy/bin/rm -rf {utwardzona}" in proba.atrapy()
+    assert f"sudo -n /danaco-nexus/danaco-programs/bin/rm -rf {utwardzona}" in proba.atrapy()
     assert not (proba.wersje / z[1]).exists()
     assert dziennik.read_text(encoding="utf-8") == f"{nowy} [produkcja] nowa\n"
 
@@ -647,7 +647,7 @@ def test_konfiguracje_aplikacji_poprawne() -> None:
 
 
 def test_shellcheck_skryptow() -> None:
-    shellcheck = shutil.which("shellcheck") or "/danaco/programy/kod/narzedzia/shellcheck/shellcheck"
+    shellcheck = shutil.which("shellcheck") or "/danaco-nexus/danaco-programs/kod/narzedzia/shellcheck/shellcheck"
     if not Path(shellcheck).is_file():
         pytest.skip("brak shellcheck")
     pliki = sorted(str(p) for p in SKRYPTY.glob("*.sh"))
@@ -845,6 +845,6 @@ def test_e2e_sh_uruchamia_testy_platformy_jako_root(proba: Proba) -> None:
     wywolanie = proba.atrapy()
     if os.geteuid() != 0:
         assert wywolanie.startswith("sudo -n env E2E_NODE=")
-    assert "PLAYWRIGHT_BROWSERS_PATH=/danaco/programy/web/playwright" in wywolanie
+    assert "PLAYWRIGHT_BROWSERS_PATH=/danaco-nexus/danaco-programs/web/playwright" in wywolanie
     assert "E2E_PLIK_KONTA=/x/konto.env" in wywolanie
     assert f"python-testow {SKRYPTY.parent / 'testy-e2e' / 'e2e_platformy.py'} przedsionek" in wywolanie

@@ -2,7 +2,7 @@
 """Buduje ``indeks.json`` katalogu skilli programów serwera: polecenie rejestru → id skilla.
 
 Skill to pełna instrukcja jednego programu dla agenta Nexusa (``<id>/SKILL.md``, obok
-``references/`` i ``scripts/``) w ``/danaco/programy/katalog/skille``. Treść skilla agent dociąga
+``references/`` i ``scripts/``) w ``/danaco-nexus/danaco-programs/katalog/skille``. Treść skilla agent dociąga
 razem z opisem programu narzędziem ``program_instrukcja`` — dlatego Nexus musi wiedzieć, które
 polecenia rejestru obejmuje który skill. Wie to ``lista.tsv`` autorów skilli (``id``, ``dzial``,
 ``katalog`` w nowym układzie, ``polecenia`` oddzielone spacją); ten skrypt zamienia ją w ``indeks.json``:
@@ -27,9 +27,9 @@ Skrypt uruchamia się z drzewa repozytorium (``python3 platforma/kontrole/indeks
 nazwy polecenia bierze z ``backend/nexus/programy_serwera.py``, tak samo jak Nexus
 czytający indeks — skopiowany osobno na serwer nie zadziała.
 
-Domyślnie ``--skille /danaco/programy/katalog/skille``, ``--lista KATALOG/lista.tsv``
+Domyślnie ``--skille /danaco-nexus/danaco-programs/katalog/skille``, ``--lista KATALOG/lista.tsv``
 i ``--stan 'KATALOG/stan-*.tsv'``;
-``--rejestr`` (katalog ``rejestr/*.json``, domyślnie ``/danaco/programy/katalog/rejestr``) podaje
+``--rejestr`` (katalog ``rejestr/*.json``, domyślnie ``/danaco-nexus/danaco-programs/katalog/rejestr``) podaje
 nazwy wielowyrazowe (``polecenia_wiersza``); podany wprost dodaje też ostrzeżenia o poleceniach
 spoza rejestru.
 """
@@ -51,8 +51,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "nexus" / "backend"
 
 from nexus.programy_serwera import NAZWA_SKILLA, klucz_polecenia  # noqa: E402
 
-SKILLE = Path("/danaco/programy/katalog/skille")
-#: Katalogi dziedzin układu ``/danaco/programy``, po których pole ``dziedzina`` skilla poznaje się
+SKILLE = Path("/danaco-nexus/danaco-programs/katalog/skille")
+#: Katalogi dziedzin układu ``/danaco-nexus/danaco-programs``, po których pole ``dziedzina`` skilla poznaje się
 #: z jego katalogu (``uslugi`` z listy to ``serwery``).
 DZIEDZINY_KATALOGOW = frozenset(
     {
@@ -70,7 +70,7 @@ DZIEDZINY_KATALOGOW = frozenset(
     }
 )
 #: Rejestr programów — źródło nazw wielowyrazowych („mix credo”), gdy nie podano ``--rejestr``.
-REJESTR = Path("/danaco/programy/katalog/rejestr")
+REJESTR = Path("/danaco-nexus/danaco-programs/katalog/rejestr")
 #: Najwięcej słów jednej nazwy polecenia sklejanej według rejestru.
 MAX_SLOW_NAZWY = 4
 WERSJA = 1

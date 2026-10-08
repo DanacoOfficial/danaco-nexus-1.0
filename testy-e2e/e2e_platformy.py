@@ -93,7 +93,7 @@ WYMIANA_TOKENU = "urn:ietf:params:oauth:grant-type:token-exchange"
 URZADZENIE_TESTU = "Testy E2E platformy"
 TRESC_NIE_PROTOBUF = b"\xff\xff"
 LIMIT_S = 60
-PLIK_KONTA = "/danaco-projects/danaco-nexus-1.0/nexus-home/{etap}/konfiguracja/dym-konto.env"
+PLIK_KONTA = "/danaco-nexus/danaco-projects/danaco-nexus-1.0/nexus-home/{etap}/konfiguracja/dym-konto.env"
 PLIK_BRAMY = "/etc/danaco/nexus-one/przedsionek-konto-testowe.env"
 
 

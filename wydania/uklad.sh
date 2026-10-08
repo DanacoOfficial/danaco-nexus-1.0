@@ -63,7 +63,7 @@ wczytaj_aplikacje() {
   # Blokada bramki i dane przyrostowych testów: w drzewie głównym repozytorium aplikacji, bo kopia
   # do budowy znika po budowie, a dwie budowy naraz (z kopii i z drzewa) muszą się wykluczać.
   KATALOG_BLOKAD="$KOD/.logs"
-  DZIENNIKI="${DZIENNIKI_WYDAN:-/danaco-services/logs/danaco-nexus-1.0}/$APLIKACJA"
+  DZIENNIKI="${DZIENNIKI_WYDAN:-/danaco-nexus/danaco-services/logs/danaco-nexus-1.0}/$APLIKACJA"
 }
 
 # Punkty cofnięcia dawnego układu (produkcja/poprzednie, produkcja/bazowa) chronią wersje, których

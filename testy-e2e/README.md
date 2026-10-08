@@ -63,7 +63,7 @@ Logikę testów (bez żywego etapu) sprawdza bramka repozytorium: `testy/` na at
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
 | `e2e_platformy.py` | uruchomienie testów etapu, test Nexus One, raport i kod wyjścia | człowiek | tak |
-| `nexus_przegladarka.mjs` | test Nexusa w przeglądarce (Playwright z `/danaco/programy`) | człowiek | tak |
+| `nexus_przegladarka.mjs` | test Nexusa w przeglądarce (Playwright z `/danaco-nexus/danaco-programs`) | człowiek | tak |
 | `scenariusze_platformy.py` | scenariusze platformy, rejestr z powodami oczekiwania na wydanie, tabela domen | człowiek | tak |
 | `platforma_przegladarka.mjs` | części przeglądarkowe scenariuszy: wyrenderowana strona, „Załóż konto” → logowanie → aplikacja, linki w aplikacji | człowiek | tak |
 | `testy/` | testy jednostkowe logiki na atrapie Home, Nexus One Account i Sync oraz na atrapie klienta HTTP dla scenariuszy platformy | człowiek | tak |

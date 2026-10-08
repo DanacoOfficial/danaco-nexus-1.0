@@ -16,7 +16,7 @@ import yaml
 from openapi_spec_validator import validate
 
 SPECYFIKACJA = Path(__file__).resolve().parent.parent / "openapi.yaml"
-PROJEKT = Path(os.environ.get("NEXUS_PROJEKT", "/danaco-projects/danaco-nexus-1.0"))
+PROJEKT = Path(os.environ.get("NEXUS_PROJEKT", "/danaco-nexus/danaco-projects/danaco-nexus-1.0"))
 KLIENT = PROJEKT / "nexus-home/kod/backend/nexus_home/sync_usuwanie.py"
 SERWER = PROJEKT / "nexus-one/kod/sync/apps/api/src/sync/internal.controller.ts"
 

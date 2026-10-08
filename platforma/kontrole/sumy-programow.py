@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Sumy SHA-256 programów agenta w rejestrze katalogu programów (Z80).
 
-Rejestr (``/danaco/programy/katalog/rejestr/*.json``) mówi, jakie programy agent może wywołać, ale nie
+Rejestr (``/danaco-nexus/danaco-programs/katalog/rejestr/*.json``) mówi, jakie programy agent może wywołać, ale nie
 pozwala sprawdzić, że plik pod ścieżką to ten sam program, który zainstalowano: katalog należy do konta
 administratora, na którym pracują też sesje zautomatyzowane. Skrypt zapisuje przy wpisie sumę (plik —
 sumę treści po rozwinięciu dowiązań; katalog — sumę spisu jego plików) i ją sprawdza. Kontrola doctor
@@ -39,10 +39,10 @@ from collections.abc import Iterator
 from pathlib import Path
 from typing import TextIO
 
-REJESTR = Path(os.environ.get("NEXUS_REJESTR_PROGRAMOW", "/danaco/programy/katalog/rejestr"))
+REJESTR = Path(os.environ.get("NEXUS_REJESTR_PROGRAMOW", "/danaco-nexus/danaco-programs/katalog/rejestr"))
 BLOK = 1 << 20
 #: Jedyne miejsca, w których ``--root`` zmienia właściciela i tryb.
-KORZENIE_UTWARDZANE = (Path("/danaco/programy"), Path("/danaco/uslugi"))
+KORZENIE_UTWARDZANE = (Path("/danaco-nexus/danaco-programs"), Path("/danaco/uslugi"))
 #: Pamięć podręczna Pythona powstaje w katalogach programów sama — nie jest zmianą programu.
 POMIJANE_KATALOGI = frozenset({"__pycache__"})
 POMIJANE_ROZSZERZENIA = (".pyc",)

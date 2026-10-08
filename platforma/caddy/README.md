@@ -1,6 +1,6 @@
 # Brama Caddy – pliki i wdrożenie
 
-Usługa: `danaco-caddy` (jednostka systemd, binarka `/danaco/uslugi/caddy/caddy`, użytkownik `caddy`).
+Usługa: `danaco-caddy` (jednostka systemd, binarka `/danaco-nexus/danaco-services/caddy/caddy`, użytkownik `caddy`).
 Główny plik `/etc/caddy/Caddyfile` importuje `/etc/caddy/witryny/*.caddy` alfabetycznie; ten katalog
 repozytorium to źródło plików witryn. Układ domen z kroku 5.1 planu Nexus 1.0: jeden plik na logiczną grupę.
 
@@ -52,7 +52,7 @@ Wymagania wstępne (poza Caddy):
   poprawnie po https, pozostałe działają.
 
 ```bash
-N=/danaco-projects/danaco-nexus-1.0
+N=/danaco-nexus/danaco-projects/danaco-nexus-1.0
 R=$N/repozytorium/platforma/caddy        # ten katalog po scaleniu gałęzi domeny/przelaczenie do main
 ```
 
@@ -76,9 +76,9 @@ T=$(mktemp -d)                 # $TMPDIR/…
 sudo cp -a /etc/caddy/. $T/ && sudo chown -R "$USER": $T
 rm $T/witryny/danaco-nexus.caddy $T/witryny/danaco-nexus.rozdzial-app.caddy
 cp $R/*.caddy $T/witryny/
-sed -i "s#^import /etc/caddy/witryny/#import $T/witryny/#; s#^\tadmin unix//run/caddy/admin.sock#\tadmin off#; s#/danaco-services/logs/#$T/logi/#" $T/Caddyfile
-sed -i "s#/danaco-services/logs/#$T/logi/#" $T/witryny/*.caddy
-sudo /danaco/uslugi/caddy/caddy validate --config $T/Caddyfile --adapter caddyfile    # oczekiwane: Valid configuration, kod 0
+sed -i "s#^import /etc/caddy/witryny/#import $T/witryny/#; s#^\tadmin unix//run/caddy/admin.sock#\tadmin off#; s#/danaco-nexus/danaco-services/logs/#$T/logi/#" $T/Caddyfile
+sed -i "s#/danaco-nexus/danaco-services/logs/#$T/logi/#" $T/witryny/*.caddy
+sudo /danaco-nexus/danaco-services/caddy/caddy validate --config $T/Caddyfile --adapter caddyfile    # oczekiwane: Valid configuration, kod 0
 for f in $R/*.caddy; do caddy fmt $f | diff -q - $f; done        # brak wyjścia = zgodne z caddy fmt
 ```
 
@@ -92,7 +92,7 @@ for f in 00-nexus-wspolne danaco-nexus-aplikacja danaco-nexus-chmura danaco-nexu
   sudo install -m 0644 -o root -g root $R/$f.caddy /etc/caddy/witryny/$f.caddy
 done
 sudo mv /etc/caddy/witryny/danaco-nexus.caddy /etc/caddy/witryny/danaco-nexus.rozdzial-app.caddy "$K"/
-sudo -u caddy /danaco/uslugi/caddy/caddy validate --config /etc/caddy/Caddyfile      # Valid configuration
+sudo -u caddy /danaco-nexus/danaco-services/caddy/caddy validate --config /etc/caddy/Caddyfile      # Valid configuration
 sudo systemctl reload danaco-caddy
 systemctl is-active danaco-caddy                                                     # active
 ```
@@ -147,7 +147,7 @@ c https://test-app.danaco-nexus.pl/api/nexus-one/x                # odpowiedź a
 ```
 
 Nexus Home po przełączeniu: test dymny `NEXUS_HOME_DYM_STRONA=https://danaco-nexus.pl` (`nexus-home/kod/deploy/README.md`).
-Dziennik bramy: `/danaco-services/logs/caddy/caddy.log`; błędy certyfikatów nowych nazw pojawiają się tam,
+Dziennik bramy: `/danaco-nexus/danaco-services/logs/caddy/caddy.log`; błędy certyfikatów nowych nazw pojawiają się tam,
 a nie w odpowiedziach.
 
 ### 5. Powrót do poprzedniej konfiguracji
@@ -157,7 +157,7 @@ for f in 00-nexus-wspolne danaco-nexus-aplikacja danaco-nexus-chmura danaco-nexu
   sudo mv /etc/caddy/witryny/$f.caddy "$K"/
 done
 sudo cp -a "$K"/danaco-nexus.caddy "$K"/danaco-nexus.rozdzial-app.caddy /etc/caddy/witryny/
-sudo -u caddy /danaco/uslugi/caddy/caddy validate --config /etc/caddy/Caddyfile
+sudo -u caddy /danaco-nexus/danaco-services/caddy/caddy validate --config /etc/caddy/Caddyfile
 sudo systemctl reload danaco-caddy
 ```
 

@@ -11,7 +11,7 @@ konto `danaco-nexus`).
   konfiguracji: leżąca obok stara wartość sekretu jest dodatkowym miejscem wycieku (część takich plików
   należy do roota). Serwer nie ma kopii zapasowej — mechanizm kopii usunął właściciel. Kontrola doctor
   „pliki konfiguracji” ostrzega o każdym pliku spoza wykazu niżej.
-- Każda wymiana: blokada promocji (`flock /danaco-projects/danaco-nexus-1.0/nexus/produkcja/poprzednie/.blokada`), zapis
+- Każda wymiana: blokada promocji (`flock /danaco-nexus/danaco-projects/danaco-nexus-1.0/nexus/produkcja/poprzednie/.blokada`), zapis
   nowej wartości, restart wskazanych usług w jednym oknie, `deploy/nexus-cli.sh doctor` (i `--przedsionek`).
 - Po wymianie: **unieważnić starą wartość u wystawcy** i zapisać w dzienniku operacji datę i nazwę pliku
   (bez wartości). Sekret, który mógł wyciec, wymienia się najpierw, a dochodzenie prowadzi potem
@@ -20,7 +20,7 @@ konto `danaco-nexus`).
 Klucze Stripe, klucze podpisu OIDC i sekret serwera Sync Nexus One należą do Nexus Home
 (konta, płatności i usuwanie danych Sync) — ich wymianę opisuje `nexus-home/kod/deploy/README.md`.
 
-## Produkcja — `/danaco-projects/danaco-nexus-1.0/nexus/produkcja/konfiguracja`
+## Produkcja — `/danaco-nexus/danaco-projects/danaco-nexus-1.0/nexus/produkcja/konfiguracja`
 
 | Plik | Co to jest | Wystawca / źródło | Wymiana | Restart |
 |---|---|---|---|---|
@@ -40,7 +40,7 @@ Klucze Stripe, klucze podpisu OIDC i sekret serwera Sync Nexus One należą do N
 | `android-keystore/` (po decyzji D24, dziś brak) | klucz podpisu APK | — | **nie rotować**: nowy klucz = brak aktualizacji aplikacji na telefonach; chronić kopią poza serwerem (D24) i hasłem w menedżerze haseł właściciela | — |
 | `nexus.env.przed-cennikiem-2026-09-28`, `nexus.env.przed-opus-5-5` (root), `produkcja.env.przed-d3` | ręczne kopie sprzed zmian z 28.09.2026 — starsze wersje, bez zmiennych nieobecnych w plikach czynnych | — | **usunąć** (decyzja D45) | — |
 
-## Przedsionek — `/danaco-projects/danaco-nexus-1.0/nexus/przedsionek/konfiguracja`
+## Przedsionek — `/danaco-nexus/danaco-projects/danaco-nexus-1.0/nexus/przedsionek/konfiguracja`
 
 | Plik | Co to jest | Wymiana | Restart |
 |---|---|---|---|

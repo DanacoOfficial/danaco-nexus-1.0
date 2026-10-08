@@ -10,7 +10,7 @@
 #   kontrola/<znacznik>     → wersje/<znacznik>/kontrola  (raporty kontroli wersji leżą w wersji, jak
 #                             w nowych wersjach; raport bez wersji albo wersja z raportem zostaje na miejscu)
 # produkcja/biezaca i przedsionek/wersja zostają bez zmian (czyta je brama albo jednostki systemd).
-# Dawne dowiązania idą do kosza (WYDANIA_KOSZ_RM, domyślnie /danaco/programy/bin/rm), katalog
+# Dawne dowiązania idą do kosza (WYDANIA_KOSZ_RM, domyślnie /danaco-nexus/danaco-programs/bin/rm), katalog
 # kontrola/ tylko wtedy, gdy jest pusty. Przebieg trzyma blokadę etapów dawnego układu
 # (produkcja/poprzednie/.blokada) i wspólnych skryptów, więc nie przeplata się z promocją ani
 # cofnięciem. Bez prawa zapisu w katalogu aplikacji uruchom przez sudo.
@@ -41,7 +41,7 @@ done
 DAWNE="$KATALOG_APLIKACJI/produkcja/poprzednie"
 DAWNA_BAZOWA="$KATALOG_APLIKACJI/produkcja/bazowa"
 KONTROLA="$KATALOG_APLIKACJI/kontrola"
-KOSZ_RM="${WYDANIA_KOSZ_RM:-/danaco/programy/bin/rm}"
+KOSZ_RM="${WYDANIA_KOSZ_RM:-/danaco-nexus/danaco-programs/bin/rm}"
 
 if [ "$WYKONAJ" -eq 1 ] && { [ ! -w "$KATALOG_APLIKACJI" ] || [ ! -w "$KATALOG_APLIKACJI/produkcja" ]; }; then
   echo "Brak prawa zapisu w $KATALOG_APLIKACJI albo $KATALOG_APLIKACJI/produkcja — uruchom przez sudo." >&2

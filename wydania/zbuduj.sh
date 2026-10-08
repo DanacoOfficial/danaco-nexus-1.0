@@ -282,7 +282,7 @@ powiedz "manifest: $(wc -l <"$DOCELOWY.tmp/MANIFEST.sha256") plików, sha256 man
 if [ "$UTWARDZ" = 1 ] && [ "${WYDANIA_UTWARDZ:-1}" = 1 ]; then
   powiedz "--- utwardzenie wersji: właściciel root, bez prawa zapisu ---"
   if ! sudo -n chown -R root:root "$DOCELOWY.tmp" || ! sudo -n chmod -R a-w "$DOCELOWY.tmp"; then
-    powiedz "PRZERWANE: utwardzenie wersji nie wyszło (sudo) — $DOCELOWY.tmp zostaje; usuwa go: sudo /danaco/programy/bin/rm -r $DOCELOWY.tmp"
+    powiedz "PRZERWANE: utwardzenie wersji nie wyszło (sudo) — $DOCELOWY.tmp zostaje; usuwa go: sudo /danaco-nexus/danaco-programs/bin/rm -r $DOCELOWY.tmp"
     exit 1
   fi
   ROOT=(sudo -n)

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Przegląd sekretów w katalogu programów (/danaco/programy) bez wypisywania wartości (Z16).
+# Przegląd sekretów w katalogu programów (/danaco-nexus/danaco-programs) bez wypisywania wartości (Z16).
 #
 #   sudo platforma/kontrole/sekrety-programow.sh [katalog]
 #
@@ -13,9 +13,9 @@
 set -euo pipefail
 export PATH=/usr/sbin:/usr/bin:/sbin:/bin
 
-PROGRAMY="${1:-/danaco/programy}"
+PROGRAMY="${1:-/danaco-nexus/danaco-programs}"
 KONTO="${NEXUS_USLUGA_UZYTKOWNIK:-danaco-nexus}"
-GITLEAKS="${NEXUS_GITLEAKS:-/danaco/programy/bezpieczenstwo/gitleaks}"
+GITLEAKS="${NEXUS_GITLEAKS:-/danaco-nexus/danaco-programs/bezpieczenstwo/gitleaks}"
 KONFIGURACJA="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/sekrety-programow.gitleaks.toml"
 ROBOCZY="$(mktemp -d)"
 trap 'rm -rf -- "$ROBOCZY"' EXIT

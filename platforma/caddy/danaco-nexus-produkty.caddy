@@ -15,7 +15,7 @@ poczta.danaco-nexus.pl {
 	import danaco-nexus-bez-indeksu
 	encode zstd gzip
 	log {
-		output file /danaco-services/logs/danaco-nexus-1.0/nexus-mail/produkcja/caddy/poczta.access.log {
+		output file /danaco-nexus/danaco-services/logs/danaco-nexus-1.0/nexus-mail/produkcja/caddy/poczta.access.log {
 			roll_size 50MiB
 			roll_keep 60
 			roll_keep_for 720h
@@ -44,7 +44,7 @@ test-poczta.danaco-nexus.pl {
 		import /etc/danaco/caddy/przedsionek-haslo
 	}
 	log {
-		output file /danaco-services/logs/danaco-nexus-1.0/nexus-mail/przedsionek/caddy/test-poczta.access.log {
+		output file /danaco-nexus/danaco-services/logs/danaco-nexus-1.0/nexus-mail/przedsionek/caddy/test-poczta.access.log {
 			roll_size 50MiB
 			roll_keep 20
 			roll_keep_for 720h

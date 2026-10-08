@@ -25,12 +25,12 @@ esac
 
 REPOZYTORIUM="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 # Pod sudo PATH nie ma programów serwera: Node i Python wskazane wprost, jeśli są.
-PROGRAMY="${DANACO_PROGRAMY_BIN:-/danaco/programy/bin}"
+PROGRAMY="${DANACO_PROGRAMY_BIN:-/danaco-nexus/danaco-programs/bin}"
 E2E_NODE="${E2E_NODE:-$([ -x "$PROGRAMY/node" ] && echo "$PROGRAMY/node" || echo node)}"
 PYTHON="${E2E_PYTHON:-$([ -x "$PROGRAMY/python3" ] && echo "$PROGRAMY/python3" || echo python3)}"
 ZMIENNE=(
   "E2E_NODE=$E2E_NODE"
-  "PLAYWRIGHT_BROWSERS_PATH=${PLAYWRIGHT_BROWSERS_PATH_E2E:-/danaco/programy/web/playwright}"
+  "PLAYWRIGHT_BROWSERS_PATH=${PLAYWRIGHT_BROWSERS_PATH_E2E:-/danaco-nexus/danaco-programs/web/playwright}"
 )
 for nazwa in E2E_PLIK_KONTA E2E_PLIK_BRAMY E2E_PLAYWRIGHT_MODULY E2E_PLIK_KONTA_BEZ_ASYSTENTA E2E_PLIK_SEKRETU_WEBHOOKA E2E_OCZEKUJACE; do
   if [ -n "${!nazwa:-}" ]; then ZMIENNE+=("$nazwa=${!nazwa}"); fi

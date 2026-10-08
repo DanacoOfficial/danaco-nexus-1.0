@@ -9,7 +9,7 @@ from pathlib import Path
 import pytest
 
 SKRYPT = Path(__file__).resolve().parents[1] / "kontrole" / "sekrety-programow.sh"
-GITLEAKS = Path("/danaco/programy/bezpieczenstwo/gitleaks")
+GITLEAKS = Path("/danaco-nexus/danaco-programs/bezpieczenstwo/gitleaks")
 
 pytestmark = pytest.mark.skipif(not GITLEAKS.is_file(), reason="brak gitleaks")
 

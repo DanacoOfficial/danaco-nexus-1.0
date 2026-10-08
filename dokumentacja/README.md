@@ -37,7 +37,7 @@ Umowy między aplikacjami (OpenAPI i testy zgodności) są w `umowy/`. Bramka wy
 
 ## Repozytoria
 
-- Każda aplikacja ma repozytorium wewnętrzne na serwerze: `/danaco-projects/danaco-nexus-1.0/<aplikacja>/kod`.
+- Każda aplikacja ma repozytorium wewnętrzne na serwerze: `/danaco-nexus/danaco-projects/danaco-nexus-1.0/<aplikacja>/kod`.
   Tam toczy się praca: gałęzie, bramka, wydania.
 - Repozytorium główne (`repozytorium/`, GitHub `DanacoGroup/danaco-nexus-1.0`) zbiera aplikacje po wydaniu
   (`git subtree pull --prefix=<aplikacja>`) i trzyma części wspólne: `platforma/`, `umowy/`, `testy-e2e/`,
@@ -47,7 +47,7 @@ Umowy między aplikacjami (OpenAPI i testy zgodności) są w `umowy/`. Bramka wy
 ## Układ katalogów
 
 ```text
-/danaco-projects/danaco-nexus-1.0/
+/danaco-nexus/danaco-projects/danaco-nexus-1.0/
 ├── <aplikacja>/          nexus, nexus-home, nexus-one, nexus-mail
 │   ├── kod/              repozytorium wewnętrzne
 │   ├── wersje/           wydania (tylko do odczytu; pliki wspólne jako twarde dowiązania)
@@ -58,8 +58,8 @@ Umowy między aplikacjami (OpenAPI i testy zgodności) są w `umowy/`. Bramka wy
 └── materialy/            materiały projektowe (nie kod)
 ```
 
-Dzienniki: `/danaco-services/logs/danaco-nexus-1.0/<aplikacja>/{budowa,przedsionek,produkcja}` (dzienniki bramy w
-podkatalogach `caddy/`). Źródła Chromium są programem serwera (`/danaco/programy/kod/chromium`), drzewo budowy
+Dzienniki: `/danaco-nexus/danaco-services/logs/danaco-nexus-1.0/<aplikacja>/{budowa,przedsionek,produkcja}` (dzienniki bramy w
+podkatalogach `caddy/`). Źródła Chromium są programem serwera (`/danaco-nexus/danaco-programs/kod/chromium`), drzewo budowy
 przeglądarki — w `nexus-one/budowa/`.
 
 ## Wydania

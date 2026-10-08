@@ -1,5 +1,5 @@
 #!/usr/bin/python3
-"""Programy serwera Danaco z opisami — wprost z rejestru /danaco/programy/katalog/rejestr/*.json.
+"""Programy serwera Danaco z opisami — wprost z rejestru /danaco-nexus/danaco-programs/katalog/rejestr/*.json.
 
   programy                  działy i liczba programów w każdym
   programy <fraza>          programy, których nazwa, opis albo „kiedy używać” zawiera frazę
@@ -20,9 +20,9 @@ import os
 import sys
 import unicodedata
 
-PROGRAMY = os.environ.get("DANACO_PROGRAMY", "/danaco/programy")
-REJESTR = os.environ.get("DANACO_REJESTR_PROGRAMOW", "/danaco/programy/katalog/rejestr")
-SKILLE = os.environ.get("DANACO_SKILLE_PROGRAMOW", "/danaco/programy/katalog/skille")
+PROGRAMY = os.environ.get("DANACO_PROGRAMY", "/danaco-nexus/danaco-programs")
+REJESTR = os.environ.get("DANACO_REJESTR_PROGRAMOW", "/danaco-nexus/danaco-programs/katalog/rejestr")
+SKILLE = os.environ.get("DANACO_SKILLE_PROGRAMOW", "/danaco-nexus/danaco-programs/katalog/skille")
 DZIALY = {
     "kod": "Kod i języki", "web": "Web", "tresci": "Treści i język", "seo": "SEO",
     "grafika": "Grafika, audio, wideo", "testy": "Testy i przeglądarki",
@@ -31,7 +31,7 @@ DZIALY = {
 }
 
 
-#: Zasoby (nie programy) względem /danaco/programy — układ po przeniesieniu zasobów do zasoby/ (28.09.2026).
+#: Zasoby (nie programy) względem /danaco-nexus/danaco-programs — układ po przeniesieniu zasobów do zasoby/ (28.09.2026).
 ZASOBY = [
     ("modele", "modele AI według dziedzin (mowa, lektor, obraz, wideo, muzyka, tekst, 3D): whisper, piper, "
                "rembg, esrgan, sdxl-turbo, insightface, lama, docling"),

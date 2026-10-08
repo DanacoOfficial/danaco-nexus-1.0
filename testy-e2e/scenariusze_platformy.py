@@ -32,10 +32,10 @@ TEST_PRZEGLADARKI = KATALOG / "platforma_przegladarka.mjs"
 LIMIT_S = 60
 DOMENA = "danaco-nexus.pl"
 PLIK_KONTA_BEZ_ASYSTENTA = (
-    "/danaco-projects/danaco-nexus-1.0/nexus-home/{etap}/konfiguracja/dym-konto-bez-asystenta.env"
+    "/danaco-nexus/danaco-projects/danaco-nexus-1.0/nexus-home/{etap}/konfiguracja/dym-konto-bez-asystenta.env"
 )
 PLIK_SEKRETU_WEBHOOKA = (
-    "/danaco-projects/danaco-nexus-1.0/nexus-home/{etap}/konfiguracja/sekrety/stripe-webhook-sekret"
+    "/danaco-nexus/danaco-projects/danaco-nexus-1.0/nexus-home/{etap}/konfiguracja/sekrety/stripe-webhook-sekret"
 )
 KLIENT_HOME = "nexus-one-desktop"
 ZAKRESY_HOME = "openid email profile offline_access nexus.sync"

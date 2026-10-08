@@ -122,12 +122,12 @@ if [ "$WYKONAJ" -eq 0 ]; then
 fi
 
 # Wersja utwardzona należy do root i nie ma prawa zapisu — takiej konto budujące samo nie usunie.
-# Idzie więc przez sudo do kosza serwera (WYDANIA_KOSZ_RM, domyślnie /danaco/programy/bin/rm).
+# Idzie więc przez sudo do kosza serwera (WYDANIA_KOSZ_RM, domyślnie /danaco-nexus/danaco-programs/bin/rm).
 usun_wersje() {
   if [ -O "$1" ] && [ -w "$1" ]; then
     rm -rf "$1"
   else
-    sudo -n "${WYDANIA_KOSZ_RM:-/danaco/programy/bin/rm}" -rf "$1"
+    sudo -n "${WYDANIA_KOSZ_RM:-/danaco-nexus/danaco-programs/bin/rm}" -rf "$1"
   fi
 }
 

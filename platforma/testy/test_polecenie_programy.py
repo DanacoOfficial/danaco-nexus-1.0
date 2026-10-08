@@ -1,6 +1,6 @@
 """Polecenie ``programy`` (``platforma/kontrole/programy``): programy serwera i ich opisy wprost z rejestru.
 
-Zastępuje osobny plik spisu (dawny ``/danaco/programy/INDEKS.md``): opis, ścieżka, wywołanie
+Zastępuje osobny plik spisu (dawny ``/danaco-nexus/danaco-programs/INDEKS.md``): opis, ścieżka, wywołanie
 i instrukcja programu przychodzą z rejestru w chwili pytania, więc nie rozjeżdżają się z katalogiem.
 Test puszcza polecenie na rejestrze i indeksie skilli zbudowanych w katalogu tymczasowym.
 """

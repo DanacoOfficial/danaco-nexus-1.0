@@ -38,7 +38,7 @@ Katalog nie zbiera plików roboczych. Wersje aplikacji sprząta `sprzataj.sh <ap
 ## Użycie
 
 ```bash
-W=/danaco-projects/danaco-nexus-1.0/repozytorium/wydania
+W=/danaco-nexus/danaco-projects/danaco-nexus-1.0/repozytorium/wydania
 NEXUS_BRAMKA_PELNA=1 NEXUS_PATH_USLUGI='…' $W/zbuduj.sh nexus   # wersja z origin/main, ostatni wiersz: znacznik
 sudo $W/wypchnij.sh nexus przedsionek                          # najnowsza wersja do przedsionka + test dymny + E2E
 sudo $W/wypchnij.sh nexus produkcja                            # to, co w przedsionku (E2E zielone), na produkcję
@@ -66,9 +66,9 @@ i z zielonymi testami E2E w przedsionku; `--pilne` omija te warunki z wpisem w d
 | `<KATALOG_APLIKACJI>/przywracanie/bazowa` | wersja wybrana przez właściciela, poza listą; wystawia ją `wypchnij.sh <aplikacja> produkcja <znacznik>` |
 | `<KATALOG_APLIKACJI>/przywracanie/.blokada` | blokada zmian etapów (flock) |
 | `<kod>/.logs/.bramka.lock` | blokada budowy (flock) i dane przyrostowych testów aplikacji |
-| `/danaco-services/logs/danaco-nexus-1.0/<aplikacja>/budowa/wydanie-<znacznik>.log` | dziennik budowy |
-| `/danaco-services/logs/danaco-nexus-1.0/<aplikacja>/{przedsionek,produkcja}/promocje.log` | dzienniki promocji i cofnięć |
-| `/danaco-services/logs/danaco-nexus-1.0/<aplikacja>/przedsionek/e2e-zielone` | znacznik wersji z ostatnimi zielonymi testami E2E w przedsionku |
+| `/danaco-nexus/danaco-services/logs/danaco-nexus-1.0/<aplikacja>/budowa/wydanie-<znacznik>.log` | dziennik budowy |
+| `/danaco-nexus/danaco-services/logs/danaco-nexus-1.0/<aplikacja>/{przedsionek,produkcja}/promocje.log` | dzienniki promocji i cofnięć |
+| `/danaco-nexus/danaco-services/logs/danaco-nexus-1.0/<aplikacja>/przedsionek/e2e-zielone` | znacznik wersji z ostatnimi zielonymi testami E2E w przedsionku |
 
 Dawne punkty cofnięcia (`produkcja/poprzednie/N`, `produkcja/bazowa`) przenosi do `przywracanie/`
 jednorazowo `migracja-ukladu.sh <aplikacja> --wykonaj` (bez `--wykonaj` pokazuje plan); dopóki
