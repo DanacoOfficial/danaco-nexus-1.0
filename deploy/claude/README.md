@@ -34,7 +34,7 @@ Runner w katalogu zadania (`<praca>/work/cli-<przebieg>/`, widocznym w piaskowni
 Źródła treści: zasady serwera z instrukcją właściciela — `/etc/danaco/zasady/nexus.md`
 (`NEXUS_CLAUDE_ZASADY_SERWERA`; składa go `danaco-zasady.service` z sekcji `nexus` pliku
 `/etc/danaco/zasady/serwer.md` i z `/etc/danaco/zasady/CLAUDE-nexus.md`, który edytuje właściciel —
-opis: `/etc/danaco/zasady/OPIS.md`), dziedziny programów z katalogu `/danaco/programy` (przy każdym
+opis: `/etc/danaco/zasady/OPIS.md`), dziedziny programów z katalogu `/danaco-nexus/danaco-programs` (przy każdym
 przebiegu; wykaz programów dziedziny daje narzędzie `server_programs`, opis programu `program_instrukcja`). Instrukcja powstaje przy każdym żądaniu, więc zmiana któregoś pliku dociera do trwających
 rozmów od następnej tury, bez wydania. Dziennik procesu roboczego zapisuje przy każdym przebiegu
 skróty SHA-256 i rozmiary części (`Instrukcja przebiegu (…): rdzen=…, zasady=…, katalog=…, stala=…`).

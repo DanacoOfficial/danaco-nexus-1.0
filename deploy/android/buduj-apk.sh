@@ -6,7 +6,7 @@
 #          deploy/android/buduj-apk.sh --sprawdz-apk <plik.apk> — czy APK podpisano opublikowanym kluczem
 #
 # Skrypt jest idempotentny. Przy pierwszym uruchomieniu instaluje we wspólnym katalogu programów
-# serwera /danaco/programy:
+# serwera /danaco-nexus/danaco-programs:
 #   programy/kod/java/jdk-21   – Temurin 21 (wymagany przez Capacitor 8 i AGP 8.13),
 #   programy/kod/android/sdk   – Android SDK: cmdline-tools, platform-tools, platforma i build-tools,
 # a w repozytorium .cache/gradle, .cache/npm – pamięć podręczną Gradle i npm.
@@ -25,7 +25,7 @@ set -euo pipefail
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 # Katalog roboczy (.tmp, .cache): domyślnie repozytorium.
 PROJEKT="${NEXUS_PROJEKT:-$REPO}"
-PROGRAMY=/danaco/programy
+PROGRAMY=/danaco-nexus/danaco-programs
 # Katalogi programów jak w backend/nexus/sciezki_programow.py.
 JDK="${JDK21_HOME:-$PROGRAMY/kod/java/jdk-21}"
 SDK="${ANDROID_HOME:-$PROGRAMY/kod/android/sdk}"
@@ -33,7 +33,7 @@ WYJSCIE="${WYJSCIE:-$PROJEKT/.tmp/android/out}"
 # Klucz podpisu musi przetrwać sprzątanie katalogu roboczego — jego utrata oznacza,
 # że kolejnej wersji nie da się zainstalować jako aktualizacji. Stąd konfiguracja produkcji,
 # a nie .tmp.
-KLUCZE="${KLUCZE:-/danaco-projects/danaco-nexus-1.0/nexus/produkcja/konfiguracja/android-keystore}"
+KLUCZE="${KLUCZE:-/danaco-nexus/danaco-projects/danaco-nexus-1.0/nexus/produkcja/konfiguracja/android-keystore}"
 NODE_BIN="${NODE_BIN:-$PROGRAMY/kod/node/bin}"
 
 CMDLINE_TOOLS_ZIP="commandlinetools-linux-16111833_latest.zip"

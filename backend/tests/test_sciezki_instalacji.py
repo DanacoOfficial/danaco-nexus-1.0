@@ -19,7 +19,7 @@ from nexus.api import app as modul_api
 from nexus.config import Settings
 
 #: Skrypt occ chmury zawsze z wersji produkcji (chmura jest jedna).
-OCC_PRODUKCJI = Path("/danaco-projects/danaco-nexus-1.0/nexus/produkcja/biezaca/deploy/chmura/occ.sh")
+OCC_PRODUKCJI = Path("/danaco-nexus/danaco-projects/danaco-nexus-1.0/nexus/produkcja/biezaca/deploy/chmura/occ.sh")
 
 #: Zmienne, które przestawiają sprawdzane tu ścieżki (conftest ustawia occ na atrapę).
 ZMIENNE = (
@@ -51,7 +51,7 @@ def test_bez_zmiennych_sciezki_ukladu_serwera(srodowisko: pytest.MonkeyPatch) ->
 @pytest.mark.parametrize("etap", ["produkcja", "przedsionek"])
 def test_klucze_etapu_w_jego_konfiguracji(srodowisko: pytest.MonkeyPatch, etap: str) -> None:
     """Jak na serwerze: NEXUS_DATA_DIR=<etap>/dane, klucze w <etap>/konfiguracja."""
-    katalog = Path("/danaco-projects/danaco-nexus-1.0/nexus") / etap
+    katalog = Path("/danaco-nexus/danaco-projects/danaco-nexus-1.0/nexus") / etap
     srodowisko.setenv("NEXUS_DATA_DIR", str(katalog / "dane"))
 
     ustawienia = Settings()

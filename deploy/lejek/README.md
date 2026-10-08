@@ -14,12 +14,12 @@ je rolą, która nie widzi żadnej tabeli. Opis zdarzeń i widoków: `docs/lejek
    `deploy/nexus-cli.sh lejek widoki` (produkcja) i `deploy/nexus-cli.sh --przedsionek lejek widoki`.
 2. Rola pulpitu — superużytkownik w tej samej bazie (plik powtarza widoki przez `CREATE OR REPLACE`,
    który zachowuje właściciela, i zakłada rolę; bezpieczny do powtórzenia):
-   `psql -h /danaco-projects/danaco-nexus-1.0/nexus/produkcja/dane/run -p 5433 -U postgres -d nexus -v ON_ERROR_STOP=1 -f deploy/lejek/widoki.sql`,
+   `psql -h /danaco-nexus/danaco-projects/danaco-nexus-1.0/nexus/produkcja/dane/run -p 5433 -U postgres -d nexus -v ON_ERROR_STOP=1 -f deploy/lejek/widoki.sql`,
    potem `\password lejek_analityka` (hasło do pliku sekretów z prawami 600 — nigdy do repozytorium).
 3. Dostęp roli w `pg_hba.conf` (tor serwera): wyłącznie `127.0.0.1/32`, `scram-sha-256`, baza etapu.
    Rola ma `default_transaction_read_only=on`, `statement_timeout=60s`, limit 5 połączeń i `SELECT`
    tylko na widokach klientów — `SELECT` na `portal_users` kończy się odmową.
-4. Metabase OSS (`/danaco/programy/bin/metabase`) jako usługa tylko na `127.0.0.1` z bazą metadanych
+4. Metabase OSS (`/danaco-nexus/danaco-programs/bin/metabase`) jako usługa tylko na `127.0.0.1` z bazą metadanych
    w PostgreSQL (nie H2): `MB_DB_TYPE=postgres`, `MB_DB_CONNECTION_URI=…`, `MB_JETTY_HOST=127.0.0.1`,
    `MB_JETTY_PORT=…`, `MB_ANON_TRACKING_ENABLED=false`, `MB_CHECK_FOR_UPDATES=false`. Jednostka systemd
    i ewentualne wystawienie przez bramę — tor serwera. Pierwsze uruchomienie: konto administratora
@@ -63,7 +63,7 @@ Kolejność (operator, po wydaniu z tym kodem):
 1. Widok i uprawnienia — jak wyżej (`deploy/nexus-cli.sh lejek widoki`, potem `psql … -f deploy/lejek/widoki.sql`).
 2. Parametry: `deploy/nexus-cli.sh lejek marza --ustaw kurs_usd_pln=… --ustaw prowizja_stripe_proc=… --ustaw
    prowizja_stripe_gr=… --ustaw koszt_kont_silnika_zl_miesiecznie=…` (wypisuje parametry w użyciu; `--usun NAZWA`
-   wraca do stanu „bez ustawienia”). Kurs — z NBP (`/danaco/programy/bin/nbp-kursy`), przy zmianie ustawić ponownie.
+   wraca do stanu „bez ustawienia”). Kurs — z NBP (`/danaco-nexus/danaco-programs/bin/nbp-kursy`), przy zmianie ustawić ponownie.
 3. Pulpit: ponowne uruchomienie `tools/lejek/metabase_pulpit.py` dopisuje pytanie „Marża planów — 8 tygodni”.
 4. Raport na ekranie: `deploy/nexus-cli.sh lejek marza [--tygodnie N]`.
 5. E-mail do właściciela w poniedziałek rano: `NEXUS_LEJEK_RAPORT_MARZY_DO=<adres>` w konfiguracji etapu

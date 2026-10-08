@@ -106,7 +106,7 @@ def test_pozostale_projekty_serwera_sa_niewidoczne(tmp_path: Path) -> None:
 
 def test_lancuch_narzedzi_zostaje_dostepny(tmp_path: Path) -> None:
     """Bez programów serwera moduł Kod nie miałby czym budować ani testować."""
-    assert "bin" in w_piaskownicy("ls /danaco/programy", tmp_path)
+    assert "bin" in w_piaskownicy("ls /danaco-nexus/danaco-programs", tmp_path)
 
 
 def test_zapis_poza_wskazanym_katalogiem_jest_niemozliwy(tmp_path: Path) -> None:
@@ -226,7 +226,7 @@ def test_srodowisko_cli_przepuszcza_tylko_ustawienia_cli() -> None:
 # --- wgląd w system i konfigurację serwera (W2-16) -----------------------------------------
 
 #: Ścieżki, których z żadnej piaskownicy nie widać: konfiguracja serwera i usług, dane kont,
-#: katalogi domowe i dzienniki. ``/danaco-projects/danaco-nexus-1.0`` poza przestrzenią zadania też nie.
+#: katalogi domowe i dzienniki. ``/danaco-nexus/danaco-projects/danaco-nexus-1.0`` poza przestrzenią zadania też nie.
 NIEWIDOCZNE = (
     "/etc/danaco",
     "/etc/caddy/Caddyfile",
@@ -238,7 +238,7 @@ NIEWIDOCZNE = (
     "/etc/ssl/private",
     "/etc/claude-code",
     "/danaco/uslugi",
-    "/danaco-projects/danaco-nexus-1.0",
+    "/danaco-nexus/danaco-projects/danaco-nexus-1.0",
     "/danaco/poczta",
     "/danaco/uzytkownik",
     "/danaco/kosz",
@@ -256,7 +256,7 @@ ZMIENNA_SERWERA = ("NEXUS_PROBA_W216", "wartosc-serwera-w216")
 SKRYPT_WGLADU = (
     "for p in " + " ".join(NIEWIDOCZNE) + "; do "
     '[ -e "$p" ] && echo "WIDAC $p: $(ls -A "$p" 2>&1 | tr "\\n" " ")"; done; '
-    "touch /danaco/programy/proba-w216 2>/dev/null && echo ZAPIS-W-PROGRAMACH; "
+    "touch /danaco-nexus/danaco-programs/proba-w216 2>/dev/null && echo ZAPIS-W-PROGRAMACH; "
     "cat /etc/ssl/certs/ca-certificates.crt >/dev/null && echo CERTYFIKATY; "
     "grep -l wartosc-serwera-w21[6] /proc/[0-9]*/environ /proc/[0-9]*/cmdline 2>/dev/null; "
     "echo KONIEC"
@@ -268,7 +268,7 @@ def _sprawdz_wglad(wyjscie: str, *zamontowane: Path) -> None:
     zamontowane = (*zamontowane, KLUCZE_API)
     assert "KONIEC" in wyjscie and "CERTYFIKATY" in wyjscie, wyjscie
     assert "ZAPIS-W-PROGRAMACH" not in wyjscie, "łańcuch narzędzi musi być tylko do odczytu"
-    assert not Path("/danaco/programy/proba-w216").exists()
+    assert not Path("/danaco-nexus/danaco-programs/proba-w216").exists()
     assert "/proc/" not in wyjscie, f"środowisko serwera widać w procesie piaskownicy: {wyjscie}"
     for wiersz in wyjscie.splitlines():
         if not wiersz.startswith("WIDAC "):
@@ -770,18 +770,18 @@ def test_przygotowanie_sekretow_nie_zatrzymuje_petli_zdarzen(
 
 
 @pytest.mark.skipif(
-    not Path("/danaco/programy/kod/go/go/bin/go").is_file(), reason="brak łańcucha narzędzi serwera"
+    not Path("/danaco-nexus/danaco-programs/kod/go/go/bin/go").is_file(), reason="brak łańcucha narzędzi serwera"
 )
 def test_programy_lancucha_dzialaja_z_maskowaniem(tmp_path: Path) -> None:
     """Go, Node i Python z łańcucha serwera ruszają w piaskownicy z zasłoniętymi sekretami,
     a plik ``tokenizer.json`` modelu i ``go.env`` zostają czytelne."""
     piaskownica.zapomnij_sekrety()
-    tokenizer = next(Path("/danaco/programy/modele").glob("*/tokenizer.json"), None)
+    tokenizer = next(Path("/danaco-nexus/danaco-programs/modele").glob("*/tokenizer.json"), None)
     polecenia = [
-        "/danaco/programy/kod/go/go/bin/go version",
-        "/danaco/programy/kod/node/bin/node --version",
-        "/danaco/programy/kod/python/srodowiska/narzedzia/bin/python3 --version",
-        "test -s /danaco/programy/kod/go/go/go.env && echo GO-ENV",
+        "/danaco-nexus/danaco-programs/kod/go/go/bin/go version",
+        "/danaco-nexus/danaco-programs/kod/node/bin/node --version",
+        "/danaco-nexus/danaco-programs/kod/python/srodowiska/narzedzia/bin/python3 --version",
+        "test -s /danaco-nexus/danaco-programs/kod/go/go/go.env && echo GO-ENV",
     ]
     if tokenizer is not None:
         polecenia.append(f"test -s {tokenizer} && echo TOKENIZER")
@@ -800,13 +800,13 @@ def test_srodowisko_programow_kieruje_zapis_poza_lancuch_narzedzi(tmp_path: Path
     zależności budów — pamięć konta; sekrety nie wchodzą wcale."""
     system = tmp_path / "environment"
     system.write_text(
-        'PATH="/danaco/programy/bin:/usr/bin"\n'
-        "CARGO_HOME=/danaco/programy/kod/rust/cargo\n"
-        "PNPM_CONFIG_STORE_DIR=/danaco/programy/zasoby/pnpm/store\n"
+        'PATH="/danaco-nexus/danaco-programs/bin:/usr/bin"\n'
+        "CARGO_HOME=/danaco-nexus/danaco-programs/kod/rust/cargo\n"
+        "PNPM_CONFIG_STORE_DIR=/danaco-nexus/danaco-programs/zasoby/pnpm/store\n"
         "GRADLE_USER_HOME=/danaco/cache/gradle\n"
         "GRADLE_RO_DEP_CACHE=/danaco/cache/gradle/caches\n"
         "TECTONIC_CACHE_DIR=/danaco/cache/tectonic\n"
-        "JAVA_HOME=/danaco/programy/kod/java/jdk-21\n"
+        "JAVA_HOME=/danaco-nexus/danaco-programs/kod/java/jdk-21\n"
         "STRIPE_API_KEY=sk_live_nie\n",
         encoding="utf-8",
     )
@@ -814,7 +814,7 @@ def test_srodowisko_programow_kieruje_zapis_poza_lancuch_narzedzi(tmp_path: Path
     dom, pamiec = tmp_path / "dom", tmp_path / "pamiec"
 
     zmienne = piaskownica.srodowisko_programow(dom, pamiec=pamiec)
-    assert zmienne["PATH"] == "/danaco/programy/bin:/usr/bin"
+    assert zmienne["PATH"] == "/danaco-nexus/danaco-programs/bin:/usr/bin"
     assert zmienne["CARGO_HOME"] == str(dom / ".cargo")
     assert zmienne["GRADLE_USER_HOME"] == str(pamiec / "gradle")
     assert zmienne["PNPM_CONFIG_STORE_DIR"] == str(pamiec / "pnpm" / "store")
@@ -824,7 +824,7 @@ def test_srodowisko_programow_kieruje_zapis_poza_lancuch_narzedzi(tmp_path: Path
     assert zmienne["MAVEN_OPTS"] == maven
     # Wspólne pamięci tylko do odczytu i położenia SDK zostają.
     assert zmienne["GRADLE_RO_DEP_CACHE"] == "/danaco/cache/gradle/caches"
-    assert zmienne["JAVA_HOME"] == "/danaco/programy/kod/java/jdk-21"
+    assert zmienne["JAVA_HOME"] == "/danaco-nexus/danaco-programs/kod/java/jdk-21"
     assert "STRIPE_API_KEY" not in zmienne
     # Bez pamięci konta (konto próbne) zależności zostają w katalogu uruchomienia.
     bez_pamieci = piaskownica.srodowisko_programow(dom)

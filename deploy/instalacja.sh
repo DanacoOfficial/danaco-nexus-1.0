@@ -2,16 +2,16 @@
 # Instalacja i aktualizacja Danaco Nexus na serwerze ns341156 (bez Dockera).
 #
 # Układ serwera:
-#   /danaco-projects/danaco-nexus-1.0/nexus/kod           repozytorium (stąd uruchamia się instalację)
-#   /danaco-projects/danaco-nexus-1.0/nexus/wersje/      niezmienne wersje z bramki (kod, interfejs, .venv)
-#   /danaco-projects/danaco-nexus-1.0/nexus/produkcja/   biezaca → wersja produkcji, konfiguracja/ (zmienne
+#   /danaco-nexus/danaco-projects/danaco-nexus-1.0/nexus/kod           repozytorium (stąd uruchamia się instalację)
+#   /danaco-nexus/danaco-projects/danaco-nexus-1.0/nexus/wersje/      niezmienne wersje z bramki (kod, interfejs, .venv)
+#   /danaco-nexus/danaco-projects/danaco-nexus-1.0/nexus/produkcja/   biezaca → wersja produkcji, konfiguracja/ (zmienne
 #                                        środowiska, klucze, pliki usług pomocniczych), dane/
 #                                        (klaster PostgreSQL, Qdrant, Valkey, Nextcloud, profil
 #                                        Claude), logi/, uzytkownicy/
-#   /danaco-projects/danaco-nexus-1.0/nexus/przedsionek/ wersja → wersja przedsionka, konfiguracja/, dane/
+#   /danaco-nexus/danaco-projects/danaco-nexus-1.0/nexus/przedsionek/ wersja → wersja przedsionka, konfiguracja/, dane/
 #   /danaco/uslugi/<usługa>              PostgreSQL, Valkey, Qdrant, FrankenPHP, LanguageTool —
 #                                        usługi samego Nexusa poza katalogiem programów agenta
-# Programy agenta (/danaco/programy: Tika, Tesseract, LibreOffice, FFmpeg, Real-ESRGAN, Node,
+# Programy agenta (/danaco-nexus/danaco-programs: Tika, Tesseract, LibreOffice, FFmpeg, Real-ESRGAN, Node,
 # Claude CLI…) są tylko używane.
 #
 # Użycie (jako administrator z sudo, z repozytorium):  deploy/instalacja.sh
@@ -47,8 +47,8 @@ REPOZYTORIUM_GLOWNE="${NEXUS_REPOZYTORIUM_GLOWNE:-$(cd "$PROJEKT/../.." && pwd)/
 WYDANIA="$REPOZYTORIUM_GLOWNE/wydania"
 PLATFORMA="$REPOZYTORIUM_GLOWNE/platforma"
 USLUGA_UZYTKOWNIK="${NEXUS_KONTO:-danaco-nexus}"
-DANE="${NEXUS_DANE:-/danaco-projects/danaco-nexus-1.0/nexus/produkcja/dane}"
-WYDANIE_PRODUKCJI="${NEXUS_WYDANIE_PRODUKCJI:-/danaco-projects/danaco-nexus-1.0/nexus/produkcja/biezaca}"
+DANE="${NEXUS_DANE:-/danaco-nexus/danaco-projects/danaco-nexus-1.0/nexus/produkcja/dane}"
+WYDANIE_PRODUKCJI="${NEXUS_WYDANIE_PRODUKCJI:-/danaco-nexus/danaco-projects/danaco-nexus-1.0/nexus/produkcja/biezaca}"
 SERWER="${NEXUS_SERWER:-ns341156}"
 WARTOSCI_JEDNOSTEK="$PLATFORMA/kontrole/wartosci-$SERWER.env"
 # Jednostki biorą konto i ścieżki z pliku wartości serwera, a nie z NEXUS_* — rozjazd
@@ -92,7 +92,7 @@ if [ "$APLIKACJA/produkcja/biezaca" != "$WYDANIE_PRODUKCJI" ]; then
     echo "Wydanie produkcji $WYDANIE_PRODUKCJI to nie <NEXUS_APLIKACJA_DIR>/produkcja/biezaca ($APLIKACJA)." >&2
     exit 2
 fi
-PROGRAMY="${NEXUS_PROGRAMY:-/danaco/programy}"
+PROGRAMY="${NEXUS_PROGRAMY:-/danaco-nexus/danaco-programs}"
 PAMIEC="${NEXUS_PAMIEC:-$PROJEKT/.cache}"
 # Katalogi programów jak w backend/nexus/sciezki_programow.py: programy agenta w $PROGRAMY,
 # usługi samego Nexusa w /danaco/uslugi.

@@ -8,7 +8,7 @@
 # produkcja), a nie z drzewa roboczego: polecenia wołają create_schema, więc kod spoza bramki
 # zmieniłby schemat bazy. Interpreter to .venv wersji (każda wersja z bramki ma własne).
 #
-# Parametry instalacji; nieustawione dają układ serwera ns341156 (/danaco-projects/danaco-nexus-1.0/nexus/<etap>):
+# Parametry instalacji; nieustawione dają układ serwera ns341156 (/danaco-nexus/danaco-projects/danaco-nexus-1.0/nexus/<etap>):
 #   NEXUS_USLUGA_UZYTKOWNIK     konto usług [danaco-nexus]
 #   NEXUS_PRZEDSIONEK_KONTO     konto przedsionka [właściciel katalogu jego plików zmiennych]
 #   NEXUS_<ETAP>_WERSJA        dowiązanie do wersji etapu [produkcja/biezaca, przedsionek/wersja]
@@ -19,7 +19,7 @@
 set -euo pipefail
 
 PROJEKT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-APLIKACJA=/danaco-projects/danaco-nexus-1.0/nexus
+APLIKACJA=/danaco-nexus/danaco-projects/danaco-nexus-1.0/nexus
 USLUGA_UZYTKOWNIK="${NEXUS_USLUGA_UZYTKOWNIK:-danaco-nexus}"
 # Przedsionek może działać na własnym koncie systemowym (Z30) — wtedy tylko ono czyta jego pliki
 # zmiennych, a mapa pg_ident wpuszcza je do jego bazy. Domyślnie konto etapu to właściciel katalogu

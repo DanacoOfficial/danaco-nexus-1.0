@@ -24,7 +24,7 @@ for argument in "$@"; do
     *) echo "Nieznany argument: $argument (znany: --bez-podpisu)" >&2; exit 2 ;;
   esac
 done
-NODE_BIN=/danaco/programy/kod/node/bin
+NODE_BIN=/danaco-nexus/danaco-programs/kod/node/bin
 if [ -d "$NODE_BIN" ]; then export PATH="$NODE_BIN:$PATH"; fi
 
 if [ "$PODPIS" -eq 1 ] && [ -z "${NEXUS_PODPIS_PFX:-}" ]; then

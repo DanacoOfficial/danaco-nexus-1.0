@@ -115,11 +115,11 @@ WIERSZE_MAX = 500
 CZAS_SIGHUP_S = 2.0
 
 #: Node przed systemem: ``npm`` (``#!/usr/bin/env node``) musi dostać Node z tego samego katalogu.
-PATH_NODE = ("/danaco/programy/kod/node/bin",)
+PATH_NODE = ("/danaco-nexus/danaco-programs/kod/node/bin",)
 PATH_SYSTEMOWY = ("/usr/local/bin", "/usr/bin", "/bin")
 #: Nakładki serwera (np. ``rm`` przenoszący do kosza ``/danaco/kosz``, niewidocznego w piaskownicy)
 #: idą za systemem: w powłoce projektu działają zwykłe programy, nakładki tylko dla brakujących nazw.
-PATH_NAKLADKI = ("/danaco/programy/bin",)
+PATH_NAKLADKI = ("/danaco-nexus/danaco-programs/bin",)
 #: Nazwy spoza wykazu poleceń klienta (tożsamość produktu: bez nazw silnika AI w interfejsie).
 POLECENIA_UKRYTE = frozenset({"claude"})
 KATALOG_DOMOWY = ".terminal"
@@ -704,7 +704,7 @@ def _rozmiar_pty(master: int, wiersze: int, kolumny: int) -> None:
 
 
 def sciezka_programow() -> str:
-    """``PATH`` powłoki: Node łańcucha narzędzi, system, pozostałe katalogi ``/danaco/programy/…``
+    """``PATH`` powłoki: Node łańcucha narzędzi, system, pozostałe katalogi ``/danaco-nexus/danaco-programs/…``
     z ``PATH`` serwera, na końcu nakładki serwera. System wygrywa z łańcuchem narzędzi celowo:
     ``python3`` ze środowisk wirtualnych serwera (tylko do odczytu) nie zasłania systemowego.
 

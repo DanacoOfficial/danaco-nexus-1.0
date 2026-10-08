@@ -268,14 +268,14 @@ def test_sprzatanie_dziennikow_poczty_po_30_dniach() -> None:
 def test_stalwart_i_caddy_z_uslug_nexusa_a_nie_z_katalogu_programow() -> None:
     """Usługi samego Nexusa leżą na ns341156 w /danaco/uslugi (decyzja właściciela z 28.09.2026).
 
-    Katalog programów (/danaco/programy, w nim bin/) widzi piaskownica agenta — polecenie
+    Katalog programów (/danaco-nexus/danaco-programs, w nim bin/) widzi piaskownica agenta — polecenie
     Stalwarta tam byłoby obejściem ukrycia.
     """
     for plik in ("danaco-poczta.service", "zastosuj.sh", "danaco-poczta-cert", "danaco-poczta-logi.service"):
         tekst = (POCZTA / plik).read_text(encoding="utf-8")
-        assert "/danaco/programy/" not in tekst, plik
+        assert "/danaco-nexus/danaco-programs/" not in tekst, plik
     instalacja = (POCZTA / "instaluj.sh").read_text(encoding="utf-8")
-    assert "/danaco/programy/stalwart" not in instalacja and "/danaco/programy/caddy" not in instalacja
+    assert "/danaco-nexus/danaco-programs/stalwart" not in instalacja and "/danaco-nexus/danaco-programs/caddy" not in instalacja
     assert re.search(r"^STALWART=/danaco/uslugi/stalwart$", instalacja, re.M)
     assert re.search(r"^CADDY_BIN=/danaco/uslugi/caddy/caddy$", instalacja, re.M)
     # Jedyny zapis w $PROGRAMY/bin to usunięcie dawnego dowiązania skryptu.

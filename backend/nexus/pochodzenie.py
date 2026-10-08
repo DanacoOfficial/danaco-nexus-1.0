@@ -72,7 +72,7 @@ _WZOR_GENERATYWNYCH = re.compile(
     + "|".join(re.escape(nazwa) for nazwa in GENERATYWNE_CALE_NAZWY)
     + r")(?![\w.-])|(?:/srodowiska/|python \()(?:"
     + "|".join(re.escape(nazwa) for nazwa in SRODOWISKA_GENERATYWNE)
-    + r")|/danaco/programy/(?:"
+    + r")|/danaco-nexus/danaco-programs/(?:"
     + "|".join(re.escape(katalog) for katalog in KATALOGI_GENERATYWNE)
     + r")"
 )

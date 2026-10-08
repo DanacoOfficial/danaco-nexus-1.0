@@ -10,7 +10,7 @@
 # Za każdym razem ustawia konfigurację systemową (domeny, proxy, pamięć podręczna, język).
 #
 # Konto i ścieżki to parametry instalacji; bez nich obowiązuje układ produkcji ns341156
-# (ścieżki wyżej względem /danaco-projects/danaco-nexus-1.0/nexus/produkcja). Oprócz parametrów
+# (ścieżki wyżej względem /danaco-nexus/danaco-projects/danaco-nexus-1.0/nexus/produkcja). Oprócz parametrów
 # deploy/chmura/occ.sh (NEXUS_CHMURA_KONTO, _KATALOG, _PHP_INI, _TMP):
 #   NEXUS_CHMURA_DANE        pliki kont Nextcloud [uzytkownicy/chmura],
 #   NEXUS_CHMURA_GNIAZDA     gniazda PostgreSQL i Valkey [dane/run],
@@ -28,16 +28,16 @@
 # zmieniono).
 set -euo pipefail
 
-PRODUKCJA=/danaco-projects/danaco-nexus-1.0/nexus/produkcja
+PRODUKCJA=/danaco-nexus/danaco-projects/danaco-nexus-1.0/nexus/produkcja
 KONTO="${NEXUS_CHMURA_KONTO:-danaco-nexus}"
 NC_KATALOG="${NEXUS_CHMURA_KATALOG:-$PRODUKCJA/dane/nextcloud}"
 NC="$NC_KATALOG/nextcloud"
 NC_DANE="${NEXUS_CHMURA_DANE:-$PRODUKCJA/uzytkownicy/chmura}"
 # FrankenPHP i klient PostgreSQL usług samego Nexusa z /danaco/uslugi — ten sam FrankenPHP,
 # na którym działa chmura.
-FRANKENPHP=/danaco/uslugi/frankenphp/frankenphp
-PG_BIN=/danaco/uslugi/postgresql/usr/lib/postgresql/18/bin
-PG_SRODOWISKO=(LD_LIBRARY_PATH=/danaco/uslugi/postgresql/usr/lib/x86_64-linux-gnu)
+FRANKENPHP=/danaco-nexus/danaco-services/frankenphp/frankenphp
+PG_BIN=/danaco-nexus/danaco-services/postgresql/usr/lib/postgresql/18/bin
+PG_SRODOWISKO=(LD_LIBRARY_PATH=/danaco-nexus/danaco-services/postgresql/usr/lib/x86_64-linux-gnu)
 GNIAZDA="${NEXUS_CHMURA_GNIAZDA:-$PRODUKCJA/dane/run}"
 PG_GNIAZDO="$GNIAZDA"
 PG_PORT=5433

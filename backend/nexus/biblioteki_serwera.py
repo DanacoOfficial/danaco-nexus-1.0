@@ -16,7 +16,7 @@ from typing import Any
 
 from nexus.sciezki_programow import katalog_programu
 
-PROGRAMY = Path(os.environ.get("NEXUS_PROGRAMY_SERWERA", "/danaco/programy"))
+PROGRAMY = Path(os.environ.get("NEXUS_PROGRAMY_SERWERA", "/danaco-nexus/danaco-programs"))
 
 
 def _json(sciezka: Path) -> dict[str, Any]:

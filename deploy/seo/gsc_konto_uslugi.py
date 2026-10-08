@@ -2,7 +2,7 @@
 """Google Search Console kontem usługi (Z1 planu SEO): token | weryfikuj | mapa | wlasciciel EMAIL | stan.
 
 Klucz konta usługi: GSC_KLUCZ albo ~/.sekrety/danaco-nexus-*.json (odczyt przez sudo). Środowisko:
-/danaco/programy/web/searchconsole/srodowisko/bin/python (google-auth).
+/danaco-nexus/danaco-programs/web/searchconsole/srodowisko/bin/python (google-auth).
 """
 import glob
 import os

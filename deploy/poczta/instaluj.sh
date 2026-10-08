@@ -10,10 +10,10 @@
 #  1. Stalwart (serwer) i stalwart-cli w przypiętych wersjach, pobrane z wydań GitHub i sprawdzone
 #     sumą SHA-256 zapisaną niżej, do /danaco/uslugi/stalwart/<wersja>/ (root, 0755) oraz
 #     polecenie /danaco/uslugi/stalwart/stalwart-cli. Usługi samego Nexusa leżą poza katalogiem
-#     programów (/danaco/programy, w piaskownicy agenta i w jej PATH). Dawne polecenie
-#     /danaco/programy/bin/stalwart-cli (dowiązanie do ../stalwart/…, ../uslugi/stalwart/…
+#     programów (/danaco-nexus/danaco-programs, w piaskownicy agenta i w jej PATH). Dawne polecenie
+#     /danaco-nexus/danaco-programs/bin/stalwart-cli (dowiązanie do ../stalwart/…, ../uslugi/stalwart/…
 #     albo ../serwery/stalwart/…) skrypt usuwa. Sumy plików wykonywalnych w SHA256SUMS obok.
-#     Katalogu programów agenta (/danaco/programy/katalog: rejestr i indeks) skrypt nie zmienia —
+#     Katalogu programów agenta (/danaco-nexus/danaco-programs/katalog: rejestr i indeks) skrypt nie zmienia —
 #     usługi z /danaco/uslugi do niego nie należą (decyzja właściciela z 28.09.2026); zastany
 #     wpis poczta.json tylko zgłasza. Polecenia stalwart i stalwart-cli i tak są w UKRYTE
 #     w programy_serwera.py (W3c pkt 7).
@@ -52,7 +52,7 @@ SHA_SERWERA=51392691d4ab67864e84af5215277dbd4a069ffaf9a0ceb94a07462e22487843
 WERSJA_CLI=1.0.12
 SHA_CLI=e2bb054509aaac311f13ff4f9e09c38c607195de2e9735cf84cfc6ee4776a5a2
 
-PROGRAMY=/danaco/programy
+PROGRAMY=/danaco-nexus/danaco-programs
 STALWART=/danaco/uslugi/stalwart
 POCZTA=/danaco/poczta
 KONTO=danaco-poczta

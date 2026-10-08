@@ -13,7 +13,7 @@ Co widać w środku:
 * z ``/etc`` wyłącznie wykaz ``ETC_DOZWOLONE`` (certyfikaty, kroje, konsolidator, DNS, klucze
   darmowych API w ``/etc/danaco/klucze``) oraz generowane ``passwd``, ``group`` i ``hosts`` —
   konfiguracji serwera i jego usług nie widać;
-* ``/danaco/programy`` tylko do odczytu — łańcuch narzędzi (node, python, git, pnpm,
+* ``/danaco-nexus/danaco-programs`` tylko do odczytu — łańcuch narzędzi (node, python, git, pnpm,
   linters), bez którego moduł Kod nie miałby czym budować ani testować; pliki z sekretami
   w nim (``.env`` wydań wzorcowych, ``gh.env``, dane logowania do rejestrów) są zasłonięte
   pustym plikiem (``pliki_sekretow``);
@@ -146,7 +146,7 @@ SYSTEM_LINKS = (
     ("usr/lib64", "/lib64"),
 )
 # Łańcuch narzędzi serwera: programy, nie dane. Bez tego moduł Kod nie ma czym pracować.
-TOOLCHAIN = Path("/danaco/programy")
+TOOLCHAIN = Path("/danaco-nexus/danaco-programs")
 
 # --- pliki z sekretami w łańcuchu narzędzi -------------------------------------------------
 #
@@ -224,7 +224,7 @@ def srodowisko(dodatkowe: dict[str, str] | None = None, *, dom: str = "") -> dic
     uzupełniać przy każdej nowej zmiennej, a zapomnienie kończy się wyciekiem.
     """
     czyste = {nazwa: os.environ[nazwa] for nazwa in ZMIENNE_DOZWOLONE if nazwa in os.environ}
-    czyste.setdefault("PATH", "/danaco/programy/bin:/usr/local/bin:/usr/bin:/bin")
+    czyste.setdefault("PATH", "/danaco-nexus/danaco-programs/bin:/usr/local/bin:/usr/bin:/bin")
     if dom:
         czyste["HOME"] = dom
         czyste["TMPDIR"] = dom
@@ -234,7 +234,7 @@ def srodowisko(dodatkowe: dict[str, str] | None = None, *, dom: str = "") -> dic
 # --- środowisko programów serwera ----------------------------------------------------------
 #
 # Programy łańcucha narzędzi biorą położenia SDK i pamięci podręcznych z ``/etc/environment``
-# (pełny PATH, Rust, Java, Go, Android, modele). W piaskownicy ``/danaco/programy`` i ``/danaco/cache``
+# (pełny PATH, Rust, Java, Go, Android, modele). W piaskownicy ``/danaco-nexus/danaco-programs`` i ``/danaco/cache``
 # są tylko do odczytu, więc każda zmienna wskazująca katalog, do którego program pisze, dostaje
 # katalog zapisu uruchomienia. Inaczej ``pnpm add`` kończył się „Failed to write cafs … Read-only
 # file system”, a ``mvn`` i ``npm`` błędem ``EROFS`` (audyt zapisu programów, N1).
@@ -421,7 +421,7 @@ def bazelrc(pamiec: Path | None) -> str:
 # zakłada ``.gradle``, ``build`` i ``.kotlin`` w katalogu wtyczki Gradle
 # ``packages/flutter_tools/gradle`` (Gradle buduje go jako „included build” i wymaga zapisywalnego
 # katalogu — bez tego „The settings are not yet available for build.”); Lighthouse (``smokehouse``)
-# pisze w ``lighthouse/.tmp``. Programu się nie kopiuje (zasada właściciela: ``/danaco/programy``
+# pisze w ``lighthouse/.tmp``. Programu się nie kopiuje (zasada właściciela: ``/danaco-nexus/danaco-programs``
 # bez zapisu i bez kopii programów w zadaniach):
 #
 # * plik zmieniany w miejscu (blokada) — pusty plik zadania podpięty na jego miejsce;

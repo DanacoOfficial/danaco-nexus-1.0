@@ -22,14 +22,14 @@ from nexus.sciezki_programow import sciezka_programu
 
 logger = logging.getLogger(__name__)
 
-#: Produkcja na serwerze (układ ``/danaco-projects/danaco-nexus-1.0/nexus``): ``biezaca`` to dowiązanie
+#: Produkcja na serwerze (układ ``/danaco-nexus/danaco-projects/danaco-nexus-1.0/nexus``): ``biezaca`` to dowiązanie
 #: do wersji, na której stoi. Wartość domyślna skryptu occ — chmura jest jedna, produkcyjna.
-KATALOG_PRODUKCJI = Path("/danaco-projects/danaco-nexus-1.0/nexus/produkcja")
+KATALOG_PRODUKCJI = Path("/danaco-nexus/danaco-projects/danaco-nexus-1.0/nexus/produkcja")
 #: Platforma serwera Nexus 1.0 w repozytorium głównym: szablony jednostek systemd (``jednostki/``),
 #: pliki wartości serwera i skrypty serwera (``kontrole/``), brama (``caddy/``), DNS (``domeny/``).
 #: Kod wersji jej nie niesie — wdraża się ją osobno; ``NEXUS_PLATFORMA_DIR`` wskazuje inną.
 KATALOG_PLATFORMY = Path(
-    os.environ.get("NEXUS_PLATFORMA_DIR") or "/danaco-projects/danaco-nexus-1.0/repozytorium/platforma"
+    os.environ.get("NEXUS_PLATFORMA_DIR") or "/danaco-nexus/danaco-projects/danaco-nexus-1.0/repozytorium/platforma"
 )
 
 
@@ -151,14 +151,14 @@ class Settings(BaseSettings):
     chmura_token_file: Path = Path("dane/app/chmura-token")
     chmura_occ: Path = KATALOG_PRODUKCJI / "biezaca/deploy/chmura/occ.sh"
     realesrgan_dir: Path = sciezka_programu("realesrgan")
-    voice_stt_model_dir: Path = Path("/danaco/programy/modele/whisper-large-v3-turbo")
-    voice_tts_dir: Path = Path("/danaco/programy/modele/piper")
+    voice_stt_model_dir: Path = Path("/danaco-nexus/danaco-programs/modele/whisper-large-v3-turbo")
+    voice_tts_dir: Path = Path("/danaco-nexus/danaco-programs/modele/piper")
     voice_default: str = ""
     voice_google_key_file: Path = Field(default_factory=_w_konfiguracji("google-api-key"))
     voice_threads: int = 16
     voice_warm_up: bool = True
     whisper_python: str = str(sciezka_programu("mowa", "bin", "python"))
-    whisper_model_dir: Path = Path("/danaco/programy/modele/mowa")
+    whisper_model_dir: Path = Path("/danaco-nexus/danaco-programs/modele/mowa")
 
     session_days: int = 30
     cookie_secure: bool = True
@@ -373,7 +373,7 @@ class Settings(BaseSettings):
     # niższy) jest wycofywana; do tego czasu moduł Strony podaje datę wycofania.
     strony_karencja_dni: int = 14
     # Usuwanie tła obrazów: uruchamiacz rembg i model (pusty = domyślny model rembg).
-    tworczy_rembg_bin: str = "/danaco/programy/bin/rembg"
+    tworczy_rembg_bin: str = "/danaco-nexus/danaco-programs/bin/rembg"
     tworczy_rembg_model: str = ""
     tworczy_rembg_fast_model: str = "isnet-general-use"
     # Tłumacz: model Claude (przez Claude Code CLI), limit czasu partii, rozmiar partii w znakach.

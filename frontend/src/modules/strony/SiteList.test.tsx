@@ -4,8 +4,8 @@ import { stripSitePrefix } from "../_tworczy/logic";
 import { SiteList } from "./SiteList";
 
 // Ścieżki w nowym układzie programów (zasoby/web/…) — frontend bierze je z serwera, nie składa sam.
-const PRESET = "/danaco/programy/zasoby/web/kit/presets/law-firm";
-const SZABLON = "/danaco/programy/zasoby/web/kolekcja/szablony/astro-kancelaria";
+const PRESET = "/danaco-nexus/danaco-programs/zasoby/web/kit/presets/law-firm";
+const SZABLON = "/danaco-nexus/danaco-programs/zasoby/web/kolekcja/szablony/astro-kancelaria";
 
 const KATALOG = {
   dostepny: true,
@@ -47,7 +47,7 @@ describe("SiteList", () => {
     // Katalog i identyfikator idą do agenta w ukrytym nagłówku, którego klient nie widzi.
     expect(zPresetu).toContain(`[Wzorzec: law-firm | ${PRESET}]`);
     expect(zSzablonu).toContain(`[Wzorzec: astro-kancelaria | ${SZABLON}]`);
-    expect(zPresetu + zSzablonu).not.toContain("/danaco/programy/web/");
+    expect(zPresetu + zSzablonu).not.toContain("/danaco-nexus/danaco-programs/web/");
     const widoczne = stripSitePrefix(zPresetu) + stripSitePrefix(zSzablonu);
     expect(widoczne).not.toContain("/danaco/");
     expect(widoczne).not.toMatch(/site_kit_catalog|law-firm/);

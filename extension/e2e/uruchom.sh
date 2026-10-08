@@ -10,10 +10,10 @@ set -euo pipefail
 TEST="$(cd "$1" && pwd)"
 PORT="${2:-18913}"
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-# Node i przeglądarki Playwright z /danaco/programy (katalogi zgodne z
+# Node i przeglądarki Playwright z /danaco-nexus/danaco-programs (katalogi zgodne z
 # backend/nexus/sciezki_programow.py; pilnuje test_sciezki_programow).
-NODE_BIN=/danaco/programy/kod/node/bin
-PRZEGLADARKI=/danaco/programy/web/playwright
+NODE_BIN=/danaco-nexus/danaco-programs/kod/node/bin
+PRZEGLADARKI=/danaco-nexus/danaco-programs/web/playwright
 export PATH="$NODE_BIN:$PATH"
 export PLAYWRIGHT_BROWSERS_PATH="${PLAYWRIGHT_BROWSERS_PATH:-$PRZEGLADARKI}"
 export NEXUS_E2E_TMP="$TEST"

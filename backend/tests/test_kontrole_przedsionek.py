@@ -7,7 +7,7 @@ from pathlib import Path
 from nexus.config import Settings
 from nexus.kontrole import przedsionek
 
-APLIKACJA = "/danaco-projects/danaco-nexus-1.0/nexus"
+APLIKACJA = "/danaco-nexus/danaco-projects/danaco-nexus-1.0/nexus"
 PRODUKCJA = f"{APLIKACJA}/produkcja"
 PRZEDSIONEK = f"{APLIKACJA}/przedsionek"
 
@@ -19,7 +19,7 @@ POPRAWNE = {
     "TMPDIR": f"{PRZEDSIONEK}/dane/tmp",
     "XDG_CACHE_HOME": f"{PRZEDSIONEK}/dane/cache",
     "NEXUS_STATIC_DIR": f"{PRZEDSIONEK}/wersja/frontend/dist",
-    "PATH": "/danaco/programy/bin:/usr/bin:/bin",
+    "PATH": "/danaco-nexus/danaco-programs/bin:/usr/bin:/bin",
 }
 
 

@@ -39,7 +39,7 @@ export const NASTROJE = [
 ];
 
 // Pierwsza grupa to przejścia wbudowane w FFmpeg, druga – własne przejścia z biblioteki
-// serwera (/danaco/programy/media-zasoby/przejscia/xfade-danaco). Jedne i drugie obsługuje
+// serwera (/danaco-nexus/danaco-programs/media-zasoby/przejscia/xfade-danaco). Jedne i drugie obsługuje
 // to samo narzędzie video_compose.
 export const PRZEJSCIA = [
   { id: "fade", label: "Przenikanie" },

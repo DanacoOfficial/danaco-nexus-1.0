@@ -1,10 +1,10 @@
 """Ścieżki programów serwera.
 
-Programy leżą w ``/danaco/programy`` według dziedzin (``serwery/tika``, ``kod/node``,
+Programy leżą w ``/danaco-nexus/danaco-programs`` według dziedzin (``serwery/tika``, ``kod/node``,
 ``zasoby/web``…), a usługi, na których działa sam Nexus (PostgreSQL, Valkey, Qdrant, FrankenPHP,
 LanguageTool), poza katalogiem programów — w ``/danaco/uslugi/<usługa>``. Kod pyta o pozycję
 i dostaje jej katalog. Katalogi ``bin/``, ``modele/`` i ``katalog/`` leżą wprost
-w ``/danaco/programy``, więc ich tu nie ma.
+w ``/danaco-nexus/danaco-programs``, więc ich tu nie ma.
 
 Moduł korzysta tylko z biblioteki standardowej — wczytują go też skrypty spoza pakietu
 ``nexus`` (``frontend/scripts``) i testy plików wartości jednostek systemd.
@@ -16,7 +16,7 @@ import os
 from pathlib import Path
 
 #: Wspólny katalog programów serwera.
-PROGRAMY = Path("/danaco/programy")
+PROGRAMY = Path("/danaco-nexus/danaco-programs")
 #: Usługi infrastruktury Nexusa — poza katalogiem programów, niewidoczne dla agenta.
 USLUGI = Path("/danaco/uslugi")
 

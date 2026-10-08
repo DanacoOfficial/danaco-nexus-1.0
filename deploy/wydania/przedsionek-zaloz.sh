@@ -15,7 +15,7 @@
 set -euo pipefail
 
 SPRAWDZ=0
-APLIKACJA=/danaco-projects/danaco-nexus-1.0/nexus
+APLIKACJA=/danaco-nexus/danaco-projects/danaco-nexus-1.0/nexus
 KONTO=danaco-nexus
 KONFIGURACJA="$APLIKACJA/przedsionek/konfiguracja/przedsionek.env"
 PRODUKCJA=("$APLIKACJA/produkcja/konfiguracja/nexus.env" "$APLIKACJA/produkcja/konfiguracja/produkcja.env")
@@ -26,15 +26,15 @@ BAZA=nexus_przedsionek
 PG_GNIAZDO="$APLIKACJA/produkcja/dane/run"
 PG_PORT=5433
 # PostgreSQL i Valkey usług samego Nexusa z /danaco/uslugi, jak w deploy/chmura/konfiguracja.sh.
-PG_BIN=/danaco/uslugi/postgresql/usr/lib/postgresql/18/bin
-PG_LIB=/danaco/uslugi/postgresql/usr/lib/x86_64-linux-gnu
+PG_BIN=/danaco-nexus/danaco-services/postgresql/usr/lib/postgresql/18/bin
+PG_LIB=/danaco-nexus/danaco-services/postgresql/usr/lib/x86_64-linux-gnu
 KOLEKCJA=nexus_przedsionek
 VALKEY_GNIAZDO="$APLIKACJA/produkcja/dane/run/valkey.sock"
 # Baza 0 to produkcja, 1 — pamięć podręczna i blokady Nextcloud (deploy/chmura/konfiguracja.sh),
 # a deploy/valkey/valkey.conf.szablon ma `databases 4`.
 VALKEY_BAZA=2
 VALKEY_BAZA_CHMURY=1
-VALKEY_CLI=/danaco/uslugi/valkey/bin/valkey-cli
+VALKEY_CLI=/danaco-nexus/danaco-services/valkey/bin/valkey-cli
 
 pomoc() {
   cat <<POMOC
@@ -168,7 +168,7 @@ domyslna() {
     NEXUS_QDRANT_COLLECTION) printf '%s' "nexus_documents" ;;
     NEXUS_CLAUDE_PROFILE_DIR) printf '%s' "dane/claude-profil" ;;
     NEXUS_CHMURA_URL) printf '%s' "http://127.0.0.1:8940" ;;
-    NEXUS_CHMURA_KATALOG) printf '%s' "/danaco-projects/danaco-nexus-1.0/nexus/produkcja/dane/nextcloud" ;;
+    NEXUS_CHMURA_KATALOG) printf '%s' "/danaco-nexus/danaco-projects/danaco-nexus-1.0/nexus/produkcja/dane/nextcloud" ;;
     NEXUS_CHMURA_TOKEN_FILE) printf '%s' "dane/app/chmura-token" ;;
   esac
 }

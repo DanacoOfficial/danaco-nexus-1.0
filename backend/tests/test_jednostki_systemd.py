@@ -23,8 +23,8 @@ KORZEN = Path(__file__).resolve().parents[2]
 SYSTEMD = KATALOG_PLATFORMY / "jednostki"
 RENDERER = SYSTEMD / "renderuj.py"
 WARTOSCI_NS341156 = KATALOG_PLATFORMY / "kontrole" / "wartosci-ns341156.env"
-PRODUKCJA = "/danaco-projects/danaco-nexus-1.0/nexus/produkcja"
-PRZEDSIONEK = "/danaco-projects/danaco-nexus-1.0/nexus/przedsionek"
+PRODUKCJA = "/danaco-nexus/danaco-projects/danaco-nexus-1.0/nexus/produkcja"
+PRZEDSIONEK = "/danaco-nexus/danaco-projects/danaco-nexus-1.0/nexus/przedsionek"
 KATALOGI_PROGRAMOW = tuple(f"{katalog_programu(pozycja)}/" for pozycja in UKLAD)
 
 
@@ -222,7 +222,7 @@ def test_wartosci_ns341156_daja_uklad_planu(tmp_path: Path) -> None:
         assert tekst.startswith("# Wygenerowano z szablonu platforma/jednostki/szablony/"), nazwa
         # Jednostki nie mogą zależeć od drzewa roboczego — przełączenie gałęzi zmieniałoby produkcję.
         wiersze = tekst.splitlines()
-        obce_sciezki = ("/danaco/projekty", "/danaco-projects/danaco-nexus-1.0/nexus/kod", "danaco-serwis")
+        obce_sciezki = ("/danaco/projekty", "/danaco-nexus/danaco-projects/danaco-nexus-1.0/nexus/kod", "danaco-serwis")
         for obce in (*obce_sciezki, "danaco-projekty"):
             assert not [w for w in wiersze if obce in w], f"{nazwa}: {obce}"
         # Wpis bez wartości zeruje ustawienie, np. pusty ReadWritePaths= kasuje wcześniejsze.
@@ -233,7 +233,7 @@ def test_wartosci_ns341156_daja_uklad_planu(tmp_path: Path) -> None:
         for program in re.findall(r"/danaco/(?:programy|uslugi)/[^\s]+", tekst):
             assert f"{program}/".startswith(KATALOGI_PROGRAMOW), f"{nazwa}: {program}"
 
-    # Usługi samego Nexusa biorą programy z /danaco/uslugi — także Javę; z /danaco/programy nic.
+    # Usługi samego Nexusa biorą programy z /danaco/uslugi — także Javę; z /danaco-nexus/danaco-programs nic.
     for nazwa, usluga in (
         ("danaco-nexus-postgres.service", "postgresql"),
         ("danaco-nexus-valkey.service", "valkey"),
@@ -246,7 +246,7 @@ def test_wartosci_ns341156_daja_uklad_planu(tmp_path: Path) -> None:
     ):
         start = [w for w in uslugi[nazwa].splitlines() if w.startswith("ExecStart=")]
         assert len(start) == 1 and f"/danaco/uslugi/{usluga}/" in start[0], f"{nazwa}: {start}"
-    programy = {p for t in uslugi.values() for p in re.findall(r"/danaco/programy/[^\s]+", t)}
+    programy = {p for t in uslugi.values() for p in re.findall(r"/danaco-nexus/danaco-programs/[^\s]+", t)}
     assert programy == set(), programy
     languagetool = uslugi["danaco-nexus-languagetool.service"].splitlines()
     (start,) = [w for w in languagetool if w.startswith("ExecStart=")]
@@ -574,7 +574,7 @@ def test_postgres_ma_katalog_gniazd_wspolnych_dla_sync() -> None:
     renderuj = _renderer()
     wartosci = renderuj.wczytaj_wartosci(WARTOSCI_NS341156)
     assert wartosci["GNIAZDA_WSPOLNE"] == "/run/danaco-nexus-gniazda"
-    assert wartosci["PRZEDSIONEK_GNIAZDA"] == "/danaco-projects/danaco-nexus-1.0/nexus/produkcja/dane/run"
+    assert wartosci["PRZEDSIONEK_GNIAZDA"] == "/danaco-nexus/danaco-projects/danaco-nexus-1.0/nexus/produkcja/dane/run"
     szablon = (SYSTEMD / "szablony" / "danaco-nexus-postgres.service.szablon").read_text(encoding="utf-8")
     jednostka = renderuj.renderuj(szablon, wartosci)
     assert f"unix_socket_directories={PRODUKCJA}/dane/run,/run/danaco-nexus-gniazda" in jednostka

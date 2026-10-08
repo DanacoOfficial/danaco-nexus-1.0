@@ -1,6 +1,6 @@
 [Unit]
 Description=Danaco Nexus — agregaty dziennika dostępu dla pomiaru SEO (bez adresów IP)
-Documentation=file:///danaco-projects/danaco-nexus-1.0/nexus/kod/deploy/seo/README.md
+Documentation=file:///danaco-nexus/danaco-projects/danaco-nexus-1.0/nexus/kod/deploy/seo/README.md
 
 [Service]
 Type=oneshot
@@ -10,7 +10,7 @@ Type=oneshot
 User=caddy
 Group=caddy
 ExecStart=/usr/bin/python3 /usr/local/sbin/danaco-nexus-seo-agregaty \
-    --dziennik /danaco-services/logs/danaco-nexus-1.0/nexus-home/produkcja/caddy/danaco-nexus.access.log \
+    --dziennik /danaco-nexus/danaco-services/logs/danaco-nexus-1.0/nexus-home/produkcja/caddy/danaco-nexus.access.log \
     --wyniki /var/lib/danaco-nexus-seo/dziennik --dns
 StateDirectory=danaco-nexus-seo
 StateDirectoryMode=0755

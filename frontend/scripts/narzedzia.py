@@ -9,7 +9,7 @@ i przykład użycia są tu, bo rejestr ich nie zna.
 Uruchamiane razem z `zasoby.py` przed `dev`, `build` i `test`.
 
 Liczba programów serwera (`LICZBA_PROGRAMOW`) jest liczona przy każdej budowie z rejestru programów
-(`/danaco/programy/katalog/rejestr`) i zaokrąglana w dół do pełnych setek — strona mówi „ponad 1100
+(`/danaco-nexus/danaco-programs/katalog/rejestr`) i zaokrąglana w dół do pełnych setek — strona mówi „ponad 1100
 programów”. Plik śledzony zmienia się więc tylko wtedy, gdy rejestr przekroczy kolejną setkę; wtedy
 bramka wydań wskaże zmianę do zatwierdzenia. Bez rejestru budowa staje (NEXUS_REJESTR_PROGRAMOW wskazuje inny).
 """
@@ -535,7 +535,7 @@ ZAOKRAGLENIE = 100
 
 def rejestr_programow() -> Path:
     """Rejestr programów serwera; inny katalog wskazuje ``NEXUS_REJESTR_PROGRAMOW``."""
-    return Path(os.environ.get("NEXUS_REJESTR_PROGRAMOW", "/danaco/programy/katalog/rejestr"))
+    return Path(os.environ.get("NEXUS_REJESTR_PROGRAMOW", "/danaco-nexus/danaco-programs/katalog/rejestr"))
 
 
 def liczba_wpisow_rejestru(rejestr: Path) -> int:
