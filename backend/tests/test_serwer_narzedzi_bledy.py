@@ -14,7 +14,8 @@ import pytest
 from nexus.tools import registry
 
 TRESC_WYJATKU = (
-    "SELECT saldo FROM platnosci_kredyty; host=/danaco-nexus/danaco-projects/danaco-nexus-1.0/nexus/produkcja/dane/run"
+    "SELECT saldo FROM platnosci_kredyty; "
+    "host=/danaco-nexus/danaco-projects/danaco-nexus-1.0/nexus/produkcja/dane/run"
 )
 
 

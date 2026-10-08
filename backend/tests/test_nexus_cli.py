@@ -164,7 +164,8 @@ def test_wersja_bez_wlasnego_srodowiska_nie_bierze_interpretera_repozytorium(rep
     [("doctor", "produkcja", "biezaca"), ("--przedsionek", "przedsionek", "wersja")],
 )
 def test_bez_parametrow_uklad_serwera(argument: str, etap: str, dowiazanie: str) -> None:
-    """Wartości domyślne to katalogi etapu w /danaco-nexus/danaco-projects/danaco-nexus-1.0/nexus i konto danaco-nexus."""
+    """Wartości domyślne to katalogi etapu w /danaco-nexus/danaco-projects/danaco-nexus-1.0/nexus i konto
+    danaco-nexus."""
     tresc = SKRYPT.read_text(encoding="utf-8")
     assert 'USLUGA_UZYTKOWNIK="${NEXUS_USLUGA_UZYTKOWNIK:-danaco-nexus}"' in tresc
     blok = f"""set -euo pipefail

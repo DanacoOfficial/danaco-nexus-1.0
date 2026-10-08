@@ -161,12 +161,19 @@ def test_ciezkie_programy_ida_przez_kolejke() -> None:
     from nexus.tools.programy import _ciezki
 
     assert _ciezki("sd-cpp") and _ciezki("blender") and _ciezki("/danaco-nexus/danaco-programs/bin/whisperx")
-    assert _ciezki("ocr-vlm") and _ciezki("/danaco-nexus/danaco-programs/bin/bielik-minitron") and _ciezki("pllum")
+    assert _ciezki("ocr-vlm")
+    assert _ciezki("/danaco-nexus/danaco-programs/bin/bielik-minitron")
+    assert _ciezki("pllum")
     assert _ciezki("moondream") and _ciezki("bash", "t.sh", "madlad --tekst plik.txt")
     assert _ciezki("/danaco-nexus/danaco-programs/srodowiska/awatar-musetalk/bin/python")
     # Ciężki model wołany ze skryptu bash też idzie przez kolejkę.
-    assert _ciezki("bash", "run.sh", "cd /danaco-nexus/danaco-programs/comfyui && .venv/bin/python main.py --cpu")
-    assert _ciezki("/danaco-nexus/danaco-programs/srodowiska/wideo/bin/python", "/danaco-nexus/danaco-programs/practical-rife/x.py")
+    assert _ciezki(
+        "bash", "run.sh", "cd /danaco-nexus/danaco-programs/comfyui && .venv/bin/python main.py --cpu"
+    )
+    assert _ciezki(
+        "/danaco-nexus/danaco-programs/srodowiska/wideo/bin/python",
+        "/danaco-nexus/danaco-programs/practical-rife/x.py",
+    )
     assert not _ciezki("typst") and not _ciezki("bash", "echo raport > wynik.txt")
     assert not _ciezki("/danaco-nexus/danaco-programs/srodowiska/dzwiek/bin/python", "glosnosc.py")
     # Układ według dziedzin (ns341156) i nazwy środowisk z indeksu.
@@ -175,8 +182,12 @@ def test_ciezkie_programy_ida_przez_kolejke() -> None:
     assert _ciezki("acestep-ace-lm", "--request", "podklad.json")
     assert _ciezki("/danaco-nexus/danaco-programs/bin/acestep-ace-synth")
     assert _ciezki("python (lektor-chatterbox)") and _ciezki("python (obrazy)")
-    assert _ciezki("bash", "skrypt.sh", "/danaco-nexus/danaco-programs/obraz/twarze/srodowisko/bin/python napraw.py")
-    assert not _ciezki("/danaco-nexus/danaco-programs/dzwiek/python-dzwiek/srodowisko/bin/python", "glosnosc.py")
+    assert _ciezki(
+        "bash", "skrypt.sh", "/danaco-nexus/danaco-programs/obraz/twarze/srodowisko/bin/python napraw.py"
+    )
+    assert not _ciezki(
+        "/danaco-nexus/danaco-programs/dzwiek/python-dzwiek/srodowisko/bin/python", "glosnosc.py"
+    )
     assert not _ciezki("python (dzwiek)") and not _ciezki("python (narzedzia)")
     # Modele obrazu, OCR i mowy, render i SonarQube za nakładkami (weryfikacja katalogu 28.09.2026).
     assert _ciezki("florence2") and _ciezki("/danaco-nexus/danaco-programs/bin/pycaps") and _ciezki("easyocr")

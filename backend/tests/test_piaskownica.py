@@ -226,7 +226,8 @@ def test_srodowisko_cli_przepuszcza_tylko_ustawienia_cli() -> None:
 # --- wgląd w system i konfigurację serwera (W2-16) -----------------------------------------
 
 #: Ścieżki, których z żadnej piaskownicy nie widać: konfiguracja serwera i usług, dane kont,
-#: katalogi domowe i dzienniki. ``/danaco-nexus/danaco-projects/danaco-nexus-1.0`` poza przestrzenią zadania też nie.
+#: katalogi domowe i dzienniki. ``/danaco-nexus/danaco-projects/danaco-nexus-1.0`` poza przestrzenią
+#: zadania też nie.
 NIEWIDOCZNE = (
     "/etc/danaco",
     "/etc/caddy/Caddyfile",
@@ -770,7 +771,8 @@ def test_przygotowanie_sekretow_nie_zatrzymuje_petli_zdarzen(
 
 
 @pytest.mark.skipif(
-    not Path("/danaco-nexus/danaco-programs/kod/go/go/bin/go").is_file(), reason="brak łańcucha narzędzi serwera"
+    not Path("/danaco-nexus/danaco-programs/kod/go/go/bin/go").is_file(),
+    reason="brak łańcucha narzędzi serwera",
 )
 def test_programy_lancucha_dzialaja_z_maskowaniem(tmp_path: Path) -> None:
     """Go, Node i Python z łańcucha serwera ruszają w piaskownicy z zasłoniętymi sekretami,

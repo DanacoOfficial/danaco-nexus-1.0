@@ -704,7 +704,8 @@ def _rozmiar_pty(master: int, wiersze: int, kolumny: int) -> None:
 
 
 def sciezka_programow() -> str:
-    """``PATH`` powłoki: Node łańcucha narzędzi, system, pozostałe katalogi ``/danaco-nexus/danaco-programs/…``
+    """``PATH`` powłoki: Node łańcucha narzędzi, system, pozostałe katalogi
+    ``/danaco-nexus/danaco-programs/…``
     z ``PATH`` serwera, na końcu nakładki serwera. System wygrywa z łańcuchem narzędzi celowo:
     ``python3`` ze środowisk wirtualnych serwera (tylko do odczytu) nie zasłania systemowego.
 

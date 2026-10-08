@@ -234,7 +234,8 @@ def srodowisko(dodatkowe: dict[str, str] | None = None, *, dom: str = "") -> dic
 # --- środowisko programów serwera ----------------------------------------------------------
 #
 # Programy łańcucha narzędzi biorą położenia SDK i pamięci podręcznych z ``/etc/environment``
-# (pełny PATH, Rust, Java, Go, Android, modele). W piaskownicy ``/danaco-nexus/danaco-programs`` i ``/danaco/cache``
+# (pełny PATH, Rust, Java, Go, Android, modele). W piaskownicy ``/danaco-nexus/danaco-programs`` i
+# ``/danaco/cache``
 # są tylko do odczytu, więc każda zmienna wskazująca katalog, do którego program pisze, dostaje
 # katalog zapisu uruchomienia. Inaczej ``pnpm add`` kończył się „Failed to write cafs … Read-only
 # file system”, a ``mvn`` i ``npm`` błędem ``EROFS`` (audyt zapisu programów, N1).

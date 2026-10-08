@@ -54,13 +54,13 @@ WZORZEC_ZA = set("<*${[…")
 #: program nie może założyć. Każda z uzasadnieniem; lista ma być krótka.
 CELOWO_NIEISTNIEJACE = {
     "/danaco-nexus/danaco-programs/grafika/fontforge/program/app/usr/skrypt.py": "fontforge: komunikat błędu",
-    "/danaco-nexus/danaco-programs/serwery/pocketbase/program/pb_data": "pocketbase: komunikat braku uprawnień",
-    "/danaco-nexus/danaco-programs/serwery/meshcentral/srodowisko/meshcentral-backups": "meshcentral: komunikat EACCES",
-    "/danaco-nexus/danaco-programs/zasoby/sceny-mockupow/sceny/nieistniejaca-scena.py": "blenderproc: przykład błędu",
-    "/danaco-nexus/danaco-programs/modele/obraz/flux2-klein-4b-diffusers": "python-obrazy: opis usuniętego katalogu",
-    "/danaco-nexus/danaco-programs/modele/audio/deepfilternet/": "deepfilternet: pułapka pustego katalogu wag",
-    "/danaco-nexus/danaco-programs/kod/rust/cargo/advisory-db..lock": "cargo-audit: nazwa blokady z komunikatu",
-    "/danaco-nexus/danaco-programs/bin/piper": "piper: ostrzeżenie, że nakładki w bin nie ma (program jest w PATH)",
+    f"{PROGRAMY}/serwery/pocketbase/program/pb_data": "pocketbase: komunikat braku uprawnień",
+    f"{PROGRAMY}/serwery/meshcentral/srodowisko/meshcentral-backups": "meshcentral: komunikat EACCES",
+    f"{PROGRAMY}/zasoby/sceny-mockupow/sceny/nieistniejaca-scena.py": "blenderproc: przykład błędu",
+    f"{PROGRAMY}/modele/obraz/flux2-klein-4b-diffusers": "python-obrazy: opis usuniętego katalogu",
+    f"{PROGRAMY}/modele/audio/deepfilternet/": "deepfilternet: pułapka pustego katalogu wag",
+    f"{PROGRAMY}/kod/rust/cargo/advisory-db..lock": "cargo-audit: nazwa blokady z komunikatu",
+    f"{PROGRAMY}/bin/piper": "piper: ostrzeżenie, że nakładki w bin nie ma (program jest w PATH)",
 }
 #: Opisy przeprowadzki katalogów (zakończonej 28.09.2026) — skill opisuje obecny serwer.
 PRZEPROWADZKA = re.compile(
@@ -305,7 +305,8 @@ def test_jconsole_dziala_przez_nakladke_i_jdk_jest_narzedziem_agenta() -> None:
     reason="brak bwrap albo JDK",
 )
 def test_piaskownica_run_program_ma_jdk_tylko_do_odczytu(harness: ToolHarness) -> None:
-    """W ``run_program`` działają java, javac i jconsole z /danaco-nexus/danaco-programs; /danaco/uslugi nie istnieje."""
+    """W ``run_program`` działają java, javac i jconsole z /danaco-nexus/danaco-programs; /danaco/uslugi
+    nie istnieje."""
     skrypt = (
         "java -version 2>&1 | head -1; javac -version 2>&1; "
         "echo JAVA=$(command -v java) JAVA_HOME=$JAVA_HOME; "
@@ -333,7 +334,8 @@ def test_piaskownica_run_program_ma_jdk_tylko_do_odczytu(harness: ToolHarness) -
 
 def test_programy_pdf_czytaja_pliki_w_katalogach_danaco() -> None:
     """Profile AppArmor `gs` i `qpdf` wpuszczały tylko $HOME, /tmp, /mnt i /media — katalog roboczy
-    zadania Nexusa (/danaco-nexus/danaco-projects/danaco-nexus-1.0/nexus/…) dostawał „Permission denied”, a z nim
+    zadania Nexusa (/danaco-nexus/danaco-projects/danaco-nexus-1.0/nexus/…) dostawał „Permission denied”,
+    a z nim
     rasteryzacja PDF w ImageMagick i ocrmypdf (28.09.2026, naprawa: /etc/apparmor.d/local/{gs,qpdf})."""
     katalog = Path(
         tempfile.mkdtemp(prefix="test-pdf-", dir=REPO / ".tmp" if (REPO / ".tmp").is_dir() else REPO)

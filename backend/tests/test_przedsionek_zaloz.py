@@ -321,7 +321,8 @@ def test_baza_valkey_przedsionka_wolna_i_w_zakresie() -> None:
 
 
 def test_wartosci_domyslne_to_uklad_serwera() -> None:
-    """Bez opcji skrypt celuje w przedsionek i produkcję w /danaco-nexus/danaco-projects/danaco-nexus-1.0/nexus,
+    """Bez opcji skrypt celuje w przedsionek i produkcję w
+    /danaco-nexus/danaco-projects/danaco-nexus-1.0/nexus,
     konto danaco-nexus."""
     wynik = subprocess.run(["bash", str(SKRYPT), "--help"], capture_output=True, text=True, check=True)
     aplikacja = "/danaco-nexus/danaco-projects/danaco-nexus-1.0/nexus"

@@ -3,7 +3,8 @@ ustawienia PHP chmury) i skrypty chmury.
 
 PostgreSQL, Valkey i Qdrant nie rozwijają zmiennych, więc instalacja renderuje szablony
 (``*.szablon``) z wartościami serwera ns341156 do ``konfiguracja/`` produkcji: konto danaco-nexus
-i dane w /danaco-nexus/danaco-projects/danaco-nexus-1.0/nexus/produkcja/dane. Repozytorium nie trzyma gotowych plików.
+i dane w /danaco-nexus/danaco-projects/danaco-nexus-1.0/nexus/produkcja/dane. Repozytorium nie trzyma
+gotowych plików.
 
 ``deploy/chmura/occ.sh`` woła Nexus przy zakładaniu kont chmury. Bez parametrów działa na koncie
 i w katalogach produkcji ns341156, z parametrami — w podanych.
@@ -222,7 +223,9 @@ def test_occ_przekazuje_przez_sudo_ustawione_parametry(tmp_path: Path) -> None:
     programy, zapis = _atrapa_sudo(tmp_path)
     parametry = {
         "NEXUS_CHMURA_KONTO": "konto-testowe-occ",
-        "NEXUS_CHMURA_KATALOG": "/danaco-nexus/danaco-projects/danaco-nexus-1.0/nexus/produkcja/dane/nextcloud",
+        "NEXUS_CHMURA_KATALOG": (
+            "/danaco-nexus/danaco-projects/danaco-nexus-1.0/nexus/produkcja/dane/nextcloud"
+        ),
         "NEXUS_CHMURA_TMP": "/danaco-nexus/danaco-projects/danaco-nexus-1.0/nexus/produkcja/dane/tmp",
     }
 
@@ -357,7 +360,10 @@ STARE_SCIEZKI_CHMURY = "'datadirectory' => '/stary/dane', 'dbhost' => '/stary/ru
 
 
 def _frankenphp_konfiguracji() -> Path | None:
-    for sciezka in (Path("/danaco/uslugi/frankenphp/frankenphp"), Path("/danaco-nexus/danaco-programs/bin/frankenphp")):
+    for sciezka in (
+        Path("/danaco-nexus/danaco-services/frankenphp/frankenphp"),
+        Path("/danaco-nexus/danaco-programs/bin/frankenphp"),
+    ):
         if os.access(sciezka, os.X_OK):
             return sciezka
     return None
@@ -473,7 +479,9 @@ def test_instalacja_przekazuje_skryptom_chmury_i_cli_komplet_parametrow(uzytkown
         "NEXUS_CHMURA_DANE": f"{uzytkownicy}/chmura" if uzytkownicy else f"{dane}/nextcloud/dane",
         "NEXUS_CHMURA_GNIAZDA": f"{dane}/run",
         "NEXUS_CHMURA_TMP": f"{dane}/tmp",
-        "NEXUS_CHMURA_PHP_INI": "/danaco-nexus/danaco-projects/danaco-nexus-1.0/nexus/produkcja/konfiguracja/chmura/php",
+        "NEXUS_CHMURA_PHP_INI": (
+            "/danaco-nexus/danaco-projects/danaco-nexus-1.0/nexus/produkcja/konfiguracja/chmura/php"
+        ),
     }
     cli = (DEPLOY / "nexus-cli.sh").read_text(encoding="utf-8")
     chmura = KONFIGURACJA_CHMURY.read_text(encoding="utf-8")

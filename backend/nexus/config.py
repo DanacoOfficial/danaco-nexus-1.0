@@ -22,14 +22,16 @@ from nexus.sciezki_programow import sciezka_programu
 
 logger = logging.getLogger(__name__)
 
-#: Produkcja na serwerze (układ ``/danaco-nexus/danaco-projects/danaco-nexus-1.0/nexus``): ``biezaca`` to dowiązanie
+#: Produkcja na serwerze (układ ``/danaco-nexus/danaco-projects/danaco-nexus-1.0/nexus``): ``biezaca`` to
+#: dowiązanie
 #: do wersji, na której stoi. Wartość domyślna skryptu occ — chmura jest jedna, produkcyjna.
 KATALOG_PRODUKCJI = Path("/danaco-nexus/danaco-projects/danaco-nexus-1.0/nexus/produkcja")
 #: Platforma serwera Nexus 1.0 w repozytorium głównym: szablony jednostek systemd (``jednostki/``),
 #: pliki wartości serwera i skrypty serwera (``kontrole/``), brama (``caddy/``), DNS (``domeny/``).
 #: Kod wersji jej nie niesie — wdraża się ją osobno; ``NEXUS_PLATFORMA_DIR`` wskazuje inną.
 KATALOG_PLATFORMY = Path(
-    os.environ.get("NEXUS_PLATFORMA_DIR") or "/danaco-nexus/danaco-projects/danaco-nexus-1.0/repozytorium/platforma"
+    os.environ.get("NEXUS_PLATFORMA_DIR")
+    or "/danaco-nexus/danaco-projects/danaco-nexus-1.0/repozytorium/platforma"
 )
 
 

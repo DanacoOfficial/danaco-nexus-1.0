@@ -275,7 +275,8 @@ def test_stalwart_i_caddy_z_uslug_nexusa_a_nie_z_katalogu_programow() -> None:
         tekst = (POCZTA / plik).read_text(encoding="utf-8")
         assert "/danaco-nexus/danaco-programs/" not in tekst, plik
     instalacja = (POCZTA / "instaluj.sh").read_text(encoding="utf-8")
-    assert "/danaco-nexus/danaco-programs/stalwart" not in instalacja and "/danaco-nexus/danaco-programs/caddy" not in instalacja
+    assert "/danaco-nexus/danaco-programs/stalwart" not in instalacja
+    assert "/danaco-nexus/danaco-programs/caddy" not in instalacja
     assert re.search(r"^STALWART=/danaco/uslugi/stalwart$", instalacja, re.M)
     assert re.search(r"^CADDY_BIN=/danaco/uslugi/caddy/caddy$", instalacja, re.M)
     # Jedyny zapis w $PROGRAMY/bin to usunięcie dawnego dowiązania skryptu.

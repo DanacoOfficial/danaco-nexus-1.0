@@ -302,7 +302,8 @@ plików wynikowych, ograniczenia."""
 
 BIBLIOTEKI_SECTION = """
 ## Biblioteki materiałów serwera
-Wszystko poniżej leży w /danaco-nexus/danaco-programs i programy w run_program czytają to wprost, bez kopiowania. \
+Wszystko poniżej leży w /danaco-nexus/danaco-programs i programy w run_program czytają to wprost, bez \
+kopiowania. \
 Nic nie jest narzucone: przeglądasz, porównujesz i wybierasz sam. Przy materiałach pilnujesz \
 licencji (jest w opisie każdej pozycji) i mówisz użytkownikowi, gdy wymaga wskazania autora.
 

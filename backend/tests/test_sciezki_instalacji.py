@@ -19,7 +19,9 @@ from nexus.api import app as modul_api
 from nexus.config import Settings
 
 #: Skrypt occ chmury zawsze z wersji produkcji (chmura jest jedna).
-OCC_PRODUKCJI = Path("/danaco-nexus/danaco-projects/danaco-nexus-1.0/nexus/produkcja/biezaca/deploy/chmura/occ.sh")
+OCC_PRODUKCJI = Path(
+    "/danaco-nexus/danaco-projects/danaco-nexus-1.0/nexus/produkcja/biezaca/deploy/chmura/occ.sh"
+)
 
 #: Zmienne, które przestawiają sprawdzane tu ścieżki (conftest ustawia occ na atrapę).
 ZMIENNE = (

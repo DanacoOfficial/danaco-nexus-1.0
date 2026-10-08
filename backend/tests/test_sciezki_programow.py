@@ -1,4 +1,5 @@
-"""Ścieżki programów serwera: /danaco-nexus/danaco-programs według dziedzin, usługi samego Nexusa w /danaco/uslugi.
+"""Ścieżki programów serwera: /danaco-nexus/danaco-programs według dziedzin, usługi samego Nexusa w
+/danaco/uslugi.
 
 Kod pyta o pozycję (``sciezki_programow.UKLAD``) i dostaje jej katalog; ustawienie podane wprost
 wygrywa. Skrypty powłoki i pliki wartości jednostek systemd mają te same katalogi.
@@ -124,7 +125,8 @@ SCIEZKA_PROGRAMU = re.compile(r"/danaco-nexus/danaco-programs/([A-Za-z0-9_.-]+)"
 
 
 def test_skrypty_bez_sciezek_starego_ukladu_programow() -> None:
-    """Skrypty wskazują programy w katalogach dziedzin, nie w dawnym płaskim /danaco-nexus/danaco-programs/<program>."""
+    """Skrypty wskazują programy w katalogach dziedzin, nie w dawnym płaskim
+    /danaco-nexus/danaco-programs/<program>."""
     skrypty = _skrypty()
     assert len(skrypty) > 10 and REPO / "deploy/poczta/danaco-poczta-cert" in skrypty
     obce = {
@@ -136,7 +138,8 @@ def test_skrypty_bez_sciezek_starego_ukladu_programow() -> None:
     assert obce == set()
 
 
-#: Usługi samego Nexusa i ich polecenia w /danaco-nexus/danaco-programs/bin — tam ich nie ma, leżą w /danaco/uslugi.
+#: Usługi samego Nexusa i ich polecenia w /danaco-nexus/danaco-programs/bin — tam ich nie ma, leżą w
+#: /danaco/uslugi.
 POLECENIA_USLUG = {
     "postgresql": re.compile(
         r"/danaco-nexus/danaco-programs/bin/(?:psql|pg_\w+|createdb|dropdb|initdb|postgres)\b|PG_BIN=/danaco-nexus/danaco-programs/bin\b"

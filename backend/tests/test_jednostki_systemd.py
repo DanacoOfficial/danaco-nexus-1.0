@@ -222,7 +222,11 @@ def test_wartosci_ns341156_daja_uklad_planu(tmp_path: Path) -> None:
         assert tekst.startswith("# Wygenerowano z szablonu platforma/jednostki/szablony/"), nazwa
         # Jednostki nie mogą zależeć od drzewa roboczego — przełączenie gałęzi zmieniałoby produkcję.
         wiersze = tekst.splitlines()
-        obce_sciezki = ("/danaco/projekty", "/danaco-nexus/danaco-projects/danaco-nexus-1.0/nexus/kod", "danaco-serwis")
+        obce_sciezki = (
+            "/danaco/projekty",
+            "/danaco-nexus/danaco-projects/danaco-nexus-1.0/nexus/kod",
+            "danaco-serwis",
+        )
         for obce in (*obce_sciezki, "danaco-projekty"):
             assert not [w for w in wiersze if obce in w], f"{nazwa}: {obce}"
         # Wpis bez wartości zeruje ustawienie, np. pusty ReadWritePaths= kasuje wcześniejsze.
@@ -574,7 +578,9 @@ def test_postgres_ma_katalog_gniazd_wspolnych_dla_sync() -> None:
     renderuj = _renderer()
     wartosci = renderuj.wczytaj_wartosci(WARTOSCI_NS341156)
     assert wartosci["GNIAZDA_WSPOLNE"] == "/run/danaco-nexus-gniazda"
-    assert wartosci["PRZEDSIONEK_GNIAZDA"] == "/danaco-nexus/danaco-projects/danaco-nexus-1.0/nexus/produkcja/dane/run"
+    assert wartosci["PRZEDSIONEK_GNIAZDA"] == (
+        "/danaco-nexus/danaco-projects/danaco-nexus-1.0/nexus/produkcja/dane/run"
+    )
     szablon = (SYSTEMD / "szablony" / "danaco-nexus-postgres.service.szablon").read_text(encoding="utf-8")
     jednostka = renderuj.renderuj(szablon, wartosci)
     assert f"unix_socket_directories={PRODUKCJA}/dane/run,/run/danaco-nexus-gniazda" in jednostka
