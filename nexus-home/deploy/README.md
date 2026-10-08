@@ -34,10 +34,10 @@ Koordynator wdrożenia (konto `admin`, kroki administracyjne przez `sudo`), wsp�
 | baza i rola | `nexus_home`, `nexus_home_app` | `nexus_home_przedsionek`, `nexus_home_test_app` |
 | wystawca OIDC | `https://danaco-nexus.pl` | `https://test.danaco-nexus.pl` |
 
-Ścieżki względem `/danaco-projects/danaco-nexus-1.0`. Konto usług obu etapów: `danaco-nexus`.
+Ścieżki względem `/danaco-nexus/danaco-projects/danaco-nexus-1.0`. Konto usług obu etapów: `danaco-nexus`.
 Szablony jednostek: `repozytorium/platforma/jednostki/szablony/danaco-nexus-home*.service.szablon`,
 wartości: `platforma/kontrole/wartosci-ns341156.env` (`NEXUS_HOME_*`). Dzienniki wydań:
-`/danaco-services/logs/danaco-nexus-1.0/nexus-home/{budowa,przedsionek,produkcja}`.
+`/danaco-nexus/danaco-services/logs/danaco-nexus-1.0/nexus-home/{budowa,przedsionek,produkcja}`.
 
 W katalogu konfiguracji etapu:
 
@@ -175,7 +175,7 @@ Bez nich `zainstaluj-etap.sh` kończy się kodem 3 i wypisuje te wiersze. Limit 
 ## Uruchomienie (koordynator)
 
 ```bash
-N=/danaco-projects/danaco-nexus-1.0
+N=/danaco-nexus/danaco-projects/danaco-nexus-1.0
 W=$N/repozytorium/wydania
 ```
 
