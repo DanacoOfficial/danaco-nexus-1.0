@@ -20,5 +20,5 @@ openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:P-256 -nodes -days 1 -su
   printf '{"login": "noreply@danaco-nexus.pl", "password": "haslo-e2e-poczty", "smtp_host": "127.0.0.1", "smtp_port": %s, "smtp_security": "starttls"}\n' \
     "$E2E_PORT_SMTP" >"$E2E_DANE/poczta-systemowa.json"
 )
-export PLAYWRIGHT_BROWSERS_PATH=/danaco/programy/web/playwright
+export PLAYWRIGHT_BROWSERS_PATH=/danaco-nexus/danaco-programs/web/playwright
 node_modules/.bin/playwright test "$@"
