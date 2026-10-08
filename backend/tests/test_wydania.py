@@ -799,13 +799,13 @@ def test_katalog_narzedzi_odtwarza_sie_z_kodu_a_liczbe_programow_z_rejestru(tmp_
 
     wpisy = sum(
         len(json.loads(plik.read_text(encoding="utf-8"))["narzedzia"])
-        for plik in Path("/danaco/programy/katalog/rejestr").glob("*.json")
+        for plik in Path("/danaco-nexus/danaco-programs/katalog/rejestr").glob("*.json")
     )
     assert wpisy > 0, "brak rejestru programów serwera"
     assert f"export const LICZBA_PROGRAMOW = {wpisy // 100 * 100};" in wygenerowany
     dzialy = {
         json.loads(plik.read_text(encoding="utf-8"))["dzial"]
-        for plik in Path("/danaco/programy/katalog/rejestr").glob("*.json")
+        for plik in Path("/danaco-nexus/danaco-programs/katalog/rejestr").glob("*.json")
     }
     assert f"export const LICZBA_DZIEDZIN_PROGRAMOW = {len(dzialy)};" in wygenerowany
     zatwierdzony = (KORZEN / "frontend" / "src" / "dane" / "narzedzia.ts").read_text(encoding="utf-8")
@@ -866,9 +866,9 @@ def test_katalog_narzedzi_bez_rejestru_programow_przerywa_budowe(tmp_path: Path)
     assert cel.read_text(encoding="utf-8") == "export const LICZBA_PROGRAMOW = 777;\n"
 
 
-NODE = shutil.which("node") or "/danaco/programy/kod/node/bin/node"
+NODE = shutil.which("node") or "/danaco-nexus/danaco-programs/kod/node/bin/node"
 
-NPM = shutil.which("npm") or "/danaco/programy/kod/node/bin/npm"
+NPM = shutil.which("npm") or "/danaco-nexus/danaco-programs/kod/node/bin/npm"
 
 DRYF = KORZEN / "tools" / "kontrola" / "dryf-node-modules.mjs"
 

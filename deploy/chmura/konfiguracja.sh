@@ -33,7 +33,7 @@ KONTO="${NEXUS_CHMURA_KONTO:-danaco-nexus}"
 NC_KATALOG="${NEXUS_CHMURA_KATALOG:-$PRODUKCJA/dane/nextcloud}"
 NC="$NC_KATALOG/nextcloud"
 NC_DANE="${NEXUS_CHMURA_DANE:-$PRODUKCJA/uzytkownicy/chmura}"
-# FrankenPHP i klient PostgreSQL usług samego Nexusa z /danaco/uslugi — ten sam FrankenPHP,
+# FrankenPHP i klient PostgreSQL usług samego Nexusa z /danaco-nexus/danaco-services — ten sam FrankenPHP,
 # na którym działa chmura.
 FRANKENPHP=/danaco-nexus/danaco-services/frankenphp/frankenphp
 PG_BIN=/danaco-nexus/danaco-services/postgresql/usr/lib/postgresql/18/bin

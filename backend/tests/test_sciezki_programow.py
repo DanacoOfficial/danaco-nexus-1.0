@@ -1,5 +1,5 @@
 """Ścieżki programów serwera: /danaco-nexus/danaco-programs według dziedzin, usługi samego Nexusa w
-/danaco/uslugi.
+/danaco-nexus/danaco-services.
 
 Kod pyta o pozycję (``sciezki_programow.UKLAD``) i dostaje jej katalog; ustawienie podane wprost
 wygrywa. Skrypty powłoki i pliki wartości jednostek systemd mają te same katalogi.
@@ -33,7 +33,7 @@ def test_program_agenta_w_katalogu_programow(tmp_path: Path) -> None:
 
 
 def test_usluga_nexusa_poza_katalogiem_programow(tmp_path: Path) -> None:
-    """PostgreSQL Nexusa leży w /danaco/uslugi, nie w katalogu programów."""
+    """PostgreSQL Nexusa leży w /danaco-nexus/danaco-services, nie w katalogu programów."""
     programy, uslugi = tmp_path / "programy", tmp_path / "uslugi"
 
     assert katalog_programu("postgresql", programy, uslugi) == uslugi / "postgresql"
@@ -74,7 +74,7 @@ def test_puste_ustawienie_nie_nadpisuje(tmp_path: Path) -> None:
 
 
 def test_mapa_ma_sciezki_wzgledne_albo_uslugi() -> None:
-    """Pozycja leży względnie w /danaco-nexus/danaco-programs albo bezwzględnie w /danaco/uslugi."""
+    """Pozycja leży względnie w /danaco-nexus/danaco-programs albo bezwzględnie w /danaco-nexus/danaco-services."""
     for pozycja, sciezka in UKLAD.items():
         assert not sciezka.startswith("/") or Path(sciezka).is_relative_to(USLUGI), pozycja
         # Dawna dziedzina „uslugi” w /danaco-nexus/danaco-programs nazywa się teraz „serwery”.
@@ -139,7 +139,7 @@ def test_skrypty_bez_sciezek_starego_ukladu_programow() -> None:
 
 
 #: Usługi samego Nexusa i ich polecenia w /danaco-nexus/danaco-programs/bin — tam ich nie ma, leżą w
-#: /danaco/uslugi.
+#: /danaco-nexus/danaco-services.
 POLECENIA_USLUG = {
     "postgresql": re.compile(
         r"/danaco-nexus/danaco-programs/bin/(?:psql|pg_\w+|createdb|dropdb|initdb|postgres)\b|PG_BIN=/danaco-nexus/danaco-programs/bin\b"
@@ -154,16 +154,16 @@ POLECENIA_USLUG = {
 
 
 def test_skrypty_biora_uslugi_nexusa_z_uslug() -> None:
-    """Polecenie usługi Nexusa z /danaco-nexus/danaco-programs/bin tylko obok jej katalogu w /danaco/uslugi.
+    """Polecenie usługi Nexusa z /danaco-nexus/danaco-programs/bin tylko obok jej katalogu w /danaco-nexus/danaco-services.
 
     Wyjątek to sprzątanie dawnego dowiązania (deploy/poczta/instaluj.sh usuwa
-    /danaco-nexus/danaco-programs/bin/stalwart-cli i instaluje /danaco/uslugi/stalwart).
+    /danaco-nexus/danaco-programs/bin/stalwart-cli i instaluje /danaco-nexus/danaco-services/stalwart).
     """
     samotne = {
         str(skrypt.relative_to(REPO)): usluga
         for skrypt in _skrypty()
         for usluga, wzorzec in POLECENIA_USLUG.items()
         if wzorzec.search(tresc := skrypt.read_text(encoding="utf-8"))
-        and f"/danaco/uslugi/{usluga}" not in tresc
+        and f"/danaco-nexus/danaco-services/{usluga}" not in tresc
     }
     assert samotne == {}

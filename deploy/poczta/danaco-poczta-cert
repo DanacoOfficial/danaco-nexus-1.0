@@ -28,7 +28,7 @@ CEL=$KONFIGURACJA/tls
 KONTO=${POCZTA_KONTO:-danaco-poczta}
 # Pusta wartość (próby) = bez pytania systemd o usługę poczty.
 USLUGA=${POCZTA_USLUGA-danaco-poczta.service}
-CLI=${POCZTA_CLI:-/danaco/uslugi/stalwart/stalwart-cli}
+CLI=${POCZTA_CLI:-/danaco-nexus/danaco-services/stalwart/stalwart-cli}
 ADRES_API=${POCZTA_API:-http://127.0.0.1:8080}
 # Kontrola: adres i porty, pod którymi klienci poczty widzą certyfikat (25 i 587 przez STARTTLS).
 ADRES=${POCZTA_CERT_ADRES:-$NAZWA}

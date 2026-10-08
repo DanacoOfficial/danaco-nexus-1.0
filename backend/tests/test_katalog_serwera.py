@@ -281,7 +281,7 @@ def test_jconsole_dziala_przez_nakladke_i_jdk_jest_narzedziem_agenta() -> None:
 
     Próba czeka na prawdziwe okno (``xdotool search``), nie na ``-version``; nakładka zakłada ekran
     sama. JDK 21 agenta to osobna instalacja w /danaco-nexus/danaco-programs/kod/java/jdk-21 (katalog, nie
-    dowiązanie do JDK usług w /danaco/uslugi), więc nie jest usługą Nexusa.
+    dowiązanie do JDK usług w /danaco-nexus/danaco-services), więc nie jest usługą Nexusa.
     """
     wpis = next(w for w in _wpisy_rejestru() if w["polecenie"] == "jconsole")
     assert wpis["sciezka"] == "/danaco-nexus/danaco-programs/bin/jconsole"
@@ -305,12 +305,12 @@ def test_jconsole_dziala_przez_nakladke_i_jdk_jest_narzedziem_agenta() -> None:
     reason="brak bwrap albo JDK",
 )
 def test_piaskownica_run_program_ma_jdk_tylko_do_odczytu(harness: ToolHarness) -> None:
-    """W ``run_program`` działają java, javac i jconsole z /danaco-nexus/danaco-programs; /danaco/uslugi
+    """W ``run_program`` działają java, javac i jconsole z /danaco-nexus/danaco-programs; /danaco-nexus/danaco-services
     nie istnieje."""
     skrypt = (
         "java -version 2>&1 | head -1; javac -version 2>&1; "
         "echo JAVA=$(command -v java) JAVA_HOME=$JAVA_HOME; "
-        "[ -e /danaco/uslugi ] && echo WIDAC-USLUGI; "
+        "[ -e /danaco-nexus/danaco-services ] && echo WIDAC-USLUGI; "
         "touch /danaco-nexus/danaco-programs/kod/java/jdk-21/proba 2>/dev/null && echo ZAPIS-W-JDK; "
         "timeout -k 2 40 xvfb-run -a sh -c '"
         "jconsole >/dev/null 2>&1 & p=$!; ok=1; "

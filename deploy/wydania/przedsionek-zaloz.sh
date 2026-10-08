@@ -25,7 +25,7 @@ PROFIL=""
 BAZA=nexus_przedsionek
 PG_GNIAZDO="$APLIKACJA/produkcja/dane/run"
 PG_PORT=5433
-# PostgreSQL i Valkey usług samego Nexusa z /danaco/uslugi, jak w deploy/chmura/konfiguracja.sh.
+# PostgreSQL i Valkey usług samego Nexusa z /danaco-nexus/danaco-services, jak w deploy/chmura/konfiguracja.sh.
 PG_BIN=/danaco-nexus/danaco-services/postgresql/usr/lib/postgresql/18/bin
 PG_LIB=/danaco-nexus/danaco-services/postgresql/usr/lib/x86_64-linux-gnu
 KOLEKCJA=nexus_przedsionek

@@ -223,7 +223,7 @@ natywnie (systemd), jako konto usług `danaco-nexus`:
 | `/danaco-nexus/danaco-projects/danaco-nexus-1.0/nexus/produkcja/uzytkownicy/` | dane kont (pliki, kod, strony, poczta), pliki chmury (`chmura/`) |
 | `/danaco-nexus/danaco-projects/danaco-nexus-1.0/nexus/produkcja/logi/` | miejsce na dzienniki (`NEXUS_LOGI_DIR`) |
 | `/danaco-nexus/danaco-projects/danaco-nexus-1.0/nexus/przedsionek/` | `wersja` → wersja przedsionka, własne `konfiguracja/` i `dane/` |
-| `/danaco/uslugi/<usługa>` | PostgreSQL, Valkey, Qdrant, FrankenPHP, LanguageTool (z własnym JDK 21), Caddy, Stalwart — usługi samego Nexusa poza katalogiem programów agenta (`backend/nexus/sciezki_programow.py`) |
+| `/danaco-nexus/danaco-services/<usługa>` | PostgreSQL, Valkey, Qdrant, FrankenPHP, LanguageTool (z własnym JDK 21), Caddy, Stalwart — usługi samego Nexusa poza katalogiem programów agenta (`backend/nexus/sciezki_programow.py`) |
 
 Programy agenta z `/danaco-nexus/danaco-programs` są tylko używane: Apache Tika (tika-app), Tesseract
 (pol, eng, osd), unpaper, ImageMagick, LibreOffice, Inkscape, GIMP, FFmpeg, Real-ESRGAN,
@@ -239,7 +239,7 @@ deploy/instalacja.sh
 
 Skrypt jest idempotentny (służy też do aktualizacji). Instaluje zależności Pythona
 repozytorium i buduje interfejs, pobiera Qdrant, Valkey, FrankenPHP i Nextcloud (do
-`/danaco/uslugi` i danych produkcji), zakłada klaster PostgreSQL i bazę `nexus`, renderuje
+`/danaco-nexus/danaco-services` i danych produkcji), zakłada klaster PostgreSQL i bazę `nexus`, renderuje
 pliki usług pomocniczych do `konfiguracja/`, instaluje jednostki systemd, stawia pierwsze
 wydanie przez bramkę (tylko na świeżej maszynie) i uruchamia usługi:
 
@@ -339,7 +339,7 @@ rekordy poczty do podanego etapu, a `--ptr` ustawia rekord odwrotny (pełna list
 P=/danaco-nexus/danaco-projects/danaco-nexus-1.0/repozytorium/platforma
 $P/domeny/ustaw-dns.py
 cp $P/caddy/danaco-nexus.caddy /etc/caddy/witryny/danaco-nexus.caddy
-/danaco/uslugi/caddy/caddy validate --config /etc/caddy/Caddyfile
+/danaco-nexus/danaco-services/caddy/caddy validate --config /etc/caddy/Caddyfile
 sudo systemctl reload danaco-caddy
 ```
 
@@ -427,7 +427,7 @@ we własnym klastrze PostgreSQL projektu. Zadania w tle wykonuje co 5 minut
 
 | Ścieżka | Zawartość |
 |---|---|
-| `/danaco/uslugi/frankenphp/` | serwer PHP (FrankenPHP) |
+| `/danaco-nexus/danaco-services/frankenphp/` | serwer PHP (FrankenPHP) |
 | `produkcja/dane/nextcloud/nextcloud/` | kod Nextcloud i jego `config/config.php` |
 | `produkcja/uzytkownicy/chmura/` | pliki użytkowników w chmurze |
 | `produkcja/konfiguracja/chmura/` | konfiguracja serwera (`Caddyfile`) i PHP z szablonów `deploy/chmura/*.szablon` |

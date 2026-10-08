@@ -204,7 +204,7 @@ def test_spis_bibliotek_liczy_z_dysku_i_nie_wybiera_za_model(tmp_path: Path) -> 
     from nexus.biblioteki_serwera import wykaz_bibliotek
 
     assert wykaz_bibliotek(tmp_path) == ""
-    # Zasoby w /danaco/programy/zasoby (backend/nexus/sciezki_programow.py).
+    # Zasoby w /danaco-nexus/danaco-programs/zasoby (backend/nexus/sciezki_programow.py).
     kolekcja = tmp_path / "zasoby" / "web" / "kolekcja" / "szablony"
     for nazwa in ("a", "b"):
         (kolekcja / nazwa).mkdir(parents=True)

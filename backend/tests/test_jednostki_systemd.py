@@ -233,11 +233,11 @@ def test_wartosci_ns341156_daja_uklad_planu(tmp_path: Path) -> None:
         # Wyjątek zamierzony: pusty CapabilityBoundingSet= to pusty zbiór uprawnień (Z51).
         puste = re.findall(r"^([A-Za-z]+)=[ \t]*$", tekst, re.MULTILINE)
         assert not [klucz for klucz in puste if klucz != "CapabilityBoundingSet"], nazwa
-        # Programy usług z katalogów sciezki_programow (usługi Nexusa w /danaco/uslugi).
+        # Programy usług z katalogów sciezki_programow (usługi Nexusa w /danaco-nexus/danaco-services).
         for program in re.findall(r"/danaco/(?:programy|uslugi)/[^\s]+", tekst):
             assert f"{program}/".startswith(KATALOGI_PROGRAMOW), f"{nazwa}: {program}"
 
-    # Usługi samego Nexusa biorą programy z /danaco/uslugi — także Javę; z /danaco-nexus/danaco-programs nic.
+    # Usługi samego Nexusa biorą programy z /danaco-nexus/danaco-services — także Javę; z /danaco-nexus/danaco-programs nic.
     for nazwa, usluga in (
         ("danaco-nexus-postgres.service", "postgresql"),
         ("danaco-nexus-valkey.service", "valkey"),
@@ -249,12 +249,12 @@ def test_wartosci_ns341156_daja_uklad_planu(tmp_path: Path) -> None:
         ("danaco-nexus-chmura-cron-przedsionek.service", "frankenphp"),
     ):
         start = [w for w in uslugi[nazwa].splitlines() if w.startswith("ExecStart=")]
-        assert len(start) == 1 and f"/danaco/uslugi/{usluga}/" in start[0], f"{nazwa}: {start}"
+        assert len(start) == 1 and f"/danaco-nexus/danaco-services/{usluga}/" in start[0], f"{nazwa}: {start}"
     programy = {p for t in uslugi.values() for p in re.findall(r"/danaco-nexus/danaco-programs/[^\s]+", t)}
     assert programy == set(), programy
     languagetool = uslugi["danaco-nexus-languagetool.service"].splitlines()
     (start,) = [w for w in languagetool if w.startswith("ExecStart=")]
-    assert start.startswith("ExecStart=/danaco/uslugi/java/jdk-21/bin/java "), start
+    assert start.startswith("ExecStart=/danaco-nexus/danaco-services/runtimes/java/jdk-21/bin/java "), start
 
     wartosci = _renderer().wczytaj_wartosci(WARTOSCI_NS341156)
     konta_przedsionka = {

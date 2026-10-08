@@ -8,13 +8,13 @@
 #
 # Kroki:
 #  1. Stalwart (serwer) i stalwart-cli w przypiętych wersjach, pobrane z wydań GitHub i sprawdzone
-#     sumą SHA-256 zapisaną niżej, do /danaco/uslugi/stalwart/<wersja>/ (root, 0755) oraz
-#     polecenie /danaco/uslugi/stalwart/stalwart-cli. Usługi samego Nexusa leżą poza katalogiem
+#     sumą SHA-256 zapisaną niżej, do /danaco-nexus/danaco-services/stalwart/<wersja>/ (root, 0755) oraz
+#     polecenie /danaco-nexus/danaco-services/stalwart/stalwart-cli. Usługi samego Nexusa leżą poza katalogiem
 #     programów (/danaco-nexus/danaco-programs, w piaskownicy agenta i w jej PATH). Dawne polecenie
 #     /danaco-nexus/danaco-programs/bin/stalwart-cli (dowiązanie do ../stalwart/…, ../uslugi/stalwart/…
 #     albo ../serwery/stalwart/…) skrypt usuwa. Sumy plików wykonywalnych w SHA256SUMS obok.
 #     Katalogu programów agenta (/danaco-nexus/danaco-programs/katalog: rejestr i indeks) skrypt nie zmienia —
-#     usługi z /danaco/uslugi do niego nie należą (decyzja właściciela z 28.09.2026); zastany
+#     usługi z /danaco-nexus/danaco-services do niego nie należą (decyzja właściciela z 28.09.2026); zastany
 #     wpis poczta.json tylko zgłasza. Polecenia stalwart i stalwart-cli i tak są w UKRYTE
 #     w programy_serwera.py (W3c pkt 7).
 #  2. Konto danaco-poczta musi istnieć (zakłada W1). Katalogi /danaco/poczta/{dane,konfiguracja,
@@ -53,7 +53,7 @@ WERSJA_CLI=1.0.12
 SHA_CLI=e2bb054509aaac311f13ff4f9e09c38c607195de2e9735cf84cfc6ee4776a5a2
 
 PROGRAMY=/danaco-nexus/danaco-programs
-STALWART=/danaco/uslugi/stalwart
+STALWART=/danaco-nexus/danaco-services/stalwart
 POCZTA=/danaco/poczta
 KONTO=danaco-poczta
 JEDNOSTKI=/etc/systemd/system
@@ -61,7 +61,7 @@ SBIN=/usr/local/sbin
 WWW=/var/www
 WITRYNY=/etc/caddy/witryny
 USLUGA_CADDY=danaco-caddy
-CADDY_BIN=/danaco/uslugi/caddy/caddy
+CADDY_BIN=/danaco-nexus/danaco-services/caddy/caddy
 # Jednostki systemd poczty z tego katalogu (krok 3).
 JEDNOSTKI_POCZTY="danaco-poczta.service danaco-poczta-cert.path danaco-poczta-cert.service"
 JEDNOSTKI_POCZTY+=" danaco-poczta-cert.timer"
@@ -177,7 +177,7 @@ for plik in $JEDNOSTKI_POCZTY danaco-poczta-cert config.json; do
 	[[ -f $TU/$plik ]] || blad "brak $TU/$plik — uruchom skrypt z repozytorium Nexusa"
 done
 # Jednostka ma ścieżki na stałe (Załącznik C); wersja w ExecStart musi być ta sama co tutaj.
-grep -qx "ExecStart=/danaco/uslugi/stalwart/$WERSJA/stalwart --config=/danaco/poczta/konfiguracja/config.json" \
+grep -qx "ExecStart=/danaco-nexus/danaco-services/stalwart/$WERSJA/stalwart --config=/danaco/poczta/konfiguracja/config.json" \
 	"$TU/danaco-poczta.service" ||
 	blad "ExecStart w deploy/poczta/danaco-poczta.service nie wskazuje wersji $WERSJA"
 
@@ -243,7 +243,7 @@ fi
 # przebudowy indeksu programów, której ten skrypt nie robi.
 if [[ -f $PROGRAMY/katalog/rejestr/poczta.json ]]; then
 	info "UWAGA: w katalogu programów agenta jest $PROGRAMY/katalog/rejestr/poczta.json — usługi"
-	info "       z /danaco/uslugi do niego nie należą; usunięcie wpisu i przebudowa indeksu ręcznie"
+	info "       z /danaco-nexus/danaco-services do niego nie należą; usunięcie wpisu i przebudowa indeksu ręcznie"
 fi
 
 # --- 2. Konto i katalogi poczty ---------------------------------------------------------------

@@ -9,7 +9,7 @@
 #                                        (klaster PostgreSQL, Qdrant, Valkey, Nextcloud, profil
 #                                        Claude), logi/, uzytkownicy/
 #   /danaco-nexus/danaco-projects/danaco-nexus-1.0/nexus/przedsionek/ wersja → wersja przedsionka, konfiguracja/, dane/
-#   /danaco/uslugi/<usługa>              PostgreSQL, Valkey, Qdrant, FrankenPHP, LanguageTool —
+#   /danaco-nexus/danaco-services/<usługa>              PostgreSQL, Valkey, Qdrant, FrankenPHP, LanguageTool —
 #                                        usługi samego Nexusa poza katalogiem programów agenta
 # Programy agenta (/danaco-nexus/danaco-programs: Tika, Tesseract, LibreOffice, FFmpeg, Real-ESRGAN, Node,
 # Claude CLI…) są tylko używane.
@@ -95,8 +95,8 @@ fi
 PROGRAMY="${NEXUS_PROGRAMY:-/danaco-nexus/danaco-programs}"
 PAMIEC="${NEXUS_PAMIEC:-$PROJEKT/.cache}"
 # Katalogi programów jak w backend/nexus/sciezki_programow.py: programy agenta w $PROGRAMY,
-# usługi samego Nexusa w /danaco/uslugi.
-USLUGI=/danaco/uslugi
+# usługi samego Nexusa w /danaco-nexus/danaco-services.
+USLUGI=/danaco-nexus/danaco-services
 PYTHON="$PROGRAMY/kod/python/interpretery/cpython-3.12.14-linux-x86_64-gnu/bin/python3.12"
 UV="$PROGRAMY/bin/uv"
 NODE_BIN="$PROGRAMY/kod/node/bin"

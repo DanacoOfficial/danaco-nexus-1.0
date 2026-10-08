@@ -27,7 +27,7 @@ KillSignal=SIGINT
 Restart=on-failure
 RestartSec=5
 EnvironmentFile=-/danaco/poczta/konfiguracja/stalwart.env
-ExecStart=/danaco/uslugi/stalwart/0.16.24/stalwart --config=/danaco/poczta/konfiguracja/config.json
+ExecStart=/danaco-nexus/danaco-services/stalwart/0.16.24/stalwart --config=/danaco/poczta/konfiguracja/config.json
 WorkingDirectory=/danaco/poczta
 
 [Install]

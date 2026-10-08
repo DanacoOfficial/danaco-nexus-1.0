@@ -4,7 +4,7 @@ Wszystko, co wiąże agenta Nexusa, trafia do CLI mechanizmami CLI: flagami runn
 (`backend/nexus/agent/runner.py`, `build_command`), plikiem `--settings`, hookami, plikami
 instrukcji i zmiennymi procesu. Ten katalog jest częścią wydania (`wersje/<znacznik>/deploy/claude`)
 — cofnięcie wydania cofa też konfigurację CLI. Instalacja sesji roboczych właściciela
-(`/danaco/uslugi/claude`, `~/.claude` kont) nie ma tu nic do rzeczy i odwrotnie.
+(`/danaco-nexus/danaco-services/claude`, `~/.claude` kont) nie ma tu nic do rzeczy i odwrotnie.
 
 | Plik / katalog | Co zawiera |
 |---|---|

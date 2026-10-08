@@ -5,7 +5,7 @@ na ns341156, jako root, z katalogu repozytorium.
 
 | Plik | Rola |
 |---|---|
-| `instaluj.sh` | Stalwart i `stalwart-cli` w przypiętych wersjach w `/danaco/uslugi/stalwart` (usługi Nexusa poza katalogiem programów agenta — bez wpisu w jego rejestrze i indeksie), katalogi `/danaco/poczta`, `config.json`, jednostki, pliki statyczne; z `--caddy` witryny Caddy |
+| `instaluj.sh` | Stalwart i `stalwart-cli` w przypiętych wersjach w `/danaco-nexus/danaco-services/stalwart` (usługi Nexusa poza katalogiem programów agenta — bez wpisu w jego rejestrze i indeksie), katalogi `/danaco/poczta`, `config.json`, jednostki, pliki statyczne; z `--caddy` witryny Caddy |
 | `zastosuj.sh` | plan `konfiguracja.ndjson` przez `stalwart-cli apply`; pierwszy raz `--recovery` |
 | `konfiguracja.ndjson` | plan konfiguracji (operacje `upsert`, `reconcile`, `update`) — bez sekretów |
 | `plan.py` | kontrola planu (także wobec schematu serwera), lista plików, rendering haseł |
@@ -28,7 +28,7 @@ Każdy następny raz: `sudo deploy/poczta/zastosuj.sh` (po zmianie nasłuchów z
 Dzienniki: `.tmp/przeprowadzka/dzienniki/poczta-*.log`.
 
 Stalwart i `stalwart-cli` nie mają wpisu w katalogu programów agenta (`/danaco-nexus/danaco-programs/katalog`):
-usługi z `/danaco/uslugi` do niego nie należą (decyzja właściciela z 28.09.2026). `instaluj.sh`
+usługi z `/danaco-nexus/danaco-services` do niego nie należą (decyzja właściciela z 28.09.2026). `instaluj.sh`
 rejestru ani indeksu nie zmienia; zastany `rejestr/poczta.json` tylko zgłasza.
 
 ## Wersje i sumy kontrolne

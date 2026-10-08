@@ -83,7 +83,7 @@ zakoncz_testy_klientow() {
 # shellcheck disable=SC2034
 zbuduj_aplikacji() {
   PYTHON="$KORZEN_KODU/.venv/bin/python"
-  UV="${UV:-/danaco/programy/bin/uv}"
+  UV="${UV:-/danaco-nexus/danaco-programs/bin/uv}"
   # Pełny przebieg testów mieści się w kilku minutach (równolegle 3 min, sekwencyjnie 4–14 min zależnie
   # od obciążenia serwera); powyżej limitu to zakleszczenie albo przeciążenie.
   LIMIT_PYTEST_S="${LIMIT_PYTEST_S:-900}"
@@ -118,7 +118,7 @@ zbuduj_aplikacji() {
     # przypięta wersja nie aktualizuje się sama, więc bez tego kroku dziura zostałaby na stałe.
     # Aktualizacja zależności: `uv lock --upgrade-package <pakiet>` w osobnym commicie.
     (cd backend && "$UV" lock --check) >>"$DZIENNIK" 2>&1
-    OSV="$(command -v osv-scanner || echo /danaco/programy/bezpieczenstwo/osv-scanner)"
+    OSV="$(command -v osv-scanner || echo /danaco-nexus/danaco-programs/bezpieczenstwo/osv-scanner)"
     if [ -x "$OSV" ]; then
       # Blokady Pythona i npm (interfejs, pulpit, rozszerzenie, Android). Wyjątek dla podatności bez
       # wersji naprawionej stoi w osv-scanner.toml obok blokady, z terminem i powodem.
@@ -149,7 +149,7 @@ zbuduj_aplikacji() {
     powiedz "--- shellcheck ---"
     # Wszystkie śledzone *.sh i skrypty bez rozszerzenia instalowane jako polecenia serwera.
     # Bramka na serwerze jest jedyną kontrolą przed wydaniem — GitHub nie uruchamia testów.
-    SHELLCHECK="$(command -v shellcheck || echo /danaco/programy/kod/narzedzia/shellcheck/shellcheck)"
+    SHELLCHECK="$(command -v shellcheck || echo /danaco-nexus/danaco-programs/kod/narzedzia/shellcheck/shellcheck)"
     if [ -x "$SHELLCHECK" ] && git rev-parse --git-dir >/dev/null 2>&1; then
       git ls-files -z '*.sh' | xargs -0 -r -P 8 -n 40 "$SHELLCHECK" -x >>"$DZIENNIK" 2>&1
       "$SHELLCHECK" -x deploy/poczta/danaco-poczta-cert >>"$DZIENNIK" 2>&1
@@ -162,7 +162,7 @@ zbuduj_aplikacji() {
     # backend/vulture_wyjatki.py; próg 80 zgłasza nieużywane importy, zmienne i kod nieosiągalny.
     # vulture nie jest zależnością projektu, tylko programem serwera — bez niego krok mówi
     # o pominięciu, jak skan sekretów. Kod 3 (znaleziony martwy kod) przerywa bramkę.
-    VULTURE="$(command -v vulture || echo /danaco/programy/bin/vulture)"
+    VULTURE="$(command -v vulture || echo /danaco-nexus/danaco-programs/bin/vulture)"
     if [ -x "$VULTURE" ]; then
       (cd backend && "$VULTURE" nexus vulture_wyjatki.py --min-confidence 80) >>"$DZIENNIK" 2>&1
     else
@@ -443,8 +443,8 @@ print(f'{len(dziedziny())} dziedzin, {liczba_programow()} programów, instrukcja
           git log --format=%B "$BAZA_ZMIAN..HEAD" | grep -q '^Zgoda-wlasciciela: strona-produktu$'; then
           ZGODA_STRONY=1
         fi
-        if (cd frontend && NODE_PATH="${NODE_PATH:-/danaco/programy/kod/node/lib/node_modules}" \
-          PLAYWRIGHT_BROWSERS_PATH="${PLAYWRIGHT_BROWSERS_PATH_WZORCA:-/danaco/programy/web/playwright}" \
+        if (cd frontend && NODE_PATH="${NODE_PATH:-/danaco-nexus/danaco-programs/kod/node/lib/node_modules}" \
+          PLAYWRIGHT_BROWSERS_PATH="${PLAYWRIGHT_BROWSERS_PATH_WZORCA:-/danaco-nexus/danaco-programs/web/playwright}" \
           node scripts/wzorzec-strony.mjs porownaj --dist dist) 2>&1 | tee -a "$DZIENNIK" >&2; then
           powiedz "wygląd strony produktu zgodny ze wzorcem"
         elif [ -n "$ZGODA_STRONY" ]; then
@@ -505,7 +505,7 @@ podpowiedz_zmian_aplikacji() {
 artefakt_aplikacji() {
   local WERSJA="$1"
   PYTHON="$KORZEN_KODU/.venv/bin/python"
-  UV="${UV:-/danaco/programy/bin/uv}"
+  UV="${UV:-/danaco-nexus/danaco-programs/bin/uv}"
   # Paczki klientów z MANIFEST.json (commit, wersja, sumy) — źródło /pobierz przy
   # NEXUS_POBIERANIE_Z_WYDANIA=1 (Z53, backend/nexus/api/modules/pobieranie.py).
   if [ -n "$KLIENCI" ]; then
