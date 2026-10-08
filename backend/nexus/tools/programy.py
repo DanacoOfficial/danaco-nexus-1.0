@@ -702,7 +702,9 @@ def _program(polecenie: str) -> str:
         # (np. /danaco-nexus/danaco-programs/dzwiek/python-dzwiek/srodowisko/bin/python).
         sciezka = os.path.normpath(polecenie)
         if not sciezka.startswith(KATALOGI_PROGRAMOW):
-            raise ToolError("Program podany ścieżką musi leżeć w /danaco-nexus/danaco-programs albo /usr/bin.")
+            raise ToolError(
+                "Program podany ścieżką musi leżeć w /danaco-nexus/danaco-programs albo /usr/bin."
+            )
         if not (os.path.isfile(sciezka) and os.access(sciezka, os.X_OK)):
             raise ToolError(f"Nie ma programu {sciezka} — sprawdź ścieżkę w program_instrukcja.")
         if programy_serwera.usluga_nexusa(sciezka):

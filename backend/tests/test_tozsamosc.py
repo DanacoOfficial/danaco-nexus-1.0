@@ -166,7 +166,9 @@ def test_tlumacz_nie_przekazuje_stderr_ani_wyjatku_systemowego(
 
     def zly_kod(*_a: object, **_k: object) -> SimpleNamespace:
         return SimpleNamespace(
-            returncode=1, stdout="", stderr="Claude Code CLI: Traceback ... /danaco-nexus/danaco-services/claude"
+            returncode=1,
+            stdout="",
+            stderr="Claude Code CLI: Traceback ... /danaco-nexus/danaco-services/claude",
         )
 
     monkeypatch.setattr(subprocess, "run", zly_kod)

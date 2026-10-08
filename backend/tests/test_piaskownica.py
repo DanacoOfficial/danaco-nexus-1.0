@@ -348,7 +348,8 @@ def test_z_piaskownicy_cli_nie_widac_systemu(tmp_path: Path, monkeypatch) -> Non
 
 
 def test_z_piaskownicy_cli_widac_z_uslug_tylko_katalog_wersji_cli(tmp_path: Path) -> None:
-    """Z ``/danaco-nexus/danaco-services`` widać wyłącznie drogę do katalogu wersji CLI, a w nim to, co leży na serwerze.
+    """Z ``/danaco-nexus/danaco-services`` widać wyłącznie drogę do katalogu wersji CLI, a w nim to, co
+    leży na serwerze.
 
     Rodzeństwo (inna wersja, skrypty aktualizacji, wtyczki, ``bin``) i pozostałe usługi
     (PostgreSQL, Qdrant, Caddy…) nie istnieją; sam katalog wersji jest tylko do odczytu.
@@ -366,7 +367,8 @@ def test_z_piaskownicy_cli_widac_z_uslug_tylko_katalog_wersji_cli(tmp_path: Path
     droga = katalog.relative_to(uslugi).parts
     katalogi = " ".join(str(uslugi.joinpath(*droga[:i])) for i in range(1, len(droga) + 1))
     skrypt = (
-        f'for d in /danaco-nexus/danaco-services {katalogi}; do echo "LS $d: $(ls -A "$d" | tr "\\n" " ")"; done; '
+        f'for d in /danaco-nexus/danaco-services {katalogi}; '
+        f'do echo "LS $d: $(ls -A "$d" | tr "\\n" " ")"; done; '
         f'touch "{katalog}/proba-zapisu" 2>/dev/null && echo ZAPIS-W-CLI; echo KONIEC'
     )
     polecenie, srodowisko, _ = cli_w_piaskownicy(

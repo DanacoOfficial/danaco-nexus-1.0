@@ -41,7 +41,7 @@ def test_usluga_nexusa_poza_katalogiem_programow(tmp_path: Path) -> None:
         sciezka_programu("postgresql", "usr", "lib", korzen=programy, uslugi=uslugi)
         == uslugi / "postgresql/usr/lib"
     )
-    assert katalog_programu("java-uslugi") == USLUGI / "java/jdk-21"
+    assert katalog_programu("java-uslugi") == USLUGI / "runtimes/java/jdk-21"
 
 
 def test_katalog_nie_zalezy_od_dysku(tmp_path: Path) -> None:
@@ -74,7 +74,8 @@ def test_puste_ustawienie_nie_nadpisuje(tmp_path: Path) -> None:
 
 
 def test_mapa_ma_sciezki_wzgledne_albo_uslugi() -> None:
-    """Pozycja leży względnie w /danaco-nexus/danaco-programs albo bezwzględnie w /danaco-nexus/danaco-services."""
+    """Pozycja leży względnie w /danaco-nexus/danaco-programs albo bezwzględnie w
+    /danaco-nexus/danaco-services."""
     for pozycja, sciezka in UKLAD.items():
         assert not sciezka.startswith("/") or Path(sciezka).is_relative_to(USLUGI), pozycja
         # Dawna dziedzina „uslugi” w /danaco-nexus/danaco-programs nazywa się teraz „serwery”.
@@ -154,7 +155,8 @@ POLECENIA_USLUG = {
 
 
 def test_skrypty_biora_uslugi_nexusa_z_uslug() -> None:
-    """Polecenie usługi Nexusa z /danaco-nexus/danaco-programs/bin tylko obok jej katalogu w /danaco-nexus/danaco-services.
+    """Polecenie usługi Nexusa z /danaco-nexus/danaco-programs/bin tylko obok jej katalogu w
+    /danaco-nexus/danaco-services.
 
     Wyjątek to sprzątanie dawnego dowiązania (deploy/poczta/instaluj.sh usuwa
     /danaco-nexus/danaco-programs/bin/stalwart-cli i instaluje /danaco-nexus/danaco-services/stalwart).

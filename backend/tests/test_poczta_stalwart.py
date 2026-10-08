@@ -232,7 +232,8 @@ def test_jednostka_poczty_zgodna_z_instalacja() -> None:
 
 
 def test_bez_wpisu_w_katalogu_programow_agenta() -> None:
-    """Usługi z /danaco-nexus/danaco-services nie należą do katalogu programów agenta (decyzja właściciela)."""
+    """Usługi z /danaco-nexus/danaco-services nie należą do katalogu programów agenta (decyzja
+    właściciela)."""
     assert not (POCZTA / "rejestr-poczta.json").exists()
     instalacja = (POCZTA / "instaluj.sh").read_text(encoding="utf-8")
     polecenia = [w for w in instalacja.splitlines() if not w.lstrip().startswith("#")]
@@ -266,7 +267,8 @@ def test_sprzatanie_dziennikow_poczty_po_30_dniach() -> None:
 
 
 def test_stalwart_i_caddy_z_uslug_nexusa_a_nie_z_katalogu_programow() -> None:
-    """Usługi samego Nexusa leżą na ns341156 w /danaco-nexus/danaco-services (decyzja właściciela z 28.09.2026).
+    """Usługi samego Nexusa leżą na ns341156 w /danaco-nexus/danaco-services (decyzja właściciela z
+    28.09.2026).
 
     Katalog programów (/danaco-nexus/danaco-programs, w nim bin/) widzi piaskownica agenta — polecenie
     Stalwarta tam byłoby obejściem ukrycia.

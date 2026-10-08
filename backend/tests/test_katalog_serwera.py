@@ -305,7 +305,8 @@ def test_jconsole_dziala_przez_nakladke_i_jdk_jest_narzedziem_agenta() -> None:
     reason="brak bwrap albo JDK",
 )
 def test_piaskownica_run_program_ma_jdk_tylko_do_odczytu(harness: ToolHarness) -> None:
-    """W ``run_program`` działają java, javac i jconsole z /danaco-nexus/danaco-programs; /danaco-nexus/danaco-services
+    """W ``run_program`` działają java, javac i jconsole z /danaco-nexus/danaco-programs;
+    /danaco-nexus/danaco-services
     nie istnieje."""
     skrypt = (
         "java -version 2>&1 | head -1; javac -version 2>&1; "

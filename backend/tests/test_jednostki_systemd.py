@@ -237,7 +237,8 @@ def test_wartosci_ns341156_daja_uklad_planu(tmp_path: Path) -> None:
         for program in re.findall(r"/danaco/(?:programy|uslugi)/[^\s]+", tekst):
             assert f"{program}/".startswith(KATALOGI_PROGRAMOW), f"{nazwa}: {program}"
 
-    # Usługi samego Nexusa biorą programy z /danaco-nexus/danaco-services — także Javę; z /danaco-nexus/danaco-programs nic.
+    # Usługi samego Nexusa biorą programy z /danaco-nexus/danaco-services — także Javę; z
+    # /danaco-nexus/danaco-programs nic.
     for nazwa, usluga in (
         ("danaco-nexus-postgres.service", "postgresql"),
         ("danaco-nexus-valkey.service", "valkey"),
