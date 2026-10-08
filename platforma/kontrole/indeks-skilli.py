@@ -75,7 +75,7 @@ REJESTR = Path("/danaco-nexus/danaco-programs/katalog/rejestr")
 MAX_SLOW_NAZWY = 4
 WERSJA = 1
 #: Lista skilli powstała przed rozdziałem usług (W2-15): kopie usług do pracy agenta, które lista
-#: zapisuje jako ``uslugi/…``, leżą w nowym układzie w ``serwery/``, a ``/danaco/uslugi`` to już
+#: zapisuje jako ``uslugi/…``, leżą w nowym układzie w ``serwery/``, a ``/danaco-nexus/danaco-services`` to już
 #: infrastruktura samego Nexusa, poza programami agenta.
 STARE_KATALOGI = {"uslugi": "serwery"}
 MAX_OPISU = 300

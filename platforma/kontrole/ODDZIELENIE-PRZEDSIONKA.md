@@ -73,7 +73,7 @@ na modelach już pobranych.
 
 - `systemctl show danaco-nexus-przedsionek -p User` → `User=danaco-nexus-test`.
 - `sudo -u danaco-nexus-test cat /danaco-nexus/danaco-projects/danaco-nexus-1.0/nexus/produkcja/konfiguracja/stripe-klucz` → Permission denied.
-- `sudo -u danaco-nexus-test env LD_LIBRARY_PATH=/danaco/uslugi/postgresql/usr/lib/x86_64-linux-gnu /danaco/uslugi/postgresql/usr/lib/postgresql/18/bin/psql -h /run/danaco-nexus-gniazda -p 5433 -U nexus_test_app -d nexus -c 'SELECT 1'`
+- `sudo -u danaco-nexus-test env LD_LIBRARY_PATH=/danaco-nexus/danaco-services/postgresql/usr/lib/x86_64-linux-gnu /danaco-nexus/danaco-services/postgresql/usr/lib/postgresql/18/bin/psql -h /run/danaco-nexus-gniazda -p 5433 -U nexus_test_app -d nexus -c 'SELECT 1'`
   → odmowa (`no pg_hba.conf entry`); ten sam z `-d nexus_przedsionek` → `1`.
 - Token przedsionka na kolekcji produkcji → 403:
   `sudo -u danaco-nexus-test sh -c 'printf "api-key: %s\n" "$(cat /danaco-nexus/danaco-projects/danaco-nexus-1.0/nexus/przedsionek/konfiguracja/qdrant-api-key)" > "$TMPDIR/h"; curl -s -o /dev/null -w "%{http_code}\n" -H @"$TMPDIR/h" http://127.0.0.1:6335/collections/nexus_documents; rm -f "$TMPDIR/h"'`.

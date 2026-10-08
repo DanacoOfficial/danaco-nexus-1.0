@@ -14,7 +14,7 @@ jednym poleceniem; wzór protokołu próbnego restartu jest na końcu.
   — do Z55 Valkey nie było w ich zależnościach); worker i przedsionek także po Qdrant i LanguageTool (`Wants=`).
   Wszystkie usługi wymagają montowania `/danaco` (`RequiresMountsFor=`).
 - W tym samym rozruchu 28.09 brama `danaco-caddy` padała przez kilka sekund na nieistniejącej ścieżce programu
-  (przeniesienie Caddy do `/danaco/uslugi`) — przy zmianach ścieżek programów usług po instalacji sprawdzić
+  (przeniesienie Caddy do `/danaco-nexus/danaco-services`) — przy zmianach ścieżek programów usług po instalacji sprawdzić
   `systemctl cat danaco-caddy | grep ExecStart` przed restartem.
 
 ## Lista kontrolna

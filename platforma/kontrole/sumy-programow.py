@@ -42,7 +42,7 @@ from typing import TextIO
 REJESTR = Path(os.environ.get("NEXUS_REJESTR_PROGRAMOW", "/danaco-nexus/danaco-programs/katalog/rejestr"))
 BLOK = 1 << 20
 #: Jedyne miejsca, w których ``--root`` zmienia właściciela i tryb.
-KORZENIE_UTWARDZANE = (Path("/danaco-nexus/danaco-programs"), Path("/danaco/uslugi"))
+KORZENIE_UTWARDZANE = (Path("/danaco-nexus/danaco-programs"), Path("/danaco-nexus/danaco-services"))
 #: Pamięć podręczna Pythona powstaje w katalogach programów sama — nie jest zmianą programu.
 POMIJANE_KATALOGI = frozenset({"__pycache__"})
 POMIJANE_ROZSZERZENIA = (".pyc",)
