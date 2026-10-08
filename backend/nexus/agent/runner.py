@@ -603,8 +603,8 @@ def ustawienia_przebiegu(
 
 #: Granica długości opisów narzędzi i instrukcji serwerów MCP w CLI (domyślnie 2048 znaków). Instrukcja
 #: serwera narzędzi niesie drzewo dziedzin programów; ucięta na domyślnej granicy gubiła dziedziny
-#: z końca listy (model widział 8 z 15).
-LIMIT_OPISOW_MCP = 16_000
+#: z końca listy (model widział 8 z 15). Drzewo z wykazem maszyn ma ok. 8,5 tys. znaków (10.2026), stąd zapas.
+LIMIT_OPISOW_MCP = 32_000
 
 #: Plik z odpowiedzią hooka ``SubagentStart`` (dziedziny programów dla podagenta) w katalogu hooków.
 DZIEDZINY_PODAGENTA = "dziedziny-podagenta.json"
