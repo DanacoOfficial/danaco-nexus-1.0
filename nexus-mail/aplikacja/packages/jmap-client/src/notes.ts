@@ -101,10 +101,17 @@ export class NotesApi {
           textBody: [{ partId: 'body', type: 'text/plain' }],
         },
       },
-      ...(replaces ? { destroy: [replaces] } : {}),
     });
     const id = (response.created?.['note'] as { id: Id } | undefined)?.id;
     if (!id) throw new Error(response.notCreated?.['note']?.type ?? 'note not saved');
+    // The old version goes only once the new one exists (as with drafts in MailApi.saveDraft); a
+    // version already gone elsewhere does not turn a saved note into an error.
+    if (replaces) {
+      await this.client.call<SetResponse<Email>>('Email/set', {
+        accountId: this.accountId,
+        destroy: [replaces],
+      });
+    }
     return id;
   }
 

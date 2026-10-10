@@ -73,7 +73,10 @@ describe('NotesApi', () => {
     await notes.remove('n1');
     const sets = server.calls.filter(([name]) => name === 'Email/set').map(([, args]) => args);
     expect(sets[0]).toMatchObject({ create: { note: { mailboxIds: { m9: true }, subject: 'Plan' } } });
-    expect(sets[1]).toMatchObject({ destroy: ['n3'] });
+    // An edit creates the new version first and removes the old one in a call of its own.
+    expect(sets[1]).toMatchObject({ create: { note: { subject: 'Plan' } } });
+    expect(sets[1]?.['destroy']).toBeUndefined();
+    expect(sets[2]).toMatchObject({ destroy: ['n3'] });
     expect(server.calls.filter(([name]) => name === 'Mailbox/get')).toHaveLength(1);
   });
 

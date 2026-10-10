@@ -276,8 +276,13 @@ describe('mail operations', () => {
 
   it('saves drafts with bodies, recipients and attachments and replaces an older draft', async () => {
     let saved: Record<string, unknown> = {};
+    const destroyed: unknown[] = [];
     const { api } = mail({
       'Email/set': (args) => {
+        if (args['destroy']) {
+          destroyed.push(args['destroy']);
+          return { destroyed: args['destroy'] };
+        }
         saved = args;
         return { created: { draft: { id: 'd2' } } };
       },
@@ -298,8 +303,10 @@ describe('mail operations', () => {
       'd1',
     );
     expect(id).toBe('d2');
+    // The old draft goes in a call of its own, after the new one was created.
+    expect(destroyed).toEqual([['d1']]);
+    expect(saved['destroy']).toBeUndefined();
     expect(saved).toMatchObject({
-      destroy: ['d1'],
       create: {
         draft: {
           mailboxIds: { drafts: true },
