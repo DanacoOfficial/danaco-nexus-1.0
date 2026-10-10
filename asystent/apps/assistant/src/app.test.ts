@@ -116,7 +116,12 @@ describe('POST /v1/assistant/:task', () => {
         task: 'summarize',
         provider: 'ollama',
         outcome: 'ok',
-        inputChars: MAIL.text.length,
+        inputChars:
+          MAIL.from.length +
+          MAIL.to.join(', ').length +
+          MAIL.subject.length +
+          MAIL.date.length +
+          MAIL.text.length,
       }),
     ]);
     expect(JSON.stringify(events)).not.toContain('sali B');
@@ -163,6 +168,18 @@ describe('POST /v1/assistant/:task', () => {
       )
       .send({ messages: [MAIL] });
     expect(unscoped.status).toBe(401);
+    const unexpiring = await request(server)
+      .post('/v1/assistant/summarize')
+      .set(
+        'authorization',
+        `Bearer ${await new SignJWT({ sub: 'u1', scope: 'nexus.mail', client_id: 'nexus-mail-web' })
+          .setProtectedHeader({ alg: 'ES256', kid: 'k1', typ: 'at+jwt' })
+          .setIssuer(ISSUER)
+          .setAudience('nexus-mail')
+          .sign(signingKey)}`,
+      )
+      .send({ messages: [MAIL] });
+    expect(unexpiring.status).toBe(401);
     const basic = await request(server)
       .post('/v1/assistant/summarize')
       .set('authorization', 'Basic eDp5')
@@ -192,6 +209,29 @@ describe('POST /v1/assistant/:task', () => {
       .set('authorization', token)
       .send({ messages: [{ ...MAIL, text: 'x'.repeat(1001) }], question: 'Co?' });
     expect(large.status).toBe(413);
+    const longHeaders = await request(server)
+      .post('/v1/assistant/summarize')
+      .set('authorization', token)
+      .send({ messages: [{ ...MAIL, to: Array.from({ length: 4 }, () => 'x'.repeat(300)), text: '' }] });
+    expect(longHeaders.status).toBe(413);
+  });
+
+  it('answers unknown routes and malformed bodies with problem documents', async () => {
+    const { server } = await start([provider('ollama', ANSWER)]);
+    const unknown = await request(server).get('/v1/unknown');
+    expect(unknown.status).toBe(404);
+    expect(unknown.headers['content-type']).toContain('application/problem+json');
+    expect(JSON.parse(unknown.text)).toMatchObject({
+      status: 404,
+      title: 'Not Found',
+      instance: '/v1/unknown',
+    });
+    const malformed = await request(server)
+      .post('/v1/assistant/summarize')
+      .set('content-type', 'application/json')
+      .send('{"messages":');
+    expect(malformed.status).toBe(400);
+    expect(JSON.parse(malformed.text)).toMatchObject({ status: 400, title: 'Bad Request' });
   });
 
   it('limits requests per user with Retry-After', async () => {

@@ -62,6 +62,11 @@ export class AssistantController {
   @Post(':task')
   async run(@Req() request: Request, @Res() response: Response): Promise<void> {
     const instance = request.originalUrl;
+    // Listening before the first await: a client gone during token checks must still cancel the model call.
+    const abort = new AbortController();
+    response.on('close', () => {
+      abort.abort();
+    });
     const token = bearerToken(request.headers.authorization);
     const caller = token ? await this.verify(token) : null;
     if (!caller) {
@@ -83,7 +88,16 @@ export class AssistantController {
       );
       return;
     }
-    const inputChars = body.data.messages.reduce((sum, mail) => sum + mail.text.length, 0);
+    const inputChars = body.data.messages.reduce(
+      (sum, mail) =>
+        sum +
+        mail.from.length +
+        mail.to.join(', ').length +
+        mail.subject.length +
+        mail.date.length +
+        mail.text.length,
+      body.data.question?.length ?? 0,
+    );
     if (inputChars > this.config.MAX_INPUT_CHARS) {
       sendProblem(
         response,
@@ -104,10 +118,6 @@ export class AssistantController {
     }
 
     const started = Date.now();
-    const abort = new AbortController();
-    response.on('close', () => {
-      abort.abort();
-    });
     const conversation = buildConversation(task.data, body.data.messages, body.data.question);
     let provider: string | null = null;
     let answer = '';

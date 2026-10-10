@@ -5,6 +5,7 @@ import { ModelGateway, RateLimiter } from '@nexus-mail/model-gateway';
 import { AppModule, type AssistantDependencies } from './app.module.js';
 import { tokenVerifier } from './auth.js';
 import type { AppConfig } from './config.js';
+import { ProblemFilter } from './problem.js';
 import { providerChain } from './providers.js';
 
 type Write = (line: string) => void;
@@ -72,6 +73,7 @@ export async function createApp(
     bodyParser: false,
   });
   app.useBodyParser('json', { limit: '2mb' });
+  app.useGlobalFilters(new ProblemFilter());
   app.disable('x-powered-by');
   return app;
 }
