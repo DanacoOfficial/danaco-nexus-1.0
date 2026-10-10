@@ -31,8 +31,8 @@ logger = logging.getLogger(__name__)
 BEZ_PAMIECI = {"Cache-Control": "no-store"}
 KOD_BRAK_SYNCHRONIZACJI = "wymagana_synchronizacja_chmury"
 KOMUNIKAT_BRAK_SYNCHRONIZACJI = (
-    "Chmura w przeglądarce (WebDAV) wymaga planu z synchronizacją: Pro albo Grupa. "
-    "Plan zmienisz na stronie Nexusa."
+    "Chmura w przeglądarce (WebDAV) jest w planach Professional i Ultra AI. "
+    "Plan zmienisz w panelu konta Nexus Home."
 )
 #: Najwięcej wydarzeń w odpowiedzi ``kalendarz/nastepne`` (karta „Następne” nowej karty).
 NASTEPNE_WYDARZENIA = 3

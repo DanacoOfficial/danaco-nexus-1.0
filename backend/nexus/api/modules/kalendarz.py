@@ -230,7 +230,7 @@ async def sync_info(request: Request) -> dict[str, str]:
     if konto is None:
         raise HTTPException(
             status.HTTP_403_FORBIDDEN,
-            "Synchronizacja kalendarza z telefonem jest w planach Pro i Grupa, razem z synchronizacją "
-            "chmury. Terminy widzisz i dodajesz w module Kalendarz.",
+            "Synchronizacja kalendarza z telefonem jest w planach Professional i Ultra AI, "
+            "razem z synchronizacją chmury. Terminy widzisz i dodajesz w module Kalendarz.",
         )
     return {"caldav_url": caldav_url(settings), "user": konto.uid}

@@ -134,7 +134,7 @@ def komunikat_braku_miejsca(limity: Limity, zajete: int, nazwa: str = "") -> str
 
     Wspólny dla wysyłki (``nexus/api/files.py``) i importu z chmury
     (``nexus/api/modules/cloud.py``). Rada o wyższym planie pada tylko wtedy, gdy wyższy
-    plan daje więcej miejsca: Pro i Grupa mają po 2 GB na osobę.
+    plan daje więcej miejsca (``jest_plan_z_wieksza_przestrzenia``).
     """
     opis = opis_przestrzeni(limity.przestrzen_mb)
     wolne = limity.przestrzen_mb * 1024 * 1024 - zajete

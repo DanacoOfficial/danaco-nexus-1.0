@@ -859,7 +859,7 @@ async def sync_info(request: Request) -> dict[str, Any]:
         if konto is None:
             raise HTTPException(
                 status.HTTP_403_FORBIDDEN,
-                "Synchronizacja z komputerem i telefonem jest w planach Pro i Grupa. "
+                "Synchronizacja z komputerem i telefonem jest w planach Professional i Ultra AI. "
                 "Plan zmienisz w module Twój plan.",
             )
         uzytkownik = konto.uid
