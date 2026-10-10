@@ -229,7 +229,7 @@ z User-Agent). Obrazy i kroje wiadomości leżą pod `/marka/e-mail/v1/` (`front
 | Droga | Wiadomości |
 |---|---|
 | kolejka `poczta_kolejka` → proces roboczy (`nexus.portal.kolejka_poczty`) | formularz kontaktowy (`nexus.portal.zgloszenia`): `kontakt-zespol` na adres `NEXUS_PORTAL_KONTAKT_ZESPOL` (pusty = adres pomocy) z Reply-To nadawcy, `kontakt-potwierdzenie` na adres z formularza; publikacja stron ponad limit planu (`nexus.platnosci.publikacja`, pętla produkcyjna): `strony-wycofanie` |
-| Nexus Home (`nexus_home/poczta`) | `potwierdzenie-adresu`, `reset-hasla`, `haslo-zmienione`, `konto-usuniete`, `zmiana-dokumentow` (`nexus-home-cli zmiana-dokumentow`); pozostałe wiadomości kont, płatności i grup — stan w `docs/poczta/lista-kontrolna.md` |
+| Nexus Home (`nexus_home/poczta`) | `potwierdzenie-adresu`, `reset-hasla`, `haslo-zmienione`, `konto-usuniete`, `zmiana-dokumentow` (`nexus-home-cli zmiana-dokumentow`); pozostałe wiadomości kont, płatności i grup — stan w `dokumentacja/poczta/lista-kontrolna.md` |
 
 **Wiadomości aktywacyjne** (`pierwsze-zadanie`, blok „Pierwsze zadanie na próbę” w powitaniu) odeszły
 z Nexusa razem z kontami (`nexus.portal.cykl_zycia` usunięty 07.10.2026); Nexus Home ich nie wysyła —
