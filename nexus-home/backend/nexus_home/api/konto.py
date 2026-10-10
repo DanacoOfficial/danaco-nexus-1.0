@@ -129,7 +129,7 @@ async def rejestracja(payload: Rejestracja, request: Request, response: Response
             "Rejestracja jest wyłączona. Napisz do nas przez formularz kontaktowy, aby dostać dostęp.",
         )
     licznik = _limit(request, "rejestracja")
-    adres_ip = client_ip(request)
+    adres_ip = grupa_adresu(client_ip(request))
     _sprawdz_limit(licznik, adres_ip)
     async with _baza(request).session() as session:
         try:
@@ -232,7 +232,7 @@ async def zmien_haslo(
 ) -> dict[str, bool]:
     """Zmienia hasło (wymaga obecnego); ``wyloguj_wszedzie`` kończy sesje i logowania aplikacji."""
     licznik = _limit(request, "haslo")
-    adres_ip = client_ip(request)
+    adres_ip = grupa_adresu(client_ip(request))
     _sprawdz_limit(licznik, adres_ip)
     async with _baza(request).session() as session:
         record = await session.get(PortalUser, user.id)
@@ -314,7 +314,7 @@ async def ustaw_nowe_haslo(payload: NoweHaslo, request: Request) -> dict[str, bo
     """Nowe hasło z odsyłacza: kończy wszystkie sesje i logowania aplikacji (ktoś mógł znać stare hasło)."""
     konta.sprawdz_naglowek(request)
     licznik = _limit(request, "odzyskiwanie-token")
-    adres_ip = client_ip(request)
+    adres_ip = grupa_adresu(client_ip(request))
     _sprawdz_limit(licznik, adres_ip)
     async with _baza(request).session() as session:
         try:
@@ -357,7 +357,7 @@ async def potwierdz_adres(payload: PotwierdzenieAdresu, request: Request) -> dic
     """Potwierdza adres tokenem z odsyłacza; nie wymaga logowania (odsyłacz bywa otwierany na telefonie)."""
     konta.sprawdz_naglowek(request)
     licznik = _limit(request, "potwierdzenie-token")
-    adres_ip = client_ip(request)
+    adres_ip = grupa_adresu(client_ip(request))
     _sprawdz_limit(licznik, adres_ip)
     async with _baza(request).session() as session:
         try:
@@ -382,7 +382,7 @@ async def usun_konto(
             f"Wpisz słowo {konta.POTWIERDZENIE_USUNIECIA}, aby potwierdzić usunięcie konta.",
         )
     licznik = _limit(request, "usuniecie")
-    adres_ip = client_ip(request)
+    adres_ip = grupa_adresu(client_ip(request))
     _sprawdz_limit(licznik, adres_ip)
     async with _baza(request).session() as session:
         record = await session.get(PortalUser, user.id)

@@ -21,7 +21,7 @@ from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse, Resp
 from sqlalchemy import delete
 
 from nexus_home import dostep, konta
-from nexus_home.api.auth import LoginThrottle, client_ip, token_hash
+from nexus_home.api.auth import LoginThrottle, client_ip, grupa_adresu, token_hash
 from nexus_home.config import Settings
 from nexus_home.db import Database
 from nexus_home.models.konta import PortalSession
@@ -251,7 +251,7 @@ async def token(request: Request) -> Response:
     if not wystawca(_ustawienia(request)):
         return _nieskonfigurowany()
     limit: LoginThrottle = request.app.state.oidc_throttle
-    adres_ip = client_ip(request)
+    adres_ip = grupa_adresu(client_ip(request))
     # Serwer aplikacji (witryna Nexusa) odświeża tokeny wszystkich swoich sesji z jednego adresu:
     # licznik po adresie zablokowałby wszystkich jego użytkowników naraz, więc z kluczem aplikacji go nie ma.
     if dostep.aplikacja_zadania(_ustawienia(request), request) is not None:
