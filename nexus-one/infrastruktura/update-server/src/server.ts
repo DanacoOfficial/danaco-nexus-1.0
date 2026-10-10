@@ -148,7 +148,14 @@ export function createHandler(options: ServerOptions) {
   async function repoFile(res: ServerResponse, relative: string) {
     if (!options.repoDir) throw new HttpError(404, 'Not Found');
     const root = resolve(options.repoDir);
-    const file = resolve(root, decodeURIComponent(relative));
+    let decoded;
+    try {
+      decoded = decodeURIComponent(relative);
+    } catch {
+      // A malformed percent-encoding names no file of the repository.
+      throw new HttpError(404, 'Not Found');
+    }
+    const file = resolve(root, decoded);
     if (!file.startsWith(`${root}${sep}`)) throw new HttpError(404, 'Not Found');
     let info;
     try {

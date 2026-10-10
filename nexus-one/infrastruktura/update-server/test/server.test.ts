@@ -183,6 +183,8 @@ describe('package repository', () => {
     // Dot segments are resolved by the URL parser before routing.
     expect((await fetch(`${repo}/repo/%2e%2e/secret`)).status).toBe(405);
     expect((await fetch(`${repo}/repo/missing`)).status).toBe(404);
+    // A malformed percent-encoding names no file: 404, not a server error.
+    expect((await fetch(`${repo}/repo/pool/%E0%A4%A`)).status).toBe(404);
     expect((await fetch(`${repo}/repo/dists`)).status).toBe(404);
   });
 });

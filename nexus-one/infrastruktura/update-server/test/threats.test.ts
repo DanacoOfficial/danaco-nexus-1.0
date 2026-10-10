@@ -59,12 +59,16 @@ describe('threat list', () => {
   it('downloads every source and keeps the old list when the new one is empty', async () => {
     const path = join(dir, 'hosts.txt');
     const fetched: string[] = [];
-    const fetchOk = (async (url: string) => {
+    const signals: (AbortSignal | null | undefined)[] = [];
+    const fetchOk = (async (url: string, init?: RequestInit) => {
       fetched.push(url);
+      signals.push(init?.signal);
       return new Response(url === SOURCES[0] ? '127.0.0.1 evil.example\n' : 'phish.example\n');
     }) as unknown as typeof fetch;
     expect(await updateThreatList(path, fetchOk, () => new Date(0))).toBe(2);
     expect(fetched).toEqual([...SOURCES]);
+    // A source that never answers must not hold the daily update forever.
+    expect(signals.every((signal) => signal instanceof AbortSignal)).toBe(true);
     expect(readFileSync(path, 'utf8')).toContain('evil.example\nphish.example\n');
     const empty = (async () => new Response('# nothing\n')) as unknown as typeof fetch;
     await expect(updateThreatList(path, empty)).rejects.toThrow('empty list');
