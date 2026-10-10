@@ -6,7 +6,7 @@ NEXUS_WORKSPACE_ROOT="$(cd "${NEXUS_BROWSER_ROOT}/.." && pwd)"
 : "${NEXUS_CACHE_ROOT:=${XDG_CACHE_HOME:-/danaco-nexus/danaco-cache/konta/${USER}}/nexus-one}"
 : "${DEPOT_TOOLS_DIR:=/danaco-nexus/danaco-programs/kod/chromium/depot_tools}"
 # Drzewo budowy: twarde dowiązania czystych źródeł z programów serwera (chromium-drzewo) + wyniki out/.
-: "${CHROMIUM_SRC_PARENT:=/danaco-nexus/danaco-projects/danaco-nexus-1.0/nexus-one/budowa/chromium}"
+: "${CHROMIUM_SRC_PARENT:=/danaco-nexus/danaco-projects/danaco-nexus-1.0/build/nexus-one/chromium}"
 CHROMIUM_SRC="${CHROMIUM_SRC_PARENT}/src"
 export NEXUS_BROWSER_ROOT NEXUS_WORKSPACE_ROOT NEXUS_CACHE_ROOT DEPOT_TOOLS_DIR CHROMIUM_SRC_PARENT CHROMIUM_SRC
 export PATH="${DEPOT_TOOLS_DIR}:${PATH}"
