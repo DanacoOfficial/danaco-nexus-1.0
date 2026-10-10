@@ -1,5 +1,5 @@
 """Polecenia Nexus Home: ``schemat``, ``oidc-klucze``, ``klucz-aplikacji``, ``przenies-konta``,
-``plany-platformy``, ``platnosci``, ``usuwanie-sync``, ``poczta``.
+``plany-platformy``, ``platnosci``, ``usuwanie-sync``, ``poczta``, ``zmiana-dokumentow``.
 
 Wyjście podaje identyfikatory kluczy (``kid``), identyfikatory obiektów Stripe i liczby wierszy — nigdy
 treści kluczy OIDC ani danych kont. Wyjątek: ``klucz-aplikacji`` drukuje nowy klucz aplikacji jeden raz.
@@ -12,6 +12,7 @@ import asyncio
 import os
 import secrets
 import sys
+from datetime import date
 from pathlib import Path
 
 from nexus_home import sync_usuwanie
@@ -23,7 +24,7 @@ from nexus_home.oidc.klucze import magazyn
 from nexus_home.platnosci.alarm_przydzialu import platnosci_bez_przydzialu
 from nexus_home.platnosci.zdarzenia import ponow_zdarzenia, stan_dziennika
 from nexus_home.poczta import kolejka as kolejka_poczty
-from nexus_home.poczta import smtp
+from nexus_home.poczta import smtp, wiadomosci, zmiana_dokumentow
 from nexus_home.przeniesienie_kont import BladPrzeniesienia, opis_wyniku, przenies_konta
 from nexus_home.przeniesienie_planow import opis_wyniku as opis_planow
 from nexus_home.przeniesienie_planow import przenies_plany
@@ -175,6 +176,34 @@ async def _poczta(dzialanie: str) -> tuple[str, int]:
     return "\n".join(wiersze), kod
 
 
+async def _zmiana_dokumentow(zapowiedz: zmiana_dokumentow.Zapowiedz, wyslij: bool) -> str:
+    """Bez ``wyslij`` tylko temat i liczba odbiorców; z ``wyslij`` zapowiedź trafia do kolejki poczty."""
+    zmiana_dokumentow.sprawdz(zapowiedz, zmiana_dokumentow.dzis())
+    settings = get_settings()
+    uwaga = (
+        ""
+        if settings.poczta_plik.is_file()
+        else f"UWAGA: brak pliku konta SMTP ({settings.poczta_plik}) — wiadomości poczekają w kolejce.\n"
+    )
+    zmienne = zmiana_dokumentow.zmienne(zapowiedz, settings)
+    temat = wiadomosci.zbuduj(
+        zmiana_dokumentow.KOD, settings, {**zmienne, "email": "klient@example.com", "imie": ""}
+    ).temat
+    database = Database(settings.database_url)
+    try:
+        await database.create_schema()
+        if not wyslij:
+            liczba = len(await zmiana_dokumentow.odbiorcy(database))
+            return f"{uwaga}Podgląd: wiadomość „{temat}” dla kont: {liczba}. Zakolejkuje ją --wyslij."
+        liczba, dodane = await zmiana_dokumentow.zakolejkuj(database, zapowiedz, settings)
+    finally:
+        await database.close()
+    return (
+        f"{uwaga}Wiadomość „{temat}” w kolejce: dodano {dodane}, odbiorców {liczba}, "
+        f"wcześniej zakolejkowane {liczba - dodane}."
+    )
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="nexus-home-cli", description="Administracja Nexus Home")
     polecenia = parser.add_subparsers(dest="command", required=True)
@@ -218,6 +247,17 @@ def main(argv: list[str] | None = None) -> int:
         "kontrola (konto SMTP i kolejka; kod 1, gdy coś wymaga uwagi)",
     )
     poczta.add_argument("dzialanie", choices=("ponow", "kontrola"))
+    dokumenty = polecenia.add_parser(
+        "zmiana-dokumentow",
+        help="Zapowiedz wszystkim kontom zmianę regulaminu albo polityki prywatności (min. 14 dni wcześniej)",
+    )
+    dokumenty.add_argument("--od", required=True, help="Data wejścia w życie, RRRR-MM-DD")
+    dokumenty.add_argument(
+        "--dokument", action="append", required=True, help="regulamin=WERSJA albo prywatnosc=WERSJA"
+    )
+    dokumenty.add_argument("--zmiana", action="append", required=True, help="Zdanie o zmianie (1-5 razy)")
+    dokumenty.add_argument("--odsylacz", default="", help="Adres dokumentu (domyślnie strona pierwszego)")
+    dokumenty.add_argument("--wyslij", action="store_true", help="Zakolejkuj (bez tego: podgląd)")
     argumenty = parser.parse_args(argv)
 
     if argumenty.command == "schemat":
@@ -240,6 +280,18 @@ def main(argv: list[str] | None = None) -> int:
         opis, kod = asyncio.run(_poczta(argumenty.dzialanie))
         print(opis)
         return kod
+    elif argumenty.command == "zmiana-dokumentow":
+        try:
+            zapowiedz = zmiana_dokumentow.Zapowiedz(
+                data_wejscia=date.fromisoformat(argumenty.od),
+                dokumenty=dict(pozycja.partition("=")[::2] for pozycja in argumenty.dokument),
+                zmiany=list(argumenty.zmiana),
+                odsylacz=argumenty.odsylacz,
+            )
+            print(asyncio.run(_zmiana_dokumentow(zapowiedz, argumenty.wyslij)))
+        except ValueError as blad:
+            print(str(blad), file=sys.stderr)
+            return 1
     else:
         adres = argumenty.zrodlo or os.environ.get(ZMIENNA_ZRODLA, "")
         if not adres:
