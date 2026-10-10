@@ -37,7 +37,7 @@ import {
   type ZrodloPliku,
 } from "./panele/model";
 import { UkladPaneli, useInfoPanelu } from "./panele/UkladPaneli";
-import { odczytajUklad, useSkrotyPaneli, useUkladPaneli } from "./panele/useUkladPaneli";
+import { odczytajUklad, useSkrotyPaneli, useUkladPaneli, zapomnijUklad } from "./panele/useUkladPaneli";
 import type { RenderyZawartosci } from "./panele/ZawartoscPaneluWidok";
 import { wgrajZalacznik } from "./zalacznikDoRozmowy";
 import { adresZUkladu, indeksGlownegoPanelu, routePath, SCIEZKA, ukladZTrasy, type Route } from "./route";
@@ -515,7 +515,10 @@ export function Workspace({ username, cloudUrl, route, navigate, onLoggedOut }: 
       if (adres === null) {
         setWylogowanie(false);
         pokazBlad("Nie udało się wylogować — sprawdź połączenie i spróbuj ponownie.");
-      } else if (adres) window.location.assign(adres);
+        return;
+      }
+      zapomnijUklad();
+      if (adres) window.location.assign(adres);
       else onLoggedOut();
     });
   }, [onLoggedOut, pokazBlad]);
