@@ -105,6 +105,13 @@ def test_reply_headers_and_build_message() -> None:
     assert message["Message-ID"].endswith("@danaco-group.pl>")
     with pytest.raises(MailError, match="Nieprawidłowy adres"):
         build_message(config, ["to nie adres"], "x", "y")
+    # Koniec wiersza w temacie albo w identyfikatorze odpowiedzi nie tworzy nowego nagłówka.
+    wstrzykniety = build_message(
+        config, [headers["to"]], "Temat\r\nBcc: obcy@example.com", "x", in_reply_to="<a@b>\r\nX-Inny: 1"
+    )
+    assert wstrzykniety["Subject"] == "Temat Bcc: obcy@example.com"
+    assert wstrzykniety["Bcc"] is None and wstrzykniety["X-Inny"] is None
+    assert wstrzykniety["In-Reply-To"] == "<a@b> X-Inny: 1"
 
 
 def load_config_from(data: dict[str, object], tmp: Path | None = None) -> object:
@@ -667,3 +674,37 @@ def test_polaczenie_z_poczta_idzie_na_adres_sprawdzony_w_dns(monkeypatch: pytest
     with pytest.raises(OSError):
         mail._polacz_smtp(konfiguracja, 5)
     assert polaczenia == ["5.39.69.152", "5.39.69.152", "5.39.69.152"]
+
+
+def test_imap_na_porcie_143_podnosi_polaczenie_do_tls(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Port 143 to IMAP jawny z STARTTLS przed logowaniem; nieudane STARTTLS zamyka gniazdo."""
+    import imaplib
+    import ssl
+
+    from nexus import mail
+
+    zdarzenia: list[str] = []
+    blad_imap = imaplib.IMAP4.error
+
+    class Imap:
+        error = blad_imap
+
+        def __init__(self, host: str, port: int, timeout: float | None = None) -> None:
+            self.host, self.port = host, port
+            zdarzenia.append(f"polacz {host}:{port}")
+
+        def starttls(self, ssl_context: ssl.SSLContext | None = None) -> None:
+            zdarzenia.append("starttls")
+            if self.host == "bez-tls.example.com":
+                raise blad_imap("STARTTLS niedostępne")
+
+        def shutdown(self) -> None:
+            zdarzenia.append("zamknij")
+
+    monkeypatch.setattr(imaplib, "IMAP4", Imap)
+    kontekst = ssl.create_default_context()
+    mail._imap_na_adres("poczta.example.com", ("5.39.69.152",), 143, kontekst, 5)
+    assert zdarzenia == ["polacz poczta.example.com:143", "starttls"]
+    with pytest.raises(blad_imap):
+        mail._imap_na_adres("bez-tls.example.com", ("5.39.69.152",), 143, kontekst, 5)
+    assert zdarzenia[-2:] == ["starttls", "zamknij"]
