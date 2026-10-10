@@ -451,17 +451,33 @@ def _z_narzedziami(kod: str) -> str:
     return znacznik + kod
 
 
+class PlikZDeskryptora(FileResponse):
+    """Plik wysyłany z otwartego deskryptora (``/proc/self/fd``): podmiana ścieżki go nie zmieni."""
+
+    def __init__(self, fd: int, **ustawienia: Any) -> None:
+        self._fd = fd
+        super().__init__(f"/proc/self/fd/{fd}", **ustawienia)
+
+    async def __call__(self, scope: Any, receive: Any, send: Any) -> None:
+        try:
+            await super().__call__(scope, receive, send)
+        finally:
+            os.close(self._fd)
+
+
 def _site_response(
     path: Path,
     status_code: int = 200,
     cache: str = "no-cache",
     narzedzia: bool = False,
+    fd: int | None = None,
 ) -> Response:
     """Odpowiedź z plikiem strony.
 
     `narzedzia=True` (wyłącznie tryb podglądu, nigdy strona opublikowana) wstrzykuje do
     dokumentów HTML skrypt narzędzi inspekcji. Nagłówki, w tym `SITE_CSP` z piaskownicą bez
     `allow-same-origin`, pozostają takie same: skrypt jest własny (`script-src 'self'`).
+    `fd` — otwarty deskryptor pliku `path`: odpowiedź czyta z niego i go zamyka.
     """
     media_type = TEXT_TYPES.get(path.suffix.lower()) or guess_mime(path.name)
     headers = {
@@ -476,13 +492,19 @@ def _site_response(
         "Access-Control-Allow-Origin": "*",
     }
     if narzedzia and path.suffix.lower() in (".html", ".htm"):
-        kod = path.read_bytes().decode("utf-8", errors="replace")
+        if fd is None:
+            dane = path.read_bytes()
+        else:
+            with os.fdopen(fd, "rb") as plik:
+                dane = plik.read()
         return Response(
-            _z_narzedziami(kod),
+            _z_narzedziami(dane.decode("utf-8", errors="replace")),
             status_code=status_code,
             media_type=media_type,
             headers={**headers, "Cache-Control": "no-store"},
         )
+    if fd is not None:
+        return PlikZDeskryptora(fd, status_code=status_code, media_type=media_type, headers=headers)
     return FileResponse(path, status_code=status_code, media_type=media_type, headers=headers)
 
 

@@ -51,7 +51,7 @@ from nexus.agent.przestrzenie import (
 )
 from nexus.agent.runner import piaskownica_wlaczona, siec_hosta
 from nexus.api.auth import require_session, wlasciciel
-from nexus.api.modules.strony import SITE_CSP, _not_found, _site_response
+from nexus.api.modules.strony import SITE_CSP, PlikZDeskryptora, _not_found, _site_response
 from nexus.config import Settings
 from nexus.db import ADMIN_OWNER, Conversation, Database, Run
 
@@ -145,6 +145,49 @@ def _inside(root: Path, relative: str) -> Path:
 
 def _relative(root: Path, path: Path) -> str:
     return path.relative_to(root.resolve()).as_posix()
+
+
+# ``safe_path`` sprawdza ścieżkę, ale terminal konta może potem podmienić jej człon na dowiązanie
+# poza projekt. Operacje API otwierają więc ścieżkę człon po członie od katalogu projektu
+# (``dir_fd`` i ``O_NOFOLLOW``): podmieniony człon kończy się błędem zamiast wyjściem poza projekt.
+_PODMIENIONA = "Ścieżka zmieniła się w trakcie operacji — spróbuj ponownie."
+
+
+def _czlony(root: Path, path: Path) -> list[str]:
+    return list(path.relative_to(root.resolve()).parts)
+
+
+def _otworz_katalog(root: Path, czlony: list[str], utworz: bool = False) -> int:
+    """Deskryptor katalogu ``root/czlony`` bez podążania za dowiązaniami; ``utworz`` zakłada brakujące."""
+    fd = os.open(root.resolve(), os.O_RDONLY | os.O_DIRECTORY)
+    try:
+        for czlon in czlony:
+            if utworz:
+                try:
+                    os.mkdir(czlon, 0o755, dir_fd=fd)
+                except FileExistsError:
+                    pass
+            nastepny = os.open(czlon, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW, dir_fd=fd)
+            os.close(fd)
+            fd = nastepny
+    except BaseException:
+        os.close(fd)
+        raise
+    return fd
+
+
+def _otworz_plik(root: Path, path: Path) -> int:
+    """Deskryptor zwykłego pliku projektu do odczytu; dowiązanie albo katalog dają ``OSError``."""
+    *katalogi, nazwa = _czlony(root, path)
+    katalog = _otworz_katalog(root, katalogi)
+    try:
+        fd = os.open(nazwa, os.O_RDONLY | os.O_NOFOLLOW, dir_fd=katalog)
+    finally:
+        os.close(katalog)
+    if not stat.S_ISREG(os.fstat(fd).st_mode):
+        os.close(fd)
+        raise IsADirectoryError(nazwa)
+    return fd
 
 
 def validate_clone_url(url: str) -> str:
@@ -345,12 +388,17 @@ async def read_file(name: str, request: Request, sciezka: str = Query(..., min_l
     """Treść pliku tekstowego do podglądu (duże pliki są skracane, binarne – tylko opis)."""
     root = await _project(request, name)
     path = _inside(root, sciezka)
-    if not path.is_file():
-        raise HTTPException(status.HTTP_404_NOT_FOUND, "Nie znaleziono pliku.")
     limit = _settings(request).kod_file_preview_kb * 1024
-    size = path.stat().st_size
-    with path.open("rb") as handle:
+    try:
+        fd = _otworz_plik(root, path)
+    except OSError:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Nie znaleziono pliku.") from None
+    with os.fdopen(fd, "rb") as handle:
+        size = os.fstat(handle.fileno()).st_size
         data = handle.read(limit)
+        # Skrót całego pliku (nie tylko pokazanego początku) – wartość dla nagłówka If-Match.
+        # Pliki większe niż limit zapisu nie są edytowane w oknie, więc ich skrótu nie liczymy.
+        skrot = await asyncio.to_thread(_sha256_pliku, handle) if size <= MAX_ZAPIS_BAJTOW else ""
     binary = b"\x00" in data[:8192]
     return {
         "path": _relative(root, path),
@@ -358,17 +406,15 @@ async def read_file(name: str, request: Request, sciezka: str = Query(..., min_l
         "binary": binary,
         "truncated": size > limit,
         "text": "" if binary else data.decode("utf-8", "replace"),
-        # Skrót całego pliku (nie tylko pokazanego początku) – wartość dla nagłówka If-Match.
-        # Pliki większe niż limit zapisu nie są edytowane w oknie, więc ich skrótu nie liczymy.
-        "sha256": await asyncio.to_thread(_sha256_pliku, path) if size <= MAX_ZAPIS_BAJTOW else "",
+        "sha256": skrot,
     }
 
 
-def _sha256_pliku(path: Path) -> str:
+def _sha256_pliku(uchwyt: Any) -> str:
+    uchwyt.seek(0)
     skrot = hashlib.sha256()
-    with path.open("rb") as uchwyt:
-        for kawalek in iter(lambda: uchwyt.read(1024 * 1024), b""):
-            skrot.update(kawalek)
+    for kawalek in iter(lambda: uchwyt.read(1024 * 1024), b""):
+        skrot.update(kawalek)
     return skrot.hexdigest()
 
 
@@ -407,40 +453,67 @@ def _komunikat_pracy_sesji(rozmowa: Conversation) -> str:
 _zamek_zapisu = threading.Lock()
 
 
-def _porownaj_i_zapisz(path: Path, dane: bytes, oczekiwany: str | None) -> tuple[str, bytes | None]:
+def _porownaj_i_zapisz(
+    root: Path, path: Path, dane: bytes, oczekiwany: str | None
+) -> tuple[str, bytes | None]:
     """Zapis atomowy z kontrolą wersji: plik tymczasowy w tym samym katalogu i ``rename``.
 
     Zwraca ``("ok", None)`` po zapisie albo ``("konflikt", bajty_serwera)``. Sprawdzenie
     i podmiana idą pod jednym zamkiem, więc dwa równoległe zapisy z tym samym ``If-Match``
     nie przejdą oba.
     """
+    *czlony, nazwa = _czlony(root, path)
     with _zamek_zapisu:
-        aktualne: bytes | None = None
-        if path.is_file():
-            aktualne = path.read_bytes()
-        elif path.exists():
-            raise HTTPException(status.HTTP_400_BAD_REQUEST, "Ścieżka wskazuje katalog, nie plik.")
-        if aktualne is None:
-            if oczekiwany:
-                return "konflikt", b""
-        elif not oczekiwany or hashlib.sha256(aktualne).hexdigest() != oczekiwany:
-            return "konflikt", aktualne
-        elif b"\x00" in aktualne[:8192]:
-            raise HTTPException(
-                status.HTTP_415_UNSUPPORTED_MEDIA_TYPE, "Plik binarny nie jest edytowany jako tekst."
-            )
-        path.parent.mkdir(parents=True, exist_ok=True)
-        uchwyt, tymczasowy = tempfile.mkstemp(dir=path.parent, prefix=".nexus-zapis-")
         try:
-            with os.fdopen(uchwyt, "wb") as plik:
-                plik.write(dane)
-                plik.flush()
-                os.fsync(plik.fileno())
-            os.chmod(tymczasowy, stat.S_IMODE(path.stat().st_mode) if aktualne is not None else 0o644)
-            os.replace(tymczasowy, path)
-        except BaseException:
-            Path(tymczasowy).unlink(missing_ok=True)
-            raise
+            katalog = _otworz_katalog(root, czlony, utworz=True)
+        except OSError:
+            raise HTTPException(status.HTTP_400_BAD_REQUEST, _PODMIENIONA) from None
+        try:
+            return _porownaj_i_zapisz_w(katalog, nazwa, dane, oczekiwany)
+        finally:
+            os.close(katalog)
+
+
+def _porownaj_i_zapisz_w(
+    katalog: int, nazwa: str, dane: bytes, oczekiwany: str | None
+) -> tuple[str, bytes | None]:
+    aktualne: bytes | None = None
+    tryb = 0o644
+    try:
+        opis = os.stat(nazwa, dir_fd=katalog, follow_symlinks=False)
+    except FileNotFoundError:
+        opis = None
+    if opis is not None:
+        if not stat.S_ISREG(opis.st_mode):
+            raise HTTPException(status.HTTP_400_BAD_REQUEST, "Ścieżka nie wskazuje zwykłego pliku.")
+        with os.fdopen(os.open(nazwa, os.O_RDONLY | os.O_NOFOLLOW, dir_fd=katalog), "rb") as plik:
+            aktualne = plik.read()
+        tryb = stat.S_IMODE(opis.st_mode)
+    if aktualne is None:
+        if oczekiwany:
+            return "konflikt", b""
+    elif not oczekiwany or hashlib.sha256(aktualne).hexdigest() != oczekiwany:
+        return "konflikt", aktualne
+    elif b"\x00" in aktualne[:8192]:
+        raise HTTPException(
+            status.HTTP_415_UNSUPPORTED_MEDIA_TYPE, "Plik binarny nie jest edytowany jako tekst."
+        )
+    tymczasowy = f".nexus-zapis-{uuid.uuid4().hex}"
+    flagi = os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW
+    uchwyt = os.open(tymczasowy, flagi, 0o600, dir_fd=katalog)
+    try:
+        with os.fdopen(uchwyt, "wb") as plik:
+            plik.write(dane)
+            plik.flush()
+            os.fchmod(plik.fileno(), tryb)
+            os.fsync(plik.fileno())
+        os.replace(tymczasowy, nazwa, src_dir_fd=katalog, dst_dir_fd=katalog)
+    except BaseException:
+        try:
+            os.unlink(tymczasowy, dir_fd=katalog)
+        except FileNotFoundError:
+            pass
+        raise
     return "ok", None
 
 
@@ -478,7 +551,9 @@ async def write_file(
     blokujaca = await _sesja_piszaca_we_wspolnym_drzewie(_database(request), name, owner)
     if blokujaca is not None:
         raise HTTPException(status.HTTP_409_CONFLICT, _komunikat_pracy_sesji(blokujaca))
-    wynik, serwerowe = await asyncio.to_thread(_porownaj_i_zapisz, path, dane, _wartosc_if_match(if_match))
+    wynik, serwerowe = await asyncio.to_thread(
+        _porownaj_i_zapisz, root, path, dane, _wartosc_if_match(if_match)
+    )
     if wynik == "konflikt":
         assert serwerowe is not None
         return JSONResponse(
@@ -496,9 +571,11 @@ async def download_file(name: str, request: Request, sciezka: str = Query(..., m
     """Pobranie pojedynczego pliku projektu."""
     root = await _project(request, name)
     path = _inside(root, sciezka)
-    if not path.is_file():
-        raise HTTPException(status.HTTP_404_NOT_FOUND, "Nie znaleziono pliku.")
-    return FileResponse(path, filename=path.name, media_type="application/octet-stream")
+    try:
+        fd = _otworz_plik(root, path)
+    except OSError:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Nie znaleziono pliku.") from None
+    return PlikZDeskryptora(fd, filename=path.name, media_type="application/octet-stream")
 
 
 def _write_zip(root: Path, target: Path, include_git: bool) -> None:
@@ -1153,12 +1230,16 @@ async def create_entry(
         raise HTTPException(status.HTTP_409_CONFLICT, "Taki plik lub katalog już istnieje.")
 
     def utworz() -> None:
-        if payload.katalog:
-            path.mkdir(parents=True)
-        else:
-            path.parent.mkdir(parents=True, exist_ok=True)
-            with path.open("xb"):
-                pass
+        *czlony, nazwa = _czlony(root, path)
+        katalog = _otworz_katalog(root, czlony, utworz=True)
+        try:
+            if payload.katalog:
+                os.mkdir(nazwa, 0o755, dir_fd=katalog)
+            else:
+                flagi = os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW
+                os.close(os.open(nazwa, flagi, 0o644, dir_fd=katalog))
+        finally:
+            os.close(katalog)
 
     try:
         await asyncio.to_thread(utworz)
@@ -1205,14 +1286,21 @@ async def upload_files(
         przyjete.append((nazwa, dane))
 
     def zapisz_wszystkie() -> None:
-        for nazwa, dane in przyjete:
-            with (cel / nazwa).open("xb") as uchwyt:
-                uchwyt.write(dane)
+        katalog = _otworz_katalog(root, _czlony(root, cel))
+        try:
+            for nazwa, dane in przyjete:
+                flagi = os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW
+                with os.fdopen(os.open(nazwa, flagi, 0o644, dir_fd=katalog), "wb") as uchwyt:
+                    uchwyt.write(dane)
+        finally:
+            os.close(katalog)
 
     try:
         await asyncio.to_thread(zapisz_wszystkie)
     except FileExistsError:
         raise HTTPException(status.HTTP_409_CONFLICT, "Plik o tej nazwie już istnieje.") from None
+    except OSError:
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, _PODMIENIONA) from None
     return [
         {"sciezka": _relative(root, cel / nazwa), "rozmiar": len(dane)} for nazwa, dane in przyjete
     ]
@@ -1235,8 +1323,17 @@ async def move_entry(
         raise HTTPException(status.HTTP_400_BAD_REQUEST, "Nie można przenieść katalogu do jego wnętrza.")
 
     def przenies() -> None:
-        cel.parent.mkdir(parents=True, exist_ok=True)
-        os.rename(zrodlo, cel)
+        *czlony_z, nazwa_z = _czlony(root, zrodlo)
+        *czlony_na, nazwa_na = _czlony(root, cel)
+        katalog_z = _otworz_katalog(root, czlony_z)
+        try:
+            katalog_na = _otworz_katalog(root, czlony_na, utworz=True)
+            try:
+                os.rename(nazwa_z, nazwa_na, src_dir_fd=katalog_z, dst_dir_fd=katalog_na)
+            finally:
+                os.close(katalog_na)
+        finally:
+            os.close(katalog_z)
 
     try:
         await asyncio.to_thread(przenies)
@@ -1259,10 +1356,25 @@ async def delete_entry(
     await _wolne_drzewo(request, name, owner)
     if not (wpis.exists() or wpis.is_symlink()):
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Nie znaleziono pliku ani katalogu.")
-    if wpis.is_dir() and not wpis.is_symlink():
-        await asyncio.to_thread(remove_tree, wpis)
-    else:
-        wpis.unlink()
+
+    def usun() -> None:
+        *czlony, nazwa = _czlony(root, wpis)
+        katalog = _otworz_katalog(root, czlony)
+        try:
+            if stat.S_ISDIR(os.stat(nazwa, dir_fd=katalog, follow_symlinks=False).st_mode):
+                # ``rmtree`` z ``dir_fd`` nie wchodzi w dowiązania podłożone w trakcie usuwania.
+                shutil.rmtree(nazwa, dir_fd=katalog)
+            else:
+                os.unlink(nazwa, dir_fd=katalog)
+        finally:
+            os.close(katalog)
+
+    try:
+        await asyncio.to_thread(usun)
+    except FileNotFoundError:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Nie znaleziono pliku ani katalogu.") from None
+    except OSError:
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, _PODMIENIONA) from None
     return {"ok": True}
 
 
@@ -1373,9 +1485,11 @@ def _odpowiedz_podgladu(root: Path, sciezka: str, przekierowanie: str, narzedzia
             cel_przekierowania = przekierowanie + "/" + ("?narzedzia=1" if narzedzia else "")
             return RedirectResponse(cel_przekierowania, status_code=status.HTTP_308_PERMANENT_REDIRECT)
         cel = cel / "index.html"
-    if not cel.is_file():
+    try:
+        fd = _otworz_plik(root, cel)
+    except (OSError, ValueError):
         return _not_found()
-    return _site_response(cel, cache="no-store", narzedzia=narzedzia)
+    return _site_response(cel, cache="no-store", narzedzia=narzedzia, fd=fd)
 
 
 @api.get("/projekty/{name}/podglad-adres")
