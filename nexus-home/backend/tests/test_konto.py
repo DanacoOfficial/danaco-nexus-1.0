@@ -536,12 +536,46 @@ async def test_usuniecie_konta_kasuje_sesje_i_tokeny(settings: Settings) -> None
     async with database.session() as session:
         await konta.usun_wygasle(session)
         assert await session.scalar(select(func.count()).select_from(PortalSession)) == 0
+    from nexus_home.models.oidc import OidcKod, OidcUrzadzenie
+    from nexus_home.oidc import serwis as oidc
+
+    async with database.session() as session:
+        session.add(
+            OidcKod(
+                kod_hash="b" * 64,
+                klient="nexus",
+                owner_id=konto_id,
+                redirect_uri="https://danaco-nexus.test/powrot",
+                zakres="openid",
+                nonce="n",
+                wyzwanie="w",
+                auth_time=utcnow(),
+                wygasa_at=utcnow() - timedelta(days=2),
+            )
+        )
+    async with database.session() as session:
+        # Logowanie sprząta też przeterminowane dane OIDC.
+        await konta.usun_wygasle(session)
+        assert await session.get(OidcKod, "b" * 64) is None
+    await oidc.wydaj_kod(
+        database,
+        klient="nexus",
+        owner=konto_id,
+        redirect_uri="https://danaco-nexus.test/powrot",
+        zakres="openid",
+        nonce="n",
+        wyzwanie="w",
+        auth_time=utcnow(),
+    )
+    async with database.session() as session:
+        session.add(OidcUrzadzenie(owner_id=konto_id, klient="nexus", nazwa="Laptop"))
     async with database.session() as session:
         await konta.usun_konto(session, await session.get(PortalUser, konto_id))
     async with database.session() as session:
         assert await session.get(PortalUser, konto_id) is None
         assert await konta.znajdz_konto(session, "klient@example.com") is None
-        for model in (PortalPasswordReset, PortalEmailConfirmation):
+        # Umowa kont: usunięcie konta usuwa też jego dane logowania w aplikacjach (OIDC).
+        for model in (PortalPasswordReset, PortalEmailConfirmation, OidcKod, OidcUrzadzenie):
             assert await session.scalar(select(func.count()).select_from(model)) == 0
     await database.close()
 
