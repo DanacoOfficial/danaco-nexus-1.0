@@ -35,10 +35,12 @@
       <button class="przycisk przycisk--glowny" type="button" data-ponow>Spróbuj ponownie</button>
     </div>
 
+    <!-- Wynik powrotu ze Stripe poza panelem: widać go i słychać także, gdy plan nie wczyta się. -->
+    <p class="komunikat komunikat--sukces" role="status" data-wynik-powrotu></p>
+    <p class="komunikat" role="alert" data-blad-powrotu></p>
+
     <div data-panel hidden>
       <h1 class="panel__tytul">Plan i płatności</h1>
-      <p class="komunikat komunikat--sukces" role="status" data-wynik-powrotu></p>
-      <p class="komunikat" role="alert" data-blad-powrotu></p>
 
       <div class="panel__sekcje panel__sekcje--pelne">
         <section class="karta" id="obecny" aria-labelledby="obecny-tytul">
