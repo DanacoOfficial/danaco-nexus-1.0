@@ -376,10 +376,9 @@ async def admin_lista(
             zapytanie=q,
             strona=strona,
             na_stronie=na_stronie,
+            # Filtr w zapytaniu, nie po stronicowaniu: inaczej strona i liczba pozycji kłamały.
+            status=status_tresci,
         )
-    if status_tresci:
-        pozycje = [item for item in wynik["items"] if item["status"] == status_tresci]
-        wynik = {**wynik, "items": pozycje, "total": len(pozycje)}
     return wynik
 
 

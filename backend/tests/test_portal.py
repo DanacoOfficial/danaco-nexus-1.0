@@ -234,6 +234,20 @@ def test_szkic_jest_niewidoczny_publicznie(client: TestClient, settings: Setting
     assert client.get(f"/api/portal/tresci/blog/{wpis['slug']}").status_code == 200
 
 
+def test_filtr_statusu_w_panelu_dziala_przed_stronicowaniem(client: TestClient, settings: Settings) -> None:
+    zaloguj_redaktora(client, settings)
+    for numer in range(3):
+        utworz_tresc(client, title=f"Szkic {numer}")
+    opublikuj(client, utworz_tresc(client, title="Gotowy")["id"])
+    opublikowane = client.get(
+        "/api/portal/admin/tresci", params={"status": "opublikowany", "na_stronie": 1}
+    ).json()
+    assert (opublikowane["total"], [p["title"] for p in opublikowane["items"]]) == (1, ["Gotowy"])
+    parametry = {"status": "szkic", "na_stronie": 2, "strona": 2}
+    szkice = client.get("/api/portal/admin/tresci", params=parametry).json()
+    assert (szkice["total"], szkice["pages"], len(szkice["items"])) == (3, 2, 1)
+
+
 def test_adres_pozycji_jest_unikalny_w_rodzaju(client: TestClient, settings: Settings) -> None:
     zaloguj_redaktora(client, settings)
     pierwszy = utworz_tresc(client, title="Pierwsze kroki")

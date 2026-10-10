@@ -102,6 +102,7 @@ async def lista(
     zapytanie: str = "",
     strona: int = 1,
     na_stronie: int = 10,
+    status: str = "",
 ) -> dict[str, Any]:
     """Strona listy treści: ``{"items": [...], "total": n, "page": s, "pages": p}``."""
     na_stronie = max(1, min(MAX_NA_STRONIE, na_stronie))
@@ -109,6 +110,8 @@ async def lista(
     warunki = select(PortalContent)
     if kind:
         warunki = warunki.where(PortalContent.kind == kind)
+    if status:
+        warunki = warunki.where(PortalContent.status == status)
     if tylko_opublikowane:
         warunki = _opublikowane(warunki)
     for slowo in tresc.slowa_zapytania(zapytanie):
