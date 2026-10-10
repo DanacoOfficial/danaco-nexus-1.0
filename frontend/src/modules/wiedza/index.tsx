@@ -322,6 +322,7 @@ function KnowledgePage({ openConversation }: ModulePageProps) {
   const [listOpen, setListOpen] = useState(false);
   const [error, setError] = useState("");
   const fileInput = useRef<HTMLInputElement>(null);
+  const zakladanieRozmowy = useRef(false);
   const current = collections.find((item) => item.id === currentId) ?? null;
 
   const loadCollections = useCallback(
@@ -495,6 +496,9 @@ function KnowledgePage({ openConversation }: ModulePageProps) {
     });
 
   const startChat = (whole: boolean) => {
+    // Każde wywołanie zakłada płatną rozmowę: drugie Enter przed odpowiedzią byłoby drugą.
+    if (zakladanieRozmowy.current) return;
+    zakladanieRozmowy.current = true;
     const sourceIds = sources.filter((item) => selected.has(item.id)).map((item) => item.id);
     const noteIds = notes.filter((item) => selected.has(item.id)).map((item) => item.id);
     researchApi
@@ -504,7 +508,10 @@ function KnowledgePage({ openConversation }: ModulePageProps) {
           : { source_ids: sourceIds, note_ids: noteIds, collection_id: currentId, question: question.trim() },
       )
       .then((result) => openConversation(result.conversation_id))
-      .catch((failure) => setError(errorText(failure)));
+      .catch((failure) => setError(errorText(failure)))
+      .finally(() => {
+        zakladanieRozmowy.current = false;
+      });
   };
 
   const openedNote = useMemo(

@@ -31,6 +31,7 @@ export function ChatPanel({ conversation, conversationId, placeholder, empty, pr
   const scroller = useRef<HTMLDivElement>(null);
   const picker = useRef<HTMLInputElement>(null);
   const stick = useRef(true);
+  const wysylanie = useRef(false);
 
   useEffect(() => {
     const element = scroller.current;
@@ -39,11 +40,17 @@ export function ChatPanel({ conversation, conversationId, placeholder, empty, pr
 
   const submit = async () => {
     const message = text.trim();
-    if ((!message && !files.length) || running || uploading || !conversationId) return;
+    // Do odpowiedzi serwera `running` jeszcze jest fałszem: drugie Enter założyłoby drugie płatne zadanie.
+    if ((!message && !files.length) || running || uploading || !conversationId || wysylanie.current) return;
+    wysylanie.current = true;
     stick.current = true;
-    if (await send(prepare ? prepare(message) : message, files)) {
-      setText("");
-      setFiles([]);
+    try {
+      if (await send(prepare ? prepare(message) : message, files)) {
+        setText("");
+        setFiles([]);
+      }
+    } finally {
+      wysylanie.current = false;
     }
   };
 
