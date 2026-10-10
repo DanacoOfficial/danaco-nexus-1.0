@@ -172,7 +172,7 @@ async def logowanie(payload: Logowanie, request: Request, response: Response) ->
         await konta.usun_wygasle(session)
         token, czas = await konta.zaloz_sesje(session, user, request, settings.session_days)
         dane = konta.profil(user)
-    licznik.success(adres_ip)
+    # Licznik adresu zostaje: udane logowanie na własne konto nie może zerować prób na cudze konta.
     licznik_konta.success(konto_proby)
     konta.ustaw_ciasteczko(response, token, czas, settings)
     dane["dalej"] = konta.bezpieczny_adres(payload.next, settings.powrot_dozwolone)
