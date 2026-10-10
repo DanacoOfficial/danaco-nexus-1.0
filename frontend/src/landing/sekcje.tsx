@@ -541,7 +541,7 @@ export function SekcjaZaufanie() {
       />
       <PrzykladyDoPobrania />
       {/* Liczby odliczają się od zera przy wejściu w widok (`Licznik`). */}
-      <dl ref={liczby} className="mt-10 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <dl ref={liczby} className="mt-10 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {LICZBY.map(({ liczba, podpis }, indeks) => (
           // Kafel stoi od razu, a odsłania się jego treść: `<dl>` dopuszcza wokół pary dt/dd tylko
           // jeden `<div>`, a klasa odsłaniania na tym samym elemencie co `landing-karta` przejmuje

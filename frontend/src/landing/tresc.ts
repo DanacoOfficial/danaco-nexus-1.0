@@ -442,6 +442,8 @@ export const GWARANCJE = [
 
 export const LICZBY = [
   { liczba: `${LICZBA_PROGRAMOW}+`, podpis: "specjalistycznych programów do Twojej dyspozycji" },
+  { liczba: "3", podpis: "maszyny wirtualne gotowe do pracy" },
+  { liczba: "1", podpis: "wirtualne studio projektowe do grafiki, animacji, stron WWW i filmów" },
   { liczba: "2 GB", podpis: "tyle może mieć jeden plik" },
   { liczba: "6 h", podpis: "tyle może trwać badanie tematu" },
   // Bez liczby głosów czytających: katalog głosów pobiera się z usługi mowy i zmienia bez
