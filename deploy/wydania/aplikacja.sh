@@ -439,8 +439,9 @@ print(f'{len(dziedziny())} dziedzin, {liczba_programow()} programów, instrukcja
       else
         powiedz "--- wygląd strony produktu (wzorzec) ---"
         ZGODA_STRONY=""
+        # Bez -q: grep -q kończy przy pierwszym trafieniu, git log dostaje SIGPIPE i pipefail psuje wynik.
         if [ -n "${BAZA_ZMIAN:-}" ] && git cat-file -e "$BAZA_ZMIAN^{commit}" 2>/dev/null &&
-          git log --format=%B "$BAZA_ZMIAN..HEAD" | grep -q '^Zgoda-wlasciciela: strona-produktu$'; then
+          git log --format=%B "$BAZA_ZMIAN..HEAD" | grep '^Zgoda-wlasciciela: strona-produktu$' >/dev/null; then
           ZGODA_STRONY=1
         fi
         if (cd frontend && NODE_PATH="${NODE_PATH:-/danaco-nexus/danaco-programs/kod/node/lib/node_modules}" \
