@@ -216,6 +216,25 @@ describe('sign-in with the Nexus Home account', () => {
         id: good.id,
       }),
     ).toMatchObject({ status: 400, json: { error: 'invalid_grant' } });
+    // The `typ` header tells an access token from an ID token (RFC 9068), whatever the claims say.
+    const untypedAccess = await home.sign(
+      { sub: user.sub, scope: 'nexus.sync', sid: crypto.randomUUID() },
+      'nexus-one-sync',
+      { typ: 'JWT' },
+    );
+    expect(await exchange(t, { access: untypedAccess, id: good.id })).toMatchObject({
+      status: 400,
+      json: { error: 'invalid_grant' },
+    });
+    const accessTypedId = await home.sign(
+      { sub: user.sub, email: home.accounts.get(user.sub)!.email, email_verified: true },
+      'nexus-one-desktop',
+      { typ: 'at+jwt' },
+    );
+    expect(await exchange(t, { access: good.access, id: accessTypedId })).toMatchObject({
+      status: 400,
+      json: { error: 'invalid_grant' },
+    });
     expect(await exchange(t, good, { client_id: 'other' })).toMatchObject({
       status: 401,
       json: { error: 'invalid_client' },

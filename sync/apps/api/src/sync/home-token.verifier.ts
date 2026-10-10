@@ -1,13 +1,17 @@
 import { ForbiddenError, JwtVerifier, UnauthorizedError, type Principal } from '@nexus/service-kit';
 import { decodeJwt, errors as joseErrors } from 'jose';
-import { HOME_SYNC_AUDIENCE, HOME_SYNC_SCOPE, type HomeClient } from '../home/home.client.js';
+import {
+  HOME_ACCESS_TOKEN_TYPE,
+  HOME_SYNC_AUDIENCE,
+  HOME_SYNC_SCOPE,
+  type HomeClient,
+} from '../home/home.client.js';
 import type { HomeLinks } from '../home/home-links.js';
 import { SYNC_SCOPE } from './sync.controller.js';
 
 /**
- * Sync accepts the tokens it issued itself (Chromium's Gaia flow) and, next to them, the access
- * tokens of Nexus Home meant for it (`aud=nexus-one-sync`, scope `nexus.sync`), verified against
- * Home's JWKS. A Home token names the person by `sub`; the local account behind it is the one
+ * Sync accepts its own tokens (Chromium's Gaia flow) and Home access tokens meant for it
+ * (`aud=nexus-one-sync`, scope `nexus.sync`, Home's JWKS). A Home `sub` maps to the local account
  * linked at the first sign-in. Revocation at Home shows when the token expires or is refreshed.
  */
 export class HomeAwareJwtVerifier extends JwtVerifier {
@@ -24,7 +28,7 @@ export class HomeAwareJwtVerifier extends JwtVerifier {
       return super.verify(token);
     let payload;
     try {
-      payload = await this.home.verify(token, HOME_SYNC_AUDIENCE);
+      payload = await this.home.verify(token, HOME_SYNC_AUDIENCE, HOME_ACCESS_TOKEN_TYPE);
     } catch (error) {
       const expired = error instanceof joseErrors.JWTExpired;
       throw new UnauthorizedError(

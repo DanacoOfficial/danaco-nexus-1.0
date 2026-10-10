@@ -6,10 +6,10 @@ import { ACCOUNT_CONFIG, type AccountConfig } from '../config.js';
 
 /** Application name Nexus Home knows this product by (`aplikacja` in the accounts contract). */
 export const HOME_APPLICATION = 'nexus-one';
-/** Audience of Home access tokens meant for the Sync server. */
 export const HOME_SYNC_AUDIENCE = 'nexus-one-sync';
-/** Scope of a Home access token that allows Sync. */
 export const HOME_SYNC_SCOPE = 'nexus.sync';
+export const HOME_ACCESS_TOKEN_TYPE = 'at+jwt';
+export const HOME_ID_TOKEN_TYPE = 'JWT';
 
 const REQUEST_TIMEOUT_MS = 5_000;
 
@@ -27,14 +27,14 @@ const accessSchema = z.object({
 
 export type HomeAccess = z.infer<typeof accessSchema>;
 
-/** Home answered with something other than the contract, or could not be reached. */
+/** Home unreachable or off the contract. */
 export class HomeUnavailableError extends DomainError {
   constructor(detail: string) {
     super('home_unavailable', 503, 'Nexus Home is unavailable', detail);
   }
 }
 
-/** Home refused the credential (token not alive, wrong application key). */
+/** Token not alive or wrong application key. */
 export class HomeRejectedError extends DomainError {
   constructor(detail: string) {
     super('home_rejected', 401, 'Nexus Home rejected the credential', detail);
@@ -71,8 +71,12 @@ export class HomeClient {
     return new URL(path, `${this.origin(this.config.NEXUS_HOME_API_URL ?? this.issuer)}/`);
   }
 
-  /** Verifies a JWT issued by Home (signature from its JWKS, issuer, audience, expiry). */
-  async verify(token: string, audience: string | string[]): Promise<JWTPayload> {
+  /** Verifies a Home JWT: JWKS signature, `typ` (access vs ID token), issuer, audience, expiry. */
+  async verify(
+    token: string,
+    audience: string | string[],
+    typ: typeof HOME_ACCESS_TOKEN_TYPE | typeof HOME_ID_TOKEN_TYPE,
+  ): Promise<JWTPayload> {
     this.keys ??= createRemoteJWKSet(
       new URL(this.config.NEXUS_HOME_JWKS_URL ?? `${this.issuer}/.well-known/jwks.json`),
       { cacheMaxAge: 300_000 },
@@ -80,6 +84,7 @@ export class HomeClient {
     const { payload } = await jwtVerify(token, this.keys, {
       issuer: this.issuer,
       audience,
+      typ,
       algorithms: ['ES256'],
       clockTolerance: 5,
     });
@@ -87,9 +92,8 @@ export class HomeClient {
   }
 
   /**
-   * Access decision for the owner of an access token (`GET /api/dostep/ja`). A token that was
-   * signed out, belongs to a revoked family or to a blocked account gets 401 here, which is how
-   * revocation becomes visible although the token itself still verifies.
+   * Access decision for the owner of an access token (`GET /api/dostep/ja`). A signed-out or
+   * revoked token gets 401 here: revocation shows although the token still verifies.
    */
   accessOfToken(accessToken: string): Promise<HomeAccess> {
     const url = this.apiUrl('api/dostep/ja');
