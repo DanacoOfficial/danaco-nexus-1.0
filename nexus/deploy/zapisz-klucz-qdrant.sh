@@ -22,7 +22,7 @@ set -euo pipefail
 umask 077
 
 USLUGA_UZYTKOWNIK="${NEXUS_USLUGA_UZYTKOWNIK:-danaco-nexus}"
-KONFIGURACJA="${NEXUS_KONFIGURACJA:-/danaco-projects/danaco-nexus-1.0/nexus/produkcja/konfiguracja}"
+KONFIGURACJA="${NEXUS_KONFIGURACJA:-/danaco-nexus/danaco-projects/danaco-nexus-1.0/nexus/produkcja/konfiguracja}"
 PRZEDSIONEK="${NEXUS_PRZEDSIONEK_KONFIGURACJA-/danaco-projects/danaco-nexus-1.0/nexus/przedsionek/konfiguracja}"
 SRODOWISKO="${NEXUS_SRODOWISKO_PLIK:-nexus.env}"
 NOWY=0

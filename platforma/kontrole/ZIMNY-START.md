@@ -12,7 +12,7 @@ jednym poleceniem; wzór protokołu próbnego restartu jest na końcu.
   działają, bo uruchomiono je pojedynczo. Pierwszy restart serwera będzie pierwszą próbą kolejności startu.
 - Zależności (Z55): API, worker i przedsionek startują po PostgreSQL (`Requires=`) i po Valkey (`Wants=`, `After=`
   — do Z55 Valkey nie było w ich zależnościach); worker i przedsionek także po Qdrant i LanguageTool (`Wants=`).
-  Wszystkie usługi wymagają montowania `/danaco` (`RequiresMountsFor=`).
+  Wszystkie usługi wymagają montowania `/danaco-nexus` (`RequiresMountsFor=`).
 - W tym samym rozruchu 28.09 brama `danaco-caddy` padała przez kilka sekund na nieistniejącej ścieżce programu
   (przeniesienie Caddy do `/danaco-nexus/danaco-services`) — przy zmianach ścieżek programów usług po instalacji sprawdzić
   `systemctl cat danaco-caddy | grep ExecStart` przed restartem.

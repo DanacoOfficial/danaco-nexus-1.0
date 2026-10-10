@@ -29,7 +29,7 @@ case "$ETAP" in
     ;;
 esac
 
-APLIKACJA="${NEXUS_HOME_APLIKACJA:-/danaco-projects/danaco-nexus-1.0/nexus-home}"
+APLIKACJA="${NEXUS_HOME_APLIKACJA:-/danaco-nexus/danaco-projects/danaco-nexus-1.0/nexus-home}"
 WERSJA=""
 while [ $# -gt 0 ]; do
   case "$1" in

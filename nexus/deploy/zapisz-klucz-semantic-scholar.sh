@@ -12,7 +12,7 @@
 set -euo pipefail
 
 USLUGA_UZYTKOWNIK="${NEXUS_USLUGA_UZYTKOWNIK:-danaco-nexus}"
-PLIK="${NEXUS_RESEARCH_SEMANTIC_SCHOLAR_KEY_FILE:-/danaco-projects/danaco-nexus-1.0/nexus/produkcja/konfiguracja/semantic-scholar-key}"
+PLIK="${NEXUS_RESEARCH_SEMANTIC_SCHOLAR_KEY_FILE:-/danaco-nexus/danaco-projects/danaco-nexus-1.0/nexus/produkcja/konfiguracja/semantic-scholar-key}"
 WZOR='^[A-Za-z0-9]{20,64}$'
 
 if [ "$(id -un)" != "$USLUGA_UZYTKOWNIK" ]; then
