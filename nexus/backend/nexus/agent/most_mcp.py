@@ -44,13 +44,14 @@ class WywolanieMostu:
     start: float = field(default_factory=time.monotonic)
     czas_ms: int = 0
 
-NAZWA_GNIAZDA = "mcp.sock"
+NAZWA_GNIAZDA = "s"
 NAZWA_PRZELOTKI = "most-mcp.mjs"
 # Ścieżka gniazda uniksowego mieści się w ~108 bajtach (``sun_path``), a katalog zadania
 # leży głęboko — w testach i przy dłuższym katalogu danych limit pękał („AF_UNIX path too
 # long”). Gniazdo dostaje więc własny, krótki katalog; do piaskownicy wchodzi jako osobne
-# montowanie pod tą samą ścieżką.
-KATALOG_GNIAZD = Path(tempfile.gettempdir()) / "nexus-mcp"
+# montowanie pod tą samą ścieżką. Nazwy są jednoznakowe, bo TMPDIR usług to katalog danych etapu
+# (``environments/production/nexus/data/tmp``, 85 znaków).
+KATALOG_GNIAZD = Path(tempfile.gettempdir()) / "m"
 #: Najwięcej równoczesnych połączeń jednego przebiegu. CLI łączy się z serwerem MCP raz na sesję
 #: (podagenci dzielą połączenie); zapas obejmuje ponowne połączenie po zerwaniu.
 LIMIT_POLACZEN = 4
@@ -79,7 +80,7 @@ class MostMcp:
 
     def __init__(self, run_dir: Path, env: dict[str, str]) -> None:
         KATALOG_GNIAZD.mkdir(parents=True, exist_ok=True, mode=0o700)
-        self._katalog = Path(tempfile.mkdtemp(dir=KATALOG_GNIAZD))
+        self._katalog = Path(tempfile.mkdtemp(dir=KATALOG_GNIAZD, prefix=""))
         self._gniazdo = self._katalog / NAZWA_GNIAZDA
         self._przelotka = run_dir / NAZWA_PRZELOTKI
         self._env = env

@@ -72,8 +72,8 @@ ZMIENNE = {
     "NODE_USE_ENV_PROXY": "1",
 }
 #: Gniazda pośrednika w krótkim katalogu: ścieżka gniazda uniksowego ma limit 108 bajtów,
-#: a katalog zadania leży głęboko.
-KATALOG_GNIAZD = Path(tempfile.gettempdir()) / "nexus-siec"
+#: a katalog zadania leży głęboko (TMPDIR usług to katalog danych etapu, stąd jednoznakowe nazwy).
+KATALOG_GNIAZD = Path(tempfile.gettempdir()) / "n"
 POWLOKA = "/usr/bin/bash"
 #: Pliki jądra z adresami interfejsów hosta: IPv4 w drzewie tras, IPv6 w wykazie adresów.
 FIB_TRIE = Path("/proc/net/fib_trie")
@@ -385,8 +385,8 @@ class Lacze:
 
     def __init__(self) -> None:
         KATALOG_GNIAZD.mkdir(parents=True, exist_ok=True, mode=0o700)
-        self.katalog = Path(tempfile.mkdtemp(dir=KATALOG_GNIAZD))
-        self.gniazdo = self.katalog / "s.sock"
+        self.katalog = Path(tempfile.mkdtemp(dir=KATALOG_GNIAZD, prefix=""))
+        self.gniazdo = self.katalog / "s"
         self._przekaznik = self.katalog / "przekaznik.py"
         self._przekaznik.write_text(PRZEKAZNIK, encoding="utf-8")
         self._posrednik = PosrednikSieci(self.gniazdo)
