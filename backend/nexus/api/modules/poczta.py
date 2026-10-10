@@ -510,7 +510,11 @@ async def pending_update(action_id: uuid.UUID, payload: DraftUpdate, request: Re
     data = dict(record.payload or {})
     data.update(payload.model_dump(mode="json", exclude_none=True))
     data = _validate(data)
-    updated = await oczekujace.update(_database(request), action_id, payload=data, summary=_summary(data))
+    updated = await oczekujace.update(
+        _database(request), action_id, tylko_ze_stanu="pending", payload=data, summary=_summary(data)
+    )
+    if updated is None:
+        raise HTTPException(status.HTTP_409_CONFLICT, "Tej wiadomości nie można już zmienić.")
     return oczekujace.payload(updated)
 
 
@@ -520,7 +524,11 @@ async def pending_cancel(action_id: uuid.UUID, request: Request) -> dict[str, An
     record = await _pending(request, action_id)
     if record.status != "pending":
         raise HTTPException(status.HTTP_409_CONFLICT, "Ta wiadomość nie czeka już na wysłanie.")
-    updated = await oczekujace.update(_database(request), action_id, status="cancelled")
+    updated = await oczekujace.update(
+        _database(request), action_id, tylko_ze_stanu="pending", status="cancelled"
+    )
+    if updated is None:
+        raise HTTPException(status.HTTP_409_CONFLICT, "Ta wiadomość nie czeka już na wysłanie.")
     return oczekujace.payload(updated)
 
 

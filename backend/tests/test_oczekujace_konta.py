@@ -24,6 +24,13 @@ def test_oczekujace_nie_przeciekaja_miedzy_kontami(tmp_path: Path) -> None:
         assert await oczekujace.get(database, szkic.id, "mail", obcy) is None
         assert await oczekujace.claim(database, szkic.id, "mail", obcy) is None
         assert (await oczekujace.claim(database, szkic.id, "mail", autor)) is not None
+        # Przejęte do wysłania: poprawka ani odrzucenie już go nie dotyczą.
+        poprawka = await oczekujace.update(database, szkic.id, tylko_ze_stanu="pending", payload={"to": []})
+        assert poprawka is None
+        zapisany = await oczekujace.get(database, szkic.id, "mail", autor)
+        assert zapisany is not None and zapisany.payload == {"to": ["zarzad@example.com"]}
+        wykonany = await oczekujace.update(database, szkic.id, tylko_ze_stanu="running", status="done")
+        assert wykonany is not None
         await database.close()
 
     asyncio.run(run())

@@ -175,7 +175,9 @@ async def reject(action_id: uuid.UUID, request: Request) -> dict[str, Any]:
     )
     if record is None or record.status != "pending":
         raise HTTPException(status.HTTP_409_CONFLICT, "Ta prośba nie czeka już na decyzję.")
-    updated = await oczekujace.update(database, action_id, status="cancelled")
+    updated = await oczekujace.update(database, action_id, tylko_ze_stanu="pending", status="cancelled")
+    if updated is None:
+        raise HTTPException(status.HTTP_409_CONFLICT, "Ta prośba nie czeka już na decyzję.")
     return oczekujace.payload(updated)
 
 

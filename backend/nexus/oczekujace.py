@@ -70,11 +70,17 @@ async def get(database: Database, action_id: uuid.UUID, kind: str, owner: uuid.U
     return record if record is not None and record.kind == kind and record.owner_id == owner else None
 
 
-async def update(database: Database, action_id: uuid.UUID, **values: Any) -> PendingAction | None:
-    """Zmienia pola działania; zwraca rekord po zmianie."""
+async def update(
+    database: Database, action_id: uuid.UUID, tylko_ze_stanu: str | None = None, **values: Any
+) -> PendingAction | None:
+    """Zmienia pola działania; zwraca rekord po zmianie.
+
+    ``tylko_ze_stanu`` sprawdza stan pod blokadą wiersza: poprawka albo odrzucenie nie trafi do
+    działania, które ``claim`` w międzyczasie przejęło do wykonania (wtedy ``None``).
+    """
     async with database.session() as session:
-        record = await session.get(PendingAction, action_id)
-        if record is None:
+        record = await session.get(PendingAction, action_id, with_for_update=tylko_ze_stanu is not None)
+        if record is None or (tylko_ze_stanu is not None and record.status != tylko_ze_stanu):
             return None
         for key, value in values.items():
             setattr(record, key, value)
