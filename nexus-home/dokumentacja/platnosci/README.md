@@ -168,11 +168,12 @@ albo adres e-mail konta), a subskrypcja zawsze trafia pod identyfikator konta. Z
 dostaje stan `pominiete` i niczego nie zmienia; obce zdarzenie traci zapisany ładunek.
 
 Zdarzenie z błędem (`blad`) albo przerwane (`przyjete`, `w_toku` dłużej niż 10 minut) przejmuje
-ponowne doręczenie Stripe albo `nexus-home-cli platnosci ponow` (po przerwie 1, 5, 15, 60…
-minut; po 8 próbach `porzucone`). `nexus-home-cli platnosci kontrola` wypisuje liczbę zdarzeń
-z błędem, porzuconych i osieroconych oraz płatności starsze niż godzina bez przydziału kredytów
-(identyfikatory Stripe, bez danych osobowych) i kończy się kodem 1, gdy coś wymaga uwagi. Oba
-polecenia uruchamia się cyklicznie na serwerze Nexus Home (etap 4).
+ponowne doręczenie Stripe albo ponowienie w usłudze (po przerwie 1, 5, 15, 60… minut; po 8 próbach
+`porzucone`). Każdy proces usługi co 5 minut sam ponawia takie zdarzenia (`zdarzenia.petla_ponowien`,
+przejęcie atomowe); `nexus-home-cli platnosci ponow` robi to samo od razu. `nexus-home-cli platnosci
+kontrola` wypisuje liczbę zdarzeń z błędem, porzuconych i osieroconych oraz płatności starsze niż
+godzina bez przydziału kredytów (identyfikatory Stripe, bez danych osobowych) i kończy się kodem 1,
+gdy coś wymaga uwagi; kontrolę uruchamia się cyklicznie na serwerze Nexus Home (etap 4).
 
 ## 7. Zmienne środowiskowe
 

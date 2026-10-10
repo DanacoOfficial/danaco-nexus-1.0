@@ -14,6 +14,7 @@ from nexus_home.api import auth, dostep, konto, oidc, platnosci
 from nexus_home.config import Settings, get_settings
 from nexus_home.db import Database
 from nexus_home.logging_setup import configure_logging, maskuj_tokeny_w_dzienniku_dostepu
+from nexus_home.platnosci import zdarzenia
 from nexus_home.platnosci.plany import synchronizuj_plany
 from nexus_home.poczta import kolejka as kolejka_poczty
 
@@ -42,8 +43,9 @@ def create_app(settings: Settings | None = None, dzienniki: bool = True) -> Fast
         # proces, który przyjął żądanie, budzi się od razu po zapisie wiadomości.
         app.state.poczta_budzik = asyncio.Event()
         poczta = asyncio.create_task(kolejka_poczty.petla(settings, database, app.state.poczta_budzik))
+        ponowienia = asyncio.create_task(zdarzenia.petla_ponowien(database))
         yield
-        for zadanie in (wysylka, poczta):
+        for zadanie in (wysylka, poczta, ponowienia):
             if zadanie is not None:
                 zadanie.cancel()
                 with contextlib.suppress(asyncio.CancelledError):
