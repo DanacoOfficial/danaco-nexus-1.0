@@ -19,6 +19,7 @@ import {
   type ReactNode,
   useCallback,
   useEffect,
+  useId,
   useMemo,
   useRef,
   useState,
@@ -75,6 +76,7 @@ function komunikatStanu(stan: StanKanalu): string {
 
 export function PrzegladarkaNaZywo({ kanal: kanalZewnetrzny, renderujNarzedzia, adresPoczatkowy, className }: PrzegladarkaNaZywoProps) {
   const wlasny = useRef<KanalNaZywo | null>(null);
+  const poleAdresu = useId();
   const kanal = useMemo(() => {
     if (kanalZewnetrzny) return kanalZewnetrzny;
     wlasny.current ??= new KanalNaZywo();
@@ -341,11 +343,11 @@ export function PrzegladarkaNaZywo({ kanal: kanalZewnetrzny, renderujNarzedzia, 
           </Button>
         </div>
         <form className="flex min-w-[10rem] flex-1 items-center gap-1" onSubmit={wyslijAdres}>
-          <label className="sr-only" htmlFor="adres-na-zywo">
+          <label className="sr-only" htmlFor={poleAdresu}>
             Adres strony
           </label>
           <input
-            id="adres-na-zywo"
+            id={poleAdresu}
             type="text"
             inputMode="url"
             autoComplete="off"
@@ -451,6 +453,8 @@ const ZAKLADKI: { id: Zakladka; nazwa: string }[] = [
 ];
 
 function WidokZdarzen({ zrodlo }: { zrodlo: ZrodloInspekcji }) {
+  // Dwa podglądy obok siebie nie mogą dzielić identyfikatorów zakładek.
+  const prefiks = useId();
   const [zakladka, setZakladka] = useState<Zakladka>("konsola");
   const [konsola, setKonsola] = useState<WpisKonsoli[]>([]);
   const [siec, setSiec] = useState<WpisSieci[]>([]);
@@ -477,11 +481,11 @@ function WidokZdarzen({ zrodlo }: { zrodlo: ZrodloInspekcji }) {
           return (
             <button
               key={id}
-              id={`zakladka-${id}`}
+              id={`${prefiks}-zakladka-${id}`}
               type="button"
               role="tab"
               aria-selected={zakladka === id}
-              aria-controls={`panel-${id}`}
+              aria-controls={`${prefiks}-panel-${id}`}
               onClick={() => setZakladka(id)}
               className={`ui-kontrolka rounded-t-sm px-3 py-1 text-sm ${zakladka === id ? "bg-app font-medium text-fg" : "text-muted hover:text-fg"}`}
             >
@@ -491,7 +495,7 @@ function WidokZdarzen({ zrodlo }: { zrodlo: ZrodloInspekcji }) {
           );
         })}
       </div>
-      <div id={`panel-${zakladka}`} role="tabpanel" aria-labelledby={`zakladka-${zakladka}`} tabIndex={0} className="max-h-56 overflow-auto p-2 font-mono text-xs">
+      <div id={`${prefiks}-panel-${zakladka}`} role="tabpanel" aria-labelledby={`${prefiks}-zakladka-${zakladka}`} tabIndex={0} className="max-h-56 overflow-auto p-2 font-mono text-xs">
         {zakladka === "konsola" ? (
           konsola.length ? (
             <ul className="flex flex-col gap-1">
