@@ -49,13 +49,6 @@ describe("PasekPlanu", () => {
     expect(await screen.findByText(/Wykorzystano 87%\./)).toBeTruthy();
   });
 
-  it("członek grupy nie zmienia planu — przedłuża go założyciel", async () => {
-    kredyty.mockResolvedValue({ stan: "konczy_sie", zuzycie: 0.9, grupa: { czlonek: true } });
-    render(<PasekPlanu />);
-    expect(await screen.findByText(/Wspólny zakres pracy grupy w tym okresie dobiega końca\. Wykorzystano 90%\. Przedłuża go założyciel grupy\./)).toBeTruthy();
-    expect(screen.queryByRole("link", { name: "Zmień plan" })).toBeNull();
-  });
-
   it("bez odpowiedzi serwera nic nie pokazuje", async () => {
     kredyty.mockRejectedValue(new Error("brak"));
     const { container } = render(<PasekPlanu />);

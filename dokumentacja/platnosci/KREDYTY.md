@@ -54,7 +54,7 @@ Dopłata liczy się za każde wywołanie narzędzia w przebiegu.
 Przydziały, saldo i księgę prowadzi Nexus Home (`nexus_home/platnosci/kredyty.py`, opis:
 `nexus-home/dokumentacja/platnosci/KREDYTY.md`). Nexus nie przydziela kredytów: czyta saldo
 i limity z `/api/dostep/konta/{id}/rozliczenie` i zgłasza do Home koszt zakończonej pracy
-(`nexus.home.rozliczenie`). Pracę członka grupy Home rozlicza z salda założyciela.
+(`nexus.home.rozliczenie`). Planu Grupa już nie ma: Home rozlicza zawsze samo konto.
 
 ## Zasady naliczania
 

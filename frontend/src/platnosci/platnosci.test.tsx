@@ -73,7 +73,7 @@ function subskrypcja(zmiany: Partial<SubskrypcjaInfo> = {}): SubskrypcjaInfo {
 }
 
 function dostep(zmiany: Partial<KredytyInfo> = {}): KredytyInfo {
-  return { zuzycie: 0.3, stan: "w_porzadku", wyczerpane: false, bez_planu: false, grupa: null, ...zmiany };
+  return { zuzycie: 0.3, stan: "w_porzadku", wyczerpane: false, bez_planu: false, ...zmiany };
 }
 
 function adresOdsylacza(nazwa: string): string | null {
@@ -171,14 +171,6 @@ describe("wykorzystanie dostępu", () => {
     vi.spyOn(platnosciApi, "kredyty").mockResolvedValue(dostep({ zuzycie: 1, stan: "wyczerpany", wyczerpane: true }));
     render(<Kredyty />);
     expect((await screen.findByRole("status")).textContent).toContain("Dostęp w tym okresie się wyczerpał.");
-  });
-
-  it("członek grupy nie dokupuje dostępu sam — robi to założyciel", async () => {
-    vi.spyOn(platnosciApi, "kredyty").mockResolvedValue(dostep({ stan: "konczy_sie", grupa: { czlonek: true } }));
-    render(<Kredyty />);
-    expect(await screen.findByText("Wspólny zakres pracy grupy przedłuża jej założyciel.")).toBeTruthy();
-    expect(screen.getByText("Wspólny dostęp grupy w tym okresie dobiega końca.")).toBeTruthy();
-    expect(screen.queryByRole("link", { name: "Dokup dostęp" })).toBeNull();
   });
 });
 

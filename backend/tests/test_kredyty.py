@@ -338,7 +338,6 @@ def test_api_kredytow_pokazuje_pasek_i_odsyla_do_panelu_home(
         "wyczerpane": False,
         "bez_planu": False,
         "historia": [],
-        "grupa": None,
         "saldo": 150,
         "przydzielone": 1000,
         "zuzyte": 850,
@@ -370,20 +369,6 @@ def test_konto_bez_przydzialu_widzi_brak_planu(
     home.konto(konto.sub, przydzielone=50, zuzyte=50)
     dane = client.get("/api/platnosci/kredyty").json()
     assert (dane["stan"], dane["wyczerpane"], dane["bez_planu"]) == ("wyczerpany", True, False)
-
-
-def test_czlonek_grupy_widzi_wspolna_pule(
-    client: TestClient,  # noqa: F811
-    settings: Settings,  # noqa: F811
-    home: AtrapaHome,
-) -> None:
-    przygotuj_baze(settings)
-    zalozyciel = home.konto(saldo=500, przydzielone=1000, zuzyte=500)
-    grupa = {"id": str(uuid.uuid4()), "rola": "czlonek"}
-    czlonek = home.konto(grupa=grupa, konto_rozliczeniowe=zalozyciel.sub)
-    zaloguj(client, czlonek.sub)
-    dane = client.get("/api/platnosci/kredyty").json()
-    assert (dane["grupa"], dane["zuzycie"], dane["saldo"]) == ({"czlonek": True}, 0.5, 500)
 
 
 def test_cennik_z_home_pamietany_i_niedostepny_bez_home(

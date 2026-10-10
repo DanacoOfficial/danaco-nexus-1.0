@@ -2,7 +2,7 @@
 //
 // Kredyt jest jednostką rozliczeniową między nami a dostawcą modelu, nie towarem dla
 // użytkownika — dlatego widać wyłącznie pasek wykorzystania. Przedłużenie dostępu i zmiana
-// planu są w panelu konta Nexus Home; członek grupy nie przedłuża dostępu sam, robi to założyciel.
+// planu są w panelu konta Nexus Home.
 
 import { useEffect, useState } from "react";
 import { ApiError } from "../api";
@@ -21,21 +21,10 @@ const OPISY: Record<KredytyInfo["stan"], string> = {
   wyczerpany: "Dostęp w tym okresie się wyczerpał. Nowe zadania ruszą po przedłużeniu.",
 };
 
-const OPISY_GRUPY: Record<KredytyInfo["stan"], string> = {
-  w_porzadku: "Wspólny dostęp grupy w tym okresie rozliczeniowym.",
-  konczy_sie: "Wspólny dostęp grupy w tym okresie dobiega końca.",
-  wyczerpany: "Wspólny dostęp grupy w tym okresie się wyczerpał. Nowe zadania ruszą po przedłużeniu.",
-};
-
 const OPIS_BEZ_PLANU = "Konto nie ma jeszcze planu z asystentem. Zadania ruszą po wyborze planu.";
 
-function bezPlanu(stan: KredytyInfo): boolean {
-  return Boolean(stan.bez_planu) && !stan.grupa?.czlonek;
-}
-
 function Pasek({ stan }: { stan: KredytyInfo }) {
-  const opisy = stan.grupa?.czlonek ? OPISY_GRUPY : OPISY;
-  const opis = bezPlanu(stan) ? OPIS_BEZ_PLANU : opisy[stan.stan];
+  const opis = stan.bez_planu ? OPIS_BEZ_PLANU : OPISY[stan.stan];
   const procent = Math.round(Math.min(1, Math.max(0, stan.zuzycie)) * 100);
   return (
     <div className="mt-4">
@@ -89,22 +78,17 @@ export function Kredyty() {
     );
   }
 
-  const czlonek = Boolean(stan.grupa?.czlonek);
   return (
     <section aria-labelledby="kredyty-naglowek" className="rounded-2xl border border-line bg-raised p-5">
       <h2 id="kredyty-naglowek" className="font-heading text-base font-semibold text-fg">
         Wykorzystanie
       </h2>
       <Pasek stan={stan} />
-      {czlonek ? (
-        <p className="mt-4 text-sm text-muted">Wspólny zakres pracy grupy przedłuża jej założyciel.</p>
-      ) : (
-        <div className="mt-4">
-          <OdsylaczPaneluKonta sekcja="plan" wariant={stan.stan === "w_porzadku" ? "secondary" : "primary"}>
-            {bezPlanu(stan) ? "Wybierz plan" : "Dokup dostęp"}
-          </OdsylaczPaneluKonta>
-        </div>
-      )}
+      <div className="mt-4">
+        <OdsylaczPaneluKonta sekcja="plan" wariant={stan.stan === "w_porzadku" ? "secondary" : "primary"}>
+          {stan.bez_planu ? "Wybierz plan" : "Dokup dostęp"}
+        </OdsylaczPaneluKonta>
+      </div>
     </section>
   );
 }

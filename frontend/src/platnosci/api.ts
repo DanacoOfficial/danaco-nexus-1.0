@@ -88,8 +88,6 @@ export interface KredytyInfo {
   wyczerpane: boolean;
   /** Konto bez żadnego przydziału: zadania ruszą dopiero po wyborze planu z asystentem. */
   bez_planu?: boolean;
-  /** Członek grupy: pasek pokazuje wspólny zakres pracy, który przedłuża założyciel. */
-  grupa?: { czlonek: boolean } | null;
 }
 
 export const platnosciApi = {
