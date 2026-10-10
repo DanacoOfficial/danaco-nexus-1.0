@@ -20,7 +20,10 @@ tylko do odczytu (``/projekt``), a katalog wskazuje wyłącznie serwer (``katalo
 nazwę projektu konta, nigdy ścieżkę. Pośrednik ma trzy strefy studia (rodzaje piaskownic,
 ``studio-projektowe-<rodzaj>``); strefę wybiera profil albo trwająca sesja zadania. Podgląd ekranu sesji
 widzi klient w interfejsie (``nexus.api.modules.studio_podglad``); model nie dostaje ścieżek gniazd ani
-hasła podglądu.
+hasła podglądu. Arkusz podglądu (``arkusz``) wraca do modelu jako obraz z oceną maszynową, a render finalny
+(``renderuj``) idzie przez kolejkę pośrednika poza gniazdem. Konto usługi Nexusa jest jedno dla wszystkich
+klientów, więc sam pośrednik nie odróżnia ich renderów: zgłoszenia projekt zapisuje w znacznikach
+``renders/.zlecenia/<id>``, a lista i anulowanie obejmują tylko rendery ze znacznikiem w projekcie klienta.
 """
 
 from __future__ import annotations
@@ -32,6 +35,7 @@ import re
 import select
 import socket
 import stat
+import subprocess
 import tarfile
 import tempfile
 import threading
@@ -56,6 +60,9 @@ MAX_WYJSCIE = 8000
 MAX_NAGLOWEK = 64 * 1024
 ZAKAZANE_ZNAKI = re.compile(r'[\x00-\x1f<>:"|?*\\]')
 CZAS_POLACZENIA_S = 10
+ID_ARKUSZA = re.compile(r"[0-9]{8}-[0-9]{6}-[0-9a-f]{6}")
+ID_RENDERU = re.compile(r"[0-9a-f]{12}")
+KONTO_USLUGI = re.compile(r"[a-z_][a-z0-9_-]{0,31}")
 
 
 class BladSrodowiska(ToolError):
@@ -350,6 +357,8 @@ class SrodowiskoInput(ToolInput):
         "ui",
         "zmien_profil",
         "podglad",
+        "arkusz",
+        "renderuj",
         "koniec",
     ] = Field(
         description="stan — strefa, gniazda, kolejka; wykaz — programy w systemie maszyny i czego brakuje, "
@@ -362,7 +371,10 @@ class SrodowiskoInput(ToolInput):
         "wyniki-<strefa>/ w projekcie; ekran — zrzut ekranu (windows, android); sterowanie — dotyk, mysz, "
         "klawiatura; instaluj, uruchom, dziennik (logcat), ui (drzewo interfejsu) — android; "
         "zmien_profil — studio-projektowe: inne narzędzie główne w tej samej piaskownicy; podglad — "
-        "studio-projektowe: potwierdza, że klient widzi ekran sesji w panelu Studio; koniec — "
+        "studio-projektowe: potwierdza, że klient widzi ekran sesji w panelu Studio; arkusz — "
+        "studio-projektowe: bieżący arkusz podglądu pracy z oceną maszynową (obraz do obejrzenia); "
+        "renderuj — studio-projektowe: render finalny poza gniazdem (start, lista, anulowanie; "
+        "wynik w renders/ projektu); koniec — "
         "maszyna i wszystko w niej znika (zawsze na końcu pracy)."
     )
     strefa: Literal["windows", "android", "linux", "studio-projektowe"] = Field(
@@ -375,7 +387,7 @@ class SrodowiskoInput(ToolInput):
         "",
         description="android, start: telefon (1080×2400, domyślnie) albo tablet (1600×2560). "
         "studio-projektowe: grafika, strony, 3d, animacja albo wideo — start, zmien_profil, a przy kilku "
-        "otwartych piaskownicach także polecenie, pobierz, ekran, sterowanie i koniec.",
+        "otwartych piaskownicach także polecenie, pobierz, ekran, sterowanie, arkusz, renderuj i koniec.",
     )
     projekt: str = Field(
         "",
@@ -414,7 +426,10 @@ class SrodowiskoInput(ToolInput):
         "przerabiasz i budujesz.",
     )
     plik: str = Field(
-        "", description="android, instaluj: .apk albo .aab z przesłanych (ścieżka jak w projekcie)."
+        "",
+        description="android, instaluj: .apk albo .aab z przesłanych (ścieżka jak w projekcie). "
+        "studio-projektowe, renderuj start: plik albo katalog w /praca (.blend, .kdenlive, .mlt, katalog "
+        "kompozycji HyperFrames).",
     )
     pakiet: str = Field("", description="android: pakiet aplikacji (uruchom, dziennik), np. pl.firma.app.")
     aktywnosc: str = Field("", description="android, uruchom: aktywność (domyślnie aktywność startowa).")
@@ -431,6 +446,25 @@ class SrodowiskoInput(ToolInput):
     czekaj_s: int = Field(
         900, ge=0, le=3600, description="start: ile czekać w kolejce, gdy wszystkie maszyny strefy są zajęte."
     )
+    bez_obrazu: bool = Field(
+        False,
+        description="studio-projektowe, arkusz: true = tylko opis i ocena arkusza, bez obrazu (nie czeka na "
+        "trwające generowanie).",
+    )
+    dzialanie: Literal["start", "lista", "anuluj"] = Field(
+        "start",
+        description="studio-projektowe, renderuj: start (domyślnie; wymaga `plik`), lista (rendery projektu "
+        "z postępem) albo anuluj (wymaga `render`).",
+    )
+    render: str = Field(
+        "", description="studio-projektowe, renderuj z dzialanie=anuluj: identyfikator renderu."
+    )
+    ustawienia_renderu: dict[str, str | int] = Field(
+        default_factory=dict,
+        description="studio-projektowe, renderuj start: .blend — probki (1–8192), rozdzielczosc "
+        '("1920x1080"), klatki ("1-120"); kompozycja HyperFrames — jakosc (draft, looks, delivery), '
+        "format (mp4, webm, mov), fps; projekt .kdenlive/.mlt — crf.",
+    )
 
 
 OPIS = """Prawdziwe systemy do budowy i testów aplikacji, każdy jako jednorazowa maszyna (wykaz maszyn
@@ -446,7 +480,11 @@ operacją przeslij ze `sciezki`, potem instaluj.
 • studio-projektowe — piaskownica z ekranem do projektów wizualnych: profile grafika, strony, 3d, animacja,
 wideo (start z `profil` i `projekt`). Projekt klienta jest w niej tylko do odczytu (/projekt), praca w /praca,
 wyniki wracają operacją pobierz do wyniki-studio-projektowe/. Klient widzi ekran sesji na żywo w panelu
-Studio; profil w obrębie rodzaju piaskownicy zmienia operacja zmien_profil.
+Studio; profil w obrębie rodzaju piaskownicy zmienia operacja zmien_profil. Operacja arkusz zwraca obraz
+arkusza podglądu pracy z oceną maszynową — obejrzyj go przed pobraniem wyniku (zapisuje się też w
+wyniki-studio-projektowe/arkusze/). Operacja renderuj zgłasza render finalny (.blend, kompozycja HyperFrames,
+.kdenlive, .mlt) do kolejki poza piaskownicą: sesję można zakończyć przed jego końcem, postęp pokazuje
+renderuj z dzialanie=lista, a gotowe pliki pojawiają się w renders/render-<id>/ projektu.
 Co dokładnie jest w systemie maszyny i czego brakuje: operacja wykaz. Przed wejściem na maszynę
 obowiązkowo operacja instrukcja dla tej strefy (raz w zadaniu) — bez niej start i dalsze operacje
 są odrzucane. Kolejność: instrukcja → start → przeslij → polecenie / instaluj / uruchom → ekran /
@@ -699,6 +737,229 @@ def _podglad_studia(ctx: ToolContext, args: SrodowiskoInput) -> ToolResult:
     )
 
 
+# --- arkusz podglądu i render finalny studia -------------------------------------------------------
+
+#: Pola opisu arkusza przekazywane modelowi.
+POLA_ARKUSZA = (
+    "arkusz_id",
+    "czas",
+    "profil",
+    "zrodlo",
+    "czas_generowania_s",
+    "opoznienie_od_zapisu_s",
+    "zrodlo_zmieniono",
+    "ocena",
+    "uzupelnienie",
+    "pliki_dodatkowe",
+)
+#: Jak długo ``arkusz`` czeka na trwające generowanie (bez ``bez_obrazu``).
+CZEKANIE_NA_ARKUSZ_S = 30
+KATALOG_RENDEROW = "renders"
+ZNACZNIKI_RENDEROW = f"{KATALOG_RENDEROW}/.zlecenia"
+#: Rendery niezakończone jednego projektu; limit pośrednika liczy się na konto usługi wspólne dla klientów.
+MAX_RENDEROW_PROJEKTU = 2
+#: Pola opisu renderu zostające u serwera albo przepisywane osobno (ścieżki, konta).
+POLA_RENDERU_SERWERA = ("konto", "rola", "wyniki", "komunikat", "katalog_wynikow", "konto_uslugi")
+STANY_KONCOWE_RENDERU = ("gotowe", "blad", "anulowane", "przerwane")
+USTAWIENIA_RENDERU = ("probki", "rozdzielczosc", "klatki", "jakosc", "format", "fps", "crf")
+MAX_SCIEZKI_RENDERU = 500
+SCIEZKA_SERWERA = re.compile(r"/danaco-nexus[^\s,;:)\]'\"]*")
+
+
+def _arkusz_studia(ctx: ToolContext, args: SrodowiskoInput) -> ToolResult:
+    baza = {"strefa": _strefa_studia(ctx, args.profil)}
+    czekaj = 0 if args.bez_obrazu else CZEKANIE_NA_ARKUSZ_S
+    bufor = io.BytesIO()
+    wynik = _zapytaj(
+        ctx,
+        {**baza, "op": "arkusz", "tylko_stan": args.bez_obrazu, "czekaj_s": czekaj, "profil": args.profil},
+        cel_danych=bufor,
+    )
+    identyfikator = str(wynik.get("arkusz_id"))
+    if not ID_ARKUSZA.fullmatch(identyfikator):
+        raise ToolError("Usługa zwróciła niepoprawny identyfikator arkusza.")
+    dane: dict[str, Any] = {k: wynik[k] for k in POLA_ARKUSZA if k in wynik}
+    if args.bez_obrazu:
+        return ToolResult(data=dane, summary=f"Arkusz podglądu {identyfikator} (sam opis, bez obrazu)")
+    png = bufor.getvalue()
+    if not png:
+        raise ToolError("Usługa nie przesłała obrazu arkusza.")
+    try:
+        obraz = Image.open(io.BytesIO(png))
+        dane["obraz"] = {"szerokosc": obraz.size[0], "wysokosc": obraz.size[1]}
+        podglad = image_preview(obraz)
+    except OSError as blad:
+        raise ToolError("Obraz arkusza jest nieczytelny.") from blad
+    projekt = _projekt_opcjonalny(ctx, args.projekt)
+    if projekt is not None:
+        dane["arkusz_w_projekcie"] = _zapisz_w_projekcie(
+            projekt, f"wyniki-{STUDIO}/arkusze/studio-arkusz-{identyfikator}.png", png
+        )
+    return ToolResult(
+        data=dane, summary=f"Arkusz podglądu {identyfikator} (profil {wynik.get('profil')})", images=[podglad]
+    )
+
+
+def _zlecenia_projektu(projekt: Path) -> set[str]:
+    """Identyfikatory renderów zgłoszonych z tego projektu (znaczniki w ``renders/.zlecenia``)."""
+    katalog = projekt
+    for czesc in PurePosixPath(ZNACZNIKI_RENDEROW).parts:
+        katalog = katalog / czesc
+        if katalog.is_symlink():
+            return set()
+    try:
+        with os.scandir(katalog) as wpisy:
+            return {
+                w.name for w in wpisy if ID_RENDERU.fullmatch(w.name) and w.is_file(follow_symlinks=False)
+            }
+    except OSError:
+        return set()
+
+
+def _nadaj_zapis_uslugi(katalog: Path, konto: str) -> None:
+    """ACL zapisu na katalogu wyników renderu dla konta usługi pośrednika (jak ``danaco-srodowisko``)."""
+    subprocess.run(
+        ["setfacl", "-m", f"u:{konto}:rwx", str(katalog)], check=True, capture_output=True, timeout=30
+    )
+
+
+def _wycofaj_render(ctx: ToolContext, strefa: str, identyfikator: str, powod: ToolError) -> ToolError:
+    """Anuluje świeżo zgłoszony render, którego wyników nie da się oddać; zwraca błąd dla modelu."""
+    if not ID_RENDERU.fullmatch(identyfikator):
+        return powod
+    try:
+        _zapytaj(ctx, {"strefa": strefa, "op": "render-anuluj", "render": identyfikator})
+    except ToolError as blad:
+        return ToolError(
+            f"{powod} Nie udało się też anulować renderu {identyfikator} ({blad}) — anuluj go ręcznie."
+        )
+    return ToolError(f"{powod} Render {identyfikator} anulowano.")
+
+
+def _przygotuj_wyniki_renderu(projekt: Path, wynik: dict[str, Any]) -> None:
+    """Katalog ``renders`` projektu z zapisem dla konta usługi; błąd oznacza render bez drogi oddania."""
+    katalog = Path(str(wynik.get("katalog_wynikow") or ""))
+    konto = str(wynik.get("konto_uslugi") or "")
+    oczekiwany = projekt / KATALOG_RENDEROW
+    if katalog.parent.resolve() != projekt.resolve() or katalog.name != KATALOG_RENDEROW:
+        raise ToolError(
+            "Render zgłoszono dla innego projektu niż ten, z którym otwarto piaskownicę — podaj ten sam "
+            "`projekt`."
+        )
+    if not KONTO_USLUGI.fullmatch(konto):
+        raise ToolError("Usługa podała niepoprawne konto zapisu wyników renderu.")
+    if oczekiwany.is_symlink():
+        raise ToolError(f"{KATALOG_RENDEROW} w projekcie jest dowiązaniem — wyników tam nie zapiszę.")
+    try:
+        oczekiwany.mkdir(exist_ok=True)
+        _nadaj_zapis_uslugi(oczekiwany, konto)
+    except (OSError, subprocess.SubprocessError) as blad:
+        raise ToolError(
+            f"Nie udało się przygotować katalogu {KATALOG_RENDEROW} w projekcie (zapis dla usługi renderu)."
+        ) from blad
+
+
+def _bez_sciezek_serwera(tekst: str, projekt: Path) -> str:
+    for korzen in sorted({str(projekt), str(projekt.resolve())}, key=len, reverse=True):
+        tekst = tekst.replace(korzen + "/", "").replace(korzen, ".")
+    return SCIEZKA_SERWERA.sub("…", tekst)
+
+
+def _render_dla_modelu(render: dict[str, Any], projekt: Path) -> dict[str, Any]:
+    """Opis renderu bez konta i ścieżek serwera: wyniki jako ścieżki względem projektu."""
+    czysty = {k: v for k, v in render.items() if k not in POLA_RENDERU_SERWERA}
+    if render.get("komunikat"):
+        czysty["komunikat"] = _bez_sciezek_serwera(str(render["komunikat"]), projekt)
+    if isinstance(render.get("wyniki"), list):
+        wzgledne = [_bez_sciezek_serwera(str(p), projekt) for p in render["wyniki"]]
+        czysty["wyniki"] = [p for p in wzgledne if p.startswith(f"{KATALOG_RENDEROW}/")][:200]
+    return czysty
+
+
+def _rendery_projektu(strefy: dict[str, dict[str, Any]], projekt: Path) -> list[tuple[str, dict[str, Any]]]:
+    zlecone = _zlecenia_projektu(projekt)
+    return [
+        (nazwa, render)
+        for nazwa, opis in strefy.items()
+        for render in opis.get("rendery") or []
+        if isinstance(render, dict) and render.get("id") in zlecone
+    ]
+
+
+def _renderuj_studia(ctx: ToolContext, args: SrodowiskoInput) -> ToolResult:
+    projekt = katalog_projektu(ctx, args.projekt)
+    strefy = _strefy_studia(ctx)
+    if args.dzialanie == "lista":
+        rendery = [_render_dla_modelu(r, projekt) for _, r in _rendery_projektu(strefy, projekt)]
+        trwa = sum(1 for r in rendery if r.get("stan") not in STANY_KONCOWE_RENDERU)
+        return ToolResult(
+            data={"rendery": rendery},
+            summary=f"Rendery projektu: {len(rendery)}, w toku albo w kolejce {trwa}",
+        )
+    if args.dzialanie == "anuluj":
+        return _anuluj_render_projektu(ctx, args, strefy, projekt)
+    surowa = args.plik.strip()
+    if not surowa or len(surowa) > MAX_SCIEZKI_RENDERU:
+        raise ToolError("Podaj `plik` — plik albo katalog w /praca do wyrenderowania.")
+    nieznane = sorted(set(args.ustawienia_renderu) - set(USTAWIENIA_RENDERU))
+    if nieznane:
+        raise ToolError(
+            f"Nieznane `ustawienia_renderu`: {', '.join(nieznane)}. "
+            f"Dozwolone: {', '.join(USTAWIENIA_RENDERU)}."
+        )
+    strefa = _strefa_studia(ctx, args.profil, strefy)
+    w_toku = [r for _, r in _rendery_projektu(strefy, projekt) if r.get("stan") not in STANY_KONCOWE_RENDERU]
+    if len(w_toku) >= MAX_RENDEROW_PROJEKTU:
+        raise ToolError(
+            f"Projekt ma już {len(w_toku)} rendery w toku albo w kolejce (limit {MAX_RENDEROW_PROJEKTU}) — "
+            "poczekaj na koniec (renderuj z dzialanie=lista) albo anuluj jeden."
+        )
+    wynik = _zapytaj(
+        ctx,
+        {
+            "strefa": strefa,
+            "op": "renderuj",
+            "sciezka": surowa,
+            "ustawienia": {k: str(v) for k, v in args.ustawienia_renderu.items()},
+        },
+    )
+    identyfikator = str(wynik.get("id") or "")
+    try:
+        if not ID_RENDERU.fullmatch(identyfikator):
+            raise ToolError("Usługa zwróciła niepoprawny identyfikator renderu.")
+        _przygotuj_wyniki_renderu(projekt, wynik)
+        if _zapisz_w_projekcie(projekt, f"{ZNACZNIKI_RENDEROW}/{identyfikator}", b"") is None:
+            raise ToolError("Nie udało się zapisać zgłoszenia renderu w projekcie.")
+    except ToolError as blad:
+        raise _wycofaj_render(ctx, strefa, identyfikator, blad) from blad
+    return ToolResult(
+        data={
+            "render": _render_dla_modelu(wynik, projekt),
+            "wyniki_w_projekcie": f"{KATALOG_RENDEROW}/render-{identyfikator}/",
+        },
+        summary=f"Render {identyfikator} zgłoszony ({wynik.get('rodzaj')}), pozycja w kolejce "
+        f"{wynik.get('pozycja_w_kolejce', '?')}",
+    )
+
+
+def _anuluj_render_projektu(
+    ctx: ToolContext, args: SrodowiskoInput, strefy: dict[str, dict[str, Any]], projekt: Path
+) -> ToolResult:
+    identyfikator = args.render.strip().lower()
+    if not ID_RENDERU.fullmatch(identyfikator):
+        raise ToolError("Podaj `render` — identyfikator renderu z listy (12 znaków szesnastkowych).")
+    znaleziony = next(
+        (n for n, r in _rendery_projektu(strefy, projekt) if r.get("id") == identyfikator), None
+    )
+    if znaleziony is None:
+        raise ToolError(f"Projekt nie ma renderu {identyfikator} w kolejce ani w stanie pośrednika.")
+    wynik = _zapytaj(ctx, {"strefa": znaleziony, "op": "render-anuluj", "render": identyfikator})
+    return ToolResult(
+        data={"render": _render_dla_modelu(wynik, projekt)},
+        summary=f"Render {identyfikator}: {wynik.get('stan')}",
+    )
+
+
 @registry.register("srodowisko", OPIS, SrodowiskoInput)
 def srodowisko(ctx: ToolContext, args: SrodowiskoInput) -> ToolResult:  # noqa: C901
     baza = {"strefa": args.strefa}
@@ -726,7 +987,7 @@ def srodowisko(ctx: ToolContext, args: SrodowiskoInput) -> ToolResult:  # noqa: 
         )
     if op in ("instaluj", "uruchom", "dziennik", "ui") and args.strefa != "android":
         raise ToolError(f"Operacja {op} dotyczy strefy android.")
-    if op in ("zmien_profil", "podglad") and args.strefa != STUDIO:
+    if op in ("zmien_profil", "podglad", "arkusz", "renderuj") and args.strefa != STUDIO:
         raise ToolError(f"Operacja {op} dotyczy strefy {STUDIO}.")
     if args.strefa == STUDIO:
         if op in ("przeslij", "przeslij_program"):
@@ -740,6 +1001,8 @@ def srodowisko(ctx: ToolContext, args: SrodowiskoInput) -> ToolResult:  # noqa: 
             "koniec": _koniec_studia,
             "zmien_profil": _zmien_profil_studia,
             "podglad": _podglad_studia,
+            "arkusz": _arkusz_studia,
+            "renderuj": _renderuj_studia,
         }.get(op)
         if przetworz is not None:
             return przetworz(ctx, args)

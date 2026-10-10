@@ -14,6 +14,12 @@ numeracja wersji zgodna z [SemVer](https://semver.org/lang/pl/).
   projekt konta po nazwie), pośrednik montuje go w piaskownicy tylko do odczytu; wyniki wracają do
   `wyniki-studio-projektowe/`. Limit: trzy piaskownice na konto. Model nie dostaje ścieżek serwera,
   gniazda ani hasła podglądu.
+- **Studio projektowe, `arkusz` i `renderuj`**: `arkusz` zwraca modelowi arkusz podglądu pracy jako obraz
+  z oceną maszynową (zapis w `wyniki-studio-projektowe/arkusze/`; `bez_obrazu` daje sam opis). `renderuj`
+  zgłasza render finalny poza gniazdem (`.blend`, kompozycja HyperFrames, `.kdenlive`, `.mlt`) z ustawieniami,
+  pokazuje listę z postępem i anuluje; wynik trafia do `renders/render-<id>/` projektu. Konto usługi jest
+  wspólne dla klientów, więc zgłoszenia znaczy plik `renders/.zlecenia/<id>` w projekcie: lista i anulowanie
+  obejmują tylko rendery projektu klienta, limit to dwa rendery w toku na projekt.
 - **Podgląd na żywo w interfejsie**: `api/modules/studio_podglad.py` (lista piaskownic konta, hasło VNC,
   WebSocket przekazujący noVNC; tożsamość zadania składa serwer z konta z sesji logowania, kontrola `Origin`,
   sesji i istnienia piaskownicy co 20 s) oraz panel „Studio” (`components/studio-podglad`, przycisk
