@@ -38,7 +38,12 @@ WebBrowser.maybeCompleteAuthSession();
 
 const NO_MAILBOX = 'Nie masz jeszcze skrzynki. Załóż ją w Nexus Mail w przeglądarce.';
 
-const config = mobileConfig(process.env);
+// Expo inlines only literal `process.env.EXPO_PUBLIC_*` reads; the whole object is empty in a build.
+const config = mobileConfig({
+  EXPO_PUBLIC_NEXUS_URL: process.env.EXPO_PUBLIC_NEXUS_URL as string | undefined,
+  EXPO_PUBLIC_NEXUS_ISSUER: process.env.EXPO_PUBLIC_NEXUS_ISSUER as string | undefined,
+  EXPO_PUBLIC_NEXUS_MAIL_TOKEN_URL: process.env.EXPO_PUBLIC_NEXUS_MAIL_TOKEN_URL as string | undefined,
+});
 const redirectUri = makeRedirectUri({ scheme: 'pl.danaco-core.nexus-mail', path: 'callback' });
 
 function session(discovery: DiscoveryDocument | null): Session {
