@@ -422,6 +422,13 @@ export class SyncService {
               eq(syncEntities.idString, entity.idString),
             ),
       );
+    if (existing && existing.dataType !== dataType) {
+      // An entity keeps its type: a Nigori entity rewritten as another type would drop the sync
+      // passphrase without clearing the encrypted data (ADR-0021) and break the account's store.
+      return reply(CommitResponse_ResponseType.INVALID_MESSAGE, {
+        errorMessage: 'Entity data type cannot change',
+      });
+    }
     if (
       existing &&
       dataType === DataType.PREFERENCES &&

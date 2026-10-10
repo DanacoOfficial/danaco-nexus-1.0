@@ -238,6 +238,24 @@ describe('Nexus Sync (Chromium Sync protocol, ADR-0005)', () => {
     expect(ghost!.responseType).toBe(CommitResponse_ResponseType.SUCCESS);
   });
 
+  it('refuses a commit that changes the data type of an existing entity', async () => {
+    const profile = new Profile(await syncToken(await account()));
+    const [nigori] = await profile.update([DataType.NIGORI], true);
+    const [retyped] = await profile.commit([
+      {
+        idString: nigori!.idString,
+        version: nigori!.version,
+        name: 'Nigori',
+        specifics: { specificsVariant: { case: 'bookmark', value: { fullTitle: 'x' } } },
+      },
+    ]);
+    expect(retyped!.responseType).toBe(CommitResponse_ResponseType.INVALID_MESSAGE);
+    // The account's store still serves both types.
+    profile.markers.clear();
+    expect(await profile.update([DataType.NIGORI])).toHaveLength(1);
+    expect((await profile.update([DataType.BOOKMARKS])).length).toBeGreaterThan(0);
+  });
+
   it('accepts passwords only end-to-end encrypted under a sync passphrase and stores only ciphertext (ADR-0021)', async () => {
     const accountId = await account();
     const [a, b] = [
