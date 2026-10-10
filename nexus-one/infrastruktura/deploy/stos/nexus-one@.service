@@ -1,10 +1,10 @@
 [Unit]
 Description=Nexus One — usługi etapu %i: konto/Gaia, Sync, aktualizacje (ADR-0046)
-Documentation=file:///danaco-projects/danaco-nexus-1.0/nexus-one/kod/infrastruktura/deploy/stos/README.md
+Documentation=file:///danaco-nexus/danaco-projects/danaco-nexus-1.0/nexus-one/kod/infrastruktura/deploy/stos/README.md
 After=docker.service network-online.target
 Wants=network-online.target
 Requires=docker.service
-RequiresMountsFor=/danaco-projects/danaco-nexus-1.0/nexus-one
+RequiresMountsFor=/danaco-nexus/danaco-projects/danaco-nexus-1.0/nexus-one
 
 [Service]
 Type=oneshot
@@ -12,8 +12,8 @@ RemainAfterExit=yes
 # The stack comes from the release the stage points to (produkcja/biezaca, przedsionek/wersja;
 # repozytorium/wydania, nexus-one.conf): a promotion or rollback switches the link and restarts
 # this unit, which brings the stage up on the images of that release.
-ExecStart=/usr/bin/bash -c 'w=wersja; [ "$$1" != produkcja ] || w=biezaca; exec /usr/bin/bash "/danaco-projects/danaco-nexus-1.0/nexus-one/$$1/$$w/infrastruktura/deploy/stos/stack.sh" "$$1" up' nexus-one %i
-ExecStop=/usr/bin/bash -c 'w=wersja; [ "$$1" != produkcja ] || w=biezaca; exec /usr/bin/bash "/danaco-projects/danaco-nexus-1.0/nexus-one/$$1/$$w/infrastruktura/deploy/stos/stack.sh" "$$1" stop' nexus-one %i
+ExecStart=/usr/bin/bash -c 'w=wersja; [ "$$1" != produkcja ] || w=biezaca; exec /usr/bin/bash "/danaco-nexus/danaco-projects/danaco-nexus-1.0/nexus-one/$$1/$$w/infrastruktura/deploy/stos/stack.sh" "$$1" up' nexus-one %i
+ExecStop=/usr/bin/bash -c 'w=wersja; [ "$$1" != produkcja ] || w=biezaca; exec /usr/bin/bash "/danaco-nexus/danaco-projects/danaco-nexus-1.0/nexus-one/$$1/$$w/infrastruktura/deploy/stos/stack.sh" "$$1" stop' nexus-one %i
 TimeoutStartSec=600
 
 [Install]

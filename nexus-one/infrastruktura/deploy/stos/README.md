@@ -18,7 +18,7 @@ na `/nexus-one2/sync/wewnetrzne/*`.
 
 Wersja to obrazy `nexus-account-api:<znacznik>` i `nexus-update-server:<znacznik>` (znacznik
 `RRRR-MM-DD_GGMM_nr-N`, etykiety `pl.danaco.nexus-one.wydanie` i `pl.danaco.nexus-one.commit`) oraz katalog
-`/danaco-projects/danaco-nexus-1.0/nexus-one/wersje/<znacznik>`:
+`/danaco-nexus/danaco-projects/danaco-nexus-1.0/nexus-one/wersje/<znacznik>`:
 
 | Ścieżka w wersji | Co |
 |---|---|
@@ -47,7 +47,7 @@ Brak pliku to ostrzeżenie (`NEXUS_ONE_DYM_KONTO_WYMAGANE=1` robi z niego błąd
 przez bramę. Na produkcji nieudany test dymny cofa wersję do `przywracanie/1`.
 
 ```bash
-W=/danaco-projects/danaco-nexus-1.0/repozytorium/wydania
+W=/danaco-nexus/danaco-projects/danaco-nexus-1.0/repozytorium/wydania
 $W/zbuduj.sh nexus-one                       # wersja z main; ostatni wiersz: znacznik
 sudo $W/wypchnij.sh nexus-one przedsionek    # test dymny przedsionka
 sudo $W/wypchnij.sh nexus-one produkcja      # po teście end-to-end, od razu
@@ -56,7 +56,7 @@ $W/wersje.sh nexus-one
 $W/sprzataj.sh nexus-one --wykonaj           # usuwa też obrazy usuniętych wersji
 ```
 
-Dzienniki: `/danaco-services/logs/danaco-nexus-1.0/nexus-one/{budowa,przedsionek,produkcja}`.
+Dzienniki: `/danaco-nexus/danaco-services/logs/danaco-nexus-1.0/nexus-one/{budowa,przedsionek,produkcja}`.
 
 ## Instalacja etapu
 
@@ -65,7 +65,7 @@ Dzienniki: `/danaco-services/logs/danaco-nexus-1.0/nexus-one/{budowa,przedsionek
 | jednostki | `nexus-one@.service`, `nexus-one-zagrozenia@.service`, `nexus-one-zagrozenia@.timer` z tego katalogu w `/etc/systemd/system` (`sudo install -m 0644`), włączone `nexus-one@<etap>` i `nexus-one-zagrozenia@<etap>.timer` (lista zagrożeń codziennie o 03:20) |
 | sekrety etapu | `/etc/danaco/nexus-one/<etap>.env` (`root:admin 0640`): `POSTGRES_PASSWORD`, `NEXUS_KEK`, `NEXUS_HOME_APP_KEY` |
 | klucze | `/etc/danaco/nexus-one/cup-2.pem` (CUP; publiczny w `nexus_cup_public_key` przeglądarki), `gpg/` i `gpg-odcisk` (OpenPGP repozytoriów pakietów, publiczny `../../update-server/nexus-one-pakiety.asc`), `crx-wydania.der` (ADR-0050); `root:admin 0640` |
-| dane etapu | `/danaco-projects/danaco-nexus-1.0/nexus-one/<etap>/{postgres,update}` |
+| dane etapu | `/danaco-nexus/danaco-projects/danaco-nexus-1.0/nexus-one/<etap>/{postgres,update}` |
 | konto testowe (opcjonalnie) | `/etc/danaco/nexus-one/<etap>-konto-testowe.env` (`NEXUS_ONE_TEST_ADRES`, `_EMAIL`, `_HASLO`, na przedsionku `_BASIC_UZYTKOWNIK`, `_BASIC_HASLO`, na produkcji `NEXUS_ONE_TEST_USLUGI=https://api.danaco-nexus.pl`) |
 
 Przełączenie z dawnych nazw `nexus-one2` i usunięcie starego toru Sync przedsionka: `PRZELACZENIE.md`.
