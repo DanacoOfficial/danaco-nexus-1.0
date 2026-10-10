@@ -1,5 +1,11 @@
 # Pulpit lejka: widoki, rola tylko do odczytu i Metabase
 
+**Stan po przeniesieniu kont i płatności do Nexus Home (07.10.2026):** polecenia `nexus-cli.sh lejek …`
+i moduł `nexus.lejek.widoki` nie istnieją, a tabele kont i płatności, na których stały widoki, są w bazie
+Home. Kroki niżej opisują stan sprzed przeniesienia; `danaco-nexus-raport-marzy.timer` (szablon
+w `platforma/jednostki`) wywołałby nieistniejące polecenie, więc nie wolno go włączać, dopóki
+zestawienia nie zostaną odbudowane (decyzja właściciela: w Home albo w Nexusie przez API Home).
+
 Pulpit lejka sprzedażowego (plan lejka S27) stoi na widokach bez kont testowych (S17) i czyta
 je rolą, która nie widzi żadnej tabeli. Opis zdarzeń i widoków: `dokumentacja/lejek/utm.md`.
 
