@@ -49,3 +49,18 @@ def test_katalog_bez_sekretow_konczy_sie_zerem(tmp_path: Path) -> None:
     assert wynik.returncode == 0, wynik.stdout + wynik.stderr
     assert "rozpoznanych tokenów: 0" in wynik.stdout
     assert "gitleaks poza wyjątkami: 0 zgłoszeń" in wynik.stdout
+
+
+def test_pusty_katalog_konczy_sie_zerem_bez_bledu(tmp_path: Path) -> None:
+    wynik = _przeglad(tmp_path)
+
+    assert wynik.returncode == 0, wynik.stdout + wynik.stderr
+    assert "Traceback" not in wynik.stderr
+    assert "plików według wzorców: 0;" in wynik.stdout
+
+
+def test_brak_katalogu_to_blad_wywolania(tmp_path: Path) -> None:
+    wynik = _przeglad(tmp_path / "nie-ma")
+
+    assert wynik.returncode == 2
+    assert "nie ma katalogu" in wynik.stderr

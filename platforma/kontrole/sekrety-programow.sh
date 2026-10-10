@@ -17,8 +17,13 @@ PROGRAMY="${1:-/danaco-nexus/danaco-programs}"
 KONTO="${NEXUS_USLUGA_UZYTKOWNIK:-danaco-nexus}"
 GITLEAKS="${NEXUS_GITLEAKS:-/danaco-nexus/danaco-programs/bezpieczenstwo/gitleaks}"
 KONFIGURACJA="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/sekrety-programow.gitleaks.toml"
+if [ ! -d "$PROGRAMY" ]; then
+  echo "sekrety-programow: nie ma katalogu $PROGRAMY" >&2
+  exit 2
+fi
 ROBOCZY="$(mktemp -d)"
 trap 'rm -rf -- "$ROBOCZY"' EXIT
+: >"$ROBOCZY/numery"
 
 find "$PROGRAMY" -type f \( \( -name '*.env' ! -name 'go.env' \) -o -name '.npmrc' -o -name '.git-credentials' \
   -o -name 'gh.env' -o -iname '*secret*' -o -iname '*credentials*' -o -iname '*klucz*' \) ! -iname '*token*' \
