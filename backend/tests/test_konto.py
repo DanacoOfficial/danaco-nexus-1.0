@@ -242,6 +242,21 @@ def test_limit_na_login_z_wielu_adresow(settings: Settings) -> None:
     assert kody == [401, 401, 429] and inny_login == 401
 
 
+def test_udane_logowanie_nie_zeruje_limitu_adresu(settings: Settings) -> None:
+    """Logowanie na własne konto między próbami na cudze nie przywraca prób z tego adresu."""
+    ustawienia = settings.model_copy(
+        update={"login_attempts_per_15_min": 3, "login_attempts_per_account_15_min": 50}
+    )
+    with TestClient(create_app(ustawienia, dzienniki=False)) as klient:
+        zarejestruj(klient)
+        wlasne = {"email": "klient@example.com", "password": HASLO_KLIENTA}
+        cudze = {"email": "ofiara@example.com", "password": "zgadywane-haslo-2026"}
+        kody = []
+        for dane in (cudze, cudze, wlasne, cudze, cudze):
+            kody.append(klient.post("/api/konto/logowanie", json=dane, headers=HEADERS).status_code)
+    assert kody == [401, 401, 200, 401, 429]
+
+
 def test_naglowek_przekierowania_nie_obchodzi_limitu(client: TestClient) -> None:
     """Klient spoza proxy nie zmienia klucza licznika nagłówkiem ``X-Forwarded-For``."""
     zarejestruj(client)
