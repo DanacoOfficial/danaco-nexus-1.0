@@ -1,7 +1,7 @@
 """Egzekwowanie limitów planu po stronie serwera.
 
 Limity planu podaje Nexus Home (``/api/dostep/konta/{id}/rozliczenie``), nigdy dane przysłane przez
-klienta; członek opłaconej grupy dostaje je z planu Grupa założyciela. Nexus egzekwuje: przydział
+klienta. Nexus egzekwuje: przydział
 kredytów (``nexus/platnosci/kredyty.py``), liczbę zadań
 naraz (``nexus/api/conversations.py``), przestrzeń konta (``nexus/api/files.py``) i — przy
 włączonej bramce ``NEXUS_STRONY_LIMITY`` — liczba opublikowanych stron
