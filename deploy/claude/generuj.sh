@@ -10,7 +10,7 @@
 set -euo pipefail
 TU="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO="$(cd "$TU/../.." && pwd)"
-WTYCZKA="${WTYCZKA_KONFIGURACJI:-/danaco/wymiana/admin/wtyczki-robocze/claude-code-konfiguracja}"
+WTYCZKA="${WTYCZKA_KONFIGURACJI:-/danaco-nexus/danaco-cloud/admin/wtyczki-robocze/claude-code-konfiguracja}"
 WERSJA="${WERSJA_CLI:-2.1.283}"
 CLI="${CLAUDE_BIN:-}"
 [ -d "$WTYCZKA/scripts" ] || { echo "Brak wtyczki claude-code-konfiguracja: $WTYCZKA (WTYCZKA_KONFIGURACJI)" >&2; exit 2; }

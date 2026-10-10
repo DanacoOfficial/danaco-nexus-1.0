@@ -17,7 +17,7 @@ PRZEGLADARKI=/danaco-nexus/danaco-programs/web/playwright
 export PATH="$NODE_BIN:$PATH"
 export PLAYWRIGHT_BROWSERS_PATH="${PLAYWRIGHT_BROWSERS_PATH:-$PRZEGLADARKI}"
 export NEXUS_E2E_TMP="$TEST"
-export npm_config_cache="${npm_config_cache:-/danaco/cache/npm}"
+export npm_config_cache="${npm_config_cache:-/danaco-nexus/danaco-cache/npm}"
 
 "$REPO/extension/buduj.sh" "$TEST/out"
 

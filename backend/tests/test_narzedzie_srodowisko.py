@@ -227,7 +227,7 @@ def test_stan_bez_sciezek_serwera_i_cudzych_zadan(kontekst: ToolContext, usluga:
     usluga.odpowiedzi["stan"] = {
         "ok": True,
         "wynik": {
-            "katalog": "/danaco/srodowiska/windows",
+            "katalog": "/danaco-nexus/danaco-vm-windows",
             "maszyna": "działa",
             "sesja": {"konto": "danaco-nexus", "zadanie": "nexus:inne:konto"},
             "kolejka": [{"zadanie": "x"}],
