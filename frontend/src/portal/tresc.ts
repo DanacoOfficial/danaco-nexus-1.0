@@ -263,7 +263,7 @@ export const PYTANIA: { pytanie: string; odpowiedz: string }[] = [
   {
     pytanie: "Czy mogę zrezygnować?",
     odpowiedz:
-      "Tak, w każdej chwili – w aplikacji, w module „Twój plan”. Rezygnację potwierdzasz w rozliczeniach, plan działa do końca opłaconego okresu, a dane zostają na koncie.",
+      "Tak, w każdej chwili – w panelu konta Nexus Home, do którego prowadzi moduł „Twój plan” w aplikacji. Rezygnację potwierdzasz w rozliczeniach, plan działa do końca opłaconego okresu, a dane zostają na koncie.",
   },
   {
     pytanie: "Gdzie leżą moje dane?",
