@@ -54,9 +54,16 @@ Zdarzenia z danych działają wstecz — widok liczy je z tabel, które aplikacj
 `zakres_85_procent` zachodzi, gdy saldo schodzi do 15% ostatniego przydziału albo niżej,
 a `zakres_wyczerpany` — poniżej progu zlecenia.
 
+**Stan po przeniesieniu kont i płatności do Nexus Home (07.10.2026):** Nexus zapisuje już tylko
+źródło wejścia (`lejek_zrodla_wejscia`) i zdarzenia zapisywane w miejscu (`zapisz_zdarzenie`).
+Polecenia `nexus-cli lejek …` i `konto-testowe`, oznaczanie kont testowych i widoki zestawień
+opisane niżej nie istnieją ani w Nexusie, ani w Home — zestawienia łączące zdarzenia z kontami
+i płatnościami czekają na decyzję, w którym miejscu je odbudować. Dwa rozdziały niżej opisują
+stan sprzed przeniesienia.
+
 ## Konta testowe
 
-Konto testowe albo wewnętrzne nie wchodzi do żadnego zestawienia. Jest nim konto:
+Konto testowe albo wewnętrzne nie wchodziło do żadnego zestawienia. Było nim konto:
 
 - założone poleceniem `nexus-cli konto-testowe` (przydział „konto-testowe” w księdze),
 - oznaczone ręcznie: `nexus-cli lejek oznacz-testowe --email <adres>` (`odznacz-testowe` zdejmuje),

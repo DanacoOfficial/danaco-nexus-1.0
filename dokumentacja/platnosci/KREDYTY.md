@@ -2,8 +2,8 @@
 
 Kredyt jest **naszą** jednostką pracy agenta i nigdy nie wychodzi do użytkownika.
 Klient kupuje **dostęp**: plan daje zakres pracy na okres rozliczeniowy, a po jego
-wyczerpaniu dostęp przedłuża się kwotą, którą klient sam wpisuje (przelicznik
-`platnosci/kredyty.py:kredyty_za_kwote`). W interfejsie widać pasek wykorzystania bez
+wyczerpaniu dostęp przedłuża się kwotą, którą klient sam wpisuje w panelu Nexus Home
+(przelicznik kwoty na kredyty prowadzi Home). W interfejsie widać pasek wykorzystania bez
 liczb — decyzja właściciela, wrzesień 2026. To, na jakich warunkach i z jakimi limitami
 rozliczamy się z dostawcą modelu, jest sprawą między nami a dostawcą: nie pojawia się
 w interfejsie, w komunikatach błędów ani w odpowiedziach API.
@@ -51,19 +51,10 @@ Dopłata liczy się za każde wywołanie narzędzia w przebiegu.
 
 ## Przydziały
 
-| Zdarzenie | Co się dzieje | Powód w księdze |
-|---|---|---|
-| Pierwsze zlecenie na koncie bez wcześniejszego przydziału (`POWODY_PRZYDZIALU`; zakup i wpis zerowy się nie liczą) | zakres próbny planu domyślnego (`probny_kredyty` Osobistego) — `kredyty.pierwszy_przydzial`; właściciel instalacji (`ADMIN_OWNER`) dostaje pełny przydział planu (`kredyty_okresowo`) | `start` |
-| Konto próbne bez rejestracji (`POST /api/auth/gosc`) | zakres próbny planu domyślnego (`probny_kredyty` Osobistego) | `start` |
-| Opłacona faktura na 0 zł otwierająca okres próbny (`billing_reason` = `subscription_create`, plan z okresem próbnym) | zakres próbny planu (`probny_kredyty`) przez `pierwszy_przydzial` — tylko gdy konto nie dostało jeszcze przydziału, więc konto, które już dostało `start`, nie dostaje zakresu drugi raz | `okres-probny` |
-| Pierwsza opłacona faktura okresu płatnego i każde odnowienie (`invoice.paid`) | pełny przydział planu (`kredyty_okresowo`); plan bez okresu próbnego dostaje go od pierwszej faktury. Plan bierze się z faktury (cena pozycji, potem `subscription_details.metadata.plan`), rekord subskrypcji w bazie jest rezerwą | `odnowienie` |
-| Doładowanie kwotą z cennika (sesja Checkout w trybie `payment` z metadaną `doladowanie`, potwierdzona wpłata) | kredyty z przelicznika `kredyty_za_kwote` liczone z wpłaconej kwoty. Sesja z metadaną `pakiet` (pakiety wycofane 28.09.2026) kredytów nie daje — zostawia ostrzeżenie w dzienniku | `zakup` |
-| `nexus.cli konto-testowe` | pełny przydział planu wskazanego `--plan` (`kredyty_okresowo`) plus opcjonalne `--kredyty`; polecenie zakłada też aktywną subskrypcję tego planu (bez Stripe i bez `okres_do`), więc konto ma usługę Nexus w Nexus One | `konto-testowe` |
-
-Kredyty w katalogu planów (`kredyty_okresowo`): Osobisty 4 000, Pro 20 000, Grupa 20 000 (cennik z 28.09.2026). Zakres
-próbny (`probny_kredyty`) ma tylko plan z okresem próbnym: Osobisty 300 (7 dni). Praca członka
-grupy schodzi z salda założyciela (`platnosci/grupy.py:konto_rozliczeniowe`) niezależnie od
-przydziałów na jego własnym koncie.
+Przydziały, saldo i księgę prowadzi Nexus Home (`nexus_home/platnosci/kredyty.py`, opis:
+`nexus-home/dokumentacja/platnosci/KREDYTY.md`). Nexus nie przydziela kredytów: czyta saldo
+i limity z `/api/dostep/konta/{id}/rozliczenie` i zgłasza do Home koszt zakończonej pracy
+(`nexus.home.rozliczenie`). Pracę członka grupy Home rozlicza z salda założyciela.
 
 ## Zasady naliczania
 
@@ -73,13 +64,14 @@ przydziałów na jego własnym koncie.
   dług na koncie byłby dla użytkownika niezrozumiały.
 - **Puste konto nie przyjmuje zlecenia.** Sprawdzenie następuje przed uruchomieniem pracy;
   dowiedzenie się o braku środków w połowie zadania byłoby gorsze niż odmowa na wejściu.
-- **Każda zmiana salda ma wpis w księdze** (`platnosci_kredyty_ruchy`): kiedy, ile, za co
+- **Każda zmiana salda ma wpis w księdze** Nexus Home (`platnosci_kredyty_ruchy`): kiedy, ile, za co
   i z jakim saldem po operacji. Bez księgi nie da się odpowiedzieć na pytanie „za co zeszły
   mi kredyty”, a to pierwsze pytanie płacącego użytkownika.
 
 ## Co widzi użytkownik
 
-`GET /api/platnosci/kredyty` zwraca saldo, sumę przydziałów, sumę zużycia i ostatnie 30 zmian.
+`GET /api/platnosci/kredyty` zwraca stan wykorzystania (pasek i stan słowny), saldo, sumę
+przydziałów i sumę zużycia; historię zmian i przedłużenie dostępu pokazuje panel Nexus Home.
 Nie zwraca niczego o kontach silnika: ani ich liczby, ani limitów, ani tego, które obsłużyło
 dany przebieg. Komunikat przy przeciążeniu brzmi „Usługa jest chwilowo przeciążona”, a stan
 limitów kont operatora trafia wyłącznie do dziennika (`nexus.agent.runner`).
