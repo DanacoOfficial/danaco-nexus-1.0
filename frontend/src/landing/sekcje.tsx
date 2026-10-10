@@ -476,7 +476,7 @@ export function SekcjaPrywatnosc() {
         <Naglowek
           nad="Prywatność i bezpieczeństwo"
           tytul="Twoje dane pod dobrą ochroną"
-          akapit="Każde konto ma w chmurze Nexusa własne, oddzielone miejsce – tyle, ile obejmuje jego plan. Trafiają tam Twoje pliki, historia rozmów, baza wiedzy i wyniki pracy. Dostęp do nich masz tylko Ty, bo żadne konto nie widzi zawartości innego. Co dokładnie wychodzi poza serwer, wyjaśnia karta o serwerze w Unii Europejskiej poniżej."
+          akapit="Każde konto ma w chmurze Nexusa własne, oddzielone miejsce – nawet 2 GB. Trafiają tam Twoje pliki, historia rozmów, baza wiedzy i wyniki pracy. Dostęp do nich masz tylko Ty, bo żadne konto nie widzi zawartości innego. Co dokładnie wychodzi poza serwer, wyjaśnia karta o serwerze w Unii Europejskiej poniżej."
         />
         <DrogaDanych />
       </div>

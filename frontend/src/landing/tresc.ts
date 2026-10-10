@@ -424,7 +424,7 @@ export const NAGRANIA: Nagranie[] = [
 export const GWARANCJE = [
   {
     tytul: "Twoje pliki, tylko dla Ciebie",
-    opis: "Własne miejsce w chmurze Nexusa, tyle, ile obejmuje Twój plan. Pliki, wyniki i historię rozmów widzisz tylko Ty i możesz je usunąć w dowolnej chwili.",
+    opis: "Własne miejsce w chmurze Nexusa – nawet 2 GB. Pliki, wyniki i historię rozmów widzisz tylko Ty i możesz je usunąć w dowolnej chwili.",
   },
   {
     tytul: "Serwer w Unii Europejskiej",
@@ -536,7 +536,7 @@ export const PYTANIA = [
   {
     pytanie: "Gdzie trzymacie moje pliki?",
     odpowiedz:
-      "Na Twoim koncie w chmurze Nexusa. Ilość miejsca zależy od planu – podaje ją cennik na tej stronie. Trafiają tam przesłane pliki, wyniki pracy, historia rozmów i baza wiedzy. Ich zawartości nie zobaczy nikt inny, kto korzysta z Nexusa.",
+      "Na Twoim koncie w chmurze Nexusa, w którym masz nawet 2 GB miejsca. Trafiają tam przesłane pliki, wyniki pracy, historia rozmów i baza wiedzy. Ich zawartości nie zobaczy nikt inny, kto korzysta z Nexusa.",
   },
   {
     pytanie: "Czy muszę coś instalować?",

@@ -268,7 +268,7 @@ export const PYTANIA: { pytanie: string; odpowiedz: string }[] = [
   {
     pytanie: "Gdzie leżą moje dane?",
     odpowiedz:
-      "Na serwerze w Unii Europejskiej, na Twoim koncie. Ilość miejsca zależy od planu i podaje ją cennik. Na Twoim urządzeniu zostaje tylko interfejs.",
+      "Na serwerze w Unii Europejskiej, na Twoim koncie – nawet 2 GB miejsca. Na Twoim urządzeniu zostaje tylko interfejs.",
   },
   {
     pytanie: "Kto widzi moje pliki?",
