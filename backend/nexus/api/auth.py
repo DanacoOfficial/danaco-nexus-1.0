@@ -379,7 +379,10 @@ async def _sesja_ciasteczka(request: Request) -> UserSession | None:
     database: Database = request.app.state.database
     async with database.session() as session:
         record = await session.get(UserSession, token_hash(token))
-    return record if record is not None and record.expires_at >= utcnow() else None
+    if record is None or record.expires_at < utcnow():
+        return None
+    # Sesja cofnięta w Home nie może dalej wpuszczać do chmury.
+    return record if await sesje.sprawdz(request.app.state.settings, database, record) else None
 
 
 @router.get("/sso", include_in_schema=False)

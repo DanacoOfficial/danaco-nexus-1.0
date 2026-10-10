@@ -44,6 +44,7 @@ from starlette.websockets import WebSocketState
 
 from nexus.api.auth import token_hash
 from nexus.db import UserSession, utcnow
+from nexus.home import sesje
 from nexus.research.web import check_url
 from nexus.tworczy.przegladarka import BladPrzegladarki, Przegladarka, gniazdo_konta
 
@@ -1067,7 +1068,9 @@ async def sesja_uzytkownika(websocket: WebSocket) -> UserSession | None:
         if rekord is None or rekord.expires_at < utcnow():
             return None
         session.expunge(rekord)
-        return rekord
+    if not await sesje.sprawdz(websocket.app.state.settings, database, rekord):
+        return None
+    return rekord
 
 
 async def _zamknij(websocket: WebSocket, kod: int, powod: str = "") -> None:

@@ -83,6 +83,7 @@ from nexus.agent.runner import piaskownica_wlaczona, siec_hosta
 from nexus.api.auth import require_session, token_hash
 from nexus.config import Settings
 from nexus.db import UserSession, utcnow
+from nexus.home import sesje
 
 logger = logging.getLogger("nexus.terminal")
 
@@ -772,9 +773,12 @@ async def _konto(websocket: WebSocket, settings: Settings) -> uuid.UUID | None:
     token = websocket.cookies.get(settings.cookie_name, "")
     if not token:
         return None
-    async with websocket.app.state.database.session() as sesja:
+    database = websocket.app.state.database
+    async with database.session() as sesja:
         rekord = await sesja.get(UserSession, token_hash(token))
     if rekord is None or rekord.expires_at < utcnow():
+        return None
+    if not await sesje.sprawdz(settings, database, rekord):
         return None
     return rekord.owner_id
 
