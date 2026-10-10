@@ -67,6 +67,21 @@ def test_saldo_mniejsze_od_kosztu_nie_jest_wyczerpaniem() -> None:
     # Saldo poniżej progu zlecenia to wyczerpanie, nawet gdy znany jest koszt zadania.
     assert str(kredyty.BrakKredytow(0, 6)) == kredyty.KOMUNIKAT_WYCZERPANY
     assert str(kredyty.BrakKredytow(0)) == kredyty.KOMUNIKAT_WYCZERPANY
+    # Konto bez przydziału nie ma czego dokupić: odmowa prowadzi do wyboru planu.
+    bez_planu = str(kredyty.BrakKredytow(0, bez_planu=True))
+    assert bez_planu == kredyty.KOMUNIKAT_BEZ_PLANU and "dokup" not in bez_planu.lower()
+
+
+def test_zlecenie_konta_bez_przydzialu_prowadzi_do_wyboru_planu(
+    settings: Settings,  # noqa: F811
+    home: AtrapaHome,
+) -> None:
+    konto = home.konto(saldo=0, przydzielone=0)
+    with pytest.raises(kredyty.BrakKredytow, match="nie ma jeszcze planu"):
+        asyncio.run(kredyty.sprawdz_przed_zleceniem(settings, konto.sub))
+    home.konto(konto.sub, przydzielone=50, zuzyte=50)
+    with pytest.raises(kredyty.BrakKredytow, match="wyczerpały"):
+        asyncio.run(kredyty.sprawdz_przed_zleceniem(settings, konto.sub))
 
 
 def test_komunikaty_bledow_nie_zdradzaja_kont_silnika() -> None:
