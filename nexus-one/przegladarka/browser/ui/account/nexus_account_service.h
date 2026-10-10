@@ -96,20 +96,23 @@ class NexusAccountService : public base::SupportsUserData::Data {
   };
 
   void OnEncryptor(scoped_refptr<os_crypt_async::Encryptor> encryptor);
-  using FormCallback = base::OnceCallback<void(std::optional<TokenResponse>)>;
+  // `status` is the HTTP status of the answer, 0 without one; `response` is
+  // set only for a 200 with a token.
+  using FormCallback =
+      base::OnceCallback<void(int status, std::optional<TokenResponse>)>;
 
   void PostForm(const GURL& url, const std::string& body, FormCallback done);
   // Signs Chromium (Sync) in with the same account: Nexus One Account trades
   // the Nexus sign-in for a browser session (ADR-0045).
   void ConnectSync(const std::string& access_token,
                    const std::string& id_token);
-  void OnSyncSession(std::optional<TokenResponse> response);
+  void OnSyncSession(int status, std::optional<TokenResponse> response);
   void OnFormResponse(network::SimpleURLLoader* loader,
                       FormCallback done,
                       std::optional<std::string> body);
-  void OnCodeExchanged(std::optional<TokenResponse> response);
+  void OnCodeExchanged(int status, std::optional<TokenResponse> response);
   void ProcessQueue();
-  void OnRefreshed(std::optional<TokenResponse> response);
+  void OnRefreshed(int status, std::optional<TokenResponse> response);
   // Drops token requests in flight; their responses are ignored.
   void CancelRequests();
   void FailQueue();

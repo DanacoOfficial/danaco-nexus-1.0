@@ -729,6 +729,11 @@ class NexusAccountBrowserTest : public NexusBrowserTest {
     response->set_content_type("application/json");
     if (request.relative_url == "/oauth/token") {
       token_bodies_.push_back(request.content);
+      if (fail_refresh_ && request.content.find("grant_type=refresh_token") !=
+                               std::string::npos) {
+        response->set_code(net::HTTP_SERVICE_UNAVAILABLE);
+        return response;
+      }
       if (refuse_refresh_ && request.content.find("grant_type=refresh_token") !=
                                  std::string::npos) {
         response->set_code(net::HTTP_BAD_REQUEST);
@@ -793,6 +798,7 @@ class NexusAccountBrowserTest : public NexusBrowserTest {
   std::vector<std::string> token_bodies_;
   std::vector<std::string> facade_bodies_;
   bool refuse_facade_ = false;
+  bool fail_refresh_ = false;
   bool refuse_refresh_ = false;
   std::string api_auth_;
   std::string policy_auth_;
@@ -859,6 +865,13 @@ IN_PROC_BROWSER_TEST_F(NexusAccountBrowserTest, SignsInWithTheNexusAccount) {
   // Each resource has its own token; the rotated refresh token is used.
   EXPECT_EQ(Token(kNexusSyncResource), "at-3");
   EXPECT_NE(token_bodies_[2].find("refresh_token=rt-2"), std::string::npos);
+
+  // A server error keeps the account and its refresh token.
+  fail_refresh_ = true;
+  EXPECT_EQ(Token(kNexusApiResource, "at-2"), std::nullopt);
+  EXPECT_TRUE(account.IsSignedIn());
+  EXPECT_TRUE(identity->HasPrimaryAccount(signin::ConsentLevel::kSignin));
+  fail_refresh_ = false;
 
   // A refused refresh token signs the account out.
   refuse_refresh_ = true;
