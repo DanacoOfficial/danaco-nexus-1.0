@@ -142,6 +142,7 @@ export function resolveScreen(route: Route, loggedIn: boolean): Screen {
 /** Bezpieczny adres powrotu po zalogowaniu (tylko ścieżka w tej witrynie). */
 export function safeNext(value: string | null): string | null {
   if (!value || !value.startsWith("/") || value.startsWith("//") || value.includes("\\")) return null;
+  if (/[\x00-\x1f\x7f]/.test(value)) return null;
   return value;
 }
 

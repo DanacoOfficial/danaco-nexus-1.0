@@ -114,6 +114,8 @@ describe("safeNext", () => {
     expect(safeNext("/m/urzadzenia")).toBe("/m/urzadzenia");
     expect(safeNext(`/c/${ID}`)).toBe(`/c/${ID}`);
     expect(safeNext("cloud")).toBeNull();
+    expect(safeNext("/\t/zly.example")).toBeNull();
+    expect(safeNext("/\n/zly.example")).toBeNull();
     expect(safeNext("//zly.pl/x")).toBeNull();
     expect(safeNext("https://zly.pl")).toBeNull();
     expect(safeNext("/\\zly.pl")).toBeNull();
