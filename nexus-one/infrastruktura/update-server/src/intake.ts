@@ -1,17 +1,47 @@
 import { randomUUID } from 'node:crypto';
-import { mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, readdir, stat, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { IntakeSink } from './server.js';
+
+/** Bytes one report kind may take per day: the intake is open, so the disk needs a bound. */
+export const DAILY_INTAKE_BYTES = 2 * 1024 * 1024 * 1024;
+
+export class IntakeFullError extends Error {}
+
+async function storedBytes(target: string): Promise<number> {
+  let names: string[];
+  try {
+    names = await readdir(target);
+  } catch {
+    return 0;
+  }
+  const sizes = await Promise.all(names.map(async (name) => (await stat(join(target, name))).size));
+  return sizes.reduce((total, size) => total + size, 0);
+}
 
 /**
  * Stores crash reports and event logs as files (one per request) under `dir/crash` and
  * `dir/events`, with the content type in a sidecar; shipping them onwards (object storage,
  * crash symbolication) is done by the platform, not the request path.
  */
-export function fileSink(dir: string, now: () => Date = () => new Date()): IntakeSink {
+export function fileSink(
+  dir: string,
+  now: () => Date = () => new Date(),
+  dailyBytes: number = DAILY_INTAKE_BYTES,
+): IntakeSink {
+  // Counted from the stored files on first use, so a restart keeps the quota.
+  const used = new Map<string, Promise<number>>();
   async function store(kind: 'crash' | 'events', body: Buffer, contentType: string) {
     const day = now().toISOString().slice(0, 10);
     const target = join(dir, kind, day);
+    const key = `${kind}/${day}`;
+    const size = body.length + Buffer.byteLength(contentType);
+    const before = await (used.get(key) ?? storedBytes(target));
+    if (before + size > dailyBytes) {
+      used.set(key, Promise.resolve(before));
+      throw new IntakeFullError(`${kind} intake quota for ${day} reached`);
+    }
+    used.set(key, Promise.resolve(before + size));
     await mkdir(target, { recursive: true });
     const name = randomUUID();
     await writeFile(join(target, `${name}.bin`), body);

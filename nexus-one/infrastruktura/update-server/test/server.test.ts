@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { CupSigner } from '../src/cup.js';
+import { IntakeFullError } from '../src/intake.js';
 import type { Release } from '../src/omaha.js';
 import { createUpdateServer, type IntakeSink, MAX_BODY_BYTES } from '../src/server.js';
 
@@ -26,6 +27,7 @@ const logs: Record<string, unknown>[] = [];
 const sink: IntakeSink = {
   crashReport: async (body, type) => {
     if (body.toString() === 'explode') throw new Error('disk full');
+    if (body.toString() === 'quota') throw new IntakeFullError('crash intake quota reached');
     stored.push({ kind: 'crash', body: body.toString(), type });
   },
   eventLog: async (body, type) => void stored.push({ kind: 'log', body: body.toString(), type }),
@@ -114,6 +116,9 @@ describe('update server', () => {
     const failed = await fetch(`${base}/cr/report`, { method: 'POST', body: 'explode' });
     expect(failed.status).toBe(500);
     expect(logs.at(-1)).toMatchObject({ msg: 'request failed', path: '/cr/report' });
+    // A full daily quota is a refusal the client may retry later, not a server failure.
+    const full = await fetch(`${base}/cr/report`, { method: 'POST', body: 'quota' });
+    expect(full.status).toBe(503);
   });
 
   it('stops reading chunked bodies above the limit and defaults the content type', async () => {

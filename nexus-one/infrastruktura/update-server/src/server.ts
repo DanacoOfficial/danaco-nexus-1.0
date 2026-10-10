@@ -4,6 +4,7 @@ import { createServer, type IncomingMessage, type Server, type ServerResponse } 
 import { extname, resolve, sep } from 'node:path';
 import { pipeline } from 'node:stream/promises';
 import { CupSigner, parseCup2Key } from './cup.js';
+import { IntakeFullError } from './intake.js';
 import { buildResponse, type Release, SAFE_JSON_PREFIX, updateRequestSchema } from './omaha.js';
 import type { ThreatListFile } from './threats.js';
 
@@ -139,7 +140,13 @@ export function createHandler(options: ServerOptions) {
   ) {
     const body = await readBody(req, MAX_REPORT_BYTES);
     if (body.length === 0) throw new HttpError(400, 'Bad Request', 'Empty body');
-    await store(body, req.headers['content-type'] ?? 'application/octet-stream');
+    try {
+      await store(body, req.headers['content-type'] ?? 'application/octet-stream');
+    } catch (error) {
+      if (error instanceof IntakeFullError)
+        throw new HttpError(503, 'Service Unavailable', error.message);
+      throw error;
+    }
     res.writeHead(204);
     res.end();
   }
