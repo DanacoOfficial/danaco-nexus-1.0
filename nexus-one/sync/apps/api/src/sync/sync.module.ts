@@ -18,11 +18,8 @@ import { HomeClient } from '../home/home.client.js';
 import { SigningKeysService } from '../keys/signing-keys.service.js';
 import { HomeAwareJwtVerifier } from './home-token.verifier.js';
 import { InternalController } from './internal.controller.js';
-import { SyncController } from './sync.controller.js';
+import { SYNC_BODY_LIMIT, SyncController } from './sync.controller.js';
 import { SyncService } from './sync.service.js';
-
-/** Largest ClientToServerMessage accepted (Chromium batches commits well below this). */
-export const SYNC_BODY_LIMIT = 16 * 1024 * 1024;
 
 /**
  * Sync runs as its own process and Deployment (ADR-0012): it shares the database, keys and code

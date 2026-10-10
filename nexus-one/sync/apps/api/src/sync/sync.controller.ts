@@ -17,12 +17,10 @@ import { SyncService } from './sync.service.js';
 
 /** OAuth scope Chromium requests for Sync (GaiaConstants::kChromeSyncOAuth2Scope). */
 export const SYNC_SCOPE = 'https://www.googleapis.com/auth/chromesync';
+/** Largest ClientToServerMessage, compressed or not (a gzip bomb must not exhaust memory). */
+export const SYNC_BODY_LIMIT = 16 * 1024 * 1024;
 
-/**
- * Chromium posts protobuf ClientToServerMessage bodies to "<sync_url>/command/"
- * (components/sync/engine/net/url_translator.cc). The body is binary protobuf, not JSON, so the
- * endpoint is outside the OpenAPI contract.
- */
+/** Chromium posts protobuf to "<sync_url>/command/" (url_translator.cc); not part of OpenAPI. */
 @ApiExcludeController()
 @RequireScopes(SYNC_SCOPE)
 @Controller('chrome-sync')
@@ -40,7 +38,10 @@ export class SyncController {
     try {
       // Chromium gzips every request body (components/sync/engine/net/http_bridge.cc).
       const body = request.body as Buffer;
-      const bytes = request.headers['content-encoding'] === 'gzip' ? gunzipSync(body) : body;
+      const bytes =
+        request.headers['content-encoding'] === 'gzip'
+          ? gunzipSync(body, { maxOutputLength: SYNC_BODY_LIMIT })
+          : body;
       message = fromBinary(ClientToServerMessageSchema, bytes);
     } catch {
       throw new ValidationError([{ pointer: '', detail: 'Body is not a ClientToServerMessage' }]);
