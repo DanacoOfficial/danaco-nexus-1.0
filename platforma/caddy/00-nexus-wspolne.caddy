@@ -43,7 +43,7 @@
 (danaco-nexus-one2) {
 	handle /nexus-one2/konto/* {
 		uri strip_prefix /nexus-one2/konto
-		@wewnetrzne path_regexp (?i)^/+wewnetrzne(/|$)
+		@wewnetrzne path_regexp (?i)^/+wewnetrzne(\W|$)
 		respond @wewnetrzne 404
 		reverse_proxy {args[0]} {
 			flush_interval -1
@@ -51,7 +51,7 @@
 	}
 	handle /nexus-one2/sync/* {
 		uri strip_prefix /nexus-one2/sync
-		@wewnetrzne path_regexp (?i)^/+wewnetrzne(/|$)
+		@wewnetrzne path_regexp (?i)^/+wewnetrzne(\W|$)
 		respond @wewnetrzne 404
 		request_header -X-Nexus-One-Sekret
 		request_body {

@@ -61,3 +61,21 @@ def test_brak_fragmentu_pierwszego_toru() -> None:
 def test_uslugi_stosow_pod_prefiksem_nexus_one2(plik: Path, host: str) -> None:
     porty = " ".join(f"127.0.0.1:{port}" for port in PORTY_STOSOW[host])
     assert f"import danaco-nexus-one2 {porty}" in _blok(plik, host)
+
+
+def test_sciezki_wewnetrzne_zamkniete_takze_z_separatorem_innym_niz_ukosnik() -> None:
+    """Znak spoza słowa po ``wewnetrzne`` (``;``, ``%00``, ``.``) też daje 404 bramy, nie tylko ``/``."""
+    fragment = _bez_komentarzy((CADDY / "00-nexus-wspolne.caddy").read_text(encoding="utf-8"))
+    wzorce = re.findall(r"@wewnetrzne path_regexp (\S+)", fragment)
+    assert len(wzorce) == 2
+    for wzorzec in wzorce:
+        regula = re.compile(wzorzec)
+        for sciezka in (
+            "/wewnetrzne",
+            "/wewnetrzne/konta/a/usun",
+            "/wewnetrzne;x",
+            "/WEWNETRZNE.",
+            "//wewnetrzne\0",
+        ):
+            assert regula.match(sciezka), (wzorzec, sciezka)
+        assert not regula.match("/wewnetrznex"), wzorzec
