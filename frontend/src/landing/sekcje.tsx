@@ -623,7 +623,7 @@ export function SekcjaCennik() {
         akapit={[
           "Jedno konto Nexus Home obejmuje wszystkie aplikacje platformy. Asystent Nexus pracuje w planach, które mają go w zawartości.",
           zdanieOPlanieWiekszym(zServera, PLAN_POLECANY),
-          "Ceny podajemy brutto, a obok kwotę netto.",
+          "Ceny podajemy netto.",
         ]
           .filter(Boolean)
           .join(" ")}

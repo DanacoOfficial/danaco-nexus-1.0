@@ -7,6 +7,7 @@ import { BrakKredytow } from "./BrakKredytow";
 import { Kredyty } from "./Kredyty";
 import { PlatnosciPage, wierszeLimitow } from "./index";
 import {
+  cenaPlanu,
   kwota,
   opisNetto,
   opisPublikacjiStron,
@@ -51,14 +52,15 @@ describe("pomocnicze funkcje sprzedaży", () => {
     expect(wyliczenieKwot([])).toBe("");
   });
 
-  it("liczy korzyść z płatności rocznej na cenach brutto (rok = 11 miesięcy)", () => {
+  it("liczy korzyść z płatności rocznej na cenach netto (rok = 11 miesięcy)", () => {
     expect(oszczednoscRoczna(PROFESSIONAL)).toBe(8);
     expect(oszczednoscRoczna(FREE)).toBe(0);
   });
 
-  it("podaje kwotę netto i stawkę VAT obok ceny brutto", () => {
-    expect(opisNetto(PREMIUM, "miesiac").replace(/[\u00a0\u202f]/g, " ")).toBe("89 zł netto + 23% VAT");
-    expect(opisNetto(STANDARD, "rok").replace(/[\u00a0\u202f]/g, " ")).toBe("93,50 zł netto + 23% VAT");
+  it("cena planu jest netto, a dopisek podaje stawkę VAT", () => {
+    expect(cenaPlanu(PREMIUM, "miesiac")).toBe(8900);
+    expect(cenaPlanu(STANDARD, "rok")).toBe(9350);
+    expect(opisNetto(PREMIUM)).toBe("netto + 23% VAT");
   });
 });
 

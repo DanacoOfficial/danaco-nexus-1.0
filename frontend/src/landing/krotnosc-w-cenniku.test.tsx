@@ -1,5 +1,5 @@
 // Karty planów na stronie produktu: zakres pracy asystenta z krotności planu w cenniku Home,
-// cena brutto z kwotą netto obok i wyśrodkowany niepełny ostatni rząd siatki.
+// cena netto z dopiskiem o VAT i wyśrodkowany niepełny ostatni rząd siatki.
 
 import { cleanup, render } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
@@ -36,10 +36,11 @@ describe("krotność zakresu na kartach planów", () => {
 });
 
 describe("cena na karcie planu", () => {
-  it("kwota brutto jest główna, a netto z VAT stoi obok", () => {
+  it("kwota jest netto, z dopiskiem o VAT", () => {
     const tekst = karta(PREMIUM);
-    expect(tekst).toContain("109,47 zł/ mies.");
-    expect(tekst).toContain("89 zł netto + 23% VAT");
+    expect(tekst).toContain("89 zł/ mies.");
+    expect(tekst).toContain("netto + 23% VAT");
+    expect(tekst).not.toContain("109,47");
     // Na przycisku stoi „Wybierz plan”; pełną nazwę planu podaje etykieta dostępności.
     expect(tekst).toContain("Wybierz plan");
     const { getAllByRole } = render(<KartaPlanu plan={PREMIUM} waluta="pln" sprzedaz adres="#" indeks={0} widoczne />);

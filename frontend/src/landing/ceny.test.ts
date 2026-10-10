@@ -17,11 +17,12 @@ describe("odpowiedź o cenie na stronie produktu", () => {
     for (const { odpowiedz } of PYTANIA) expect(odpowiedz).not.toMatch(/przed startem sprzedaży/i);
   });
 
-  it("dopisuje kwoty brutto planów płatnych z cennika Home, z kwotą netto obok", () => {
+  it("dopisuje kwoty netto planów płatnych z cennika Home", () => {
     const tekst = odpowiedzOCene(pytaniaZCenami(CENNIK)).replace(/[\u00a0\u202f]/g, " ");
-    expect(tekst).toContain("Personal Standard – 10,46 zł miesięcznie brutto (8,50 zł netto + 23% VAT)");
-    expect(tekst).toContain("Personal Premium – 109,47 zł miesięcznie brutto (89 zł netto + 23% VAT)");
-    expect(tekst).toContain("Ultra AI – 1093,47 zł miesięcznie brutto");
+    expect(tekst).toContain("Personal Standard – 8,50 zł miesięcznie netto + 23% VAT");
+    expect(tekst).toContain("Personal Premium – 89 zł miesięcznie netto + 23% VAT");
+    expect(tekst).toContain("Ultra AI – 889 zł miesięcznie netto");
+    expect(tekst).not.toContain("brutto");
     expect(tekst).not.toContain("Nexus Free –");
     // Kwoty zastępują odesłanie do cennika zamiast stać obok niego.
     expect(tekst).not.toContain(ODESLANIE_DO_CENNIKA);

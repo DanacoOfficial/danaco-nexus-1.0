@@ -191,8 +191,8 @@ describe("prerender: tekst i hydratacja", () => {
     for (const usuniety of ["Nowość", "Bez sklepu z aplikacjami", "Opisujesz wynik"]) expect(tekstHero).not.toContain(usuniety);
     expect(tekstHero).not.toContain("Bez rejestracji");
     expect(wynik.html).not.toContain('href="/wyprobuj"');
-    // Kwota brutto z cennika Home jest w odpowiedzi o cenie (dane FAQPage), nie tylko treść zapasowa.
-    expect(wynik.html).toMatch(/109,47\s?zł/);
+    // Kwota netto z cennika Home jest w odpowiedzi o cenie (dane FAQPage), nie tylko treść zapasowa.
+    expect(wynik.html).toMatch(/889\s?zł miesięcznie netto/);
     expect(zgloszone).toEqual([]);
     expect(po).toBe(przed);
   });

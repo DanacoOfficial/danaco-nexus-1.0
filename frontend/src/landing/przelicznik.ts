@@ -34,8 +34,8 @@ export function krotnoscZakresu(wiekszy: PlanInfo | undefined, jednostka: PlanIn
 }
 
 export function stosunekCen(wiekszy: PlanInfo | undefined, jednostka: PlanInfo | undefined): number | null {
-  if (!wiekszy || !jednostka || jednostka.cena_miesiac_brutto_gr <= 0 || wiekszy.cena_miesiac_brutto_gr <= 0) return null;
-  return wiekszy.cena_miesiac_brutto_gr / jednostka.cena_miesiac_brutto_gr;
+  if (!wiekszy || !jednostka || jednostka.cena_miesiac_gr <= 0 || wiekszy.cena_miesiac_gr <= 0) return null;
+  return wiekszy.cena_miesiac_gr / jednostka.cena_miesiac_gr;
 }
 
 export function udzialPrzedluzenia(kwotaGr: number, jednostka: PlanInfo | undefined): number | null {
@@ -89,7 +89,7 @@ export function wierszePrzelicznika(cennik: CennikPubliczny | null): WierszPrzel
   if (!cennik || !jednostka) return [];
   const waluta = cennik.waluta;
   const cenaPlanu = (plan: PlanInfo) =>
-    plan.cena_miesiac_brutto_gr > 0 ? `${kwota(plan.cena_miesiac_brutto_gr, waluta)} miesięcznie` : "";
+    plan.cena_miesiac_gr > 0 ? `${kwota(plan.cena_miesiac_gr, waluta)} miesięcznie netto` : "";
   const wiersze: WierszPrzelicznika[] = planyZAsystentem(cennik).map((plan) => {
     const krotnosc = krotnoscZakresu(plan, jednostka);
     return {
@@ -119,20 +119,20 @@ export function wierszePrzelicznika(cennik: CennikPubliczny | null): WierszPrzel
 export function najnizszaCenaMiesieczna(cennik: CennikPubliczny | null): number | null {
   if (!cennik?.sprzedaz_aktywna) return null;
   const ceny = cennik.plany
-    .filter((plan) => !plan.bezplatny && plan.cena_miesiac_brutto_gr > 0)
-    .map((plan) => plan.cena_miesiac_brutto_gr);
+    .filter((plan) => !plan.bezplatny && plan.cena_miesiac_gr > 0)
+    .map((plan) => plan.cena_miesiac_gr);
   return ceny.length > 0 ? Math.min(...ceny) : null;
 }
 
 export function zdanieOCenachPlanow(cennik: CennikPubliczny | null): string {
   if (!cennik?.sprzedaz_aktywna) return "";
-  const plany = planyWKolejnosci(cennik).filter((plan) => !plan.bezplatny && plan.cena_miesiac_brutto_gr > 0);
+  const plany = planyWKolejnosci(cennik).filter((plan) => !plan.bezplatny && plan.cena_miesiac_gr > 0);
   if (plany.length === 0) return "";
   const waluta = cennik.waluta;
   const czesci = plany.map((plan, indeks) => {
     const poczatek =
       indeks === 0 ? `${plan.nazwa} kosztuje` : indeks === plany.length - 1 && plany.length > 1 ? `a ${plan.nazwa}` : plan.nazwa;
-    return `${poczatek} ${kwota(plan.cena_miesiac_brutto_gr, waluta)}`;
+    return `${poczatek} ${kwota(plan.cena_miesiac_gr, waluta)}`;
   });
-  return `${czesci.join(", ")} miesięcznie (ceny brutto).`;
+  return `${czesci.join(", ")} miesięcznie (ceny netto).`;
 }

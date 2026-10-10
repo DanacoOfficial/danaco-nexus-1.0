@@ -1,8 +1,8 @@
 // Karty planów w sekcji cennika strony produktu.
 //
 // Plany, kwoty, zawartość i dostępność zakupu biorą się wyłącznie z cennika Nexus Home
-// (`landing/ceny.ts`): strona nie wpisuje własnych nazw, cen ani limitów. Cena brutto jest główna
-// (konsument), kwota netto stoi obok (umowa planów platformy z 07.10.2026).
+// (`landing/ceny.ts`): strona nie wpisuje własnych nazw, cen ani limitów. Ceny są netto
+// (decyzja właściciela 10.10.2026).
 
 import { useId, type CSSProperties, type PointerEvent } from "react";
 
@@ -152,7 +152,7 @@ export function KartaPlanu({
         <h3 className="mt-5 font-heading text-2xl font-bold tracking-tight">{plan.nazwa}</h3>
         <p className="mt-2 min-h-[4.5em] text-sm leading-relaxed text-muted">{plan.opis}</p>
 
-        {/* Cena: kwota brutto na pierwszym planie, netto z VAT drobniej pod nią. */}
+        {/* Cena: kwota netto, pod nią dopisek o VAT. */}
         <div className="mt-6 border-t border-line pt-6">
           {plan.bezplatny || cena > 0 ? (
             <>
@@ -160,7 +160,7 @@ export function KartaPlanu({
                 <span className="font-heading text-4xl font-bold tracking-tighter tabular-nums xl:text-5xl">{kwota(cena, waluta)}</span>
                 <span className="text-sm text-muted">/ mies.</span>
               </p>
-              <p className="mt-2 text-sm text-muted">{plan.bezplatny ? "Plan bezpłatny" : opisNetto(plan, "miesiac", waluta)}</p>
+              <p className="mt-2 text-sm text-muted">{plan.bezplatny ? "Plan bezpłatny" : opisNetto(plan)}</p>
             </>
           ) : (
             // Cennik bez kwoty — zamiast liczby wpisanej na sztywno odsyłacz do pełnego cennika.

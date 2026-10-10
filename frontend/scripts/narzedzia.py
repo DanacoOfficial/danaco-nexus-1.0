@@ -8,10 +8,10 @@ i przykład użycia są tu, bo rejestr ich nie zna.
 
 Uruchamiane razem z `zasoby.py` przed `dev`, `build` i `test`.
 
-Liczba programów serwera (`LICZBA_PROGRAMOW`) jest liczona przy każdej budowie z rejestru programów
-(`/danaco-nexus/danaco-programs/katalog/rejestr`) i zaokrąglana w dół do pełnych setek — strona mówi „ponad 1100
-programów”. Plik śledzony zmienia się więc tylko wtedy, gdy rejestr przekroczy kolejną setkę; wtedy
-bramka wydań wskaże zmianę do zatwierdzenia. Bez rejestru budowa staje (NEXUS_REJESTR_PROGRAMOW wskazuje inny).
+Liczba programów serwera na stronie (`LICZBA_PROGRAMOW`) to hasło „ponad 1200” (decyzja właściciela
+10.10.2026), nie liczba z rejestru; rejestr (`/danaco-nexus/danaco-programs/katalog/rejestr`) daje liczbę
+dziedzin, a gdy ma mniej programów niż hasło, skrypt to zgłasza. Bez rejestru budowa staje
+(NEXUS_REJESTR_PROGRAMOW wskazuje inny).
 """
 
 from __future__ import annotations
@@ -529,8 +529,8 @@ def pierwsze_zdanie(opis: str) -> str:
 #: Przybliżenie, które rejestr narzędzi (docstringi w `backend/nexus/tools/programy.py`) wpisuje ręcznie.
 #: Katalog go nie powtarza: strona produktu i portal podają jedną liczbę (`LICZBA_PROGRAMOW`).
 PRZYBLIZENIE_W_OPISIE = "ponad 500"
-#: Krok zaokrąglenia liczby programów w dół — liczba na stronie nie zmienia się z każdym nowym programem.
-ZAOKRAGLENIE = 100
+#: Hasło o liczbie programów na stronie produktu i w portalu: zawsze z „ponad”.
+HASLO_LICZBY_PROGRAMOW = 1200
 
 
 def rejestr_programow() -> Path:
@@ -554,9 +554,15 @@ def liczba_dziedzin_rejestru(rejestr: Path) -> int:
     return len({json.loads(plik.read_text(encoding="utf-8"))["dzial"] for plik in pliki})
 
 
-def zaokraglona_liczba_programow(liczba: int) -> int:
-    """Liczba programów zaokrąglona w dół do pełnych setek (na stronie zawsze z „ponad”)."""
-    return liczba // ZAOKRAGLENIE * ZAOKRAGLENIE
+def liczba_programow_na_stronie(na_serwerze: int) -> int:
+    """Hasło o liczbie programów; gdy rejestr ma mniej programów, ostrzeżenie (hasło zostaje)."""
+    if na_serwerze < HASLO_LICZBY_PROGRAMOW:
+        print(
+            f"katalog narzędzi: rejestr ma {na_serwerze} programów, a strona mówi „ponad "
+            f"{HASLO_LICZBY_PROGRAMOW}” — do decyzji właściciela",
+            file=sys.stderr,
+        )
+    return HASLO_LICZBY_PROGRAMOW
 
 
 def z_liczba_programow(opis: str, programow: int) -> str:
@@ -617,7 +623,7 @@ def main() -> int:
             file=sys.stderr,
         )
         return 1
-    programow = zaokraglona_liczba_programow(na_serwerze)
+    programow = liczba_programow_na_stronie(na_serwerze)
     dziedziny = [
         {
             "id": klucz,
@@ -648,7 +654,7 @@ def main() -> int:
         "// które agent wykonuje sam programami serwera (MOZLIWOSCI_PROGRAMOW w skrypcie).\n\n"
         "export type Narzedzie = { id: string; nazwa: string; opis: string; przyklad: string };\n"
         "export type DziedzinaNarzedzi = { id: string; tytul: string; opis: string; narzedzia: Narzedzie[] };\n\n"
-        f"/** Programy serwera, z których agent korzysta sam — w dół do pełnych setek, na stronie z „ponad”. */\n"
+        f"/** Hasło o liczbie programów serwera, z których agent korzysta sam; na stronie z „ponad”. */\n"
         f"export const LICZBA_PROGRAMOW = {programow};\n\n"
         "/** Dziedziny rejestru programów serwera (pole `dzial`), liczone przy budowie. */\n"
         f"export const LICZBA_DZIEDZIN_PROGRAMOW = {dziedzin};\n\n"

@@ -830,11 +830,14 @@ def _skrypt_narzedzi() -> object:
     return modul
 
 
-@pytest.mark.parametrize(
-    ("liczba", "na_stronie"), [(1175, 1100), (1199, 1100), (1200, 1200), (1201, 1200), (99, 0), (2350, 2300)]
-)
-def test_liczba_programow_zaokraglona_w_dol_do_setek(liczba: int, na_stronie: int) -> None:
-    assert _skrypt_narzedzi().zaokraglona_liczba_programow(liczba) == na_stronie  # type: ignore[attr-defined]
+@pytest.mark.parametrize("liczba", [1222, 1200, 2350])
+def test_liczba_programow_na_stronie_to_haslo(liczba: int) -> None:
+    assert _skrypt_narzedzi().liczba_programow_na_stronie(liczba) == 1200  # type: ignore[attr-defined]
+
+
+def test_haslo_ponad_liczba_w_rejestrze_ostrzega(capsys: pytest.CaptureFixture[str]) -> None:
+    assert _skrypt_narzedzi().liczba_programow_na_stronie(1100) == 1200  # type: ignore[attr-defined]
+    assert "rejestr ma 1100 programów" in capsys.readouterr().err
 
 
 def test_liczba_programow_to_wpisy_narzedzia_wszystkich_plikow_rejestru(tmp_path: Path) -> None:

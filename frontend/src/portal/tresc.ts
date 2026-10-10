@@ -258,7 +258,7 @@ export const PYTANIA: { pytanie: string; odpowiedz: string }[] = [
     // Kwoty dopisuje strona cennika z `GET /api/platnosci/cennik` (ta sama funkcja co na stronie
     // produktu, `landing/ceny.ts`) — tu zdanie, które jest prawdą także bez odpowiedzi serwera.
     odpowiedz:
-      "Plany zaczynają się od bezpłatnego. Plany z asystentem Nexus obejmują rozmowę, pracę na plikach, rozpoznawanie tekstu ze skanów, wyszukiwanie i chmurę osobistą, a wyższe z nich – wielokrotność zakresu pracy i więcej miejsca na pliki. Ceny podajemy brutto, a obok kwotę netto. Aktualne ceny wszystkich planów są w cenniku na tej stronie.",
+      "Plany zaczynają się od bezpłatnego. Plany z asystentem Nexus obejmują rozmowę, pracę na plikach, rozpoznawanie tekstu ze skanów, wyszukiwanie i chmurę osobistą, a wyższe z nich – wielokrotność zakresu pracy i więcej miejsca na pliki. Ceny podajemy netto. Aktualne ceny wszystkich planów są w cenniku na tej stronie.",
   },
   {
     pytanie: "Czy mogę zrezygnować?",

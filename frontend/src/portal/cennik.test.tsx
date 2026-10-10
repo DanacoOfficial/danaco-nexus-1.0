@@ -38,11 +38,12 @@ async function wyrenderuj(dane: CennikPubliczny) {
 }
 
 describe("pytanie o cenę w cenniku portalu", () => {
-  it("dostaje kwoty brutto z cennika Home z kwotą netto obok", () => {
+  it("dostaje kwoty netto z cennika Home", () => {
     const pytanie = pytaniaZCenami(CENNIK).find((pozycja) => pozycja.pytanie === PYTANIE_O_CENE_PORTALU);
     const odpowiedz = zwykle(pytanie?.odpowiedz);
-    expect(odpowiedz).toContain("Personal Premium – 109,47 zł miesięcznie brutto (89 zł netto + 23% VAT)");
-    expect(odpowiedz).toContain("Professional – 306,27 zł miesięcznie brutto");
+    expect(odpowiedz).toContain("Personal Premium – 89 zł miesięcznie netto + 23% VAT");
+    expect(odpowiedz).toContain("Professional – 249 zł miesięcznie netto");
+    expect(odpowiedz).not.toContain("brutto");
     expect(odpowiedz).not.toContain("Aktualne ceny wszystkich planów są w cenniku");
   });
 
@@ -54,14 +55,14 @@ describe("pytanie o cenę w cenniku portalu", () => {
   it("pokazuje kwoty na stronie i w danych FAQPage, a limit pliku w GB", async () => {
     await wyrenderuj(CENNIK);
     const odpowiedz = zwykle(screen.getByText(PYTANIE_O_CENE_PORTALU).closest("details")?.querySelector("p")?.textContent);
-    expect(odpowiedz).toContain("109,47 zł");
-    expect(odpowiedz).toContain("306,27 zł");
+    expect(odpowiedz).toContain("89 zł");
+    expect(odpowiedz).toContain("249 zł");
     // Dane strukturalne dopisuje efekt po rysowaniu — pod obciążeniem bramki przychodzą chwilę po kwotach.
     await waitFor(() => {
       const dane = [...document.head.querySelectorAll('script[type="application/ld+json"]')]
         .map((skrypt) => zwykle(skrypt.textContent))
         .join("\n");
-      expect(dane).toContain("Personal Premium – 109,47 zł miesięcznie brutto");
+      expect(dane).toContain("Personal Premium – 89 zł miesięcznie netto");
     });
     expect(zwykle(document.body.textContent)).not.toContain("2048 MB");
     expect(zwykle(document.body.textContent)).toContain("Plik do 2 GB, w granicach miejsca na pliki w planie");

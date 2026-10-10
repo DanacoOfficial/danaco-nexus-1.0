@@ -1,5 +1,5 @@
 // Przelicznik planów i oferta z cennika Nexus Home: każdy plan z asystentem i przedłużenie dostępu ma
-// odpowiednik liczbowy z krotności pracy agenta, a kwoty (brutto) zmieniają się wraz z cennikiem.
+// odpowiednik liczbowy z krotności pracy agenta, a kwoty (netto) zmieniają się wraz z cennikiem.
 
 import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -28,16 +28,16 @@ afterEach(() => {
 
 const zwykle = (tekst: string | null | undefined) => (tekst ?? "").replace(/[\u00a0\u202f]/g, " ");
 
-/** Cennik z innymi kwotami brutto planów z asystentem — sprawdza, że tekst idzie za cennikiem. */
+/** Cennik z innymi kwotami netto planów z asystentem — sprawdza, że tekst idzie za cennikiem. */
 function innyCennik(): CennikPubliczny {
   const dane = cennikUmowy();
   return {
     ...dane,
     plany: dane.plany.map((plan) =>
       plan.kod === "premium"
-        ? { ...plan, cena_miesiac_brutto_gr: 9900 }
+        ? { ...plan, cena_miesiac_gr: 9900 }
         : plan.kod === "professional"
-          ? { ...plan, cena_miesiac_brutto_gr: 29700 }
+          ? { ...plan, cena_miesiac_gr: 29700 }
           : plan,
     ),
   };
@@ -54,7 +54,7 @@ describe("przelicznik zakresu pracy z cennika Home", () => {
     expect(krotnoscZakresu(STANDARD, PREMIUM)).toBeNull();
   });
 
-  it("cena brutto Professional jest 2,8 raza wyższa niż Personal Premium", () => {
+  it("cena netto Professional jest 2,8 raza wyższa niż Personal Premium", () => {
     expect(stosunekCen(PROFESSIONAL, PREMIUM)).toBeCloseTo(2.8, 1);
     expect(zdanieOPlanieWiekszym(dane, "professional")).toBe(
       "Plan Professional daje 5 razy więcej pracy asystenta niż Personal Premium za cenę wyższą 2,8 raza.",
@@ -72,8 +72,8 @@ describe("przelicznik zakresu pracy z cennika Home", () => {
     const wiersze = wierszePrzelicznika(dane);
     expect(wiersze.map((wiersz) => wiersz.klucz)).toEqual(["premium", "professional", "ultra", "przedluzenie"]);
     const tekst = zwykle(JSON.stringify(wiersze));
-    expect(tekst).toContain("109,47 zł miesięcznie");
-    expect(tekst).toContain("306,27 zł miesięcznie");
+    expect(tekst).toContain("89 zł miesięcznie netto");
+    expect(tekst).toContain("249 zł miesięcznie netto");
     expect(tekst).toContain("5 razy więcej pracy w każdym miesiącu");
     expect(tekst).toContain("20 razy więcej pracy w każdym miesiącu");
     expect(tekst).toContain("20–200 zł jednorazowo");
@@ -102,11 +102,11 @@ describe("przelicznik zakresu pracy z cennika Home", () => {
     expect(wszystko).not.toMatch(/kredyt/i);
   });
 
-  it("zdanie o cenach podaje kwoty brutto planów płatnych w kolejności cennika", () => {
+  it("zdanie o cenach podaje kwoty netto planów płatnych w kolejności cennika", () => {
     expect(zwykle(zdanieOCenachPlanow(dane))).toBe(
-      "Personal Standard kosztuje 10,46 zł, Personal Premium 109,47 zł, Professional 306,27 zł, a Ultra AI 1093,47 zł miesięcznie (ceny brutto).",
+      "Personal Standard kosztuje 8,50 zł, Personal Premium 89 zł, Professional 249 zł, a Ultra AI 889 zł miesięcznie (ceny netto).",
     );
-    expect(najnizszaCenaMiesieczna(dane)).toBe(1046);
+    expect(najnizszaCenaMiesieczna(dane)).toBe(850);
   });
 
   it("zmiana cennika zmienia liczby w zdaniach", () => {
@@ -125,7 +125,7 @@ function podstawCennik(dane: CennikPubliczny | null) {
 }
 
 describe("sekcja cennika na stronie produktu", () => {
-  it("pokazuje plany Home w kolejności, ceny brutto z netto obok, przelicznik i nagłówek", async () => {
+  it("pokazuje plany Home w kolejności, ceny netto, przelicznik i nagłówek", async () => {
     podstawCennik(cennikUmowy());
     const { SekcjaCennik } = await import("../landing/sekcje");
     const { container } = render(<SekcjaCennik />);
@@ -136,8 +136,8 @@ describe("sekcja cennika na stronie produktu", () => {
     const tekst = zwykle(container.textContent);
     expect(tekst).toContain("Nexus Free – bez opłat.");
     expect(screen.getByRole("heading", { level: 2 }).textContent).toBe("Płacisz za pracę, którą Nexus wykona za Ciebie");
-    expect(tekst).toContain("109,47 zł");
-    expect(tekst).toContain("89 zł netto + 23% VAT");
+    expect(tekst).toContain("89 zł/ mies.netto + 23% VAT");
+    expect(tekst).not.toContain("109,47 zł");
     expect(tekst).toContain("Plan Professional daje 5 razy więcej pracy asystenta niż Personal Premium");
     expect(tekst).toContain("Więcej pracy za każdą złotówkę");
     expect(tekst).not.toMatch(/próbn|Osobist|Grupa/);
@@ -153,7 +153,7 @@ describe("sekcja cennika na stronie produktu", () => {
     await waitFor(() => expect(zwykle(container.textContent)).toContain("99 zł"));
     const tekst = zwykle(container.textContent);
     expect(tekst).toContain("wyższą 3 razy");
-    expect(tekst).not.toContain("109,47 zł");
+    expect(tekst).not.toMatch(/(?<!\d)89 zł\//);
   });
 
   it("bez odpowiedzi serwera nie wymyśla planów ani liczb", async () => {
@@ -187,12 +187,12 @@ describe("oferta w portalu", () => {
     expect(h1).toContain("Osiem prac");
   });
 
-  it("sekcja o cenie ma kwoty brutto z cennika Home i bez dawnych planów", async () => {
+  it("sekcja o cenie ma kwoty netto z cennika Home i bez dawnych planów", async () => {
     podstawCennik(cennikUmowy());
     await wyrenderujOferte();
-    await waitFor(() => expect(zwykle(document.body.textContent)).toContain("Od 10,46 zł miesięcznie"));
+    await waitFor(() => expect(zwykle(document.body.textContent)).toContain("Od 8,50 zł miesięcznie"));
     const tekst = zwykle(document.body.textContent);
-    expect(tekst).toContain("Personal Standard kosztuje 10,46 zł");
+    expect(tekst).toContain("Personal Standard kosztuje 8,50 zł");
     expect(tekst).toContain("Plan Professional daje 5 razy więcej pracy asystenta");
     expect(tekst).not.toMatch(/Osobist|próbn|za każdą osobę/);
   });

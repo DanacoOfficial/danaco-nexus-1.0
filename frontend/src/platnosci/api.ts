@@ -131,22 +131,21 @@ export const OPISY_STATUSU: Record<string, string> = {
   niepelna: "Płatność niedokończona",
 };
 
-/** Cena brutto planu za wybrany okres (w groszach) — kwota, którą płaci konsument. */
+/** Cena netto planu za wybrany okres (w groszach); strony podają wyłącznie kwoty netto (decyzja właściciela 10.10.2026). */
 export function cenaPlanu(plan: PlanInfo, okres: Okres): number {
-  return okres === "rok" ? plan.cena_rok_brutto_gr : plan.cena_miesiac_brutto_gr;
+  return okres === "rok" ? plan.cena_rok_gr : plan.cena_miesiac_gr;
 }
 
-/** Cena netto obok brutto: „69,11 zł netto + 23% VAT”. */
-export function opisNetto(plan: PlanInfo, okres: Okres, waluta: string = WALUTA_DOMYSLNA): string {
-  const netto = okres === "rok" ? plan.cena_rok_gr : plan.cena_miesiac_gr;
-  return `${kwota(netto, waluta)} netto + ${plan.stawka_vat}% VAT`;
+/** Dopisek pod kwotą netto: „netto + 23% VAT”. */
+export function opisNetto(plan: PlanInfo): string {
+  return `netto + ${plan.stawka_vat}% VAT`;
 }
 
 /** Ile procent taniej wychodzi płatność roczna (0 = brak korzyści albo brak ceny). */
 export function oszczednoscRoczna(plan: PlanInfo): number {
-  if (plan.cena_miesiac_brutto_gr <= 0 || plan.cena_rok_brutto_gr <= 0) return 0;
-  const pelny = plan.cena_miesiac_brutto_gr * 12;
-  return Math.max(0, Math.round(((pelny - plan.cena_rok_brutto_gr) / pelny) * 100));
+  if (plan.cena_miesiac_gr <= 0 || plan.cena_rok_gr <= 0) return 0;
+  const pelny = plan.cena_miesiac_gr * 12;
+  return Math.max(0, Math.round(((pelny - plan.cena_rok_gr) / pelny) * 100));
 }
 
 /** Czy limit w MB da się pokazać (brak pola dałby „NaN GB”). */

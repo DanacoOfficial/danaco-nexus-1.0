@@ -5,11 +5,11 @@
 export type Narzedzie = { id: string; nazwa: string; opis: string; przyklad: string };
 export type DziedzinaNarzedzi = { id: string; tytul: string; opis: string; narzedzia: Narzedzie[] };
 
-/** Programy serwera, z których agent korzysta sam — w dół do pełnych setek, na stronie z „ponad”. */
-export const LICZBA_PROGRAMOW = 1100;
+/** Hasło o liczbie programów serwera, z których agent korzysta sam; na stronie z „ponad”. */
+export const LICZBA_PROGRAMOW = 1200;
 
 /** Dziedziny rejestru programów serwera (pole `dzial`), liczone przy budowie. */
-export const LICZBA_DZIEDZIN_PROGRAMOW = 15;
+export const LICZBA_DZIEDZIN_PROGRAMOW = 16;
 
 export const DZIEDZINY: DziedzinaNarzedzi[] = [
   {

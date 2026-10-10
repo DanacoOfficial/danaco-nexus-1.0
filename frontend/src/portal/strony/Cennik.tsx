@@ -1,4 +1,4 @@
-// Cennik portalu: plany i kwoty prosto z cennika Nexus Home (ceny brutto, obok netto) oraz najczęstsze
+// Cennik portalu: plany i kwoty netto prosto z cennika Nexus Home oraz najczęstsze
 // pytania jako dane strukturalne FAQPage.
 
 import { useEffect, useState } from "react";
@@ -29,7 +29,7 @@ import { Karta as KartaPortalu, Komunikat, Ladowanie, NaglowekStrony, OdsylaczPr
 import { Akordeon, Karta, SiatkaKart } from "../../witryna";
 
 const OPIS =
-  "Plany platformy Nexus z cennika Nexus Home. Przy każdym widać, co obejmuje i ile kosztuje – brutto i netto.";
+  "Plany platformy Nexus z cennika Nexus Home. Przy każdym widać, co obejmuje i ile kosztuje netto.";
 const BLAD = "Cennik nie wczytał się z serwera. Odśwież stronę za chwilę albo napisz do nas.";
 
 /** Pytania cennika z odpowiedzią o cenie uzupełnioną kwotami z serwera — ta sama funkcja co na
@@ -56,7 +56,7 @@ function pytaniaSchema(pytania: typeof PYTANIA): Record<string, unknown> {
   };
 }
 
-/** Kwota brutto planu z podziałem na okres i kwotą netto obok; plan bez ceny czeka na start sprzedaży. */
+/** Kwota netto planu z podziałem na okres; plan bez ceny czeka na start sprzedaży. */
 function Cena({ plan, waluta }: { plan: PlanInfo; waluta: string }) {
   const miesiac = cenaPlanu(plan, "miesiac") ?? 0;
   if (plan.bezplatny) {
@@ -81,12 +81,12 @@ function Cena({ plan, waluta }: { plan: PlanInfo; waluta: string }) {
     <div>
       <p>
         <span className="font-heading text-2xl font-semibold text-fg">{kwota(miesiac, waluta)}</span>{" "}
-        <span className="text-sm text-subtle">miesięcznie brutto</span>
+        <span className="text-sm text-subtle">miesięcznie netto</span>
       </p>
-      <p className="mt-1 text-xs text-subtle">{opisNetto(plan, "miesiac", waluta)}</p>
+      <p className="mt-1 text-xs text-subtle">{opisNetto(plan)}</p>
       {rok > 0 && (
         <p className="mt-1 text-sm text-muted">
-          Rocznie {kwota(rok, waluta)} brutto
+          Rocznie {kwota(rok, waluta)} netto
           {oszczednosc > 0 ? ` – taniej o ${oszczednosc}%` : ""}
         </p>
       )}

@@ -45,13 +45,13 @@ export function useCennikPubliczny(): CennikPubliczny | null {
 }
 
 function cenaPlanu(plan: PlanInfo, waluta: string): string {
-  return `${plan.nazwa} – ${kwota(plan.cena_miesiac_brutto_gr, waluta)} miesięcznie brutto (${opisNetto(plan, "miesiac", waluta)})`;
+  return `${plan.nazwa} – ${kwota(plan.cena_miesiac_gr, waluta)} miesięcznie ${opisNetto(plan)}`;
 }
 
 /** Zdanie z cenami planów płatnych w sprzedaży albo pusty napis, gdy sprzedaży nie ma lub brak cen. */
 export function zdanieOCenach(cennik: CennikPubliczny | null): string {
   if (!cennik?.sprzedaz_aktywna) return "";
-  const plany = planyWKolejnosci(cennik).filter((plan) => !plan.bezplatny && plan.cena_miesiac_brutto_gr > 0);
+  const plany = planyWKolejnosci(cennik).filter((plan) => !plan.bezplatny && plan.cena_miesiac_gr > 0);
   if (!plany.length) return "";
   return `Ceny: ${plany.map((plan) => cenaPlanu(plan, cennik.waluta)).join("; ")}.`;
 }
