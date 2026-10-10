@@ -45,6 +45,7 @@ export function useRozmowa({ onUnauthorized, onOpened, onListaZmieniona }: Opcje
   const currentIdRef = useRef<string | null>(null);
   currentIdRef.current = currentId;
   const unsubscribe = useRef<(() => void) | null>(null);
+  const zamontowany = useRef(true);
   const callbacks = useRef({ onUnauthorized, onOpened, onListaZmieniona });
   callbacks.current = { onUnauthorized, onOpened, onListaZmieniona };
 
@@ -120,12 +121,15 @@ export function useRozmowa({ onUnauthorized, onOpened, onListaZmieniona }: Opcje
               turn.type === "assistant" && turn.run_id === data.active_run?.id ? { ...turn, items: [], status: "running" } : turn,
             );
           }
-          // Po zakończeniu zadania wczytanie dotyczy rozmowy, którą ktoś mógł już zamknąć.
-          if (onFailure === undefined && currentIdRef.current !== id) return;
+          // Odpowiedź może przyjść po przełączeniu na inną rozmowę albo po zamknięciu panelu.
+          if (!zamontowany.current || currentIdRef.current !== id) return;
           setDetail(data);
           if (data.active_run && sledz) follow(data.active_run.id, id);
         })
-        .catch(onFailure ?? handleError);
+        .catch((failure: unknown) => {
+          if (!zamontowany.current || currentIdRef.current !== id) return;
+          (onFailure ?? handleError)(failure);
+        });
     },
     [follow, handleError],
   );
@@ -154,7 +158,13 @@ export function useRozmowa({ onUnauthorized, onOpened, onListaZmieniona }: Opcje
     [load, handleError],
   );
 
-  useEffect(() => () => unsubscribe.current?.(), []);
+  useEffect(() => {
+    zamontowany.current = true;
+    return () => {
+      zamontowany.current = false;
+      unsubscribe.current?.();
+    };
+  }, []);
 
   // Wypowiedź w trakcie trwającego zadania (np. rozpoczętego na czacie) czeka na jego koniec –
   // rozmowa jest jedna, a zadania w niej wykonują się po kolei.
