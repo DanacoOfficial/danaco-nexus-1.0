@@ -271,6 +271,31 @@ def tool_display_name(name: str) -> str:
     return name.removeprefix(MCP_PREFIX)
 
 
+def _z_mostu(
+    state: _RunState, zgloszone: list[kredyty.WywolanieNarzedzia]
+) -> list[kredyty.WywolanieNarzedzia]:
+    """Wywołania z gniazda MCP, których strumień CLI nie zgłosił (agent połączył się z mostem sam).
+
+    Każde zgłoszone przez CLI wywołanie narzędzia o tej nazwie znosi jedno wywołanie z mostu.
+    """
+    if state.most is None:
+        return []
+    zgloszonych: dict[str, int] = {}
+    for wywolanie in zgloszone:
+        zgloszonych[wywolanie.nazwa] = zgloszonych.get(wywolanie.nazwa, 0) + 1
+    dodatkowe = []
+    for wywolanie in state.most.wywolania:
+        if zgloszonych.get(wywolanie.nazwa, 0) > 0:
+            zgloszonych[wywolanie.nazwa] -= 1
+            continue
+        dodatkowe.append(
+            kredyty.WywolanieNarzedzia(
+                wywolanie.nazwa, wywolanie.czas_ms, wywolanie.poczatek, wywolanie.argumenty
+            )
+        )
+    return dodatkowe
+
+
 def conversation_mode(meta: dict[str, Any] | None) -> str:
     """Tryb rozmowy z ``Conversation.meta`` (nieznany = ``chat``)."""
     mode = (meta or {}).get("mode")
@@ -1264,6 +1289,8 @@ class _RunState:
     pulap: int = 0
     #: Wywołania narzędzi o identyfikatorze do tej wartości rozliczyła część przed wznowieniem.
     narzedzia_od: int = 0
+    #: Most MCP bieżącej próby CLI: wywołania narzędzi widziane na gnieździe (``_z_mostu``).
+    most: most_mcp.MostMcp | None = None
     #: Konto Claude bieżącej próby (``nexus.agent.konta``) i konta wypróbowane w przebiegu.
     konto_claude: str = ""
     konta_wyprobowane: set[str] = field(default_factory=set)
@@ -1517,6 +1544,7 @@ class AgentRunner:
         try:
             narzedzia = await self._narzedzia_nierozliczone(state)
             uzyte_narzedzia = [wywolanie for _, wywolanie in narzedzia]
+            uzyte_narzedzia += _z_mostu(state, uzyte_narzedzia)
             koszt = 0 if odmowa or bez_cli else kredyty.koszt_przebiegu(usage, uzyte_narzedzia)
             # Praca członka grupy schodzi z puli założyciela; poza grupą — z własnej.
             narzedzia_do = max((numer for numer, _ in narzedzia), default=state.narzedzia_od)
@@ -1851,6 +1879,7 @@ class AgentRunner:
                     ),
                 )
                 await most.start()
+                state.most = most
                 config_path.write_text(
                     json.dumps(most_mcp.konfiguracja_przez_most(most, node_bin(settings), MCP_SERVER_NAME)),
                     encoding="utf-8",
@@ -2104,7 +2133,7 @@ class AgentRunner:
     async def _koszt_do_tej_pory(self, state: _RunState) -> int:
         """Koszt przebiegu liczony tak samo jak przy rozliczeniu, z bieżącą turą włącznie."""
         narzedzia = [wywolanie for _, wywolanie in await self._narzedzia_nierozliczone(state)]
-        return kredyty.koszt_przebiegu(_zuzycie_przebiegu(state), narzedzia)
+        return kredyty.koszt_przebiegu(_zuzycie_przebiegu(state), narzedzia + _z_mostu(state, narzedzia))
 
     async def _narzedzia_nierozliczone(
         self, state: _RunState
