@@ -345,6 +345,13 @@ describe('PortalService groups', () => {
 
   it('hides domains of other organizations and refuses roles without groups.write', async () => {
     await expect(portal.lists('admin-a', ORG_A, 'b.example')).rejects.toThrow('not found');
+    expect((await audit.list(ORG_A, 10))[0]).toMatchObject({
+      actor: 'admin-a',
+      role: 'admin',
+      target: 'b.example',
+      outcome: 'denied',
+      reason: 'organization',
+    });
     await expect(portal.createList('auditor-a', ORG_A, 'a.example', 'x', [])).rejects.toThrow('denied');
     expect(controlPlane.createList).not.toHaveBeenCalled();
   });
