@@ -6,7 +6,7 @@
 # Usage: publish-windows.sh <mini_installer.exe> <version> [repository dir]
 #   default repository: <workspace>/dist/repo (served at <update URL>/repo/)
 # Needs: the CRX3 tool of the Chromium tree (out/linux-x64/crx3_build_action) and the release
-# key /etc/danaco/nexus-one/crx-wydania.der (group admin).
+# key /danaco-nexus/danaco-config/secrets/danaco-nexus-1.0/nexus-one/crx-wydania.der (group admin).
 set -euo pipefail
 
 workspace="$(cd "$(dirname "$0")/../.." && pwd)"
@@ -14,7 +14,7 @@ installer="$(realpath "${1:?installer}")"
 version="${2:?version}"
 repo="$(realpath -m "${3:-${workspace}/dist/repo}")"
 crx_tool="${workspace}/chromium/src/out/linux-x64/crx3_build_action"
-key=/etc/danaco/nexus-one/crx-wydania.der
+key=/danaco-nexus/danaco-config/secrets/danaco-nexus-1.0/nexus-one/crx-wydania.der
 appid='{8a4e2b91-5c3d-4f76-a1e8-6b9d0c2f4e37}'
 base_url='https://api.danaco-nexus.pl/nexus-one2/update/repo'
 name="nexus-one-${version}-win-x64.crx3"

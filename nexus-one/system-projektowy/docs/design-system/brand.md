@@ -2,7 +2,7 @@
 
 Decyzja: `docs/adr/0020-logo-danaco-nexus-family.md` (repozytorium obszaru roboczego), zastępuje ADR-0017.
 Znak Nexus One należy do rodziny znaku Danaco Nexus i stosuje jego reguły konstrukcyjne
-(`/danaco-nexus/danaco-projects/danaco-nexus-1.0/nexus/kod/marka/logo/LOGO_CONCEPTS.md`, rozdz. 4–8). Geometria jest zapisana w kodzie:
+(`/danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/nexus/marka/logo/LOGO_CONCEPTS.md`, rozdz. 4–8). Geometria jest zapisana w kodzie:
 `packages/brand/src/draw.ts`; pliki SVG w `src/logo/` są wynikiem generatora i nie wolno ich edytować ręcznie.
 
 | Element               | Plik                                   | Konstrukcja                                                                 |
