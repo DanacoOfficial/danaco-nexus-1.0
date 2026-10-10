@@ -589,6 +589,13 @@ def test_obroty_kluczy_stary_klucz_w_jwks_do_retencji(client: TestClient, settin
     assert jwt.get_unverified_header(nowe["access_token"])["kid"] == nowy_kid
     naglowek = {"Authorization": f"Bearer {stare['access_token']}"}
     assert client.get("/oauth/userinfo", headers=naglowek).status_code == 200
+    # Aplikacja wylogowuje się id_token z logowania przez całą sesję (rodzina refresh), więc stary
+    # klucz musi weryfikować dłużej, niż żyje sesja.
+    from nexus_home.oidc.serwis import TTL_ODSWIEZANIA
+
+    assert klucze_oidc.RETENCJA > TTL_ODSWIEZANIA
+    w_sesji = utcnow() + TTL_ODSWIEZANIA
+    assert {k.kid for k in magazyn.opublikowane(w_sesji)} == {stary_kid, nowy_kid}
     po_retencji = utcnow() + klucze_oidc.RETENCJA + timedelta(minutes=1)
     assert [k.kid for k in magazyn.opublikowane(po_retencji)] == [nowy_kid]
     assert magazyn.sprzataj(po_retencji) == [stary_kid]

@@ -2,7 +2,8 @@
 
 Każdy klucz to plik ``<kid>.pem`` (PKCS#8, prawa 0600) w katalogu 0700. ``kid`` zaczyna się
 znacznikiem czasu utworzenia, więc najnowszy klucz jest aktywny, a poprzedni zostaje w JWKS
-przez ``RETENCJA`` od utworzenia następcy — dłużej, niż żyje jakikolwiek wydany nim token.
+przez ``RETENCJA`` od utworzenia następcy — dłużej niż sesja aplikacji (rodzina refresh, 30 dni):
+aplikacja wylogowuje się ``id_token_hint`` z logowania, sprawdzanym bez wygaśnięcia.
 """
 
 from __future__ import annotations
@@ -22,7 +23,7 @@ from cryptography.hazmat.primitives.asymmetric import ec
 from jwt.algorithms import ECAlgorithm
 
 ALGORYTM = "ES256"
-RETENCJA = timedelta(days=1)
+RETENCJA = timedelta(days=31)
 _KID = re.compile(r"^(\d{14})-[0-9a-f]{8}$")
 _FORMAT_CZASU = "%Y%m%d%H%M%S"
 
