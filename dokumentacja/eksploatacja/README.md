@@ -1,0 +1,20 @@
+# Eksploatacja
+
+## Cel
+
+Dokumenty eksploatacji produkcji Nexusa.
+
+## Kto korzysta
+
+Administrator i zespół Nexusa.
+
+## Wykaz
+
+| Plik/katalog | Rola | Kto tworzy | Trwały |
+|---|---|---|---|
+| `README.md` | ten opis | zespół (git) | tak |
+| `INCYDENTY.md` | Incydenty, naruszenia ochrony danych i awarie | zespół (git) | tak |
+
+## Sprzątanie
+
+Dokument nieaktualny poprawia się albo usuwa (`git rm`) razem z wpisem w wykazie; szkiców i notatek roboczych tu się nie zostawia.
