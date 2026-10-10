@@ -176,7 +176,7 @@ const PROGRAMY_ANIMACJI: [string, IdStanu][] = [
  */
 const SCIEZKI_ANIMACJI: [RegExp, IdStanu][] = [
   [/\/obraz\/rembg\/|^python \(rembg\)/, "tlo"],
-  [/\/danaco\/programy\/dzwiek\/|^python \((muzyka-|stable-audio|lektor-|dzwiek|glos|mowa)/, "transkrypcja"],
+  [/\/danaco-nexus\/danaco-programs\/dzwiek\/|^python \((muzyka-|stable-audio|lektor-|dzwiek|glos|mowa)/, "transkrypcja"],
   [/\/obraz\/(twarze|python-obrazy)\/|^python \((twarze|obrazy)\)/, "odnawianie"],
   [/\/(comfyui)\//, "ilustracja"],
 ];
