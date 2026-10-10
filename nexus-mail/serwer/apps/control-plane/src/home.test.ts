@@ -49,6 +49,19 @@ describe('Nexus Home access tokens', () => {
     expect(await verify('a.b.c')).toBeNull();
   });
 
+  it('refuses a token without an expiry', async () => {
+    const { privateKey, publicKey } = await generateKeyPair('ES256');
+    const jwk: JWK = { ...(await exportJWK(publicKey)), kid: 'k1', alg: 'ES256' };
+    const verify = homeTokenVerifier(testConfig(), createLocalJWKSet({ keys: [jwk] }));
+    const unexpiring = await new SignJWT({ scope: 'nexus.mail', client_id: 'nexus-mail-web' })
+      .setProtectedHeader({ alg: 'ES256', kid: 'k1', typ: 'at+jwt' })
+      .setIssuer(HOME_ISSUER)
+      .setAudience('nexus-mail')
+      .setSubject('konto-1')
+      .sign(privateKey);
+    expect(await verify(unexpiring)).toBeNull();
+  });
+
   it('accepts the issuer with a trailing slash and builds a remote key set by default', async () => {
     const { sign } = await setup();
     const verify = homeTokenVerifier(testConfig({ HOME_ISSUER: `${HOME_ISSUER}/` }));

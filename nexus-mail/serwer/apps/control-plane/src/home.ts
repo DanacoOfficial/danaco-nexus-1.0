@@ -24,6 +24,7 @@ export function homeTokenVerifier(config: HomeConfig, keys?: JWTVerifyGetKey): A
         audience: config.HOME_AUDIENCE,
         algorithms: ['ES256'],
         typ: 'at+jwt',
+        requiredClaims: ['exp', 'sub', 'client_id'],
       });
       const scopes = typeof payload['scope'] === 'string' ? payload['scope'].split(' ') : [];
       const clientId = payload['client_id'];
