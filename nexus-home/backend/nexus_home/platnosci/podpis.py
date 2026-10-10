@@ -45,7 +45,8 @@ def zweryfikuj_podpis(
     if not naglowek:
         raise BladPodpisu("Żądanie bez nagłówka Stripe-Signature.")
     znacznik, podpisy = _rozbierz(naglowek)
-    if not znacznik.isdigit() or not podpisy:
+    # isdigit() przepuszcza cyfry spoza ASCII („²”), na których int() zgłasza wyjątek.
+    if not (znacznik.isascii() and znacznik.isdigit()) or not podpisy:
         raise BladPodpisu("Nagłówek Stripe-Signature jest nieczytelny.")
     chwila = time.time() if teraz is None else teraz
     if tolerancja_s and abs(chwila - int(znacznik)) > tolerancja_s:
@@ -53,7 +54,7 @@ def zweryfikuj_podpis(
     oczekiwany = hmac.new(
         sekret.encode("utf-8"), f"{znacznik}.".encode() + ladunek, hashlib.sha256
     ).hexdigest()
-    if not any(hmac.compare_digest(oczekiwany, podpis) for podpis in podpisy):
+    if not any(podpis.isascii() and hmac.compare_digest(oczekiwany, podpis) for podpis in podpisy):
         raise BladPodpisu("Podpis żądania nie zgadza się z sekretem webhooka.")
 
 
