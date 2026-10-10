@@ -53,11 +53,15 @@ function SourceDetail({
   const [potwierdz, oknoPotwierdzenia] = useConfirm();
   const [zapytaj, oknoPytania] = useZapytaj();
   useEffect(() => {
+    let biezace = true;
     setSource(null);
     researchApi
       .source(id)
-      .then(setSource)
-      .catch((failure) => setError(errorText(failure)));
+      .then((zrodlo) => biezace && setSource(zrodlo))
+      .catch((failure) => biezace && setError(errorText(failure)));
+    return () => {
+      biezace = false;
+    };
   }, [id]);
 
   const remove = async () => {
@@ -324,6 +328,8 @@ function KnowledgePage({ openConversation }: ModulePageProps) {
   const fileInput = useRef<HTMLInputElement>(null);
   const zakladanieRozmowy = useRef(false);
   const current = collections.find((item) => item.id === currentId) ?? null;
+  const wybranaKolekcja = useRef(currentId);
+  wybranaKolekcja.current = currentId;
 
   const loadCollections = useCallback(
     () =>
@@ -343,14 +349,17 @@ function KnowledgePage({ openConversation }: ModulePageProps) {
       setNotes([]);
       return;
     }
+    // Źródła i notatki kolekcji, z której użytkownik już przeszedł, nie trafiają do bieżącej.
+    const kolekcja = currentId;
+    const biezaca = () => wybranaKolekcja.current === kolekcja;
     researchApi
-      .sources(currentId)
-      .then(setSources)
-      .catch((failure) => setError(errorText(failure)));
+      .sources(kolekcja)
+      .then((lista) => biezaca() && setSources(lista))
+      .catch((failure) => biezaca() && setError(errorText(failure)));
     researchApi
-      .notes(currentId)
-      .then(setNotes)
-      .catch((failure) => setError(errorText(failure)));
+      .notes(kolekcja)
+      .then((lista) => biezaca() && setNotes(lista))
+      .catch((failure) => biezaca() && setError(errorText(failure)));
   }, [currentId]);
 
   const refresh = useCallback(() => {
