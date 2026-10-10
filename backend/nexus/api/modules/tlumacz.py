@@ -4,12 +4,14 @@ from __future__ import annotations
 
 import asyncio
 import re
+import uuid
 from typing import Any
 
 from fastapi import APIRouter, Depends, HTTPException, Request, status
 from pydantic import BaseModel, Field
 
 from nexus.api.auth import require_session
+from nexus.platnosci import kredyty
 from nexus.tworczy import tlumaczenie
 from nexus.tworczy.tlumaczenie import LANGUAGES, STYLES, ClaudeTranslator, TranslationError
 from nexus.tworczy.zadania import job_registry, start_tool_job
@@ -61,13 +63,29 @@ async def languages() -> dict[str, Any]:
 
 @router.post("/tekst")
 async def translate_text(payload: TextRequest, request: Request) -> dict[str, str]:
-    """Tłumaczy tekst; zwraca tłumaczenie i wykryty język źródłowy."""
+    """Tłumaczy tekst; zwraca tłumaczenie i wykryty język źródłowy.
+
+    Tłumaczenie to praca modelu, więc kosztuje stawkę tłumaczenia (jak dokument), pobieraną po
+    udanym tłumaczeniu; konto bez środków dostaje 402 przed wywołaniem modelu.
+    """
+    settings = request.app.state.settings
+    owner = (await require_session(request)).owner_id
+    try:
+        await kredyty.sprawdz_przed_zleceniem(settings, owner)
+    except kredyty.BrakKredytow as brak:
+        raise HTTPException(
+            status.HTTP_402_PAYMENT_REQUIRED, str(brak), headers=kredyty.NAGLOWEK_BRAKU_SRODKOW
+        ) from brak
     try:
         translator = translator_for(request, payload)
         pieces = split_text(payload.text)
         translated = await asyncio.to_thread(translator, pieces)
     except TranslationError as error:
         raise HTTPException(status.HTTP_502_BAD_GATEWAY, str(error)) from error
+    koszt = kredyty.KOSZT_NARZEDZI["translate_document"]
+    await kredyty.obciaz(
+        settings, request.app.state.database, owner, koszt, uuid.uuid4(), opis="Tłumaczenie tekstu"
+    )
     return {
         "translation": "".join(tlumaczenie.ANY_TAG.sub("", piece) for piece in translated),
         "source_language": translator.detected or (payload.source if payload.source != "auto" else ""),

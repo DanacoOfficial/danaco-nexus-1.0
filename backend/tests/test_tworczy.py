@@ -732,6 +732,42 @@ def test_translate_document_tool_hides_cli_timeout(harness: ToolHarness, tmp_pat
     assert str(blad.value) == tlumaczenie.KOMUNIKAT_AWARII
 
 
+def test_tlumaczenie_tekstu_kosztuje_i_wymaga_srodkow(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Tłumaczenie tekstu to praca modelu: pobiera stawkę tłumaczenia, a bez środków odmawia (402)."""
+    from nexus.platnosci import kredyty
+
+    wywolane: list[str] = []
+    obciazenia: list[int] = []
+
+    class Fake:
+        detected = "pl"
+
+        def __call__(self, texts: list[str]) -> list[str]:
+            wywolane.extend(texts)
+            return fake_translate(texts)
+
+    async def obciaz(_settings, _database, _owner, ile, _run_id, **_opcje):  # noqa: ANN001, ANN202
+        obciazenia.append(ile)
+        return 0
+
+    monkeypatch.setattr(tlumacz_api, "translator_for", lambda request, payload: Fake())
+    monkeypatch.setattr(kredyty, "obciaz", obciaz)
+    tresc = {"text": "Dzień dobry", "target": "en"}
+    assert client.post("/api/tlumacz/tekst", json=tresc, headers=HEADERS).status_code == 200
+    assert obciazenia == [kredyty.KOSZT_NARZEDZI["translate_document"]]
+
+    async def brak(_settings, _owner):  # noqa: ANN001, ANN202
+        raise kredyty.BrakKredytow(0)
+
+    monkeypatch.setattr(kredyty, "sprawdz_przed_zleceniem", brak)
+    wywolane.clear()
+    odmowa = client.post("/api/tlumacz/tekst", json=tresc, headers=HEADERS)
+    assert odmowa.status_code == 402 and wywolane == []
+    assert obciazenia == [kredyty.KOSZT_NARZEDZI["translate_document"]]
+
+
 def test_translation_api(client: TestClient, monkeypatch: pytest.MonkeyPatch) -> None:
     class Fake:
         detected = "pl"
