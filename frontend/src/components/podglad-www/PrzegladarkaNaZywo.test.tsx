@@ -205,6 +205,20 @@ describe("PrzegladarkaNaZywo", () => {
     expect(gniazdo().typy("klawisz")).toHaveLength(2);
   });
 
+  it("utrata fokusu puszcza klawisze wciśnięte w obrazie", async () => {
+    await polacz({ sterowanie: "uzytkownik" });
+    await klatka();
+    const plotno = screen.getByRole("img") as HTMLCanvasElement;
+    fireEvent.keyDown(plotno, { key: "Shift", code: "ShiftLeft", shiftKey: true });
+    fireEvent.blur(plotno);
+    expect(gniazdo().typy("klawisz")).toMatchObject([
+      { zdarzenie: "wcisnieto", kod: "ShiftLeft" },
+      { zdarzenie: "puszczono", klawisz: "Shift", kod: "ShiftLeft" },
+    ]);
+    fireEvent.blur(plotno);
+    expect(gniazdo().typy("klawisz")).toHaveLength(2);
+  });
+
   it("pasek adresu wysyła nawigację po przejęciu, a bez sesji przeglądarki od razu", async () => {
     const kanal = nowyKanal();
     render(<PrzegladarkaNaZywo kanal={kanal} />);

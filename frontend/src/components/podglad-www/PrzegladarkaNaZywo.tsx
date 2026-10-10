@@ -77,6 +77,7 @@ function komunikatStanu(stan: StanKanalu): string {
 export function PrzegladarkaNaZywo({ kanal: kanalZewnetrzny, renderujNarzedzia, adresPoczatkowy, className }: PrzegladarkaNaZywoProps) {
   const wlasny = useRef<KanalNaZywo | null>(null);
   const poleAdresu = useId();
+  const wcisniete = useRef(new Map<string, string>());
   const kanal = useMemo(() => {
     if (kanalZewnetrzny) return kanalZewnetrzny;
     wlasny.current ??= new KanalNaZywo();
@@ -304,7 +305,16 @@ export function PrzegladarkaNaZywo({ kanal: kanalZewnetrzny, renderujNarzedzia, 
       return;
     }
     z.preventDefault();
+    if (rodzaj === "wcisnieto") wcisniete.current.set(z.code, z.key);
+    else wcisniete.current.delete(z.code);
     kanal.klawisz(rodzaj, z.key, z.code, modyfikatory(z));
+  };
+
+  // Puszczenie klawisza poza obrazem (Alt+Tab, klik obok) nie dociera do płótna; bez tego
+  // zdalna przeglądarka trzymałaby go wciśniętym.
+  const puscWcisniete = () => {
+    for (const [kod, klucz] of wcisniete.current) kanal.klawisz("puszczono", klucz, kod, 0);
+    wcisniete.current.clear();
   };
 
   // ---- akcje paska ------------------------------------------------------------------------
@@ -406,6 +416,7 @@ export function PrzegladarkaNaZywo({ kanal: kanalZewnetrzny, renderujNarzedzia, 
           onContextMenu={(z) => mozeSterowac && z.preventDefault()}
           onKeyDown={naKlawisz("wcisnieto")}
           onKeyUp={naKlawisz("puszczono")}
+          onBlur={puscWcisniete}
         />
         {!stan.aktywna ? (
           <div className="grid min-h-[12rem] place-items-center p-6 text-center text-sm text-muted">
