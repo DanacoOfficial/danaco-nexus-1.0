@@ -20,6 +20,8 @@ export interface HomeRequest {
 
 export const HOME_KEY_ID = 'home-1';
 export const HOME_APP_KEY = `nxa_${'k'.repeat(43)}`;
+/** Audiences of Home access tokens (`resource`); any other audience is a client of an ID token. */
+const HOME_RESOURCES = ['nexus-api', 'nexus-one-sync', 'nexus-mail'];
 
 /**
  * Nexus Home as Nexus One sees it through the accounts contract: ES256 key set, access decisions
@@ -69,13 +71,19 @@ export class FakeHome {
     return account;
   }
 
+  /** Signs like Home: access tokens carry `typ=at+jwt` (RFC 9068), ID tokens `typ=JWT`. */
   sign(
     claims: Record<string, unknown>,
     audience: string | string[],
-    options: { key?: CryptoKey; issuer?: string; expiresIn?: string } = {},
+    options: { key?: CryptoKey; issuer?: string; expiresIn?: string; typ?: string } = {},
   ): Promise<string> {
+    const resource = [audience].flat().some((aud) => HOME_RESOURCES.includes(aud));
     return new SignJWT(claims)
-      .setProtectedHeader({ alg: 'ES256', kid: HOME_KEY_ID })
+      .setProtectedHeader({
+        alg: 'ES256',
+        kid: HOME_KEY_ID,
+        typ: options.typ ?? (resource ? 'at+jwt' : 'JWT'),
+      })
       .setIssuer(options.issuer ?? this.issuer)
       .setAudience(audience)
       .setIssuedAt()
@@ -106,7 +114,9 @@ export class FakeHome {
         sid: crypto.randomUUID(),
         auth_time: Math.floor(Date.now() / 1000),
         nexus_plan: null,
-        nexus_active: true,
+        nexus_active: false,
+        nexus_uslugi: [],
+        nexus_krotnosc_agenta: 0,
         nexus_apps: ['nexus', 'nexus-one', 'nexus-mail'],
         nexus_grupa: null,
         email: account?.email,
@@ -129,8 +139,11 @@ export class FakeHome {
       dostep: active && account.access,
       powod: !known ? 'konto_nieznane' : !active ? 'konto_nieaktywne' : null,
       konto_aktywne: active,
+      // Plan `free`: no assistant, so no `agent` service (accounts contract, plans of 07.10.2026).
       plan: null,
-      nexus_active: active,
+      nexus_active: false,
+      nexus_uslugi: [],
+      nexus_krotnosc_agenta: 0,
       aplikacje: active && account.access ? ['nexus', 'nexus-one', 'nexus-mail'] : [],
       grupa: null,
       email: active ? account.email : null,
