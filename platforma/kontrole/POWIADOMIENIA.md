@@ -8,7 +8,7 @@ SMART (smartd) kończą się wiadomością e-mail do właściciela. Wszystko idz
 |---|---|---|
 | `danaco-powiadom@.service` | szablon `platforma/jednostki/szablony/`, program `/usr/local/sbin/danaco-powiadom` (z `platforma/kontrole/danaco-powiadom`) | cel `OnFailure=` każdej usługi Nexusa; stan jednostki i 20 wierszy dziennika; najwyżej jedna wiadomość na jednostkę na godzinę |
 | `OnFailure=danaco-powiadom@%n.service` | wszystkie szablony `danaco-nexus-*.service` i `deploy/poczta/danaco-poczta.service` | usługa z `Restart=` przechodzi przez stan „failed” przy każdym upadku (`RestartMode=normal`, systemd 259) — powiadomienie przychodzi, a samoczynny restart zostaje |
-| `danaco-nexus-kontrola.service` + `.timer` | szablony | `nexus-cli doctor --cykliczny` co 5 min (lekkie kontrole offline, bez zapytań do kont silnika; pełna diagnostyka offline trwa ok. 6 s); czerwona kontrola → kod 1 → `OnFailure=` |
+| `danaco-nexus-kontrola.service` + `.timer` | szablony | `nexus-cli doctor --cykliczny` dwa razy dziennie, 06:00 i 18:00 Europe/Warsaw (lekkie kontrole offline, bez zapytań do kont silnika; pełna diagnostyka offline trwa ok. 6 s); czerwona kontrola → kod 1 → `OnFailure=` |
 | `/etc/msmtprc`, `/etc/danaco/msmtp-haslo`, `/etc/aliases` | konfiguracja hosta (root, 600 dla hasła) | konto wysyłki i adresat |
 
 ## Instalacja (Operator, pod blokadą promocji)
