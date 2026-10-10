@@ -249,6 +249,19 @@ async def konto_sesji(request: Request) -> PortalUser | None:
     return user if user is not None and user.active else None
 
 
+async def zalogowanie_sesji(request: Request) -> tuple[PortalUser, datetime] | None:
+    """Konto z ważnej sesji i chwila, w której zalogowano tę sesję (``auth_time`` OIDC)."""
+    token = _token_sesji(request)
+    if not token:
+        return None
+    async with request.app.state.database.session() as session:
+        record = await session.get(PortalSession, auth.token_hash(token))
+        if record is None or not sesja_wazna(record, utcnow()):
+            return None
+        user = await session.get(PortalUser, record.user_id)
+    return (user, record.created_at) if user is not None and user.active else None
+
+
 async def wymagaj_konta(request: Request) -> PortalUser:
     """Zależność FastAPI: ważna sesja konta (i nagłówek CSRF przy zmianach stanu)."""
     token = _token_sesji(request)
