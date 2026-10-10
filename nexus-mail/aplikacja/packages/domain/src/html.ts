@@ -71,6 +71,15 @@ const REMOTE = /^https?:/i;
 const CSS_URL = /url\(\s*(['"]?)(.*?)\1\s*\)/gi;
 const BLOCKED_IMAGE = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
 
+/** Resolves CSS escapes of letters, digits, `-`, `(` (`\75 rl(` is `url(`); others stay escaped. */
+function unescapeCssNames(css: string): string {
+  return css.replace(/\\([0-9a-f]{1,6})[ \t\n\r\f]?|\\([g-z])/gi, (match, hex?: string, letter?: string) => {
+    const code = hex === undefined ? undefined : Number.parseInt(hex, 16);
+    const character = letter ?? (code !== undefined && code <= 0x10ffff ? String.fromCodePoint(code) : '');
+    return /^[a-z0-9(-]$/i.test(character) ? character : match;
+  });
+}
+
 function isTrackingPixel(element: Element): boolean {
   const width = element.getAttribute('width');
   const height = element.getAttribute('height');
@@ -93,8 +102,12 @@ export function sanitizeEmailHtml(html: string, window: WindowLike, options: San
   let removedTrackers = 0;
 
   const rewriteCss = (css: string): string =>
-    css
+    unescapeCssNames(css)
       .replace(/@import[^;]*;?/gi, '')
+      .replace(/(?:-webkit-)?image-set\s*\(/gi, () => {
+        if (!options.allowRemote) blockedRemote += 1;
+        return 'blocked(';
+      })
       .replace(/expression\s*\(/gi, 'blocked(')
       .replace(CSS_URL, (_match, _quote: string, url: string) => {
         if (/^data:image\//i.test(url)) return `url('${url}')`;
@@ -151,7 +164,7 @@ export function sanitizeEmailHtml(html: string, window: WindowLike, options: San
         }
       }
     }
-    if (element.tagName === 'A' && element.hasAttribute('href')) {
+    if ((element.tagName === 'A' || element.tagName === 'AREA') && element.hasAttribute('href')) {
       element.setAttribute('target', '_blank');
       element.setAttribute('rel', 'noopener noreferrer');
     }
