@@ -1,6 +1,12 @@
 import { postStream } from '../http.js';
-import { serverSentEvents } from '../streams.js';
-import { type Chunk, finishReason, type ModelRequest, type ProviderAdapter } from '../types.js';
+import { parseJson, serverSentEvents } from '../streams.js';
+import {
+  type Chunk,
+  finishReason,
+  type ModelRequest,
+  type ProviderAdapter,
+  ProviderError,
+} from '../types.js';
 
 export interface GeminiOptions {
   baseUrl?: string;
@@ -12,6 +18,7 @@ export interface GeminiOptions {
 interface GeminiChunk {
   candidates?: { content?: { parts?: { text?: string }[] }; finishReason?: string }[];
   usageMetadata?: { promptTokenCount?: number; candidatesTokenCount?: number };
+  error?: { message?: string };
 }
 
 /** Gemini `streamGenerateContent` as server-sent events; the assistant role is called `model`. */
@@ -49,7 +56,8 @@ export class GeminiAdapter implements ProviderAdapter {
     let reason: 'stop' | 'length' | 'other' = 'other';
     let usage: Chunk | null = null;
     for await (const event of serverSentEvents(body)) {
-      const data = JSON.parse(event.data) as GeminiChunk;
+      const data = parseJson(this.id, event.data) as GeminiChunk;
+      if (data.error) throw new ProviderError(this.id, 502, `${this.id}: stream error`);
       const candidate = data.candidates?.[0];
       for (const part of candidate?.content?.parts ?? [])
         if (part.text) yield { type: 'text', text: part.text };

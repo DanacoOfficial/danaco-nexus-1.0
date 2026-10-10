@@ -47,9 +47,9 @@ export class OllamaAdapter implements ProviderAdapter {
       },
       request.signal,
     );
-    for await (const value of jsonLines(body)) {
+    for await (const value of jsonLines(this.id, body)) {
       const line = value as OllamaLine;
-      if (line.error) throw new ProviderError(this.id, 502, `${this.id}: stream error`, false);
+      if (line.error) throw new ProviderError(this.id, 502, `${this.id}: stream error`);
       if (line.message?.content) yield { type: 'text', text: line.message.content };
       if (line.done) {
         yield { type: 'usage', inputTokens: line.prompt_eval_count ?? 0, outputTokens: line.eval_count ?? 0 };

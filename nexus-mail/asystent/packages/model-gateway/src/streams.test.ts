@@ -21,6 +21,14 @@ describe('serverSentEvents', () => {
 
 describe('jsonLines', () => {
   it('parses each non-empty line', async () => {
-    expect(await all(jsonLines(bytes('{"a":1}\n\n{"b":2}\n', [3])))).toEqual([{ a: 1 }, { b: 2 }]);
+    expect(await all(jsonLines('p', bytes('{"a":1}\n\n{"b":2}\n', [3])))).toEqual([{ a: 1 }, { b: 2 }]);
+  });
+
+  it('reports a malformed line as a provider failure', async () => {
+    await expect(all(jsonLines('p', bytes('{"a":\n')))).rejects.toMatchObject({
+      provider: 'p',
+      status: 502,
+      retryable: true,
+    });
   });
 });

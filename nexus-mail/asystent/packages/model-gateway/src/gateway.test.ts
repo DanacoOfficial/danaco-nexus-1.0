@@ -1,7 +1,8 @@
 import { describe, expect, it, vi } from 'vitest';
 import { ModelGateway } from './gateway.js';
 import { RateLimiter } from './rate-limit.js';
-import { all } from './test-support/streams.js';
+import { AnthropicAdapter } from './adapters/anthropic.js';
+import { all, fakeFetch, streamResponse } from './test-support/streams.js';
 import { type Chunk, type ProviderAdapter, ProviderError } from './types.js';
 
 function provider(id: string, chunks: Chunk[], failAfter?: { index: number; error: Error }): ProviderAdapter {
@@ -49,6 +50,19 @@ describe('ModelGateway', () => {
     );
     expect(chunks[0]).toMatchObject({ provider: 'openai' });
     expect(record).toHaveBeenNthCalledWith(1, { provider: 'ollama', outcome: 'failed', status: 0 });
+  });
+
+  it('falls back when a provider reports an error inside its stream before any text', async () => {
+    const { fetch } = fakeFetch(
+      streamResponse(
+        'data: {"type":"message_start","message":{}}\n\ndata: {"type":"error","error":{"type":"overloaded_error"}}\n\n',
+      ),
+    );
+    const overloaded = new AnthropicAdapter({ apiKey: 'k', model: 'm', fetch });
+    const chunks = await all(
+      new ModelGateway([overloaded, provider('ollama', TEXT)]).stream({ messages: [] }),
+    );
+    expect(chunks[0]).toMatchObject({ provider: 'ollama' });
   });
 
   it('does not fall back after text was sent', async () => {

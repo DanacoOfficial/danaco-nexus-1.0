@@ -73,14 +73,22 @@ describe('OpenAiAdapter', () => {
     expect(requests[0]?.body.model).toBe('other');
   });
 
-  it('turns an in-stream error into a non-retryable failure', async () => {
+  it('turns an in-stream error into a retryable failure without echoing it', async () => {
     const { fetch } = fakeFetch(streamResponse(sse({ error: { message: 'quoted input' } })));
     const failure = await all(new OpenAiAdapter({ apiKey: 'k', model: 'm', fetch }).stream(REQUEST)).catch(
       (error: unknown) => error,
     );
     expect(failure).toBeInstanceOf(ProviderError);
-    expect((failure as ProviderError).retryable).toBe(false);
+    expect((failure as ProviderError).retryable).toBe(true);
     expect((failure as ProviderError).message).not.toContain('quoted input');
+  });
+
+  it('turns malformed stream data into a retryable failure without echoing it', async () => {
+    const { fetch } = fakeFetch(streamResponse(sse('{"choices": quoted input')));
+    const failure = await all(new OpenAiAdapter({ apiKey: 'k', model: 'm', fetch }).stream(REQUEST)).catch(
+      (error: unknown) => error,
+    );
+    expect(failure).toMatchObject({ status: 502, retryable: true, message: 'openai: malformed stream' });
   });
 });
 
@@ -187,6 +195,13 @@ describe('GeminiAdapter', () => {
       { type: 'done', reason: 'other' },
     ]);
     expect(requests[0]?.body).not.toHaveProperty('systemInstruction');
+  });
+
+  it('fails on an error object in the stream', async () => {
+    const { fetch } = fakeFetch(streamResponse(sse({ error: { code: 503, message: 'overloaded' } })));
+    await expect(
+      all(new GeminiAdapter({ apiKey: 'k', model: 'g', fetch }).stream(REQUEST)),
+    ).rejects.toMatchObject({ provider: 'gemini', retryable: true });
   });
 });
 

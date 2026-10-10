@@ -51,6 +51,21 @@ describe('postStream', () => {
     const abort = new DOMException('aborted', 'AbortError');
     await expect(postStream('p', fakeFetch(abort).fetch, 'u', {}, {}, controller.signal)).rejects.toBe(abort);
   });
+
+  it('gives up on a provider that sends no headers in time, so the next one can answer', async () => {
+    const silent: typeof fetch = (_input, init) =>
+      new Promise((_resolve, reject) => {
+        init?.signal?.addEventListener('abort', () => {
+          reject(new DOMException('aborted', 'AbortError'));
+        });
+      });
+    const caller = new AbortController();
+    const failure = await postStream('p', silent, 'u', {}, {}, caller.signal, 5).catch(
+      (error: unknown) => error as ProviderError,
+    );
+    expect(failure).toMatchObject({ status: 0, retryable: true, message: 'p: connection failed' });
+    expect(caller.signal.aborted).toBe(false);
+  });
 });
 
 describe('secret', () => {

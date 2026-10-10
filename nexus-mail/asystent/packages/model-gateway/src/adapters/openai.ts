@@ -1,5 +1,5 @@
 import { postStream } from '../http.js';
-import { serverSentEvents } from '../streams.js';
+import { parseJson, serverSentEvents } from '../streams.js';
 import {
   type Chunk,
   finishReason,
@@ -53,8 +53,8 @@ export class OpenAiAdapter implements ProviderAdapter {
     let reason: Chunk | null = null;
     for await (const event of serverSentEvents(body)) {
       if (event.data === '[DONE]') break;
-      const data = JSON.parse(event.data) as CompletionChunk;
-      if (data.error) throw new ProviderError(this.id, 502, `${this.id}: stream error`, false);
+      const data = parseJson(this.id, event.data) as CompletionChunk;
+      if (data.error) throw new ProviderError(this.id, 502, `${this.id}: stream error`);
       const choice = data.choices?.[0];
       const text = choice?.delta?.content;
       if (text) yield { type: 'text', text };
