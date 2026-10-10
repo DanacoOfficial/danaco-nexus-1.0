@@ -53,6 +53,18 @@ export class Session {
     if (!saved) return null;
     const tokens = JSON.parse(saved) as Tokens;
     if (!force && tokens.expiresAt - MARGIN_MS > this.now()) return tokens.accessToken;
+    // A refresh token is used once (rotation): a second parallel refresh would present a spent token,
+    // and Home revokes the whole family. Concurrent callers share the renewal in flight.
+    if (this.renewing) return this.renewing;
+    this.renewing = this.renew(tokens).finally(() => {
+      this.renewing = null;
+    });
+    return this.renewing;
+  }
+
+  private renewing: Promise<string | null> | null = null;
+
+  private async renew(tokens: Tokens): Promise<string | null> {
     if (!tokens.refreshToken) {
       await this.signOut();
       return null;

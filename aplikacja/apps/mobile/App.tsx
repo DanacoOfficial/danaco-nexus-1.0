@@ -103,9 +103,11 @@ export default function App() {
     }
   }, [tokens, mailTokens]);
 
+  // Before the issuer is discovered an expired token cannot be refreshed, and a failed refresh signs
+  // the user out: the first load waits for discovery.
   useEffect(() => {
-    void load();
-  }, [load]);
+    if (discovery) void load();
+  }, [load, discovery]);
 
   // The authorization code comes back through the private-use redirect; exchange it with the verifier.
   useEffect(() => {
