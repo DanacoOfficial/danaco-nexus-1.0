@@ -12,7 +12,7 @@ set -euo pipefail
 SERVER=$(cd "$(dirname "$0")/.." && pwd)
 RUN=${NEXUS_STACK_RUN:-$SERVER/.run}
 STALWART_VERSION=0.16.24
-STALWART_DIR=${STALWART_DIR:-/danaco/uslugi/stalwart/$STALWART_VERSION}
+STALWART_DIR=${STALWART_DIR:-/danaco-nexus/danaco-mail/server/app/$STALWART_VERSION}
 STALWART=$STALWART_DIR/stalwart
 STALWART_CLI=$STALWART_DIR/stalwart-cli
 CLAMD_SOCKET=${CLAMD_SOCKET:-/var/run/clamav/clamd.ctl}
