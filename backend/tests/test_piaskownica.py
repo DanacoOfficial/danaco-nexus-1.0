@@ -240,9 +240,9 @@ NIEWIDOCZNE = (
     "/etc/claude-code",
     "/danaco-nexus/danaco-services",
     "/danaco-nexus/danaco-projects/danaco-nexus-1.0",
-    "/danaco/poczta",
-    "/danaco/uzytkownik",
-    "/danaco/kosz",
+    "/danaco-nexus/danaco-mail/server",
+    "/danaco-nexus/danaco-user",
+    "/danaco-nexus/danaco-trash",
     "/root",
     "/home",
     "/var/log",
@@ -336,7 +336,7 @@ def test_z_piaskownicy_cli_nie_widac_systemu(tmp_path: Path, monkeypatch) -> Non
     assert potok is None, "bez pliku z tokenem nie ma czego przekazywać"
     wynik = subprocess.run(polecenie, env=srodowisko, capture_output=True, text=True, timeout=60, check=False)
     # Katalog wersji CLI wchodzi do piaskownicy tylko do odczytu, pod swoją ścieżką: jego droga
-    # (/danaco-nexus/danaco-services/claude/wersje) jest widoczna, ale nic poza nim.
+    # (/danaco-nexus/danaco-services/claude-code/wersje) jest widoczna, ale nic poza nim.
     _sprawdz_wglad(
         wynik.stdout + wynik.stderr,
         projekt,
@@ -807,9 +807,9 @@ def test_srodowisko_programow_kieruje_zapis_poza_lancuch_narzedzi(tmp_path: Path
         'PATH="/danaco-nexus/danaco-programs/bin:/usr/bin"\n'
         "CARGO_HOME=/danaco-nexus/danaco-programs/kod/rust/cargo\n"
         "PNPM_CONFIG_STORE_DIR=/danaco-nexus/danaco-programs/zasoby/pnpm/store\n"
-        "GRADLE_USER_HOME=/danaco/cache/gradle\n"
-        "GRADLE_RO_DEP_CACHE=/danaco/cache/gradle/caches\n"
-        "TECTONIC_CACHE_DIR=/danaco/cache/tectonic\n"
+        "GRADLE_USER_HOME=/danaco-nexus/danaco-cache/gradle\n"
+        "GRADLE_RO_DEP_CACHE=/danaco-nexus/danaco-cache/gradle/caches\n"
+        "TECTONIC_CACHE_DIR=/danaco-nexus/danaco-cache/tectonic\n"
         "JAVA_HOME=/danaco-nexus/danaco-programs/kod/java/jdk-21\n"
         "STRIPE_API_KEY=sk_live_nie\n",
         encoding="utf-8",
@@ -824,10 +824,10 @@ def test_srodowisko_programow_kieruje_zapis_poza_lancuch_narzedzi(tmp_path: Path
     assert zmienne["PNPM_CONFIG_STORE_DIR"] == str(pamiec / "pnpm" / "store")
     assert zmienne["npm_config_cache"] == str(pamiec / "npm")
     assert zmienne["TECTONIC_CACHE_DIR"] == str(pamiec / "tectonic")
-    maven = f"-Dmaven.repo.local={pamiec / 'maven'} -Dmaven.repo.local.tail=/danaco/cache/maven"
+    maven = f"-Dmaven.repo.local={pamiec / 'maven'} -Dmaven.repo.local.tail=/danaco-nexus/danaco-cache/maven"
     assert zmienne["MAVEN_OPTS"] == maven
     # Wspólne pamięci tylko do odczytu i położenia SDK zostają.
-    assert zmienne["GRADLE_RO_DEP_CACHE"] == "/danaco/cache/gradle/caches"
+    assert zmienne["GRADLE_RO_DEP_CACHE"] == "/danaco-nexus/danaco-cache/gradle/caches"
     assert zmienne["JAVA_HOME"] == "/danaco-nexus/danaco-programs/kod/java/jdk-21"
     assert "STRIPE_API_KEY" not in zmienne
     # Bez pamięci konta (konto próbne) zależności zostają w katalogu uruchomienia.
@@ -906,7 +906,7 @@ def test_zapis_sdk_przekierowuje_bez_kopii_programu(tmp_path: Path) -> None:
 
 def test_chrome_gpg_i_pamieci_kont_w_piaskownicy(tmp_path: Path) -> None:
     """Chrome działa z nakładki (bez własnej piaskownicy), gpg-agent ma katalog gniazd,
-    a pamięci kont serwera w /danaco/cache są puste."""
+    a pamięci kont serwera w /danaco-nexus/danaco-cache są puste."""
     dom = tmp_path / "dom"
     zmienne = piaskownica.nakladka_chrome(dom / ".bin")
     if not zmienne:

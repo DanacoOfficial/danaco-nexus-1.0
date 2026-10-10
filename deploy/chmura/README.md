@@ -11,7 +11,7 @@ PostgreSQL (5433), poza tym rozdzielone: kod, dane, konfiguracja, baza, sekrety 
 | pliki kont | `produkcja/uzytkownicy/chmura` | `przedsionek/dane/nextcloud/dane` |
 | konfiguracja usługi | `produkcja/konfiguracja/chmura/` | `przedsionek/konfiguracja/chmura/` |
 | hasło aplikacji Nexusa | `produkcja/konfiguracja/chmura-token` | `przedsionek/konfiguracja/chmura-token` |
-| sekret SSO (kopia usługi / Caddy) | `chmura-sso-sekret` / `/etc/danaco/caddy/chmura-sso-sekret` | `chmura-sso-sekret` / `/etc/danaco/caddy/chmura-sso-sekret-przedsionek` |
+| sekret SSO (kopia usługi / Caddy) | `chmura-sso-sekret` / `/danaco-nexus/danaco-config/secrets/danaco-nexus-1.0/caddy/chmura-sso-sekret` | `chmura-sso-sekret` / `/danaco-nexus/danaco-config/secrets/danaco-nexus-1.0/caddy/chmura-sso-sekret-przedsionek` |
 | rola i baza PostgreSQL | `nextcloud` | `nextcloud_test` |
 | Valkey | baza 1 (blokady, pamięć rozproszona) | brak — APCu i blokady w bazie |
 | jednostki | `danaco-nexus-chmura.service`, `danaco-nexus-chmura-cron.timer` (5 min) | `danaco-nexus-chmura-przedsionek.service`, `danaco-nexus-chmura-cron-przedsionek.timer` (15 min) |
@@ -124,5 +124,5 @@ Sprawdzenie:
 Usunięcie chmury testowej: `systemctl disable --now danaco-nexus-chmura-przedsionek.service
 danaco-nexus-chmura-cron-przedsionek.timer`, puste `NEXUS_CHMURA_URL` w `przedsionek.env` i restart przedsionka,
 `DROP DATABASE nextcloud_test; DROP ROLE nextcloud_test;`, usunięcie `przedsionek/dane/nextcloud`,
-`przedsionek/konfiguracja/chmura*` i `/etc/danaco/caddy/chmura-sso-sekret-przedsionek`; blok `/chmura`
+`przedsionek/konfiguracja/chmura*` i `/danaco-nexus/danaco-config/secrets/danaco-nexus-1.0/caddy/chmura-sso-sekret-przedsionek`; blok `/chmura`
 w Caddy hosta zostaje nieszkodliwy (502) do kolejnej zmiany pliku witryny.

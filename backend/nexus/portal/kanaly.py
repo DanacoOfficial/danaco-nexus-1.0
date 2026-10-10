@@ -1,7 +1,7 @@
 """Kanały portalu dla wyszukiwarek i czytników: Atom 1.0, ``sitemap.xml`` i ``robots.txt``.
 
 Adresy budowane są z adresu publicznego (``NEXUS_PORTAL_PUBLIC_URL`` albo ``NEXUS_PUBLIC_URL``)
-i ścieżek portalu opisanych w ``docs/portal/README.md``.
+i ścieżek portalu opisanych w ``dokumentacja/portal/README.md``.
 """
 
 from __future__ import annotations

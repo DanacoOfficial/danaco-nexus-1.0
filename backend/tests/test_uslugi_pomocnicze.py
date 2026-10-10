@@ -360,10 +360,7 @@ STARE_SCIEZKI_CHMURY = "'datadirectory' => '/stary/dane', 'dbhost' => '/stary/ru
 
 
 def _frankenphp_konfiguracji() -> Path | None:
-    for sciezka in (
-        Path("/danaco-nexus/danaco-services/frankenphp/frankenphp"),
-        Path("/danaco-nexus/danaco-programs/bin/frankenphp"),
-    ):
+    for sciezka in (Path("/danaco-nexus/danaco-services/frankenphp/frankenphp"), Path("/danaco-nexus/danaco-programs/bin/frankenphp")):
         if os.access(sciezka, os.X_OK):
             return sciezka
     return None
@@ -450,7 +447,9 @@ def _parametry_instalacji(**wartosci: str) -> dict[str, dict[str, str]]:
     return tablice
 
 
-@pytest.mark.parametrize("uzytkownicy", ["/danaco/uzytkownicy", ""])
+@pytest.mark.parametrize(
+    "uzytkownicy", ["/danaco-nexus/danaco-projects/danaco-nexus-1.0/nexus/produkcja/uzytkownicy", ""]
+)
 def test_instalacja_przekazuje_skryptom_chmury_i_cli_komplet_parametrow(uzytkownicy: str) -> None:
     """Parametry instalacji pod nazwami, które czytają skrypty pomocnicze.
 

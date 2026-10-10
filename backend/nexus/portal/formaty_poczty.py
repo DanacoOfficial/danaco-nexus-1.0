@@ -1,7 +1,7 @@
 """Wartości zmiennych korespondencji w postaci, jakiej oczekują szablony.
 
 Daty w czasie polskim z miesiącem w dopełniaczu, imię do powitania i typografia wartości.
-Zasady: ``tools/poczta/tresci.py`` i projekt korespondencji (rozdz. 5.4).
+Zasady: ``narzedzia/poczta/tresci.py`` i projekt korespondencji (rozdz. 5.4).
 """
 
 from __future__ import annotations

@@ -1001,7 +1001,7 @@ def run_program(ctx: ToolContext, args: UruchomInput) -> ToolResult:
     dom.mkdir(parents=True)
     _bez_acl(katalog)
     _bez_acl(dom)
-    # ``rm`` serwera przenosi pliki do kosza /danaco/kosz, którego w piaskownicy nie ma — tu
+    # ``rm`` serwera przenosi pliki do kosza /danaco-nexus/danaco-trash, którego w piaskownicy nie ma — tu
     # katalog roboczy i tak znika po zadaniu, więc kasowanie ma być zwykłym kasowaniem.
     (dom / ".bin").mkdir()
     (dom / ".bin" / "rm").symlink_to(PRAWDZIWY_RM)

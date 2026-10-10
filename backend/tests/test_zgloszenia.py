@@ -1,6 +1,6 @@
 """Formularz kontaktowy: powiadomienie zespołu, potwierdzenie dla nadawcy, znacznik odpowiedzi.
 
-Szablony obu wiadomości powstają w ``tools/poczta`` (treści korespondencji). Testy pominięcia
+Szablony obu wiadomości powstają w ``narzedzia/poczta`` (treści korespondencji). Testy pominięcia
 wiadomości bez szablonu usuwają oba opisy z korespondencji (``wiadomosci.json``) na czas testu.
 """
 

@@ -119,7 +119,7 @@ polecenie wyżej pomija tylko płatność, a poza tym konto niczym się nie ró�
 przestrzeń, te same kredyty, ta sama izolacja.
 
 Rozdzielenie sprawdza `backend/tests/test_izolacja_kont.py`. Rozliczenie pracy opisuje
-[`docs/platnosci/KREDYTY.md`](docs/platnosci/KREDYTY.md); silnik, jego konta i limity nie
+[`dokumentacja/platnosci/KREDYTY.md`](dokumentacja/platnosci/KREDYTY.md); silnik, jego konta i limity nie
 pojawiają się nigdzie w interfejsie ani w komunikatach dla użytkownika.
 
 ## Wydania: strefa robocza → przedsionek → produkcja
@@ -294,9 +294,9 @@ claude setup-token                                   # na każdym koncie Claude 
 sudo -u danaco-nexus deploy/zapisz-token.sh --konto konto-1   # wklejenie tokenu (bez echa); tak samo konto-2, konto-3
 deploy/nexus-cli.sh set-password                     # login: admin
 deploy/nexus-cli.sh doctor --online
-deploy/nexus-cli.sh materialy-portalu --katalog docs/portal/tresci-startowe --rodzaj dokumentacja
-deploy/nexus-cli.sh materialy-portalu --katalog docs/portal/tresci-wiedza   --rodzaj wiedza
-deploy/nexus-cli.sh materialy-portalu --katalog docs/portal/tresci-blog     --rodzaj blog
+deploy/nexus-cli.sh materialy-portalu --katalog dokumentacja/portal/tresci-startowe --rodzaj dokumentacja
+deploy/nexus-cli.sh materialy-portalu --katalog dokumentacja/portal/tresci-wiedza   --rodzaj wiedza
+deploy/nexus-cli.sh materialy-portalu --katalog dokumentacja/portal/tresci-blog     --rodzaj blog
 ```
 
 Trzy ostatnie polecenia zapisują materiały jako szkice; `--opublikuj` wystawia je od razu,
@@ -483,8 +483,8 @@ zostają w katalogu danych:
 
 Moduły dołożone później mają własne rodziny zmiennych — opisy i wartości domyślne
 są w `.env.example` oraz w dokumentacji modułu: `NEXUS_PORTAL_*`
-([portal](docs/portal/README.md)) i `NEXUS_PLATNOSCI_*` ([płatności](docs/platnosci/README.md)).
-Zaplecze pokazu ([opis](docs/demo/README.md)) nie ma własnych zmiennych — limity gościa
+([portal](dokumentacja/portal/README.md)) i `NEXUS_PLATNOSCI_*` ([płatności](dokumentacja/platnosci/README.md)).
+Zaplecze pokazu ([opis](dokumentacja/demo/README.md)) nie ma własnych zmiennych — limity gościa
 są stałymi w kodzie. Uwaga: `/wyprobuj` nie otwiera dziś pokazu, tylko zakłada konto próbne
 i wpuszcza do pełnej aplikacji; samo zaplecze (`/api/demo/*`) stoi nieużywane.
 
@@ -538,11 +538,11 @@ Dokumentacja techniczna poza warstwą projektową:
 
 | Dokument | Zakres |
 |---|---|
-| [Architektura](docs/architektura/README.md) | architektura docelowa, roadmapa, backlog |
-| [Moduły](docs/moduly/) | opisy poszczególnych modułów aplikacji i klientów |
-| [Portal produktowy](docs/portal/README.md) | witryna `/portal`: treść, konta, kanały dla wyszukiwarek |
-| [Płatności](docs/platnosci/README.md) | plany, subskrypcje i rozliczenia na Stripe |
-| [Piaskownica](docs/demo/README.md) | zaplecze pokazu bez konta (dziś bez własnego ekranu) |
+| [Architektura](dokumentacja/architektura/README.md) | architektura docelowa, roadmapa, backlog |
+| [Moduły](dokumentacja/moduly/) | opisy poszczególnych modułów aplikacji i klientów |
+| [Portal produktowy](dokumentacja/portal/README.md) | witryna `/portal`: treść, konta, kanały dla wyszukiwarek |
+| [Płatności](dokumentacja/platnosci/README.md) | plany, subskrypcje i rozliczenia na Stripe |
+| [Piaskownica](dokumentacja/demo/README.md) | zaplecze pokazu bez konta (dziś bez własnego ekranu) |
 | [Kampania promocyjna](marka/promocja/kampania/README.md) | filmy i animacje kampanii, odtworzenie renderu |
 
 ## Bezpieczeństwo

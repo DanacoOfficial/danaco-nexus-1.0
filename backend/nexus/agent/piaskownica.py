@@ -234,8 +234,7 @@ def srodowisko(dodatkowe: dict[str, str] | None = None, *, dom: str = "") -> dic
 # --- środowisko programów serwera ----------------------------------------------------------
 #
 # Programy łańcucha narzędzi biorą położenia SDK i pamięci podręcznych z ``/etc/environment``
-# (pełny PATH, Rust, Java, Go, Android, modele). W piaskownicy ``/danaco-nexus/danaco-programs`` i
-# ``/danaco/cache``
+# (pełny PATH, Rust, Java, Go, Android, modele). W piaskownicy ``/danaco-nexus/danaco-programs`` i ``/danaco-nexus/danaco-cache``
 # są tylko do odczytu, więc każda zmienna wskazująca katalog, do którego program pisze, dostaje
 # katalog zapisu uruchomienia. Inaczej ``pnpm add`` kończył się „Failed to write cafs … Read-only
 # file system”, a ``mvn`` i ``npm`` błędem ``EROFS`` (audyt zapisu programów, N1).
@@ -256,9 +255,9 @@ DO_ZAPISU = {
 }
 #: Zależności budów → podkatalog pamięci budów (``srodowisko_programow(pamiec=…)``), a bez niej
 #: katalogu domowego. Ustawiane zawsze: bez zmiennej nakładka podstawia katalog wspólny, w
-#: piaskownicy tylko do odczytu (``zasoby/pnpm/store``, ``/danaco/cache/npm``, ``/danaco/cache/gradle``).
+#: piaskownicy tylko do odczytu (``zasoby/pnpm/store``, ``/danaco-nexus/danaco-cache/npm``, ``/danaco-nexus/danaco-cache/gradle``).
 #: Tectonic przy każdym uruchomieniu zakłada plik blokady w pamięci pakietów TeX, więc wspólna
-#: ``/danaco/cache/tectonic`` tylko do odczytu kończyła kompilację błędem „Read-only file system”.
+#: ``/danaco-nexus/danaco-cache/tectonic`` tylko do odczytu kończyła kompilację błędem „Read-only file system”.
 ZALEZNOSCI_BUDOW = {
     "GRADLE_USER_HOME": "gradle",
     "PNPM_CONFIG_STORE_DIR": "pnpm/store",
@@ -267,7 +266,7 @@ ZALEZNOSCI_BUDOW = {
     "TECTONIC_CACHE_DIR": "tectonic",
 }
 #: Wspólne pamięci serwera (modele, moduły Go, zależności Gradle i Mavena): w piaskownicy tylko do odczytu.
-PAMIEC_SERWERA = Path("/danaco/cache")
+PAMIEC_SERWERA = Path("/danaco-nexus/danaco-cache")
 #: Pamięci kont serwera (``admin``, ``agent``, ``danaco-nexus``) w ``PAMIEC_SERWERA``: w piaskownicy
 #: zawsze pusty ``tmpfs``. Katalog konta usługi jest czytelny dla procesu w piaskownicy, a zbierałby
 #: pliki programów uruchamianych dla wszystkich klientów poza piaskownicą.

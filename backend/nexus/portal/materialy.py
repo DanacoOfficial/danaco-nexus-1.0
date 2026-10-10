@@ -147,7 +147,7 @@ KORZEN = Path(__file__).resolve().parents[3]
 def rozwin_katalog(podany: Path) -> Path:
     """Katalog względem bieżącego miejsca, a gdy tam go nie ma — względem korzenia repozytorium.
 
-    Usługa pracuje w ``backend/``, a materiały leżą w ``docs/`` obok niego, więc ścieżka
+    Usługa pracuje w ``backend/``, a materiały leżą w ``dokumentacja/`` obok niego, więc ścieżka
     „taka, jak w dokumentacji” nie trafiałaby w cel przy uruchomieniu z katalogu usługi.
     """
     if podany.is_absolute() or podany.is_dir():

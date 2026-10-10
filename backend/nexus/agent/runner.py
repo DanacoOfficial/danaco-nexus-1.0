@@ -820,8 +820,7 @@ def cli_w_piaskownicy(
     """
     profil = settings.claude_profile_dir.resolve()
     if command and command[0] == settings.claude_bin:
-        # Dowiązanie (np. /danaco-nexus/danaco-services/claude/bin/claude-uslugi) prowadzi do katalogu
-        # wersji, a do
+        # Dowiązanie (np. /danaco-nexus/danaco-services/claude-code/bin/claude-uslugi) prowadzi do katalogu wersji, a do
         # piaskownicy wchodzi tylko ten katalog (katalog_cli) — w środku CLI startuje spod ścieżki
         # docelowej; inaczej polecenie kończy się kodem 127 (próba 2026-10-02).
         command = [str(sciezka_cli(settings)), *command[1:]]

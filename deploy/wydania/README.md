@@ -152,7 +152,7 @@ czy krok biegnie przy budowie awaryjnej bez testów.
 | `testy interfejsu` | wynik `tsc --noEmit` i `npm test` (vitest z hakiem `pretest`) z biegu w tle | przerywa | pominięty |
 | `testy desktopu` | `testy-klientow.sh desktop` („Testy klientów” niżej) | przerywa | pominięty |
 | `testy rozszerzenia` | `testy-klientow.sh extension` | przerywa | pominięty |
-| `komentarze z historią` | zapadka Z87: `tools/kontrola/komentarze-historia.py` wobec progu z `komentarze-historia.prog` | przerywa | pominięty |
+| `komentarze z historią` | zapadka Z87: `narzedzia/kontrola/komentarze-historia.py` wobec progu z `komentarze-historia.prog` | przerywa | pominięty |
 | `programy narzędzi` | programy wołane przez narzędzia agenta są na ścieżce usługi | przerywa | pominięty |
 | `programy serwera dla agenta` | liczba dziedzin i programów agenta oraz rozmiar instrukcji systemowej | tylko informuje | pominięty |
 | `budowa interfejsu` | `npm run build` | przerywa | biegnie |
@@ -298,7 +298,7 @@ z `package-lock.json` (audyt 28.09, 02/4): interfejs budował się z tego, co ak
 zainstalowane. `pnpm-lock.yaml` jest usunięty i wpisany do `.gitignore`.
 
 Przed bramką (także z `--bez-bramki`) krok „dryf zależności interfejsu” uruchamia
-`tools/kontrola/dryf-node-modules.mjs frontend`. Skrypt porównuje `package-lock.json` z ukrytą
+`narzedzia/kontrola/dryf-node-modules.mjs frontend`. Skrypt porównuje `package-lock.json` z ukrytą
 blokadą npm (`node_modules/.package-lock.json` — zapis tego, co naprawdę leży w `node_modules`).
 Brakująca paczka, inna wersja albo suma integralności i paczka spoza blokady przerywają budowę
 z listą różnic i poleceniem naprawy. Paczki opcjonalne innych platform (np.
@@ -570,7 +570,7 @@ z wersją kasuje jej dziennik budowy — po katalogu, którego nie ma, dziennik 
 
 ## Hasło do przedsionka
 
-Caddy czyta je z `/etc/danaco/caddy/przedsionek-haslo` (wiersz `<login> <hasz bcrypt>`;
+Caddy czyta je z `/danaco-nexus/danaco-config/secrets/danaco-nexus-1.0/caddy/przedsionek-haslo` (wiersz `<login> <hasz bcrypt>`;
 hasz robi `caddy hash-password`), wstawiając plik dyrektywą `import` w witrynie
 `test.danaco-nexus.pl` (`repozytorium/platforma/caddy/danaco-nexus.caddy`). Brak tego pliku nie wyłącza
 samego przedsionka, tylko **całą konfigurację Caddy**: `import` nieistniejącego pliku to
@@ -649,20 +649,20 @@ przeżywają wymianę wydania. Materiały przygotowane w repozytorium wczytuje o
 polecenie — uruchamiane w środowisku, którego dotyczy:
 
 ```
-deploy/nexus-cli.sh materialy-portalu --katalog docs/portal/tresci-startowe                 # produkcja
-deploy/nexus-cli.sh --przedsionek materialy-portalu --katalog docs/portal/tresci-startowe   # przedsionek
+deploy/nexus-cli.sh materialy-portalu --katalog dokumentacja/portal/tresci-startowe                 # produkcja
+deploy/nexus-cli.sh --przedsionek materialy-portalu --katalog dokumentacja/portal/tresci-startowe   # przedsionek
 ```
 
 `nexus-cli.sh` uruchamia kod wersji, na której stoi etap (`produkcja/biezaca` albo
 `przedsionek/wersja`), z konfiguracją `konfiguracja/nexus.env` i `konfiguracja/<etap>.env` etapu — nie kod drzewa
 roboczego, bo polecenia zakładają schemat bazy. Gdy etap nie ma wersji, polecenie kończy się
-błędem. Ścieżki w argumentach (`--katalog docs/...`) liczą się od korzenia repozytorium.
+błędem. Ścieżki w argumentach (`--katalog dokumentacja/...`) liczą się od korzenia repozytorium.
 
 Domyślnie powstają szkice, `--opublikuj` publikuje od razu, a powtórne wczytanie nadpisuje
-pozycję o tym samym adresie. Szczegóły: `docs/portal/tresci-startowe/README.md`.
+pozycję o tym samym adresie. Szczegóły: `dokumentacja/portal/tresci-startowe/README.md`.
 
 **Poprawka w pliku sama nie dochodzi do klienta.** Wydanie jej nie wnosi, a portal czyta
 bazę — dopóki nikt nie uruchomi polecenia powyżej, na stronie stoi poprzednia wersja
-tekstu. Po każdej zmianie w `docs/portal/tresci-startowe` wczytaj materiały ponownie
+tekstu. Po każdej zmianie w `dokumentacja/portal/tresci-startowe` wczytaj materiały ponownie
 w obu środowiskach. Uwaga: wczytanie nadpisuje pozycję o tym samym adresie, więc zabierze
 też poprawki naniesione wcześniej w panelu portalu.

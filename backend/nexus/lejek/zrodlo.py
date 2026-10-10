@@ -6,7 +6,7 @@ Serwer przyjmuje wyłącznie znane pola i wyłącznie w bezpiecznej postaci: par
 z ograniczonego zestawu znaków, ścieżkę bez zapytania i samą domenę odsyłającą (bez ścieżki,
 bez adresów IP, bez własnej witryny). Pierwszy zapis konta jest ostateczny. Całość działa
 tylko przy włączonym ``NEXUS_LEJEK_ZRODLO_WEJSCIA`` — do wejścia w życie polityki 1.4.
-Konwencję parametrów opisuje docs/lejek/utm.md.
+Konwencję parametrów opisuje dokumentacja/lejek/utm.md.
 """
 
 from __future__ import annotations

@@ -117,7 +117,7 @@ CZAS_SIGHUP_S = 2.0
 #: Node przed systemem: ``npm`` (``#!/usr/bin/env node``) musi dostać Node z tego samego katalogu.
 PATH_NODE = ("/danaco-nexus/danaco-programs/kod/node/bin",)
 PATH_SYSTEMOWY = ("/usr/local/bin", "/usr/bin", "/bin")
-#: Nakładki serwera (np. ``rm`` przenoszący do kosza ``/danaco/kosz``, niewidocznego w piaskownicy)
+#: Nakładki serwera (np. ``rm`` przenoszący do kosza ``/danaco-nexus/danaco-trash``, niewidocznego w piaskownicy)
 #: idą za systemem: w powłoce projektu działają zwykłe programy, nakładki tylko dla brakujących nazw.
 PATH_NAKLADKI = ("/danaco-nexus/danaco-programs/bin",)
 #: Nazwy spoza wykazu poleceń klienta (tożsamość produktu: bez nazw silnika AI w interfejsie).

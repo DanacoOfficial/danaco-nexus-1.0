@@ -1,12 +1,12 @@
 # Pulpit lejka: widoki, rola tylko do odczytu i Metabase
 
 Pulpit lejka sprzedażowego (plan lejka S27) stoi na widokach bez kont testowych (S17) i czyta
-je rolą, która nie widzi żadnej tabeli. Opis zdarzeń i widoków: `docs/lejek/utm.md`.
+je rolą, która nie widzi żadnej tabeli. Opis zdarzeń i widoków: `dokumentacja/lejek/utm.md`.
 
 | Plik | Co to jest |
 |---|---|
 | `widoki.sql` | widoki zestawień i rola `lejek_analityka` — **generowany** (`cd backend && python -m nexus.lejek.widoki > ../deploy/lejek/widoki.sql`); zgodność z kodem sprawdza `backend/tests/test_lejek.py` |
-| `../../tools/lejek/metabase_pulpit.py` | połączenie, kolekcja „Lejek”, 9 pytań SQL i pulpit „Lejek sprzedażowy” w Metabase przez API; `--sql` wypisuje te same zapytania do ręcznego sprawdzenia |
+| `../../narzedzia/lejek/metabase_pulpit.py` | połączenie, kolekcja „Lejek”, 9 pytań SQL i pulpit „Lejek sprzedażowy” w Metabase przez API; `--sql` wypisuje te same zapytania do ręcznego sprawdzenia |
 
 ## Kolejność (operator, po wydaniu z tym kodem)
 
@@ -26,12 +26,12 @@ je rolą, która nie widzi żadnej tabeli. Opis zdarzeń i widoków: `docs/lejek
    w przeglądarce albo przez `POST /api/setup`.
 5. Pulpit:
    ```
-   METABASE_HASLO=… LEJEK_ANALITYKA_HASLO=… python tools/lejek/metabase_pulpit.py \
+   METABASE_HASLO=… LEJEK_ANALITYKA_HASLO=… python narzedzia/lejek/metabase_pulpit.py \
      --adres http://127.0.0.1:<port> --email <administrator> --pg-host 127.0.0.1 --pg-port 5433 --pg-baza nexus
    ```
    Kolejne uruchomienia aktualizują pytania i układ zamiast zakładać nowe (połączenie z bazą —
    po nazwie; bez `--pg-baza` skrypt korzysta z istniejącego).
-6. Sprawdzenie: `python tools/lejek/metabase_pulpit.py --sql > pytania.sql` i
+6. Sprawdzenie: `python narzedzia/lejek/metabase_pulpit.py --sql > pytania.sql` i
    `psql -U lejek_analityka … -f pytania.sql` — wyniki mają być identyczne z pulpitem.
 
 ## Marża planów (plan lejka S36)
@@ -64,7 +64,7 @@ Kolejność (operator, po wydaniu z tym kodem):
 2. Parametry: `deploy/nexus-cli.sh lejek marza --ustaw kurs_usd_pln=… --ustaw prowizja_stripe_proc=… --ustaw
    prowizja_stripe_gr=… --ustaw koszt_kont_silnika_zl_miesiecznie=…` (wypisuje parametry w użyciu; `--usun NAZWA`
    wraca do stanu „bez ustawienia”). Kurs — z NBP (`/danaco-nexus/danaco-programs/bin/nbp-kursy`), przy zmianie ustawić ponownie.
-3. Pulpit: ponowne uruchomienie `tools/lejek/metabase_pulpit.py` dopisuje pytanie „Marża planów — 8 tygodni”.
+3. Pulpit: ponowne uruchomienie `narzedzia/lejek/metabase_pulpit.py` dopisuje pytanie „Marża planów — 8 tygodni”.
 4. Raport na ekranie: `deploy/nexus-cli.sh lejek marza [--tygodnie N]`.
 5. E-mail do właściciela w poniedziałek rano: `NEXUS_LEJEK_RAPORT_MARZY_DO=<adres>` w konfiguracji etapu
    (`produkcja/konfiguracja/produkcja.env`), poczta aplikacji skonfigurowana (`NEXUS_PORTAL_MAIL_NADAWCA=smtp`),

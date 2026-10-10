@@ -4,7 +4,7 @@
 // Nic nie trafia do pamięci przeglądarki (ciasteczka, localStorage): migawka żyje wyłącznie
 // w pamięci karty, więc przetrwa nawigację wewnątrz aplikacji, ale nie przeładowanie. Pełne
 // przejścia na zakładanie konta Nexus Home niosą parametry dalej w samym adresie — dopisuje je
-// `przenosParametryWejscia`, a serwer przekazuje je do Home; konwencja parametrów: docs/lejek/utm.md.
+// `przenosParametryWejscia`, a serwer przekazuje je do Home; konwencja parametrów: dokumentacja/lejek/utm.md.
 
 export const POLA_UTM = ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term"] as const;
 /** Parametry, które odsyłacze niosą dalej: kampania i znacznik wezwania. */

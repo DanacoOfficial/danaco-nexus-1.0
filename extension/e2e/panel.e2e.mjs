@@ -27,7 +27,7 @@ const ATRAPA = readFileSync(join(KATALOG, "atrapa-panelu.html"), "utf8");
 const ADRES_STRONY = "https://admin.booking.com/hotel/hoteladmin/opinie";
 // Wartość testowa (nie jest kluczem żadnego serwera).
 const KLUCZ_TESTOWY = `nxd_${"t".repeat(43)}`;
-// Nagłówek, który serwer powinien wysyłać dla /?widok=panel (docs/moduly/rozszerzenie.md).
+// Nagłówek, który serwer powinien wysyłać dla /?widok=panel (dokumentacja/moduly/rozszerzenie.md).
 const NAGLOWEK_ZALECANY =
   process.env.NAGLOWEK_RAMKI ?? "frame-ancestors 'self' https: chrome-extension: moz-extension:";
 

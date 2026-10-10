@@ -16,7 +16,7 @@ from nexus.config import Settings
 from nexus.kontrole import LEKKA, Check, kontrola
 
 #: Dane serwera poczty; bez tego katalogu serwera poczty na tym komputerze nie ma.
-KATALOG_POCZTY = Path("/danaco/poczta")
+KATALOG_POCZTY = Path("/danaco-nexus/danaco-mail/server")
 TIMER = "danaco-poczta-cert.timer"
 NAZWA = "certyfikat poczty"
 

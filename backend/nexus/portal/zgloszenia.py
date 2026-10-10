@@ -9,7 +9,7 @@ Potwierdzenie nie powtarza niczego, co wpisał nadawca (imienia, tematu, treści
 publiczny, więc takie pole byłoby drogą do wysyłania cudzych treści z adresu Nexusa pod
 dowolny adres. Treść zgłoszenia idzie wyłącznie do zespołu i nie trafia do dziennika.
 
-Treści obu wiadomości są szablonami korespondencji stałej (``tools/poczta``). Dopóki szablonu
+Treści obu wiadomości są szablonami korespondencji stałej (``narzedzia/poczta``). Dopóki szablonu
 nie ma w ``szablony_poczty``, wiadomość jest pomijana z ostrzeżeniem w dzienniku i w diagnostyce —
 brak szablonu nie może zatrzymać przyjęcia zgłoszenia ani zapchać kolejki błędami.
 """

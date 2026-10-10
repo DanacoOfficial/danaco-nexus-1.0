@@ -111,7 +111,7 @@ def test_utwardzenie_i_limity_aplikacji(tmp_path: Path) -> None:
         assert {"OOMPolicy=continue", "MemorySwapMax=0"} <= set(jednostki[nazwa]), nazwa
     for nazwa in ("postgres", "valkey", "qdrant"):
         assert "CPUWeight=200" in jednostki[f"danaco-nexus-{nazwa}.service"], nazwa
-    assert "RequiresMountsFor=/danaco" in jednostki["danaco-nexus-languagetool.service"]
+    assert "RequiresMountsFor=/danaco-nexus" in jednostki["danaco-nexus-languagetool.service"]
 
 
 def _wartosc_jednostki(wiersze: list[str], klucz: str) -> list[str]:
@@ -274,7 +274,7 @@ def test_wartosci_ns341156_daja_uklad_planu(tmp_path: Path) -> None:
         # Każda usługa Nexusa zgłasza upadek e-mailem (Z18) — także przy samoczynnym restarcie.
         assert "OnFailure=danaco-powiadom@%n.service" in wiersze, nazwa
         montowania = [w for w in wiersze if w.startswith("RequiresMountsFor=")]
-        assert montowania in ([], ["RequiresMountsFor=/danaco"]), nazwa
+        assert montowania in ([], ["RequiresMountsFor=/danaco-nexus"]), nazwa
 
     for nazwa in ("danaco-nexus-api.service", "danaco-nexus-worker.service"):
         wiersze = uslugi[nazwa].splitlines()

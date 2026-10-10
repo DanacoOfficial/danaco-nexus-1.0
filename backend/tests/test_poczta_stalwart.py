@@ -46,7 +46,7 @@ def test_plan_z_repozytorium_jest_poprawny_i_bez_jawnych_sekretow() -> None:
     tekst = PLAN.read_text(encoding="utf-8")
     assert "BEGIN" not in tekst and '"secret":"' not in tekst
     hasla = [p for rodzaj, p in plan_py.pliki(operacje) if rodzaj == "haslo"]
-    assert all(p.startswith("/danaco/poczta/konfiguracja/hasla/") for p in hasla)
+    assert all(p.startswith("/danaco-nexus/danaco-config/secrets/danaco-mail/hasla/") for p in hasla)
 
 
 def test_skrzynki_systemowe_w_obu_domenach_i_administrator() -> None:
@@ -60,7 +60,7 @@ def test_skrzynki_systemowe_w_obu_domenach_i_administrator() -> None:
     (support,) = [k for k in konta if k["name"] == "support"]
     assert support["domainId"] == "#dom-dnx" and support["roles"] == {"@type": "User"}
     assert support["credentials"]["0"]["secret"] == {
-        "@plik": "/danaco/poczta/konfiguracja/hasla/support@danaco-nexus.pl"
+        "@plik": "/danaco-nexus/danaco-config/secrets/danaco-mail/hasla/support@danaco-nexus.pl"
     }
     (admin,) = [k for k in konta if k["roles"]["@type"] == "Admin"]
     assert admin["credentials"]["0"]["allowedIps"] == {"127.0.0.1/32": True, "::1/128": True}
@@ -99,7 +99,7 @@ def test_limity_trasa_i_nazwa_hosta() -> None:
     (dziennik,) = _operacja("Tracer")["value"].values()
     assert _operacja("Tracer")["@type"] == "reconcile"
     # Domyślne /var/log/stalwart jest tylko do odczytu przy ProtectSystem=strict.
-    assert dziennik["path"] == "/danaco/poczta/logi"
+    assert dziennik["path"] == "/danaco-nexus/danaco-mail/server/logs"
     assert all(not t["enable"] for t in _operacja("MtaOutboundThrottle")["value"].values())
     assert _operacja("MtaStageRcpt")["value"] == {"maxRecipients": {"else": "100"}}
     assert _operacja("MtaStageData")["value"] == {"maxMessageSize": {"else": str(50 * 1024 * 1024)}}
@@ -116,7 +116,7 @@ def test_renderuj_wstawia_hasla_z_plikow(tmp_path: Path) -> None:
     plan = tmp_path / "plan.ndjson"
     plan.write_text(
         PLAN.read_text(encoding="utf-8").replace(
-            "/danaco/poczta/konfiguracja/hasla/noreply@danaco-nexus.pl", str(haslo)
+            "/danaco-nexus/danaco-config/secrets/danaco-mail/hasla/noreply@danaco-nexus.pl", str(haslo)
         ),
         encoding="utf-8",
     )
@@ -214,15 +214,15 @@ def test_jednostka_poczty_zgodna_z_instalacja() -> None:
         "KillMode=process",
         "KillSignal=SIGINT",
         "Restart=on-failure",
-        "EnvironmentFile=-/danaco/poczta/konfiguracja/stalwart.env",
-        f"ExecStart=/danaco-nexus/danaco-services/stalwart/{wersja[1]}/stalwart"
-        " --config=/danaco/poczta/konfiguracja/config.json",
-        "RequiresMountsFor=/danaco",
+        "EnvironmentFile=-/danaco-nexus/danaco-config/secrets/danaco-mail/stalwart.env",
+        f"ExecStart=/danaco-nexus/danaco-mail/server/app/{wersja[1]}/stalwart"
+        " --config=/danaco-nexus/danaco-mail/server/app/config.json",
+        "RequiresMountsFor=/danaco-nexus",
     ):
         assert wpis in jednostka.splitlines(), wpis
     assert json.loads((POCZTA / "config.json").read_text(encoding="utf-8")) == {
         "@type": "RocksDb",
-        "path": "/danaco/poczta/dane/",
+        "path": "/danaco-nexus/danaco-mail/server/data/",
     }
     sciezka = (POCZTA / "danaco-poczta-cert.path").read_text(encoding="utf-8")
     assert (
@@ -249,8 +249,8 @@ def test_sprzatanie_dziennikow_poczty_po_30_dniach() -> None:
     for wpis in (
         "Type=oneshot",
         "User=danaco-poczta",
-        "ReadWritePaths=/danaco/poczta/logi",
-        "ExecStart=/usr/bin/find /danaco/poczta/logi -mindepth 1 -maxdepth 1 -type f"
+        "ReadWritePaths=/danaco-nexus/danaco-mail/server/logs",
+        "ExecStart=/usr/bin/find /danaco-nexus/danaco-mail/server/logs -mindepth 1 -maxdepth 1 -type f"
         " -mtime +29 -print -delete",
     ):
         assert wpis in usluga, wpis
@@ -279,7 +279,7 @@ def test_stalwart_i_caddy_z_uslug_nexusa_a_nie_z_katalogu_programow() -> None:
     instalacja = (POCZTA / "instaluj.sh").read_text(encoding="utf-8")
     assert "/danaco-nexus/danaco-programs/stalwart" not in instalacja
     assert "/danaco-nexus/danaco-programs/caddy" not in instalacja
-    assert re.search(r"^STALWART=/danaco-nexus/danaco-services/stalwart$", instalacja, re.M)
+    assert re.search(r"^STALWART=/danaco-nexus/danaco-mail/server/app$", instalacja, re.M)
     assert re.search(r"^CADDY_BIN=/danaco-nexus/danaco-services/caddy/caddy$", instalacja, re.M)
     # Jedyny zapis w $PROGRAMY/bin to usunięcie dawnego dowiązania skryptu.
     zapisy = re.findall(r"^\s+(?:ln|install|rm)\b.*\$PROGRAMY/bin\S*", instalacja, re.M)

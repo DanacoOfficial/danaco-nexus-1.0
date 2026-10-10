@@ -97,7 +97,7 @@ zbuduj_aplikacji() {
   # W drzewie wspólnym bramka nie robi `npm ci` sama: usunęłoby node_modules pracującym obok
   # sesjom i kopiom /verify. Rozjazd przerywa budowę z poleceniem naprawy; kopia do budowy
   # (kopia-budowy.sh) ma własne node_modules z `npm ci`.
-  node "$KORZEN_KODU/tools/kontrola/dryf-node-modules.mjs" frontend 2>&1 | tee -a "$DZIENNIK" >&2
+  node "$KORZEN_KODU/narzedzia/kontrola/dryf-node-modules.mjs" frontend 2>&1 | tee -a "$DZIENNIK" >&2
 
   if [ "$BEZ_BRAMKI" != "--bez-bramki" ]; then
     powiedz "--- sekrety ---"
@@ -312,9 +312,9 @@ zbuduj_aplikacji() {
     rm -rf "$TMP_KLIENCI"
     powiedz "--- komentarze z historią ---"
     # Zapadka (Z87): komentarzy z datą albo narracją „wcześniej…” w kodzie klientów nie może
-    # przybywać — próg w tools/kontrola/komentarze-historia.prog, docelowo 0. Sam Python
+    # przybywać — próg w narzedzia/kontrola/komentarze-historia.prog, docelowo 0. Sam Python
     # z biblioteki standardowej, więc interpreter z PATH wystarcza.
-    python3 "$KORZEN_KODU/tools/kontrola/komentarze-historia.py" 2>&1 | tee -a "$DZIENNIK" | tail -n 3 >&2
+    python3 "$KORZEN_KODU/narzedzia/kontrola/komentarze-historia.py" 2>&1 | tee -a "$DZIENNIK" | tail -n 3 >&2
     powiedz "--- programy narzędzi ---"
     # Testy tego nie złapią: przy braku programu pomijają przypadek zamiast zgłosić błąd.
     # Tak zniknął cały skład dokumentów — `typst` leżał poza PATH usług, a `typeset_document`

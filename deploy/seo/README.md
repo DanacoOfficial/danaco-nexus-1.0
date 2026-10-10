@@ -20,7 +20,7 @@ wczytano do baz przedsionka i produkcji (`materialy-portalu … --opublikuj`).
 | Z5 „noindex” tylko po 404 | `frontend/src/portal/dane.ts`, `Wpis.tsx`, `Dokumentacja.tsx` | w kodzie |
 | Z6 liczby z jednego źródła | `Zastosowania.tsx`, wpis bloga, `narzedzia.ts`, ostrzeżenie w `zbuduj.sh`, łatka witryny | w kodzie |
 | Z7 FAQ o cenie z kwotami z cennika | `frontend/src/landing/ceny.ts` | w kodzie, testy |
-| Z9–Z10 metadane i odnośniki 24 pozycji | `docs/portal/tresci-*`, importer `materialy.py` | w plikach; do bazy: `materialy-portalu … --opublikuj` |
+| Z9–Z10 metadane i odnośniki 24 pozycji | `dokumentacja/portal/tresci-*`, importer `materialy.py` | w plikach; do bazy: `materialy-portalu … --opublikuj` |
 | Z11 agregaty dziennika | ten katalog | zainstalowane 28.09.2026: timer co godzinę, skrypt w `/usr/local/sbin/danaco-nexus-seo-agregaty` (kopia z repozytorium — po zmianie skryptu zainstalować ponownie), wyniki `/var/lib/danaco-nexus-seo/dziennik/` |
 | Z13 kanoniczny ze stałego adresu | `frontend/src/adresPubliczny.ts` | w kodzie; produkcja ma `NEXUS_PUBLIC_URL=https://danaco-nexus.pl`, przedsionek dostał `NEXUS_PORTAL_PUBLIC_URL=https://danaco-nexus.pl` (28.09.2026) |
 | Z14 `lastmod` tylko przy zmianie treści | `backend/nexus/portal/repozytorium.py` | w kodzie, testy |
@@ -28,10 +28,10 @@ wczytano do baz przedsionka i produkcji (`materialy-portalu … --opublikuj`).
 | Z21 host `app.` bez indeksu (część aplikacji) | `api/app.py`, `kanaly.py` | w kodzie, testy; DNS i blok Caddy — operator |
 | Z20–Z21 bloki `app.` i `test-app.` | `repozytorium/platforma/caddy/rozdzial-app.caddy.projekt` → `/etc/caddy/witryny/danaco-nexus.rozdzial-app.caddy` | działa od 28.09.2026: rekordy A w OVH (`repozytorium/platforma/domeny/ustaw-dns.py`), certyfikaty, `app.` z `noindex` i kanonicznym na domenę główną, `test-app.` za hasłem |
 | Z29–Z30 blok domeny po przełączeniu (etap 4) i cofnięcie | `repozytorium/platforma/caddy/przelaczenie-domeny.caddy.projekt` | dwie próby na przedsionku 28.09.2026 (raport: `/danaco-nexus/danaco-projects/danaco-nexus-1.0/skille-robocze/proba-domeny/RAPORT.md`). Próba 1 (import witryny na poziomie bloku): przełączenie i cofnięcie działają, ale nagłówki witryny nadpisywały nagłówki aplikacji (`microphone=()`, podwójne `Cache-Control`), pętla `/s/…`, `/404` → 200. Próba 2 (witryna w ostatnim `handle`, łatka witryny 0009, projekt poprawiony): nagłówki aplikacji bez zmian, bez pętli, `/404` → 404, 67 z 70 adresów `01-migracja-adresow.csv` → 200 albo 301→200 (3 wyjątki jak dziś w aplikacji), cofnięcie działa. Z31 wdrożone 28.09.2026 23:12 UTC i **cofnięte 29.09.2026 00:17 UTC na polecenie właściciela**: nowa witryna miała ok. 1/3 treści dawnej strony głównej aplikacji (pełny zrzut 5060 px wobec 15659 px). Domena główna znów podaje portal aplikacji; ponowne przełączenie dopiero po zgodności treści witryny z portalem i akceptacji właściciela |
-| Fala 4: artykuły informacyjne (strategia 5/10, 5/14, 5/17) | `docs/portal/tresci-wiedza/11–13` | w bazach przedsionka i produkcji jako szkice (niepublikowane, poza mapą); publikacja po przeglądzie właściciela (D6) |
+| Fala 4: artykuły informacyjne (strategia 5/10, 5/14, 5/17) | `dokumentacja/portal/tresci-wiedza/11–13` | w bazach przedsionka i produkcji jako szkice (niepublikowane, poza mapą); publikacja po przeglądzie właściciela (D6) |
 | Z12, Z18, Z19, Z22–Z28 | repozytorium witryny | łatki 0001–0007 nałożone na gałąź `seo/wdrozenie-planu` repozytorium witryny (lokalnie; wypchnięcie wymaga klucza `github-witryna`); Z26 bez `sameAs` — D5; Z27 listy robotów — D2 |
 | Z37 opisy do katalogów | ten plik | tekst gotowy; zgłoszenia — właściciel po Z31 i D8 |
-| Z32 „Jak działa Danaco Nexus” | `docs/portal/szkice-zaufania/` | szkic; przegląd prawny, D3, D4 |
+| Z32 „Jak działa Danaco Nexus” | `dokumentacja/portal/szkice-zaufania/` | szkic; przegląd prawny, D3, D4 |
 | D4 | wpis `tresci-blog/02-prywatnosc-i-dane.md` | nadal „serwer w Polsce” — zmiana po decyzji D4 |
 | Z1 Google Search Console | `deploy/seo/gsc_konto_uslugi.py`, rekord TXT w `repozytorium/platforma/domeny/danaco-nexus.pl.json` | 28.09.2026: domena `sc-domain:danaco-nexus.pl` zweryfikowana kontem usługi `danaco-nexus@danaco-nexus.iam.gserviceaccount.com`, właściciele: to konto i dnaharnowicz@danaco-group.pl, `sitemap.xml` zgłoszona; Bing bez konta: IndexNow (`deploy/seo/indexnow.py`, klucz pod `/36c2901183302bd2084a3bc50df7f324.txt`), 41 adresów zgłoszonych 28.09.2026; import do Bing Webmaster Tools wymaga logowania właściciela |
 | Z8 wynik z GitHuba | konta właściciela | 28.09.2026: adres profilu DanacoGroup na GitHubie = https://danaco-nexus.pl; Google „Refresh Outdated Content” dla github.com/DanacoGroup/danaco-nexus — oczekuje (29.09.2026); Bing Content Removal — do zrobienia; kontrola wyniku „danaco nexus” co tydzień |
@@ -81,7 +81,7 @@ Prerender powstaje w dwóch miejscach:
 
 1. budowa (`zbuduj.sh`: interfejs → prerender → język witryny),
 2. wypchnięcie (`wypchnij.sh przedsionek`, po oględzinach `produkcja`),
-3. wczytanie materiałów: `deploy/nexus-cli.sh materialy-portalu --katalog docs/portal/tresci-<rodzaj> --rodzaj <rodzaj> --opublikuj`
+3. wczytanie materiałów: `deploy/nexus-cli.sh materialy-portalu --katalog dokumentacja/portal/tresci-<rodzaj> --rodzaj <rodzaj> --opublikuj`
    (dla czterech rodzajów: `dokumentacja` z `tresci-startowe`, `blog`, `wiedza`, `strona` z `tresci-strony`);
    ostatnie wywołanie odświeża prerender całej mapy witryny, wcześniejsze można wykonać z `--bez-prerenderu`,
 4. kontrola na produkcji: `python3 deploy/seo/surowy.py https://danaco-nexus.pl` – oczekiwane N/N.

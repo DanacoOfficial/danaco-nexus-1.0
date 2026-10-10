@@ -78,6 +78,6 @@ markers = [
 # Stan przeglądu programów serwera (nexus/programy_serwera.py).
 "nexus" = ["programy_przejrzane.json"]
 "nexus.agent" = ["tryby/*.md"]
-# Szablony wiadomości e-mail — wynik generatora tools/poczta/build.py.
+# Szablony wiadomości e-mail — wynik generatora narzedzia/poczta/build.py.
 "nexus.portal" = ["szablony_poczty/*"]
 "nexus.demo" = ["przyklady/*", "przyklady/nagrania/*.json", "przyklady/nagrania/pliki/**/*"]

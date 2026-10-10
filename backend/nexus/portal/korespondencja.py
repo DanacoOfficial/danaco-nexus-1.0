@@ -1,6 +1,6 @@
 """Korespondencja stała: szablony wiadomości (Jinja2), stałe wspólne i złożenie wiadomości.
 
-Szablony leżą w ``szablony_poczty/`` i są wynikiem generatora ``tools/poczta/build.py`` —
+Szablony leżą w ``szablony_poczty/`` i są wynikiem generatora ``narzedzia/poczta/build.py`` —
 zmienia się je tam, nie w pakiecie. Każda wiadomość ma wersję HTML i tekstową, temat
 z ``wiadomosci.json`` i zamknięty zestaw zmiennych: brak zmiennej albo zmienna spoza zestawu
 to błąd, a nie pusty tekst w wysłanej wiadomości (``StrictUndefined``).

@@ -78,8 +78,9 @@ def przyklady(kod: str) -> dict[str, Any]:
 
 
 def test_szablony_w_pakiecie_zgodne_z_generatorem() -> None:
-    """Katalog ``szablony_poczty`` jest wynikiem ``tools/poczta/build.py`` — ręczna zmiana to rozjazd."""
-    spec = importlib.util.spec_from_file_location("budowa_poczty", KORZEN / "tools" / "poczta" / "build.py")
+    """Katalog ``szablony_poczty`` jest wynikiem ``narzedzia/poczta/build.py`` — ręczna zmiana to rozjazd."""
+    generator = KORZEN / "narzedzia" / "poczta" / "build.py"
+    spec = importlib.util.spec_from_file_location("budowa_poczty", generator)
     assert spec is not None and spec.loader is not None
     budowa = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(budowa)

@@ -65,7 +65,7 @@ CELOWO_NIEISTNIEJACE = {
 #: Opisy przeprowadzki katalogów (zakończonej 28.09.2026) — skill opisuje obecny serwer.
 PRZEPROWADZKA = re.compile(
     r"star(y|ym|ego) układ|mapa\.tsv|w mapie (przeprowadzki|migracji)|po przeprowadzce"
-    r"|po przeniesieniu na nowy|/danaco/projekty/",
+    r"|po przeniesieniu na nowy|/danaco-nexus/danaco-projects/",
     re.IGNORECASE,
 )
 
@@ -421,7 +421,7 @@ def test_wspolne_pamieci_podreczne_sa_zapisywalne() -> None:
     wspolne = [
         Path(os.environ[nazwa])
         for nazwa in ("NPM_CONFIG_CACHE", "PIP_CACHE_DIR", "UV_CACHE_DIR", "NLTK_DATA", "HF_HOME")
-        if os.environ.get(nazwa, "").startswith("/danaco/cache/")
+        if os.environ.get(nazwa, "").startswith("/danaco-nexus/danaco-cache/")
     ]
     if not wspolne:
         pytest.skip("środowisko bez zmiennych pamięci podręcznych serwera")

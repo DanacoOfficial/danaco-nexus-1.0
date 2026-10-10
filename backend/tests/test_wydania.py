@@ -150,10 +150,10 @@ def repo(tmp_path: Path) -> Path:
     for plik in [*SKRYPTY.glob("*.sh"), *SKRYPTY.glob("*.py")]:
         shutil.copy2(plik, repo / "deploy" / "wydania" / plik.name)
     # Kontrole wołane przez bramkę (dryf node_modules, komentarze z historią i ich próg).
-    (repo / "tools" / "kontrola").mkdir(parents=True)
+    (repo / "narzedzia" / "kontrola").mkdir(parents=True)
     for wzorzec in ("*.mjs", "*.py", "*.prog"):
-        for plik in (KORZEN / "tools" / "kontrola").glob(wzorzec):
-            shutil.copy2(plik, repo / "tools" / "kontrola" / plik.name)
+        for plik in (KORZEN / "narzedzia" / "kontrola").glob(wzorzec):
+            shutil.copy2(plik, repo / "narzedzia" / "kontrola" / plik.name)
     atrapy = tmp_path / "bin"
     atrapy.mkdir()
     _atrapa(atrapy, "systemctl", ATRAPA_SYSTEMCTL)
@@ -870,7 +870,7 @@ NODE = shutil.which("node") or "/danaco-nexus/danaco-programs/kod/node/bin/node"
 
 NPM = shutil.which("npm") or "/danaco-nexus/danaco-programs/kod/node/bin/npm"
 
-DRYF = KORZEN / "tools" / "kontrola" / "dryf-node-modules.mjs"
+DRYF = KORZEN / "narzedzia" / "kontrola" / "dryf-node-modules.mjs"
 
 
 @pytest.mark.skipif(not Path(NODE).exists(), reason="brak node")
@@ -1072,7 +1072,7 @@ def test_bramka_uruchamia_testy_klientow(repo: Path, tmp_path: Path) -> None:
         "\n Test Files  6 passed (6)\n      Tests  73 passed (73)\n", encoding="utf-8"
     )
     (rozszerzenie / ".atrapa-kod").write_text("0", encoding="utf-8")
-    (repo / "tools" / "kontrola" / "komentarze-historia.prog").write_text("0\n", encoding="utf-8")
+    (repo / "narzedzia" / "kontrola" / "komentarze-historia.prog").write_text("0\n", encoding="utf-8")
     (repo / "frontend" / "src" / "nowy.ts").write_text(
         "// Wcześniej stał tu przycisk (28.09.2026).\nexport const x = 1;\n", encoding="utf-8"
     )

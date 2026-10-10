@@ -119,12 +119,12 @@ def test_produkcja_bierze_kod_i_interpreter_z_wersji(repo: Path) -> None:
 
 
 def test_przedsionek_bierze_swoja_wersje_i_jej_interpreter(repo: Path) -> None:
-    pola = _pola(_uruchom(repo, "--przedsionek", "materialy-portalu", "--katalog", "docs/portal"))
+    pola = _pola(_uruchom(repo, "--przedsionek", "materialy-portalu", "--katalog", "dokumentacja/portal"))
 
     wersja = (repo.parent / "aplikacja" / "wersje" / PRZEDSIONEK).resolve()
     assert pola["kod"] == str(wersja / "backend")
     assert pola["python"] == str(wersja / ".venv" / "bin" / "python")
-    assert pola["argumenty"] == "-P -m nexus.cli materialy-portalu --katalog docs/portal"
+    assert pola["argumenty"] == "-P -m nexus.cli materialy-portalu --katalog dokumentacja/portal"
     assert pola["dom"] == str(repo.parent / "aplikacja" / "przedsionek" / "dane")
     # pam_env konta usług wskazuje <dom konta>/tmp, czyli dane produkcji — przedsionek ma własny.
     assert pola["tmp_claude"] == str(repo.parent / "aplikacja" / "przedsionek" / "dane" / "tmp")

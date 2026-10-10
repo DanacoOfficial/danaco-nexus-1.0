@@ -1,6 +1,6 @@
 """Pomiar koszyka zadań wzorcowych (S07): koszyk, pliki wejściowe, przebiegi przez API i zbiór z bazy.
 
-Skrypt `tools/pomiar/koszyk.py` uruchamia koordynator na przedsionku (zużywa limit silnika).
+Skrypt `narzedzia/pomiar/koszyk.py` uruchamia koordynator na przedsionku (zużywa limit silnika).
 Tu sprawdzamy go bez silnika: API zastępuje atrapa httpx, a bazę — SQLite z tabelami aplikacji.
 """
 
@@ -24,7 +24,7 @@ from nexus.db import Conversation, Database, Run, ToolCall, utcnow
 from nexus.models.konta_home import ObciazenieHome
 
 KORZEN = Path(__file__).resolve().parents[2]
-SKRYPT = KORZEN / "tools" / "pomiar" / "koszyk.py"
+SKRYPT = KORZEN / "narzedzia" / "pomiar" / "koszyk.py"
 
 
 @pytest.fixture(scope="module")

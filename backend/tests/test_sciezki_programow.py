@@ -152,6 +152,8 @@ POLECENIA_USLUG = {
     "caddy": re.compile(r"/danaco-nexus/danaco-programs/bin/caddy\b"),
     "stalwart": re.compile(r"/danaco-nexus/danaco-programs/bin/stalwart"),
 }
+#: Katalog usługi, gdy nie leży w /danaco-nexus/danaco-services/<usługa>: Stalwart należy do poczty.
+KATALOGI_USLUG = {"stalwart": "/danaco-nexus/danaco-mail/server/app"}
 
 
 def test_skrypty_biora_uslugi_nexusa_z_uslug() -> None:
@@ -159,13 +161,13 @@ def test_skrypty_biora_uslugi_nexusa_z_uslug() -> None:
     /danaco-nexus/danaco-services.
 
     Wyjątek to sprzątanie dawnego dowiązania (deploy/poczta/instaluj.sh usuwa
-    /danaco-nexus/danaco-programs/bin/stalwart-cli i instaluje /danaco-nexus/danaco-services/stalwart).
+    /danaco-nexus/danaco-programs/bin/stalwart-cli i instaluje /danaco-nexus/danaco-mail/server/app).
     """
     samotne = {
         str(skrypt.relative_to(REPO)): usluga
         for skrypt in _skrypty()
         for usluga, wzorzec in POLECENIA_USLUG.items()
         if wzorzec.search(tresc := skrypt.read_text(encoding="utf-8"))
-        and f"/danaco-nexus/danaco-services/{usluga}" not in tresc
+        and KATALOGI_USLUG.get(usluga, f"/danaco-nexus/danaco-services/{usluga}") not in tresc
     }
     assert samotne == {}

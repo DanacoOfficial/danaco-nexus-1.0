@@ -1,0 +1,66 @@
+# Pakiet nexus
+
+## Cel
+
+Kod usługi Nexusa: API, agent, moduły pracy, portal produktu, płatności i integracje.
+
+## Kto korzysta
+
+Usługi `danaco-nexus-api` i `danaco-nexus-worker`, zespół Nexusa.
+
+## Wykaz
+
+| Plik/katalog | Rola | Kto tworzy | Trwały |
+|---|---|---|---|
+| `README.md` | ten opis | zespół (git) | tak |
+| `agent/` | Agent: instrukcja systemowa i pętla rozmowy z Claude | zespół (git) | tak |
+| `api/` | API HTTP (FastAPI) | zespół (git) | tak |
+| `demo/` | Pliki przykładowe zadań (``przyklady``): skany, nagrania i notatki dla pomiaru koszyka zadań wzorcowych | zespół (git) | tak |
+| `home/` | Konta Nexus Home: logowanie OIDC, sesje Nexusa na tożsamości z Home, rozliczenie pracy przez API Home | zespół (git) | tak |
+| `kontrole/` | Kontrole diagnostyki (``nexus-cli doctor``) zapisane w osobnych modułach tego pakietu | zespół (git) | tak |
+| `lejek/` | Pomiar lejka sprzedażowego po stronie serwera (plan lejka S17, etap 1) | zespół (git) | tak |
+| `models/` | Tabele modułów (Cloud, Research, Poczta, Kod…) | zespół (git) | tak |
+| `nexus_one/` | Wsparcie aplikacji Nexus One po stronie Nexusa: hasła WebDAV urządzeń i zasady profilu przeglądarki | zespół (git) | tak |
+| `ocr/` | Moduł OCR: przygotowanie obrazu, rozpoznawanie Tesseract, warstwa tekstowa PDF | zespół (git) | tak |
+| `platnosci/` | Kredyty i limity planu w Nexusie: cennik pracy, pułapy zadań i limity, które Nexus egzekwuje | zespół (git) | tak |
+| `portal/` | Portal produktowy danaco-nexus.pl: treści (CMS na własnej bazie), konta klientów i kanały SEO | zespół (git) | tak |
+| `research/` | Research i Baza wiedzy: pobieranie stron, wyszukiwarki prac naukowych, zapis źródeł | zespół (git) | tak |
+| `skrzynki/` | Skrzynki pocztowe użytkowników w domenie Nexusa (``nexus.mail.pl``) na serwerze Stalwart | zespół (git) | tak |
+| `tools/` | Narzędzia agenta. Import modułów rejestruje narzędzia w rejestrze | zespół (git) | tak |
+| `tworczy/` | Logika modułów twórczych: strony WWW, obróbka obrazów, tłumaczenia, zadania w tle | zespół (git) | tak |
+| `__init__.py` | znacznik pakietu Pythona | zespół (git) | tak |
+| `biblioteki_serwera.py` | Biblioteki materiałów serwera w instrukcji agenta: szablony, bloki, ikony, kroje, style, 3D, ruch | zespół (git) | tak |
+| `calendar.py` | Kalendarz: CalDAV chmury osobistej (Nextcloud) – kalendarze, wydarzenia, zmiany | zespół (git) | tak |
+| `chmura_konta.py` | Własne konta Nextcloud dla kont klientów, których plan obejmuje synchronizację | zespół (git) | tak |
+| `cli.py` | Polecenia administracyjne: ``python -m nexus.cli doctor``, ``materialy-portalu``, | zespół (git) | tak |
+| `cloud_service.py` | Chmura osobista dla modułu Cloud: asynchroniczny klient Nextcloud (WebDAV i OCS) | zespół (git) | tak |
+| `config.py` | Konfiguracja aplikacji odczytywana ze zmiennych środowiskowych ``NEXUS_*`` | zespół (git) | tak |
+| `db.py` | Model danych i dostęp do bazy PostgreSQL (SQLAlchemy, asyncio) | zespół (git) | tak |
+| `doctor.py` | Diagnostyka środowiska: baza, usługi pomocnicze, programy narzędziowe, Claude Code CLI | zespół (git) | tak |
+| `dopiski.py` | Wiadomości dopisane w trakcie pracy agenta („dopiski”) | zespół (git) | tak |
+| `events.py` | Powiadomienia o nowych zdarzeniach zadań przez Redis (Valkey) | zespół (git) | tak |
+| `file_service.py` | Dostęp narzędzi do plików: odczyt po identyfikatorze i rejestracja wyników | zespół (git) | tak |
+| `incognito.py` | Rozmowy incognito: co je omija, kiedy znikają i jak są kasowane | zespół (git) | tak |
+| `indeksy.py` | Uzgadnianie indeksów schematu z bazą — poza startem API i procesu roboczego | zespół (git) | tak |
+| `knowledge.py` | Baza wiedzy: indeksowanie treści dokumentów w Qdrant i wyszukiwanie semantyczne | zespół (git) | tak |
+| `kolejka_zadan.py` | Kolejka zadań agenta widziana od strony klienta: pozycja zadania i czas oczekiwania na start | zespół (git) | tak |
+| `logging_setup.py` | Konfiguracja dziennika zdarzeń: konsola (journald) i plik z rotacją — bez pełnych adresów e-mail | zespół (git) | tak |
+| `mail.py` | Poczta e-mail: IMAP (odczyt, wyszukiwanie, szkice) i SMTP (wysyłanie) | zespół (git) | tak |
+| `mcp_server.py` | Serwer MCP (stdio) udostępniający narzędzia Nexusa sesji Claude Code CLI | zespół (git) | tak |
+| `model_krotki.py` | Jednorazowe pytanie do modelu, bez narzędzi i bez zapisu sesji (Claude Code CLI) | zespół (git) | tak |
+| `oczekujace.py` | Działania czekające na zatwierdzenie użytkownika (wysłanie e-maila, usunięcie wydarzenia) | zespół (git) | tak |
+| `pochodzenie.py` | Oznaczanie treści generowanych: znacznik IPTC ``DigitalSourceType`` w wynikach programów | zespół (git) | tak |
+| `programy_serwera.py` | Programy serwera a agent: katalog ``/danaco-nexus/danaco-programs`` i droga do każdego programu | zespół (git) | tak |
+| `pulpit.py` | Przekaźnik narzędzi ``pc_*`` między agentem a komputerem z Nexus Desktop | zespół (git) | tak |
+| `push_service.py` | Powiadomienia Web Push o zakończonych zadaniach | zespół (git) | tak |
+| `sciezki_programow.py` | Ścieżki programów serwera | zespół (git) | tak |
+| `storage.py` | Magazyn plików: zapis na dysku i metadane w bazie | zespół (git) | tak |
+| `usuwanie_konta.py` | Usunięcie danych konta w Nexusie: rozmowy, pliki, baza wiedzy, strony, projekty, chmura | zespół (git) | tak |
+| `voice.py` | Rozmowa głosowa: rozpoznawanie mowy (faster-whisper) i synteza mowy (Piper) | zespół (git) | tak |
+| `voice_google.py` | Mowa przez Google Cloud: synteza (Text-to-Speech, głosy Chirp 3 HD) i rozpoznawanie (Speech-to-Text) | zespół (git) | tak |
+| `worker.py` | Proces roboczy: pobiera zadania z kolejki PostgreSQL i wykonuje przebiegi agenta | zespół (git) | tak |
+| `zaznaczenia.py` | Zaznaczenie obiektu myszką przez człowieka: prośba agenta i odpowiedź z okna rozmowy | zespół (git) | tak |
+
+## Sprzątanie
+
+Zmiany wyłącznie commitem w tym repozytorium; zbędny plik usuwa się `git rm` i wpisem w tym wykazie. Plików roboczych, kopii i wyników uruchomień tu się nie zostawia.

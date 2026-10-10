@@ -1,4 +1,4 @@
-"""Treści portalu (docs/portal) bez konta próbnego, wejścia bez rejestracji i dawnych planów.
+"""Treści portalu (dokumentacja/portal) bez konta próbnego, wejścia bez rejestracji i dawnych planów.
 
 Bliźniak testu ``frontend/src/__tests__/bez-konta-probnego.test.ts``: te same wzorce, bo materiały
 portalu trafiają na stronę z bazy, a nie z kodu interfejsu.
@@ -9,7 +9,7 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
-KATALOG = Path(__file__).resolve().parents[2] / "docs" / "portal"
+KATALOG = Path(__file__).resolve().parents[2] / "dokumentacja" / "portal"
 ZAKAZANE = (
     re.compile(r"wej(ście|scie)\s+bez\s+rejestracji", re.IGNORECASE),
     re.compile(r"wypróbuj\s+(nexusa\s+)?bez\s+rejestracji", re.IGNORECASE),

@@ -954,8 +954,8 @@ def test_synchronizacja_nie_rusza_pozycji_innego_rodzaju(
 
 
 def test_szkice_z_repozytorium_wczytuja_sie_bez_poprawek() -> None:
-    """Materiały w `docs/portal/tresci-startowe` mają nadawać się do wczytania takie, jakie są."""
-    materialy = wczytaj_katalog(KORZEN / "docs" / "portal" / "tresci-startowe", "dokumentacja")
+    """Materiały w `dokumentacja/portal/tresci-startowe` mają nadawać się do wczytania takie, jakie są."""
+    materialy = wczytaj_katalog(KORZEN / "dokumentacja" / "portal" / "tresci-startowe", "dokumentacja")
 
     assert len(materialy) >= 5
     assert [pozycja.pozycja for pozycja in materialy] == sorted(
@@ -974,7 +974,7 @@ def test_szkice_nie_maja_zawinietych_akapitow() -> None:
     # i bloki kodu — tam złamanie wiersza jest częścią składni, nie przypadkiem.
     skladnia = ("#", "-", "|", ">", "`", "*", "1.", "2.", "3.")
     zawiniete: list[str] = []
-    katalog = KORZEN / "docs" / "portal" / "tresci-startowe"
+    katalog = KORZEN / "dokumentacja" / "portal" / "tresci-startowe"
     # README opisuje katalog człowiekowi i nie trafia do portalu, więc zawijanie mu wolno.
     for plik in sorted(p for p in katalog.glob("*.md") if p.name not in POMIJANE):
         poprzedni = ""
@@ -991,14 +991,14 @@ def test_szkice_nie_maja_zawinietych_akapitow() -> None:
 
 
 def test_katalog_materialow_dziala_takze_z_katalogu_uslugi(monkeypatch: pytest.MonkeyPatch) -> None:
-    """Usługa pracuje w `backend/`, a materiały leżą w `docs/` — ścieżka z dokumentacji ma trafiać.
+    """Usługa pracuje w `backend/`, a materiały leżą w `dokumentacja/` — ścieżka z dokumentacji ma trafiać.
 
-    Bez tego polecenie z README („--katalog docs/portal/tresci-startowe”) kończyło się
+    Bez tego polecenie z README („--katalog dokumentacja/portal/tresci-startowe”) kończyło się
     „nie ma takiego katalogu”, zależnie od tego, skąd je uruchomiono.
     """
     monkeypatch.chdir(KORZEN / "backend")
 
-    materialy = wczytaj_katalog(Path("docs/portal/tresci-startowe"), "dokumentacja")
+    materialy = wczytaj_katalog(Path("dokumentacja/portal/tresci-startowe"), "dokumentacja")
 
     assert len(materialy) >= 5
 
@@ -1023,7 +1023,7 @@ def test_mapa_modulow_wymienia_wszystkie_moduly_okna() -> None:
     w którym klient załatwia subskrypcję i faktury. Ten test pilnuje, żeby każdy moduł
     z rejestru interfejsu miał swój wiersz w artykule.
     """
-    artykul = (KORZEN / "docs" / "portal" / "tresci-startowe" / "05-mapa-modulow.md").read_text(
+    artykul = (KORZEN / "dokumentacja" / "portal" / "tresci-startowe" / "05-mapa-modulow.md").read_text(
         encoding="utf-8"
     )
     wymienione = set(re.findall(r"^- \*\*(.+?)\*\*", artykul, re.MULTILINE))

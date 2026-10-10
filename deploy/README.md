@@ -1,0 +1,38 @@
+# Wdrożenie Nexusa
+
+## Cel
+
+Wszystko, co instaluje i konfiguruje Nexusa na serwerze: instalacja, szablony usług, zapis kluczy, wydania, SEO, wzorzec strony.
+
+## Kto korzysta
+
+Administrator serwera i skrypty wydań.
+
+## Wykaz
+
+| Plik/katalog | Rola | Kto tworzy | Trwały |
+|---|---|---|---|
+| `README.md` | ten opis | zespół (git) | tak |
+| `android/` | budowa i kontrola podpisu APK | zespół (git) | tak |
+| `chmura/` | Chmura (Nextcloud na FrankenPHP) | zespół (git) | tak |
+| `claude/` | deploy/claude — konfiguracja Claude Code CLI agenta Nexusa | zespół (git) | tak |
+| `lejek/` | Pulpit lejka: widoki, rola tylko do odczytu i Metabase | zespół (git) | tak |
+| `poczta/` | Serwer poczty Stalwart (ns341156) | zespół (git) | tak |
+| `postgres/` | szablony konfiguracji i role bazy PostgreSQL | zespół (git) | tak |
+| `qdrant/` | szablon konfiguracji bazy wektorowej Qdrant | zespół (git) | tak |
+| `seo/` | SEO: pomiar i czynności poza kodem | zespół (git) | tak |
+| `strona-wzorzec/` | Wzorzec wyglądu strony produktu | zespół (git) | tak |
+| `valkey/` | szablon konfiguracji Valkey | zespół (git) | tak |
+| `wydania/` | Wydania: strefa robocza → przedsionek → produkcja | zespół (git) | tak |
+| `instalacja.sh` | Instalacja i aktualizacja Danaco Nexus na serwerze ns341156 (bez Dockera) | zespół (git) | tak |
+| `nexus-cli.sh` | Polecenia administracyjne Danaco Nexus z uprawnieniami usługi i konfiguracją etapu, np.: | zespół (git) | tak |
+| `zapisz-klucz-google.sh` | Zapisuje klucz API Google Cloud dla rozmowy głosowej (konfiguracja/google-api-key produkcji) | zespół (git) | tak |
+| `zapisz-klucz-qdrant.sh` | Zakłada klucz API Qdranta (Z05): losowy klucz w dwóch plikach konfiguracji produkcji — | zespół (git) | tak |
+| `zapisz-klucz-semantic-scholar.sh` | Zapisuje klucz API Semantic Scholar dla modułu Research (konfiguracja/semantic-scholar-key produkcji) | zespół (git) | tak |
+| `zapisz-poczte.sh` | Dodaje (albo zastępuje) konto pocztowe modułu Poczta w dane/poczta.json – pozostałe konta | zespół (git) | tak |
+| `zapisz-token-qdrant-przedsionka.sh` | Token Qdranta przedsionka ograniczony do jego kolekcji (Z30): JWT HS256 podpisany kluczem API | zespół (git) | tak |
+| `zapisz-token.sh` | Zapisuje token OAuth Claude Code CLI w profilu projektu | zespół (git) | tak |
+
+## Sprzątanie
+
+Zmiany wyłącznie commitem w tym repozytorium; zbędny plik usuwa się `git rm` i wpisem w tym wykazie. Plików roboczych, kopii i wyników uruchomień tu się nie zostawia.

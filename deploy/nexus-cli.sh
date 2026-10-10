@@ -2,7 +2,7 @@
 # Polecenia administracyjne Danaco Nexus z uprawnieniami usługi i konfiguracją etapu, np.:
 #   deploy/nexus-cli.sh doctor [--online]
 #   deploy/nexus-cli.sh home-klucz pokaz
-#   deploy/nexus-cli.sh --przedsionek materialy-portalu --katalog docs/portal/tresci-startowe
+#   deploy/nexus-cli.sh --przedsionek materialy-portalu --katalog dokumentacja/portal/tresci-startowe
 #
 # Kod i środowisko Pythona pochodzą z wersji, na której stoi etap (bez --przedsionek:
 # produkcja), a nie z drzewa roboczego: polecenia wołają create_schema, więc kod spoza bramki
@@ -61,7 +61,7 @@ else
     DOM="${NEXUS_PRODUKCJA_DOM:-$APLIKACJA/produkcja/dane}"
 fi
 
-# Ścieżki względne w argumentach (materialy-portalu --katalog docs/...) liczą się od korzenia
+# Ścieżki względne w argumentach (materialy-portalu --katalog dokumentacja/...) liczą się od korzenia
 # repozytorium, tak jak dotąd; kod stąd nie pochodzi (-P niżej).
 cd "$PROJEKT"
 # Dowiązanie rozwijamy raz, więc przestawienie wersji w trakcie polecenia nie zmiesza dwóch

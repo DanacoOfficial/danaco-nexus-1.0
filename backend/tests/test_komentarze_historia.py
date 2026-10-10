@@ -8,7 +8,7 @@ import sys
 from pathlib import Path
 
 KORZEN = Path(__file__).resolve().parents[2]
-SKRYPT = KORZEN / "tools" / "kontrola" / "komentarze-historia.py"
+SKRYPT = KORZEN / "narzedzia" / "kontrola" / "komentarze-historia.py"
 
 
 def _modul():
@@ -41,7 +41,7 @@ def test_wykrywa_narracje_i_daty_tylko_w_komentarzach(tmp_path: Path) -> None:
 
 def test_prog_zapadki_i_zapis(tmp_path: Path) -> None:
     """Więcej trafień niż próg → kod 1; mniej → kod 0 z prośbą o obniżenie; --zapisz-prog zapisuje."""
-    kontrola = tmp_path / "tools" / "kontrola"
+    kontrola = tmp_path / "narzedzia" / "kontrola"
     kontrola.mkdir(parents=True)
     kopia = kontrola / "komentarze-historia.py"
     kopia.write_text(SKRYPT.read_text(encoding="utf-8"), encoding="utf-8")

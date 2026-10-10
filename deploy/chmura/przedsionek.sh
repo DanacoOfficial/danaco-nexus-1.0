@@ -13,7 +13,7 @@
 #   kod i dane Nextcloud     <dane przedsionka>/nextcloud/{nextcloud,dane}
 #   konfiguracja usługi      <konfiguracja przedsionka>/chmura/{Caddyfile,php/,sso-sekret.caddy}
 #   sekrety                  <konfiguracja przedsionka>/chmura-token, chmura-sso-sekret (600);
-#                            /etc/danaco/caddy/chmura-sso-sekret-przedsionek (root:caddy 640) dla Caddy hosta
+#                            /danaco-nexus/danaco-config/secrets/danaco-nexus-1.0/caddy/chmura-sso-sekret-przedsionek (caddy:caddy 600) dla Caddy hosta
 #   baza                     rola i baza nextcloud_test (wpis w deploy/postgres/pg_hba.conf.szablon)
 #   Valkey                   brak (APCu, blokady w bazie) — baza 1 Valkey należy do chmury produkcji
 #   jednostki                danaco-nexus-chmura-przedsionek.service, -cron-przedsionek.{service,timer}
@@ -61,7 +61,7 @@ SCIEZKA="/${DOMENA#*/}"
 DOMENA="${DOMENA%%/*}"
 NEXTCLOUD_WERSJA="$(sed -n 's/^NEXTCLOUD_WERSJA=//p' "$PROJEKT/deploy/instalacja.sh")"
 NC_KATALOG="$DANE/nextcloud"
-SEKRET_HOSTA=/etc/danaco/caddy/chmura-sso-sekret-przedsionek
+SEKRET_HOSTA=/danaco-nexus/danaco-config/secrets/danaco-nexus-1.0/caddy/chmura-sso-sekret-przedsionek
 SEKRET_USLUGI="$KONFIGURACJA/chmura-sso-sekret"
 # Caddy hosta łączy się z chmurą przedsionka z tego adresu (local_address w platforma/caddy/danaco-nexus.caddy):
 # tylko ten ruch dostaje od Nextcloud adresy z prefiksem ścieżki.
@@ -133,7 +133,7 @@ fi
 echo "== Sekret logowania jednokrotnego (Caddy hosta ↔ chmura przedsionka)"
 if ! sudo test -s "$SEKRET_HOSTA"; then
     brak "$SEKRET_HOSTA"
-    [ "$SPRAWDZ" = 1 ] || openssl rand -hex 32 | tr -d '\n' | sudo install -o root -g caddy -m 0640 /dev/stdin "$SEKRET_HOSTA"
+    [ "$SPRAWDZ" = 1 ] || openssl rand -hex 32 | tr -d '\n' | sudo install -o caddy -g caddy -m 0600 /dev/stdin "$SEKRET_HOSTA"
 fi
 if ! jako test -s "$SEKRET_USLUGI" || ! sudo cmp -s "$SEKRET_HOSTA" "$SEKRET_USLUGI"; then
     brak "chmura-sso-sekret"

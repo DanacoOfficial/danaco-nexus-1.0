@@ -44,7 +44,7 @@ numeracja wersji zgodna z [SemVer](https://semver.org/lang/pl/).
   limit 6 GB, znika z kontem); Flutter dostaje zapisywalne kopie blokady i wtyczki Gradle
   (`flutter build appbundle`) w `run_program`, terminalu i CLI agenta; Chrome przez nakładkę z `--no-sandbox`
   (mmdc, marp, lighthouse), katalog gniazd `/run/user/<uid>` dla gpg-agent, `~/.bazelrc` z katalogiem
-  wyjściowym Bazela poza projektem; pamięci kont serwera (`/danaco/cache/konta`) w piaskownicy puste;
+  wyjściowym Bazela poza projektem; pamięci kont serwera (`/danaco-nexus/danaco-cache/konta`) w piaskownicy puste;
   Java dostaje przekaźnik sieci (Maven: `MAVEN_OPTS` z transportem `wagon`, Gradle: `gradle.properties`).
 - **ffmpeg 9** (`wideo/ffmpeg-9/program/bin`) zamiast usuniętego 7.0.2.
 - **Katalog programów**: bez klientów płatnych API obrazu, wideo i mowy, XTTS-v2 i ACE-Step w Pythonie;
@@ -63,7 +63,7 @@ numeracja wersji zgodna z [SemVer](https://semver.org/lang/pl/).
 - **Chmura testowa przedsionka**: osobny Nextcloud pod `https://test.danaco-nexus.pl/chmura`
   (`deploy/chmura/przedsionek.sh`); Caddy w repozytorium zgodny z bramą.
 - **Zaległości**: `nexus-cli konto-testowe --plan` zakłada aktywną subskrypcję planu; przycisk „Zobacz plany”
-  przy kroku `browser_*` odrzuconym dla konta próbnego; serwery agenta jako osobne kopie w `/danaco/programy`;
+  przy kroku `browser_*` odrzuconym dla konta próbnego; serwery agenta jako osobne kopie w `/danaco-nexus/danaco-programs`;
   `wgraj.sh` nie zostawia kopii zapasowych po udanym wgraniu.
 
 ### Nexus One E2: rozmowy incognito i link z edycją
@@ -144,7 +144,7 @@ Znacznik git wydań — po Z47. Wpisy torów innych niż R1 dopisują ich wykona
 
 - **Indeks programów zamiast pełnego wykazu, instrukcje programów na żądanie (28.09.2026).**
   Pełny wykaz programów z opisem i przykładem zajmował ok. 54 tys. z 76 tys. znaków instrukcji
-  agenta. Teraz instrukcja ma zwięzły indeks według dziedzin nowego układu `/danaco/programy`
+  agenta. Teraz instrukcja ma zwięzły indeks według dziedzin nowego układu `/danaco-nexus/danaco-programs`
   (obraz, grafika, wideo, dźwięk, 3D, dokumenty, web, kod, bezpieczeństwo, serwery, Danaco,
   system) — nazwa, kilka słów opisu i znacznik `[s]`, gdy program ma pełną instrukcję (skill);
   aliasy jednego skilla i programy o tym samym opisie stoją w jednym wierszu, a programy
@@ -154,13 +154,13 @@ Znacznik git wydań — po Z47. Wpisy torów innych niż R1 dopisują ich wykona
   dział rejestru. Nowa stała sekcja „Środowisko pracy” mówi, co widzi piaskownica
   `run_program`, jak działa sieć, liczba wątków procesora, limity, położenie modeli
   i materiałów, ekran dla programów z oknem i brak kosza. Pełną instrukcję programu agent
-  pobiera nowym narzędziem `program_instrukcja` (skille z `/danaco/programy/katalog/skille`,
+  pobiera nowym narzędziem `program_instrukcja` (skille z `/danaco-nexus/danaco-programs/katalog/skille`,
   mapa polecenie → skill w `indeks.json` z generatora `deploy/serwer/indeks-skilli.py`);
   bez katalogu skilli indeks nie ma znaczników, a narzędzie mówi to wprost.
 - **Agent bez gotowców — pracuje programami serwera (28.09.2026).** Decyzja właściciela: agent
   nie dostaje narzędzi, które robią pracę za model. Ma w instrukcji pełny wykaz programów
   serwera (ok. 540 pozycji z opisem i przykładem wywołania, budowany z katalogu
-  `/danaco/programy/katalog/rejestr` przy każdym zadaniu) i sam z nich korzysta przez
+  `/danaco-nexus/danaco-programs/katalog/rejestr` przy każdym zadaniu) i sam z nich korzysta przez
   `run_program`. Z rejestru zniknęło 40 nakładek (m.in. `generate_image`, `generate_music`,
   `voice_over`, `master_audio`, `print_ready_pdf`, `render_diagram`, `design_vector`,
   `design_compose`, `video_compose`, `colorize_photo`, `restore_faces`, `transcribe_speakers`,
@@ -219,7 +219,7 @@ Znacznik git wydań — po Z47. Wpisy torów innych niż R1 dopisują ich wykona
   zaznaczeniu obiektu agent pokazuje maskę i czeka na potwierdzenie, zanim zmieni obraz.
 - **Programy bez uruchamiaczy `python-*` (28.09.2026).** Serwer zdejmuje uruchamiacze
   `python-*`, `moss-tts`, `comfyui`, `rife`, `rvm` i `wav2lip`. `run_program` przyjmuje teraz
-  program podany pełną ścieżką z /danaco/programy (np. `srodowiska/dzwiek/bin/python`), kolejka
+  program podany pełną ścieżką z /danaco-nexus/danaco-programs (np. `srodowiska/dzwiek/bin/python`), kolejka
   ciężkich modeli rozpoznaje je po ścieżce, także w skryptach bash, a piaskownica nie dostaje
   wspólnego ekranu serwera (`DISPLAY`) i ma własne katalogi numba i matplotlib.
 
@@ -242,7 +242,7 @@ Znacznik git wydań — po Z47. Wpisy torów innych niż R1 dopisują ich wykona
   `render_diagram` (D2, Mermaid i PlantUML) i `cut_silence` — z ustawieniami zawodowymi,
   kontrolą licencji wag na każdym wyniku i oznaczeniem treści AI. Ciężkie modele liczą po jednym
   naraz na całym serwerze, a przerwanie zabija też proces potomny nakładki, który liczy model.
-  Tryb Kod dostał wskazanie spisu `/danaco/programy/INDEKS.md`, a diagnostyka i bramka budowy —
+  Tryb Kod dostał wskazanie spisu `/danaco-nexus/danaco-programs/INDEKS.md`, a diagnostyka i bramka budowy —
   kontrolę „programy serwera”, która wypisuje programy dołożone na serwer, a jeszcze
   nierozpatrzone (`docs/LUKA-NARZEDZI.md`). Programy dostają środowisko systemu
   (`/etc/environment`: pełny `PATH`, położenia Rusta, Javy, Go, przeglądarek i modeli), więc
@@ -646,7 +646,7 @@ Znacznik git wydań — po Z47. Wpisy torów innych niż R1 dopisują ich wykona
   promocyjny z tych zdjęć” nie miał czym odpowiedzieć. Narzędzie bierze listę ujęć,
   każde zdjęcie ożywia ruchem kamery (najazd, odjazd, panorama), nakłada napis
   z przyciemnieniem pod spodem, spina ujęcia przenikaniem i podkłada muzykę z biblioteki
-  serwera (`/danaco/programy/media-zasoby/muzyka`, 148 nagrań w odmianach: firmowy,
+  serwera (`/danaco-nexus/danaco-programs/media-zasoby/muzyka`, 148 nagrań w odmianach: firmowy,
   spokojny, energetyczny, kinowy, sygnały). Kadr do wyboru: 16:9, 9:16, 1:1, 4:5.
   Napisy rysuje Pillow do przezroczystej nakładki, nie `drawtext` FFmpeg — polskie znaki
   i cudzysłowy w tekście użytkownika łamały cytowanie filtru. W Studiu doszła zakładka
@@ -704,7 +704,7 @@ Znacznik git wydań — po Z47. Wpisy torów innych niż R1 dopisują ich wykona
   odwiedzających, jakie dane wychodzą przy odwołaniach do cudzych serwerów i czym to
   ograniczamy.
 - **Szablony aplikacji przestały być niewidoczne (`app_templates`, `app_from_template`).**
-  W `/danaco/programy/web/kit/apps` leżą kompletne aplikacje webowe z opisem
+  W `/danaco-nexus/danaco-programs/web/kit/apps` leżą kompletne aplikacje webowe z opisem
   `danaco-szablon.json` (marka, tokeny, kroje, polecenia dev/build), ale **żadne narzędzie
   ich nie czytało** — na „zrób mi panel” agent pisał aplikację od zera zamiast wziąć gotową.
   Teraz jeden spis pokazuje, co jest, a drugie narzędzie zakłada z wybranej pozycji projekt
@@ -750,7 +750,7 @@ Znacznik git wydań — po Z47. Wpisy torów innych niż R1 dopisują ich wykona
   Ścieżka materiału jest rozwiązywana wyłącznie wewnątrz katalogu działu — „..” odpada.
   Same biblioteki (ilustracje unDraw, Carbon, Twemoji, Open Peeps, Humaaans, wzory, tekstury,
   gradienty, makiety, tła WebGL, shadery, dźwięki, podkłady, LUT-y, przejścia) leżą
-  w `/danaco/programy`, nie w repozytorium — korzysta z nich każdy projekt na serwerze,
+  w `/danaco-nexus/danaco-programs`, nie w repozytorium — korzysta z nich każdy projekt na serwerze,
   a repozytorium nie puchnie. Materiał, którego tutejsze programy nie otworzą (dziewięć LUT-ów
   ACES z niestandardowym zakresem wejścia), leży osobno w `nieobslugiwane-ffmpeg` i nie trafia
   do spisu — dla programów do montażu jest poprawny, więc go nie kasujemy. Stan po instalacji: grafika 27 zestawów (m.in. unDraw 1415
@@ -929,7 +929,7 @@ Znacznik git wydań — po Z47. Wpisy torów innych niż R1 dopisują ich wykona
   bezwzględne, więc sesja programistyczna mogła przeczytać kod samego Nexusa, cudze projekty
   na dysku i katalog producenta. Teraz proces CLI startuje w osobnej przestrzeni montowań
   (`bwrap`): widzi katalog projektu użytkownika, profil sesji, katalog roboczy zadania oraz
-  łańcuch narzędzi `/danaco/programy` do odczytu — i nic poza tym. Reszty dysku w tej
+  łańcuch narzędzi `/danaco-nexus/danaco-programs` do odczytu — i nic poza tym. Reszty dysku w tej
   przestrzeni po prostu nie ma, więc nie da się jej ani odczytać, ani wymienić.
   Serwer narzędzi MCP potrzebuje kodu Nexusa i bazy, więc został **poza** piaskownicą:
   CLI rozmawia z nim przez gniazdo w katalogu zadania (`nexus/agent/most_mcp.py`).
@@ -1648,7 +1648,7 @@ Znacznik git wydań — po Z47. Wpisy torów innych niż R1 dopisują ich wykona
   wszystkich i podpowiedzią, czym zawęzić. Zawężanie działa też po stosie — „react”, „vue”,
   „next” dają odpowiednio po sześć pozycji.
 - **Wykaz szablonów przestał kłamać o stanie zbudowania.** 21 pozycji w
-  `/danaco/programy/web/kolekcja` miało w `meta.json` `zbudowany: true` bez katalogu
+  `/danaco-nexus/danaco-programs/web/kolekcja` miało w `meta.json` `zbudowany: true` bez katalogu
   `witryna/` na dysku. Sam katalog narzędzia czytał ze stanu plików, więc agent nie był
   wprowadzany w błąd, ale wpisy czytają też inne projekty serwera — zostały poprawione.
 
@@ -2026,7 +2026,7 @@ Znacznik git wydań — po Z47. Wpisy torów innych niż R1 dopisują ich wykona
   Po poprawce `deploy/nexus-cli.sh doctor` przechodzi 23 kontrole bez błędu.
 
 - **Osiem programów leżało poza ścieżką usług, więc całe funkcje odmawiały pracy.**
-  `PATH` w `.env` wymieniał trzy katalogi `/danaco/programy`, a narzędzia agenta wywołują
+  `PATH` w `.env` wymieniał trzy katalogi `/danaco-nexus/danaco-programs`, a narzędzia agenta wywołują
   programy z sześciu. Skutek widać było dopiero przy użyciu: `typeset_document` odpowiadał
   „Skład dokumentów (Typst) jest niedostępne na tym serwerze” — czyli cały skład do druku
   nie działał; `video_to_gif` tak samo; `code_check` tracił pięć kontroli z siedmiu

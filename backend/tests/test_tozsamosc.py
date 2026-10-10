@@ -166,9 +166,7 @@ def test_tlumacz_nie_przekazuje_stderr_ani_wyjatku_systemowego(
 
     def zly_kod(*_a: object, **_k: object) -> SimpleNamespace:
         return SimpleNamespace(
-            returncode=1,
-            stdout="",
-            stderr="Claude Code CLI: Traceback ... /danaco-nexus/danaco-services/claude",
+            returncode=1, stdout="", stderr="Claude Code CLI: Traceback ... /danaco-nexus/danaco-services/claude-code"
         )
 
     monkeypatch.setattr(subprocess, "run", zly_kod)
@@ -179,7 +177,7 @@ def test_tlumacz_nie_przekazuje_stderr_ani_wyjatku_systemowego(
     assert "/danaco" not in str(blad.value)
 
     def brak_programu(*_a: object, **_k: object) -> None:
-        raise FileNotFoundError(2, "No such file", "/danaco-nexus/danaco-services/claude")
+        raise FileNotFoundError(2, "No such file", "/danaco-nexus/danaco-services/claude-code")
 
     monkeypatch.setattr(subprocess, "run", brak_programu)
     with pytest.raises(tlumaczenie.TranslationError) as blad:
