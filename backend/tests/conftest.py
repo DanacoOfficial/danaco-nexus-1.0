@@ -298,6 +298,14 @@ def _isolated_settings(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 @pytest.fixture(autouse=True)
+def _atrapa_code_cli(monkeypatch: pytest.MonkeyPatch, tmp_path_factory: pytest.TempPathFactory) -> None:
+    """Miejsca Code CLI funkcji pomocniczych z atrapy: testy nie zależą od konfiguracji złożonej serwera."""
+    from code_cli_atrapa import zapisz_atrape
+
+    monkeypatch.setenv("NEXUS_CODE_CLI", str(zapisz_atrape(tmp_path_factory.mktemp("code-cli"))))
+
+
+@pytest.fixture(autouse=True)
 def home(monkeypatch: pytest.MonkeyPatch, tmp_path_factory: pytest.TempPathFactory):  # type: ignore[no-untyped-def]
     """Atrapa Nexus Home (konta, rozliczenie, tokeny) dla każdego testu; prawdziwy Home: test integracyjny."""
     import home_atrapa

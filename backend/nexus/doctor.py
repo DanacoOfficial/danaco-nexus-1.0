@@ -37,11 +37,14 @@ from nexus.kontrole.kopia import (  # noqa: F401 - dotychczasowe nazwy modułu d
     SKLADNIKI_KOPII,
     check_kopia_zapasowa,
 )
+from nexus.miejsce_code_cli import BladMiejsca, polecenie_funkcji, srodowisko
 from nexus.ocr.pdf_processor import PdfProcessingError, find_text_layer_font
 from nexus.uklad import uklad_etapu
 
 REQUIRED_TESSERACT_LANGUAGES = ("pol", "eng", "osd")
 TOKEN_PATTERN = konta.WZOR_TOKENU
+#: Limit jednego sprawdzenia konta, gdy miejsce kontroli nie ustawia własnego.
+LIMIT_KONTROLI_KONTA_S = 180
 PROGRAMS = ("soffice", "ffmpeg", "ffprobe", "magick", "unpaper", "inkscape")
 #: Programy wywoływane przez narzędzia agenta przez ``_program()``. Lista jest pusta: nakładek na
 #: programy nie ma, agent uruchamia programy sam przez ``run_program``. Narzędzie widnieje
@@ -592,34 +595,26 @@ def check_claude_online(settings: Settings) -> list[Check]:
 
 
 def _claude_online_konto(settings: Settings, konto: konta.Konto) -> Check:
-    from nexus.agent.runner import BEZ_USTAWIEN_Z_PLIKOW, cli_environment, friendly_error
+    from nexus.agent.runner import friendly_error
 
     nazwa = f"claude online {konto.nazwa}"
+    miejsce = settings.code_cli_miejsce_kontrola_kont
+    try:
+        polecenie = polecenie_funkcji(settings, miejsce)
+    except BladMiejsca as blad:
+        return Check(nazwa, False, f"konfiguracja Code CLI miejsca {miejsce} niedostępna: {blad}"[:300])
     with tempfile.TemporaryDirectory() as directory:
         completed = _run(
-            [
-                settings.claude_bin,
-                "-p",
-                "Odpowiedz jednym słowem: OK",
-                "--model",
-                settings.claude_model,
-                "--output-format",
-                "json",
-                "--no-session-persistence",
-                "--strict-mcp-config",
-                *BEZ_USTAWIEN_Z_PLIKOW,
-                "--allowed-tools",
-                "ToolSearch",
-            ],
-            timeout=180,
-            env=cli_environment(settings, Path(directory), konto=konto),
+            polecenie.wiersz("--", "Odpowiedz jednym słowem: OK"),
+            timeout=polecenie.limit_czasu_s or LIMIT_KONTROLI_KONTA_S,
+            env=srodowisko(settings, polecenie, Path(directory), konto=konto),
         )
     try:
         payload = json.loads(completed.stdout)
     except json.JSONDecodeError:
         payload = {}
     if completed.returncode == 0 and not payload.get("is_error"):
-        return Check(nazwa, True, f"model {settings.claude_model} odpowiada")
+        return Check(nazwa, True, f"model {polecenie.model} odpowiada")
     tekst = completed.stdout + completed.stderr
     # Diagnostyka jest dla operatora: rodzaj błędu konta mówi, co zrobić (czekać albo nowy token).
     rodzaj = konta.rodzaj_bledu(tekst)

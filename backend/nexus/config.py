@@ -54,6 +54,12 @@ class Settings(BaseSettings):
     logi_dir: Path = Field(default_factory=lambda pola: pola["data_dir"] / "logs")
 
     claude_bin: str = "claude"
+    # Polecenie Code CLI serwera, z którego pomocnicze funkcje modelu (szybkie pytanie, tłumacz, kontrola
+    # kont) biorą program, argumenty i zmienne silnika: ``danaco-code-cli polecenie <miejsce>``.
+    code_cli: str = "/usr/local/sbin/danaco-code-cli"
+    code_cli_miejsce_szybkie_pytanie: str = "nexus/szybkie-pytanie"
+    code_cli_miejsce_tlumacz: str = "nexus/tlumacz"
+    code_cli_miejsce_kontrola_kont: str = "nexus/kontrola-kont"
     claude_profile_dir: Path = Path("dane/claude-profil")
     # Model główny; musi być na liście availableModels w deploy/claude (inaczej CLI po cichu bierze domyślny).
     claude_model: str = "claude-opus-5-5"
@@ -382,8 +388,7 @@ class Settings(BaseSettings):
     tworczy_rembg_bin: str = "/danaco-nexus/danaco-programs/bin/rembg"
     tworczy_rembg_model: str = ""
     tworczy_rembg_fast_model: str = "isnet-general-use"
-    # Tłumacz: model Claude (przez Claude Code CLI), limit czasu partii, rozmiar partii w znakach.
-    tworczy_translate_model: str = "claude-sonnet-5"
+    # Tłumacz (Claude Code CLI): limit czasu partii, gdy miejsce go nie ustawia, i rozmiar partii w znakach.
     tworczy_translate_timeout_s: int = 300
     tworczy_translate_batch_chars: int = 6000
     # --- moduł rozszerzenie ---

@@ -132,10 +132,10 @@ Interfejs: podgląd przed/po z suwakiem (mysz, dotyk, strzałki), historia wynik
     tłumaczenie w tym samym miejscu (`insert_htmlbox`: wielkość, kolor, pogrubienie bloku;
     ramka poszerzana do wolnego miejsca, a zbyt długi tekst zmniejszany),
   - TXT/MD – akapity.
-- Tłumaczy Claude przez Claude Code CLI (`claude -p --output-format json --json-schema …
-  --tools "" --no-session-persistence`, model `NEXUS_TWORCZY_TRANSLATE_MODEL`), partiami do
-  6000 znaków, bez duplikatów; przy niezgodnej liczbie segmentów partia jest powtarzana
-  pojedynczo. Treść dokumentu to dane – instrukcja systemowa zabrania wykonywania poleceń z niej.
+- Tłumaczy Claude przez Claude Code CLI z miejsca `nexus/tlumacz` (program, model, instrukcja
+  i argumenty z `danaco-code-cli polecenie nexus/tlumacz`; tłumacz dopisuje tylko `--json-schema`),
+  partiami do 6000 znaków, bez duplikatów; przy niezgodnej liczbie segmentów partia jest powtarzana
+  pojedynczo. Treść dokumentu to dane – instrukcja miejsca zabrania wykonywania poleceń z niej.
 
 ## Studio audio/wideo
 
@@ -201,8 +201,7 @@ Blok `# --- moduł tworczy ---` w `Settings` i `.env.example`:
 | `NEXUS_TWORCZY_REMBG_BIN` | `/danaco-nexus/danaco-programs/bin/rembg` |
 | `NEXUS_TWORCZY_REMBG_MODEL` | puste (model domyślny rembg: bria-rmbg) |
 | `NEXUS_TWORCZY_REMBG_FAST_MODEL` | `isnet-general-use` |
-| `NEXUS_TWORCZY_TRANSLATE_MODEL` | `claude-sonnet-5` |
-| `NEXUS_TWORCZY_TRANSLATE_TIMEOUT_S` | `300` |
+| `NEXUS_TWORCZY_TRANSLATE_TIMEOUT_S` | `300` (gdy miejsce `nexus/tlumacz` nie ustawia limitu czasu) |
 | `NEXUS_TWORCZY_TRANSLATE_BATCH_CHARS` | `6000` |
 
 Nowa zależność: `python-pptx`. Moduł nie wymaga żadnych poświadczeń poza tokenem Claude,

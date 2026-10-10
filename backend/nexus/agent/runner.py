@@ -60,6 +60,7 @@ from nexus.db import (
 )
 from nexus.events import EventBus
 from nexus.home.rozliczenie import konto_rozliczeniowe
+from nexus.miejsce_code_cli import ZMIENNE_BEZ_KLUCZA_API
 from nexus.platnosci import kredyty, pulapy
 
 logger = logging.getLogger(__name__)
@@ -416,12 +417,7 @@ def cli_environment(
     profile = settings.claude_profile_dir
     env = dict(os.environ)
     # Agent korzysta z subskrypcji Claude (token OAuth), nigdy z klucza API.
-    for name in (
-        "ANTHROPIC_API_KEY",
-        "ANTHROPIC_AUTH_TOKEN",
-        "CLAUDE_CODE_USE_BEDROCK",
-        "CLAUDE_CODE_USE_VERTEX",
-    ):
+    for name in ZMIENNE_BEZ_KLUCZA_API:
         env.pop(name, None)
     env.update(zmienne_cli(settings, "kod" if code else "czat"))
     env["CLAUDE_CONFIG_DIR"] = str(katalog_konfiguracji_konta(profile, wlasciciel))
