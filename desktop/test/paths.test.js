@@ -1,7 +1,14 @@
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { isSensitivePath, nameMatcher, normalizeExtensions, resolveFolders, shouldSkipDir } = require('../src/agent/paths');
+const {
+  isNetworkPath,
+  isSensitivePath,
+  nameMatcher,
+  normalizeExtensions,
+  resolveFolders,
+  shouldSkipDir,
+} = require('../src/agent/paths');
 
 const KNOWN = {
   home: 'C:\\Users\\Jan',
@@ -41,6 +48,16 @@ test('katalogi po nazwie i ścieżce', () => {
   const picked = resolveFolders(['Dokumenty', 'D:\\Faktury', 'względna', 'C:\\Users\\Jan\\.ssh', 'Nieznany'], KNOWN);
   assert.deepEqual(picked.roots, ['C:\\Users\\Jan\\Documents', 'D:\\Faktury']);
   assert.equal(picked.errors.length, 3);
+});
+
+test('ścieżki sieciowe i urządzeń są odrzucane (wyciek skrótu NTLM)', () => {
+  for (const network of ['\\\\198.51.100.7\\udzial', '//serwer/udzial', '\\\\?\\UNC\\serwer\\x', '\\\\.\\pipe\\x']) {
+    assert.equal(isNetworkPath(network), true, network);
+  }
+  assert.equal(isNetworkPath('C:\\Users\\Jan\\Documents'), false);
+  const picked = resolveFolders(['\\\\198.51.100.7\\udzial', 'Dokumenty'], KNOWN);
+  assert.deepEqual(picked.roots, ['C:\\Users\\Jan\\Documents']);
+  assert.match(picked.errors[0], /inny komputer/);
 });
 
 test('dopasowanie nazw i rozszerzeń', () => {

@@ -25,7 +25,7 @@ const READ_ONLY_CMDLETS = new Set(
     'Get-NetTCPConnection', 'Get-NetUDPEndpoint', 'Get-Package', 'Get-Partition', 'Get-PhysicalDisk',
     'Get-PnpDevice', 'Get-Printer', 'Get-PSDrive', 'Get-PSProvider', 'Get-Process', 'Get-ScheduledTask',
     'Get-ScheduledTaskInfo', 'Get-Service', 'Get-SmbShare', 'Get-StartApps', 'Get-StorageReliabilityCounter',
-    'Get-TimeZone', 'Get-Uptime', 'Get-Variable', 'Get-Volume', 'Get-WindowsUpdateLog', 'Get-WinEvent',
+    'Get-TimeZone', 'Get-Uptime', 'Get-Variable', 'Get-Volume', 'Get-WinEvent',
     'Get-WmiObject', 'Get-WULastInstallationDate', 'ConvertFrom-Json', 'ConvertTo-Csv', 'ConvertTo-Html',
     'ConvertTo-Json', 'Format-List', 'Format-Table', 'Format-Wide', 'ForEach-Object', 'Group-Object',
     'Join-Path', 'Measure-Object', 'Out-Null', 'Out-String', 'Resolve-DnsName', 'Resolve-Path', 'Select-Object',
@@ -548,6 +548,7 @@ const READER_REASONS = {
   unc: 'Ścieżka sieciowa (UNC) — dostęp do innego komputera.',
 };
 const SENSITIVE_REASON = 'Ścieżka wskazuje dane poufne (klucze, hasła, profile przeglądarek).';
+const REMOTE_REASON = 'Polecenie działa na innym komputerze (-ComputerName, -CimSession, /s).';
 
 // Czytnik: każda ścieżka dosłowna i niepoufna; bez ścieżek z potoku i bez wyliczania w potoku.
 function checkReader(name, spec, tokens, index, pipeline, reasons) {
@@ -608,8 +609,15 @@ function classifyPowerShell(command) {
   if (flags.has('backtick')) reasons.push('Znak ` (możliwe zaciemnienie polecenia).');
   if (flags.has('redirect')) reasons.push('Przekierowanie wyjścia do pliku (> lub <).');
   // Samo sięgnięcie do \\komputer\udział wysyła temu komputerowi dane logowania Windows (NTLM).
-  if (tokens.some((token) => (token.t === 'word' || token.t === 'str') && /^(\\\\|\/\/)[\w.-]+([\\/]|$)/.test(token.v))) {
+  // Także za prefiksem dostawcy (FileSystem::\\komputer\udział).
+  if (tokens.some((token) => (token.t === 'word' || token.t === 'str') && /(^|::)(\\\\|\/\/)[\w.-]+([\\/]|$)/.test(token.v))) {
     reasons.push(READER_REASONS.unc);
+  }
+  if (tokens.some((token) => token.t === 'word' && /^-(computername|cn|cimsession|session)(:|$)/i.test(token.v))) {
+    reasons.push(REMOTE_REASON);
+  }
+  if (/\b(systeminfo|tasklist|driverquery|getmac)(\.exe)?\b[^|;\n]*\s\/s(\s|$)/i.test(text)) {
+    reasons.push(REMOTE_REASON);
   }
 
   // Stan potoku na każdym poziomie zagnieżdżenia: czym się zaczął (polecenie albo wartość)

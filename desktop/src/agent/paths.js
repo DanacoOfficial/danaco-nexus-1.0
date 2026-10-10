@@ -70,6 +70,15 @@ function isSensitivePath(target) {
 }
 
 /**
+ * Ścieżka sieciowa albo urządzenia (\\komputer\udział, \\?\UNC\…, \\.\…): samo otwarcie wysyła
+ * obcemu komputerowi skrót hasła Windows (NTLM).
+ * @param {string} target
+ */
+function isNetworkPath(target) {
+  return /^(\\\\|\/\/)/.test(String(target).trim());
+}
+
+/**
  * Katalogi do przeszukania: nazwy („Dokumenty”) albo ścieżki bezwzględne.
  * @param {string[]} folders
  * @param {Record<string, string>} known ścieżki systemowe (desktop, documents…, home, onedrive)
@@ -87,6 +96,10 @@ function resolveFolders(folders, known) {
     if (!resolved) {
       if (!folders || !folders.length) continue;
       errors.push(`Nieznany katalog „${value}”.`);
+      continue;
+    }
+    if (isNetworkPath(resolved)) {
+      errors.push(`Ścieżka „${value}” wskazuje inny komputer w sieci — przeszukuję tylko ten komputer.`);
       continue;
     }
     if (!path.win32.isAbsolute(resolved)) {
@@ -136,6 +149,7 @@ module.exports = {
   DEFAULT_FOLDERS,
   IMAGE_EXTENSIONS,
   TEXT_EXTENSIONS,
+  isNetworkPath,
   isSensitivePath,
   nameMatcher,
   normalizeExtensions,

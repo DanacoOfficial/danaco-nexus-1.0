@@ -9,6 +9,7 @@ const { classifyPowerShell } = require('./powershellPolicy');
 const {
   IMAGE_EXTENSIONS,
   TEXT_EXTENSIONS,
+  isNetworkPath,
   isSensitivePath,
   nameMatcher,
   normalizeExtensions,
@@ -17,6 +18,9 @@ const {
 } = require('./paths');
 const { runElevated, runPowerShell, runPowerShellJson } = require('../powershell');
 
+const SENSITIVE_REFUSAL =
+  'Ten plik lub katalog zawiera dane poufne (klucze, hasła, profile przeglądarek) i jest zablokowany.';
+const NETWORK_REFUSAL = 'Ścieżka wskazuje inny komputer w sieci — czytam tylko pliki tego komputera.';
 const MAX_UPLOAD_BYTES = 10 * 1024 * 1024;
 const MAX_TEXT_BYTES = 2 * 1024 * 1024;
 const WALK_LIMIT_MS = 25000;
@@ -272,15 +276,20 @@ ConvertTo-Json -InputObject @($found) -Compress`;
   async readFile(args, signal) {
     if (!this.deps.config.get('allowFiles')) throw new Error('Użytkownik wyłączył dostęp agenta do plików.');
     const target = String(args.path || '').trim();
+    if (isNetworkPath(target)) throw new Error(NETWORK_REFUSAL);
     if (!path.win32.isAbsolute(target)) throw new Error('Podaj pełną ścieżkę (np. C:\\Users\\…\\plik.txt).');
     const full = path.win32.normalize(target);
-    if (isSensitivePath(full)) throw new Error('Ten plik lub katalog zawiera dane poufne (klucze, hasła, profile przeglądarek) i jest zablokowany.');
+    if (isSensitivePath(full)) throw new Error(SENSITIVE_REFUSAL);
     let stat;
     try {
       stat = await fsp.stat(full);
     } catch {
       throw new Error(`Nie znaleziono: ${full}`);
     }
+    // Krótka nazwa 8.3 (SSH~1) albo dowiązanie omija sprawdzenie nazw; liczy się ścieżka rozwiązana.
+    const real = await fsp.realpath(full).catch(() => full);
+    if (isNetworkPath(real)) throw new Error(NETWORK_REFUSAL);
+    if (isSensitivePath(real)) throw new Error(SENSITIVE_REFUSAL);
     checkAborted(signal);
     const meta = { path: full, size: stat.size, modified: new Date(stat.mtimeMs).toISOString().slice(0, 19) };
     if (stat.isDirectory()) {

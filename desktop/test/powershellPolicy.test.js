@@ -126,6 +126,14 @@ const OBEJSCIA = [
   ['Get-ChildItem $HOME\\.s*', /poufnymi/],
   ['Get-ChildItem \\\\198.51.100.7\\udzial', /UNC/],
   ['Test-Path \\\\198.51.100.7\\udzial\\plik.txt', /UNC/],
+  // Prefiks dostawcy nie ukrywa ścieżki sieciowej; polecenia na innym komputerze i zapisujące plik.
+  ['Get-Content FileSystem::\\\\198.51.100.7\\udzial\\x.txt', /UNC/],
+  ['Get-ChildItem Microsoft.PowerShell.Core\\FileSystem::\\\\serwer\\udzial', /UNC/],
+  ['Get-Process -ComputerName serwer', /innym komputerze/],
+  ['Get-CimInstance Win32_OperatingSystem -CimSession serwer', /innym komputerze/],
+  ['systeminfo /s serwer', /innym komputerze/],
+  ['tasklist.exe /S serwer /U jan', /innym komputerze/],
+  ['Get-WindowsUpdateLog', /./],
 ];
 
 // Kontrolne: zwykła praca na plikach użytkownika nadal bez okna zgody.
