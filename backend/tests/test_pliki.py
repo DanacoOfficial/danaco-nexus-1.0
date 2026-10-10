@@ -58,6 +58,21 @@ def test_katalogi_uzytkownika(client: TestClient, settings: Settings) -> None:  
     )
     assert odrzucony.status_code == 422
 
+    podkatalog = client.post(
+        "/api/pliki/katalogi", json={"nazwa": "Kwartał", "parent_id": katalog["id"]}, headers=HEADERS
+    ).json()
+    wnuk = client.post(
+        "/api/pliki/katalogi", json={"nazwa": "Styczeń", "parent_id": podkatalog["id"]}, headers=HEADERS
+    ).json()
+    petla = client.patch(
+        f"/api/pliki/katalogi/{katalog['id']}", json={"parent_id": wnuk["id"]}, headers=HEADERS
+    )
+    assert petla.status_code == 422 and "podkatalogu" in petla.json()["detail"]
+    przeniesiony = client.patch(
+        f"/api/pliki/katalogi/{wnuk['id']}", json={"parent_id": katalog["id"]}, headers=HEADERS
+    )
+    assert przeniesiony.status_code == 200 and przeniesiony.json()["parent_id"] == katalog["id"]
+
 
 def test_filtrowanie_i_wyszukiwanie(client: TestClient, settings: Settings) -> None:  # noqa: F811
     przygotuj(client, settings, "filtr@example.com")
