@@ -166,6 +166,17 @@ def test_api_maski_sklada_polecenie_sam3(client: TestClient, monkeypatch: pytest
     monkeypatch.setattr(wycinanie_api, "start_tool_job", atrapa)
     pusta = client.post("/api/wycinanie/maska", json={"file_id": "x", "nazwa": "a.png"}, headers=HEADERS)
     assert pusta.status_code == 422
+    # Punkt o złym kształcie albo nieskończona współrzędna to błąd danych (422), nie awaria (500).
+    for punkty in ([[1]], [[1, 2, 3]]):
+        zly = {"file_id": "x", "nazwa": "a.png", "punkty": punkty}
+        assert client.post("/api/wycinanie/maska", json=zly, headers=HEADERS).status_code == 422
+    nieskonczony = '{"file_id": "x", "nazwa": "a.png", "punkty": [[1e400, 2]]}'
+    odpowiedz = client.post(
+        "/api/wycinanie/maska",
+        content=nieskonczony,
+        headers={**HEADERS, "content-type": "application/json"},
+    )
+    assert odpowiedz.status_code == 422
 
     zdjecie = {"file_id": "x", "nazwa": "../zdj.png", "punkty": [[10, 20]], "pominiete": [[1, 2]]}
     assert client.post("/api/wycinanie/maska", json=zdjecie, headers=HEADERS).status_code == 202

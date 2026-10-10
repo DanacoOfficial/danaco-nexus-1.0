@@ -11,7 +11,7 @@ tak samo, jak zrobiłby to agent, i uruchamia je tą samą drogą co agent.
 
 from __future__ import annotations
 
-from typing import Any
+from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends, HTTPException, Request, status
 from pydantic import BaseModel, Field
@@ -24,7 +24,9 @@ from nexus.tworczy.zadania import job_registry, start_tool_job
 
 router = APIRouter(tags=["wycinanie"], dependencies=[Depends(require_session)])
 
-Punkt = list[float]
+# Dokładnie dwie skończone liczby: inny kształt albo NaN kończył się błędem 500 przy zaokrąglaniu.
+Wspolrzedna = Annotated[float, Field(allow_inf_nan=False)]
+Punkt = Annotated[list[Wspolrzedna], Field(min_length=2, max_length=2)]
 
 
 class OdpowiedzZaznaczenia(BaseModel):
@@ -60,7 +62,7 @@ class ZadanieMaski(BaseModel):
     film: bool = False
     punkty: list[Punkt] = Field(default_factory=list, max_length=zaznaczenia.MAX_PUNKTOW)
     pominiete: list[Punkt] = Field(default_factory=list, max_length=zaznaczenia.MAX_PUNKTOW)
-    ramka: list[float] | None = None
+    ramka: list[Wspolrzedna] | None = None
     klatki: int = Field(12, ge=1, le=900, description="Film: ile klatek policzyć (podgląd = 12).")
 
 
