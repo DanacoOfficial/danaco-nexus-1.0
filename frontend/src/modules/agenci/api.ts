@@ -20,6 +20,7 @@ export async function request<T>(method: string, url: string, body?: unknown): P
   }
   zglosSiec(true);
   if (!response.ok) throw await bladOdpowiedzi(response);
+  if (response.status === 204) return undefined as T;
   return (await response.json()) as T;
 }
 
