@@ -123,6 +123,10 @@ describe('Sync accepts access tokens of Nexus Home', () => {
       issuer: 'https://elsewhere.example',
     });
     expect((await getUpdates(sync, foreign)).statusCode).toBe(401);
+    const idTyped = await home.sign({ sub: user.sub, scope: 'nexus.sync' }, 'nexus-one-sync', {
+      typ: 'JWT',
+    });
+    expect((await getUpdates(sync, idTyped)).statusCode).toBe(401);
     expect((await getUpdates(sync, 'to-nie-jest-jwt')).statusCode).toBe(401);
   });
 

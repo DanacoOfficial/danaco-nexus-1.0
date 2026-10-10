@@ -13,6 +13,8 @@ import { devices, sessions } from '../database/schema.js';
 import { HomeIdentityService } from '../home/home-identity.service.js';
 import { HomeLinks } from '../home/home-links.js';
 import {
+  HOME_ACCESS_TOKEN_TYPE,
+  HOME_ID_TOKEN_TYPE,
   HOME_SYNC_AUDIENCE,
   HOME_SYNC_SCOPE,
   HomeClient,
@@ -99,9 +101,13 @@ export class OAuthService {
     private readonly homeLinks: HomeLinks,
   ) {}
 
-  private async verifyHome(token: string, audience: string | string[]): Promise<JWTPayload> {
+  private async verifyHome(
+    token: string,
+    audience: string | string[],
+    typ: typeof HOME_ACCESS_TOKEN_TYPE | typeof HOME_ID_TOKEN_TYPE,
+  ): Promise<JWTPayload> {
     try {
-      return await this.home.verify(token, audience);
+      return await this.home.verify(token, audience, typ);
     } catch {
       throw new OAuthError('invalid_grant', 'The Nexus Home token is not valid');
     }
@@ -139,11 +145,15 @@ export class OAuthService {
       throw new OAuthError('unsupported_grant_type', 'Nexus Home sign-in is not configured');
     if (input.clientId !== this.config.BROWSER_CLIENT_ID)
       throw new OAuthError('invalid_client', 'Unknown client', 401);
-    const access = await this.verifyHome(input.subjectToken, HOME_SYNC_AUDIENCE);
+    const access = await this.verifyHome(
+      input.subjectToken,
+      HOME_SYNC_AUDIENCE,
+      HOME_ACCESS_TOKEN_TYPE,
+    );
     const scopes = typeof access.scope === 'string' ? access.scope.split(' ') : [];
     if (!scopes.includes(HOME_SYNC_SCOPE))
       throw new OAuthError('invalid_scope', 'The Nexus Home token does not allow Sync');
-    const identity = await this.verifyHome(input.idToken, this.home.clientIds);
+    const identity = await this.verifyHome(input.idToken, this.home.clientIds, HOME_ID_TOKEN_TYPE);
     if (!access.sub || identity.sub !== access.sub)
       throw new OAuthError('invalid_grant', 'The tokens belong to different accounts');
     if (typeof identity.email !== 'string' || !identity.email.includes('@'))
@@ -279,11 +289,9 @@ export class OAuthService {
   }
 
   /**
-   * A session lives only while Home says the person may use Nexus One. Home is asked on every
-   * refresh because the access token's own signature cannot show a revocation. A blocked or
-   * deleted account, an account that lost access and a session of an account never linked to Home
-   * are signed out for good (access tokens included, through the deny-list): the person signs in
-   * again at Home. While Home cannot be reached the session is kept and the refresh retried.
+   * A session lives only while Home says the person may use Nexus One; Home is asked on every
+   * refresh because a signature cannot show a revocation. No access, or no link to Home, signs the
+   * session out for good (access tokens via the deny-list). An unreachable Home keeps the session.
    */
   private async requireHomeAccess(accountId: string, sessionId: string): Promise<void> {
     const sub = await this.homeLinks.subjectOf(accountId);
