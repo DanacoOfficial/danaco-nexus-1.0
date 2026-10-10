@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 import re
 from collections.abc import Callable
 from functools import lru_cache
@@ -32,8 +33,25 @@ def _adres_klienta(adres: str) -> bool:
     return "." in czesci.scheme and bool(czesci.netloc or czesci.path)
 
 
+KORZEN_SEKRETOW = Path(
+    os.environ.get("NEXUS_HOME_KORZEN_SEKRETOW") or "/danaco-nexus/danaco-config/secrets/danaco-nexus-1.0"
+)
+ETAPY_SRODOWISK = ("production", "staging")
+
+
 def _w_konfiguracji(nazwa: str) -> Callable[[dict[str, Any]], Path]:
-    return lambda pola: Path(pola["data_dir"]).parent / "konfiguracja" / nazwa
+    """Układ ``environments/<etap>/nexus-home/{data,config}`` z sekretami
+    w ``KORZEN_SEKRETOW/nexus-home/<etap>`` albo poprzedni ``<etap>/{dane,konfiguracja}``."""
+
+    def domyslna(pola: dict[str, Any]) -> Path:
+        dane = Path(pola["data_dir"])
+        if dane.name != "data":
+            return dane.parent / "konfiguracja" / nazwa
+        if nazwa.startswith("sekrety/") and dane.parent.parent.name in ETAPY_SRODOWISK:
+            return KORZEN_SEKRETOW / dane.parent.name / dane.parent.parent.name / nazwa
+        return dane.parent / "config" / nazwa
+
+    return domyslna
 
 
 class Settings(BaseSettings):

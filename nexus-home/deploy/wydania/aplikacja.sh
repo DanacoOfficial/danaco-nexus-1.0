@@ -153,7 +153,8 @@ artefakt_aplikacji() {
 # Etap musi być zainstalowany (deploy/zainstaluj-etap.sh): konfiguracja etapu, sekrety 0600,
 # a wersja musi mieć środowisko z poleceniem usługi.
 kontrole_etapu_aplikacji() {
-  local konfiguracja="$KATALOG_APLIKACJI/$ETAP/konfiguracja" prawa
+  local konfiguracja prawa
+  konfiguracja="$(sekrety_etapu "$ETAP")"
   if [ ! -f "$konfiguracja/nexus-home.env" ]; then
     mow "ODMOWA: etap $ETAP Nexus Home nie jest zainstalowany (brak $konfiguracja/nexus-home.env) — $WERSJE/$1/deploy/zainstaluj-etap.sh $ETAP"
     exit 1
@@ -180,8 +181,10 @@ przed_przelaczeniem_aplikacji() {
     return 0
   fi
   mow "--- schemat bazy (nexus-home-cli schemat kodem wersji $1) ---"
-  if ! bash "$wersja/deploy/nexus-home-cli.sh" produkcja --aplikacja "$KATALOG_APLIKACJI" --wersja "$wersja" \
-    schemat >>"$DZIENNIK_PROMOCJI" 2>&1; then
+  local aplikacja=()
+  [ -z "$KATALOG_APLIKACJI" ] || aplikacja=(--aplikacja "$KATALOG_APLIKACJI")
+  if ! NEXUS_HOME_PROJEKT_DIR="$KATALOG_PROJEKTU" bash "$wersja/deploy/nexus-home-cli.sh" produkcja \
+    "${aplikacja[@]}" --wersja "$wersja" schemat >>"$DZIENNIK_PROMOCJI" 2>&1; then
     mow "ODMOWA: uzgadnianie schematu nie powiodło się — produkcja zostaje na $(znacznik_z "$BIEZACA") (dziennik: $DZIENNIK_PROMOCJI)"
     exit 1
   fi
@@ -194,7 +197,7 @@ przed_przelaczeniem_aplikacji() {
 # i GET /api/konto/ja. Żaden krok nie zmienia danych poza sesją konta testowego.
 #
 # NEXUS_HOME_DYM_ADRES zmienia adres zaplecza (domyślnie http://127.0.0.1:8920 produkcja, :8921
-# przedsionek). Konto testowe: <etap>/konfiguracja/dym-konto.env (NEXUS_HOME_DYM_KONTO) z wierszami
+# przedsionek). Konto testowe: dym-konto.env w plikach *.env etapu (NEXUS_HOME_DYM_KONTO) z wierszami
 # NEXUS_DYM_LOGIN=<adres e-mail konta> i NEXUS_DYM_HASLO=…, prawa 600; brak pliku na produkcji to błąd,
 # w przedsionku ostrzeżenie (NEXUS_HOME_DYM_KONTO_WYMAGANE=1|0 zmienia to dla etapu).
 dym_aplikacji() {
@@ -212,7 +215,7 @@ dym_aplikacji() {
       wskazanie="$PRZEDSIONEK"
       ;;
   esac
-  konfiguracja="$KATALOG_APLIKACJI/$etap/konfiguracja"
+  konfiguracja="$(sekrety_etapu "$etap")"
   konto="${NEXUS_HOME_DYM_KONTO:-$konfiguracja/dym-konto.env}"
   roboczy="$(mktemp -d)"
   chmod 700 "$roboczy"
