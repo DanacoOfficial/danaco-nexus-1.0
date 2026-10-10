@@ -17,13 +17,14 @@
 #     usługi z /danaco-nexus/danaco-services do niego nie należą (decyzja właściciela z 28.09.2026); zastany
 #     wpis poczta.json tylko zgłasza. Polecenia stalwart i stalwart-cli i tak są w UKRYTE
 #     w programy_serwera.py (W3c pkt 7).
-#  2. Konto danaco-poczta musi istnieć (zakłada W1). Katalogi /danaco-nexus/danaco-mail/server/{dane,konfiguracja,
-#     konfiguracja/tls,konfiguracja/hasla,logi} (danaco-poczta, 0700) i config.json z magazynem.
+#  2. Konto danaco-poczta musi istnieć (zakłada W1). Katalogi /danaco-nexus/danaco-mail/server/{data,logs}
+#     (danaco-poczta, 0700), katalogi sekretów /danaco-nexus/danaco-config/secrets/danaco-mail/{,tls,hasla}
+#     (root, 0711) i app/config.json z magazynem (root, 0644).
 #  3. Jednostki danaco-poczta.service, danaco-poczta-cert.path/.service/.timer i danaco-poczta-logi.
 #     service/.timer do /etc/systemd/system/, skrypt /usr/local/sbin/danaco-poczta-cert;
 #     danaco-poczta-cert.path, danaco-poczta-cert.timer (raz na dobę kopia i kontrola certyfikatu
 #     — zapas dla .path) i danaco-poczta-logi.timer włączone (ten raz na dobę usuwa dzienniki
-#     z /danaco-nexus/danaco-mail/server/logi starsze niż 30 dni — Stalwart dzieli je codziennie, ale starych nie
+#     z /danaco-nexus/danaco-mail/server/logs starsze niż 30 dni — Stalwart dzieli je codziennie, ale starych nie
 #     kasuje). Samej poczty skrypt nie uruchamia — robi to deploy/poczta/zastosuj.sh
 #     po wczytaniu konfiguracji.
 #  4. Pliki statyczne deploy/poczta/www/<katalog>/ → /var/www/<katalog>/ (czyta je Caddy).
@@ -55,6 +56,7 @@ SHA_CLI=e2bb054509aaac311f13ff4f9e09c38c607195de2e9735cf84cfc6ee4776a5a2
 PROGRAMY=/danaco-nexus/danaco-programs
 STALWART=/danaco-nexus/danaco-mail/server/app
 POCZTA=/danaco-nexus/danaco-mail/server
+SEKRETY=/danaco-nexus/danaco-config/secrets/danaco-mail
 KONTO=danaco-poczta
 JEDNOSTKI=/etc/systemd/system
 SBIN=/usr/local/sbin
@@ -177,7 +179,7 @@ for plik in $JEDNOSTKI_POCZTY danaco-poczta-cert config.json; do
 	[[ -f $TU/$plik ]] || blad "brak $TU/$plik — uruchom skrypt z repozytorium Nexusa"
 done
 # Jednostka ma ścieżki na stałe (Załącznik C); wersja w ExecStart musi być ta sama co tutaj.
-grep -qx "ExecStart=/danaco-nexus/danaco-mail/server/app/$WERSJA/stalwart --config=/danaco-nexus/danaco-mail/server/konfiguracja/config.json" \
+grep -qx "ExecStart=/danaco-nexus/danaco-mail/server/app/$WERSJA/stalwart --config=/danaco-nexus/danaco-mail/server/app/config.json" \
 	"$TU/danaco-poczta.service" ||
 	blad "ExecStart w deploy/poczta/danaco-poczta.service nie wskazuje wersji $WERSJA"
 
@@ -249,13 +251,20 @@ fi
 # --- 2. Konto i katalogi poczty ---------------------------------------------------------------
 krok "2. Konto $KONTO i katalogi $POCZTA"
 getent passwd "$KONTO" >/dev/null || blad "brak konta $KONTO — zakłada je W1 (przygotowanie serwera)"
-for k in "$POCZTA" "$POCZTA/dane" "$POCZTA/konfiguracja" "$POCZTA/konfiguracja/tls" "$POCZTA/konfiguracja/hasla" "$POCZTA/logi"; do
+for k in "$POCZTA" "$POCZTA/data" "$POCZTA/logs"; do
 	if [[ -d $k && $(stat -c '%U:%a' "$k") == "$KONTO:700" ]]; then
 		continue
 	fi
 	zrob "katalog $k ($KONTO, 0700)" install -d -m 0700 -o "$KONTO" -g "$KONTO" "$k"
 done
-CONFIG=$POCZTA/konfiguracja/config.json
+# Sekrety: katalogi root 0711 (proces poczty przechodzi do swoich plików, nie listuje ich), pliki danaco-poczta 0600.
+for k in "$SEKRETY" "$SEKRETY/tls" "$SEKRETY/hasla"; do
+	if [[ -d $k && $(stat -c '%U:%a' "$k") == "root:711" ]]; then
+		continue
+	fi
+	zrob "katalog $k (root, 0711)" install -d -m 0711 -o root -g root "$k"
+done
+CONFIG=$POCZTA/app/config.json
 if [[ -f $CONFIG ]]; then
 	# Porównanie treści JSON, nie bajtów: ręcznie zapisany plik może różnić się odstępami.
 	if python3 -c 'import json,sys; sys.exit(json.load(open(sys.argv[1])) != json.load(open(sys.argv[2])))' "$CONFIG" "$TU/config.json"; then
@@ -264,7 +273,7 @@ if [[ -f $CONFIG ]]; then
 		blad "$CONFIG różni się od deploy/poczta/config.json — magazynu nie zmieniam samoczynnie; sprawdź ręcznie"
 	fi
 else
-	zrob "config.json z magazynem RocksDB ($POCZTA/dane/)" install -m 0600 -o "$KONTO" -g "$KONTO" "$TU/config.json" "$CONFIG"
+	zrob "config.json z magazynem RocksDB ($POCZTA/data/)" install -m 0644 -o root -g root "$TU/config.json" "$CONFIG"
 fi
 
 # --- 3. Jednostki, skrypt certyfikatu i sprzątanie dzienników -------------------------------

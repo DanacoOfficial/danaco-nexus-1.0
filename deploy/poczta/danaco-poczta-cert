@@ -23,12 +23,12 @@ set -euo pipefail
 NAZWA=${POCZTA_CERT_NAZWA:-mail.danaco-nexus.pl}
 MAGAZYN=${POCZTA_CERT_MAGAZYN:-/var/lib/caddy/certificates}
 ZRODLO=${POCZTA_CERT_ZRODLO:-}
-KONFIGURACJA=${POCZTA_KONFIGURACJA:-/danaco-nexus/danaco-mail/server/konfiguracja}
-CEL=$KONFIGURACJA/tls
+SEKRETY=${POCZTA_SEKRETY:-/danaco-nexus/danaco-config/secrets/danaco-mail}
+CEL=$SEKRETY/tls
 KONTO=${POCZTA_KONTO:-danaco-poczta}
 # Pusta wartość (próby) = bez pytania systemd o usługę poczty.
 USLUGA=${POCZTA_USLUGA-danaco-poczta.service}
-CLI=${POCZTA_CLI:-/danaco-nexus/danaco-services/stalwart/stalwart-cli}
+CLI=${POCZTA_CLI:-/danaco-nexus/danaco-mail/server/app/stalwart-cli}
 ADRES_API=${POCZTA_API:-http://127.0.0.1:8080}
 # Kontrola: adres i porty, pod którymi klienci poczty widzą certyfikat (25 i 587 przez STARTTLS).
 ADRES=${POCZTA_CERT_ADRES:-$NAZWA}
@@ -137,7 +137,8 @@ if ((SPRAWDZ)); then
 	exit 0
 fi
 
-install -d -m 0700 -o "$KONTO" -g "$KONTO" "$CEL"
+# Katalog sekretów: root 0711 (proces poczty przechodzi do pliku, nie listuje katalogu).
+install -d -m 0711 "$CEL"
 install -m 0600 -o "$KONTO" -g "$KONTO" "$key" "$CEL/$NAZWA.key"
 install -m 0600 -o "$KONTO" -g "$KONTO" "$crt" "$CEL/$NAZWA.crt"
 echo "certyfikat skopiowany: $(openssl x509 -noout -enddate -in "$CEL/$NAZWA.crt")"
@@ -147,10 +148,10 @@ systemctl is-active --quiet "$USLUGA" || {
 	exit 0
 }
 przeladowano=0
-if [[ -x $CLI && -r $KONFIGURACJA/zarzadzanie.env ]]; then
+if [[ -x $CLI && -r $SEKRETY/zarzadzanie.env ]]; then
 	# zarzadzanie.env: STALWART_USER i STALWART_HASLO_PLIK (bez hasła; zapisuje zastosuj.sh).
 	# shellcheck source=/dev/null
-	. "$KONFIGURACJA/zarzadzanie.env"
+	. "$SEKRETY/zarzadzanie.env"
 	if [[ -n ${STALWART_USER:-} && -r ${STALWART_HASLO_PLIK:-} ]]; then
 		if STALWART_URL=$ADRES_API STALWART_USER=$STALWART_USER STALWART_PASSWORD=$(<"$STALWART_HASLO_PLIK") \
 			"$CLI" --no-color create action/ReloadTlsCertificates >/dev/null; then

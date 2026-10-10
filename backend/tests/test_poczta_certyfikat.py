@@ -65,7 +65,7 @@ def _uruchom(tmp_path: Path, *argumenty: str, **zmienne: str) -> subprocess.Comp
         **os.environ,
         "POCZTA_CERT_NAZWA": NAZWA,
         "POCZTA_CERT_MAGAZYN": str(tmp_path / "caddy"),
-        "POCZTA_KONFIGURACJA": str(tmp_path / "poczta"),
+        "POCZTA_SEKRETY": str(tmp_path / "poczta"),
         "POCZTA_USLUGA": "",
         "POCZTA_CERT_ADRES": "127.0.0.1",
         "POCZTA_CERT_PROBY": "1",

@@ -26,8 +26,8 @@ KillMode=process
 KillSignal=SIGINT
 Restart=on-failure
 RestartSec=5
-EnvironmentFile=-/danaco-nexus/danaco-mail/server/konfiguracja/stalwart.env
-ExecStart=/danaco-nexus/danaco-mail/server/app/0.16.24/stalwart --config=/danaco-nexus/danaco-mail/server/konfiguracja/config.json
+EnvironmentFile=-/danaco-nexus/danaco-config/secrets/danaco-mail/stalwart.env
+ExecStart=/danaco-nexus/danaco-mail/server/app/0.16.24/stalwart --config=/danaco-nexus/danaco-mail/server/app/config.json
 WorkingDirectory=/danaco-nexus/danaco-mail/server
 
 [Install]

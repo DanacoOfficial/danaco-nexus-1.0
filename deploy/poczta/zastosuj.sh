@@ -17,7 +17,7 @@
 # W trybie recovery nasłuch 8080 może nie być ograniczony do pętli zwrotnej — z zewnątrz
 # zamyka go zapora z W1 (ufw przepuszcza tylko 22, 80, 443, 25, 465, 587, 993).
 #
-# Hasła kont z planu to pliki /danaco-nexus/danaco-mail/server/konfiguracja/hasla/<adres> (0600 danaco-poczta).
+# Hasła kont z planu to pliki /danaco-nexus/danaco-config/secrets/danaco-mail/hasla/<adres> (0600 danaco-poczta).
 # Brakujące skrypt tworzy (losowe, 32 znaki); istniejących nie zmienia. Plan z hasłami nie trafia
 # na dysk: plan.py renderuje go wprost do stalwart-cli apply --stdin.
 # Po planie: Action/ReloadSettings, ReloadTlsCertificates i ReloadLookupStores (nasłuchy, reguły
@@ -30,6 +30,7 @@ ZNACZNIK="$(date -u +%Y%m%dT%H%M%SZ)"
 
 PLAN=$TU/konfiguracja.ndjson
 POCZTA=/danaco-nexus/danaco-mail/server
+SEKRETY=/danaco-nexus/danaco-config/secrets/danaco-mail
 KONTO=danaco-poczta
 USLUGA=danaco-poczta.service
 CLI=/danaco-nexus/danaco-mail/server/app/stalwart-cli
@@ -132,9 +133,8 @@ if ((! SPRAWDZ && ! ATRAPA)) && [[ $(id -u) -ne 0 ]]; then
 fi
 [[ -x $CLI ]] || blad "brak $CLI — najpierw deploy/poczta/instaluj.sh"
 [[ -f $PLAN ]] || blad "brak planu $PLAN"
-KONFIGURACJA=$POCZTA/konfiguracja
-HASLA=$KONFIGURACJA/hasla
-ZARZADZANIE=$KONFIGURACJA/zarzadzanie.env
+HASLA=$SEKRETY/hasla
+ZARZADZANIE=$SEKRETY/zarzadzanie.env
 HASLO_ADMINA=$HASLA/$LOGIN
 if [[ $LOGIN != *@* ]]; then
 	HASLO_ADMINA=$HASLA/$LOGIN@danaco-nexus.pl
@@ -194,7 +194,7 @@ for wpis in "${WYMAGANE[@]}"; do
 		if ((SPRAWDZ)); then
 			info "ZROBIŁBYM: losowe hasło $plik (0600 $KONTO)"
 		else
-			install -d -m 0700 -o "$KONTO" -g "$KONTO" "$(dirname "$plik")"
+			install -d -m 0711 -o root -g root "$(dirname "$plik")"
 			(
 				umask 077
 				openssl rand -base64 48 | tr -d '/+=\n' | cut -c1-32 >"$TMP/haslo"
