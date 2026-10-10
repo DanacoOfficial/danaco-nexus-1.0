@@ -100,13 +100,16 @@ async def _uzytkownik(database: Database, obiekt: dict[str, Any]) -> str:
     produkty na wspólnym koncie Stripe. Zdarzenia bez takiego powiązania nie przypisujemy
     żadnemu kontu — dostałoby faktury i kredyty cudzych klientów.
     """
+    klient_id = _identyfikator(obiekt.get("customer"))
     for nazwa in _wskazania_konta(obiekt):
         konto = await _wlasciciel_konta(database, nazwa)
-        if konto is not None:
-            # Kluczem subskrypcji, faktur i kredytów jest identyfikator konta, także gdy obiekt
-            # wskazuje konto adresem e-mail.
-            return str(konto)
-    klient_id = _identyfikator(obiekt.get("customer"))
+        if konto is None:
+            continue
+        # Adres e-mail w metadanych może wpisać każdy produkt na wspólnym koncie Stripe:
+        # wskazuje konto tylko razem z klientem Stripe, którego kasa Nexusa przypisała temu kontu.
+        if "@" in nazwa and not await _klient_konta(database, str(konto), klient_id):
+            continue
+        return str(konto)
     if not klient_id:
         return ""
     async with database.session() as session:
@@ -114,6 +117,19 @@ async def _uzytkownik(database: Database, obiekt: dict[str, Any]) -> str:
     if rekord is None or await _wlasciciel_konta(database, rekord.uzytkownik) is None:
         return ""
     return rekord.uzytkownik
+
+
+async def _klient_konta(database: Database, konto: str, klient_id: str) -> bool:
+    """Czy klient Stripe jest zapisany przy subskrypcji tego konta."""
+    if not klient_id:
+        return False
+    async with database.session() as session:
+        rekord = await session.scalar(
+            select(Subskrypcja).where(
+                Subskrypcja.uzytkownik == konto, Subskrypcja.stripe_customer_id == klient_id
+            )
+        )
+    return rekord is not None
 
 
 def _uuid_konta(nazwa: str) -> uuid.UUID | None:
