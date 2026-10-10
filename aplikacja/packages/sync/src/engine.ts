@@ -205,19 +205,26 @@ export class SyncEngine {
           {},
         );
     }
-    let updated: SetResponse<Email> | null = null;
-    let destroyed: SetResponse<Email> | null = null;
+    const failures: Record<string, { type: string }> = {};
+    // A method error rejects every object of that call; counting it as their failure lets the
+    // attempt limit drop them, instead of one bad change blocking the queue forever.
+    const call = async (ids: string[], send: () => Promise<SetResponse<Email>>) => {
+      try {
+        const response = await send();
+        Object.assign(failures, response.notUpdated ?? {}, response.notDestroyed ?? {});
+      } catch (error) {
+        if (!(error instanceof JmapMethodError)) throw error;
+        for (const id of ids) failures[id] = { type: error.type };
+      }
+    };
     try {
-      if (Object.keys(update).length > 0) updated = await this.api.updateEmails(update);
-      if (destroy.length > 0) destroyed = await this.api.destroyEmails(destroy);
+      if (Object.keys(update).length > 0)
+        await call(Object.keys(update), () => this.api.updateEmails(update));
+      if (destroy.length > 0) await call(destroy, () => this.api.destroyEmails(destroy));
     } catch (error) {
       if (error instanceof JmapNetworkError) return { sent: 0, dropped: 0, offline: true };
       throw error;
     }
-    const failures: Record<string, { type: string }> = {
-      ...(updated?.notUpdated ?? {}),
-      ...(destroyed?.notDestroyed ?? {}),
-    };
     let sent = 0;
     let dropped = 0;
     const reload: string[] = [];
