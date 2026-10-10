@@ -49,6 +49,14 @@ logger = logging.getLogger(__name__)
 TRYB_CHECKOUT = "checkout"
 TRYB_PORTAL = "portal"
 
+# VAT liczy Stripe Tax z adresu klienta (ceny planów w Stripe są netto); NIP firmy trafia na fakturę.
+NALICZANIE_PODATKU: dict[str, Any] = {
+    "automatic_tax": {"enabled": True},
+    "billing_address_collection": "required",
+    "customer_update": {"address": "auto", "name": "auto"},
+    "tax_id_collection": {"enabled": True},
+}
+
 # Stany subskrypcji Stripe przełożone na stany Nexusa. Okresu próbnego w sprzedaży nie ma;
 # subskrypcja w nim (założona przed 07.10.2026) działa jak opłacona.
 STATUSY_STRIPE = {
@@ -406,6 +414,7 @@ async def rozpocznij_zakup(
         "line_items": [{"price": cena, "quantity": 1}],
         "success_url": adresy.sukces,
         "cancel_url": adresy.anulowanie,
+        **NALICZANIE_PODATKU,
         "metadata": {"uzytkownik": uzytkownik, "plan": pozycja.kod, "okres": okres},
         "subscription_data": {"metadata": {"uzytkownik": uzytkownik, "plan": pozycja.kod, "okres": okres}},
     }
@@ -465,12 +474,15 @@ async def rozpocznij_doladowanie(
                 "price_data": {
                     "currency": ustawienia.waluta,
                     "unit_amount": kwota_gr,
+                    # Kwota doładowania jest ceną dla konsumenta, więc zawiera VAT.
+                    "tax_behavior": "inclusive",
                     "product_data": {"name": "Danaco Nexus — przedłużenie dostępu"},
                 },
             }
         ],
         "success_url": adresy.sukces,
         "cancel_url": adresy.anulowanie,
+        **NALICZANIE_PODATKU,
         "invoice_creation": {"enabled": True},
         "metadata": {
             "uzytkownik": uzytkownik,
