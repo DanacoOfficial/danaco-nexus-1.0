@@ -20,7 +20,7 @@ Koordynator wdrożenia (konto `admin`, kroki administracyjne przez `sudo`), wsp�
 | `nexus-home-cli.sh` | `nexus-home-cli` wersji z konfiguracją etapu, na koncie usług (schemat, klucze OIDC, konta, klucze aplikacji) | człowiek | tak |
 | `postgres/rola-i-baza.sql` | rola aplikacji i baza etapu (idempotentne; woła je `zainstaluj-etap.sh`) | człowiek | tak |
 | `dokumenty/` | treść dokumentów platformy (`tresc.json`) i generator stron `strona/regulamin.html`, `prywatnosc.html`, `cookies.html`, `kontakt.html` (opis: `dokumenty/README.md`) | człowiek | tak |
-| `stripe-zaloz-produkty.py` | produkty i ceny planów w Stripe (opis: `docs/platnosci/README.md`) | człowiek | tak |
+| `stripe-zaloz-produkty.py` | produkty i ceny planów w Stripe (opis: `dokumentacja/platnosci/README.md`) | człowiek | tak |
 
 ## Układ na serwerze
 
@@ -34,10 +34,10 @@ Koordynator wdrożenia (konto `admin`, kroki administracyjne przez `sudo`), wsp�
 | baza i rola | `nexus_home`, `nexus_home_app` | `nexus_home_przedsionek`, `nexus_home_test_app` |
 | wystawca OIDC | `https://danaco-nexus.pl` | `https://test.danaco-nexus.pl` |
 
-Ścieżki względem `/danaco-projects/danaco-nexus-1.0`. Konto usług obu etapów: `danaco-nexus`.
+Ścieżki względem `/danaco-nexus/danaco-projects/danaco-nexus-1.0`. Konto usług obu etapów: `danaco-nexus`.
 Szablony jednostek: `repozytorium/platforma/jednostki/szablony/danaco-nexus-home*.service.szablon`,
 wartości: `platforma/kontrole/wartosci-ns341156.env` (`NEXUS_HOME_*`). Dzienniki wydań:
-`/danaco-services/logs/danaco-nexus-1.0/nexus-home/{budowa,przedsionek,produkcja}`.
+`/danaco-nexus/danaco-services/logs/danaco-nexus-1.0/nexus-home/{budowa,przedsionek,produkcja}`.
 
 W katalogu konfiguracji etapu:
 
@@ -64,8 +64,8 @@ systemd zdjąłby cudzysłowy z JSON-a.
 | `NEXUS_HOME_SYNC_SEKRET_PLIK` | `<etap>/konfiguracja/sekrety/nexus-one-sync-sekret` (sekret współdzielony z serwerem Sync) |
 | `NEXUS_HOME_POCZTA_PLIK` | `<etap>/konfiguracja/sekrety/poczta-systemowa.json` — konto SMTP poczty systemowej (sekcja „Poczta systemowa”) |
 
-Pozostałe zmienne (`NEXUS_HOME_KLUCZE_APLIKACJI`, `NEXUS_HOME_PLATNOSCI_CENY`, `…_KWOTY` i inne
-z `docs/platnosci/README.md`, `NEXUS_HOME_SYNC_ODSTEP_S` — co ile sekund proces sprawdza kolejkę
+Pozostałe zmienne (`NEXUS_HOME_KLUCZE_APLIKACJI`, `NEXUS_HOME_PLATNOSCI_CENY` i inne
+z `dokumentacja/platnosci/README.md`, `NEXUS_HOME_SYNC_ODSTEP_S` — co ile sekund proces sprawdza kolejkę
 usunięć Sync, domyślnie 60) dopisuje koordynator, gdy są potrzebne. `NEXUS_HOME_POWROT_DOZWOLONE`
 to początki adresów aplikacji, do których logowanie i zakładanie konta wracają z parametru `next`,
 np. `'["https://app.danaco-nexus.pl"]'`; bez niej wolno wracać tylko na ścieżki tej witryny.
@@ -112,6 +112,15 @@ done
 
 `poczta ponow` wysyła od razu wszystkie oczekujące wiadomości. Zmiana hasła konta `noreply` w Nexusie
 (`poczta-systemowa.json`) wymaga powtórzenia `install` dla Home.
+
+Zapowiedź zmiany regulaminu albo polityki prywatności (regulamin, rozdz. 14: co najmniej 14 dni przed
+wejściem w życie) idzie do wszystkich aktywnych kont. Bez `--wyslij` polecenie pokazuje temat i liczbę
+odbiorców; powtórzone z `--wyslij` nie zapowiada tej samej zmiany drugi raz:
+
+```bash
+sudo $CLI produkcja zmiana-dokumentow --od 2026-11-01 --dokument regulamin=1.4 --dokument prywatnosc=1.4 \
+  --zmiana "Zdanie o najważniejszej zmianie." [--odsylacz https://…] [--wyslij]
+```
 
 ## Usuwanie danych Sync Nexus One
 
@@ -175,7 +184,7 @@ Bez nich `zainstaluj-etap.sh` kończy się kodem 3 i wypisuje te wiersze. Limit 
 ## Uruchomienie (koordynator)
 
 ```bash
-N=/danaco-projects/danaco-nexus-1.0
+N=/danaco-nexus/danaco-projects/danaco-nexus-1.0
 W=$N/repozytorium/wydania
 ```
 
@@ -216,6 +225,12 @@ W=$N/repozytorium/wydania
    sudo $CLI produkcja --wersja $Z przenies-konta --z "$B" --proba
    sudo $CLI produkcja --wersja $Z przenies-konta --z "$B"
    ```
+   Po wydaniu z umową planów platformy (07.10.2026) etap przechodzi na nowe plany przed startem API —
+   bez tego kolumna `miejsca` (NOT NULL w PostgreSQL) blokuje zapis subskrypcji w nowym modelu:
+   ```bash
+   sudo $CLI produkcja --wersja $Z plany-platformy
+   sudo $CLI produkcja --wersja $Z plany-platformy --wykonaj
+   ```
    Konto testowe testu dymnego (produkcja go wymaga, przedsionek pomija logowanie bez niego):
    ```bash
    sudo install -m 600 -o danaco-nexus -g danaco-nexus \
@@ -252,7 +267,7 @@ Bramka (`zbuduj.sh` bez `--bez-bramki`): `bramka backend --pelna` na pakiecie z 
 i `shfmt` skryptów `deploy/`, `html-validate` strony, `lychee --offline` (odnośniki lokalne i kotwice;
 adresów zewnętrznych bramka nie sprawdza), `pa11y` WCAG 2 AA (htmlcs i axe) każdej strony serwowanej
 przez Caddy jak na serwerze. Wersja: `backend/` (kod, `pyproject.toml`, `uv.lock`), `strona/`, `deploy/`,
-`docs/`, `README.md` i `.venv` z blokady (z sumami skrótu, pakiet `nexus_home` zainstalowany zwykle).
+`dokumentacja/`, `README.md` i `.venv` z blokady (z sumami skrótu, pakiet `nexus_home` zainstalowany zwykle).
 
 ## Test dymny
 

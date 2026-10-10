@@ -40,7 +40,7 @@ from nexus_home.models.poczta import (
 )
 from nexus_home.models.sync import UsuniecieSync
 from nexus_home.platnosci.model import STATUS_AKTYWNA, Subskrypcja
-from nexus_home.poczta import kolejka, smtp, wiadomosci
+from nexus_home.poczta import kolejka, smtp, wiadomosci, zmiana_dokumentow
 
 LOGIN = "noreply@danaco-nexus.pl"
 HASLO_SMTP = "haslo-serwera-testowego"
@@ -399,6 +399,10 @@ def test_szablony_jasne_z_odsylaczami_witryny(kod: str, settings: Settings) -> N
         "adres_ip": "203.0.113.42",
         "urzadzenie": wiadomosci.urzadzenie(""),
         "wylogowano": True,
+        **zmiana_dokumentow.zmienne(
+            zmiana_dokumentow.Zapowiedz(dt.date(2026, 11, 1), {"regulamin": "1.4"}, ["Nowy rozdział."]),
+            settings,
+        ),
     }
     zmienne = {nazwa: przyklady[nazwa] for nazwa in wiadomosci.opisy()[kod]["zmienne"]}
     gotowa = wiadomosci.zbuduj(kod, settings, zmienne)
@@ -408,6 +412,63 @@ def test_szablony_jasne_z_odsylaczami_witryny(kod: str, settings: Settings) -> N
     assert "Danaco Holding Group Sp. z o.o." in gotowa.tekst
     if "czas" in zmienne:
         assert "7 października 2026, 14:05" in gotowa.tekst
+
+
+def test_zapowiedz_zmiany_dokumentow_z_wyprzedzeniem_raz_na_konto(settings: Settings) -> None:
+    dzis = dt.date(2026, 10, 10)
+    za_wczesnie = zmiana_dokumentow.Zapowiedz(dt.date(2026, 10, 23), {"regulamin": "1.4"}, ["Nowy rozdział."])
+    with pytest.raises(zmiana_dokumentow.BladZapowiedzi, match="najwcześniej 2026-10-24"):
+        zmiana_dokumentow.sprawdz(za_wczesnie, dzis)
+    with pytest.raises(zmiana_dokumentow.BladZapowiedzi, match="Nieznane dokumenty"):
+        zmiana_dokumentow.sprawdz(
+            zmiana_dokumentow.Zapowiedz(dt.date(2026, 11, 1), {"cennik": "2"}, ["X"]), dzis
+        )
+    zapowiedz = zmiana_dokumentow.Zapowiedz(
+        dt.date(2026, 11, 1), {"prywatnosc": "1.4", "regulamin": "1.4"}, ["Nowy rozdział.", " "]
+    )
+    zmiana_dokumentow.sprawdz(zapowiedz, dzis)
+
+    async def przebieg() -> tuple[tuple[int, int], tuple[int, int]]:
+        database = await _baza(settings)
+        async with database.session() as session:
+            session.add_all(
+                [
+                    PortalUser(email="anna@example.com", password_hash="x", name="Anna"),
+                    PortalUser(email="jan@example.com", password_hash="x", active=False),
+                    PortalUser(email="gosc@goscie.danaco-nexus.local", password_hash="x"),
+                ]
+            )
+        try:
+            pierwsza = await zmiana_dokumentow.zakolejkuj(database, zapowiedz, settings)
+            return pierwsza, await zmiana_dokumentow.zakolejkuj(database, zapowiedz, settings)
+        finally:
+            await database.close()
+
+    assert _uruchom(przebieg()) == ((1, 1), (1, 0))
+    [rekord] = _uruchom(_wiadomosci(settings))
+    assert rekord.odbiorca == "anna@example.com" and rekord.wazna_do.date() <= dt.date(2026, 11, 1)
+    gotowa = wiadomosci.zbuduj(rekord.kod, settings, rekord.zmienne)
+    assert gotowa.temat == "Zmiany w dokumentach Nexusa od 1 listopada"
+    assert "regulamin 1.4 i polityka prywatności 1.4" in gotowa.tekst
+    assert "Zmiany w regulaminie i polityce prywatności" in gotowa.tekst
+    assert "Dzień dobry, Anna." in gotowa.tekst
+    assert "https://nexus.danaco-nexus.pl/regulamin" in gotowa.tekst and gotowa.tekst.count("  • ") == 1
+
+
+def test_polecenie_zmiana_dokumentow_najpierw_podglad_potem_kolejka(
+    settings: Settings, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.setattr(cli, "get_settings", lambda: settings)
+    od = (zmiana_dokumentow.dzis() + dt.timedelta(days=20)).isoformat()
+    polecenie = ["zmiana-dokumentow", "--od", od, "--dokument", "regulamin=1.4", "--zmiana", "Nowy rozdział."]
+    assert cli.main(polecenie) == 0
+    assert "Podgląd" in capsys.readouterr().out and _uruchom(_wiadomosci(settings)) == []
+    assert cli.main([*polecenie, "--wyslij"]) == 0
+    assert "w kolejce: dodano 0, odbiorców 0" in capsys.readouterr().out
+    dzis = zmiana_dokumentow.dzis().isoformat()
+    za_wczesnie = ["zmiana-dokumentow", "--od", dzis, "--dokument", "regulamin=1", "--zmiana", "X"]
+    assert cli.main(za_wczesnie) == 1
+    assert "najwcześniej" in capsys.readouterr().err
 
 
 def test_wartosci_zmiennych() -> None:

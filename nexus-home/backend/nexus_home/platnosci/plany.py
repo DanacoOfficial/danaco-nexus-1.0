@@ -27,6 +27,7 @@ from nexus_home.platnosci.model import Plan
 PLAN_DOMYSLNY = "free"
 STAWKA_VAT = 23
 MIESIECY_ZA_ROK = 11
+MIESIECY_PRZYDZIALU_ROK = 12
 #: Usługa asystenta Nexus (rozmowy, zlecenia). Bez niej aplikacja Nexus odmawia pracy agenta.
 USLUGA_AGENT = "agent"
 #: Kredyty okresu planu z krotnością ×1. Podstawą jest zakres dawnego planu „Osobisty”
@@ -80,6 +81,10 @@ class PlanKatalogu:
         if self.kredyty_wprost is not None:
             return self.kredyty_wprost
         return KREDYTY_PODSTAWY * self.krotnosc_agenta
+
+    def kredyty_za_okres(self, okres: str) -> int:
+        """Kredyty faktury za okres (rok = 12 przydziałów)."""
+        return self.kredyty_okresowo * (MIESIECY_PRZYDZIALU_ROK if okres == "rok" else 1)
 
     def cena_gr(self, okres: str) -> int:
         """Kwota netto planu za okres rozliczeniowy (``miesiac`` albo ``rok``)."""

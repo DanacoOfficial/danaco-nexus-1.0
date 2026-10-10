@@ -67,7 +67,8 @@
 
 /* Plan i płatności (/konto/plany) */
 .panel__sekcje--pelne { margin-top: clamp(24px, 4vw, 40px); max-width: 880px; }
-.panel > .kontener > [data-panel] > .komunikat { margin-top: 16px; max-width: 880px; }
+.panel > .kontener > [data-panel] > .komunikat,
+.panel > .kontener > .komunikat { margin-top: 16px; max-width: 880px; }
 .stan-planu { margin-top: 20px; padding: 14px 16px; border-radius: 16px; background: var(--tlo-2); border: 1px solid var(--linia); display: grid; gap: 4px; }
 .stan-planu[data-ton="uwaga"], .stan-planu[data-ton="blad"] { background: #FCEDEC; border-color: #E8B7B3; }
 .stan-planu[data-ton="sukces"] { background: #E8F5EE; border-color: #A8D6BF; }

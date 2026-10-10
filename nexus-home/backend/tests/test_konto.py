@@ -242,6 +242,21 @@ def test_limit_na_login_z_wielu_adresow(settings: Settings) -> None:
     assert kody == [401, 401, 429] and inny_login == 401
 
 
+def test_udane_logowanie_nie_zeruje_limitu_adresu(settings: Settings) -> None:
+    """Logowanie na własne konto między próbami na cudze nie przywraca prób z tego adresu."""
+    ustawienia = settings.model_copy(
+        update={"login_attempts_per_15_min": 3, "login_attempts_per_account_15_min": 50}
+    )
+    with TestClient(create_app(ustawienia, dzienniki=False)) as klient:
+        zarejestruj(klient)
+        wlasne = {"email": "klient@example.com", "password": HASLO_KLIENTA}
+        cudze = {"email": "ofiara@example.com", "password": "zgadywane-haslo-2026"}
+        kody = []
+        for dane in (cudze, cudze, wlasne, cudze, cudze):
+            kody.append(klient.post("/api/konto/logowanie", json=dane, headers=HEADERS).status_code)
+    assert kody == [401, 401, 200, 401, 429]
+
+
 def test_naglowek_przekierowania_nie_obchodzi_limitu(client: TestClient) -> None:
     """Klient spoza proxy nie zmienia klucza licznika nagłówkiem ``X-Forwarded-For``."""
     zarejestruj(client)
@@ -521,12 +536,46 @@ async def test_usuniecie_konta_kasuje_sesje_i_tokeny(settings: Settings) -> None
     async with database.session() as session:
         await konta.usun_wygasle(session)
         assert await session.scalar(select(func.count()).select_from(PortalSession)) == 0
+    from nexus_home.models.oidc import OidcKod, OidcUrzadzenie
+    from nexus_home.oidc import serwis as oidc
+
+    async with database.session() as session:
+        session.add(
+            OidcKod(
+                kod_hash="b" * 64,
+                klient="nexus",
+                owner_id=konto_id,
+                redirect_uri="https://danaco-nexus.test/powrot",
+                zakres="openid",
+                nonce="n",
+                wyzwanie="w",
+                auth_time=utcnow(),
+                wygasa_at=utcnow() - timedelta(days=2),
+            )
+        )
+    async with database.session() as session:
+        # Logowanie sprząta też przeterminowane dane OIDC.
+        await konta.usun_wygasle(session)
+        assert await session.get(OidcKod, "b" * 64) is None
+    await oidc.wydaj_kod(
+        database,
+        klient="nexus",
+        owner=konto_id,
+        redirect_uri="https://danaco-nexus.test/powrot",
+        zakres="openid",
+        nonce="n",
+        wyzwanie="w",
+        auth_time=utcnow(),
+    )
+    async with database.session() as session:
+        session.add(OidcUrzadzenie(owner_id=konto_id, klient="nexus", nazwa="Laptop"))
     async with database.session() as session:
         await konta.usun_konto(session, await session.get(PortalUser, konto_id))
     async with database.session() as session:
         assert await session.get(PortalUser, konto_id) is None
         assert await konta.znajdz_konto(session, "klient@example.com") is None
-        for model in (PortalPasswordReset, PortalEmailConfirmation):
+        # Umowa kont: usunięcie konta usuwa też jego dane logowania w aplikacjach (OIDC).
+        for model in (PortalPasswordReset, PortalEmailConfirmation, OidcKod, OidcUrzadzenie):
             assert await session.scalar(select(func.count()).select_from(model)) == 0
     await database.close()
 
@@ -588,3 +637,13 @@ def test_logowanie_odrzuca_zbyt_dlugi_adres_powrotu(client: TestClient) -> None:
     assert za_dlugi.status_code == 422
     najdluzszy = client.post("/api/konto/logowanie", json={**dane, "next": "/" + "a" * 499}, headers=HEADERS)
     assert najdluzszy.status_code == 200 and najdluzszy.json()["dalej"] == "/" + "a" * 499
+
+
+def test_haslo_ze_slabszymi_parametrami_jest_przeliczane_przy_udanym_sprawdzeniu() -> None:
+    from argon2 import PasswordHasher
+
+    slaby = PasswordHasher(time_cost=1, memory_cost=8192, parallelism=1).hash("stare-haslo-konta")
+    user = PortalUser(email="a@example.com", password_hash=slaby)
+    assert not konta.haslo_zgodne(user, "inne-haslo-konta") and user.password_hash == slaby
+    assert konta.haslo_zgodne(user, "stare-haslo-konta")
+    assert user.password_hash != slaby and konta.haslo_zgodne(user, "stare-haslo-konta")

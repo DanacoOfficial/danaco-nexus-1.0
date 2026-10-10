@@ -1,0 +1,36 @@
+# Testy Nexus Home
+
+## Cel
+
+Testy pytest usługi Nexus Home.
+
+## Kto korzysta
+
+Zespół Nexus Home (programiści i agenci) oraz bramka wydań Nexus Home.
+
+## Wykaz
+
+| Plik/katalog | Rola | Kto tworzy | Trwały |
+|---|---|---|---|
+| `README.md` | ten opis | zespół (git) | tak |
+| `test_aplikacja.py` | Konfiguracja, uruchomienie aplikacji (dzienniki) i polecenia schematu oraz kluczy | zespół (git) | tak |
+| `test_aplikacje.py` | Usługi Home dla serwerów aplikacji: klient OIDC witryny Nexusa, rozliczenie i kredyty | zespół (git) | tak |
+| `test_dokumenty_platformy.py` | Dokumenty platformy: strony `strona/*.html` są wynikiem generatora z `deploy/dokumenty/tresc.json` | zespół (git) | tak |
+| `test_dostep.py` | Pytanie aplikacji o konto: dostęp tokenem konta i kluczem aplikacji, klucze, roszczenie ``nexus_apps`` | zespół (git) | tak |
+| `test_klienci_poczty.py` | Klienci Nexus Mail: adresy powrotu i wylogowania z konfiguracji etapu, zakres i odbiorca ``nexus-mail`` | zespół (git) | tak |
+| `test_klucze.py` | Klucze podpisu przeniesione z Nexusa: tokeny wydane przez Nexusa są ważne w Nexus Home | zespół (git) | tak |
+| `test_komunikaty_stripe.py` | Błędy Stripe w komunikatach dla klienta: bez treści wyjątku, klucza i komunikatów dla programisty | zespół (git) | tak |
+| `test_konto.py` | Konta Nexus Home: rejestracja, logowanie, profil, hasło, limity prób i sesje | zespół (git) | tak |
+| `test_kredyty.py` | Kredyty konta: księga, przydział z planu, obciążenie za pracę i zatrzymanie pustego konta | zespół (git) | tak |
+| `test_oidc.py` | Dostawca OIDC Nexus Home: authorize z PKCE, token z rotacją, userinfo, revoke, end-session | zespół (git) | tak |
+| `test_plan_wlasciciela.py` | Plan właściciela: bez limitów, ale poza cennikiem, Stripe i zakupem | zespół (git) | tak |
+| `test_platnosci.py` | Testy planów i płatności Nexus Home: cennik, zakup, portal, kupony, faktury, webhook i limity planów | zespół (git) | tak |
+| `test_platnosci_wyscig.py` | Wyścig zapisu subskrypcji (V15): równoległy webhook i powrót z kasy albo dwa webhooki naraz | zespół (git) | tak |
+| `test_poczta.py` | Poczta systemowa kont: wysyłka przez lokalny serwer SMTP (aiosmtpd, TLS), kolejka, szablony i API | zespół (git) | tak |
+| `test_przeniesienie_kont.py` | Przeniesienie kont z bazy Nexusa do bazy Nexus Home (SQLite i PostgreSQL) | zespół (git) | tak |
+| `test_przeniesienie_planow.py` | Przejście bazy na plany platformy z 07.10.2026: ``nexus-home-cli plany-platformy`` | zespół (git) | tak |
+| `test_usuwanie_sync.py` | Usuwanie danych Sync Nexus One po usunięciu konta (``nexus_home.sync_usuwanie``) | zespół (git) | tak |
+
+## Sprzątanie
+
+Test usuwa się razem z kodem, który sprawdza. Wyniki uruchomień (pamięci podręczne, raporty, zrzuty) nie trafiają do repozytorium.

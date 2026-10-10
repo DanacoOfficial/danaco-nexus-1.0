@@ -21,9 +21,9 @@ from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse, Resp
 from sqlalchemy import delete
 
 from nexus_home import dostep, konta
-from nexus_home.api.auth import LoginThrottle, client_ip, token_hash
+from nexus_home.api.auth import LoginThrottle, client_ip, grupa_adresu, token_hash
 from nexus_home.config import Settings
-from nexus_home.db import Database, utcnow
+from nexus_home.db import Database
 from nexus_home.models.konta import PortalSession
 from nexus_home.oidc import serwis
 from nexus_home.oidc.klienci import KLIENCI, ZAKRESY, ZASOBY, AdresyKlienta, Klient, adresy_klienta, odbiorcy
@@ -155,10 +155,10 @@ async def jwks(request: Request) -> Response:
 
 
 async def _zalogowane_konto(request: Request) -> tuple[uuid.UUID, datetime] | None:
-    """Konto z ważnej sesji Nexus Home i chwila zalogowania."""
-    konto = await konta.konto_sesji(request)
-    if konto is not None:
-        return konto.id, konto.last_login_at or utcnow()
+    """Konto z ważnej sesji Nexus Home i chwila zalogowania tej sesji (nie ostatniego logowania konta)."""
+    zalogowanie = await konta.zalogowanie_sesji(request)
+    if zalogowanie is not None:
+        return zalogowanie[0].id, zalogowanie[1]
     return None
 
 
@@ -251,7 +251,7 @@ async def token(request: Request) -> Response:
     if not wystawca(_ustawienia(request)):
         return _nieskonfigurowany()
     limit: LoginThrottle = request.app.state.oidc_throttle
-    adres_ip = client_ip(request)
+    adres_ip = grupa_adresu(client_ip(request))
     # Serwer aplikacji (witryna Nexusa) odświeża tokeny wszystkich swoich sesji z jednego adresu:
     # licznik po adresie zablokowałby wszystkich jego użytkowników naraz, więc z kluczem aplikacji go nie ma.
     if dostep.aplikacja_zadania(_ustawienia(request), request) is not None:

@@ -17,15 +17,17 @@ set -euo pipefail
 KOD="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 ETAP=""
 SPRAWDZ=0
-APLIKACJA=/danaco-projects/danaco-nexus-1.0/nexus-home
+PROJEKT_DIR="${NEXUS_HOME_PROJEKT_DIR:-/danaco-nexus/danaco-projects/danaco-nexus-1.0}"
+KORZEN_SEKRETOW="${NEXUS_HOME_KORZEN_SEKRETOW:-/danaco-nexus/danaco-config/secrets/danaco-nexus-1.0}"
+APLIKACJA=""
 KONTO=danaco-nexus
 OPERATOR="${SUDO_USER:-admin}"
-PG_GNIAZDO=/danaco-projects/danaco-nexus-1.0/nexus/produkcja/dane/run
+PG_GNIAZDO=/danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/production/nexus/data/run
 PG_PORT=5433
 PG_ADMIN=""
 # PostgreSQL usług Nexusa (jak deploy/wydania/przedsionek-zaloz.sh Nexusa); pusty --pg-bin = psql z PATH.
-PG_BIN=/danaco/uslugi/postgresql/usr/lib/postgresql/18/bin
-PG_LIB=/danaco/uslugi/postgresql/usr/lib/x86_64-linux-gnu
+PG_BIN=/danaco-nexus/danaco-services/postgresql/usr/lib/postgresql/18/bin
+PG_LIB=/danaco-nexus/danaco-services/postgresql/usr/lib/x86_64-linux-gnu
 ADRES=""
 WYSTAWCA=""
 SYNC=""
@@ -39,7 +41,8 @@ pomoc() {
   cat <<POMOC
 
 Opcje (domyślne: układ serwera ns341156):
-  --aplikacja KATALOG   katalog aplikacji                         [$APLIKACJA]
+  --aplikacja KATALOG   katalog aplikacji w poprzednim układzie   [układ projektu $PROJEKT_DIR, gdy ma
+                        environments/ albo releases/nexus-home; inaczej $PROJEKT_DIR/nexus-home]
   --konto NAZWA         konto usług etapu                          [$KONTO]
   --operator NAZWA      właściciel wersje/ i przywracanie/         [$OPERATOR]
   --pg-gniazdo KATALOG  katalog gniazda klastra PostgreSQL         [$PG_GNIAZDO]
@@ -125,7 +128,7 @@ else
 fi
 WYSTAWCA="${WYSTAWCA:-$ADRES}"
 PG_ADMIN="${PG_ADMIN:-$KONTO}"
-case "$APLIKACJA" in /*) ;; *)
+case "${APLIKACJA:-/}" in /*) ;; *)
   echo "--aplikacja musi być ścieżką bezwzględną." >&2
   exit 2
   ;;
@@ -160,11 +163,31 @@ else
   jako_konto() { "$@"; }
 fi
 
-ETAP_KATALOG="$APLIKACJA/$ETAP"
-KONFIGURACJA="$ETAP_KATALOG/konfiguracja"
-DANE="$ETAP_KATALOG/dane"
-ZMIENNE="$KONFIGURACJA/nexus-home.env"
-SEKRETY="$KONFIGURACJA/sekrety.env"
+# Układ projektu: environments/<etap>/nexus-home/{config,data}, wersje w releases/nexus-home, pliki *.env
+# i sekrety/ w sekretach projektu (<sekrety>/nexus-home/<etap>). Poprzedni: <aplikacja>/<etap>/{konfiguracja,dane}.
+if [ -z "$APLIKACJA" ] && { [ -d "$PROJEKT_DIR/environments" ] || [ -d "$PROJEKT_DIR/releases/nexus-home" ]; }; then
+  UKLAD_PROJEKTU=1
+  if [ "$ETAP" = produkcja ]; then SRODOWISKO=production; else SRODOWISKO=staging; fi
+  ETAP_KATALOG="$PROJEKT_DIR/environments/$SRODOWISKO/nexus-home"
+  KONFIGURACJA="$ETAP_KATALOG/config"
+  DANE="$ETAP_KATALOG/data"
+  PLIKI_ETAPU="$KORZEN_SEKRETOW/nexus-home/$SRODOWISKO"
+  WERSJE_DIR="$PROJEKT_DIR/releases/nexus-home"
+  PRZYWRACANIE_DIR="$WERSJE_DIR/rollback"
+  APLIKACJA_CLI=()
+else
+  UKLAD_PROJEKTU=0
+  APLIKACJA="${APLIKACJA:-$PROJEKT_DIR/nexus-home}"
+  ETAP_KATALOG="$APLIKACJA/$ETAP"
+  KONFIGURACJA="$ETAP_KATALOG/konfiguracja"
+  DANE="$ETAP_KATALOG/dane"
+  PLIKI_ETAPU="$KONFIGURACJA"
+  WERSJE_DIR="$APLIKACJA/wersje"
+  PRZYWRACANIE_DIR="$APLIKACJA/przywracanie"
+  APLIKACJA_CLI=(--aplikacja "$APLIKACJA")
+fi
+ZMIENNE="$PLIKI_ETAPU/nexus-home.env"
+SEKRETY="$PLIKI_ETAPU/sekrety.env"
 
 DO_ZROBIENIA=0
 # zrob OPIS POLECENIE… — w --sprawdz tylko wypisuje, co trzeba zrobić.
@@ -182,17 +205,36 @@ zrob() {
 
 ma_acl() { command -v getfacl >/dev/null 2>&1 && [ -n "$(getfacl -s -p "$1" 2>/dev/null)" ]; }
 
+# Konto usług może podmienić wpisy swoich katalogów na dowiązania (np. do /etc/shadow), więc root
+# nie zmienia przez nie właściciela ani praw: dowiązanie przerywa bieg, chown idzie bez podążania
+# za dowiązaniem, a prawa, ACL i treść plików konta usług zmienia samo konto usług.
+bez_dowiazania() {
+  if [ -L "$1" ]; then
+    echo "BŁĄD: $1 jest dowiązaniem symbolicznym — przerywam bez zmian." >&2
+    exit 1
+  fi
+}
+jako_wlasciciel() {
+  local wlasciciel="$1"
+  shift
+  if [ "$wlasciciel" = "$KONTO" ]; then jako_konto "$@"; else "$@"; fi
+}
+
 # Katalog z właścicielem i prawami. Katalogi etapu nie mają ACL: domyślne ACL katalogu aplikacji
 # dawałyby kontom roboczym dostęp do konfiguracji i danych usług.
 ustaw_katalog() {
   local sciezka="$1" wlasciciel="$2" grupa="$3" prawa="$4" bez_acl="${5:-}"
+  bez_dowiazania "$sciezka"
   mkdir -p "$sciezka"
-  chown "$wlasciciel:$grupa" "$sciezka"
-  chmod "$prawa" "$sciezka"
-  if [ -n "$bez_acl" ] && command -v setfacl >/dev/null 2>&1; then setfacl -b -k "$sciezka"; fi
+  chown -h "$wlasciciel:$grupa" "$sciezka"
+  jako_wlasciciel "$wlasciciel" chmod "$prawa" "$sciezka"
+  if [ -n "$bez_acl" ] && command -v setfacl >/dev/null 2>&1; then
+    jako_wlasciciel "$wlasciciel" setfacl -b -k "$sciezka"
+  fi
 }
 katalog() {
   local sciezka="$1" wlasciciel="$2" grupa="$3" prawa="$4" bez_acl="${5:-}" stan
+  bez_dowiazania "$sciezka"
   if [ ! -d "$sciezka" ]; then
     zrob "katalog $sciezka ($wlasciciel:$grupa $prawa)" ustaw_katalog "$@"
     return 0
@@ -209,16 +251,19 @@ katalog() {
 # w --sprawdz i przy istniejącym pliku) trafia do pliku tylko przy jego zakładaniu.
 ustaw_plik() {
   local plik="$1" prawa="$2" tresc="${3-}"
+  bez_dowiazania "$plik"
   if [ $# -ge 3 ]; then
-    (umask 077 && printf '%s\n' "$tresc" >"$plik")
+    # shellcheck disable=SC2016 # argumenty rozwija powłoka konta usług
+    jako_konto bash -c 'umask 077 && printf "%s\n" "$1" >"$2"' zapis "$tresc" "$plik"
   fi
-  chown "$KONTO:$KONTO_GRUPA" "$plik"
-  chmod "$prawa" "$plik"
-  if command -v setfacl >/dev/null 2>&1; then setfacl -b "$plik"; fi
+  chown -h "$KONTO:$KONTO_GRUPA" "$plik"
+  jako_konto chmod "$prawa" "$plik"
+  if command -v setfacl >/dev/null 2>&1; then jako_konto setfacl -b "$plik"; fi
 }
 plik() {
   local plik="$1" prawa="$2" stan tresc
   tresc="$(cat)"
+  bez_dowiazania "$plik"
   if [ ! -e "$plik" ]; then
     zrob "plik $plik ($KONTO $prawa)" ustaw_plik "$plik" "$prawa" "$tresc"
     return 0
@@ -233,15 +278,17 @@ echo "== Nexus Home: instalacja etapu $ETAP ($ETAP_KATALOG)"
 
 # Katalogi wydań i etapu w układzie wspólnych skryptów (repozytorium/wydania/README.md): wersje
 # pisze budowa (operator), przywracanie/ i dowiązania etapów — promocja przez sudo.
-[ -d "$APLIKACJA" ] || {
+if [ "$UKLAD_PROJEKTU" = 0 ] && [ ! -d "$APLIKACJA" ]; then
   echo "Nie ma katalogu aplikacji $APLIKACJA." >&2
   exit 1
-}
-katalog "$APLIKACJA/wersje" "$ROOT_U" "$OPERATOR_GRUPA" 2775
-katalog "$APLIKACJA/przywracanie" "$OPERATOR" "$OPERATOR_GRUPA" 2755
+fi
+katalog "$WERSJE_DIR" "$ROOT_U" "$OPERATOR_GRUPA" 2775
+katalog "$PRZYWRACANIE_DIR" "$OPERATOR" "$OPERATOR_GRUPA" 2755
 katalog "$ETAP_KATALOG" "$ROOT_U" "$ROOT_G" 0755 bez-acl
 katalog "$KONFIGURACJA" "$KONTO" "$KONTO_GRUPA" 0700 bez-acl
-katalog "$KONFIGURACJA/sekrety" "$KONTO" "$KONTO_GRUPA" 0700 bez-acl
+# Sekrety projektu: katalog root 0711 (secrets/README.md) — usługa przechodzi do swoich plików, nie listuje.
+[ "$UKLAD_PROJEKTU" = 0 ] || katalog "$PLIKI_ETAPU" "$ROOT_U" "$ROOT_G" 0711 bez-acl
+katalog "$PLIKI_ETAPU/sekrety" "$KONTO" "$KONTO_GRUPA" 0700 bez-acl
 katalog "$KONFIGURACJA/oidc-klucze" "$KONTO" "$KONTO_GRUPA" 0700 bez-acl
 katalog "$DANE" "$KONTO" "$KONTO_GRUPA" 0750 bez-acl
 
@@ -257,13 +304,13 @@ WPISY=(
   "NEXUS_HOME_PLATNOSCI_STRIPE_KLUCZ_PLIK="
   "NEXUS_HOME_PLATNOSCI_WEBHOOK_SEKRET_PLIK="
   "NEXUS_HOME_SYNC_URL=$SYNC"
-  "NEXUS_HOME_SYNC_SEKRET_PLIK=$KONFIGURACJA/sekrety/nexus-one-sync-sekret"
-  "NEXUS_HOME_POCZTA_PLIK=$KONFIGURACJA/sekrety/poczta-systemowa.json"
+  "NEXUS_HOME_SYNC_SEKRET_PLIK=$PLIKI_ETAPU/sekrety/nexus-one-sync-sekret"
+  "NEXUS_HOME_POCZTA_PLIK=$PLIKI_ETAPU/sekrety/poczta-systemowa.json"
 )
 naglowek_zmiennych() {
   cat <<NAGLOWEK
 # Nexus Home — zmienne etapu $ETAP, bez sekretów (opis: deploy/README.md, backend/nexus_home/config.py,
-# docs/platnosci/README.md). Plik czytają systemd i powłoka: wartości ze znakami specjalnymi
+# dokumentacja/platnosci/README.md). Plik czytają systemd i powłoka: wartości ze znakami specjalnymi
 # w apostrofach, np. NEXUS_HOME_KLUCZE_APLIKACJI='{"nexus": "<skrót>"}'. Sekrety: sekrety.env (0600)
 # i pliki w sekrety/ (0600). Puste NEXUS_HOME_PLATNOSCI_*_PLIK = sprzedaż wyłączona. Bez pliku
 # NEXUS_HOME_SYNC_SEKRET_PLIK usunięcia kont czekają w kolejce na serwer Sync Nexus One, a bez pliku
@@ -272,8 +319,9 @@ NAGLOWEK
   printf '%s\n' "${WPISY[@]}"
 }
 dopisz_zmienne() {
-  local wpis
-  for wpis in "$@"; do printf '%s\n' "$wpis" >>"$ZMIENNE"; done
+  bez_dowiazania "$ZMIENNE"
+  # shellcheck disable=SC2016 # argumenty rozwija powłoka konta usług
+  jako_konto bash -c 'plik="$1"; shift; printf "%s\n" "$@" >>"$plik"' dopisz "$ZMIENNE" "$@"
 }
 if [ ! -e "$ZMIENNE" ]; then
   naglowek_zmiennych | plik "$ZMIENNE" 640
@@ -341,16 +389,18 @@ fi
 
 # Schemat bazy kodem wersji (nexus-home-cli schemat), gdy jest jakakolwiek wersja.
 if [ -z "$WERSJA" ]; then
-  WERSJA="$(find "$APLIKACJA/wersje" -mindepth 1 -maxdepth 1 -type d ! -name '.*' ! -name '*.tmp' -printf '%f\n' 2>/dev/null |
+  # Wersje mają nazwy od daty; w releases/nexus-home leży też rollback/.
+  WERSJA="$(find "$WERSJE_DIR" -mindepth 1 -maxdepth 1 -type d -name '[0-9]*' ! -name '*.tmp' -printf '%f\n' 2>/dev/null |
     LC_ALL=C sort | tail -n 1)"
 fi
 if [ -z "$WERSJA" ]; then
-  echo "schemat: brak wersji w $APLIKACJA/wersje — powstanie przy pierwszym starcie usługi (albo po budowie: $0 $ETAP)"
+  echo "schemat: brak wersji w $WERSJE_DIR — powstanie przy pierwszym starcie usługi (albo po budowie: $0 $ETAP)"
 elif [ "$SPRAWDZ" -eq 1 ]; then
   echo "schemat: przy instalacji kodem wersji $WERSJA (nexus-home-cli schemat)"
 else
   zrob "schemat bazy kodem wersji $WERSJA" \
-    bash "$KOD/deploy/nexus-home-cli.sh" "$ETAP" --aplikacja "$APLIKACJA" --wersja "$WERSJA" schemat
+    env NEXUS_HOME_PROJEKT_DIR="$PROJEKT_DIR" NEXUS_HOME_KORZEN_SEKRETOW="$KORZEN_SEKRETOW" \
+    bash "$KOD/deploy/nexus-home-cli.sh" "$ETAP" "${APLIKACJA_CLI[@]}" --wersja "$WERSJA" schemat
 fi
 
 # Stan rzeczy, które przenosi koordynator (deploy/README.md): klucze OIDC i konto testowe.
@@ -359,10 +409,10 @@ if [ -n "$(find "$KONFIGURACJA/oidc-klucze" -maxdepth 1 -name '*.pem' -print -qu
 else
   echo "klucze OIDC: brak — przenieś klucze Nexusa: deploy/nexus-home-cli.sh $ETAP oidc-klucze przenies --z <katalog kluczy Nexusa>"
 fi
-if [ -e "$KONFIGURACJA/dym-konto.env" ]; then
-  echo "konto testowe: $KONFIGURACJA/dym-konto.env"
+if [ -e "$PLIKI_ETAPU/dym-konto.env" ]; then
+  echo "konto testowe: $PLIKI_ETAPU/dym-konto.env"
 else
-  echo "konto testowe: brak $KONFIGURACJA/dym-konto.env (test dymny $ETAP $([ "$ETAP" = produkcja ] && echo 'go wymaga' || echo 'pominie logowanie'))"
+  echo "konto testowe: brak $PLIKI_ETAPU/dym-konto.env (test dymny $ETAP $([ "$ETAP" = produkcja ] && echo 'go wymaga' || echo 'pominie logowanie'))"
 fi
 
 if [ "$SPRAWDZ" -eq 1 ]; then

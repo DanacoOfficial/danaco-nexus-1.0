@@ -40,6 +40,18 @@ def test_wartosci_domyslne_i_katalog_kluczy(tmp_path: Path) -> None:
     assert ustawienia.registration_open is True
 
 
+def test_katalogi_w_ukladzie_projektu(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    import nexus_home.config as konfiguracja
+
+    monkeypatch.setattr(konfiguracja, "KORZEN_SEKRETOW", tmp_path / "sekrety")
+    etap = tmp_path / "environments" / "staging" / "nexus-home"
+    ustawienia = Settings(data_dir=etap / "data")
+    assert ustawienia.oidc_klucze_dir == etap / "config" / "oidc-klucze"
+    sekrety = tmp_path / "sekrety" / "nexus-home" / "staging" / "sekrety"
+    assert ustawienia.sync_sekret_plik == sekrety / "nexus-one-sync-sekret"
+    assert ustawienia.poczta_plik == sekrety / "poczta-systemowa.json"
+
+
 def test_nazwa_ciasteczka(tmp_path: Path) -> None:
     assert Settings(data_dir=tmp_path, cookie_name="  ").cookie_name == "nexus_home"
     assert Settings(data_dir=tmp_path, cookie_name=" home_test ").cookie_name == "home_test"

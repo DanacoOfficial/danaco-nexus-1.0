@@ -19,6 +19,20 @@
       "kod": "konto-usuniete",
       "temat": "Konto w Danaco Nexus zostało usunięte",
       "zmienne": ["czas", "email", "imie"]
+    },
+    {
+      "kod": "zmiana-dokumentow",
+      "temat": "Zmiany w dokumentach Nexusa od {{ data_krotka }}",
+      "zmienne": [
+        "data_krotka",
+        "data_wejscia",
+        "dokumenty_lista",
+        "dokumenty_miejscownik",
+        "email",
+        "imie",
+        "link_dokumentu",
+        "zmiany"
+      ]
     }
   ]
 }

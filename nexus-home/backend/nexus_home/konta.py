@@ -31,7 +31,9 @@ from nexus_home.models.konta import (
     PortalUser,
 )
 from nexus_home.models.zgody import PortalZgoda
+from nexus_home.oidc.serwis import sprzataj as sprzataj_oidc
 from nexus_home.oidc.serwis import uniewaznij_konto
+from nexus_home.oidc.serwis import usun_konto as usun_dane_oidc
 from nexus_home.platnosci.kredyty import RuchKredytow, SaldoKredytow
 from nexus_home.platnosci.model import STATUSY_UPRAWNIAJACE, Subskrypcja
 
@@ -130,11 +132,18 @@ async def utworz_konto(
 
 
 def haslo_zgodne(user: PortalUser | None, haslo: str) -> bool:
-    """Czy hasło pasuje do konta (przy braku konta liczy skrót zastępczy)."""
+    """Czy hasło pasuje do konta (przy braku konta liczy skrót zastępczy).
+
+    Skrót ze słabszymi parametrami Argon2 niż obecne jest przy udanym sprawdzeniu liczony od
+    nowa; zapisuje go sesja, w której jest konto.
+    """
     try:
-        return auth.hasher.verify(user.password_hash if user else HASLO_ZASTEPCZE, haslo)
+        zgodne = auth.hasher.verify(user.password_hash if user else HASLO_ZASTEPCZE, haslo)
     except (VerificationError, InvalidHashError):
         return False
+    if user is not None and auth.hasher.check_needs_rehash(user.password_hash):
+        user.password_hash = auth.hasher.hash(haslo)
+    return zgodne
 
 
 async def ustaw_haslo(session: AsyncSession, user: PortalUser, haslo: str, *, wyloguj_wszedzie: bool) -> None:
@@ -247,6 +256,19 @@ async def konto_sesji(request: Request) -> PortalUser | None:
     return user if user is not None and user.active else None
 
 
+async def zalogowanie_sesji(request: Request) -> tuple[PortalUser, datetime] | None:
+    """Konto z ważnej sesji i chwila, w której zalogowano tę sesję (``auth_time`` OIDC)."""
+    token = _token_sesji(request)
+    if not token:
+        return None
+    async with request.app.state.database.session() as session:
+        record = await session.get(PortalSession, auth.token_hash(token))
+        if record is None or not sesja_wazna(record, utcnow()):
+            return None
+        user = await session.get(PortalUser, record.user_id)
+    return (user, record.created_at) if user is not None and user.active else None
+
+
 async def wymagaj_konta(request: Request) -> PortalUser:
     """Zależność FastAPI: ważna sesja konta (i nagłówek CSRF przy zmianach stanu)."""
     token = _token_sesji(request)
@@ -350,12 +372,13 @@ async def potwierdz_adres(session: AsyncSession, token: str) -> PortalUser:
 
 
 async def usun_konto(session: AsyncSession, user: PortalUser) -> None:
-    """Usuwa konto klienta wraz z sesjami, tokenami i zgodami (operacja nieodwracalna).
+    """Usuwa konto klienta wraz z sesjami, tokenami OIDC i zgodami (operacja nieodwracalna).
 
     W tej samej transakcji zgłasza usunięcie danych konta w serwerze Sync Nexus One
     (``sync_usuwanie``): konto nie zniknie bez wpisu w kolejce.
     """
     await sync_usuwanie.zglos(session, user.id)
+    await usun_dane_oidc(session, user.id)
     await session.execute(delete(PortalSession).where(PortalSession.user_id == user.id))
     await session.execute(delete(PortalPasswordReset).where(PortalPasswordReset.user_id == user.id))
     await session.execute(
@@ -391,8 +414,9 @@ async def usun_konto_klienta(session: AsyncSession, user: PortalUser) -> None:
 
 
 async def usun_wygasle(session: AsyncSession) -> None:
-    """Sprząta sesje wygasłe i bezczynne oraz przeterminowane tokeny (wywoływane przy logowaniu)."""
+    """Sprząta sesje wygasłe i bezczynne oraz przeterminowane tokeny i dane OIDC (przy logowaniu)."""
     teraz = utcnow()
+    await sprzataj_oidc(session, teraz)
     await session.execute(
         delete(PortalSession).where(
             or_(

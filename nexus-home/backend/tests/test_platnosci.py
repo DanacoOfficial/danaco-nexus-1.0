@@ -427,6 +427,10 @@ def test_zakup_uzywa_ceny_z_konfiguracji(
     sesja = atrapa.sesje_checkout[-1]
     assert sesja["line_items"] == [{"price": CENA_ROK, "quantity": 1}]
     assert sesja["mode"] == "subscription" and sesja["client_reference_id"] == KONTO_TESTOWE
+    # Ceny planów w Stripe są netto: VAT dolicza Stripe Tax z adresu klienta.
+    assert sesja["automatic_tax"] == {"enabled": True}
+    assert sesja["billing_address_collection"] == "required"
+    assert sesja["customer_update"] == {"address": "auto", "name": "auto"}
     assert "1" not in json.dumps(sesja.get("amount", ""))
     assert sesja["success_url"].startswith("https://danaco-nexus.test/konto/plany?zakup=udany")
     assert atrapa.klienci[KLIENT_STRIPE]["email"] == ADRES_TESTOWY
@@ -1824,8 +1828,15 @@ def test_cena_nexusa_bez_konta_jest_pominieta_z_opisem(client: TestClient, setti
     assert migawka_bazy(settings) == przed
 
 
-def test_adres_konta_w_metadanych_wskazuje_konto(client: TestClient, settings: Settings) -> None:
-    """Oznaczenie konta adresem e-mail (wielkość liter bez znaczenia) wskazuje konto Nexus Home."""
+def test_adres_konta_w_metadanych_wskazuje_konto(
+    client: TestClient, settings: Settings, atrapa: AtrapaStripe
+) -> None:
+    """Adres e-mail konta (wielkość liter bez znaczenia) z klientem Stripe tego konta wskazuje konto."""
+    zaloguj(client, settings)
+    kupno = client.post(
+        "/api/konto/platnosci/checkout", json={"plan": "professional", "okres": "miesiac"}, headers=HEADERS
+    )
+    assert kupno.status_code == 200, kupno.text
     metadane = {"uzytkownik": ADRES_TESTOWY.upper(), "plan": "pro", "okres": "miesiac"}
     subskrypcja = {**subskrypcja_biezaca(), "metadata": metadane}
     tresc = zdarzenie("customer.subscription.created", subskrypcja, "evt_adres_1")
@@ -1834,6 +1845,23 @@ def test_adres_konta_w_metadanych_wskazuje_konto(client: TestClient, settings: S
     doladowanie = sesja_doladowania(ADRES_TESTOWY, identyfikator="cs_adres_1")
     wyslij_zdarzenie(client, zdarzenie("checkout.session.completed", doladowanie, "evt_adres_2"))
     assert migawka_bazy(settings)["salda"] == [(uuid.UUID(KONTO_TESTOWE), 1_500)]
+
+
+def test_adres_konta_z_obcym_klientem_stripe_nie_wskazuje_konta(
+    client: TestClient, settings: Settings
+) -> None:
+    """Obcy produkt na wspólnym koncie Stripe z adresem klienta Nexusa w metadanych nie zmienia konta."""
+    metadane = {"uzytkownik": ADRES_TESTOWY, "plan": "ultra", "okres": "miesiac"}
+    subskrypcja = {**subskrypcja_biezaca(), "customer": "cus_obcy_produkt", "metadata": metadane}
+    przed = migawka_bazy(settings)
+    tresc = zdarzenie("customer.subscription.created", subskrypcja, "evt_adres_obcy_1")
+    assert wyslij_zdarzenie(client, tresc).json()["obsluzone"] is False
+    doladowanie = {
+        **sesja_doladowania(ADRES_TESTOWY, identyfikator="cs_adres_obcy"),
+        "customer": "cus_obcy_produkt",
+    }
+    wyslij_zdarzenie(client, zdarzenie("checkout.session.completed", doladowanie, "evt_adres_obcy_2"))
+    assert migawka_bazy(settings)["salda"] == przed["salda"]
 
 
 # --- Ładunki w kształcie API 2026-06-24.dahlia -------------------------------------------
@@ -2008,7 +2036,54 @@ def test_dahlia_zakup_subskrypcji_wiaze_konto_z_klientem(client: TestClient, set
     assert wyslij_zdarzenie(client, zdarzenie("invoice.paid", faktura, "evt_dahlia_7")).json()["obsluzone"]
     zapisana = faktura_z_bazy(settings, "in_dahlia_4")
     assert zapisana is not None and zapisana.uzytkownik == KONTO_KLIENTA
-    assert ksiega_klienta(settings) == (PROFESSIONAL.kredyty_okresowo, ["odnowienie"])
+    # Plan roczny: faktura opłaca dwanaście miesięcy pracy, więc daje dwanaście przydziałów.
+    assert ksiega_klienta(settings) == (PROFESSIONAL.kredyty_okresowo * 12, ["odnowienie"])
+
+
+def faktura_okresu(identyfikator: str, powod: str, pozycje: list[tuple[str, int]]) -> dict[str, Any]:
+    """Opłacona faktura subskrypcji z pozycjami (klucz ceny, kwota) jednego okresu rozliczenia."""
+    return {
+        **faktura_subskrypcji(identyfikator, sum(max(kwota, 0) for _, kwota in pozycje), powod),
+        "lines": {
+            "data": [
+                {
+                    "id": f"il_{identyfikator}_{numer}",
+                    "amount": kwota,
+                    "period": {"start": 1_771_200_000, "end": 1_773_878_400},
+                    "price": {
+                        "id": f"price_{klucz}",
+                        "lookup_key": klucz,
+                        "recurring": {"interval": "month"},
+                    },
+                }
+                for numer, (klucz, kwota) in enumerate(pozycje)
+            ]
+        },
+    }
+
+
+def test_przelaczanie_planow_w_okresie_nie_dokłada_kredytow(client: TestClient, settings: Settings) -> None:
+    """Zmiana planu w trakcie okresu daje tylko brakującą część przydziału nowego planu.
+
+    Przejście w dół i z powrotem w górę (dopłata pokryta saldem klienta w Stripe) nie dopisuje
+    drugiego pełnego przydziału, a przejście w górę dopłaca tylko różnicę.
+    """
+    zakup = faktura_okresu("in_okres_1", "subscription_create", [("nexus_premium_month", 8_900)])
+    wyslij_zdarzenie(client, zdarzenie("invoice.paid", zakup, "evt_okres_1"))
+    assert ksiega_klienta(settings)[0] == PREMIUM.kredyty_okresowo
+    zmiana_w_gore = [("nexus_premium_month", -8_000), ("nexus_professional_month", 22_000)]
+    w_gore = faktura_okresu("in_okres_2", "subscription_update", zmiana_w_gore)
+    wyslij_zdarzenie(client, zdarzenie("invoice.paid", w_gore, "evt_okres_2"))
+    assert ksiega_klienta(settings)[0] == PROFESSIONAL.kredyty_okresowo
+    zmiana_w_dol = [("nexus_professional_month", -22_000), ("nexus_premium_month", 8_000)]
+    w_dol = faktura_okresu("in_okres_3", "subscription_update", zmiana_w_dol)
+    wyslij_zdarzenie(client, zdarzenie("invoice.paid", w_dol, "evt_okres_3"))
+    znowu_w_gore = faktura_okresu("in_okres_4", "subscription_update", zmiana_w_gore)
+    wyslij_zdarzenie(client, zdarzenie("invoice.paid", znowu_w_gore, "evt_okres_4"))
+    saldo, powody = ksiega_klienta(settings)
+    assert saldo == PROFESSIONAL.kredyty_okresowo
+    # Każda faktura ma wpis w księdze (także zerowy), więc alarm przydziału jej nie zgłasza.
+    assert powody == ["odnowienie"] * 4
 
 
 def test_dahlia_doladowanie_i_jego_faktura(
@@ -2030,6 +2105,9 @@ def test_dahlia_doladowanie_i_jego_faktura(
     kasa = atrapa.sesje_checkout[-1]
     assert kasa["mode"] == "payment"
     assert kasa["line_items"][0]["price_data"]["unit_amount"] == 5_000
+    # Kwota doładowania to cena konsumencka z VAT; podatek wylicza Stripe Tax.
+    assert kasa["line_items"][0]["price_data"]["tax_behavior"] == "inclusive"
+    assert kasa["automatic_tax"] == {"enabled": True}
     assert kasa["metadata"]["uzytkownik"] == KONTO_TESTOWE
     przed = migawka_bazy(settings)
 
@@ -2059,6 +2137,28 @@ def test_dahlia_doladowanie_i_jego_faktura(
     assert saldo == 1_500
     zapisana = faktura_z_bazy(settings, "in_doladowanie_1")
     assert zapisana is not None and zapisana.uzytkownik == KONTO_TESTOWE
+
+
+def test_doladowanie_platnoscia_odroczona_dostaje_kredyty_po_rozliczeniu(
+    client: TestClient, settings: Settings
+) -> None:
+    """Przelew rozlicza się po zamknięciu sesji: kredyty przychodzą z async_payment_succeeded, raz."""
+    oczekujaca = {**sesja_doladowania(KONTO_KLIENTA), "payment_status": "unpaid"}
+    wyslij_zdarzenie(client, zdarzenie("checkout.session.completed", oczekujaca, "evt_odroczona_1"))
+    assert ksiega_klienta(settings) == (0, [])
+    rozliczona = sesja_doladowania(KONTO_KLIENTA)
+    rozliczenie = zdarzenie("checkout.session.async_payment_succeeded", rozliczona, "evt_odroczona_2")
+    wyslij_zdarzenie(client, rozliczenie)
+    assert ksiega_klienta(settings) == (kredyty.kredyty_za_kwote(5_000), ["zakup"])
+    wyslij_zdarzenie(client, zdarzenie("checkout.session.completed", rozliczona, "evt_odroczona_3"))
+    assert ksiega_klienta(settings)[1] == ["zakup"]
+
+
+def test_doladowanie_liczy_kredyty_z_kwoty_przed_podatkiem(client: TestClient, settings: Settings) -> None:
+    """Sesja z podatkiem doliczonym do kwoty: kredyty liczy kwota pozycji, a nie suma z VAT."""
+    sesja = {**sesja_doladowania(KONTO_KLIENTA), "amount_subtotal": 5_000, "amount_total": 6_150}
+    wyslij_zdarzenie(client, zdarzenie("checkout.session.completed", sesja, "evt_doladowanie_vat"))
+    assert ksiega_klienta(settings) == (kredyty.kredyty_za_kwote(5_000), ["zakup"])
 
 
 def test_dahlia_subskrypcja_bierze_okres_z_pozycji(client: TestClient, settings: Settings) -> None:
@@ -2694,3 +2794,24 @@ def test_klient_http_szuka_ceny_po_kluczu() -> None:
     parametry = dict(parse_qsl(zapytania[0].url.query.decode()))
     assert zapytania[0].url.path.endswith("/prices")
     assert parametry == {"lookup_keys[0]": KLUCZ_MIESIAC, "active": "true", "limit": "1"}
+
+
+async def test_petla_ponowien_ponawia_cyklicznie_i_przezywa_blad(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Proces usługi sam ponawia zdarzenia; błąd jednego przebiegu nie kończy pętli."""
+    from nexus_home.platnosci import zdarzenia
+
+    przebiegi: list[int] = []
+
+    async def ponow(_database: Database) -> dict[str, int]:
+        przebiegi.append(1)
+        if len(przebiegi) == 1:
+            raise RuntimeError("baza niedostępna")
+        return {"przetworzone": 1, "bledy": 0}
+
+    monkeypatch.setattr(zdarzenia, "ponow_zdarzenia", ponow)
+    zadanie = asyncio.create_task(zdarzenia.petla_ponowien(Database("sqlite+aiosqlite://"), odstep_s=0.001))
+    while len(przebiegi) < 3:
+        await asyncio.sleep(0.001)
+    zadanie.cancel()
+    with pytest.raises(asyncio.CancelledError):
+        await zadanie
