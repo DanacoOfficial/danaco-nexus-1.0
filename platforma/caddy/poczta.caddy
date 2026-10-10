@@ -65,7 +65,7 @@ nexus.mail.pl, www.nexus.mail.pl {
 	file_server
 	import danaco-poczta-naglowki
 	log {
-		output file /danaco-nexus/danaco-services/logs/danaco-nexus-1.0/nexus-mail/produkcja/caddy/nexus-mail-pl.access.log {
+		output file /danaco-nexus/danaco-services/logs/danaco-nexus-1.0/nexus-mail/production/caddy/nexus-mail-pl.access.log {
 			roll_size 20MiB
 			roll_keep 5
 			roll_keep_for 720h

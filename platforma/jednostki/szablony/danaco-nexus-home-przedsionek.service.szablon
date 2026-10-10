@@ -15,8 +15,8 @@ UMask=0007
 # Kod, środowisko Pythona i strona pochodzą z wydania (repozytorium/wydania, nexus-home.conf);
 # plik zmieniony w repozytorium nie trafia tu bez nowej wersji i promocji.
 WorkingDirectory=@NEXUS_HOME_PRZEDSIONEK_KOD@
-EnvironmentFile=@NEXUS_HOME_PRZEDSIONEK_KONFIGURACJA@/nexus-home.env
-EnvironmentFile=@NEXUS_HOME_PRZEDSIONEK_KONFIGURACJA@/sekrety.env
+EnvironmentFile=@NEXUS_HOME_PRZEDSIONEK_SEKRETY@/nexus-home.env
+EnvironmentFile=@NEXUS_HOME_PRZEDSIONEK_SEKRETY@/sekrety.env
 Environment=PYTHONUNBUFFERED=1
 @?NEXUS_LANG@Environment=LANG=@NEXUS_LANG@
 # Kilka procesów roboczych: blokady schematu i zapisy kont biorą się z PostgreSQL. Bez --proxy-headers,

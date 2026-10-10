@@ -11,7 +11,7 @@ konto `danaco-nexus`).
   konfiguracji: leżąca obok stara wartość sekretu jest dodatkowym miejscem wycieku (część takich plików
   należy do roota). Serwer nie ma kopii zapasowej — mechanizm kopii usunął właściciel. Kontrola doctor
   „pliki konfiguracji” ostrzega o każdym pliku spoza wykazu niżej.
-- Każda wymiana: blokada promocji (`flock /danaco-nexus/danaco-projects/danaco-nexus-1.0/nexus/produkcja/poprzednie/.blokada`), zapis
+- Każda wymiana: blokada promocji (`flock /danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/production/nexus/poprzednie/.blokada`), zapis
   nowej wartości, restart wskazanych usług w jednym oknie, `deploy/nexus-cli.sh doctor` (i `--przedsionek`).
 - Po wymianie: **unieważnić starą wartość u wystawcy** i zapisać w dzienniku operacji datę i nazwę pliku
   (bez wartości). Sekret, który mógł wyciec, wymienia się najpierw, a dochodzenie prowadzi potem
@@ -20,7 +20,7 @@ konto `danaco-nexus`).
 Klucze Stripe, klucze podpisu OIDC i sekret serwera Sync Nexus One należą do Nexus Home
 (konta, płatności i usuwanie danych Sync) — ich wymianę opisuje `nexus-home/kod/deploy/README.md`.
 
-## Produkcja — `/danaco-nexus/danaco-projects/danaco-nexus-1.0/nexus/produkcja/konfiguracja`
+## Produkcja — `/danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/production/nexus/config`
 
 | Plik | Co to jest | Wystawca / źródło | Wymiana | Restart |
 |---|---|---|---|---|
@@ -28,7 +28,7 @@ Klucze Stripe, klucze podpisu OIDC i sekret serwera Sync Nexus One należą do N
 | `google-api-key` | klucz Google Cloud (mowa: TTS/STT) | Google Cloud Console → Dane logowania: nowy klucz z tymi samymi ograniczeniami API | `deploy/zapisz-klucz-google.sh`, potem usunięcie starego klucza w konsoli | api, worker |
 | `semantic-scholar-key` (opcjonalny; dziś brak — wyszukiwanie bez klucza) | klucz API Semantic Scholar | formularz Semantic Scholar | `deploy/zapisz-klucz-semantic-scholar.sh` | worker |
 | `chmura-token` | hasło aplikacji Nexusa w Nextcloud (WebDAV) | Nextcloud `occ` (konto usług Nexusa) — nowe hasło aplikacji | `deploy/chmura/konfiguracja.sh` zakłada brakujące; wymiana: nowe hasło aplikacji przez `deploy/chmura/occ.sh`, zapis pliku, usunięcie starego hasła aplikacji | api, worker |
-| `chmura-sso-sekret` | sekret logowania jednokrotnego (Caddy → FrankenPHP) — kopia dla serwera chmury | `/etc/danaco/caddy/chmura-sso-sekret` (źródło, `root:caddy` 0640) | nowa wartość wprost w `/etc/danaco/caddy/chmura-sso-sekret` (`openssl rand -hex 32`), `deploy/instalacja.sh` kopiuje ją tutaj; test `deploy/chmura/sprawdz-sso-sekret.sh` | danaco-caddy (przeładowanie) i danaco-nexus-chmura w jednym oknie |
+| `chmura-sso-sekret` | sekret logowania jednokrotnego (Caddy → FrankenPHP) — kopia dla serwera chmury | `/danaco-nexus/danaco-config/secrets/danaco-nexus-1.0/caddy/chmura-sso-sekret` (źródło, `caddy:caddy` 0600) | nowa wartość wprost w `/danaco-nexus/danaco-config/secrets/danaco-nexus-1.0/caddy/chmura-sso-sekret` (`openssl rand -hex 32`), `deploy/instalacja.sh` kopiuje ją tutaj; test `deploy/chmura/sprawdz-sso-sekret.sh` | danaco-caddy (przeładowanie) i danaco-nexus-chmura w jednym oknie |
 | `chmura/` (`Caddyfile`, `php/`, `sso-sekret.caddy`) | konfiguracja serwera chmury z szablonów `deploy/chmura/` | `platforma/kontrole/renderuj.py`, `deploy/instalacja.sh` | render z repozytorium (bez sekretów — sekret czytany z pliku) | danaco-nexus-chmura |
 | `poczta-systemowa.json` | konto `noreply` portalu w Stalwarcie (login, hasło, serwery) | Stalwart (konto systemowe) | nowe hasło konta w Stalwarcie, zapis pliku 600 w formacie z docs/portal/README.md (też kopia w konfiguracji przedsionka) | api, worker, przedsionek, worker-przedsionek |
 | `test-poczta.env`, `test-produkcja-poczta.env`, `test-saldo-poczta.env` | skrzynki testowe w Stalwarcie do sprawdzeń po wdrożeniu (`NEXUS_TEST_LOGIN=`, `NEXUS_TEST_HASLO=`, plik 600): `test-poczta@nexus.mail.pl` (moduł Poczta, karta 61), `test-produkcja@danaco-nexus.pl` (poczta konta testu dymnego, karta 03) i `test-saldo@danaco-nexus.pl` (poczta konta z małym saldem — bez skrzynki wiadomości portalu zostają w kolejce) | konta w Stalwarcie założone przez administratora (`stalwart-cli create Account/User`), poza planem `deploy/poczta/konfiguracja.ndjson` | nowe hasło konta w Stalwarcie (`stalwart-cli update`) i zapis w pliku (600) | — |
@@ -40,7 +40,7 @@ Klucze Stripe, klucze podpisu OIDC i sekret serwera Sync Nexus One należą do N
 | `android-keystore/` (po decyzji D24, dziś brak) | klucz podpisu APK | — | **nie rotować**: nowy klucz = brak aktualizacji aplikacji na telefonach; chronić kopią poza serwerem (D24) i hasłem w menedżerze haseł właściciela | — |
 | `nexus.env.przed-cennikiem-2026-09-28`, `nexus.env.przed-opus-5-5` (root), `produkcja.env.przed-d3` | ręczne kopie sprzed zmian z 28.09.2026 — starsze wersje, bez zmiennych nieobecnych w plikach czynnych | — | **usunąć** (decyzja D45) | — |
 
-## Przedsionek — `/danaco-nexus/danaco-projects/danaco-nexus-1.0/nexus/przedsionek/konfiguracja`
+## Przedsionek — `/danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/staging/nexus/config`
 
 | Plik | Co to jest | Wymiana | Restart |
 |---|---|---|---|
@@ -48,7 +48,7 @@ Klucze Stripe, klucze podpisu OIDC i sekret serwera Sync Nexus One należą do N
 | `google-api-key` | osobny klucz Google przedsionka | `sudo -u danaco-nexus env NEXUS_VOICE_GOOGLE_KEY_FILE=<ten plik> deploy/zapisz-klucz-google.sh`, usunięcie starego w konsoli | przedsionek, worker-przedsionek |
 | `qdrant-api-key` | do Z30 kopia klucza Qdranta produkcji; po Z30 token JWT z dostępem tylko do kolekcji przedsionka (`platforma/kontrole/ODDZIELENIE-PRZEDSIONKA.md`) | do Z30 razem z produkcją (`deploy/zapisz-klucz-qdrant.sh --nowy`); po Z30 — po każdej wymianie klucza produkcji `sudo deploy/zapisz-token-qdrant-przedsionka.sh` (skrypt klucza nie nadpisuje tokenu i o tym przypomina) | przedsionek, worker-przedsionek |
 | `chmura-token` | hasło aplikacji Nexusa przedsionka w chmurze testowej (osobny Nextcloud, `deploy/chmura/README.md`) | `deploy/chmura/przedsionek.sh` zakłada brakujące; wymiana jak w produkcji, `occ.sh` z parametrami przedsionka (`NEXUS_CHMURA_*` z `przedsionek.env`) | przedsionek, worker-przedsionek |
-| `chmura-sso-sekret` | sekret logowania jednokrotnego chmury testowej — kopia `/etc/danaco/caddy/chmura-sso-sekret-przedsionek` (`root:caddy` 0640) | nowa wartość w `/etc/danaco/caddy/chmura-sso-sekret-przedsionek`, potem `deploy/chmura/przedsionek.sh` (kopiuje ją tutaj); test `deploy/chmura/sprawdz-sso-sekret.sh --adres http://127.0.0.1:8945 --z-sekretem <ten plik>` | danaco-caddy (przeładowanie) i danaco-nexus-chmura-przedsionek w jednym oknie |
+| `chmura-sso-sekret` | sekret logowania jednokrotnego chmury testowej — kopia `/danaco-nexus/danaco-config/secrets/danaco-nexus-1.0/caddy/chmura-sso-sekret-przedsionek` (`caddy:caddy` 0600) | nowa wartość w `/danaco-nexus/danaco-config/secrets/danaco-nexus-1.0/caddy/chmura-sso-sekret-przedsionek`, potem `deploy/chmura/przedsionek.sh` (kopiuje ją tutaj); test `deploy/chmura/sprawdz-sso-sekret.sh --adres http://127.0.0.1:8945 --z-sekretem <ten plik>` | danaco-caddy (przeładowanie) i danaco-nexus-chmura-przedsionek w jednym oknie |
 | `chmura/` (`Caddyfile`, `php/`, `sso-sekret.caddy`) | konfiguracja chmury testowej z szablonów `deploy/chmura/` (wartości przedsionka) | `deploy/chmura/przedsionek.sh` | danaco-nexus-chmura-przedsionek |
 | `poczta-systemowa.json` | kopia konta `noreply` portalu z produkcji (format z docs/portal/README.md, plik 600) — przedsionek nie wskazuje plików produkcji (kontrola „ścieżki etapu”) | razem z produkcją: po zmianie hasła konta w Stalwarcie zapis obu plików | przedsionek, worker-przedsionek |
 | `nexus.env`, `przedsionek.env` | zmienne środowiska; poza gniazdami bazy i Valkey bez ścieżek produkcji (kontrola „ścieżki etapu”) | edycja pliku | przedsionek, worker-przedsionek |
@@ -64,7 +64,7 @@ Klucze Stripe, klucze podpisu OIDC i sekret serwera Sync Nexus One należą do N
 | Hasło roli `nextcloud` w PostgreSQL | `produkcja/dane/nextcloud/db-haslo` i `config.php` (`dbpassword`) | `ALTER ROLE nextcloud PASSWORD …` (konto usług), ta sama wartość w `db-haslo` i `occ config:system:set dbpassword` | danaco-nexus-chmura |
 | Hasło roli `nextcloud_test` (chmura testowa przedsionka) | `przedsionek/dane/nextcloud/db-haslo` i jej `config.php` | jak `nextcloud`, z `occ.sh` przedsionka | danaco-nexus-chmura-przedsionek |
 | Hasło początkowe administratora Nextcloud | `produkcja/dane/nextcloud/admin-haslo-poczatkowe` | właściciel zmienia hasło w Nextcloud; plik usunąć | — |
-| Basic auth przedsionka (Caddy) | `/etc/danaco/caddy/przedsionek-haslo` (wpis `użytkownik skrót-bcrypt`) | `caddy hash-password`, zapis, `caddy validate --config /etc/caddy/Caddyfile`, przeładowanie | danaco-caddy |
-| Sekret SSO chmury (źródło) | `/etc/danaco/caddy/chmura-sso-sekret` | patrz `chmura-sso-sekret` wyżej | danaco-caddy, danaco-nexus-chmura |
-| Klucze DKIM poczty | `/danaco/poczta/konfiguracja/dkim/<domena>/<selektor>.key` | raz w roku: nowe selektory i rekordy DNS (deploy/poczta/README.md) | danaco-poczta |
-| Klucz podpisu Androida | `/danaco/uzytkownik/admin/klucze/android/` | nie rotować (jak wyżej) | — |
+| Basic auth przedsionka (Caddy) | `/danaco-nexus/danaco-config/secrets/danaco-nexus-1.0/caddy/przedsionek-haslo` (wpis `użytkownik skrót-bcrypt`) | `caddy hash-password`, zapis, `caddy validate --config /etc/caddy/Caddyfile`, przeładowanie | danaco-caddy |
+| Sekret SSO chmury (źródło) | `/danaco-nexus/danaco-config/secrets/danaco-nexus-1.0/caddy/chmura-sso-sekret` | patrz `chmura-sso-sekret` wyżej | danaco-caddy, danaco-nexus-chmura |
+| Klucze DKIM poczty | `/danaco-nexus/danaco-config/secrets/danaco-mail/dkim/<domena>/<selektor>.key` | raz w roku: nowe selektory i rekordy DNS (deploy/poczta/README.md) | danaco-poczta |
+| Klucz podpisu Androida | `/danaco-nexus/danaco-user/admin/klucze/android/` | nie rotować (jak wyżej) | — |

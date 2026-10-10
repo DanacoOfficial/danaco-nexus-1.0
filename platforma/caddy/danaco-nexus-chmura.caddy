@@ -7,7 +7,7 @@ cloud.danaco-nexus.pl {
 		max_size 20GB
 	}
 	log {
-		output file /danaco-nexus/danaco-services/logs/danaco-nexus-1.0/nexus/produkcja/caddy/danaco-nexus-chmura.access.log {
+		output file /danaco-nexus/danaco-services/logs/danaco-nexus-1.0/nexus/production/caddy/danaco-nexus-chmura.access.log {
 			roll_size 50MiB
 			roll_keep 60
 			roll_keep_for 720h
@@ -27,7 +27,7 @@ cloud.danaco-nexus.pl {
 		reverse_proxy 127.0.0.1:8940 {
 			# Sekret, bez którego serwer chmury odrzuca X-Nexus-User (deploy/chmura/sso-sekret.caddy).
 			# Bez pliku nagłówek jest pusty, a Caddy zapisuje błąd odczytu przy każdym żądaniu.
-			header_up X-Nexus-Sekret {file./etc/danaco/caddy/chmura-sso-sekret}
+			header_up X-Nexus-Sekret {file./danaco-nexus/danaco-config/secrets/danaco-nexus-1.0/caddy/chmura-sso-sekret}
 			# Sesja Nexusa (ciasteczko domeny danaco-nexus.pl) nie trafia do PHP chmury (Z19):
 			# forward_auth wyżej czyta ją z pierwotnego żądania, a samo nexus_session wycinamy.
 			# Pozostałe ciasteczka (oc_*, nexus_session_test) zostają; dwie ostatnie reguły sprzątają separatory.

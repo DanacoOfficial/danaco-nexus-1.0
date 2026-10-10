@@ -2,15 +2,19 @@
 # Konfiguracja aplikacji i układ jej wydań. Wczytują go wszystkie skrypty wydania/*.sh, które
 # dostają nazwę aplikacji jako pierwszy argument (wczytaj_aplikacje).
 #
-# Konfiguracja: wydania/<aplikacja>.conf (inny katalog: WYDANIA_KONFIGURACJA). Układ aplikacji:
-#   <KATALOG_APLIKACJI>/kod                    repozytorium aplikacji (KOD w konfiguracji zmienia)
-#   <KATALOG_APLIKACJI>/wersje/<znacznik>      niezmienne wersje, nazwa RRRR-MM-DD_GGMM_nr-N
-#   <KATALOG_APLIKACJI>/przedsionek/wersja     → wersje/<znacznik> (czytają jednostki systemd)
-#   <KATALOG_APLIKACJI>/produkcja/biezaca      → wersje/<znacznik> (czytają jednostki systemd)
-#   <KATALOG_APLIKACJI>/przywracanie/1…20      → wersje sprzed bieżącej, 1 = ostatnia
-#   <KATALOG_APLIKACJI>/przywracanie/bazowa    → wersja wybrana przez właściciela, poza listą
-# Dowiązania przestawia się atomowo (nowe obok, potem mv -T), więc usługa nie trafi na chwilę,
-# w której dowiązania nie ma.
+# Konfiguracja: wydania/<aplikacja>.conf (inny katalog: WYDANIA_KONFIGURACJA): KATALOG_PROJEKTU
+# i ELEMENT (domyślnie nazwa aplikacji). Układ projektu:
+#   <KATALOG_PROJEKTU>/repositories/<ELEMENT>                  repozytorium aplikacji (KOD w konfiguracji zmienia)
+#   <KATALOG_PROJEKTU>/releases/<ELEMENT>/<znacznik>           niezmienne wersje, nazwa RRRR-MM-DD_GGMM_nr-N
+#   <KATALOG_PROJEKTU>/releases/<ELEMENT>/rollback/1…20        → wersje sprzed bieżącej, 1 = ostatnia
+#   <KATALOG_PROJEKTU>/releases/<ELEMENT>/rollback/bazowa      → wersja wybrana przez właściciela, poza listą
+#   <KATALOG_PROJEKTU>/environments/staging/<ELEMENT>/app      → wersja przedsionka (czytają jednostki systemd)
+#   <KATALOG_PROJEKTU>/environments/production/<ELEMENT>/app   → wersja produkcji (czytają jednostki systemd)
+#   etapy mają obok app katalogi config/ i data/; pliki *.env etapu leżą w KATALOG_SEKRETOW/<ELEMENT>/<etap>.
+# Dopóki projekt nie ma releases/<ELEMENT>, obowiązuje poprzedni układ <KATALOG_PROJEKTU>/<ELEMENT>/{kod,wersje,
+# przedsionek/wersja,produkcja/biezaca,przywracanie} z konfiguracja/ i dane/ etapów.
+# Dowiązania są względne i przestawia się je atomowo (nowe obok, potem mv -T), więc usługa nie trafi
+# na chwilę, w której dowiązania nie ma.
 
 SKRYPTY="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
@@ -34,7 +38,8 @@ wczytaj_aplikacje() {
     exit 2
   }
 
-  KATALOG_APLIKACJI="" KOD="" GALAZ_ZRODLOWA="origin/main" HAKI="" UTWARDZ=1 ILE_PUNKTOW=20
+  KATALOG_PROJEKTU="" ELEMENT="" KATALOG_APLIKACJI="" KOD="" GALAZ_ZRODLOWA="origin/main" HAKI="" UTWARDZ=1 ILE_PUNKTOW=20
+  KATALOG_SEKRETOW="/danaco-nexus/danaco-config/secrets/danaco-nexus-1.0"
   JEDNOSTKI_PRZEDSIONKA=() JEDNOSTKI_PRODUKCJI=() KOPIA_PODPIETE=()
   ADRES_PRZEDSIONKA="" ADRES_PRODUKCJI="" SPRAWDZ_PLATFORME=0
   REPOZYTORIUM_GLOWNE="$(dirname "$SKRYPTY")" PREFIKS_REPOZYTORIUM="$APLIKACJA" SCAL_DO_REPOZYTORIUM=1
@@ -42,23 +47,40 @@ wczytaj_aplikacje() {
   # shellcheck source=/dev/null
   . "$KONFIGURACJA"
 
-  KATALOG_APLIKACJI="${KATALOG_APLIKACJI%/}"
-  case "$KATALOG_APLIKACJI" in
+  # Konfiguracja w poprzedniej postaci (KATALOG_APLIKACJI=<projekt>/<element>) wyznacza projekt i element.
+  if [ -z "$KATALOG_PROJEKTU" ] && [ -n "$KATALOG_APLIKACJI" ]; then
+    KATALOG_APLIKACJI="${KATALOG_APLIKACJI%/}"
+    KATALOG_PROJEKTU="$(dirname "$KATALOG_APLIKACJI")"
+    ELEMENT="${ELEMENT:-$(basename "$KATALOG_APLIKACJI")}"
+  fi
+  KATALOG_PROJEKTU="${KATALOG_PROJEKTU%/}"
+  ELEMENT="${ELEMENT:-$APLIKACJA}"
+  case "$KATALOG_PROJEKTU" in
     /*) ;;
     *)
-      echo "KATALOG_APLIKACJI w $KONFIGURACJA musi być ścieżką bezwzględną." >&2
+      echo "KATALOG_PROJEKTU w $KONFIGURACJA musi być ścieżką bezwzględną." >&2
       exit 2
       ;;
   esac
-  [ -d "$KATALOG_APLIKACJI" ] || {
-    echo "Nie ma katalogu aplikacji $KATALOG_APLIKACJI." >&2
-    exit 1
-  }
-  KOD="${KOD:-$KATALOG_APLIKACJI/kod}"
-  WERSJE="$KATALOG_APLIKACJI/wersje"
-  PRZEDSIONEK="$KATALOG_APLIKACJI/przedsionek/wersja"
-  BIEZACA="$KATALOG_APLIKACJI/produkcja/biezaca"
-  PRZYWRACANIE="$KATALOG_APLIKACJI/przywracanie"
+  if [ -d "$KATALOG_PROJEKTU/releases/$ELEMENT" ]; then
+    UKLAD_PROJEKTU=1
+    KATALOG_APLIKACJI=""
+    KOD="${KOD:-$KATALOG_PROJEKTU/repositories/$ELEMENT}"
+    WERSJE="$KATALOG_PROJEKTU/releases/$ELEMENT"
+    PRZYWRACANIE="$WERSJE/rollback"
+  else
+    UKLAD_PROJEKTU=0
+    KATALOG_APLIKACJI="$KATALOG_PROJEKTU/$ELEMENT"
+    [ -d "$KATALOG_APLIKACJI" ] || {
+      echo "Nie ma katalogu aplikacji: ani $KATALOG_PROJEKTU/releases/$ELEMENT, ani $KATALOG_APLIKACJI." >&2
+      exit 1
+    }
+    KOD="${KOD:-$KATALOG_APLIKACJI/kod}"
+    WERSJE="$KATALOG_APLIKACJI/wersje"
+    PRZYWRACANIE="$KATALOG_APLIKACJI/przywracanie"
+  fi
+  PRZEDSIONEK="$(katalog_etapu przedsionek)/$(nazwa_dowiazania przedsionek)"
+  BIEZACA="$(katalog_etapu produkcja)/$(nazwa_dowiazania produkcja)"
   BAZOWA="$PRZYWRACANIE/bazowa"
   # Blokada bramki i dane przyrostowych testów: w drzewie głównym repozytorium aplikacji, bo kopia
   # do budowy znika po budowie, a dwie budowy naraz (z kopii i z drzewa) muszą się wykluczać.
@@ -66,11 +88,53 @@ wczytaj_aplikacje() {
   DZIENNIKI="${DZIENNIKI_WYDAN:-/danaco-nexus/danaco-services/logs/danaco-nexus-1.0}/$APLIKACJA"
 }
 
+# Katalog etapu $1 (produkcja albo przedsionek) w układzie aplikacji.
+katalog_etapu() {
+  if [ "$UKLAD_PROJEKTU" = 1 ]; then
+    case "$1" in
+      produkcja) printf '%s\n' "$KATALOG_PROJEKTU/environments/production/$ELEMENT" ;;
+      przedsionek) printf '%s\n' "$KATALOG_PROJEKTU/environments/staging/$ELEMENT" ;;
+      *) return 2 ;;
+    esac
+  else
+    printf '%s\n' "$KATALOG_APLIKACJI/$1"
+  fi
+}
+
+# Dowiązanie etapu $1 na wersję: app w układzie projektu, biezaca albo wersja w poprzednim.
+nazwa_dowiazania() {
+  if [ "$UKLAD_PROJEKTU" = 1 ]; then
+    echo app
+  elif [ "$1" = produkcja ]; then
+    echo biezaca
+  else
+    echo wersja
+  fi
+}
+
+# Katalog danych i konfiguracji etapu $1.
+dane_etapu() { if [ "$UKLAD_PROJEKTU" = 1 ]; then echo "$(katalog_etapu "$1")/data"; else echo "$(katalog_etapu "$1")/dane"; fi; }
+konfiguracja_etapu() { if [ "$UKLAD_PROJEKTU" = 1 ]; then echo "$(katalog_etapu "$1")/config"; else echo "$(katalog_etapu "$1")/konfiguracja"; fi; }
+
+# Katalog plików *.env etapu $1: sekrety projektu w układzie projektu, konfiguracja etapu w poprzednim.
+sekrety_etapu() {
+  if [ "$UKLAD_PROJEKTU" = 1 ]; then
+    case "$1" in
+      produkcja) echo "$KATALOG_SEKRETOW/$ELEMENT/production" ;;
+      przedsionek) echo "$KATALOG_SEKRETOW/$ELEMENT/staging" ;;
+      *) return 2 ;;
+    esac
+  else
+    konfiguracja_etapu "$1"
+  fi
+}
+
 # Punkty cofnięcia dawnego układu (produkcja/poprzednie, produkcja/bazowa) chronią wersje, których
 # wspólne skrypty nie widzą: sprzątanie usunęłoby je, a cofnięcie by ich nie znalazło. Zmiany etapów
 # i sprzątanie odmawiają, dopóki migracja nie przeniesie ich do przywracanie/.
 odmow_ukladu_sprzed_migracji() {
   local dawny
+  [ "$UKLAD_PROJEKTU" = 1 ] && return 0
   for dawny in "$KATALOG_APLIKACJI/produkcja/poprzednie" "$KATALOG_APLIKACJI/produkcja/bazowa"; do
     if [ -e "$dawny" ] || [ -L "$dawny" ]; then
       echo "ODMOWA: $dawny to punkty cofnięcia dawnego układu — najpierw migracja do $PRZYWRACANIE: $SKRYPTY/migracja-ukladu.sh $APLIKACJA (nic nie zmieniono)." >&2
@@ -79,14 +143,28 @@ odmow_ukladu_sprzed_migracji() {
   done
 }
 
-# Katalog dziennika etapu (budowa, przedsionek, produkcja), zakładany przy pierwszym zapisie.
-dziennik_etapu() { mkdir -p "$DZIENNIKI/$1" && printf '%s\n' "$DZIENNIKI/$1"; }
+# Katalog dziennika etapu (budowa, przedsionek, produkcja), zakładany przy pierwszym zapisie;
+# w układzie projektu katalogi nazywają się build, staging i production.
+katalog_dziennika() {
+  if [ "$UKLAD_PROJEKTU" = 1 ]; then
+    case "$1" in
+      budowa) echo "$DZIENNIKI/build" ;;
+      przedsionek) echo "$DZIENNIKI/staging" ;;
+      produkcja) echo "$DZIENNIKI/production" ;;
+      *) echo "$DZIENNIKI/$1" ;;
+    esac
+  else
+    echo "$DZIENNIKI/$1"
+  fi
+}
+dziennik_etapu() { mkdir -p "$(katalog_dziennika "$1")" && katalog_dziennika "$1"; }
 
 # Wersje w magazynie od najstarszej, bez plików ukrytych. Kolejność po dacie i godzinie z nazwy,
 # wspólna dla nazw dawnych (20261006-185828-<commit>) i obecnych (2026-10-06_1858_nr-12): klucz
 # to pierwsze 12 cyfr nazwy, a w tej samej minucie numer wydania.
 lista_wersji() {
-  find "$WERSJE" -mindepth 1 -maxdepth 1 ! -name '.*' -printf '%f\n' 2>/dev/null |
+  # Wersja ma nazwę zaczynającą się od daty; w magazynie leżą też rollback/ i (Nexus One) repo/.
+  find "$WERSJE" -mindepth 1 -maxdepth 1 -name '[0-9]*' -printf '%f\n' 2>/dev/null |
     awk '{ k = $0; gsub(/[^0-9]/, "", k); nr = 0
              if (match($0, /_nr-[0-9]+/)) nr = substr($0, RSTART + 4, RLENGTH - 4)
              printf "%s\t%09d\t%s\n", substr(k, 1, 12), nr, $0 }' | LC_ALL=C sort | cut -f3-
@@ -96,10 +174,12 @@ lista_wersji() {
 znacznik_z() { if [ -L "$1" ]; then basename "$(readlink -f "$1")"; fi; }
 
 # Przestawia dowiązanie $1 na $2 jednym rename(2): dowiązanie tymczasowe obok i mv -T.
+# Cel zapisuje się względem katalogu dowiązania, więc przeniesienie projektu nie zrywa dowiązań.
 przestaw() {
-  local tymczasowe
+  local tymczasowe cel
   tymczasowe="$(dirname "$1")/.$(basename "$1").nowe"
-  ln -sfn "$2" "$tymczasowe"
+  cel="$(realpath -m --relative-to="$(dirname "$1")" "$2")"
+  ln -sfn "$cel" "$tymczasowe"
   mv -T "$tymczasowe" "$1"
 }
 

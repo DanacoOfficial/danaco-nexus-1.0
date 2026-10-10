@@ -19,7 +19,7 @@ danaco-nexus.pl {
 		max_size 2GB
 	}
 	log {
-		output file /danaco-nexus/danaco-services/logs/danaco-nexus-1.0/nexus-home/produkcja/caddy/danaco-nexus.access.log {
+		output file /danaco-nexus/danaco-services/logs/danaco-nexus-1.0/nexus-home/production/caddy/danaco-nexus.access.log {
 			roll_size 50MiB
 			roll_keep 60
 			roll_keep_for 720h
@@ -62,7 +62,7 @@ danaco-nexus.pl {
 	# Regulamin, polityka prywatności, cookies i kontakt są dokumentami platformy i podaje je Nexus Home.
 	@adresy_witryny path /nexus /nexus/* /cennik /cennik/* /zastosowania /zastosowania/* /start /start/* /portal /portal/*
 	redir @adresy_witryny https://nexus.danaco-nexus.pl{uri} 301
-	import danaco-nexus-home-strona /danaco-nexus/danaco-projects/danaco-nexus-1.0/nexus-home/produkcja/biezaca/strona
+	import danaco-nexus-home-strona /danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/production/nexus-home/app/strona
 }
 
 www.danaco-nexus.pl {
@@ -96,7 +96,7 @@ test.danaco-nexus.pl {
 		}
 	}
 	basic_auth @z_zewnatrz {
-		import /etc/danaco/caddy/przedsionek-haslo
+		import /danaco-nexus/danaco-config/secrets/danaco-nexus-1.0/caddy/przedsionek-haslo
 	}
 	@kompresja not path /nexus-one/* /nexus-one2/*
 	encode @kompresja zstd gzip
@@ -104,7 +104,7 @@ test.danaco-nexus.pl {
 		max_size 2GB
 	}
 	log {
-		output file /danaco-nexus/danaco-services/logs/danaco-nexus-1.0/nexus-home/przedsionek/caddy/danaco-nexus-przedsionek.access.log {
+		output file /danaco-nexus/danaco-services/logs/danaco-nexus-1.0/nexus-home/staging/caddy/danaco-nexus-przedsionek.access.log {
 			roll_size 20MiB
 			roll_keep 60
 			roll_keep_for 720h
@@ -136,7 +136,7 @@ test.danaco-nexus.pl {
 				copy_headers X-Nexus-User
 			}
 			reverse_proxy 127.0.0.1:8945 {
-				header_up X-Nexus-Sekret {file./etc/danaco/caddy/chmura-sso-sekret-przedsionek}
+				header_up X-Nexus-Sekret {file./danaco-nexus/danaco-config/secrets/danaco-nexus-1.0/caddy/chmura-sso-sekret-przedsionek}
 				# Ciasteczko sesji przedsionka nie trafia do PHP chmury (jak Z19 w bloku cloud).
 				header_up Cookie "(^|;)\s*nexus_session(_test)?=[^;]*" "$1"
 				header_up Cookie ";\s*;" ";"
@@ -155,5 +155,5 @@ test.danaco-nexus.pl {
 	handle /api/* {
 		import danaco-nexus-aplikacja-proxy 127.0.0.1:8950
 	}
-	import danaco-nexus-home-strona /danaco-nexus/danaco-projects/danaco-nexus-1.0/nexus-home/przedsionek/wersja/strona
+	import danaco-nexus-home-strona /danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/staging/nexus-home/app/strona
 }

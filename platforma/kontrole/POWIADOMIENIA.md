@@ -19,7 +19,7 @@ cykliczna świeciłaby na czerwono przy każdym przebiegu (brak kopii) albo nie 
 1. Pakiety: `sudo apt install msmtp-mta bsd-mailx` (`/usr/sbin/sendmail` dla mdadm i powiadomień,
    `/usr/bin/mail` dla smartd — skrypt `/etc/smartmontools/run.d/10mail` bez niego nic nie wysyła).
 2. Hasło konta nadawcy (to samo konto co poczta systemowa portalu), bez wypisywania:
-   `sudo sh -c 'umask 077; python3 -c "import json,sys; print(json.load(open(sys.argv[1]))[\"password\"])" /danaco-nexus/danaco-projects/danaco-nexus-1.0/nexus/produkcja/konfiguracja/poczta-systemowa.json > /etc/danaco/msmtp-haslo'`
+   `sudo sh -c 'umask 077; python3 -c "import json,sys; print(json.load(open(sys.argv[1]))[\"password\"])" /danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/production/nexus/config/poczta-systemowa.json > /etc/danaco/msmtp-haslo'`
 3. `/etc/msmtprc` (root, 600):
    ```
    defaults

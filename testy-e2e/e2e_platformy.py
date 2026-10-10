@@ -94,7 +94,7 @@ URZADZENIE_TESTU = "Testy E2E platformy"
 TRESC_NIE_PROTOBUF = b"\xff\xff"
 LIMIT_S = 60
 PLIK_KONTA = "/danaco-nexus/danaco-projects/danaco-nexus-1.0/nexus-home/{etap}/konfiguracja/dym-konto.env"
-PLIK_BRAMY = "/etc/danaco/nexus-one/przedsionek-konto-testowe.env"
+PLIK_BRAMY = "/danaco-nexus/danaco-config/secrets/danaco-nexus-1.0/nexus-one/przedsionek-konto-testowe.env"
 
 
 @dataclass(frozen=True)

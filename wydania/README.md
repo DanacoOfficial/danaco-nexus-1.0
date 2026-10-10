@@ -38,7 +38,7 @@ Katalog nie zbiera plików roboczych. Wersje aplikacji sprząta `sprzataj.sh <ap
 ## Użycie
 
 ```bash
-W=/danaco-nexus/danaco-projects/danaco-nexus-1.0/repozytorium/wydania
+W=/danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/danaco-nexus-1.0/wydania
 NEXUS_BRAMKA_PELNA=1 NEXUS_PATH_USLUGI='…' $W/zbuduj.sh nexus   # wersja z origin/main, ostatni wiersz: znacznik
 sudo $W/wypchnij.sh nexus przedsionek                          # najnowsza wersja do przedsionka + test dymny + E2E
 sudo $W/wypchnij.sh nexus produkcja                            # to, co w przedsionku (E2E zielone), na produkcję

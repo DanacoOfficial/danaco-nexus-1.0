@@ -280,7 +280,9 @@ def test_promocje_punkty_przywracania_cofniecie_i_sprzatanie(proba: Proba) -> No
         "5": z[1],
         "6": z[0],
     }
-    assert os.path.isabs(os.readlink(proba.biezaca))
+    # Względne dowiązanie przeżywa przeniesienie katalogu projektu.
+    assert not os.path.isabs(os.readlink(proba.biezaca))
+    assert proba.biezaca.resolve() == (proba.wersje / z[6]).resolve()
     restarty = proba.atrapy()
     assert restarty.count("systemctl restart probna.service") == 7
     assert restarty.count("systemctl restart probna-worker.service") == 7
@@ -637,7 +639,8 @@ def test_konfiguracje_aplikacji_poprawne() -> None:
             [
                 "bash",
                 "-c",
-                f'set -eu; . "{konfiguracja}"; [ -n "$KATALOG_APLIKACJI" ]; declare -p JEDNOSTKI_PRODUKCJI',
+                f'set -eu; . "{konfiguracja}"; [ "${{KATALOG_PROJEKTU#/}}" != "$KATALOG_PROJEKTU" ]; '
+                "declare -p JEDNOSTKI_PRODUKCJI",
             ],
             capture_output=True,
             text=True,

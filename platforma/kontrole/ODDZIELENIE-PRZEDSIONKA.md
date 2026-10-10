@@ -24,11 +24,11 @@ Restart dotyka produkcji tylko w krokach 3 (PostgreSQL — gdy nie było go w ok
 1. **Konto i grupy.**
    ```
    sudo groupadd --system danaco-nexus-gniazda
-   sudo useradd --system --user-group --home-dir /danaco-nexus/danaco-projects/danaco-nexus-1.0/nexus/przedsionek/dane --shell /usr/sbin/nologin danaco-nexus-test
+   sudo useradd --system --user-group --home-dir /danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/staging/nexus/data --shell /usr/sbin/nologin danaco-nexus-test
    sudo usermod -aG danaco-nexus-gniazda,ekran danaco-nexus-test      # ekran: Xvfb :99 jak w produkcji
    id danaco-nexus-test                                               # bez danaco-nexus i programy-zapis
-   sudo install -d -o danaco-nexus-test -g danaco-nexus-test -m 700 /danaco/cache/konta/danaco-nexus-test \
-     /danaco/cache/konta/danaco-nexus-test/tmp /danaco/cache/konta/danaco-nexus-test/xdg
+   sudo install -d -o danaco-nexus-test -g danaco-nexus-test -m 700 /danaco-nexus/danaco-cache/konta/danaco-nexus-test \
+     /danaco-nexus/danaco-cache/konta/danaco-nexus-test/tmp /danaco-nexus/danaco-cache/konta/danaco-nexus-test/xdg
    printf 'd /run/danaco-nexus-gniazda 0750 danaco-nexus danaco-nexus-gniazda -\n' | sudo tee /etc/tmpfiles.d/danaco-nexus-gniazda.conf
    sudo systemd-tmpfiles --create /etc/tmpfiles.d/danaco-nexus-gniazda.conf
    ```
@@ -45,16 +45,16 @@ Restart dotyka produkcji tylko w krokach 3 (PostgreSQL — gdy nie było go w ok
 5. **Pliki przedsionka:**
    ```
    sudo systemctl stop danaco-nexus-przedsionek danaco-nexus-worker-przedsionek
-   sudo chown -R danaco-nexus-test:danaco-nexus-test /danaco-nexus/danaco-projects/danaco-nexus-1.0/nexus/przedsionek/dane \
-     /danaco-nexus/danaco-projects/danaco-nexus-1.0/nexus/przedsionek/konfiguracja /danaco-nexus/danaco-projects/danaco-nexus-1.0/nexus/przedsionek/logi
-   sudo -u danaco-nexus-test install -d -m 700 /danaco-nexus/danaco-projects/danaco-nexus-1.0/nexus/przedsionek/dane/run /danaco-nexus/danaco-projects/danaco-nexus-1.0/nexus/przedsionek/dane/valkey
+   sudo chown -R danaco-nexus-test:danaco-nexus-test /danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/staging/nexus/data \
+     /danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/staging/nexus/config /danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/staging/nexus/data/logs
+   sudo -u danaco-nexus-test install -d -m 700 /danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/staging/nexus/data/run /danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/staging/nexus/data/valkey
    sudo deploy/zapisz-token-qdrant-przedsionka.sh        # zakłada kolekcje przedsionka, zapisuje JWT (600)
    ```
 6. **Zmienne przedsionka** (`nexus.env` i `przedsionek.env` przedsionka, jako `danaco-nexus-test`):
    `NEXUS_DATABASE_URL=postgresql+asyncpg://nexus_test_app@/nexus_przedsionek?host=/run/danaco-nexus-gniazda&port=5433`,
-   `NEXUS_REDIS_URL=unix:///danaco-nexus/danaco-projects/danaco-nexus-1.0/nexus/przedsionek/dane/run/valkey.sock?db=0`,
-   `NEXUS_QDRANT_API_KEY_FILE=/danaco-nexus/danaco-projects/danaco-nexus-1.0/nexus/przedsionek/konfiguracja/qdrant-api-key`.
-7. **Konto silnika (D16):** osobne konto — `sudo -u danaco-nexus-test env NEXUS_USLUGA_UZYTKOWNIK=danaco-nexus-test NEXUS_CLAUDE_PROFILE_DIR=/danaco-nexus/danaco-projects/danaco-nexus-1.0/nexus/przedsionek/dane/claude-profil deploy/zapisz-token.sh`;
+   `NEXUS_REDIS_URL=unix:///danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/staging/nexus/data/run/valkey.sock?db=0`,
+   `NEXUS_QDRANT_API_KEY_FILE=/danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/staging/nexus/config/qdrant-api-key`.
+7. **Konto silnika (D16):** osobne konto — `sudo -u danaco-nexus-test env NEXUS_USLUGA_UZYTKOWNIK=danaco-nexus-test NEXUS_CLAUDE_PROFILE_DIR=/danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/staging/nexus/data/claude-profil deploy/zapisz-token.sh`;
    wspólne — zostaje kopia tokenu w profilu przedsionka, decyzja zapisana w repozytorium (`docs/zgodnosc`).
 8. **Jednostki:** render z nowymi wartościami, `install` przedsionka, workera przedsionka
    i `danaco-nexus-valkey-przedsionek`, `daemon-reload`, `systemctl enable danaco-nexus-valkey-przedsionek`,
@@ -63,7 +63,7 @@ Restart dotyka produkcji tylko w krokach 3 (PostgreSQL — gdy nie było go w ok
    `systemctl restart danaco-nexus-chmura-przedsionek`, potem `deploy/chmura/przedsionek.sh --sprawdz`.
 
 Dostęp nowego konta do zasobów wspólnych (sprawdzone 29.09.2026, odczyt): wydania `aplikacja/wersje/*` — 755,
-pliki czytelne dla innych (kod i `.venv` przedsionka działają); `/danaco/cache/*` — katalogi `admin` 755/775, więc
+pliki czytelne dla innych (kod i `.venv` przedsionka działają); `/danaco-nexus/danaco-cache/*` — katalogi `admin` 755/775, więc
 oba konta usług (`danaco-nexus` nie jest w grupie `admin`) mają tylko odczyt — przedsionek dostaje to samo co
 produkcja, a własne pamięci podręczne trzyma w `przedsionek/dane/cache` (Z13). Bez grupy `programy-zapis`
 przedsionek nie zapisze do `/danaco-nexus/danaco-programs` (np. modeli pobieranych na żądanie) — świadomie; zadania próbne
@@ -72,11 +72,11 @@ na modelach już pobranych.
 ## Sprawdzenie (kryteria Z30)
 
 - `systemctl show danaco-nexus-przedsionek -p User` → `User=danaco-nexus-test`.
-- `sudo -u danaco-nexus-test cat /danaco-nexus/danaco-projects/danaco-nexus-1.0/nexus/produkcja/konfiguracja/stripe-klucz` → Permission denied.
+- `sudo -u danaco-nexus-test cat /danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/production/nexus/config/stripe-klucz` → Permission denied.
 - `sudo -u danaco-nexus-test env LD_LIBRARY_PATH=/danaco-nexus/danaco-services/postgresql/usr/lib/x86_64-linux-gnu /danaco-nexus/danaco-services/postgresql/usr/lib/postgresql/18/bin/psql -h /run/danaco-nexus-gniazda -p 5433 -U nexus_test_app -d nexus -c 'SELECT 1'`
   → odmowa (`no pg_hba.conf entry`); ten sam z `-d nexus_przedsionek` → `1`.
 - Token przedsionka na kolekcji produkcji → 403:
-  `sudo -u danaco-nexus-test sh -c 'printf "api-key: %s\n" "$(cat /danaco-nexus/danaco-projects/danaco-nexus-1.0/nexus/przedsionek/konfiguracja/qdrant-api-key)" > "$TMPDIR/h"; curl -s -o /dev/null -w "%{http_code}\n" -H @"$TMPDIR/h" http://127.0.0.1:6335/collections/nexus_documents; rm -f "$TMPDIR/h"'`.
+  `sudo -u danaco-nexus-test sh -c 'printf "api-key: %s\n" "$(cat /danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/staging/nexus/config/qdrant-api-key)" > "$TMPDIR/h"; curl -s -o /dev/null -w "%{http_code}\n" -H @"$TMPDIR/h" http://127.0.0.1:6335/collections/nexus_documents; rm -f "$TMPDIR/h"'`.
 - `cmp` tokenów Claude produkcji i przedsionka → różne albo zapis decyzji D16.
 - `curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8950/api/health` → 200; lista kontrolna ręczna
   przedsionka (logowanie, zadanie próbne z załącznikiem, baza wiedzy).

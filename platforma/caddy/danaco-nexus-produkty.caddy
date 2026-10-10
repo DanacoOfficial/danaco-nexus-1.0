@@ -15,7 +15,7 @@ poczta.danaco-nexus.pl {
 	import danaco-nexus-bez-indeksu
 	encode zstd gzip
 	log {
-		output file /danaco-nexus/danaco-services/logs/danaco-nexus-1.0/nexus-mail/produkcja/caddy/poczta.access.log {
+		output file /danaco-nexus/danaco-services/logs/danaco-nexus-1.0/nexus-mail/production/caddy/poczta.access.log {
 			roll_size 50MiB
 			roll_keep 60
 			roll_keep_for 720h
@@ -29,7 +29,7 @@ test-one.danaco-nexus.pl {
 	import danaco-nexus-przedsionek
 	@z_zewnatrz not remote_ip 127.0.0.1/32 ::1
 	basic_auth @z_zewnatrz {
-		import /etc/danaco/caddy/przedsionek-haslo
+		import /danaco-nexus/danaco-config/secrets/danaco-nexus-1.0/caddy/przedsionek-haslo
 	}
 	# W handle, bo samo redir wykonuje się przed basic_auth i ominęłoby hasło.
 	handle {
@@ -41,10 +41,10 @@ test-poczta.danaco-nexus.pl {
 	import danaco-nexus-przedsionek
 	@z_zewnatrz not remote_ip 127.0.0.1/32 ::1
 	basic_auth @z_zewnatrz {
-		import /etc/danaco/caddy/przedsionek-haslo
+		import /danaco-nexus/danaco-config/secrets/danaco-nexus-1.0/caddy/przedsionek-haslo
 	}
 	log {
-		output file /danaco-nexus/danaco-services/logs/danaco-nexus-1.0/nexus-mail/przedsionek/caddy/test-poczta.access.log {
+		output file /danaco-nexus/danaco-services/logs/danaco-nexus-1.0/nexus-mail/staging/caddy/test-poczta.access.log {
 			roll_size 50MiB
 			roll_keep 20
 			roll_keep_for 720h

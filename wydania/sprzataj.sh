@@ -84,8 +84,8 @@ przytnij_dziennik_promocji() {
   mv -f "$tmp" "$dziennik"
 }
 if [ "$WYKONAJ" -eq 1 ]; then
-  przytnij_dziennik_promocji "$DZIENNIKI/przedsionek/promocje.log"
-  przytnij_dziennik_promocji "$DZIENNIKI/produkcja/promocje.log"
+  przytnij_dziennik_promocji "$(katalog_dziennika przedsionek)/promocje.log"
+  przytnij_dziennik_promocji "$(katalog_dziennika produkcja)/promocje.log"
 fi
 
 CHRONIONE=$(
@@ -143,6 +143,6 @@ usun_wersje_z_hakami() {
 
 while IFS= read -r znacznik; do
   usun_wersje_z_hakami "$znacznik"
-  rm -f "$DZIENNIKI/budowa/wydanie-${znacznik:?}.log"
+  rm -f "$(katalog_dziennika budowa)/wydanie-${znacznik:?}.log"
   echo "usunięte: $znacznik"
 done <<<"$DO_USUNIECIA"

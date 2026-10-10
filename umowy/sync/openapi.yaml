@@ -16,8 +16,8 @@ info:
     ## Adresy i sekret
     | Etap | Serwer Sync (pętla zwrotna) | Plik sekretu serwera Sync | Plik sekretu Home |
     |---|---|---|---|
-    | produkcja | `http://127.0.0.1:8991` | `/etc/danaco/nexus-one/sync-sekret` | `nexus-home/produkcja/konfiguracja/sekrety/nexus-one-sync-sekret` |
-    | przedsionek | `http://127.0.0.1:8981` | `/etc/danaco/nexus-one/sync-sekret-test` | `nexus-home/przedsionek/konfiguracja/sekrety/nexus-one-sync-sekret` |
+    | produkcja | `http://127.0.0.1:8991` | `/danaco-nexus/danaco-config/secrets/danaco-nexus-1.0/nexus-one/sync-sekret` | `nexus-home/produkcja/konfiguracja/sekrety/nexus-one-sync-sekret` |
+    | przedsionek | `http://127.0.0.1:8981` | `/danaco-nexus/danaco-config/secrets/danaco-nexus-1.0/nexus-one/sync-sekret-test` | `nexus-home/przedsionek/konfiguracja/sekrety/nexus-one-sync-sekret` |
 
     Obie strony używają tych samych bajtów sekretu (jedna linia znaków URL-safe, co najmniej 32);
     białe znaki na końcu pliku nie należą do sekretu. Serwer Sync czyta sekret przy starcie

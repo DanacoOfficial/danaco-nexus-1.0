@@ -31,7 +31,7 @@ importuje, kończy się błędem `File to import not found`.
 
 ## Sekrety
 
-Caddy czyta je wprost z `/etc/danaco/caddy/` (`root:caddy`, `0640`): `przedsionek-haslo` (`import` w
+Caddy czyta je wprost z `/danaco-nexus/danaco-config/secrets/danaco-nexus-1.0/caddy/` (`caddy:caddy`, `0600`; katalogi root 0711): `przedsionek-haslo` (`import` w
 `basic_auth` każdego przedsionka), `chmura-sso-sekret` (`{file.…}` w bloku `cloud.`) i
 `chmura-sso-sekret-przedsionek` (`{file.…}` w trasie `/chmura/*` bloku `test.`; brak pliku daje pusty
 nagłówek, czyli brak logowania jednokrotnego, a nie błąd wczytania). Treści sekretów nie ma w repozytorium.
@@ -59,7 +59,7 @@ R=$N/repozytorium/platforma/caddy        # ten katalog po scaleniu gałęzi dome
 ### 1. Kontrola wstępna i punkt powrotu
 
 ```bash
-sudo test -f /etc/danaco/caddy/przedsionek-haslo && sudo test -f /etc/danaco/caddy/chmura-sso-sekret && echo sekrety-ok
+sudo test -f /danaco-nexus/danaco-config/secrets/danaco-nexus-1.0/caddy/przedsionek-haslo && sudo test -f /danaco-nexus/danaco-config/secrets/danaco-nexus-1.0/caddy/chmura-sso-sekret && echo sekrety-ok
 K=$N/nexus/kopie-caddy-$(date +%Y%m%d-%H%M)
 sudo mkdir -p "$K" && sudo cp -a /etc/caddy/. "$K"/
 diff -u /etc/caddy/witryny/danaco-nexus.caddy <(git -C $N/repozytorium show main:platforma/caddy/danaco-nexus.caddy)
@@ -83,7 +83,7 @@ for f in $R/*.caddy; do caddy fmt $f | diff -q - $f; done        # brak wyjścia
 ```
 
 Ścieżki dzienników i `admin` są przestawione, bo walidacja jako root otworzyłaby dzienniki i mogłaby założyć
-pliki należące do roota. Sekrety w kopii zostają pod `/etc/danaco/caddy/` (walidacja je czyta, więc `sudo`).
+pliki należące do roota. Sekrety w kopii zostają pod `/danaco-nexus/danaco-config/secrets/danaco-nexus-1.0/caddy/` (walidacja je czyta, więc `sudo`).
 
 ### 3. Instalacja i przeładowanie
 

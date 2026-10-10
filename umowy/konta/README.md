@@ -25,7 +25,7 @@ uv pip install --python .venv/bin/python -e "$NEXUS_HOME_KOD/backend" aiosqlite 
 .venv/bin/pytest
 ```
 
-`NEXUS_HOME_KOD` to katalog repozytorium nexus-home (`/danaco-nexus/danaco-projects/danaco-nexus-1.0/nexus-home/kod` albo jego worktree). Bramka: `BRAMKA_PYTHON=$PWD/.venv/bin/python bramka umowy/konta`.
+`NEXUS_HOME_KOD` to katalog repozytorium nexus-home (`/danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/nexus-home` albo jego worktree). Bramka: `BRAMKA_PYTHON=$PWD/.venv/bin/python bramka umowy/konta`.
 
 Co sprawdzają testy:
 - `test_specyfikacja.py` — poprawność OpenAPI 3.1, `x-stan` przy każdej operacji, zgodność wyliczeń (aplikacje, klienci, zakresy) ze stałymi w kodzie Home;
