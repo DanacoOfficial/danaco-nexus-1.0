@@ -108,7 +108,11 @@ describe('composer', () => {
     expect(releaseAt.getTime() - now.getTime()).toBe(UNDO_SECONDS * 1000);
     expect(fake.calls.find((call) => call.name === 'submit')?.args[0]).toMatchObject({
       emailId: 'd1',
-      sendAt: { from: 'jan@example.com', recipients: ['anna@example.com', 'ukryty@example.com'] },
+      sendAt: {
+        holdForSeconds: UNDO_SECONDS,
+        from: 'jan@example.com',
+        recipients: ['anna@example.com', 'ukryty@example.com'],
+      },
     });
     expect(composer.savedDraft).toBeNull();
     expect(await composer.undo(submissionId)).toBe(true);
@@ -130,6 +134,9 @@ describe('composer', () => {
       later,
     );
     expect(releaseAt).toBe(later);
+    expect(fake.calls.find((call) => call.name === 'submit')?.args[0]).toMatchObject({
+      sendAt: { at: later },
+    });
     fake.refuseCancel();
     expect(await composer.undo('s1')).toBe(false);
   });

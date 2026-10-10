@@ -61,7 +61,7 @@ export interface Folders {
 
 /**
  * Saves drafts and sends. Every message is released by the server only after the undo window (or
- * at the chosen later time): the submission waits in the queue with `HOLDUNTIL`, so cancelling
+ * at the chosen later time): the submission waits in the queue (`HOLDFOR`/`HOLDUNTIL`), so cancelling
  * works even if this tab is closed right after "Send".
  */
 export class Composer {
@@ -98,7 +98,9 @@ export class Composer {
       identityId,
       draftsMailboxId: this.folders.drafts,
       sentMailboxId: this.folders.sent,
-      sendAt: { at: releaseAt, from: draft.identity.email, recipients },
+      sendAt: sendAt
+        ? { at: sendAt, from: draft.identity.email, recipients }
+        : { holdForSeconds: UNDO_SECONDS, from: draft.identity.email, recipients },
     });
     this.submitted.set(submissionId, emailId);
     // The sent message is no longer a draft of this composer; saving again must not replace it.
