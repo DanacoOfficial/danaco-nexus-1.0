@@ -37,6 +37,24 @@ function zajety(przycisk, wlacz) {
   przycisk.disabled = wlacz;
 }
 
+// Tylko adresy https (strony Stripe); inny schemat w odnośniku nie trafia.
+function bezpiecznyAdres(adres) {
+  try {
+    return adres && new URL(adres).protocol === "https:" ? adres : "";
+  } catch {
+    return "";
+  }
+}
+
+const przekazane = new Set();
+
+// Powrót „Wstecz” ze Stripe odtwarza stronę z pamięci przeglądarki razem z zablokowanym przyciskiem.
+window.addEventListener("pageshow", (zdarzenie) => {
+  if (!zdarzenie.persisted) return;
+  for (const przycisk of przekazane) zajety(przycisk, false);
+  przekazane.clear();
+});
+
 // Operacje płatności kończą się przejściem do Stripe (Checkout albo portal rozliczeń).
 async function doStripe(przycisk, sciezka, cialo, miejsceBledu) {
   miejsceBledu.textContent = "";
@@ -44,6 +62,7 @@ async function doStripe(przycisk, sciezka, cialo, miejsceBledu) {
   const wynik = await zapytaj("POST", sciezka, cialo);
   if (!wynik) return;
   if (wynik.ok && wynik.dane && wynik.dane.url) {
+    przekazane.add(przycisk);
     window.location.assign(wynik.dane.url);
     return;
   }
@@ -70,9 +89,10 @@ function pokazPlan(subskrypcja) {
 
   const faktura = subskrypcja.faktura_do_zaplaty;
   const zaplac = szukaj("[data-zaplac]");
-  zaplac.hidden = !(faktura && faktura.strona_url);
-  if (faktura && faktura.strona_url) {
-    zaplac.href = faktura.strona_url;
+  const doZaplaty = faktura && bezpiecznyAdres(faktura.strona_url);
+  zaplac.hidden = !doZaplaty;
+  if (doZaplaty) {
+    zaplac.href = doZaplaty;
     zaplac.target = "_blank";
     zaplac.rel = "noopener";
   }
@@ -261,14 +281,14 @@ async function wczytajFaktury(odswiez) {
     szczegoly.textContent = `${data(faktura.wystawiona_at)} · ${kwota(faktura.kwota_gr)} · ${status}`;
     tekst.append(numer, szczegoly);
     wiersz.append(tekst);
-    const adres = faktura.pdf_url || faktura.strona_url;
+    const adres = bezpiecznyAdres(faktura.pdf_url) || bezpiecznyAdres(faktura.strona_url);
     if (adres) {
       const odnosnik = document.createElement("a");
       odnosnik.className = "przycisk przycisk--drugi przycisk--maly";
       odnosnik.href = adres;
       odnosnik.target = "_blank";
       odnosnik.rel = "noopener";
-      odnosnik.textContent = faktura.pdf_url ? "Pobierz PDF" : "Zobacz";
+      odnosnik.textContent = adres === faktura.pdf_url ? "Pobierz PDF" : "Zobacz";
       odnosnik.setAttribute("aria-label", `${odnosnik.textContent}: ${numer.textContent}`);
       wiersz.append(odnosnik);
     }
