@@ -1,6 +1,6 @@
 [Unit]
-Description=Danaco Nexus — raport marży planów w poniedziałek rano (włącza właściciel, S36)
-Documentation=file://@NEXUS_KOD@/deploy/lejek/README.md
+Description=Danaco Nexus — raport marży planów w poniedziałek rano (Nexus Home, S36)
+Documentation=file://@NEXUS_HOME_PRODUKCJA_KOD@/deploy/README.md
 
 [Timer]
 OnCalendar=Mon *-*-* 07:00:00 Europe/Warsaw
