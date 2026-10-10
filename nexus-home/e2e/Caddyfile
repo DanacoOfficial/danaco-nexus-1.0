@@ -12,6 +12,13 @@
 		reverse_proxy 127.0.0.1:{$E2E_PORT_API}
 	}
 
+	# Skrypt pomiaru czasu na stronie serwuje na serwerze brama z usługi danaco-diagnostic, nie strona/;
+	# tu pusty skrypt, żeby jego brak nie był błędem konsoli w każdym scenariuszu.
+	handle /_o.js {
+		header Content-Type "text/javascript; charset=utf-8"
+		respond "" 200
+	}
+
 	handle {
 		root * {$E2E_STRONA}
 		header Content-Security-Policy "default-src 'self'"
