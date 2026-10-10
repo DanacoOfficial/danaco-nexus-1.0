@@ -104,19 +104,9 @@ konta, tylko kolejną przestrzenią.
 | Sesje i klucze urządzeń | `sessions.owner_id`, `device_tokens.owner_id` |
 | Kredyty i ich księga | `platnosci_kredyty`, `platnosci_kredyty_ruchy` |
 
-Konto do testów bez przechodzenia przez płatność zakłada się poleceniem:
-
-```bash
-deploy/nexus-cli.sh konto-testowe --email tester@example.com --plan pro
-```
-
-Polecenie przydziela kredyty planu i zakłada aktywną subskrypcję tego planu (bez Stripe), dzięki czemu konto
-ma też usługę Nexus w aplikacji Nexus One. Kod planu spoza katalogu kończy się błędem, a subskrypcja powiązana
-ze Stripe nie jest nadpisywana.
-
-Zakładanie konta klienta przebiega normalną drogą (rejestracja w portalu, zakup planu);
-polecenie wyżej pomija tylko płatność, a poza tym konto niczym się nie różni — ta sama
-przestrzeń, te same kredyty, ta sama izolacja.
+Konta, plany i subskrypcje prowadzi Nexus Home: konto klienta powstaje przy rejestracji w Home,
+a plan przychodzi z zakupu w Home (Stripe). Nexus nie zakłada kont sam i nie ma polecenia
+pomijającego płatność; konto testowe zakłada się w Home tak samo jak konto klienta.
 
 Rozdzielenie sprawdza `backend/tests/test_izolacja_kont.py`. Rozliczenie pracy opisuje
 [`dokumentacja/platnosci/KREDYTY.md`](dokumentacja/platnosci/KREDYTY.md); silnik, jego konta i limity nie
@@ -165,7 +155,7 @@ zadaniu z katalogu `/danaco-nexus/danaco-programs/katalog/rejestr`. Każdy progr
 w piaskownicy bwrap, na kopiach plików z rozmowy, z internetem przez pośrednika (bez dostępu do
 usług serwera).
 
-Rejestr `backend/nexus/tools/` ma 70 narzędzi, z czego agent widzi 56. Są to integracje i stan
+Rejestr `backend/nexus/tools/` ma 71 narzędzi, z czego agent widzi 57. Są to integracje i stan
 (poczta, kalendarz, chmura, baza wiedzy, sieć i przeglądarka, strony z wersjami, komputer
 użytkownika), „oczy” modelu (`inspect_files`, `view_pages`, `extract_text`), katalogi zasobów
 oraz `server_programs`, `program_instrukcja` i `run_program`. Kilka narzędzi zostało w kodzie ukrytych przed agentem
@@ -292,7 +282,6 @@ Kroki administratora po instalacji (skrypty bez parametrów biorą konto i ście
 ```bash
 claude setup-token                                   # na każdym koncie Claude właściciela
 sudo -u danaco-nexus deploy/zapisz-token.sh --konto konto-1   # wklejenie tokenu (bez echa); tak samo konto-2, konto-3
-deploy/nexus-cli.sh set-password                     # login: admin
 deploy/nexus-cli.sh doctor --online
 deploy/nexus-cli.sh materialy-portalu --katalog dokumentacja/portal/tresci-startowe --rodzaj dokumentacja
 deploy/nexus-cli.sh materialy-portalu --katalog dokumentacja/portal/tresci-wiedza   --rodzaj wiedza
@@ -548,8 +537,9 @@ Dokumentacja techniczna poza warstwą projektową:
 ## Bezpieczeństwo
 
 - serwis wielokontowy: konta klientów z portalu i konto administratora serwera, każde z własną
-  przestrzenią (rozdział „Konta i przestrzenie”); hasło Argon2, sesje w bazie (w ciasteczku
-  `HttpOnly`, `Secure`, `SameSite=Lax` tylko losowy token), ograniczenie prób logowania,
+  przestrzenią (rozdział „Konta i przestrzenie”); logowanie i hasła prowadzi
+  Nexus Home (OIDC), sesje w bazie (w ciasteczku `HttpOnly`, `Secure`, `SameSite=Lax` tylko
+  losowy token),
 - żądania zmieniające stan wymagają nagłówka `X-Nexus-Request` (ochrona CSRF),
 - nagłówki bezpieczeństwa (CSP, `X-Frame-Options`, `nosniff`); pliki pobierane jako
   załączniki, podgląd w przeglądarce tylko dla bezpiecznych typów,
