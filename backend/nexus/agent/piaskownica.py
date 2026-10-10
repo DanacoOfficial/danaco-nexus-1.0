@@ -345,9 +345,10 @@ def pamiec_budow(pamiec_nexusa: Path, konto: object) -> Path:
     zależności od nowa.
     """
     katalog = katalog_pamieci_budow(pamiec_nexusa, konto)
-    znacznik = katalog / ZNACZNIK_ROZMIARU
+    # Znacznik obok katalogu konta, poza zasięgiem piaskownicy: podłożony nie wyłączy limitu.
+    znacznik = katalog.with_name(f"{katalog.name}{ZNACZNIK_ROZMIARU}")
     try:
-        if time.time() - znacznik.stat().st_mtime < PAMIEC_BUDOW_SPRAWDZENIE_S:
+        if 0 <= time.time() - znacznik.lstat().st_mtime < PAMIEC_BUDOW_SPRAWDZENIE_S:
             return katalog
     except OSError:
         pass

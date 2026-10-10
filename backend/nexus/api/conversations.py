@@ -10,6 +10,7 @@ from typing import Any
 from fastapi import APIRouter, Depends, HTTPException, Request, status
 from pydantic import BaseModel, Field
 from sqlalchemy import delete, func, select, update
+from sqlalchemy import text as sql
 
 from nexus import dopiski, incognito
 from nexus.agent import sesje_kodu
@@ -550,7 +551,16 @@ async def send_message(
             )
     # W opłaconej grupie limit „zadania naraz” dotyczy całej grupy, nie każdego członka z osobna.
     konta_limitu = await konta_wspolnego_limitu(request.app.state.settings, database, owner)
+    limity = await limity_uzytkownika(request.app.state.settings, owner)
+    run = Run(conversation_id=conversation_id)
     async with database.session() as session:
+        if database.engine.dialect.name != "sqlite":
+            # Liczenie i wstawienie w jednej transakcji pod blokadą grupy: równoległe żądania
+            # nie przekroczą limitu, bo drugie policzy zadanie pierwszego.
+            await session.execute(
+                sql("SELECT pg_advisory_xact_lock(hashtext(:klucz))"),
+                {"klucz": f"zadania-naraz:{min(konta_limitu)}"},
+            )
         # Zadania równoległe to obietnica z cennika, więc musi być egzekwowana: inaczej
         # plan wyższy sprzedaje coś, czego nie dostarcza, a jeden użytkownik potrafi
         # zająć cały silnik.
@@ -563,19 +573,16 @@ async def send_message(
             )
             or 0
         )
-    limity = await limity_uzytkownika(request.app.state.settings, owner)
-    if trwajace >= max(1, limity.zadania_rownolegle):
-        raise HTTPException(
-            status.HTTP_409_CONFLICT,
-            komunikat_limitu_zadan(
-                trwajace,
-                limity,
-                len(konta_limitu) > 1,
-                jest_plan_z_wiekszym_limitem_zadan(limity),
-            ),
-        )
-    run = Run(conversation_id=conversation_id)
-    async with database.session() as session:
+        if trwajace >= max(1, limity.zadania_rownolegle):
+            raise HTTPException(
+                status.HTTP_409_CONFLICT,
+                komunikat_limitu_zadan(
+                    trwajace,
+                    limity,
+                    len(konta_limitu) > 1,
+                    jest_plan_z_wiekszym_limitem_zadan(limity),
+                ),
+            )
         _przypnij_pliki(session, przypinane, conversation_id)
         session.add(run)
         await session.flush()

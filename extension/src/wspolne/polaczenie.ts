@@ -8,8 +8,33 @@ export interface WynikSprawdzenia {
   komunikat: string;
 }
 
+/** Wersja z manifestu; pusta poza przeglądarką (testy). */
+function wersjaRozszerzenia(): string {
+  try {
+    return chrome.runtime.getManifest().version;
+  } catch {
+    return "";
+  }
+}
+
+/** Czy wersja `a` (np. „1.2.0”) jest starsza niż `b`; brakujące człony liczą się jako 0. */
+export function starszaWersja(a: string, b: string): boolean {
+  const czlony = (wersja: string) => wersja.split(".").map((czlon) => Number.parseInt(czlon, 10) || 0);
+  const [x, y] = [czlony(a), czlony(b)];
+  for (let i = 0; i < Math.max(x.length, y.length); i++) {
+    const roznica = (x[i] ?? 0) - (y[i] ?? 0);
+    if (roznica !== 0) return roznica < 0;
+  }
+  return false;
+}
+
 /** Sprawdza klucz na serwerze (GET /api/rozszerzenie/konfiguracja z kluczem urządzenia). */
-export async function sprawdzPolaczenie(serwer: string, klucz: string, pobierz: typeof fetch = fetch): Promise<WynikSprawdzenia> {
+export async function sprawdzPolaczenie(
+  serwer: string,
+  klucz: string,
+  pobierz: typeof fetch = fetch,
+  wersja: string = wersjaRozszerzenia(),
+): Promise<WynikSprawdzenia> {
   let odpowiedz: Response;
   try {
     odpowiedz = await pobierz(`${serwer}/api/rozszerzenie/konfiguracja`, {
@@ -26,7 +51,18 @@ export async function sprawdzPolaczenie(serwer: string, klucz: string, pobierz: 
   }
   if (!odpowiedz.ok) return { ok: false, komunikat: `Serwer zwrócił błąd ${odpowiedz.status}.` };
   try {
-    const dane = (await odpowiedz.json()) as { urzadzenie?: { name?: string } | null; wersja?: string };
+    const dane = (await odpowiedz.json()) as {
+      urzadzenie?: { name?: string } | null;
+      wersja?: string;
+      rozszerzenie?: { wersja_minimalna?: string };
+    };
+    const minimalna = dane.rozszerzenie?.wersja_minimalna;
+    if (wersja && minimalna && starszaWersja(wersja, minimalna)) {
+      return {
+        ok: false,
+        komunikat: `Ta wersja rozszerzenia (${wersja}) jest za stara dla tego serwera. Zaktualizuj rozszerzenie do wersji ${minimalna} lub nowszej.`,
+      };
+    }
     const nazwa = dane.urzadzenie?.name ? ` jako „${dane.urzadzenie.name}”` : "";
     return { ok: true, komunikat: `Połączono${nazwa}. Nexus ${dane.wersja ?? ""}`.trim() };
   } catch {

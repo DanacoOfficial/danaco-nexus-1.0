@@ -179,19 +179,23 @@ class ToolContext:
         """
         self.check_cancelled()
         executable = shutil.which(arguments[0]) or arguments[0]
-        process = subprocess.Popen(
-            [executable, *arguments[1:]],
-            stdin=subprocess.PIPE if wejscie is not None else None,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.PIPE,
-            text=True,
-            cwd=cwd,
-            env=env,
-            encoding="utf-8",
-            errors="replace",
-            # Własna grupa procesów: przerwanie trafia też do potomków programu.
-            start_new_session=True,
-        )
+        try:
+            process = subprocess.Popen(
+                [executable, *arguments[1:]],
+                stdin=subprocess.PIPE if wejscie is not None else None,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE,
+                text=True,
+                cwd=cwd,
+                env=env,
+                encoding="utf-8",
+                errors="replace",
+                # Własna grupa procesów: przerwanie trafia też do potomków programu.
+                start_new_session=True,
+            )
+        except FileNotFoundError as error:
+            brak = "katalogu roboczego" if cwd is not None and error.filename == str(cwd) else "programu"
+            raise ToolError(f"Nie można uruchomić {arguments[0]}: brak {brak} na serwerze.") from None
         waited = 0.0
         # Wejście przekazuje tylko pierwsze ``communicate``; ponowienie po limicie czasu go nie przyjmuje.
         do_wyslania = wejscie

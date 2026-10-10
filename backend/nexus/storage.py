@@ -46,7 +46,7 @@ def safe_filename(name: str, default: str = "plik") -> str:
     """Bezpieczna nazwa pliku (bez ścieżek i znaków sterujących), z polskimi literami."""
     # Ukośniki (np. „FV 1/2026”) zamieniane są na „_” – nazwa nigdy nie wskazuje katalogu.
     name = unicodedata.normalize("NFC", name.replace("/", "_").replace("\\", "_"))
-    name = re.sub(r"[\x00-\x1f<>:\"/\\|?*]+", "_", name).strip(" .")
+    name = re.sub(r"[\x00-\x1f\x7f<>:\"/\\|?*]+", "_", name).strip(" .")
     if not name:
         return default
     stem, suffix = os.path.splitext(name)

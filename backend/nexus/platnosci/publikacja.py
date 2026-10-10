@@ -29,6 +29,7 @@ from typing import Any
 
 from nexus.config import Settings, get_settings
 from nexus.db import ADMIN_OWNER, Database
+from nexus.home import klient
 from nexus.platnosci.pulapy import odczytaj_pulapy
 from nexus.platnosci.uprawnienia import STRONY_BEZ_LIMITU, LimitPrzekroczony, Limity, limity_uzytkownika
 from nexus.tworczy.strony import SiteStore, check_address, site_store, wlasciciel_strony
@@ -185,7 +186,11 @@ async def wycofaj_ponad_limit(
     for owner, strony in wg_konta.items():
         if owner == ADMIN_OWNER:
             continue
-        limity = await limity_uzytkownika(settings, owner)
+        try:
+            limity = await limity_uzytkownika(settings, owner)
+        except klient.BladHome as blad:
+            logger.warning("Limity konta %s niedostępne w Nexus Home (%s) — konto pominięte.", owner, blad)
+            continue
         store = site_store(settings, owner)
         zostaja = w_limicie(strony, limity.strony)
         adresy_zostaja = {meta["address"] for meta in zostaja}

@@ -37,7 +37,7 @@ if ! [[ "$login" =~ $WZOR_ADRESU ]]; then
     exit 1
 fi
 read -r -p "Nazwa nadawcy (np. Danaco Group; Enter = bez nazwy): " nazwa
-read -r -s -p "Hasło do skrzynki: " haslo
+IFS= read -r -s -p "Hasło do skrzynki: " haslo
 echo
 if [ -z "$haslo" ]; then
     echo "Puste hasło. Nic nie zapisano." >&2

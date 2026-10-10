@@ -507,9 +507,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             # `/m/<id>`, `/portal/…`), a adresy plików mają — i po tym je rozróżniamy.
             # Strony użytkownika spod `/s/<adres>/` obsługuje wcześniejszy router, więc
             # ta gałąź ich nie dotyczy.
-            if path and "." in path.rsplit("/", 1)[-1] and not candidate.is_file():
+            jest_plik = candidate.is_relative_to(static.resolve()) and candidate.is_file()
+            if path and "." in path.rsplit("/", 1)[-1] and not jest_plik:
                 return JSONResponse({"detail": "Nie znaleziono pliku."}, status_code=404)
-            if path and candidate.is_file() and candidate.is_relative_to(static.resolve()):
+            if path and jest_plik:
                 cache = "no-cache" if candidate.name in NO_CACHE_FILES else "public, max-age=86400"
                 if candidate.name.startswith("workbox-"):
                     cache = IMMUTABLE

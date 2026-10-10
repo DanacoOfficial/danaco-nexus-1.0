@@ -42,6 +42,7 @@ from nexus.models.korespondencja import (
     STANY_KONCOWE,
     WiadomoscWKolejce,
 )
+from nexus.models.lejek import ZdarzenieLejka, ZrodloWejscia
 from nexus.models.pliki import KatalogPlikow
 from nexus.models.push import PushSubscription
 from nexus.models.research import KnowledgeCollection, KnowledgeNote, KnowledgeSource, ResearchReport
@@ -165,6 +166,8 @@ async def usun_dane_konta(
         await session.execute(delete(PendingAction).where(PendingAction.owner_id == owner))
         await session.execute(delete(WiadomoscWKolejce).where(WiadomoscWKolejce.konto == owner))
         await session.execute(delete(KontoHome).where(KontoHome.sub == owner))
+        await session.execute(delete(ZrodloWejscia).where(ZrodloWejscia.konto_id == owner))
+        await session.execute(delete(ZdarzenieLejka).where(ZdarzenieLejka.konto_id == owner))
         await oidc_chmura.oznacz_konto(session, owner)
         wynik.update(rozmowy=len(rozmowy), pliki=len(pliki_na_dysku), kolekcje=len(kolekcje))
 
@@ -226,9 +229,11 @@ def _usun_projekty(settings: Settings, owner: uuid.UUID) -> None:
 
 def _usun_pamiec_budow(settings: Settings, owner: uuid.UUID) -> None:
     """Zależności budów konta z ``run_program`` (Gradle, pnpm, npm, Maven)."""
-    from nexus.agent.piaskownica import katalog_pamieci_budow
+    from nexus.agent.piaskownica import ZNACZNIK_ROZMIARU, katalog_pamieci_budow
 
-    shutil.rmtree(katalog_pamieci_budow(settings.cache_dir, owner), ignore_errors=True)
+    katalog = katalog_pamieci_budow(settings.cache_dir, owner)
+    shutil.rmtree(katalog, ignore_errors=True)
+    katalog.with_name(f"{katalog.name}{ZNACZNIK_ROZMIARU}").unlink(missing_ok=True)
 
 
 async def _usun_skrzynki(settings: Settings, database: Database, owner: uuid.UUID) -> None:

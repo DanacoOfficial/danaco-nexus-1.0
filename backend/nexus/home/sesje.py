@@ -127,7 +127,7 @@ async def sprawdz(settings: Settings, database: Database, sesja: UserSession) ->
             await session.execute(
                 update(UserSession)
                 .where(UserSession.token_hash == sesja.token_hash)
-                .values(home_odswiezanie_at=None)
+                .values(home_odswiezanie_at=None, home_sprawdzono_at=utcnow())
             )
         return True
     async with database.session() as session:
