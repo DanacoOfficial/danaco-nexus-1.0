@@ -18,7 +18,7 @@ oraz `nexus-mail/wersje/<znacznik>` z plikami Compose, ustawieniami etapów, `ob
 Jednostka `danaco-nexus-mail@<etap>` uruchamia `stack.sh` z wersji, na którą wskazuje etap.
 
 ```bash
-W=/danaco-projects/danaco-nexus-1.0/repozytorium/wydania
+W=/danaco-nexus/danaco-projects/danaco-nexus-1.0/repozytorium/wydania
 $W/zbuduj.sh nexus-mail                        # bramka (lint, typy, testy) i obrazy; ostatni wiersz: znacznik
 sudo $W/wypchnij.sh nexus-mail przedsionek     # test dymny przedsionka, potem E2E
 sudo $W/wypchnij.sh nexus-mail produkcja
@@ -33,7 +33,7 @@ sudo $W/cofnij.sh nexus-mail 1
 | sekrety | `/etc/danaco/nexus-mail/<etap>/` (`root:root 0700`; pliki 0644, bo Compose montuje je do kontenerów z kontem bez uprawnień — chroni je katalog): nazwy z `compose.host.yaml`; adresy baz `postgres://nexus:<hasło>@127.0.0.1:<PORT_POSTGRES>/control` i `/admin` (produkcja; przedsionek: `@postgres:5432`); `home_app_key` — klucz aplikacji `nexus-mail` w Nexus Home etapu; `platform-owners.env` (`PLATFORM_OWNERS=<sub konta Home>`) |
 | klucz API Stalwarta (produkcja) | `/etc/danaco/nexus-mail/produkcja/stalwart/stalwart_api_key` — klucz konta `administrator@danaco-nexus.pl` serwera `danaco-poczta` |
 | przedsionek: TLS i DKIM serwera stosu | `/etc/danaco/nexus-mail/przedsionek/tls/{mail.crt,mail.key,ca.crt}`, `dkim/<domena>/{rsa.key,ed25519.key}` |
-| dane | `/danaco-projects/danaco-nexus-1.0/nexus-mail/<etap>/{postgres,valkey}` (przedsionek także `stalwart`, `stalwart-credentials`) |
+| dane | `/danaco-nexus/danaco-projects/danaco-nexus-1.0/nexus-mail/<etap>/{postgres,valkey}` (przedsionek także `stalwart`, `stalwart-credentials`) |
 | Nexus Home etapu | `NEXUS_HOME_KLUCZE_APLIKACJI` z `nexus-mail`, `NEXUS_HOME_OIDC_ADRESY_KLIENTOW` dla `nexus-mail-web` (`https://<host>/auth/callback`), `nexus-mail-account-center` (`…/ustawienia/auth/callback`), `nexus-mail-admin` (`…/admin/auth/callback`); wylogowanie: `https://<host>/`, `…/ustawienia/`, `…/admin/` |
 | brama | `repozytorium/platforma/caddy` (`poczta.`, `test-poczta.`) |
 | domeny poczty w płaszczyźnie sterowania | po pierwszym starcie etapu każda domena z `MAIL_DOMAINS` raz: `POST http://127.0.0.1:<PORT_CONTROL_PLANE>/v1/domains` z `{"name": "<domena>"}` i tokenem `control_plane_service_token`; domenę, którą serwer poczty już ma z planu, płaszczyzna przejmuje bez własnych kluczy DKIM. Bez tego zakładanie skrzynek kończy się 404 `domain-not-found` |
