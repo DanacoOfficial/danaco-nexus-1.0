@@ -16,7 +16,7 @@ import {
 import { desktopNotifier, mailChanged } from '../client/desktop-notifications';
 import { browserPush, enableNotifications, type NotificationsResult } from '../client/notifications';
 import { IndexedDbStore, SyncEngine } from '@nexus-mail/sync';
-import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { Composer } from '../client/composer';
 import { MailController } from '../client/mail-controller';
 import { INITIAL_STATE } from '../client/mail-state';
@@ -230,11 +230,16 @@ export function MailApp({ email, name, locale, assistant = false, settingsUrl }:
     [state.ids, state.emails],
   );
 
-  const composer = useMemo(() => {
-    const drafts = controller?.mailbox('drafts');
-    const sent = controller?.mailbox('sent');
-    return ready && drafts && sent ? new Composer(ready.api, { drafts: drafts.id, sent: sent.id }) : null;
-  }, [ready, controller, state.mailboxes]);
+  // A composer remembers the draft it saves, so each compose window gets its own and keeps it while
+  // mailbox counts change; a new window (a new seed object) starts a new composer and a new draft.
+  const draftsId = controller?.mailbox('drafts')?.id;
+  const sentId = controller?.mailbox('sent')?.id;
+  const composeWindow = useRef(0);
+  const composeKey = useMemo(() => (compose ? ++composeWindow.current : 0), [compose]);
+  const composer = useMemo(
+    () => (ready && draftsId && sentId ? new Composer(ready.api, { drafts: draftsId, sent: sentId }) : null),
+    [ready, draftsId, sentId, composeKey],
+  );
 
   const loadIdentities = useCallback(
     () => (controller ? controller.identities() : Promise.resolve([])),
@@ -540,6 +545,7 @@ export function MailApp({ email, name, locale, assistant = false, settingsUrl }:
       </main>
       {compose && composer && controller ? (
         <ComposePanel
+          key={composeKey}
           t={t}
           seed={compose}
           composer={composer}
