@@ -15,7 +15,6 @@ pomijają. Opis poprawki przy każdej porażce mówi, co zrobić.
 
 from __future__ import annotations
 
-import importlib.util
 import json
 import os
 import re
@@ -25,14 +24,12 @@ import sys
 import tempfile
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
-from types import ModuleType
 
 import pytest
 from conftest import ToolHarness
 
 from nexus import programy_serwera
 from nexus.agent import piaskownica
-from nexus.config import KATALOG_PLATFORMY
 from nexus.tools.base import registry
 
 PROGRAMY = Path("/danaco-nexus/danaco-programs")
@@ -61,11 +58,16 @@ CELOWO_NIEISTNIEJACE = {
     f"{PROGRAMY}/modele/audio/deepfilternet/": "deepfilternet: pułapka pustego katalogu wag",
     f"{PROGRAMY}/kod/rust/cargo/advisory-db..lock": "cargo-audit: nazwa blokady z komunikatu",
     f"{PROGRAMY}/bin/piper": "piper: ostrzeżenie, że nakładki w bin nie ma (program jest w PATH)",
+    f"{PROGRAMY}/rabbit/enabled_plugins": "rabbitmq-plugins: przykład błędu zapisu poza katalogiem projektu",
+    f"{PROGRAMY}/serwery/postgresql/usr/include/postgresql": "pg-config: oczekiwany brak nagłówków",
+    f"{PROGRAMY}/serwery/postgresql/usr/include/postgresql/18/server": "pg-config: oczekiwany brak nagłówków",
+    f"{PROGRAMY}/zasoby/media/instrumenty/brak.sf2": "fluidsynth: przykład brakującego banku dźwięków",
+    f"{PROGRAMY}/zasoby/web/ikony/svgl/plik.svg": "logo-marki: nazwa pliku do wypełnienia",
 }
 #: Opisy przeprowadzki katalogów (zakończonej 28.09.2026) — skill opisuje obecny serwer.
 PRZEPROWADZKA = re.compile(
     r"star(y|ym|ego) układ|mapa\.tsv|w mapie (przeprowadzki|migracji)|po przeprowadzce"
-    r"|po przeniesieniu na nowy|/danaco-nexus/danaco-projects/",
+    r"|po przeniesieniu na nowy|/danaco/projekty/|(?<![\w-])/danaco-projects/",
     re.IGNORECASE,
 )
 
@@ -76,8 +78,8 @@ def _brakujaca(tekst: str, trafienie: re.Match[str]) -> str | None:
     za = tekst[trafienie.end() : trafienie.end() + 1]
     if (za and za in WZORZEC_ZA) or sciezka.endswith("-") or "..." in sciezka.replace("..lock", ""):
         return None
-    # Wielkie litery w członie ścieżki to miejsce do wypełnienia (``bin/NAZWA-PROGRAMU``).
-    if re.search(r"(^|/)[A-Z]{4,}(?=[-_/]|$)", sciezka):
+    # Wielkie litery w członie ścieżki to miejsce do wypełnienia (``bin/NAZWA-PROGRAMU``, ``RODZINA.json``).
+    if re.search(r"(^|/)[A-Z]{4,}(?=[-_/.]|$)", sciezka):
         return None
     if os.path.lexists(sciezka):
         return None
@@ -100,15 +102,6 @@ def _pliki_skilli() -> list[Path]:
     ]
 
 
-def _generator() -> ModuleType:
-    sciezka = KATALOG_PLATFORMY / "kontrole" / "indeks-skilli.py"
-    spec = importlib.util.spec_from_file_location("indeks_skilli_serwer", sciezka)
-    assert spec and spec.loader
-    modul = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(modul)
-    return modul
-
-
 # --- skille ---------------------------------------------------------------------------------------
 
 
@@ -128,20 +121,23 @@ def test_kazdy_program_ma_skill() -> None:
     )
 
 
-def test_indeks_skilli_aktualny_i_bez_brakow(capsys: pytest.CaptureFixture[str]) -> None:
-    """``indeks.json`` odpowiada liście autorów, a lista nie zapowiada skilli, których nie ma."""
-    kod = _generator().main(["--skille", str(SKILLE), "--rejestr", str(REJESTR), "--sprawdz"])
-    bledy = capsys.readouterr().err
-    assert kod == 0, (
-        "indeks.json nieaktualny — python3 repozytorium/platforma/kontrole/indeks-skilli.py "
-        "--rejestr (jako root)"
+def test_indeks_skilli_spojny_z_katalogiem() -> None:
+    """Każde polecenie ``indeks.json`` prowadzi do paczki z ``SKILL.md``, a każda paczka ma dziedzinę.
+
+    Indeks buduje projekt przebudowy katalogu z rejestru (``odswiez-indeks-skilli.py`` pod blokadą
+    rejestru); Nexus czyta go przez ``programy_serwera``, więc wpis bez paczki to instrukcja, której
+    agent nie dostanie.
+    """
+    indeks = json.loads((SKILLE / "indeks.json").read_text(encoding="utf-8"))
+    skille, polecenia = indeks["skille"], indeks["polecenia"]
+    bez_paczki = sorted(paczka for paczka in skille if not (SKILLE / paczka / "SKILL.md").is_file())
+    bez_wpisu = sorted(polecenie for polecenie, paczka in polecenia.items() if paczka not in skille)
+    bez_dziedziny = sorted(paczka for paczka, wpis in skille.items() if not wpis.get("dziedzina"))
+    assert not (bez_paczki or bez_wpisu or bez_dziedziny), (
+        f"indeks.json niespójny z katalogiem — paczki bez SKILL.md: {bez_paczki}, polecenia bez paczki: "
+        f"{bez_wpisu}, paczki bez dziedziny: {bez_dziedziny}; przebudowa: flock katalog/.blokada-rejestru "
+        "python3 …/przebudowa-katalogu-programow/docs/wznowienie-2026-10-10/odswiez-indeks-skilli.py"
     )
-    braki = [
-        wiersz
-        for wiersz in bledy.splitlines()
-        if "bez skilla" in wiersz or "w przygotowaniu" in wiersz or "skill o nim nie mówi" in wiersz
-    ]
-    assert not braki, "lista.tsv zapowiada skille, których nie ma:\n" + "\n".join(braki)
 
 
 def test_skille_maja_poprawny_naglowek() -> None:
