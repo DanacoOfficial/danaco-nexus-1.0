@@ -155,12 +155,19 @@ export class ControlPlaneStore {
     );
   }
 
-  /** Owners of mailboxes whose account Nexus Home has not confirmed since `before`, oldest check first. */
+  /**
+   * Owners of mailboxes, self-service domains or groups whose account Nexus Home has not confirmed
+   * since `before`, oldest check first.
+   */
   async accountsToCheck(before: Date, limit: number): Promise<string[]> {
     const { rows } = await this.db.query<{ owner_subject: string; checked_at: Date | null }>(
-      `SELECT DISTINCT m.owner_subject, a.checked_at FROM mailboxes m
-       LEFT JOIN mail_accounts a ON a.subject = m.owner_subject
-       WHERE m.owner_subject IS NOT NULL AND (a.checked_at IS NULL OR a.checked_at < $1)`,
+      `SELECT DISTINCT o.owner_subject, a.checked_at FROM (
+         SELECT owner_subject FROM mailboxes WHERE owner_subject IS NOT NULL
+         UNION SELECT owner_subject FROM domain_owners
+         UNION SELECT owner_subject FROM list_owners
+       ) o
+       LEFT JOIN mail_accounts a ON a.subject = o.owner_subject
+       WHERE a.checked_at IS NULL OR a.checked_at < $1`,
       [before],
     );
     return rows
