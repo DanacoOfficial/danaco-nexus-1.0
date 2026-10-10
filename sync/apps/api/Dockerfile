@@ -24,5 +24,6 @@ WORKDIR /app
 ENV NODE_ENV=production
 COPY --from=build /src/deploy/api/out ./
 USER node
-EXPOSE 3000
+# API on PORT and the Sync server on SYNC_PORT, as the deployment stack sets them.
+EXPOSE 8080 8081
 CMD ["node", "dist/main.js"]
