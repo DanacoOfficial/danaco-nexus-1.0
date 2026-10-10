@@ -86,8 +86,8 @@ export interface KredytyInfo {
   zuzycie: number;
   stan: "w_porzadku" | "konczy_sie" | "wyczerpany";
   wyczerpane: boolean;
-  /** Konto bez żadnego przydziału: dostęp startowy przyjdzie z pierwszym zadaniem. */
-  start_dostepny?: boolean;
+  /** Konto bez żadnego przydziału: zadania ruszą dopiero po wyborze planu z asystentem. */
+  bez_planu?: boolean;
   /** Członek grupy: pasek pokazuje wspólny zakres pracy, który przedłuża założyciel. */
   grupa?: { czlonek: boolean } | null;
 }

@@ -26,12 +26,12 @@ describe("PasekPlanu", () => {
     expect(container.textContent).toBe("");
   });
 
-  it("świeże konto (start z pierwszym zadaniem) nie widzi komunikatu o wyczerpaniu", async () => {
-    kredyty.mockResolvedValue({ stan: "w_porzadku", wyczerpane: false, start_dostepny: true });
+  it("konto bez planu dostaje zaproszenie do wyboru planu zamiast komunikatu o wyczerpaniu", async () => {
+    kredyty.mockResolvedValue({ stan: "wyczerpany", wyczerpane: true, bez_planu: true, zuzycie: 0 });
     render(<PasekPlanu />);
-    expect(await screen.findByText(/Zacznij od pierwszego zadania/)).toBeTruthy();
+    expect(await screen.findByText(/Zadania ruszą po wyborze planu/)).toBeTruthy();
     expect(screen.queryByText(/wyczerpał/)).toBeNull();
-    expect(screen.queryByRole("link", { name: "Zmień plan" })).toBeNull();
+    expect(screen.getByRole("link", { name: "Wybierz plan" }).getAttribute("href")).toBe("/api/auth/home/konto#plan");
   });
 
   it("przy wyczerpanym dostępie prowadzi do planu w panelu konta Home", async () => {

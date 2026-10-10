@@ -321,7 +321,7 @@ def test_api_kredytow_pokazuje_pasek_i_odsyla_do_panelu_home(
         "zuzycie": 0.85,
         "stan": "konczy_sie",
         "wyczerpane": False,
-        "start_dostepny": False,
+        "bez_planu": False,
         "historia": [],
         "grupa": None,
         "saldo": 150,
@@ -338,28 +338,23 @@ def test_api_kredytow_pokazuje_pasek_i_odsyla_do_panelu_home(
     assert plan["limity"]["przestrzen_mb"] == 2048
 
 
-def test_nowe_konto_bez_komunikatu_o_wyczerpaniu(
+def test_konto_bez_przydzialu_widzi_brak_planu(
     client: TestClient,  # noqa: F811
     settings: Settings,  # noqa: F811
     home: AtrapaHome,
 ) -> None:
-    """Konto bez przydziału nie jest „wyczerpane”: start przyjdzie z pierwszym zadaniem (daje go Home).
+    """Home nie daje startu: konto bez przydziału jest wyczerpane i dostaje znacznik braku planu.
 
-    Dopiero konto, które zużyło przydział, widzi komunikat o wyczerpaniu dostępu.
+    Konto, które zużyło przydział, widzi zwykłe wyczerpanie dostępu, bez znacznika.
     """
     przygotuj_baze(settings)
     konto = home.konto(saldo=0, przydzielone=0)
     zaloguj(client, konto.sub)
     dane = client.get("/api/platnosci/kredyty").json()
-    assert (dane["stan"], dane["wyczerpane"], dane["start_dostepny"], dane["zuzycie"]) == (
-        "w_porzadku",
-        False,
-        True,
-        0.0,
-    )
+    assert (dane["stan"], dane["wyczerpane"], dane["bez_planu"]) == ("wyczerpany", True, True)
     home.konto(konto.sub, przydzielone=50, zuzyte=50)
     dane = client.get("/api/platnosci/kredyty").json()
-    assert (dane["stan"], dane["wyczerpane"], dane["start_dostepny"]) == ("wyczerpany", True, False)
+    assert (dane["stan"], dane["wyczerpane"], dane["bez_planu"]) == ("wyczerpany", True, False)
 
 
 def test_czlonek_grupy_widzi_wspolna_pule(

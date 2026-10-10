@@ -116,7 +116,7 @@ async def konto_rozliczeniowe(settings: Settings, owner: uuid.UUID) -> uuid.UUID
 
 
 async def przed_zleceniem(settings: Settings, owner: uuid.UUID) -> tuple[bool, int]:
-    """Czy saldo wystarcza na zlecenie (Home daje przydział startowy kontu bez przydziału) i saldo."""
+    """Czy saldo wystarcza na zlecenie i saldo (Home nie daje przydziału startowego)."""
     sub = konta.konto_home(settings, owner)
     if sub is None:
         return True, BEZ_LIMITU

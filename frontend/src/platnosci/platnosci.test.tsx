@@ -73,7 +73,7 @@ function subskrypcja(zmiany: Partial<SubskrypcjaInfo> = {}): SubskrypcjaInfo {
 }
 
 function dostep(zmiany: Partial<KredytyInfo> = {}): KredytyInfo {
-  return { zuzycie: 0.3, stan: "w_porzadku", wyczerpane: false, start_dostepny: false, grupa: null, ...zmiany };
+  return { zuzycie: 0.3, stan: "w_porzadku", wyczerpane: false, bez_planu: false, grupa: null, ...zmiany };
 }
 
 function adresOdsylacza(nazwa: string): string | null {
@@ -157,11 +157,14 @@ describe("wykorzystanie dostępu", () => {
     expect(odsylacz.className).toContain("bg-accent-fill");
   });
 
-  it("świeże konto widzi zaproszenie do pierwszego zadania, nie wyczerpanie", async () => {
-    vi.spyOn(platnosciApi, "kredyty").mockResolvedValue(dostep({ zuzycie: 1, stan: "w_porzadku", start_dostepny: true }));
+  it("konto bez planu widzi zaproszenie do wyboru planu, nie wyczerpanie", async () => {
+    vi.spyOn(platnosciApi, "kredyty").mockResolvedValue(
+      dostep({ zuzycie: 0, stan: "wyczerpany", wyczerpane: true, bez_planu: true }),
+    );
     render(<Kredyty />);
-    expect(await screen.findByText(/Zacznij od pierwszego zadania/)).toBeTruthy();
+    expect(await screen.findByText(/nie ma jeszcze planu z asystentem/)).toBeTruthy();
     expect(screen.queryByText(/wyczerpał/)).toBeNull();
+    expect(screen.getByRole("link", { name: "Wybierz plan" })).toBeTruthy();
   });
 
   it("po zużyciu przydziału mówi o wyczerpaniu", async () => {

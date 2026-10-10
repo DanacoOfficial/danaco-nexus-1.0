@@ -2,8 +2,8 @@
 // do planu w panelu konta Nexus Home. Przy dostępie „w porządku” nie zajmuje miejsca.
 //
 // Członek grupy planu nie zmienia — wspólny zakres pracy przedłuża założyciel, więc pasek
-// mówi o tym i nie ma przycisku. Świeże konto (start przychodzi z pierwszym zadaniem) dostaje
-// zaproszenie do pierwszego zadania zamiast „dostęp się wyczerpał”.
+// mówi o tym i nie ma przycisku. Konto bez planu z asystentem dostaje zaproszenie do wyboru
+// planu zamiast „dostęp się wyczerpał”.
 
 import { useEffect, useState } from "react";
 import { platnosciApi, type KredytyInfo } from "./api";
@@ -43,14 +43,17 @@ export function PasekPlanu() {
     };
   }, []);
 
-  if (dostep?.start_dostepny) {
+  if (!dostep || dostep.stan === "w_porzadku") return null;
+  if (dostep.bez_planu && !dostep.grupa?.czlonek) {
     return (
       <div className="flex flex-nowrap items-center gap-3 border-b border-line/60 bg-raised/70 px-4 py-2 text-sm">
-        <span className="min-w-0 truncate text-muted">Zacznij od pierwszego zadania – dostęp startowy już czeka.</span>
+        <span className="min-w-0 text-muted">Zadania ruszą po wyborze planu z asystentem.</span>
+        <OdsylaczPaneluKonta sekcja="plan" wariant="primary" className="ml-auto">
+          Wybierz plan
+        </OdsylaczPaneluKonta>
       </div>
     );
   }
-  if (!dostep || dostep.stan === "w_porzadku") return null;
   const stan = dostep.stan;
   const procent = procentZuzycia(dostep.zuzycie);
   const barwa = stan === "wyczerpany" ? "text-danger" : "text-warning";

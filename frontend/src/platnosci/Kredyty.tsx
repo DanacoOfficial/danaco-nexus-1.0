@@ -27,11 +27,15 @@ const OPISY_GRUPY: Record<KredytyInfo["stan"], string> = {
   wyczerpany: "Wspólny dostęp grupy w tym okresie się wyczerpał. Nowe zadania ruszą po przedłużeniu.",
 };
 
-const OPIS_STARTU = "Zacznij od pierwszego zadania – dostęp startowy włączy się przy pierwszym zleceniu.";
+const OPIS_BEZ_PLANU = "Konto nie ma jeszcze planu z asystentem. Zadania ruszą po wyborze planu.";
+
+function bezPlanu(stan: KredytyInfo): boolean {
+  return Boolean(stan.bez_planu) && !stan.grupa?.czlonek;
+}
 
 function Pasek({ stan }: { stan: KredytyInfo }) {
   const opisy = stan.grupa?.czlonek ? OPISY_GRUPY : OPISY;
-  const opis = stan.start_dostepny ? OPIS_STARTU : opisy[stan.stan];
+  const opis = bezPlanu(stan) ? OPIS_BEZ_PLANU : opisy[stan.stan];
   const procent = Math.round(Math.min(1, Math.max(0, stan.zuzycie)) * 100);
   return (
     <div className="mt-4">
@@ -97,7 +101,7 @@ export function Kredyty() {
       ) : (
         <div className="mt-4">
           <OdsylaczPaneluKonta sekcja="plan" wariant={stan.stan === "w_porzadku" ? "secondary" : "primary"}>
-            Dokup dostęp
+            {bezPlanu(stan) ? "Wybierz plan" : "Dokup dostęp"}
           </OdsylaczPaneluKonta>
         </div>
       )}

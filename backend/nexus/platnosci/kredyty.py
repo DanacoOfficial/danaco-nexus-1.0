@@ -207,7 +207,7 @@ async def stan(settings: Settings, owner: uuid.UUID) -> StanKredytow:
 
 
 async def sprawdz_przed_zleceniem(settings: Settings, owner: uuid.UUID) -> None:
-    """Zatrzymuje zlecenie, gdy konto nie ma już kredytów (konto bez przydziału dostaje start w Home)."""
+    """Zatrzymuje zlecenie, gdy konto nie ma kredytów (także konto bez planu z asystentem)."""
     wystarczy, saldo = await rozliczenie.przed_zleceniem(settings, owner)
     if not wystarczy:
         raise BrakKredytow(saldo)
