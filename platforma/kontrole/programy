@@ -4,8 +4,8 @@
   programy                  działy i liczba programów w każdym
   programy <fraza>          programy, których nazwa, opis albo „kiedy używać” zawiera frazę
                             (albo wszystkie jej słowa: programy zamiana pdf)
-  programy -d <dział>       programy jednego działu (kod, web, tresci, seo, grafika, testy,
-                            bezpieczenstwo, dane, devops, inne)
+  programy -d <dział>       programy jednego działu (pole „dzial” rejestru: kod, web, dane,
+                            devops, grafika, testy…; lista działów: programy bez argumentów)
   programy -p <nazwa>       pełny wpis: ścieżka, do czego, kiedy używać, wywołanie, instrukcja (skill)
   programy -z               zasoby (nie programy): modele, kroje, ikony, grafika, 3D, dźwięki
 
@@ -85,9 +85,19 @@ def wiersz(wpis):
     return f"{wpis['polecenie']:<28} {wpis.get('do_czego', '')}"
 
 
-def kiedy(wpis):
-    wartosc = wpis.get("kiedy_uzywac") or []
+def tekst_pola(wpis, pole):
+    """Pole rejestru jako tekst: lista (kiedy_uzywac) albo napis (kiedy_NIE_uzywac)."""
+    wartosc = wpis.get(pole) or []
     return "; ".join(wartosc) if isinstance(wartosc, list) else str(wartosc)
+
+
+def kiedy(wpis):
+    return tekst_pola(wpis, "kiedy_uzywac")
+
+
+def dzial(wpis):
+    """Dział wpisu: pole ``dzial`` rejestru (dawniej ``kategoria``)."""
+    return wpis.get("dzial") or wpis.get("kategoria") or "inne"
 
 
 def szukaj(wszystkie, fraza):
@@ -127,10 +137,10 @@ def pelny(wpis, mapa):
     pola = [
         ("polecenie", wpis["polecenie"]),
         ("ścieżka", wpis.get("sciezka", "")),
-        ("dział", DZIALY.get(wpis.get("kategoria", ""), wpis.get("kategoria", ""))),
+        ("dział", DZIALY.get(dzial(wpis), dzial(wpis))),
         ("do czego", wpis.get("do_czego", "")),
         ("kiedy używać", kiedy(wpis)),
-        ("kiedy nie", "; ".join(wpis.get("kiedy_NIE_uzywac") or [])),
+        ("kiedy nie", tekst_pola(wpis, "kiedy_NIE_uzywac")),
         ("wywołanie", wpis.get("wywolanie", "")),
         ("instrukcja", mapa.get(wpis["polecenie"], "")),
     ]
@@ -142,11 +152,10 @@ def main(argv):
     if not argv:
         licznik = {}
         for wpis in wszystkie:
-            licznik[wpis.get("kategoria", "inne")] = licznik.get(wpis.get("kategoria", "inne"), 0) + 1
+            licznik[dzial(wpis)] = licznik.get(dzial(wpis), 0) + 1
         print(f"Programy serwera Danaco: {len(wszystkie)} (rejestr: {REJESTR})")
-        for kod, nazwa in DZIALY.items():
-            if licznik.get(kod):
-                print(f"  {kod:<15} {nazwa:<24} {licznik[kod]}")
+        for kod in sorted(licznik):
+            print(f"  {kod:<15} {DZIALY.get(kod, ''):<24} {licznik[kod]}")
         print("\nprogramy <fraza> — szukanie po nazwie i opisie; programy -p <nazwa> — pełny wpis; "
               "programy -d <dział>; programy -z — zasoby")
         return 0
@@ -171,11 +180,12 @@ def main(argv):
         # Nazwa wielowyrazowa („python 3.12 / 3.13”) działa także bez cudzysłowu.
         nazwa = " ".join(argv[1:])
     if argv[0] == "-d":
-        dzial = [wpis for wpis in wszystkie if wpis.get("kategoria") == nazwa]
-        if not dzial:
-            print(f"Nie ma działu „{nazwa}”. Działy: {', '.join(DZIALY)}", file=sys.stderr)
+        wybrane = [wpis for wpis in wszystkie if dzial(wpis) == nazwa]
+        if not wybrane:
+            dzialy = ", ".join(sorted({dzial(wpis) for wpis in wszystkie}))
+            print(f"Nie ma działu „{nazwa}”. Działy: {dzialy}", file=sys.stderr)
             return 1
-        for wpis in sorted(dzial, key=lambda w: w["polecenie"].lower()):
+        for wpis in sorted(wybrane, key=lambda w: w["polecenie"].lower()):
             print(wiersz(wpis))
         return 0
     if argv[0] == "-p":

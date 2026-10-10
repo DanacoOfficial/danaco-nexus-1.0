@@ -152,3 +152,28 @@ def test_zasoby_tylko_katalogi_obecne_na_dysku(katalog: dict[str, str], tmp_path
         str(programy / "modele"),
         str(programy / "zasoby" / "kroje"),
     ]
+
+
+def test_dzial_z_pola_dzial_i_kiedy_nie_jako_napis(tmp_path: Path) -> None:
+    """Rejestr od 10.2026: dział w polu ``dzial``, ``kiedy_NIE_uzywac`` jako napis, nie lista."""
+    program = tmp_path / "ruff"
+    program.write_text("#!/bin/sh\n", encoding="utf-8")
+    rejestr = tmp_path / "rejestr"
+    rejestr.mkdir()
+    wpis = {
+        "polecenie": "ruff",
+        "sciezka": str(program),
+        "dzial": "kod",
+        "do_czego": "Linter Pythona.",
+        "kiedy_NIE_uzywac": "Typy — mypy",
+    }
+    (rejestr / "kod.json").write_text(
+        json.dumps({"dzial": "kod", "narzedzia": [wpis]}, ensure_ascii=False), encoding="utf-8"
+    )
+    srodowisko = {"DANACO_REJESTR_PROGRAMOW": str(rejestr), "DANACO_SKILLE_PROGRAMOW": str(tmp_path)}
+    dzial = uruchom(srodowisko, "-d", "kod")
+    assert dzial.returncode == 0, dzial.stderr
+    assert dzial.stdout.startswith("ruff")
+    assert "kod" in uruchom(srodowisko).stdout
+    pelny = uruchom(srodowisko, "-p", "ruff")
+    assert "Typy — mypy" in pelny.stdout and "T; y; p; y" not in pelny.stdout
