@@ -211,6 +211,7 @@ test("zmiana hasła: błąd przy złym obecnym, sukces i logowanie nowym [bez ko
   await expect(page.getByLabel("Obecne hasło")).toHaveValue("");
 
   await wyloguj(page);
+  await expect(page).toHaveURL(/\/$/);
   await page.goto("/zaloguj");
   await page.getByLabel("Adres e-mail").fill(email);
   await page.getByLabel("Hasło", { exact: true }).fill(nowe);
