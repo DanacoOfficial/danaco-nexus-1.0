@@ -2051,7 +2051,9 @@ def faktura_okresu(identyfikator: str, powod: str, pozycje: list[tuple[str, int]
                     "amount": kwota,
                     "period": {"start": 1_771_200_000, "end": 1_773_878_400},
                     "price": {
-                        "id": f"price_{klucz}", "lookup_key": klucz, "recurring": {"interval": "month"}
+                        "id": f"price_{klucz}",
+                        "lookup_key": klucz,
+                        "recurring": {"interval": "month"},
                     },
                 }
                 for numer, (klucz, kwota) in enumerate(pozycje)
@@ -2792,3 +2794,24 @@ def test_klient_http_szuka_ceny_po_kluczu() -> None:
     parametry = dict(parse_qsl(zapytania[0].url.query.decode()))
     assert zapytania[0].url.path.endswith("/prices")
     assert parametry == {"lookup_keys[0]": KLUCZ_MIESIAC, "active": "true", "limit": "1"}
+
+
+async def test_petla_ponowien_ponawia_cyklicznie_i_przezywa_blad(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Proces usługi sam ponawia zdarzenia; błąd jednego przebiegu nie kończy pętli."""
+    from nexus_home.platnosci import zdarzenia
+
+    przebiegi: list[int] = []
+
+    async def ponow(_database: Database) -> dict[str, int]:
+        przebiegi.append(1)
+        if len(przebiegi) == 1:
+            raise RuntimeError("baza niedostępna")
+        return {"przetworzone": 1, "bledy": 0}
+
+    monkeypatch.setattr(zdarzenia, "ponow_zdarzenia", ponow)
+    zadanie = asyncio.create_task(zdarzenia.petla_ponowien(Database("sqlite+aiosqlite://"), odstep_s=0.001))
+    while len(przebiegi) < 3:
+        await asyncio.sleep(0.001)
+    zadanie.cancel()
+    with pytest.raises(asyncio.CancelledError):
+        await zadanie

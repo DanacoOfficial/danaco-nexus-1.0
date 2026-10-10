@@ -20,6 +20,7 @@ nieudanych próbach zdarzenie jest ``porzucone`` — pokazuje je diagnostyka.
 
 from __future__ import annotations
 
+import asyncio
 import logging
 import uuid
 from datetime import UTC, datetime, timedelta
@@ -57,6 +58,8 @@ PROBY_MAX = 8
 #: Zdarzenie przyjęte albo w toku, które nie skończyło się przez tyle czasu, jest osierocone:
 #: proces, który je przetwarzał, przestał działać.
 OSIEROCONE_PO = timedelta(minutes=10)
+#: Co tyle sekund każdy proces usługi ponawia zdarzenia z błędem i osierocone (przejęcie jest atomowe).
+PONAWIANIE_CO_S = 300.0
 #: Przerwa przed kolejną próbą ponowienia po ``n`` nieudanych (minuty).
 PRZERWY_MIN = (1, 5, 15, 60, 180, 360, 720)
 #: Ile zdarzeń ponawia jedno uruchomienie ``ponow_zdarzenia``.
@@ -675,6 +678,23 @@ async def ponow_zdarzenia(
         wynik["przetworzone"] += 1
         logger.info("Ponowione zdarzenie Stripe %s (%s): %s", rekord.id, rekord.typ, odpowiedz)
     return wynik
+
+
+async def petla_ponowien(database: Database, odstep_s: float = PONAWIANIE_CO_S) -> None:
+    """Proces roboczy usługi: ``ponow_zdarzenia`` co ``odstep_s``, aż do anulowania.
+
+    Zdarzenie osierocone przez restart, na którego powtórzenie Stripe dostał już odpowiedź
+    „duplikat”, nie czeka na ręczne ``nexus-home-cli platnosci ponow``.
+    """
+    while True:
+        await asyncio.sleep(odstep_s)
+        try:
+            wynik = await ponow_zdarzenia(database)
+        except Exception:  # noqa: BLE001 - błąd bazy nie może zatrzymać procesu roboczego usługi
+            logger.exception("Błąd ponawiania zdarzeń Stripe")
+            continue
+        if any(wynik.values()):
+            logger.info("Ponawianie zdarzeń Stripe: %s", wynik)
 
 
 async def stan_dziennika(database: Database, teraz: datetime | None = None) -> dict[str, int]:
