@@ -168,7 +168,7 @@ domyslna() {
     NEXUS_QDRANT_COLLECTION) printf '%s' "nexus_documents" ;;
     NEXUS_CLAUDE_PROFILE_DIR) printf '%s' "dane/claude-profil" ;;
     NEXUS_CHMURA_URL) printf '%s' "http://127.0.0.1:8940" ;;
-    NEXUS_CHMURA_KATALOG) printf '%s' "/danaco-nexus/danaco-projects/danaco-nexus-1.0/nexus/produkcja/dane/nextcloud" ;;
+    NEXUS_CHMURA_KATALOG) printf '%s' "/danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/production/nexus/data/nextcloud" ;;
     NEXUS_CHMURA_TOKEN_FILE) printf '%s' "dane/app/chmura-token" ;;
   esac
 }

@@ -14,7 +14,7 @@ je rolą, która nie widzi żadnej tabeli. Opis zdarzeń i widoków: `dokumentac
    `deploy/nexus-cli.sh lejek widoki` (produkcja) i `deploy/nexus-cli.sh --przedsionek lejek widoki`.
 2. Rola pulpitu — superużytkownik w tej samej bazie (plik powtarza widoki przez `CREATE OR REPLACE`,
    który zachowuje właściciela, i zakłada rolę; bezpieczny do powtórzenia):
-   `psql -h /danaco-nexus/danaco-projects/danaco-nexus-1.0/nexus/produkcja/dane/run -p 5433 -U postgres -d nexus -v ON_ERROR_STOP=1 -f deploy/lejek/widoki.sql`,
+   `psql -h /danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/production/nexus/data/run -p 5433 -U postgres -d nexus -v ON_ERROR_STOP=1 -f deploy/lejek/widoki.sql`,
    potem `\password lejek_analityka` (hasło do pliku sekretów z prawami 600 — nigdy do repozytorium).
 3. Dostęp roli w `pg_hba.conf` (tor serwera): wyłącznie `127.0.0.1/32`, `scram-sha-256`, baza etapu.
    Rola ma `default_transaction_read_only=on`, `statement_timeout=60s`, limit 5 połączeń i `SELECT`

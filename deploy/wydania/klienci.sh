@@ -25,8 +25,8 @@
 set -euo pipefail
 
 KORZEN="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-# Katalog aplikacji (wersje, produkcja, przedsionek); haki wydań podają go z konfiguracji wydań.
-APLIKACJA="${NEXUS_APLIKACJA_DIR:-}"
+# Konfiguracja etapu produkcji (klucze podpisu Androida); hak wydań podaje ją z układu wydań.
+KONFIGURACJA_PRODUKCJI="${NEXUS_KONFIGURACJA_PRODUKCJI:-}"
 # Drzewo główne repozytorium: kopia do budowy (git worktree) dzieli z nim katalog .git.
 KORZEN_WSPOLNY="$KORZEN"
 if WSPOLNY_GIT="$(git -C "$KORZEN" rev-parse --path-format=absolute --git-common-dir 2>/dev/null)" \
@@ -78,8 +78,8 @@ KLUCZE_JAWNIE=0
 if [ -n "${KLUCZE:-}" ]; then
   KLUCZE_ANDROID="$KLUCZE"
   KLUCZE_JAWNIE=1
-elif [ -n "$APLIKACJA" ]; then
-  KLUCZE_ANDROID="$APLIKACJA/produkcja/konfiguracja/android-keystore"
+elif [ -n "$KONFIGURACJA_PRODUKCJI" ]; then
+  KLUCZE_ANDROID="$KONFIGURACJA_PRODUKCJI/android-keystore"
 else
   KLUCZE_ANDROID=""
 fi

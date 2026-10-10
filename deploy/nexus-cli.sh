@@ -8,27 +8,29 @@
 # produkcja), a nie z drzewa roboczego: polecenia wołają create_schema, więc kod spoza bramki
 # zmieniłby schemat bazy. Interpreter to .venv wersji (każda wersja z bramki ma własne).
 #
-# Parametry instalacji; nieustawione dają układ serwera ns341156 (/danaco-nexus/danaco-projects/danaco-nexus-1.0/nexus/<etap>):
+# Parametry instalacji; nieustawione dają układ serwera ns341156 (deploy/uklad.sh: environments/<etap>/nexus,
+# pliki *.env w sekretach projektu; przed przejściem serwera — poprzedni układ nexus/<etap>):
 #   NEXUS_USLUGA_UZYTKOWNIK     konto usług [danaco-nexus]
 #   NEXUS_PRZEDSIONEK_KONTO     konto przedsionka [właściciel katalogu jego plików zmiennych]
-#   NEXUS_<ETAP>_WERSJA        dowiązanie do wersji etapu [produkcja/biezaca, przedsionek/wersja]
+#   NEXUS_<ETAP>_WERSJA        dowiązanie do wersji etapu [<etap>/app]
 #   NEXUS_<ETAP>_KONFIGURACJA   pliki zmiennych po dwukropku
-#                               [<etap>/konfiguracja/nexus.env:<etap>/konfiguracja/<etap>.env]
-#   NEXUS_<ETAP>_DOM            katalog domowy [<etap>/dane]
+#                               [<sekrety etapu>/nexus.env:<sekrety etapu>/<produkcja|przedsionek>.env]
+#   NEXUS_<ETAP>_DOM            katalog domowy [<etap>/data]
 # <ETAP> to PRODUKCJA albo PRZEDSIONEK.
 set -euo pipefail
 
 PROJEKT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-APLIKACJA=/danaco-nexus/danaco-projects/danaco-nexus-1.0/nexus
+# shellcheck source=deploy/uklad.sh
+. "$PROJEKT/deploy/uklad.sh"
 USLUGA_UZYTKOWNIK="${NEXUS_USLUGA_UZYTKOWNIK:-danaco-nexus}"
 # Przedsionek może działać na własnym koncie systemowym (Z30) — wtedy tylko ono czyta jego pliki
-# zmiennych, a mapa pg_ident wpuszcza je do jego bazy. Domyślnie konto etapu to właściciel katalogu
-# konfiguracji przedsionka, więc polecenie działa tak samo przed przełączeniem i po nim.
+# zmiennych, a mapa pg_ident wpuszcza je do jego bazy. Domyślnie konto etapu to właściciel pliku
+# zmiennych przedsionka, więc polecenie działa tak samo przed przełączeniem i po nim.
 KONTO="$USLUGA_UZYTKOWNIK"
 case "${1:-}" in
     --przedsionek)
-        plik_zmiennych="${NEXUS_PRZEDSIONEK_KONFIGURACJA:-$APLIKACJA/przedsionek/konfiguracja/nexus.env}"
-        KONTO="${NEXUS_PRZEDSIONEK_KONTO:-$(stat -c %U -- "$(dirname -- "${plik_zmiennych%%:*}")" 2>/dev/null \
+        plik_zmiennych="${NEXUS_PRZEDSIONEK_KONFIGURACJA:-$(nexus_sekrety_etapu przedsionek)/nexus.env}"
+        KONTO="${NEXUS_PRZEDSIONEK_KONTO:-$(stat -c %U -- "${plik_zmiennych%%:*}" 2>/dev/null \
             || echo "$USLUGA_UZYTKOWNIK")}"
         ;;
 esac
@@ -51,14 +53,16 @@ fi
 if [ "${1:-}" = "--przedsionek" ]; then
     shift
     ETAP=przedsionek
-    WERSJA="${NEXUS_PRZEDSIONEK_WERSJA:-$APLIKACJA/przedsionek/wersja}"
-    KONFIGURACJA="${NEXUS_PRZEDSIONEK_KONFIGURACJA:-$APLIKACJA/przedsionek/konfiguracja/nexus.env:$APLIKACJA/przedsionek/konfiguracja/przedsionek.env}"
-    DOM="${NEXUS_PRZEDSIONEK_DOM:-$APLIKACJA/przedsionek/dane}"
+    WERSJA="${NEXUS_PRZEDSIONEK_WERSJA:-$(nexus_wersja_etapu przedsionek)}"
+    SEKRETY="$(nexus_sekrety_etapu przedsionek)"
+    KONFIGURACJA="${NEXUS_PRZEDSIONEK_KONFIGURACJA:-$SEKRETY/nexus.env:$SEKRETY/przedsionek.env}"
+    DOM="${NEXUS_PRZEDSIONEK_DOM:-$(nexus_dane_etapu przedsionek)}"
 else
     ETAP=produkcja
-    WERSJA="${NEXUS_PRODUKCJA_WERSJA:-$APLIKACJA/produkcja/biezaca}"
-    KONFIGURACJA="${NEXUS_PRODUKCJA_KONFIGURACJA:-$APLIKACJA/produkcja/konfiguracja/nexus.env:$APLIKACJA/produkcja/konfiguracja/produkcja.env}"
-    DOM="${NEXUS_PRODUKCJA_DOM:-$APLIKACJA/produkcja/dane}"
+    WERSJA="${NEXUS_PRODUKCJA_WERSJA:-$(nexus_wersja_etapu produkcja)}"
+    SEKRETY="$(nexus_sekrety_etapu produkcja)"
+    KONFIGURACJA="${NEXUS_PRODUKCJA_KONFIGURACJA:-$SEKRETY/nexus.env:$SEKRETY/produkcja.env}"
+    DOM="${NEXUS_PRODUKCJA_DOM:-$(nexus_dane_etapu produkcja)}"
 fi
 
 # Ścieżki względne w argumentach (materialy-portalu --katalog dokumentacja/...) liczą się od korzenia

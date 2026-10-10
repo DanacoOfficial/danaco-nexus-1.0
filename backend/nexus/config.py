@@ -8,7 +8,6 @@ Agent działa przez Claude Code CLI z własnym profilem projektu
 from __future__ import annotations
 
 import logging
-import os
 import re
 from collections.abc import Callable
 from functools import lru_cache
@@ -19,25 +18,28 @@ from pydantic import Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 from nexus.sciezki_programow import sciezka_programu
+from nexus.uklad import (
+    dowiazanie_produkcji,
+    katalog_konfiguracji,
+    katalog_platformy,
+    katalog_produkcji,
+    magazyn_wersji_produkcji,
+)
 
 logger = logging.getLogger(__name__)
 
-#: Produkcja na serwerze (układ ``/danaco-nexus/danaco-projects/danaco-nexus-1.0/nexus``): ``biezaca`` to
-#: dowiązanie
-#: do wersji, na której stoi. Wartość domyślna skryptu occ — chmura jest jedna, produkcyjna.
-KATALOG_PRODUKCJI = Path("/danaco-nexus/danaco-projects/danaco-nexus-1.0/nexus/produkcja")
+#: Produkcja na serwerze (katalog etapu produkcji, ``nexus.uklad``): ``app`` (dawniej ``biezaca``) to
+#: dowiązanie do wersji, na której stoi. Wartość domyślna skryptu occ — chmura jest jedna, produkcyjna.
+KATALOG_PRODUKCJI = katalog_produkcji()
 #: Platforma serwera Nexus 1.0 w repozytorium głównym: szablony jednostek systemd (``jednostki/``),
 #: pliki wartości serwera i skrypty serwera (``kontrole/``), brama (``caddy/``), DNS (``domeny/``).
 #: Kod wersji jej nie niesie — wdraża się ją osobno; ``NEXUS_PLATFORMA_DIR`` wskazuje inną.
-KATALOG_PLATFORMY = Path(
-    os.environ.get("NEXUS_PLATFORMA_DIR")
-    or "/danaco-nexus/danaco-projects/danaco-nexus-1.0/repozytorium/platforma"
-)
+KATALOG_PLATFORMY = katalog_platformy()
 
 
 def _w_konfiguracji(nazwa: str) -> Callable[[dict[str, Any]], Path]:
-    """Wartość domyślna pliku z kluczem: ``konfiguracja/`` etapu, obok jego danych (``<etap>/dane``)."""
-    return lambda pola: Path(pola["data_dir"]).parent / "konfiguracja" / nazwa
+    """Wartość domyślna pliku z kluczem: katalog konfiguracji etapu obok jego danych (``nexus.uklad``)."""
+    return lambda pola: katalog_konfiguracji(pola["data_dir"]) / nazwa
 
 
 class Settings(BaseSettings):
@@ -151,7 +153,7 @@ class Settings(BaseSettings):
     chmura_public_url: str = ""
     chmura_user: str = "admin"
     chmura_token_file: Path = Path("dane/app/chmura-token")
-    chmura_occ: Path = KATALOG_PRODUKCJI / "biezaca/deploy/chmura/occ.sh"
+    chmura_occ: Path = dowiazanie_produkcji() / "deploy/chmura/occ.sh"
     realesrgan_dir: Path = sciezka_programu("realesrgan")
     voice_stt_model_dir: Path = Path("/danaco-nexus/danaco-programs/modele/whisper-large-v3-turbo")
     voice_tts_dir: Path = Path("/danaco-nexus/danaco-programs/modele/piper")
@@ -178,6 +180,7 @@ class Settings(BaseSettings):
         if not re.fullmatch(r"[A-Za-z0-9_-]{1,64}", nazwa):
             raise ValueError(f"NEXUS_COOKIE_NAME: niedozwolona nazwa ciasteczka {nazwa!r}")
         return nazwa
+
     public_url: str = ""
     # --- konta Nexus Home (nexus/home) ---
     # Adres Home dla przeglądarki (logowanie, panel konta) i dla zaplecza (pusty — ten sam), wystawca
@@ -207,6 +210,7 @@ class Settings(BaseSettings):
     @property
     def home_wystawca_tokenow(self) -> str:
         return (self.home_wystawca or self.home_url).rstrip("/")
+
     # --- moduł research ---
     # Pobieranie stron (web_fetch_page, zapis strony w bazie wiedzy): limity i czas oczekiwania.
     research_page_max_mb: int = 8
@@ -386,10 +390,10 @@ class Settings(BaseSettings):
     # Najstarsza wersja rozszerzenia przeglądarki zgodna z serwerem (zwracana klientowi).
     rozszerzenie_wersja_minimalna: str = "0.1.0"
     # --- wydania ---
-    # Katalog aplikacji (wersje/, przedsionek/, produkcja/, przywracanie/) — ten sam, który skrypty
-    # wydań biorą z repozytorium/wydania/nexus.conf (KATALOG_APLIKACJI). Pusty = wersje liczone
+    # Magazyn wersji aplikacji (``releases/nexus``, dawniej ``nexus/wersje``) — ten sam, którego
+    # skrypty wydań używają według repozytorium/wydania/nexus.conf. Pusty = wersje liczone
     # w katalogu wydania/ repozytorium (próby lokalne).
-    aplikacja_dir: str = str(KATALOG_PRODUKCJI.parent)
+    wersje_dir: str = str(magazyn_wersji_produkcji())
 
 
 @lru_cache

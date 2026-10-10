@@ -13,6 +13,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 
 from nexus.kontrole import LEKKA, Check, kontrola
+from nexus.uklad import uklad_etapu
 
 if TYPE_CHECKING:
     from nexus.config import Settings
@@ -63,11 +64,11 @@ WYKAZ: dict[str, frozenset[str]] = {
 @kontrola(LEKKA, kolejnosc=36)
 def sprawdz(settings: Settings, katalog: Path | None = None) -> Check:
 
-    dane = settings.data_dir
-    etap = dane.parent.name
-    if dane.name != "dane" or etap not in WYKAZ:
+    uklad = uklad_etapu(settings.data_dir)
+    if uklad is None or uklad.etap not in WYKAZ:
         return Check(NAZWA, True, "układ bez etapów produkcja/przedsionek — nie dotyczy")
-    katalog = dane.parent / "konfiguracja" if katalog is None else katalog
+    etap = uklad.etap
+    katalog = uklad.konfiguracja if katalog is None else katalog
     try:
         nazwy = sorted(p.name for p in katalog.iterdir())
     except OSError as blad:

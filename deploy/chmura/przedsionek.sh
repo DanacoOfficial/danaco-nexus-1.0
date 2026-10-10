@@ -22,8 +22,10 @@
 set -euo pipefail
 
 PROJEKT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-# Platforma serwera (pliki wartości, renderery, szablony jednostek) w repozytorium głównym obok katalogu aplikacji.
-PLATFORMA="${NEXUS_PLATFORMA_DIR:-$(cd "$PROJEKT/../.." && pwd)/repozytorium/platforma}"
+# Platforma serwera (pliki wartości, renderery, szablony jednostek) w repozytorium głównym projektu.
+# shellcheck source=deploy/uklad.sh
+. "$PROJEKT/deploy/uklad.sh"
+PLATFORMA="$(nexus_katalog_platformy)"
 SERWER="${NEXUS_SERWER:-ns341156}"
 WARTOSCI="$PLATFORMA/kontrole/wartosci-$SERWER.env"
 PYTHON="${NEXUS_PYTHON:-python3}"
@@ -48,10 +50,6 @@ KOD="$(wartosc PRZEDSIONEK_KOD)"
 GNIAZDA="$(wartosc PRZEDSIONEK_GNIAZDA)"
 PORT="$(wartosc PRZEDSIONEK_CHMURA_PORT)"
 ADRES="$(wartosc PRZEDSIONEK_CHMURA_ADRES)"
-[ "$KONFIGURACJA" = "${DANE%/dane}/konfiguracja" ] || {
-    echo "Caddyfile chmury szuka sekretu w <dane>/../konfiguracja, a PRZEDSIONEK_KONFIGURACJA=$KONFIGURACJA" >&2
-    exit 2
-}
 case "$ADRES" in
     https://*/*) ;;
     *) echo "PRZEDSIONEK_CHMURA_ADRES: oczekiwano https://host/ścieżka ($ADRES)" >&2; exit 2 ;;
@@ -91,7 +89,7 @@ brak() { BRAKI+=("$1"); [ "$SPRAWDZ" = 1 ] || echo "-> $1"; }
 jako mkdir -p "$DANE/tmp"
 NADPISANIA="$(jako mktemp -p "$DANE/tmp" chmura-wartosci.XXXXXX)"
 trap 'jako rm -f "$NADPISANIA"' EXIT
-printf 'CHMURA_DANE=%s\nCHMURA_PORT=%s\n' "$DANE" "$PORT" | jako tee "$NADPISANIA" >/dev/null
+printf 'CHMURA_DANE=%s\nCHMURA_KONFIGURACJA=%s\nCHMURA_PORT=%s\n' "$DANE" "$KONFIGURACJA" "$PORT" | jako tee "$NADPISANIA" >/dev/null
 renderuj() { # szablon cel [opcje renderera]
     jako "$PYTHON" "$PLATFORMA/kontrole/renderuj.py" -w "$WARTOSCI" -w "$NADPISANIA" "$1" -o "$2" "${@:3}"
 }

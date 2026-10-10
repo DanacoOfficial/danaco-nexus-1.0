@@ -4,13 +4,13 @@ Wszystko, co wiąże agenta Nexusa, trafia do CLI mechanizmami CLI: flagami runn
 (`backend/nexus/agent/runner.py`, `build_command`), plikiem `--settings`, hookami, plikami
 instrukcji i zmiennymi procesu. Ten katalog jest częścią wydania (`wersje/<znacznik>/deploy/claude`)
 — cofnięcie wydania cofa też konfigurację CLI. Instalacja sesji roboczych właściciela
-(`/danaco-nexus/danaco-services/claude`, `~/.claude` kont) nie ma tu nic do rzeczy i odwrotnie.
+(`/danaco-nexus/danaco-services/claude-code`, `~/.claude` kont) nie ma tu nic do rzeczy i odwrotnie.
 
 | Plik / katalog | Co zawiera |
 |---|---|
 | `generuj.sh` | generator wtyczki `claude-code-konfiguracja` → `naloz.py` → walidator (z `claude doctor`) → `kontrola.py` |
 | `baza/` | surowe wyjście generatora: `nexus-<profil>.settings.json`, `.flagi.txt`, `.zmienne.txt` |
-| `nakladki/<profil>.json` | odstępstwa Nexusa od generatora, każde z uzasadnieniem (`uzasadnienia`) |
+| `nakladki/<profil>.json` | odstępstwa Nexusa od generatora, każde z uzasadnieniem (`uzasadnienia`); dowiązania do `/danaco-nexus/danaco-config/danaco-code-cli-config/templates/<profil>.json` (GitHub `DanacoGroup/danaco-code-cli-config`) |
 | `naloz.py` | nakłada odstępstwa: wynik `nexus-<profil>.settings.json` i `nexus-<profil>.zmienne.txt` |
 | `nexus-czat.settings.json` | `--settings` rozmowy, Research i Stron (`dontAsk`) |
 | `nexus-kod.settings.json` | `--settings` sesji Kod (`acceptEdits`, hook zgody Bash) |
@@ -40,7 +40,7 @@ rozmów od następnej tury, bez wydania. Dziennik procesu roboczego zapisuje prz
 skróty SHA-256 i rozmiary części (`Instrukcja przebiegu (…): rdzen=…, zasady=…, katalog=…, stala=…`).
 Podagenci dostają zasady flagą `--append-subagent-system-prompt-file` (deterministycznie, bez hooka
 i bez montowania `/etc/danaco/zasady` w piaskownicy) — wariant dopuszczony w
-`/danaco/wymiana/admin/zasady-i-sesje.md`, rozdz. 7, pkt 2.
+`/danaco-nexus/danaco-cloud/admin/zasady-i-sesje.md`, rozdz. 7, pkt 2.
 
 ## Zmiana konfiguracji
 

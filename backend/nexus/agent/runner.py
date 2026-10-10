@@ -820,9 +820,9 @@ def cli_w_piaskownicy(
     """
     profil = settings.claude_profile_dir.resolve()
     if command and command[0] == settings.claude_bin:
-        # Dowiązanie (np. /danaco-nexus/danaco-services/claude-code/bin/claude-uslugi) prowadzi do katalogu wersji, a do
-        # piaskownicy wchodzi tylko ten katalog (katalog_cli) — w środku CLI startuje spod ścieżki
-        # docelowej; inaczej polecenie kończy się kodem 127 (próba 2026-10-02).
+        # Dowiązanie (np. /danaco-nexus/danaco-services/claude-code/bin/claude-uslugi) prowadzi do
+        # katalogu wersji, a do piaskownicy wchodzi tylko ten katalog (katalog_cli) — w środku CLI startuje
+        # spod ścieżki docelowej; inaczej polecenie kończy się kodem 127 (próba 2026-10-02).
         command = [str(sciezka_cli(settings)), *command[1:]]
     # Katalog konfiguracji konta leży w profilu (w środku pusty tmpfs); do zapisu wraca wyłącznie
     # katalog sesji tego konta (CLAUDE_CODE_PROJECT_DIR_NAME) — cudzych rozmów w nim nie ma.
@@ -1418,24 +1418,33 @@ class AgentRunner:
         except RunZatrzymany as zatrzymanie:
             powod_konca = zatrzymanie.powod
             if zatrzymanie.powod == "kredyty":
-                status, error_text = "failed", (
-                    "Skończyły się kredyty – zadanie zatrzymane. Doładuj konto w ciągu "
-                    f"{self._settings.sesja_po_kredytach_h} h i napisz w tej rozmowie, "
-                    "a praca wznowi się z pełnym kontekstem."
+                status, error_text = (
+                    "failed",
+                    (
+                        "Skończyły się kredyty – zadanie zatrzymane. Doładuj konto w ciągu "
+                        f"{self._settings.sesja_po_kredytach_h} h i napisz w tej rozmowie, "
+                        "a praca wznowi się z pełnym kontekstem."
+                    ),
                 )
             elif zatrzymanie.powod == "pulap":
-                status, error_text = "failed", (
-                    "Zadanie osiągnęło górną granicę pracy jednego zadania w Twoim planie i zostało "
-                    "zatrzymane. Napisz w tej rozmowie, co dalej — kolejne zadanie zacznie od "
-                    "miejsca, w którym przerwano."
+                status, error_text = (
+                    "failed",
+                    (
+                        "Zadanie osiągnęło górną granicę pracy jednego zadania w Twoim planie i zostało "
+                        "zatrzymane. Napisz w tej rozmowie, co dalej — kolejne zadanie zacznie od "
+                        "miejsca, w którym przerwano."
+                    ),
                 )
             elif state.po_wyniku:
                 # Odpowiedź była gotowa, w tle stały już tylko procesy — praca skończona.
                 status, error_text = "done", ""
             else:
-                status, error_text = "failed", (
-                    f"Agent nie pracował od {_czas_slownie(self._settings.run_idle_s)} – zadanie "
-                    "zatrzymane razem z procesami uruchomionymi w tle."
+                status, error_text = (
+                    "failed",
+                    (
+                        f"Agent nie pracował od {_czas_slownie(self._settings.run_idle_s)} – zadanie "
+                        "zatrzymane razem z procesami uruchomionymi w tle."
+                    ),
                 )
         except BrakPiaskownicy as error:
             # Zadanie nie ruszyło: powód trafia do użytkownika wprost, a naliczać nie ma czego.
@@ -1445,8 +1454,9 @@ class AgentRunner:
             )
         except CliFailure as error:
             # Błąd zlecenia mówi użytkownikowi, co poprawić — zostaje bez zmian.
-            status, error_text = "failed", (
-                str(error) if isinstance(error, BladZlecenia) else friendly_error(str(error))
+            status, error_text = (
+                "failed",
+                (str(error) if isinstance(error, BladZlecenia) else friendly_error(str(error))),
             )
             logger.error("Błąd CLI w przebiegu %s: %s", run_id, str(error)[-2000:])
         except Exception:  # noqa: BLE001 - błąd przebiegu raportowany w interfejsie
@@ -1597,9 +1607,7 @@ class AgentRunner:
             {"polecenie": nazwa, "stan": stan},
         )
 
-    def _options(
-        self, mode: str, meta: dict[str, Any], voice: bool, owner: uuid.UUID
-    ) -> RunOptions:
+    def _options(self, mode: str, meta: dict[str, Any], voice: bool, owner: uuid.UUID) -> RunOptions:
         workspace = None
         if mode == "code":
             # Projekt musi należeć do konta rozmowy — API to sprawdza, ale tu agent dostaje
@@ -2544,9 +2552,7 @@ class AgentRunner:
         # zostało jego limitu — widzi wyłącznie własne saldo kredytów.
         if state.konto_claude and not str(info.get("status") or "allowed").startswith("allowed"):
             # Konto odmówiło: odpoczywa do odnowienia limitu, a kolejne przebiegi biorą inne.
-            konta.odsun(
-                self._settings.claude_profile_dir, state.konto_claude, konta.LIMIT, _odnowienie(info)
-            )
+            konta.odsun(self._settings.claude_profile_dir, state.konto_claude, konta.LIMIT, _odnowienie(info))
         warning = rate_limit_warning(info)
         if warning and not state.limit_warned:
             state.limit_warned = True

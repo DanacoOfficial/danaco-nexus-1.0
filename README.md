@@ -125,13 +125,13 @@ pojawiają się nigdzie w interfejsie ani w komunikatach dla użytkownika.
 ## Wydania: strefa robocza → przedsionek → produkcja
 
 Repozytorium nie jest produkcją. Kod, który widzą użytkownicy, bierze się z niezmiennego
-wydania wskazanego dowiązaniem `/danaco-nexus/danaco-projects/danaco-nexus-1.0/nexus/produkcja/biezaca` — dotyczy to **obu** procesów: API
+wydania wskazanego dowiązaniem `/danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/production/nexus/app` — dotyczy to **obu** procesów: API
 i procesu roboczego, czyli samego agenta. Podgląd przed wypuszczeniem stoi pod
 `https://test.danaco-nexus.pl` (hasło, `noindex`, własna baza, własne dane i **własny
 proces roboczy** — bez niego przedsionek przyjmowałby zlecenia, których nikt nie wykonuje).
 
 ```bash
-W=/danaco-nexus/danaco-projects/danaco-nexus-1.0/repozytorium/wydania   # wspólne skrypty wydań aplikacji Nexus 1.0
+W=/danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/danaco-nexus-1.0/wydania   # wspólne skrypty wydań aplikacji Nexus 1.0
 $W/zbuduj.sh nexus                 # kopia z origin/main, bramka + artefakt w nexus/wersje/<znacznik>
 sudo $W/wypchnij.sh nexus przedsionek   # test end-to-end: https://test.danaco-nexus.pl
 sudo $W/wypchnij.sh nexus produkcja     # po teście od razu na produkcję; potem subtree do repozytorium głównego
@@ -214,15 +214,15 @@ natywnie (systemd), jako konto usług `danaco-nexus`:
 
 | Katalog | Zawartość |
 |---|---|
-| `/danaco-nexus/danaco-projects/danaco-nexus-1.0/nexus/kod` | repozytorium (strefa robocza, stąd instalacja i bramka wydań) |
-| `/danaco-nexus/danaco-projects/danaco-nexus-1.0/nexus/wersje/<znacznik>` | niezmienne wersje z bramki: kod, interfejs, własne `.venv` |
-| `/danaco-nexus/danaco-projects/danaco-nexus-1.0/nexus/produkcja/biezaca` | dowiązanie do wersji produkcji |
-| `/danaco-nexus/danaco-projects/danaco-nexus-1.0/nexus/przywracanie/` | punkty przywracania `1…20` i `bazowa` (cofnięcie: `repozytorium/wydania/cofnij.sh nexus N`) |
-| `/danaco-nexus/danaco-projects/danaco-nexus-1.0/nexus/produkcja/konfiguracja/` | pliki zmiennych (`nexus.env`, `produkcja.env`), klucze (prawa 600), pliki usług pomocniczych (`postgres/`, `valkey/`, `qdrant/`, `chmura/`) |
-| `/danaco-nexus/danaco-projects/danaco-nexus-1.0/nexus/produkcja/dane/` | klaster PostgreSQL 18 (`postgres/`, gniazdo w `run/`, port 5433), `qdrant/` (127.0.0.1:6335), `valkey/`, Nextcloud (`nextcloud/`), profil Claude Code CLI (`claude-profil/`, tokeny w `oauth-tokeny/`), `tmp/`, `cache/` |
-| `/danaco-nexus/danaco-projects/danaco-nexus-1.0/nexus/produkcja/uzytkownicy/` | dane kont (pliki, kod, strony, poczta), pliki chmury (`chmura/`) |
-| `/danaco-nexus/danaco-projects/danaco-nexus-1.0/nexus/produkcja/logi/` | miejsce na dzienniki (`NEXUS_LOGI_DIR`) |
-| `/danaco-nexus/danaco-projects/danaco-nexus-1.0/nexus/przedsionek/` | `wersja` → wersja przedsionka, własne `konfiguracja/` i `dane/` |
+| `/danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/nexus` | repozytorium (strefa robocza, stąd instalacja i bramka wydań) |
+| `/danaco-nexus/danaco-projects/danaco-nexus-1.0/releases/nexus/<znacznik>` | niezmienne wersje z bramki: kod, interfejs, własne `.venv` |
+| `/danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/production/nexus/app` | dowiązanie do wersji produkcji |
+| `/danaco-nexus/danaco-projects/danaco-nexus-1.0/releases/nexus/rollback/` | punkty przywracania `1…20` i `bazowa` (cofnięcie: `repozytorium/wydania/cofnij.sh nexus N`) |
+| `/danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/production/nexus/config/` | pliki zmiennych (`nexus.env`, `produkcja.env`), klucze (prawa 600), pliki usług pomocniczych (`postgres/`, `valkey/`, `qdrant/`, `chmura/`) |
+| `/danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/production/nexus/data/` | klaster PostgreSQL 18 (`postgres/`, gniazdo w `run/`, port 5433), `qdrant/` (127.0.0.1:6335), `valkey/`, Nextcloud (`nextcloud/`), profil Claude Code CLI (`claude-profil/`, tokeny w `oauth-tokeny/`), `tmp/`, `cache/` |
+| `/danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/production/nexus/data/uzytkownicy/` | dane kont (pliki, kod, strony, poczta), pliki chmury (`chmura/`) |
+| `/danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/production/nexus/data/logs/` | miejsce na dzienniki (`NEXUS_LOGI_DIR`) |
+| `/danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/staging/nexus/` | `wersja` → wersja przedsionka, własne `konfiguracja/` i `dane/` |
 | `/danaco-nexus/danaco-services/<usługa>` | PostgreSQL, Valkey, Qdrant, FrankenPHP, LanguageTool (z własnym JDK 21), Caddy, Stalwart — usługi samego Nexusa poza katalogiem programów agenta (`backend/nexus/sciezki_programow.py`) |
 
 Programy agenta z `/danaco-nexus/danaco-programs` są tylko używane: Apache Tika (tika-app), Tesseract
@@ -232,7 +232,7 @@ Node.js i Claude Code CLI (`/danaco-nexus/danaco-programs/kod/node/bin/claude`).
 ## Wdrożenie na serwerze
 
 ```bash
-cd /danaco-nexus/danaco-projects/danaco-nexus-1.0/nexus/kod
+cd /danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/nexus
 git pull
 deploy/instalacja.sh
 ```
@@ -336,7 +336,7 @@ rekordy poczty do podanego etapu, a `--ptr` ustawia rekord odwrotny (pełna list
 `repozytorium/platforma/caddy/danaco-nexus.caddy`:
 
 ```bash
-P=/danaco-nexus/danaco-projects/danaco-nexus-1.0/repozytorium/platforma
+P=/danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/danaco-nexus-1.0/platforma
 $P/domeny/ustaw-dns.py
 cp $P/caddy/danaco-nexus.caddy /etc/caddy/witryny/danaco-nexus.caddy
 /danaco-nexus/danaco-services/caddy/caddy validate --config /etc/caddy/Caddyfile
@@ -478,8 +478,8 @@ zostają w katalogu danych:
 | `NEXUS_PRACA_DIR` | Katalogi robocze `work/` i `agent/` | `NEXUS_DATA_DIR` |
 | `NEXUS_CACHE_DIR` | Pamięć podręczna | `<NEXUS_DATA_DIR>/cache` |
 | `NEXUS_POBIERANIE_DIR` | Instalatory udostępniane pod `/pobierz/<plik>` | `<NEXUS_DATA_DIR>/pobieranie` |
-| `NEXUS_APLIKACJA_DIR` | Katalog aplikacji z wersjami (`doctor` liczy w nim wersje; skrypty wydań mają go w `wydania/nexus.conf`) | `/danaco-nexus/danaco-projects/danaco-nexus-1.0/nexus` |
-| `NEXUS_CHMURA_OCC` | Skrypt `occ` do zakładania kont chmury klientów | `/danaco-nexus/danaco-projects/danaco-nexus-1.0/nexus/produkcja/biezaca/deploy/chmura/occ.sh` |
+| `NEXUS_WERSJE_DIR` | Magazyn wersji (`doctor` liczy w nim wersje; skrypty wydań wyznaczają go z `wydania/nexus.conf`) | `/danaco-nexus/danaco-projects/danaco-nexus-1.0/releases/nexus` |
+| `NEXUS_CHMURA_OCC` | Skrypt `occ` do zakładania kont chmury klientów | `/danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/production/nexus/app/deploy/chmura/occ.sh` |
 
 Moduły dołożone później mają własne rodziny zmiennych — opisy i wartości domyślne
 są w `.env.example` oraz w dokumentacji modułu: `NEXUS_PORTAL_*`

@@ -482,7 +482,7 @@ print(f'{len(dziedziny())} dziedzin, {liczba_programow()} programów, instrukcja
     TYMCZASOWE+=("$KLIENCI")
     rm -rf "$KLIENCI"
     # shellcheck disable=SC2094
-    NEXUS_APLIKACJA_DIR="$KATALOG_APLIKACJI" bash "$KORZEN_KODU/deploy/wydania/klienci.sh" "$KLIENCI" 2>>"$DZIENNIK" | tee -a "$DZIENNIK" >&2
+    NEXUS_KONFIGURACJA_PRODUKCJI="$(konfiguracja_etapu produkcja)" bash "$KORZEN_KODU/deploy/wydania/klienci.sh" "$KLIENCI" 2>>"$DZIENNIK" | tee -a "$DZIENNIK" >&2
   fi
 
   if [ "$BEZ_BRAMKI" != "--bez-bramki" ] && [ "${NEXUS_BRAMKA_PELNA:-0}" = 1 ] && [ "$WYBOR_TESTOW" = pelny ]; then
@@ -644,8 +644,8 @@ artefakt_aplikacji() {
 # NEXUS_WORKER_CONCURRENCY środowiska przekracza liczbę jego kont.
 sprawdz_pule_kont() {
   local etap profil_p profil_q wspolne liczba rownolegle srodowisko
-  profil_p="$KATALOG_APLIKACJI/produkcja/dane/claude-profil"
-  profil_q="$KATALOG_APLIKACJI/przedsionek/dane/claude-profil"
+  profil_p="$(dane_etapu produkcja)/claude-profil"
+  profil_q="$(dane_etapu przedsionek)/claude-profil"
   # Pula środowiska to oauth-tokeny/*; zapasowy oauth-token liczy się tylko przy pustej puli
   # (backend/nexus/agent/konta.py: konta()).
   skroty() {
@@ -669,10 +669,10 @@ sprawdz_pule_kont() {
     fi
   fi
   for etap in produkcja przedsionek; do
-    srodowisko="$KATALOG_APLIKACJI/$etap"
-    [ -d "$srodowisko/dane/claude-profil/oauth-tokeny" ] || continue
-    liczba="$(find "$srodowisko/dane/claude-profil/oauth-tokeny" -maxdepth 1 -type f -size +0 ! -name '.*' | wc -l)"
-    rownolegle="$(cat "$srodowisko"/konfiguracja/*.env 2>/dev/null | sed -n 's/^NEXUS_WORKER_CONCURRENCY=//p' | tail -1)"
+    srodowisko="$(dane_etapu "$etap")/claude-profil/oauth-tokeny"
+    [ -d "$srodowisko" ] || continue
+    liczba="$(find "$srodowisko" -maxdepth 1 -type f -size +0 ! -name '.*' | wc -l)"
+    rownolegle="$(cat "$(sekrety_etapu "$etap")"/*.env 2>/dev/null | sed -n 's/^NEXUS_WORKER_CONCURRENCY=//p' | tail -1)"
     if [ -n "$rownolegle" ] && [ "$liczba" -gt 0 ] && [ "$rownolegle" -gt "$liczba" ]; then
       mow "UWAGA: $etap ma NEXUS_WORKER_CONCURRENCY=$rownolegle przy $liczba kontach Claude — zadania będą czekać na limit kont"
     fi

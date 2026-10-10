@@ -37,8 +37,10 @@
 set -euo pipefail
 
 PROJEKT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-# Brama poczty (poczta.caddy) leży w platformie repozytorium głównego obok katalogu aplikacji.
-PLATFORMA="${NEXUS_PLATFORMA_DIR:-$(cd "$PROJEKT/../.." && pwd)/repozytorium/platforma}"
+# Brama poczty (poczta.caddy) leży w platformie repozytorium głównego projektu.
+# shellcheck source=deploy/uklad.sh
+. "$PROJEKT/deploy/uklad.sh"
+PLATFORMA="$(nexus_katalog_platformy)"
 TU=$PROJEKT/deploy/poczta
 ZNACZNIK="$(date -u +%Y%m%dT%H%M%SZ)"
 

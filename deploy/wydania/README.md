@@ -5,7 +5,7 @@ natychmiast produkcją, nie było czego oglądać przed wypuszczeniem i nie był
 wrócić, gdy coś się posypało. Wydania to zamykają.
 
 Skrypty wydań są wspólne dla aplikacji Nexus 1.0 i leżą w repozytorium głównym:
-`/danaco-nexus/danaco-projects/danaco-nexus-1.0/repozytorium/wydania` (konfiguracja Nexusa: `wydania/nexus.conf`,
+`/danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/danaco-nexus-1.0/wydania` (konfiguracja Nexusa: `wydania/nexus.conf`,
 opis układu, konfiguracji i haków: `wydania/README.md`). Ten katalog trzyma część właściwą Nexusowi:
 haki wydań `aplikacja.sh` (bramka, skład wersji, kontrole promocji, test dymny) i skrypty, które
 wołają: `klienci.sh`, `testy-klientow.sh`, `kontrola-liczby-testow.py`, `zgodnosc-blokady.py`,
@@ -15,7 +15,7 @@ oraz `przedsionek-zaloz.sh`, `dym-izolacji.py` i przykłady plików środowiska 
 
 | Etap | Co to jest | Gdzie widać | Skąd bierze kod |
 |---|---|---|---|
-| **Strefa robocza** | to repozytorium, tu się pracuje | nigdzie publicznie | `/danaco-nexus/danaco-projects/danaco-nexus-1.0/nexus/kod` (ns341156) |
+| **Strefa robocza** | to repozytorium, tu się pracuje | nigdzie publicznie | `/danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/nexus` (ns341156) |
 | **Przedsionek** | gotowe wydanie po bramce, do obejrzenia i sprawdzenia | `https://test.danaco-nexus.pl` (hasło) | `aplikacja/przedsionek/wersja` → `aplikacja/wersje/<znacznik>` |
 | **Produkcja** | to, co widzą użytkownicy | `https://danaco-nexus.pl` | `aplikacja/produkcja/biezaca` → `aplikacja/wersje/<znacznik>` |
 
@@ -31,7 +31,7 @@ plików ani płatności.
 ## Polecenia
 
 ```bash
-W=/danaco-nexus/danaco-projects/danaco-nexus-1.0/repozytorium/wydania
+W=/danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/danaco-nexus-1.0/wydania
 
 # 1. Zbuduj wersję z origin/main: czysta kopia (git fetch + git worktree + npm ci), bramka, artefakt;
 #    kopia znika po budowie. Kroki — „Kroki budowy” niżej. Ostatni wiersz: znacznik wersji.
@@ -67,7 +67,7 @@ $W/zbuduj.sh nexus --podglad --kod .
 
 Od fali 0 planu naprawy (28.09.2026) wydania powstają wyłącznie z commitów na `origin/main`.
 Wcześniej produkcja dwa razy jednego dnia stanęła na commicie z gałęzi, której nie było na
-`origin/main`, a drzewo wspólne `/danaco-nexus/danaco-projects/danaco-nexus-1.0/nexus/kod` bywa na innej gałęzi i z cudzymi
+`origin/main`, a drzewo wspólne `/danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/nexus` bywa na innej gałęzi i z cudzymi
 niezatwierdzonymi zmianami — budowa z niego dawała wydanie niezgodne z żadnym commitem.
 
 `kopia-budowy.sh nexus` (wołany też przez `zbuduj.sh nexus` bez `--kod`) pobiera `origin`, zakłada
@@ -88,7 +88,7 @@ zaraz po budowie (także po błędzie).
 
 Budowa z kopii dzieli z drzewem głównym blokadę bramki i dane testów przyrostowych (`.logs/`
 drzewa głównego): dwa przebiegi testów naraz się zakleszczają. Dziennik budowy leży w
-`/danaco-nexus/danaco-services/logs/danaco-nexus-1.0/nexus/budowa/` (`DZIENNIKI_WYDAN` wskazuje inny katalog).
+`/danaco-nexus/danaco-services/logs/danaco-nexus-1.0/nexus/build/` (`DZIENNIKI_WYDAN` wskazuje inny katalog).
 
 Każda wersja niesie `WYDANIE-ZRODLO`: commit, gałąź źródłową i jej stan z ostatniego `git fetch`
 (`galaz-zrodlowa`, `galaz-zrodlowa-commit`), `na-galezi-zrodlowej=tak|nie|nieznane`, gałęzie zdalne z tym commitem, czy drzewo miało zmiany
@@ -125,7 +125,7 @@ tą samą drogą co klient, więc sprawdza też usuwanie danych konta.
 
 `zbuduj.sh` przerywa pracę, gdy bramka nie przechodzi — wydanie z czerwonym testem
 nie powstaje, więc nie da się go przez pomyłkę wypchnąć. Pełny dziennik budowy leży
-w `/danaco-nexus/danaco-services/logs/danaco-nexus-1.0/nexus/budowa/wydanie-<znacznik>.log`.
+w `/danaco-nexus/danaco-services/logs/danaco-nexus-1.0/nexus/build/wydanie-<znacznik>.log`.
 
 ### Kroki budowy (kolejność jak w `aplikacja.sh`)
 
@@ -603,10 +603,10 @@ Nextcloud — zakłada `deploy/chmura/przedsionek.sh`:
 | Zasób | Produkcja | Przedsionek |
 |---|---|---|
 | baza PostgreSQL (ten sam klaster) | `nexus` | `nexus_przedsionek` |
-| katalog danych | `/danaco-nexus/danaco-projects/danaco-nexus-1.0/nexus/produkcja/dane` | `/danaco-nexus/danaco-projects/danaco-nexus-1.0/nexus/przedsionek/dane` |
+| katalog danych | `/danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/production/nexus/data` | `/danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/staging/nexus/data` |
 | kolekcja Qdrant (ten sam Qdrant) | `nexus_documents` | `nexus_przedsionek` |
 | baza Valkey (to samo gniazdo; 1 to Nextcloud) | 0 | 2 |
-| profil Claude (token i sesje agenta) | `/danaco-nexus/danaco-projects/danaco-nexus-1.0/nexus/produkcja/dane/claude-profil` | `/danaco-nexus/danaco-projects/danaco-nexus-1.0/nexus/przedsionek/dane/claude-profil` |
+| profil Claude (token i sesje agenta) | `/danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/production/nexus/data/claude-profil` | `/danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/staging/nexus/data/claude-profil` |
 | chmura (Nextcloud) | `cloud.danaco-nexus.pl`, 127.0.0.1:8940, baza `nextcloud` | `test.danaco-nexus.pl/chmura/`, 127.0.0.1:8945, baza `nextcloud_test` |
 
 Wzór konfiguracji przedsionka bez sekretów to `przedsionek.env.example`, a opcje skryptu

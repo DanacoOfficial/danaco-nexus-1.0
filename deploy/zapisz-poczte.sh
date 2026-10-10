@@ -12,13 +12,13 @@
 # podaje się je przez env:  sudo -u <konto> env NEXUS_…=… deploy/zapisz-poczte.sh
 set -euo pipefail
 
-PRODUKCJA=/danaco-nexus/danaco-projects/danaco-nexus-1.0/nexus/produkcja
+PRODUKCJA=/danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/production/nexus
 USLUGA_UZYTKOWNIK="${NEXUS_USLUGA_UZYTKOWNIK:-danaco-nexus}"
 # Jak w aplikacji: bez NEXUS_POCZTA_CONFIG_FILE — poczta.json w katalogu danych.
 PLIK="${NEXUS_POCZTA_CONFIG_FILE:-poczta.json}"
 # Ścieżkę względną aplikacja czyta od katalogu danych (nexus.mail.config_path) — skrypt też.
-[[ "$PLIK" = /* ]] || PLIK="${NEXUS_DATA_DIR:-$PRODUKCJA/dane}/$PLIK"
-PYTHON="${NEXUS_PYTHON:-$PRODUKCJA/biezaca/.venv/bin/python}"
+[[ "$PLIK" = /* ]] || PLIK="${NEXUS_DATA_DIR:-$PRODUKCJA/data}/$PLIK"
+PYTHON="${NEXUS_PYTHON:-$PRODUKCJA/app/.venv/bin/python}"
 WZOR_ADRESU='^[^@[:space:]]+@[^@[:space:]]+\.[^@[:space:]]+$'
 
 if [ "$(id -un)" != "$USLUGA_UZYTKOWNIK" ]; then

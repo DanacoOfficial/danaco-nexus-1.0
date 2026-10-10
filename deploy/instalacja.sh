@@ -2,13 +2,16 @@
 # Instalacja i aktualizacja Danaco Nexus na serwerze ns341156 (bez Dockera).
 #
 # Układ serwera:
-#   /danaco-nexus/danaco-projects/danaco-nexus-1.0/nexus/kod           repozytorium (stąd uruchamia się instalację)
-#   /danaco-nexus/danaco-projects/danaco-nexus-1.0/nexus/wersje/      niezmienne wersje z bramki (kod, interfejs, .venv)
-#   /danaco-nexus/danaco-projects/danaco-nexus-1.0/nexus/produkcja/   biezaca → wersja produkcji, konfiguracja/ (zmienne
-#                                        środowiska, klucze, pliki usług pomocniczych), dane/
-#                                        (klaster PostgreSQL, Qdrant, Valkey, Nextcloud, profil
-#                                        Claude), logi/, uzytkownicy/
-#   /danaco-nexus/danaco-projects/danaco-nexus-1.0/nexus/przedsionek/ wersja → wersja przedsionka, konfiguracja/, dane/
+#   /danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/nexus   repozytorium (stąd uruchamia się instalację)
+#   /danaco-nexus/danaco-projects/danaco-nexus-1.0/releases/nexus/      niezmienne wersje z bramki (kod, interfejs,
+#                                        .venv) i punkty cofnięcia rollback/
+#   /danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/production/nexus/
+#                                        app → wersja produkcji, config/ (klucze, pliki usług pomocniczych),
+#                                        data/ (klaster PostgreSQL, Qdrant, Valkey, Nextcloud, profil Claude,
+#                                        uzytkownicy/)
+#   /danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/staging/nexus/  app → wersja przedsionka,
+#                                        config/, data/
+#   /danaco-nexus/danaco-config/secrets/danaco-nexus-1.0/nexus/<production|staging>/  pliki *.env etapów
 #   /danaco-nexus/danaco-services/<usługa>              PostgreSQL, Valkey, Qdrant, FrankenPHP, LanguageTool —
 #                                        usługi samego Nexusa poza katalogiem programów agenta
 # Programy agenta (/danaco-nexus/danaco-programs: Tika, Tesseract, LibreOffice, FFmpeg, Real-ESRGAN, Node,
@@ -16,7 +19,7 @@
 #
 # Użycie (jako administrator z sudo, z repozytorium):  deploy/instalacja.sh
 # Skrypt jest idempotentny: ponowne uruchomienie aktualizuje zależności i konfigurację.
-#   - konto usług danaco-nexus; plików środowiska i kluczy w konfiguracja/ skrypt nie zakłada
+#   - konto usług danaco-nexus; plików środowiska (sekrety projektu) i kluczy w config/ skrypt nie zakłada
 #     (robi to administrator według .env.example i deploy/wydania/*.env.example);
 #   - jednostki systemd renderowane z szablonów i wartości serwera (platforma/kontrole/wartosci-<serwer>.env)
 #     i kopiowane do /etc/systemd/system, a nie dowiązywane do repozytorium — przełączenie
@@ -32,10 +35,10 @@
 #                                z nim zgadzać
 #   NEXUS_PAMIEC                 pamięć podręczna pip/uv/npm i pobieranych archiwów
 #   NEXUS_CZERWONE_Z_ZALOZENIA   nazwy kontroli doctor po przecinku
-#   NEXUS_APLIKACJA_DIR          katalog aplikacji (domyślnie wydanie produkcji bez /produkcja/biezaca)
+#   NEXUS_WERSJE_DIR             magazyn wersji [<katalog projektu>/releases/nexus]
 #   NEXUS_PATH_USLUGI            PATH usług dla bramki pierwszego wydania
 #   NEXUS_REPOZYTORIUM_GLOWNE    repozytorium główne Nexus 1.0 (wydania/, platforma/)
-#                                [<katalog projektu>/repozytorium]
+#                                [<katalog projektu>/repositories/danaco-nexus-1.0]
 #   NEXUS_CHMURA_TOKEN_FILE      hasło aplikacji chmury dla Nexusa
 #                                (bez tych dwóch: wartości z plików środowiska usług produkcji)
 set -euo pipefail
@@ -43,12 +46,14 @@ set -euo pipefail
 PROJEKT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 # Repozytorium główne Nexus 1.0 obok katalogu aplikacji: wspólne skrypty wydań i platforma serwera
 # (szablony jednostek systemd, pliki wartości serwera, renderery, brama).
-REPOZYTORIUM_GLOWNE="${NEXUS_REPOZYTORIUM_GLOWNE:-$(cd "$PROJEKT/../.." && pwd)/repozytorium}"
+# shellcheck source=deploy/uklad.sh
+. "$PROJEKT/deploy/uklad.sh"
+REPOZYTORIUM_GLOWNE="${NEXUS_REPOZYTORIUM_GLOWNE:-$(dirname "$(nexus_katalog_platformy)")}"
 WYDANIA="$REPOZYTORIUM_GLOWNE/wydania"
 PLATFORMA="$REPOZYTORIUM_GLOWNE/platforma"
 USLUGA_UZYTKOWNIK="${NEXUS_KONTO:-danaco-nexus}"
-DANE="${NEXUS_DANE:-/danaco-nexus/danaco-projects/danaco-nexus-1.0/nexus/produkcja/dane}"
-WYDANIE_PRODUKCJI="${NEXUS_WYDANIE_PRODUKCJI:-/danaco-nexus/danaco-projects/danaco-nexus-1.0/nexus/produkcja/biezaca}"
+DANE="${NEXUS_DANE:-/danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/production/nexus/data}"
+WYDANIE_PRODUKCJI="${NEXUS_WYDANIE_PRODUKCJI:-/danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/production/nexus/app}"
 SERWER="${NEXUS_SERWER:-ns341156}"
 WARTOSCI_JEDNOSTEK="$PLATFORMA/kontrole/wartosci-$SERWER.env"
 # Jednostki biorą konto i ścieżki z pliku wartości serwera, a nie z NEXUS_* — rozjazd
@@ -85,13 +90,17 @@ for sciezka in "$KONFIGURACJA_USLUG" "$ENV_WSPOLNE" "$ENV_ETAPU"; do
         *) echo "${WARTOSCI_JEDNOSTEK##*/}: oczekiwano ścieżki bezwzględnej, a jest: $sciezka" >&2; exit 2 ;;
     esac
 done
-# Układ wydań (repozytorium/wydania, konfiguracja nexus.conf): produkcja stoi na <aplikacja>/produkcja/biezaca.
-APLIKACJA="${NEXUS_APLIKACJA_DIR:-${WYDANIE_PRODUKCJI%/produkcja/biezaca}}"
-APLIKACJA="${APLIKACJA%/}"
-if [ "$APLIKACJA/produkcja/biezaca" != "$WYDANIE_PRODUKCJI" ]; then
-    echo "Wydanie produkcji $WYDANIE_PRODUKCJI to nie <NEXUS_APLIKACJA_DIR>/produkcja/biezaca ($APLIKACJA)." >&2
-    exit 2
-fi
+# Układ wydań (repositories/danaco-nexus-1.0/wydania, konfiguracja nexus.conf): produkcja stoi na
+# environments/production/nexus/app, wersje leżą w releases/nexus.
+WERSJE="${NEXUS_WERSJE_DIR:-${WYDANIE_PRODUKCJI%/environments/production/nexus/app}/releases/nexus}"
+WERSJE="${WERSJE%/}"
+case "$WYDANIE_PRODUKCJI" in
+    */environments/production/nexus/app) ;;
+    *)
+        echo "Wydanie produkcji $WYDANIE_PRODUKCJI to nie <projekt>/environments/production/nexus/app." >&2
+        exit 2
+        ;;
+esac
 PROGRAMY="${NEXUS_PROGRAMY:-/danaco-nexus/danaco-programs}"
 PAMIEC="${NEXUS_PAMIEC:-$PROJEKT/.cache}"
 # Katalogi programów jak w backend/nexus/sciezki_programow.py: programy agenta w $PROGRAMY,
@@ -449,7 +458,7 @@ case "$KOD_CHMURY" in
 esac
 
 krok "Pierwsze wydanie"
-# Usługi produkcji biorą kod i interfejs z produkcja/biezaca, więc bez wydania nie mają
+# Usługi produkcji biorą kod i interfejs z environments/production/nexus/app, więc bez wydania nie mają
 # z czego wstać. Na świeżej maszynie robi je bramka — ta sama, którą przechodzi każda
 # późniejsza zmiana; istniejącej instalacji ten krok nie rusza.
 if [ ! -e "$WYDANIE_PRODUKCJI" ]; then
@@ -461,11 +470,11 @@ if [ ! -e "$WYDANIE_PRODUKCJI" ]; then
         exit 1
     fi
     ZNACZNIK="$(NEXUS_PATH_USLUGI="$PATH_USLUGI" "$WYDANIA/zbuduj.sh" nexus | tail -1)"
-    if [ -z "$ZNACZNIK" ] || [ ! -d "$APLIKACJA/wersje/$ZNACZNIK" ]; then
-        echo "Bramka nie zbudowała wersji w $APLIKACJA/wersje (znacznik: ${ZNACZNIK:-pusty})." >&2
+    if [ -z "$ZNACZNIK" ] || [ ! -d "$WERSJE/$ZNACZNIK" ]; then
+        echo "Bramka nie zbudowała wersji w $WERSJE (znacznik: ${ZNACZNIK:-pusty})." >&2
         exit 1
     fi
-    # Katalog produkcja/ należy do root (w środku konfiguracja/ usług), więc dowiązania wydania
+    # Katalog etapu produkcji należy do root (w środku config/ usług), więc dowiązania wydania
     # przestawia root — jako admin wypchnij.sh kończył się „Permission denied” (28.09).
     sudo "$WYDANIA/wypchnij.sh" nexus produkcja "$ZNACZNIK"
 fi

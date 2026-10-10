@@ -2,7 +2,7 @@
 -- Rola jest właścicielem bazy i jej obiektów (tabele zakłada sam serwer Sync), bez uprawnień
 -- administracyjnych. Łączy się przez gniazdo uniksowe hasłem (wpis w pg_hba.conf.szablon); baza jest
 -- niedostępna dla pozostałych ról klastra. Hasło w pliku ~/.sekrety/nexus-one-sync-db (0600)
--- i w /etc/danaco/nexus-one/sync-db.env (root:root 0640, plik dla zespołu Nexus One).
+-- i w /danaco-nexus/danaco-config/secrets/danaco-nexus-1.0/nexus-one/sync-db.env (root:root 0640, plik dla zespołu Nexus One).
 --
 -- Uruchamiać jako danaco-nexus, hasło przez zmienną środowiskową (nie trafia do listy procesów):
 --   read -r NEXUS_ONE_SYNC_DB_PASSWORD < ~/.sekrety/nexus-one-sync-db && export NEXUS_ONE_SYNC_DB_PASSWORD

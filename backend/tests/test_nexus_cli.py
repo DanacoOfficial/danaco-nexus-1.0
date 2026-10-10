@@ -15,6 +15,7 @@ from pathlib import Path
 import pytest
 
 SKRYPT = Path(__file__).resolve().parents[2] / "deploy" / "nexus-cli.sh"
+UKLAD = SKRYPT.parent / "uklad.sh"
 ATRAPA_PYTHONA = """#!/bin/sh
 echo "python=$0"
 echo "kod=$PYTHONPATH"
@@ -47,6 +48,7 @@ def repo(tmp_path: Path) -> Path:
     """Repozytorium z własnym kodem i interpreterem; etapy w katalogu aplikacji obok."""
     repo = tmp_path / "repo"
     _wykonywalny(repo / "deploy" / "nexus-cli.sh", SKRYPT.read_text(encoding="utf-8"))
+    (repo / "deploy" / "uklad.sh").write_text(UKLAD.read_text(encoding="utf-8"), encoding="utf-8")
     # Drzewo robocze ma własny kod i interpreter z instalacją edytowalną — skrypt ich nie bierze.
     (repo / "backend" / "nexus").mkdir(parents=True)
     _wykonywalny(repo / ".venv" / "bin" / "python", ATRAPA_PYTHONA)
@@ -160,16 +162,36 @@ def test_wersja_bez_wlasnego_srodowiska_nie_bierze_interpretera_repozytorium(rep
 
 
 @pytest.mark.parametrize(
-    ("argument", "etap", "dowiazanie"),
-    [("doctor", "produkcja", "biezaca"), ("--przedsionek", "przedsionek", "wersja")],
+    ("argument", "etap", "katalog", "dowiazanie", "dane", "sekrety"),
+    [
+        ("doctor", "produkcja", "environments/production/nexus", "app", "data", "S/production"),
+        ("--przedsionek", "przedsionek", "environments/staging/nexus", "app", "data", "S/staging"),
+        ("doctor", "produkcja", "nexus/produkcja", "biezaca", "dane", "nexus/produkcja/konfiguracja"),
+        (
+            "--przedsionek",
+            "przedsionek",
+            "nexus/przedsionek",
+            "wersja",
+            "dane",
+            "nexus/przedsionek/konfiguracja",
+        ),
+    ],
 )
-def test_bez_parametrow_uklad_serwera(argument: str, etap: str, dowiazanie: str) -> None:
-    """Wartości domyślne to katalogi etapu w /danaco-nexus/danaco-projects/danaco-nexus-1.0/nexus i konto
-    danaco-nexus."""
+def test_bez_parametrow_uklad_serwera(
+    tmp_path: Path, argument: str, etap: str, katalog: str, dowiazanie: str, dane: str, sekrety: str
+) -> None:
+    """Wartości domyślne to katalogi etapu według deploy/uklad.sh (układ projektu albo poprzedni)
+    i konto danaco-nexus."""
     tresc = SKRYPT.read_text(encoding="utf-8")
     assert 'USLUGA_UZYTKOWNIK="${NEXUS_USLUGA_UZYTKOWNIK:-danaco-nexus}"' in tresc
+    projekt = tmp_path / "projekt"
+    (projekt / katalog).mkdir(parents=True)
+    if katalog.startswith("environments/"):
+        # Układ projektu rozpoznaje się po katalogu etapu produkcji.
+        (projekt / "environments" / "production" / "nexus").mkdir(parents=True, exist_ok=True)
     blok = f"""set -euo pipefail
-APLIKACJA=/danaco-nexus/danaco-projects/danaco-nexus-1.0/nexus
+NEXUS_PROJEKT_DIR={projekt} NEXUS_SEKRETY_DIR={projekt}/S
+. {UKLAD}
 set -- {argument}
 eval "$(sed -n '/^if \\[ "${{1:-}}" = "--przedsionek" \\]; then$/,/^fi$/p' {SKRYPT})"
 printf '%s\\n' "$WERSJA" "$KONFIGURACJA" "$DOM"
@@ -177,11 +199,10 @@ printf '%s\\n' "$WERSJA" "$KONFIGURACJA" "$DOM"
     srodowisko = {"PATH": os.environ["PATH"]}
     wynik = subprocess.run(["bash", "-c", blok], capture_output=True, text=True, check=True, env=srodowisko)
 
-    katalog = f"/danaco-nexus/danaco-projects/danaco-nexus-1.0/nexus/{etap}"
     assert wynik.stdout.splitlines() == [
-        f"{katalog}/{dowiazanie}",
-        f"{katalog}/konfiguracja/nexus.env:{katalog}/konfiguracja/{etap}.env",
-        f"{katalog}/dane",
+        f"{projekt}/{katalog}/{dowiazanie}",
+        f"{projekt}/{sekrety}/nexus.env:{projekt}/{sekrety}/{etap}.env",
+        f"{projekt}/{katalog}/{dane}",
     ]
 
 
@@ -224,7 +245,7 @@ def test_sudo_dostaje_parametry_i_wszystkie_argumenty(repo: Path, tmp_path: Path
 
 
 def test_konto_przedsionka_to_wlasciciel_jego_konfiguracji(repo: Path, tmp_path: Path) -> None:
-    """Bez NEXUS_PRZEDSIONEK_KONTO konto etapu bierze się z właściciela katalogu plików zmiennych.
+    """Bez NEXUS_PRZEDSIONEK_KONTO konto etapu bierze się z właściciela pliku zmiennych.
 
     Tu właścicielem jest konto testu, więc skrypt nie podnosi się przez sudo (atrapa sudo nie jest
     wołana), a produkcja idzie przez sudo na konto usług.

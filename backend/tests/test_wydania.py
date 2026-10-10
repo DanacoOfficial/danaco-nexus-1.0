@@ -33,8 +33,9 @@ Z = [f"2026010{nr}-120000-abc{nr:04d}" for nr in range(1, 9)]
 
 def _skrypty_wydan() -> Path | None:
     """Wspólne skrypty wydań: ze zbuduj.sh w trakcie budowy (WYDANIA_SKRYPTY), w repozytorium
-    głównym obok katalogu nexus/ albo w drzewie projektu na serwerze."""
+    głównym obok katalogu nexus/, w repositories/danaco-nexus-1.0 projektu albo w poprzednim układzie."""
     kandydaci = [os.environ.get("WYDANIA_SKRYPTY", ""), str(KORZEN.parent / "wydania")]
+    kandydaci += [str(KORZEN.parent / "danaco-nexus-1.0" / "wydania")]
     kandydaci += [str(sciezka / "repozytorium" / "wydania") for sciezka in KORZEN.parents]
     for kandydat in kandydaci:
         if kandydat and (Path(kandydat) / "uklad.sh").is_file() and (Path(kandydat) / "nexus.conf").is_file():
@@ -199,7 +200,8 @@ def _srodowisko(tmp_path: Path, aplikacja: Path | None, **dodatkowe: str) -> dic
         konfiguracja.mkdir(exist_ok=True)
         (konfiguracja / "nexus.conf").write_text(
             f'. "{WYDANIA}/nexus.conf"\n'
-            f"KATALOG_APLIKACJI={aplikacja}\nKOD={tmp_path / 'repo'}\nSPRAWDZ_PLATFORME=0\n",
+            f"KATALOG_PROJEKTU={aplikacja.parent}\nELEMENT={aplikacja.name}\nKOD={tmp_path / 'repo'}\n"
+            "SPRAWDZ_PLATFORME=0\n",
             encoding="utf-8",
         )
         env["WYDANIA_KONFIGURACJA"] = str(konfiguracja)
@@ -1497,11 +1499,11 @@ def test_diagnostyka_liczy_wersje_z_ustawienia(tmp_path: Path) -> None:
     dane = tmp_path / "dane"
     dane.mkdir()
 
-    wynik = check_miejsce(Settings(data_dir=dane, aplikacja_dir=str(aplikacja)))
+    wynik = check_miejsce(Settings(data_dir=dane, wersje_dir=str(aplikacja / "wersje")))
     assert "wydań na dysku: 3" in wynik.detail
 
     # Pusty parametr: katalog wydań liczony jak dotąd, od korzenia modułu.
-    domyslny = check_miejsce(Settings(data_dir=dane, aplikacja_dir=""))
+    domyslny = check_miejsce(Settings(data_dir=dane, wersje_dir=""))
     wersje = KORZEN / "wydania" / "wersje"
     ile = len(list(wersje.iterdir())) if wersje.is_dir() else 0
     if ile:

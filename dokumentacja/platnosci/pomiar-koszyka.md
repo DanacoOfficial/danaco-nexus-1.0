@@ -69,7 +69,7 @@ model). Czas: kilka godzin, głównie transkrypcje.
 2. Pliki wejściowe (katalog roboczy poza repozytorium):
 
    ```bash
-   PY=/danaco-nexus/danaco-projects/danaco-nexus-1.0/nexus/przedsionek/wersja/.venv/bin/python
+   PY=/danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/staging/nexus/app/.venv/bin/python
    $PY narzedzia/pomiar/koszyk.py przygotuj --katalog "$TMPDIR/pomiar-koszyka"
    ```
 
@@ -90,7 +90,7 @@ model). Czas: kilka godzin, głównie transkrypcje.
    tylko do odczytu (`default_transaction_read_only=on`):
 
    ```bash
-   K=/danaco-nexus/danaco-projects/danaco-nexus-1.0/nexus/przedsionek/konfiguracja
+   K=/danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/staging/nexus/config
    sudo -u danaco-nexus $PY narzedzia/pomiar/koszyk.py zbierz --wyniki "$TMPDIR/pomiar-koszyka/wyniki.json" \
      --konfiguracja "$K/nexus.env:$K/przedsionek.env" --kurs-usd <kurs NBP z dnia pomiaru> > wyniki.md
    ```
