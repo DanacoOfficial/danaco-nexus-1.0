@@ -131,7 +131,7 @@ export function DanePytan() {
       acceptedAnswer: { "@type": "Answer", text: odpowiedz },
     })),
   };
-  return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(dane) }} />;
+  return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(dane).replace(/</g, "\\u003c") }} />;
 }
 
 /** Odsyłacze paska strony produktu: kotwice sekcji. */
