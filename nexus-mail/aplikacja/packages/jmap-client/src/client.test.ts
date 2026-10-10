@@ -373,6 +373,20 @@ describe('mail operations', () => {
         },
       },
     });
+    await api.submit({
+      emailId: 'e1',
+      identityId: 'i1',
+      draftsMailboxId: 'drafts',
+      sentMailboxId: 'sent',
+      sendAt: { holdForSeconds: 10, from: 'jan@example.com', recipients: ['anna@example.com'] },
+    });
+    expect(submissions[2]).toMatchObject({
+      create: {
+        submission: {
+          envelope: { mailFrom: { email: 'jan@example.com', parameters: { HOLDFOR: '10' } } },
+        },
+      },
+    });
     expect((fake.requests.at(-1)!.body as { using: string[] }).using).toContain(CAPABILITIES.submission);
     expect(await api.cancelSubmission('sub1')).toBe(true);
     const refused = mail({

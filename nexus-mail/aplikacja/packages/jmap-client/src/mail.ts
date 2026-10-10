@@ -226,22 +226,25 @@ export class MailApi {
   }
 
   /**
-   * Submits a saved draft. With `sendAt` the envelope carries `HOLDUNTIL` (SMTP FUTURERELEASE,
-   * RFC 4865): the server keeps the message in its queue until then, which also backs "undo send"
-   * because the submission can be cancelled while it waits. On success the draft moves to Sent and
-   * loses its `$draft` keyword.
+   * Submits a saved draft. `sendAt` holds it in the server queue (SMTP FUTURERELEASE, RFC 4865),
+   * which backs "undo send". A chosen time goes as `HOLDUNTIL`, the undo window as `HOLDFOR`
+   * seconds counted by the server clock. The draft then moves to Sent without `$draft`.
    */
   async submit(options: {
     emailId: Id;
     identityId: Id;
     draftsMailboxId: Id;
     sentMailboxId: Id;
-    sendAt?: { at: Date; from: string; recipients: readonly string[] };
+    sendAt?: { from: string; recipients: readonly string[] } & ({ at: Date } | { holdForSeconds: number });
   }): Promise<Id> {
     const submission: Record<string, unknown> = { identityId: options.identityId, emailId: options.emailId };
     if (options.sendAt) {
+      const hold =
+        'at' in options.sendAt
+          ? { HOLDUNTIL: options.sendAt.at.toISOString() }
+          : { HOLDFOR: String(options.sendAt.holdForSeconds) };
       submission['envelope'] = {
-        mailFrom: { email: options.sendAt.from, parameters: { HOLDUNTIL: options.sendAt.at.toISOString() } },
+        mailFrom: { email: options.sendAt.from, parameters: hold },
         rcptTo: options.sendAt.recipients.map((email) => ({ email, parameters: null })),
       };
     }
