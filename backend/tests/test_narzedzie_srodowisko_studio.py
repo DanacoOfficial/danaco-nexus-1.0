@@ -9,6 +9,7 @@ from typing import Any
 
 import pytest
 
+from nexus import programy_serwera
 from nexus.agent.przestrzenie import ZMIENNA_KATALOG_PROJEKTU
 from nexus.tools import registry
 from nexus.tools import srodowisko as narzedzie_srodowisko
@@ -378,3 +379,41 @@ def test_opis_narzedzia_wymienia_studio() -> None:
     opis = registry.get("srodowisko").definition()["description"]
     for haslo in ("studio-projektowe", "wyniki-studio-projektowe", "zmien_profil"):
         assert haslo in opis
+
+
+def test_rodzaje_piaskownic_studia_to_jedna_maszyna_z_instrukcja(
+    harness: ToolHarness, usluga: AtrapaUslugi, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    wpis = {
+        "system": "Piaskownica projektowa",
+        "opis": "Ekran i narzędzia.",
+        "skill": "maszyna-studio-projektowe",
+        "gniazda": 2,
+    }
+    plik = tmp_path / "maszyny.json"
+    plik.write_text(
+        json.dumps(
+            {
+                "maszyny": {
+                    "linux": {"skill": "maszyna-linux", "gniazda": 2},
+                    GRAFIKA: wpis,
+                    FILM: wpis,
+                    "studio-projektowe-3d": wpis,
+                }
+            }
+        ),
+        encoding="utf-8",
+    )
+    skille = tmp_path / "skille" / "maszyna-studio-projektowe"
+    skille.mkdir(parents=True)
+    (skille / "SKILL.md").write_text("---\nname: maszyna-studio-projektowe\n---\n# Studio: start, pobierz\n")
+    monkeypatch.setattr(programy_serwera, "MASZYNY", plik)
+    monkeypatch.setattr(programy_serwera, "SKILLE", tmp_path / "skille")
+    assert sorted(programy_serwera.maszyny()) == ["linux", "studio-projektowe"]
+    assert programy_serwera.maszyny()["studio-projektowe"]["gniazda"] == 6
+    harness.settings = harness.settings.model_copy(update={"srodowiska_gniazdo": usluga.sciezka})
+    kontekst = harness.context()
+    wynik = _wywolaj(kontekst, operacja="instrukcja")
+    assert wynik.data["instrukcja"] == "maszyna-studio-projektowe" and "start, pobierz" in wynik.data["tresc"]
+    assert _wywolaj(kontekst, operacja="wykaz").data["strefa"] == "studio-projektowe"
+    assert programy_serwera.strefa_instrukcji("maszyna-studio-projektowe") == "studio-projektowe"
