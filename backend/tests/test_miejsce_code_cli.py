@@ -14,6 +14,7 @@ from pathlib import Path
 
 import pytest
 from code_cli_atrapa import (
+    JEDNOSTKA,
     MIEJSCA,
     ZMIENNE,
     argumenty_krotkiej_odpowiedzi,
@@ -38,7 +39,7 @@ def dane(**zmiany: object) -> dict[str, object]:
         "program": sys.executable,
         "argumenty": argumenty_krotkiej_odpowiedzi("claude-sonnet-5-5", "/miejsca/instrukcja.txt"),
         "zmienne": dict(ZMIENNE),
-        "jednostka": ["User=danaco-nexus", "RuntimeMaxSec=330"],
+        "jednostka": [*JEDNOSTKA, "RuntimeMaxSec=330"],
     }
     return {**podstawa, **zmiany}
 
@@ -71,6 +72,7 @@ def test_miejsce_bez_limitu_i_modelu() -> None:
         ({"argumenty": "-p"}, "argumenty"),
         ({"zmienne": {"A": 1}}, "zmienne"),
         ({"jednostka": ["bez-znaku-rownosci"]}, "jednostki"),
+        ({"jednostka": ["User=a\nUser=b"]}, "jednostki"),
         ({"argumenty": ["-p", "--system-prompt", "tekst"]}, "--system-prompt"),
         ({"argumenty": ["-p", "--resume", "x"]}, "--resume"),
         ({"zmienne": {"INNA_ZMIENNA": "<do ustawienia>"}}, "INNA_ZMIENNA"),

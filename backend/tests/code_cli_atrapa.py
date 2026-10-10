@@ -22,6 +22,12 @@ MIEJSCA = {
     "nexus/kontrola-kont": "claude-opus-5-5",
 }
 
+JEDNOSTKA = [
+    "User=danaco-nexus",
+    "ProtectSystem=strict",
+    "CapabilityBoundingSet=~CAP_SYS_ADMIN CAP_SYS_MODULE CAP_SYS_PTRACE",
+]
+
 ZMIENNE = {
     "DISABLE_AUTOUPDATER": "1",
     "CLAUDE_CODE_DISABLE_CLAUDE_MDS": "1",
@@ -86,7 +92,7 @@ def zapisz_atrape(
             "program": program_claude,
             "argumenty": argumenty_krotkiej_odpowiedzi(model, f"/miejsca/{miejsce}/instrukcja.txt"),
             "zmienne": {**ZMIENNE, "DANACO_MIEJSCE": miejsce},
-            "jednostka": ["User=danaco-nexus", *(jednostka or [])],
+            "jednostka": [*JEDNOSTKA, *(jednostka or [])],
         }
         for miejsce, model in MIEJSCA.items()
     }

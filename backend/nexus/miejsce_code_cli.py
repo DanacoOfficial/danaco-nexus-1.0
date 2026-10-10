@@ -34,7 +34,8 @@ ARGUMENTY_PROGRAMU = ("--system-prompt", "--append-system-prompt", "--session-id
 #: Składanie ustawia ``RuntimeMaxSec`` jako limit czasu z miejsca plus ten zapas na zakończenie procesu.
 ZAPAS_JEDNOSTKI_S = 30
 WZOR_MIEJSCA = re.compile(r"^[a-z0-9][a-z0-9-]{0,62}/[a-z0-9][a-z0-9-]{0,62}$")
-WZOR_WLASCIWOSCI = re.compile(r"^[A-Z][A-Za-z]{1,63}=\S*$")
+#: Wartość właściwości bywa listą ze spacjami (CapabilityBoundingSet=~CAP_A CAP_B), ale to jeden wiersz.
+WZOR_WLASCIWOSCI = re.compile(r"^[A-Z][A-Za-z]{1,63}=[^\n]*$")
 #: Klucz API i przełączniki innego dostawcy: subskrypcja Claude idzie wyłącznie tokenem konta.
 ZMIENNE_BEZ_KLUCZA_API = (
     "ANTHROPIC_API_KEY",
