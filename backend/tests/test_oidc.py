@@ -155,6 +155,30 @@ def _odczytaj(client: TestClient, token: str, odbiorca: str) -> dict:
     return jwt.decode(token, jwt.PyJWK(jwk).key, algorithms=["ES256"], audience=odbiorca, issuer=WYSTAWCA)
 
 
+def test_auth_time_to_chwila_logowania_tej_sesji(client: TestClient, settings: Settings) -> None:
+    """auth_time mówi, kiedy zalogowano przeglądarkę, z której przyszło żądanie — nie inne urządzenie."""
+    from nexus_home.api.auth import token_hash
+    from nexus_home.models.konta import PortalSession
+
+    _zaloguj(client, KLIENT)
+    zalogowano = (utcnow() - timedelta(hours=2)).replace(microsecond=0)
+
+    async def cofnij_logowanie() -> None:
+        database = Database(settings.database_url)
+        async with database.session() as session:
+            sesja = await session.get(PortalSession, token_hash(client.cookies[settings.cookie_name]))
+            assert sesja is not None
+            sesja.created_at = zalogowano
+        await database.close()
+
+    asyncio.run(cofnij_logowanie())
+    # Późniejsze logowanie na innym urządzeniu zmienia ostatnie logowanie konta, nie tej sesji.
+    with TestClient(client.app, base_url=WYSTAWCA) as inne_urzadzenie:
+        _zaloguj(inne_urzadzenie, KLIENT)
+    id_token = _odczytaj(client, _tokeny(client)["id_token"], DESKTOP)
+    assert id_token["auth_time"] == int(zalogowano.timestamp())
+
+
 def test_odkrywanie_i_jwks(client: TestClient) -> None:
     konfiguracja = client.get("/.well-known/openid-configuration").json()
     assert konfiguracja["issuer"] == WYSTAWCA
