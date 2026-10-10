@@ -17,7 +17,7 @@
 # W trybie recovery nasłuch 8080 może nie być ograniczony do pętli zwrotnej — z zewnątrz
 # zamyka go zapora z W1 (ufw przepuszcza tylko 22, 80, 443, 25, 465, 587, 993).
 #
-# Hasła kont z planu to pliki /danaco/poczta/konfiguracja/hasla/<adres> (0600 danaco-poczta).
+# Hasła kont z planu to pliki /danaco-nexus/danaco-mail/server/konfiguracja/hasla/<adres> (0600 danaco-poczta).
 # Brakujące skrypt tworzy (losowe, 32 znaki); istniejących nie zmienia. Plan z hasłami nie trafia
 # na dysk: plan.py renderuje go wprost do stalwart-cli apply --stdin.
 # Po planie: Action/ReloadSettings, ReloadTlsCertificates i ReloadLookupStores (nasłuchy, reguły
@@ -29,10 +29,10 @@ TU=$PROJEKT/deploy/poczta
 ZNACZNIK="$(date -u +%Y%m%dT%H%M%SZ)"
 
 PLAN=$TU/konfiguracja.ndjson
-POCZTA=/danaco/poczta
+POCZTA=/danaco-nexus/danaco-mail/server
 KONTO=danaco-poczta
 USLUGA=danaco-poczta.service
-CLI=/danaco-nexus/danaco-services/stalwart/stalwart-cli
+CLI=/danaco-nexus/danaco-mail/server/app/stalwart-cli
 API=http://127.0.0.1:8080
 LOGIN=administrator@danaco-nexus.pl
 PYTHON=python3

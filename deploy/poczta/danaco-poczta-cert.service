@@ -1,4 +1,4 @@
-# Kopiuje certyfikat mail.danaco-nexus.pl z magazynu Caddy do /danaco/poczta/konfiguracja/tls/
+# Kopiuje certyfikat mail.danaco-nexus.pl z magazynu Caddy do /danaco-nexus/danaco-mail/server/konfiguracja/tls/
 # i każe Stalwartowi go przeładować (Action/ReloadTlsCertificates; w razie błędu API — restart),
 # potem sprawdza, że porty 25/465/587/993 podają ten certyfikat i że nie wygasa w ciągu 21 dni.
 # Wyzwalają ją danaco-poczta-cert.path (podmiana w magazynie) i danaco-poczta-cert.timer (raz na

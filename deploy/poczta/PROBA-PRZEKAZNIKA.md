@@ -4,7 +4,7 @@
 
 Caddy odnawia certyfikat witryny `mail.danaco-nexus.pl` (`repozytorium/platforma/caddy/poczta.caddy`) i zapisuje go w magazynie
 `/var/lib/caddy/certificates/<wystawca>/mail.danaco-nexus.pl/` (certmagic: `.key`, potem `.crt`, potem `.json`,
-każdy plik atomowo — plik tymczasowy i `rename`). Stalwart czyta własną kopię w `/danaco/poczta/konfiguracja/tls/`;
+każdy plik atomowo — plik tymczasowy i `rename`). Stalwart czyta własną kopię w `/danaco-nexus/danaco-mail/server/konfiguracja/tls/`;
 przenosi ją `danaco-poczta-cert.service`, uruchamiana przez `danaco-poczta-cert.path` (podmiana w magazynie) i
 `danaco-poczta-cert.timer` (raz na dobę). Po kopii ta sama usługa sprawdza porty 25/465/587/993 i termin ważności.
 
@@ -65,7 +65,7 @@ EOF
 
 Oczekiwane: na obu portach `RCPT` (albo już `MAIL` na 587) → kod 5xx (odmowa przekazania / wymagane
 uwierzytelnienie). Kod 2xx przy `RCPT` na obcą domenę bez uwierzytelnienia = otwarty przekaźnik: natychmiast
-zatrzymać przyjmowanie (`systemctl stop danaco-poczta`) i zgłosić incydent (`docs/eksploatacja/INCYDENTY.md`).
+zatrzymać przyjmowanie (`systemctl stop danaco-poczta`) i zgłosić incydent (`dokumentacja/eksploatacja/INCYDENTY.md`).
 
 ## Protokół
 
