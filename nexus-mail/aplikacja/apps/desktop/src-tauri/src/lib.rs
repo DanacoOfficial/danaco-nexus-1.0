@@ -10,14 +10,20 @@ pub fn webmail_url(configured: Option<&str>) -> Result<Url, url::ParseError> {
     Url::parse(configured.unwrap_or("https://mail.nexus.danaco-core.pl/"))
 }
 
-/// Links that leave the webmail (message links, help pages) open in the system browser.
-pub fn stays_in_window(target: &Url, webmail: &Url) -> bool {
-    target.origin() == webmail.origin()
+pub fn issuer_url(configured: Option<&str>) -> Result<Url, url::ParseError> {
+    Url::parse(configured.unwrap_or("https://danaco-nexus.pl/"))
+}
+
+/// Other links open in the system browser; signing in at Nexus Home (`NEXUS_ISSUER`) stays here.
+pub fn stays_in_window(target: &Url, webmail: &Url, issuer: &Url) -> bool {
+    target.origin() == webmail.origin() || target.origin() == issuer.origin()
 }
 
 pub fn run() {
     let configured = std::env::var("NEXUS_MAIL_URL").ok();
     let webmail = webmail_url(configured.as_deref()).expect("NEXUS_MAIL_URL is not a valid URL");
+    let configured_issuer = std::env::var("NEXUS_ISSUER").ok();
+    let issuer = issuer_url(configured_issuer.as_deref()).expect("NEXUS_ISSUER is not a valid URL");
     tauri::Builder::default()
         // New-mail notifications: the webmail calls the plugin when JMAP push reports mail while
         // the window is hidden (capability `remote-webmail`).
@@ -30,7 +36,7 @@ pub fn run() {
                 .inner_size(1280.0, 820.0)
                 .min_inner_size(720.0, 480.0)
                 .on_navigation(move |target| {
-                    if stays_in_window(target, &home) {
+                    if stays_in_window(target, &home, &issuer) {
                         return true;
                     }
                     // Cancelling the navigation alone would leave a dead click: hand the link over.
@@ -64,13 +70,25 @@ mod tests {
     #[test]
     fn keeps_same_origin_navigation_in_the_window() {
         let webmail = Url::parse("https://mail.example.com/").unwrap();
+        let issuer = issuer_url(Some("https://konto.example.com/")).unwrap();
         assert!(stays_in_window(
             &Url::parse("https://mail.example.com/auth/login").unwrap(),
-            &webmail
+            &webmail,
+            &issuer
+        ));
+        assert!(stays_in_window(
+            &Url::parse("https://konto.example.com/oauth/authorize?client_id=x").unwrap(),
+            &webmail,
+            &issuer
         ));
         assert!(!stays_in_window(
             &Url::parse("https://example.org/").unwrap(),
-            &webmail
+            &webmail,
+            &issuer
         ));
+        assert_eq!(
+            issuer_url(None).unwrap().host_str(),
+            Some("danaco-nexus.pl")
+        );
     }
 }
