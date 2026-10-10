@@ -31,7 +31,9 @@ from nexus_home.models.konta import (
     PortalUser,
 )
 from nexus_home.models.zgody import PortalZgoda
+from nexus_home.oidc.serwis import sprzataj as sprzataj_oidc
 from nexus_home.oidc.serwis import uniewaznij_konto
+from nexus_home.oidc.serwis import usun_konto as usun_dane_oidc
 from nexus_home.platnosci.kredyty import RuchKredytow, SaldoKredytow
 from nexus_home.platnosci.model import STATUSY_UPRAWNIAJACE, Subskrypcja
 
@@ -350,12 +352,13 @@ async def potwierdz_adres(session: AsyncSession, token: str) -> PortalUser:
 
 
 async def usun_konto(session: AsyncSession, user: PortalUser) -> None:
-    """Usuwa konto klienta wraz z sesjami, tokenami i zgodami (operacja nieodwracalna).
+    """Usuwa konto klienta wraz z sesjami, tokenami OIDC i zgodami (operacja nieodwracalna).
 
     W tej samej transakcji zgłasza usunięcie danych konta w serwerze Sync Nexus One
     (``sync_usuwanie``): konto nie zniknie bez wpisu w kolejce.
     """
     await sync_usuwanie.zglos(session, user.id)
+    await usun_dane_oidc(session, user.id)
     await session.execute(delete(PortalSession).where(PortalSession.user_id == user.id))
     await session.execute(delete(PortalPasswordReset).where(PortalPasswordReset.user_id == user.id))
     await session.execute(
@@ -391,8 +394,9 @@ async def usun_konto_klienta(session: AsyncSession, user: PortalUser) -> None:
 
 
 async def usun_wygasle(session: AsyncSession) -> None:
-    """Sprząta sesje wygasłe i bezczynne oraz przeterminowane tokeny (wywoływane przy logowaniu)."""
+    """Sprząta sesje wygasłe i bezczynne oraz przeterminowane tokeny i dane OIDC (przy logowaniu)."""
     teraz = utcnow()
+    await sprzataj_oidc(session, teraz)
     await session.execute(
         delete(PortalSession).where(
             or_(
