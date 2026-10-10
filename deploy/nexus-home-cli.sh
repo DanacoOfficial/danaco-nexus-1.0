@@ -3,18 +3,20 @@
 #
 #   deploy/nexus-home-cli.sh produkcja|przedsionek [--aplikacja KATALOG] [--wersja ZNACZNIK|KATALOG] POLECENIE…
 #
-# Przykłady (przez sudo; konto usług to właściciel <etap>/konfiguracja):
+# Przykłady (przez sudo; konto usług to właściciel pliku nexus-home.env etapu):
 #   deploy/nexus-home-cli.sh produkcja schemat
-#   deploy/nexus-home-cli.sh produkcja oidc-klucze przenies --z /…/nexus/produkcja/konfiguracja/oidc-klucze
+#   deploy/nexus-home-cli.sh produkcja oidc-klucze przenies --z /…/production/nexus/config/oidc-klucze
 #   deploy/nexus-home-cli.sh produkcja klucz-aplikacji nexus
 #
-# Wersja: domyślnie ta, na której stoi etap (produkcja/biezaca, przedsionek/wersja). Zmienne etapu
-# z <etap>/konfiguracja/nexus-home.env i sekrety.env wczytuje proces na koncie usług — konto
-# uruchamiające ich nie czyta. Kod wyjścia to kod nexus-home-cli.
+# Wersja: domyślnie ta, na której stoi etap (environments/<etap>/nexus-home/app). Zmienne etapu
+# z nexus-home.env i sekrety.env (sekrety projektu: <sekrety>/nexus-home/<etap>) wczytuje proces na koncie
+# usług — konto uruchamiające ich nie czyta. Poprzedni układ (<aplikacja>/<etap>/konfiguracja,
+# biezaca/wersja) obowiązuje, dopóki projekt nie ma releases/nexus-home albo gdy podano --aplikacja.
+# Kod wyjścia to kod nexus-home-cli.
 
 set -euo pipefail
 
-pomoc() { sed -n '2,14p' "$0" | sed 's/^# \{0,1\}//'; }
+pomoc() { sed -n '2,15p' "$0" | sed 's/^# \{0,1\}//'; }
 
 ETAP="${1:-}"
 case "$ETAP" in
@@ -29,7 +31,9 @@ case "$ETAP" in
     ;;
 esac
 
-APLIKACJA="${NEXUS_HOME_APLIKACJA:-/danaco-nexus/danaco-projects/danaco-nexus-1.0/nexus-home}"
+PROJEKT_DIR="${NEXUS_HOME_PROJEKT_DIR:-/danaco-nexus/danaco-projects/danaco-nexus-1.0}"
+KORZEN_SEKRETOW="${NEXUS_HOME_KORZEN_SEKRETOW:-/danaco-nexus/danaco-config/secrets/danaco-nexus-1.0}"
+APLIKACJA="${NEXUS_HOME_APLIKACJA:-}"
 WERSJA=""
 while [ $# -gt 0 ]; do
   case "$1" in
@@ -49,11 +53,21 @@ done
   exit 2
 }
 
-KONFIGURACJA="$APLIKACJA/$ETAP/konfiguracja"
+if [ -z "$APLIKACJA" ] && [ -d "$PROJEKT_DIR/releases/nexus-home" ]; then
+  if [ "$ETAP" = produkcja ]; then SRODOWISKO=production; else SRODOWISKO=staging; fi
+  KONFIGURACJA="$KORZEN_SEKRETOW/nexus-home/$SRODOWISKO"
+  DOWIAZANIE="$PROJEKT_DIR/environments/$SRODOWISKO/nexus-home/app"
+  MAGAZYN="$PROJEKT_DIR/releases/nexus-home"
+else
+  APLIKACJA="${APLIKACJA:-$PROJEKT_DIR/nexus-home}"
+  KONFIGURACJA="$APLIKACJA/$ETAP/konfiguracja"
+  if [ "$ETAP" = produkcja ]; then DOWIAZANIE="$APLIKACJA/produkcja/biezaca"; else DOWIAZANIE="$APLIKACJA/przedsionek/wersja"; fi
+  MAGAZYN="$APLIKACJA/wersje"
+fi
 if [ -z "$WERSJA" ]; then
-  if [ "$ETAP" = produkcja ]; then WERSJA="$APLIKACJA/produkcja/biezaca"; else WERSJA="$APLIKACJA/przedsionek/wersja"; fi
+  WERSJA="$DOWIAZANIE"
 elif [ "${WERSJA#/}" = "$WERSJA" ]; then
-  WERSJA="$APLIKACJA/wersje/$WERSJA"
+  WERSJA="$MAGAZYN/$WERSJA"
 fi
 WERSJA="$(readlink -f "$WERSJA" || true)"
 CLI="$WERSJA/.venv/bin/nexus-home-cli"
@@ -61,12 +75,12 @@ if [ -z "$WERSJA" ] || [ ! -x "$CLI" ]; then
   echo "Nie ma polecenia nexus-home-cli w wersji ${WERSJA:-(etap nie wskazuje wersji)}." >&2
   exit 1
 fi
-if [ ! -d "$KONFIGURACJA" ]; then
-  echo "Nie ma katalogu $KONFIGURACJA — najpierw deploy/zainstaluj-etap.sh $ETAP." >&2
+if [ ! -f "$KONFIGURACJA/nexus-home.env" ]; then
+  echo "Nie ma pliku $KONFIGURACJA/nexus-home.env — najpierw deploy/zainstaluj-etap.sh $ETAP." >&2
   exit 1
 fi
 
-KONTO="$(stat -c %U "$KONFIGURACJA")"
+KONTO="$(stat -c %U "$KONFIGURACJA/nexus-home.env")"
 URUCHOM=()
 if [ "$(id -u)" -eq 0 ] && [ "$KONTO" != root ]; then
   URUCHOM=(runuser -u "$KONTO" --)
