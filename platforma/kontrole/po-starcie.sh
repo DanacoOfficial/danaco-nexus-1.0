@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Sprawdzenie serwera po zimnym starcie albo restarcie usług (Z55): montowanie /danaco, cel
+# Sprawdzenie serwera po zimnym starcie albo restarcie usług (Z55): montowanie /danaco-nexus, cel
 # danaco-nexus.target i jego usługi, brama, poczta z certyfikatem, chmura, aplikacja i przedsionek.
 # Tylko odczyt. Jako root (kontrola certyfikatu poczty czyta magazyn Caddy):
 #
@@ -35,7 +35,7 @@ http_ok() { curl -fsS -m 10 -o /dev/null "$2" 2>/dev/null || blad "$1: brak odpo
 
 przebieg() {
 	bledy=()
-	findmnt -n /danaco >/dev/null || blad "/danaco niezamontowany"
+	findmnt -n /danaco-nexus >/dev/null || blad "/danaco-nexus niezamontowany"
 	aktywna "$CEL"
 	for jednostka in $(systemctl show -p Wants --value "$CEL") $DODATKOWE; do
 		aktywna "$jednostka"
