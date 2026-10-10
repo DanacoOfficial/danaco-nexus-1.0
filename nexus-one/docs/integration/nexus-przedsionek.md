@@ -14,7 +14,7 @@ Wydanie przedsionka: 20261001-022627-1dd2200. Produkcja (`danaco-nexus.pl`) jesz
 | Pozostałe `/api/*` | wymagają hasła przedsionka |
 | Usługi Nexus One na przedsionku (od 07.10.2026) | `/nexus-one2/konto/*` → 127.0.0.1:8980, `/nexus-one2/sync/*` → 8981, `/nexus-one2/update/*` → 8982 (stos `nexus-one@przedsionek`, bez Basic Auth, bez kompresji; `/wewnetrzne/*` → 404); dawny tor `/nexus-one/*` (8970/8971) usunięty, brama zwraca 404 |
 | Access token | `aud` `["nexus-api","nexus-one-sync"]`, 15 min; z `resource=nexus-one-sync` → `aud` `nexus-one-sync`, `scope` `nexus.sync` |
-| Usunięcie konta | Nexus woła `POST http://127.0.0.1:8981/wewnetrzne/konta/<sub>/usun` z nagłówkiem `X-Nexus-One-Sekret` (sekret: `/danaco-projects/danaco-nexus-1.0/nexus/przedsionek/konfiguracja/nexus-one-sync-sekret`) |
+| Usunięcie konta | Nexus woła `POST http://127.0.0.1:8981/wewnetrzne/konta/<sub>/usun` z nagłówkiem `X-Nexus-One-Sekret` (sekret: `/danaco-nexus/danaco-projects/danaco-nexus-1.0/nexus/przedsionek/konfiguracja/nexus-one-sync-sekret`) |
 | Konto bez planu płatnego | `nexus_active=false`, 402 `{"kod":"wymagana_usluga_nexus"}` na rozmowach i chmurze |
 | Chmura na przedsionku | `/api/cloud/*` → 502 (przedsionek bez podpiętej chmury) |
 
