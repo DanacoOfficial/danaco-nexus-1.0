@@ -64,6 +64,7 @@ PACZKA = 20
 
 OBSLUGIWANE = (
     "checkout.session.completed",
+    "checkout.session.async_payment_succeeded",
     "customer.subscription.created",
     "customer.subscription.updated",
     "customer.subscription.deleted",
@@ -486,6 +487,9 @@ async def _zapowiedz(
 
 OBSLUGA = {
     "checkout.session.completed": _checkout_zakonczony,
+    # Płatność odroczona (np. przelew) rozlicza się po zamknięciu sesji: dopiero to zdarzenie
+    # niesie payment_status=paid, więc doładowanie dostaje kredyty tutaj.
+    "checkout.session.async_payment_succeeded": _checkout_zakonczony,
     "customer.subscription.created": _subskrypcja_zmieniona,
     "customer.subscription.updated": _subskrypcja_zmieniona,
     "customer.subscription.deleted": _subskrypcja_usunieta,
