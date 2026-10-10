@@ -52,8 +52,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "nexus" / "backend"
 from nexus.programy_serwera import NAZWA_SKILLA, klucz_polecenia  # noqa: E402
 
 SKILLE = Path("/danaco-nexus/danaco-programs/katalog/skille")
-#: Katalogi dziedzin układu ``/danaco-nexus/danaco-programs``, po których pole ``dziedzina`` skilla poznaje się
-#: z jego katalogu (``uslugi`` z listy to ``serwery``).
+#: Katalogi dziedzin układu ``/danaco-nexus/danaco-programs``, po których pole ``dziedzina`` skilla
+#: poznaje się z jego katalogu (``uslugi`` z listy to ``serwery``).
 DZIEDZINY_KATALOGOW = frozenset(
     {
         "obraz",
@@ -75,8 +75,8 @@ REJESTR = Path("/danaco-nexus/danaco-programs/katalog/rejestr")
 MAX_SLOW_NAZWY = 4
 WERSJA = 1
 #: Lista skilli powstała przed rozdziałem usług (W2-15): kopie usług do pracy agenta, które lista
-#: zapisuje jako ``uslugi/…``, leżą w nowym układzie w ``serwery/``, a ``/danaco-nexus/danaco-services`` to już
-#: infrastruktura samego Nexusa, poza programami agenta.
+#: zapisuje jako ``uslugi/…``, leżą w nowym układzie w ``serwery/``, a ``/danaco-nexus/danaco-services``
+#: to już infrastruktura samego Nexusa, poza programami agenta.
 STARE_KATALOGI = {"uslugi": "serwery"}
 MAX_OPISU = 300
 #: Rozszerzony atrybut z listą ACL pliku (POSIX).

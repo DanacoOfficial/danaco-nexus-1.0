@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Sumy SHA-256 programów agenta w rejestrze katalogu programów (Z80).
 
-Rejestr (``/danaco-nexus/danaco-programs/katalog/rejestr/*.json``) mówi, jakie programy agent może wywołać, ale nie
+Rejestr (``/danaco-nexus/danaco-programs/katalog/rejestr/*.json``) mówi, jakie programy agent może
+wywołać, ale nie
 pozwala sprawdzić, że plik pod ścieżką to ten sam program, który zainstalowano: katalog należy do konta
 administratora, na którym pracują też sesje zautomatyzowane. Skrypt zapisuje przy wpisie sumę (plik —
 sumę treści po rozwinięciu dowiązań; katalog — sumę spisu jego plików) i ją sprawdza. Kontrola doctor

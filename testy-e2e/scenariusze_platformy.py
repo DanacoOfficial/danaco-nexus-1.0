@@ -31,12 +31,9 @@ KATALOG = Path(__file__).resolve().parent
 TEST_PRZEGLADARKI = KATALOG / "platforma_przegladarka.mjs"
 LIMIT_S = 60
 DOMENA = "danaco-nexus.pl"
-PLIK_KONTA_BEZ_ASYSTENTA = (
-    "/danaco-nexus/danaco-projects/danaco-nexus-1.0/nexus-home/{etap}/konfiguracja/dym-konto-bez-asystenta.env"
-)
-PLIK_SEKRETU_WEBHOOKA = (
-    "/danaco-nexus/danaco-projects/danaco-nexus-1.0/nexus-home/{etap}/konfiguracja/sekrety/stripe-webhook-sekret"
-)
+KONFIGURACJA_HOME = "/danaco-nexus/danaco-projects/danaco-nexus-1.0/nexus-home/{etap}/konfiguracja"
+PLIK_KONTA_BEZ_ASYSTENTA = KONFIGURACJA_HOME + "/dym-konto-bez-asystenta.env"
+PLIK_SEKRETU_WEBHOOKA = KONFIGURACJA_HOME + "/sekrety/stripe-webhook-sekret"
 KLIENT_HOME = "nexus-one-desktop"
 ZAKRESY_HOME = "openid email profile offline_access nexus.sync"
 # Klucz wyszukiwania ceny planu Personal Premium (miesiąc) z konfiguracji płatności Home.
@@ -823,7 +820,9 @@ def tabela_domen() -> list[WierszDomeny]:
         for nazwa in ("test", "test-app", "test-nexus")
     ]
     wiersze += [
-        WierszDomeny(f"test-one.{DOMENA}", "/", (302,), f"https://test.{DOMENA}/#nexus-one", haslo_bramy=True),
+        WierszDomeny(
+            f"test-one.{DOMENA}", "/", (302,), f"https://test.{DOMENA}/#nexus-one", haslo_bramy=True
+        ),
         # Przedsionek Nexus Mail: webmail etapu (stos nexus-mail@przedsionek) za hasłem bramy.
         WierszDomeny(f"test-poczta.{DOMENA}", "/signed-out", (200,), haslo_bramy=True),
     ]
