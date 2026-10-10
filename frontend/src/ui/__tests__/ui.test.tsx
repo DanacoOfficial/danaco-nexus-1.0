@@ -554,6 +554,17 @@ describe("CommandPalette", () => {
     expect(uruchom).toHaveBeenCalledTimes(1);
   });
 
+  it("Tab przechodzi do następnego trybu, a Shift+Tab do poprzedniego", () => {
+    const zmiana = vi.fn();
+    render(
+      <CommandPalette open onOpenChange={() => {}} mode="commands" onModeChange={zmiana} query="" onQueryChange={() => {}} items={pozycje} onAskAssistant={() => {}} />,
+    );
+    const pole = screen.getByRole("combobox", { name: /Szukaj/ });
+    fireEvent.keyDown(pole, { key: "Tab" });
+    fireEvent.keyDown(pole, { key: "Tab", shiftKey: true });
+    expect(zmiana.mock.calls).toEqual([["files"], ["all"]]);
+  });
+
   it("Ctrl+Enter przekazuje zapytanie asystentowi", () => {
     const zapytaj = vi.fn();
     render(<Próbka onRun={() => {}} onAsk={zapytaj} />);
