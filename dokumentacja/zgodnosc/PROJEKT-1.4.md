@@ -6,7 +6,7 @@
 | **Tekst projektu** | [`frontend/src/portal/tresc-prawna-projekt.ts`](../../frontend/src/portal/tresc-prawna-projekt.ts) — lista zmian „stare → nowe” nakładanych na wersję obowiązującą (`tresc-prawna.ts`) |
 | **Data przygotowania** | 2026-09-28 |
 | **Źródło zmian** | plan naprawy (Z36–Z38) i plan naprawczy lejka (S19) z 28.09.2026; akapity polityki z [README, rozdz. 6](README.md#6-gotowe-brzmienie-brakujących-akapitów-polityki-do-zatwierdzenia) |
-| **Przełącznik** | `NEXUS_PORTAL_ZGODA_REGULAMINU` — pole akceptacji regulaminu w rejestracji; **domyślnie wyłączony**, włączenie po akceptacji brzmienia |
+| **Przełącznik** | `NEXUS_PORTAL_ZGODA_REGULAMINU` — pole akceptacji regulaminu w rejestracji; **domyślnie wyłączony**, włączenie po akceptacji brzmienia. Od 07.10.2026 rejestracja jest w Nexus Home i przełącznika nie ma: pole akceptacji trzeba zbudować w rejestracji Home (rejestr zgód `portal_zgody` już tam jest) |
 
 Ten dokument nie jest opinią prawną. Zbiera zmiany, ich powód i decyzje, na które każda czeka.
 
@@ -21,7 +21,7 @@ Ten dokument nie jest opinią prawną. Zbiera zmiany, ich powód i decyzje, na k
   rozpoczęcia świadczenia, zapis `kasa` i `natychmiastowe-wykonanie` w rejestrze zgód) oraz w sesji kasy
   Stripe akceptację regulaminu, NIP i adres nabywcy (S29). Przed włączeniem: adres regulaminu w panelu
   Stripe (patrz rozdz. 4).
-- Zapowiedzi zmian nie wysłano. Procedura: `nexus-cli zmiana-dokumentow` (14 dni, regulamin § 14).
+- Zapowiedzi zmian nie wysłano. Procedura: `nexus-home-cli zmiana-dokumentow` w Nexus Home (14 dni, regulamin § 14).
 
 ## 2. Jak opublikować po akceptacji
 
@@ -31,7 +31,7 @@ Ten dokument nie jest opinią prawną. Zbiera zmiany, ich powód i decyzje, na k
    witryna wczytuje go w izolacji), `WERSJA = "1.4"`, `OBOWIAZUJE_OD` = data z pkt 2; te same wartości
    w `REGULAMIN_WERSJA` i `REGULAMIN_DATA` (`backend/nexus/portal/korespondencja.py`). Plik projektu
    się usuwa.
-4. Zapowiedź: `nexus-cli zmiana-dokumentow --wyslij` z datą z pkt 2 i listą zmian (do 5 zdań).
+4. Zapowiedź: `nexus-home-cli zmiana-dokumentow --wyslij` (Nexus Home, `deploy/README.md`) z datą z pkt 2 i listą zmian (do 5 zdań).
 5. W dniu wejścia w życie: wydanie aplikacji z wersją 1.4, eksport do witryny
    (`node narzedzia/przenies-tresc-prawna.mjs`), włączenie `NEXUS_PORTAL_ZGODA_REGULAMINU=1`
    w konfiguracji produkcji i przedsionka.
@@ -71,7 +71,7 @@ tak jak zmiany w pliku projektu.
 | Akceptacja regulaminu na `/wyprobuj` i w kasie | § 2 pkt 4 i § 5 ust. 4 opisują mechanizm, którego wpięcie należy do torów kont próbnych i płatności | `/wyprobuj` — wdrożenie w torze kont próbnych; kasa — w kodzie za przełącznikiem (S29), przed włączeniem adres regulaminu w panelu Stripe |
 | Ta sama wersja w witrynie | witryna wczytuje `tresc-prawna.ts` z gałęzi `main` | publikacja w aplikacji, potem `node narzedzia/przenies-tresc-prawna.mjs` |
 | Notatka prawnika w `dokumentacja/zgodnosc` | kryterium S19 | opinia radcy (Z02) |
-| Zapowiedź pocztą do aktywnych kont | procedura `zmiana-dokumentow` wymaga działającej poczty systemowej | S10 lejka (poczta), potem `nexus-cli zmiana-dokumentow --wyslij` |
+| Zapowiedź pocztą do aktywnych kont | procedura `zmiana-dokumentow` wymaga działającej poczty systemowej | S10 lejka (poczta), potem `nexus-home-cli zmiana-dokumentow --wyslij` |
 
 ## 4. Brzmienia poza dokumentami (do akceptacji)
 

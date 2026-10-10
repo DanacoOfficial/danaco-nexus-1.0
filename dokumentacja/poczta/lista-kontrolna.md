@@ -2,7 +2,8 @@
 
 | | |
 |---|---|
-| **Dotyczy** | 3 wiadomości z `backend/nexus/portal/szablony_poczty` (`strony-wycofanie`, `kontakt-zespol`, `kontakt-potwierdzenie`; źródło: `narzedzia/poczta/tresci.py`, `system.py`). Wiadomości kont, płatności i grup wysyła Nexus Home — w `tresci.py` mają `wdrozona=False` |
+| **Dotyczy** | 3 wiadomości z `backend/nexus/portal/szablony_poczty` (`strony-wycofanie`, `kontakt-zespol`, `kontakt-potwierdzenie`; źródło: `narzedzia/poczta/tresci.py`, `system.py`). Wiadomości kont, płatności i grup należą do Nexus Home — w `tresci.py` mają `wdrozona=False` |
+| **Stan w Nexus Home (10.10.2026)** | Home wysyła wiersze 1, 2, 3, 5 i 23 (`nexus-home-cli zmiana-dokumentow`). Wiersze 4, 6–22 i 24 po przeniesieniu kont nie wychodzą z żadnej usługi: do decyzji, które przenieść do Home, a które zostawić poczcie Stripe (rachunki, nieudane płatności) |
 | **Narzędzie** | `narzedzia/poczta/wysylka_probna.py` — kontrola treści i wysyłka próbna z przykładowymi zmiennymi |
 | **Kiedy powtarzać** | po każdej zmianie w `narzedzia/poczta/`, po zmianie `NEXUS_PORTAL_FIRMA_*` albo nadawcy poczty, przed każdą kampanią |
 | **Ostatnia próba** | 2026-09-28: kontrola treści 23/23, render w lokalnym mailpit 23/23; 2026-09-29 (wiadomości aktywacyjne, S41): kontrola treści 24/24, render w lokalnym mailpit `potwierdzenie-adresu` z pierwszym krokiem, `pierwsze-zadanie` (24 h i 72 h) i `okres-probny-konczy-sie` z bilansem — drogą kolejki i procesu roboczego; 2026-09-29: kontrola treści i render w lokalnym mailpit 27/27 (nowe `strony-wycofanie`, `kontakt-zespol`, `kontakt-potwierdzenie` — OK); doręczenie i zdarzenia Stripe — do wykonania |
@@ -103,7 +104,7 @@ wiersze 1 i 7 są znak w znak takie jak w próbie z 2026-09-28.
 | 20 | `zaproszenie-do-grupy` | Zaproszenie do grupy | Założyciel zaprasza adres e-mail do grupy (plan Grupa). | Nexus | OK | OK (89,5%) | do wykonania | nie dotyczy |
 | 21 | `grupa-opuszczona` | Odłączenie od grupy albo rozwiązanie grupy | Założyciel usuwa członka albo rozwiązuje grupę. | Nexus | OK | OK (87,5%) | do wykonania | nie dotyczy |
 | 22 | `grupa-nowy-zalozyciel` | Przejęcie roli założyciela grupy | Przekazanie roli założyciela innemu członkowi. | Nexus | OK | OK (91,0%) | do wykonania | nie dotyczy |
-| 23 | `zmiana-dokumentow` | Zapowiedź zmiany regulaminu lub polityki prywatności | `nexus-cli zmiana-dokumentow --wyslij` — do aktywnych kont co najmniej 14 dni przed wejściem w życie. | Nexus | OK | OK (89,0%) | do wykonania | nie dotyczy |
+| 23 | `zmiana-dokumentow` | Zapowiedź zmiany regulaminu lub polityki prywatności | `nexus-home-cli zmiana-dokumentow --wyslij` — do aktywnych kont co najmniej 14 dni przed wejściem w życie. | Nexus Home | OK | OK (89,0%) | do wykonania | nie dotyczy |
 | 24 | `pierwsze-zadanie` | Przypomnienie o pierwszym zadaniu (24 h i 72 h po rejestracji) | Pętla procesu roboczego co godzinę: konto z potwierdzonym adresem, 24–48 h albo 72–96 h po rejestracji, bez zadania; za przełącznikiem `NEXUS_PORTAL_POCZTA_AKTYWACYJNA`. | Nexus | OK (2026-09-29) | OK (87,8%, 2026-09-29) | do wykonania po włączeniu | nie dotyczy |
 | 25 | `strony-wycofanie` | Zapowiedź wycofania publikacji stron ponad limit planu | Pętla produkcyjna (`NEXUS_PETLE_PRODUKCYJNE=1`, bramka `NEXUS_STRONY_LIMITY`): strony ponad limit planu dostają termin wycofania po karencji `NEXUS_STRONY_KARENCJA_DNI` — raz na termin. | Nexus | OK | OK (89,2%, 2026-09-29) | do wykonania | nie dotyczy |
 | 26 | `kontakt-zespol` | Zgłoszenie z formularza kontaktowego — powiadomienie zespołu | Zgłoszenie z formularza kontaktowego (`POST /api/portal/kontakt`); odbiorca `NEXUS_PORTAL_KONTAKT_ZESPOL` (pusty = adres pomocy), Reply-To nadawcy. | Nexus | OK | OK (90,9%, 2026-09-29) | do wykonania | nie dotyczy |
