@@ -449,6 +449,20 @@ describe('session tokens', () => {
     await expect(ctx.sessions.accessToken(noRefresh, idp.oidc)).rejects.toBeInstanceOf(SessionExpiredError);
   });
 
+  it('keeps the session when Home fails to refresh for a reason other than a refused grant', async () => {
+    const idp = await provider();
+    const ctx = context(idp.oidc);
+    const { result } = await signIn(idp, ctx);
+    ctx.now.value += 1_000_000;
+    idp.failNextToken('temporarily_unavailable');
+    await expect(ctx.sessions.accessToken(result.sessionId, idp.oidc)).rejects.toMatchObject({
+      name: 'OidcError',
+      code: 'temporarily_unavailable',
+    });
+    expect(await ctx.sessions.get(result.sessionId)).not.toBeNull();
+    expect(await ctx.sessions.accessToken(result.sessionId, idp.oidc)).toBe('at-2');
+  });
+
   it('ends a session at its lifetime counted from sign-in, however often it is used', async () => {
     const idp = await provider();
     const ctx = context(idp.oidc);

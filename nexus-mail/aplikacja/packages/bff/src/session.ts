@@ -1,6 +1,9 @@
 import { open, randomToken, seal, sessionKey } from './crypto.js';
 import type { MailGrant, MailTokenExchange } from './mail-token.js';
-import type { OidcClient, TokenResponse } from './oidc.js';
+import { type OidcClient, OidcError, type TokenResponse } from './oidc.js';
+
+/** OAuth refusals (RFC 6749 §5.2) that end a session. */
+const GRANT_REFUSALS = new Set(['invalid_grant', 'invalid_client', 'unauthorized_client', 'invalid_request']);
 
 /** Minimal key-value contract; Valkey in production (`ioredis`), a map in tests. */
 export interface KeyValue {
@@ -63,7 +66,7 @@ export class SessionStore {
     return id;
   }
 
-  /** Seconds the session has left since sign-in; a write never extends a session past its lifetime. */
+  /** Seconds left of the lifetime counted from sign-in. */
   private remainingSeconds(data: SessionData): number {
     return this.ttlSeconds - Math.floor((this.now() - data.createdAt) / 1000);
   }
@@ -180,7 +183,8 @@ export class SessionStore {
     let tokens: TokenResponse;
     try {
       tokens = await oidc.refresh(session.refreshToken);
-    } catch {
+    } catch (error) {
+      if (!(error instanceof OidcError) || !GRANT_REFUSALS.has(error.code)) throw error;
       await this.destroy(id);
       throw new SessionExpiredError();
     }
