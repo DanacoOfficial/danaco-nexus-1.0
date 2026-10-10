@@ -41,6 +41,13 @@ describe('mailing lists', () => {
 
     await api().delete(`/v1/domains/example.com/lists/${created.body.id}`).set(h.auth).expect(204);
     expect(h.stalwart.lists.size).toBe(0);
+    // The address of a deleted group is reserved for the grace period, like a mailbox address.
+    const again = await api()
+      .post('/v1/domains/example.com/lists')
+      .set(h.auth)
+      .send({ localPart: 'zespol', recipients: [] })
+      .expect(409);
+    expect(again.body.type).toContain('address-unavailable');
   });
 
   it('applies address rules to list names and recipients', async () => {
