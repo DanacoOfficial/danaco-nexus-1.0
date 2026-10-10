@@ -58,7 +58,7 @@ klient `nexus-one-desktop`, zakresy `nexus.assistant`, `nexus.cloud`, `nexus.syn
 `GET /api/nexus-one/uprawnienia`, rozmowy z kontekstem strony (`kontekst_strony`), `zrodlo: "nexus-one"`.
 W przeglądarce działają tylko aktywne plany płatne (decyzja właściciela z 30.09; próbne i gość → 402)
 — punkt „plan tylko Nexus One” z ADR-0041 odpada. Ten obszar nie buduje drugiego mechanizmu; podział
-prac między `/danaco/nexus-one1` i `/danaco-projects/danaco-nexus-1.0/nexus-one/kod` — do decyzji właściciela.
+prac między `/danaco/nexus-one1` i `/danaco-nexus/danaco-projects/danaco-nexus-1.0/nexus-one/kod` — do decyzji właściciela.
 
 
 ## Uzupełnienie 2026-10-01 — nazwa asystenta

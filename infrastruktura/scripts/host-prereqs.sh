@@ -11,8 +11,8 @@ case "${component}" in
     sudo apt-get update
     sudo apt-get install -y docker.io docker-compose-v2 docker-buildx
     # Keep images and volumes on the large data volume; / has little free space.
-    sudo install -d -m 0711 /danaco/cache/docker
-    printf '{\n  "data-root": "/danaco/cache/docker",\n  "log-driver": "json-file",\n  "log-opts": {"max-size": "20m", "max-file": "3"}\n}\n' |
+    sudo install -d -m 0711 /danaco-nexus/danaco-cache/docker
+    printf '{\n  "data-root": "/danaco-nexus/danaco-cache/docker",\n  "log-driver": "json-file",\n  "log-opts": {"max-size": "20m", "max-file": "3"}\n}\n' |
       sudo tee /etc/docker/daemon.json >/dev/null
     sudo systemctl restart docker
     sudo usermod -aG docker "${SUDO_USER:-${USER}}"
