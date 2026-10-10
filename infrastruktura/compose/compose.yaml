@@ -197,7 +197,7 @@ services:
       PUBLIC_URL: https://mail.${DOMAIN}
       HOME_ISSUER: ${HOME_URL}
       CONTROL_PLANE_URL: http://control-plane:13002
-      ACCOUNT_CENTER_URL: https://konto.${DOMAIN}
+      ACCOUNT_CENTER_URL: https://konto.${DOMAIN}/ustawienia
       JMAP_URL: http://stalwart:8080
       VALKEY_URL: redis://valkey:6379/2
       SESSION_KEY_FILE: /run/secrets/web_session_key
@@ -211,7 +211,8 @@ services:
     image: ${REGISTRY:-nexus-mail}/account-center:${TAG:-dev}
     environment:
       PORT: '13101'
-      PUBLIC_URL: https://konto.${DOMAIN}
+      # The application lives under its base path (`apps/account-center/src/base-path.ts`).
+      PUBLIC_URL: https://konto.${DOMAIN}/ustawienia
       HOME_ISSUER: ${HOME_URL}
       HOME_ACCOUNT_URL: ${HOME_URL}/konto
       CONTROL_PLANE_URL: http://control-plane:13002
@@ -228,7 +229,7 @@ services:
     image: ${REGISTRY:-nexus-mail}/admin:${TAG:-dev}
     environment:
       PORT: '13102'
-      PUBLIC_URL: https://admin.${DOMAIN}
+      PUBLIC_URL: https://admin.${DOMAIN}/admin
       HOME_ISSUER: ${HOME_URL}
       ADMIN_API_URL: http://admin-api:13004
       VALKEY_URL: redis://valkey:6379/4

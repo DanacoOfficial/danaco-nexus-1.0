@@ -29,13 +29,16 @@ mail.{$DOMAIN} {
 	reverse_proxy web:13100
 }
 
+# Settings and the portal serve under their base paths (`/ustawienia`, `/admin`).
 konto.{$DOMAIN} {
 	import common
+	redir / /ustawienia/
 	reverse_proxy account-center:13101
 }
 
 admin.{$DOMAIN} {
 	import common
+	redir / /admin/
 	reverse_proxy admin:13102
 }
 

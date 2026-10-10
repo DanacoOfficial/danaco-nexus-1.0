@@ -51,13 +51,13 @@ capabilities:
 - { name: PUBLIC_URL, value: "https://mail.{{ $v.domain }}" }
 - { name: HOME_ISSUER, value: {{ $v.homeUrl | quote }} }
 - { name: CONTROL_PLANE_URL, value: "http://control-plane:13002" }
-- { name: ACCOUNT_CENTER_URL, value: "https://konto.{{ $v.domain }}" }
+- { name: ACCOUNT_CENTER_URL, value: "https://konto.{{ $v.domain }}/ustawienia" }
 - { name: JMAP_URL, value: "http://stalwart:8080" }
 - { name: VALKEY_URL, value: "{{ $v.valkeyUrl }}/2" }
 - { name: SESSION_KEY_FILE, value: /run/secrets/web_session_key }
 {{- else if eq .name "account-center" }}
 - { name: PORT, value: "13101" }
-- { name: PUBLIC_URL, value: "https://konto.{{ $v.domain }}" }
+- { name: PUBLIC_URL, value: "https://konto.{{ $v.domain }}/ustawienia" }
 - { name: HOME_ISSUER, value: {{ $v.homeUrl | quote }} }
 - { name: HOME_ACCOUNT_URL, value: "{{ $v.homeUrl }}/konto" }
 - { name: CONTROL_PLANE_URL, value: "http://control-plane:13002" }
@@ -67,7 +67,7 @@ capabilities:
 - { name: SESSION_KEY_FILE, value: /run/secrets/center_session_key }
 {{- else if eq .name "admin" }}
 - { name: PORT, value: "13102" }
-- { name: PUBLIC_URL, value: "https://admin.{{ $v.domain }}" }
+- { name: PUBLIC_URL, value: "https://admin.{{ $v.domain }}/admin" }
 - { name: HOME_ISSUER, value: {{ $v.homeUrl | quote }} }
 - { name: ADMIN_API_URL, value: "http://admin-api:13004" }
 - { name: VALKEY_URL, value: "{{ $v.valkeyUrl }}/4" }
