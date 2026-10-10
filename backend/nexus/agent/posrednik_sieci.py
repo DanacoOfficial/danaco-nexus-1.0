@@ -223,7 +223,7 @@ async def _polacz(host: str, port: int) -> tuple[asyncio.StreamReader, asyncio.S
     petla = asyncio.get_running_loop()
     try:
         adresy = await petla.getaddrinfo(host, port, type=socket.SOCK_STREAM)
-    except OSError as blad:
+    except (OSError, UnicodeError) as blad:
         raise Odmowa(f"nie znaleziono hosta {host}") from blad
     publiczne = [adres for *_, adres in adresy if dozwolony(adres[0])]
     if not publiczne:
