@@ -260,13 +260,13 @@ def test_pliki_wyslane_naraz_nie_przekraczaja_przestrzeni(
     ("plan", "status", "rada"),
     [
         # Bez opłaconego planu obowiązuje zakres okresu próbnego (100 MB).
-        ("osobisty", "brak", True),
-        ("osobisty", "probna", True),
+        ("premium", "brak", True),
+        ("premium", "probna", True),
         # Osobisty ma 1 GB, a Pro 2 GB.
-        ("osobisty", "aktywna", True),
+        ("premium", "aktywna", True),
         # Pro i Grupa mają po 2 GB na osobę: przejście między nimi nie daje miejsca.
-        ("pro", "aktywna", False),
-        ("zespol", "aktywna", False),
+        ("professional", "aktywna", False),
+        ("ultra", "aktywna", False),
         ("bez_limitu", "aktywna", False),
     ],
 )
@@ -301,7 +301,7 @@ def test_pelna_przestrzen_planu_pro_bez_rady_o_wyzszym_planie(
 ) -> None:
     """Pro ma tyle miejsca co Grupa, więc odmowa nie odsyła do wyższego planu."""
     owner = przygotuj(client, settings, "pro@example.com")
-    home.plan(owner, "pro", "aktywna")
+    home.plan(owner, "professional", "aktywna")
     rozliczenie.wyczysc_pamiec()
     limity = asyncio.run(limity_uzytkownika(settings, owner))
     zostaw_wolne(client, settings, 0, limity.przestrzen_mb * MB)
@@ -321,7 +321,7 @@ def test_import_z_chmury_mowi_tym_samym_komunikatem(
 ) -> None:
     """Plik z chmury większy niż wolne miejsce dostaje ten sam komunikat co wysyłka z dysku."""
     _klient_w_chmurze(api, biuro_settings)
-    limity = _limity(home, biuro_settings, "osobisty", "brak")
+    limity = _limity(home, biuro_settings, "premium", "brak")
     pierwszy = api.post(
         "/api/files",
         files={"file": ("notatka.txt", io.BytesIO(b"x" * 10), "text/plain")},

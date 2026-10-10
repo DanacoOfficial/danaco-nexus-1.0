@@ -10,7 +10,7 @@ from nexus.config import Settings
 from nexus.kontrole import LEKKA, Check, kontrola
 
 #: Dzienniki Stalwarta; bez tego katalogu serwera poczty na tym komputerze nie ma.
-KATALOG_LOGOW = Path("/danaco/poczta/logi")
+KATALOG_LOGOW = Path("/danaco-nexus/danaco-mail/server/logs")
 TIMER = "danaco-poczta-logi.timer"
 NAZWA = "sprzątanie dzienników poczty"
 

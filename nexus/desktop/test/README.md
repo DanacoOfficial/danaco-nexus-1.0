@@ -1,0 +1,24 @@
+# Testy aplikacji Windows
+
+## Cel
+
+Testy jednostkowe aplikacji Electron.
+
+## Kto korzysta
+
+Zespół Nexusa (programiści i agenci) oraz bramka wydań `deploy/wydania`.
+
+## Wykaz
+
+| Plik/katalog | Rola | Kto tworzy | Trwały |
+|---|---|---|---|
+| `README.md` | ten opis | zespół (git) | tak |
+| `config.test.js` | test ustawień | zespół (git) | tak |
+| `paths.test.js` | test ścieżek agenta | zespół (git) | tak |
+| `pobrane.test.js` | test pobranych plików | zespół (git) | tak |
+| `powershellPolicy.test.js` | test zasad PowerShell | zespół (git) | tak |
+| `tools.test.js` | test narzędzi agenta | zespół (git) | tak |
+
+## Sprzątanie
+
+Test usuwa się razem z kodem, który sprawdza. Wyniki uruchomień (pamięci podręczne, raporty, zrzuty) nie trafiają do repozytorium.

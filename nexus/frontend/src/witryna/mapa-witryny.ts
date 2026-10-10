@@ -2,9 +2,8 @@
 // dla strony produktu i portalu. Adresy portalu idą z trasownika (`portal/trasy.ts`),
 // więc zmiana ścieżki nie zostawia martwego odsyłacza w żadnym z tych miejsc.
 
-import { adresPaneluKonta } from "../kontoHome";
+import { ADRES_ZALOZENIA_KONTA, adresPaneluKonta, DOKUMENTY_PLATFORMY } from "../kontoHome";
 import { sciezka } from "../portal/trasy";
-import { SCIEZKA } from "../shell/route";
 
 export interface Odsylacz {
   etykieta: string;
@@ -47,11 +46,11 @@ export const MATERIALY: Odsylacz[] = [
   { etykieta: "Szukaj", adres: sciezka("szukaj") },
 ];
 
-/** Dokumenty, do których gość musi trafić z każdej strony (RODO, art. 13). */
+/** Dokumenty, do których gość musi trafić z każdej strony (RODO, art. 13) — wspólne dla platformy, w Nexus Home. */
 export const ODSYLACZE_PRAWNE: Odsylacz[] = [
-  { etykieta: "Polityka prywatności", adres: sciezka("prywatnosc") },
-  { etykieta: "Regulamin", adres: sciezka("regulamin") },
-  { etykieta: "Pliki cookie", adres: sciezka("cookies") },
+  { etykieta: "Polityka prywatności", adres: DOKUMENTY_PLATFORMY.prywatnosc },
+  { etykieta: "Regulamin", adres: DOKUMENTY_PLATFORMY.regulamin },
+  { etykieta: "Pliki cookie", adres: DOKUMENTY_PLATFORMY.cookies },
 ];
 
 /** Kolumny stopki – te same na każdej stronie witryny i na stronie 404. */
@@ -74,7 +73,7 @@ export function kolumnyStopki(miejsce: Miejsce): { tytul: string; pozycje: Odsyl
         { etykieta: "Cennik", adres: sciezka("cennik") },
         { etykieta: "Oferta", adres: sciezka("oferta") },
         { etykieta: "Konto", adres: adresPaneluKonta() },
-        { etykieta: "Wypróbuj bez rejestracji", adres: SCIEZKA.piaskownica },
+        { etykieta: "Załóż konto", adres: ADRES_ZALOZENIA_KONTA },
         { etykieta: "Pytania", adres: kotwica("pytania", miejsce) },
       ],
     },
@@ -93,7 +92,7 @@ export function kolumnyStopki(miejsce: Miejsce): { tytul: string; pozycje: Odsyl
       tytul: "Firma",
       pozycje: [
         { etykieta: "Danaco Group", adres: "https://danaco-group.pl" },
-        { etykieta: "Kontakt", adres: sciezka("kontakt") },
+        { etykieta: "Kontakt", adres: DOKUMENTY_PLATFORMY.kontakt },
         { etykieta: "Pomoc", adres: "mailto:support@danaco-nexus.pl" },
         { etykieta: "Kanał Atom", adres: "/portal/atom.xml" },
         { etykieta: "Mapa witryny", adres: "/sitemap.xml" },

@@ -7,9 +7,10 @@ poprawka na serwerze, uszkodzenie dysku) daje czerwony wynik, a timer kontroli (
 powiadomienie. Pełne przeliczenie najwyżej raz na godzinę na wersję: wynik czeka w pliku stanu
 w katalogu danych, a nowy manifest (inna wersja) liczy się od razu.
 
-Układ wersji wynika z położenia tego modułu (…/aplikacja/wersje/<znacznik>/backend/nexus/kontrole) —
-nie z ustawień: NEXUS_APLIKACJA_DIR ma domyślnie katalog serwera i kontrola w testach sięgałaby
-do prawdziwych wersji. Poza układem wersji (repozytorium, testy) nie dotyczy.
+Magazyn wersji wynika z położenia tego modułu (…/releases/nexus/<znacznik>/backend/nexus/kontrole,
+w poprzednim układzie …/nexus/wersje/<znacznik>/…) — nie z ustawień: NEXUS_WERSJE_DIR ma domyślnie
+katalog serwera i kontrola w testach sięgałaby do prawdziwych wersji. Poza magazynem wersji
+(repozytorium, testy) nie dotyczy.
 """
 
 from __future__ import annotations
@@ -21,17 +22,17 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 
 from nexus.kontrole import LEKKA, Check, kontrola
+from nexus.uklad import dowiazania_etapow, magazyn_wersji
 
 if TYPE_CHECKING:
     from nexus.config import Settings
 
 ODSTEP_S = 3600
-ETAPY = (("produkcja", Path("produkcja/biezaca")), ("przedsionek", Path("przedsionek/wersja")))
 
 
-def katalog_aplikacji() -> Path | None:
-    wersja = Path(__file__).resolve().parents[3]
-    return wersja.parent.parent if wersja.parent.name == "wersje" else None
+def magazyn_wersji_modulu() -> Path | None:
+    """Magazyn wersji, z której działa ten moduł; None, gdy moduł leży poza magazynem."""
+    return magazyn_wersji(Path(__file__).resolve().parents[3])
 
 
 def sprawdz_wersje(katalog: Path) -> tuple[int, list[str]]:
@@ -85,15 +86,14 @@ def _wynik(settings: Settings, wersja: Path) -> tuple[int, list[str]]:
 
 @kontrola(LEKKA)
 def integralnosc_wydan(settings: Settings) -> list[Check]:
-    return sprawdz_etapy(settings, katalog_aplikacji())
+    return sprawdz_etapy(settings, magazyn_wersji_modulu())
 
 
-def sprawdz_etapy(settings: Settings, aplikacja: Path | None) -> list[Check]:
-    if aplikacja is None:
+def sprawdz_etapy(settings: Settings, magazyn: Path | None) -> list[Check]:
+    if magazyn is None:
         return [Check("integralność wersji", True, "poza układem wersji (repozytorium) — nie dotyczy")]
     wyniki: list[Check] = []
-    for etap, dowiazanie in ETAPY:
-        sciezka = aplikacja / dowiazanie
+    for etap, sciezka in dowiazania_etapow(magazyn):
         if not sciezka.exists():
             continue
         wersja = sciezka.resolve()

@@ -67,7 +67,7 @@ async def test_dzienniki_bez_adresow(
     # Poziom jak w usługach (``configure_logging``: INFO) — komunikaty DEBUG bibliotek (np. aiosqlite
     # z parametrami zapytań) na produkcji nie powstają.
     caplog.set_level(logging.INFO)
-    owner = await konto_portalu(database, plan="pro", status="aktywna", email=WLASCICIEL)
+    owner = await konto_portalu(database, plan="professional", status="aktywna", email=WLASCICIEL)
 
     # Założenie: powitanie nie dochodzi, a błąd powtarza adres skrzynki.
     def powitanie_zawodzi(_settings: Settings, konto: Any, *_reszta: Any) -> None:

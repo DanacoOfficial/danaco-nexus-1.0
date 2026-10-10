@@ -262,8 +262,6 @@ class RunOptions:
     #: Katalog ``.git`` projektu, gdy sesja pracuje w osobnym drzewie roboczym (``git worktree``):
     #: drzewo trzyma w nim tylko wskaźnik, a obiekty i gałęzie leżą w repozytorium projektu.
     git_projektu: Path | None = None
-    #: Konto próbne (gość) — ustalone raz na przebieg; steruje podpowiedzią systemową i serwerem MCP.
-    gosc: bool = False
 
 
 def tool_display_name(name: str) -> str:
@@ -271,6 +269,31 @@ def tool_display_name(name: str) -> str:
     if name in AGENT_TOOLS:
         return AGENT_CALL_NAME
     return name.removeprefix(MCP_PREFIX)
+
+
+def _z_mostu(
+    state: _RunState, zgloszone: list[kredyty.WywolanieNarzedzia]
+) -> list[kredyty.WywolanieNarzedzia]:
+    """Wywołania z gniazda MCP, których strumień CLI nie zgłosił (agent połączył się z mostem sam).
+
+    Każde zgłoszone przez CLI wywołanie narzędzia o tej nazwie znosi jedno wywołanie z mostu.
+    """
+    if state.most is None:
+        return []
+    zgloszonych: dict[str, int] = {}
+    for wywolanie in zgloszone:
+        zgloszonych[wywolanie.nazwa] = zgloszonych.get(wywolanie.nazwa, 0) + 1
+    dodatkowe = []
+    for wywolanie in state.most.wywolania:
+        if zgloszonych.get(wywolanie.nazwa, 0) > 0:
+            zgloszonych[wywolanie.nazwa] -= 1
+            continue
+        dodatkowe.append(
+            kredyty.WywolanieNarzedzia(
+                wywolanie.nazwa, wywolanie.czas_ms, wywolanie.poczatek, wywolanie.argumenty
+            )
+        )
+    return dodatkowe
 
 
 def conversation_mode(meta: dict[str, Any] | None) -> str:
@@ -289,15 +312,11 @@ def mode_instruction(mode: str) -> str:
         return ""
 
 
-def run_timeout_minutes(settings: Settings, mode: str, gosc: bool = False) -> int:
-    """Limit czasu zadania: tryb badań ma dłuższy, konto próbne (``gosc``) — krótszy, gdy ustawiony."""
+def run_timeout_minutes(settings: Settings, mode: str) -> int:
+    """Limit czasu zadania: tryb badań ma dłuższy."""
     if mode == "research":
-        ogolny = max(settings.run_timeout_minutes, settings.run_timeout_research_minutes)
-        dla_goscia = settings.gosc_run_timeout_research_minutes
-    else:
-        ogolny = settings.run_timeout_minutes
-        dla_goscia = settings.gosc_run_timeout_minutes
-    return min(ogolny, dla_goscia) if gosc and dla_goscia > 0 else ogolny
+        return max(settings.run_timeout_minutes, settings.run_timeout_research_minutes)
+    return settings.run_timeout_minutes
 
 
 #: Katalog konfiguracji CLI kont Nexusa w profilu: ``<profil>/konta/k<id konta>`` (``CLAUDE_CONFIG_DIR``).
@@ -526,7 +545,7 @@ def instrukcja_przebiegu(settings: Settings, options: RunOptions) -> InstrukcjaP
     trwałe zasady serwera dla Nexusa razem z instrukcją właściciela (``/etc/danaco/zasady/nexus.md``
     = sekcje ``nexus`` z ``serwer.md`` + ``CLAUDE-nexus.md``) i katalog materiałów. Programów
     serwera tu nie ma: dziedziny niesie instrukcja serwera narzędzi (``programy_serwera``).
-    Pod granicą — część zależna od konta (konto próbne); fragment trybu dokleja CLI na końcu
+    Pod granicą — część zmienna (okno przeglądarki); fragment trybu dokleja CLI na końcu
     (``--append-system-prompt-file``). Podagenci dostają zasady i katalog materiałów
     (``--append-subagent-system-prompt-file``).
     """
@@ -534,7 +553,6 @@ def instrukcja_przebiegu(settings: Settings, options: RunOptions) -> InstrukcjaP
         settings.claude_subagents,
         settings.claude_web_tools,
         settings.agenci_max_podagentow,
-        gosc=options.gosc,
     )
     zasady = _plik_tekstowy(settings.claude_zasady_serwera, bez_komentarzy=True)
     if not zasady:
@@ -610,8 +628,8 @@ def ustawienia_przebiegu(
 
 #: Granica długości opisów narzędzi i instrukcji serwerów MCP w CLI (domyślnie 2048 znaków). Instrukcja
 #: serwera narzędzi niesie drzewo dziedzin programów; ucięta na domyślnej granicy gubiła dziedziny
-#: z końca listy (model widział 8 z 15).
-LIMIT_OPISOW_MCP = 16_000
+#: z końca listy (model widział 8 z 15). Drzewo z wykazem maszyn ma ok. 8,5 tys. znaków (10.2026), stąd zapas.
+LIMIT_OPISOW_MCP = 32_000
 
 #: Plik z odpowiedzią hooka ``SubagentStart`` (dziedziny programów dla podagenta) w katalogu hooków.
 DZIEDZINY_PODAGENTA = "dziedziny-podagenta.json"
@@ -705,14 +723,12 @@ def mcp_config(
     run_id: uuid.UUID,
     conversation_id: uuid.UUID,
     owner_id: uuid.UUID,
-    gosc: bool = False,
     projekt: Path | None = None,
 ) -> dict[str, Any]:
     """Konfiguracja serwera MCP narzędzi dla jednego zadania.
 
     ``NEXUS_OWNER_ID`` wskazuje konto, w którego przestrzeni pracują narzędzia: skrzynka
-    pocztowa, chmura i baza wiedzy należą do konta, a nie do serwera. ``NEXUS_KONTO_PROBNE=1``
-    mówi narzędziom, że konto jest kontem próbnym (gość) — runner ustala to raz na przebieg.
+    pocztowa, chmura i baza wiedzy należą do konta, a nie do serwera.
     ``NEXUS_KATALOG_PROJEKTU`` (sesja modułu Kod) to katalog roboczy sesji — narzędzie ``srodowisko``
     przesyła go do maszyny strefy i tam zwraca wyniki.
     """
@@ -729,7 +745,6 @@ def mcp_config(
                     "NEXUS_RUN_ID": str(run_id),
                     "NEXUS_CONVERSATION_ID": str(conversation_id),
                     "NEXUS_OWNER_ID": str(owner_id),
-                    **({"NEXUS_KONTO_PROBNE": "1"} if gosc else {}),
                     **({ZMIENNA_KATALOG_PROJEKTU: str(projekt)} if projekt is not None else {}),
                 },
             }
@@ -741,15 +756,12 @@ def srodowisko_mcp(
     run_id: uuid.UUID,
     conversation_id: uuid.UUID,
     owner_id: uuid.UUID,
-    gosc: bool = False,
     projekt: Path | None = None,
 ) -> dict[str, str]:
     """Środowisko serwera MCP uruchamianego przez most (poza piaskownicą).
 
     To środowisko serwera, a nie procesu CLI: narzędzia potrzebują bazy danych i magazynu
-    plików. ``NEXUS_OWNER_ID`` wskazuje konto, w którego przestrzeni pracują; ``NEXUS_KONTO_PROBNE``
-    ustawione na „1” oznacza konto próbne (gościa). Wartość dziedziczona z procesu serwera nie
-    może podnieść uprawnień, więc bez gościa zmienna jest zawsze usuwana.
+    plików. ``NEXUS_OWNER_ID`` wskazuje konto, w którego przestrzeni pracują.
     """
     srodowisko = {
         **os.environ,
@@ -758,10 +770,6 @@ def srodowisko_mcp(
         "NEXUS_CONVERSATION_ID": str(conversation_id),
         "NEXUS_OWNER_ID": str(owner_id),
     }
-    if gosc:
-        srodowisko["NEXUS_KONTO_PROBNE"] = "1"
-    else:
-        srodowisko.pop("NEXUS_KONTO_PROBNE", None)
     # Katalog projektu podaje wyłącznie runner (sesja Kod); odziedziczonej wartości nie ma.
     srodowisko.pop(ZMIENNA_KATALOG_PROJEKTU, None)
     if projekt is not None:
@@ -837,9 +845,9 @@ def cli_w_piaskownicy(
     """
     profil = settings.claude_profile_dir.resolve()
     if command and command[0] == settings.claude_bin:
-        # Dowiązanie (np. /danaco/uslugi/claude/bin/claude-uslugi) prowadzi do katalogu wersji, a do
-        # piaskownicy wchodzi tylko ten katalog (katalog_cli) — w środku CLI startuje spod ścieżki
-        # docelowej; inaczej polecenie kończy się kodem 127 (próba 2026-10-02).
+        # Dowiązanie (np. /danaco-nexus/danaco-services/claude-code/bin/claude-uslugi) prowadzi do
+        # katalogu wersji, a do piaskownicy wchodzi tylko ten katalog (katalog_cli) — w środku CLI startuje
+        # spod ścieżki docelowej; inaczej polecenie kończy się kodem 127 (próba 2026-10-02).
         command = [str(sciezka_cli(settings)), *command[1:]]
     # Katalog konfiguracji konta leży w profilu (w środku pusty tmpfs); do zapisu wraca wyłącznie
     # katalog sesji tego konta (CLAUDE_CODE_PROJECT_DIR_NAME) — cudzych rozmów w nim nie ma.
@@ -1094,26 +1102,6 @@ def result_text(block: dict[str, Any]) -> str:
     )
 
 
-#: Pola wyniku narzędzia, które trafiają do czatu obok podsumowania (kod odmowy i cel przejścia do planów).
-POLA_ODMOWY = ("kod", "plany")
-KOD_ODMOWY_GOSCIA = "gosc"
-
-
-def dane_odmowy(block: dict[str, Any]) -> dict[str, str] | None:
-    """Kod i cel przejścia z wyniku odmowy dla konta próbnego (``browser_*``), inaczej ``None``.
-
-    Czat pokazuje przy takim kroku przycisk „Zobacz plany”; reszta wyniku zostaje po stronie serwera.
-    """
-    try:
-        payload = json.loads(result_text(block))
-    except (json.JSONDecodeError, TypeError):
-        return None
-    wynik = payload.get("result") if isinstance(payload, dict) else None
-    if not isinstance(wynik, dict) or wynik.get("kod") != KOD_ODMOWY_GOSCIA:
-        return None
-    return {pole: str(wynik[pole]) for pole in POLA_ODMOWY if isinstance(wynik.get(pole), str)}
-
-
 def parse_tool_result(block: dict[str, Any]) -> tuple[str, list[dict[str, Any]]]:
     """Podsumowanie i pliki wynikowe z bloku ``tool_result`` narzędzia Nexusa."""
     content = block.get("content")
@@ -1301,6 +1289,8 @@ class _RunState:
     pulap: int = 0
     #: Wywołania narzędzi o identyfikatorze do tej wartości rozliczyła część przed wznowieniem.
     narzedzia_od: int = 0
+    #: Most MCP bieżącej próby CLI: wywołania narzędzi widziane na gnieździe (``_z_mostu``).
+    most: most_mcp.MostMcp | None = None
     #: Konto Claude bieżącej próby (``nexus.agent.konta``) i konta wypróbowane w przebiegu.
     konto_claude: str = ""
     konta_wyprobowane: set[str] = field(default_factory=set)
@@ -1406,17 +1396,14 @@ class AgentRunner:
         wznowienie = False
         # Zadanie bez CLI (same polecenia „/”, na które odpowiada Nexus) nie kosztuje nic.
         bez_cli = False
-        # Konto próbne może mieć krótszy limit czasu zadania (NEXUS_GOSC_RUN_TIMEOUT_*).
-        # Wynik „gość” liczy się raz na przebieg: limit czasu, podpowiedź systemowa i serwer MCP.
-        gosc = await pulapy.czy_gosc(self._settings, state.owner_id)
-        timeout = run_timeout_minutes(self._settings, mode, gosc)
+        timeout = run_timeout_minutes(self._settings, mode)
         # Limit liczy się od pierwszego startu: powrót do kolejki po restarcie go nie odnawia.
         pozostalo_s = timeout * 60 - _sekundy_od(run.started_at)
         await self.emit(run_id, "run.started", {"mode": mode} if mode != "chat" else {})
         try:
             if pozostalo_s <= 0:
                 raise RunTimedOut
-            options = self._options(mode, meta, state.voice, state.owner_id, gosc)
+            options = self._options(mode, meta, state.voice, state.owner_id)
             state.tryb = mode
             if run.wznowienia:
                 prompt = PROMPT_WZNOWIENIA
@@ -1458,24 +1445,33 @@ class AgentRunner:
         except RunZatrzymany as zatrzymanie:
             powod_konca = zatrzymanie.powod
             if zatrzymanie.powod == "kredyty":
-                status, error_text = "failed", (
-                    "Skończyły się kredyty – zadanie zatrzymane. Doładuj konto w ciągu "
-                    f"{self._settings.sesja_po_kredytach_h} h i napisz w tej rozmowie, "
-                    "a praca wznowi się z pełnym kontekstem."
+                status, error_text = (
+                    "failed",
+                    (
+                        "Skończyły się kredyty – zadanie zatrzymane. Doładuj konto w ciągu "
+                        f"{self._settings.sesja_po_kredytach_h} h i napisz w tej rozmowie, "
+                        "a praca wznowi się z pełnym kontekstem."
+                    ),
                 )
             elif zatrzymanie.powod == "pulap":
-                status, error_text = "failed", (
-                    "Zadanie osiągnęło górną granicę pracy jednego zadania w Twoim planie i zostało "
-                    "zatrzymane. Napisz w tej rozmowie, co dalej — kolejne zadanie zacznie od "
-                    "miejsca, w którym przerwano."
+                status, error_text = (
+                    "failed",
+                    (
+                        "Zadanie osiągnęło górną granicę pracy jednego zadania w Twoim planie i zostało "
+                        "zatrzymane. Napisz w tej rozmowie, co dalej — kolejne zadanie zacznie od "
+                        "miejsca, w którym przerwano."
+                    ),
                 )
             elif state.po_wyniku:
                 # Odpowiedź była gotowa, w tle stały już tylko procesy — praca skończona.
                 status, error_text = "done", ""
             else:
-                status, error_text = "failed", (
-                    f"Agent nie pracował od {_czas_slownie(self._settings.run_idle_s)} – zadanie "
-                    "zatrzymane razem z procesami uruchomionymi w tle."
+                status, error_text = (
+                    "failed",
+                    (
+                        f"Agent nie pracował od {_czas_slownie(self._settings.run_idle_s)} – zadanie "
+                        "zatrzymane razem z procesami uruchomionymi w tle."
+                    ),
                 )
         except BrakPiaskownicy as error:
             # Zadanie nie ruszyło: powód trafia do użytkownika wprost, a naliczać nie ma czego.
@@ -1485,8 +1481,9 @@ class AgentRunner:
             )
         except CliFailure as error:
             # Błąd zlecenia mówi użytkownikowi, co poprawić — zostaje bez zmian.
-            status, error_text = "failed", (
-                str(error) if isinstance(error, BladZlecenia) else friendly_error(str(error))
+            status, error_text = (
+                "failed",
+                (str(error) if isinstance(error, BladZlecenia) else friendly_error(str(error))),
             )
             logger.error("Błąd CLI w przebiegu %s: %s", run_id, str(error)[-2000:])
         except Exception:  # noqa: BLE001 - błąd przebiegu raportowany w interfejsie
@@ -1547,6 +1544,7 @@ class AgentRunner:
         try:
             narzedzia = await self._narzedzia_nierozliczone(state)
             uzyte_narzedzia = [wywolanie for _, wywolanie in narzedzia]
+            uzyte_narzedzia += _z_mostu(state, uzyte_narzedzia)
             koszt = 0 if odmowa or bez_cli else kredyty.koszt_przebiegu(usage, uzyte_narzedzia)
             # Praca członka grupy schodzi z puli założyciela; poza grupą — z własnej.
             narzedzia_do = max((numer for numer, _ in narzedzia), default=state.narzedzia_od)
@@ -1637,9 +1635,7 @@ class AgentRunner:
             {"polecenie": nazwa, "stan": stan},
         )
 
-    def _options(
-        self, mode: str, meta: dict[str, Any], voice: bool, owner: uuid.UUID, gosc: bool = False
-    ) -> RunOptions:
+    def _options(self, mode: str, meta: dict[str, Any], voice: bool, owner: uuid.UUID) -> RunOptions:
         workspace = None
         if mode == "code":
             # Projekt musi należeć do konta rozmowy — API to sprawdza, ale tu agent dostaje
@@ -1664,9 +1660,8 @@ class AgentRunner:
                     workspace=drzewo,
                     voice=voice,
                     git_projektu=git_projektu,
-                    gosc=gosc,
                 )
-        return RunOptions(mode=mode, workspace=workspace, voice=voice, gosc=gosc)
+        return RunOptions(mode=mode, workspace=workspace, voice=voice)
 
     async def _przyklej_konto(self, state: _RunState, nazwa: str) -> None:
         """Zapamiętuje konto Claude rozmowy (``Conversation.meta["konto_claude"]``).
@@ -1857,6 +1852,8 @@ class AgentRunner:
         # Most MCP, pośrednik sieci i katalogi zadania powstają przed CLI; gdy CLI nie wystartuje,
         # sprząta je ten blok — po starcie robi to ``finally`` niżej.
         try:
+            # Katalog po zabitym przebiegu mógł dostać z piaskownicy dowiązania wyprowadzające zapisy.
+            await asyncio.to_thread(_remove_tree, run_dir)
             run_dir.mkdir(parents=True, exist_ok=True)
             cwd = options.workspace or settings.agent_dir
             cwd.mkdir(parents=True, exist_ok=True)
@@ -1878,11 +1875,11 @@ class AgentRunner:
                         state.run_id,
                         state.conversation_id,
                         state.owner_id,
-                        options.gosc,
                         projekt=projekt_sesji,
                     ),
                 )
                 await most.start()
+                state.most = most
                 config_path.write_text(
                     json.dumps(most_mcp.konfiguracja_przez_most(most, node_bin(settings), MCP_SERVER_NAME)),
                     encoding="utf-8",
@@ -1916,7 +1913,6 @@ class AgentRunner:
                             state.run_id,
                             state.conversation_id,
                             state.owner_id,
-                            options.gosc,
                             projekt=projekt_sesji,
                         )
                     ),
@@ -2114,7 +2110,7 @@ class AgentRunner:
             try:
                 if w_toku is None:
                     konto = await konto_rozliczeniowe(self._settings, state.owner_id)
-                    state.pulap = await pulapy.pulap_przebiegu(self._settings, state.owner_id)
+                    state.pulap = await pulapy.pulap_przebiegu(self._settings, self._db, state.owner_id)
                     state.konto = konto
                     w_toku = self._w_toku.setdefault(konto, {})
                 w_toku[state.run_id] = await self._koszt_do_tej_pory(state)
@@ -2137,7 +2133,7 @@ class AgentRunner:
     async def _koszt_do_tej_pory(self, state: _RunState) -> int:
         """Koszt przebiegu liczony tak samo jak przy rozliczeniu, z bieżącą turą włącznie."""
         narzedzia = [wywolanie for _, wywolanie in await self._narzedzia_nierozliczone(state)]
-        return kredyty.koszt_przebiegu(_zuzycie_przebiegu(state), narzedzia)
+        return kredyty.koszt_przebiegu(_zuzycie_przebiegu(state), narzedzia + _z_mostu(state, narzedzia))
 
     async def _narzedzia_nierozliczone(
         self, state: _RunState
@@ -2500,7 +2496,6 @@ class AgentRunner:
                 continue
             status = "error" if block.get("is_error") else "done"
             files: list[dict[str, Any]] = []
-            dane: dict[str, str] | None = None
             if call.agent:
                 text = result_text(block)
                 if not block.get("is_error") and BACKGROUND_AGENT_MARKER in text.lower():
@@ -2514,10 +2509,9 @@ class AgentRunner:
                 summary = agent_output(text) or _status_text(status)
             elif call.mcp:
                 summary, files = parse_tool_result(block)
-                dane = None if block.get("is_error") else dane_odmowy(block)
             else:
                 summary = builtin_summary(call.name, block)
-            await self._finish_call(state, tool_use_id, status, summary, files, dane)
+            await self._finish_call(state, tool_use_id, status, summary, files)
             if call.mcp:
                 stored.append({**block, "content": strip_images(block.get("content"))})
             else:
@@ -2532,7 +2526,6 @@ class AgentRunner:
         status: str,
         summary: str,
         files: list[dict[str, Any]],
-        dane: dict[str, str] | None = None,
     ) -> None:
         call = state.calls.pop(tool_use_id)
         duration = int((time.monotonic() - call.started) * 1000)
@@ -2562,8 +2555,6 @@ class AgentRunner:
             "files": files,
             "duration_ms": duration,
         }
-        if dane:
-            data["data"] = dane
         if call.parent is not None:
             data["parent_tool_use_id"] = call.parent
         await self.emit(state.run_id, "tool.finished", data)
@@ -2592,9 +2583,7 @@ class AgentRunner:
         # zostało jego limitu — widzi wyłącznie własne saldo kredytów.
         if state.konto_claude and not str(info.get("status") or "allowed").startswith("allowed"):
             # Konto odmówiło: odpoczywa do odnowienia limitu, a kolejne przebiegi biorą inne.
-            konta.odsun(
-                self._settings.claude_profile_dir, state.konto_claude, konta.LIMIT, _odnowienie(info)
-            )
+            konta.odsun(self._settings.claude_profile_dir, state.konto_claude, konta.LIMIT, _odnowienie(info))
         warning = rate_limit_warning(info)
         if warning and not state.limit_warned:
             state.limit_warned = True

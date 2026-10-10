@@ -245,20 +245,6 @@ def test_brak_uslugi_to_awaria_a_nie_brak_windows(harness: ToolHarness) -> None:
         _wywolaj(harness.context(), operacja="stan")
 
 
-def test_konto_probne_bez_maszyny(harness: ToolHarness) -> None:
-    kontekst = ToolContext(
-        harness.settings,
-        uuid.uuid4(),
-        resolve_file=lambda _: None,
-        cancel=threading.Event(),
-        progress=lambda _: None,
-        gosc=True,
-        owner_id=uuid.uuid4(),
-    )
-    with pytest.raises(ToolError, match="próbnym"):
-        _wywolaj(kontekst, operacja="stan")
-
-
 def test_katalog_projektu_do_serwera_mcp_tylko_od_runnera(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:

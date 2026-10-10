@@ -78,6 +78,12 @@ test('podgląd pliku, katalogu i przesyłanie', TYLKO_WINDOWS, async () => {
   await assert.rejects(instance.readFile({ path: 'względna.txt' }), /pełną ścieżkę/);
 });
 
+test('odczyt pliku z innego komputera jest odrzucany, zanim cokolwiek zostanie otwarte', async () => {
+  const { instance } = tools();
+  await assert.rejects(instance.readFile({ path: '\\\\198.51.100.7\\udzial\\x.txt' }), /inny komputer/);
+  await assert.rejects(instance.readFile({ path: '//serwer/udzial/x.txt' }), /inny komputer/);
+});
+
 test('PowerShell zmieniający system bez zgody nie jest wykonywany', async () => {
   const { instance, asked } = tools();
   await assert.rejects(instance.powershell({ command: 'Remove-Item C:\\nexus-test.txt', description: 'Test' }), /odrzucił/);

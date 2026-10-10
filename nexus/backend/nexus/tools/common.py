@@ -107,25 +107,38 @@ def libreoffice_convert(ctx: ToolContext, source: Path, target_format: str) -> P
     """Konwertuje dokument pakietem LibreOffice (tryb bezobsługowy).
 
     Każde wywołanie ma własny profil użytkownika, więc konwersje mogą
-    przebiegać równolegle.
+    przebiegać równolegle. Dokument może osadzać pliki ``file://`` i adresy sieci: LibreOffice
+    pracuje w piaskownicy bez sieci, gdy ta działa.
     """
+    from nexus.agent import piaskownica
+
     out_dir = ctx.output_path("lo").parent
     profile = ctx.work_dir / f"lo_profile_{uuid.uuid4().hex}"
-    ctx.run_command(
-        [
-            "soffice",
-            "--headless",
-            "--norestore",
-            "--nolockcheck",
-            f"-env:UserInstallation={profile.as_uri()}",
-            "--convert-to",
-            target_format,
-            "--outdir",
-            str(out_dir),
-            str(source),
-        ],
-        timeout=600,
-    )
+    polecenie = [
+        "soffice",
+        "--headless",
+        "--norestore",
+        "--nolockcheck",
+        f"-env:UserInstallation={profile.as_uri()}",
+        "--convert-to",
+        target_format,
+        "--outdir",
+        str(out_dir),
+        str(source),
+    ]
+    if piaskownica.dostepna():
+        profile.mkdir(parents=True)
+        wywolanie = piaskownica.polecenie(
+            piaskownica.znajdz_bwrap(),
+            polecenie,
+            cwd=out_dir,
+            zapis=(out_dir, profile),
+            odczyt=(source.parent,) if not source.parent.is_relative_to(out_dir) else (),
+            srodowisko_procesu=piaskownica.srodowisko({"HOME": str(profile)}),
+        )
+        ctx.run_command(wywolanie, timeout=600, cwd=out_dir, env=piaskownica.srodowisko_bwrap())
+    else:
+        ctx.run_command(polecenie, timeout=600)
     extension = target_format.split(":")[0]
     produced = out_dir / f"{source.stem}.{extension}"
     if not produced.is_file():

@@ -59,12 +59,18 @@ export function KalendarzPage({ openConversation, openChat }: ModulePageProps) {
   const [toast, toastNode] = useToast();
   const [from, to] = useMemo(() => viewRange(view, anchor), [view, anchor]);
 
+  // Wydarzenia poprzednio oglądanego zakresu, które przyjdą później, nie zastępują bieżących.
+  const ostatnie = useRef(0);
   const loadEvents = useCallback(async () => {
+    const numer = ++ostatnie.current;
     setError("");
     try {
-      setEvents(await calendarApi.events(isoDay(from), isoDay(to)));
+      const wydarzenia = await calendarApi.events(isoDay(from), isoDay(to));
+      if (numer !== ostatnie.current) return;
+      setEvents(wydarzenia);
       setNiepodlaczony(false);
     } catch (failure) {
+      if (numer !== ostatnie.current) return;
       if (failure instanceof ApiError && failure.status === 503) setNiepodlaczony(true);
       else setError(describe(failure));
       setEvents([]);

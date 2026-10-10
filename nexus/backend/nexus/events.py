@@ -97,20 +97,29 @@ class EventBus:
     @contextlib.asynccontextmanager
     async def listener(self, name: str) -> AsyncIterator[Any]:
         """Subskrypcja kanału (``channel(run_id)`` albo ``QUEUE_CHANNEL``); zwraca ``wait(timeout)``."""
-        client = self._redis()
-        pubsub = None
-        if client is not None:
+
+        async def subskrybuj() -> Any:
+            client = self._redis()
+            if client is None:
+                return None
+            nowa = client.pubsub()
             try:
-                pubsub = client.pubsub()
-                await pubsub.subscribe(name)
+                await nowa.subscribe(name)
             except Exception as error:  # noqa: BLE001 - tryb awaryjny: odpytywanie bazy
                 self._failed(error)
-                pubsub = None
+                with contextlib.suppress(Exception):
+                    await nowa.aclose()
+                return None
+            return nowa
+
+        pubsub = await subskrybuj()
 
         async def wait(timeout: float) -> None:
             nonlocal pubsub
             if pubsub is None:
                 await asyncio.sleep(min(timeout, FALLBACK_POLL_SECONDS))
+                # Po przerwie Redisa (RETRY_AFTER_ERROR_SECONDS) strumień wraca do powiadomień.
+                pubsub = await subskrybuj()
                 return
             try:
                 await pubsub.get_message(ignore_subscribe_messages=True, timeout=timeout)
@@ -119,6 +128,8 @@ class EventBus:
                     pass
             except Exception as error:  # noqa: BLE001
                 self._failed(error)
+                with contextlib.suppress(Exception):
+                    await pubsub.aclose()
                 pubsub = None
                 await asyncio.sleep(FALLBACK_POLL_SECONDS)
 

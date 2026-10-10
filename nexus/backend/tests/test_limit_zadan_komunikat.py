@@ -1,13 +1,13 @@
 """Komunikat odmowy przy pełnym limicie zadań naraz (audyt 7.15, karta 4.16).
 
 Komunikat mówi, ile zadań trwa, gdzie je zobaczyć, i odsyła do wyższego planu tylko wtedy,
-gdy wyższy plan daje więcej zadań naraz: w katalogu Nexus Home Pro i Grupa mają ten sam limit.
+gdy wyższy plan daje więcej zadań naraz: w katalogu Nexus Home Professional i Ultra AI mają ten sam limit.
 """
 
 from __future__ import annotations
 
 from fastapi.testclient import TestClient
-from home_atrapa import LIMITY_BEZ_PLANU, AtrapaHome
+from home_atrapa import PLANY, AtrapaHome
 from sesja_pomoc import zaloguj
 from test_api import HEADERS, client, przygotuj_baze, settings  # noqa: F401
 
@@ -29,27 +29,27 @@ def _limity(plan: str, nazwa: str, zadania: int, probny: bool = False) -> Limity
 
 
 def test_komunikat_podaje_liczbe_zadan_w_toku_i_panel() -> None:
-    limity = _limity("osobisty", "Osobisty", 4)
+    limity = _limity("premium", "Personal Premium", 4)
 
     tekst = komunikat_limitu_zadan(4, limity, w_grupie=False, wyzszy_plan=True)
 
-    assert "Plan Osobisty pozwala na 4 zadania naraz" in tekst
+    assert "Plan Personal Premium pozwala na 4 zadania naraz" in tekst
     assert "w toku jest już 4" in tekst
     assert "panelu „Zadania w toku”" in tekst
     assert tekst.endswith("(lista jest w panelu „Zadania w toku”), albo przejdź na wyższy plan.")
 
 
 def test_wyzszy_plan_tylko_gdy_daje_wiecej_zadan_naraz() -> None:
-    assert jest_plan_z_wiekszym_limitem_zadan(_limity("osobisty", "Osobisty", 4)) is True
-    assert jest_plan_z_wiekszym_limitem_zadan(_limity("pro", "Pro", 8)) is False
-    assert jest_plan_z_wiekszym_limitem_zadan(_limity("zespol", "Grupa", 8)) is False
+    assert jest_plan_z_wiekszym_limitem_zadan(_limity("premium", "Personal Premium", 4)) is True
+    assert jest_plan_z_wiekszym_limitem_zadan(_limity("professional", "Professional", 8)) is False
+    assert jest_plan_z_wiekszym_limitem_zadan(_limity("ultra", "Ultra AI", 8)) is False
     assert jest_plan_z_wiekszym_limitem_zadan(_limity("bez_limitu", "Właściciel", 1000)) is False
     # Okres próbny (także planu Pro) ma węższy zakres — pełny plan daje więcej.
-    assert jest_plan_z_wiekszym_limitem_zadan(_limity("pro", "Pro", 4, probny=True)) is True
+    assert jest_plan_z_wiekszym_limitem_zadan(_limity("professional", "Professional", 4, probny=True)) is True
 
 
 def test_komunikat_bez_wyzszego_planu_nie_odsyla_do_niego() -> None:
-    limity = _limity("zespol", "Grupa", 8)
+    limity = _limity("ultra", "Ultra AI", 8)
 
     tekst = komunikat_limitu_zadan(8, limity, w_grupie=True, wyzszy_plan=False)
 
@@ -64,8 +64,8 @@ def test_api_odmawia_z_komunikatem_o_liczbie_zadan(
     home: AtrapaHome,
 ) -> None:
     przygotuj_baze(settings)
-    zaloguj(client, home.bez_planu().sub)
-    limit = LIMITY_BEZ_PLANU["zadania_rownolegle"]
+    zaloguj(client, home.plan(None, "premium", "aktywna").sub)
+    limit = PLANY["premium"][1]["zadania_rownolegle"]
     for numer in range(limit):
         rozmowa = client.post("/api/conversations", json={}, headers=HEADERS).json()
         wyslana = client.post(

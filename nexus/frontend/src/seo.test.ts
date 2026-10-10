@@ -52,18 +52,8 @@ describe("applyIndexing", () => {
     expect(kanoniczny()).toBe("http://localhost:3000/");
   });
 
-  it("piaskownica: tytuł i opis z pliku, „noindex” i brak adresu kanonicznego także po skryptach", () => {
-    applyIndexing("demo");
-    expect(document.title).toBe(STRONY_SEO["/wyprobuj"].tytul);
-    expect(meta('meta[name="description"]')).toBe(STRONY_SEO["/wyprobuj"].opis);
-    expect(meta('meta[name="robots"]')).toBe("noindex, nofollow");
-    expect(kanoniczny()).toBeNull();
-    expect(meta('meta[property="og:url"]')).toBe("http://localhost:3000/wyprobuj");
-    expect(document.head.querySelectorAll("[data-seo-ekran]")).toHaveLength(0);
-  });
-
   it("ekran za logowaniem: noindex, brak kanonicznego i brak danych strukturalnych", () => {
-    applyIndexing("demo");
+    applyIndexing("landing");
     window.history.replaceState(null, "", "/zaloguj");
     applyIndexing("login");
     expect(meta('meta[name="robots"]')).toBe("noindex, nofollow");
@@ -72,7 +62,7 @@ describe("applyIndexing", () => {
   });
 
   it("ekran za logowaniem nie zostawia opisu ani podglądu poprzedniego ekranu", () => {
-    applyIndexing("demo");
+    applyIndexing("landing");
     window.history.replaceState(null, "", "/zaloguj");
     applyIndexing("login");
     for (const wybor of [
@@ -82,7 +72,7 @@ describe("applyIndexing", () => {
       'meta[name="twitter:title"]',
       'meta[name="twitter:description"]',
     ]) {
-      expect(meta(wybor)).not.toContain("Wypróbuj");
+      expect(meta(wybor)).not.toContain(STRONY_SEO["/"].opis);
       expect(meta(wybor)).not.toContain("index.html");
     }
     expect(meta('meta[property="og:url"]')).toBe("http://localhost:3000/zaloguj");

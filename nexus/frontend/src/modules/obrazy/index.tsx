@@ -52,6 +52,7 @@ function ImagesPage(_: ModulePageProps) {
   const [error, setError] = useState("");
   const mask = useRef<MaskHandle>(null);
   const abort = useRef<AbortController | null>(null);
+  const zakladanie = useRef(false);
 
   useEffect(() => {
     requestJson<Capabilities>("GET", `${BASE}/mozliwosci`)
@@ -95,14 +96,21 @@ function ImagesPage(_: ModulePageProps) {
 
   const run = async () => {
     const call = request();
-    if (!call) return;
+    // Zadanie na serwerze jest płatne: drugie kliknięcie przed jego założeniem uruchomiłoby drugie.
+    if (!call || running || zakladanie.current) return;
     abort.current?.abort();
     const controller = new AbortController();
     abort.current = controller;
     setError("");
     setResult(null);
     try {
-      const started = await requestJson<JobState>("POST", `${BASE}/${call.endpoint}`, call.body);
+      zakladanie.current = true;
+      let started: JobState;
+      try {
+        started = await requestJson<JobState>("POST", `${BASE}/${call.endpoint}`, call.body);
+      } finally {
+        zakladanie.current = false;
+      }
       setJob(started);
       const final = await waitForJob(BASE, started, setJob, controller.signal);
       if (final.status === "done" && final.result?.files[0]) {

@@ -6,14 +6,12 @@
 // `/m/<id>`) go opisuje i odtwarza. Każdy panel z rozmową ma własny stan (`WidokRozmowy`).
 
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { api, type FileInfo, type VoiceConfig } from "../api";
+import { api, ApiError, type FileInfo, type VoiceConfig } from "../api";
 import { Logo } from "../components/icons";
 import { OknoPodgladu } from "../components/OknoPodgladu";
 import { Sidebar } from "../components/Sidebar";
-import { zapomnijKontoGoscia } from "../components/Turns";
 import { PanelSesjiKodu } from "../modules/kod/PanelSesjiKodu";
 import { findModule, MODULES } from "../modules/registry";
-import { ADRES_ZALOZENIA_KONTA } from "../kontoHome";
 import { takeSharedContent } from "../share";
 import { Button } from "../ui";
 import { ObszarOgloszen } from "../ui/ObszarOgloszen";
@@ -39,7 +37,7 @@ import {
   type ZrodloPliku,
 } from "./panele/model";
 import { UkladPaneli, useInfoPanelu } from "./panele/UkladPaneli";
-import { odczytajUklad, useSkrotyPaneli, useUkladPaneli } from "./panele/useUkladPaneli";
+import { odczytajUklad, useSkrotyPaneli, useUkladPaneli, zapomnijUklad } from "./panele/useUkladPaneli";
 import type { RenderyZawartosci } from "./panele/ZawartoscPaneluWidok";
 import { wgrajZalacznik } from "./zalacznikDoRozmowy";
 import { adresZUkladu, indeksGlownegoPanelu, routePath, SCIEZKA, ukladZTrasy, type Route } from "./route";
@@ -54,8 +52,6 @@ import { ZDARZENIE_PLIKI_DO_ROZMOWY, zZdarzenia } from "./plikiDoRozmowy";
 interface Props {
   username: string;
   cloudUrl: string;
-  /** Sesja konta próbnego (wejście bez rejestracji) – okno dokłada pasek zachęty. */
-  gosc?: boolean;
   route: Route;
   navigate: (path: string, replace?: boolean) => void;
   onLoggedOut: () => void;
@@ -124,7 +120,7 @@ interface Oczekujace {
   wykonaj: (uchwyt: UchwytRozmowy) => void;
 }
 
-export function Workspace({ username, cloudUrl, gosc = false, route, navigate, onLoggedOut }: Props) {
+export function Workspace({ username, cloudUrl, route, navigate, onLoggedOut }: Props) {
   const [theme, setTheme] = useState<ThemeChoice>(storedTheme());
   // Jedna droga zmiany motywu (menu konta, paleta, Ustawienia): zapis na koncie i zastosowanie.
   const zmienMotyw = useCallback((wybor: ThemeChoice) => {
@@ -133,8 +129,6 @@ export function Workspace({ username, cloudUrl, gosc = false, route, navigate, o
   }, []);
   // Motyw zapisany gdzie indziej (Ustawienia, wczytanie preferencji konta) dochodzi tu zdarzeniem.
   useEffect(() => przySmianiePreferencji((dane) => setTheme(dane.motyw)), []);
-  // Odpowiedź „czy konto gościa” (przycisk „Pokaż na żywo”) należy do zalogowanego konta.
-  useEffect(() => zapomnijKontoGoscia, [username]);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   // Pytanie o wydanie zadajemy raz, tutaj: pasek modułów jest w drzewie dwa razy (bok na komputerze, dół na telefonie).
   const noweZmiany = useNieprzeczytaneNowosci();
@@ -507,20 +501,27 @@ export function Workspace({ username, cloudUrl, gosc = false, route, navigate, o
 
   // Wylogowanie z Nexusa kończy też sesję w Nexus Home: po ekranie wylogowania przeglądarka idzie
   // pod adres wylogowania Home, który wraca na stronę produktu.
-  const wylogowanieHome = useRef<Promise<string>>(Promise.resolve(""));
+  // `null`: wylogowanie się nie udało i sesja na serwerze trwa.
+  const wylogowanieHome = useRef<Promise<string | null>>(Promise.resolve(""));
   const wyloguj = useCallback(() => {
     setWylogowanie(true);
     wylogowanieHome.current = api
       .logout()
       .then((wynik) => wynik.wyloguj)
-      .catch(() => "");
+      .catch((awaria) => (awaria instanceof ApiError && awaria.status === 401 ? "" : null));
   }, []);
   const poWylogowaniu = useCallback(() => {
     void wylogowanieHome.current.then((adres) => {
+      if (adres === null) {
+        setWylogowanie(false);
+        pokazBlad("Nie udało się wylogować — sprawdź połączenie i spróbuj ponownie.");
+        return;
+      }
+      zapomnijUklad();
       if (adres) window.location.assign(adres);
       else onLoggedOut();
     });
-  }, [onLoggedOut]);
+  }, [onLoggedOut, pokazBlad]);
 
   const dismissToast = useCallback((id: string) => setToasts((items) => items.filter((item) => item.id !== id)), []);
 
@@ -638,7 +639,6 @@ export function Workspace({ username, cloudUrl, gosc = false, route, navigate, o
   const okno: OtoczenieRozmowy = {
     conversations: lista.conversations,
     entries,
-    gosc,
     voiceConfig,
     panelZwiniety,
     przyciskZadan,
@@ -662,7 +662,6 @@ export function Workspace({ username, cloudUrl, gosc = false, route, navigate, o
     onPodglad: setPreview,
     onZadanieWyslane: () => void refreshTasks(),
     onOtworzModul: otworzModul,
-    onZalozKonto: () => window.location.assign(ADRES_ZALOZENIA_KONTA),
     onPliki: (indeks, pliki) =>
       setPlikiPaneli((biezace) => {
         const kopia: [FileInfo[], FileInfo[]] = [biezace[0], biezace[1]];

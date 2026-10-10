@@ -1,43 +1,10 @@
 import { describe, expect, it } from "vitest";
 
-import type { CennikPubliczny, PlanInfo } from "../platnosci/api";
+import { cennikUmowy } from "../platnosci/__tests__/cennik-umowy";
 import { ODESLANIE_DO_CENNIKA, pytaniaZCenami, zdanieOCenach } from "./ceny";
 import { PYTANIA, PYTANIE_O_CENE } from "./tresc";
 
-function plan(dane: Partial<PlanInfo>): PlanInfo {
-  return {
-    kod: "osobisty",
-    nazwa: "Osobisty",
-    opis: "",
-    bezplatny: false,
-    znacznik: "",
-    zawartosc: [],
-    cena_miesiac_gr: 8900,
-    cena_rok_gr: 0,
-    oplata_za_miejsce: false,
-    cena_miejsca_miesiac_gr: 0,
-    cena_miejsca_rok_gr: 0,
-    miejsca_min: 1,
-    ...dane,
-  } as PlanInfo;
-}
-
-const CENNIK: CennikPubliczny = {
-  waluta: "pln",
-  sprzedaz_aktywna: true,
-  plany: [
-    plan({}),
-    plan({ kod: "pro", nazwa: "Pro", cena_miesiac_gr: 24900 }),
-    plan({
-      kod: "zespol",
-      nazwa: "Grupa",
-      cena_miesiac_gr: 24900,
-      oplata_za_miejsce: true,
-      cena_miejsca_miesiac_gr: 4900,
-      miejsca_min: 2,
-    }),
-  ],
-};
+const CENNIK = cennikUmowy();
 
 function odpowiedzOCene(pytania: typeof PYTANIA): string {
   const pozycja = pytania.find((p) => p.pytanie === PYTANIE_O_CENE);
@@ -50,13 +17,16 @@ describe("odpowiedź o cenie na stronie produktu", () => {
     for (const { odpowiedz } of PYTANIA) expect(odpowiedz).not.toMatch(/przed startem sprzedaży/i);
   });
 
-  it("dopisuje kwoty wszystkich planów z cennika serwera", () => {
-    const tekst = odpowiedzOCene(pytaniaZCenami(CENNIK)).replace(/ /g, " ");
-    expect(tekst).toContain("Osobisty – 89 zł miesięcznie");
-    expect(tekst).toContain("Pro – 249 zł miesięcznie");
-    expect(tekst).toContain("Grupa – 249 zł miesięcznie za plan i 49 zł za każdego użytkownika (co najmniej 2)");
+  it("dopisuje kwoty netto planów płatnych z cennika Home", () => {
+    const tekst = odpowiedzOCene(pytaniaZCenami(CENNIK)).replace(/[\u00a0\u202f]/g, " ");
+    expect(tekst).toContain("Personal Standard – 8,50 zł miesięcznie netto + 23% VAT");
+    expect(tekst).toContain("Personal Premium – 89 zł miesięcznie netto + 23% VAT");
+    expect(tekst).toContain("Ultra AI – 889 zł miesięcznie netto");
+    expect(tekst).not.toContain("brutto");
+    expect(tekst).not.toContain("Nexus Free –");
     // Kwoty zastępują odesłanie do cennika zamiast stać obok niego.
     expect(tekst).not.toContain(ODESLANIE_DO_CENNIKA);
+    expect(tekst.indexOf("Personal Standard")).toBeLessThan(tekst.indexOf("Ultra AI"));
   });
 
   it("bez cennika albo bez sprzedaży zostaje zdanie bez kwot", () => {

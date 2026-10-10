@@ -21,7 +21,7 @@ export function finishedSince(previous: ActiveTask[], current: ActiveTask[]): Ac
 /** Tytuł i wariant dymka według stanu zakończonego zadania: sukces tylko przy sukcesie. */
 export function opisZakonczenia(status: StatusZadania | null): Pick<Toast, "title" | "wariant"> {
   if (status === "done") return { title: "Zakończone", wariant: "sukces" };
-  if (status === "error") return { title: "Nie powiodło się", wariant: "blad" };
+  if (status === "failed") return { title: "Nie powiodło się", wariant: "blad" };
   if (status === "cancelled") return { title: "Anulowane", wariant: "neutralny" };
   return { title: "Zadanie nie jest już w toku", wariant: "neutralny" };
 }

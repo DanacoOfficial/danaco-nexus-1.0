@@ -13,7 +13,7 @@
 #   kod i dane Nextcloud     <dane przedsionka>/nextcloud/{nextcloud,dane}
 #   konfiguracja usługi      <konfiguracja przedsionka>/chmura/{Caddyfile,php/,sso-sekret.caddy}
 #   sekrety                  <konfiguracja przedsionka>/chmura-token, chmura-sso-sekret (600);
-#                            /etc/danaco/caddy/chmura-sso-sekret-przedsionek (root:caddy 640) dla Caddy hosta
+#                            /danaco-nexus/danaco-config/secrets/danaco-nexus-1.0/caddy/chmura-sso-sekret-przedsionek (caddy:caddy 600) dla Caddy hosta
 #   baza                     rola i baza nextcloud_test (wpis w deploy/postgres/pg_hba.conf.szablon)
 #   Valkey                   brak (APCu, blokady w bazie) — baza 1 Valkey należy do chmury produkcji
 #   jednostki                danaco-nexus-chmura-przedsionek.service, -cron-przedsionek.{service,timer}
@@ -22,8 +22,10 @@
 set -euo pipefail
 
 PROJEKT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-# Platforma serwera (pliki wartości, renderery, szablony jednostek) w repozytorium głównym obok katalogu aplikacji.
-PLATFORMA="${NEXUS_PLATFORMA_DIR:-$(cd "$PROJEKT/../.." && pwd)/repozytorium/platforma}"
+# Platforma serwera (pliki wartości, renderery, szablony jednostek) w repozytorium głównym projektu.
+# shellcheck source=deploy/uklad.sh
+. "$PROJEKT/deploy/uklad.sh"
+PLATFORMA="$(nexus_katalog_platformy)"
 SERWER="${NEXUS_SERWER:-ns341156}"
 WARTOSCI="$PLATFORMA/kontrole/wartosci-$SERWER.env"
 PYTHON="${NEXUS_PYTHON:-python3}"
@@ -48,10 +50,6 @@ KOD="$(wartosc PRZEDSIONEK_KOD)"
 GNIAZDA="$(wartosc PRZEDSIONEK_GNIAZDA)"
 PORT="$(wartosc PRZEDSIONEK_CHMURA_PORT)"
 ADRES="$(wartosc PRZEDSIONEK_CHMURA_ADRES)"
-[ "$KONFIGURACJA" = "${DANE%/dane}/konfiguracja" ] || {
-    echo "Caddyfile chmury szuka sekretu w <dane>/../konfiguracja, a PRZEDSIONEK_KONFIGURACJA=$KONFIGURACJA" >&2
-    exit 2
-}
 case "$ADRES" in
     https://*/*) ;;
     *) echo "PRZEDSIONEK_CHMURA_ADRES: oczekiwano https://host/ścieżka ($ADRES)" >&2; exit 2 ;;
@@ -61,7 +59,7 @@ SCIEZKA="/${DOMENA#*/}"
 DOMENA="${DOMENA%%/*}"
 NEXTCLOUD_WERSJA="$(sed -n 's/^NEXTCLOUD_WERSJA=//p' "$PROJEKT/deploy/instalacja.sh")"
 NC_KATALOG="$DANE/nextcloud"
-SEKRET_HOSTA=/etc/danaco/caddy/chmura-sso-sekret-przedsionek
+SEKRET_HOSTA=/danaco-nexus/danaco-config/secrets/danaco-nexus-1.0/caddy/chmura-sso-sekret-przedsionek
 SEKRET_USLUGI="$KONFIGURACJA/chmura-sso-sekret"
 # Caddy hosta łączy się z chmurą przedsionka z tego adresu (local_address w platforma/caddy/danaco-nexus.caddy):
 # tylko ten ruch dostaje od Nextcloud adresy z prefiksem ścieżki.
@@ -91,7 +89,7 @@ brak() { BRAKI+=("$1"); [ "$SPRAWDZ" = 1 ] || echo "-> $1"; }
 jako mkdir -p "$DANE/tmp"
 NADPISANIA="$(jako mktemp -p "$DANE/tmp" chmura-wartosci.XXXXXX)"
 trap 'jako rm -f "$NADPISANIA"' EXIT
-printf 'CHMURA_DANE=%s\nCHMURA_PORT=%s\n' "$DANE" "$PORT" | jako tee "$NADPISANIA" >/dev/null
+printf 'CHMURA_DANE=%s\nCHMURA_KONFIGURACJA=%s\nCHMURA_PORT=%s\n' "$DANE" "$KONFIGURACJA" "$PORT" | jako tee "$NADPISANIA" >/dev/null
 renderuj() { # szablon cel [opcje renderera]
     jako "$PYTHON" "$PLATFORMA/kontrole/renderuj.py" -w "$WARTOSCI" -w "$NADPISANIA" "$1" -o "$2" "${@:3}"
 }
@@ -133,7 +131,7 @@ fi
 echo "== Sekret logowania jednokrotnego (Caddy hosta ↔ chmura przedsionka)"
 if ! sudo test -s "$SEKRET_HOSTA"; then
     brak "$SEKRET_HOSTA"
-    [ "$SPRAWDZ" = 1 ] || openssl rand -hex 32 | tr -d '\n' | sudo install -o root -g caddy -m 0640 /dev/stdin "$SEKRET_HOSTA"
+    [ "$SPRAWDZ" = 1 ] || openssl rand -hex 32 | tr -d '\n' | sudo install -o caddy -g caddy -m 0600 /dev/stdin "$SEKRET_HOSTA"
 fi
 if ! jako test -s "$SEKRET_USLUGI" || ! sudo cmp -s "$SEKRET_HOSTA" "$SEKRET_USLUGI"; then
     brak "chmura-sso-sekret"

@@ -1,9 +1,3 @@
-"""Piaskownica demonstracyjna „Wypróbuj teraz”: sesje gościa bez konta.
-
-Gość dostaje krótkożyjącą sesję w pamięci procesu API, własny katalog roboczy
-poza magazynem plików użytkownika i twarde limity. Uruchamia gotowe scenariusze
-zbudowane z narzędzi agenta; gdy serwer nie ma modelu albo programów danego
-scenariusza, przebieg jest odtwarzany z nagrania i tak oznaczony w interfejsie.
-"""
+"""Pliki przykładowe zadań (``przyklady``): skany, nagrania i notatki dla pomiaru koszyka zadań wzorcowych."""
 
 from __future__ import annotations

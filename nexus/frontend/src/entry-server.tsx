@@ -9,6 +9,7 @@ import { Portal } from "./portal/Portal";
 import { czyPortal } from "./portal/trasy";
 import { znacznikiStrony, type ZnacznikiStrony } from "./portal/seo";
 import { KLUCZ_CENNIKA } from "./landing/ceny";
+import { przeniesienieDoHome } from "./kontoHome";
 import { DostawcaDanych, zapiszDanePoczatkowe, type DanePoczatkowe, type Zbieracz } from "./prerender/kontekst";
 
 /** Adresy strony produktu (`/start` pokazuje tę samą treść co `/`). */
@@ -22,6 +23,11 @@ export interface WynikRenderu {
   glowa: ZnacznikiStrony | null;
   /** Dane początkowe jako gotowy znacznik `<script type="application/json" id="dane-poczatkowe">`. */
   daneStart: string;
+}
+
+/** Czy adres przeniesiono do Nexus Home — wtedy aplikacja go tylko przekierowuje. */
+export function czyPrzeniesiona(sciezka: string): boolean {
+  return przeniesienieDoHome(sciezka, "") !== null;
 }
 
 /** Czy adres jest stroną, którą umie narysować to wejście. */

@@ -10,7 +10,7 @@ from nexus.kontrole import LEKKA, Check, kontrola
 def check_formularz_kontaktowy(settings: Settings) -> Check:
     """Zgłoszenie z formularza ma dać dwie wiadomości: do zespołu i potwierdzenie dla nadawcy.
 
-    Bez szablonów (``tools/poczta``) zgłoszenia trafiają tylko do panelu — nikt się o nich nie
+    Bez szablonów (``narzedzia/poczta``) zgłoszenia trafiają tylko do panelu — nikt się o nich nie
     dowiaduje, dopóki tam nie zajrzy. To ostrzeżenie, nie błąd: formularz działa.
     """
     from nexus.portal.ustawienia import portal_settings
@@ -22,7 +22,7 @@ def check_formularz_kontaktowy(settings: Settings) -> Check:
         return Check(
             "formularz kontaktowy",
             True,
-            f"brak szablonów {', '.join(brak)} (tools/poczta) — zgłoszenia widać tylko w panelu",
+            f"brak szablonów {', '.join(brak)} (narzedzia/poczta) — zgłoszenia widać tylko w panelu",
             ostrzezenie=True,
         )
     czas = portal.kontakt_czas_odpowiedzi or "bez deklarowanego czasu odpowiedzi"

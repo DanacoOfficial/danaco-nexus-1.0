@@ -14,6 +14,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { jestOknemAplikacji } from "../pwa";
 import { adresStronyProduktu } from "../shell/route";
 import { usePozycjonowanie } from "./seo";
+import { DOKUMENTY_PLATFORMY } from "../kontoHome";
 import { sciezka } from "./trasy";
 import { DostawcaNawigacji, OdsylaczPrzycisk, type Nawigacja } from "./ui";
 import { ZnakRuchu } from "../ruch";
@@ -68,7 +69,7 @@ export function NieZnalezionoStrony({
           <OdsylaczPrzycisk adres={sciezka("glowna")} wariant="drugorzedny">
             Portal
           </OdsylaczPrzycisk>
-          <OdsylaczPrzycisk adres={sciezka("kontakt")} wariant="drugorzedny">
+          <OdsylaczPrzycisk adres={DOKUMENTY_PLATFORMY.kontakt} wariant="drugorzedny">
             Kontakt
           </OdsylaczPrzycisk>
         </div>

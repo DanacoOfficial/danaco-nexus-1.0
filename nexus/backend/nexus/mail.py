@@ -64,6 +64,7 @@ FOLDER_NAMES_PL = {
 LIST_LINE = re.compile(rb'^\((?P<flags>[^)]*)\)\s+(?P<delim>"(?:[^"\\]|\\.)*"|NIL)\s+(?P<name>.+)$')
 #: Porty, z którymi Nexus łączy się w imieniu użytkownika: IMAP (993, 143) i SMTP (465, 587, 25).
 PORTY_POCZTY = (993, 143, 465, 587, 25)
+IMAP_STARTTLS = 143
 
 
 #: ``MailConfig.zrodlo`` skrzynki w domenie Nexusa — nie odłącza się jej jak konta dodanego ręcznie.
@@ -529,8 +530,24 @@ def _polacz_z_adresem(
 
 def _imap_na_adres(
     host: str, adresy: tuple[str, ...], port: int, context: ssl.SSLContext, timeout: float
-) -> imaplib.IMAP4_SSL:
-    """``IMAP4_SSL`` połączony ze sprawdzonym adresem; nazwa ``host`` służy weryfikacji certyfikatu."""
+) -> imaplib.IMAP4:
+    """IMAP połączony ze sprawdzonym adresem; nazwa ``host`` służy weryfikacji certyfikatu.
+
+    Port 143 to połączenie jawne podniesione do TLS (STARTTLS) przed logowaniem, pozostałe — TLS od razu.
+    """
+    if port == IMAP_STARTTLS:
+
+        class ImapStarttlsNaAdres(imaplib.IMAP4):
+            def _create_socket(self, limit: float | None) -> socket.socket:
+                return _polacz_z_adresem(adresy, self.port, limit)
+
+        jawne = ImapStarttlsNaAdres(host, port, timeout=timeout)
+        try:
+            jawne.starttls(ssl_context=context)
+        except (OSError, imaplib.IMAP4.error):
+            jawne.shutdown()
+            raise
+        return jawne
 
     class ImapNaAdres(imaplib.IMAP4_SSL):
         def _create_socket(self, limit: float | None) -> socket.socket:
@@ -896,13 +913,15 @@ def build_message(
         message["To"] = ", ".join(valid_addresses(to))
     if cc:
         message["Cc"] = ", ".join(valid_addresses(cc))
-    message["Subject"] = subject
+    # Nagłówek z końcem wiersza to ValueError w EmailMessage (i próba wstrzyknięcia nagłówka).
+    message["Subject"] = " ".join(subject.splitlines())
     message["Date"] = format_datetime(datetime.now().astimezone())
     domain = config.address.rsplit("@", 1)[-1] if "@" in config.address else None
     message["Message-ID"] = make_msgid(domain=domain)
+    in_reply_to = " ".join(in_reply_to.split())
     if in_reply_to:
         message["In-Reply-To"] = in_reply_to
-        message["References"] = f"{references} {in_reply_to}".strip()
+        message["References"] = " ".join(f"{references} {in_reply_to}".split())
     if signature and config.signature_html:
         text, html = with_signature(body, config.signature_html)
         message.set_content(text)

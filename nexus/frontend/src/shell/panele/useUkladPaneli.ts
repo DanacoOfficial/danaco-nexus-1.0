@@ -35,6 +35,15 @@ export function zapiszUklad(uklad: UkladPaneli): void {
   }
 }
 
+/** Wylogowanie: układ niesie identyfikatory rozmów i nazwy plików, więc nie zostaje dla następnej osoby. */
+export function zapomnijUklad(): void {
+  try {
+    window.localStorage.removeItem(KLUCZ_UKLADU_PANELI);
+  } catch {
+    // Bez dostępu do magazynu nie ma też zapisanego układu.
+  }
+}
+
 export interface UkladPaneliApi {
   uklad: UkladPaneli;
   dispatch: (akcja: AkcjaUkladu) => void;

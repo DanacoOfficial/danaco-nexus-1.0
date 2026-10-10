@@ -67,6 +67,21 @@ def test_saldo_mniejsze_od_kosztu_nie_jest_wyczerpaniem() -> None:
     # Saldo poniżej progu zlecenia to wyczerpanie, nawet gdy znany jest koszt zadania.
     assert str(kredyty.BrakKredytow(0, 6)) == kredyty.KOMUNIKAT_WYCZERPANY
     assert str(kredyty.BrakKredytow(0)) == kredyty.KOMUNIKAT_WYCZERPANY
+    # Konto bez przydziału nie ma czego dokupić: odmowa prowadzi do wyboru planu.
+    bez_planu = str(kredyty.BrakKredytow(0, bez_planu=True))
+    assert bez_planu == kredyty.KOMUNIKAT_BEZ_PLANU and "dokup" not in bez_planu.lower()
+
+
+def test_zlecenie_konta_bez_przydzialu_prowadzi_do_wyboru_planu(
+    settings: Settings,  # noqa: F811
+    home: AtrapaHome,
+) -> None:
+    konto = home.konto(saldo=0, przydzielone=0)
+    with pytest.raises(kredyty.BrakKredytow, match="nie ma jeszcze planu"):
+        asyncio.run(kredyty.sprawdz_przed_zleceniem(settings, konto.sub))
+    home.konto(konto.sub, przydzielone=50, zuzyte=50)
+    with pytest.raises(kredyty.BrakKredytow, match="wyczerpały"):
+        asyncio.run(kredyty.sprawdz_przed_zleceniem(settings, konto.sub))
 
 
 def test_komunikaty_bledow_nie_zdradzaja_kont_silnika() -> None:
@@ -321,55 +336,39 @@ def test_api_kredytow_pokazuje_pasek_i_odsyla_do_panelu_home(
         "zuzycie": 0.85,
         "stan": "konczy_sie",
         "wyczerpane": False,
-        "start_dostepny": False,
+        "bez_planu": False,
         "historia": [],
-        "grupa": None,
         "saldo": 150,
         "przydzielone": 1000,
         "zuzyte": 850,
         "panel_konta": "/api/auth/home/konto",
     }
     plan = client.get("/api/platnosci/subskrypcja").json()
-    assert (plan["plan"], plan["nazwa_planu"], plan["panel_konta"]) == ("pro", "Pro", "/api/auth/home/konto")
+    assert (plan["plan"], plan["nazwa_planu"], plan["panel_konta"]) == (
+        "professional",
+        "Professional",
+        "/api/auth/home/konto",
+    )
     assert plan["limity"]["przestrzen_mb"] == 2048
 
 
-def test_nowe_konto_bez_komunikatu_o_wyczerpaniu(
+def test_konto_bez_przydzialu_widzi_brak_planu(
     client: TestClient,  # noqa: F811
     settings: Settings,  # noqa: F811
     home: AtrapaHome,
 ) -> None:
-    """Konto bez przydziału nie jest „wyczerpane”: start przyjdzie z pierwszym zadaniem (daje go Home).
+    """Home nie daje startu: konto bez przydziału jest wyczerpane i dostaje znacznik braku planu.
 
-    Dopiero konto, które zużyło przydział, widzi komunikat o wyczerpaniu dostępu.
+    Konto, które zużyło przydział, widzi zwykłe wyczerpanie dostępu, bez znacznika.
     """
     przygotuj_baze(settings)
     konto = home.konto(saldo=0, przydzielone=0)
     zaloguj(client, konto.sub)
     dane = client.get("/api/platnosci/kredyty").json()
-    assert (dane["stan"], dane["wyczerpane"], dane["start_dostepny"], dane["zuzycie"]) == (
-        "w_porzadku",
-        False,
-        True,
-        0.0,
-    )
+    assert (dane["stan"], dane["wyczerpane"], dane["bez_planu"]) == ("wyczerpany", True, True)
     home.konto(konto.sub, przydzielone=50, zuzyte=50)
     dane = client.get("/api/platnosci/kredyty").json()
-    assert (dane["stan"], dane["wyczerpane"], dane["start_dostepny"]) == ("wyczerpany", True, False)
-
-
-def test_czlonek_grupy_widzi_wspolna_pule(
-    client: TestClient,  # noqa: F811
-    settings: Settings,  # noqa: F811
-    home: AtrapaHome,
-) -> None:
-    przygotuj_baze(settings)
-    zalozyciel = home.konto(saldo=500, przydzielone=1000, zuzyte=500)
-    grupa = {"id": str(uuid.uuid4()), "rola": "czlonek"}
-    czlonek = home.konto(grupa=grupa, konto_rozliczeniowe=zalozyciel.sub)
-    zaloguj(client, czlonek.sub)
-    dane = client.get("/api/platnosci/kredyty").json()
-    assert (dane["grupa"], dane["zuzycie"], dane["saldo"]) == ({"czlonek": True}, 0.5, 500)
+    assert (dane["stan"], dane["wyczerpane"], dane["bez_planu"]) == ("wyczerpany", True, False)
 
 
 def test_cennik_z_home_pamietany_i_niedostepny_bez_home(
@@ -383,10 +382,14 @@ def test_cennik_z_home_pamietany_i_niedostepny_bez_home(
     home.awaria = True
     assert client.get("/api/platnosci/cennik").status_code == 503
     home.awaria = False
-    assert client.get("/api/platnosci/cennik").json() == {"plany": [{"kod": "pro", "nazwa": "Pro"}]}
+    assert client.get("/api/platnosci/cennik").json() == {
+        "plany": [{"kod": "professional", "nazwa": "Professional"}]
+    }
     home.awaria = True
     # Ostatnia odpowiedź Home zostaje, gdy Home chwilowo nie odpowiada.
-    assert client.get("/api/platnosci/cennik").json() == {"plany": [{"kod": "pro", "nazwa": "Pro"}]}
+    assert client.get("/api/platnosci/cennik").json() == {
+        "plany": [{"kod": "professional", "nazwa": "Professional"}]
+    }
     platnosci._cennik.clear()
 
 

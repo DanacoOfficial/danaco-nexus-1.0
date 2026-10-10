@@ -5,7 +5,7 @@
 #   deploy/chmura/occ.sh files:scan --all              # po ręcznym dodaniu plików na dysku
 #
 # Konto i ścieżki to parametry instalacji; bez nich obowiązuje układ produkcji ns341156
-# (/danaco-projects/danaco-nexus-1.0/nexus/produkcja):
+# (/danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/production/nexus):
 #   NEXUS_CHMURA_KONTO    konto usługi [danaco-nexus],
 #   NEXUS_CHMURA_KATALOG  katalog Nextcloud z kodem w nextcloud/ [dane/nextcloud],
 #   NEXUS_CHMURA_PHP_INI  katalog ustawień PHP [konfiguracja/chmura/php],
@@ -14,11 +14,11 @@
 # być w środowisku usług API i procesu roboczego (produkcja.env).
 set -euo pipefail
 
-PRODUKCJA=/danaco-projects/danaco-nexus-1.0/nexus/produkcja
+PRODUKCJA=/danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/production/nexus
 KONTO="${NEXUS_CHMURA_KONTO:-danaco-nexus}"
-KATALOG="${NEXUS_CHMURA_KATALOG:-$PRODUKCJA/dane/nextcloud}"
-PHP_INI="${NEXUS_CHMURA_PHP_INI:-$PRODUKCJA/konfiguracja/chmura/php}"
-TYMCZASOWE="${NEXUS_CHMURA_TMP:-$PRODUKCJA/dane/tmp}"
+KATALOG="${NEXUS_CHMURA_KATALOG:-$PRODUKCJA/data/nextcloud}"
+PHP_INI="${NEXUS_CHMURA_PHP_INI:-$PRODUKCJA/config/chmura/php}"
+TYMCZASOWE="${NEXUS_CHMURA_TMP:-$PRODUKCJA/data/tmp}"
 if [ "$(id -un)" != "$KONTO" ]; then
     # sudo czyści środowisko, więc ustawione parametry przekazujemy wprost.
     polecenie=(sudo -u "$KONTO")
@@ -34,7 +34,7 @@ if [ "$(id -un)" != "$KONTO" ]; then
     exec "${polecenie[@]}" "$(readlink -f "${BASH_SOURCE[0]}")" "$@"
 fi
 # FrankenPHP usług Nexusa (ten sam, na którym działa chmura).
-FRANKENPHP=/danaco/uslugi/frankenphp/frankenphp
+FRANKENPHP=/danaco-nexus/danaco-services/frankenphp/frankenphp
 export PHP_INI_SCAN_DIR="$PHP_INI" TMPDIR="$TYMCZASOWE" HOME="$KATALOG"
 cd "$KATALOG/nextcloud"
 exec "$FRANKENPHP" php-cli occ "$@"

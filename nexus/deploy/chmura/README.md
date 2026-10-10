@@ -1,6 +1,6 @@
 # Chmura (Nextcloud na FrankenPHP)
 
-Dwie instancje Nextcloud 34 na tym samym FrankenPHP (`/danaco/uslugi/frankenphp`) i w tym samym klastrze
+Dwie instancje Nextcloud 34 na tym samym FrankenPHP (`/danaco-nexus/danaco-services/frankenphp`) i w tym samym klastrze
 PostgreSQL (5433), poza tym rozdzielone: kod, dane, konfiguracja, baza, sekrety i jednostki.
 
 | | Chmura produkcji | Chmura testowa przedsionka |
@@ -11,13 +11,13 @@ PostgreSQL (5433), poza tym rozdzielone: kod, dane, konfiguracja, baza, sekrety 
 | pliki kont | `produkcja/uzytkownicy/chmura` | `przedsionek/dane/nextcloud/dane` |
 | konfiguracja usługi | `produkcja/konfiguracja/chmura/` | `przedsionek/konfiguracja/chmura/` |
 | hasło aplikacji Nexusa | `produkcja/konfiguracja/chmura-token` | `przedsionek/konfiguracja/chmura-token` |
-| sekret SSO (kopia usługi / Caddy) | `chmura-sso-sekret` / `/etc/danaco/caddy/chmura-sso-sekret` | `chmura-sso-sekret` / `/etc/danaco/caddy/chmura-sso-sekret-przedsionek` |
+| sekret SSO (kopia usługi / Caddy) | `chmura-sso-sekret` / `/danaco-nexus/danaco-config/secrets/danaco-nexus-1.0/caddy/chmura-sso-sekret` | `chmura-sso-sekret` / `/danaco-nexus/danaco-config/secrets/danaco-nexus-1.0/caddy/chmura-sso-sekret-przedsionek` |
 | rola i baza PostgreSQL | `nextcloud` | `nextcloud_test` |
 | Valkey | baza 1 (blokady, pamięć rozproszona) | brak — APCu i blokady w bazie |
 | jednostki | `danaco-nexus-chmura.service`, `danaco-nexus-chmura-cron.timer` (5 min) | `danaco-nexus-chmura-przedsionek.service`, `danaco-nexus-chmura-cron-przedsionek.timer` (15 min) |
 | zakłada | `deploy/instalacja.sh` | `deploy/chmura/przedsionek.sh` |
 
-Ścieżki względne liczą się od `/danaco-projects/danaco-nexus-1.0/nexus`. Obie instancje działają na koncie usług przedsionka
+Ścieżki względne liczą się od `/danaco-nexus/danaco-projects/danaco-nexus-1.0/nexus`. Obie instancje działają na koncie usług przedsionka
 i produkcji (`PRZEDSIONEK_UZYTKOWNIK`, dziś `danaco-nexus`); po oddzieleniu przedsionka
 (`repozytorium/platforma/kontrole/ODDZIELENIE-PRZEDSIONKA.md`) chmura testowa przechodzi na jego konto razem z resztą.
 
@@ -87,8 +87,8 @@ wypisuje) i restartuje przedsionek z workerem:
 |---|---|
 | `NEXUS_CHMURA_URL` | `http://127.0.0.1:8945` |
 | `NEXUS_CHMURA_PUBLIC_URL` | `https://test.danaco-nexus.pl/chmura` |
-| `NEXUS_CHMURA_TOKEN_FILE` | `/danaco-projects/danaco-nexus-1.0/nexus/przedsionek/konfiguracja/chmura-token` |
-| `NEXUS_CHMURA_OCC` | `/danaco-projects/danaco-nexus-1.0/nexus/przedsionek/wersja/deploy/chmura/occ.sh` |
+| `NEXUS_CHMURA_TOKEN_FILE` | `/danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/staging/nexus/config/chmura-token` |
+| `NEXUS_CHMURA_OCC` | `/danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/staging/nexus/app/deploy/chmura/occ.sh` |
 | `NEXUS_CHMURA_KONTO`, `_KATALOG`, `_PHP_INI`, `_TMP` | konto, `przedsionek/dane/nextcloud`, `przedsionek/konfiguracja/chmura/php`, `przedsionek/dane/tmp` |
 
 `NEXUS_CHMURA_OCC` i cztery parametry `occ.sh` są obowiązkowe: bez nich Nexus przedsionka zakładałby konta
@@ -100,9 +100,9 @@ traktuje ich brak przy ustawionym `NEXUS_CHMURA_URL` jako błąd.
 ```bash
 deploy/chmura/przedsionek.sh --sprawdz     # stan (kod 1, gdy czegoś brakuje); nic nie zmienia
 deploy/chmura/przedsionek.sh               # zakłada brakujące, ustawia konfigurację; idempotentny
-NEXUS_CHMURA_KATALOG=/danaco-projects/danaco-nexus-1.0/nexus/przedsionek/dane/nextcloud \
-NEXUS_CHMURA_PHP_INI=/danaco-projects/danaco-nexus-1.0/nexus/przedsionek/konfiguracja/chmura/php \
-NEXUS_CHMURA_TMP=/danaco-projects/danaco-nexus-1.0/nexus/przedsionek/dane/tmp deploy/chmura/occ.sh status
+NEXUS_CHMURA_KATALOG=/danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/staging/nexus/data/nextcloud \
+NEXUS_CHMURA_PHP_INI=/danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/staging/nexus/config/chmura/php \
+NEXUS_CHMURA_TMP=/danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/staging/nexus/data/tmp deploy/chmura/occ.sh status
 ```
 
 Wymaganie wstępne: wpis `local nextcloud_test nextcloud_test scram-sha-256` w `pg_hba.conf` klastra
@@ -113,16 +113,16 @@ Sprawdzenie:
 
 - `curl -s http://127.0.0.1:8945/status.php` → `"installed":true`; `config:system:get instanceid` różny od
   produkcji;
-- `GET /api/cloud/lista` w przedsionku kontem testowym (`/etc/danaco/nexus-one/przedsionek-konto-testowe.env`)
+- `GET /api/cloud/lista` w przedsionku kontem testowym (`/danaco-nexus/danaco-config/secrets/danaco-nexus-1.0/nexus-one/przedsionek-konto-testowe.env`)
   → 200, a konto `nexus-<id>` istnieje tylko w chmurze testowej (`occ.sh user:list` obu instancji);
 - `PROPFIND` wprost na `:8945` daje `href` bez `/chmura`, przez Caddy hosta — z `/chmura`;
 - `deploy/chmura/sprawdz-sso-sekret.sh --adres http://127.0.0.1:8945 --sciezka /index.php/apps/user_saml/saml/login
-  --konto nexus-<id> --z-sekretem /danaco-projects/danaco-nexus-1.0/nexus/przedsionek/konfiguracja/chmura-sso-sekret`
+  --konto nexus-<id> --z-sekretem /danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/staging/nexus/config/chmura-sso-sekret`
   (jako konto usług) → `DOBRZE`;
 - rola `nextcloud_test` wchodzi tylko do bazy `nextcloud_test` (`no pg_hba.conf entry` dla `nextcloud`, `nexus`).
 
 Usunięcie chmury testowej: `systemctl disable --now danaco-nexus-chmura-przedsionek.service
 danaco-nexus-chmura-cron-przedsionek.timer`, puste `NEXUS_CHMURA_URL` w `przedsionek.env` i restart przedsionka,
 `DROP DATABASE nextcloud_test; DROP ROLE nextcloud_test;`, usunięcie `przedsionek/dane/nextcloud`,
-`przedsionek/konfiguracja/chmura*` i `/etc/danaco/caddy/chmura-sso-sekret-przedsionek`; blok `/chmura`
+`przedsionek/konfiguracja/chmura*` i `/danaco-nexus/danaco-config/secrets/danaco-nexus-1.0/caddy/chmura-sso-sekret-przedsionek`; blok `/chmura`
 w Caddy hosta zostaje nieszkodliwy (502) do kolejnej zmiany pliku witryny.

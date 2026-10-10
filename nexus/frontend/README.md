@@ -1,0 +1,28 @@
+# Frontend Nexusa
+
+## Cel
+
+Aplikacja WWW Nexusa i strona produktu (React, Vite) z prerenderem stron publicznych.
+
+## Kto korzysta
+
+Zespół Nexusa (programiści i agenci) oraz bramka wydań `deploy/wydania`.
+
+## Wykaz
+
+| Plik/katalog | Rola | Kto tworzy | Trwały |
+|---|---|---|---|
+| `README.md` | ten opis | zespół (git) | tak |
+| `public/` | pliki statyczne kopiowane bez zmian do budowy (serwowane, bez README) | zespół (git) | tak |
+| `scripts/` | skrypty budowy: prerender, wzorzec strony, zasoby | zespół (git) | tak |
+| `src/` | kod aplikacji i strony produktu | zespół (git) | tak |
+| `index.html` | szablon strony aplikacji | zespół (git) | tak |
+| `osv-scanner.toml` | wyjątki skanera podatności zależności | zespół (git) | tak |
+| `package-lock.json` | zamrożone wersje zależności npm (generuje npm) | zespół (git) | tak |
+| `package.json` | manifest pakietu npm: zależności i skrypty | zespół (git) | tak |
+| `tsconfig.json` | ustawienia kompilatora TypeScript | zespół (git) | tak |
+| `vite.config.ts` | ustawienia budowy Vite | zespół (git) | tak |
+
+## Sprzątanie
+
+Zmiany wyłącznie commitem w tym repozytorium; zbędny plik usuwa się `git rm` i wpisem w tym wykazie. Plików roboczych, kopii i wyników uruchomień tu się nie zostawia.

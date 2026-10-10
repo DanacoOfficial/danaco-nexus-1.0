@@ -1,4 +1,4 @@
-"""Próba korespondencji stałej (tools/poczta/wysylka_probna.py): kontrola treści i wysyłka tylko lokalna."""
+"""Próba korespondencji stałej (narzedzia/poczta/wysylka_probna.py): kontrola treści, wysyłka lokalna."""
 
 from __future__ import annotations
 
@@ -12,7 +12,7 @@ import pytest
 from nexus.portal import korespondencja
 from nexus.portal.korespondencja import Wiadomosc
 
-NARZEDZIE = Path(__file__).resolve().parents[2] / "tools" / "poczta" / "wysylka_probna.py"
+NARZEDZIE = Path(__file__).resolve().parents[2] / "narzedzia" / "poczta" / "wysylka_probna.py"
 ADRES = "ul. Gen. J. Hallera 81, 43-400 Cieszyn"
 REJESTR = "KRS 0000882447, NIP 5482734802, REGON 388115432"
 

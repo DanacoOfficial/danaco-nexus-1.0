@@ -43,7 +43,7 @@ RODZAJ = re.compile(r"^###\s+(.+?)\s*$")
 #: Ślady wewnętrzne, których nie ma w tekście dla klienta: ścieżki plików i katalogów,
 #: nazwy serwerów Danaco, numery zadań („Z47”, „karta 4.5”) i nazwy wewnętrznych plików.
 SLADY_WEWNETRZNE = re.compile(
-    r"(?:\b(?:frontend|backend|deploy|docs|tests|nexus|audyt)/|(?<![\w.])/(?:danaco|etc|var|usr|home)\b"
+    r"(?:\b(?:frontend|backend|deploy|dokumentacja|docs|tests|nexus|audyt)/|(?<![\w.])/(?:danaco|etc|var|usr|home)\b"
     r"|\bdanaco-(?:nexus|server|system|web|data)\b|\bZ\d{2,3}\b|\b(?:karta|karty|zadanie|zadania)\s+\d+(?:\.\d+)?\b"
     r"|\b(?:CHANGELOG|PLAN-NAPRAWY|AUDYT)\b|\.(?:py|tsx?|sh|toml|env)\b)",
     re.IGNORECASE,

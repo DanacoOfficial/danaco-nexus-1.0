@@ -13,7 +13,7 @@ Co widać w środku:
 * z ``/etc`` wyłącznie wykaz ``ETC_DOZWOLONE`` (certyfikaty, kroje, konsolidator, DNS, klucze
   darmowych API w ``/etc/danaco/klucze``) oraz generowane ``passwd``, ``group`` i ``hosts`` —
   konfiguracji serwera i jego usług nie widać;
-* ``/danaco/programy`` tylko do odczytu — łańcuch narzędzi (node, python, git, pnpm,
+* ``/danaco-nexus/danaco-programs`` tylko do odczytu — łańcuch narzędzi (node, python, git, pnpm,
   linters), bez którego moduł Kod nie miałby czym budować ani testować; pliki z sekretami
   w nim (``.env`` wydań wzorcowych, ``gh.env``, dane logowania do rejestrów) są zasłonięte
   pustym plikiem (``pliki_sekretow``);
@@ -146,7 +146,7 @@ SYSTEM_LINKS = (
     ("usr/lib64", "/lib64"),
 )
 # Łańcuch narzędzi serwera: programy, nie dane. Bez tego moduł Kod nie ma czym pracować.
-TOOLCHAIN = Path("/danaco/programy")
+TOOLCHAIN = Path("/danaco-nexus/danaco-programs")
 
 # --- pliki z sekretami w łańcuchu narzędzi -------------------------------------------------
 #
@@ -224,7 +224,7 @@ def srodowisko(dodatkowe: dict[str, str] | None = None, *, dom: str = "") -> dic
     uzupełniać przy każdej nowej zmiennej, a zapomnienie kończy się wyciekiem.
     """
     czyste = {nazwa: os.environ[nazwa] for nazwa in ZMIENNE_DOZWOLONE if nazwa in os.environ}
-    czyste.setdefault("PATH", "/danaco/programy/bin:/usr/local/bin:/usr/bin:/bin")
+    czyste.setdefault("PATH", "/danaco-nexus/danaco-programs/bin:/usr/local/bin:/usr/bin:/bin")
     if dom:
         czyste["HOME"] = dom
         czyste["TMPDIR"] = dom
@@ -234,8 +234,9 @@ def srodowisko(dodatkowe: dict[str, str] | None = None, *, dom: str = "") -> dic
 # --- środowisko programów serwera ----------------------------------------------------------
 #
 # Programy łańcucha narzędzi biorą położenia SDK i pamięci podręcznych z ``/etc/environment``
-# (pełny PATH, Rust, Java, Go, Android, modele). W piaskownicy ``/danaco/programy`` i ``/danaco/cache``
-# są tylko do odczytu, więc każda zmienna wskazująca katalog, do którego program pisze, dostaje
+# (pełny PATH, Rust, Java, Go, Android, modele). W piaskownicy ``/danaco-nexus/danaco-programs``
+# i ``/danaco-nexus/danaco-cache`` są tylko do odczytu, więc każda zmienna wskazująca katalog, do którego
+# program pisze, dostaje
 # katalog zapisu uruchomienia. Inaczej ``pnpm add`` kończył się „Failed to write cafs … Read-only
 # file system”, a ``mvn`` i ``npm`` błędem ``EROFS`` (audyt zapisu programów, N1).
 
@@ -255,9 +256,10 @@ DO_ZAPISU = {
 }
 #: Zależności budów → podkatalog pamięci budów (``srodowisko_programow(pamiec=…)``), a bez niej
 #: katalogu domowego. Ustawiane zawsze: bez zmiennej nakładka podstawia katalog wspólny, w
-#: piaskownicy tylko do odczytu (``zasoby/pnpm/store``, ``/danaco/cache/npm``, ``/danaco/cache/gradle``).
-#: Tectonic przy każdym uruchomieniu zakłada plik blokady w pamięci pakietów TeX, więc wspólna
-#: ``/danaco/cache/tectonic`` tylko do odczytu kończyła kompilację błędem „Read-only file system”.
+#: piaskownicy tylko do odczytu (``zasoby/pnpm/store``, ``/danaco-nexus/danaco-cache/npm``,
+#: ``/danaco-nexus/danaco-cache/gradle``). Tectonic przy każdym uruchomieniu zakłada plik blokady
+#: w pamięci pakietów TeX, więc wspólna ``/danaco-nexus/danaco-cache/tectonic`` tylko do odczytu
+#: kończyła kompilację błędem „Read-only file system”.
 ZALEZNOSCI_BUDOW = {
     "GRADLE_USER_HOME": "gradle",
     "PNPM_CONFIG_STORE_DIR": "pnpm/store",
@@ -266,7 +268,7 @@ ZALEZNOSCI_BUDOW = {
     "TECTONIC_CACHE_DIR": "tectonic",
 }
 #: Wspólne pamięci serwera (modele, moduły Go, zależności Gradle i Mavena): w piaskownicy tylko do odczytu.
-PAMIEC_SERWERA = Path("/danaco/cache")
+PAMIEC_SERWERA = Path("/danaco-nexus/danaco-cache")
 #: Pamięci kont serwera (``admin``, ``agent``, ``danaco-nexus``) w ``PAMIEC_SERWERA``: w piaskownicy
 #: zawsze pusty ``tmpfs``. Katalog konta usługi jest czytelny dla procesu w piaskownicy, a zbierałby
 #: pliki programów uruchamianych dla wszystkich klientów poza piaskownicą.
@@ -343,9 +345,10 @@ def pamiec_budow(pamiec_nexusa: Path, konto: object) -> Path:
     zależności od nowa.
     """
     katalog = katalog_pamieci_budow(pamiec_nexusa, konto)
-    znacznik = katalog / ZNACZNIK_ROZMIARU
+    # Znacznik obok katalogu konta, poza zasięgiem piaskownicy: podłożony nie wyłączy limitu.
+    znacznik = katalog.with_name(f"{katalog.name}{ZNACZNIK_ROZMIARU}")
     try:
-        if time.time() - znacznik.stat().st_mtime < PAMIEC_BUDOW_SPRAWDZENIE_S:
+        if 0 <= time.time() - znacznik.lstat().st_mtime < PAMIEC_BUDOW_SPRAWDZENIE_S:
             return katalog
     except OSError:
         pass
@@ -421,7 +424,7 @@ def bazelrc(pamiec: Path | None) -> str:
 # zakłada ``.gradle``, ``build`` i ``.kotlin`` w katalogu wtyczki Gradle
 # ``packages/flutter_tools/gradle`` (Gradle buduje go jako „included build” i wymaga zapisywalnego
 # katalogu — bez tego „The settings are not yet available for build.”); Lighthouse (``smokehouse``)
-# pisze w ``lighthouse/.tmp``. Programu się nie kopiuje (zasada właściciela: ``/danaco/programy``
+# pisze w ``lighthouse/.tmp``. Programu się nie kopiuje (zasada właściciela: ``/danaco-nexus/danaco-programs``
 # bez zapisu i bez kopii programów w zadaniach):
 #
 # * plik zmieniany w miejscu (blokada) — pusty plik zadania podpięty na jego miejsce;

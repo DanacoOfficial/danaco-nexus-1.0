@@ -160,7 +160,7 @@ export const FUNKCJONALNOSCI: Funkcjonalnosc[] = [
   {
     grupa: "Biuro",
     nazwa: "Chmura osobista",
-    opis: "Od 1 GB do 2 GB na pliki, zależnie od planu; w Grupie 2 GB ma każda osoba. Poczta zostaje u Twojego dostawcy i nie zajmuje tego miejsca. W planie Pro i wyżej wersje plików oraz synchronizacja z komputerem.",
+    opis: "Miejsce na pliki zależne od planu – podaje je cennik. Poczta zostaje u Twojego dostawcy i nie zajmuje tego miejsca. W planach Professional i Ultra AI wersje plików oraz synchronizacja z komputerem.",
   },
   {
     grupa: "Biuro",
@@ -239,9 +239,9 @@ export const PYTANIE_O_CENE_PORTALU = "Ile kosztuje Danaco Nexus na start?";
 
 export const PYTANIA: { pytanie: string; odpowiedz: string }[] = [
   {
-    pytanie: "Jak zacząć bez zakładania konta?",
+    pytanie: "Jak zacząć?",
     odpowiedz:
-      "Pod adresem /wyprobuj otwiera się pełna aplikacja na koncie próbnym – bez rejestracji, bez karty, bez instalacji. Pracujesz w niej tak jak klienci: opisujesz zadanie, dołączasz pliki, odbierasz wynik. Rozmowy i pliki znikają razem z kontem próbnym, więc to miejsce na sprawdzenie, a nie na pracę, której szkoda stracić.",
+      "Załóż konto Nexus Home na danaco-nexus.pl – jedno konto otwiera wszystkie aplikacje platformy. Plan wybierasz w panelu konta, a asystent Nexus pracuje w planach, które mają go w zawartości. Potem opisujesz zadanie, dołączasz pliki i odbierasz wynik, bez instalacji.",
   },
   {
     pytanie: "Czy trzeba coś instalować?",
@@ -251,29 +251,24 @@ export const PYTANIA: { pytanie: string; odpowiedz: string }[] = [
   {
     pytanie: "Jak wygląda uruchomienie konta?",
     odpowiedz:
-      "Zakładasz konto w portalu swoim adresem e-mail i tym samym adresem logujesz się do aplikacji – jedno konto prowadzi subskrypcję i wpuszcza do Nexusa. Na serwerze niczego nie instalujesz. Dostęp do poczty, kalendarza i chmury ustawiasz raz, przy pierwszym uruchomieniu.",
+      "Zakładasz konto Nexus Home swoim adresem e-mail i tym samym kontem logujesz się do aplikacji – jedno konto prowadzi subskrypcję i wpuszcza do Nexusa. Na serwerze niczego nie instalujesz. Dostęp do poczty, kalendarza i chmury ustawiasz raz, przy pierwszym uruchomieniu.",
   },
   {
     pytanie: PYTANIE_O_CENE_PORTALU,
     // Kwoty dopisuje strona cennika z `GET /api/platnosci/cennik` (ta sama funkcja co na stronie
     // produktu, `landing/ceny.ts`) — tu zdanie, które jest prawdą także bez odpowiedzi serwera.
     odpowiedz:
-      "Plan Osobisty otwiera 7 dni próbnych: kartę podajesz od razu, a po tym czasie subskrypcja przechodzi w płatną. Obejmuje rozmowę, pracę na plikach, rozpoznawanie tekstu ze skanów, wyszukiwanie i chmurę osobistą. Plan Pro dokłada wersje plików, synchronizację i osiem zadań naraz, a plan Grupa – osobne konta dla całego zespołu. Aktualne ceny wszystkich planów są w cenniku na tej stronie.",
-  },
-  {
-    pytanie: "Co się dzieje po siedmiu dniach próbnych?",
-    odpowiedz:
-      "Plan Osobisty przechodzi w płatny i dostajesz jego pełny zakres pracy oraz 1 GB na pliki zamiast 100 MB. Kartę podajesz na początku, więc niczego nie potwierdzasz drugi raz. Jeśli nie chcesz płatnego planu, rezygnujesz przed końcem tych dni.",
+      "Plany zaczynają się od bezpłatnego. Plany z asystentem Nexus obejmują rozmowę, pracę na plikach, rozpoznawanie tekstu ze skanów, wyszukiwanie i chmurę osobistą, a wyższe z nich – wielokrotność zakresu pracy i więcej miejsca na pliki. Ceny podajemy netto. Aktualne ceny wszystkich planów są w cenniku na tej stronie.",
   },
   {
     pytanie: "Czy mogę zrezygnować?",
     odpowiedz:
-      "Tak, w każdej chwili – w aplikacji, w module „Twój plan”. Rezygnację potwierdzasz w rozliczeniach, plan działa do końca opłaconego okresu, a dane zostają na koncie.",
+      "Tak, w każdej chwili – w panelu konta Nexus Home, do którego prowadzi moduł „Twój plan” w aplikacji. Rezygnację potwierdzasz w rozliczeniach, plan działa do końca opłaconego okresu, a dane zostają na koncie.",
   },
   {
     pytanie: "Gdzie leżą moje dane?",
     odpowiedz:
-      "Na serwerze w Unii Europejskiej, na Twoim koncie. Plan Osobisty daje 1 GB, Pro 2 GB, Grupa 2 GB na każdą osobę, a pierwsze 7 dni 100 MB. Na Twoim urządzeniu zostaje tylko interfejs.",
+      "Na serwerze w Unii Europejskiej, na Twoim koncie – nawet 2 GB miejsca. Na Twoim urządzeniu zostaje tylko interfejs.",
   },
   {
     pytanie: "Kto widzi moje pliki?",
@@ -283,12 +278,12 @@ export const PYTANIA: { pytanie: string; odpowiedz: string }[] = [
   {
     pytanie: "Co się dzieje z danymi po usunięciu konta?",
     odpowiedz:
-      "Konto usuwasz samodzielnie w panelu klienta. Operacja wymaga hasła i słowa potwierdzenia, kasuje konto razem z rozmowami, plikami, bazą wiedzy, stronami, projektami i chmurą, i nie da się jej cofnąć. Zanim ją potwierdzisz, pobierz to, co chcesz zachować. Zostają wyłącznie dokumenty rozliczeniowe, które przechowujemy z mocy prawa.",
+      "Konto usuwasz samodzielnie w panelu konta Nexus Home. Operacja wymaga hasła i słowa potwierdzenia, kasuje konto razem z rozmowami, plikami, bazą wiedzy, stronami, projektami i chmurą, i nie da się jej cofnąć. Zanim ją potwierdzisz, pobierz to, co chcesz zachować. Zostają wyłącznie dokumenty rozliczeniowe, które przechowujemy z mocy prawa.",
   },
   {
     pytanie: "Co z pocztą – czy dostaję własny adres?",
     odpowiedz:
-      "Dziś podłączasz własne konta IMAP i SMTP – także kilka naraz; wiadomości zostają u Twojego dostawcy, bo Nexus nie prowadzi ich kopii. Adresy @nexus.mail.pl, na przykład jan.nowak@nexus.mail.pl (jeden w planie Osobistym, do dziesięciu w Pro i Grupie), są w przygotowaniu – ruszą przy aktywnej subskrypcji, poza okresem próbnym, a skrzynka zajmie część wspólnego miejsca na pliki konta. Adres kończy się na @nexus.mail.pl, nie na @nexus.pl – domena nexus.pl należy do kogoś innego.",
+      "Dziś podłączasz własne konta IMAP i SMTP – także kilka naraz; wiadomości zostają u Twojego dostawcy, bo Nexus nie prowadzi ich kopii. Adresy @nexus.mail.pl, na przykład jan.nowak@nexus.mail.pl, są w przygotowaniu – ruszą wraz z uruchomieniem Nexus Mail, a skrzynka zajmie część wspólnego miejsca na pliki konta. Adres kończy się na @nexus.mail.pl, nie na @nexus.pl – domena nexus.pl należy do kogoś innego.",
   },
   {
     pytanie: "Pod jakim adresem staje opublikowana strona?",

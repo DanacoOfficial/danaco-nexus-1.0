@@ -53,7 +53,7 @@ def _domyslny_uruchamiacz(limit_s: int) -> Uruchamiacz:
         except subprocess.TimeoutExpired as error:
             raise BladModelu(f"Model nie odpowiedział w ciągu {limit_s} s.") from error
         except OSError as error:
-            # Gość pokazu nie jest zalogowany, więc treść błędu systemowego (ścieżki, nazwy
+            # Treść błędu systemowego (ścieżki, nazwy
             # programów) zostaje w dzienniku, a na zewnątrz idzie samo stwierdzenie faktu.
             logger.warning("Nie można uruchomić Claude Code CLI w pokazie: %s", error)
             raise BladModelu("Model pokazu jest w tej chwili niedostępny.") from error

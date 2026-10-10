@@ -6,7 +6,7 @@
 // ręcznie, więc strona nie może obiecać narzędzia, którego agent nie ma.
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { DZIEDZINY, LICZBA_NARZEDZI, type Narzedzie } from "../../dane/narzedzia";
+import { DZIEDZINY, LICZBA_NARZEDZI, LICZBA_PROGRAMOW, type Narzedzie } from "../../dane/narzedzia";
 import { odtworz } from "../../modules/mozliwosci/odtwarzanie";
 import { ograniczonyRuch } from "../../preferencje";
 import { nagranieNarzedzia } from "../../modules/mozliwosci/ruch";
@@ -14,15 +14,21 @@ import { okruszki, seoStrony, usePozycjonowanie } from "../seo";
 import { sciezka } from "../trasy";
 import { NaglowekStrony, OdsylaczPrzycisk, Znacznik } from "../ui";
 import { Karta, Wezwanie } from "../../witryna";
-import { liczbaNarzedzi } from "../../dane/odmiana";
+import { liczbaNarzedzi, ponadProgramow } from "../../dane/odmiana";
+import { ADRES_ZALOZENIA_KONTA } from "../../kontoHome";
 
 const OPIS =
   `${liczbaNarzedzi(LICZBA_NARZEDZI)}, po które Nexus sięga w Twoim imieniu – od odczytania skanu po ` +
-  "publikację strony. Nie musisz ich znać ani wybierać: piszesz zdaniem, co ma powstać, a Nexus dobiera, czym to zrobić.";
+  `publikację strony, a jedno z nich, „Uruchom program serwera”, uruchamia ${ponadProgramow(LICZBA_PROGRAMOW)}. ` +
+  "Nie musisz ich znać ani wybierać: piszesz zdaniem, co ma powstać, a Nexus dobiera, czym to zrobić.";
 
 function Nagranie({ id }: { id: string }) {
   const zrodla = nagranieNarzedzia(id);
   const element = useRef<HTMLVideoElement>(null);
+  // Pętla trwa dłużej niż 5 s, więc musi dać się zatrzymać (WCAG 2.2.2).
+  const [wstrzymane, setWstrzymane] = useState(false);
+  const [bezRuchu, setBezRuchu] = useState(false);
+  useEffect(() => setBezRuchu(ograniczonyRuch()), []);
 
   // Nagranie rusza dopiero, gdy wejdzie w kadr, i staje, gdy z niego wyjdzie.
   // Osiem sekcji odtwarzanych naraz kosztowałoby pasmo i baterię bez żadnego pożytku.
@@ -30,6 +36,10 @@ function Nagranie({ id }: { id: string }) {
     const wideo = element.current;
     // Nagranie gra w pętli, więc przy ograniczonym ruchu stoi na pierwszej klatce.
     if (!wideo || ograniczonyRuch()) return;
+    if (wstrzymane) {
+      wideo.pause();
+      return;
+    }
     if (typeof IntersectionObserver !== "function") {
       odtworz(wideo);
       return;
@@ -43,22 +53,34 @@ function Nagranie({ id }: { id: string }) {
     );
     obserwator.observe(wideo);
     return () => obserwator.disconnect();
-  }, []);
+  }, [wstrzymane]);
 
   if (!zrodla) return null;
   return (
-    <video
-      ref={element}
-      className="aspect-video w-full rounded-2xl border border-line-strong bg-app object-cover shadow-floating"
-      muted
-      loop
-      playsInline
-      preload="metadata"
-      aria-hidden="true"
-    >
-      {zrodla.webm && <source src={zrodla.webm} type="video/webm" />}
-      {zrodla.mp4 && <source src={zrodla.mp4} type="video/mp4" />}
-    </video>
+    <div className="relative">
+      <video
+        ref={element}
+        className="aspect-video w-full rounded-2xl border border-line-strong bg-app object-cover shadow-floating"
+        muted
+        loop
+        playsInline
+        preload="metadata"
+        aria-hidden="true"
+      >
+        {zrodla.webm && <source src={zrodla.webm} type="video/webm" />}
+        {zrodla.mp4 && <source src={zrodla.mp4} type="video/mp4" />}
+      </video>
+      {!bezRuchu && (
+        <button
+          type="button"
+          onClick={() => setWstrzymane((stan) => !stan)}
+          aria-pressed={wstrzymane}
+          className="absolute right-3 bottom-3 rounded-full bg-raised/90 px-3 py-1.5 text-sm text-fg shadow-floating transition-colors hover:bg-hover"
+        >
+          {wstrzymane ? "Wznów nagranie" : "Wstrzymaj nagranie"}
+        </button>
+      )}
+    </div>
   );
 }
 
@@ -179,9 +201,9 @@ export function Narzedzia() {
 
       <Wezwanie
         tytul="Cały zespół do Twojej dyspozycji"
-        opis="Zleć jedno z tych zadań na własnym pliku – wynik dostaniesz w tej samej rozmowie. Bez rejestracji, bez karty, bez instalacji."
+        opis="Zleć jedno z tych zadań na własnym pliku – wynik dostaniesz w tej samej rozmowie, bez instalacji. Wystarczy konto Nexus Home i plan z asystentem."
       >
-        <OdsylaczPrzycisk adres="/wyprobuj">Wypróbuj bez rejestracji</OdsylaczPrzycisk>
+        <OdsylaczPrzycisk adres={ADRES_ZALOZENIA_KONTA}>Załóż konto</OdsylaczPrzycisk>
         <OdsylaczPrzycisk adres={sciezka("cennik")} wariant="drugorzedny">
           Zobacz cennik
         </OdsylaczPrzycisk>

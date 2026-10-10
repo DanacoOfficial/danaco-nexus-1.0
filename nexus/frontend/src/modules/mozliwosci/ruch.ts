@@ -172,11 +172,11 @@ const PROGRAMY_ANIMACJI: [string, IdStanu][] = [
 
 /**
  * Środowiska Pythona i katalogi programów bez własnego polecenia: o rodzaju pracy mówi ścieżka
- * (`/danaco/programy/<dziedzina>/…/srodowisko/bin/python`) albo nazwa z indeksu (`python (dzwiek)`).
+ * (`/danaco-nexus/danaco-programs/<dziedzina>/…/srodowisko/bin/python`) albo nazwa z indeksu (`python (dzwiek)`).
  */
 const SCIEZKI_ANIMACJI: [RegExp, IdStanu][] = [
   [/\/obraz\/rembg\/|^python \(rembg\)/, "tlo"],
-  [/\/danaco\/programy\/dzwiek\/|^python \((muzyka-|stable-audio|lektor-|dzwiek|glos|mowa)/, "transkrypcja"],
+  [/\/danaco-nexus\/danaco-programs\/dzwiek\/|^python \((muzyka-|stable-audio|lektor-|dzwiek|glos|mowa)/, "transkrypcja"],
   [/\/obraz\/(twarze|python-obrazy)\/|^python \((twarze|obrazy)\)/, "odnawianie"],
   [/\/(comfyui)\//, "ilustracja"],
 ];

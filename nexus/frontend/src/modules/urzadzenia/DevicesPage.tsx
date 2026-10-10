@@ -1,7 +1,7 @@
 // Urządzenia: klucze dla rozszerzenia, Nexus Desktop i urządzeń własnych, lista i cofanie kluczy
 // (także tych, które telefon i Nexus Desktop zakładają same z sesji okna), powiadomienia push
 // na tym urządzeniu i instalatory do pobrania. Kod QR niesie adres serwera i klucz, ale dziś
-// nie czyta go żaden klient Nexusa (docs/moduly/start.md, rozdz. „Urządzenia”).
+// nie czyta go żaden klient Nexusa (dokumentacja/moduly/start.md, rozdz. „Urządzenia”).
 
 import { useCallback, useEffect, useState, type ComponentType, type FormEvent } from "react";
 import { komunikatDlaKlienta } from "../../bledy";

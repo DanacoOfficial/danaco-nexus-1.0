@@ -93,8 +93,7 @@ async def upload(
             rozmowa = await session.get(Conversation, conversation_id)
             if rozmowa is None or rozmowa.owner_id != owner:
                 raise HTTPException(status.HTTP_404_NOT_FOUND, "Nie znaleziono rozmowy.")
-    # Przestrzeń rozstrzyga plan konta, nie jedna wartość dla wszystkich: okres próbny
-    # ma 100 MB, plan Osobisty 1 GB, Pro i Grupa 2 GB.
+    # Przestrzeń rozstrzyga plan konta z Nexus Home, nie jedna wartość dla wszystkich.
     limity = await limity_uzytkownika(request.app.state.settings, owner)
     limit = limity.przestrzen_mb * 1024 * 1024
     zajete = await zajete_miejsce(database, owner)

@@ -1,7 +1,6 @@
 // Klient API Danaco Nexus: zapytania JSON, przesyłanie plików z postępem, strumień zdarzeń.
 
 import { adresLogowania } from "./kontoHome";
-import { daneWejscia } from "./lejek/wejscie";
 import { BRAK_POLACZENIA, czyBladSieci, komunikatHttp, zglosSiec } from "./bledy";
 import { odpowiedzBrakuSrodkow, oznaczBrakSrodkow } from "./platnosci/brakSrodkow";
 import { fetchEventStream } from "./shell/sse";
@@ -41,20 +40,12 @@ export type TurnItem =
       files: FileInfo[];
       progress?: string;
       input?: Record<string, unknown>;
-      /** Odmowa kroku przeglądarki dla konta próbnego: kod i cel przejścia do planów (pole `data` z serwera). */
-      data?: OdmowaKroku;
       /** Prośba agenta o zaznaczenie obiektu myszką (narzędzie ask_user_selection). */
       zaznaczenie?: ProsbaZaznaczenia;
     }
   | { kind: "notice"; text: string }
   /** Wiadomość dopisana w trakcie pracy: czeka na przerwę między krokami albo już odebrana. */
   | { kind: "dopisek"; id: number; text: string; files: FileInfo[]; stan: "oczekuje" | "przekazana" | "odebrana" };
-
-/** Dane odmowy kroku `browser_*` dla konta próbnego: `kod` to „gosc”, `plany` to adres planów. */
-export interface OdmowaKroku {
-  kod?: string;
-  plany?: string;
-}
 
 /** Prośba o zaznaczenie obiektu: obraz albo film i jego wymiary w pikselach oryginału. */
 export interface ProsbaZaznaczenia {
@@ -122,6 +113,9 @@ export class ApiError extends Error {
   constructor(
     public status: number,
     message: string,
+    /** Kod odmowy z treści odpowiedzi (np. `wymagany_plan_z_asystentem`) i adres wyboru planu. */
+    public kod = "",
+    public plany = "",
   ) {
     super(message);
   }
@@ -144,18 +138,26 @@ export function bladPolaczenia(blad: unknown): unknown {
  * pola formularza, więc nie idą do klienta: `komunikatHttp` daje wtedy zdanie po polsku.
  */
 export async function szczegolBledu(response: Response): Promise<string | null> {
+  return (await trescBledu(response)).detail;
+}
+
+async function trescBledu(response: Response): Promise<{ detail: string | null; kod: string; plany: string }> {
   try {
     const data = await response.json();
-    if (typeof data.detail === "string") return data.detail;
+    return {
+      detail: typeof data.detail === "string" ? data.detail : null,
+      kod: typeof data.kod === "string" ? data.kod : "",
+      plany: typeof data.plany === "string" ? data.plany : "",
+    };
   } catch {
-    /* odpowiedź bez treści JSON */
+    return { detail: null, kod: "", plany: "" };
   }
-  return null;
 }
 
 /** Wyjątek dla odpowiedzi HTTP z błędem; odmowę z braku środków zapamiętuje dla banera błędu. */
 export async function bladOdpowiedzi(response: Response): Promise<ApiError> {
-  const blad = new ApiError(response.status, komunikatHttp(response.status, await szczegolBledu(response)));
+  const { detail, kod, plany } = await trescBledu(response);
+  const blad = new ApiError(response.status, komunikatHttp(response.status, detail), kod, plany);
   if (odpowiedzBrakuSrodkow(response)) oznaczBrakSrodkow(blad.message);
   return blad;
 }
@@ -208,27 +210,6 @@ async function request<T>(method: string, url: string, body?: unknown): Promise<
   return (await response.json()) as T;
 }
 
-/**
- * Źródło pierwszego wejścia dla konta, które właśnie powstało (plan lejka S17): parametry
- * kampanii i odsyłacz z migawki karty (src/lejek/wejscie.ts). Serwer zapisuje je tylko przy
- * włączonym ustawieniu; błąd pomiaru nie przerywa wejścia ani rejestracji.
- */
-export async function wyslijZrodloWejscia(): Promise<void> {
-  const dane = daneWejscia();
-  if (!dane) return;
-  try {
-    // keepalive: przejście na inną stronę tuż po rejestracji nie przerywa wysyłki.
-    await apiFetch("/api/lejek/zrodlo", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(dane),
-      keepalive: true,
-    });
-  } catch {
-    /* pomiar nikogo nie zatrzymuje */
-  }
-}
-
 export interface VoiceConfig {
   available: boolean;
   voices: { id: string; name: string }[];
@@ -263,14 +244,8 @@ export async function speakText(text: string, voice: string, signal?: AbortSigna
 }
 
 export const api = {
-  me: () => request<{ username: string; cloud_url?: string; gosc?: string }>("GET", "/api/auth/me"),
-  // Wejście bez rejestracji: serwer zakłada własne konto próbne i wydaje sesję.
-  gosc: async () => {
-    const wynik = await request<{ username: string; gosc: string }>("POST", "/api/auth/gosc");
-    void wyslijZrodloWejscia();
-    return wynik;
-  },
-  /** `wyloguj` to adres wylogowania w Nexus Home (pusty dla konta próbnego i administratora bez Home). */
+  me: () => request<{ username: string; cloud_url?: string }>("GET", "/api/auth/me"),
+  /** `wyloguj` to adres wylogowania w Nexus Home (pusty dla administratora bez Home). */
   logout: () => request<{ ok: boolean; wyloguj: string }>("POST", "/api/auth/logout"),
   conversations: () => request<ConversationSummary[]>("GET", "/api/conversations"),
   createConversation: (opcje: { incognito?: boolean } = {}) =>

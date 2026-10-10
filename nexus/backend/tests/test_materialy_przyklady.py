@@ -13,7 +13,7 @@ KORZEN = Path(__file__).resolve().parents[2]
 PRZYKLADY = KORZEN / "frontend" / "public" / "przyklady"
 LIMIT = 300_000
 ODNOSNIK = re.compile(r"/przyklady/[^\s)\"'`<>]+")
-STRONY_ZASTOSOWAN = sorted((KORZEN / "docs" / "portal" / "tresci-strony").glob("0[1-4]-*.md"))
+STRONY_ZASTOSOWAN = sorted((KORZEN / "dokumentacja" / "portal" / "tresci-strony").glob("0[1-4]-*.md"))
 
 
 def _zrodla() -> list[Path]:
@@ -22,7 +22,7 @@ def _zrodla() -> list[Path]:
         for p in (KORZEN / "frontend" / "src" / "landing").glob("*")
         if p.suffix in {".ts", ".tsx"} and ".test." not in p.name
     ]
-    return sorted((KORZEN / "docs" / "portal").rglob("*.md")) + sorted(landing)
+    return sorted((KORZEN / "dokumentacja" / "portal").rglob("*.md")) + sorted(landing)
 
 
 def _odnosniki() -> list[tuple[str, str]]:

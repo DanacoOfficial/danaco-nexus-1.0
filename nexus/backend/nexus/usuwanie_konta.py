@@ -4,9 +4,6 @@ Konto istnieje w Nexus Home; Nexus trzyma dane pracy przypięte do ``sub``. Regu
 prywatności mówią o przechowywaniu „do czasu usunięcia konta”, więc proces roboczy produkcji raz na dobę
 pyta Home o każde znane konto (``uzgodnij_konta_z_home``) i usuwa dane konta, którego Home już nie zna.
 Ręcznie to samo robi ``nexus-cli usun-dane-konta <sub>``. Konto właściciela instalacji nie da się tędy usunąć.
-
-Konto próbne ma znikać po dwóch dniach razem z rozmowami i plikami: proces roboczy usuwa jego dane
-w Nexusie i konto w Home. Konto próbne, które w Home kupiło plan, zostaje (Home odpowiada 409).
 """
 
 from __future__ import annotations
@@ -36,7 +33,6 @@ from nexus.db import (
     UserSession,
     utcnow,
 )
-from nexus.demo.przebieg import WLASCICIEL_POKAZU
 from nexus.home import klient, konta
 from nexus.models.agenci import AgentUzytkownika
 from nexus.models.biuro import PendingAction
@@ -46,6 +42,7 @@ from nexus.models.korespondencja import (
     STANY_KONCOWE,
     WiadomoscWKolejce,
 )
+from nexus.models.lejek import ZdarzenieLejka, ZrodloWejscia
 from nexus.models.pliki import KatalogPlikow
 from nexus.models.push import PushSubscription
 from nexus.models.research import KnowledgeCollection, KnowledgeNote, KnowledgeSource, ResearchReport
@@ -169,6 +166,8 @@ async def usun_dane_konta(
         await session.execute(delete(PendingAction).where(PendingAction.owner_id == owner))
         await session.execute(delete(WiadomoscWKolejce).where(WiadomoscWKolejce.konto == owner))
         await session.execute(delete(KontoHome).where(KontoHome.sub == owner))
+        await session.execute(delete(ZrodloWejscia).where(ZrodloWejscia.konto_id == owner))
+        await session.execute(delete(ZdarzenieLejka).where(ZdarzenieLejka.konto_id == owner))
         await oidc_chmura.oznacz_konto(session, owner)
         wynik.update(rozmowy=len(rozmowy), pliki=len(pliki_na_dysku), kolekcje=len(kolekcje))
 
@@ -230,9 +229,11 @@ def _usun_projekty(settings: Settings, owner: uuid.UUID) -> None:
 
 def _usun_pamiec_budow(settings: Settings, owner: uuid.UUID) -> None:
     """Zależności budów konta z ``run_program`` (Gradle, pnpm, npm, Maven)."""
-    from nexus.agent.piaskownica import katalog_pamieci_budow
+    from nexus.agent.piaskownica import ZNACZNIK_ROZMIARU, katalog_pamieci_budow
 
-    shutil.rmtree(katalog_pamieci_budow(settings.cache_dir, owner), ignore_errors=True)
+    katalog = katalog_pamieci_budow(settings.cache_dir, owner)
+    shutil.rmtree(katalog, ignore_errors=True)
+    katalog.with_name(f"{katalog.name}{ZNACZNIK_ROZMIARU}").unlink(missing_ok=True)
 
 
 async def _usun_skrzynki(settings: Settings, database: Database, owner: uuid.UUID) -> None:
@@ -349,64 +350,6 @@ async def sprzataj_przeterminowane(database: Database) -> dict[str, int]:
     }
 
 
-async def _wygasle_konta_probne(database: Database) -> list[uuid.UUID]:
-    """Konta próbne (pamięć kont Home) starsze niż ich czas życia."""
-    from nexus.api.auth import GOSC_DNI
-
-    granica = utcnow() - timedelta(days=GOSC_DNI)
-    async with database.session() as session:
-        return list(
-            (
-                await session.scalars(
-                    select(KontoHome.sub).where(
-                        KontoHome.konto_probne.is_(True), KontoHome.utworzone_at < granica
-                    )
-                )
-            ).all()
-        )
-
-
-async def usun_wygasle_konta_probne(settings: Settings, database: Database) -> int:
-    """Usuwa konta próbne starsze niż ich czas życia — dane w Nexusie i konto w Home.
-
-    Konto próbne ma sesję na ``GOSC_DNI`` dni i nie da się do niego wrócić po jej wygaśnięciu
-    (hasło jest losowe i nigdzie nie ujawnione), a portal obiecuje, że rozmowy i pliki znikają
-    razem z nim. Konto, które w Home ma płatność, zostaje (wpis w dzienniku) i przestaje być
-    traktowane jak próbne.
-    """
-    usuniete = 0
-    for konto in await _wygasle_konta_probne(database):
-        async with database.session() as session:
-            aktywna = await session.scalar(
-                select(UserSession.token_hash)
-                .where(UserSession.owner_id == konto, UserSession.expires_at > utcnow())
-                .limit(1)
-            )
-        if aktywna is not None:
-            continue
-        try:
-            await klient.usun_konto_probne(settings, konto)
-        except klient.KontoNiedostepne:
-            logger.warning("Wygasłe konto próbne %s ma płatność w Nexus Home — zostaje.", konto)
-            async with database.session() as session:
-                wpis = await session.get(KontoHome, konto)
-                if wpis is not None:
-                    wpis.konto_probne = False
-            continue
-        except klient.BladHome as blad:
-            logger.info("Konto próbne %s: Nexus Home nie odpowiada (%s), usunięcie później.", konto, blad)
-            continue
-        try:
-            await usun_dane_konta(settings, database, konto)
-        except PrzebiegiTrwaja:
-            logger.info("Konto próbne %s: zadanie jeszcze się zatrzymuje, usunięcie później.", konto)
-            continue
-        usuniete += 1
-    if usuniete:
-        logger.info("Usunięto %d wygasłych kont próbnych.", usuniete)
-    return usuniete
-
-
 async def _konta_do_sprawdzenia(
     settings: Settings, database: Database
 ) -> tuple[list[uuid.UUID], set[uuid.UUID]]:
@@ -415,7 +358,7 @@ async def _konta_do_sprawdzenia(
     Zwraca listę do sprawdzenia i zbiór tych, które Nexus już kiedyś widział w Home (mają wpis).
     """
     granica = utcnow() - SPRAWDZANIE_KONTA_CO
-    pomijane = {ADMIN_OWNER, WLASCICIEL_POKAZU}
+    pomijane = {ADMIN_OWNER}
     if settings.admin_sub:
         pomijane.add(uuid.UUID(settings.admin_sub))
     async with database.session() as session:

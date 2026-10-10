@@ -190,7 +190,8 @@ export function CommandPalette({
               } else if (zdarzenie.key === "Tab") {
                 zdarzenie.preventDefault();
                 const kolejnosc: CommandMode[] = ["all", "commands", "files", "projects", "help"];
-                onModeChange(kolejnosc[(kolejnosc.indexOf(mode) + 1) % kolejnosc.length]!);
+                const krok = zdarzenie.shiftKey ? kolejnosc.length - 1 : 1;
+                onModeChange(kolejnosc[(kolejnosc.indexOf(mode) + krok) % kolejnosc.length]!);
               } else if (zdarzenie.key === "Backspace" && !query && mode !== "all") {
                 onModeChange("all");
               }

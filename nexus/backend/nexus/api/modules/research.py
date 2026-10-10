@@ -14,7 +14,7 @@ from typing import Any, Literal
 
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request, status
 from pydantic import BaseModel, Field
-from sqlalchemy import Select, delete, func, select
+from sqlalchemy import Select, delete, select
 
 from nexus.api.auth import require_session, wlasciciel
 from nexus.api.conversations import ACTIVE_STATUSES, SendMessage, send_message
@@ -453,22 +453,11 @@ async def reindex_source(
 async def delete_source(
     source_id: uuid.UUID, request: Request, owner: uuid.UUID = Depends(wlasciciel)
 ) -> dict[str, bool]:
-    """Usuwa źródło (i jego indeks); plik źródła usuwa, gdy nie należy do żadnej rozmowy."""
+    """Usuwa źródło i jego indeks; plik źródła zostaje w module Pliki, skąd go dodano."""
     database = _database(request)
-    record = await _entry(database, KnowledgeSource, source_id, owner, "Nie znaleziono źródła.")
-    storage: FileStorage = request.app.state.storage
+    await _entry(database, KnowledgeSource, source_id, owner, "Nie znaleziono źródła.")
     async with database.session() as session:
         await session.execute(delete(KnowledgeSource).where(KnowledgeSource.id == source_id))
-        if record.file_id is not None:
-            stored = await session.get(StoredFile, record.file_id)
-            in_use = await session.scalar(
-                select(func.count())
-                .select_from(KnowledgeSource)
-                .where(KnowledgeSource.file_id == record.file_id)
-            )
-            if stored is not None and stored.conversation_id is None and not in_use:
-                storage.delete(stored)
-                await session.delete(stored)
     await store.forget_entries(request.app.state.knowledge, [source_id])
     return {"ok": True}
 

@@ -1,0 +1,24 @@
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { KLUCZ_UKLADU_PANELI, odczytajUklad, zapiszUklad, zapomnijUklad } from "../useUkladPaneli";
+import { ukladDomyslny } from "../model";
+
+afterEach(() => {
+  vi.restoreAllMocks();
+  window.localStorage.clear();
+});
+
+describe("zapis układu paneli", () => {
+  it("wylogowanie usuwa zapisany układ", () => {
+    zapiszUklad(ukladDomyslny({ rodzaj: "rozmowa", id: "a" }));
+    expect(window.localStorage.getItem(KLUCZ_UKLADU_PANELI)).not.toBeNull();
+    zapomnijUklad();
+    expect(odczytajUklad()).toBeNull();
+  });
+
+  it("niedostępny magazyn nie przerywa wylogowania", () => {
+    vi.spyOn(Storage.prototype, "removeItem").mockImplementation(() => {
+      throw new Error("SecurityError");
+    });
+    expect(() => zapomnijUklad()).not.toThrow();
+  });
+});

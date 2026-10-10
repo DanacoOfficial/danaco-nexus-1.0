@@ -68,16 +68,17 @@ export function Dialog({
     if (!open) setFraza("");
   }, [open]);
 
+  const zablokowane = Boolean(confirmPhrase) && fraza.trim().toLowerCase() !== confirmPhrase?.toLowerCase();
+
+  // Ctrl+Enter podlega tym samym blokadom co przycisk: fraza potwierdzenia i trwająca wysyłka.
   const potwierdz = () => {
-    if (!onConfirm) return;
+    if (!onConfirm || zablokowane || wysyla) return;
     const wynik = onConfirm();
     if (wynik instanceof Promise) {
       setWysyla(true);
       void wynik.finally(() => setWysyla(false));
     }
   };
-
-  const zablokowane = Boolean(confirmPhrase) && fraza.trim().toLowerCase() !== confirmPhrase?.toLowerCase();
   const alarmowe = variant === "confirm" || variant === "destructive";
   const zamykalneZaslona = variant === "confirm" || variant === "preview" ? !dirty : false;
 

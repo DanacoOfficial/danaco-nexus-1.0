@@ -14,8 +14,8 @@ from nexus.portal import kanaly
 
 BAZA = "https://danaco-nexus.pl"
 TRASY = Path(__file__).resolve().parents[2] / "frontend" / "src" / "portal" / "trasy.ts"
-# Strony zgodności są publiczne i podlinkowane ze stopki, więc muszą być w mapie witryny.
-ZGODNOSC = ("/portal/prywatnosc", "/portal/regulamin", "/portal/cookies")
+# Dokumenty prawne i kontakt są dokumentami platformy w Nexus Home; dawne adresy portalu odsyłają tam 301.
+ZGODNOSC = ("/portal/prywatnosc", "/portal/regulamin", "/portal/cookies", "/portal/kontakt")
 # Klucz wpisu w stałej trasowania: gołe słowo albo słowo w cudzysłowie (także puste — strona główna
 # portalu). Cyfry i łączniki są dopuszczone, żeby nowa trasa nie wypadła z kontroli po cichu.
 KLUCZ = re.compile(r'^\s*"?([a-z0-9_-]*)"?\s*:\s*"')
@@ -41,10 +41,12 @@ def _sciezki_stalej(zrodlo: str, nazwa: str) -> set[str]:
     return sciezki
 
 
-def test_mapa_zawiera_strony_zgodnosci_i_zastosowania() -> None:
+def test_mapa_zawiera_zastosowania_bez_dokumentow_przeniesionych_do_home() -> None:
     mapa = _mapa()
-    for sciezka in (*ZGODNOSC, "/portal/zastosowania"):
-        assert f"<loc>{BAZA}{sciezka}</loc>" in mapa
+    assert f"<loc>{BAZA}/portal/zastosowania</loc>" in mapa
+    for sciezka in ZGODNOSC:
+        assert f"<loc>{BAZA}{sciezka}</loc>" not in mapa
+        assert kanaly.PRZENIESIONE_DO_HOME[sciezka].startswith(f"{kanaly.ADRES_PLATFORMY}/")
 
 
 def test_mapa_pomija_adresy_zamkniete() -> None:
@@ -71,8 +73,9 @@ def test_mapa_zgadza_sie_z_trasowaniem_portalu() -> None:
     """Każda trasa portalu — prosta i sekcja z pozycjami — jest albo w mapie, albo zamknięta."""
     zrodlo = TRASY.read_text(encoding="utf-8")
     trasy = _sciezki_stalej(zrodlo, "PROSTE") | _sciezki_stalej(zrodlo, "Z_POZYCJA")
-    for sciezka in (*ZGODNOSC, "/portal", "/portal/blog", "/portal/s"):
+    for sciezka in ("/portal", "/portal/blog", "/portal/s"):
         assert sciezka in trasy, sciezka
+    assert not trasy & set(ZGODNOSC)
     mapa = _mapa()
     for sciezka in trasy:
         w_mapie = f"<loc>{BAZA}{sciezka}</loc>" in mapa

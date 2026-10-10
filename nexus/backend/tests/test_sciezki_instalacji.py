@@ -17,9 +17,10 @@ import pytest
 from nexus import mcp_server, worker
 from nexus.api import app as modul_api
 from nexus.config import Settings
+from nexus.uklad import dowiazanie_produkcji
 
-#: Skrypt occ chmury zawsze z wersji produkcji (chmura jest jedna).
-OCC_PRODUKCJI = Path("/danaco-projects/danaco-nexus-1.0/nexus/produkcja/biezaca/deploy/chmura/occ.sh")
+#: Skrypt occ chmury zawsze z wersji produkcji (chmura jest jedna); katalog etapu według układu serwera.
+OCC_PRODUKCJI = dowiazanie_produkcji() / "deploy/chmura/occ.sh"
 
 #: Zmienne, które przestawiają sprawdzane tu ścieżki (conftest ustawia occ na atrapę).
 ZMIENNE = (
@@ -48,16 +49,26 @@ def test_bez_zmiennych_sciezki_ukladu_serwera(srodowisko: pytest.MonkeyPatch) ->
     assert ustawienia.research_semantic_scholar_key_file == Path("dane/konfiguracja/semantic-scholar-key")
 
 
-@pytest.mark.parametrize("etap", ["produkcja", "przedsionek"])
-def test_klucze_etapu_w_jego_konfiguracji(srodowisko: pytest.MonkeyPatch, etap: str) -> None:
-    """Jak na serwerze: NEXUS_DATA_DIR=<etap>/dane, klucze w <etap>/konfiguracja."""
-    katalog = Path("/danaco-projects/danaco-nexus-1.0/nexus") / etap
-    srodowisko.setenv("NEXUS_DATA_DIR", str(katalog / "dane"))
+@pytest.mark.parametrize(
+    ("katalog", "dane", "konfiguracja"),
+    [
+        ("environments/production/nexus", "data", "config"),
+        ("environments/staging/nexus", "data", "config"),
+        ("nexus/produkcja", "dane", "konfiguracja"),
+        ("nexus/przedsionek", "dane", "konfiguracja"),
+    ],
+)
+def test_klucze_etapu_w_jego_konfiguracji(
+    srodowisko: pytest.MonkeyPatch, katalog: str, dane: str, konfiguracja: str
+) -> None:
+    """Klucze etapu w jego katalogu konfiguracji: config/ obok data/ (poprzedni układ: konfiguracja/)."""
+    etap = Path("/danaco-nexus/danaco-projects/danaco-nexus-1.0") / katalog
+    srodowisko.setenv("NEXUS_DATA_DIR", str(etap / dane))
 
     ustawienia = Settings()
 
-    assert ustawienia.voice_google_key_file == katalog / "konfiguracja" / "google-api-key"
-    assert ustawienia.research_semantic_scholar_key_file == katalog / "konfiguracja" / "semantic-scholar-key"
+    assert ustawienia.voice_google_key_file == etap / konfiguracja / "google-api-key"
+    assert ustawienia.research_semantic_scholar_key_file == etap / konfiguracja / "semantic-scholar-key"
     # Chmura jest jedna — occ zawsze z wersji produkcji.
     assert ustawienia.chmura_occ == OCC_PRODUKCJI
 

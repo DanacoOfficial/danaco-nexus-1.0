@@ -61,7 +61,7 @@ describe("parseRoute", () => {
 
   // Ta sama lista co w `backend/tests/test_znaczniki.py` (biała lista tras aplikacji poza portalem).
   it("biała lista tras aplikacji: każda trasa jest rozpoznana, a nie notFound", () => {
-    const ZNANE = ["/", "/start", "/wyprobuj", "/zaloguj", "/czat", `/c/${ID}`, "/m/pliki", "/m/deep-research/", "/share-target"];
+    const ZNANE = ["/", "/start", "/zaloguj", "/czat", `/c/${ID}`, "/m/pliki", "/m/deep-research/", "/share-target"];
     for (const adres of ZNANE) {
       expect(parseRoute(adres, "", true).view, adres).not.toBe("notFound");
     }
@@ -114,6 +114,8 @@ describe("safeNext", () => {
     expect(safeNext("/m/urzadzenia")).toBe("/m/urzadzenia");
     expect(safeNext(`/c/${ID}`)).toBe(`/c/${ID}`);
     expect(safeNext("cloud")).toBeNull();
+    expect(safeNext("/\t/zly.example")).toBeNull();
+    expect(safeNext("/\n/zly.example")).toBeNull();
     expect(safeNext("//zly.pl/x")).toBeNull();
     expect(safeNext("https://zly.pl")).toBeNull();
     expect(safeNext("/\\zly.pl")).toBeNull();

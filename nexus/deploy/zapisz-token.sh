@@ -15,7 +15,7 @@
 set -euo pipefail
 
 USLUGA_UZYTKOWNIK="${NEXUS_USLUGA_UZYTKOWNIK:-danaco-nexus}"
-PROFIL="${NEXUS_CLAUDE_PROFILE_DIR:-/danaco-nexus/danaco-projects/danaco-nexus-1.0/nexus/produkcja/dane/claude-profil}"
+PROFIL="${NEXUS_CLAUDE_PROFILE_DIR:-/danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/production/nexus/data/claude-profil}"
 WZOR='^sk-ant-oat01-[A-Za-z0-9_-]{60,}$'
 KONTO=""
 while [ $# -gt 0 ]; do

@@ -70,6 +70,14 @@ describe("PodgladWww", () => {
     expect(screen.getByTitle("Podgląd").getAttribute("src")).toContain("cennik/index.html");
   });
 
+  it("Odśwież ładuje stronę otwartą odsyłaczem w ramce, nie ostatni wpisany adres", () => {
+    render(<PodgladWww tytul="Podgląd" korzen={KORZEN} />);
+    const ramka = screen.getByTitle("Podgląd") as HTMLIFrameElement;
+    wiadomosc(ramka.contentWindow, { typ: "gotowe", adres: `${window.location.origin}${KORZEN}kontakt.html?narzedzia=1` });
+    fireEvent.click(screen.getByRole("button", { name: "Odśwież" }));
+    expect(screen.getByTitle("Podgląd").getAttribute("src")).toBe(`${KORZEN}kontakt.html?narzedzia=1`);
+  });
+
   it("przełącza szerokości urządzeń i szerokość własną", () => {
     render(<PodgladWww tytul="Podgląd" korzen={KORZEN} />);
     const kontener = () => screen.getByTitle("Podgląd").parentElement as HTMLElement;

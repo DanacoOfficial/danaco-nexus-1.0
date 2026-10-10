@@ -298,21 +298,21 @@ def test_sciezka_programow_zawiera_lancuch_narzedzi_bez_katalogow_serwera(
     tmp_path: Path,
 ) -> None:
     # Katalog łańcucha narzędzi podstawiony w tmp_path: wpis wchodzi do ścieżki tylko wtedy, gdy
-    # katalog istnieje, a na maszynie bez /danaco/programy (CI) prawdziwy nie istnieje.
+    # katalog istnieje, a na maszynie bez /danaco-nexus/danaco-programs (CI) prawdziwy nie istnieje.
     lancuch = tmp_path / "programy"
     cargo = lancuch / "kod" / "rust" / "cargo" / "bin"
     cargo.mkdir(parents=True)
     monkeypatch.setattr(terminal, "TOOLCHAIN", str(lancuch))
     monkeypatch.setenv(
         "PATH",
-        f"/danaco/programy/bin:/danaco-projects/danaco-nexus-1.0/nexus/kod/.venv/bin:{cargo}:/usr/bin:/nie/ma/tego",
+        f"/danaco-nexus/danaco-programs/bin:/danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/nexus/.venv/bin:{cargo}:/usr/bin:/nie/ma/tego",
     )
     sciezka = terminal.sciezka_programow().split(":")
-    assert sciezka[:4] == ["/danaco/programy/kod/node/bin", "/usr/local/bin", "/usr/bin", "/bin"]
+    assert sciezka[:4] == ["/danaco-nexus/danaco-programs/kod/node/bin", "/usr/local/bin", "/usr/bin", "/bin"]
     # Nakładki serwera (``rm`` do kosza niewidocznego w piaskownicy) nie zasłaniają programów systemu.
-    assert sciezka[-1] == "/danaco/programy/bin"
+    assert sciezka[-1] == "/danaco-nexus/danaco-programs/bin"
     assert str(cargo) in sciezka
-    projekt = "/danaco-projects/danaco-nexus-1.0"
+    projekt = "/danaco-nexus/danaco-projects/danaco-nexus-1.0"
     assert not any(wpis.startswith(projekt) or wpis == "/nie/ma/tego" for wpis in sciezka)
     assert len(sciezka) == len(set(sciezka))
 
@@ -554,7 +554,7 @@ def test_limit_terminali_konta_osobistego(client: TestClient, settings: Settings
         kod, blad = zamkniecie_po_odmowie(client)
         assert kod == 4429
         assert blad is not None and blad["kod"] == "LIMIT_TERMINALI"
-        assert "2" in blad["komunikat"] and "Pro" in blad["komunikat"]
+        assert "2" in blad["komunikat"] and "Professional" in blad["komunikat"]
         # Po zamknięciu jednego wolne miejsce wraca od razu.
         pierwszy.sesja.close(1000)
         time.sleep(1.5)
@@ -565,7 +565,7 @@ def test_limit_terminali_konta_osobistego(client: TestClient, settings: Settings
 @bez_powloki
 def test_limit_terminali_planu_pro(client: TestClient, settings: Settings) -> None:  # noqa: F811
     z_projektem(client, settings)
-    zapisz_plan(settings, "pro")
+    zapisz_plan(settings, "professional")
     with contextlib.ExitStack() as stos:
         gniazda = [stos.enter_context(terminal_ws(client)) for _ in range(4)]
         for gniazdo in gniazda:
@@ -573,7 +573,7 @@ def test_limit_terminali_planu_pro(client: TestClient, settings: Settings) -> No
         assert gniazda[0].ramki[0]["limity"]["terminale"] == 4
         kod, blad = zamkniecie_po_odmowie(client)
         assert kod == 4429
-        assert blad is not None and "4" in blad["komunikat"] and "Pro" not in blad["komunikat"]
+        assert blad is not None and "4" in blad["komunikat"] and "Professional" not in blad["komunikat"]
 
 
 @bez_powloki
@@ -592,7 +592,7 @@ def test_z_terminala_nie_da_sie_odczytac_plikow_spoza_projektu_ani_sekretow(
     monkeypatch.setenv("NEXUS_TAJNY_KLUCZ_TESTU", "TAJNA-WARTOSC-ZE-SRODOWISKA")
     with terminal_ws(client) as gniazdo:
         gniazdo.czekaj(r"\$ ")
-        projekt = "/danaco-projects/danaco-nexus-1.0"
+        projekt = "/danaco-nexus/danaco-projects/danaco-nexus-1.0"
         for sciezka in (sekret, inny_projekt / "notatki.txt", "/etc/shadow", projekt):
             odpowiedz = gniazdo.polecenie(f"cat {sciezka} 2>&1; echo rc=$?", r"rc=\d")
             assert "HASLO-DO-BAZY" not in odpowiedz and "CUDZE-NOTATKI" not in odpowiedz

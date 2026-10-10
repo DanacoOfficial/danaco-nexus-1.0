@@ -182,6 +182,13 @@ describe("pola formularzy", () => {
     expect(zmiana).toHaveBeenCalledWith(true);
   });
 
+  it("Checkbox wskazuje własny komunikat błędu w aria-describedby", () => {
+    render(<Checkbox checked={false} onChange={() => undefined} label="Zgoda" error="Zaznacz zgodę, aby kontynuować." />);
+    const pole = screen.getByRole("checkbox", { name: "Zgoda" });
+    const opis = pole.getAttribute("aria-describedby") ?? "";
+    expect(document.getElementById(opis)?.textContent).toBe("Zaznacz zgodę, aby kontynuować.");
+  });
+
   it("Switch przełącza i opisuje stan", () => {
     const zmiana = vi.fn();
     render(<Switch checked={false} onChange={zmiana} label="Indeksuj nowe pliki" description="Działa od razu" />);
@@ -340,6 +347,20 @@ describe("Dialog", () => {
     expect(przycisk.getAttribute("aria-disabled")).toBe("true");
     fireEvent.change(screen.getByLabelText(/Wpisz/), { target: { value: "usuń" } });
     fireEvent.click(screen.getByRole("button", { name: "Usuń projekt" }));
+    expect(potwierdz).toHaveBeenCalledTimes(1);
+  });
+
+  it("Ctrl+Enter w formularzu podlega frazie i nie wysyła drugi raz w trakcie wysyłki", () => {
+    const potwierdz = vi.fn(() => new Promise<void>(() => {}));
+    render(
+      <Dialog open onOpenChange={() => {}} variant="form" title="Zmień nazwę" confirmPhrase="tak" confirmLabel="Zapisz" onConfirm={potwierdz} />,
+    );
+    const okno = screen.getByRole("dialog");
+    fireEvent.keyDown(okno, { key: "Enter", ctrlKey: true });
+    expect(potwierdz).not.toHaveBeenCalled();
+    fireEvent.change(screen.getByLabelText(/Wpisz/), { target: { value: "tak" } });
+    fireEvent.keyDown(okno, { key: "Enter", ctrlKey: true });
+    fireEvent.keyDown(okno, { key: "Enter", ctrlKey: true });
     expect(potwierdz).toHaveBeenCalledTimes(1);
   });
 });
@@ -531,6 +552,17 @@ describe("CommandPalette", () => {
     expect(pole.getAttribute("aria-activedescendant")).toContain("polecenie-1");
     fireEvent.keyDown(pole, { key: "Enter" });
     expect(uruchom).toHaveBeenCalledTimes(1);
+  });
+
+  it("Tab przechodzi do następnego trybu, a Shift+Tab do poprzedniego", () => {
+    const zmiana = vi.fn();
+    render(
+      <CommandPalette open onOpenChange={() => {}} mode="commands" onModeChange={zmiana} query="" onQueryChange={() => {}} items={pozycje} onAskAssistant={() => {}} />,
+    );
+    const pole = screen.getByRole("combobox", { name: /Szukaj/ });
+    fireEvent.keyDown(pole, { key: "Tab" });
+    fireEvent.keyDown(pole, { key: "Tab", shiftKey: true });
+    expect(zmiana.mock.calls).toEqual([["files"], ["all"]]);
   });
 
   it("Ctrl+Enter przekazuje zapytanie asystentowi", () => {

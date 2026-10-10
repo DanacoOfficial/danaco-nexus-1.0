@@ -63,6 +63,7 @@ export function SesjaKodu({
   const [wynikScalenia, setWynikScalenia] = useState<WynikScalenia | null>(null);
   const unsubscribe = useRef<(() => void) | null>(null);
   const fresh = useRef<string | null>(null);
+  const wysylanie = useRef(false);
   const bottom = useRef<HTMLDivElement>(null);
   const finished = useRef(onRunFinished);
   finished.current = onRunFinished;
@@ -198,7 +199,9 @@ export function SesjaKodu({
   const send = async (event?: FormEvent) => {
     event?.preventDefault();
     const message = text.trim();
-    if (!message || runId) return;
+    // Do odpowiedzi serwera runId jeszcze nie ma: drugie Enter założyłoby drugie płatne zadanie.
+    if (!message || runId || wysylanie.current) return;
+    wysylanie.current = true;
     setError("");
     try {
       const id = conversationId ?? (await newSession());
@@ -217,6 +220,8 @@ export function SesjaKodu({
         return;
       }
       setError(reason instanceof Error ? reason.message : "Nie udało się wysłać polecenia.");
+    } finally {
+      wysylanie.current = false;
     }
   };
 

@@ -5,7 +5,7 @@ natychmiast produkcją, nie było czego oglądać przed wypuszczeniem i nie był
 wrócić, gdy coś się posypało. Wydania to zamykają.
 
 Skrypty wydań są wspólne dla aplikacji Nexus 1.0 i leżą w repozytorium głównym:
-`/danaco-projects/danaco-nexus-1.0/repozytorium/wydania` (konfiguracja Nexusa: `wydania/nexus.conf`,
+`/danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/danaco-nexus-1.0/wydania` (konfiguracja Nexusa: `wydania/nexus.conf`,
 opis układu, konfiguracji i haków: `wydania/README.md`). Ten katalog trzyma część właściwą Nexusowi:
 haki wydań `aplikacja.sh` (bramka, skład wersji, kontrole promocji, test dymny) i skrypty, które
 wołają: `klienci.sh`, `testy-klientow.sh`, `kontrola-liczby-testow.py`, `zgodnosc-blokady.py`,
@@ -15,11 +15,11 @@ oraz `przedsionek-zaloz.sh`, `dym-izolacji.py` i przykłady plików środowiska 
 
 | Etap | Co to jest | Gdzie widać | Skąd bierze kod |
 |---|---|---|---|
-| **Strefa robocza** | to repozytorium, tu się pracuje | nigdzie publicznie | `/danaco-projects/danaco-nexus-1.0/nexus/kod` (ns341156) |
+| **Strefa robocza** | to repozytorium, tu się pracuje | nigdzie publicznie | `/danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/nexus` (ns341156) |
 | **Przedsionek** | gotowe wydanie po bramce, do obejrzenia i sprawdzenia | `https://test.danaco-nexus.pl` (hasło) | `aplikacja/przedsionek/wersja` → `aplikacja/wersje/<znacznik>` |
 | **Produkcja** | to, co widzą użytkownicy | `https://danaco-nexus.pl` | `aplikacja/produkcja/biezaca` → `aplikacja/wersje/<znacznik>` |
 
-`aplikacja` to `/danaco-projects/danaco-nexus-1.0/nexus` (`KATALOG_APLIKACJI` w `wydania/nexus.conf`,
+`aplikacja` to `/danaco-nexus/danaco-projects/danaco-nexus-1.0/nexus` (`KATALOG_APLIKACJI` w `wydania/nexus.conf`,
 dla usług `NEXUS_APLIKACJA_DIR`; opis układu niżej).
 
 Oba etapy publiczne czytają kod przez dowiązanie do niezmiennego katalogu wydania.
@@ -31,7 +31,7 @@ plików ani płatności.
 ## Polecenia
 
 ```bash
-W=/danaco-projects/danaco-nexus-1.0/repozytorium/wydania
+W=/danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/danaco-nexus-1.0/wydania
 
 # 1. Zbuduj wersję z origin/main: czysta kopia (git fetch + git worktree + npm ci), bramka, artefakt;
 #    kopia znika po budowie. Kroki — „Kroki budowy” niżej. Ostatni wiersz: znacznik wersji.
@@ -67,7 +67,7 @@ $W/zbuduj.sh nexus --podglad --kod .
 
 Od fali 0 planu naprawy (28.09.2026) wydania powstają wyłącznie z commitów na `origin/main`.
 Wcześniej produkcja dwa razy jednego dnia stanęła na commicie z gałęzi, której nie było na
-`origin/main`, a drzewo wspólne `/danaco-projects/danaco-nexus-1.0/nexus/kod` bywa na innej gałęzi i z cudzymi
+`origin/main`, a drzewo wspólne `/danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/nexus` bywa na innej gałęzi i z cudzymi
 niezatwierdzonymi zmianami — budowa z niego dawała wydanie niezgodne z żadnym commitem.
 
 `kopia-budowy.sh nexus` (wołany też przez `zbuduj.sh nexus` bez `--kod`) pobiera `origin`, zakłada
@@ -88,7 +88,7 @@ zaraz po budowie (także po błędzie).
 
 Budowa z kopii dzieli z drzewem głównym blokadę bramki i dane testów przyrostowych (`.logs/`
 drzewa głównego): dwa przebiegi testów naraz się zakleszczają. Dziennik budowy leży w
-`/danaco-services/logs/danaco-nexus-1.0/nexus/budowa/` (`DZIENNIKI_WYDAN` wskazuje inny katalog).
+`/danaco-nexus/danaco-services/logs/danaco-nexus-1.0/nexus/build/` (`DZIENNIKI_WYDAN` wskazuje inny katalog).
 
 Każda wersja niesie `WYDANIE-ZRODLO`: commit, gałąź źródłową i jej stan z ostatniego `git fetch`
 (`galaz-zrodlowa`, `galaz-zrodlowa-commit`), `na-galezi-zrodlowej=tak|nie|nieznane`, gałęzie zdalne z tym commitem, czy drzewo miało zmiany
@@ -125,7 +125,7 @@ tą samą drogą co klient, więc sprawdza też usuwanie danych konta.
 
 `zbuduj.sh` przerywa pracę, gdy bramka nie przechodzi — wydanie z czerwonym testem
 nie powstaje, więc nie da się go przez pomyłkę wypchnąć. Pełny dziennik budowy leży
-w `/danaco-services/logs/danaco-nexus-1.0/nexus/budowa/wydanie-<znacznik>.log`.
+w `/danaco-nexus/danaco-services/logs/danaco-nexus-1.0/nexus/build/wydanie-<znacznik>.log`.
 
 ### Kroki budowy (kolejność jak w `aplikacja.sh`)
 
@@ -152,12 +152,13 @@ czy krok biegnie przy budowie awaryjnej bez testów.
 | `testy interfejsu` | wynik `tsc --noEmit` i `npm test` (vitest z hakiem `pretest`) z biegu w tle | przerywa | pominięty |
 | `testy desktopu` | `testy-klientow.sh desktop` („Testy klientów” niżej) | przerywa | pominięty |
 | `testy rozszerzenia` | `testy-klientow.sh extension` | przerywa | pominięty |
-| `komentarze z historią` | zapadka Z87: `tools/kontrola/komentarze-historia.py` wobec progu z `komentarze-historia.prog` | przerywa | pominięty |
+| `komentarze z historią` | zapadka Z87: `narzedzia/kontrola/komentarze-historia.py` wobec progu z `komentarze-historia.prog` | przerywa | pominięty |
 | `programy narzędzi` | programy wołane przez narzędzia agenta są na ścieżce usługi | przerywa | pominięty |
 | `programy serwera dla agenta` | liczba dziedzin i programów agenta oraz rozmiar instrukcji systemowej | tylko informuje | pominięty |
 | `budowa interfejsu` | `npm run build` | przerywa | biegnie |
 | `prerender` | `vite build --ssr`, `npm run prerender`: `frontend/dist/prerender/<ścieżka>/index.html` dla każdego adresu mapy witryny (dane z instancji `PRERENDER_BAZA`, domyślnie 127.0.0.1:8930); tyle plików, ile adresów, 0 błędów; `NEXUS_WYDANIE_PRERENDER=0` (albo brak skryptu) pomija krok i usuwa stare `frontend/dist-ssr` i `frontend/dist/prerender` („Prerender i język witryny” niżej) | przerywa | biegnie |
 | `język witryny (LanguageTool)` | `deploy/seo/languagetool_witryny.py` na `frontend/dist/prerender` (usługa 127.0.0.1:8010) | błędy językowe przerywają; usługa niedostępna – ostrzeżenie i zapis w `WYDANIE-JEZYK` (z `NEXUS_WYDANIE_LANGUAGETOOL=wymagany` przerywa); wynik decyduje o promocji na produkcję | pominięty (zapis: `pominiety`) |
+| `wygląd strony produktu (wzorzec)` | `frontend/scripts/wzorzec-strony.mjs porownaj`: strona główna z `frontend/dist` przy 1440 i 390 px wobec zrzutów `deploy/strona-wzorzec` (części po 4000 px, próg 0,2% pikseli) | przerywa, chyba że commit od wydania produkcyjnego ma wiersz `Zgoda-wlasciciela: strona-produktu`; brak skryptu albo wzorca — w pełnej bramce przerywa, w częściowej pominięty z komunikatem | pominięty |
 | `klienci natywni` | `klienci.sh`: rozszerzenie zawsze, pulpit i Android tylko z podpisem („Klienci natywni w wydaniu” niżej); potem kontrola, czy bramka nie zmieniła pliku śledzonego (Z45) | przerywa; brak certyfikatu albo klucza — klient pominięty z powodem na ekranie | pominięty |
 | `środowisko Pythona wersji (z blokady backend/uv.lock)` | `.venv` wersji z blokady z sumami skrótu | przerywa | biegnie |
 | `zgodność środowiska wersji z blokadą` | `uv pip freeze` wersji równe eksportowi blokady | przerywa | biegnie |
@@ -242,7 +243,7 @@ rdzeni minus 8 (na serwerze 32 rdzenie → 24 procesy) i podziałem `--dist load
 pojedynczo między procesy, a pliki dzielące zasoby systemu (zakresy systemd terminala konta, gniazda
 przeglądarki – wykaz `WSPOLNE_ZASOBY` w `backend/tests/conftest.py`) idą każdy w całości do jednego
 procesu. Testy interfejsu, pulpitu i rozszerzenia biegną w tle obok pytest. Próby ponad tysiąca
-programów z rejestru serwera (`test_proby_programow_z_rejestru`) sprawdzają stan `/danaco/programy`,
+programów z rejestru serwera (`test_proby_programow_z_rejestru`) sprawdzają stan `/danaco-nexus/danaco-programs`,
 nie kod wydania – biegną tylko z `NEXUS_PROBY_PROGRAMOW=1`. Pomiar 1.10.2026 (serwer obciążony
 budową Chromium, loadavg 50–66): `-n 24 --dist loadfile` bez prób 115 s; najdłuższe pliki 50–60 s
 przy podziale wg plików, stąd `loadgroup`. Limit `LIMIT_PYTEST_S` zostaje 900 s.
@@ -297,7 +298,7 @@ z `package-lock.json` (audyt 28.09, 02/4): interfejs budował się z tego, co ak
 zainstalowane. `pnpm-lock.yaml` jest usunięty i wpisany do `.gitignore`.
 
 Przed bramką (także z `--bez-bramki`) krok „dryf zależności interfejsu” uruchamia
-`tools/kontrola/dryf-node-modules.mjs frontend`. Skrypt porównuje `package-lock.json` z ukrytą
+`narzedzia/kontrola/dryf-node-modules.mjs frontend`. Skrypt porównuje `package-lock.json` z ukrytą
 blokadą npm (`node_modules/.package-lock.json` — zapis tego, co naprawdę leży w `node_modules`).
 Brakująca paczka, inna wersja albo suma integralności i paczka spoza blokady przerywają budowę
 z listą różnic i poleceniem naprawy. Paczki opcjonalne innych platform (np.
@@ -475,7 +476,7 @@ z haków `aplikacja.sh` wersji:
    `repozytorium/` i push na GitHub (`DanacoGroup/danaco-nexus-1.0`). Repozytorium główne nie na czystym
    `main` albo nieudane scalenie — ostrzeżenie z poleceniem do powtórki, produkcja zostaje.
 
-Dzienniki promocji: `/danaco-services/logs/danaco-nexus-1.0/nexus/{przedsionek,produkcja}/promocje.log` —
+Dzienniki promocji: `/danaco-nexus/danaco-services/logs/danaco-nexus-1.0/nexus/{przedsionek,produkcja}/promocje.log` —
 każda odmowa, tryb pilny, wynik testu dymnego, cofnięcie, tag i subtree, z czasem i etapem.
 
 ## Integralność wersji: root, bez zapisu, manifest SHA-256
@@ -495,7 +496,7 @@ Skutki uboczne utwardzenia, obsłużone w skryptach:
   kopia) — nagrania zajęłyby setki MB w każdej wersji. Gdy poprzednia wersja nie należy do konta
   budującego, rsync biegnie przez `sudo -n`.
 * `sprzataj.sh --wykonaj`: wersji bez prawa zapisu nie usunie zwykłe `rm` (a polecenia usuwania są
-  dla konta admin w sudoers wykluczone) — idzie przez `sudo -n /danaco/programy/bin/rm -rf` do kosza
+  dla konta admin w sudoers wykluczone) — idzie przez `sudo -n /danaco-nexus/danaco-programs/bin/rm -rf` do kosza
   serwera (`WYDANIA_KOSZ_RM`).
 * `wypchnij.sh`: przed przestawieniem przedsionka i produkcji `sha256sum -c` manifestu — wersja
   zmieniona po budowie to odmowa; wersja sprzed Z52 (bez manifestu) — ostrzeżenie.
@@ -533,7 +534,7 @@ kolumny z list `COLUMNS` sprawdza w bramce `backend/tests/test_schemat_dodajacy.
 ## Układ aplikacji
 
 Produkcja i przedsionek działają w układzie wspólnym dla aplikacji Nexus 1.0 (`repozytorium/wydania/README.md`).
-Katalog aplikacji to `/danaco-projects/danaco-nexus-1.0/nexus` (`KATALOG_APLIKACJI` w `wydania/nexus.conf`);
+Katalog aplikacji to `/danaco-nexus/danaco-projects/danaco-nexus-1.0/nexus` (`KATALOG_APLIKACJI` w `wydania/nexus.conf`);
 usługi dostają go w `NEXUS_APLIKACJA_DIR` (tę samą wartość czyta `doctor`).
 
 Znacznik wersji to data i godzina budowy (czas polski) oraz kolejny numer wydania, np.
@@ -569,7 +570,7 @@ z wersją kasuje jej dziennik budowy — po katalogu, którego nie ma, dziennik 
 
 ## Hasło do przedsionka
 
-Caddy czyta je z `/etc/danaco/caddy/przedsionek-haslo` (wiersz `<login> <hasz bcrypt>`;
+Caddy czyta je z `/danaco-nexus/danaco-config/secrets/danaco-nexus-1.0/caddy/przedsionek-haslo` (wiersz `<login> <hasz bcrypt>`;
 hasz robi `caddy hash-password`), wstawiając plik dyrektywą `import` w witrynie
 `test.danaco-nexus.pl` (`repozytorium/platforma/caddy/danaco-nexus.caddy`). Brak tego pliku nie wyłącza
 samego przedsionka, tylko **całą konfigurację Caddy**: `import` nieistniejącego pliku to
@@ -602,10 +603,10 @@ Nextcloud — zakłada `deploy/chmura/przedsionek.sh`:
 | Zasób | Produkcja | Przedsionek |
 |---|---|---|
 | baza PostgreSQL (ten sam klaster) | `nexus` | `nexus_przedsionek` |
-| katalog danych | `/danaco-projects/danaco-nexus-1.0/nexus/produkcja/dane` | `/danaco-projects/danaco-nexus-1.0/nexus/przedsionek/dane` |
+| katalog danych | `/danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/production/nexus/data` | `/danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/staging/nexus/data` |
 | kolekcja Qdrant (ten sam Qdrant) | `nexus_documents` | `nexus_przedsionek` |
 | baza Valkey (to samo gniazdo; 1 to Nextcloud) | 0 | 2 |
-| profil Claude (token i sesje agenta) | `/danaco-projects/danaco-nexus-1.0/nexus/produkcja/dane/claude-profil` | `/danaco-projects/danaco-nexus-1.0/nexus/przedsionek/dane/claude-profil` |
+| profil Claude (token i sesje agenta) | `/danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/production/nexus/data/claude-profil` | `/danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/staging/nexus/data/claude-profil` |
 | chmura (Nextcloud) | `cloud.danaco-nexus.pl`, 127.0.0.1:8940, baza `nextcloud` | `test.danaco-nexus.pl/chmura/`, 127.0.0.1:8945, baza `nextcloud_test` |
 
 Wzór konfiguracji przedsionka bez sekretów to `przedsionek.env.example`, a opcje skryptu
@@ -648,20 +649,20 @@ przeżywają wymianę wydania. Materiały przygotowane w repozytorium wczytuje o
 polecenie — uruchamiane w środowisku, którego dotyczy:
 
 ```
-deploy/nexus-cli.sh materialy-portalu --katalog docs/portal/tresci-startowe                 # produkcja
-deploy/nexus-cli.sh --przedsionek materialy-portalu --katalog docs/portal/tresci-startowe   # przedsionek
+deploy/nexus-cli.sh materialy-portalu --katalog dokumentacja/portal/tresci-startowe                 # produkcja
+deploy/nexus-cli.sh --przedsionek materialy-portalu --katalog dokumentacja/portal/tresci-startowe   # przedsionek
 ```
 
 `nexus-cli.sh` uruchamia kod wersji, na której stoi etap (`produkcja/biezaca` albo
 `przedsionek/wersja`), z konfiguracją `konfiguracja/nexus.env` i `konfiguracja/<etap>.env` etapu — nie kod drzewa
 roboczego, bo polecenia zakładają schemat bazy. Gdy etap nie ma wersji, polecenie kończy się
-błędem. Ścieżki w argumentach (`--katalog docs/...`) liczą się od korzenia repozytorium.
+błędem. Ścieżki w argumentach (`--katalog dokumentacja/...`) liczą się od korzenia repozytorium.
 
 Domyślnie powstają szkice, `--opublikuj` publikuje od razu, a powtórne wczytanie nadpisuje
-pozycję o tym samym adresie. Szczegóły: `docs/portal/tresci-startowe/README.md`.
+pozycję o tym samym adresie. Szczegóły: `dokumentacja/portal/tresci-startowe/README.md`.
 
 **Poprawka w pliku sama nie dochodzi do klienta.** Wydanie jej nie wnosi, a portal czyta
 bazę — dopóki nikt nie uruchomi polecenia powyżej, na stronie stoi poprzednia wersja
-tekstu. Po każdej zmianie w `docs/portal/tresci-startowe` wczytaj materiały ponownie
+tekstu. Po każdej zmianie w `dokumentacja/portal/tresci-startowe` wczytaj materiały ponownie
 w obu środowiskach. Uwaga: wczytanie nadpisuje pozycję o tym samym adresie, więc zabierze
 też poprawki naniesione wcześniej w panelu portalu.

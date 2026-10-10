@@ -1,8 +1,23 @@
-// Konto Nexus Home przez trasy zaplecza `/api/auth/home/…`: logowanie, zakładanie konta i panel konta.
+// Konto Nexus Home przez trasy zaplecza `/api/auth/home/…`: logowanie, zakładanie konta i panel konta,
+// oraz adresy strony platformy (plany, dokumenty prawne, kontakt) — umowa planów platformy z 07.10.2026.
 
 import { safeNext } from "./shell/route";
 
 const TRASY_HOME = "/api/auth/home";
+
+/** Strona platformy Nexus Home: konto, plany, płatności, dokumenty prawne i kontakt. */
+export const ADRES_PLATFORMY = "https://danaco-nexus.pl";
+/** Wybór planu w panelu konta Nexus Home. */
+export const ADRES_PLANOW = `${ADRES_PLATFORMY}/konto/plany`;
+/** Dokumenty prawne i kontakt — wspólne dla wszystkich aplikacji platformy. */
+export const DOKUMENTY_PLATFORMY = {
+  regulamin: `${ADRES_PLATFORMY}/regulamin`,
+  prywatnosc: `${ADRES_PLATFORMY}/prywatnosc`,
+  cookies: `${ADRES_PLATFORMY}/cookies`,
+  kontakt: `${ADRES_PLATFORMY}/kontakt`,
+} as const;
+/** Kod odmowy 402 dla konta, którego plan nie obejmuje asystenta Nexus. */
+export const KOD_WYMAGANY_PLAN = "wymagany_plan_z_asystentem";
 
 export const ADRES_ZALOZENIA_KONTA = `${TRASY_HOME}/zaloz-konto`;
 
@@ -35,9 +50,19 @@ export function komunikatLogowania(kod: string | null): string {
   return KOMUNIKATY_LOGOWANIA[kod] ?? "Logowanie nie powiodło się. Zaloguj się ponownie.";
 }
 
-/** Dawne strony kont portalu prowadzą dziś do Nexus Home; `null` dla każdego innego adresu. */
+/** Dawne adresy przeniesione do Nexus Home (te same przekierowania 301 robi serwer). */
+const PRZENIESIONE: Record<string, string> = {
+  "/wyprobuj": ADRES_ZALOZENIA_KONTA,
+  "/portal/regulamin": DOKUMENTY_PLATFORMY.regulamin,
+  "/portal/prywatnosc": DOKUMENTY_PLATFORMY.prywatnosc,
+  "/portal/cookies": DOKUMENTY_PLATFORMY.cookies,
+  "/portal/kontakt": DOKUMENTY_PLATFORMY.kontakt,
+};
+
+/** Dawne strony kont portalu, wejścia bez konta i dokumentów prowadzą dziś do Nexus Home; `null` dla innych. */
 export function przeniesienieDoHome(pathname: string, search: string): string | null {
   const sciezka = pathname.replace(/\/+$/, "");
+  if (PRZENIESIONE[sciezka]) return PRZENIESIONE[sciezka];
   if (sciezka === "/portal/konto") {
     return new URLSearchParams(search).get("widok") === "rejestracja" ? ADRES_ZALOZENIA_KONTA : adresPaneluKonta();
   }

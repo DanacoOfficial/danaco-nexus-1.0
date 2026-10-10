@@ -108,7 +108,10 @@ export function PlikiPage(_props: Partial<ModulePageProps> = {}) {
       .catch((awaria) => setBlad(describe(awaria)));
   }, []);
 
+  // Odpowiedź na starszy filtr, która przyjdzie po nowszej, nie nadpisuje listy.
+  const ostatnieZapytanie = useRef(0);
   const wczytajPliki = useCallback(() => {
+    const numer = ++ostatnieZapytanie.current;
     plikiApi
       .zawartosc({
         katalog_id: wybrany === WSZYSTKIE || wybrany === NIEUPORZADKOWANE ? undefined : wybrany,
@@ -117,6 +120,7 @@ export function PlikiPage(_props: Partial<ModulePageProps> = {}) {
         q: szukane.trim(),
       })
       .then((wynik) => {
+        if (numer !== ostatnieZapytanie.current) return;
         setPliki(wynik.pliki);
         setPrzestrzen(wynik.przestrzen);
         setBladListy(false);
@@ -128,6 +132,7 @@ export function PlikiPage(_props: Partial<ModulePageProps> = {}) {
         });
       })
       .catch((awaria) => {
+        if (numer !== ostatnieZapytanie.current) return;
         setBladListy(true);
         setBlad(describe(awaria));
       });

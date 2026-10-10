@@ -34,25 +34,21 @@ def _stan_slowny(udzial: float, wyczerpane: bool) -> str:
 async def kredyty_konta(request: Request, sesja: UserSession = Depends(require_session)) -> dict[str, Any]:
     """Stan wykorzystania dostępu — paskiem, bez liczb (saldo w sztukach zostaje dla zgodności okien).
 
-    W grupie pasek pokazuje wspólną pulę założyciela. Konto bez żadnego przydziału dostaje start
-    przy pierwszym zadaniu, więc nie jest „wyczerpane”. Historię zmian i przedłużenie daje panel Home.
+    Home nie daje przydziału startowego, więc konto bez żadnego przydziału (``bez_planu``) nie zleci
+    zadania, dopóki nie wybierze planu z asystentem. Historię zmian i przedłużenie daje panel Home.
     """
     settings = request.app.state.settings
-    stan = await rozliczenie.pobierz(settings, sesja.owner_id, swieze=True)
+    await rozliczenie.pobierz(settings, sesja.owner_id, swieze=True)
     biezace = await kredyty.stan(settings, sesja.owner_id)
     udzial = kredyty.udzial_zuzycia(biezace)
     wyczerpane = biezace.saldo < kredyty.PROG_ZLECENIA
-    start_dostepny = wyczerpane and biezace.przydzielone == 0
-    if start_dostepny:
-        udzial, wyczerpane = 0.0, False
-    czlonek = stan is not None and stan.grupa_id is not None and stan.konto_rozliczeniowe != stan.sub
+    bez_planu = wyczerpane and biezace.przydzielone == 0
     return {
         "zuzycie": round(udzial, 4),
         "stan": _stan_slowny(udzial, wyczerpane),
         "wyczerpane": wyczerpane,
-        "start_dostepny": start_dostepny,
+        "bez_planu": bez_planu,
         "historia": [],
-        "grupa": {"czlonek": True} if czlonek else None,
         "saldo": biezace.saldo,
         "przydzielone": biezace.przydzielone,
         "zuzyte": biezace.zuzyte,

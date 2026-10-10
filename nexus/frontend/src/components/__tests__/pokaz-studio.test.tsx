@@ -1,0 +1,52 @@
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import type { AssistantTurn } from "../../api";
+import { DostawcaPaneli, type OtwieraniePaneli } from "../../shell/panele/kontekstPaneli";
+import { AssistantMessage } from "../Turns";
+
+function tura(nazwa: string, input?: Record<string, unknown>): AssistantTurn {
+  return {
+    type: "assistant",
+    run_id: "11111111-1111-4111-8111-111111111111",
+    items: [{ kind: "tool", tool_use_id: "t1", name: nazwa, status: "done", summary: "Gotowe", files: [], input }],
+    status: "done",
+    error: "",
+    created_at: "2026-10-10T06:00:00Z",
+  };
+}
+
+function panele(): OtwieraniePaneli {
+  return { otworzObok: vi.fn(), otworzTutaj: vi.fn(), dolaczDoRozmowy: vi.fn(), wynikiRozmowy: [] };
+}
+
+function pokaz(t: AssistantTurn, k: OtwieraniePaneli) {
+  return render(
+    <DostawcaPaneli value={k}>
+      <AssistantMessage turn={t} onPreview={() => undefined} />
+    </DostawcaPaneli>,
+  );
+}
+
+afterEach(() => {
+  cleanup();
+  vi.clearAllMocks();
+});
+
+describe("Pokaż ekran studia", () => {
+  it("krok srodowisko ze strefą studia otwiera panel Studio obok rozmowy", async () => {
+    const k = panele();
+    pokaz(tura("srodowisko", { operacja: "start", strefa: "studio-projektowe", profil: "grafika" }), k);
+    fireEvent.click(await screen.findByRole("button", { name: "Pokaż ekran studia" }));
+    expect(k.otworzObok).toHaveBeenCalledWith({ rodzaj: "podglad-studia" });
+  });
+
+  it("inne strefy środowisk i inne narzędzia nie mają przycisku", async () => {
+    pokaz(tura("srodowisko", { operacja: "start", strefa: "linux" }), panele());
+    await screen.findByText("Gotowe");
+    expect(screen.queryByRole("button", { name: "Pokaż ekran studia" })).toBeNull();
+    cleanup();
+    pokaz(tura("web_fetch_page"), panele());
+    await screen.findByText("Gotowe");
+    expect(screen.queryByRole("button", { name: "Pokaż ekran studia" })).toBeNull();
+  });
+});

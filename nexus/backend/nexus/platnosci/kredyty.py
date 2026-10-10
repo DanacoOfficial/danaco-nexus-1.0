@@ -97,6 +97,7 @@ KOMUNIKAT_ZA_MALO = (
     "Środki na koncie nie wystarczą na to zadanie. Dokup dostęp albo przejdź na wyższy plan "
     "i uruchom je ponownie."
 )
+KOMUNIKAT_BEZ_PLANU = "Konto nie ma jeszcze planu z asystentem. Wybierz plan, a zadania ruszą od razu."
 
 
 class BrakKredytow(Exception):
@@ -108,9 +109,13 @@ class BrakKredytow(Exception):
     od kosztu zadania — wtedy konto się nie wyczerpało i komunikat nie może tak twierdzić.
     """
 
-    def __init__(self, saldo: int, koszt: int | None = None) -> None:
+    def __init__(self, saldo: int, koszt: int | None = None, *, bez_planu: bool = False) -> None:
         za_malo = koszt is not None and saldo >= PROG_ZLECENIA
-        super().__init__(KOMUNIKAT_ZA_MALO if za_malo else KOMUNIKAT_WYCZERPANY)
+        if bez_planu:
+            komunikat = KOMUNIKAT_BEZ_PLANU
+        else:
+            komunikat = KOMUNIKAT_ZA_MALO if za_malo else KOMUNIKAT_WYCZERPANY
+        super().__init__(komunikat)
         self.saldo = saldo
         # 402 Payment Required: dalsza praca wymaga doładowania.
         self.status = 402
@@ -207,10 +212,10 @@ async def stan(settings: Settings, owner: uuid.UUID) -> StanKredytow:
 
 
 async def sprawdz_przed_zleceniem(settings: Settings, owner: uuid.UUID) -> None:
-    """Zatrzymuje zlecenie, gdy konto nie ma już kredytów (konto bez przydziału dostaje start w Home)."""
-    wystarczy, saldo = await rozliczenie.przed_zleceniem(settings, owner)
+    """Zatrzymuje zlecenie, gdy konto nie ma kredytów (także konto bez planu z asystentem)."""
+    wystarczy, saldo, przydzielone = await rozliczenie.przed_zleceniem(settings, owner)
     if not wystarczy:
-        raise BrakKredytow(saldo)
+        raise BrakKredytow(saldo, bez_planu=przydzielone == 0)
 
 
 async def obciaz(

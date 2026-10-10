@@ -10,7 +10,7 @@
 # Za każdym razem ustawia konfigurację systemową (domeny, proxy, pamięć podręczna, język).
 #
 # Konto i ścieżki to parametry instalacji; bez nich obowiązuje układ produkcji ns341156
-# (ścieżki wyżej względem /danaco-projects/danaco-nexus-1.0/nexus/produkcja). Oprócz parametrów
+# (ścieżki wyżej względem /danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/production/nexus). Oprócz parametrów
 # deploy/chmura/occ.sh (NEXUS_CHMURA_KONTO, _KATALOG, _PHP_INI, _TMP):
 #   NEXUS_CHMURA_DANE        pliki kont Nextcloud [uzytkownicy/chmura],
 #   NEXUS_CHMURA_GNIAZDA     gniazda PostgreSQL i Valkey [dane/run],
@@ -28,17 +28,17 @@
 # zmieniono).
 set -euo pipefail
 
-PRODUKCJA=/danaco-projects/danaco-nexus-1.0/nexus/produkcja
+PRODUKCJA=/danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/production/nexus
 KONTO="${NEXUS_CHMURA_KONTO:-danaco-nexus}"
-NC_KATALOG="${NEXUS_CHMURA_KATALOG:-$PRODUKCJA/dane/nextcloud}"
+NC_KATALOG="${NEXUS_CHMURA_KATALOG:-$PRODUKCJA/data/nextcloud}"
 NC="$NC_KATALOG/nextcloud"
-NC_DANE="${NEXUS_CHMURA_DANE:-$PRODUKCJA/uzytkownicy/chmura}"
-# FrankenPHP i klient PostgreSQL usług samego Nexusa z /danaco/uslugi — ten sam FrankenPHP,
+NC_DANE="${NEXUS_CHMURA_DANE:-$PRODUKCJA/data/uzytkownicy/chmura}"
+# FrankenPHP i klient PostgreSQL usług samego Nexusa z /danaco-nexus/danaco-services — ten sam FrankenPHP,
 # na którym działa chmura.
-FRANKENPHP=/danaco/uslugi/frankenphp/frankenphp
-PG_BIN=/danaco/uslugi/postgresql/usr/lib/postgresql/18/bin
-PG_SRODOWISKO=(LD_LIBRARY_PATH=/danaco/uslugi/postgresql/usr/lib/x86_64-linux-gnu)
-GNIAZDA="${NEXUS_CHMURA_GNIAZDA:-$PRODUKCJA/dane/run}"
+FRANKENPHP=/danaco-nexus/danaco-services/frankenphp/frankenphp
+PG_BIN=/danaco-nexus/danaco-services/postgresql/usr/lib/postgresql/18/bin
+PG_SRODOWISKO=(LD_LIBRARY_PATH=/danaco-nexus/danaco-services/postgresql/usr/lib/x86_64-linux-gnu)
+GNIAZDA="${NEXUS_CHMURA_GNIAZDA:-$PRODUKCJA/data/run}"
 PG_GNIAZDO="$GNIAZDA"
 PG_PORT=5433
 DOMENA_CHMURY="${NEXUS_CHMURA_DOMENA:-cloud.danaco-nexus.pl}"
@@ -49,8 +49,8 @@ BAZA="${NEXUS_CHMURA_BAZA:-nextcloud}"
 VALKEY="${NEXUS_CHMURA_VALKEY-$GNIAZDA/valkey.sock}"
 PROXY="${NEXUS_CHMURA_PROXY:-127.0.0.1}"
 ADMIN="admin"
-TYMCZASOWE="${NEXUS_CHMURA_TMP:-$PRODUKCJA/dane/tmp}"
-PHP_INI="${NEXUS_CHMURA_PHP_INI:-$PRODUKCJA/konfiguracja/chmura/php}"
+TYMCZASOWE="${NEXUS_CHMURA_TMP:-$PRODUKCJA/data/tmp}"
+PHP_INI="${NEXUS_CHMURA_PHP_INI:-$PRODUKCJA/config/chmura/php}"
 
 export PHP_INI_SCAN_DIR="$PHP_INI" TMPDIR="$TYMCZASOWE" HOME="$NC_KATALOG"
 
@@ -196,7 +196,7 @@ occ saml:config:set --general-uid_mapping=HTTP_X_NEXUS_USER 1
 occ saml:config:set --general-idp0_display_name="Danaco Nexus" 1
 
 echo "== Hasło aplikacji dla Nexusa (WebDAV)"
-TOKEN="${NEXUS_CHMURA_TOKEN_FILE:-$PRODUKCJA/konfiguracja/chmura-token}"
+TOKEN="${NEXUS_CHMURA_TOKEN_FILE:-$PRODUKCJA/config/chmura-token}"
 if [ ! -s "$TOKEN" ]; then
     # Bez hasła logowania (tryb nieinteraktywny) – hasło aplikacji wyłącznie dla WebDAV Nexusa.
     wynik="$(occ user:auth-tokens:add --name="Danaco Nexus" "$ADMIN" 2>&1 || true)"

@@ -12,7 +12,7 @@ import { SEKCJE_NAWIGACJI } from "../landing/sekcje";
 import { KOLEJNOSC_SEKCJI } from "../landing/tresc";
 import { Portal } from "../portal/Portal";
 import { DostawcaDanych, wczytajDanePoczatkowe, zapiszDanePoczatkowe } from "../prerender/kontekst";
-import type { CennikPubliczny } from "../platnosci/api";
+import { cennikUmowy } from "../platnosci/__tests__/cennik-umowy";
 import type { PelnaTresc, SkrotTresci } from "../portal/api";
 
 const skrot = (rodzaj: SkrotTresci["kind"], slug: string, tytul: string): SkrotTresci => ({
@@ -42,21 +42,7 @@ const WPIS_WIEDZY: PelnaTresc = {
   seo: {},
 };
 
-const CENNIK = {
-  waluta: "PLN",
-  sprzedaz_aktywna: true,
-  plany: [
-    {
-      kod: "osobisty", nazwa: "Osobisty", opis: "Dla jednej osoby.", bezplatny: false, znacznik: "", zawartosc: [],
-      kredyty_okresowo: 4000, okres_probny_dni: 7,
-      probny: { dni: 7, przestrzen_mb: 100, kredyty: 300, skrzynki: 0, wersjonowanie: 0, synchronizacja: 0 },
-      przestrzen_mb: 1024, skrzynki_poczty: 1, wersjonowanie: false, synchronizacja: false,
-      limity: { zadania_rownolegle: 4, plik_mb: 2048, automatyzacje: 0, konta: 1 },
-      cena_miesiac_gr: 8900, cena_rok_gr: 0, oplata_za_miejsce: false, cena_miejsca_miesiac_gr: 0,
-      cena_miejsca_rok_gr: 0, miejsca_min: 1, do_kupienia: { miesiac: true, rok: false },
-    },
-  ],
-} as unknown as CennikPubliczny;
+const CENNIK = cennikUmowy();
 
 /** Serwer w miniaturze: odpowiedzi API, z których korzystają strony (także po hydratacji). */
 function odpowiedz(url: string): unknown {
@@ -199,14 +185,14 @@ describe("prerender: tekst i hydratacja", () => {
     expect(tekstHero).toContain("Technologia, która pracuje za Ciebie.");
     expect(tekstHero).toContain("Pobierz Nexus");
     expect(tekstHero).not.toContain("Pobieram");
-    for (const odznaka of ["Bez instalacji", "Bez rejestracji", "Działa w przeglądarce", "Windows · Android · iPhone"]) {
+    for (const odznaka of ["Bez instalacji", "Działa w przeglądarce", "Windows · Android · iPhone"]) {
       expect(tekstHero).toContain(odznaka);
     }
     for (const usuniety of ["Nowość", "Bez sklepu z aplikacjami", "Opisujesz wynik"]) expect(tekstHero).not.toContain(usuniety);
-    const probne = [...hero.querySelectorAll('a[href="/wyprobuj"]')].map((a) => spacje(a.textContent ?? ""));
-    expect(probne).toEqual(["Bez rejestracji"]);
-    // Kwota z cennika serwera jest w odpowiedzi o cenie (dane FAQPage), nie tylko treść zapasowa.
-    expect(wynik.html).toMatch(/89[,.]00\s?zł|89\s?zł/);
+    expect(tekstHero).not.toContain("Bez rejestracji");
+    expect(wynik.html).not.toContain('href="/wyprobuj"');
+    // Kwota netto z cennika Home jest w odpowiedzi o cenie (dane FAQPage), nie tylko treść zapasowa.
+    expect(wynik.html).toMatch(/889\s?zł miesięcznie netto/);
     expect(zgloszone).toEqual([]);
     expect(po).toBe(przed);
   });

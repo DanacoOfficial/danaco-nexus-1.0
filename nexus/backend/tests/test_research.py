@@ -740,8 +740,9 @@ def api_client(
     knowledge = FakeKnowledge()
     with TestClient(create_app(settings)) as client:
         client.app.state.knowledge = knowledge  # type: ignore[attr-defined]
-        # Konto klienta bez opłaconego planu (cztery zadania naraz), z zapasem salda.
-        zaloguj(client, home.bez_planu(KONTO_RESEARCH, saldo=100_000, przydzielone=100_000).sub)
+        # Konto klienta w najniższym planie z asystentem (cztery zadania naraz), z zapasem salda.
+        konto = home.plan(KONTO_RESEARCH, "premium", "aktywna", saldo=100_000, przydzielone=100_000)
+        zaloguj(client, konto.sub)
         yield client, knowledge, settings
 
 

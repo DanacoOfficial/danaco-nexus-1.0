@@ -1,0 +1,28 @@
+# Aplikacja Windows Nexusa
+
+## Cel
+
+Aplikacja okienkowa Nexusa dla Windows (Electron) z agentem PowerShell.
+
+## Kto korzysta
+
+Zespół Nexusa (programiści i agenci) oraz bramka wydań `deploy/wydania`.
+
+## Wykaz
+
+| Plik/katalog | Rola | Kto tworzy | Trwały |
+|---|---|---|---|
+| `README.md` | ten opis | zespół (git) | tak |
+| `assets/` | ikony i kroje pisma pakowane do aplikacji | zespół (git) | tak |
+| `src/` | kod aplikacji: proces główny, okna, agent | zespół (git) | tak |
+| `test/` | testy jednostkowe aplikacji | zespół (git) | tak |
+| `.gitignore` | pliki pomijane przez git | zespół (git) | tak |
+| `buduj.sh` | budowa instalatora | zespół (git) | tak |
+| `osv-scanner.toml` | wyjątki skanera podatności zależności | zespół (git) | tak |
+| `package-lock.json` | zamrożone wersje zależności npm (generuje npm) | zespół (git) | tak |
+| `package.json` | manifest pakietu npm: zależności i skrypty | zespół (git) | tak |
+| `podpisz.sh` | podpis instalatora | zespół (git) | tak |
+
+## Sprzątanie
+
+Zmiany wyłącznie commitem w tym repozytorium; zbędny plik usuwa się `git rm` i wpisem w tym wykazie. Plików roboczych, kopii i wyników uruchomień tu się nie zostawia.

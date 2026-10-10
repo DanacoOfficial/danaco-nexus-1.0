@@ -136,7 +136,7 @@ async def dokoncz(
     if "nexus" not in roszczenia.get("nexus_apps", []):
         raise BladLogowania("brak-dostepu", "Konto bez dostępu do aplikacji nexus.", wpis.dalej)
     sub = uuid.UUID(str(roszczenia["sub"]))
-    await konta.zapisz(database, sub, {**roszczenia, "dostep": True}, konto_probne=False)
+    await konta.zapisz(database, sub, {**roszczenia, "dostep": True})
     nazwa = str(roszczenia.get("name") or roszczenia.get("email") or "")
     return Zalogowanie(sub=sub, nazwa=nazwa, dalej=wpis.dalej, tokeny=wydane)
 

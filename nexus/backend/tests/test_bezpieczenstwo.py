@@ -1,8 +1,8 @@
-"""Testy poprawek bezpieczeństwa nowych powierzchni publicznych: konta, chmura, pokaz.
+"""Testy poprawek bezpieczeństwa nowych powierzchni publicznych: konta, chmura, krótkie odpowiedzi modelu.
 
 Każdy test opisuje jedno nadużycie, które przed poprawką było możliwe: wejście konta
-klienta do panelu redakcyjnego portalu, obejście limitu kont próbnych nagłówkiem przekazania,
-przejęcie cudzej rozmowy przez import z chmury i wyciek treści błędu serwera do gościa pokazu.
+klienta do panelu redakcyjnego portalu, przejęcie cudzej rozmowy przez import z chmury
+i wyciek treści błędu serwera w krótkiej odpowiedzi modelu.
 """
 
 from __future__ import annotations
@@ -28,30 +28,15 @@ from test_api import HEADERS, client, przygotuj_baze, settings  # noqa: F401
 from test_biuro_cloud import FakeNextcloud
 from test_izolacja_kont import zaloguj, zaloz_konto, zapelnij_przestrzen  # noqa: F401
 
-from nexus import model_krotki as model_pokazu
+from nexus import model_krotki
 from nexus.api.auth import SSO_USER_HEADER
 from nexus.config import Settings
 from nexus.db import ADMIN_OWNER, Conversation, Database, StoredFile
-from nexus.demo.gotowosc import NA_ZYWO
-from nexus.demo.przebieg import (
-    BLAD_DLA_GOSCIA,
-    WLASCICIEL_POKAZU,
-    Przebieg,
-    Wykonanie,
-    _kontekst,
-    uruchom,
-    ustawienia_demo,
-)
-from nexus.demo.scenariusze import Krok, Scenariusz
-from nexus.demo.sesje import BladPiaskownicy, Piaskownica
 from nexus.platnosci.uprawnienia import opis_przestrzeni
 from nexus.pulpit import MEMORY_BROKER, online_computers
 from nexus.tools import pc as narzedzia_pc
-from nexus.tools.base import ToolContext, ToolError
+from nexus.tools.base import ToolContext
 
-# Adres, który przed poprawką wystarczyło podać w nagłówku, aby licznik prób liczył
-# każde żądanie osobno.
-PODSZYCIE = "203.0.113.%s"
 KLIENT_POCZTA = "klient@example.com"
 
 
@@ -79,38 +64,6 @@ def test_panel_portalu_otwarty_dla_administratora(
     przygotuj_baze(settings)
     zaloguj(client, "admin")
     assert client.get("/api/portal/admin/wiadomosci").status_code == 200
-
-
-def test_konto_probne_nie_redaguje_portalu(
-    client: TestClient,  # noqa: F811
-    settings: Settings,  # noqa: F811
-) -> None:
-    """Gość bez rejestracji dostaje sesję aplikacji — i nadal żadnego wpływu na portal."""
-    przygotuj_baze(settings)
-    assert client.post("/api/auth/gosc", headers=HEADERS).status_code == 200
-    nowa = client.post(
-        "/api/portal/admin/tresci",
-        json={"kind": "blog", "title": "Wpis gościa", "status": "opublikowany"},
-        headers=HEADERS,
-    )
-    assert nowa.status_code == 403, "konto próbne publikowało treść na stronie publicznej"
-    assert client.get("/api/portal/stan").json()["admin"] is False
-
-
-# --- limit kont próbnych: nagłówek przekazania nie może pochodzić od klienta ---
-
-
-def test_naglowek_przekazania_nie_omija_limitu_kont_probnych(
-    client: TestClient,  # noqa: F811
-    settings: Settings,  # noqa: F811
-) -> None:
-    """Zmienny ``X-Forwarded-For`` nie rozdziela limitu kont próbnych na wiele adresów."""
-    przygotuj_baze(settings)
-    for numer in range(settings.goscie_na_adres):
-        naglowki = {**HEADERS, "X-Forwarded-For": PODSZYCIE % numer}
-        assert client.post("/api/auth/gosc", headers=naglowki).status_code == 200
-    odmowa = client.post("/api/auth/gosc", headers={**HEADERS, "X-Forwarded-For": PODSZYCIE % 99})
-    assert odmowa.status_code == 429, "każdy nagłówek zakładał konta próbne od nowa"
 
 
 # --- import z chmury: plik i rozmowa należą do konta, które go zleciło ---
@@ -192,70 +145,26 @@ def test_chmura_nie_dolaczy_plikow_do_cudzej_rozmowy(
     assert odpowiedz.status_code == 404, "pliki dopisywały się do rozmowy innego konta"
 
 
-# --- pokaz: komunikat dla gościa bez treści z serwera ---
+# --- krótka odpowiedź modelu: komunikat bez treści z serwera ---
 
 
-def test_model_pokazu_nie_podaje_sciezki_programu(tmp_path: Path) -> None:
+def test_model_krotki_nie_podaje_sciezki_programu(tmp_path: Path) -> None:
     """Nieudane uruchomienie programu opisuje fakt, a nie ścieżkę na serwerze."""
-    uruchamiacz = model_pokazu._domyslny_uruchamiacz(5)
+    uruchamiacz = model_krotki._domyslny_uruchamiacz(5)
     brakujacy = str(tmp_path / "nie-ma-takiego-programu")
-    with pytest.raises(model_pokazu.BladModelu) as blad:
+    with pytest.raises(model_krotki.BladModelu) as blad:
         uruchamiacz([brakujacy], {}, tmp_path)
     assert brakujacy not in str(blad.value)
 
 
-def test_model_pokazu_nie_powtarza_bledu_silnika() -> None:
-    """Treść błędu silnika zostaje w dzienniku — gość dostaje samo stwierdzenie faktu."""
-    with pytest.raises(model_pokazu.BladModelu) as blad:
-        model_pokazu.odczytaj_odpowiedz('{"is_error": true, "result": "klucz sk_live_tajny odrzucony"}')
+def test_model_krotki_nie_powtarza_bledu_silnika() -> None:
+    """Treść błędu silnika zostaje w dzienniku — użytkownik dostaje samo stwierdzenie faktu."""
+    with pytest.raises(model_krotki.BladModelu) as blad:
+        model_krotki.odczytaj_odpowiedz('{"is_error": true, "result": "klucz sk_live_tajny odrzucony"}')
     assert "sk_live_tajny" not in str(blad.value)
 
 
-def _scenariusz_z_bledem(komunikat: str, wyjatek: type[Exception] = RuntimeError) -> Scenariusz:
-    def polecenie(_postep: Any) -> str:
-        raise wyjatek(komunikat)
-
-    return Scenariusz(
-        id="test-bledu",
-        tytul="Scenariusz testowy",
-        opis="Krok, który kończy się nieprzewidzianym wyjątkiem.",
-        wiadomosc="",
-        przyklady=(),
-        kroki=(Krok(etykieta="Krok", polecenie=polecenie),),
-    )
-
-
-def test_przebieg_pokazu_nie_ujawnia_tresci_wyjatku(settings: Settings) -> None:  # noqa: F811
-    """Nieprzewidziany wyjątek przebiegu nie wraca do przeglądarki gościa swoją treścią."""
-    tajemnica = "/danaco/dane/haslo-bazy"
-    piaskownica = Piaskownica(settings)
-    sesja = piaskownica.utworz("198.51.100.7")
-    wykonanie = Wykonanie(settings=settings, piaskownica=piaskownica, pauza=False)
-
-    async def run() -> Przebieg:
-        przebieg = uruchom(wykonanie, sesja, _scenariusz_z_bledem(tajemnica), NA_ZYWO, [])
-        assert przebieg.zadanie is not None
-        await przebieg.zadanie
-        return przebieg
-
-    przebieg = asyncio.run(run())
-    assert przebieg.stan == "blad"
-    assert tajemnica not in przebieg.blad
-
-
 # --- logowanie jednokrotne do chmury: tylko właściciel instalacji ---
-
-
-def test_sso_nie_wpuszcza_konta_probnego_do_chmury(
-    client: TestClient,  # noqa: F811
-    settings: Settings,  # noqa: F811
-) -> None:
-    """Sesja konta próbnego nie wydaje nagłówka, którym Caddy loguje konto w Nextcloud."""
-    przygotuj_baze(settings)
-    assert client.post("/api/auth/gosc", headers=HEADERS).status_code == 200
-    odpowiedz = client.get("/api/auth/sso")
-    assert odpowiedz.status_code == 204
-    assert SSO_USER_HEADER.lower() not in odpowiedz.headers, "gość wchodził do chmury właściciela"
 
 
 def test_sso_nie_wpuszcza_konta_klienta_do_chmury(
@@ -285,7 +194,7 @@ def test_sso_wpuszcza_wlasciciela_instalacji(
 # --- przekaźnik komputera: komputer należy do konta, które wydało klucz ---
 
 
-def test_konto_probne_nie_widzi_komputera_wlasciciela(
+def test_konto_klienta_nie_widzi_komputera_wlasciciela(
     client: TestClient,  # noqa: F811
     settings: Settings,  # noqa: F811
 ) -> None:
@@ -299,10 +208,11 @@ def test_konto_probne_nie_widzi_komputera_wlasciciela(
         gniazdo.send_json({"type": "auth", "token": klucz.json()["token"], "host": "BIURO-PC"})
         assert gniazdo.receive_json()["type"] == "ready"
         assert [item["host"] for item in client.get("/api/pulpit/komputery").json()] == ["BIURO-PC"]
-        assert client.post("/api/auth/gosc", headers=HEADERS).status_code == 200
+        zaloz_konto(settings, KLIENT_POCZTA)
+        zaloguj(client, KLIENT_POCZTA)
         widziane = client.get("/api/pulpit/komputery")
         assert widziane.status_code == 200, widziane.text
-        assert widziane.json() == [], "konto próbne sięgało do komputera właściciela instalacji"
+        assert widziane.json() == [], "konto klienta sięgało do komputera właściciela instalacji"
 
 
 def test_wykaz_komputerow_rozdziela_konta() -> None:
@@ -347,64 +257,6 @@ def test_narzedzie_pc_pyta_o_komputery_swojego_konta(
     narzedzia_pc.pc_info(kontekst, narzedzia_pc.PcInfoInput())
     assert przekazane["owner"] == str(konto), "narzędzie pytało o cudze komputery"
     assert przekazane["owner"] != str(ADMIN_OWNER)
-
-
-# --- pokaz: błąd narzędzia i modelu bez treści z serwera ---
-
-
-def test_przebieg_pokazu_nie_ujawnia_bledu_narzedzia(settings: Settings) -> None:  # noqa: F811
-    """Błąd narzędzia niesie ścieżkę programu i stderr — gość dostaje sam fakt błędu."""
-    tajemnica = "/danaco/programy/qpdf zakończył się błędem (2)"
-    piaskownica = Piaskownica(settings)
-    sesja = piaskownica.utworz("198.51.100.8")
-    wykonanie = Wykonanie(settings=settings, piaskownica=piaskownica, pauza=False)
-
-    async def run() -> Przebieg:
-        scenariusz = _scenariusz_z_bledem(tajemnica, ToolError)
-        przebieg = uruchom(wykonanie, sesja, scenariusz, NA_ZYWO, [])
-        assert przebieg.zadanie is not None
-        await przebieg.zadanie
-        return przebieg
-
-    przebieg = asyncio.run(run())
-    assert przebieg.stan == "blad"
-    assert tajemnica not in przebieg.blad
-    assert przebieg.blad == BLAD_DLA_GOSCIA
-
-
-def test_przebieg_pokazu_nie_ujawnia_bledu_modelu(settings: Settings) -> None:  # noqa: F811
-    """To samo dotyczy błędu silnika modelu, który w treści niesie dane uruchomienia."""
-    tajemnica = "klucz sk_live_tajny odrzucony"
-    piaskownica = Piaskownica(settings)
-    sesja = piaskownica.utworz("198.51.100.9")
-    wykonanie = Wykonanie(settings=settings, piaskownica=piaskownica, pauza=False)
-
-    async def run() -> Przebieg:
-        scenariusz = _scenariusz_z_bledem(tajemnica, model_pokazu.BladModelu)
-        przebieg = uruchom(wykonanie, sesja, scenariusz, NA_ZYWO, [])
-        assert przebieg.zadanie is not None
-        await przebieg.zadanie
-        return przebieg
-
-    przebieg = asyncio.run(run())
-    assert przebieg.stan == "blad" and tajemnica not in przebieg.blad
-
-
-def test_przebieg_pokazu_powtarza_komunikat_piaskownicy(settings: Settings) -> None:  # noqa: F811
-    """Komunikaty piaskownicy pisane są dla gościa, więc mają wracać dosłownie."""
-    powod = "Poczekaj na zakończenie bieżącego przebiegu."
-    piaskownica = Piaskownica(settings)
-    sesja = piaskownica.utworz("198.51.100.10")
-    wykonanie = Wykonanie(settings=settings, piaskownica=piaskownica, pauza=False)
-
-    async def run() -> Przebieg:
-        scenariusz = _scenariusz_z_bledem(powod, BladPiaskownicy)
-        przebieg = uruchom(wykonanie, sesja, scenariusz, NA_ZYWO, [])
-        assert przebieg.zadanie is not None
-        await przebieg.zadanie
-        return przebieg
-
-    assert asyncio.run(run()).blad == powod
 
 
 # --- import z chmury: przydział przestrzeni planu obowiązuje tak samo jak przy wgraniu ---
@@ -477,14 +329,15 @@ def _projekt_wlasciciela(
     assert utworzony.status_code == 201, utworzony.text
 
 
-def test_konto_probne_nie_siega_do_projektu_wlasciciela(
+def test_konto_klienta_nie_siega_do_projektu_wlasciciela(
     client: TestClient,  # noqa: F811
     settings: Settings,  # noqa: F811
 ) -> None:
-    """Gość zakładał projekt, widział cudze i uruchamiał w nich programy prawami serwera."""
+    """Konto klienta zakładało projekt, widziało cudze i uruchamiało w nich programy prawami serwera."""
     _projekt_wlasciciela(client, settings)
-    assert client.post("/api/auth/gosc", headers=HEADERS).status_code == 200
-    assert client.get("/api/kod/projekty").json() == [], "konto próbne widziało cudzy projekt"
+    zaloz_konto(settings, KLIENT_POCZTA)
+    zaloguj(client, KLIENT_POCZTA)
+    assert client.get("/api/kod/projekty").json() == [], "konto klienta widziało cudzy projekt"
     assert client.get("/api/kod/projekty/projekt-wlasciciela/drzewo").status_code == 404
     polecenie = client.post(
         "/api/kod/projekty/projekt-wlasciciela/polecenie",
@@ -501,7 +354,8 @@ def test_zadanie_w_tle_nie_wchodzi_do_cudzego_projektu(
 ) -> None:
     """Tryb Kod uruchamia agenta w katalogu projektu — nazwa cudzego projektu jest odrzucana."""
     _projekt_wlasciciela(client, settings)
-    assert client.post("/api/auth/gosc", headers=HEADERS).status_code == 200
+    zaloz_konto(settings, KLIENT_POCZTA)
+    zaloguj(client, KLIENT_POCZTA)
     zlecone = client.post(
         "/api/agenci/zadania",
         json={"text": "Zbuduj projekt", "mode": "code", "workspace": "projekt-wlasciciela"},
@@ -530,19 +384,20 @@ def test_terminal_projektu_nie_czyta_plikow_serwera(
 # --- Twórca stron: strona należy do konta, które ją założyło ---
 
 
-def test_konto_probne_nie_kasuje_strony_wlasciciela(
+def test_konto_klienta_nie_kasuje_strony_wlasciciela(
     client: TestClient,  # noqa: F811
     settings: Settings,  # noqa: F811
 ) -> None:
-    """Gość widział wszystkie strony instalacji i mógł skasować witrynę właściciela."""
+    """Konto klienta widziało wszystkie strony instalacji i mógł skasować witrynę właściciela."""
     przygotuj_baze(settings)
     zaloguj(client, "admin")
     strona = client.post("/api/strony", json={"title": "Strona właściciela"}, headers=HEADERS)
     assert strona.status_code == 201, strona.text
     adres = strona.json()["address"]
 
-    assert client.post("/api/auth/gosc", headers=HEADERS).status_code == 200
-    assert client.get("/api/strony").json() == [], "konto próbne widziało cudzą stronę"
+    zaloz_konto(settings, KLIENT_POCZTA)
+    zaloguj(client, KLIENT_POCZTA)
+    assert client.get("/api/strony").json() == [], "konto klienta widziało cudzą stronę"
     assert client.get(f"/api/strony/{adres}").status_code == 404
     zmiana = client.patch(f"/api/strony/{adres}", json={"title": "Przejęta"}, headers=HEADERS)
     assert zmiana.status_code == 404
@@ -561,7 +416,7 @@ def test_wykazy_zadan_nie_pokazuja_cudzych_rozmow(
     client: TestClient,  # noqa: F811
     settings: Settings,  # noqa: F811
 ) -> None:
-    """Gość czytał tytuły rozmów, opisy podagentów i błędy zadań całej instalacji."""
+    """Konto klienta czytało tytuły rozmów, opisy podagentów i błędy zadań całej instalacji."""
     przygotuj_baze(settings)
     zaloguj(client, "admin")
     rozmowa = client.post("/api/conversations", json={}, headers=HEADERS).json()
@@ -575,23 +430,12 @@ def test_wykazy_zadan_nie_pokazuja_cudzych_rozmow(
     assert [item["title"] for item in zadania["active"]] == ["Tajne rozliczenie kwartału"]
     assert zadania["config"]["queued"] == 1
 
-    assert client.post("/api/auth/gosc", headers=HEADERS).status_code == 200
-    goscia = client.get("/api/agenci/zadania").json()
-    assert goscia["active"] == [] and goscia["finished"] == []
-    assert goscia["config"]["queued"] == 0
-    assert client.get("/api/w-toku").json() == [], "konto próbne widziało cudze zadania w toku"
-
-
-# --- pokaz: narzędzia piaskownicy nie pracują jako właściciel instalacji ---
-
-
-def test_narzedzia_pokazu_pracuja_na_koncie_pokazu(settings: Settings) -> None:  # noqa: F811
-    """Kontekst narzędzia bez konta przyjmuje właściciela instalacji — pokaz ma własne."""
-    piaskownica = Piaskownica(settings)
-    sesja = piaskownica.utworz("198.51.100.11")
-    kontekst = _kontekst(ustawienia_demo(settings), sesja, threading.Event())
-    assert kontekst.owner_id == WLASCICIEL_POKAZU
-    assert kontekst.owner_id != ADMIN_OWNER, "narzędzia pokazu pracowały jako właściciel instalacji"
+    zaloz_konto(settings, KLIENT_POCZTA)
+    zaloguj(client, KLIENT_POCZTA)
+    klienta = client.get("/api/agenci/zadania").json()
+    assert klienta["active"] == [] and klienta["finished"] == []
+    assert klienta["config"]["queued"] == 0
+    assert client.get("/api/w-toku").json() == [], "konto klienta widziało cudze zadania w toku"
 
 
 # --- chmura osobista: podgląd pliku z tą samą normalizacją typu, co pliki rozmowy ---

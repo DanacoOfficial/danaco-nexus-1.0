@@ -5,7 +5,7 @@
 (żadnych kont próbnych ani formularzy). Wypisuje JSON: meta robots, adres kanoniczny, tytuł, H1,
 liczbę słów, obecność kwot, odpowiedź FAQ o cenie i listę przerwanych żądań.
 
-Użycie (środowisko z Playwright, np. ``/danaco/programy/bin/python-przegladarka``):
+Użycie (środowisko z Playwright, np. ``/danaco-nexus/danaco-programs/bin/python-przegladarka``):
 
     render_kontrola.py https://danaco-nexus.pl [ścieżka ...]
 """

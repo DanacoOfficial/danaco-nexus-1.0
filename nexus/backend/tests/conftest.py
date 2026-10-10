@@ -251,7 +251,7 @@ PRODUCTION_ONLY_SETTINGS = (
 
 
 # Testy narzędzi, które sprawdzają zachowanie **po** kontroli piaskownicy (bubblewrap).
-# Na runnerze CI (bez bwrap i bez /danaco/programy) narzędzie odmawia wcześniej — „piaskownica
+# Na runnerze CI (bez bwrap i bez /danaco-nexus/danaco-programs) narzędzie odmawia wcześniej — „piaskownica
 # nie działa na tym serwerze” — i test nie ma czego sprawdzić. Na serwerze biegną w bramce wydań.
 WYMAGAJA_PIASKOWNICY = frozenset(
     {
@@ -270,7 +270,6 @@ WSPOLNE_ZASOBY = frozenset(
         "test_kod_terminal.py",
         "test_przegladarka_agenta.py",
         "test_przegladarka_na_zywo.py",
-        "test_przegladarka_na_zywo_gosc.py",
     }
 )
 

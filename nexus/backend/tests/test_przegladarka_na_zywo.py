@@ -1382,8 +1382,9 @@ def test_katalog_gniazd_zostaje_w_tmpdir_o_dlugosci_jak_na_produkcji(
 ) -> None:
     """Usługi API i robocza mają PrivateTmp, więc gniazdo musi leżeć we wspólnym TMPDIR.
 
-    Na produkcji ``TMPDIR=/danaco-projects/danaco-nexus-1.0/nexus/produkcja/dane/tmp``; obie ścieżki gniazd
-    (produkcja i przedsionek) muszą się mieścić w limicie 107 bajtów.
+    Na produkcji
+    ``TMPDIR=/danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/production/nexus/data/tmp``;
+    obie ścieżki gniazd (produkcja i przedsionek) muszą się mieścić w limicie 107 bajtów.
     """
     import tempfile
 

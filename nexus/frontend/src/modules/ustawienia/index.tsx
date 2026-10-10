@@ -13,7 +13,7 @@ import { oznaczNowosciPrzeczytane } from "../../nowosci";
 import { deviceLabel, disablePush, enablePush, pushStatus, type PushStatus } from "../../shell/push";
 import { SettingsIcon } from "../../shell/icons";
 import { ustawMotyw, type ThemeChoice } from "../../theme";
-import { ADRES_ZALOZENIA_KONTA, adresPaneluKonta } from "../../kontoHome";
+import { adresPaneluKonta } from "../../kontoHome";
 import { buttonClass } from "../_biuro/ui";
 import { ModuleHeader } from "../_tworczy/ui";
 import { MODULES } from "../registry";
@@ -31,7 +31,9 @@ interface Profil {
   nazwa: string;
   email: string;
   plan: string;
-  gosc: boolean;
+  /** Czy plan obejmuje asystenta Nexus (usługa `agent` w Nexus Home) i gdzie wybiera się plan. */
+  asystent: boolean;
+  plany: string;
   wlasne_konto: boolean;
 }
 
@@ -51,10 +53,11 @@ const MOTYWY: Array<{ wartosc: ThemeChoice; nazwa: string; opis: string }> = [
 ];
 
 const NAZWY_PLANOW: Record<string, string> = {
-  probny: "Konto próbne",
-  osobisty: "Osobisty",
-  pro: "Pro",
-  zespol: "Grupa",
+  free: "Nexus Free",
+  standard: "Personal Standard",
+  premium: "Personal Premium",
+  professional: "Professional",
+  ultra: "Ultra AI",
   administrator: "Administrator instalacji",
 };
 
@@ -74,7 +77,7 @@ function Sekcja({
 }) {
   return (
     // `min-w-0`: bez tego kafel jako element siatki bierze szerokość najdłuższej treści
-    // (adres e-mail konta próbnego to jeden nierozdzielny wyraz) i na telefonie wychodzi
+    // (długi adres e-mail konta to jeden nierozdzielny wyraz) i na telefonie wychodzi
     // poza ekran — pomiar pokazał kafel 506 px w kolumnie szerokiej na 358 px.
     <section className="min-w-0 rounded-2xl border border-line bg-raised p-5">
       <h2 className="font-heading text-base font-semibold text-fg">{tytul}</h2>
@@ -148,30 +151,31 @@ function Konto({ profil }: { profil: Profil | null }) {
           <dd className="min-w-0 truncate text-fg">{NAZWY_PLANOW[profil.plan] ?? (profil.plan || "–")}</dd>
         </div>
       </dl>
-      {profil.gosc && (
+      {!profil.asystent && (
         <p className="mt-3 rounded-lg bg-hover px-3 py-2 text-sm text-muted">
-          Pracujesz na koncie próbnym – rozmowy i pliki znikną razem z nim. Załóż własne konto, żeby
-          zachować pracę.
+          Twój plan nie obejmuje asystenta Nexus. Rozmowy i zlecenia ruszą po wyborze planu z asystentem.
         </p>
       )}
       <div className="mt-4 flex flex-wrap items-center gap-3 border-t border-line/60 pt-4">
-        {profil.gosc ? (
-          <a href={ADRES_ZALOZENIA_KONTA} className={`${buttonClass.primary} ui-nacisk`}>
-            Załóż konto
+        {!profil.asystent && (
+          <a href={profil.plany} target="_blank" rel="noopener" className={`${buttonClass.primary} ui-nacisk`}>
+            Wybierz plan
           </a>
-        ) : (
-          profil.wlasne_konto && (
-            <a href={adresPaneluKonta()} className={`${buttonClass.primary} ui-nacisk`}>
-              Zarządzaj kontem
-            </a>
-          )
+        )}
+        {profil.wlasne_konto && (
+          <a
+            href={adresPaneluKonta()}
+            className={`${profil.asystent ? buttonClass.primary : buttonClass.secondary} ui-nacisk`}
+          >
+            Zarządzaj kontem
+          </a>
         )}
         <Button variant="secondary" onClick={() => void wyloguj()}>
           Wyloguj
         </Button>
         <span role="status" className="text-sm text-muted">{stan}</span>
       </div>
-      {profil.wlasne_konto && !profil.gosc && (
+      {profil.wlasne_konto && (
         <p className="mt-3 text-xs text-muted">Nazwę, hasło, plan i płatności zmienisz w panelu konta Nexus Home.</p>
       )}
     </Sekcja>

@@ -129,7 +129,7 @@ export const METADANE_MODULOW: readonly MetadaneModulu[] = [
   {
     id: "kalendarz",
     label: "Kalendarz",
-    description: "Terminy i spotkania: widok tygodnia i miesiąca, planowanie z Nexusem, synchronizacja z telefonem w planach Pro i Grupa.",
+    description: "Terminy i spotkania: widok tygodnia i miesiąca, planowanie z Nexusem, synchronizacja z telefonem w planach z synchronizacją.",
     icon: CalendarIcon,
     order: 42,
   },

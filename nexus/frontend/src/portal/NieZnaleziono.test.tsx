@@ -17,7 +17,7 @@ describe("NieZnalezionoStrony", () => {
     expect(naglowek.textContent).toBe("Tu nic nie ma – ale Nexus czeka obok");
     expect(screen.getByRole("link", { name: "Strona produktu" }).getAttribute("href")).toBe("/");
     expect(screen.getByRole("link", { name: "Portal" }).getAttribute("href")).toBe("/portal");
-    expect(screen.getByRole("link", { name: "Kontakt" }).getAttribute("href")).toBe("/portal/kontakt");
+    expect(screen.getByRole("link", { name: "Kontakt" }).getAttribute("href")).toBe("https://danaco-nexus.pl/kontakt");
   });
 
   it("wyłącza indeksowanie", async () => {
@@ -48,6 +48,6 @@ describe("NieZnalezionoStrony", () => {
     const nawiguj = vi.fn();
     render(<NieZnalezionoStrony nawiguj={nawiguj} />);
     fireEvent.click(screen.getByRole("link", { name: "Kontakt" }));
-    expect(nawiguj).toHaveBeenCalledWith("/portal/kontakt");
+    expect(nawiguj).toHaveBeenCalledWith("https://danaco-nexus.pl/kontakt");
   });
 });

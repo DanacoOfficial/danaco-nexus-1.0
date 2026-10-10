@@ -80,11 +80,8 @@ def wczytaj_strony(plik: Path = PLIK_STRON_SEO) -> dict[str, Znaczniki]:
     }
 
 
-#: Adresy publiczne o stałej treści: strona produktu (``/``, ``/start``), piaskownica i strony
-#: portalu. ``/start`` to ta sama strona produktu co korzeń — kanoniczny i og:url wskazują „/”.
-#: ``/wyprobuj`` jest poza indeksem i mapą witryny: konto próbne powstaje dopiero po kliknięciu
-#: „Zacznij” (nie przy wczytaniu adresu), ale robot bez skryptów widzi tam wyłącznie ekran wejścia;
-#: stroną docelową dla wyszukiwań „bez rejestracji” jest wpis ``/portal/blog/konto-probne``.
+#: Adresy publiczne o stałej treści: strona produktu (``/``, ``/start``) i strony portalu.
+#: ``/start`` to ta sama strona produktu co korzeń — kanoniczny i og:url wskazują „/”.
 #: Zgodność z tym, co ustawia przeglądarka, pilnuje jedno źródło (plik JSON) i ``test_znaczniki``.
 STALE: dict[str, Znaczniki] = wczytaj_strony()
 
@@ -137,7 +134,6 @@ def strona_portalu(sciezka: str) -> bool:
 TRASY_APLIKACJI = (
     "/",
     "/start",
-    "/wyprobuj",
     "/zaloguj",
     "/czat",
     "/c/<uuid>",

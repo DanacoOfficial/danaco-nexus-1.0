@@ -8,7 +8,7 @@ export const WSTEP_BLOGA =
   "Tu opisujemy, jak Nexus zmienia się z wydania na wydanie i jak wykorzystać go na co dzień: przy rachunkach, umowach, zdjęciach, nagraniach i poczcie. " +
   "Każdy wpis pokazuje jedną sytuację, polecenie, które ją rozwiązuje, i wynik, który odbierasz w rozmowie. " +
   "Piszemy prosto i bez obietnic bez pokrycia – razem z opisem tego, czego Nexus nie zrobi. " +
-  "Zajrzyj tu, zanim zlecisz agentowi pierwsze zadanie, albo wróć, gdy chcesz wiedzieć, co nowego wchodzi do produktu: plany, konto próbne, prywatność i katalog narzędzi. " +
+  "Zajrzyj tu, zanim zlecisz agentowi pierwsze zadanie, albo wróć, gdy chcesz wiedzieć, co nowego wchodzi do produktu: plany, prywatność i katalog narzędzi. " +
   "Wybierz wpis i przełóż go na własne papiery.";
 
 export const WSTEP_WIEDZY =

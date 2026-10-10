@@ -179,6 +179,18 @@ async def zmien_katalog(
         if payload.parent_id == katalog_id:
             raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "Katalog nie może być swoim rodzicem.")
         await _katalog(database, payload.parent_id, owner)
+        # Przeniesienie do własnego podkatalogu zrobiłoby z drzewa pętlę bez korzenia.
+        async with database.session() as session:
+            przodek: uuid.UUID | None = payload.parent_id
+            while przodek is not None:
+                if przodek == katalog_id:
+                    raise HTTPException(
+                        status.HTTP_422_UNPROCESSABLE_CONTENT,
+                        "Katalogu nie można przenieść do jego podkatalogu.",
+                    )
+                przodek = await session.scalar(
+                    select(KatalogPlikow.parent_id).where(KatalogPlikow.id == przodek)
+                )
     async with database.session() as session:
         rekord = await session.get(KatalogPlikow, katalog_id)
         assert rekord is not None

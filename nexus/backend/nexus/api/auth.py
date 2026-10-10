@@ -8,7 +8,6 @@ refresh token Home (``nexus.home.sesje``). Żądania zmieniające stan wymagają
 
 from __future__ import annotations
 
-import asyncio
 import hashlib
 import ipaddress
 import logging
@@ -16,11 +15,9 @@ import time
 import uuid
 from collections import deque
 from collections.abc import Callable
-from dataclasses import dataclass
 from datetime import timedelta
-from pathlib import Path
 from typing import Any
-from urllib.parse import quote, urlsplit
+from urllib.parse import quote, urlencode, urlsplit
 
 from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
 from fastapi.responses import RedirectResponse
@@ -28,9 +25,8 @@ from sqlalchemy import select
 
 from nexus.chmura_konta import konto_chmury
 from nexus.db import ADMIN_OWNER, Database, DeviceToken, UserSession, utcnow
-from nexus.home import klient, konta, logowanie, sesje
+from nexus.home import konta, logowanie, sesje
 from nexus.home.zasob import sprawdz_token_dostepu, token_z_naglowka
-from nexus.models.konta_home import KontoHome
 
 #: Domyślna nazwa ciasteczka sesji; obowiązująca pochodzi z ustawień (``NEXUS_COOKIE_NAME``).
 COOKIE_NAME = "nexus_session"
@@ -39,6 +35,7 @@ SAFE_METHODS = frozenset({"GET", "HEAD", "OPTIONS"})
 #: Ciasteczko z ``state`` logowania w toku: powrót z Home musi trafić do tej samej przeglądarki.
 CIASTECZKO_LOGOWANIA = "nexus_logowanie_home"
 SCIEZKA_LOGOWANIA = "/api/auth/home"
+KAMPANIA = frozenset({"utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term", "z"})
 NAZWA_ADMINISTRATORA = "Administrator"
 
 router = APIRouter(prefix="/api/auth", tags=["auth"])
@@ -137,7 +134,7 @@ def client_ip(request: Request) -> str:
 
     Nagłówek liczy się wyłącznie w żądaniu z pętli zwrotnej i brany jest jego ostatni wpis –
     ten dopisuje proxy z adresu, który samo zobaczyło. Wpisy wcześniejsze przysyła klient,
-    więc ufanie pierwszemu pozwalało obejść licznik logowań, limit kont próbnych i tempo
+    więc ufanie pierwszemu pozwalało obejść licznik logowań i tempo
     piaskownicy jednym nagłówkiem.
     """
     peer = request.client.host if request.client else ""
@@ -260,7 +257,7 @@ async def require_admin(sesja: UserSession = Depends(require_session)) -> UserSe
 
 
 def _ciasteczko_sesji(response: Response, settings: Any, token: str, czas: timedelta) -> None:
-    """Ustawia ciasteczko sesji — identycznie dla logowania i dla konta próbnego."""
+    """Ustawia ciasteczko sesji po logowaniu kontem Home."""
     response.set_cookie(
         settings.cookie_name,
         token,
@@ -274,13 +271,19 @@ def _ciasteczko_sesji(response: Response, settings: Any, token: str, czas: timed
     )
 
 
+def _domena(request: Request) -> str | None:
+    domena = request.app.state.settings.cookie_domain.lstrip(".")
+    host = request.url.hostname or ""
+    return domena if domena and (host == domena or host.endswith(f".{domena}")) else None
+
+
 def _na_ekran_logowania(kod: str, dalej: str = "/") -> RedirectResponse:
     return RedirectResponse(f"/zaloguj?blad={kod}&next={quote(dalej, safe='')}", status_code=302)
 
 
 @router.get("/home/zaloguj", include_in_schema=False)
 async def zaloguj_home(request: Request, next: str = "/") -> Response:
-    """Początek logowania kontem Nexus Home: przekierowanie na ``/oauth/authorize`` Home."""
+    """Logowanie kontem Home; ``state`` w domenie nadrzędnej (strona ``nexus.`` wraca na ``app.``)."""
     settings = request.app.state.settings
     if not (settings.home_url and settings.public_url):
         return _na_ekran_logowania("niedostepne", next)
@@ -294,6 +297,7 @@ async def zaloguj_home(request: Request, next: str = "/") -> Response:
         secure=settings.cookie_secure,
         samesite="lax",
         path=SCIEZKA_LOGOWANIA,
+        domain=_domena(request),
     )
     return odpowiedz
 
@@ -311,7 +315,7 @@ async def powrot_home(request: Request) -> Response:
     except logowanie.BladLogowania as blad:
         logger.info("Logowanie kontem Nexus Home nieudane: %s", blad.kod)
         odmowa = _na_ekran_logowania(blad.kod, blad.dalej)
-        odmowa.delete_cookie(CIASTECZKO_LOGOWANIA, path=SCIEZKA_LOGOWANIA)
+        odmowa.delete_cookie(CIASTECZKO_LOGOWANIA, path=SCIEZKA_LOGOWANIA, domain=_domena(request))
         return odmowa
     token = sesje.nowy_token()
     czas = timedelta(days=settings.session_days)
@@ -326,7 +330,7 @@ async def powrot_home(request: Request) -> Response:
         wynik.tokeny,
     )
     odpowiedz = RedirectResponse(wynik.dalej, status_code=302, headers={"Cache-Control": "no-store"})
-    odpowiedz.delete_cookie(CIASTECZKO_LOGOWANIA, path=SCIEZKA_LOGOWANIA)
+    odpowiedz.delete_cookie(CIASTECZKO_LOGOWANIA, path=SCIEZKA_LOGOWANIA, domain=_domena(request))
     _ciasteczko_sesji(odpowiedz, settings, token, czas)
     return odpowiedz
 
@@ -342,210 +346,20 @@ async def zaloz_konto_home(request: Request) -> Response:
     """Zakładanie konta w Home z powrotem do logowania Nexusa (adres z NEXUS_HOME_POWROT_DOZWOLONE)."""
     settings = request.app.state.settings
     adres = f"{settings.home_url.rstrip('/')}/zaloz-konto"
+    parametry = {}
     if settings.public_url:
-        powrot = f"{settings.public_url.rstrip('/')}/api/auth/home/zaloguj"
-        adres = f"{adres}?next={quote(powrot, safe='')}"
+        parametry["next"] = f"{settings.public_url.rstrip('/')}/api/auth/home/zaloguj"
+    parametry |= {nazwa: tekst[:200] for nazwa, tekst in request.query_params.items() if nazwa in KAMPANIA}
+    if parametry:
+        adres = f"{adres}?{urlencode(parametry, quote_via=quote, safe='')}"
     return RedirectResponse(adres, status_code=302)
-
-
-def grupa_adresu(ip: str) -> str:
-    """Adres, od którego liczy się limit kont próbnych: IPv4 cały, IPv6 — sieć /64.
-
-    Operator daje zwykle jednemu łączu całą sieć /64, więc licznik po pełnym adresie IPv6
-    obchodziłoby się zmianą ostatnich bitów adresu. Adres IPv4 zapisany w IPv6 liczy się jak IPv4.
-    """
-    try:
-        adres = ipaddress.ip_address(ip)
-    except ValueError:
-        return ip
-    if isinstance(adres, ipaddress.IPv6Address) and adres.ipv4_mapped is not None:
-        return str(adres.ipv4_mapped)
-    if isinstance(adres, ipaddress.IPv6Address):
-        return str(ipaddress.IPv6Network(f"{adres}/64", strict=False))
-    return str(adres)
-
-
-def etap_licznika(settings: Any) -> str:
-    """Znacznik etapu w kluczach Valkey: produkcja i przedsionek dzielą serwer Valkey.
-
-    Pochodzi z katalogu danych etapu, więc nie wymaga osobnego ustawienia.
-    """
-    return hashlib.sha256(str(Path(settings.data_dir).resolve()).encode()).hexdigest()[:8]
-
-
-class LicznikKontGoscia:
-    """Ile kont próbnych wolno założyć z jednego adresu (IPv6: z sieci /64) na dobę.
-
-    Licznik w pamięci procesu zerował się przy każdym wydaniu i był osobny dla każdego
-    procesu API. Teraz żyje w Valkey (``INCR`` z czasem życia doby, klucz ze skrótem adresu
-    z solą, osobny dla etapu), a bez Valkey — albo przy jego awarii — liczy konta próbne
-    z adresu z ostatniej doby w bazie (sesje zapisują adres). Obie drogi przetrwają restart.
-    """
-
-    def __init__(
-        self,
-        ile: int,
-        redis_url: str = "",
-        etap: str = "",
-        sol: str = "",
-        okno_sekund: int = 86_400,
-        klient: Any = None,
-    ) -> None:
-        self._ile = ile
-        self._url = redis_url
-        self._etap = etap
-        self._sol = sol
-        self._okno = okno_sekund
-        self._klient: Any = klient
-
-    def _klucz(self, ip: str) -> str:
-        skrot = hashlib.sha256(f"{self._sol}|{grupa_adresu(ip)}".encode()).hexdigest()[:32]
-        return f"nexus:goscie:{self._etap}:{skrot}"
-
-    async def _z_valkey(self, ip: str) -> bool | None:
-        """Rezerwacja w Valkey; ``None``, gdy Valkey nie jest ustawiony albo nie odpowiada."""
-        if self._klient is None and not self._url:
-            return None
-        try:
-            if self._klient is None:
-                import redis.asyncio as redis
-
-                self._klient = redis.from_url(self._url, socket_timeout=2, socket_connect_timeout=2)
-            klucz = self._klucz(ip)
-            # Zwiększenie i czas życia w jednej transakcji; EXPIRE NX nadaje go tylko kluczowi bez
-            # wygaśnięcia, więc licznik zawsze wygasa (inaczej adres byłby zablokowany na zawsze),
-            # także taki, który stracił czas życia wcześniej.
-            async with self._klient.pipeline(transaction=True) as potok:
-                potok.incr(klucz)
-                potok.expire(klucz, self._okno, nx=True)
-                licznik, _ = await potok.execute()
-            return int(licznik) <= self._ile
-        except Exception as blad:  # noqa: BLE001 - awaria Valkey: liczy baza
-            logger.warning(
-                "Licznik kont próbnych: Valkey niedostępny (%s) — liczy baza.", blad.__class__.__name__
-            )
-            return None
-
-    async def _z_bazy(self, database: Database, ip: str) -> bool:
-        """Konta próbne założone z tego adresu (grupy adresów) w oknie — z sesji zapisanych w bazie."""
-        od = utcnow() - timedelta(seconds=self._okno)
-        async with database.session() as session:
-            adresy = (
-                await session.execute(
-                    select(UserSession.owner_id, UserSession.ip_address)
-                    .join(KontoHome, KontoHome.sub == UserSession.owner_id)
-                    .where(KontoHome.konto_probne.is_(True), KontoHome.utworzone_at >= od)
-                )
-            ).all()
-        grupa = grupa_adresu(ip)
-        konta = {wiersz.owner_id for wiersz in adresy if grupa_adresu(wiersz.ip_address or "") == grupa}
-        return len(konta) < self._ile
-
-    async def rezerwuj(self, database: Database, ip: str) -> Rezerwacja:
-        """Rezerwacja miejsca na konto próbne z tego adresu: czy wolno i czy policzył ją Valkey."""
-        wynik = await self._z_valkey(ip)
-        if wynik is not None:
-            return Rezerwacja(dozwolona=wynik, w_valkey=True)
-        return Rezerwacja(dozwolona=await self._z_bazy(database, ip), w_valkey=False)
-
-    async def zarezerwuj(self, database: Database, ip: str) -> bool:
-        """Czy z tego adresu wolno założyć kolejne konto próbne (Valkey od razu je liczy)."""
-        return (await self.rezerwuj(database, ip)).dozwolona
-
-    async def zwolnij(self, ip: str, rezerwacja: Rezerwacja) -> None:
-        """Oddaje rezerwację, gdy konto próbne nie powstało do końca.
-
-        Tylko rezerwację policzoną w Valkey — baza liczy wyłącznie konta, które mają już sesję.
-        Zmniejszenie idzie jednym skryptem: tylko istniejący licznik większy od zera, bez zakładania
-        klucza (bez czasu życia) i bez osobnego kasowania. Błąd Valkey zostawia rezerwację do końca doby.
-        """
-        if not (rezerwacja.dozwolona and rezerwacja.w_valkey) or self._klient is None:
-            return
-        try:
-            await self._klient.eval(ZWOLNIENIE_LUA, 1, self._klucz(ip))
-        except Exception as blad:  # noqa: BLE001 - zwolnienie nie może przesłonić błędu zakładania
-            logger.warning(
-                "Licznik kont próbnych: nie udało się oddać rezerwacji (%s).", blad.__class__.__name__
-            )
-
-
-@dataclass(frozen=True)
-class Rezerwacja:
-    """Wynik ``LicznikKontGoscia.rezerwuj``: czy wolno założyć konto i czy liczył je Valkey."""
-
-    dozwolona: bool
-    w_valkey: bool
-
-
-#: Zmniejszenie licznika kont próbnych tylko wtedy, gdy klucz istnieje i jest większy od zera —
-#: DECR na brakującym kluczu założyłby go z wartością -1 i bez czasu życia.
-ZWOLNIENIE_LUA = """
-local wartosc = tonumber(redis.call('GET', KEYS[1]) or '0')
-if wartosc > 0 then
-  return redis.call('DECR', KEYS[1])
-end
-return 0
-"""
-
-
-# Konto próbne: pełna aplikacja bez rejestracji. Zakłada je Nexus Home na prośbę Nexusa (klucz
-# aplikacji): adres techniczny, losowe hasło, którego nikt nie zna — wejście daje wyłącznie
-# ciasteczko sesji wydane przy zakładaniu konta.
-GOSC_NAZWA = "Konto próbne"
-GOSC_DNI = 2
-
-
-@router.post("/gosc")
-async def gosc(request: Request, response: Response) -> dict[str, str]:
-    """Wejście do aplikacji bez rejestracji: własne konto próbne w Home, własna przestrzeń w Nexusie.
-
-    Gość dostaje to samo okno co klient płacący — rozmowę, pliki i narzędzia — tyle że na koncie,
-    które wygasa i ma przydział startowy z okresu próbnego (nadaje go Home).
-    """
-    sprawdz_naglowek(request)
-    settings = request.app.state.settings
-    database: Database = request.app.state.database
-    limit: LicznikKontGoscia = request.app.state.goscie
-    ip = client_ip(request)
-    rezerwacja = await limit.rezerwuj(database, ip)
-    if not rezerwacja.dozwolona:
-        raise HTTPException(
-            status.HTTP_429_TOO_MANY_REQUESTS,
-            "Z tego łącza założono już kilka kont próbnych. Załóż zwykłe konto albo spróbuj jutro.",
-        )
-    utworzone = False
-    try:
-        try:
-            dane = await klient.zaloz_konto_probne(settings)
-        except klient.BladHome as blad:
-            logger.warning("Konto próbne: Nexus Home nie założył konta (%s).", blad)
-            raise HTTPException(
-                status.HTTP_503_SERVICE_UNAVAILABLE, "Wejście bez rejestracji jest chwilowo niedostępne."
-            ) from None
-        sub = uuid.UUID(str(dane["sub"]))
-        await konta.zapisz(
-            database, sub, {"name": dane.get("name", GOSC_NAZWA), "dostep": True}, konto_probne=True
-        )
-        token = sesje.nowy_token()
-        czas = timedelta(days=GOSC_DNI)
-        await sesje.zaloz(
-            settings, database, sub, token_hash(token), czas, ip, request.headers.get("user-agent", "")
-        )
-        utworzone = True
-    finally:
-        if not utworzone:
-            # Konto nie powstało do końca (błąd albo przerwane żądanie) — rezerwacja wraca do puli
-            # adresu, inaczej nieudane próby zjadałyby dobowy limit kont próbnych z tego łącza.
-            await asyncio.shield(limit.zwolnij(ip, rezerwacja))
-    _ciasteczko_sesji(response, settings, token, czas)
-    return {"username": GOSC_NAZWA, "gosc": "1"}
 
 
 @router.post("/logout")
 async def logout(
     request: Request, response: Response, _: UserSession = Depends(require_session)
 ) -> dict[str, Any]:
-    """Wylogowanie z Nexusa; ``wyloguj`` to adres wylogowania w Home (pusty dla konta próbnego)."""
+    """Wylogowanie z Nexusa; ``wyloguj`` to adres wylogowania w Home (pusty dla administratora bez Home)."""
     database: Database = request.app.state.database
     id_token = await sesje.zakoncz(database, token_hash(token_sesji(request)))
     settings = request.app.state.settings
@@ -565,7 +379,10 @@ async def _sesja_ciasteczka(request: Request) -> UserSession | None:
     database: Database = request.app.state.database
     async with database.session() as session:
         record = await session.get(UserSession, token_hash(token))
-    return record if record is not None and record.expires_at >= utcnow() else None
+    if record is None or record.expires_at < utcnow():
+        return None
+    # Sesja cofnięta w Home nie może dalej wpuszczać do chmury.
+    return record if await sesje.sprawdz(request.app.state.settings, database, record) else None
 
 
 @router.get("/sso", include_in_schema=False)
@@ -573,7 +390,7 @@ async def sso(request: Request) -> Response:
     """Logowanie jednokrotne do chmury osobistej (wywoływane przez ``forward_auth`` Caddy).
 
     Nagłówek ``X-Nexus-User`` niesie konto Nextcloud właściciela instalacji, więc wydaje
-    go wyłącznie sesja właściciela. Konto klienta portalu i konto próbne mają taką samą
+    go wyłącznie sesja właściciela. Konto klienta ma taką samą
     sesję, a ciasteczko jedzie na poddomenę chmury — dostają 204 bez nagłówka, czyli
     własne logowanie chmury. Bez sesji strona logowania chmury przekierowuje do Nexusa.
     """
@@ -599,7 +416,7 @@ async def sso(request: Request) -> Response:
 
 @router.get("/me")
 async def me(request: Request, sesja: UserSession = Depends(require_session)) -> dict[str, str]:
-    """Nazwa zalogowanego konta (z Home), adres chmury osobistej (pusty, gdy brak) i znacznik konta próbnego.
+    """Nazwa zalogowanego konta (z Home), adres chmury osobistej (pusty, gdy brak).
 
     Adres chmury dostaje właściciel instalacji i konto z własnym kontem Nextcloud (plan z synchronizacją).
     """
@@ -612,7 +429,6 @@ async def me(request: Request, sesja: UserSession = Depends(require_session)) ->
         return {
             "username": nazwa or NAZWA_ADMINISTRATORA,
             "cloud_url": settings.chmura_public_url,
-            "gosc": "",
         }
     if wpis is None:
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Konto nie istnieje – zaloguj się ponownie.")
@@ -620,5 +436,4 @@ async def me(request: Request, sesja: UserSession = Depends(require_session)) ->
     return {
         "username": wpis.nazwa or wpis.email,
         "cloud_url": settings.chmura_public_url if chmura else "",
-        "gosc": "1" if wpis.konto_probne else "",
     }

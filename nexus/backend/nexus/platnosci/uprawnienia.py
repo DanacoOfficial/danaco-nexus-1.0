@@ -1,7 +1,7 @@
 """Egzekwowanie limitów planu po stronie serwera.
 
 Limity planu podaje Nexus Home (``/api/dostep/konta/{id}/rozliczenie``), nigdy dane przysłane przez
-klienta; członek opłaconej grupy dostaje je z planu Grupa założyciela. Nexus egzekwuje: przydział
+klienta. Nexus egzekwuje: przydział
 kredytów (``nexus/platnosci/kredyty.py``), liczbę zadań
 naraz (``nexus/api/conversations.py``), przestrzeń konta (``nexus/api/files.py``) i — przy
 włączonej bramce ``NEXUS_STRONY_LIMITY`` — liczba opublikowanych stron
@@ -9,7 +9,7 @@ włączonej bramce ``NEXUS_STRONY_LIMITY`` — liczba opublikowanych stron
 Rozmiar jednego pliku pozostaje ustawieniem serwera (``NEXUS_UPLOAD_LIMIT_MB``) wspólnym
 dla wszystkich planów, a ``automatyzacje`` nie mają jeszcze modułu, w którym dałoby się
 je sprawdzić — i dlatego katalog ich nie sprzedaje. Miejsca wpięcia i stan egzekwowania:
-``docs/platnosci/README.md`` rozdz. 9.
+``dokumentacja/platnosci/README.md`` rozdz. 9.
 """
 
 from __future__ import annotations
@@ -19,10 +19,10 @@ from dataclasses import dataclass
 
 from nexus.config import Settings, get_settings
 from nexus.home import rozliczenie
-from nexus.platnosci.pulapy import KLUCZ_DOMYSLNY, KLUCZ_PROBNY, odczytaj_pulapy
+from nexus.platnosci.pulapy import KLUCZ_DOMYSLNY, KLUCZ_PROBNY, PLAN_BEZ_OPLATY, odczytaj_pulapy
 
-#: Plan, od którego rada „przejdź na wyższy plan” traci sens (więcej miejsca dają tylko plany wyższe).
-PLAN_PODSTAWOWY = "osobisty"
+#: Plany z mniej niż największą przestrzenią (umowa planów platformy): rada „przejdź na wyższy plan” ma sens.
+PLANY_Z_MNIEJSZA_PRZESTRZENIA = frozenset({"free", "standard", "premium"})
 
 # Nazwa limitu → dopełniacz używany w komunikacie dla użytkownika.
 OPISY = {
@@ -68,7 +68,7 @@ class Limity:
     skrzynki: int = 0
     wersjonowanie: bool = False
     synchronizacja: bool = False
-    # Czy konto jest w okresie próbnym: zakres jest wtedy węższy niż w opłaconym planie.
+    # Konto bez opłaconego planu (plan `free`): zakres jest węższy niż w opłaconym planie.
     probny: bool = False
     # Ile stron konto może mieć opublikowanych naraz; ``STRONY_BEZ_LIMITU`` — bramka wyłączona.
     strony: int = STRONY_BEZ_LIMITU
@@ -115,13 +115,13 @@ def opis_rozmiaru(bajty: int) -> str:
 
 
 def jest_plan_z_wieksza_przestrzenia(limity: Limity) -> bool:
-    """Czy wyższy plan daje więcej miejsca: okres próbny i plan podstawowy mają najmniejszą przestrzeń."""
-    return limity.probny or limity.plan == PLAN_PODSTAWOWY
+    """Czy wyższy plan daje więcej miejsca (plany poniżej Professional)."""
+    return limity.probny or limity.plan in PLANY_Z_MNIEJSZA_PRZESTRZENIA
 
 
-#: Plany, ponad którymi nie ma planu z większą liczbą zadań naraz: w katalogu Nexus Home Pro i Grupa
-#: (``zespol``) mają po osiem zadań, więc rada „przejdź na wyższy plan” ma sens tylko poniżej Pro.
-PLANY_NAJWYZSZE = frozenset({"pro", "zespol", "bez_limitu"})
+#: Plany, ponad którymi nie ma planu z większą liczbą zadań naraz: w katalogu Nexus Home Professional
+#: i Ultra AI mają po osiem zadań, więc rada „przejdź na wyższy plan” ma sens tylko poniżej Professional.
+PLANY_NAJWYZSZE = frozenset({"professional", "ultra", "bez_limitu"})
 
 
 def jest_plan_z_wiekszym_limitem_zadan(limity: Limity) -> bool:
@@ -134,7 +134,7 @@ def komunikat_braku_miejsca(limity: Limity, zajete: int, nazwa: str = "") -> str
 
     Wspólny dla wysyłki (``nexus/api/files.py``) i importu z chmury
     (``nexus/api/modules/cloud.py``). Rada o wyższym planie pada tylko wtedy, gdy wyższy
-    plan daje więcej miejsca: Pro i Grupa mają po 2 GB na osobę.
+    plan daje więcej miejsca (``jest_plan_z_wieksza_przestrzenia``).
     """
     opis = opis_przestrzeni(limity.przestrzen_mb)
     wolne = limity.przestrzen_mb * 1024 * 1024 - zajete
@@ -154,8 +154,8 @@ def komunikat_braku_miejsca(limity: Limity, zajete: int, nazwa: str = "") -> str
 def limit_stron(kod: str, probny: bool) -> int:
     """Ile stron plan pozwala mieć opublikowanych naraz (``NEXUS_STRONY_LIMITY``, decyzja D13).
 
-    Pusty wpis to bramka wyłączona (``STRONY_BEZ_LIMITU``). Okres próbny, konto próbne i konto
-    bez opłaconego planu biorą klucz „probny” (bez niego 0); plan — swój kod, potem „*” (bez nich 0).
+    Pusty wpis to bramka wyłączona (``STRONY_BEZ_LIMITU``). Konto
+    bez opłaconego planu bierze klucz „probny” (bez niego 0); plan — swój kod, potem „*” (bez nich 0).
     """
     limity = odczytaj_pulapy(get_settings().strony_limity, "NEXUS_STRONY_LIMITY")
     if not limity:
@@ -199,7 +199,7 @@ def _z_rozliczenia(settings: Settings, stan: rozliczenie.Rozliczenie | None) -> 
         wersjonowanie=bool(wartosci.get("wersjonowanie", 0)),
         synchronizacja=bool(wartosci.get("synchronizacja", 0)),
         probny=stan.probny,
-        strony=limit_stron(stan.plan, stan.probny or stan.konto_probne),
+        strony=limit_stron(stan.plan, stan.probny or stan.plan == PLAN_BEZ_OPLATY),
     )
 
 

@@ -1,6 +1,6 @@
 """Korespondencja stała: szablony wiadomości (Jinja2), stałe wspólne i złożenie wiadomości.
 
-Szablony leżą w ``szablony_poczty/`` i są wynikiem generatora ``tools/poczta/build.py`` —
+Szablony leżą w ``szablony_poczty/`` i są wynikiem generatora ``narzedzia/poczta/build.py`` —
 zmienia się je tam, nie w pakiecie. Każda wiadomość ma wersję HTML i tekstową, temat
 z ``wiadomosci.json`` i zamknięty zestaw zmiennych: brak zmiennej albo zmienna spoza zestawu
 to błąd, a nie pusty tekst w wysłanej wiadomości (``StrictUndefined``).
@@ -17,10 +17,11 @@ from typing import Any
 from jinja2 import Environment, FileSystemLoader, StrictUndefined, Template
 
 from nexus.portal import formaty_poczty as formaty
+from nexus.portal.kanaly import ADRES_PLATFORMY
 from nexus.portal.ustawienia import PortalSettings
 
 KATALOG = Path(__file__).with_name("szablony_poczty")
-#: Wersja i data regulaminu — te same co ``WERSJA`` i ``OBOWIAZUJE_OD`` w ``tresc-prawna.ts``.
+#: Wersja i data regulaminu platformy w Nexus Home (https://danaco-nexus.pl/regulamin).
 REGULAMIN_WERSJA = "1.3.1"
 REGULAMIN_DATA = "7 października 2026"
 #: Obrazy i kroje wiadomości: katalog wersjonowany, żeby zmiana znaku nie zmieniała wiadomości już wysłanych.
@@ -76,8 +77,8 @@ def wspolne(portal: PortalSettings) -> dict[str, str]:
         "link_konta": f"{baza}/portal/konto",
         "link_planu": f"{baza}/m/platnosci",
         "link_ustawien": f"{baza}/m/ustawienia",
-        "link_regulaminu": f"{baza}/portal/regulamin",
-        "link_prywatnosci": f"{baza}/portal/prywatnosc",
+        "link_regulaminu": f"{ADRES_PLATFORMY}/regulamin",
+        "link_prywatnosci": f"{ADRES_PLATFORMY}/prywatnosc",
         "email_pomocy": portal.email_pomocy,
         "firma_nazwa": portal.firma_nazwa,
         "firma_adres": portal.firma_adres,

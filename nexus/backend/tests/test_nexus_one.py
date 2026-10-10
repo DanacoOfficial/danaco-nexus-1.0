@@ -67,9 +67,9 @@ def _bearer(token: str) -> dict[str, str]:
     return {"Authorization": f"Bearer {token}"}
 
 
-def _konto(home: AtrapaHome, plan: str | None = "pro", **pola: object) -> uuid.UUID:
+def _konto(home: AtrapaHome, plan: str | None = "professional", **pola: object) -> uuid.UUID:
     """Konto Home z planem dającym usługę Nexus (``plan=None`` — konto bez usługi)."""
-    return home.konto(plan=plan or "osobisty", nexus_active=plan is not None, **pola).sub
+    return home.konto(plan=plan or "premium", nexus_active=plan is not None, **pola).sub
 
 
 def test_brak_tokenu_zly_token_zly_odbiorca_i_zakres(client: TestClient, home: AtrapaHome) -> None:
@@ -147,10 +147,9 @@ def test_402_bez_aktywnego_planu(client: TestClient, home: AtrapaHome) -> None:
         assert (dane["kod"], dane["zakup_url"]) == ("wymagana_usluga_nexus", ZAKUP) and dane["komunikat"]
 
 
-def test_konto_goscia_bez_uslugi_nexus_one(client: TestClient, home: AtrapaHome) -> None:
-    assert client.post("/api/auth/gosc", headers=HEADERS).status_code == 200
-    gosc = next(wpis for wpis in home.konta.values() if wpis.konto_probne)
-    naglowek = _bearer(home.token_dostepu(gosc.sub))
+def test_konto_bez_planu_bez_uslugi_nexus_one(client: TestClient, home: AtrapaHome) -> None:
+    bez_planu = home.bez_planu()
+    naglowek = _bearer(home.token_dostepu(bez_planu.sub))
     odpowiedz = client.get("/api/conversations", headers=naglowek)
     assert odpowiedz.status_code == 402 and odpowiedz.json()["zakup_url"] == ZAKUP
     uprawnienia = client.get("/api/nexus-one/uprawnienia", headers=naglowek).json()
@@ -214,7 +213,7 @@ def test_brak_kredytow_ma_wlasny_kod(client: TestClient, home: AtrapaHome) -> No
 
 
 def test_sse_z_tokenem(client: TestClient, settings: Settings, home: AtrapaHome) -> None:
-    konto = _konto(home, "osobisty")
+    konto = _konto(home, "premium")
     naglowek = _bearer(home.token_dostepu(konto))
     rozmowa = client.post("/api/conversations", json={}, headers=naglowek).json()["id"]
 
@@ -264,7 +263,7 @@ def test_home_niedostepny_przy_sprawdzeniu_tokenu(client: TestClient, home: Atra
 
 
 @pytest.mark.parametrize(
-    ("plan", "aktywny"), [("osobisty", True), ("pro", True), ("zespol", True), (None, False)]
+    ("plan", "aktywny"), [("premium", True), ("professional", True), ("ultra", True), (None, False)]
 )
 def test_uprawnienia_wedlug_planu(
     client: TestClient, home: AtrapaHome, plan: str | None, aktywny: bool
@@ -292,15 +291,15 @@ def test_uprawnienia_bez_bearer_i_zakresu(client: TestClient, home: AtrapaHome) 
 
 
 def test_uprawnienia_czlonka_grupy_licza_kredyty_zalozyciela(client: TestClient, home: AtrapaHome) -> None:
-    zalozyciel = home.konto(plan="zespol", saldo=77)
+    zalozyciel = home.konto(plan="ultra", saldo=77)
     czlonek = home.konto(
-        plan="zespol",
+        plan="ultra",
         saldo=0,
         konto_rozliczeniowe=zalozyciel.sub,
         grupa={"id": str(uuid.uuid4()), "rola": "czlonek"},
     )
     dane = client.get("/api/nexus-one/uprawnienia", headers=_bearer(home.token_dostepu(czlonek.sub))).json()
-    assert (dane["plan"], dane["aktywny"], dane["kredyty"]) == ("zespol", True, 77)
+    assert (dane["plan"], dane["aktywny"], dane["kredyty"]) == ("ultra", True, 77)
 
 
 def test_administrator_instalacji_przez_konto_home(

@@ -4,7 +4,7 @@ import { useState } from "react";
 import { dataPolska, portalApi, type RodzajTresci, type SkrotTresci } from "../api";
 import { useZasob } from "../dane";
 import { okruszki, seoStrony, usePozycjonowanie } from "../seo";
-import { SCIEZKA } from "../../shell/route";
+import { ADRES_ZALOZENIA_KONTA, DOKUMENTY_PLATFORMY } from "../../kontoHome";
 import { sciezka, type PortalStrona } from "../trasy";
 import { Rozwijany } from "./Rozwijany";
 import { Komunikat, Ladowanie, NaglowekStrony, Odsylacz, Przycisk, Znacznik } from "../ui";
@@ -146,11 +146,11 @@ export function ListaWpisow({
               <Komunikat tekst="Ta sekcja czeka na pierwsze materiały." />
               <p className="mt-4 text-sm text-muted">
                 Zanim się zapełni:{" "}
-                <Odsylacz adres={SCIEZKA.piaskownica} className="odsylacz-w-tekscie">
-                  wypróbuj Nexusa bez rejestracji
+                <Odsylacz adres={ADRES_ZALOZENIA_KONTA} className="odsylacz-w-tekscie">
+                  załóż konto i sprawdź Nexusa na własnym zadaniu
                 </Odsylacz>{" "}
                 albo{" "}
-                <Odsylacz adres={sciezka("kontakt")} className="odsylacz-w-tekscie">
+                <Odsylacz adres={DOKUMENTY_PLATFORMY.kontakt} className="odsylacz-w-tekscie">
                   napisz, czego potrzebujesz
                 </Odsylacz>
                 .

@@ -11,6 +11,7 @@ wywołanie — test nie może zrestartować żadnej prawdziwej usługi.
 from __future__ import annotations
 
 import hashlib
+import importlib.util
 import json
 import os
 import re
@@ -32,8 +33,9 @@ Z = [f"2026010{nr}-120000-abc{nr:04d}" for nr in range(1, 9)]
 
 def _skrypty_wydan() -> Path | None:
     """Wspólne skrypty wydań: ze zbuduj.sh w trakcie budowy (WYDANIA_SKRYPTY), w repozytorium
-    głównym obok katalogu nexus/ albo w drzewie projektu na serwerze."""
+    głównym obok katalogu nexus/, w repositories/danaco-nexus-1.0 projektu albo w poprzednim układzie."""
     kandydaci = [os.environ.get("WYDANIA_SKRYPTY", ""), str(KORZEN.parent / "wydania")]
+    kandydaci += [str(KORZEN.parent / "danaco-nexus-1.0" / "wydania")]
     kandydaci += [str(sciezka / "repozytorium" / "wydania") for sciezka in KORZEN.parents]
     for kandydat in kandydaci:
         if kandydat and (Path(kandydat) / "uklad.sh").is_file() and (Path(kandydat) / "nexus.conf").is_file():
@@ -149,10 +151,10 @@ def repo(tmp_path: Path) -> Path:
     for plik in [*SKRYPTY.glob("*.sh"), *SKRYPTY.glob("*.py")]:
         shutil.copy2(plik, repo / "deploy" / "wydania" / plik.name)
     # Kontrole wołane przez bramkę (dryf node_modules, komentarze z historią i ich próg).
-    (repo / "tools" / "kontrola").mkdir(parents=True)
+    (repo / "narzedzia" / "kontrola").mkdir(parents=True)
     for wzorzec in ("*.mjs", "*.py", "*.prog"):
-        for plik in (KORZEN / "tools" / "kontrola").glob(wzorzec):
-            shutil.copy2(plik, repo / "tools" / "kontrola" / plik.name)
+        for plik in (KORZEN / "narzedzia" / "kontrola").glob(wzorzec):
+            shutil.copy2(plik, repo / "narzedzia" / "kontrola" / plik.name)
     atrapy = tmp_path / "bin"
     atrapy.mkdir()
     _atrapa(atrapy, "systemctl", ATRAPA_SYSTEMCTL)
@@ -161,6 +163,7 @@ def repo(tmp_path: Path) -> Path:
     _atrapa(atrapy, "uv", ATRAPA_UV)
     _atrapa(atrapy, "curl", ATRAPA_CURL)
     _atrapa(atrapy, "sendmail", ATRAPA_SENDMAIL)
+    _atrapa(atrapy, "e2e", 'echo "e2e $*" >> "$DZIENNIK_ATRAP"\n')
     return repo
 
 
@@ -183,6 +186,8 @@ def _srodowisko(tmp_path: Path, aplikacja: Path | None, **dodatkowe: str) -> dic
     env["DYM_LIMIT_S"] = "2"
     env["NEXUS_DYM_ADRES"] = "http://127.0.0.1:1"
     env["WYDANIA_REPOZYTORIUM"] = "0"
+    # Testy E2E platformy po przedsionku (wypchnij.sh) mają własne testy w repozytorium głównym.
+    env["WYDANIA_E2E"] = str(tmp_path / "bin" / "e2e")
     # Klienci natywni (Z53) mają własny test; bramka na atrapach buduje ich tylko jawnie
     # (test_bramka_uruchamia_testy_klientow), a certyfikat i klucz ze środowiska nie przenikają.
     env["NEXUS_WYDANIE_KLIENCI"] = "0"
@@ -195,7 +200,8 @@ def _srodowisko(tmp_path: Path, aplikacja: Path | None, **dodatkowe: str) -> dic
         konfiguracja.mkdir(exist_ok=True)
         (konfiguracja / "nexus.conf").write_text(
             f'. "{WYDANIA}/nexus.conf"\n'
-            f"KATALOG_APLIKACJI={aplikacja}\nKOD={tmp_path / 'repo'}\nSPRAWDZ_PLATFORME=0\n",
+            f"KATALOG_PROJEKTU={aplikacja.parent}\nELEMENT={aplikacja.name}\nKOD={tmp_path / 'repo'}\n"
+            "SPRAWDZ_PLATFORME=0\n",
             encoding="utf-8",
         )
         env["WYDANIA_KONFIGURACJA"] = str(konfiguracja)
@@ -773,11 +779,11 @@ def test_klienci_wersja_z_commita_manifest_i_podpis_warunkowy(repo: Path, tmp_pa
     assert _git(repo, env, "status", "--porcelain") == stan_przed
 
 
-def test_katalog_narzedzi_odtwarza_sie_z_kodu_bez_zmiany_liczby_programow(tmp_path: Path) -> None:
-    """Z45: hak `prebuild` nie może zmieniać pliku śledzonego — katalog narzędzi wynika z kodu.
+def test_katalog_narzedzi_odtwarza_sie_z_kodu_a_liczbe_programow_z_rejestru(tmp_path: Path) -> None:
+    """Z45: katalog narzędzi wynika z kodu, a liczba programów — z rejestru serwera, w dół do setek.
 
-    Liczba programów zależy od katalogu serwera, więc generator zostawia zapisaną, dopóki nie
-    dostanie `--odswiez-programy`; reszta pliku musi być taka jak zatwierdzona w repozytorium.
+    Poza wierszem `LICZBA_PROGRAMOW` plik musi być taki jak zatwierdzony w repozytorium, a liczba
+    to liczba programów rejestru zaokrąglona w dół do pełnych setek.
     """
     projekt = tmp_path / "projekt"
     skrypt = projekt / "frontend" / "scripts" / "narzedzia.py"
@@ -788,30 +794,88 @@ def test_katalog_narzedzi_odtwarza_sie_z_kodu_bez_zmiany_liczby_programow(tmp_pa
     cel.parent.mkdir(parents=True)
     cel.write_text("export const LICZBA_PROGRAMOW = 777;\n", encoding="utf-8")
 
-    def generuj(*argumenty: str) -> str:
-        polecenie = [sys.executable, str(skrypt), *argumenty]
-        wynik = subprocess.run(polecenie, capture_output=True, text=True, timeout=300, check=False)
-        assert wynik.returncode == 0, wynik.stderr
-        return cel.read_text(encoding="utf-8")
+    polecenie = [sys.executable, str(skrypt)]
+    wynik = subprocess.run(polecenie, capture_output=True, text=True, timeout=300, check=False)
+    assert wynik.returncode == 0, wynik.stderr
+    wygenerowany = cel.read_text(encoding="utf-8")
+
+    wpisy = sum(
+        len(json.loads(plik.read_text(encoding="utf-8"))["narzedzia"])
+        for plik in Path("/danaco-nexus/danaco-programs/katalog/rejestr").glob("*.json")
+    )
+    assert wpisy > 0, "brak rejestru programów serwera"
+    assert f"export const LICZBA_PROGRAMOW = {wpisy // 100 * 100};" in wygenerowany
+    dzialy = {
+        json.loads(plik.read_text(encoding="utf-8"))["dzial"]
+        for plik in Path("/danaco-nexus/danaco-programs/katalog/rejestr").glob("*.json")
+    }
+    assert f"export const LICZBA_DZIEDZIN_PROGRAMOW = {len(dzialy)};" in wygenerowany
+    zatwierdzony = (KORZEN / "frontend" / "src" / "dane" / "narzedzia.ts").read_text(encoding="utf-8")
 
     def bez_liczby(tekst: str) -> str:
-        return re.sub(r"LICZBA_PROGRAMOW = \d+;", "LICZBA_PROGRAMOW = N;", tekst)
+        return re.sub(r"(LICZBA_PROGRAMOW|LICZBA_DZIEDZIN_PROGRAMOW) = \d+;", r"\1 = N;", tekst)
 
-    wygenerowany = generuj()
-    assert "export const LICZBA_PROGRAMOW = 777;" in wygenerowany
-    zatwierdzony = (KORZEN / "frontend" / "src" / "dane" / "narzedzia.ts").read_text(encoding="utf-8")
     assert bez_liczby(wygenerowany) == bez_liczby(zatwierdzony), (
         "katalog narzędzi w repozytorium nie odpowiada rejestrowi w kodzie — "
         "cd frontend && npm run narzedzia, potem zatwierdź frontend/src/dane/narzedzia.ts"
     )
-    assert "LICZBA_PROGRAMOW = 777;" not in generuj("--odswiez-programy")
 
 
-NODE = shutil.which("node") or "/danaco/programy/kod/node/bin/node"
+def _skrypt_narzedzi() -> object:
+    plik = KORZEN / "frontend" / "scripts" / "narzedzia.py"
+    spec = importlib.util.spec_from_file_location("narzedzia_skrypt", plik)
+    assert spec and spec.loader
+    modul = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(modul)
+    return modul
 
-NPM = shutil.which("npm") or "/danaco/programy/kod/node/bin/npm"
 
-DRYF = KORZEN / "tools" / "kontrola" / "dryf-node-modules.mjs"
+@pytest.mark.parametrize("liczba", [1222, 1200, 2350])
+def test_liczba_programow_na_stronie_to_haslo(liczba: int) -> None:
+    assert _skrypt_narzedzi().liczba_programow_na_stronie(liczba) == 1200  # type: ignore[attr-defined]
+
+
+def test_haslo_ponad_liczba_w_rejestrze_ostrzega(capsys: pytest.CaptureFixture[str]) -> None:
+    assert _skrypt_narzedzi().liczba_programow_na_stronie(1100) == 1200  # type: ignore[attr-defined]
+    assert "rejestr ma 1100 programów" in capsys.readouterr().err
+
+
+def test_liczba_programow_to_wpisy_narzedzia_wszystkich_plikow_rejestru(tmp_path: Path) -> None:
+    for dzial, liczba in (("kod", 3), ("web", 2)):
+        wpisy = [{"polecenie": f"{dzial}-{i}"} for i in range(liczba)]
+        tresc = json.dumps({"dzial": dzial, "narzedzia": wpisy})
+        (tmp_path / f"{dzial}.json").write_text(tresc, encoding="utf-8")
+    skrypt = _skrypt_narzedzi()
+    assert skrypt.liczba_wpisow_rejestru(tmp_path) == 5  # type: ignore[attr-defined]
+    assert skrypt.liczba_dziedzin_rejestru(tmp_path) == 2  # type: ignore[attr-defined]
+
+
+def test_katalog_narzedzi_bez_rejestru_programow_przerywa_budowe(tmp_path: Path) -> None:
+    """Bez rejestru programów budowa staje z jasnym komunikatem zamiast podstawiać liczbę zastępczą."""
+    projekt = tmp_path / "projekt"
+    skrypt = projekt / "frontend" / "scripts" / "narzedzia.py"
+    skrypt.parent.mkdir(parents=True)
+    shutil.copy2(KORZEN / "frontend" / "scripts" / "narzedzia.py", skrypt)
+    (projekt / "backend").symlink_to(KORZEN / "backend")
+    cel = projekt / "frontend" / "src" / "dane" / "narzedzia.ts"
+    cel.parent.mkdir(parents=True)
+    cel.write_text("export const LICZBA_PROGRAMOW = 777;\n", encoding="utf-8")
+
+    srodowisko = {**os.environ, "NEXUS_REJESTR_PROGRAMOW": str(tmp_path / "brak-rejestru")}
+    polecenie = [sys.executable, str(skrypt)]
+    wynik = subprocess.run(
+        polecenie, capture_output=True, text=True, timeout=300, check=False, env=srodowisko
+    )
+    assert wynik.returncode == 1
+    assert "brak rejestru programów serwera" in wynik.stderr
+    assert cel.read_text(encoding="utf-8") == "export const LICZBA_PROGRAMOW = 777;\n"
+
+
+NODE = shutil.which("node") or "/danaco-nexus/danaco-programs/kod/node/bin/node"
+
+NPM = shutil.which("npm") or "/danaco-nexus/danaco-programs/kod/node/bin/npm"
+
+DRYF = KORZEN / "narzedzia" / "kontrola" / "dryf-node-modules.mjs"
 
 
 @pytest.mark.skipif(not Path(NODE).exists(), reason="brak node")
@@ -1013,7 +1077,7 @@ def test_bramka_uruchamia_testy_klientow(repo: Path, tmp_path: Path) -> None:
         "\n Test Files  6 passed (6)\n      Tests  73 passed (73)\n", encoding="utf-8"
     )
     (rozszerzenie / ".atrapa-kod").write_text("0", encoding="utf-8")
-    (repo / "tools" / "kontrola" / "komentarze-historia.prog").write_text("0\n", encoding="utf-8")
+    (repo / "narzedzia" / "kontrola" / "komentarze-historia.prog").write_text("0\n", encoding="utf-8")
     (repo / "frontend" / "src" / "nowy.ts").write_text(
         "// Wcześniej stał tu przycisk (28.09.2026).\nexport const x = 1;\n", encoding="utf-8"
     )
@@ -1438,11 +1502,11 @@ def test_diagnostyka_liczy_wersje_z_ustawienia(tmp_path: Path) -> None:
     dane = tmp_path / "dane"
     dane.mkdir()
 
-    wynik = check_miejsce(Settings(data_dir=dane, aplikacja_dir=str(aplikacja)))
+    wynik = check_miejsce(Settings(data_dir=dane, wersje_dir=str(aplikacja / "wersje")))
     assert "wydań na dysku: 3" in wynik.detail
 
     # Pusty parametr: katalog wydań liczony jak dotąd, od korzenia modułu.
-    domyslny = check_miejsce(Settings(data_dir=dane, aplikacja_dir=""))
+    domyslny = check_miejsce(Settings(data_dir=dane, wersje_dir=""))
     wersje = KORZEN / "wydania" / "wersje"
     ile = len(list(wersje.iterdir())) if wersje.is_dir() else 0
     if ile:

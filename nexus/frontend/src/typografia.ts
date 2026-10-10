@@ -1,5 +1,5 @@
 // Twarde spacje w tekstach strony produktu i portalu — te same reguły co w wiadomościach
-// (`tools/poczta/system.py`, funkcja `typografia`): jednoliterowy spójnik albo przyimek nie
+// (`narzedzia/poczta/system.py`, funkcja `typografia`): jednoliterowy spójnik albo przyimek nie
 // zostaje na końcu wiersza, myślnik nie zaczyna wiersza, liczba nie odrywa się od jednostki,
 // a skrót od tego, co po nim stoi.
 //

@@ -22,7 +22,7 @@ const zadanie: ActiveTask = {
 describe("powiadomienie o zadaniu", () => {
   it("nazywa stan według statusu zadania", () => {
     expect(opisZakonczenia("done").title).toBe("Zakończone");
-    expect(opisZakonczenia("error").title).toBe("Nie powiodło się");
+    expect(opisZakonczenia("failed").title).toBe("Nie powiodło się");
     expect(opisZakonczenia("cancelled").title).toBe("Anulowane");
   });
 

@@ -159,15 +159,22 @@ export function PocztaPage({ openConversation }: ModulePageProps) {
     async (append = false) => {
       if (folder === PENDING || !account) return;
       setError("");
+      // Lista folderu, z którego użytkownik już przeszedł gdzie indziej, nie trafia na ekran.
+      const zmieniony = () => {
+        const teraz = biezace.current;
+        return teraz.account !== account || teraz.folder !== folder || teraz.searching !== searching;
+      };
       try {
         const before = append && messages?.length ? messages[messages.length - 1].uid : undefined;
         const listing = searching
           ? await mailApi.search(account, folder, searching)
           : await mailApi.messages(account, folder, before);
+        if (zmieniony()) return;
         setMessages((current) => (append && current ? [...current, ...listing.messages] : listing.messages));
         setMore(!searching && listing.more);
         setTotal(listing.total);
       } catch (failure) {
+        if (zmieniony()) return;
         setError(describe(failure));
         setMessages([]);
       }

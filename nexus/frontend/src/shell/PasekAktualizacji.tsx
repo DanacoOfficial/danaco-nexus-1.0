@@ -7,7 +7,7 @@
 // otworzył szufladę z historią rozmów. Service worker sprawdza aktualizacje co godzinę,
 // więc niezauważona aktualizacja potrafiła czekać dowolnie długo.
 //
-// Pasek stoi tam, gdzie „brak połączenia” i „konto próbne” — pod nagłówkiem, na każdej
+// Pasek stoi tam, gdzie „brak połączenia” i pasek planu — pod nagłówkiem, na każdej
 // szerokości. Nie znika sam: zamknięcie jest decyzją użytkownika, a odświeżenie przeładuje
 // aplikację, więc nie można go zrobić bez pytania.
 

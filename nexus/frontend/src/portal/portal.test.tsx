@@ -228,8 +228,12 @@ describe("puste sekcje portalu", () => {
       </DostawcaNawigacji>,
     );
     await waitFor(() => expect(screen.getByText("Ta sekcja czeka na pierwsze materiały.")).toBeTruthy());
-    expect(screen.getByRole("link", { name: "wypróbuj Nexusa bez rejestracji" }).getAttribute("href")).toBe("/wyprobuj");
-    expect(screen.getByRole("link", { name: "napisz, czego potrzebujesz" }).getAttribute("href")).toBe("/portal/kontakt");
+    expect(screen.getByRole("link", { name: "załóż konto i sprawdź Nexusa na własnym zadaniu" }).getAttribute("href")).toBe(
+      "/api/auth/home/zaloz-konto",
+    );
+    expect(screen.getByRole("link", { name: "napisz, czego potrzebujesz" }).getAttribute("href")).toBe(
+      "https://danaco-nexus.pl/kontakt",
+    );
     expect(screen.queryByText(/Zajrzyj do dokumentacji/)).toBeNull();
   });
 
@@ -248,7 +252,7 @@ describe("puste sekcje portalu", () => {
     );
     await waitFor(() => expect(screen.getByText(/Spis dokumentacji jeszcze powstaje/)).toBeTruthy());
     expect(screen.queryByText(/Wybierz zagadnienie ze spisu obok/)).toBeNull();
-    expect(screen.getByRole("link", { name: "wypróbuj Nexusa bez rejestracji" })).toBeTruthy();
+    expect(screen.getByRole("link", { name: "załóż konto i sprawdź Nexusa na własnym zadaniu" })).toBeTruthy();
   });
 });
 

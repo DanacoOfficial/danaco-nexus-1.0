@@ -40,7 +40,6 @@ from nexus.tools import registry
 from nexus.usuwanie_konta import (
     sprzataj_przeterminowane,
     usun_osierocone_miniatury,
-    usun_wygasle_konta_probne,
     uzgodnij_konta_z_home,
 )
 
@@ -49,9 +48,8 @@ logger = logging.getLogger("nexus.worker")
 POLL_SECONDS = 1.0
 STALE_AFTER = timedelta(minutes=3)
 RECOVER_EVERY_SECONDS = 60.0
-# Konta próbne żyją dwa dni; sprzątanie co godzinę wystarcza, żeby „znikają razem
-# z kontem” było prawdą, a nie obciąża bazy.
-SPRZATANIE_GOSCI_CO_SEKUND = 3600.0
+# Przeterminowane sesje, logowania w toku i kolejka poczty: co godzinę, bez obciążania bazy.
+SPRZATANIE_CO_SEKUND = 3600.0
 # Kolejka poczty (wycofanie publikacji, zgłoszenia) — osobna pętla, żeby zajęte
 # miejsca na przebiegi agenta nie wstrzymywały wysyłki.
 KOLEJKA_POCZTY_CO_SEKUND = 10.0
@@ -293,11 +291,11 @@ class Worker:
                         logger.exception("Błąd odzyskiwania przerwanych zadań")
                 # Sprzątanie idzie obok kolejki: pierwsze po wdrożeniu obejmuje dziesiątki kont
                 # i każde pyta chmurę, a zadania agenta nie mogą w tym czasie stać.
-                if time.monotonic() - ostatnie_sprzatanie >= SPRZATANIE_GOSCI_CO_SEKUND and (
+                if time.monotonic() - ostatnie_sprzatanie >= SPRZATANIE_CO_SEKUND and (
                     sprzatanie is None or sprzatanie.done()
                 ):
                     ostatnie_sprzatanie = time.monotonic()
-                    sprzatanie = asyncio.create_task(self._sprzataj_konta_probne())
+                    sprzatanie = asyncio.create_task(self._sprzataj_przeterminowane())
                 if time.monotonic() - ostatnie_skrzynki >= PRACA_CO_SEKUND and (
                     skrzynki is None or skrzynki.done()
                 ):
@@ -342,14 +340,13 @@ class Worker:
         await self._events.close()
         await self._database.close()
 
-    async def _sprzataj_konta_probne(self) -> None:
+    async def _sprzataj_przeterminowane(self) -> None:
         try:
-            await usun_wygasle_konta_probne(self._settings, self._database)
             usuniete = await sprzataj_przeterminowane(self._database)
             if any(usuniete.values()):
                 logger.info("Sprzątanie przeterminowanych wpisów: %s", usuniete)
         except Exception:  # noqa: BLE001 - sprzątanie nie może zatrzymać procesu roboczego
-            logger.exception("Błąd sprzątania wygasłych kont próbnych")
+            logger.exception("Błąd sprzątania przeterminowanych wpisów")
         try:
             miniatury = await usun_osierocone_miniatury(self._settings, self._database)
             if miniatury:

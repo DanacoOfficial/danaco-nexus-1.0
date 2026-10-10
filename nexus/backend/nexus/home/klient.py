@@ -179,19 +179,6 @@ async def obciaz(
     )
 
 
-async def zaloz_konto_probne(settings: Settings) -> dict[str, Any]:
-    return _json(await _zadanie(settings, "POST", "/api/dostep/konta-probne"), 201)
-
-
-async def usun_konto_probne(settings: Settings, konto: uuid.UUID) -> None:
-    """Usuwa wygasłe konto próbne w Home; konto z płatnością (409) zostaje — ``KontoNiedostepne``."""
-    odpowiedz = await _zadanie(settings, "DELETE", f"/api/dostep/konta-probne/{konto}")
-    if odpowiedz.status_code == 409:
-        raise KontoNiedostepne(str(odpowiedz.json().get("detail", "")), 409)
-    if odpowiedz.status_code != 204:
-        raise BladHome(f"Nexus Home: nieoczekiwana odpowiedź {odpowiedz.status_code}.", odpowiedz.status_code)
-
-
 async def cennik(settings: Settings) -> dict[str, Any]:
     """Publiczny cennik planów Nexus Home (strona produktu Nexusa pokazuje te same kwoty)."""
     return _json(await _zadanie(settings, "GET", "/api/konto/platnosci/cennik", z_kluczem=False))

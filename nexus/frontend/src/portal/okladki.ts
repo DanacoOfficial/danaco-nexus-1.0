@@ -57,7 +57,6 @@ const TEMAT_ZNACZNIKA: Record<string, Temat> = {
   "pojęcia": "wiedza",
   plany: "firmy",
   cennik: "firmy",
-  "konto próbne": "firmy",
   wydanie: "funkcje",
   "urządzenia": "funkcje",
   formaty: "funkcje",

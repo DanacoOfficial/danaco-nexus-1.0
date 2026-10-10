@@ -30,7 +30,7 @@ Granice bezpieczeństwa (każda działa niezależnie od pozostałych):
    albo ``systemd-run`` nie działają, terminal odmawia — powłoka nigdy nie startuje bez izolacji,
    także dla właściciela instalacji.
 4. **Limity.** Zakres systemd (``systemd-run --user --scope``): pamięć, CPU, liczba procesów;
-   bezczynność (brak wejścia) kończy sesję; najwyżej 2 terminale na konto (Pro: 4).
+   bezczynność (brak wejścia) kończy sesję; najwyżej 2 terminale na konto (Professional i Ultra AI: 4).
 
 Sesje żyją w pamięci procesu API (jeden proces ``uvicorn``, bez ``--workers``): po zerwaniu
 połączenia powłoka działa jeszcze 60 s i można do niej wrócić (``?sesja=``), dostając ostatnie
@@ -83,6 +83,7 @@ from nexus.agent.runner import piaskownica_wlaczona, siec_hosta
 from nexus.api.auth import require_session, token_hash
 from nexus.config import Settings
 from nexus.db import UserSession, utcnow
+from nexus.home import sesje
 
 logger = logging.getLogger("nexus.terminal")
 
@@ -115,11 +116,12 @@ WIERSZE_MAX = 500
 CZAS_SIGHUP_S = 2.0
 
 #: Node przed systemem: ``npm`` (``#!/usr/bin/env node``) musi dostać Node z tego samego katalogu.
-PATH_NODE = ("/danaco/programy/kod/node/bin",)
+PATH_NODE = ("/danaco-nexus/danaco-programs/kod/node/bin",)
 PATH_SYSTEMOWY = ("/usr/local/bin", "/usr/bin", "/bin")
-#: Nakładki serwera (np. ``rm`` przenoszący do kosza ``/danaco/kosz``, niewidocznego w piaskownicy)
-#: idą za systemem: w powłoce projektu działają zwykłe programy, nakładki tylko dla brakujących nazw.
-PATH_NAKLADKI = ("/danaco/programy/bin",)
+#: Nakładki serwera (np. ``rm`` przenoszący do kosza ``/danaco-nexus/danaco-trash``, niewidocznego
+#: w piaskownicy) idą za systemem: w powłoce projektu działają zwykłe programy, nakładki tylko dla
+#: brakujących nazw.
+PATH_NAKLADKI = ("/danaco-nexus/danaco-programs/bin",)
 #: Nazwy spoza wykazu poleceń klienta (tożsamość produktu: bez nazw silnika AI w interfejsie).
 POLECENIA_UKRYTE = frozenset({"claude"})
 KATALOG_DOMOWY = ".terminal"
@@ -704,7 +706,8 @@ def _rozmiar_pty(master: int, wiersze: int, kolumny: int) -> None:
 
 
 def sciezka_programow() -> str:
-    """``PATH`` powłoki: Node łańcucha narzędzi, system, pozostałe katalogi ``/danaco/programy/…``
+    """``PATH`` powłoki: Node łańcucha narzędzi, system, pozostałe katalogi
+    ``/danaco-nexus/danaco-programs/…``
     z ``PATH`` serwera, na końcu nakładki serwera. System wygrywa z łańcuchem narzędzi celowo:
     ``python3`` ze środowisk wirtualnych serwera (tylko do odczytu) nie zasłania systemowego.
 
@@ -770,16 +773,23 @@ async def _konto(websocket: WebSocket, settings: Settings) -> uuid.UUID | None:
     token = websocket.cookies.get(settings.cookie_name, "")
     if not token:
         return None
-    async with websocket.app.state.database.session() as sesja:
+    database = websocket.app.state.database
+    async with database.session() as sesja:
         rekord = await sesja.get(UserSession, token_hash(token))
     if rekord is None or rekord.expires_at < utcnow():
+        return None
+    if not await sesje.sprawdz(settings, database, rekord):
         return None
     return rekord.owner_id
 
 
+#: Plany z większą liczbą terminali (``terminal_terminale_pro``); właściciel instalacji ma zwykły limit.
+PLANY_Z_WIEKSZA_LICZBA_TERMINALI = frozenset({"professional", "ultra"})
+
+
 async def _limit_terminali(websocket: WebSocket, settings: Settings, owner: uuid.UUID) -> int:
-    """Terminali na konto: plan Pro ma ``terminal_terminale_pro``, pozostałe (także właściciel
-    instalacji bez planu) ``terminal_terminale``."""
+    """Terminali na konto: Professional i Ultra AI mają ``terminal_terminale_pro``, pozostałe (także
+    właściciel instalacji bez planu) ``terminal_terminale``."""
     from nexus.platnosci.uprawnienia import limity_uzytkownika
 
     try:
@@ -787,7 +797,9 @@ async def _limit_terminali(websocket: WebSocket, settings: Settings, owner: uuid
     except Exception:  # noqa: BLE001 - błąd odczytu planu nie może dać większego limitu
         logger.exception("Terminal: nie udało się odczytać planu konta %s.", owner)
         return settings.terminal_terminale
-    return settings.terminal_terminale_pro if limity.plan == "pro" else settings.terminal_terminale
+    if limity.plan in PLANY_Z_WIEKSZA_LICZBA_TERMINALI:
+        return settings.terminal_terminale_pro
+    return settings.terminal_terminale
 
 
 async def _odmow(polaczenie: Polaczenie, zamkniecie: int, kod: str, komunikat: str = "") -> None:
@@ -890,7 +902,8 @@ async def terminal_projektu(
             komunikat = f"Masz już {limit} otwarte terminale – to najwięcej, na co pozwala Twój plan."
             if limit < settings.terminal_terminale_pro:
                 komunikat += (
-                    f" Zamknij jeden z nich albo przejdź na plan Pro ({settings.terminal_terminale_pro})."
+                    " Zamknij jeden z nich albo przejdź na plan Professional"
+                    f" ({settings.terminal_terminale_pro})."
                 )
             else:
                 komunikat += " Zamknij jeden z nich i spróbuj ponownie."

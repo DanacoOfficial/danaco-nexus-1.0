@@ -1,6 +1,6 @@
 """Pomiar koszyka zadań wzorcowych (S07): koszyk, pliki wejściowe, przebiegi przez API i zbiór z bazy.
 
-Skrypt `tools/pomiar/koszyk.py` uruchamia koordynator na przedsionku (zużywa limit silnika).
+Skrypt `narzedzia/pomiar/koszyk.py` uruchamia koordynator na przedsionku (zużywa limit silnika).
 Tu sprawdzamy go bez silnika: API zastępuje atrapa httpx, a bazę — SQLite z tabelami aplikacji.
 """
 
@@ -24,7 +24,7 @@ from nexus.db import Conversation, Database, Run, ToolCall, utcnow
 from nexus.models.konta_home import ObciazenieHome
 
 KORZEN = Path(__file__).resolve().parents[2]
-SKRYPT = KORZEN / "tools" / "pomiar" / "koszyk.py"
+SKRYPT = KORZEN / "narzedzia" / "pomiar" / "koszyk.py"
 
 
 @pytest.fixture(scope="module")
@@ -112,7 +112,7 @@ class AtrapaApi:
         assert zadanie.headers.get("x-nexus-request") == "1"
         if sciezka == "/api/auth/me":
             assert zadanie.headers.get("authorization") == f"Bearer {KLUCZ}"
-            return httpx.Response(200, json={"username": "Konto testowe", "cloud_url": "", "gosc": False})
+            return httpx.Response(200, json={"username": "Konto testowe", "cloud_url": ""})
         if sciezka == "/api/conversations":
             return httpx.Response(201, json={"id": str(uuid.uuid4())})
         if sciezka == "/api/files":

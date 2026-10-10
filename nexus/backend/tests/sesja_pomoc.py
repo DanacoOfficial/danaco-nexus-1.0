@@ -74,3 +74,4 @@ def zaloguj_przez_home(client: Any, home: Any, sub: uuid.UUID | None = None, dal
         params={"code": kod, "state": parametry["state"], "iss": ADRES},
         follow_redirects=False,
     )
+

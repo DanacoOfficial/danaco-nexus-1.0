@@ -1,8 +1,8 @@
-// Jeden pasek nawigacji całej witryny: strona produktu, portal, konto próbne i logowanie.
+// Jeden pasek nawigacji całej witryny: strona produktu, portal i logowanie.
 //
 // Stały u góry, 64 px. Nad pierwszym ekranem strony produktu przezroczysty, po przewinięciu
 // szklany; na pozostałych stronach szklany od pierwszej klatki (także w prerenderze).
-// Po prawej zawsze te same trzy wejścia: „Wypróbuj”, logowanie i „Pobierz Nexus”.
+// Po prawej zawsze te same wejścia: logowanie kontem Nexus Home i „Pobierz Nexus”.
 
 import { useEffect, useRef, useState } from "react";
 import { Mark } from "../components/icons";
@@ -10,7 +10,6 @@ import { PrzyciskInstalacji } from "../landing/InstallSection";
 import { PASMO, useWejscieDoAplikacji } from "../landing/uzyj";
 import { Odsylacz as OdsylaczPortalu } from "../portal/ui";
 import { LogotypStrony } from "../prerender/logotyp";
-import { SCIEZKA } from "../shell/route";
 import { ADRES_ZALOZENIA_KONTA } from "../kontoHome";
 import { kotwica, MATERIALY, type Miejsce, type Odsylacz } from "./mapa-witryny";
 import "./witryna.css";
@@ -25,7 +24,7 @@ export interface NawigacjaProps {
   adresLogo: string;
   /** Rozwijane „Materiały” w pasku (portal). */
   materialy?: boolean;
-  /** Bez odsyłaczy środka i menu (konto próbne, logowanie). */
+  /** Bez odsyłaczy środka i menu (logowanie). */
   prosty?: boolean;
 }
 
@@ -146,12 +145,6 @@ export function MenuMobilne({
           </nav>
           <div className="mt-4 flex flex-col gap-2 border-t border-line pt-4">
             <a
-              href={SCIEZKA.piaskownica}
-              className="flex h-11 items-center justify-center rounded-full border border-line text-sm font-medium text-fg transition-colors hover:bg-raised"
-            >
-              Wypróbuj bez rejestracji
-            </a>
-            <a
               href={wejscie.adres}
               className="flex h-11 items-center justify-center rounded-full text-sm font-medium text-muted transition-colors hover:text-fg"
             >
@@ -213,9 +206,6 @@ export function Nawigacja({ miejsce, odsylacze, biezacy, adresLogo, materialy = 
           </nav>
         )}
         <div className="ml-auto flex items-center gap-2">
-          <a href={SCIEZKA.piaskownica} className="pasek-zakladka hidden px-3 font-medium lg:inline-flex xl:px-4">
-            Wypróbuj
-          </a>
           <a href={wejscie.adres} className="pasek-zakladka hidden px-3 font-medium sm:inline-flex xl:px-4">
             {wejscie.etykieta}
           </a>

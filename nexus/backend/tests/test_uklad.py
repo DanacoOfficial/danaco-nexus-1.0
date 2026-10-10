@@ -1,0 +1,102 @@
+"""Układ katalogów etapów (``nexus.uklad``): układ projektu i poprzedni, wyznaczane z katalogu danych."""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+import pytest
+
+from nexus import uklad
+
+
+@pytest.mark.parametrize(
+    ("dane", "etap", "konfiguracja", "dowiazanie", "inny"),
+    [
+        (
+            "p/environments/production/nexus/data",
+            "produkcja",
+            "p/environments/production/nexus/config",
+            "p/environments/production/nexus/app",
+            "p/environments/staging/nexus",
+        ),
+        (
+            "p/environments/staging/nexus/data",
+            "przedsionek",
+            "p/environments/staging/nexus/config",
+            "p/environments/staging/nexus/app",
+            "p/environments/production/nexus",
+        ),
+        (
+            "p/nexus/produkcja/dane",
+            "produkcja",
+            "p/nexus/produkcja/konfiguracja",
+            "p/nexus/produkcja/biezaca",
+            "p/nexus/przedsionek",
+        ),
+        (
+            "p/nexus/przedsionek/dane",
+            "przedsionek",
+            "p/nexus/przedsionek/konfiguracja",
+            "p/nexus/przedsionek/wersja",
+            "p/nexus/produkcja",
+        ),
+    ],
+)
+def test_uklad_etapu_z_katalogu_danych(
+    dane: str, etap: str, konfiguracja: str, dowiazanie: str, inny: str
+) -> None:
+    wynik = uklad.uklad_etapu(Path(dane))
+    assert wynik is not None
+    assert (wynik.etap, wynik.konfiguracja, wynik.dowiazanie) == (etap, Path(konfiguracja), Path(dowiazanie))
+    drugi = "przedsionek" if etap == "produkcja" else "produkcja"
+    assert wynik.katalog_etapu(drugi) == Path(inny)
+    assert wynik.dane_etapu(drugi) == Path(inny) / Path(dane).name
+
+
+@pytest.mark.parametrize("dane", ["dane/app", "/tmp/x/data", "p/environments/inny/nexus/data"])
+def test_katalog_poza_ukladem_etapow(dane: str, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.delenv("NEXUS_KONFIGURACJA_DIR", raising=False)
+    assert uklad.uklad_etapu(Path(dane)) is None
+    assert uklad.katalog_konfiguracji(Path(dane)) == Path(dane).parent / "konfiguracja"
+
+
+def test_zmienna_nadpisuje_katalog_konfiguracji(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    monkeypatch.setenv("NEXUS_KONFIGURACJA_DIR", str(tmp_path / "sekrety"))
+    assert uklad.katalog_konfiguracji("p/environments/production/nexus/data") == tmp_path / "sekrety"
+
+
+def test_uklad_projektu_ma_pierwszenstwo_przed_poprzednim(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    monkeypatch.setattr(uklad, "PROJEKT_DIR", tmp_path)
+    for zmienna in ("NEXUS_PRODUKCJA_DIR", "NEXUS_PLATFORMA_DIR", "NEXUS_WERSJE_DIR"):
+        monkeypatch.delenv(zmienna, raising=False)
+    (tmp_path / "nexus" / "produkcja").mkdir(parents=True)
+    (tmp_path / "nexus" / "wersje").mkdir()
+    (tmp_path / "repozytorium" / "platforma").mkdir(parents=True)
+    assert uklad.dowiazanie_produkcji() == tmp_path / "nexus" / "produkcja" / "biezaca"
+    assert uklad.magazyn_wersji_produkcji() == tmp_path / "nexus" / "wersje"
+    assert uklad.katalog_platformy() == tmp_path / "repozytorium" / "platforma"
+
+    (tmp_path / "environments" / "production" / "nexus").mkdir(parents=True)
+    (tmp_path / "releases" / "nexus").mkdir(parents=True)
+    (tmp_path / "repositories" / "danaco-nexus-1.0" / "platforma").mkdir(parents=True)
+    assert uklad.dowiazanie_produkcji() == tmp_path / "environments" / "production" / "nexus" / "app"
+    assert uklad.magazyn_wersji_produkcji() == tmp_path / "releases" / "nexus"
+    assert uklad.katalog_platformy() == tmp_path / "repositories" / "danaco-nexus-1.0" / "platforma"
+
+
+def test_dowiazania_etapow_obu_ukladow(tmp_path: Path) -> None:
+    assert uklad.dowiazania_etapow(tmp_path / "releases" / "nexus") == (
+        ("produkcja", tmp_path / "environments" / "production" / "nexus" / "app"),
+        ("przedsionek", tmp_path / "environments" / "staging" / "nexus" / "app"),
+    )
+    assert uklad.dowiazania_etapow(tmp_path / "nexus" / "wersje") == (
+        ("produkcja", tmp_path / "nexus" / "produkcja" / "biezaca"),
+        ("przedsionek", tmp_path / "nexus" / "przedsionek" / "wersja"),
+    )
+    assert (
+        uklad.magazyn_wersji(tmp_path / "releases" / "nexus" / "20261010-000000-abc")
+        == tmp_path / "releases" / "nexus"
+    )
+    assert uklad.magazyn_wersji(tmp_path / "repozytorium" / "nexus") is None

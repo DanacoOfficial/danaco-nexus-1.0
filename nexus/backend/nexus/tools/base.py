@@ -99,17 +99,12 @@ class ToolContext:
         mark_indexed: Callable[[uuid.UUID], None] | None = None,
         zdarzenie: Callable[[str, dict[str, Any]], None] | None = None,
         sprawdz_publikacje: Callable[[str], None] | None = None,
-        gosc: bool = False,
         opis_przed_uzyciem: bool = False,
     ) -> None:
         self.settings = settings
         # Agent w rozmowie uruchamia program dopiero po pobraniu jego opisu w tym zadaniu
         # (``tools.programy``). Moduły okna i zadania w tle wołają programy same, bez modelu.
         self.opis_przed_uzyciem = opis_przed_uzyciem
-        # Konto próbne bez rejestracji: narzędzia zarezerwowane dla planów z subskrypcją
-        # (np. przeglądarka agenta) odmawiają od razu. Flagę podaje serwer MCP z ustawienia
-        # runnera, który ustalił ją raz na przebieg.
-        self.gosc = gosc
         self.run_id = run_id
         # Konto, w którego przestrzeni pracuje narzędzie: skrzynka pocztowa, chmura
         # i baza wiedzy należą do konta użytkownika, nie do serwera — wskazywane zawsze jawnie.
@@ -184,19 +179,23 @@ class ToolContext:
         """
         self.check_cancelled()
         executable = shutil.which(arguments[0]) or arguments[0]
-        process = subprocess.Popen(
-            [executable, *arguments[1:]],
-            stdin=subprocess.PIPE if wejscie is not None else None,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.PIPE,
-            text=True,
-            cwd=cwd,
-            env=env,
-            encoding="utf-8",
-            errors="replace",
-            # Własna grupa procesów: przerwanie trafia też do potomków programu.
-            start_new_session=True,
-        )
+        try:
+            process = subprocess.Popen(
+                [executable, *arguments[1:]],
+                stdin=subprocess.PIPE if wejscie is not None else None,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE,
+                text=True,
+                cwd=cwd,
+                env=env,
+                encoding="utf-8",
+                errors="replace",
+                # Własna grupa procesów: przerwanie trafia też do potomków programu.
+                start_new_session=True,
+            )
+        except FileNotFoundError as error:
+            brak = "katalogu roboczego" if cwd is not None and error.filename == str(cwd) else "programu"
+            raise ToolError(f"Nie można uruchomić {arguments[0]}: brak {brak} na serwerze.") from None
         waited = 0.0
         # Wejście przekazuje tylko pierwsze ``communicate``; ponowienie po limicie czasu go nie przyjmuje.
         do_wyslania = wejscie

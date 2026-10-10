@@ -321,10 +321,11 @@ def test_baza_valkey_przedsionka_wolna_i_w_zakresie() -> None:
 
 
 def test_wartosci_domyslne_to_uklad_serwera() -> None:
-    """Bez opcji skrypt celuje w przedsionek i produkcję w /danaco-projects/danaco-nexus-1.0/nexus,
+    """Bez opcji skrypt celuje w przedsionek i produkcję w
+    /danaco-nexus/danaco-projects/danaco-nexus-1.0/nexus,
     konto danaco-nexus."""
     wynik = subprocess.run(["bash", str(SKRYPT), "--help"], capture_output=True, text=True, check=True)
-    aplikacja = "/danaco-projects/danaco-nexus-1.0/nexus"
+    aplikacja = "/danaco-nexus/danaco-projects/danaco-nexus-1.0/nexus"
     oczekiwane = {
         "--konto": "[danaco-nexus]",
         "--konfiguracja": f"[{aplikacja}/przedsionek/konfiguracja/przedsionek.env]",
@@ -332,8 +333,8 @@ def test_wartosci_domyslne_to_uklad_serwera() -> None:
         f"{aplikacja}/produkcja/konfiguracja/produkcja.env]",
         "--dane KATALOG": f"[{aplikacja}/przedsionek/dane]",
         "--pg-gniazdo": f"[{aplikacja}/produkcja/dane/run]",
-        "--pg-bin": "[/danaco/uslugi/postgresql/usr/lib/postgresql/18/bin]",
-        "--valkey-cli": "[/danaco/uslugi/valkey/bin/valkey-cli]",
+        "--pg-bin": "[/danaco-nexus/danaco-services/postgresql/usr/lib/postgresql/18/bin]",
+        "--valkey-cli": "[/danaco-nexus/danaco-services/valkey/bin/valkey-cli]",
     }
     # Wartość domyślna stoi na końcu opisu opcji (przy --produkcja — w wierszu kontynuacji).
     opisy = re.split(r"\n(?=  --)", wynik.stdout)

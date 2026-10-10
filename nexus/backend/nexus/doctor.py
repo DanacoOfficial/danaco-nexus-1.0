@@ -38,6 +38,7 @@ from nexus.kontrole.kopia import (  # noqa: F401 - dotychczasowe nazwy modułu d
     check_kopia_zapasowa,
 )
 from nexus.ocr.pdf_processor import PdfProcessingError, find_text_layer_font
+from nexus.uklad import uklad_etapu
 
 REQUIRED_TESSERACT_LANGUAGES = ("pol", "eng", "osd")
 TOKEN_PATTERN = konta.WZOR_TOKENU
@@ -280,7 +281,8 @@ def check_qdrant(settings: Settings) -> Check:
         powod = "Qdrant wymaga klucza API, a NEXUS_QDRANT_API_KEY_FILE jest pusty"
         return Check("qdrant", False, f"{url} → HTTP 401: {powod}")
     sposob = "z kluczem API" if naglowki else "bez klucza API"
-    etap = settings.data_dir.parent.name if settings.data_dir.name == "dane" else ""
+    uklad = uklad_etapu(settings.data_dir)
+    etap = uklad.etap if uklad else ""
     if response.status_code == 200 and not naglowki and etap in ("produkcja", "przedsionek"):
         powod = "Qdrant etapu przyjmuje zapytania bez klucza — deploy/zapisz-klucz-qdrant.sh"
         return Check("qdrant", False, f"{url} {sposob} → HTTP 200: {powod}")
@@ -403,16 +405,18 @@ def check_miejsce(settings: Settings) -> Check:
     # swoje dane **wewnątrz** `wydania/`, więc wyprowadzanie ścieżki z `data_dir` dawało
     # dla niego `wydania/wydania/wersje`. Korzeń liczymy od położenia tego modułu.
     # W układzie produkcyjnym kod działa z wersji w magazynie, więc korzeń modułu to wnętrze
-    # wersji — magazyn podaje wtedy ustawienie (NEXUS_APLIKACJA_DIR, jak skryptom wydań).
-    if settings.aplikacja_dir:
-        wersje = Path(settings.aplikacja_dir) / "wersje"
+    # wersji — magazyn podaje wtedy ustawienie (NEXUS_WERSJE_DIR, jak skryptom wydań).
+    if settings.wersje_dir:
+        wersje = Path(settings.wersje_dir)
     else:
         wersje = Path(__file__).resolve().parents[2] / "wydania" / "wersje"
-    ile_wydan = len(list(wersje.iterdir())) if wersje.is_dir() else 0
+    # W magazynie leżą też punkty cofnięcia (rollback/); wersja ma nazwę zaczynającą się od daty.
+    ile_wydan = sum(1 for p in wersje.iterdir() if p.name[:1].isdigit()) if wersje.is_dir() else 0
     ogon = f"; wydań na dysku: {ile_wydan}" if ile_wydan else ""
 
     if wolne_proc < WOLNE_MIEJSCE_PROG:
-        rada = " — uruchom repozytorium/wydania/sprzataj.sh nexus --wykonaj" if ile_wydan > WYDAN_PROG else ""
+        sprzataj = " — uruchom repositories/danaco-nexus-1.0/wydania/sprzataj.sh nexus --wykonaj"
+        rada = sprzataj if ile_wydan > WYDAN_PROG else ""
         return Check(
             "miejsce na dysku",
             False,
@@ -423,7 +427,7 @@ def check_miejsce(settings: Settings) -> Check:
             "miejsce na dysku",
             True,
             f"wolne {wolne_gb:.0f} GB ({wolne_proc:.0f}%); {ile_wydan} wydań — "
-            "warto posprzątać (repozytorium/wydania/sprzataj.sh nexus)",
+            "warto posprzątać (repositories/danaco-nexus-1.0/wydania/sprzataj.sh nexus)",
         )
     return Check("miejsce na dysku", True, f"wolne {wolne_gb:.0f} GB ({wolne_proc:.0f}%){ogon}")
 

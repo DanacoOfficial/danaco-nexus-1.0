@@ -33,15 +33,26 @@ def konto(email: str) -> uuid.UUID:
     return uuid.uuid5(uuid.NAMESPACE_URL, f"konto-home:{email}")
 
 
-def zaloz_konto(ustawienia: Settings, email: str) -> uuid.UUID:  # noqa: F811
-    """Konto klienta w Nexus Home bez opłaconego planu, które Nexus już widział (pamięć kont)."""
+def zaloz_konto(ustawienia: Settings, email: str, *, z_asystentem: bool = False) -> uuid.UUID:  # noqa: F811
+    """Konto klienta w Nexus Home, które Nexus już widział (pamięć kont).
+
+    Domyślnie bez opłaconego planu; ``z_asystentem`` daje plan z usługą ``agent`` (rozmowy i zlecenia).
+    """
     assert home_atrapa.biezaca is not None
-    home_atrapa.biezaca.bez_planu(konto(email), email=email, name="Tester")
+    if z_asystentem:
+        home_atrapa.biezaca.konto(
+            konto(email), email=email, name="Tester", plan="premium", uslugi=["agent"], krotnosc_agenta=1
+        )
+    else:
+        home_atrapa.biezaca.bez_planu(konto(email), email=email, name="Tester")
 
     async def run() -> None:
         database = Database(ustawienia.database_url)
         await database.create_schema()
-        await konta.zapisz(database, konto(email), {"email": email, "name": "Tester", "dostep": True})
+        dane = {"email": email, "name": "Tester", "dostep": True}
+        if z_asystentem:
+            dane |= {"plan": "premium", "nexus_uslugi": ["agent"], "nexus_krotnosc_agenta": 1}
+        await konta.zapisz(database, konto(email), dane)
         await database.close()
 
     asyncio.run(run())
@@ -71,10 +82,10 @@ def zaloguj(klient: TestClient, login: str) -> None:
 
 def test_konto_home_zaczyna_od_pustej_przestrzeni(client: TestClient, settings: Settings) -> None:  # noqa: F811
     przygotuj_baze(settings)
-    zaloz_konto(settings, "tester@example.com")
+    zaloz_konto(settings, "tester@example.com", z_asystentem=True)
     zaloguj(client, "tester@example.com")
     assert client.get("/api/conversations").json() == []
-    assert client.get("/api/auth/me").json() == {"username": "Tester", "cloud_url": "", "gosc": ""}
+    assert client.get("/api/auth/me").json() == {"username": "Tester", "cloud_url": ""}
 
 
 def test_rozmowy_nie_przeciekaja_miedzy_kontami(
@@ -82,8 +93,8 @@ def test_rozmowy_nie_przeciekaja_miedzy_kontami(
     settings: Settings,  # noqa: F811
 ) -> None:
     przygotuj_baze(settings)
-    zaloz_konto(settings, "pierwszy@example.com")
-    zaloz_konto(settings, "drugi@example.com")
+    zaloz_konto(settings, "pierwszy@example.com", z_asystentem=True)
+    zaloz_konto(settings, "drugi@example.com", z_asystentem=True)
 
     zaloguj(client, "pierwszy@example.com")
     utworzona = client.post("/api/conversations", json={"title": "Sprawy pierwszego"}, headers=HEADERS)
@@ -232,6 +243,10 @@ def test_research_nie_przecieka_miedzy_kontami(
     przygotuj_baze(settings)
     zaloz_konto(settings, "badacz@example.com")
     zaloz_konto(settings, "podgladacz@example.com")
+    # Badanie to zlecenie asystenta, więc oba konta mają plan z usługą ``agent``.
+    assert home_atrapa.biezaca is not None
+    for adres in ("badacz@example.com", "podgladacz@example.com"):
+        home_atrapa.biezaca.plan(konto(adres), "premium", "aktywna")
     client.app.state.knowledge = FakeKnowledge()  # type: ignore[attr-defined]
 
     zaloguj(client, "badacz@example.com")

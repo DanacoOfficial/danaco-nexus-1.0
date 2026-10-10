@@ -338,6 +338,9 @@ export function VoiceMode({ config, replyText, replyDone, onSend, onClose }: Pro
     })();
     return () => {
       cancelled = true;
+      // Rozpoznanie trwające w chwili zamknięcia nie może wysłać wypowiedzi do rozmowy.
+      phaseRef.current = "paused";
+      abort.current?.abort();
       if (timer.current) window.clearInterval(timer.current);
       stopSpeaking();
       recorder.current?.state === "recording" && recorder.current.stop();

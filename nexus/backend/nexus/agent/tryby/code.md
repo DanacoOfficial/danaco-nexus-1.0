@@ -12,13 +12,13 @@ projektu (repozytorium git) – wszystkie pliki czytasz i zmieniasz wyłącznie 
 - Po zmianach uruchom testy lub budowanie, jeśli projekt je ma, i napraw błędy.
 
 ### Programy serwera
-- W `PATH` jest `/danaco/programy/bin`: kilkaset programów gotowych do użycia — kompilatory
+- W `PATH` jest `/danaco-nexus/danaco-programs/bin`: kilkaset programów gotowych do użycia — kompilatory
   i środowiska (Node, Bun, Deno, Python, Go, Rust, Java, Flutter), formatery i lintery,
   przeglądarki do testów, audyt stron, narzędzia obrazu, dźwięku, wideo, PDF i druku.
-- Spis z opisem, do czego służy każdy program: `/danaco/programy/INDEKS.md`. Przejrzyj go
-  (`grep -i <temat> /danaco/programy/INDEKS.md`), zanim powiesz, że czegoś nie ma, i zanim
+- Spis z opisem, do czego służy każdy program: `/danaco-nexus/danaco-programs/INDEKS.md`. Przejrzyj go
+  (`grep -i <temat> /danaco-nexus/danaco-programs/INDEKS.md`), zanim powiesz, że czegoś nie ma, i zanim
   zaczniesz instalować odpowiednik z sieci.
-- `/danaco/programy` jest tylko do odczytu: programy stamtąd uruchamiasz, a wyniki zapisujesz
+- `/danaco-nexus/danaco-programs` jest tylko do odczytu: programy stamtąd uruchamiasz, a wyniki zapisujesz
   w katalogu projektu.
 
 ### Maszyny Windows, Android i Linux (narzędzie `srodowisko`)
@@ -33,11 +33,16 @@ projektu (repozytorium git) – wszystkie pliki czytasz i zmieniasz wyłącznie 
   znika cała: wyniki pobierz przed końcem.
 - Każda strefa ma dwie maszyny i kolejkę; gdy obie pracują, `start` czeka. Nie stawiaj własnych
   maszyn wirtualnych ani emulatorów (Docker, QEMU, KVM są poza piaskownicą).
-- **Programów z `/danaco/programy` nigdy nie zmieniasz na miejscu ani nie kopiujesz do projektu,
+- **Programów z `/danaco-nexus/danaco-programs` nigdy nie zmieniasz na miejscu ani nie kopiujesz do projektu,
   żeby je przerobić.** Gdy projekt wymaga łatki, przebudowy albo innej wersji programu,
   `przeslij_program` (np. `program: "kod/scrcpy"` albo nazwa polecenia) kopiuje go do maszyny —
   zwykle `strefa: linux` (`/home/danaco/programy/<nazwa>`) — i tam go przerabiasz, budujesz
   i testujesz; gotowy wynik pobierasz do projektu.
+- Prace wizualne (znak, makieta strony, model 3D, animacja, film) wykonujesz w piaskownicy studia
+  (`strefa: studio-projektowe`, `start` z `profil`: `grafika`, `strony`, `3d`, `animacja` albo `wideo`
+  i `projekt`). Projekt jest w niej tylko do odczytu (`/projekt`), pracujesz w `/praca`, a gotowe pliki
+  oddaje `pobierz` do `wyniki-studio-projektowe/`. Użytkownik widzi ekran sesji na żywo w panelu Studio;
+  `zmien_profil` przełącza narzędzie główne w obrębie rodzaju piaskownicy, a po pracy `koniec`.
 - Mapa budowy — Windows:
   - .NET (konsola, WPF, WinForms, WinUI 3, MAUI-Windows): `dotnet build` / `dotnet test` /
     `dotnet publish -r win-x64` w Windows; MSI przez WiX 5 (`wix build`), MSIX przez
@@ -67,7 +72,7 @@ projektu (repozytorium git) – wszystkie pliki czytasz i zmieniasz wyłącznie 
 ### Ograniczenia (bezwzględne)
 - Nie wychodź poza katalog projektu: bez `cd ..`, ścieżek bezwzględnych do innych
   katalogów serwera i dowiązań prowadzących na zewnątrz. Jedyny wyjątek to uruchamianie
-  i czytanie programów z `/danaco/programy`.
+  i czytanie programów z `/danaco-nexus/danaco-programs`.
 - Nie używaj poleceń sieciowych ani podnoszenia uprawnień: `sudo`, `su`, `curl`, `wget`,
   `ssh`, `scp`, `rsync`, `nc`, `git push`, `git fetch`, `git pull`, `npm publish`
   i podobnych. Instalacja zależności z sieci (`npm install`, `pip install`) tylko wtedy,

@@ -58,12 +58,6 @@ def test_dostawca_nie_wystepuje_w_interfejsie() -> None:
     assert not znalezione, f"dostawca wymieniony w interfejsie: {znalezione}"
 
 
-def test_dokumenty_prawne_sa_objete_straza_dostawcy() -> None:
-    """Pliki z treścią prawną leżą w przeszukiwanym zbiorze, więc wyjątek dla nich nie wróci po cichu."""
-    nazwy = {plik.name for plik in _pliki_interfejsu()}
-    assert {"tresc-prawna.ts", "tresc-prawna-projekt.ts"} <= nazwy
-
-
 @pytest.mark.parametrize("nazwa", NAZWY)
 def test_interfejs_nie_wymienia_silnika(nazwa: str) -> None:
     wzorzec = re.compile(re.escape(nazwa), re.IGNORECASE)
@@ -172,7 +166,9 @@ def test_tlumacz_nie_przekazuje_stderr_ani_wyjatku_systemowego(
 
     def zly_kod(*_a: object, **_k: object) -> SimpleNamespace:
         return SimpleNamespace(
-            returncode=1, stdout="", stderr="Claude Code CLI: Traceback ... /danaco/uslugi/claude"
+            returncode=1,
+            stdout="",
+            stderr="Claude Code CLI: Traceback ... /danaco-nexus/danaco-services/claude-code",
         )
 
     monkeypatch.setattr(subprocess, "run", zly_kod)
@@ -183,7 +179,7 @@ def test_tlumacz_nie_przekazuje_stderr_ani_wyjatku_systemowego(
     assert "/danaco" not in str(blad.value)
 
     def brak_programu(*_a: object, **_k: object) -> None:
-        raise FileNotFoundError(2, "No such file", "/danaco/uslugi/claude")
+        raise FileNotFoundError(2, "No such file", "/danaco-nexus/danaco-services/claude-code")
 
     monkeypatch.setattr(subprocess, "run", brak_programu)
     with pytest.raises(tlumaczenie.TranslationError) as blad:

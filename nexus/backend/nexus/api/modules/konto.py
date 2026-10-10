@@ -20,7 +20,7 @@ from sqlalchemy import delete, select
 
 from nexus.api.auth import require_session, token_hash, token_sesji
 from nexus.db import ADMIN_OWNER, Conversation, Database, UserSession, utcnow
-from nexus.home import konta
+from nexus.home import asystent, konta
 from nexus.models.ustawienia import UstawieniaKonta
 
 router = APIRouter(prefix="/api/konto", tags=["konto"], dependencies=[Depends(require_session)])
@@ -80,11 +80,13 @@ async def profil(request: Request, sesja: UserSession = Depends(require_session)
     sub = konta.konto_home(settings, sesja.owner_id)
     wpis = await konta.pobierz(_baza(request), sub) if sub is not None else None
     administrator = sesja.owner_id == ADMIN_OWNER
+    dostep = await asystent.dostep(settings, _baza(request), sesja.owner_id)
     return {
         "nazwa": (wpis.nazwa or wpis.email) if wpis is not None else "Administrator",
         "email": wpis.email if wpis is not None else "",
         "plan": "administrator" if administrator else (wpis.plan if wpis is not None else ""),
-        "gosc": bool(wpis is not None and wpis.konto_probne),
+        "asystent": dostep.asystent,
+        "plany": asystent.adres_planow(settings),
         "wlasne_konto": not administrator,
         "panel_konta": "/api/auth/home/konto",
     }

@@ -104,7 +104,7 @@ async def test_zaklada_skrzynke_przy_oplaconym_planie(
     klient: KlientStalwart,
     atrapa: AtrapaStalwarta,
 ) -> None:
-    owner = await konto_portalu(database, plan="pro", status="aktywna")
+    owner = await konto_portalu(database, plan="professional", status="aktywna")
 
     skrzynka = await uslugi.zaloz(settings, ustawienia, database, klient, owner, "Jan.Nowak")
 
@@ -124,9 +124,8 @@ async def test_zaklada_skrzynke_przy_oplaconym_planie(
 @pytest.mark.parametrize(
     ("plan", "status", "powod"),
     [
-        ("pro", "brak", "okresie próbnym"),
-        ("osobisty", "probna", "okresie próbnym"),
-        ("pro", "anulowana", "okresie próbnym"),
+        ("professional", "brak", "Nexus Free nie obejmuje skrzynki"),
+        ("professional", "anulowana", "Nexus Free nie obejmuje skrzynki"),
     ],
 )
 async def test_bez_oplaconego_planu_nie_ma_skrzynki(
@@ -147,13 +146,13 @@ async def test_bez_oplaconego_planu_nie_ma_skrzynki(
     assert odmowa.value.status == 402
     assert atrapa.konta == {}
     stan = await uslugi.stan_konta(settings, ustawienia, database, owner)
-    assert not stan["mozna_zalozyc"] and "okresie próbnym" in stan["powod"]
+    assert not stan["mozna_zalozyc"] and powod in stan["powod"]
 
 
 async def test_limit_liczby_skrzynek_planu(
     settings: Settings, ustawienia: UstawieniaSkrzynek, database: Database, klient: KlientStalwart
 ) -> None:
-    owner = await konto_portalu(database, plan="osobisty", status="aktywna")
+    owner = await konto_portalu(database, plan="premium", status="aktywna")
     await uslugi.zaloz(settings, ustawienia, database, klient, owner, "anna")
 
     with pytest.raises(uslugi.BladSkrzynki, match="obejmuje 1 skrzynkę") as odmowa:
@@ -261,12 +260,12 @@ async def test_limit_skrzynki_to_przestrzen_planu(
     klient: KlientStalwart,
     atrapa: AtrapaStalwarta,
 ) -> None:
-    owner = await konto_portalu(database, plan="osobisty", status="aktywna")
+    owner = await konto_portalu(database, plan="premium", status="aktywna")
     skrzynka = await uslugi.zaloz(settings, ustawienia, database, klient, owner, "ola")
     assert atrapa.konta[skrzynka.stalwart_id].limity == {"maxDiskQuota": 1024 * MB}
 
     # Wyższy plan: uzgodnienie ustawia limit nowego planu, drugi bieg niczego nie zmienia.
-    await zmien_subskrypcje(database, owner, "pro", "aktywna")
+    await zmien_subskrypcje(database, owner, "professional", "aktywna")
     assert uslugi.limit_planu(await limity_uzytkownika(settings, owner)) == 2048 * MB
     assert (await uzgodnij(settings, ustawienia, database, klient))["limity"] == 1
     assert atrapa.konta[skrzynka.stalwart_id].limity == {"maxDiskQuota": 2048 * MB}
@@ -403,7 +402,7 @@ async def test_usuwanie_przy_awarii_serwera_czeka_na_uzgodnienie(
     klient: KlientStalwart,
     atrapa: AtrapaStalwarta,
 ) -> None:
-    owner = await konto_portalu(database, plan="osobisty", status="aktywna")
+    owner = await konto_portalu(database, plan="premium", status="aktywna")
     skrzynka = await uslugi.zaloz(settings, ustawienia, database, klient, owner, "ola")
     atrapa.awaria = "polaczenie"
 

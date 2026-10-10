@@ -175,7 +175,9 @@ async def reject(action_id: uuid.UUID, request: Request) -> dict[str, Any]:
     )
     if record is None or record.status != "pending":
         raise HTTPException(status.HTTP_409_CONFLICT, "Ta prośba nie czeka już na decyzję.")
-    updated = await oczekujace.update(database, action_id, status="cancelled")
+    updated = await oczekujace.update(database, action_id, tylko_ze_stanu="pending", status="cancelled")
+    if updated is None:
+        raise HTTPException(status.HTTP_409_CONFLICT, "Ta prośba nie czeka już na decyzję.")
     return oczekujace.payload(updated)
 
 
@@ -228,7 +230,7 @@ async def sync_info(request: Request) -> dict[str, str]:
     if konto is None:
         raise HTTPException(
             status.HTTP_403_FORBIDDEN,
-            "Synchronizacja kalendarza z telefonem jest w planach Pro i Grupa, razem z synchronizacją "
-            "chmury. Terminy widzisz i dodajesz w module Kalendarz.",
+            "Synchronizacja kalendarza z telefonem jest w planach Professional i Ultra AI, "
+            "razem z synchronizacją chmury. Terminy widzisz i dodajesz w module Kalendarz.",
         )
     return {"caldav_url": caldav_url(settings), "user": konto.uid}

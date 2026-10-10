@@ -5,12 +5,13 @@
 // które naprawdę wykonują pracę.
 
 import { KAMPANIA } from "../../media/katalog";
-import { DZIEDZINY, LICZBA_NARZEDZI } from "../../dane/narzedzia";
+import { DZIEDZINY } from "../../dane/narzedzia";
 import { ZASTOSOWANIA, type Zastosowanie } from "../../dane/zastosowania";
 import { okruszki, seoStrony, usePozycjonowanie } from "../seo";
 import { sciezka } from "../trasy";
 import { NaglowekStrony, OdsylaczPrzycisk } from "../ui";
 import { BlokMedium, Karta, SiatkaKart, Wezwanie } from "../../witryna";
+import { ADRES_ZALOZENIA_KONTA } from "../../kontoHome";
 
 const OPIS =
   "Osiem sytuacji z życia i pracy, w których wystarczy jedno zdanie. Przy każdej widzisz, co napisać, " +
@@ -131,11 +132,11 @@ export function Zastosowania() {
 
       <Wezwanie
         tytul="Zrób jedno własne zadanie"
-        opis="Pod adresem /wyprobuj otwiera się pełna aplikacja – bez rejestracji, bez karty, bez instalacji. Wgraj jeden skan i poproś o tabelę. Plik odbierzesz w tej samej rozmowie."
+        opis="Załóż konto Nexus Home, wybierz plan z asystentem i otwórz pełną aplikację, bez instalacji. Wgraj jeden skan i poproś o tabelę. Plik odbierzesz w tej samej rozmowie."
       >
-        <OdsylaczPrzycisk adres="/wyprobuj">Otwórz Nexusa bez rejestracji</OdsylaczPrzycisk>
+        <OdsylaczPrzycisk adres={ADRES_ZALOZENIA_KONTA}>Załóż konto</OdsylaczPrzycisk>
         <OdsylaczPrzycisk adres={sciezka("narzedzia")} wariant="drugorzedny">
-          Zobacz wszystkie narzędzia ({LICZBA_NARZEDZI})
+          Zobacz katalog narzędzi
         </OdsylaczPrzycisk>
       </Wezwanie>
     </>

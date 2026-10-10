@@ -40,6 +40,8 @@ dependencies = [
     "defusedxml>=0.7,<1",
     # Tokeny dostawcy OIDC (nexus/oidc): podpis i weryfikacja ES256.
     "pyjwt[crypto]>=2.10,<3",
+    # Klient WebSocket podglądu piaskownicy studia (nexus/api/modules/studio_podglad.py).
+    "websockets>=17,<18",
 ]
 
 [project.optional-dependencies]
@@ -69,7 +71,7 @@ asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
 markers = [
     "tools: test wymaga programów narzędziowych (LibreOffice, FFmpeg, unpaper, ImageMagick)",
-    "serwer: test czyta żywy katalog programów serwera (/danaco/programy); bez niego się pomija",
+    "serwer: test czyta żywy katalog programów serwera (/danaco-nexus/danaco-programs); bez niego się pomija",
 ]
 
 # --- moduł agenci ---
@@ -78,6 +80,6 @@ markers = [
 # Stan przeglądu programów serwera (nexus/programy_serwera.py).
 "nexus" = ["programy_przejrzane.json"]
 "nexus.agent" = ["tryby/*.md"]
-# Szablony wiadomości e-mail — wynik generatora tools/poczta/build.py.
+# Szablony wiadomości e-mail — wynik generatora narzedzia/poczta/build.py.
 "nexus.portal" = ["szablony_poczty/*"]
 "nexus.demo" = ["przyklady/*", "przyklady/nagrania/*.json", "przyklady/nagrania/pliki/**/*"]

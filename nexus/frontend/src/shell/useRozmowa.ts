@@ -17,6 +17,7 @@ import {
 } from "../api";
 import { komunikatDlaKlienta } from "../bledy";
 import { kluczWersji, zapomnijWersje } from "../components/wersjeRobocze";
+import { ADRES_PLANOW, KOD_WYMAGANY_PLAN } from "../kontoHome";
 import { applyRunEvent, emptyAssistantTurn } from "../runState";
 
 export interface OpcjeRozmowy {
@@ -35,6 +36,8 @@ export function useRozmowa({ onUnauthorized, onOpened, onListaZmieniona }: Opcje
   const [error, setError] = useState("");
   // Odmowa z braku kredytów ma własny widok; sam czerwony pasek wyglądałby na awarię.
   const [brakKredytow, setBrakKredytow] = useState(false);
+  // Plan bez asystenta (402 `wymagany_plan_z_asystentem`): adres wyboru planu w Nexus Home.
+  const [wymaganyPlan, setWymaganyPlan] = useState("");
   // Przełączanie trybu incognito trwa (zakładanie albo kasowanie rozmowy na serwerze).
   const [przelaczaIncognito, setPrzelaczaIncognito] = useState(false);
   const activeRunRef = useRef<string | null>(null);
@@ -42,6 +45,7 @@ export function useRozmowa({ onUnauthorized, onOpened, onListaZmieniona }: Opcje
   const currentIdRef = useRef<string | null>(null);
   currentIdRef.current = currentId;
   const unsubscribe = useRef<(() => void) | null>(null);
+  const zamontowany = useRef(true);
   const callbacks = useRef({ onUnauthorized, onOpened, onListaZmieniona });
   callbacks.current = { onUnauthorized, onOpened, onListaZmieniona };
 
@@ -50,7 +54,10 @@ export function useRozmowa({ onUnauthorized, onOpened, onListaZmieniona }: Opcje
       callbacks.current.onUnauthorized();
       return;
     }
-    if (failure instanceof ApiError && failure.status === 402) setBrakKredytow(true);
+    if (failure instanceof ApiError && failure.status === 402) {
+      if (failure.kod === KOD_WYMAGANY_PLAN) setWymaganyPlan(failure.plany || ADRES_PLANOW);
+      else setBrakKredytow(true);
+    }
     setError(komunikatDlaKlienta(failure));
   }, []);
 
@@ -114,12 +121,15 @@ export function useRozmowa({ onUnauthorized, onOpened, onListaZmieniona }: Opcje
               turn.type === "assistant" && turn.run_id === data.active_run?.id ? { ...turn, items: [], status: "running" } : turn,
             );
           }
-          // Po zakończeniu zadania wczytanie dotyczy rozmowy, którą ktoś mógł już zamknąć.
-          if (onFailure === undefined && currentIdRef.current !== id) return;
+          // Odpowiedź może przyjść po przełączeniu na inną rozmowę albo po zamknięciu panelu.
+          if (!zamontowany.current || currentIdRef.current !== id) return;
           setDetail(data);
           if (data.active_run && sledz) follow(data.active_run.id, id);
         })
-        .catch(onFailure ?? handleError);
+        .catch((failure: unknown) => {
+          if (!zamontowany.current || currentIdRef.current !== id) return;
+          (onFailure ?? handleError)(failure);
+        });
     },
     [follow, handleError],
   );
@@ -148,7 +158,13 @@ export function useRozmowa({ onUnauthorized, onOpened, onListaZmieniona }: Opcje
     [load, handleError],
   );
 
-  useEffect(() => () => unsubscribe.current?.(), []);
+  useEffect(() => {
+    zamontowany.current = true;
+    return () => {
+      zamontowany.current = false;
+      unsubscribe.current?.();
+    };
+  }, []);
 
   // Wypowiedź w trakcie trwającego zadania (np. rozpoczętego na czacie) czeka na jego koniec –
   // rozmowa jest jedna, a zadania w niej wykonują się po kolei.
@@ -162,6 +178,7 @@ export function useRozmowa({ onUnauthorized, onOpened, onListaZmieniona }: Opcje
   /** Wysyła wiadomość (tworzy rozmowę, gdy żadna nie jest otwarta); zwraca identyfikator zadania. */
   const send = async (text: string, files: FileInfo[], voice = false): Promise<string | null> => {
     setBrakKredytow(false);
+    setWymaganyPlan("");
     try {
       let conversationId = currentId;
       if (!conversationId) {
@@ -271,6 +288,8 @@ export function useRozmowa({ onUnauthorized, onOpened, onListaZmieniona }: Opcje
     setError,
     brakKredytow,
     setBrakKredytow,
+    wymaganyPlan,
+    setWymaganyPlan,
     handleError,
     open,
     send,

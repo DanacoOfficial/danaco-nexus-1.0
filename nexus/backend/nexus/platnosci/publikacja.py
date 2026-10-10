@@ -1,8 +1,8 @@
 """Publikacja stron klientów według planu: ile stron konto może mieć opublikowanych naraz.
 
 Bramkę włącza ``NEXUS_STRONY_LIMITY`` (``Limity.strony``, ``uprawnienia.limit_stron``); bez
-wpisu publikacja działa jak dotąd, bez limitu. Okres próbny, konto próbne i konto bez
-opłaconego planu nie publikują (klucz „probny”, domyślnie 0) — strona zostaje szkicem
+wpisu publikacja działa jak dotąd, bez limitu. Konto bez
+opłaconego planu nie publikuje (klucz „probny”, domyślnie 0) — strona zostaje szkicem
 z podglądem. Wartości ustala właściciel (decyzja D13).
 
 Sprawdzenie jest w jednym miejscu (``sprawdz_publikacje``). Woła je trasa publikacji
@@ -29,6 +29,7 @@ from typing import Any
 
 from nexus.config import Settings, get_settings
 from nexus.db import ADMIN_OWNER, Database
+from nexus.home import klient
 from nexus.platnosci.pulapy import odczytaj_pulapy
 from nexus.platnosci.uprawnienia import STRONY_BEZ_LIMITU, LimitPrzekroczony, Limity, limity_uzytkownika
 from nexus.tworczy.strony import SiteStore, check_address, site_store, wlasciciel_strony
@@ -62,7 +63,7 @@ class PublikacjaPonadLimit(LimitPrzekroczony):
         super().__init__("strony", limity.strony, opublikowanych + 1, limity.nazwa_planu)
         if limity.probny:
             komunikat = (
-                "Publikacja stron jest dostępna w opłaconym planie. W okresie próbnym strona "
+                "Publikacja stron jest dostępna w opłaconym planie. Bez niego strona "
                 "zostaje szkicem z podglądem."
             )
         elif limity.strony <= 0:
@@ -147,7 +148,7 @@ async def _powiadom(
     from nexus.portal.ustawienia import portal_settings
 
     kto = await konta.pobierz(database, owner)
-    if kto is None or not kto.email or kto.konto_probne:
+    if kto is None or not kto.email:
         return False
     zmienne = _zmienne(
         {
@@ -185,7 +186,11 @@ async def wycofaj_ponad_limit(
     for owner, strony in wg_konta.items():
         if owner == ADMIN_OWNER:
             continue
-        limity = await limity_uzytkownika(settings, owner)
+        try:
+            limity = await limity_uzytkownika(settings, owner)
+        except klient.BladHome as blad:
+            logger.warning("Limity konta %s niedostępne w Nexus Home (%s) — konto pominięte.", owner, blad)
+            continue
         store = site_store(settings, owner)
         zostaja = w_limicie(strony, limity.strony)
         adresy_zostaja = {meta["address"] for meta in zostaja}

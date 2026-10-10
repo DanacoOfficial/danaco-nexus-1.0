@@ -12,8 +12,8 @@ import pytest
 from sqlalchemy import select
 from test_agent import events, prepare
 
+from nexus.agent import runner
 from nexus.db import Database, Run
-from nexus.platnosci import pulapy
 from nexus.worker import Worker
 
 pytestmark = pytest.mark.skipif(sys.platform == "win32", reason="grupy procesów i skrypty wykonywalne POSIX")
@@ -33,10 +33,10 @@ async def test_wyjatek_przed_obsluga_przebiegu_zamyka_przebieg_bledem(
 ) -> None:
     settings, database, _rozmowa, run_id, _plik, log = await prepare(tmp_path, monkeypatch, "text")
 
-    async def awaria(*_argumenty: Any, **_nazwane: Any) -> bool:
+    def awaria(*_argumenty: Any, **_nazwane: Any) -> int:
         raise RuntimeError("SELECT z tabeli platnosci_plany: połączenie zerwane")
 
-    monkeypatch.setattr(pulapy, "czy_gosc", awaria)
+    monkeypatch.setattr(runner, "run_timeout_minutes", awaria)
     worker = Worker(settings, database)
     petla = asyncio.create_task(worker.run())
     try:

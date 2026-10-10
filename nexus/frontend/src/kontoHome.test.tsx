@@ -65,12 +65,12 @@ describe("dawne strony kont portalu", () => {
 });
 
 describe("ekran logowania", () => {
-  it("prowadzi do logowania w Home z powrotem, do zakładania konta i do wersji próbnej", () => {
+  it("prowadzi do logowania w Home z powrotem i do zakładania konta, bez wejścia bez konta", () => {
     window.history.replaceState({}, "", "/zaloguj?next=%2Fm%2Fbadania");
     render(<Login />);
     expect(zapytanieLogowania().get("next")).toBe("/m/badania");
     expect(screen.getByRole("link", { name: "Załóż konto" }).getAttribute("href")).toBe("/api/auth/home/zaloz-konto");
-    expect(screen.getByRole("link", { name: "Wypróbuj bez rejestracji" }).getAttribute("href")).toBe("/wyprobuj");
+    expect(screen.queryByRole("link", { name: /bez rejestracji/i })).toBeNull();
     expect(screen.queryByRole("textbox")).toBeNull();
     expect(screen.queryByRole("alert")).toBeNull();
   });

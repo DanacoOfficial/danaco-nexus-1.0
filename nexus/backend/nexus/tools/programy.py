@@ -1,6 +1,6 @@
 """Wszystkie programy serwera w rozmowie: spis i uruchamianie w piaskownicy.
 
-Na serwerze stoi ponad 500 programów (``/danaco/programy``). Nexus ma do użycia wszystkie,
+Na serwerze stoi ponad 500 programów (``/danaco-nexus/danaco-programs``). Nexus ma do użycia wszystkie,
 nie tylko te z własnym narzędziem, a agent nie dostaje gotowców robiących pracę za model:
 drzewo dziedzin ma w instrukcji serwera narzędzi (``programy_serwera.dziedziny_dla_instrukcji``)
 i sam z programów korzysta tutaj. Domykają to trzy narzędzia:
@@ -100,11 +100,11 @@ CIEZKIE = (
     "wav2lip",
 )
 #: Środowiska Pythona z ciężkimi modelami: nazwy z katalogu (``python (lektor-chatterbox)``) i ze starego
-#: układu (``/danaco/programy/srodowiska/<nazwa>/bin/python``).
+#: układu (``/danaco-nexus/danaco-programs/srodowiska/<nazwa>/bin/python``).
 SRODOWISKA_CIEZKIE = (
     "awatar-", "lektor-", "glos", "ocena", "3d", "obrazy", "stable-audio", "twarze", "wideo",
 )  # fmt: skip
-#: Te same środowiska w układzie według dziedzin: katalog środowiska pod /danaco/programy.
+#: Te same środowiska w układzie według dziedzin: katalog środowiska pod /danaco-nexus/danaco-programs.
 KATALOGI_CIEZKIE = (
     "wideo/awatary/", "dzwiek/lektor/", "dzwiek/muzyka/", "dzwiek/konwersja-glosu/", "obraz/ocena/",
     "3d/python-3d/", "obraz/python-obrazy/", "obraz/twarze/", "wideo/python-wideo/",
@@ -133,12 +133,12 @@ _WZOR_CIEZKICH = re.compile(
     + "|".join(re.escape(nazwa) for nazwa in CIEZKIE_CALE_NAZWY)
     + r")(?![\w.-])|(?:/srodowiska/|python \()(?:"
     + "|".join(re.escape(nazwa) for nazwa in SRODOWISKA_CIEZKIE)
-    + r")|/danaco/programy/(?:"
+    + r")|/danaco-nexus/danaco-programs/(?:"
     + "|".join(re.escape(katalog) for katalog in KATALOGI_CIEZKIE)
     + r")"
 )
 #: Katalogi, z których ``run_program`` przyjmuje program podany pełną ścieżką.
-KATALOGI_PROGRAMOW = ("/danaco/programy/", "/usr/bin/", "/usr/local/bin/")
+KATALOGI_PROGRAMOW = ("/danaco-nexus/danaco-programs/", "/usr/bin/", "/usr/local/bin/")
 #: Wszystkie kody wyjścia wracają do modelu: wiele programów kończy się kodem różnym od zera
 #: przy samych ostrzeżeniach. Błędem jest dopiero brak wyniku, sygnał albo limit czasu.
 WSZYSTKIE_KODY = tuple(range(256))
@@ -640,7 +640,7 @@ class UruchomInput(ToolInput):
         max_length=200,
         description="Nazwa programu z dziedziny (server_programs), np. lilypond, darktable-cli, openscad, "
         "bash, środowisko Pythona, np. python-dzwiek, albo pełna ścieżka, np. "
-        "/danaco/programy/dzwiek/python-dzwiek/srodowisko/bin/python.",
+        "/danaco-nexus/danaco-programs/dzwiek/python-dzwiek/srodowisko/bin/python.",
     )
     argumenty: list[str] = Field(
         default_factory=list,
@@ -699,10 +699,12 @@ def _program(polecenie: str) -> str:
         raise ToolError(f"{polecenie}: {powod}.")
     if "/" in polecenie:
         # Środowiska Pythona i skrypty programów nie mają własnej nazwy w PATH
-        # (np. /danaco/programy/dzwiek/python-dzwiek/srodowisko/bin/python).
+        # (np. /danaco-nexus/danaco-programs/dzwiek/python-dzwiek/srodowisko/bin/python).
         sciezka = os.path.normpath(polecenie)
         if not sciezka.startswith(KATALOGI_PROGRAMOW):
-            raise ToolError("Program podany ścieżką musi leżeć w /danaco/programy albo /usr/bin.")
+            raise ToolError(
+                "Program podany ścieżką musi leżeć w /danaco-nexus/danaco-programs albo /usr/bin."
+            )
         if not (os.path.isfile(sciezka) and os.access(sciezka, os.X_OK)):
             raise ToolError(f"Nie ma programu {sciezka} — sprawdź ścieżkę w program_instrukcja.")
         if programy_serwera.usluga_nexusa(sciezka):
@@ -999,7 +1001,7 @@ def run_program(ctx: ToolContext, args: UruchomInput) -> ToolResult:
     dom.mkdir(parents=True)
     _bez_acl(katalog)
     _bez_acl(dom)
-    # ``rm`` serwera przenosi pliki do kosza /danaco/kosz, którego w piaskownicy nie ma — tu
+    # ``rm`` serwera przenosi pliki do kosza /danaco-nexus/danaco-trash, którego w piaskownicy nie ma — tu
     # katalog roboczy i tak znika po zadaniu, więc kasowanie ma być zwykłym kasowaniem.
     (dom / ".bin").mkdir()
     (dom / ".bin" / "rm").symlink_to(PRAWDZIWY_RM)
@@ -1014,8 +1016,7 @@ def run_program(ctx: ToolContext, args: UruchomInput) -> ToolResult:
     przed = _stan(katalog)
 
     bwrap = piaskownica.znajdz_bwrap()
-    # Konto próbne bez trwałej pamięci budów: zależności w katalogu zadania.
-    pamiec = None if ctx.gosc else piaskownica.pamiec_budow(ctx.settings.cache_dir, ctx.owner_id)
+    pamiec = piaskownica.pamiec_budow(ctx.settings.cache_dir, ctx.owner_id)
     (dom / ".bazelrc").write_text(piaskownica.bazelrc(pamiec), encoding="utf-8")
     dodatkowe = {
         **piaskownica.srodowisko_programow(dom, pamiec=pamiec),

@@ -234,6 +234,20 @@ def test_szkic_jest_niewidoczny_publicznie(client: TestClient, settings: Setting
     assert client.get(f"/api/portal/tresci/blog/{wpis['slug']}").status_code == 200
 
 
+def test_filtr_statusu_w_panelu_dziala_przed_stronicowaniem(client: TestClient, settings: Settings) -> None:
+    zaloguj_redaktora(client, settings)
+    for numer in range(3):
+        utworz_tresc(client, title=f"Szkic {numer}")
+    opublikuj(client, utworz_tresc(client, title="Gotowy")["id"])
+    opublikowane = client.get(
+        "/api/portal/admin/tresci", params={"status": "opublikowany", "na_stronie": 1}
+    ).json()
+    assert (opublikowane["total"], [p["title"] for p in opublikowane["items"]]) == (1, ["Gotowy"])
+    parametry = {"status": "szkic", "na_stronie": 2, "strona": 2}
+    szkice = client.get("/api/portal/admin/tresci", params=parametry).json()
+    assert (szkice["total"], szkice["pages"], len(szkice["items"])) == (3, 2, 1)
+
+
 def test_adres_pozycji_jest_unikalny_w_rodzaju(client: TestClient, settings: Settings) -> None:
     zaloguj_redaktora(client, settings)
     pierwszy = utworz_tresc(client, title="Pierwsze kroki")
@@ -954,8 +968,8 @@ def test_synchronizacja_nie_rusza_pozycji_innego_rodzaju(
 
 
 def test_szkice_z_repozytorium_wczytuja_sie_bez_poprawek() -> None:
-    """Materiały w `docs/portal/tresci-startowe` mają nadawać się do wczytania takie, jakie są."""
-    materialy = wczytaj_katalog(KORZEN / "docs" / "portal" / "tresci-startowe", "dokumentacja")
+    """Materiały w `dokumentacja/portal/tresci-startowe` mają nadawać się do wczytania takie, jakie są."""
+    materialy = wczytaj_katalog(KORZEN / "dokumentacja" / "portal" / "tresci-startowe", "dokumentacja")
 
     assert len(materialy) >= 5
     assert [pozycja.pozycja for pozycja in materialy] == sorted(
@@ -974,7 +988,7 @@ def test_szkice_nie_maja_zawinietych_akapitow() -> None:
     # i bloki kodu — tam złamanie wiersza jest częścią składni, nie przypadkiem.
     skladnia = ("#", "-", "|", ">", "`", "*", "1.", "2.", "3.")
     zawiniete: list[str] = []
-    katalog = KORZEN / "docs" / "portal" / "tresci-startowe"
+    katalog = KORZEN / "dokumentacja" / "portal" / "tresci-startowe"
     # README opisuje katalog człowiekowi i nie trafia do portalu, więc zawijanie mu wolno.
     for plik in sorted(p for p in katalog.glob("*.md") if p.name not in POMIJANE):
         poprzedni = ""
@@ -991,14 +1005,14 @@ def test_szkice_nie_maja_zawinietych_akapitow() -> None:
 
 
 def test_katalog_materialow_dziala_takze_z_katalogu_uslugi(monkeypatch: pytest.MonkeyPatch) -> None:
-    """Usługa pracuje w `backend/`, a materiały leżą w `docs/` — ścieżka z dokumentacji ma trafiać.
+    """Usługa pracuje w `backend/`, a materiały leżą w `dokumentacja/` — ścieżka z dokumentacji ma trafiać.
 
-    Bez tego polecenie z README („--katalog docs/portal/tresci-startowe”) kończyło się
+    Bez tego polecenie z README („--katalog dokumentacja/portal/tresci-startowe”) kończyło się
     „nie ma takiego katalogu”, zależnie od tego, skąd je uruchomiono.
     """
     monkeypatch.chdir(KORZEN / "backend")
 
-    materialy = wczytaj_katalog(Path("docs/portal/tresci-startowe"), "dokumentacja")
+    materialy = wczytaj_katalog(Path("dokumentacja/portal/tresci-startowe"), "dokumentacja")
 
     assert len(materialy) >= 5
 
@@ -1023,7 +1037,7 @@ def test_mapa_modulow_wymienia_wszystkie_moduly_okna() -> None:
     w którym klient załatwia subskrypcję i faktury. Ten test pilnuje, żeby każdy moduł
     z rejestru interfejsu miał swój wiersz w artykule.
     """
-    artykul = (KORZEN / "docs" / "portal" / "tresci-startowe" / "05-mapa-modulow.md").read_text(
+    artykul = (KORZEN / "dokumentacja" / "portal" / "tresci-startowe" / "05-mapa-modulow.md").read_text(
         encoding="utf-8"
     )
     wymienione = set(re.findall(r"^- \*\*(.+?)\*\*", artykul, re.MULTILINE))

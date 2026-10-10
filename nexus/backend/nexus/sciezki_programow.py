@@ -1,10 +1,10 @@
 """Ścieżki programów serwera.
 
-Programy leżą w ``/danaco/programy`` według dziedzin (``serwery/tika``, ``kod/node``,
+Programy leżą w ``/danaco-nexus/danaco-programs`` według dziedzin (``serwery/tika``, ``kod/node``,
 ``zasoby/web``…), a usługi, na których działa sam Nexus (PostgreSQL, Valkey, Qdrant, FrankenPHP,
-LanguageTool), poza katalogiem programów — w ``/danaco/uslugi/<usługa>``. Kod pyta o pozycję
+LanguageTool), poza katalogiem programów — w ``/danaco-nexus/danaco-services/<usługa>``. Kod pyta o pozycję
 i dostaje jej katalog. Katalogi ``bin/``, ``modele/`` i ``katalog/`` leżą wprost
-w ``/danaco/programy``, więc ich tu nie ma.
+w ``/danaco-nexus/danaco-programs``, więc ich tu nie ma.
 
 Moduł korzysta tylko z biblioteki standardowej — wczytują go też skrypty spoza pakietu
 ``nexus`` (``frontend/scripts``) i testy plików wartości jednostek systemd.
@@ -16,22 +16,22 @@ import os
 from pathlib import Path
 
 #: Wspólny katalog programów serwera.
-PROGRAMY = Path("/danaco/programy")
+PROGRAMY = Path("/danaco-nexus/danaco-programs")
 #: Usługi infrastruktury Nexusa — poza katalogiem programów, niewidoczne dla agenta.
-USLUGI = Path("/danaco/uslugi")
+USLUGI = Path("/danaco-nexus/danaco-services")
 
 #: Pozycja → katalog względem ``PROGRAMY`` albo bezwzględnie w ``USLUGI``. ``java`` to JDK agenta
 #: i narzędzi (Tika), ``java-uslugi`` — własny JDK usług Nexusa (LanguageTool).
 UKLAD: dict[str, str] = {
-    "postgresql": "/danaco/uslugi/postgresql",
-    "frankenphp": "/danaco/uslugi/frankenphp",
-    "valkey": "/danaco/uslugi/valkey",
-    "qdrant": "/danaco/uslugi/qdrant",
-    "languagetool": "/danaco/uslugi/languagetool",
+    "postgresql": "/danaco-nexus/danaco-services/postgresql",
+    "frankenphp": "/danaco-nexus/danaco-services/frankenphp",
+    "valkey": "/danaco-nexus/danaco-services/valkey",
+    "qdrant": "/danaco-nexus/danaco-services/qdrant",
+    "languagetool": "/danaco-nexus/danaco-services/languagetool",
     "tika": "serwery/tika",
     "node": "kod/node",
     "java": "kod/java/jdk-21",
-    "java-uslugi": "/danaco/uslugi/java/jdk-21",
+    "java-uslugi": "/danaco-nexus/danaco-services/runtimes/java/jdk-21",
     "jdk-21": "kod/java/jdk-21",
     "android-sdk": "kod/android/sdk",
     "flutter": "kod/flutter",

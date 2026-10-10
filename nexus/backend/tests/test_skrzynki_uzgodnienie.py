@@ -68,7 +68,7 @@ async def test_wygasla_subskrypcja_wstrzymuje_a_odnowiona_wznawia(
     owner = await konto_portalu(database)
     skrzynka = await uslugi.zaloz(settings, ustawienia, database, klient, owner, "jan")
     (wpis,) = load_accounts(settings, owner)
-    await zmien_subskrypcje(database, owner, "pro", "anulowana")
+    await zmien_subskrypcje(database, owner, "professional", "anulowana")
     teraz = utcnow()
 
     wynik = await uzgodnij(settings, ustawienia, database, klient, teraz)
@@ -86,7 +86,7 @@ async def test_wygasla_subskrypcja_wstrzymuje_a_odnowiona_wznawia(
         settings, ustawienia, database, klient, teraz + timedelta(days=1)
     )
 
-    await zmien_subskrypcje(database, owner, "pro", "aktywna")
+    await zmien_subskrypcje(database, owner, "professional", "aktywna")
     assert (await uzgodnij(settings, ustawienia, database, klient, teraz + timedelta(days=2)))[
         "wznowione"
     ] == 1
@@ -110,7 +110,7 @@ async def test_po_30_dniach_eksport_do_plikow_i_skasowanie(
     serwer_imap.add("INBOX", raw_message("Faktura za wrzesień"))
     serwer_imap.add("INBOX", raw_message("Umowa", message_id="<m2@example.pl>"))
     serwer_imap.add("Wysłane", raw_message("Odpowiedź", message_id="<m3@example.pl>"))
-    await zmien_subskrypcje(database, owner, "pro", "anulowana")
+    await zmien_subskrypcje(database, owner, "professional", "anulowana")
     poczatek = utcnow()
     await uzgodnij(settings, ustawienia, database, klient, poczatek)
 
@@ -145,7 +145,7 @@ async def test_nieudany_eksport_ponawiany_potem_skasowanie_bez_niego(
     # Bez atrapy IMAP eksport nie połączy się z serwerem poczty (127.0.0.1:1).
     owner = await konto_portalu(database)
     await uslugi.zaloz(settings, ustawienia, database, klient, owner, "ola")
-    await zmien_subskrypcje(database, owner, "pro", "brak")
+    await zmien_subskrypcje(database, owner, "professional", "brak")
     poczatek = utcnow()
     await uzgodnij(settings, ustawienia, database, klient, poczatek)
 
@@ -168,10 +168,10 @@ async def test_nizszy_plan_wstrzymuje_nadmiarowe_skrzynki_i_zmienia_limit(
     klient: KlientStalwart,
     atrapa: AtrapaStalwarta,
 ) -> None:
-    owner = await konto_portalu(database, plan="pro", status="aktywna")
+    owner = await konto_portalu(database, plan="professional", status="aktywna")
     for nazwa in ("pierwsza", "druga", "trzecia"):
         await uslugi.zaloz(settings, ustawienia, database, klient, owner, nazwa)
-    await zmien_subskrypcje(database, owner, "osobisty", "aktywna")
+    await zmien_subskrypcje(database, owner, "premium", "aktywna")
 
     wynik = await uzgodnij(settings, ustawienia, database, klient)
 
@@ -293,7 +293,7 @@ async def test_blad_jednej_skrzynki_nie_zatrzymuje_pozostalych(
     zniknieta = await uslugi.zaloz(settings, ustawienia, database, klient, pierwszy, "znika")
     await uslugi.zaloz(settings, ustawienia, database, klient, drugi, "zostaje")
     del atrapa.konta[zniknieta.stalwart_id]
-    await zmien_subskrypcje(database, drugi, "pro", "anulowana")
+    await zmien_subskrypcje(database, drugi, "professional", "anulowana")
 
     wynik = await uzgodnij(settings, ustawienia, database, klient)
 
@@ -418,7 +418,7 @@ async def test_blad_po_zdjeciu_z_listy_i_tak_przeladowuje_listy(
     bez_karencji = ustawienia_skrzynek(karencja_dni=0)
     owner = await konto_portalu(database)
     await uslugi.zaloz(settings, bez_karencji, database, klient, owner, "ewa")
-    await zmien_subskrypcje(database, owner, "pro", "anulowana")
+    await zmien_subskrypcje(database, owner, "professional", "anulowana")
     assert ("nowe-skrzynki", "ewa@nexus.mail.pl") in atrapa.klucze_wczytane
 
     # Eksport łączy się z serwerem poczty atrapy, który od razu odmawia — skrzynka kończy błędem.
@@ -466,7 +466,7 @@ async def test_usuniecie_i_wstrzymanie_zdejmuja_z_listy(
     assert atrapa.klucze_listy("nowe-skrzynki") == ["dwa@nexus.mail.pl", "raz@nexus.mail.pl"]
 
     await uslugi.usun(settings, ustawienia, database, klient, owner, usuwana.id, "raz@nexus.mail.pl")
-    await zmien_subskrypcje(database, obcy, "pro", "anulowana")
+    await zmien_subskrypcje(database, obcy, "professional", "anulowana")
     await uzgodnij(settings, ustawienia, database, klient)
 
     assert atrapa.klucze_listy("nowe-skrzynki") == []

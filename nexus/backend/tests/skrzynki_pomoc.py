@@ -106,7 +106,7 @@ def powitania(monkeypatch: pytest.MonkeyPatch) -> list[str]:
 
 async def konto_portalu(
     database: Database,
-    plan: str = "pro",
+    plan: str = "professional",
     status: str = "aktywna",
     email: str = "",
     nazwa: str = "Jan Nowak",

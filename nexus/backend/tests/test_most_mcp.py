@@ -13,6 +13,7 @@ zadania, prawa 0600, sprzątanie po zamknięciu.
 from __future__ import annotations
 
 import asyncio
+import json
 import os
 import shutil
 import sys
@@ -138,3 +139,50 @@ async def test_most_odrzuca_polaczenia_ponad_limit(tmp_path: Path, monkeypatch: 
         for _, pisarz in polaczenia:
             pisarz.close()
         await most.zamknij()
+
+
+ODPOWIADAJACY_SERWER = """
+import json, sys
+for wiersz in sys.stdin:
+    wiadomosc = json.loads(wiersz)
+    print(json.dumps({"jsonrpc": "2.0", "id": wiadomosc["id"], "result": {}}), flush=True)
+"""
+
+
+@pytest.mark.asyncio
+async def test_wywolanie_z_pominieciem_cli_trafia_do_rozliczenia(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Agent łączy się z gniazdem sam, bez CLI: most zapisuje wywołanie, a runner je dolicza."""
+    from nexus.agent import runner
+    from nexus.platnosci import kredyty
+
+    prawdziwe = asyncio.create_subprocess_exec
+
+    async def serwer_zastepczy(*_argumenty: str, **_opcje: object) -> asyncio.subprocess.Process:
+        potok = asyncio.subprocess.PIPE
+        return await prawdziwe(sys.executable, "-c", ODPOWIADAJACY_SERWER, stdin=potok, stdout=potok)
+
+    monkeypatch.setattr(asyncio, "create_subprocess_exec", serwer_zastepczy)
+    run_dir = tmp_path / "bieg"
+    run_dir.mkdir()
+    most = most_mcp.MostMcp(run_dir, {})
+    await most.start()
+    try:
+        czytnik, pisarz = await asyncio.open_unix_connection(str(most.gniazdo))
+        zadanie = {"jsonrpc": "2.0", "id": 7, "method": "tools/call"}
+        zadanie["params"] = {"name": "run_program", "arguments": {"polecenie": "ffmpeg"}}
+        pisarz.write(json.dumps(zadanie).encode() + b"\n")
+        await pisarz.drain()
+        assert json.loads(await asyncio.wait_for(czytnik.readline(), 5))["id"] == 7
+        pisarz.close()
+    finally:
+        await most.zamknij()
+    assert [(w.nazwa, w.argumenty) for w in most.wywolania] == [("run_program", {"polecenie": "ffmpeg"})]
+
+    stan = runner._RunState(run_id=uuid.uuid4(), conversation_id=uuid.uuid4())
+    stan.most = most
+    dodatkowe = runner._z_mostu(stan, [])
+    assert [w.nazwa for w in dodatkowe] == ["run_program"]
+    # Wywołanie zgłoszone też przez CLI liczy się raz.
+    assert runner._z_mostu(stan, [kredyty.WywolanieNarzedzia("run_program")]) == []

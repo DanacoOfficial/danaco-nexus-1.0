@@ -13,7 +13,7 @@
 set -euo pipefail
 
 USLUGA_UZYTKOWNIK="${NEXUS_USLUGA_UZYTKOWNIK:-danaco-nexus}"
-PLIK="${NEXUS_VOICE_GOOGLE_KEY_FILE:-/danaco-nexus/danaco-projects/danaco-nexus-1.0/nexus/produkcja/konfiguracja/google-api-key}"
+PLIK="${NEXUS_VOICE_GOOGLE_KEY_FILE:-/danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/production/nexus/config/google-api-key}"
 WZOR='^AIza[A-Za-z0-9_-]{35}$'
 
 if [ "$(id -un)" != "$USLUGA_UZYTKOWNIK" ]; then

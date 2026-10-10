@@ -7,6 +7,7 @@ import {
   KATEGORIE_ZGLOSZEN,
   komunikat,
   portalApi,
+  type MetadaneSeo,
   type PelnaTresc,
   type RodzajTresci,
   type SkrotTresci,
@@ -39,6 +40,8 @@ interface Formularz {
   meta_title: string;
   meta_description: string;
   status: StatusTresci;
+  // Pola SEO bez kontrolek w formularzu (noindex, canonical, og_image): zaplecze zastępuje całe seo.
+  seo: MetadaneSeo;
 }
 
 const PUSTY: Formularz = {
@@ -54,6 +57,7 @@ const PUSTY: Formularz = {
   meta_title: "",
   meta_description: "",
   status: "szkic",
+  seo: {},
 };
 
 function zFormularza(formularz: Formularz): Partial<PelnaTresc> {
@@ -69,7 +73,11 @@ function zFormularza(formularz: Formularz): Partial<PelnaTresc> {
       .map((znacznik) => znacznik.trim())
       .filter(Boolean),
     position: Number(formularz.position) || 0,
-    seo: { meta_title: formularz.meta_title.trim(), meta_description: formularz.meta_description.trim() },
+    seo: {
+      ...formularz.seo,
+      meta_title: formularz.meta_title.trim(),
+      meta_description: formularz.meta_description.trim(),
+    },
   };
 }
 
@@ -87,6 +95,7 @@ function doFormularza(pozycja: PelnaTresc): Formularz {
     meta_title: pozycja.seo?.meta_title ?? "",
     meta_description: pozycja.seo?.meta_description ?? "",
     status: pozycja.status,
+    seo: pozycja.seo ?? {},
   };
 }
 

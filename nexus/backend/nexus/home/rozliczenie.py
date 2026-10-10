@@ -38,7 +38,8 @@ class Rozliczenie:
     nazwa_planu: str
     status: str
     probny: bool
-    konto_probne: bool
+    uslugi: tuple[str, ...]
+    krotnosc_agenta: int
     limity: dict[str, int]
     grupa_id: uuid.UUID | None
     konto_rozliczeniowe: uuid.UUID
@@ -59,7 +60,8 @@ def _z_odpowiedzi(dane: dict[str, Any]) -> Rozliczenie:
         nazwa_planu=str(dane.get("nazwa_planu", "")),
         status=str(dane.get("status", "")),
         probny=bool(dane.get("probny")),
-        konto_probne=bool(dane.get("konto_probne")),
+        uslugi=tuple(str(nazwa) for nazwa in dane.get("uslugi") or ()),
+        krotnosc_agenta=int(dane.get("krotnosc_agenta") or 0),
         limity={nazwa: int(wartosc) for nazwa, wartosc in (dane.get("limity") or {}).items()},
         grupa_id=uuid.UUID(str(grupa["id"])) if grupa.get("id") else None,
         konto_rozliczeniowe=uuid.UUID(str(dane["konto_rozliczeniowe"])),
@@ -113,14 +115,15 @@ async def konto_rozliczeniowe(settings: Settings, owner: uuid.UUID) -> uuid.UUID
     return stan.konto_rozliczeniowe if stan is not None else owner
 
 
-async def przed_zleceniem(settings: Settings, owner: uuid.UUID) -> tuple[bool, int]:
-    """Czy saldo wystarcza na zlecenie (Home daje przydział startowy kontu bez przydziału) i saldo."""
+async def przed_zleceniem(settings: Settings, owner: uuid.UUID) -> tuple[bool, int, int]:
+    """Czy saldo wystarcza na zlecenie, saldo i suma przydziałów (Home nie daje przydziału startowego)."""
     sub = konta.konto_home(settings, owner)
     if sub is None:
-        return True, BEZ_LIMITU
+        return True, BEZ_LIMITU, 0
     dane = await klient.przed_zleceniem(settings, sub)
-    _zapamietaj_saldo(sub, dane.get("kredyty") or {})
-    return bool(dane.get("wystarczy")), int((dane.get("kredyty") or {}).get("saldo", 0))
+    stan = dane.get("kredyty") or {}
+    _zapamietaj_saldo(sub, stan)
+    return bool(dane.get("wystarczy")), int(stan.get("saldo", 0)), int(stan.get("przydzielone", 0))
 
 
 async def obciaz(

@@ -2,7 +2,7 @@
 """Google Search Console kontem usługi (Z1 planu SEO): token | weryfikuj | mapa | wlasciciel EMAIL | stan.
 
 Klucz konta usługi: GSC_KLUCZ albo ~/.sekrety/danaco-nexus-*.json (odczyt przez sudo). Środowisko:
-/danaco/programy/web/searchconsole/srodowisko/bin/python (google-auth).
+/danaco-nexus/danaco-programs/web/searchconsole/srodowisko/bin/python (google-auth).
 """
 import glob
 import os
@@ -11,7 +11,7 @@ import sys
 from google.auth.transport.requests import AuthorizedSession
 from google.oauth2 import service_account
 
-KLUCZ = os.environ.get("GSC_KLUCZ") or max(glob.glob("/danaco/uzytkownik/admin/.sekrety/danaco-nexus-*.json"))
+KLUCZ = os.environ.get("GSC_KLUCZ") or max(glob.glob("/danaco-nexus/danaco-user/admin/.sekrety/danaco-nexus-*.json"))
 ZAKRESY = ["https://www.googleapis.com/auth/siteverification", "https://www.googleapis.com/auth/webmasters"]
 DOMENA = "danaco-nexus.pl"
 WLASNOSC = "sc-domain:danaco-nexus.pl"

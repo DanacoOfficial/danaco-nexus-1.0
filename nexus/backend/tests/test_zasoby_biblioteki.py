@@ -1,6 +1,6 @@
 """Biblioteki materiałów serwera: wykaz i wstawianie do szkicu strony.
 
-Materiały leżą poza projektem (``/danaco/programy``), więc testy pracują na podstawionych
+Materiały leżą poza projektem (``/danaco-nexus/danaco-programs``), więc testy pracują na podstawionych
 katalogach — sprawdzamy to, co decyduje o poprawności i bezpieczeństwie: zawężanie wykazu,
 rozwiązywanie ścieżki wyłącznie wewnątrz działu i zapis przez ``SiteStore``.
 """

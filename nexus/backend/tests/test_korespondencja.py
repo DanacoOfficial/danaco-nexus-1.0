@@ -78,8 +78,9 @@ def przyklady(kod: str) -> dict[str, Any]:
 
 
 def test_szablony_w_pakiecie_zgodne_z_generatorem() -> None:
-    """Katalog ``szablony_poczty`` jest wynikiem ``tools/poczta/build.py`` — ręczna zmiana to rozjazd."""
-    spec = importlib.util.spec_from_file_location("budowa_poczty", KORZEN / "tools" / "poczta" / "build.py")
+    """Katalog ``szablony_poczty`` jest wynikiem ``narzedzia/poczta/build.py`` — ręczna zmiana to rozjazd."""
+    generator = KORZEN / "narzedzia" / "poczta" / "build.py"
+    spec = importlib.util.spec_from_file_location("budowa_poczty", generator)
     assert spec is not None and spec.loader is not None
     budowa = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(budowa)
@@ -199,12 +200,6 @@ def test_wycofanie_stron_przy_limicie_zero_bez_nazwy_planu() -> None:
     assert "Zmień plan" not in wiadomosc.tekst and "innej strony" not in wiadomosc.tekst
     assert "Strony do wycofania: /s/oferta-lato/, /s/zapisy-na-kurs/" in plasko(wiadomosc.tekst)
     assert "Otwórz moduł Strony: https://danaco-nexus.pl/m/strony" in wiadomosc.tekst
-
-
-def test_regulamin_w_stopce_zgodny_z_dokumentami_prawnymi() -> None:
-    zrodlo = (KORZEN / "frontend" / "src" / "portal" / "tresc-prawna.ts").read_text(encoding="utf-8")
-    assert re.search(r'const WERSJA = "([^"]+)"', zrodlo).group(1) == korespondencja.REGULAMIN_WERSJA
-    assert re.search(r'const OBOWIAZUJE_OD = "([^"]+)"', zrodlo).group(1) == korespondencja.REGULAMIN_DATA
 
 
 def test_formaty_wartosci() -> None:

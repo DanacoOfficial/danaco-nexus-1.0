@@ -20,7 +20,9 @@ NADAWCA_SMTP = "smtp"
 #: Odpowiedź na wiadomość automatyczną trafia do ludzi, a nie do skrzynki noreply@.
 REPLY_TO_DOMYSLNY = "Pomoc Danaco Nexus <support@danaco-nexus.pl>"
 POMOC_DOMYSLNA = "support@danaco-nexus.pl"
-#: Firma usługodawcy — ta sama, którą podają dokumenty prawne (``frontend/src/portal/tresc-prawna.ts``).
+#: Adres kanoniczny strony produktu i portalu (umowa planów platformy); host ``app.`` jest poza indeksem.
+ADRES_STRONY = "https://nexus.danaco-nexus.pl"
+#: Firma usługodawcy — ta sama, którą podają dokumenty prawne platformy w Nexus Home.
 FIRMA_DOMYSLNA = "Danaco Holding Group Sp. z o.o."
 
 
@@ -78,10 +80,13 @@ class PortalSettings:
 
 
 def portal_settings(settings: Settings) -> PortalSettings:
-    """Ustawienia portalu; adres publiczny dziedziczony z ``NEXUS_PUBLIC_URL``, gdy brak własnego."""
+    """Ustawienia portalu; adres publiczny z ``NEXUS_PORTAL_PUBLIC_URL``, domyślnie ``ADRES_STRONY``.
+
+    ``NEXUS_PUBLIC_URL`` to adres aplikacji (``app.``), więc strona i portal go nie dziedziczą.
+    """
     sender = _text("MAIL_NADAWCA", NADAWCA_DZIENNIK).lower()
     return PortalSettings(
-        public_url=_text("PUBLIC_URL") or settings.public_url or "https://danaco-nexus.pl",
+        public_url=_text("PUBLIC_URL") or ADRES_STRONY,
         mail_sender=sender if sender in {NADAWCA_DZIENNIK, NADAWCA_SMTP} else NADAWCA_DZIENNIK,
         mail_from=_text("MAIL_FROM"),
         mail_konto=_text("MAIL_KONTO").lower(),

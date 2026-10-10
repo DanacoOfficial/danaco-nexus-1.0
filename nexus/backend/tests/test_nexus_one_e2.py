@@ -167,10 +167,10 @@ def _tokeny(
 
 
 def _klient_z_planem(
-    home: AtrapaHome, plan: str | None = "pro", **opcje: str
+    home: AtrapaHome, plan: str | None = "professional", **opcje: str
 ) -> tuple[dict, uuid.UUID, uuid.UUID]:
-    limity = {**LIMITY_PRO, "synchronizacja": 0 if plan in (None, "osobisty") else 1}
-    konto = home.konto(plan=plan or "osobisty", nexus_active=plan is not None, limity=limity)
+    limity = {**LIMITY_PRO, "synchronizacja": 0 if plan in (None, "premium") else 1}
+    konto = home.konto(plan=plan or "premium", nexus_active=plan is not None, limity=limity)
     return _tokeny(home, konto.sub, **opcje), konto.sub, konto.sub
 
 
@@ -180,7 +180,7 @@ def _klient_z_planem(
 def test_dostep_zaklada_konto_i_wydaje_haslo_urzadzenia(
     client: TestClient, settings: Settings, nextcloud: AtrapaNextcloud, occ: TokenyNextcloud, home: AtrapaHome
 ) -> None:
-    wydane, owner, _ = _klient_z_planem(home, "pro")
+    wydane, owner, _ = _klient_z_planem(home, "professional")
     odpowiedz = client.post(DOSTEP, headers=_bearer(wydane))
     assert odpowiedz.status_code == 200, odpowiedz.text
     assert odpowiedz.headers["cache-control"] == "no-store"
@@ -205,7 +205,7 @@ def test_dostep_zaklada_konto_i_wydaje_haslo_urzadzenia(
 
 
 def test_dwa_urzadzenia_maja_osobne_hasla(client: TestClient, occ: TokenyNextcloud, home: AtrapaHome) -> None:
-    pierwsze, owner, _ = _klient_z_planem(home, "zespol")
+    pierwsze, owner, _ = _klient_z_planem(home, "ultra")
     drugie = _tokeny(home, owner, urzadzenie="instalacja-2")
     a = client.post(DOSTEP, headers=_bearer(pierwsze)).json()["haslo_aplikacji"]
     b = client.post(DOSTEP, headers=_bearer(drugie)).json()["haslo_aplikacji"]
@@ -216,7 +216,7 @@ def test_wylogowane_w_home_urzadzenie_traci_haslo(
     client: TestClient, settings: Settings, occ: TokenyNextcloud, home: AtrapaHome
 ) -> None:
     """Wylogowanie urządzenia, zmiana hasła z wylogowaniem i cofnięcie w Home kończą rodzinę tokenów."""
-    wydane, owner, _ = _klient_z_planem(home, "pro")
+    wydane, owner, _ = _klient_z_planem(home, "professional")
     drugie = _tokeny(home, owner, urzadzenie="instalacja-2")
     assert client.post(DOSTEP, headers=_bearer(wydane)).status_code == 200
     assert client.post(DOSTEP, headers=_bearer(drugie)).status_code == 200
@@ -236,7 +236,7 @@ def test_usuniecie_konta_usuwa_hasla(
     monkeypatch: pytest.MonkeyPatch,
     home: AtrapaHome,
 ) -> None:
-    wydane, owner, _ = _klient_z_planem(home, "pro")
+    wydane, owner, _ = _klient_z_planem(home, "professional")
     assert client.post(DOSTEP, headers=_bearer(wydane)).status_code == 200
     uid = uid_konta(owner)
 
@@ -255,7 +255,7 @@ def test_usuniecie_konta_usuwa_hasla(
 def test_milczace_urzadzenie_i_nieaktywne_konto_traca_hasla_w_sprzataniu(
     client: TestClient, settings: Settings, occ: TokenyNextcloud, home: AtrapaHome
 ) -> None:
-    pierwsze, owner, _ = _klient_z_planem(home, "pro")
+    pierwsze, owner, _ = _klient_z_planem(home, "professional")
     drugie = _tokeny(home, owner, urzadzenie="instalacja-2")
     assert client.post(DOSTEP, headers=_bearer(pierwsze)).status_code == 200
     assert client.post(DOSTEP, headers=_bearer(drugie)).status_code == 200
@@ -289,7 +289,7 @@ def test_przerwane_wydanie_jest_sprzatane_po_nazwie(
     monkeypatch: pytest.MonkeyPatch,
     home: AtrapaHome,
 ) -> None:
-    wydane, owner, _ = _klient_z_planem(home, "pro")
+    wydane, owner, _ = _klient_z_planem(home, "professional")
     occ.awaria_listy = True
     odpowiedz = client.post(DOSTEP, headers=_bearer(wydane))
     assert odpowiedz.status_code == 502 and odpowiedz.json()["kod"] == "chmura_niedostepna"
@@ -310,7 +310,7 @@ def test_przerwane_wydanie_jest_sprzatane_po_nazwie(
 def test_blad_usuwania_zostaje_do_ponowienia(
     client: TestClient, settings: Settings, occ: TokenyNextcloud, home: AtrapaHome
 ) -> None:
-    wydane, owner, _ = _klient_z_planem(home, "pro")
+    wydane, owner, _ = _klient_z_planem(home, "professional")
     assert client.post(DOSTEP, headers=_bearer(wydane)).status_code == 200
     oryginal = TokenyNextcloud.__call__
 
@@ -338,7 +338,7 @@ def test_dostep_odmowy(
     client: TestClient, settings: Settings, occ: TokenyNextcloud, home: AtrapaHome
 ) -> None:
     # Plan bez synchronizacji (Osobisty) i bez własnego konta Nextcloud: 402 z własnym kodem.
-    osobisty, _, _ = _klient_z_planem(home, "osobisty")
+    osobisty, _, _ = _klient_z_planem(home, "premium")
     odpowiedz = client.post(DOSTEP, headers=_bearer(osobisty))
     assert odpowiedz.status_code == 402
     assert (
@@ -348,7 +348,7 @@ def test_dostep_odmowy(
     bez_planu, _, _ = _klient_z_planem(home, None)
     assert client.post(DOSTEP, headers=_bearer(bez_planu)).json()["kod"] == "wymagana_usluga_nexus"
     # Bez zakresu nexus.cloud: 403.
-    waski, _, _ = _klient_z_planem(home, "pro", zakres="openid offline_access nexus.assistant")
+    waski, _, _ = _klient_z_planem(home, "professional", zakres="openid offline_access nexus.assistant")
     odpowiedz = client.post(DOSTEP, headers=_bearer(waski))
     assert odpowiedz.status_code == 403 and 'scope="nexus.cloud"' in odpowiedz.headers["www-authenticate"]
     # Właściciel instalacji (konto Home NEXUS_ADMIN_SUB): konto techniczne nie dostaje hasła aplikacji.
@@ -369,7 +369,7 @@ def test_zasady_profilu_zwyklego(client: TestClient, home: AtrapaHome) -> None:
     odpowiedz = client.get("/api/nexus-one/zasady-profilu", headers=_bearer(wydane))
     assert odpowiedz.status_code == 200
     assert odpowiedz.json() == {"kind": "personal", "organization": None, "policies": {}}
-    waski, _, _ = _klient_z_planem(home, "pro", zakres="openid offline_access nexus.cloud")
+    waski, _, _ = _klient_z_planem(home, "professional", zakres="openid offline_access nexus.cloud")
     assert client.get("/api/nexus-one/zasady-profilu", headers=_bearer(waski)).status_code == 403
     assert client.get("/api/nexus-one/zasady-profilu").status_code == 401
 
@@ -419,7 +419,7 @@ def _wydarzenie(uid: str, tytul: str, poczatek: str, koniec: str, miejsce: str =
 
 
 def test_kalendarz_nastepne(client: TestClient, monkeypatch: pytest.MonkeyPatch, home: AtrapaHome) -> None:
-    wydane, owner, _ = _klient_z_planem(home, "osobisty")
+    wydane, owner, _ = _klient_z_planem(home, "premium")
     caldav = FakeCalDAV(przedrostek_konta(owner))
     client.app.state.calendar_transport = caldav.transport()
     monkeypatch.setattr(nexus_one, "utcnow", lambda: TERAZ)
@@ -473,16 +473,16 @@ def test_kalendarz_odmowy(client: TestClient, home: AtrapaHome) -> None:
     bez_planu, _, _ = _klient_z_planem(home, None)
     odpowiedz = client.get("/api/nexus-one/kalendarz/nastepne", headers=_bearer(bez_planu))
     assert odpowiedz.status_code == 402 and odpowiedz.json()["kod"] == "wymagana_usluga_nexus"
-    waski, _, _ = _klient_z_planem(home, "pro", zakres="openid offline_access nexus.cloud")
+    waski, _, _ = _klient_z_planem(home, "professional", zakres="openid offline_access nexus.cloud")
     odpowiedz = client.get("/api/nexus-one/kalendarz/nastepne", headers=_bearer(waski))
     assert odpowiedz.status_code == 403 and 'scope="nexus.calendar"' in odpowiedz.headers["www-authenticate"]
     # Uprawnienia przyjmują także token z samym zakresem kalendarza.
-    kalendarz, _, _ = _klient_z_planem(home, "pro", zakres="openid offline_access nexus.calendar")
+    kalendarz, _, _ = _klient_z_planem(home, "professional", zakres="openid offline_access nexus.calendar")
     assert client.get("/api/nexus-one/uprawnienia", headers=_bearer(kalendarz)).status_code == 200
 
 
 def test_kalendarz_niedostepny(client: TestClient, home: AtrapaHome) -> None:
-    wydane, _, _ = _klient_z_planem(home, "pro")
+    wydane, _, _ = _klient_z_planem(home, "professional")
     client.app.state.calendar_transport = httpx.MockTransport(lambda _r: httpx.Response(500))
     odpowiedz = client.get("/api/nexus-one/kalendarz/nastepne", headers=_bearer(wydane))
     assert odpowiedz.status_code == 502 and odpowiedz.json()["kod"] == "kalendarz_niedostepny"

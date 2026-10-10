@@ -29,7 +29,6 @@ from qdrant_client.http.exceptions import UnexpectedResponse
 
 from nexus import doctor, knowledge
 from nexus.config import Settings, get_settings
-from nexus.demo import gotowosc
 from nexus.knowledge import KnowledgeBase
 
 KLUCZ = "klucz-testowy-qdrant"
@@ -98,8 +97,6 @@ def plik_klucza(tmp_path: Path) -> Path:
 def bez_klucza_w_srodowisku(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
     """Każdy test zaczyna bez ustawienia, a ustawienia instalacji czyta od nowa."""
     monkeypatch.delenv("NEXUS_QDRANT_API_KEY_FILE", raising=False)
-    # Pokaz zapamiętuje wynik sprawdzenia na minutę — test ma pytać Qdranta naprawdę.
-    monkeypatch.setattr(gotowosc, "_qdrant_cache", (float("-inf"), False))
     get_settings.cache_clear()
     yield
     get_settings.cache_clear()
@@ -160,19 +157,6 @@ def test_baza_wiedzy_przechodzi_przez_qdranta_z_kluczem(
 
     # Kolekcji brak, ale Qdrant przyjął zapytanie.
     assert z_kluczem.search("umowa najmu", owner_id=uuid.uuid4()) == []
-    assert qdrant.naglowki == [None, KLUCZ]
-
-
-def test_gotowosc_pokazu_wysyla_naglowek_klucza(
-    monkeypatch: pytest.MonkeyPatch, plik_klucza: Path, qdrant: _AtrapaQdranta
-) -> None:
-    """Bez nagłówka pokaz uznałby bazę wiedzy za niedostępną i odtwarzał nagranie zamiast pracy na żywo."""
-    assert gotowosc.qdrant_dostepny(Settings(qdrant_url=qdrant.adres)) is False
-
-    monkeypatch.setattr(gotowosc, "_qdrant_cache", (float("-inf"), False))
-    ustawienia = Settings(qdrant_url=qdrant.adres, qdrant_api_key_file=plik_klucza)
-
-    assert gotowosc.qdrant_dostepny(ustawienia) is True
     assert qdrant.naglowki == [None, KLUCZ]
 
 

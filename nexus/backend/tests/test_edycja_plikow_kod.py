@@ -13,6 +13,7 @@ import uuid
 from pathlib import Path
 
 from fastapi.testclient import TestClient
+from sesja_pomoc import zaloguj as zaloguj_przestrzen
 from sesja_pomoc import zaloguj_administratora
 from test_api import HEADERS, client, przygotuj_baze, settings  # noqa: F401
 
@@ -186,7 +187,7 @@ def test_cudzy_projekt_jest_jak_nieistniejacy(client: TestClient, settings: Sett
     katalog = z_projektem(client, settings)
     (katalog / "a.txt").write_text("x", encoding="utf-8")
     obcy = drugi_klient(client)
-    assert obcy.post("/api/auth/gosc", headers=HEADERS).status_code == 200
+    zaloguj_przestrzen(obcy, uuid.uuid4())
     wynik = zapisz(obcy, "a.txt", "podmiana", if_match=sha("x"))
     assert wynik.status_code == 404
     assert (katalog / "a.txt").read_text(encoding="utf-8") == "x"
@@ -195,3 +196,54 @@ def test_cudzy_projekt_jest_jak_nieistniejacy(client: TestClient, settings: Sett
 def test_zapis_wymaga_logowania(client: TestClient, settings: Settings) -> None:  # noqa: F811
     przygotuj_baze(settings)
     assert zapisz(client, "a.txt", "x").status_code == 401
+
+
+def test_czlon_podmieniony_na_dowiazanie_po_sprawdzeniu_nie_wychodzi_poza_projekt(tmp_path: Path) -> None:
+    """Terminal konta podmienia katalog projektu na dowiązanie już po ``safe_path``.
+
+    Odczyt, zapis, utworzenie i usunięcie przez sprawdzoną wcześniej ścieżkę kończą się błędem,
+    a plik poza projektem zostaje nietknięty.
+    """
+    import pytest
+    from fastapi import HTTPException
+
+    from nexus.api.modules import kod
+
+    projekt = tmp_path / "projekt"
+    obcy = tmp_path / "obcy"
+    (projekt / "src").mkdir(parents=True)
+    obcy.mkdir()
+    (obcy / "tajne.txt").write_text("sekret", encoding="utf-8")
+    sprawdzona = projekt.resolve() / "src" / "tajne.txt"
+    (projekt / "src").rmdir()
+    (projekt / "src").symlink_to(obcy)
+
+    with pytest.raises(OSError):
+        kod._otworz_plik(projekt, sprawdzona)
+    with pytest.raises(HTTPException) as zapis:
+        kod._porownaj_i_zapisz(projekt, sprawdzona, b"nadpisane", sha("sekret"))
+    assert zapis.value.status_code == 400
+    with pytest.raises(OSError):
+        kod._otworz_katalog(projekt, ["src"], utworz=True)
+    assert (obcy / "tajne.txt").read_text(encoding="utf-8") == "sekret"
+    assert sorted(p.name for p in obcy.iterdir()) == ["tajne.txt"]
+
+
+def test_zapis_i_odczyt_przez_deskryptor_w_projekcie(tmp_path: Path) -> None:
+    """Zwykła ścieżka projektu: zapis zakłada katalogi, odczyt zwraca deskryptor zwykłego pliku."""
+    import os
+
+    from nexus.api.modules import kod
+
+    projekt = tmp_path / "projekt"
+    projekt.mkdir()
+    cel = projekt.resolve() / "a" / "b" / "plik.txt"
+    assert kod._porownaj_i_zapisz(projekt, cel, b"tresc", None) == ("ok", None)
+    fd = kod._otworz_plik(projekt, cel)
+    try:
+        assert os.read(fd, 100) == b"tresc"
+    finally:
+        os.close(fd)
+    assert kod._porownaj_i_zapisz(projekt, cel, b"nowa", sha("tresc")) == ("ok", None)
+    assert cel.read_bytes() == b"nowa"
+    assert [p.name for p in cel.parent.iterdir()] == ["plik.txt"]

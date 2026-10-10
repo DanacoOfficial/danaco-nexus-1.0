@@ -10,7 +10,7 @@ import { applyTheme, storedTheme } from "./theme";
 import "./styles.css";
 
 // Źródło wejścia (plan lejka S17): adres wejścia zapamiętany w pamięci karty, zanim aplikacja
-// cokolwiek przestawi, i parametry kampanii dopisywane do odsyłaczy na /wyprobuj i rejestracji.
+// cokolwiek przestawi, i parametry kampanii dopisywane do odsyłaczy zakładania konta.
 zapamietajWejscie();
 przenosParametryWejscia();
 applyTheme(storedTheme());

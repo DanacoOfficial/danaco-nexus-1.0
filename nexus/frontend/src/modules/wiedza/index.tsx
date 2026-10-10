@@ -53,11 +53,15 @@ function SourceDetail({
   const [potwierdz, oknoPotwierdzenia] = useConfirm();
   const [zapytaj, oknoPytania] = useZapytaj();
   useEffect(() => {
+    let biezace = true;
     setSource(null);
     researchApi
       .source(id)
-      .then(setSource)
-      .catch((failure) => setError(errorText(failure)));
+      .then((zrodlo) => biezace && setSource(zrodlo))
+      .catch((failure) => biezace && setError(errorText(failure)));
+    return () => {
+      biezace = false;
+    };
   }, [id]);
 
   const remove = async () => {
@@ -322,7 +326,10 @@ function KnowledgePage({ openConversation }: ModulePageProps) {
   const [listOpen, setListOpen] = useState(false);
   const [error, setError] = useState("");
   const fileInput = useRef<HTMLInputElement>(null);
+  const zakladanieRozmowy = useRef(false);
   const current = collections.find((item) => item.id === currentId) ?? null;
+  const wybranaKolekcja = useRef(currentId);
+  wybranaKolekcja.current = currentId;
 
   const loadCollections = useCallback(
     () =>
@@ -342,14 +349,17 @@ function KnowledgePage({ openConversation }: ModulePageProps) {
       setNotes([]);
       return;
     }
+    // Źródła i notatki kolekcji, z której użytkownik już przeszedł, nie trafiają do bieżącej.
+    const kolekcja = currentId;
+    const biezaca = () => wybranaKolekcja.current === kolekcja;
     researchApi
-      .sources(currentId)
-      .then(setSources)
-      .catch((failure) => setError(errorText(failure)));
+      .sources(kolekcja)
+      .then((lista) => biezaca() && setSources(lista))
+      .catch((failure) => biezaca() && setError(errorText(failure)));
     researchApi
-      .notes(currentId)
-      .then(setNotes)
-      .catch((failure) => setError(errorText(failure)));
+      .notes(kolekcja)
+      .then((lista) => biezaca() && setNotes(lista))
+      .catch((failure) => biezaca() && setError(errorText(failure)));
   }, [currentId]);
 
   const refresh = useCallback(() => {
@@ -495,6 +505,9 @@ function KnowledgePage({ openConversation }: ModulePageProps) {
     });
 
   const startChat = (whole: boolean) => {
+    // Każde wywołanie zakłada płatną rozmowę: drugie Enter przed odpowiedzią byłoby drugą.
+    if (zakladanieRozmowy.current) return;
+    zakladanieRozmowy.current = true;
     const sourceIds = sources.filter((item) => selected.has(item.id)).map((item) => item.id);
     const noteIds = notes.filter((item) => selected.has(item.id)).map((item) => item.id);
     researchApi
@@ -504,7 +517,10 @@ function KnowledgePage({ openConversation }: ModulePageProps) {
           : { source_ids: sourceIds, note_ids: noteIds, collection_id: currentId, question: question.trim() },
       )
       .then((result) => openConversation(result.conversation_id))
-      .catch((failure) => setError(errorText(failure)));
+      .catch((failure) => setError(errorText(failure)))
+      .finally(() => {
+        zakladanieRozmowy.current = false;
+      });
   };
 
   const openedNote = useMemo(

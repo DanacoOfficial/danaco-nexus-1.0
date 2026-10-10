@@ -8,7 +8,6 @@ Agent działa przez Claude Code CLI z własnym profilem projektu
 from __future__ import annotations
 
 import logging
-import os
 import re
 from collections.abc import Callable
 from functools import lru_cache
@@ -19,23 +18,28 @@ from pydantic import Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 from nexus.sciezki_programow import sciezka_programu
+from nexus.uklad import (
+    dowiazanie_produkcji,
+    katalog_konfiguracji,
+    katalog_platformy,
+    katalog_produkcji,
+    magazyn_wersji_produkcji,
+)
 
 logger = logging.getLogger(__name__)
 
-#: Produkcja na serwerze (układ ``/danaco-projects/danaco-nexus-1.0/nexus``): ``biezaca`` to dowiązanie
-#: do wersji, na której stoi. Wartość domyślna skryptu occ — chmura jest jedna, produkcyjna.
-KATALOG_PRODUKCJI = Path("/danaco-projects/danaco-nexus-1.0/nexus/produkcja")
+#: Produkcja na serwerze (katalog etapu produkcji, ``nexus.uklad``): ``app`` (dawniej ``biezaca``) to
+#: dowiązanie do wersji, na której stoi. Wartość domyślna skryptu occ — chmura jest jedna, produkcyjna.
+KATALOG_PRODUKCJI = katalog_produkcji()
 #: Platforma serwera Nexus 1.0 w repozytorium głównym: szablony jednostek systemd (``jednostki/``),
 #: pliki wartości serwera i skrypty serwera (``kontrole/``), brama (``caddy/``), DNS (``domeny/``).
 #: Kod wersji jej nie niesie — wdraża się ją osobno; ``NEXUS_PLATFORMA_DIR`` wskazuje inną.
-KATALOG_PLATFORMY = Path(
-    os.environ.get("NEXUS_PLATFORMA_DIR") or "/danaco-projects/danaco-nexus-1.0/repozytorium/platforma"
-)
+KATALOG_PLATFORMY = katalog_platformy()
 
 
 def _w_konfiguracji(nazwa: str) -> Callable[[dict[str, Any]], Path]:
-    """Wartość domyślna pliku z kluczem: ``konfiguracja/`` etapu, obok jego danych (``<etap>/dane``)."""
-    return lambda pola: Path(pola["data_dir"]).parent / "konfiguracja" / nazwa
+    """Wartość domyślna pliku z kluczem: katalog konfiguracji etapu obok jego danych (``nexus.uklad``)."""
+    return lambda pola: katalog_konfiguracji(pola["data_dir"]) / nazwa
 
 
 class Settings(BaseSettings):
@@ -89,15 +93,11 @@ class Settings(BaseSettings):
     # Ile razy przebieg przerwany restartem procesu roboczego (wydanie, awaria) wraca do
     # kolejki i kontynuuje tę samą sesję CLI; granica chroni przed pętlą awarii.
     run_resume_max: int = 10
-    # Pułap kredytów jednego zadania według planu konta, niezależny od salda: pary
-    # „klucz=kredyty” po przecinku — „gosc” (konto próbne bez rejestracji), „probny” (okres
-    # próbny i konto bez opłaconego planu), kod planu z katalogu i „*” dla pozostałych.
-    # Pusto albo 0 = bez pułapu. Strażnik przebiegu zatrzymuje zadanie z powodem „pulap”.
+    # Pułap kredytów jednego zadania, niezależny od salda: pary „klucz=kredyty” po przecinku.
+    # „osobisty” to podstawa mnożona przez krotność pracy agenta z planu Home
+    # (``nexus_krotnosc_agenta``); kod planu bez krotności (np. „bez_limitu”), „probny”
+    # (konto bez opłaconego planu) i „*” dla pozostałych. Pusto albo 0 = bez pułapu.
     pulap_przebiegu: str = ""
-    # Konto próbne (bez rejestracji): krótszy limit czasu zadania i zadania badawczego w minutach;
-    # 0 = jak dla pozostałych kont (run_timeout_minutes, run_timeout_research_minutes).
-    gosc_run_timeout_minutes: int = 0
-    gosc_run_timeout_research_minutes: int = 0
     tool_timeout_minutes: int = 90
     mcp_startup_timeout_s: int = 60
 
@@ -153,16 +153,16 @@ class Settings(BaseSettings):
     chmura_public_url: str = ""
     chmura_user: str = "admin"
     chmura_token_file: Path = Path("dane/app/chmura-token")
-    chmura_occ: Path = KATALOG_PRODUKCJI / "biezaca/deploy/chmura/occ.sh"
+    chmura_occ: Path = dowiazanie_produkcji() / "deploy/chmura/occ.sh"
     realesrgan_dir: Path = sciezka_programu("realesrgan")
-    voice_stt_model_dir: Path = Path("/danaco/programy/modele/whisper-large-v3-turbo")
-    voice_tts_dir: Path = Path("/danaco/programy/modele/piper")
+    voice_stt_model_dir: Path = Path("/danaco-nexus/danaco-programs/modele/whisper-large-v3-turbo")
+    voice_tts_dir: Path = Path("/danaco-nexus/danaco-programs/modele/piper")
     voice_default: str = ""
     voice_google_key_file: Path = Field(default_factory=_w_konfiguracji("google-api-key"))
     voice_threads: int = 16
     voice_warm_up: bool = True
     whisper_python: str = str(sciezka_programu("mowa", "bin", "python"))
-    whisper_model_dir: Path = Path("/danaco/programy/modele/mowa")
+    whisper_model_dir: Path = Path("/danaco-nexus/danaco-programs/modele/mowa")
 
     session_days: int = 30
     cookie_secure: bool = True
@@ -180,6 +180,7 @@ class Settings(BaseSettings):
         if not re.fullmatch(r"[A-Za-z0-9_-]{1,64}", nazwa):
             raise ValueError(f"NEXUS_COOKIE_NAME: niedozwolona nazwa ciasteczka {nazwa!r}")
         return nazwa
+
     public_url: str = ""
     # --- konta Nexus Home (nexus/home) ---
     # Adres Home dla przeglądarki (logowanie, panel konta) i dla zaplecza (pusty — ten sam), wystawca
@@ -209,22 +210,6 @@ class Settings(BaseSettings):
     @property
     def home_wystawca_tokenow(self) -> str:
         return (self.home_wystawca or self.home_url).rstrip("/")
-    #: Ile kont próbnych wolno założyć z jednego adresu IP na dobę. Piątka blokowała całe
-    #: biuro i użytkowników jednego operatora komórkowego (wspólny adres za NAT-em), a
-    #: „Wejdź bez rejestracji” jest główną drogą wejścia ze strony produktu.
-    goscie_na_adres: int = 20
-    # Sól skrótu adresu w liczniku kont próbnych w Valkey (adres IP nie leży tam jawnie).
-    # Pusta — sól wyprowadzona z ustawień instalacji; ustawiona — nie da się jej odgadnąć.
-    goscie_sol: str = ""
-
-    @property
-    def sol_gosci(self) -> str:
-        """Sól licznika kont próbnych: ``NEXUS_GOSCIE_SOL`` albo skrót ustawień tej instalacji."""
-        if self.goscie_sol:
-            return self.goscie_sol
-        import hashlib
-
-        return hashlib.sha256(f"{self.database_url}|{self.data_dir}".encode()).hexdigest()
 
     # --- moduł research ---
     # Pobieranie stron (web_fetch_page, zapis strony w bazie wiedzy): limity i czas oczekiwania.
@@ -241,9 +226,7 @@ class Settings(BaseSettings):
     # --- moduł biuro ---
     # Poczta: plik z loginem, hasłem i serwerami (deploy/zapisz-poczte.sh; ścieżka względna = w data_dir).
     poczta_config_file: Path = Path("poczta.json")
-    # Zapasowa przestrzeń konta, gdy plan nie podaje własnej (katalog planów w
-    # nexus/platnosci/plany.py rozstrzyga pierwszy: 100 MB w okresie próbnym, 1 GB
-    # w planie Osobistym, 2 GB w Pro i w Grupie).
+    # Zapasowa przestrzeń konta, gdy Nexus Home nie podaje przestrzeni planu (ta ma pierwszeństwo).
     konto_limit_mb: int = 1024
     poczta_timeout_s: int = 30
     poczta_attachments_limit_mb: int = 25
@@ -349,8 +332,9 @@ class Settings(BaseSettings):
     kod_clone_timeout_s: int = 600
     kod_file_preview_kb: int = 1024
     # Terminal powłoki (nexus/api/modules/terminal.py, WebSocket + PTY w piaskownicy): bezczynność
-    # w sekundach (brak wejścia), liczba terminali na konto (plan Pro – osobny limit), czas życia
-    # powłoki po zerwaniu połączenia oraz limity zasobów zakresu systemd (`systemd-run --user --scope`).
+    # w sekundach (brak wejścia), liczba terminali na konto (od planu Professional – osobny limit),
+    # czas życia powłoki po zerwaniu połączenia oraz limity zasobów zakresu systemd
+    # (`systemd-run --user --scope`).
     terminal_bezczynnosc_s: int = 900
     terminal_terminale: int = 2
     terminal_terminale_pro: int = 4
@@ -387,15 +371,15 @@ class Settings(BaseSettings):
     # Strony WWW (Twórca stron): limit rozmiaru jednej strony.
     tworczy_site_max_mb: int = 200
     # Ile stron konto może mieć opublikowanych naraz według planu (``platnosci.publikacja``):
-    # pary „klucz=liczba” po przecinku — kod planu z katalogu, „probny” (okres próbny, konto
-    # próbne i konto bez opłaconego planu; bez wpisu 0) i „*” dla planów bez własnego wpisu
+    # pary „klucz=liczba” po przecinku — kod planu z katalogu, „probny” (konto bez opłaconego
+    # planu; bez wpisu 0) i „*” dla planów bez własnego wpisu
     # (bez wpisu 0). Pusto = bramka wyłączona, publikacja bez limitu, jak dotąd (decyzja D13).
     strony_limity: str = ""
     # Po ilu dniach od wykrycia publikacja ponad limit planu (plan wygasł albo zmienił się na
     # niższy) jest wycofywana; do tego czasu moduł Strony podaje datę wycofania.
     strony_karencja_dni: int = 14
     # Usuwanie tła obrazów: uruchamiacz rembg i model (pusty = domyślny model rembg).
-    tworczy_rembg_bin: str = "/danaco/programy/bin/rembg"
+    tworczy_rembg_bin: str = "/danaco-nexus/danaco-programs/bin/rembg"
     tworczy_rembg_model: str = ""
     tworczy_rembg_fast_model: str = "isnet-general-use"
     # Tłumacz: model Claude (przez Claude Code CLI), limit czasu partii, rozmiar partii w znakach.
@@ -406,10 +390,10 @@ class Settings(BaseSettings):
     # Najstarsza wersja rozszerzenia przeglądarki zgodna z serwerem (zwracana klientowi).
     rozszerzenie_wersja_minimalna: str = "0.1.0"
     # --- wydania ---
-    # Katalog aplikacji (wersje/, przedsionek/, produkcja/, przywracanie/) — ten sam, który skrypty
-    # wydań biorą z repozytorium/wydania/nexus.conf (KATALOG_APLIKACJI). Pusty = wersje liczone
+    # Magazyn wersji aplikacji (``releases/nexus``, dawniej ``nexus/wersje``) — ten sam, którego
+    # skrypty wydań używają według repozytorium/wydania/nexus.conf. Pusty = wersje liczone
     # w katalogu wydania/ repozytorium (próby lokalne).
-    aplikacja_dir: str = str(KATALOG_PRODUKCJI.parent)
+    wersje_dir: str = str(magazyn_wersji_produkcji())
 
 
 @lru_cache

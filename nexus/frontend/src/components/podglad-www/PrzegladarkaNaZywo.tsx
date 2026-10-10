@@ -19,15 +19,14 @@ import {
   type ReactNode,
   useCallback,
   useEffect,
+  useId,
   useMemo,
   useRef,
   useState,
 } from "react";
-import { useOtwieraniePaneli } from "../../shell/panele/kontekstPaneli";
 import { Button } from "../../ui/Button";
 import { Badge } from "../../ui/Badge";
 import {
-  CEL_PLANOW,
   type Klatka,
   KanalNaZywo,
   type ObrysElementu,
@@ -76,8 +75,9 @@ function komunikatStanu(stan: StanKanalu): string {
 }
 
 export function PrzegladarkaNaZywo({ kanal: kanalZewnetrzny, renderujNarzedzia, adresPoczatkowy, className }: PrzegladarkaNaZywoProps) {
-  const panele = useOtwieraniePaneli();
   const wlasny = useRef<KanalNaZywo | null>(null);
+  const poleAdresu = useId();
+  const wcisniete = useRef(new Map<string, string>());
   const kanal = useMemo(() => {
     if (kanalZewnetrzny) return kanalZewnetrzny;
     wlasny.current ??= new KanalNaZywo();
@@ -305,7 +305,16 @@ export function PrzegladarkaNaZywo({ kanal: kanalZewnetrzny, renderujNarzedzia, 
       return;
     }
     z.preventDefault();
+    if (rodzaj === "wcisnieto") wcisniete.current.set(z.code, z.key);
+    else wcisniete.current.delete(z.code);
     kanal.klawisz(rodzaj, z.key, z.code, modyfikatory(z));
+  };
+
+  // Puszczenie klawisza poza obrazem (Alt+Tab, klik obok) nie dociera do płótna; bez tego
+  // zdalna przeglądarka trzymałaby go wciśniętym.
+  const puscWcisniete = () => {
+    for (const [kod, klucz] of wcisniete.current) kanal.klawisz("puszczono", klucz, kod, 0);
+    wcisniete.current.clear();
   };
 
   // ---- akcje paska ------------------------------------------------------------------------
@@ -323,28 +332,6 @@ export function PrzegladarkaNaZywo({ kanal: kanalZewnetrzny, renderujNarzedzia, 
   const opisPlotna = stan.tytul
     ? `Podgląd przeglądarki na żywo: ${stan.tytul}${przejete ? ". Sterowanie przejęte, klawiatura trafia do strony. Shift i Esc wychodzą z podglądu." : "."}`
     : "Podgląd przeglądarki na żywo";
-
-  // Konto próbne: serwer odmawia Chromium, więc zamiast nieczynnego paska i obrazu baner z przejściem do planów.
-  if (stan.powodZamkniecia === "gosc") {
-    return (
-      <section aria-label="Przeglądarka na żywo" className={`flex min-h-0 min-w-0 flex-col items-start gap-3 p-4 text-fg ${className ?? ""}`}>
-        <p role="status" className="text-sm text-muted" data-testid="stan-kanalu">
-          {komunikatStanu(stan)}
-        </p>
-        <a
-          href={CEL_PLANOW}
-          className="inline-flex min-h-8 items-center rounded-md border border-line-control bg-raised px-3 text-sm font-medium text-fg hover:bg-hover pointer-coarse:min-h-11"
-          onClick={(zdarzenie) => {
-            if (!panele) return;
-            zdarzenie.preventDefault();
-            panele.otworzTutaj({ rodzaj: "modul", modul: "platnosci" });
-          }}
-        >
-          Zobacz plany
-        </a>
-      </section>
-    );
-  }
 
   return (
     <section
@@ -366,11 +353,11 @@ export function PrzegladarkaNaZywo({ kanal: kanalZewnetrzny, renderujNarzedzia, 
           </Button>
         </div>
         <form className="flex min-w-[10rem] flex-1 items-center gap-1" onSubmit={wyslijAdres}>
-          <label className="sr-only" htmlFor="adres-na-zywo">
+          <label className="sr-only" htmlFor={poleAdresu}>
             Adres strony
           </label>
           <input
-            id="adres-na-zywo"
+            id={poleAdresu}
             type="text"
             inputMode="url"
             autoComplete="off"
@@ -429,6 +416,7 @@ export function PrzegladarkaNaZywo({ kanal: kanalZewnetrzny, renderujNarzedzia, 
           onContextMenu={(z) => mozeSterowac && z.preventDefault()}
           onKeyDown={naKlawisz("wcisnieto")}
           onKeyUp={naKlawisz("puszczono")}
+          onBlur={puscWcisniete}
         />
         {!stan.aktywna ? (
           <div className="grid min-h-[12rem] place-items-center p-6 text-center text-sm text-muted">
@@ -476,6 +464,8 @@ const ZAKLADKI: { id: Zakladka; nazwa: string }[] = [
 ];
 
 function WidokZdarzen({ zrodlo }: { zrodlo: ZrodloInspekcji }) {
+  // Dwa podglądy obok siebie nie mogą dzielić identyfikatorów zakładek.
+  const prefiks = useId();
   const [zakladka, setZakladka] = useState<Zakladka>("konsola");
   const [konsola, setKonsola] = useState<WpisKonsoli[]>([]);
   const [siec, setSiec] = useState<WpisSieci[]>([]);
@@ -502,11 +492,11 @@ function WidokZdarzen({ zrodlo }: { zrodlo: ZrodloInspekcji }) {
           return (
             <button
               key={id}
-              id={`zakladka-${id}`}
+              id={`${prefiks}-zakladka-${id}`}
               type="button"
               role="tab"
               aria-selected={zakladka === id}
-              aria-controls={`panel-${id}`}
+              aria-controls={`${prefiks}-panel-${id}`}
               onClick={() => setZakladka(id)}
               className={`ui-kontrolka rounded-t-sm px-3 py-1 text-sm ${zakladka === id ? "bg-app font-medium text-fg" : "text-muted hover:text-fg"}`}
             >
@@ -516,7 +506,7 @@ function WidokZdarzen({ zrodlo }: { zrodlo: ZrodloInspekcji }) {
           );
         })}
       </div>
-      <div id={`panel-${zakladka}`} role="tabpanel" aria-labelledby={`zakladka-${zakladka}`} tabIndex={0} className="max-h-56 overflow-auto p-2 font-mono text-xs">
+      <div id={`${prefiks}-panel-${zakladka}`} role="tabpanel" aria-labelledby={`${prefiks}-zakladka-${zakladka}`} tabIndex={0} className="max-h-56 overflow-auto p-2 font-mono text-xs">
         {zakladka === "konsola" ? (
           konsola.length ? (
             <ul className="flex flex-col gap-1">

@@ -53,7 +53,7 @@ def test_manifest_zgodny_z_sha256sum_i_kontrola_zielona(tmp_path: Path) -> None:
         check=False,
     )
     assert wynik.returncode == 0, wynik.stdout + wynik.stderr
-    wyniki = modul.sprawdz_etapy(Settings(data_dir=tmp_path / "dane"), aplikacja)
+    wyniki = modul.sprawdz_etapy(Settings(data_dir=tmp_path / "dane"), aplikacja / "wersje")
     produkcja = next(w for w in wyniki if w.name.endswith("produkcja"))
     assert produkcja.ok and "3 plików zgodnych" in produkcja.detail
     # Wersja sprzed Z52 (bez manifestu) — ostrzeżenie, nie błąd.
@@ -66,7 +66,7 @@ def test_zmiana_jednego_bajtu_daje_blad_od_razu_mimo_stanu(tmp_path: Path) -> No
     aplikacja = _aplikacja(tmp_path)
     wersja = aplikacja / "wersje" / "20260929-010000-abc"
     ustawienia = Settings(data_dir=tmp_path / "dane")
-    assert all(w.ok for w in modul.sprawdz_etapy(ustawienia, aplikacja))
+    assert all(w.ok for w in modul.sprawdz_etapy(ustawienia, aplikacja / "wersje"))
 
     plik = wersja / "backend" / "nexus" / "a.py"
     plik.write_bytes(b"print(2)\n")
@@ -74,7 +74,7 @@ def test_zmiana_jednego_bajtu_daje_blad_od_razu_mimo_stanu(tmp_path: Path) -> No
     stan = modul._stan(ustawienia)
     assert json.loads(stan.read_text(encoding="utf-8"))
     stan.unlink()
-    wyniki = modul.sprawdz_etapy(ustawienia, aplikacja)
+    wyniki = modul.sprawdz_etapy(ustawienia, aplikacja / "wersje")
     produkcja = next(w for w in wyniki if w.name.endswith("produkcja"))
     assert not produkcja.ok and "inna suma: ./backend/nexus/a.py" in produkcja.detail
 
@@ -82,11 +82,26 @@ def test_zmiana_jednego_bajtu_daje_blad_od_razu_mimo_stanu(tmp_path: Path) -> No
     # Manifest z nowym czasem modyfikacji (inna wersja pod tą samą ścieżką) — bez czekania na godzinę.
     manifest = wersja / "MANIFEST.sha256"
     os.utime(manifest, ns=(manifest.stat().st_atime_ns, manifest.stat().st_mtime_ns + 1_000_000_000))
-    produkcja = next(w for w in modul.sprawdz_etapy(ustawienia, aplikacja) if w.name.endswith("produkcja"))
+    produkcja = next(
+        w for w in modul.sprawdz_etapy(ustawienia, aplikacja / "wersje") if w.name.endswith("produkcja")
+    )
     assert "brak: ./WYDANIE-COMMIT" in produkcja.detail
 
 
 def test_poza_ukladem_wersji_nie_dotyczy(tmp_path: Path) -> None:
-    assert modul.katalog_aplikacji() is None  # moduł leży w repozytorium, nie w wersje/<znacznik>
+    assert modul.magazyn_wersji_modulu() is None  # moduł leży w repozytorium, nie w magazynie wersji
     wyniki = modul.integralnosc_wydan(Settings(data_dir=tmp_path / "dane"))
     assert len(wyniki) == 1 and wyniki[0].ok and "nie dotyczy" in wyniki[0].detail
+
+
+def test_uklad_projektu_releases_i_environments(tmp_path: Path) -> None:
+    projekt = tmp_path / "projekt"
+    wersja = _wersja(projekt / "releases" / "nexus" / "20261010-120000-abc", {"WYDANIE-COMMIT": b"abc\n"})
+    (projekt / "releases" / "nexus" / "rollback").mkdir()
+    for katalog in ("production", "staging"):
+        etap = projekt / "environments" / katalog / "nexus"
+        etap.mkdir(parents=True)
+        (etap / "app").symlink_to(os.path.relpath(wersja, etap))
+    wyniki = modul.sprawdz_etapy(Settings(data_dir=tmp_path / "dane"), projekt / "releases" / "nexus")
+    assert {w.name for w in wyniki} == {"integralność wersji: produkcja", "integralność wersji: przedsionek"}
+    assert all(w.ok and "1 plików zgodnych" in w.detail for w in wyniki)

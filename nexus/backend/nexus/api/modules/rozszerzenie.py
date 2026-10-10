@@ -27,6 +27,7 @@ from pydantic import BaseModel, Field
 
 from nexus import __version__, model_krotki
 from nexus.api.auth import require_session, wlasciciel
+from nexus.home import asystent
 from nexus.home.rozliczenie import konto_rozliczeniowe
 from nexus.platnosci import kredyty as ksiega
 
@@ -120,6 +121,7 @@ async def szybka_akcja(
     """Jedna krótka akcja na zaznaczonym tekście; odpowiedź wraca wprost do przybornika."""
     # Członek grupy pracuje na puli założyciela, tak jak przy zleceniach w rozmowie.
     settings = request.app.state.settings
+    await asystent.wymagaj(settings, request.app.state.database, owner)
     konto = await konto_rozliczeniowe(settings, owner)
     w_toku = akcje_w_toku(request.app)
     # Saldo liczone razem z akcjami w toku: obciążenie przychodzi po odpowiedzi modelu,

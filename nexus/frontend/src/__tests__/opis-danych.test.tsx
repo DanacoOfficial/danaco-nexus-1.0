@@ -1,18 +1,17 @@
 // Jeden opis tego, co wychodzi poza serwer: ta sama treść na stronie produktu, w portalu,
-// w katalogu narzędzi i w poradniku, zgodna z rozdziałem 5 polityki prywatności (karta 6.2).
+// w katalogu narzędzi i w poradniku, zgodna z polityką prywatności platformy w Nexus Home (karta 6.2).
 
 import { describe, expect, it } from "vitest";
 
 import { DZIEDZINY, LICZBA_PROGRAMOW } from "../dane/narzedzia";
 import { OPIS_DANYCH_POZA_SERWEREM } from "../dane/opis-danych";
 import { GWARANCJE, PYTANIA as PYTANIA_PRODUKTU } from "../landing/tresc";
-import { POLITYKA_PRYWATNOSCI } from "../portal/tresc-prawna";
 import { PYTANIA as PYTANIA_PORTALU } from "../portal/tresc";
 import zrodloGlowna from "../portal/strony/Glowna.tsx?raw";
 import zrodloOferta from "../portal/strony/Oferta.tsx?raw";
 
 const spokojnie = (tekst: string) => tekst.replace(/ /g, " ");
-const PORADNIK = "../docs/portal/tresci-blog/02-prywatnosc-i-dane.md";
+const PORADNIK = "../dokumentacja/portal/tresci-blog/02-prywatnosc-i-dane.md";
 
 /** Poradnik czytany z dysku: vite nie podaje plików spoza katalogu aplikacji, a tsconfig nie ma typów Node. */
 async function wczytajPoradnik(): Promise<string> {
@@ -35,19 +34,7 @@ describe("opis danych poza serwerem", () => {
     expect(OPIS_DANYCH_POZA_SERWEREM).toContain("polityka prywatności");
   });
 
-  it("pokrywa listę „Do modelu trafia” z rozdziału 5 polityki", () => {
-    const rozdzial = POLITYKA_PRYWATNOSCI.sekcje.find((sekcja) => sekcja.id === "model")?.tresc ?? "";
-    // Każda pozycja z polityki ma w opisie swój odpowiednik; usunięcie jednej z któregoś miejsca
-    // rozjeżdżałoby witrynę z dokumentem wiążącym.
-    for (const [politykaFraza, opisFraza] of [
-      ["treść Twojej wiadomości", "treść polecenia"],
-      ["fragmenty i podglądy plików", "fragmenty plików"],
-      ["wyniki narzędzi", "wyniki narzędzi"],
-      ["historia bieżącej rozmowy", "historia bieżącej rozmowy"],
-    ] as const) {
-      expect(rozdzial, politykaFraza).toContain(politykaFraza);
-      expect(OPIS_DANYCH_POZA_SERWEREM, opisFraza).toContain(opisFraza);
-    }
+  it("mówi, co zostaje na koncie", () => {
     for (const zostaje of ["baza wiedzy", "hasła", "dane rozliczeniowe"]) {
       expect(OPIS_DANYCH_POZA_SERWEREM, zostaje).toContain(zostaje);
     }

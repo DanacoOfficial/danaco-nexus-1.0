@@ -239,4 +239,24 @@ describe("przeglądarka plików", () => {
     fireEvent.click(await screen.findByRole("menuitemradio", { name: "Faktury" }));
     await waitFor(() => expect(wywolano("POST", "/api/pliki/przypisz")[0]?.cialo).toEqual({ pliki: ["p1"], katalog_id: "k1" }));
   });
+
+  it("spóźniona odpowiedź na starsze zapytanie nie nadpisuje wyników wyszukiwania", async () => {
+    let pierwsza: (odpowiedz: Response) => void = () => undefined;
+    vi.stubGlobal(
+      "fetch",
+      vi.fn((url: string) => {
+        if (String(url).includes("/katalogi")) return Promise.resolve(json(KATALOGI));
+        if (String(url).includes("q=b")) return Promise.resolve(json({ ...ZAWARTOSC, pliki: [ZAWARTOSC.pliki[1]] }));
+        return new Promise<Response>((gotowa) => {
+          pierwsza = gotowa;
+        });
+      }),
+    );
+    render(<PlikiPage />);
+    fireEvent.change(await screen.findByRole("searchbox"), { target: { value: "b" } });
+    await waitFor(() => expect(screen.getByTitle("b.png")).toBeTruthy());
+    pierwsza(json(ZAWARTOSC));
+    await new Promise((koniec) => setTimeout(koniec, 20));
+    expect(screen.queryByTitle("a.txt")).toBeNull();
+  });
 });

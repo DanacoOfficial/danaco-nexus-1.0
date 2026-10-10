@@ -31,7 +31,7 @@ LIMITY_PRO = {
     "wersjonowanie": 1,
     "synchronizacja": 1,
 }
-#: Konto bez opłaconego planu (i konto próbne): plan Osobisty w zakresie okresu próbnego, jak w Home.
+#: Konto bez opłaconego planu: plan Osobisty w zakresie okresu próbnego, jak w Home.
 LIMITY_BEZ_PLANU = {
     "zadania_rownolegle": 4,
     "automatyzacje": 0,
@@ -42,12 +42,15 @@ LIMITY_BEZ_PLANU = {
     "synchronizacja": 0,
 }
 PRZYDZIAL_PROBNY = 300
-#: Katalog planów Home (``nexus_home/platnosci/plany.py``): limity opłaconego planu i nazwa.
+#: Plany Home z asystentem (umowa planów platformy): limity opłaconego planu i nazwa.
 PLANY = {
-    "osobisty": ("Osobisty", {**LIMITY_BEZ_PLANU, "przestrzen_mb": 1024, "skrzynki": 1}),
-    "pro": ("Pro", {**LIMITY_PRO, "zadania_rownolegle": 8, "automatyzacje": 20, "skrzynki": 10}),
-    "zespol": (
-        "Grupa",
+    "premium": ("Personal Premium", {**LIMITY_BEZ_PLANU, "przestrzen_mb": 1024, "skrzynki": 1}),
+    "professional": (
+        "Professional",
+        {**LIMITY_PRO, "zadania_rownolegle": 8, "automatyzacje": 20, "skrzynki": 10},
+    ),
+    "ultra": (
+        "Ultra AI",
         {**LIMITY_PRO, "zadania_rownolegle": 8, "automatyzacje": 100, "konta": 5, "skrzynki": 10},
     ),
     "bez_limitu": (
@@ -62,17 +65,18 @@ PLANY = {
         },
     ),
 }
-STATUSY_UPRAWNIAJACE = frozenset({"probna", "aktywna", "zalegla"})
+STATUSY_UPRAWNIAJACE = frozenset({"aktywna", "zalegla"})
+#: Krotność pracy agenta planu (umowa planów platformy).
+KROTNOSC_PLANU = {"premium": 1, "professional": 5, "ultra": 20, "bez_limitu": 20}
 
 
 @dataclass
 class KontoAtrapy:
     sub: uuid.UUID
-    plan: str = "pro"
-    nazwa_planu: str = "Pro"
+    plan: str = "professional"
+    nazwa_planu: str = "Professional"
     status: str = "aktywna"
     probny: bool = False
-    konto_probne: bool = False
     aktywne: bool = True
     istnieje: bool = True
     nexus_active: bool = True
@@ -84,6 +88,9 @@ class KontoAtrapy:
     grupa: dict[str, str] | None = None
     konto_rozliczeniowe: uuid.UUID | None = None
     limity: dict[str, int] = field(default_factory=lambda: dict(LIMITY_PRO))
+    #: Usługi planu i krotność pracy agenta (umowa planów platformy); ``None`` — Home sprzed umowy.
+    uslugi: list[str] | None = field(default_factory=lambda: ["agent"])
+    krotnosc_agenta: int | None = 5
 
 
 class AtrapaHome:
@@ -92,7 +99,6 @@ class AtrapaHome:
         self.obciazenia: list[dict[str, Any]] = []
         self.klucze_obciazen: dict[str, dict[str, Any]] = {}
         self.wywolania: list[tuple[str, str]] = []
-        self.usuniete_probne: list[uuid.UUID] = []
         self.awaria = False
         self.wylogowane_rodziny: set[str] = set()
         self.odrzucone_refresh: set[str] = set()
@@ -109,16 +115,17 @@ class AtrapaHome:
         return wpis
 
     def bez_planu(self, sub: uuid.UUID | None = None, **pola: Any) -> KontoAtrapy:
-        """Konto bez opłaconego planu: zakres okresu próbnego planu Osobisty i przydział startowy."""
+        """Konto bez opłaconego planu: plan `free` bez asystenta (umowa planów platformy)."""
         return self.konto(
             sub,
             **{
-                "plan": "osobisty",
-                "nazwa_planu": "Osobisty",
+                "plan": "free",
+                "nazwa_planu": "Nexus Free",
                 "status": "brak",
-                "probny": True,
                 "nexus_active": False,
                 "limity": dict(LIMITY_BEZ_PLANU),
+                "uslugi": [],
+                "krotnosc_agenta": 0,
                 "saldo": PRZYDZIAL_PROBNY,
                 "przydzielone": PRZYDZIAL_PROBNY,
                 **pola,
@@ -126,19 +133,14 @@ class AtrapaHome:
         )
 
     def plan(self, sub: uuid.UUID | None, plan: str, status: str, **pola: Any) -> KontoAtrapy:
-        """Konto z subskrypcją jak w Home: bez uprawniającego statusu (albo w okresie próbnym planu
-        Osobisty) — zakres okresu próbnego, inaczej limity planu z katalogu."""
-        if (
-            status not in STATUSY_UPRAWNIAJACE
-            or plan not in PLANY
-            or (status == "probna" and plan == "osobisty")
-        ):
+        """Konto z subskrypcją jak w Home: bez uprawniającego statusu plan `free`, inaczej limity planu."""
+        if status not in STATUSY_UPRAWNIAJACE or plan not in PLANY:
             return self.bez_planu(sub, status=status, **pola)
         nazwa, limity = PLANY[plan]
         return self.konto(
             sub,
             **{"plan": plan, "nazwa_planu": nazwa, "status": status, "probny": False, "nexus_active": True,
-               "limity": dict(limity), **pola},
+               "limity": dict(limity), "uslugi": ["agent"], "krotnosc_agenta": KROTNOSC_PLANU[plan], **pola},
         )  # fmt: skip
 
     def _wpis(self, sub: uuid.UUID) -> KontoAtrapy:
@@ -195,6 +197,7 @@ class AtrapaHome:
                 "nexus_active": wpis.nexus_active,
                 "nexus_apps": ["nexus", "nexus-one", "nexus-mail"] if wpis.aktywne else [],
                 "nexus_grupa": wpis.grupa,
+                **self._uslugi(wpis, wpis.aktywne),
             },
             "JWT",
         )
@@ -203,6 +206,15 @@ class AtrapaHome:
         kod = secrets.token_urlsafe(16)
         self.kody[kod] = {"sub": sub, "nonce": nonce}
         return kod
+
+    @staticmethod
+    def _uslugi(wpis: KontoAtrapy, aktywne: bool) -> dict[str, Any]:
+        if wpis.uslugi is None:
+            return {}
+        return {
+            "nexus_uslugi": list(wpis.uslugi) if aktywne else [],
+            "nexus_krotnosc_agenta": wpis.krotnosc_agenta if aktywne else 0,
+        }
 
     def _dostep(self, sub: uuid.UUID) -> dict[str, Any]:
         wpis = self._wpis(sub)
@@ -221,6 +233,7 @@ class AtrapaHome:
             "email": wpis.email if aktywne else None,
             "email_verified": aktywne,
             "name": wpis.name if aktywne else None,
+            **self._uslugi(wpis, aktywne),
         }
 
     def _kredyty(self, wpis: KontoAtrapy) -> dict[str, int]:
@@ -233,8 +246,8 @@ class AtrapaHome:
             "plan": wpis.plan,
             "nazwa_planu": wpis.nazwa_planu,
             "status": wpis.status,
-            "probny": wpis.probny,
-            "konto_probne": wpis.konto_probne,
+            "uslugi": list(wpis.uslugi or []),
+            "krotnosc_agenta": wpis.krotnosc_agenta or 0,
             "limity": dict(wpis.limity),
             "grupa": wpis.grupa,
             "konto_rozliczeniowe": str(wpis.konto_rozliczeniowe or wpis.sub),
@@ -253,21 +266,10 @@ class AtrapaHome:
         if sciezka == "/api/dostep/ja":
             return self._dostep_tokenu(zadanie)
         if sciezka == "/api/konto/platnosci/cennik":
-            return httpx.Response(200, json={"plany": [{"kod": "pro", "nazwa": "Pro"}]})
+            return httpx.Response(200, json={"plany": [{"kod": "professional", "nazwa": "Professional"}]})
         if zadanie.headers.get("authorization") != f"Bearer {KLUCZ_APLIKACJI}":
             return httpx.Response(401, json={"detail": "Wymagany klucz aplikacji."})
-        if sciezka == "/api/dostep/konta-probne" and zadanie.method == "POST":
-            wpis = self.bez_planu(konto_probne=True, name="Konto próbne")
-            return httpx.Response(201, json={"sub": str(wpis.sub), "name": wpis.name})
         czesci = sciezka.strip("/").split("/")
-        if czesci[:3] == ["api", "dostep", "konta-probne"] and zadanie.method == "DELETE":
-            sub = uuid.UUID(czesci[3])
-            wpis = self.konta.get(sub)
-            if wpis is not None and not wpis.konto_probne:
-                return httpx.Response(409, json={"detail": "To nie jest konto próbne."})
-            self.usuniete_probne.append(sub)
-            self.konta.pop(sub, None)
-            return httpx.Response(204)
         if czesci[:3] != ["api", "dostep", "konta"] or len(czesci) < 4:
             return httpx.Response(404, json={"detail": "Nie ma takiego punktu."})
         sub = uuid.UUID(czesci[3])

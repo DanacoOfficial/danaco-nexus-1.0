@@ -1,4 +1,4 @@
-"""Programy serwera a agent: katalog ``/danaco/programy`` i droga do każdego programu.
+"""Programy serwera a agent: katalog ``/danaco-nexus/danaco-programs`` i droga do każdego programu.
 
 Na serwerze stoi ponad tysiąc programów. Agent, który widzi tylko programy z własnym narzędziem
 w ``nexus.tools``, nie wie o reszcie — odpowiada wtedy, że czegoś nie umie (np. tworzyć muzyki),
@@ -35,11 +35,11 @@ logger = logging.getLogger(__name__)
 #: Wpisy katalogu z błędem już zgłoszone w dzienniku (plik, powód) — wykaz czyta każde zadanie.
 _ZGLOSZONE: set[tuple[str, str]] = set()
 
-REJESTR = Path(os.environ.get("NEXUS_REJESTR_PROGRAMOW", "/danaco/programy/katalog/rejestr"))
+REJESTR = Path(os.environ.get("NEXUS_REJESTR_PROGRAMOW", "/danaco-nexus/danaco-programs/katalog/rejestr"))
 #: Instrukcje programów (skille): ``<id>/SKILL.md`` z ``references/`` i ``scripts/`` oraz mapa
 #: polecenie → id w ``indeks.json`` (``repozytorium/platforma/kontrole/indeks-skilli.py``). Na starym serwerze
 #: katalogu nie ma — indeks instrukcji nie ma wtedy znaczników, a narzędzie mówi to wprost.
-SKILLE = Path(os.environ.get("NEXUS_SKILLE_PROGRAMOW", "/danaco/programy/katalog/skille"))
+SKILLE = Path(os.environ.get("NEXUS_SKILLE_PROGRAMOW", "/danaco-nexus/danaco-programs/katalog/skille"))
 INDEKS_SKILLI = "indeks.json"
 #: Katalog programów serwera — rozpoznawanie dziedziny programu po jego ścieżce.
 PROGRAMY = sciezki_programow.PROGRAMY
@@ -384,7 +384,7 @@ def wiedza_dla_instrukcji(rejestr: Path | None = None) -> str:
 #: Wykaz maszyn stref środowisk generowany przez ``zbuduj_indeks.py`` katalogu serwera z konfiguracji
 #: usługi stref, ``WZORZEC-NARZEDZIA.md`` i frontmattera skilli maszyn — jedno źródło prawdy dla sesji
 #: kont serwera (serwer MCP ``danaco-programy``) i dla Nexusa.
-MASZYNY = Path(os.environ.get("NEXUS_MASZYNY", "/danaco/programy/katalog/maszyny.json"))
+MASZYNY = Path(os.environ.get("NEXUS_MASZYNY", "/danaco-nexus/danaco-programs/katalog/maszyny.json"))
 #: Role usługi stref, w których pracuje Nexus (produkcja i przedsionek) — tylko ich limity widzi agent.
 ROLE_NEXUSA = {"nexus": "produkcja", "przedsionek": "przedsionek"}
 
@@ -405,7 +405,26 @@ def maszyny(plik: Path | None = None) -> dict[str, dict[str, Any]]:
     wykaz = dane.get("maszyny") if isinstance(dane, dict) else None
     if not isinstance(wykaz, dict):
         return {}
-    return {str(s): m for s, m in wykaz.items() if isinstance(m, dict) and not _SILNIK.search(json.dumps(m))}
+    return _zwin_studio(
+        {str(s): m for s, m in wykaz.items() if isinstance(m, dict) and not _SILNIK.search(json.dumps(m))}
+    )
+
+
+#: Strefy pośrednika ``studio-projektowe-<rodzaj>`` to dla agenta jedna maszyna ``studio-projektowe``.
+STUDIO = "studio-projektowe"
+
+
+def _zwin_studio(wykaz: dict[str, dict[str, Any]]) -> dict[str, dict[str, Any]]:
+    """Rodzaje piaskownic studia (osobne strefy pośrednika) jako jedna maszyna o sumie gniazd."""
+    rodzaje = {s: m for s, m in wykaz.items() if s.startswith(f"{STUDIO}-")}
+    if not rodzaje:
+        return wykaz
+    wynik = {s: m for s, m in wykaz.items() if s not in rodzaje}
+    wynik[STUDIO] = {
+        **next(iter(rodzaje.values())),
+        "gniazda": sum(int(m.get("gniazda") or 0) for m in rodzaje.values()),
+    }
+    return wynik
 
 
 def maszyny_dla_instrukcji(plik: Path | None = None) -> str:

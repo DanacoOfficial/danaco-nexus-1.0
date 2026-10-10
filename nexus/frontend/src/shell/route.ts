@@ -10,14 +10,13 @@ export type Route =
   | { view: "login" }
   | { view: "landing" }
   | { view: "portal" }
-  | { view: "demo" }
   | { view: "chat"; conversationId: string | null; obok?: Obok }
   | { view: "module"; moduleId: string }
   /** Adres spoza białej listy tras aplikacji – ekran „Nie znaleziono strony”. */
   | { view: "notFound"; sciezka: string };
 
 /** Co faktycznie pokazać dla trasy i stanu logowania. */
-export type Screen = "panel" | "landing" | "demo" | "login" | "app";
+export type Screen = "panel" | "landing" | "login" | "app";
 
 const CONVERSATION = /^\/c\/([0-9a-f-]{36})\/?$/;
 const MODULE = /^\/m\/([a-z0-9][a-z0-9-]{0,39})\/?$/;
@@ -49,7 +48,7 @@ function trasaCzatu(conversationId: string | null, params: URLSearchParams): Rou
 
 /**
  * Biała lista tras aplikacji poza portalem (ta sama co w `backend/nexus/api/znaczniki.py`):
- * `/`, `/start`, `/wyprobuj`, `/zaloguj`, `/czat`, `/c/<uuid>`, `/m/<id>`, `/share-target`
+ * `/`, `/start`, `/zaloguj`, `/czat`, `/c/<uuid>`, `/m/<id>`, `/share-target`
  * (portal ma własną mapę pod `/portal`). Każdy inny adres to trasa `notFound`.
  */
 const UDOSTEPNIANIE = "/share-target";
@@ -59,7 +58,6 @@ export const SCIEZKA = {
   aplikacja: "/zaloguj",
   czat: "/czat",
   stronaProduktu: "/start",
-  piaskownica: "/wyprobuj",
   portal: "/portal",
 } as const;
 
@@ -85,7 +83,6 @@ export function parseRoute(pathname: string, search: string, oknoAplikacji = fal
     return { view: "landing" };
   }
   if (sciezka === SCIEZKA.czat) return trasaCzatu(null, params);
-  if (sciezka === SCIEZKA.piaskownica) return { view: "demo" };
   // Portal ma własne trasowanie (src/portal/trasy.ts).
   if (sciezka === SCIEZKA.portal || pathname.startsWith(`${SCIEZKA.portal}/`)) return { view: "portal" };
   const conversation = pathname.match(CONVERSATION);
@@ -120,8 +117,6 @@ export function routePath(route: Route): string {
       return SCIEZKA.aplikacja;
     case "landing":
       return SCIEZKA.stronaProduktu;
-    case "demo":
-      return SCIEZKA.piaskownica;
     case "portal":
       return SCIEZKA.portal;
     case "module":
@@ -141,14 +136,13 @@ export function resolveScreen(route: Route, loggedIn: boolean): Screen {
   if (route.view === "panel") return "panel";
   if (route.view === "landing") return "landing";
   if (loggedIn) return "app";
-  // „Wypróbuj” to wejście do tej samej aplikacji na koncie próbnym, nie osobny pokaz.
-  if (route.view === "demo") return "demo";
   return "login";
 }
 
 /** Bezpieczny adres powrotu po zalogowaniu (tylko ścieżka w tej witrynie). */
 export function safeNext(value: string | null): string | null {
   if (!value || !value.startsWith("/") || value.startsWith("//") || value.includes("\\")) return null;
+  if (/[\x00-\x1f\x7f]/.test(value)) return null;
   return value;
 }
 

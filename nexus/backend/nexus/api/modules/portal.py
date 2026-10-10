@@ -3,7 +3,7 @@
 Część publiczna (lista i szczegóły opublikowanych treści, wyszukiwanie, Atom, mapa witryny,
 ``robots.txt``) działa bez logowania. Redagowanie treści wymaga sesji administratora
 (``nexus.api.auth.require_admin``). Konta klientów prowadzi Nexus Home.
-Ścieżki stron i model danych: ``docs/portal/README.md``.
+Ścieżki stron i model danych: ``dokumentacja/portal/README.md``.
 """
 
 from __future__ import annotations
@@ -376,10 +376,9 @@ async def admin_lista(
             zapytanie=q,
             strona=strona,
             na_stronie=na_stronie,
+            # Filtr w zapytaniu, nie po stronicowaniu: inaczej strona i liczba pozycji kłamały.
+            status=status_tresci,
         )
-    if status_tresci:
-        pozycje = [item for item in wynik["items"] if item["status"] == status_tresci]
-        wynik = {**wynik, "items": pozycje, "total": len(pozycje)}
     return wynik
 
 
@@ -542,7 +541,7 @@ async def stan_portalu(request: Request) -> dict[str, Any]:
     if token:
         async with _baza(request).session() as session:
             record = await session.get(UserSession, token_hash(token))
-        # Konto klienta i konto próbne też mają ważną sesję aplikacji, a panelu redakcyjnego
+        # Konto klienta też ma ważną sesję aplikacji, a panelu redakcyjnego
         # nie dostają — stan musi pytać o właściciela instalacji, nie o samo zalogowanie.
         administrator = (
             record is not None and record.expires_at >= utcnow() and record.owner_id == ADMIN_OWNER

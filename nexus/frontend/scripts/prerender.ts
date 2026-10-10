@@ -48,6 +48,7 @@ async function wczytajPakiet(): Promise<{
     glowa: import("./prerender-lib.ts").Znaczniki | null;
     daneStart: string;
   }>;
+  czyPrzeniesiona: (sciezka: string) => boolean;
 }> {
   const { JSDOM } = await import("jsdom");
   const okno = new JSDOM("<!doctype html><html><body></body></html>").window;
@@ -74,8 +75,10 @@ async function adresy(): Promise<string[]> {
 
 const powloka = await readFile(join(dist, "index.html"), "utf-8");
 const wykaz = JSON.parse(await readFile(join(dist, ".vite", "manifest.json"), "utf-8")) as Record<string, WpisWykazu>;
-const { render } = await wczytajPakiet();
-const lista = await adresy();
+const { render, czyPrzeniesiona } = await wczytajPakiet();
+// Strony przeniesione do Nexus Home (dokumenty prawne, konto) mają tylko przekierowanie: mapa witryny
+// instancji z danymi może je jeszcze podawać, ale nie powstaje dla nich plik strony.
+const lista = (await adresy()).filter((sciezka) => !czyPrzeniesiona(sciezka));
 
 let bledy = 0;
 let zapisane = 0;

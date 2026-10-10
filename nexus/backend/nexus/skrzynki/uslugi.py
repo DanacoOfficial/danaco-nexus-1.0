@@ -5,7 +5,7 @@ w procesie roboczym i usuwanie konta. Odmowę dla użytkownika zgłasza ``BladSk
 HTTP i komunikatem po polsku.
 
 Skrzynka przysługuje wyłącznie przy opłaconym planie (``Limity.skrzynki`` > 0: plan płatny
-w stanie uprawniającym, poza okresem próbnym) — bariera płatności jest najtańszym filtrem
+w stanie uprawniającym) — bariera płatności jest najtańszym filtrem
 antyspamowym (PLAN-USLUGI-POCZTY rozdz. 4.6). Hasło skrzynki generuje Nexus i zapisuje je tą
 samą drogą co hasła kont dodanych ręcznie (plik kont modułu Poczta, prawa 600).
 """
@@ -92,10 +92,7 @@ def powod_odmowy(limity: Limity, zalozone: int) -> str:
     """Dlaczego konto nie może założyć kolejnej skrzynki (pusty napis = może)."""
     if limity.skrzynki <= 0:
         if limity.probny:
-            return (
-                "Skrzynka w domenie Nexusa przysługuje przy opłaconym planie — w okresie próbnym "
-                "i bez planu nie jest dostępna."
-            )
+            return "Skrzynka w domenie Nexusa przysługuje przy opłaconym planie — bez niego jej nie ma."
         return f"Plan {limity.nazwa_planu} nie obejmuje skrzynki pocztowej."
     if zalozone >= limity.skrzynki:
         obejmuje = liczba_skrzynek(limity.skrzynki)

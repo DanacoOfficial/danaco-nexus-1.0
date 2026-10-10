@@ -162,6 +162,12 @@ function oferty(plany: PlanOferty[], waluta: string, adres: string): Record<stri
       sku: plan.kod,
       price: cena(plan.cenaMiesiacGr),
       priceCurrency: waluta,
+      priceSpecification: {
+        "@type": "UnitPriceSpecification",
+        price: cena(plan.cenaMiesiacGr),
+        priceCurrency: waluta,
+        valueAddedTaxIncluded: false,
+      },
       url: adres,
       availability: plan.doKupienia ? "https://schema.org/InStock" : "https://schema.org/PreOrder",
     })),

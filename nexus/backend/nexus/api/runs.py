@@ -16,12 +16,18 @@ from nexus import kolejka_zadan
 from nexus.api.auth import oidc_zakres, require_session, wlasciciel
 from nexus.db import Conversation, Database, Run, RunEvent
 from nexus.events import EventBus, channel
+from nexus.home import asystent
 from nexus.home.usluga import wymagaj_uslugi
 
 router = APIRouter(
     prefix="/api/runs",
     tags=["runs"],
-    dependencies=[Depends(oidc_zakres("nexus.assistant")), Depends(require_session), Depends(wymagaj_uslugi)],
+    dependencies=[
+        Depends(oidc_zakres("nexus.assistant")),
+        Depends(require_session),
+        Depends(wymagaj_uslugi),
+        Depends(asystent.wymagaj_asystenta),
+    ],
 )
 
 FINAL_EVENTS = frozenset({"run.completed", "run.failed", "run.cancelled"})

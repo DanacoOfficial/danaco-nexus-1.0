@@ -1,0 +1,103 @@
+"""Dostęp do asystenta Nexus według planu w Nexus Home (umowa planów platformy).
+
+Home podaje usługi planu (``nexus_uslugi``) i krotność pracy agenta (``nexus_krotnosc_agenta``);
+rozmowy i zlecenia wymagają usługi ``agent``, a bez niej 402 odsyła do wyboru planu w Home.
+"""
+
+from __future__ import annotations
+
+import uuid
+from dataclasses import dataclass
+
+from fastapi import Depends, Request
+from fastapi.responses import JSONResponse
+
+from nexus.api.auth import wlasciciel
+from nexus.config import Settings
+from nexus.db import ADMIN_OWNER, Database
+from nexus.home import klient, konta
+from nexus.models.konta_home import KontoHome
+
+USLUGA_AGENT = "agent"
+KOD_WYMAGANY_PLAN = "wymagany_plan_z_asystentem"
+KOMUNIKAT_WYMAGANY_PLAN = (
+    "Asystent Nexus jest dostępny w planach z asystentem. "
+    "Wybierz plan w Nexus Home, a rozmowy i zlecenia ruszą od razu."
+)
+ADRES_PLANOW_DOMYSLNY = "https://danaco-nexus.pl/konto/plany"
+
+
+@dataclass(frozen=True)
+class DostepAsystenta:
+    """Asystent w planie i krotność pracy agenta (``None`` — konto bez krotności w Home)."""
+
+    asystent: bool
+    krotnosc: int | None
+
+
+BEZ_OGRANICZEN = DostepAsystenta(asystent=True, krotnosc=None)
+
+
+def adres_planow(settings: Settings) -> str:
+    """Wybór planu w panelu konta Nexus Home etapu (przedsionek ma własny adres Home)."""
+    return f"{settings.home_url.rstrip('/')}/konto/plany" if settings.home_url else ADRES_PLANOW_DOMYSLNY
+
+
+class WymaganyPlanZAsystentem(Exception):
+    status = 402
+
+    def __init__(self, plany: str) -> None:
+        super().__init__(KOMUNIKAT_WYMAGANY_PLAN)
+        self.plany = plany
+
+    def odpowiedz(self) -> JSONResponse:
+        return JSONResponse(
+            {"detail": KOMUNIKAT_WYMAGANY_PLAN, "kod": KOD_WYMAGANY_PLAN, "plany": self.plany},
+            status_code=self.status,
+            headers={"Cache-Control": "no-store"},
+        )
+
+
+def _z_wpisu(wpis: KontoHome) -> DostepAsystenta:
+    if wpis.uslugi is None:
+        # Home sprzed umowy nie podaje usług — asystent należy wtedy do każdego opłaconego planu.
+        return DostepAsystenta(asystent=bool(wpis.aktywne and wpis.plan), krotnosc=None)
+    return DostepAsystenta(asystent=USLUGA_AGENT in wpis.uslugi, krotnosc=wpis.krotnosc_agenta)
+
+
+async def dostep(
+    settings: Settings, database: Database, owner: uuid.UUID, *, swieze: bool = False
+) -> DostepAsystenta:
+    """Dostęp do asystenta przestrzeni ``owner``; ``swieze`` pyta Home zamiast pamięci kont."""
+    sub = konta.konto_home(settings, owner)
+    if owner == ADMIN_OWNER or sub is None:
+        return BEZ_OGRANICZEN
+    wpis = None if swieze else await konta.pobierz(database, sub)
+    if wpis is None:
+        wpis = await konta.zapisz(database, sub, await klient.dostep_konta(settings, sub))
+    return _z_wpisu(wpis)
+
+
+async def wymagaj(
+    settings: Settings, database: Database, owner: uuid.UUID, *, potwierdz: bool = True
+) -> None:
+    """Odmowa ``WymaganyPlanZAsystentem`` dla konta bez usługi ``agent``.
+
+    ``potwierdz`` sprawdza odmowę z pamięci kont świeżą odpowiedzią Home (plan kupiony przed chwilą).
+    """
+    if (await dostep(settings, database, owner)).asystent:
+        return
+    if potwierdz and (await dostep(settings, database, owner, swieze=True)).asystent:
+        return
+    raise WymaganyPlanZAsystentem(adres_planow(settings))
+
+
+async def wymagaj_asystenta(request: Request, owner: uuid.UUID = Depends(wlasciciel)) -> None:
+    """Zależność routerów rozmów i zleceń: część asystenta zamknięta bez usługi ``agent``.
+
+    Odczyty (lista, rozmowa, strumień zdarzeń) biorą plan z pamięci kont; Home pyta tylko zapis
+    (nowa rozmowa, wiadomość, zlecenie), żeby odczyty nie obciążały Home i nie padały razem z nim.
+    """
+    await wymagaj(
+        request.app.state.settings, request.app.state.database, owner, potwierdz=request.method == "POST"
+    )

@@ -23,8 +23,9 @@ KORZEN = Path(__file__).resolve().parents[2]
 SYSTEMD = KATALOG_PLATFORMY / "jednostki"
 RENDERER = SYSTEMD / "renderuj.py"
 WARTOSCI_NS341156 = KATALOG_PLATFORMY / "kontrole" / "wartosci-ns341156.env"
-PRODUKCJA = "/danaco-projects/danaco-nexus-1.0/nexus/produkcja"
-PRZEDSIONEK = "/danaco-projects/danaco-nexus-1.0/nexus/przedsionek"
+PRODUKCJA = "/danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/production/nexus"
+PRZEDSIONEK = "/danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/staging/nexus"
+SEKRETY = "/danaco-nexus/danaco-config/secrets/danaco-nexus-1.0/nexus"
 KATALOGI_PROGRAMOW = tuple(f"{katalog_programu(pozycja)}/" for pozycja in UKLAD)
 
 
@@ -111,7 +112,7 @@ def test_utwardzenie_i_limity_aplikacji(tmp_path: Path) -> None:
         assert {"OOMPolicy=continue", "MemorySwapMax=0"} <= set(jednostki[nazwa]), nazwa
     for nazwa in ("postgres", "valkey", "qdrant"):
         assert "CPUWeight=200" in jednostki[f"danaco-nexus-{nazwa}.service"], nazwa
-    assert "RequiresMountsFor=/danaco" in jednostki["danaco-nexus-languagetool.service"]
+    assert "RequiresMountsFor=/danaco-nexus" in jednostki["danaco-nexus-languagetool.service"]
 
 
 def _wartosc_jednostki(wiersze: list[str], klucz: str) -> list[str]:
@@ -222,18 +223,23 @@ def test_wartosci_ns341156_daja_uklad_planu(tmp_path: Path) -> None:
         assert tekst.startswith("# Wygenerowano z szablonu platforma/jednostki/szablony/"), nazwa
         # Jednostki nie mogą zależeć od drzewa roboczego — przełączenie gałęzi zmieniałoby produkcję.
         wiersze = tekst.splitlines()
-        obce_sciezki = ("/danaco/projekty", "/danaco-projects/danaco-nexus-1.0/nexus/kod", "danaco-serwis")
+        obce_sciezki = (
+            "/danaco/projekty",
+            "/danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/nexus",
+            "danaco-serwis",
+        )
         for obce in (*obce_sciezki, "danaco-projekty"):
             assert not [w for w in wiersze if obce in w], f"{nazwa}: {obce}"
         # Wpis bez wartości zeruje ustawienie, np. pusty ReadWritePaths= kasuje wcześniejsze.
         # Wyjątek zamierzony: pusty CapabilityBoundingSet= to pusty zbiór uprawnień (Z51).
         puste = re.findall(r"^([A-Za-z]+)=[ \t]*$", tekst, re.MULTILINE)
         assert not [klucz for klucz in puste if klucz != "CapabilityBoundingSet"], nazwa
-        # Programy usług z katalogów sciezki_programow (usługi Nexusa w /danaco/uslugi).
+        # Programy usług z katalogów sciezki_programow (usługi Nexusa w /danaco-nexus/danaco-services).
         for program in re.findall(r"/danaco/(?:programy|uslugi)/[^\s]+", tekst):
             assert f"{program}/".startswith(KATALOGI_PROGRAMOW), f"{nazwa}: {program}"
 
-    # Usługi samego Nexusa biorą programy z /danaco/uslugi — także Javę; z /danaco/programy nic.
+    # Usługi samego Nexusa biorą programy z /danaco-nexus/danaco-services — także Javę; z
+    # /danaco-nexus/danaco-programs nic.
     for nazwa, usluga in (
         ("danaco-nexus-postgres.service", "postgresql"),
         ("danaco-nexus-valkey.service", "valkey"),
@@ -245,12 +251,12 @@ def test_wartosci_ns341156_daja_uklad_planu(tmp_path: Path) -> None:
         ("danaco-nexus-chmura-cron-przedsionek.service", "frankenphp"),
     ):
         start = [w for w in uslugi[nazwa].splitlines() if w.startswith("ExecStart=")]
-        assert len(start) == 1 and f"/danaco/uslugi/{usluga}/" in start[0], f"{nazwa}: {start}"
-    programy = {p for t in uslugi.values() for p in re.findall(r"/danaco/programy/[^\s]+", t)}
+        assert len(start) == 1 and f"/danaco-nexus/danaco-services/{usluga}/" in start[0], f"{nazwa}: {start}"
+    programy = {p for t in uslugi.values() for p in re.findall(r"/danaco-nexus/danaco-programs/[^\s]+", t)}
     assert programy == set(), programy
     languagetool = uslugi["danaco-nexus-languagetool.service"].splitlines()
     (start,) = [w for w in languagetool if w.startswith("ExecStart=")]
-    assert start.startswith("ExecStart=/danaco/uslugi/java/jdk-21/bin/java "), start
+    assert start.startswith("ExecStart=/danaco-nexus/danaco-services/runtimes/java/jdk-21/bin/java "), start
 
     wartosci = _renderer().wczytaj_wartosci(WARTOSCI_NS341156)
     konta_przedsionka = {
@@ -269,29 +275,28 @@ def test_wartosci_ns341156_daja_uklad_planu(tmp_path: Path) -> None:
         # Każda usługa Nexusa zgłasza upadek e-mailem (Z18) — także przy samoczynnym restarcie.
         assert "OnFailure=danaco-powiadom@%n.service" in wiersze, nazwa
         montowania = [w for w in wiersze if w.startswith("RequiresMountsFor=")]
-        assert montowania in ([], ["RequiresMountsFor=/danaco"]), nazwa
+        assert montowania in ([], ["RequiresMountsFor=/danaco-nexus"]), nazwa
 
     for nazwa in ("danaco-nexus-api.service", "danaco-nexus-worker.service"):
         wiersze = uslugi[nazwa].splitlines()
-        assert f"WorkingDirectory={PRODUKCJA}/biezaca/backend" in wiersze, nazwa
-        assert any(w.startswith(f"ExecStart={PRODUKCJA}/biezaca/.venv/bin/python -m ") for w in wiersze)
-        assert f"EnvironmentFile={PRODUKCJA}/konfiguracja/nexus.env" in wiersze, nazwa
-        assert f"EnvironmentFile={PRODUKCJA}/konfiguracja/produkcja.env" in wiersze, nazwa
-        assert _zapis(uslugi[nazwa]) == {f"{PRODUKCJA}/dane", f"{PRODUKCJA}/logi", f"{PRODUKCJA}/uzytkownicy"}
+        assert f"WorkingDirectory={PRODUKCJA}/app/backend" in wiersze, nazwa
+        assert any(w.startswith(f"ExecStart={PRODUKCJA}/app/.venv/bin/python -m ") for w in wiersze)
+        assert f"EnvironmentFile={SEKRETY}/production/nexus.env" in wiersze, nazwa
+        assert f"EnvironmentFile={SEKRETY}/production/produkcja.env" in wiersze, nazwa
+        assert _zapis(uslugi[nazwa]) == {f"{PRODUKCJA}/data", f"{PRODUKCJA}/data/uzytkownicy"}
 
     for nazwa in ("danaco-nexus-przedsionek.service", "danaco-nexus-worker-przedsionek.service"):
         wiersze = uslugi[nazwa].splitlines()
-        assert f"WorkingDirectory={PRZEDSIONEK}/wersja/backend" in wiersze, nazwa
-        assert any(w.startswith(f"ExecStart={PRZEDSIONEK}/wersja/.venv/bin/python -m ") for w in wiersze)
-        assert f"EnvironmentFile={PRZEDSIONEK}/konfiguracja/przedsionek.env" in wiersze, nazwa
-        assert f"Environment=HOME={PRZEDSIONEK}/dane" in wiersze, nazwa
+        assert f"WorkingDirectory={PRZEDSIONEK}/app/backend" in wiersze, nazwa
+        assert any(w.startswith(f"ExecStart={PRZEDSIONEK}/app/.venv/bin/python -m ") for w in wiersze)
+        assert f"EnvironmentFile={SEKRETY}/staging/przedsionek.env" in wiersze, nazwa
+        assert f"Environment=HOME={PRZEDSIONEK}/data" in wiersze, nazwa
         # Przedsionek pisze tylko u siebie; z produkcji dostaje wyłącznie gniazda bazy i Valkey.
         zapis = _zapis(uslugi[nazwa])
-        assert {f"{PRZEDSIONEK}/dane", f"{PRZEDSIONEK}/logi"} <= zapis, nazwa
-        wlasne = {f"{PRZEDSIONEK}/dane", f"{PRZEDSIONEK}/logi"}
-        assert zapis - wlasne <= {wartosci["PRZEDSIONEK_GNIAZDA"]}, nazwa
+        assert f"{PRZEDSIONEK}/data" in zapis, nazwa
+        assert zapis - {f"{PRZEDSIONEK}/data"} <= {wartosci["PRZEDSIONEK_GNIAZDA"]}, nazwa
 
-    konfiguracja = f"{PRODUKCJA}/konfiguracja"
+    konfiguracja = f"{PRODUKCJA}/config"
     assert f"hba_file={konfiguracja}/postgres/pg_hba.conf" in uslugi["danaco-nexus-postgres.service"]
     # Mapa pg_ident dla roli aplikacji bez superużytkownika (Z29).
     assert f"ident_file={konfiguracja}/postgres/pg_ident.conf" in uslugi["danaco-nexus-postgres.service"]
@@ -299,32 +304,32 @@ def test_wartosci_ns341156_daja_uklad_planu(tmp_path: Path) -> None:
     assert f"--config-path {konfiguracja}/qdrant/config.yaml" in uslugi["danaco-nexus-qdrant.service"]
     assert f"--config {konfiguracja}/chmura/Caddyfile" in uslugi["danaco-nexus-chmura.service"]
     for nazwa in ("danaco-nexus-chmura.service", "danaco-nexus-chmura-cron.service"):
-        assert f"{PRODUKCJA}/uzytkownicy/chmura" in _zapis(uslugi[nazwa]), nazwa
+        assert f"{PRODUKCJA}/data/uzytkownicy/chmura" in _zapis(uslugi[nazwa]), nazwa
     # Chmura testowa przedsionka: osobny Nextcloud na danych i konfiguracji przedsionka — nic z produkcji.
     assert (
-        f"--config {PRZEDSIONEK}/konfiguracja/chmura/Caddyfile"
-        in uslugi["danaco-nexus-chmura-przedsionek.service"]
+        f"--config {PRZEDSIONEK}/config/chmura/Caddyfile" in uslugi["danaco-nexus-chmura-przedsionek.service"]
     )
     for nazwa in ("danaco-nexus-chmura-przedsionek.service", "danaco-nexus-chmura-cron-przedsionek.service"):
         wiersze = uslugi[nazwa].splitlines()
-        assert _zapis(uslugi[nazwa]) == {f"{PRZEDSIONEK}/dane/nextcloud", f"{PRZEDSIONEK}/dane/tmp"}, nazwa
-        assert f"Environment=PHP_INI_SCAN_DIR={PRZEDSIONEK}/konfiguracja/chmura/php" in wiersze, nazwa
+        assert _zapis(uslugi[nazwa]) == {f"{PRZEDSIONEK}/data/nextcloud", f"{PRZEDSIONEK}/data/tmp"}, nazwa
+        assert f"Environment=PHP_INI_SCAN_DIR={PRZEDSIONEK}/config/chmura/php" in wiersze, nazwa
         assert not [w for w in wiersze if PRODUKCJA in w and not w.startswith("Documentation=")], nazwa
 
     # Klucz API Qdranta (Z05): Qdrant dostaje go z pliku środowiska (bez pliku nie wstaje).
     qdrant = uslugi["danaco-nexus-qdrant.service"].splitlines()
-    assert f"EnvironmentFile={PRODUKCJA}/konfiguracja/qdrant.env" in qdrant
+    assert f"EnvironmentFile={SEKRETY}/production/qdrant.env" in qdrant
 
     # Kontrola cykliczna: lekka diagnostyka co 5 minut z kodu wydania, bez zapytań online.
     kontrola = uslugi["danaco-nexus-kontrola.service"].splitlines()
-    assert f"ExecStart={PRODUKCJA}/biezaca/deploy/nexus-cli.sh doctor --cykliczny" in kontrola
+    assert f"ExecStart={PRODUKCJA}/app/deploy/nexus-cli.sh doctor --cykliczny" in kontrola
     assert not [w for w in kontrola if "--online" in w]
     zegar = jednostki["danaco-nexus-kontrola.timer"].splitlines()
     assert "OnCalendar=*-*-* 06,18:00:00 Europe/Warsaw" in zegar and "WantedBy=timers.target" in zegar
 
-    # Raport marży planów (S36): z kodu wydania, w poniedziałek rano; timer włącza właściciel.
+    # Raport marży planów (S36): z kodu wydania Nexus Home (faktury i księga kredytów), w poniedziałek rano.
     raport = uslugi["danaco-nexus-raport-marzy.service"].splitlines()
-    assert f"ExecStart={PRODUKCJA}/biezaca/deploy/nexus-cli.sh lejek marza --wyslij" in raport
+    home = "/danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/production/nexus-home/app"
+    assert f"ExecStart={home}/deploy/nexus-home-cli.sh produkcja marza --wyslij" in raport
     zegar = jednostki["danaco-nexus-raport-marzy.timer"].splitlines()
     assert "OnCalendar=Mon *-*-* 07:00:00 Europe/Warsaw" in zegar and "WantedBy=timers.target" in zegar
 
@@ -553,16 +558,15 @@ def test_oddzielony_przedsionek_nie_siega_katalogow_produkcji(tmp_path: Path) ->
         assert "danaco-nexus-valkey-przedsionek.service" in zaleznosci["Wants"] & zaleznosci["After"], nazwa
         assert "danaco-nexus-valkey.service" not in zaleznosci["Wants"] | zaleznosci["After"], nazwa
     assert _zapis(jednostki["danaco-nexus-przedsionek.service"]) == {
-        f"{PRZEDSIONEK}/dane",
-        f"{PRZEDSIONEK}/logi",
+        f"{PRZEDSIONEK}/data",
         "/run/danaco-nexus-gniazda",
     }
     postgres = jednostki["danaco-nexus-postgres.service"]
-    assert f"unix_socket_directories={PRODUKCJA}/dane/run,/run/danaco-nexus-gniazda" in postgres
+    assert f"unix_socket_directories={PRODUKCJA}/data/run,/run/danaco-nexus-gniazda" in postgres
     # Z „-”: brak katalogu gniazd przedsionka nie może zatrzymać bazy produkcji.
     assert "-/run/danaco-nexus-gniazda" in _zapis(postgres)
     valkey = jednostki["danaco-nexus-valkey-przedsionek.service"]
-    assert f"--unixsocket {PRZEDSIONEK}/dane/run/valkey.sock" in valkey
+    assert f"--unixsocket {PRZEDSIONEK}/data/run/valkey.sock" in valkey
     assert "WantedBy=danaco-nexus-przedsionek.service" in valkey.splitlines()
 
 
@@ -574,10 +578,12 @@ def test_postgres_ma_katalog_gniazd_wspolnych_dla_sync() -> None:
     renderuj = _renderer()
     wartosci = renderuj.wczytaj_wartosci(WARTOSCI_NS341156)
     assert wartosci["GNIAZDA_WSPOLNE"] == "/run/danaco-nexus-gniazda"
-    assert wartosci["PRZEDSIONEK_GNIAZDA"] == "/danaco-projects/danaco-nexus-1.0/nexus/produkcja/dane/run"
+    assert wartosci["PRZEDSIONEK_GNIAZDA"] == (
+        "/danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/production/nexus/data/run"
+    )
     szablon = (SYSTEMD / "szablony" / "danaco-nexus-postgres.service.szablon").read_text(encoding="utf-8")
     jednostka = renderuj.renderuj(szablon, wartosci)
-    assert f"unix_socket_directories={PRODUKCJA}/dane/run,/run/danaco-nexus-gniazda" in jednostka
+    assert f"unix_socket_directories={PRODUKCJA}/data/run,/run/danaco-nexus-gniazda" in jednostka
     assert "ReadWritePaths=-/run/danaco-nexus-gniazda" in jednostka
 
 

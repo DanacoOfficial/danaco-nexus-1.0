@@ -29,6 +29,19 @@ from sqlalchemy import delete, select, update
 from nexus.config import Settings
 from nexus.db import Conversation, Database, utcnow
 from nexus.models.push import PushSubscription
+from nexus.research.web import FetchError, Resolver, check_url, system_resolve
+
+#: Rozwiązywanie nazw przy sprawdzaniu adresu subskrypcji (testy podstawiają atrapę).
+rozwiaz_nazwe: Resolver = system_resolve
+
+
+def adres_publiczny(endpoint: str) -> bool:
+    """Czy adres subskrypcji wskazuje publiczny serwer — serwer sam wysyła pod niego żądanie POST."""
+    try:
+        check_url(endpoint, lambda host, port: rozwiaz_nazwe(host, port))
+    except FetchError:
+        return False
+    return True
 
 logger = logging.getLogger(__name__)
 
@@ -129,6 +142,12 @@ async def send_to_owner(
         ).all()
     report = DeliveryReport()
     for record in subscriptions:
+        if not await asyncio.to_thread(adres_publiczny, record.endpoint):
+            # Nazwa mogła po zapisie zacząć wskazywać sieć wewnętrzną serwera.
+            async with database.session() as session:
+                await session.execute(delete(PushSubscription).where(PushSubscription.id == record.id))
+            report.removed += 1
+            continue
         info = {"endpoint": record.endpoint, "keys": {"p256dh": record.p256dh, "auth": record.auth}}
         try:
             status = await asyncio.to_thread(sender, info, payload)

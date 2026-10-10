@@ -161,4 +161,13 @@ describe("sprawdzanie połączenia", () => {
     }) as unknown as typeof fetch;
     expect((await sprawdzPolaczenie(SERWER, "k", siec)).komunikat).toContain("Brak połączenia");
   });
+
+  it("odmawia, gdy serwer wymaga nowszej wersji rozszerzenia", async () => {
+    const dane = { wersja: "2.0.0", rozszerzenie: { wersja_minimalna: "1.2.0" } };
+    const stara = await sprawdzPolaczenie(SERWER, "k", odpowiedz(200, dane), "1.1.9");
+    expect(stara.ok).toBe(false);
+    expect(stara.komunikat).toContain("1.2.0");
+    expect((await sprawdzPolaczenie(SERWER, "k", odpowiedz(200, dane), "1.2")).ok).toBe(true);
+    expect((await sprawdzPolaczenie(SERWER, "k", odpowiedz(200, dane), "1.10.0")).ok).toBe(true);
+  });
 });

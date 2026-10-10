@@ -83,7 +83,7 @@ zakoncz_testy_klientow() {
 # shellcheck disable=SC2034
 zbuduj_aplikacji() {
   PYTHON="$KORZEN_KODU/.venv/bin/python"
-  UV="${UV:-/danaco/programy/bin/uv}"
+  UV="${UV:-/danaco-nexus/danaco-programs/bin/uv}"
   # Pełny przebieg testów mieści się w kilku minutach (równolegle 3 min, sekwencyjnie 4–14 min zależnie
   # od obciążenia serwera); powyżej limitu to zakleszczenie albo przeciążenie.
   LIMIT_PYTEST_S="${LIMIT_PYTEST_S:-900}"
@@ -97,7 +97,7 @@ zbuduj_aplikacji() {
   # W drzewie wspólnym bramka nie robi `npm ci` sama: usunęłoby node_modules pracującym obok
   # sesjom i kopiom /verify. Rozjazd przerywa budowę z poleceniem naprawy; kopia do budowy
   # (kopia-budowy.sh) ma własne node_modules z `npm ci`.
-  node "$KORZEN_KODU/tools/kontrola/dryf-node-modules.mjs" frontend 2>&1 | tee -a "$DZIENNIK" >&2
+  node "$KORZEN_KODU/narzedzia/kontrola/dryf-node-modules.mjs" frontend 2>&1 | tee -a "$DZIENNIK" >&2
 
   if [ "$BEZ_BRAMKI" != "--bez-bramki" ]; then
     powiedz "--- sekrety ---"
@@ -118,7 +118,7 @@ zbuduj_aplikacji() {
     # przypięta wersja nie aktualizuje się sama, więc bez tego kroku dziura zostałaby na stałe.
     # Aktualizacja zależności: `uv lock --upgrade-package <pakiet>` w osobnym commicie.
     (cd backend && "$UV" lock --check) >>"$DZIENNIK" 2>&1
-    OSV="$(command -v osv-scanner || echo /danaco/programy/bezpieczenstwo/osv-scanner)"
+    OSV="$(command -v osv-scanner || echo /danaco-nexus/danaco-programs/bezpieczenstwo/osv-scanner)"
     if [ -x "$OSV" ]; then
       # Blokady Pythona i npm (interfejs, pulpit, rozszerzenie, Android). Wyjątek dla podatności bez
       # wersji naprawionej stoi w osv-scanner.toml obok blokady, z terminem i powodem.
@@ -149,7 +149,7 @@ zbuduj_aplikacji() {
     powiedz "--- shellcheck ---"
     # Wszystkie śledzone *.sh i skrypty bez rozszerzenia instalowane jako polecenia serwera.
     # Bramka na serwerze jest jedyną kontrolą przed wydaniem — GitHub nie uruchamia testów.
-    SHELLCHECK="$(command -v shellcheck || echo /danaco/programy/kod/narzedzia/shellcheck/shellcheck)"
+    SHELLCHECK="$(command -v shellcheck || echo /danaco-nexus/danaco-programs/kod/narzedzia/shellcheck/shellcheck)"
     if [ -x "$SHELLCHECK" ] && git rev-parse --git-dir >/dev/null 2>&1; then
       git ls-files -z '*.sh' | xargs -0 -r -P 8 -n 40 "$SHELLCHECK" -x >>"$DZIENNIK" 2>&1
       "$SHELLCHECK" -x deploy/poczta/danaco-poczta-cert >>"$DZIENNIK" 2>&1
@@ -162,7 +162,7 @@ zbuduj_aplikacji() {
     # backend/vulture_wyjatki.py; próg 80 zgłasza nieużywane importy, zmienne i kod nieosiągalny.
     # vulture nie jest zależnością projektu, tylko programem serwera — bez niego krok mówi
     # o pominięciu, jak skan sekretów. Kod 3 (znaleziony martwy kod) przerywa bramkę.
-    VULTURE="$(command -v vulture || echo /danaco/programy/bin/vulture)"
+    VULTURE="$(command -v vulture || echo /danaco-nexus/danaco-programs/bin/vulture)"
     if [ -x "$VULTURE" ]; then
       (cd backend && "$VULTURE" nexus vulture_wyjatki.py --min-confidence 80) >>"$DZIENNIK" 2>&1
     else
@@ -312,9 +312,9 @@ zbuduj_aplikacji() {
     rm -rf "$TMP_KLIENCI"
     powiedz "--- komentarze z historią ---"
     # Zapadka (Z87): komentarzy z datą albo narracją „wcześniej…” w kodzie klientów nie może
-    # przybywać — próg w tools/kontrola/komentarze-historia.prog, docelowo 0. Sam Python
+    # przybywać — próg w narzedzia/kontrola/komentarze-historia.prog, docelowo 0. Sam Python
     # z biblioteki standardowej, więc interpreter z PATH wystarcza.
-    python3 "$KORZEN_KODU/tools/kontrola/komentarze-historia.py" 2>&1 | tee -a "$DZIENNIK" | tail -n 3 >&2
+    python3 "$KORZEN_KODU/narzedzia/kontrola/komentarze-historia.py" 2>&1 | tee -a "$DZIENNIK" | tail -n 3 >&2
     powiedz "--- programy narzędzi ---"
     # Testy tego nie złapią: przy braku programu pomijają przypadek zamiast zgłosić błąd.
     # Tak zniknął cały skład dokumentów — `typst` leżał poza PATH usług, a `typeset_document`
@@ -425,6 +425,36 @@ print(f'{len(dziedziny())} dziedzin, {liczba_programow()} programów, instrukcja
         JEZYK_POWOD="brak deploy/seo/languagetool_witryny.py"
         powiedz "--- język witryny: pominięte (brak deploy/seo/languagetool_witryny.py) ---"
       fi
+      # Strona produktu jest zaakceptowana przez właściciela (znacznik witryna-zaakceptowana-2026-10-01):
+      # zmiana jej wyglądu zatrzymuje bramkę, chyba że commit od wydania produkcyjnego niesie wiersz
+      # „Zgoda-wlasciciela: strona-produktu” (wtedy porównanie jest tylko informacją, a nowy wzorzec
+      # zapisuje `node frontend/scripts/wzorzec-strony.mjs zrob` po odbiorze właściciela).
+      if [ ! -f frontend/scripts/wzorzec-strony.mjs ] || [ ! -d deploy/strona-wzorzec ]; then
+        # Pełna bramka (jedyna przyjmowana na produkcję) nie może przejść bez ochrony strony.
+        if [ "${NEXUS_BRAMKA_PELNA:-0}" = 1 ]; then
+          powiedz "PRZERWANE: brak frontend/scripts/wzorzec-strony.mjs albo deploy/strona-wzorzec — pełna bramka wymaga kontroli wyglądu strony produktu"
+          exit 1
+        fi
+        powiedz "--- wygląd strony produktu: pominięte (brak frontend/scripts/wzorzec-strony.mjs albo deploy/strona-wzorzec) ---"
+      else
+        powiedz "--- wygląd strony produktu (wzorzec) ---"
+        ZGODA_STRONY=""
+        # Bez -q: grep -q kończy przy pierwszym trafieniu, git log dostaje SIGPIPE i pipefail psuje wynik.
+        if [ -n "${BAZA_ZMIAN:-}" ] && git cat-file -e "$BAZA_ZMIAN^{commit}" 2>/dev/null &&
+          git log --format=%B "$BAZA_ZMIAN..HEAD" | grep '^Zgoda-wlasciciela: strona-produktu$' >/dev/null; then
+          ZGODA_STRONY=1
+        fi
+        if (cd frontend && NODE_PATH="${NODE_PATH:-/danaco-nexus/danaco-programs/kod/node/lib/node_modules}" \
+          PLAYWRIGHT_BROWSERS_PATH="${PLAYWRIGHT_BROWSERS_PATH_WZORCA:-/danaco-nexus/danaco-programs/web/playwright}" \
+          node scripts/wzorzec-strony.mjs porownaj --dist dist) 2>&1 | tee -a "$DZIENNIK" >&2; then
+          powiedz "wygląd strony produktu zgodny ze wzorcem"
+        elif [ -n "$ZGODA_STRONY" ]; then
+          powiedz "UWAGA: wygląd strony produktu różni się od wzorca — zmiana ma zgodę właściciela (Zgoda-wlasciciela: strona-produktu)"
+        else
+          powiedz "PRZERWANE: wygląd strony produktu różni się od zaakceptowanego wzorca (deploy/strona-wzorzec); zmiana wymaga zgody właściciela"
+          exit 1
+        fi
+      fi
     else
       JEZYK_POWOD="budowa z --bez-bramki"
     fi
@@ -453,7 +483,7 @@ print(f'{len(dziedziny())} dziedzin, {liczba_programow()} programów, instrukcja
     TYMCZASOWE+=("$KLIENCI")
     rm -rf "$KLIENCI"
     # shellcheck disable=SC2094
-    NEXUS_APLIKACJA_DIR="$KATALOG_APLIKACJI" bash "$KORZEN_KODU/deploy/wydania/klienci.sh" "$KLIENCI" 2>>"$DZIENNIK" | tee -a "$DZIENNIK" >&2
+    NEXUS_KONFIGURACJA_PRODUKCJI="$(konfiguracja_etapu produkcja)" bash "$KORZEN_KODU/deploy/wydania/klienci.sh" "$KLIENCI" 2>>"$DZIENNIK" | tee -a "$DZIENNIK" >&2
   fi
 
   if [ "$BEZ_BRAMKI" != "--bez-bramki" ] && [ "${NEXUS_BRAMKA_PELNA:-0}" = 1 ] && [ "$WYBOR_TESTOW" = pelny ]; then
@@ -476,7 +506,7 @@ podpowiedz_zmian_aplikacji() {
 artefakt_aplikacji() {
   local WERSJA="$1"
   PYTHON="$KORZEN_KODU/.venv/bin/python"
-  UV="${UV:-/danaco/programy/bin/uv}"
+  UV="${UV:-/danaco-nexus/danaco-programs/bin/uv}"
   # Paczki klientów z MANIFEST.json (commit, wersja, sumy) — źródło /pobierz przy
   # NEXUS_POBIERANIE_Z_WYDANIA=1 (Z53, backend/nexus/api/modules/pobieranie.py).
   if [ -n "$KLIENCI" ]; then
@@ -615,8 +645,8 @@ artefakt_aplikacji() {
 # NEXUS_WORKER_CONCURRENCY środowiska przekracza liczbę jego kont.
 sprawdz_pule_kont() {
   local etap profil_p profil_q wspolne liczba rownolegle srodowisko
-  profil_p="$KATALOG_APLIKACJI/produkcja/dane/claude-profil"
-  profil_q="$KATALOG_APLIKACJI/przedsionek/dane/claude-profil"
+  profil_p="$(dane_etapu produkcja)/claude-profil"
+  profil_q="$(dane_etapu przedsionek)/claude-profil"
   # Pula środowiska to oauth-tokeny/*; zapasowy oauth-token liczy się tylko przy pustej puli
   # (backend/nexus/agent/konta.py: konta()).
   skroty() {
@@ -640,10 +670,10 @@ sprawdz_pule_kont() {
     fi
   fi
   for etap in produkcja przedsionek; do
-    srodowisko="$KATALOG_APLIKACJI/$etap"
-    [ -d "$srodowisko/dane/claude-profil/oauth-tokeny" ] || continue
-    liczba="$(find "$srodowisko/dane/claude-profil/oauth-tokeny" -maxdepth 1 -type f -size +0 ! -name '.*' | wc -l)"
-    rownolegle="$(cat "$srodowisko"/konfiguracja/*.env 2>/dev/null | sed -n 's/^NEXUS_WORKER_CONCURRENCY=//p' | tail -1)"
+    srodowisko="$(dane_etapu "$etap")/claude-profil/oauth-tokeny"
+    [ -d "$srodowisko" ] || continue
+    liczba="$(find "$srodowisko" -maxdepth 1 -type f -size +0 ! -name '.*' | wc -l)"
+    rownolegle="$(cat "$(sekrety_etapu "$etap")"/*.env 2>/dev/null | sed -n 's/^NEXUS_WORKER_CONCURRENCY=//p' | tail -1)"
     if [ -n "$rownolegle" ] && [ "$liczba" -gt 0 ] && [ "$rownolegle" -gt "$liczba" ]; then
       mow "UWAGA: $etap ma NEXUS_WORKER_CONCURRENCY=$rownolegle przy $liczba kontach Claude — zadania będą czekać na limit kont"
     fi

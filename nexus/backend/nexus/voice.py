@@ -149,7 +149,8 @@ class VoiceEngine:
     def _load_voice(self, voice_id: str) -> Any:
         if voice_id not in self._voices:
             model = self._settings.voice_tts_dir / f"{voice_id}.onnx"
-            if not model.is_file():
+            # Tylko głos z wykazu: identyfikator z żądania nie wskazuje dowolnego modelu.
+            if voice_id not in {voice["id"] for voice in self.local_voices()}:
                 raise VoiceUnavailable(f"Brak głosu {voice_id}.")
             from piper import PiperVoice
 

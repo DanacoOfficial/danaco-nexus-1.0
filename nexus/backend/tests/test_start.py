@@ -68,6 +68,16 @@ def sender() -> FakeSender:
     return FakeSender({"https://push.example.com/wygasla": 410})
 
 
+@pytest.fixture(autouse=True)
+def atrapa_dns(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Serwer powiadomień jest publiczny, a „wewnetrzny.example” wskazuje sieć prywatną."""
+    from nexus import push_service
+
+    adresy = {"wewnetrzny.example": ["10.0.0.5"]}
+    publiczny = ["93.184.215.14"]
+    monkeypatch.setattr(push_service, "rozwiaz_nazwe", lambda host, _port: adresy.get(host, publiczny))
+
+
 @pytest.fixture
 def client(settings: Settings, sender: FakeSender) -> Iterator[TestClient]:
     _prepare(settings)
@@ -236,6 +246,11 @@ def test_push_subscriptions_and_delivery(client: TestClient, settings: Settings,
         ).status_code
         == 422
     )
+    # Serwer wysyła żądanie pod adres subskrypcji, więc adres w sieci wewnętrznej jest odrzucany.
+    for wewnetrzny in ("https://wewnetrzny.example/x", "https://127.0.0.1:8930/api", "https://localhost/x"):
+        tresc = {"endpoint": wewnetrzny, "keys": keys}
+        odmowa = client.post("/api/push/subskrypcje", json=tresc, headers=HEADERS)
+        assert odmowa.status_code == 400, wewnetrzny
 
     report = client.post("/api/push/test", headers=HEADERS).json()
     assert report == {"sent": 1, "removed": 1, "failed": 0}

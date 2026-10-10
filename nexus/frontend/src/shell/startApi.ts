@@ -43,8 +43,8 @@ export interface DownloadInfo {
   sha256?: string;
 }
 
-/** Stan zakończonego zadania z `GET /api/runs/{id}` (pozostałe pola pomijamy). */
-export type StatusZadania = "queued" | "running" | "done" | "error" | "cancelled";
+/** Stan przebiegu z `GET /api/runs/{id}`. */
+export type StatusZadania = "queued" | "running" | "done" | "failed" | "cancelled";
 
 export const startApi = {
   runStatus: (runId: string) => apiRequest<{ status: StatusZadania }>("GET", `/api/runs/${runId}`),
@@ -62,7 +62,7 @@ export const startApi = {
   revokeDevice: (id: string) => apiRequest<{ ok: boolean }>("DELETE", `/api/urzadzenia/${id}`),
 };
 
-/** Lista instalatorów (publiczna – bez logowania). */
+/** Instalatory, bez logowania. */
 export async function fetchDownloads(): Promise<DownloadInfo[]> {
   const response = await fetch("/pobierz", { headers: { Accept: "application/json" } });
   if (!response.ok) throw new Error(`HTTP ${response.status}`);

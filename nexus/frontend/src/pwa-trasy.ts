@@ -4,7 +4,7 @@
 // (`/`, `/portal`, `/portal/**`) wszędzie, gdzie adres nie niesie parametru z `PARAMETRY_POWLOKI`
 // (`backend/nexus/api/znaczniki.py`); worker z powłoką w tych miejscach pokazywałby powracającemu
 // gościowi pustą stronę do czasu uruchomienia skryptu. Trasy aplikacji (`/czat`, `/c/<uuid>`, `/m/<id>`,
-// `/start`, `/wyprobuj`, `/zaloguj`, `/?source=…`) zostają w powłoce i działają bez sieci.
+// `/start`, `/zaloguj`, `/?source=…`) zostają w powłoce i działają bez sieci.
 // Opis wykazu: `deploy/seo/README.md`, sekcja o service workerze.
 
 /** Parametry, z którymi serwer podaje powłokę zamiast prerenderu (lustro `PARAMETRY_POWLOKI` z serwera). */

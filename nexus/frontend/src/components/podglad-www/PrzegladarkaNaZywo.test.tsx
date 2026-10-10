@@ -1,7 +1,6 @@
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { KanalNaZywo, type GniazdoSieciowe } from "./kanalNaZywo";
-import { DostawcaPaneli } from "../../shell/panele/kontekstPaneli";
 import { PrzegladarkaNaZywo } from "./PrzegladarkaNaZywo";
 
 class AtrapaGniazda implements GniazdoSieciowe {
@@ -206,6 +205,20 @@ describe("PrzegladarkaNaZywo", () => {
     expect(gniazdo().typy("klawisz")).toHaveLength(2);
   });
 
+  it("utrata fokusu puszcza klawisze wciśnięte w obrazie", async () => {
+    await polacz({ sterowanie: "uzytkownik" });
+    await klatka();
+    const plotno = screen.getByRole("img") as HTMLCanvasElement;
+    fireEvent.keyDown(plotno, { key: "Shift", code: "ShiftLeft", shiftKey: true });
+    fireEvent.blur(plotno);
+    expect(gniazdo().typy("klawisz")).toMatchObject([
+      { zdarzenie: "wcisnieto", kod: "ShiftLeft" },
+      { zdarzenie: "puszczono", klawisz: "Shift", kod: "ShiftLeft" },
+    ]);
+    fireEvent.blur(plotno);
+    expect(gniazdo().typy("klawisz")).toHaveLength(2);
+  });
+
   it("pasek adresu wysyła nawigację po przejęciu, a bez sesji przeglądarki od razu", async () => {
     const kanal = nowyKanal();
     render(<PrzegladarkaNaZywo kanal={kanal} />);
@@ -312,41 +325,6 @@ describe("PrzegladarkaNaZywo", () => {
     expect(AtrapaGniazda.wszystkie.length).toBe(liczba + 1);
   });
 
-  it("konto próbne widzi tylko komunikat odmowy, bez paska i narzędzi", async () => {
-    await polacz();
-    await act(async () => gniazdo().zamknij(4405));
-    expect(screen.getByRole("status").textContent).toBe(
-      "Przeglądarka agenta jest dostępna w planach z subskrypcją – wybierz plan w „Twój plan”.",
-    );
-    expect(screen.queryByRole("button", { name: "Przejmij" })).toBeNull();
-    expect(screen.queryByText("Łączenie z przeglądarką…")).toBeNull();
-    expect(screen.queryByRole("button", { name: "Połącz ponownie" })).toBeNull();
-  });
-
-  it("konto próbne dostaje odnośnik do planów, a w oknie roboczym otwiera moduł „Twój plan” w panelu", async () => {
-    await polacz();
-    await act(async () => gniazdo().zamknij(4405));
-    const odnosnik = screen.getByRole("link", { name: "Zobacz plany" });
-    expect(odnosnik.getAttribute("href")).toBe("/m/plan");
-    cleanup();
-
-    const otworzTutaj = vi.fn();
-    const kanal = nowyKanal();
-    render(
-      <DostawcaPaneli value={{ otworzObok: vi.fn(), otworzTutaj, dolaczDoRozmowy: vi.fn(), wynikiRozmowy: [] }}>
-        <PrzegladarkaNaZywo kanal={kanal} />
-      </DostawcaPaneli>,
-    );
-    await act(async () => {
-      gniazdo().otworz();
-    });
-    await act(async () => gniazdo().zamknij(4405));
-    fireEvent.click(screen.getByRole("link", { name: "Zobacz plany" }));
-    expect(otworzTutaj).toHaveBeenCalledWith({ rodzaj: "modul", modul: "platnosci" });
-  });
-});
-
-describe("PrzegladarkaNaZywo – adres początkowy", () => {
   it("otwiera adres raz, gdy przeglądarka konta nie jest jeszcze otwarta", async () => {
     const kanal = nowyKanal();
     render(<PrzegladarkaNaZywo kanal={kanal} adresPoczatkowy="przyklad.pl" />);

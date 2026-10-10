@@ -15,14 +15,34 @@ from __future__ import annotations
 
 import asyncio
 import contextlib
+import json
 import logging
 import os
 import shutil
 import sys
 import tempfile
+import time
+from collections.abc import Callable
+from dataclasses import dataclass, field
+from datetime import UTC, datetime
 from pathlib import Path
+from typing import Any
 
 logger = logging.getLogger(__name__)
+
+#: Najdłuższa wiadomość JSON-RPC, którą most podgląda; dłuższa zamyka połączenie (nie da się jej rozliczyć).
+MAKS_WIADOMOSCI = 64 * 1024 * 1024
+
+
+@dataclass
+class WywolanieMostu:
+    """Wywołanie narzędzia, które przeszło przez most: podstawa rozliczenia niezależna od strumienia CLI."""
+
+    nazwa: str
+    argumenty: dict[str, Any]
+    poczatek: datetime
+    start: float = field(default_factory=time.monotonic)
+    czas_ms: int = 0
 
 NAZWA_GNIAZDA = "mcp.sock"
 NAZWA_PRZELOTKI = "most-mcp.mjs"
@@ -67,6 +87,9 @@ class MostMcp:
         self._procesy: set[asyncio.subprocess.Process] = set()
         self._trwajace = 0
         self._uruchomienia = 0
+        # Agent w piaskownicy może połączyć się z gniazdem z pominięciem CLI, więc rozliczenie
+        # narzędzi nie może polegać wyłącznie na strumieniu CLI (``runner._z_mostu``).
+        self.wywolania: list[WywolanieMostu] = []
 
     @property
     def katalog_gniazda(self) -> Path:
@@ -124,10 +147,11 @@ class MostMcp:
             env=self._env,
         )
         self._procesy.add(proces)
+        oczekujace: dict[str, WywolanieMostu] = {}
         try:
             await asyncio.gather(
-                self._przepisz(reader, proces.stdin),
-                self._przepisz(proces.stdout, writer),
+                self._przepisz(reader, proces.stdin, lambda wiersz: self._zadanie(wiersz, oczekujace)),
+                self._przepisz(proces.stdout, writer, lambda wiersz: self._odpowiedz(wiersz, oczekujace)),
             )
         finally:
             self._procesy.discard(proces)
@@ -140,15 +164,33 @@ class MostMcp:
                 writer.close()
 
     @staticmethod
-    async def _przepisz(zrodlo: asyncio.StreamReader | None, cel: asyncio.StreamWriter | None) -> None:
-        """Przepisuje strumień bajtów do końca; zamknięcie po jednej stronie kończy przepływ."""
+    async def _przepisz(
+        zrodlo: asyncio.StreamReader | None,
+        cel: asyncio.StreamWriter | None,
+        podglad: Callable[[bytes], None] | None = None,
+    ) -> None:
+        """Przepisuje strumień bajtów do końca; zamknięcie po jednej stronie kończy przepływ.
+
+        ``podglad`` dostaje każdy pełny wiersz (transport stdio MCP: jedna wiadomość JSON-RPC na wiersz).
+        """
         if zrodlo is None or cel is None:
             return
+        bufor = b""
         try:
             while True:
                 porcja = await zrodlo.read(65536)
                 if not porcja:
                     break
+                if podglad is not None:
+                    bufor += porcja
+                    *wiersze, bufor = bufor.split(b"\n")
+                    for wiersz in wiersze:
+                        podglad(wiersz)
+                    if len(bufor) > MAKS_WIADOMOSCI:
+                        logger.warning(
+                            "Most MCP: wiadomość ponad %d bajtów — zamykam połączenie", MAKS_WIADOMOSCI
+                        )
+                        break
                 cel.write(porcja)
                 await cel.drain()
         except (ConnectionResetError, BrokenPipeError):
@@ -156,6 +198,41 @@ class MostMcp:
         finally:
             with contextlib.suppress(Exception):
                 cel.close()
+
+    @staticmethod
+    def _wiadomosci(wiersz: bytes) -> list[dict[str, Any]]:
+        try:
+            dane = json.loads(wiersz)
+        except (ValueError, UnicodeDecodeError):
+            return []
+        lista = dane if isinstance(dane, list) else [dane]
+        return [wiadomosc for wiadomosc in lista if isinstance(wiadomosc, dict)]
+
+    def _zadanie(self, wiersz: bytes, oczekujace: dict[str, WywolanieMostu]) -> None:
+        """Zapisuje każde ``tools/call`` klienta, zanim trafi do serwera MCP."""
+        for wiadomosc in self._wiadomosci(wiersz):
+            if wiadomosc.get("method") != "tools/call":
+                continue
+            parametry = wiadomosc.get("params") if isinstance(wiadomosc.get("params"), dict) else {}
+            argumenty = parametry.get("arguments")
+            wywolanie = WywolanieMostu(
+                str(parametry.get("name") or ""),
+                argumenty if isinstance(argumenty, dict) else {},
+                datetime.now(UTC),
+            )
+            self.wywolania.append(wywolanie)
+            if "id" in wiadomosc:
+                oczekujace[json.dumps(wiadomosc["id"])] = wywolanie
+
+    @staticmethod
+    def _odpowiedz(wiersz: bytes, oczekujace: dict[str, WywolanieMostu]) -> None:
+        """Odpowiedź serwera MCP zamyka czas pracy wywołania o tym samym identyfikatorze."""
+        for wiadomosc in MostMcp._wiadomosci(wiersz):
+            if "id" not in wiadomosc or not ("result" in wiadomosc or "error" in wiadomosc):
+                continue
+            wywolanie = oczekujace.pop(json.dumps(wiadomosc["id"]), None)
+            if wywolanie is not None:
+                wywolanie.czas_ms = int((time.monotonic() - wywolanie.start) * 1000)
 
     async def zamknij(self) -> None:
         """Zamyka nasłuch i kończy procesy serwera MCP, które jeszcze działają."""

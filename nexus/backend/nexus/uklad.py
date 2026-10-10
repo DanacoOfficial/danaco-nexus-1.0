@@ -1,0 +1,141 @@
+"""Układ katalogów etapów Nexusa na serwerze.
+
+Układ projektu: ``<projekt>/environments/<production|staging>/nexus`` z ``app`` (dowiązanie na wersję),
+``config/`` i ``data/``, wersje w ``<projekt>/releases/nexus``, repozytoria w ``<projekt>/repositories``.
+Poprzedni układ ``<projekt>/nexus/<produkcja|przedsionek>`` z ``biezaca``/``wersja``, ``konfiguracja/``
+i ``dane/`` oraz ``<projekt>/nexus/wersje`` jest rozpoznawany, dopóki serwer stoi na nim.
+Etap wynika z katalogu danych (``NEXUS_DATA_DIR``). Zmienne ``NEXUS_PROJEKT_DIR``,
+``NEXUS_KONFIGURACJA_DIR``, ``NEXUS_PRODUKCJA_DIR``, ``NEXUS_PLATFORMA_DIR`` i ``NEXUS_WERSJE_DIR``
+nadpisują wartości wyznaczone z układu.
+"""
+
+from __future__ import annotations
+
+import os
+from dataclasses import dataclass
+from pathlib import Path
+
+PROJEKT_DIR = Path(os.environ.get("NEXUS_PROJEKT_DIR") or "/danaco-nexus/danaco-projects/danaco-nexus-1.0")
+ELEMENT = "nexus"
+#: katalog etapu w ``environments/`` → nazwa etapu używana w kontrolach i wykazach
+ETAPY_SRODOWISK = {"production": "produkcja", "staging": "przedsionek"}
+KATALOGI_ETAPOW = {etap: katalog for katalog, etap in ETAPY_SRODOWISK.items()}
+POPRZEDNIE_ETAPY = ("produkcja", "przedsionek")
+POPRZEDNIE_DOWIAZANIA = {"produkcja": "biezaca", "przedsionek": "wersja"}
+
+
+@dataclass(frozen=True)
+class UkladEtapu:
+    """Katalogi jednego etapu: ``katalog`` etapu, ``dane``, ``konfiguracja`` i dowiązanie na wersję."""
+
+    etap: str
+    katalog: Path
+    dane: Path
+    konfiguracja: Path
+    dowiazanie: Path
+    nowy: bool
+
+    def katalog_etapu(self, etap: str) -> Path:
+        """Katalog innego etapu w tym samym układzie (kontrola rozdzielenia etapów)."""
+        if self.nowy:
+            return self.katalog.parent.parent / KATALOGI_ETAPOW[etap] / self.katalog.name
+        return self.katalog.parent / etap
+
+    def dane_etapu(self, etap: str) -> Path:
+        return self.katalog_etapu(etap) / self.dane.name
+
+
+def uklad_etapu(dane: Path | str) -> UkladEtapu | None:
+    """Układ etapu wyznaczony z katalogu danych albo None, gdy katalog nie leży w układzie etapów."""
+    dane = Path(dane)
+    katalog = dane.parent
+    if dane.name == "data" and katalog.parent.name in ETAPY_SRODOWISK:
+        return UkladEtapu(
+            etap=ETAPY_SRODOWISK[katalog.parent.name],
+            katalog=katalog,
+            dane=dane,
+            konfiguracja=katalog / "config",
+            dowiazanie=katalog / "app",
+            nowy=True,
+        )
+    if dane.name == "dane" and katalog.name in POPRZEDNIE_ETAPY:
+        return UkladEtapu(
+            etap=katalog.name,
+            katalog=katalog,
+            dane=dane,
+            konfiguracja=katalog / "konfiguracja",
+            dowiazanie=katalog / POPRZEDNIE_DOWIAZANIA[katalog.name],
+            nowy=False,
+        )
+    return None
+
+
+def katalog_konfiguracji(dane: Path | str) -> Path:
+    """Konfiguracja etapu: ``NEXUS_KONFIGURACJA_DIR`` albo katalog obok danych według układu."""
+    jawny = os.environ.get("NEXUS_KONFIGURACJA_DIR")
+    if jawny:
+        return Path(jawny)
+    uklad = uklad_etapu(dane)
+    if uklad is not None:
+        return uklad.konfiguracja
+    return Path(dane).parent / "konfiguracja"
+
+
+def _pierwszy_istniejacy(nowy: Path, poprzedni: Path) -> Path:
+    """Ścieżka układu projektu, a gdy jej nie ma, a poprzednia istnieje — poprzednia."""
+    return poprzedni if not nowy.exists() and poprzedni.exists() else nowy
+
+
+def katalog_produkcji() -> Path:
+    """Katalog etapu produkcji: ``NEXUS_PRODUKCJA_DIR`` albo ``environments/production/nexus``."""
+    jawny = os.environ.get("NEXUS_PRODUKCJA_DIR")
+    if jawny:
+        return Path(jawny)
+    return _pierwszy_istniejacy(
+        PROJEKT_DIR / "environments" / "production" / ELEMENT, PROJEKT_DIR / ELEMENT / "produkcja"
+    )
+
+
+def dowiazanie_produkcji() -> Path:
+    """Dowiązanie na wersję produkcji w katalogu etapu produkcji (``app`` albo ``biezaca``)."""
+    katalog = katalog_produkcji()
+    return katalog / ("biezaca" if katalog.name == "produkcja" else "app")
+
+
+def katalog_platformy() -> Path:
+    """Platforma serwera w repozytorium głównym: ``NEXUS_PLATFORMA_DIR`` albo katalog w repozytorium."""
+    jawny = os.environ.get("NEXUS_PLATFORMA_DIR")
+    if jawny:
+        return Path(jawny)
+    return _pierwszy_istniejacy(
+        PROJEKT_DIR / "repositories" / "danaco-nexus-1.0" / "platforma",
+        PROJEKT_DIR / "repozytorium" / "platforma",
+    )
+
+
+def magazyn_wersji_produkcji() -> Path:
+    """Magazyn wersji: ``NEXUS_WERSJE_DIR`` albo ``releases/nexus`` projektu."""
+    jawny = os.environ.get("NEXUS_WERSJE_DIR")
+    if jawny:
+        return Path(jawny)
+    return _pierwszy_istniejacy(PROJEKT_DIR / "releases" / ELEMENT, PROJEKT_DIR / ELEMENT / "wersje")
+
+
+def magazyn_wersji(wersja: Path) -> Path | None:
+    """Magazyn, w którym leży wersja (``releases/nexus`` albo ``nexus/wersje``); None poza magazynem."""
+    magazyn = wersja.parent
+    if (magazyn.name == ELEMENT and magazyn.parent.name == "releases") or magazyn.name == "wersje":
+        return magazyn
+    return None
+
+
+def dowiazania_etapow(magazyn: Path) -> tuple[tuple[str, Path], ...]:
+    """Dowiązania etapów na wersje dla magazynu wersji (układ projektu albo poprzedni)."""
+    if magazyn.name == "wersje":
+        aplikacja = magazyn.parent
+        return tuple((etap, aplikacja / etap / POPRZEDNIE_DOWIAZANIA[etap]) for etap in POPRZEDNIE_ETAPY)
+    projekt = magazyn.parent.parent
+    return tuple(
+        (etap, projekt / "environments" / katalog / magazyn.name / "app")
+        for katalog, etap in ETAPY_SRODOWISK.items()
+    )

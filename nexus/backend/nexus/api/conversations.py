@@ -10,13 +10,14 @@ from typing import Any
 from fastapi import APIRouter, Depends, HTTPException, Request, status
 from pydantic import BaseModel, Field
 from sqlalchemy import delete, func, select, update
+from sqlalchemy import text as sql
 
 from nexus import dopiski, incognito
 from nexus.agent import sesje_kodu
 from nexus.agent.przestrzenie import WorkspaceError, projekt_konta
-from nexus.agent.runner import dane_odmowy
 from nexus.api.auth import oidc_zakres, require_session, wlasciciel
 from nexus.db import Conversation, Database, Message, Run, RunEvent, StoredFile, ToolCall, utcnow
+from nexus.home import asystent
 from nexus.home.rozliczenie import konta_wspolnego_limitu
 from nexus.home.usluga import brak_kredytow, wymagaj_uslugi
 from nexus.platnosci import kredyty
@@ -26,7 +27,12 @@ from nexus.storage import FileStorage
 router = APIRouter(
     prefix="/api/conversations",
     tags=["conversations"],
-    dependencies=[Depends(oidc_zakres("nexus.assistant")), Depends(require_session), Depends(wymagaj_uslugi)],
+    dependencies=[
+        Depends(oidc_zakres("nexus.assistant")),
+        Depends(require_session),
+        Depends(wymagaj_uslugi),
+        Depends(asystent.wymagaj_asystenta),
+    ],
 )
 
 DEFAULT_TITLE = "Nowa rozmowa"
@@ -288,15 +294,6 @@ def build_turns(
 ) -> list[dict[str, Any]]:
     """Składa historię Messages API w tury do wyświetlenia w czacie."""
     turns: list[dict[str, Any]] = []
-    # Odmowy dla konta próbnego (``browser_*``): po odświeżeniu czatu krok znów dostaje „Zobacz plany”.
-    odmowy: dict[str, dict[str, str]] = {}
-    for message in messages:
-        if message.kind != "tool_results":
-            continue
-        for block in message.content:
-            dane = None if block.get("is_error") else dane_odmowy(block)
-            if dane:
-                odmowy[str(block.get("tool_use_id", ""))] = dane
 
     def tura_agenta(message: Message) -> dict[str, Any]:
         """Tura agenta dla przebiegu wiadomości: ostatnia, jeśli to ten sam przebieg, inaczej nowa."""
@@ -363,8 +360,6 @@ def build_turns(
                     "duration_ms": call.duration_ms if call else 0,
                     "files": [files[fid] for fid in (call.output_file_ids if call else []) if fid in files],
                 }
-                if dane := odmowy.get(str(block.get("id", ""))):
-                    krok["data"] = dane
                 previous["items"].append(krok)
     present = {turn["run_id"] for turn in turns if turn["type"] == "assistant"}
     for run_id, run in runs.items():
@@ -556,7 +551,16 @@ async def send_message(
             )
     # W opłaconej grupie limit „zadania naraz” dotyczy całej grupy, nie każdego członka z osobna.
     konta_limitu = await konta_wspolnego_limitu(request.app.state.settings, database, owner)
+    limity = await limity_uzytkownika(request.app.state.settings, owner)
+    run = Run(conversation_id=conversation_id)
     async with database.session() as session:
+        if database.engine.dialect.name != "sqlite":
+            # Liczenie i wstawienie w jednej transakcji pod blokadą grupy: równoległe żądania
+            # nie przekroczą limitu, bo drugie policzy zadanie pierwszego.
+            await session.execute(
+                sql("SELECT pg_advisory_xact_lock(hashtext(:klucz))"),
+                {"klucz": f"zadania-naraz:{min(konta_limitu)}"},
+            )
         # Zadania równoległe to obietnica z cennika, więc musi być egzekwowana: inaczej
         # plan wyższy sprzedaje coś, czego nie dostarcza, a jeden użytkownik potrafi
         # zająć cały silnik.
@@ -569,19 +573,16 @@ async def send_message(
             )
             or 0
         )
-    limity = await limity_uzytkownika(request.app.state.settings, owner)
-    if trwajace >= max(1, limity.zadania_rownolegle):
-        raise HTTPException(
-            status.HTTP_409_CONFLICT,
-            komunikat_limitu_zadan(
-                trwajace,
-                limity,
-                len(konta_limitu) > 1,
-                jest_plan_z_wiekszym_limitem_zadan(limity),
-            ),
-        )
-    run = Run(conversation_id=conversation_id)
-    async with database.session() as session:
+        if trwajace >= max(1, limity.zadania_rownolegle):
+            raise HTTPException(
+                status.HTTP_409_CONFLICT,
+                komunikat_limitu_zadan(
+                    trwajace,
+                    limity,
+                    len(konta_limitu) > 1,
+                    jest_plan_z_wiekszym_limitem_zadan(limity),
+                ),
+            )
         _przypnij_pliki(session, przypinane, conversation_id)
         session.add(run)
         await session.flush()

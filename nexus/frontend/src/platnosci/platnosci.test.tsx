@@ -1,5 +1,5 @@
 // Moduł „Twój plan” na fasadach Nexus Home: plan i limity, wykorzystanie dostępu, baner braku
-// środków i opisy planów dla strony produktu. Zmiana planu i płatności — w panelu konta Home.
+// środków i opisy planów z cennika Nexus Home. Zmiana planu i płatności — w panelu konta Home.
 
 import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -7,8 +7,9 @@ import { BrakKredytow } from "./BrakKredytow";
 import { Kredyty } from "./Kredyty";
 import { PlatnosciPage, wierszeLimitow } from "./index";
 import {
+  cenaPlanu,
   kwota,
-  opisOkresuProbnego,
+  opisNetto,
   opisPublikacjiStron,
   opisZakresuPracy,
   oszczednoscRoczna,
@@ -16,75 +17,17 @@ import {
   wyliczenieKwot,
   zadaniaNaraz,
   type KredytyInfo,
-  type PlanInfo,
   type SubskrypcjaInfo,
 } from "./api";
+import { FREE, PREMIUM, PROFESSIONAL, STANDARD } from "./__tests__/cennik-umowy";
 
 afterEach(() => {
   cleanup();
   vi.restoreAllMocks();
 });
 
-// Wszystkie trzy plany są płatne; najniższy zaczyna się okresem próbnym z podaniem karty.
-const PLAN_OSOBISTY: PlanInfo = {
-  kod: "osobisty",
-  nazwa: "Osobisty",
-  opis: "Dla jednej osoby.",
-  bezplatny: false,
-  znacznik: "7 dni próbnych",
-  zawartosc: ["Rozmowa z Nexusem, także głosowa"],
-  kredyty_okresowo: 2000,
-  okres_probny_dni: 7,
-  przestrzen_mb: 1024,
-  skrzynki_poczty: 1,
-  wersjonowanie: false,
-  synchronizacja: true,
-  probny: { dni: 7, przestrzen_mb: 100, kredyty: 300, skrzynki: 0, wersjonowanie: 0, synchronizacja: 0 },
-  limity: { zadania_rownolegle: 1, plik_mb: 2048, automatyzacje: 0, konta: 1 },
-  cena_miesiac_gr: 0,
-  cena_rok_gr: 0,
-  do_kupienia: { miesiac: false, rok: false },
-};
-
-const PLAN_PRO: PlanInfo = {
-  kod: "pro",
-  nazwa: "Pro",
-  opis: "Dla codziennej pracy.",
-  bezplatny: false,
-  znacznik: "",
-  zawartosc: ["Wszystko z planu Osobistego"],
-  kredyty_okresowo: 20000,
-  okres_probny_dni: 0,
-  przestrzen_mb: 1024,
-  skrzynki_poczty: 1,
-  wersjonowanie: false,
-  synchronizacja: true,
-  probny: { dni: 0, przestrzen_mb: 100, kredyty: 300, skrzynki: 0, wersjonowanie: 0, synchronizacja: 0 },
-  limity: { zadania_rownolegle: 4, plik_mb: 2048, automatyzacje: 20, konta: 1 },
-  cena_miesiac_gr: 4900,
-  cena_rok_gr: 49000,
-  do_kupienia: { miesiac: true, rok: true },
-};
-
-const PLAN_ZESPOL: PlanInfo = {
-  kod: "zespol",
-  nazwa: "Zespół",
-  opis: "Dla najcięższej pracy.",
-  bezplatny: false,
-  znacznik: "",
-  zawartosc: ["Wszystko z planu Pro"],
-  kredyty_okresowo: 60000,
-  okres_probny_dni: 0,
-  przestrzen_mb: 1024,
-  skrzynki_poczty: 1,
-  wersjonowanie: false,
-  synchronizacja: true,
-  probny: { dni: 0, przestrzen_mb: 100, kredyty: 300, skrzynki: 0, wersjonowanie: 0, synchronizacja: 0 },
-  limity: { zadania_rownolegle: 8, plik_mb: 2048, automatyzacje: 100, konta: 5 },
-  cena_miesiac_gr: 9900,
-  cena_rok_gr: 99000,
-  do_kupienia: { miesiac: true, rok: true },
-};
+const LIMITY_PODSTAWOWE = { zadania_rownolegle: 1, plik_mb: 2048, automatyzacje: 0, konta: 1 };
+const LIMITY_PREMIUM = { zadania_rownolegle: 4, plik_mb: 2048, automatyzacje: 0, konta: 1 };
 
 describe("pomocnicze funkcje sprzedaży", () => {
   it("opisuje publikację stron w planie tylko przy włączonym limicie", () => {
@@ -109,38 +52,15 @@ describe("pomocnicze funkcje sprzedaży", () => {
     expect(wyliczenieKwot([])).toBe("");
   });
 
-  it("liczy korzyść z płatności rocznej", () => {
-    expect(oszczednoscRoczna(PLAN_PRO)).toBe(17);
-    expect(oszczednoscRoczna(PLAN_OSOBISTY)).toBe(0);
+  it("liczy korzyść z płatności rocznej na cenach netto (rok = 11 miesięcy)", () => {
+    expect(oszczednoscRoczna(PROFESSIONAL)).toBe(8);
+    expect(oszczednoscRoczna(FREE)).toBe(0);
   });
 
-  it("opisuje okres próbny tylko tam, gdzie go jest", () => {
-    expect(opisOkresuProbnego(PLAN_OSOBISTY)).toMatch(/Pierwsze 7 dni bez opłaty/);
-    expect(opisOkresuProbnego(PLAN_OSOBISTY)).toMatch(/przechodzi w płatny/);
-    expect(opisOkresuProbnego(PLAN_PRO)).toBe("");
-  });
-
-  it("podaje zakres okresu próbnego, a nie samą liczbę dni", () => {
-    // Karta planu obiecuje 1 GB, pocztę i synchronizację, a serwer przez te 7 dni daje
-    // 100 MB i nic poza tym. Zdanie o okresie próbnym musi powiedzieć to wprost —
-    // inaczej użytkownik pozna różnicę dopiero odmową przyjęcia pliku.
-    // Ile pracy — słowami: liczby kredytów nie pokazujemy nigdzie w produkcie.
-    const zdanie = opisOkresuProbnego(PLAN_OSOBISTY);
-    expect(zdanie).toMatch(/kilka pierwszych zadań/);
-    expect(zdanie).not.toMatch(/kredyt/i);
-    expect(zdanie).toMatch(/100 MB/);
-    expect(zdanie).not.toMatch(/1 GB/);
-    expect(zdanie).toMatch(/bez poczty, synchronizacji i wersji plików/);
-  });
-
-  it("pomija zastrzeżenie, gdy okres próbny obejmuje pełen zakres planu", () => {
-    const pelny: PlanInfo = {
-      ...PLAN_OSOBISTY,
-      probny: { dni: 7, przestrzen_mb: 1024, kredyty: 2000, skrzynki: 1, wersjonowanie: 1, synchronizacja: 1 },
-    };
-    const zdanie = opisOkresuProbnego(pelny);
-    expect(zdanie).toMatch(/1 GB miejsca/);
-    expect(zdanie).not.toMatch(/, bez /);
+  it("cena planu jest netto, a dopisek podaje stawkę VAT", () => {
+    expect(cenaPlanu(PREMIUM, "miesiac")).toBe(8900);
+    expect(cenaPlanu(STANDARD, "rok")).toBe(9350);
+    expect(opisNetto(PREMIUM)).toBe("netto + 23% VAT");
   });
 });
 
@@ -149,14 +69,13 @@ function subskrypcja(zmiany: Partial<SubskrypcjaInfo> = {}): SubskrypcjaInfo {
     plan: "pro",
     nazwa_planu: "Pro",
     status: "aktywna",
-    probny: false,
-    limity: { ...PLAN_PRO.limity, przestrzen_mb: 2048, strony: 5 },
+    limity: { ...LIMITY_PREMIUM, przestrzen_mb: 2048, strony: 5 },
     ...zmiany,
   };
 }
 
 function dostep(zmiany: Partial<KredytyInfo> = {}): KredytyInfo {
-  return { zuzycie: 0.3, stan: "w_porzadku", wyczerpane: false, start_dostepny: false, grupa: null, ...zmiany };
+  return { zuzycie: 0.3, stan: "w_porzadku", wyczerpane: false, bez_planu: false, ...zmiany };
 }
 
 function adresOdsylacza(nazwa: string): string | null {
@@ -173,15 +92,10 @@ describe("opisy planów", () => {
     expect(zadaniaNaraz(22)).toBe("22 zadania naraz");
   });
 
-  it("zakres pracy: krotność względem planu Osobistego, Grupa ze wspólnym zakresem", () => {
-    const osobisty: PlanInfo = { ...PLAN_OSOBISTY, kredyty_okresowo: 4000, limity: { ...PLAN_OSOBISTY.limity, zadania_rownolegle: 4 } };
-    const pro: PlanInfo = { ...PLAN_PRO, kredyty_okresowo: 20000, limity: { ...PLAN_PRO.limity, zadania_rownolegle: 8 } };
-    const grupa: PlanInfo = { ...PLAN_ZESPOL, kod: "grupa", nazwa: "Grupa", kredyty_okresowo: 20000, oplata_za_miejsce: true };
-    expect(opisZakresuPracy(osobisty, osobisty)).toBe("Miesięczny zakres pracy · 4 zadania naraz");
-    expect(opisZakresuPracy(pro, osobisty)).toBe("5 razy więcej pracy niż w planie Osobistym · 8 zadań naraz");
-    expect(opisZakresuPracy({ ...grupa, limity: pro.limity }, osobisty)).toBe(
-      "5 razy więcej pracy niż w planie Osobistym, wspólnej dla całej grupy · 8 zadań naraz",
-    );
+  it("zakres pracy: asystent i krotność pracy agenta z planu Home", () => {
+    expect(opisZakresuPracy(PREMIUM)).toBe("Podstawowy zakres pracy asystenta · 4 zadania naraz");
+    expect(opisZakresuPracy(PROFESSIONAL)).toBe("5 razy więcej pracy asystenta niż w podstawowym zakresie · 8 zadań naraz");
+    expect(opisZakresuPracy(STANDARD)).toBe("Bez asystenta Nexus");
   });
 
   it("limity planu jako krótkie wiersze, bez pozycji bez wartości", () => {
@@ -191,11 +105,11 @@ describe("opisy planów", () => {
       "Miejsce na pliki: 2 GB",
       "Publikacja do 5 stron naraz",
     ]);
-    expect(wierszeLimitow({ ...PLAN_OSOBISTY.limity, przestrzen_mb: 0, strony: -1 })).toEqual([
+    expect(wierszeLimitow({ ...LIMITY_PODSTAWOWE, przestrzen_mb: 0, strony: -1 })).toEqual([
       "Zadania: jedno zadanie naraz",
       "Plik do 2 GB",
     ]);
-    expect(wierszeLimitow({ ...PLAN_OSOBISTY.limity, plik_mb: undefined, przestrzen_mb: 0, strony: -1 })).toEqual([
+    expect(wierszeLimitow({ ...LIMITY_PODSTAWOWE, plik_mb: undefined, przestrzen_mb: 0, strony: -1 })).toEqual([
       "Zadania: jedno zadanie naraz",
     ]);
   });
@@ -215,13 +129,6 @@ describe("moduł Twój plan", () => {
     await screen.findByRole("meter", { name: "Wykorzystanie dostępu" });
     expect(container.textContent).not.toMatch(/Stripe|faktur|kod rabatowy|kredyt/i);
     expect(container.querySelectorAll("h1").length).toBe(1);
-  });
-
-  it("okres próbny mówi o węższym zakresie", async () => {
-    vi.spyOn(platnosciApi, "subskrypcja").mockResolvedValue(subskrypcja({ status: "probna", probny: true }));
-    vi.spyOn(platnosciApi, "kredyty").mockResolvedValue(dostep());
-    render(<PlatnosciPage />);
-    expect(await screen.findByText("Okres próbny – zakres węższy niż w opłaconym planie")).toBeTruthy();
   });
 
   it("błąd odczytu planu pokazuje komunikat, a wykorzystanie działa dalej", async () => {
@@ -252,25 +159,20 @@ describe("wykorzystanie dostępu", () => {
     expect(odsylacz.className).toContain("bg-accent-fill");
   });
 
-  it("świeże konto widzi zaproszenie do pierwszego zadania, nie wyczerpanie", async () => {
-    vi.spyOn(platnosciApi, "kredyty").mockResolvedValue(dostep({ zuzycie: 1, stan: "w_porzadku", start_dostepny: true }));
+  it("konto bez planu widzi zaproszenie do wyboru planu, nie wyczerpanie", async () => {
+    vi.spyOn(platnosciApi, "kredyty").mockResolvedValue(
+      dostep({ zuzycie: 0, stan: "wyczerpany", wyczerpane: true, bez_planu: true }),
+    );
     render(<Kredyty />);
-    expect(await screen.findByText(/Zacznij od pierwszego zadania/)).toBeTruthy();
+    expect(await screen.findByText(/nie ma jeszcze planu z asystentem/)).toBeTruthy();
     expect(screen.queryByText(/wyczerpał/)).toBeNull();
+    expect(screen.getByRole("link", { name: "Wybierz plan" })).toBeTruthy();
   });
 
   it("po zużyciu przydziału mówi o wyczerpaniu", async () => {
     vi.spyOn(platnosciApi, "kredyty").mockResolvedValue(dostep({ zuzycie: 1, stan: "wyczerpany", wyczerpane: true }));
     render(<Kredyty />);
     expect((await screen.findByRole("status")).textContent).toContain("Dostęp w tym okresie się wyczerpał.");
-  });
-
-  it("członek grupy nie dokupuje dostępu sam — robi to założyciel", async () => {
-    vi.spyOn(platnosciApi, "kredyty").mockResolvedValue(dostep({ stan: "konczy_sie", grupa: { czlonek: true } }));
-    render(<Kredyty />);
-    expect(await screen.findByText("Wspólny zakres pracy grupy przedłuża jej założyciel.")).toBeTruthy();
-    expect(screen.getByText("Wspólny dostęp grupy w tym okresie dobiega końca.")).toBeTruthy();
-    expect(screen.queryByRole("link", { name: "Dokup dostęp" })).toBeNull();
   });
 });
 

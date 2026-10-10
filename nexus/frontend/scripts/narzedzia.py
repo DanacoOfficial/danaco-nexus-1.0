@@ -8,15 +8,16 @@ i przykład użycia są tu, bo rejestr ich nie zna.
 
 Uruchamiane razem z `zasoby.py` przed `dev`, `build` i `test`.
 
-Liczba programów serwera (`LICZBA_PROGRAMOW`) zależy od katalogu serwera, a nie od kodu, i zmienia
-się niezależnie od commitów. Wydanie ma nieść liczbę z historii zmian — bramka wydań odmawia, gdy
-budowa zmieniła plik śledzony — więc skrypt zostawia liczbę zapisaną w pliku i tylko ostrzega,
-że katalog serwera ma inną. Odświeżenie: `npm run narzedzia -- --odswiez-programy`, potem commit.
+Liczba programów serwera na stronie (`LICZBA_PROGRAMOW`) to hasło „ponad 1200” (decyzja właściciela
+10.10.2026), nie liczba z rejestru; rejestr (`/danaco-nexus/danaco-programs/katalog/rejestr`) daje liczbę
+dziedzin, a gdy ma mniej programów niż hasło, skrypt to zgłasza. Bez rejestru budowa staje
+(NEXUS_REJESTR_PROGRAMOW wskazuje inny).
 """
 
 from __future__ import annotations
 
 import json
+import os
 import re
 import sys
 from pathlib import Path
@@ -123,7 +124,8 @@ OPISY_DLA_KLIENTA: dict[str, str] = {
     "srodowisko": (
         "Prawdziwy Windows 11, Android 15 na telefonie i tablecie oraz Linux do budowy i testów aplikacji: "
         "każda sesja startuje z czystego systemu, a gotowe programy, instalatory i zrzuty ekranu trafiają "
-        "do Twojego projektu."
+        "do Twojego projektu. Do znaków, makiet, modeli 3D, animacji i filmów służy studio projektowe "
+        "z ekranem na żywo w oknie Nexusa."
     ),
     "run_program": (
         "Uruchamia dowolny z ponad 500 programów serwera na plikach z rozmowy: nuty i MIDI, zdjęcia RAW "
@@ -525,25 +527,54 @@ def pierwsze_zdanie(opis: str) -> str:
     return tekst
 
 
-#: Przybliżenie, które rejestr narzędzi (docstringi w `backend/nexus/tools/programy.py`) i opis
-#: dziedziny wpisują ręcznie. Katalog nie może go powtórzyć: strona produktu i portal podają tę samą,
-#: jedną liczbę (`LICZBA_PROGRAMOW`), a „ponad 500” obok „1050” to dwa różne fakty (audyt 6.4, karta 6.2).
+#: Przybliżenie, które rejestr narzędzi (docstringi w `backend/nexus/tools/programy.py`) wpisuje ręcznie.
+#: Katalog go nie powtarza: strona produktu i portal podają jedną liczbę (`LICZBA_PROGRAMOW`).
 PRZYBLIZENIE_W_OPISIE = "ponad 500"
+#: Hasło o liczbie programów na stronie produktu i w portalu: zawsze z „ponad”.
+HASLO_LICZBY_PROGRAMOW = 1200
+
+
+def rejestr_programow() -> Path:
+    """Rejestr programów serwera; inny katalog wskazuje ``NEXUS_REJESTR_PROGRAMOW``."""
+    return Path(os.environ.get("NEXUS_REJESTR_PROGRAMOW", "/danaco-nexus/danaco-programs/katalog/rejestr"))
+
+
+def liczba_wpisow_rejestru(rejestr: Path) -> int:
+    """Liczba wpisów ``narzedzia`` we wszystkich plikach ``*.json`` rejestru (nie poleceń z ``bin/``)."""
+    pliki = sorted(rejestr.glob("*.json")) if rejestr.is_dir() else []
+    if not pliki:
+        raise FileNotFoundError(f"brak rejestru programów serwera ({rejestr})")
+    return sum(len(json.loads(plik.read_text(encoding="utf-8"))["narzedzia"]) for plik in pliki)
+
+
+def liczba_dziedzin_rejestru(rejestr: Path) -> int:
+    """Liczba dziedzin rejestru: różne wartości pola ``dzial`` w plikach ``*.json``."""
+    pliki = sorted(rejestr.glob("*.json")) if rejestr.is_dir() else []
+    if not pliki:
+        raise FileNotFoundError(f"brak rejestru programów serwera ({rejestr})")
+    return len({json.loads(plik.read_text(encoding="utf-8"))["dzial"] for plik in pliki})
+
+
+def liczba_programow_na_stronie(na_serwerze: int) -> int:
+    """Hasło o liczbie programów; gdy rejestr ma mniej programów, ostrzeżenie (hasło zostaje)."""
+    if na_serwerze < HASLO_LICZBY_PROGRAMOW:
+        print(
+            f"katalog narzędzi: rejestr ma {na_serwerze} programów, a strona mówi „ponad "
+            f"{HASLO_LICZBY_PROGRAMOW}” — do decyzji właściciela",
+            file=sys.stderr,
+        )
+    return HASLO_LICZBY_PROGRAMOW
 
 
 def z_liczba_programow(opis: str, programow: int) -> str:
-    """Opis katalogu z liczbą programów z jednego źródła.
-
-    Zamienia `{programow}` (opisy dziedzin z tego skryptu) oraz przybliżenie „ponad 500” z rejestru
-    na liczbę zapisaną w `LICZBA_PROGRAMOW`. Sama liczba, bez „ponad”: to dokładnie tyle, ile jest
-    na serwerze, więc „ponad” byłoby zaniżeniem albo przesadą, zależnie od dnia.
-    """
-    return opis.replace("{programow}", ZNACZNIK_LICZBY).replace(PRZYBLIZENIE_W_OPISIE, ZNACZNIK_LICZBY)
+    """Opis katalogu z liczbą programów z jednego źródła: `{programow}` i „ponad 500” → „ponad <setki>”."""
+    return opis.replace("{programow}", f"ponad {ZNACZNIK_LICZBY}").replace(
+        PRZYBLIZENIE_W_OPISIE, f"ponad {ZNACZNIK_LICZBY}"
+    )
 
 
 #: Miejsce liczby programów w opisie. W pliku katalogu opis z tym znacznikiem staje się szablonem
-#: `${LICZBA_PROGRAMOW}`, więc plik zmienia się przy nowej liczbie tylko w wierszu stałej – hak
-#: `prebuild` bez `--odswiez-programy` nie zmienia pliku śledzonego (bramka wydania, Z45).
+#: `${LICZBA_PROGRAMOW}`, więc nowa setka programów zmienia tylko wiersz stałej (bramka wydania, Z45).
 ZNACZNIK_LICZBY = "{LICZBA_PROGRAMOW}"
 
 
@@ -555,16 +586,6 @@ def jako_ts(dane: object) -> str:
         lambda m: "`" + m.group(1).replace("`", "\\`").replace(ZNACZNIK_LICZBY, "${LICZBA_PROGRAMOW}") + "`",
         tekst,
     )
-
-
-def zapisana_liczba_programow(cel: Path) -> int | None:
-    """`LICZBA_PROGRAMOW` z istniejącego pliku katalogu albo None, gdy pliku lub wpisu nie ma."""
-    try:
-        tekst = cel.read_text(encoding="utf-8")
-    except OSError:
-        return None
-    dopasowanie = re.search(r"^export const LICZBA_PROGRAMOW = (\d+);$", tekst, re.MULTILINE)
-    return int(dopasowanie.group(1)) if dopasowanie else None
 
 
 def main() -> int:
@@ -593,22 +614,17 @@ def main() -> int:
 
     cel = REPO / "frontend" / "src" / "dane" / "narzedzia.ts"
     try:
-        from nexus.programy_serwera import liczba_programow
-
-        na_serwerze = liczba_programow()
-    except Exception:  # noqa: BLE001 - budowa bez katalogu serwera zostaje przy przybliżeniu
-        na_serwerze = 0
-    zapisana = zapisana_liczba_programow(cel)
-    if "--odswiez-programy" in sys.argv[1:] or zapisana is None:
-        programow = na_serwerze or 500
-    else:
-        programow = zapisana
-        if na_serwerze and na_serwerze != zapisana:
-            print(
-                f"katalog narzędzi: katalog serwera ma {na_serwerze} programów, zapisane jest {zapisana} — "
-                "odśwież: npm run narzedzia -- --odswiez-programy i zatwierdź",
-                file=sys.stderr,
-            )
+        na_serwerze = liczba_wpisow_rejestru(rejestr_programow())
+        dziedzin = liczba_dziedzin_rejestru(rejestr_programow())
+    except (OSError, ValueError, KeyError, TypeError) as blad:
+        # Liczba na stronie ma pochodzić z rejestru; liczba zastępcza wyglądałaby na prawdziwą.
+        print(
+            f"katalog narzędzi: {blad} — liczba programów na stronie pochodzi z rejestru, więc budowa "
+            "poza serwerem danaco-nexus nie jest możliwa (inny katalog: NEXUS_REJESTR_PROGRAMOW)",
+            file=sys.stderr,
+        )
+        return 1
+    programow = liczba_programow_na_stronie(na_serwerze)
     dziedziny = [
         {
             "id": klucz,
@@ -639,8 +655,10 @@ def main() -> int:
         "// które agent wykonuje sam programami serwera (MOZLIWOSCI_PROGRAMOW w skrypcie).\n\n"
         "export type Narzedzie = { id: string; nazwa: string; opis: string; przyklad: string };\n"
         "export type DziedzinaNarzedzi = { id: string; tytul: string; opis: string; narzedzia: Narzedzie[] };\n\n"
-        f"/** Programy serwera, z których agent korzysta sam (0 = budowa bez katalogu serwera). */\n"
+        f"/** Hasło o liczbie programów serwera, z których agent korzysta sam; na stronie z „ponad”. */\n"
         f"export const LICZBA_PROGRAMOW = {programow};\n\n"
+        "/** Dziedziny rejestru programów serwera (pole `dzial`), liczone przy budowie. */\n"
+        f"export const LICZBA_DZIEDZIN_PROGRAMOW = {dziedzin};\n\n"
         f"export const DZIEDZINY: DziedzinaNarzedzi[] = {jako_ts(dziedziny)};\n\n"
         f"/** Pozycje katalogu: narzędzia agenta i możliwości wykonywane programami serwera. */\n"
         f"export const LICZBA_NARZEDZI = {len(opisy) + len(programowe)};\n"

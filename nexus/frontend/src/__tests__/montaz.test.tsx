@@ -19,7 +19,9 @@ describe("polecenie montażu", () => {
   it("wymienia ujęcia w kolejności i podaje ich czas, ruch oraz napis", () => {
     const tekst = montazPrompt([ujecie("hala.jpg", "Własna hala"), ujecie("stol.jpg")], USTAWIENIA);
 
-    expect(tekst).toContain("video_compose");
+    // Narzędzie video_compose zostało usunięte; film składa FFmpeg uruchamiany przez run_program.
+    expect(tekst).toContain("run_program");
+    expect(tekst).not.toContain("video_compose");
     expect(tekst.indexOf("hala.jpg")).toBeLessThan(tekst.indexOf("stol.jpg"));
     expect(tekst).toContain("1. „hala.jpg” — 4.0 s, ruch: najazd, napis: „Własna hala”");
     expect(tekst).toContain("Kadr: 9:16");

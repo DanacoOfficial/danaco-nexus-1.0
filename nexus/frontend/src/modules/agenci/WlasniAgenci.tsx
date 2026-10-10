@@ -294,7 +294,12 @@ export function WlasniAgenci({ onOtworzRozmowe }: { onOtworzRozmowe: (id: string
   };
 
   const usun = async (agent: WlasnyAgent) => {
-    await agenciApi.usunAgenta(agent.id);
+    try {
+      await agenciApi.usunAgenta(agent.id);
+    } catch (powod) {
+      setBlad(powod instanceof Error ? powod.message : "Nie udało się usunąć agenta.");
+      return;
+    }
     await odswiez();
   };
 

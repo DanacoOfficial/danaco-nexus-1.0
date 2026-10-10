@@ -15,7 +15,7 @@ function odpowiedz(dane: unknown) {
   );
 }
 
-const PELNE = { zuzycie: 0.08, stan: "w_porzadku", wyczerpane: false, start_dostepny: false, grupa: null };
+const PELNE = { zuzycie: 0.08, stan: "w_porzadku", wyczerpane: false, bez_planu: false };
 
 describe("panel wykorzystania dostępu", () => {
   it("pokazuje pasek po polsku, bez liczb", async () => {

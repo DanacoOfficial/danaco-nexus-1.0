@@ -1,4 +1,4 @@
-// Ekran logowania: przejście do logowania kontem Nexus Home, zakładanie konta i wejście bez rejestracji.
+// Ekran logowania: przejście do logowania kontem Nexus Home i zakładanie konta.
 
 import { ADRES_ZALOZENIA_KONTA, adresLogowania, adresPaneluKonta, BRAK_DOSTEPU, komunikatLogowania } from "../kontoHome";
 import { ograniczonyRuch, useOtwarcie, ZnakRuchu } from "../ruch";
@@ -82,9 +82,6 @@ export function Login() {
               Załóż konto
             </a>
           </p>
-          <a href={SCIEZKA.piaskownica} className="text-muted transition-colors hover:text-fg">
-            Wypróbuj bez rejestracji
-          </a>
         </nav>
       </section>
     </main>

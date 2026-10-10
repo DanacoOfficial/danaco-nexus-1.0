@@ -9,13 +9,12 @@ i nic tego nie zgłaszało. Te testy sprawdzają to samo na żywym katalogu serw
 wydania (``repozytorium/wydania/zbuduj.sh`` uruchamia cały pytest), więc usterka zatrzymuje wydanie,
 zamiast wyjść w rozmowie z klientem.
 
-Czytają ``/danaco/programy`` wprost; na maszynie bez katalogu programów (świeży klon, CI) się
+Czytają ``/danaco-nexus/danaco-programs`` wprost; na maszynie bez katalogu programów (świeży klon, CI) się
 pomijają. Opis poprawki przy każdej porażce mówi, co zrobić.
 """
 
 from __future__ import annotations
 
-import importlib.util
 import json
 import os
 import re
@@ -25,17 +24,15 @@ import sys
 import tempfile
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
-from types import ModuleType
 
 import pytest
 from conftest import ToolHarness
 
 from nexus import programy_serwera
 from nexus.agent import piaskownica
-from nexus.config import KATALOG_PLATFORMY
 from nexus.tools.base import registry
 
-PROGRAMY = Path("/danaco/programy")
+PROGRAMY = Path("/danaco-nexus/danaco-programs")
 KATALOG = PROGRAMY / "katalog"
 REJESTR = KATALOG / "rejestr"
 SKILLE = KATALOG / "skille"
@@ -47,25 +44,30 @@ pytestmark = [
 ]
 
 #: Ścieżka programu w tekście (skill, instrukcja agenta, opis narzędzia).
-SCIEZKA = re.compile(r"/danaco/programy/[A-Za-z0-9_.@+\-/]+")
+SCIEZKA = re.compile(r"/danaco-nexus/danaco-programs/[A-Za-z0-9_.@+\-/]+")
 #: Znak tuż za ścieżką, który robi z niej wzorzec, a nie ścieżkę (``…/<nazwa>/``, ``kroje/*.ttf``).
 WZORZEC_ZA = set("<*${[…")
 #: Ścieżki w skillach, które celowo nie istnieją — przykład komunikatu błędu albo miejsce, którego
 #: program nie może założyć. Każda z uzasadnieniem; lista ma być krótka.
 CELOWO_NIEISTNIEJACE = {
-    "/danaco/programy/grafika/fontforge/program/app/usr/skrypt.py": "fontforge: komunikat błędu",
-    "/danaco/programy/serwery/pocketbase/program/pb_data": "pocketbase: komunikat braku uprawnień",
-    "/danaco/programy/serwery/meshcentral/srodowisko/meshcentral-backups": "meshcentral: komunikat EACCES",
-    "/danaco/programy/zasoby/sceny-mockupow/sceny/nieistniejaca-scena.py": "blenderproc: przykład błędu",
-    "/danaco/programy/modele/obraz/flux2-klein-4b-diffusers": "python-obrazy: opis usuniętego katalogu",
-    "/danaco/programy/modele/audio/deepfilternet/": "deepfilternet: pułapka pustego katalogu wag",
-    "/danaco/programy/kod/rust/cargo/advisory-db..lock": "cargo-audit: nazwa blokady z komunikatu",
-    "/danaco/programy/bin/piper": "piper: ostrzeżenie, że nakładki w bin nie ma (program jest w PATH)",
+    "/danaco-nexus/danaco-programs/grafika/fontforge/program/app/usr/skrypt.py": "fontforge: komunikat błędu",
+    f"{PROGRAMY}/serwery/pocketbase/program/pb_data": "pocketbase: komunikat braku uprawnień",
+    f"{PROGRAMY}/serwery/meshcentral/srodowisko/meshcentral-backups": "meshcentral: komunikat EACCES",
+    f"{PROGRAMY}/zasoby/sceny-mockupow/sceny/nieistniejaca-scena.py": "blenderproc: przykład błędu",
+    f"{PROGRAMY}/modele/obraz/flux2-klein-4b-diffusers": "python-obrazy: opis usuniętego katalogu",
+    f"{PROGRAMY}/modele/audio/deepfilternet/": "deepfilternet: pułapka pustego katalogu wag",
+    f"{PROGRAMY}/kod/rust/cargo/advisory-db..lock": "cargo-audit: nazwa blokady z komunikatu",
+    f"{PROGRAMY}/bin/piper": "piper: ostrzeżenie, że nakładki w bin nie ma (program jest w PATH)",
+    f"{PROGRAMY}/rabbit/enabled_plugins": "rabbitmq-plugins: przykład błędu zapisu poza katalogiem projektu",
+    f"{PROGRAMY}/serwery/postgresql/usr/include/postgresql": "pg-config: oczekiwany brak nagłówków",
+    f"{PROGRAMY}/serwery/postgresql/usr/include/postgresql/18/server": "pg-config: oczekiwany brak nagłówków",
+    f"{PROGRAMY}/zasoby/media/instrumenty/brak.sf2": "fluidsynth: przykład brakującego banku dźwięków",
+    f"{PROGRAMY}/zasoby/web/ikony/svgl/plik.svg": "logo-marki: nazwa pliku do wypełnienia",
 }
 #: Opisy przeprowadzki katalogów (zakończonej 28.09.2026) — skill opisuje obecny serwer.
 PRZEPROWADZKA = re.compile(
     r"star(y|ym|ego) układ|mapa\.tsv|w mapie (przeprowadzki|migracji)|po przeprowadzce"
-    r"|po przeniesieniu na nowy|/danaco/projekty/",
+    r"|po przeniesieniu na nowy|/danaco/projekty/|(?<![\w-])/danaco-projects/",
     re.IGNORECASE,
 )
 
@@ -76,8 +78,8 @@ def _brakujaca(tekst: str, trafienie: re.Match[str]) -> str | None:
     za = tekst[trafienie.end() : trafienie.end() + 1]
     if (za and za in WZORZEC_ZA) or sciezka.endswith("-") or "..." in sciezka.replace("..lock", ""):
         return None
-    # Wielkie litery w członie ścieżki to miejsce do wypełnienia (``bin/NAZWA-PROGRAMU``).
-    if re.search(r"(^|/)[A-Z]{4,}(?=[-_/]|$)", sciezka):
+    # Wielkie litery w członie ścieżki to miejsce do wypełnienia (``bin/NAZWA-PROGRAMU``, ``RODZINA.json``).
+    if re.search(r"(^|/)[A-Z]{4,}(?=[-_/.]|$)", sciezka):
         return None
     if os.path.lexists(sciezka):
         return None
@@ -100,15 +102,6 @@ def _pliki_skilli() -> list[Path]:
     ]
 
 
-def _generator() -> ModuleType:
-    sciezka = KATALOG_PLATFORMY / "kontrole" / "indeks-skilli.py"
-    spec = importlib.util.spec_from_file_location("indeks_skilli_serwer", sciezka)
-    assert spec and spec.loader
-    modul = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(modul)
-    return modul
-
-
 # --- skille ---------------------------------------------------------------------------------------
 
 
@@ -128,20 +121,23 @@ def test_kazdy_program_ma_skill() -> None:
     )
 
 
-def test_indeks_skilli_aktualny_i_bez_brakow(capsys: pytest.CaptureFixture[str]) -> None:
-    """``indeks.json`` odpowiada liście autorów, a lista nie zapowiada skilli, których nie ma."""
-    kod = _generator().main(["--skille", str(SKILLE), "--rejestr", str(REJESTR), "--sprawdz"])
-    bledy = capsys.readouterr().err
-    assert kod == 0, (
-        "indeks.json nieaktualny — python3 repozytorium/platforma/kontrole/indeks-skilli.py "
-        "--rejestr (jako root)"
+def test_indeks_skilli_spojny_z_katalogiem() -> None:
+    """Każde polecenie ``indeks.json`` prowadzi do paczki z ``SKILL.md``, a każda paczka ma dziedzinę.
+
+    Indeks buduje projekt przebudowy katalogu z rejestru (``odswiez-indeks-skilli.py`` pod blokadą
+    rejestru); Nexus czyta go przez ``programy_serwera``, więc wpis bez paczki to instrukcja, której
+    agent nie dostanie.
+    """
+    indeks = json.loads((SKILLE / "indeks.json").read_text(encoding="utf-8"))
+    skille, polecenia = indeks["skille"], indeks["polecenia"]
+    bez_paczki = sorted(paczka for paczka in skille if not (SKILLE / paczka / "SKILL.md").is_file())
+    bez_wpisu = sorted(polecenie for polecenie, paczka in polecenia.items() if paczka not in skille)
+    bez_dziedziny = sorted(paczka for paczka, wpis in skille.items() if not wpis.get("dziedzina"))
+    assert not (bez_paczki or bez_wpisu or bez_dziedziny), (
+        f"indeks.json niespójny z katalogiem — paczki bez SKILL.md: {bez_paczki}, polecenia bez paczki: "
+        f"{bez_wpisu}, paczki bez dziedziny: {bez_dziedziny}; przebudowa: flock katalog/.blokada-rejestru "
+        "python3 …/przebudowa-katalogu-programow/docs/wznowienie-2026-10-10/odswiez-indeks-skilli.py"
     )
-    braki = [
-        wiersz
-        for wiersz in bledy.splitlines()
-        if "bez skilla" in wiersz or "w przygotowaniu" in wiersz or "skill o nim nie mówi" in wiersz
-    ]
-    assert not braki, "lista.tsv zapowiada skille, których nie ma:\n" + "\n".join(braki)
 
 
 def test_skille_maja_poprawny_naglowek() -> None:
@@ -160,7 +156,7 @@ def test_skille_maja_poprawny_naglowek() -> None:
 
 
 def test_sciezki_w_skillach_istnieja() -> None:
-    """Każda ścieżka ``/danaco/programy/…`` w skillu prowadzi do czegoś, co jest na dysku."""
+    """Każda ścieżka ``/danaco-nexus/danaco-programs/…`` w skillu prowadzi do czegoś, co jest na dysku."""
     zle: dict[str, set[str]] = {}
     for plik in _pliki_skilli():
         tekst = plik.read_text(encoding="utf-8", errors="replace")
@@ -280,11 +276,11 @@ def test_jconsole_dziala_przez_nakladke_i_jdk_jest_narzedziem_agenta() -> None:
     """Decyzja 8: jconsole naprawdę działa na wirtualnym ekranie, także dla agenta.
 
     Próba czeka na prawdziwe okno (``xdotool search``), nie na ``-version``; nakładka zakłada ekran
-    sama. JDK 21 agenta to osobna instalacja w /danaco/programy/kod/java/jdk-21 (katalog, nie
-    dowiązanie do JDK usług w /danaco/uslugi), więc nie jest usługą Nexusa.
+    sama. JDK 21 agenta to osobna instalacja w /danaco-nexus/danaco-programs/kod/java/jdk-21 (katalog, nie
+    dowiązanie do JDK usług w /danaco-nexus/danaco-services), więc nie jest usługą Nexusa.
     """
     wpis = next(w for w in _wpisy_rejestru() if w["polecenie"] == "jconsole")
-    assert wpis["sciezka"] == "/danaco/programy/bin/jconsole"
+    assert wpis["sciezka"] == "/danaco-nexus/danaco-programs/bin/jconsole"
     assert "xdotool search" in wpis["proba"] and "xvfb-run -a" in wpis["proba"]
     assert "--list-modules" not in wpis["proba"] and "timeout" in wpis["proba"]
     assert "wisi po starcie" not in wpis["do_czego"]
@@ -305,12 +301,14 @@ def test_jconsole_dziala_przez_nakladke_i_jdk_jest_narzedziem_agenta() -> None:
     reason="brak bwrap albo JDK",
 )
 def test_piaskownica_run_program_ma_jdk_tylko_do_odczytu(harness: ToolHarness) -> None:
-    """W ``run_program`` działają java, javac i jconsole z /danaco/programy; /danaco/uslugi nie istnieje."""
+    """W ``run_program`` działają java, javac i jconsole z /danaco-nexus/danaco-programs;
+    /danaco-nexus/danaco-services
+    nie istnieje."""
     skrypt = (
         "java -version 2>&1 | head -1; javac -version 2>&1; "
         "echo JAVA=$(command -v java) JAVA_HOME=$JAVA_HOME; "
-        "[ -e /danaco/uslugi ] && echo WIDAC-USLUGI; "
-        "touch /danaco/programy/kod/java/jdk-21/proba 2>/dev/null && echo ZAPIS-W-JDK; "
+        "[ -e /danaco-nexus/danaco-services ] && echo WIDAC-USLUGI; "
+        "touch /danaco-nexus/danaco-programs/kod/java/jdk-21/proba 2>/dev/null && echo ZAPIS-W-JDK; "
         "timeout -k 2 40 xvfb-run -a sh -c '"
         "jconsole >/dev/null 2>&1 & p=$!; ok=1; "
         "for i in $(seq 1 60); do "
@@ -327,19 +325,20 @@ def test_piaskownica_run_program_ma_jdk_tylko_do_odczytu(harness: ToolHarness) -
     assert "WIDAC-USLUGI" not in wyjscie, wyjscie
     assert re.search(r'^(openjdk|java) version "21\.', wyjscie, re.MULTILINE), wyjscie
     assert re.search(r"^javac 21\.", wyjscie, re.MULTILINE), wyjscie
-    assert "JAVA=/danaco/programy/bin/java" in wyjscie, wyjscie
+    assert "JAVA=/danaco-nexus/danaco-programs/bin/java" in wyjscie, wyjscie
     assert "JCONSOLE-KOD:0" in wyjscie, wyjscie
 
 
 def test_programy_pdf_czytaja_pliki_w_katalogach_danaco() -> None:
     """Profile AppArmor `gs` i `qpdf` wpuszczały tylko $HOME, /tmp, /mnt i /media — katalog roboczy
-    zadania Nexusa (/danaco-projects/danaco-nexus-1.0/nexus/…) dostawał „Permission denied”, a z nim
+    zadania Nexusa (/danaco-nexus/danaco-projects/danaco-nexus-1.0/nexus/…) dostawał „Permission denied”,
+    a z nim
     rasteryzacja PDF w ImageMagick i ocrmypdf (28.09.2026, naprawa: /etc/apparmor.d/local/{gs,qpdf})."""
     katalog = Path(
         tempfile.mkdtemp(prefix="test-pdf-", dir=REPO / ".tmp" if (REPO / ".tmp").is_dir() else REPO)
     )
     try:
-        assert str(katalog).startswith(("/danaco/", "/danaco-projects/")), katalog
+        assert str(katalog).startswith(("/danaco/", "/danaco-nexus/danaco-projects/")), katalog
         pdf = katalog / "proba.pdf"
         subprocess.run(["magick", "-size", "120x60", "xc:white", str(pdf)], check=True, timeout=60)
         for polecenie in (
@@ -418,7 +417,7 @@ def test_wspolne_pamieci_podreczne_sa_zapisywalne() -> None:
     wspolne = [
         Path(os.environ[nazwa])
         for nazwa in ("NPM_CONFIG_CACHE", "PIP_CACHE_DIR", "UV_CACHE_DIR", "NLTK_DATA", "HF_HOME")
-        if os.environ.get(nazwa, "").startswith("/danaco/cache/")
+        if os.environ.get(nazwa, "").startswith("/danaco-nexus/danaco-cache/")
     ]
     if not wspolne:
         pytest.skip("środowisko bez zmiennych pamięci podręcznych serwera")

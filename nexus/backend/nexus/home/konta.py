@@ -11,6 +11,8 @@ import uuid
 from datetime import timedelta
 from typing import Any
 
+from sqlalchemy.exc import IntegrityError
+
 from nexus.config import Settings
 from nexus.db import ADMIN_OWNER, Database, utcnow
 from nexus.home import klient
@@ -43,10 +45,29 @@ def _grupa(dane: dict[str, Any]) -> tuple[uuid.UUID | None, str]:
     return uuid.UUID(str(grupa["id"])), str(grupa.get("rola", ""))
 
 
-async def zapisz(
-    database: Database, sub: uuid.UUID, dane: dict[str, Any], *, konto_probne: bool | None = None
-) -> KontoHome:
-    """Zapamiętuje odpowiedź Home o koncie (``/api/dostep``, ``id_token``, konto próbne)."""
+def _uslugi(dane: dict[str, Any]) -> list[str] | None:
+    uslugi = dane.get("nexus_uslugi", dane.get("uslugi"))
+    return [str(nazwa) for nazwa in uslugi] if isinstance(uslugi, list) else None
+
+
+def _krotnosc(dane: dict[str, Any]) -> int | None:
+    krotnosc = dane.get("nexus_krotnosc_agenta", dane.get("krotnosc_agenta"))
+    return int(krotnosc) if isinstance(krotnosc, int | float) and not isinstance(krotnosc, bool) else None
+
+
+async def zapisz(database: Database, sub: uuid.UUID, dane: dict[str, Any]) -> KontoHome:
+    """Zapamiętuje odpowiedź Home o koncie (``/api/dostep``, ``id_token``).
+
+    Dwa równoległe żądania nowego konta zakładają ten sam wpis; drugie po konflikcie klucza aktualizuje
+    wpis pierwszego zamiast kończyć się błędem.
+    """
+    try:
+        return await _zapisz(database, sub, dane)
+    except IntegrityError:
+        return await _zapisz(database, sub, dane)
+
+
+async def _zapisz(database: Database, sub: uuid.UUID, dane: dict[str, Any]) -> KontoHome:
     grupa_id, rola = _grupa(dane)
     aktywne = bool(dane.get("dostep", dane.get("konto_aktywne", True)))
     async with database.session() as session:
@@ -59,8 +80,7 @@ async def zapisz(
         wpis.plan = str(dane.get("plan") or dane.get("nexus_plan") or "")[:40]
         wpis.aktywne = aktywne
         wpis.grupa_id, wpis.rola = grupa_id, rola
-        if konto_probne is not None:
-            wpis.konto_probne = konto_probne
+        wpis.uslugi, wpis.krotnosc_agenta = _uslugi(dane), _krotnosc(dane)
         wpis.sprawdzono_at = utcnow()
     return wpis
 

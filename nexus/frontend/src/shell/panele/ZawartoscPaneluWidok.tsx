@@ -2,6 +2,7 @@
 // i stan); plik, terminal i podgląd strony rysują osobne komponenty paneli z tego katalogu.
 
 import type { ReactNode } from "react";
+import { PodgladStudia } from "../../components/studio-podglad/PodgladStudia";
 import type { ZawartoscPanelu } from "./model";
 import { PanelPliku } from "./PanelPliku";
 import { PanelPodgladuWww } from "./PanelPodgladuWww";
@@ -28,5 +29,7 @@ export function ZawartoscPaneluWidok({ zawartosc, rendery }: { zawartosc: Zawart
       return <PanelPliku zawartosc={zawartosc} />;
     case "podglad-www":
       return <PanelPodgladuWww zawartosc={zawartosc} />;
+    case "podglad-studia":
+      return <PodgladStudia />;
   }
 }

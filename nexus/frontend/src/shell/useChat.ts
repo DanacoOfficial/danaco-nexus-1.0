@@ -6,6 +6,7 @@
 import { useCallback, useMemo, useRef, useState } from "react";
 import { api, ApiError, type ConversationDetail, type ConversationSummary } from "../api";
 import { komunikatDlaKlienta } from "../bledy";
+import { ADRES_PLANOW, KOD_WYMAGANY_PLAN } from "../kontoHome";
 import { useRozmowa } from "./useRozmowa";
 
 interface OpcjeListy {
@@ -13,17 +14,25 @@ interface OpcjeListy {
   onUnauthorized: () => void;
   /** Niepowodzenie operacji na liście (odświeżenie, zmiana nazwy, usunięcie) w postaci komunikatu dla klienta. */
   onBlad?: (komunikat: string) => void;
+  /** Plan bez asystenta (402 `wymagany_plan_z_asystentem`): adres wyboru planu w Nexus Home. */
+  onWymaganyPlan?: (plany: string) => void;
 }
 
 /** Lista rozmów konta z odświeżaniem, zmianą nazwy i usuwaniem. */
-export function useListaRozmow({ onUnauthorized, onBlad }: OpcjeListy) {
+export function useListaRozmow({ onUnauthorized, onBlad, onWymaganyPlan }: OpcjeListy) {
   const [conversations, setConversations] = useState<ConversationSummary[]>([]);
-  const callbacks = useRef({ onUnauthorized, onBlad });
-  callbacks.current = { onUnauthorized, onBlad };
+  const callbacks = useRef({ onUnauthorized, onBlad, onWymaganyPlan });
+  callbacks.current = { onUnauthorized, onBlad, onWymaganyPlan };
 
   const handleError = useCallback((failure: unknown) => {
     if (failure instanceof ApiError && failure.status === 401) {
       callbacks.current.onUnauthorized();
+      return;
+    }
+    // Konto bez asystenta nie ma rozmów do pokazania; to stan planu, nie awaria listy.
+    if (failure instanceof ApiError && failure.status === 402 && failure.kod === KOD_WYMAGANY_PLAN) {
+      setConversations([]);
+      callbacks.current.onWymaganyPlan?.(failure.plany || ADRES_PLANOW);
       return;
     }
     callbacks.current.onBlad?.(komunikatDlaKlienta(failure));
@@ -71,7 +80,11 @@ interface Options {
 export function useChat({ onUnauthorized, onOpened }: Options) {
   const odswiez = useRef<() => void>(() => undefined);
   const rozmowa = useRozmowa({ onUnauthorized, onOpened, onListaZmieniona: () => odswiez.current() });
-  const lista = useListaRozmow({ onUnauthorized, onBlad: rozmowa.setError });
+  const lista = useListaRozmow({
+    onUnauthorized,
+    onBlad: rozmowa.setError,
+    onWymaganyPlan: rozmowa.setWymaganyPlan,
+  });
   odswiez.current = lista.refreshList;
 
   // Tytuł nadawany przez serwer po pierwszej wiadomości i zmiana nazwy trafiają też do nagłówka.
@@ -95,6 +108,8 @@ export function useChat({ onUnauthorized, onOpened }: Options) {
     setError: rozmowa.setError,
     brakKredytow: rozmowa.brakKredytow,
     setBrakKredytow: rozmowa.setBrakKredytow,
+    wymaganyPlan: rozmowa.wymaganyPlan,
+    setWymaganyPlan: rozmowa.setWymaganyPlan,
     handleError: rozmowa.handleError,
     refreshList: lista.refreshList,
     open: rozmowa.open,

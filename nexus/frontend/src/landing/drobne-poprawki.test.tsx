@@ -4,8 +4,6 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import { DZIEDZINY } from "../dane/narzedzia";
-import type { PlanInfo } from "../platnosci/api";
-import { KalkulatorGrupy } from "./PlanyCennika";
 import { PokazInstalacji } from "./PokazInstalacji";
 import { Stopka } from "./Landing";
 
@@ -31,21 +29,6 @@ describe("katalog narzędzi na stronie produktu", () => {
         expect(tekst, narzedzie.id).not.toContain("(dzwiek)");
       }
     }
-  });
-});
-
-describe("kalkulator grupy", () => {
-  it("akapit „średnio na osobę” stoi poza listą opisów", () => {
-    const plan = {
-      nazwa: "Grupa",
-      cena_miesiac_gr: 24900,
-      cena_miejsca_miesiac_gr: 4900,
-      miejsca_min: 2,
-      oplata_za_miejsce: true,
-    } as unknown as PlanInfo;
-    const { container } = render(<KalkulatorGrupy plan={plan} waluta="PLN" adres="/x" doKupienia={false} widoczne />);
-    expect(container.querySelectorAll("dl p")).toHaveLength(0);
-    expect(container.textContent).toContain("na osobę");
   });
 });
 

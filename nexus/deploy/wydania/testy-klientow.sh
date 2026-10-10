@@ -13,12 +13,12 @@
 # Zależności: katalog bez node_modules (kopia z kopia-budowy.sh, świeże drzewo) dostaje
 # `npm ci` — nikomu nic nie zabiera. Istniejących node_modules (drzewo wspólne) skrypt nie
 # przeinstalowuje, bo `npm ci` usunąłby je komuś, kto akurat buduje rozszerzenie albo pulpit;
-# sprawdza tylko dryf (tools/kontrola/dryf-node-modules.mjs) i przy rozjeździe odmawia.
+# sprawdza tylko dryf (narzedzia/kontrola/dryf-node-modules.mjs) i przy rozjeździe odmawia.
 # Testy pulpitu to czysty Node (node --test) — binarki Electrona nie pobieramy.
 set -euo pipefail
 
 KORZEN="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-DRYF="$KORZEN/tools/kontrola/dryf-node-modules.mjs"
+DRYF="$KORZEN/narzedzia/kontrola/dryf-node-modules.mjs"
 
 if [ $# -eq 0 ]; then
   echo "Podaj katalog klienta, np.: $0 desktop extension" >&2

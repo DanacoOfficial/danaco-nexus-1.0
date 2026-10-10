@@ -1,8 +1,9 @@
 // Strona główna portalu: czym jest Nexus, dla kogo, co zdejmuje z głowy i gdzie szukać szczegółów.
 // Ten sam wzorzec co strona produktu: nagłówek sekcji, blok medium, siatka kart z okładkami.
 
+import { ADRES_ZALOZENIA_KONTA, DOKUMENTY_PLATFORMY } from "../../kontoHome";
 import { portalApi } from "../api";
-import { LICZBA_NARZEDZI } from "../../dane/narzedzia";
+import { LICZBA_DZIEDZIN_PROGRAMOW, LICZBA_PROGRAMOW } from "../../dane/narzedzia";
 import { OPIS_DANYCH_POZA_SERWEREM } from "../../dane/opis-danych";
 import { ScenaHero } from "../../landing/ScenaHero";
 import { PrzyciskInstalacji } from "../../landing/InstallSection";
@@ -11,11 +12,11 @@ import { useZasob } from "../dane";
 import { nagranieKampanii, okladkaKampanii, petlaStanu, TEMAT_OFERTY } from "../okladki";
 import { seoStrony, usePozycjonowanie, witryna } from "../seo";
 import { FUNKCJONALNOSCI, OFERTA } from "../tresc";
-import { sciezka, type PortalStrona } from "../trasy";
+import { sciezka } from "../trasy";
 import { Ladowanie, NaglowekStrony, Odsylacz, OdsylaczPrzycisk, Sekcja } from "../ui";
 import { KartaWpisu } from "./ListaWpisow";
 import type { IdStanu } from "../../ruch";
-import { liczbaNarzedzi } from "../../dane/odmiana";
+import { ponadProgramow, wDziedzinach, zWielkiej } from "../../dane/odmiana";
 
 /** Hasło strony głównej portalu: uniwersalne, bez wyliczania funkcji. */
 export const HASLO_PORTALU = "Jedna aplikacja. Nieskończone możliwości";
@@ -60,20 +61,20 @@ const PRZECHOWYWANIE = [
 ];
 
 /** Mapa portalu: każda pozycja mówi, na jakie pytanie odpowiada podstrona. */
-const PODSTRONY: { strona: PortalStrona; nazwa: string; opis: string }[] = [
-  { strona: "oferta", nazwa: "Oferta", opis: "Osiem prac, które Nexus bierze na siebie od początku do końca." },
-  { strona: "funkcje", nazwa: "Funkcje", opis: "Wszystko, co masz pod ręką zaraz po zalogowaniu." },
-  { strona: "zastosowania", nazwa: "Zastosowania", opis: "Osiem sytuacji z życia i pracy – od polecenia do gotowego pliku." },
+const PODSTRONY: { adres: string; nazwa: string; opis: string }[] = [
+  { adres: sciezka("oferta"), nazwa: "Oferta", opis: "Osiem prac, które Nexus bierze na siebie od początku do końca." },
+  { adres: sciezka("funkcje"), nazwa: "Funkcje", opis: "Wszystko, co masz pod ręką zaraz po zalogowaniu." },
+  { adres: sciezka("zastosowania"), nazwa: "Zastosowania", opis: "Osiem sytuacji z życia i pracy – od polecenia do gotowego pliku." },
   {
-    strona: "narzedzia",
+    adres: sciezka("narzedzia"),
     nazwa: "Narzędzia",
-    opis: `${liczbaNarzedzi(LICZBA_NARZEDZI)} w dziesięciu dziedzinach, po które Nexus sięga za Ciebie.`,
+    opis: `${zWielkiej(ponadProgramow(LICZBA_PROGRAMOW))} ${wDziedzinach(LICZBA_DZIEDZIN_PROGRAMOW)}, po które Nexus sięga za Ciebie.`,
   },
-  { strona: "cennik", nazwa: "Cennik", opis: "Plany Osobisty, Pro i Grupa – i podpowiedź, kiedy opłaca się wyższy." },
-  { strona: "wiedza", nazwa: "Centrum wiedzy", opis: "Poradniki krok po kroku i odpowiedzi na częste pytania." },
-  { strona: "blog", nazwa: "Blog", opis: "Nowości w produkcie i praca z Nexusem na co dzień." },
-  { strona: "dokumentacja", nazwa: "Dokumentacja", opis: "Pierwsze uruchomienie i opis każdego ekranu." },
-  { strona: "kontakt", nazwa: "Kontakt", opis: "Masz własną sprawę? Napisz – dobierzemy plan." },
+  { adres: sciezka("cennik"), nazwa: "Cennik", opis: "Plany platformy Nexus – i podpowiedź, kiedy opłaca się wyższy." },
+  { adres: sciezka("wiedza"), nazwa: "Centrum wiedzy", opis: "Poradniki krok po kroku i odpowiedzi na częste pytania." },
+  { adres: sciezka("blog"), nazwa: "Blog", opis: "Nowości w produkcie i praca z Nexusem na co dzień." },
+  { adres: sciezka("dokumentacja"), nazwa: "Dokumentacja", opis: "Pierwsze uruchomienie i opis każdego ekranu." },
+  { adres: DOKUMENTY_PLATFORMY.kontakt, nazwa: "Kontakt", opis: "Masz własną sprawę? Napisz – dobierzemy plan." },
 ];
 
 export function Glowna() {
@@ -84,7 +85,7 @@ export function Glowna() {
     <>
       <NaglowekStrony nad="Danaco Nexus" tytul={HASLO_PORTALU} opis={LEAD}>
         <div className="flex flex-wrap gap-3">
-          <OdsylaczPrzycisk adres="/wyprobuj">Wypróbuj bez rejestracji</OdsylaczPrzycisk>
+          <OdsylaczPrzycisk adres={ADRES_ZALOZENIA_KONTA}>Załóż konto</OdsylaczPrzycisk>
           <OdsylaczPrzycisk adres={sciezka("oferta")} wariant="drugorzedny">
             Poznaj ofertę
           </OdsylaczPrzycisk>
@@ -179,9 +180,9 @@ export function Glowna() {
         <SiatkaKart kolumny={3}>
           {PODSTRONY.map((pozycja) => (
             <Karta
-              key={pozycja.strona}
+              key={pozycja.adres}
               tytul={
-                <Odsylacz adres={sciezka(pozycja.strona)} className="after:absolute after:inset-0 hover:text-accent">
+                <Odsylacz adres={pozycja.adres} className="after:absolute after:inset-0 hover:text-accent">
                   {pozycja.nazwa}
                 </Odsylacz>
               }
@@ -212,10 +213,10 @@ export function Glowna() {
       <Wezwanie
         tytul="Zacznij od jednego zadania"
         opis={
-          "Przepisz jeden skan na koncie próbnym – gotowy plik dostaniesz w tej samej rozmowie. Bez rejestracji, bez karty i bez instalacji. Plan Osobisty zaczyna się od 7\u00a0dni próbnych ze 100\u00a0MB miejsca na pliki."
+          "Przepisz jeden skan – gotowy plik dostaniesz w tej samej rozmowie, bez instalacji. Wystarczy konto Nexus Home i plan z asystentem."
         }
       >
-        <OdsylaczPrzycisk adres="/wyprobuj">Przepisz pierwszy skan</OdsylaczPrzycisk>
+        <OdsylaczPrzycisk adres={ADRES_ZALOZENIA_KONTA}>Załóż konto</OdsylaczPrzycisk>
         <OdsylaczPrzycisk adres={sciezka("cennik")} wariant="drugorzedny">
           Sprawdź plany
         </OdsylaczPrzycisk>

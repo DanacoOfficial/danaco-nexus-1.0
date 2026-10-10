@@ -33,7 +33,7 @@ from nexus.tools import registry
 from nexus.tools.base import ToolContext, ToolError
 from nexus.tworczy.strony import SiteStore, site_store
 
-LIMITY = "osobisty=1,pro=2,*=0"
+LIMITY = "premium=1,professional=2,*=0"
 
 
 @pytest.fixture
@@ -76,13 +76,13 @@ def klient(settings: Settings) -> Iterator[TestClient]:
 
 def test_limity_zawieraja_strony(bramka: None, settings: Settings) -> None:
     """Odpowiedź API limitów (``Limity.mapa``) ma klucz „strony”; okres próbny i brak planu — 0."""
-    assert limit_stron("pro", False) == 2
-    assert limit_stron("osobisty", False) == 1
-    assert limit_stron("zespol", False) == 0  # „*=0”
+    assert limit_stron("professional", False) == 2
+    assert limit_stron("premium", False) == 1
+    assert limit_stron("ultra", False) == 0  # „*=0”
     # Okres próbny planu i konto bez opłaconego planu — klucz „probny”, bez wpisu 0.
-    assert limit_stron("osobisty", True) == 0
-    pro, _ = _konto(settings, "pro")
-    bez_planu, _ = _konto(settings, "pro", "brak")
+    assert limit_stron("premium", True) == 0
+    pro, _ = _konto(settings, "professional")
+    bez_planu, _ = _konto(settings, "professional", "brak")
     assert asyncio.run(limity_uzytkownika(settings, pro)).mapa()["strony"] == 2
     assert asyncio.run(limity_uzytkownika(settings, bez_planu)).strony == 0
 
@@ -90,26 +90,12 @@ def test_limity_zawieraja_strony(bramka: None, settings: Settings) -> None:
 def test_bez_bramki_limitu_stron_nie_ma() -> None:
     """Bez ``NEXUS_STRONY_LIMITY`` (dziś na produkcji) publikacja działa jak dotąd."""
     get_settings.cache_clear()
-    assert limit_stron("osobisty", True) == STRONY_BEZ_LIMITU
+    assert limit_stron("premium", True) == STRONY_BEZ_LIMITU
     assert not publikacja.bramka_wlaczona()
 
 
-def test_publikacja_konto_probne_odrzucona_402(bramka: None, klient: TestClient) -> None:
-    """Konto próbne z „Wypróbuj” (``POST /api/auth/gosc``) ma stronę jako szkic, bez publikacji."""
-    assert klient.post("/api/auth/gosc").status_code == 200
-    strona = klient.post("/api/strony", json={"title": "Kawiarnia"})
-    assert strona.status_code == 201, strona.text
-
-    odmowa = klient.post("/api/strony/kawiarnia/publikuj")
-
-    assert odmowa.status_code == 402
-    assert "opłaconym planie" in odmowa.json()["detail"]
-    assert klient.get("/s/kawiarnia/").status_code == 404
-    assert klient.get("/api/strony/_publikacja").json() == {"limit": 0, "opublikowane": 0, "probny": True}
-
-
 def test_publikacja_ponad_limit_planu_odrzucona(bramka: None, klient: TestClient, settings: Settings) -> None:
-    owner, token = _konto(settings, "osobisty")
+    owner, token = _konto(settings, "premium")
     _strona(settings, owner, "pierwsza")
     _strona(settings, owner, "druga")
     klient.cookies.set(COOKIE_NAME, token)
@@ -125,7 +111,7 @@ def test_publikacja_ponad_limit_planu_odrzucona(bramka: None, klient: TestClient
 
 def test_publikacja_w_limicie_dozwolona(bramka: None, klient: TestClient, settings: Settings) -> None:
     """Nowa publikacja w limicie przechodzi; aktualizacja opublikowanej strony nie zajmuje miejsca."""
-    owner, token = _konto(settings, "pro")
+    owner, token = _konto(settings, "professional")
     for adres in ("alfa", "beta", "gamma"):
         _strona(settings, owner, adres)
     klient.cookies.set(COOKIE_NAME, token)
@@ -145,7 +131,7 @@ async def test_site_publish_agenta_zglasza_limit(
     bramka: None, settings: Settings, database: Database
 ) -> None:
     """Agent słyszy o limicie od razu — prośba o publikację, której nie da się zatwierdzić, nie powstaje."""
-    owner = await konto_portalu(database, plan="osobisty", status="aktywna")
+    owner = await konto_portalu(database, plan="premium", status="aktywna")
     store = _strona(settings, owner, "opublikowana")
     store.publish("opublikowana")
     _strona(settings, owner, "nowa")
@@ -181,7 +167,7 @@ async def test_site_publish_agenta_zglasza_limit(
 async def test_wygasniecie_planu_wycofuje_publikacje_po_karencji(
     bramka: None, settings: Settings, database: Database
 ) -> None:
-    owner = await konto_portalu(database, plan="pro", status="aktywna")
+    owner = await konto_portalu(database, plan="professional", status="aktywna")
     store = _strona(settings, owner, "starsza", "2026-01-01T10:00:00+00:00")
     _strona(settings, owner, "nowsza", "2026-02-01T10:00:00+00:00")
     store.publish("starsza")
@@ -194,19 +180,19 @@ async def test_wygasniecie_planu_wycofuje_publikacje_po_karencji(
 
     # Niższy plan: najstarsza strona zostaje, nowsza dostaje datę wycofania i nadal działa;
     # właściciel dostaje jedną wiadomość o terminie (szablon strony-wycofanie).
-    await zmien_subskrypcje(database, owner, "osobisty", "aktywna")
+    await zmien_subskrypcje(database, owner, "premium", "aktywna")
     zapowiedz = await publikacja.wycofaj_ponad_limit(settings, database, t0)
     assert zapowiedz == {"zapowiedziane": 1, "wiadomosci": 1}
     assert store.meta("nowsza")["wycofanie_po"] == (t0 + karencja).isoformat(timespec="seconds")
     assert store.meta("starsza").get("wycofanie_po") is None and store.meta("nowsza")["published_at"]
 
     # Powrót planu przed terminem zdejmuje zapowiedź.
-    await zmien_subskrypcje(database, owner, "pro", "aktywna")
+    await zmien_subskrypcje(database, owner, "professional", "aktywna")
     assert await publikacja.wycofaj_ponad_limit(settings, database, t0 + timedelta(days=1)) == {"odwolane": 1}
     assert store.meta("nowsza")["wycofanie_po"] is None
 
     # Plan wygasa: obie publikacje ponad limit (0); przed końcem karencji nadal widoczne.
-    await zmien_subskrypcje(database, owner, "pro", "anulowana")
+    await zmien_subskrypcje(database, owner, "professional", "anulowana")
     t1 = t0 + timedelta(days=2)
     zapowiedz = await publikacja.wycofaj_ponad_limit(settings, database, t1)
     assert zapowiedz == {"zapowiedziane": 2, "wiadomosci": 1}
@@ -227,7 +213,7 @@ async def test_wygasniecie_planu_wycofuje_publikacje_po_karencji(
 async def _wiadomosc_bez_planu_nie_podaje_nazwy_planu(
     settings: Settings, database: Database, owner: uuid.UUID, termin: datetime
 ) -> None:
-    """Konto bez opłaconego planu ma limit 0 i limity planu domyślnego (nazwa „Osobisty”) —
+    """Konto bez opłaconego planu ma limit 0 i plan `free` (nazwa „Nexus Free”) —
     wiadomość o wycofaniu nie może przypisać limitu planowi, którego konto nie ma."""
     from sqlalchemy import select
 
@@ -239,9 +225,9 @@ async def _wiadomosc_bez_planu_nie_podaje_nazwy_planu(
     async with database.session() as session:
         wiersz = await session.scalar(select(WiadomoscWKolejce).where(WiadomoscWKolejce.klucz == klucz))
     assert wiersz is not None
-    assert (wiersz.zmienne["limit"], wiersz.zmienne["plan"]) == (0, "Osobisty")
+    assert (wiersz.zmienne["limit"], wiersz.zmienne["plan"]) == (0, "Nexus Free")
     wiadomosc = korespondencja.zbuduj(wiersz.kod, portal_settings(settings), **wiersz.zmienne)
-    assert "Osobisty" not in wiadomosc.tekst and "Osobisty" not in wiadomosc.html
+    assert "Nexus Free" not in wiadomosc.tekst and "Nexus Free" not in wiadomosc.html
     assert "Obecny zakres konta nie obejmuje publikacji stron" in wiadomosc.tekst
     assert "Wybierz plan:" in wiadomosc.tekst
 
@@ -258,7 +244,7 @@ async def test_zapowiedz_wycofania_idzie_do_kolejki_poczty(
 
     monkeypatch.delenv("NEXUS_PORTAL_PUBLIC_URL", raising=False)
     owner = await konto_portalu(
-        database, plan="osobisty", status="aktywna", email="ola@example.com", nazwa="Ola"
+        database, plan="premium", status="aktywna", email="ola@example.com", nazwa="Ola"
     )
     for adres in ("jeden", "dwa"):
         _strona(settings, owner, adres).publish(adres)
@@ -284,9 +270,9 @@ async def test_zapowiedz_wycofania_idzie_do_kolejki_poczty(
     assert await kolejka() == []
 
     monkeypatch.setattr(korespondencja, "metadane", lambda: metadane)
-    await zmien_subskrypcje(database, owner, "pro", "aktywna")
+    await zmien_subskrypcje(database, owner, "professional", "aktywna")
     await publikacja.wycofaj_ponad_limit(settings, database, t0)
-    await zmien_subskrypcje(database, owner, "osobisty", "aktywna")
+    await zmien_subskrypcje(database, owner, "premium", "aktywna")
     wynik = await publikacja.wycofaj_ponad_limit(settings, database, t0)
     assert wynik == {"zapowiedziane": 1, "wiadomosci": 1}
 
@@ -297,7 +283,7 @@ async def test_zapowiedz_wycofania_idzie_do_kolejki_poczty(
     assert set(wiersz.zmienne) == przekazane[-1] == set(metadane[publikacja.KOD_WYCOFANIA]["zmienne"])
     zmienne = dict(wiersz.zmienne)
     assert zmienne["strony"] in ("/s/jeden/", "/s/dwa/")
-    assert (zmienne["plan"], zmienne["limit"], zmienne["imie"]) == ("Osobisty", 1, "Ola")
+    assert (zmienne["plan"], zmienne["limit"], zmienne["imie"]) == ("Personal Premium", 1, "Ola")
     assert zmienne["link_stron"].endswith("/m/strony")
 
     wyslane: list[tuple[str, Any]] = []
@@ -314,7 +300,7 @@ async def test_zapowiedz_wycofania_idzie_do_kolejki_poczty(
     assert wiadomosc.temat == f"Wycofanie publikacji stron {termin}"
     tekst = " ".join(wiadomosc.tekst.split())
     assert "Dzień dobry, Ola." in tekst
-    assert "Plan Osobisty pozwala opublikować naraz 1 stronę, a na koncie jest więcej" in tekst
+    assert "Plan Personal Premium pozwala opublikować naraz 1 stronę, a na koncie jest więcej" in tekst
     assert f"Strony do wycofania: {zmienne['strony']}" in tekst
     assert f"Termin wycofania: {termin}" in tekst
 

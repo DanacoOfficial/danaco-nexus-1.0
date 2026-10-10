@@ -2,7 +2,7 @@
 //
 // Wysyłka zawsze wymaga kliknięcia „Wyślij” i potwierdzenia adresatów w tym oknie.
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { describe } from "../_biuro/http";
 import { SendMailIcon } from "../_biuro/icons";
 import { Button, Checkbox, Select } from "../../ui";
@@ -35,6 +35,7 @@ export function ComposeDialog({
   const [error, setError] = useState(pending?.error ?? "");
   const [busy, setBusy] = useState<"" | "send" | "save" | "draft">("");
   const [confirm, confirmDialog] = useConfirm();
+  const zapisana = useRef<string | null>(pending?.id ?? null);
 
   const sender = accounts.find((item) => item.id === account.toLowerCase()) ?? accounts[0];
 
@@ -49,15 +50,19 @@ export function ComposeDialog({
     body,
   });
 
-  /** Zapisuje treść jako oczekującą wiadomość (nową albo istniejącą) i zwraca jej identyfikator. */
+  /**
+   * Zapisuje treść jako oczekującą wiadomość (nową albo istniejącą) i zwraca jej identyfikator.
+   * Ponowna próba po błędzie wysyłki zmienia już założoną wiadomość zamiast zakładać kolejną.
+   */
   const store = async (): Promise<string> => {
     const value = draft();
-    if (pending) {
+    if (zapisana.current) {
       const { reply: _reply, in_reply_to: _inReplyTo, references: _references, ...changes } = value;
-      await mailApi.updatePending(pending.id, changes);
-      return pending.id;
+      await mailApi.updatePending(zapisana.current, changes);
+      return zapisana.current;
     }
-    return (await mailApi.createPending(value)).id;
+    zapisana.current = (await mailApi.createPending(value)).id;
+    return zapisana.current;
   };
 
   const act = async (kind: "send" | "save" | "draft") => {
