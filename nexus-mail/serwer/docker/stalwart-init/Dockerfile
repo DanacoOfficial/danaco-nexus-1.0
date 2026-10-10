@@ -33,5 +33,6 @@ COPY --from=build /out/plan /opt/stalwart-plan
 COPY --from=build /out/client /opt/stalwart-client
 COPY docker/stalwart-init/create-api-key.mjs /opt/create-api-key.mjs
 COPY docker/stalwart-init/init.sh /usr/local/bin/stalwart-init
-USER stalwart
+# Numeric uid of the image's `stalwart` user: Kubernetes runAsNonRoot refuses a non-numeric USER.
+USER 2000:2000
 ENTRYPOINT ["/usr/local/bin/stalwart-init"]
