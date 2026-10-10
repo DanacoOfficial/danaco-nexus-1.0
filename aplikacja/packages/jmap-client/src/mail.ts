@@ -214,14 +214,23 @@ export class MailApi {
     };
   }
 
+  /**
+   * Saves a draft as a new message; the previous version goes only after the new one exists. In one
+   * `Email/set` the server destroys `replaces` even when the create fails, losing the draft.
+   */
   async saveDraft(input: DraftInput, draftsMailboxId: Id, replaces?: Id): Promise<Id> {
     const result = await this.client.call<SetResponse<Email>>('Email/set', {
       accountId: this.accountId,
       create: { draft: MailApi.draftObject(input, draftsMailboxId) },
-      ...(replaces ? { destroy: [replaces] } : {}),
     });
     const created = result.created?.['draft'];
     if (!created) throw new Error(`Draft not saved: ${result.notCreated?.['draft']?.type ?? 'unknown'}`);
+    if (replaces) {
+      await this.client.call<SetResponse<Email>>('Email/set', {
+        accountId: this.accountId,
+        destroy: [replaces],
+      });
+    }
     return created.id;
   }
 
