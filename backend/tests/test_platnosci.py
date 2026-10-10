@@ -1828,8 +1828,15 @@ def test_cena_nexusa_bez_konta_jest_pominieta_z_opisem(client: TestClient, setti
     assert migawka_bazy(settings) == przed
 
 
-def test_adres_konta_w_metadanych_wskazuje_konto(client: TestClient, settings: Settings) -> None:
-    """Oznaczenie konta adresem e-mail (wielkość liter bez znaczenia) wskazuje konto Nexus Home."""
+def test_adres_konta_w_metadanych_wskazuje_konto(
+    client: TestClient, settings: Settings, atrapa: AtrapaStripe
+) -> None:
+    """Adres e-mail konta (wielkość liter bez znaczenia) z klientem Stripe tego konta wskazuje konto."""
+    zaloguj(client, settings)
+    kupno = client.post(
+        "/api/konto/platnosci/checkout", json={"plan": "professional", "okres": "miesiac"}, headers=HEADERS
+    )
+    assert kupno.status_code == 200, kupno.text
     metadane = {"uzytkownik": ADRES_TESTOWY.upper(), "plan": "pro", "okres": "miesiac"}
     subskrypcja = {**subskrypcja_biezaca(), "metadata": metadane}
     tresc = zdarzenie("customer.subscription.created", subskrypcja, "evt_adres_1")
@@ -1838,6 +1845,23 @@ def test_adres_konta_w_metadanych_wskazuje_konto(client: TestClient, settings: S
     doladowanie = sesja_doladowania(ADRES_TESTOWY, identyfikator="cs_adres_1")
     wyslij_zdarzenie(client, zdarzenie("checkout.session.completed", doladowanie, "evt_adres_2"))
     assert migawka_bazy(settings)["salda"] == [(uuid.UUID(KONTO_TESTOWE), 1_500)]
+
+
+def test_adres_konta_z_obcym_klientem_stripe_nie_wskazuje_konta(
+    client: TestClient, settings: Settings
+) -> None:
+    """Obcy produkt na wspólnym koncie Stripe z adresem klienta Nexusa w metadanych nie zmienia konta."""
+    metadane = {"uzytkownik": ADRES_TESTOWY, "plan": "ultra", "okres": "miesiac"}
+    subskrypcja = {**subskrypcja_biezaca(), "customer": "cus_obcy_produkt", "metadata": metadane}
+    przed = migawka_bazy(settings)
+    tresc = zdarzenie("customer.subscription.created", subskrypcja, "evt_adres_obcy_1")
+    assert wyslij_zdarzenie(client, tresc).json()["obsluzone"] is False
+    doladowanie = {
+        **sesja_doladowania(ADRES_TESTOWY, identyfikator="cs_adres_obcy"),
+        "customer": "cus_obcy_produkt",
+    }
+    wyslij_zdarzenie(client, zdarzenie("checkout.session.completed", doladowanie, "evt_adres_obcy_2"))
+    assert migawka_bazy(settings)["salda"] == przed["salda"]
 
 
 # --- Ładunki w kształcie API 2026-06-24.dahlia -------------------------------------------
