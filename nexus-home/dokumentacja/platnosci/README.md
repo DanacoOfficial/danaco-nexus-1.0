@@ -154,6 +154,7 @@ zdarzenia przetworzonego kończy się odpowiedzią `{"duplikat": true}` bez zmia
 | Zdarzenie | Skutek |
 |---|---|
 | `checkout.session.completed` | powiązanie konta z klientem i subskrypcją Stripe; sesja z metadaną `doladowanie` — kredyty z wpłaconej kwoty (`zakup`) |
+| `checkout.session.async_payment_succeeded` | płatność odroczona sesji rozliczona po jej zamknięciu: doładowanie dostaje kredyty tutaj (raz na sesję) |
 | `customer.subscription.created`, `.updated` | plan (rozpoznany po cenie), okres, stan, rezygnacja; zdarzenie starsze od zastosowanego nie cofa stanu |
 | `customer.subscription.deleted` | stan `anulowana`, plan domyślny |
 | `invoice.upcoming` | bez zmiany stanu |

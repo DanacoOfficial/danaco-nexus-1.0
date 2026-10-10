@@ -29,6 +29,8 @@ from nexus_home.platnosci.model import ZdarzenieStripe
 PROG = timedelta(minutes=60)
 #: Jak daleko wstecz sprawdzamy płatności (starsze wymagają wyjaśnienia ręcznego).
 OKNO = timedelta(days=14)
+#: Zdarzenia sesji zakupu, z których doładowanie dostaje kredyty (płatność od razu i odroczona).
+ZDARZENIA_SESJI = ("checkout.session.completed", "checkout.session.async_payment_succeeded")
 
 
 @dataclass(frozen=True, slots=True)
@@ -64,13 +66,14 @@ def _platnosc(typ: str, obiekt: dict[str, Any], otrzymane: datetime) -> tuple[st
             return None
         zaplacona = _czas((obiekt.get("status_transitions") or {}).get("paid_at")) or otrzymane
         return "faktura subskrypcji", zaplacona
-    if typ == "checkout.session.completed":
+    if typ in ZDARZENIA_SESJI:
         metadane = obiekt.get("metadata") or {}
         if str(metadane.get("doladowanie") or "") != "1":
             return None
         if str(obiekt.get("payment_status") or "") not in ("paid", "no_payment_required"):
             return None
-        if kredyty.kredyty_za_kwote(int(obiekt.get("amount_total") or 0)) <= 0:
+        kwota = int(obiekt.get("amount_subtotal") or obiekt.get("amount_total") or 0)
+        if kredyty.kredyty_za_kwote(kwota) <= 0:
             return None
         return "doładowanie", _czas(obiekt.get("created")) or otrzymane
     return None
@@ -89,7 +92,7 @@ async def platnosci_bez_przydzialu(
                 select(ZdarzenieStripe.id, ZdarzenieStripe.typ, ZdarzenieStripe.status, ZdarzenieStripe.blad,
                        ZdarzenieStripe.ladunek, ZdarzenieStripe.otrzymane_at)
                 .where(
-                    ZdarzenieStripe.typ.in_(("invoice.paid", "checkout.session.completed")),
+                    ZdarzenieStripe.typ.in_(("invoice.paid", *ZDARZENIA_SESJI)),
                     ZdarzenieStripe.otrzymane_at >= teraz - OKNO,
                 )
             )

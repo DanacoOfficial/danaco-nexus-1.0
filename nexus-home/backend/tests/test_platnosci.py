@@ -2137,6 +2137,21 @@ def test_dahlia_doladowanie_i_jego_faktura(
     assert zapisana is not None and zapisana.uzytkownik == KONTO_TESTOWE
 
 
+def test_doladowanie_platnoscia_odroczona_dostaje_kredyty_po_rozliczeniu(
+    client: TestClient, settings: Settings
+) -> None:
+    """Przelew rozlicza się po zamknięciu sesji: kredyty przychodzą z async_payment_succeeded, raz."""
+    oczekujaca = {**sesja_doladowania(KONTO_KLIENTA), "payment_status": "unpaid"}
+    wyslij_zdarzenie(client, zdarzenie("checkout.session.completed", oczekujaca, "evt_odroczona_1"))
+    assert ksiega_klienta(settings) == (0, [])
+    rozliczona = sesja_doladowania(KONTO_KLIENTA)
+    rozliczenie = zdarzenie("checkout.session.async_payment_succeeded", rozliczona, "evt_odroczona_2")
+    wyslij_zdarzenie(client, rozliczenie)
+    assert ksiega_klienta(settings) == (kredyty.kredyty_za_kwote(5_000), ["zakup"])
+    wyslij_zdarzenie(client, zdarzenie("checkout.session.completed", rozliczona, "evt_odroczona_3"))
+    assert ksiega_klienta(settings)[1] == ["zakup"]
+
+
 def test_doladowanie_liczy_kredyty_z_kwoty_przed_podatkiem(client: TestClient, settings: Settings) -> None:
     """Sesja z podatkiem doliczonym do kwoty: kredyty liczy kwota pozycji, a nie suma z VAT."""
     sesja = {**sesja_doladowania(KONTO_KLIENTA), "amount_subtotal": 5_000, "amount_total": 6_150}
