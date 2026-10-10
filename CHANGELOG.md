@@ -5,6 +5,24 @@ numeracja wersji zgodna z [SemVer](https://semver.org/lang/pl/).
 
 ## [Nieopublikowane]
 
+### Studio projektowe w Nexusie (10.10.2026)
+
+- **Narzędzie `srodowisko`, strefa `studio-projektowe`**: piaskownica z ekranem do projektów wizualnych
+  (profile `grafika`, `strony`, `3d`, `animacja`, `wideo`). Strefę pośrednika (`studio-projektowe-<rodzaj>`)
+  wybiera profil albo trwająca sesja rozmowy; operacje `start`, `polecenie`, `ekran`, `sterowanie`, `pobierz`,
+  `zmien_profil`, `podglad`, `koniec`. Katalog projektu wskazuje wyłącznie serwer (projekt sesji Kod albo
+  projekt konta po nazwie), pośrednik montuje go w piaskownicy tylko do odczytu; wyniki wracają do
+  `wyniki-studio-projektowe/`. Limit: trzy piaskownice na konto. Model nie dostaje ścieżek serwera,
+  gniazda ani hasła podglądu.
+- **Podgląd na żywo w interfejsie**: `api/modules/studio_podglad.py` (lista piaskownic konta, hasło VNC,
+  WebSocket przekazujący noVNC; tożsamość zadania składa serwer z konta z sesji logowania, kontrola `Origin`,
+  sesji i istnienia piaskownicy co 20 s) oraz panel „Studio” (`components/studio-podglad`, przycisk
+  „Pokaż ekran studia” w kroku narzędzia). Nowe zależności: `websockets` (backend, już w locku jako zależność
+  uvicorn) i `@novnc/novnc` 1.7.0 (frontend, MPL-2.0).
+- **Dostęp pośrednika do projektów klientów**: `deploy/studio-projektowe-dostep.sh <NEXUS_UZYTKOWNICY_DIR>`
+  nadaje kontu `danaco-srodowiska` przejście do katalogu `kod` etapu i odczyt jego drzewa (ACL, bez zmiany
+  właścicieli i trybów; wykazu właścicieli nie czyta).
+
 ### Konfiguracja Claude Code CLI agenta (plan naprawczy, część G; 02.10.2026)
 
 - **Polecenia „/” (G0)**: lista dozwolonych w runnerze (`agent/polecenia.py`) zamiast przepuszczania

@@ -38,6 +38,11 @@ projektu (repozytorium git) – wszystkie pliki czytasz i zmieniasz wyłącznie 
   `przeslij_program` (np. `program: "kod/scrcpy"` albo nazwa polecenia) kopiuje go do maszyny —
   zwykle `strefa: linux` (`/home/danaco/programy/<nazwa>`) — i tam go przerabiasz, budujesz
   i testujesz; gotowy wynik pobierasz do projektu.
+- Prace wizualne (znak, makieta strony, model 3D, animacja, film) wykonujesz w piaskownicy studia
+  (`strefa: studio-projektowe`, `start` z `profil`: `grafika`, `strony`, `3d`, `animacja` albo `wideo`
+  i `projekt`). Projekt jest w niej tylko do odczytu (`/projekt`), pracujesz w `/praca`, a gotowe pliki
+  oddaje `pobierz` do `wyniki-studio-projektowe/`. Użytkownik widzi ekran sesji na żywo w panelu Studio;
+  `zmien_profil` przełącza narzędzie główne w obrębie rodzaju piaskownicy, a po pracy `koniec`.
 - Mapa budowy — Windows:
   - .NET (konsola, WPF, WinForms, WinUI 3, MAUI-Windows): `dotnet build` / `dotnet test` /
     `dotnet publish -r win-x64` w Windows; MSI przez WiX 5 (`wix build`), MSIX przez

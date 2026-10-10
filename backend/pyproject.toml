@@ -40,6 +40,8 @@ dependencies = [
     "defusedxml>=0.7,<1",
     # Tokeny dostawcy OIDC (nexus/oidc): podpis i weryfikacja ES256.
     "pyjwt[crypto]>=2.10,<3",
+    # Klient WebSocket podglądu piaskownicy studia (nexus/api/modules/studio_podglad.py).
+    "websockets>=17,<18",
 ]
 
 [project.optional-dependencies]

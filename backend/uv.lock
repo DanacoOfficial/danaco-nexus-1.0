@@ -756,6 +756,7 @@ dependencies = [
     { name = "segno" },
     { name = "sqlalchemy", extra = ["asyncio"] },
     { name = "uvicorn", extra = ["standard"] },
+    { name = "websockets" },
 ]
 
 [package.optional-dependencies]
@@ -805,6 +806,7 @@ requires-dist = [
     { name = "segno", specifier = ">=1.6,<2" },
     { name = "sqlalchemy", extras = ["asyncio"], specifier = ">=2.0.54,<2.1" },
     { name = "uvicorn", extras = ["standard"], specifier = ">=0.53,<1" },
+    { name = "websockets", specifier = ">=17,<18" },
 ]
 provides-extras = ["test"]
 

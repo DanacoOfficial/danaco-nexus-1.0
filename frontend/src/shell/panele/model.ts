@@ -19,7 +19,8 @@ export type ZawartoscPanelu =
   | { rodzaj: "modul"; modul: string }
   | { rodzaj: "plik"; zrodlo: ZrodloPliku; sciezka: string; nazwa: string; mime: string; przypiety?: boolean }
   | { rodzaj: "terminal"; projekt?: string }
-  | { rodzaj: "podglad-www"; adres: string };
+  | { rodzaj: "podglad-www"; adres: string }
+  | { rodzaj: "podglad-studia" };
 
 export type RodzajZawartosci = ZawartoscPanelu["rodzaj"];
 
@@ -102,6 +103,8 @@ export function tazSamaZawartosc(a: ZawartoscPanelu, b: ZawartoscPanelu): boolea
       return (a.projekt ?? "") === ((b as typeof a).projekt ?? "");
     case "podglad-www":
       return a.adres === (b as typeof a).adres;
+    case "podglad-studia":
+      return true;
   }
 }
 
@@ -118,6 +121,8 @@ export function nazwaZawartosci(z: ZawartoscPanelu): string {
       return z.projekt ? `Terminal: ${z.projekt}` : "Terminal";
     case "podglad-www":
       return "Podgląd strony";
+    case "podglad-studia":
+      return "Studio";
   }
 }
 
@@ -217,6 +222,8 @@ export function walidujZawartosc(v: unknown): ZawartoscPanelu | null {
       return typeof v.projekt === "string" ? { rodzaj: "terminal", projekt: v.projekt } : { rodzaj: "terminal" };
     case "podglad-www":
       return typeof v.adres === "string" ? { rodzaj: "podglad-www", adres: v.adres } : null;
+    case "podglad-studia":
+      return { rodzaj: "podglad-studia" };
     default:
       return null;
   }

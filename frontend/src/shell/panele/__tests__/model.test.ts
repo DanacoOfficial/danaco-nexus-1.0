@@ -7,6 +7,7 @@ import {
   minSzerokoscPanelu,
   nazwaZawartosci,
   reduktorUkladu,
+  tazSamaZawartosc,
   ukladDomyslny,
   walidujUklad,
   type UkladPaneli,
@@ -141,6 +142,20 @@ describe("granice układu", () => {
     expect(nazwaZawartosci(PLIK)).toBe("oferta.md");
     expect(nazwaZawartosci({ rodzaj: "rozmowa", id: "x", tryb: "code", projekt: "sklep" })).toBe("Sesja: sklep");
     expect(nazwaZawartosci({ rodzaj: "terminal" })).toBe("Terminal");
+    expect(nazwaZawartosci({ rodzaj: "podglad-studia" })).toBe("Studio");
+  });
+});
+
+describe("panel Studio", () => {
+  it("jest jeden: kolejne otwarcie obok nie dubluje rozpoznania „już otwarte”", () => {
+    const studio: ZawartoscPanelu = { rodzaj: "podglad-studia" };
+    expect(tazSamaZawartosc(studio, { rodzaj: "podglad-studia" })).toBe(true);
+    expect(tazSamaZawartosc(studio, MODUL)).toBe(false);
+  });
+
+  it("przetrwa zapis i odczyt układu", () => {
+    const uklad: UkladPaneli = { panele: [ROZMOWA, { rodzaj: "podglad-studia" }], proporcja: 0.5, aktywny: 1 };
+    expect(walidujUklad(JSON.parse(JSON.stringify(uklad)))).toEqual(uklad);
   });
 });
 

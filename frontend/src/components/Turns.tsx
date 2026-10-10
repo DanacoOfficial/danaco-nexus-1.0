@@ -204,6 +204,27 @@ function PokazNaZywo({ item }: { item: ToolItemData }) {
   );
 }
 
+/** Krok narzędzia srodowisko ze strefą studia projektowego: ekran piaskownicy ogląda się w panelu Studio. */
+function jestKrokiemStudia(item: ToolItemData): boolean {
+  return item.name === "srodowisko" && item.input?.strefa === "studio-projektowe";
+}
+
+function PokazStudio() {
+  const panele = useOtwieraniePaneli();
+  if (!panele) return null;
+  return (
+    <div className="mt-1.5 pl-7">
+      <button
+        type="button"
+        className="rounded-md border border-line-control bg-raised px-2.5 py-1 text-xs font-medium text-fg hover:bg-hover"
+        onClick={() => panele.otworzObok({ rodzaj: "podglad-studia" })}
+      >
+        Pokaż ekran studia
+      </button>
+    </div>
+  );
+}
+
 function ToolItem({ item, onPreview }: { item: ToolItemData; onPreview: Preview }) {
   const running = item.status === "running";
   const failed = item.status === "error" || item.status === "cancelled";
@@ -229,6 +250,7 @@ function ToolItem({ item, onPreview }: { item: ToolItemData; onPreview: Preview 
         ) : null}
       </div>
       {jestKrokiemPrzegladarki(item.name) && <PokazNaZywo item={item} />}
+      {jestKrokiemStudia(item) && <PokazStudio />}
       {(item.progress || item.summary) && (
         <div className={`mt-1 pl-7 break-words whitespace-pre-wrap ${failed ? "text-danger" : "text-muted"}`}>
           {running ? item.progress : item.summary}

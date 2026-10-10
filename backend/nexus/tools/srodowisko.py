@@ -1,4 +1,4 @@
-"""Strefy środowisk: prawdziwy Windows 11, Android 15 i Linux (Debian 13) do budowy i testów aplikacji.
+"""Strefy środowisk: Windows 11, Android 15, Linux (Debian 13) i studio projektowe.
 
 Maszyny stoją poza Nexusem: usługa ``danaco-srodowiska`` (konto techniczne z dostępem do Dockera
 i KVM) trzyma w każdej strefie jeden wzorzec, stałą liczbę gniazd (maszyn) i kolejkę z priorytetami
@@ -14,6 +14,13 @@ Tożsamość zadania (konto i rozmowa) bierze się ze zmiennych serwera MCP usta
 nie z argumentów modelu: zadanie nie może podszyć się pod cudzą sesję. Projekt to katalog sesji
 modułu Kod (``NEXUS_KATALOG_PROJEKTU``) albo projekt konta wskazany nazwą. Projekt idzie do maszyny
 archiwum tar bez dowiązań; wyniki wracają do ``wyniki-<strefa>/`` w projekcie po sprawdzeniu ścieżek.
+
+Studio projektowe nie przyjmuje projektu archiwum: pośrednik montuje katalog projektu klienta w piaskownicy
+tylko do odczytu (``/projekt``), a katalog wskazuje wyłącznie serwer (``katalog_projektu``) — model podaje
+nazwę projektu konta, nigdy ścieżkę. Pośrednik ma trzy strefy studia (rodzaje piaskownic,
+``studio-projektowe-<rodzaj>``); strefę wybiera profil albo trwająca sesja zadania. Podgląd ekranu sesji
+widzi klient w interfejsie (``nexus.api.modules.studio_podglad``); model nie dostaje ścieżek gniazd ani
+hasła podglądu.
 """
 
 from __future__ import annotations
@@ -285,8 +292,24 @@ def _zapisz_w_projekcie(katalog: Path, wzgledna: str, dane: bytes) -> str | None
 
 
 #: Katalog pracy w maszynie każdej strefy (projekt po ``przeslij``) i miejsce programów.
-KATALOG_PRACY = {"windows": "C:\\praca", "linux": "/home/danaco/praca", "android": "przesłane (wejscie/)"}
-NAZWA_SYSTEMU = {"windows": "Windows", "android": "Android", "linux": "Linux"}
+KATALOG_PRACY = {
+    "windows": "C:\\praca",
+    "linux": "/home/danaco/praca",
+    "android": "przesłane (wejscie/)",
+    "studio-projektowe": "/praca (projekt tylko do odczytu w /projekt)",
+}
+NAZWA_SYSTEMU = {
+    "windows": "Windows",
+    "android": "Android",
+    "linux": "Linux",
+    "studio-projektowe": "Studio projektowe",
+}
+
+#: Nazwa strefy studia dla modelu; strefy pośrednika to ``studio-projektowe-<rodzaj>`` (rodzaj piaskownicy).
+STUDIO = "studio-projektowe"
+PREFIKS_STREF_STUDIA = STUDIO + "-"
+#: Ile piaskownic studia klient ma naraz we wszystkich rozmowach (jedna na rodzaj, trzy rodzaje).
+MAX_PIASKOWNIC_KLIENTA = 3
 
 
 #: Operacje, które nie wchodzą na maszynę — dozwolone przed pobraniem instrukcji maszyny.
@@ -325,6 +348,8 @@ class SrodowiskoInput(ToolInput):
         "uruchom",
         "dziennik",
         "ui",
+        "zmien_profil",
+        "podglad",
         "koniec",
     ] = Field(
         description="stan — strefa, gniazda, kolejka; wykaz — programy w systemie maszyny i czego brakuje, "
@@ -335,20 +360,26 @@ class SrodowiskoInput(ToolInput):
         "program z katalogu programów serwera do maszyny (przeróbki programów tylko tam); polecenie — "
         "PowerShell (windows), bash (linux) albo powłoka urządzenia (android); pobierz — wyniki do "
         "wyniki-<strefa>/ w projekcie; ekran — zrzut ekranu (windows, android); sterowanie — dotyk, mysz, "
-        "klawiatura; instaluj, uruchom, dziennik (logcat), ui (drzewo interfejsu) — android; koniec — "
+        "klawiatura; instaluj, uruchom, dziennik (logcat), ui (drzewo interfejsu) — android; "
+        "zmien_profil — studio-projektowe: inne narzędzie główne w tej samej piaskownicy; podglad — "
+        "studio-projektowe: potwierdza, że klient widzi ekran sesji w panelu Studio; koniec — "
         "maszyna i wszystko w niej znika (zawsze na końcu pracy)."
     )
-    strefa: Literal["windows", "android", "linux"] = Field(
+    strefa: Literal["windows", "android", "linux", "studio-projektowe"] = Field(
         "windows",
         description="System: windows (Windows 11), android (emulator Android 15, Google APIs, "
-        "bez Sklepu Play), linux (Debian 13, sudo, bez grafiki).",
+        "bez Sklepu Play), linux (Debian 13, sudo, bez grafiki), studio-projektowe (piaskownica z ekranem "
+        "do projektów wizualnych).",
     )
-    profil: Literal["", "telefon", "tablet"] = Field(
-        "", description="android, start: telefon (1080×2400, domyślnie) albo tablet (1600×2560)."
+    profil: Literal["", "telefon", "tablet", "grafika", "strony", "3d", "animacja", "wideo"] = Field(
+        "",
+        description="android, start: telefon (1080×2400, domyślnie) albo tablet (1600×2560). "
+        "studio-projektowe: grafika, strony, 3d, animacja albo wideo — start, zmien_profil, a przy kilku "
+        "otwartych piaskownicach także polecenie, pobierz, ekran, sterowanie i koniec.",
     )
     projekt: str = Field(
         "",
-        description="Nazwa projektu z modułu Kod (przeslij, pobierz). "
+        description="Nazwa projektu z modułu Kod (przeslij, pobierz; studio-projektowe: start). "
         "W sesji Kod pomiń — to bieżący projekt.",
     )
     polecenie: str = Field(
@@ -369,7 +400,8 @@ class SrodowiskoInput(ToolInput):
         description="pobierz: ścieżki wyników — windows i linux względem katalogu pracy, z * w nazwie "
         '(np. ["bin/Release/net10.0/publish", "*.msi"]); android — w urządzeniu (np. '
         '["/sdcard/Download/raport.txt", "/sdcard/Pictures/*"]). przeslij: zamiast całego projektu tylko '
-        'te ścieżki projektu (np. ["build/app/outputs/flutter-apk/app-release.apk"]).',
+        'te ścieżki projektu (np. ["build/app/outputs/flutter-apk/app-release.apk"]). '
+        'studio-projektowe, pobierz: ścieżki względem /praca piaskownicy (np. ["znak.svg", "eksport/*"]).',
     )
     zastap: bool = Field(
         False, description="przeslij: true = katalog pracy staje się dokładną kopią projektu (usuwa resztę)."
@@ -411,12 +443,17 @@ ui (drzewo interfejsu z punktami do kliknięcia), dziennik (logcat), polecenie (
 np. am instrument). APK budujesz na serwerze (run_program: flutter build apk, gradle), przesyłasz
 operacją przeslij ze `sciezki`, potem instaluj.
 • linux — Debian 13 z narzędziami budowy, sudo bez hasła i internetem, bez grafiki.
+• studio-projektowe — piaskownica z ekranem do projektów wizualnych: profile grafika, strony, 3d, animacja,
+wideo (start z `profil` i `projekt`). Projekt klienta jest w niej tylko do odczytu (/projekt), praca w /praca,
+wyniki wracają operacją pobierz do wyniki-studio-projektowe/. Klient widzi ekran sesji na żywo w panelu
+Studio; profil w obrębie rodzaju piaskownicy zmienia operacja zmien_profil.
 Co dokładnie jest w systemie maszyny i czego brakuje: operacja wykaz. Przed wejściem na maszynę
 obowiązkowo operacja instrukcja dla tej strefy (raz w zadaniu) — bez niej start i dalsze operacje
 są odrzucane. Kolejność: instrukcja → start → przeslij → polecenie / instaluj / uruchom → ekran /
 sterowanie → pobierz → koniec.
-Każda sesja startuje z czystego systemu (Android i Linux ok. 10 s, Windows ok. 20 s) i po końcu znika
-cała — czego nie pobierzesz, przepada. Strefa ma dwie maszyny i kolejkę: gdy obie pracują, start czeka.
+Każda sesja startuje z czystego systemu (Android i Linux ok. 10 s, Windows ok. 20 s, studio poniżej 2 s)
+i po końcu znika cała — czego nie pobierzesz, przepada. Strefa ma dwie maszyny i kolejkę: gdy obie
+pracują, start czeka.
 Programu z katalogu programów serwera nigdy nie zmieniasz na miejscu: gdy projekt wymaga przeróbki
 programu (łatka, przebudowa, inna wersja), przeslij_program kopiuje go do maszyny i tam go zmieniasz."""
 
@@ -480,6 +517,188 @@ def _ekran(
     )
 
 
+# --- studio projektowe -----------------------------------------------------------------------------
+
+#: Pola wyniku sesji studia przekazywane modelowi; ścieżki serwera, hasło podglądu i konto zostają u serwera.
+POLA_SESJI_STUDIA = (
+    "start_s",
+    "tryb",
+    "gniazdo",
+    "rodzaj",
+    "profil",
+    "profile",
+    "katalog_pracy",
+    "projekt_w_piaskownicy",
+    "juz_trwala",
+)
+OPIS_PODGLADU = "Klient widzi ekran tej sesji na żywo w panelu Studio w interfejsie Nexusa."
+
+
+def _strefy_studia(ctx: ToolContext) -> dict[str, dict[str, Any]]:
+    """Strefy pośrednika będące rodzajami piaskownicy studia, z sesjami (profile i gniazda z usługi)."""
+    wszystkie = _zapytaj(ctx, {"op": "strefy"})
+    strefy = {
+        nazwa: opis
+        for nazwa, opis in wszystkie.items()
+        if nazwa.startswith(PREFIKS_STREF_STUDIA) and isinstance(opis, dict)
+    }
+    if not strefy:
+        raise BladSrodowiska("Usługa stref nie ma skonfigurowanego studia projektowego.")
+    return strefy
+
+
+def _sesje_zadania(strefy: dict[str, dict[str, Any]], zadanie: str) -> dict[str, dict[str, Any]]:
+    """Piaskownice otwarte przez to zadanie (rozmowę): strefa → sesja."""
+    wynik: dict[str, dict[str, Any]] = {}
+    for nazwa, opis in strefy.items():
+        for sesja in opis.get("sesje") or []:
+            if isinstance(sesja, dict) and sesja.get("zadanie") == zadanie:
+                wynik[nazwa] = sesja
+    return wynik
+
+
+def _strefa_profilu(strefy: dict[str, dict[str, Any]], profil: str) -> str:
+    for nazwa, opis in strefy.items():
+        if profil in (opis.get("profile") or []):
+            return nazwa
+    wszystkie = ", ".join(p for opis in strefy.values() for p in opis.get("profile") or [])
+    raise ToolError(f"Studio projektowe nie ma profilu „{profil}”. Profile: {wszystkie}.")
+
+
+def _strefa_studia(ctx: ToolContext, profil: str, strefy: dict[str, dict[str, Any]] | None = None) -> str:
+    """Strefa pośrednika dla operacji: według profilu, a bez niego — jedyna piaskownica tej rozmowy."""
+    strefy = strefy if strefy is not None else _strefy_studia(ctx)
+    if profil:
+        return _strefa_profilu(strefy, profil)
+    moje = _sesje_zadania(strefy, _zadanie(ctx))
+    if len(moje) == 1:
+        return next(iter(moje))
+    if not moje:
+        raise ToolError("Nie masz otwartej piaskownicy studia — zacznij od start z `profil` i `projekt`.")
+    profile = ", ".join(str(s.get("profil")) for s in moje.values())
+    raise ToolError(
+        f"Masz kilka piaskownic studia (profile: {profile}) — podaj `profil` tej, której dotyczy operacja."
+    )
+
+
+def _wynik_sesji_studia(wynik: dict[str, Any]) -> dict[str, Any]:
+    dane = {k: wynik[k] for k in POLA_SESJI_STUDIA if k in wynik}
+    dane["podglad"] = OPIS_PODGLADU
+    return dane
+
+
+def _stan_studia(ctx: ToolContext, _args: SrodowiskoInput) -> ToolResult:
+    strefy = _strefy_studia(ctx)
+    zadanie = _zadanie(ctx)
+    wlasne = _sesje_zadania(strefy, zadanie)
+    rodzaje = []
+    for nazwa, opis in strefy.items():
+        sesja = wlasne.get(nazwa)
+        rodzaje.append(
+            {
+                "rodzaj": opis.get("rodzaj") or nazwa,
+                "profile": opis.get("profile") or [],
+                "gniazda": opis.get("gniazda"),
+                "zajete": len(opis.get("sesje") or []),
+                "w_kolejce": len(opis.get("kolejka") or []),
+                "twoja_sesja": (
+                    {k: sesja.get(k) for k in ("profil", "gniazdo", "gotowa", "trwa_s", "bezczynna_s")}
+                    if sesja
+                    else None
+                ),
+            }
+        )
+    return ToolResult(
+        data={"piaskownice": rodzaje},
+        summary=f"Studio projektowe: Twoje piaskownice {len(wlasne)}, zajęte gniazda "
+        f"{sum(r['zajete'] for r in rodzaje)} z {sum(int(r['gniazda'] or 0) for r in rodzaje)}",
+    )
+
+
+def _start_studia(ctx: ToolContext, args: SrodowiskoInput) -> ToolResult:
+    if not args.profil:
+        raise ToolError("Podaj `profil` studia: grafika, strony, 3d, animacja albo wideo.")
+    strefy = _strefy_studia(ctx)
+    strefa = _strefa_profilu(strefy, args.profil)
+    wlasne = _sesje_zadania(strefy, _zadanie(ctx))
+    wlasciciel = f"nexus:{ctx.owner_id}:"
+    sesji_klienta = {
+        (nazwa, s.get("zadanie"))
+        for nazwa, opis in strefy.items()
+        for s in opis.get("sesje") or []
+        if isinstance(s, dict) and str(s.get("zadanie", "")).startswith(wlasciciel)
+    }
+    if strefa not in wlasne and len(sesji_klienta) >= MAX_PIASKOWNIC_KLIENTA:
+        raise ToolError(
+            f"Masz już {MAX_PIASKOWNIC_KLIENTA} piaskownice studia (limit konta) — zakończ jedną (koniec)."
+        )
+    katalog = katalog_projektu(ctx, args.projekt)
+    try:
+        wynik = _zapytaj(
+            ctx,
+            {
+                "strefa": strefa,
+                "op": "start",
+                "czekaj_s": args.czekaj_s,
+                "profil": args.profil,
+                "projekt": str(katalog),
+            },
+        )
+    except BladSrodowiska as blad:
+        if "poza katalogami" in str(blad):
+            # Komunikat pośrednika wymienia ścieżki serwera, których model nie dostaje.
+            raise ToolError(
+                "Pośrednik stref odmówił dostępu do projektu — projekt nie może być użyty w studiu."
+            ) from blad
+        raise
+    return ToolResult(
+        data={"strefa": STUDIO, **_wynik_sesji_studia(wynik)},
+        summary=f"Studio ({args.profil}) gotowe za {wynik.get('start_s', '?')} s — projekt w /projekt",
+    )
+
+
+def _koniec_studia(ctx: ToolContext, args: SrodowiskoInput) -> ToolResult:
+    strefy = _strefy_studia(ctx)
+    if args.profil:
+        cele = [_strefa_profilu(strefy, args.profil)]
+    else:
+        cele = list(_sesje_zadania(strefy, _zadanie(ctx)))
+    for strefa in cele:
+        _zapytaj(ctx, {"strefa": strefa, "op": "koniec"})
+    return ToolResult(
+        data={"zakonczono": len(cele)},
+        summary=f"Zakończono piaskownice studia: {len(cele)} — ekran i pliki sesji usunięte"
+        if cele
+        else "Nie było otwartych piaskownic studia",
+    )
+
+
+def _zmien_profil_studia(ctx: ToolContext, args: SrodowiskoInput) -> ToolResult:
+    if not args.profil:
+        raise ToolError("Podaj `profil`, na który przełączasz piaskownicę.")
+    strefy = _strefy_studia(ctx)
+    strefa = _strefa_profilu(strefy, args.profil)
+    if strefa not in _sesje_zadania(strefy, _zadanie(ctx)):
+        raise ToolError(
+            f"Profil „{args.profil}” należy do rodzaju piaskownicy, w którym nie masz sesji — "
+            f"otwórz ją obok bieżącej: start z `profil`: {args.profil}."
+        )
+    wynik = _zapytaj(ctx, {"strefa": strefa, "op": "zmien-profil", "profil": args.profil})
+    return ToolResult(
+        data={"profil": wynik.get("profil"), "narzedzie": wynik.get("narzedzie")},
+        summary=f"Profil piaskownicy: {args.profil}",
+    )
+
+
+def _podglad_studia(ctx: ToolContext, args: SrodowiskoInput) -> ToolResult:
+    strefa = _strefa_studia(ctx, args.profil)
+    wynik = _zapytaj(ctx, {"strefa": strefa, "op": "podglad"})
+    return ToolResult(
+        data={"profil": wynik.get("profil"), "rodzaj": wynik.get("rodzaj"), "podglad": OPIS_PODGLADU},
+        summary="Podgląd ekranu sesji dostępny dla klienta w panelu Studio",
+    )
+
+
 @registry.register("srodowisko", OPIS, SrodowiskoInput)
 def srodowisko(ctx: ToolContext, args: SrodowiskoInput) -> ToolResult:  # noqa: C901
     baza = {"strefa": args.strefa}
@@ -507,6 +726,24 @@ def srodowisko(ctx: ToolContext, args: SrodowiskoInput) -> ToolResult:  # noqa: 
         )
     if op in ("instaluj", "uruchom", "dziennik", "ui") and args.strefa != "android":
         raise ToolError(f"Operacja {op} dotyczy strefy android.")
+    if op in ("zmien_profil", "podglad") and args.strefa != STUDIO:
+        raise ToolError(f"Operacja {op} dotyczy strefy {STUDIO}.")
+    if args.strefa == STUDIO:
+        if op in ("przeslij", "przeslij_program"):
+            raise ToolError(
+                "Studio nie przyjmuje plików operacją przeslij: projekt klienta jest w piaskownicy "
+                "od startu (/projekt, tylko do odczytu), pracujesz w /praca, a wynik oddaje operacja pobierz."
+            )
+        przetworz = {
+            "stan": _stan_studia,
+            "start": _start_studia,
+            "koniec": _koniec_studia,
+            "zmien_profil": _zmien_profil_studia,
+            "podglad": _podglad_studia,
+        }.get(op)
+        if przetworz is not None:
+            return przetworz(ctx, args)
+        baza = {"strefa": _strefa_studia(ctx, args.profil)}
     if op == "stan":
         wynik = _zapytaj(ctx, {**baza, "op": "stan"})
         return ToolResult(

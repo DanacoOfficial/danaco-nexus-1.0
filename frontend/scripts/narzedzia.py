@@ -124,7 +124,8 @@ OPISY_DLA_KLIENTA: dict[str, str] = {
     "srodowisko": (
         "Prawdziwy Windows 11, Android 15 na telefonie i tablecie oraz Linux do budowy i testów aplikacji: "
         "każda sesja startuje z czystego systemu, a gotowe programy, instalatory i zrzuty ekranu trafiają "
-        "do Twojego projektu."
+        "do Twojego projektu. Do znaków, makiet, modeli 3D, animacji i filmów służy studio projektowe "
+        "z ekranem na żywo w oknie Nexusa."
     ),
     "run_program": (
         "Uruchamia dowolny z ponad 500 programów serwera na plikach z rozmowy: nuty i MIDI, zdjęcia RAW "
