@@ -28,9 +28,9 @@ pnpm test:integration    # streaming na żywej Ollamie (OLLAMA_URL, OLLAMA_MODEL
 pnpm lint && pnpm typecheck
 ```
 
-Ollama w stosie deweloperskim: kontener `nexus-mail-ollama` (127.0.0.1:11434, modele w `/danaco/cache/ollama`):
+Ollama w stosie deweloperskim: kontener `nexus-mail-ollama` (127.0.0.1:11434, modele w `/danaco-nexus/danaco-cache/ollama`):
 
 ```bash
-sudo docker run -d --name nexus-mail-ollama -p 127.0.0.1:11434:11434 -v /danaco/cache/ollama:/root/.ollama ollama/ollama
+sudo docker run -d --name nexus-mail-ollama -p 127.0.0.1:11434:11434 -v /danaco-nexus/danaco-cache/ollama:/root/.ollama ollama/ollama
 sudo docker exec nexus-mail-ollama ollama pull qwen2.5:0.5b
 ```

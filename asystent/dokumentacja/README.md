@@ -1,6 +1,6 @@
 # Dokumentacja nexus-mail-copilot
 
-- Decyzja i architektura bramy modeli: ADR-0024 (`docs/adr/0024-brama-modeli-asystenta.md` w repozytorium koordynacji).
+- Decyzja i architektura bramy modeli: ADR-0024 (`dokumentacja/adr/0024-brama-modeli-asystenta.md` w repozytorium koordynacji).
 - API usługi `assistant`: `apps/assistant/openapi.json` (OpenAPI 3.1, zgodność pilnuje `openapi.test.ts`).
 
 ## Bezpieczeństwo treści

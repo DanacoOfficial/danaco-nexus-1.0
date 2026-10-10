@@ -164,7 +164,7 @@ wait_http "$WEB_URL/ustawienia/signed-out" caddy
 log 'testy'
 export E2E_HOME_URL=$HOME_URL E2E_WEB_URL=$WEB_URL E2E_CENTER_URL=$CENTER_URL E2E_ADMIN_URL=$ADMIN_URL
 export E2E_JMAP_URL=http://127.0.0.1:$E2E_PORT_JMAP E2E_DANE=$DANE
-export PLAYWRIGHT_BROWSERS_PATH=/danaco/programy/web/playwright
+export PLAYWRIGHT_BROWSERS_PATH=/danaco-nexus/danaco-programs/web/playwright
 status=0
 (cd "$APP" && node_modules/.bin/playwright test -c tests/e2e/logowanie-home/playwright.config.ts "$@") || status=$?
 [[ $status -eq 0 ]] || for name in home uslugi web center admin; do

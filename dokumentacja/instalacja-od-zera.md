@@ -34,7 +34,7 @@ cp compose/.env.example compose/.env               # domena i adresy
 docker compose -f compose/compose.yaml up -d --wait
 ```
 
-E2E klientów: `docs/testy-e2e.md`. Wdrożenie produkcyjne i DNS: `docs/deployment.md`.
+E2E klientów: `dokumentacja/testy-e2e.md`. Wdrożenie produkcyjne i DNS: `dokumentacja/deployment.md`.
 
 ## Weryfikacja
 

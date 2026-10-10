@@ -1,6 +1,6 @@
 # Zlecenie Nexus Mail — treść źródłowa
 
-Dokument przechowuje zlecenie właściciela (29.09.2026) jako źródło wymagań. Rozstrzygnięcia: `DECISIONS.md`,
+Dokument przechowuje zlecenie właściciela (29.09.2026) jako źródło wymagań. Rozstrzygnięcia: `DECYZJE.md`,
 stan: `PROGRESS.md`, blokady: `BLOCKERS.md`.
 
 ## 0. Rola i cel
@@ -27,7 +27,7 @@ udokumentowany, zintegrowany.
   najlepsza decyzja branżowa zapisana jako ADR. Bez raportowania postępów w trakcie; nowe polecenia właściciela
   uwzględniane bez przerywania. Najpierw analiza i plan, potem wykonanie.
 - Długie operacje w tle z logiem (`nohup … > logs/<nazwa>.log 2>&1 &`), sprawdzane odczytem logu.
-- Pamięć robocza w katalogu głównym: `CLAUDE.md`, `PROGRESS.md`, `BLOCKERS.md`, `DECISIONS.md`; po każdej bramce
+- Pamięć robocza w katalogu głównym: `CLAUDE.md`, `PROGRESS.md`, `BLOCKERS.md`, `DECYZJE.md`; po każdej bramce
   aktualizacja `PROGRESS.md` i commit (Conventional Commits); po wznowieniu najpierw `CLAUDE.md` i `PROGRESS.md`.
 
 ## 2. Uczciwość wykonania i blokady zewnętrzne
@@ -57,7 +57,7 @@ martwe widoki, `TODO`, `FIXME`).
 
 Host (system, CPU, RAM, dysk, git, docker, node, pnpm, rust, Android SDK, Xcode), repozytoria ekosystemu
 (`nexus-account`, `nexus-design-system`, strona `danaco-nexus.pl`), możliwość uruchomienia pełnego stosu
-(porty 25, 465, 587, 143, 993, 110, 995, 443), wynik w `docs/research/environment.md`.
+(porty 25, 465, 587, 143, 993, 110, 995, 443), wynik w `dokumentacja/badania/environment.md`.
 
 ## 4. Decyzje bazowe (każda jako ADR z tabelą alternatyw)
 
@@ -84,7 +84,7 @@ Host (system, CPU, RAM, dysk, git, docker, node, pnpm, rust, Android SDK, Xcode)
 ## 5. Struktura
 
 ```
-nexus-mail/  (obszar roboczy: CLAUDE.md, PROGRESS.md, BLOCKERS.md, DECISIONS.md)
+nexus-mail/  (obszar roboczy: CLAUDE.md, PROGRESS.md, BLOCKERS.md, DECYZJE.md)
 ├── nexus-mail/           apps/web, apps/desktop, apps/mobile, apps/account-center;
 │                         packages/jmap-client, domain, sync, design-system, i18n
 ├── nexus-mail-server/    konfiguracja i rozszerzenia serwera, płaszczyzna sterowania NestJS, Sieve, antyspam
@@ -94,7 +94,7 @@ nexus-mail/  (obszar roboczy: CLAUDE.md, PROGRESS.md, BLOCKERS.md, DECISIONS.md)
 └── nexus-mail-infra/     Docker Compose, Helm, Terraform, Nginx, DNS, monitoring, backup, DR
 ```
 
-Każde repozytorium: git, README, CHANGELOG, LICENSE, CODEOWNERS, `.github/workflows/`, `docs/`, linter,
+Każde repozytorium: git, README, CHANGELOG, LICENSE, CODEOWNERS, `.github/workflows/`, `dokumentacja/`, linter,
 formater, testy. OpenAPI 3.1 generowane z NestJS; klienci TS generowani z kontraktu.
 
 ## 6. Fazy i bramki
@@ -114,7 +114,7 @@ Każda faza kończy się bramką (polecenia potwierdzające); bez przechodzenia 
   favicon, ICO, ICNS, PNG, Android adaptive, iOS AppIcon, splash, sklepy, stopka, BIMI SVG Tiny PS); tokeny
   W3C → Style Dictionary (CSS, TS, RN), motywy Light, Dark, AMOLED, Midnight, kontrast WCAG 2.2 AA automatycznie;
   motion (transform/opacity, reduced motion); komponenty web i RN (lista wirtualizowana, czytnik, edytor,
-  kalendarz, zadania, selektor kontaktów, panel asystenta), Storybook; `docs/design-system/`.
+  kalendarz, zadania, selektor kontaktów, panel asystenta), Storybook; `dokumentacja/system-projektowy/`.
   Bramka: build tokenów, testy kontrastu, testy wizualne.
 - **F4** Serwer: SMTP 25/587/465, IMAP 993, POP3 995, JMAP, CalDAV, CardDAV; TLS 1.2+, MTA-STS, TLS-RPT, DANE;
   DKIM z rotacją, SPF, DMARC z raportami i parsowaniem, ARC; antyspam (reputacja, Bayes, reguły, greylisting,

@@ -32,7 +32,7 @@ i przetestowane, **P** — planowane (faza), **R** — ryzyko przyjęte z uzasad
 |---|---|---|
 | S | podszycie się pod nadawcę domeny | DKIM RSA + Ed25519 z rotacją, SPF, DMARC, MTA-STS, TLS-RPT (W, F4) |
 | S | fałszywe webhooki | podpis HMAC webhooków Stalwarta (W) |
-| T | open relay | przekazanie tylko po uwierzytelnieniu (test — `docs/security/skany/open-relay.md`) |
+| T | open relay | przekazanie tylko po uwierzytelnieniu (test — `dokumentacja/bezpieczenstwo/skany/open-relay.md`) |
 | I | przechwycenie poczty w transporcie | TLS 1.2+/1.3 na wszystkich listenerach (test — `testssl.sh`), MTA-STS (W) |
 | D | zalew webhooków | limit ciała 8 MB, błędy parsera jako 4xx (W) |
 | E | usługa z nadmiernymi uprawnieniami | tokeny usług (`SERVICE_TOKENS`) i zakres `mail:admin`; klucz API Stalwarta tylko w płaszczyźnie sterowania (W) |

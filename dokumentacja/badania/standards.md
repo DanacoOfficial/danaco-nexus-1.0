@@ -43,7 +43,7 @@ Nexusa (`serwer/packages/stalwart-plan`); klienci: `aplikacja/packages/jmap-clie
 | RFC 8460 | SMTP TLS Reporting | `tlsrpt@` |
 | RFC 7672, RFC 6698 | DANE dla SMTP | przy resolverze z DNSSEC (Stalwart wyłącza DANE bez DNSSEC) |
 | BIMI (draft), SVG Tiny PS | logo w skrzynkach odbiorców | `packages/brand` generuje SVG Tiny PS |
-| Wymagania Google i Yahoo (2024) dla nadawców | SPF+DKIM+DMARC, one-click unsubscribe (RFC 8058), spam < 0,3% | plan i limity wysyłki, warm-up (`docs/deployment.md`) |
+| Wymagania Google i Yahoo (2024) dla nadawców | SPF+DKIM+DMARC, one-click unsubscribe (RFC 8058), spam < 0,3% | plan i limity wysyłki, warm-up (`dokumentacja/deployment.md`) |
 
 ## Reguły i filtrowanie
 
@@ -63,7 +63,7 @@ Nexusa (`serwer/packages/stalwart-plan`); klienci: `aplikacja/packages/jmap-clie
 | WebAuthn Level 3, FIDO2 | passkeys | Nexus Accounts |
 | RFC 6238 | TOTP | MFA |
 | RFC 9457 | Problem Details | błędy wszystkich API |
-| OpenAPI 3.1 | kontrakty API | `docs/api.md` |
+| OpenAPI 3.1 | kontrakty API | `dokumentacja/api.md` |
 
 ## Konfiguracja klientów zewnętrznych
 
