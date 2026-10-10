@@ -1,3 +1,5 @@
+import { ProviderError } from './types.js';
+
 /** Lines of a byte stream, decoded as UTF-8 across chunk boundaries. */
 export async function* lines(body: ReadableStream<Uint8Array>): AsyncGenerator<string> {
   const decoder = new TextDecoder();
@@ -38,9 +40,21 @@ export async function* serverSentEvents(body: ReadableStream<Uint8Array>): Async
   if (data.length > 0) yield { event, data: data.join('\n') };
 }
 
+/**
+ * One JSON value of a provider stream; malformed data is a provider failure (retryable before the first
+ * chunk), not a programming error, and its text is not echoed.
+ */
+export function parseJson(provider: string, text: string): unknown {
+  try {
+    return JSON.parse(text) as unknown;
+  } catch {
+    throw new ProviderError(provider, 502, `${provider}: malformed stream`);
+  }
+}
+
 /** Newline-delimited JSON objects (Ollama). */
-export async function* jsonLines(body: ReadableStream<Uint8Array>): AsyncGenerator {
+export async function* jsonLines(provider: string, body: ReadableStream<Uint8Array>): AsyncGenerator {
   for await (const line of lines(body)) {
-    if (line.trim()) yield JSON.parse(line) as unknown;
+    if (line.trim()) yield parseJson(provider, line);
   }
 }

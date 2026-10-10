@@ -1,5 +1,5 @@
 import { postStream } from '../http.js';
-import { serverSentEvents } from '../streams.js';
+import { parseJson, serverSentEvents } from '../streams.js';
 import {
   type Chunk,
   finishReason,
@@ -51,8 +51,8 @@ export class AnthropicAdapter implements ProviderAdapter {
     let inputTokens = 0;
     let reason: 'stop' | 'length' | 'other' = 'other';
     for await (const event of serverSentEvents(body)) {
-      const data = JSON.parse(event.data) as AnthropicEvent;
-      if (data.type === 'error') throw new ProviderError(this.id, 502, `${this.id}: stream error`, false);
+      const data = parseJson(this.id, event.data) as AnthropicEvent;
+      if (data.type === 'error') throw new ProviderError(this.id, 502, `${this.id}: stream error`);
       if (data.type === 'message_start') inputTokens = data.message?.usage?.input_tokens ?? 0;
       if (data.type === 'content_block_delta' && data.delta?.type === 'text_delta' && data.delta.text)
         yield { type: 'text', text: data.delta.text };
