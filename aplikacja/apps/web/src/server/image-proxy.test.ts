@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { guardedLookup, isPrivateAddress, MAX_IMAGE_BYTES, proxyImage, type Resolver } from './image-proxy';
+import {
+  guardedLookup,
+  isPrivateAddress,
+  MAX_IMAGE_BYTES,
+  proxyImage,
+  readLimited,
+  type Resolver,
+} from './image-proxy';
 
 describe('guardedLookup (DNS rebinding)', () => {
   function run(resolve: Resolver, all: boolean) {
@@ -146,6 +153,40 @@ describe('image proxy', () => {
     expect((await proxyImage('https://cdn.example.com/declared', options)).status).toBe(413);
     expect((await proxyImage('https://cdn.example.com/huge', options)).status).toBe(413);
     expect((await proxyImage('https://cdn.example.com/unreachable', options)).status).toBe(502);
+  });
+
+  it('stops reading a stream without Content-Length as soon as it passes the limit', async () => {
+    let pulled = 0;
+    let cancelled = false;
+    const endless = new ReadableStream<Uint8Array>({
+      pull(controller) {
+        pulled += 1;
+        controller.enqueue(new Uint8Array(1024 * 1024));
+      },
+      cancel() {
+        cancelled = true;
+      },
+    });
+    expect(await readLimited(new Response(endless), MAX_IMAGE_BYTES)).toBeNull();
+    expect(cancelled).toBe(true);
+    expect(pulled).toBeLessThan(MAX_IMAGE_BYTES / (1024 * 1024) + 3);
+    const small = await readLimited(new Response(new Uint8Array([1, 2, 3])), MAX_IMAGE_BYTES);
+    expect(Array.from(small ?? [])).toEqual([1, 2, 3]);
+    expect(await readLimited(new Response(null), MAX_IMAGE_BYTES)).toEqual(new Uint8Array());
+    const broken = new Response(
+      new ReadableStream({
+        pull(controller) {
+          controller.error(new Error('reset'));
+        },
+      }),
+      { headers: { 'content-type': 'image/png' } },
+    );
+    const { fetchImpl } = upstream({ 'https://cdn.example.com/broken': () => broken });
+    const failed = await proxyImage('https://cdn.example.com/broken', {
+      fetch: fetchImpl,
+      resolve: publicResolver,
+    });
+    expect(failed.status).toBe(502);
   });
 
   it('accepts literal public addresses without resolving them and uses the system resolver by default', async () => {
