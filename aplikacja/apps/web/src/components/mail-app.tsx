@@ -10,6 +10,7 @@ import {
   JmapClient,
   MailApi,
   NotesApi,
+  reconnectDelay,
   subscribe,
   WebPushApi,
 } from '@nexus-mail/jmap-client';
@@ -86,6 +87,44 @@ interface Ready {
   forget: () => Promise<void>;
 }
 
+const RESYNC = 'resync';
+
+/**
+ * Keeps the push stream open: a stream that ends or cannot open is retried with back-off, and
+ * `onReconnected` runs after each successful reconnect. Returns the function that stops it.
+ */
+export function keepSubscribed(
+  open: (onClose: () => void) => Promise<() => void>,
+  onReconnected: () => void,
+  delay: (attempt: number) => number = reconnectDelay,
+): () => void {
+  let stopped = false;
+  let attempt = 0;
+  let close: (() => void) | null = null;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  function retry() {
+    close = null;
+    if (!stopped) timer = setTimeout(connect, delay(attempt++));
+  }
+  function connect() {
+    open(retry).then((stream) => {
+      if (stopped) {
+        stream();
+        return;
+      }
+      close = stream;
+      if (attempt > 0) onReconnected();
+      attempt = 0;
+    }, retry);
+  }
+  connect();
+  return () => {
+    stopped = true;
+    clearTimeout(timer);
+    close?.();
+  };
+}
+
 /**
  * Settles once the deletion is done or queued: a database still open in another tab is
  * deleted when that tab closes, and a failed local cleanup must not block signing out.
@@ -146,20 +185,25 @@ async function connect(
   await controller.start();
   // Push is an improvement, not a precondition: the mailbox shows as soon as it is loaded and the
   // stream attaches in the background (a stream that cannot open does not block the interface).
-  const pending = subscribe(client, {
-    types: ['Email', 'Mailbox', 'EmailSubmission', ...COLLABORATION_TYPES],
-    onStateChange: (change) => {
-      void controller.onStateChange(change);
-      const types = Object.values(change.changed).flatMap((states) => Object.keys(states));
-      if (types.some((type) => COLLABORATION_TYPES.includes(type))) onCollaboration();
-      if (mailChanged(change.changed)) onMail();
+  const stop = keepSubscribed(
+    (onClose) =>
+      subscribe(client, {
+        types: ['Email', 'Mailbox', 'EmailSubmission', ...COLLABORATION_TYPES],
+        onStateChange: (change) => {
+          void controller.onStateChange(change);
+          const types = Object.values(change.changed).flatMap((states) => Object.keys(states));
+          if (types.some((type) => COLLABORATION_TYPES.includes(type))) onCollaboration();
+          if (mailChanged(change.changed)) onMail();
+        },
+        onClose,
+      }),
+    () => {
+      // Changes made while the stream was down: a state unlike the stored one makes the engine catch up.
+      const changed = { [api.accountId]: { Email: RESYNC, Mailbox: RESYNC } };
+      void controller.onStateChange({ '@type': 'StateChange', changed });
+      onCollaboration();
     },
-  }).catch(() => null);
-  const stop = () => {
-    void pending.then((close) => {
-      close?.();
-    });
-  };
+  );
   return {
     controller,
     api,

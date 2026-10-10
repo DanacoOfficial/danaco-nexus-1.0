@@ -113,7 +113,55 @@ vi.mock('../client/notifications', () => ({
   enableNotifications: (...args: unknown[]) => hoisted.enable(...args) as Promise<string>,
 }));
 
-const { MailApp, deleteReplica } = await import('./mail-app');
+const { MailApp, deleteReplica, keepSubscribed } = await import('./mail-app');
+
+describe('keepSubscribed', () => {
+  it('reopens a stream that failed or ended and catches up after each reconnect', async () => {
+    vi.useFakeTimers();
+    const closes: (() => void)[] = [];
+    const ended: (() => void)[] = [];
+    const open = vi
+      .fn<(onClose: () => void) => Promise<() => void>>()
+      .mockRejectedValueOnce(new Error('down'))
+      .mockImplementation((onClose) => {
+        ended.push(onClose);
+        const close = vi.fn();
+        closes.push(close);
+        return Promise.resolve(close);
+      });
+    const reconnected = vi.fn();
+    const stop = keepSubscribed(open, reconnected, (attempt) => 1000 * (attempt + 1));
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(open).toHaveBeenCalledTimes(2);
+    expect(reconnected).toHaveBeenCalledTimes(1);
+    ended[0]!();
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(open).toHaveBeenCalledTimes(3);
+    expect(reconnected).toHaveBeenCalledTimes(2);
+    stop();
+    expect(closes[1]).toHaveBeenCalled();
+    ended[1]!();
+    await vi.advanceTimersByTimeAsync(10_000);
+    expect(open).toHaveBeenCalledTimes(3);
+    vi.useRealTimers();
+  });
+
+  it('closes a stream that opens after it was stopped', async () => {
+    const close = vi.fn();
+    let resolve: (stream: () => void) => void = () => undefined;
+    const stop = keepSubscribed(
+      () =>
+        new Promise((done) => {
+          resolve = done;
+        }),
+      vi.fn(),
+    );
+    stop();
+    resolve(close);
+    await Promise.resolve();
+    expect(close).toHaveBeenCalled();
+  });
+});
 
 describe('deleteReplica', () => {
   it('settles on success, failure and a database blocked by another tab', async () => {
