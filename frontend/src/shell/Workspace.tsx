@@ -6,7 +6,7 @@
 // `/m/<id>`) go opisuje i odtwarza. Każdy panel z rozmową ma własny stan (`WidokRozmowy`).
 
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { api, type FileInfo, type VoiceConfig } from "../api";
+import { api, ApiError, type FileInfo, type VoiceConfig } from "../api";
 import { Logo } from "../components/icons";
 import { OknoPodgladu } from "../components/OknoPodgladu";
 import { Sidebar } from "../components/Sidebar";
@@ -501,20 +501,24 @@ export function Workspace({ username, cloudUrl, route, navigate, onLoggedOut }: 
 
   // Wylogowanie z Nexusa kończy też sesję w Nexus Home: po ekranie wylogowania przeglądarka idzie
   // pod adres wylogowania Home, który wraca na stronę produktu.
-  const wylogowanieHome = useRef<Promise<string>>(Promise.resolve(""));
+  // `null`: wylogowanie się nie udało i sesja na serwerze trwa.
+  const wylogowanieHome = useRef<Promise<string | null>>(Promise.resolve(""));
   const wyloguj = useCallback(() => {
     setWylogowanie(true);
     wylogowanieHome.current = api
       .logout()
       .then((wynik) => wynik.wyloguj)
-      .catch(() => "");
+      .catch((awaria) => (awaria instanceof ApiError && awaria.status === 401 ? "" : null));
   }, []);
   const poWylogowaniu = useCallback(() => {
     void wylogowanieHome.current.then((adres) => {
-      if (adres) window.location.assign(adres);
+      if (adres === null) {
+        setWylogowanie(false);
+        pokazBlad("Nie udało się wylogować — sprawdź połączenie i spróbuj ponownie.");
+      } else if (adres) window.location.assign(adres);
       else onLoggedOut();
     });
-  }, [onLoggedOut]);
+  }, [onLoggedOut, pokazBlad]);
 
   const dismissToast = useCallback((id: string) => setToasts((items) => items.filter((item) => item.id !== id)), []);
 

@@ -154,14 +154,24 @@ function MainApp({
           zapamietajZalogowanie(true);
         })
         .catch((awaria) => {
+          // Zerwane łącze albo błąd serwera to nie wylogowanie: zamiast ekranu logowania
+          // okno czeka i pyta o sesję ponownie.
+          if (!(awaria instanceof ApiError) || awaria.status >= 500) {
+            setPonowienie((liczba) => liczba + 1);
+            return;
+          }
           setUser(null);
           // Ślad kasujemy wyłącznie wtedy, gdy serwer **powiedział**, że sesji nie ma.
-          // Zerwane łącze albo błąd serwera to nie wylogowanie: skasowany wtedy ślad
-          // zabrałby wyprzedzające pobranie przy następnym wejściu, choć konto jest całe.
-          if (awaria instanceof ApiError && awaria.status === 401) zapamietajZalogowanie(false);
+          if (awaria.status === 401) zapamietajZalogowanie(false);
         }),
     [],
   );
+  const [ponowienie, setPonowienie] = useState(0);
+  useEffect(() => {
+    if (!ponowienie) return;
+    const czasomierz = window.setTimeout(() => void loadMe(), Math.min(30_000, 2_000 * ponowienie));
+    return () => window.clearTimeout(czasomierz);
+  }, [ponowienie, loadMe]);
 
   useEffect(() => {
     // Pakiet ekranu, który zaraz wejdzie, pobieramy **równolegle** z pytaniem o sesję.

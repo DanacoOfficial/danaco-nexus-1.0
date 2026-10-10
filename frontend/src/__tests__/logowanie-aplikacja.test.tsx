@@ -53,6 +53,23 @@ describe("ekran /zaloguj w aplikacji", () => {
     await waitFor(() => expect(window.location.pathname).toBe("/czat"));
   });
 
+  it("zerwane łącze przy pytaniu o sesję nie wylogowuje: okno pyta ponownie", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      me.mockRejectedValueOnce(new TypeError("Failed to fetch"));
+      me.mockResolvedValue({ username: "Ala", cloud_url: "", gosc: "" });
+      window.history.replaceState(null, "", "/czat");
+      render(<App />);
+      await waitFor(() => expect(me).toHaveBeenCalledTimes(1));
+      expect(screen.queryByRole("link", { name: "Zaloguj się" })).toBeNull();
+      await vi.advanceTimersByTimeAsync(2_500);
+      expect(await screen.findByTestId("okno-robocze")).toBeTruthy();
+      expect(me).toHaveBeenCalledTimes(2);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("dawna strona konta portalu przechodzi do panelu konta Nexus Home", () => {
     const przejscie = vi.fn();
     Object.defineProperty(window, "location", {
