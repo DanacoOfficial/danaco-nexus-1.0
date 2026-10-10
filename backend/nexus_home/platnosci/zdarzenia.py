@@ -207,7 +207,9 @@ async def _dopisz_doladowanie(
     if konto is None:
         logger.warning("Nie rozpoznano konta %r przy doładowaniu — kredyty nie dopisane.", uzytkownik)
         return
-    kwota_gr = int(str(obiekt.get("amount_total") or metadane.get("kwota_gr") or "0") or 0)
+    # Kwota pozycji przed podatkiem: ``amount_total`` z naliczonym VAT nie pasuje do cennika doładowań.
+    kwota = obiekt.get("amount_subtotal") or obiekt.get("amount_total") or metadane.get("kwota_gr")
+    kwota_gr = int(str(kwota or "0") or 0)
     ile = kredyty.kredyty_za_kwote(kwota_gr)
     if ile <= 0:
         logger.warning("Doładowanie na %s gr nie daje kredytów — nic nie dopisuję.", kwota_gr)
@@ -216,18 +218,6 @@ async def _dopisz_doladowanie(
     klucz = _identyfikator(obiekt) or None
     saldo = await kredyty.przydziel(database, konto, ile, "zakup", "Przedłużenie dostępu", klucz)
     logger.info("Doładowanie %s gr → %s kredytów na koncie %s; saldo: %s", kwota_gr, ile, konto, saldo)
-
-
-async def _przydziel_kredyty_planu(
-    database: Database, uzytkownik: str, plan_kod: str, powod: str, klucz_stripe: str | None = None
-) -> None:
-    """Przydział kredytów planu po opłaconej fakturze; ``klucz_stripe`` czyni go jednorazowym."""
-    konto = await _wlasciciel_konta(database, uzytkownik)
-    if konto is None:
-        logger.warning("Nie rozpoznano konta %r — kredyty planu nie przydzielone.", uzytkownik)
-        return
-    saldo = await kredyty.przydziel_z_planu(database, konto, plan_kod, powod, klucz_stripe=klucz_stripe)
-    logger.info("Przydział kredytów planu %s dla konta %s; saldo: %s", plan_kod, konto, saldo)
 
 
 async def _plan_z_faktury(
@@ -395,17 +385,73 @@ async def _faktura(
     raz na okres rozliczeniowy i tylko wtedy, gdy pieniądze naprawdę wpłynęły.
     """
     await zapisz_fakture(database, uzytkownik, obiekt)
-    if str(obiekt.get("status") or "") != "paid" or not _subskrypcja_faktury(obiekt):
+    subskrypcja = _subskrypcja_faktury(obiekt)
+    if str(obiekt.get("status") or "") != "paid" or not subskrypcja:
         return
     rekord = await subskrypcja_uzytkownika(database, uzytkownik)
     # Rekord w bazie jest tylko rezerwą: faktura bywa doręczona przed zdarzeniem subskrypcji,
     # a do tego czasu rekord ma plan domyślny, więc zakup dałby przydział planu bezpłatnego.
     plan_kod = await _plan_z_faktury(database, ustawienia, obiekt, rekord) or rekord.plan_kod or PLAN_DOMYSLNY
+    pozycja = pozycja_katalogu(plan_kod)
+    konto = await _wlasciciel_konta(database, uzytkownik)
+    klucz = _identyfikator(obiekt)
+    if pozycja is None or konto is None or not klucz:
+        logger.warning(
+            "Faktura %s: nie rozpoznano planu %r albo konta %r — bez przydziału.", klucz, plan_kod, uzytkownik
+        )
+        return
+    pelny = pozycja.kredyty_za_okres(await _okres_faktury(database, ustawienia, obiekt, rekord))
+    okres_rozliczenia = _okres_rozliczenia(obiekt, subskrypcja)
+    powod = str(obiekt.get("billing_reason") or "")
+    if powod == "subscription_update":
+        # Zmiana planu w trakcie okresu daje tylko brakującą część przydziału nowego planu:
+        # przełączanie planów tam i z powrotem (dopłata z salda klienta) nie dokłada kredytów.
+        juz = pelny
+        if okres_rozliczenia:
+            juz = await kredyty.przydzielone_w_okresie(database, konto, okres_rozliczenia)
+        ile = pelny - juz
+    elif powod in ("", "subscription_create", "subscription_cycle"):
+        ile = pelny
+    else:
+        logger.warning("Faktura %s (%s) nie daje przydziału planu.", klucz, powod)
+        ile = 0
     # Przydział raz na fakturę: ponowione zdarzenie i drugie zdarzenie o tej samej fakturze
     # nie dopisują kredytów drugi raz.
-    await _przydziel_kredyty_planu(
-        database, uzytkownik, plan_kod, "odnowienie", klucz_stripe=_identyfikator(obiekt) or None
-    )
+    saldo = await kredyty.przydziel_okres_planu(database, konto, pozycja.nazwa, ile, klucz, okres_rozliczenia)
+    logger.info("Faktura %s planu %s: przydział %s kredytów, saldo %s", klucz, plan_kod, max(ile, 0), saldo)
+
+
+def _okres_rozliczenia(obiekt: dict[str, Any], subskrypcja: str) -> str:
+    """Klucz okresu rozliczenia faktury: subskrypcja i koniec okresu jej pozycji (pusty, gdy brak)."""
+    konce = [
+        int(((wpis or {}).get("period") or {}).get("end") or 0)
+        for wpis in ((obiekt.get("lines") or {}).get("data")) or []
+        if not (isinstance((wpis or {}).get("amount"), int | float) and (wpis or {})["amount"] < 0)
+    ]
+    koniec = max(konce, default=0)
+    return f"{subskrypcja}:{koniec}" if koniec else ""
+
+
+async def _okres_faktury(
+    database: Database, ustawienia: UstawieniaPlatnosci, obiekt: dict[str, Any], rekord: Subskrypcja
+) -> str:
+    """Okres opłacony fakturą (``miesiac`` albo ``rok``): z ceny pozycji, metadanych albo bazy."""
+    for cena in _ceny_obiektu(obiekt):
+        if isinstance(cena, dict) and (cena.get("recurring") or {}).get("interval"):
+            return "rok" if cena["recurring"]["interval"] == "year" else "miesiac"
+        klucz = str(cena.get("lookup_key") or "") if isinstance(cena, dict) else ""
+        if klucz:
+            rozpoznany = ustawienia.plan_dla_klucza(klucz)
+        else:
+            rozpoznany = await plan_dla_ceny(database, _identyfikator(cena))
+        if rozpoznany:
+            return rozpoznany[1]
+    rodzic = obiekt.get("parent") or {}
+    for szczegoly in (obiekt.get("subscription_details"), rodzic.get("subscription_details")):
+        okres = str(((szczegoly or {}).get("metadata") or {}).get("okres") or "")
+        if okres in ("miesiac", "rok"):
+            return okres
+    return rekord.okres if rekord.okres in ("miesiac", "rok") else "miesiac"
 
 
 async def _zapowiedz(
