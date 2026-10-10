@@ -34,11 +34,11 @@ ingress:
   annotations: {}
 
 services:
-  control-plane: { port: 13002, replicas: 1, health: /health }
+  control-plane: { port: 13002, replicas: 1, health: /health/live }
   admin-api: { port: 13004, replicas: 2, health: /health }
   web: { port: 13100, replicas: 2, health: /signed-out }
-  account-center: { port: 13101, replicas: 2, health: /signed-out }
-  admin: { port: 13102, replicas: 1, health: /signed-out }
+  account-center: { port: 13101, replicas: 2, health: /ustawienia/signed-out }
+  admin: { port: 13102, replicas: 1, health: /admin/signed-out }
 
 resources:
   requests: { cpu: 100m, memory: 192Mi }

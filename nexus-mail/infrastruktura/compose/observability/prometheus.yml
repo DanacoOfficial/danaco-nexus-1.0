@@ -14,8 +14,8 @@ scrape_configs:
           - http://control-plane:13002/mail-tokens/.well-known/openid-configuration
           - http://admin-api:13004/health
           - http://web:13100/signed-out
-          - http://account-center:13101/signed-out
-          - http://admin:13102/signed-out
+          - http://account-center:13101/ustawienia/signed-out
+          - http://admin:13102/admin/signed-out
           - http://stalwart:8080/healthz/ready
     relabel_configs: &blackbox
       - { source_labels: [__address__], target_label: __param_target }
