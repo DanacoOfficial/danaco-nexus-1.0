@@ -1824,6 +1824,8 @@ class AgentRunner:
         # Most MCP, pośrednik sieci i katalogi zadania powstają przed CLI; gdy CLI nie wystartuje,
         # sprząta je ten blok — po starcie robi to ``finally`` niżej.
         try:
+            # Katalog po zabitym przebiegu mógł dostać z piaskownicy dowiązania wyprowadzające zapisy.
+            await asyncio.to_thread(_remove_tree, run_dir)
             run_dir.mkdir(parents=True, exist_ok=True)
             cwd = options.workspace or settings.agent_dir
             cwd.mkdir(parents=True, exist_ok=True)
