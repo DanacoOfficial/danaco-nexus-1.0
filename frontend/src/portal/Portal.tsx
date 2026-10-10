@@ -109,6 +109,7 @@ function Zawartosc({
     case "blog":
       return (
         <ListaWpisow
+          key="blog"
           strona="blog"
           rodzaj="blog"
           tytul="Blog"
@@ -119,6 +120,7 @@ function Zawartosc({
     case "wiedza":
       return (
         <ListaWpisow
+          key="wiedza"
           strona="wiedza"
           rodzaj="wiedza"
           tytul="Centrum wiedzy"
