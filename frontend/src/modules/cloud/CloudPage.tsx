@@ -122,22 +122,29 @@ export function CloudPage({ openConversation, openModule }: ModulePageProps) {
   const [confirm, confirmDialog] = useConfirm();
   const [toast, toastNode] = useToast();
 
+  // Odpowiedź dla folderu, z którego już wyszliśmy, nie nadpisuje zawartości bieżącego.
+  const ostatnie = useRef(0);
   const load = useCallback(async () => {
+    const numer = ++ostatnie.current;
+    const aktualne = () => numer === ostatnie.current;
     setError("");
     setSelected(new Set());
     try {
       if (view === "pliki") {
         setEntries(null);
         const listing = await cloudApi.list(path);
-        setEntries(listing.entries);
+        if (aktualne()) setEntries(listing.entries);
       } else if (view === "ulubione") {
         setEntries(null);
-        setEntries(await cloudApi.favorites());
+        const ulubione = await cloudApi.favorites();
+        if (aktualne()) setEntries(ulubione);
       } else if (view === "kosz") {
         setTrash(null);
-        setTrash(await cloudApi.trash());
+        const kosz = await cloudApi.trash();
+        if (aktualne()) setTrash(kosz);
       }
     } catch (failure) {
+      if (!aktualne()) return;
       // 503 to nie awaria, tylko stan przed podłączeniem przestrzeni – komunikat
       // („brak adresu Nextcloud lub hasła aplikacji”) jest dla administratora, a moduł
       // stawiał go na czerwonym pasku alarmowym nad pustym folderem.
@@ -166,13 +173,21 @@ export function CloudPage({ openConversation, openModule }: ModulePageProps) {
       setSearchResults(null);
       return;
     }
+    let biezace = true;
     const timer = window.setTimeout(() => {
       cloudApi
         .search(term)
-        .then(setSearchResults)
-        .catch((failure) => setError(describe(failure)));
+        .then((wyniki) => {
+          if (biezace) setSearchResults(wyniki);
+        })
+        .catch((failure) => {
+          if (biezace) setError(describe(failure));
+        });
     }, 350);
-    return () => window.clearTimeout(timer);
+    return () => {
+      biezace = false;
+      window.clearTimeout(timer);
+    };
   }, [query]);
 
   const navigate = (target: string) => {
