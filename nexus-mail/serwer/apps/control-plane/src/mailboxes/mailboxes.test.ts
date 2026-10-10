@@ -270,6 +270,36 @@ describe('account sync with Nexus Home', () => {
     expect(audit.rows.map((row) => row.actor)).toEqual(['account-sync', 'account-sync']);
   });
 
+  it('removes the groups and self-service domains of a deleted account', async () => {
+    const group = await api()
+      .post('/v1/domains/example.com/lists')
+      .set(h.auth)
+      .send({ localPart: 'zespol', recipients: ['a@example.com'] })
+      .expect(201);
+    await api().post('/v1/domains').set(h.auth).send({ name: 'customer.example' }).expect(201);
+    await api().post('/v1/domains').set(h.auth).send({ name: 'shared.example' }).expect(201);
+    await h.pool.query(
+      "INSERT INTO list_owners (list_id, address, domain, owner_subject) VALUES ($1, 'zespol@example.com', 'example.com', 'subject-9')",
+      [group.body.id],
+    );
+    await h.pool.query(
+      "INSERT INTO domain_owners (domain, owner_subject) VALUES ('customer.example', 'subject-9'), ('example.com', 'subject-9')",
+    );
+    await createMailbox('anna.nowak', 'subject-2');
+    h.home.deleted.add('subject-9');
+    expect(await sync()).toEqual({ checked: 2, removed: 0, held: 0, failed: 0 });
+    const domains = await api().get('/v1/domains').set(h.auth).expect(200);
+    // example.com still holds another account's mailbox, so it stays.
+    expect(domains.body.map((domain: { name: string }) => domain.name).sort()).toEqual([
+      'example.com',
+      'shared.example',
+    ]);
+    expect((await api().get('/v1/domains/example.com/lists').set(h.auth).expect(200)).body).toEqual([]);
+    const owners = await h.pool.query("SELECT domain FROM domain_owners WHERE owner_subject = 'subject-9'");
+    expect(owners.rows).toEqual([{ domain: 'example.com' }]);
+    expect((await h.pool.query('SELECT * FROM list_owners')).rows).toEqual([]);
+  });
+
   it('asks Home about each account once per interval, then again after it', async () => {
     await createMailbox('jan.kowalski', 'subject-1');
     expect(await sync()).toMatchObject({ checked: 1 });
