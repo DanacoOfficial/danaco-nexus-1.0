@@ -13,6 +13,7 @@ import os
 import secrets
 import sys
 from datetime import date
+from decimal import Decimal
 from pathlib import Path
 
 from nexus_home import sync_usuwanie
@@ -21,6 +22,7 @@ from nexus_home.db import Database
 from nexus_home.dostep import PREFIKS_KLUCZA, skrot_klucza
 from nexus_home.oidc.klienci import APLIKACJE
 from nexus_home.oidc.klucze import magazyn
+from nexus_home.platnosci import marza
 from nexus_home.platnosci.alarm_przydzialu import platnosci_bez_przydzialu
 from nexus_home.platnosci.zdarzenia import ponow_zdarzenia, stan_dziennika
 from nexus_home.poczta import kolejka as kolejka_poczty
@@ -204,6 +206,39 @@ async def _zmiana_dokumentow(zapowiedz: zmiana_dokumentow.Zapowiedz, wyslij: boo
     )
 
 
+async def _marza(tygodnie: int, ustaw: list[str], usun: list[str], wyslij: bool) -> tuple[str, int]:
+    """Raport marży planów; ``ustaw``/``usun`` zmieniają parametry, ``wyslij`` wysyła go właścicielowi."""
+    zmiany: dict[str, Decimal | None] = {nazwa: None for nazwa in usun}
+    for pozycja in ustaw:
+        nazwa, _, surowa = pozycja.partition("=")
+        zmiany[nazwa.strip()] = marza.wartosc_parametru(nazwa.strip(), surowa)
+    for nazwa in usun:
+        marza.wartosc_parametru(nazwa, "0")
+    settings = get_settings()
+    database = Database(settings.database_url)
+    try:
+        await database.create_schema()
+        if zmiany:
+            await marza.ustaw_parametry(database, zmiany)
+        wiersze = await marza.zestawienie(database, tygodnie)
+        wynik = marza.raport(wiersze, await marza.parametry(database), tygodnie)
+    finally:
+        await database.close()
+    if not wyslij:
+        return wynik.tekst, 0
+    if not settings.raport_marzy_do:
+        return "Raport marży: brak adresu odbiorcy (NEXUS_HOME_RAPORT_MARZY_DO).", 1
+    try:
+        konto = smtp.wczytaj_konto(settings.poczta_plik)
+        tresc = wiadomosci.Wiadomosc("raport-marzy", wynik.temat, wynik.tekst, wynik.html)
+        od = wiadomosci.nadawca(settings, konto.adres)
+        email = wiadomosci.wiadomosc_email(tresc, settings.raport_marzy_do, od, "")
+        await asyncio.to_thread(smtp.wyslij, konto, email, settings.poczta_czas_polaczenia_s)
+    except smtp.BladPoczty as blad:
+        return f"Raport marży nie wyszedł: {blad}.", 1
+    return f"Raport marży „{wynik.temat}” wysłany na {settings.raport_marzy_do}.", 0
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="nexus-home-cli", description="Administracja Nexus Home")
     polecenia = parser.add_subparsers(dest="command", required=True)
@@ -258,6 +293,15 @@ def main(argv: list[str] | None = None) -> int:
     dokumenty.add_argument("--zmiana", action="append", required=True, help="Zdanie o zmianie (1-5 razy)")
     dokumenty.add_argument("--odsylacz", default="", help="Adres dokumentu (domyślnie strona pierwszego)")
     dokumenty.add_argument("--wyslij", action="store_true", help="Zakolejkuj (bez tego: podgląd)")
+    raport_marzy = polecenia.add_parser(
+        "marza", help="Tygodniowy raport marży planów: tabela na ekran albo e-mailem (--wyslij)"
+    )
+    raport_marzy.add_argument("--tygodnie", type=int, default=marza.TYGODNIE, help="Ile ostatnich tygodni")
+    raport_marzy.add_argument("--ustaw", action="append", default=[], help="Parametr NAZWA=WARTOŚĆ")
+    raport_marzy.add_argument("--usun", action="append", default=[], help="Usuń zapisany parametr NAZWA")
+    raport_marzy.add_argument(
+        "--wyslij", action="store_true", help="Wyślij na NEXUS_HOME_RAPORT_MARZY_DO (bez tego: ekran)"
+    )
     argumenty = parser.parse_args(argv)
 
     if argumenty.command == "schemat":
@@ -278,6 +322,16 @@ def main(argv: list[str] | None = None) -> int:
         return kod
     elif argumenty.command == "poczta":
         opis, kod = asyncio.run(_poczta(argumenty.dzialanie))
+        print(opis)
+        return kod
+    elif argumenty.command == "marza":
+        try:
+            opis, kod = asyncio.run(
+                _marza(argumenty.tygodnie, argumenty.ustaw, argumenty.usun, argumenty.wyslij)
+            )
+        except ValueError as blad:
+            print(str(blad), file=sys.stderr)
+            return 1
         print(opis)
         return kod
     elif argumenty.command == "zmiana-dokumentow":
