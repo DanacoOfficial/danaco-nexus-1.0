@@ -164,7 +164,12 @@ describe('domains', () => {
     expect(waiting.body.dkim.filter((key: { stage: string }) => key.stage === 'pending')).toHaveLength(2);
 
     await publishAll('example.com');
-    const promoted = await api().post('/v1/domains/example.com/dkim/advance').set(h.auth).expect(200);
+    // The periodic job advances every verified domain; the unverified one is skipped.
+    await api().post('/v1/domains').set(h.auth).send({ name: 'customer.example' }).expect(201);
+    const job = await api().post('/v1/domains/maintenance/advance-dkim').set(h.auth).expect(200);
+    expect(job.body).toEqual({ domains: 1, failed: 0 });
+    await api().post('/v1/domains/maintenance/advance-dkim').expect(401);
+    const promoted = await api().get('/v1/domains/example.com').set(h.auth).expect(200);
     expect(
       promoted.body.dkim.map((key: { selector: string; stage: string }) => `${key.selector}:${key.stage}`),
     ).toEqual(['nm202609e:retiring', 'nm202609e-1:active', 'nm202609r:retiring', 'nm202609r-1:active']);

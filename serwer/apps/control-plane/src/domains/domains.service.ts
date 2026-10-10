@@ -1,4 +1,4 @@
-import { Inject, Injectable } from '@nestjs/common';
+import { Inject, Injectable, Logger } from '@nestjs/common';
 import {
   type DnsQuery,
   generateMailZone,
@@ -59,6 +59,8 @@ function summarize(check: RecordCheck): VerificationResult['checks'][number] {
 
 @Injectable()
 export class DomainsService {
+  private readonly logger = new Logger(DomainsService.name);
+
   constructor(
     @Inject(APP_CONFIG) private readonly config: AppConfig,
     @Inject(STALWART) private readonly stalwart: StalwartAdminClient,
@@ -307,6 +309,23 @@ export class DomainsService {
       }
     }
     return this.get(domain.name);
+  }
+
+  /** Periodic job (maintenance.sh): moves every verified domain's DKIM rotation forward. */
+  async advanceAllDkim(): Promise<{ domains: number; failed: number }> {
+    let domains = 0;
+    let failed = 0;
+    for (const domain of await this.store.domains()) {
+      if (domain.verifiedAt === null) continue;
+      domains += 1;
+      try {
+        await this.advanceDkim(domain.name);
+      } catch (error) {
+        failed += 1;
+        this.logger.warn(`DKIM rotation step failed for ${domain.name}: ${String(error)}`);
+      }
+    }
+    return { domains, failed };
   }
 
   async remove(name: string, actor: string): Promise<void> {

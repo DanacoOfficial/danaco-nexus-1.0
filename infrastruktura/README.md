@@ -31,7 +31,8 @@ Konta są wyłącznie w Nexus Home (`HOME_URL`): aplikacje logują klientami OID
 
 `scripts/maintenance.sh` wywołuje zadania płaszczyzny sterowania tokenem usługowym
 (`control_plane_service_token`): `end-probations` i `sync-accounts` (skrzynki kont usuniętych z Nexus Home)
-co godzinę oraz `apply-retention` (retencja poczty organizacji) raz na dobę. W Compose robi to usługa `maintenance` (`maintenance.sh loop`, godzina
+co godzinę oraz raz na dobę `apply-retention` (retencja poczty organizacji), `purge-trace` (ślad wiadomości
+starszy niż `TRACE_RETENTION_DAYS`, ADR-0019) i `advance-dkim` (kolejny krok rotacji kluczy DKIM domen). W Compose robi to usługa `maintenance` (`maintenance.sh loop`, godzina
 retencji UTC w `RETENTION_HOUR`, domyślnie 3), w Helm — CronJoby `maintenance-<zadanie>` z harmonogramem
 `maintenance.jobs` (kopia skryptu w `helm/nexus-mail/files`, zgodność pilnuje `make check`).
 

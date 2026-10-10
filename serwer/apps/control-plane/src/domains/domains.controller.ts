@@ -23,6 +23,12 @@ export class DomainsController {
     return this.domains.list();
   }
 
+  @Post('maintenance/advance-dkim')
+  @HttpCode(200)
+  advanceAll(): Promise<{ domains: number; failed: number }> {
+    return this.domains.advanceAllDkim();
+  }
+
   @Post()
   @BodySchema(CreateDomainSchema)
   create(@Body() body: unknown, @Actor() actor: string): Promise<DomainView> {

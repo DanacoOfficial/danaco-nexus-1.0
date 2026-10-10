@@ -136,6 +136,14 @@ describe('message trace', () => {
     h.now.value = new Date('2026-11-01T00:00:00Z');
     expect(await trace.purge()).toBe(2);
   });
+
+  it('runs the purge as a periodic job behind the service token', async () => {
+    await ingest().expect(200);
+    await api().post('/v1/trace/maintenance/purge').expect(401);
+    h.now.value = new Date('2026-11-01T00:00:00Z');
+    const job = await api().post('/v1/trace/maintenance/purge').set(h.auth).expect(200);
+    expect(job.body).toEqual({ deleted: 2 });
+  });
 });
 
 describe('trace helpers', () => {

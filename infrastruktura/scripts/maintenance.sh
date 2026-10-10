@@ -2,9 +2,9 @@
 # Periodic maintenance calls of the control plane (nexus-mail-server README, "Zadania okresowe").
 #   maintenance.sh run <job>   one call (Helm CronJob)
 #   maintenance.sh loop        scheduler for Compose: end-probations and sync-accounts hourly,
-#                              apply-retention daily
-# Jobs: end-probations, sync-accounts, apply-retention. Environment: CONTROL_PLANE_URL, CONTROL_PLANE_TOKEN_FILE,
-# RETENTION_HOUR (UTC hour of the daily retention run, default 3).
+#                              apply-retention, purge-trace and advance-dkim daily
+# Jobs: end-probations, sync-accounts, apply-retention, purge-trace, advance-dkim. Environment: CONTROL_PLANE_URL,
+# CONTROL_PLANE_TOKEN_FILE, RETENTION_HOUR (UTC hour of the daily runs, default 3).
 set -eu
 
 : "${CONTROL_PLANE_URL:?CONTROL_PLANE_URL is required}"
@@ -20,6 +20,8 @@ run() {
     end-probations) path=/v1/mailboxes/maintenance/end-probations ;;
     sync-accounts) path=/v1/mailboxes/maintenance/sync-accounts ;;
     apply-retention) path=/v1/organizations/maintenance/apply-retention ;;
+    purge-trace) path=/v1/trace/maintenance/purge ;;
+    advance-dkim) path=/v1/domains/maintenance/advance-dkim ;;
     *) echo "unknown job: $1" >&2; return 2 ;;
   esac
   token=$(cat "$CONTROL_PLANE_TOKEN_FILE")
@@ -38,6 +40,8 @@ loop() {
     run sync-accounts || true
     today=$(date -u +%Y-%m-%d)
     if [ "$(date -u +%H)" -ge "$RETENTION_HOUR" ] && [ "$last_retention" != "$today" ]; then
+      run purge-trace || true
+      run advance-dkim || true
       run apply-retention && last_retention=$today
     fi
     sleep 3600
@@ -47,5 +51,5 @@ loop() {
 case "${1:-}" in
   run) run "${2:?job name required}" ;;
   loop) loop ;;
-  *) echo "usage: $0 run <end-probations|sync-accounts|apply-retention> | loop" >&2; exit 2 ;;
+  *) echo "usage: $0 run <end-probations|sync-accounts|apply-retention|purge-trace|advance-dkim> | loop" >&2; exit 2 ;;
 esac
