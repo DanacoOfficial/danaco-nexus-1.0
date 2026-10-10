@@ -288,8 +288,21 @@ export class PortalService {
     target: string = domain,
   ): Promise<void> {
     const found = await this.controlPlane.domain(domain);
-    // A domain of another organization is reported as missing, like one that does not exist.
-    if (found.organizationId !== organizationId) throw new PortalNotFound();
+    // A domain of another organization is reported as missing, like one that does not exist, but the
+    // attempt is audited like every other refusal.
+    if (found.organizationId !== organizationId) {
+      const actor = await this.roles.actorFor(subject, organizationId);
+      await this.audit.record({
+        actor: subject,
+        role: actor?.role ?? null,
+        operation,
+        organizationId,
+        target,
+        outcome: 'denied',
+        reason: 'organization',
+      });
+      throw new PortalNotFound();
+    }
     await this.guard(subject, operation, organizationId, target);
   }
 
