@@ -341,6 +341,53 @@ describe('mail app', () => {
     expect(screen.queryByRole('heading', { name: t.rules })).toBeNull();
   });
 
+  it('keeps one draft per compose window while mailbox counts change', async () => {
+    let created = 0;
+    const saveDraft = vi.fn((_draft: unknown, _folder: string, id?: string) =>
+      Promise.resolve(id ?? `d${String(++created)}`),
+    );
+    hoisted.open.mockResolvedValue({
+      accountId: 'acc',
+      emails: () => Promise.resolve({ list: [] }),
+      conversation: () => Promise.resolve([]),
+      saveDraft,
+    });
+    render(<MailApp email="jan@example.com" name="Jan" locale="pl" />);
+    await waitFor(() => {
+      expect(controller.calls.length).toBeGreaterThan(0);
+    });
+    const folders = () => [
+      mailbox('i', 'inbox', 'Odebrane'),
+      mailbox('d', 'drafts', 'Szkice'),
+      mailbox('s', 'sent', 'Wysłane'),
+    ];
+    controller.set({ mailboxes: folders() });
+    const typeSubject = async (subject: string, saves: number) => {
+      const dialog = await screen.findByRole('dialog');
+      await screen.findByText('Jan <jan@example.com>');
+      const [to, , , subjectInput] = dialog.querySelectorAll('input');
+      fireEvent.change(to!, { target: { value: 'anna@example.com' } });
+      fireEvent.change(subjectInput!, { target: { value: subject } });
+      await waitFor(
+        () => {
+          expect(saveDraft).toHaveBeenCalledTimes(saves);
+        },
+        { timeout: 4000 },
+      );
+    };
+    fireEvent.keyDown(window, { key: 'c' });
+    await typeSubject('Pierwszy', 1);
+    // New counts of the folders (a new state object) must not start a second draft.
+    controller.set({ mailboxes: folders() });
+    await typeSubject('Pierwszy szkic', 2);
+    expect(saveDraft.mock.calls.map((call) => call[2])).toEqual([undefined, 'd1']);
+    fireEvent.click(screen.getByText(t.discard));
+    // A new window is a new message: it does not replace the first window's draft.
+    fireEvent.keyDown(window, { key: 'c' });
+    await typeSubject('Drugi', 3);
+    expect(saveDraft.mock.calls.at(-1)?.[2]).toBeUndefined();
+  }, 15_000);
+
   it('redirects to sign-in on 401 and reports other failures', async () => {
     const assign = vi.fn();
     vi.stubGlobal('location', { ...window.location, assign });
