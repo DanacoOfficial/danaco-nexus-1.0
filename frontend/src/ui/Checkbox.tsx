@@ -24,7 +24,9 @@ export const Checkbox = forwardRef<HTMLButtonElement, CheckboxProps>(function Ch
   ref,
 ) {
   const id = useId();
-  const opisane = [description ? `${id}-opis` : null, describedBy || null].filter(Boolean).join(" ") || undefined;
+  const opisane =
+    [description ? `${id}-opis` : null, error ? `${id}-blad` : null, describedBy || null].filter(Boolean).join(" ") ||
+    undefined;
   const mieszany = checked === "mixed";
   const oznaczony = checked === true;
 
@@ -64,7 +66,7 @@ export const Checkbox = forwardRef<HTMLButtonElement, CheckboxProps>(function Ch
         </p>
       ) : null}
       {error ? (
-        <p className="text-danger" style={{ font: "var(--text-style-caption)" }}>
+        <p id={`${id}-blad`} className="text-danger" style={{ font: "var(--text-style-caption)" }}>
           {error}
         </p>
       ) : null}

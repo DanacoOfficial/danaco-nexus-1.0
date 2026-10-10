@@ -182,6 +182,13 @@ describe("pola formularzy", () => {
     expect(zmiana).toHaveBeenCalledWith(true);
   });
 
+  it("Checkbox wskazuje własny komunikat błędu w aria-describedby", () => {
+    render(<Checkbox checked={false} onChange={() => undefined} label="Zgoda" error="Zaznacz zgodę, aby kontynuować." />);
+    const pole = screen.getByRole("checkbox", { name: "Zgoda" });
+    const opis = pole.getAttribute("aria-describedby") ?? "";
+    expect(document.getElementById(opis)?.textContent).toBe("Zaznacz zgodę, aby kontynuować.");
+  });
+
   it("Switch przełącza i opisuje stan", () => {
     const zmiana = vi.fn();
     render(<Switch checked={false} onChange={zmiana} label="Indeksuj nowe pliki" description="Działa od razu" />);
