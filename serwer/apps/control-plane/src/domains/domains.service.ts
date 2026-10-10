@@ -128,10 +128,14 @@ export class DomainsService {
     }
   }
 
+  private async serve(name: string): Promise<void> {
+    await this.stalwart.createDomain(name, { reportAddress: `dmarc@${this.config.REPORT_DOMAIN}` });
+  }
+
   /**
-   * System domains are trusted and sign at once. Customer domains get pending keys that start
-   * signing only after ownership and the DKIM records are verified, so no mail leaves signed by a
-   * key that recipients cannot look up.
+   * System domains are served and sign at once. A customer domain reaches the mail server only after
+   * its ownership is verified: a served domain is local, so an unverified `gmail.com` would divert
+   * the platform's mail for it. Its keys start pending and sign once their records are visible.
    */
   async create(rawName: string, organizationId: string | null, actor: string): Promise<DomainView> {
     const name = normalizeDomain(rawName);
@@ -142,11 +146,15 @@ export class DomainsService {
     // A system domain the mail server already serves (its plan creates it, with the DKIM keys of the plan)
     // is adopted as it is: recorded here, without a second domain or keys of the control plane.
     let adopted = false;
-    try {
-      await this.stalwart.createDomain(name, { reportAddress: `dmarc@${this.config.REPORT_DOMAIN}` });
-    } catch (error) {
-      if (!(system && error instanceof StalwartError && error.type === 'primaryKeyViolation')) throw error;
-      adopted = true;
+    if (system) {
+      try {
+        await this.serve(name);
+      } catch (error) {
+        if (!(error instanceof StalwartError && error.type === 'primaryKeyViolation')) throw error;
+        adopted = true;
+      }
+    } else if ((await this.stalwart.listDomains()).some((served) => served.name === name)) {
+      throw new DomainProblem(409, 'domain-exists', 'Domain already exists');
     }
     const now = this.clock();
     await this.store.insertDomain({
@@ -156,7 +164,7 @@ export class DomainsService {
       ownershipToken: randomBytes(24).toString('base64url'),
       verifiedAt: system ? now : null,
     });
-    if (!adopted) await this.addKeys(name, system ? 'active' : 'pending');
+    if (system && !adopted) await this.addKeys(name, 'active');
     await this.store.audit({
       actor,
       action: 'domain.create',
@@ -231,17 +239,25 @@ export class DomainsService {
     });
   }
 
-  /** Checks the published records; the first successful check marks ownership and enables signing. */
+  /**
+   * Checks the published records. The first successful check marks ownership, serves the domain and
+   * creates its pending keys; later checks let the keys sign once their records are visible.
+   */
   async verify(name: string, actor: string): Promise<VerificationResult> {
     const domain = await this.require(name);
     const { ready, checks } = await verifyZone(await this.records(domain.name), this.dns);
     if (ready && domain.verifiedAt === null) {
-      await this.store.markDomainVerified(domain.name, this.clock());
-      // A customer domain's first key pair was created pending and can sign from now on.
-      for (const key of await this.store.dkimKeys(domain.name)) {
-        if (key.stage === 'pending') await this.setStage(key, 'active');
+      try {
+        await this.serve(domain.name);
+      } catch (error) {
+        // Served by an earlier attempt that stopped before the domain was marked verified.
+        if (!(error instanceof StalwartError && error.type === 'primaryKeyViolation')) throw error;
       }
+      if ((await this.store.dkimKeys(domain.name)).length === 0) await this.addKeys(domain.name, 'pending');
+      await this.store.markDomainVerified(domain.name, this.clock());
       await this.store.audit({ actor, action: 'domain.verify', target: domain.name });
+    } else if (ready && (await this.store.dkimKeys(domain.name)).every((key) => key.stage !== 'active')) {
+      await this.advanceDkim(domain.name);
     }
     return { domain: domain.name, ready, checks: checks.map(summarize) };
   }
@@ -299,7 +315,8 @@ export class DomainsService {
       throw new DomainProblem(409, 'domain-in-use', 'Delete the mailboxes of the domain first');
     }
     for (const key of await this.store.dkimKeys(domain.name)) await this.stalwart.deleteDkimKey(key.id);
-    await this.stalwart.deleteDomain(domain.name);
+    // An unverified customer domain never reached the mail server.
+    if (domain.verifiedAt !== null) await this.stalwart.deleteDomain(domain.name);
     await this.store.deleteDomain(domain.name);
     await this.store.audit({ actor, action: 'domain.delete', target: domain.name });
   }
