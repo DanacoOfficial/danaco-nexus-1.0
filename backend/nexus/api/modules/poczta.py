@@ -524,16 +524,16 @@ async def pending_cancel(action_id: uuid.UUID, request: Request) -> dict[str, An
     return oczekujace.payload(updated)
 
 
-async def _attachments(request: Request, file_ids: list[str]) -> list[Attachment]:
+async def _attachments(request: Request, file_ids: list[str], owner: uuid.UUID) -> list[Attachment]:
     if not file_ids:
         return []
     storage: FileStorage = request.app.state.storage
     limit = _settings(request).poczta_attachments_limit_mb * 1024 * 1024
     ids = [uuid.UUID(file_id) for file_id in file_ids]
+    # Identyfikatory przychodzą z formularza; plik innego konta odpowiada jak nieistniejący.
+    zapytanie = select(StoredFile).where(StoredFile.id.in_(ids), StoredFile.owner_id == owner)
     async with _database(request).session() as session:
-        records = {
-            r.id: r for r in (await session.scalars(select(StoredFile).where(StoredFile.id.in_(ids)))).all()
-        }
+        records = {r.id: r for r in (await session.scalars(zapytanie)).all()}
     if len(records) != len(set(ids)):
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Nie znaleziono części załączników.")
     if sum(record.size for record in records.values()) > limit:
@@ -570,7 +570,7 @@ async def pending_to_drafts(
     """Zapisuje oczekującą wiadomość jako szkic w skrzynce (folder Szkice)."""
     record = await _pending(request, action_id)
     data = dict(record.payload or {})
-    attachments = await _attachments(request, data.get("file_ids") or [])
+    attachments = await _attachments(request, data.get("file_ids") or [], owner)
     settings = _settings(request)
 
     def work(client: MailClient) -> str:
@@ -596,7 +596,7 @@ async def send(
     try:
         if not data.get("to"):
             raise MailError("Wiadomość nie ma adresata.")
-        attachments = await _attachments(request, data.get("file_ids") or [])
+        attachments = await _attachments(request, data.get("file_ids") or [], owner)
         config, message = await asyncio.to_thread(_message, settings, data, attachments, owner)
         await asyncio.to_thread(
             send_message, config, message, data.get("bcc") or [], settings.poczta_timeout_s
