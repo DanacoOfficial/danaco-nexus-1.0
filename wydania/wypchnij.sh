@@ -218,7 +218,7 @@ porownaj_platforme() {
 przeladuj() {
   [ $# -gt 0 ] || return 0
   systemctl daemon-reload 2>/dev/null || sudo systemctl daemon-reload
-  local plik
+  local plik bledy=0
   for jednostka in "$@"; do
     # Instancja szablonu (np. nexus-one@przedsionek.service) ma plik szablonu nexus-one@.service:
     # list-unit-files nie wypisuje instancji.
@@ -229,8 +229,14 @@ przeladuj() {
       mow "pominięto: nie ma jednostki $jednostka"
       continue
     fi
-    systemctl restart "$jednostka" 2>/dev/null || sudo systemctl restart "$jednostka"
+    # Porażka jednej jednostki nie przerywa restartu pozostałych; wynik zbiorczy decyduje wołający
+    # (na produkcji: automatyczne cofnięcie, zamiast wyjścia z set -e na nowej wersji bez cofnięcia).
+    systemctl restart "$jednostka" 2>/dev/null || sudo systemctl restart "$jednostka" || {
+      mow "BŁĄD: restart $jednostka nie powiódł się"
+      bledy=1
+    }
   done
+  return "$bledy"
 }
 
 # Hak aplikacji po przełączeniu etapu; jego komunikaty idą na ekran i do dziennika promocji.
@@ -397,10 +403,11 @@ case "$ETAP" in
     } | grep -vxF -e "$ZNACZNIK" | bez_powtorzen)
     zapisz_punkty_przywracania "${LISTA[@]}"
     przestaw "$BIEZACA" "$WERSJE/$ZNACZNIK"
-    przeladuj "${JEDNOSTKI_PRODUKCJI[@]}"
     COFNIECIE="$(znacznik_z "$PRZYWRACANIE/1")"
     NIEUDANE=""
-    if ! po_przelaczeniu "$ZNACZNIK"; then
+    if ! przeladuj "${JEDNOSTKI_PRODUKCJI[@]}"; then
+      NIEUDANE="restart jednostek produkcji"
+    elif ! po_przelaczeniu "$ZNACZNIK"; then
       NIEUDANE="krok po przełączeniu produkcji (hak po_przelaczeniu_aplikacji)"
     elif ! test_dymny produkcja; then
       NIEUDANE="test dymny produkcji"
