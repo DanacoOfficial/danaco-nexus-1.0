@@ -427,6 +427,10 @@ def test_zakup_uzywa_ceny_z_konfiguracji(
     sesja = atrapa.sesje_checkout[-1]
     assert sesja["line_items"] == [{"price": CENA_ROK, "quantity": 1}]
     assert sesja["mode"] == "subscription" and sesja["client_reference_id"] == KONTO_TESTOWE
+    # Ceny planów w Stripe są netto: VAT dolicza Stripe Tax z adresu klienta.
+    assert sesja["automatic_tax"] == {"enabled": True}
+    assert sesja["billing_address_collection"] == "required"
+    assert sesja["customer_update"] == {"address": "auto", "name": "auto"}
     assert "1" not in json.dumps(sesja.get("amount", ""))
     assert sesja["success_url"].startswith("https://danaco-nexus.test/konto/plany?zakup=udany")
     assert atrapa.klienci[KLIENT_STRIPE]["email"] == ADRES_TESTOWY
@@ -2008,7 +2012,52 @@ def test_dahlia_zakup_subskrypcji_wiaze_konto_z_klientem(client: TestClient, set
     assert wyslij_zdarzenie(client, zdarzenie("invoice.paid", faktura, "evt_dahlia_7")).json()["obsluzone"]
     zapisana = faktura_z_bazy(settings, "in_dahlia_4")
     assert zapisana is not None and zapisana.uzytkownik == KONTO_KLIENTA
-    assert ksiega_klienta(settings) == (PROFESSIONAL.kredyty_okresowo, ["odnowienie"])
+    # Plan roczny: faktura opłaca dwanaście miesięcy pracy, więc daje dwanaście przydziałów.
+    assert ksiega_klienta(settings) == (PROFESSIONAL.kredyty_okresowo * 12, ["odnowienie"])
+
+
+def faktura_okresu(identyfikator: str, powod: str, pozycje: list[tuple[str, int]]) -> dict[str, Any]:
+    """Opłacona faktura subskrypcji z pozycjami (klucz ceny, kwota) jednego okresu rozliczenia."""
+    return {
+        **faktura_subskrypcji(identyfikator, sum(max(kwota, 0) for _, kwota in pozycje), powod),
+        "lines": {
+            "data": [
+                {
+                    "id": f"il_{identyfikator}_{numer}",
+                    "amount": kwota,
+                    "period": {"start": 1_771_200_000, "end": 1_773_878_400},
+                    "price": {
+                        "id": f"price_{klucz}", "lookup_key": klucz, "recurring": {"interval": "month"}
+                    },
+                }
+                for numer, (klucz, kwota) in enumerate(pozycje)
+            ]
+        },
+    }
+
+
+def test_przelaczanie_planow_w_okresie_nie_dokłada_kredytow(client: TestClient, settings: Settings) -> None:
+    """Zmiana planu w trakcie okresu daje tylko brakującą część przydziału nowego planu.
+
+    Przejście w dół i z powrotem w górę (dopłata pokryta saldem klienta w Stripe) nie dopisuje
+    drugiego pełnego przydziału, a przejście w górę dopłaca tylko różnicę.
+    """
+    zakup = faktura_okresu("in_okres_1", "subscription_create", [("nexus_premium_month", 8_900)])
+    wyslij_zdarzenie(client, zdarzenie("invoice.paid", zakup, "evt_okres_1"))
+    assert ksiega_klienta(settings)[0] == PREMIUM.kredyty_okresowo
+    zmiana_w_gore = [("nexus_premium_month", -8_000), ("nexus_professional_month", 22_000)]
+    w_gore = faktura_okresu("in_okres_2", "subscription_update", zmiana_w_gore)
+    wyslij_zdarzenie(client, zdarzenie("invoice.paid", w_gore, "evt_okres_2"))
+    assert ksiega_klienta(settings)[0] == PROFESSIONAL.kredyty_okresowo
+    zmiana_w_dol = [("nexus_professional_month", -22_000), ("nexus_premium_month", 8_000)]
+    w_dol = faktura_okresu("in_okres_3", "subscription_update", zmiana_w_dol)
+    wyslij_zdarzenie(client, zdarzenie("invoice.paid", w_dol, "evt_okres_3"))
+    znowu_w_gore = faktura_okresu("in_okres_4", "subscription_update", zmiana_w_gore)
+    wyslij_zdarzenie(client, zdarzenie("invoice.paid", znowu_w_gore, "evt_okres_4"))
+    saldo, powody = ksiega_klienta(settings)
+    assert saldo == PROFESSIONAL.kredyty_okresowo
+    # Każda faktura ma wpis w księdze (także zerowy), więc alarm przydziału jej nie zgłasza.
+    assert powody == ["odnowienie"] * 4
 
 
 def test_dahlia_doladowanie_i_jego_faktura(
@@ -2030,6 +2079,9 @@ def test_dahlia_doladowanie_i_jego_faktura(
     kasa = atrapa.sesje_checkout[-1]
     assert kasa["mode"] == "payment"
     assert kasa["line_items"][0]["price_data"]["unit_amount"] == 5_000
+    # Kwota doładowania to cena konsumencka z VAT; podatek wylicza Stripe Tax.
+    assert kasa["line_items"][0]["price_data"]["tax_behavior"] == "inclusive"
+    assert kasa["automatic_tax"] == {"enabled": True}
     assert kasa["metadata"]["uzytkownik"] == KONTO_TESTOWE
     przed = migawka_bazy(settings)
 
@@ -2059,6 +2111,13 @@ def test_dahlia_doladowanie_i_jego_faktura(
     assert saldo == 1_500
     zapisana = faktura_z_bazy(settings, "in_doladowanie_1")
     assert zapisana is not None and zapisana.uzytkownik == KONTO_TESTOWE
+
+
+def test_doladowanie_liczy_kredyty_z_kwoty_przed_podatkiem(client: TestClient, settings: Settings) -> None:
+    """Sesja z podatkiem doliczonym do kwoty: kredyty liczy kwota pozycji, a nie suma z VAT."""
+    sesja = {**sesja_doladowania(KONTO_KLIENTA), "amount_subtotal": 5_000, "amount_total": 6_150}
+    wyslij_zdarzenie(client, zdarzenie("checkout.session.completed", sesja, "evt_doladowanie_vat"))
+    assert ksiega_klienta(settings) == (kredyty.kredyty_za_kwote(5_000), ["zakup"])
 
 
 def test_dahlia_subskrypcja_bierze_okres_z_pozycji(client: TestClient, settings: Settings) -> None:

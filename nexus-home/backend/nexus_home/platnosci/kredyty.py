@@ -225,6 +225,7 @@ async def przydziel(
     powod: str,
     opis: str = "",
     klucz_stripe: str | None = None,
+    szczegoly: dict[str, Any] | None = None,
 ) -> int:
     """Dopisuje kredyty do konta (zakup, odnowienie planu, konto testowe, korekta).
 
@@ -233,7 +234,7 @@ async def przydziel(
     """
     if ile <= 0:
         return (await stan(database, owner)).saldo
-    return await _zapisz(database, owner, ile, powod, opis, klucz_stripe=klucz_stripe)
+    return await _zapisz(database, owner, ile, powod, opis, szczegoly=szczegoly, klucz_stripe=klucz_stripe)
 
 
 async def obciaz(
@@ -324,6 +325,41 @@ async def przydziel_z_planu(
         # Wpis zerowy: faktura planu bez asystenta jest rozliczona, więc alarm przydziału jej nie zgłasza.
         return await _zapisz(database, owner, 0, powod, opis, klucz_stripe=klucz_stripe)
     return await przydziel(database, owner, pozycja.kredyty_okresowo, powod, opis, klucz_stripe)
+
+
+async def przydzielone_w_okresie(database: Database, owner: uuid.UUID, okres_rozliczenia: str) -> int:
+    """Suma przydziałów planu zapisanych z danym kluczem okresu rozliczenia (subskrypcja i koniec okresu)."""
+    async with database.session() as session:
+        wpisy = (
+            await session.scalars(
+                select(RuchKredytow).where(
+                    RuchKredytow.owner_id == owner, RuchKredytow.klucz_stripe.is_not(None)
+                )
+            )
+        ).all()
+    return sum(
+        int(wpis.zmiana)
+        for wpis in wpisy
+        if int(wpis.zmiana) > 0 and (wpis.szczegoly or {}).get("okres_rozliczenia") == okres_rozliczenia
+    )
+
+
+async def przydziel_okres_planu(
+    database: Database,
+    owner: uuid.UUID,
+    plan_nazwa: str,
+    ile: int,
+    klucz_stripe: str,
+    okres_rozliczenia: str | None,
+) -> int:
+    """Przydział z opłaconej faktury planu; wpis (także zerowy) zamyka fakturę dla alarmu przydziału."""
+    szczegoly = {"okres_rozliczenia": okres_rozliczenia} if okres_rozliczenia else None
+    opis = f"Plan {plan_nazwa}"
+    if ile <= 0:
+        return await _zapisz(
+            database, owner, 0, "odnowienie", opis, szczegoly=szczegoly, klucz_stripe=klucz_stripe
+        )
+    return await przydziel(database, owner, ile, "odnowienie", opis, klucz_stripe, szczegoly)
 
 
 async def sprawdz_przed_zleceniem(database: Database, owner: uuid.UUID) -> None:
