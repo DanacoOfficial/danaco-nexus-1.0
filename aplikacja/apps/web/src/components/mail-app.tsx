@@ -82,6 +82,27 @@ interface Ready {
   /** Mail notifications while the webmail is closed (Web Push). */
   push: WebPushApi;
   stop: () => void;
+  /** Sign-out: closes the replica and deletes the local copy of every account above. */
+  forget: () => Promise<void>;
+}
+
+/**
+ * Settles once the deletion is done or queued: a database still open in another tab is
+ * deleted when that tab closes, and a failed local cleanup must not block signing out.
+ */
+export function deleteReplica(factory: IDBFactory, name: string): Promise<void> {
+  return new Promise((resolve) => {
+    const deleting = factory.deleteDatabase(name);
+    deleting.onsuccess = () => {
+      resolve();
+    };
+    deleting.onerror = () => {
+      resolve();
+    };
+    deleting.onblocked = () => {
+      resolve();
+    };
+  });
 }
 
 /** "Name <address>" entries of the cards matching the typed text. */
@@ -150,6 +171,12 @@ async function connect(
     unified,
     push: new WebPushApi(client),
     stop,
+    forget: async () => {
+      stop();
+      store.close();
+      const ids = new Set([api.accountId, ...mailAccounts.map((account) => account.id)]);
+      await Promise.all([...ids].map((id) => deleteReplica(indexedDB, IndexedDbStore.databaseName(id))));
+    },
   };
 }
 
@@ -509,11 +536,15 @@ export function MailApp({ email, name, locale, assistant = false, settingsUrl }:
             method="post"
             onSubmit={(event) => {
               event.preventDefault();
-              void fetch('/auth/logout', { method: 'POST', headers: { 'x-requested-with': 'nexus' } })
-                .then((response) => response.json() as Promise<{ location: string }>)
-                .then((body) => {
-                  window.location.assign(body.location);
-                });
+              // Mail stored in the browser goes with the session, so the next person sees none of it.
+              void Promise.all([
+                fetch('/auth/logout', { method: 'POST', headers: { 'x-requested-with': 'nexus' } }).then(
+                  (response) => response.json() as Promise<{ location: string }>,
+                ),
+                ready?.forget(),
+              ]).then(([body]) => {
+                window.location.assign(body.location);
+              });
             }}
           >
             <button type="submit" className="rounded-lg px-3 py-1 text-accent hover:bg-hover">

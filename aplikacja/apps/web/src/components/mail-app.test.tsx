@@ -56,7 +56,10 @@ vi.mock('@nexus-mail/jmap-client', async (original) => ({
 }));
 
 vi.mock('@nexus-mail/sync', () => ({
-  IndexedDbStore: { open: () => Promise.resolve({}) },
+  IndexedDbStore: {
+    open: () => Promise.resolve({ close: () => undefined }),
+    databaseName: (accountId: string) => `nexus-mail:${accountId}`,
+  },
   SyncEngine: class {},
 }));
 
@@ -110,7 +113,19 @@ vi.mock('../client/notifications', () => ({
   enableNotifications: (...args: unknown[]) => hoisted.enable(...args) as Promise<string>,
 }));
 
-const { MailApp } = await import('./mail-app');
+const { MailApp, deleteReplica } = await import('./mail-app');
+
+describe('deleteReplica', () => {
+  it('settles on success, failure and a database blocked by another tab', async () => {
+    for (const outcome of ['onsuccess', 'onerror', 'onblocked'] as const) {
+      const deleting: Partial<Record<typeof outcome, () => void>> = {};
+      const factory = { deleteDatabase: () => deleting } as unknown as IDBFactory;
+      const settled = deleteReplica(factory, 'nexus-mail:acc');
+      deleting[outcome]?.();
+      await expect(settled).resolves.toBeUndefined();
+    }
+  });
+});
 
 beforeAll(() => {
   Object.defineProperty(HTMLElement.prototype, 'offsetHeight', { configurable: true, get: () => 800 });
@@ -221,10 +236,20 @@ describe('mail app', () => {
     fireEvent.click(screen.getByText(t.compose));
     expect(screen.getByRole('dialog')).toBeTruthy();
     fireEvent.click(screen.getByText(t.discard));
+    const deleted: string[] = [];
+    vi.stubGlobal('indexedDB', {
+      deleteDatabase: (name: string) => {
+        deleted.push(name);
+        const deleting: { onsuccess?: () => void } = {};
+        queueMicrotask(() => deleting.onsuccess?.());
+        return deleting;
+      },
+    });
     fireEvent.click(screen.getByText(t.signOut));
     await waitFor(() => {
       expect(assign).toHaveBeenCalledWith('/bye');
     });
+    expect(deleted).toEqual(['nexus-mail:acc']);
     vi.unstubAllGlobals();
     vi.stubGlobal('indexedDB', {});
   });
