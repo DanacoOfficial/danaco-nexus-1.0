@@ -52,8 +52,11 @@ export class HomeUnavailableError extends Error {
   }
 }
 
-function access(body: unknown): HomeAccess {
-  const parsed = AccessSchema.parse(body);
+/** A malformed answer of Home is an upstream failure, not a validation error of the caller's request. */
+async function access(response: Response): Promise<HomeAccess> {
+  const result = AccessSchema.safeParse(await response.json().catch(() => null));
+  if (!result.success) throw new HomeUnavailableError(response.status);
+  const parsed = result.data;
   return {
     subject: parsed.sub,
     access: parsed.dostep,
@@ -65,22 +68,27 @@ function access(body: unknown): HomeAccess {
 
 /** `/api/dostep` of Nexus Home: with the person's token, or with the application key and `sub`. */
 export function homeAccounts(config: HomeConfig, fetchImpl: typeof fetch = fetch): HomeAccounts {
-  const ask = async (path: string, bearer: string): Promise<Response> =>
-    fetchImpl(`${base(config.HOME_ISSUER)}${path}`, {
-      headers: { authorization: `Bearer ${bearer}`, accept: 'application/json' },
-      signal: AbortSignal.timeout(10_000),
-    });
+  const ask = async (path: string, bearer: string): Promise<Response> => {
+    try {
+      return await fetchImpl(`${base(config.HOME_ISSUER)}${path}`, {
+        headers: { authorization: `Bearer ${bearer}`, accept: 'application/json' },
+        signal: AbortSignal.timeout(10_000),
+      });
+    } catch {
+      throw new HomeUnavailableError(0);
+    }
+  };
   return {
     async byToken(token) {
       const response = await ask(`/api/dostep/ja?aplikacja=${APPLICATION}`, token);
       if (response.status === 401) return null;
       if (!response.ok) throw new HomeUnavailableError(response.status);
-      return access(await response.json());
+      return access(response);
     },
     async bySubject(subject) {
       const response = await ask(`/api/dostep/konta/${encodeURIComponent(subject)}`, config.HOME_APP_KEY);
       if (!response.ok) throw new HomeUnavailableError(response.status);
-      return access(await response.json());
+      return access(response);
     },
   };
 }

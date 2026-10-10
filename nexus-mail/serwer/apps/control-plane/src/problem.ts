@@ -2,6 +2,7 @@ import { type ArgumentsHost, Catch, type ExceptionFilter, HttpException, Logger 
 import { StalwartError } from '@nexus-mail/stalwart-client';
 import type { Response } from 'express';
 import { ZodError } from 'zod';
+import { HomeUnavailableError } from './home.js';
 
 const PROBLEM_BASE = 'https://docs.danaco-nexus.pl/nexus-mail/problems/';
 
@@ -80,6 +81,15 @@ export function toProblem(error: unknown, instance: string): ProblemDocument {
       status,
       instance,
       detail: status === 502 ? 'The mail server did not complete the request.' : error.message,
+    };
+  }
+  if (error instanceof HomeUnavailableError) {
+    return {
+      type: `${PROBLEM_BASE}home-unavailable`,
+      title: 'Bad Gateway',
+      status: 502,
+      instance,
+      detail: 'Nexus Home did not answer the access check.',
     };
   }
   if (error instanceof HttpException) {

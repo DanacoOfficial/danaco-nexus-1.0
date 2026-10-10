@@ -1,6 +1,7 @@
 import { createLocalJWKSet, exportJWK, generateKeyPair, type JWK, SignJWT } from 'jose';
 import { describe, expect, it } from 'vitest';
 import { HomeUnavailableError, homeAccounts, homeTokenVerifier } from './home.js';
+import { toProblem } from './problem.js';
 import { HOME_ISSUER, testConfig } from './test-support/harness.js';
 
 async function setup() {
@@ -127,7 +128,18 @@ describe('Nexus Home access decisions', () => {
   it('treats 401 as an ended session and other errors as Home being unavailable', async () => {
     expect(await home(401).accounts.byToken('t')).toBeNull();
     await expect(home(503).accounts.byToken('t')).rejects.toBeInstanceOf(HomeUnavailableError);
-    await expect(home(200, { sub: 1 }).accounts.byToken('t')).rejects.toThrow();
+    await expect(home(200, { sub: 1 }).accounts.byToken('t')).rejects.toBeInstanceOf(HomeUnavailableError);
+    const unreachable = homeAccounts(testConfig(), () => Promise.reject(new TypeError('fetch failed')));
+    await expect(unreachable.byToken('t')).rejects.toMatchObject({ name: 'HomeUnavailableError', status: 0 });
+    const garbled = homeAccounts(testConfig(), () => Promise.resolve(new Response('<html>')));
+    await expect(garbled.bySubject('x')).rejects.toBeInstanceOf(HomeUnavailableError);
+  });
+
+  it('reports Home being unavailable as 502, not as an error of the request', () => {
+    expect(toProblem(new HomeUnavailableError(0), '/v1/me/mail-token')).toMatchObject({
+      status: 502,
+      type: 'https://docs.danaco-nexus.pl/nexus-mail/problems/home-unavailable',
+    });
   });
 
   it('asks about an account with the application key', async () => {
