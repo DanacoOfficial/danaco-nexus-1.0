@@ -637,3 +637,13 @@ def test_logowanie_odrzuca_zbyt_dlugi_adres_powrotu(client: TestClient) -> None:
     assert za_dlugi.status_code == 422
     najdluzszy = client.post("/api/konto/logowanie", json={**dane, "next": "/" + "a" * 499}, headers=HEADERS)
     assert najdluzszy.status_code == 200 and najdluzszy.json()["dalej"] == "/" + "a" * 499
+
+
+def test_haslo_ze_slabszymi_parametrami_jest_przeliczane_przy_udanym_sprawdzeniu() -> None:
+    from argon2 import PasswordHasher
+
+    slaby = PasswordHasher(time_cost=1, memory_cost=8192, parallelism=1).hash("stare-haslo-konta")
+    user = PortalUser(email="a@example.com", password_hash=slaby)
+    assert not konta.haslo_zgodne(user, "inne-haslo-konta") and user.password_hash == slaby
+    assert konta.haslo_zgodne(user, "stare-haslo-konta")
+    assert user.password_hash != slaby and konta.haslo_zgodne(user, "stare-haslo-konta")

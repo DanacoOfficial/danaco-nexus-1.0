@@ -132,11 +132,18 @@ async def utworz_konto(
 
 
 def haslo_zgodne(user: PortalUser | None, haslo: str) -> bool:
-    """Czy hasło pasuje do konta (przy braku konta liczy skrót zastępczy)."""
+    """Czy hasło pasuje do konta (przy braku konta liczy skrót zastępczy).
+
+    Skrót ze słabszymi parametrami Argon2 niż obecne jest przy udanym sprawdzeniu liczony od
+    nowa; zapisuje go sesja, w której jest konto.
+    """
     try:
-        return auth.hasher.verify(user.password_hash if user else HASLO_ZASTEPCZE, haslo)
+        zgodne = auth.hasher.verify(user.password_hash if user else HASLO_ZASTEPCZE, haslo)
     except (VerificationError, InvalidHashError):
         return False
+    if user is not None and auth.hasher.check_needs_rehash(user.password_hash):
+        user.password_hash = auth.hasher.hash(haslo)
+    return zgodne
 
 
 async def ustaw_haslo(session: AsyncSession, user: PortalUser, haslo: str, *, wyloguj_wszedzie: bool) -> None:
