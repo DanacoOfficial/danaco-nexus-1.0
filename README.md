@@ -62,7 +62,7 @@ wyłączone poza trybem Kod. Kontekst rozmowy utrzymuje sesja CLI – pierwsze z
 | `frontend/` | Aplikacja PWA (React, TypeScript, Vite, Tailwind CSS): rozmowa z asystentem, załączniki (przycisk, przeciąganie, wklejanie), podgląd i pobieranie wyników, strumieniowanie odpowiedzi; instalowana na Androidzie, iPhonie i Windows. |
 | `backend/nexus/api` | API: logowanie administratora, rozmowy, pliki, zadania i strumień zdarzeń SSE. |
 | `backend/nexus/worker.py` | Proces roboczy: pobiera zadania z kolejki (`FOR UPDATE SKIP LOCKED`) i uruchamia dla nich agenta. |
-| `backend/nexus/agent` | Przebieg agenta przez Claude Code CLI: `claude-opus-5.5` (zapasowy `claude-sonnet-5`), strumień `stream-json` tłumaczony na zdarzenia interfejsu, historię i rejestr wywołań narzędzi; anulowanie kończy całą grupę procesów. |
+| `backend/nexus/agent` | Przebieg agenta przez Claude Code CLI: `claude-opus-5-5` (zapasowy `claude-sonnet-5`), strumień `stream-json` tłumaczony na zdarzenia interfejsu, historię i rejestr wywołań narzędzi; anulowanie kończy całą grupę procesów. |
 | `backend/nexus/events.py` | Powiadomienia o zdarzeniach zadań przez Redis (Valkey) – strumień SSE bez odpytywania bazy. |
 | `backend/nexus/mcp_server.py` | Serwer MCP (stdio) z narzędziami Nexusa; pliki wynikowe zapisuje w magazynie, postęp w zdarzeniach zadania. |
 | `backend/nexus/tools` | Narzędzia wywoływane przez Claude (tabela niżej). |
@@ -457,10 +457,10 @@ Ustawienia z plików zmiennych etapu w `konfiguracja/` (wzór z opisami: `.env.e
 | `NEXUS_DATABASE_URL` | Baza PostgreSQL (gniazdo projektu) | `…@/nexus?host=…/dane/run&port=5433` |
 | `NEXUS_CLAUDE_BIN` | Program Claude Code CLI | `claude` z `PATH` (na serwerze `/danaco-nexus/danaco-programs/bin/claude`) |
 | `NEXUS_CLAUDE_PROFILE_DIR` | Profil CLI projektu (tokeny kont w `oauth-tokeny/`, zapasowo `oauth-token`) | `dane/claude-profil` |
-| `NEXUS_CLAUDE_MODEL` | Model agenta | `claude-opus-5` |
+| `NEXUS_CLAUDE_MODEL` | Model agenta | `claude-opus-5-5` |
 | `NEXUS_CLAUDE_FALLBACK_MODEL` | Model zapasowy przy przeciążeniu | `claude-sonnet-5` |
 | `NEXUS_CLAUDE_EFFORT` | Poziom wysiłku (`low`…`max`); puste = domyślny CLI | puste |
-| `NEXUS_RUN_TIMEOUT_MINUTES` | Limit czasu jednego zadania | `120` |
+| `NEXUS_RUN_TIMEOUT_MINUTES` | Limit czasu jednego zadania | `1440` |
 | `NEXUS_TOOL_TIMEOUT_MINUTES` | Limit czasu jednego wywołania narzędzia | `90` |
 | `NEXUS_DATA_DIR` | Katalog danych aplikacji | `dane/app` |
 | `NEXUS_WORKER_CONCURRENCY` | Zadania wykonywane naraz przez proces roboczy — wspólne miejsca dla wszystkich kont (na serwerze nadpisane w `nexus.env`) | `24` |
