@@ -47,7 +47,7 @@ w `admin-api`), bo operacje na skrzynce wyznaczają organizację z właściciela
 ## Konsekwencje
 
 - Folder utworzony w skrzynce współdzielonej po nadaniu nie ma praw członków; ponowne nadanie
-  (ten sam `PUT`) je uzupełnia. Trzeba to opisać administratorom (docs/operations.md).
+  (ten sam `PUT`) je uzupełnia. Trzeba to opisać administratorom (dokumentacja/operations.md).
 - Wysyłka „jako” skrzynka wymaga po stronie klienta tożsamości (`Identity`) w koncie współdzielonym;
   `maySubmit` jest warunkiem koniecznym, ale zachowanie Stalwarta 0.16.24 przy wysyłce przez członka
   nie zostało sprawdzone na żywym serwerze.

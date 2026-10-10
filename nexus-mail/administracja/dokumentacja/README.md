@@ -1,6 +1,6 @@
 # Dokumentacja nexus-mail-admin
 
-- Decyzja: ADR-0025 (`docs/adr/0025-panel-administratora-rbac.md` w repozytorium koordynacji).
+- Decyzja: ADR-0025 (`dokumentacja/adr/0025-panel-administratora-rbac.md` w repozytorium koordynacji).
 - API: `apps/admin-api/openapi.json` (OpenAPI 3.1, zgodność pilnuje `openapi.test.ts`).
 - Interfejs portalu: `aplikacja/apps/admin` (BFF Next.js, port 13102).
 

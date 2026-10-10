@@ -5,11 +5,11 @@ w magazynie ciasteczek okna, a linki spoza webmaila otwierają się w przegląda
 
 ## Polecenia
 
-Magazyn crate'ów w `/danaco/programy/kod/rust` jest tylko do odczytu, więc `CARGO_HOME` wskazuje
+Magazyn crate'ów w `/danaco-nexus/danaco-programs/kod/rust` jest tylko do odczytu, więc `CARGO_HOME` wskazuje
 pamięć podręczną konta:
 
 ```bash
-export PATH=/danaco/programy/kod/rust/cargo/bin:$PATH CARGO_HOME=/danaco/cache/konta/$USER/cargo
+export PATH=/danaco-nexus/danaco-programs/kod/rust/cargo/bin:$PATH CARGO_HOME=/danaco-nexus/danaco-cache/konta/$USER/cargo
 cd apps/desktop/src-tauri
 cargo test                      # testy jednostkowe (adres webmaila, nawigacja w oknie)
 NEXUS_MAIL_URL=http://127.0.0.1:13100/ cargo run   # okno ze stosem deweloperskim

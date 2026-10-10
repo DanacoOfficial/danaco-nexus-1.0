@@ -33,5 +33,5 @@ Skrypt sprawdza sumy, zatrzymuje stos, przywraca sekrety i klucze, wolumen Stalw
 uruchamia całość z `--wait` (do zdrowia wszystkich usług).
 
 Test odtworzenia (bramka F15): kopia działającego stosu z kontem i wiadomością, odtworzenie na czystych
-wolumenach, porównanie liczby kont, organizacji i wiadomości w skrzynce — wynik w `docs/wydajnosc/`
+wolumenach, porównanie liczby kont, organizacji i wiadomości w skrzynce — wynik w `dokumentacja/wydajnosc/`
 repozytorium koordynacji.

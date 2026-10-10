@@ -1,0 +1,51 @@
+# Decyzje architektoniczne
+
+## Cel
+
+Rejestr decyzji architektonicznych Nexus Mail (ADR), numerowanych kolejno; skrót w `DECYZJE.md`.
+
+## Kto korzysta
+
+Zespół Nexus Mail (programiści i agenci) oraz bramka wydań Nexus Mail.
+
+## Wykaz
+
+| Plik/katalog | Rola | Kto tworzy | Trwały |
+|---|---|---|---|
+| `README.md` | ten opis | zespół (git) | tak |
+| `0001-serwer-pocztowy-stalwart.md` | ADR-0001. Serwer pocztowy: Stalwart 0.16.24, NestJS jako płaszczyzna sterowania | zespół (git) | tak |
+| `0002-protokoly-klientow-jmap.md` | ADR-0002. Protokoły klientów: JMAP dla klientów Nexus, CalDAV/CardDAV/IMAP/POP3 dla zewnętrznych | zespół (git) | tak |
+| `0003-reguly-sieve.md` | ADR-0003. Reguły poczty: Sieve wykonywany na serwerze | zespół (git) | tak |
+| `0004-opozniona-wysylka.md` | ADR-0004. Opóźniona wysyłka i cofnięcie wysłania w kolejce serwera | zespół (git) | tak |
+| `0005-desktop-tauri.md` | ADR-0005. Aplikacja desktop: Tauri 2 | zespół (git) | tak |
+| `0006-mobile-react-native.md` | ADR-0006. Aplikacja mobilna: React Native (Expo) | zespół (git) | tak |
+| `0007-monorepo-web.md` | ADR-0007. Webmail i portale: Next.js w monorepo pnpm | zespół (git) | tak |
+| `0008-nexus-accounts-oidc.md` | ADR-0008. Nexus Accounts: `nexus-mail-accounts` jako dostawca OIDC ekosystemu | zespół (git) | tak |
+| `0009-design-system.md` | ADR-0009. Nexus Mail Design System jako rozszerzenie tokenów Danaco Nexus | zespół (git) | tak |
+| `0010-wielokontowosc.md` | ADR-0010. Konta zewnętrzne: usługa serwerowa `connector`, Graph dla Exchange Online | zespół (git) | tak |
+| `0011-szyfrowanie.md` | ADR-0011. Szyfrowanie at rest i end-to-end | zespół (git) | tak |
+| `0012-nazwa-asystenta.md` | ADR-0012. Nazwa „Copilot” — identyfikator techniczny `assistant` | zespół (git) | tak |
+| `0013-logo.md` | ADR-0013: Logotyp Nexus Mail | zespół (git) | tak |
+| `0014-tokeny.md` | ADR-0014: Budowa tokenów design systemu | zespół (git) | tak |
+| `0015-notatki.md` | ADR-0015. Notatki: JMAP FileNode w katalogu „Notes” | zespół (git) | tak |
+| `0016-kontenery-docker.md` | ADR-0016. Kontenery: Docker Engine na hoście z danymi na `/danaco`; porty tylko na 127.0.0.1 | zespół (git) | tak |
+| `0017-kontrakty-api.md` | ADR-0017. Kontrakty API: OpenAPI 3.1 generowane z NestJS, klienci generowani | zespół (git) | tak |
+| `0018-testy.md` | ADR-0018. Narzędzia testowe i próg pokrycia | zespół (git) | tak |
+| `0019-slad-wiadomosci-i-organizacje.md` | ADR-0019. Śledzenie wiadomości, organizacje i audyt bez funkcji Enterprise Stalwarta | zespół (git) | tak |
+| `0020-renderowanie-html.md` | ADR-0020. Renderowanie treści HTML wiadomości | zespół (git) | tak |
+| `0021-uwierzytelnianie-klientow-web.md` | ADR-0021. Uwierzytelnianie aplikacji web: BFF z pośrednikiem JMAP | zespół (git) | tak |
+| `0022-samoobsluga-skrzynek.md` | ADR-0022: Samoobsługowe zakładanie skrzynek (Account Center) | zespół (git) | tak |
+| `0023-konta-zewnetrzne.md` | ADR-0023: Konta pocztowe innych dostawców (IMAP/SMTP) | zespół (git) | tak |
+| `0024-brama-modeli-asystenta.md` | ADR-0024: Brama modeli i uwierzytelnianie asystenta | zespół (git) | tak |
+| `0025-panel-administratora-rbac.md` | ADR-0025: Panel administratora — role portalu i wykonywanie operacji | zespół (git) | tak |
+| `0026-wdrozenie-compose.md` | ADR-0026: Wdrożenie jednohostowe w Docker Compose | zespół (git) | tak |
+| `0027-obserwowalnosc.md` | ADR-0027: Obserwowalność — metryki, logi i ślady | zespół (git) | tak |
+| `0028-retencja-poczty.md` | ADR-0028: Retencja poczty organizacji | zespół (git) | tak |
+| `0029-kwarantanna.md` | ADR-0029: Kwarantanna z podglądem nagłówków | zespół (git) | tak |
+| `0030-skrzynki-wspoldzielone.md` | ADR-0030: Skrzynki współdzielone organizacji | zespół (git) | tak |
+| `0031-konta-nexus-home.md` | ADR-0031: Konta Nexus Home zamiast Nexus Accounts | zespół (git) | tak |
+| `0032-jeden-adres-i-serwer-poczty-hosta.md` | ADR-0032: Jeden adres poczty i serwer poczty hosta danaco-nexus | zespół (git) | tak |
+
+## Sprzątanie
+
+Decyzji się nie usuwa: decyzję zastąpioną oznacza się w treści i dopisuje nową.

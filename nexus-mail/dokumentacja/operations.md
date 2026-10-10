@@ -28,7 +28,7 @@ Logi są w JSON, bez treści wiadomości i danych osobowych (identyfikatory, kod
 ## Typowe zadania
 
 **Nowy administrator portalu** — w portalu: Role → nadaj rolę w organizacji (owner/admin/helpdesk/auditor);
-każda zmiana w audycie. Właściciele platformy: `PLATFORM_OWNERS` (`docs/deployment.md`, krok 3).
+każda zmiana w audycie. Właściciele platformy: `PLATFORM_OWNERS` (`dokumentacja/deployment.md`, krok 3).
 
 **Rotacja klucza API Stalwarta** — `dc up -d --force-recreate stalwart-init control-plane`: inicjalizator
 tworzy nowy klucz przy każdym uruchomieniu.
@@ -110,9 +110,9 @@ usunięcie z listy; do czasu usunięcia: przekaźnik (`OUTBOUND_RELAY=host:port`
 ## Kopie zapasowe
 
 Co godzinę `backup/backup.sh /var/backups/nexus/$(date +%Y%m%dT%H)` (timer systemd), kopia poza host.
-Odtworzenie i RPO/RTO: `infrastruktura/backup/README.md` oraz `docs/dr.md`.
+Odtworzenie i RPO/RTO: `infrastruktura/backup/README.md` oraz `dokumentacja/dr.md`.
 
 ## Aktualizacje
 
-`docs/deployment.md`, krok 5. Obrazy są podpisane (cosign): `cosign verify ghcr.io/<org>/nexus-mail-<usługa>:<wersja>
+`dokumentacja/deployment.md`, krok 5. Obrazy są podpisane (cosign): `cosign verify ghcr.io/<org>/nexus-mail-<usługa>:<wersja>
 --certificate-identity-regexp 'https://github.com/<org>/' --certificate-oidc-issuer https://token.actions.githubusercontent.com`.

@@ -44,4 +44,4 @@ Webmail trzyma tokeny po stronie serwera (BFF, ADR-0021); aplikacje natywne maj�
 
 - Nowy dostawca = nowy plik adaptera z testem kontraktu na zapisanych fragmentach strumienia.
 - BFF webmaila dostaje drugi zasób (asystent) w żądaniu autoryzacji; klient `nexus-mobile` również.
-- Test bramki F12 na żywej Ollamie (kontener `nexus-mail-ollama`, 127.0.0.1:11434, dane w `/danaco/cache/ollama`).
+- Test bramki F12 na żywej Ollamie (kontener `nexus-mail-ollama`, 127.0.0.1:11434, dane w `/danaco-nexus/danaco-cache/ollama`).

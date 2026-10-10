@@ -1,8 +1,8 @@
 # Nexus Mail — zasady obszaru roboczego
 
-Pełne zlecenie właściciela: `docs/zlecenie.md` (źródło wymagań i Definicji Ukończenia).
+Pełne zlecenie właściciela: `dokumentacja/zlecenie.md` (źródło wymagań i Definicji Ukończenia).
 
-Obszar roboczy: `/danaco-projects/danaco-nexus-1.0/nexus-mail/kod` (repozytorium git koordynacji) z pięcioma
+Obszar roboczy: `/danaco-nexus/danaco-projects/danaco-nexus-1.0/nexus-mail/kod` (repozytorium git koordynacji) z pięcioma
 składnikami w podkatalogach (jedno repozytorium). Po wznowieniu pracy najpierw czytaj ten plik.
 
 ## Składniki
@@ -18,18 +18,18 @@ składnikami w podkatalogach (jedno repozytorium). Po wznowieniu pracy najpierw 
 Konta są wyłącznie w Nexus Home (ADR-0031, umowa `repozytorium/umowy/konta`): aplikacje logują klientami OIDC
 Home, tożsamością jest `sub` konta Home, token serwera poczty wydaje płaszczyzna sterowania.
 
-Pliki koordynacji w katalogu głównym: `CLAUDE.md`, `DECISIONS.md`,
-`docs/` (badania, architektura, ADR, bezpieczeństwo, wydajność).
+Pliki koordynacji w katalogu głównym: `CLAUDE.md`, `DECYZJE.md`,
+`dokumentacja/` (badania, architektura, ADR, bezpieczeństwo, wydajność).
 
 ## Zasady stałe
 
-1. Host `danaco-nexus` jest produkcyjny. **Nie dotykać**: `/danaco/uslugi/*`, `/danaco/poczta`,
+1. Host `danaco-nexus` jest produkcyjny. **Nie dotykać**: `/danaco-nexus/danaco-services/*`, `/danaco-nexus/danaco-mail/server`,
    jednostek `danaco-*`, Caddy, PostgreSQL 5433, Valkey Nexusa, portów 25/465/587/993/80/443.
    Stos deweloperski słucha wyłącznie na `127.0.0.1`, na portach z tabeli niżej.
 2. Przed każdą budową: `. /etc/profile.d/51-danaco-cache.sh` (dom jest zamknięty do zapisu).
 3. Długie operacje: `nohup <polecenie> > logs/<nazwa>.log 2>&1 &` w katalogu obszaru roboczego.
 4. Docker: `/usr/bin/sg docker -c '…'` albo `sudo docker …` (bieżąca sesja nie ma jeszcze grupy `docker`).
-   Dane Dockera na `/danaco/cache/docker` i `/danaco/cache/containerd`; porty publikowane domyślnie na 127.0.0.1.
+   Dane Dockera na `/danaco-nexus/danaco-cache/docker` i `/danaco-nexus/danaco-cache/containerd`; porty publikowane domyślnie na 127.0.0.1.
 5. Commity: Conventional Commits, autor `Danaco <support@danaco-core.pl>`, stopka
    `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`.
 6. Identyfikatory w kodzie po angielsku; dokumentacja po polsku. Asystent AI w kodzie: `assistant`
@@ -63,7 +63,7 @@ Pliki koordynacji w katalogu głównym: `CLAUDE.md`, `DECISIONS.md`,
 
 ## Polecenia
 
-Maszyna od zera: `docs/instalacja-od-zera.md`. Uzupełniane per repozytorium wraz z postępem (sekcja „Polecenia” w README każdego repozytorium
+Maszyna od zera: `dokumentacja/instalacja-od-zera.md`. Uzupełniane per repozytorium wraz z postępem (sekcja „Polecenia” w README każdego repozytorium
 jest źródłem; tu skrót).
 
 | Repozytorium | Instalacja | Testy | Budowa |

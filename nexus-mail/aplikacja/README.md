@@ -46,4 +46,4 @@ NEXUS_HOME_KOD=<katalog nexus-home> tests/e2e/logowanie-home/uruchom.sh
 ```
 
 Obrazy kontenerów aplikacji web: `docker build --build-arg APP=web|account-center|admin .`
-(opis wdrożenia: `docs/deployment.md` w repozytorium koordynacji).
+(opis wdrożenia: `dokumentacja/deployment.md` w repozytorium koordynacji).

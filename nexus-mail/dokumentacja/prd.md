@@ -35,11 +35,11 @@ który nie wynosi poczty poza kontrolę użytkownika.
 
 | Obszar | Wymaganie | Stan |
 |---|---|---|
-| Bezpieczeństwo | OWASP ASVS 5.0 L2; zero High/Critical w skanach | `docs/security/README.md` |
+| Bezpieczeństwo | OWASP ASVS 5.0 L2; zero High/Critical w skanach | `dokumentacja/bezpieczenstwo/README.md` |
 | Prywatność | logi bez treści i danych osobowych; poczta do modeli AI tylko na żądanie, tryb lokalny | ADR-0024 |
 | Jakość | pokrycie ≥ 95% linii i gałęzi w CI; E2E na żywym stosie | bramki w CI, E2E 19/19 |
-| Wydajność | przyjęcie poczty ≥ 30 wiad./s na hoście; p95 stron < 500 ms | `docs/wydajnosc/` (39,9 wiad./s; p95 35 ms) |
-| Dostępność | RPO 1 h, RTO 30 min; test odtworzenia | `docs/dr.md`, `docs/wydajnosc/odtworzenie.md` |
+| Wydajność | przyjęcie poczty ≥ 30 wiad./s na hoście; p95 stron < 500 ms | `dokumentacja/wydajnosc/` (39,9 wiad./s; p95 35 ms) |
+| Dostępność | RPO 1 h, RTO 30 min; test odtworzenia | `dokumentacja/dr.md`, `dokumentacja/wydajnosc/odtworzenie.md` |
 | Dostępność cyfrowa | WCAG 2.2 AA (kontrast sprawdzany automatycznie, nawigacja klawiaturą) | design system |
 
 ## Miary sukcesu

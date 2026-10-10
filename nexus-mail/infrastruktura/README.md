@@ -1,7 +1,7 @@
 # nexus-mail-infra
 
 Wdrożenie Nexus Mail: Docker Compose na jednym hoście (`compose/`); Helm, Terraform, monitoring
-i kopie zapasowe — kolejne etapy F15 (`docs/plan-f15.md` w repozytorium koordynacji).
+i kopie zapasowe — kolejne etapy F15 (`dokumentacja/plan-f15.md` w repozytorium koordynacji).
 
 ## Polecenia
 

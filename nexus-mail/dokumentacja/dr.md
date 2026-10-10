@@ -19,7 +19,7 @@ SHA-256 sprawdzane przed odtworzeniem. Poza kopią: obrazy (rejestr), konfigurac
 
 **Utrata hosta** — `terraform apply` (ten sam adres IP, jeśli zachowany jako primary IP — rDNS i reputacja
 zostają), `make images` lub pobranie obrazów, skopiowanie ostatniej kopii, `backup/restore.sh <kopia>`.
-Gdy IP jest nowe: zaktualizować A/AAAA i PTR, rozpocząć rozgrzewanie (`docs/deployment.md`, krok 4).
+Gdy IP jest nowe: zaktualizować A/AAAA i PTR, rozpocząć rozgrzewanie (`dokumentacja/deployment.md`, krok 4).
 
 **Uszkodzenie bazy jednej usługi** — `backup/restore.sh` odtwarza całość; dla jednej bazy:
 `dc exec -T postgres pg_restore -U nexus -d <baza> --clean --if-exists --no-owner < <kopia>/<baza>.dump`.
@@ -28,11 +28,11 @@ Gdy IP jest nowe: zaktualizować A/AAAA i PTR, rozpocząć rozgrzewanie (`docs/d
 w `restore.sh`), uruchomić; wiadomości z okna od ostatniej kopii nadawcy dostarczą ponownie, poczta
 wysłana w tym oknie jest w skrzynkach „Wysłane” klientów offline (synchronizacja JMAP).
 
-**Wyciek sekretu** — rotacja według `docs/operations.md`; wyciek `mail_token_signing_key` wymaga nowego klucza
+**Wyciek sekretu** — rotacja według `dokumentacja/operations.md`; wyciek `mail_token_signing_key` wymaga nowego klucza
 bez `MAIL_TOKEN_PREVIOUS_KEY` (stare tokeny poczty przestają działać od razu).
 
 ## Test odtworzenia
 
 `infrastruktura/scripts/smoke.sh` przy każdej zmianie wdrożenia i co kwartał na kopii produkcyjnej:
 czysty projekt, `up --wait`, znacznik w każdej bazie, kopia, `down --volumes`, odtworzenie, porównanie.
-Wynik ostatniego testu: `docs/wydajnosc/odtworzenie.md`.
+Wynik ostatniego testu: `dokumentacja/wydajnosc/odtworzenie.md`.

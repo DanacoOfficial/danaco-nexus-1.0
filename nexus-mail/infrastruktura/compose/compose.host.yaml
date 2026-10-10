@@ -1,7 +1,7 @@
 # Stages of Nexus Mail on the danaco-nexus host (przedsionek, produkcja), shared by compose.host-mail.yaml
 # (production on the host mail server) and compose.host-staging.yaml (staging with its own mail server).
 # Secrets come from the stage directory SECRETS_DIR (/etc/danaco/nexus-mail/<stage>, never in the release),
-# data lives in bind mounts of DATA_DIR (/danaco-projects/danaco-nexus-1.0/nexus-mail/<stage>) and the image
+# data lives in bind mounts of DATA_DIR (/danaco-nexus/danaco-projects/danaco-nexus-1.0/nexus-mail/<stage>) and the image
 # tags of the release in obrazy.env (infrastruktura/deploy/stos/stack.sh).
 services:
   postgres:
