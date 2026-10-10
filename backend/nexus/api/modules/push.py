@@ -21,6 +21,7 @@ from nexus.api.auth import require_session
 from nexus.db import Database
 from nexus.models.push import PushSubscription
 from nexus.push_service import (
+    adres_publiczny,
     endpoint_hash,
     ensure_vapid_key,
     listen_run_finished,
@@ -106,6 +107,10 @@ async def subscribe(payload: NewSubscription, request: Request) -> dict[str, Any
     """Zapisuje (albo odświeża) subskrypcję przeglądarki."""
     if not _available(request):
         raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, PUSH_DISABLED)
+    if not await asyncio.to_thread(adres_publiczny, payload.endpoint):
+        raise HTTPException(
+            status.HTTP_400_BAD_REQUEST, "Adres subskrypcji musi wskazywać publiczny serwer powiadomień."
+        )
     database: Database = request.app.state.database
     owner = (await require_session(request)).owner_id
     key = endpoint_hash(payload.endpoint)
