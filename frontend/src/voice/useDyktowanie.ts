@@ -41,6 +41,7 @@ export function useDyktowanie(naTekst: (tekst: string) => void): Dyktowanie {
   const rejestrator = useRef<MediaRecorder | null>(null);
   const czesci = useRef<Blob[]>([]);
   const strumien = useRef<MediaStream | null>(null);
+  const startuje = useRef(false);
   const tekstRef = useRef(naTekst);
   tekstRef.current = naTekst;
 
@@ -100,7 +101,13 @@ export function useDyktowanie(naTekst: (tekst: string) => void): Dyktowanie {
       rejestrator.current?.stop();
       return;
     }
-    if (stan === "bezczynne") void zacznij();
+    // Drugie kliknięcie w czasie pytania o mikrofon otworzyłoby drugi strumień, którego nic nie zamknie.
+    if (stan === "bezczynne" && !startuje.current) {
+      startuje.current = true;
+      void zacznij().finally(() => {
+        startuje.current = false;
+      });
+    }
   }, [stan, zacznij]);
 
   return { stan, blad, przelacz, wyczyscBlad: () => setBlad("") };

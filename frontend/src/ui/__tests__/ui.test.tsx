@@ -342,6 +342,20 @@ describe("Dialog", () => {
     fireEvent.click(screen.getByRole("button", { name: "Usuń projekt" }));
     expect(potwierdz).toHaveBeenCalledTimes(1);
   });
+
+  it("Ctrl+Enter w formularzu podlega frazie i nie wysyła drugi raz w trakcie wysyłki", () => {
+    const potwierdz = vi.fn(() => new Promise<void>(() => {}));
+    render(
+      <Dialog open onOpenChange={() => {}} variant="form" title="Zmień nazwę" confirmPhrase="tak" confirmLabel="Zapisz" onConfirm={potwierdz} />,
+    );
+    const okno = screen.getByRole("dialog");
+    fireEvent.keyDown(okno, { key: "Enter", ctrlKey: true });
+    expect(potwierdz).not.toHaveBeenCalled();
+    fireEvent.change(screen.getByLabelText(/Wpisz/), { target: { value: "tak" } });
+    fireEvent.keyDown(okno, { key: "Enter", ctrlKey: true });
+    fireEvent.keyDown(okno, { key: "Enter", ctrlKey: true });
+    expect(potwierdz).toHaveBeenCalledTimes(1);
+  });
 });
 
 describe("Sheet", () => {
