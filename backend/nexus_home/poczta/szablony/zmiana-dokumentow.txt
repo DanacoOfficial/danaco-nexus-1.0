@@ -1,0 +1,26 @@
+Zmiany w {{ dokumenty_miejscownik }} od {{ data_krotka }}
+
+Dzień dobry{% if imie %}, {{ imie }}{% endif %}.
+
+Od {{ data_wejscia }} obowiązują nowe wersje: {{ dokumenty_lista }}. Najważniejsze zmiany:
+
+{% for pozycja in zmiany %}  • {{ pozycja }}
+{% endfor %}
+
+Przeczytaj nowe wersje:
+{{ link_dokumentu }}
+
+Nie zgadzasz się ze zmianami?
+Przed {{ data_wejscia }} możesz usunąć konto albo zrezygnować z planu bez dodatkowych kosztów. Umowy zawarte przed zmianą podlegają regulaminowi w brzmieniu z dnia ich zawarcia, chyba że zmianę wymusza przepis prawa.
+
+Pytania o zmiany? Napisz na {{ email_pomocy }}.
+
+-- 
+Danaco Nexus · Twoja AI. Pod Twoim dachem.
+Ta wiadomość trafiła na adres {{ email }}, bo masz konto w Danaco Nexus, a regulamin wymaga powiadomienia o zmianach dokumentów z wyprzedzeniem co najmniej 14 dni. To wiadomość o Twoim koncie, nie reklama — przychodzi niezależnie od zgód marketingowych.
+Pomoc: {{ email_pomocy }}
+Regulamin: {{ link_regulaminu }}
+Polityka prywatności: {{ link_prywatnosci }}
+{{ firma_nazwa }}{% if firma_adres %}, {{ firma_adres }}{% endif %}
+{% if firma_rejestr %}{{ firma_rejestr }}
+{% endif %}

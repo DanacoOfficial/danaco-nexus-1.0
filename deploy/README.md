@@ -113,6 +113,15 @@ done
 `poczta ponow` wysyła od razu wszystkie oczekujące wiadomości. Zmiana hasła konta `noreply` w Nexusie
 (`poczta-systemowa.json`) wymaga powtórzenia `install` dla Home.
 
+Zapowiedź zmiany regulaminu albo polityki prywatności (regulamin, rozdz. 14: co najmniej 14 dni przed
+wejściem w życie) idzie do wszystkich aktywnych kont. Bez `--wyslij` polecenie pokazuje temat i liczbę
+odbiorców; powtórzone z `--wyslij` nie zapowiada tej samej zmiany drugi raz:
+
+```bash
+sudo $CLI produkcja zmiana-dokumentow --od 2026-11-01 --dokument regulamin=1.4 --dokument prywatnosc=1.4 \
+  --zmiana "Zdanie o najważniejszej zmianie." [--odsylacz https://…] [--wyslij]
+```
+
 ## Usuwanie danych Sync Nexus One
 
 Wymóg RODO (karta 64 audytu z 03.10.2026): usunięcie konta w Home usuwa dane synchronizacji tego konta
