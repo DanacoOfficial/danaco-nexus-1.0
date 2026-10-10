@@ -292,6 +292,12 @@ export class MailboxesService {
       accepted.push({ name: localPart, domain });
     }
     await this.stalwart.setAliases(row.id, accepted);
+    // A dropped alias is reserved like the address of a deleted mailbox, so nobody receives its mail.
+    const kept = new Set(accepted.map((alias) => `${alias.name}@${alias.domain}`));
+    const reusableAfter = new Date(this.clock().getTime() + this.config.ADDRESS_GRACE_DAYS * DAY_MS);
+    for (const address of current) {
+      if (!kept.has(address)) await this.store.releaseAddress(address, reusableAfter);
+    }
     await this.store.audit({
       actor,
       action: 'mailbox.aliases',

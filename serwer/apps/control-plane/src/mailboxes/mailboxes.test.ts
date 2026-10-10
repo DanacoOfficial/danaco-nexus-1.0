@@ -166,6 +166,12 @@ describe('mailboxes', () => {
       .send({ aliases: ['jk2'] })
       .expect(200);
     expect(replaced.body.aliases).toEqual(['jk2@example.com']);
+    // The dropped alias stays reserved for the grace period, so another mailbox cannot take its mail.
+    await api()
+      .put(`/v1/mailboxes/${other.id}/aliases`)
+      .set(h.auth)
+      .send({ aliases: ['jan.k@example.com'] })
+      .expect(409);
     // Keeping an existing alias does not trip over its own reservation.
     await api()
       .put(`/v1/mailboxes/${id}/aliases`)
