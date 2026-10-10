@@ -205,17 +205,36 @@ zrob() {
 
 ma_acl() { command -v getfacl >/dev/null 2>&1 && [ -n "$(getfacl -s -p "$1" 2>/dev/null)" ]; }
 
+# Konto usług może podmienić wpisy swoich katalogów na dowiązania (np. do /etc/shadow), więc root
+# nie zmienia przez nie właściciela ani praw: dowiązanie przerywa bieg, chown idzie bez podążania
+# za dowiązaniem, a prawa, ACL i treść plików konta usług zmienia samo konto usług.
+bez_dowiazania() {
+  if [ -L "$1" ]; then
+    echo "BŁĄD: $1 jest dowiązaniem symbolicznym — przerywam bez zmian." >&2
+    exit 1
+  fi
+}
+jako_wlasciciel() {
+  local wlasciciel="$1"
+  shift
+  if [ "$wlasciciel" = "$KONTO" ]; then jako_konto "$@"; else "$@"; fi
+}
+
 # Katalog z właścicielem i prawami. Katalogi etapu nie mają ACL: domyślne ACL katalogu aplikacji
 # dawałyby kontom roboczym dostęp do konfiguracji i danych usług.
 ustaw_katalog() {
   local sciezka="$1" wlasciciel="$2" grupa="$3" prawa="$4" bez_acl="${5:-}"
+  bez_dowiazania "$sciezka"
   mkdir -p "$sciezka"
-  chown "$wlasciciel:$grupa" "$sciezka"
-  chmod "$prawa" "$sciezka"
-  if [ -n "$bez_acl" ] && command -v setfacl >/dev/null 2>&1; then setfacl -b -k "$sciezka"; fi
+  chown -h "$wlasciciel:$grupa" "$sciezka"
+  jako_wlasciciel "$wlasciciel" chmod "$prawa" "$sciezka"
+  if [ -n "$bez_acl" ] && command -v setfacl >/dev/null 2>&1; then
+    jako_wlasciciel "$wlasciciel" setfacl -b -k "$sciezka"
+  fi
 }
 katalog() {
   local sciezka="$1" wlasciciel="$2" grupa="$3" prawa="$4" bez_acl="${5:-}" stan
+  bez_dowiazania "$sciezka"
   if [ ! -d "$sciezka" ]; then
     zrob "katalog $sciezka ($wlasciciel:$grupa $prawa)" ustaw_katalog "$@"
     return 0
@@ -232,16 +251,19 @@ katalog() {
 # w --sprawdz i przy istniejącym pliku) trafia do pliku tylko przy jego zakładaniu.
 ustaw_plik() {
   local plik="$1" prawa="$2" tresc="${3-}"
+  bez_dowiazania "$plik"
   if [ $# -ge 3 ]; then
-    (umask 077 && printf '%s\n' "$tresc" >"$plik")
+    # shellcheck disable=SC2016 # argumenty rozwija powłoka konta usług
+    jako_konto bash -c 'umask 077 && printf "%s\n" "$1" >"$2"' zapis "$tresc" "$plik"
   fi
-  chown "$KONTO:$KONTO_GRUPA" "$plik"
-  chmod "$prawa" "$plik"
-  if command -v setfacl >/dev/null 2>&1; then setfacl -b "$plik"; fi
+  chown -h "$KONTO:$KONTO_GRUPA" "$plik"
+  jako_konto chmod "$prawa" "$plik"
+  if command -v setfacl >/dev/null 2>&1; then jako_konto setfacl -b "$plik"; fi
 }
 plik() {
   local plik="$1" prawa="$2" stan tresc
   tresc="$(cat)"
+  bez_dowiazania "$plik"
   if [ ! -e "$plik" ]; then
     zrob "plik $plik ($KONTO $prawa)" ustaw_plik "$plik" "$prawa" "$tresc"
     return 0
@@ -297,8 +319,9 @@ NAGLOWEK
   printf '%s\n' "${WPISY[@]}"
 }
 dopisz_zmienne() {
-  local wpis
-  for wpis in "$@"; do printf '%s\n' "$wpis" >>"$ZMIENNE"; done
+  bez_dowiazania "$ZMIENNE"
+  # shellcheck disable=SC2016 # argumenty rozwija powłoka konta usług
+  jako_konto bash -c 'plik="$1"; shift; printf "%s\n" "$@" >>"$plik"' dopisz "$ZMIENNE" "$@"
 }
 if [ ! -e "$ZMIENNE" ]; then
   naglowek_zmiennych | plik "$ZMIENNE" 640
