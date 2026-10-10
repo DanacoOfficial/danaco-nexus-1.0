@@ -96,8 +96,18 @@ spec:
           configMap: { name: stalwart-config }
         - name: tls
           secret: { secretName: {{ $v.tlsSecretName }} }
+        # Secret keys cannot contain "/", so <domain>-rsa.key is mapped to the <domain>/rsa.key the plan reads.
         - name: dkim
-          secret: { secretName: {{ $v.dkimSecretName }} }
+          secret:
+            secretName: {{ $v.dkimSecretName }}
+            items:
+              {{- range $domena := splitList "," $v.mailDomains }}
+              {{- $domena = trim $domena }}
+              {{- if $domena }}
+              - { key: {{ printf "%s-rsa.key" $domena | quote }}, path: {{ printf "%s/rsa.key" $domena | quote }} }
+              - { key: {{ printf "%s-ed25519.key" $domena | quote }}, path: {{ printf "%s/ed25519.key" $domena | quote }} }
+              {{- end }}
+              {{- end }}
   volumeClaimTemplates:
     - metadata:
         name: data
