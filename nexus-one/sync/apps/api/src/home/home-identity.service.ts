@@ -32,9 +32,9 @@ export class HomeIdentityService {
   ) {}
 
   /**
-   * Account for a person signed in at Home. The `sub` is the identity, so an unconfirmed address
-   * (Home allows it) still gets an account; only attaching an existing local account found by
-   * e-mail needs a confirmed address, otherwise anyone could claim another person's data.
+   * Account for a person signed in at Home; the `sub` is the identity. An existing local account
+   * found by e-mail is attached only with a confirmed address and only while no other Home
+   * account owns it, otherwise anyone could claim another person's data.
    */
   async resolveAccount(claims: HomeClaims, meta: RequestMeta): Promise<AccountRow> {
     const linked = await this.links.accountOf(claims.subject);
@@ -44,6 +44,11 @@ export class HomeIdentityService {
       throw new UnauthorizedError(
         'external_email_unverified',
         'Confirm your e-mail address in Nexus Home to use this Nexus One account',
+      );
+    if (existing && (await this.links.subjectOf(existing.id)) !== undefined)
+      throw new UnauthorizedError(
+        'external_account_linked',
+        'This e-mail address belongs to a Nexus One account of another Nexus Home account',
       );
     const account =
       existing ??
@@ -65,10 +70,7 @@ export class HomeIdentityService {
     return account;
   }
 
-  /**
-   * Takes the name and address from Home, which owns them. An address another local account
-   * already holds is left alone (the unique index would refuse it).
-   */
+  /** Name and address from Home; an address another local account holds is left alone. */
   async followHomeProfile(
     accountId: string,
     profile: { email: string | null; name: string | null },

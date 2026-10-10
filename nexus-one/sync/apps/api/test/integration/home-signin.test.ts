@@ -179,6 +179,22 @@ describe('sign-in with the Nexus Home account', () => {
     expect(await t.app.get(HomeLinks).subjectOf(existing.id)).toBe(user.sub);
   });
 
+  it('never attaches a local account that another Home account already owns', async () => {
+    const email = uniqueEmail('moved');
+    const first = await homeUser({ email });
+    const owned = await exchange(t, first.tokens);
+    expect(owned.status).toBe(200);
+    // The address now belongs to another Home account (changed or reassigned at Home) before the
+    // local account followed the change: the second person must not get the first one's data.
+    const second = await homeUser({ email });
+    const refused = await exchange(t, second.tokens);
+    expect(refused).toMatchObject({ status: 400 });
+    expect(await t.app.get(HomeLinks).accountOf(second.sub)).toBeUndefined();
+    expect(await t.app.get(HomeLinks).subjectOf(decodeJwt(owned.json.id_token).sub!)).toBe(
+      first.sub,
+    );
+  });
+
   it('refuses tokens that do not prove the Home account for Sync', async () => {
     const user = await homeUser();
     const good = user.tokens;
