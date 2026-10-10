@@ -363,9 +363,17 @@ def test_browse_folders_and_files(api: TestClient, cloud: FakeNextcloud) -> None
     deleted = api.post("/api/cloud/usun", json={"paths": ["/Archiwum/Notatka.txt"]}, headers=HEADERS)
     assert deleted.json()["deleted"] == 1 and konto("/Archiwum/Notatka.txt") not in cloud.files
     assert api.post("/api/cloud/usun", json={"paths": ["/"]}, headers=HEADERS).status_code == 400
-    thumb = api.get("/api/cloud/miniatura", params={"fileid": 5, "size": 200})
+    notatka = konto("/Dokumenty/Notatka.txt")
+    thumb = api.get(
+        "/api/cloud/miniatura",
+        params={"path": "/Dokumenty/Notatka.txt", "fileid": cloud.fileid(notatka), "size": 200},
+    )
     assert thumb.headers["content-type"] == "image/jpeg"
     assert ("GET", "/index.php/core/preview") in cloud.requests
+    # Numer cudzego pliku przy własnej ścieżce nie daje podglądu.
+    cudzy = api.get("/api/cloud/miniatura", params={"path": "/Dokumenty/Notatka.txt", "fileid": 5})
+    assert cudzy.status_code == 404
+    assert api.get("/api/cloud/miniatura", params={"fileid": 5}).status_code == 422
 
 
 def test_chunked_upload(api: TestClient, cloud: FakeNextcloud) -> None:  # noqa: F811
@@ -422,6 +430,14 @@ def test_shares(api: TestClient, cloud: FakeNextcloud) -> None:  # noqa: F811
         "/api/cloud/udostepnienia/1", json={"password": "", "clear_expiration": True}, headers=HEADERS
     ).json()
     assert updated["has_password"] is False and updated["expires"] is None
+    # Udostępnienie z przestrzeni innego konta wygląda jak nieistniejące.
+    cloud.shares[2] = {**cloud.shares[1], "id": 2, "token": "obcy", "path": "/Konta/inne-konto/Tajne.pdf"}
+    assert api.patch("/api/cloud/udostepnienia/2", json={}, headers=HEADERS).status_code == 404
+    assert api.patch(
+        "/api/cloud/udostepnienia/2", json={"password": "", "allow_edit": True}, headers=HEADERS
+    ).status_code == 404
+    assert api.delete("/api/cloud/udostepnienia/2", headers=HEADERS).status_code == 404
+    assert cloud.shares[2]["token"] == "obcy" and 2 in cloud.shares
     assert api.delete("/api/cloud/udostepnienia/1", headers=HEADERS).json() == {"ok": True}
     assert api.delete("/api/cloud/udostepnienia/abc", headers=HEADERS).status_code == 400
     missing = api.post("/api/cloud/udostepnienia", json={"path": "/Brak.pdf"}, headers=HEADERS)

@@ -609,6 +609,22 @@ class CloudService:
             form["label"] = label[:250]
         return self._share(await self._ocs("POST", data=form))
 
+    async def _udostepnienie_konta(self, share_id: str) -> dict[str, Any]:
+        """Udostępnienie z przestrzeni konta; cudze odpowiada tak samo jak nieistniejące (404).
+
+        OCS adresuje udostępnienia kolejnym numerem konta technicznego, więc bez tej kontroli
+        konto odczytywało, zmieniało albo usuwało linki do plików innych kont.
+        """
+        if not share_id.isdigit():
+            raise CloudError(400, "Nieprawidłowy identyfikator udostępnienia.")
+        data = await self._ocs("GET", f"/{share_id}")
+        data = data[0] if isinstance(data, list) and data else data or {}
+        sciezka = str(data.get("path") or "")
+        przedrostek = self._przedrostek
+        if przedrostek and sciezka != przedrostek and not sciezka.startswith(przedrostek + "/"):
+            raise CloudError(404, "Udostępnianie: nie ma takiego udostępnienia.")
+        return data
+
     async def update_share(
         self,
         share_id: str,
@@ -618,15 +634,12 @@ class CloudService:
         allow_edit: bool | None = None,
     ) -> dict[str, Any]:
         """Zmienia hasło (``""`` usuwa), datę wygaśnięcia (``""`` usuwa), etykietę albo prawo edycji."""
-        if not share_id.isdigit():
-            raise CloudError(400, "Nieprawidłowy identyfikator udostępnienia.")
+        biezacy = await self._udostepnienie_konta(share_id)
         result: dict[str, Any] | None = None
         changes: list[dict[str, str]] = []
         if allow_edit is not None:
             permissions = SHARE_READ
             if allow_edit:
-                biezacy = await self._ocs("GET", f"/{share_id}")
-                biezacy = biezacy[0] if isinstance(biezacy, list) and biezacy else biezacy or {}
                 folder = biezacy.get("item_type") == "folder"
                 permissions = SHARE_UPLOAD_EDIT if folder else SHARE_FILE_EDIT
             changes.append({"permissions": str(permissions)})
@@ -638,14 +651,10 @@ class CloudService:
             changes.append({"label": label[:250]})
         for change in changes:
             result = await self._ocs("PUT", f"/{share_id}", data=change)
-        if result is None:
-            result = await self._ocs("GET", f"/{share_id}")
-            result = result[0] if isinstance(result, list) and result else result
-        return self._share(result or {})
+        return self._share(result or biezacy)
 
     async def delete_share(self, share_id: str) -> None:
-        if not share_id.isdigit():
-            raise CloudError(400, "Nieprawidłowy identyfikator udostępnienia.")
+        await self._udostepnienie_konta(share_id)
         await self._ocs("DELETE", f"/{share_id}")
 
     # --- przesyłanie ---

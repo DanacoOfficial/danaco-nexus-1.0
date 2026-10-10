@@ -387,10 +387,23 @@ async def zip_zaznaczonych(payload: PathsBody, request: Request) -> Response:
 
 
 @router.get("/miniatura")
-async def thumbnail(request: Request, fileid: int = Query(ge=1), size: int = 256) -> Response:
-    """Miniatura pliku generowana przez chmurę."""
+async def thumbnail(
+    request: Request, path: str, fileid: int | None = Query(default=None, ge=1), size: int = 256
+) -> Response:
+    """Miniatura pliku generowana przez chmurę.
+
+    Numer pliku bierze się ze ścieżki w przestrzeni konta: podgląd Nextcloud działa na koncie
+    technicznym, więc sam ``fileid`` od klienta pokazywał miniatury plików innych kont.
+    """
     size = min(PREVIEW_SIZES, key=lambda candidate: abs(candidate - size))
-    result = await _call(request, lambda cloud: cloud.preview(fileid, size))
+
+    async def run(cloud: CloudService) -> tuple[bytes, str] | None:
+        entry = await cloud.stat(path)
+        if entry["fileid"] is None or (fileid is not None and entry["fileid"] != fileid):
+            return None
+        return await cloud.preview(entry["fileid"], size)
+
+    result = await _call(request, run)
     if result is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Brak miniatury.")
     data, mime = result

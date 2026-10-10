@@ -148,7 +148,7 @@ export function versionUrl(path: string, version: string): string {
 }
 
 export function thumbnailUrl(entry: CloudEntry, size = 128): string | null {
-  return entry.has_preview && entry.fileid ? `/api/cloud/miniatura${qs({ fileid: entry.fileid, size })}` : null;
+  return entry.has_preview && entry.fileid ? `/api/cloud/miniatura${qs({ path: entry.path, fileid: entry.fileid, size })}` : null;
 }
 
 export function joinPath(folder: string, name: string): string {
