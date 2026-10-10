@@ -449,6 +449,19 @@ describe('session tokens', () => {
     await expect(ctx.sessions.accessToken(noRefresh, idp.oidc)).rejects.toBeInstanceOf(SessionExpiredError);
   });
 
+  it('ends a session at its lifetime counted from sign-in, however often it is used', async () => {
+    const idp = await provider();
+    const ctx = context(idp.oidc);
+    const { result } = await signIn(idp, ctx);
+    ctx.now.value += 3_000_000;
+    expect(await ctx.sessions.accessToken(result.sessionId, idp.oidc)).toBe('at-2');
+    ctx.now.value += 600_000;
+    expect(await ctx.sessions.get(result.sessionId)).toBeNull();
+    await expect(ctx.sessions.accessToken(result.sessionId, idp.oidc)).rejects.toBeInstanceOf(
+      SessionExpiredError,
+    );
+  });
+
   it('treats undecryptable records and missing cookies as signed out', async () => {
     const idp = await provider();
     const ctx = context(idp.oidc);

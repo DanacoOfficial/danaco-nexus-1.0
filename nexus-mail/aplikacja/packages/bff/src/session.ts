@@ -63,9 +63,19 @@ export class SessionStore {
     return id;
   }
 
+  /** Seconds the session has left since sign-in; a write never extends a session past its lifetime. */
+  private remainingSeconds(data: SessionData): number {
+    return this.ttlSeconds - Math.floor((this.now() - data.createdAt) / 1000);
+  }
+
   private async save(id: string, data: SessionData): Promise<void> {
     const storageKey = sessionKey(id);
-    await this.kv.set(storageKey, seal(this.key, JSON.stringify(data), storageKey), 'EX', this.ttlSeconds);
+    const remaining = this.remainingSeconds(data);
+    if (remaining <= 0) {
+      await this.kv.del(storageKey);
+      throw new SessionExpiredError();
+    }
+    await this.kv.set(storageKey, seal(this.key, JSON.stringify(data), storageKey), 'EX', remaining);
   }
 
   async get(id: string | undefined): Promise<SessionData | null> {
@@ -73,13 +83,19 @@ export class SessionStore {
     const storageKey = sessionKey(id);
     const sealed = await this.kv.get(storageKey);
     if (!sealed) return null;
+    let data: SessionData;
     try {
-      return JSON.parse(open(this.key, sealed, storageKey)) as SessionData;
+      data = JSON.parse(open(this.key, sealed, storageKey)) as SessionData;
     } catch {
       // A record encrypted with a retired key or tampered with is treated as signed out.
       await this.kv.del(storageKey);
       return null;
     }
+    if (this.remainingSeconds(data) <= 0) {
+      await this.kv.del(storageKey);
+      return null;
+    }
+    return data;
   }
 
   async destroy(id: string): Promise<void> {
