@@ -109,25 +109,26 @@ export function studioPrompt(action: StudioAction, options: StudioOptions, fileN
       ? `od ${ffmpegTime(options.start ?? 0)}${options.end !== null ? ` do ${ffmpegTime(options.end)}` : " do końca"}`
       : "";
   switch (action) {
+    // Polecenia opisują wynik, nie narzędzie: agent sam dobiera program serwera (run_program).
     case "transcribe":
-      return `Zrób transkrypcję nagrania „${fileName}” (transcribe_audio, ${language}) i oddaj plik TXT ze znacznikami czasu. Krótko opisz, o czym jest nagranie.`;
+      return `Zrób transkrypcję nagrania „${fileName}” (${language}) i oddaj plik TXT ze znacznikami czasu. Krótko opisz, o czym jest nagranie.`;
     case "subtitles":
-      return `Przygotuj napisy ${options.subtitleFormat.toUpperCase()} do nagrania „${fileName}” (transcribe_audio, ${language}). Sprawdź i popraw oczywiste błędy rozpoznania.`;
+      return `Przygotuj napisy ${options.subtitleFormat.toUpperCase()} do nagrania „${fileName}” (${language}). Sprawdź i popraw oczywiste błędy rozpoznania.`;
     case "trim":
-      return `Wytnij z nagrania „${fileName}” fragment ${range || "wskazany przeze mnie"} (media_process: trim)${
+      return `Wytnij z nagrania „${fileName}” fragment ${range || "wskazany przeze mnie"}${
         options.format ? ` i zapisz jako ${options.format.toUpperCase()}` : ""
       }.`;
     case "convert":
-      return `Przekonwertuj nagranie „${fileName}” do formatu ${options.format.toUpperCase()} (media_process: convert), zachowując dobrą jakość.`;
+      return `Przekonwertuj nagranie „${fileName}” do formatu ${options.format.toUpperCase()}, zachowując dobrą jakość.`;
     case "extract_audio":
-      return `Wyodrębnij ścieżkę dźwiękową z „${fileName}” jako ${(options.format || "mp3").toUpperCase()} (media_process: extract_audio).`;
+      return `Wyodrębnij ścieżkę dźwiękową z „${fileName}” jako ${(options.format || "mp3").toUpperCase()}.`;
     case "normalize":
-      return `Wyrównaj głośność nagrania „${fileName}” do standardu EBU R128 (media_process: normalize_audio).`;
+      return `Wyrównaj głośność nagrania „${fileName}” do standardu EBU R128.`;
     case "compress":
-      return `Skompresuj wideo „${fileName}” do rozsądnego rozmiaru z zachowaniem czytelności obrazu (media_process: compress_video).`;
+      return `Skompresuj wideo „${fileName}” do rozsądnego rozmiaru z zachowaniem czytelności obrazu.`;
     case "summary":
       return `Zrób transkrypcję nagrania „${fileName}” (${language}) i przygotuj zwięzłe streszczenie: najważniejsze tematy, ustalenia, zadania z osobami i terminami${
-        options.withNotes ? ". Zapisz notatkę ze spotkania jako DOCX (write_document)" : ""
+        options.withNotes ? ". Zapisz notatkę ze spotkania jako DOCX" : ""
       }.`;
   }
 }

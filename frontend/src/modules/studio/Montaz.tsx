@@ -39,8 +39,8 @@ export const NASTROJE = [
 ];
 
 // Pierwsza grupa to przejścia wbudowane w FFmpeg, druga – własne przejścia z biblioteki
-// serwera (/danaco-nexus/danaco-programs/media-zasoby/przejscia/xfade-danaco). Jedne i drugie obsługuje
-// to samo narzędzie video_compose.
+// serwera (/danaco-nexus/danaco-programs/media-zasoby/przejscia/xfade-danaco). Jedne i drugie składa
+// FFmpeg, który agent uruchamia przez run_program.
 export const PRZEJSCIA = [
   { id: "fade", label: "Przenikanie" },
   { id: "dissolve", label: "Rozmycie ziarnem" },
@@ -58,7 +58,7 @@ export const PRZEJSCIA = [
   { id: "siatka-kwadratow", label: "Siatka kwadratów" },
 ];
 
-/** Polecenie dla asystenta: jedno wywołanie video_compose z ujęciami w kolejności z ekranu. */
+/** Polecenie dla asystenta: film z ujęć w kolejności z ekranu, składany FFmpegiem (run_program). */
 export function montazPrompt(
   ujecia: Ujecie[],
   ustawienia: { tytul: string; kadr: Kadr; przejscie: string; nastroj: string },
@@ -76,7 +76,7 @@ export function montazPrompt(
       `odmiana „${ustawienia.nastroj}” – wybierz utwór pasujący długością i powiedz, na co padło.`
     : "Film bez podkładu muzycznego.";
   return [
-    `Złóż film narzędziem video_compose z tych ujęć, w tej kolejności:`,
+    `Złóż film programem FFmpeg (run_program) z tych ujęć, w tej kolejności:`,
     lista,
     ``,
     `Kadr: ${ustawienia.kadr}. Przejście między ujęciami: ${ustawienia.przejscie}.`,
