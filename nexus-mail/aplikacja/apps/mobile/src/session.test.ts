@@ -55,6 +55,34 @@ describe('Session', () => {
     expect(await session.accessToken(true)).toBe('a2');
   });
 
+  it('shares one renewal between parallel callers, so a rotated refresh token is used once', async () => {
+    let finish: (tokens: Tokens) => void = () => undefined;
+    const refresh = vi.fn(
+      () =>
+        new Promise<Tokens>((resolve) => {
+          finish = resolve;
+        }),
+    );
+    const session = new Session(memoryStore(), refresh, () => NOW);
+    await session.save({ accessToken: 'a1', refreshToken: 'r1', expiresAt: NOW });
+    const first = session.accessToken();
+    const second = session.accessToken();
+    const forced = session.accessToken(true);
+    await vi.waitFor(() => {
+      expect(refresh).toHaveBeenCalledTimes(1);
+    });
+    finish({ accessToken: 'a2', refreshToken: 'r2', expiresAt: NOW + 600_000 });
+    expect(await Promise.all([first, second, forced])).toEqual(['a2', 'a2', 'a2']);
+    expect(refresh).toHaveBeenCalledTimes(1);
+    // After the renewal, a new one is possible again.
+    const again = session.accessToken(true);
+    await vi.waitFor(() => {
+      expect(refresh).toHaveBeenCalledTimes(2);
+    });
+    finish({ accessToken: 'a3', refreshToken: 'r3', expiresAt: NOW + 600_000 });
+    expect(await again).toBe('a3');
+  });
+
   it('stores a rotated refresh token', async () => {
     const store = memoryStore();
     const refresh = vi
