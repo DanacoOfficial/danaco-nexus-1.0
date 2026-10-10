@@ -8,6 +8,8 @@ domain: example.com
 primaryDomain: example.com
 mailDomains: example.com
 oidcDomains: ''
+# Outgoing relay host:port (operations.md, DNSBL listing); empty = direct delivery to the recipient's MX.
+outboundRelay: ''
 selfServiceDomains: example.com
 # Nexus Home (accounts, sign-in) and its accounts that become platform owners of the admin portal.
 homeUrl: https://danaco-nexus.pl

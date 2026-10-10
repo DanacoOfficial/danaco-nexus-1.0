@@ -73,6 +73,8 @@ services:
       MAIL_TOKEN_ISSUER: http://control-plane:13002/mail-tokens
       CONTROL_PLANE_URL: http://control-plane:13002
       CLAMAV_MILTER: clamd:7357
+      # Outgoing relay host:port (operations.md); empty = direct delivery to the recipient's MX.
+      OUTBOUND_RELAY: ${OUTBOUND_RELAY:-}
       DKIM_SELECTOR_SUFFIX: ${DKIM_SELECTOR_SUFFIX:-1}
       NEXUS_ADMIN_PASSWORD_FILE: /run/secrets/stalwart_admin_password
       NEXUS_SYSTEM_PASSWORD_FILE: /run/secrets/stalwart_system_password
