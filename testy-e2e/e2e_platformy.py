@@ -93,8 +93,22 @@ WYMIANA_TOKENU = "urn:ietf:params:oauth:grant-type:token-exchange"
 URZADZENIE_TESTU = "Testy E2E platformy"
 TRESC_NIE_PROTOBUF = b"\xff\xff"
 LIMIT_S = 60
-PLIK_KONTA = "/danaco-nexus/danaco-projects/danaco-nexus-1.0/nexus-home/{etap}/konfiguracja/dym-konto.env"
-PLIK_BRAMY = "/danaco-nexus/danaco-config/secrets/danaco-nexus-1.0/nexus-one/przedsionek-konto-testowe.env"
+SEKRETY_PROJEKTU = "/danaco-nexus/danaco-config/secrets/danaco-nexus-1.0"
+#: Pliki w układzie projektu, a do przeniesienia katalogów (plan E5, N1) — w poprzednim miejscu.
+PLIKI_KONTA = (
+    SEKRETY_PROJEKTU + "/nexus-home/{srodowisko}/dym-konto.env",
+    "/danaco-nexus/danaco-projects/danaco-nexus-1.0/nexus-home/{etap}/konfiguracja/dym-konto.env",
+)
+PLIKI_BRAMY = (
+    SEKRETY_PROJEKTU + "/nexus-one/przedsionek-konto-testowe.env",
+    "/etc/danaco/nexus-one/przedsionek-konto-testowe.env",
+)
+SRODOWISKA = {"produkcja": "production", "przedsionek": "staging"}
+
+
+def pierwszy_istniejacy(kandydaci: tuple[str, ...]) -> str:
+    """Pierwszy plik, który istnieje; bez żadnego — pierwszy (komunikat błędu wskaże układ projektu)."""
+    return next((plik for plik in kandydaci if os.path.exists(plik)), kandydaci[0])
 
 
 @dataclass(frozen=True)
@@ -130,14 +144,19 @@ def dane_konta(nazwa_etapu: str, srodowisko: Mapping[str, str]) -> dict[str, str
     dane = {k: v for k, v in srodowisko.items() if k.startswith("E2E_") and v}
     pliki = [
         (
-            srodowisko.get("E2E_PLIK_KONTA") or PLIK_KONTA.format(etap=nazwa_etapu),
+            srodowisko.get("E2E_PLIK_KONTA")
+            or pierwszy_istniejacy(
+                tuple(
+                    plik.format(etap=nazwa_etapu, srodowisko=SRODOWISKA[nazwa_etapu]) for plik in PLIKI_KONTA
+                )
+            ),
             {"E2E_EMAIL": "NEXUS_DYM_LOGIN", "E2E_HASLO": "NEXUS_DYM_HASLO"},
         )
     ]
     if ETAPY[nazwa_etapu].haslo_bramy:
         pliki.append(
             (
-                srodowisko.get("E2E_PLIK_BRAMY") or PLIK_BRAMY,
+                srodowisko.get("E2E_PLIK_BRAMY") or pierwszy_istniejacy(PLIKI_BRAMY),
                 {
                     "E2E_BASIC_UZYTKOWNIK": "NEXUS_ONE_TEST_BASIC_UZYTKOWNIK",
                     "E2E_BASIC_HASLO": "NEXUS_ONE_TEST_BASIC_HASLO",
