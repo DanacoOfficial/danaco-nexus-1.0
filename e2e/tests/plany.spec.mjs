@@ -35,7 +35,7 @@ test("strona planu bez logowania kieruje na logowanie z adresem powrotu [bez kon
   await expect(page).toHaveURL(/\/zaloguj\?next=%2Fkonto%2Fplany$/);
 });
 
-test("strona planu pokazuje plany z cennika: brutto, netto i asystenta", async ({ page }) => {
+test("strona planu pokazuje plany z cennika: kwoty netto i asystenta", async ({ page }) => {
   await zaloguj(page);
   await page.goto("/konto/plany");
   await expect(page.getByText("Wczytuję plan…")).toBeHidden();
@@ -49,11 +49,12 @@ test("strona planu pokazuje plany z cennika: brutto, netto i asystenta", async (
     "Ultra AI",
   ]);
   const premium = plany.nth(2);
-  await expect(premium.locator(".plan__cena")).toContainText("109,47");
-  await expect(premium.locator(".plan__netto")).toContainText("89,00");
+  await expect(premium.locator(".plan__cena")).toContainText("89,00");
+  await expect(premium.locator(".plan__cena")).not.toContainText("109,47");
+  await expect(premium.locator(".plan__netto")).toHaveText("netto + 23% VAT");
   await expect(plany.first().getByText("Obecny plan")).toBeVisible();
   await expect(page.getByText(/nie obejmuje asystenta Nexus.*Personal Premium, Professional i Ultra AI/)).toBeVisible();
   await page.getByText("Rocznie").click();
-  await expect(premium.locator(".plan__cena")).toContainText("1204,17");
+  await expect(premium.locator(".plan__cena")).toContainText("979,00");
   await expect(page.getByRole("heading", { name: "Grupa", level: 2 })).toHaveCount(0);
 });

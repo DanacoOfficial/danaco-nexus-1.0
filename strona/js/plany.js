@@ -158,16 +158,14 @@ function pokazDostep(kredyty) {
 
 const wybranyOkres = () => szukaj("input[name=okres]:checked").value;
 
-// Cena brutto jest główna (klient konsumencki), netto obok — jak na stronach platformy.
+// Ceny planów podajemy netto (decyzja właściciela 10.10.2026), jak na stronach platformy.
 function cenaPlanu(plan, okres) {
-  const rok = okres === "rok";
-  const brutto = rok ? plan.cena_rok_brutto_gr : plan.cena_miesiac_brutto_gr;
-  const netto = rok ? plan.cena_rok_gr : plan.cena_miesiac_gr;
+  const netto = okres === "rok" ? plan.cena_rok_gr : plan.cena_miesiac_gr;
   if (plan.bezplatny || !netto) return { glowna: "Bez opłat", okres: "", netto: "" };
   return {
-    glowna: kwota(brutto),
-    okres: rok ? " rocznie" : " miesięcznie",
-    netto: `${kwota(netto)} netto + ${plan.stawka_vat}% VAT`,
+    glowna: kwota(netto),
+    okres: okres === "rok" ? " rocznie" : " miesięcznie",
+    netto: `netto + ${plan.stawka_vat}% VAT`,
   };
 }
 
