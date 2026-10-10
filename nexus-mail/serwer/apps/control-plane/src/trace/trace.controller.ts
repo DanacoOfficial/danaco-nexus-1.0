@@ -37,6 +37,15 @@ export class TraceController {
     return this.trace.ingest(request.rawBody, signature);
   }
 
+  /** Periodic job (maintenance.sh): drops trace events older than TRACE_RETENTION_DAYS (ADR-0019). */
+  @Post('v1/trace/maintenance/purge')
+  @HttpCode(200)
+  @ApiBearerAuth()
+  @UseGuards(ServiceTokenGuard)
+  async purge(): Promise<{ deleted: number }> {
+    return { deleted: await this.trace.purge() };
+  }
+
   @Get('v1/trace')
   @ApiBearerAuth()
   @UseGuards(ServiceTokenGuard)
