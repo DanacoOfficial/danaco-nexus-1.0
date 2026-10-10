@@ -15,6 +15,10 @@ cargo test                      # testy jednostkowe (adres webmaila, nawigacja w
 NEXUS_MAIL_URL=http://127.0.0.1:13100/ cargo run   # okno ze stosem deweloperskim
 ```
 
+Logowanie w Nexus Home zostaje w oknie (ciasteczko sesji i powrót do webmaila są w tym samym
+magazynie). Adres wystawcy to domyślnie `https://danaco-nexus.pl/`; stos deweloperski podaje własny
+w `NEXUS_ISSUER`.
+
 ## Powiadomienia
 
 Okno nie ma Web Push, ale otwarty webmail i tak odbiera push JMAP. Gdy zmiana dotyczy poczty,
