@@ -606,6 +606,26 @@ describe('JMAP proxy', () => {
     );
     expect(download.status).toBe(200);
     expect(seen[1]?.url).toBe('http://127.0.0.1:12080/jmap/download/a1/b1/plik.pdf?accept=application%2Fpdf');
+    expect(download.headers.get('content-disposition')).toBe('attachment');
+    expect(download.headers.get('content-security-policy')).toBe("default-src 'none'; sandbox");
+    expect(response.headers.get('content-security-policy')).toBeNull();
+  });
+
+  it('serves attachments as downloads, never as pages of the webmail origin', async () => {
+    const { sessionId, base } = await proxyContext(
+      () =>
+        new Response('<script>alert(1)</script>', {
+          status: 200,
+          headers: { 'content-type': 'text/html', 'content-disposition': 'inline; filename="a.html"' },
+        }),
+    );
+    const download = await proxyJmap(new Request(`${PUBLIC}/jmap/download/a1/b1/a.html?accept=text%2Fhtml`), {
+      ...base,
+      sessionId,
+    });
+    expect(download.headers.get('content-disposition')).toBe('attachment; filename="a.html"');
+    expect(download.headers.get('content-security-policy')).toBe("default-src 'none'; sandbox");
+    expect(download.headers.get('x-content-type-options')).toBe('nosniff');
   });
 
   it('keeps redirects of the mail server on the webmail origin', async () => {

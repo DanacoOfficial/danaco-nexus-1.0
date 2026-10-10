@@ -7,6 +7,8 @@ import {
   type SessionStore,
 } from '@nexus-mail/bff';
 
+const DOWNLOAD = /^\/jmap\/download\//;
+
 /** Upstream paths the webmail may reach; everything else on the mail server stays private. */
 const ALLOWED = [
   /^\/\.well-known\/jmap$/,
@@ -90,6 +92,14 @@ export async function proxyJmap(request: Request, context: ProxyContext): Promis
   }
   // Redirects of the mail server (`/.well-known/jmap` → `/jmap/session`) point at its own
   // origin and scheme; the browser must stay on the webmail.
+  if (DOWNLOAD.test(url.pathname)) {
+    // Attachments are sender content with a type the client may choose (`accept`): never rendered as
+    // a page of the webmail origin, which carries the session.
+    const disposition = responseHeaders.get('content-disposition') ?? '';
+    const parameters = disposition.includes(';') ? disposition.slice(disposition.indexOf(';')) : '';
+    responseHeaders.set('content-disposition', `attachment${parameters}`);
+    responseHeaders.set('content-security-policy', "default-src 'none'; sandbox");
+  }
   const location = responseHeaders.get('location');
   if (location !== null) {
     const target = new URL(location, context.jmapUrl);
