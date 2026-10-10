@@ -4,6 +4,7 @@ import { proxyImage } from './image-proxy';
 import { proxyJmap } from './proxy';
 import { renderEmail } from './render';
 import { runtime } from './runtime';
+import { validImageLink } from './signed-image';
 
 const routes = authRoutes(runtime);
 
@@ -54,15 +55,22 @@ export function render(request: Request): Promise<Response> {
       jmapUrl,
       publicOrigin,
       sessionId: readCookie(request.headers.get('cookie'), SESSION_COOKIE),
+      linkKey: auth.key,
       ...(fetch ? { fetch } : {}),
     },
   );
 }
 
-/** `/api/image-proxy?url=…` — remote message images, only for signed-in users. */
+/**
+ * `/api/image-proxy?url=…` — remote message images, only for signed-in users: the session cookie or
+ * a link signed while the user's message was rendered (the sandboxed frame sends no cookie).
+ */
 export async function imageProxy(request: Request): Promise<Response> {
   const { auth } = runtime();
-  const session = await auth.sessions.get(readCookie(request.headers.get('cookie'), SESSION_COOKIE));
-  if (!session) return new Response(null, { status: 401 });
-  return proxyImage(new URL(request.url).searchParams.get('url'));
+  const query = new URL(request.url).searchParams;
+  if (!validImageLink(auth.key, query)) {
+    const session = await auth.sessions.get(readCookie(request.headers.get('cookie'), SESSION_COOKIE));
+    if (!session) return new Response(null, { status: 401 });
+  }
+  return proxyImage(query.get('url'));
 }

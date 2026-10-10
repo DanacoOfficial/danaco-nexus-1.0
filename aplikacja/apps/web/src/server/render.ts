@@ -2,6 +2,8 @@ import { frameDocument, sanitizeEmailHtml } from '@nexus-mail/domain';
 import { JSDOM } from 'jsdom';
 import type { MailTokenExchange, OidcClient } from '@nexus-mail/bff';
 import { NoMailboxError, SessionExpiredError, type SessionStore } from '@nexus-mail/bff';
+import { MAX_IMAGE_BYTES } from './image-proxy';
+import { signedImageLink } from './signed-image';
 
 export interface RenderContext {
   sessions: SessionStore;
@@ -10,6 +12,8 @@ export interface RenderContext {
   jmapUrl: string;
   publicOrigin: string;
   sessionId: string | undefined;
+  /** Key that signs image links of the sandboxed frame (`signed-image`); unsigned links without it. */
+  linkKey?: Buffer;
   fetch?: typeof fetch;
 }
 
@@ -40,6 +44,34 @@ function escapeText(text: string): string {
   return text.replace(/[&<>"']/g, (character) => `&#${character.charCodeAt(0)};`);
 }
 
+const contentId = (cid: string) => cid.replace(/^<|>$/g, '');
+
+/**
+ * Inline images (`cid:`) referenced by the HTML, embedded as `data:` URIs: the sandboxed frame sends
+ * no session cookie, so it could not download them itself. Together they stay under the image limit.
+ */
+async function inlineImages(
+  email: RenderedEmail,
+  html: string,
+  download: (part: BodyPart) => Promise<Response>,
+): Promise<Map<string, string>> {
+  const embedded = new Map<string, string>();
+  const referenced = html.toLowerCase();
+  let total = 0;
+  for (const part of [...email.attachments, ...email.htmlBody]) {
+    if (!part.cid || !part.blobId || !/^image\//i.test(part.type)) continue;
+    const cid = contentId(part.cid);
+    if (embedded.has(cid) || !referenced.includes(`cid:${cid.toLowerCase()}`)) continue;
+    const response = await download(part);
+    if (!response.ok) continue;
+    const bytes = Buffer.from(await response.arrayBuffer());
+    if (total + bytes.length > MAX_IMAGE_BYTES) continue;
+    total += bytes.length;
+    embedded.set(cid, `data:${part.type};base64,${bytes.toString('base64')}`);
+  }
+  return embedded;
+}
+
 /** Plain-text bodies keep their line breaks and turn bare URLs into links. */
 export function textToHtml(text: string): string {
   const linked = escapeText(text).replace(/\bhttps?:\/\/[^\s<]+/g, (url) => `<a href="${url}">${url}</a>`);
@@ -67,7 +99,9 @@ export async function renderEmail(
       return new Response('Sign-in required', { status: 401 });
     throw error;
   }
-  const response = await (context.fetch ?? fetch)(`${context.jmapUrl.replace(/\/+$/, '')}/jmap/`, {
+  const fetchImpl = context.fetch ?? fetch;
+  const jmapBase = context.jmapUrl.replace(/\/+$/, '');
+  const response = await fetchImpl(`${jmapBase}/jmap/`, {
     method: 'POST',
     headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },
     body: JSON.stringify({
@@ -97,22 +131,27 @@ export async function renderEmail(
 
   const htmlPart = email.htmlBody.find((part) => part.type === 'text/html');
   const textPart = email.textBody.find((part) => part.type === 'text/plain');
+  const downloadPath = (part: BodyPart) =>
+    `/jmap/download/${encodeURIComponent(accountId)}/${encodeURIComponent(String(part.blobId))}/${encodeURIComponent(part.name ?? 'inline')}?accept=${encodeURIComponent(part.type)}`;
   const inline = new Map(
     [...email.attachments, ...email.htmlBody]
       .filter((part) => part.cid && part.blobId)
-      .map((part) => [
-        String(part.cid).replace(/^<|>$/g, ''),
-        `/jmap/download/${encodeURIComponent(accountId)}/${encodeURIComponent(String(part.blobId))}/${encodeURIComponent(part.name ?? 'inline')}?accept=${encodeURIComponent(part.type)}`,
-      ]),
+      .map((part) => [contentId(String(part.cid)), downloadPath(part)]),
   );
   let body = '';
   let blockedRemote = 0;
   if (htmlPart?.partId && email.bodyValues[htmlPart.partId]) {
+    const source = email.bodyValues[htmlPart.partId]?.value ?? '';
+    const embedded = await inlineImages(email, source, (part) =>
+      fetchImpl(`${jmapBase}${downloadPath(part)}`, { headers: { authorization: `Bearer ${token}` } }),
+    );
+    const { linkKey } = context;
     const { window } = new JSDOM('');
-    const result = sanitizeEmailHtml(email.bodyValues[htmlPart.partId]?.value ?? '', window, {
+    const result = sanitizeEmailHtml(source, window, {
       allowRemote: remote,
-      proxy: (url) => `/api/image-proxy?url=${encodeURIComponent(url)}`,
-      inline: (cid) => inline.get(cid),
+      proxy: (url) =>
+        linkKey ? signedImageLink(linkKey, url) : `/api/image-proxy?url=${encodeURIComponent(url)}`,
+      inline: (cid) => embedded.get(cid) ?? inline.get(cid),
     });
     window.close();
     body = result.html;
