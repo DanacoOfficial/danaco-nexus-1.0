@@ -17,7 +17,7 @@ import {
   CommitResponse_ResponseType,
 } from '../../src/proto/generated/components/sync/protocol/sync_pb';
 import { DataType, encodeToken } from '../../src/sync/data-types';
-import { SYNC_SCOPE } from '../../src/sync/sync.controller';
+import { SYNC_BODY_LIMIT, SYNC_SCOPE } from '../../src/sync/sync.controller';
 import { createSyncApp } from '../../src/sync/sync.module';
 import { GET_UPDATES_BATCH } from '../../src/sync/sync.service';
 import { TokensService } from '../../src/tokens/tokens.service';
@@ -236,6 +236,24 @@ describe('Nexus Sync (Chromium Sync protocol, ADR-0005)', () => {
       },
     ]);
     expect(ghost!.responseType).toBe(CommitResponse_ResponseType.SUCCESS);
+  });
+
+  it('refuses a commit that changes the data type of an existing entity', async () => {
+    const profile = new Profile(await syncToken(await account()));
+    const [nigori] = await profile.update([DataType.NIGORI], true);
+    const [retyped] = await profile.commit([
+      {
+        idString: nigori!.idString,
+        version: nigori!.version,
+        name: 'Nigori',
+        specifics: { specificsVariant: { case: 'bookmark', value: { fullTitle: 'x' } } },
+      },
+    ]);
+    expect(retyped!.responseType).toBe(CommitResponse_ResponseType.INVALID_MESSAGE);
+    // The account's store still serves both types.
+    profile.markers.clear();
+    expect(await profile.update([DataType.NIGORI])).toHaveLength(1);
+    expect((await profile.update([DataType.BOOKMARKS])).length).toBeGreaterThan(0);
   });
 
   it('accepts passwords only end-to-end encrypted under a sync passphrase and stores only ciphertext (ADR-0021)', async () => {
@@ -532,6 +550,18 @@ describe('Nexus Sync (Chromium Sync protocol, ADR-0005)', () => {
       },
     });
     expect(res.statusCode).toBe(422);
+    // A gzip bomb (tens of kilobytes that inflate past the body limit) is refused, not inflated.
+    const bomb = await sync.inject({
+      method: 'POST',
+      url: '/chrome-sync/command/',
+      payload: gzipSync(Buffer.alloc(SYNC_BODY_LIMIT + 1)),
+      headers: {
+        'content-type': 'application/octet-stream',
+        'content-encoding': 'gzip',
+        authorization: `Bearer ${await syncToken(accountId)}`,
+      },
+    });
+    expect(bomb.statusCode).toBe(422);
     const health = await sync.inject({ method: 'GET', url: '/health/ready' });
     expect(health.statusCode).toBe(200);
   });

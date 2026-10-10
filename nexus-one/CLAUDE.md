@@ -1,6 +1,6 @@
 # Nexus One — zasady obszaru roboczego
 
-Obszar: `/danaco-projects/danaco-nexus-1.0/nexus-one/kod`. Po wznowieniu pracy najpierw czytasz ten plik.
+Obszar: `/danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/nexus-one`. Po wznowieniu pracy najpierw czytasz ten plik.
 Zlecenie źródłowe: treść polecenia `/loop` (dostarczana przy każdym wznowieniu). Indeks decyzji: `DECISIONS.md`.
 
 ## Składniki (katalogi jednego repozytorium)

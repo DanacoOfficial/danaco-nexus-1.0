@@ -42,9 +42,10 @@ struct NEXUS_SERVICES_EXPORT ServiceEndpoints {
 
 // Built-in endpoints (//nexus/build/config/nexus_services.gni) with the
 // switches of `command_line` applied. A switch value is used only when it is
-// an https URL, or an http URL of the loopback host; anything else is ignored
-// with an error in the log, so a mistyped switch cannot send credentials to
-// an unencrypted remote host.
+// an https URL, or an http URL of the loopback host, without user info, query,
+// fragment or CSP separators; anything else is ignored with an error in the
+// log, so a mistyped switch cannot send credentials to an unencrypted remote
+// host or widen the CSP of the Nexus pages.
 NEXUS_SERVICES_EXPORT ServiceEndpoints
 ServiceEndpointsFor(const base::CommandLine& command_line);
 

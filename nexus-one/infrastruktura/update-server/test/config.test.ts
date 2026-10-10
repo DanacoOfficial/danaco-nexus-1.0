@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { envSchema, loadReleases, parseCupKeys } from '../src/config.js';
-import { fileSink } from '../src/intake.js';
+import { fileSink, IntakeFullError } from '../src/intake.js';
 
 const pem = generateKeyPairSync('ec', { namedCurve: 'prime256v1' })
   .privateKey.export({ type: 'pkcs8', format: 'pem' })
@@ -80,5 +80,20 @@ describe('file intake', () => {
     );
     // Default clock.
     await fileSink(dir).eventLog(Buffer.from('x'), 'text/plain');
+  });
+
+  it('refuses reports over the daily quota, also after a restart', async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'intake-'));
+    const day = () => new Date(Date.UTC(2026, 8, 30));
+    const sink = fileSink(dir, day, 20);
+    await sink.crashReport(Buffer.from('0123456789'), 'a/b');
+    await expect(sink.crashReport(Buffer.from('0123456789'), 'a/b')).rejects.toBeInstanceOf(
+      IntakeFullError,
+    );
+    // Another kind has its own quota; a new process counts the files already stored.
+    await sink.eventLog(Buffer.from('0123456789'), 'a/b');
+    await expect(
+      fileSink(dir, day, 20).crashReport(Buffer.from('0123456789'), 'a/b'),
+    ).rejects.toBeInstanceOf(IntakeFullError);
   });
 });

@@ -28,18 +28,18 @@ a czasy kompilacji w raportach nie są porównywane między sesjami.
 | clang (systemowy) | 21.1.8 | Chromium używa własnego clang z `third_party/llvm-build` |
 | ninja | 1.13.2 | Chromium używa siso/ninja z `third_party` |
 | gn | brak w PATH | dostarczany przez `buildtools/linux64/gn` po `gclient runhooks` |
-| depot_tools | klon HEAD, `./tools/depot_tools` | `DEPOT_TOOLS_UPDATE=0`, cache w `/danaco/cache/konta/admin/xdg/nexus-one` |
+| depot_tools | klon HEAD, `./tools/depot_tools` | `DEPOT_TOOLS_UPDATE=0`, cache w `/danaco-nexus/danaco-cache/konta/admin/xdg/nexus-one` |
 | actionlint | 1.7.12 | bramka F12 |
 | trivy | 0.74.0 | skan kontenerów i systemu plików |
 | gitleaks | 8.30.1 | |
 | osv-scanner | 2.6.0 | |
-| semgrep, codeql, zap | `/danaco/programy/bin` | SAST / DAST |
+| semgrep, codeql, zap | `/danaco-nexus/danaco-programs/bin` | SAST / DAST |
 | PostgreSQL | 18.6 (`postgres`, `pg_ctl`) | stos natywny testów integracyjnych |
 | Valkey | 9.1.2 | zgodny z protokołem Redis |
 | Chrome for Testing | 153.0.8010.36 | przeglądarka referencyjna testów WebUI/portali |
 | llama-server | 0.5.0-dev | serwer modeli z API zgodnym z OpenAI |
 | Inkscape 1.4.3, rsvg-convert 2.61.3, ImageMagick 7.1.2 | | generowanie assetów z SVG |
-| docker | 29.1.3 + Compose 2.40 (zainstalowany na hoście 12:22 UTC, data-root `/danaco/cache/docker`) | B-01 rozwiązane |
+| docker | 29.1.3 + Compose 2.40 (zainstalowany na hoście 12:22 UTC, data-root `/danaco-nexus/danaco-cache/docker`) | B-01 rozwiązane |
 | act | brak | kroki workflowów uruchamiane lokalnie skryptem równoważnym (F12) |
 | Ollama | brak | patrz `BLOCKERS.md`; binarium użytkownika lub llama-server |
 | Microsoft Edge | brak | porównanie wydajności w F11 — `BLOCKERS.md` |
@@ -58,7 +58,7 @@ a czasy kompilacji w raportach nie są porównywane między sesjami.
 Wersja przypięta w `przegladarka/CHROMIUM_VERSION`, commit w `przegladarka/CHROMIUM_REVISION`
 (tag może zostać przesunięty, skrót commitu nie; `scripts/sync.sh` porównuje oba po pobraniu).
 
-Drzewo: `/danaco-projects/danaco-nexus-1.0/nexus-one/kod/chromium/src` (poza repozytoriami, w `.gitignore`), pobierane bez historii.
+Drzewo: `/danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/nexus-one/chromium/src` (poza repozytoriami, w `.gitignore`), pobierane bez historii.
 Szacowane zajęcie: ok. 60 GB źródeł + 80–120 GB katalogu `out/` dla wariantu oficjalnego.
 
 ## Wniosek

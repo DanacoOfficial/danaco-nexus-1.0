@@ -208,11 +208,12 @@ void NexusAccountService::OnFormResponse(network::SimpleURLLoader* loader,
   if (auto it = loaders_.find(loader); it != loaders_.end()) {
     loaders_.erase(it);
   }
-  std::move(done).Run(body && status == 200 ? ParseTokenResponse(*body)
-                                            : std::nullopt);
+  std::move(done).Run(
+      status, body && status == 200 ? ParseTokenResponse(*body) : std::nullopt);
 }
 
 void NexusAccountService::OnCodeExchanged(
+    int /*status*/,
     std::optional<TokenResponse> response) {
   if (!response || !response->refresh_token) {
     return;
@@ -263,7 +264,8 @@ void NexusAccountService::EnsureSyncConnected() {
   GetAccessToken(kNexusSyncResource, std::string(), base::DoNothing());
 }
 
-void NexusAccountService::OnSyncSession(std::optional<TokenResponse> response) {
+void NexusAccountService::OnSyncSession(int /*status*/,
+                                        std::optional<TokenResponse> response) {
   // Without Sync the Nexus account still works for the assistant and Cloud.
   if (!response || !response->refresh_token || !response->id_token) {
     LOG(ERROR) << "Nexus sign-in: Nexus One Account refused the Sync session";
@@ -335,12 +337,18 @@ void NexusAccountService::ProcessQueue() {
                           request_weak_factory_.GetWeakPtr()));
 }
 
-void NexusAccountService::OnRefreshed(std::optional<TokenResponse> response) {
+void NexusAccountService::OnRefreshed(int status,
+                                      std::optional<TokenResponse> response) {
   const std::string resource = *std::exchange(refreshing_, std::nullopt);
   if (!response) {
-    // A refused refresh token is revoked or reused: the account must sign in
-    // again.
-    SignOut();
+    // The provider refuses a revoked or reused refresh token (invalid_grant,
+    // RFC 6749 section 5.2): the account must sign in again. Without an answer
+    // or with a server error the token stays for the next request.
+    if (status == 400 || status == 401) {
+      SignOut();
+    } else {
+      FailQueue();
+    }
     return;
   }
   if (response->refresh_token) {

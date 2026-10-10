@@ -88,6 +88,33 @@ TEST(ServiceEndpointsTest, IgnoresUnsafeValues) {
   EXPECT_EQ(endpoints.sync_url, BUILDFLAG(NEXUS_SYNC_URL));
 }
 
+TEST(ServiceEndpointsTest, RejectsUserInfoAndCspSeparators) {
+  // User info hides the real host behind a loopback-looking prefix.
+  EXPECT_FALSE(IsAcceptedEndpoint("http://localhost:1@evil.test"));
+  EXPECT_FALSE(IsAcceptedEndpoint("http://127.0.0.1:80@evil.test/"));
+  EXPECT_FALSE(IsAcceptedEndpoint("https://user@nexus.example"));
+  EXPECT_FALSE(IsAcceptedEndpoint("http://localhost:abc"));
+  EXPECT_FALSE(IsAcceptedEndpoint("http://localhost:"));
+  EXPECT_FALSE(IsAcceptedEndpoint("https://:443"));
+  // The endpoint becomes a connect-src source of the WebUI CSP.
+  EXPECT_FALSE(IsAcceptedEndpoint("https://nexus.example;script-src *"));
+  EXPECT_FALSE(IsAcceptedEndpoint("https://nexus.example 'unsafe-eval'"));
+  EXPECT_FALSE(IsAcceptedEndpoint("https://nexus.example,https://evil.test"));
+  EXPECT_FALSE(IsAcceptedEndpoint("https://nexus.example/?q=1"));
+  EXPECT_FALSE(IsAcceptedEndpoint("https://nexus.example/\n"));
+  EXPECT_TRUE(IsAcceptedEndpoint("https://nexus.example/api"));
+  EXPECT_TRUE(IsAcceptedEndpoint("http://[::1]:8443/cloud-api/"));
+
+  base::CommandLine command_line(base::CommandLine::NO_PROGRAM);
+  command_line.AppendSwitchASCII(kCloudApiSwitch,
+                                 "http://localhost:1@evil.test");
+  command_line.AppendSwitchASCII(kAssistantApiSwitch,
+                                 "https://nexus.example;script-src *");
+  const ServiceEndpoints endpoints = ServiceEndpointsFor(command_line);
+  EXPECT_EQ(endpoints.cloud_api, BUILDFLAG(NEXUS_CLOUD_API));
+  EXPECT_EQ(endpoints.assistant_api, BUILDFLAG(NEXUS_ASSISTANT_API));
+}
+
 TEST(ServiceEndpointsTest, CspSourcesCoverPathsBelowAGatewayPrefix) {
   EXPECT_EQ(CspSourceFor("https://cloud.nexus-one.app"),
             "https://cloud.nexus-one.app");

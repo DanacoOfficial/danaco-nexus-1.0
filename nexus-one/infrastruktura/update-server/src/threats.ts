@@ -82,6 +82,8 @@ export function buildThreatList(sources: readonly string[], generated: Date): st
   ].join('\n');
 }
 
+export const SOURCE_TIMEOUT_MS = 60_000;
+
 /** Downloads every source and writes the merged list atomically. */
 export async function updateThreatList(
   path: string,
@@ -90,7 +92,7 @@ export async function updateThreatList(
 ): Promise<number> {
   const sources = await Promise.all(
     SOURCES.map(async (url) => {
-      const response = await fetchImpl(url);
+      const response = await fetchImpl(url, { signal: AbortSignal.timeout(SOURCE_TIMEOUT_MS) });
       if (!response.ok) throw new Error(`${url}: HTTP ${response.status}`);
       return response.text();
     }),

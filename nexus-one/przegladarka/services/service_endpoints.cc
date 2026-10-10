@@ -3,6 +3,7 @@
 
 #include "nexus/services/service_endpoints.h"
 
+#include <algorithm>
 #include <string>
 #include <string_view>
 #include <utility>
@@ -10,6 +11,7 @@
 #include "base/command_line.h"
 #include "base/logging.h"
 #include "base/strings/strcat.h"
+#include "base/strings/string_util.h"
 #include "nexus/services/buildflags.h"
 
 namespace nexus {
@@ -42,21 +44,41 @@ void Override(const base::CommandLine& command_line,
 }  // namespace
 
 bool IsAcceptedEndpoint(std::string_view url) {
+  // An endpoint is a scheme, a host with an optional port and an optional
+  // path. User info would hide the real host ("http://localhost:1@remote"),
+  // and separators or quotes would end the source list of the CSP built from
+  // the endpoint (CspSourceFor()).
+  constexpr std::string_view kForbidden = "@;,'\"\\<>`{}|^?# ";
+  for (const char c : url) {
+    if (!base::IsAsciiPrintable(c) ||
+        kForbidden.find(c) != std::string_view::npos) {
+      return false;
+    }
+  }
   constexpr std::string_view kHttps = "https://";
   constexpr std::string_view kHttp = "http://";
-  if (url.starts_with(kHttps)) {
-    return url.size() > kHttps.size();
-  }
-  if (!url.starts_with(kHttp)) {
+  const bool https = url.starts_with(kHttps);
+  if (!https && !url.starts_with(kHttp)) {
     return false;
   }
-  const std::string_view rest = url.substr(kHttp.size());
+  const std::string_view rest =
+      url.substr(https ? kHttps.size() : kHttp.size());
+  const std::string_view authority = rest.substr(0, rest.find('/'));
+  if (authority.empty() || authority.front() == ':') {
+    return false;
+  }
+  if (https) {
+    return true;
+  }
   for (std::string_view host : kLoopbackHosts) {
-    if (rest.starts_with(host)) {
-      const std::string_view after = rest.substr(host.size());
-      if (after.empty() || after.front() == ':' || after.front() == '/') {
-        return true;
-      }
+    if (authority == host) {
+      return true;
+    }
+    if (authority.starts_with(host) && authority[host.size()] == ':') {
+      const std::string_view port = authority.substr(host.size() + 1);
+      return !port.empty() && std::ranges::all_of(port, [](char c) {
+        return base::IsAsciiDigit(c);
+      });
     }
   }
   return false;
