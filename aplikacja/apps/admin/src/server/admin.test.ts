@@ -68,6 +68,16 @@ describe('proxyAdmin', () => {
       empty.value,
     );
     expect(removed.status).toBe(204);
+    for (const dots of ['.', '..']) {
+      const escaped = context({}, new Response(null, { status: 204 }));
+      const response = await proxyAdmin(
+        new Request(`${ORIGIN}/api/admin/x`, { method: 'DELETE', headers: csrf }),
+        `organizations/${ORG}/admins/${dots}`,
+        escaped.value,
+      );
+      expect(response.status).toBe(404);
+      expect(escaped.fetchImpl).not.toHaveBeenCalled();
+    }
     const post = context({}, Response.json({ name: 'a.example' }, { status: 201 }));
     await proxyAdmin(
       new Request(`${ORIGIN}/api/admin/x`, { method: 'POST', headers: csrf, body: '{"name":"a.example"}' }),
