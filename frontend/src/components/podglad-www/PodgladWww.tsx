@@ -154,7 +154,16 @@ export function PodgladWww({ tytul, korzen, sciezka = "index.html", srcdoc, naDo
         >
           <span aria-hidden="true">▶</span>
         </button>
-        <button type="button" className={przyciskIkony} aria-label="Odśwież" onClick={() => setKlucz((k) => k + 1)}>
+        <button
+          type="button"
+          className={przyciskIkony}
+          aria-label="Odśwież"
+          onClick={() => {
+            // Bieżąca strona to wpis historii (także po kliknięciu odsyłacza w ramce), nie ostatni wpisany adres.
+            setSrcRamki(historia[indeks] ?? srcRamki);
+            setKlucz((k) => k + 1);
+          }}
+        >
           <RefreshIcon size={18} />
         </button>
         <form className="min-w-[10rem] flex-1" onSubmit={wyslijAdres}>
