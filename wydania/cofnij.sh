@@ -56,13 +56,14 @@ WYCOFANA="$(znacznik_z "$BIEZACA")"
 przestaw "$BIEZACA" "$WERSJE/$ZNACZNIK"
 mapfile -t LISTA < <(punkty_przywracania $((NR + 1)) | grep -vxF -e "$ZNACZNIK" -e "$WYCOFANA" | bez_powtorzen)
 zapisz_punkty_przywracania "${LISTA[@]}"
-for jednostka in "${JEDNOSTKI_PRODUKCJI[@]}"; do
-  systemctl restart "$jednostka" 2>/dev/null || sudo systemctl restart "$jednostka"
-done
+# Wpis przed restartem: nieudany restart (set -e) nie może ukryć, że dowiązanie już przestawiono.
 DZIENNIK_PROMOCJI="$(dziennik_etapu produkcja)/promocje.log"
 KOMUNIKAT="produkcja cofnięta: ${WYCOFANA:-brak} → $ZNACZNIK (przywracanie/$NR)"
 printf '%s [produkcja] %s\n' "$(date -Is)" "$KOMUNIKAT" >>"$DZIENNIK_PROMOCJI" 2>/dev/null || true
 echo "$KOMUNIKAT"
+for jednostka in "${JEDNOSTKI_PRODUKCJI[@]}"; do
+  systemctl restart "$jednostka" 2>/dev/null || sudo systemctl restart "$jednostka"
+done
 # Hak wersji, na którą cofnięto (np. brama z jej fragmentem konfiguracji); ETAP czytają haki.
 # shellcheck disable=SC2034
 ETAP=produkcja
