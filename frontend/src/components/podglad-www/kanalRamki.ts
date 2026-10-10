@@ -16,6 +16,19 @@ export const WERSJA_PROTOKOLU = 1;
 const CZAS_ODPOWIEDZI_MS = 15000;
 const LIMIT_BUFORA = 500;
 
+// Treść wiadomości pisze kod podglądanej strony, więc kształt węzła sprawdzamy przed użyciem.
+function poprawnyWezel(wartosc: unknown): wartosc is WezelDom {
+  if (!wartosc || typeof wartosc !== "object") return false;
+  const w = wartosc as Partial<WezelDom>;
+  return (
+    typeof w.selektor === "string" &&
+    typeof w.znacznik === "string" &&
+    !!w.atrybuty &&
+    typeof w.atrybuty === "object" &&
+    Object.values(w.atrybuty).every((v) => typeof v === "string")
+  );
+}
+
 export interface ZrodloRamki extends ZrodloInspekcji {
   dostepnosc(): Promise<NaruszenieDostepnosci[]>;
   /** Odłącza nasłuch okna. */
@@ -68,7 +81,7 @@ export function utworzKanalRamki(pobierzRamke: () => HTMLIFrameElement | null): 
         rozglos({ rodzaj: "siec", wpis: d.wpis as WpisSieci });
         break;
       case "wskazano":
-        rozglos({ rodzaj: "wskazano", wezel: d.wezel as WezelDom });
+        if (poprawnyWezel(d.wezel)) rozglos({ rodzaj: "wskazano", wezel: d.wezel });
         break;
       case "wezel":
       case "dostepnosc":
