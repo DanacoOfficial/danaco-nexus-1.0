@@ -61,8 +61,11 @@ export HOME=/tmp XDG_CONFIG_HOME=/tmp XDG_CACHE_HOME=/tmp XDG_DATA_HOME=/tmp
 
 # apply_plan <mail-token directory as default: true|false> <set account credentials: true|false>
 apply_plan() {
-  OIDC_DEFAULT_DIRECTORY=$1 ACCOUNT_CREDENTIALS=$2 node /opt/stalwart-plan/dist/cli.js --container |
-    stalwart-cli --no-color apply --stdin
+  # Through a file, not a pipe: POSIX sh has no pipefail, so a failing generator would go unnoticed.
+  # The plan may carry account passwords, hence a private file.
+  (umask 077 && OIDC_DEFAULT_DIRECTORY=$1 ACCOUNT_CREDENTIALS=$2 node /opt/stalwart-plan/dist/cli.js --container >/tmp/plan.ndjson)
+  stalwart-cli --no-color apply --stdin </tmp/plan.ndjson
+  rm -f /tmp/plan.ndjson
   stalwart-cli --no-color create Action/ReloadSettings >/dev/null
 }
 
