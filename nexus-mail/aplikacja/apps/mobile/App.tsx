@@ -8,6 +8,7 @@ import {
   useAutoDiscovery,
   type DiscoveryDocument,
 } from 'expo-auth-session';
+import * as Crypto from 'expo-crypto';
 import * as SecureStore from 'expo-secure-store';
 import { StatusBar } from 'expo-status-bar';
 import * as WebBrowser from 'expo-web-browser';
@@ -61,12 +62,15 @@ export default function App() {
     () => new MailTokens(config.mailTokenUrl, (force) => tokens.accessToken(force)),
     [tokens],
   );
+  // Nexus Home requires a nonce on every authorization request (umowa kont); expo-auth-session sends none.
+  const nonce = useMemo(() => Crypto.randomUUID(), []);
   const [request, result, prompt] = useAuthRequest(
     {
       clientId: config.clientId,
       redirectUri,
       scopes: config.scopes,
       usePKCE: true,
+      extraParams: { nonce },
     },
     discovery,
   );
