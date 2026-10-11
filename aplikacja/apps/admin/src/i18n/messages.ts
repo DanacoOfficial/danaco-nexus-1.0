@@ -151,8 +151,8 @@ const pl = {
   saveRetention: 'Zapisz retencję',
   policySignIn: 'Zasady logowania',
   policySignInNote:
-    'Hasło, weryfikacja dwuetapowa i zalogowane urządzenia należą do konta Nexus Home każdej osoby i nie są ustawiane w tym portalu.',
-  policySignInLink: 'Otwórz ustawienia konta Nexus Home',
+    'Hasło, weryfikacja dwuetapowa, klucze dostępu i zalogowane urządzenia należą do konta Nexus Home każdej osoby i nie są ustawiane w tym portalu.',
+  policySignInLink: 'Otwórz ustawienia bezpieczeństwa w Nexus Home',
   event: 'Zdarzenie',
   sender: 'Nadawca',
   recipient: 'Odbiorca',
@@ -422,8 +422,8 @@ const en: Messages = {
   saveRetention: 'Save retention',
   policySignIn: 'Sign-in rules',
   policySignInNote:
-    'Password, two-step verification and signed-in devices belong to each person’s Nexus Home account and are not set in this portal.',
-  policySignInLink: 'Open the Nexus Home account settings',
+    'Password, two-step verification, passkeys and signed-in devices belong to each person’s Nexus Home account and are not set in this portal.',
+  policySignInLink: 'Open the security settings in Nexus Home',
   event: 'Event',
   sender: 'Sender',
   recipient: 'Recipient',

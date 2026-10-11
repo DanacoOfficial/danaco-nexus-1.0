@@ -86,9 +86,11 @@ export async function checkAvailability(
   sessionId: string | undefined,
   localPart: string,
   domain: string,
+  captchaToken?: string,
 ): Promise<Availability> {
   const token = await userToken(context, sessionId);
   const query = new URLSearchParams({ localPart, domain });
+  if (captchaToken) query.set('captchaToken', captchaToken);
   return call(
     context,
     `${base(context.controlPlaneUrl)}/v1/me/mailboxes/availability?${query.toString()}`,
@@ -195,7 +197,12 @@ export async function setAliases(
 export async function createMailbox(
   context: MailboxContext,
   sessionId: string | undefined,
-  input: { localPart: string; domain: string; displayName?: string | undefined },
+  input: {
+    localPart: string;
+    domain: string;
+    displayName?: string | undefined;
+    captchaToken?: string | undefined;
+  },
 ): Promise<MailboxView> {
   const token = await userToken(context, sessionId);
   return call(context, `${base(context.controlPlaneUrl)}/v1/me/mailboxes`, token, {
