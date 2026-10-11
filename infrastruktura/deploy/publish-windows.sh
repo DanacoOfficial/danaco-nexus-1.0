@@ -14,7 +14,7 @@
 #                                           address: a copy written on produkcja only
 #   <stage data>/update/releases.json       Omaha catalog of the stage (RELEASES_FILE), reloaded on SIGHUP
 #   <repository>/wydania.json               download manifest for the product page, written on produkcja
-#                                           only; copy it to nexus-home strona/nexus-one/wydania.json
+#                                           only; copy it to nexus-home strona/pobieranie/nexus-one.json
 # Linux is not in the Omaha catalog: publish-packages.sh covers apt, dnf and the archive.
 #
 # Needs: the CRX3 tool of the Chromium tree (NEXUS_CRX_TOOL, default out/linux-x64/crx3_build_action),
