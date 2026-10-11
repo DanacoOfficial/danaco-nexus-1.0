@@ -83,7 +83,7 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 .hero { position: relative; padding: clamp(72px, 12vw, 148px) 0 0; }
 .hero__scena { -webkit-mask-image: linear-gradient(to bottom, transparent, #000 30%); mask-image: linear-gradient(to bottom, transparent, #000 30%); position: relative; height: clamp(150px, 24vw, 320px); margin-top: clamp(32px, 6vw, 72px); overflow: hidden; pointer-events: none; }
 .hero__scena::before { content: ""; position: absolute; inset: 0; background: url(../zasoby/luk.svg) center top / min(1180px, 150vw) auto no-repeat; }
-.hero__scena::after { content: ""; position: absolute; left: 50%; top: 22%; width: min(480px, 80vw); aspect-ratio: 1; transform: translateX(-50%); border-radius: 50%; background: var(--aurora); filter: blur(80px); opacity: .34; animation: oddech 2.4s var(--wejscie) infinite alternate; }
+.hero__scena::after { content: ""; position: absolute; left: 50%; top: 22%; width: min(480px, 80vw); aspect-ratio: 1; transform: translateX(-50%); border-radius: 50%; background: var(--akcent-wypelnienie); filter: blur(80px); opacity: .22; animation: oddech 2.4s var(--wejscie) infinite alternate; }
 @keyframes oddech { from { opacity: .28; transform: translateX(-50%) scale(.94); } to { opacity: .38; transform: translateX(-50%) scale(1); } }
 .hero__tresc { text-align: center; max-width: 1120px; margin-inline: auto; }
 .nadtytul { font: 600 13px/1 var(--krój-tekst); letter-spacing: .08em; text-transform: uppercase; color: var(--tekst-2); }
@@ -110,7 +110,7 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 .marka { display: grid; grid-template-columns: 5fr 7fr; gap: clamp(40px, 6vw, 96px); align-items: start; }
 .zasady li { display: grid; gap: 4px; padding: 28px 0 28px 28px; border-top: 1px solid var(--linia); position: relative; }
 .zasady li:last-child { border-bottom: 1px solid var(--linia); }
-.zasady li::before { content: ""; position: absolute; left: 0; top: 40px; width: 10px; height: 10px; border-radius: 50%; background: var(--aurora); }
+.zasady li::before { content: ""; position: absolute; left: 0; top: 40px; width: 10px; height: 10px; border-radius: 50%; background: var(--akcent-wypelnienie); }
 .zasady strong { font: 600 clamp(20px, 2.2vw, 26px)/1.25 var(--krój-naglowki); letter-spacing: -0.02em; }
 .zasady span { color: var(--tekst-2); }
 @media (max-width: 860px) { .marka { grid-template-columns: 1fr; } }
@@ -140,7 +140,7 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 
 /* Winiety */
 .winieta { position: relative; border-radius: 28px; background: var(--karta); border: 1px solid var(--linia); padding: clamp(20px, 3vw, 32px); box-shadow: 0 40px 80px -48px rgba(25, 27, 37, .35); }
-.punkt-ai { width: 10px; height: 10px; border-radius: 50%; background: linear-gradient(135deg, var(--iris), var(--sky)); box-shadow: 0 0 14px rgba(123, 92, 255, .6); flex: none; }
+.punkt-ai { width: 10px; height: 10px; border-radius: 50%; background: var(--akcent-wypelnienie); box-shadow: 0 0 14px rgba(117, 77, 247, .6); flex: none; }
 
 .przegladarka { padding: 0; overflow: hidden; }
 .przegladarka__karty { display: flex; gap: 6px; padding: 12px 14px 0; background: var(--tlo-2); }

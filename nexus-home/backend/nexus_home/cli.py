@@ -23,7 +23,7 @@ from nexus_home.config import get_settings
 from nexus_home.db import Database
 from nexus_home.dostep import PREFIKS_KLUCZA, skrot_klucza
 from nexus_home.oidc.klienci import APLIKACJE
-from nexus_home.oidc.klucze import magazyn
+from nexus_home.oidc.klucze import RETENCJA, magazyn
 from nexus_home.platnosci import marza
 from nexus_home.platnosci.alarm_przydzialu import platnosci_bez_przydzialu
 from nexus_home.platnosci.zdarzenia import ponow_zdarzenia, stan_dziennika
@@ -48,7 +48,7 @@ def _klucze_oidc(dzialanie: str, zrodlo: Path | None) -> str:
         aktywny = klucze.aktywny().kid
         return f"Przeniesione klucze: {', '.join(przyjete) or 'brak nowych'}.\nAktywny: {aktywny}"
     if dzialanie == "rotuj":
-        return f"Nowy aktywny klucz: {klucze.rotuj()}. Poprzednie zostają w JWKS przez dobę."
+        return f"Nowy aktywny klucz: {klucze.rotuj()}. Poprzednie zostają w JWKS przez {RETENCJA.days} dni."
     if dzialanie == "sprzataj":
         usuniete = klucze.sprzataj()
         return f"Usunięte klucze: {', '.join(usuniete)}." if usuniete else "Nie ma kluczy do usunięcia."
