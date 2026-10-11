@@ -21,6 +21,7 @@ import type { Email } from '@nexus-mail/jmap-client';
 import { useApp } from '../../app-context.js';
 import { useLoad } from '@nexus-mail/client-core/react';
 import { tauriShell } from '../../shell.js';
+import { InvitationCard } from '../invitation-card/invitation-card.js';
 import { MessageFrame } from '../message-frame/message-frame.js';
 import { FailureView, LoadingView } from '../state-views.js';
 import './reader-pane.css';
@@ -263,6 +264,7 @@ function Conversation({
           </Button>
         </p>
       ) : null}
+      <InvitationCard view={view} download={download} />
       <Reader
         subject={view.subject}
         from={view.from ?? { name: null, email: '' }}
