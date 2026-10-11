@@ -16,6 +16,10 @@ export interface ServiceConfig {
   organization: string;
   /** The page belongs to an incognito window: conversations are always incognito. */
   incognito: boolean;
+  /** Version of the browser, e.g. 154.0.8037.1004. */
+  version: string;
+  /** How the browser is updated: with the system's packages (Linux) or by its own updater (Windows). */
+  updates: 'packages' | 'updater';
 }
 
 export interface PageContent {
@@ -179,6 +183,9 @@ export interface BrowserBridge {
   /** Adds (or renames) a shortcut; returns all shortcuts. Rejected beyond 12. */
   addShortcut(title: string, url: string): Promise<TopSite[]>;
   removeShortcut(url: string): Promise<TopSite[]>;
+  leaveWarning(): Promise<void>;
+  proceedAnyway(url: string): Promise<void>;
+  reportMistake(url: string): Promise<boolean>;
 }
 
 interface WebUIResponseTarget {
@@ -377,5 +384,14 @@ export class ChromeBridge implements BrowserBridge {
   }
   removeShortcut(url: string) {
     return this.send<TopSite[]>('removeShortcut', url);
+  }
+  leaveWarning() {
+    return this.send<undefined>('warningBack');
+  }
+  proceedAnyway(url: string) {
+    return this.send<undefined>('warningProceed', url);
+  }
+  reportMistake(url: string) {
+    return this.send<boolean>('warningReport', url);
   }
 }

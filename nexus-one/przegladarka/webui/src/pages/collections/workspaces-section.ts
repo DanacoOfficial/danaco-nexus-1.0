@@ -2,6 +2,8 @@ import { html, LitElement, nothing } from 'lit';
 import type { BrowserBridge, Workspace } from '../../browser-bridge.js';
 import { t } from '../../i18n.js';
 import { defineElement, pageBridge } from '../../page.js';
+import { icon } from '../../ui/icons.js';
+import '../../ui/pane.css';
 
 /**
  * Workspaces: named sets of tabs saved from the current window, synced with the account
@@ -73,10 +75,37 @@ export class NexusWorkspacesSection extends LitElement {
     });
   }
 
+  private renderWorkspaces(workspaces: Workspace[]) {
+    return html`<ul class="pane-list">
+      ${workspaces.map(
+        (workspace) =>
+          html`<li class="pane-item">
+            <span class="pane-card__icon" aria-hidden="true">${icon('workspace')}</span>
+            <div class="pane-item__main">
+              <span class="pane-item__title">${workspace.name}</span>
+              <span class="pane-item__meta">${t('workspacesTabs', workspace.tabs.length)}</span>
+            </div>
+            <div class="pane-item__actions">
+              <nx-button size="sm" @click=${() => void this.open(workspace)}
+                >${t('workspacesOpen')}</nx-button
+              >
+              <nx-button
+                size="sm"
+                variant="ghost"
+                aria-label="${t('delete')}: ${workspace.name}"
+                @click=${() => void this.deleteWorkspace(workspace)}
+                >${t('delete')}</nx-button
+              >
+            </div>
+          </li>`,
+      )}
+    </ul>`;
+  }
+
   protected override render() {
-    return html`<section class="panel" aria-labelledby="workspaces-title">
-      <h2 class="panel__title" id="workspaces-title">${t('workspacesTitle')}</h2>
-      <form class="composer" @submit=${(e: Event) => void this.save(e)}>
+    return html`<section class="pane pane--tail" aria-labelledby="workspaces-title">
+      <h2 class="pane-group" id="workspaces-title">${t('workspacesTitle')}</h2>
+      <form class="pane-card pane-form" @submit=${(e: Event) => void this.save(e)}>
         <nx-text-field
           label=${t('workspacesName')}
           .value=${this.newName}
@@ -94,30 +123,11 @@ export class NexusWorkspacesSection extends LitElement {
         this.workspaces === undefined
           ? nothing
           : this.workspaces.length
-            ? html`<ul class="item-list">
-                ${this.workspaces.map(
-                  (workspace) =>
-                    html`<li class="item">
-                      <div class="item__main">
-                        <span class="item__title">${workspace.name}</span>
-                        <span class="item__meta"
-                          >${t('workspacesTabs', workspace.tabs.length)}</span
-                        >
-                      </div>
-                      <nx-button size="sm" @click=${() => void this.open(workspace)}
-                        >${t('workspacesOpen')}</nx-button
-                      >
-                      <nx-button
-                        size="sm"
-                        variant="ghost"
-                        aria-label="${t('delete')}: ${workspace.name}"
-                        @click=${() => void this.deleteWorkspace(workspace)}
-                        >${t('delete')}</nx-button
-                      >
-                    </li>`,
-                )}
-              </ul>`
-            : html`<p class="panel__muted">${t('workspacesEmpty')}</p>`
+            ? this.renderWorkspaces(this.workspaces)
+            : html`<div class="pane-empty">
+                <span class="pane-empty__icon">${icon('workspace')}</span>
+                <p>${t('workspacesEmpty')}</p>
+              </div>`
       }
     </section>`;
   }

@@ -160,8 +160,8 @@ nexus-newtab-app {
   padding: 0 10px;
   border: 0;
   border-radius: 12px;
-  background: linear-gradient(135deg, #1fa8f0, #8b4dff);
-  color: #fff;
+  background: var(--nx-color-accent-default);
+  color: var(--nx-color-fg-on-accent);
   font: inherit;
   font-weight: 600;
   cursor: pointer;
@@ -602,7 +602,7 @@ nexus-newtab-app {
 .shortcut-form__error {
   flex-basis: 100%;
   margin: 0;
-  color: var(--nx-color-danger-default, #d93f44);
+  color: var(--nx-color-status-danger-fg);
 }
 
 /* Recent files: the file type on a solid colour (no gradient), as in the mock-up. */

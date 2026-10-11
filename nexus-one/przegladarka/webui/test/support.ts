@@ -27,6 +27,8 @@ export const CONFIG: ServiceConfig = {
   accountEmail: 'ala@nexus.test',
   organization: '',
   incognito: false,
+  version: '154.0.8037.1004',
+  updates: 'packages',
 };
 
 export const PAGE: PageContent = {
@@ -207,6 +209,13 @@ export class FakeBridge implements BrowserBridge {
     this.shortcuts = this.shortcuts.filter((s) => s.url !== url);
     return structuredClone(this.shortcuts);
   });
+  leaveWarning = vi.fn(async () => undefined);
+  proceeded: string[] = [];
+  proceedAnyway = vi.fn(async (url: string) => {
+    this.proceeded.push(url);
+  });
+  reportAccepted = true;
+  reportMistake = vi.fn(async () => this.reportAccepted);
 }
 
 export function install(bridge = new FakeBridge()): FakeBridge {
