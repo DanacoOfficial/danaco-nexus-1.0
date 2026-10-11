@@ -1,6 +1,6 @@
 # ADR-0038: Bramka lokalna wydań zamiast CI
 
-- Status: przyjęta
+- Status: proponowana — wymaga decyzji właściciela (decyzja agentów)
 - Data: 2026-10-11
 - Dotyczy: `infrastruktura/deploy/wydania/aplikacja.sh`, `infrastruktura/deploy/wydania/scenariusz_poczty.py`, `infrastruktura/Makefile`
 

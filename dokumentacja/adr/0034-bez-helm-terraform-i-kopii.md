@@ -1,6 +1,6 @@
 # ADR-0034: Bez Helm, Terraform i kopii zapasowych produkcji
 
-- Status: przyjęta
+- Status: proponowana — wymaga decyzji właściciela (usunięcie Helm i Terraform to decyzja agentów); brak kopii zapasowych produkcji to decyzja właściciela z 11.10.2026
 - Data: 2026-10-11
 - Dotyczy: `infrastruktura/` (usunięte `helm/` i `terraform/`), `infrastruktura/backup/README.md`, `dokumentacja/dr.md`
 - Zmienia: ADR-0026 (kopie zapasowe, RPO i RTO, wariant Kubernetes)

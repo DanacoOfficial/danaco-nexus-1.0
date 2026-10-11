@@ -26,11 +26,12 @@ Zdarzenie zapisuje się w tabeli `session_revocations`; `userinfo` katalogu OIDC
 
 ### Uzupełnienie: wylogowanie jednej sesji (`sid`)
 
-Logout token z samym `sid` (bez `sub`) kończy jedną sesję Home, nie całe konto (OpenID Connect Back-Channel Logout 1.0, §2.4). Płaszczyzna sterowania
+Logout token z `sid` (z `sub` albo bez) kończy jedną sesję Home, nie całe konto (OpenID Connect Back-Channel Logout 1.0, §2.4). Płaszczyzna sterowania
 zapisuje identyfikator w tabeli `revoked_sessions` (migracja `0011_revoked_sessions`, wpis żyje 2 dni, dłużej niż jakikolwiek token). Token poczty dostaje
 claim `sid` z tokenu Home, z którego wymieniono (jeśli Home go podaje); `userinfo` odrzuca tokeny poczty unieważnionej sesji, a `POST /v1/me/mail-token`
-odmawia nowego tokenu dla tej sesji (401). Logout token z `sub` i `sid` unieważnia sesję i, jak dotąd, wcześniej wydane tokeny konta. Razem z sesją znikają jej urządzenia
-powiadomień (ADR-0074).
+odmawia nowego tokenu dla tej sesji (401). Logout token z `sub` i `sid` także kończy tylko tę sesję: nie zapisuje się w `session_revocations`, więc inne sesje konta i jego pozostałe urządzenia
+powiadomień zostają. Tylko token z samym `sub` unieważnia tokeny całego konta (`session_revocations`) i usuwa urządzenia powiadomień zarejestrowane przed wylogowaniem.
+Razem z sesją znikają jej urządzenia powiadomień (ADR-0074). Zapis jednorazowości `jti` i skutków wylogowania odbywa się w jednej transakcji.
 
 ## Konsekwencje
 

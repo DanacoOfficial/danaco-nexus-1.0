@@ -25,6 +25,14 @@ Legal hold ustawia ograniczenia konta na serwerze (`setRestrictions`): wycofane 
 `imapExpunge` i `pop3Dele`. Ograniczenia składają się z wstrzymaniem wysyłki (suma uprawnień wycofanych przez oba mechanizmy), więc zdjęcie jednego
 nie przywraca uprawnień drugiego. Flaga w bazie zostaje jako źródło prawdy dla portalu i dla `deletionBlocked`, które odrzuca operacje płaszczyzny sterowania.
 
+### Uzupełnienie: automatyczne czyszczenie Kosza
+
+Uprawnienia konta nie powstrzymują samego serwera od opróżniania Kosza i Spamu po `expungeTrashAfter` (domyślnie 30 dni). W Stalwarcie 0.16.24 to pole
+globalnego obiektu `DataRetention`, a nie ustawienie konta, więc nie da się go wyłączyć dla jednej skrzynki. Dlatego dopóki jakakolwiek skrzynka ma legal hold,
+płaszczyzna sterowania ustawia `expungeTrashAfter` na `null` (wyłączone), a po zdjęciu ostatniego legal hold przywraca `TRASH_EXPUNGE_DAYS` dni (domyślnie 30).
+Skutek uboczny: w tym czasie Kosz i Spam wszystkich skrzynek platformy nie opróżniają się same. Pole `archiveDeletedItemsFor` (kopia usuniętych elementów)
+jest funkcją wersji Enterprise i nie jest używane. Ustawienie jest powtarzane przy każdej zmianie legal hold, więc nieudane wywołanie naprawia ponowne zapisanie flagi.
+
 ## Konsekwencje
 
 - Usunięcie skrzynki lub konta z legal hold kończy się 409 także wtedy, gdy zrobi to osoba z uprawnieniami na serwerze.

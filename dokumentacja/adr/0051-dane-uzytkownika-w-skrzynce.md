@@ -36,7 +36,10 @@ tabeli w płaszczyźnie sterowania wymagałoby nowego API dla każdego klienta.
 
 ## Konsekwencje
 
-- Wiadomość wraca z odłożenia tylko wtedy, gdy klient jest otwarty w terminie albo przy następnym
-  uruchomieniu; serwerowe wybudzanie wymagałoby zadania w płaszczyźnie sterowania i nie jest zrobione.
+- Wiadomość wraca z odłożenia także wtedy, gdy żaden klient nie jest otwarty: zadanie `wake-snoozed` płaszczyzny sterowania
+  (`POST /v1/mailboxes/maintenance/wake-snoozed`, uruchamiane co minutę przez `maintenance.sh`) przenosi z folderu `Snoozed`
+  do Odebranych wiadomości, którym minął termin z `$snooze-RRRRMMDDTGGMMZ` (wielkość liter słowa kluczowego bez znaczenia),
+  zdejmuje `$snoozed` i słowo z terminem oraz usuwa `$seen`. Klient nadal robi to samo przy otwarciu, więc obie drogi są zgodne.
+  Koszt: jedno zapytanie o foldery do serwera poczty na skrzynkę osobistą co minutę; na żywym Stalwarcie nie sprawdzono.
 - Zmiana kolejności lub nazwy kategorii zmienia jeden dokument, bez przepisywania wiadomości.
 - Wyłączenie subskrypcji folderu przez inny klient pokazuje go w jego liście; to świadomy kompromis.
