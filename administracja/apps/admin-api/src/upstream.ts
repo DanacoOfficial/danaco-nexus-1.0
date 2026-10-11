@@ -680,6 +680,20 @@ export class HomeClient {
     return { id: access.sub, email: access.email, displayName: access.name, status };
   }
 
+  /**
+   * The account of an e-mail address (`/api/dostep/wyszukaj?email=`, the same application key; address compared
+   * without regard to case). An address Home does not know is a 404 `UpstreamError`.
+   */
+  async findByEmail(email: string): Promise<{ id: string; status: 'active' | 'disabled' }> {
+    const found = await call<{ sub: string; konto_aktywne: boolean }>(
+      'home',
+      this.fetchImpl,
+      this.url(`/api/dostep/wyszukaj?email=${encodeURIComponent(email)}`),
+      this.options.appKey,
+    );
+    return { id: found.sub, status: found.konto_aktywne ? 'active' : 'disabled' };
+  }
+
   live(timeoutMs: number = PROBE_TIMEOUT_MS): Promise<ServiceState> {
     return probe(this.fetchImpl, this.url('/.well-known/openid-configuration'), timeoutMs);
   }

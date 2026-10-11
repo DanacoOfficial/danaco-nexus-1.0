@@ -80,6 +80,7 @@ const UsersQuery = z.object({
   limit: z.coerce.number().int().min(1).max(500).default(100),
   offset: z.coerce.number().int().min(0).max(1_000_000).default(0),
 });
+const AccountLookupQuery = z.object({ email: z.email().max(254) });
 const MailboxBody = z.object({
   localPart: z.string().regex(/^[a-z0-9._-]{1,64}$/),
   domain: DomainName,
@@ -493,6 +494,16 @@ export class PortalController {
   @HttpCode(204)
   async deleteMailbox(@Req() request: Request, @Param('id') id: string): Promise<void> {
     await this.portal.deleteMailbox(await this.subject(request), parse(MailboxId, id));
+  }
+
+  /** The Nexus Home account behind an e-mail address (its `id` goes to `…/users/{id}/mailboxes`); 404 for an unknown address. */
+  @Get('organizations/:org/accounts/lookup')
+  async lookupAccount(@Req() request: Request, @Param('org') org: string, @Query() query: unknown) {
+    return this.portal.findAccount(
+      await this.subject(request),
+      parse(Organization, org),
+      parse(AccountLookupQuery, query).email,
+    );
   }
 
   @Post('organizations/:org/users/:id/mailboxes')

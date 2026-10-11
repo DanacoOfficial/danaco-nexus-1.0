@@ -613,6 +613,19 @@ export class PortalService {
     return this.controlPlane.createMailbox({ ...input, ownerSubject: userId }, subject);
   }
 
+  /**
+   * The Nexus Home account behind an e-mail address, for creating a mailbox without knowing the account's UUID.
+   * Needs the right to create mailboxes in the organization; the address is not written to the audit log.
+   */
+  async findAccount(
+    subject: string,
+    organizationId: string,
+    email: string,
+  ): Promise<{ id: string; status: 'active' | 'disabled' }> {
+    await this.guard(subject, 'mailboxes.write', organizationId, null);
+    return this.home.findByEmail(email.trim().toLowerCase());
+  }
+
   /** Deletes a mailbox; the control plane refuses under legal hold (409) and reserves the address. */
   async deleteMailbox(subject: string, mailboxId: string): Promise<void> {
     const mailbox = await this.ownedMailbox(subject, mailboxId, 'mailboxes.write');
