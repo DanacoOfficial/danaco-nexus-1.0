@@ -1,6 +1,6 @@
 """Tabele pomiaru lejka sprzedażowego (plan lejka S17) po stronie Nexusa: źródło wejścia i zdarzenia.
 
-Tabele są nowe i wyłącznie dodające (``create_all``), więc cofnięcie wydania ich nie potrzebuje.
+Tabele są nowe i wyłącznie dodające (rewizja Alembic), więc cofnięcie wydania ich nie potrzebuje.
 Nie niosą treści pracy ani adresów: konto to identyfikator, zdarzenie to nazwa z zamkniętej
 listy (``nexus.lejek.zdarzenia``), a źródło wejścia to parametry kampanii, ścieżka strony
 wejścia i sama domena odsyłająca. Zestawienia z kontami i płatnościami należą do Nexus Home.

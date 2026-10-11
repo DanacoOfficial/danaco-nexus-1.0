@@ -116,6 +116,7 @@ class Settings(BaseSettings):
     porzadki_co_s: int = 3600
     porzadki_zdarzenia_dni: int = 30
     porzadki_osierocone_h: int = 24
+    porzadki_pliki_bez_rozmowy_dni: int = 90
     # Otwarte strumienie zdarzeń (SSE) jednego konta naraz, wspólnie dla wszystkich replik API;
     # 0 = bez limitu. Miejsce wraca samo po strumienie_dzierzawa_s bez odnowienia.
     strumienie_na_konto: int = 16
@@ -434,6 +435,11 @@ class Settings(BaseSettings):
     agenci_max_podagentow: int = 15
     run_timeout_research_minutes: int = 360
     worker_stop_grace_s: int = 90
+    # Najwięcej plików wynikowych jednego wywołania narzędzia (0 = bez limitu).
+    narzedzia_max_plikow_wyniku: int = 200
+    # Proces roboczy nie startuje, gdy program wołany przez narzędzia agenta jest poza ścieżką usługi
+    # (ta sama kontrola co „programy narzędzi” w ``nexus-cli doctor``); wyłączone = tylko błąd w dzienniku.
+    worker_wymaga_programow: bool = True
     kod_git_name: str = "Danaco Nexus"
     kod_git_email: str = "nexus@danaco-nexus.pl"
     kod_clone_timeout_s: int = 600

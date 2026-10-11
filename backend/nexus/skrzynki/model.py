@@ -1,4 +1,4 @@
-"""Tabele modułu skrzynek (rejestruje je ``nexus/models/skrzynki.py`` przed ``create_all``).
+"""Tabele modułu skrzynek (rejestruje je ``nexus/models/skrzynki.py``; tabele zakłada rewizja Alembic).
 
 Baza Nexusa nie trzyma treści poczty (PLAN-USLUGI-POCZTY rozdz. 9): tabela skrzynek zna
 adres, stan, identyfikator konta na serwerze poczty i zmierzoną zajętość — nic więcej.

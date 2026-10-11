@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import json
 import time
 import uuid
@@ -13,8 +14,9 @@ from fastapi.responses import StreamingResponse
 from sqlalchemy import select, update
 
 from nexus import kolejka_zadan, metryki
+from nexus.agent.runner import conversation_mode
 from nexus.api.auth import oidc_zakres, require_session, wlasciciel
-from nexus.db import Conversation, Database, Run, RunEvent
+from nexus.db import Conversation, Database, Run, RunEvent, utcnow
 from nexus.events import EventBus, channel
 from nexus.home import asystent
 from nexus.home.usluga import wymagaj_uslugi
@@ -105,12 +107,16 @@ async def run_events(
     owner: uuid.UUID = Depends(wlasciciel),
 ) -> StreamingResponse:
     """Strumień zdarzeń zadania; wznowienie od ``Last-Event-ID`` lub parametru ``after``."""
-    await _run(request, run_id, owner)
+    run = await _run(request, run_id, owner)
     database: Database = request.app.state.database
+    async with database.session() as session:
+        rozmowa = await session.get(Conversation, run.conversation_id)
+    tryb = conversation_mode(rozmowa.meta if rozmowa is not None else None)
     bus: EventBus = request.app.state.events
     start = max(after, int(last_event_id) if last_event_id and last_event_id.isdigit() else 0)
     limit: LimitStrumieni = request.app.state.limit_strumieni
     strumien = uuid.uuid4().hex
+    zamykanie: asyncio.Event = getattr(request.app.state, "zamykanie", None) or asyncio.Event()
     if not await limit.zajmij(owner, strumien):
         metryki.ODRZUCONE_STRUMIENIE.inc()
         raise HTTPException(
@@ -124,6 +130,9 @@ async def run_events(
         last_sent = time.monotonic()
         ostatnie_odnowienie = time.monotonic()
         doszedl_do_konca = False
+        # Pomiar tylko dla zdarzeń na żywo: pierwsza paczka po wznowieniu to zaległości z bazy.
+        pierwsza_paczka = True
+        pierwszy_znak_zmierzony = start > 0
         metryki.STRUMIENIE_OTWARTE.inc()
         try:
             yield "retry: 2000\n\n"
@@ -144,8 +153,17 @@ async def run_events(
                                 .limit(500)
                             )
                         ).all()
+                    zaleglosci = pierwsza_paczka and start > 0
+                    pierwsza_paczka = False
                     for event in events:
                         cursor = event.id
+                        if not zaleglosci:
+                            opoznienie = (utcnow() - event.created_at).total_seconds()
+                            metryki.OPOZNIENIE_ZDARZENIA.observe(max(opoznienie, 0.0))
+                        if event.type == "text.delta" and not pierwszy_znak_zmierzony:
+                            pierwszy_znak_zmierzony = True
+                            czas_do_znaku = (event.created_at - run.created_at).total_seconds()
+                            metryki.PIERWSZY_ZNAK.labels(tryb=tryb).observe(max(czas_do_znaku, 0.0))
                         yield _sse(event.id, event.type, event.data or {})
                         if event.type in FINAL_EVENTS:
                             doszedl_do_konca = True
@@ -157,6 +175,11 @@ async def run_events(
                         last_sent = time.monotonic()
                         yield ": keepalive\n\n"
                     await wait(WAIT_SECONDS)
+                    if zamykanie.is_set():
+                        # Replika dostała SIGTERM: strumień kończy się komentarzem SSE, a klient wznawia
+                        # od ``Last-Event-ID`` na drugiej replice (``retry: 2000``).
+                        yield ": zamykanie\n\n"
+                        return
         finally:
             await limit.zwolnij(owner, strumien)
             metryki.STRUMIENIE_OTWARTE.dec()

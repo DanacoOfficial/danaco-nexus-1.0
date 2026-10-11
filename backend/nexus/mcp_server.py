@@ -196,6 +196,12 @@ class ToolServer:
             result = await loop.run_in_executor(
                 self._executor, kontekst_watku.run, tool.handler, context, arguments
             )
+            limit_plikow = self._settings.narzedzia_max_plikow_wyniku
+            if limit_plikow > 0 and len(result.files) > limit_plikow:
+                raise ToolError(
+                    f"Narzędzie {params.name} zwróciło {len(result.files)} plików, a na jedno wywołanie "
+                    f"wolno {limit_plikow}. Zawęź zakres albo podziel pracę na kilka wywołań."
+                )
             files = await self._files.store_outputs(self._run_id, self._conversation_id, result.files)
         except ToolCancelled:
             return _error("zadanie anulowane przez użytkownika")

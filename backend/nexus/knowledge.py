@@ -165,6 +165,22 @@ class KnowledgeBase:
             ),
         )
 
+    def file_ids(self) -> set[str]:
+        """Identyfikatory plików, które mają fragmenty w indeksie (do sprzątania wektorów bez pliku)."""
+        if not self._client.collection_exists(self._collection):
+            return set()
+        wynik: set[str] = set()
+        kursor = None
+        while True:
+            punkty, kursor = self._client.scroll(
+                self._collection, limit=1000, offset=kursor, with_payload=["file_id"], with_vectors=False
+            )
+            wynik.update(
+                str(punkt.payload["file_id"]) for punkt in punkty if punkt.payload and punkt.payload.get("file_id")
+            )
+            if kursor is None:
+                return wynik
+
     def search(
         self,
         query: str,
@@ -213,6 +229,8 @@ class BazaWiedzy(Protocol):
     def usun_konto(self, owner_id: uuid.UUID) -> None: ...
 
     def delete(self, file_id: uuid.UUID) -> None: ...
+
+    def file_ids(self) -> set[str]: ...
 
     def search(
         self,

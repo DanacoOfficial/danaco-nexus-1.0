@@ -1,4 +1,4 @@
-"""Rejestracja tabel modułu skrzynek przed ``create_all``.
+"""Rejestracja tabel modułu skrzynek w metadanych modeli (rewizja Alembic zakłada tabele).
 
 Tabele skrzynek czyta także proces roboczy (dobowe uzgodnienie) i ``nexus.api.files``
 (zajętość przestrzeni konta), które routerów API nie importują — dlatego wciąga je ten

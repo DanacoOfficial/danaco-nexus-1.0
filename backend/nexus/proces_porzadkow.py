@@ -14,6 +14,7 @@ import re
 import shutil
 import signal
 import time
+import uuid
 from collections.abc import Awaitable, Callable
 from datetime import timedelta
 
@@ -34,6 +35,9 @@ logger = logging.getLogger("nexus.porzadki")
 KLUCZ_DZIERZAWY = 7_314_229
 SPRAWDZANIE_DZIERZAWY_CO_SEKUND = 5.0
 PARTIA_ZDARZEN = 5000
+PARTIA_PLIKOW = 500
+#: Klucz w ``StoredFile.meta`` z chwilą oznaczenia pliku bez rozmowy (oznaczenie niczego nie usuwa).
+ZNACZNIK_BEZ_ROZMOWY = "porzadki_bez_rozmowy_at"
 #: Zapas ponad czas najdłuższego zadania, zanim katalog roboczy uznamy za porzucony.
 ZAPAS_KATALOGU_ROBOCZEGO = timedelta(hours=1)
 #: Przedrostki katalogów tymczasowych zakładanych w ``work_dir``: przebieg narzędzi (``tools/base.py``),
@@ -121,6 +125,55 @@ async def usun_osierocone_pliki(settings: Settings, database: Database, storage:
     return len(osierocone)
 
 
+async def oznacz_pliki_bez_rozmowy(settings: Settings, database: Database) -> int:
+    """Oznacza w metadanych pliki bez rozmowy i bez katalogu, starsze niż ``porzadki_pliki_bez_rozmowy_dni``.
+
+    Oznaczenie niczego nie usuwa: usunięcie pliku wymaga potwierdzenia właściciela konta, a mechanizmu
+    takiego potwierdzenia nie ma, więc plików nie kasuje się wcale (decyzja 30 — pliki zostają).
+    """
+    granica = utcnow() - timedelta(days=settings.porzadki_pliki_bez_rozmowy_dni)
+    oznaczone = 0
+    przesuniecie = 0
+    while True:
+        async with database.session() as session:
+            partia = (
+                await session.scalars(
+                    select(StoredFile)
+                    .where(
+                        StoredFile.conversation_id.is_(None),
+                        StoredFile.katalog_id.is_(None),
+                        StoredFile.created_at < granica,
+                    )
+                    .order_by(StoredFile.created_at, StoredFile.id)
+                    .offset(przesuniecie)
+                    .limit(PARTIA_PLIKOW)
+                )
+            ).all()
+            for plik in partia:
+                if ZNACZNIK_BEZ_ROZMOWY not in (plik.meta or {}):
+                    plik.meta = {**(plik.meta or {}), ZNACZNIK_BEZ_ROZMOWY: utcnow().isoformat()}
+                    oznaczone += 1
+        if len(partia) < PARTIA_PLIKOW:
+            return oznaczone
+        przesuniecie += PARTIA_PLIKOW
+
+
+async def usun_wektory_bez_pliku(settings: Settings, database: Database) -> int:
+    """Usuwa z bazy wiedzy fragmenty plików, których nie ma w bazie (wektory odtwarza ponowne indeksowanie)."""
+    from nexus.knowledge import baza_wiedzy
+
+    wiedza = baza_wiedzy(settings)
+    w_indeksie = await asyncio.to_thread(wiedza.file_ids)
+    if not w_indeksie:
+        return 0
+    async with database.session() as session:
+        znane = {str(identyfikator) for identyfikator in (await session.scalars(select(StoredFile.id))).all()}
+    bez_pliku = sorted(w_indeksie - znane)
+    for identyfikator in bez_pliku:
+        await asyncio.to_thread(wiedza.delete, uuid.UUID(identyfikator))
+    return len(bez_pliku)
+
+
 async def wykonaj_porzadki(settings: Settings, database: Database, storage: FileStorage) -> dict[str, int]:
     """Jeden przebieg porządków; błąd jednego kroku trafia do dziennika i nie wstrzymuje reszty."""
     wynik: dict[str, int] = {}
@@ -128,6 +181,8 @@ async def wykonaj_porzadki(settings: Settings, database: Database, storage: File
         ("zdarzenia", lambda: usun_stare_zdarzenia(settings, database)),
         ("katalogi_robocze", lambda: asyncio.to_thread(usun_stare_katalogi_robocze, settings)),
         ("osierocone_pliki", lambda: usun_osierocone_pliki(settings, database, storage)),
+        ("pliki_bez_rozmowy_oznaczone", lambda: oznacz_pliki_bez_rozmowy(settings, database)),
+        ("wektory_bez_pliku", lambda: usun_wektory_bez_pliku(settings, database)),
     ]
     if settings.migawki_sesji:
         from nexus import migawki_sesji

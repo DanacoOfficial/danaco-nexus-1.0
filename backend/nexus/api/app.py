@@ -4,10 +4,12 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import signal
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from email.utils import parsedate
 from pathlib import Path
+from types import FrameType
 from urllib.parse import quote
 
 from fastapi import Depends, FastAPI, Request, status
@@ -221,6 +223,25 @@ def _po_polsku(pole: str, rodzaj: str) -> str:
     return POWODY_ODRZUCENIA.get(rodzaj, "Nieprawidłowa wartość pola „{pole}”.").format(pole=pole)
 
 
+def _zglos_zamykanie_przy_sigterm(app: FastAPI) -> None:
+    """Po SIGTERM ustawia ``app.state.zamykanie``, a potem wywołuje dotychczasową procedurę (uvicorn).
+
+    Strumienie SSE sprawdzają znacznik i kończą się same, więc zamknięcie repliki nie czeka na klientów.
+    """
+    petla = asyncio.get_running_loop()
+    poprzednia = signal.getsignal(signal.SIGTERM)
+
+    def obsluz(numer: int, ramka: FrameType | None) -> None:
+        petla.call_soon_threadsafe(app.state.zamykanie.set)
+        if callable(poprzednia):
+            poprzednia(numer, ramka)
+
+    try:
+        signal.signal(signal.SIGTERM, obsluz)
+    except ValueError:  # poza głównym wątkiem (testy, osadzenie) znacznika nie podłączamy
+        logger.debug("Znacznik zamykania repliki niepodłączony: lifespan poza głównym wątkiem.")
+
+
 def create_app(settings: Settings | None = None) -> FastAPI:
     """Tworzy aplikację z podanymi (lub środowiskowymi) ustawieniami."""
     settings = settings or get_settings()
@@ -238,6 +259,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         app.state.storage = create_storage(settings)
         app.state.events = EventBus(settings.redis_url)
         app.state.limit_strumieni = LimitStrumieni(settings)
+        app.state.zamykanie = asyncio.Event()
+        _zglos_zamykanie_przy_sigterm(app)
         app.state.voice = utworz_mowe(settings)
         if settings.voice_warm_up and not settings.mowa_gniazdo:
             asyncio.get_running_loop().run_in_executor(None, app.state.voice.warm_up)

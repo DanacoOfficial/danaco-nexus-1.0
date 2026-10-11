@@ -18,7 +18,10 @@ from nexus import migawki_sesji
 from nexus.config import Settings
 from nexus.db import Conversation, Database, Run, RunEvent, StoredFile, utcnow
 from nexus.proces_porzadkow import (
+    ZNACZNIK_BEZ_ROZMOWY,
+    oznacz_pliki_bez_rozmowy,
     usun_osierocone_pliki,
+    usun_wektory_bez_pliku,
     usun_stare_katalogi_robocze,
     usun_stare_zdarzenia,
     wykonaj_porzadki,
@@ -147,7 +150,11 @@ def test_przebieg_porzadkow_nie_zatrzymuje_sie_na_bledzie_kroku(
     async def zepsuty(*_: object) -> int:
         raise RuntimeError("awaria kroku")
 
+    async def bez_wektorow(*_: object) -> int:
+        return 0
+
     monkeypatch.setattr("nexus.proces_porzadkow.usun_stare_zdarzenia", zepsuty)
+    monkeypatch.setattr("nexus.proces_porzadkow.usun_wektory_bez_pliku", bez_wektorow)
 
     async def scenariusz() -> None:
         baza = Database(ustawienia.database_url)
@@ -155,6 +162,102 @@ def test_przebieg_porzadkow_nie_zatrzymuje_sie_na_bledzie_kroku(
         wynik = await wykonaj_porzadki(ustawienia, baza, DiskFileStorage(ustawienia.files_dir))
         assert wynik["zdarzenia"] == -1
         assert wynik["katalogi_robocze"] == 0 and wynik["osierocone_pliki"] == 0
+        assert wynik["pliki_bez_rozmowy_oznaczone"] == 0 and wynik["wektory_bez_pliku"] == 0
+        await baza.close()
+
+    asyncio.run(scenariusz())
+
+
+def test_pliki_bez_rozmowy_sa_oznaczane_i_nie_usuwane(tmp_path: Path) -> None:
+    ustawienia = _ustawienia(tmp_path, porzadki_pliki_bez_rozmowy_dni=90)
+    magazyn = DiskFileStorage(ustawienia.files_dir)
+
+    async def scenariusz() -> None:
+        baza = Database(ustawienia.database_url)
+        await baza.create_schema()
+        stary, swiezy = utcnow() - timedelta(days=120), utcnow() - timedelta(days=5)
+        rozmowa = Conversation(id=uuid.uuid4(), owner_id=uuid.uuid4(), title="R")
+        pliki = {}
+        for nazwa, utworzono, rozmowa_id in (
+            ("stary-bez-rozmowy", stary, None),
+            ("swiezy-bez-rozmowy", swiezy, None),
+            ("stary-z-rozmowa", stary, rozmowa.id),
+        ):
+            identyfikator, klucz, rozmiar, suma = magazyn.save_stream(io.BytesIO(b"x"), f"{nazwa}.txt", 100)
+            pliki[nazwa] = (identyfikator, klucz)
+            async with baza.session() as sesja:
+                if rozmowa_id is not None:
+                    sesja.add(rozmowa)
+                    await sesja.flush()
+                sesja.add(
+                    StoredFile(
+                        id=identyfikator,
+                        conversation_id=rozmowa_id,
+                        owner_id=uuid.uuid4(),
+                        origin="upload",
+                        name=f"{nazwa}.txt",
+                        mime="text/plain",
+                        size=rozmiar,
+                        sha256=suma,
+                        storage_path=klucz,
+                        meta={},
+                        created_at=utworzono,
+                    )
+                )
+        assert await oznacz_pliki_bez_rozmowy(ustawienia, baza) == 1
+        assert await oznacz_pliki_bez_rozmowy(ustawienia, baza) == 0, "drugi przebieg nie oznacza ponownie"
+        async with baza.session() as sesja:
+            meta = {
+                nazwa: (await sesja.get(StoredFile, identyfikator)).meta  # type: ignore[union-attr]
+                for nazwa, (identyfikator, _klucz) in pliki.items()
+            }
+        assert ZNACZNIK_BEZ_ROZMOWY in meta["stary-bez-rozmowy"]
+        assert ZNACZNIK_BEZ_ROZMOWY not in meta["swiezy-bez-rozmowy"]
+        assert ZNACZNIK_BEZ_ROZMOWY not in meta["stary-z-rozmowa"]
+        assert all((ustawienia.files_dir / klucz).exists() for _id, klucz in pliki.values()), "nic nie jest usuwane"
+        await baza.close()
+
+    asyncio.run(scenariusz())
+
+
+def test_wektory_bez_pliku_sa_usuwane_z_bazy_wiedzy(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    ustawienia = _ustawienia(tmp_path)
+    istniejacy, usuniety = uuid.uuid4(), uuid.uuid4()
+
+    class AtrapaWiedzy:
+        usuniete: list[uuid.UUID]
+
+        def __init__(self) -> None:
+            self.usuniete = []
+
+        def file_ids(self) -> set[str]:
+            return {str(istniejacy), str(usuniety)}
+
+        def delete(self, file_id: uuid.UUID) -> None:
+            self.usuniete.append(file_id)
+
+    atrapa = AtrapaWiedzy()
+    monkeypatch.setattr("nexus.knowledge.baza_wiedzy", lambda _ustawienia: atrapa)
+
+    async def scenariusz() -> None:
+        baza = Database(ustawienia.database_url)
+        await baza.create_schema()
+        async with baza.session() as sesja:
+            sesja.add(
+                StoredFile(
+                    id=istniejacy,
+                    owner_id=uuid.uuid4(),
+                    origin="upload",
+                    name="a.txt",
+                    mime="text/plain",
+                    size=1,
+                    sha256="0" * 64,
+                    storage_path="aa/a",
+                    meta={},
+                )
+            )
+        assert await usun_wektory_bez_pliku(ustawienia, baza) == 1
+        assert atrapa.usuniete == [usuniety]
         await baza.close()
 
     asyncio.run(scenariusz())
