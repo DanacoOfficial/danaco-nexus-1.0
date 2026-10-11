@@ -1,0 +1,12 @@
+import type { ClientMessageKey } from './messages.js';
+
+/** Minutes before the start that the reminder menus offer. */
+export const REMINDER_CHOICES: readonly number[] = [0, 5, 10, 15, 30, 60, 120, 1_440, 2_880, 10_080];
+
+/** The text of a reminder: "when it starts", or minutes, hours or days before, as the whole units that fit. */
+export function reminderText(minutes: number): { key: ClientMessageKey; params?: { count: number } } {
+  if (minutes <= 0) return { key: 'reminders.atStart' };
+  if (minutes % 1_440 === 0) return { key: 'reminders.daysBefore', params: { count: minutes / 1_440 } };
+  if (minutes % 60 === 0) return { key: 'reminders.hoursBefore', params: { count: minutes / 60 } };
+  return { key: 'reminders.minutesBefore', params: { count: minutes } };
+}
