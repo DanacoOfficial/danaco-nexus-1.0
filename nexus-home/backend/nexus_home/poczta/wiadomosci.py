@@ -22,7 +22,7 @@ from jinja2 import Environment, FileSystemLoader, StrictUndefined
 from nexus_home.config import Settings
 
 KATALOG = Path(__file__).with_name("szablony")
-#: Obrazy i kroje wiadomości: katalog wersjonowany na witrynie, wspólny z wiadomościami Nexusa.
+#: Obrazy i kroje wiadomości: katalog wersjonowany, serwowany przez stronę Home (``strona/marka/e-mail/v1``).
 ZASOBY = "/marka/e-mail/v1"
 NAZWA_NADAWCY = "Danaco Nexus"
 STREFA = ZoneInfo("Europe/Warsaw")
@@ -50,10 +50,12 @@ KOD_ZMIANA_ADRESU_POTWIERDZ = "zmiana-adresu-potwierdz"
 KOD_ZMIANA_ADRESU_PROSBA = "zmiana-adresu-prosba"
 KOD_ZMIANA_ADRESU_WYKONANA = "zmiana-adresu-wykonana"
 KOD_PLAN_AKTYWNY = "plan-aktywny"
+KOD_ODNOWIENIE_ZAPOWIEDZ = "odnowienie-zapowiedz"
 KOD_PLATNOSC_PRZYJETA = "platnosc-przyjeta"
 KOD_PLATNOSC_NIEUDANA = "platnosc-nieudana"
 KOD_REZYGNACJA = "rezygnacja-przyjeta"
 KOD_PLAN_ZAKONCZONY = "plan-zakonczony"
+KOD_DOSTEP_KONCZY_SIE = "dostep-konczy-sie"
 KOD_DOSTEP_WYCZERPANY = "dostep-wyczerpany"
 KOD_FORMULARZ = "wiadomosc-z-formularza"
 #: Wiadomości, na które odpowiedź ma iść do autora, a nie na adres pomocy: kod → zmienna z jego adresem.

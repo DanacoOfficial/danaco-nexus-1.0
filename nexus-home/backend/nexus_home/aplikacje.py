@@ -73,6 +73,16 @@ class ZgloszenieObciazenia:
     szczegoly: dict[str, Any]
 
 
+def _przekroczyl_ostrzezenie(po: kredyty.StanKredytow, zaksiegowane: int) -> bool:
+    """Czy to obciążenie przeniosło wykorzystanie przydziału przez próg ostrzeżenia (dostęp jeszcze jest)."""
+    przed = kredyty.StanKredytow(po.saldo + zaksiegowane, po.przydzielone, po.zuzyte - zaksiegowane)
+    return (
+        po.przydzielone > 0
+        and po.saldo >= kredyty.PROG_ZLECENIA
+        and kredyty.udzial_zuzycia(przed) < kredyty.PROG_OSTRZEZENIA <= kredyty.udzial_zuzycia(po)
+    )
+
+
 async def obciaz(
     database: Database, aplikacja: str, owner: uuid.UUID, zgloszenie: ZgloszenieObciazenia
 ) -> dict[str, Any]:
@@ -97,6 +107,9 @@ async def obciaz(
     if not wynik.powtorzone and przekroczyl_prog and stan.przydzielone > 0:
         plan = (await limity_uzytkownika(database, str(owner))).plan
         await powiadomienia.dostep_wyczerpany(database, owner, f"{aplikacja}:{zgloszenie.klucz}", plan)
+    elif not wynik.powtorzone and _przekroczyl_ostrzezenie(stan, wynik.zaksiegowane):
+        plan = (await limity_uzytkownika(database, str(owner))).plan
+        await powiadomienia.dostep_konczy_sie(database, owner, plan)
     return {
         "zaksiegowane": wynik.zaksiegowane,
         "powtorzone": wynik.powtorzone,
