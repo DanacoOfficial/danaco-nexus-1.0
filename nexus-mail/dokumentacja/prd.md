@@ -51,4 +51,4 @@ który nie wynosi poczty poza kontrolę użytkownika.
 ## Poza zakresem pierwszego wydania
 
 Wymiana EWS z Exchange on-premises (kontrakt adaptera bez wdrożenia), podpis aplikacji desktop i iOS oraz
-publikacja w sklepach (zależne od kont deweloperskich — `BLOCKERS.md`), E2E OpenPGP w kliencie mobilnym.
+publikacja w sklepach (zależne od kont deweloperskich — `dokumentacja/blokady.md`), E2E OpenPGP w kliencie mobilnym.

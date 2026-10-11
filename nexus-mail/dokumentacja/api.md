@@ -21,7 +21,8 @@ wiadomości, akcje, wysyłka, wspólna skrzynka `unified`; ADR-0070); admin-api 
 - Błędy: RFC 9457 (`application/problem+json`), `type` pod `https://docs.danaco-nexus.pl/nexus-mail/problems/<kod>`;
   bez tekstu z usług niższego poziomu i bez danych osobowych.
 - Wersjonowanie ścieżką (`/v1`); zmiany niekompatybilne tylko w nowej wersji.
-- Limity: asystent odpowiada 429 z `Retry-After`; rejestracja i logowanie należą do Nexus Home. Płaszczyzna sterowania nie ogranicza tempa żądań.
+- Limity: asystent odpowiada 429 z `Retry-After`; rejestracja i logowanie należą do Nexus Home. Płaszczyzna sterowania nie ogranicza ogólnie tempa żądań,
+  z wyjątkiem wykrywania ustawień konta zewnętrznego (`GET /v1/me/external-accounts/discovery`: 429 `rate-limited` po 20 zapytaniach osoby w ciągu minuty).
 - Webhooki Stalwarta do płaszczyzny sterowania: podpis HMAC (`WEBHOOK_SECRET`), limit ciała 8 MB.
 - Klienci: aplikacje web wołają te API z serwera (BFF, `aplikacja/packages/bff`), JMAP przez
   `aplikacja/packages/jmap-client`.
