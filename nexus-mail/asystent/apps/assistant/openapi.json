@@ -96,11 +96,27 @@
           },
           "400": { "$ref": "#/components/responses/Problem" },
           "401": { "$ref": "#/components/responses/Problem" },
-          "402": { "$ref": "#/components/responses/Problem" },
+          "402": {
+            "description": "RFC 9457 problem of type `credits-exhausted` (the Nexus credits of the account have run out) or `plan-required` (the Nexus plan has no assistant).",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
           "403": { "$ref": "#/components/responses/Problem" },
-          "409": { "$ref": "#/components/responses/Problem" },
+          "409": {
+            "description": "RFC 9457 problem of type `assistant-busy` (the Nexus plan allows no more assistant tasks at once).",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
           "413": { "$ref": "#/components/responses/Problem" },
-          "429": { "$ref": "#/components/responses/Problem" },
+          "429": {
+            "description": "RFC 9457 problem of type `assistant-rate-limited` (Nexus has too many open assistant requests); `Retry-After` gives the seconds to wait.",
+            "headers": { "Retry-After": { "schema": { "type": "integer" } } },
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
           "503": { "$ref": "#/components/responses/Problem" }
         }
       }

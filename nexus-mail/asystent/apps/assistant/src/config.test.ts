@@ -42,7 +42,7 @@ describe('loadConfig', () => {
       PORT: 13003,
       NEXUS_API_URL: 'https://danaco-nexus.pl',
       HOME_AUDIENCE: 'nexus-mail',
-      HOME_CLIENTS: ['nexus-mail-web', 'nexus-mail-mobile'],
+      HOME_CLIENTS: ['nexus-mail-web', 'nexus-mail-mobile', 'nexus-mail-desktop'],
       MAX_INPUT_CHARS: 55_000,
       NEXUS_ASSISTANT_TIMEOUT_MS: 120_000,
     });
