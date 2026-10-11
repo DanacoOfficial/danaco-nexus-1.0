@@ -1,5 +1,7 @@
 # Nexus One (wersja nexus-one2) — instalacja i sprawdzenie
 
+Dokument dla właściciela i administratora. Instrukcja dla użytkowników: `instalacja-uzytkownik.md`.
+
 ## Windows
 1. Uruchom `dist/windows/NexusOneSetup.exe` (wynik `przegladarka/scripts/package-windows.sh`; instalacja dla
    bieżącego użytkownika, bez uprawnień administratora; instaluje aktualizator i pobiera przeglądarkę z serwera

@@ -30,7 +30,8 @@ produkcji jest pusty. Nexus One Updater (łatka 080: marka „Danaco”, appid p
 3. **Własne identyfikatory COM** updatera (dziś upstreamowe GUID-y Chromium Updatera w `branding.gni`, łatka 080:
    ok. 50 identyfikatorów klas i interfejsów), żeby instalacja Nexus One nie kolidowała z innymi przeglądarkami
    na Chromium. Identyfikatory aplikacji (updater, przeglądarka, kwalifikacja) są własne od łatki 080; **GUID-y COM
-   nie zostały jeszcze zmienione** — wymaga to ponownej budowy updatera i sprawdzenia w maszynie Windows.
+   (47 identyfikatorów klas i interfejsów oraz mutexy `prefs_access_mutex` i `setup_mutex_prefix`) zmieniono w łatce 080
+   11.10.2026**; wymaga to ponownej budowy updatera i sprawdzenia w maszynie Windows (rejestracja COM, `UpdaterSetup.exe`).
 4. **Serwer:** odpowiedź Omaha 4 opisuje pakiet jako `crx3` (serwer: `omaha.ts`, operacja
    `install`), więc instalator przeglądarki jest pakowany w archiwum CRX3 (instalator + ścieżka
    i argumenty uruchomienia) narzędziem Chromium `//components/crx_file:crx3_build_action`,

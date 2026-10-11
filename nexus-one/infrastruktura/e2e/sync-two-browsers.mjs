@@ -120,6 +120,74 @@ async function bookmarks(context) {
   return page;
 }
 
+// Calls a message of the WebUI bridge from a Nexus page (chrome.send with a callback id) and
+// returns the answer of the browser.
+async function bridgeCall(page, message, ...args) {
+  return page.evaluate(
+    ([name, rest]) =>
+      new Promise((resolve, reject) => {
+        const id = `e2e_${name}_${Date.now()}`;
+        const previous = globalThis.cr?.webUIResponse;
+        globalThis.cr = {
+          ...globalThis.cr,
+          webUIResponse: (answered, success, response) => {
+            if (answered !== id) return previous?.(answered, success, response);
+            return success ? resolve(response) : reject(new Error(response?.message ?? name));
+          },
+        };
+        chrome.send(name, [id, ...rest]);
+      }),
+    [message, args],
+  );
+}
+
+// Collections and workspaces travel as preferences (ADR-0027); history needs the history sync
+// choice, which a signed-in desktop profile may not have, so its absence is reported, not failed.
+async function createNexusData(context) {
+  const web = await context.newPage();
+  await web.goto('https://example.com/');
+  const page = await context.newPage();
+  await page.goto('chrome://nexus-settings/');
+  await page.waitForFunction(() => !!globalThis.chrome?.send);
+  await bridgeCall(page, 'createCollection', `${marker} collection`);
+  await bridgeCall(page, 'saveWorkspace', `${marker} workspace`);
+  console.log('OK   first browser: collection and workspace created');
+  await web.close();
+  return page;
+}
+
+async function waitForNexusData(context) {
+  const page = await context.newPage();
+  await page.goto('chrome://nexus-settings/');
+  await page.waitForFunction(() => !!globalThis.chrome?.send);
+  const deadline = Date.now() + 180_000;
+  for (;;) {
+    const collections = await bridgeCall(page, 'listCollections');
+    const workspaces = await bridgeCall(page, 'listWorkspaces');
+    if (
+      collections.some((entry) => entry.name === `${marker} collection`) &&
+      workspaces.some((entry) => entry.name === `${marker} workspace`)
+    )
+      break;
+    if (Date.now() > deadline) throw new Error('collection or workspace did not arrive');
+    await page.waitForTimeout(2000);
+  }
+  console.log('OK   second browser: the collection and the workspace arrived through Nexus One Sync');
+}
+
+async function historyArrived(context) {
+  const page = await context.newPage();
+  await page.goto('chrome://nexus-settings/');
+  await page.waitForFunction(() => !!globalThis.chrome?.send);
+  const deadline = Date.now() + 90_000;
+  while (Date.now() < deadline) {
+    const entries = await bridgeCall(page, 'queryHistory', 'example.com');
+    if (entries.some((entry) => String(entry.url).startsWith('https://example.com/'))) return true;
+    await page.waitForTimeout(3000);
+  }
+  return false;
+}
+
 const first = await browser();
 const second = await browser();
 let failed = false;
@@ -132,6 +200,7 @@ try {
     marker,
   );
   console.log('OK   first browser: bookmark created');
+  await createNexusData(a);
 
   const b = await signIn(second, 'second browser');
   await syncActive(b, 'second browser');
@@ -142,6 +211,12 @@ try {
     { timeout: 180_000, polling: 2000 },
   );
   console.log('OK   second browser: the bookmark arrived through Nexus One Sync');
+  await waitForNexusData(b);
+  console.log(
+    (await historyArrived(b))
+      ? 'OK   second browser: the history entry arrived'
+      : 'WARN second browser: no history entry (history sync is not enabled for the profile)',
+  );
 } catch (error) {
   failed = true;
   console.log(`FAIL ${error.message.split('\n')[0]}`);

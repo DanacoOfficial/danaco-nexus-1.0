@@ -57,8 +57,21 @@
       </Directory>
     </StandardDirectory>
 
+    <!-- Schemat nexus: odnośnik nexus://nexus-newtab/?open=<adres> z aplikacji Nexus otwiera przeglądarkę
+         (docs/integration/przenikanie-aplikacji.md). Ścieżka wynika z kCompanyPathName i kProductPathName łatki 120
+         dla instalacji na komputer; do sprawdzenia na pierwszej zbudowanej instalacji. -->
+    <Component Id="SchematNexus" Directory="KatalogFirmy" Guid="*" Bitness="always64">
+      <RegistryKey Root="HKLM" Key="Software\Classes\nexus">
+        <RegistryValue Type="string" Value="URL:Nexus One" KeyPath="yes" />
+        <RegistryValue Name="URL Protocol" Type="string" Value="" />
+      </RegistryKey>
+      <RegistryValue Root="HKLM" Key="Software\Classes\nexus\shell\open\command" Type="string"
+                     Value="&quot;[ProgramFiles64Folder]Danaco\Nexus One\Application\chrome.exe&quot; --single-argument %1" />
+    </Component>
+
     <Feature Id="Przegladarka" Title="Nexus One" Level="1">
       <ComponentRef Id="ZnacznikInstalacji" />
+      <ComponentRef Id="SchematNexus" />
     </Feature>
   </Package>
 </Wix>
