@@ -42,6 +42,7 @@
     "nodemailer": "10.0.12",
     "mailauth": "7.1.0",
     "@types/nodemailer": "^7.0.0",
-    "jose": "6.2.12"
+    "jose": "6.2.12",
+    "@nexus-mail/mail-connectors": "workspace:*"
   }
 }

@@ -14,6 +14,8 @@ import {
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { z } from 'zod';
+import { AssistantPolicyBodySchema } from './assistant-policy/assistant-policy.controller.js';
+import { AssistantPolicyService } from './assistant-policy/assistant-policy.service.js';
 import { SQL_POOL, type SqlPool } from './database/database.js';
 import { ControlPlaneStore } from './database/store.js';
 import { Actor, BodySchema, parse, QuerySchema } from './http.js';
@@ -52,6 +54,7 @@ export class OrganizationsController {
     private readonly retention: RetentionService,
     private readonly quarantine: QuarantineService,
     private readonly shared: SharedMailboxesService,
+    private readonly assistantPolicy: AssistantPolicyService,
   ) {}
 
   @Get()
@@ -104,6 +107,22 @@ export class OrganizationsController {
     @Actor() actor: string,
   ): Promise<{ retentionDays: number | null }> {
     return this.retention.set(id, parse(RetentionSchema, body).retentionDays, actor);
+  }
+
+  /** Whether the organization's members may use only the local assistant model. */
+  @Get(':id/assistant-policy')
+  getAssistantPolicy(@Param('id', ParseUUIDPipe) id: string): Promise<{ localOnly: boolean }> {
+    return this.assistantPolicy.organization(id);
+  }
+
+  @Put(':id/assistant-policy')
+  @BodySchema(AssistantPolicyBodySchema)
+  setAssistantPolicy(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() body: unknown,
+    @Actor() actor: string,
+  ): Promise<{ localOnly: boolean }> {
+    return this.assistantPolicy.setOrganization(id, parse(AssistantPolicyBodySchema, body).localOnly, actor);
   }
 
   /** Periodic job: destroys messages past the retention period, skipping mailboxes under legal hold. */
