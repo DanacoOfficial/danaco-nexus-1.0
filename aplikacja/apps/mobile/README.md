@@ -55,7 +55,11 @@ Na `danaco-nexus` najpierw `. env.sh` z katalogu obszaru roboczego: wspólne And
 `ORG_GRADLE_PROJECT_ndkVersion`, CMake 3.22.1), JDK 21, Gradle w pamięci konta. Brakującego składnika
 Gradle nie doinstaluje (`The SDK directory is not writable`) — instaluje go administrator. Expo zapisuje
 stan w `~/.expo`, a dom jest zamknięty do zapisu, więc polecenia `expo` uruchamiaj z
-`HOME=/danaco-nexus/danaco-cache/konta/$USER`.
+`HOME=/danaco-nexus/danaco-cache/konta/$USER`. Gradle potrzebuje wspólnych zależności z
+`GRADLE_RO_DEP_CACHE=/danaco-nexus/danaco-cache/packages/gradle/caches` i własnego `GRADLE_USER_HOME` (zapisywalny
+katalog w pamięci konta). Z ustawieniami domyślnymi konta budowa admina kończyła się błędem
+`Unresolved reference 'KtfmtCheckTask'` we wtyczce Gradle React Native; z czystym `GRADLE_USER_HOME` i tą pamięcią
+zależności AAB i APK zbudowały się.
 
 ```bash
 pnpm run typecheck          # buduje oczyszczacz HTML i sprawdza typy
