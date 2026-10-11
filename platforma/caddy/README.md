@@ -53,7 +53,7 @@ Wymagania wstępne (poza Caddy):
 
 ```bash
 N=/danaco-nexus/danaco-projects/danaco-nexus-1.0
-R=$N/repozytorium/platforma/caddy        # ten katalog po scaleniu gałęzi domeny/przelaczenie do main
+R=$N/repositories/danaco-nexus-1.0/platforma/caddy        # ten katalog po scaleniu gałęzi domeny/przelaczenie do main
 ```
 
 ### 1. Kontrola wstępna i punkt powrotu

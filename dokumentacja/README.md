@@ -1,7 +1,8 @@
 # Danaco Nexus 1.0 — dokumentacja platformy
 
 Opis całości: z jakich aplikacji składa się Nexus 1.0, gdzie działają, jak się ze sobą łączą i jak się je wydaje.
-Szczegóły każdej aplikacji są w jej repozytorium (`<aplikacja>/README.md`, `<aplikacja>/docs/`).
+Szczegóły każdej aplikacji są w jej repozytorium (`README.md` i `dokumentacja/`, w Nexus One `docs/`); spis wszystkich
+dokumentów z odnośnikami: `/danaco-nexus/danaco-projects/danaco-nexus-1.0/dokumentacja/README.md`.
 
 ## Aplikacje
 
@@ -37,9 +38,9 @@ Umowy między aplikacjami (OpenAPI i testy zgodności) są w `umowy/`. Bramka wy
 
 ## Repozytoria
 
-- Każda aplikacja ma repozytorium wewnętrzne na serwerze: `/danaco-nexus/danaco-projects/danaco-nexus-1.0/<aplikacja>/kod`.
+- Każda aplikacja ma repozytorium wewnętrzne na serwerze: `/danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/<aplikacja>`.
   Tam toczy się praca: gałęzie, bramka, wydania.
-- Repozytorium główne (`repozytorium/`, GitHub `DanacoGroup/danaco-nexus-1.0`) zbiera aplikacje po wydaniu
+- Repozytorium główne (`repositories/danaco-nexus-1.0`, GitHub `DanacoGroup/danaco-nexus-1.0`) zbiera aplikacje po wydaniu
   (`git subtree pull --prefix=<aplikacja>`) i trzyma części wspólne: `platforma/`, `umowy/`, `testy-e2e/`,
   `dokumentacja/`, `wydania/`. Katalogów aplikacji w repozytorium głównym się nie edytuje.
 - GitHub służy wyłącznie jako zdalne repozytorium, bez GitHub Actions.
@@ -48,25 +49,31 @@ Umowy między aplikacjami (OpenAPI i testy zgodności) są w `umowy/`. Bramka wy
 
 ```text
 /danaco-nexus/danaco-projects/danaco-nexus-1.0/
-├── <aplikacja>/          nexus, nexus-home, nexus-one, nexus-mail
-│   ├── kod/              repozytorium wewnętrzne
-│   ├── wersje/           wydania (tylko do odczytu; pliki wspólne jako twarde dowiązania)
-│   ├── przedsionek/      wydanie w teście, konfiguracja, dane
-│   ├── produkcja/        wydanie na produkcji, konfiguracja z sekretami, dane
-│   └── przywracanie/     punkty cofnięcia 1…20 i bazowy (dowiązania do wersje/)
-├── repozytorium/         repozytorium główne
-└── materialy/            materiały projektowe (nie kod)
+├── repositories/
+│   ├── <aplikacja>/              repozytorium wewnętrzne: nexus, nexus-home, nexus-mail, nexus-one
+│   ├── danaco-nexus-1.0/         repozytorium główne
+│   └── worktrees/                drzewa robocze gałęzi w toku
+├── releases/<aplikacja>/         wydania (tylko do odczytu; pliki wspólne jako twarde dowiązania)
+│   └── rollback/                 punkty cofnięcia 1…20 i bazowy (dowiązania do wydań)
+├── environments/
+│   ├── staging/<aplikacja>/      przedsionek: app (dowiązanie na wydanie), config/, data/
+│   └── production/<aplikacja>/   produkcja: app, config/, data/
+├── build/                        drzewa budowy (Chromium Nexus One)
+├── materials/                    materiały projektowe (nie kod)
+├── dokumentacja/                 spis dokumentacji wszystkich repozytoriów
+└── projekt/                      spis marki, systemów projektowych i makiet
 ```
 
-Dzienniki: `/danaco-nexus/danaco-services/logs/danaco-nexus-1.0/<aplikacja>/{budowa,przedsionek,produkcja}` (dzienniki bramy w
+Sekrety etapów: `/danaco-nexus/danaco-config/secrets/danaco-nexus-1.0/<aplikacja>/{staging,production}`.
+Dzienniki: `/danaco-nexus/danaco-services/logs/danaco-nexus-1.0/<aplikacja>/{build,staging,production}` (dzienniki bramy w
 podkatalogach `caddy/`). Źródła Chromium są programem serwera (`/danaco-nexus/danaco-programs/kod/chromium`), drzewo budowy
-przeglądarki — w `nexus-one/budowa/`.
+przeglądarki — w `build/`.
 
 ## Wydania
 
 Wspólne skrypty `wydania/` (opis: `wydania/README.md`), konfiguracja aplikacji w `wydania/<aplikacja>.conf`:
 
-1. `zbuduj.sh <aplikacja>` — kopia budowy z `main`, pełna bramka (testy aplikacji, umowy), wydanie w `wersje/`.
+1. `zbuduj.sh <aplikacja>` — kopia budowy z `main`, pełna bramka (testy aplikacji, umowy), wydanie w `releases/<aplikacja>/`.
 2. `wypchnij.sh <aplikacja> przedsionek` — test dymny z logowaniem; `wypchnij.sh <aplikacja> produkcja` — od razu
    po teście; potem `git subtree pull` do repozytorium głównego i push.
 3. `cofnij.sh <aplikacja> N` — powrót do punktu przywracania N w kilka sekund.

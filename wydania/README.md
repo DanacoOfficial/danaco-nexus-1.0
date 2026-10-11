@@ -9,7 +9,8 @@ a jej ustawienia leżą w `<aplikacja>.conf`.
 ## Kto korzysta
 
 Operator wydań (konto `admin`, promocje przez `sudo`) i sesje Claude prowadzące wydania.
-Jednostki systemd aplikacji czytają dowiązania `produkcja/biezaca` i `przedsionek/wersja`.
+Jednostki systemd aplikacji czytają dowiązania `environments/production/<aplikacja>/app`
+i `environments/staging/<aplikacja>/app`.
 
 ## Wykaz
 
@@ -18,7 +19,7 @@ Jednostki systemd aplikacji czytają dowiązania `produkcja/biezaca` i `przedsio
 | `uklad.sh` | konfiguracja aplikacji, układ katalogów, blokada etapów, haki domyślne | człowiek | tak |
 | `zbuduj.sh` | budowa wersji w kopii do budowy (bramka, artefakt, manifest, utwardzenie, twarde dowiązania) | człowiek | tak |
 | `wypchnij.sh` | wersja do przedsionka albo na produkcję; po produkcji tag i `git subtree pull` do tego repozytorium | człowiek | tak |
-| `cofnij.sh` | produkcja na punkt przywracania `przywracanie/N` | człowiek | tak |
+| `cofnij.sh` | produkcja na punkt przywracania `releases/<aplikacja>/rollback/N` | człowiek | tak |
 | `sprzataj.sh` | usuwanie starych wersji (z hakiem aplikacji po usunięciu) i przycinanie dzienników promocji | człowiek | tak |
 | `wersje.sh` | stan: przedsionek, produkcja, punkty przywracania, wersje | człowiek | tak |
 | `kopia-budowy.sh` | czysta kopia repozytorium aplikacji (git worktree) do budowy | człowiek | tak |
@@ -26,9 +27,9 @@ Jednostki systemd aplikacji czytają dowiązania `produkcja/biezaca` i `przedsio
 | `migracja-ukladu.sh` | jednorazowe przeniesienie aplikacji z dawnego układu (`produkcja/poprzednie`, `produkcja/bazowa`, `kontrola/`) na układ tych skryptów; bez `--wykonaj` tylko plan | człowiek | tak |
 | `e2e.sh` | testy E2E platformy na etapie (`testy-e2e/`); w przedsionku warunek promocji na produkcję | człowiek | tak |
 | `nexus.conf` | ustawienia wydań aplikacji Nexus | człowiek | tak |
-| `nexus-home.conf` | ustawienia wydań aplikacji Nexus Home (instalacja etapów: `nexus-home/kod/deploy/README.md`) | człowiek | tak |
-| `nexus-one.conf` | ustawienia wydań usług serwerowych Nexus One: obrazy Docker i stos compose wersji (instalacja etapów: `nexus-one/kod/infrastruktura/deploy/stos/README.md`) | człowiek | tak |
-| `nexus-mail.conf` | ustawienia wydań Nexus Mail: obrazy Docker i stos Compose wersji (instalacja etapów: `nexus-mail/kod/infrastruktura/deploy/stos/README.md`) | człowiek | tak |
+| `nexus-home.conf` | ustawienia wydań aplikacji Nexus Home (instalacja etapów: `repositories/nexus-home/deploy/README.md`) | człowiek | tak |
+| `nexus-one.conf` | ustawienia wydań usług serwerowych Nexus One: obrazy Docker i stos compose wersji (instalacja etapów: `repositories/nexus-one/infrastruktura/deploy/stos/README.md`) | człowiek | tak |
+| `nexus-mail.conf` | ustawienia wydań Nexus Mail: obrazy Docker i stos Compose wersji (instalacja etapów: `repositories/nexus-mail/infrastruktura/deploy/stos/README.md`) | człowiek | tak |
 | `testy/` | testy skryptów na aplikacji próbnej (pytest, `bramka`) | człowiek | tak |
 
 ## Sprzątanie
@@ -43,36 +44,40 @@ NEXUS_BRAMKA_PELNA=1 NEXUS_PATH_USLUGI='…' $W/zbuduj.sh nexus   # wersja z ori
 sudo $W/wypchnij.sh nexus przedsionek                          # najnowsza wersja do przedsionka + test dymny + E2E
 sudo $W/wypchnij.sh nexus produkcja                            # to, co w przedsionku (E2E zielone), na produkcję
 $W/e2e.sh przedsionek|produkcja                                # same testy E2E platformy
-sudo $W/cofnij.sh nexus 1                                      # produkcja na przywracanie/1
+sudo $W/cofnij.sh nexus 1                                      # produkcja na rollback/1
 $W/wersje.sh nexus
 $W/sprzataj.sh nexus [--ile N] [--wykonaj]
 ```
 
 Przedsionek służy wyłącznie testowi end-to-end: `wypchnij.sh … przedsionek` po teście dymnym uruchamia
 `e2e.sh przedsionek` (inne polecenie: `WYDANIA_E2E`), a zielony wynik zapisuje znacznik wersji
-w `przedsionek/e2e-zielone` dzienników aplikacji. Po udanym teście wersja idzie na produkcję bez okresu oczekiwania.
+w `staging/e2e-zielone` dzienników aplikacji. Po udanym teście wersja idzie na produkcję bez okresu oczekiwania.
 Na produkcję trafia tylko wersja z gałęzi źródłowej, z pełną bramką (`bramka=pelna` w `WYDANIE-ZRODLO`)
 i z zielonymi testami E2E w przedsionku; `--pilne` omija te warunki z wpisem w dzienniku.
 
 ## Układ aplikacji
 
+Ścieżki względem `KATALOG_PROJEKTU` (`/danaco-nexus/danaco-projects/danaco-nexus-1.0`):
+
 | Ścieżka | Co |
 |---|---|
-| `<KATALOG_APLIKACJI>/kod` | repozytorium aplikacji |
-| `<KATALOG_APLIKACJI>/wersje/<znacznik>` | niezmienne wersje, nazwa `RRRR-MM-DD_GGMM_nr-N` (czas Europe/Warsaw) |
-| `<KATALOG_APLIKACJI>/przedsionek/wersja` | dowiązanie do wersji w przedsionku |
-| `<KATALOG_APLIKACJI>/produkcja/biezaca` | dowiązanie do wersji na produkcji |
-| `<KATALOG_APLIKACJI>/przywracanie/1…20` | wersje sprzed bieżącej, 1 = ostatnia |
-| `<KATALOG_APLIKACJI>/przywracanie/bazowa` | wersja wybrana przez właściciela, poza listą; wystawia ją `wypchnij.sh <aplikacja> produkcja <znacznik>` |
-| `<KATALOG_APLIKACJI>/przywracanie/.blokada` | blokada zmian etapów (flock) |
-| `<kod>/.logs/.bramka.lock` | blokada budowy (flock) i dane przyrostowych testów aplikacji |
-| `/danaco-nexus/danaco-services/logs/danaco-nexus-1.0/<aplikacja>/budowa/wydanie-<znacznik>.log` | dziennik budowy |
-| `/danaco-nexus/danaco-services/logs/danaco-nexus-1.0/<aplikacja>/{przedsionek,produkcja}/promocje.log` | dzienniki promocji i cofnięć |
-| `/danaco-nexus/danaco-services/logs/danaco-nexus-1.0/<aplikacja>/przedsionek/e2e-zielone` | znacznik wersji z ostatnimi zielonymi testami E2E w przedsionku |
+| `repositories/<aplikacja>` | repozytorium aplikacji |
+| `releases/<aplikacja>/<znacznik>` | niezmienne wersje, nazwa `RRRR-MM-DD_GGMM_nr-N` (czas Europe/Warsaw) |
+| `environments/staging/<aplikacja>/app` | dowiązanie do wersji w przedsionku; obok `config/` i `data/` etapu |
+| `environments/production/<aplikacja>/app` | dowiązanie do wersji na produkcji; obok `config/` i `data/` etapu |
+| `releases/<aplikacja>/rollback/1…20` | wersje sprzed bieżącej, 1 = ostatnia |
+| `releases/<aplikacja>/rollback/bazowa` | wersja wybrana przez właściciela, poza listą; wystawia ją `wypchnij.sh <aplikacja> produkcja <znacznik>` |
+| `releases/<aplikacja>/rollback/.blokada` | blokada zmian etapów (flock) |
+| `repositories/<aplikacja>/.logs/.bramka.lock` | blokada budowy (flock) i dane przyrostowych testów aplikacji |
+| `/danaco-nexus/danaco-config/secrets/danaco-nexus-1.0/<aplikacja>/{staging,production}` | pliki `*.env` i sekrety etapów |
+| `/danaco-nexus/danaco-services/logs/danaco-nexus-1.0/<aplikacja>/build/wydanie-<znacznik>.log` | dziennik budowy |
+| `/danaco-nexus/danaco-services/logs/danaco-nexus-1.0/<aplikacja>/{staging,production}/promocje.log` | dzienniki promocji i cofnięć |
+| `/danaco-nexus/danaco-services/logs/danaco-nexus-1.0/<aplikacja>/staging/e2e-zielone` | znacznik wersji z ostatnimi zielonymi testami E2E w przedsionku |
 
-Dawne punkty cofnięcia (`produkcja/poprzednie/N`, `produkcja/bazowa`) przenosi do `przywracanie/`
-jednorazowo `migracja-ukladu.sh <aplikacja> --wykonaj` (bez `--wykonaj` pokazuje plan); dopóki
-istnieją, `wypchnij.sh`, `cofnij.sh` i `sprzataj.sh` odmawiają.
+Skrypty znają też dawny układ `<KATALOG_PROJEKTU>/<aplikacja>/{kod,wersje,przedsionek/wersja,produkcja/biezaca,przywracanie}`;
+obowiązuje on, dopóki projekt nie ma `releases/<aplikacja>`. Dawne punkty cofnięcia (`produkcja/poprzednie/N`,
+`produkcja/bazowa`) przenosi do `przywracanie/` jednorazowo `migracja-ukladu.sh <aplikacja> --wykonaj` (bez
+`--wykonaj` pokazuje plan); dopóki istnieją, `wypchnij.sh`, `cofnij.sh` i `sprzataj.sh` odmawiają.
 
 Każda wersja ma `WYDANIE-COMMIT`, `WYDANIE-ZRODLO` (commit, gałąź źródłowa, `podglad`,
 `bramka=pelna|czesciowa|pominieta`), `WYDANIE-ZMIANY`, `WYDANIE-DATA` i `MANIFEST.sha256`.
@@ -81,18 +86,20 @@ Pliki identyczne z innymi wersjami są twardymi dowiązaniami (`hardlink --keep-
 ## Wersje z obrazów Docker (Nexus One)
 
 Wersja `nexus-one` to obrazy `nexus-account-api:<znacznik>` i `nexus-update-server:<znacznik>` oraz
-katalog `wersje/<znacznik>` ze stosem compose, ustawieniami publicznymi etapów, plikiem znacznika obrazów
+katalog `releases/nexus-one/<znacznik>` ze stosem compose, ustawieniami publicznymi etapów, plikiem znacznika obrazów
 (`obrazy.env`) i identyfikatorami obrazów (`obrazy.id`). Promocja i cofnięcie przestawiają dowiązanie etapu
 i restartują `nexus-one@<etap>`, a ta jednostka uruchamia stos z wersji, na którą wskazuje etap — zmiana
 znacznika obrazów to zmiana wersji. Sprzątanie usuwa obrazy usuniętych wersji (hak
-`po_usunieciu_wersji_aplikacji`). Szczegóły: `nexus-one/kod/infrastruktura/deploy/stos/README.md`.
+`po_usunieciu_wersji_aplikacji`). Szczegóły: `repositories/nexus-one/infrastruktura/deploy/stos/README.md`.
 
 ## Konfiguracja `<aplikacja>.conf`
 
 | Zmienna | Domyślnie | Co |
 |---|---|---|
-| `KATALOG_APLIKACJI` | — | katalog z `kod`, `wersje`, `przedsionek`, `produkcja`, `przywracanie` |
-| `KOD` | `$KATALOG_APLIKACJI/kod` | repozytorium aplikacji |
+| `KATALOG_PROJEKTU` | — | katalog projektu z `repositories/`, `releases/` i `environments/` |
+| `ELEMENT` | nazwa aplikacji | nazwa katalogu aplikacji w `repositories/`, `releases/` i etapach |
+| `KOD` | `$KATALOG_PROJEKTU/repositories/$ELEMENT` | repozytorium aplikacji |
+| `KATALOG_APLIKACJI` | — | dawny zapis `<projekt>/<element>`; wyznacza `KATALOG_PROJEKTU` i `ELEMENT` |
 | `GALAZ_ZRODLOWA` | `origin/main` | gałąź, z której powstają wersje produkcyjne; bez zdalnego repozytorium np. `main` |
 | `HAKI` | — | plik haków w repozytorium aplikacji (ścieżka względna) |
 | `KOPIA_PODPIETE` | `()` | ścieżki drzewa głównego dowiązywane w kopii do budowy (np. `.venv`) |
