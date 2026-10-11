@@ -95,6 +95,10 @@ class KlientStripe(Protocol):
         """Dodaje klientowi polski NIP jako numer VAT UE (``eu_vat``, ``PL`` i cyfry)."""
         ...
 
+    async def usun_nip(self, identyfikator: str, identyfikator_nip: str) -> dict[str, Any]:
+        """Usuwa numer podatkowy klienta (``tax_id``) o podanym identyfikatorze."""
+        ...
+
     async def utworz_sesje_checkout(self, dane: Mapping[str, Any]) -> dict[str, Any]:
         """Tworzy sesję Checkout na podstawie danych przygotowanych przez serwer."""
         ...
@@ -232,6 +236,10 @@ class KlientHttpStripe:
     async def dodaj_nip(self, identyfikator: str, nip: str) -> dict[str, Any]:
         sciezka = f"/customers/{quote(identyfikator, safe='')}/tax_ids"
         return await self._zadanie("POST", sciezka, {"type": "eu_vat", "value": f"PL{nip}"})
+
+    async def usun_nip(self, identyfikator: str, identyfikator_nip: str) -> dict[str, Any]:
+        sciezka = f"/customers/{quote(identyfikator, safe='')}/tax_ids/{quote(identyfikator_nip, safe='')}"
+        return await self._zadanie("DELETE", sciezka)
 
     async def utworz_sesje_checkout(self, dane: Mapping[str, Any]) -> dict[str, Any]:
         return await self._zadanie("POST", "/checkout/sessions", dane)

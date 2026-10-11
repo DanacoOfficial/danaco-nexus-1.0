@@ -27,7 +27,7 @@ from nexus_home.config import Settings
 from nexus_home.db import Database
 from nexus_home.konta import utworz_konto
 from nexus_home.models.konta import PortalUser
-from nexus_home.platnosci import kredyty
+from nexus_home.platnosci import kredyty, synchronizacja_nabywcy
 from nexus_home.platnosci.klient import CZAS_ODPOWIEDZI, BladStripe, KlientHttpStripe, koduj_formularz
 from nexus_home.platnosci.konfiguracja import (
     UstawieniaPlatnosci,
@@ -215,11 +215,19 @@ class AtrapaStripe:
         return dict(klient)
 
     async def lista_nip(self, identyfikator: str) -> list[dict[str, Any]]:
-        return [{"type": "eu_vat", "value": wartosc} for wartosc in self.numery_nip.get(identyfikator, [])]
+        return [
+            {"id": f"txi_{wartosc}", "type": "eu_vat", "value": wartosc}
+            for wartosc in self.numery_nip.get(identyfikator, [])
+        ]
 
     async def dodaj_nip(self, identyfikator: str, nip: str) -> dict[str, Any]:
         self.numery_nip.setdefault(identyfikator, []).append(f"PL{nip}")
-        return {"type": "eu_vat", "value": f"PL{nip}"}
+        return {"id": f"txi_PL{nip}", "type": "eu_vat", "value": f"PL{nip}"}
+
+    async def usun_nip(self, identyfikator: str, identyfikator_nip: str) -> dict[str, Any]:
+        numery = self.numery_nip.get(identyfikator, [])
+        self.numery_nip[identyfikator] = [n for n in numery if f"txi_{n}" != identyfikator_nip]
+        return {"id": identyfikator_nip, "deleted": True}
 
     async def pobierz_klienta(self, identyfikator: str) -> dict[str, Any]:
         self.pobrani_klienci.append(identyfikator)
@@ -2999,6 +3007,77 @@ def test_dane_nabywcy_trafiaja_do_klienta_stripe(
     ]
     assert atrapa.numery_nip == {KLIENT_STRIPE: ["PL5482734802"]}
     assert atrapa.utworzeni_klienci == ["Studio Nowak"]
+
+
+def test_zmiana_profilu_przenosi_nip_i_adres_do_klienta_stripe(
+    client: TestClient, settings: Settings, atrapa: AtrapaStripe
+) -> None:
+    zaloguj(client, settings)
+    assert (
+        client.patch(
+            "/api/konto/profil",
+            json={"name": "Jan", "nip": "5482734802", "adres_linia": "Rynek 1"}
+            | {"adres_kod_pocztowy": "43-400", "adres_miasto": "Cieszyn"},
+            headers=HEADERS,
+        ).status_code
+        == 200
+    )
+    assert (
+        client.post(
+            "/api/konto/platnosci/checkout",
+            json={"plan": "professional", "okres": "miesiac", **ZGODY},
+            headers=HEADERS,
+        ).status_code
+        == 200
+    )
+    assert atrapa.numery_nip == {KLIENT_STRIPE: ["PL5482734802"]}
+
+    odpowiedz = client.patch(
+        "/api/konto/profil",
+        json={"name": "Jan", "nip": "5252344078", "adres_linia": "Rynek 2", "adres_miasto": "Skoczów"},
+        headers=HEADERS,
+    )
+    assert odpowiedz.status_code == 200, odpowiedz.text
+    assert atrapa.numery_nip == {KLIENT_STRIPE: ["PL5252344078"]}
+    assert atrapa.klienci[KLIENT_STRIPE]["address"] == {
+        "line1": "Rynek 2",
+        "postal_code": "43-400",
+        "city": "Skoczów",
+        "country": "PL",
+    }
+
+    assert (
+        client.patch("/api/konto/profil", json={"name": "Jan", "nip": ""}, headers=HEADERS).status_code == 200
+    )
+    assert atrapa.numery_nip == {KLIENT_STRIPE: []}
+
+
+def test_zmieniony_adres_email_trafia_do_klienta_stripe(
+    client: TestClient, settings: Settings, atrapa: AtrapaStripe
+) -> None:
+    zaloguj(client, settings)
+    assert (
+        client.post(
+            "/api/konto/platnosci/checkout",
+            json={"plan": "professional", "okres": "miesiac", **ZGODY},
+            headers=HEADERS,
+        ).status_code
+        == 200
+    )
+
+    async def zmien_adres() -> None:
+        database = Database(settings.database_url)
+        try:
+            async with database.session() as session:
+                konto = await session.get(PortalUser, uuid.UUID(KONTO_TESTOWE))
+                assert konto is not None
+                konto.email = "nowy-adres@example.com"
+            await synchronizacja_nabywcy.po_zmianie_danych(database, uuid.UUID(KONTO_TESTOWE), atrapa)
+        finally:
+            await database.close()
+
+    asyncio.run(zmien_adres())
+    assert atrapa.klienci[KLIENT_STRIPE]["email"] == "nowy-adres@example.com"
 
 
 @pytest.mark.parametrize("zgody", [{}, {"zgoda_regulamin": True}, {"zgoda_natychmiastowe": True}])

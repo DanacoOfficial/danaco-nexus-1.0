@@ -14,9 +14,9 @@ Usługa `danaco-nexus-home`, zespół Nexus Home.
 |---|---|---|---|
 | `README.md` | ten opis | zespół (git) | tak |
 | `api/` | trasy HTTP: konto, logowanie, OIDC, płatności | zespół (git) | tak |
-| `models/` | modele bazy danych | zespół (git) | tak |
+| `models/` | modele bazy danych; `models/administracja.py` — wpisy dziennika czynności administratora na kontach | zespół (git) | tak |
 | `oidc/` | dostawca OpenID Connect dla aplikacji Nexus 1.0 | zespół (git) | tak |
-| `platnosci/` | plany, kredyty i płatności Stripe | zespół (git) | tak |
+| `platnosci/` | plany, kredyty i płatności Stripe; `platnosci/powiadomienia.py` — wiadomości e-mail o planie, płatnościach i końcu dostępu, `platnosci/synchronizacja_nabywcy.py` — dane konta w kliencie Stripe po zmianie profilu lub adresu | zespół (git) | tak |
 | `poczta/` | poczta transakcyjna i klienci poczty | zespół (git) | tak |
 | `__init__.py` | znacznik pakietu Pythona | zespół (git) | tak |
 | `administracja_kont.py` | Czynności administratora na kontach klientów: pokaz, blokada, odblokowanie, plan (`nexus-home-cli konto`) | zespół (git) | tak |
