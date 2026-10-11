@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { FlatList, Pressable, ScrollView, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import {
@@ -12,16 +12,16 @@ import {
 } from '@nexus-mail/design-system/native-ui';
 import {
   type ContactForm,
+  type ContactsController,
   contactForm,
   contactInput,
   describeError,
   isContactEmpty,
-  NeedsConnectionError,
 } from '@nexus-mail/client-core';
-import { useLoad } from '@nexus-mail/client-core/react';
+import { useObservable } from '@nexus-mail/client-core/react';
 import { type ContactCard, contactName } from '@nexus-mail/jmap-client';
 import { Screen } from '../../components/screen';
-import { FailureState, LoadingState } from '../../components/states';
+import { LoadingState } from '../../components/states';
 import { useAccount } from '../../runtime/account-provider';
 import { hand } from '../../share/pending-compose';
 import { useUi } from '../../runtime/ui-context';
@@ -46,12 +46,19 @@ function createStyles(theme: NativeTheme) {
 }
 
 export default function ContactsScreen() {
+  const { collaboration } = useAccount();
+  const { translator } = useUi();
+  if (!collaboration.people) return <EmptyState title={translator.t('errors.moduleUnavailable')} />;
+  return <Contacts people={collaboration.people} />;
+}
+
+function Contacts({ people }: { people: ContactsController }) {
   const styles = useStyles(createStyles);
   const router = useRouter();
   const toast = useToast();
-  const { account } = useAccount();
   const { translator } = useUi();
   const t = translator.t;
+  const state = useObservable(people);
   const [query, setQuery] = useState('');
   const [debounced, setDebounced] = useState('');
   const [editing, setEditing] = useState<{ card: ContactCard | null; form: ContactForm } | null>(null);
@@ -65,12 +72,19 @@ export default function ContactsScreen() {
     };
   }, [query]);
 
-  const loaded = useLoad(async () => {
-    if (!account) throw new NeedsConnectionError();
-    const api = await account.contacts();
-    const [cards, books] = await Promise.all([api.search(debounced, 300), api.addressBooks()]);
-    return { cards, books };
-  }, [account, debounced]);
+  const cards = useMemo(() => {
+    const needle = debounced.trim().toLowerCase();
+    const real = state.cards.filter((card) => card.kind !== 'group');
+    const matching =
+      needle === ''
+        ? real
+        : real.filter((card) =>
+            [contactName(card), ...Object.values(card.emails ?? {}).map((entry) => entry.address)].some(
+              (text) => text.toLowerCase().includes(needle),
+            ),
+          );
+    return matching.sort((a, b) => contactName(a).localeCompare(contactName(b)));
+  }, [state.cards, debounced]);
 
   const fail = (error: unknown) => {
     const human = describeError(error);
@@ -78,13 +92,11 @@ export default function ContactsScreen() {
   };
 
   const save = async () => {
-    if (!editing || !account || loaded.status !== 'ready' || isContactEmpty(editing.form)) return;
-    const book = loaded.data.books.find((entry) => entry.isDefault) ?? loaded.data.books[0];
-    if (!book) return;
+    const book = people.defaultBook();
+    if (!editing || !book || isContactEmpty(editing.form)) return;
     try {
-      await (await account.contacts()).save(contactInput(editing.form, book.id), editing.card?.id);
+      await people.saveCard(contactInput(editing.form, book.id), editing.card ?? undefined);
       setEditing(null);
-      loaded.reload();
     } catch (error) {
       fail(error);
     }
@@ -106,11 +118,10 @@ export default function ContactsScreen() {
           }}
         />
       </View>
-      {loaded.status === 'loading' ? <LoadingState /> : null}
-      {loaded.status === 'failed' ? <FailureState error={loaded.error} onRetry={loaded.reload} /> : null}
-      {loaded.status === 'ready' ? (
+      {!state.loaded ? <LoadingState /> : null}
+      {state.loaded ? (
         <FlatList
-          data={loaded.data.cards}
+          data={cards}
           keyExtractor={(card) => card.id}
           ListEmptyComponent={<EmptyState title={t('contacts.empty')} />}
           renderItem={({ item }) => (
@@ -144,9 +155,8 @@ export default function ContactsScreen() {
                 onPress={() => {
                   void (async () => {
                     try {
-                      await (await account?.contacts())?.remove(editing.card?.id ?? '');
+                      await people.removeCard(editing.card?.id ?? '');
                       setEditing(null);
-                      loaded.reload();
                     } catch (error) {
                       fail(error);
                     }
