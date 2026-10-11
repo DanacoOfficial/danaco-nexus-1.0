@@ -1,0 +1,1 @@
+Messages, events, tasks, contacts and notes of your Nexus account, also offline. Notifications never show the sender or subject.

@@ -1,0 +1,134 @@
+import { describe, expect, it, vi } from 'vitest';
+import { type AssistantEvent, assistantMail, runAssistant } from './assistant.js';
+import { AssistantError, SignedOutError } from './errors.js';
+import type { MessageView } from './message-view.js';
+
+function stream(chunks: string[]): Response {
+  const encoder = new TextEncoder();
+  return new Response(
+    new ReadableStream({
+      start(controller) {
+        for (const chunk of chunks) controller.enqueue(encoder.encode(chunk));
+        controller.close();
+      },
+    }),
+    { headers: { 'content-type': 'text/event-stream' } },
+  );
+}
+
+const sse = (name: string, data: unknown) => `event: ${name}\ndata: ${JSON.stringify(data)}\n\n`;
+
+function endpoint(response: Response | (() => Promise<Response>), token: string | null = 'home-token') {
+  const fetchImpl = vi.fn(() => (typeof response === 'function' ? response() : Promise.resolve(response)));
+  return {
+    fetchImpl,
+    value: {
+      url: 'https://mail.example/v1/assistant/',
+      token: () => Promise.resolve(token),
+      fetch: fetchImpl as unknown as typeof fetch,
+    },
+  };
+}
+
+describe('runAssistant', () => {
+  it('streams events, also when a block is split between chunks', async () => {
+    const body = [
+      sse('start', {}),
+      sse('text', { text: 'Ala ' }).slice(0, 20),
+      sse('text', { text: 'Ala ' }).slice(20) + sse('text', { text: 'ma kota' }),
+      sse('actions', [
+        { type: 'create_event', title: 'x', start: 's', durationMinutes: 30, requiresConfirmation: true },
+      ]),
+      sse('done', { reason: 'stop', text: 'Ala ma kota' }),
+      'event: ping\ndata: not json\n\n',
+    ];
+    const { value, fetchImpl } = endpoint(stream(body));
+    const events: AssistantEvent[] = [];
+    await runAssistant(
+      value,
+      'ask',
+      [{ from: 'a', to: [], subject: 's', date: 'd', text: 't' }],
+      'Co?',
+      (event) => events.push(event),
+    );
+    expect(events.map((event) => event.type)).toEqual(['start', 'text', 'text', 'actions', 'done']);
+    expect(events[3]).toMatchObject({ actions: [{ type: 'create_event' }] });
+    const [url, init] = fetchImpl.mock.calls[0] as unknown as [string, RequestInit];
+    expect(url).toBe('https://mail.example/v1/assistant/ask');
+    expect((init.headers as Record<string, string>)['authorization']).toBe('Bearer home-token');
+    expect(JSON.parse(init.body as string)).toMatchObject({ question: 'Co?' });
+  });
+
+  it('omits the question when there is none', async () => {
+    const { value, fetchImpl } = endpoint(stream([sse('done', { reason: 'stop', text: '' })]));
+    await runAssistant(value, 'summarize', [], undefined, () => undefined);
+    const [, init] = fetchImpl.mock.calls[0] as unknown as [string, RequestInit];
+    expect(JSON.parse(init.body as string)).not.toHaveProperty('question');
+  });
+
+  it('classifies refusals by status', async () => {
+    for (const [status, reason] of [
+      [401, 'signed-out'],
+      [429, 'rate-limited'],
+      [404, 'unavailable'],
+      [503, 'unavailable'],
+      [500, 'failed'],
+    ] as const) {
+      const { value } = endpoint(new Response('', { status }));
+      await expect(runAssistant(value, 'ask', [], undefined, () => undefined)).rejects.toMatchObject({
+        reason,
+      });
+    }
+  });
+
+  it('reports an unreachable service and a missing token', async () => {
+    const { value } = endpoint(() => Promise.reject(new Error('offline')));
+    await expect(runAssistant(value, 'ask', [], undefined, () => undefined)).rejects.toMatchObject({
+      reason: 'unavailable',
+    });
+    const { value: signedOut } = endpoint(stream([]), null);
+    await expect(runAssistant(signedOut, 'ask', [], undefined, () => undefined)).rejects.toBeInstanceOf(
+      SignedOutError,
+    );
+  });
+
+  it('reports a stream that the service ended with an error', async () => {
+    const { value } = endpoint(stream([sse('text', { text: 'a' }), sse('error', { reason: 'x' })]));
+    await expect(runAssistant(value, 'ask', [], undefined, () => undefined)).rejects.toBeInstanceOf(
+      AssistantError,
+    );
+  });
+
+  it('reports a broken stream, but stays quiet when the person stopped it', async () => {
+    const broken = () =>
+      Promise.resolve(new Response(new ReadableStream({ pull: () => Promise.reject(new Error('reset')) })));
+    await expect(
+      runAssistant(endpoint(broken).value, 'ask', [], undefined, () => undefined),
+    ).rejects.toMatchObject({ reason: 'interrupted' });
+    const controller = new AbortController();
+    controller.abort();
+    await expect(
+      runAssistant(endpoint(broken).value, 'ask', [], undefined, () => undefined, controller.signal),
+    ).resolves.toBeUndefined();
+  });
+});
+
+describe('assistantMail', () => {
+  it('hands over what the person opened', () => {
+    const view = {
+      from: { name: null, email: 'anna@x.pl' },
+      to: [{ name: 'Jan', email: 'jan@x.pl' }],
+      subject: null,
+      sentAt: null,
+      receivedAt: '2026-10-01T08:00:00Z',
+      text: 'Treść',
+    } as unknown as MessageView;
+    expect(assistantMail(view)).toEqual({
+      from: 'anna@x.pl',
+      to: ['jan@x.pl'],
+      subject: '',
+      date: '2026-10-01T08:00:00Z',
+      text: 'Treść',
+    });
+  });
+});
