@@ -34,7 +34,9 @@ const draft: NoteDraft = {
   folderId: 'notes',
 };
 
-function notesServer(overrides: Record<string, (args: Record<string, unknown>) => Record<string, unknown>> = {}) {
+function notesServer(
+  overrides: Record<string, (args: Record<string, unknown>) => Record<string, unknown>> = {},
+) {
   return scriptedServer({
     'Mailbox/get': () => ({
       list: [
@@ -176,7 +178,9 @@ describe('NotesApi', () => {
     await api.setPinned('e1', false);
     await api.move('e1', 'work', 'notes');
     await api.remove('e1');
-    const updates = server.calls.filter((call) => call.name === 'Email/set').map((call) => call.args['update']);
+    const updates = server.calls
+      .filter((call) => call.name === 'Email/set')
+      .map((call) => call.args['update']);
     expect(updates[0]).toEqual({ e1: { 'keywords/$pinned': true } });
     expect(updates[1]).toEqual({ e1: { 'keywords/$pinned': null } });
     expect(updates[2]).toEqual({ e1: { 'mailboxIds/notes': null, 'mailboxIds/work': true } });

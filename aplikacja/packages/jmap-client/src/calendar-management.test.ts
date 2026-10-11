@@ -18,7 +18,9 @@ describe('calendar management', () => {
   it('creates, changes, shares and removes calendars', async () => {
     const { server, api } = calendars({
       'Calendar/set': (args) =>
-        args['create'] ? { created: { calendar: { id: 'c9' } } } : { updated: { c1: null }, destroyed: ['c1'] },
+        args['create']
+          ? { created: { calendar: { id: 'c9' } } }
+          : { updated: { c1: null }, destroyed: ['c1'] },
     });
     expect(await api.createCalendar({ name: 'Projekt', color: '#2060c0' })).toBe('c9');
     await api.updateCalendar('c1', { isVisible: false });
@@ -59,7 +61,9 @@ describe('calendar management', () => {
 
   it('reads all objects, their changes and single objects by id and by UID', async () => {
     const { server, api } = calendars({
-      'CalendarEvent/query': (args) => ({ ids: (args['filter'] as { uid?: string } | null)?.uid ? ['e1'] : ['e1', 'e2'] }),
+      'CalendarEvent/query': (args) => ({
+        ids: (args['filter'] as { uid?: string } | null)?.uid ? ['e1'] : ['e1', 'e2'],
+      }),
       'CalendarEvent/get': (args) => ({
         state: 'v1',
         list: ((args['ids'] as string[] | undefined) ?? ['e1', 'e2']).map((id) => ({ id, title: id })),
@@ -99,7 +103,9 @@ describe('calendar management', () => {
   });
 
   it('sends the comment of an answer and notifies on removal when asked to', async () => {
-    const { server, api } = calendars({ 'CalendarEvent/set': () => ({ updated: { e1: null }, destroyed: ['e1'] }) });
+    const { server, api } = calendars({
+      'CalendarEvent/set': () => ({ updated: { e1: null }, destroyed: ['e1'] }),
+    });
     await api.respond('e1', 'me', 'tentative', 'Dołączę później');
     await api.remove('e1', true);
     await api.update('e1', { title: 'Nowy' }, true);
@@ -158,7 +164,10 @@ describe('address book management', () => {
     expect((await api.allCards()).state).toBe('k1');
     expect((await api.cardChanges('k1')).updated).toEqual(['k1']);
     expect((await api.cardsById(['k1'])).list).toHaveLength(1);
-    const outcome = await api.setCards({ create: { n: { addressBookIds: { b1: true } } }, update: { k1: {} } });
+    const outcome = await api.setCards({
+      create: { n: { addressBookIds: { b1: true } } },
+      update: { k1: {} },
+    });
     expect(outcome).toEqual({ created: { n: 'k5' }, failures: { k1: { type: 'forbidden' } } });
     expect(server.calls.length).toBeGreaterThan(5);
   });
@@ -174,7 +183,9 @@ describe('calendar part of a draft', () => {
         { partId: 'calendar', type: 'text/calendar' },
       ],
     });
-    expect((draft['bodyValues'] as Record<string, { value: string }>)['calendar']?.value).toContain('VCALENDAR');
+    expect((draft['bodyValues'] as Record<string, { value: string }>)['calendar']?.value).toContain(
+      'VCALENDAR',
+    );
   });
 
   it('nests the calendar and the attachments of a message with markup', () => {
@@ -183,7 +194,10 @@ describe('calendar part of a draft', () => {
       htmlBody: '<p>x</p>',
       attachments: [{ blobId: 'b', type: 'text/plain', name: 'a.txt', size: 1 }],
     });
-    const structure = draft['bodyStructure'] as { type: string; subParts: { type: string; subParts?: unknown[] }[] };
+    const structure = draft['bodyStructure'] as {
+      type: string;
+      subParts: { type: string; subParts?: unknown[] }[];
+    };
     expect(structure.type).toBe('multipart/mixed');
     expect(structure.subParts[0]?.subParts).toHaveLength(3);
   });

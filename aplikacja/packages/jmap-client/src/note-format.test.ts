@@ -38,7 +38,13 @@ describe('note document', () => {
 
   it('reads a note written by another program as plain content', () => {
     const parsed = parseNote('<div>Kupić chleb</div>', 'e7', 'Zakupy');
-    expect(parsed).toEqual({ uid: 'e7', title: 'Zakupy', html: '<div>Kupić chleb</div>', tags: [], links: [] });
+    expect(parsed).toEqual({
+      uid: 'e7',
+      title: 'Zakupy',
+      html: '<div>Kupić chleb</div>',
+      tags: [],
+      links: [],
+    });
   });
 
   it('ignores malformed link metadata', () => {
@@ -48,7 +54,9 @@ describe('note document', () => {
     expect(parseNote(broken('{&quot;a&quot;:1}'), 'f', 't').links).toEqual([]);
     expect(
       parseNote(
-        broken('[{&quot;type&quot;:&quot;file&quot;,&quot;ref&quot;:&quot;x&quot;,&quot;title&quot;:&quot;y&quot;},1]'),
+        broken(
+          '[{&quot;type&quot;:&quot;file&quot;,&quot;ref&quot;:&quot;x&quot;,&quot;title&quot;:&quot;y&quot;},1]',
+        ),
         'f',
         't',
       ).links,

@@ -175,7 +175,9 @@ function firstFailure(failure: SetError | undefined): void {
 
 function outcomeOf<T>(response: SetResponse<T>): SetOutcome {
   return {
-    created: Object.fromEntries(Object.entries(response.created ?? {}).map(([key, value]) => [key, value.id])),
+    created: Object.fromEntries(
+      Object.entries(response.created ?? {}).map(([key, value]) => [key, value.id]),
+    ),
     failures: { ...response.notCreated, ...response.notUpdated, ...response.notDestroyed },
   };
 }
