@@ -189,6 +189,19 @@ def logo_svg(direction: dict, variant: str, uid: str = "nm") -> str:
     return document(432, 84, defs, body, "Nexus Mail")
 
 
+def logo_mark(direction: dict) -> dict:
+    """Markup of the signet and the horizontal logo for the `Logo` component.
+
+    `{uid}` stays in the ids so the component can make them unique per instance: a gradient defined in a hidden
+    duplicate would otherwise fail to resolve.
+    """
+    result: dict = {"name": "Nexus Mail", "signet": {"viewBox": f"0 0 {TILE} {TILE}"}, "horizontal": {"viewBox": f"0 0 432 {TILE}"}}
+    for theme in ("light", "dark"):
+        for key, parts in (("signet", mark_parts(direction, theme, "{uid}")), ("horizontal", logo_parts(direction, theme, "{uid}"))):
+            result[key][theme] = f"<defs>{parts[0]}</defs>{parts[1]}"
+    return result
+
+
 def stacked_logo_svg(direction: dict, variant: str, uid: str = "nm") -> str:
     """Vertical lockup: mark above the wordmark, centred."""
     defs, body = mark_parts(direction, variant, uid)

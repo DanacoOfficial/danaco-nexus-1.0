@@ -142,6 +142,7 @@ def build_svg(direction: dict, out: Path) -> None:
     defs, body = mark.app_foreground(direction, "nm")
     write(svg / "glyph.svg", mark.document(mark.TILE, mark.TILE, defs, body, "Nexus Mail"))
     write(svg / "app-icon.svg", mark.app_icon_svg(direction, 1024))
+    write(svg / "logo-mark.json", json.dumps(mark.logo_mark(direction), ensure_ascii=False) + "\n")
 
 
 def build_web(direction: dict, out: Path) -> None:
