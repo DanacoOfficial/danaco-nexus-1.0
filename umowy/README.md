@@ -1,12 +1,34 @@
 # Umowy między aplikacjami
 
-Każda umowa to specyfikacja OpenAPI z testami zgodności. Aplikacja udostępniająca API sprawdza w bramce, że zmiana
-nie łamie umowy; aplikacje korzystające sprawdzają, że działają z wersją z produkcji.
+Każda umowa to specyfikacja OpenAPI 3.1 z testami zgodności. Aplikacja udostępniająca API sprawdza w bramce, że zmiana nie łamie umowy; aplikacje korzystające sprawdzają, że działają z wersją z produkcji. Każda operacja ma pole `x-stan` (schematy i pola tylko tam, gdzie stan różni się od operacji, np. `konta/`): `zaimplementowane` (działa w kodzie i jest sprawdzane testami) albo `zaproponowane`. Testy zgodności czytają źródła obu stron (nie uruchamiają aplikacji), a katalogi repozytoriów podają zmienne `NEXUS_KOD`, `NEXUS_HOME_KOD`, `NEXUS_ONE_KOD`, `NEXUS_MAIL_KOD`; sposób uruchomienia jest w README każdej umowy.
 
-| Katalog | Udostępnia | Korzystają | Co |
-|---|---|---|---|
-| `konta/` | Nexus Home | Nexus, Nexus One, Nexus Mail | logowanie OIDC (klienci wszystkich aplikacji, w tym Nexus Mail), dostęp, rozliczenie i kredyty |
-| `sync/` | Nexus One Sync | Nexus Home | usuwanie danych Sync konta usuniętego w Nexus Home oraz widok i czyszczenie danych Sync w panelu konta |
-| `rodzina-firma/` | Nexus | Nexus Home, Nexus One | zasady profilu przeglądarki, katalog zasad organizacji oraz rodziny i organizacje zarządzane z panelu konta Nexus Home |
+## Wykaz umów
+| Katalog | Udostępnia | Korzystają | Co | Stan (11.10.2026) |
+|---|---|---|---|---|
+| `konta/` | Nexus Home | Nexus, Nexus One, Nexus Mail | logowanie OIDC (klienci wszystkich aplikacji), dostęp, plan i limity, rozliczenie i kredyty, unieważnienie dostępu | zaimplementowane; back-channel logout `zaproponowane` (odbiorca jest w Nexus Mail według ADR-0040, nadawcy w Home brak, PL-017); `plan` zawsze podany i pole `limity` w odpowiedzi dostępu (Home `main`) |
+| `sync/` | Nexus One Sync | Nexus Home | usuwanie danych Sync konta usuniętego w Home oraz widok i czyszczenie danych Sync w panelu konta | zaimplementowane po obu stronach; ścieżki plików sekretów sprawdza test |
+| `rodzina-firma/` | Nexus | Nexus Home, Nexus One | zasady profilu przeglądarki, katalog zasad organizacji, rodziny i organizacje zarządzane z panelu konta Home | zaimplementowane (kod w `main` Nexusa i Home) |
+| `nexus-one/` | Nexus | Nexus One (przeglądarka) | uprawnienia konta, zasady profilu, dostęp WebDAV urządzenia, kalendarz (odczyt i dodanie wydarzenia), rozmowy i przebiegi asystenta ze strumieniem SSE, pliki chmury, kody odmów 402, zakresy tokenu Home | zaimplementowane po stronie Nexusa; `POST /api/nexus-one/kalendarz/wydarzenia` i część `/api/cloud/*` bez klienta w przeglądarce (`x-klient: brak`) |
+| `asystent/` | Nexus | Nexus Mail (usługa asystenta) | rozmowa incognito z asystentem Nexusa tokenem Home (`nexus.assistant`), materiał poczty w `kontekst_strony`, odwzorowanie odmów (ADR-0073 Nexus Mail) | zaimplementowane w gałęzi `integracja` Nexus Mail (jeszcze nie w `main`); Nexus Mail nie działa na produkcji (PL-003) |
+| `skrzynki/` | serwer poczty Stalwart (API zarządzania) | Nexus, Nexus Mail | opis stanu obecnego: obie aplikacje zakładają skrzynki `@nexus.mail.pl` własnymi klientami, reguły i rozbieżności | opis stanu obecnego; wybór jednego właściciela skrzynek (PL-020) czeka na scalenie Nexus Mail |
 
-Nexus Mail nie ma osobnej umowy: korzysta wyłącznie z umowy `konta/` (klienci i zakres `nexus.mail`).
+Nexus Mail korzysta z umów `konta/` (klienci `nexus-mail-web`, `nexus-mail-account-center`, `nexus-mail-admin`, `nexus-mail-mobile`, zakres `nexus.mail`), `asystent/` i `skrzynki/`.
+
+## Plany i uprawnienia
+Plan konta podaje Nexus Home (umowa `konta/`, sekcja „Kto egzekwuje plan”); egzekwuje go aplikacja:
+- Nexus - usługa `agent` (402), kredyty, limity zadań, miejsca i skrzynek;
+- Nexus One (przeglądarka) - przez Nexusa (umowa `nexus-one/`);
+- Nexus One Sync - plan i limity czytane z Home przy weryfikacji tokenu (odświeżane w tle), enum planów zgodny z Home; limitów zależnych od planu Sync jeszcze nie egzekwuje;
+- Nexus Mail - tylko flaga `dostep`, bez limitów zależnych od planu (PL-019, PL-020).
+
+## Wspólne pliki umowy
+| Plik/katalog | Rola |
+|---|---|
+| `openapi.yaml` | specyfikacja |
+| `.spectral.yaml` | reguły lintu (`spectral lint openapi.yaml --fail-severity=warn`) |
+| `pyproject.toml` | zależności testów zgodności |
+| `testy/` | testy specyfikacji i zgodności źródeł obu stron |
+| `README.md` | cel, korzystający, wykaz, testy, sprzątanie |
+| `.venv/` | środowisko testów (nie w repozytorium) |
+
+Zmianę łamiącą sprawdza `oasdiff breaking <stara> openapi.yaml --fail-on ERR`. Sekrety wspólne aplikacji leżą w `/etc/danaco/secrets/danaco-nexus-1.0/...` (ścieżki w opisach umów); wartości nigdy nie trafiają do repozytorium.

@@ -1,0 +1,182 @@
+openapi: 3.1.0
+info:
+  title: Umowa skrzynek Nexus i Nexus Mail na serwerze poczty Stalwart
+  version: 1.0.0
+  summary: Stan obecny - dwie aplikacje zakładają skrzynki @nexus.mail.pl na tym samym serwerze Stalwart przez jego API zarządzania.
+  description: |
+    OPIS STANU OBECNEGO, nie wybór docelowy. Skrzynki w domenie `nexus.mail.pl` zakładają dziś dwie aplikacje, każda z własną rejestracją,
+    własnymi regułami i własnym uzgodnieniem, na tym samym serwerze poczty Stalwart (host `danaco-poczta`, API zarządzania wyłącznie
+    na `127.0.0.1:8080`):
+
+    1. **Nexus** (moduł `backend/nexus/skrzynki`, trasy `/api/poczta/skrzynki`) - skrzynka jako część planu konta Nexus Home.
+    2. **Nexus Mail** (płaszczyzna sterowania `serwer/apps/control-plane`, Account Center `nexus-mail-account-center`, `v1/me/mailboxes`) -
+       skrzynka w domenach samoobsługowych (`SELF_SERVICE_DOMAINS=nexus.mail.pl`), niezależnie od planu.
+
+    **Wybór jednego właściciela skrzynek (PL-020) czeka na scalenie Nexus Mail** (Nexus Mail nie działa na produkcji, PL-003). Kierunek z audytu:
+    właścicielem skrzynek ma być Nexus Mail, a Nexus ma zostać klientem; do tego czasu ta umowa opisuje to, co działa w kodzie, żeby zmiana nie złamała żadnej
+    ze stron. Po decyzji umowa zostanie przepisana na operacje „Nexus prosi Nexus Mail o skrzynkę”.
+
+    ## Stan wdrożenia
+    Każda operacja ma pole `x-stan`: `zaimplementowane` (działa w kodzie i jest sprawdzane testami zgodności z tym plikiem) albo `zaproponowane`.
+    Pole `x-klienci` wymienia strony, które wywołują operację.
+
+    ## Kanał do serwera poczty
+    Stalwart 0.16 zmienia konta i konfigurację wyłącznie przez API zarządzania w formacie JMAP z rozszerzeniem `urn:stalwart:jmap` (obiekty `x:...`).
+    Obaj klienci robią to samo co `stalwart-cli`: pobierają sesję (`GET /jmap/session`, następnie `/.well-known/jmap`), biorą z `apiUrl` samą ścieżkę
+    (adres w sesji wskazuje publiczną nazwę serwera) i wysyłają wywołania `POST` na tę ścieżkę (domyślnie `/jmap`) bez `accountId`.
+
+    | Strona | Klient | Uwierzytelnienie administracyjne | Klucz |
+    |---|---|---|---|
+    | Nexus | `KlientStalwart` (`skrzynki/klient.py`), ustawienia `NEXUS_SKRZYNKI_*` | `Bearer` - klucz API konta `administrator` | plik wskazany `NEXUS_SKRZYNKI_STALWART_KLUCZ_PLIK` (prawa 600); bez adresu API i klucza moduł skrzynek jest wyłączony |
+    | Nexus Mail | `@nexus-mail/stalwart-client` (`serwer/packages/stalwart-client`) | `Bearer` - klucz API konta `administrator` | `/etc/danaco/secrets/danaco-nexus-1.0/nexus-mail/<etap>/stalwart/stalwart_api_key` (produkcja: tworzy go `nexus/deploy/poczta/zastosuj.sh --recovery`) |
+
+    Hasła aplikacji (`x:AppPassword`) zakłada wyłącznie samo konto skrzynki (uwierzytelnienie `Basic` jego hasłem): administrator Stalwarta może je
+    przeglądać i odwoływać, ale nie zakładać. Dlatego Nexus zna hasło skrzynki (generuje je i zapisuje w pliku kont modułu Poczta, prawa 600),
+    a Nexus Mail loguje osoby tokenem Home i wydaje serwerowi poczty własny token z adresem skrzynki (umowa `umowy/konta`).
+
+    ## Co robi każda ze stron
+    | Zagadnienie | Nexus | Nexus Mail (Account Center) |
+    |---|---|---|
+    | Kto może założyć | konto, którego `Limity.skrzynki` z Home jest dodatnie, oraz konto otwarte bramką `NEXUS_SKRZYNKI_KONTA` (pusta - nikt, adresy lub identyfikatory - wskazane konta, `*` - każde); katalog planów Home podaje `skrzynki: 1` także dla planu `free`, więc wymóg „tylko plan płatny” z komentarzy kodu nie wynika z samych limitów | osoba zalogowana kontem Home (`nexus.mail`), do limitu na osobę (`SELF_SERVICE_MAX_MAILBOXES`, domyślnie 3; 1 dla konta młodszego niż `NEW_ACCOUNT_DAYS`); plan nie ma znaczenia |
+    | Domena | `nexus.mail.pl` (`NEXUS_SKRZYNKI_DOMENA`) | domeny z `SELF_SERVICE_DOMAINS` (produkcja i przedsionek: `nexus.mail.pl`) oraz własne domeny osoby |
+    | Nazwa (część przed `@`) | 3-30 znaków `[a-z0-9.-]`, początek i koniec literą lub cyfrą, bez dwóch kropek pod rząd, nazwy z RFC 2142 i technicznych oraz każda z członem „nexus” lub „danaco” zastrzeżone | 3-40 znaków `[a-z0-9._-]`, własny zestaw nazw zastrzeżonych (`address-policy.ts`), kontrola łudząco podobnych nazw |
+    | Rejestr nazw | tabele Nexusa (skrzynki, nagrobki adresów) | tabele płaszczyzny sterowania (adres wraca do puli po `ADDRESS_GRACE_DAYS`, domyślnie 365) |
+    | Limit miejsca | cała przestrzeń planu (`przestrzen_mb`), współdzielona z plikami konta | `DEFAULT_QUOTA_BYTES` (domyślnie 15 GB) |
+    | Wstrzymanie | brak uprawnienia z planu: odebrane nadawanie, przyjmowanie i zmiany treści (lista `UPRAWNIENIA_WSTRZYMANEJ`), po 30 dniach eksport do plików konta i skasowanie | `suspended` / `legalHold` ustawiane przez administratora, kasowanie po usunięciu konta Home (zadanie `sync-accounts`) |
+    | Uzgodnienie | raz na dobę ze stanem planu w Home i z serwerem poczty (tylko skrzynki w tabelach Nexusa) | zadanie `sync-accounts` co `ACCOUNT_SYNC_INTERVAL_HOURS` (tylko skrzynki w tabelach płaszczyzny sterowania) |
+    | Niski próg wysyłki nowych adresów | lista Stalwarta `nowe-skrzynki` (`NEXUS_SKRZYNKI_LISTA_NOWYCH`) przez `NEXUS_SKRZYNKI_NOWE_GODZIN` (72) | lista `NEW_ACCOUNT_LIST` (produkcja: `nowe-skrzynki`; domyślna wartość w `compose.yaml` to `new-accounts`) |
+
+    Żadna ze stron nie widzi skrzynek drugiej: uzgodnienia przechodzą wyłącznie po własnych rekordach, a o kolizji nazwy dowiaduje się dopiero Stalwart
+    (błąd zapisu `primaryKeyViolation` albo `alreadyExists`, odwzorowany na 409). Wspólne są: domena, serwer poczty, lista `nowe-skrzynki`
+    i jej przeładowanie (`x:Action` `ReloadLookupStores` - bez przeładowania Stalwart nie stosuje zmiany listy; klucz listy to PEŁNY adres e-mail).
+
+    ## Znane rozbieżności stanu obecnego
+    - Dwa niezależne rejestry nazw o różnych regułach długości, znaków i nazw zastrzeżonych; ta sama nazwa może być dopuszczona w jednej aplikacji, a odrzucona w drugiej.
+    - Dwa różne limity miejsca na tej samej skrzynce w zależności od tego, kto ją założył.
+    - Plan wpływa na skrzynki tylko w Nexusie; w Nexus Mail osoba z planem `free` ma do 3 skrzynek (1 w pierwszych dniach), a w Nexusie liczba wynika z limitów Home.
+    - Nowe adresy z obu aplikacji trafiają na tę samą listę `nowe-skrzynki`, ale każda aplikacja usuwa z niej tylko własne wpisy (po 72 h w Nexusie, po okresie próbnym w Nexus Mail).
+  license:
+    name: Własność Danaco Group
+    identifier: LicenseRef-Danaco
+servers:
+  - url: http://127.0.0.1:8080
+    description: API zarządzania Stalwarta (wyłącznie pętla zwrotna serwera poczty hosta)
+tags:
+  - name: sesja
+    description: Odkrycie adresu API zarządzania.
+  - name: zarzadzanie
+    description: Wywołania JMAP z obiektami Stalwarta (`x:...`).
+paths:
+  /jmap/session:
+    get:
+      operationId: pobierzSesjeJmap
+      summary: Sesja JMAP - ścieżka API zarządzania
+      description: |
+        Obaj klienci pobierają ją raz na instancję klienta i biorą z `apiUrl` samą ścieżkę. Odpowiedź 401 lub 403 znaczy „serwer odrzucił uwierzytelnienie”.
+        Gdy sesji nie ma pod `/jmap/session`, klient próbuje `/.well-known/jmap`; bez żadnej - ścieżki `/jmap`.
+      x-stan: zaimplementowane
+      x-klienci: [nexus, nexus-mail]
+      tags: [sesja]
+      security:
+        - kluczAdministratora: []
+      responses:
+        "200":
+          description: Sesja JMAP.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [apiUrl]
+                properties:
+                  apiUrl: { type: string, format: uri }
+                additionalProperties: true
+        "401": { description: Serwer odrzucił uwierzytelnienie. }
+        "403": { description: Serwer odrzucił uwierzytelnienie. }
+  /jmap:
+    post:
+      operationId: wywolajJmap
+      summary: Wywołanie JMAP na obiektach zarządzania Stalwarta
+      description: |
+        Jedno żądanie niesie kolejne wywołania `methodCalls` (`[nazwa, argumenty, identyfikator]`), z `using` równym `urn:ietf:params:jmap:core` i `urn:stalwart:jmap`.
+        Błąd któregokolwiek wywołania (odpowiedź metody `error` albo `notCreated`, `notUpdated`, `notDestroyed`) przerywa całość. Brak obiektu przy usuwaniu
+        (`notFound`) nie jest błędem. Użyte obiekty i metody (pole `x-wywolania` wskazuje, która strona ich używa):
+
+        | Obiekt | Metody | Nexus | Nexus Mail |
+        |---|---|---|---|
+        | `x:Account` | `query`, `get`, `set` (utworzenie z domeną, hasłem i limitem; zmiana limitu `quotas.maxDiskQuota` i `permissions`; usunięcie) | tak | tak (także grupy, aliasy, hasło) |
+        | `x:Domain` | `query`, `get` (identyfikator domeny do `x:Account`) | tak | tak (także `set`: tworzenie i usuwanie domen) |
+        | `x:MemoryLookupKey` | `query`, `get`, `set` (lista `nowe-skrzynki`; klucz to pełny adres) | tak | tak |
+        | `x:Action` | `set` z `{"@type": "ReloadLookupStores"}` | tak | tak (także `ReloadSettings`, `ReloadTlsCertificates`) |
+        | `x:AppPassword` | `set` (zakłada samo konto, `Basic`; administrator może tylko odwołać) | tak | tak |
+        | `x:MailingList`, `x:DkimSignature`, `x:QueuedMessage` | `query`, `get`, `set` | nie | tak |
+
+        Wstrzymanie skrzynki: Nexus ustawia `permissions` z wyłączonymi uprawnieniami z listy `UPRAWNIENIA_WSTRZYMANEJ` (m.in. `emailSend`, `emailReceive`, `imapAppend`,
+        `jmapEmailCreate`), a wznowienie to `permissions: {"@type": "Inherit"}`. Nazwa nieznanego uprawnienia odrzuca całą zmianę.
+        Przekroczenie limitu wysyłki kończy się kodem SMTP 452 (`4.4.5`).
+      x-stan: zaimplementowane
+      x-klienci: [nexus, nexus-mail]
+      x-wywolania:
+        nexus: ["x:Account/query", "x:Account/get", "x:Account/set", "x:Domain/query", "x:Domain/get", "x:MemoryLookupKey/query", "x:MemoryLookupKey/get", "x:MemoryLookupKey/set", "x:Action/set", "x:AppPassword/set"]
+      tags: [zarzadzanie]
+      security:
+        - kluczAdministratora: []
+        - kontoSkrzynki: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ZadanieJmap" }
+      responses:
+        "200":
+          description: Odpowiedzi metod (w tym `error` z `type` i `description`).
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/OdpowiedzJmap" }
+        "401": { description: Serwer odrzucił uwierzytelnienie. }
+        "403": { description: Serwer odrzucił uwierzytelnienie. }
+components:
+  securitySchemes:
+    kluczAdministratora:
+      type: http
+      scheme: bearer
+      description: Klucz API konta `administrator` serwera poczty (plik o prawach 600; wartości nigdy w repozytorium ani w dziennikach).
+    kontoSkrzynki:
+      type: http
+      scheme: basic
+      description: Login i hasło skrzynki - tylko do zakładania i odwoływania haseł aplikacji (`x:AppPassword`).
+  schemas:
+    ZadanieJmap:
+      type: object
+      additionalProperties: false
+      required: [using, methodCalls]
+      properties:
+        using:
+          type: array
+          items: { type: string }
+          const: ["urn:ietf:params:jmap:core", "urn:stalwart:jmap"]
+        methodCalls:
+          type: array
+          minItems: 1
+          items:
+            type: array
+            items: {}
+            prefixItems:
+              - { type: string, pattern: "^x:[A-Za-z]+/(query|get|set)$", description: Nazwa metody. }
+              - { type: object, description: Argumenty metody (bez `accountId`). }
+              - { type: string, description: "Identyfikator wywołania (`c0`, `c1`...)." }
+            minItems: 3
+            maxItems: 3
+    OdpowiedzJmap:
+      type: object
+      required: [methodResponses]
+      properties:
+        methodResponses:
+          type: array
+          items:
+            type: array
+            items: {}
+            prefixItems:
+              - { type: string }
+              - { type: object, additionalProperties: true }
+              - { type: string }
+        sessionState: { type: string }

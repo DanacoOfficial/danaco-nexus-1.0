@@ -50,3 +50,6 @@ oasdiff breaking <stara> openapi.yaml --fail-on ERR   # przed zmianą wydaną ap
 
 ## Sprzątanie
 Środowisko `.venv/` można usunąć i odtworzyć. Zmiana umowy idzie razem ze zmianą w Nexus Home i testami; zmianę łamiącą sprawdza `oasdiff breaking`.
+
+## Odpowiedź dostępu po scaleniu `dostep-plan-limity`
+Schemat `Dostep` (odpowiedzi `/api/dostep/*`) opisuje stan Home `main`: `plan` zawsze podany dla konta aktywnego i wymagane pole `limity`; oba pola mają `x-stan: zaimplementowane`. Testy zgodności `test_zgodnosc.py` na `main` Home nie wymagają już wskazywania gałęzi.

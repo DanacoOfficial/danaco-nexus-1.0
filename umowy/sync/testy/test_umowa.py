@@ -1,7 +1,8 @@
 """Umowa usuwania danych Sync: poprawność specyfikacji i zgodność obu stron (klient Nexus Home, serwer Sync).
 
 Strony umowy sprawdzamy w ich źródłach w repozytoriach aplikacji projektu: klient — stałe modułu
-``nexus_home/sync_usuwanie.py``, serwer — kontroler trasy wewnętrznej Sync Nexus One.
+``nexus_home/sync_usuwanie.py``, serwer — kontroler trasy wewnętrznej Sync Nexus One. Katalogi repozytoriów:
+``NEXUS_HOME_KOD`` i ``NEXUS_ONE_KOD``; domyślnie repozytoria główne projektu.
 """
 
 from __future__ import annotations
@@ -16,10 +17,14 @@ import yaml
 from openapi_spec_validator import validate
 
 SPECYFIKACJA = Path(__file__).resolve().parent.parent / "openapi.yaml"
-PROJEKT = Path(os.environ.get("NEXUS_PROJEKT", "/danaco-nexus/danaco-projects/danaco-nexus-1.0"))
-KLIENT = PROJEKT / "nexus-home/kod/backend/nexus_home/sync_usuwanie.py"
-SERWER = PROJEKT / "nexus-one/kod/sync/apps/api/src/sync/internal.controller.ts"
-PANEL_KLIENT = PROJEKT / "nexus-home/kod/backend/nexus_home/rodzina_firma.py"
+KORZEN = (
+    Path(os.environ.get("NEXUS_PROJEKT", "/danaco-nexus/danaco-projects/danaco-nexus-1.0")) / "repositories"
+)
+HOME = Path(os.environ.get("NEXUS_HOME_KOD", KORZEN / "nexus-home")) / "backend/nexus_home"
+ONE = Path(os.environ.get("NEXUS_ONE_KOD", KORZEN / "nexus-one"))
+KLIENT = HOME / "sync_usuwanie.py"
+SERWER = ONE / "sync/apps/api/src/sync/internal.controller.ts"
+PANEL_KLIENT = HOME / "rodzina_firma.py"
 
 
 @pytest.fixture(scope="module")
@@ -95,3 +100,11 @@ def test_odpowiedz_serwera_zgodna_ze_schematem_dane_sync(specyfikacja: dict[str,
     assert set(schemat["required"]) == {"types", "devices"}
     for pole in schemat["properties"]["devices"]["items"]["required"]:
         assert f"{pole}:" in serwer, pole
+
+
+def test_pliki_sekretow_leza_w_katalogu_sekretow_serwera(specyfikacja: dict[str, Any]) -> None:
+    opis = specyfikacja["info"]["description"]
+    sciezki = re.findall(r"`(/etc/danaco/secrets/[^`]+)`", opis)
+    assert len(sciezki) == 4
+    assert all(sciezka.startswith("/etc/danaco/secrets/danaco-nexus-1.0/") for sciezka in sciezki)
+    assert "/produkcja/" not in opis and "konfiguracja/sekrety" not in opis
