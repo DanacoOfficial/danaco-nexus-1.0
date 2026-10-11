@@ -9,6 +9,8 @@
 # image tags of the release: obrazy.env, written by the release build (repozytorium/wydania/zbuduj.sh
 # nexus-mail). A working tree has no obrazy.env, so the stack never runs from unreleased files.
 # PLATFORM_OWNERS (sub of Nexus Home accounts) comes from SECRETS_DIR/platform-owners.env.
+# `up` as root first runs uprawnienia-sekretow.sh (owner, mode and ACL of the secret files and of the credentials
+# directory of the mail server).
 set -euo pipefail
 
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
@@ -48,7 +50,16 @@ if grep -q '^NEXUS_API_URL=.' "$here/$stage.env"; then compose+=(-f "$compose_di
 compose+=("${env_files[@]}")
 
 case "$action" in
-  up) exec "${compose[@]}" up -d --wait --remove-orphans ;;
+  up)
+    # Secret files are 0640 root:root with an ACL for the container users that read them, and the credentials
+    # directory of the mail server exists with its owner before Docker would create it as root.
+    if [ "$(id -u)" -eq 0 ]; then
+      bash "$here/uprawnienia-sekretow.sh" "$stage"
+    else
+      echo "warning: not root, permissions of the secrets not checked (uprawnienia-sekretow.sh $stage)" >&2
+    fi
+    exec "${compose[@]}" up -d --wait --remove-orphans
+    ;;
   stop) exec "${compose[@]}" stop ;;
   # Removes the containers and the network; data lives in bind mounts of the stage directory.
   down) exec "${compose[@]}" down ;;
