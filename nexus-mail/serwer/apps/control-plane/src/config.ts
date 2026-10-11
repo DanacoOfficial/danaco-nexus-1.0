@@ -189,6 +189,33 @@ const fields = z.object({
   MICROSOFT_OAUTH_TENANT: z.string().min(1).default('common'),
   EXTERNAL_OAUTH_REDIRECT_URL: blankAsMissing(z.url({ protocol: /^https?$/ }).optional()),
   EXTERNAL_ACCOUNTS_MAX: z.coerce.number().int().min(0).max(50).default(10),
+  /**
+   * Push gateway (ADR-0074). Credentials are paths of secret files, read at start-up;
+   * without them sending to that platform is off, which is logged at start-up and on registration.
+   */
+  PUSH_PUBLIC_URL: blankAsMissing(z.url({ protocol: /^https$/ }).optional()),
+  /** Service account of the Firebase project (JSON with `project_id`, `client_email`, `private_key`), for FCM HTTP v1. */
+  PUSH_FCM_SERVICE_ACCOUNT_PATH: blankAsMissing(z.string().min(1).optional()),
+  /** Authentication key of Apple (`.p8`), its key identifier, the team and the bundle identifier (topic), for APNs. */
+  PUSH_APNS_KEY_PATH: blankAsMissing(z.string().min(1).optional()),
+  PUSH_APNS_KEY_ID: blankAsMissing(
+    z
+      .string()
+      .regex(/^[A-Z0-9]{10}$/)
+      .optional(),
+  ),
+  PUSH_APNS_TEAM_ID: blankAsMissing(
+    z
+      .string()
+      .regex(/^[A-Z0-9]{10}$/)
+      .optional(),
+  ),
+  PUSH_APNS_TOPIC: z.string().min(1).default('pl.danaco-core.nexus-mail'),
+  PUSH_APNS_ENVIRONMENT: z.enum(['production', 'sandbox']).default('production'),
+  /** Shortest time between two notifications to one device; changes in between are counted into the next one. */
+  PUSH_MIN_INTERVAL_SECONDS: z.coerce.number().int().min(0).max(3600).default(10),
+  /** Devices one person may register. */
+  PUSH_MAX_DEVICES: z.coerce.number().int().min(1).max(100).default(10),
   /** TLS endpoints (`host:port`, implicit TLS) whose certificate validity monitoring reports. */
   MONITOR_CERTIFICATE_TARGETS: list(z.string().regex(/^[^:\s]+:\d{1,5}$/)),
 });

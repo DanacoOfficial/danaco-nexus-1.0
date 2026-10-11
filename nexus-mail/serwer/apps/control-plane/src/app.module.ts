@@ -33,6 +33,11 @@ import { tlsCertificateProbe } from './monitoring/certificate-probe.js';
 import { MonitoringController } from './monitoring/monitoring.controller.js';
 import { MonitoringService } from './monitoring/monitoring.service.js';
 import { ProblemDetailsFilter } from './problem.js';
+import { PUSH_RUNTIME, type PushRuntime } from './push/adapter.js';
+import { MyPushDevicesController, PushReceiveController } from './push/push.controller.js';
+import { PushService } from './push/push.service.js';
+import { PushStore } from './push/push.store.js';
+import { pushRuntime } from './push/runtime.js';
 import { QueueController } from './queue/queue.controller.js';
 import { QueueService } from './queue/queue.service.js';
 import { ReportsController } from './reports/reports.controller.js';
@@ -71,6 +76,7 @@ export interface ControlPlaneDependencies {
   probeCertificate: CertificateProbe;
   home: HomeAccounts;
   externalMail: ExternalMailRuntime;
+  push: PushRuntime;
 }
 
 export function productionDependencies(config: AppConfig): ControlPlaneDependencies {
@@ -84,6 +90,7 @@ export function productionDependencies(config: AppConfig): ControlPlaneDependenc
     probeCertificate: tlsCertificateProbe,
     home: homeAccounts(config),
     externalMail: externalMailRuntime(config),
+    push: pushRuntime(config),
   };
 }
 
@@ -112,6 +119,8 @@ export class AppModule {
         OrganizationsController,
         LimitsController,
         MyExternalAccountsController,
+        MyPushDevicesController,
+        PushReceiveController,
       ],
       providers: [
         { provide: APP_CONFIG, useValue: config },
@@ -124,6 +133,7 @@ export class AppModule {
         { provide: CERTIFICATE_PROBE, useValue: dependencies.probeCertificate },
         { provide: HOME_ACCOUNTS, useValue: dependencies.home },
         { provide: EXTERNAL_MAIL, useValue: dependencies.externalMail },
+        { provide: PUSH_RUNTIME, useValue: dependencies.push },
         { provide: APP_FILTER, useClass: ProblemDetailsFilter },
         ControlPlaneStore,
         ReportsStore,
@@ -145,6 +155,8 @@ export class AppModule {
         LimitsService,
         ExternalAccountsStore,
         ExternalAccountsService,
+        PushStore,
+        PushService,
       ],
     };
   }

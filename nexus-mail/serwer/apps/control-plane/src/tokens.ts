@@ -14,6 +14,8 @@ export type Clock = () => Date;
 export interface LogoutClaims {
   jti: string;
   subject: string | null;
+  /** Identifier of the one Home session that ended (`sid`); null when the token names only the account. */
+  sessionId: string | null;
   issuedAt: Date;
 }
 
@@ -26,6 +28,8 @@ export interface AccessTokenCaller {
   subject: string;
   clientId: string;
   scopes: string[];
+  /** The Home session the token belongs to (`sid`), when Home states it. */
+  sessionId?: string | null;
 }
 
 export type AccessTokenVerifier = (token: string) => Promise<AccessTokenCaller | null>;

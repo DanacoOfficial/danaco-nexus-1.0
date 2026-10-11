@@ -9,6 +9,7 @@ import { createApp } from '../bootstrap.js';
 import { type AppConfig, loadConfig } from '../config.js';
 import { migrate, type SqlPool } from '../database/database.js';
 import { type ExternalMailRuntime, externalMailRuntime } from '../external-accounts/runtime.js';
+import type { PushRuntime } from '../push/adapter.js';
 import type {
   AccessTokenCaller,
   CertificateProbe,
@@ -83,17 +84,23 @@ export class FakeDns {
   };
 }
 
-/** A back-channel logout token double: `logout.<subject or ->.<jti>.<issued-at seconds>`. */
-export function logoutToken(subject: string | null, jti: string, issuedAt: Date): string {
-  return `logout.${subject ?? '-'}.${jti}.${Math.floor(issuedAt.getTime() / 1000)}.${'x'.repeat(24)}`;
+/** A back-channel logout token double: `logout.<subject or ->.<jti>.<issued-at seconds>.<sid or ->`. */
+export function logoutToken(
+  subject: string | null,
+  jti: string,
+  issuedAt: Date,
+  sessionId: string | null = null,
+): string {
+  return `logout.${subject ?? '-'}.${jti}.${Math.floor(issuedAt.getTime() / 1000)}.${sessionId ?? '-'}.${'x'.repeat(24)}`;
 }
 
 function logoutTokenDouble(token: string): Promise<LogoutClaims | null> {
-  const [kind, subject, jti, issuedAt] = token.split('.');
-  if (kind !== 'logout' || !subject || !jti || !issuedAt) return Promise.resolve(null);
+  const [kind, subject, jti, issuedAt, sessionId] = token.split('.');
+  if (kind !== 'logout' || !subject || !jti || !issuedAt || !sessionId) return Promise.resolve(null);
   return Promise.resolve({
     jti,
     subject: subject === '-' ? null : subject,
+    sessionId: sessionId === '-' ? null : sessionId,
     issuedAt: new Date(Number(issuedAt) * 1000),
   });
 }
@@ -132,15 +139,21 @@ export function testConfig(overrides: Record<string, string> = {}): AppConfig {
   });
 }
 
-/** A person's Nexus Home token double: `user.<subject>.<scope>` (JWT-shaped, verified by this table only). */
-export function userToken(subject: string, scope = 'nexus.mail'): string {
-  return `user.${subject}.${scope.replaceAll('.', '_')}`;
+/** A person's Nexus Home token double: `user.<subject>.<scope>[-sid-<sid>]` (JWT-shaped, verified by this table only). */
+export function userToken(subject: string, scope = 'nexus.mail', sessionId?: string): string {
+  return `user.${subject}.${scope.replaceAll('.', '_')}${sessionId ? `-sid-${sessionId}` : ''}`;
 }
 
 function accessTokenDouble(token: string): AccessTokenCaller | null {
-  const [kind, subject, scope] = token.split('.');
-  if (kind !== 'user' || !subject || !scope) return null;
-  return { subject, clientId: 'nexus-mail-account-center', scopes: [scope.replaceAll('_', '.')] };
+  const [kind, subject, rest] = token.split('.');
+  if (kind !== 'user' || !subject || !rest) return null;
+  const [scope = '', sessionId] = rest.split('-sid-');
+  return {
+    subject,
+    clientId: 'nexus-mail-account-center',
+    scopes: [scope.replaceAll('_', '.')],
+    sessionId: sessionId ?? null,
+  };
 }
 
 export function memoryPool(): SqlPool {
@@ -152,6 +165,7 @@ export function memoryPool(): SqlPool {
 export async function createHarness(
   overrides: Record<string, string> = {},
   externalMail: Partial<ExternalMailRuntime> = {},
+  push: PushRuntime = { adapters: {}, disabled: [] },
 ): Promise<Harness> {
   const config = testConfig(overrides);
   const pool = memoryPool();
@@ -178,6 +192,7 @@ export async function createHarness(
       probeCertificate,
       home,
       externalMail: { ...externalMailRuntime(config), ...externalMail },
+      push,
     },
     false,
   );
