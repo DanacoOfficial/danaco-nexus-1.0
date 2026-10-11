@@ -27,12 +27,25 @@ function sameSecret(secret: string, hash: string): boolean {
   return given.length === stored.length && timingSafeEqual(given, stored);
 }
 
-/** What the push of the mail server says changed, reduced to the kind of notification and a count. */
-function noticeOf(message: Extract<PushMessage, { '@type': 'StateChange' }>): Pick<PushNotice, 'kind'> & {
+type NoticeKind = PushNotice['kind'];
+
+const KIND_RANK: Record<NoticeKind, number> = { change: 0, calendar: 1, mail: 2 };
+
+/** The more specific of two kinds: a waiting notification about mail is not downgraded by a later calendar change. */
+function strongerKind(first: NoticeKind, second: NoticeKind | null): NoticeKind {
+  return second !== null && KIND_RANK[second] > KIND_RANK[first] ? second : first;
+}
+
+/**
+ * What the push of the mail server says changed, reduced to the kind of notification and a count. Only
+ * `EmailDelivery` (RFC 8621 §1.5) counts as new mail: `Email` also changes when a message is read, flagged or moved.
+ */
+function noticeOf(message: Extract<PushMessage, { '@type': 'StateChange' }>): {
+  kind: NoticeKind;
   mailChanges: number;
 } {
   const types = Object.values(message.changed).flatMap((account) => Object.keys(account));
-  const mailChanges = types.filter((type) => type === 'Email').length;
+  const mailChanges = types.filter((type) => type === 'EmailDelivery').length;
   if (mailChanges > 0) return { kind: 'mail', mailChanges };
   if (types.includes('CalendarEvent')) return { kind: 'calendar', mailChanges: 0 };
   return { kind: 'change', mailChanges: 0 };
@@ -143,14 +156,41 @@ export class PushService implements OnModuleInit {
 
   private async notify(
     device: PushDeviceRow,
-    change: Pick<PushNotice, 'kind'> & { mailChanges: number },
+    change: { kind: NoticeKind; mailChanges: number },
   ): Promise<void> {
     const now = this.clock();
     const quiet = this.config.PUSH_MIN_INTERVAL_SECONDS * 1000;
     if (device.lastSentAt && now.getTime() - device.lastSentAt.getTime() < quiet) {
-      await this.store.addPending(device.id, Math.max(1, change.mailChanges));
+      await this.store.addPending(device.id, Math.max(1, change.mailChanges), change.kind);
       return;
     }
+    await this.deliver(device, change.kind, change.mailChanges, now, false);
+  }
+
+  /**
+   * Sends what was held back by the interval between notifications. The scheduled job calls it every minute, so a
+   * change that arrived inside the interval is announced once the interval has passed, not at the next change.
+   */
+  async flushPending(): Promise<{ due: number }> {
+    const now = this.clock();
+    const due = await this.store.listDue(
+      new Date(now.getTime() - this.config.PUSH_MIN_INTERVAL_SECONDS * 1000),
+    );
+    for (const device of due) await this.deliver(device, device.pendingKind ?? 'change', 0, now, true);
+    return { due: due.length };
+  }
+
+  /**
+   * `added` is the number of mail changes this delivery brings on top of the ones held back; `held` marks a
+   * delivery of held-back changes only, which on failure must not count one more change.
+   */
+  private async deliver(
+    device: PushDeviceRow,
+    kind: NoticeKind,
+    added: number,
+    now: Date,
+    held: boolean,
+  ): Promise<void> {
     const adapter = this.runtime.adapters[device.platform];
     if (!adapter) {
       if (!this.skippedLogged.has(device.platform)) {
@@ -162,8 +202,8 @@ export class PushService implements OnModuleInit {
     let outcome: PushOutcome;
     try {
       outcome = await adapter.send(device.token, {
-        kind: change.kind,
-        count: Math.max(1, device.pendingChanges + change.mailChanges),
+        kind: strongerKind(kind, device.pendingKind),
+        count: Math.max(1, device.pendingChanges + added),
         locale: device.locale,
       });
     } catch {
@@ -173,7 +213,7 @@ export class PushService implements OnModuleInit {
       await this.store.remove(device.id);
       this.logger.log(`push-device-removed platform=${device.platform} reason=token-rejected`);
     } else if (outcome === 'failed') {
-      await this.store.addPending(device.id, Math.max(1, change.mailChanges));
+      await this.store.addPending(device.id, held ? 0 : Math.max(1, added), kind);
       this.logger.warn(`push-send-failed platform=${device.platform}`);
     } else {
       await this.store.markSent(device.id, now);

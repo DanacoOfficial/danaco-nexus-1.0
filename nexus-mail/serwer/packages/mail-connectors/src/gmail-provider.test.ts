@@ -212,6 +212,39 @@ describe('GmailProvider', () => {
     }
   });
 
+  it('tells a request limit from withdrawn access in a 403 by its reason', async () => {
+    const limited = server({
+      [`GET ${BASE}/labels`]: () => json({ error: { errors: [{ reason: 'userRateLimitExceeded' }] } }, 403),
+    });
+    await expect(limited.provider.folders()).rejects.toMatchObject({ code: 'rate-limited' });
+    const denied = server({
+      [`GET ${BASE}/labels`]: () => json({ error: { errors: [{ reason: 'insufficientPermissions' }] } }, 403),
+    });
+    await expect(denied.provider.folders()).rejects.toMatchObject({ code: 'auth' });
+  });
+
+  it('refreshes the access token once after a 401 and repeats the call', async () => {
+    const tokens: (boolean | undefined)[] = [];
+    let answers = 0;
+    const fetchImpl = (async (_input: string | URL | Request, init?: RequestInit) => {
+      const authorization = (init?.headers as Record<string, string>)['authorization'];
+      answers += 1;
+      return authorization === 'Bearer fresh' ? json({ labels: [] }) : new Response('', { status: 401 });
+    }) as typeof fetch;
+    const provider = new GmailProvider((refresh) => {
+      tokens.push(refresh);
+      return Promise.resolve(refresh ? 'fresh' : 'stale');
+    }, fetchImpl);
+    await provider.folders();
+    expect(tokens).toEqual([undefined, true]);
+    expect(answers).toBe(2);
+    const rejected = new GmailProvider(
+      () => Promise.resolve('stale'),
+      () => Promise.resolve(new Response('', { status: 401 })),
+    );
+    await expect(rejected.folders()).rejects.toMatchObject({ code: 'auth' });
+  });
+
   it('rejects an empty answer where data is required and closes quietly', async () => {
     const { provider } = server({ [`GET ${BASE}/labels`]: () => new Response(null, { status: 204 }) });
     await expect(provider.folders()).rejects.toMatchObject({ code: 'protocol' });

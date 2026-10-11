@@ -22,6 +22,7 @@ import { MailboxExportService } from './export.service.js';
 import { Actor, BodySchema, parse, QuerySchema } from '../http.js';
 import { ServiceTokenGuard, Subject, UserTokenGuard } from '../service-auth.js';
 import { type AccountSyncRun, AccountSyncService } from './account-sync.service.js';
+import { type SnoozeRun, SnoozeService } from './snooze.service.js';
 import { type Availability, type MailboxView, MailboxesService } from './mailboxes.service.js';
 
 const AvailabilityQuery = z.object({
@@ -48,6 +49,7 @@ export class MailboxesController {
   constructor(
     private readonly mailboxes: MailboxesService,
     private readonly accounts: AccountSyncService,
+    private readonly snooze: SnoozeService,
   ) {}
 
   @Get('availability')
@@ -108,6 +110,13 @@ export class MailboxesController {
   @HttpCode(200)
   async endProbations(): Promise<{ released: string[] }> {
     return { released: await this.mailboxes.endProbations() };
+  }
+
+  /** Periodic job (every minute): returns snoozed messages whose time has passed to the Inbox. */
+  @Post('maintenance/wake-snoozed')
+  @HttpCode(200)
+  wakeSnoozed(): Promise<SnoozeRun> {
+    return this.snooze.wake();
   }
 
   /** Periodic job: removes the mailboxes of accounts Nexus Home no longer knows. */

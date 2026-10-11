@@ -46,7 +46,7 @@ const fields = z.object({
   /** Nexus Home clients of Nexus Mail whose tokens are accepted; tokens of other applications are not. */
   HOME_CLIENTS: z
     .string()
-    .default('nexus-mail-web,nexus-mail-account-center,nexus-mail-admin,nexus-mail-mobile')
+    .default('nexus-mail-web,nexus-mail-account-center,nexus-mail-admin,nexus-mail-mobile,nexus-mail-desktop')
     .transform((value) =>
       value
         .split(',')
@@ -120,6 +120,12 @@ const fields = z.object({
   TRACE_RETENTION_DAYS: z.coerce.number().int().min(1).max(3650).default(30),
   /** Messages destroyed per request by the organization mail retention job. */
   RETENTION_BATCH_SIZE: z.coerce.number().int().min(1).max(5000).default(500),
+  /**
+   * Days after which the mail server empties Trash and Junk Mail by itself (`DataRetention.expungeTrashAfter`).
+   * The setting is global, so it is switched off while any mailbox is under legal hold (ADR-0037) and restored
+   * to this value afterwards.
+   */
+  TRASH_EXPUNGE_DAYS: z.coerce.number().int().min(1).max(3650).default(30),
   /** System domains in which people may create their own mailboxes (Account Center, ADR-0022). */
   SELF_SERVICE_DOMAINS: z
     .string()
@@ -222,10 +228,29 @@ const fields = z.object({
 
 // The mail-token issuer of this service must answer before the mail server starts (its OIDC directory
 // reads the discovery document), so the API key the server's initialiser writes may come later.
-export const configSchema = fields.refine(
-  (config) => (config.STALWART_API_KEY === undefined) !== (config.STALWART_API_KEY_PATH === undefined),
-  { message: 'set exactly one of STALWART_API_KEY and STALWART_API_KEY_PATH', path: ['STALWART_API_KEY'] },
-);
+export const configSchema = fields
+  .refine(
+    (config) => (config.STALWART_API_KEY === undefined) !== (config.STALWART_API_KEY_PATH === undefined),
+    { message: 'set exactly one of STALWART_API_KEY and STALWART_API_KEY_PATH', path: ['STALWART_API_KEY'] },
+  )
+  // A secret without the identifier of its application means the identifier was forgotten: the provider would
+  // silently stay off. The identifier alone is allowed (public client, or a secret that is not provided yet).
+  .refine(
+    (config) =>
+      config.GOOGLE_OAUTH_CLIENT_SECRET === undefined || config.GOOGLE_OAUTH_CLIENT_ID !== undefined,
+    {
+      message: 'GOOGLE_OAUTH_CLIENT_SECRET needs GOOGLE_OAUTH_CLIENT_ID',
+      path: ['GOOGLE_OAUTH_CLIENT_ID'],
+    },
+  )
+  .refine(
+    (config) =>
+      config.MICROSOFT_OAUTH_CLIENT_SECRET === undefined || config.MICROSOFT_OAUTH_CLIENT_ID !== undefined,
+    {
+      message: 'MICROSOFT_OAUTH_CLIENT_SECRET needs MICROSOFT_OAUTH_CLIENT_ID',
+      path: ['MICROSOFT_OAUTH_CLIENT_ID'],
+    },
+  );
 
 export type AppConfig = z.infer<typeof configSchema>;
 

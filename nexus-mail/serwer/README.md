@@ -68,10 +68,15 @@ Konfiguracja (zmienne środowiskowe, walidowane przy starcie — `apps/control-p
 | `OFFER_POP3`                                                                 | autokonfiguracja i autodiscover oferują POP3S obok IMAPS                                                                                                  |
 | `REPORT_BATCH_SIZE`, `REPORT_MAX_ATTACHMENT_BYTES`                           | liczba wiadomości na skrzynkę i przebieg oraz największy skompresowany załącznik raportu                                                                  |
 | `REPORT_MAIL_RETENTION_DAYS`, `REPORT_DATA_RETENTION_DAYS`                   | jak długo wiadomości raportów zostają w skrzynce po przeczytaniu i jak długo zestawienia w bazie                                                          |
+| `TRASH_EXPUNGE_DAYS`                                                         | po ilu dniach serwer poczty sam opróżnia Kosz i Spam (domyślnie 30); wyłączone, dopóki jakakolwiek skrzynka ma legal hold (ADR-0037)                      |
 | `EXPORT_MAX_MESSAGE_BYTES`                                                   | największa pojedyncza wiadomość eksportu skrzynki                                                                                                         |
 | `MONITOR_CERTIFICATE_TARGETS`                                                | punkty TLS `host:port`, których ważność certyfikatu pokazuje monitoring                                                                                   |
 
-Zadania okresowe (harmonogram w `infrastruktura`, `scripts/maintenance.sh`): `POST /v1/domains/maintenance/advance-dkim`
+Zadania okresowe (harmonogram w `infrastruktura`, `scripts/maintenance.sh`): `POST /v1/push/maintenance/flush` (co minutę;
+wysyła powiadomienia wstrzymane przez odstęp `PUSH_MIN_INTERVAL_SECONDS`), `POST /v1/mailboxes/maintenance/wake-snoozed` (co minutę;
+przenosi z folderu `Snoozed` do Odebranych nieprzeczytane wiadomości, których termin zapisany w słowie kluczowym
+`$snooze-RRRRMMDDTGGMMZ` minął, ADR-0051), `POST /v1/external-accounts/maintenance/reseal` (codziennie; zapisuje ponownie
+poświadczenia kont zewnętrznych zaszyfrowane starszym kluczem głównym), `POST /v1/domains/maintenance/advance-dkim`
 (codziennie dla wszystkich domen), `POST /v1/mailboxes/maintenance/end-probations` (co godzinę),
 `POST /v1/mailboxes/maintenance/sync-accounts` (co godzinę; konto, którego Nexus Home już nie zna —
 `konto_nieznane` — traci skrzynki, skrzynki pod legal hold zostają),

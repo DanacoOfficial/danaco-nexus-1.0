@@ -276,4 +276,10 @@ export const MIGRATIONS: readonly { id: string; sql: string }[] = [
       );
     `,
   },
+  {
+    // Kind of the notification held back by the interval between pushes, so that the scheduled flush says "mail"
+    // for held-back mail and not a generic change.
+    id: '0012_push_pending_kind',
+    sql: `ALTER TABLE push_devices ADD COLUMN pending_kind text CHECK (pending_kind IN ('mail', 'calendar', 'change'));`,
+  },
 ];

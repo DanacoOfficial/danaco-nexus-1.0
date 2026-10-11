@@ -4,7 +4,7 @@ import type { DnsQuery } from '@nexus-mail/dns-zone';
 import type { DnsRecord } from '@nexus-mail/dns-zone';
 import type { StalwartAdminClient } from '@nexus-mail/stalwart-client';
 import { generateKeyPairSync } from 'node:crypto';
-import { newDb } from 'pg-mem';
+import { DataType, newDb } from 'pg-mem';
 import { createApp } from '../bootstrap.js';
 import { type AppConfig, loadConfig } from '../config.js';
 import { migrate, type SqlPool } from '../database/database.js';
@@ -158,6 +158,19 @@ function accessTokenDouble(token: string): AccessTokenCaller | null {
 
 export function memoryPool(): SqlPool {
   const db = newDb();
+  // pg-mem has no advisory locks; one in-memory database has no second instance to wait for.
+  db.public.registerFunction({
+    name: 'pg_advisory_lock',
+    args: [DataType.bigint],
+    returns: DataType.integer,
+    implementation: () => 1,
+  });
+  db.public.registerFunction({
+    name: 'pg_advisory_unlock',
+    args: [DataType.bigint],
+    returns: DataType.bool,
+    implementation: () => true,
+  });
   const { Pool } = db.adapters.createPg() as { Pool: new () => SqlPool };
   return new Pool();
 }

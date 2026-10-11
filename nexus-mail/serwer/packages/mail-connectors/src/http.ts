@@ -4,10 +4,21 @@ export type Fetch = typeof fetch;
 
 const REQUEST_TIMEOUT_MS = 20_000;
 
-/** Maps an HTTP status of a provider API to the connector's error codes. */
-export function statusError(status: number): ConnectorError {
-  if (status === 401) return new ConnectorError('auth', 'The provider rejected the access token.');
-  if (status === 403) return new ConnectorError('auth', 'The provider denied access to the mailbox.');
+/** Reasons providers give in a 403 when the caller is only asking too often or has used up a quota. */
+const RATE_LIMIT_REASON =
+  /rateLimitExceeded|userRateLimitExceeded|dailyLimitExceeded|quotaExceeded|RESOURCE_EXHAUSTED|too many requests|throttl|ErrorQuotaExceeded/i;
+
+/**
+ * Maps an HTTP status of a provider API to the connector's error codes. The body tells a 403 for a request limit
+ * (the access is intact, try later) from a 403 for withdrawn access.
+ */
+export function statusError(status: number, body = ''): ConnectorError {
+  if (status === 401) return new ConnectorError('auth', 'The provider rejected the access token.', 401);
+  if (status === 403) {
+    if (RATE_LIMIT_REASON.test(body))
+      return new ConnectorError('rate-limited', 'The provider is limiting requests.', 403);
+    return new ConnectorError('auth', 'The provider denied access to the mailbox.', 403);
+  }
   if (status === 404 || status === 410)
     return new ConnectorError('not-found', 'The provider has no such item.');
   if (status === 429) return new ConnectorError('rate-limited', 'The provider is limiting requests.');
@@ -41,7 +52,10 @@ export async function callJson<T>(fetchImpl: Fetch, url: string, request: JsonRe
   } catch {
     throw new ConnectorError('unreachable', 'The provider did not answer.');
   }
-  if (!response.ok) throw statusError(response.status);
+  if (!response.ok) {
+    const reason = response.status === 403 ? await response.text().catch(() => '') : '';
+    throw statusError(response.status, reason.slice(0, 2000));
+  }
   if (response.status === 202 || response.status === 204) return null;
   const text = await response.text();
   if (text === '') return null;
@@ -49,6 +63,22 @@ export async function callJson<T>(fetchImpl: Fetch, url: string, request: JsonRe
     return JSON.parse(text) as T;
   } catch {
     throw new ConnectorError('protocol', 'The provider sent an answer that is not JSON.');
+  }
+}
+
+/** Hands out an access token; `true` asks for a freshly refreshed one instead of the cached one. */
+export type AccessTokenSource = (refresh?: boolean) => Promise<string>;
+
+/** Runs a call; when the provider answers 401 the token is refreshed once and the call repeated. */
+export async function withRefreshedToken<T>(
+  accessToken: AccessTokenSource,
+  call: (token: string) => Promise<T>,
+): Promise<T> {
+  try {
+    return await call(await accessToken());
+  } catch (error) {
+    if (!(error instanceof ConnectorError) || error.status !== 401) throw error;
+    return call(await accessToken(true));
   }
 }
 

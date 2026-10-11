@@ -314,6 +314,15 @@ export class ControlPlaneStore {
     };
   }
 
+  /** Whether any mailbox is under legal hold. */
+  async hasLegalHold(): Promise<boolean> {
+    const { rows } = await this.db.query(
+      'SELECT 1 AS held FROM mailboxes WHERE legal_hold = true LIMIT 1',
+      [],
+    );
+    return rows.length > 0;
+  }
+
   /** Mailboxes in the domains of organizations that have a retention period. */
   async retentionMailboxes(): Promise<RetentionMailboxRow[]> {
     const { rows } = await this.db.query<{
@@ -545,6 +554,15 @@ export class ControlPlaneStore {
       [ownerSubject],
     );
     return rows.map((row) => ControlPlaneStore.mailboxRow(row));
+  }
+
+  /** Identifiers of every personal mailbox, for jobs that go through all of them. */
+  async userMailboxIds(): Promise<string[]> {
+    const { rows } = await this.db.query<{ id: string }>(
+      "SELECT id FROM mailboxes WHERE kind = 'user' ORDER BY id",
+      [],
+    );
+    return rows.map((row) => row.id);
   }
 
   async countMailboxes(domain: string): Promise<number> {

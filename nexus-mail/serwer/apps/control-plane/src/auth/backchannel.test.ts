@@ -169,6 +169,14 @@ describe('back-channel logout endpoint', () => {
     expect((await h.pool.query('SELECT 1 FROM session_revocations')).rows).toHaveLength(0);
   });
 
+  it('ends only the session also when the token names the account, and records nothing for the account', async () => {
+    await logout(logoutToken('konto-ewa', 'j10', h.now.value, 'sesja-e')).expect(200);
+    expect((await h.pool.query('SELECT session_id FROM revoked_sessions')).rows).toEqual([
+      { session_id: 'sesja-e' },
+    ]);
+    expect((await h.pool.query('SELECT 1 FROM session_revocations')).rows).toHaveLength(0);
+  });
+
   it('forgets revoked sessions after the retention period', async () => {
     await logout(logoutToken(null, 'j8', h.now.value, 'sesja-c')).expect(200);
     h.now.value = new Date(h.now.value.getTime() + 3 * 24 * 3600 * 1000);

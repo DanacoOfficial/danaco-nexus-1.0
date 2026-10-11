@@ -35,7 +35,7 @@ Pliki koordynacji w katalogu głównym: `CLAUDE.md`, `DECYZJE.md`,
 4. Docker: `/usr/bin/sg docker -c '…'` albo `sudo docker …` (bieżąca sesja nie ma jeszcze grupy `docker`).
    Dane Dockera na `/danaco-nexus/danaco-cache/docker` i `/danaco-nexus/danaco-cache/containerd`; porty publikowane domyślnie na 127.0.0.1.
 5. Commity: Conventional Commits, autor `Danaco <support@danaco-core.pl>`, stopka
-   `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`.
+   `Co-Authored-By: Danaco Code CLI <support@danaco-group.pl>`.
 6. Identyfikatory w kodzie po angielsku; dokumentacja po polsku. Asystent AI w kodzie: `assistant`
    (w interfejsie asystent nazywa się „Nexus” — ADR-0012, ADR-0073).
 7. Bez `TODO`/`FIXME`, bez atrap w kodzie produkcyjnym; test doubles tylko w testach.

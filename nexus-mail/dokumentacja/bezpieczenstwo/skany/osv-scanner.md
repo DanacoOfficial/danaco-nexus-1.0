@@ -8,6 +8,9 @@ Polecenie: `osv-scanner scan source --lockfile <repo>/pnpm-lock.yaml` dla repozy
 | `nexus-mail` | `uuid` 7.0.3 — GHSA-w5hq-g745-h8pq (brak sprawdzenia granic bufora w v3/v5/v6 z podanym `buf`) | MODERATE |
 | `nexus-mail-server` | `js-yaml` 5.3.0 — GHSA-r3ph-w7gj-g6xm (`maxTotalMergeKeys` nie ogranicza CPU dla pustych źródeł scalania) | MODERATE |
 
+Nota (11.10.2026, ADR-0073): wykaz jest zapisem historycznym z dnia skanu. Repozytorium `nexus-mail-copilot` istniało wtedy; asystent
+jest teraz katalogiem `asystent` w repozytorium Nexus Mail, a nazwa „Copilot” nie występuje w Nexus Mail.
+
 Brak High/Critical. Ocena:
 
 - `uuid` 7.0.3 to zależność przechodnia narzędzi Expo (`apps/mobile`, czas budowania); kod Nexus nie woła
