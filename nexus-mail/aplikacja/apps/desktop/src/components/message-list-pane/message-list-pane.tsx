@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { type ReactNode, useEffect, useMemo, useState } from 'react';
 import {
   Button,
   Chip,
@@ -38,6 +38,8 @@ export interface MessageListPaneProps {
   onRetry: () => void;
   onBulk: (action: BulkAction, ids: readonly string[]) => void;
   onMove: (ids: readonly string[], folderId: string) => void;
+  /** Tools for the selected messages (categories, snoozing, follow-up), shown next to the bulk actions. */
+  selectionTools?: (ids: readonly string[]) => ReactNode;
 }
 
 const SEARCH_DELAY_MS = 350;
@@ -138,6 +140,7 @@ export function MessageListPane(props: MessageListPaneProps) {
           >
             {t('mail.clearSelection')}
           </Button>
+          {props.selectionTools?.(ids)}
         </div>
       ) : null}
       <div className="message-list-pane-body">

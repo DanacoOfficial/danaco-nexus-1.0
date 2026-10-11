@@ -1,0 +1,22 @@
+.message-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--nm-space-3);
+  padding: var(--nm-space-2) var(--nm-space-4);
+  border-bottom: 1px solid var(--nm-theme-border-default);
+}
+
+.message-tools-custom,
+.message-tools-followup,
+.message-tools-categories {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--nm-space-2);
+}
+
+.message-tools-hint {
+  color: var(--nm-theme-text-secondary);
+  font-size: var(--nm-font-size-sm);
+}

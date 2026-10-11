@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { type ReactNode, useCallback, useEffect, useMemo, useState } from 'react';
 import {
   Button,
   Chip,
@@ -35,6 +35,8 @@ export interface ReaderPaneProps {
   onForward: (id: string) => void;
   onAssistant: (view: MessageView) => void;
   onProblem: (message: string) => void;
+  /** Snoozing, categories and follow-up of the message that is open. */
+  tools?: ReactNode;
 }
 
 export function ReaderPane(props: ReaderPaneProps) {
@@ -59,12 +61,13 @@ function Conversation({
   onForward,
   onAssistant,
   onProblem,
+  tools,
 }: ReaderPaneProps & { selected: Pick<Email, 'id' | 'threadId'> }) {
-  const { account, translator, mailRevision } = useApp();
+  const { account, replica, translator, mailRevision } = useApp();
   const t = translator.t;
   const loaded = useLoad(
-    () => account.mail.conversation(selected.threadId),
-    [account, selected.threadId, mailRevision],
+    () => replica.repository.conversation(selected.threadId),
+    [replica, selected.threadId, mailRevision],
   );
   const [openId, setOpenId] = useState(selected.id);
   const [allowed, setAllowed] = useState<ReadonlySet<string>>(new Set());
@@ -160,6 +163,7 @@ function Conversation({
           ))}
         </div>
       ) : null}
+      {tools}
       <Reader
         subject={view.subject}
         from={view.from ?? { name: null, email: '' }}
