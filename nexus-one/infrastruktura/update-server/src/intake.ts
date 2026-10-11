@@ -20,8 +20,8 @@ async function storedBytes(target: string): Promise<number> {
 }
 
 /**
- * Stores crash reports and event logs as files (one per request) under `dir/crash` and
- * `dir/events`, with the content type in a sidecar; shipping them onwards (object storage,
+ * Stores crash reports, event logs and threat reports as files (one per request) below `dir`,
+ * with the content type in a sidecar; shipping them onwards (object storage,
  * crash symbolication) is done by the platform, not the request path.
  */
 export function fileSink(
@@ -31,7 +31,7 @@ export function fileSink(
 ): IntakeSink {
   // Counted from the stored files on first use, so a restart keeps the quota.
   const used = new Map<string, Promise<number>>();
-  async function store(kind: 'crash' | 'events', body: Buffer, contentType: string) {
+  async function store(kind: 'crash' | 'events' | 'threats', body: Buffer, contentType: string) {
     const day = now().toISOString().slice(0, 10);
     const target = join(dir, kind, day);
     const key = `${kind}/${day}`;
@@ -50,5 +50,6 @@ export function fileSink(
   return {
     crashReport: (body, type) => store('crash', body, type),
     eventLog: (body, type) => store('events', body, type),
+    threatReport: (body, type) => store('threats', body, type),
   };
 }

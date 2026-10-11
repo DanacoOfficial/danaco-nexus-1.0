@@ -52,6 +52,21 @@ TEST(ServiceEndpointsTest, ProtectionListComesFromTheUpdateServer) {
             "http://localhost:9000/hosts.txt");
 }
 
+TEST(ServiceEndpointsTest, ProtectionReportGoesToTheUpdateServer) {
+  EXPECT_EQ(ProtectionReportUrlFor("https://update.example/service/update2/json"),
+            "https://update.example/protection/report");
+  EXPECT_EQ(ProtectionReportUrlFor(
+                "https://nexus.example/nexus-one2/update/service/update2/json"),
+            "https://nexus.example/nexus-one2/update/protection/report");
+  base::CommandLine command_line(base::CommandLine::NO_PROGRAM);
+  EXPECT_EQ(ServiceEndpointsFor(command_line).protection_report_url,
+            ProtectionReportUrlFor(BUILDFLAG(NEXUS_UPDATE_CHECK_URL)));
+  command_line.AppendSwitchASCII(kProtectionReportUrlSwitch,
+                                 "http://localhost:9000/report");
+  EXPECT_EQ(ServiceEndpointsFor(command_line).protection_report_url,
+            "http://localhost:9000/report");
+}
+
 TEST(ServiceEndpointsTest, SwitchesPointAtALocalStack) {
   base::CommandLine command_line(base::CommandLine::NO_PROGRAM);
   command_line.AppendSwitchASCII(kAccountOriginSwitch,
