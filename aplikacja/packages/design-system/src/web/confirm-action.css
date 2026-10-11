@@ -1,0 +1,9 @@
+.nm-confirm-target {
+  margin: 0;
+  padding: var(--nm-space-3);
+  border-radius: var(--nm-radius-md);
+  background: var(--nm-theme-bg-subtle);
+  color: var(--nm-theme-text-primary);
+  font-weight: var(--nm-font-weight-semibold);
+  overflow-wrap: anywhere;
+}

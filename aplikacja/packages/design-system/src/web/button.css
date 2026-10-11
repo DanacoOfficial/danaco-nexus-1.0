@@ -14,9 +14,6 @@
   line-height: 1.2;
   cursor: pointer;
   user-select: none;
-  transition:
-    background-color var(--nm-motion-duration-fast) var(--nm-motion-easing-standard),
-    border-color var(--nm-motion-duration-fast) var(--nm-motion-easing-standard);
 }
 
 .nm-button:focus-visible {

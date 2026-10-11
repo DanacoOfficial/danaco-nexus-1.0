@@ -131,6 +131,17 @@ describe('Tabs', () => {
     expect(first.getAttribute('aria-selected')).toBe('true');
   });
 
+  it('moves with the up and down arrows only when the list is vertical', () => {
+    const onChange = vi.fn();
+    render(<Tabs label="Sekcje" tabs={tabs} value="a" onChange={onChange} orientation="vertical" />);
+    const list = screen.getByRole('tablist', { name: 'Sekcje' });
+    expect(list.getAttribute('aria-orientation')).toBe('vertical');
+    fireEvent.keyDown(screen.getByRole('tab', { name: 'Poczta' }), { key: 'ArrowRight' });
+    expect(onChange).not.toHaveBeenCalled();
+    fireEvent.keyDown(screen.getByRole('tab', { name: 'Poczta' }), { key: 'ArrowDown' });
+    expect(onChange).toHaveBeenCalledWith('c');
+  });
+
   it('renders no panel when the value matches no tab', () => {
     render(<Tabs label="Moduły" tabs={tabs} value="missing" onChange={() => undefined} />);
     expect(screen.queryByRole('tabpanel')).toBeNull();

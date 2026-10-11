@@ -1,0 +1,59 @@
+import type { Meta, StoryObj } from '@storybook/react-vite';
+import { expect, within } from 'storybook/test';
+import { ThemeGrid } from '../test-support/theme-grid.js';
+import { Field, fieldControlProps } from './field.js';
+
+const meta = {
+  title: 'Web/Field',
+  component: Field,
+  args: { id: 'pole-adres', label: 'Adres e-mail', children: null },
+} satisfies Meta<typeof Field>;
+
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+function Control({ id, hint, error }: { id: string; hint?: string | undefined; error?: string | undefined }) {
+  return <input className="nm-input" {...fieldControlProps(id, { hint, error })} />;
+}
+
+export const Default: Story = {
+  render: (args) => (
+    <Field {...args}>
+      <Control id={args.id} />
+    </Field>
+  ),
+};
+
+export const WithHint: Story = {
+  args: { hint: 'Użyjemy go tylko do odzyskania dostępu.' },
+  render: (args) => (
+    <Field {...args}>
+      <Control id={args.id} hint={args.hint} />
+    </Field>
+  ),
+};
+
+export const WithError: Story = {
+  args: { required: true, error: 'Podaj pełny adres, na przykład anna@firma.pl.' },
+  render: (args) => (
+    <Field {...args}>
+      <Control id={args.id} error={args.error} />
+    </Field>
+  ),
+  play: async ({ canvasElement }) => {
+    const control = within(canvasElement).getByLabelText(/Adres e-mail/);
+    await expect(control).toHaveAttribute('aria-invalid', 'true');
+    await expect(control).toHaveAccessibleDescription('Podaj pełny adres, na przykład anna@firma.pl.');
+  },
+};
+
+export const AllThemes: Story = {
+  args: { hint: 'Podpowiedź pod polem.', required: true },
+  render: (args) => (
+    <ThemeGrid>
+      <Field {...args}>
+        <Control id={args.id} hint={args.hint} />
+      </Field>
+    </ThemeGrid>
+  ),
+};
