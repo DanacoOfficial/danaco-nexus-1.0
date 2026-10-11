@@ -29,7 +29,7 @@ Linux: `/etc/nexus-one/policies/managed/*.json` i `/etc/nexus-one/policies/recom
 konfiguracyjny z domeną `app.nexus-one.NexusOne`. Szablony ADMX/ADML, `.reg`, `.mobileconfig` i JSON generuje
 `scripts/generate-policy-templates.py` z katalogu zasad Nexusa; wdrożenie opisuje `wdrozenie-firmowe.md`.
 
-## Zasady z konta Nexus (ADR-0048, ADR-0056)
+## Zasady z konta Nexus (ADR-0048, ADR-0059)
 
 Zalogowany członek organizacji albo dziecko w rodzinie dostaje z `GET /api/nexus-one/zasady-profilu` rodzaj profilu
 (`business`, `family`) i zasady Chromium, które `ProfilePolicyProvider` stosuje jako zasady obowiązkowe użytkownika.
