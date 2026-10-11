@@ -89,6 +89,7 @@ Zespół Nexusa (programiści i agenci) oraz bramka wydań `deploy/wydania`.
 | `test_narzedzie_srodowisko.py` | Narzędzie ``srodowisko`` (strefy środowisk: Windows) z atrapą usługi ``danaco-srodowiska`` | zespół (git) | tak |
 | `test_nexus_cli.py` | `deploy/nexus-cli.sh` uruchamia kod wersji etapu, a nie drzewa roboczego | zespół (git) | tak |
 | `test_nexus_one.py` | Token Nexus One z Nexus Home w API asystenta i chmury: zakresy, odbiorca, 402, uprawnienia, SSE | zespół (git) | tak |
+| `test_rodziny_organizacje.py` | Rodziny i organizacje (E5): członkostwo, zaproszenia, zasady Chromium dziecka i organizacji, katalog zasad, usunięcie konta, punkty wewnętrzne dla Home | zespół (git) | tak |
 | `test_nexus_one_e2.py` | Nexus One E2 i E6: dostęp WebDAV urządzenia, zasady profilu, następne wydarzenia kalendarza | zespół (git) | tak |
 | `test_nowosci.py` | „Co nowego”: wykaz zmian wydania czytany z dziennika zmian | zespół (git) | tak |
 | `test_obrazy_gumka.py` | Gumka z edytora obrazu w Plikach: maska jako data URL PNG → zlecenie 202 → nowy plik | zespół (git) | tak |

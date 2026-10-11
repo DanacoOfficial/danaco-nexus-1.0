@@ -20,7 +20,8 @@ Usługi `danaco-nexus-api` i `danaco-nexus-worker`, zespół Nexusa.
 | `kontrole/` | Kontrole diagnostyki (``nexus-cli doctor``) zapisane w osobnych modułach tego pakietu | zespół (git) | tak |
 | `lejek/` | Pomiar lejka sprzedażowego po stronie serwera (plan lejka S17, etap 1) | zespół (git) | tak |
 | `models/` | Tabele modułów (Cloud, Research, Poczta, Kod…) | zespół (git) | tak |
-| `nexus_one/` | Wsparcie aplikacji Nexus One po stronie Nexusa: hasła WebDAV urządzeń i zasady profilu przeglądarki | zespół (git) | tak |
+| `nexus_one/` | Wsparcie aplikacji Nexus One po stronie Nexusa: hasła WebDAV urządzeń, zasady profilu przeglądarki i katalog zasad organizacji | zespół (git) | tak |
+| `rodziny_organizacje/` | Rodziny (rodzice, dzieci, zasady dziecka) i organizacje (administratorzy, członkowie, zasady Chromium), zaproszenia kodem i dziennik zmian; punkty dla panelu Home: `api/modules/rodziny_organizacje_wewnetrzne.py` | zespół (git) | tak |
 | `ocr/` | Moduł OCR: przygotowanie obrazu, rozpoznawanie Tesseract, warstwa tekstowa PDF | zespół (git) | tak |
 | `platnosci/` | Kredyty i limity planu w Nexusie: cennik pracy, pułapy zadań i limity, które Nexus egzekwuje | zespół (git) | tak |
 | `portal/` | Portal produktowy danaco-nexus.pl: treści (CMS na własnej bazie), konta klientów i kanały SEO | zespół (git) | tak |
