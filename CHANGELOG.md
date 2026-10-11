@@ -13,7 +13,7 @@ numeracja wersji zgodna z [SemVer](https://semver.org/lang/pl/).
   dziecko pod nadzorem nie zakłada organizacji i do niej nie dołącza.
 - **Model danych** (`models/rodziny_organizacje.py`, `rodziny_organizacje/`): rodziny z rodzicami i dziećmi,
   organizacje z administratorami i członkami, zaproszenia jednorazowym kodem (w bazie tylko skrót), dziennik zmian.
-  Nowe tabele powstają w `create_schema`; usunięcie konta usuwa członkostwa i wpisy dziennika.
+  Nowe tabele zakłada rewizja `0004`; usunięcie konta usuwa członkostwa i wpisy dziennika.
 - **Katalog zasad** `GET /api/nexus-one/katalog-zasad` (publiczny) — zasady Chromium ustawiane przez organizację;
   źródło szablonów ADMX, plist i JSON dla administratorów IT.
 - **Punkty wewnętrzne dla panelu Nexus Home** `/api/wewnetrzne/konta/{sub}/…` z sekretem

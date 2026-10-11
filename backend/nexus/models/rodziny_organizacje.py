@@ -2,7 +2,7 @@
 
 Konta prowadzi Nexus Home; tu leży wyłącznie przynależność konta (``sub``) do rodziny albo organizacji
 i ustawienia, z których ``nexus.nexus_one.zasady`` składa zasady Chromium. Konto należy do najwyżej jednej
-rodziny i najwyżej jednej organizacji. Tabele powstają w ``create_all``; żadna istniejąca tabela się nie
+rodziny i najwyżej jednej organizacji. Tabele zakłada rewizja ``0004``; żadna istniejąca tabela się nie
 zmienia.
 """
 
