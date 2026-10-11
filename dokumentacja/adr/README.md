@@ -25,7 +25,7 @@ Zespół Nexus Mail (programiści i agenci) oraz bramka wydań Nexus Mail.
 | `0010-wielokontowosc.md` | ADR-0010. Konta zewnętrzne: usługa serwerowa `connector`, Graph dla Exchange Online | zespół (git) | tak |
 | `0011-szyfrowanie.md` | ADR-0011. Szyfrowanie at rest i end-to-end | zespół (git) | tak |
 | `0012-nazwa-asystenta.md` | ADR-0012. Nazwa asystenta — identyfikator techniczny `assistant` (nazwa „Copilot” zastąpiona przez ADR-0073) | zespół (git) | tak |
-| `0013-logo.md` | ADR-0013: Logotyp Nexus Mail (decyzja agenta, niezatwierdzona przez właściciela) | zespół (git) | tak |
+| `0013-logo.md` | ADR-0013: Logotyp Nexus Mail (nieobowiązujący: znak niezatwierdzony, w użyciu kierunek neutralny) | zespół (git) | tak |
 | `0014-tokeny.md` | ADR-0014: Budowa tokenów design systemu | zespół (git) | tak |
 | `0015-notatki.md` | ADR-0015. Notatki: JMAP FileNode w katalogu „Notes” (zastąpiony przez ADR-0060) | zespół (git) | tak |
 | `0016-kontenery-docker.md` | ADR-0016. Kontenery: Docker Engine na hoście z danymi na `/danaco`; porty tylko na 127.0.0.1 | zespół (git) | tak |
