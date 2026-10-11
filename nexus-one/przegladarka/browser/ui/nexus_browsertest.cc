@@ -649,30 +649,6 @@ IN_PROC_BROWSER_TEST_F(NexusBrowserTest, SidebarOffersBookmarks) {
   }));
 }
 
-IN_PROC_BROWSER_TEST_F(NexusBrowserTest, FamilyProfileBlocksFilteredHosts) {
-  ASSERT_TRUE(embedded_test_server()->Start());
-  PrefService* prefs = browser()->GetProfile()->GetPrefs();
-  prefs->SetString(kProfileKindPref, "family");
-  prefs->SetList(kFamilyBlockedHostsPref,
-                 base::ListValue().Append("blocked.example"));
-  content::WebContents* tab =
-      browser()->tab_strip_model()->GetActiveWebContents();
-
-  const GURL blocked =
-      embedded_test_server()->GetURL("blocked.example", "/title2.html");
-  EXPECT_FALSE(content::NavigateToURL(tab, blocked));
-  EXPECT_TRUE(tab->GetController().GetLastCommittedEntry()->GetPageType() ==
-              content::PAGE_TYPE_ERROR);
-
-  const GURL allowed =
-      embedded_test_server()->GetURL("school.example", "/title2.html");
-  EXPECT_TRUE(content::NavigateToURL(tab, allowed));
-
-  // A personal profile is not filtered.
-  prefs->SetString(kProfileKindPref, "personal");
-  EXPECT_TRUE(content::NavigateToURL(tab, blocked));
-}
-
 class NexusProtectionBrowserTest : public NexusBrowserTest {
  protected:
   content::WebContents* tab() {

@@ -206,21 +206,6 @@ index abc2dc97418a44f58f380fe423714eb2388f69ec..1001aa35f0149f597e75523401f71cbe
        ":test_support",
        ":test_support_ui",
        "//build/config/linux/dbus:buildflags",
-@@ -9661,8 +9668,12 @@ if (is_android) {
- if (!is_android) {
-   test("sync_integration_tests") {
-     use_xvfb = use_xvfb_in_this_config
--    deps =
--        [ "//chrome/browser/sync/test/integration:sync_integration_tests_impl" ]
-+    deps = [
-+      "//chrome/browser/sync/test/integration:sync_integration_tests_impl",
-+
-+      # Nexus One (--gtest_filter='*FamilyPrefsSyncTest*').
-+      "//nexus/browser:sync_integration_tests",
-+    ]
-     if (is_win) {
-       configs += [ "//build/config/win:delayloads" ]
-     }
 diff --git a/tools/gritsettings/resource_ids.spec b/tools/gritsettings/resource_ids.spec
 index d55db4f82a97a1161d436c5c77ffbeac0f5ec708..01c8ac5a68417d518849f7034af1c6f1c4c36acb 100644
 --- a/tools/gritsettings/resource_ids.spec

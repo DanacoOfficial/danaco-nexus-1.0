@@ -12,6 +12,9 @@ numer wydania Nexus.
 - Nowa karta jak na makiecie: kolekcje z opisem zawartości („strony, notatki”), przestrzenie robocze
   z dopiskiem „zsynchronizowane” przy aktywnym Sync.
 - Android: nazwa „Nexus One” i ikony aplikacji (zwykła, adaptacyjna, monochromatyczna).
+- Szablony zasad dla administratorów IT generowane z katalogu zasad Nexusa (`scripts/generate-policy-templates.py`):
+  ADMX/ADML, `.reg`, profil macOS i JSON; definicja instalatora MSI (`windows-msi/`) i opis wdrożenia
+  (`docs/wdrozenie-firmowe.md`, ADR-0061). Zasady dziecka i organizacji z konta Nexus (ADR-0059).
 - Znak Nexus One jako ikona kart nowej karty, ustawień Nexus i powitania (makieta).
 - Pasek adresu jak na makiecie: „Zapytaj Nexus, szukaj w … albo wpisz adres”; pod podpowiedziami
   każdego wpisanego pytania (nie adresu) wiersz „@nexus – Zapytaj Nexus” (łatka 190, ADR-0049).
@@ -48,7 +51,14 @@ numer wydania Nexus.
 - Pakiety Linux `.deb` i `.tar.xz` (`scripts/package.sh`).
 - Test dostarczania prefów rodzinnych przez Sync (`sync_integration_tests`, ADR-0033), test MV3 + CWS.
 
+### Usunięte
+- Własny filtr stron dziecka w przeglądarce (`FamilyNavigationThrottle`, `FamilyFilter`, prefy `nexus.family.*`,
+  synchronizacja prefu rodzaju profilu i test `family_prefs_sync_test.cc`); filtr to wyłącznie zasady Chromium z
+  Nexusa (ADR-0059). Tryb „tylko wskazane strony” zawiera strony Nexus One (nowa karta, ustawienia, powitanie).
+
 ### Poprawione
+- Pakiet MSI nie przerywa instalacji na komputerze, na którym przeglądarka jest już zainstalowana (kody wyjścia
+  instalatora „nowsza wersja”, naprawa, aktualizacja; ADR-0061).
 - Strony WebUI ładują teksty przeglądarki (wcześniej zawsze po angielsku).
 - Sekcja Workspaces nie nadpisuje `Element.remove()`.
 - Przełączanie sidebara nie zamyka panelu, który dopiero się ładuje.

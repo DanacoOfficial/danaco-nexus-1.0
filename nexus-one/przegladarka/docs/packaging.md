@@ -74,3 +74,6 @@ Play to pliki (`NEXUS_ONE_ANDROID_*`, `NEXUS_ONE_PLAY_KEY`). Nie zbudowano (etap
 
 ## Nowa wersja Chromium
 `scripts/update-chromium.py check|conflicts <wersja>|bump <wersja>` (ADR-0058).
+
+## Instalator MSI dla organizacji
+Definicja i skrypt budowy w `windows-msi/` (WiX 4, runner Windows), wdrożenie w `wdrozenie-firmowe.md` (ADR-0061).

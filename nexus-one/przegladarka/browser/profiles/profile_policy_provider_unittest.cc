@@ -164,5 +164,64 @@ TEST_F(ProfilePolicyProviderTest, AnswerBeforeStoredLoadWins) {
   provider.Shutdown();
 }
 
+// The answer Nexus gives for a child whose parent allows only some sites
+// (docs: Nexus integration, "Rodziny i organizacje").
+TEST_F(ProfilePolicyProviderTest, AppliesFamilyPoliciesOfAChildAccount) {
+  std::optional<ProfilePolicy> policy = ParseProfilePolicy(Json(
+      R"({"kind": "family", "organization": null, "policies": {
+            "DeveloperToolsAvailability": 2,
+            "URLBlocklist": ["*"],
+            "URLAllowlist": ["wikipedia.org", "szkola.example"],
+            "ForceGoogleSafeSearch": true,
+            "ForceYouTubeRestrict": 2,
+            "IncognitoModeAvailability": 1}})"));
+  ASSERT_TRUE(policy);
+  EXPECT_EQ(policy->kind, ProfileKind::kFamily);
+  EXPECT_TRUE(policy->organization.empty());
+  EXPECT_TRUE(policy->IsManaged());
+
+  ProfilePolicyProvider provider(dir_.GetPath(), /*load_now=*/true);
+  provider.Init(&registry_);
+  provider.Apply(*policy);
+  const policy::PolicyMap& map = provider.policies().Get(Chrome());
+  EXPECT_EQ(map.size(), 6u);
+  const base::Value* blocklist =
+      map.GetValue("URLBlocklist", base::Value::Type::LIST);
+  ASSERT_TRUE(blocklist);
+  EXPECT_EQ(blocklist->GetList().size(), 1u);
+  const base::Value* allowlist =
+      map.GetValue("URLAllowlist", base::Value::Type::LIST);
+  ASSERT_TRUE(allowlist);
+  EXPECT_EQ(allowlist->GetList().size(), 2u);
+  EXPECT_EQ(*map.GetValue("ForceYouTubeRestrict", base::Value::Type::INTEGER),
+            base::Value(2));
+  EXPECT_EQ(*map.GetValue("ForceGoogleSafeSearch", base::Value::Type::BOOLEAN),
+            base::Value(true));
+  provider.Shutdown();
+  task_environment_.RunUntilIdle();
+}
+
+// A child with no site restrictions yet still gets a managed, supervised
+// profile: Nexus answers "family" with the profile-level policies only.
+TEST(ParseProfilePolicyTest, TellsAChildWithoutSiteRestrictionsIsManaged) {
+  std::optional<ProfilePolicy> policy = ParseProfilePolicy(Json(
+      R"({"kind": "family", "organization": null,
+          "policies": {"DeveloperToolsAvailability": 2}})"));
+  ASSERT_TRUE(policy);
+  EXPECT_TRUE(policy->IsManaged());
+  EXPECT_FALSE(policy->policies.FindList("URLBlocklist"));
+}
+
+// An organisation without policies is still a managed profile of that
+// organisation ("Zarządzany przez…").
+TEST(ParseProfilePolicyTest, TellsAnOrganisationWithoutPoliciesIsManaged) {
+  std::optional<ProfilePolicy> policy = ParseProfilePolicy(Json(
+      R"({"kind": "business", "organization": {"id": "7d1c", "name": "Firma"},
+          "policies": {}})"));
+  ASSERT_TRUE(policy);
+  EXPECT_TRUE(policy->IsManaged());
+  EXPECT_EQ(policy->organization, "Firma");
+}
+
 }  // namespace
 }  // namespace nexus

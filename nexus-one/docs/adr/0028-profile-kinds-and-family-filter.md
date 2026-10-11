@@ -1,7 +1,8 @@
 # ADR-0028: Rodzaje profili i filtr treści profilu rodzinnego
 
-- Status: zaakceptowana; w części o panelu rodzica patrz ADR-0033 (klient panelu usunięty w ADR-0051). Zasady profili
-  firmowych i rodzinnych z konta Nexus (ADR-0048) serwer Nexusa dziś nie dostarcza: zawsze zwraca profil osobisty
+- Status: zaakceptowana; w części o panelu rodzica patrz ADR-0033 (klient panelu usunięty w ADR-0051). Filtr treści
+  z prefów i `NavigationThrottle` zastąpiły zasady Chromium z Nexusa (ADR-0059), który dostarcza też zasady profili
+  firmowych i rodzinnych z konta Nexus (ADR-0048)
 - Data: 2026-09-30
 - Powiązane: ADR-0019 (Nexus Account jako Gaia), ADR-0027 (synchronizacja prefów)
 
