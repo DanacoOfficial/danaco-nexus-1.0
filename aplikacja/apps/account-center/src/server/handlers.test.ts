@@ -1,5 +1,6 @@
 import { type KeyValue, OidcClient, SessionStore } from '@nexus-mail/bff';
 import { COOKIES } from './cookies';
+import { DEVICE_COOKIE, newDeviceCookieValue } from './device';
 import { afterEach, describe, expect, it } from 'vitest';
 import { aliases, availability, create, domainRoute, groupRoute, mailboxes, me } from './handlers';
 import type { Counters } from './rate-limit';
@@ -22,7 +23,12 @@ class MemoryKv implements KeyValue {
   }
 }
 
-async function install(respond: (url: string, init?: RequestInit) => Response) {
+const DEVICE_KEY = Buffer.alloc(32, 5);
+
+async function install(
+  respond: (url: string, init?: RequestInit) => Response,
+  options: { device?: string } = {},
+) {
   const key = Buffer.alloc(32, 3);
   const sessions = new SessionStore(new MemoryKv(), key, 3600);
   const oidc = new OidcClient('https://home.example.com', 'nexus-mail-account-center');
@@ -47,10 +53,17 @@ async function install(respond: (url: string, init?: RequestInit) => Response) {
     publicOrigin: PUBLIC,
     webmailUrl: 'https://mail.example.com',
     homeAccountUrl: 'https://home.example.com/konto',
+    homeSecurityUrl: 'https://home.example.com/konto#bezpieczenstwo',
+    deviceKey: DEVICE_KEY,
     domains: ['example.com'],
     counters,
   });
-  return { cookie: `${COOKIES.session}=${sessionId}`, counters };
+  const session = `${COOKIES.session}=${sessionId}`;
+  return {
+    cookie: `${session}; ${DEVICE_COOKIE}=${options.device ?? newDeviceCookieValue(DEVICE_KEY)}`,
+    sessionOnly: session,
+    counters,
+  };
 }
 
 class MemoryCounters implements Counters {
@@ -98,6 +111,40 @@ describe('mailbox creation limits', () => {
     expect(counters.values.get('nexus-account-center:limit:create:session:anonymous')).toBe(1);
   });
 
+  it('counts a browser across sign-ins by its device cookie', async () => {
+    const device = newDeviceCookieValue(DEVICE_KEY);
+    const refuse = (_url: string, init?: RequestInit) =>
+      init?.method === 'POST'
+        ? Response.json({ type: 'x/address-unavailable', title: 'Taken', status: 409 }, { status: 409 })
+        : Response.json([]);
+    const attempt = (cookie: string) =>
+      create(post({ localPart: 'a', domain: 'example.com' }, cookie, { 'x-forwarded-for': '203.0.113.1' }));
+    const first = await install(refuse, { device });
+    for (let index = 0; index < 3; index += 1) expect((await attempt(first.cookie)).status).toBe(409);
+    const second = await install(refuse, { device });
+    expect((await attempt(second.cookie)).status).toBe(429);
+    const sessionId = second.sessionOnly.slice(second.sessionOnly.indexOf('=') + 1);
+    expect(counters.values.get(`nexus-account-center:limit:create:session:${sessionId}`)).toBe(1);
+    expect(counters.expiries.get(`nexus-account-center:limit:create:device:${device.split('.')[0]}`)).toBe(
+      86_400,
+    );
+  });
+
+  it('counts a browser without a genuine device cookie by its address, more strictly', async () => {
+    const refuse = (_url: string, init?: RequestInit) =>
+      init?.method === 'POST'
+        ? Response.json({ type: 'x/address-unavailable', title: 'Taken', status: 409 }, { status: 409 })
+        : Response.json([]);
+    const { sessionOnly } = await install(refuse);
+    const forged = `${sessionOnly}; ${DEVICE_COOKIE}=${'0'.repeat(32)}.forged`;
+    const attempt = (cookie: string) =>
+      create(post({ localPart: 'a', domain: 'example.com' }, cookie, { 'x-forwarded-for': '203.0.113.2' }));
+    expect((await attempt(sessionOnly)).status).toBe(409);
+    expect((await attempt(forged)).status).toBe(409);
+    expect((await attempt(sessionOnly)).status).toBe(429);
+    expect(counters.values.get('nexus-account-center:limit:create:unrecognized-device:203.0.113.2')).toBe(3);
+  });
+
   it('stops at the address limit before counting the session', async () => {
     const { cookie } = await install(() => Response.json([]));
     counters.values.set('nexus-account-center:limit:create:ip:unknown', 10);
@@ -139,6 +186,7 @@ describe('runtime', () => {
       expect(runtime()).toBe(first);
       expect(first).toMatchObject({ publicOrigin: PUBLIC, domains: ['example.com'] });
       expect(first.homeAccountUrl).toBe('https://home.example.com/konto');
+      expect(first.homeSecurityUrl).toBe('https://home.example.com/konto#bezpieczenstwo');
       (first.auth.sessions as unknown as { kv: { disconnect: () => void } }).kv.disconnect();
     } finally {
       process.env = environment;
@@ -159,6 +207,7 @@ describe('Account Center routes', () => {
       domains: ['example.com'],
       webmailUrl: 'https://mail.example.com',
       homeAccountUrl: 'https://home.example.com/konto',
+      homeSecurityUrl: 'https://home.example.com/konto#bezpieczenstwo',
     });
     const check = await availability(
       new Request(`${PUBLIC}/api/availability?localPart=a&domain=example.com`, { headers: { cookie } }),
