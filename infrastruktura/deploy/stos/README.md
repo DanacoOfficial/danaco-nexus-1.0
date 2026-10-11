@@ -30,9 +30,9 @@ sudo $W/cofnij.sh nexus-mail 1
 | Co | Gdzie |
 |---|---|
 | jednostka | `danaco-nexus-mail@.service` z tego katalogu w `/etc/systemd/system`, włączona `danaco-nexus-mail@<etap>` |
-| sekrety | `/danaco-nexus/danaco-config/secrets/danaco-nexus-1.0/nexus-mail/<production|staging>/` (`root:root 0700`; pliki 0644, bo Compose montuje je do kontenerów z kontem bez uprawnień — chroni je katalog): nazwy z `compose.host.yaml`; adresy baz `postgres://nexus:<hasło>@127.0.0.1:<PORT_POSTGRES>/control` i `/admin` (produkcja; przedsionek: `@postgres:5432`); `home_app_key` — klucz aplikacji `nexus-mail` w Nexus Home etapu; `platform-owners.env` (`PLATFORM_OWNERS=<sub konta Home>`) |
-| klucz API Stalwarta (produkcja) | `/danaco-nexus/danaco-config/secrets/danaco-nexus-1.0/nexus-mail/production/stalwart/stalwart_api_key` — klucz konta `administrator@danaco-nexus.pl` serwera `danaco-poczta` |
-| przedsionek: TLS i DKIM serwera stosu | `/danaco-nexus/danaco-config/secrets/danaco-nexus-1.0/nexus-mail/staging/tls/{mail.crt,mail.key,ca.crt}`, `dkim/<domena>/{rsa.key,ed25519.key}` |
+| sekrety | `/etc/danaco/secrets/danaco-nexus-1.0/nexus-mail/<production|staging>/` (`root:root 0700`; pliki 0644, bo Compose montuje je do kontenerów z kontem bez uprawnień — chroni je katalog): nazwy z `compose.host.yaml`; adresy baz `postgres://nexus:<hasło>@127.0.0.1:<PORT_POSTGRES>/control` i `/admin` (produkcja; przedsionek: `@postgres:5432`); `home_app_key` — klucz aplikacji `nexus-mail` w Nexus Home etapu; `platform-owners.env` (`PLATFORM_OWNERS=<sub konta Home>`) |
+| klucz API Stalwarta (produkcja) | `/etc/danaco/secrets/danaco-nexus-1.0/nexus-mail/production/stalwart/stalwart_api_key` — klucz konta `administrator@danaco-nexus.pl` serwera `danaco-poczta` |
+| przedsionek: TLS i DKIM serwera stosu | `/etc/danaco/secrets/danaco-nexus-1.0/nexus-mail/staging/tls/{mail.crt,mail.key,ca.crt}`, `dkim/<domena>/{rsa.key,ed25519.key}` |
 | dane | `/danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/<production|staging>/nexus-mail/data/{postgres,valkey}` (przedsionek także `stalwart`, `stalwart-credentials`) |
 | Nexus Home etapu | `NEXUS_HOME_KLUCZE_APLIKACJI` z `nexus-mail`, `NEXUS_HOME_OIDC_ADRESY_KLIENTOW` dla `nexus-mail-web` (`https://<host>/auth/callback`), `nexus-mail-account-center` (`…/ustawienia/auth/callback`), `nexus-mail-admin` (`…/admin/auth/callback`); wylogowanie: `https://<host>/`, `…/ustawienia/`, `…/admin/` |
 | brama | `repozytorium/platforma/caddy` (`poczta.`, `test-poczta.`) |
