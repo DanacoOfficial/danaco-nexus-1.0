@@ -483,7 +483,7 @@ print(f'{len(dziedziny())} dziedzin, {liczba_programow()} programów, instrukcja
     TYMCZASOWE+=("$KLIENCI")
     rm -rf "$KLIENCI"
     # shellcheck disable=SC2094
-    NEXUS_KONFIGURACJA_PRODUKCJI="$(konfiguracja_etapu produkcja)" bash "$KORZEN_KODU/deploy/wydania/klienci.sh" "$KLIENCI" 2>>"$DZIENNIK" | tee -a "$DZIENNIK" >&2
+    NEXUS_SEKRETY_PRODUKCJI="$(sekrety_etapu produkcja)" bash "$KORZEN_KODU/deploy/wydania/klienci.sh" "$KLIENCI" 2>>"$DZIENNIK" | tee -a "$DZIENNIK" >&2
   fi
 
   if [ "$BEZ_BRAMKI" != "--bez-bramki" ] && [ "${NEXUS_BRAMKA_PELNA:-0}" = 1 ] && [ "$WYBOR_TESTOW" = pelny ]; then

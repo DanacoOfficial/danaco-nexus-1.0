@@ -145,6 +145,7 @@ Zespół Nexusa (programiści i agenci) oraz bramka wydań `deploy/wydania`.
 | `test_skrzynki_uzgodnienie.py` | Cykl życia skrzynek: wstrzymanie po wygaśnięciu subskrypcji, eksport i skasowanie po 30 dniach | zespół (git) | tak |
 | `test_speech.py` | Testy transkrypcji mowy (faster-whisper) | zespół (git) | tak |
 | `test_srodowisko.py` | Plik `.env.example` musi dać się wczytać i powłoką, i systemd | zespół (git) | tak |
+| `test_assetlinks.py` | Testy `/.well-known/assetlinks.json` (odciski aplikacji Android) i flagi `GET /api/urzadzenia/nexus-one` | zespół (git) | tak |
 | `test_start.py` | Testy modułu „start”: pobieranie instalatorów, Web Push, zadania w toku, tryb osadzony | zespół (git) | tak |
 | `test_start_cli_sprzatanie.py` | Nieudany start CLI nie zostawia otwartego mostu MCP ani katalogów zadania | zespół (git) | tak |
 | `test_sumy_programow.py` | Sumy programów agenta w rejestrze katalogu (Z80): skrypt Operatora i kontrola doctor | zespół (git) | tak |
