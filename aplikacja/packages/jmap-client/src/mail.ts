@@ -1,9 +1,11 @@
 import type { JmapClient } from './client.js';
+import { type DraftInput, draftObject } from './draft.js';
 import {
   CAPABILITIES,
   type ChangesResponse,
   type Comparator,
   type Email,
+  type EmailAddress,
   type EmailFilterCondition,
   type EmailSubmission,
   type Filter,
@@ -48,9 +50,24 @@ export const READER_PROPERTIES = [
   'textBody',
   'htmlBody',
   'attachments',
+  'header:Authentication-Results:asText:all',
+  'header:Disposition-Notification-To:asText',
+  'header:Importance:asText',
+  'header:X-Priority:asText',
 ] as const;
 
 const SUBMIT = [CAPABILITIES.mail, CAPABILITIES.submission];
+
+/** The server refused a folder change; `type` is its reason, for example `mailboxHasEmail` or `invalidProperties`. */
+export class MailboxError extends Error {
+  constructor(
+    readonly type: string,
+    readonly description: string | null,
+  ) {
+    super(`Folder not changed: ${type}${description ? ` (${description})` : ''}`);
+    this.name = 'MailboxError';
+  }
+}
 
 export interface PageRequest {
   filter?: Filter<EmailFilterCondition>;
@@ -58,19 +75,6 @@ export interface PageRequest {
   position?: number;
   limit: number;
   collapseThreads?: boolean;
-}
-
-export interface DraftInput {
-  identity: Pick<Identity, 'name' | 'email'>;
-  to: { name?: string | null; email: string }[];
-  cc?: { name?: string | null; email: string }[];
-  bcc?: { name?: string | null; email: string }[];
-  subject: string;
-  textBody: string;
-  htmlBody?: string;
-  inReplyTo?: string[];
-  references?: string[];
-  attachments?: { blobId: Id; type: string; name: string; size: number }[];
 }
 
 /**
@@ -102,6 +106,39 @@ export class MailApi {
     onDestroyRemoveEmails?: boolean;
   }): Promise<SetResponse<Mailbox>> {
     return this.client.call('Mailbox/set', { accountId: this.accountId, ...changes });
+  }
+
+  private async changeMailboxes(
+    changes: Parameters<MailApi['setMailboxes']>[0],
+    key: string,
+  ): Promise<Partial<Mailbox> & { id: Id }> {
+    const result = await this.setMailboxes(changes);
+    const failure = result.notCreated?.[key] ?? result.notUpdated?.[key] ?? result.notDestroyed?.[key];
+    if (failure) throw new MailboxError(failure.type, failure.description ?? null);
+    return result.created?.[key] ?? { id: key };
+  }
+
+  /** Creates a folder under `parentId` (null for the top level) and returns its id. */
+  async createMailbox(name: string, parentId: Id | null): Promise<Id> {
+    const created = await this.changeMailboxes({ create: { folder: { name, parentId } } }, 'folder');
+    return created.id;
+  }
+
+  async renameMailbox(id: Id, name: string): Promise<void> {
+    await this.changeMailboxes({ update: { [id]: { name } } }, id);
+  }
+
+  async moveMailbox(id: Id, parentId: Id | null): Promise<void> {
+    await this.changeMailboxes({ update: { [id]: { parentId } } }, id);
+  }
+
+  async setSubscribed(id: Id, subscribed: boolean): Promise<void> {
+    await this.changeMailboxes({ update: { [id]: { isSubscribed: subscribed } } }, id);
+  }
+
+  /** Deletes a folder; its messages go along only when `withMessages` is set (otherwise the server refuses a non-empty one). */
+  async destroyMailbox(id: Id, withMessages: boolean): Promise<void> {
+    await this.changeMailboxes({ destroy: [id], onDestroyRemoveEmails: withMessages }, id);
   }
 
   /** A page of the message list with its metadata, in one request (query + get by reference). */
@@ -141,6 +178,50 @@ export class MailApi {
 
   async emailChanges(sinceState: string, maxChanges = 500): Promise<ChangesResponse> {
     return this.client.call('Email/changes', { accountId: this.accountId, sinceState, maxChanges });
+  }
+
+  /** Ids of the messages matching a filter (up to `limit`), for actions on a whole folder or search. */
+  async queryIds(filter: Filter<EmailFilterCondition> | undefined, limit: number): Promise<Id[]> {
+    const result = await this.client.call<QueryResponse>('Email/query', {
+      accountId: this.accountId,
+      filter: filter ?? null,
+      sort: [{ property: 'receivedAt', isAscending: false }],
+      limit,
+    });
+    return result.ids;
+  }
+
+  /** The message as received (RFC 5322 source), for "show source" and `.eml` download. */
+  async rawMessage(blobId: Id, name: string): Promise<Response> {
+    return this.client.download(this.accountId, blobId, name, 'message/rfc822');
+  }
+
+  /** Download URL of the message source; the browser saves it under `name`. */
+  async rawMessageUrl(blobId: Id, name: string): Promise<string> {
+    return this.client.downloadUrl(this.accountId, blobId, name, 'message/rfc822');
+  }
+
+  /** Sends a read receipt (MDN, RFC 9007) for a message whose sender asked for one. */
+  async sendReadReceipt(emailId: Id, identityId: Id, subject: string, text: string): Promise<void> {
+    const result = await this.client.call<{ notSent?: Record<string, { type: string }> | null }>(
+      'MDN/send',
+      {
+        accountId: this.accountId,
+        identityId,
+        send: {
+          receipt: {
+            forEmailId: emailId,
+            subject,
+            textBody: text,
+            reportingUA: 'Nexus Mail',
+            disposition: { actionMode: 'manual-action', sendingMode: 'mdn-sent-manually', type: 'displayed' },
+          },
+        },
+      },
+      [CAPABILITIES.mail, CAPABILITIES.mdn],
+    );
+    const failure = result.notSent?.['receipt'];
+    if (failure) throw new Error(`Read receipt not sent: ${failure.type}`);
   }
 
   async threads(ids: readonly Id[]): Promise<GetResponse<Thread>> {
@@ -184,34 +265,45 @@ export class MailApi {
     return this.client.call('Identity/get', { accountId: this.accountId, ids: null }, SUBMIT);
   }
 
+  /** Creates (no `id`) or updates an identity: sender name and address, reply-to, Bcc and signatures. */
+  async saveIdentity(input: {
+    id?: Id;
+    name: string;
+    email?: string;
+    replyTo: EmailAddress[] | null;
+    bcc: EmailAddress[] | null;
+    textSignature: string;
+    htmlSignature: string;
+  }): Promise<Id> {
+    const { id, email, ...fields } = input;
+    const result = await this.client.call<SetResponse<Identity>>(
+      'Identity/set',
+      {
+        accountId: this.accountId,
+        ...(id ? { update: { [id]: fields } } : { create: { identity: { ...fields, email: email ?? '' } } }),
+      },
+      SUBMIT,
+    );
+    const failure = id ? result.notUpdated?.[id] : result.notCreated?.['identity'];
+    if (failure)
+      throw new Error(
+        `Identity not saved: ${failure.type}${failure.description ? ` (${failure.description})` : ''}`,
+      );
+    return id ?? result.created?.['identity']?.id ?? '';
+  }
+
+  async deleteIdentity(id: Id): Promise<void> {
+    const result = await this.client.call<SetResponse<Identity>>(
+      'Identity/set',
+      { accountId: this.accountId, destroy: [id] },
+      SUBMIT,
+    );
+    const failure = result.notDestroyed?.[id];
+    if (failure) throw new Error(`Identity not deleted: ${failure.type}`);
+  }
+
   static draftObject(input: DraftInput, draftsMailboxId: Id): Record<string, unknown> {
-    const address = (entry: { name?: string | null; email: string }) => ({
-      name: entry.name ?? null,
-      email: entry.email,
-    });
-    const bodyValues: Record<string, { value: string }> = { text: { value: input.textBody } };
-    if (input.htmlBody !== undefined) bodyValues['html'] = { value: input.htmlBody };
-    return {
-      mailboxIds: { [draftsMailboxId]: true },
-      keywords: { $draft: true, $seen: true },
-      from: [address(input.identity)],
-      to: input.to.map(address),
-      cc: (input.cc ?? []).map(address),
-      bcc: (input.bcc ?? []).map(address),
-      subject: input.subject,
-      ...(input.inReplyTo ? { inReplyTo: input.inReplyTo } : {}),
-      ...(input.references ? { references: input.references } : {}),
-      bodyValues,
-      textBody: [{ partId: 'text', type: 'text/plain' }],
-      ...(input.htmlBody !== undefined ? { htmlBody: [{ partId: 'html', type: 'text/html' }] } : {}),
-      attachments: (input.attachments ?? []).map((attachment) => ({
-        blobId: attachment.blobId,
-        type: attachment.type,
-        name: attachment.name,
-        size: attachment.size,
-        disposition: 'attachment',
-      })),
-    };
+    return draftObject(input, draftsMailboxId);
   }
 
   /**
