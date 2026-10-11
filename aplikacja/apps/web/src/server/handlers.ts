@@ -1,5 +1,6 @@
 import { authRoutes, readCookie, SESSION_COOKIE } from '@nexus-mail/bff';
 import { proxyAssistant } from './assistant';
+import { externalAccountCallback, proxyControlPlane } from './control-plane';
 import { proxyImage } from './image-proxy';
 import { proxyJmap } from './proxy';
 import { PRINT_LABELS, renderEmail } from './render';
@@ -37,6 +38,28 @@ export function assistant(request: Request, task: string): Promise<Response> {
     sessionId: readCookie(request.headers.get('cookie'), SESSION_COOKIE),
     ...(fetch ? { fetch } : {}),
   });
+}
+
+function controlContext() {
+  const { auth, controlPlaneUrl, publicOrigin, fetch } = runtime();
+  return (request: Request) => ({
+    sessions: auth.sessions,
+    oidc: auth.oidc,
+    controlPlaneUrl,
+    publicOrigin,
+    sessionId: readCookie(request.headers.get('cookie'), SESSION_COOKIE),
+    ...(fetch ? { fetch } : {}),
+  });
+}
+
+/** `/api/control/{path}` — person-level routes of the control plane with the session's token. */
+export function control(request: Request, path: string): Promise<Response> {
+  return proxyControlPlane(request, path, controlContext()(request));
+}
+
+/** `/auth/external/callback` — return of a person from a mail provider's consent page. */
+export function externalCallback(request: Request): Promise<Response> {
+  return externalAccountCallback(request, controlContext()(request));
 }
 
 /** `/api/render?account=…&email=…&remote=1&theme=dark` — the reader frame document. */

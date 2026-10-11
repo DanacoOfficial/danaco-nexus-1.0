@@ -2,10 +2,12 @@
  * Interface texts of the webmail. Polish is the primary language, English the second; keys are
  * identical, so a missing translation fails type checking.
  */
+import { enAccounts, plAccounts } from './messages-accounts';
 import { enWebmail, plWebmail } from './messages-webmail';
 
 const pl = {
   ...plWebmail,
+  ...plAccounts,
   appName: 'Nexus Mail',
   compose: 'Nowa wiadomość',
   folders: 'Foldery',
@@ -102,7 +104,7 @@ const pl = {
   newMailNotification: 'Nowa poczta',
   assistant: 'Copilot',
   assistantPrivacy:
-    'Copilot widzi tylko otwartą rozmowę i tylko po wybraniu zadania. Niczego nie wysyła sam.',
+    'Copilot widzi tylko materiał potrzebny do wybranego zadania i tylko po jego wybraniu. Niczego nie wysyła ani nie zmienia bez Twojego potwierdzenia.',
   assistantSummarize: 'Streść',
   assistantReply: 'Szkic odpowiedzi',
   assistantEvent: 'Wydarzenie z wiadomości',
@@ -156,6 +158,7 @@ export type MessageKey = keyof typeof pl;
 
 const en: Record<MessageKey, string> = {
   ...enWebmail,
+  ...enAccounts,
   appName: 'Nexus Mail',
   compose: 'New message',
   folders: 'Folders',
@@ -252,7 +255,7 @@ const en: Record<MessageKey, string> = {
   newMailNotification: 'New mail',
   assistant: 'Copilot',
   assistantPrivacy:
-    'Copilot sees only the open conversation and only when you pick a task. It never sends anything by itself.',
+    'Copilot sees only the material the chosen task needs, and only after you choose it. It never sends or changes anything without your confirmation.',
   assistantSummarize: 'Summarize',
   assistantReply: 'Draft a reply',
   assistantEvent: 'Event from message',

@@ -23,12 +23,14 @@ import {
 } from '@nexus-mail/jmap-client';
 import type { Editor } from '@tiptap/react';
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import type { AssistantMail } from '../client/assistant';
 import { seedCompose, type ComposeSeed } from '../client/compose-seed';
 import { checkCompose, type ComposeFields, type Composer } from '../client/composer';
 import type { QueuedMessage } from '../client/queued-message';
 import { useNarrow } from '../client/use-narrow';
 import type { UploadQueue } from '../client/uploads';
 import type { MessageKey } from '../i18n/messages';
+import { ComposeAssistant } from './compose-assistant';
 import { useFocusTrap } from './dialog';
 import { MenuButton } from './menu-button';
 import { RichEditor, setSignature } from './rich-editor';
@@ -59,6 +61,10 @@ export interface ComposePanelProps {
   onSent: (undo: (() => void) | null) => void;
   onQueued: (kind: 'send' | 'draft') => void;
   onUndone: () => void;
+  /** The deployment has an assistant: offers "Help me write", "Correct" and "Shorten". */
+  assistant?: boolean;
+  /** The conversation this message answers, for the assistant. */
+  assistantContext?: AssistantMail[];
 }
 
 /** Pictures not yet uploaded are `data:` URLs in the editor; this finds them again by content. */
@@ -293,6 +299,17 @@ export function ComposePanel(props: ComposePanelProps) {
         .run();
   }
 
+  function applyAssistantText(text: string, mode: 'replace' | 'insert') {
+    dirty.current = true;
+    if (plain) {
+      touch({ text: mode === 'replace' || !fields.text ? text : `${fields.text}\n\n${text}` });
+      return;
+    }
+    const chain = editorRef.current?.chain().focus();
+    if (mode === 'replace') chain?.setContent(textToHtml(text)).run();
+    else chain?.insertContent(textToHtml(text)).run();
+  }
+
   function switchMode(toPlain: boolean) {
     const editor = editorRef.current;
     if (toPlain && editor) touch({ text: htmlToText(editor.getHTML(), dom) });
@@ -466,6 +483,14 @@ export function ComposePanel(props: ComposePanelProps) {
                 <span>{t.requestReceipt}</span>
               </label>
             </div>
+          ) : null}
+          {props.assistant ? (
+            <ComposeAssistant
+              t={t}
+              context={props.assistantContext ?? []}
+              currentText={() => (plain ? fields.text : htmlToText(editorRef.current?.getHTML() ?? '', dom))}
+              apply={applyAssistantText}
+            />
           ) : null}
           {plain ? (
             <textarea

@@ -8,6 +8,8 @@ import { FolderManager } from '../folder-manager';
 import { RulesPanel } from '../rules-panel';
 import { VacationPanel } from '../vacation-panel';
 import { AppearanceSection } from './appearance-section';
+import { AssistantSection } from './assistant-section';
+import { ExternalAccountsSection } from './external-accounts-section';
 import { CategoriesSection } from './categories-section';
 import type { SettingsContext } from './context';
 import { DelegationSection } from './delegation-section';
@@ -31,6 +33,8 @@ const LABELS: Record<SettingsSection, MessageKey> = {
   delegation: 'settingsDelegation',
   notifications: 'settingsNotifications',
   appPasswords: 'appPasswords',
+  accounts: 'accountsTitle',
+  assistant: 'assistant',
   offline: 'settingsOffline',
 };
 
@@ -109,10 +113,19 @@ export function SettingsPage({ context, section, onSection }: SettingsPageProps)
             onClose={context.onClose}
           />
         );
+      case 'accounts':
+        return context.external ? <ExternalAccountsSection t={t} api={context.external} /> : null;
+      case 'assistant':
+        return context.assistantPolicy ? <AssistantSection t={t} api={context.assistantPolicy} /> : null;
       case 'offline':
         return <OfflineSection {...context} />;
     }
   }
+
+  const sections = SETTINGS_SECTIONS.filter(
+    (entry) =>
+      (entry !== 'accounts' || context.external) && (entry !== 'assistant' || context.assistantPolicy),
+  );
 
   return (
     <div className="flex min-h-0 flex-1 flex-col overflow-y-auto lg:flex-row">
@@ -129,7 +142,7 @@ export function SettingsPage({ context, section, onSection }: SettingsPageProps)
               onSection(event.target.value as SettingsSection);
             }}
           >
-            {SETTINGS_SECTIONS.map((entry) => (
+            {sections.map((entry) => (
               <option key={entry} value={entry}>
                 {t[LABELS[entry]]}
               </option>
@@ -137,7 +150,7 @@ export function SettingsPage({ context, section, onSection }: SettingsPageProps)
           </select>
         </label>
         <ul className="hidden flex-col gap-0.5 lg:flex">
-          {SETTINGS_SECTIONS.map((entry) => (
+          {sections.map((entry) => (
             <li key={entry}>
               <button
                 type="button"

@@ -14,6 +14,8 @@ export const SETTINGS_SECTIONS = [
   'delegation',
   'notifications',
   'appPasswords',
+  'accounts',
+  'assistant',
   'offline',
 ] as const;
 export type SettingsSection = (typeof SETTINGS_SECTIONS)[number];
