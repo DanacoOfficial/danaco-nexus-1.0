@@ -9,6 +9,8 @@ from __future__ import annotations
 from fastapi import Request
 from fastapi.responses import JSONResponse
 
+ZRODLO_NEXUS_ONE = "nexus-one"
+ZRODLO_NEXUS_MAIL = "nexus-mail"
 KOD_BRAK_USLUGI = "wymagana_usluga_nexus"
 KOD_BRAK_KREDYTOW = "brak_kredytow"
 KOMUNIKAT_BRAK_USLUGI = "Ta funkcja wymaga aktywnego planu Nexus. Wybierz plan w Nexus Home."
@@ -29,9 +31,22 @@ class OdmowaUslugi(Exception):
         )
 
 
+def zrodlo_klienta(klient: str) -> str:
+    """Źródło rozmowy i odsyłacza zakupu z klienta tokenu Home (``client_id``/``azp``).
+
+    Klienty ``nexus-mail-*`` to Nexus Mail, każdy inny (``nexus-one-*``) to Nexus One.
+    """
+    return ZRODLO_NEXUS_MAIL if klient.startswith("nexus-mail") else ZRODLO_NEXUS_ONE
+
+
 def zakup_url(request: Request) -> str:
-    """Panel konta w Nexus Home etapu, gdzie wybiera się plan (przedsionek ma własny adres Home)."""
-    return f"{request.app.state.settings.home_url.rstrip('/')}/konto?z=nexus-one"
+    """Panel konta w Nexus Home etapu, gdzie wybiera się plan (przedsionek ma własny adres Home).
+
+    Parametr ``z`` wskazuje aplikację, z której klient przyszedł (klient tokenu).
+    """
+    token = getattr(request.state, "token_oidc", None)
+    zrodlo = zrodlo_klienta(token.klient) if token is not None else ZRODLO_NEXUS_ONE
+    return f"{request.app.state.settings.home_url.rstrip('/')}/konto?z={zrodlo}"
 
 
 def brak_kredytow(request: Request, komunikat: str) -> OdmowaUslugi:

@@ -127,8 +127,8 @@ def test_plan_kupiony_przed_chwila_dziala_od_razu(
     assert _wyslij(client).status_code == 202  # type: ignore[attr-defined]
 
 
-def test_home_sprzed_umowy_wpuszcza_oplacony_plan(settings: Settings, home: AtrapaHome) -> None:  # noqa: F811
-    """Bez ``nexus_uslugi`` w odpowiedzi Home asystent należy do aktywnego planu płatnego."""
+def test_brak_uslug_w_odpowiedzi_home_zamyka_asystenta(settings: Settings, home: AtrapaHome) -> None:  # noqa: F811
+    """Bez ``nexus_uslugi`` w odpowiedzi Home asystent jest zamknięty także dla opłaconego planu."""
     oplacony = home.konto(plan="pro", uslugi=None, krotnosc_agenta=None).sub
     bez_planu = home.bez_planu(uslugi=None, krotnosc_agenta=None).sub
 
@@ -144,7 +144,7 @@ def test_home_sprzed_umowy_wpuszcza_oplacony_plan(settings: Settings, home: Atra
             await database.close()
 
     z_planem, bez = asyncio.run(run())
-    assert z_planem == asystent.DostepAsystenta(asystent=True, krotnosc=None)
+    assert z_planem == asystent.DostepAsystenta(asystent=False, krotnosc=None)
     assert bez.asystent is False
 
 

@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import uuid
 from datetime import datetime, time, timedelta
 from typing import Any
 
@@ -20,12 +21,14 @@ from pydantic import BaseModel, Field
 from nexus.calendar import CalendarClient, CalendarError, CalendarNotConfigured, EventData, When
 from nexus.chmura_konta import BladKontaChmury
 from nexus.db import ADMIN_OWNER, utcnow
+from nexus.home.klient import BladHome
 from nexus.home.usluga import OdmowaUslugi, wymagaj_uslugi, zakup_url
 from nexus.home.zasob import TokenDostepu, sprawdz_token_dostepu
 from nexus.nexus_one import chmura
 from nexus.nexus_one.katalog_zasad import katalog_json
 from nexus.nexus_one.zasady import zasady_profilu
 from nexus.platnosci import kredyty
+from nexus.platnosci.uprawnienia import limity_uzytkownika
 
 router = APIRouter(prefix="/api/nexus-one", tags=["nexus-one"])
 logger = logging.getLogger(__name__)
@@ -33,9 +36,25 @@ logger = logging.getLogger(__name__)
 BEZ_PAMIECI = {"Cache-Control": "no-store"}
 KOD_BRAK_SYNCHRONIZACJI = "wymagana_synchronizacja_chmury"
 KOMUNIKAT_BRAK_SYNCHRONIZACJI = (
-    "Chmura w przeglądarce (WebDAV) jest w planach Professional i Ultra AI. "
-    "Plan zmienisz w panelu konta Nexus Home."
+    "Chmura w przeglądarce (WebDAV) wymaga planu z synchronizacją. Plan zmienisz w panelu konta Nexus Home."
 )
+
+
+async def komunikat_braku_synchronizacji(request: Request, owner: uuid.UUID) -> str:
+    """Komunikat z nazwą planu konta (dane Home); bez odpowiedzi Home — tekst ogólny."""
+    try:
+        limity = await limity_uzytkownika(request.app.state.settings, owner)
+    except (BladHome, OSError) as blad:
+        logger.warning("Plan konta %s nieznany przy odmowie chmury: %s", owner, blad)
+        return KOMUNIKAT_BRAK_SYNCHRONIZACJI
+    if not limity.nazwa_planu:
+        return KOMUNIKAT_BRAK_SYNCHRONIZACJI
+    return (
+        f"Plan {limity.nazwa_planu} nie obejmuje synchronizacji, więc chmura w przeglądarce (WebDAV) "
+        "jest niedostępna. Plan z synchronizacją wybierzesz w panelu konta Nexus Home."
+    )
+
+
 #: Najwięcej wydarzeń w odpowiedzi ``kalendarz/nastepne`` (karta „Następne” nowej karty).
 NASTEPNE_WYDARZENIA = 3
 
@@ -94,9 +113,8 @@ async def chmura_dostep(request: Request) -> JSONResponse:
             getattr(request.app.state, "cloud_transport", None),
         )
     except chmura.BrakKontaChmury:
-        raise OdmowaUslugi(
-            KOD_BRAK_SYNCHRONIZACJI, KOMUNIKAT_BRAK_SYNCHRONIZACJI, zakup_url(request)
-        ) from None
+        komunikat = await komunikat_braku_synchronizacji(request, token.owner_id)
+        raise OdmowaUslugi(KOD_BRAK_SYNCHRONIZACJI, komunikat, zakup_url(request)) from None
     except (chmura.BladHaslaChmury, BladKontaChmury, httpx.HTTPError, OSError) as blad:
         logger.warning("Dostęp WebDAV Nexus One konta %s: %s", token.owner_id, blad)
         return _odmowa(
