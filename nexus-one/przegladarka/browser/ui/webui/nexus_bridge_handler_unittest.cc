@@ -56,7 +56,10 @@ class FakeDelegate : public NexusBridgeDelegate {
   }
   void ReadActivePageFile(int64_t max_bytes, FileCallback callback) override {
     file_limits.push_back(max_bytes);
-    std::move(callback).Run(active_file);
+    std::move(callback).Run(active_file
+                                ? base::expected<ActiveFile, ActiveFileError>(
+                                      *active_file)
+                                : base::unexpected(active_file_error));
   }
   void GetActivePageContent(PageCallback callback) override {
     std::move(callback).Run(page);
@@ -155,6 +158,7 @@ class FakeDelegate : public NexusBridgeDelegate {
   bool signed_in = true;
   std::optional<PageContent> page;
   std::optional<ActiveFile> active_file;
+  ActiveFileError active_file_error = ActiveFileError::kNotPdf;
   std::vector<int64_t> file_limits;
   std::vector<PageContent> open_tabs;
   std::vector<std::string> scopes;
@@ -596,8 +600,19 @@ TEST_F(NexusBridgeHandlerTest, HandsOverTheOpenPdfAsBase64WithinTheLimit) {
   EXPECT_EQ(*answer.FindString("data"),
             base::Base64Encode(std::string("%PDF-1.7\n\0x", 11)));
   EXPECT_EQ(delegate_->file_limits,
-            (std::vector<int64_t>{NexusBridgeHandler::kMaxDownloadBytes,
-                                  NexusBridgeHandler::kMaxDownloadBytes}));
+            (std::vector<int64_t>{NexusBridgeHandler::kMaxPdfBytes,
+                                  NexusBridgeHandler::kMaxPdfBytes}));
+  EXPECT_LT(NexusBridgeHandler::kMaxPdfBytes,
+            NexusBridgeHandler::kMaxDownloadBytes);
+}
+
+TEST_F(NexusBridgeHandlerTest, NamesTheReasonAPdfWasNotHandedOver) {
+  delegate_->active_file_error = ActiveFileError::kTooLarge;
+  EXPECT_EQ(ErrorCode(Send("getActivePageFile")), "file_too_large");
+  delegate_->active_file_error = ActiveFileError::kUnreadable;
+  EXPECT_EQ(ErrorCode(Send("getActivePageFile")), "no_file");
+  delegate_->active_file_error = ActiveFileError::kNotPdf;
+  EXPECT_EQ(ErrorCode(Send("getActivePageFile")), "no_file");
 }
 
 TEST_F(NexusBridgeHandlerTest, SharesOpenWebTabsWithinOneBudget) {

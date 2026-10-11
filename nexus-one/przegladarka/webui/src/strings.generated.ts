@@ -9,6 +9,7 @@ export const englishStrings = {
   retry: "Try again",
   errorTitle: "Something went wrong",
   signedOut: "Sign in to your Nexus account to use this feature.",
+  pdfTooLarge: "This PDF is larger than 20 MB. Download it and add it from the Cloud panel instead.",
   signIn: "Sign in",
   offline: "Cannot reach Nexus services. Check your connection.",
   delete: "Delete",

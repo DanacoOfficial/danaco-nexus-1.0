@@ -217,6 +217,12 @@ describe('assistant panel', () => {
     await second.pageTask('summarize');
     await settle(second);
     expect(textOf(second)).toContain('Something went wrong');
+    bridge.getActivePageContent.mockRejectedValueOnce(
+      Object.assign(new Error('Too large'), { name: 'BridgeError', code: 'file_too_large' }),
+    );
+    await second.pageTask('summarize');
+    await settle(second);
+    expect(textOf(second)).toContain('larger than 20 MB');
 
     document.body.replaceChildren();
     bridge.getServiceConfig.mockRejectedValueOnce(new Error('bridge'));

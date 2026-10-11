@@ -21,6 +21,7 @@ inline constexpr webui::LocalizedString kNexusWebUIStrings[] = {
     {"retry", IDS_NEXUS_WEBUI_RETRY},
     {"errorTitle", IDS_NEXUS_WEBUI_ERROR},
     {"signedOut", IDS_NEXUS_WEBUI_SIGNED_OUT},
+    {"pdfTooLarge", IDS_NEXUS_WEBUI_PDF_TOO_LARGE},
     {"signIn", IDS_NEXUS_WEBUI_SIGN_IN},
     {"offline", IDS_NEXUS_WEBUI_OFFLINE},
     {"delete", IDS_NEXUS_WEBUI_DELETE},

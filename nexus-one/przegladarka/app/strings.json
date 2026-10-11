@@ -11,6 +11,7 @@
     { "name": "IDS_NEXUS_WEBUI_RETRY", "desc": "Button that repeats a failed action.", "en": "Try again", "pl": "Spróbuj ponownie", "js": "retry" },
     { "name": "IDS_NEXUS_WEBUI_ERROR", "desc": "Heading of an error message.", "en": "Something went wrong", "pl": "Coś poszło nie tak", "js": "errorTitle" },
     { "name": "IDS_NEXUS_WEBUI_SIGNED_OUT", "desc": "Message shown when the feature needs a signed-in Nexus account.", "en": "Sign in to your Nexus account to use this feature.", "pl": "Zaloguj się do konta Nexus, aby korzystać z tej funkcji.", "js": "signedOut" },
+    { "name": "IDS_NEXUS_WEBUI_PDF_TOO_LARGE", "desc": "Message shown when the open PDF is too large to hand to Nexus.", "en": "This PDF is larger than 20 MB. Download it and add it from the Cloud panel instead.", "pl": "Ten plik PDF jest większy niż 20 MB. Pobierz go i dodaj z panelu Cloud.", "js": "pdfTooLarge" },
     { "name": "IDS_NEXUS_WEBUI_SIGN_IN", "desc": "Button that starts signing in to a Nexus account.", "en": "Sign in", "pl": "Zaloguj się", "js": "signIn" },
     { "name": "IDS_NEXUS_WEBUI_OFFLINE", "desc": "Error when a Nexus service cannot be reached.", "en": "Cannot reach Nexus services. Check your connection.", "pl": "Brak połączenia z usługami Nexus. Sprawdź sieć.", "js": "offline" },
     { "name": "IDS_NEXUS_WEBUI_DELETE", "desc": "Button that deletes an item.", "en": "Delete", "pl": "Usuń", "js": "delete" },
