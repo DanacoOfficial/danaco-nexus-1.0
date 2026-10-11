@@ -184,16 +184,19 @@ export function ContactsPage({
               const file = event.target.files?.[0];
               event.target.value = '';
               if (!file || !book) return;
-              void file.text().then((text) =>
-                controller.importFile(text, /\.csv$/i.test(file.name) ? 'csv' : 'vcard', book.id).then(
+              void file
+                .text()
+                .then((text) =>
+                  controller.importFile(text, /\.csv$/i.test(file.name) ? 'csv' : 'vcard', book.id),
+                )
+                .then(
                   (count) => {
                     onToast(t.contactImported.replace('{count}', String(count)));
                   },
                   () => {
                     onToast(t.contactImportFailed);
                   },
-                ),
-              );
+                );
             }}
           />
           <button
