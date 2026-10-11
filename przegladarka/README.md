@@ -13,7 +13,7 @@ Drzewo Chromium leży obok (`../chromium/src`), a to repozytorium jest w nim wid
 | `app/` | zasoby tekstowe GRIT (`strings.json` → `nexus_strings.grd`, tłumaczenia `.xtb`) |
 | `build/args/` | argumenty GN wariantów: Linux x64/arm64, Windows x64/arm64, macOS x64/arm64 |
 | `build/config/` | argumenty GN Nexus (adresy usług) |
-| `scripts/` | `sync.sh`, `apply-patches.sh`, `export-patches.sh`, `build.sh`, `package.sh`, `rebrand-strings.py`, `generate-strings.py` |
+| `scripts/` | `sync.sh`, `apply-patches.sh`, `export-patches.sh`, `build.sh`, `package.sh` (Linux), `package-windows.sh`, `sign-windows.sh`, `rebrand-strings.py`, `generate-strings.py`, `syntax-check.py` |
 
 ## Praca z łatkami
 
@@ -24,8 +24,12 @@ scripts/build.sh linux-x64-testing chrome nexus_unittests
 scripts/export-patches.sh         # zmiany w drzewie Chromium → patches/<obszar>.patch
 ```
 
+Łatki Windows aktualizacji automatycznych (ADR-0050): 120 (identyfikator aplikacji `app_guid` w trybie instalacji)
+i 180 (rejestracja w aktualizatorze: ścieżka `Software\Danaco\Update\Clients`, strona „O programie” przez
+`version_updater_win.cc`).
+
 Każda zmiana w plikach Chromium musi należeć do obszaru z `patches/areas.txt`
-(`export-patches.sh --check` w CI). Nazwa „Chromium” w tekstach interfejsu jest podmieniana
+(`export-patches.sh --check` przy zmianie łatek; bramka CI przeglądarki jest do odtworzenia, `docs/validation/gates.md`). Nazwa „Chromium” w tekstach interfejsu jest podmieniana
 skryptem przy nakładaniu, nie łatką — pliki tłumaczeń zmieniają się w każdym wydaniu.
 
 ## Testy

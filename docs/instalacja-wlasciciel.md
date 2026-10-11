@@ -1,9 +1,11 @@
 # Nexus One (wersja nexus-one2) — instalacja i sprawdzenie
 
 ## Windows
-1. Uruchom instalator `dist/windows/NexusOne2-<wersja>-win-x64.exe` (instalacja dla bieżącego
-   użytkownika, bez uprawnień administratora). Instalator nie jest jeszcze podpisany certyfikatem
-   (BLOCKERS B-05) — Windows SmartScreen pokaże ostrzeżenie: „Więcej informacji” → „Uruchom mimo to”.
+1. Uruchom `dist/windows/NexusOneSetup.exe` (wynik `przegladarka/scripts/package-windows.sh`; instalacja dla
+   bieżącego użytkownika, bez uprawnień administratora; instaluje aktualizator i pobiera przeglądarkę z serwera
+   aktualizacji, więc wymaga opublikowanego wydania) albo pełny instalator `NexusOne-<wersja>-win-x64.exe`.
+   Instalator nie jest jeszcze podpisany certyfikatem (BLOCKERS B-05) — Windows SmartScreen pokaże ostrzeżenie:
+   „Więcej informacji” → „Uruchom mimo to”. Stare pliki wydań 1001–1004 nazywają się `NexusOne2-…`.
 2. Przeglądarka instaluje się w `%LOCALAPPDATA%\Danaco\Nexus One`; skrót „Nexus One” w menu Start
    i na pulpicie. Nowsza wersja instaluje się na starszą (dane profilu zostają).
 3. Pierwsze uruchomienie: strona powitalna → „Zaloguj się” → logowanie kontem Danaco Nexus
@@ -47,10 +49,13 @@ sudo dnf install nexus-one
 ## Znane problemy
 - Jeśli logowanie kończy się stroną Nexusa „Błąd 404 — Tu nic nie ma” na adresie `/oauth/authorize`,
   to service worker aplikacji Nexus przejmuje przekierowanie logowania (BLOCKERS B-13). Poprawka jest
-  w aplikacji Nexus (`/oauth/` w `denylist` service workera); przeglądarka nic tu nie zmieni.
+  w aplikacji Nexus (`/oauth/` w `denylist` service workera); przeglądarka nic tu nie zmieni. Od ADR-0051
+  wystawcą logowania jest Nexus Home (`danaco-nexus.pl/oauth/authorize`); czy problem nadal występuje na tym
+  adresie, nie sprawdzono.
 
 ## Czego jeszcze nie ma
 macOS (BLOCKERS B-09), Android (B-10), podpis instalatora Windows (B-05), Google Safe Browsing
-wymaga klucza Google w konfiguracji budowy. Na Windows nowszą wersję instaluje się ręcznie
-instalatorem z `dist/windows` (automatyczne aktualizacje — ADR-0050, w przygotowaniu); na Linuksie
-aktualizuje `apt upgrade` / `dnf upgrade`.
+wymaga klucza Google w konfiguracji budowy. Na Windows aktualizacje automatyczne (ADR-0050) mają kod i skrypty,
+ale nie zostały zbudowane ani sprawdzone w maszynie Windows; do tego czasu nowszą wersję instaluje się ręcznie
+pełnym instalatorem. Na Linuksie aktualizuje `apt upgrade` / `dnf upgrade`. Publiczna instrukcja dla użytkowników
+to strona produktu `danaco-nexus.pl/nexus-one`.

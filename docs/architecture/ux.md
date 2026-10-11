@@ -5,15 +5,14 @@ Opis doświadczenia użytkownika w stanie zaimplementowanym. Źródła: PRD (`pr
 
 ## Zasady
 - Jeden język wizualny: tokeny W3C z `nexus-design-system` (4 motywy: `light`, `dark`, `midnight`,
-  `amoled`), te same komponenty w Lit (przeglądarka) i React (portale). Motyw
+  `amoled`), komponenty w Lit (przeglądarka; wariant React pakietu jest używany poza przeglądarką). Motyw
   przeglądarki powstaje z tych tokenów (mikser kolorów, ADR-0026); wariant ciemny wybiera się w
   „Kolekcjach” albo na stronie ustawień Nexus.
 - Tam, gdzie Chromium ma dojrzałą stronę (hasła, historia, zakładki, rozszerzenia, pobrania),
   zostaje ona — z motywem i tekstami Nexus. Własne strony powstają tylko dla funkcji Nexus.
 - Dostępność: pełna obsługa klawiaturą, role i nazwy ARIA, widoczny fokus, `prefers-reduced-motion`;
-  każda strona i portal testowane axe bez naruszeń serious/critical.
-- Języki: polski i angielski (GRIT w przeglądarce, słowniki w portalach); język strony = język
-  przeglądarki.
+  każda strona testowana axe bez naruszeń serious/critical.
+- Języki: polski i angielski (GRIT w przeglądarce); język strony = język przeglądarki.
 - Każdy widok danych ma stany: ładowanie, pusty, błąd (z ponowieniem) i treść.
 
 ## Przebieg pierwszego uruchomienia
@@ -33,22 +32,22 @@ Opis doświadczenia użytkownika w stanie zaimplementowanym. Źródła: PRD (`pr
   Pasek adresu pokazuje `chrome://newtab/` jak w Chromium.
 - Sidebar (ADR-0026): Asystent, Cloud, Kolekcje, Notatki, Historia. `Ctrl+Shift+.` pokazuje i
   chowa panel; moduły są też w menu panelu bocznego.
-  - Asystent: rozmowa strumieniowana, wybór modelu, podsumowanie strony, notatka do Kolekcji.
-  - Cloud: pliki, przesyłanie, „Zapisz w Cloud” dla ostatnich pobrań, kopia danych profilu
-    (ADR-0032).
+  - Asystent: rozmowy Nexusa strumieniowane, historia rozmów, rozmowa incognito, podsumowanie strony i
+    otwartych kart, notatka do Kolekcji. Wyboru modelu nie ma: modele wybiera Nexus (ADR-0043).
+  - Cloud: pliki Nexusa (API `/api/cloud`), przesyłanie, „Zapisz w Cloud” dla ostatnich pobrań, kopia
+    ustawień profilu w jednym pliku JSON bez szyfrowania i bez przywracania (ADR-0032).
   - Kolekcje: kolekcje stron, Workspaces (zapis kart okna, otwarcie w nowym oknie), motyw ciemny.
 - Menu aplikacji: pod „Ustawieniami” wpis „Nexus settings” → `chrome://nexus-settings` (konto,
   rodzaj profilu, wygląd, odnośnik do pełnych ustawień).
 - Profil rodzinny: strona z listy filtra rodzica kończy się błędem
   `ERR_BLOCKED_BY_ADMINISTRATOR` (strona błędu Chromium).
 
-## Portale (`my.nexus-one.app`)
-Jeden origin (ADR-0023): Account `/` (profil, bezpieczeństwo, MFA, passkeys, sesje, rodzina,
-subskrypcja), Cloud `/cloud/` (pliki, kosz, kopie przeglądarki, udostępnianie: podgląd, pobieranie lub podmiana pliku przez link — ADR-0037), asystent
-`/assistant/` (rozmowy, ustawienia, klucze dostawców). Wspólny nagłówek z przejściem między
-portalami, link „Przejdź do treści”, komunikaty stanu w regionach `role=status`/`alert`.
+## Konto, pliki i asystent poza przeglądarką
+Portali `my.nexus-one.app` (Account, Cloud, asystent) nie ma: konto prowadzi Nexus Home (ADR-0051), a pliki i
+rozmowy aplikacja Nexus (ADR-0041, ADR-0043). Strona produktu z pobieraniem to `danaco-nexus.pl/nexus-one`
+(repozytorium Nexus Home, `strona/nexus-one.html`).
 
 ## Weryfikacja
 - WebUI przeglądarki: testy Lit + axe (`pnpm -C przegladarka/webui test`), `browser_tests Nexus*`.
-- Portale: testy komponentów w Chromium, Playwright E2E z axe (Account; stos przez bramę portali).
+- Wygląd stron WebUI wymaga zrzutów zbudowanych zasobów (bramka F9, `docs/validation/gates.md`).
 - Pomiar wydajności widoków: `przegladarka/docs/performance.md`.

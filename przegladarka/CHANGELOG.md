@@ -6,6 +6,9 @@ numer wydania Nexus.
 ## [Unreleased]
 
 ### Dodane
+- Windows: rejestracja przeglądarki w Nexus One Updater (łatki 120 i 180, ADR-0050), skrypty `package-windows.sh`
+  (instalator, `NexusOneSetup.exe` z oznaczeniem, sumy) i `sign-windows.sh` (Authenticode, po dostarczeniu
+  certyfikatu); publikacja wydań Windows i wykaz pobrań dla strony produktu (`katalog-wydan.py`).
 - Nowa karta jak na makiecie: kolekcje z opisem zawartości („strony, notatki”), przestrzenie robocze
   z dopiskiem „zsynchronizowane” przy aktywnym Sync.
 - Android: nazwa „Nexus One” i ikony aplikacji (zwykła, adaptacyjna, monochromatyczna).

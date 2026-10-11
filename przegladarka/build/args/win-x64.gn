@@ -3,4 +3,4 @@ import("//nexus/build/args/common.gni")
 import("//nexus/build/args/release.gni")
 target_os = "win"
 target_cpu = "x64"
-# Installer signing happens in the release pipeline (signtool), not in GN.
+# Authenticode signing happens after the build in scripts/sign-windows.sh (osslsigncode), not in GN.

@@ -1,6 +1,7 @@
 # ADR-0033: Panel rodzica i dostarczanie filtra rodzinnego
 
-- Status: zaakceptowana
+- Status: zaakceptowana; panel rodzica (portal Account) usunięty w ADR-0051 — zostały API `sync/apps/api/src/family`
+  i filtr w przeglądarce, klienta panelu nie ma (do zbudowania w Nexus Home albo Nexus One)
 - Data: 2026-09-30
 
 ## Kontekst
