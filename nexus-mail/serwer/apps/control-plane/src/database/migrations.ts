@@ -226,17 +226,4 @@ export const MIGRATIONS: readonly { id: string; sql: string }[] = [
       );
     `,
   },
-  {
-    // Assistant privacy (ADR-0072): a person may restrict the assistant to the local model, and an
-    // organization may require that for all its members.
-    id: '0009_assistant_local_only',
-    sql: `
-      CREATE TABLE assistant_preferences (
-        subject text PRIMARY KEY,
-        local_only boolean NOT NULL DEFAULT false,
-        updated_at timestamptz NOT NULL DEFAULT now()
-      );
-      ALTER TABLE organizations ADD COLUMN assistant_local_only boolean NOT NULL DEFAULT false;
-    `,
-  },
 ];

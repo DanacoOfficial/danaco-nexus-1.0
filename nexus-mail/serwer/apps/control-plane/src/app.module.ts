@@ -3,8 +3,6 @@ import { APP_FILTER } from '@nestjs/core';
 import { type DnsQuery, serverQuery } from '@nexus-mail/dns-zone';
 import type { StalwartAdminClient } from '@nexus-mail/stalwart-client';
 import pg from 'pg';
-import { AssistantPolicyService } from './assistant-policy/assistant-policy.service.js';
-import { MyAssistantPolicyController } from './assistant-policy/assistant-policy.controller.js';
 import { AuditController } from './audit.controller.js';
 import { MyExternalAccountsController } from './external-accounts/external-accounts.controller.js';
 import { ExternalAccountsService } from './external-accounts/external-accounts.service.js';
@@ -111,7 +109,6 @@ export class AppModule {
         MonitoringController,
         OrganizationsController,
         MyExternalAccountsController,
-        MyAssistantPolicyController,
       ],
       providers: [
         { provide: APP_CONFIG, useValue: config },
@@ -144,7 +141,6 @@ export class AppModule {
         SharedMailboxesService,
         ExternalAccountsStore,
         ExternalAccountsService,
-        AssistantPolicyService,
       ],
     };
   }
