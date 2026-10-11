@@ -6,6 +6,7 @@ import { COOKIES } from './cookies';
 export interface AdminRuntime {
   auth: AuthContext;
   adminApiUrl: string;
+  homeAccountUrl: string;
   publicOrigin: string;
   fetch?: typeof fetch;
 }
@@ -23,6 +24,7 @@ export function runtime(): AdminRuntime {
   current = {
     auth: { oidc, sessions, key, publicUrl: config.PUBLIC_URL, cookies: COOKIES },
     adminApiUrl: config.ADMIN_API_URL,
+    homeAccountUrl: config.HOME_ACCOUNT_URL ?? `${config.HOME_ISSUER.replace(/\/+$/, '')}/konto`,
     publicOrigin: new URL(config.PUBLIC_URL).origin,
   };
   return current;
