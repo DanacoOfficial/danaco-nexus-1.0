@@ -26,6 +26,8 @@ import {
 } from '@nexus-mail/client-core';
 import type { Identity } from '@nexus-mail/jmap-client';
 
+import { loadIdentities } from '../../data/account-data.js';
+import { openReplica, type Replica } from '../../data/replica.js';
 import { tauriShell } from '../../shell.js';
 import './compose-window.css';
 
@@ -38,6 +40,7 @@ export interface ComposeWindowProps {
 interface Prepared {
   session: ComposeSession;
   identities: readonly Identity[];
+  replica: Replica;
 }
 
 async function prepare(
@@ -45,38 +48,54 @@ async function prepare(
   translator: ClientTranslator,
   seed: ComposeSeed,
 ): Promise<Prepared> {
+  // Everything is read from the copy on this computer first, so a message can be written without the server.
+  const replica = await openReplica(account, localStorage, { mailOnly: true });
   const [identities, mailboxes, core] = await Promise.all([
-    account.mail.identities(),
-    account.mail.mailboxes(),
-    account.client.connect(),
+    loadIdentities(account, localStorage),
+    replica.repository.mailboxes(),
+    account.client.connect().catch(() => null),
   ]);
-  const identity = identities.list[0];
-  const drafts = mailboxWithRole(mailboxes.list, 'drafts');
-  const sent = mailboxWithRole(mailboxes.list, 'sent');
+  const identity = identities[0];
+  const drafts = mailboxWithRole(mailboxes, 'drafts');
+  const sent = mailboxWithRole(mailboxes, 'sent');
   if (!identity) throw new Error('no-identity');
   if (!drafts || !sent) throw new Error('no-mailbox');
   const { fields, draftId } = await seedToFields(seed, {
     identity,
     translator,
-    loadEmail: (id) => account.mail.emails([id]),
+    loadEmail: async (id) => {
+      const email = await replica.repository.message(id);
+      return { accountId: account.mail.accountId, state: '', list: email ? [email] : [], notFound: email ? [] : [id] };
+    },
   });
   const composer = new Composer(account.mail, { drafts: drafts.id, sent: sent.id });
   if (draftId) composer.adopt(draftId);
+  const queued = crypto.randomUUID();
   const session = new ComposeSession(
     {
       composer,
-      identities: identities.list,
+      identities: identities,
+      queue: {
+        keep: (message) =>
+          replica.outbox.keep(queued, {
+            kind: message.kind,
+            fields: message.fields,
+            identityId: message.fields.identityId,
+            ...(message.sendAt ? { sendAt: message.sendAt } : {}),
+          }),
+        drop: () => replica.outbox.drop(queued),
+      },
       upload: async (bytes, name, type) => {
         const uploaded = await account.client.upload(account.mail.accountId, bytes, type);
         return { blobId: uploaded.blobId, type: uploaded.type, name, size: uploaded.size };
       },
       pickFiles: () => tauriShell.pickFiles(),
       readFile: (path) => tauriShell.readFile(path),
-      maxUploadBytes: core.capabilities['urn:ietf:params:jmap:core'].maxSizeUpload,
+      maxUploadBytes: core?.capabilities['urn:ietf:params:jmap:core'].maxSizeUpload ?? 25 * 1024 * 1024,
     },
     fields,
   );
-  return { session, identities: identities.list };
+  return { session, identities, replica };
 }
 
 /** The message window: loads what it was asked to open, then shows the form. */
@@ -92,6 +111,7 @@ export function ComposeWindow({ account, translator, seed }: ComposeWindowProps)
   useEffect(
     () => () => {
       prepared?.session.dispose();
+      prepared?.replica.store.close();
     },
     [prepared],
   );
@@ -218,6 +238,19 @@ function ComposeForm({
           : error
             ? t(error.key, error.params)
             : '';
+
+  if (status === 'queued') {
+    return (
+      <main className="compose-window-state" role="status">
+        <p>{t('offline.queued')}</p>
+        <div className="compose-window-actions">
+          <Button variant="primary" onClick={close}>
+            {t('actions.close')}
+          </Button>
+        </div>
+      </main>
+    );
+  }
 
   if (status === 'sent' && session.undo) {
     return (

@@ -33,6 +33,7 @@ export default function TabsLayout() {
               : t('modules.mail'),
         }}
       />
+      <Tabs.Screen name="unified" options={{ title: t('unified.title') }} />
       <Tabs.Screen name="calendar" options={{ title: t('modules.calendar') }} />
       <Tabs.Screen name="tasks" options={{ title: t('modules.tasks') }} />
       <Tabs.Screen name="contacts" options={{ title: t('modules.contacts') }} />

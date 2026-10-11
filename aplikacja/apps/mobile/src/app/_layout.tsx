@@ -59,6 +59,26 @@ function Root() {
           name="settings"
           options={{ headerShown: true, title: translator.t('settings.title') }}
         />
+        <Stack.Screen
+          name="settings-rules"
+          options={{ headerShown: true, title: translator.t('rules.title') }}
+        />
+        <Stack.Screen
+          name="settings-vacation"
+          options={{ headerShown: true, title: translator.t('vacation.title') }}
+        />
+        <Stack.Screen
+          name="settings-categories"
+          options={{ headerShown: true, title: translator.t('categories.title') }}
+        />
+        <Stack.Screen
+          name="settings-accounts"
+          options={{ headerShown: true, title: translator.t('external.title') }}
+        />
+        <Stack.Screen
+          name="settings-sharing"
+          options={{ headerShown: true, title: translator.t('shared.title') }}
+        />
       </Stack.Protected>
       <Stack.Protected guard={!signedIn}>
         <Stack.Screen name="sign-in" />

@@ -1,7 +1,12 @@
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import { getVersion } from '@tauri-apps/api/app';
 import { disable, enable, isEnabled } from '@tauri-apps/plugin-autostart';
-import { Button, Select } from '@nexus-mail/design-system/web';
+import { Button, Select, Tabs } from '@nexus-mail/design-system/web';
+import { CategoriesEditor } from '../categories-editor/categories-editor.js';
+import { ExternalAccountsPanel } from '../external-accounts-panel/external-accounts-panel.js';
+import { RulesEditor } from '../rules-editor/rules-editor.js';
+import { SharingPanel } from '../sharing-panel/sharing-panel.js';
+import { VacationEditor } from '../vacation-editor/vacation-editor.js';
 import type { Locale } from '@nexus-mail/i18n';
 import { useApp } from '../../app-context.js';
 import { THEMES, type ThemeName } from '../../settings.js';
@@ -17,6 +22,7 @@ export function SettingsView({ updates }: SettingsViewProps) {
   const t = translator.t;
   const [version, setVersion] = useState('');
   const [autostart, setAutostart] = useState(false);
+  const [section, setSection] = useState('general');
   const status = useSyncExternalStore(
     (listener) => updates.subscribe(listener),
     () => updates.status,
@@ -36,9 +42,8 @@ export function SettingsView({ updates }: SettingsViewProps) {
     midnight: t('theme.midnight'),
   };
 
-  return (
-    <section className="settings-view" aria-label={t('settings.title')}>
-      <h2 className="settings-view-title">{t('settings.title')}</h2>
+  const general = (
+    <>
       <fieldset className="settings-view-group">
         <legend>{t('settings.appearance')}</legend>
         <Select
@@ -110,12 +115,19 @@ export function SettingsView({ updates }: SettingsViewProps) {
           {status.kind === 'checking' ? t('settings.updateChecking') : null}
           {status.kind === 'up-to-date' ? t('settings.upToDate') : null}
           {status.kind === 'failed' ? t('settings.updateFailed') : null}
+          {status.kind === 'unavailable'
+            ? t(status.reason === 'no-key' ? 'settings.updatesNoKey' : 'settings.updatesNotServed')
+            : null}
           {status.kind === 'available' || status.kind === 'installing'
             ? t('settings.updateAvailable', { version: status.version })
             : null}
         </p>
         <div className="settings-view-actions">
-          <Button onClick={() => void updates.check()} loading={status.kind === 'checking'}>
+          <Button
+            onClick={() => void updates.check()}
+            loading={status.kind === 'checking'}
+            disabled={status.kind === 'unavailable'}
+          >
             {t('settings.checkUpdates')}
           </Button>
           {status.kind === 'available' ? (
@@ -131,6 +143,25 @@ export function SettingsView({ updates }: SettingsViewProps) {
           {t('signin.signOut')}
         </Button>
       </fieldset>
+    </>
+  );
+
+  return (
+    <section className="settings-view" aria-label={t('settings.title')}>
+      <h2 className="settings-view-title">{t('settings.title')}</h2>
+      <Tabs
+        label={t('settings.sections')}
+        value={section}
+        onChange={setSection}
+        tabs={[
+          { id: 'general', label: t('settings.sectionGeneral'), panel: general },
+          { id: 'rules', label: t('settings.sectionRules'), panel: <RulesEditor /> },
+          { id: 'vacation', label: t('settings.sectionVacation'), panel: <VacationEditor /> },
+          { id: 'categories', label: t('settings.sectionCategories'), panel: <CategoriesEditor /> },
+          { id: 'accounts', label: t('settings.sectionAccounts'), panel: <ExternalAccountsPanel /> },
+          { id: 'sharing', label: t('settings.sectionSharing'), panel: <SharingPanel /> },
+        ]}
+      />
     </section>
   );
 }

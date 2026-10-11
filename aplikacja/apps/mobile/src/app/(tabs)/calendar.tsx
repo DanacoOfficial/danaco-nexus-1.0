@@ -12,24 +12,24 @@ import {
   useToast,
 } from '@nexus-mail/design-system/native-ui';
 import {
+  type CalendarController,
   describeError,
   type EventForm,
   eventFromForm,
   EventFormError,
-  eventInterval,
   eventsOnDay,
   formFromEvent,
   monthRange,
-  NeedsConnectionError,
   ownParticipation,
   type Repeat,
   toLocalString,
 } from '@nexus-mail/client-core';
+import { expandEvents } from '@nexus-mail/domain';
 import type { CalendarEvent } from '@nexus-mail/jmap-client';
 import { DateTimeField } from '../../components/date-time-field';
 import { Screen } from '../../components/screen';
-import { FailureState, LoadingState } from '../../components/states';
-import { useLoad } from '@nexus-mail/client-core/react';
+import { LoadingState } from '../../components/states';
+import { useObservable } from '@nexus-mail/client-core/react';
 import { useAccount } from '../../runtime/account-provider';
 import { useUi } from '../../runtime/ui-context';
 
@@ -77,17 +77,25 @@ function createStyles(theme: NativeTheme) {
   } as const;
 }
 
-const utc = (date: Date) => date.toISOString().replace(/\.\d{3}Z$/, 'Z');
 const DEVICE_ZONE = Intl.DateTimeFormat().resolvedOptions().timeZone;
 const parseLocal = (value: string) => new Date(value.length === 10 ? `${value}T00:00:00` : value);
 const REPEATS: Repeat[] = ['none', 'daily', 'weekly', 'monthly', 'yearly'];
 
 export default function CalendarScreen() {
+  const { collaboration } = useAccount();
+  const { translator } = useUi();
+  if (!collaboration.planner) return <EmptyState title={translator.t('errors.moduleUnavailable')} />;
+  return <Calendar planner={collaboration.planner} />;
+}
+
+function Calendar({ planner }: { planner: CalendarController }) {
   const styles = useStyles(createStyles);
   const toast = useToast();
   const { translator } = useUi();
   const t = translator.t;
-  const { account, ownAddress } = useCalendarAccount();
+  const { identities } = useAccount();
+  const ownAddress = identities[0]?.email ?? '';
+  const state = useObservable(planner);
   const today = useMemo(() => new Date(), []);
   const [date, setDate] = useState(today);
   const [selected, setSelected] = useState(today);
@@ -98,29 +106,28 @@ export default function CalendarScreen() {
   } | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
 
-  const range = monthRange(date, 1);
-  const loaded = useLoad(async () => {
-    if (!account) throw new NeedsConnectionError();
-    const api = await account.calendar();
-    const [events, calendars] = await Promise.all([
-      api.events(utc(range.from), utc(range.to)),
-      api.calendars(),
-    ]);
-    return { events: events.filter((event) => event['@type'] !== 'Task'), calendars };
-  }, [account, utc(range.from)]);
+  const range = useMemo(() => monthRange(date, 1), [date]);
 
+  // Series are expanded here, on the copy held on the phone, so the month works without a connection.
   const shown = useMemo(
     () =>
-      loaded.status === 'ready'
-        ? loaded.data.events.flatMap((event) => {
-            const interval = eventInterval(event);
-            return interval ? [{ event, interval }] : [];
-          })
-        : [],
-    [loaded],
+      expandEvents(
+        [...state.objects, ...state.feeds.flatMap((feed) => feed.events)].filter(
+          (event) => event['@type'] !== 'Task',
+        ),
+        range.from,
+        range.to,
+        DEVICE_ZONE,
+      ).map((occurrence) => ({
+        key: occurrence.key,
+        eventId: occurrence.eventId,
+        event: occurrence.event,
+        interval: { start: occurrence.start, end: occurrence.end, allDay: occurrence.allDay },
+      })),
+    [state.objects, state.feeds, range],
   );
-  const gridEvents = shown.map(({ event, interval }) => ({
-    id: event.id,
+  const gridEvents = shown.map(({ key, event, interval }) => ({
+    id: key,
     title: event.title || t('calendar.untitled'),
     start: interval.start,
     end: interval.end,
@@ -148,19 +155,13 @@ export default function CalendarScreen() {
   };
 
   const save = async () => {
-    if (!editing || !account || loaded.status !== 'ready') return;
-    const calendar = loaded.data.calendars.find((entry) => entry.isDefault) ?? loaded.data.calendars[0];
+    if (!editing) return;
+    const calendar = state.calendars.find((entry) => entry.isDefault) ?? state.calendars[0];
     if (!calendar) return;
     try {
-      const api = await account.calendar();
-      await api.save(
-        eventFromForm(editing.form, calendar.id, DEVICE_ZONE),
-        editing.id ?? undefined,
-        editing.form.guests.length > 0,
-      );
+      await planner.saveEvent(eventFromForm(editing.form, calendar.id, DEVICE_ZONE), editing.event ?? undefined);
       setEditing(null);
       setProblem(null);
-      loaded.reload();
     } catch (error) {
       if (error instanceof EventFormError) setProblem(t('calendar.invalidRange'));
       else fail(error);
@@ -178,13 +179,6 @@ export default function CalendarScreen() {
     monthly: t('calendar.repeatMonthly'),
     yearly: t('calendar.repeatYearly'),
   };
-
-  if (!account)
-    return (
-      <Screen>
-        <FailureState error={{ key: 'mail.notCached', retry: false, signIn: false }} />
-      </Screen>
-    );
 
   return (
     <Screen>
@@ -225,9 +219,9 @@ export default function CalendarScreen() {
           }}
         />
       </View>
-      {loaded.status === 'loading' ? <LoadingState /> : null}
-      {loaded.status === 'failed' ? <FailureState error={loaded.error} onRetry={loaded.reload} /> : null}
-      {loaded.status === 'ready' ? (
+      {!state.loaded ? <LoadingState /> : null}
+      {state.pending > 0 ? <Text style={styles.time}>{t('offline.pending', { count: state.pending })}</Text> : null}
+      {state.loaded ? (
         <ScrollView>
           <CalendarGrid
             date={date}
@@ -247,14 +241,16 @@ export default function CalendarScreen() {
             {dayEvents.length === 0 ? (
               <EmptyState title={t('calendar.noEvents')} />
             ) : (
-              dayEvents.map(({ event, interval }) => (
+              dayEvents.map(({ key, eventId, event, interval }) => (
                 <Button
-                  key={`${event.id}-${event.recurrenceId ?? ''}`}
+                  key={key}
                   variant="ghost"
                   title={`${interval.allDay ? t('calendar.allDay') : translator.formatDate(interval.start, 'time')}  ${event.title || t('calendar.untitled')}`}
                   onPress={() => {
-                    const form = formFromEvent(event);
-                    if (form) setEditing({ id: event.id, form, event });
+                    // Calendars from the web cannot be changed; a series is edited as a whole.
+                    const master = state.objects.find((object) => object.id === eventId);
+                    const form = master ? formFromEvent(master) : null;
+                    if (master && form) setEditing({ id: master.id, form, event: master });
                   }}
                 />
               ))
@@ -280,9 +276,8 @@ export default function CalendarScreen() {
                 onPress={() => {
                   void (async () => {
                     try {
-                      await (await account.calendar()).remove(editing.id ?? '');
+                      await planner.removeObject(editing.id ?? '');
                       setEditing(null);
-                      loaded.reload();
                     } catch (error) {
                       fail(error);
                     }
@@ -313,9 +308,8 @@ export default function CalendarScreen() {
                     onPress={() => {
                       void (async () => {
                         try {
-                          await (await account.calendar()).respond(editing.id ?? '', own.id, status);
+                          if (editing.event) await planner.respond(editing.event, own.id, status);
                           setEditing(null);
-                          loaded.reload();
                         } catch (error) {
                           fail(error);
                         }
@@ -403,9 +397,4 @@ export default function CalendarScreen() {
       </Dialog>
     </Screen>
   );
-}
-
-function useCalendarAccount() {
-  const { account, identities } = useAccount();
-  return { account, ownAddress: identities[0]?.email ?? '' };
 }

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import Constants from 'expo-constants';
+import { useRouter } from 'expo-router';
 import { Button, type NativeTheme, Select, useStyles, useToast } from '@nexus-mail/design-system/native-ui';
 import { describeError } from '@nexus-mail/client-core';
 import { THEME_NAMES, type ThemeChoice } from '../appearance';
@@ -37,7 +38,8 @@ export default function SettingsScreen() {
   const styles = useStyles(createStyles);
   const toast = useToast();
   const { translator, settings, changeSettings } = useUi();
-  const { account, store, repository } = useAccount();
+  const { ownAccount: account, store, repository } = useAccount();
+  const router = useRouter();
   const t = translator.t;
   const [biometrics, setBiometrics] = useState(true);
   const [pending, setPending] = useState(0);
@@ -52,7 +54,6 @@ export default function SettingsScreen() {
   const toggleNotifications = async () => {
     const next = !settings.notifications;
     changeSettings({ notifications: next });
-    if (!account) return;
     try {
       if (next) {
         const result = await enablePush(account);
@@ -125,6 +126,41 @@ export default function SettingsScreen() {
             ]}
             onChange={(value) => {
               changeSettings({ locale: value as 'system' | 'pl' | 'en' });
+            }}
+          />
+        </View>
+        <View style={styles.group}>
+          <Text style={styles.heading} accessibilityRole="header">
+            {t('settings.sections')}
+          </Text>
+          <Button
+            title={t('settings.sectionRules')}
+            onPress={() => {
+              router.push('/settings-rules');
+            }}
+          />
+          <Button
+            title={t('settings.sectionVacation')}
+            onPress={() => {
+              router.push('/settings-vacation');
+            }}
+          />
+          <Button
+            title={t('settings.sectionCategories')}
+            onPress={() => {
+              router.push('/settings-categories');
+            }}
+          />
+          <Button
+            title={t('settings.sectionAccounts')}
+            onPress={() => {
+              router.push('/settings-accounts');
+            }}
+          />
+          <Button
+            title={t('settings.sectionSharing')}
+            onPress={() => {
+              router.push('/settings-sharing');
             }}
           />
         </View>

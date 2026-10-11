@@ -45,6 +45,29 @@ export class AssistantError extends Error {
   }
 }
 
+/** A refusal of the control plane for accounts at other providers; `type` is the problem slug, for example `external-account/auth`. */
+export class ExternalApiError extends Error {
+  constructor(
+    readonly status: number,
+    readonly type: string,
+  ) {
+    super(`The mail service answered ${String(status)}`);
+    this.name = 'ExternalApiError';
+  }
+
+  /** The account needs a new sign-in at its provider. */
+  get needsSignIn(): boolean {
+    return this.type.endsWith('external-account/auth');
+  }
+
+  /** The installation does not offer the feature or the provider, or the limit of accounts is reached. */
+  get unavailable(): boolean {
+    return ['external-accounts-unavailable', 'provider-not-configured', 'external-account-limit'].some(
+      (slug) => this.type.endsWith(slug),
+    );
+  }
+}
+
 /** Reasons the compose flow rejects a message before anything is sent. */
 export class ComposeError extends Error {
   constructor(
@@ -114,6 +137,16 @@ export function describeError(error: unknown): HumanError {
       case 'no-mailbox':
         return plain('errors.noMailbox.drafts');
     }
+  }
+  if (error instanceof ExternalApiError) {
+    if (error.status === 401) return { key: 'errors.signedOut', retry: false, signIn: true };
+    if (error.needsSignIn) return plain('errors.externalReauth');
+    if (error.unavailable) return plain('errors.externalUnavailable');
+    if (error.status === 404) return plain('errors.notFound');
+    if (error.status === 422 || error.status === 400) return plain('errors.externalRefused');
+    if (error.status === 429) return plain('errors.rateLimited', true);
+    if (error.status >= 500) return plain('errors.server', true);
+    return plain('errors.generic', true);
   }
   if (error instanceof AssistantError) {
     switch (error.reason) {

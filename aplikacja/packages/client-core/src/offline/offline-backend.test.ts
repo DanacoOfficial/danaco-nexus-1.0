@@ -1,7 +1,7 @@
 import { JmapNetworkError } from '@nexus-mail/jmap-client';
 import { MemoryStore, SyncEngine } from '@nexus-mail/sync';
 import { describe, expect, it } from 'vitest';
-import { offlineBackend } from './offline-backend';
+import { offlineBackend } from './offline-backend.js';
 
 describe('offlineBackend', () => {
   it('fails every request as a missing network does', async () => {

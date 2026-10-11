@@ -1,19 +1,19 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { check } from '@tauri-apps/plugin-updater';
 import { relaunch } from '@tauri-apps/plugin-process';
-import { Button, EmptyState, ToastProvider } from '@nexus-mail/design-system/web';
+import { EmptyState, ToastProvider } from '@nexus-mail/design-system/web';
 
 import {
   type AuthState,
   createClientTranslator,
-  describeError,
-  type MailAccount,
   uiLabels,
 } from '@nexus-mail/client-core';
 import { AppShell } from '../components/app-shell/app-shell.js';
 import { SignInScreen } from '../components/sign-in-screen/sign-in-screen.js';
 import { I18nProvider } from '../i18n.js';
-import { auth, forgetMailToken, openAccount } from '../runtime.js';
+import { AccountGate } from '../components/account-gate/account-gate.js';
+import { deleteReplica, forgetRememberedAccount, rememberedAccount } from '../data/replica.js';
+import { auth, forgetMailToken } from '../runtime.js';
 import { effectiveLocale, effectiveTheme, loadSettings, saveSettings, type Settings } from '../settings.js';
 import { type Incoming, tauriShell } from '../shell.js';
 import { routeIncoming } from '../incoming-router.js';
@@ -113,7 +113,12 @@ export function MainWindow() {
 
   const signOut = useCallback(() => {
     forgetMailToken();
-    void auth.signOut().catch(setFailure);
+    // The copy of the mailbox does not stay on the computer of a person who signed out.
+    const remembered = rememberedAccount(localStorage);
+    forgetRememberedAccount(localStorage);
+    void (remembered ? deleteReplica(remembered) : Promise.resolve()).then(() =>
+      auth.signOut().catch(setFailure),
+    );
   }, []);
   const expired = useCallback(() => {
     forgetMailToken();
@@ -172,62 +177,4 @@ export function MainWindow() {
       </ToastProvider>
     </I18nProvider>
   );
-}
-
-interface AccountGateProps {
-  render: (account: MailAccount) => React.ReactNode;
-  onSignedOut: () => void;
-  retryLabel: string;
-  translate: (key: never, params?: never) => string;
-}
-
-/** Opens the mail account once signed in; a failed opening is explained with a way to try again. */
-function AccountGate({ render, onSignedOut, retryLabel, translate }: AccountGateProps) {
-  const [account, setAccount] = useState<MailAccount | null>(null);
-  const [problem, setProblem] = useState<{ text: string; retry: boolean } | null>(null);
-  const [attempt, setAttempt] = useState(0);
-  const t = translate as unknown as (key: string, params?: Record<string, string>) => string;
-
-  useEffect(() => {
-    let current = true;
-    openAccount().then(
-      (opened) => {
-        if (current) {
-          setAccount(opened);
-          setProblem(null);
-        }
-      },
-      (error: unknown) => {
-        const human = describeError(error);
-        if (human.signIn) onSignedOut();
-        if (current) setProblem({ text: t(human.key, human.params), retry: human.retry });
-      },
-    );
-    return () => {
-      current = false;
-    };
-  }, [attempt, onSignedOut, t]);
-
-  if (account) return <>{render(account)}</>;
-  if (problem) {
-    return (
-      <EmptyState
-        title={problem.text}
-        {...(problem.retry
-          ? {
-              action: (
-                <Button
-                  onClick={() => {
-                    setAttempt((value) => value + 1);
-                  }}
-                >
-                  {retryLabel}
-                </Button>
-              ),
-            }
-          : {})}
-      />
-    );
-  }
-  return <EmptyState title={t('states.loading')} />;
 }

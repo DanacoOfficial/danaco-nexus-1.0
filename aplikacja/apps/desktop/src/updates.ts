@@ -4,7 +4,23 @@ export type UpdateStatus =
   | { kind: 'up-to-date' }
   | { kind: 'available'; version: string }
   | { kind: 'installing'; version: string }
-  | { kind: 'failed' };
+  | { kind: 'failed' }
+  /** Checking is switched off: the update server does not answer (404) or the build has no signing key. */
+  | { kind: 'unavailable'; reason: UpdateUnavailable };
+
+export type UpdateUnavailable = 'not-served' | 'no-key';
+
+/**
+ * Tells a missing update server or signing key from an ordinary failure. The updater plugin reports both as text:
+ * a 404 or an unreadable release document means nothing is served at the address, a message about the public key
+ * means the build cannot verify any update.
+ */
+export function classifyUpdateError(error: unknown): UpdateUnavailable | null {
+  const text = (error instanceof Error ? error.message : String(error)).toLowerCase();
+  if (/pubkey|public key|minisign/.test(text)) return 'no-key';
+  if (/\b404\b|not found|valid release json|status code/.test(text)) return 'not-served';
+  return null;
+}
 
 /** The update found by the updater plugin: signed by the release key, verified before it is installed. */
 export interface FoundUpdate {
@@ -41,13 +57,16 @@ export class UpdateService {
   }
 
   async check(): Promise<void> {
+    // A server or key that is missing stays missing for the whole session, so the check is not repeated.
+    if (this.current.kind === 'unavailable') return;
     this.set({ kind: 'checking' });
     try {
       this.found = await this.ports.check();
       this.set(this.found ? { kind: 'available', version: this.found.version } : { kind: 'up-to-date' });
-    } catch {
+    } catch (error) {
       this.found = null;
-      this.set({ kind: 'failed' });
+      const reason = classifyUpdateError(error);
+      this.set(reason ? { kind: 'unavailable', reason } : { kind: 'failed' });
     }
   }
 
