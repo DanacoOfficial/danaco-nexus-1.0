@@ -69,7 +69,7 @@ create() { # name command…
     say "would create: $name"
     missing=$((missing + 1))
   else
-    (umask 022 && "$@" >"$file")
+    (umask 027 && "$@" >"$file")
     say "created: $name"
   fi
 }
@@ -112,7 +112,7 @@ elif [ -n "$owners" ]; then
   if [ "$check" -eq 1 ]; then
     say "would create: platform-owners.env"
   else
-    (umask 022 && printf 'PLATFORM_OWNERS=%s\n' "$owners" >"$owners_file")
+    (umask 027 && printf 'PLATFORM_OWNERS=%s\n' "$owners" >"$owners_file")
     say "created: platform-owners.env"
   fi
 else
@@ -134,6 +134,14 @@ if [ "$variant" = production ]; then
     chown danaco-poczta:danaco-poczta "$mail_env"
     say "written: NEXUS_WEBHOOK_KEY in danaco-mail/stalwart.env"
   fi
+fi
+
+# Owner, mode and ACL of the files (0640 root:root, ACL for the container users that read them) and the
+# credentials directory of the mail server.
+if [ "$check" -eq 0 ]; then
+  bash "$here/uprawnienia-sekretow.sh" "$stage"
+else
+  bash "$here/uprawnienia-sekretow.sh" "$stage" --sprawdz || missing=$((missing + 1))
 fi
 
 [ "$check" -eq 1 ] && [ "$missing" -gt 0 ] && exit 1
