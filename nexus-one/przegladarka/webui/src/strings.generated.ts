@@ -270,6 +270,11 @@ export const englishStrings = {
   warningReportFailed: "The report could not be sent. Try again later.",
   warningNoSite: "This page opens when Nexus One blocks a dangerous site.",
   assistantUploading: "Handing the document to Nexus",
+  assistantRemember: "Remember in Nexus",
+  assistantRememberPrompt: "Save this page to my knowledge base and confirm briefly.",
+  assistantSaveToFiles: "Save page in Files",
+  assistantAddToCalendar: "Add to calendar",
+  assistantOpenInNexus: "Open in Nexus",
 } as const;
 
 export type StringKey = keyof typeof englishStrings;

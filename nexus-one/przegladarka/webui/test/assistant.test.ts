@@ -461,3 +461,105 @@ describe('assistant with documents', () => {
     expect(element.uploading).toBe(false);
   });
 });
+
+describe('assistant actions between Nexus One and Nexus', () => {
+  const page = {
+    title: 'Koncert Chopina',
+    url: 'https://filharmonia.example/koncert',
+    text: 'Sala kameralna, piątek 19:00.',
+  };
+
+  function nexus() {
+    return app((url) => {
+      const path = new URL(url).pathname;
+      if (path === '/api/cloud/folder') return json({}, 201);
+      if (path === '/api/cloud/plik') return json({});
+      if (path === '/api/conversations') return json({ id: 'c-1' }, 201);
+      if (path === '/api/conversations/c-1/messages') return json({ run_id: 'r-1' }, 202);
+      if (path === '/api/runs/r-1/events') return nexusEvents(['Zapisano.']);
+      throw new Error(`unexpected ${url}`);
+    });
+  }
+
+  it('asks Nexus to keep the page in the knowledge base, except in an incognito conversation', async () => {
+    bridge.page = page;
+    const element = nexus();
+    await until(() => element.config !== undefined);
+    await settle(element);
+    click(button(element, 'Remember in Nexus'));
+    await until(() => textOf(element).includes('Zapisano.'));
+    const message = requests.find((request) => request.url.endsWith('/messages'))!.body as {
+      text: string;
+      kontekst_strony: { adres: string };
+    };
+    expect(message.text).toBe('Save this page to my knowledge base and confirm briefly.');
+    expect(message.kontekst_strony.adres).toBe(page.url);
+
+    element.setIncognito(true);
+    await settle(element);
+    expect(button(element, 'Remember in Nexus').hasAttribute('disabled')).toBe(true);
+  });
+
+  it('saves the page as a Markdown file in the pages folder of the Cloud', async () => {
+    bridge.page = page;
+    const element = nexus();
+    await until(() => element.config !== undefined);
+    await element.savePageToFiles();
+    await settle(element);
+    const folders = requests
+      .filter((request) => new URL(request.url).pathname === '/api/cloud/folder')
+      .map((request) => (request.body as { path: string }).path);
+    expect(folders).toEqual(['/Nexus One', '/Nexus One/Strony']);
+    const upload = requests.find((request) => new URL(request.url).pathname === '/api/cloud/plik');
+    expect(new URL(upload!.url).searchParams.get('path')).toBe(
+      '/Nexus One/Strony/Koncert Chopina.md',
+    );
+    expect(textOf(element)).toContain('Saved in Nexus Cloud');
+  });
+
+  it('saves an open PDF itself and reports a page that cannot be read', async () => {
+    bridge.page = { ...page, mimeType: 'application/pdf' };
+    bridge.activeFile = { name: 'koncert.pdf', mimeType: 'application/pdf', data: btoa('%PDF') };
+    const element = nexus();
+    await until(() => element.config !== undefined);
+    await element.savePageToFiles();
+    const upload = requests.find((request) => new URL(request.url).pathname === '/api/cloud/plik');
+    expect(new URL(upload!.url).searchParams.get('path')).toBe('/Nexus One/koncert.pdf');
+
+    bridge.getActivePageContent.mockRejectedValueOnce(new Error('bridge'));
+    await element.savePageToFiles();
+    expect(element.error).toBe('errorTitle');
+    expect(element.uploading).toBe(false);
+  });
+
+  it('opens the Nexus calendar with the page and tells when there is no page', async () => {
+    bridge.page = page;
+    const element = nexus();
+    await until(() => element.config !== undefined);
+    await element.addToCalendar();
+    const url = new URL(bridge.opened[0]!);
+    expect(url.origin + url.pathname).toBe('https://nexus.test/m/kalendarz');
+    expect(url.searchParams.get('tytul')).toBe('Koncert Chopina');
+    expect(url.searchParams.get('opis')).toBe(page.url);
+
+    bridge.getActivePageContent.mockRejectedValueOnce(new Error('bridge'));
+    await element.addToCalendar();
+    expect(element.error).toBe('errorTitle');
+  });
+
+  it('opens the conversation in the Nexus app once there is one', async () => {
+    bridge.page = page;
+    const element = nexus();
+    await until(() => element.config !== undefined);
+    await settle(element);
+    expect(() => button(element, 'Open in Nexus')).toThrow();
+    await element.openInNexus();
+    expect(bridge.opened).toEqual([]);
+    element.draft = 'Cześć';
+    await element.send();
+    await settle(element);
+    click(button(element, 'Open in Nexus'));
+    await until(() => bridge.opened.length === 1);
+    expect(bridge.opened).toEqual(['https://nexus.test/c/c-1']);
+  });
+});

@@ -724,3 +724,35 @@ describe('new tab attachments', () => {
     expect(element.uploading).toBe(false);
   });
 });
+
+describe('new tab address handed over by a Nexus link', () => {
+  it('opens a web address passed as ?open= once and ignores anything else', async () => {
+    const element = page();
+    element.query = () => '?open=https%3A%2F%2Fexample.com%2Fartykul';
+    let cleared = 0;
+    element.clearQuery = () => void (cleared += 1);
+    await until(() => bridge.opened.length === 1);
+    expect(bridge.opened).toEqual(['https://example.com/artykul']);
+    expect(cleared).toBe(1);
+
+    document.body.replaceChildren();
+    bridge.opened.length = 0;
+    const refused = page();
+    refused.query = () => '?open=javascript%3Aalert(1)';
+    refused.clearQuery = () => void (cleared += 1);
+    await until(() => refused.config !== undefined);
+    await settle(refused);
+    expect(bridge.opened).toEqual([]);
+    expect(cleared).toBe(1);
+  });
+
+  it('keeps going when the browser refuses to open the address', async () => {
+    bridge.openUrl.mockRejectedValueOnce(new Error('refused'));
+    const element = page();
+    element.query = () => '?open=https%3A%2F%2Fexample.com%2F';
+    element.clearQuery = () => undefined;
+    await until(() => element.config !== undefined);
+    await settle(element);
+    expect(textOf(element)).toContain('Nexus');
+  });
+});

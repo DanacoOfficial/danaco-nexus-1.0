@@ -274,6 +274,11 @@
     { "name": "IDS_NEXUS_PROTECTION_WARNING_REPORTED", "desc": "Shown after a report of a wrongly listed site was sent.", "en": "Thank you. We will check whether the site is on the list by mistake.", "pl": "Dziękujemy. Sprawdzimy, czy strona trafiła na listę przez pomyłkę.", "js": "warningReported" },
     { "name": "IDS_NEXUS_PROTECTION_WARNING_REPORT_FAILED", "desc": "Shown when the report of a wrongly listed site could not be sent.", "en": "The report could not be sent. Try again later.", "pl": "Nie udało się wysłać zgłoszenia. Spróbuj później.", "js": "warningReportFailed" },
     { "name": "IDS_NEXUS_PROTECTION_WARNING_NO_SITE", "desc": "Shown when the warning page is opened without a blocked site.", "en": "This page opens when Nexus One blocks a dangerous site.", "pl": "Ta strona otwiera się, gdy Nexus One zablokuje niebezpieczną witrynę.", "js": "warningNoSite" },
-    { "name": "IDS_NEXUS_ASSISTANT_UPLOADING", "desc": "Shown while a file or an open PDF is being put in Nexus Cloud for the assistant.", "en": "Handing the document to Nexus", "pl": "Przekazywanie dokumentu do Nexusa", "js": "assistantUploading" }
+    { "name": "IDS_NEXUS_ASSISTANT_UPLOADING", "desc": "Shown while a file or an open PDF is being put in Nexus Cloud for the assistant.", "en": "Handing the document to Nexus", "pl": "Przekazywanie dokumentu do Nexusa", "js": "assistantUploading" },
+    { "name": "IDS_NEXUS_ASSISTANT_REMEMBER", "desc": "Button that sends the open page to Nexus to be kept in the user's knowledge base.", "en": "Remember in Nexus", "pl": "Zapamiętaj w Nexusie", "js": "assistantRemember" },
+    { "name": "IDS_NEXUS_ASSISTANT_REMEMBER_PROMPT", "desc": "Request sent to Nexus together with the open page.", "en": "Save this page to my knowledge base and confirm briefly.", "pl": "Zapisz tę stronę w mojej bazie wiedzy i krótko potwierdź.", "js": "assistantRememberPrompt" },
+    { "name": "IDS_NEXUS_ASSISTANT_SAVE_TO_FILES", "desc": "Button that saves the open page as a file in Nexus Cloud.", "en": "Save page in Files", "pl": "Zapisz stronę w plikach", "js": "assistantSaveToFiles" },
+    { "name": "IDS_NEXUS_ASSISTANT_ADD_TO_CALENDAR", "desc": "Button that opens the Nexus calendar with a new event about the open page.", "en": "Add to calendar", "pl": "Dodaj do kalendarza", "js": "assistantAddToCalendar" },
+    { "name": "IDS_NEXUS_ASSISTANT_OPEN_IN_NEXUS", "desc": "Button that opens the current conversation in the Nexus app.", "en": "Open in Nexus", "pl": "Otwórz w Nexusie", "js": "assistantOpenInNexus" }
   ]
 }

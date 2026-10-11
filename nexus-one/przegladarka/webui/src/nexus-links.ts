@@ -1,0 +1,38 @@
+import { ATTACHMENTS_FOLDER, safeSegment } from './document-attachments.js';
+
+export const PAGES_FOLDER = `${ATTACHMENTS_FOLDER}/Strony`;
+
+const MAX_TITLE = 200;
+
+export function conversationUrl(issuer: string, conversationId: string): string {
+  return `${issuer}/c/${encodeURIComponent(conversationId)}`;
+}
+
+export function calendarEventUrl(issuer: string, title: string, address: string): string {
+  const query = new URLSearchParams({
+    nowe: '1',
+    tytul: title.slice(0, MAX_TITLE),
+    opis: address,
+  });
+  return `${issuer}/m/kalendarz?${query}`;
+}
+
+export function pageAsMarkdown(page: { title: string; url: string; text: string }): File {
+  const title = page.title.trim() || page.url;
+  const body = `# ${title}\n\n${page.url}\n\n${page.text.trim()}\n`;
+  return new File([body], `${safeSegment(title).slice(0, MAX_TITLE)}.md`, {
+    type: 'text/markdown',
+  });
+}
+
+/** `?open=` of the new tab, written by the Nexus links "Open in Nexus One": web addresses only. */
+export function addressToOpen(search: string): string | undefined {
+  const raw = new URLSearchParams(search).get('open');
+  if (!raw) return undefined;
+  try {
+    const url = new URL(raw);
+    return url.protocol === 'http:' || url.protocol === 'https:' ? url.href : undefined;
+  } catch {
+    return undefined;
+  }
+}
