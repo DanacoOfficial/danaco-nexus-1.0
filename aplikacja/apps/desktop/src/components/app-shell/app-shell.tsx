@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { isPermissionGranted, requestPermission, sendNotification } from '@tauri-apps/plugin-notification';
-import { Button, CountBadge, EmptyState, Logo } from '@nexus-mail/design-system/web';
-import { logoMark } from '../../brand.js';
+import { Button, CountBadge, EmptyState } from '@nexus-mail/design-system/web';
 import {
   type ClientTranslator,
   mailboxWithRole,
@@ -164,7 +163,7 @@ export function AppShell(props: AppShellProps) {
       <div className="app-shell">
         <nav className="app-shell-nav" aria-label={t('app.navigation')}>
           <div className="app-shell-brand">
-            <Logo mark={logoMark} label="Nexus Mail" />
+            <span className="app-shell-product">Nexus Mail</span>
           </div>
           {MODULES.map((id) => (
             <button

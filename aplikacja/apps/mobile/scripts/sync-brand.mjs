@@ -11,6 +11,15 @@ const brand = resolve(root, '../../packages/brand');
 const direction = readFileSync(join(brand, 'directions/aktywny.txt'), 'utf8').trim();
 const dist = join(brand, 'dist', direction);
 
+// Only an approved or the temporary neutral direction may be built into the app (see packages/brand/scripts/mark.py).
+const definition = JSON.parse(readFileSync(join(brand, 'directions', `${direction}.json`), 'utf8'));
+if (!['zatwierdzony', 'tymczasowy'].includes(definition.status)) {
+  console.error(
+    `The brand direction "${direction}" has the status "${definition.status ?? 'none'}" and cannot be used in the app; set an approved or temporary direction (e.g. neutralny) in packages/brand/directions/aktywny.txt.`,
+  );
+  process.exit(1);
+}
+
 if (!existsSync(join(dist, 'index.json'))) {
   const generated = spawnSync('python3', [join(brand, 'scripts/build-assets.py')], { stdio: 'inherit' });
   if (generated.status !== 0) {
