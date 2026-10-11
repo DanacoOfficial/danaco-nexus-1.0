@@ -19,12 +19,17 @@ export function currentTheme(): 'light' | 'dark' {
 /** The frame document of a message read from the local copy: no remote content, only what was stored. */
 export function offlineDocument(email: Email, scheme: 'light' | 'dark'): string {
   const html = messageHtml(email);
+  // The frame is `srcdoc`, so it inherits the policy of the page: styles run only with the nonce of the page.
+  const nonce = document.querySelector<HTMLElement & { nonce?: string }>('script[nonce]')?.nonce ?? '';
+  const safe = (text: string) => (nonce ? text.replace(/<style(?=[\s>])/gi, `<style nonce="${nonce}"`) : text);
   const body =
     html === null
       ? `<div style="white-space:pre-wrap">${escapeHtml(messageText(email))}</div>`
-      : sanitizeEmailHtml(html, window, { allowRemote: false, proxy: () => '', inline: () => undefined })
-          .html;
-  return frameDocument(body, '', scheme);
+      : safe(
+          sanitizeEmailHtml(html, window, { allowRemote: false, proxy: () => '', inline: () => undefined })
+            .html,
+        );
+  return frameDocument(body, '', scheme, undefined, nonce);
 }
 
 export interface MessageFrameProps {
