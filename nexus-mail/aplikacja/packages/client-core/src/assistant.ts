@@ -8,6 +8,8 @@ export interface AssistantMail {
   subject: string;
   date: string;
   text: string;
+  /** Text of attachments the client could read (plain text, CSV, calendar invitations). */
+  attachments?: { name: string; contentType: string; text: string }[];
 }
 
 export type AssistantTask =
