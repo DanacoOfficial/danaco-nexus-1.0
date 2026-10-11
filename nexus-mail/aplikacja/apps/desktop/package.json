@@ -10,6 +10,8 @@
     "ui:dev": "vite --host 127.0.0.1 --port 13107 --strictPort",
     "ui:build": "pnpm run deps && vite build",
     "build": "pnpm run icons && tauri build",
+    "dev": "tauri dev --config src-tauri/tauri.dev.conf.json",
+    "build:e2e": "pnpm run icons && tauri build --no-bundle --config src-tauri/tauri.dev.conf.json",
     "build:linux": "pnpm run icons && tauri build --bundles deb,appimage",
     "check": "pnpm run icons && cargo check --manifest-path src-tauri/Cargo.toml",
     "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p e2e/tsconfig.json --noEmit",
