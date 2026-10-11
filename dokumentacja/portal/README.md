@@ -87,9 +87,10 @@ administratora w interfejsie odsyła do zwykłego logowania aplikacji (`/zaloguj
 Konto klienta, nawet z ważną sesją aplikacji, panelu redakcyjnego nie dostaje.
 
 Formularz kontaktowy ma ograniczenie tempa (`NEXUS_PORTAL_KONTAKT_PROBY_15MIN`, okno 15 minut, osobne
-dla adresu klienta): licznik `auth.LoginThrottle` żyje w pamięci jednego procesu API, więc przy kilku
-replikach limit mnoży się przez ich liczbę, a restart zeruje zliczenia. Wspólny licznik w Valkey należy
-do części bezpieczeństwa (rejestr naprawczy W5).
+dla adresu klienta): nieudane próby liczy Valkey (`backend/nexus/licznik_prob.py`, klucz
+`nexus:proby:kontakt:<adres>`, okno 15 minut), więc licznik przeżywa restart i jest wspólny dla replik. Bez
+Valkey formularz liczy w pamięci procesu (`auth.LoginThrottle`) — wtedy limit mnoży się przez liczbę replik,
+a restart zeruje zliczenia.
 
 ### Adres klienta w liczniku prób
 
@@ -287,8 +288,6 @@ Kroki wdrożeniowe:
 
 ## Sprawy otwarte
 
-- Ograniczenie tempa formularza kontaktowego jest lokalne dla procesu API (pamięć instancji
-  `LoginThrottle`). Wspólny licznik w Valkey należy do części bezpieczeństwa.
 - Wyszukiwanie działa na `LIKE` **od początku wyrazu**. Dopasowanie jest po rdzeniu, nie po formie:
   „moduły” nie znajdzie tekstu, w którym stoi tylko „modułów”. Przy większej bibliotece treści warto
   dodać indeks pełnotekstowy PostgreSQL.

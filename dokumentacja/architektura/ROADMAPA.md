@@ -104,7 +104,7 @@ testów przewidziane przez właściciela.
 | 2 | zadania modułów w bazie, proces `media` | w kodzie: `module_jobs`, `nexus/proces_media.py` |
 | 2 | powiadomienia poza API z wyborem jednej instancji | w kodzie: `nexus/proces_powiadomien.py`, dzierżawa przez blokadę doradczą PostgreSQL |
 | 2 | sumy instalatorów przy publikacji | w kodzie: `nexus-cli pobieranie --sumy` zapisuje `SUMY.json` |
-| 2 | licznik nieudanych logowań w Valkey | do zrobienia w fali zabezpieczeń (logowanie prowadzi Nexus Home) |
+| 2 | licznik nieudanych prób w Valkey | w kodzie dla formularza kontaktowego (`nexus/licznik_prob.py`); logowanie prowadzi Nexus Home, więc jego licznik należy do Home |
 | 3 | dzienniki JSON, kontekst zadania, metryki, ślady, alarmy | w kodzie: `logging_setup.py`, `metryki.py`, `slady.py`, `alarmy.py` |
 | 3 | przegląd dzienników pod kątem danych (kryterium 3.5) | do zrobienia w fali zabezpieczeń |
 | 4 | rejestr gniazd w Valkey z dzierżawą, limit strumieni na konto, pule połączeń z budżetem (`nexus-cli baza-polaczenia`) | w kodzie: `pulpit.py`, `limit_strumieni.py`, `pula_polaczen.py` |
@@ -277,10 +277,11 @@ Kopie zapasowe nie należą do planu: właściciel nie zgodził się na nie (dec
 1. Klucze urządzeń z terminem ważności i zakresem — wykonane w kodzie: `expires_at` i `scope`
    (`backend/nexus/db.py`, rewizje `0005` i `0006`), zakresy rodzaju urządzenia w `backend/nexus/api/zakresy.py`,
    termin sprawdzany w API i w przekaźniku komputera, termin i zakres widoczne w module Sprzęt.
-2. Drugi składnik uwierzytelniania administratora — poza Nexusem: logowanie prowadzi Nexus Home
+2. Drugi składnik uwierzytelniania administratora — zadanie Nexus Home, nie Nexusa: logowanie prowadzi Home
    (`backend/nexus/api/auth.py`, `backend/nexus/home/logowanie.py`), więc drugi składnik (TOTP, kody
-   zapasowe, klucze dostępu) wykonuje Home w zakresie bezpieczeństwa tamtego repozytorium.
-   Nexus nie ma własnego hasła, które dałoby się wzmocnić.
+   zapasowe, klucze dostępu) wprowadza Home w zakresie bezpieczeństwa repozytorium `nexus-home`. Nexus nie ma
+   własnego hasła, które dałoby się wzmocnić; po jego stronie zostaje odbiór wylogowania jednokrotnego z Home
+   (`POST /api/auth/home/wylogowanie-zaplecza`, `backend/nexus/home/wylogowanie.py`).
 3. Dziennik audytowy dla działań z rozdziału 10.3
    [Architektury docelowej](ARCHITEKTURA-DOCELOWA.md#103-audyt) — wykonany w kodzie:
    `backend/nexus/audyt.py`, tabela `audit_log` (rewizja `0005`), dziewięć działań z zapisem.
@@ -296,15 +297,15 @@ Kopie zapasowe nie należą do planu: właściciel nie zgodził się na nie (dec
    (`CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS`, `backend/nexus/agent/runner.py`).
 7. Tryb `code` z odciętą siecią zamiast reguł „w dobrej wierze” — wykonany: piaskownica ma
    własną przestrzeń sieciową, internet tylko przez pośrednika (`backend/nexus/agent/piaskownica.py`).
-8. Szyfrowanie danych w spoczynku — decyzja zapisana w
+8. Szyfrowanie danych w spoczynku — propozycja do decyzji właściciela w
    [rozdziale 11.1](ARCHITEKTURA-DOCELOWA.md#111-szyfrowanie-danych-w-spoczynku) (wolumen dm-crypt);
    wolumenu repozytorium nie zakłada, a kontrola `szyfrowanie dysku` w `nexus-cli doctor` pokazuje stan.
 
 Dowody w kodzie bez uruchomienia testów (zakaz właściciela): kryteria 6.1–6.5 mają testy napisane, ale
 niewykonane (`test_klucze_urzadzen_zakres.py`, `test_limit_zadan.py`, `test_narzedzia_limity.py`).
-Kryterium 6.3 mówi o dziesięciu działaniach, a rozdział 10.3 wylicza dziewięć (wydanie i cofnięcie klucza
-liczone osobno); wszystkie dziewięć ma zapis, dziesiątego działania dokument nie nazywa. Podmiot „integracja”
-(`nxi_…`) z rozdziału 10.1 nie istnieje w kodzie i jest poza tym etapem.
+Kryterium 6.3 liczy dziewięć działań z rozdziału 10.3 (wydanie i cofnięcie klucza liczone osobno); wszystkie
+dziewięć ma zapis. Podmiot „integracja” (`nxi_…`) z rozdziału 10.1 nie istnieje w kodzie i jest poza tym etapem.
+Retencja `audit_log` i los wpisów po usunięciu konta to decyzja otwarta właściciela; wyzwalacz bez zmian.
 
 **Kryteria odbioru.**
 
@@ -312,7 +313,7 @@ liczone osobno); wszystkie dziewięć ma zapis, dziesiątego działania dokument
 |---|---|---|
 | 6.1 | Wygasły klucz urządzenia jest odrzucany | żądanie z kluczem po terminie → 401 |
 | 6.2 | Klucz rozszerzenia nie otwiera modułu Kod ani przekaźnika `pc_*` | dwa żądania poza zakresem → 403 |
-| 6.3 | Każde działanie z listy audytu ma wpis | dziesięć działań, dziesięć wpisów z podmiotem i wynikiem |
+| 6.3 | Każde działanie z listy audytu (rozdz. 10.3, dziewięć działań) ma wpis | dziewięć działań, dziewięć wpisów z podmiotem i wynikiem |
 | 6.4 | Nadmiarowy ruch jest ograniczany | seria żądań powyżej progu → 429, bez wpływu na inne sesje |
 | 6.5 | Narzędzie nie przekracza przydzielonych zasobów | wymuszone powiększanie dużego obrazu nie wysyca maszyny |
 | 6.6 | Przebieg w trybie `code` nie ma dostępu do sieci | próba połączenia z wnętrza przebiegu kończy się błędem |

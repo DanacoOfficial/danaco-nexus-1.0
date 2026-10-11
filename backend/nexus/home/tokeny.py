@@ -75,5 +75,43 @@ async def zweryfikuj_id_token(settings: Settings, token: str, nonce: str) -> dic
     return dane
 
 
+TYP_WYLOGOWANIA = "logout+jwt"
+EVENT_WYLOGOWANIA = "http://schemas.openid.net/event/backchannel-logout"
+
+
+async def zweryfikuj_wylogowanie(settings: Settings, token: str) -> dict[str, Any]:
+    """Treść ``logout_token`` z Nexus Home (OpenID Connect Back-Channel Logout 1.0, umowa kont).
+
+    Sprawdza podpis kluczem z JWKS Home, ``typ=logout+jwt``, wystawcę, odbiorcę (klient tej aplikacji), obecność
+    ``jti`` i zdarzenia wylogowania oraz brak ``nonce``; wymaga ``sub`` albo ``sid``. Unikalność ``jti`` sprawdza wywołujący.
+    """
+    try:
+        naglowek = jwt.get_unverified_header(token)
+    except jwt.PyJWTError as blad:
+        raise BladTokenu(str(blad)) from blad
+    if naglowek.get("alg") != ALGORYTM or naglowek.get("typ") != TYP_WYLOGOWANIA:
+        raise BladTokenu("Nieobsługiwany rodzaj tokenu.")
+    klucz = await _klucz(settings, str(naglowek.get("kid", "")))
+    try:
+        dane = jwt.decode(
+            token,
+            klucz,
+            algorithms=[ALGORYTM],
+            issuer=settings.home_wystawca_tokenow,
+            audience=settings.home_klient,
+            options={"require": ["iss", "aud", "iat", "jti"]},
+        )
+    except jwt.PyJWTError as blad:
+        raise BladTokenu(str(blad)) from blad
+    zdarzenia = dane.get("events")
+    if not isinstance(zdarzenia, dict) or EVENT_WYLOGOWANIA not in zdarzenia:
+        raise BladTokenu("Token nie niesie zdarzenia wylogowania.")
+    if "nonce" in dane:
+        raise BladTokenu("Token wylogowania nie może zawierać nonce.")
+    if not dane.get("sub") and not dane.get("sid"):
+        raise BladTokenu("Token wylogowania wymaga sub albo sid.")
+    return dane
+
+
 def wyczysc_pamiec() -> None:
     _klucze.clear()

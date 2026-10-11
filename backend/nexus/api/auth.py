@@ -17,7 +17,7 @@ from collections import deque
 from collections.abc import Callable
 from datetime import timedelta
 from typing import Any
-from urllib.parse import quote, urlencode, urlsplit
+from urllib.parse import parse_qs, quote, urlencode, urlsplit
 
 from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
 from fastapi.responses import RedirectResponse
@@ -27,7 +27,7 @@ from nexus import audyt
 from nexus.api import zakresy
 from nexus.chmura_konta import konto_chmury
 from nexus.db import ADMIN_OWNER, Database, DeviceToken, UserSession, utcnow
-from nexus.home import konta, logowanie, sesje
+from nexus.home import konta, logowanie, sesje, wylogowanie
 from nexus.home.zasob import sprawdz_token_dostepu, token_z_naglowka
 from nexus.logging_setup import ustaw_kontekst
 
@@ -42,6 +42,8 @@ KAMPANIA = frozenset({"utm_source", "utm_medium", "utm_campaign", "utm_content",
 NAZWA_ADMINISTRATORA = "Administrator"
 
 router = APIRouter(prefix="/api/auth", tags=["auth"])
+#: Największy przyjmowany `logout_token` (JWT z kilkoma roszczeniami ma poniżej 2 KB).
+MAX_BAJTOW_WYLOGOWANIA = 16_384
 logger = logging.getLogger(__name__)
 
 
@@ -423,6 +425,27 @@ async def powrot_home(request: Request) -> Response:
 async def konto_home(request: Request) -> Response:
     """Panel konta w Nexus Home: profil, hasło, plan, płatności i grupa."""
     return RedirectResponse(f"{request.app.state.settings.home_url.rstrip('/')}/konto", status_code=302)
+
+
+@router.post("/home/wylogowanie-zaplecza", include_in_schema=False)
+async def wylogowanie_zaplecza(request: Request) -> Response:
+    """Back-channel logout z Nexus Home (OpenID Connect Back-Channel Logout 1.0, umowa kont).
+
+    Bez sesji i bez nagłówka ``X-Nexus-Request``: żądanie wysyła serwer Home, a jego prawdziwość wynika z podpisu
+    ``logout_token``. 200 po przyjęciu, 400 po odrzuceniu (Home wtedy nie ponawia).
+    """
+    tresc = (await request.body())[:MAX_BAJTOW_WYLOGOWANIA]
+    pola = parse_qs(tresc.decode("utf-8", errors="replace"))
+    token = (pola.get("logout_token") or [""])[0]
+    naglowki = {"Cache-Control": "no-store"}
+    if not token:
+        return Response('{"error":"invalid_request"}', 400, naglowki, "application/json")
+    try:
+        await wylogowanie.przyjmij(request.app.state.settings, request.app.state.database, token)
+    except wylogowanie.OdrzuconeWylogowanie as blad:
+        logger.info("Wylogowanie zaplecza odrzucone: %s", blad)
+        return Response('{"error":"invalid_request"}', 400, naglowki, "application/json")
+    return Response(status_code=200, headers=naglowki)
 
 
 @router.get("/home/zaloz-konto", include_in_schema=False)

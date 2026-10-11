@@ -429,13 +429,22 @@ To dobry wybór i nie wymaga zmiany. Zmieniają się trzy rzeczy.
 - **Administrator** — logowanie prowadzi Nexus Home (`auth.py`, `home/logowanie.py`), więc drugi
   składnik uwierzytelniania (klucz dostępu albo kod jednorazowy) wprowadza Home, a Nexus przyjmuje
   już uwierzytelnioną sesję. Nexus nie ma własnego hasła, które mógłby wzmacniać drugim składnikiem.
+  Wylogowanie jednokrotne z Home Nexus odbiera na `POST /api/auth/home/wylogowanie-zaplecza` (back-channel
+  logout z umowy kont): `logout_token` ES256 sprawdzany JWKS-em Home, `jti` przyjmowane raz, koniec sesji po `sid`
+  albo wszystkich sesji konta po samym `sub`.
 - **Urządzenie** — klucz ma `expires_at` i `scope` (stan w kodzie). Termin domyślnie 180 dni
   (`NEXUS_KLUCZ_URZADZENIA_WAZNOSC_DNI`), wygasły klucz dostaje 401 także w przekaźniku komputera
   (`modules/pulpit.py`). Zakres odwzorowuje rodzaj urządzenia (`api/zakresy.py`): `desktop` (czat,
   przekaźnik `pc_*`, urządzenia), `android` (czat, urządzenia), `rozszerzenie` (czat osadzonego panelu
   i konfiguracja — `modules/rozszerzenie.py`), `inne` (czat, pliki, poczta, kalendarz, strony,
   badania). Klucz bez zakresu otwierającego ścieżkę dostaje 403; ścieżka spoza wykazu jest dla
-  kluczy zamknięta.
+  kluczy zamknięta. **Tryb ostrzegawczy:** klucze istniejące przed wprowadzeniem terminu i zakresu
+  (`device_tokens.tryb_ostrzegawczy`, rewizja `0006`) przy `NEXUS_KLUCZE_OSTRZEGAJ=1` (domyślnie) przechodzą
+  mimo przekroczenia terminu albo zakresu, a audyt zapisuje wpis `klucz_ostrzezenie`; po sprawdzeniu, że klienci
+  mają ważne klucze, ustawia się `NEXUS_KLUCZE_OSTRZEGAJ=0` i te klucze podlegają regułom jak nowe. **Narzędzia
+  agenta:** przebieg zlecony kluczem urządzenia (`runs.zakresy_klucza`, rewizja `0007`) dostaje wyłącznie narzędzia
+  z zakresów tego klucza (`api/zakresy.narzedzie_dozwolone`): klucz rozszerzenia nie ma w rozmowie poczty,
+  kalendarza, stron ani przekaźnika `pc_*`.
 - **Integracja** — nowy rodzaj podmiotu dla automatyzacji korzystających z
   `api.danaco-nexus.pl` (`repozytorium/platforma/caddy/danaco-nexus.caddy`), z wąskim zakresem
   i obowiązkowym audytem.
@@ -468,7 +477,10 @@ Stan w kodzie (`audyt.py`, `models/audyt.py`): dziewięć działań ma wpis — 
 PowerShell nie trafia do dziennika (może zawierać sekrety) — tylko opis dla użytkownika, długość
 i to, czy była zgoda. Zapis nie przerywa opisywanego działania; wyjątek: cofnięcie klucza zapisuje wpis
 w tej samej transakcji. Wpisów nie zmienia się ani nie usuwa (wyzwalacz PostgreSQL), więc retencji
-dziennika nie ma; przegląd i ewentualne archiwum wymagają decyzji właściciela.
+dziennika nie ma. **Retencja i los wpisów po usunięciu konta to decyzja otwarta właściciela** (rejestr czynności
+CZ-19): zasada wyzwalacza zostaje bez zmian do tej decyzji; rozważane warianty to okres przechowywania z archiwum,
+wyjątek wyzwalacza wyłącznie dla anonimizacji identyfikatora konta i adresu przy usunięciu konta oraz skrót
+identyfikatora konta zamiast samego identyfikatora.
 
 ---
 
@@ -489,9 +501,10 @@ wymagałaby uruchamiania całych narzędzi w osobnym procesie.
 
 ### 11.1 Szyfrowanie danych w spoczynku
 
-**Decyzja (11.10.2026): szyfrowanie wolumenu (dm-crypt, LUKS2), nie szyfrowanie pól bazy ani plików w
-aplikacji.** Jeden mechanizm obejmuje bazę PostgreSQL, magazyn plików, dzienniki, pocztę i pliki robocze,
-nie zmienia zapytań ani indeksów i nie wymaga kodu w aplikacji. Szyfrowanie pól (`pgcrypto`) chroniłoby
+**Propozycja do decyzji właściciela (nie decyzja; szyfrowanie dysku LUKS jest sprawą otwartą): szyfrowanie
+wolumenu (dm-crypt, LUKS2), nie szyfrowanie pól bazy ani plików w aplikacji.** Jeden mechanizm objąłby bazę
+PostgreSQL, magazyn plików, dzienniki, pocztę i pliki robocze, nie zmieniałby zapytań ani indeksów i nie wymagałby
+kodu w aplikacji. Szyfrowanie pól (`pgcrypto`) chroniłoby
 tylko wybrane kolumny, psułoby wyszukiwanie i nie obejmowałoby plików. Aplikacyjnie szyfrowane są nadal
 wyłącznie sekrety, które aplikacja sama przechowuje (token odświeżania Home w sesji).
 

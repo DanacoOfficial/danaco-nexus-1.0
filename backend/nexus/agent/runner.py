@@ -1526,7 +1526,9 @@ class AgentRunner:
                 if isinstance(error, BladZlecenia)
                 else bledy.klasyfikuj(str(error))
             )
-            logger.error("Błąd CLI w przebiegu %s (%s): %s", run_id, rodzaj, str(error)[-2000:])
+            # Początek komunikatu wystarcza do diagnozy; dłuższy ogon bywa cytatem z rozmowy (maskowanie dotyczy
+            # tylko adresów e-mail i poświadczeń).
+            logger.error("Błąd CLI w przebiegu %s (%s): %s", run_id, rodzaj, str(error)[-500:])
         except Exception:  # noqa: BLE001 - błąd przebiegu raportowany w interfejsie
             # Treść wyjątku zostaje w dzienniku, nie na ekranie: bywa w niej ścieżka na
             # serwerze, fragment zapytania do bazy albo nazwa pliku producenta — rzeczy,
@@ -2452,7 +2454,8 @@ class AgentRunner:
             try:
                 event = json.loads(line)
             except json.JSONDecodeError:
-                logger.debug("Pominięto wiersz spoza JSON: %s", line[:200])
+                # Bez treści wiersza: standardowe wyjście CLI może zawierać fragment odpowiedzi modelu.
+                logger.debug("Pominięto wiersz spoza JSON (%d bajtów)", len(line))
                 continue
             if isinstance(event, dict):
                 await self.handle_event(state, event)

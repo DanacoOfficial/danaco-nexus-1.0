@@ -353,6 +353,21 @@ Nexus trzyma wyłącznie przynależność konta (`sub`) do rodziny albo organiza
 | Termin usunięcia | usunięcie konta w Home usuwa członkostwa i wpisy dziennika (`backend/nexus/usuwanie_konta.py`); po odejściu ostatniego rodzica znika rodzina, a organizacja bez członków znika razem z zasadami; kody zaproszeń wygasają po 15 minutach (rodzina) i 7 dniach (organizacja) |
 | Uwaga | kontrola czasu u dziecka jest poza zakresem (decyzja otwarta); dziennik zmian ustawień nie jest dziennikiem audytowym Nexusa — retencja `audit_log` czeka na osobną decyzję |
 
+### CZ-19. Dziennik audytowy działań zmieniających stan (`audit_log`)
+
+Dopisane 11.10.2026 razem z rewizją Alembic `0005`.
+
+| Pozycja | Treść |
+|---|---|
+| Cel | Rozliczalność działań wykonywanych w imieniu użytkownika: wydanie i cofnięcie klucza urządzenia, wysyłka poczty, usunięcie wydarzenia, polecenie PowerShell, publikacja i wycofanie strony, usunięcie rozmowy i projektu |
+| Podstawa prawna | uzasadniony interes administratora w bezpieczeństwie systemu (art. 6 ust. 1 lit. f RODO) wobec użytkownika; ocena równowagi interesów i okres przechowywania — **do decyzji właściciela** |
+| Kategorie osób | użytkownik (konto), osoby korzystające z kluczy urządzeń |
+| Kategorie danych | identyfikator konta, rodzaj i identyfikator podmiotu (sesja, urządzenie, aplikacja, agent), działanie, przedmiot, wynik, adres klienta (IP), `run_id`, krótkie szczegóły; treść poleceń PowerShell nie jest zapisywana |
+| Miejsce w kodzie | `backend/nexus/audyt.py`, `backend/nexus/models/audyt.py`, wywołania w modułach API i narzędziach; ostrzeżenia trybu ostrzegawczego kluczy (`klucz_ostrzezenie`) |
+| Odbiorcy | administrator serwera; dziennik nie wychodzi na zewnątrz |
+| Przekazanie poza EOG | nie |
+| Termin usunięcia | **decyzja otwarta (retencja)**. Wyzwalacz PostgreSQL odrzuca zmianę i usunięcie wpisów, więc dziś wpisy zostają także po usunięciu konta. Zasada pozostaje bez zmian do decyzji właściciela; warianty: (a) okres przechowywania z archiwizacją, (b) wyjątek wyzwalacza wyłącznie dla anonimizacji (`owner_id`, `adres`) przy usunięciu konta, (c) skrót identyfikatora konta zamiast samego identyfikatora |
+
 ## 5. Braki rejestru
 
 | Brak | Skutek |

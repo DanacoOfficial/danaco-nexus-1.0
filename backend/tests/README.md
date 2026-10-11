@@ -88,6 +88,9 @@ Zespół Nexusa (programiści i agenci) oraz bramka wydań `deploy/wydania`.
 | `test_kontrole_rola_bazy.py` | Kontrola „rola bazy”: ostrzeżenie, gdy aplikacja łączy się z PostgreSQL superużytkownikiem | zespół (git) | tak |
 | `test_korespondencja.py` | Korespondencja stała Nexusa: szablony, nadawca i kolejka wysyłki | zespół (git) | tak |
 | `test_kredyty.py` | Kredyty konta: cennik pracy w Nexusie i rozliczenie w księdze Nexus Home | zespół (git) | tak |
+| `test_licznik_prob.py` | Licznik nieudanych prób w Valkey: blokada po limicie, zerowanie po sukcesie, rezerwa w pamięci | zespół (git) | tak |
+| `test_wylogowanie_zaplecza.py` | Odbiorca wylogowania jednokrotnego z Home: podpis, jednorazowość `jti`, skutek dla sesji | zespół (git) | tak |
+| `test_zakres_narzedzi_klucza.py` | Narzędzia agenta ograniczone do zakresów klucza urządzenia, którym zlecono przebieg | zespół (git) | tak |
 | `test_licznik_logowan.py` | Licznik nieudanych prób logowania nie zostawia w pamięci wpisów, które niczego nie blokują | zespół (git) | tak |
 | `test_limit_zadan_komunikat.py` | Komunikat odmowy przy pełnym limicie zadań naraz (audyt 7.15, karta 4.16) | zespół (git) | tak |
 | `test_metryki_alarmy.py` | Metryki Prometheus, punkt gotowości, identyfikator żądania i alarmy progowe | zespół (git) | tak |
