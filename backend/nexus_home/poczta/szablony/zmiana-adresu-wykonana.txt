@@ -1,0 +1,13 @@
+{% from "_makra.txt" import stopka with context %}Adres konta został zmieniony
+
+Dzień dobry{% if imie %}, {{ imie }}{% endif %}.
+
+Adres e-mail konta zmieniono z {{ email }} na {{ nowy_email }}. Wszystkie sesje i logowania aplikacji zostały zakończone — zaloguj się nowym adresem. To ostatnia wiadomość na dotychczasowy adres.
+
+Szczegóły zmiany
+  Kiedy:  {{ czas }}
+
+To nie Ty?
+Napisz od razu na {{ email_pomocy }} — pomoc Danaco Nexus sprawdzi zdarzenia na koncie i pomoże odzyskać dostęp.
+
+{{ stopka("Ta wiadomość trafiła na adres " ~ email ~ ", bo do niedawna był to adres konta w Danaco Nexus. To wiadomość o koncie, nie reklama — przychodzi niezależnie od zgód marketingowych.") }}
