@@ -59,4 +59,52 @@ describe('plan of a Home token in Sync', () => {
     expect(principal.plan).toBe('free');
     expect(principal.scopes).toEqual([SYNC_SCOPE]);
   });
+
+  it('returns the stale plan at once and refreshes it once in the background', async () => {
+    vi.useFakeTimers();
+    try {
+      vi.setSystemTime(0);
+      let release!: (answer: { plan: string; limity: Record<string, number> }) => void;
+      const accessOfToken = vi
+        .fn()
+        .mockResolvedValueOnce({ plan: 'professional', limity: { synchronizacja: 1 } })
+        .mockImplementation(
+          () =>
+            new Promise((resolve) => {
+              release = resolve;
+            }),
+        );
+      const subject = verifier(accessOfToken);
+      expect((await subject.verify(token)).plan).toBe('professional');
+      vi.setSystemTime(61_000);
+      const [first, second] = await Promise.all([subject.verify(token), subject.verify(token)]);
+      expect([first.plan, second.plan]).toEqual(['professional', 'professional']);
+      expect(accessOfToken).toHaveBeenCalledTimes(2);
+      release({ plan: 'ultra', limity: { synchronizacja: 1 } });
+      await vi.advanceTimersByTimeAsync(0);
+      expect((await subject.verify(token)).plan).toBe('ultra');
+      expect(accessOfToken).toHaveBeenCalledTimes(2);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('keeps the previous plan when the background refresh fails', async () => {
+    vi.useFakeTimers();
+    try {
+      vi.setSystemTime(0);
+      const accessOfToken = vi
+        .fn()
+        .mockResolvedValueOnce({ plan: 'professional', limity: { synchronizacja: 1 } })
+        .mockRejectedValue(new Error('home down'));
+      const subject = verifier(accessOfToken);
+      await subject.verify(token);
+      vi.setSystemTime(61_000);
+      await subject.verify(token);
+      await vi.advanceTimersByTimeAsync(0);
+      expect((await subject.verify(token)).plan).toBe('professional');
+    } finally {
+      vi.useRealTimers();
+    }
+  });
 });
