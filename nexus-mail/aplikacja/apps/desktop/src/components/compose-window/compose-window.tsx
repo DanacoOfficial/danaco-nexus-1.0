@@ -222,7 +222,9 @@ function ComposeForm({
   const jobs = useSyncExternalStore(uploads.subscribe, uploads.snapshot, uploads.snapshot);
   const signatureHtml = (entry: Identity | undefined) =>
     entry ? entry.htmlSignature || textToHtml(entry.textSignature) : '';
-  const [initialHtml] = useState(() => {
+  // The editor is remounted with the text typed in the plain mode each time the person returns to the formatted one.
+  const [editorKey, setEditorKey] = useState(0);
+  const [initialHtml, setInitialHtml] = useState(() => {
     const text = session.fields.text;
     const at = text.lastIndexOf(SIGNATURE_SEPARATOR);
     if (draftId || at < 0) return textToHtml(text);
@@ -315,6 +317,10 @@ function ComposeForm({
     const editor = editorRef.current;
     if (toPlain && editor)
       session.update({ text: htmlToText(editor.getHTML(), dom), html: undefined, inlineImages: [] });
+    if (!toPlain) {
+      setInitialHtml(textToHtml(session.fields.text));
+      setEditorKey((value) => value + 1);
+    }
     setPlain(toPlain);
   };
 
@@ -636,6 +642,7 @@ function ComposeForm({
             />
           ) : (
             <RichEditor
+              key={editorKey}
               translator={translator}
               label={t('compose.message')}
               initialHtml={initialHtml}
