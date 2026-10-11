@@ -438,7 +438,7 @@ nexus-newtab-app {
   width: 30px;
   height: 30px;
   border-radius: 8px;
-  background: linear-gradient(135deg, #14d2b8, #5b6cff);
+  background: var(--nexus-laguna-gradient);
   color: #fff;
   font-size: 0.6875rem;
   font-weight: 700;
