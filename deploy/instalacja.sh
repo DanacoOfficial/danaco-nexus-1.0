@@ -124,8 +124,8 @@ NEXTCLOUD_WERSJA=34.0.4
 # FrankenPHP bez sumy (decyzja właściciela 04.10.2026): wydawca podmienia plik pod tym samym znacznikiem.
 QDRANT_SHA256=eef986e769d4d3e806dd2d546e1b4ecdd416211e54d34b4ed764fac7c58e1085
 PG_PORT=5433
-# Czerwone z założenia: kopia zapasowa jest odłożona decyzją właściciela.
-CZERWONE_Z_ZALOZENIA="${NEXUS_CZERWONE_Z_ZALOZENIA:-kopia zapasowa}"
+# Kontrole, którym wolno być czerwone z założenia (domyślnie żadna; kontrola „kopia zapasowa” tylko informuje).
+CZERWONE_Z_ZALOZENIA="${NEXUS_CZERWONE_Z_ZALOZENIA:-}"
 # Skrypty pomocnicze dostają parametry wprost, każdy pod nazwami, które sam czyta: wartości
 # z pliku wartości serwera i NEXUS_* nie są w ich środowisku, a sudo i tak je czyści. Ich własne
 # wartości domyślne to układ ns341156 — parametry pilnują zgodności z tą instalacją.

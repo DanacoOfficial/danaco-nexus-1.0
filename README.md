@@ -284,8 +284,8 @@ serwera i pamięć podręczną `NEXUS_PROGRAMY` i `NEXUS_PAMIEC`. Skrypt:
 - jednostki systemd bierze z `platforma/jednostki/renderuj.py` i kopiuje do `/etc/systemd/system`
   (`install -m 0644`) — przełączenie gałęzi w repozytorium nie zmienia jednostek produkcji;
 - kończy się kodem 1, gdy `doctor` zgłosi czerwoną kontrolę spoza
-  `NEXUS_CZERWONE_Z_ZALOZENIA` (domyślnie „kopia zapasowa”, kontrola, która tylko informuje, że
-  aplikacja kopii nie robi) albo nie dojdzie do końca listy.
+  `NEXUS_CZERWONE_Z_ZALOZENIA` (domyślnie pusta lista; kontrola „kopia zapasowa” tylko informuje,
+  że aplikacja kopii nie robi) albo nie dojdzie do końca listy.
 
 Jednostki mają szablony w `platforma/jednostki/szablony/` (wartości serwera:
 `platforma/kontrole/wartosci-ns341156.env`), a pliki usług pomocniczych — `pg_hba.conf`,

@@ -31,12 +31,7 @@ from nexus.db import Database
 from nexus.kontrole import CIEZKA, LEKKA, ONLINE, Check, Kontrola, odkryj
 
 # Kontrole przeniesione do modułów zostają dostępne pod dotychczasowymi nazwami.
-from nexus.kontrole.kopia import (  # noqa: F401 - dotychczasowe nazwy modułu doctor
-    KOPIA_ALARM_H,
-    KOPIA_MIN_BAJTOW,
-    SKLADNIKI_KOPII,
-    check_kopia_zapasowa,
-)
+from nexus.kontrole.kopia import check_kopia_zapasowa  # noqa: F401 - dotychczasowa nazwa w module doctor
 from nexus.miejsce_code_cli import BladMiejsca, polecenie_funkcji, srodowisko
 from nexus.ocr.pdf_processor import PdfProcessingError, find_text_layer_font
 from nexus.uklad import uklad_etapu

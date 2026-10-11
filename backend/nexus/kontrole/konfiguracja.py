@@ -1,8 +1,8 @@
 """Kontrola „pliki konfiguracji”: w katalogu konfiguracji etapu tylko pliki z wykazu.
 
 Ręczne kopie przed zmianą (``nexus.env.przed-…``, ``home-klucz-aplikacji.przed-…``) zostają w katalogu
-na zawsze: nie obejmuje ich kopia zapasowa (część należy do roota), a stara wartość sekretu leży
-obok nowej. Kopią konfiguracji jest kopia zapasowa (``sekrety.tar.zst``), a nie przyrostek nazwy.
+na zawsze: część należy do roota, a stara wartość sekretu leży obok nowej. Wymiana sekretu nie
+zostawia kopii w katalogu konfiguracji — opisuje ją ``ROTACJA-SEKRETOW.md``.
 Wykaz odpowiada tabelom ``repozytorium/platforma/kontrole/ROTACJA-SEKRETOW.md`` — nowy plik
 konfiguracji dopisuje się do obu miejsc.
 """
@@ -79,8 +79,8 @@ def sprawdz(settings: Settings, katalog: Path | None = None) -> Check:
         return Check(
             NAZWA,
             True,
-            f"{katalog}: spoza wykazu — {', '.join(obce)} (kopia konfiguracji to kopia zapasowa, "
-            "nie przyrostek nazwy; repozytorium/platforma/kontrole/ROTACJA-SEKRETOW.md)",
+            f"{katalog}: spoza wykazu — {', '.join(obce)} (przyrostek nazwy nie jest "
+            "sposobem na kopię; repozytorium/platforma/kontrole/ROTACJA-SEKRETOW.md)",
             ostrzezenie=True,
         )
     return Check(NAZWA, True, f"{katalog}: {len(nazwy)} pozycji, wszystkie z wykazu")
