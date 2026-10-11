@@ -3,8 +3,32 @@
 Tauri 2 z własnym interfejsem React (`src/`, budowany Vite do `dist/`), nie z oknem webmaila. Powłoka Rust (`src-tauri/`)
 dodaje to, czego strona sama nie zrobi: tokeny w pęku kluczy systemu, ikonę w zasobniku z licznikiem nieprzeczytanych,
 obsługę `mailto:` oraz plików `.eml` i `.ics`, okna wiadomości, zdalne obrazy bez ujawniania adresu czytającego,
-aktualizacje i jedną instancję programu. Poczta, kalendarz, zadania, kontakty i notatki pobiera interfejs wprost z serwera
-poczty osoby (JMAP), przez `@nexus-mail/client-core` i `@nexus-mail/jmap-client`, tak jak aplikacja mobilna.
+aktualizacje i jedną instancję programu. Poczta, kalendarz, zadania, kontakty i notatki działają na kopii skrzynki
+zapisanej na komputerze (IndexedDB widoku WebView, `@nexus-mail/sync`), którą interfejs uzgadnia z serwerem poczty osoby
+(JMAP) przez `@nexus-mail/client-core` i `@nexus-mail/jmap-client`, tak jak aplikacja mobilna.
+
+## Praca bez połączenia
+
+`src/data/replica.ts` otwiera kopię każdej skrzynki w osobnej bazie IndexedDB (`SyncEngine`, `MessageOutbox` i kontrolery
+kalendarza, kontaktów i notatek z `client-core/collab`). Listy i wiadomości czyta kopia; zmiany trafiają do kolejki
+silnika i wychodzą po połączeniu (`src/data/use-background-sync.ts`: runda co 30 s, po zdarzeniu `online` i po powiadomieniu
+push). Wiadomość napisana bez serwera zostaje w kolejce wychodzącej (okno wiadomości, `ComposeSession` z `queue`) i wychodzi
+po połączeniu; wiadomość odrzucona przez serwer czeka z powodem i przyciskami „Wyślij ponownie” i „Odrzuć”. Gdy serwer nie
+odpowiada przy starcie, aplikacja otwiera się na kopii ostatniej sesji (`AccountGate`) i sama wraca do serwera. Zmiany
+kalendarzy i książek adresowych oraz odpowiedzi na zaproszenia wymagają połączenia i mówią o tym. Wylogowanie usuwa
+kopie z komputera.
+
+## Reguły, odpowiedź automatyczna, kategorie, odkładanie
+
+Ustawienia mają działy: Ogólne, Reguły (skrypt Sieve `nexus-rules`, warunki „wszystkie albo którykolwiek”, wyjątki,
+działania, kolejność, próba na przykładzie), Odpowiedź automatyczna (jeden tekst albo osobny dla własnej domeny, zakres
+dat), Kategorie, Konta zewnętrzne (kreator i lista na trasach `/v1/me/external-accounts*`) i Dostęp do skrzynki
+(delegacje JMAP Sharing). Wiadomości można kategoryzować, przypinać, oznaczać do załatwienia i odkładać (folder `Snoozed`,
+słowa kluczowe `$snoozed` i `$snooze-<czas>`); aplikacja budzi odłożone wiadomości w każdej rundzie
+(`wakeDue`), webmail robi to samo, a budzenie po stronie serwera ma stosować tę samą regułę (`wakeChange`: powrót do
+Odebranych, nieprzeczytana, bez słów kluczowych odkładania). Moduł „Wszystkie skrzynki” pokazuje odebrane ze skrzynek
+dostępnych w sesji i z kont zewnętrznych w jednej liście. Przełącznik skrzynek (po lewej) otwiera skrzynkę udostępnioną
+przez kolegę; kalendarz i kontakty zostają własne.
 
 ## Logowanie
 
@@ -26,7 +50,9 @@ Adresy produkcyjne są domyślne; stos deweloperski podaje `VITE_NEXUS_URL`, `VI
 | wiele okien: osobne okno każdej nowej wiadomości, szkic w oknie                                   | `src-tauri/src/windows.rs`, `src/windows/`                                      |
 | asystent Nexus w panelu bocznym (usługa `assistant`, token Home z zakresem `nexus.assistant`)     | `src/components/assistant-sidebar/`                                             |
 | powiadomienia o poczcie bez nadawcy i tematu (JMAP push)                                          | `src/push-stream.ts`, `src/unread.ts`                                           |
-| aktualizacje podpisane kluczem wydania                                                            | `src/updates.ts`, wtyczka `updater`                                             |
+| aktualizacje podpisane kluczem wydania (wyłączone, gdy adres zwraca 404 albo brak klucza)         | `src/updates.ts`, wtyczka `updater`                                             |
+| kopia offline, kolejka wychodząca, kalendarz, kontakty i notatki na kopii                         | `src/data/`, `client-core/src/offline/`, `client-core/src/collab/`              |
+| reguły, odpowiedź automatyczna, kategorie, konta zewnętrzne, delegacje, wspólna skrzynka          | `src/components/rules-editor/` i sąsiednie, `src/components/unified-view/`      |
 | motywy (jasny, ciemny, AMOLED, północ) i język (polski, angielski)                                | `@nexus-mail/design-system`, `@nexus-mail/i18n`, `src/i18n.tsx`                 |
 
 ## Polecenia
@@ -51,7 +77,11 @@ Ikony pakietów powstają z generatora `packages/brand` (aktywny kierunek; znak 
 `tauri.conf.json` ma cele `deb`, `appimage`, `msi`, `dmg`; każdy buduje się na swoim systemie (job CI: Linux, Windows,
 macOS). `createUpdaterArtifacts` wymaga klucza wydania aktualizacji: `TAURI_SIGNING_PRIVATE_KEY` (plik) i
 `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`; klucz publiczny jest w konfiguracji, a aktualizacje czytają
-`https://mail.danaco-nexus.pl/desktop-releases/{{target}}-{{arch}}/{{current_version}}`.
+`https://mail.danaco-nexus.pl/desktop-releases/{{target}}-{{arch}}/{{current_version}}`. Brama poczty nie obsługuje jeszcze
+tego adresu (404), a klucz podpisu nie jest przygotowany (wpis w `dokumentacja/blokady.md`), więc `UpdateService`
+wyłącza sprawdzanie po pierwszej odpowiedzi 404 albo błędzie klucza i ustawienia pokazują, że aktualizacje nie są włączone;
+nową wersję pobiera się ze strony produktu. Stare pakiety `deb` w `src-tauri/target/` zawierają niezatwierdzony znak i
+przy następnej budowie należy je usunąć (`rm` przenosi do kosza).
 
 Podpisy kodu są przygotowane, ale bez certyfikatów pakiety zostają niepodpisane:
 
