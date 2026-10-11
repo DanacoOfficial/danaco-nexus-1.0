@@ -4,7 +4,8 @@
 
 Instalacja etapów Nexus Home (przedsionek i produkcja) na serwerze ns341156 i wydania wspólnymi
 skryptami repozytorium głównego (`repozytorium/wydania`, konfiguracja `wydania/nexus-home.conf`).
-Do przełączenia domen (krok 5.1) Nexus Home działa tylko na pętli zwrotnej, bez adresu publicznego.
+Produkcja jest publiczna pod `https://danaco-nexus.pl`, przedsionek pod `https://test.danaco-nexus.pl`;
+zaplecze nasłuchuje na pętli zwrotnej za bramą Caddy.
 
 ## Kto korzysta
 
@@ -17,7 +18,7 @@ Koordynator wdrożenia (konto `admin`, kroki administracyjne przez `sudo`), wsp�
 |---|---|---|---|
 | `wydania/aplikacja.sh` | haki wydań: bramka (zaplecze, skrypty, strona), skład wersji z `.venv`, kontrole etapu, schemat przed przełączeniem produkcji, test dymny | człowiek | tak |
 | `zainstaluj-etap.sh` | instalacja etapu: katalogi, `nexus-home.env`, `sekrety.env`, rola i baza PostgreSQL, schemat | człowiek | tak |
-| `nexus-home-cli.sh` | `nexus-home-cli` wersji z konfiguracją etapu, na koncie usług (schemat, klucze OIDC, konta, klucze aplikacji) | człowiek | tak |
+| `nexus-home-cli.sh` | `nexus-home-cli` wersji z konfiguracją etapu, na koncie usług (schemat, klucze OIDC, konta, klucze aplikacji, administracja kontami, kontrole) | człowiek | tak |
 | `postgres/rola-i-baza.sql` | rola aplikacji i baza etapu (idempotentne; woła je `zainstaluj-etap.sh`) | człowiek | tak |
 | `dokumenty/` | treść dokumentów platformy (`tresc.json`) i generator stron `strona/regulamin.html`, `prywatnosc.html`, `cookies.html`, `kontakt.html` (opis: `dokumenty/README.md`) | człowiek | tak |
 | `stripe-zaloz-produkty.py` | produkty i ceny planów w Stripe (opis: `dokumentacja/platnosci/README.md`) | człowiek | tak |
@@ -28,14 +29,20 @@ Koordynator wdrożenia (konto `admin`, kroki administracyjne przez `sudo`), wsp�
 |---|---|---|
 | jednostka systemd | `danaco-nexus-home.service` | `danaco-nexus-home-przedsionek.service` |
 | zaplecze | `127.0.0.1:8920`, 2 procesy uvicorn | `127.0.0.1:8921`, 2 procesy uvicorn |
-| kod, `.venv`, strona | `nexus-home/produkcja/biezaca` → `wersje/<znacznik>` | `nexus-home/przedsionek/wersja` → `wersje/<znacznik>` |
-| konfiguracja (0700) | `nexus-home/produkcja/konfiguracja/` | `nexus-home/przedsionek/konfiguracja/` |
-| dane (0750, jedyny zapis usługi) | `nexus-home/produkcja/dane/` (dzienniki: `dane/logs/`) | `nexus-home/przedsionek/dane/` |
+| wersja (kod, `.venv`, strona) | `environments/production/nexus-home/app` → `releases/nexus-home/<znacznik>` | `environments/staging/nexus-home/app` → `releases/nexus-home/<znacznik>` |
+| konfiguracja i sekrety (0700) | `/etc/danaco/secrets/danaco-nexus-1.0/nexus-home/production/` | `/etc/danaco/secrets/danaco-nexus-1.0/nexus-home/staging/` |
+| klucze OIDC | `environments/production/nexus-home/config/oidc-klucze/` | `environments/staging/nexus-home/config/oidc-klucze/` |
+| dane (0750, jedyny zapis usługi) | `environments/production/nexus-home/data/` (dzienniki: `data/logs/`) | `environments/staging/nexus-home/data/` |
 | baza i rola | `nexus_home`, `nexus_home_app` | `nexus_home_przedsionek`, `nexus_home_test_app` |
 | wystawca OIDC | `https://danaco-nexus.pl` | `https://test.danaco-nexus.pl` |
 
-Ścieżki względem `/danaco-nexus/danaco-projects/danaco-nexus-1.0`. Konto usług obu etapów: `danaco-nexus`.
+Ścieżki projektu względem `/danaco-nexus/danaco-projects/danaco-nexus-1.0`; korzeń sekretów można zmienić
+zmienną `NEXUS_HOME_KORZEN_SEKRETOW`. Konto usług obu etapów: `danaco-nexus`. Ścieżki konfiguracji
+rozstrzygają `nexus-home-cli.sh` i `config.py`; kroki „Uruchomienia (koordynator)” poniżej opisują
+instalację początkową i mają starsze nazwy katalogów (`nexus-home/produkcja/konfiguracja`,
+`wersje/<znacznik>`) — dla obecnego układu obowiązuje ta tabela.
 Szablony jednostek: `repozytorium/platforma/jednostki/szablony/danaco-nexus-home*.service.szablon`,
+szablony kontroli cyklicznej Home: `deploy/jednostki/` (opis: `jednostki/README.md`),
 wartości: `platforma/kontrole/wartosci-ns341156.env` (`NEXUS_HOME_*`). Dzienniki wydań:
 `/danaco-nexus/danaco-services/logs/danaco-nexus-1.0/nexus-home/{budowa,przedsionek,produkcja}`.
 
@@ -59,7 +66,7 @@ systemd zdjąłby cudzysłowy z JSON-a.
 | `NEXUS_HOME_DATA_DIR` | `<etap>/dane` |
 | `NEXUS_HOME_PUBLIC_URL`, `NEXUS_HOME_OIDC_WYSTAWCA` | adres etapu z tabeli wyżej |
 | `NEXUS_HOME_COOKIE_SECURE` | `true` |
-| `NEXUS_HOME_PLATNOSCI_STRIPE_KLUCZ_PLIK`, `…_WEBHOOK_SEKRET_PLIK` | puste — sprzedaż wyłączona |
+| `NEXUS_HOME_PLATNOSCI_STRIPE_KLUCZ_PLIK`, `…_WEBHOOK_SEKRET_PLIK` | po instalacji puste (sprzedaż wyłączona); koordynator wpisuje ścieżki plików w `sekrety/`, gdy sprzedaż ma ruszyć |
 | `NEXUS_HOME_SYNC_URL` | serwer Sync Nexus One etapu: `http://127.0.0.1:8991` (produkcja), `http://127.0.0.1:8981` (przedsionek); pusty — wysyłka usunięć wyłączona |
 | `NEXUS_HOME_SYNC_SEKRET_PLIK` | `<etap>/konfiguracja/sekrety/nexus-one-sync-sekret` (sekret współdzielony z serwerem Sync) |
 | `NEXUS_HOME_POCZTA_PLIK` | `<etap>/konfiguracja/sekrety/poczta-systemowa.json` — konto SMTP poczty systemowej (sekcja „Poczta systemowa”) |
@@ -69,12 +76,37 @@ z `dokumentacja/platnosci/README.md`, `NEXUS_HOME_SYNC_ODSTEP_S` — co ile seku
 usunięć Sync, domyślnie 60) dopisuje koordynator, gdy są potrzebne. `NEXUS_HOME_POWROT_DOZWOLONE`
 to początki adresów aplikacji, do których logowanie i zakładanie konta wracają z parametru `next`,
 np. `'["https://app.danaco-nexus.pl"]'`; bez niej wolno wracać tylko na ścieżki tej witryny.
+`NEXUS_HOME_APLIKACJE_WEJSCIA` to adresy wejścia do wydanych aplikacji, np.
+`'{"nexus-mail": "https://poczta.danaco-nexus.pl"}'`: panel konta pokazuje „Otwórz” tylko aplikacjom z wpisem
+(dla Nexusa wystarcza `NEXUS_HOME_ADRESY_APLIKACJI`), pozostałe są „W przygotowaniu”; wpis dopisuje koordynator
+razem z wydaniem aplikacji i przeładowaniem etapu.
+
+## Konta: administracja i kontrole cykliczne
+
+Polecenia przez `deploy/nexus-home-cli.sh <etap> …` (konto usług, `sudo`):
+
+| Polecenie | Działanie |
+|---|---|
+| `konto pokaz ADRES` | stan konta: identyfikator, aktywność, plan i stan subskrypcji, powiązania ze Stripe, saldo kredytów, sesje i aplikacje, ostatnie czynności administratora |
+| `konto blokuj ADRES [--powod …]` | blokada: kończy sesje przeglądarki i logowania aplikacji (refresh tokeny), od razu odrzuca dostęp w `/api/dostep/*` |
+| `konto odblokuj ADRES [--powod …]` | zdejmuje blokadę |
+| `konto plan ADRES [--cofnij]` | nadaje plan `bez_limitu` (kredyty raz) albo przywraca plan bezpłatny; konto z subskrypcją Stripe jest odrzucane |
+| `kontrola` | trzy kontrole po kolei (`platnosci kontrola`, `usuwanie-sync kontrola`, `poczta kontrola`); kod 1, gdy którakolwiek zgłasza problem |
+
+Każda czynność na koncie zostawia wpis w tabeli `administracja_czynnosci` (konto systemowe z `SUDO_USER`,
+powód, szczegóły), który przeżywa usunięcie konta. Szablony usługi i timera `nexus-home-cli kontrola`
+(co godzinę, `OnFailure=danaco-powiadom@`) leżą w repozytorium głównym, w `platforma/jednostki/szablony/`;
+instalacja (`renderuj.py`, `instaluj.sh`) i włączenie timera należą do platformy.
 
 ## Poczta systemowa
 
-Wiadomości kont — potwierdzenie adresu, odzyskiwanie hasła, powiadomienie o zmianie hasła i potwierdzenie
-usunięcia konta — wychodzą z konta `noreply@danaco-nexus.pl` przez SMTP serwera poczty (te same ustawienia co
-poczta portalu Nexusa). Kod: `backend/nexus_home/poczta/`.
+Wiadomości kont i płatności — potwierdzenie adresu, odzyskiwanie hasła, powiadomienie o zmianie hasła,
+zmiana adresu e-mail (odsyłacz na nowy adres, powiadomienia na dotychczasowy), potwierdzenie usunięcia konta,
+plan aktywny, płatność przyjęta, płatność nieudana, rezygnacja przyjęta, koniec planu, wyczerpany dostęp oraz
+wiadomość z formularza kontaktowego do pomocy — wychodzą z konta `noreply@danaco-nexus.pl` przez SMTP serwera
+poczty (te same ustawienia co poczta portalu Nexusa). Kod: `backend/nexus_home/poczta/`; szablony wspólnego
+układu: `szablony/_uklad.html`, `_makra.html`, `_makra.txt`, a lista wiadomości i ich zmiennych:
+`szablony/wiadomosci.json`.
 
 - Żądanie zapisuje wiadomość w tabeli `poczta_kolejka` w transakcji zdarzenia; każdy proces uvicorn wysyła
   ją co `NEXUS_HOME_POCZTA_ODSTEP_S` (domyślnie 15 s), a proces, który przyjął żądanie, od razu. Nieudana
@@ -92,7 +124,7 @@ poczta portalu Nexusa). Kod: `backend/nexus_home/poczta/`.
 | `NEXUS_HOME_POCZTA_NADAWCA` | pole From; puste — adres konta z nazwą „Danaco Nexus” |
 | `NEXUS_HOME_POCZTA_ODPOWIEDZ_DO` | Reply-To, domyślnie `Pomoc Danaco Nexus <support@danaco-nexus.pl>` |
 | `NEXUS_HOME_POCZTA_ADRES_WITRYNY` | obrazy wiadomości (`/marka/e-mail/v1`), domyślnie `https://danaco-nexus.pl` |
-| `NEXUS_HOME_POCZTA_ADRES_DOKUMENTOW` | regulamin i polityka prywatności, domyślnie `https://nexus.danaco-nexus.pl` |
+| `NEXUS_HOME_POCZTA_ADRES_DOKUMENTOW` | regulamin i polityka prywatności (strony Nexus Home), domyślnie `https://danaco-nexus.pl` |
 | `NEXUS_HOME_POCZTA_FIRMA_NAZWA`, `…_FIRMA_ADRES`, `…_FIRMA_REJESTR` | stopka; domyślnie `Danaco Holding Group Sp. z o.o.`, adres i rejestr puste |
 | `NEXUS_HOME_POCZTA_ODSTEP_S`, `NEXUS_HOME_POCZTA_CZAS_POLACZENIA_S` | co ile sekund proces sprawdza kolejkę (15) i limit czasu SMTP (20) |
 | `NEXUS_HOME_ODZYSKIWANIE_MINUTY` | ważność odsyłacza odzyskiwania hasła, 5–1440 (60) |

@@ -6,7 +6,7 @@
 .stan-strony { text-align: center; padding: 48px 0; }
 
 .tekst-pomocniczy { color: var(--tekst-2); }
-.opcjonalne { font-weight: 400; color: var(--tekst-2); }
+
 .pole input[readonly] { background: var(--tlo-2); color: var(--tekst-2); }
 
 /* Logowanie i zakładanie konta */
@@ -83,17 +83,4 @@
 .pasek + .tekst-pomocniczy { margin-top: 10px; }
 .wybor-kwoty { margin-top: 12px; display: flex; flex-wrap: wrap; gap: 8px; }
 
-.okresy { margin-top: 20px; display: inline-flex; gap: 4px; padding: 4px; border-radius: 999px; background: var(--tlo-2); border: 1px solid var(--linia); }
-.okresy label { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 16px; border-radius: 999px; cursor: pointer; font-weight: 500; }
-.okresy label:has(input:checked) { background: var(--karta); box-shadow: 0 1px 2px rgba(25, 27, 37, .12); }
-.okresy input { accent-color: var(--tekst); }
-.plany { margin-top: 20px; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
-.plan { border: 1px solid var(--linia); border-radius: 20px; padding: 20px; display: grid; gap: 10px; align-content: start; }
-.plan[data-obecny] { border-color: var(--tekst); }
-.plan h3 { margin: 0; font: 600 20px/1.2 var(--krój-naglowki); }
-.plan__cena { font-weight: 600; }
-.plan__netto { display: block; margin-top: 6px; font: 400 13px/1.4 var(--krój-tekst); letter-spacing: 0; color: var(--tekst-2); }
-.plan .plan__znacznik { justify-self: start; margin-bottom: 0; }
-.plan__zawartosc { display: grid; gap: 6px; padding-left: 18px; list-style: disc; color: var(--tekst-2); font-size: 14px; }
-.plan .przycisk, .plan .stan { justify-self: start; }
 .kupon { margin-top: 24px; }

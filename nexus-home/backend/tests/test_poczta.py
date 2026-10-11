@@ -399,6 +399,19 @@ def test_szablony_jasne_z_odsylaczami_witryny(kod: str, settings: Settings) -> N
         "adres_ip": "203.0.113.42",
         "urzadzenie": wiadomosci.urzadzenie(""),
         "wylogowano": True,
+        "email_obecny": "stary@example.com",
+        "nowy_email": "nowy@example.com",
+        "nazwa_planu": "Personal Premium",
+        "okres": "miesięcznie",
+        "kwota": wiadomosci.kwota(10_947),
+        "numer_faktury": "NEXUS-2026-0001",
+        "do_kiedy": wiadomosci.data(dt.datetime(2026, 11, 7, tzinfo=dt.UTC)),
+        "opis": "odnowienie planu Personal Premium",
+        "wymaga_potwierdzenia": False,
+        "email_nadawcy": "ola@example.com",
+        "imie_nadawcy": "Ola",
+        "temat": "Pytanie o plan",
+        "tresc": "Dzień dobry,\nmam pytanie o plan.",
         **zmiana_dokumentow.zmienne(
             zmiana_dokumentow.Zapowiedz(dt.date(2026, 11, 1), {"regulamin": "1.4"}, ["Nowy rozdział."]),
             settings,
@@ -406,9 +419,11 @@ def test_szablony_jasne_z_odsylaczami_witryny(kod: str, settings: Settings) -> N
     }
     zmienne = {nazwa: przyklady[nazwa] for nazwa in wiadomosci.opisy()[kod]["zmienne"]}
     gotowa = wiadomosci.zbuduj(kod, settings, zmienne)
-    assert "Dzień dobry." in gotowa.tekst and "{{" not in gotowa.html + gotowa.tekst
+    if kod != wiadomosci.KOD_FORMULARZ:
+        assert "Dzień dobry." in gotowa.tekst
+    assert "{{" not in gotowa.html + gotowa.tekst and "{%" not in gotowa.html + gotowa.tekst
     assert "prefers-color-scheme" not in gotowa.html and "light dark" not in gotowa.html
-    assert "https://nexus.danaco-nexus.pl/regulamin" in gotowa.tekst
+    assert "https://danaco-nexus.pl/regulamin" in gotowa.tekst
     assert "Danaco Holding Group Sp. z o.o." in gotowa.tekst
     if "czas" in zmienne:
         assert "7 października 2026, 14:05" in gotowa.tekst
@@ -452,7 +467,7 @@ def test_zapowiedz_zmiany_dokumentow_z_wyprzedzeniem_raz_na_konto(settings: Sett
     assert "regulamin 1.4 i polityka prywatności 1.4" in gotowa.tekst
     assert "Zmiany w regulaminie i polityce prywatności" in gotowa.tekst
     assert "Dzień dobry, Anna." in gotowa.tekst
-    assert "https://nexus.danaco-nexus.pl/regulamin" in gotowa.tekst and gotowa.tekst.count("  • ") == 1
+    assert "https://danaco-nexus.pl/regulamin" in gotowa.tekst and gotowa.tekst.count("  • ") == 1
 
 
 def test_polecenie_zmiana_dokumentow_najpierw_podglad_potem_kolejka(
@@ -502,7 +517,7 @@ def client(settings: Settings) -> Iterator[TestClient]:
 def zarejestruj(client: TestClient, email: str = "klient@example.com") -> dict[str, Any]:
     odpowiedz = client.post(
         "/api/konto/rejestracja",
-        json={"email": email, "password": HASLO_KLIENTA, "name": "Jan"},
+        json={"email": email, "password": HASLO_KLIENTA, "name": "Jan", "zgoda": True},
         headers=HEADERS,
     )
     assert odpowiedz.status_code == 201, odpowiedz.text
@@ -641,9 +656,7 @@ def test_usuniecie_konta_wymaga_slowa_i_hasla_i_wysyla_wiadomosc(
     assert konto is None and sync is not None
 
 
-def test_usuniecie_wstrzymuje_odnawiany_plan(
-    client: TestClient, settings: Settings
-) -> None:
+def test_usuniecie_wstrzymuje_odnawiany_plan(client: TestClient, settings: Settings) -> None:
     zarejestruj(client)
     konto_id = _uruchom(_konto(settings, "klient@example.com"))
     usun = {"password": HASLO_KLIENTA, "potwierdzenie": "USUWAM"}
@@ -697,3 +710,29 @@ def test_proces_roboczy_wysyla_wiadomosc_zaraz_po_rejestracji(
     [(_koperta, odbiorcy, tresc)] = serwer_ssl.skrzynka.wiadomosci
     assert odbiorcy == ["klient@example.com"] and tresc["Subject"] == "Potwierdź adres e-mail w Danaco Nexus"
     assert "https://test.danaco-nexus.pl/potwierdz-adres#token=" in tresc.get_body(("plain",)).get_content()
+
+
+async def _zakolejkuj_raz_wspolbieznie(settings: Settings, powtorzenia: int) -> list[bool]:
+    database = await _baza(settings)
+    zmienne = {"email": "anna@example.com", "imie": "Anna", "czas": "7 października 2026"}
+    try:
+        return list(
+            await asyncio.gather(
+                *(
+                    kolejka.zakolejkuj_raz(
+                        database, "zdarzenie-1", "konto-usuniete", "anna@example.com", zmienne
+                    )
+                    for _ in range(powtorzenia)
+                )
+            )
+        )
+    finally:
+        await database.close()
+
+
+def test_zdarzenie_o_tym_samym_kluczu_daje_jedna_wiadomosc(settings: Settings) -> None:
+    wyniki = _uruchom(_zakolejkuj_raz_wspolbieznie(settings, 4))
+
+    assert wyniki.count(True) == 1
+    [rekord] = _uruchom(_wiadomosci(settings))
+    assert rekord.klucz == "zdarzenie-1"

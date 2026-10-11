@@ -31,12 +31,13 @@ from sqlalchemy.exc import IntegrityError
 
 from nexus_home.db import Database, utcnow
 from nexus_home.models.konta import PortalUser
-from nexus_home.platnosci import kredyty
+from nexus_home.platnosci import kredyty, powiadomienia
 from nexus_home.platnosci.konfiguracja import UstawieniaPlatnosci
-from nexus_home.platnosci.model import Subskrypcja, ZdarzenieStripe
+from nexus_home.platnosci.model import STATUSY_UPRAWNIAJACE, Subskrypcja, ZdarzenieStripe
 from nexus_home.platnosci.plany import PLAN_DOMYSLNY, obecny_kod, plan_dla_ceny, pozycja_katalogu
 from nexus_home.platnosci.uslugi import (
     _identyfikator,
+    _plan_subskrypcji,
     _starsze_niz_zastosowane,
     subskrypcja_uzytkownika,
     zapisz_fakture,
@@ -64,6 +65,8 @@ PONAWIANIE_CO_S = 300.0
 PRZERWY_MIN = (1, 5, 15, 60, 180, 360, 720)
 #: Ile zdarzeń ponawia jedno uruchomienie ``ponow_zdarzenia``.
 PACZKA = 20
+
+ZDARZENIA_NIEUDANEJ_PLATNOSCI = ("invoice.payment_failed", "invoice.payment_action_required")
 
 OBSLUGIWANE = (
     "checkout.session.completed",
@@ -238,6 +241,7 @@ async def _dopisz_doladowanie(
     klucz = _identyfikator(obiekt) or None
     saldo = await kredyty.przydziel(database, konto, ile, "zakup", "Przedłużenie dostępu", klucz)
     logger.info("Doładowanie %s gr → %s kredytów na koncie %s; saldo: %s", kwota_gr, ile, konto, saldo)
+    await powiadomienia.doladowanie(database, konto, obiekt)
 
 
 async def _plan_z_faktury(
@@ -363,7 +367,7 @@ async def _subskrypcja_zmieniona(
     ``False``, gdy zdarzenie jest starsze od ostatnio zastosowanego — stan zostaje. O tym
     rozstrzyga odczyt pod blokadą wiersza, w tej samej transakcji co zapis.
     """
-    _, zastosowano = await zastosuj_subskrypcje(
+    rekord, zastosowano = await zastosuj_subskrypcje(
         database, ustawienia, uzytkownik, obiekt, _czas_zdarzenia(zdarzenie), tylko_nowsze=True
     )
     if not zastosowano:
@@ -372,7 +376,13 @@ async def _subskrypcja_zmieniona(
             zdarzenie.get("id"),
             zdarzenie.get("type"),
         )
-    return zastosowano
+        return False
+    konto = await _wlasciciel_konta(database, uzytkownik)
+    if konto is not None and rekord.anuluj_na_koniec and rekord.status in STATUSY_UPRAWNIAJACE:
+        await powiadomienia.rezygnacja(
+            database, konto, rekord.stripe_subscription_id, rekord.plan_kod, rekord.okres_do
+        )
+    return True
 
 
 async def _subskrypcja_usunieta(
@@ -387,9 +397,22 @@ async def _subskrypcja_usunieta(
     Stan „anulowana”, plan bezpłatny i pusty okres zapisuje ``zastosuj_subskrypcje`` w tej samej
     transakcji pod blokadą wiersza, w której sprawdza kolejność zdarzeń — nic go potem nie cofa.
     """
-    await _subskrypcja_zmieniona(
+    rozpoznany = await _plan_subskrypcji(database, ustawienia, obiekt)
+    plan_kod = (
+        rozpoznany[0] if rozpoznany else obecny_kod(str((obiekt.get("metadata") or {}).get("plan") or ""))
+    )
+    zastosowano = await _subskrypcja_zmieniona(
         database, ustawienia, uzytkownik, {**obiekt, "status": "canceled"}, zdarzenie
     )
+    konto = await _wlasciciel_konta(database, uzytkownik)
+    # Subskrypcja, która nigdy nie została opłacona (incomplete_expired), nie kończy żadnego planu.
+    if (
+        zastosowano
+        and konto is not None
+        and plan_kod
+        and str(obiekt.get("status") or "canceled") == "canceled"
+    ):
+        await powiadomienia.koniec_planu(database, konto, _identyfikator(obiekt), plan_kod)
 
 
 async def _faktura(
@@ -406,6 +429,9 @@ async def _faktura(
     """
     await zapisz_fakture(database, uzytkownik, obiekt)
     subskrypcja = _subskrypcja_faktury(obiekt)
+    if subskrypcja and zdarzenie.get("type") in ZDARZENIA_NIEUDANEJ_PLATNOSCI:
+        await _powiadom_o_nieudanej_platnosci(database, ustawienia, uzytkownik, obiekt, zdarzenie)
+        return
     if str(obiekt.get("status") or "") != "paid" or not subskrypcja:
         return
     rekord = await subskrypcja_uzytkownika(database, uzytkownik)
@@ -420,7 +446,8 @@ async def _faktura(
             "Faktura %s: nie rozpoznano planu %r albo konta %r — bez przydziału.", klucz, plan_kod, uzytkownik
         )
         return
-    pelny = pozycja.kredyty_za_okres(await _okres_faktury(database, ustawienia, obiekt, rekord))
+    okres_faktury = await _okres_faktury(database, ustawienia, obiekt, rekord)
+    pelny = pozycja.kredyty_za_okres(okres_faktury)
     okres_rozliczenia = _okres_rozliczenia(obiekt, subskrypcja)
     powod = str(obiekt.get("billing_reason") or "")
     if powod == "subscription_update":
@@ -439,6 +466,36 @@ async def _faktura(
     # nie dopisują kredytów drugi raz.
     saldo = await kredyty.przydziel_okres_planu(database, konto, pozycja.nazwa, ile, klucz, okres_rozliczenia)
     logger.info("Faktura %s planu %s: przydział %s kredytów, saldo %s", klucz, plan_kod, max(ile, 0), saldo)
+    if powod in ("", "subscription_create", "subscription_update"):
+        await powiadomienia.zakup_planu(database, konto, obiekt, plan_kod, okres_faktury)
+    elif powod == "subscription_cycle":
+        await powiadomienia.odnowienie_planu(database, konto, obiekt, plan_kod)
+
+
+async def _powiadom_o_nieudanej_platnosci(
+    database: Database,
+    ustawienia: UstawieniaPlatnosci,
+    uzytkownik: str,
+    obiekt: dict[str, Any],
+    zdarzenie: dict[str, Any],
+) -> None:
+    """Wiadomość o fakturze subskrypcji, której Stripe nie pobrał albo która czeka na potwierdzenie banku."""
+    konto = await _wlasciciel_konta(database, uzytkownik)
+    rekord = await subskrypcja_uzytkownika(database, uzytkownik)
+    plan_kod = await _plan_z_faktury(database, ustawienia, obiekt, rekord) or rekord.plan_kod
+    if konto is None or pozycja_katalogu(plan_kod) is None:
+        logger.warning(
+            "Nieudana płatność %s: nie rozpoznano konta albo planu — bez wiadomości.", obiekt.get("id")
+        )
+        return
+    await powiadomienia.platnosc_nieudana(
+        database,
+        konto,
+        obiekt,
+        plan_kod,
+        rekord.okres_do,
+        wymaga_potwierdzenia=zdarzenie.get("type") == "invoice.payment_action_required",
+    )
 
 
 def _okres_rozliczenia(obiekt: dict[str, Any], subskrypcja: str) -> str:

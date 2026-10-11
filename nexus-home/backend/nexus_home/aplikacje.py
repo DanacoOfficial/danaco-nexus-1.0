@@ -14,7 +14,7 @@ from typing import Any
 
 from nexus_home.db import Database
 from nexus_home.models.konta import PortalUser
-from nexus_home.platnosci import kredyty
+from nexus_home.platnosci import kredyty, powiadomienia
 from nexus_home.platnosci.uprawnienia import limity_uzytkownika
 
 
@@ -93,6 +93,10 @@ async def obciaz(
         {**zgloszenie.szczegoly, "aplikacja": aplikacja, "konto": str(owner)},
     )
     stan = await kredyty.stan(database, owner)
+    przekroczyl_prog = wynik.saldo + wynik.zaksiegowane >= kredyty.PROG_ZLECENIA > wynik.saldo
+    if not wynik.powtorzone and przekroczyl_prog and stan.przydzielone > 0:
+        plan = (await limity_uzytkownika(database, str(owner))).plan
+        await powiadomienia.dostep_wyczerpany(database, owner, f"{aplikacja}:{zgloszenie.klucz}", plan)
     return {
         "zaksiegowane": wynik.zaksiegowane,
         "powtorzone": wynik.powtorzone,

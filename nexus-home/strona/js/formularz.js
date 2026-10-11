@@ -4,6 +4,9 @@ const KOMUNIKATY = {
   obecne: { valueMissing: "Wpisz obecne hasło." },
   nowe: { valueMissing: "Wpisz nowe hasło.", tooShort: "Hasło musi mieć co najmniej 12 znaków." },
   zgoda: { valueMissing: "Bez akceptacji regulaminu nie założysz konta." },
+  nowy_email: { valueMissing: "Wpisz nowy adres e-mail.", typeMismatch: "Ten adres e-mail ma błędny format, na przykład brakuje znaku @." },
+  temat: { valueMissing: "Wpisz temat wiadomości." },
+  tresc: { valueMissing: "Napisz, w czym możemy pomóc." },
   potwierdzenie: { valueMissing: "Wpisz słowo USUWAM.", patternMismatch: "Wpisz dokładnie słowo USUWAM." },
 };
 
@@ -34,7 +37,7 @@ const miejsceBledu = (pole) => {
  * przycisk zostaje zablokowany).
  */
 export function podlaczFormularz(formularz, obsluga) {
-  const pola = [...formularz.querySelectorAll("input")];
+  const pola = [...formularz.querySelectorAll("input, textarea")];
   const blad = formularz.querySelector("[data-blad-formularza]");
   const sukces = formularz.querySelector("[data-sukces-formularza]");
   const przycisk = formularz.querySelector("button[type=submit]");
