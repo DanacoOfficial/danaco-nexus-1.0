@@ -406,10 +406,8 @@ Dane połączenia dla zespołu Nexus One: `/etc/danaco/secrets/danaco-nexus-1.0/
 Sync musi mieć grupę `danaco-nexus`. Skrypt: `deploy/postgres/rola-nexus-one-sync.sql`; wpis w
 `deploy/postgres/pg_hba.conf.szablon` (`local nexus_one_sync nexus_one_sync scram-sha-256`).
 
-Kopia zapasowa: klaster Nexusa nie ma dziś żadnej procedury kopii (decyzja właściciela o odłożeniu,
-`dokumentacja/architektura/STAN-OBECNY.md`, pozycja 15), więc baza `nexus_one_sync` nie jest objęta kopią. Przyszła
-procedura musi obejmować wszystkie bazy klastra (`pg_dumpall` albo pętla po `pg_database`). Przedsionek
-(Sync 8970) potrzebuje osobnej bazy — nie została założona.
+Kopie zapasowe są poza zakresem planu Nexusa (decyzja właściciela z 11.10.2026); baza `nexus_one_sync` jest
+bazą klastra Nexusa i podlega tym samym zasadom. Przedsionek (Sync 8970) potrzebuje osobnej bazy — nie została założona.
 
 ## 8. Caddy
 
@@ -437,8 +435,8 @@ ani nie zakłada kont próbnych.
 - Zablokowanie konta i cofnięcie urządzenia w module Sprzęt działają w API Nexusa od razu (każde żądanie z
   tokenem sprawdza rodzinę i konto), w serwerze Sync po wygaśnięciu access tokenu (≤ 15 min).
 - `POST /api/konto/sesje/zakoncz-pozostale` nie wylogowuje urządzeń Nexus One.
-- Tabela `oidc_hasla_chmury` (hasła aplikacji chmury urządzeń) powstaje sama przy starcie API i procesu
-  roboczego (`create_schema`), bez kroku ręcznego. Wydawanie i usuwanie haseł idzie przez `occ` z
+- Tabelę `oidc_hasla_chmury` (hasła aplikacji chmury urządzeń) zakłada rewizja Alembic `0001` (`nexus-cli schemat --migruj`,
+  krok wdrożenia); procesy usług schematu nie zmieniają. Wydawanie i usuwanie haseł idzie przez `occ` z
   `NEXUS_CHMURA_OCC`, tak jak zakładanie kont Nextcloud.
 - Przedsionek ma własną chmurę testową (osobny Nextcloud, `https://test.danaco-nexus.pl/chmura`,
   `deploy/chmura/README.md`): konta `nexus-<id>` i hasła aplikacji z prób E2E powstają wyłącznie tam, nie

@@ -1,7 +1,8 @@
 """Publiczne pobieranie instalatorów: ``/pobierz/<plik>`` (bez logowania).
 
 Pliki leżą w ``<data_dir>/pobieranie``; serwowane są wyłącznie nazwy z białej listy,
-więc katalog nie może posłużyć do udostępnienia niczego innego.
+więc katalog nie może posłużyć do udostępnienia niczego innego. Sumy SHA-256 tych plików liczy
+publikacja (``nexus-cli pobieranie --sumy`` zapisuje ``SUMY.json``), nie żądanie do API.
 
 Klienci z wydania (Z53): bramka wydań buduje klientów do ``<wersja>/pobieranie`` razem
 z ``MANIFEST.json`` (commit, wersja, sha256 każdego pliku; ``deploy/wydania/klienci.sh``).
@@ -39,8 +40,12 @@ DOWNLOADS: dict[str, tuple[str, str]] = {
     "nexus-desktop-setup.exe": ("application/vnd.microsoft.portable-executable", "Nexus Desktop (Windows)"),
     "nexus-rozszerzenie.zip": ("application/zip", "Rozszerzenie przeglądarki"),
 }
+#: Plik sum instalatorów z katalogu danych, zapisywany przy publikacji (``zapisz_sumy``).
+PLIK_SUM = "SUMY.json"
 _digests: dict[str, tuple[float, int, str]] = {}
 _manifesty: dict[str, tuple[float, dict[str, Any]]] = {}
+_sumy: dict[str, tuple[float, dict[str, Any]]] = {}
+_bez_sumy: set[str] = set()
 
 
 @dataclass(frozen=True)
@@ -110,16 +115,67 @@ def _path(request: Request, name: str) -> Path | None:
 
 
 def _sha256(path: Path) -> str:
+    """Suma pliku z wersji, liczona raz na zmianę pliku (kontrola zgodności z manifestem)."""
     stat = path.stat()
     cached = _digests.get(str(path))
     if cached and cached[0] == stat.st_mtime and cached[1] == stat.st_size:
         return cached[2]
-    digest = hashlib.sha256()
     with path.open("rb") as handle:
-        for chunk in iter(lambda: handle.read(1024 * 1024), b""):
-            digest.update(chunk)
-    _digests[str(path)] = (stat.st_mtime, stat.st_size, digest.hexdigest())
-    return digest.hexdigest()
+        digest = hashlib.file_digest(handle, "sha256").hexdigest()
+    _digests[str(path)] = (stat.st_mtime, stat.st_size, digest)
+    return digest
+
+
+def zapisz_sumy(katalog: Path) -> dict[str, dict[str, Any]]:
+    """Publikacja instalatorów z katalogu danych: liczy SHA-256 i zapisuje obok nich ``SUMY.json``.
+
+    Uruchamia ją operator po położeniu pliku (``nexus-cli pobieranie --sumy``), więc API przy
+    żądaniu nie czyta instalatorów; zapis jest atomowy, a wpis niesie rozmiar i czas zmiany pliku,
+    po których rozpoznaje plik podmieniony bez ponownej publikacji.
+    """
+    sumy: dict[str, dict[str, Any]] = {}
+    for nazwa in DOWNLOADS:
+        plik = katalog / nazwa
+        if plik.is_file():
+            stat = plik.stat()
+            with plik.open("rb") as strumien:
+                suma = hashlib.file_digest(strumien, "sha256").hexdigest()
+            sumy[nazwa] = {"sha256": suma, "rozmiar": stat.st_size, "zmieniono_ns": stat.st_mtime_ns}
+    docelowy = katalog / PLIK_SUM
+    tymczasowy = docelowy.with_name(docelowy.name + ".nowy")
+    tymczasowy.write_text(json.dumps(sumy, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    tymczasowy.replace(docelowy)
+    return sumy
+
+
+def suma_opublikowana(plik: Path) -> str | None:
+    """Suma z ``SUMY.json`` obok pliku; ``None``, gdy plik nie był publikowany albo zmienił się po niej."""
+    zapis = plik.with_name(PLIK_SUM)
+    try:
+        czas = zapis.stat().st_mtime
+        wpisy = _sumy.get(str(zapis))
+        if wpisy is None or wpisy[0] != czas:
+            wpisy = (czas, json.loads(zapis.read_text(encoding="utf-8")))
+            _sumy[str(zapis)] = wpisy
+        wpis = wpisy[1].get(plik.name)
+        stat = plik.stat()
+    except (OSError, ValueError):
+        return None
+    aktualny = (
+        isinstance(wpis, dict)
+        and wpis.get("rozmiar") == stat.st_size
+        and wpis.get("zmieniono_ns") == stat.st_mtime_ns
+    )
+    if not aktualny:
+        if str(plik) not in _bez_sumy:
+            _bez_sumy.add(str(plik))
+            logger.warning(
+                "Instalator %s nie ma aktualnej sumy w %s — uruchom: nexus-cli pobieranie --sumy",
+                plik.name,
+                PLIK_SUM,
+            )
+        return None
+    return str(wpis.get("sha256", "")) or None
 
 
 async def _zgodny(plik: PlikWydania) -> bool:
@@ -157,7 +213,7 @@ async def list_downloads(request: Request) -> list[dict[str, Any]]:
             entry["available"] = True
             entry["size"] = stat.st_size
             entry["updated_at"] = datetime.fromtimestamp(stat.st_mtime, UTC).isoformat()
-            entry["sha256"] = await asyncio.to_thread(_sha256, path)
+            entry["sha256"] = suma_opublikowana(path)
         result.append(entry)
     return result
 

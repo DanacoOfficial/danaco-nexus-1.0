@@ -54,10 +54,6 @@ router = APIRouter(
 )
 
 
-def blad_nadzoru(_: Request, blad: BladNadzoru) -> JSONResponse:
-    return JSONResponse(blad.jako_slownik(), status_code=blad.status, headers={"Cache-Control": "no-store"})
-
-
 def _tozsamosc(sub: uuid.UUID, dane: dict[str, Any]) -> Tozsamosc:
     email = dane.get("email")
     nazwa = dane.get("nazwa")

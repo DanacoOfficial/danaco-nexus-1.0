@@ -19,6 +19,55 @@ numeracja wersji zgodna z [SemVer](https://semver.org/lang/pl/).
 - **Punkty wewnętrzne dla panelu Nexus Home** `/api/wewnetrzne/konta/{sub}/…` z sekretem
   `NEXUS_HOME_SEKRET_WEWNETRZNY_FILE`; opis w `umowy/rodzina-firma`.
 
+### Skalowanie poziome, magazyn plików i praca wielomaszynowa (11.10.2026)
+
+- **Magazyn plików**: `FileStorage` jest protokołem; implementacje `DiskFileStorage` (domyślna) i `S3FileStorage`
+  (`storage_s3.py`, boto3; poświadczenia z pliku 0600). Klucz obiektu to `storage_path`, więc przełączenie to
+  konfiguracja (`NEXUS_STORAGE_BACKEND`). Miniatury, pliki robocze narzędzi i migawki sesji idą przez ten sam
+  interfejs. `nexus-cli migracja-plikow` kopiuje pliki z weryfikacją SHA-256 każdego pliku. Nowa zależność: `boto3`.
+- **Kolejka**: rewizja `0003` — priorytet przebiegu i kolejność po „wirtualnym wieku”, ponowienia błędów przejściowych
+  z opóźnieniem i wznowieniem sesji CLI, kolejka zadań martwych (`runs.martwe_at`), pula rozmowy. Widok:
+  `GET /api/w-toku/kolejka`, `nexus-cli kolejka [--ponow <id>]`, metryki `nexus_kolejka_*`, alarm zadań martwych.
+- **Praca na wielu replikach**: rejestr gniazd komputerów Nexus Desktop w Valkey z dzierżawą, limit strumieni SSE na
+  konto, pule połączeń PostgreSQL z budżetem (`nexus-cli baza-polaczenia`), osobne procesy mowy, indeksowania bazy
+  wiedzy i porządków (`proces_mowy`, `proces_indeksujacy`, `proces_porzadkow`), szablony drugiej repliki API i drugiego
+  procesu roboczego, migawki sesji CLI w magazynie i pule procesów roboczych, skrypt wdrożenia kroczącego.
+- **Klienci**: punkt `GET /api/klienci/wersja-minimalna` i sprawdzenie wersji w Desktopie i Androidzie (minimum
+  rozszerzenia podniesione do 1.0.0); kanał `/aktualizacje/desktop` i moduł `electron-updater` w Desktopie (działa
+  po opublikowaniu podpisanego wydania); powiadomienia Androida przez UnifiedPush zamiast odpytywania; testy
+  instrumentowane Androida.
+- **Zdarzenia SSE**: schemat `narzedzia/zdarzenia-sse` jest jedynym źródłem typów dla serwera, interfejsu WWW i
+  Androida; serwer odrzuca w `emit` typ spoza schematu, a bramka wydań sprawdza zgodność wygenerowanych plików.
+- Zmiany nie były sprawdzone uruchomieniem testów (zakaz właściciela) — `ruff`, `mypy`, `vulture`, `shellcheck`,
+  `tsc --noEmit` oraz kompilacja Kotlina (`compileDebugKotlin`, testy jednostkowe i instrumentowane).
+
+### Fundament: migracje, procesy pomocnicze, obserwowalność (11.10.2026)
+
+- **Migracje Alembic**: schemat zakładają i zmieniają rewizje w `backend/nexus/migracje`
+  (`0001` schemat początkowy, idempotentny wobec baz sprzed migracji; `0002` tabela `module_jobs`
+  i `runs.utrata_sesji`). API, proces roboczy, CLI i `doctor` nie zmieniają już schematu — sprawdzają
+  rewizję i przy rozbieżności kończą się czytelnym błędem. Polecenie: `nexus-cli schemat --migruj|--stan|--sql`.
+  Migracja jest krokiem wydania (`deploy/wydania/aplikacja.sh`, pominięcie: `NEXUS_WYDANIE_MIGRACJA=0`)
+  i instalacji (`deploy/instalacja.sh`). Usunięto ręczne listy `COLUMNS` z modeli.
+- **Zadania modułów twórczych w bazie**: tabela `module_jobs` zastępuje słownik w pamięci procesu API
+  (kolejka z `FOR UPDATE SKIP LOCKED`, sygnał życia, wznowienie porzuconych, rezerwacja kredytów pod
+  blokadą konta). Wykonuje je nowy proces `media` (`proces_media.py`, szablon jednostki w `platforma/jednostki/szablony`).
+- **Proces powiadomień**: nasłuch Valkey wyniesiony z API do `proces_powiadomien.py`; działa jedna instancja
+  naraz (dzierżawa przez blokadę doradczą PostgreSQL, `dzierzawa.py`).
+- **Obserwowalność**: dzienniki JSON z kontekstem (`run_id`, `conversation_id`, `device_id`, `request_id`,
+  `trace_id`) przenoszonym także do serwera MCP narzędzi; `GET /api/ready`; metryki Prometheus na
+  osobnych portach wewnętrznych (`/metrics`), metryki narzędzi i licznik utraty sesji CLI; ślady
+  OpenTelemetry po `run_id` (eksport tylko po ustawieniu adresu OTLP); alarmy progowe (`nexus-cli alarmy`,
+  timer co 2 minuty, powiadomienie przez `danaco-powiadom@`) — opis w `dokumentacja/eksploatacja/ALARMY.md`.
+- **Pobieranie**: sumy kontrolne instalatorów zapisywane przy publikacji (`SUMY.json`), `nexus-cli pobieranie --sumy`.
+- **Interfejs**: stronicowanie historii rozmowy (`limit`, `przed`, `od`; przycisk „Pokaż wcześniejsze wiadomości”)
+  i listy rozmów kursorem („Pokaż starsze rozmowy”); moduł „Strony” po właściwym w kolejności (order 61);
+  tryb `chat` jako tryb domyślny bez pliku trybu.
+- **Dokumentacja**: usunięto dokumentację Demo; zrezygnowano z wymagań kopii zapasowych (decyzja właściciela);
+  „hartowanie” zastąpiono „zabezpieczeniami”; poprawiono odsyłacze architektury i marki.
+- Zmiany nie były sprawdzone uruchomieniem testów (zakaz właściciela) — tylko `ruff`, `mypy`, `tsc --noEmit`
+  i SQL migracji w trybie offline.
+
 ### Studio projektowe w Nexusie (10.10.2026)
 
 - **Narzędzie `srodowisko`, strefa `studio-projektowe`**: piaskownica z ekranem do projektów wizualnych
@@ -115,7 +164,7 @@ numeracja wersji zgodna z [SemVer](https://semver.org/lang/pl/).
 - **Jądro:** `kernel.yama.ptrace_scope = 1` z wdrożenia i kontrola doctor „ptrace” (Z76).
 - **Jednostki:** aplikacja startuje po Valkey; sprawdzenie po zimnym starcie `deploy/serwer/po-starcie.sh` (Z55);
   utwardzenie zgodne z piaskownicą bwrap i limity pamięci — ocena `systemd-analyze security` 8,3 → 3,0 (Z51).
-- **Baza:** rola aplikacji bez superużytkownika (Z29); kopię zapasową, archiwum WAL i kopię bazową usunął właściciel.
+- **Baza:** rola aplikacji bez superużytkownika (Z29).
 - **Przedsionek:** oddzielenie od produkcji — konto, rola bazy, własny Valkey, token Qdranta; za przełącznikami (Z30).
 - **DNS:** gotowe rekordy CAA i harmonogram egzekwowania DMARC/MTA-STS (Z58); warianty dla nexus.mail.pl (Z59).
 - **Programy agenta:** sumy SHA-256 w rejestrze i kontrola „sumy programów” (Z80, część w repozytorium).
@@ -127,8 +176,6 @@ Znacznik git wydań — po Z47. Wpisy torów innych niż R1 dopisują ich wykona
 
 ### Serwer, dane i brama (tor R1)
 
-- **Kopia zapasowa** w układzie ns341156: pełny zakres (bazy, dane kont, konfiguracja obu etapów, Qdrant, historia
-  git), przerwanie przy braku składnika, protokół odtworzenia `deploy/serwer/PROBA-ODTWORZENIA.md` (Z17).
 - **Qdrant z kluczem API** i kontrola doctor pytająca zawsze o `/collections` (Z05).
 - **Powiadomienia** o upadku usług (`danaco-powiadom@`, `OnFailure=`) i kontrola cykliczna (Z18).
 - **Przedsionek** bez wskazań na pliki produkcji i kontrola „ścieżki etapu” (Z13); kontrole „limit czasu zadania”
@@ -400,17 +447,6 @@ Znacznik git wydań — po Z47. Wpisy torów innych niż R1 dopisują ich wykona
   z zasłoną ekranu startowego. Ślad kasuje wyłącznie odpowiedź `401` — zerwane łącze ani
   błąd serwera nie są wylogowaniem i nie mogą zabierać wyprzedzenia komuś, kto ma konto.
 
-- **Kopia zapasowa obejmuje wreszcie kod.** Kopia robiła bazy, pliki użytkowników,
-  wektory, materiały marki i sekrety — wszystko oprócz kodu, bo założono, że kod chroni git.
-  Nie chronił: drzewo robocze ma ponad dwieście sześćdziesiąt zmienionych plików poza
-  commitami, a 21 września jedno nieostrożne `git checkout --` skasowało z niego kilkaset
-  wierszy pracy (odzyskane wyłącznie z zapisu rozmowy). Nowy składnik `zrodla.tar.zst` waży
-  **12 MB** przy 1,9 GB materiałów; poza kopią zostają `node_modules`, `dist`, `build`,
-  `.gradle` i wtyczki generowane przez Capacitora — razem ponad 110 MB, które odtwarza
-  instalacja. Diagnostyka sprawdza teraz nie tylko wiek kopii, ale i to, czy jej składniki
-  w ogóle powstały: skrypt kończy każdy krok `|| true`, więc brakujący element nie zgłaszał
-  się sam. Kopia leży nadal na tym samym dysku — to zmniejszenie szkody, nie kopia zdalna.
-
 - **Bramka wydania sprawdza, czy testowała ten sam kod, który wydaje.** Bramka liczy
   kilkanaście minut i czyta drzewo robocze w kilku momentach: pytest na początku, testy
   interfejsu w środku, budowa na końcu. Gdy źródła zmienią się w międzyczasie, wydanie
@@ -430,8 +466,6 @@ Znacznik git wydań — po Z47. Wpisy torów innych niż R1 dopisują ich wykona
   `zrodla/`: `frontend/src`, skrypty budowy, `desktop/src`, `extension` i `android/scripts`.
   Koszt to niecałe 3 MB przy wydaniu ważącym ok. 7 MB. Materiały źródłowe (`landing/`
   395 MB, `motion/` 114 MB) zostają poza wydaniem — ich wynik jest już w `frontend/dist`.
-  To **nie zastępuje** kopii zapasowej repozytorium ani wysłania zmian na zdalne
-  repozytorium; zmniejsza tylko szkodę, gdy tego dysku zabraknie.
 
 - **Bramka wydania sprawdza sekrety.** Klucz wpisany do repozytorium „na chwilę”
   zostaje w historii na zawsze i zauważa się go dopiero po wycieku — dziś ten produkt ma
@@ -470,16 +504,9 @@ Znacznik git wydań — po Z47. Wpisy torów innych niż R1 dopisują ich wykona
   na czas przejścia i rusza dopiero po nim — zmierzone: 0 animacji w trakcie przejścia,
   8 w chwili jego końca.
 
-- **Diagnostyka pilnuje, czy kopia zapasowa w ogóle powstaje.** Kopia robi się z timera
-  i nie mówi o sobie nic, dopóki nie jest potrzebna. Zepsuty timer, pełny dysk albo
-  zmieniona ścieżka wychodzą dopiero w dniu, w którym trzeba coś odtworzyć — czyli
-  najgorszym możliwym. Nowa kontrola „kopia zapasowa” podaje znacznik najnowszej kopii,
-  jej wiek i liczbę kopii na dysku, a powyżej czterdziestu ośmiu godzin (dwie przepuszczone
-  doby) zgłasza błąd i wskazuje `danaco-nexus-kopia.timer`.
-
 - **Diagnostyka pilnuje miejsca na dysku i liczby wydań.** Każde wydanie waży ok. 0,65 GB,
   a powstaje ich po kilkanaście dziennie; nic ich nie kasuje samoczynnie — `sprzataj.sh`
-  uruchamia człowiek. Brak miejsca odbija się naraz na bazie, kopii zapasowej i pracy
+  uruchamia człowiek. Brak miejsca odbija się naraz na bazie i pracy
   agenta, a widać go dopiero po awarii. Nowa kontrola „miejsce na dysku” podaje wolne
   miejsce, liczy wydania i przy ponad dwudziestu podpowiada sprzątanie; poniżej 10%
   wolnego zgłasza błąd. Dziś: 363 GB wolnego (39%), 89 wydań.
@@ -1268,8 +1295,7 @@ Znacznik git wydań — po Z47. Wpisy torów innych niż R1 dopisują ich wykona
   to 1,4 MB. Przy kilkunastu wydaniach dziennie katalog `wydania` urósł do 48 GB. Kopia
   gotowego interfejsu idzie teraz przez `rsync --link-dest` do poprzedniego wydania: plik
   bez zmian staje się twardym dowiązaniem, zmieniony kopiuje się normalnie. Wydania są
-  tylko do odczytu, `sprzataj.sh` usuwa całe katalogi, a kopia zapasowa obejmuje źródło
-  nagrań (`frontend/public`), nie wydania — współdzielenie i-węzłów niczego nie psuje.
+  tylko do odczytu, a `sprzataj.sh` usuwa całe katalogi — współdzielenie i-węzłów niczego nie psuje.
   Bez rsynca albo przy pierwszym wydaniu skrypt kopiuje po staremu. Przy okazji znika
   koszt po stronie użytkownika: dowiązany plik zachowuje czas modyfikacji z poprzedniego
   wydania, więc ETag nagrania przestaje się zmieniać po każdym wdrożeniu i przeglądarka
@@ -1760,12 +1786,6 @@ Znacznik git wydań — po Z47. Wpisy torów innych niż R1 dopisują ich wykona
 - Czasy kroków agenta zapisywane po polsku (przecinek dziesiętny).
 - `README.md` doprowadzony do stanu kodu: rejestr narzędzi rozbity na rdzeń i moduły,
   59 pozycji zamiast 22 opisanych wcześniej.
-- Kopia zapasowa: `deploy/kopia-zapasowa.sh` (bazy `nexus` i `nextcloud`, pliki
-  użytkownika, wektory bazy wiedzy, pięć plików z sekretami i profil CLI, sumy
-  kontrolne, kasowanie kopii starszych niż 14 dni), timer `danaco-nexus-kopia.timer`
-  włączany przez `deploy/instalacja.sh`; procedura odtworzenia w README. Skrypt
-  zatrzymuje się z błędem, gdy nie da się odpytać klastra — nie robi cichej,
-  pustej kopii.
 - Testy Nexus Desktop kończą się kodem 0 na Linuksie: dwa testy narzędzi plikowych
   pomijane poza Windows z podaniem powodu.
 - Utrata zapisu sesji CLI nie przechodzi już bez śladu: w dzienniku pojawia się
@@ -1861,7 +1881,7 @@ Znacznik git wydań — po Z47. Wpisy torów innych niż R1 dopisują ich wykona
   Pliki tą drogą nie przechodzą — przekierowanie ich nie unosi — i to jest uczciwa granica
   tego zapasu.
 
-- **Wydanie i kopia zapasowa niosą komplet źródeł.** Do `zrodla/` brakowało kodu ekranu
+- **Wydanie niesie komplet źródeł.** Do `zrodla/` brakowało kodu ekranu
   ładowania marki (`landing/ladowanie/*.js|css`, wykluczonego razem z 395 MB materiałów,
   choć to kod), pliku `frontend/public/ladowanie/opcje.js` (jedyne źródło w katalogu, który
   w całości jest w `.gitignore`), testów i zasobów pulpitu oraz `.gitignore`

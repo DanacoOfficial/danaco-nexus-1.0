@@ -19,7 +19,7 @@ Background Changer, Tłumacz): **Strony**, **Obrazy**, **Tłumacz**, **Studio**.
 
 | Warstwa | Pliki |
 |---|---|
-| Logika | `backend/nexus/tworczy/strony.py` (magazyn stron), `obrazy.py` (tło, gumka), `tlumaczenie.py` (tłumacz i dokumenty), `zadania.py` (zadania w tle API) |
+| Logika | `backend/nexus/tworczy/strony.py` (magazyn stron), `obrazy.py` (tło, gumka), `tlumaczenie.py` (tłumacz i dokumenty), `zadania.py` (zadania w bazie), `backend/nexus/proces_media.py` (wykonawca) |
 | Narzędzia agenta | `backend/nexus/tools/strony.py`, `obrazy.py`, `tlumacz.py` |
 | API | `backend/nexus/api/modules/strony.py` (też `/s/…`), `obrazy.py`, `tlumacz.py` |
 | Tryb rozmowy | `backend/nexus/agent/tryby/strona.md` |
@@ -151,10 +151,10 @@ w panelu obok, z przejściem do pełnego czatu.
 Druga zakładka Studia składa **nowy** materiał, zamiast przerabiać gotowy. Wgrywasz paczkę
 zdjęć (i klipów) naraz, ustawiasz kolejność ujęć strzałkami, a przy każdym czas, napis
 i ruch kamery; nad całością: napis otwierający, kadr (16:9, 9:16, 1:1, 4:5), przejście
-i nastrój podkładu. Przycisk „Złóż film” wysyła jedno polecenie do `video_compose`
-(`backend/nexus/tools/montaz.py`).
+i nastrój podkładu. Przycisk „Złóż film” wysyła jedno polecenie do agenta, który składa film programami
+serwera (`run_program`, FFmpeg); dawne narzędzie `video_compose` (`tools/montaz.py`) usunięto.
 
-Co robi narzędzie:
+Co robi montaż:
 
 | Element | Jak powstaje |
 |---|---|
@@ -176,7 +176,7 @@ zmiksowanie ścieżek niczego by nie dowiodło.
 
 ### Spot i intro dźwiękowe
 
-`audio_compose` (to samo miejsce w kodzie co montaż filmu) składa sam dźwięk: kwestie
+Agent składa sam dźwięk programami serwera (dawne narzędzie `audio_compose` usunięto): kwestie
 lektora po kolei z przerwami między zdaniami, podkład z `media-zasoby/muzyka` wchodzący
 przed pierwszym zdaniem, schodzący pod głos i wybrzmiewający po ostatnim. Bez kwestii
 oddaje sam podkład przycięty do zadanej długości — na tło pod czyjeś nagranie. Wynik to
@@ -184,10 +184,15 @@ MP3 192 kb/s. Interfejsu nie ma: narzędzie wywołuje agent z rozmowy.
 
 ## Zadania w tle modułów
 
-Obrazy i dokumenty są przetwarzane w procesie API (`nexus/tworczy/zadania.py`): te same
-narzędzia co agent, wywoływane bez modelu, stan w pamięci procesu (6 h po zakończeniu),
-wyniki zapisywane w magazynie plików (`origin = "result"`, bez rozmowy). Interfejs odpytuje
-`GET /api/<moduł>/zadania/{id}`, anuluje `DELETE`. Restart API przerywa trwające zadania.
+Obrazy, tłumaczenie dokumentów i wycinanie są zadaniami w tabeli `module_jobs`
+(`nexus/tworczy/zadania.py`). API tylko zapisuje zadanie (stan `queued`, klientowi widoczny jako „running”) i
+rezerwuje kredyty pod blokadą konta; wykonuje je osobny proces `media` (`nexus/proces_media.py`,
+jednostka `danaco-nexus-media`) tymi samymi narzędziami co agent, wywoływanymi bez modelu. Proces pobiera zadania
+przez `FOR UPDATE SKIP LOCKED`, co kilka sekund zapisuje sygnał życia, a zadanie porzucone po jego restarcie
+wraca do kolejki (najwyżej dwa wznowienia, potem `failed`). Wyniki trafiają do magazynu plików
+(`origin = "result"`, bez rozmowy). Interfejs odpytuje `GET /api/<moduł>/zadania/{id}`, anuluje `DELETE`.
+Restart API zadań nie przerywa; bez działającego procesu `media` zadania czekają, a alarm
+„zadania modułów bez procesu media” zgłasza to po 5 minutach ([alarmy](../eksploatacja/ALARMY.md)).
 
 ## Konfiguracja
 
@@ -212,8 +217,9 @@ który Nexus już ma.
 - `pytest tests/test_tworczy.py` – ścieżki i adresy (próby wyjścia poza katalog), magazyn,
   wersje i publikacja, narzędzia stron, API (podgląd z tokenem, CSP, `/s/` przed i po
   publikacji, CSRF), kompozycja tła (kolor, gradient, obraz, rozmycie), inpainting, narzędzia
-  obrazów i zadania API, znaczniki fragmentów, parsowanie wyniku CLI, tłumaczenie DOCX/PPTX/PDF/MD
+  obrazów, znaczniki fragmentów, parsowanie wyniku CLI, tłumaczenie DOCX/PPTX/PDF/MD
   z atrapą tłumacza, API tłumacza.
+- `pytest tests/test_zadania_modulow.py` – kolejka zadań w bazie, odzyskiwanie po restarcie, proces media.
 - `vitest` – adresy stron, znacznik strony, czas nagrań i polecenia Studia, odpytywanie zadań,
   suwak przed/po, rejestracja modułów.
 

@@ -34,7 +34,7 @@ from nexus.db import Database
 from nexus.home import rozliczenie
 from nexus.platnosci.uprawnienia import Limity, komunikat_braku_miejsca, limity_uzytkownika, opis_przestrzeni
 from nexus.skrzynki.model import STAN_CZYNNA, STAN_USUWANA, Skrzynka
-from nexus.storage import CHUNK, FileStorage
+from nexus.storage import CHUNK, DiskFileStorage
 
 MB = 1024 * 1024
 
@@ -154,10 +154,10 @@ def test_urwany_zapis_nie_zostawia_pliku_na_dysku_ani_w_bazie(
     przed = zawartosc(client)
     na_dysku = pliki_na_dysku(settings)
     odczytane: list[int] = []
-    zapisz = FileStorage.save_stream
+    zapisz = DiskFileStorage.save_stream
 
     def zapisz_liczac(
-        magazyn: FileStorage, stream: BinaryIO, name: str, limit_bytes: int
+        magazyn: DiskFileStorage, stream: BinaryIO, name: str, limit_bytes: int
     ) -> tuple[uuid.UUID, str, int, str]:
         licznik = _LicznikOdczytu(stream)
         try:
@@ -165,7 +165,7 @@ def test_urwany_zapis_nie_zostawia_pliku_na_dysku_ani_w_bazie(
         finally:
             odczytane.append(licznik.bajty)
 
-    monkeypatch.setattr(FileStorage, "save_stream", zapisz_liczac)
+    monkeypatch.setattr(DiskFileStorage, "save_stream", zapisz_liczac)
     rozmiar = 4 * CHUNK
     odrzucony = wyslij(client, "film.mp4", rozmiar)
     assert odrzucony.status_code == 413, odrzucony.text
@@ -196,7 +196,7 @@ class _ZerwanePolaczenie:
 
 
 def test_zerwany_strumien_nie_zostawia_czesciowego_pliku(tmp_path: Path) -> None:
-    magazyn = FileStorage(tmp_path / "pliki")
+    magazyn = DiskFileStorage(tmp_path / "pliki")
     with pytest.raises(OSError, match="zerwane"):
         magazyn.save_stream(cast(BinaryIO, _ZerwanePolaczenie()), "nagranie.wav", 10 * CHUNK)
     assert not [sciezka for sciezka in magazyn.root.rglob("*") if sciezka.is_file()]
@@ -232,16 +232,16 @@ def test_pliki_wyslane_naraz_nie_przekraczaja_przestrzeni(
     zostaw_wolne(client, settings, 1000, przydzial)
     na_dysku = pliki_na_dysku(settings)
     spotkanie = threading.Barrier(2, timeout=20)
-    zapisz = FileStorage.save_stream
+    zapisz = DiskFileStorage.save_stream
 
     def zapisz_i_zaczekaj(
-        magazyn: FileStorage, stream: BinaryIO, name: str, limit_bytes: int
+        magazyn: DiskFileStorage, stream: BinaryIO, name: str, limit_bytes: int
     ) -> tuple[uuid.UUID, str, int, str]:
         wynik = zapisz(magazyn, stream, name, limit_bytes)
         spotkanie.wait()
         return wynik
 
-    monkeypatch.setattr(FileStorage, "save_stream", zapisz_i_zaczekaj)
+    monkeypatch.setattr(DiskFileStorage, "save_stream", zapisz_i_zaczekaj)
     with ThreadPoolExecutor(max_workers=2) as pula:
         odpowiedzi = list(pula.map(lambda nazwa: wyslij(client, nazwa, 600), ["pierwszy.txt", "drugi.txt"]))
 

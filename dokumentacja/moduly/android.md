@@ -139,13 +139,13 @@ deploy/android/buduj-apk.sh --bez-testow
 | JDK 21 (Temurin) | `programy/jdk-21` |
 | Android SDK (platforma 36, build-tools 36.0.0) | `programy/android-sdk` |
 | Gradle, npm, dane narzędzi Android | `.cache/gradle`, `.cache/npm`, `.cache/android-user` |
-| Klucz podpisu wydania | `.tmp/android/keystore/nexus-release.jks` + `keystore.properties` (prawa 600) |
+| Klucz podpisu wydania | katalog `$KLUCZE` (domyślnie `konfiguracja/android-keystore` produkcji): `nexus-release.jks` + `keystore.properties` (prawa 600) |
 | APK i raport lint | `.tmp/android/out/nexus-android.apk`, `.tmp/android/out/lint-results.html` |
 
-Klucz podpisu powstaje raz (RSA 4096, PKCS12, alias `nexus`, hasło losowe zapisane tylko w
-`keystore.properties`). **Należy zrobić jego kopię** (np. do sejfu haseł i chmury prywatnej) i przy
-wdrożeniu przenieść go z `.tmp/` do `dane/app/android-keystore/` (zmienna `KLUCZE`), bo katalog `.tmp`
-jest tymczasowy. Utrata klucza oznacza, że nowej wersji nie da się zainstalować jako aktualizacji.
+Klucz podpisu powstaje raz, wyłącznie z jawnym `--nowy-klucz` (RSA 4096, PKCS12, alias `nexus`, hasło losowe zapisane
+tylko w `keystore.properties`). Jedyne miejsce klucza to `$KLUCZE`; budowa bez klucza kończy się błędem, a odcisk
+certyfikatu porównuje `deploy/android/porownaj-odcisk.sh`. Utrata klucza oznacza, że nowej wersji nie da się
+zainstalować jako aktualizacji.
 
 **Przed każdą nową paczką podnieś `versionCode`** w `android/android/app/build.gradle`
 (dziś `versionCode 2`, `versionName "1.0.0"`). Telefon odrzuca instalację aktualizacji

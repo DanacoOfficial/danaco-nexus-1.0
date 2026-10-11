@@ -146,6 +146,9 @@ zbuduj_aplikacji() {
     rm -rf "$POROWNANIE"
     powiedz "--- ruff ---"
     "$KORZEN_KODU/.venv/bin/ruff" check backend >>"$DZIENNIK" 2>&1
+    powiedz "--- schemat zdarzeń SSE ---"
+    # Typy zdarzeń serwera, interfejsu WWW i Androida pochodzą z jednego schematu; rozjazd zatrzymuje bramkę.
+    "$KORZEN_KODU/.venv/bin/python" -I narzedzia/zdarzenia-sse/generuj.py --sprawdz >>"$DZIENNIK" 2>&1
     powiedz "--- shellcheck ---"
     # Wszystkie śledzone *.sh i skrypty bez rozszerzenia instalowane jako polecenia serwera.
     # Bramka na serwerze jest jedyną kontrolą przed wydaniem — GitHub nie uruchamia testów.
@@ -710,14 +713,44 @@ sprawdz_jezyk() {
   exit 1
 }
 
+# Migracja schematu bazy etapu kodem nowej wersji, zanim ta wersja obsłuży ruch. Procesy usług
+# schematu nie zmieniają (start na bazie ze starszą rewizją się nie udaje), więc to jedyny krok, który
+# go zmienia. Rewizje są wyłącznie dodające: wersja, która dotąd obsługuje etap, i wersja, do której
+# cofnie ją cofnij.sh, działają na nowszym schemacie. NEXUS_WYDANIE_MIGRACJA=0 pomija krok świadomie.
+migruj_schemat() {
+  local etap="$1" wersja="$WERSJE/$2"
+  if [ "${NEXUS_WYDANIE_MIGRACJA:-1}" = 0 ]; then
+    mow "migracja schematu: pominięta (NEXUS_WYDANIE_MIGRACJA=0)"
+    return 0
+  fi
+  if ! grep -q -- '--migruj' "$wersja/backend/nexus/cli.py" 2>/dev/null || [ ! -x "$wersja/deploy/nexus-cli.sh" ]; then
+    mow "migracja schematu: wersja $2 nie ma polecenia schemat --migruj — pominięta"
+    return 0
+  fi
+  mow "--- migracja schematu ($etap, schemat --migruj kodem wersji $2) ---"
+  local polecenie=(env "NEXUS_PRODUKCJA_WERSJA=$wersja" "$wersja/deploy/nexus-cli.sh" schemat --migruj)
+  if [ "$etap" = przedsionek ]; then
+    polecenie=(env "NEXUS_PRZEDSIONEK_WERSJA=$wersja" "$wersja/deploy/nexus-cli.sh" --przedsionek schemat --migruj)
+  fi
+  if ! "${polecenie[@]}" >>"$DZIENNIK_PROMOCJI" 2>&1; then
+    mow "ODMOWA: migracja schematu nie powiodła się — $etap zostaje bez zmian (dziennik: $DZIENNIK_PROMOCJI)"
+    exit 1
+  fi
+}
+
 kontrole_etapu_aplikacji() {
   sprawdz_jezyk "$1"
   sprawdz_pule_kont
+  # Przedsionek nie ma haka przed przełączeniem, a jego baza jest osobna: migruje tutaj.
+  if [ "$ETAP" = przedsionek ]; then
+    migruj_schemat przedsionek "$1"
+  fi
 }
 
-# Indeksy schematu kodem nowej wersji, zanim ta wersja obsłuży ruch (Z21).
+# Migracja schematu, a potem indeksy schematu kodem nowej wersji, zanim ta wersja obsłuży ruch (Z21).
 przed_przelaczeniem_aplikacji() {
   local wersja="$WERSJE/$1"
+  migruj_schemat produkcja "$1"
   if [ "${NEXUS_WYDANIE_INDEKSY:-1}" = 0 ]; then
     mow "indeksy schematu: pominięte (NEXUS_WYDANIE_INDEKSY=0)"
     return 0
@@ -768,6 +801,13 @@ dym_aplikacji() {
     echo "dym: $adres/api/health — 200, status ok"
   else
     zle "$adres/api/health — ${kod_zdrowia:-brak odpowiedzi} (oczekiwane 200 i status ok)"
+  fi
+
+  kod="$(zapytaj "$adres/api/ready")"
+  if [ "$kod" = 200 ]; then
+    echo "dym: $adres/api/ready — 200 (baza i Valkey odpowiadają)"
+  else
+    zle "$adres/api/ready — ${kod:-brak odpowiedzi} (oczekiwane 200: PostgreSQL i Valkey)"
   fi
 
   kod="$(zapytaj "$adres/")"

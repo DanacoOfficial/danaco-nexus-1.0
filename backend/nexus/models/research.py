@@ -97,15 +97,3 @@ class ResearchReport(Base):
         Uuid, ForeignKey("research_collections.id", ondelete="SET NULL"), nullable=True
     )
     created_at: Mapped[datetime] = mapped_column(UtcDateTime(), default=utcnow)
-
-
-# Kolumna dopisywana do istniejącej instalacji: kolekcje sprzed podziału na konta należą
-# do administratora, tak samo jak jego rozmowy i pliki.
-COLUMNS: list[tuple[str, str, str, str]] = [
-    (
-        "research_collections",
-        "owner_id",
-        "UUID NOT NULL DEFAULT '00000000-0000-0000-0000-0000000000a1'",
-        "TEXT NOT NULL DEFAULT '00000000-0000-0000-0000-0000000000a1'",
-    ),
-]

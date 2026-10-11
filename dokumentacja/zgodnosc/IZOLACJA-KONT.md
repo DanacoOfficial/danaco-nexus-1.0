@@ -38,6 +38,6 @@ wyników. Luki nie zostały wykorzystane.
 
 Każde nowe narzędzie agenta, tabela i punkt API, które dotykają danych, dostają konto
 w tym samym kroku, w którym powstają: `ctx.owner_id` w narzędziu, `owner_id` w modelu
-(z wpisem w `COLUMNS` dla istniejących baz), `require_session(...).owner_id` w API. Test
+(z rewizją Alembic w `backend/nexus/migracje/wersje`), `require_session(...).owner_id` w API. Test
 izolacji zakłada dwa konta i sprawdza, że drugie nie widzi niczego z pierwszego —
 wzór w `backend/tests/test_izolacja_kont.py`, `test_cloud.py`, `test_research.py`.

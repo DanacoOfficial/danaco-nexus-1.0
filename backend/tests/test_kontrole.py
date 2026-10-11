@@ -158,10 +158,10 @@ def test_kolejnosc_kontroli_bez_zmian(tmp_path: Path, monkeypatch: pytest.Monkey
 
 
 def test_doctor_cykliczny_tylko_lekkie(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    """Kontrola z timera nie uruchamia programów ani modelu i nie uzgadnia schematu bazy.
+    """Kontrola z timera nie uruchamia programów ani modelu; żadna diagnostyka nie zmienia schematu.
 
-    Chodzi co kilkanaście minut na produkcji: ma trwać sekundy, nie pytać kont silnika
-    i nie wykonywać DDL pod blokadą doradczą.
+    Chodzi co kilkanaście minut na produkcji: ma trwać sekundy i nie pytać kont silnika.
+    Schemat zmienia wyłącznie migracja, więc ``doctor`` go tylko odczytuje.
     """
     wywolania = _bez_ciezkich(monkeypatch)
     uzgodnienia: list[str] = []
@@ -181,10 +181,10 @@ def test_doctor_cykliczny_tylko_lekkie(tmp_path: Path, monkeypatch: pytest.Monke
     baza = next(wynik for wynik in wyniki if wynik.name == "baza danych")
     assert baza.ok, baza.detail
 
-    # Zwykła diagnostyka uzgadnia schemat i wykonuje kontrole ciężkie; zapytanie do modelu
+    # Zwykła diagnostyka wykonuje kontrole ciężkie, ale schematu nie zakłada; zapytanie do modelu
     # dopiero z ``online``.
     doctor.run_checks(_ustawienia(tmp_path))
-    assert uzgodnienia == ["create_schema"]
+    assert uzgodnienia == []
     assert "check_mcp_server" in wywolania and "check_claude_online" not in wywolania
     doctor.run_checks(_ustawienia(tmp_path), online=True)
     assert wywolania.get("check_claude_online") == 1

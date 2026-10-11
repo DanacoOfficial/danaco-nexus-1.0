@@ -44,7 +44,7 @@ Usługi `danaco-nexus-api` i `danaco-nexus-worker`, zespół Nexusa.
 | `incognito.py` | Rozmowy incognito: co je omija, kiedy znikają i jak są kasowane | zespół (git) | tak |
 | `indeksy.py` | Uzgadnianie indeksów schematu z bazą — poza startem API i procesu roboczego | zespół (git) | tak |
 | `knowledge.py` | Baza wiedzy: indeksowanie treści dokumentów w Qdrant i wyszukiwanie semantyczne | zespół (git) | tak |
-| `kolejka_zadan.py` | Kolejka zadań agenta widziana od strony klienta: pozycja zadania i czas oczekiwania na start | zespół (git) | tak |
+| `kolejka_zadan.py` | Kolejka zadań agenta: priorytety, ponowienia, zadania martwe, widok kolejki, pozycja zadania | zespół (git) | tak |
 | `logging_setup.py` | Konfiguracja dziennika zdarzeń: konsola (journald) i plik z rotacją — bez pełnych adresów e-mail | zespół (git) | tak |
 | `mail.py` | Poczta e-mail: IMAP (odczyt, wyszukiwanie, szkice) i SMTP (wysyłanie) | zespół (git) | tak |
 | `mcp_server.py` | Serwer MCP (stdio) udostępniający narzędzia Nexusa sesji Claude Code CLI | zespół (git) | tak |
@@ -56,11 +56,24 @@ Usługi `danaco-nexus-api` i `danaco-nexus-worker`, zespół Nexusa.
 | `pulpit.py` | Przekaźnik narzędzi ``pc_*`` między agentem a komputerem z Nexus Desktop | zespół (git) | tak |
 | `push_service.py` | Powiadomienia Web Push o zakończonych zadaniach | zespół (git) | tak |
 | `sciezki_programow.py` | Ścieżki programów serwera | zespół (git) | tak |
-| `storage.py` | Magazyn plików: zapis na dysku i metadane w bazie | zespół (git) | tak |
+| `storage.py` | Magazyn plików: protokół, implementacja dyskowa i wybór implementacji z konfiguracji | zespół (git) | tak |
+| `indexer_klient.py` | Klient procesu indeksującego: operacje bazy wiedzy przez gniazdo uniksowe | zespół (git) | tak |
+| `klienci.py` | Wersje minimalne klientów (Desktop, Android, rozszerzenie) i porównanie wersji | zespół (git) | tak |
+| `limit_strumieni.py` | Limit równoległych strumieni SSE na konto, wspólny dla replik (Valkey z dzierżawą) | zespół (git) | tak |
+| `migawki_sesji.py` | Migawki zapisów sesji CLI w magazynie plików: zapis, odtworzenie, sprzątanie | zespół (git) | tak |
+| `migracja_plikow.py` | Przeniesienie plików z dysku do S3 z weryfikacją SHA-256 (`nexus-cli migracja-plikow`) | zespół (git) | tak |
+| `mowa_klient.py` | Klient procesu mowy: rozpoznawanie i synteza przez gniazdo uniksowe | zespół (git) | tak |
+| `proces_indeksujacy.py` | Proces indeksujący: osadzenia i operacje Qdrant bazy wiedzy poza innymi procesami | zespół (git) | tak |
+| `proces_mowy.py` | Proces mowy: rozpoznawanie (faster-whisper) i synteza (Piper, Google) poza API | zespół (git) | tak |
+| `proces_porzadkow.py` | Proces porządków: stare zdarzenia przebiegów, katalogi robocze, osierocone pliki | zespół (git) | tak |
+| `pula_polaczen.py` | Pule połączeń PostgreSQL per rola procesu i budżet sumy połączeń | zespół (git) | tak |
+| `storage_s3.py` | Magazyn plików w usłudze zgodnej z S3 (boto3) | zespół (git) | tak |
+| `uslugi_gniazdowe.py` | Wspólne elementy usług wewnętrznych na gniazdach uniksowych (klient, uruchomienie) | zespół (git) | tak |
 | `usuwanie_konta.py` | Usunięcie danych konta w Nexusie: rozmowy, pliki, baza wiedzy, strony, projekty, chmura | zespół (git) | tak |
 | `voice.py` | Rozmowa głosowa: rozpoznawanie mowy (faster-whisper) i synteza mowy (Piper) | zespół (git) | tak |
 | `voice_google.py` | Mowa przez Google Cloud: synteza (Text-to-Speech, głosy Chirp 3 HD) i rozpoznawanie (Speech-to-Text) | zespół (git) | tak |
 | `worker.py` | Proces roboczy: pobiera zadania z kolejki PostgreSQL i wykonuje przebiegi agenta | zespół (git) | tak |
+| `zdarzenia_sse.py` | Typy zdarzeń strumienia zadania (wygenerowane ze schematu `narzedzia/zdarzenia-sse`) | zespół (git) | tak |
 | `zaznaczenia.py` | Zaznaczenie obiektu myszką przez człowieka: prośba agenta i odpowiedź z okna rozmowy | zespół (git) | tak |
 
 ## Sprzątanie

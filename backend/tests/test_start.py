@@ -116,7 +116,19 @@ def test_downloads_are_public_and_whitelisted(client: TestClient, settings: Sett
     assert client.head("/pobierz/nexus-android.apk").status_code == 200
 
     apk = next(item for item in client.get("/pobierz").json() if item["name"] == "nexus-android.apk")
-    assert apk["available"] is True and apk["size"] == 7 and len(apk["sha256"]) == 64
+    assert apk["available"] is True and apk["size"] == 7
+    assert apk["sha256"] is None, "suma nie jest liczona przy żądaniu — dopiero publikacja ją zapisuje"
+
+    from nexus.api.modules import pobieranie
+
+    sumy = pobieranie.zapisz_sumy(settings.downloads_dir)
+    assert set(sumy) == {"nexus-android.apk"}
+    apk = next(item for item in client.get("/pobierz").json() if item["name"] == "nexus-android.apk")
+    assert apk["sha256"] == hashlib.sha256(b"PK\x03\x04apk").hexdigest()
+    # Plik podmieniony po publikacji traci sumę, zamiast pokazywać cudzą.
+    (settings.downloads_dir / "nexus-android.apk").write_bytes(b"PK\x03\x04nowy-apk")
+    apk = next(item for item in client.get("/pobierz").json() if item["name"] == "nexus-android.apk")
+    assert apk["available"] is True and apk["sha256"] is None
 
     assert client.get("/pobierz/tajne.txt").status_code == 404
     assert client.get("/pobierz/..%2Fnexus.db").status_code == 404

@@ -17,11 +17,9 @@ Nexus, ale jest od niej oddzielony: własne trasy, własna nawigacja, własna se
 | API | `backend/nexus/api/modules/portal.py` | Routery: publiczny, kanały, administrator, konto |
 | Interfejs | `frontend/src/portal/**` | Strony portalu, trasowanie, metadane, formularze |
 
-Tabele są rejestrowane tak jak w pozostałych modułach: plik `nexus/models/portal.py` jest
-importowany przez `nexus.models.extra_columns()`, więc `Database.create_schema()` tworzy je przy
-starcie API i procesu roboczego. Jedyna zmiana w istniejącej tabeli to kolumna
-`portal_users.email_confirmed_at` zgłoszona w `COLUMNS`; `create_schema()` dopisuje ją przy starcie,
-więc migracja nie ma kroku ręcznego.
+Tabele portalu (`portal_messages`, `portal_content`) są w `nexus/models/portal.py`; schemat zakłada rewizja Alembic
+(`backend/nexus/migracje`), a procesy usług sprawdzają tylko jego rewizję. Konta klientów i ich tabele prowadzi
+Nexus Home.
 
 ## Model danych
 

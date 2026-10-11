@@ -14,7 +14,7 @@ Zespół Nexusa i administrator poczty.
 |---|---|---|---|
 | `README.md` | ten opis | zespół (git) | tak |
 | `lista-kontrolna.md` | Korespondencja stała — lista kontrolna wiadomości Nexusa | zespół (git) | tak |
-| `PLAN-USLUGI-POCZTY.md` | Danaco Nexus — własna usługa poczty: plan wdrożenia | zespół (git) | tak |
+| `PLAN-USLUGI-POCZTY.md` | Plan usługi poczty na Stalwarcie na serwerze Nexusa (projekt) | zespół (git) | tak |
 
 ## Sprzątanie
 

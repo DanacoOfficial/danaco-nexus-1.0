@@ -9,7 +9,7 @@ włączonej bramce ``NEXUS_STRONY_LIMITY`` — liczba opublikowanych stron
 Rozmiar jednego pliku pozostaje ustawieniem serwera (``NEXUS_UPLOAD_LIMIT_MB``) wspólnym
 dla wszystkich planów, a ``automatyzacje`` nie mają jeszcze modułu, w którym dałoby się
 je sprawdzić — i dlatego katalog ich nie sprzedaje. Miejsca wpięcia i stan egzekwowania:
-``dokumentacja/platnosci/README.md`` rozdz. 9.
+``dokumentacja/platnosci/README.md`` rozdz. 3.
 """
 
 from __future__ import annotations

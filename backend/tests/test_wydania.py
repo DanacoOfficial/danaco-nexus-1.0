@@ -601,16 +601,26 @@ def test_promocja_origin_main_indeksy_dym_i_cofniecie(repo: Path, tmp_path: Path
     assert "PILNE:" in dziennik and spoza in dziennik
 
     # Bez czasu oczekiwania w przedsionku: wersja po teście dymnym przedsionka idzie od razu na
-    # produkcję; przed przełączeniem indeksy schematu kodem nowej wersji.
+    # produkcję; przed przełączeniem migracja schematu (w przedsionku też, bo ma osobną bazę), a na produkcji
+    # potem indeksy schematu kodem nowej wersji.
     (nowa / "backend" / "nexus").mkdir(parents=True)
-    (nowa / "backend" / "nexus" / "cli.py").write_text("# schemat --indeksy\n", encoding="utf-8")
+    (nowa / "backend" / "nexus" / "cli.py").write_text("# schemat --migruj --indeksy\n", encoding="utf-8")
     (nowa / "deploy").mkdir()
-    cli = 'echo "nexus-cli $* wersja=$NEXUS_PRODUKCJA_WERSJA" >> "$DZIENNIK_ATRAP"\n'
+    cli = (
+        'echo "nexus-cli $* produkcja=$NEXUS_PRODUKCJA_WERSJA przedsionek=$NEXUS_PRZEDSIONEK_WERSJA"'
+        ' >> "$DZIENNIK_ATRAP"\n'
+    )
     _atrapa(nowa / "deploy", "nexus-cli.sh", cli)
     _uruchom(repo, env, "wypchnij.sh", "przedsionek", swieza)
+    migracja_przedsionka = f"nexus-cli --przedsionek schemat --migruj produkcja= przedsionek={nowa}"
+    assert migracja_przedsionka in atrapy.read_text(encoding="utf-8")
     _uruchom(repo, env, "wypchnij.sh", "produkcja")
     assert _cel(biezaca) == swieza
-    assert f"nexus-cli schemat --indeksy wersja={nowa}" in atrapy.read_text(encoding="utf-8")
+    wywolania_cli = atrapy.read_text(encoding="utf-8")
+    migracja = f"nexus-cli schemat --migruj produkcja={nowa} przedsionek="
+    indeksy = f"nexus-cli schemat --indeksy produkcja={nowa} przedsionek="
+    assert migracja in wywolania_cli and indeksy in wywolania_cli
+    assert wywolania_cli.index(migracja) < wywolania_cli.index(indeksy), "migracja przed indeksami"
 
     # Zepsute API po przełączeniu: test dymny nie przechodzi — cofnięcie, kod 1, powiadomienie, bez tagu.
     _uruchom(repo, env, "wypchnij.sh", "przedsionek", zepsuta)

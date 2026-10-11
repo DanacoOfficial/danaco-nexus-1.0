@@ -13,6 +13,7 @@ import {
   type RunEvent,
   type Turn,
 } from "../../api";
+import { wczytajPelnaHistorie } from "../../pelnaHistoria";
 import { applyRunEvent, emptyAssistantTurn } from "../../runState";
 import { errorText } from "./http";
 
@@ -39,7 +40,7 @@ export function useConversation(
 
   /** `sledz = false` — sam stan z serwera, bez przygotowania tury pod odtworzenie zdarzeń. */
   const load = useCallback((id: string, sledz = true) => {
-    return api.conversation(id).then((data) => {
+    return wczytajPelnaHistorie(id).then((data) => {
       if (data.active_run && sledz) {
         const runId = data.active_run.id;
         if (!data.turns.some((turn) => turn.type === "assistant" && turn.run_id === runId)) {

@@ -4,7 +4,7 @@
 |---|---|
 | **Status** | **Projekt do akceptacji** — czeka na ustalenie statusu mikroprzedsiębiorcy (decyzja D38) i opinię radcy (Z02). Nic z tego dokumentu nie jest opublikowane |
 | **Data** | 2026-09-29 |
-| **Dokumenty powiązane** | [Projekt dokumentów 1.4](PROJEKT-1.4.md); regulamin — `frontend/src/portal/tresc-prawna.ts`; pomiary interfejsu — raport R3 etapu 2 |
+| **Dokumenty powiązane** | [Projekt dokumentów 1.4](PROJEKT-1.4.md); regulamin — dokumenty prawne w Nexus Home; pomiary interfejsu — raport R3 etapu 2 |
 | **Zasada** | Informacja o dostępności mówi tylko to, co potwierdza ocena interfejsu; brzmienie zatwierdza radca |
 
 ## 1. Skąd obowiązek
@@ -24,7 +24,7 @@ dostępności i obowiązek informowania, jak usługa je spełnia. Do oceny radcy
 | Wariant | Kiedy | Co robimy | Kryterium planu (Z70) |
 |---|---|---|---|
 | A | spółka jest mikroprzedsiębiorcą i wyłączenie obejmuje jej usługi | wpis w rozdz. 4 tego dokumentu: dane, z których wynika status (rok obrotowy, zatrudnienie, obrót albo suma bilansowa, powiązania), data i kto ustalił; bez zmian w regulaminie | wpis z uzasadnieniem i datą |
-| B | wyłączenie nie przysługuje | rozdział regulaminu z rozdz. 3 (po ocenie dostępności i opinii radcy), ta sama treść w witrynie; stała droga zgłaszania barier | `tresc-prawna.ts` zawiera informację o dostępności, witryna ta sama |
+| B | wyłączenie nie przysługuje | rozdział regulaminu z rozdz. 3 (po ocenie dostępności i opinii radcy), ta sama treść w witrynie; stała droga zgłaszania barier | regulamin w Nexus Home zawiera informację o dostępności |
 
 Wymagania dostępności obowiązują w wariancie B niezależnie od tekstu w regulaminie — tekst tylko o nich informuje.
 Część pracy już jest w kodzie (niżej), ale pełnej oceny interfejsu nie było: plan przewiduje ją w audycie powtórnym

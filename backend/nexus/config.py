@@ -12,9 +12,9 @@ import re
 from collections.abc import Callable
 from functools import lru_cache
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal, Self
 
-from pydantic import Field, field_validator
+from pydantic import Field, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 from nexus.sciezki_programow import sciezka_programu
@@ -99,6 +99,37 @@ class Settings(BaseSettings):
     # Ile razy przebieg przerwany restartem procesu roboczego (wydanie, awaria) wraca do
     # kolejki i kontynuuje tę samą sesję CLI; granica chroni przed pętlą awarii.
     run_resume_max: int = 10
+    # Priorytet przebiegu według trybu rozmowy (pary „tryb=liczba”; „glos” dla rozmowy głosowej).
+    # Większa liczba jest podejmowana wcześniej; każdy punkt skraca „wirtualny wiek” zadania
+    # o kolejka_waga_priorytetu_s sekund, więc zadanie o niskim priorytecie nie czeka w nieskończoność.
+    kolejka_priorytety: str = "glos=20,chat=10,code=5,strona=5,research=0"
+    kolejka_waga_priorytetu_s: float = 30.0
+    # Błąd przejściowy (przeciążenie usługi, sieć, start CLI) wraca do kolejki najwyżej tyle razy,
+    # z opóźnieniem podwajanym od ponowienie_opoznienie_s do ponowienie_opoznienie_max_s;
+    # po wyczerpaniu przebieg trafia do kolejki zadań martwych (runs.martwe_at).
+    ponowienia_max: int = 3
+    ponowienie_opoznienie_s: int = 30
+    ponowienie_opoznienie_max_s: int = 900
+    # Proces porządków (nexus.proces_porzadkow): odstęp między przebiegami, wiek zdarzeń przebiegów
+    # (po nim zostają tylko zdarzenia kluczowe) i wiek pliku w magazynie bez rekordu w bazie, od którego
+    # jest uznany za osierocony. Katalogi robocze znikają po czasie zadania najdłuższego trybu i godzinie.
+    porzadki_co_s: int = 3600
+    porzadki_zdarzenia_dni: int = 30
+    porzadki_osierocone_h: int = 24
+    # Otwarte strumienie zdarzeń (SSE) jednego konta naraz, wspólnie dla wszystkich replik API;
+    # 0 = bez limitu. Miejsce wraca samo po strumienie_dzierzawa_s bez odnowienia.
+    strumienie_na_konto: int = 16
+    strumienie_dzierzawa_s: int = 45
+    # Pula procesów roboczych (NEXUS_PULA_ROBOCZA): rozmowa zapamiętuje pulę, na której leży zapis
+    # jej sesji CLI, i wraca do niej. Pusta pula obsługuje każdą rozmowę. Zadanie oczekujące dłużej
+    # niż pula_przejecie_s może przejąć każda pula — sesję odtwarza wtedy migawka z magazynu.
+    pula_robocza: str = ""
+    pula_przejecie_s: int = 180
+    # Migawki zapisów sesji CLI w magazynie plików (nexus.migawki_sesji): po przebiegu zapis idzie
+    # do magazynu, a gdy zapisu brak na dysku procesu, odtwarza go z magazynu. Domyślnie wyłączone,
+    # bo wymaga magazynu wspólnego dla wszystkich procesów roboczych (S3).
+    migawki_sesji: bool = False
+    migawki_lokalne_dni: int = 30
     # Pułap kredytów jednego zadania, niezależny od salda: pary „klucz=kredyty” po przecinku.
     # „osobisty” to podstawa mnożona przez krotność pracy agenta z planu Home
     # (``nexus_krotnosc_agenta``); kod planu bez krotności (np. „bez_limitu”), „probny”
@@ -110,8 +141,23 @@ class Settings(BaseSettings):
     # Przebiegi naraz na całą instalację. Plany dają 4–8 zadań naraz każdemu kontu, a przebieg
     # agenta to głównie czekanie na model, więc 4 miejsca blokowały już dwóch użytkowników.
     worker_concurrency: int = 24
+    # Zadania modułów twórczych naraz w procesie media (obróbka obrazów liczy na procesorze minutami).
+    media_wspolbieznosc: int = 8
     tool_threads: int = 8
     upload_limit_mb: int = 2048
+    # Magazyn plików: „disk” (katalog files_dir) albo „s3” (kubełek zgodny z S3). Klucze obiektów
+    # to ścieżki z bazy, więc przełączenie nie zmienia rekordów; pliki z dysku przenosi
+    # ``nexus-cli migracja-plikow``. Poświadczenia (``ACCESS_KEY_ID=``, ``SECRET_ACCESS_KEY=``)
+    # leżą w pliku sekretów 0600, nigdy w zmiennej środowiska.
+    storage_backend: Literal["disk", "s3"] = "disk"
+    s3_endpoint_url: str = ""
+    s3_bucket: str = ""
+    s3_region: str = "us-east-1"
+    s3_prefix: str = ""
+    s3_path_style: bool = True
+    s3_credentials_file: Path | None = None
+    s3_connect_timeout_s: int = 10
+    s3_read_timeout_s: int = 120
     # Pętle procesu roboczego, które zmieniają wspólne dane (ponawianie zdarzeń Stripe,
     # wycofywanie publikacji), działają wyłącznie tam, gdzie NEXUS_PETLE_PRODUKCYJNE=1 — czyli
     # w produkcja.env. Przedsionek dzieli z produkcją bazę, więc bez tego ta sama praca szłaby
@@ -123,6 +169,22 @@ class Settings(BaseSettings):
     # Ile dni zostają dzienniki serwera MCP narzędzi (pliki dobowe ``mcp-RRRR-MM-DD.log``);
     # okres przechowywania dzienników aplikacji rozstrzyga D18 (propozycja: 30 dni jak brama).
     logi_mcp_dni: int = 30
+    # --- obserwowalność ---
+    # Dzienniki w JSON (nexus.logging_setup); 0 wraca do formatu tekstowego.
+    dziennik_json: bool = True
+    # Punkt /metrics procesu na porcie wewnętrznym (nexus.metryki); port 0 = wyłączony.
+    metryki_adres: str = "127.0.0.1"
+    metryki_port: int = 0
+    # Ślady OpenTelemetry (nexus.slady): eksport OTLP/HTTP tylko po ustawieniu adresu kolektora.
+    slady_wlaczone: bool = True
+    slady_otlp_adres: str = ""
+    slady_probka: float = 1.0
+    # Progi alarmów (nexus.alarmy): głębokość i wiek kolejki, udział przebiegów z błędem w ostatniej
+    # godzinie oraz wykorzystanie okna limitu konta Claude.
+    alarm_kolejka_glebokosc: int = 20
+    alarm_kolejka_wiek_s: int = 300
+    alarm_udzial_bledow: float = 0.3
+    alarm_limit_konta: float = 0.9
 
     redis_url: str = ""
     qdrant_url: str = "http://127.0.0.1:6335"
@@ -131,11 +193,18 @@ class Settings(BaseSettings):
     # Qdrant dostaje ten sam klucz w zmiennej QDRANT__SERVICE__API_KEY swojej jednostki.
     qdrant_api_key_file: Path | None = None
 
-    @field_validator("qdrant_api_key_file", mode="before")
+    @field_validator("qdrant_api_key_file", "s3_credentials_file", mode="before")
     @classmethod
     def _pusta_sciezka_to_brak(cls, wartosc: object) -> object:
         """Pusta zmienna znaczy „bez klucza”, a nie ścieżkę ``Path("")``, czyli katalog bieżący."""
         return None if wartosc in ("", None) else wartosc
+
+    @model_validator(mode="after")
+    def _magazyn_s3_ma_przedrostek(self) -> Self:
+        """Porządki kasują osierocone obiekty; bez przedrostka objęłyby cały kubełek, także cudze obiekty."""
+        if self.storage_backend == "s3" and not self.s3_prefix.strip().strip("/"):
+            raise ValueError("NEXUS_S3_PREFIX: magazyn S3 wymaga niepustego przedrostka kluczy")
+        return self
 
     @property
     def qdrant_api_key(self) -> str:
@@ -167,6 +236,24 @@ class Settings(BaseSettings):
     voice_google_key_file: Path = Field(default_factory=_w_konfiguracji("google-api-key"))
     voice_threads: int = 16
     voice_warm_up: bool = True
+    # Pule połączeń PostgreSQL (nexus.pula_polaczen): proces API i roboczy, procesy pomocnicze (media,
+    # powiadomienia, porządki) oraz serwer MCP każdego przebiegu; liczby replik służą do wyliczenia sumy
+    # (`nexus-cli baza-polaczenia`) i muszą odpowiadać wdrożeniu.
+    baza_pula: int = 10
+    baza_nadmiar: int = 5
+    baza_pula_pomocnicza: int = 2
+    baza_nadmiar_pomocnicza: int = 1
+    baza_pula_mcp: int = 1
+    baza_nadmiar_mcp: int = 1
+    baza_repliki_api: int = 1
+    baza_procesy_robocze: int = 1
+    # Procesy wydzielone z API (gniazda uniksowe): mowa (STT i TTS) i indeksowanie bazy wiedzy (osadzenia,
+    # Qdrant). Puste gniazdo = praca w procesie, który jej potrzebuje; ustawione = klient łączy się z
+    # procesem nexus.proces_mowy albo nexus.proces_indeksujacy, który nasłuchuje na tym gnieździe.
+    mowa_gniazdo: str = ""
+    mowa_limit_czasu_s: float = 180.0
+    indexer_gniazdo: str = ""
+    indexer_limit_czasu_s: float = 300.0
     whisper_python: str = str(sciezka_programu("mowa", "bin", "python"))
     whisper_model_dir: Path = Path("/danaco-nexus/danaco-programs/modele/mowa")
 
@@ -263,7 +350,14 @@ class Settings(BaseSettings):
     # z pobieranie_dir. Wyłączone do akceptacji nowych paczek (decyzje D04 i D22).
     pobieranie_z_wydania: bool = False
 
-    @field_validator("uzytkownicy_dir", "praca_dir", "nexus_cache_dir", "pobieranie_dir", mode="before")
+    @field_validator(
+        "uzytkownicy_dir",
+        "praca_dir",
+        "nexus_cache_dir",
+        "pobieranie_dir",
+        "aktualizacje_desktop_dir",
+        mode="before",
+    )
     @classmethod
     def _pusty_katalog_to_brak(cls, wartosc: object) -> object:
         """Pusta zmienna znaczy „jak dotąd, w data_dir”, a nie katalog bieżący (``Path("")``)."""
@@ -395,8 +489,19 @@ class Settings(BaseSettings):
     tworczy_translate_timeout_s: int = 300
     tworczy_translate_batch_chars: int = 6000
     # --- moduł rozszerzenie ---
-    # Najstarsza wersja rozszerzenia przeglądarki zgodna z serwerem (zwracana klientowi).
-    rozszerzenie_wersja_minimalna: str = "0.1.0"
+    # Najstarsze wersje klientów zgodne z serwerem (zwracane klientom: nexus.klienci). Wartości odpowiadają
+    # wersjom z manifestów i plików budowy; podnosi się je przy zmianie niezgodnej wstecz.
+    rozszerzenie_wersja_minimalna: str = "1.0.0"
+    desktop_wersja_minimalna: str = "1.0.0"
+    android_wersja_minimalna: str = "1.0.0"
+    # Aktualizacje Nexus Desktop (electron-updater, dostawca „generic”): katalog z latest.yml i instalatorami
+    # (nexus.api.modules.aktualizacje); puste = <data_dir>/aktualizacje/desktop.
+    aktualizacje_desktop_dir: Path | None = None
+
+    @property
+    def aktualizacje_dir(self) -> Path:
+        """Katalog plików kanału aktualizacji Nexus Desktop."""
+        return self.aktualizacje_desktop_dir or self.data_dir / "aktualizacje" / "desktop"
     # --- wydania ---
     # Magazyn wersji aplikacji (``releases/nexus``, dawniej ``nexus/wersje``) — ten sam, którego
     # skrypty wydań używają według repozytorium/wydania/nexus.conf. Pusty = wersje liczone
