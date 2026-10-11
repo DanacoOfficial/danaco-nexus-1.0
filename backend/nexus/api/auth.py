@@ -23,6 +23,8 @@ from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
 from fastapi.responses import RedirectResponse
 from sqlalchemy import select
 
+from nexus import audyt
+from nexus.api import zakresy
 from nexus.chmura_konta import konto_chmury
 from nexus.db import ADMIN_OWNER, Database, DeviceToken, UserSession, utcnow
 from nexus.home import konta, logowanie, sesje
@@ -148,6 +150,11 @@ def client_ip(request: Request) -> str:
 DEVICE_TOKEN_PREFIX = "nxd_"
 
 
+def klucz_wygasl(record: DeviceToken) -> bool:
+    """Czy klucz urządzenia ma termin i ten termin minął (klucz bez terminu nie wygasa)."""
+    return record.expires_at is not None and record.expires_at <= utcnow()
+
+
 async def device_session(request: Request) -> UserSession | None:
     """Sesja urządzenia z nagłówka ``Authorization: Bearer nxd_…`` (lub ``None``)."""
     header = request.headers.get("authorization", "")
@@ -165,12 +172,18 @@ async def device_session(request: Request) -> UserSession | None:
         or not await konta.konto_aktywne(request.app.state.settings, database, record.owner_id)
     ):
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Klucz urządzenia jest nieważny lub cofnięty.")
+    if klucz_wygasl(record):
+        raise HTTPException(
+            status.HTTP_401_UNAUTHORIZED, "Klucz urządzenia wygasł. Wydaj nowy w module Urządzenia."
+        )
+    zakresy.sprawdz(request, zakresy.odczytaj(record.scope, record.kind))
     if record.last_used_at is None or (utcnow() - record.last_used_at) > timedelta(minutes=5):
         async with database.session() as session:
             biezacy = await session.get(DeviceToken, record.id)
             if biezacy is not None:
                 biezacy.last_used_at = utcnow()
     request.state.device = {"id": str(record.id), "name": record.name, "kind": record.kind}
+    request.state.podmiot = ("urzadzenie", str(record.id))
     ustaw_kontekst(device_id=record.id)
     now = utcnow()
     return UserSession(
@@ -219,7 +232,9 @@ async def require_session(request: Request) -> UserSession:
     Sesja przeglądarki co kilka minut potwierdza logowanie w Home (``sesje.sprawdz``).
     """
     if token_z_naglowka(request) is not None:
-        return await sesja_tokenu(request)
+        sesja = await sesja_tokenu(request)
+        request.state.podmiot = ("aplikacja", sesja.token_hash.removeprefix("oidc:"))
+        return sesja
     device = await device_session(request)
     if device is not None:
         return device
@@ -241,7 +256,31 @@ async def require_session(request: Request) -> UserSession:
                 biezacy.last_seen_at = utcnow()
     if request.method not in SAFE_METHODS and request.headers.get(CSRF_HEADER) != "1":
         raise HTTPException(status.HTTP_403_FORBIDDEN, "Brak nagłówka żądania aplikacji.")
+    request.state.podmiot = ("sesja", record.token_hash[:16])
     return record
+
+
+async def audytuj(
+    request: Request,
+    dzialanie: str,
+    owner: uuid.UUID | None,
+    przedmiot: str = "",
+    wynik: str = "ok",
+    szczegoly: dict[str, Any] | None = None,
+) -> None:
+    """Dopisuje do dziennika audytowego działanie wykonane w tym żądaniu (podmiot z uwierzytelnienia)."""
+    rodzaj, identyfikator = getattr(request.state, "podmiot", ("system", ""))
+    await audyt.zapisz(
+        request.app.state.database,
+        dzialanie=dzialanie,
+        podmiot_rodzaj=rodzaj,
+        podmiot_id=identyfikator,
+        owner_id=owner,
+        przedmiot=przedmiot,
+        wynik=wynik,
+        adres=client_ip(request),
+        szczegoly=szczegoly,
+    )
 
 
 async def wlasciciel(sesja: UserSession = Depends(require_session)) -> uuid.UUID:

@@ -28,7 +28,7 @@ from typing import Any
 from fastapi import APIRouter, Depends, Request, WebSocket, WebSocketDisconnect
 from sqlalchemy import select
 
-from nexus.api.auth import DEVICE_TOKEN_PREFIX, require_session, token_hash
+from nexus.api.auth import DEVICE_TOKEN_PREFIX, klucz_wygasl, require_session, token_hash
 from nexus.db import Database, DeviceToken, UserSession, utcnow
 from nexus.pulpit import (
     ONLINE_STALE_SECONDS,
@@ -80,7 +80,7 @@ async def _device_for_token(database: Database, token: str) -> dict[str, str] | 
         return None
     async with database.session() as session:
         record = await session.scalar(select(DeviceToken).where(DeviceToken.token_hash == token_hash(token)))
-        if record is None or record.revoked or record.kind != "desktop":
+        if record is None or record.revoked or klucz_wygasl(record) or record.kind != "desktop":
             return None
         record.last_used_at = utcnow()
         return {
@@ -94,7 +94,7 @@ async def _device_for_token(database: Database, token: str) -> dict[str, str] | 
 async def _still_valid(database: Database, device_id: str) -> bool:
     async with database.session() as session:
         record = await session.get(DeviceToken, uuid.UUID(device_id))
-    return record is not None and not record.revoked
+    return record is not None and not record.revoked and not klucz_wygasl(record)
 
 
 def _clean(value: Any, limit: int = 100) -> str:

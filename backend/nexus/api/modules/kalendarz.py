@@ -12,9 +12,9 @@ import httpx
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
 from pydantic import BaseModel, Field
 
-from nexus import oczekujace
+from nexus import audyt, oczekujace
 from nexus.api import conversations
-from nexus.api.auth import require_session
+from nexus.api.auth import audytuj, require_session
 from nexus.calendar import CalendarClient, CalendarError, CalendarNotConfigured, EventData, When, caldav_url
 from nexus.chmura_konta import BladKontaChmury, konto_wedlug_planu
 from nexus.config import Settings
@@ -135,6 +135,12 @@ async def delete_event(
 ) -> dict[str, bool]:
     """Usuwa wydarzenie (całą serię) – wywoływane po potwierdzeniu w interfejsie."""
     await _calendar(request, lambda client: client.delete(f"{calendar_id}/{name}", etag))
+    await audytuj(
+        request,
+        audyt.WYDARZENIE_USUNIETE,
+        (await require_session(request)).owner_id,
+        f"{calendar_id}/{name}",
+    )
     return {"ok": True}
 
 
@@ -163,6 +169,13 @@ async def approve(action_id: uuid.UUID, request: Request) -> dict[str, Any]:
             await oczekujace.update(database, action_id, status="pending", error=str(error.detail))
             raise
     updated = await oczekujace.update(database, action_id, status="done", error="")
+    await audytuj(
+        request,
+        audyt.WYDARZENIE_USUNIETE,
+        record.owner_id,
+        event_id,
+        szczegoly={"prosba": str(action_id), "zaproponowal": "asystent"},
+    )
     return oczekujace.payload(updated)
 
 

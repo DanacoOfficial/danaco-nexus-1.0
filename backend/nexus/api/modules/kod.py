@@ -33,6 +33,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import select
 from starlette.background import BackgroundTask
 
+from nexus import audyt
 from nexus.agent import sesje_kodu
 from nexus.agent.piaskownica import PAMIEC_SERWERA, przygotuj_sekrety, srodowisko_programow, znajdz_bwrap
 from nexus.agent.piaskownica import polecenie as polecenie_piaskownicy
@@ -50,7 +51,7 @@ from nexus.agent.przestrzenie import (
     zarezerwuj_projekt,
 )
 from nexus.agent.runner import piaskownica_wlaczona, siec_hosta
-from nexus.api.auth import require_session, wlasciciel
+from nexus.api.auth import audytuj, require_session, wlasciciel
 from nexus.api.modules.strony import SITE_CSP, PlikZDeskryptora, _not_found, _site_response
 from nexus.config import Settings
 from nexus.db import ADMIN_OWNER, Conversation, Database, Run
@@ -346,6 +347,7 @@ async def delete_project(
             raise HTTPException(status.HTTP_409_CONFLICT, "W projekcie trwa zadanie – najpierw je zatrzymaj.")
     await asyncio.to_thread(remove_tree, path)
     zapomnij_projekt(_settings(request), name, owner)
+    await audytuj(request, audyt.PROJEKT_USUNIETY, owner, name)
     return {"ok": True}
 
 
