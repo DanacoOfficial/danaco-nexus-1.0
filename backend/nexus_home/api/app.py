@@ -9,8 +9,8 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
-from nexus_home import sync_usuwanie
-from nexus_home.api import dostep, dwuetapowe, konto, oidc, platnosci, rodzina_firma
+from nexus_home import sync_usuwanie, wylogowanie_zaplecza
+from nexus_home.api import dostep, dwuetapowe, konto, oidc, platnosci, rodzina_firma, saml, sesje, sso
 from nexus_home.config import Settings, get_settings
 from nexus_home.db import Database
 from nexus_home.logging_setup import configure_logging, maskuj_tokeny_w_dzienniku_dostepu
@@ -41,8 +41,14 @@ def create_app(settings: Settings | None = None, dzienniki: bool = True) -> Fast
         app.state.poczta_budzik = asyncio.Event()
         poczta = asyncio.create_task(kolejka_poczty.petla(settings, database, app.state.poczta_budzik))
         ponowienia = asyncio.create_task(zdarzenia.petla_ponowien(database))
+        # Wylogowanie zaplecza: każdy proces wysyła z kolejki w bazie wpisy klientów z adresem wylogowania.
+        wylogowania = (
+            asyncio.create_task(wylogowanie_zaplecza.petla(settings, database))
+            if settings.oidc_wylogowanie_zaplecza
+            else None
+        )
         yield
-        for zadanie in (wysylka, poczta, ponowienia):
+        for zadanie in (wysylka, poczta, ponowienia, wylogowania):
             if zadanie is not None:
                 zadanie.cancel()
                 with contextlib.suppress(asyncio.CancelledError):
@@ -59,6 +65,9 @@ def create_app(settings: Settings | None = None, dzienniki: bool = True) -> Fast
     app.include_router(konto.router)
     app.include_router(dwuetapowe.router)
     app.include_router(rodzina_firma.router)
+    app.include_router(sesje.router)
+    app.include_router(sso.router)
+    app.include_router(saml.router)
     app.include_router(dostep.router)
     app.include_router(oidc.router)
     app.include_router(platnosci.router)

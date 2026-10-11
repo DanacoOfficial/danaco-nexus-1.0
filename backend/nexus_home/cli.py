@@ -18,7 +18,7 @@ from datetime import date
 from decimal import Decimal
 from pathlib import Path
 
-from nexus_home import administracja_kont, sync_usuwanie
+from nexus_home import administracja_kont, sync_usuwanie, wylogowanie_zaplecza
 from nexus_home.config import get_settings
 from nexus_home.db import Database
 from nexus_home.dostep import PREFIKS_KLUCZA, skrot_klucza
@@ -196,6 +196,31 @@ async def _poczta(dzialanie: str) -> tuple[str, int]:
     return "\n".join(wiersze), kod
 
 
+async def _wylogowania_zaplecza(dzialanie: str) -> tuple[str, int]:
+    """``ponow`` wysyła od razu wszystkie oczekujące wywołania wylogowania zaplecza (także te w przerwie);
+    ``kontrola`` zgłasza kodem 1 wpisy zaległe ponad ważność tokenu oraz porzucone i odrzucone z ostatniej doby."""
+    settings = get_settings()
+    database = Database(settings.database_url)
+    try:
+        await database.create_schema()
+        if dzialanie == "ponow":
+            if not settings.oidc_wylogowanie_zaplecza:
+                return "Wysyłka wyłączona: brak NEXUS_HOME_OIDC_WYLOGOWANIE_ZAPLECZA.", 1
+            wynik = await wylogowanie_zaplecza.wyslij_oczekujace(settings, database, wszystkie=True)
+            opis = ", ".join(f"{nazwa} {liczba}" for nazwa, liczba in wynik.items() if liczba)
+            return f"Wylogowania zaplecza: {opis or 'brak oczekujących'}.", 1 if wynik.get("porzucone") else 0
+        stan = await wylogowanie_zaplecza.stan_kolejki(database)
+    finally:
+        await database.close()
+    wiersz = (
+        f"Wylogowania zaplecza: oczekujące {stan['oczekujace']}, zaległe {stan['zalegle']}; "
+        f"z ostatniej doby: porzucone {stan['porzucone']}, odrzucone {stan['odrzucone']}."
+    )
+    if not settings.oidc_wylogowanie_zaplecza:
+        wiersz += " Adresy klientów (NEXUS_HOME_OIDC_WYLOGOWANIE_ZAPLECZA) nie są ustawione."
+    return wiersz, 1 if stan["zalegle"] or stan["porzucone"] or stan["odrzucone"] else 0
+
+
 async def _zmiana_dokumentow(zapowiedz: zmiana_dokumentow.Zapowiedz, wyslij: bool) -> str:
     """Bez ``wyslij`` tylko temat i liczba odbiorców; z ``wyslij`` zapowiedź trafia do kolejki poczty."""
     zmiana_dokumentow.sprawdz(zapowiedz, zmiana_dokumentow.dzis())
@@ -249,6 +274,7 @@ async def _kontrola() -> int:
         ("platnosci", _platnosci),
         ("usuwanie-sync", _usuwanie_sync),
         ("poczta", _poczta),
+        ("wylogowania-zaplecza", _wylogowania_zaplecza),
     ):
         opis, kod = await kontrola("kontrola")
         print(f"[{nazwa}] {'wymaga uwagi' if kod else 'w porządku'}\n{opis}\n")
@@ -332,6 +358,12 @@ def main(argv: list[str] | None = None) -> int:
         "kontrola (konto SMTP i kolejka; kod 1, gdy coś wymaga uwagi)",
     )
     poczta.add_argument("dzialanie", choices=("ponow", "kontrola"))
+    wylogowania = polecenia.add_parser(
+        "wylogowania-zaplecza",
+        help="Wylogowanie jednokrotne klientów OIDC: ponow (wszystkie oczekujące teraz), "
+        "kontrola (kolejka; kod 1 przy zaległych albo porzuconych)",
+    )
+    wylogowania.add_argument("dzialanie", choices=("ponow", "kontrola"))
     dokumenty = polecenia.add_parser(
         "zmiana-dokumentow",
         help="Zapowiedz wszystkim kontom zmianę regulaminu albo polityki prywatności (min. 14 dni wcześniej)",
@@ -392,6 +424,10 @@ def main(argv: list[str] | None = None) -> int:
         return kod
     elif argumenty.command == "poczta":
         opis, kod = asyncio.run(_poczta(argumenty.dzialanie))
+        print(opis)
+        return kod
+    elif argumenty.command == "wylogowania-zaplecza":
+        opis, kod = asyncio.run(_wylogowania_zaplecza(argumenty.dzialanie))
         print(opis)
         return kod
     elif argumenty.command == "kontrola":

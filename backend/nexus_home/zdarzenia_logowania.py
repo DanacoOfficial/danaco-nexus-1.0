@@ -1,32 +1,32 @@
-"""Punkt wpięcia dziennika bezpieczeństwa dla zdarzeń logowania i drugiego składnika.
+"""Zdarzenia logowania i drugiego składnika zapisywane w dzienniku bezpieczeństwa konta.
 
-Każde zdarzenie konta związane z uwierzytelnieniem (włączenie i wyłączenie aplikacji uwierzytelniającej,
-kody zapasowe, klucze dostępu, nieudany drugi składnik, logowanie drugim składnikiem albo kluczem)
-przechodzi przez ``zapisz``. Podpis i nazwy zdarzeń są takie same jak w ``dziennik_bezpieczenstwa`` (strumień sesji), więc
-po scaleniu obu gałęzi ciało ``zapisz`` zastępuje wywołanie ``dziennik_bezpieczenstwa.zapisz`` — do tego czasu
-zdarzenie trafia do dziennika aplikacji (bez adresu e-mail).
+Nazwy zdarzeń pochodzą z ``dziennik_bezpieczenstwa``. Zdarzenie bez rozpoznanego konta (np. nieudane
+logowanie kluczem nieznanego użytkownika) nie ma czyjego dziennika uzupełnić, więc trafia tylko do dziennika
+aplikacji (bez adresu e-mail).
 """
 
 from __future__ import annotations
 
 import logging
 import uuid
+from typing import Any
 
 from fastapi import Request
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from nexus_home import dziennik_bezpieczenstwa
 from nexus_home.api.auth import client_ip
 
 logger = logging.getLogger(__name__)
 
-LOGOWANIE = "logowanie"
-MFA_WLACZONE = "mfa_wlaczone"
-MFA_WYLACZONE = "mfa_wylaczone"
-MFA_NIEUDANE = "mfa_nieudane"
-MFA_KOD_ZAPASOWY = "mfa_kod_zapasowy"
-MFA_KODY_ZAPASOWE_NOWE = "mfa_kody_zapasowe_nowe"
-KLUCZ_DOSTEPU_DODANY = "klucz_dostepu_dodany"
-KLUCZ_DOSTEPU_USUNIETY = "klucz_dostepu_usuniety"
+LOGOWANIE = dziennik_bezpieczenstwa.LOGOWANIE
+MFA_WLACZONE = dziennik_bezpieczenstwa.MFA_WLACZONE
+MFA_WYLACZONE = dziennik_bezpieczenstwa.MFA_WYLACZONE
+MFA_NIEUDANE = dziennik_bezpieczenstwa.MFA_NIEUDANE
+MFA_KOD_ZAPASOWY = dziennik_bezpieczenstwa.MFA_KOD_ZAPASOWY
+MFA_KODY_ZAPASOWE_NOWE = dziennik_bezpieczenstwa.MFA_KODY_ZAPASOWE_NOWE
+KLUCZ_DOSTEPU_DODANY = dziennik_bezpieczenstwa.KLUCZ_DOSTEPU_DODANY
+KLUCZ_DOSTEPU_USUNIETY = dziennik_bezpieczenstwa.KLUCZ_DOSTEPU_USUNIETY
 
 
 def zapisz(
@@ -35,13 +35,14 @@ def zapisz(
     zdarzenie: str,
     *,
     request: Request | None = None,
-    szczegoly: dict[str, str] | None = None,
+    szczegoly: dict[str, Any] | None = None,
 ) -> None:
-    """Zapisuje zdarzenie konta w transakcji ``session``; ``konto_id`` ``None`` — konta nie rozpoznano."""
-    logger.info(
-        "zdarzenie_bezpieczenstwa zdarzenie=%s konto=%s ip=%s szczegoly=%s",
-        zdarzenie,
-        konto_id,
-        client_ip(request) if request is not None else "-",
-        szczegoly or {},
-    )
+    """Dopisuje zdarzenie do dziennika konta w transakcji ``session``; bez konta — tylko dziennik aplikacji."""
+    if konto_id is None:
+        logger.info(
+            "zdarzenie_bezpieczenstwa zdarzenie=%s konto=- ip=%s",
+            zdarzenie,
+            client_ip(request) if request is not None else "-",
+        )
+        return
+    dziennik_bezpieczenstwa.zapisz(session, konto_id, zdarzenie, request=request, szczegoly=szczegoly)

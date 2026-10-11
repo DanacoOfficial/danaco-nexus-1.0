@@ -41,6 +41,16 @@
       "zmienne": ["czas", "email", "imie", "nowy_email"]
     },
     {
+      "kod": "konto-zablokowane",
+      "temat": "Konto w Danaco Nexus zostało zablokowane",
+      "zmienne": ["czas", "email", "imie"]
+    },
+    {
+      "kod": "konto-odblokowane",
+      "temat": "Konto w Danaco Nexus zostało odblokowane",
+      "zmienne": ["czas", "email", "imie"]
+    },
+    {
       "kod": "plan-aktywny",
       "temat": "Plan {{ nazwa_planu }} jest aktywny",
       "zmienne": ["do_kiedy", "email", "imie", "kwota", "nazwa_planu", "numer_faktury", "okres"]

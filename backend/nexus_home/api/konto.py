@@ -8,19 +8,20 @@ za zalogowanie przy logowaniu aplikacji.
 from __future__ import annotations
 
 import uuid
+from datetime import timedelta
 from typing import Any
 
 from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
-from nexus_home import aplikacje_konta, captcha, eksport_danych, konta, zgody
-from nexus_home.api.auth import ZA_DUZO_PROB, client_ip, grupa_adresu, klucz_konta
+from nexus_home import aplikacje_konta, captcha, dziennik_bezpieczenstwa, eksport_danych, konta, zgody
+from nexus_home.api.auth import ZA_DUZO_PROB, client_ip, grupa_adresu, klucz_konta, token_hash
 from nexus_home.config import Settings
 from nexus_home.db import Database, utcnow
 from nexus_home.dwuetapowe import uslugi as dwuetapowe
 from nexus_home.limity_prob import TrwalyLimit, z_zadania
-from nexus_home.models.konta import PortalUser
+from nexus_home.models.konta import PortalSession, PortalUser
 from nexus_home.oidc import serwis
 from nexus_home.platnosci import synchronizacja_nabywcy
 from nexus_home.platnosci.uprawnienia import limity_uzytkownika
@@ -206,6 +207,9 @@ async def rejestracja(payload: Rejestracja, request: Request, response: Response
                 session, payload.email, payload.password, payload.name, payload.company
             )
             await zgody.zapisz(session, user.id, "rejestracja", zgody.TRESC_REGULAMIN)
+            dziennik_bezpieczenstwa.zapisz(
+                session, user.id, dziennik_bezpieczenstwa.KONTO_ZALOZONE, request=request
+            )
             token, czas = await konta.zaloz_sesje(session, user, request, settings.session_days)
             await zdarzenia_kont.potwierdzenie_adresu(session, settings, user)
     except konta.BladKonta as error:
@@ -232,9 +236,13 @@ async def logowanie(payload: Logowanie, request: Request, response: Response) ->
     if await licznik_konta.zablokowany(konto_proby):
         raise HTTPException(status.HTTP_429_TOO_MANY_REQUESTS, ZA_DUZO_PROB)
     wyzwanie = ""
+    metody: list[str] = []
+    token = ""
+    czas = timedelta()
     async with _baza(request).session() as session:
         user = await konta.znajdz_konto(session, payload.email)
-        haslo_ok = konta.haslo_zgodne(user, payload.password) and user is not None and user.active
+        haslo_poprawne = konta.haslo_zgodne(user, payload.password)
+        haslo_ok = haslo_poprawne and user is not None and user.active
         if haslo_ok and await dwuetapowe.totp_wlaczone(session, user.id):
             # Hasło poprawne, ale konto wymaga drugiego składnika: sesja powstanie dopiero po nim.
             wyzwanie = await dwuetapowe.utworz_wyzwanie(
@@ -246,9 +254,21 @@ async def logowanie(payload: Logowanie, request: Request, response: Response) ->
         elif haslo_ok:
             await konta.usun_wygasle(session)
             token, czas = await konta.zaloz_sesje(session, user, request, settings.session_days)
+            dziennik_bezpieczenstwa.zapisz(
+                session, user.id, dziennik_bezpieczenstwa.LOGOWANIE, request=request
+            )
     if not haslo_ok:
         await licznik.porazka(adres_ip)
         await licznik_konta.porazka(konto_proby)
+        if user is not None:
+            # Wpis w osobnej transakcji; klient dostaje wspólny komunikat, powód zostaje w dzienniku konta.
+            await dziennik_bezpieczenstwa.zapisz_osobno(
+                _baza(request),
+                user.id,
+                dziennik_bezpieczenstwa.LOGOWANIE_NIEUDANE,
+                request=request,
+                szczegoly={"powod": "konto_zablokowane" if haslo_poprawne else "haslo"},
+            )
         raise HTTPException(
             status.HTTP_401_UNAUTHORIZED,
             "Nieprawidłowy adres e-mail lub hasło. Sprawdź pisownię adresu albo ustaw nowe hasło.",
@@ -270,7 +290,13 @@ async def wylogowanie(request: Request, response: Response) -> dict[str, bool]:
     token = request.cookies.get(settings.cookie_name, "")
     if token:
         async with _baza(request).session() as session:
+            sesja = await session.get(PortalSession, token_hash(token))
+            wlasciciel = sesja.user_id if sesja is not None else None
             await konta.zakoncz_sesje(session, token)
+            if wlasciciel is not None:
+                dziennik_bezpieczenstwa.zapisz(
+                    session, wlasciciel, dziennik_bezpieczenstwa.WYLOGOWANIE, request=request
+                )
     konta.usun_ciasteczko(response, settings)
     return {"ok": True}
 
@@ -353,6 +379,13 @@ async def zmien_haslo(
         except konta.BladKonta as error:
             raise _blad(error) from error
         zdarzenia_kont.haslo_zmienione(session, record, request, wylogowano=payload.wyloguj_wszedzie)
+        dziennik_bezpieczenstwa.zapisz(
+            session,
+            record.id,
+            dziennik_bezpieczenstwa.HASLO_ZMIENIONE,
+            request=request,
+            szczegoly={"wylogowano_wszedzie": payload.wyloguj_wszedzie},
+        )
     _obudz_poczte(request)
     await licznik.sukces(adres_ip)
     if payload.wyloguj_wszedzie:
@@ -384,6 +417,13 @@ async def cofnij_urzadzenie(
     """Wylogowuje aplikację: refresh tokeny przestają działać od razu."""
     if not await serwis.cofnij_urzadzenie(_baza(request), user.id, urzadzenie_id):
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Nie znaleziono urządzenia.")
+    await dziennik_bezpieczenstwa.zapisz_osobno(
+        _baza(request),
+        user.id,
+        dziennik_bezpieczenstwa.APLIKACJA_WYLOGOWANA,
+        request=request,
+        szczegoly={"urzadzenie_id": str(urzadzenie_id)},
+    )
     return {"ok": True}
 
 
@@ -431,6 +471,9 @@ async def ustaw_nowe_haslo(payload: NoweHaslo, request: Request) -> dict[str, bo
         except konta.BladKonta as error:
             raise _blad(error) from error
         zdarzenia_kont.haslo_zmienione(session, user, request, wylogowano=True)
+        dziennik_bezpieczenstwa.zapisz(
+            session, user.id, dziennik_bezpieczenstwa.HASLO_ODZYSKANE, request=request
+        )
     _obudz_poczte(request)
     return {"ok": True}
 
@@ -523,6 +566,13 @@ async def popros_o_zmiane_adresu(
         except konta.BladKonta as error:
             raise _blad(error) from error
         zdarzenia_kont.prosba_o_zmiane_adresu(session, _ustawienia(request), record, nowy, token, request)
+        dziennik_bezpieczenstwa.zapisz(
+            session,
+            record.id,
+            dziennik_bezpieczenstwa.ADRES_PROSBA,
+            request=request,
+            szczegoly={"nowy_email": nowy},
+        )
     await licznik.porazka(adres_ip)
     _obudz_poczte(request)
     return {"ok": True, "nowy_email": nowy}
@@ -539,6 +589,13 @@ async def potwierdz_zmiane_adresu(payload: PotwierdzenieZmianyAdresu, request: R
         async with _baza(request).session() as session:
             user, dawny = await konta.potwierdz_zmiane_adresu(session, payload.token.strip())
             zdarzenia_kont.adres_zmieniony(session, user, dawny)
+            dziennik_bezpieczenstwa.zapisz(
+                session,
+                user.id,
+                dziennik_bezpieczenstwa.ADRES_ZMIENIONY,
+                request=request,
+                szczegoly={"dawny_email": dawny, "nowy_email": user.email},
+            )
     except konta.BladKonta as error:
         await licznik.porazka(adres_ip)
         raise _blad(error) from error

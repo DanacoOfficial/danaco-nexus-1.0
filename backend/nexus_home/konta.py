@@ -21,7 +21,7 @@ from sqlalchemy import delete, or_, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from nexus_home import sync_usuwanie
+from nexus_home import dziennik_bezpieczenstwa, sso, sync_usuwanie, wylogowanie_zaplecza
 from nexus_home.api import auth
 from nexus_home.config import Settings
 from nexus_home.db import utcnow
@@ -35,7 +35,7 @@ from nexus_home.models.konta import (
 )
 from nexus_home.models.zgody import PortalZgoda
 from nexus_home.oidc.serwis import sprzataj as sprzataj_oidc
-from nexus_home.oidc.serwis import uniewaznij_konto
+from nexus_home.oidc.serwis import uniewaznij_konto, uniewaznij_sesje
 from nexus_home.oidc.serwis import usun_konto as usun_dane_oidc
 from nexus_home.platnosci.kredyty import RuchKredytow, SaldoKredytow
 from nexus_home.models.znane_urzadzenia import ZnaneUrzadzenie
@@ -332,9 +332,15 @@ async def wymagaj_konta(request: Request) -> PortalUser:
     return user
 
 
-async def zakoncz_sesje(session: AsyncSession, token: str) -> None:
-    """Usuwa sesję klienta o podanym tokenie."""
-    await session.execute(delete(PortalSession).where(PortalSession.token_hash == auth.token_hash(token)))
+async def zakoncz_sesje(session: AsyncSession, token: str) -> bool:
+    """Usuwa sesję klienta o podanym tokenie i kończy logowania aplikacji z tej sesji.
+
+    Zwraca ``True``, gdy sesja istniała.
+    """
+    skrot = auth.token_hash(token)
+    usuniete = await session.execute(delete(PortalSession).where(PortalSession.token_hash == skrot))
+    await uniewaznij_sesje(session, skrot)
+    return bool(usuniete.rowcount)
 
 
 async def token_odzyskiwania(session: AsyncSession, user: PortalUser, minuty: int) -> str:
@@ -467,6 +473,8 @@ async def usun_konto(session: AsyncSession, user: PortalUser) -> None:
     await session.execute(delete(PortalZmianaAdresu).where(PortalZmianaAdresu.user_id == user.id))
     await session.execute(delete(ZnaneUrzadzenie).where(ZnaneUrzadzenie.user_id == user.id))
     await dwuetapowe.usun_dane_konta(session, user.id)
+    await dziennik_bezpieczenstwa.usun_konto(session, user.id)
+    await sso.usun_konto(session, user.id)
     await session.delete(user)
 
 
@@ -511,3 +519,6 @@ async def usun_wygasle(session: AsyncSession) -> None:
     await session.execute(delete(PortalEmailConfirmation).where(PortalEmailConfirmation.expires_at < teraz))
     await session.execute(delete(PortalZmianaAdresu).where(PortalZmianaAdresu.expires_at < teraz))
     await dwuetapowe.usun_wygasle(session)
+    await dziennik_bezpieczenstwa.usun_stare(session)
+    await wylogowanie_zaplecza.usun_stare(session)
+    await sso.usun_wygasle(session)

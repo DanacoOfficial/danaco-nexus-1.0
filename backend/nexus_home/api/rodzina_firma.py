@@ -288,11 +288,11 @@ async def wyczysc_sync(
     """Czyści dane Sync konta po podaniu hasła; przeglądarki wyślą swoje dane od nowa."""
     licznik = _limit(request, "czyszczenie-sync")
     adres_ip = grupa_adresu(client_ip(request))
-    _sprawdz_limit(licznik, adres_ip)
+    await _sprawdz_limit(licznik, adres_ip)
     async with request.app.state.database.session() as session:
         record = await session.get(PortalUser, user.id)
         if record is None or not konta.haslo_zgodne(record, payload.password):
-            licznik.failure(adres_ip)
+            await licznik.porazka(adres_ip)
             return JSONResponse(
                 {"detail": "Hasło jest nieprawidłowe. Wpisz je ponownie.", "kod": KOD_ZLE_HASLO},
                 status_code=status.HTTP_401_UNAUTHORIZED,
@@ -307,5 +307,5 @@ async def wyczysc_sync(
         )
     except rodzina_firma.BladUslugi as blad:
         return _blad_uslugi(blad)
-    licznik.success(adres_ip)
+    await licznik.sukces(adres_ip)
     return Response(status_code=status.HTTP_204_NO_CONTENT, headers=BEZ_PAMIECI)

@@ -38,6 +38,8 @@ TTL_DOSTEPU = timedelta(minutes=15)
 TTL_ID = timedelta(minutes=15)
 TYP_DOSTEPU = "at+jwt"
 TYP_ID = "JWT"
+TYP_WYLOGOWANIA = "logout+jwt"
+ZDARZENIE_WYLOGOWANIA = "http://schemas.openid.net/event/backchannel-logout"
 
 
 class BladTokenu(Exception):
@@ -109,6 +111,34 @@ def id_token(
     if nonce:
         dane["nonce"] = nonce
     return _podpisz(settings, dane, TYP_ID)
+
+
+def token_wylogowania(
+    settings: Settings,
+    *,
+    klient: str,
+    konto: uuid.UUID,
+    sesja: uuid.UUID | None,
+    wydano: datetime,
+    jti: str,
+    wazny_do: datetime,
+) -> str:
+    """Token wylogowania zaplecza (OpenID Connect Back-Channel Logout 1.0 §2.4) dla jednego klienta.
+
+    Bez ``nonce``. Z ``sesja`` kończy jedną sesję (``sid``), bez niej — wszystkie sesje konta u klienta.
+    """
+    dane: dict[str, Any] = {
+        "iss": wystawca(settings),
+        "sub": str(konto),
+        "aud": klient,
+        "iat": _czas(wydano),
+        "exp": _czas(wazny_do),
+        "jti": jti,
+        "events": {ZDARZENIE_WYLOGOWANIA: {}},
+    }
+    if sesja is not None:
+        dane["sid"] = str(sesja)
+    return _podpisz(settings, dane, TYP_WYLOGOWANIA)
 
 
 def zweryfikuj(

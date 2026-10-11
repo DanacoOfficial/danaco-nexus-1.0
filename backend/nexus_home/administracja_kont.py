@@ -16,6 +16,8 @@ from typing import Any
 from sqlalchemy import delete, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from nexus_home import dziennik_bezpieczenstwa
+from nexus_home.config import get_settings
 from nexus_home.db import Database, utcnow
 from nexus_home.dwuetapowe import uslugi as dwuetapowe
 from nexus_home.models.administracja import CzynnoscAdministratora
@@ -26,6 +28,7 @@ from nexus_home.platnosci import kredyty
 from nexus_home.platnosci.model import STATUS_AKTYWNA, STATUS_BRAK, STATUSY_UPRAWNIAJACE, Subskrypcja
 from nexus_home.platnosci.plany import PLAN_BEZ_LIMITU, PLAN_DOMYSLNY
 from nexus_home.platnosci.uprawnienia import limity_uzytkownika
+from nexus_home.poczta import kolejka, wiadomosci
 
 CZYNNOSC_BLOKADA = "blokada"
 CZYNNOSC_ODBLOKOWANIE = "odblokowanie"
@@ -58,6 +61,23 @@ def _wpis(session: AsyncSession, konto: uuid.UUID, czynnosc: str, szczegoly: dic
     )
 
 
+def _powiadom(session: AsyncSession, konto: PortalUser, kod: str) -> None:
+    """Wiadomość do właściciela konta o blokadzie albo odblokowaniu; powodu czynności w niej nie ma.
+
+    Wychodzi tylko przy ``NEXUS_HOME_POCZTA_WIADOMOSCI_DODATKOWE`` (domyślnie wyłączone do decyzji
+    właściciela o wiadomościach kont).
+    """
+    if not get_settings().poczta_wiadomosci_dodatkowe:
+        return
+    kolejka.zakolejkuj(
+        session,
+        kod,
+        konto.email,
+        {"email": konto.email, "imie": wiadomosci.imie(konto.name), "czas": wiadomosci.data_czas(utcnow())},
+        konto_id=konto.id,
+    )
+
+
 async def blokuj(database: Database, email: str, powod: str) -> str:
     """Blokuje konto i kończy jego sesje oraz logowania aplikacji."""
     async with database.session() as session:
@@ -74,6 +94,8 @@ async def blokuj(database: Database, email: str, powod: str) -> str:
         _wpis(
             session, konto.id, CZYNNOSC_BLOKADA, {"powod": powod, "sesje": sesje, "rodziny_tokenow": rodziny}
         )
+        dziennik_bezpieczenstwa.zapisz(session, konto.id, dziennik_bezpieczenstwa.KONTO_ZABLOKOWANE)
+        _powiadom(session, konto, wiadomosci.KOD_KONTO_ZABLOKOWANE)
     return f"Konto zablokowane. Zakończone sesje przeglądarki: {sesje}, logowania aplikacji: {rodziny}."
 
 
@@ -85,6 +107,8 @@ async def odblokuj(database: Database, email: str, powod: str) -> str:
         konto.active = True
         konto.updated_at = utcnow()
         _wpis(session, konto.id, CZYNNOSC_ODBLOKOWANIE, {"powod": powod})
+        dziennik_bezpieczenstwa.zapisz(session, konto.id, dziennik_bezpieczenstwa.KONTO_ODBLOKOWANE)
+        _powiadom(session, konto, wiadomosci.KOD_KONTO_ODBLOKOWANE)
     return "Konto odblokowane. Klient zaloguje się jak zwykle."
 
 
