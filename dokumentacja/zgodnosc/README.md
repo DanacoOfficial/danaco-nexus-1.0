@@ -6,123 +6,100 @@
 | **Rodzaj** | Personal AI Workspace |
 | **Producent** | Danaco Holding Group Sp. z o.o. |
 | **Twórca** | Dariusz Naharnowicz |
-| **Wersja** | etap 1B |
+| **Wersja** | etap 1B, stan po przeniesieniu kont i dokumentów prawnych do Nexus Home |
 | **Status** | Deweloperski |
-| **Data** | 2026-09-28 |
+| **Data** | 2026-10-11 |
 
 **Informacje szczegółowe dokumentu:**
 
 | | |
 |---|---|
-| **Tytuł** | Zgodność prawna produktu — dokumenty publikowane i dokumentacja wewnętrzna |
+| **Tytuł** | Zgodność prawna produktu — dokumentacja wewnętrzna Nexusa |
 | **Klasa dokumentu** | Opis stanu wykonania |
-| **Odbiorcy** | właściciel produktu · radca prawny · deweloper warstwy klienckiej · weryfikator |
-| **Przeznaczenie** | Wskazuje, gdzie leżą dokumenty prawne produktu, skąd pochodzi ich treść i co trzeba zrobić, żeby odsyłacze ze stopki prowadziły do istniejących stron. |
-| **Zakres** | Polityka prywatności, regulamin, informacja o plikach cookie, rejestr czynności przetwarzania, mapa danych w kodzie |
-| **Poza zakresem** | Bezpieczeństwo powierzchni publicznej — para P10; nawigacja i stopka — para P7; mapa witryny — para P6 |
-| **Źródła normatywne** | `frontend/src/portal/tresc-prawna.ts` · `backend/nexus/models/**` · `backend/nexus/portal/**` · `backend/nexus/platnosci/**` |
-| **Zasada nadrzędna** | Dokument prawny opisuje stan faktyczny produktu. Każda wymieniona kategoria danych ma odpowiednik w kodzie; kategoria bez pokrycia w kodzie jest usterką dokumentu, nie kodu. |
+| **Odbiorcy** | właściciel produktu · radca prawny · deweloper · weryfikator |
+| **Przeznaczenie** | Wskazuje, skąd pochodzą twierdzenia o przetwarzaniu danych w Nexusie i które z nich leżą w Nexus Home. |
+| **Zakres** | Rejestr czynności przetwarzania, mapa danych w kodzie Nexusa, umowy powierzenia, dostępność |
+| **Poza zakresem** | Treść regulaminu, polityki prywatności i informacji o plikach cookie, konta, zgody, grupy, płatności — należą do Nexus Home |
+| **Źródła normatywne** | `backend/nexus/models/**` · `backend/nexus/api/auth.py` · `backend/nexus/home/**` · `backend/nexus/platnosci/**` |
+| **Zasada nadrzędna** | Dokument opisuje stan faktyczny produktu. Każda wymieniona kategoria danych ma odpowiednik w kodzie; kategoria bez pokrycia w kodzie jest usterką dokumentu, nie kodu. |
+
+**Stan po przeniesieniu (11.10.2026).** Dokumenty prawne (regulamin, polityka prywatności, informacja o plikach
+cookie), konta, rejestr zgód, grupy i płatności prowadzi Nexus Home; w Nexusie nie ma już stron
+`/portal/regulamin`, `/portal/prywatnosc` i `/portal/cookies`, pliku `tresc-prawna.ts`, tabel `grupy*` i
+`portal_zgody` ani pokazu bez konta (ciasteczko `nexus_demo`, `/api/demo`). Wzmianki o nich w rozdziałach
+5 i 6 oraz w [PROJEKT-1.4.md](PROJEKT-1.4.md), [REJESTR-CZYNNOSCI.md](REJESTR-CZYNNOSCI.md) i
+[DANE-W-KODZIE.md](DANE-W-KODZIE.md) opisują stan sprzed przeniesienia; do czasu przeglądu radcy są
+materiałem wyjściowym dla dokumentacji Nexus Home, nie opisem kodu Nexusa.
 
 ## Spis treści
 
-1. [Co powstało](#1-co-powstało)
-2. [Skąd pochodzi treść dokumentów](#2-skąd-pochodzi-treść-dokumentów)
-3. [Trasowanie](#3-trasowanie)
+1. [Co jest w pakiecie](#1-co-jest-w-pakiecie)
+2. [Skąd pochodzą twierdzenia](#2-skąd-pochodzą-twierdzenia)
+3. [Dokumenty prawne](#3-dokumenty-prawne)
 4. [Utrzymanie: kiedy dokument trzeba zmienić](#4-utrzymanie-kiedy-dokument-trzeba-zmienić)
 5. [Sprawy do rozstrzygnięcia przez właściciela produktu](#5-sprawy-do-rozstrzygnięcia-przez-właściciela-produktu)
 6. [Gotowe brzmienie brakujących akapitów polityki](#6-gotowe-brzmienie-brakujących-akapitów-polityki-do-zatwierdzenia)
 
 ---
 
-## 1. Co powstało
+## 1. Co jest w pakiecie
 
-| Dokument | Miejsce | Adres publiczny |
-|---|---|---|
-| Polityka prywatności | `frontend/src/portal/strony/Prywatnosc.tsx` | `/portal/prywatnosc` |
-| Regulamin | `frontend/src/portal/strony/Regulamin.tsx` | `/portal/regulamin` |
-| Informacja o plikach cookie | `frontend/src/portal/strony/Cookies.tsx` | `/portal/cookies` |
-| Treść wszystkich trzech dokumentów | `frontend/src/portal/tresc-prawna.ts` | — |
-| Rejestr czynności przetwarzania | [REJESTR-CZYNNOSCI.md](REJESTR-CZYNNOSCI.md) | — |
-| Mapa danych w kodzie | [DANE-W-KODZIE.md](DANE-W-KODZIE.md) | — |
-| Umowy powierzenia i instrumenty przekazania poza EOG | [DPA.md](DPA.md) | — |
-| Projekt dokumentów w wersji 1.4 (do akceptacji) | [PROJEKT-1.4.md](PROJEKT-1.4.md), `frontend/src/portal/tresc-prawna-projekt.ts` | — |
-| Lokalizacja serwera (dowód) | [LOKALIZACJA-SERWERA.md](LOKALIZACJA-SERWERA.md) | — |
-| Dostępność usługi dla osób z niepełnosprawnościami (projekt do akceptacji) | [DOSTEPNOSC.md](DOSTEPNOSC.md) | — |
-
-Treść jest oddzielona od układu tak samo jak w `frontend/src/portal/tresc.ts`: strona
-renderuje dane, redakcja zmienia wyłącznie `tresc-prawna.ts`. Każdy rozdział jest osobną
-sekcją z własną kotwicą, więc do pojedynczego postanowienia da się odesłać adresem.
-
-Wartości wizualne pochodzą z ról semantycznych (`bg-raised`, `border-line`, `text-muted`,
-`text-accent`, `font-heading`); treść rozdziałów renderuje komponent `Markdown`, którego
-typografia jest w całości opisana tokenami w `frontend/src/styles.css`.
-
-## 2. Skąd pochodzi treść dokumentów
-
-Dokumenty nie są wzorcem z sieci. Każde twierdzenie ma źródło w kodzie — pełne
-zestawienie podaje [mapa danych w kodzie](DANE-W-KODZIE.md). Najważniejsze zależności:
-
-| Twierdzenie w dokumencie | Źródło |
+| Dokument | Rola |
 |---|---|
-| Cztery ciasteczka: `nexus_session`, `nexus_logowanie_home` (10 minut, ścieżka `/api/auth/home`), `nexus_demo` i `nexus_home` w Nexus Home | `backend/nexus/api/auth.py` (`CIASTECZKO_LOGOWANIA`, `SCIEZKA_LOGOWANIA`), `backend/nexus/home/logowanie.py` (`CZAS_LOGOWANIA`), `backend/nexus/demo/sesje.py`, `nexus-home/kod/backend/nexus_home/config.py` (`cookie_name`), `nexus-home/kod/backend/nexus_home/konta.py` (`ustaw_ciasteczko`) |
-| Flagi `HttpOnly`, `SameSite=Lax`; `Secure` z ustawienia, nie z rodzaju połączenia | te same pliki, wywołania `set_cookie`; `settings.cookie_secure` — `backend/nexus/config.py:64` |
-| Zasięg `nexus_session` obejmuje poddomeny, `nexus_home` tylko domenę, która je zapisała | `domain=settings.cookie_domain or None` — `backend/nexus/api/auth.py` (`_ciasteczko_sesji`), `nexus-home/kod/backend/nexus_home/konta.py` (`ustaw_ciasteczko`); `NEXUS_COOKIE_DOMAIN` — `.env.example:60`, `NEXUS_HOME_COOKIE_DOMAIN` domyślnie puste — `nexus-home/kod/backend/nexus_home/config.py` |
-| Sesja Nexus Home: 14 dni, wygaszanie po 7 dniach bezczynności | `nexus-home/kod/backend/nexus_home/config.py` (`session_days`), `nexus-home/kod/backend/nexus_home/konta.py` (`BEZCZYNNOSC`) |
+| [REJESTR-CZYNNOSCI.md](REJESTR-CZYNNOSCI.md) | rejestr czynności przetwarzania |
+| [DANE-W-KODZIE.md](DANE-W-KODZIE.md) | mapa danych w kodzie |
+| [DPA.md](DPA.md) | umowy powierzenia i instrumenty przekazania poza EOG |
+| [PROJEKT-1.4.md](PROJEKT-1.4.md) | projekt dokumentów w wersji 1.4 (do akceptacji; materiał dla Nexus Home) |
+| [LOKALIZACJA-SERWERA.md](LOKALIZACJA-SERWERA.md) | lokalizacja serwera (dowód) |
+| [DOSTEPNOSC.md](DOSTEPNOSC.md) | dostępność usługi dla osób z niepełnosprawnościami (projekt do akceptacji) |
+| [IZOLACJA-KONT.md](IZOLACJA-KONT.md) | rozdzielenie danych kont |
+
+## 2. Skąd pochodzą twierdzenia
+
+Każde twierdzenie ma źródło w kodzie — pełne zestawienie podaje [mapa danych w kodzie](DANE-W-KODZIE.md).
+Najważniejsze zależności po stronie Nexusa:
+
+| Twierdzenie | Źródło |
+|---|---|
+| Ciasteczka Nexusa: sesji (`nexus_session`) i początku logowania w Home (`nexus_logowanie_home`, 10 minut, ścieżka `/api/auth/home`) | `backend/nexus/api/auth.py` (`COOKIE_NAME`, `CIASTECZKO_LOGOWANIA`, `SCIEZKA_LOGOWANIA`), `backend/nexus/home/logowanie.py` (`CZAS_LOGOWANIA`) |
+| Flagi `HttpOnly`, `SameSite=Lax`; `Secure` z ustawienia | wywołania `set_cookie` w `api/auth.py`; `settings.cookie_secure` w `backend/nexus/config.py` |
+| Zasięg `nexus_session` obejmuje poddomeny | `domain=settings.cookie_domain or None` — `backend/nexus/api/auth.py` (`_ciasteczko_sesji`), `NEXUS_COOKIE_DOMAIN` |
 | Sesja aplikacji: 30 dni | `backend/nexus/config.py` (`session_days`) |
-| Token odzyskiwania hasła: 30 minut | `nexus-home/kod/backend/nexus_home/konta.py` (`token_odzyskiwania(minuty)`); Nexus Home nie ma jeszcze trasy odzyskiwania hasła, więc czasu nic nie ustawia — do uzupełnienia w Nexus Home |
-| Hasło konta wyłącznie jako skrót Argon2, minimum 12 znaków, tylko w Nexus Home | `nexus-home/kod/backend/nexus_home/konta.py` (`MIN_HASLO`), `nexus-home/kod/backend/nexus_home/api/auth.py` (`hasher`); Nexus loguje przez OIDC — `backend/nexus/home/logowanie.py` |
+| Nexus nie przechowuje haseł kont; loguje przez OIDC | `backend/nexus/home/logowanie.py` |
 | Hasło podłączonej skrzynki i hasło do chmury przechowywane czytelnie, bo serwer loguje się nimi w imieniu użytkownika | `backend/nexus/mail.py` (`config_path`, `save_accounts`), `settings.chmura_token_file` |
-| Każde konto ma własną przestrzeń; na pliki przypada 2 GB | `owner_id` w `backend/nexus/db.py:45-52` i `models/research.py:28`, `auth.wlasciciel`, `mail.config_path`; limit `config.py:86-87` i `api/files.py:73-79` |
-| Kredyty konta i księga ich zmian w Nexus Home; naliczenia z Nexusa | `nexus-home/kod/backend/nexus_home/platnosci/kredyty.py`, `backend/nexus/home/rozliczenie.py` (`ObciazenieHome`), `backend/nexus/platnosci/kredyty.py` (fasada), `GET /api/platnosci/kredyty` |
-| Usunięcie konta w Nexus Home jest nieodwracalne, a Nexus kasuje potem dane konta | `nexus-home/kod/backend/nexus_home/konta.py` (`usun_konto`; trasy dla klienta Nexus Home jeszcze nie ma), `backend/nexus/usuwanie_konta.py` (`uzgodnij_konta_z_home`, `usun_dane_konta`) |
-| Limity pokazu bez konta: 6 wiadomości, 4 pliki po 8 MB, 500 znaków, 30 minut | `backend/nexus/demo/sesje.py` (`Limity`) |
-| Trzy klucze pamięci lokalnej i wpis pamięci sesji `dn-ladowanie` | `frontend/src/theme.ts`, `frontend/src/voice/VoiceMode.tsx`, `frontend/src/modules/research/index.tsx`, `frontend/public/ladowanie/ladowanie.js:32-33` |
-| Zasobnik `nexus-share` z plikami przekazanymi przez „Udostępnij” | `frontend/public/share-target.js:14-31`, `frontend/src/share.ts:14-28` |
+| Każde konto ma własną przestrzeń; limit pliku i przestrzeni | `owner_id` w `backend/nexus/db.py` i `models/research.py`, `auth.wlasciciel`, `backend/nexus/api/files.py` |
+| Kredyty konta i księga ich zmian w Home; naliczenia z Nexusa | `backend/nexus/home/rozliczenie.py` (`ObciazenieHome`), `backend/nexus/platnosci/kredyty.py`, `GET /api/platnosci/kredyty` |
+| Usunięcie konta w Home jest nieodwracalne, a Nexus kasuje potem dane konta | `backend/nexus/usuwanie_konta.py` (`uzgodnij_konta_z_home`, `usun_dane_konta`) |
+| Klucze pamięci lokalnej i wpis pamięci sesji `dn-ladowanie` | `frontend/src/theme.ts`, `frontend/src/voice/VoiceMode.tsx`, `frontend/src/modules/research/index.tsx`, `frontend/public/ladowanie/ladowanie.js` |
+| Zasobnik `nexus-share` z plikami przekazanymi przez „Udostępnij” | `frontend/public/share-target.js`, `frontend/src/share.ts` |
 | Brak analityki i ciasteczek podmiotów trzecich | brak skryptów zewnętrznych w `frontend/index.html` |
-| Co trafia do silnika (Claude), wersja domyślna i zapasowa | `backend/nexus/agent/runner.py`, `backend/nexus/agent/prompt.py`, `backend/nexus/config.py` |
+| Co trafia do silnika (Claude) | `backend/nexus/agent/runner.py`, `backend/nexus/agent/prompt.py`, `backend/nexus/config.py` |
 | Wyszukiwanie i odczyt stron po stronie Anthropic | `backend/nexus/agent/runner.py` (`WEB_TOOLS`) |
-| Rozmowa głosowa przez Google Cloud: nagranie i tekst czytany na głos, model lokalny jako zapas | `backend/nexus/voice.py:97-99` i `:179-181`, `backend/nexus/voice_google.py`, `settings.voice_google_key_file` |
-| Serwer poczty jako odbiorca: wiadomości portalu (formularz kontaktu, wycofanie stron) i wysyłka zlecona agentowi | `backend/nexus/portal/poczta_portalu.py` (`NadawcaSmtp`), `backend/nexus/portal/szablony_poczty/wiadomosci.json`, `backend/nexus/mail.py` |
-| Poczta, kalendarz i chmura osobista jako kategorie danych | `backend/nexus/mail.py`, `backend/nexus/calendar.py`, `backend/nexus/cloud_service.py`, `backend/nexus/config.py:49-52` |
-| Strony użytkownika pod `/s/<adres>` mogą wczytywać skrypty zewnętrzne | `backend/nexus/api/modules/strony.py:35-44` (`SITE_CSP`) |
-| Plany Osobisty, Pro, Grupa — wszystkie płatne; Osobisty z 7-dniowym okresem próbnym | `nexus-home/kod/backend/nexus_home/platnosci/plany.py` (`KATALOG`, `okres_probny_dni`), `nexus-home/kod/backend/nexus_home/platnosci/uslugi.py` |
-| Przedłużenie dostępu jedną płatnością, wyłącznie kwotami z cennika (pakiety kredytów wycofane 28.09.2026) | `nexus-home/kod/backend/nexus_home/platnosci/kredyty.py` (`KWOTY_DOLADOWANIA_GR`), `POST /api/platnosci/doladowanie/checkout` w Nexus Home |
-| Płatności i faktury przez Stripe w Nexus Home, bez przyjmowania danych kart | `nexus-home/kod/backend/nexus_home/platnosci/klient.py`, `nexus-home/kod/dokumentacja/platnosci/` |
+| Rozmowa głosowa przez Google Cloud | `backend/nexus/voice.py`, `backend/nexus/voice_google.py`, `settings.voice_google_key_file` |
+| Serwer poczty jako odbiorca: wiadomości portalu (formularz kontaktu, wycofanie stron) i wysyłka zlecona agentowi | `backend/nexus/portal/poczta_portalu.py` (`NadawcaSmtp`), `backend/nexus/mail.py` |
+| Poczta, kalendarz i chmura osobista jako kategorie danych | `backend/nexus/mail.py`, `backend/nexus/calendar.py`, `backend/nexus/cloud_service.py` |
+| Strony użytkownika pod `/s/<adres>` mogą wczytywać skrypty zewnętrzne | `backend/nexus/api/modules/strony.py` (`SITE_CSP`) |
+| Plany, cennik, Stripe, faktury | Nexus Home; w Nexusie [płatności](../platnosci/README.md) |
 | Działania poza Nexusem dopiero po zatwierdzeniu | `backend/nexus/models/biuro.py` (`PendingAction`), `desktop/src/agent/powershellPolicy.js` |
 
-## 3. Trasowanie
+## 3. Dokumenty prawne
 
-Trzy strony prawne są osiągalne: mają wartości w typie `PortalStrona` i wpisy w mapie
-`PROSTE` (`frontend/src/portal/trasy.ts:23-25`, `:57-59`) oraz gałęzie w `Zawartosc`
-(`frontend/src/portal/Portal.tsx:343-348`). Odsyłacze prowadzą do nich ze stopki portalu
-(`Portal.tsx:79-81`). Sprawdza to `frontend/src/__tests__/tresc-produktu.test.tsx` — przypadek „prowadzi do polityki prywatności, regulaminu i plików cookie”. (Do 21.09.2026 stała tu nazwa `frontend/src/portal/weryfikacja-p7.test.tsx`, czyli pliku, którego w repozytorium nie ma.)
-
-Do mapy witryny trafiają przez `STRONY_STALE` (`backend/nexus/portal/kanaly.py:32-34`,
-para P6). Trasowanie jest zamknięte — nie zostaje tu nic do zrobienia.
+Regulamin, politykę prywatności i informację o plikach cookie publikuje Nexus Home. Zmiana w kodzie Nexusa,
+która dotyka ich treści, wymaga zmiany tam; Nexus nie ma własnej kopii tych tekstów.
 
 ## 4. Utrzymanie: kiedy dokument trzeba zmienić
 
-Zmiana w kodzie wymaga zmiany dokumentu w następujących przypadkach:
-
 | Zmiana w kodzie | Co poprawić |
 |---|---|
-| Nowa tabela w `backend/nexus/models/**` albo nowa kolumna z danymi osobowymi | rozdz. 3 polityki, rejestr czynności, mapa danych |
-| Nowe ciasteczko albo zmiana czasu życia sesji | rozdz. 2 informacji o cookie, rozdz. 8 polityki |
-| Nowy klucz w `localStorage`, `sessionStorage` albo nowy zasobnik `Cache Storage` | rozdz. 3 informacji o cookie |
-| Zmiana cennika kredytów, przydziału w planie albo kwot przedłużenia dostępu | rozdz. 3, 4 i 8 polityki, rozdz. 5 regulaminu, CZ-13 rejestru, rozdz. 6 mapy danych |
-| Nowa tabela z `owner_id` albo zmiana zakresu rozdzielenia kont | rozdz. 2 polityki, CZ-5 i rozdz. 5 rejestru |
-| Nowy dostawca zewnętrzny (analityka, wysyłka, magazyn) | rozdz. 6 i 7 polityki, rejestr czynności; analityka wymaga też okna zgody |
-| Zmiana zakresu danych przekazywanych do Claude | rozdz. 5 polityki |
-| Dodanie albo usunięcie klucza Google Cloud dla mowy (`voice_google_key_file`) | rozdz. 3, 6, 7 i 10 polityki, CZ-11 rejestru, rozdz. 5 mapy danych |
-| Zmiana `NEXUS_CHMURA_URL` na adres poza serwerem Danaco | rozdz. 3, 6 i 7 polityki, CZ-12 rejestru, rozdz. 4 i 5 mapy danych |
-| Rozliczenie planu Grupa za każdego użytkownika i wspólny zakres pracy | rozdz. 5 regulaminu; `nexus-home/kod/backend/nexus_home/platnosci/grupy.py` |
-| Rozdzielenie kolekcji w bazie wektorowej albo chmury osobistej między konta | rozdz. 2 i 3 polityki, rozdz. 5 rejestru — dziś opisują stan nierozdzielony |
-| Zmiana limitów pokazu bez konta | rozdz. 2 regulaminu |
-
-Każda zmiana dokumentu podnosi `WERSJA` i `OBOWIAZUJE_OD` w `tresc-prawna.ts`. Reguła
-działa od pierwszej publikacji: dopóki strony nie są osiągalne (rozdz. 3), redakcja pracuje
-na wersji 1.0 z datą pierwszego wydania, bo nie ma wersji wcześniejszej, od której
-czytelnik miałby odróżnić obecną.
+| Nowa tabela w `backend/nexus/models/**` albo nowa kolumna z danymi osobowymi | rejestr czynności, mapa danych; polityka w Nexus Home |
+| Nowe ciasteczko albo zmiana czasu życia sesji | mapa danych; informacja o cookie w Nexus Home |
+| Nowy klucz w `localStorage`, `sessionStorage` albo nowy zasobnik `Cache Storage` | mapa danych; informacja o cookie w Nexus Home |
+| Zmiana cennika kredytów | [KREDYTY.md](../platnosci/KREDYTY.md), rejestr; regulamin i polityka w Nexus Home |
+| Nowa tabela z `owner_id` albo zmiana zakresu rozdzielenia kont | [IZOLACJA-KONT.md](IZOLACJA-KONT.md), rejestr |
+| Nowy dostawca zewnętrzny (analityka, wysyłka, magazyn) | rejestr czynności, [DPA.md](DPA.md); polityka w Nexus Home |
+| Zmiana zakresu danych przekazywanych do Claude | rejestr czynności; polityka w Nexus Home |
+| Dodanie albo usunięcie klucza Google Cloud dla mowy (`voice_google_key_file`) | rejestr czynności (CZ-11), mapa danych |
+| Zmiana `NEXUS_CHMURA_URL` na adres poza serwerem Danaco | rejestr czynności (CZ-12), mapa danych |
 
 ## 5. Sprawy do rozstrzygnięcia przez właściciela produktu
 
@@ -135,8 +112,7 @@ czytelnik miałby odróżnić obecną.
 | Kwalifikacja dostawcy serwera poczty portalu | **stan na 21.09.2026: poczta portalu nie jest wysyłana** — `NEXUS_PORTAL_MAIL_NADAWCA` nie jest ustawione, więc wiadomości trafiają do dziennika aplikacji, a nie do żadnego dostawcy. Sprawa staje się aktualna dopiero po włączeniu wysyłki SMTP. Polityka (rozdz. 6) i rejestr (rozdz. 3) opisują dostawcę zgodnie jako odbiorcę technicznego. Jeżeli dostawca przechowuje wiadomości portalu na zlecenie Danaco, potrzebna jest umowa z art. 28 RODO i zmiana obu dokumentów |
 | Czy rozmowa głosowa ma iść przez Google Cloud | dziś rozstrzyga o tym obecność pliku `dane/app/google-api-key`, a nie osobne ustawienie produktu; przy kluczu nagranie głosu trafia do Google przy każdej wypowiedzi (CZ-11) |
 | Instrument przekazania poza EOG | rozdz. 7 polityki wskazuje rozdział V RODO ogólnie, bo konkretny instrument wynika z umowy |
-| **Polityka opisuje pokaz bez konta, do którego nie ma wejścia** | polityka i rejestr wymieniają „Pokaz bez konta” (sesja gościa, adres IP, pliki wgrane na pokaz) jako czynność przetwarzania, a interfejs pokazu nie istnieje: `/wyprobuj` zakłada konto próbne i wpuszcza do pełnej aplikacji, zaplecze `/api/demo/*` nie jest z niczego wywoływane. Do rozstrzygnięcia razem z losem tego zaplecza: albo wraca interfejs, albo znika opis |
-| **Polityka prywatności milczy o przetwarzaniu wizerunku** | `frontend/src/portal/tresc-prawna.ts` wymienia kategorie danych (konto, sesje, rozmowy, pliki, kredyty, pokaz…), ale **ani razu nie pada w niej słowo „twarz” ani „biometr”**, choć agent uruchamia na serwerze programy przetwarzające twarze na zdjęciach i nagraniach (CZ-14; do 28.09.2026 było to osobne narzędzie agenta liczące wektory cech twarzy). Zasada nadrzędna tego pakietu mówi, że każda kategoria danych ma mieć odpowiednik w polityce — tu jest odwrotnie: kategoria istnieje w kodzie, a nie ma jej w dokumencie. Do rozstrzygnięcia razem z podstawą przetwarzania (art. 9 RODO). Ta sama luka dotyczy **zaproszeń do grupy**: tabela `grupy_zaproszenia` trzyma adres e-mail osoby zapraszanej, także takiej, która nie ma konta — polityka opisuje plan Grupa (regulamin, pkt 3), ale nie mówi, że przetwarzamy dane osoby trzeciej |
+| **Polityka prywatności milczy o przetwarzaniu wizerunku** | polityka w Nexus Home wymienia kategorie danych (konto, sesje, rozmowy, pliki, kredyty, pokaz…), ale **ani razu nie pada w niej słowo „twarz” ani „biometr”**, choć agent uruchamia na serwerze programy przetwarzające twarze na zdjęciach i nagraniach (CZ-14; do 28.09.2026 było to osobne narzędzie agenta liczące wektory cech twarzy). Zasada nadrzędna tego pakietu mówi, że każda kategoria danych ma mieć odpowiednik w polityce — tu jest odwrotnie: kategoria istnieje w kodzie, a nie ma jej w dokumencie. Do rozstrzygnięcia razem z podstawą przetwarzania (art. 9 RODO). Ta sama luka dotyczy **zaproszeń do grupy**: tabela `grupy_zaproszenia` trzyma adres e-mail osoby zapraszanej, także takiej, która nie ma konta — polityka opisuje plan Grupa (regulamin, pkt 3), ale nie mówi, że przetwarzamy dane osoby trzeciej |
 | **Polityka milczy o tym, że dodatek czyta strony** | rozszerzenie ma `host_permissions: ["<all_urls>"]` i na polecenie użytkownika odczytuje tytuł, adres i treść odwiedzanej strony (do 24 000 znaków), po czym wysyła je do rozmowy i do silnika (`extension/src/tresc/index.ts:35-37`, `ekstraktor.ts`). W polityce rozszerzenie pada raz, przy kluczach urządzeń — o czytaniu stron nie ma ani słowa. Gotowy tekst: rozdz. 6.3 |
 | **Licencje modeli twarzy** | część modeli programów twarzy (CZ-14) ma licencje wyłącznie niekomercyjne, a sprzedaż jest włączona od 21.09.2026. **Rozstrzygnięcie właściciela z 21.09.2026:** sprzedaż działa na czas testów, ryzyko przyjęte świadomie. 28.09.2026 osobne narzędzie rozpoznawania twarzy zniknęło z rejestru narzędzi agenta (be41518), a techniczną blokadę modeli niekomercyjnych dla kont klientów (Z25) właściciel wykreślił z planu napraw — zapis tej sprawy w `NEXUS_LICENCJE_PRZYJETE` dotyczy narzędzia, którego już nie ma. **Sprawa zostaje otwarta** razem z decyzją D18 (czy wizerunek zostaje dostępny klientom) |
 | **Polityka i rejestr milczały o SMS-ach z telefonu** | aplikacja Android ma funkcję „Szkice odpowiedzi na SMS”: po włączeniu i nadaniu `READ_SMS` odczytuje ostatnie wiadomości i **wysyła wybrany wątek na serwer** jako nową rozmowę (`sms/SmsActivity.kt:142-143`). Treść SMS-a to dane osobowe nadawcy, który z Danaco umowy nie zawierał. Dopisane 21.09.2026: **CZ-16** w rejestrze, gotowy tekst w rozdz. 6.3a |
@@ -212,7 +188,7 @@ Gotowy wiersz do tabeli „3. Jakie dane zbieramy”:
 | Praca z dodatkiem do przeglądarki | tytuł i adres strony, którą otwierasz w przeglądarce, oraz jej treść (zaznaczenie, artykuł albo cała strona, do 24 000 znaków); przy włączonym ustawieniu także zrzut widocznej karty | Twoje polecenie w dodatku: otwarcie panelu albo pozycja z menu kontekstowego |
 ```
 
-Akapit pod tabelę (brzmienie zgodne z `frontend/src/portal/tresc-prawna-projekt.ts`, zmiana Z38):
+Akapit pod tabelę (brzmienie z projektu 1.4, zmiana Z38; materiał dla Nexus Home):
 
 ```
 Dodatek do przeglądarki (rozszerzenie). Dodatek nie czyta stron w tle. Treść odczytuje dopiero wtedy, gdy o to poprosisz – otwierając jego panel albo wybierając pozycję z menu po zaznaczeniu tekstu – i tylko z karty, w której to robisz. Odczytana treść trafia tą samą drogą co wiadomość napisana w oknie: do Twojej rozmowy i do silnika, który ją prowadzi. Na których stronach dodatek może działać, wybierasz w jego opcjach, a zrzut widocznej karty dołącza tylko wtedy, gdy włączysz to ustawienie – domyślnie jest wyłączone.
@@ -329,7 +305,7 @@ podmiotem przetwarzającym.**
 
 | Zadanie | Gdzie |
 |---|---|
-| dopisać do polityki akapity z 6.1, 6.2, 6.3, 6.3a i 6.3b (teksty gotowe) | `frontend/src/portal/tresc-prawna.ts` |
+| dopisać do polityki akapity z 6.1, 6.2, 6.3, 6.3a i 6.3b (teksty gotowe) | polityka w Nexus Home |
 | dopisać zdanie o roli: przy tych czterech funkcjach administratorem jest użytkownik | jw., rozdz. o rolach |
 | przygotować wzór umowy powierzenia dla klientów biznesowych | nowy dokument w `dokumentacja/zgodnosc/` |
 | uzupełnić CZ-14, CZ-16, CZ-17 i wpis o dodatku o rozstrzygniętą podstawę | `REJESTR-CZYNNOSCI.md` |
