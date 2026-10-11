@@ -69,5 +69,35 @@ IN_PROC_BROWSER_TEST_F(NexusSidebarShortcutTest, ShortcutTogglesSidebar) {
       base::test::RunUntil([&] { return !side_panel->IsSidePanelShowing(); }));
 }
 
+#if !BUILDFLAG(IS_MAC)
+// ADR-0038: Alt+Shift+1..5 open Assistant, Cloud, Collections, Notes and
+// History. macOS menus carry their own shortcuts.
+IN_PROC_BROWSER_TEST_F(NexusSidebarShortcutTest, ModuleShortcutsOpenModules) {
+  ASSERT_TRUE(ui_test_utils::BringBrowserWindowToFront(browser()));
+  SidePanelUI* side_panel = browser()->GetFeatures().side_panel_ui();
+  side_panel->DisableAnimationsForTesting();
+  side_panel->SetNoDelaysForTesting(true);
+  const struct {
+    ui::KeyboardCode key;
+    SidePanelEntryId entry;
+  } kModules[] = {
+      {ui::VKEY_1, SidePanelEntryId::kNexusAssistant},
+      {ui::VKEY_2, SidePanelEntryId::kNexusCloud},
+      {ui::VKEY_3, SidePanelEntryId::kNexusCollections},
+      {ui::VKEY_4, SidePanelEntryId::kNexusNotes},
+      {ui::VKEY_5, SidePanelEntryId::kNexusHistory},
+  };
+  for (const auto& module : kModules) {
+    ASSERT_TRUE(ui_test_utils::SendKeyPressSync(
+        browser(), module.key, /*control=*/false, /*shift=*/true,
+        /*alt=*/true, /*command=*/false));
+    EXPECT_TRUE(base::test::RunUntil([&] {
+      return side_panel->IsSidePanelEntryShowing(
+          SidePanelEntryKey(module.entry));
+    }));
+  }
+}
+#endif  // !BUILDFLAG(IS_MAC)
+
 }  // namespace
 }  // namespace nexus

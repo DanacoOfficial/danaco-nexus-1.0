@@ -19,6 +19,12 @@ aplikacji i skrótów utrudnia odkrycie modułów (PRD BR-03) i uniemożliwia te
 - Test przeglądarkowy: każdy skrót otwiera właściwy wpis panelu; E2E `nexus-one.spec.ts` otwiera
   panel asystenta skrótem (`side-panel.ts`).
 
+## Stan wykonania (11.10.2026)
+- Windows i Linux: pięć wpisów `Alt+Shift+1…5` w tabeli skrótów łatki 040, test `ModuleShortcutsOpenModules`
+  w `nexus_interactive_uitest.cc` napisany, nieuruchomiony.
+- macOS: skróty `Cmd+Option+1…5` mają osobną tabelę (`global_keyboard_shortcuts_mac.mm`); niewykonane do czasu
+  Maca (B-09). Podmenu „Nexus One” w menu aplikacji bez zmian.
+
 ## Konsekwencje
 - Zmiana łatki 040 wymaga przebudowy; wdrażana po zakończeniu budowy oficjalnej, żeby nie
   unieważniać trwającej kompilacji.

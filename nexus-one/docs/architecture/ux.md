@@ -31,7 +31,8 @@ Opis doświadczenia użytkownika w stanie zaimplementowanym. Źródła: PRD (`pr
   adresu otwiera nową kartę z pytaniem (ADR-0049).
   Pasek adresu pokazuje `chrome://newtab/` jak w Chromium.
 - Sidebar (ADR-0026): Asystent, Cloud, Kolekcje, Notatki, Historia. `Ctrl+Shift+.` pokazuje i
-  chowa panel; moduły są też w menu panelu bocznego.
+  chowa panel; `Alt+Shift+1…5` otwiera kolejno Asystenta, Cloud, Kolekcje, Notatki i Historię (Windows, Linux;
+  macOS po budowie na Macu, ADR-0038); moduły są też w menu panelu bocznego.
   - Asystent: rozmowy Nexusa strumieniowane, historia rozmów, rozmowa incognito, podsumowanie strony i
     otwartych kart, notatka do Kolekcji. Otwarty PDF i pliki z komputera (PDF, dokumenty biurowe, tekst) idą do
     rozmowy jako pliki przez Cloud, bo tekst z nich czyta Nexus (ADR-0054). Akcje „Zapamiętaj w Nexusie”, „Zapisz
