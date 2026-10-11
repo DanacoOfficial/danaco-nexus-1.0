@@ -1,6 +1,8 @@
-import type { Note, NoteDraft, NotesApi } from '@nexus-mail/jmap-client';
+import type { Note, NoteDraft, NoteFolder, NotesApi } from '@nexus-mail/jmap-client';
 import { describe, expect, it, vi } from 'vitest';
-import { listNotes, removePlainNote, savePlainNote } from './plain-notes.js';
+import { MemoryBackend, replicaOf } from './collab/test-support/replicas.js';
+import { NotesController } from './collab/notes-controller.js';
+import { listNotes, removePlainNote, savePlainNote, savePlainNoteOffline } from './plain-notes.js';
 
 const note = (extra: Partial<Note>): Note => ({
   id: 'n1',
@@ -95,5 +97,37 @@ describe('plain notes', () => {
     const { api, raw } = fakeApi();
     await removePlainNote(api, note({}));
     expect(raw.remove).toHaveBeenCalledWith('e1');
+  });
+});
+
+describe('plain notes in the offline copy', () => {
+  const folder: NoteFolder = { id: 'root', name: 'Notes', parentId: null };
+
+  function controller(initial: Note[] = []) {
+    const backend = new MemoryBackend<Note>(initial);
+    backend.online = false;
+    return new NotesController({
+      api: {} as never,
+      notes: replicaOf<Note>('Note', backend),
+      folders: replicaOf<NoteFolder>('NoteFolder', new MemoryBackend<NoteFolder>([folder])),
+      newId: () => 'n-new',
+      now: () => new Date('2026-10-11T08:00:00Z'),
+    });
+  }
+
+  it('creates a note in the root folder and keeps the paragraphs', async () => {
+    const notes = controller();
+    await notes.start();
+    const created = await savePlainNoteOffline(notes, 'Lista', 'Chleb\n\nMleko', null);
+    expect(created).toMatchObject({ id: 'n-new', title: 'Lista', html: '<p>Chleb</p><p>Mleko</p>' });
+  });
+
+  it('keeps the formatting made elsewhere when only the title changed', async () => {
+    const existing = note({ html: '<p><b>Treść</b></p>' });
+    const notes = controller([existing]);
+    await notes.start();
+    const saved = await savePlainNoteOffline(notes, 'Nowy tytuł', 'Treść', existing);
+    expect(saved?.title).toBe('Nowy tytuł');
+    expect(saved?.html).toBe('<p><b>Treść</b></p>');
   });
 });

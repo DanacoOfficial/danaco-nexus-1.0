@@ -21,6 +21,7 @@
     "@nexus-mail/domain": "workspace:*",
     "@nexus-mail/i18n": "workspace:*",
     "@nexus-mail/jmap-client": "workspace:*",
+    "@nexus-mail/sync": "workspace:*",
     "@tauri-apps/api": "^2.12.2",
     "@tauri-apps/plugin-autostart": "^2.7.0",
     "@tauri-apps/plugin-http": "^2.8.1",

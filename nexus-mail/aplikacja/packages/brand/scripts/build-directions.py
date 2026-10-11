@@ -267,7 +267,7 @@ def main() -> None:
     out_dir: Path = args.output
     work = out_dir / ".robocze"
     work.mkdir(parents=True, exist_ok=True)
-    ids = sorted((i for i in mark.list_directions() if i != "obecny"), key=lambda i: (ORDER.index(i) if i in ORDER else len(ORDER), i))
+    ids = sorted((i for i in mark.list_directions() if i not in ("obecny", "neutralny")), key=lambda i: (ORDER.index(i) if i in ORDER else len(ORDER), i))
     if args.only:
         ids = [i for i in ids if i in args.only]
     directions = [mark.load(i) for i in ids]

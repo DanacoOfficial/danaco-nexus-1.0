@@ -22,8 +22,18 @@ motywy (jasny, ciemny, AMOLED, północ) w `@nexus-mail/design-system/native`.
 | redaktor z załącznikami, szkicami, cofnięciem wysyłania, odbiorcami z kontaktów                                                                                 | `src/app/compose.tsx`                                                         |
 | asystent Nexus (usługa `assistant`, token Home z zakresem `nexus.assistant`)                                                                                    | `src/app/assistant.tsx`                                                       |
 | powiadomienia bez treści (FCM, APNs)                                                                                                                            | `src/push/`, `src/runtime/push-service.ts`                                    |
-| praca bez połączenia (SQLite), blokada biometryczna, udostępnianie do aplikacji, widżet nieprzeczytanych                                                        | `src/data/`, `src/security/`, `src/share/`, `src/widgets/`, `targets/widget/` |
-| ustawienia: motyw, język, powiadomienia, blokada, dane offline                                                                                                  | `src/app/settings.tsx`                                                        |
+| praca bez połączenia (SQLite): poczta, kalendarz, zadania, kontakty i notatki z kolejką zmian, kolejka wychodząca wiadomości                                    | `src/runtime/account-provider.tsx`, `src/data/`, `client-core/src/offline/`, `client-core/src/collab/` |
+| blokada biometryczna, udostępnianie do aplikacji, widżet nieprzeczytanych                                                                                       | `src/security/`, `src/share/`, `src/widgets/`, `targets/widget/`              |
+| kategorie, przypinanie, termin do załatwienia i odkładanie wiadomości (pasek narzędzi w czytniku i przy zaznaczeniu)                                           | `src/components/message-tools.tsx`                                            |
+| zakładka „Wszystkie skrzynki” (skrzynki z sesji i konta zewnętrzne w jednej liście)                                                                             | `src/app/(tabs)/unified.tsx`                                                  |
+| ustawienia: motyw, język, powiadomienia, blokada, dane offline; podekrany Reguły, Odpowiedź automatyczna, Kategorie, Konta zewnętrzne, Dostęp do skrzynki       | `src/app/settings.tsx`, `src/app/settings-*.tsx`                              |
+
+Kalendarz, zadania, kontakty i notatki czytają i zapisują replikę SQLite (`CollectionReplica` z `@nexus-mail/sync`) i
+wysyłają zmiany po połączeniu; zmiany kalendarzy i książek oraz odpowiedzi na zaproszenia wymagają serwera. Wiadomość
+napisana bez połączenia zostaje w kolejce wychodzącej i wychodzi przy najbliższej rundzie synchronizacji (co 30 s, po
+powrocie aplikacji na pierwszy plan). Skrzynka udostępniona przez kolegę (przycisk „Skrzynka” w poczcie) ma osobną
+bazę SQLite tylko z pocztą; wiadomości z niej nie czekają w kolejce. Odłożone wiadomości wracają do Odebranych w rundzie
+synchronizacji po terminie (`wakeDue`), według tej samej reguły co webmail i budzenie po stronie serwera (`wakeChange`).
 
 Konto bez skrzynki dostaje komunikat, żeby założyć skrzynkę w Nexus Mail w przeglądarce. Komunikaty błędów są
 tłumaczone przez `describeError` na zwykły język z akcją (ponów, zaloguj się ponownie).
@@ -93,7 +103,8 @@ Testy jednostkowe: `pnpm exec vitest run --project unit apps/mobile` z katalogu 
 Scenariusze Maestro (`.maestro/`): `launch.yaml` działa bez konta; pozostałe wymagają konta testowego stosu
 deweloperskiego (`maestro test -e NEXUS_E2E_EMAIL=… -e NEXUS_E2E_PASSWORD=… .maestro/`). Pokrywają logowanie przez
 przeglądarkę, listę i czytnik, wysyłkę z cofnięciem, zakładki, wyszukiwanie i zaznaczanie, ustawienia i motywy, tryb
-bez połączenia oraz asystenta.
+bez połączenia oraz asystenta; `nowe-funkcje.yaml` obejmuje reguły, odpowiedź automatyczną, kategorie, odkładanie i
+zakładkę „Wszystkie skrzynki”.
 
 Urządzenie: strefa środowisk `android` (Android 15, sesja jednorazowa, `adb root` w sesji); własnych AVD na serwerze
 się nie zakłada:

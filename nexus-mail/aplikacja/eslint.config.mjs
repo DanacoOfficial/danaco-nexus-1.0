@@ -10,6 +10,7 @@ export default tseslint.config(
       '**/coverage/**',
       '**/node_modules/**',
       '**/*.d.ts',
+      '**/*.d.mts',
       '.run/**',
       '**/.next/**',
       '**/storybook-static/**',

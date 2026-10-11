@@ -1,9 +1,9 @@
 import type { Email, Mailbox, PageRequest } from '@nexus-mail/jmap-client';
 import { JmapMethodError, JmapNetworkError } from '@nexus-mail/jmap-client';
+import { MailRepository } from '@nexus-mail/client-core';
 import { MemoryStore, SyncEngine } from '@nexus-mail/sync';
 import { describe, expect, it, vi } from 'vitest';
 import { BodyCache } from './body-cache';
-import { MailRepository } from './mail-repository';
 import { migrate } from './sqlite-store';
 import { memoryDatabase } from './test-database';
 

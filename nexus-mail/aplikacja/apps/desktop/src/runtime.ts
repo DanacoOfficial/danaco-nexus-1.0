@@ -1,5 +1,12 @@
 import { fetch as shellFetch } from '@tauri-apps/plugin-http';
-import { MailAccount, MailTokens, NativeAuth, OidcClient, Session } from '@nexus-mail/client-core';
+import {
+  ExternalAccountsApi,
+  MailAccount,
+  MailTokens,
+  NativeAuth,
+  OidcClient,
+  Session,
+} from '@nexus-mail/client-core';
 
 import { desktopEndpoints } from './config.js';
 import { shellSecureStore } from './secure-store.js';
@@ -37,8 +44,20 @@ export const auth = new NativeAuth({ oidc, session, openBrowser: tauriShell.open
 
 const mailTokens = new MailTokens(endpoints.mailTokenUrl, (force) => auth.accessToken(force), http);
 
+/** Accounts at other providers: routes of the control plane, called with the Home token of the person. */
+export const externalAccounts = new ExternalAccountsApi(
+  endpoints.externalAccountsUrl,
+  () => auth.accessToken(false),
+  http,
+);
+
 export function openAccount(): Promise<MailAccount> {
   return MailAccount.open(endpoints.sessionUrl, (force) => mailTokens.token(force), http);
+}
+
+/** The account without the server, for an app that starts offline on the copy of the last session. */
+export function openOfflineAccount(accountId: string): MailAccount {
+  return MailAccount.offline(endpoints.sessionUrl, accountId);
 }
 
 export function forgetMailToken(): void {

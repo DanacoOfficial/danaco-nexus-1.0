@@ -1,4 +1,4 @@
-import type { Identity } from '@nexus-mail/jmap-client';
+import { type Identity, JmapNetworkError } from '@nexus-mail/jmap-client';
 import { type AttachmentRef, type ComposeFields, type Composer, isBlank, toDraftInput } from './composer.js';
 import { describeError, type HumanError } from './errors.js';
 
@@ -11,7 +11,15 @@ export interface PickedFile {
   type?: string | undefined;
 }
 
-export type ComposeStatus = 'editing' | 'saving' | 'saved' | 'sending' | 'sent' | 'failed';
+/** `queued`: there is no connection, so the message waits in the outbox of this device and goes out by itself later. */
+export type ComposeStatus = 'editing' | 'saving' | 'saved' | 'sending' | 'sent' | 'queued' | 'failed';
+
+/** Keeps a message of this session in the outbox of the device while the server cannot be reached. */
+export interface ComposeQueue {
+  keep: (message: { kind: 'send' | 'draft'; fields: ComposeFields; sendAt?: string }) => Promise<void>;
+  /** Forgets what was kept: the message went out, or the person discarded it. */
+  drop: () => Promise<void>;
+}
 
 export interface ComposeDependencies {
   composer: Pick<Composer, 'saveDraft' | 'send' | 'undo' | 'discard'>;
@@ -22,6 +30,8 @@ export interface ComposeDependencies {
   readFile: (path: string) => Promise<Uint8Array>;
   /** `maxSizeUpload` of the server session. */
   maxUploadBytes: number;
+  /** Outbox of the device; without it a lost connection is an error of the screen. */
+  queue?: ComposeQueue;
   /** Runs `work` after a pause and returns a function that cancels it. */
   schedule?: (work: () => void, milliseconds: number) => () => void;
 }
@@ -137,9 +147,29 @@ export class ComposeSession {
         );
         this.publish('saved');
       } catch (error) {
+        if (error instanceof JmapNetworkError && this.deps.queue) {
+          await this.keepForLater('draft');
+          return;
+        }
         this.publish('failed', describeError(error));
       }
     });
+  }
+
+  /** Puts the message in the outbox of the device; a failure of the outbox itself is shown as any other. */
+  private async keepForLater(kind: 'send' | 'draft', sendAt?: Date): Promise<boolean> {
+    try {
+      await this.deps.queue?.keep({
+        kind,
+        fields: this.fields,
+        ...(sendAt ? { sendAt: sendAt.toISOString() } : {}),
+      });
+      this.publish('queued');
+      return true;
+    } catch (error) {
+      this.publish('failed', describeError(error));
+      return false;
+    }
   }
 
   async attach(): Promise<void> {
@@ -187,9 +217,11 @@ export class ComposeSession {
       this.publish('sending');
       try {
         this.undo = await this.deps.composer.send(draft, this.fields.identityId, sendAt);
+        await this.deps.queue?.drop().catch(() => undefined);
         this.publish('sent');
         return true;
       } catch (error) {
+        if (error instanceof JmapNetworkError && this.deps.queue) return this.keepForLater('send', sendAt);
         this.publish('failed', describeError(error));
         return false;
       }
@@ -221,6 +253,7 @@ export class ComposeSession {
     await this.serial(async () => {
       try {
         await this.deps.composer.discard();
+        await this.deps.queue?.drop().catch(() => undefined);
       } catch (error) {
         this.publish('failed', describeError(error));
       }

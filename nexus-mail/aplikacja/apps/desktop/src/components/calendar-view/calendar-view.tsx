@@ -12,11 +12,11 @@ import {
   useToast,
 } from '@nexus-mail/design-system/web';
 import {
+  type CalendarController,
   describeError,
   type EventForm,
   eventFromForm,
   EventFormError,
-  eventInterval,
   eventsOnDay,
   formFromEvent,
   monthRange,
@@ -27,13 +27,13 @@ import {
 } from '@nexus-mail/client-core';
 import type { CalendarEvent } from '@nexus-mail/jmap-client';
 import { useApp } from '../../app-context.js';
-import { useLoad } from '@nexus-mail/client-core/react';
-import { FailureView, LoadingView } from '../state-views.js';
+import { useObservable } from '@nexus-mail/client-core/react';
+import { expandEvents } from '@nexus-mail/domain';
+import { LoadingView } from '../state-views.js';
 import './calendar-view.css';
 
 type Mode = 'month' | 'week';
 
-const utc = (date: Date) => date.toISOString().replace(/\.\d{3}Z$/, 'Z');
 const DEVICE_ZONE = Intl.DateTimeFormat().resolvedOptions().timeZone;
 
 function blankForm(day: Date): EventForm {
@@ -52,7 +52,13 @@ function blankForm(day: Date): EventForm {
 }
 
 export function CalendarView() {
-  const { account, translator, ownAddress, signedOut } = useApp();
+  const { collaboration, translator } = useApp();
+  if (!collaboration.planner) return <EmptyState title={translator.t('errors.moduleUnavailable')} />;
+  return <Calendar planner={collaboration.planner} />;
+}
+
+function Calendar({ planner }: { planner: CalendarController }) {
+  const { translator, ownAddress, signedOut } = useApp();
   const t = translator.t;
   const toast = useToast();
   const today = useMemo(() => new Date(), []);
@@ -67,27 +73,33 @@ export function CalendarView() {
   const [problem, setProblem] = useState<string | null>(null);
   const weekStartsOn = 1;
 
-  const range = mode === 'month' ? monthRange(date, weekStartsOn) : weekRange(date, weekStartsOn);
-  const rangeKey = `${utc(range.from)}/${utc(range.to)}`;
-  const loaded = useLoad(async () => {
-    const api = await account.calendar();
-    const [events, calendars] = await Promise.all([
-      api.events(utc(range.from), utc(range.to)),
-      api.calendars(),
-    ]);
-    return { events: events.filter((event) => event['@type'] !== 'Task'), calendars };
-  }, [account, rangeKey]);
+  const range = useMemo(
+    () => (mode === 'month' ? monthRange(date, weekStartsOn) : weekRange(date, weekStartsOn)),
+    [mode, date],
+  );
+  const state = useObservable(planner);
 
-  const shown = useMemo(() => {
-    if (loaded.status !== 'ready') return [];
-    return loaded.data.events.flatMap((event) => {
-      const interval = eventInterval(event);
-      return interval ? [{ event, interval }] : [];
-    });
-  }, [loaded]);
+  // Series are expanded here, on the copy held on this computer, so the grid works without a connection.
+  const shown = useMemo(
+    () =>
+      expandEvents(
+        [...state.objects, ...state.feeds.flatMap((feed) => feed.events)].filter(
+          (event) => event['@type'] !== 'Task',
+        ),
+        range.from,
+        range.to,
+        DEVICE_ZONE,
+      ).map((occurrence) => ({
+        key: occurrence.key,
+        eventId: occurrence.eventId,
+        event: occurrence.event,
+        interval: { start: occurrence.start, end: occurrence.end, allDay: occurrence.allDay },
+      })),
+    [state.objects, state.feeds, range],
+  );
 
-  const gridEvents: GridEvent[] = shown.map(({ event, interval }) => ({
-    id: event.id,
+  const gridEvents: GridEvent[] = shown.map(({ key, event, interval }) => ({
+    id: key,
     title: event.title || t('calendar.untitled'),
     start: interval.start,
     end: interval.end,
@@ -102,16 +114,14 @@ export function CalendarView() {
   };
 
   const save = async () => {
-    if (!editing || loaded.status !== 'ready') return;
-    const calendar = loaded.data.calendars.find((entry) => entry.isDefault) ?? loaded.data.calendars[0];
+    if (!editing) return;
+    const calendar = state.calendars.find((entry) => entry.isDefault) ?? state.calendars[0];
     if (!calendar) return;
     try {
       const input = eventFromForm(editing.form, calendar.id, DEVICE_ZONE);
-      const api = await account.calendar();
-      await api.save(input, editing.id ?? undefined, editing.form.guests.length > 0);
+      await planner.saveEvent(input, editing.event ?? undefined);
       setEditing(null);
       setProblem(null);
-      loaded.reload();
     } catch (error) {
       if (error instanceof EventFormError) setProblem(t('calendar.invalidRange'));
       else fail(error);
@@ -121,9 +131,8 @@ export function CalendarView() {
   const remove = async () => {
     if (!editing?.id) return;
     try {
-      await (await account.calendar()).remove(editing.id);
+      await planner.removeObject(editing.id);
       setEditing(null);
-      loaded.reload();
     } catch (error) {
       fail(error);
     }
@@ -131,11 +140,10 @@ export function CalendarView() {
 
   const respond = async (status: 'accepted' | 'declined' | 'tentative') => {
     const own = editing?.event ? ownParticipation(editing.event, ownAddress) : null;
-    if (!editing?.id || !own) return;
+    if (!editing?.event || !own) return;
     try {
-      await (await account.calendar()).respond(editing.id, own.id, status);
+      await planner.respond(editing.event, own.id, status);
       setEditing(null);
-      loaded.reload();
     } catch (error) {
       fail(error);
     }
@@ -149,8 +157,10 @@ export function CalendarView() {
     );
   };
 
-  const open = (id: string) => {
-    const found = shown.find(({ event }) => event.id === id)?.event;
+  const open = (key: string) => {
+    const eventId = shown.find((entry) => entry.key === key)?.eventId;
+    // Calendars from the web are shown but cannot be changed; a series is edited as a whole.
+    const found = state.objects.find((object) => object.id === eventId);
     const form = found ? formFromEvent(found) : null;
     if (found && form) setEditing({ id: found.id, form, event: found });
   };
@@ -214,9 +224,17 @@ export function CalendarView() {
           {t('calendar.newEvent')}
         </Button>
       </header>
-      {loaded.status === 'loading' ? <LoadingView /> : null}
-      {loaded.status === 'failed' ? <FailureView error={loaded.error} onRetry={loaded.reload} /> : null}
-      {loaded.status === 'ready' ? (
+      {!state.loaded ? <LoadingView /> : null}
+      {state.pending > 0 ? <p role="status">{t('offline.pending', { count: state.pending })}</p> : null}
+      {state.rejected > 0 ? (
+        <p role="alert">
+          {t('offline.rejected', { count: state.rejected })}{' '}
+          <Button size="sm" variant="ghost" onClick={() => { planner.clearRejected(); }}>
+            {t('notifications.dismiss')}
+          </Button>
+        </p>
+      ) : null}
+      {state.loaded ? (
         <div className="calendar-view-body">
           <CalendarGrid
             date={date}
@@ -240,13 +258,13 @@ export function CalendarView() {
               <EmptyState title={t('calendar.noEvents')} />
             ) : (
               <ul className="calendar-view-day-list">
-                {dayEvents.map(({ event, interval }) => (
-                  <li key={`${event.id}-${event.recurrenceId ?? ''}`}>
+                {dayEvents.map(({ key, event, interval }) => (
+                  <li key={key}>
                     <button
                       type="button"
                       className="calendar-view-day-event"
                       onClick={() => {
-                        open(event.id);
+                        open(key);
                       }}
                     >
                       <span className="calendar-view-day-time">

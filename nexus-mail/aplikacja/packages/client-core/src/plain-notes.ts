@@ -1,5 +1,6 @@
 import { escapeHtml, sortNotes } from '@nexus-mail/domain';
 import type { Note, NotesApi } from '@nexus-mail/jmap-client';
+import type { NotesController } from './collab/notes-controller.js';
 
 /**
  * Notes for the native apps' plain editor (title and text). A note keeps its tags, pin, links and folder;
@@ -14,7 +15,7 @@ function newNoteId(): string {
     : `n${String(Date.now())}-${Math.random().toString(36).slice(2, 12)}`;
 }
 
-function htmlFromText(text: string): string {
+export function htmlFromText(text: string): string {
   return text
     .split(/\n{2,}/)
     .filter((paragraph) => paragraph.trim() !== '')
@@ -67,4 +68,25 @@ export async function savePlainNote(
 /** Deletes the note being edited. */
 export function removePlainNote(api: NotesApi, note: Note): Promise<void> {
   return api.remove(note.emailId);
+}
+
+/**
+ * Saves the note being edited in the copy on this device (it reaches the server when it can be reached), or creates
+ * one in the root folder when `existing` is null. Formatting made elsewhere survives a save that left the text as it was.
+ */
+export async function savePlainNoteOffline(
+  notes: NotesController,
+  title: string,
+  text: string,
+  existing: Note | null,
+): Promise<Note | null> {
+  if (existing) {
+    await notes.save(existing, {
+      title,
+      html: text === existing.text ? existing.html : htmlFromText(text),
+      tags: existing.tags,
+    });
+    return notes.snapshot().notes.find((note) => note.id === existing.id) ?? null;
+  }
+  return notes.create({ title, html: htmlFromText(text), tags: [] }, null);
 }

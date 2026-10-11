@@ -1,12 +1,13 @@
 import { useCallback, useMemo, useState } from 'react';
 import { useToast } from '@nexus-mail/design-system/web';
 import {
-  apply as sendChange,
   type BulkAction,
   bulkChange,
   bulkNotice,
   describeError,
+  ensureSnoozedFolder,
   folderEntries,
+  snoozeChange,
   mailboxWithRole,
   type MessageChange,
   type MessageView,
@@ -16,6 +17,7 @@ import { useMessageList } from '@nexus-mail/client-core/react';
 import type { Email } from '@nexus-mail/jmap-client';
 import { useApp } from '../../app-context.js';
 import { FolderList } from '../folder-list/folder-list.js';
+import { MessageTools } from '../message-tools/message-tools.js';
 import { MessageListPane } from '../message-list-pane/message-list-pane.js';
 import { ReaderPane, type ReaderAction } from '../reader-pane/reader-pane.js';
 import './mail-view.css';
@@ -27,7 +29,7 @@ export interface MailViewProps {
 
 export function MailView({ dark, onAssistant }: MailViewProps) {
   const app = useApp();
-  const { account, mailboxes, translator, openCompose, refreshMailboxes, mailRevision } = app;
+  const { account, replica, mailboxes, translator, openCompose, refreshMailboxes, mailRevision } = app;
   const t = translator.t;
   const toast = useToast();
   const entries = useMemo(() => folderEntries(mailboxes), [mailboxes]);
@@ -43,12 +45,13 @@ export function MailView({ dark, onAssistant }: MailViewProps) {
     () => ({ mailboxId: search.trim() === '' ? activeFolder : null, search, unreadOnly }),
     [activeFolder, search, unreadOnly],
   );
+  // The list reads the copy on this computer and changes go through it, so both work without a connection.
   const backend = useMemo(
     () => ({
-      source: account.mail,
-      applyChange: (change: MessageChange) => sendChange(account.mail, change),
+      source: replica.repository.pageSource(),
+      applyChange: (change: MessageChange) => replica.repository.change(change),
     }),
-    [account],
+    [replica],
   );
   const list = useMessageList(backend, mailboxes, query, mailRevision);
 
@@ -107,6 +110,31 @@ export function MailView({ dark, onAssistant }: MailViewProps) {
     [list, refreshMailboxes],
   );
 
+  const tools = (ids: readonly string[]) => list.state.items.filter((email) => ids.includes(email.id));
+
+  const onToolsChange = (change: MessageChange) => {
+    void list.apply(change).then(() => {
+      toast.show({ title: t('tools.done'), tone: 'success' });
+      refreshMailboxes();
+    }, problem);
+  };
+
+  const onSnooze = (ids: readonly string[], at: Date) => {
+    const targets = tools(ids);
+    void (async () => {
+      const folder = await ensureSnoozedFolder(account.mail, mailboxes);
+      await list.apply(snoozeChange(targets, folder, at));
+      if (targets.some((target) => target.id === selected?.id)) setSelected(null);
+      toast.show({
+        title: t('tools.snoozed', { time: translator.formatDate(at.toISOString(), 'dateTime') }),
+        tone: 'success',
+      });
+      refreshMailboxes();
+    })().catch(problem);
+  };
+
+  const selectedEmail = selected ? list.state.items.find((email) => email.id === selected.id) : undefined;
+
   const folderChange = async (work: () => Promise<unknown>) => {
     try {
       await work();
@@ -152,8 +180,28 @@ export function MailView({ dark, onAssistant }: MailViewProps) {
         onRetry={list.reload}
         onBulk={onBulk}
         onMove={onMove}
+        selectionTools={(ids) => (
+          <MessageTools
+            targets={tools(ids)}
+            onChange={onToolsChange}
+            onSnooze={(at) => {
+              onSnooze(ids, at);
+            }}
+          />
+        )}
       />
       <ReaderPane
+        tools={
+          selectedEmail ? (
+            <MessageTools
+              targets={[selectedEmail]}
+              onChange={onToolsChange}
+              onSnooze={(at) => {
+                onSnooze([selectedEmail.id], at);
+              }}
+            />
+          ) : null
+        }
         selected={selected}
         dark={dark}
         onAction={onReaderAction}

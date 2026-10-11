@@ -5,7 +5,9 @@ import { createClientTranslator, describeError, type MailAccount } from '@nexus-
 import { ComposeWindow } from '../components/compose-window/compose-window.js';
 import type { ComposeSeed } from '@nexus-mail/client-core';
 import { I18nProvider } from '../i18n.js';
-import { auth, openAccount } from '../runtime.js';
+import { JmapNetworkError } from '@nexus-mail/jmap-client';
+import { rememberedAccount } from '../data/replica.js';
+import { auth, openAccount, openOfflineAccount } from '../runtime.js';
 import { effectiveLocale, effectiveTheme, loadSettings } from '../settings.js';
 import { tauriShell } from '../shell.js';
 
@@ -37,7 +39,13 @@ export function ComposeHost() {
     document.documentElement.lang = translator.locale;
     (async () => {
       if ((await auth.restore()) !== 'signed-in') throw new Error('signed-out');
-      const [account, seed] = await Promise.all([openAccount(), tauriShell.takeComposeSeed()]);
+      // Without the server the window opens on the copy of the last session, and the message waits in the outbox.
+      const opened = openAccount().catch((error: unknown) => {
+        const remembered = rememberedAccount(localStorage);
+        if (error instanceof JmapNetworkError && remembered) return openOfflineAccount(remembered);
+        throw error;
+      });
+      const [account, seed] = await Promise.all([opened, tauriShell.takeComposeSeed()]);
       setReady({ account, seed: (seed ?? { kind: 'new' }) as ComposeSeed });
     })().catch((error: unknown) => {
       const human =

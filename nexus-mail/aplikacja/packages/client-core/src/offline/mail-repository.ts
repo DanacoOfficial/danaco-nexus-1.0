@@ -1,4 +1,5 @@
-import type { MessageChange, PageSource } from '@nexus-mail/client-core';
+import type { MessageChange } from '../actions.js';
+import type { PageSource } from '../pager.js';
 import {
   type Email,
   type GetResponse,
@@ -10,10 +11,25 @@ import {
   type StateChange,
 } from '@nexus-mail/jmap-client';
 import type { FlushResult, Store, SyncEngine } from '@nexus-mail/sync';
-import type { BodyCache } from './body-cache';
-import { matchesFilter } from './local-filter';
+import { matchesFilter } from './local-filter.js';
 
 type Api = Pick<MailApi, 'accountId' | 'emails' | 'conversation'>;
+
+/** Messages opened recently, kept whole so they can be read without a connection (SQLite on the phone, the replica on the desktop). */
+export interface BodyStore {
+  get: (id: string) => Promise<Email | undefined>;
+  put: (email: Email) => Promise<void>;
+  remove: (ids: readonly string[]) => Promise<void>;
+}
+
+/** Bodies kept in the replica of the sync engine, as the desktop app does; the engine limits their number. */
+export function engineBodies(engine: Pick<SyncEngine, 'cacheBody' | 'cachedBody'>, store: Store): BodyStore {
+  return {
+    get: (id) => engine.cachedBody(id),
+    put: (email) => engine.cacheBody(email),
+    remove: (ids) => store.remove('EmailBody', ids),
+  };
+}
 
 /**
  * The mailbox as the phone sees it: lists, folders and opened messages come from the server and are kept
@@ -28,7 +44,7 @@ export class MailRepository {
     private readonly api: Api,
     private readonly engine: SyncEngine,
     private readonly store: Store,
-    private readonly bodies: BodyCache,
+    private readonly bodies: BodyStore,
   ) {}
 
   private async remember<T>(online: () => Promise<T>, offline: () => Promise<T>): Promise<T> {

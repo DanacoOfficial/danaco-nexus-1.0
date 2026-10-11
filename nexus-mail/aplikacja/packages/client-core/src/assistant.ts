@@ -54,15 +54,23 @@ export function assistantMail(view: MessageView): AssistantMail {
   };
 }
 
-/** Classifies a refusal by status and, for 402, by the problem type (missing plan or exhausted credits). */
+/**
+ * Classifies a refusal of the assistant service by the problem type of its RFC 9457 document (`plan-required`,
+ * `credits-exhausted`, `assistant-busy`, `assistant-rate-limited`, `assistant-sign-in-required`,
+ * `assistant-unavailable`) and falls back to the status when the body carries none.
+ */
 async function failure(response: Response): Promise<AssistantError> {
   const { status } = response;
-  if (status === 401) return new AssistantError('signed-out');
-  if (status === 402) {
-    const problem = (await response.json().catch(() => ({}))) as { type?: unknown };
-    const credits = typeof problem.type === 'string' && problem.type.endsWith('credits-exhausted');
-    return new AssistantError(credits ? 'credits-exhausted' : 'plan-required');
-  }
+  const problem = (await response.json().catch(() => ({}))) as { type?: unknown };
+  const type = typeof problem.type === 'string' ? problem.type : '';
+  if (type.endsWith('assistant-sign-in-required')) return new AssistantError('signed-out');
+  if (type.endsWith('credits-exhausted')) return new AssistantError('credits-exhausted');
+  if (type.endsWith('plan-required')) return new AssistantError('plan-required');
+  if (type.endsWith('assistant-busy')) return new AssistantError('busy');
+  if (type.endsWith('assistant-rate-limited')) return new AssistantError('rate-limited');
+  if (type.endsWith('assistant-unavailable')) return new AssistantError('unavailable');
+  if (status === 401 || status === 403) return new AssistantError('signed-out');
+  if (status === 402) return new AssistantError('plan-required');
   if (status === 409) return new AssistantError('busy');
   if (status === 429) return new AssistantError('rate-limited');
   if (status === 404 || status === 503) return new AssistantError('unavailable');

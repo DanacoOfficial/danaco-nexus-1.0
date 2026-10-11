@@ -62,6 +62,20 @@ describe('helpers', () => {
     expect(mailboxWithRole(mailboxes, 'junk')).toBeUndefined();
   });
 
+  it('hides the folders that keep the data of the apps, with what is inside them', () => {
+    const entries = folderEntries([
+      ...mailboxes,
+      box('n', 'Notes', null),
+      box('n1', 'Pomysły', null, 'n'),
+      box('st', 'Nexus Mail settings', null),
+      box('sn', 'Snoozed', null),
+    ]);
+    expect(entries.map((entry) => entry.id)).not.toContain('n');
+    expect(entries.map((entry) => entry.id)).not.toContain('n1');
+    expect(entries.map((entry) => entry.id)).not.toContain('st');
+    expect(entries.map((entry) => entry.id)).toContain('sn');
+  });
+
   it('offers every folder but drafts and the current one as a move target', () => {
     const entries = folderEntries([...mailboxes, box('d', 'Drafts', 'drafts')]);
     expect(moveTargets(entries, ['i']).map((entry) => entry.id)).toEqual(['s', 't', 'p1', 'c', 'p2']);

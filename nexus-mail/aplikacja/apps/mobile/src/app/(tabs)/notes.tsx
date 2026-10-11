@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { FlatList, Pressable, Text, View } from 'react-native';
 import {
   Button,
@@ -9,17 +9,12 @@ import {
   useStyles,
   useToast,
 } from '@nexus-mail/design-system/native-ui';
-import {
-  describeError,
-  listNotes,
-  NeedsConnectionError,
-  removePlainNote,
-  savePlainNote,
-} from '@nexus-mail/client-core';
-import { useLoad } from '@nexus-mail/client-core/react';
+import { describeError, savePlainNoteOffline } from '@nexus-mail/client-core';
+import { useObservable } from '@nexus-mail/client-core/react';
+import { sortNotes } from '@nexus-mail/domain';
 import type { Note } from '@nexus-mail/jmap-client';
 import { Screen } from '../../components/screen';
-import { FailureState, LoadingState } from '../../components/states';
+import { LoadingState } from '../../components/states';
 import { useAccount } from '../../runtime/account-provider';
 import { useUi } from '../../runtime/ui-context';
 
@@ -57,14 +52,13 @@ interface Draft {
 export default function NotesScreen() {
   const styles = useStyles(createStyles);
   const toast = useToast();
-  const { account } = useAccount();
+  const { collaboration } = useAccount();
   const { translator } = useUi();
   const t = translator.t;
+  const controller = collaboration.notes;
+  const state = useObservable(controller);
+  const notes = useMemo(() => sortNotes(state.notes), [state.notes]);
   const [draft, setDraft] = useState<Draft | null>(null);
-  const loaded = useLoad(async () => {
-    if (!account) throw new NeedsConnectionError();
-    return listNotes(await account.notes());
-  }, [account]);
 
   const fail = (error: unknown) => {
     const human = describeError(error);
@@ -72,22 +66,20 @@ export default function NotesScreen() {
   };
 
   const save = async () => {
-    if (!draft || !account) return;
+    if (!draft) return;
     try {
-      await savePlainNote(await account.notes(), draft.title, draft.text, draft.note);
+      await savePlainNoteOffline(controller, draft.title, draft.text, draft.note);
       setDraft(null);
-      loaded.reload();
     } catch (error) {
       fail(error);
     }
   };
 
   const remove = async () => {
-    if (!draft?.note || !account) return;
+    if (!draft?.note) return;
     try {
-      await removePlainNote(await account.notes(), draft.note);
+      await controller.remove(draft.note);
       setDraft(null);
-      loaded.reload();
     } catch (error) {
       fail(error);
     }
@@ -108,11 +100,10 @@ export default function NotesScreen() {
           }}
         />
       </View>
-      {loaded.status === 'loading' ? <LoadingState /> : null}
-      {loaded.status === 'failed' ? <FailureState error={loaded.error} onRetry={loaded.reload} /> : null}
-      {loaded.status === 'ready' ? (
+      {!state.loaded ? <LoadingState /> : null}
+      {state.loaded ? (
         <FlatList
-          data={loaded.data}
+          data={notes}
           keyExtractor={(note) => note.id}
           ListEmptyComponent={<EmptyState title={t('notes.empty')} />}
           renderItem={({ item }) => (

@@ -1,6 +1,6 @@
 import * as SecureStore from 'expo-secure-store';
 import * as WebBrowser from 'expo-web-browser';
-import { MailTokens, NativeAuth, OidcClient, Session, signInThroughBrowser } from '@nexus-mail/client-core';
+import { ExternalAccountsApi, MailTokens, NativeAuth, OidcClient, Session, signInThroughBrowser } from '@nexus-mail/client-core';
 import { Platform } from 'react-native';
 import { mobileEndpoints } from '../config';
 import { expoCryptoSource } from './expo-crypto-source';
@@ -35,6 +35,13 @@ const session = new Session(SecureStore, (refreshToken) => oidc.refresh(refreshT
 export const auth = new NativeAuth({ oidc, session });
 
 export const mailTokens = new MailTokens(endpoints.mailTokenUrl, (force) => auth.accessToken(force));
+
+/** Accounts at other providers: routes of the control plane, called with the Home token of the person. */
+export const externalAccounts = new ExternalAccountsApi(
+  endpoints.externalAccountsUrl,
+  () => auth.accessToken(false),
+  (input, init) => fetch(input, init),
+);
 
 export function signIn(): Promise<void> {
   return signInThroughBrowser(auth, async (url) => {

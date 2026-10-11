@@ -1,6 +1,6 @@
 import type { Email } from '@nexus-mail/jmap-client';
 import { describe, expect, it } from 'vitest';
-import { matchesFilter } from './local-filter';
+import { matchesFilter } from './local-filter.js';
 
 const entry = {
   mailboxIds: { inbox: true },

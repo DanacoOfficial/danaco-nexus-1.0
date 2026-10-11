@@ -1,26 +1,35 @@
 import { useMemo, useState } from 'react';
-import { Button, Chip, Input, TaskList, useToast } from '@nexus-mail/design-system/web';
+import { Button, Chip, EmptyState, Input, TaskList, useToast } from '@nexus-mail/design-system/web';
 
-import { describeError, newTask, taskCompletion, taskRow, uiLabels } from '@nexus-mail/client-core';
+import { describeError, newTask, taskRow, uiLabels } from '@nexus-mail/client-core';
+import { useObservable } from '@nexus-mail/client-core/react';
 import { useApp } from '../../app-context.js';
-import { useLoad } from '@nexus-mail/client-core/react';
-import { FailureView, LoadingView } from '../state-views.js';
+import { LoadingView } from '../state-views.js';
 import './tasks-view.css';
 
 const DEVICE_ZONE = Intl.DateTimeFormat().resolvedOptions().timeZone;
 
 export function TasksView() {
-  const { account, translator, signedOut } = useApp();
+  const { collaboration, translator, signedOut } = useApp();
+  const planner = collaboration.planner;
+  if (!planner) return <EmptyState title={translator.t('errors.moduleUnavailable')} />;
+  return <Tasks planner={planner} signedOut={signedOut} />;
+}
+
+function Tasks({
+  planner,
+  signedOut,
+}: {
+  planner: NonNullable<ReturnType<typeof useApp>['collaboration']['planner']>;
+  signedOut: () => void;
+}) {
+  const { translator } = useApp();
   const t = translator.t;
   const toast = useToast();
+  const state = useObservable(planner);
   const [title, setTitle] = useState('');
   const [due, setDue] = useState('');
   const [showDone, setShowDone] = useState(false);
-  const loaded = useLoad(async () => {
-    const api = await account.calendar();
-    const [tasks, calendars] = await Promise.all([api.tasks(), api.calendars()]);
-    return { tasks, calendars };
-  }, [account]);
   const labels = useMemo(() => uiLabels(translator).tasks, [translator]);
 
   const fail = (error: unknown) => {
@@ -29,10 +38,10 @@ export function TasksView() {
     toast.show({ title: t(human.key, human.params), tone: 'danger' });
   };
 
+  const tasks = useMemo(() => state.objects.filter((object) => object['@type'] === 'Task'), [state.objects]);
   const items = useMemo(() => {
-    if (loaded.status !== 'ready') return [];
     const now = new Date();
-    return loaded.data.tasks
+    return tasks
       .map((task) => taskRow(task, now))
       .filter((row) => showDone || !row.done)
       .map((row) => ({
@@ -43,26 +52,25 @@ export function TasksView() {
         ...(row.due ? { dueLabel: translator.formatDate(row.due, 'dateTime') } : {}),
         ...(row.note ? { note: row.note } : {}),
       }));
-  }, [loaded, showDone, translator]);
+  }, [tasks, showDone, translator]);
 
   const add = async () => {
-    if (loaded.status !== 'ready' || title.trim() === '') return;
-    const calendar = loaded.data.calendars.find((entry) => entry.isDefault) ?? loaded.data.calendars[0];
-    if (!calendar) return;
+    const calendar = state.calendars.find((entry) => entry.isDefault) ?? state.calendars[0];
+    if (!calendar || title.trim() === '') return;
     try {
-      await (await account.calendar()).save(newTask(title, due || null, calendar.id, DEVICE_ZONE));
+      await planner.saveEvent(newTask(title, due || null, calendar.id, DEVICE_ZONE));
       setTitle('');
       setDue('');
-      loaded.reload();
     } catch (error) {
       fail(error);
     }
   };
 
-  const toggle = async (id: string, done: boolean) => {
+  const toggle = async (id: string) => {
+    const task = tasks.find((entry) => entry.id === id);
+    if (!task) return;
     try {
-      await (await account.calendar()).update(id, taskCompletion(done));
-      if (loaded.status === 'ready') loaded.reload();
+      await planner.toggleTask(task, DEVICE_ZONE);
     } catch (error) {
       fail(error);
     }
@@ -100,13 +108,10 @@ export function TasksView() {
         <Chip selected={showDone} onSelectedChange={setShowDone}>
           {t('tasks.showDone')}
         </Chip>
+        {state.pending > 0 ? <span role="status">{t('offline.pending', { count: state.pending })}</span> : null}
       </div>
       <div className="tasks-view-list">
-        {loaded.status === 'loading' ? <LoadingView /> : null}
-        {loaded.status === 'failed' ? <FailureView error={loaded.error} onRetry={loaded.reload} /> : null}
-        {loaded.status === 'ready' ? (
-          <TaskList tasks={items} labels={labels} onToggle={(id, done) => void toggle(id, done)} />
-        ) : null}
+        {!state.loaded ? <LoadingView /> : <TaskList tasks={items} labels={labels} onToggle={(id) => void toggle(id)} />}
       </div>
     </section>
   );

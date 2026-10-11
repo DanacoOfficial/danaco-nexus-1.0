@@ -1,0 +1,322 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { isPermissionGranted, requestPermission, sendNotification } from '@tauri-apps/plugin-notification';
+import { Button, CountBadge, EmptyState, Select, useToast } from '@nexus-mail/design-system/web';
+import { type ComposeSeed, mailboxWithRole, type MailAccount, parseIcs } from '@nexus-mail/client-core';
+import type { MessageView } from '@nexus-mail/client-core';
+import { useLoad } from '@nexus-mail/client-core/react';
+import { AppServicesProvider, type AppServices } from '../../app-context.js';
+import { loadCategories, loadIdentities } from '../../data/account-data.js';
+import type { Replica } from '../../data/replica.js';
+import { useBackgroundSync } from '../../data/use-background-sync.js';
+import { parseEml } from '../../eml.js';
+import { startPushStream } from '../../push-stream.js';
+import { externalAccounts } from '../../runtime.js';
+import { tauriShell } from '../../shell.js';
+import { UnreadTracker } from '../../unread.js';
+import { AssistantSidebar } from '../assistant-sidebar/assistant-sidebar.js';
+import { CalendarView } from '../calendar-view/calendar-view.js';
+import { ContactsView } from '../contacts-view/contacts-view.js';
+import { FileViewer, type OpenedFile } from '../file-viewer/file-viewer.js';
+import { MailView } from '../mail-view/mail-view.js';
+import { NotesView } from '../notes-view/notes-view.js';
+import { OutboxNotice } from '../outbox-notice/outbox-notice.js';
+import { SettingsView } from '../settings-view/settings-view.js';
+import { TasksView } from '../tasks-view/tasks-view.js';
+import { UnifiedView } from '../unified-view/unified-view.js';
+import type { AppShellProps } from './app-shell.js';
+import './app-shell.css';
+
+export type ModuleId = 'mail' | 'unified' | 'calendar' | 'tasks' | 'contacts' | 'notes' | 'settings';
+
+const MODULES: readonly ModuleId[] = ['mail', 'unified', 'calendar', 'tasks', 'contacts', 'notes', 'settings'];
+
+export interface AppShellBodyProps extends AppShellProps {
+  shownAccount: MailAccount;
+  replica: Replica;
+  ownReplica: Replica;
+  switchMailbox: (accountId: string) => void;
+}
+
+export function AppShellBody(props: AppShellBodyProps) {
+  const { account, shownAccount, replica, ownReplica, translator, settings, dark, incoming, onIncomingHandled } =
+    props;
+  const t = translator.t;
+  const toast = useToast();
+  const [module, setModule] = useState<ModuleId>('mail');
+  const [mailboxVersion, setMailboxVersion] = useState(0);
+  const [categoryVersion, setCategoryVersion] = useState(0);
+  const [mailRevision, setMailRevision] = useState(0);
+  const [syncOnline, setSyncOnline] = useState(!account.offline);
+  const [waiting, setWaiting] = useState(0);
+  const [assistantOpen, setAssistantOpen] = useState(false);
+  const [assistantMessage, setAssistantMessage] = useState<MessageView | null>(null);
+  const [file, setFile] = useState<OpenedFile | null>(null);
+  const collaboration = ownReplica.collaboration;
+
+  const mailboxLoad = useLoad(() => replica.repository.mailboxes(), [replica, mailboxVersion]);
+  const identityLoad = useLoad(() => loadIdentities(shownAccount, localStorage), [shownAccount]);
+  const categoryLoad = useLoad(() => loadCategories(account, localStorage), [account, categoryVersion]);
+  const choicesLoad = useLoad(() => account.accessibleMailboxes().catch(() => []), [account]);
+  const mailboxes = mailboxLoad.status === 'ready' ? mailboxLoad.data : [];
+  const identities = identityLoad.status === 'ready' ? identityLoad.data : [];
+  const categories = categoryLoad.status === 'ready' ? categoryLoad.data : [];
+  const mailboxChoices = choicesLoad.status === 'ready' ? choicesLoad.data : [];
+  const ownAddress = identities[0]?.email ?? '';
+
+  const refreshMailboxes = useCallback(() => {
+    setMailboxVersion((value) => value + 1);
+  }, []);
+
+  const sync = useBackgroundSync({
+    account: shownAccount,
+    replica,
+    ownAccount: account,
+    ownReplica,
+    onChanged: () => {
+      setMailRevision((value) => value + 1);
+      refreshMailboxes();
+    },
+    onOnline: setSyncOnline,
+    onDelivered: (count) => {
+      toast.show({ title: t('offline.delivered', { count }), tone: 'success' });
+    },
+    onWoken: (count) => {
+      toast.show({ title: t('tools.woken', { count }) });
+    },
+    onWaiting: setWaiting,
+  });
+
+  const runNow = useRef(sync.runNow);
+  runNow.current = sync.runNow;
+
+  useEffect(() => {
+    if (!collaboration) return;
+    void (async () => {
+      const feeds = await account
+        .settings()
+        .then((api) => api.load())
+        .then((loaded) => loaded.calendarFeeds)
+        .catch(() => []);
+      await Promise.all([
+        collaboration.planner?.start(feeds),
+        collaboration.people?.start(),
+        collaboration.notes.start(),
+      ]);
+    })();
+  }, [account, collaboration]);
+
+  const settingsRef = useRef(settings);
+  settingsRef.current = settings;
+  const translatorRef = useRef(translator);
+  translatorRef.current = translator;
+  const tracker = useMemo(
+    () =>
+      new UnreadTracker(
+        {
+          isForeground: () => document.hasFocus() && document.visibilityState === 'visible',
+          setUnread: (count, tooltip) => tauriShell.setUnread(count, tooltip),
+          notify: async (title, body) => {
+            if (!(await isPermissionGranted()) && (await requestPermission()) !== 'granted') return;
+            sendNotification({ title, body });
+          },
+        },
+        () => translatorRef.current,
+        () => settingsRef.current.notifications,
+      ),
+    [],
+  );
+
+  const inboxUnread = mailboxWithRole(mailboxes, 'inbox')?.unreadEmails;
+  useEffect(() => {
+    if (inboxUnread !== undefined && shownAccount === account)
+      void tracker.update(inboxUnread).catch(() => undefined);
+  }, [inboxUnread, tracker, shownAccount, account]);
+
+  useEffect(
+    () =>
+      startPushStream(shownAccount.client, {
+        types: '*',
+        onChange: (change) => {
+          void replica.repository.onPush(change).then(() => {
+            setMailRevision((value) => value + 1);
+            refreshMailboxes();
+            runNow.current();
+          });
+        },
+        onConnection: (connected) => {
+          if (connected) runNow.current();
+        },
+      }),
+    [shownAccount, replica, refreshMailboxes],
+  );
+
+  useEffect(() => {
+    void tauriShell.setTrayLabels({ open: t('tray.open'), compose: t('tray.compose'), quit: t('tray.quit') });
+  }, [t]);
+
+  useEffect(() => {
+    void tauriShell.setCloseToTray(settings.closeToTray);
+  }, [settings.closeToTray]);
+
+  const openCompose = useCallback((seed: ComposeSeed) => {
+    void tauriShell.openCompose(seed);
+  }, []);
+
+  useEffect(() => {
+    for (const item of incoming) {
+      onIncomingHandled(item);
+      if (item.kind === 'mailto') openCompose({ kind: 'mailto', url: item.url });
+      else if (item.kind === 'file') {
+        void tauriShell.readFile(item.path).then(async (raw) => {
+          if (item.extension === 'eml') setFile({ kind: 'eml', raw, opened: await parseEml(raw) });
+          else setFile({ kind: 'ics', events: parseIcs(new TextDecoder().decode(raw)) });
+        });
+      }
+    }
+  }, [incoming, onIncomingHandled, openCompose]);
+
+  if (!collaboration) return <EmptyState title={t('states.loading')} />;
+
+  const services: AppServices = {
+    account: shownAccount,
+    replica,
+    collaboration,
+    ownAccount: account,
+    translator,
+    settings,
+    changeSettings: props.changeSettings,
+    ownAddress,
+    identities,
+    mailboxes,
+    refreshMailboxes,
+    mailRevision,
+    online: syncOnline && !account.offline,
+    externalAccounts,
+    categories,
+    reloadCategories: () => {
+      setCategoryVersion((value) => value + 1);
+    },
+    mailboxChoices,
+    switchMailbox: (id) => {
+      props.switchMailbox(id);
+      setModule('mail');
+    },
+    openCompose,
+    signedOut: props.onSignedOut,
+    signOut: props.onSignOut,
+  };
+
+  const moduleName: Record<ModuleId, string> = {
+    mail: t('modules.mail'),
+    unified: t('unified.title'),
+    calendar: t('modules.calendar'),
+    tasks: t('modules.tasks'),
+    contacts: t('modules.contacts'),
+    notes: t('modules.notes'),
+    settings: t('modules.settings'),
+  };
+
+  return (
+    <AppServicesProvider value={services}>
+      <div className="app-shell">
+        <nav className="app-shell-nav" aria-label={t('app.navigation')}>
+          <div className="app-shell-brand">
+            <span className="app-shell-product">Nexus Mail</span>
+          </div>
+          {mailboxChoices.length > 1 ? (
+            <Select
+              label={t('shared.mailbox')}
+              value={shownAccount.mail.accountId}
+              options={mailboxChoices.map((choice) => ({
+                value: choice.id,
+                label: choice.personal ? t('shared.own') : choice.name,
+              }))}
+              onChange={(event) => {
+                services.switchMailbox(event.target.value);
+              }}
+            />
+          ) : null}
+          {MODULES.map((id) => (
+            <button
+              key={id}
+              type="button"
+              className="app-shell-module"
+              aria-current={module === id ? 'page' : undefined}
+              onClick={() => {
+                setModule(id);
+              }}
+            >
+              <span>{moduleName[id]}</span>
+              {id === 'mail' && inboxUnread ? (
+                <CountBadge count={inboxUnread} label={t('mail.unread')} />
+              ) : null}
+            </button>
+          ))}
+          <div className="app-shell-spacer" />
+          <Button
+            variant={assistantOpen ? 'primary' : 'ghost'}
+            onClick={() => {
+              setAssistantOpen((open) => !open);
+            }}
+          >
+            {t('assistant.name')}
+          </Button>
+        </nav>
+        <main className="app-shell-main">
+          {!services.online ? (
+            <p className="app-shell-offline" role="status">
+              {t('app.offlineBanner')}
+              {waiting > 0 ? ` ${t('offline.waiting', { count: waiting })}` : ''}
+            </p>
+          ) : null}
+          <OutboxNotice outbox={ownReplica.outbox} revision={mailRevision} onRetry={sync.runNow} />
+          <div className="app-shell-view">
+            {mailboxLoad.status === 'failed' ? (
+              <EmptyState
+                title={t(mailboxLoad.error.key, mailboxLoad.error.params)}
+                action={<Button onClick={mailboxLoad.reload}>{t('actions.retry')}</Button>}
+              />
+            ) : module === 'mail' ? (
+              <MailView
+                dark={dark}
+                onAssistant={(view) => {
+                  setAssistantMessage(view);
+                  setAssistantOpen(true);
+                }}
+              />
+            ) : module === 'unified' ? (
+              <UnifiedView dark={dark} />
+            ) : module === 'calendar' ? (
+              <CalendarView />
+            ) : module === 'tasks' ? (
+              <TasksView />
+            ) : module === 'contacts' ? (
+              <ContactsView />
+            ) : module === 'notes' ? (
+              <NotesView />
+            ) : (
+              <SettingsView updates={props.updates} />
+            )}
+          </div>
+        </main>
+        {assistantOpen ? (
+          <div className="app-shell-assistant">
+            <AssistantSidebar
+              message={assistantMessage}
+              onClose={() => {
+                setAssistantOpen(false);
+              }}
+            />
+          </div>
+        ) : null}
+      </div>
+      <FileViewer
+        file={file}
+        dark={dark}
+        onClose={() => {
+          setFile(null);
+        }}
+      />
+    </AppServicesProvider>
+  );
+}
