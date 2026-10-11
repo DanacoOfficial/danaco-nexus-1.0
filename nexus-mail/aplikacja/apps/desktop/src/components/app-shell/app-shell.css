@@ -18,6 +18,11 @@
   padding: var(--nm-space-2) var(--nm-space-3) var(--nm-space-4);
 }
 
+.app-shell-product {
+  font-weight: 600;
+  color: var(--nm-theme-text-primary);
+}
+
 .app-shell-module {
   display: flex;
   align-items: center;

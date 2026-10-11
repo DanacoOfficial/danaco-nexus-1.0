@@ -39,9 +39,24 @@ def load(direction_id: str) -> dict:
     return json.loads(path.read_text(encoding="utf-8"))
 
 
+# Statuses of a direction that may be built into the applications: the owner approved the mark, or the direction is
+# the neutral placeholder (product name as text, no symbol) used until the owner chooses. Everything else (a missing
+# status or "niezatwierdzony...") is a candidate that may only be tried with an explicit `--direction` and `--out`.
+USABLE_STATUSES = ("zatwierdzony", "tymczasowy")
+
+
 def active_direction() -> str:
-    """Id of the direction the generators use without `--direction`; stays `obecny` until the owner chooses a mark."""
+    """Id of the direction the generators use without `--direction`; stays `neutralny` until the owner chooses a mark."""
     return (DIRECTIONS / "aktywny.txt").read_text(encoding="utf-8").strip()
+
+
+def approval_status(direction: dict) -> str:
+    """Status field of a direction; a direction without one is treated as not approved."""
+    return str(direction.get("status", "niezatwierdzony (brak statusu)"))
+
+
+def is_usable(direction: dict) -> bool:
+    return approval_status(direction) in USABLE_STATUSES
 
 
 def list_directions() -> list[str]:

@@ -3,6 +3,9 @@
 
 Usage: build-assets.py [--direction ID] [--out DIR]
 
+A direction whose status is neither "zatwierdzony" nor "tymczasowy" is refused when it comes from `aktywny.txt`;
+trying it needs both `--direction` and `--out`.
+
 The direction is a file in `directions/` (see `mark.py`); without `--direction` the id in `directions/aktywny.txt`
 is used. Output lands in `dist/<id>/` and is never copied into the applications by this script: wiring the
 files into `apps/*` is a separate, reviewed step (the target paths are listed in `dokumentacja/zasoby.md`).
@@ -352,7 +355,19 @@ def main() -> None:
     parser.add_argument("--out", type=Path, default=None, help="output directory; default: dist/<id>")
     parser.add_argument("--only", nargs="*", choices=sorted(BUILDERS), default=None, help="build only these asset groups")
     args = parser.parse_args()
+    explicit = args.direction is not None
     direction = mark.load(args.direction or mark.active_direction())
+    if not mark.is_usable(direction):
+        status = mark.approval_status(direction)
+        if not explicit:
+            raise SystemExit(
+                f"direction {direction['id']} has the status \"{status}\" and cannot be built into the applications; "
+                "set an approved or temporary direction (e.g. `neutralny`) in directions/aktywny.txt"
+            )
+        if args.out is None:
+            raise SystemExit(
+                f"direction {direction['id']} has the status \"{status}\"; a trial build needs an explicit --out outside dist/"
+            )
     out = args.out or ROOT / "dist" / direction["id"]
     if out.exists() and not args.only:
         shutil.rmtree(out)
