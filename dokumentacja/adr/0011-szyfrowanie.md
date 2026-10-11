@@ -15,8 +15,7 @@
 
 ## Decyzja
 
-- **At rest**: opcjonalne `encryptionAtRest` Stalwarta per konto (OpenPGP/S/MIME kluczem publicznym użytkownika; włączenie w planie serwera
-  należy do części bezpieczeństwa). Szyfrowanie wolumenów magazynu poczty i baz (LUKS/dostawca) jest decyzją otwartą właściciela i nie jest
+- **At rest**: opcjonalne `encryptionAtRest` Stalwarta per konto (OpenPGP/S/MIME kluczem publicznym użytkownika; plan serwera włącza opcję, ADR-0082). Szyfrowanie wolumenów magazynu poczty i baz (LUKS/dostawca) jest decyzją otwartą właściciela i nie jest
   wdrożone. Kopii zapasowych nie ma (decyzja właściciela z 11.10.2026, ADR-0034), więc nie ma też szyfrowania kopii.
 - **E2E**: OpenPGP (openpgp.js) z Autocrypt (nagłówki, Setup Message) i WKD (publikacja przez
   płaszczyznę sterowania pod `openpgpkey.<domena>`, ADR-0078), S/MIME (pkijs) — per skrzynka lub per wiadomość.

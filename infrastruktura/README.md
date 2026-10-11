@@ -100,6 +100,11 @@ administratora oraz `scenariusz_poczty.py` w teście dymnym wydania.
 | `dokumentacja/` | opis katalogu dokumentacji infrastruktury | zespół (git) | tak |
 | `CHANGELOG.md`, `LICENSE` | historia zmian i licencja | zespół (git) | tak |
 
+## Obrazy przypięte do skrótu
+
+Każdy `FROM` w `Dockerfile` składników i każdy `image:` w plikach Compose ma skrót `@sha256:…` (ADR-0092). Aktualizacja: pobrać nowy obraz, odczytać jego skrót
+(`docker buildx imagetools inspect <obraz>:<tag>`), zmienić wiersz w jednym commicie z powodem zmiany; bramka wydania budując obrazy sprawdza, że skróty są dostępne.
+
 ## Sprzątanie
 
 Zmiany wyłącznie commitem w tym repozytorium; zbędny plik usuwa się z wpisem w tym wykazie. Plików roboczych, zrzutów i wyników

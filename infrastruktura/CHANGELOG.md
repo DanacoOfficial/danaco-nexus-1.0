@@ -23,3 +23,14 @@ Wpisy generuje release-please z commitów Conventional Commits.
 ### Removed
 
 - Narzędzie zrzutu i odtworzenia (`backup/`) oraz krok odtworzenia w teście dymnym: produkcja nie ma kopii zapasowych (ADR-0034, decyzja 10).
+
+## Realizacja (A2, część bezpieczeństwa, 11.10.2026)
+
+### Added
+
+- Hasło Valkey z pliku sekretu i adresy `*_valkey_url` (ADR-0092), nakładka `compose.captcha.yaml`, `TRUSTED_PROXY_HOPS` i `TRUST_FORWARDED_HEADERS` w stosie.
+- Skany gitleaks, osv-scanner i trivy w bramce wydań za przełącznikiem `NEXUS_MAIL_BEZ_SKANOW` (ADR-0095).
+
+### Security
+
+- Obrazy w `Dockerfile` i plikach Compose przypięte do skrótu (ADR-0092).

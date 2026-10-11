@@ -77,6 +77,13 @@ Zespół Nexus Mail (programiści i agenci) oraz bramka wydań Nexus Mail.
 | `0078-katalog-kluczy-openpgp.md` | ADR-0078: Katalog kluczy OpenPGP (Web Key Directory) w płaszczyźnie sterowania | zespół (git) | tak |
 | `0079-trasa-aktualizacji-desktopu.md` | ADR-0079: Trasa aktualizacji aplikacji desktop | zespół (git) | tak |
 | `0080-odstepstwa-od-struktury-zlecenia.md` | ADR-0080: Odstępstwa od struktury zlecenia: jedno repozytorium i brama Caddy | zespół (git) | tak |
+| `0081-limity-tempa-zadan-i-adres-klienta.md` | ADR-0081: Limity tempa żądań i prawdziwy adres klienta za bramą | zespół (git) | tak |
+| `0082-szyfrowanie-poczty-na-zyczenie-osoby.md` | ADR-0082: Szyfrowanie poczty w spoczynku kluczem osoby (opcja Stalwarta) | zespół (git) | tak |
+| `0083-dane-i-strategia-tls-wysylki.md` | ADR-0083: Rekord DANE hosta poczty i strategia TLS przy wysyłce | zespół (git) | tak |
+| `0092-haslo-valkey-i-obrazy-po-skrocie.md` | ADR-0092: Hasło Valkey z pliku sekretu i obrazy przypięte do skrótu | zespół (git) | tak |
+| `0093-dziennik-bezpieczenstwa-serwera-poczty.md` | ADR-0093: Dziennik bezpieczeństwa serwera poczty (zmienia ADR-0019) | zespół (git) | tak |
+| `0094-captcha-przy-zakladaniu-skrzynek.md` | ADR-0094: Captcha (Turnstile) przy zakładaniu skrzynek | zespół (git) | tak |
+| `0095-skany-w-bramce-wydan.md` | ADR-0095: Skany bezpieczeństwa w bramce wydań za przełącznikiem | zespół (git) | tak |
 | `0088-wspolna-logika-tekstow-paneli.md` | ADR-0088: Wspólna logika tekstów w Account Center i panelu administratora | zespół (git) | tak |
 | `0089-znak-nexus-mail-wybor.md` | ADR-0089: Znak Nexus Mail — wybór kierunku (proponowana, następca ADR-0013) | zespół (git) | tak |
 | `0090-potwierdzenia-operacji-nieodwracalnych.md` | ADR-0090: Potwierdzenia operacji nieodwracalnych w oknie systemu projektowego | zespół (git) | tak |

@@ -44,6 +44,8 @@ właścicielem skrzynek jest `sub` konta Home. Błędy mają format RFC 9457
 | Pośrednik            | `GET /v1/me/proxy/image?url=`, `GET /v1/me/proxy/calendar-feed?url=` (obrazy zdalne i kalendarze dla klientów natywnych, token Home; ADR-0077) |
 | Klucze OpenPGP (WKD) | `GET /v1/me/openpgp-keys`, `PUT/DELETE /v1/me/openpgp-keys/{adres}`; publiczny katalog `GET /.well-known/openpgpkey/{domena}/hu/{skrót}` i `…/policy` na hoście `openpgpkey.<domena>` (ADR-0078) |
 | Aktualizacje desktopu | `GET /desktop-releases/{platforma}/{wersja}` (200 z pakietem, 204 gdy aktualna, 404 bez manifestu; ADR-0079) |
+| Dziennik bezpieczeństwa | `GET /v1/security-events` (niepowodzenia logowania i blokady serwera poczty; ADR-0093) |
+| Captcha              | `GET /v1/me/captcha` (`required`, `siteKey`), pole `captchaToken` w `POST /v1/me/mailboxes` (ADR-0094) |
 | Audyt                | `GET /v1/audit`                                                                                                                                                                                                          |
 | Stan                 | `GET /health/live`, `GET /health/ready`                                                                                                                                                                                  |
 
@@ -71,6 +73,9 @@ Konfiguracja (zmienne środowiskowe, walidowane przy starcie — `apps/control-p
 | `MTA_STS_MODE`                                                               | tryb polityki MTA-STS domen (`testing` domyślnie, `enforce`); identyfikator w DNS to `${tryb}v1`                                                          |
 | `BOOKING_SERVICE_TOKENS`                                                     | tokeny webmaila otwierające wyłącznie trasę tokenu poczty stron rezerwacji (po przecinku, min. 32 znaki; puste = strony nie odpowiadają) |
 | `DESKTOP_RELEASES_DIR`                                                       | katalog z manifestem `latest.json` aktualizacji desktopu (puste = trasa `/desktop-releases/` odpowiada 404) |
+| `TRUSTED_PROXY_HOPS`                                                         | ile serwerów pośredniczących stoi przed usługą (adres klienta z końca `X-Forwarded-For`; Compose: 1) |
+| `DANE_CERTIFICATE_PATH`                                                      | certyfikat (PEM) hosta poczty dla rekordu DANE domen systemowych; puste = bez rekordu (ADR-0083) |
+| `TURNSTILE_SECRET_KEY`, `TURNSTILE_SITE_KEY`                                 | sekret i klucz publiczny Cloudflare Turnstile; bez sekretu captcha jest wyłączona (ADR-0094) |
 | `OFFER_POP3`                                                                 | autokonfiguracja i autodiscover oferują POP3S obok IMAPS                                                                                                  |
 | `REPORT_BATCH_SIZE`, `REPORT_MAX_ATTACHMENT_BYTES`                           | liczba wiadomości na skrzynkę i przebieg oraz największy skompresowany załącznik raportu                                                                  |
 | `REPORT_MAIL_RETENTION_DAYS`, `REPORT_DATA_RETENTION_DAYS`                   | jak długo wiadomości raportów zostają w skrzynce po przeczytaniu i jak długo zestawienia w bazie                                                          |
