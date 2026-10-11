@@ -563,7 +563,10 @@ bool ChromeNexusBridgeDelegate::CanUseGoogleSafeBrowsing() {
 }
 
 bool ChromeNexusBridgeDelegate::IsGoogleSafeBrowsingOn() {
-  return profile_->GetPrefs()->GetBoolean(prefs::kSafeBrowsingEnabled);
+  // Without a key Safe Browsing cannot work, so it is reported off even when a
+  // policy or an old profile has the preference set.
+  return CanUseGoogleSafeBrowsing() &&
+         profile_->GetPrefs()->GetBoolean(prefs::kSafeBrowsingEnabled);
 }
 
 void ChromeNexusBridgeDelegate::SetGoogleSafeBrowsing(bool on) {

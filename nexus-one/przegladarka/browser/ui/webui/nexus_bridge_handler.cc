@@ -43,9 +43,11 @@ const std::string* StringArg(const base::ListValue& args, size_t index) {
 
 NexusBridgeHandler::NexusBridgeHandler(
     std::unique_ptr<NexusBridgeDelegate> delegate,
-    base::DictValue service_config)
+    base::DictValue service_config,
+    NexusBridgeScope scope)
     : delegate_(std::move(delegate)),
-      service_config_(std::move(service_config)) {}
+      service_config_(std::move(service_config)),
+      scope_(scope) {}
 
 NexusBridgeHandler::~NexusBridgeHandler() = default;
 
@@ -64,6 +66,10 @@ void NexusBridgeHandler::RegisterMessages() {
         name, base::BindRepeating(&NexusBridgeHandler::Dispatch,
                                   base::Unretained(this), method));
   };
+  if (scope_ == NexusBridgeScope::kThemeOnly) {
+    add("getDarkVariant", &NexusBridgeHandler::HandleGetDarkVariant);
+    return;
+  }
   add("getServiceConfig", &NexusBridgeHandler::HandleGetServiceConfig);
   add("getAccessToken", &NexusBridgeHandler::HandleGetAccessToken);
   add("getActivePageContent", &NexusBridgeHandler::HandleGetActivePageContent);
