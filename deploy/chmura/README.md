@@ -124,7 +124,7 @@ Sprawdzenie:
   → 200, a konto `nexus-<id>` istnieje tylko w chmurze testowej (`occ.sh user:list` obu instancji);
 - `PROPFIND` wprost na `:8945` daje `href` bez `/chmura`, przez Caddy hosta — z `/chmura`;
 - `deploy/chmura/sprawdz-sso-sekret.sh --adres http://127.0.0.1:8945 --sciezka /index.php/apps/user_saml/saml/login
-  --konto nexus-<id> --z-sekretem /danaco-nexus/danaco-projects/danaco-nexus-1.0//etc/danaco/secrets/danaco-nexus-1.0/nexus/staging/chmura-sso-sekret`
+  --konto nexus-<id> --z-sekretem /etc/danaco/secrets/danaco-nexus-1.0/nexus/staging/chmura-sso-sekret`
   (jako konto usług) → `DOBRZE`;
 - rola `nextcloud_test` wchodzi tylko do bazy `nextcloud_test` (`no pg_hba.conf entry` dla `nextcloud`, `nexus`).
 
