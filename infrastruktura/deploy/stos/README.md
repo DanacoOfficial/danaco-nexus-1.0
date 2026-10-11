@@ -97,8 +97,9 @@ Nowe wydanie trafia najpierw do katalogu przedsionka, po kontroli do katalogu pr
 
 Etapy dzielą katalog `repo/`, dlatego pliki Windows mają podkatalog etapu: wydanie na przedsionek nie nadpisuje
 stałego adresu pobierania ani instalatora produkcji. Wykaz `wydania.json` (zapisywany tylko na produkcji) wskazuje
-`repo/windows/NexusOneSetup.exe` i `repo/windows/produkcja/NexusOne-<wersja>-win-x64.exe`; strona Home czyta adresy z wykazu,
-więc `strona/pobieranie/nexus-one.json` nie wymaga zmiany.
+`repo/windows/NexusOneSetup.exe` i `repo/windows/produkcja/NexusOne-<wersja>-win-x64.exe`. Strona Home czyta adresy z kopii
+wykazu (`strona/pobieranie/nexus-one.json`, krok 5 niżej), więc nowe adresy trafiają tam z kopią i sama strona nie ma adresów
+do zmiany; plików Home nie edytowano.
 
 Adresy publiczne (produkcja): `https://api.danaco-nexus.pl/nexus-one2/update/repo/…`. Prefiks `/nexus-one2` zostaje:
 jest wkompilowany w wydane przeglądarki, a nazwa pliku instalatora go nie dotyczy, więc plik nie ma już członu „2”.
