@@ -639,7 +639,7 @@ IN_PROC_BROWSER_TEST_F(NexusBrowserTest, CollectionsPersistInProfile) {
       *Send(panel, "openUrl", std::move(url)).GetDict().FindBool("ok"));
 }
 
-// The sidebar also carries the upstream Bookmarks module (PRD: Copilot,
+// The sidebar also carries the upstream Bookmarks module (PRD: assistant,
 // Bookmarks, History, Collections, Notes, Cloud).
 IN_PROC_BROWSER_TEST_F(NexusBrowserTest, SidebarOffersBookmarks) {
   side_panel()->Show(SidePanelEntryId::kBookmarks);
