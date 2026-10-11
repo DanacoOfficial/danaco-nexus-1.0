@@ -1,10 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { DELEGATE_RIGHTS, SharingApi } from './sharing.js';
-import { scriptedServer } from './test-support/server.js';
+import { DELEGATE_RIGHTS, SharingApi, SharingUnavailableError } from './sharing.js';
+import { CAPABILITIES } from './types.js';
+import { scriptedServer, session } from './test-support/server.js';
 
 function sharedServer(notUpdated: Record<string, { type: string }> | null = null) {
   let found: string[] = [];
-  return scriptedServer({
+  return scriptedServer(
+    {
     'Principal/query': (args) => {
       found = (args['filter'] as { email: string }).email === 'anna@example.com' ? ['p1'] : [];
       return { ids: found };
@@ -27,10 +29,17 @@ function sharedServer(notUpdated: Record<string, { type: string }> | null = null
       ],
     }),
     'Mailbox/set': () => ({ updated: { inbox: null }, notUpdated }),
-  });
+    },
+    { session: session({ [CAPABILITIES.principals]: {}, [CAPABILITIES.share]: {} }) },
+  );
 }
 
 describe('delegation through JMAP Sharing', () => {
+  it('reports a server without Principals instead of sending an unsupported request', async () => {
+    const plain = scriptedServer({}).client;
+    await expect(new SharingApi(plain, 'a1').delegates()).rejects.toBeInstanceOf(SharingUnavailableError);
+  });
+
   it('finds a person by address, or nobody', async () => {
     const api = new SharingApi(sharedServer().client, 'a1');
     expect(await api.findPrincipal('anna@example.com')).toEqual({

@@ -263,6 +263,7 @@ export const plWebmail = {
   delegationIntro:
     'Osoba z delegacją widzi Twoją skrzynkę na liście kont. Z dostępem „odczyt i wysyłanie” może też pisać w Twoim imieniu.',
   delegationUnavailable: 'Delegowanie jest dostępne tylko w Twojej własnej skrzynce.',
+  delegationNoSharing: 'Serwer poczty nie udostępnia delegowania dostępu.',
   delegateAddress: 'Adres osoby',
   delegateAccess: 'Dostęp',
   accessRead: 'Odczyt',
@@ -617,6 +618,7 @@ export const enWebmail: Record<keyof typeof plWebmail, string> = {
   delegationIntro:
     'A person with delegated access sees your mailbox in the account list. With “read and send” they can also write on your behalf.',
   delegationUnavailable: 'Delegation is available only in your own mailbox.',
+  delegationNoSharing: 'The mail server does not offer access delegation.',
   delegateAddress: 'Person’s address',
   delegateAccess: 'Access',
   accessRead: 'Read',

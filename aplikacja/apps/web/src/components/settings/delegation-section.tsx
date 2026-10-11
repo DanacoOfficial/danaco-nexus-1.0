@@ -1,6 +1,6 @@
 'use client';
 
-import type { Delegate, DelegateAccess } from '@nexus-mail/jmap-client';
+import { type Delegate, type DelegateAccess, SharingUnavailableError } from '@nexus-mail/jmap-client';
 import { useCallback, useEffect, useState } from 'react';
 import type { SettingsContext } from './context';
 
@@ -14,10 +14,10 @@ export function DelegationSection({ t, sharing }: SettingsContext) {
   const [problem, setProblem] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const load = useCallback(() => {
-    sharing?.delegates().then(setDelegates, () => {
-      setProblem(t.error);
+    sharing?.delegates().then(setDelegates, (error: unknown) => {
+      setProblem(error instanceof SharingUnavailableError ? t.delegationNoSharing : t.error);
     });
-  }, [sharing, t.error]);
+  }, [sharing, t.error, t.delegationNoSharing]);
   useEffect(load, [load]);
 
   if (!sharing) return <p className="text-muted">{t.delegationUnavailable}</p>;
@@ -28,8 +28,8 @@ export function DelegationSection({ t, sharing }: SettingsContext) {
     try {
       await action();
       load();
-    } catch {
-      setProblem(t.saveFailed);
+    } catch (error) {
+      setProblem(error instanceof SharingUnavailableError ? t.delegationNoSharing : t.saveFailed);
     } finally {
       setBusy(false);
     }

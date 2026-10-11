@@ -73,7 +73,7 @@ export interface ContactSetOutcome {
   failures: Record<string, SetError>;
 }
 
-const USING = [CAPABILITIES.contacts];
+const USING = [CAPABILITIES.core, CAPABILITIES.contacts];
 const SCAN_LIMIT = 5000;
 
 /** Name shown for a card: its full name, else its first address. */
