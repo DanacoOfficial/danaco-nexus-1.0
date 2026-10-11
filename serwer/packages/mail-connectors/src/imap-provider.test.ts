@@ -166,6 +166,21 @@ describe('ImapProvider', () => {
     expect(opened[1]).toMatchObject({ secure: false, doSTARTTLS: true });
   });
 
+  it('connects to a reference server on a private address and trusts its CA', async () => {
+    const opened: unknown[] = [];
+    const imap = new ImapProvider({
+      settings: { ...settings, imap: { host: '127.0.0.1', port: 12993, security: 'tls' } },
+      credentials,
+      referenceServer: { ca: 'CA' },
+      createClient: (options) => {
+        opened.push(options);
+        return fakeClient().client as unknown as ImapFlow;
+      },
+    });
+    await imap.folders();
+    expect(opened[0]).toMatchObject({ host: '127.0.0.1', tls: { servername: '127.0.0.1', ca: 'CA' } });
+  });
+
   it('refuses a server name that points into the internal network', async () => {
     const { imap } = provider({}, async () => ['10.0.0.8']);
     await expect(imap.folders()).rejects.toMatchObject({ code: 'forbidden-host' });
