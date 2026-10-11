@@ -19,6 +19,7 @@ from nexus_home.db import Database
 from nexus_home.models.konta import PortalSession, PortalUser
 from nexus_home.models.poczta import WiadomoscPoczty
 from nexus_home.models.zgody import PortalZgoda
+from nexus_home.platnosci import kredyty
 from nexus_home.platnosci.model import STATUS_AKTYWNA, Subskrypcja
 
 HASLO = "klient-portalu-2026"
@@ -271,6 +272,22 @@ def test_eksport_wymaga_logowania_i_nie_zawiera_hasla(client: TestClient) -> Non
     assert [zgoda["rodzaj"] for zgoda in dane["zgody"]] == ["rejestracja"]
     assert len(dane["sesje_przegladarki"]) == 1 and dane["subskrypcja"] is None
     assert "password" not in odpowiedz.text and "$argon2" not in odpowiedz.text
+
+
+def test_eksport_zawiera_cala_ksiege_kredytow(client: TestClient, settings: Settings) -> None:
+    konto = zarejestruj(client)
+
+    async def dopisz() -> None:
+        database = Database(settings.database_url)
+        try:
+            for numer in range(230):
+                await kredyty.przydziel(database, uuid.UUID(konto["id"]), 1, "korekta", f"wpis {numer}")
+        finally:
+            await database.close()
+
+    asyncio.run(dopisz())
+    dane = client.get("/api/konto/eksport").json()
+    assert len(dane["kredyty"]["ksiega"]) >= 230
 
 
 # --- formularz kontaktowy -------------------------------------------------------------------------
