@@ -20,6 +20,7 @@ from nexus_home.config import Settings
 from nexus_home.db import Database, utcnow
 from nexus_home.models.konta import PortalUser
 from nexus_home.oidc import serwis
+from nexus_home.platnosci import synchronizacja_nabywcy
 from nexus_home.platnosci.uprawnienia import limity_uzytkownika
 from nexus_home.poczta import kolejka, zdarzenia_kont
 
@@ -135,6 +136,12 @@ def _sprawdz_limit(licznik: LoginThrottle, adres: str) -> None:
 
 def _blad(error: Exception) -> HTTPException:
     return HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, str(error))
+
+
+async def _synchronizuj_stripe(request: Request, konto: uuid.UUID) -> None:
+    await synchronizacja_nabywcy.po_zmianie_danych(
+        _baza(request), konto, getattr(request.app.state, "platnosci_klient", None)
+    )
 
 
 def _obudz_poczte(request: Request) -> None:
@@ -283,6 +290,7 @@ async def zmien_profil(
         record.name = payload.name.strip()[:120]
         record.company = payload.company.strip()[:200]
         record.updated_at = utcnow()
+    await _synchronizuj_stripe(request, record.id)
     return await _profil(request, record)
 
 
@@ -502,6 +510,7 @@ async def potwierdz_zmiane_adresu(payload: PotwierdzenieZmianyAdresu, request: R
             licznik.failure(adres_ip)
             raise _blad(error) from error
         zdarzenia_kont.adres_zmieniony(session, user, dawny)
+    await _synchronizuj_stripe(request, user.id)
     _obudz_poczte(request)
     return {"ok": True, "email": user.email}
 
