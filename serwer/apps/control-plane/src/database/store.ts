@@ -59,6 +59,31 @@ export interface RetentionMailboxRow {
   retentionDays: number;
 }
 
+export type LimitScope = 'organization' | 'mailbox';
+
+/** Sending limits; `null` keeps the platform default of that limit. */
+export interface SendingLimits {
+  dailyRecipients: number | null;
+  maxMessageBytes: number | null;
+  maxRecipients: number | null;
+}
+
+export const NO_LIMITS: SendingLimits = { dailyRecipients: null, maxMessageBytes: null, maxRecipients: null };
+
+interface LimitColumns {
+  daily_recipients: number | null;
+  max_message_bytes: number | null;
+  max_recipients: number | null;
+}
+
+/** A stored limit with the sender addresses (mailbox) or domains (organization) it applies to. */
+export interface SendingLimitTarget {
+  scope: LimitScope;
+  id: string;
+  senders: string[];
+  limits: SendingLimits;
+}
+
 export interface AuditEntry {
   actor: string;
   action: string;
@@ -213,6 +238,79 @@ export class ControlPlaneStore {
       retentionDays,
     ]);
     return Number(result.rowCount) > 0;
+  }
+
+  // Sending limits
+
+  async sendingLimits(scope: LimitScope, scopeId: string): Promise<SendingLimits> {
+    const { rows } = await this.db.query<LimitColumns>(
+      `SELECT daily_recipients, max_message_bytes, max_recipients
+       FROM sending_limits WHERE scope = $1 AND scope_id = $2`,
+      [scope, scopeId],
+    );
+    return rows[0] ? ControlPlaneStore.limits(rows[0]) : { ...NO_LIMITS };
+  }
+
+  /** Stores the limits; a row without any limit would only repeat the defaults, so it is removed. */
+  async setSendingLimits(scope: LimitScope, scopeId: string, limits: SendingLimits): Promise<void> {
+    if (Object.values(limits).every((value) => value === null)) {
+      await this.db.query('DELETE FROM sending_limits WHERE scope = $1 AND scope_id = $2', [scope, scopeId]);
+      return;
+    }
+    await this.db.query(
+      `INSERT INTO sending_limits (scope, scope_id, daily_recipients, max_message_bytes, max_recipients, updated_at)
+       VALUES ($1, $2, $3, $4, $5, $6)
+       ON CONFLICT (scope, scope_id) DO UPDATE SET daily_recipients = EXCLUDED.daily_recipients,
+         max_message_bytes = EXCLUDED.max_message_bytes, max_recipients = EXCLUDED.max_recipients,
+         updated_at = EXCLUDED.updated_at`,
+      [scope, scopeId, limits.dailyRecipients, limits.maxMessageBytes, limits.maxRecipients, this.clock()],
+    );
+  }
+
+  /** Every stored limit with the sender addresses or domains it covers, mailbox limits first. */
+  async sendingLimitTargets(): Promise<SendingLimitTarget[]> {
+    const mailboxes = await this.db.query<LimitColumns & { address: string }>(
+      `SELECT m.address, l.daily_recipients, l.max_message_bytes, l.max_recipients
+       FROM sending_limits l JOIN mailboxes m ON m.id = l.scope_id
+       WHERE l.scope = 'mailbox' ORDER BY m.address`,
+      [],
+    );
+    const organizations = await this.db.query<LimitColumns & { organization_id: string; domain: string }>(
+      `SELECT l.scope_id AS organization_id, d.name AS domain, l.daily_recipients, l.max_message_bytes,
+         l.max_recipients
+       FROM sending_limits l JOIN domains d ON d.organization_id::text = l.scope_id
+       WHERE l.scope = 'organization' ORDER BY l.scope_id, d.name`,
+      [],
+    );
+    const grouped = new Map<string, SendingLimitTarget>();
+    for (const row of organizations.rows) {
+      const found = grouped.get(row.organization_id);
+      if (found) found.senders.push(row.domain);
+      else
+        grouped.set(row.organization_id, {
+          scope: 'organization',
+          id: row.organization_id,
+          senders: [row.domain],
+          limits: ControlPlaneStore.limits(row),
+        });
+    }
+    return [
+      ...mailboxes.rows.map((row): SendingLimitTarget => ({
+        scope: 'mailbox',
+        id: row.address,
+        senders: [row.address],
+        limits: ControlPlaneStore.limits(row),
+      })),
+      ...grouped.values(),
+    ];
+  }
+
+  private static limits(row: LimitColumns): SendingLimits {
+    return {
+      dailyRecipients: row.daily_recipients,
+      maxMessageBytes: row.max_message_bytes,
+      maxRecipients: row.max_recipients,
+    };
   }
 
   /** Mailboxes in the domains of organizations that have a retention period. */
@@ -475,6 +573,7 @@ export class ControlPlaneStore {
   }
 
   async deleteMailbox(id: string): Promise<void> {
+    await this.db.query('DELETE FROM sending_limits WHERE scope = $1 AND scope_id = $2', ['mailbox', id]);
     await this.db.query('DELETE FROM mailboxes WHERE id = $1', [id]);
   }
 

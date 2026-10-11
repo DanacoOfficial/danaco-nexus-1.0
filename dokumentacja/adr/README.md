@@ -54,6 +54,8 @@ Zespół Nexus Mail (programiści i agenci) oraz bramka wydań Nexus Mail.
 | `0039-raporty-dmarc-i-tls-rpt.md` | ADR-0039: Raporty zbiorcze DMARC i TLS-RPT | zespół (git) | tak |
 | `0040-wylogowanie-z-nexus-home.md` | ADR-0040: Wylogowanie z Nexus Home (back-channel logout) | zespół (git) | tak |
 | `0041-eksport-skrzynki.md` | ADR-0041: Eksport skrzynki w formacie mboxrd | zespół (git) | tak |
+| `0042-limit-skrzynek-na-przegladarke.md` | ADR-0042: Limit zakładania skrzynek na przeglądarkę (urządzenie) | zespół (git) | tak |
+| `0043-limity-wysylki-organizacji-i-skrzynek.md` | ADR-0043: Limity wysyłki organizacji i skrzynek | zespół (git) | tak |
 
 ## Sprzątanie
 

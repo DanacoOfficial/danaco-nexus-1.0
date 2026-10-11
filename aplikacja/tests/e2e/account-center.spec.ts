@@ -14,19 +14,17 @@ test('registration → mailbox in Account Center → send and receive in the web
 
   await page.goto(CENTER);
   await signInAtHome(page, user);
-  await expect(page.getByText('Nie masz jeszcze skrzynki pocztowej.')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Załóż pierwszą skrzynkę' })).toBeVisible();
 
   await page.getByLabel('Nazwa', { exact: true }).fill('postmaster');
   await expect(page.locator('#nm-availability')).not.toHaveText(/dostępny/);
   await page.getByLabel('Nazwa', { exact: true }).fill(localPart);
   await expect(page.getByText(`Adres jest dostępny: ${address}`)).toBeVisible();
   await page.getByRole('button', { name: 'Utwórz skrzynkę' }).click();
-  await expect(page.getByText('Skrzynka została utworzona.')).toBeVisible();
-  await expect(page.getByRole('listitem').filter({ hasText: address })).toBeVisible();
+  await expect(page.getByText(`Skrzynka ${address} jest gotowa`)).toBeVisible();
 
-  // Single sign-on: the webmail signs in without asking for the password again.
-  await page.getByRole('link', { name: 'Przejdź do poczty' }).click();
-  await expect(page).toHaveURL(`${process.env['WEBMAIL_URL'] ?? ''}/`);
+  // Single sign-on: the first mailbox leads to the webmail on its own, without asking for the password again.
+  await expect(page).toHaveURL(`${process.env['WEBMAIL_URL'] ?? ''}/`, { timeout: 20_000 });
   await expect(page.getByRole('navigation', { name: 'Foldery' })).toBeVisible();
 
   const subject = `Pierwsza wiadomość ${Date.now()}`;

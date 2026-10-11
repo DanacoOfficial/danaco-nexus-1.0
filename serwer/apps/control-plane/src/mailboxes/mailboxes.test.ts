@@ -57,20 +57,33 @@ describe('mailboxes', () => {
       .query({ localPart: 'Jan.Kowalski', domain: 'example.com' })
       .set(h.auth)
       .expect(200);
-    expect(free.body).toEqual({ address: 'jan.kowalski@example.com', available: true, reason: null });
+    expect(free.body).toEqual({
+      address: 'jan.kowalski@example.com',
+      available: true,
+      reason: null,
+      reasonCode: null,
+    });
     const reserved = await api()
       .get('/v1/mailboxes/availability')
       .query({ localPart: 'admin', domain: 'example.com' })
       .set(h.auth)
       .expect(200);
-    expect(reserved.body).toMatchObject({ available: false, reason: 'This name is reserved.' });
+    expect(reserved.body).toMatchObject({
+      available: false,
+      reason: 'This name is reserved.',
+      reasonCode: 'reserved',
+    });
     await createMailbox();
     const taken = await api()
       .get('/v1/mailboxes/availability')
       .query({ localPart: 'jan.kowalski', domain: 'example.com' })
       .set(h.auth)
       .expect(200);
-    expect(taken.body).toMatchObject({ available: false, reason: 'This address is not available.' });
+    expect(taken.body).toMatchObject({
+      available: false,
+      reason: 'This address is not available.',
+      reasonCode: 'taken',
+    });
     await api().get('/v1/mailboxes/availability').query({ domain: 'example.com' }).set(h.auth).expect(400);
   });
 
