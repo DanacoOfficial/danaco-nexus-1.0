@@ -11,28 +11,28 @@ więc ten zestaw buduje się od zrozumienia marki i różni się ideą.
 
 ## Karta strategii (założenia, bo wywiadu z właścicielem nie przeprowadzono)
 
-| Pole | Treść |
-|---|---|
-| Rdzeń | poczta w Twojej własnej przestrzeni Nexus, z Copilotem, który widzi tylko Twoje wiadomości |
-| Wyróżnik | własny serwer poczty i konto Nexus Home; wiadomości, kalendarz, zadania, kontakty i notatki w jednym miejscu |
-| Osobowość i ton | spokojna, ciepła, precyzyjna; język rzeczowy, bez żargonu |
-| Zdanie pozycjonujące | Nexus Mail to poczta z Twojej przestrzeni Nexus: wiadomości i Copilot na Twoim serwerze |
-| Gramatyka rodziny (z trzech znaków) | kafel superelipsa n = 4,6; linia o stałej grubości 12 j.; zakończenia półkoliste r 6; punkt r 6,5 j. („Twoja AI”); blask 30% z lewego górnego rogu; gradient 135°; krój Figtree małymi literami. Budżet: jedna linia i jeden punkt |
-| Niezależność przebiegów | symulowana: pięć kierunków powstało kolejno w jednej sesji, każdy z odrębnym założeniem (bez podagentów) |
-| Poziom odniesienia z przeglądu wzorców | jedna prosta forma i jeden lub dwa kolory; stała grubość linii i konstrukcja z kół; sylwetka czytelna w jednym kolorze |
-| Banały do ominięcia | koperta, papierowy samolot, kłódka, chmura, @ z doklejonym ogonem (właściciel odrzucił siedem z dziesięciu takich wariantów), litera M na gradiencie |
+| Pole                                   | Treść                                                                                                                                                                                                                              |
+| -------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Rdzeń                                  | poczta w Twojej własnej przestrzeni Nexus, z Copilotem, który widzi tylko Twoje wiadomości                                                                                                                                         |
+| Wyróżnik                               | własny serwer poczty i konto Nexus Home; wiadomości, kalendarz, zadania, kontakty i notatki w jednym miejscu                                                                                                                       |
+| Osobowość i ton                        | spokojna, ciepła, precyzyjna; język rzeczowy, bez żargonu                                                                                                                                                                          |
+| Zdanie pozycjonujące                   | Nexus Mail to poczta z Twojej przestrzeni Nexus: wiadomości i Copilot na Twoim serwerze                                                                                                                                            |
+| Gramatyka rodziny (z trzech znaków)    | kafel superelipsa n = 4,6; linia o stałej grubości 12 j.; zakończenia półkoliste r 6; punkt r 6,5 j. („Twoja AI”); blask 30% z lewego górnego rogu; gradient 135°; krój Figtree małymi literami. Budżet: jedna linia i jeden punkt |
+| Niezależność przebiegów                | symulowana: pięć kierunków powstało kolejno w jednej sesji, każdy z odrębnym założeniem (bez podagentów)                                                                                                                           |
+| Poziom odniesienia z przeglądu wzorców | jedna prosta forma i jeden lub dwa kolory; stała grubość linii i konstrukcja z kół; sylwetka czytelna w jednym kolorze                                                                                                             |
+| Banały do ominięcia                    | koperta, papierowy samolot, kłódka, chmura, @ z doklejonym ogonem (właściciel odrzucił siedem z dziesięciu takich wariantów), litera M na gradiencie                                                                               |
 
 Wymóg zlecenia: co najmniej dwa kierunki niezależne od gradientu i łuku Nexusa. Są trzy (3, 4, 5), a kierunki 1 i 2 zostają w rodzinie.
 
 ## Kierunki
 
-| Nr | Kierunek | Idea | Rodzina | Plansza |
-|---|---|---|---|---|
-| 1 | Adres | pierścień, punkt w środku i jeden trzon: litera a i skrót @; adres, w którego środku jest Twoja AI | w rodzinie, własny gradient | `1-adres/plansza.png` |
-| 2 | Odebrane | łuk Nexusa obrócony otworem do góry; do naczynia wpada punkt: wiadomość dociera | w rodzinie, własny gradient | `2-odebrane/plansza.png` |
-| 3 | Gołąb powrotny | gołąb pocztowy zawsze wraca do domu; skrzydło jest klapką koperty | niezależny od gradientu i łuku | `3-golab/plansza.png` |
-| 4 | Znaczek | znaczek pocztowy z przebitym stemplem: opłacone, nadane, potwierdzone | niezależny od gradientu i łuku | `4-znaczek/plansza.png` |
-| 5 | Dwa kafle | dwa kafle nachodzą na siebie, część wspólna to wątek: Ty i rozmówca | niezależny od gradientu i łuku | `5-dwa-kafle/plansza.png` |
+| Nr  | Kierunek       | Idea                                                                                               | Rodzina                        | Plansza                   |
+| --- | -------------- | -------------------------------------------------------------------------------------------------- | ------------------------------ | ------------------------- |
+| 1   | Adres          | pierścień, punkt w środku i jeden trzon: litera a i skrót @; adres, w którego środku jest Twoja AI | w rodzinie, własny gradient    | `1-adres/plansza.png`     |
+| 2   | Odebrane       | łuk Nexusa obrócony otworem do góry; do naczynia wpada punkt: wiadomość dociera                    | w rodzinie, własny gradient    | `2-odebrane/plansza.png`  |
+| 3   | Gołąb powrotny | gołąb pocztowy zawsze wraca do domu; skrzydło jest klapką koperty                                  | niezależny od gradientu i łuku | `3-golab/plansza.png`     |
+| 4   | Znaczek        | znaczek pocztowy z przebitym stemplem: opłacone, nadane, potwierdzone                              | niezależny od gradientu i łuku | `4-znaczek/plansza.png`   |
+| 5   | Dwa kafle      | dwa kafle nachodzą na siebie, część wspólna to wątek: Ty i rozmówca                                | niezależny od gradientu i łuku | `5-dwa-kafle/plansza.png` |
 
 Przeglądowo: `przeglad.png` (pięć kierunków i obecny znak obok siebie), `rodzina.png` (test dwustronny: znak macierzysty,
 Nexus One i kandydat w 110, 64, 32 i 16 px oraz w szarości).

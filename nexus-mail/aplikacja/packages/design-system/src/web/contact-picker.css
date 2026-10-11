@@ -32,6 +32,12 @@
   font-size: var(--nm-font-size-md);
 }
 
+@media (max-width: 40rem) {
+  .nm-contacts-input {
+    font-size: var(--nm-font-size-lg);
+  }
+}
+
 .nm-contacts-list {
   position: absolute;
   top: calc(100% + var(--nm-space-1));
