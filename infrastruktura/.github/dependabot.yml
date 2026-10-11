@@ -1,5 +1,5 @@
 # Keeps the commit-pinned GitHub Actions (uses: owner/action@<sha> # <tag>), the npm packages of
-# the update server and the E2E suite, and the compose images current.
+# the update server and the E2E suite current.
 version: 2
 updates:
   - package-ecosystem: github-actions
@@ -14,7 +14,3 @@ updates:
     schedule:
       interval: weekly
     open-pull-requests-limit: 10
-  - package-ecosystem: docker-compose
-    directory: /compose
-    schedule:
-      interval: weekly
