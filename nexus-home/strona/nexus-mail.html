@@ -188,7 +188,7 @@
         <p class="komunikat" role="alert" data-plany-komunikat></p>
         <button class="przycisk przycisk--drugi przycisk--maly" type="button" data-plany-ponow>Spróbuj ponownie</button>
       </div>
-      <div class="nexus-mail-plany" data-plany-tabela hidden>
+      <section class="nexus-mail-plany" data-plany-tabela tabindex="0" aria-label="Plany i limity poczty" hidden>
         <table>
           <caption class="ukryte">Plany i limity poczty</caption>
           <thead>
@@ -196,7 +196,7 @@
           </thead>
           <tbody data-plany-wiersze></tbody>
         </table>
-      </div>
+      </section>
       <p class="nexus-mail-uwaga" data-plany-uwaga></p>
       <p class="nexus-mail-uwaga"><a href="/#plany">Pełny cennik i zawartość planów</a></p>
     </div>
@@ -221,11 +221,11 @@
         </details>
         <details>
           <summary>Czy mogę cofnąć wysłaną wiadomość?</summary>
-          <p>Tak. Po kliknięciu „Wyślij” wiadomość czeka w kolejce serwera, domyślnie 10 sekund (w ustawieniach od 5 do 30), i w tym czasie możesz ją cofnąć. Wiadomość możesz też zaplanować na później, nawet gdy zamkniesz przeglądarkę.</p>
+          <p>Tak. Po kliknięciu „Wyślij” wiadomość czeka w kolejce serwera, domyślnie 10 sekund (w ustawieniach do 60 sekund albo wyłączone), i w tym czasie możesz ją cofnąć. Wiadomość możesz też zaplanować na później, nawet gdy zamkniesz przeglądarkę.</p>
         </details>
         <details>
           <summary>Czy asystent czyta całą moją pocztę?</summary>
-          <p>Nie. Asystent Nexus dostaje treść tylko tej wiadomości lub wątku, o który go prosisz, a rozmowa nie zostaje w historii. Wiadomości zaszyfrowane od końca do końca nie są mu przekazywane. Wydarzenie czy zadanie z wiadomości powstaje dopiero po Twoim potwierdzeniu.</p>
+          <p>Nie. Asystent Nexus dostaje treść tylko tej wiadomości lub wątku, o który go prosisz, a rozmowa nie zostaje w historii. Wydarzenie czy zadanie z wiadomości powstaje dopiero po Twoim potwierdzeniu.</p>
         </details>
         <details>
           <summary>Czy poczta działa bez internetu?</summary>
