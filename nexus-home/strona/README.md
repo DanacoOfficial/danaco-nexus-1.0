@@ -46,6 +46,7 @@ Sekcja `#aplikacje` panelu bierze stan z konfiguracji etapu: `GET /api/konto/apl
 | `zasoby/znaki.svg` | znaki produktów (`nexus`, `nexus-one`) — jedyne miejsce zmiany znaków produktów; Nexus Mail do czasu wyboru znaku ma w nagłówku produktu samą nazwę (`produkt__nazwa--sama`), po wyborze znaku: symbol `nexus-mail` w tym pliku i `span.kafel` przed nazwą w `index.html` | ręcznie | tak |
 | `zasoby/logo-horizontal-on-light.svg`, `zasoby/logo-horizontal-on-dark.svg`, `zasoby/favicon-32.svg`, `zasoby/apple-touch-icon.png`, `zasoby/og-1200x630.png` | logotyp, ikona i obraz udostępniania z repozytorium marki (`nexus/kod/marka`) | kopia z marki | tak |
 | `kroje/` | Figtree i Inter (woff2) z licencją OFL | kopia z `nexus/kod/marka/landing/strona/kroje` | tak |
+| `marka/e-mail/v1/` | obrazy i kroje wiadomości poczty systemowej Home (sygnet, monogram, obraz powitalny, Figtree i Inter z licencją OFL); katalog wersjonowany i niezmienny, bo wiadomości już wysłane wskazują jego adresy (`/marka/e-mail/v1`, stała `ZASOBY` w `backend/nexus_home/poczta/wiadomosci.py`); zmiana obrazu to nowy katalog `v2/`; proxy `/marka/e-mail` w bramie jest poza tą gałęzią | kopia z marki | tak |
 
 ## Sprzątanie
 Brak plików tymczasowych. Formularze wysyłają dane do `/api/konto/*`. Strona nie ustawia nagłówków: CSP (`default-src 'self'`, bez `unsafe-inline`) i pozostałe nagłówki ustawia serwer.
