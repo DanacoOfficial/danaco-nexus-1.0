@@ -2,7 +2,7 @@ import { useCallback, useEffect, useReducer, useRef } from 'react';
 import type { Email, Mailbox } from '@nexus-mail/jmap-client';
 import { applyLocally, type MessageChange } from '../actions.js';
 import { describeError, type HumanError } from '../errors.js';
-import { type ListQuery, listFilter, MessagePager, type PageSource } from '../pager.js';
+import { type ListQuery, listFilters, MessagePager, type PageSource } from '../pager.js';
 
 export interface MessageListState {
   items: readonly Email[];
@@ -27,12 +27,14 @@ export function useMessageList(
   mailboxes: readonly Mailbox[],
   query: ListQuery,
   revision: number,
+  /** Turns the name in a `label:` search into the keyword of the category; omit it and `label:` finds nothing. */
+  labelKeyword?: (name: string) => string | undefined,
 ) {
   const pager = useRef<MessagePager | null>(null);
   const status = useRef<{ loading: boolean; error: HumanError | null }>({ loading: true, error: null });
   const [, redraw] = useReducer((value: number) => value + 1, 0);
-  const latest = useRef({ query, mailboxes });
-  latest.current = { query, mailboxes };
+  const latest = useRef({ query, mailboxes, labelKeyword });
+  latest.current = { query, mailboxes, labelKeyword };
   const filterKey = `${query.mailboxId ?? ''}|${query.search}|${String(query.unreadOnly)}`;
   const foldersKnown = mailboxes.length > 0;
   const { source, applyChange } = backend;
@@ -52,7 +54,8 @@ export function useMessageList(
   /** Starts the list over from the first page. */
   const restart = useCallback(() => {
     const { query: wanted, mailboxes: folders } = latest.current;
-    const next = new MessagePager(source, listFilter(wanted, folders));
+    const { filter, pinned } = listFilters(wanted, folders, new Date(), latest.current.labelKeyword);
+    const next = new MessagePager(source, filter, undefined, pinned);
     pager.current = next;
     void run(next);
   }, [source, run]);
