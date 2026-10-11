@@ -17,7 +17,7 @@ from sqlalchemy import select
 
 from nexus_home.db import Database
 from nexus_home.models.konta import PortalUser
-from nexus_home.platnosci.model import Subskrypcja
+from nexus_home.platnosci.model import STATUSY_UPRAWNIAJACE, Subskrypcja
 from nexus_home.platnosci.plany import pozycja_katalogu
 from nexus_home.poczta import kolejka, wiadomosci
 
@@ -219,15 +219,26 @@ async def dostep_wyczerpany(
     )
 
 
+def _w_przyszlosci(chwila: datetime) -> bool:
+    """Czy chwila jest później niż teraz; data bez strefy to czas UTC."""
+    return (chwila if chwila.tzinfo else chwila.replace(tzinfo=UTC)) > datetime.now(UTC)
+
+
 async def okres_rozliczeniowy(database: Database, konto: uuid.UUID) -> tuple[str, datetime | None]:
     """Klucz bieżącego okresu rozliczeniowego konta i jego koniec.
 
-    Płatny plan: koniec okresu z subskrypcji. Plan bez okresu (bezpłatny, przed pierwszym zakupem):
+    Płatny plan: koniec okresu z subskrypcji, ale tylko przy statusie z uprawnieniami i dacie w przyszłości.
+    Plan bez okresu (bezpłatny, przed pierwszym zakupem, anulowany, z datą już minioną):
     miesiąc kalendarzowy, bez daty końca.
     """
     async with database.session() as session:
         rekord = await session.scalar(select(Subskrypcja).where(Subskrypcja.uzytkownik == str(konto)))
-    if rekord is not None and rekord.okres_do is not None:
+    if (
+        rekord is not None
+        and rekord.status in STATUSY_UPRAWNIAJACE
+        and rekord.okres_do is not None
+        and _w_przyszlosci(rekord.okres_do)
+    ):
         return rekord.okres_do.date().isoformat(), rekord.okres_do
     return datetime.now(UTC).strftime("%Y-%m"), None
 
