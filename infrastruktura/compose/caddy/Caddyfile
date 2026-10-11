@@ -3,7 +3,7 @@
 	servers {
 		protocols h1 h2 h3
 	}
-	# Certificates for the service names of hosted domains (mta-sts., autoconfig., autodiscover.) are requested
+	# Certificates for the service names of hosted domains (mta-sts., autoconfig., autodiscover., openpgpkey.) are requested
 	# on first use, but only when the control plane confirms the name belongs to a verified domain.
 	on_demand_tls {
 		ask http://control-plane:13002/internal/tls-ask
@@ -26,7 +26,7 @@
 
 # The only paths of the control plane that are public: policy and client configuration of hosted domains.
 (documents) {
-	@documents path /.well-known/mta-sts.txt /mail/config-v1.1.xml /autodiscover/autodiscover.xml /Autodiscover/Autodiscover.xml
+	@documents path /.well-known/mta-sts.txt /mail/config-v1.1.xml /autodiscover/autodiscover.xml /Autodiscover/Autodiscover.xml /.well-known/openpgpkey/*
 	reverse_proxy @documents control-plane:13002
 	respond 404
 }
@@ -44,6 +44,11 @@ mail.{$DOMAIN} {
 	# Push gateway (ADR-0074): the app registers its device, and the mail server pushes to the address it got.
 	reverse_proxy /v1/me/push-devices* control-plane:13002
 	reverse_proxy /v1/push/receive/* control-plane:13002
+	# Remote images and published calendars for the native apps (ADR-0077), keys of the person for Web Key Directory
+	# (ADR-0078) and the update route of the desktop app (ADR-0079); each carries the person's Nexus Home token.
+	reverse_proxy /v1/me/proxy/* control-plane:13002
+	reverse_proxy /v1/me/openpgp-keys* control-plane:13002
+	reverse_proxy /desktop-releases/* control-plane:13002
 	# The assistant for native clients (ADR-0073): the app sends its own Nexus Home token.
 	reverse_proxy /v1/assistant/* assistant:13003
 	reverse_proxy web:13100
@@ -68,6 +73,11 @@ grafana.{$DOMAIN} {
 }
 
 mta-sts.{$DOMAIN} {
+	import common
+	import documents
+}
+
+openpgpkey.{$DOMAIN} {
 	import common
 	import documents
 }

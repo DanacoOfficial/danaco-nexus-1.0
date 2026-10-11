@@ -4,7 +4,7 @@ import { APP_CONFIG, type AppConfig } from '../config.js';
 import { ControlPlaneStore } from '../database/store.js';
 import { DomainProblem } from '../problem.js';
 
-const SERVICE_HOST = /^(mta-sts|autoconfig|autodiscover)\.(.+)$/;
+const SERVICE_HOST = /^(mta-sts|autoconfig|autodiscover|openpgpkey)\.(.+)$/;
 const MTA_STS_MAX_AGE_SECONDS = 604_800;
 
 /** Policy parameters shared by the served policy and the `_mta-sts` DNS record; the id changes with the mode. */
@@ -39,6 +39,11 @@ export class DiscoveryService {
     if (match?.[1] !== kind || !match[2]) return null;
     const domain = await this.store.domain(match[2]);
     return domain?.verifiedAt ? domain.name : null;
+  }
+
+  /** The verified domain behind a service host name of the given kind (`openpgpkey.<domain>`), or null. */
+  serviceDomain(host: string, kind: string): Promise<string | null> {
+    return this.domainOf(host, kind);
   }
 
   private async require(host: string, kind: string): Promise<string> {

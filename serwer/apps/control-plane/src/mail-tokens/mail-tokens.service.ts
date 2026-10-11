@@ -105,6 +105,26 @@ export class MailTokensService {
       throw new DomainProblem(401, 'unauthorized', 'The Nexus account session has ended');
     if (!account.access)
       throw new DomainProblem(403, 'no-access', 'The Nexus account has no access to Nexus Mail');
+    return this.sign(subject, account.name, sessionId);
+  }
+
+  /**
+   * A token for the booking pages of a person who consented to it (ADR-0076): the service holds no Home token
+   * of theirs, so Home is asked about the account itself. An account Home does not know any more loses the
+   * consent; a locked one gets no token while it is locked.
+   */
+  async issueForBooking(subject: string): Promise<MailToken> {
+    if (!(await this.store.hasBookingGrant(subject)))
+      throw new DomainProblem(404, 'booking-grant-not-found', 'The person has not allowed booking pages');
+    const account = await this.home.bySubject(subject);
+    if (!account.access) {
+      if (account.reason === 'konto_nieznane') await this.store.deleteBookingGrant(subject);
+      throw new DomainProblem(403, 'no-access', 'The Nexus account has no access to Nexus Mail');
+    }
+    return this.sign(subject, account.name, null);
+  }
+
+  private async sign(subject: string, name: string | null, sessionId: string | null): Promise<MailToken> {
     const mailbox = await this.signInMailbox(subject);
     if (!mailbox)
       throw new DomainProblem(409, 'no-mailbox', 'The account has no mailbox yet', 'Create a mailbox first');
@@ -112,7 +132,7 @@ export class MailTokensService {
     const now = Math.floor(this.clock().getTime() / 1000);
     const token = await new SignJWT({
       email: mailbox.address,
-      name: account.name ?? mailbox.address,
+      name: name ?? mailbox.address,
       scope: this.config.MAIL_TOKEN_SCOPE,
       ...(sessionId === null ? {} : { sid: sessionId }),
     })

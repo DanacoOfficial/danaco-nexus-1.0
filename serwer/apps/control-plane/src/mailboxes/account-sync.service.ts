@@ -49,6 +49,8 @@ export class AccountSyncService {
         if (account.reason === 'konto_nieznane') {
           run.removed += await this.mailboxes.removeAllOf(subject, ACTOR);
           await this.externalAccounts.removeAllOf(subject);
+          await this.store.deleteBookingGrant(subject);
+          await this.store.deleteWkdKeysOf(subject);
           await this.removeGroupsAndDomainsOf(subject);
         }
         await this.store.markChecked(subject);

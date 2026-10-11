@@ -293,6 +293,8 @@ export function generateMailZone(input: MailZoneInput): ZoneRecord[] {
     'client-discovery',
     false,
   );
+  // Web Key Directory, advanced method: the control plane serves the key files at this host (ADR-0078).
+  add({ type: 'CNAME', name: at('openpgpkey'), ttl, target: fqdn(zone.webHost) }, 'client-discovery', false);
 
   if (zone.bimiLogoUrl !== null) {
     add(

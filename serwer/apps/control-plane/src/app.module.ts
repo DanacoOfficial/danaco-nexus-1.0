@@ -4,6 +4,13 @@ import { type DnsQuery, serverQuery } from '@nexus-mail/dns-zone';
 import type { StalwartAdminClient } from '@nexus-mail/stalwart-client';
 import pg from 'pg';
 import { AuditController } from './audit.controller.js';
+import { BookingTokenController, MyBookingGrantController } from './booking/booking-grants.controller.js';
+import { DesktopReleasesController } from './desktop-releases/desktop-releases.controller.js';
+import { DesktopReleasesService } from './desktop-releases/desktop-releases.service.js';
+import { MyProxyController } from './proxy/proxy.controller.js';
+import { ProxyService } from './proxy/proxy.service.js';
+import { MyOpenPgpKeysController, WebKeyDirectoryController } from './wkd/wkd.controller.js';
+import { WkdService } from './wkd/wkd.service.js';
 import {
   ExternalAccountsMaintenanceController,
   MyExternalAccountsController,
@@ -127,6 +134,12 @@ export class AppModule {
         OrganizationsController,
         LimitsController,
         MyExternalAccountsController,
+        MyBookingGrantController,
+        BookingTokenController,
+        MyProxyController,
+        MyOpenPgpKeysController,
+        WebKeyDirectoryController,
+        DesktopReleasesController,
         ExternalAccountsMaintenanceController,
         MyPushDevicesController,
         PushMaintenanceController,
@@ -168,6 +181,9 @@ export class AppModule {
         ExternalAccountsService,
         PushStore,
         PushService,
+        { provide: ProxyService, useFactory: () => new ProxyService() },
+        WkdService,
+        DesktopReleasesService,
       ],
     };
   }

@@ -157,11 +157,11 @@ describe('MTA-STS settings of the domain records', () => {
     expect(txt(enforce.body.records)).toEqual(['v=STSv1; id=enforcev1']);
   });
 
-  it('are not generated for the openpgpkey host any more', async () => {
+  it('include the openpgpkey host served by the control plane', async () => {
     await api().post('/v1/domains').set(h.auth).send({ name: 'example.com' }).expect(201);
     const { body } = await api().get('/v1/domains/example.com/dns').set(h.auth).expect(200);
-    expect((body.records as ZoneRecord[]).some((entry) => entry.record.name.startsWith('openpgpkey.'))).toBe(
-      false,
+    expect((body.records as ZoneRecord[]).some((entry) => entry.record.name === 'openpgpkey.example.com.')).toBe(
+      true,
     );
   });
 });

@@ -116,8 +116,10 @@ describe('report authorization record', () => {
 describe('generateMailZone', () => {
   const records = generateMailZone(zoneInput());
 
-  it('no longer points openpgpkey at the web host, which serves no key directory', () => {
-    expect(records.some((entry) => entry.record.name.startsWith('openpgpkey.'))).toBe(false);
+  it('points openpgpkey at the web host, where the control plane serves the key directory', () => {
+    expect(
+      records.filter((entry) => entry.record.name === 'openpgpkey.nexus-mail.test.' && entry.record.type === 'CNAME'),
+    ).toHaveLength(1);
   });
 
   const byName = (name: string, type: string) =>
