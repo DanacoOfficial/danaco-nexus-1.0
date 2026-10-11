@@ -479,6 +479,11 @@ if [ ! -e "$WYDANIE_PRODUKCJI" ]; then
     sudo "$WYDANIA/wypchnij.sh" nexus produkcja "$ZNACZNIK"
 fi
 
+krok "Migracja schematu bazy"
+# Procesy usług schematu nie zakładają: baza ma być na rewizji kodu wydania, zanim usługi wystartują.
+# Kolejne wydania migrują same (hak przed_przelaczeniem_aplikacji); tu pusta baza albo baza z kopii.
+env "${PARAMETRY_CLI[@]}" deploy/nexus-cli.sh schemat --migruj
+
 krok "Aplikacja"
 sudo systemctl enable danaco-nexus.target danaco-nexus-api.service danaco-nexus-worker.service
 sudo systemctl restart danaco-nexus-api.service danaco-nexus-worker.service

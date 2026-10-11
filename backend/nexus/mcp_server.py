@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import asyncio
 import base64
+import contextvars
 import json
 import logging
 import os
@@ -22,13 +23,13 @@ import mcp_types as types
 from mcp.server.lowlevel import Server
 from mcp.server.stdio import stdio_server
 
-from nexus import __version__, programy_serwera
+from nexus import __version__, programy_serwera, slady
 from nexus.config import get_settings
 from nexus.db import ADMIN_OWNER, Conversation, Database, RunEvent
 from nexus.events import EventBus
 from nexus.file_service import FileService
 from nexus.incognito import ODMOWA_WIEDZY, zapis_do_wiedzy
-from nexus.logging_setup import configure_logging
+from nexus.logging_setup import configure_logging, ustaw_kontekst
 from nexus.platnosci import publikacja
 from nexus.storage import FileStorage
 from nexus.tools import registry
@@ -70,6 +71,7 @@ class ToolServer:
         self._database = Database(self._settings.database_url)
         self._executor = ThreadPoolExecutor(max_workers=max(2, self._settings.tool_threads))
         self._run_id = uuid.UUID(os.environ["NEXUS_RUN_ID"])
+        self._rodzic = slady.kontekst_z_otoczenia(self._run_id)
         conversation = os.environ.get("NEXUS_CONVERSATION_ID", "")
         self._conversation_id = uuid.UUID(conversation) if conversation else None
         wlasciciel = os.environ.get("NEXUS_OWNER_ID", "")
@@ -151,7 +153,18 @@ class ToolServer:
             ).result(),
         )
 
-    async def call_tool(self, _ctx: Any, params: types.CallToolRequestParams) -> types.CallToolResult:
+    async def call_tool(self, ctx: Any, params: types.CallToolRequestParams) -> types.CallToolResult:
+        with slady.span(
+            f"narzedzie {params.name}",
+            rodzic=self._rodzic,
+            atrybuty={"nexus.run_id": str(self._run_id), "nexus.narzedzie": params.name},
+        ) as span:
+            wynik = await self._wykonaj_narzedzie(params)
+            if wynik.is_error:
+                slady.oznacz_blad(span, "narzędzie zakończyło się błędem")
+            return wynik
+
+    async def _wykonaj_narzedzie(self, params: types.CallToolRequestParams) -> types.CallToolResult:
         loop = asyncio.get_running_loop()
         try:
             if not registry.dla_agenta(params.name):
@@ -167,7 +180,10 @@ class ToolServer:
             return _error(str(error))
         context = self._context(loop, params.name, _tool_use_id(params))
         try:
-            result = await loop.run_in_executor(self._executor, tool.handler, context, arguments)
+            kontekst_watku = contextvars.copy_context()
+            result = await loop.run_in_executor(
+                self._executor, kontekst_watku.run, tool.handler, context, arguments
+            )
             files = await self._files.store_outputs(self._run_id, self._conversation_id, result.files)
         except ToolCancelled:
             return _error("zadanie anulowane przez użytkownika")
@@ -215,6 +231,7 @@ class ToolServer:
             przegladarka().zamknij()
             await self._events.close()
             await self._database.close()
+            slady.zamknij()
 
 
 def main() -> None:
@@ -223,8 +240,17 @@ def main() -> None:
     # Jeden proces na zadanie agenta: plik dobowy zamiast rotacji, starsze pliki znikają po
     # NEXUS_LOGI_MCP_DNI dniach (retencja dzienników — decyzja D18).
     configure_logging(
-        settings.logi_dir, "mcp", logging.WARNING, console=False, rotate=False, dni=settings.logi_mcp_dni
+        settings.logi_dir,
+        "mcp",
+        logging.WARNING,
+        console=False,
+        rotate=False,
+        dni=settings.logi_mcp_dni,
+        json_format=settings.dziennik_json,
     )
+    # Proces żyje tyle, co zadanie agenta, więc kontekst dziennika jest jeden na cały proces.
+    ustaw_kontekst(run_id=os.environ["NEXUS_RUN_ID"], conversation_id=os.environ.get("NEXUS_CONVERSATION_ID"))
+    slady.skonfiguruj(settings, "mcp")
     asyncio.run(ToolServer().serve())
 
 

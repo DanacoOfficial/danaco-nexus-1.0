@@ -84,7 +84,7 @@ class FileService:
             )
 
     async def store_outputs(
-        self, run_id: uuid.UUID, conversation_id: uuid.UUID | None, outputs: list[OutputFile]
+        self, run_id: uuid.UUID | None, conversation_id: uuid.UUID | None, outputs: list[OutputFile]
     ) -> list[dict[str, Any]]:
         """Przenosi wyniki narzędzia do magazynu w granicy przestrzeni planu (całość albo nic)."""
         from nexus.platnosci.uprawnienia import komunikat_braku_miejsca, limity_uzytkownika

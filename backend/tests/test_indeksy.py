@@ -19,7 +19,7 @@ from nexus import indeksy
 from nexus.config import Settings
 from nexus.db import Base, Database, DeviceToken
 from nexus.kontrole.indeksy import check_indeksy_schematu
-from nexus.models import extra_columns
+from nexus.models import zaladuj_modele
 
 POSTGRES_URL = os.environ.get("NEXUS_TEST_POSTGRES_URL", "")
 #: Indeksy, których na produkcji brakowało (tabele sprzed kolumny ``owner_id``).
@@ -32,7 +32,7 @@ async def baza(request: pytest.FixtureRequest, tmp_path: Path) -> AsyncIterator[
         if not POSTGRES_URL:
             pytest.skip("Brak NEXUS_TEST_POSTGRES_URL")
         database = Database(POSTGRES_URL)
-        extra_columns()
+        zaladuj_modele()
         async with database.engine.begin() as polaczenie:
             await polaczenie.run_sync(Base.metadata.drop_all)
     else:
@@ -84,7 +84,7 @@ async def test_uzgodnienie_nie_w_transakcji_startu(baza: Database) -> None:
 
 def test_instrukcja_postgres_concurrently_bez_transakcji() -> None:
     """W PostgreSQL indeks powstaje CONCURRENTLY (bez blokady zapisu); SQLite — zwykłe IF NOT EXISTS."""
-    extra_columns()
+    zaladuj_modele()
     wszystkie = {str(pozycja.name): pozycja for pozycja in indeksy.zadeklarowane()}
     indeks = wszystkie["ix_conversations_owner_id"]
     assert (
@@ -118,7 +118,7 @@ async def test_nieudana_budowa_nie_zostawia_niewaznego_indeksu() -> None:
     uzgodnienie usuwa go, próbuje drugi raz i kończy ostrzeżeniem zamiast nieważnego indeksu.
     """
     database = Database(POSTGRES_URL)
-    extra_columns()
+    zaladuj_modele()
     async with database.engine.begin() as polaczenie:
         await polaczenie.run_sync(Base.metadata.drop_all)
     await database.create_schema()

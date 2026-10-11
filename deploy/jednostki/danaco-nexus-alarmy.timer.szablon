@@ -1,0 +1,11 @@
+[Unit]
+Description=Danaco Nexus — alarmy progowe co dwie minuty
+
+[Timer]
+# Alarm o niedostępnej usłudze ma dojść w mniej niż pięć minut od awarii (kryterium 3.3 Roadmapy).
+OnBootSec=3min
+OnUnitActiveSec=2min
+AccuracySec=15s
+
+[Install]
+WantedBy=timers.target

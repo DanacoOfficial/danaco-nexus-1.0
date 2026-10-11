@@ -27,6 +27,7 @@ from nexus.chmura_konta import konto_chmury
 from nexus.db import ADMIN_OWNER, Database, DeviceToken, UserSession, utcnow
 from nexus.home import konta, logowanie, sesje
 from nexus.home.zasob import sprawdz_token_dostepu, token_z_naglowka
+from nexus.logging_setup import ustaw_kontekst
 
 #: Domyślna nazwa ciasteczka sesji; obowiązująca pochodzi z ustawień (``NEXUS_COOKIE_NAME``).
 COOKIE_NAME = "nexus_session"
@@ -170,6 +171,7 @@ async def device_session(request: Request) -> UserSession | None:
             if biezacy is not None:
                 biezacy.last_used_at = utcnow()
     request.state.device = {"id": str(record.id), "name": record.name, "kind": record.kind}
+    ustaw_kontekst(device_id=record.id)
     now = utcnow()
     return UserSession(
         token_hash=f"device:{record.id}",

@@ -15,16 +15,6 @@ from sqlalchemy.orm import Mapped, mapped_column
 
 from nexus.db import Base, JsonType, UtcDateTime, utcnow
 
-#: Kolumny sesji logowania kontem Home (tabela ``sessions`` istnieje na wdrożonych instalacjach).
-COLUMNS: list[tuple[str, str, str, str]] = [
-    ("sessions", "home_refresh", "TEXT NOT NULL DEFAULT ''", "TEXT NOT NULL DEFAULT ''"),
-    ("sessions", "home_id_token", "TEXT NOT NULL DEFAULT ''", "TEXT NOT NULL DEFAULT ''"),
-    ("sessions", "home_sprawdzono_at", "TIMESTAMPTZ", "TIMESTAMP"),
-    ("sessions", "home_odswiezanie_at", "TIMESTAMPTZ", "TIMESTAMP"),
-    ("konta_home", "uslugi", "JSONB", "JSON"),
-    ("konta_home", "krotnosc_agenta", "INTEGER", "INTEGER"),
-]
-
 
 class KontoHome(Base):
     __tablename__ = "konta_home"

@@ -110,6 +110,8 @@ class Settings(BaseSettings):
     # Przebiegi naraz na całą instalację. Plany dają 4–8 zadań naraz każdemu kontu, a przebieg
     # agenta to głównie czekanie na model, więc 4 miejsca blokowały już dwóch użytkowników.
     worker_concurrency: int = 24
+    # Zadania modułów twórczych naraz w procesie media (obróbka obrazów liczy na procesorze minutami).
+    media_wspolbieznosc: int = 8
     tool_threads: int = 8
     upload_limit_mb: int = 2048
     # Pętle procesu roboczego, które zmieniają wspólne dane (ponawianie zdarzeń Stripe,
@@ -123,6 +125,22 @@ class Settings(BaseSettings):
     # Ile dni zostają dzienniki serwera MCP narzędzi (pliki dobowe ``mcp-RRRR-MM-DD.log``);
     # okres przechowywania dzienników aplikacji rozstrzyga D18 (propozycja: 30 dni jak brama).
     logi_mcp_dni: int = 30
+    # --- obserwowalność ---
+    # Dzienniki w JSON (nexus.logging_setup); 0 wraca do formatu tekstowego.
+    dziennik_json: bool = True
+    # Punkt /metrics procesu na porcie wewnętrznym (nexus.metryki); port 0 = wyłączony.
+    metryki_adres: str = "127.0.0.1"
+    metryki_port: int = 0
+    # Ślady OpenTelemetry (nexus.slady): eksport OTLP/HTTP tylko po ustawieniu adresu kolektora.
+    slady_wlaczone: bool = True
+    slady_otlp_adres: str = ""
+    slady_probka: float = 1.0
+    # Progi alarmów (nexus.alarmy): głębokość i wiek kolejki, udział przebiegów z błędem w ostatniej
+    # godzinie oraz wykorzystanie okna limitu konta Claude.
+    alarm_kolejka_glebokosc: int = 20
+    alarm_kolejka_wiek_s: int = 300
+    alarm_udzial_bledow: float = 0.3
+    alarm_limit_konta: float = 0.9
 
     redis_url: str = ""
     qdrant_url: str = "http://127.0.0.1:6335"

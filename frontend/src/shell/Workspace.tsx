@@ -753,6 +753,8 @@ export function Workspace({ username, cloudUrl, route, navigate, onLoggedOut }: 
           {pokazSidebar && (
             <Sidebar
               conversations={lista.conversations}
+              maWiecejRozmow={lista.maWiecej}
+              onWiecejRozmow={lista.wczytajWiecej}
               currentId={idAktywnejRozmowy}
               username={username}
               cloudUrl={cloudUrl}
