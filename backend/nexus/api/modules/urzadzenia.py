@@ -19,10 +19,11 @@ from typing import Any, Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Request, status
 from pydantic import BaseModel, Field
-from sqlalchemy import delete, select
+from sqlalchemy import delete, exists, select
 
 from nexus.api.auth import DEVICE_TOKEN_PREFIX, require_session, token_hash, token_sesji, wlasciciel
-from nexus.db import Database, DeviceToken, UserSession, utcnow
+from nexus.db import Conversation, Database, DeviceToken, UserSession, utcnow
+from nexus.models.nexus_one import OidcHasloChmury
 
 router = APIRouter(prefix="/api/urzadzenia", tags=["urzadzenia"], dependencies=[Depends(require_session)])
 
@@ -84,6 +85,26 @@ async def list_devices(
             ).all()
         )
     return [_payload(row, zywe) for row in rows]
+
+
+@router.get("/nexus-one")
+async def nexus_one_polaczony(request: Request, owner: uuid.UUID = Depends(wlasciciel)) -> dict[str, bool]:
+    """Czy konto ma przeglądarkę Nexus One: aktywne hasło WebDAV jej urządzenia albo rozmowa z niej.
+
+    Aplikacja pokazuje po tym odnośniki „Otwórz w Nexus One”, które bez przeglądarki prowadziłyby donikąd.
+    """
+    database: Database = request.app.state.database
+    async with database.session() as session:
+        z_haslem = select(
+            exists().where(OidcHasloChmury.owner_id == owner, OidcHasloChmury.cofniecie_at.is_(None))
+        )
+        z_rozmowa = select(
+            exists().where(
+                Conversation.owner_id == owner, Conversation.meta["zrodlo"].as_string() == "nexus-one"
+            )
+        )
+        polaczony = bool(await session.scalar(z_haslem)) or bool(await session.scalar(z_rozmowa))
+    return {"polaczony": polaczony}
 
 
 @router.post("", status_code=status.HTTP_201_CREATED)
