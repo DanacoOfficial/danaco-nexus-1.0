@@ -30,7 +30,7 @@ export interface EndpointSettings {
 
 export const DEFAULT_MAIL_URL = 'https://mail.nexus.danaco-core.pl';
 export const DEFAULT_ISSUER = 'https://danaco-nexus.pl';
-export const HOME_SCOPES = ['openid', 'email', 'profile', 'offline_access', 'nexus.mail'];
+export const HOME_SCOPES = ['openid', 'email', 'profile', 'offline_access', 'nexus.mail', 'nexus.assistant'];
 
 /** Hosts of the development stack that may be reached over plain HTTP (the Android emulator maps the host to 10.0.2.2). */
 const LOOPBACK_HOSTS = new Set(['127.0.0.1', 'localhost', '10.0.2.2']);

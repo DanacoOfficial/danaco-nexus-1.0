@@ -105,6 +105,7 @@ describe('helpers', () => {
 
   it('makes file names safe', () => {
     expect(safeFileName('../a/b:c.pdf')).toBe('_a_b_c.pdf');
+    expect(safeFileName('a\u0001b\u001fc.txt')).toBe('a_b_c.txt');
     expect(safeFileName('...')).toBe('attachment');
     expect(safeFileName('x'.repeat(200))).toHaveLength(120);
   });

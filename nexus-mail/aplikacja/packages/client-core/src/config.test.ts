@@ -12,7 +12,7 @@ describe('clientEndpoints', () => {
       assistantUrl: 'https://mail.nexus.danaco-core.pl/v1/assistant',
       clientId: 'nexus-mail-mobile',
       redirectUri: 'pl.danaco-core.nexus-mail://callback',
-      scopes: ['openid', 'email', 'profile', 'offline_access', 'nexus.mail'],
+      scopes: ['openid', 'email', 'profile', 'offline_access', 'nexus.mail', 'nexus.assistant'],
     });
   });
 
