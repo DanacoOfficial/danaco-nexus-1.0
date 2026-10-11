@@ -155,6 +155,36 @@ def klucz_wygasl(record: DeviceToken) -> bool:
     return record.expires_at is not None and record.expires_at <= utcnow()
 
 
+def klucz_w_trybie_ostrzegawczym(settings: Any, record: DeviceToken) -> bool:
+    """Czy przekroczenie terminu albo zakresu tego klucza zostaje tylko zapisane w audycie (nie odrzucone)."""
+    return bool(settings.klucze_ostrzegaj and record.tryb_ostrzegawczy)
+
+
+#: Ostrzeżenia trybu ostrzegawczego zapisujemy najwyżej raz na godzinę dla pary (klucz, przedmiot).
+_OSTRZEZENIA_CO_S = 3600.0
+_ostrzezenia: dict[tuple[str, str], float] = {}
+
+
+async def ostrzez_o_kluczu(request: Request, record: DeviceToken, przedmiot: str) -> None:
+    """Wpis ``klucz_ostrzezenie`` w audycie: klucz przekroczył termin albo zakres, ale został przepuszczony."""
+    teraz = time.monotonic()
+    para = (str(record.id), przedmiot.split(":")[0])
+    if teraz - _ostrzezenia.get(para, -_OSTRZEZENIA_CO_S) < _OSTRZEZENIA_CO_S:
+        return
+    _ostrzezenia[para] = teraz
+    await audyt.zapisz(
+        request.app.state.database,
+        dzialanie=audyt.KLUCZ_OSTRZEZENIE,
+        podmiot_rodzaj="urzadzenie",
+        podmiot_id=str(record.id),
+        owner_id=record.owner_id,
+        przedmiot=przedmiot,
+        wynik="ok",
+        adres=client_ip(request),
+        szczegoly={"sciezka": request.url.path[:200], "rodzaj": record.kind, "tryb": "ostrzegawczy"},
+    )
+
+
 async def device_session(request: Request) -> UserSession | None:
     """Sesja urządzenia z nagłówka ``Authorization: Bearer nxd_…`` (lub ``None``)."""
     header = request.headers.get("authorization", "")
@@ -172,17 +202,30 @@ async def device_session(request: Request) -> UserSession | None:
         or not await konta.konto_aktywne(request.app.state.settings, database, record.owner_id)
     ):
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Klucz urządzenia jest nieważny lub cofnięty.")
+    ostrzegaj = klucz_w_trybie_ostrzegawczym(request.app.state.settings, record)
     if klucz_wygasl(record):
-        raise HTTPException(
-            status.HTTP_401_UNAUTHORIZED, "Klucz urządzenia wygasł. Wydaj nowy w module Urządzenia."
-        )
-    zakresy.sprawdz(request, zakresy.odczytaj(record.scope, record.kind))
+        if not ostrzegaj:
+            raise HTTPException(
+                status.HTTP_401_UNAUTHORIZED, "Klucz urządzenia wygasł. Wydaj nowy w module Urządzenia."
+            )
+        await ostrzez_o_kluczu(request, record, "termin")
+    try:
+        zakresy.sprawdz(request, zakresy.odczytaj(record.scope, record.kind))
+    except HTTPException as blad:
+        if not ostrzegaj or blad.status_code != status.HTTP_403_FORBIDDEN:
+            raise
+        await ostrzez_o_kluczu(request, record, f"zakres:{zakresy.wymagany_zakres(request.url.path) or '?'}")
     if record.last_used_at is None or (utcnow() - record.last_used_at) > timedelta(minutes=5):
         async with database.session() as session:
             biezacy = await session.get(DeviceToken, record.id)
             if biezacy is not None:
                 biezacy.last_used_at = utcnow()
-    request.state.device = {"id": str(record.id), "name": record.name, "kind": record.kind}
+    request.state.device = {
+        "id": str(record.id),
+        "name": record.name,
+        "kind": record.kind,
+        "scope": zakresy.zapisz(tuple(sorted(zakresy.odczytaj(record.scope, record.kind)))),
+    }
     request.state.podmiot = ("urzadzenie", str(record.id))
     ustaw_kontekst(device_id=record.id)
     now = utcnow()

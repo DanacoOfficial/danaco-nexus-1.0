@@ -25,6 +25,8 @@ from mcp.server.lowlevel import Server
 from mcp.server.stdio import stdio_server
 
 from nexus import __version__, audyt, programy_serwera, slady
+from nexus.agent.przestrzenie import ZMIENNA_ZAKRESY_KLUCZA
+from nexus.api import zakresy
 from nexus.config import get_settings
 from nexus.db import ADMIN_OWNER, Conversation, Database, RunEvent
 from nexus.events import EventBus
@@ -81,6 +83,8 @@ class ToolServer:
         self._conversation_id = uuid.UUID(conversation) if conversation else None
         wlasciciel = os.environ.get("NEXUS_OWNER_ID", "")
         self._owner_id = uuid.UUID(wlasciciel) if wlasciciel else ADMIN_OWNER
+        # Zakresy klucza urządzenia, którym zlecono przebieg; puste — bez ograniczenia narzędzi.
+        self._zakresy_klucza = os.environ.get(ZMIENNA_ZAKRESY_KLUCZA, "")
         self._files = FileService(
             self._database, create_storage(self._settings), self._owner_id, self._settings
         )
@@ -123,6 +127,7 @@ class ToolServer:
                     input_schema=definition["input_schema"],
                 )
                 for definition in registry.definitions(dla_agenta=True)
+                if zakresy.narzedzie_dozwolone(definition["name"], self._zakresy_klucza)
             ]
         )
 
@@ -197,6 +202,10 @@ class ToolServer:
                 # Ukryte narzędzia zostały dla modułów okna; agent pracuje programami serwera.
                 raise ToolError(
                     f"Narzędzie {params.name} nie jest dostępne. Użyj programu serwera przez run_program."
+                )
+            if not zakresy.narzedzie_dozwolone(params.name, self._zakresy_klucza):
+                raise ToolError(
+                    f"Narzędzie {params.name} wykracza poza zakres klucza urządzenia, którym zlecono to zadanie."
                 )
             tool = registry.get(params.name)
             arguments = tool.parse(params.arguments or {})

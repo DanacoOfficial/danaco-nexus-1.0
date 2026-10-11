@@ -19,6 +19,10 @@ logger = logging.getLogger(__name__)
 
 WYNIKI = frozenset({"ok", "odmowa", "blad"})
 
+# Ostrzeżenie trybu ostrzegawczego: klucz istniejący przed terminem i zakresem przekroczył jedno z nich, ale nie został
+# odrzucony (przedmiot: ``termin`` albo ``zakres:<zakres>``). Poza listą dziewięciu działań z rozdziału 10.3.
+KLUCZ_OSTRZEZENIE = "klucz_ostrzezenie"
+
 # Działania z rozdziału 10.3 architektury docelowej.
 KLUCZ_WYDANY = "klucz_wydany"
 KLUCZ_COFNIETY = "klucz_cofniety"

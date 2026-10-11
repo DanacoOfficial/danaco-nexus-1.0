@@ -606,7 +606,10 @@ async def send_message(
     # Rozmowa incognito nie przejmuje plików spoza siebie: przypięty plik z modułu Pliki zniknąłby
     # razem z nią. Pliki wysłane prosto do niej (``conversation_id`` przy wysyłce) już są jej.
     przypinane = [] if conversation.incognito else records
-    dolaczona = await _dolacz_do_trwajacego(database, conversation_id, content, meta, records, przypinane)
+    zakresy_klucza = str((getattr(request.state, "device", None) or {}).get("scope", "")) or None
+    dolaczona = await _dolacz_do_trwajacego(
+        database, conversation_id, content, meta, records, przypinane, zakresy_klucza
+    )
     if dolaczona is not None:
         await request.app.state.events.notify(uuid.UUID(dolaczona["run_id"]))
         await request.app.state.events.notify_queue()
@@ -630,11 +633,13 @@ async def send_message(
     # W opłaconej grupie limit „zadania naraz” dotyczy całej grupy, nie każdego członka z osobna.
     konta_limitu = await konta_wspolnego_limitu(request.app.state.settings, database, owner)
     limity = await limity_uzytkownika(request.app.state.settings, owner)
+    # Zlecenie kluczem urządzenia ogranicza narzędzia agenta do zakresów tego klucza (`zakresy.narzedzie_dozwolone`).
     run = Run(
         conversation_id=conversation_id,
         priorytet=kolejka_zadan.priorytet_przebiegu(
             request.app.state.settings, str(meta_rozmowy.get("mode") or "chat"), payload.voice
         ),
+        zakresy_klucza=zakresy_klucza,
     )
     async with database.session() as session:
         if database.engine.dialect.name != "sqlite":
@@ -695,6 +700,16 @@ def _przypnij_pliki(session: Any, records: list[StoredFile], conversation_id: uu
             session.add(record)
 
 
+def _zawez_zakresy(zadanie: str | None, wiadomosc: str | None) -> str | None:
+    """Zakresy zadania po dołączeniu wiadomości: ``None`` to brak ograniczenia, inaczej przecięcie zakresów."""
+    if zadanie is None:
+        return wiadomosc
+    if wiadomosc is None:
+        return zadanie
+    wspolne = set(zadanie.split()) & set(wiadomosc.split())
+    return " ".join(sorted(wspolne)) or "-"
+
+
 async def _dolacz_do_trwajacego(
     database: Database,
     conversation_id: uuid.UUID,
@@ -702,6 +717,7 @@ async def _dolacz_do_trwajacego(
     meta: dict[str, Any],
     records: list[StoredFile],
     przypinane: list[StoredFile] | None = None,
+    zakresy_klucza: str | None = None,
 ) -> dict[str, Any] | None:
     """Wiadomość do rozmowy z trwającym zadaniem; ``None``, gdy rozmowa jest wolna.
 
@@ -751,9 +767,14 @@ async def _dolacz_do_trwajacego(
         else:
             docelowe = run
             if run.status == "running":
-                docelowe = Run(conversation_id=conversation_id, priorytet=run.priorytet)
+                docelowe = Run(
+                    conversation_id=conversation_id, priorytet=run.priorytet, zakresy_klucza=zakresy_klucza
+                )
                 session.add(docelowe)
                 await session.flush()
+            else:
+                # Wiadomość dołącza do zadania z kolejki: narzędzia agenta ograniczają zakresy każdego z nadawców.
+                run.zakresy_klucza = _zawez_zakresy(run.zakresy_klucza, zakresy_klucza)
             session.add(
                 Message(
                     conversation_id=conversation_id,

@@ -79,6 +79,43 @@ def wymagany_zakres(sciezka: str) -> str | None:
     return PREFIKSY[najlepszy] if najlepszy else ""
 
 
+#: Przedrostek nazwy narzędzia agenta → zakres klucza, który go otwiera. Narzędzia spoza wykazu (OCR, obrazy, pliki
+#: rozmowy, programy serwera) należą do zakresu ``czat``, bo bez nich rozmowa z kluczem nie ma sensu.
+PREFIKSY_NARZEDZI: dict[str, str] = {
+    "pc_": "pulpit",
+    "mail_": "poczta",
+    "calendar_": "kalendarz",
+    "site_": "strony",
+    "app_": "strony",
+    "asset_": "strony",
+    "icon_": "strony",
+    "cloud_": "chmura",
+    "scholar_": "badania",
+    "knowledge_": "badania",
+    "srodowisko": "kod",
+    "strefa": "kod",
+}
+
+
+def zakres_narzedzia(nazwa: str) -> str:
+    """Zakres klucza, którego wymaga narzędzie agenta."""
+    for przedrostek, zakres in PREFIKSY_NARZEDZI.items():
+        if nazwa.startswith(przedrostek):
+            return zakres
+    return "czat"
+
+
+def narzedzie_dozwolone(nazwa: str, zakresy_klucza: str) -> bool:
+    """Czy przebieg zlecony kluczem o zakresach ``zakresy_klucza`` (spacje) może wołać narzędzie.
+
+    Puste ``zakresy_klucza`` oznaczają zlecenie bez klucza urządzenia (sesja przeglądarki, token aplikacji) — bez
+    ograniczenia. Agent uruchomiony kluczem rozszerzenia nie dostaje więc poczty, kalendarza, stron ani przekaźnika
+    komputera, choć jego rozmowa jest dozwolona.
+    """
+    zakresy = frozenset(zakresy_klucza.split())
+    return not zakresy or zakres_narzedzia(nazwa) in zakresy
+
+
 def sprawdz(request: Request, zakresy: frozenset[str]) -> None:
     """Odrzuca żądanie 403, gdy klucz nie ma zakresu otwierającego tę ścieżkę.
 

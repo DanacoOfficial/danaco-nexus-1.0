@@ -19,8 +19,10 @@ WERSJE = Path(migracje.__file__).resolve().parent / "wersje"
 #: Rewizja początkowa zakłada schemat od zera; jej wycofanie usuwa tabele tylko na bazach próbnych.
 POCZATKOWA = "0001"
 ZABRONIONE = frozenset(
-    {"drop_column", "drop_table", "drop_index", "drop_constraint", "alter_column", "rename_table", "execute"}
+    {"drop_column", "drop_table", "drop_index", "drop_constraint", "alter_column", "rename_table"}
 )
+#: Polecenia SQL (`execute`) niszczące albo zmieniające istniejące obiekty; `UPDATE` nowych kolumn, `INSERT` i `CREATE` są dozwolone.
+ZABRONIONE_SLOWA_SQL = frozenset({"DROP", "ALTER", "DELETE", "TRUNCATE", "RENAME"})
 
 
 def _rewizje() -> list[Path]:
@@ -51,6 +53,21 @@ def test_rewizja_tylko_dodaje(plik: Path | None) -> None:
     assert not zabronione, (
         f"{plik.name}: rewizja niedodająca ({', '.join(zabronione)}) łamie cofnięcie wydania"
     )
+
+
+@pytest.mark.parametrize("plik", _rewizje() or [None], ids=lambda plik: plik.name if plik else "brak")
+def test_polecenia_sql_rewizji_nie_niszcza(plik: Path | None) -> None:
+    if plik is None:
+        pytest.skip("nie ma rewizji po początkowej")
+    for wywolanie in _wywolania(_upgrade(plik)):
+        if _nazwa(wywolanie) != "execute":
+            continue
+        for wezel in ast.walk(wywolanie.args[0]) if wywolanie.args else []:
+            if isinstance(wezel, ast.Constant) and isinstance(wezel.value, str) and wezel.value.strip():
+                pierwsze = wezel.value.split(None, 1)[0].upper()
+                assert pierwsze not in ZABRONIONE_SLOWA_SQL, (
+                    f"{plik.name}: polecenie SQL „{pierwsze} …” łamie cofnięcie wydania"
+                )
 
 
 @pytest.mark.parametrize("plik", _rewizje() or [None], ids=lambda plik: plik.name if plik else "brak")

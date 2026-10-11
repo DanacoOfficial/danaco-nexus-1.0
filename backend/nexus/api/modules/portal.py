@@ -16,9 +16,10 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response,
 from pydantic import BaseModel, Field
 from sqlalchemy import select
 
-from nexus.api.auth import LoginThrottle, client_ip, require_admin, sprawdz_naglowek, token_hash, token_sesji
+from nexus.api.auth import client_ip, require_admin, sprawdz_naglowek, token_hash, token_sesji
 from nexus.config import Settings
 from nexus.db import ADMIN_OWNER, Database, UserSession, utcnow
+from nexus.licznik_prob import LicznikProb
 from nexus.models.portal import RODZAJE, PortalContent, PortalMessage
 from nexus.portal import kanaly, poczta_portalu, prerender, repozytorium, tresc, zgloszenia
 from nexus.portal.repozytorium import BrakTresci, DaneTresci
@@ -107,27 +108,25 @@ def _baza(request: Request) -> Database:
     return request.app.state.database
 
 
-def _limit(request: Request, nazwa: str, proby: int) -> LoginThrottle:
-    """Licznik nieudanych prób dla operacji ``nazwa`` (wspólny dla procesu API).
+def _limit(request: Request, nazwa: str, proby: int) -> LicznikProb:
+    """Licznik nieudanych prób dla operacji ``nazwa``, wspólny dla replik (Valkey).
 
-    Licznik pamięta liczbę prób, z którą powstał: po zmianie zmiennej środowiskowej powstaje nowy,
-    zgodnie z umową ``nexus.portal.ustawienia``. Zmiana limitu zeruje dotychczasowe zliczenia.
+    Obiekt pamięta liczbę prób, z którą powstał: po zmianie zmiennej środowiskowej powstaje nowy,
+    zgodnie z umową ``nexus.portal.ustawienia``. Zliczenia leżą w Valkey, więc przeżywają restart.
     """
-    liczniki: dict[str, tuple[int, LoginThrottle]] | None = getattr(
-        request.app.state, "portal_throttles", None
-    )
+    liczniki: dict[str, tuple[int, LicznikProb]] | None = getattr(request.app.state, "portal_throttles", None)
     if liczniki is None:
         liczniki = {}
         request.app.state.portal_throttles = liczniki
     wpis = liczniki.get(nazwa)
     if wpis is None or wpis[0] != proby:
-        wpis = (proby, LoginThrottle(proby))
+        wpis = (proby, LicznikProb(request.app.state.settings.redis_url, nazwa, proby))
         liczniki[nazwa] = wpis
     return wpis[1]
 
 
-def _sprawdz_limit(licznik: LoginThrottle, adres: str) -> None:
-    if licznik.blocked(adres):
+async def _sprawdz_limit(licznik: LicznikProb, adres: str) -> None:
+    if await licznik.zablokowany(adres):
         raise HTTPException(
             status.HTTP_429_TOO_MANY_REQUESTS, "Zbyt wiele prób z tego adresu. Spróbuj za 15 minut."
         )
@@ -269,11 +268,11 @@ async def wyslij_kontakt(payload: Kontakt, request: Request) -> dict[str, bool]:
     _, portal = _ustawienia(request)
     licznik = _limit(request, "kontakt", portal.contact_attempts)
     adres_ip = client_ip(request)
-    _sprawdz_limit(licznik, adres_ip)
+    await _sprawdz_limit(licznik, adres_ip)
     if payload.strona.strip():
         # Automat dostaje tę samą odpowiedź co człowiek — bez zapisu i bez poczty, żeby nie
         # dowiedział się, po czym go rozpoznano. Próba liczy się do limitu adresu.
-        licznik.failure(adres_ip)
+        await licznik.porazka(adres_ip)
         logger.info("Formularz kontaktowy: wypełnione pole-pułapka — zgłoszenie pominięte.")
         return {"ok": True}
     try:
@@ -289,7 +288,7 @@ async def wyslij_kontakt(payload: Kontakt, request: Request) -> dict[str, bool]:
     async with _baza(request).session() as session:
         session.add(zgloszenie)
     # Formularz jest publiczny – limit liczy wszystkie zgłoszenia z jednego adresu.
-    licznik.failure(adres_ip)
+    await licznik.porazka(adres_ip)
     # Powiadomienie zespołu i potwierdzenie dla nadawcy; zgłoszenie jest już zapisane, więc
     # kłopot z kolejką poczty nie odbiera nadawcy odpowiedzi „przyjęte”.
     try:

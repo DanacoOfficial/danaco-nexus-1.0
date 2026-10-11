@@ -124,6 +124,10 @@ class Settings(BaseSettings):
     # Klucze urządzeń: ważność nowego klucza w dniach (0 = bez terminu, tylko dla własnej instalacji);
     # klucze sprzed wprowadzenia terminów dostały w migracji 180 dni od jej wykonania.
     klucz_urzadzenia_waznosc_dni: int = 180
+    # Tryb ostrzegawczy klucza istniejącego przed wprowadzeniem terminu i zakresu (``device_tokens.tryb_ostrzegawczy``):
+    # wygaśnięcie i wyjście poza zakres kończą się wpisem ``klucz_ostrzezenie`` w audycie, nie odrzuceniem. Po
+    # sprawdzeniu w audycie, że klienci mają ważne klucze, ustaw 0 (egzekwowanie); nowe klucze zawsze podlegają regułom.
+    klucze_ostrzegaj: bool = True
     # Ograniczenie częstości żądań API (Valkey, okno 60 s): osobny licznik na poświadczenie
     # (ciasteczko sesji albo klucz urządzenia) i na adres klienta; 0 = bez limitu. Adres ma pułap
     # wyższy, bo za jednym adresem (sieć firmowa) pracuje wiele osób.

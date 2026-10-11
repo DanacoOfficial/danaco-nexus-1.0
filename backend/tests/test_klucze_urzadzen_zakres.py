@@ -104,6 +104,39 @@ def test_klucz_po_terminie_dostaje_401(client: TestClient, settings: Settings) -
     assert next(pozycja for pozycja in lista if pozycja["id"] == klucz["id"])["expired"] is True
 
 
+def test_klucz_istniejacy_w_trybie_ostrzegawczym_przechodzi_z_wpisem_w_audycie(
+    client: TestClient,  # noqa: F811
+    settings: Settings,  # noqa: F811
+) -> None:
+    przygotuj_baze(settings)
+    login(client)
+    klucz = _wydaj_klucz(client, "rozszerzenie")
+    client.cookies.clear()
+    naglowek = {"Authorization": f"Bearer {klucz['token']}"}
+
+    async def ustaw(**pola: object) -> None:
+        baza = Database(settings.database_url)
+        async with baza.session() as sesja:
+            await sesja.execute(update(DeviceToken).where(DeviceToken.id == uuid.UUID(klucz["id"])).values(**pola))
+        await baza.close()
+
+    # Klucz wydany po wprowadzeniu zakresów podlega im od razu.
+    assert client.get("/api/kod/projekty", headers=naglowek).status_code == 403
+    # Klucz istniejący przed zmianą: poza zakresem i po terminie przechodzi, a audyt zapisuje ostrzeżenia.
+    asyncio.run(ustaw(tryb_ostrzegawczy=True, expires_at=utcnow() - timedelta(minutes=1)))
+    assert client.get("/api/conversations", headers=naglowek).status_code == 200
+    assert client.get("/api/kod/projekty", headers=naglowek).status_code != 403
+    przedmioty = {wpis.przedmiot.split(":")[0] for wpis in _wpisy(settings, "klucz_ostrzezenie")}
+    assert przedmioty == {"termin", "zakres"}
+
+    # Po przełączeniu na egzekwowanie ten sam klucz dostaje 401.
+    egzekwowanie = settings.model_copy(update={"klucze_ostrzegaj": False})
+    from nexus.api.app import create_app
+
+    with TestClient(create_app(egzekwowanie)) as drugi:
+        assert drugi.get("/api/conversations", headers=naglowek).status_code == 401
+
+
 def test_klucz_bez_terminu_gdy_instalacja_tak_ustawi(tmp_path, settings: Settings) -> None:  # noqa: F811
     from nexus.api.app import create_app
 

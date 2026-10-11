@@ -122,6 +122,9 @@ class DeviceToken(Base):
     expires_at: Mapped[datetime | None] = mapped_column(UtcDateTime(), nullable=True)
     # Zakresy klucza oddzielone spacją (``nexus.api.zakresy``); ustalane przy wydaniu z rodzaju urządzenia.
     scope: Mapped[str] = mapped_column(String(200), default="")
+    # Klucz istniejący przed wprowadzeniem terminu i zakresu: przy ``NEXUS_KLUCZE_OSTRZEGAJ=1`` przekroczenie terminu
+    # albo zakresu zostaje zapisane w audycie zamiast odrzucone (rewizja 0006).
+    tryb_ostrzegawczy: Mapped[bool] = mapped_column(Boolean, default=False)
 
 
 class Conversation(Base):
@@ -216,6 +219,9 @@ class Run(Base):
     #: Ile razy przebieg wrócił do kolejki po restarcie procesu roboczego (wznowienie sesji).
     wznowienia: Mapped[int] = mapped_column(Integer, default=0)
     utrata_sesji: Mapped[bool] = mapped_column(Boolean, default=False)
+    #: Zakresy klucza urządzenia, którym zlecono przebieg (oddzielone spacją); narzędzia agenta są ograniczone do nich.
+    #: Puste: zlecenie z sesji przeglądarki albo tokenu aplikacji — bez ograniczenia (``nexus.api.zakresy``).
+    zakresy_klucza: Mapped[str | None] = mapped_column(String(200), nullable=True)
     #: Większy priorytet jest podejmowany wcześniej (``nexus.kolejka_zadan``).
     priorytet: Mapped[int] = mapped_column(Integer, default=0)
     #: Liczba powrotów do kolejki po błędzie przejściowym.
