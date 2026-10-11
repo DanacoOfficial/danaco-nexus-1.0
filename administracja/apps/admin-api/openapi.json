@@ -1557,79 +1557,6 @@
         }
       }
     },
-    "/v1/organizations/{org}/assistant-policy": {
-      "parameters": [
-        {
-          "$ref": "#/components/parameters/Organization"
-        }
-      ],
-      "get": {
-        "operationId": "getAssistantPolicy",
-        "summary": "Whether members of the organization may use only the local assistant model (policies.read)",
-        "responses": {
-          "200": {
-            "description": "Assistant policy",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/AssistantPolicy"
-                }
-              }
-            }
-          },
-          "401": {
-            "$ref": "#/components/responses/Problem"
-          },
-          "403": {
-            "$ref": "#/components/responses/Problem"
-          },
-          "502": {
-            "$ref": "#/components/responses/Problem"
-          }
-        }
-      },
-      "put": {
-        "operationId": "setAssistantPolicy",
-        "summary": "Require the local assistant model for all members; a member cannot lift it (policies.write)",
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/AssistantPolicy"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Assistant policy",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/AssistantPolicy"
-                }
-              }
-            }
-          },
-          "400": {
-            "$ref": "#/components/responses/Problem"
-          },
-          "401": {
-            "$ref": "#/components/responses/Problem"
-          },
-          "403": {
-            "$ref": "#/components/responses/Problem"
-          },
-          "404": {
-            "$ref": "#/components/responses/Problem"
-          },
-          "502": {
-            "$ref": "#/components/responses/Problem"
-          }
-        }
-      }
-    },
     "/v1/mailboxes/{id}": {
       "parameters": [
         {
@@ -2560,15 +2487,6 @@
             "type": ["integer", "null"],
             "minimum": 1,
             "maximum": 3650
-          }
-        }
-      },
-      "AssistantPolicy": {
-        "type": "object",
-        "required": ["localOnly"],
-        "properties": {
-          "localOnly": {
-            "type": "boolean"
           }
         }
       },

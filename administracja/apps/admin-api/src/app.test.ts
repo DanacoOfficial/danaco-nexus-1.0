@@ -79,8 +79,6 @@ async function start(
     deleteList: vi.fn(() => Promise.resolve()),
     retention: vi.fn(() => Promise.resolve({ retentionDays: null })),
     setRetention: vi.fn((_id: string, retentionDays: number | null) => Promise.resolve({ retentionDays })),
-    assistantPolicy: vi.fn(() => Promise.resolve({ localOnly: false })),
-    setAssistantPolicy: vi.fn((_id: string, localOnly: boolean) => Promise.resolve({ localOnly })),
     live: vi.fn(() => Promise.resolve('up')),
     quarantine: vi.fn(() =>
       Promise.resolve({
@@ -434,23 +432,6 @@ describe('organization mail retention', () => {
     for (const body of [{}, { retentionDays: 0 }, { retentionDays: 3651 }, { retentionDays: 'x' }]) {
       expect((await request(server).put(path).set('authorization', token).send(body)).status).toBe(400);
     }
-  });
-});
-
-describe('organization assistant policy', () => {
-  it('reads and changes the local-model requirement and validates the input', async () => {
-    const { server, controlPlane } = await start();
-    const token = await auth('owner-a');
-    const path = `/v1/organizations/${ORG_A}/assistant-policy`;
-    expect((await request(server).get(path).set('authorization', token)).body).toEqual({ localOnly: false });
-    const changed = await request(server).put(path).set('authorization', token).send({ localOnly: true });
-    expect(changed.status).toBe(200);
-    expect(changed.body).toEqual({ localOnly: true });
-    expect(controlPlane.setAssistantPolicy).toHaveBeenLastCalledWith(ORG_A, true);
-    for (const body of [{}, { localOnly: 'yes' }]) {
-      expect((await request(server).put(path).set('authorization', token).send(body)).status).toBe(400);
-    }
-    expect((await request(server).get(path)).status).toBe(401);
   });
 });
 

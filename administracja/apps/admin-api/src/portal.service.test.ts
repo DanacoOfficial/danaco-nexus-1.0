@@ -36,8 +36,6 @@ let controlPlane: {
   deleteList: ReturnType<typeof vi.fn>;
   retention: ReturnType<typeof vi.fn>;
   setRetention: ReturnType<typeof vi.fn>;
-  assistantPolicy: ReturnType<typeof vi.fn>;
-  setAssistantPolicy: ReturnType<typeof vi.fn>;
   live: ReturnType<typeof vi.fn>;
   quarantine: ReturnType<typeof vi.fn>;
   releaseQuarantined: ReturnType<typeof vi.fn>;
@@ -105,8 +103,6 @@ beforeEach(async () => {
     deleteList: vi.fn().mockResolvedValue(undefined),
     retention: vi.fn().mockResolvedValue({ retentionDays: 90 }),
     setRetention: vi.fn((_id: string, retentionDays: number | null) => Promise.resolve({ retentionDays })),
-    assistantPolicy: vi.fn().mockResolvedValue({ localOnly: true }),
-    setAssistantPolicy: vi.fn((_id: string, localOnly: boolean) => Promise.resolve({ localOnly })),
     live: vi.fn().mockResolvedValue('up'),
     quarantine: vi.fn().mockResolvedValue({ messages: [], failed: 0 }),
     releaseQuarantined: vi.fn().mockResolvedValue(undefined),
@@ -225,29 +221,6 @@ describe('PortalService overview', () => {
   it('refuses a stranger to the organization', async () => {
     await expect(portal.overview('admin-b', ORG_A)).rejects.toThrow('denied');
     expect(controlPlane.live).not.toHaveBeenCalled();
-  });
-});
-
-describe('PortalService assistant policy', () => {
-  it('reads and changes the local-model requirement of the organization', async () => {
-    expect(await portal.assistantPolicy('auditor-a', ORG_A)).toEqual({ localOnly: true });
-    expect(await portal.setAssistantPolicy('owner-a', ORG_A, false)).toEqual({ localOnly: false });
-    expect(controlPlane.setAssistantPolicy).toHaveBeenCalledWith(ORG_A, false);
-  });
-
-  it('treats an organization unknown to the control plane as unrestricted and passes other failures on', async () => {
-    controlPlane.assistantPolicy.mockRejectedValueOnce(new UpstreamError('control-plane', 404));
-    expect(await portal.assistantPolicy('admin-a', ORG_A)).toEqual({ localOnly: false });
-    controlPlane.assistantPolicy.mockRejectedValueOnce(new UpstreamError('control-plane', 502));
-    await expect(portal.assistantPolicy('admin-a', ORG_A)).rejects.toThrow('502');
-  });
-
-  it('refuses helpdesk changes, other organizations and unknown organizations', async () => {
-    await expect(portal.setAssistantPolicy('helpdesk-a', ORG_A, true)).rejects.toThrow('denied');
-    await expect(portal.assistantPolicy('admin-b', ORG_A)).rejects.toThrow('denied');
-    controlPlane.organizations.mockResolvedValueOnce([]);
-    await expect(portal.setAssistantPolicy('admin-a', ORG_A, true)).rejects.toThrow('not found');
-    expect(controlPlane.setAssistantPolicy).not.toHaveBeenCalled();
   });
 });
 
