@@ -14,6 +14,7 @@ from typing import Any, Literal
 
 from pydantic import Field
 
+from nexus import audyt
 from nexus.pulpit import (
     MAX_FILE_BYTES,
     MemoryBroker,
@@ -237,10 +238,29 @@ administratora uruchamiaj z as_admin=true. Wynik: tekst wyjścia i kod zakończe
     PcPowershellInput,
 )
 def pc_powershell(ctx: ToolContext, args: PcPowershellInput) -> ToolResult:
-    result, computer = _call(
-        ctx, "pc_powershell", args, extra_timeout=ctx.settings.pulpit_confirm_timeout_s + args.timeout_s
+    # Treść polecenia może zawierać sekrety, więc do dziennika trafia opis dla użytkownika i długość.
+    szczegoly: dict[str, Any] = {
+        "opis": args.description[:200],
+        "dlugosc_polecenia": len(args.command),
+        "jako_administrator": args.as_admin,
+    }
+    try:
+        result, computer = _call(
+            ctx, "pc_powershell", args, extra_timeout=ctx.settings.pulpit_confirm_timeout_s + args.timeout_s
+        )
+    except ToolCancelled:
+        ctx.zapisz_audyt(audyt.POWERSHELL_WYKONANY, args.computer or "", "odmowa", szczegoly)
+        raise
+    except ToolError:
+        ctx.zapisz_audyt(audyt.POWERSHELL_WYKONANY, args.computer or "", "blad", szczegoly)
+        raise
+    data: dict[str, Any] = result["data"] if isinstance(result.get("data"), dict) else {}
+    ctx.zapisz_audyt(
+        audyt.POWERSHELL_WYKONANY,
+        str(computer.get("name") or args.computer or ""),
+        "ok",
+        {**szczegoly, "za_zgoda": bool(data.get("confirmed")), "kod_wyjscia": data.get("exit_code")},
     )
-    data = result.get("data") if isinstance(result.get("data"), dict) else {}
     mode = "za zgodą" if data.get("confirmed") else "tylko odczyt"
     return _result(result, computer, f"PowerShell ({mode}), kod {data.get('exit_code', '?')}")
 

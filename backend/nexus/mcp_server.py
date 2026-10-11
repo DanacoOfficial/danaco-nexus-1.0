@@ -24,7 +24,7 @@ import mcp_types as types
 from mcp.server.lowlevel import Server
 from mcp.server.stdio import stdio_server
 
-from nexus import __version__, programy_serwera, slady
+from nexus import __version__, audyt, programy_serwera, slady
 from nexus.config import get_settings
 from nexus.db import ADMIN_OWNER, Conversation, Database, RunEvent
 from nexus.events import EventBus
@@ -160,6 +160,20 @@ class ToolServer:
             ).result(),
             sprawdz_publikacje=lambda adres: asyncio.run_coroutine_threadsafe(
                 publikacja.sprawdz_publikacje(self._settings, self._database, self._owner_id, adres), loop
+            ).result(),
+            audyt=lambda dzialanie, przedmiot, wynik, szczegoly: asyncio.run_coroutine_threadsafe(
+                audyt.zapisz(
+                    self._database,
+                    dzialanie=dzialanie,
+                    podmiot_rodzaj="agent",
+                    podmiot_id=name,
+                    owner_id=self._owner_id,
+                    przedmiot=przedmiot,
+                    wynik=wynik,
+                    run_id=self._run_id,
+                    szczegoly=szczegoly,
+                ),
+                loop,
             ).result(),
         )
         katalog.append(context.work_dir)
