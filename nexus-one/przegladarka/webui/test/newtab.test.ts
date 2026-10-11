@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import '@nexus/lit';
 import {
   changedLabel,
+  collectionSummary,
   defineNewTabApp,
   fileBadge,
   greetingKey,
@@ -115,7 +116,7 @@ describe('new tab page', () => {
     expect(textOf(element)).toContain('kids.example');
     expect(element.querySelector('.shortcut__icon')?.textContent?.trim()).toBe('E');
     expect(textOf(element)).toContain('Travel');
-    expect(textOf(element)).toContain('Tabs: 1');
+    expect(textOf(element)).toContain('Tabs: 1 · synced');
     expect(textOf(element)).not.toContain('Empty');
     click(element.querySelector<HTMLElement>('.shortcut')!);
     expect(bridge.opened).toEqual(['https://www.example.com/']);
@@ -431,6 +432,24 @@ describe('new tab page', () => {
     expect(element.sites).toEqual([]);
     expect(element.querySelector('.composer')).not.toBeNull();
     expect(element.querySelector('.cards')).toBeNull();
+  });
+
+  it('describes collections by what they hold', () => {
+    const item = (kind: 'page' | 'note') => ({
+      id: kind,
+      kind,
+      title: '',
+      url: '',
+      text: '',
+      createdAt: '',
+    });
+    const collection = (items: ReturnType<typeof item>[]) =>
+      ({ id: 'c', name: 'C', items }) as never;
+    expect(collectionSummary(collection([item('page'), item('note'), item('page')]))).toBe(
+      'pages, notes',
+    );
+    expect(collectionSummary(collection([item('note')]))).toBe('notes');
+    expect(collectionSummary(collection([]))).toBe('Items: 0');
   });
 
   it('labels recent files by type and time of change', () => {
