@@ -228,9 +228,12 @@ base::DictValue ServiceConfig(bool incognito) {
 }
 
 // Data source, strings, CSP and bridge shared by every Nexus WebUI page.
+// A page with NexusBridgeScope::kThemeOnly (the protection warning) neither
+// calls the Nexus services nor gets their messages.
 void SetUpNexusPage(content::WebUI* web_ui,
                     std::string_view host,
-                    std::string_view page_dir) {
+                    std::string_view page_dir,
+                    NexusBridgeScope scope = NexusBridgeScope::kFull) {
   Profile* profile = Profile::FromWebUI(web_ui);
   content::WebUIDataSource* source =
       content::WebUIDataSource::CreateAndAdd(profile, std::string(host));
@@ -243,15 +246,17 @@ void SetUpNexusPage(content::WebUI* web_ui,
   AllowNexusApi(profile, host, endpoints);
   source->OverrideContentSecurityPolicy(
       network::mojom::CSPDirectiveName::ConnectSrc,
-      base::StrCat({"connect-src 'self' ",
-                    CspSourceFor(endpoints.assistant_api), " ",
-                    CspSourceFor(endpoints.cloud_api), ";"}));
+      scope == NexusBridgeScope::kThemeOnly
+          ? std::string("connect-src 'self';")
+          : base::StrCat({"connect-src 'self' ",
+                          CspSourceFor(endpoints.assistant_api), " ",
+                          CspSourceFor(endpoints.cloud_api), ";"}));
   source->OverrideContentSecurityPolicy(
       network::mojom::CSPDirectiveName::TrustedTypes,
       "trusted-types lit-html;");
   web_ui->AddMessageHandler(std::make_unique<NexusBridgeHandler>(
       std::make_unique<ChromeNexusBridgeDelegate>(web_ui),
-      ServiceConfig(profile->IsOffTheRecord())));
+      ServiceConfig(profile->IsOffTheRecord()), scope));
 }
 
 NexusPanelUI::NexusPanelUI(content::WebUI* web_ui, Panel panel)
@@ -301,7 +306,10 @@ WEB_UI_CONTROLLER_TYPE_IMPL(NexusSettingsUI)
 
 NexusProtectionWarningUI::NexusProtectionWarningUI(content::WebUI* web_ui)
     : content::WebUIController(web_ui) {
-  SetUpNexusPage(web_ui, kNexusProtectionWarningHost, "protection-warning");
+  // Reduced bridge: the warning page only needs the theme; leaving, proceeding
+  // and reporting have their own handler below.
+  SetUpNexusPage(web_ui, kNexusProtectionWarningHost, "protection-warning",
+                 NexusBridgeScope::kThemeOnly);
   web_ui->RegisterMessageCallback("showUI", base::DoNothing());
   web_ui->AddMessageHandler(std::make_unique<ProtectionWarningHandler>());
 }

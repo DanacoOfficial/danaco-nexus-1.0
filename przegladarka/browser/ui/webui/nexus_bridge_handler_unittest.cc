@@ -440,6 +440,42 @@ TEST_F(NexusBridgeHandlerTest, ChoosesProfileKindOnlyWhilePersonal) {
   EXPECT_EQ(prefs_.GetString(kProfileKindPref), "family");
 }
 
+// The protection warning page gets the theme and nothing else: tokens, Cloud,
+// history and settings stay out of reach of a page that only shows a notice.
+TEST(NexusBridgeHandlerScopeTest, ThemeOnlyScopeAnswersOnlyTheTheme) {
+  content::BrowserTaskEnvironment task_environment;
+  TestingPrefServiceSimple prefs;
+  CollectionsStore::RegisterProfilePrefs(prefs.registry());
+  RegisterThemeProfilePrefs(prefs.registry());
+  RegisterProfileKindPrefs(prefs.registry());
+  WorkspacesStore::RegisterProfilePrefs(prefs.registry());
+  RegisterLayoutProfilePrefs(prefs.registry());
+  RegisterProtectionProfilePrefs(prefs.registry());
+  base::SimpleTestClock clock;
+  CollectionsStore store(prefs, clock);
+  WorkspacesStore workspaces(prefs, clock);
+  content::TestWebUI web_ui;
+  web_ui.AddMessageHandler(std::make_unique<NexusBridgeHandler>(
+      std::make_unique<FakeDelegate>(store, workspaces, prefs),
+      base::DictValue(), NexusBridgeScope::kThemeOnly));
+
+  base::ListValue theme;
+  theme.Append("cb1");
+  web_ui.HandleReceivedMessage("getDarkVariant", theme);
+  ASSERT_EQ(web_ui.call_data().size(), 1u);
+  EXPECT_EQ(web_ui.call_data().back()->arg3()->GetString(), "dark");
+
+  // Messages outside the scope are not registered, so none is answered.
+  for (const char* message :
+       {"getAccessToken", "getServiceConfig", "queryHistory", "setProtection",
+        "readDownload", "setDarkVariant"}) {
+    base::ListValue args;
+    args.Append("cb2");
+    web_ui.HandleReceivedMessage(message, args);
+  }
+  EXPECT_EQ(web_ui.call_data().size(), 1u);
+}
+
 TEST_F(NexusBridgeHandlerTest, ReadsAndWritesDarkVariant) {
   const auto& initial = Send("getDarkVariant");
   ASSERT_TRUE(Succeeded(initial));
