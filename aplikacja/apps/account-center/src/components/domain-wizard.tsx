@@ -3,9 +3,8 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { Locale, MessageKey } from '../i18n/messages';
 import { withBasePath } from '../base-path';
-import { ConfirmAction, type ZoneRecord } from '@nexus-mail/design-system/web';
+import { Button, ConfirmAction, DnsRecordsView, Input, type ZoneRecord } from '@nexus-mail/design-system/web';
 import { problemMessage } from '../lib/problems';
-import { DnsRecordsView } from './dns-records-view';
 import { RegistrarHints } from './registrar-hints';
 
 interface Domain {
@@ -135,26 +134,25 @@ export function DomainWizard({
             <span className={domain.verified ? 'text-accent' : 'text-muted'}>
               {domain.verified ? t.verified : t.notVerified}
             </span>
-            <button
-              type="button"
-              className="text-accent"
+            <Button
+              size="sm"
               onClick={() => {
                 void showDns(domain.name);
               }}
             >
               {t.dnsRecords}
-            </button>
+            </Button>
             {domain.verified ? null : (
-              <button
-                type="button"
-                className="text-accent disabled:opacity-50"
-                disabled={busy === domain.name}
+              <Button
+                size="sm"
+                variant="primary"
+                loading={busy === domain.name}
                 onClick={() => {
                   void verify(domain.name);
                 }}
               >
                 {busy === domain.name ? t.verifying : t.verify}
-              </button>
+              </Button>
             )}
             <ConfirmAction
               label={t.deleteDomain}
@@ -214,24 +212,18 @@ export function DomainWizard({
           });
         }}
       >
-        <label className="flex min-w-48 flex-1 flex-col gap-1">
-          <span>{t.domainName}</span>
-          <input
-            className="rounded-lg border border-line bg-canvas px-3 py-2"
-            value={name}
-            placeholder="firma.pl"
-            onChange={(event) => {
-              setName(event.target.value);
-            }}
-          />
-        </label>
-        <button
-          type="submit"
-          disabled={!name.trim()}
-          className="rounded-xl bg-accent px-5 py-2 font-semibold text-on-accent disabled:opacity-50"
-        >
+        <Input
+          className="min-w-48 flex-1"
+          label={t.domainName}
+          value={name}
+          placeholder="firma.pl"
+          onChange={(event) => {
+            setName(event.target.value);
+          }}
+        />
+        <Button type="submit" variant="primary" disabled={!name.trim()}>
           {t.addDomain}
-        </button>
+        </Button>
       </form>
     </section>
   );

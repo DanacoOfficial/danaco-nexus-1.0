@@ -1,10 +1,11 @@
 'use client';
 
+import { Button, Input, Select } from '@nexus-mail/design-system/web';
 import { useState } from 'react';
 import type { Role, RoleAssignment } from '../client/admin-client';
 import type { MessageKey } from '../i18n/messages';
 import { ConfirmButton } from './confirm-button';
-import { inputClass, primaryButtonClass, type Texts } from './panel';
+import type { Texts } from './panel';
 
 export const ROLE_LABELS: Record<Role, MessageKey> = {
   owner: 'roleOwner',
@@ -58,31 +59,30 @@ export function RoleAssignments({
           });
         }}
       >
-        <input
-          aria-label={t.subject}
-          className={`${inputClass} min-w-72`}
+        <Input
+          className="min-w-72"
+          label={t.subject}
+          labelHidden
           value={subject}
           onChange={(event) => {
             setSubject(event.target.value);
           }}
         />
-        <select
-          aria-label={t.role}
-          className={inputClass}
+        <Select
+          label={t.role}
+          labelHidden
           value={role}
+          options={(Object.keys(ROLE_LABELS) as Role[]).map((name) => ({
+            value: name,
+            label: t[ROLE_LABELS[name]],
+          }))}
           onChange={(event) => {
             setRole(event.target.value as Role);
           }}
-        >
-          {(Object.keys(ROLE_LABELS) as Role[]).map((name) => (
-            <option key={name} value={name}>
-              {t[ROLE_LABELS[name]]}
-            </option>
-          ))}
-        </select>
-        <button type="submit" className={primaryButtonClass} disabled={!subject.trim()}>
+        />
+        <Button type="submit" variant="primary" disabled={!subject.trim()}>
           {t.grant}
-        </button>
+        </Button>
       </form>
     </div>
   );

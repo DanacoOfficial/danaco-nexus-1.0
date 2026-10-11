@@ -136,6 +136,9 @@ describe('proxyAdmin', () => {
     expect(await reach('POST', 'organizations')).toBe(204);
     expect(await reach('DELETE', 'organizations')).toBe(404);
     expect(await reach('GET', `organizations/${ORG}/users/${user}/mailboxes`)).toBe(204);
+    expect(await reach('GET', `organizations/${ORG}/accounts/lookup`)).toBe(204);
+    expect(await reach('POST', `organizations/${ORG}/accounts/lookup`)).toBe(404);
+    expect(await reach('GET', `organizations/${ORG}/accounts`)).toBe(404);
     expect(await reach('GET', `users/${user}/mailboxes`)).toBe(404);
     expect(await reach('POST', `users/${user}/disable`)).toBe(404);
     expect(await reach('GET', `organizations/${ORG}/policy`)).toBe(404);

@@ -1,9 +1,10 @@
 'use client';
 
+import { Button, Input } from '@nexus-mail/design-system/web';
 import { useState } from 'react';
 import type { Group } from '../client/admin-client';
 import { ConfirmButton } from './confirm-button';
-import { buttonClass, cardClass, inputClass, type PanelProps } from './panel';
+import { cardClass, type PanelProps } from './panel';
 import { ResourceView, useResource } from './resource';
 
 const lines = (text: string) =>
@@ -41,17 +42,16 @@ export function GroupsPanel({ client, organization, domain, t, onError }: PanelP
               {groups.map((group) => (
                 <li key={group.id} className="flex flex-wrap items-center gap-2">
                   <span className="font-semibold">{group.address}</span>
-                  <input
-                    aria-label={`${t.members} ${group.address}`}
-                    className={`${inputClass} min-w-64 flex-1`}
+                  <Input
+                    className="min-w-64 flex-1"
+                    label={`${t.members} ${group.address}`}
+                    labelHidden
                     value={edits[group.id] ?? group.recipients.join(', ')}
                     onChange={(event) => {
                       setEdits({ ...edits, [group.id]: event.target.value });
                     }}
                   />
-                  <button
-                    type="button"
-                    className={buttonClass}
+                  <Button
                     onClick={() => {
                       act(
                         client.setGroupMembers(
@@ -64,7 +64,7 @@ export function GroupsPanel({ client, organization, domain, t, onError }: PanelP
                     }}
                   >
                     {t.saveMembers}
-                  </button>
+                  </Button>
                   <ConfirmButton
                     t={t}
                     label={t.deleteGroup}
@@ -94,26 +94,22 @@ export function GroupsPanel({ client, organization, domain, t, onError }: PanelP
           );
         }}
       >
-        <input
-          aria-label={t.groupName}
-          className={inputClass}
+        <Input
+          label={t.groupName}
           value={localPart}
           onChange={(event) => {
             setLocalPart(event.target.value);
           }}
         />
         <span className="self-center">@{domain}</span>
-        <input
-          aria-label={t.members}
-          className={inputClass}
+        <Input
+          label={t.members}
           value={members}
           onChange={(event) => {
             setMembers(event.target.value);
           }}
         />
-        <button type="submit" className={buttonClass}>
-          {t.createGroup}
-        </button>
+        <Button type="submit">{t.createGroup}</Button>
       </form>
     </section>
   );

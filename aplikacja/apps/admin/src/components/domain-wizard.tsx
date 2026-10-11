@@ -1,11 +1,11 @@
 'use client';
 
+import { Button, DnsRecordsView } from '@nexus-mail/design-system/web';
 import { useState } from 'react';
 import type { MessageKey } from '../i18n/messages';
 import { AdminError, type DomainDns, type DomainVerification } from '../client/admin-client';
 import { ConfirmButton } from './confirm-button';
-import { DnsRecordsView } from './dns-records-view';
-import { type SavingPanelProps, buttonClass, cardClass, primaryButtonClass } from './panel';
+import { type SavingPanelProps, cardClass } from './panel';
 import { ResourceView, useResource } from './resource';
 
 const CHECK_LABELS: Record<string, MessageKey> = {
@@ -94,12 +94,10 @@ export function DomainWizard({
         )}
       </ResourceView>
       <div className="flex flex-wrap gap-2">
-        <button type="button" className={primaryButtonClass} disabled={busy} onClick={() => void verify()}>
+        <Button variant="primary" loading={busy} onClick={() => void verify()}>
           {busy ? t.domainChecking : t.domainCheck}
-        </button>
-        <button type="button" className={buttonClass} onClick={() => void rotate()}>
-          {t.domainRotateDkim}
-        </button>
+        </Button>
+        <Button onClick={() => void rotate()}>{t.domainRotateDkim}</Button>
         <ConfirmButton
           t={t}
           label={t.domainDelete}

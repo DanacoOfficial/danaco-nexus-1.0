@@ -23,7 +23,7 @@ administratora nie miały znaku, ikony karty ani logo w nagłówku, choć do chw
 
 Wariant B. `pnpm sync-brand` (uruchamiany przed `dev` i `build`) wywołuje `packages/brand/scripts/sync-web.mjs`: sprawdza status kierunku, w razie potrzeby
 buduje zasoby i kopiuje `favicon.svg`, `favicon-dark.svg`, `favicon.ico`, `apple-touch-icon.png` do `public/icons/` oraz `logo-mark.json` do `public/brand/`.
-Strony czytają znak po stronie serwera (`server/brand.ts`) i przekazują `Logo` do nagłówka i ekranu błędu logowania; ikony karty są linkowane tylko wtedy,
+Strony czytają znak po stronie serwera (`readLogoMark` z `@nexus-mail/design-system/brand-server`, wspólny moduł obu aplikacji) i przekazują `Logo` do nagłówka i ekranu błędu logowania; ikony karty są linkowane tylko wtedy,
 gdy plik istnieje, z uwzględnieniem ścieżki bazowej aplikacji. Manifest nie jest potrzebny, bo panele nie są instalowane.
 Gdy na maszynie nie ma python3 albo rsvg-convert, skrypt ostrzega i zostawia aplikację bez znaku (strony działają, bez logo i ikon).
 

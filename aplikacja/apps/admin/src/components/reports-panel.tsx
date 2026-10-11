@@ -1,10 +1,11 @@
 'use client';
 
+import { Select } from '@nexus-mail/design-system/web';
 import { useState } from 'react';
 import type { DmarcSummary, TlsSummary } from '../client/admin-client';
 import { count } from '../i18n/messages';
 import { BarList, DataTable, StackedDayBars } from './charts';
-import { cardClass, inputClass, type PanelProps } from './panel';
+import { cardClass, type PanelProps } from './panel';
 import { ResourceView, useResource } from './resource';
 
 const RANGES = [7, 30, 90] as const;
@@ -115,38 +116,22 @@ export function ReportsPanel({
     <section aria-label={t.reportsTitle} className="flex flex-col gap-4">
       <h2 className="text-lg font-semibold">{t.reportsTitle}</h2>
       <div className="flex flex-wrap gap-3">
-        <label className="flex flex-col gap-1">
-          {t.reportsDomain}
-          <select
-            className={inputClass}
-            value={domain}
-            onChange={(event) => {
-              setChosen(event.target.value);
-            }}
-          >
-            {domains.map((name) => (
-              <option key={name} value={name}>
-                {name}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="flex flex-col gap-1">
-          {t.reportsRange}
-          <select
-            className={inputClass}
-            value={days}
-            onChange={(event) => {
-              setDays(Number(event.target.value) as (typeof RANGES)[number]);
-            }}
-          >
-            {RANGES.map((value) => (
-              <option key={value} value={value}>
-                {count(t, 'reportsDays', value)}
-              </option>
-            ))}
-          </select>
-        </label>
+        <Select
+          label={t.reportsDomain}
+          value={domain}
+          options={domains.map((name) => ({ value: name, label: name }))}
+          onChange={(event) => {
+            setChosen(event.target.value);
+          }}
+        />
+        <Select
+          label={t.reportsRange}
+          value={String(days)}
+          options={RANGES.map((value) => ({ value: String(value), label: count(t, 'reportsDays', value) }))}
+          onChange={(event) => {
+            setDays(Number(event.target.value) as (typeof RANGES)[number]);
+          }}
+        />
       </div>
       <ResourceView state={dmarc.state} t={t} onRetry={dmarc.reload} forbiddenText={t.forbidden}>
         {(summary: DmarcSummary) =>

@@ -46,7 +46,8 @@ export default defineConfig({
         '**/test-support/**',
         '**/index.ts',
         'apps/*/src/app/**',
-        'apps/*/src/proxy.ts',
+        // The proxies of Account Center and the portal have tests; the webmail's has none yet (W2).
+        'apps/web/src/proxy.ts',
       ],
       thresholds: { lines: 95, branches: 95, functions: 95, statements: 95 },
       reporter: ['text-summary', 'lcov', 'json-summary'],

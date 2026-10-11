@@ -22,6 +22,7 @@ Komponenty nie zawierają tekstów wpisanych na stałe poza symbolami (×, ✓, 
 | Toolbar | `toolbar.tsx` | `toolbar.tsx` | grupa narzędzi z jednym przystankiem tabulatora |
 | Tabs | `tabs.tsx` | `tabs.tsx` | karty z automatyczną aktywacją; lista pozioma albo pionowa (`orientation`) |
 | ConfirmAction | `confirm-action.tsx` | n/d | przycisk operacji nieodwracalnej; potwierdzenie w oknie `Dialog`, przycisk działania nazywa operację |
+| AppHeader | `app-header.tsx` | n/d | pasek portalu: znak i tytuł, zalogowana osoba, wybór motywu |
 | Motyw przed rysowaniem strony | `theme-boot.ts` (`THEME_BOOT_SCRIPT`) | n/d | skrypt do `<head>` stosujący zapamiętany motyw; bez dyrektywy klienta, więc czyta go układ serwerowy |
 | Toast | `toast.tsx` | `toast.tsx` | powiadomienia o zakończonych działaniach, z akcją „Cofnij” |
 | Badge, CountBadge | `badge.tsx` | `badge.tsx` | status i liczniki |
@@ -66,14 +67,16 @@ identyfikatory w SVG są unikalne dla każdego egzemplarza, więc gradient dzia�
 
 ## Podział: komponenty wspólne, web i natywne
 
-Wariant o najmniejszym ryzyku: webmail i panele (Account Center, administrator) zachowują własne układy, a komponenty systemu projektowego przejmują
-element po elemencie, gdy odpowiednik jest gotowy i pokryty testem. Stan na 11.10.2026:
+Webmail zachowuje własne układy, a komponenty systemu projektowego przejmują element po elemencie, gdy odpowiednik jest gotowy i pokryty testem;
+Account Center i panel administratora są przepięte w całości (przyciski, pola, listy wyboru, nagłówek, karty, potwierdzenia). Stan na 11.10.2026:
 
 | Grupa | Komponenty | Stan |
 |---|---|---|
-| Wspólne dla web i paneli, przejęte | `ThemeSwitcher` (`theme-switcher.tsx`), `DnsRecords` (`dns-records.tsx`), `Logo`, `ConfirmAction`, skrypt motywu (`theme-boot.ts`); `Tabs` w panelu administratora | jedna implementacja w `packages/design-system/src/web`; kopie w `apps/web`, `account-center` i `admin` usunięte; Account Center i panel potwierdzają operacje nieodwracalne tylko przez `ConfirmAction` |
+| Wspólne dla web i paneli, przejęte | `ThemeSwitcher`, `DnsRecords` i `DnsRecordsView` (teksty z katalogu aplikacji), `AppHeader`, `Logo`, `ConfirmAction`, skrypt motywu (`theme-boot.ts`), `Tabs` (panel administratora), `Button`, `IconButton`, `Input`, `Textarea`, `Select` (obie aplikacje, każdy formularz i przycisk) | jedna implementacja w `packages/design-system/src/web`; Account Center i panel nie mają własnych przycisków, pól, nagłówka ani widoku rekordów DNS; potwierdzenia operacji nieodwracalnych tylko przez `ConfirmAction` |
+| Strona serwerowa zasobów znaku | `@nexus-mail/design-system/brand-server` (`readLogoMark`, `iconLinks`) | jeden moduł dla Account Center i panelu; czyta pliki zapisane przez `pnpm sync-brand` |
+| Panele: celowo bez komponentu | `EmptyState`, `Skeleton`, `Toast`, `Toolbar` | puste i ładujące się sekcje to jednowierszowe komunikaty `role="status"` w treści sekcji (`EmptyState` ma własny nagłówek i układ strony, `Skeleton` jest dla list), a komunikat o zapisie i błędzie panelu zostaje na stronie do czasu kolejnej akcji, bo `Toast` znika sam |
 | Tylko natywne (React Native) | `native-ui` (`src/native`): arkusze, selektory i układy dotykowe | używane przez `apps/mobile`; `apps/desktop` używa wersji web |
-| Web, odpowiednik istnieje, aplikacje jeszcze nie przepięte | `Dialog`, `Toolbar`, `Toast`, `EmptyState`, `Skeleton`, `Select`, `Button`, `Input` | webmail i panele mają okna i stany własnymi klasami; przepięcie wymaga osobnych testów wizualnych dla każdego widoku, więc idzie widok po widoku, nie zbiorczo |
+| Webmail: jeszcze nie przepięty | `Dialog`, `Toolbar`, `Toast`, `EmptyState`, `Skeleton`, `Select`, `Button`, `Input` | webmail ma okna i stany własnymi klasami; przepięcie wymaga osobnych testów dla każdego widoku (zakres W2) |
 | Web i natywne | `MessageList` (web: lista wirtualizowana z zaznaczaniem i przeciąganiem; natywna: `FlatList`, wiersze z gotowymi tekstami) | osobne implementacje o różnych właściwościach |
 | Web, bez odpowiednika natywnego | `Avatar` | tylko web |
 

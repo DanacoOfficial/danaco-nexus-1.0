@@ -1,6 +1,6 @@
 'use client';
 
-import { ConfirmAction } from '@nexus-mail/design-system/web';
+import { Button, ConfirmAction, Textarea } from '@nexus-mail/design-system/web';
 import { useState } from 'react';
 import type { MessageKey } from '../i18n/messages';
 import { newExternalMembers, parseMembers, splitMembers } from '../lib/group-members';
@@ -62,17 +62,15 @@ export function GroupRow({
           }}
         />
       </div>
-      <label className="flex flex-col gap-1">
-        <span className="text-muted">{t.members}</span>
-        <textarea
-          className="min-h-24 rounded-lg border border-line bg-canvas px-3 py-2"
-          value={draft}
-          onChange={(event) => {
-            setDraft(event.target.value);
-            setPending(null);
-          }}
-        />
-      </label>
+      <Textarea
+        label={t.members}
+        rows={4}
+        value={draft}
+        onChange={(event) => {
+          setDraft(event.target.value);
+          setPending(null);
+        }}
+      />
       {outside.length > 0 ? (
         <p className="text-muted">
           {t.externalMember}: {outside.join(', ')}
@@ -90,14 +88,14 @@ export function GroupRow({
           }}
         />
       ) : (
-        <button
-          type="button"
+        <Button
+          className="self-start"
           disabled={saving || draft === group.recipients.join('\n')}
-          className="self-start rounded-xl border border-line px-4 py-2 font-semibold disabled:opacity-50"
+          loading={saving}
           onClick={submit}
         >
           {t.saveMembers}
-        </button>
+        </Button>
       )}
     </li>
   );

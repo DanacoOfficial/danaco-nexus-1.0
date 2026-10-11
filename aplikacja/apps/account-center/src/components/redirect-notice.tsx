@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@nexus-mail/design-system/web';
 import { useEffect, useState } from 'react';
 import { format, type MessageKey } from '../i18n/messages';
 
@@ -41,15 +42,14 @@ export function RedirectNotice({
           {waiting ? t.openNow : t.openMail}
         </a>
         {waiting ? (
-          <button
-            type="button"
-            className="px-3 py-2 text-muted"
+          <Button
+            variant="ghost"
             onClick={() => {
               setWaiting(false);
             }}
           >
             {t.stayHere}
-          </button>
+          </Button>
         ) : null}
       </div>
     </div>

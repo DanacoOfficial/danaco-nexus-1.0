@@ -1,6 +1,6 @@
 'use client';
 
-import { Tabs } from '@nexus-mail/design-system/web';
+import { AppHeader, Button, Input, Select, Tabs } from '@nexus-mail/design-system/web';
 import { type ReactNode, useCallback, useEffect, useMemo, useState } from 'react';
 import {
   type AdminApi,
@@ -9,14 +9,13 @@ import {
   type Organization,
   type RoleAssignment,
 } from '../client/admin-client';
-import { type Locale, type MessageKey, messages } from '../i18n/messages';
+import { type Locale, type MessageKey, messages, themeLabels } from '../i18n/messages';
 import { useWideLayout } from '../lib/use-wide-layout';
 import { AdminsPanel } from './admins-panel';
-import { AppHeader } from './app-header';
 import { AuditPanel } from './audit-panel';
 import { DomainsPanel } from './domains-panel';
 import { MonitoringPanel } from './monitoring-panel';
-import { inputClass, primaryButtonClass, type SavingPanelProps } from './panel';
+import type { SavingPanelProps } from './panel';
 import { PlatformPanel } from './platform-panel';
 import { PolicyPanel } from './policy-panel';
 import { QuarantinePanel } from './quarantine-panel';
@@ -125,9 +124,9 @@ export function AdminApp({ email, locale, homeAccountUrl, client: given, logo }:
       <main className="mx-auto flex max-w-2xl flex-col gap-4 p-8">
         <p role="alert">{failedStart ? t.error : t.noAccess}</p>
         {failedStart ? (
-          <button type="button" className={`${primaryButtonClass} self-start`} onClick={start}>
+          <Button variant="primary" className="self-start" onClick={start}>
             {t.retry}
-          </button>
+          </Button>
         ) : null}
       </main>
     );
@@ -175,36 +174,30 @@ export function AdminApp({ email, locale, homeAccountUrl, client: given, logo }:
       >
         {t.skipToContent}
       </a>
-      <AppHeader t={t} email={email} logo={logo} />
+      <AppHeader title={t.title} user={email} logo={logo} themeLabels={themeLabels(t)} />
       <div className="flex flex-wrap items-end gap-x-6 gap-y-3">
-        <label className="flex flex-col gap-1">
-          {t.organization}
-          {known.length > 0 ? (
-            <select
-              className={`${inputClass} min-w-64`}
-              value={organization ?? ''}
-              onChange={(event) => {
-                setOrganization(event.target.value || null);
-                setNotice(null);
-              }}
-            >
-              <option value="" />
-              {known.map((entry) => (
-                <option key={entry.id} value={entry.id}>
-                  {entry.name}
-                </option>
-              ))}
-            </select>
-          ) : (
-            <input
-              className={`${inputClass} w-96 max-w-full`}
-              value={organization ?? ''}
-              onChange={(event) => {
-                setOrganization(event.target.value.trim() || null);
-              }}
-            />
-          )}
-        </label>
+        {known.length > 0 ? (
+          <Select
+            className="min-w-64"
+            label={t.organization}
+            placeholder=""
+            value={organization ?? ''}
+            options={known.map((entry) => ({ value: entry.id, label: entry.name }))}
+            onChange={(event) => {
+              setOrganization(event.target.value || null);
+              setNotice(null);
+            }}
+          />
+        ) : (
+          <Input
+            className="w-96 max-w-full"
+            label={t.organization}
+            value={organization ?? ''}
+            onChange={(event) => {
+              setOrganization(event.target.value.trim() || null);
+            }}
+          />
+        )}
         {platformOwner ? (
           <form
             className="flex flex-wrap items-end gap-2"
@@ -218,18 +211,17 @@ export function AdminApp({ email, locale, homeAccountUrl, client: given, logo }:
               }, report);
             }}
           >
-            <input
-              aria-label={t.organizationName}
-              placeholder={t.organizationName}
-              className={`${inputClass} w-72 max-w-full`}
+            <Input
+              className="w-72 max-w-full"
+              label={t.organizationName}
               value={newOrganization}
               onChange={(event) => {
                 setNewOrganization(event.target.value);
               }}
             />
-            <button type="submit" className={primaryButtonClass} disabled={!newOrganization.trim()}>
+            <Button type="submit" variant="primary" disabled={!newOrganization.trim()}>
               {t.createOrganization}
-            </button>
+            </Button>
           </form>
         ) : null}
       </div>
