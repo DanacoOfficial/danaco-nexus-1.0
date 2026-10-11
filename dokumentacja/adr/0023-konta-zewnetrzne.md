@@ -1,6 +1,6 @@
 # ADR-0023: Konta pocztowe innych dostawców (IMAP/SMTP)
 
-- Status: przyjęta
+- Status: unieważniona przez ADR-0070 (webmail obsługuje konta zewnętrzne przez serwer; wymóg zlecenia F9)
 - Data: 2026-09-30
 - Faza: F9 (wielokontowość)
 

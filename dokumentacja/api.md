@@ -6,14 +6,15 @@ Każda usługa z własnym API ma dokument OpenAPI 3.1 w repozytorium; zgodność
 |---|---|---|---|
 | Nexus Home (konta) | `repozytorium/umowy/konta/openapi.yaml` | testy zgodności umowy | OIDC; `/api/dostep` tokenem konta albo kluczem aplikacji |
 | control-plane (13002) | `serwer/apps/control-plane/openapi.json` | `pnpm openapi:check` | token usługi (`SERVICE_TOKENS`) z nagłówkiem `x-nexus-actor` albo token Nexus Home dla `nexus-mail` (`/v1/me`); `/mail-tokens` bez uwierzytelnienia (discovery, JWKS) |
-| assistant (13003) | `asystent/apps/assistant/openapi.json` | test `openapi.test.ts` (trasy kontrolerów = ścieżki dokumentu) | token Nexus Home dla `nexus-mail` (klienci webmail i mobile) |
+| assistant (13003) | `asystent/apps/assistant/openapi.json` | test `openapi.test.ts` (trasy kontrolerów = ścieżki dokumentu) | token Nexus Home dla `nexus-mail` (klienci webmail i mobile) z zakresami `nexus.mail` i `nexus.assistant`; odpowiedzi pochodzą wyłącznie z asystenta Nexusa (ADR-0073) |
 | admin-api (13004) | `administracja/apps/admin-api/openapi.json` | test `openapi.test.ts` | token Nexus Home klienta `nexus-mail-admin` |
 | Stalwart | JMAP (RFC 8620/8621, Calendars, Contacts), CalDAV, CardDAV, IMAP, POP3, SMTP, ManageSieve | standardy | token serwera poczty z płaszczyzny sterowania (katalog OIDC) albo hasło aplikacji |
 
 Płaszczyzna sterowania poza trasami kont i domen udostępnia raporty DMARC i TLS-RPT (`/v1/reports/*`), kolejkę (`/v1/queue`), monitoring
 (`/v1/monitoring`), dokumenty domen klientów (`/.well-known/mta-sts.txt`, `/mail/config-v1.1.xml`, `/autodiscover/autodiscover.xml`),
-odbiornik wylogowania z Home (`/v1/auth/backchannel-logout`) i eksport skrzynki (`/v1/me/mailboxes/{id}/export`); admin-api — trasy
-`/v1/platform/*` (monitoring, audyt, kolejka, administratorzy platformy). Pełny wykaz: `serwer/README.md` i dokumenty OpenAPI.
+odbiornik wylogowania z Home (`/v1/auth/backchannel-logout`), eksport skrzynki (`/v1/me/mailboxes/{id}/export`), konta zewnętrzne osoby
+(`/v1/me/external-accounts`: możliwości, wykrywanie ustawień, dodanie z hasłem, logowanie OAuth `oauth/start|complete|cancel`, foldery,
+wiadomości, akcje, wysyłka, wspólna skrzynka `unified`; ADR-0070); admin-api — trasy `/v1/platform/*` (monitoring, audyt, kolejka, administratorzy platformy). Pełny wykaz: `serwer/README.md` i dokumenty OpenAPI.
 
 ## Wspólne zasady
 

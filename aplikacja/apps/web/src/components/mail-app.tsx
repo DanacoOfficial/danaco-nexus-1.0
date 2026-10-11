@@ -21,7 +21,9 @@ import {
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { desktopNotifier } from '../client/desktop-notifications';
 import { Composer } from '../client/composer';
-import { connect, outboxDelivery, type Ready, suggestAddresses } from '../client/connection';
+import { AccountSessions } from '../client/account-sessions';
+import { ExternalAccountsApi } from '../client/external-accounts';
+import { outboxDelivery, type Ready, suggestAddresses } from '../client/connection';
 import { INITIAL_STATE, mailboxByRole } from '../client/mail-state';
 import {
   addProposedEvent,
@@ -41,7 +43,15 @@ import { type Locale, messages } from '../i18n/messages';
 import { DEFAULT_ROUTE, type ModuleId, type Route } from '../client/route';
 import { useNarrow } from '../client/use-narrow';
 import { useRoute } from '../client/use-route';
-import { AssistantPanel } from './assistant-panel';
+import {
+  calendarMaterial,
+  mailboxMaterial,
+  rescheduleEvent,
+  saveTask,
+  toAssistantMail,
+  unreadMaterial,
+} from '../client/assistant-actions';
+import { type AssistantHost, AssistantPanel } from './assistant-panel';
 import { BulkBar } from './bulk-bar';
 import { ComposePanel, type ComposeSeed } from './compose-panel';
 import { CalendarPage } from './calendar/calendar-page';
@@ -56,7 +66,7 @@ import { ShortcutsHelp } from './shortcuts-help';
 import { Sidebar } from './sidebar';
 import { StatusNotices } from './status-notices';
 import { TasksPage } from './tasks/tasks-page';
-import { UnifiedPanel } from './unified-panel';
+import { UnifiedHost } from './unified-host';
 
 export { addProposedEvent, deleteReplica, keepSubscribed, suggestAddresses } from '../client/connection';
 
@@ -99,6 +109,8 @@ export function MailApp({
   const [announce, setAnnounce] = useState('');
   const [notifications, setNotifications] = useState<NotificationsResult | 'off'>('off');
   const [route, navigate] = useRoute();
+  const sessions = useMemo(() => new AccountSessions(), []);
+  const external = useMemo(() => new ExternalAccountsApi(), []);
   const narrow = useNarrow();
   const pushBrowser = useMemo(() => browserPush(), []);
   const composeWindow = useRef(0);
@@ -128,25 +140,21 @@ export function MailApp({
   }, []);
 
   useEffect(() => {
-    let active: Ready | null = null;
     let cancelled = false;
     const notify = desktopNotifier(window as never);
-    connect(
-      accountId,
-      () => {
-        setRevision((current) => current + 1);
-      },
-      () => {
-        setAnnounce(t.newMailNotification);
-        if (notify && document.hidden) notify('Nexus Mail', t.newMailNotification);
-      },
-    )
+    sessions
+      .open(
+        accountId,
+        () => {
+          setRevision((current) => current + 1);
+        },
+        () => {
+          setAnnounce(t.newMailNotification);
+          if (notify && document.hidden) notify('Nexus Mail', t.newMailNotification);
+        },
+      )
       .then((connection) => {
-        if (cancelled) connection.stop();
-        else {
-          active = connection;
-          setReady(connection);
-        }
+        if (!cancelled) setReady(connection);
       })
       .catch((error: unknown) => {
         if ((error as { status?: number }).status === 401) window.location.assign('/auth/login');
@@ -154,9 +162,25 @@ export function MailApp({
       });
     return () => {
       cancelled = true;
-      active?.stop();
     };
-  }, [accountId, t.newMailNotification]);
+  }, [sessions, accountId, t.newMailNotification]);
+
+  useEffect(
+    () => () => {
+      void sessions.stopAll();
+    },
+    [sessions],
+  );
+
+  useEffect(() => {
+    const result = new URLSearchParams(window.location.search).get('external');
+    if (!result) return;
+    window.history.replaceState(null, '', window.location.pathname);
+    setToast({
+      text: { added: t.externalAdded, cancelled: t.externalCancelled }[result] ?? t.externalFailed,
+    });
+    if (result === 'added') setUnifiedOpen(true);
+  }, [t.externalAdded, t.externalCancelled, t.externalFailed]);
 
   useEffect(() => {
     if (!ready || !pushBrowser || Notification.permission !== 'granted') return;
@@ -198,6 +222,25 @@ export function MailApp({
     const wanted = settings.defaultIdentityId;
     return [...list].sort((a, b) => Number(b.id === wanted) - Number(a.id === wanted));
   }, [controller, settings.defaultIdentityId]);
+
+  const assistantHost = useMemo<AssistantHost | null>(() => {
+    if (!ready) return null;
+    const calendar = ready.calendar;
+    const inbox = mailboxByRole(state.mailboxes, 'inbox')?.id;
+    const noCalendar = () => Promise.reject(new Error('no calendar'));
+    return {
+      searchMailbox: (question) => mailboxMaterial(ready.api, question),
+      unread: () => (inbox ? unreadMaterial(ready.api, inbox) : Promise.resolve([])),
+      calendar: calendar ? () => calendarMaterial(calendar, new Date()) : null,
+      categories: settings.categories.map((category) => ({ id: category.id, name: category.name })),
+      timeZone: timeZone(),
+      now: () => new Date(),
+      addEvent: (event) => (calendar ? addProposedEvent(calendar, event, timeZone()) : noCalendar()),
+      addTask: (task) => (calendar ? saveTask(calendar, task, timeZone()) : noCalendar()),
+      reschedule: (move) => (calendar ? rescheduleEvent(calendar, move) : noCalendar()),
+      categorize: (emailId, categoryId) => ready.controller.toggleCategory(categoryId, [emailId]),
+    };
+  }, [ready, state.mailboxes, settings.categories]);
 
   const flushOutbox = useCallback(async () => {
     if (!ready || !draftsId || !sentId) return;
@@ -654,7 +697,8 @@ export function MailApp({
               controller.setOutbox((await ready.outbox.list()).length);
             },
           },
-          clearLocalCopy: ready.forget,
+          clearLocalCopy: () => sessions.forgetAll(),
+          external,
           online: state.online,
           connectHost,
           zone,
@@ -971,36 +1015,47 @@ export function MailApp({
         <span className="font-semibold">{t.appName}</span>
         <span className="flex-1" />
         {ready && ready.mailAccounts.length > 1 ? (
-          <>
-            <label className="flex items-center gap-2">
-              <span className="nm-sr-only">{t.account}</span>
-              <select
-                className="rounded-lg border border-line bg-canvas px-2 py-1"
-                value={ready.api.accountId}
-                onChange={(event) => {
-                  setAccountId(event.target.value);
-                }}
-              >
-                {ready.mailAccounts.map((account) => (
-                  <option key={account.id} value={account.id}>
-                    {account.personal ? account.name : `${account.name} (${t.shared})`}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <button
-              type="button"
-              className="rounded-lg px-3 py-1 hover:bg-hover"
-              onClick={() => {
-                setUnifiedOpen(true);
+          <label className="flex items-center gap-2">
+            <span className="nm-sr-only">{t.account}</span>
+            <select
+              className="rounded-lg border border-line bg-canvas px-2 py-1"
+              value={ready.api.accountId}
+              onChange={(event) => {
+                setAccountId(event.target.value);
               }}
             >
-              {t.allInboxes}
-            </button>
-          </>
+              {ready.mailAccounts.map((account) => (
+                <option key={account.id} value={account.id}>
+                  {account.personal ? account.name : `${account.name} (${t.shared})`}
+                </option>
+              ))}
+            </select>
+          </label>
         ) : (
           <span className="text-muted">{name || email}</span>
         )}
+        {ready ? (
+          <button
+            type="button"
+            className="rounded-lg px-3 py-1 hover:bg-hover"
+            onClick={() => {
+              setUnifiedOpen(true);
+            }}
+          >
+            {t.allInboxes}
+          </button>
+        ) : null}
+        {ready && assistant ? (
+          <button
+            type="button"
+            className="rounded-lg px-3 py-1 hover:bg-hover"
+            onClick={() => {
+              setAssistantFor([]);
+            }}
+          >
+            {t.assistant}
+          </button>
+        ) : null}
         <form
           action="/auth/logout"
           method="post"
@@ -1010,7 +1065,7 @@ export function MailApp({
               fetch('/auth/logout', { method: 'POST', headers: { 'x-requested-with': 'nexus' } }).then(
                 (response) => response.json() as Promise<{ location: string }>,
               ),
-              ready?.forget(),
+              sessions.forgetAll(),
               clearServiceWorkerCache(),
             ]).then(([body]) => {
               forgetSession(localStorage);
@@ -1100,6 +1155,8 @@ export function MailApp({
             `/jmap/download/${encodeURIComponent(ready.api.accountId)}/${encodeURIComponent(blobId)}/${encodeURIComponent(fileName)}?accept=${encodeURIComponent(type)}`
           }
           online={state.online}
+          assistant={assistant}
+          assistantContext={compose.replyTo ? [toAssistantMail(compose.replyTo)] : []}
           queue={async (message: QueuedMessage) => {
             await ready.outbox.put(`compose-${String(composeKey)}`, message.kind, message);
             controller.setOutbox((await ready.outbox.list()).length);
@@ -1152,9 +1209,10 @@ export function MailApp({
         />
       ) : null}
       {unifiedOpen && ready ? (
-        <UnifiedPanel
+        <UnifiedHost
           t={t}
-          load={ready.unified}
+          ready={ready}
+          external={external}
           onOpenAccount={(id) => {
             setUnifiedOpen(false);
             setAccountId(id);
@@ -1164,10 +1222,11 @@ export function MailApp({
           }}
         />
       ) : null}
-      {assistantFor && ready ? (
+      {assistantFor && assistantHost ? (
         <AssistantPanel
           t={t}
           conversation={assistantFor}
+          host={assistantHost}
           onClose={() => {
             setAssistantFor(null);
           }}
@@ -1176,11 +1235,6 @@ export function MailApp({
             setAssistantFor(null);
             setCompose(last ? { replyTo: last, own: [email], draft } : { draft });
           }}
-          onEvent={(event) =>
-            quickCalendar
-              ? addProposedEvent(quickCalendar, event, zone)
-              : Promise.reject(new Error('no calendar'))
-          }
         />
       ) : null}
       {toast ? (

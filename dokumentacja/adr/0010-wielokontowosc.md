@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | przyjęta |
+| **Status** | przyjęta; miejsce usługi zmienia ADR-0070 (moduł płaszczyzny sterowania zamiast osobnej aplikacji `connector`) |
 | **Data** | 2026-09-29 |
 
 ## Kontekst

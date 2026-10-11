@@ -141,6 +141,8 @@ describe('proxyAdmin', () => {
     expect(await reach('GET', `organizations/${ORG}/policy`)).toBe(404);
     expect(await reach('PUT', `organizations/${ORG}/policy`)).toBe(404);
     expect(await reach('PUT', `organizations/${ORG}/retention`)).toBe(204);
+    expect(await reach('PUT', `organizations/${ORG}/assistant-policy`)).toBe(404);
+    expect(await reach('GET', `organizations/${ORG}/assistant-policy`)).toBe(404);
   });
 
   it('allows the DNS wizard, reports, limits, mailbox management and platform paths, and nothing around them', async () => {

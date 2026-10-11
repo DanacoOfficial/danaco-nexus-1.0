@@ -3,6 +3,10 @@ import { z } from 'zod';
 
 const secret = z.string().min(32, 'must be at least 32 characters');
 
+/** An empty variable (compose passes unset ones as empty strings) means the setting is absent. */
+const blankAsMissing = <Schema extends z.ZodType>(schema: Schema) =>
+  z.preprocess((value) => (value === '' ? undefined : value), schema);
+
 const list = (item: z.ZodType) =>
   z
     .string()
@@ -165,6 +169,26 @@ const fields = z.object({
     .int()
     .positive()
     .default(64 * 1024 ** 2),
+  CONNECTOR_KEK: blankAsMissing(z.string().optional())
+    .transform((value) =>
+      value
+        ?.split(',')
+        .map((entry) => entry.trim())
+        .filter(Boolean),
+    )
+    .refine(
+      (keys) =>
+        keys === undefined ||
+        (keys.length > 0 && keys.every((key) => Buffer.from(key, 'base64').length === 32)),
+      'must list 32-byte base64 keys',
+    ),
+  GOOGLE_OAUTH_CLIENT_ID: blankAsMissing(z.string().min(1).optional()),
+  GOOGLE_OAUTH_CLIENT_SECRET: blankAsMissing(z.string().min(1).optional()),
+  MICROSOFT_OAUTH_CLIENT_ID: blankAsMissing(z.string().min(1).optional()),
+  MICROSOFT_OAUTH_CLIENT_SECRET: blankAsMissing(z.string().min(1).optional()),
+  MICROSOFT_OAUTH_TENANT: z.string().min(1).default('common'),
+  EXTERNAL_OAUTH_REDIRECT_URL: blankAsMissing(z.url({ protocol: /^https?$/ }).optional()),
+  EXTERNAL_ACCOUNTS_MAX: z.coerce.number().int().min(0).max(50).default(10),
   /** TLS endpoints (`host:port`, implicit TLS) whose certificate validity monitoring reports. */
   MONITOR_CERTIFICATE_TARGETS: list(z.string().regex(/^[^:\s]+:\d{1,5}$/)),
 });

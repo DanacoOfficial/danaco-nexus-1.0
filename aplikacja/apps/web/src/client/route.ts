@@ -19,6 +19,7 @@ export const SETTINGS_SECTIONS = [
   'notifications',
   'appPasswords',
   'connect',
+  'accounts',
   'offline',
 ] as const;
 export type SettingsSection = (typeof SETTINGS_SECTIONS)[number];

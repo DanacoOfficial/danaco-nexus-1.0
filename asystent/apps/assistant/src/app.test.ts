@@ -1,12 +1,5 @@
 import 'reflect-metadata';
 import type { INestApplication } from '@nestjs/common';
-import {
-  type Chunk,
-  ModelGateway,
-  type ProviderAdapter,
-  ProviderError,
-  RateLimiter,
-} from '@nexus-mail/model-gateway';
 import { createLocalJWKSet, exportJWK, generateKeyPair, SignJWT } from 'jose';
 import request from 'supertest';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
@@ -14,9 +7,16 @@ import type { AssistantEvent } from './assistant.controller.js';
 import { tokenVerifier } from './auth.js';
 import { createApp } from './bootstrap.js';
 import { loadConfig } from './config.js';
+import { type Chunk, type NexusAssistant, NexusAssistantError } from './nexus-assistant.js';
+import { RateLimiter } from './rate-limit.js';
 
 const ISSUER = 'https://home.example.com';
-const config = loadConfig({ HOME_ISSUER: ISSUER, MAX_INPUT_CHARS: '1000', RATE_LIMIT_BURST: '2' });
+const config = loadConfig({
+  HOME_ISSUER: ISSUER,
+  NEXUS_API_URL: 'https://nexus.example',
+  MAX_INPUT_CHARS: '1000',
+  RATE_LIMIT_BURST: '2',
+});
 
 let sign: (claims: { sub?: string; aud?: string; scope?: string; client?: string }) => Promise<string>;
 let verify: ReturnType<typeof tokenVerifier>;
@@ -29,7 +29,7 @@ beforeAll(async () => {
   verify = tokenVerifier(config, createLocalJWKSet({ keys: [jwk] }));
   sign = (claims) => {
     const jwt = new SignJWT({
-      scope: claims.scope ?? 'openid nexus.mail',
+      scope: claims.scope ?? 'openid nexus.mail nexus.assistant',
       client_id: claims.client ?? 'nexus-mail-web',
       ...(claims.sub ? { sub: claims.sub } : {}),
     })
@@ -42,9 +42,8 @@ beforeAll(async () => {
   };
 });
 
-function provider(id: string, chunks: Chunk[], error?: { at: number; value: Error }): ProviderAdapter {
+function assistant(chunks: Chunk[], error?: { at: number; value: Error }): NexusAssistant {
   return {
-    id,
     async *stream() {
       for (const [index, chunk] of chunks.entries()) {
         if (error?.at === index) throw error.value;
@@ -64,12 +63,12 @@ const MAIL = {
 
 let app: INestApplication | null = null;
 
-async function start(providers: ProviderAdapter[], limiter = new RateLimiter(2, 1)) {
+async function start(nexus: NexusAssistant, limiter = new RateLimiter(2, 1)) {
   const events: AssistantEvent[] = [];
   app = await createApp(
     config,
     {
-      gateway: new ModelGateway(providers),
+      assistant: nexus,
       limiter,
       verify,
       log: (event) => events.push(event),
@@ -96,7 +95,7 @@ const ANSWER: Chunk[] = [
 
 describe('POST /v1/assistant/:task', () => {
   it('streams the answer, the confirmed-only proposals and logs no content', async () => {
-    const { server, events } = await start([provider('ollama', ANSWER)]);
+    const { server, events } = await start(assistant(ANSWER));
     const response = await request(server)
       .post('/v1/assistant/summarize')
       .set('authorization', `Bearer ${await sign({ sub: 'u1' })}`)
@@ -104,7 +103,7 @@ describe('POST /v1/assistant/:task', () => {
     expect(response.status).toBe(200);
     expect(response.headers['content-type']).toContain('text/event-stream');
     const text = response.text;
-    expect(text).toContain('event: start\ndata: {"provider":"ollama"}');
+    expect(text).toContain('event: start\ndata: {}');
     expect(text).toContain('event: text\ndata: {"text":"Spotkanie jutro. "}');
     expect(text).toContain('"type":"create_event"');
     expect(text).toContain('"requiresConfirmation":true');
@@ -114,7 +113,7 @@ describe('POST /v1/assistant/:task', () => {
       expect.objectContaining({
         event: 'assistant.request',
         task: 'summarize',
-        provider: 'ollama',
+        started: true,
         outcome: 'ok',
         inputChars:
           MAIL.from.length +
@@ -128,7 +127,7 @@ describe('POST /v1/assistant/:task', () => {
   });
 
   it('rejects missing, malformed and foreign tokens with a Bearer challenge', async () => {
-    const { server } = await start([provider('ollama', ANSWER)]);
+    const { server } = await start(assistant(ANSWER));
     const missing = await request(server)
       .post('/v1/assistant/summarize')
       .send({ messages: [MAIL] });
@@ -188,7 +187,7 @@ describe('POST /v1/assistant/:task', () => {
   });
 
   it('validates the task, the body and the input size', async () => {
-    const { server } = await start([provider('ollama', ANSWER)]);
+    const { server } = await start(assistant(ANSWER));
     const token = `Bearer ${await sign({ sub: 'u1' })}`;
     const unknown = await request(server)
       .post('/v1/assistant/forward')
@@ -217,7 +216,7 @@ describe('POST /v1/assistant/:task', () => {
   });
 
   it('answers unknown routes and malformed bodies with problem documents', async () => {
-    const { server } = await start([provider('ollama', ANSWER)]);
+    const { server } = await start(assistant(ANSWER));
     const unknown = await request(server).get('/v1/unknown');
     expect(unknown.status).toBe(404);
     expect(unknown.headers['content-type']).toContain('application/problem+json');
@@ -235,7 +234,7 @@ describe('POST /v1/assistant/:task', () => {
   });
 
   it('limits requests per user with Retry-After', async () => {
-    const { server } = await start([provider('ollama', ANSWER)], new RateLimiter(1, 6));
+    const { server } = await start(assistant(ANSWER), new RateLimiter(1, 6));
     const token = `Bearer ${await sign({ sub: 'u1' })}`;
     expect(
       (
@@ -253,13 +252,12 @@ describe('POST /v1/assistant/:task', () => {
     expect(limited.headers['retry-after']).toBe('10');
   });
 
-  it('answers 503 when no provider answers and 500 on an unexpected failure', async () => {
-    const down = provider('ollama', [], undefined);
-    down.stream = async function* () {
-      yield* [];
-      throw new ProviderError('ollama', 0, 'down');
-    };
-    const { server, events } = await start([down]);
+  it('answers 503 when the Nexus assistant does not answer and 500 on an unexpected failure', async () => {
+    const down = assistant([{ type: 'done', reason: 'stop' }], {
+      at: 0,
+      value: new NexusAssistantError(0, 'down'),
+    });
+    const { server, events } = await start(down);
     const token = `Bearer ${await sign({ sub: 'u1' })}`;
     const unavailable = await request(server)
       .post('/v1/assistant/summarize')
@@ -267,9 +265,9 @@ describe('POST /v1/assistant/:task', () => {
       .send({ messages: [MAIL] });
     expect(unavailable.status).toBe(503);
     expect(unavailable.text).not.toContain('down');
-    expect(events[0]).toMatchObject({ outcome: 'failed', provider: null });
+    expect(events[0]).toMatchObject({ outcome: 'failed', started: false });
     await app?.close();
-    const crashed = await start([provider('ollama', ANSWER, { at: 0, value: new Error('bug') })]);
+    const crashed = await start(assistant(ANSWER, { at: 0, value: new Error('bug') }));
     const failure = await request(crashed.server)
       .post('/v1/assistant/summarize')
       .set('authorization', token)
@@ -278,33 +276,32 @@ describe('POST /v1/assistant/:task', () => {
   });
 
   it('ends a stream interrupted after the first chunk with an error event', async () => {
-    const broken = provider('ollama', ANSWER, { at: 1, value: new ProviderError('ollama', 503, 'cut') });
-    const { server, events } = await start([broken]);
+    const broken = assistant(ANSWER, { at: 1, value: new NexusAssistantError(503, 'cut') });
+    const { server, events } = await start(broken);
     const response = await request(server)
       .post('/v1/assistant/reply')
       .set('authorization', `Bearer ${await sign({ sub: 'u1' })}`)
       .send({ messages: [MAIL], question: 'Odpowiedz krótko' });
     expect(response.status).toBe(200);
     expect(response.text).toContain('event: error\ndata: {"type":"interrupted"}');
-    expect(events[0]).toMatchObject({ outcome: 'failed', provider: 'ollama' });
+    expect(events[0]).toMatchObject({ outcome: 'failed', started: true });
   });
 
-  it('stops the model when the client goes away', async () => {
+  it('stops the Nexus assistant when the client goes away', async () => {
     let aborted = false;
-    const slow: ProviderAdapter = {
-      id: 'ollama',
-      async *stream(modelRequest) {
+    const slow: NexusAssistant = {
+      async *stream(assistantRequest) {
         yield { type: 'text', text: 'a' };
         await new Promise<void>((resolve) => {
-          modelRequest.signal?.addEventListener('abort', () => {
+          assistantRequest.signal?.addEventListener('abort', () => {
             aborted = true;
             resolve();
           });
         });
-        throw new ProviderError('ollama', 0, 'aborted');
+        throw new NexusAssistantError(0, 'aborted');
       },
     };
-    const { events } = await start([slow]);
+    const { events } = await start(slow);
     await app?.listen(0, '127.0.0.1');
     const url = `${await app?.getUrl()}/v1/assistant/summarize`;
     const client = new AbortController();
@@ -325,7 +322,7 @@ describe('POST /v1/assistant/:task', () => {
 
 describe('GET /health', () => {
   it('reports the service as up', async () => {
-    const { server } = await start([provider('ollama', ANSWER)]);
+    const { server } = await start(assistant(ANSWER));
     expect((await request(server).get('/health')).body).toEqual({ status: 'ok' });
   });
 });

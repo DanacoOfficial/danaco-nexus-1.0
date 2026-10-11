@@ -1,6 +1,7 @@
 import {
   type AuthContext,
   controlPlaneMailTokens,
+  HOME_SCOPE,
   type KeyValue,
   type MailTokenExchange,
   OidcClient,
@@ -9,12 +10,16 @@ import {
 import { Redis } from 'ioredis';
 import { webConfig } from './config';
 
+/** Scope of Nexus Home tokens for the Nexus assistant, which Nexus Mail's own assistant service calls on the person's behalf. */
+export const ASSISTANT_SCOPE = 'nexus.assistant';
+
 export interface Runtime {
   auth: AuthContext;
   mailTokens: MailTokenExchange;
   jmapUrl: string;
   publicOrigin: string;
   accountCenterUrl: string;
+  controlPlaneUrl: string;
   /** Base URL of the assistant service, or null when it is not deployed. */
   assistantUrl: string | null;
   /** Public host of the mail server for other programs, or null when it follows from the mailbox address. */
@@ -33,8 +38,15 @@ export function runtime(): Runtime {
   const sessions = new SessionStore(kv, key, config.SESSION_TTL_DAYS * 86_400);
   const oidc = new OidcClient(config.HOME_ISSUER, config.OIDC_CLIENT_ID);
   current = {
-    auth: { oidc, sessions, key, publicUrl: config.PUBLIC_URL },
+    auth: {
+      oidc,
+      sessions,
+      key,
+      publicUrl: config.PUBLIC_URL,
+      ...(config.ASSISTANT_URL ? { scope: `${HOME_SCOPE} ${ASSISTANT_SCOPE}` } : {}),
+    },
     mailTokens: controlPlaneMailTokens(config.CONTROL_PLANE_URL),
+    controlPlaneUrl: config.CONTROL_PLANE_URL,
     jmapUrl: config.JMAP_URL,
     publicOrigin: new URL(config.PUBLIC_URL).origin,
     accountCenterUrl: config.ACCOUNT_CENTER_URL,
