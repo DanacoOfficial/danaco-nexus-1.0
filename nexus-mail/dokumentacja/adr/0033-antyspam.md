@@ -29,3 +29,14 @@ dochodzić bez opóźnienia, a ochronę przed spamem dają uwierzytelnianie nada
 - Zmiana czasu greylistingu to zmiana zmiennej i ponowne nałożenie planu.
 - Skuteczność filtra trzeba ocenić na ruchu produkcyjnym (kwarantanna w portalu, ADR-0029); wynik oceny może uzasadnić własne reguły.
 - Antywirus (ClamAV przez milter) jest osobnym mechanizmem; na hoście wymaga zatwierdzenia pakietu `clamav-milter` przez właściciela.
+
+## Dopisek z 11.10.2026 (A2): stan Bayesa i DNSBL, greylisting, ARC
+
+- **Bayes i DNSBL** działają na ustawieniach domyślnych Stalwarta. Plan nie ustawia ich jawnie, a repozytorium nie ma testu, który potwierdzałby
+  uczenie klasyfikatora ani odpytywanie list; potwierdzenie na żywym serwerze jest wpisem w `dokumentacja/blokady.md`.
+- **Greylisting wyłączony** jest wariantem wykonawców uzasadnionym powyżej, a nie decyzją właściciela. Zlecenie (F4) wymienia greylisting; odstępstwo
+  wymaga potwierdzenia właściciela (ścieżka „analiza, tabela, wybór, ADR” z rozdz. 11 zlecenia). Przy zmianie decyzji wystarczy
+  `SPAM_GREYLIST_MINUTES` (pole `greylistFor` w `SP/plan.ts`).
+- **ARC**: plan włącza tylko weryfikację łańcucha (`SenderAuth.arcVerify`). Pieczętowania ARC wiadomości przekazywanych (listy, przekierowania Sieve) nie
+  skonfigurowano: nazwy obiektów pieczętowania w schemacie Stalwarta 0.16.24 nie zostały potwierdzone na serwerze (wpis w `dokumentacja/blokady.md`),
+  a wpisanie niepotwierdzonego obiektu mogłoby odrzucić cały plan przy nakładaniu. Do czasu potwierdzenia Nexus Mail nie pieczętuje ARC.

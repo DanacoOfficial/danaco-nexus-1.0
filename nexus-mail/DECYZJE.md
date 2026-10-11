@@ -40,6 +40,8 @@ Pełne zapisy: `dokumentacja/adr/`. Każdy zapis zawiera kontekst, tabelę poró
 | [0039](dokumentacja/adr/0039-raporty-dmarc-i-tls-rpt.md) | Raporty DMARC i TLS-RPT zbiera i parsuje płaszczyzna sterowania. |
 | [0040](dokumentacja/adr/0040-wylogowanie-z-nexus-home.md) | Back-channel logout z Nexus Home unieważnia tokeny poczty. |
 | [0041](dokumentacja/adr/0041-eksport-skrzynki.md) | Eksport skrzynki w formacie mboxrd. |
+| [0042](dokumentacja/adr/0042-limit-skrzynek-na-przegladarke.md) | Limit zakładania skrzynek na przeglądarkę (ciasteczko z podpisanym identyfikatorem) obok limitów na adres sieciowy i sesję. |
+| [0043](dokumentacja/adr/0043-limity-wysylki-organizacji-i-skrzynek.md) | Limity wysyłki organizacji i skrzynek ustawiane w płaszczyźnie sterowania i nakładane na serwer poczty. |
 | [0050](dokumentacja/adr/0050-edytor-html-tiptap.md) | Edytor HTML wiadomości to TipTap 3 z własnym paskiem narzędzi, węzłem podpisu i obrazami zamienianymi na części `cid:` przy wysyłce. |
 | [0051](dokumentacja/adr/0051-dane-uzytkownika-w-skrzynce.md) | Kategorie, przypięcia, terminy i odłożenie to słowa kluczowe JMAP; ustawienia i szablony to wiadomości w ukrytych folderach skrzynki. |
 | [0052](dokumentacja/adr/0052-praca-offline.md) | Offline: replika IndexedDB, kolejka wychodząca z dostarczeniem po powrocie sieci i service worker z powłoką aplikacji. |
@@ -55,6 +57,12 @@ Pełne zapisy: `dokumentacja/adr/`. Każdy zapis zawiera kontekst, tabelę poró
 | [0072](dokumentacja/adr/0072-tryb-lokalny-asystenta-i-zadania-asystenta.md) | Tryb lokalny zastąpiony przez ADR-0073; zadania kalendarza i produktywności z potwierdzeniem i korpus prompt injection obowiązują dalej. |
 | [0073](dokumentacja/adr/0073-asystent-wylacznie-przez-asystenta-nexusa.md) | Asystent wyłącznie przez asystenta Nexusa (decyzja właściciela 11.10.2026): bez bramy modeli, Ollamy i trybu lokalnego, usługa `assistant` jako cienki pośrednik; w interfejsie „Nexus”, bez nazwy „Copilot”. |
 | [0074](dokumentacja/adr/0074-brama-powiadomien-push.md) | Brama powiadomień push w płaszczyźnie sterowania: JMAP push z adresem bramy, FCM i APNs, powiadomienie bez treści; nową pocztą jest tylko `EmailDelivery`, zaległe powiadomienia wysyła zadanie co minutę. |
+| [0075](dokumentacja/adr/0075-katalogi-tekstow-aplikacji.md) | Katalogi tekstów: własne w web i panelach, wspólny pakiet `@nexus-mail/i18n` w aplikacjach natywnych. |
+| [0076](dokumentacja/adr/0076-poswiadczenie-stron-rezerwacji.md) | Zgoda osoby i token usługowy webmaila pozwalają stronie rezerwacji działać bez sesji właściciela; zmienia ADR-0061. |
+| [0077](dokumentacja/adr/0077-posrednik-obrazow-i-kalendarzy.md) | Pośrednik obrazów zdalnych i kalendarzy publikowanych w płaszczyźnie sterowania dla klientów natywnych. |
+| [0078](dokumentacja/adr/0078-katalog-kluczy-openpgp.md) | Web Key Directory (metoda zaawansowana) obsługuje płaszczyzna sterowania; klucze publikuje osoba. |
+| [0079](dokumentacja/adr/0079-trasa-aktualizacji-desktopu.md) | Trasa `/desktop-releases/` w płaszczyźnie sterowania czyta manifest wydania i odpowiada w formacie aktualizatora Tauri. |
+| [0080](dokumentacja/adr/0080-odstepstwa-od-struktury-zlecenia.md) | Zapis odstępstw: jedno repozytorium z pięcioma składnikami zamiast sześciu, brama Caddy zamiast Nginx. |
 
 
 - 2026-09-30 — ADR-0023: konta innych dostawców (IMAP/SMTP) tylko w klientach natywnych; webmail obsługuje konta Nexus i skrzynki udostępnione przez JMAP, serwer nie przechowuje poświadczeń cudzych kont.
