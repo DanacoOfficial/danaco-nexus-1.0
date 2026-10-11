@@ -1,6 +1,6 @@
 # Model zagrożeń Nexus One (STRIDE)
 
-Zakres: przeglądarka (nakładka Chromium), Nexus Account (+ Sync), Nexus Cloud, Nexus Copilot
+Zakres: przeglądarka (nakładka Chromium), Nexus Account (+ Sync), Nexus Cloud (wycofany, ADR-0041), asystent (rozmowy Nexusa, ADR-0043; usługa `nexus-copilot` wycofana)
 (`assistant`), serwer aktualizacji, infrastruktura (`nexus-infra`). Stan na 2026-09-30,
 uzupełniony 2026-10-01 o integrację z Danaco Nexus (ADR-0041–0049): konto, asystent i pliki
 to usługi Nexusa, przeglądarka jest ich klientem OIDC.

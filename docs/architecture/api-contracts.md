@@ -33,7 +33,8 @@ Ten dokument opisuje zasady i przegląd zasobów; szczegóły pól — w tych sp
 > Od ADR-0051 konta, hasła, MFA, passkeys, SSO, plany, poczta i portal są w Nexus Home (umowa kont:
 > repozytorium główne, `umowy/konta`). W Account API zostają: `/oauth2/*` i `/v1/accountcapabilities:batchGet`
 > (fasada Gaia z wymianą tokenu Home), `/.well-known/jwks.json`, `/v1/me/sync`, `/v1/me/family/*`,
-> `/health/*` oraz Sync na osobnym porcie. Pozostałe wiersze poniżej opisują stan sprzed ADR-0051.
+> `/health/*` oraz Sync na osobnym porcie. Pozostałe wiersze poniżej opisują stan sprzed ADR-0051 (opis historyczny).
+> Sekcje Cloud API i Assistant API dalej w tym pliku opisują usługi wycofane (ADR-0041, ADR-0043).
 
 | Metoda i ścieżka | Opis |
 |---|---|

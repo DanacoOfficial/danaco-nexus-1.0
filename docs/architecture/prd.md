@@ -5,7 +5,7 @@
 | Wersja dokumentu | 1.0 |
 | Data | 2026-09-29 |
 | Właściciel | Nexus One Product |
-| Zakres | Nexus One Browser, Nexus Account (z Sync), Nexus Cloud, asystent AI (marka „Nexus Copilot”), Nexus Design System, Nexus Infra |
+| Zakres | Nexus One Browser, Nexus Account (z Sync), Nexus Cloud, asystent AI („Asystent Nexus”; nazwa „Nexus Copilot” wypadła, ADR-0043), Nexus Design System, Nexus Infra |
 
 > **Zmiany od 2026-10-01 (decyzje właściciela):** Nexus One należy do pakietu Danaco Nexus —
 > jedno konto, ten sam asystent („Asystent Nexus”, historia wspólna z aplikacją Nexus) i ta sama
@@ -14,6 +14,17 @@
 > (jak OneDrive) i edycję plików bezpośrednio w chmurze (ADR-0047). Profile firmowe i rodzinne
 > dostają zasady od konta Nexus (ADR-0048). Platformy pierwszego wydania: Windows, Linux, macOS,
 > Android (ADR-0040). Poniższe wymagania czytać z tymi zmianami.
+>
+> **Nota z 11.10.2026 (treść wymagań bez zmian; zmiana PRD wymaga właściciela):**
+> - Konta (§3.2, AC-01…AC-10) prowadzi Nexus Home, plany i płatności tylko Home (ADR-0051, pozycje rejestru 19, 20).
+>   Nexus One zachowuje fasadę Gaia, wymianę tokenu i Sync.
+> - Pliki (§3.4, CL-01…CL-08) to API plików Nexusa (ADR-0041); usługa `nexus-cloud` jest wycofana. Kopia profilu
+>   (CL-05, CL-09) czeka na pytanie P-K3 (ADR-0055).
+> - Asystent (§3.5): rozmowy Nexusa (ADR-0043); AI-01, AI-02, AI-06 wykonuje Nexus, a tryb lokalny z AI-05 zastąpiły
+>   rozmowy incognito; pytanie P-K2 (§7.2, ADR-0054).
+> - Platformy (§4): Android należy do pierwszego wydania (ADR-0040 pkt 5), mimo §5; AppImage i ARM czekają na decyzję
+>   (ADR-0052, ADR-0057); wersja Chromium czeka na decyzję 155/156 (ADR-0058).
+> - Persona Rodzic: filtr z zasad Chromium od Nexusa (ADR-0059); kontrola czasu czeka na decyzję (ADR-0060).
 
 ## 1. Cel produktu
 

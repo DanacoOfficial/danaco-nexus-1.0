@@ -50,5 +50,7 @@ ADR-0043 zostawiał w Nexus One Account własne konta „o ile Nexus ich nie prz
 - Lokalny stos `infrastruktura/compose` (portale Account, Cloud, asystent i E2E F14) opierał się na logowaniu
   hasłem w portalu Account; usunięty 11.10.2026 razem z `chmura/` i `asystent/` (Cloud i Copilot są
   wycofane, ADR-0043). E2E na obecną architekturę: `infrastruktura/e2e/nexus-one.spec.ts`.
+- Uzupełnienie 11.10.2026 (ADR-0062): Sync nie sprawdza planu płatnego; tabela `account.subscriptions` i typ `plan` nie są
+  czytane (migracja `0005` jest jedyną zmianą); `PLAN_LIMITS` w `plans.ts` to zapas na wypadek odpowiedzi Home bez `limity`.
 - Filtry rodzinne i widok danych Sync nie miały klienta po usunięciu portalu: panel w Nexus Home przejmuje je
   w ADR-0059 (rodzina i organizacje w Nexusie, dane Sync przez wewnętrzne punkty Sync).
