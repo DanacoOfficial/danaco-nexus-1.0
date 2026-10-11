@@ -146,8 +146,8 @@ artefakt_aplikacji() {
   done >"$wersja/$NEXUS_MAIL_STOS/obrazy.id"
   powiedz "obrazy wersji: $(cut -d' ' -f1 "$wersja/$NEXUS_MAIL_STOS/obrazy.id" | paste -sd' ' -)"
 
-  # The images of this release run once as an isolated Compose project (no published ports) and the
-  # databases survive a dump and restore; NEXUS_MAIL_BEZ_DYMU_COMPOSE skips the step.
+  # The images of this release run once as an isolated Compose project (no published ports) until every
+  # service is healthy; NEXUS_MAIL_BEZ_DYMU_COMPOSE skips the step.
   if [ "$BEZ_BRAMKI" != --bez-bramki ] && [ -z "${NEXUS_MAIL_BEZ_DYMU_COMPOSE:-}" ]; then
     powiedz "--- test dymny Compose na obrazach wersji (scripts/smoke.sh) ---"
     (cd infrastruktura && REGISTRY=nexus-mail TAG="$ZNACZNIK" scripts/smoke.sh) >>"$DZIENNIK" 2>&1

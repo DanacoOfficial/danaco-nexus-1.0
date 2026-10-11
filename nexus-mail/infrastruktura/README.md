@@ -5,7 +5,7 @@
 Wdrożenie Nexus Mail na jednym hoście: Docker Compose (`compose/`), stos etapów na danaco-nexus i haki wydań
 (`deploy/`), skrypty kontrolne i konserwacyjne (`scripts/`), pomiary (`perf/`). Pozostałe elementy dawnego planu F15 nie
 istnieją i nie są obiecywane: Helm i Terraform usunięto (ADR-0034), kopii zapasowych nie ma (decyzja właściciela z
-11.10.2026, `backup/README.md`), a CI zastępuje bramka lokalna wydań (`deploy/wydania/aplikacja.sh`).
+11.10.2026), a CI zastępuje bramka lokalna wydań (`deploy/wydania/aplikacja.sh`).
 
 ## Kto korzysta
 
@@ -20,7 +20,7 @@ Administrator hosta, skrypty wydań (`repozytorium/wydania`) i programiści stos
 | Kontrole statyczne: modele Compose, shellcheck skryptów, konfiguracja Prometheusa | `make check` |
 | Uruchomienie produkcyjne | `cp compose/.env.example compose/.env`, uzupełnić, `docker compose -f compose/compose.yaml up -d` |
 | Uruchomienie deweloperskie (porty 127.0.0.1 z tabeli CLAUDE.md, bez Caddy) | `docker compose -f compose/compose.yaml -f compose/compose.dev.yaml up -d` |
-| Test dymny: zdrowy stos i zrzut z odtworzeniem baz na izolowanym projekcie | `scripts/smoke.sh` |
+| Test dymny: start stosu do zdrowia na izolowanym projekcie | `scripts/smoke.sh` |
 | Etap na danaco-nexus (produkcja, przedsionek) | `deploy/stos/README.md` |
 
 ## Kolejność startu
@@ -97,7 +97,6 @@ administratora oraz `scenariusz_poczty.py` w teście dymnym wydania.
 | `deploy/` | stos etapów na danaco-nexus i haki wydań | zespół (git) | tak |
 | `scripts/` | konserwacja, klucze deweloperskie, test dymny | zespół (git) | tak |
 | `perf/` | generatory obciążenia i procedura pomiarów | zespół (git) | tak |
-| `backup/` | narzędzie ręczne do zrzutu stosu lokalnego (brak kopii produkcji) | zespół (git) | tak |
 | `dokumentacja/` | opis katalogu dokumentacji infrastruktury | zespół (git) | tak |
 | `CHANGELOG.md`, `LICENSE` | historia zmian i licencja | zespół (git) | tak |
 
