@@ -364,32 +364,6 @@ export class PortalService {
     return this.controlPlane.setRetention(organizationId, retentionDays);
   }
 
-  /** Assistant policy of the organization; one without a replica in the control plane has no restriction. */
-  async assistantPolicy(subject: string, organizationId: string): Promise<{ localOnly: boolean }> {
-    await this.guard(subject, 'policies.read', organizationId, null);
-    try {
-      return await this.controlPlane.assistantPolicy(organizationId);
-    } catch (error) {
-      if (error instanceof UpstreamError && error.status === 404) return { localOnly: false };
-      throw error;
-    }
-  }
-
-  async setAssistantPolicy(
-    subject: string,
-    organizationId: string,
-    localOnly: boolean,
-  ): Promise<{ localOnly: boolean }> {
-    await this.guard(
-      subject,
-      'policies.write',
-      organizationId,
-      JSON.stringify({ assistantLocalOnly: localOnly }),
-    );
-    await this.requireOrganization(organizationId);
-    return this.controlPlane.setAssistantPolicy(organizationId, localOnly);
-  }
-
   /**
    * Summary of the organization for the portal's first tab. A section whose service does not answer
    * is `null`, so the summary still shows which service is down; the cause is not passed on.
