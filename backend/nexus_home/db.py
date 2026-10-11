@@ -62,8 +62,8 @@ class Database:
         self.sessions = async_sessionmaker(self.engine, expire_on_commit=False)
 
     async def create_schema(self) -> None:
-        """Tworzy brakujące tabele i kolumny modułów; w PostgreSQL pod blokadą doradczą."""
-        from nexus_home.models import extra_columns
+        """Tworzy brakujące tabele, kolumny i indeksy modułów; w PostgreSQL pod blokadą doradczą."""
+        from nexus_home.models import extra_columns, extra_indexes
 
         columns = extra_columns()
         async with self.engine.begin() as connection:
@@ -79,6 +79,8 @@ class Database:
                             f"ALTER TABLE {table} ADD COLUMN {column} {pg_type if postgres else sqlite_type}"
                         )
                     )
+            for statement in extra_indexes():
+                await connection.execute(text(statement))
 
     @asynccontextmanager
     async def session(self) -> AsyncIterator[AsyncSession]:
