@@ -90,10 +90,15 @@ Nowe wydanie trafia najpierw do katalogu przedsionka, po kontroli do katalogu pr
 |---|---|---|
 | `repo/dists`, `repo/pool`, `repo/rpm`, `repo/nexus-one.asc`, `repo/nexus-one.repo` | repozytoria apt i dnf podpisane kluczem pakietów | `../publish-packages.sh` |
 | `repo/linux/nexus-one-<wersja>-amd64.tar.xz` | archiwum Linux | `../publish-packages.sh` |
-| `repo/windows/NexusOneSetup.exe` | stały adres pobierania Windows (metainstalator aktualizatora) | `../publish-windows.sh` |
-| `repo/windows/NexusOne-<wersja>-win-x64.exe`, `SHA256SUMS-win-x64` | pełny instalator i sumy | `../publish-windows.sh` |
-| `repo/windows/nexus-one-<wersja>-win-x64.crx3` | pakiet CRX3 pobierany przez aktualizator | `../publish-windows.sh` |
+| `repo/windows/NexusOneSetup.exe`, `repo/windows/SHA256SUMS-win-x64` | stały adres pobierania Windows (metainstalator aktualizatora); kopia zapisywana wyłącznie przy wydaniu na produkcję | `../publish-windows.sh produkcja` |
+| `repo/windows/<etap>/NexusOneSetup.exe`, `NexusOne-<wersja>-win-x64.exe`, `SHA256SUMS-win-x64` | metainstalator, pełny instalator i sumy danego etapu (`przedsionek` albo `produkcja`) | `../publish-windows.sh` |
+| `repo/windows/<etap>/nexus-one-<wersja>-win-x64.crx3` | pakiet CRX3 pobierany przez aktualizator etapu (adres w katalogu Omaha etapu) | `../publish-windows.sh` |
 | `repo/wydania.json` | wykaz pobrań dla strony produktu (wersje, sumy SHA-256, adresy, zmiany dla użytkownika) | oba skrypty (`katalog-wydan.py`) |
+
+Etapy dzielą katalog `repo/`, dlatego pliki Windows mają podkatalog etapu: wydanie na przedsionek nie nadpisuje
+stałego adresu pobierania ani instalatora produkcji. Wykaz `wydania.json` (zapisywany tylko na produkcji) wskazuje
+`repo/windows/NexusOneSetup.exe` i `repo/windows/produkcja/NexusOne-<wersja>-win-x64.exe`; strona Home czyta adresy z wykazu,
+więc `strona/pobieranie/nexus-one.json` nie wymaga zmiany.
 
 Adresy publiczne (produkcja): `https://api.danaco-nexus.pl/nexus-one2/update/repo/…`. Prefiks `/nexus-one2` zostaje:
 jest wkompilowany w wydane przeglądarki, a nazwa pliku instalatora go nie dotyczy, więc plik nie ma już członu „2”.
