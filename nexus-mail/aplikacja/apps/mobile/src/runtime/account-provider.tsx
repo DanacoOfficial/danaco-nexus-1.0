@@ -193,5 +193,4 @@ export async function forgetAccount(store: SqliteStore): Promise<void> {
   await store.wipe();
   kv.removeItem(ACCOUNT_KEY);
   kv.removeItem(IDENTITIES_KEY);
-  kv.removeItem('push.registration');
 }

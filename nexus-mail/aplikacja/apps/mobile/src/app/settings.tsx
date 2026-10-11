@@ -7,7 +7,7 @@ import { THEME_NAMES, type ThemeChoice } from '../appearance';
 import { Screen } from '../components/screen';
 import { useAccount, forgetAccount } from '../runtime/account-provider';
 import { signOut } from '../runtime/auth';
-import { disablePush, enablePush } from '../runtime/push-service';
+import { disablePush, enablePush, releasePush } from '../runtime/push-service';
 import { useUi } from '../runtime/ui-context';
 import { biometricAvailable } from '../security/biometric';
 
@@ -76,7 +76,7 @@ export default function SettingsScreen() {
   /** Signing out removes the push registration first, so a signed-out phone stops getting notifications. */
   const leave = async () => {
     try {
-      if (account) await disablePush(account);
+      await releasePush(account);
     } catch {
       // Without a connection the registration cannot be removed now; signing out must still work.
     }
