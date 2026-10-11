@@ -1,7 +1,6 @@
 import {
   type AuthContext,
   controlPlaneMailTokens,
-  HOME_SCOPE,
   type KeyValue,
   type MailTokenExchange,
   OidcClient,
@@ -9,9 +8,6 @@ import {
 } from '@nexus-mail/bff';
 import { Redis } from 'ioredis';
 import { webConfig } from './config';
-
-/** Scope of Nexus Home tokens for the Nexus assistant, which Nexus Mail's own assistant service calls on the person's behalf. */
-export const ASSISTANT_SCOPE = 'nexus.assistant';
 
 export interface Runtime {
   auth: AuthContext;
@@ -43,7 +39,6 @@ export function runtime(): Runtime {
       sessions,
       key,
       publicUrl: config.PUBLIC_URL,
-      ...(config.ASSISTANT_URL ? { scope: `${HOME_SCOPE} ${ASSISTANT_SCOPE}` } : {}),
     },
     mailTokens: controlPlaneMailTokens(config.CONTROL_PLANE_URL),
     controlPlaneUrl: config.CONTROL_PLANE_URL,
