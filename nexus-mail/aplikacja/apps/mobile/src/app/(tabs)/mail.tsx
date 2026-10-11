@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Pressable, RefreshControl, Text, View } from 'react-native';
 import { FlashList } from '@shopify/flash-list';
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import {
   Button,
   EmptyState,
@@ -107,6 +107,14 @@ export default function MailScreen() {
   const [picker, setPicker] = useState<Picker>(null);
   const [managing, setManaging] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
+  // A link from a note opens this screen with the title of the message in the search.
+  const { q: requested } = useLocalSearchParams<{ q?: string }>();
+  useEffect(() => {
+    if (requested) {
+      setTyped(requested);
+      setSearching(true);
+    }
+  }, [requested]);
   const selecting = selected.size > 0;
 
   const activeId = folderId ?? inbox?.id ?? null;
@@ -417,39 +425,45 @@ export default function MailScreen() {
           setPicker(null);
         }}
         title={
-          picker === 'move' ? t('mail.moveTo') : picker === 'mailboxes' ? t('shared.mailbox') : t('folders.title')
+          picker === 'move'
+            ? t('mail.moveTo')
+            : picker === 'mailboxes'
+              ? t('shared.mailbox')
+              : t('folders.title')
         }
         closeLabel={t('actions.close')}
       >
-        {(picker === 'mailboxes' ? [] : picker === 'move' ? moveTargets(entries, []) : entries).map((entry) => (
-          <View key={entry.id} style={[styles.folder, { paddingLeft: entry.depth * 16 }]}>
-            <Button
-              title={
-                folderLabelKey(entry.role) ? t(folderLabelKey(entry.role) ?? 'folders.inbox') : entry.name
-              }
-              variant="ghost"
-              onPress={() => {
-                if (picker === 'move') {
-                  const targets = chosen();
-                  setSelected(new Set());
-                  void list.apply(moveTo(targets, entry.id)).then(() => {
-                    toast.show({ title: t('mail.moved'), tone: 'success' });
-                    void refresh();
-                  }, problem);
-                } else {
-                  setFolderId(entry.id);
-                  setSearch('');
-                  setTyped('');
-                  setSelected(new Set());
+        {(picker === 'mailboxes' ? [] : picker === 'move' ? moveTargets(entries, []) : entries).map(
+          (entry) => (
+            <View key={entry.id} style={[styles.folder, { paddingLeft: entry.depth * 16 }]}>
+              <Button
+                title={
+                  folderLabelKey(entry.role) ? t(folderLabelKey(entry.role) ?? 'folders.inbox') : entry.name
                 }
-                setPicker(null);
-              }}
-            />
-            {picker === 'folders' && entry.unread > 0 ? (
-              <Text style={styles.folderCount}>{entry.unread}</Text>
-            ) : null}
-          </View>
-        ))}
+                variant="ghost"
+                onPress={() => {
+                  if (picker === 'move') {
+                    const targets = chosen();
+                    setSelected(new Set());
+                    void list.apply(moveTo(targets, entry.id)).then(() => {
+                      toast.show({ title: t('mail.moved'), tone: 'success' });
+                      void refresh();
+                    }, problem);
+                  } else {
+                    setFolderId(entry.id);
+                    setSearch('');
+                    setTyped('');
+                    setSelected(new Set());
+                  }
+                  setPicker(null);
+                }}
+              />
+              {picker === 'folders' && entry.unread > 0 ? (
+                <Text style={styles.folderCount}>{entry.unread}</Text>
+              ) : null}
+            </View>
+          ),
+        )}
         {picker === 'mailboxes'
           ? mailboxChoices.map((choice) => (
               <Button
