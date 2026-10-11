@@ -69,6 +69,13 @@ płaszczyzny sterowania (`POST /v1/organizations/maintenance/apply-retention`) u
 niż N dni ze skrzynek domen organizacji; skrzynki z legal hold są pomijane (ADR-0028). Usunięcie jest
 nieodwracalne poza kopiami zapasowymi.
 
+**Limity wysyłki** — portal: Zasady (organizacja) i Użytkownicy → Skrzynki (skrzynka): odbiorcy na dobę,
+największa wiadomość (MB), odbiorcy w jednej wiadomości; puste pole zostawia ustawienie domyślne planu
+(ADR-0043). Zmiana trafia do płaszczyzny sterowania i od razu do Stalwarta. Plan serwera (`dev-stack`,
+wdrożenie) przywraca ustawienia domyślne, więc po jego zastosowaniu oraz po dodaniu lub usunięciu domeny
+organizacji uruchom `POST /v1/limits/apply` — robi to także dobowe zadanie `apply-limits`
+(`infrastruktura/scripts/maintenance.sh`).
+
 **Kwarantanna** — portal: zakładka „Kwarantanna” pokazuje wiadomości z folderów Junk skrzynek
 organizacji: data, skrzynka, nadawca, temat i wynik spamu; treści nie widać (ADR-0029). „Zwolnij”
 przenosi wiadomość do Odebranych i oznacza ją jako nie-spam (owner, admin, helpdesk); „Usuń” kasuje ją
