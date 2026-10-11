@@ -8,6 +8,7 @@ export * from './calendar-save.js';
 export * from './categories.js';
 export * from './collab/index.js';
 export * from './composer.js';
+export * from './contact-editor.js';
 export * from './compose-seed.js';
 export * from './compose-session.js';
 export * from './config.js';
