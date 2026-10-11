@@ -1,6 +1,9 @@
 import { zadanie, przejdz, adresZNext } from "./api.js";
 import { podlaczFormularz, podlaczPokazywanieHasla } from "./formularz.js";
 import { wczytajAplikacje } from "./panel-aplikacje.js";
+import { zamontuj as zamontujRodzine } from "../komponenty/panel-rodzina/panel-rodzina.js";
+import { zamontuj as zamontujOrganizacje } from "../komponenty/panel-organizacja/panel-organizacja.js";
+import { zamontuj as zamontujDaneSync } from "../komponenty/panel-dane-sync/panel-dane-sync.js";
 
 const szukaj = (selektor) => document.querySelector(selektor);
 const ladowanie = szukaj("[data-ladowanie]");
@@ -208,6 +211,23 @@ podlaczFormularz(szukaj("#usuniecie-formularz"), async (dane) => {
   return { dalej: true };
 });
 
+// Komponenty sekcji Rodzina, Organizacja i Synchronizacja
+
+let komponentyZamontowane = false;
+
+function zamontujKomponenty(kontoId) {
+  if (komponentyZamontowane) return;
+  komponentyZamontowane = true;
+  const kontekst = { kontoId, wylogowano: przejdzDoLogowania };
+  for (const [nazwa, zamontuj] of Object.entries({
+    "panel-rodzina": zamontujRodzine,
+    "panel-organizacja": zamontujOrganizacje,
+    "panel-dane-sync": zamontujDaneSync,
+  })) {
+    zamontuj(szukaj(`[data-komponent="${nazwa}"]`), kontekst).odswiez();
+  }
+}
+
 // Wczytanie panelu
 
 async function wczytajPanel() {
@@ -226,6 +246,7 @@ async function wczytajPanel() {
   panel.hidden = false;
   przyciskiWylogowania[0].hidden = false;
   wczytajAplikacje();
+  zamontujKomponenty(wynik.dane.id);
   return wczytajUrzadzenia();
 }
 

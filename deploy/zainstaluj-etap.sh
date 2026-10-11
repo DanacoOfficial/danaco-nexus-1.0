@@ -31,6 +31,7 @@ PG_LIB=/danaco-nexus/danaco-services/postgresql/usr/lib/x86_64-linux-gnu
 ADRES=""
 WYSTAWCA=""
 SYNC=""
+NEXUS=""
 BAZA=""
 ROLA=""
 LIMIT=""
@@ -53,6 +54,7 @@ Opcje (domyślne: układ serwera ns341156):
   --adres URL           NEXUS_HOME_PUBLIC_URL     [produkcja https://danaco-nexus.pl, przedsionek https://test.danaco-nexus.pl]
   --wystawca URL        NEXUS_HOME_OIDC_WYSTAWCA                   [adres]
   --sync URL            NEXUS_HOME_SYNC_URL       [produkcja http://127.0.0.1:8991, przedsionek http://127.0.0.1:8981]
+  --nexus URL           NEXUS_HOME_NEXUS_URL      [produkcja http://127.0.0.1:8930, przedsionek http://127.0.0.1:8950]
   --baza NAZWA          baza etapu                [nexus_home, nexus_home_przedsionek]
   --rola NAZWA          rola aplikacji etapu      [nexus_home_app, nexus_home_test_app]
   --limit-polaczen N    CONNECTION LIMIT roli     [produkcja 30, przedsionek 15]
@@ -75,7 +77,7 @@ while [ $# -gt 0 ]; do
       shift
       ;;
     --aplikacja | --konto | --operator | --pg-gniazdo | --pg-port | --pg-admin | --pg-bin | --pg-lib | \
-      --adres | --wystawca | --sync | --baza | --rola | --limit-polaczen | --wersja)
+      --adres | --wystawca | --sync | --nexus | --baza | --rola | --limit-polaczen | --wersja)
       [ $# -ge 2 ] || {
         echo "$1 wymaga wartości." >&2
         exit 2
@@ -92,6 +94,7 @@ while [ $# -gt 0 ]; do
         --adres) ADRES="${2%/}" ;;
         --wystawca) WYSTAWCA="${2%/}" ;;
         --sync) SYNC="${2%/}" ;;
+        --nexus) NEXUS="${2%/}" ;;
         --baza) BAZA="$2" ;;
         --rola) ROLA="$2" ;;
         --limit-polaczen) LIMIT="$2" ;;
@@ -116,12 +119,14 @@ done
 if [ "$ETAP" = produkcja ]; then
   ADRES="${ADRES:-https://danaco-nexus.pl}"
   SYNC="${SYNC:-http://127.0.0.1:8991}"
+  NEXUS="${NEXUS:-http://127.0.0.1:8930}"
   BAZA="${BAZA:-nexus_home}"
   ROLA="${ROLA:-nexus_home_app}"
   LIMIT="${LIMIT:-30}"
 else
   ADRES="${ADRES:-https://test.danaco-nexus.pl}"
   SYNC="${SYNC:-http://127.0.0.1:8981}"
+  NEXUS="${NEXUS:-http://127.0.0.1:8950}"
   BAZA="${BAZA:-nexus_home_przedsionek}"
   ROLA="${ROLA:-nexus_home_test_app}"
   LIMIT="${LIMIT:-15}"
@@ -305,6 +310,8 @@ WPISY=(
   "NEXUS_HOME_PLATNOSCI_WEBHOOK_SEKRET_PLIK="
   "NEXUS_HOME_SYNC_URL=$SYNC"
   "NEXUS_HOME_SYNC_SEKRET_PLIK=$PLIKI_ETAPU/sekrety/nexus-one-sync-sekret"
+  "NEXUS_HOME_NEXUS_URL=$NEXUS"
+  "NEXUS_HOME_NEXUS_SEKRET_PLIK=$PLIKI_ETAPU/sekrety/nexus-sekret-wewnetrzny"
   "NEXUS_HOME_POCZTA_PLIK=$PLIKI_ETAPU/sekrety/poczta-systemowa.json"
 )
 naglowek_zmiennych() {

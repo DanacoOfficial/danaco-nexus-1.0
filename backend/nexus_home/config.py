@@ -10,7 +10,7 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import urlsplit
 
-from pydantic import Field, field_validator
+from pydantic import Field, ValidationInfo, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 from nexus_home.oidc.klienci import APLIKACJE, KLIENCI, AdresyKlienta
@@ -130,6 +130,10 @@ class Settings(BaseSettings):
     sync_sekret_plik: Path = Field(default_factory=_w_konfiguracji("sekrety/nexus-one-sync-sekret"))
     sync_odstep_s: float = Field(default=60.0, gt=0)
 
+    # API Nexusa (pętla zwrotna) dla rodzin i organizacji w panelu (``nexus_home.rodzina_firma``).
+    nexus_url: str = ""
+    nexus_sekret_plik: Path = Field(default_factory=_w_konfiguracji("sekrety/nexus-sekret-wewnetrzny"))
+
     # Wiadomości systemowe kont (``nexus_home.poczta``): plik konta SMTP w formacie pliku
     # ``poczta-systemowa.json`` Nexusa, czytany przy każdej wysyłce. Bez pliku wiadomości czekają w kolejce.
     poczta_plik: Path = Field(default_factory=_w_konfiguracji("sekrety/poczta-systemowa.json"))
@@ -185,14 +189,14 @@ class Settings(BaseSettings):
                     raise ValueError(f"NEXUS_HOME_OIDC_ADRESY_KLIENTOW: niedozwolony adres {adres!r}")
         return wartosc
 
-    @field_validator("sync_url")
+    @field_validator("sync_url", "nexus_url")
     @classmethod
-    def _adres_sync(cls, wartosc: str) -> str:
+    def _adres_uslugi(cls, wartosc: str, informacje: ValidationInfo) -> str:
         adres = wartosc.strip().rstrip("/")
         if adres:
             czesci = urlsplit(adres)
             if czesci.scheme not in ("http", "https") or not czesci.hostname or czesci.query:
-                raise ValueError(f"NEXUS_HOME_SYNC_URL: niedozwolony adres serwera Sync {adres!r}")
+                raise ValueError(f"NEXUS_HOME_{informacje.field_name.upper()}: niedozwolony adres {adres!r}")
         return adres
 
     @field_validator("cookie_name")

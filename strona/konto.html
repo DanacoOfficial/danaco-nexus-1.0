@@ -11,6 +11,9 @@
 <link rel="stylesheet" href="css/strona.css">
 <link rel="stylesheet" href="css/konto.css">
 <link rel="stylesheet" href="css/panel-konto.css">
+<link rel="stylesheet" href="komponenty/panel-rodzina/panel-rodzina.css">
+<link rel="stylesheet" href="komponenty/panel-organizacja/panel-organizacja.css">
+<link rel="stylesheet" href="komponenty/panel-dane-sync/panel-dane-sync.css">
 <script type="module" src="js/panel.js"></script>
 </head>
 <body>
@@ -46,6 +49,9 @@
             <li><a href="#plan">Plan</a></li>
             <li><a href="#bezpieczenstwo">Bezpieczeństwo</a></li>
             <li><a href="#aplikacje">Aplikacje</a></li>
+            <li><a href="#rodzina">Rodzina</a></li>
+            <li><a href="#organizacja">Organizacja</a></li>
+            <li><a href="#synchronizacja">Synchronizacja</a></li>
             <li><a href="#dane">Twoje dane</a></li>
           </ul>
         </nav>
@@ -199,6 +205,10 @@
             </div>
             <ul class="wiersze" data-aplikacje-lista hidden></ul>
           </section>
+
+          <section class="karta" id="rodzina" data-komponent="panel-rodzina"></section>
+          <section class="karta" id="organizacja" data-komponent="panel-organizacja"></section>
+          <section class="karta" id="synchronizacja" data-komponent="panel-dane-sync"></section>
 
           <section class="karta" id="dane" aria-labelledby="dane-tytul">
             <h2 id="dane-tytul">Twoje dane</h2>
