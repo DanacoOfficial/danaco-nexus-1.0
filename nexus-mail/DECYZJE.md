@@ -57,12 +57,16 @@ Pełne zapisy: `dokumentacja/adr/`. Każdy zapis zawiera kontekst, tabelę poró
 | [0072](dokumentacja/adr/0072-tryb-lokalny-asystenta-i-zadania-asystenta.md) | Tryb lokalny zastąpiony przez ADR-0073; zadania kalendarza i produktywności z potwierdzeniem i korpus prompt injection obowiązują dalej. |
 | [0073](dokumentacja/adr/0073-asystent-wylacznie-przez-asystenta-nexusa.md) | Asystent wyłącznie przez asystenta Nexusa (decyzja właściciela 11.10.2026): bez bramy modeli, Ollamy i trybu lokalnego, usługa `assistant` jako cienki pośrednik; w interfejsie „Nexus”, bez nazwy „Copilot”. |
 | [0074](dokumentacja/adr/0074-brama-powiadomien-push.md) | Brama powiadomień push w płaszczyźnie sterowania: JMAP push z adresem bramy, FCM i APNs, powiadomienie bez treści; nową pocztą jest tylko `EmailDelivery`, zaległe powiadomienia wysyła zadanie co minutę. |
-| [0075](dokumentacja/adr/0075-katalogi-tekstow-aplikacji.md) | Katalogi tekstów: własne w web i panelach, wspólny pakiet `@nexus-mail/i18n` w aplikacjach natywnych. |
+| [0075](dokumentacja/adr/0075-katalogi-tekstow-aplikacji.md) | Zastąpiona przez ADR-0088. Katalogi tekstów: własne w web i panelach, wspólny pakiet `@nexus-mail/i18n` w aplikacjach natywnych. |
 | [0076](dokumentacja/adr/0076-poswiadczenie-stron-rezerwacji.md) | Zgoda osoby i token usługowy webmaila pozwalają stronie rezerwacji działać bez sesji właściciela; zmienia ADR-0061. |
 | [0077](dokumentacja/adr/0077-posrednik-obrazow-i-kalendarzy.md) | Pośrednik obrazów zdalnych i kalendarzy publikowanych w płaszczyźnie sterowania dla klientów natywnych. |
 | [0078](dokumentacja/adr/0078-katalog-kluczy-openpgp.md) | Web Key Directory (metoda zaawansowana) obsługuje płaszczyzna sterowania; klucze publikuje osoba. |
 | [0079](dokumentacja/adr/0079-trasa-aktualizacji-desktopu.md) | Trasa `/desktop-releases/` w płaszczyźnie sterowania czyta manifest wydania i odpowiada w formacie aktualizatora Tauri. |
 | [0080](dokumentacja/adr/0080-odstepstwa-od-struktury-zlecenia.md) | Zapis odstępstw: jedno repozytorium z pięcioma składnikami zamiast sześciu, brama Caddy zamiast Nginx. |
+| [0088](dokumentacja/adr/0088-wspolna-logika-tekstow-paneli.md) | Wspólna logika tekstów w Account Center i panelu administratora (gałąź `realizacja-mail-panele`). |
+| [0089](dokumentacja/adr/0089-znak-nexus-mail-wybor.md) | Znak Nexus Mail — wybór kierunku, następca ADR-0013; proponowana, wybór należy do właściciela. |
+| [0090](dokumentacja/adr/0090-potwierdzenia-operacji-nieodwracalnych.md) | Potwierdzenia operacji nieodwracalnych w oknie systemu projektowego. |
+| [0091](dokumentacja/adr/0091-zasoby-znaku-w-aplikacjach-web.md) | Zasoby znaku w Account Center i panelu administratora. |
 
 
 - 2026-09-30 — ADR-0023: konta innych dostawców (IMAP/SMTP) tylko w klientach natywnych; webmail obsługuje konta Nexus i skrzynki udostępnione przez JMAP, serwer nie przechowuje poświadczeń cudzych kont.
