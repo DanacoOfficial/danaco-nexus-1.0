@@ -1,0 +1,49 @@
+import * as SecureStore from 'expo-secure-store';
+import * as WebBrowser from 'expo-web-browser';
+import { MailTokens, NativeAuth, OidcClient, Session, signInThroughBrowser } from '@nexus-mail/client-core';
+import { Platform } from 'react-native';
+import { mobileEndpoints } from '../config';
+import { expoCryptoSource } from './expo-crypto-source';
+
+WebBrowser.maybeCompleteAuthSession();
+
+// Expo inlines only literal `process.env.EXPO_PUBLIC_*` reads; the object as a whole is empty in a build.
+const text = (value: unknown): string | undefined => (typeof value === 'string' ? value : undefined);
+
+export const endpoints = mobileEndpoints({
+  EXPO_PUBLIC_NEXUS_URL: text(process.env.EXPO_PUBLIC_NEXUS_URL),
+  EXPO_PUBLIC_NEXUS_ISSUER: text(process.env.EXPO_PUBLIC_NEXUS_ISSUER),
+  EXPO_PUBLIC_NEXUS_MAIL_TOKEN_URL: text(process.env.EXPO_PUBLIC_NEXUS_MAIL_TOKEN_URL),
+  EXPO_PUBLIC_NEXUS_ASSISTANT_URL: text(process.env.EXPO_PUBLIC_NEXUS_ASSISTANT_URL),
+});
+
+export const oidc = new OidcClient(
+  {
+    issuer: endpoints.issuer,
+    clientId: endpoints.clientId,
+    redirectUri: endpoints.redirectUri,
+    scopes: endpoints.scopes,
+    deviceName: Platform.OS === 'ios' ? 'Nexus Mail na iPhone' : 'Nexus Mail na Androida',
+  },
+  (input, init) => fetch(input, init),
+  expoCryptoSource,
+);
+
+const session = new Session(SecureStore, (refreshToken) => oidc.refresh(refreshToken));
+
+/** Sign-in state of the app; the tokens live in Keychain / Android Keystore. */
+export const auth = new NativeAuth({ oidc, session });
+
+export const mailTokens = new MailTokens(endpoints.mailTokenUrl, (force) => auth.accessToken(force));
+
+export function signIn(): Promise<void> {
+  return signInThroughBrowser(auth, async (url) => {
+    const result = await WebBrowser.openAuthSessionAsync(url, endpoints.redirectUri);
+    return result.type === 'success' ? { type: 'success', url: result.url } : { type: 'cancel' };
+  });
+}
+
+export function signOut(): Promise<void> {
+  mailTokens.forget();
+  return auth.signOut();
+}

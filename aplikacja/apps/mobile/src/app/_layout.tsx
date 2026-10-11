@@ -1,0 +1,91 @@
+import { useEffect, useSyncExternalStore } from 'react';
+import { StatusBar } from 'expo-status-bar';
+import * as SplashScreen from 'expo-splash-screen';
+import { Stack } from 'expo-router';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { ShareIntentProvider } from 'expo-share-intent';
+import { ToastProvider } from '@nexus-mail/design-system/native-ui';
+import { statusBarStyle } from '../appearance';
+import { AccountProvider } from '../runtime/account-provider';
+import { auth } from '../runtime/auth';
+import { UiProvider, useUi } from '../runtime/ui-context';
+import { SanitizerHost } from '../reader/sanitizer-host';
+import { LockGate } from '../security/lock-gate';
+import { IntakeHandler } from '../share/intake-handler';
+import { configureNotifications } from '../push/notifications';
+import { FailureState, LoadingState } from '../components/states';
+import { Screen } from '../components/screen';
+
+void SplashScreen.preventAutoHideAsync();
+
+export default function RootLayout() {
+  return (
+    <SafeAreaProvider>
+      <UiProvider>
+        <ShareIntentProvider>
+          <Root />
+        </ShareIntentProvider>
+      </UiProvider>
+    </SafeAreaProvider>
+  );
+}
+
+function Root() {
+  const { translator, themeName } = useUi();
+  const state = useSyncExternalStore(
+    (listener) => auth.subscribe(listener),
+    () => auth.state,
+  );
+
+  useEffect(() => {
+    void auth.restore().finally(() => {
+      void SplashScreen.hideAsync();
+    });
+  }, []);
+
+  useEffect(() => {
+    configureNotifications(translator.t('push.channel'));
+  }, [translator]);
+
+  const signedIn = state === 'signed-in';
+  const stack = (
+    <Stack screenOptions={{ headerShown: false }}>
+      <Stack.Protected guard={signedIn}>
+        <Stack.Screen name="(tabs)" />
+        <Stack.Screen name="message/[id]" options={{ headerShown: true, title: '' }} />
+        <Stack.Screen name="compose" options={{ presentation: 'modal' }} />
+        <Stack.Screen name="assistant" options={{ presentation: 'modal' }} />
+        <Stack.Screen name="settings" options={{ headerShown: true, title: translator.t('settings.title') }} />
+      </Stack.Protected>
+      <Stack.Protected guard={!signedIn}>
+        <Stack.Screen name="sign-in" />
+      </Stack.Protected>
+    </Stack>
+  );
+
+  return (
+    <ToastProvider dismissLabel={translator.t('notifications.dismiss')}>
+      <SanitizerHost>
+        <StatusBar style={statusBarStyle(themeName)} />
+        {state === 'unknown' ? (
+          <Screen>
+            <LoadingState />
+          </Screen>
+        ) : signedIn ? (
+          <AccountProvider
+            fallback={({ problem, retry }) => (
+              <Screen>{problem ? <FailureState error={problem} onRetry={retry} /> : <LoadingState />}</Screen>
+            )}
+          >
+            <LockGate>
+              <IntakeHandler />
+              {stack}
+            </LockGate>
+          </AccountProvider>
+        ) : (
+          stack
+        )}
+      </SanitizerHost>
+    </ToastProvider>
+  );
+}
