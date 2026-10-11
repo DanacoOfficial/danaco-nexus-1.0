@@ -34,7 +34,7 @@ def _adres_klienta(adres: str) -> bool:
 
 
 KORZEN_SEKRETOW = Path(
-    os.environ.get("NEXUS_HOME_KORZEN_SEKRETOW") or "/danaco-nexus/danaco-config/secrets/danaco-nexus-1.0"
+    os.environ.get("NEXUS_HOME_KORZEN_SEKRETOW") or "/etc/danaco/secrets/danaco-nexus-1.0"
 )
 ETAPY_SRODOWISK = ("production", "staging")
 

@@ -122,6 +122,20 @@ sudo $CLI produkcja zmiana-dokumentow --od 2026-11-01 --dokument regulamin=1.4 -
   --zmiana "Zdanie o najważniejszej zmianie." [--odsylacz https://…] [--wyslij]
 ```
 
+## Raport marży planów
+
+Tygodniowe zestawienie na plan z opłaconych faktur i księgi kredytów (przychód netto, koszt modelu AI
+z kosztu cennikowego zgłaszanego przez aplikacje, marża, wykorzystanie przydziału). W poniedziałek o 7:00
+wysyła je `danaco-nexus-raport-marzy.timer` (szablon w platformie) na `NEXUS_HOME_RAPORT_MARZY_DO`
+z `nexus-home.env` produkcji. Parametry kosztu, bez których kwoty są puste:
+
+```bash
+sudo $CLI produkcja marza                                       # tabela na ekran
+sudo $CLI produkcja marza --ustaw kurs_usd_pln=4,05 --ustaw prowizja_stripe_proc=1,5 \
+  --ustaw prowizja_stripe_gr=100 --ustaw koszt_kont_modelu_zl_miesiecznie=0
+sudo $CLI produkcja marza --wyslij                              # e-mail kontem SMTP Home
+```
+
 ## Usuwanie danych Sync Nexus One
 
 Wymóg RODO (karta 64 audytu z 03.10.2026): usunięcie konta w Home usuwa dane synchronizacji tego konta
