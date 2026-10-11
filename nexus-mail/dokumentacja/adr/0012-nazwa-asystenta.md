@@ -1,8 +1,8 @@
-# ADR-0012. Nazwa „Copilot” — identyfikator techniczny `assistant`
+# ADR-0012. Nazwa asystenta — identyfikator techniczny `assistant`
 
 | | |
 |---|---|
-| **Status** | przyjęta |
+| **Status** | zastąpiona przez ADR-0073 (11.10.2026): nazwa „Copilot” nie istnieje w Nexus Mail; asystent nazywa się „Nexus”, identyfikator `assistant` zostaje |
 | **Data** | 2026-09-29 |
 
 ## Kontekst
@@ -20,6 +20,8 @@ kategorii co Outlook — niesie ryzyko sprzeciwu i konieczności zmiany nazwy.
 ## Decyzja
 
 W kodzie, API, nazwach pakietów, tabelach i zdarzeniach: `assistant`. Nazwa wyświetlana pochodzi
-wyłącznie z klucza i18n `product.assistantName` (obecnie „Nexus Mail Copilot”). Repozytorium
-`nexus-mail-copilot` zachowuje nazwę ze zlecenia; pakiet npm i usługa nazywają się `assistant`.
-Przed publicznym startem: badanie zdolności rejestrowej znaku (EUIPO, UPRP) — `dokumentacja/blokady.md`.
+wyłącznie z klucza i18n `assistant`.
+
+Decyzja właściciela z 11.10.2026 (ADR-0073) zamyka sprawę nazwy: w Nexus Mail nie ma nazwy „Copilot” ani „Nexus Mail
+Copilot”; klucz i18n `assistant` ma wartość „Nexus” (po polsku i angielsku), a asystentem Nexus Mail jest po prostu Nexus.
+Badanie zdolności rejestrowej znaku „Copilot” przed startem publicznym przestaje być potrzebne.

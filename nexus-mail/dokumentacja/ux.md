@@ -23,7 +23,7 @@
 | Praca bez sieci | start z powłoki aplikacji, lista i wiadomości z repliki, pisanie i wysyłka trafiają do kolejki i są dostarczane po powrocie sieci (ADR-0052) | testy jednostkowe synchronizacji |
 | Delegacja | Ustawienia → „Delegowanie dostępu”: dodanie osoby po adresie, poziom „odczyt” lub „odczyt i wysyłanie”, odebranie dostępu (ADR-0054) | testy komponentów |
 | Kalendarz i zaproszenia | tydzień → wydarzenie z uczestnikami → gość: „Przyjmij/Odrzuć” → odpowiedź u organizatora | E2E F8 |
-| Asystent | „Copilot” w czytniku → streszczenie / szkic / wydarzenie → akcja po potwierdzeniu | E2E F12 (z próbą prompt injection) |
+| Asystent | „Nexus” w czytniku → streszczenie / szkic / wydarzenie → akcja po potwierdzeniu | E2E F12 (z próbą prompt injection) |
 | Administracja | portal → organizacja → domeny, użytkownicy, role, audyt; odmowy widoczne w audycie | E2E F13 |
 | Mobile | logowanie PKCE → skrzynka → czytnik → wysyłka | Maestro na emulatorze |
 | Bezpieczeństwo konta | Account Center → „Bezpieczeństwo”: aplikacja uwierzytelniająca, kody zapasowe, wylogowanie urządzeń | E2E F16 (`final.spec.ts`) |

@@ -96,12 +96,12 @@ sequenceDiagram
   actor U as Użytkownik
   participant W as Webmail (BFF)
   participant A as assistant
-  participant M as Dostawca modelu
+  participant M as Asystent Nexusa
   U->>W: „Streść wątek”
-  W->>A: POST /v1/assistant/summarize (token urn:nexus:assistant, treść jako dane)
+  W->>A: POST /v1/assistant/summarize (token Home z zakresem nexus.assistant, treść jako dane)
   A->>A: limit żetonów, prompt z blokiem danych i losowym znacznikiem
-  A->>M: strumień (pierwszy dostępny dostawca)
-  M-->>A: fragmenty
+  A->>M: rozmowa incognito, treść w polu kontekstu strony, strumień zdarzeń
+  M-->>A: fragmenty; rozmowa usuwana po odpowiedzi
   A-->>W: SSE start / text / actions / done
   W-->>U: odpowiedź, akcje tylko po potwierdzeniu
 ```

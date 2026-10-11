@@ -41,7 +41,6 @@
 | Stalwart | 0.16.24 + `stalwart-cli` 1.0.12 (`/danaco-nexus/danaco-mail/server/app`) | ten sam plik binarny co produkcja; instancja projektu z własnym `config.json` i danymi |
 | ClamAV | brak → **zainstalowany 1.5.4** (Faza 0) | `clamav-freshclam` pobiera sygnatury; `clamd` systemowy |
 | Rspamd | brak | kandydat apt `rspamd 3.8.1` (nieużywany — Stalwart ma własny filtr) |
-| Ollama | **brak** | do instalacji w `/danaco-nexus/danaco-cache` (bramka F12); lokalnie jest `bielik` (llama.cpp, tylko CLI) |
 | Playwright | Chromium 1243 w `/danaco-nexus/danaco-cache/playwright` | |
 | Klienci poczty do testów interoperacyjności | `himalaya` (IMAP, SMTP, JMAP), `python-komunikacja` (IMAPClient, caldav, icalendar), `radicale`, `khard`, `mbsync`, `msmtp`, `notmuch`, `mailpit` | |
 | Bezpieczeństwo | `semgrep`, `codeql`, `gitleaks`, `osv-scanner`, `trivy`, `zap`, `testssl.sh`, `hadolint`, `shellcheck` | |

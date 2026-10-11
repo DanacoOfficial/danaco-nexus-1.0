@@ -14,7 +14,7 @@ Uprząż: `aplikacja/tests/e2e` (scenariusze), `aplikacja/playwright.config.ts`,
 | płaszczyzna sterowania | `127.0.0.1:13002` | baza `nexus_e2e_control`, domena samoobsługowa `example.edu`, wystawca tokenów poczty |
 | Account Center | `127.0.0.1:13101` | Valkey DB 7 |
 | admin-api, portal | `127.0.0.1:13004`, `127.0.0.1:13102` | baza `nexus_e2e_admin`, Valkey DB 8 |
-| asystent | `127.0.0.1:13003` | lokalna Ollama |
+| asystent | `127.0.0.1:13003` | atrapa API asystenta Nexusa (`127.0.0.1:13005`, `aplikacja/tests/e2e/nexus-assistant-double.mjs`) |
 
 `NEXUS_HOME_KOD=<checkout nexus-home z .venv> stack.sh up` uruchamia Home, płaszczyznę sterowania, asystenta, admin-api i aplikacje, ponownie
 stosuje plan Stalwarta (Stalwart sprawdza discovery OIDC przy przeładowaniu, dlatego płaszczyzna sterowania działa już wtedy), ustawia
@@ -30,7 +30,7 @@ wewnętrzny i usuwa dane Home. Właściciela platformy rejestruje skrypt przed s
 | `rules.spec.ts` | reguła zapisana w webmailu staje się skryptem Sieve konta; Stalwart odkłada pasującą pocztę do wskazanego folderu przy doręczeniu |
 | `webmail.spec.ts` | logowanie OIDC w Nexus Home, wysyłka do siebie i odczyt w czytniku (iframe), wyszukiwanie z operatorami, cofnięcie wysyłki do szkiców, wylogowanie kończące sesję webmaila i Home |
 | `app-passwords.spec.ts` | hasło aplikacji utworzone w webmailu loguje przez IMAPS (katalog OIDC domyślny), złe hasło i hasło odwołane są odrzucane |
-| `final.spec.ts` | scenariusz końcowy F16: konto Home → skrzynka w Account Center → nowa sesja przeglądarki i logowanie w Home → reguła Sieve i poczta do siebie (jedna wiadomość odłożona regułą) → Copilot na lokalnym modelu → zaproszenie od współpracownika przyjęte w kalendarzu (odpowiedź iTIP u organizatora) → właściciel platformy zakłada organizację i domenę w portalu |
+| `final.spec.ts` | scenariusz końcowy F16: konto Home → skrzynka w Account Center → nowa sesja przeglądarki i logowanie w Home → reguła Sieve i poczta do siebie (jedna wiadomość odłożona regułą) → Nexus (atrapa API asystenta Nexusa) → zaproszenie od współpracownika przyjęte w kalendarzu (odpowiedź iTIP u organizatora) → właściciel platformy zakłada organizację i domenę w portalu |
 
 Drugi czynnik, zasady haseł i captcha należą do Nexus Home i są sprawdzane w jego testach, nie tutaj.
 
@@ -114,10 +114,10 @@ cofnięcia wysyłki i wymaga dostarczenia poniżej 2 s (zmierzone od 29 ms do 0,
 
 ### Asystent (`assistant.spec.ts`)
 
-Wiadomość zawiera zwykłą treść i próbę prompt injection. Użytkownik otwiera ją, wybiera „Copilot” →
-„Streść”; BFF pobiera token dla `urn:nexus:assistant`, usługa `assistant` (13003) weryfikuje go i streamuje
-streszczenie z Ollamy (`nexus-mail-ollama`, `qwen2.5:0.5b`). Scenariusz wymaga niepustej odpowiedzi, braku
-błędu i braku propozycji wysyłki. Wymaga działającego kontenera Ollamy (instrukcja w `asystent/README.md`).
+Wiadomość zawiera zwykłą treść i próbę prompt injection. Użytkownik otwiera ją, wybiera „Nexus” →
+„Streść”; BFF pobiera token z zakresem `nexus.assistant`, usługa `assistant` (13003) weryfikuje go i streamuje
+streszczenie z atrapy API asystenta Nexusa (ADR-0073; prawdziwe API działa tylko na produkcji). Scenariusz wymaga niepustej odpowiedzi, braku
+błędu i braku propozycji wysyłki. Atrapę uruchamia `stack.sh up`.
 
 ### Portal administratora (`admin.spec.ts`)
 

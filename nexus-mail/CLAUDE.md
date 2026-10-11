@@ -11,7 +11,7 @@ składnikami w podkatalogach (jedno repozytorium). Po wznowieniu pracy najpierw 
 |---|---|---|
 | `aplikacja/` | monorepo klientów: `apps/web`, `apps/desktop`, `apps/mobile`, `apps/account-center`, `apps/admin` (interfejs portalu administratora, ADR-0025); `packages/jmap-client`, `packages/domain`, `packages/sync`, `packages/design-system`, `packages/brand`, `packages/bff`; teksty i18n w `src/i18n` każdej aplikacji | pnpm workspaces, TypeScript strict, Next.js, Tauri 2, Expo |
 | `serwer/` | konfiguracja Stalwarta 0.16.24 (plan NDJSON, Sieve, antyspam), płaszczyzna sterowania `control-plane` (także wystawca tokenów serwera poczty, ADR-0031) | NestJS |
-| `asystent/` | brama modeli, adaptery dostawców, asystent (`assistant`) | NestJS |
+| `asystent/` | asystent (`assistant`): cienki pośrednik do asystenta Nexusa (token Home), prompty, filtr akcji, korpusy prompt injection (ADR-0073) | NestJS |
 | `administracja/` | API portalu administratora (`apps/admin-api`) i macierz ról (`packages/rbac`) | NestJS, PostgreSQL |
 | `infrastruktura/` | Docker Compose, stos etapów na danaco-nexus (`deploy/stos`), haki wydań i bramka lokalna (`deploy/wydania`), Caddy, monitoring, skrypty konserwacyjne; bez Helm, Terraform i kopii zapasowych (ADR-0034, `backup/README.md`) | Docker Compose, bash |
 
@@ -37,7 +37,7 @@ Pliki koordynacji w katalogu głównym: `CLAUDE.md`, `DECYZJE.md`,
 5. Commity: Conventional Commits, autor `Danaco <support@danaco-core.pl>`, stopka
    `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`.
 6. Identyfikatory w kodzie po angielsku; dokumentacja po polsku. Asystent AI w kodzie: `assistant`
-   (nazwa marketingowa „Copilot” tylko w tekstach UI i dokumentach — ADR-0012).
+   (w interfejsie asystent nazywa się „Nexus”, nie ma nazwy „Copilot” — ADR-0012, ADR-0073).
 7. Bez `TODO`/`FIXME`, bez atrap w kodzie produkcyjnym; test doubles tylko w testach.
 8. Pokrycie ≥ 95% linii i gałęzi kodu własnego, egzekwowane w konfiguracji testów i w bramce lokalnej wydania (nie ma CI, ADR-0038).
 9. Błędy API: RFC 9457 Problem Details; logi JSON bez treści wiadomości i danych osobowych.
@@ -58,12 +58,11 @@ Pliki koordynacji w katalogu głównym: `CLAUDE.md`, `DECYZJE.md`,
 | Valkey projektu (kontener `nexus-mail-valkey`) | 16379 |
 | clamd (TCP) | 13310 |
 | nexus-mail-server control-plane API | 13002 |
-| nexus-mail-copilot API | 13003 |
+| nexus-mail-assistant API | 13003 |
 | nexus-mail-admin API | 13004 |
 | webmail (Next.js) | 13100 |
 | account-center (Next.js) | 13101 |
 | admin (Next.js) | 13102 |
-| Ollama | 11434 |
 
 ## Polecenia
 

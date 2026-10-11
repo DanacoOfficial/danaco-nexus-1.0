@@ -22,7 +22,7 @@
 │ (konta, OIDC, │                    └─────────────┘  │   │   │
 │ MFA, plany)   │◄──────────── BFF: webmail (13100), Account Center (13101), portal (13102)
 └───────────────┘                                    │
-       │                     assistant (13003) ◄─────┘  brama modeli: Ollama / OpenAI / Anthropic / Gemini
+       │                     assistant (13003) ◄─────┘  pośrednik do asystenta Nexusa (ADR-0073)
   PostgreSQL · Valkey
 ```
 
@@ -32,7 +32,7 @@
 | `stalwart-plan`, `stalwart-init` | `nexus-mail-server` | konfiguracja serwera jako kod, nakładana w trybie recovery | 0016, 0026 |
 | control-plane | `nexus-mail-server` | domeny i kreator DNS, skrzynki, samoobsługa, ślad wiadomości, organizacje, tokeny serwera poczty (`/mail-tokens`) | 0019, 0022, 0031 |
 | Nexus Home (poza Nexus Mail) | `nexus-home` | konta, logowanie OIDC, MFA, urządzenia, plany; umowa `repozytorium/umowy/konta` | 0031 |
-| assistant (Copilot) | `nexus-mail-copilot` | brama modeli z przełączaniem, limity, treść poczty jako dane | 0012, 0024 |
+| assistant (Nexus) | `nexus-mail-assistant` | pośrednik do asystenta Nexusa: weryfikacja tokenu Home, limity, treść poczty jako dane, filtr akcji | 0012, 0024, 0073 |
 | admin-api + portal | `nexus-mail-admin`, `aplikacja/apps/admin` | RBAC 4 role × 23 operacje, audyt | 0025 |
 | webmail, Account Center | `aplikacja/apps/web`, `apps/account-center` | Next.js z BFF: tokeny tylko na serwerze, sesje szyfrowane w Valkey | 0007, 0020, 0021 |
 | desktop, mobile | `aplikacja/apps/desktop`, `apps/mobile` | Tauri 2 (okno webmaila, powiadomienia), Expo (PKCE, Keystore/Keychain) | 0005, 0006 |
