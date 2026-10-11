@@ -1,0 +1,137 @@
+"""Umowa asystenta Nexusa dla Nexus Mail: poprawność specyfikacji i zgodność obu stron.
+
+Strony umowy sprawdzamy w ich źródłach: Nexus (routery rozmów i przebiegów), Nexus Home (odbiorcy tokenu)
+i Nexus Mail (usługa asystenta w gałęzi ``konta-copilot``). Katalogi repozytoriów: ``NEXUS_KOD``,
+``NEXUS_HOME_KOD`` i ``NEXUS_MAIL_KOD``; domyślnie repozytoria główne projektu, a dla Nexus Mail drzewo gałęzi
+``konta-copilot`` (po scaleniu do ``main`` wskazać repozytorium główne). Testy czytają źródła, nie uruchamiają aplikacji.
+"""
+
+from __future__ import annotations
+
+import os
+import re
+from pathlib import Path
+from typing import Any
+
+import pytest
+import yaml
+from openapi_spec_validator import validate
+
+SPECYFIKACJA = Path(__file__).resolve().parent.parent / "openapi.yaml"
+KORZEN = (
+    Path(os.environ.get("NEXUS_PROJEKT", "/danaco-nexus/danaco-projects/danaco-nexus-1.0")) / "repositories"
+)
+NEXUS = Path(os.environ.get("NEXUS_KOD", KORZEN / "nexus")) / "backend/nexus"
+HOME = Path(os.environ.get("NEXUS_HOME_KOD", KORZEN / "nexus-home")) / "backend/nexus_home"
+MAIL = Path(os.environ.get("NEXUS_MAIL_KOD", KORZEN / "worktrees/nexus-mail/konta-copilot")) / "asystent/apps/assistant/src"
+METODY = ("get", "post", "put", "patch", "delete")
+
+
+def _zrodlo(sciezka: Path) -> str:
+    if not sciezka.is_file():
+        pytest.fail(f"brak źródła strony umowy: {sciezka}")
+    return sciezka.read_text(encoding="utf-8")
+
+
+@pytest.fixture(scope="module")
+def specyfikacja() -> dict[str, Any]:
+    return yaml.safe_load(SPECYFIKACJA.read_text(encoding="utf-8"))
+
+
+def _operacje(specyfikacja: dict[str, Any]) -> list[tuple[str, str, dict[str, Any]]]:
+    return [
+        (metoda.upper(), sciezka, opis)
+        for sciezka, elementy in specyfikacja["paths"].items()
+        for metoda, opis in elementy.items()
+        if metoda in METODY
+    ]
+
+
+def _trasy(plik: str) -> set[tuple[str, str]]:
+    zrodlo = _zrodlo(NEXUS / plik)
+    prefiks = re.search(r'APIRouter\(\s*prefix="([^"]+)"', zrodlo)
+    assert prefiks, plik
+    return {
+        (metoda.upper(), re.sub(r"\{(run_id|conversation_id)\}", "{id}", prefiks.group(1) + sciezka))
+        for metoda, sciezka in re.findall(r'^@router\.(get|post|put|patch|delete)\("([^"]*)"', zrodlo, re.M)
+    }
+
+
+def test_specyfikacja_jest_poprawnym_openapi_31(specyfikacja: dict[str, Any]) -> None:
+    assert specyfikacja["openapi"].startswith("3.1")
+    validate(specyfikacja)
+
+
+def test_kazda_operacja_ma_stan_klienta_i_unikalny_identyfikator(specyfikacja: dict[str, Any]) -> None:
+    operacje = _operacje(specyfikacja)
+    identyfikatory = [opis["operationId"] for _, _, opis in operacje]
+    assert len(identyfikatory) == len(set(identyfikatory))
+    for metoda, sciezka, opis in operacje:
+        assert opis["x-stan"] in ("zaimplementowane", "zaproponowane"), (metoda, sciezka)
+        assert opis["x-klient"] == "poczta", (metoda, sciezka)
+
+
+def test_operacje_umowy_sa_trasami_nexusa_z_zakresem_asystenta(specyfikacja: dict[str, Any]) -> None:
+    w_kodzie = _trasy("api/conversations.py") | _trasy("api/runs.py")
+    assert {(metoda, sciezka) for metoda, sciezka, _ in _operacje(specyfikacja)} <= w_kodzie
+    for plik in ("api/conversations.py", "api/runs.py"):
+        assert 'oidc_zakres("nexus.assistant")' in _zrodlo(NEXUS / plik)
+    for metoda, sciezka, opis in _operacje(specyfikacja):
+        zakresy = {zakres for wymaganie in opis["security"] for lista in wymaganie.values() for zakres in lista}
+        assert zakresy == {"nexus.assistant"}, (metoda, sciezka)
+
+
+def test_usluga_nexus_mail_wola_dokladnie_te_punkty() -> None:
+    zrodlo = _zrodlo(MAIL / "nexus-assistant.ts")
+    assert "'/api/conversations'" in zrodlo and "{ incognito: true }" in zrodlo
+    assert "`/api/conversations/${encodeURIComponent(conversation)}/messages`" in zrodlo
+    assert "`/api/runs/${encodeURIComponent(run)}/events`" in zrodlo
+    assert "'DELETE'," in zrodlo and "`/api/conversations/${encodeURIComponent(conversation)}`" in zrodlo
+    assert "authorization: `Bearer ${token}`" in zrodlo
+
+
+def test_kontekst_strony_zgodny_po_obu_stronach(specyfikacja: dict[str, Any]) -> None:
+    kontekst = specyfikacja["components"]["schemas"]["PoleceniePoczty"]["properties"]["kontekst_strony"]["properties"]
+    mail = _zrodlo(MAIL / "nexus-assistant.ts")
+    assert f"adres: '{kontekst['adres']['const']}'" in mail
+    assert f"tytul: '{kontekst['tytul']['const']}'" in mail
+    assert f"const MAX_CONTEXT = {kontekst['tekst']['maxLength']:_}" in mail
+    nexus = _zrodlo(NEXUS / "api/conversations.py")
+    assert f"KONTEKST_STRONY_ZNAKOW = {kontekst['tekst']['maxLength']:_}" in nexus
+    assert "kontekst_strony: KontekstStrony | None = None" in nexus
+    assert "incognito: bool = Field(" in nexus
+
+
+def test_zdarzenia_czytane_przez_usluge_istnieja_w_nexusie() -> None:
+    mail = _zrodlo(MAIL / "nexus-assistant.ts")
+    nexus = "".join(plik.read_text(encoding="utf-8") for plik in NEXUS.rglob("*.py"))
+    for zdarzenie in ("text.delta", "run.completed", "run.failed", "run.cancelled"):
+        assert f"'{zdarzenie}'" in mail, zdarzenie
+        assert f'"{zdarzenie}"' in nexus, zdarzenie
+
+
+def test_token_ma_zakresy_mail_i_asystent_dla_dwoch_odbiorcow() -> None:
+    home = _zrodlo(HOME / "oidc/klienci.py")
+    assert 'AUD_API: frozenset({"nexus.assistant"' in home
+    assert 'AUD_POCZTA: frozenset({"nexus.mail"})' in home
+    assert 'AUD_POCZTA = "nexus-mail"' in home and 'AUD_API = "nexus-api"' in home
+    auth = _zrodlo(MAIL / "auth.ts")
+    assert "ASSISTANT_SCOPE = 'nexus.assistant'" in auth and "MAIL_SCOPE = 'nexus.mail'" in auth
+    assert "HOME_AUDIENCE: z.string().min(1).default('nexus-mail')" in _zrodlo(MAIL / "config.ts")
+
+
+def test_odwzorowanie_odmow_nexusa_w_usludze_nexus_mail(specyfikacja: dict[str, Any]) -> None:
+    kontroler = _zrodlo(MAIL / "assistant.controller.ts")
+    opis = specyfikacja["info"]["description"]
+    for problem in ("assistant-sign-in-required", "plan-required", "assistant-unavailable"):
+        assert f"`{problem}`" in opis, problem
+        assert f"'{problem}'" in kontroler, problem
+    assert "error.status === 402" in kontroler and "error.status === 401 || error.status === 403" in kontroler
+
+
+def test_kody_odmow_planu_istnieja_w_nexusie(specyfikacja: dict[str, Any]) -> None:
+    schematy = specyfikacja["components"]["schemas"]
+    uslugi = _zrodlo(NEXUS / "home/usluga.py")
+    for kod in schematy["OdmowaUslugi"]["properties"]["kod"]["enum"]:
+        assert f'"{kod}"' in uslugi, kod
+    assert 'KOD_WYMAGANY_PLAN = "wymagany_plan_z_asystentem"' in _zrodlo(NEXUS / "home/asystent.py")
