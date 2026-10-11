@@ -710,3 +710,29 @@ def test_proces_roboczy_wysyla_wiadomosc_zaraz_po_rejestracji(
     [(_koperta, odbiorcy, tresc)] = serwer_ssl.skrzynka.wiadomosci
     assert odbiorcy == ["klient@example.com"] and tresc["Subject"] == "Potwierdź adres e-mail w Danaco Nexus"
     assert "https://test.danaco-nexus.pl/potwierdz-adres#token=" in tresc.get_body(("plain",)).get_content()
+
+
+async def _zakolejkuj_raz_wspolbieznie(settings: Settings, powtorzenia: int) -> list[bool]:
+    database = await _baza(settings)
+    zmienne = {"email": "anna@example.com", "imie": "Anna", "czas": "7 października 2026"}
+    try:
+        return list(
+            await asyncio.gather(
+                *(
+                    kolejka.zakolejkuj_raz(
+                        database, "zdarzenie-1", "konto-usuniete", "anna@example.com", zmienne
+                    )
+                    for _ in range(powtorzenia)
+                )
+            )
+        )
+    finally:
+        await database.close()
+
+
+def test_zdarzenie_o_tym_samym_kluczu_daje_jedna_wiadomosc(settings: Settings) -> None:
+    wyniki = _uruchom(_zakolejkuj_raz_wspolbieznie(settings, 4))
+
+    assert wyniki.count(True) == 1
+    [rekord] = _uruchom(_wiadomosci(settings))
+    assert rekord.klucz == "zdarzenie-1"

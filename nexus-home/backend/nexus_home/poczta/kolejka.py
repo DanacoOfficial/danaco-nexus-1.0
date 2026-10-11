@@ -22,6 +22,7 @@ from email.message import EmailMessage
 from typing import Any
 
 from sqlalchemy import delete, func, select, update
+from sqlalchemy.dialects import postgresql, sqlite
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from nexus_home.config import Settings
@@ -93,15 +94,34 @@ async def zakolejkuj_raz(
 ) -> bool:
     """Kolejkuje wiadomość zdarzenia tylko raz: ponowione zdarzenie o tym samym ``klucz`` nic nie dodaje.
 
-    Zwraca ``True``, gdy wiadomość dodano. Klucz pamięta wiersz kolejki do jego sprzątnięcia
+    Zwraca ``True``, gdy wiadomość dodano. Jedyność pilnuje częściowy indeks unikalny na ``klucz``, więc
+    równoległe zdarzenia nie zdublują wiadomości; klucz pamięta wiersz do sprzątnięcia
     (``ZACHOWAJ_ZAKONCZONE``).
     """
+    wiadomosci.sprawdz_zmienne(kod, zmienne)
+    teraz = utcnow()
+    wstaw = postgresql.insert if database.engine.dialect.name == "postgresql" else sqlite.insert
+    zapytanie = (
+        wstaw(WiadomoscPoczty)
+        .values(
+            id=uuid.uuid4(),
+            kod=kod,
+            odbiorca=odbiorca,
+            konto_id=konto_id,
+            zmienne=zmienne,
+            stan=STAN_CZEKA,
+            proby=0,
+            ostatni_blad="",
+            utworzona_at=teraz,
+            nastepna_at=teraz,
+            wazna_do=teraz + WAZNOSC_POWIADOMIENIA,
+            klucz=klucz,
+        )
+        .on_conflict_do_nothing()
+    )
     async with database.session() as session:
-        istnieje = await session.scalar(select(WiadomoscPoczty.id).where(WiadomoscPoczty.klucz == klucz))
-        if istnieje is not None:
-            return False
-        zakolejkuj(session, kod, odbiorca, zmienne, konto_id=konto_id, klucz=klucz)
-    return True
+        wynik = await session.execute(zapytanie)
+    return wynik.rowcount == 1
 
 
 def obudz(budzik: asyncio.Event | None) -> None:
