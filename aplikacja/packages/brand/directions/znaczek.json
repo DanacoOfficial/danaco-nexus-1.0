@@ -46,9 +46,7 @@
     "<circle cx=\"30\" cy=\"30\" r=\"11\" fill=\"{ink}\"/>",
     "<circle cx=\"62\" cy=\"62\" r=\"13\" fill=\"none\" stroke=\"{ink}\" stroke-width=\"14\"/>"
   ],
-  "monoOverlay": [
-    "<circle cx=\"62\" cy=\"62\" r=\"13\" fill=\"none\" stroke=\"{ink}\" stroke-width=\"6\"/>"
-  ],
+  "monoOverlay": ["<circle cx=\"62\" cy=\"62\" r=\"13\" fill=\"none\" stroke=\"{ink}\" stroke-width=\"6\"/>"],
   "appIcon": {
     "background": { "type": "flat", "color": "#F9FAFE" },
     "glow": false,

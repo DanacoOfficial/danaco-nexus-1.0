@@ -122,6 +122,12 @@
   resize: none;
 }
 
+@media (max-width: 40rem) {
+  .nm-assistant-input {
+    font-size: var(--nm-font-size-lg);
+  }
+}
+
 .nm-assistant-input:focus-visible {
   border-color: var(--nm-theme-border-focus);
   outline: 2px solid var(--nm-theme-border-focus);

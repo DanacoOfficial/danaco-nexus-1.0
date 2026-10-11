@@ -36,6 +36,12 @@
   border-color: var(--nm-theme-text-danger);
 }
 
+@media (max-width: 40rem) {
+  .nm-input {
+    font-size: var(--nm-font-size-lg);
+  }
+}
+
 .nm-input-multiline {
   min-height: calc(var(--nm-size-control-md) * 2);
   padding: var(--nm-space-2) var(--nm-space-3);

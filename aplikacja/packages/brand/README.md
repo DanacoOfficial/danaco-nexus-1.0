@@ -6,19 +6,19 @@ Pięć nowych kierunków czeka na wybór w `dokumentacja/kierunki-2026-10/`.
 
 ## Zawartość
 
-| Ścieżka | Rola |
-|---|---|
-| `directions/<id>.json` | definicja jednego znaku w polu 84 × 84: kafel, glify, paleta, tło ikony aplikacji, uzasadnienie i ocena |
-| `directions/aktywny.txt` | identyfikator kierunku, z którego generator korzysta bez `--direction`; do decyzji właściciela zostaje `obecny` |
-| `reference/` | znaki rodziny (Danaco Nexus, Nexus One) do testu rodziny na planszach |
-| `source/` | znak nadrzędny Danaco Nexus i obrys słowa „mail” (Figtree 500) |
-| `scripts/mark.py` | biblioteka renderująca znak z definicji (kolor, jasny i ciemny, jeden kolor, logo poziome i pionowe, ikona aplikacji) |
-| `scripts/build-assets.py` | generator kompletu zasobów do `dist/<id>/` |
-| `scripts/build-logos.py` | sam zestaw SVG (`build-assets.py --only svg`) |
-| `scripts/build-directions.py` | plansze kierunków do wyboru |
-| `dokumentacja/kierunki-2026-10/` | plansze, SVG kierunków i opis wyboru |
-| `dokumentacja/zasoby.md` | wykaz zasobów i docelowe ścieżki w aplikacjach |
-| `svg/` | zestaw SVG dotychczasowego znaku sprzed generatora; zostaje do czasu decyzji |
+| Ścieżka                          | Rola                                                                                                                  |
+| -------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| `directions/<id>.json`           | definicja jednego znaku w polu 84 × 84: kafel, glify, paleta, tło ikony aplikacji, uzasadnienie i ocena               |
+| `directions/aktywny.txt`         | identyfikator kierunku, z którego generator korzysta bez `--direction`; do decyzji właściciela zostaje `obecny`       |
+| `reference/`                     | znaki rodziny (Danaco Nexus, Nexus One) do testu rodziny na planszach                                                 |
+| `source/`                        | znak nadrzędny Danaco Nexus i obrys słowa „mail” (Figtree 500)                                                        |
+| `scripts/mark.py`                | biblioteka renderująca znak z definicji (kolor, jasny i ciemny, jeden kolor, logo poziome i pionowe, ikona aplikacji) |
+| `scripts/build-assets.py`        | generator kompletu zasobów do `dist/<id>/`                                                                            |
+| `scripts/build-logos.py`         | sam zestaw SVG (`build-assets.py --only svg`)                                                                         |
+| `scripts/build-directions.py`    | plansze kierunków do wyboru                                                                                           |
+| `dokumentacja/kierunki-2026-10/` | plansze, SVG kierunków i opis wyboru                                                                                  |
+| `dokumentacja/zasoby.md`         | wykaz zasobów i docelowe ścieżki w aplikacjach                                                                        |
+| `svg/`                           | zestaw SVG dotychczasowego znaku sprzed generatora; zostaje do czasu decyzji                                          |
 
 ## Polecenia
 

@@ -38,6 +38,12 @@
   border-color: var(--nm-theme-text-danger);
 }
 
+@media (max-width: 40rem) {
+  .nm-select-control {
+    font-size: var(--nm-font-size-lg);
+  }
+}
+
 .nm-select-chevron {
   position: absolute;
   top: 50%;
