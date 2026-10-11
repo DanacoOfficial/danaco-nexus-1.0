@@ -22,6 +22,14 @@
 # na dysk: plan.py renderuje go wprost do stalwart-cli apply --stdin.
 # Po planie: Action/ReloadSettings, ReloadTlsCertificates i ReloadLookupStores (nasłuchy, reguły
 # MTA i wyrażenia działają dopiero po przeładowaniu ustawień — configuration/index).
+#
+# Plan powstaje z jednego źródła, stalwart-plan (nexus-mail/serwer/stalwart/environments/host-production.json,
+# nexus-mail/serwer/scripts/render-host-plan.sh), w dwóch etapach:
+#   konfiguracja-start.ndjson (--start)  konta z hasłami z plików, katalog wewnętrzny; przed uruchomieniem stosu
+#                                        Nexus Mail, bo wystawca tokenów (płaszczyzna sterowania) jeszcze nie działa
+#   konfiguracja.ndjson                  katalog tokenów poczty jako domyślny, konta bez poświadczeń (hasła aplikacji)
+# Po etapie końcowym hasło administratora nie działa: plan stosuje się wyłącznie przez --recovery, a przeładowania
+# wykonuje klucz API konta administrator (--klucz-api). Klucz powstaje w trybie recovery, gdy go jeszcze nie ma.
 set -euo pipefail
 
 PROJEKT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
@@ -29,6 +37,7 @@ TU=$PROJEKT/deploy/poczta
 ZNACZNIK="$(date -u +%Y%m%dT%H%M%SZ)"
 
 PLAN=$TU/konfiguracja.ndjson
+KLUCZ_API=/etc/danaco/secrets/danaco-nexus-1.0/nexus-mail/production/stalwart/stalwart_api_key
 POCZTA=/danaco-nexus/danaco-mail/server
 SEKRETY=/etc/danaco/secrets/danaco-mail
 KONTO=danaco-poczta
@@ -55,6 +64,9 @@ Opcje (w nawiasach wartości domyślne z planu przeprowadzki):
                       i stanu usługi; plan w stalwart-cli apply --dry-run; bez zmian
   --recovery          pierwsze zastosowanie: przez tryb recovery Stalwarta
   --restart           po planie restart usługi zamiast Action/ReloadSettings (np. nowe porty)
+  --start             etap pierwszy: plan konfiguracja-start.ndjson (przed stosem Nexus Mail)
+  --klucz-api PLIK    klucz API konta administrator: tworzony w trybie recovery, gdy go brak, i używany
+                      do przeładowań zamiast hasła                [$KLUCZ_API]
   --plan PLIK         plan NDJSON                                [deploy/poczta/konfiguracja.ndjson]
   --poczta KATALOG    katalog poczty                             [$POCZTA]
   --konto NAZWA       konto usługi poczty                        [$KONTO]
@@ -97,9 +109,11 @@ while (($#)); do
 		--recovery) RECOVERY=1 ;;
 		--restart) RESTART=1 ;;
 		--atrapa) ATRAPA=1 ;;
-		--plan | --poczta | --konto | --usluga | --cli | --api | --login | --czekaj | --dziennik)
+		--start) PLAN=$TU/konfiguracja-start.ndjson ;;
+		--plan | --klucz-api | --poczta | --konto | --usluga | --cli | --api | --login | --czekaj | --dziennik)
 			(($# >= 2)) || blad_uzycia "$1 wymaga wartości"
 			case $1 in
+				--klucz-api) KLUCZ_API=$2 ;;
 				--plan) PLAN=$2 ;;
 				--poczta) POCZTA=$2 ;;
 				--konto) KONTO=$2 ;;
@@ -156,6 +170,15 @@ cli_jako() { # login plik_hasla|-haslo polecenie…
 	fi
 	STALWART_URL=$API STALWART_USER=$login STALWART_PASSWORD=$haslo "$CLI" --no-color "$@"
 }
+zarzadzanie() { "$PYTHON" "$TU/zarzadzanie.py" "$@"; }
+# Akcja serwera (Action/<nazwa>): kluczem API, gdy istnieje, inaczej hasłem administratora.
+akcja_serwera() { # nazwa
+	if [[ -s $KLUCZ_API ]]; then
+		STALWART_URL=$API STALWART_KLUCZ_API_PLIK=$KLUCZ_API zarzadzanie akcja "$1"
+	else
+		cli_jako "$zalogowany" "$HASLO_ADMINA" create "action/$1" >/dev/null
+	fi
+}
 czekaj_na_api() {
 	local i kod
 	for ((i = 0; i < CZEKAJ; i++)); do
@@ -172,8 +195,17 @@ plan_py sprawdz "$PLAN" | sed 's/^/   /'
 mapfile -t WYMAGANE < <(plan_py pliki "$PLAN")
 # /api/schema wymaga logowania, przekierowuje pod adres z wersją i oddaje treść skompresowaną.
 # Hasło przez -K z potoku, nie w argumentach procesu.
-if [[ -s $HASLO_ADMINA ]] && curl -fsSL --compressed --max-time 10 -o "$TMP/schemat.json" \
-	-K <(printf 'user = "%s:%s"\n' "$LOGIN" "$(<"$HASLO_ADMINA")") "$API/api/schema" 2>/dev/null; then
+logowanie_curl() { # konfiguracja logowania dla curl -K (klucz API albo hasło administratora)
+	if [[ -s $KLUCZ_API ]]; then
+		printf 'header = "Authorization: Bearer %s"\n' "$(<"$KLUCZ_API")"
+	elif [[ -s $HASLO_ADMINA ]]; then
+		printf 'user = "%s:%s"\n' "$LOGIN" "$(<"$HASLO_ADMINA")"
+	else
+		return 1
+	fi
+}
+if config_curl=$(logowania_curl) && curl -fsSL --compressed --max-time 10 -o "$TMP/schemat.json" \
+	-K <(printf '%s\n' "$config_curl") "$API/api/schema" 2>/dev/null; then
 	plan_py sprawdz --schemat "$TMP/schemat.json" "$PLAN" | sed 's/^/   zgodność ze schematem serwera: /'
 else
 	info "schemat serwera niedostępny ($API/api/schema) — kontrola pól dopiero przy stosowaniu"
@@ -209,7 +241,12 @@ for wpis in "${WYMAGANE[@]}"; do
 	fi
 done
 ((brakuje == 0)) || blad "brakuje plików wskazanych w planie (certyfikat: danaco-poczta-cert.service, DKIM: klucze z W3b)"
-[[ -s $HASLO_ADMINA ]] || ((SPRAWDZ)) || blad "brak hasła administratora $HASLO_ADMINA (konto z planu)"
+# Plan końcowy nie ma poświadczeń kont: hasło administratora jest potrzebne tylko planowi z hasłami.
+PLAN_Z_HASLAMI=0
+for wpis in "${WYMAGANE[@]}"; do [[ ${wpis%% *} == haslo ]] && PLAN_Z_HASLAMI=1; done
+if ((PLAN_Z_HASLAMI)); then
+	[[ -s $HASLO_ADMINA ]] || ((SPRAWDZ)) || blad "brak hasła administratora $HASLO_ADMINA (konto z planu)"
+fi
 
 # --- 3. Kontrola na sucho ---------------------------------------------------------------------
 if ((SPRAWDZ)); then
@@ -267,6 +304,14 @@ if ((RECOVERY)); then
 	czekaj_na_api || blad "API recovery nie odpowiada na $API po $CZEKAJ s — journalctl -u $USLUGA"
 	info "Stalwart w trybie recovery odpowiada na $API"
 	plan_py renderuj "$PLAN" | cli_jako admin "-$HASLO_RECOVERY" apply --stdin
+	# Klucz API płaszczyzny sterowania Nexus Mail: powstaje raz, kontem recovery. Czyta go kontener
+	# bez uprawnień, więc plik jest 0644 — chroni go katalog etapu (root 0700).
+	if [[ ! -s $KLUCZ_API ]]; then
+		install -d -m 0700 -o root -g root "$(dirname "$KLUCZ_API")"
+		STALWART_URL=$API STALWART_USER=admin STALWART_PASSWORD=$HASLO_RECOVERY zarzadzanie klucz-api "$KLUCZ_API"
+		chmod 0644 "$KLUCZ_API"
+		info "klucz API konta administrator zapisany: $KLUCZ_API"
+	fi
 	unset HASLO_RECOVERY
 	krok "5. Zwykły start usługi (bez trybu recovery)"
 	sprzatnij_recovery
@@ -279,25 +324,42 @@ else
 		blad "$USLUGA nie działa — pierwszy raz: --recovery"
 fi
 
-# Login stałego administratora: pełny adres albo sama nazwa konta (sposób logowania Stalwarta 0.16
+# Logowanie stałego administratora hasłem potrzebne jest tylko planowi z hasłami (etap pierwszy) i tylko
+# do chwili, gdy nie ma klucza API. Login: pełny adres albo sama nazwa konta (sposób logowania Stalwarta 0.16
 # do potwierdzenia na serwerze) — wybieramy ten, który działa, i zapisujemy dla danaco-poczta-cert.
-zalogowany=
-for proba in "$LOGIN" "${LOGIN%@*}"; do
-	if cli_jako "$proba" "$HASLO_ADMINA" query Domain >/dev/null 2>&1; then
-		zalogowany=$proba
-		break
+zalogowany=$LOGIN
+if ((PLAN_Z_HASLAMI)); then
+	zalogowany=
+	for proba in "$LOGIN" "${LOGIN%@*}"; do
+		if cli_jako "$proba" "$HASLO_ADMINA" query Domain >/dev/null 2>&1; then
+			zalogowany=$proba
+			break
+		fi
+	done
+	if [[ -n $zalogowany ]]; then
+		info "administrator poczty loguje się jako: $zalogowany"
+	elif [[ -s $KLUCZ_API ]]; then
+		zalogowany=$LOGIN
+		uwaga "hasło administratora nie działa — przeładowania wykona klucz API"
+	else
+		blad "konto administratora $LOGIN nie loguje się do $API — pierwszy raz: --recovery;" \
+			"po recovery sprawdź nasłuch management (127.0.0.1:8080) i logowanie Basic po HTTP (README, Do potwierdzenia pkt 11)"
 	fi
-done
-[[ -n $zalogowany ]] || blad "konto administratora $LOGIN nie loguje się do $API — pierwszy raz: --recovery;" \
-	"po recovery sprawdź nasłuch management (127.0.0.1:8080) i logowanie Basic po HTTP (README, Do potwierdzenia pkt 11)"
-info "administrator poczty loguje się jako: $zalogowany"
-if ((! RECOVERY)); then
-	plan_py renderuj "$PLAN" | cli_jako "$zalogowany" "$HASLO_ADMINA" apply --stdin
+	if ((! RECOVERY)); then
+		plan_py renderuj "$PLAN" | cli_jako "$zalogowany" "$HASLO_ADMINA" apply --stdin
+	fi
+elif ((! RECOVERY)); then
+	blad "ten plan stosuje się przez --recovery: po przełączeniu katalogu hasło administratora nie działa, a stalwart-cli nie loguje się kluczem API"
 fi
 (
 	umask 077
-	printf '# Zapisuje deploy/poczta/zastosuj.sh; czyta danaco-poczta-cert. Bez hasła.\nSTALWART_USER=%s\nSTALWART_HASLO_PLIK=%s\n' \
-		"$zalogowany" "$HASLO_ADMINA" >"$TMP/zarzadzanie.env"
+	if [[ -s $KLUCZ_API ]]; then
+		printf '# Zapisuje deploy/poczta/zastosuj.sh; czytają danaco-poczta-cert i danaco-poczta-sondy. Bez sekretów w treści.\nSTALWART_KLUCZ_API_PLIK=%s\nPOCZTA_PORTY_ROZSZERZONE=1\n' \
+			"$KLUCZ_API" >"$TMP/zarzadzanie.env"
+	else
+		printf '# Zapisuje deploy/poczta/zastosuj.sh; czytają danaco-poczta-cert i danaco-poczta-sondy. Bez hasła.\nSTALWART_USER=%s\nSTALWART_HASLO_PLIK=%s\nPOCZTA_PORTY_ROZSZERZONE=1\n' \
+			"$zalogowany" "$HASLO_ADMINA" >"$TMP/zarzadzanie.env"
+	fi
 )
 if ! cmp -s "$TMP/zarzadzanie.env" "$ZARZADZANIE"; then
 	if ((ATRAPA)); then
@@ -314,11 +376,11 @@ if ((RESTART)); then
 	czekaj_na_api || blad "$USLUGA nie odpowiada po restarcie"
 	info "usługa zrestartowana"
 elif ((! RECOVERY)); then
-	cli_jako "$zalogowany" "$HASLO_ADMINA" create action/ReloadSettings >/dev/null
+	akcja_serwera ReloadSettings
 	info "Action/ReloadSettings"
 fi
 for akcja in ReloadTlsCertificates ReloadLookupStores; do
-	cli_jako "$zalogowany" "$HASLO_ADMINA" create "action/$akcja" >/dev/null
+	akcja_serwera "$akcja"
 	info "Action/$akcja"
 done
 
@@ -328,18 +390,22 @@ if ((ATRAPA)); then
 else
 	nasluchy=$(ss -ltnH)
 	# Gniazdo dwustosowe [::] ss pokazuje jako *:port.
-	for port in 25 465 587 993; do
+	for port in 25 143 465 587 993 995 4190; do
 		grep -Eq "(\]|\*):$port " <<<"$nasluchy" || uwaga "brak nasłuchu [::]:$port (nowe porty: --restart)"
 	done
 	grep -q '127.0.0.1:8080 ' <<<"$nasluchy" || uwaga "brak nasłuchu 127.0.0.1:8080 (nowe porty: --restart)"
 	stalwart_porty=$(ss -ltnpH | grep '"stalwart"' | awk '{print $4}' | sed 's/.*://' | sort -un | paste -sd' ' -)
 	info "porty Stalwarta: $stalwart_porty"
-	for port in 443 143 110 995 4190; do
+	for port in 443 110; do
 		[[ " $stalwart_porty " != *" $port "* ]] || uwaga "Stalwart nadal słucha na $port (nowe nasłuchy: --restart)"
 	done
 fi
 krok "8. Stan obiektów domyślnych (snapshot bez sekretów; README: Do potwierdzenia, pkt 1)"
-cli_jako "$zalogowany" "$HASLO_ADMINA" snapshot --quiet MtaDeliverySchedule MtaTlsStrategy \
-	MtaConnectionStrategy MtaVirtualQueue MtaRoute NetworkListener 2>&1 | sed 's/^/   /' ||
-	uwaga "snapshot nie powiódł się — sprawdź ręcznie stalwart-cli snapshot"
+if ((PLAN_Z_HASLAMI)) && [[ ! -s $KLUCZ_API ]]; then
+	cli_jako "$zalogowany" "$HASLO_ADMINA" snapshot --quiet MtaDeliverySchedule MtaTlsStrategy \
+		MtaConnectionStrategy MtaVirtualQueue MtaRoute NetworkListener 2>&1 | sed 's/^/   /' ||
+		uwaga "snapshot nie powiódł się — sprawdź ręcznie stalwart-cli snapshot"
+else
+	info "pominięty: stalwart-cli nie loguje się kluczem API (stan obiektów: README, Do potwierdzenia)"
+fi
 krok "Gotowe"
