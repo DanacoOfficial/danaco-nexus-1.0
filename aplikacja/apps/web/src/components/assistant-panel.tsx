@@ -12,10 +12,10 @@ import {
   type ProposedAction,
   runAssistant,
 } from '../client/assistant';
-import { toAssistantMail } from '../client/assistant-actions';
+import { toAssistantMail } from '@nexus-mail/client-core';
 import type { MessageKey } from '../i18n/messages';
 
-export { toAssistantMail } from '../client/assistant-actions';
+export { toAssistantMail } from '@nexus-mail/client-core';
 
 /** What the panel needs from the app to gather material and to carry out what the person confirmed. */
 export interface AssistantHost {

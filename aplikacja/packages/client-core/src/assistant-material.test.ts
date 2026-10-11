@@ -10,7 +10,7 @@ import {
   saveTask,
   toAssistantMail,
   unreadMaterial,
-} from './assistant-actions';
+} from './assistant-material.js';
 
 const email = (id: string, text: string): Email =>
   ({

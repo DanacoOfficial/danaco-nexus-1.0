@@ -58,7 +58,7 @@ import {
   saveTask,
   toAssistantMail,
   unreadMaterial,
-} from '../client/assistant-actions';
+} from '@nexus-mail/client-core';
 import { type AssistantHost, AssistantPanel } from './assistant-panel';
 import { BulkBar } from './bulk-bar';
 import { ComposePanel, type ComposeSeed } from './compose-panel';
