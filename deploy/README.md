@@ -19,7 +19,6 @@ Koordynator wdrożenia (konto `admin`, kroki administracyjne przez `sudo`), wsp�
 | `wydania/aplikacja.sh` | haki wydań: bramka (zaplecze, skrypty, strona), skład wersji z `.venv`, kontrole etapu, schemat przed przełączeniem produkcji, test dymny | człowiek | tak |
 | `zainstaluj-etap.sh` | instalacja etapu: katalogi, `nexus-home.env`, `sekrety.env`, rola i baza PostgreSQL, schemat | człowiek | tak |
 | `nexus-home-cli.sh` | `nexus-home-cli` wersji z konfiguracją etapu, na koncie usług (schemat, klucze OIDC, konta, klucze aplikacji, administracja kontami, kontrole) | człowiek | tak |
-| `jednostki/` | szablony usługi i timera kontroli cyklicznej Home (`nexus-home-cli kontrola`); instaluje je platforma | człowiek | tak |
 | `postgres/rola-i-baza.sql` | rola aplikacji i baza etapu (idempotentne; woła je `zainstaluj-etap.sh`) | człowiek | tak |
 | `dokumenty/` | treść dokumentów platformy (`tresc.json`) i generator stron `strona/regulamin.html`, `prywatnosc.html`, `cookies.html`, `kontakt.html` (opis: `dokumenty/README.md`) | człowiek | tak |
 | `stripe-zaloz-produkty.py` | produkty i ceny planów w Stripe (opis: `dokumentacja/platnosci/README.md`) | człowiek | tak |
@@ -96,8 +95,8 @@ Polecenia przez `deploy/nexus-home-cli.sh <etap> …` (konto usług, `sudo`):
 
 Każda czynność na koncie zostawia wpis w tabeli `administracja_czynnosci` (konto systemowe z `SUDO_USER`,
 powód, szczegóły), który przeżywa usunięcie konta. Szablony usługi i timera `nexus-home-cli kontrola`
-(co godzinę, `OnFailure=danaco-powiadom@`) leżą w `deploy/jednostki/`; instalacja i włączenie należą do
-platformy (`platforma/jednostki/szablony/`, rendering `renderuj.py`).
+(co godzinę, `OnFailure=danaco-powiadom@`) leżą w repozytorium głównym, w `platforma/jednostki/szablony/`;
+instalacja (`renderuj.py`, `instaluj.sh`) i włączenie timera należą do platformy.
 
 ## Poczta systemowa
 

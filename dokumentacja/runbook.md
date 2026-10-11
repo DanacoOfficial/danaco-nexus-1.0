@@ -26,8 +26,11 @@ W przykładach `CLI` oznacza `sudo deploy/nexus-home-cli.sh produkcja` uruchomio
 ## 1. Kontrole stanu
 
 `CLI kontrola` uruchamia po kolei kontrole płatności, usuwania danych Sync i poczty systemowej; kod 1 znaczy, że
-któraś wymaga uwagi (wynik wskazuje którą). Cyklicznie robi to `danaco-nexus-home-kontrola.timer` co godzinę
-(szablony w `deploy/jednostki/`), a `OnFailure=` wysyła powiadomienie e-mail. Pojedynczo: `CLI platnosci kontrola`,
+któraś wymaga uwagi (wynik wskazuje którą). Cyklicznie ma to robić `danaco-nexus-home-kontrola.timer` co godzinę,
+a `OnFailure=` wysyła powiadomienie e-mail. Timer nie działa, dopóki platforma go nie zainstaluje: szablony leżą
+w repozytorium głównym (`platforma/jednostki/szablony/danaco-nexus-home-kontrola.*.szablon`), instalacja to
+`platforma/jednostki/instaluj.sh`, a włączenie `sudo systemctl enable --now danaco-nexus-home-kontrola.timer`.
+Do tego czasu kontrolę uruchamia się ręcznie. Pojedynczo: `CLI platnosci kontrola`,
 `CLI usuwanie-sync kontrola`, `CLI poczta kontrola`. Zdrowie zaplecza: `GET /api/konto/stan` (test dymny wydania).
 
 ## 2. Klucze podpisu OIDC

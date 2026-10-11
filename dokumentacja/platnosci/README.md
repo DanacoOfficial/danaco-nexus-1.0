@@ -181,8 +181,8 @@ przejęcie atomowe); `nexus-home-cli platnosci ponow` robi to samo od razu. `nex
 kontrola` wypisuje liczbę zdarzeń z błędem, porzuconych i osieroconych oraz płatności starsze niż
 godzina bez przydziału kredytów (identyfikatory Stripe, bez danych osobowych) i kończy się kodem 1,
 gdy coś wymaga uwagi. Cyklicznie uruchamia ją razem z kontrolami usuwania danych Sync i poczty
-`nexus-home-cli kontrola` (szablony `deploy/jednostki/danaco-nexus-home-kontrola.*.szablon`, co godzinę,
-`OnFailure=` wysyła powiadomienie e-mail).
+`nexus-home-cli kontrola` (szablony `platforma/jednostki/szablony/danaco-nexus-home-kontrola.*.szablon` w repozytorium głównym,
+co godzinę, `OnFailure=` wysyła powiadomienie e-mail; timer działa po instalacji i włączeniu przez platformę).
 
 ## 7. Zmienne środowiskowe
 
