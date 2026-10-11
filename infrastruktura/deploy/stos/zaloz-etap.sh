@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# shellcheck disable=SC2329  # random, signing_key and url are run by `create` through "$@"
+# shellcheck disable=SC2329  # random, signing_key, url and valkey_url are run by `create` through "$@"
 # Creates the secrets and data directories of a Nexus Mail stage on the danaco-nexus host (run as root).
 #
 #   zaloz-etap.sh produkcja|przedsionek [--sprawdz] [--wlasciciele <sub>[,<sub>…]]
@@ -86,13 +86,35 @@ fi
 create postgres_password random
 password=''
 [ -s "$secrets_dir/postgres_password" ] && password="$(cat "$secrets_dir/postgres_password")"
-encoded() { printf %s "$password" | jq -sRr @uri; }
-url() { printf 'postgres://nexus:%s@127.0.0.1:%s/%s' "$(encoded)" "$port_postgres" "$1"; }
+encoded() { printf %s "$1" | jq -sRr @uri; }
+# Production runs the services on the host network (compose.host-mail.yaml) and reaches the published loopback
+# ports; the staging services stay on the Compose network and reach the containers by name.
+if [ "$variant" = production ]; then
+  postgres_at="127.0.0.1:$port_postgres"
+  valkey_at="127.0.0.1:$(setting PORT_VALKEY)"
+else
+  postgres_at="postgres:5432"
+  valkey_at="valkey:6379"
+fi
+url() { printf 'postgres://nexus:%s@%s/%s' "$(encoded "$password")" "$postgres_at" "$1"; }
 if [ -n "$password" ]; then
   create control_plane_database_url url control
   create admin_database_url url admin
 else
   say "would create: control_plane_database_url, admin_database_url (after postgres_password)"
+fi
+
+# Valkey asks for a password (ADR-0092); each application gets the address of its own database with it.
+create valkey_password random
+valkey_secret=''
+[ -s "$secrets_dir/valkey_password" ] && valkey_secret="$(cat "$secrets_dir/valkey_password")"
+valkey_url() { printf 'redis://:%s@%s/%s' "$(encoded "$valkey_secret")" "$valkey_at" "$1"; }
+if [ -n "$valkey_secret" ]; then
+  create web_valkey_url valkey_url 2
+  create center_valkey_url valkey_url 3
+  create admin_valkey_url valkey_url 4
+else
+  say "would create: web_valkey_url, center_valkey_url, admin_valkey_url (after valkey_password)"
 fi
 
 for name in control_plane_service_token booking_service_token webhook_secret web_session_key center_session_key admin_session_key; do

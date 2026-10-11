@@ -13,7 +13,7 @@
 # STALWART_CREDENTIALS_DIR, MAIL_HOST, MAIL_HOST_IPV4, NEW_ACCOUNT_LIST, MTA_STS_MODE, MONITOR_CERTIFICATE_TARGETS,
 # DNS_RESOLVER and the ports PORT_WEB, PORT_SETTINGS, PORT_ADMIN,
 # PORT_CONTROL_PLANE, PORT_ADMIN_API, PORT_POSTGRES, PORT_VALKEY. The database URLs of the secrets point at
-# 127.0.0.1:PORT_POSTGRES.
+# 127.0.0.1:PORT_POSTGRES and the Valkey URLs (`*_valkey_url`, with the password) at 127.0.0.1:PORT_VALKEY.
 services:
   stalwart-init:
     profiles: [own-mail-server]
@@ -67,7 +67,6 @@ services:
       CONTROL_PLANE_URL: http://127.0.0.1:${PORT_CONTROL_PLANE:?}
       ACCOUNT_CENTER_URL: https://${PUBLIC_HOST:?}/ustawienia
       JMAP_URL: ${STALWART_URL:?}
-      VALKEY_URL: redis://127.0.0.1:${PORT_VALKEY:?}/2
     depends_on: !override
       control-plane: { condition: service_healthy }
 
@@ -81,7 +80,6 @@ services:
       HOME_ACCOUNT_URL: ${HOME_URL:?}/konto
       CONTROL_PLANE_URL: http://127.0.0.1:${PORT_CONTROL_PLANE:?}
       WEBMAIL_URL: https://${PUBLIC_HOST:?}
-      VALKEY_URL: redis://127.0.0.1:${PORT_VALKEY:?}/3
 
   admin:
     network_mode: host
@@ -91,4 +89,3 @@ services:
       PORT: ${PORT_ADMIN:?}
       PUBLIC_URL: https://${PUBLIC_HOST:?}/admin
       ADMIN_API_URL: http://127.0.0.1:${PORT_ADMIN_API:?}
-      VALKEY_URL: redis://127.0.0.1:${PORT_VALKEY:?}/4
