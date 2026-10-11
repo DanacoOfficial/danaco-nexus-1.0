@@ -83,9 +83,9 @@ nexus-newtab-app {
   gap: 8px;
   width: 100%;
   padding: 10px;
-  border: 1px solid color-mix(in srgb, var(--nx-color-bg-surface) 60%, transparent);
+  border: 1px solid var(--nexus-glass-edge);
   border-radius: 24px;
-  background: color-mix(in srgb, var(--nx-color-bg-surface) 72%, transparent);
+  background: var(--nexus-glass);
   box-shadow: 0 10px 40px rgb(30 40 90 / 12%);
   backdrop-filter: blur(18px) saturate(1.4);
 }
@@ -326,7 +326,7 @@ nexus-newtab-app {
 }
 
 .shortcut:hover {
-  background: color-mix(in srgb, var(--nx-color-bg-surface) 72%, transparent);
+  background: var(--nexus-glass);
   transform: translateY(-2px);
 }
 
@@ -369,9 +369,9 @@ nexus-newtab-app {
   align-content: start;
   gap: 10px;
   padding: 14px;
-  border: 1px solid color-mix(in srgb, var(--nx-color-bg-surface) 60%, transparent);
+  border: 1px solid var(--nexus-glass-edge);
   border-radius: 18px;
-  background: color-mix(in srgb, var(--nx-color-bg-surface) 72%, transparent);
+  background: var(--nexus-glass);
   backdrop-filter: blur(14px);
 }
 

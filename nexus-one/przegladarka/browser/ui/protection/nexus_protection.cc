@@ -177,7 +177,7 @@ void NexusProtectionService::ReportMistake(
 }
 
 void NexusProtectionService::OnReported(base::OnceCallback<void(bool)> done,
-                                        std::unique_ptr<std::string> body) {
+                                        std::optional<std::string> body) {
   const network::mojom::URLResponseHead* head = report_loader_->ResponseInfo();
   // The update server answers 204 to a report it stored.
   const bool accepted =

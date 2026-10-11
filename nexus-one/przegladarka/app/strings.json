@@ -279,6 +279,8 @@
     { "name": "IDS_NEXUS_ASSISTANT_REMEMBER_PROMPT", "desc": "Request sent to Nexus together with the open page.", "en": "Save this page to my knowledge base and confirm briefly.", "pl": "Zapisz tę stronę w mojej bazie wiedzy i krótko potwierdź.", "js": "assistantRememberPrompt" },
     { "name": "IDS_NEXUS_ASSISTANT_SAVE_TO_FILES", "desc": "Button that saves the open page as a file in Nexus Cloud.", "en": "Save page in Files", "pl": "Zapisz stronę w plikach", "js": "assistantSaveToFiles" },
     { "name": "IDS_NEXUS_ASSISTANT_ADD_TO_CALENDAR", "desc": "Button that opens the Nexus calendar with a new event about the open page.", "en": "Add to calendar", "pl": "Dodaj do kalendarza", "js": "assistantAddToCalendar" },
-    { "name": "IDS_NEXUS_ASSISTANT_OPEN_IN_NEXUS", "desc": "Button that opens the current conversation in the Nexus app.", "en": "Open in Nexus", "pl": "Otwórz w Nexusie", "js": "assistantOpenInNexus" }
+    { "name": "IDS_NEXUS_ASSISTANT_OPEN_IN_NEXUS", "desc": "Button that opens the current conversation in the Nexus app.", "en": "Open in Nexus", "pl": "Otwórz w Nexusie", "js": "assistantOpenInNexus" },
+    { "name": "IDS_NEXUS_ASSISTANT_PAGE_TASKS", "desc": "Heading of the assistant's buttons that work on the open page.", "en": "On this page", "pl": "Na tej stronie", "js": "assistantPageTasks" },
+    { "name": "IDS_NEXUS_ASSISTANT_SEND_TO_NEXUS", "desc": "Heading of the assistant's buttons that hand the open page to other Nexus apps.", "en": "Hand over to Nexus", "pl": "Przekaż do Nexusa", "js": "assistantSendToNexus" }
   ]
 }

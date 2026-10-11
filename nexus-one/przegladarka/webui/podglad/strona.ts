@@ -1,5 +1,5 @@
 import type { DarkVariant, ProfileKind, SyncStatus } from '../src/browser-bridge.js';
-import { setStrings } from '../src/i18n.js';
+import { setLanguage, setStrings } from '../src/i18n.js';
 import { setPageBridge } from '../src/page.js';
 import strings from '../../app/strings.json';
 import { type Language } from './dane-pokazowe.js';
@@ -29,7 +29,7 @@ for (const message of strings.messages) {
   if ('js' in message) translated[message.js as string] = message[lang];
 }
 setStrings(translated);
-document.documentElement.lang = lang;
+setLanguage(lang);
 
 setPageBridge(
   new PreviewBridge({

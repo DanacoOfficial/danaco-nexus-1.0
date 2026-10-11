@@ -287,6 +287,8 @@ inline constexpr webui::LocalizedString kNexusWebUIStrings[] = {
     {"assistantSaveToFiles", IDS_NEXUS_ASSISTANT_SAVE_TO_FILES},
     {"assistantAddToCalendar", IDS_NEXUS_ASSISTANT_ADD_TO_CALENDAR},
     {"assistantOpenInNexus", IDS_NEXUS_ASSISTANT_OPEN_IN_NEXUS},
+    {"assistantPageTasks", IDS_NEXUS_ASSISTANT_PAGE_TASKS},
+    {"assistantSendToNexus", IDS_NEXUS_ASSISTANT_SEND_TO_NEXUS},
 };
 
 }  // namespace nexus
