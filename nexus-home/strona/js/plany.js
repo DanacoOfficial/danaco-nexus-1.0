@@ -1,17 +1,34 @@
 import { zadanie, przejdz, adresZNext } from "./api.js";
+import { formatKwoty, planyZAsystentem, wymien, zamontujCennik } from "./cennik.js";
 import { podlaczFormularz } from "./formularz.js";
 
 const szukaj = (selektor) => document.querySelector(selektor);
 const API = "/api/konto/platnosci";
 const EKRAN = "/konto/plany";
 const USLUGA_AGENT = "agent";
+const BRAK_ZGOD = "Zaznacz obie zgody w sekcji „Zgody przy zakupie”, żeby przejść do płatności.";
 
 const formatDaty = new Intl.DateTimeFormat("pl-PL", { dateStyle: "long" });
-let formatKwoty = new Intl.NumberFormat("pl-PL", { style: "currency", currency: "PLN" });
-const kwota = (grosze) => formatKwoty.format(grosze / 100);
+let formatPln = formatKwoty("pln");
+const kwota = (grosze) => formatPln.format(grosze / 100);
 const data = (iso) => (iso ? formatDaty.format(new Date(iso)) : "");
 
-const stan = { subskrypcja: null, cennik: null, kupon: "" };
+const stan = { subskrypcja: null, cennik: null, kupon: "", kontroler: null };
+
+// Zgody przy zakupie zaznacza się raz na stronie; serwer odrzuca zakup bez obu, a wpis zapisuje po swojej stronie.
+function zgodyZakupu(miejsceBledu) {
+  const regulamin = szukaj("[data-zgoda-regulamin]");
+  const natychmiastowe = szukaj("[data-zgoda-natychmiastowe]");
+  const komunikat = szukaj("[data-blad-zgod]");
+  const brak = [regulamin, natychmiastowe].find((pole) => !pole.checked);
+  komunikat.textContent = brak ? BRAK_ZGOD : "";
+  if (miejsceBledu) miejsceBledu.textContent = "";
+  if (brak) {
+    brak.focus();
+    return null;
+  }
+  return { zgoda_regulamin: true, zgoda_natychmiastowe: true };
+}
 
 function przejdzDoLogowania() {
   przejdz(adresZNext("/zaloguj", window.location.pathname), "/zaloguj");
@@ -115,9 +132,7 @@ const OPIS_DOSTEPU = {
 
 // Plan bez asystenta Nexus nie ma zakresu pracy agenta: zamiast paska strona mówi, gdzie asystent jest.
 function opisBezAsystenta() {
-  const plany = (stan.cennik ? stan.cennik.plany : []).filter((plan) => (plan.uslugi || []).includes(USLUGA_AGENT));
-  const nazwy = plany.map((plan) => plan.nazwa);
-  const lista = nazwy.length > 1 ? `${nazwy.slice(0, -1).join(", ")} i ${nazwy[nazwy.length - 1]}` : nazwy.join("");
+  const lista = stan.cennik ? wymien(planyZAsystentem(stan.cennik)) : "";
   return lista
     ? `Twój plan nie obejmuje asystenta Nexus. Asystent jest w planach ${lista}.`
     : "Twój plan nie obejmuje asystenta Nexus.";
@@ -148,94 +163,59 @@ function pokazDostep(kredyty) {
     przycisk.className = "przycisk przycisk--drugi przycisk--maly";
     przycisk.textContent = kwota(grosze);
     przycisk.dataset.zajety = "Otwieram…";
-    przycisk.addEventListener("click", () =>
-      doStripe(przycisk, `${API}/doladowanie/checkout`, { kwota_gr: grosze }, szukaj("[data-blad-doladowania]")));
+    przycisk.addEventListener("click", () => {
+      const miejsceBledu = szukaj("[data-blad-doladowania]");
+      const zgody = zgodyZakupu(miejsceBledu);
+      if (zgody) doStripe(przycisk, `${API}/doladowanie/checkout`, { kwota_gr: grosze, ...zgody }, miejsceBledu);
+    });
     return przycisk;
   }));
 }
 
-// Zmiana planu
+// Zmiana planu: wspólny cennik (cennik.js) z przyciskami zakupu przy każdym planie.
 
-const wybranyOkres = () => szukaj("input[name=okres]:checked").value;
+const planObecny = (plan, okres) =>
+  stan.subskrypcja.plan === plan.kod && (plan.bezplatny || stan.subskrypcja.okres === okres);
 
-// Ceny planów podajemy netto (decyzja właściciela 10.10.2026), jak na stronach platformy.
-function cenaPlanu(plan, okres) {
-  const netto = okres === "rok" ? plan.cena_rok_gr : plan.cena_miesiac_gr;
-  if (plan.bezplatny || !netto) return { glowna: "Bez opłat", okres: "", netto: "" };
-  return {
-    glowna: kwota(netto),
-    okres: okres === "rok" ? " rocznie" : " miesięcznie",
-    netto: `netto + ${plan.stawka_vat}% VAT`,
-  };
-}
-
-function wierszPlanu(plan, okres) {
-  const subskrypcja = stan.subskrypcja;
-  const obecny = subskrypcja.plan === plan.kod && (plan.bezplatny || subskrypcja.okres === okres);
-  const wiersz = document.createElement("li");
-  wiersz.className = "plan";
-  if (obecny) wiersz.dataset.obecny = "";
-  const nazwa = document.createElement("h3");
-  nazwa.textContent = plan.nazwa;
-  const opis = document.createElement("p");
-  opis.className = "tekst-pomocniczy";
-  opis.textContent = plan.opis;
-  const ceny = cenaPlanu(plan, okres);
-  const cena = document.createElement("p");
-  cena.className = "plan__cena";
-  cena.textContent = ceny.glowna;
-  if (ceny.okres) {
-    const okresCeny = document.createElement("small");
-    okresCeny.textContent = ceny.okres;
-    cena.append(okresCeny);
-  }
-  if (ceny.netto) {
-    const netto = document.createElement("span");
-    netto.className = "plan__netto";
-    netto.textContent = ceny.netto;
-    cena.append(netto);
-  }
-  const zawartosc = document.createElement("ul");
-  zawartosc.className = "plan__zawartosc";
-  zawartosc.replaceChildren(...(plan.zawartosc || []).map((punkt) => {
-    const element = document.createElement("li");
-    element.textContent = punkt;
-    return element;
-  }));
-  if (plan.znacznik) {
-    const znacznik = document.createElement("span");
-    znacznik.className = "plan__znacznik";
-    znacznik.textContent = plan.znacznik;
-    wiersz.append(znacznik);
-  }
-  wiersz.append(nazwa, opis, cena, zawartosc);
-
-  if (obecny) {
+function przyciskPlanu(plan, okres) {
+  if (planObecny(plan, okres)) {
     const znacznik = document.createElement("span");
     znacznik.className = "stan stan--dostepny";
     znacznik.textContent = "Obecny plan";
-    wiersz.append(znacznik);
-  } else if (!plan.bezplatny && plan.do_kupienia && plan.do_kupienia[okres] && stan.cennik.sprzedaz_aktywna) {
-    const przycisk = document.createElement("button");
-    przycisk.type = "button";
-    przycisk.className = "przycisk przycisk--glowny przycisk--maly";
-    przycisk.textContent = subskrypcja.ma_platny_plan ? `Przejdź na ${plan.nazwa}` : `Wybierz ${plan.nazwa}`;
-    przycisk.dataset.zajety = "Otwieram…";
-    przycisk.addEventListener("click", () => wybierzPlan(plan, okres, przycisk));
-    wiersz.append(przycisk);
+    return znacznik;
   }
-  return wiersz;
+  if (plan.bezplatny || !plan.do_kupienia || !plan.do_kupienia[okres] || !stan.cennik.sprzedaz_aktywna) return null;
+  const przycisk = document.createElement("button");
+  przycisk.type = "button";
+  przycisk.className = "przycisk przycisk--glowny przycisk--maly";
+  przycisk.textContent = stan.subskrypcja.ma_platny_plan ? `Przejdź na ${plan.nazwa}` : `Wybierz ${plan.nazwa}`;
+  przycisk.dataset.zajety = "Otwieram…";
+  przycisk.addEventListener("click", () => wybierzPlan(plan, okres, przycisk));
+  return przycisk;
 }
 
 function pokazPlany() {
-  const okres = wybranyOkres();
-  szukaj("[data-lista-planow]").replaceChildren(...stan.cennik.plany.map((plan) => wierszPlanu(plan, okres)));
+  if (stan.kontroler) {
+    stan.kontroler.ustaw(stan.cennik);
+    return;
+  }
+  stan.kontroler = zamontujCennik(szukaj("[data-cennik]"), {
+    cennik: stan.cennik,
+    akcja: przyciskPlanu,
+    obecny: planObecny,
+  });
 }
 
-document.querySelectorAll("input[name=okres]").forEach((pole) => pole.addEventListener("change", pokazPlany));
-
 async function wybierzPlan(plan, okres, przycisk) {
-  await doStripe(przycisk, `${API}/checkout`, { plan: plan.kod, okres, kupon: stan.kupon }, szukaj("[data-blad-zakupu]"));
+  const miejsceBledu = szukaj("[data-blad-zakupu]");
+  const zgody = zgodyZakupu(miejsceBledu);
+  if (!zgody) return;
+  await doStripe(
+    przycisk,
+    `${API}/checkout`,
+    { plan: plan.kod, okres, kupon: stan.kupon, ...zgody },
+    miejsceBledu,
+  );
 }
 
 podlaczFormularz(szukaj("#kupon-formularz"), async (dane) => {
@@ -353,7 +333,7 @@ async function wczytajStrone() {
   }
   stan.cennik = plany.dane;
   if (plany.dane.waluta) {
-    formatKwoty = new Intl.NumberFormat("pl-PL", { style: "currency", currency: plany.dane.waluta.toUpperCase() });
+    formatPln = formatKwoty(plany.dane.waluta);
   }
   const gotowe = await wczytajPlan();
   ladowanie.hidden = true;
