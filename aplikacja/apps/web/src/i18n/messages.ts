@@ -2,7 +2,10 @@
  * Interface texts of the webmail. Polish is the primary language, English the second; keys are
  * identical, so a missing translation fails type checking.
  */
+import { enWebmail, plWebmail } from './messages-webmail';
+
 const pl = {
+  ...plWebmail,
   appName: 'Nexus Mail',
   compose: 'Nowa wiadomość',
   folders: 'Foldery',
@@ -152,6 +155,7 @@ const pl = {
 export type MessageKey = keyof typeof pl;
 
 const en: Record<MessageKey, string> = {
+  ...enWebmail,
   appName: 'Nexus Mail',
   compose: 'New message',
   folders: 'Folders',
