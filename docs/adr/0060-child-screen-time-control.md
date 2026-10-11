@@ -1,8 +1,8 @@
-# ADR-0057: Kontrola czasu u dziecka
+# ADR-0060: Kontrola czasu u dziecka
 
 - Status: proponowana (decyzja właściciela)
 - Data: 2026-10-11
-- Powiązane: ADR-0028, ADR-0056; PRD §2 „Rodzic: kontrola czasu”; rejestr NO-038
+- Powiązane: ADR-0028, ADR-0059; PRD §2 „Rodzic: kontrola czasu”; rejestr NO-038
 
 ## Kontekst
 PRD wymienia „kontrolę czasu” w potrzebach persony Rodzic, ale żaden ADR ani kryterium akceptacji jej nie opisuje, a

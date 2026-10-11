@@ -1,6 +1,6 @@
 # ADR-0033: Panel rodzica i dostarczanie filtra rodzinnego
 
-- Status: zaakceptowana; panel rodzica i dostarczanie filtra zastąpione przez ADR-0056 (zarządzanie w Nexus Home i Nexusie, filtr jako zasady Chromium)
+- Status: zaakceptowana; panel rodzica i dostarczanie filtra zastąpione przez ADR-0059 (zarządzanie w Nexus Home i Nexusie, filtr jako zasady Chromium)
 - Data: 2026-09-30
 
 ## Kontekst

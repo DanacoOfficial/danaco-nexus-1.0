@@ -8,7 +8,7 @@ numer wydania Nexus.
 ### Dodane
 - Szablony zasad dla administratorów IT generowane z katalogu zasad Nexusa (`scripts/generate-policy-templates.py`):
   ADMX/ADML, `.reg`, profil macOS i JSON; definicja instalatora MSI (`windows-msi/`) i opis wdrożenia
-  (`docs/wdrozenie-firmowe.md`, ADR-0058). Zasady dziecka i organizacji z konta Nexus (ADR-0056).
+  (`docs/wdrozenie-firmowe.md`, ADR-0061). Zasady dziecka i organizacji z konta Nexus (ADR-0059).
 - Znak Nexus One jako ikona kart nowej karty, ustawień Nexus i powitania (makieta).
 - Pasek adresu jak na makiecie: „Zapytaj Nexus, szukaj w … albo wpisz adres”; pod podpowiedziami
   każdego wpisanego pytania (nie adresu) wiersz „@nexus – Zapytaj Nexus” (łatka 190, ADR-0049).

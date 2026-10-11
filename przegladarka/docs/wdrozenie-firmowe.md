@@ -1,7 +1,7 @@
 # Wdrożenie Nexus One w organizacji
 
-Dokument dla administratora IT (persona z PRD §2). Decyzje: ADR-0056 (zasady organizacji i rodziny w Nexusie)
-i ADR-0058 (szablony i instalator dla firm).
+Dokument dla administratora IT (persona z PRD §2). Decyzje: ADR-0059 (zasady organizacji i rodziny w Nexusie)
+i ADR-0061 (szablony i instalator dla firm).
 
 ## Skąd przeglądarka bierze zasady
 

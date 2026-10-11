@@ -1,4 +1,4 @@
-# ADR-0056: Rodziny i organizacje w Nexusie, zasady jako zasady Chromium
+# ADR-0059: Rodziny i organizacje w Nexusie, zasady jako zasady Chromium
 
 - Status: zaakceptowana (wykonana w kodzie; sprawdzenie na żywo po wydaniu)
 - Data: 2026-10-11
