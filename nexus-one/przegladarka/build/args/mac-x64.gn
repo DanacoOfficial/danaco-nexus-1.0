@@ -1,6 +1,7 @@
-# Nexus One release build for mac x64.
+# Nexus One release build for mac x64. The deployment target is the one of the
+# pinned Chromium version (mac_sdk.gni), not overridden here.
 import("//nexus/build/args/common.gni")
+import("//nexus/build/args/mac.gni")
 import("//nexus/build/args/release.gni")
 target_os = "mac"
 target_cpu = "x64"
-mac_deployment_target = "12.0"
