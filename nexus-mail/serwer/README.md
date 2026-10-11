@@ -40,6 +40,10 @@ właścicielem skrzynek jest `sub` konta Home. Błędy mają format RFC 9457
 | Wylogowanie z Home   | `POST /v1/auth/backchannel-logout` (logout token OIDC, tabela `session_revocations`)                                                                                                                                     |
 | Powiadomienia push   | `POST /v1/me/push-devices`, `GET …/{id}/verification`, `DELETE …/{id}`; publiczny odbiór JMAP push `POST /v1/push/receive/{id}.{sekret}` (ADR-0074; FCM i APNs, bez treści wiadomości)                                  |
 | Eksport              | `GET /v1/me/mailboxes/{id}/export` (mboxrd)                                                                                                                                                                              |
+| Strony rezerwacji    | `PUT/DELETE /v1/me/booking-grant` (zgoda osoby), `POST /v1/booking-grants/{sub}/mail-token` (token poczty strony; tylko token usługowy webmaila, ADR-0076) |
+| Pośrednik            | `GET /v1/me/proxy/image?url=`, `GET /v1/me/proxy/calendar-feed?url=` (obrazy zdalne i kalendarze dla klientów natywnych, token Home; ADR-0077) |
+| Klucze OpenPGP (WKD) | `GET /v1/me/openpgp-keys`, `PUT/DELETE /v1/me/openpgp-keys/{adres}`; publiczny katalog `GET /.well-known/openpgpkey/{domena}/hu/{skrót}` i `…/policy` na hoście `openpgpkey.<domena>` (ADR-0078) |
+| Aktualizacje desktopu | `GET /desktop-releases/{platforma}/{wersja}` (200 z pakietem, 204 gdy aktualna, 404 bez manifestu; ADR-0079) |
 | Audyt                | `GET /v1/audit`                                                                                                                                                                                                          |
 | Stan                 | `GET /health/live`, `GET /health/ready`                                                                                                                                                                                  |
 
@@ -65,6 +69,8 @@ Konfiguracja (zmienne środowiskowe, walidowane przy starcie — `apps/control-p
 | `ADDRESS_GRACE_DAYS`                                                         | karencja usuniętych adresów (domyślnie 365 dni)                                                                                                           |
 | `DEFAULT_QUOTA_BYTES`, `TRACE_RETENTION_DAYS`                                | domyślna quota i retencja message trace                                                                                                                   |
 | `MTA_STS_MODE`                                                               | tryb polityki MTA-STS domen (`testing` domyślnie, `enforce`); identyfikator w DNS to `${tryb}v1`                                                          |
+| `BOOKING_SERVICE_TOKENS`                                                     | tokeny webmaila otwierające wyłącznie trasę tokenu poczty stron rezerwacji (po przecinku, min. 32 znaki; puste = strony nie odpowiadają) |
+| `DESKTOP_RELEASES_DIR`                                                       | katalog z manifestem `latest.json` aktualizacji desktopu (puste = trasa `/desktop-releases/` odpowiada 404) |
 | `OFFER_POP3`                                                                 | autokonfiguracja i autodiscover oferują POP3S obok IMAPS                                                                                                  |
 | `REPORT_BATCH_SIZE`, `REPORT_MAX_ATTACHMENT_BYTES`                           | liczba wiadomości na skrzynkę i przebieg oraz największy skompresowany załącznik raportu                                                                  |
 | `REPORT_MAIL_RETENTION_DAYS`, `REPORT_DATA_RETENTION_DAYS`                   | jak długo wiadomości raportów zostają w skrzynce po przeczytaniu i jak długo zestawienia w bazie                                                          |

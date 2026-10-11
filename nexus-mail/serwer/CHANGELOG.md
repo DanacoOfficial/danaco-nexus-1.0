@@ -13,3 +13,13 @@ Wpisy generuje release-please z commitów Conventional Commits.
 - Płaszczyzna sterowania: domeny z weryfikacją DNS, klucze DKIM (RSA-2048 + Ed25519) z rotacją,
   skrzynki, aliasy, listy dystrybucyjne, okres próbny nowych kont, karencja usuniętych adresów,
   legal hold, message trace z podpisanych webhooków, dziennik audytu, OpenAPI 3.1.
+
+## Realizacja (A2, część funkcjonalna, 11.10.2026)
+
+### Added
+
+- Zgoda na strony rezerwacji i token poczty dla webmaila bez sesji właściciela (ADR-0076, migracja `0013`).
+- Pośrednik obrazów zdalnych i kalendarzy publikowanych dla klientów natywnych (ADR-0077).
+- Katalog kluczy OpenPGP (Web Key Directory), rekord DNS `openpgpkey` i zgoda certyfikatu bramy (ADR-0078, migracja `0014`).
+- Trasa aktualizacji aplikacji desktop z manifestu `latest.json` (ADR-0079).
+- Test integracyjny odrzucenia nieznanego adresata w transakcji SMTP.
