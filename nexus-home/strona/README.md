@@ -33,6 +33,8 @@ Sekcja `#aplikacje` panelu bierze stan z konfiguracji etapu: `GET /api/konto/apl
 | `konto/plany.html`, `js/plany.js` | plan i płatności (`/konto/plany`): plan, doładowanie, zmiana planu, kod rabatowy, zgody przed kasą, faktury | ręcznie | tak |
 | `js/cennik.js`, `css/cennik.css` | wspólny moduł cennika (strona główna i `/konto/plany`): karty planów z katalogu serwera, przełącznik okresu, netto i brutto, opis planów z asystentem; przedrostek klas `cennik-` | ręcznie | tak |
 | `js/produkt-karta.js`, `css/produkt-karta.css` | karty produktów strony głównej (kroki rozpoczęcia, stan i zasady poczty) z liczbami z cennika; przedrostek `produkt-karta` | ręcznie | tak |
+| `komponenty/panel-rodzina/`, `komponenty/panel-organizacja/`, `komponenty/panel-dane-sync/` | sekcje „Rodzina”, „Organizacja” i „Synchronizacja Nexus One” panelu konta: każda z własnym arkuszem, modułem i opisem, klasy z przedrostkiem nazwy komponentu; montuje je `js/panel.js` w kontenerach `[data-komponent]` strony `konto.html` (`dokumentacja/rodzina-firma.md`) | ręcznie | tak |
+| `js/elementy.js` | pomocnik budowy elementów DOM, odmiana, potwierdzenie dwuklikiem i formaty czasu dla komponentów panelu | ręcznie | tak |
 | `js/panel-aplikacje.js`, `css/panel-konto.css` | sekcja „Aplikacje” panelu (stan z konfiguracji etapu) i dane do faktury w profilu | ręcznie | tak |
 | `potwierdz-zmiane-adresu.html`, `js/potwierdz-zmiane-adresu.js` | potwierdzenie nowego adresu e-mail odsyłaczem z wiadomości (`#token=…`) | ręcznie | tak |
 | `js/kontakt.js` | formularz kontaktowy na stronie `/kontakt` (strona generowana z `deploy/dokumenty/tresc.json`) | ręcznie | tak |

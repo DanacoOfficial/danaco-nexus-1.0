@@ -33,6 +33,7 @@ Usługa `danaco-nexus-home`, zespół Nexus Home.
 | `logging_setup.py` | Konfiguracja dziennika zdarzeń: konsola (journald) i plik z rotacją — bez pełnych adresów e-mail | zespół (git) | tak |
 | `przeniesienie_kont.py` | Przeniesienie kont z bazy Nexusa do bazy Nexus Home | zespół (git) | tak |
 | `przeniesienie_planow.py` | Przejście bazy Nexus Home na plany platformy z 07.10.2026 (``nexus-home-cli plany-platformy``) | zespół (git) | tak |
+| `rodzina_firma.py` | Wywołania Nexusa (rodziny, organizacje) i serwera Sync (dane synchronizacji) w imieniu zalogowanego konta; punkty panelu: `api/rodzina_firma.py` | zespół (git) | tak |
 | `sync_usuwanie.py` | Usuwanie danych synchronizacji usuniętych kont w serwerze Sync Nexus One | zespół (git) | tak |
 | `zgody.py` | Zapis zgód konta z wersjami dokumentów (rejestracja, kasa, natychmiastowe wykonanie usługi) | zespół (git) | tak |
 
