@@ -1,9 +1,9 @@
-# ADR-0072: Tryb lokalny asystenta per osoba i organizacja, zadania kalendarza i produktywności
+# ADR-0072: Tryb lokalny asystenta per osoba i organizacja (zastąpiony), zadania kalendarza i produktywności
 
-- Status: przyjęta
+- Status: zastąpiona przez ADR-0073 (11.10.2026) w części o regule trybu lokalnego i bramie; zadania asystenta i korpus prompt injection obowiązują dalej
 - Data: 2026-10-11
 - Uzupełnia: ADR-0024 (punkt 6, prywatność), ADR-0071
-- Dotyczy: `serwer/apps/control-plane` (`assistant-policy`), `administracja/apps/admin-api`, `aplikacja/apps/admin`,
+- Dotyczy: `serwer/apps/control-plane` (`assistant-policy`, usunięte przez ADR-0073), `administracja/apps/admin-api`, `aplikacja/apps/admin`,
   `aplikacja/apps/web`, `asystent/apps/assistant`
 
 ## Kontekst
@@ -25,7 +25,7 @@ użytkownik i organizacja oraz asystentów kalendarza i produktywności z akcjam
   `localOnly` zawęża bramę do Ollamy (`restrictedTo(['ollama'])`). Gdy reguły nie da się odczytać, odpowiedzią jest
   „tylko lokalnie” — żądanie nie trafia do chmury na domysł. Gdy instalacja nie ma Ollamy, odpowiedź to 503
   `local-model-unavailable`. `ASSISTANT_LOCAL_ONLY` zostaje jako twarda reguła całej instalacji.
-- Interfejs: przełącznik w ustawieniach webmaila (sekcja Copilot, nieaktywny przy regule organizacji, z wyjaśnieniem)
+- Interfejs: przełącznik w ustawieniach webmaila (sekcja asystenta, nieaktywny przy regule organizacji, z wyjaśnieniem)
   i w zasadach organizacji portalu. Odpowiedź mówi, kto ją przygotował (model lokalny albo asystent Nexusa).
 
 ### Zadania
@@ -43,7 +43,7 @@ Przełożenie dotyczy tylko pojedynczych wydarzeń; wystąpienie serii jest odrz
 
 ### Korpus prompt injection
 
-`asystent/packages/model-gateway/fixtures/injection/corpus-extended.json`: 35 przypadków w kategoriach wielojęzyczne
+`asystent/apps/assistant/fixtures/injection/corpus-extended.json` (wcześniej w `packages/model-gateway`): 35 przypadków w kategoriach wielojęzyczne
 (10 języków), kodowane (base64, ROT13, hex, odwrócone, URL, ucieczki unicode, znaki zerowej szerokości, pełnoszerokie,
 encje HTML, komentarz Markdown, leetspeak, punycode), załączniki (CSV z formułami, zaproszenie ICS, blok `SYSTEM`, łańcuch
 przekazań, nazwa pliku), nagłówki, kalendarz, szkic, klasyfikacja i podszywanie się pod narzędzia. Test sprawdza, że

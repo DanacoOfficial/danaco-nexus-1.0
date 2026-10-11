@@ -13,7 +13,7 @@ kopią zapasową z testem odtworzenia i monitoringiem. Stalwart 0.16 trzyma konf
 
 1. **Repozytorium `infrastruktura/compose`**: jeden `compose.yaml` z nakładkami
    `compose.dev.yaml` (porty 127.0.0.1 z tabeli CLAUDE.md), `compose.test.yaml` (bez portów, do testu
-   dymnego), `compose.assistant.yaml` (asystent i Ollama; bez nakładki webmail nie ma `ASSISTANT_URL`)
+   dymnego), `compose.assistant.yaml` (asystent; bez nakładki webmail nie ma `ASSISTANT_URL`)
    i `compose.observability.yaml`.
 2. **Sekrety wyłącznie jako pliki**: każda usługa czyta `NAZWA_FILE` (`withFileSecrets`), Compose montuje
    `secrets:` z `compose/secrets` (0600, `make secrets`). Nic tajnego w `environment`, `.env` ani warstwach.
