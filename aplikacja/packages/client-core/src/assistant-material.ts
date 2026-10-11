@@ -1,4 +1,4 @@
-import { messageText } from '@nexus-mail/domain';
+import { isEncrypted, messageText } from '@nexus-mail/domain';
 import type {
   CalendarApi,
   CalendarEvent,
@@ -61,8 +61,11 @@ export async function mailboxMaterial(api: SearchApi, question: string): Promise
     }
   }
   if (ids.length === 0) return [];
-  return (await api.emails(ids)).list.map(toAssistantMail);
+  return (await api.emails(ids)).list.filter(readableByAssistant).map(toAssistantMail);
 }
+
+/** An encrypted message is never material for the assistant (ADR-0011), whatever asked for it. */
+const readableByAssistant = (email: Email): boolean => !isEncrypted(email);
 
 /** The newest unread messages of the inbox, for the daily digest. */
 export async function unreadMaterial(api: SearchApi, inboxId: string, limit = 15): Promise<AssistantMail[]> {
@@ -71,7 +74,7 @@ export async function unreadMaterial(api: SearchApi, inboxId: string, limit = 15
     limit,
   );
   if (ids.length === 0) return [];
-  return (await api.emails(ids)).list.map((email) => ({
+  return (await api.emails(ids)).list.filter(readableByAssistant).map((email) => ({
     ...toAssistantMail(email),
     text: toAssistantMail(email).text.slice(0, 1000),
   }));

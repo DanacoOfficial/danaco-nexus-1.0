@@ -9,6 +9,7 @@ export * from './follow-up.js';
 export * from './html.js';
 export * from './image-marker.js';
 export * from './notes.js';
+export * from './protection.js';
 export * from './search.js';
 export * from './shortcuts.js';
 export * from './sieve.js';

@@ -38,6 +38,8 @@ export const clientPl = {
   'errors.noIdentity': 'Konto nie ma tożsamości nadawcy.',
   'errors.noMailbox.drafts': 'Brakuje folderów Szkice i Wysłane.',
   'errors.assistantUnavailable': 'Nexus jest teraz niedostępny.',
+  'errors.assistantEncrypted':
+    'Nexus nie czyta zaszyfrowanych wiadomości. Ich treść zostaje na tym urządzeniu.',
   'errors.assistantRateLimited': 'Osiągnięto limit pytań do Nexusa. Spróbuj później.',
   'errors.assistantPlanRequired': 'Plan Nexus tego konta nie obejmuje asystenta.',
   'errors.assistantCreditsExhausted':
@@ -282,6 +284,8 @@ export const clientEn: Record<keyof typeof clientPl, Message> = {
   'errors.noIdentity': 'The account has no sender identity.',
   'errors.noMailbox.drafts': 'The Drafts and Sent folders are missing.',
   'errors.assistantUnavailable': 'Nexus is unavailable right now.',
+  'errors.assistantEncrypted':
+    'Nexus does not read encrypted messages. Their content stays on this device.',
   'errors.assistantRateLimited': 'The Nexus question limit has been reached. Try later.',
   'errors.assistantPlanRequired': 'The Nexus plan of this account does not include the assistant.',
   'errors.assistantCreditsExhausted':

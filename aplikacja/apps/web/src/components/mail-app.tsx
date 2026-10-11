@@ -3,6 +3,7 @@
 import {
   effectiveShortcuts,
   eventLink,
+  isEncrypted,
   keyToken,
   messageLink,
   messageText,
@@ -1172,7 +1173,9 @@ export function MailApp({
           }
           online={state.online}
           assistant={assistant}
-          assistantContext={compose.replyTo ? [toAssistantMail(compose.replyTo)] : []}
+          assistantContext={
+            compose.replyTo && !isEncrypted(compose.replyTo) ? [toAssistantMail(compose.replyTo)] : []
+          }
           queue={async (message: QueuedMessage) => {
             await ready.outbox.put(composeKey, message.kind, message);
             controller.setOutbox((await ready.outbox.list()).length);

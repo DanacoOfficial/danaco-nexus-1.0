@@ -46,6 +46,18 @@ export class AssistantError extends Error {
   }
 }
 
+/**
+ * The assistant is not given the content of an encrypted message, also after the person decrypted it on this
+ * device: the message was protected so that only the people it is addressed to read it, and the assistant is a
+ * service outside the device.
+ */
+export class EncryptedMessageError extends Error {
+  constructor() {
+    super('the assistant does not read encrypted messages');
+    this.name = 'EncryptedMessageError';
+  }
+}
+
 /** A refusal of the control plane for accounts at other providers; `type` is the problem slug, for example `external-account/auth`. */
 export class ExternalApiError extends Error {
   constructor(
@@ -107,6 +119,7 @@ export function describeError(error: unknown): HumanError {
   if (error instanceof NoMailboxError) return plain('errors.noMailbox');
   if (error instanceof KeychainError) return plain('errors.keychain');
   if (error instanceof NeedsConnectionError) return plain('errors.needsConnection', true);
+  if (error instanceof EncryptedMessageError) return plain('errors.assistantEncrypted');
   if (error instanceof JmapNetworkError) return plain('errors.network', true);
   if (error instanceof MailboxError) {
     if (error.type === 'mailboxHasEmail' || error.type === 'mailboxHasChild')

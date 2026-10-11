@@ -1,4 +1,4 @@
-import { AssistantError, SignedOutError } from './errors.js';
+import { AssistantError, EncryptedMessageError, SignedOutError } from './errors.js';
 import { displayName, type MessageView } from './message-view.js';
 
 /** A message handed to the assistant: only what the person opened and asked about. */
@@ -102,7 +102,12 @@ export interface AssistantEndpoint {
   fetch: typeof fetch;
 }
 
+/**
+ * What the assistant may be given of a message. An encrypted message is refused with `EncryptedMessageError`, also
+ * once it was decrypted on this device (`view.encryption` stays as received); the callers show the reason.
+ */
 export function assistantMail(view: MessageView): AssistantMail {
+  if (view.encryption !== 'none') throw new EncryptedMessageError();
   return {
     from: displayName(view.from),
     to: view.to.map((address) => address.email),
@@ -186,6 +191,8 @@ export async function runAssistantRequest(
   signal?: AbortSignal,
 ): Promise<void> {
   const { task, ...payload } = request;
+  // Second line of defence: armor that reached the text of a message by a path other than `assistantMail`.
+  if (request.messages?.some((entry) => /-----BEGIN PGP MESSAGE-----/.test(entry.text))) throw new EncryptedMessageError();
   const token = await endpoint.token();
   if (!token) throw new SignedOutError();
   let response: Response;

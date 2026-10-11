@@ -25,6 +25,9 @@ const base: MessageView = {
   senderWarnings: [],
   importance: null,
   receiptRequested: false,
+  encryption: 'none',
+  signature: null,
+  autocrypt: null,
 };
 
 const options = {

@@ -82,7 +82,10 @@ export function AssistantSidebar({ message, onClose }: AssistantSidebarProps) {
   }, [account, ownAccount, mailboxes, categories, replica, refreshMailboxes]);
   const state = useObservable(session);
   const running = state.status === 'running';
-  const material = message ? [assistantMail(message)] : [];
+  // The content of an encrypted message never leaves the device: it is left out of every task (ADR-0011).
+  const encrypted = message !== null && message.encryption !== 'none';
+  const readable = encrypted ? null : message;
+  const material = readable ? [assistantMail(readable)] : [];
 
   useEffect(
     () => () => {
@@ -110,7 +113,7 @@ export function AssistantSidebar({ message, onClose }: AssistantSidebarProps) {
     <aside className="assistant-sidebar">
       <div className="assistant-sidebar-panel">
         <p className="assistant-sidebar-note">{t('assistant.privacy')}</p>
-        {message ? (
+        {readable ? (
           <fieldset className="assistant-sidebar-group">
             <legend>{t('assistant.groupMessage')}</legend>
             {(
@@ -169,7 +172,9 @@ export function AssistantSidebar({ message, onClose }: AssistantSidebarProps) {
             </form>
           </fieldset>
         ) : (
-          <p className="assistant-sidebar-note">{t('assistant.openMessageFirst')}</p>
+          <p className="assistant-sidebar-note" role="status">
+            {encrypted ? t('errors.assistantEncrypted') : t('assistant.openMessageFirst')}
+          </p>
         )}
 
         <fieldset className="assistant-sidebar-group">
@@ -307,7 +312,7 @@ export function AssistantSidebar({ message, onClose }: AssistantSidebarProps) {
           </fieldset>
         ) : null}
 
-        {message ? (
+        {readable ? (
           <fieldset className="assistant-sidebar-group">
             <legend>{t('assistant.groupRewrite')}</legend>
             <Select
@@ -321,7 +326,7 @@ export function AssistantSidebar({ message, onClose }: AssistantSidebarProps) {
             <Button
               size="sm"
               disabled={running}
-              onClick={() => void session.start({ task: 'tone', text: assistantMail(message).text, tone })}
+              onClick={() => void session.start({ task: 'tone', text: assistantMail(readable).text, tone })}
             >
               {t('assistant.rewrite')}
             </Button>
@@ -337,7 +342,7 @@ export function AssistantSidebar({ message, onClose }: AssistantSidebarProps) {
               size="sm"
               disabled={running}
               onClick={() =>
-                void session.start({ task: 'translate', text: assistantMail(message).text, language })
+                void session.start({ task: 'translate', text: assistantMail(readable).text, language })
               }
             >
               {t('assistant.translate')}

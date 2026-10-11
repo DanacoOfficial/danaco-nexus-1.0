@@ -1,5 +1,6 @@
 import { parseAuthenticationResults, senderWarnings, type SenderWarning } from '@nexus-mail/domain';
 import type { Email, EmailAddress, EmailBodyPart } from '@nexus-mail/jmap-client';
+import { type Encryption, messageProtection, type SignatureKind } from '@nexus-mail/domain';
 import { toBase64 } from './bytes.js';
 
 export interface AttachmentView {
@@ -38,6 +39,11 @@ export interface MessageView {
   importance: 'high' | 'low' | null;
   /** The sender asked for a read receipt and none was sent yet. */
   receiptRequested: boolean;
+  /** How the content is protected between the people; stays as it was when the content is decrypted on this device. */
+  encryption: Encryption;
+  signature: SignatureKind;
+  /** The Autocrypt header: the key the sender offers for answering encrypted. */
+  autocrypt: string | null;
 }
 
 const contentId = (cid: string) => cid.replace(/^<|>$/g, '');
@@ -94,6 +100,8 @@ export function toMessageView(email: Email): MessageView {
     importance: importanceOf(email),
     receiptRequested:
       Boolean(email['header:Disposition-Notification-To:asText']) && !email.keywords['$mdnsent'],
+    ...messageProtection(email),
+    autocrypt: email['header:Autocrypt:asText'] ?? null,
   };
 }
 
