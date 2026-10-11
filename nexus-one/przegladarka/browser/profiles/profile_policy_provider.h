@@ -34,9 +34,9 @@ struct ProfilePolicy {
   ProfilePolicy& operator=(ProfilePolicy&&);
   ~ProfilePolicy();
 
-  // Whether an organisation or a parent manages the profile. Until Nexus
-  // manages profiles (its stage E5) every account gets an unmanaged answer,
-  // which must not override a kind synced from the parent panel (ADR-0033).
+  // Whether an organisation or a parent manages the profile. An account that
+  // belongs to neither gets an unmanaged answer, which must not override a
+  // kind synced from the parent panel (ADR-0033).
   bool IsManaged() const;
 
   ProfileKind kind = ProfileKind::kPersonal;

@@ -21,3 +21,6 @@ zawiera biblioteki `*.so` i służy tylko do prób; wydania budowane są wariant
 ## Windows i macOS
 Instalatory (MSIX/NSIS, `.dmg` z notaryzacją) budują joby CI `infrastruktura/ci` na runnerach z
 narzędziami platformy i kluczami podpisu; nie da się ich zbudować na hoście Linux (BLOCKERS).
+
+Instalator MSI dla organizacji: definicja i skrypt budowy w `windows-msi/` (WiX 4, runner Windows),
+wdrożenie w `wdrozenie-firmowe.md`.
