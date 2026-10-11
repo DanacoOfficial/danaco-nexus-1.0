@@ -1,7 +1,7 @@
 # Environment for building Nexus Mail on danaco-nexus: shared caches and a pnpm store the admin account can write.
 . /etc/profile.d/51-danaco-cache.sh
 export PNPM_CONFIG_STORE_DIR=/danaco-nexus/danaco-cache/konta/admin/pnpm-store
-export PLAYWRIGHT_BROWSERS_PATH=/danaco-nexus/danaco-cache/playwright
+export PLAYWRIGHT_BROWSERS_PATH=/danaco-nexus/danaco-cache/browsers/playwright
 # @swc/core unpacks its addon into a cache whose parents nobody else may write to (not /danaco-nexus/danaco-cache).
 export SWC_NATIVE_BINDING_CACHE=${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/swc-native
 # Android (apps/mobile): the server's shared build SDK, read-only; Gradle cannot install packages into it,
