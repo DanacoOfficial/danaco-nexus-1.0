@@ -59,3 +59,18 @@ export async function createEventFromMessage(
     timeZone,
   );
 }
+
+/** The part of the calendar API the quick actions use, answered from the offline copy so they also work without a connection. */
+export function plannerCalendar(planner: {
+  snapshot: () => { calendars: { id: string; isDefault?: boolean }[] };
+  saveEvent: (input: Parameters<CalendarApi['save']>[0]) => Promise<void>;
+}): Calendars {
+  return {
+    calendars: () =>
+      Promise.resolve(planner.snapshot().calendars as Awaited<ReturnType<CalendarApi['calendars']>>),
+    save: async (input) => {
+      await planner.saveEvent(input);
+      return '';
+    },
+  };
+}

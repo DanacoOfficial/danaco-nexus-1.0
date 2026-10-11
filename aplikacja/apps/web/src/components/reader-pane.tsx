@@ -16,6 +16,7 @@ import type { MessageReader } from '../client/message-reader';
 import type { MessageKey } from '../i18n/messages';
 import { categoryColor, CategoryChip } from './category-chip';
 import { MenuButton, type MenuItem } from './menu-button';
+import { InvitationCard, type InvitationCardProps } from './invitation-card';
 import { MessageFrame } from './message-frame';
 import { SenderBanner } from './sender-banner';
 import { SourceDialog } from './source-dialog';
@@ -37,6 +38,8 @@ export interface ReaderActions {
   /** Absent when the account has no calendar. */
   createTask?: () => void;
   createEvent?: () => void;
+  /** Saves the open message as a note linked back to it. */
+  createNote?: () => void;
   sendReceipt: (email: Email) => Promise<void>;
 }
 
@@ -52,6 +55,8 @@ export interface ReaderPaneProps {
   online: boolean;
   receiptPolicy: 'ask' | 'always' | 'never';
   actions: ReaderActions;
+  /** What the invitation card needs; absent when the account has no calendar. */
+  invitations?: Omit<InvitationCardProps, 't' | 'locale' | 'message' | 'accountId'>;
   /** Narrow screens: leads back to the list. */
   onBack?: () => void;
 }
@@ -226,6 +231,15 @@ function MessageView(props: MessageViewProps) {
               </button>
             </p>
           ) : null}
+          {props.invitations ? (
+            <InvitationCard
+              {...props.invitations}
+              t={t}
+              locale={props.locale}
+              message={message}
+              accountId={accountId}
+            />
+          ) : null}
           <MessageFrame
             accountId={accountId}
             email={message}
@@ -324,6 +338,7 @@ export function ReaderPane(props: ReaderPaneProps) {
     { id: 'phishing', label: t.reportPhishing, separatorBefore: true },
     ...(actions.createTask ? [{ id: 'task', label: t.createTask, separatorBefore: true }] : []),
     ...(actions.createEvent ? [{ id: 'event', label: t.createEvent }] : []),
+    ...(actions.createNote ? [{ id: 'note', label: t.createNote }] : []),
     ...(actions.assistant ? [{ id: 'assistant', label: t.assistant }] : []),
   ];
 
@@ -342,6 +357,7 @@ export function ReaderPane(props: ReaderPaneProps) {
       link.click();
     } else if (id === 'task') actions.createTask?.();
     else if (id === 'event') actions.createEvent?.();
+    else if (id === 'note') actions.createNote?.();
     else if (id === 'phishing') actions.reportPhishing();
     else if (id === 'assistant') actions.assistant?.(thread);
   }

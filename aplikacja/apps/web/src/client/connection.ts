@@ -18,6 +18,7 @@ import { IndexedDbStore, Outbox, type OutboxEntry, SyncEngine } from '@nexus-mai
 import { checkCompose, Composer, type Folders } from './composer';
 import { mailChanged } from './desktop-notifications';
 import { type LastSession, recallSession, rememberSession } from './last-session';
+import { type Collaboration, createCollaboration } from './collaboration';
 import { MailController } from './mail-controller';
 import { MessageReader } from './message-reader';
 import type { QueuedMessage } from './queued-message';
@@ -41,6 +42,8 @@ export interface Ready {
   contacts: ContactsApi | null;
   calendar: CalendarApi | null;
   notes: NotesApi;
+  /** Offline copies and controllers of calendar, tasks, contacts and notes. */
+  collaboration: Collaboration;
   appPasswords: AppPasswordsApi;
   mailAccounts: { id: string; name: string; personal: boolean }[];
   unified: () => ReturnType<typeof unifiedInbox>;
@@ -190,6 +193,8 @@ export async function connect(
   );
   const contacts = await ContactsApi.open(client).catch(() => null);
   const calendar = await CalendarApi.open(client).catch(() => null);
+  const notes = new NotesApi(client, api.accountId);
+  const collaboration = await createCollaboration(client, store, { calendar, contacts, notes }, localStorage);
   const outbox = new Outbox<QueuedMessage>(store);
   await controller.start();
   void settings.load();
@@ -227,7 +232,8 @@ export async function connect(
     sharing: personal ? new SharingApi(client, api.accountId) : null,
     contacts,
     calendar,
-    notes: new NotesApi(client, api.accountId),
+    notes,
+    collaboration,
     appPasswords: new AppPasswordsApi(client, api.accountId),
     mailAccounts,
     unified,

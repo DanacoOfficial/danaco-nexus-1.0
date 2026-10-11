@@ -17,6 +17,8 @@ export interface Runtime {
   accountCenterUrl: string;
   /** Base URL of the assistant service, or null when it is not deployed. */
   assistantUrl: string | null;
+  /** Public host of the mail server for other programs, or null when it follows from the mailbox address. */
+  mailPublicHost?: string | null;
   fetch?: typeof fetch;
 }
 
@@ -37,6 +39,7 @@ export function runtime(): Runtime {
     publicOrigin: new URL(config.PUBLIC_URL).origin,
     accountCenterUrl: config.ACCOUNT_CENTER_URL,
     assistantUrl: config.ASSISTANT_URL ?? null,
+    mailPublicHost: config.MAIL_PUBLIC_HOST ?? null,
   };
   return current;
 }

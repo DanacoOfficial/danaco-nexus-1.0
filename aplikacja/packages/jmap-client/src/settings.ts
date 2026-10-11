@@ -32,6 +32,23 @@ export interface UserSettings {
   /** Address that gets phishing reports; empty disables the report message. */
   phishingReportAddress: string;
   defaultIdentityId: Id | null;
+  /** Calendars from the web that are shown next to the person's own, read only. */
+  calendarFeeds: CalendarFeed[];
+  /** Calendars that serve as task lists; they are not listed in the calendar module. */
+  taskLists: Id[];
+  /** 0 for Sunday, 1 for Monday. */
+  weekStartsOn: 0 | 1;
+  /** IANA zone shown on the calendar; empty means the zone of the device. */
+  timeZone: string;
+  /** Minutes before an event at which a new event reminds; null means no default reminder. */
+  defaultReminderMinutes: number | null;
+}
+
+export interface CalendarFeed {
+  id: string;
+  name: string;
+  url: string;
+  color: string;
 }
 
 export const DEFAULT_SETTINGS: UserSettings = {
@@ -45,6 +62,11 @@ export const DEFAULT_SETTINGS: UserSettings = {
   receiptPolicy: 'ask',
   phishingReportAddress: '',
   defaultIdentityId: null,
+  calendarFeeds: [],
+  taskLists: [],
+  weekStartsOn: 1,
+  timeZone: '',
+  defaultReminderMinutes: 15,
 };
 
 export const MAX_UNDO_SECONDS = 60;
@@ -88,6 +110,34 @@ export function parseSettings(input: unknown): UserSettings {
     phishingReportAddress:
       typeof data['phishingReportAddress'] === 'string' ? data['phishingReportAddress'] : '',
     defaultIdentityId: typeof data['defaultIdentityId'] === 'string' ? data['defaultIdentityId'] : null,
+    calendarFeeds: Array.isArray(data['calendarFeeds'])
+      ? (data['calendarFeeds'] as unknown[]).flatMap((entry) => {
+          const feed = record(entry);
+          return typeof feed['id'] === 'string' &&
+            typeof feed['url'] === 'string' &&
+            /^https?:\/\//i.test(feed['url'])
+            ? [
+                {
+                  id: feed['id'],
+                  name: typeof feed['name'] === 'string' ? feed['name'] : feed['url'],
+                  url: feed['url'],
+                  color: typeof feed['color'] === 'string' ? feed['color'] : 'gray',
+                },
+              ]
+            : [];
+        })
+      : [],
+    taskLists: Array.isArray(data['taskLists'])
+      ? (data['taskLists'] as unknown[]).filter((id): id is string => typeof id === 'string')
+      : [],
+    weekStartsOn: data['weekStartsOn'] === 0 ? 0 : 1,
+    timeZone: typeof data['timeZone'] === 'string' ? data['timeZone'] : '',
+    defaultReminderMinutes:
+      data['defaultReminderMinutes'] === null
+        ? null
+        : typeof data['defaultReminderMinutes'] === 'number' && data['defaultReminderMinutes'] >= 0
+          ? Math.round(data['defaultReminderMinutes'])
+          : DEFAULT_SETTINGS.defaultReminderMinutes,
   };
 }
 

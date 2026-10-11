@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | przyjęta |
+| **Status** | zastąpiona przez ADR-0060 |
 | **Data** | 2026-09-29 |
 
 ## Rozważone warianty

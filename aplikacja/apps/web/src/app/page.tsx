@@ -8,7 +8,7 @@ import { runtime } from '../server/runtime';
 export const dynamic = 'force-dynamic';
 
 export default async function Home() {
-  const { auth, mailTokens, assistantUrl, accountCenterUrl } = runtime();
+  const { auth, mailTokens, assistantUrl, accountCenterUrl, mailPublicHost } = runtime();
   const sessionId = (await cookies()).get(SESSION_COOKIE)?.value;
   const session = await auth.sessions.get(sessionId);
   if (!session || !sessionId) redirect('/auth/login');
@@ -29,6 +29,7 @@ export default async function Home() {
       locale={locale}
       assistant={assistantUrl !== null}
       settingsUrl={accountCenterUrl}
+      {...(mailPublicHost ? { connectHost: mailPublicHost } : {})}
     />
   );
 }

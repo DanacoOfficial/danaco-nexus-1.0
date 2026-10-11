@@ -16,6 +16,7 @@ export const CAPABILITIES = {
   contacts: 'urn:ietf:params:jmap:contacts',
   mdn: 'urn:ietf:params:jmap:mdn',
   principals: 'urn:ietf:params:jmap:principals',
+  principalsAvailability: 'urn:ietf:params:jmap:principals:availability',
   share: 'urn:ietf:params:jmap:mail:share',
 } as const;
 
