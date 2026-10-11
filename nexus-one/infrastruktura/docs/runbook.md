@@ -19,7 +19,7 @@ Wydania jak w całym Nexus 1.0 (`repozytorium/wydania`, konfiguracja `nexus-one.
 | test na żywo | `python3 e2e/nexus-staging-smoke.py` (przedsionek; test dymny wersji robi to sam) |
 
 Usunięcie konta czyści dane Sync (`POST /wewnetrzne/konta/<sub>/usun` z sekretem,
-kontrakt Nexusa rozdz. 6). Klucze (CUP 2, OpenPGP) i sekrety etapów: `/danaco-nexus/danaco-config/secrets/danaco-nexus-1.0/nexus-one/`.
+kontrakt Nexusa rozdz. 6). Klucze (CUP 2, OpenPGP) i sekrety etapów: `/etc/danaco/secrets/danaco-nexus-1.0/nexus-one/`.
 
 ## Pierwotny samodzielny stos
 
