@@ -16,6 +16,14 @@ info:
     właścicielem skrzynek ma być Nexus Mail, a Nexus ma zostać klientem; do tego czasu ta umowa opisuje to, co działa w kodzie, żeby zmiana nie złamała żadnej
     ze stron. Po decyzji umowa zostanie przepisana na operacje „Nexus prosi Nexus Mail o skrzynkę”.
 
+    ## Wariant docelowy (ZAPROPONOWANE, bez operacji w specyfikacji)
+    Kierunek z audytu 11.10.2026: właścicielem skrzynek jest Nexus Mail, Nexus jest klientem. Operacje „Nexus prosi Nexus Mail
+    o skrzynkę” nie są jeszcze opisane w tej specyfikacji, bo Nexus Mail nie ma dla nich trasy (w `realizacja-mail-serwer`
+    jest tylko wyszukiwanie konta Home po adresie e-mail przy zakładaniu skrzynki). Zakres wariantu: założenie skrzynki dla `sub`
+    (z limitami planu czytanymi z Home, umowa `konta/`), odczyt listy skrzynek konta, wstrzymanie i usunięcie przy usunięciu konta
+    oraz uwierzytelnienie wywołań Nexus → Nexus Mail kluczem usługi. Każda operacja dostanie `x-stan: zaproponowane`, aż powstanie
+    po obu stronach. Projekt tras należy do Nexus Mail (serwer) i Nexusa (klient); ta umowa go dopiero opisze.
+
     ## Stan wdrożenia
     Każda operacja ma pole `x-stan`: `zaimplementowane` (działa w kodzie i jest sprawdzane testami zgodności z tym plikiem) albo `zaproponowane`.
     Pole `x-klienci` wymienia strony, które wywołują operację.
