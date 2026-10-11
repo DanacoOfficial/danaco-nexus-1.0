@@ -317,11 +317,8 @@ TEST_F(NexusAccountCoreTest, TheAndroidClientKeepsTheBrowserSession) {
                 "redirect_uri=https%3A%2F%2Ftest.danaco-nexus.pl%2Foauth%2F"
                 "nexus-one%2Fandroid"),
             std::string::npos);
-  std::optional<BrowserAccount> kept = core_->KeptBrowserAccount();
-  ASSERT_TRUE(kept);
-  EXPECT_EQ(kept->account_id, "one-1");
-  EXPECT_EQ(kept->email, "ala@example.com");
-  EXPECT_TRUE(kept->refresh_token.empty());
+  // The session token is kept sealed, never in the clear.
+  EXPECT_FALSE(prefs_.GetString(kAccountBrowserSessionPref).empty());
   EXPECT_EQ(prefs_.GetString(kAccountBrowserSessionPref).find("browser-rt"),
             std::string::npos);
 
@@ -344,7 +341,6 @@ TEST_F(NexusAccountCoreTest, TheAndroidClientKeepsTheBrowserSession) {
   core_->GetBrowserAccessToken("sync-scope", refused.GetCallback());
   EXPECT_EQ(refused.Get(), std::nullopt);
   EXPECT_FALSE(core_->IsSignedIn());
-  EXPECT_FALSE(core_->KeptBrowserAccount());
   EXPECT_TRUE(prefs_.GetString(kAccountBrowserSessionPref).empty());
 }
 

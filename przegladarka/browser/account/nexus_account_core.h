@@ -126,10 +126,6 @@ class NexusAccountCore {
   // session signs the account out.
   void GetBrowserAccessToken(const std::string& scope, TokenCallback callback);
 
-  // The account of the kept browser session (id and email, no token); nullopt
-  // without one.
-  std::optional<BrowserAccount> KeptBrowserAccount() const;
-
   void SignOut();
 
   // Connects Chromium Sync when the Nexus account is signed in without it (a
