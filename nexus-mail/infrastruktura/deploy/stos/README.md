@@ -1,7 +1,14 @@
 # Nexus Mail na danaco-nexus: stos etapu i wydania
 
+## Cel
+
 Jeden stos Docker Compose na etap; wydania wspólnymi skryptami `repozytorium/wydania` z konfiguracją
-`nexus-mail.conf` i hakami `../wydania/aplikacja.sh` (ADR-0032).
+`nexus-mail.conf` i hakami `../wydania/aplikacja.sh` (ADR-0032). Ten opis zawiera też komplet kroków
+uruchomienia produkcji i listę sekretów do założenia (tylko nazwy i ścieżki, nigdy wartości).
+
+## Kto korzysta
+
+Administrator hosta (konto `admin`, root) i skrypty wydań.
 
 | Etap | Adres | Serwer poczty | Nakładka |
 |---|---|---|---|
@@ -19,24 +26,139 @@ Jednostka `danaco-nexus-mail@<etap>` uruchamia `stack.sh` z wersji, na którą w
 
 ```bash
 W=/danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/danaco-nexus-1.0/wydania
-$W/zbuduj.sh nexus-mail                        # bramka (lint, typy, testy) i obrazy; ostatni wiersz: znacznik
+$W/zbuduj.sh nexus-mail                        # bramka (lint, typy, testy z pokryciem, make check, integracyjne, dym Compose) i obrazy; ostatni wiersz: znacznik
 sudo $W/wypchnij.sh nexus-mail przedsionek     # test dymny przedsionka, potem E2E
 sudo $W/wypchnij.sh nexus-mail produkcja
 sudo $W/cofnij.sh nexus-mail 1
 ```
+
+Bramka lokalna zastępuje CI (workflowy GitHub usunięto w `8160367`, repozytorium nie ma zdalnego): `zbuduj.sh` uruchamia
+`test:cov` w `aplikacja`, `serwer` i `administracja` (próg 95% linii i gałęzi z `vitest.config.ts`), `make -C infrastruktura check`,
+testy integracyjne serwera na stosie lokalnym (pomija je `NEXUS_MAIL_BEZ_INTEGRACYJNYCH=1`) i test dymny Compose na obrazach
+wersji (pomija go `NEXUS_MAIL_BEZ_DYMU_COMPOSE=1`).
 
 ## Instalacja etapu
 
 | Co | Gdzie |
 |---|---|
 | jednostka | `danaco-nexus-mail@.service` z tego katalogu w `/etc/systemd/system`, włączona `danaco-nexus-mail@<etap>` |
-| sekrety | `/etc/danaco/secrets/danaco-nexus-1.0/nexus-mail/<production|staging>/` (`root:root 0700`; pliki 0644, bo Compose montuje je do kontenerów z kontem bez uprawnień — chroni je katalog): nazwy z `compose.host.yaml`; adresy baz `postgres://nexus:<hasło>@127.0.0.1:<PORT_POSTGRES>/control` i `/admin` (produkcja; przedsionek: `@postgres:5432`); `home_app_key` — klucz aplikacji `nexus-mail` w Nexus Home etapu; `platform-owners.env` (`PLATFORM_OWNERS=<sub konta Home>`) |
-| klucz API Stalwarta (produkcja) | `/etc/danaco/secrets/danaco-nexus-1.0/nexus-mail/production/stalwart/stalwart_api_key` — klucz konta `administrator@danaco-nexus.pl` serwera `danaco-poczta` |
+| sekrety | `/etc/danaco/secrets/danaco-nexus-1.0/nexus-mail/<production|staging>/` (`root:root 0700`; pliki 0644, bo Compose montuje je do kontenerów z kontem bez uprawnień — chroni je katalog); zakłada je `zaloz-etap.sh` |
+| klucz API Stalwarta (produkcja) | `…/production/stalwart/stalwart_api_key` — klucz konta `administrator@danaco-nexus.pl` serwera `danaco-poczta`, tworzy go `nexus/deploy/poczta/zastosuj.sh --recovery` |
 | przedsionek: TLS i DKIM serwera stosu | `/etc/danaco/secrets/danaco-nexus-1.0/nexus-mail/staging/tls/{mail.crt,mail.key,ca.crt}`, `dkim/<domena>/{rsa.key,ed25519.key}` |
 | dane | `/danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/<production|staging>/nexus-mail/data/{postgres,valkey}` (przedsionek także `stalwart`, `stalwart-credentials`) |
-| Nexus Home etapu | `NEXUS_HOME_KLUCZE_APLIKACJI` z `nexus-mail`, `NEXUS_HOME_OIDC_ADRESY_KLIENTOW` dla `nexus-mail-web` (`https://<host>/auth/callback`), `nexus-mail-account-center` (`…/ustawienia/auth/callback`), `nexus-mail-admin` (`…/admin/auth/callback`); wylogowanie: `https://<host>/`, `…/ustawienia/`, `…/admin/` |
-| brama | `repozytorium/platforma/caddy` (`poczta.`, `test-poczta.`) |
-| domeny poczty w płaszczyźnie sterowania | po pierwszym starcie etapu każda domena z `MAIL_DOMAINS` raz: `POST http://127.0.0.1:<PORT_CONTROL_PLANE>/v1/domains` z `{"name": "<domena>"}` i tokenem `control_plane_service_token`; domenę, którą serwer poczty już ma z planu, płaszczyzna przejmuje bez własnych kluczy DKIM. Bez tego zakładanie skrzynek kończy się 404 `domain-not-found` |
+| Nexus Home etapu | `NEXUS_HOME_KLUCZE_APLIKACJI` z `nexus-mail` i `NEXUS_HOME_OIDC_ADRESY_KLIENTOW` — wpisy niżej |
+| brama | `repozytorium/platforma/caddy` (`poczta.`, `test-poczta.`); domeny klientów: `caddy-domeny-klientow.caddy` |
+| domeny poczty w płaszczyźnie sterowania | po pierwszym starcie etapu każda domena z `MAIL_DOMAINS` raz: `POST http://127.0.0.1:<PORT_CONTROL_PLANE>/v1/domains` z `{"name": "<domena>"}` i tokenem `control_plane_service_token`; domenę, którą serwer poczty już ma z planu, płaszczyzna przejmuje razem z jej kluczami DKIM. Bez tego zakładanie skrzynek kończy się 404 `domain-not-found` |
+
+### Sekrety etapu produkcyjnego (`…/nexus-mail/production/`)
+
+| Plik | Treść | Skąd |
+|---|---|---|
+| `postgres_password` | hasło PostgreSQL stosu | `zaloz-etap.sh` (losowe) |
+| `control_plane_database_url`, `admin_database_url` | adresy baz `control` i `admin` (`postgres://nexus:<hasło>@127.0.0.1:8915/<baza>`) | `zaloz-etap.sh` (razem z hasłem) |
+| `home_app_key` | klucz aplikacji `nexus-mail` w Nexus Home (`nxa_…`) | `nexus-home-cli klucz-aplikacji nexus-mail` (Home trzyma tylko skrót) |
+| `mail_token_signing_key` | klucz ES256 (PKCS#8) tokenów serwera poczty | `zaloz-etap.sh` (`openssl genpkey`) |
+| `control_plane_service_token` | token usługowy płaszczyzny sterowania (admin-api, zadania, operator) | `zaloz-etap.sh` |
+| `webhook_secret` | klucz podpisu webhooków Stalwarta; ta sama wartość jako `NEXUS_WEBHOOK_KEY` w `/etc/danaco/secrets/danaco-mail/stalwart.env` | `zaloz-etap.sh` zapisuje oba |
+| `web_session_key`, `center_session_key`, `admin_session_key` | klucze sesji aplikacji Next.js | `zaloz-etap.sh` |
+| `platform-owners.env` | `PLATFORM_OWNERS=<sub>[,<sub>…]` — konta Home, które pierwsze otwierają portal | `zaloz-etap.sh --wlasciciele …` |
+| `stalwart/stalwart_api_key` | klucz API konta `administrator` serwera poczty hosta | `zastosuj.sh --recovery` (nexus) |
+| `/etc/danaco/secrets/danaco-nexus-1.0/nexus-mail/e2e-konto.json` | `{"adres": "…", "haslo": "…"}` — hasło aplikacji skrzynki próbnej do obiegu w `scenariusz_poczty.py` (opcjonalny) | ręcznie, po założeniu skrzynki |
+
+`zaloz-etap.sh produkcja --sprawdz` wypisuje, co zostałoby założone i czego brakuje; niczego nie zmienia.
+
+### Wpisy w Nexus Home etapu produkcyjnego (PL-003, PL-004, MS-003)
+
+Plik `/etc/danaco/secrets/danaco-nexus-1.0/nexus-home/production/nexus-home.env` (sekrety stosu Home; wartości poza repozytorium):
+
+| Zmienna | Dopisać |
+|---|---|
+| `NEXUS_HOME_KLUCZE_APLIKACJI` | skrót SHA-256 klucza `nexus-mail` obok wpisów `nexus` i `nexus-one` |
+| `NEXUS_HOME_OIDC_ADRESY_KLIENTOW` | JSON niżej |
+
+```json
+{
+  "nexus-mail-web": {
+    "powrot": ["https://poczta.danaco-nexus.pl/auth/callback"],
+    "wylogowanie": ["https://poczta.danaco-nexus.pl/"]
+  },
+  "nexus-mail-account-center": {
+    "powrot": ["https://poczta.danaco-nexus.pl/ustawienia/auth/callback"],
+    "wylogowanie": ["https://poczta.danaco-nexus.pl/ustawienia/"]
+  },
+  "nexus-mail-admin": {
+    "powrot": ["https://poczta.danaco-nexus.pl/admin/auth/callback"],
+    "wylogowanie": ["https://poczta.danaco-nexus.pl/admin/"]
+  },
+  "nexus-mail-mobile": {
+    "powrot": ["pl.danaco-core.nexus-mail://callback"],
+    "wylogowanie": []
+  }
+}
+```
+
+Adres powrotu klienta mobilnego (RFC 8252, schemat własny w odwróconej domenie) musi być identyczny z tym, który buduje
+`makeRedirectUri({ scheme: 'pl.danaco-core.nexus-mail', path: 'callback' })` w `aplikacja/apps/mobile/App.tsx`. Ten sam wpis
+(z adresami `https://test-poczta.danaco-nexus.pl/…` dla klientów web) trzeba dopisać w `…/nexus-home/staging/` — przedsionek też
+nie ma klienta `nexus-mail-mobile`. Po zmianie restart `danaco-nexus-home.service` (i instancji przedsionka). Wylogowanie
+jednokrotne: po wdrożeniu odbiorcy w Home klient dostaje `backchannel_logout_uri`
+`https://poczta.danaco-nexus.pl/v1/auth/backchannel-logout` (trasa bramy: `compose/caddy/Caddyfile`; odbiorca w płaszczyźnie
+sterowania już działa, nadawcą jest Home — zadanie bezpieczeństwa). Do chwili, gdy Home je wyśle, unieważnienie konta dociera do
+Nexus Mail przy najbliższej wymianie tokenu albo pętli `sync-accounts`.
+
+## Uruchomienie produkcji — kolejność
+
+Wszystko poniżej wykonuje administrator; nic z tego nie jest uruchamiane przez repozytorium. Produkcji nie zatrzymuje żaden
+element zewnętrzny poza decyzjami z `dokumentacja/blokady.md`.
+
+1. **Decyzje przed pracą**: POP3S, ManageSieve i IMAP 143 są częścią Definicji Ukończenia (włączone w planie hosta); antywirus
+   wymaga zatwierdzenia pakietu `clamav-milter` przez właściciela; zakres kont Home (MFA, captcha) to zadania bezpieczeństwa.
+2. **Nexus Home produkcyjny**: klucz aplikacji i wpisy klientów z tabel wyżej, restart `danaco-nexus-home.service`; kontrola:
+   `GET https://danaco-nexus.pl/oauth/authorize?client_id=nexus-mail-web…` nie może dawać 400 (sprawdza to `scenariusz_poczty.py`).
+3. **Sekrety i dane**: `sudo zaloz-etap.sh produkcja --wlasciciele <sub>,…`.
+4. **Serwer poczty hosta, etap pierwszy** (`nexus/deploy/poczta`): `instaluj.sh`, `zastosuj.sh --recovery --start` — webhook,
+   uwierzytelnianie nadawców, nasłuchy 143/995/4190, limity Sieve i klucz API konta `administrator`; potem `ufw allow` dla
+   143/tcp, 995/tcp i 4190/tcp. Plan hosta pochodzi z `serwer/stalwart/environments/host-production.json`
+   (`serwer/scripts/render-host-plan.sh`).
+5. **Hasła aplikacji kont systemowych**: dla `noreply@danaco-nexus.pl` (poczta systemowa Nexusa, `poczta-systemowa.json`) i
+   pozostałych używanych kont — zanim katalog tokenów stanie się domyślny, hasła przestają działać.
+6. **Wydanie**: `zbuduj.sh nexus-mail`, `wypchnij.sh nexus-mail przedsionek`, `wypchnij.sh nexus-mail produkcja`, potem
+   `systemctl enable --now danaco-nexus-mail@produkcja` (instancji jeszcze nie ma; szablon jest zainstalowany).
+7. **Domeny w płaszczyźnie sterowania**: `POST /v1/domains` dla `danaco-nexus.pl` i `nexus.mail.pl` (przejęcie domen razem z kluczami
+   DKIM `r202609` i `e202609`), `PLATFORM_OWNERS`, pierwsza organizacja z portalu.
+8. **Serwer poczty hosta, etap końcowy**: `zastosuj.sh --recovery` — katalog tokenów poczty jako domyślny, konta bez poświadczeń.
+   Przed tym krokiem skrzynki `@nexus.mail.pl` musi zakładać wyłącznie płaszczyzna sterowania (PL-020), bo potem Stalwart
+   odmawia ustawiania poświadczeń.
+9. **Brama**: vhost `poczta.danaco-nexus.pl` z `repozytorium/platforma/caddy/danaco-nexus-produkty.caddy` (zamiast przekierowania)
+   i `caddy-domeny-klientow.caddy`; `caddy validate`, przeładowanie; nagłówki do sprawdzenia na `poczta.danaco-nexus.pl`.
+10. **DNS** (`platforma/domeny/ustaw-dns.py`, najpierw `--sprawdz`): rekordy hosta i obu domen według `dokumentacja/deployment.md`,
+    rekordy autoryzacji raportów dla domen klientów (`GET /v1/domains/report-authorizations`), PTR `5.39.69.152`.
+11. **Weryfikacja**: `scenariusz_poczty.py` (porty, przekaźnik, klienci Home, obieg z kontem próbnym), `testssl.sh`, EICAR i GTUBE po
+    włączeniu antywirusa, ślad wiadomości w portalu, zadania `maintenance` w dzienniku.
+12. **Rozgrzewanie IP**: limit dzienny całego serwera (`limits.warmupMessagesPerDay` w środowisku hosta), harmonogram w
+    `dokumentacja/deployment.md`.
+
+## Sondy i alarmy
+
+Host poczty: `danaco-poczta-sondy.timer` (porty, TLS, kolejka, dysk, co 15 minut) i `danaco-poczta-listy.timer` (DNSBL, raz na
+dobę), z powiadomieniem przez `OnFailure=` (`nexus/deploy/poczta`). Stos: widok monitoringu w portalu administratora
+(`GET /v1/platform/monitoring`), a w pełnym Compose reguły `compose/observability/alerts.yml`.
 
 Serwer poczty hosta (produkcja): katalog tokenów poczty jako domyślny katalog `danaco-poczta`, konta systemowe
-na hasłach aplikacji — `nexus/kod/deploy/poczta` i ADR-0032.
+na hasłach aplikacji — `nexus/deploy/poczta` i ADR-0032.
+
+## Wykaz
+
+| Plik/katalog | Rola | Kto tworzy | Trwały |
+|---|---|---|---|
+| `README.md` | ten opis | zespół (git) | tak |
+| `danaco-nexus-mail@.service` | jednostka stosu etapu | zespół (git) | tak |
+| `stack.sh` | uruchomienie stosu z wersji | zespół (git) | tak |
+| `produkcja.env`, `przedsionek.env` | jawne ustawienia etapów (bez sekretów) | zespół (git) | tak |
+| `zaloz-etap.sh` | zakładanie sekretów i katalogów danych etapu | zespół (git) | tak |
+| `caddy-domeny-klientow.caddy` | fragment bramy produkcyjnej dla nazw usługowych domen klientów | zespół (git) | tak |
+| `obrazy.env`, `obrazy.id` | znaczniki i identyfikatory obrazów wersji | skrypt budowy wydania | nie (tylko w wersji) |
+
+## Sprzątanie
+
+Zmiany wyłącznie commitem w tym repozytorium; zbędny plik usuwa się z wpisem w tym wykazie.
