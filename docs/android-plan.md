@@ -51,8 +51,8 @@ i klienta OIDC (`nexus_oidc_unittest.cc`) napisane, **nie uruchomione**.
 
 ### Logowanie
 Klient `nexus-one-android`, powrót `<wystawca>/oauth/nexus-one/android`, PKCE S256; `nonce` jest wysyłany jak na desktopie,
-ale jego zgodność w `id_token` nie jest jeszcze sprawdzana (kontrola w fali bezpieczeństwa; sekcja „Ryzyka”)
-(`nexus_oidc` jest wspólny; klient to parametr `OidcClient`). Serwer Sync już dopuszcza `nexus-one-android`
+a po wymianie kodu rdzeń odrzuca `id_token` bez zgodnego `nonce` (`nexus_account_core.cc`, `OnCodeExchanged`; kod
+wspólny z desktopem, niesprawdzony na urządzeniu) (`nexus_oidc` jest wspólny; klient to parametr `OidcClient`). Serwer Sync już dopuszcza `nexus-one-android`
 (`NEXUS_HOME_CLIENT_IDS`); klient musi być zarejestrowany w Nexus Home (zespół Nexusa; sprawdzić zanim ruszy próba na urządzeniu).
 1. `NexusSignIn.start` otwiera stronę logowania Home w Custom Tab **tej samej aplikacji** (`setPackage`).
 2. Powrót na adres wywołania łapie `NexusSignInThrottle` (łatka 090): oddaje kod rdzeniowi, przerywa nawigację, a Java zamyka kartę.
@@ -89,8 +89,8 @@ z atrapami zależności). Nowa karta: dziś domyślna NTP Chromium bez usług Go
   kształt. `NexusAccountManagerDelegate` implementuje dzisiejszy interfejs; po włączeniu funkcji w kolejnej wersji Chromium
   (albo jej usunięciu razem ze starym interfejsem) klasa przestanie się kompilować lub konta przestaną działać. Przy każdym
   przejściu na nową wersję (`update-chromium.py`) sprawdzić stan tej funkcji i zmiany `AccountManagerDelegate`.
-- **`nonce`.** Rdzeń wysyła `nonce` w żądaniu autoryzacji, ale nie porównuje go z wartością w `id_token`; kontrola jest w fali
-  bezpieczeństwa (poza tym etapem).
+- **`nonce`.** Rdzeń wysyła `nonce` w żądaniu autoryzacji i porównuje go z wartością w `id_token`; brak `id_token` albo
+  niezgodny `nonce` kończy się odrzuceniem odpowiedzi bez zapisu tokenów. Sprawdzenie na urządzeniu czeka na budowę (B-10).
 
 ## Etap C — dystrybucja (skrypty)
 - Dwa klucze, generowane na `danaco-nexus` (`keytool -genkeypair -alias nexusone -keyalg RSA -keysize 4096 -validity 9125

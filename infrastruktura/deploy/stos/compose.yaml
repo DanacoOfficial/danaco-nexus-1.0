@@ -64,6 +64,14 @@ services:
       valkey: { condition: service_healthy }
     ports:
       - '127.0.0.1:${PORT_KONTO:?}:8080'
+    # Container health (docker ps, po-starcie.sh and danaco-sondy see an unhealthy one): readiness of the API
+    # (database and Valkey), the route of the smoke test. wget comes from the busybox of node:alpine (PL-011).
+    healthcheck:
+      test: ['CMD', 'wget', '-qO', '/dev/null', 'http://127.0.0.1:8080/health/ready']
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
     restart: unless-stopped
 
   account-sync:
@@ -83,6 +91,12 @@ services:
       account-api: { condition: service_started }
     ports:
       - '127.0.0.1:${PORT_SYNC:?}:8081'
+    healthcheck:
+      test: ['CMD', 'wget', '-qO', '/dev/null', 'http://127.0.0.1:8081/health/ready']
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
     restart: unless-stopped
 
   update-server:

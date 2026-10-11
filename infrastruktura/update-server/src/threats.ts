@@ -43,6 +43,7 @@ export const SHARED_PLATFORMS = [
   'workers.dev',
 ];
 
+const MAX_HOST_LENGTH = 253;
 const HOST = /^(?=.{4,253}$)([a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z][a-z0-9-]{0,61}[a-z0-9]$/;
 
 /** Host named by a line of a hosts file, a domain list or a URL list; undefined otherwise. */
@@ -58,7 +59,8 @@ export function parseEntry(line: string): string | undefined {
     }
   }
   const host = candidate.toLowerCase().replace(/\.$/, '');
-  return HOST.test(host) ? host : undefined;
+  // The length is checked before the pattern, so a long line of a list never reaches the regex.
+  return host.length <= MAX_HOST_LENGTH && HOST.test(host) ? host : undefined;
 }
 
 /** Whether blocking `host` with its subdomains would block a whole shared platform. */

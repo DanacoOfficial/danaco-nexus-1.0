@@ -17,6 +17,7 @@ import type { FastifyReply, FastifyRequest } from 'fastify';
 import { z } from 'zod';
 import { Meta, type RequestMeta } from '../common/request-meta.js';
 import { RateLimit } from '../common/rate-limit.guard.js';
+import { BackchannelLogoutService } from './backchannel-logout.service.js';
 import { OAuthError, OAuthService, TOKEN_EXCHANGE_GRANT } from './oauth.service.js';
 
 /**
@@ -68,11 +69,27 @@ const tokenBody = z.discriminatedUnion('grant_type', [
   }),
 ]);
 
+const logoutBody = z.object({ logout_token: z.string().max(8192) });
+
 @ApiTags('oauth')
 @UseFilters(OAuthErrorFilter)
 @Controller()
 export class OAuthController {
-  constructor(private readonly oauth: OAuthService) {}
+  constructor(
+    private readonly oauth: OAuthService,
+    private readonly backchannelLogout: BackchannelLogoutService,
+  ) {}
+
+  /** Back-channel logout of Nexus Home (OpenID Connect Back-Channel Logout 1.0): 200 or 400, never a redirect. */
+  @Public()
+  @Post('oauth2/backchannel-logout')
+  @HttpCode(200)
+  @Header('Cache-Control', 'no-store')
+  @RateLimit({ name: 'oauth-backchannel-logout', limit: 60, windowSeconds: 60 })
+  @ApiZodBody(logoutBody, 'application/x-www-form-urlencoded with logout_token')
+  async logout(@ZodBody(logoutBody) body: z.infer<typeof logoutBody>, @Meta() meta: RequestMeta) {
+    await this.backchannelLogout.receive(body.logout_token, meta);
+  }
 
   @Public()
   @Post('oauth2/v4/token')

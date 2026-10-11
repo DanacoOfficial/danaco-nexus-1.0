@@ -15,6 +15,40 @@
         ]
       }
     },
+    "/oauth2/backchannel-logout": {
+      "post": {
+        "operationId": "OAuth_logout",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "description": "application/x-www-form-urlencoded with logout_token",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "logout_token": {
+                    "type": "string",
+                    "maxLength": 8192
+                  }
+                },
+                "required": [
+                  "logout_token"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "oauth"
+        ]
+      }
+    },
     "/oauth2/v4/token": {
       "post": {
         "operationId": "OAuth_token",

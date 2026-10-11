@@ -55,3 +55,11 @@ to usługi Nexusa, przeglądarka jest ich klientem OIDC.
 - Logowanie do konta Nexus przerywa service worker aplikacji Nexus (`/oauth/` poza `denylist`) — B-13,
   poprawka po stronie Nexusa.
 - Pełny przegląd ASVS 5.0 L2 i CodeQL — F10 (w toku); ZAP portali: 0 FAIL (`asvs-l2.md`).
+
+## Przegląd powierzchni wejścia z 10–11.10.2026 (czytaniem, bez uruchomień)
+| Powierzchnia | Wejście | Ograniczenia w kodzie | Ocena |
+|---|---|---|---|
+| Pobranie dokumentu aktywnej karty (`getActivePageFile`, ADR-0054) | panel asystenta, tylko na prośbę użytkownika | tylko aktywna karta z `http(s)` i typem PDF, limit 20 MiB, własne poświadczenia karty (`chrome_nexus_bridge_delegate.cc:215-260`), nazwa pliku przez `safeFileName` (`document-attachments.ts:34-37`) | drugie żądanie GET do adresu, który karta już pobrała; adresy jednorazowe zwrócą błąd „nie można odczytać” zamiast danych; bez nowych uprawnień |
+| Odnośnik `nexus://nexus-newtab/?open=<adres>` przy uruchomieniu (łatka 045) | system przekazuje adres przeglądarce | tylko ta strona i jeden parametr `open`, adres `http(s)`, bez fragmentu (`045-pages.patch:50-103`); otwarcie przez most tylko dla `http(s)` (`nexus_bridge_handler.cc:279-288`) | otwiera zwykłą stronę w karcie; strony `chrome://` pozostają odrzucone |
+| Wyjątek „Przejdź mimo to” strony ostrzeżenia | przycisk na stronie ostrzeżenia | host w profilu do zamknięcia profilu (`nexus_protection.cc` `AllowHost`), adres `http(s)`, okrojony most (`NexusBridgeScope::kThemeOnly`) | wyjątek obejmuje cały host, nie adres (zgodnie z ADR-0044, ochrona na poziomie hosta) |
+| Odbiornik back-channel logout w Sync (ADR-0063) | `POST /oauth2/backchannel-logout` | podpis JWKS Home, `typ`, `iss`, `aud`, `events`, brak `nonce`, jednorazowość `jti`, limit 60 żądań na minutę | wejście publiczne, ale bez ważnego tokenu Home nic nie robi |
