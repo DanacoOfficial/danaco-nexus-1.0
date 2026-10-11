@@ -35,7 +35,8 @@ sudo $W/cofnij.sh nexus-mail 1
 Bramka lokalna zastępuje CI (workflowy GitHub usunięto w `8160367`, repozytorium nie ma zdalnego): `zbuduj.sh` uruchamia
 `test:cov` w `aplikacja`, `serwer` i `administracja` (próg 95% linii i gałęzi z `vitest.config.ts`), `make -C infrastruktura check`,
 testy integracyjne serwera na stosie lokalnym (pomija je `NEXUS_MAIL_BEZ_INTEGRACYJNYCH=1`) i test dymny Compose na obrazach
-wersji (pomija go `NEXUS_MAIL_BEZ_DYMU_COMPOSE=1`).
+wersji (pomija go `NEXUS_MAIL_BEZ_DYMU_COMPOSE=1`). Bramka ma też przygotowane skany gitleaks, osv-scanner i trivy (źródła, zależności, obrazy wersji; ADR-0095);
+pomija je `NEXUS_MAIL_BEZ_SKANOW=1`, a żaden etap realizacji ich nie uruchamia.
 
 ## Instalacja etapu
 
@@ -60,6 +61,9 @@ wersji (pomija go `NEXUS_MAIL_BEZ_DYMU_COMPOSE=1`).
 | `mail_token_signing_key` | klucz ES256 (PKCS#8) tokenów serwera poczty | `zaloz-etap.sh` (`openssl genpkey`) |
 | `control_plane_service_token` | token usługowy płaszczyzny sterowania (admin-api, zadania, operator) | `zaloz-etap.sh` |
 | `booking_service_token` | token usługowy webmaila dla tokenów poczty stron rezerwacji (ADR-0076): ta sama wartość jako `BOOKING_SERVICE_TOKENS` płaszczyzny sterowania i `BOOKING_SERVICE_TOKEN` webmaila; otwiera wyłącznie trasę `/v1/booking-grants/{sub}/mail-token` | `zaloz-etap.sh` (losowy) |
+| `valkey_password` | hasło Valkey etapu (ADR-0092); trafia do pliku konfiguracyjnego kontenera, nie do argumentów procesu | `zaloz-etap.sh` (losowe) |
+| `web_valkey_url`, `center_valkey_url`, `admin_valkey_url` | adresy baz Valkey 2, 3 i 4 z hasłem (`redis://:<hasło>@<host>:<port>/<n>`; produkcja `127.0.0.1:8916`, przedsionek `valkey:6379`) dla `VALKEY_URL_FILE` aplikacji web | `zaloz-etap.sh` (razem z hasłem) |
+| `turnstile_secret_key` (opcjonalny) | sekret Cloudflare Turnstile; jego obecność (niepusty plik) włącza `compose.captcha.yaml` i captcha przy zakładaniu skrzynek (ADR-0094); klucz publiczny widżetu: `TURNSTILE_SITE_KEY` w `<etap>.env` | ręcznie, po założeniu konta Turnstile |
 | `webhook_secret` | klucz podpisu webhooków Stalwarta; ta sama wartość jako `NEXUS_WEBHOOK_KEY` w `/etc/danaco/secrets/danaco-mail/stalwart.env` | `zaloz-etap.sh` zapisuje oba |
 | `web_session_key`, `center_session_key`, `admin_session_key` | klucze sesji aplikacji Next.js | `zaloz-etap.sh` |
 | `platform-owners.env` | `PLATFORM_OWNERS=<sub>[,<sub>…]` — konta Home, które pierwsze otwierają portal | `zaloz-etap.sh --wlasciciele …` |

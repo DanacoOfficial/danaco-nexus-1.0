@@ -30,6 +30,10 @@ secrets:
   control_plane_database_url: { file: '${SECRETS_DIR:?}/control_plane_database_url' }
   control_plane_service_token: { file: '${SECRETS_DIR:?}/control_plane_service_token' }
   booking_service_token: { file: '${SECRETS_DIR:?}/booking_service_token' }
+  valkey_password: { file: '${SECRETS_DIR:?}/valkey_password' }
+  web_valkey_url: { file: '${SECRETS_DIR:?}/web_valkey_url' }
+  center_valkey_url: { file: '${SECRETS_DIR:?}/center_valkey_url' }
+  admin_valkey_url: { file: '${SECRETS_DIR:?}/admin_valkey_url' }
   stalwart_admin_password: { file: '${SECRETS_DIR:?}/stalwart_admin_password' }
   stalwart_system_password: { file: '${SECRETS_DIR:?}/stalwart_system_password' }
   webhook_secret: { file: '${SECRETS_DIR:?}/webhook_secret' }
