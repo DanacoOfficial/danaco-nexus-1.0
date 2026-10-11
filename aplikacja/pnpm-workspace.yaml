@@ -58,3 +58,8 @@ trustPolicyExclude:
   - '@expo/image-utils@0.11.6'
   - 'ua-parser-js@0.7.41'
   - '@expo/require-utils@57.0.6'
+
+# Known vulnerability of a transitive dependency (osv-scanner, 11.10.2026): the build chain of Vite and PostCSS,
+# dev only, GHSA-68fv-2mgg-jv7q; first version with the fix.
+overrides:
+  source-map-js: '>=1.2.2'
