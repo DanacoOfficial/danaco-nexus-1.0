@@ -12,6 +12,8 @@ export interface ModelRequest {
   maxTokens?: number;
   temperature?: number;
   signal?: AbortSignal;
+  /** The person's Nexus Home access token for providers that act on their behalf (the Nexus assistant). */
+  bearerToken?: string;
 }
 
 /** Normalized pieces of a streamed answer, the same for every provider. */

@@ -32,8 +32,12 @@ describe('productionDependencies', () => {
     const lines: string[] = [];
     const logger = new JsonLogger((line) => lines.push(line));
     const dependencies = productionDependencies(
-      loadConfig({ HOME_ISSUER: 'https://home.example.com' }),
-      {},
+      loadConfig({
+        HOME_ISSUER: 'https://home.example.com',
+        CONTROL_PLANE_URL: 'http://127.0.0.1:13002',
+        NEXUS_API_URL: 'https://nexus.example',
+        ASSISTANT_PROVIDERS: 'ollama',
+      }),
       logger,
     );
     expect(dependencies.limiter.take('u')).toEqual({ allowed: true });
@@ -41,6 +45,7 @@ describe('productionDependencies', () => {
       event: 'assistant.request',
       task: 'ask',
       provider: null,
+      localOnly: false,
       outcome: 'ok',
       inputChars: 1,
       outputChars: 2,
@@ -68,7 +73,13 @@ describe('bearerToken', () => {
   });
 
   it('builds a verifier that fetches the issuer JWKS', async () => {
-    const verify = tokenVerifier(loadConfig({ HOME_ISSUER: 'https://home.example.com/' }));
+    const verify = tokenVerifier(
+      loadConfig({
+        HOME_ISSUER: 'https://home.example.com/',
+        CONTROL_PLANE_URL: 'http://127.0.0.1:13002',
+        NEXUS_API_URL: 'https://nexus.example',
+      }),
+    );
     expect(await verify('x.y.z')).toBeNull();
   });
 });

@@ -6,6 +6,7 @@ import { AppModule, type AssistantDependencies } from './app.module.js';
 import { tokenVerifier } from './auth.js';
 import type { AppConfig } from './config.js';
 import { ProblemFilter } from './problem.js';
+import { controlPlanePolicy } from './policy.js';
 import { providerChain } from './providers.js';
 
 type Write = (line: string) => void;
@@ -46,17 +47,19 @@ export class JsonLogger implements LoggerService {
   }
 }
 
-export function productionDependencies(
-  config: AppConfig,
-  environment: Record<string, string | undefined>,
-  logger: JsonLogger,
-): AssistantDependencies {
+export function productionDependencies(config: AppConfig, logger: JsonLogger): AssistantDependencies {
   return {
-    gateway: new ModelGateway(providerChain(config, environment), (call) => {
-      logger.log({ event: 'assistant.provider', ...call });
-    }),
+    gateway: new ModelGateway(
+      providerChain(config, undefined, (event) => {
+        logger.warn({ event: 'assistant.warning', warning: event });
+      }),
+      (call) => {
+        logger.log({ event: 'assistant.provider', ...call });
+      },
+    ),
     limiter: new RateLimiter(config.RATE_LIMIT_BURST, config.RATE_LIMIT_PER_MINUTE),
     verify: tokenVerifier(config),
+    policy: controlPlanePolicy(config.CONTROL_PLANE_URL),
     log: (event) => {
       logger.log(event);
     },

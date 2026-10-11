@@ -56,6 +56,7 @@ const SharedMailboxBody = z.object({
 });
 const SharedMemberBody = z.object({ address: z.email(), rights: z.enum(['read', 'read-send']) });
 const RetentionBody = z.object({ retentionDays: z.number().int().min(1).max(3650).nullable() });
+const AssistantPolicyBody = z.object({ localOnly: z.boolean() });
 /** JMAP ids of Stalwart mailboxes (accounts) and messages. */
 const JmapId = z.string().regex(/^[A-Za-z0-9_-]{1,200}$/);
 const QuarantineQuery = z.object({ limit: z.coerce.number().int().min(1).max(500).default(100) });
@@ -325,6 +326,17 @@ export class PortalController {
   async setRetention(@Req() request: Request, @Param('org') org: string, @Body() body: unknown) {
     const { retentionDays } = parse(RetentionBody, body);
     return this.portal.setRetention(await this.subject(request), parse(Organization, org), retentionDays);
+  }
+
+  @Get('organizations/:org/assistant-policy')
+  async assistantPolicy(@Req() request: Request, @Param('org') org: string) {
+    return this.portal.assistantPolicy(await this.subject(request), parse(Organization, org));
+  }
+
+  @Put('organizations/:org/assistant-policy')
+  async setAssistantPolicy(@Req() request: Request, @Param('org') org: string, @Body() body: unknown) {
+    const { localOnly } = parse(AssistantPolicyBody, body);
+    return this.portal.setAssistantPolicy(await this.subject(request), parse(Organization, org), localOnly);
   }
 
   @Get('organizations/:org/quarantine')
