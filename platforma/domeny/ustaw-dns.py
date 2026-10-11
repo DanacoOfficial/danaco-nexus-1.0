@@ -4,7 +4,7 @@
 Rekordy: platforma/domeny/<strefa>.json (danaco-nexus.pl, nexus.mail.pl). Rekordy bez etapu to
 witryna i aplikacja (danaco-nexus.pl, www, api, cloud i test → adres IPv4/IPv6 serwera);
 rekordy poczty mają etap planu przeprowadzki (w3a, w3b, w5) i wchodzą tylko z --etap.
-Poświadczenia API OVH: /danaco-nexus/danaco-user/admin/.sekrety/ovh.env (OVH_ENDPOINT, OVH_AK, OVH_AS,
+Poświadczenia API OVH: /etc/danaco/secrets/api/ovh.env (OVH_ENDPOINT, OVH_AK, OVH_AS,
 OVH_CK; plik konta admin 0600, więc skrypt uruchamia konto admin).
 
 Skrypt nigdy nie kasuje wszystkiego pod nazwą. A, AAAA, CNAME, MX, SRV i CAA wyrównuje
@@ -70,7 +70,7 @@ ALIASY_TXT = {"SPF": "v=spf1", "DKIM": "v=DKIM1", "DMARC": "v=DMARC1"}
 POLA = {"nazwa", "typ", "wartosc", "ttl", "etap", "uwaga"}
 KAWALEK = re.compile(r'"((?:[^"\\]|\\.)*)"')
 SERWER_DNS = "dns111.ovh.net"
-PLIK_POSWIADCZEN = "/danaco-nexus/danaco-user/admin/.sekrety/ovh.env"
+PLIK_POSWIADCZEN = "/etc/danaco/secrets/api/ovh.env"
 ENDPOINTY = {"ovh-eu": "https://eu.api.ovh.com/1.0"}
 
 

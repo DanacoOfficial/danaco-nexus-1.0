@@ -93,7 +93,7 @@ WYMIANA_TOKENU = "urn:ietf:params:oauth:grant-type:token-exchange"
 URZADZENIE_TESTU = "Testy E2E platformy"
 TRESC_NIE_PROTOBUF = b"\xff\xff"
 LIMIT_S = 60
-SEKRETY_PROJEKTU = "/danaco-nexus/danaco-config/secrets/danaco-nexus-1.0"
+SEKRETY_PROJEKTU = "/etc/danaco/secrets/danaco-nexus-1.0"
 #: Pliki w układzie projektu, a do przeniesienia katalogów (plan E5, N1) — w poprzednim miejscu.
 PLIKI_KONTA = (
     SEKRETY_PROJEKTU + "/nexus-home/{srodowisko}/dym-konto.env",

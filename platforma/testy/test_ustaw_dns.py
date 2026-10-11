@@ -653,5 +653,5 @@ def test_pliki_stref_zgodne_z_zalacznikiem_b() -> None:
 def test_poswiadczenia_ovh_w_katalogu_konta_admin_po_przeprowadzce() -> None:
     """Po przeprowadzce na /danaco-nexus dawny katalog /danaco/uzytkownik nie istnieje — skrypt padałby
     na FileNotFoundError przed pierwszym zapytaniem do OVH."""
-    assert ustaw_dns.PLIK_POSWIADCZEN == "/danaco-nexus/danaco-user/admin/.sekrety/ovh.env"
+    assert ustaw_dns.PLIK_POSWIADCZEN == "/etc/danaco/secrets/api/ovh.env"
     assert "/danaco/uzytkownik/" not in SKRYPT.read_text(encoding="utf-8")

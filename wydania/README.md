@@ -69,7 +69,7 @@ i z zielonymi testami E2E w przedsionku; `--pilne` omija te warunki z wpisem w d
 | `releases/<aplikacja>/rollback/bazowa` | wersja wybrana przez właściciela, poza listą; wystawia ją `wypchnij.sh <aplikacja> produkcja <znacznik>` |
 | `releases/<aplikacja>/rollback/.blokada` | blokada zmian etapów (flock) |
 | `repositories/<aplikacja>/.logs/.bramka.lock` | blokada budowy (flock) i dane przyrostowych testów aplikacji |
-| `/danaco-nexus/danaco-config/secrets/danaco-nexus-1.0/<aplikacja>/{staging,production}` | pliki `*.env` i sekrety etapów |
+| `/etc/danaco/secrets/danaco-nexus-1.0/<aplikacja>/{staging,production}` | pliki `*.env` i sekrety etapów |
 | `/danaco-nexus/danaco-services/logs/danaco-nexus-1.0/<aplikacja>/build/wydanie-<znacznik>.log` | dziennik budowy |
 | `/danaco-nexus/danaco-services/logs/danaco-nexus-1.0/<aplikacja>/{staging,production}/promocje.log` | dzienniki promocji i cofnięć |
 | `/danaco-nexus/danaco-services/logs/danaco-nexus-1.0/<aplikacja>/staging/e2e-zielone` | znacznik wersji z ostatnimi zielonymi testami E2E w przedsionku |
