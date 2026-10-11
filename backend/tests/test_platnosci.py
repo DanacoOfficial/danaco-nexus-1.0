@@ -2972,6 +2972,46 @@ def test_wyczerpanie_dostepu_wysyla_wiadomosc_raz(client: TestClient, settings: 
     assert wiadomosc.kod == "dostep-wyczerpany" and wiadomosc.odbiorca == "klient-kasy@example.com"
 
 
+def test_zapowiedz_odnowienia_wysyla_wiadomosc_z_kwota_i_data_raz(
+    client: TestClient, settings: Settings
+) -> None:
+    wyslij_zdarzenie(
+        client, zdarzenie("customer.subscription.created", subskrypcja_klienta("active"), "evt_z_1")
+    )
+    podglad = faktura_dahlia("in_podglad", 8_900, "upcoming")
+    podglad.pop("id")
+    podglad.update(status="draft", amount_paid=0, next_payment_attempt=1_793_000_000)
+    for numer in (2, 3):
+        odpowiedz = wyslij_zdarzenie(client, zdarzenie("invoice.upcoming", podglad, f"evt_z_{numer}"))
+        assert odpowiedz.status_code == 200
+    [wiadomosc] = kolejka_poczty(settings)
+    assert (wiadomosc.kod, wiadomosc.odbiorca) == ("odnowienie-zapowiedz", "klient-kasy@example.com")
+    assert wiadomosc.zmienne["kwota"] == "89,00 zł"
+    assert wiadomosc.zmienne["nazwa_planu"] == "Personal Premium"
+    assert wiadomosc.zmienne["data_odnowienia"] == "26 października 2026"
+
+
+def test_ostrzezenie_o_dostepie_raz_na_okres_po_przekroczeniu_progu(
+    client: TestClient, settings: Settings
+) -> None:
+    from nexus_home import aplikacje
+
+    async def run() -> None:
+        konto = uuid.UUID(KONTO_KLIENTA)
+        database = Database(settings.database_url)
+        try:
+            await kredyty.przydziel(database, konto, 100, "plan", "Plan")
+            for numer, ile in enumerate((80, 10, 5)):
+                zgloszenie = aplikacje.ZgloszenieObciazenia(f"zadanie-{numer}", ile, "Zadanie", None, {})
+                await aplikacje.obciaz(database, "nexus", konto, zgloszenie)
+        finally:
+            await database.close()
+
+    asyncio.run(run())
+    [wiadomosc] = kolejka_poczty(settings)
+    assert wiadomosc.kod == "dostep-konczy-sie" and wiadomosc.odbiorca == "klient-kasy@example.com"
+
+
 def test_dane_nabywcy_trafiaja_do_klienta_stripe(
     client: TestClient, settings: Settings, atrapa: AtrapaStripe
 ) -> None:

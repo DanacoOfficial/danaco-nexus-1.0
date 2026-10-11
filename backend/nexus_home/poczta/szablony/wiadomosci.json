@@ -41,6 +41,11 @@
       "zmienne": ["do_kiedy", "email", "imie", "kwota", "nazwa_planu", "numer_faktury", "okres"]
     },
     {
+      "kod": "odnowienie-zapowiedz",
+      "temat": "Plan {{ nazwa_planu }} odnowi się {{ data_odnowienia }}",
+      "zmienne": ["data_odnowienia", "email", "imie", "kwota", "nazwa_planu", "okres"]
+    },
+    {
       "kod": "platnosc-przyjeta",
       "temat": "Płatność przyjęta: {{ opis }}",
       "zmienne": ["do_kiedy", "email", "imie", "kwota", "numer_faktury", "opis"]
@@ -59,6 +64,11 @@
       "kod": "plan-zakonczony",
       "temat": "Plan {{ nazwa_planu }} się zakończył",
       "zmienne": ["email", "imie", "nazwa_planu"]
+    },
+    {
+      "kod": "dostep-konczy-sie",
+      "temat": "Dostęp do asystenta Nexus dobiega końca",
+      "zmienne": ["do_kiedy", "email", "imie", "nazwa_planu"]
     },
     {
       "kod": "dostep-wyczerpany",
