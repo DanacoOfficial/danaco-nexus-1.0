@@ -45,7 +45,7 @@ export function isPrivateAddress(address: string): boolean {
 
 export type Resolver = (hostname: string) => Promise<{ address: string }[]>;
 
-const systemResolver: Resolver = (hostname) => lookup(hostname, { all: true, verbatim: true });
+export const systemResolver: Resolver = (hostname) => lookup(hostname, { all: true, verbatim: true });
 
 type LookupCallback = (error: Error | null, address: string | LookupAddress[], family?: number) => void;
 
@@ -80,7 +80,7 @@ const pinnedAgent = new Agent({
   connect: { lookup: guardedLookup(systemResolver) as unknown as LookupFunction },
 });
 
-const pinnedFetch = ((input: URL, init: RequestInit) =>
+export const pinnedFetch = ((input: URL, init: RequestInit) =>
   undiciFetch(input, { ...(init as object), dispatcher: pinnedAgent })) as unknown as typeof fetch;
 
 /**
@@ -114,7 +114,7 @@ export async function readLimited(
   return body;
 }
 
-function problem(status: number, title: string): Response {
+export function problem(status: number, title: string): Response {
   return Response.json(
     { type: 'about:blank', title, status },
     { status, headers: { 'content-type': 'application/problem+json' } },

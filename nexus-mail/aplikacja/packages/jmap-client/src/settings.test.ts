@@ -138,3 +138,36 @@ describe('templates', () => {
     expect(await TemplatesApi.open(server.client)).toBeInstanceOf(TemplatesApi);
   });
 });
+
+describe('calendar settings', () => {
+  it('reads feeds, task lists, week start, zone and default reminder', () => {
+    const settings = parseSettings({
+      calendarFeeds: [
+        { id: 'f1', name: 'Święta', url: 'https://example.com/pl.ics', color: 'red' },
+        { id: 'f2', url: 'webcal://nie' },
+        { id: 'f3', url: 'http://example.com/a.ics' },
+        'x',
+      ],
+      taskLists: ['c1', 4],
+      weekStartsOn: 0,
+      timeZone: 'Europe/Warsaw',
+      defaultReminderMinutes: 30.4,
+    });
+    expect(settings.calendarFeeds).toEqual([
+      { id: 'f1', name: 'Święta', url: 'https://example.com/pl.ics', color: 'red' },
+      { id: 'f3', name: 'http://example.com/a.ics', url: 'http://example.com/a.ics', color: 'gray' },
+    ]);
+    expect(settings).toMatchObject({
+      taskLists: ['c1'],
+      weekStartsOn: 0,
+      timeZone: 'Europe/Warsaw',
+      defaultReminderMinutes: 30,
+    });
+  });
+
+  it('allows no default reminder and falls back for bad values', () => {
+    expect(parseSettings({ defaultReminderMinutes: null }).defaultReminderMinutes).toBeNull();
+    expect(parseSettings({ defaultReminderMinutes: -5 }).defaultReminderMinutes).toBe(15);
+    expect(parseSettings({ weekStartsOn: 5, timeZone: 3 })).toMatchObject({ weekStartsOn: 1, timeZone: '' });
+  });
+});

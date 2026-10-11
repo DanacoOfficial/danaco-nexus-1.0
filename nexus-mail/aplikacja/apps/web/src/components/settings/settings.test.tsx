@@ -102,6 +102,9 @@ function context(overrides: Partial<SettingsContext> = {}): SettingsContext {
     },
     clearLocalCopy: vi.fn(() => Promise.resolve()),
     online: true,
+    connectHost: 'mail.example.com',
+    zone: 'Europe/Warsaw',
+    calendars: [],
     onClose: vi.fn(),
     ...overrides,
   };

@@ -2,18 +2,35 @@
 
 import {
   effectiveShortcuts,
+  eventLink,
   keyToken,
+  messageLink,
+  messageText,
+  noteFromMessage,
   ShortcutMatcher,
   type ShortcutAction,
   snoozeChoices,
 } from '@nexus-mail/domain';
-import { DEFAULT_SETTINGS, type Email, type Identity, JmapNetworkError } from '@nexus-mail/jmap-client';
+import {
+  DEFAULT_SETTINGS,
+  type Email,
+  type Identity,
+  JmapNetworkError,
+  type NoteLink,
+} from '@nexus-mail/jmap-client';
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { desktopNotifier } from '../client/desktop-notifications';
 import { Composer } from '../client/composer';
 import { connect, outboxDelivery, type Ready, suggestAddresses } from '../client/connection';
 import { INITIAL_STATE, mailboxByRole } from '../client/mail-state';
-import { addProposedEvent, createEventFromMessage, createTaskFromMessage } from '../client/message-items';
+import {
+  addProposedEvent,
+  createEventFromMessage,
+  createTaskFromMessage,
+  plannerCalendar,
+} from '../client/message-items';
+import { sendCounterProposal } from '../client/invitations';
+import { ReminderScheduler } from '../client/reminders';
 import { browserPush, enableNotifications, type NotificationsResult } from '../client/notifications';
 import type { QueuedMessage } from '../client/queued-message';
 import { clearServiceWorkerCache, registerServiceWorker } from '../client/service-worker';
@@ -21,24 +38,24 @@ import { recallIdentities, rememberIdentities } from '../client/identity-cache';
 import { forgetSession } from '../client/last-session';
 import type { SettingsState } from '../client/settings-controller';
 import { type Locale, messages } from '../i18n/messages';
-import { type ModuleId, type Route } from '../client/route';
+import { DEFAULT_ROUTE, type ModuleId, type Route } from '../client/route';
 import { useNarrow } from '../client/use-narrow';
 import { useRoute } from '../client/use-route';
-import { AgendaPanel } from './agenda-panel';
 import { AssistantPanel } from './assistant-panel';
 import { BulkBar } from './bulk-bar';
 import { ComposePanel, type ComposeSeed } from './compose-panel';
-import { ContactsPanel } from './contacts-panel';
+import { CalendarPage } from './calendar/calendar-page';
+import { ContactsPage } from './contacts/contacts-page';
 import { FolderManager } from './folder-manager';
 import { MailList } from './mail-list';
-import { NotesPanel } from './notes-panel';
+import { NotesPage } from './notes/notes-page';
 import { ReaderPane, type ReaderActions } from './reader-pane';
 import { SearchHelp } from './search-help';
 import { SettingsPage } from './settings/settings-page';
 import { ShortcutsHelp } from './shortcuts-help';
 import { Sidebar } from './sidebar';
 import { StatusNotices } from './status-notices';
-import { TasksPanel } from './tasks-panel';
+import { TasksPage } from './tasks/tasks-page';
 import { UnifiedPanel } from './unified-panel';
 
 export { addProposedEvent, deleteReplica, keepSubscribed, suggestAddresses } from '../client/connection';
@@ -51,13 +68,23 @@ export interface MailAppProps {
   assistant?: boolean;
   /** Mailbox settings (addresses, aliases, domains) on the same host. */
   settingsUrl?: string;
+  /** Host that programs outside Nexus connect to (IMAP, SMTP, CalDAV, CardDAV). */
+  connectHost?: string;
 }
 
 const noop = () => () => undefined;
 const NO_PREFERENCES: SettingsState = { settings: DEFAULT_SETTINGS, loaded: false, error: false };
 const timeZone = () => Intl.DateTimeFormat().resolvedOptions().timeZone;
 
-export function MailApp({ email, name, locale: serverLocale, assistant = false, settingsUrl }: MailAppProps) {
+export function MailApp({
+  email,
+  name,
+  locale: serverLocale,
+  assistant = false,
+  settingsUrl,
+  connectHost: configuredHost,
+}: MailAppProps) {
+  const connectHost = configuredHost ?? `mail.${email.slice(email.lastIndexOf('@') + 1)}`;
   const [ready, setReady] = useState<Ready | null>(null);
   const [failure, setFailure] = useState<string | null>(null);
   const [compose, setCompose] = useState<ComposeSeed | null>(null);
@@ -91,6 +118,9 @@ export function MailApp({ email, name, locale: serverLocale, assistant = false, 
   const locale: Locale = settings.language !== 'auto' ? settings.language : serverLocale;
   const t = messages(locale);
   const dateLocale = locale === 'en' ? 'en-US' : 'pl-PL';
+  const zone = settings.timeZone || timeZone();
+  const collab = ready?.collaboration ?? null;
+  const quickCalendar = collab?.planner ? plannerCalendar(collab.planner) : null;
   const now = useMemo(() => new Date(), [state.ids]);
 
   useEffect(() => {
@@ -214,6 +244,54 @@ export function MailApp({ email, name, locale: serverLocale, assistant = false, 
     );
   }, [route.module, email, loadIdentities]);
 
+  useEffect(() => {
+    if (!collab) return;
+    void collab.planner?.start(settings.calendarFeeds);
+    void collab.people?.start();
+    void collab.notes.start();
+    // The copies are started once per connection; the feeds follow the settings in their own effect.
+  }, [collab]);
+
+  useEffect(() => {
+    if (!collab) return;
+    void collab.planner?.sync();
+    void collab.people?.sync();
+    if (route.module === 'notes') void collab.notes.sync();
+  }, [collab, revision, route.module]);
+
+  useEffect(() => {
+    void collab?.planner?.refreshFeeds(settings.calendarFeeds);
+  }, [collab, settings.calendarFeeds]);
+
+  useEffect(() => {
+    if (!collab) return;
+    void collab.planner?.setOnline(state.online);
+    void collab.people?.setOnline(state.online);
+    void collab.notes.setOnline(state.online);
+  }, [collab, state.online]);
+
+  useEffect(() => {
+    const planner = collab?.planner;
+    if (!planner) return undefined;
+    const scheduler = new ReminderScheduler({
+      events: () => planner.snapshot().objects,
+      zone: () => zone,
+      storage: localStorage,
+      notify: (reminder) => {
+        const when = reminder.subjectAt.toLocaleTimeString(dateLocale, {
+          hour: '2-digit',
+          minute: '2-digit',
+        });
+        setToast({ text: `${reminder.title} · ${when}` });
+        if (typeof Notification !== 'undefined' && Notification.permission === 'granted')
+          new Notification(reminder.title, {
+            body: reminder.location ? `${when} · ${reminder.location}` : when,
+          });
+      },
+    });
+    return scheduler.start();
+  }, [collab, zone, dateLocale]);
+
   const activeEmail = state.active ? state.emails[state.active] : undefined;
   const summaries = useMemo(
     () => state.ids.map((id) => state.emails[id]).filter((entry): entry is Email => entry !== undefined),
@@ -226,7 +304,7 @@ export function MailApp({ email, name, locale: serverLocale, assistant = false, 
 
   const go = useCallback(
     (module: ModuleId, pane: Route['pane'] = 'list') => {
-      navigate({ module, pane, section: route.section });
+      navigate({ ...DEFAULT_ROUTE, module, pane, section: route.section });
     },
     [navigate, route.section],
   );
@@ -450,38 +528,52 @@ export function MailApp({ email, name, locale: serverLocale, assistant = false, 
             setCompose({ forward: full });
           },
           ...(assistant ? { assistant: setAssistantFor } : {}),
-          ...(ready.calendar
+          ...(quickCalendar
             ? {
                 createTask: () => {
-                  if (ready.calendar)
-                    void createTaskFromMessage(
-                      ready.calendar,
-                      activeEmail.subject ?? t.noSubject,
-                      timeZone(),
-                    ).then(
-                      () => {
-                        setToast({ text: t.taskCreated });
-                      },
-                      () => {
-                        setToast({ text: t.saveFailed });
-                      },
-                    );
+                  void createTaskFromMessage(quickCalendar, activeEmail.subject ?? t.noSubject, zone).then(
+                    () => {
+                      setToast({ text: t.taskCreated });
+                    },
+                    () => {
+                      setToast({ text: t.saveFailed });
+                    },
+                  );
                 },
                 createEvent: () => {
-                  if (ready.calendar)
-                    void createEventFromMessage(
-                      ready.calendar,
-                      activeEmail.subject ?? t.noSubject,
-                      new Date(),
-                      timeZone(),
-                    ).then(
-                      () => {
-                        setToast({ text: t.eventCreated });
-                      },
-                      () => {
-                        setToast({ text: t.saveFailed });
-                      },
-                    );
+                  void createEventFromMessage(
+                    quickCalendar,
+                    activeEmail.subject ?? t.noSubject,
+                    new Date(),
+                    zone,
+                  ).then(
+                    () => {
+                      setToast({ text: t.eventCreated });
+                    },
+                    () => {
+                      setToast({ text: t.saveFailed });
+                    },
+                  );
+                },
+              }
+            : {}),
+          ...(collab
+            ? {
+                createNote: () => {
+                  void fullEmail(activeEmail.id).then(async (full) => {
+                    if (!full) return;
+                    const made = noteFromMessage(full, messageText(full));
+                    try {
+                      await collab.notes.create(
+                        { title: made.title, html: made.html, tags: [] },
+                        null,
+                        made.links,
+                      );
+                      setToast({ text: t.noteCreated });
+                    } catch {
+                      setToast({ text: t.saveFailed });
+                    }
+                  });
                 },
               }
             : {}),
@@ -497,6 +589,25 @@ export function MailApp({ email, name, locale: serverLocale, assistant = false, 
           },
         }
       : null;
+
+  const noteTargets = {
+    message: activeEmail ? messageLink(activeEmail) : null,
+    events: (collab?.planner?.snapshot().objects ?? [])
+      .filter((object) => object['@type'] !== 'Task')
+      .sort((a, b) => (b.start ?? '').localeCompare(a.start ?? ''))
+      .flatMap((object) => eventLink(object) ?? [])
+      .slice(0, 50),
+  };
+
+  function openNoteLink(link: NoteLink) {
+    if (link.type === 'message') {
+      go('mail');
+      void controller?.search(link.title);
+      return;
+    }
+    const event = collab?.planner?.snapshot().objects.find((object) => object.uid === link.ref);
+    navigate({ ...DEFAULT_ROUTE, module: 'calendar', date: event?.start?.slice(0, 10) ?? null });
+  }
 
   const settingsContext =
     ready && controller
@@ -545,6 +656,9 @@ export function MailApp({ email, name, locale: serverLocale, assistant = false, 
           },
           clearLocalCopy: ready.forget,
           online: state.online,
+          connectHost,
+          zone,
+          calendars: collab?.planner?.snapshot().calendars ?? [],
           ...(settingsUrl ? { accountSettingsUrl: settingsUrl } : {}),
           onClose: () => {
             go('mail');
@@ -643,7 +757,7 @@ export function MailApp({ email, name, locale: serverLocale, assistant = false, 
           controller?.dismissRejected();
         }}
         onOutbox={() => {
-          navigate({ module: 'settings', pane: 'list', section: 'offline' });
+          navigate({ ...DEFAULT_ROUTE, module: 'settings', section: 'offline' });
         }}
       />
       {state.error ? (
@@ -706,6 +820,42 @@ export function MailApp({ email, name, locale: serverLocale, assistant = false, 
                   online={state.online}
                   receiptPolicy={settings.receiptPolicy}
                   actions={readerActions}
+                  {...(collab?.planner && draftsId && sentId
+                    ? {
+                        invitations: {
+                          zone,
+                          addresses,
+                          planner: collab.planner,
+                          online: state.online,
+                          onPropose: async (invitation, proposal, comment) => {
+                            const identities = await loadIdentities();
+                            const own = invitation.me?.address.replace(/^mailto:/i, '').toLowerCase();
+                            const identity =
+                              identities.find((entry) => entry.email.toLowerCase() === own) ?? identities[0];
+                            if (!identity) throw new Error('no identity');
+                            const title = invitation.event.title;
+                            const time = `${proposal.start.slice(0, 10)} ${proposal.start.slice(11, 16)} (${proposal.timeZone})`;
+                            await sendCounterProposal(
+                              { api: ready.api, folders: { drafts: draftsId, sent: sentId }, identity },
+                              invitation,
+                              proposal,
+                              {
+                                subject: t.rsvpProposeSubject.replace('{title}', title),
+                                body: t.rsvpProposeBody.replace('{title}', title).replace('{time}', time),
+                              },
+                              comment,
+                            );
+                          },
+                          onOpenEvent: (event) => {
+                            navigate({
+                              ...DEFAULT_ROUTE,
+                              module: 'calendar',
+                              date: event.start?.slice(0, 10) ?? null,
+                            });
+                          },
+                        },
+                      }
+                    : {})}
                   {...(separatePane
                     ? {
                         onBack: () => {
@@ -720,46 +870,68 @@ export function MailApp({ email, name, locale: serverLocale, assistant = false, 
             </div>
           ) : null}
         </div>
-      ) : route.module === 'calendar' && ready.calendar ? (
-        <AgendaPanel
-          embedded
+      ) : route.module === 'calendar' && collab?.planner ? (
+        <CalendarPage
           t={t}
-          revision={revision}
-          api={ready.calendar}
-          timeZone={timeZone()}
-          me={addresses}
-          onClose={() => {
-            go('mail');
+          locale={dateLocale}
+          controller={collab.planner}
+          people={collab.people}
+          principals={collab.principals}
+          route={route}
+          navigate={navigate}
+          settings={settings}
+          updateFeeds={(feeds) => ready.settings.update({ calendarFeeds: feeds })}
+          me={{ address: email, name }}
+          addresses={addresses}
+          zone={zone}
+          onToast={(text) => {
+            setToast({ text });
+          }}
+          onOpenBooking={() => {
+            navigate({ ...DEFAULT_ROUTE, module: 'settings', section: 'booking' });
           }}
         />
-      ) : route.module === 'tasks' && ready.calendar ? (
-        <TasksPanel
-          embedded
+      ) : route.module === 'tasks' && collab?.planner ? (
+        <TasksPage
           t={t}
-          revision={revision}
-          api={ready.calendar}
-          timeZone={timeZone()}
-          onClose={() => {
-            go('mail');
+          locale={dateLocale}
+          zone={zone}
+          controller={collab.planner}
+          route={route}
+          navigate={navigate}
+          taskLists={settings.taskLists}
+          defaultReminder={settings.defaultReminderMinutes}
+          setTaskLists={(ids) => ready.settings.update({ taskLists: ids })}
+          onToast={(text) => {
+            setToast({ text });
           }}
         />
-      ) : route.module === 'contacts' && ready.contacts ? (
-        <ContactsPanel
-          embedded
+      ) : route.module === 'contacts' && collab?.people ? (
+        <ContactsPage
           t={t}
-          revision={revision}
-          api={ready.contacts}
-          onClose={() => {
-            go('mail');
+          controller={collab.people}
+          route={route}
+          navigate={navigate}
+          narrow={narrow}
+          onCompose={(address) => {
+            setCompose({ draft: { to: [address], subject: '', text: '' } });
+          }}
+          onToast={(text) => {
+            setToast({ text });
           }}
         />
-      ) : route.module === 'notes' ? (
-        <NotesPanel
-          embedded
+      ) : route.module === 'notes' && collab ? (
+        <NotesPage
           t={t}
-          api={ready.notes}
-          onClose={() => {
-            go('mail');
+          locale={dateLocale}
+          controller={collab.notes}
+          route={route}
+          navigate={navigate}
+          narrow={narrow}
+          targets={noteTargets}
+          onOpenLink={openNoteLink}
+          onToast={(text) => {
+            setToast({ text });
           }}
         />
       ) : route.module === 'settings' && settingsContext ? (
@@ -767,7 +939,7 @@ export function MailApp({ email, name, locale: serverLocale, assistant = false, 
           context={settingsContext}
           section={route.section}
           onSection={(section) => {
-            navigate({ module: 'settings', pane: 'list', section });
+            navigate({ ...DEFAULT_ROUTE, module: 'settings', section });
           }}
         />
       ) : (
@@ -883,14 +1055,14 @@ export function MailApp({ email, name, locale: serverLocale, assistant = false, 
               setFolderDialog('create');
             }}
             onDropToModule={(target, ids) => {
-              const calendar = ready?.calendar;
+              const calendar = quickCalendar;
               if (!calendar) return;
               for (const id of ids) {
                 const subject = state.emails[id]?.subject ?? t.noSubject;
                 void (
                   target === 'tasks'
-                    ? createTaskFromMessage(calendar, subject, timeZone())
-                    : createEventFromMessage(calendar, subject, new Date(), timeZone())
+                    ? createTaskFromMessage(calendar, subject, zone)
+                    : createEventFromMessage(calendar, subject, new Date(), zone)
                 ).then(
                   () => {
                     setToast({ text: target === 'tasks' ? t.taskCreated : t.eventCreated });
@@ -932,12 +1104,19 @@ export function MailApp({ email, name, locale: serverLocale, assistant = false, 
             await ready.outbox.put(`compose-${String(composeKey)}`, message.kind, message);
             controller.setOutbox((await ready.outbox.list()).length);
           }}
-          {...(ready.contacts
+          {...(collab?.people
             ? {
-                suggest: (text: string) =>
-                  suggestAddresses(ready.contacts as NonNullable<Ready['contacts']>, text),
+                suggest: async (text: string) =>
+                  (await collab.people?.suggest(text, 10))?.map((entry) =>
+                    entry.name && entry.name !== entry.email ? `${entry.name} <${entry.email}>` : entry.email,
+                  ) ?? [],
               }
-            : {})}
+            : ready.contacts
+              ? {
+                  suggest: (text: string) =>
+                    suggestAddresses(ready.contacts as NonNullable<Ready['contacts']>, text),
+                }
+              : {})}
           onClose={() => {
             setCompose(null);
           }}
@@ -998,8 +1177,8 @@ export function MailApp({ email, name, locale: serverLocale, assistant = false, 
             setCompose(last ? { replyTo: last, own: [email], draft } : { draft });
           }}
           onEvent={(event) =>
-            ready.calendar
-              ? addProposedEvent(ready.calendar, event, timeZone())
+            quickCalendar
+              ? addProposedEvent(quickCalendar, event, zone)
               : Promise.reject(new Error('no calendar'))
           }
         />
