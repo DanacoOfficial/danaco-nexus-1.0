@@ -32,7 +32,7 @@ case "$ETAP" in
 esac
 
 PROJEKT_DIR="${NEXUS_HOME_PROJEKT_DIR:-/danaco-nexus/danaco-projects/danaco-nexus-1.0}"
-KORZEN_SEKRETOW="${NEXUS_HOME_KORZEN_SEKRETOW:-/danaco-nexus/danaco-config/secrets/danaco-nexus-1.0}"
+KORZEN_SEKRETOW="${NEXUS_HOME_KORZEN_SEKRETOW:-/etc/danaco/secrets/danaco-nexus-1.0}"
 APLIKACJA="${NEXUS_HOME_APLIKACJA:-}"
 WERSJA=""
 while [ $# -gt 0 ]; do
