@@ -51,7 +51,7 @@ export interface Replica {
 export async function openReplica(
   account: MailAccount,
   storage: Pick<Storage, 'getItem' | 'setItem'>,
-  options: { mailOnly?: boolean } = {},
+  options: { mailOnly?: boolean; readFeed?: (url: string) => Promise<string> } = {},
 ): Promise<Replica> {
   const store = await IndexedDbStore.open(indexedDB, account.mail.accountId);
   const engine = new SyncEngine(account.mail, store);
@@ -59,7 +59,8 @@ export async function openReplica(
   repository.online = !account.offline;
   const feeds = {
     storage,
-    readFeed: () => Promise.reject(new Error('calendars from the web are not read by this app')),
+    // Calendars published on the web come through the server (ADR-0077); without a reader none are shown.
+    readFeed: options.readFeed ?? (() => Promise.reject(new Error('no reader of calendars from the web'))),
   };
   const collaboration = options.mailOnly
     ? null

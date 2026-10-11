@@ -8,6 +8,8 @@ export interface ClientEndpoints {
   mailTokenUrl: string;
   /** Accounts at other providers (control plane `/v1/me/external-accounts`, ADR-0070), with the Home token of the person. */
   externalAccountsUrl: string;
+  /** Remote images and calendars fetched by the server for the person (control plane `/v1/me/proxy`, ADR-0077). */
+  proxyUrl: string;
   /** Base URL of the assistant service (`POST {assistantUrl}/{task}`, ADR-0024). */
   assistantUrl: string;
   clientId: string;
@@ -62,6 +64,7 @@ export function clientEndpoints(
     mailTokenUrl,
     // The person-level routes of the control plane share one prefix, so the token address leads to the others.
     externalAccountsUrl: mailTokenUrl.replace(/\/mail-token\/?$/, '/external-accounts'),
+    proxyUrl: mailTokenUrl.replace(/\/mail-token\/?$/, '/proxy'),
     assistantUrl: secureUrl(names.assistantUrl, settings.assistantUrl ?? `${host}/v1/assistant`).replace(
       /\/+$/,
       '',

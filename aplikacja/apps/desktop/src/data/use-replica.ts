@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { MailAccount } from '@nexus-mail/client-core';
+import { serverProxy } from '../runtime.js';
 import { openReplica, type Replica } from './replica.js';
 
 /**
@@ -16,7 +17,10 @@ export function useReplica(account: MailAccount | null, mailOnly: boolean): Repl
     }
     let current = true;
     let opened: Replica | null = null;
-    void openReplica(account, localStorage, { mailOnly }).then((value) => {
+    void openReplica(account, localStorage, {
+      mailOnly,
+      readFeed: (url) => serverProxy.calendarFeed(url),
+    }).then((value) => {
       if (current) {
         opened = value;
         setReplica(value);

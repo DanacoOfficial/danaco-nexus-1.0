@@ -7,6 +7,7 @@ export * from './contacts.js';
 export * from './editor-html.js';
 export * from './follow-up.js';
 export * from './html.js';
+export * from './image-marker.js';
 export * from './notes.js';
 export * from './search.js';
 export * from './shortcuts.js';
