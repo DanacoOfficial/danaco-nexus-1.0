@@ -27,7 +27,7 @@ Zespół Nexus Mail (programiści i agenci) oraz bramka wydań Nexus Mail.
 | `0012-nazwa-asystenta.md` | ADR-0012. Nazwa „Copilot” — identyfikator techniczny `assistant` | zespół (git) | tak |
 | `0013-logo.md` | ADR-0013: Logotyp Nexus Mail | zespół (git) | tak |
 | `0014-tokeny.md` | ADR-0014: Budowa tokenów design systemu | zespół (git) | tak |
-| `0015-notatki.md` | ADR-0015. Notatki: JMAP FileNode w katalogu „Notes” | zespół (git) | tak |
+| `0015-notatki.md` | ADR-0015. Notatki: JMAP FileNode w katalogu „Notes” (zastąpiony przez ADR-0060) | zespół (git) | tak |
 | `0016-kontenery-docker.md` | ADR-0016. Kontenery: Docker Engine na hoście z danymi na `/danaco`; porty tylko na 127.0.0.1 | zespół (git) | tak |
 | `0017-kontrakty-api.md` | ADR-0017. Kontrakty API: OpenAPI 3.1 generowane z NestJS, klienci generowani | zespół (git) | tak |
 | `0018-testy.md` | ADR-0018. Narzędzia testowe i próg pokrycia | zespół (git) | tak |
@@ -51,6 +51,10 @@ Zespół Nexus Mail (programiści i agenci) oraz bramka wydań Nexus Mail.
 | `0053-reguly-sieve-v2-i-autoresponder.md` | ADR-0053: Reguły Sieve z wieloma warunkami i autoresponder wewnętrzny/zewnętrzny | zespół (git) | tak |
 | `0054-delegacje-jmap-sharing.md` | ADR-0054: Delegacje skrzynki przez JMAP Sharing i wysyłanie w imieniu właściciela | zespół (git) | tak |
 | `0055-druk-wiadomosci-bez-skryptow-w-tresci.md` | ADR-0055: Druk wiadomości bez skryptów w treści | zespół (git) | tak |
+| `0060-notatki-jako-wiadomosci-html.md` | ADR-0060: Notatki jako wiadomości HTML w folderze Notes | zespół (git) | tak |
+| `0061-strony-rezerwacji-w-bff.md` | ADR-0061: Strony rezerwacji terminów obsługiwane przez BFF | zespół (git) | tak |
+| `0062-replika-kolekcji-i-synchronizacja-przyrostowa.md` | ADR-0062: Replika kolekcji i synchronizacja przyrostowa modułów | zespół (git) | tak |
+| `0063-katalog-osob-przez-jmap-principals.md` | ADR-0063: Katalog osób, sale i dostępność przez JMAP Principals | zespół (git) | tak |
 
 ## Sprzątanie
 
