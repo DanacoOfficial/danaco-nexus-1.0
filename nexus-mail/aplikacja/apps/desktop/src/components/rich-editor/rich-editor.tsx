@@ -1,4 +1,4 @@
-import { type RefObject, useState } from 'react';
+import { type RefObject, useRef, useState } from 'react';
 import { Button, Input, Select } from '@nexus-mail/design-system/web';
 import { CATEGORY_COLORS, SIGNATURE_CLASS } from '@nexus-mail/domain';
 import type { ClientTranslator } from '@nexus-mail/client-core';
@@ -9,6 +9,7 @@ import TextAlign from '@tiptap/extension-text-align';
 import { Color, TextStyle } from '@tiptap/extension-text-style';
 import { type Editor, EditorContent, useEditor } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
+import './rich-editor.css';
 
 /** The signature block of the message: one node, so changing the sender replaces it instead of adding another. */
 export const Signature = Node.create({
@@ -55,7 +56,7 @@ function readImage(file: File): Promise<string> {
   });
 }
 
-export interface RichEditorProps {
+export interface RichEditorOptions {
   translator: ClientTranslator;
   label: string;
   initialHtml: string;
@@ -64,35 +65,38 @@ export interface RichEditorProps {
   onProblem: (message: string) => void;
 }
 
-/** HTML editor of the message window (TipTap, as in the webmail): formatting, lists, links, tables, pictures, paste cleanup. */
-export function RichEditor({
+async function insertImages(
+  editor: Editor,
+  files: readonly File[],
+  translator: ClientTranslator,
+  onProblem: (message: string) => void,
+): Promise<boolean> {
+  const images = files.filter((file) => /^image\/(png|jpe?g|gif|webp)$/.test(file.type));
+  if (images.length === 0) return false;
+  for (const file of images) {
+    if (file.size > MAX_INLINE_IMAGE_BYTES) {
+      onProblem(translator.t('editor.imageTooLarge'));
+      continue;
+    }
+    editor
+      .chain()
+      .focus()
+      .setImage({ src: await readImage(file), alt: file.name })
+      .run();
+  }
+  return true;
+}
+
+/** The editing engine of the message window (TipTap, as in the webmail): formatting, lists, links, tables, pictures, paste cleanup. */
+export function useRichEditor({
   translator,
   label,
   initialHtml,
   editorRef,
   onChange,
   onProblem,
-}: RichEditorProps) {
+}: RichEditorOptions): Editor | null {
   const t = translator.t;
-  const [linking, setLinking] = useState(false);
-
-  async function insertImages(editor: Editor, files: readonly File[]): Promise<boolean> {
-    const images = files.filter((file) => /^image\/(png|jpe?g|gif|webp)$/.test(file.type));
-    if (images.length === 0) return false;
-    for (const file of images) {
-      if (file.size > MAX_INLINE_IMAGE_BYTES) {
-        onProblem(t('editor.imageTooLarge'));
-        continue;
-      }
-      editor
-        .chain()
-        .focus()
-        .setImage({ src: await readImage(file), alt: file.name })
-        .run();
-    }
-    return true;
-  }
-
   const editor = useEditor({
     immediatelyRender: false,
     extensions: [
@@ -114,7 +118,7 @@ export function RichEditor({
         const files = [...(event.clipboardData?.files ?? [])];
         const current = editorRef.current;
         if (!current || files.length === 0) return false;
-        void insertImages(current, files).catch(() => {
+        void insertImages(current, files, translator, onProblem).catch(() => {
           onProblem(t('editor.imageFailed'));
         });
         return files.some((file) => file.type.startsWith('image/'));
@@ -123,7 +127,7 @@ export function RichEditor({
         const files = [...(event.dataTransfer?.files ?? [])];
         const current = editorRef.current;
         if (!current || !files.some((file) => file.type.startsWith('image/'))) return false;
-        void insertImages(current, files).catch(() => {
+        void insertImages(current, files, translator, onProblem).catch(() => {
           onProblem(t('editor.imageFailed'));
         });
         return true;
@@ -134,10 +138,23 @@ export function RichEditor({
     },
     onUpdate: onChange,
   });
+  if (editor) editorRef.current = editor;
+  return editor;
+}
 
-  if (!editor) return <div aria-busy="true" />;
-  editorRef.current = editor;
-
+/** Formatting tools of the editor; the message window puts them in the toolbar slot of the `Editor` layout. */
+export function RichToolbar({
+  editor,
+  translator,
+  onProblem,
+}: {
+  editor: Editor;
+  translator: ClientTranslator;
+  onProblem: (message: string) => void;
+}) {
+  const t = translator.t;
+  const [linking, setLinking] = useState(false);
+  const imageInput = useRef<HTMLInputElement>(null);
   const chain = () => editor.chain().focus();
   const tool = (name: string, glyph: string, active: boolean, run: () => void, disabled = false) => (
     <Button
@@ -160,8 +177,8 @@ export function RichEditor({
       : '0';
 
   return (
-    <div>
-      <div role="toolbar" aria-label={t('editor.formatting')}>
+    <div className="rich-editor-toolbar">
+      <div role="toolbar" aria-label={t('editor.formatting')} className="rich-editor-tools">
         <Select
           label={t('editor.textStyle')}
           value={styleValue}
@@ -247,15 +264,15 @@ export function RichEditor({
           />
         ) : null}
         <input
+          ref={imageInput}
           type="file"
           accept="image/png,image/jpeg,image/gif,image/webp"
           multiple
           hidden
-          id="rich-editor-image"
           onChange={(event) => {
             const files = [...(event.target.files ?? [])];
             event.target.value = '';
-            void insertImages(editor, files).catch(() => {
+            void insertImages(editor, files, translator, onProblem).catch(() => {
               onProblem(t('editor.imageFailed'));
             });
           }}
@@ -264,7 +281,7 @@ export function RichEditor({
           size="sm"
           variant="ghost"
           onClick={() => {
-            document.getElementById('rich-editor-image')?.click();
+            imageInput.current?.click();
           }}
         >
           {t('editor.insertImage')}
@@ -275,6 +292,7 @@ export function RichEditor({
       </div>
       {linking ? (
         <form
+          className="rich-editor-link"
           onSubmit={(event) => {
             event.preventDefault();
             const submitted = new FormData(event.currentTarget).get('address');
@@ -307,7 +325,18 @@ export function RichEditor({
           </Button>
         </form>
       ) : null}
-      <EditorContent editor={editor} />
+    </div>
+  );
+}
+
+/** The editable surface with the formatting tools above it, for forms that have no `Editor` layout (signatures, templates, notes). */
+export function RichEditor(options: RichEditorOptions) {
+  const editor = useRichEditor(options);
+  if (!editor) return <div className="rich-editor" aria-busy="true" />;
+  return (
+    <div className="rich-editor">
+      <RichToolbar editor={editor} translator={options.translator} onProblem={options.onProblem} />
+      <EditorContent editor={editor} className="rich-editor-content" />
     </div>
   );
 }

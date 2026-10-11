@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Button, Input } from '@nexus-mail/design-system/web';
 import { askForText, type AssistantMail, describeError } from '@nexus-mail/client-core';
 import { useApp } from '../../app-context.js';
+import './compose-assistant.css';
 import { auth, endpoints, http } from '../../runtime.js';
 
 export interface ComposeAssistantProps {
@@ -67,7 +68,7 @@ export function ComposeAssistant({ currentText, apply, context }: ComposeAssista
   };
 
   return (
-    <section aria-label={t('assistant.name')}>
+    <section className="compose-assistant" aria-label={t('assistant.name')}>
       <Input
         label={t('assistant.composeInstruction')}
         value={instruction}
@@ -86,10 +87,14 @@ export function ComposeAssistant({ currentText, apply, context }: ComposeAssista
         {t('assistant.composeShorten')}
       </Button>
       {busy ? <p role="status">{t('assistant.thinking')}</p> : null}
-      {problem ? <p role="alert">{problem}</p> : null}
+      {problem ? (
+        <p role="alert" className="compose-assistant-problem">
+          {problem}
+        </p>
+      ) : null}
       {result ? (
-        <div>
-          <p style={{ whiteSpace: 'pre-wrap' }}>{result}</p>
+        <div className="compose-assistant-result">
+          <p className="compose-assistant-text">{result}</p>
           <Button
             size="sm"
             variant="primary"

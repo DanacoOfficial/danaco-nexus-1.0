@@ -11,6 +11,7 @@ import {
   type ShortcutAction,
 } from '@nexus-mail/domain';
 import { useApp } from '../../app-context.js';
+import './shortcuts.css';
 
 /** Keys that work regardless of the bindings. */
 const FIXED_KEYS = [
@@ -76,19 +77,19 @@ export function ShortcutsHelp({ onClose }: { onClose: () => void }) {
   const bindings = effectiveShortcuts(settings.shortcuts);
   return (
     <Dialog open onClose={onClose} title={t('shortcuts.title')} closeLabel={t('actions.close')}>
-      <dl>
+      <dl className="shortcuts-help">
         {SHORTCUT_ACTIONS.map((action) => (
-          <div key={action}>
+          <div key={action} className="shortcuts-help-row">
             <dt>
-              <kbd>{bindingText(bindings[action])}</kbd>
+              <kbd className="shortcuts-key">{bindingText(bindings[action])}</kbd>
             </dt>
             <dd>{t(`shortcuts.action_${action}`)}</dd>
           </div>
         ))}
         {FIXED_KEYS.map((shortcut) => (
-          <div key={shortcut.keys}>
+          <div key={shortcut.keys} className="shortcuts-help-row">
             <dt>
-              <kbd>{shortcut.keys}</kbd>
+              <kbd className="shortcuts-key">{shortcut.keys}</kbd>
             </dt>
             <dd>{t(shortcut.label)}</dd>
           </div>
@@ -111,10 +112,10 @@ export function ShortcutsPanel() {
     changeSettings({ shortcuts: next });
   };
   return (
-    <div>
-      <p>{t('shortcuts.intro')}</p>
+    <div className="shortcuts-panel">
+      <p className="shortcuts-panel-intro">{t('shortcuts.intro')}</p>
       {conflicts.length > 0 ? (
-        <p role="alert">
+        <p role="alert" className="shortcuts-panel-conflict">
           {t('shortcuts.conflict')}:{' '}
           {conflicts
             .map(
@@ -124,15 +125,16 @@ export function ShortcutsPanel() {
             .join('; ')}
         </p>
       ) : null}
-      <ul>
+      <ul className="shortcuts-panel-list">
         {SHORTCUT_ACTIONS.map((action) => {
           const custom = settings.shortcuts[action];
           const invalid = custom !== undefined && !isValidBinding(custom);
           return (
-            <li key={action}>
-              <label htmlFor={`shortcut-${action}`}>{t(`shortcuts.action_${action}`)}</label>{' '}
+            <li key={action} className="shortcuts-panel-row">
+              <label htmlFor={`shortcut-${action}`}>{t(`shortcuts.action_${action}`)}</label>
               <input
                 id={`shortcut-${action}`}
+                className="shortcuts-panel-input"
                 defaultValue={bindings[action]}
                 aria-invalid={invalid}
                 onBlur={(event) => {
@@ -140,7 +142,7 @@ export function ShortcutsPanel() {
                   if (isValidBinding(value)) change(action, value);
                   else event.target.value = bindings[action];
                 }}
-              />{' '}
+              />
               <Button
                 size="sm"
                 disabled={custom === undefined}

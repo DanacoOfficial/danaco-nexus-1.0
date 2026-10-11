@@ -1,0 +1,27 @@
+.compose-assistant {
+  display: grid;
+  gap: var(--nm-space-2);
+  margin-block-end: var(--nm-space-3);
+  padding: var(--nm-space-3);
+  border: 1px solid var(--nm-theme-border-default);
+  border-radius: var(--nm-radius-md);
+  background: var(--nm-theme-bg-subtle);
+}
+
+.compose-assistant-problem {
+  margin: 0;
+  color: var(--nm-theme-text-danger);
+}
+
+.compose-assistant-result {
+  display: grid;
+  gap: var(--nm-space-2);
+  padding: var(--nm-space-3);
+  border-radius: var(--nm-radius-md);
+  background: var(--nm-theme-bg-canvas);
+}
+
+.compose-assistant-text {
+  margin: 0;
+  white-space: pre-wrap;
+}

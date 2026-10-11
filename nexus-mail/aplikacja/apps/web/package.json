@@ -4,7 +4,10 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "sync-brand": "node ../../packages/brand/scripts/sync-web.mjs .",
+    "predev": "pnpm run sync-brand",
     "dev": "next dev --hostname 127.0.0.1 --port 13100",
+    "prebuild": "pnpm run sync-brand",
     "build": "next build",
     "start": "next start --hostname 127.0.0.1 --port 13100",
     "typecheck": "tsc -p tsconfig.json --noEmit"

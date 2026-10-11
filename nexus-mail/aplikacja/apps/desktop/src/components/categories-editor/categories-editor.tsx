@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Button, Input, Select } from '@nexus-mail/design-system/web';
+import { Button, ConfirmAction, Input, Select } from '@nexus-mail/design-system/web';
 import {
   addCategory,
   type ClientMessageKey,
@@ -67,15 +67,19 @@ export function CategoriesEditor() {
                 void store(recolorCategory(categories, category.id, event.target.value));
               }}
             />
-            <Button
-              size="sm"
+            <ConfirmAction
+              label={t('categories.remove')}
+              accessibleName={`${t('categories.remove')} ${category.name}`}
+              title={t('confirm.removeCategoryTitle')}
+              description={t('confirm.irreversible')}
+              target={category.name}
+              confirmLabel={t('categories.remove')}
+              cancelLabel={t('actions.cancel')}
+              closeLabel={t('actions.close')}
               variant="danger"
-              onClick={() => {
-                void store(removeCategory(categories, category.id));
-              }}
-            >
-              {t('categories.remove')}
-            </Button>
+              size="sm"
+              onConfirm={() => store(removeCategory(categories, category.id))}
+            />
           </li>
         ))}
       </ul>

@@ -47,7 +47,8 @@ interface Editing extends EditedEvent {
 /** Start and end of what a view shows, as instants; `date` is any day inside it. */
 function rangeOf(mode: Mode, date: Date): { from: Date; to: Date } {
   const day = new Date(date.getFullYear(), date.getMonth(), date.getDate());
-  if (mode === 'day') return { from: day, to: new Date(day.getFullYear(), day.getMonth(), day.getDate() + 1) };
+  if (mode === 'day')
+    return { from: day, to: new Date(day.getFullYear(), day.getMonth(), day.getDate() + 1) };
   if (mode === 'agenda')
     return { from: day, to: new Date(day.getFullYear(), day.getMonth(), day.getDate() + AGENDA_DAYS) };
   if (mode === 'week') {
@@ -78,7 +79,10 @@ function Calendar({ planner }: { planner: CalendarController }) {
 
   const range = useMemo(() => rangeOf(mode, date), [mode, date]);
   const hidden = useMemo(
-    () => new Set(state.calendars.filter((calendar) => calendar.isVisible === false).map((calendar) => calendar.id)),
+    () =>
+      new Set(
+        state.calendars.filter((calendar) => calendar.isVisible === false).map((calendar) => calendar.id),
+      ),
     [state.calendars],
   );
   const visibleObjects = useMemo(
@@ -86,7 +90,8 @@ function Calendar({ planner }: { planner: CalendarController }) {
       state.objects.filter(
         (object) =>
           object['@type'] !== 'Task' &&
-          (Object.keys(object.calendarIds).length === 0 || Object.keys(object.calendarIds).some((id) => !hidden.has(id))),
+          (Object.keys(object.calendarIds).length === 0 ||
+            Object.keys(object.calendarIds).some((id) => !hidden.has(id))),
       ),
     [state.objects, hidden],
   );
@@ -108,7 +113,9 @@ function Calendar({ planner }: { planner: CalendarController }) {
     allDay: occurrence.allDay,
   }));
   const onDay = (day: string) =>
-    shown.filter((occurrence) => occurrence.localStart.slice(0, 10) <= day && occurrence.localEnd.slice(0, 10) >= day);
+    shown.filter(
+      (occurrence) => occurrence.localStart.slice(0, 10) <= day && occurrence.localEnd.slice(0, 10) >= day,
+    );
 
   const fail = (error: unknown) => {
     const human = describeError(error);
@@ -138,7 +145,12 @@ function Calendar({ planner }: { planner: CalendarController }) {
     // Calendars from the web are shown but cannot be changed.
     const master = state.objects.find((object) => object.id === occurrence.eventId);
     if (!master) {
-      setEditing({ event: occurrence.event, occurrence, defaults: defaultsAt(occurrence.localStart.slice(0, 10)), readOnly: true });
+      setEditing({
+        event: occurrence.event,
+        occurrence,
+        defaults: defaultsAt(occurrence.localStart.slice(0, 10)),
+        readOnly: true,
+      });
       return;
     }
     const calendar = state.calendars.find((entry) => master.calendarIds[entry.id]);
@@ -182,7 +194,10 @@ function Calendar({ planner }: { planner: CalendarController }) {
   };
 
   const days = Array.from({ length: mode === 'agenda' ? AGENDA_DAYS : 1 }, (_, index) =>
-    addDaysLocal(`${localDay(mode === 'day' ? date : mode === 'agenda' ? date : selected)}T00:00:00`, index).slice(0, 10),
+    addDaysLocal(
+      `${localDay(mode === 'day' ? date : mode === 'agenda' ? date : selected)}T00:00:00`,
+      index,
+    ).slice(0, 10),
   );
   const modes: { id: Mode; label: string }[] = [
     { id: 'day', label: t('calendar.day') },
@@ -210,7 +225,9 @@ function Calendar({ planner }: { planner: CalendarController }) {
   return (
     <section className="calendar-view" aria-label={t('calendar.title')}>
       <header className="calendar-view-bar">
-        <h2 className="calendar-view-heading">{translator.formatDate(date, mode === 'month' ? 'monthYear' : 'dateLong')}</h2>
+        <h2 className="calendar-view-heading">
+          {translator.formatDate(date, mode === 'month' ? 'monthYear' : 'dateLong')}
+        </h2>
         <Button
           onClick={() => {
             move(-1);
@@ -292,7 +309,13 @@ function Calendar({ planner }: { planner: CalendarController }) {
       {state.rejected > 0 ? (
         <p role="alert">
           {t('offline.rejected', { count: state.rejected })}{' '}
-          <Button size="sm" variant="ghost" onClick={() => { planner.clearRejected(); }}>
+          <Button
+            size="sm"
+            variant="ghost"
+            onClick={() => {
+              planner.clearRejected();
+            }}
+          >
             {t('notifications.dismiss')}
           </Button>
         </p>
@@ -331,7 +354,9 @@ function Calendar({ planner }: { planner: CalendarController }) {
               {days.map((day) =>
                 onDay(day).length === 0 && mode === 'agenda' ? null : (
                   <div key={day}>
-                    <h3 className="calendar-view-day-title">{translator.formatDate(`${day}T12:00:00`, 'dateLong')}</h3>
+                    <h3 className="calendar-view-day-title">
+                      {translator.formatDate(`${day}T12:00:00`, 'dateLong')}
+                    </h3>
                     {onDay(day).length === 0 ? (
                       <EmptyState title={t('calendar.noEvents')} />
                     ) : (
@@ -362,7 +387,8 @@ function Calendar({ planner }: { planner: CalendarController }) {
           onDelete={async (scope) => {
             const event: CalendarEvent | null = editing.event;
             if (!event) return;
-            if (scope && editing.occurrence) await planner.removeOccurrence(event, editing.occurrence, scope, DEVICE_ZONE);
+            if (scope && editing.occurrence)
+              await planner.removeOccurrence(event, editing.occurrence, scope, DEVICE_ZONE);
             else await planner.removeObject(event.id);
           }}
           onRespond={async (key, status, comment) => {

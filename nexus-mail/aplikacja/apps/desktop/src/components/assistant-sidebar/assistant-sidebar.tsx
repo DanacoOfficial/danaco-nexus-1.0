@@ -111,7 +111,7 @@ export function AssistantSidebar({ message, onClose }: AssistantSidebarProps) {
       <div className="assistant-sidebar-panel">
         <p className="assistant-sidebar-note">{t('assistant.privacy')}</p>
         {message ? (
-          <fieldset className="assistant-sidebar-quick">
+          <fieldset className="assistant-sidebar-group">
             <legend>{t('assistant.groupMessage')}</legend>
             {(
               [
@@ -148,6 +148,7 @@ export function AssistantSidebar({ message, onClose }: AssistantSidebarProps) {
               </Button>
             ) : null}
             <form
+              className="assistant-sidebar-form"
               onSubmit={(event) => {
                 event.preventDefault();
                 if (threadQuestion.trim())
@@ -171,9 +172,10 @@ export function AssistantSidebar({ message, onClose }: AssistantSidebarProps) {
           <p className="assistant-sidebar-note">{t('assistant.openMessageFirst')}</p>
         )}
 
-        <fieldset className="assistant-sidebar-quick">
+        <fieldset className="assistant-sidebar-group">
           <legend>{t('assistant.groupMailbox')}</legend>
           <form
+            className="assistant-sidebar-form"
             onSubmit={(event) => {
               event.preventDefault();
               const question = mailboxQuestion.trim();
@@ -207,7 +209,7 @@ export function AssistantSidebar({ message, onClose }: AssistantSidebarProps) {
         </fieldset>
 
         {session.host.calendar ? (
-          <fieldset className="assistant-sidebar-quick">
+          <fieldset className="assistant-sidebar-group">
             <legend>{t('assistant.groupCalendar')}</legend>
             <Button
               size="sm"
@@ -220,6 +222,7 @@ export function AssistantSidebar({ message, onClose }: AssistantSidebarProps) {
               {t('assistant.agenda')}
             </Button>
             <form
+              className="assistant-sidebar-form"
               onSubmit={(event) => {
                 event.preventDefault();
                 const load = session.host.calendar;
@@ -259,6 +262,7 @@ export function AssistantSidebar({ message, onClose }: AssistantSidebarProps) {
             </form>
             {events.length > 0 ? (
               <form
+                className="assistant-sidebar-form"
                 onSubmit={(event) => {
                   event.preventDefault();
                   const load = session.host.calendar;
@@ -304,7 +308,7 @@ export function AssistantSidebar({ message, onClose }: AssistantSidebarProps) {
         ) : null}
 
         {message ? (
-          <fieldset className="assistant-sidebar-quick">
+          <fieldset className="assistant-sidebar-group">
             <legend>{t('assistant.groupRewrite')}</legend>
             <Select
               label={t('assistant.tone')}
@@ -347,8 +351,13 @@ export function AssistantSidebar({ message, onClose }: AssistantSidebarProps) {
           </p>
         ) : null}
         {state.text ? (
-          <div role="status" aria-live="polite" data-testid="assistant-answer">
-            <p style={{ whiteSpace: 'pre-wrap' }}>{state.text}</p>
+          <div
+            role="status"
+            aria-live="polite"
+            className="assistant-sidebar-answer"
+            data-testid="assistant-answer"
+          >
+            <p className="assistant-sidebar-text">{state.text}</p>
           </div>
         ) : null}
         {running ? (
@@ -364,8 +373,16 @@ export function AssistantSidebar({ message, onClose }: AssistantSidebarProps) {
         {state.status === 'done' ? (
           <p className="assistant-sidebar-note">{t('assistant.answeredByNexus')}</p>
         ) : null}
-        {state.failure ? <p role="alert">{t(state.failure.key, state.failure.params)}</p> : null}
-        {state.problem ? <p role="alert">{t('assistant.actionFailed')}</p> : null}
+        {state.failure ? (
+          <p role="alert" className="assistant-sidebar-problem">
+            {t(state.failure.key, state.failure.params)}
+          </p>
+        ) : null}
+        {state.problem ? (
+          <p role="alert" className="assistant-sidebar-problem">
+            {t('assistant.actionFailed')}
+          </p>
+        ) : null}
         {state.actions.length > 0 ? (
           <div className="assistant-sidebar-actions">
             <p className="assistant-sidebar-note">{t('assistant.confirmNote')}</p>
@@ -392,8 +409,12 @@ export function AssistantSidebar({ message, onClose }: AssistantSidebarProps) {
               return (
                 <div key={index} className="assistant-sidebar-action">
                   <strong>{card.title}</strong>
-                  <p style={{ whiteSpace: 'pre-wrap' }}>{card.body}</p>
-                  {card.warning ? <p role="alert">{card.warning}</p> : null}
+                  <p className="assistant-sidebar-text">{card.body}</p>
+                  {card.warning ? (
+                    <p role="alert" className="assistant-sidebar-problem">
+                      {card.warning}
+                    </p>
+                  ) : null}
                   <Button
                     size="sm"
                     variant="primary"

@@ -3,6 +3,7 @@ export * from './badge.js';
 export * from './button.js';
 export * from './calendar-grid.js';
 export * from './chip.js';
+export * from './confirm-action.js';
 export * from './contact-picker.js';
 export * from './dialog.js';
 export * from './editor.js';

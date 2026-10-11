@@ -72,3 +72,42 @@
   display: flex;
   gap: var(--nm-space-2);
 }
+
+.notes-view-tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--nm-space-2);
+}
+
+.notes-view-links {
+  display: grid;
+  gap: var(--nm-space-2);
+}
+
+.notes-view-links h3 {
+  margin: 0;
+  font-size: var(--nm-font-size-md);
+}
+
+.notes-view-link-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--nm-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.notes-view-link {
+  display: flex;
+  align-items: center;
+  border: 1px solid var(--nm-theme-border-default);
+  border-radius: var(--nm-radius-md);
+}
+
+.notes-view-status {
+  margin: 0;
+  color: var(--nm-theme-text-secondary);
+  font-size: var(--nm-font-size-sm);
+}

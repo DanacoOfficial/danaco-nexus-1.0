@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Button, Input, Select } from '@nexus-mail/design-system/web';
+import { Button, ConfirmAction, Input, Select } from '@nexus-mail/design-system/web';
 import { describeError } from '@nexus-mail/client-core';
 import { useLoad } from '@nexus-mail/client-core/react';
 import type { DelegateAccess } from '@nexus-mail/jmap-client';
@@ -20,7 +20,8 @@ export function SharingPanel() {
 
   if (!own) return <p>{t('shared.onlyOwn')}</p>;
   if (delegates.status === 'loading') return <LoadingView />;
-  if (delegates.status === 'failed') return <FailureView error={delegates.error} onRetry={delegates.reload} />;
+  if (delegates.status === 'failed')
+    return <FailureView error={delegates.error} onRetry={delegates.reload} />;
 
   const grant = async () => {
     try {
@@ -61,9 +62,19 @@ export function SharingPanel() {
               {delegate.name} ({delegate.email})
             </span>
             <span>{delegate.access === 'read' ? t('shared.read') : t('shared.readSend')}</span>
-            <Button size="sm" variant="danger" onClick={() => void revoke(delegate.id)}>
-              {t('shared.revoke')}
-            </Button>
+            <ConfirmAction
+              label={t('shared.revoke')}
+              accessibleName={`${t('shared.revoke')} ${delegate.email}`}
+              title={t('confirm.revokeTitle')}
+              description={t('confirm.irreversible')}
+              target={delegate.email}
+              confirmLabel={t('shared.revoke')}
+              cancelLabel={t('actions.cancel')}
+              closeLabel={t('actions.close')}
+              variant="danger"
+              size="sm"
+              onConfirm={() => revoke(delegate.id)}
+            />
           </li>
         ))}
       </ul>
