@@ -1,11 +1,6 @@
 /* Strona produktu Nexus One. Klasy zaczynają się od „nexus-one-”; kolory i kroje pochodzą ze zmiennych strona.css.
    Gradient „Laguna” (ADR-0042 Nexus One) jest tylko w znaku produktu. */
 .nexus-one-strona {
-  --laguna-0: #14D2B8;
-  --laguna-40: #1FA8F0;
-  --laguna-75: #5B6CFF;
-  --laguna-100: #8B4DFF;
-  --laguna: linear-gradient(135deg, var(--laguna-0) 0%, var(--laguna-40) 40%, var(--laguna-75) 75%, var(--laguna-100) 100%);
   --nexus-one-biel: #FFFFFF;
   --nexus-one-linia-mocna: #B9BDCA;
   --nexus-one-kod-tlo: #10131D;
