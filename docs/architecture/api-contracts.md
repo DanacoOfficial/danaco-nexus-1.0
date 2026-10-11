@@ -10,9 +10,7 @@
 > `billing`) są pierwotnym projektem i nie opisują kodu.
 
 Źródłem prawdy są specyfikacje OpenAPI 3.1 generowane z kodu NestJS i trzymane w repozytoriach:
-`sync/apps/api/openapi.json`, `chmura/apps/api/openapi.json`,
-`asystent/apps/api/openapi.json` (strumień SSE jako `text/event-stream`). Test kontraktu w każdej
-usłudze porównuje plik z kodem, a CI sprawdza, że nie ma niezatwierdzonej różnicy (Account publikuje też
+`sync/apps/api/openapi.json`. Test kontraktu porównuje plik z kodem, a CI sprawdza, że nie ma niezatwierdzonej różnicy (Account publikuje też
 plik jako artefakt `openapi`). Serwer aktualizacji mówi protokołem Omaha 4 (`infrastruktura/update-server`, ADR-0029).
 Ten dokument opisuje zasady i przegląd zasobów; szczegóły pól — w tych specyfikacjach.
 

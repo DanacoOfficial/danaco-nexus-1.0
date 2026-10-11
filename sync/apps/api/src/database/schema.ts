@@ -30,7 +30,15 @@ export const accountStatus = account.enum('account_status', [
   'locked',
   'pending_deletion',
 ]);
-export const plan = account.enum('plan', ['free', 'plus', 'pro', 'business']);
+/** Plan codes of the Nexus Home catalog (`KATALOG` of Home), the only place plans are defined. */
+export const plan = account.enum('plan', [
+  'free',
+  'standard',
+  'premium',
+  'professional',
+  'ultra',
+  'bez_limitu',
+]);
 export const subscriptionStatus = account.enum('subscription_status', [
   'active',
   'past_due',

@@ -17,13 +17,17 @@ import {
   type JWTVerifyGetKey,
 } from 'jose';
 import { ForbiddenError, UnauthorizedError } from './errors.js';
+import type { PlanLimits } from './plans.js';
 
 export interface Principal {
   accountId: string;
   sessionId: string;
   scopes: string[];
   amr: string[];
+  /** Plan code of Nexus Home (`free`, `standard`, `premium`, `professional`, `ultra`, `bez_limitu`). */
   plan: string;
+  /** Limits of the plan as Home reports them; absent when the token carries no Home answer. */
+  limits?: PlanLimits;
   /** Present for service-to-service tokens (client credentials). */
   service?: string;
 }

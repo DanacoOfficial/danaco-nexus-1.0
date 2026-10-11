@@ -16,8 +16,8 @@ aplikacji i skrótów utrudnia odkrycie modułów (PRD BR-03) i uniemożliwia te
 - Skróty `Alt+Shift+1…5` (Asystent, Cloud, Kolekcje, Notatki, Historia) w `accelerator_table.cc`;
   kombinacje wolne w Chromium na Linux/Windows; na macOS `Cmd+Option+1…5`.
 - Akcje modułów domyślnie przypięte nie są (pasek bez zmian względem upstream).
-- Test przeglądarkowy: każdy skrót otwiera właściwy wpis panelu; E2E `browser.spec.ts` otwiera
-  panel Cloud skrótem `Alt+Shift+2`.
+- Test przeglądarkowy: każdy skrót otwiera właściwy wpis panelu; E2E `nexus-one.spec.ts` otwiera
+  panel asystenta skrótem (`side-panel.ts`).
 
 ## Konsekwencje
 - Zmiana łatki 040 wymaga przebudowy; wdrażana po zakończeniu budowy oficjalnej, żeby nie
