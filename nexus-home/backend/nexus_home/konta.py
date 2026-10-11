@@ -12,6 +12,7 @@ import re
 import secrets
 from collections.abc import Collection
 from datetime import datetime, timedelta
+from typing import Any
 from urllib.parse import urlsplit
 
 from argon2.exceptions import InvalidHashError, VerificationError
@@ -29,6 +30,7 @@ from nexus_home.models.konta import (
     PortalPasswordReset,
     PortalSession,
     PortalUser,
+    PortalZmianaAdresu,
 )
 from nexus_home.models.zgody import PortalZgoda
 from nexus_home.oidc.serwis import sprzataj as sprzataj_oidc
@@ -47,6 +49,7 @@ POTWIERDZENIE_USUNIECIA = "USUWAM"
 # Odsyłacz potwierdzający adres żyje dobę: klient czyta pocztę także następnego dnia, a token
 # niczego nie odblokowuje, więc dłuższy termin nie jest potrzebny.
 POTWIERDZENIE_WAZNE = timedelta(hours=24)
+ZMIANA_ADRESU_WAZNA = timedelta(hours=24)
 # Skrót porównywany, gdy konto nie istnieje – wyrównuje czas odpowiedzi logowania (brak wskazówki,
 # czy adres jest zarejestrowany).
 HASLO_ZASTEPCZE = auth.HASLO_ZASTEPCZE
@@ -72,9 +75,7 @@ def sprawdz_adres_poczty(wartosc: str) -> str:
 def sprawdz_haslo_polityka(haslo: str, email: str = "") -> str:
     """Hasło zgodne z polityką: długość w zakresie i treść inna niż adres konta."""
     if len(haslo) < MIN_HASLO:
-        raise BladKonta(
-            f"Hasło jest za krótkie – dopisz znaki tak, aby było ich co najmniej {MIN_HASLO}."
-        )
+        raise BladKonta(f"Hasło jest za krótkie – dopisz znaki tak, aby było ich co najmniej {MIN_HASLO}.")
     if len(haslo) > MAX_HASLO:
         raise BladKonta(f"Hasło jest za długie – skróć je do {MAX_HASLO} znaków.")
     if email and haslo.strip().lower() == email.strip().lower():
@@ -88,14 +89,47 @@ def sprawdz_nowe_haslo(user: PortalUser, haslo: str) -> None:
         raise BladKonta("Nowe hasło musi się różnić od obecnego. Wpisz inne hasło.")
 
 
-def profil(user: PortalUser) -> dict[str, str | bool | None]:
-    """Dane konta zwracane interfejsowi (bez skrótu hasła)."""
+WAGI_NIP = (6, 5, 7, 2, 3, 4, 5, 6, 7)
+KOD_POCZTOWY = re.compile(r"^\d{2}-\d{3}$")
+
+
+def sprawdz_nip(wartosc: str) -> str:
+    """NIP jako same cyfry (przyjmuje myślniki, spacje i prefiks PL); pusty tekst znaczy „bez NIP”."""
+    tekst = wartosc.strip().upper().removeprefix("PL")
+    cyfry = re.sub(r"[\s-]", "", tekst)
+    if not cyfry:
+        return ""
+    if not (cyfry.isascii() and cyfry.isdigit() and len(cyfry) == 10):
+        raise BladKonta("NIP ma 10 cyfr, na przykład 5482734802.")
+    suma = sum(int(cyfra) * waga for cyfra, waga in zip(cyfry, WAGI_NIP, strict=False)) % 11
+    if suma == 10 or suma != int(cyfry[9]):
+        raise BladKonta("Ten NIP ma błędną sumę kontrolną. Sprawdź, czy wpisano wszystkie cyfry.")
+    return cyfry
+
+
+def sprawdz_adres_rozliczeniowy(linia: str, kod: str, miasto: str) -> tuple[str, str, str]:
+    """Adres do faktury: albo kompletny (ulica z numerem, kod ``00-000``, miejscowość), albo pusty."""
+    linia, kod, miasto = linia.strip(), kod.strip(), miasto.strip()
+    if not (linia or kod or miasto):
+        return "", "", ""
+    if not (linia and kod and miasto):
+        raise BladKonta("Adres do faktury wymaga ulicy z numerem, kodu pocztowego i miejscowości.")
+    if not KOD_POCZTOWY.match(kod):
+        raise BladKonta("Kod pocztowy wpisz w postaci 00-000.")
+    return linia[:200], kod, miasto[:100]
+
+
+def profil(user: PortalUser) -> dict[str, Any]:
+    """Dane konta zwracane interfejsowi (bez skrótu hasła). Plan dopisuje warstwa API z subskrypcji."""
     return {
         "id": str(user.id),
         "email": user.email,
         "name": user.name,
         "company": user.company,
-        "plan": user.plan,
+        "nip": user.nip,
+        "adres_linia": user.adres_linia,
+        "adres_kod_pocztowy": user.adres_kod_pocztowy,
+        "adres_miasto": user.adres_miasto,
         "email_confirmed": user.email_confirmed_at is not None,
         "created_at": user.created_at.isoformat(),
         "last_login_at": user.last_login_at.isoformat() if user.last_login_at else None,
@@ -273,9 +307,7 @@ async def wymagaj_konta(request: Request) -> PortalUser:
     """Zależność FastAPI: ważna sesja konta (i nagłówek CSRF przy zmianach stanu)."""
     token = _token_sesji(request)
     if not token:
-        raise HTTPException(
-            status.HTTP_401_UNAUTHORIZED, "Zaloguj się, aby zobaczyć dane konta."
-        )
+        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Zaloguj się, aby zobaczyć dane konta.")
     database = request.app.state.database
     async with database.session() as session:
         record = await session.get(PortalSession, auth.token_hash(token))
@@ -297,9 +329,7 @@ async def wymagaj_konta(request: Request) -> PortalUser:
 
 async def zakoncz_sesje(session: AsyncSession, token: str) -> None:
     """Usuwa sesję klienta o podanym tokenie."""
-    await session.execute(
-        delete(PortalSession).where(PortalSession.token_hash == auth.token_hash(token))
-    )
+    await session.execute(delete(PortalSession).where(PortalSession.token_hash == auth.token_hash(token)))
 
 
 async def token_odzyskiwania(session: AsyncSession, user: PortalUser, minuty: int) -> str:
@@ -320,23 +350,17 @@ async def konto_z_tokenu(session: AsyncSession, token: str) -> PortalUser:
     """Konto wskazane ważnym, niewykorzystanym tokenem odzyskiwania."""
     record = await session.get(PortalPasswordReset, auth.token_hash(token))
     if record is None or record.used_at is not None or record.expires_at < utcnow():
-        raise BladKonta(
-            "Odsyłacz wygasł albo został już użyty. Wróć na stronę konta i poproś o nowy."
-        )
+        raise BladKonta("Odsyłacz wygasł albo został już użyty. Wróć na stronę konta i poproś o nowy.")
     user = await session.get(PortalUser, record.user_id)
     if user is None or not user.active:
-        raise BladKonta(
-            "Konto jest nieaktywne. Napisz do nas przez formularz kontaktowy, aby je odblokować."
-        )
+        raise BladKonta("Konto jest nieaktywne. Napisz do nas przez formularz kontaktowy, aby je odblokować.")
     record.used_at = utcnow()
     return user
 
 
 async def token_potwierdzenia(session: AsyncSession, user: PortalUser) -> str:
     """Wydaje jednorazowy token potwierdzenia adresu; wcześniejsze tokeny konta przestają działać."""
-    await session.execute(
-        delete(PortalEmailConfirmation).where(PortalEmailConfirmation.user_id == user.id)
-    )
+    await session.execute(delete(PortalEmailConfirmation).where(PortalEmailConfirmation.user_id == user.id))
     token = secrets.token_urlsafe(32)
     session.add(
         PortalEmailConfirmation(
@@ -352,23 +376,70 @@ async def potwierdz_adres(session: AsyncSession, token: str) -> PortalUser:
     """Oznacza adres konta jako potwierdzony ważnym, niewykorzystanym tokenem."""
     record = await session.get(PortalEmailConfirmation, auth.token_hash(token))
     if record is None or record.used_at is not None or record.expires_at < utcnow():
-        raise BladKonta(
-            "Odsyłacz wygasł albo został już użyty. Zaloguj się i poproś o nowy odsyłacz."
-        )
+        raise BladKonta("Odsyłacz wygasł albo został już użyty. Zaloguj się i poproś o nowy odsyłacz.")
     user = await session.get(PortalUser, record.user_id)
     if user is None or not user.active:
-        raise BladKonta(
-            "Konto jest nieaktywne. Napisz do nas przez formularz kontaktowy, aby je odblokować."
-        )
+        raise BladKonta("Konto jest nieaktywne. Napisz do nas przez formularz kontaktowy, aby je odblokować.")
     teraz = utcnow()
     record.used_at = teraz
     if user.email_confirmed_at is None:
         user.email_confirmed_at = teraz
         user.updated_at = teraz
-    await session.execute(
-        delete(PortalEmailConfirmation).where(PortalEmailConfirmation.user_id == user.id)
-    )
+    await session.execute(delete(PortalEmailConfirmation).where(PortalEmailConfirmation.user_id == user.id))
     return user
+
+
+async def token_zmiany_adresu(session: AsyncSession, user: PortalUser, nowy_adres: str) -> tuple[str, str]:
+    """Wydaje jednorazowy token zmiany adresu i zwraca go razem z nowym adresem po sprawdzeniu.
+
+    Wcześniejsze prośby konta przestają działać. Adres zmienia się dopiero po potwierdzeniu tokenem
+    wysłanym na nowy adres (``potwierdz_zmiane_adresu``).
+    """
+    nowy = sprawdz_adres_poczty(nowy_adres)
+    if nowy == user.email:
+        raise BladKonta("To już jest adres tego konta. Wpisz inny adres.")
+    if await znajdz_konto(session, nowy) is not None:
+        raise BladKonta("Konto o tym adresie już istnieje. Wpisz inny adres.")
+    await session.execute(delete(PortalZmianaAdresu).where(PortalZmianaAdresu.user_id == user.id))
+    token = secrets.token_urlsafe(32)
+    session.add(
+        PortalZmianaAdresu(
+            token_hash=auth.token_hash(token),
+            user_id=user.id,
+            nowy_email=nowy,
+            expires_at=utcnow() + ZMIANA_ADRESU_WAZNA,
+        )
+    )
+    return token, nowy
+
+
+async def potwierdz_zmiane_adresu(session: AsyncSession, token: str) -> tuple[PortalUser, str]:
+    """Zmienia adres konta ważnym tokenem; zwraca konto z nowym adresem i adres dotychczasowy.
+
+    Odbiór tokenu na nowym adresie potwierdza ten adres. Wszystkie sesje i logowania aplikacji kończą się,
+    bo tokeny niosą dotychczasowy adres.
+    """
+    prosba = await session.get(PortalZmianaAdresu, auth.token_hash(token))
+    if prosba is None or prosba.used_at is not None or prosba.expires_at < utcnow():
+        raise BladKonta(
+            "Odsyłacz wygasł albo został już użyty. Zaloguj się i poproś o zmianę adresu jeszcze raz."
+        )
+    user = await session.get(PortalUser, prosba.user_id)
+    if user is None or not user.active:
+        raise BladKonta("Konto jest nieaktywne. Napisz do nas przez formularz kontaktowy, aby je odblokować.")
+    if await znajdz_konto(session, prosba.nowy_email) is not None:
+        raise BladKonta("Konto o tym adresie już istnieje. Poproś o zmianę na inny adres.")
+    dawny = user.email
+    teraz = utcnow()
+    user.email = prosba.nowy_email
+    user.email_confirmed_at = teraz
+    user.updated_at = teraz
+    prosba.used_at = teraz
+    await session.execute(delete(PortalZmianaAdresu).where(PortalZmianaAdresu.user_id == user.id))
+    await session.execute(delete(PortalEmailConfirmation).where(PortalEmailConfirmation.user_id == user.id))
+    await session.execute(delete(PortalSession).where(PortalSession.user_id == user.id))
+    await uniewaznij_konto(session, user.id, "zmiana_adresu")
+    return user, dawny
 
 
 async def usun_konto(session: AsyncSession, user: PortalUser) -> None:
@@ -381,10 +452,9 @@ async def usun_konto(session: AsyncSession, user: PortalUser) -> None:
     await usun_dane_oidc(session, user.id)
     await session.execute(delete(PortalSession).where(PortalSession.user_id == user.id))
     await session.execute(delete(PortalPasswordReset).where(PortalPasswordReset.user_id == user.id))
-    await session.execute(
-        delete(PortalEmailConfirmation).where(PortalEmailConfirmation.user_id == user.id)
-    )
+    await session.execute(delete(PortalEmailConfirmation).where(PortalEmailConfirmation.user_id == user.id))
     await session.execute(delete(PortalZgoda).where(PortalZgoda.user_id == user.id))
+    await session.execute(delete(PortalZmianaAdresu).where(PortalZmianaAdresu.user_id == user.id))
     await session.delete(user)
 
 
@@ -426,6 +496,5 @@ async def usun_wygasle(session: AsyncSession) -> None:
         )
     )
     await session.execute(delete(PortalPasswordReset).where(PortalPasswordReset.expires_at < teraz))
-    await session.execute(
-        delete(PortalEmailConfirmation).where(PortalEmailConfirmation.expires_at < teraz)
-    )
+    await session.execute(delete(PortalEmailConfirmation).where(PortalEmailConfirmation.expires_at < teraz))
+    await session.execute(delete(PortalZmianaAdresu).where(PortalZmianaAdresu.expires_at < teraz))

@@ -524,7 +524,7 @@ def test_usluga_wysyla_usuniecie_do_serwera_sync(tmp_path: Path, atrapa_sync: At
     with TestClient(create_app(settings, dzienniki=False)) as client:
         odpowiedz = client.post(
             "/api/konto/rejestracja",
-            json={"email": "klient@example.com", "password": "klient-portalu-2026"},
+            json={"email": "klient@example.com", "password": "klient-portalu-2026", "zgoda": True},
             headers=HEADERS,
         )
         assert odpowiedz.status_code == 201, odpowiedz.text

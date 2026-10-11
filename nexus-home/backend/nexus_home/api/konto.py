@@ -11,14 +11,16 @@ import uuid
 from typing import Any
 
 from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
-from nexus_home import konta
+from nexus_home import aplikacje_konta, eksport_danych, konta, zgody
 from nexus_home.api.auth import ZA_DUZO_PROB, LoginThrottle, client_ip, grupa_adresu, klucz_konta
 from nexus_home.config import Settings
 from nexus_home.db import Database, utcnow
 from nexus_home.models.konta import PortalUser
 from nexus_home.oidc import serwis
+from nexus_home.platnosci.uprawnienia import limity_uzytkownika
 from nexus_home.poczta import kolejka, zdarzenia_kont
 
 router = APIRouter(prefix="/api/konto", tags=["konto"])
@@ -29,6 +31,8 @@ class Rejestracja(BaseModel):
     password: str = Field(max_length=konta.MAX_HASLO)
     name: str = Field("", max_length=120)
     company: str = Field("", max_length=200)
+    # Akceptacja regulaminu i polityki prywatności; bez niej konto nie powstaje.
+    zgoda: bool = False
     # Adres powrotu po rejestracji: ścieżka witryny albo adres aplikacji z ``powrot_dozwolone``.
     next: str = Field("", max_length=500)
 
@@ -43,6 +47,27 @@ class Logowanie(BaseModel):
 class ZmianaProfilu(BaseModel):
     name: str = Field("", max_length=120)
     company: str = Field("", max_length=200)
+    # Dane nabywcy; brak pola zostawia dotychczasową wartość, pusty tekst ją usuwa.
+    nip: str | None = Field(None, max_length=30)
+    adres_linia: str | None = Field(None, max_length=200)
+    adres_kod_pocztowy: str | None = Field(None, max_length=10)
+    adres_miasto: str | None = Field(None, max_length=100)
+
+
+class ZmianaAdresu(BaseModel):
+    nowy_email: str = Field(max_length=320)
+    password: str = Field(max_length=konta.MAX_HASLO)
+
+
+class PotwierdzenieZmianyAdresu(BaseModel):
+    token: str = Field(max_length=200)
+
+
+class Kontakt(BaseModel):
+    imie: str = Field("", max_length=120)
+    email: str = Field(max_length=320)
+    temat: str = Field(min_length=1, max_length=150)
+    tresc: str = Field(min_length=1, max_length=5000)
 
 
 class ZmianaHasla(BaseModel):
@@ -76,6 +101,9 @@ ZA_DUZO_ODSYLACZY = (
     "Odsyłacz na ten adres wysłaliśmy już kilka razy. Sprawdź skrzynkę, także folder spam, "
     "albo spróbuj za 15 minut."
 )
+#: Ile wiadomości z formularza kontaktowego może wyjść z jednego adresu IP w 15 minut.
+KONTAKT_NA_ADRES = 5
+KONTAKT_PRZYJETY = "Dziękujemy, wiadomość dotarła. Odpowiemy w dni robocze na podany adres e-mail."
 #: Odpowiedź na prośbę o odsyłacz jest ta sama dla każdego adresu: nie zdradza, czy konto istnieje.
 ODSYLACZ_WYSLANY = (
     "Jeśli konto o tym adresie istnieje, wysłaliśmy na nie odsyłacz do ustawienia nowego hasła."
@@ -113,9 +141,24 @@ def _obudz_poczte(request: Request) -> None:
     kolejka.obudz(getattr(request.app.state, "poczta_budzik", None))
 
 
+async def _profil(request: Request, user: PortalUser) -> dict[str, Any]:
+    """Profil konta z planem obowiązującym według subskrypcji (nie z dawnej kolumny ``plan``)."""
+    dane = konta.profil(user)
+    limity = await limity_uzytkownika(_baza(request), str(user.id))
+    dane["plan"] = limity.plan
+    dane["nazwa_planu"] = limity.nazwa_planu
+    return dane
+
+
 @router.get("/stan")
 async def stan(request: Request) -> dict[str, Any]:
     return {"registration_open": _ustawienia(request).registration_open}
+
+
+@router.get("/aplikacje")
+async def aplikacje(request: Request) -> list[dict[str, str | bool]]:
+    """Aplikacje platformy i ich stan z konfiguracji etapu; bez danych konta, więc publiczne."""
+    return aplikacje_konta.wykaz(_ustawienia(request))
 
 
 @router.post("/rejestracja", status_code=status.HTTP_201_CREATED)
@@ -128,6 +171,7 @@ async def rejestracja(payload: Rejestracja, request: Request, response: Response
             status.HTTP_403_FORBIDDEN,
             "Rejestracja jest wyłączona. Napisz do nas przez formularz kontaktowy, aby dostać dostęp.",
         )
+    zgody.wymagaj_zgody_przy_rejestracji(payload.zgoda)
     licznik = _limit(request, "rejestracja")
     adres_ip = grupa_adresu(client_ip(request))
     _sprawdz_limit(licznik, adres_ip)
@@ -139,9 +183,10 @@ async def rejestracja(payload: Rejestracja, request: Request, response: Response
         except konta.BladKonta as error:
             licznik.failure(adres_ip)
             raise _blad(error) from error
+        await zgody.zapisz(session, user.id, "rejestracja", zgody.TRESC_REGULAMIN)
         token, czas = await konta.zaloz_sesje(session, user, request, settings.session_days)
         await zdarzenia_kont.potwierdzenie_adresu(session, settings, user)
-        dane = konta.profil(user)
+    dane = await _profil(request, user)
     _obudz_poczte(request)
     konta.ustaw_ciasteczko(response, token, czas, settings)
     dane["dalej"] = konta.bezpieczny_adres(payload.next, settings.powrot_dozwolone)
@@ -171,7 +216,7 @@ async def logowanie(payload: Logowanie, request: Request, response: Response) ->
             )
         await konta.usun_wygasle(session)
         token, czas = await konta.zaloz_sesje(session, user, request, settings.session_days)
-        dane = konta.profil(user)
+    dane = await _profil(request, user)
     # Licznik adresu zostaje: udane logowanie na własne konto nie może zerować prób na cudze konta.
     licznik_konta.success(konto_proby)
     konta.ustaw_ciasteczko(response, token, czas, settings)
@@ -192,8 +237,8 @@ async def wylogowanie(request: Request, response: Response) -> dict[str, bool]:
 
 
 @router.get("/ja")
-async def moje_konto(user: PortalUser = Depends(konta.wymagaj_konta)) -> dict[str, Any]:
-    return konta.profil(user)
+async def moje_konto(request: Request, user: PortalUser = Depends(konta.wymagaj_konta)) -> dict[str, Any]:
+    return await _profil(request, user)
 
 
 @router.get("/sesja")
@@ -203,7 +248,7 @@ async def stan_sesji(request: Request, next: str | None = None) -> dict[str, Any
     Z parametrem ``next`` odpowiedź niesie też ``dalej`` — adres powrotu, o ile zaplecze go dopuszcza.
     """
     user = await konta.konto_sesji(request)
-    odpowiedz: dict[str, Any] = {"konto": konta.profil(user) if user is not None else None}
+    odpowiedz: dict[str, Any] = {"konto": await _profil(request, user) if user is not None else None}
     if next is not None:
         odpowiedz["dalej"] = konta.bezpieczny_adres(next, _ustawienia(request).powrot_dozwolone)
     return odpowiedz
@@ -217,10 +262,28 @@ async def zmien_profil(
         record = await session.get(PortalUser, user.id)
         if record is None:
             raise HTTPException(status.HTTP_404_NOT_FOUND, "Konto nie istnieje.")
+        try:
+            if payload.nip is not None:
+                record.nip = konta.sprawdz_nip(payload.nip)
+            if any(
+                pole is not None
+                for pole in (payload.adres_linia, payload.adres_kod_pocztowy, payload.adres_miasto)
+            ):
+                record.adres_linia, record.adres_kod_pocztowy, record.adres_miasto = (
+                    konta.sprawdz_adres_rozliczeniowy(
+                        record.adres_linia if payload.adres_linia is None else payload.adres_linia,
+                        record.adres_kod_pocztowy
+                        if payload.adres_kod_pocztowy is None
+                        else payload.adres_kod_pocztowy,
+                        record.adres_miasto if payload.adres_miasto is None else payload.adres_miasto,
+                    )
+                )
+        except konta.BladKonta as error:
+            raise _blad(error) from error
         record.name = payload.name.strip()[:120]
         record.company = payload.company.strip()[:200]
         record.updated_at = utcnow()
-        return konta.profil(record)
+    return await _profil(request, record)
 
 
 @router.post("/haslo")
@@ -388,9 +451,7 @@ async def usun_konto(
         record = await session.get(PortalUser, user.id)
         if record is None or not konta.haslo_zgodne(record, payload.password):
             licznik.failure(adres_ip)
-            raise HTTPException(
-                status.HTTP_401_UNAUTHORIZED, "Hasło jest nieprawidłowe. Wpisz je ponownie."
-            )
+            raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Hasło jest nieprawidłowe. Wpisz je ponownie.")
         try:
             await konta.usun_konto_klienta(session, record)
         except konta.UsuniecieWstrzymane as error:
@@ -399,3 +460,86 @@ async def usun_konto(
     _obudz_poczte(request)
     konta.usun_ciasteczko(response, _ustawienia(request))
     return {"ok": True}
+
+
+@router.post("/zmiana-adresu", status_code=status.HTTP_202_ACCEPTED)
+async def popros_o_zmiane_adresu(
+    payload: ZmianaAdresu, request: Request, user: PortalUser = Depends(konta.wymagaj_konta)
+) -> dict[str, Any]:
+    """Prośba o zmianę adresu e-mail: potwierdzenie idzie na nowy adres, powiadomienie na dotychczasowy.
+
+    Wymaga hasła konta. Adres zmienia się dopiero po potwierdzeniu odsyłaczem z nowej skrzynki.
+    """
+    licznik = _limit(request, "zmiana-adresu")
+    adres_ip = grupa_adresu(client_ip(request))
+    _sprawdz_limit(licznik, adres_ip)
+    async with _baza(request).session() as session:
+        record = await session.get(PortalUser, user.id)
+        if record is None or not konta.haslo_zgodne(record, payload.password):
+            licznik.failure(adres_ip)
+            raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Hasło jest nieprawidłowe. Wpisz je ponownie.")
+        try:
+            token, nowy = await konta.token_zmiany_adresu(session, record, payload.nowy_email)
+        except konta.BladKonta as error:
+            raise _blad(error) from error
+        zdarzenia_kont.prosba_o_zmiane_adresu(session, _ustawienia(request), record, nowy, token, request)
+    licznik.failure(adres_ip)
+    _obudz_poczte(request)
+    return {"ok": True, "nowy_email": nowy}
+
+
+@router.post("/zmiana-adresu/potwierdzenie")
+async def potwierdz_zmiane_adresu(payload: PotwierdzenieZmianyAdresu, request: Request) -> dict[str, Any]:
+    """Zmienia adres konta tokenem z odsyłacza; bez logowania, bo odsyłacz bywa otwierany na telefonie."""
+    konta.sprawdz_naglowek(request)
+    licznik = _limit(request, "zmiana-adresu-token")
+    adres_ip = grupa_adresu(client_ip(request))
+    _sprawdz_limit(licznik, adres_ip)
+    async with _baza(request).session() as session:
+        try:
+            user, dawny = await konta.potwierdz_zmiane_adresu(session, payload.token.strip())
+        except konta.BladKonta as error:
+            licznik.failure(adres_ip)
+            raise _blad(error) from error
+        zdarzenia_kont.adres_zmieniony(session, user, dawny)
+    _obudz_poczte(request)
+    return {"ok": True, "email": user.email}
+
+
+@router.get("/eksport")
+async def eksport(request: Request, user: PortalUser = Depends(konta.wymagaj_konta)) -> JSONResponse:
+    """Dane konta przechowywane w Nexus Home jako plik JSON do pobrania (RODO art. 20)."""
+    dane = await eksport_danych.zbierz(_baza(request), user)
+    nazwa = f"dane-konta-{utcnow():%Y-%m-%d}.json"
+    return JSONResponse(
+        dane,
+        headers={"Content-Disposition": f'attachment; filename="{nazwa}"', "Cache-Control": "no-store"},
+    )
+
+
+@router.post("/kontakt", status_code=status.HTTP_202_ACCEPTED)
+async def kontakt(payload: Kontakt, request: Request) -> dict[str, Any]:
+    """Wiadomość z formularza kontaktowego do pomocy; odpowiedź przyjdzie na podany adres.
+
+    Formularz jest publiczny, więc każda wiadomość liczy się do limitu adresu IP.
+    """
+    konta.sprawdz_naglowek(request)
+    licznik = _limit(request, "kontakt", KONTAKT_NA_ADRES)
+    adres_ip = grupa_adresu(client_ip(request))
+    _sprawdz_limit(licznik, adres_ip)
+    try:
+        adres = konta.sprawdz_adres_poczty(payload.email)
+    except konta.BladKonta as error:
+        raise _blad(error) from error
+    licznik.failure(adres_ip)
+    async with _baza(request).session() as session:
+        zdarzenia_kont.wiadomosc_z_formularza(
+            session,
+            _ustawienia(request),
+            payload.imie.strip(),
+            adres,
+            " ".join(payload.temat.split()),
+            payload.tresc.strip(),
+        )
+    _obudz_poczte(request)
+    return {"ok": True, "komunikat": KONTAKT_PRZYJETY}

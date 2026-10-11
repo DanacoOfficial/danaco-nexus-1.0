@@ -33,9 +33,7 @@ def _adres_klienta(adres: str) -> bool:
     return "." in czesci.scheme and bool(czesci.netloc or czesci.path)
 
 
-KORZEN_SEKRETOW = Path(
-    os.environ.get("NEXUS_HOME_KORZEN_SEKRETOW") or "/etc/danaco/secrets/danaco-nexus-1.0"
-)
+KORZEN_SEKRETOW = Path(os.environ.get("NEXUS_HOME_KORZEN_SEKRETOW") or "/etc/danaco/secrets/danaco-nexus-1.0")
 ETAPY_SRODOWISK = ("production", "staging")
 
 
@@ -110,6 +108,22 @@ class Settings(BaseSettings):
             wynik[aplikacja] = adres
         return wynik
 
+    # Adresy wejścia do wydanych aplikacji: {"nexus-mail": "https://…"}. Bez wpisu aplikacja jest niedostępna.
+    aplikacje_wejscia: dict[str, str] = Field(default_factory=dict)
+
+    @field_validator("aplikacje_wejscia")
+    @classmethod
+    def _aplikacje_wejscia(cls, wartosc: dict[str, str]) -> dict[str, str]:
+        wynik: dict[str, str] = {}
+        for aplikacja, adres in wartosc.items():
+            if aplikacja not in APLIKACJE:
+                raise ValueError(f"NEXUS_HOME_APLIKACJE_WEJSCIA: nieznana aplikacja {aplikacja!r}")
+            czesci = urlsplit(adres)
+            if czesci.scheme != "https" or not czesci.hostname or czesci.query or czesci.fragment:
+                raise ValueError(f"NEXUS_HOME_APLIKACJE_WEJSCIA: {aplikacja!r} — adres https bez zapytania")
+            wynik[aplikacja] = adres
+        return wynik
+
     # Serwer Sync Nexus One, któremu Home zgłasza usunięcia kont (``nexus_home.sync_usuwanie``);
     # pusty adres albo brak pliku sekretu wyłącza wysyłkę, a usunięcia czekają w kolejce.
     sync_url: str = ""
@@ -122,10 +136,10 @@ class Settings(BaseSettings):
     # Pole From; pusty — adres konta SMTP z nazwą „Danaco Nexus”.
     poczta_nadawca: str = ""
     poczta_odpowiedz_do: str = "Pomoc Danaco Nexus <support@danaco-nexus.pl>"
-    # Witryna z obrazami wiadomości (``/marka/e-mail``) i witryna produktu z regulaminem i polityką
-    # prywatności — te same na obu etapach; odsyłacze z tokenami prowadzą zawsze do ``public_url`` etapu.
+    # Witryna z obrazami wiadomości (``/marka/e-mail``) i z dokumentami (strony Nexus Home) — te same na obu
+    # etapach; odsyłacze z tokenami prowadzą zawsze do ``public_url`` etapu.
     poczta_adres_witryny: str = "https://danaco-nexus.pl"
-    poczta_adres_dokumentow: str = "https://nexus.danaco-nexus.pl"
+    poczta_adres_dokumentow: str = "https://danaco-nexus.pl"
     poczta_firma_nazwa: str = "Danaco Holding Group Sp. z o.o."
     poczta_firma_adres: str = ""
     poczta_firma_rejestr: str = ""

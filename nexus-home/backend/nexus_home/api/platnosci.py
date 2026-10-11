@@ -15,6 +15,7 @@ from typing import Any
 from fastapi import APIRouter, Depends, Header, HTTPException, Request, status
 from pydantic import BaseModel, Field
 
+from nexus_home import zgody
 from nexus_home.db import Database
 from nexus_home.konta import wymagaj_konta
 from nexus_home.models.konta import PortalUser
@@ -66,6 +67,10 @@ class ZakupBody(BaseModel):
     plan: str = Field(min_length=1, max_length=30)
     okres: str = Field(max_length=10)
     kupon: str = Field("", max_length=64)
+    # Zgody przed kasą: regulamin z polityką prywatności oraz żądanie rozpoczęcia usługi przed upływem
+    # terminu na odstąpienie. Bez obu zakup się nie zaczyna.
+    zgoda_regulamin: bool = False
+    zgoda_natychmiastowe: bool = False
 
 
 class KuponBody(BaseModel):
@@ -103,6 +108,11 @@ async def _wywolaj(request: Request, operacja: Any) -> Any:
 def klucz_konta(konto: PortalUser) -> str:
     """Klucz subskrypcji: identyfikator konta — ten sam, po którym rozdzielone są kredyty."""
     return str(konto.id)
+
+
+async def _zapisz_zgody_zakupu(database: Database, konto: PortalUser) -> None:
+    async with database.session() as session:
+        await zgody.zapisz_zgody_zakupu(session, konto.id)
 
 
 def _wymagaj_sprzedazy(ustawienia: UstawieniaPlatnosci) -> None:
@@ -242,6 +252,8 @@ class DoladowanieBody(BaseModel):
     """Kwota doładowania wpisana przez użytkownika (w groszach)."""
 
     kwota_gr: int = Field(ge=0, le=10_000_000)
+    zgoda_regulamin: bool = False
+    zgoda_natychmiastowe: bool = False
 
 
 @router.post("/doladowanie/checkout")
@@ -250,8 +262,10 @@ async def checkout_doladowania(
 ) -> dict[str, str]:
     """Rozpoczyna jednorazowe doładowanie dostępu kwotą podaną przez użytkownika."""
     _wymagaj_sprzedazy(ustawienia_platnosci())
+    zgody.wymagaj_zgod_przy_zakupie(payload.zgoda_regulamin, payload.zgoda_natychmiastowe)
     database: Database = request.app.state.database
     uzytkownik = klucz_konta(konto)
+    await _zapisz_zgody_zakupu(database, konto)
     wynik = await _wywolaj(
         request,
         lambda klient: rozpocznij_doladowanie(
@@ -301,8 +315,10 @@ async def checkout(
     Plan dotyczy całego konta.
     """
     _wymagaj_sprzedazy(ustawienia_platnosci())
+    zgody.wymagaj_zgod_przy_zakupie(payload.zgoda_regulamin, payload.zgoda_natychmiastowe)
     database: Database = request.app.state.database
     uzytkownik = klucz_konta(konto)
+    await _zapisz_zgody_zakupu(database, konto)
     wynik = await _wywolaj(
         request,
         lambda klient: rozpocznij_zakup(

@@ -9,7 +9,7 @@ from __future__ import annotations
 import logging
 import uuid
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
@@ -155,10 +155,24 @@ async def zmien_rekord_subskrypcji(
         return await _zmien_w_transakcji(database, uzytkownik, zmiana)
 
 
-async def dane_nabywcy(database: Database, uzytkownik: str) -> tuple[str, str] | None:
-    """Adres e-mail i nazwa nabywcy z konta; nazwą jest firma, a bez niej nazwa konta.
+@dataclass(frozen=True)
+class DaneNabywcy:
+    """Dane konta, które trafiają do klienta Stripe i na fakturę."""
 
-    ``None`` znaczy, że klucz nie wskazuje istniejącego konta Nexus Home.
+    email: str
+    nazwa: str
+    nip: str = ""
+    adres: dict[str, str] = field(default_factory=dict)
+
+
+KRAJ_NABYWCY = "PL"
+
+
+async def dane_nabywcy(database: Database, uzytkownik: str) -> DaneNabywcy | None:
+    """Dane nabywcy z konta; nazwą jest firma, a bez niej nazwa konta.
+
+    ``None`` znaczy, że klucz nie wskazuje istniejącego konta Nexus Home. Adres (pola Stripe) jest
+    pusty, dopóki klient nie podał go w całości.
     """
     try:
         konto = uuid.UUID(uzytkownik)
@@ -168,16 +182,35 @@ async def dane_nabywcy(database: Database, uzytkownik: str) -> tuple[str, str] |
         rekord = await session.get(PortalUser, konto)
     if rekord is None:
         return None
-    return rekord.email.strip(), rekord.company.strip() or rekord.name.strip()
+    adres = (
+        {
+            "line1": rekord.adres_linia,
+            "postal_code": rekord.adres_kod_pocztowy,
+            "city": rekord.adres_miasto,
+            "country": KRAJ_NABYWCY,
+        }
+        if rekord.adres_linia and rekord.adres_kod_pocztowy and rekord.adres_miasto
+        else {}
+    )
+    return DaneNabywcy(rekord.email.strip(), rekord.company.strip() or rekord.name.strip(), rekord.nip, adres)
+
+
+async def _dopisz_nip(klient: KlientStripe, identyfikator: str, nip: str) -> None:
+    """Dodaje NIP klientowi Stripe, jeśli jeszcze go nie ma (ponowny zakup nie dubluje numerów)."""
+    if not nip:
+        return
+    znane = {str(wpis.get("value") or "").upper() for wpis in await klient.lista_nip(identyfikator)}
+    if f"PL{nip}" not in znane:
+        await klient.dodaj_nip(identyfikator, nip)
 
 
 async def uzupelnij_klienta(
     database: Database, klient: KlientStripe, uzytkownik: str, identyfikator: str
 ) -> None:
-    """Dopisuje klientowi Stripe brakujący adres i nazwę konta, niczego nie nadpisując.
+    """Dopisuje klientowi Stripe brakujący adres e-mail, nazwę, adres i NIP konta, niczego nie nadpisując.
 
-    Adres trafia tylko do klienta bez adresu, więc zmieniony w portalu rozliczeniowym zostaje.
-    Nazwa zastępuje pustą albo klucz konta, który wpisywała tu wcześniejsza wersja. Błąd
+    Adres i nazwa trafiają tylko do klienta, który ich nie ma, więc zmienione w portalu rozliczeniowym
+    zostają. Nazwa zastępuje pustą albo klucz konta, który wpisywała tu wcześniejsza wersja. Błąd
     Stripe nie zatrzymuje zakupu: uzupełnienie danych nie jest warunkiem płatności.
     """
     if not identyfikator:
@@ -185,17 +218,18 @@ async def uzupelnij_klienta(
     nabywca = await dane_nabywcy(database, uzytkownik)
     if nabywca is None:
         return
-    email, nazwa = nabywca
     try:
         obecny = await klient.pobierz_klienta(identyfikator)
         if obecny.get("deleted"):
             return
-        nowy_email = "" if str(obecny.get("email") or "").strip() else email
-        nowa_nazwa = nazwa if str(obecny.get("name") or "").strip() in ("", uzytkownik) else ""
-        if nowy_email or nowa_nazwa:
-            await klient.aktualizuj_klienta(identyfikator, nowy_email, nowa_nazwa)
+        nowy_email = "" if str(obecny.get("email") or "").strip() else nabywca.email
+        nowa_nazwa = nabywca.nazwa if str(obecny.get("name") or "").strip() in ("", uzytkownik) else ""
+        nowy_adres = {} if (obecny.get("address") or {}).get("line1") else nabywca.adres
+        if nowy_email or nowa_nazwa or nowy_adres:
+            await klient.aktualizuj_klienta(identyfikator, nowy_email, nowa_nazwa, nowy_adres or None)
+        await _dopisz_nip(klient, identyfikator, nabywca.nip)
     except BladStripe:
-        logger.warning("Nie uzupełniono adresu i nazwy klienta Stripe %s; zakup trwa dalej.", identyfikator)
+        logger.warning("Nie uzupełniono danych klienta Stripe %s; zakup trwa dalej.", identyfikator)
 
 
 async def zapewnij_klienta(database: Database, klient: KlientStripe, uzytkownik: str) -> Subskrypcja:
@@ -208,12 +242,17 @@ async def zapewnij_klienta(database: Database, klient: KlientStripe, uzytkownik:
     if rekord.stripe_customer_id:
         await uzupelnij_klienta(database, klient, uzytkownik, rekord.stripe_customer_id)
         return rekord
-    nabywca = await dane_nabywcy(database, uzytkownik)
-    email, nazwa = nabywca if nabywca is not None else ("", uzytkownik)
-    utworzony = await klient.utworz_klienta(email, nazwa, {"uzytkownik": uzytkownik})
+    nabywca = await dane_nabywcy(database, uzytkownik) or DaneNabywcy("", uzytkownik)
+    utworzony = await klient.utworz_klienta(
+        nabywca.email, nabywca.nazwa, {"uzytkownik": uzytkownik}, nabywca.adres or None
+    )
     identyfikator = _identyfikator(utworzony)
     if not identyfikator:
         raise BladStripe("Stripe nie zwrócił identyfikatora klienta.")
+    try:
+        await _dopisz_nip(klient, identyfikator, nabywca.nip)
+    except BladStripe:
+        logger.warning("Nie dodano NIP klientowi Stripe %s; zakup trwa dalej.", identyfikator)
 
     def powiaz(biezacy: Subskrypcja) -> bool:
         # Klient zapisany w tej samej chwili przez równoległy zakup zostaje: obie kasy

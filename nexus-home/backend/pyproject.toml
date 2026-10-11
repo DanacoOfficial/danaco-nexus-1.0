@@ -34,6 +34,7 @@ nexus-home-cli = "nexus_home.cli:main"
 include = ["nexus_home*"]
 
 [tool.setuptools.package-data]
+nexus_home = ["dokumenty_wersje.json"]
 "nexus_home.poczta" = ["szablony/*.html", "szablony/*.txt", "szablony/*.json"]
 
 [tool.ruff]
