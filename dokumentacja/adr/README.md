@@ -71,12 +71,16 @@ Zespół Nexus Mail (programiści i agenci) oraz bramka wydań Nexus Mail.
 | `0072-tryb-lokalny-asystenta-i-zadania-asystenta.md` | ADR-0072 (tryb lokalny zastąpiony przez ADR-0073): zadania kalendarza i produktywności | zespół (git) | tak |
 | `0073-asystent-wylacznie-przez-asystenta-nexusa.md` | ADR-0073: Asystent wyłącznie przez asystenta Nexusa, bez nazwy „Copilot” (decyzja właściciela 11.10.2026) | zespół (git) | tak |
 | `0074-brama-powiadomien-push.md` | ADR-0074: Brama powiadomień push w płaszczyźnie sterowania (JMAP push, FCM, APNs, bez treści) | zespół (git) | tak |
-| `0075-katalogi-tekstow-aplikacji.md` | ADR-0075: Katalogi tekstów — własne w web i panelach, wspólny pakiet `@nexus-mail/i18n` w aplikacjach natywnych | zespół (git) | tak |
+| `0075-katalogi-tekstow-aplikacji.md` | ADR-0075 (zastąpiona przez ADR-0088): Katalogi tekstów — własne w web i panelach, wspólny pakiet `@nexus-mail/i18n` w aplikacjach natywnych | zespół (git) | tak |
 | `0076-poswiadczenie-stron-rezerwacji.md` | ADR-0076: Poświadczenie stron rezerwacji niezależne od sesji właściciela (zmienia ADR-0061) | zespół (git) | tak |
 | `0077-posrednik-obrazow-i-kalendarzy.md` | ADR-0077: Pośrednik obrazów zdalnych i kalendarzy publikowanych dla klientów natywnych | zespół (git) | tak |
 | `0078-katalog-kluczy-openpgp.md` | ADR-0078: Katalog kluczy OpenPGP (Web Key Directory) w płaszczyźnie sterowania | zespół (git) | tak |
 | `0079-trasa-aktualizacji-desktopu.md` | ADR-0079: Trasa aktualizacji aplikacji desktop | zespół (git) | tak |
 | `0080-odstepstwa-od-struktury-zlecenia.md` | ADR-0080: Odstępstwa od struktury zlecenia: jedno repozytorium i brama Caddy | zespół (git) | tak |
+| `0088-wspolna-logika-tekstow-paneli.md` | ADR-0088: Wspólna logika tekstów w Account Center i panelu administratora | zespół (git) | tak |
+| `0089-znak-nexus-mail-wybor.md` | ADR-0089: Znak Nexus Mail — wybór kierunku (proponowana, następca ADR-0013) | zespół (git) | tak |
+| `0090-potwierdzenia-operacji-nieodwracalnych.md` | ADR-0090: Potwierdzenia operacji nieodwracalnych w oknie systemu projektowego | zespół (git) | tak |
+| `0091-zasoby-znaku-w-aplikacjach-web.md` | ADR-0091: Zasoby znaku w Account Center i panelu administratora | zespół (git) | tak |
 
 ## Sprzątanie
 
