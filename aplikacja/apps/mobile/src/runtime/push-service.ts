@@ -46,6 +46,15 @@ export async function enablePush(account: MailAccount): Promise<PushPermission |
   return 'registered';
 }
 
+/** Sign-out: removes the registration at the server when it can, and always forgets it on this device. */
+export async function releasePush(account: MailAccount | null): Promise<void> {
+  try {
+    if (account) await disablePush(account);
+  } finally {
+    kv.removeItem(REGISTRATION_KEY);
+  }
+}
+
 export async function disablePush(account: MailAccount): Promise<void> {
   const registration = savedRegistration();
   if (!registration) return;
