@@ -16,6 +16,8 @@ import { formatAddress, parseAddressList } from '@nexus-mail/domain';
 import {
   type ClientTranslator,
   Composer,
+  type ComposeSeed,
+  seedToFields,
   ComposeSession,
   describeError,
   type MailAccount,
@@ -23,7 +25,7 @@ import {
   uiLabels,
 } from '@nexus-mail/client-core';
 import type { Identity } from '@nexus-mail/jmap-client';
-import { type ComposeSeed, seedToFields } from '../../compose-seed.js';
+
 import { tauriShell } from '../../shell.js';
 import './compose-window.css';
 
@@ -119,14 +121,14 @@ function ComposeForm({ account, translator, session, identities }: Pick<ComposeW
     const active = (['to', 'cc', 'bcc'] as const).find((name) => queries[name].length > 1);
     if (!active) { setSuggestions([]); return; }
     const timer = setTimeout(() => {
-      void account.contacts().then((api) => api.search(queries[active], 8)).then((cards) =>
+      void account.contacts().then((api) => api.search(queries[active], 8)).then((cards) => {
         setSuggestions(
           cards.flatMap((card) => {
             const email = Object.values(card.emails ?? {})[0]?.address;
             return email ? [{ id: card.id, name: card.name?.full ?? null, email }] : [];
           }),
-        ),
-      ).catch(() => { setSuggestions([]); });
+        );
+      }).catch(() => { setSuggestions([]); });
     }, 200);
     return () => { clearTimeout(timer); };
   }, [queries, account]);

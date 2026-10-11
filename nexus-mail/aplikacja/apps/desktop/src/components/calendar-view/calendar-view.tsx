@@ -27,7 +27,7 @@ import {
 } from '@nexus-mail/client-core';
 import type { CalendarEvent } from '@nexus-mail/jmap-client';
 import { useApp } from '../../app-context.js';
-import { useLoad } from '../../hooks.js';
+import { useLoad } from '@nexus-mail/client-core/react';
 import { FailureView, LoadingView } from '../state-views.js';
 import './calendar-view.css';
 

@@ -3,7 +3,7 @@ import { Button, EmptyState, Input, Textarea, useToast } from '@nexus-mail/desig
 import { describeError } from '@nexus-mail/client-core';
 import type { Note } from '@nexus-mail/jmap-client';
 import { useApp } from '../../app-context.js';
-import { useLoad } from '../../hooks.js';
+import { useLoad } from '@nexus-mail/client-core/react';
 import { FailureView, LoadingView } from '../state-views.js';
 import './notes-view.css';
 

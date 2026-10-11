@@ -3,7 +3,7 @@ import { Button, Chip, Input, TaskList, useToast } from '@nexus-mail/design-syst
 
 import { describeError, newTask, taskCompletion, taskRow, uiLabels } from '@nexus-mail/client-core';
 import { useApp } from '../../app-context.js';
-import { useLoad } from '../../hooks.js';
+import { useLoad } from '@nexus-mail/client-core/react';
 import { FailureView, LoadingView } from '../state-views.js';
 import './tasks-view.css';
 
@@ -40,7 +40,7 @@ export function TasksView() {
         title: row.title,
         done: row.done,
         overdue: row.overdue,
-        ...(row.due ? { dueLabel: translator.formatDate(`${row.due}`, 'dateTime') } : {}),
+        ...(row.due ? { dueLabel: translator.formatDate(row.due, 'dateTime') } : {}),
         ...(row.note ? { note: row.note } : {}),
       }));
   }, [loaded, showDone, translator]);

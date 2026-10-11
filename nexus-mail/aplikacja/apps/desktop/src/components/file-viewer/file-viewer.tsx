@@ -120,7 +120,7 @@ function IcsBody({ events }: { events: IcsEvent[] }) {
       {events.map((event, index) => (
         <li key={`${event.uid ?? ''}-${String(index)}`} className="file-viewer-event">
           <h3 className="file-viewer-event-title">{event.summary || t('calendar.untitled')}</h3>
-          <p>{event.allDay ? translator.formatDate(event.start, 'dateLong') : translator.formatDate(event.timeZone ? `${event.start}` : event.start, 'dateTime')}</p>
+          <p>{event.allDay ? translator.formatDate(event.start, 'dateLong') : translator.formatDate(event.start, 'dateTime')}</p>
           {event.location ? <p>{event.location}</p> : null}
           {event.organizer ? <p>{event.organizer.name ?? event.organizer.email}</p> : null}
           {event.attendees.length > 0 ? <p>{event.attendees.map((attendee) => attendee.name ?? attendee.email).join(', ')}</p> : null}

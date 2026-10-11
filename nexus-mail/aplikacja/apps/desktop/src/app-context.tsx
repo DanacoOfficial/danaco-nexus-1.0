@@ -1,7 +1,7 @@
 import { createContext, type ReactNode, useContext } from 'react';
 import type { ClientTranslator, MailAccount } from '@nexus-mail/client-core';
 import type { Identity, Mailbox } from '@nexus-mail/jmap-client';
-import type { ComposeSeed } from './compose-seed.js';
+import type { ComposeSeed } from '@nexus-mail/client-core';
 import type { Settings } from './settings.js';
 
 /** What every screen of the signed-in app needs: the account, texts, settings and the ways to leave the screen. */

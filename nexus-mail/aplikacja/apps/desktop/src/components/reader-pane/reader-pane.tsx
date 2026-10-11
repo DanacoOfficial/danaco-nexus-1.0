@@ -10,7 +10,7 @@ import {
 } from '@nexus-mail/client-core';
 import type { Email } from '@nexus-mail/jmap-client';
 import { useApp } from '../../app-context.js';
-import { useLoad } from '../../hooks.js';
+import { useLoad } from '@nexus-mail/client-core/react';
 import { tauriShell } from '../../shell.js';
 import { MessageFrame } from '../message-frame/message-frame.js';
 import { FailureView, LoadingView } from '../state-views.js';
@@ -134,7 +134,7 @@ function Conversation({ selected, dark, onAction, onSeen, onReply, onForward, on
             <ToolbarSeparator />
             <ToolbarButton onClick={() => { onAction(starred ? 'unstar' : 'star', view); }}>{starred ? t('mail.unstar') : t('mail.star')}</ToolbarButton>
             <ToolbarButton onClick={() => { onAction('unread', view); }}>{t('mail.markUnread')}</ToolbarButton>
-            <ToolbarButton onClick={() => { onAssistant(view); }}>{t('assistant.name')}</ToolbarButton>
+            <ToolbarButton onClick={() => { onAssistant(view); }}>{t('assistant.ask')}</ToolbarButton>
           </Toolbar>
         }
         {...(blocked > 0 && !remote

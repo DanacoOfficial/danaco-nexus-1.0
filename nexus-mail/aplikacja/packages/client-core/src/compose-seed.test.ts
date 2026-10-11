@@ -1,7 +1,7 @@
-import { createClientTranslator } from '@nexus-mail/client-core';
 import type { Email, Identity } from '@nexus-mail/jmap-client';
 import { describe, expect, it } from 'vitest';
 import { seedToFields } from './compose-seed.js';
+import { createClientTranslator } from './messages.js';
 
 const identity = { id: 'id1', name: 'Jan', email: 'jan@x.pl', textSignature: '' } as Identity;
 const part = (extra: Record<string, unknown>) => ({ partId: null, blobId: null, size: 5, name: null, type: 'text/plain', charset: null, disposition: null, cid: null, ...extra });

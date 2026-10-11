@@ -113,8 +113,9 @@ export function textToHtml(text: string): string {
 
 /** File name that is safe to write to disk: no separators, no control characters, no leading dots. */
 export function safeFileName(name: string): string {
-  const cleaned = name
-    .replace(/[\\/:*?"<>|\u0000-\u001f]/g, '_')
+  const cleaned = Array.from(name, (character) => (character.charCodeAt(0) < 32 ? '_' : character))
+    .join('')
+    .replace(/[\\/:*?"<>|]/g, '_')
     .replace(/^\.+/, '')
     .trim();
   return (cleaned || 'attachment').slice(0, 120);

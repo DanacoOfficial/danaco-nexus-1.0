@@ -142,7 +142,15 @@ export class ComposeSession {
 
   async attach(): Promise<void> {
     try {
-      const files = await this.deps.pickFiles();
+      await this.attachPicked(await this.deps.pickFiles());
+    } catch (error) {
+      this.publish('failed', describeError(error));
+    }
+  }
+
+  /** Attaches files chosen elsewhere (the photo library, the share sheet). */
+  async attachPicked(files: readonly PickedFile[]): Promise<void> {
+    try {
       for (const file of files) {
         if (file.size > this.deps.maxUploadBytes) {
           this.publish('failed', { key: 'errors.tooLarge', retry: false, signIn: false });

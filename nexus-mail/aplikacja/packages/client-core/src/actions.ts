@@ -67,8 +67,12 @@ export function applyLocally(email: Email, patch: Record<string, unknown>): Emai
     if (key === 'mailboxIds') next = { ...next, mailboxIds: value as Email['mailboxIds'] };
     else if (key.startsWith('keywords/')) {
       const keyword = key.slice('keywords/'.length);
-      if (value === null) delete next.keywords[keyword];
-      else next.keywords[keyword] = true;
+      next = {
+        ...next,
+        keywords: value === null
+          ? Object.fromEntries(Object.entries(next.keywords).filter(([name]) => name !== keyword))
+          : { ...next.keywords, [keyword]: true },
+      };
     }
   }
   return next;

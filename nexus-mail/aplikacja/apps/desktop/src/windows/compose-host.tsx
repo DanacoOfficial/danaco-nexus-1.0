@@ -3,7 +3,7 @@ import { getCurrentWebviewWindow } from '@tauri-apps/api/webviewWindow';
 import { Button, EmptyState, ToastProvider } from '@nexus-mail/design-system/web';
 import { createClientTranslator, describeError, type MailAccount } from '@nexus-mail/client-core';
 import { ComposeWindow } from '../components/compose-window/compose-window.js';
-import type { ComposeSeed } from '../compose-seed.js';
+import type { ComposeSeed } from '@nexus-mail/client-core';
 import { I18nProvider } from '../i18n.js';
 import { auth, openAccount } from '../runtime.js';
 import { effectiveLocale, effectiveTheme, loadSettings } from '../settings.js';

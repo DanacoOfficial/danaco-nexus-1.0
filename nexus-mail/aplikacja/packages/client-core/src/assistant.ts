@@ -30,7 +30,7 @@ export type ProposedAction =
     };
 
 export type AssistantEvent =
-  | { type: 'start'; provider: string }
+  | { type: 'start' }
   | { type: 'text'; text: string }
   | { type: 'actions'; actions: ProposedAction[] }
   | { type: 'done'; reason: string; text: string };
@@ -70,7 +70,7 @@ function toEvent(name: string, data: string): AssistantEvent | null {
   }
   switch (name) {
     case 'start':
-      return { type: 'start', provider: String(value['provider']) };
+      return { type: 'start' };
     case 'text':
       return { type: 'text', text: String(value['text']) };
     case 'actions':

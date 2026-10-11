@@ -26,6 +26,7 @@ export function startPushStream(
   const sleep = dependencies.sleep ?? ((milliseconds) => new Promise<void>((resolve) => setTimeout(resolve, milliseconds)));
   const random = dependencies.random ?? Math.random;
   let stopped = false;
+  const isStopped = () => stopped;
   let close: (() => void) | null = null;
 
   const run = async () => {
@@ -47,7 +48,7 @@ export function startPushStream(
       });
       await ended;
       close = null;
-      if (stopped) return;
+      if (isStopped()) return;
       options.onConnection(false);
       attempt += 1;
       await sleep(reconnectDelay(attempt, random));
