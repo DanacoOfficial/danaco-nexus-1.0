@@ -14,9 +14,8 @@ import { SidePanel } from './side-panel';
 const CREDENTIALS =
   process.env.NEXUS_ONE_TEST_ENV ??
   '/etc/danaco/secrets/danaco-nexus-1.0/nexus-one/przedsionek-konto-testowe.env';
-const BROWSER =
-  process.env.NEXUS_BROWSER ??
-  join(import.meta.dirname, '../../chromium/src/out/linux-x64-testing/chrome');
+// The built browser has no fixed place in the repository, so its path is required, not guessed.
+const BROWSER = process.env.NEXUS_BROWSER ?? '';
 const CLIENT_ID = 'nexus-one-desktop';
 const SCOPES =
   'openid email profile offline_access nexus.assistant nexus.cloud nexus.sync nexus.calendar nexus.browser_policy';
@@ -63,7 +62,14 @@ let profile: string;
 let nexus: BrowserContext;
 
 test.describe('browser', () => {
-  test.skip(!existsSync(BROWSER), `Nexus One browser not built (${BROWSER})`);
+  test.beforeAll(() => {
+    if (!BROWSER)
+      throw new Error(
+        'NEXUS_BROWSER is not set: point it at the built Nexus One browser executable (see e2e/README.md).',
+      );
+    if (!existsSync(BROWSER))
+      throw new Error(`NEXUS_BROWSER points at a missing file: ${BROWSER} (build the browser first).`);
+  });
 
   test.beforeEach(async () => {
     profile = mkdtempSync(join(process.env.TMPDIR ?? tmpdir(), 'nexus-e2e-'));

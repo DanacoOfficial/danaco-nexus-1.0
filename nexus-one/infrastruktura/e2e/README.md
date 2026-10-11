@@ -20,7 +20,7 @@ inny plik wskazuje `NEXUS_ONE_TEST_ENV`.
 
 ## Uruchomienie
 `pnpm install && pnpm test` w tym katalogu (pod `xvfb-run`; panele boczne istnieją tylko w przeglądarce z oknem).
-Zmienne: `NEXUS_BROWSER` (plik wykonywalny przeglądarki Nexus One; bez niego testy przeglądarki są pomijane),
+Zmienne: `NEXUS_BROWSER` (wymagana: ścieżka pliku wykonywalnego zbudowanej przeglądarki Nexus One; bez niej albo ze ścieżką do nieistniejącego pliku testy przeglądarki kończą się czytelnym błędem, a domyślnej ścieżki nie ma),
 `NEXUS_E2E_LOOPBACK=1` (na danaco-nexus: przeglądarka łączy się z etapem przez 127.0.0.1, bez Basic Auth).
 Testy API wymagają etapu, na którym konto testowe ma plan z asystentem i chmurą.
 
