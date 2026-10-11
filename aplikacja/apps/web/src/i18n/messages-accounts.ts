@@ -1,4 +1,4 @@
-/** Texts of the accounts at other providers, the combined inbox and the Copilot tasks. */
+/** Texts of the accounts at other providers, the combined inbox and the assistant tasks. */
 export const plAccounts = {
   unifiedFilterAccount: 'Konto',
   unifiedAllAccounts: 'Wszystkie konta',
@@ -104,7 +104,6 @@ export const plAccounts = {
   assistantApplyCategory: 'Przypisz kategorię',
   assistantRescheduleProposal: 'Proponowane przełożenie',
   assistantMoveEvent: 'Przełóż wydarzenie',
-  assistantAnsweredLocally: 'Odpowiedź przygotował model lokalny na serwerze poczty.',
   assistantAnsweredByNexus: 'Odpowiedź przygotował asystent Nexusa; rozmowa nie jest zapisywana.',
   assistantComposeInstruction: 'Opisz, co chcesz napisać',
   assistantComposeHelp: 'Pomóż napisać',
@@ -114,12 +113,6 @@ export const plAccounts = {
   assistantReplaceText: 'Zastąp treść',
   assistantInsertText: 'Wstaw',
   assistantDiscard: 'Odrzuć',
-  assistantSettingsIntro:
-    'Copilot korzysta z asystenta Nexusa na Twoim koncie. Treść wiadomości trafia do niego tylko wtedy, gdy wybierzesz zadanie, a rozmowa nie jest zapisywana.',
-  assistantLocalOnly: 'Tylko model lokalny',
-  assistantLocalOnlyHint:
-    'Treść wiadomości nie opuszcza serwera poczty: Copilot korzysta wyłącznie z modelu uruchomionego na tej instalacji.',
-  assistantLocalOnlyByOrganization: 'Ten tryb jest wymagany przez Twoją organizację i nie można go wyłączyć.',
 };
 
 export const enAccounts: Record<keyof typeof plAccounts, string> = {
@@ -226,7 +219,6 @@ export const enAccounts: Record<keyof typeof plAccounts, string> = {
   assistantApplyCategory: 'Apply category',
   assistantRescheduleProposal: 'Proposed move',
   assistantMoveEvent: 'Move event',
-  assistantAnsweredLocally: 'The answer came from the local model on the mail server.',
   assistantAnsweredByNexus: 'The answer came from the Nexus assistant; the conversation is not saved.',
   assistantComposeInstruction: 'Describe what you want to write',
   assistantComposeHelp: 'Help me write',
@@ -236,10 +228,4 @@ export const enAccounts: Record<keyof typeof plAccounts, string> = {
   assistantReplaceText: 'Replace the text',
   assistantInsertText: 'Insert',
   assistantDiscard: 'Discard',
-  assistantSettingsIntro:
-    'Copilot uses the Nexus assistant of your account. Message text goes to it only when you pick a task, and the conversation is not saved.',
-  assistantLocalOnly: 'Local model only',
-  assistantLocalOnlyHint:
-    'Message text does not leave the mail server: Copilot uses only the model running on this installation.',
-  assistantLocalOnlyByOrganization: 'Your organization requires this mode and it cannot be turned off.',
 };

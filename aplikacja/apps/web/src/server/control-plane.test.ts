@@ -76,8 +76,6 @@ describe('proxyControlPlane', () => {
     ['PUT', `external-accounts/${ID}/password`],
     ['PUT', `external-accounts/${ID}/name`],
     ['DELETE', `external-accounts/${ID}`],
-    ['GET', 'assistant-policy'],
-    ['PUT', 'assistant-policy'],
   ])('allows %s %s', async (method, path) => {
     const { value } = context();
     expect((await proxyControlPlane(request(method, path, SAME_SITE, '{}'), path, value)).status).toBe(200);
@@ -91,7 +89,8 @@ describe('proxyControlPlane', () => {
     ['GET', 'external-accounts/not-an-id/folders'],
     ['PATCH', 'external-accounts'],
     ['GET', `external-accounts/${ID}/../mailboxes`],
-    ['DELETE', 'assistant-policy'],
+    ['GET', 'assistant-policy'],
+    ['PUT', 'assistant-policy'],
   ])('refuses %s %s', async (method, path) => {
     const { value, fetchImpl } = context();
     expect((await proxyControlPlane(request(method, path, SAME_SITE, '{}'), path, value)).status).toBe(404);

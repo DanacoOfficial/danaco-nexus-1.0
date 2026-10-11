@@ -107,8 +107,6 @@ export interface AdminApi {
   setLegalHold: (mailboxId: string, enabled: boolean) => Promise<Mailbox>;
   retention: (organization: string) => Promise<Retention>;
   setRetention: (organization: string, retentionDays: number | null) => Promise<Retention>;
-  assistantPolicy: (organization: string) => Promise<AssistantPolicy>;
-  setAssistantPolicy: (organization: string, localOnly: boolean) => Promise<AssistantPolicy>;
   overview: (organization: string) => Promise<Overview>;
   quarantine: (organization: string) => Promise<QuarantineListing>;
   releaseQuarantined: (organization: string, mailboxId: string, emailId: string) => Promise<void>;
@@ -170,11 +168,6 @@ export interface Overview {
 /** Mail retention of an organization in days; `null` keeps mail without a time limit. */
 export interface Retention {
   retentionDays: number | null;
-}
-
-/** With `localOnly` the members' assistant uses only the model running on the installation. */
-export interface AssistantPolicy {
-  localOnly: boolean;
 }
 
 /** Calls of the portal BFF (`/api/admin/...`); state-changing calls carry the CSRF marker. */
@@ -240,14 +233,6 @@ export class AdminClient implements AdminApi {
 
   setRetention(organization: string, retentionDays: number | null): Promise<Retention> {
     return this.call(`organizations/${organization}/retention`, 'PUT', { retentionDays });
-  }
-
-  assistantPolicy(organization: string): Promise<AssistantPolicy> {
-    return this.call(`organizations/${organization}/assistant-policy`);
-  }
-
-  setAssistantPolicy(organization: string, localOnly: boolean): Promise<AssistantPolicy> {
-    return this.call(`organizations/${organization}/assistant-policy`, 'PUT', { localOnly });
   }
 
   overview(organization: string): Promise<Overview> {

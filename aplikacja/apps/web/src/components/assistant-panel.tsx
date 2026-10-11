@@ -53,7 +53,7 @@ const button = 'rounded-lg border border-line px-3 py-1.5 hover:bg-hover disable
 const field = 'rounded-lg border border-line bg-canvas px-3 py-2';
 
 /**
- * The assistant ("Copilot" in the interface). It runs only when the person picks a task, sends only the
+ * The assistant ("Nexus" in the interface). It runs only when the person picks a task, sends only the
  * material that task needs, and turns proposals into changes only after the person confirms each one.
  */
 export function AssistantPanel({
@@ -68,7 +68,6 @@ export function AssistantPanel({
   const [text, setText] = useState('');
   const [actions, setActions] = useState<ProposedAction[]>([]);
   const [done, setDone] = useState<number[]>([]);
-  const [local, setLocal] = useState<boolean | null>(null);
   const [mailboxQuestion, setMailboxQuestion] = useState('');
   const [threadQuestion, setThreadQuestion] = useState('');
   const [tone, setTone] = useState<AssistantTone>('formal');
@@ -125,7 +124,6 @@ export function AssistantPanel({
       await run(
         { ...base, ...full },
         (event: AssistantEvent) => {
-          if (event.type === 'start') setLocal(event.localOnly || event.provider === 'ollama');
           if (event.type === 'text') setText((current) => current + event.text);
           if (event.type === 'actions') setActions(event.actions);
           if (event.type === 'done') {
@@ -551,11 +549,7 @@ export function AssistantPanel({
           {text}
         </div>
       ) : null}
-      {local !== null && status === 'done' ? (
-        <p className="text-sm text-muted">
-          {local ? t.assistantAnsweredLocally : t.assistantAnsweredByNexus}
-        </p>
-      ) : null}
+      {status === 'done' ? <p className="text-sm text-muted">{t.assistantAnsweredByNexus}</p> : null}
       {failure ? <p role="alert">{failure}</p> : null}
       {problem ? <p role="alert">{t.assistantActionFailed}</p> : null}
       {actions.map((action, index) => card(action, index))}

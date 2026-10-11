@@ -67,10 +67,6 @@ const pl = {
   policy: 'Zasady',
   retentionDays: 'Retencja poczty (dni, puste = bez limitu)',
   saveRetention: 'Zapisz retencję',
-  assistantLocalOnly: 'Asystent tylko na modelu lokalnym',
-  assistantLocalOnlyHint:
-    'Treść wiadomości członków organizacji nie opuszcza serwera: asystent korzysta wyłącznie z modelu uruchomionego na tej instalacji. Członek nie może tego wyłączyć.',
-  saveAssistantPolicy: 'Zapisz zasadę asystenta',
   event: 'Zdarzenie',
   sender: 'Nadawca',
   recipient: 'Odbiorca',
@@ -170,10 +166,6 @@ const en: Messages = {
   policy: 'Policy',
   retentionDays: 'Mail retention (days, empty = no limit)',
   saveRetention: 'Save retention',
-  assistantLocalOnly: 'Assistant on the local model only',
-  assistantLocalOnlyHint:
-    'The content of members’ messages stays on the server: the assistant uses only the model running on this installation. Members cannot turn this off.',
-  saveAssistantPolicy: 'Save assistant policy',
   event: 'Event',
   sender: 'Sender',
   recipient: 'Recipient',

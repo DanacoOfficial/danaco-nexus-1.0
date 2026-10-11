@@ -87,9 +87,9 @@ describe('toAssistantMail', () => {
 });
 
 describe('AssistantPanel', () => {
-  it('does nothing until a task is picked, then streams the answer and says who wrote it', async () => {
+  it('does nothing until a task is picked, then streams the answer and says the Nexus assistant wrote it', async () => {
     const run = runner([
-      { type: 'start', provider: 'nexus', localOnly: false },
+      { type: 'start' },
       { type: 'text', text: 'Spotkanie ' },
       { type: 'text', text: 'jutro.' },
       { type: 'actions', actions: [] },
@@ -107,12 +107,6 @@ describe('AssistantPanel', () => {
       messages: [{ from: 'anna@example.com', text: 'Jutro o 10.' }],
     });
     expect(screen.getByText(t.assistantAnsweredByNexus)).toBeTruthy();
-  });
-
-  it('says when the local model answered', async () => {
-    panel(runner([{ type: 'start', provider: 'ollama', localOnly: true }, DONE]));
-    fireEvent.click(screen.getByText(t.assistantSummarize));
-    expect(await screen.findByText(t.assistantAnsweredLocally)).toBeTruthy();
   });
 
   it('runs the message tasks with the right requests', async () => {

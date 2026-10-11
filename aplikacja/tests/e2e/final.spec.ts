@@ -9,7 +9,7 @@ const ADMIN = process.env['ADMIN_URL'] ?? '';
 /**
  * F16 closing scenario on the live stack, one person from start to finish: Nexus Home account and
  * mailbox in Account Center → sign-in again in a new browser session → mail sent and received → a
- * server-side Sieve rule files mail → an invitation answered with RSVP → Copilot summarizes → the
+ * server-side Sieve rule files mail → an invitation answered with RSVP → Nexus summarizes → the
  * platform owner works in the administration portal.
  */
 test('closing scenario: from registration to the administration portal', async ({ browser }) => {
@@ -71,10 +71,10 @@ test('closing scenario: from registration to the administration portal', async (
   const received = mail.getByRole('option', { name: new RegExp(subject) }).first();
   await expect(received).toBeVisible({ timeout: 60_000 });
 
-  // 4. Copilot summarizes the received message on the local model.
+  // 4. Nexus summarizes the received message (Nexus assistant double of the stack).
   await received.click();
-  await mail.getByRole('button', { name: 'Copilot', exact: true }).click();
-  const panel = mail.getByRole('dialog', { name: 'Copilot' });
+  await mail.getByRole('button', { name: 'Nexus', exact: true }).click();
+  const panel = mail.getByRole('dialog', { name: 'Nexus' });
   await panel.getByRole('button', { name: 'Streść' }).click();
   await expect(panel.getByTestId('assistant-answer')).not.toBeEmpty({ timeout: 150_000 });
   await expect(panel.getByRole('button', { name: 'Streść' })).toBeEnabled({ timeout: 150_000 });

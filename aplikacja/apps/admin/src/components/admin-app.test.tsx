@@ -91,8 +91,6 @@ function client(overrides: Partial<Record<keyof AdminApi, ReturnType<typeof vi.f
     setRetention: vi.fn((_organization: string, retentionDays: number | null) =>
       Promise.resolve({ retentionDays }),
     ),
-    assistantPolicy: vi.fn().mockResolvedValue({ localOnly: false }),
-    setAssistantPolicy: vi.fn((_organization: string, localOnly: boolean) => Promise.resolve({ localOnly })),
     setQuota: vi.fn().mockResolvedValue({}),
     setSuspended: vi.fn().mockResolvedValue({}),
     trace: vi.fn().mockResolvedValue([
@@ -392,20 +390,6 @@ describe('AdminApp', () => {
     expect(screen.queryByLabelText(t.organizationName)).toBeNull();
   });
 
-  it('requires the local assistant model for the whole organization', async () => {
-    const api = client();
-    render(<AdminApp email="x@example.com" locale="pl" client={api} />);
-    fireEvent.click(await screen.findByRole('tab', { name: t.policy }));
-    const box = (await screen.findByLabelText(t.assistantLocalOnly)) as HTMLInputElement;
-    expect(box.checked).toBe(false);
-    fireEvent.click(box);
-    fireEvent.click(screen.getByText(t.saveAssistantPolicy));
-    await waitFor(() => {
-      expect(api.setAssistantPolicy).toHaveBeenLastCalledWith(ORG, true);
-    });
-    expect(box.checked).toBe(true);
-  });
-
   it('sets and clears the mail retention of the organization', async () => {
     const api = client({ retention: vi.fn().mockResolvedValue({ retentionDays: 90 }) });
     render(<AdminApp email="x@example.com" locale="pl" client={api} />);
@@ -567,8 +551,6 @@ describe('AdminClient', () => {
     await api.setLegalHold('m1', true);
     await api.retention(ORG);
     await api.setRetention(ORG, 30);
-    await api.assistantPolicy(ORG);
-    await api.setAssistantPolicy(ORG, true);
     await api.overview(ORG);
     await api.quarantine(ORG);
     await api.releaseQuarantined(ORG, 'm 1', 'e1');
@@ -603,8 +585,6 @@ describe('AdminClient', () => {
       'PUT /admin/api/admin/mailboxes/m1/legal-hold',
       `GET /admin/api/admin/organizations/${ORG}/retention`,
       `PUT /admin/api/admin/organizations/${ORG}/retention`,
-      `GET /admin/api/admin/organizations/${ORG}/assistant-policy`,
-      `PUT /admin/api/admin/organizations/${ORG}/assistant-policy`,
       `GET /admin/api/admin/organizations/${ORG}/overview`,
       `GET /admin/api/admin/organizations/${ORG}/quarantine?limit=100`,
       `POST /admin/api/admin/organizations/${ORG}/quarantine/m%201/e1/release`,
