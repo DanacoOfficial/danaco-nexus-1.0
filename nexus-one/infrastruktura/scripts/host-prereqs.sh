@@ -2,9 +2,8 @@
 # Installs host prerequisites that require root. Run only on the owner's explicit order.
 #   host-prereqs.sh docker          - Docker Engine + compose plugin (Ubuntu packages)
 #   host-prereqs.sh chromium-deps   - Chromium build dependencies (build/install-build-deps.sh)
-#   host-prereqs.sh clamav          - ClamAV daemon for upload scanning in local stacks
 set -euo pipefail
-component="${1:?usage: host-prereqs.sh docker|chromium-deps|clamav}"
+component="${1:?usage: host-prereqs.sh docker|chromium-deps}"
 
 case "${component}" in
   docker)
@@ -20,11 +19,6 @@ case "${component}" in
   chromium-deps)
     src="${CHROMIUM_SRC:-$(cd "$(dirname "$0")/../.." && pwd)/chromium/src}"
     sudo "${src}/build/install-build-deps.sh" --no-prompt --no-chromeos-fonts --no-nacl
-    ;;
-  clamav)
-    sudo apt-get update
-    sudo apt-get install -y clamav clamav-daemon
-    sudo systemctl enable --now clamav-freshclam clamav-daemon
     ;;
   *)
     echo "unknown component: ${component}" >&2
