@@ -51,10 +51,16 @@ def test_oswiadczenia_ogloszone_w_odkrywaniu_sa_opisane(klient, odpowiedzi, spec
     assert ogloszone <= opisane, ogloszone - opisane
 
 
-def test_propozycje_nie_sa_jeszcze_w_home(klient) -> None:
-    """Gdy Home zacznie ogłaszać back-channel logout, ten test przypomni o zmianie `x-stan` w umowie."""
+def test_odkrywanie_ogloszi_back_channel_logout_i_poziomy_uwierzytelnienia(klient) -> None:
+    """Home ogłasza pola z umowy; `backchannel_logout_supported` jest `false`, gdy nie skonfigurowano adresów klientów."""
     dane = klient.get("/.well-known/openid-configuration").json()
-    assert not {"backchannel_logout_supported", "backchannel_logout_session_supported"} & set(dane)
+    assert dane["backchannel_logout_supported"] is False
+    assert dane["backchannel_logout_session_supported"] is False
+    assert set(dane["prompt_values_supported"]) == {"none", "login"}
+    assert set(dane["acr_values_supported"]) == {
+        "https://refeds.org/profile/mfa",
+        "https://refeds.org/profile/sfa",
+    }
 
 
 def test_logowanie_tokeny_i_roszczenia(klient, odpowiedzi, zaloz_konto) -> None:

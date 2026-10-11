@@ -34,9 +34,11 @@ info:
     ## Unieważnienie dostępu
     | Zdarzenie | Skutek w Home (zaimplementowane) | Powiadomienie aplikacji |
     |---|---|---|
-    | zmiana hasła z wylogowaniem wszędzie | rodziny tokenów konta unieważnione, sesje przeglądarki usunięte | wyciągane: `refresh_token` daje `invalid_grant`, `/api/dostep/ja` daje 401; wypychane: zaproponowane (back-channel logout) |
-    | wylogowanie aplikacji (`/oauth/revoke`, `/oauth/end-session`, cofnięcie urządzenia) | rodzina tokenu unieważniona | jak wyżej |
+    | zmiana hasła z wylogowaniem wszędzie | rodziny tokenów konta unieważnione, sesje przeglądarki usunięte | wyciągane: `refresh_token` daje `invalid_grant`, `/api/dostep/ja` daje 401; wypychane: back-channel logout z samym `sub` (zaimplementowane po stronie Home) |
+    | wylogowanie aplikacji (`/oauth/revoke`, `/oauth/end-session`, cofnięcie urządzenia) | rodzina tokenu unieważniona | jak wyżej, z `sid` rodziny |
+    | zakończenie sesji w panelu konta (`DELETE /api/konto/sesje/{id}`, `/api/konto/sesje/pozostale`) | sesja przeglądarki usunięta, logowania aplikacji wydane z niej unieważnione | jak wyżej, z `sid` |
     | blokada konta (`active=false`) | tokeny dostępu i odświeżania przestają działać od razu | jak wyżej; `/api/dostep/konta/{id}` daje `konto_nieaktywne` |
+    | zmiana adresu e-mail | rodziny tokenów konta unieważnione | wypychane z samym `sub`; reszta jak wyżej |
     | usunięcie konta | dane OIDC konta usunięte | jak wyżej; `/api/dostep/konta/{id}` daje `konto_nieznane` |
 
     ## Plany i usługi (umowa planów z 07.10.2026)
@@ -61,15 +63,15 @@ info:
 
     Token dostępu żyje 15 minut i jest podpisany (ES256), więc sam JWKS wystarcza do jego sprawdzenia, ale
     nie widzi unieważnienia. Aplikacja, która musi reagować od razu, pyta `/api/dostep/ja` albo
-    `/api/dostep/konta/{id}`, a po wdrożeniu etapu 4 przyjmuje także wywołanie back-channel logout
-    (webhook `wylogowanieZaplecza`).
+    `/api/dostep/konta/{id}`, a przyjmuje także wywołanie back-channel logout (webhook `wylogowanieZaplecza`).
 
-    ### Stan back-channel logout (11.10.2026)
+    ### Stan back-channel logout (stan kodu gałęzi `realizacja-nexus-home`)
     | Strona | Stan |
     |---|---|
-    | nadawca (Nexus Home) | brak: Home nie wysyła `logout_token`, nie ogłasza `backchannel_logout_supported` i nie zna `backchannel_logout_uri` klientów; `end_session_endpoint` wylogowuje tylko klienta, który go wywołał |
-    | odbiorca Nexus Mail | jest (ADR-0040, gałąź `serwer-produkcja`): `POST /v1/auth/backchannel-logout` w płaszczyźnie sterowania, token `logout+jwt` sprawdzany JWKS-em Home, jednorazowość po `jti`, skutek tylko dla `sub` (samo `sid` jest przyjęte bez skutku); bez nadawcy nie dostaje zdarzeń |
-    | odbiorcy Nexus i Nexus One Sync | brak: unieważnienie dociera najpóźniej po wygaśnięciu tokenu (15 minut), w Nexusie po zapamiętanej decyzji Home (60 s) |
+    | nadawca (Nexus Home) | jest w gałęzi `realizacja-nexus-home` (moduł `wylogowanie_zaplecza`, kolejka w tej samej transakcji co unieważnienie, `typ=logout+jwt`): Home wysyła `logout_token` pod adres klienta z `NEXUS_HOME_OIDC_WYLOGOWANIE_ZAPLECZA` (słownik `client_id` → adres; klient bez wpisu nie dostaje zdarzeń) i ogłasza `backchannel_logout_supported` tylko, gdy ten słownik nie jest pusty; w `main` Home tego nie ma |
+    | odbiorca Nexus Mail | jest (ADR-0040): `POST /v1/auth/backchannel-logout` w płaszczyźnie sterowania, token `logout+jwt` sprawdzany JWKS-em Home, jednorazowość po `jti`; brama kieruje tę trasę do płaszczyzny sterowania |
+    | odbiorca Nexus One (konto/Account API, ADR-0063 Nexus One) | jest w gałęzi `realizacja-nexus-one`: `POST /oauth2/backchannel-logout` (przez bramę: `/nexus-one2/konto/oauth2/backchannel-logout`), sprawdzenie podpisu, `iss`, `aud` (klienci `nexus-one-desktop` i `nexus-one-android`), `events`, braku `nonce` i jednorazowości po `jti`; `sid` kończy tokeny tej sesji, samo `sub` — wszystkie sesje konta; Sync odrzuca tokeny Home po tym zapisie (401 `token_revoked`) |
+    | odbiorca Nexus | brak: unieważnienie dociera po zapamiętanej decyzji Home (60 s) |
   license:
     name: Własność Danaco Group
     identifier: LicenseRef-Danaco
@@ -85,6 +87,10 @@ tags:
     description: Kto to jest i czy ma dostęp do aplikacji.
   - name: rozliczenie
     description: Plan, usługi i limity konta, kredyty za pracę w aplikacji (klucz aplikacji).
+  - name: panel-konta
+    description: Trasy panelu konta Home (sesje, dziennik bezpieczeństwa, logowanie zewnętrzne); wołają je strony Home z sesją przeglądarki, nie aplikacje.
+  - name: saml
+    description: Logowanie jednokrotne SAML organizacji (metadane usługodawcy, odbiór asercji).
 paths:
   /.well-known/openid-configuration:
     get:
@@ -151,7 +157,27 @@ paths:
           required: true
           schema: { type: string, pattern: "^[A-Za-z0-9_-]{43}$" }
         - { name: code_challenge_method, in: query, required: true, schema: { type: string, const: S256 } }
-        - { name: prompt, in: query, required: false, schema: { type: string, const: none } }
+        - name: prompt
+          in: query
+          required: false
+          description: |
+            `none` — bez ekranu: brak sesji kończy się `error=login_required`. `login` — wymusza ponowne logowanie
+            (hasło i drugi składnik, gdy konto go ma), ale sesja założona po tym wymuszeniu spełnia wymóg, więc nie
+            ma pętli. `none` nie łączy się z innymi wartościami (`invalid_request`).
+          schema: { type: string, enum: [none, login] }
+        - name: max_age
+          in: query
+          required: false
+          description: Największy wiek ostatniego logowania w sekundach; starsza sesja wymusza ponowne logowanie. Nie-liczba to `invalid_request`.
+          schema: { type: integer, minimum: 0 }
+        - name: acr_values
+          in: query
+          required: false
+          description: |
+            Życzenie klienta (OIDC Core §3.1.2.1), wartości rozdzielone spacją z `acr_values_supported`. Gdy żąda
+            `https://refeds.org/profile/mfa`, a sesja nie ma drugiego składnika, Home wymusza ponowne logowanie z nim,
+            jeśli konto go ma; konto bez drugiego składnika dostaje token z faktycznym `acr`, a decyzję podejmuje klient.
+          schema: { type: string }
         - { name: device_id, in: query, required: false, description: Identyfikator instalacji (do 64 znaków)., schema: { type: string, maxLength: 64 } }
         - { name: device_name, in: query, required: false, description: Nazwa urządzenia na liście aplikacji konta (do 100 znaków)., schema: { type: string, maxLength: 100 } }
       responses:
@@ -489,21 +515,302 @@ paths:
           $ref: "#/components/responses/KontoNieznane"
         "422":
           $ref: "#/components/responses/BladWalidacji"
+  /api/dostep/wyszukaj:
+    get:
+      operationId: wyszukajKontoPoAdresie
+      summary: Konto o danym adresie e-mail (dla zaufanej usługi)
+      description: |
+        Dla usług z kluczem aplikacji (np. zakładanie skrzynek, udostępnianie): zwraca wyłącznie `sub` i stan konta.
+        Brak konta daje 404 bez rozróżnienia przyczyny, żeby trasa nie ujawniała kont poza zaufanymi usługami.
+      x-stan: zaimplementowane
+      tags: [dostep]
+      security:
+        - kluczAplikacji: []
+      parameters:
+        - { name: email, in: query, required: true, schema: { type: string, minLength: 1, maxLength: 320 } }
+      responses:
+        "200":
+          description: Konto istnieje.
+          headers:
+            Cache-Control:
+              $ref: "#/components/headers/BezPamieci"
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [sub, konto_aktywne]
+                properties:
+                  sub: { type: string, format: uuid }
+                  konto_aktywne: { type: boolean }
+        "401":
+          $ref: "#/components/responses/BladTokenu"
+        "404":
+          description: Nie ma takiego konta.
+        "422":
+          $ref: "#/components/responses/BladZadania"
+  /api/konto/sesje:
+    get:
+      operationId: listaSesjiKonta
+      summary: Ważne sesje konta w przeglądarkach
+      description: Panel konta Home. Bieżąca sesja (pole `biezaca` równe `true`) jest pierwsza.
+      x-stan: zaimplementowane
+      tags: [panel-konta]
+      security:
+        - sesjaPrzegladarki: []
+      responses:
+        "200":
+          description: Lista sesji.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  required: [id, biezaca, urzadzenie, adres_ip, utworzona, ostatnia_aktywnosc, wygasa]
+                  properties:
+                    id: { type: string, description: Publiczny identyfikator sesji (skrót, nie wartość ciasteczka). }
+                    biezaca: { type: boolean }
+                    urzadzenie: { type: string }
+                    adres_ip: { type: [string, "null"] }
+                    utworzona: { type: string, format: date-time }
+                    ostatnia_aktywnosc: { type: string, format: date-time }
+                    wygasa: { type: string, format: date-time }
+        "401":
+          description: Brak sesji konta.
+  /api/konto/sesje/pozostale:
+    delete:
+      operationId: zakonczPozostaleSesje
+      summary: Kończy wszystkie sesje poza bieżącą
+      description: Kończy też logowania aplikacji wydane z tych sesji i wysyła back-channel logout (`sid`).
+      x-stan: zaimplementowane
+      tags: [panel-konta]
+      security:
+        - sesjaPrzegladarki: []
+      responses:
+        "200":
+          description: Liczba zakończonych sesji.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [ok, zakonczone]
+                properties:
+                  ok: { const: true }
+                  zakonczone: { type: integer, minimum: 0 }
+        "401":
+          description: Brak sesji konta.
+  /api/konto/sesje/{sesja_id}:
+    delete:
+      operationId: zakonczSesjePrzegladarki
+      summary: Kończy jedną sesję konta
+      description: Bieżącej sesji nie wolno zakończyć tą trasą (409) — od tego jest wylogowanie.
+      x-stan: zaimplementowane
+      tags: [panel-konta]
+      security:
+        - sesjaPrzegladarki: []
+      parameters:
+        - { name: sesja_id, in: path, required: true, schema: { type: string, maxLength: 64 } }
+      responses:
+        "200":
+          description: Sesja zakończona.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [ok]
+                properties:
+                  ok: { const: true }
+        "401":
+          description: Brak sesji konta.
+        "404":
+          description: Nie ma takiej sesji (mogła wygasnąć).
+        "409":
+          description: To jest sesja, z której przychodzi żądanie.
+  /api/konto/dziennik:
+    get:
+      operationId: dziennikBezpieczenstwaKonta
+      summary: Ostatnie zdarzenia bezpieczeństwa konta
+      description: Od najnowszego; Home przechowuje je ograniczony czas i usuwa razem z kontem.
+      x-stan: zaimplementowane
+      tags: [panel-konta]
+      security:
+        - sesjaPrzegladarki: []
+      responses:
+        "200":
+          description: Lista zdarzeń.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  required: [id, zdarzenie, opis, czas]
+                  properties:
+                    id: { type: string, format: uuid }
+                    zdarzenie: { type: string, description: "Kod zdarzenia, np. `logowanie`, `haslo_zmienione`, `sesja_zakonczona`, `mfa_wlaczone`." }
+                    opis: { type: string }
+                    czas: { type: string, format: date-time }
+                    adres_ip: { type: [string, "null"] }
+                    urzadzenie: { type: [string, "null"] }
+                    szczegoly: { type: [object, "null"] }
+        "401":
+          description: Brak sesji konta.
+  /api/konto/sso:
+    get:
+      operationId: wykazDostawcowSso
+      summary: Włączeni dostawcy logowania zewnętrznego (Google, Microsoft)
+      description: Bez konfiguracji lista jest pusta, a strony Home nie pokazują przycisków.
+      x-stan: zaimplementowane
+      tags: [panel-konta]
+      responses:
+        "200":
+          description: Wykaz dostawców.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [dostawcy]
+                properties:
+                  dostawcy:
+                    type: array
+                    items:
+                      type: object
+                      required: [kod, nazwa]
+                      properties:
+                        kod: { type: string, enum: [google, microsoft] }
+                        nazwa: { type: string }
+  /api/konto/sso/polaczenia:
+    get:
+      operationId: polaczeniaSsoKonta
+      summary: Zewnętrzne tożsamości połączone z kontem
+      x-stan: zaimplementowane
+      tags: [panel-konta]
+      security:
+        - sesjaPrzegladarki: []
+      responses:
+        "200":
+          description: Lista połączeń (para dostawca i `sub` dostawcy, nigdy sam adres e-mail).
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  required: [id, dostawca, nazwa, email, utworzone]
+                  properties:
+                    id: { type: string, format: uuid }
+                    dostawca: { type: string }
+                    nazwa: { type: string }
+                    email: { type: [string, "null"] }
+                    utworzone: { type: string, format: date-time }
+                    ostatnie_logowanie: { type: [string, "null"], format: date-time }
+        "401":
+          description: Brak sesji konta.
+  /api/konto/sso/polaczenia/{polaczenie_id}:
+    delete:
+      operationId: odlaczSso
+      summary: Odłącza zewnętrzną tożsamość od konta
+      x-stan: zaimplementowane
+      tags: [panel-konta]
+      security:
+        - sesjaPrzegladarki: []
+      parameters:
+        - { name: polaczenie_id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: Połączenie usunięte.
+        "401":
+          description: Brak sesji konta.
+        "404":
+          description: Nie znaleziono połączenia.
+  /api/konto/sso/{kod}/start:
+    get:
+      operationId: rozpocznijSso
+      summary: Przekierowanie do dostawcy logowania zewnętrznego
+      description: |
+        Zawsze 302. `cel`: `logowanie`, `rejestracja` (wymaga `zgoda=true`) albo `polaczenie` (wymaga sesji konta).
+        Dostawca niewłączony kończy się 404, nieznany `cel` — 422.
+      x-stan: zaimplementowane
+      tags: [panel-konta]
+      parameters:
+        - { name: kod, in: path, required: true, schema: { type: string, enum: [google, microsoft] } }
+        - { name: cel, in: query, required: false, schema: { type: string, enum: [logowanie, rejestracja, polaczenie], default: logowanie } }
+        - { name: next, in: query, required: false, schema: { type: string } }
+        - { name: zgoda, in: query, required: false, schema: { type: boolean, default: false } }
+      responses:
+        "302":
+          description: Przekierowanie do dostawcy albo na stronę Home z kodem błędu `sso_blad`.
+        "404":
+          description: To logowanie nie jest dostępne.
+        "422":
+          description: Nieznany cel logowania.
+  /api/konto/sso/{kod}/powrot:
+    get:
+      operationId: powrotSso
+      summary: Powrót od dostawcy logowania zewnętrznego
+      description: Zakłada sesję konta albo wraca na stronę Home z kodem błędu `sso_blad`; zawsze 302.
+      x-stan: zaimplementowane
+      tags: [panel-konta]
+      parameters:
+        - { name: kod, in: path, required: true, schema: { type: string, enum: [google, microsoft] } }
+        - { name: code, in: query, required: false, schema: { type: string } }
+        - { name: state, in: query, required: false, schema: { type: string } }
+        - { name: error, in: query, required: false, schema: { type: string } }
+      responses:
+        "302":
+          description: Strona Home po zalogowaniu albo z błędem.
+        "404":
+          description: To logowanie nie jest dostępne.
+  /saml/{organizacja}/metadata:
+    get:
+      operationId: metadaneSamlOrganizacji
+      summary: Metadane usługodawcy SAML organizacji
+      description: Do wgrania u dostawcy tożsamości organizacji; publiczne, bez danych organizacji.
+      x-stan: zaimplementowane
+      tags: [saml]
+      parameters:
+        - { name: organizacja, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: Dokument metadanych.
+          content:
+            application/samlmetadata+xml:
+              schema: { type: string }
+        "503":
+          description: Adres etapu nie jest skonfigurowany.
+  /saml/{organizacja}/acs:
+    post:
+      operationId: odbiorAsercjiSaml
+      summary: Odbiór odpowiedzi SAML organizacji (wyłączony)
+      description: |
+        Odbiór odpowiedzi SAML jest wyłączony do czasu zatwierdzenia biblioteki weryfikacji podpisu XML: trasa istnieje
+        i zawsze odpowiada 503. Konfiguracja organizacji (`/api/konto/organizacja/sso-saml`) jest zapisywana, ale
+        logowanie SAML nie działa.
+      x-stan: zaproponowane
+      tags: [saml]
+      parameters:
+        - { name: organizacja, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "503":
+          description: Logowanie przez SAML nie jest jeszcze włączone dla tej platformy.
 webhooks:
   wylogowanieZaplecza:
     post:
       operationId: przyjmijWylogowanieZaplecza
       summary: Back-channel logout (OpenID Connect Back-Channel Logout 1.0)
       description: |
-        ZAPROPONOWANE po stronie nadawcy: Home tego nie wysyła, odbiorca istnieje tylko w Nexus Mail (ADR-0040). Home wywołuje ten adres aplikacji, gdy sesja konta kończy się
-        poza aplikacją: zmiana hasła z wylogowaniem wszędzie, blokada konta, usunięcie konta, cofnięcie
-        urządzenia. Adres aplikacja rejestruje w wykazie klientów Home (`backchannel_logout_uri`), a Home
-        ogłasza obsługę w metadanych (`backchannel_logout_supported`). Aplikacja sprawdza podpis tokenu
-        JWKS-em Home, `iss`, `aud`, `events`, brak `nonce` i unikalność `jti`; przy `sid` kończy tę sesję,
-        przy samym `sub` wszystkie sesje konta, i odpowiada 200. Home ponawia wywołanie z odstępami
-        (np. 1 min, 10 min, 1 h) i nie blokuje przez nie operacji na koncie; pewność daje zawsze
-        sprawdzenie pełne (`/api/dostep/...`) przy odświeżeniu tokenu.
-      x-stan: zaproponowane
+        Home (gałąź `realizacja-nexus-home`) wywołuje ten adres aplikacji, gdy sesja konta kończy się poza aplikacją:
+        zmiana hasła z wylogowaniem wszędzie, blokada konta, zmiana adresu e-mail, usunięcie konta, zakończenie sesji
+        w panelu, cofnięcie urządzenia. Adres klienta Home bierze z `NEXUS_HOME_OIDC_WYLOGOWANIE_ZAPLECZA` i ogłasza
+        obsługę w metadanych (`backchannel_logout_supported`). Na jedno zdarzenie wychodzi osobny token do każdego
+        klienta (`aud` to jego `client_id`). Aplikacja sprawdza podpis tokenu JWKS-em Home, `iss`, `aud`, `events`,
+        brak `nonce` i unikalność `jti`; przy `sid` kończy tę sesję, przy samym `sub` wszystkie sesje konta, i
+        odpowiada 2xx. Home ponawia wywołanie po 1, 10 i 60 minutach (odpowiedź 400 oznacza odrzucenie bez ponawiania,
+        po czwartej nieudanej próbie wpis jest porzucany), `iat` i `jti` są stałe przez wszystkie próby, a token ważny jest
+        dwie godziny. Wywołanie nie blokuje operacji na koncie; pewność daje zawsze sprawdzenie pełne
+        (`/api/dostep/...`) przy odświeżeniu tokenu. Kontrola kolejki: `nexus-home-cli wylogowania-zaplecza kontrola`.
+      x-stan: zaimplementowane
       tags: [logowanie]
       requestBody:
         required: true
@@ -535,6 +842,11 @@ components:
       scheme: bearer
       bearerFormat: nxa_
       description: Klucz serwera aplikacji (`nxa_` i 43 znaki), przechowywany wyłącznie po stronie serwera aplikacji.
+    sesjaPrzegladarki:
+      type: apiKey
+      in: cookie
+      name: nexus_home
+      description: Ciasteczko sesji konta Home (nazwa z ustawienia `cookie_name`, domyślnie `nexus_home`); tylko dla stron Home.
   headers:
     CacheControl:
       description: Metadane i klucze można buforować 5 minut.
@@ -699,14 +1011,19 @@ components:
         authorization_response_iss_parameter_supported: { type: boolean }
         claims_supported: { type: array, items: { type: string } }
         resource_indicators_supported: { type: array, items: { type: string } }
+        acr_values_supported:
+          type: array
+          items: { enum: ["https://refeds.org/profile/mfa", "https://refeds.org/profile/sfa"] }
+          description: Poziomy uwierzytelnienia (profile REFEDS) — wiele składników i jeden składnik.
+        prompt_values_supported: { type: array, items: { enum: [none, login] } }
         backchannel_logout_supported:
           type: boolean
-          description: ZAPROPONOWANE — dziś Home tego pola nie zwraca.
-          x-stan: zaproponowane
+          description: |
+            `true`, gdy Home ma skonfigurowane adresy wylogowania zaplecza klientów (`NEXUS_HOME_OIDC_WYLOGOWANIE_ZAPLECZA`);
+            inaczej `false`.
         backchannel_logout_session_supported:
           type: boolean
-          description: ZAPROPONOWANE — dziś Home tego pola nie zwraca.
-          x-stan: zaproponowane
+          description: Jak `backchannel_logout_supported`; token z `sid` kończy jedną sesję.
     ZestawKluczy:
       type: object
       additionalProperties: false
@@ -956,28 +1273,35 @@ components:
             iat: { type: integer }
             exp: { type: integer }
             nonce: { type: string }
+            amr:
+              type: array
+              items: { type: string }
+              description: |
+                Sposoby uwierzytelnienia (RFC 8176): `pwd` (hasło), `pwd`, `otp`, `mfa` (hasło i kod drugiego składnika),
+                `fed` (konto zewnętrzne Google lub Microsoft), `fed`, `otp`, `mfa` (konto zewnętrzne i drugi składnik).
+            acr:
+              type: string
+              enum: ["https://refeds.org/profile/mfa", "https://refeds.org/profile/sfa"]
+              description: Poziom uwierzytelnienia wynikający z `amr`; `mfa`, gdy `amr` zawiera `mfa`, w przeciwnym razie `sfa`.
       unevaluatedProperties: false
     TokenWylogowania:
-      description: ZAPROPONOWANE — treść `logout_token` (JWT `typ=logout+jwt`, ES256) wysyłanego do aplikacji.
-      x-stan: zaproponowane
+      description: Treść `logout_token` (JWT `typ=logout+jwt`, ES256) wysyłanego do aplikacji; bez `nonce`.
+      x-stan: zaimplementowane
       type: object
-      required: [iss, aud, iat, jti, events]
+      required: [iss, aud, iat, exp, jti, events, sub]
       properties:
         iss: { type: string, format: uri }
         aud: { $ref: "#/components/schemas/IdentyfikatorKlienta" }
         iat: { type: integer }
+        exp: { type: integer }
         jti: { type: string }
         sub: { type: string, format: uuid }
-        sid: { type: string, format: uuid }
+        sid: { type: string, format: uuid, description: "Obecny tylko, gdy kończy się jedna sesja; bez niego kończą się wszystkie sesje konta." }
         events:
           type: object
           required: ["http://schemas.openid.net/event/backchannel-logout"]
           properties:
             "http://schemas.openid.net/event/backchannel-logout": { type: object }
-        nexus_reason:
-          type: string
-          enum: [haslo, blokada, usuniecie, wylogowanie, cofniecie]
-          description: Powód wylogowania; pole dodatkowe Home, nie część standardu.
     Dostep:
       type: object
       additionalProperties: false
