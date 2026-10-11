@@ -7,7 +7,7 @@ describe('mobileEndpoints', () => {
       clientId: 'nexus-mail-mobile',
       redirectUri: MOBILE_IDENTITY.redirectUri,
       issuer: 'https://danaco-nexus.pl',
-      mailTokenUrl: 'https://mail.nexus.danaco-core.pl/v1/me/mail-token',
+      mailTokenUrl: 'https://mail.danaco-nexus.pl/v1/me/mail-token',
     });
   });
 

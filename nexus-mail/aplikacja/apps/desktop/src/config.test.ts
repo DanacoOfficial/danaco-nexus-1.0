@@ -7,7 +7,7 @@ describe('desktopEndpoints', () => {
       clientId: 'nexus-mail-desktop',
       redirectUri: DESKTOP_IDENTITY.redirectUri,
       issuer: 'https://danaco-nexus.pl',
-      sessionUrl: 'https://mail.nexus.danaco-core.pl/.well-known/jmap',
+      sessionUrl: 'https://mail.danaco-nexus.pl/.well-known/jmap',
     });
   });
 

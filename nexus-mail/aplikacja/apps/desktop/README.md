@@ -51,7 +51,7 @@ Ikony pakietów powstają z generatora `packages/brand` (aktywny kierunek; znak 
 `tauri.conf.json` ma cele `deb`, `appimage`, `msi`, `dmg`; każdy buduje się na swoim systemie (job CI: Linux, Windows,
 macOS). `createUpdaterArtifacts` wymaga klucza wydania aktualizacji: `TAURI_SIGNING_PRIVATE_KEY` (plik) i
 `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`; klucz publiczny jest w konfiguracji, a aktualizacje czytają
-`https://mail.nexus.danaco-core.pl/desktop-releases/{{target}}-{{arch}}/{{current_version}}`.
+`https://mail.danaco-nexus.pl/desktop-releases/{{target}}-{{arch}}/{{current_version}}`.
 
 Podpisy kodu są przygotowane, ale bez certyfikatów pakiety zostają niepodpisane:
 

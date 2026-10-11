@@ -32,7 +32,7 @@ tłumaczone przez `describeError` na zwykły język z akcją (ponów, zaloguj si
 
 | Zmienna                            | Domyślnie                                                                  |
 | ---------------------------------- | -------------------------------------------------------------------------- |
-| `EXPO_PUBLIC_NEXUS_URL`            | `https://mail.nexus.danaco-core.pl` (sesja JMAP: `/.well-known/jmap`)      |
+| `EXPO_PUBLIC_NEXUS_URL`            | `https://mail.danaco-nexus.pl` (sesja JMAP: `/.well-known/jmap`)      |
 | `EXPO_PUBLIC_NEXUS_ISSUER`         | `https://danaco-nexus.pl` (Nexus Home)                                     |
 | `EXPO_PUBLIC_NEXUS_MAIL_TOKEN_URL` | `${EXPO_PUBLIC_NEXUS_URL}/v1/me/mail-token`                                |
 | `EXPO_PUBLIC_NEXUS_ASSISTANT_URL`  | adres usługi `assistant`                                                   |
