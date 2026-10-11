@@ -1,8 +1,10 @@
 package pl.danaco.nexus
 
 import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
 import androidx.activity.OnBackPressedCallback
+import androidx.appcompat.app.AlertDialog
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.lifecycleScope
 import com.getcapacitor.BridgeActivity
@@ -10,6 +12,7 @@ import kotlinx.coroutines.launch
 import pl.danaco.nexus.api.ApiException
 import pl.danaco.nexus.config.DeviceKeyStore
 import pl.danaco.nexus.config.NexusConfig
+import pl.danaco.nexus.notify.PushSetup
 import pl.danaco.nexus.notify.RunWatch
 import pl.danaco.nexus.overlay.EdgeTabService
 import pl.danaco.nexus.web.BridgeMessage
@@ -36,6 +39,8 @@ class MainActivity : BridgeActivity() {
         )
         if (savedInstanceState == null) openFromIntent(intent)
         verifyDeviceKey()
+        checkMinimumVersion()
+        PushSetup.refreshIfEnabled(this)
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -78,6 +83,31 @@ class MainActivity : BridgeActivity() {
             } catch (_: Exception) {
                 // Brak sieci – sprawdzenie przy następnym uruchomieniu.
             }
+        }
+    }
+
+    /**
+     * Pyta serwer, czy ta wersja aplikacji jest jeszcze obsługiwana. Wersja poniżej minimalnej dostaje
+     * okno z prośbą o aktualizację (odnośnik do instalatora), a brak odpowiedzi nie przeszkadza w pracy.
+     */
+    private fun checkMinimumVersion() {
+        lifecycleScope.launch {
+            val check = try {
+                Nexus.api(this@MainActivity).checkClientVersion(BuildConfig.VERSION_NAME)
+            } catch (_: Exception) {
+                return@launch
+            }
+            if (!check.updateRequired || isFinishing) return@launch
+            val builder = AlertDialog.Builder(this@MainActivity)
+                .setTitle("Aplikacja wymaga aktualizacji")
+                .setMessage(check.message)
+                .setNegativeButton("Później", null)
+            if (check.downloadPath.isNotBlank()) {
+                builder.setPositiveButton("Pobierz") { _, _ ->
+                    startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(NexusConfig.BASE_URL + check.downloadPath)))
+                }
+            }
+            builder.show()
         }
     }
 

@@ -58,14 +58,17 @@ def test_cli_nie_czyta_ustawien_z_plikow(tmp_path: Path) -> None:
     wykonywały polecenia — także w wywołaniach CLI poza piaskownicą (tłumaczenie, krótkie pytania).
     """
     from nexus import model_krotki
+    from nexus.miejsce_code_cli import polecenie_funkcji
     from nexus.tworczy import tlumaczenie
 
     kod = RunOptions(mode="code", workspace=tmp_path)
+    ustawienia = Settings()
+    miejsce_pytania = polecenie_funkcji(ustawienia, ustawienia.code_cli_miejsce_szybkie_pytanie)
     polecenia = (
         build_command(Settings(), tmp_path / "mcp.json", "abc", resume=False),
         build_command(Settings(), tmp_path / "mcp.json", "abc", resume=False, options=kod),
-        model_krotki.polecenie_cli(Settings(), "pytanie"),
-        tlumaczenie.ClaudeTranslator(Settings(), "en").command(),
+        model_krotki.polecenie_cli(miejsce_pytania, "pytanie"),
+        tlumaczenie.ClaudeTranslator(ustawienia, "en").command(),
     )
     for polecenie in polecenia:
         assert _option(polecenie, "--setting-sources") == "", polecenie

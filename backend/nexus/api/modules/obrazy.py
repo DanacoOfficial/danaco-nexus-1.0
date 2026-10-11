@@ -19,7 +19,7 @@ from pydantic import BaseModel, Field
 
 from nexus.api.auth import require_session
 from nexus.tools.base import FileRef
-from nexus.tworczy.zadania import job_registry, start_tool_job
+from nexus.tworczy.zadania import anuluj_zadanie, stan_zadania, start_tool_job
 
 router = APIRouter(prefix="/api/obrazy", tags=["obrazy"], dependencies=[Depends(require_session)])
 
@@ -70,8 +70,7 @@ async def capabilities(request: Request) -> dict[str, bool]:
 async def remove_background(payload: ImageRequest, request: Request) -> dict[str, Any]:
     """Usuwa tło (PNG z przezroczystością)."""
     arguments = {"file_ids": [payload.file_id], "fast": payload.fast}
-    job = await start_tool_job(request, "remove_background", arguments, [payload.file_id])
-    return job.payload()
+    return await start_tool_job(request, "remove_background", arguments, [payload.file_id])
 
 
 @router.post("/zmien-tlo", status_code=status.HTTP_202_ACCEPTED)
@@ -81,8 +80,7 @@ async def change_background(payload: BackgroundRequest, request: Request) -> dic
     file_ids = [
         value for value in (payload.file_id, payload.background_file_id, payload.original_file_id) if value
     ]
-    job = await start_tool_job(request, "change_background", arguments, file_ids)
-    return job.payload()
+    return await start_tool_job(request, "change_background", arguments, file_ids)
 
 
 def _decode_mask(data_url: str, target: Path) -> None:
@@ -124,28 +122,28 @@ async def erase(payload: EraseRequest, request: Request) -> dict[str, Any]:
         "radius": payload.radius,
     }
     try:
-        job = await start_tool_job(request, "erase_objects", arguments, [payload.file_id], extra_files=[mask])
+        return await start_tool_job(
+            request, "erase_objects", arguments, [payload.file_id], extra_files=[mask]
+        )
     except BaseException:
         mask_path.unlink(missing_ok=True)
         raise
-    return job.payload()
 
 
 @router.post("/powieksz", status_code=status.HTTP_202_ACCEPTED)
 async def upscale(payload: UpscaleRequest, request: Request) -> dict[str, Any]:
     """Powiększenie AI (Real-ESRGAN)."""
     arguments = {"file_ids": [payload.file_id], "scale": payload.scale, "model": payload.model}
-    job = await start_tool_job(request, "upscale_image", arguments, [payload.file_id])
-    return job.payload()
+    return await start_tool_job(request, "upscale_image", arguments, [payload.file_id])
 
 
 @router.get("/zadania/{job_id}")
 async def job_status(job_id: str, request: Request) -> dict[str, Any]:
     """Stan zadania: running, done (z plikami wynikowymi), failed albo cancelled."""
-    return job_registry(request.app).get(job_id, (await require_session(request)).owner_id).payload()
+    return await stan_zadania(request, job_id)
 
 
 @router.delete("/zadania/{job_id}")
 async def cancel_job(job_id: str, request: Request) -> dict[str, Any]:
     """Anuluje zadanie."""
-    return job_registry(request.app).cancel(job_id, (await require_session(request)).owner_id).payload()
+    return await anuluj_zadanie(request, job_id)

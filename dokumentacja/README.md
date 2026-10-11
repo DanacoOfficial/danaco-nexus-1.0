@@ -14,7 +14,6 @@ Zespół Nexusa, właściciel, polecenie `materialy-portalu` (treści portalu).
 |---|---|---|---|
 | `README.md` | ten opis | zespół (git) | tak |
 | `architektura/` | Danaco Nexus — Pakiet dokumentacji architektury | zespół (git) | tak |
-| `demo/` | Moduł Demo: piaskownica „Wypróbuj teraz” | zespół (git) | tak |
 | `eksploatacja/` | rejestr incydentów | zespół (git) | tak |
 | `integracje/` | integracje z innymi aplikacjami Nexus 1.0 | zespół (git) | tak |
 | `lejek/` | lejek sprzedażowy: UTM, zasada oceny, dziennik decyzji | zespół (git) | tak |

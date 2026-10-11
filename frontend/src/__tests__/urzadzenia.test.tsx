@@ -117,16 +117,16 @@ describe("klucze urządzeń", () => {
     await waitFor(() => expect(revokeDevice).toHaveBeenCalledWith("2"));
   });
 
-  it("typ bez gotowej aplikacji jest oznaczony „wkrótce” i nieaktywny", async () => {
+  it("typ bez gotowej aplikacji jest oznaczony „brak aplikacji” i nieaktywny", async () => {
     devices.mockResolvedValue([]);
     render(<DevicesPage />);
 
     const inne = await screen.findByRole("button", { name: /Inne urządzenie/ });
     expect((inne as HTMLButtonElement).disabled).toBe(true);
-    expect(inne.textContent).toContain("wkrótce");
+    expect(inne.textContent).toContain("brak aplikacji");
     const rozszerzenie = screen.getByRole("button", { name: /Rozszerzenie przeglądarki/ });
     expect((rozszerzenie as HTMLButtonElement).disabled).toBe(false);
-    expect(rozszerzenie.textContent).not.toContain("wkrótce");
+    expect(rozszerzenie.textContent).not.toContain("brak aplikacji");
   });
 
   it("podpowiedź dla innego urządzenia jest zdaniem dla człowieka, bez opisu nagłówka HTTP", () => {

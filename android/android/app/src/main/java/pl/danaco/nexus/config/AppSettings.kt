@@ -29,6 +29,24 @@ class AppSettings(context: Context) {
         get() = prefs.getBoolean("powiadomienia_zadan", true)
         set(value) = prefs.edit { putBoolean("powiadomienia_zadan", value) }
 
+    /** Powiadomienia push przez UnifiedPush zamiast okresowego odpytywania serwera. */
+    var push: Boolean
+        get() = prefs.getBoolean("push", false)
+        set(value) = prefs.edit { putBoolean("push", value) }
+
+    /** Adres push zapisany na serwerze (pusty – urządzenie nie jest zarejestrowane). */
+    var pushEndpoint: String
+        get() = prefs.getString("push_adres", "").orEmpty()
+        set(value) = prefs.edit { putString("push_adres", value) }
+
+    /** Ostatni stan rejestracji push do pokazania w ustawieniach (pusty – brak uwag). */
+    var pushStatus: String
+        get() = prefs.getString("push_stan", "").orEmpty()
+        set(value) = prefs.edit { putString("push_stan", value) }
+
+    /** Push jest czynny, gdy włączono go w ustawieniach i serwer ma adres tego urządzenia. */
+    val pushActive: Boolean get() = push && pushEndpoint.isNotBlank()
+
     /** Wybrany głos rozmowy (pusty – domyślny głos serwera). */
     var voice: String
         get() = prefs.getString("glos", "").orEmpty()

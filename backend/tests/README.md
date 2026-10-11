@@ -14,6 +14,7 @@ Zespół Nexusa (programiści i agenci) oraz bramka wydań `deploy/wydania`.
 |---|---|---|---|
 | `README.md` | ten opis | zespół (git) | tak |
 | `biuro_pomoc.py` | Wspólne atrapy testów modułu biuro: zalogowany klient API, serwer IMAP/SMTP, serwer CalDAV | zespół (git) | tak |
+| `code_cli_atrapa.py` | Atrapa polecenia ``danaco-code-cli polecenie`` dla miejsc funkcji pomocniczych modelu | zespół (git) | tak |
 | `conftest.py` | Wspólne dane testów: syntetyczne skany, kontekst narzędzi, ustawienia | zespół (git) | tak |
 | `fake_claude.py` | Atrapa Claude Code CLI dla testów (``claude -p --output-format stream-json``) | zespół (git) | tak |
 | `home_atrapa.py` | Atrapa Nexus Home dla testów Nexusa: punkty z umowy kont (``repozytorium/umowy/konta/openapi.yaml``) | zespół (git) | tak |
@@ -41,6 +42,8 @@ Zespół Nexusa (programiści i agenci) oraz bramka wydań `deploy/wydania`.
 | `test_dokumentacja_ukladu.py` | Dokumentacja operacyjna opisuje układ ns341156, a nie dawny układ katalogu projektu (Z78) | zespół (git) | tak |
 | `test_dopiski.py` | Wiadomości dopisane w trakcie pracy agenta (``nexus.dopiski``) | zespół (git) | tak |
 | `test_dzienniki.py` | Dzienniki aplikacji bez pełnych adresów e-mail: skrzynki, poczta portalu i kolejka korespondencji | zespół (git) | tak |
+| `test_dzienniki_json.py` | Dzienniki JSON: pola stałe, kontekst zadania, maskowanie adresów i tokenów | zespół (git) | tak |
+| `test_dzierzawa_powiadomienia.py` | Dzierżawa procesu i proces powiadomień: jedna instancja słucha kanału | zespół (git) | tak |
 | `test_edycja_plikow.py` | Edycja plików rozmów: odczyt i zapis treści z kontrolą If-Match (plan 8.2, decyzja 2.3) | zespół (git) | tak |
 | `test_edycja_plikow_kod.py` | Zapis pliku z okna (decyzja 2.3: nadpisanie) – część serwera Kodu | zespół (git) | tak |
 | `test_file_service.py` | Pliki widziane przez narzędzia: tylko pliki konta, dla którego pracuje narzędzie | zespół (git) | tak |
@@ -54,6 +57,7 @@ Zespół Nexusa (programiści i agenci) oraz bramka wydań `deploy/wydania`.
 | `test_integralnosc_wydania.py` | Integralność wersji (Z52): manifest SHA-256 budowy i kontrola cykliczna produkcji i przedsionka | zespół (git) | tak |
 | `test_izolacja_kont.py` | Izolacja kont: rozmowy, pliki i przebiegi widzi wyłącznie ich właściciel | zespół (git) | tak |
 | `test_jednostki_systemd.py` | Jednostki systemd z szablonów i wartości serwera ns341156 | zespół (git) | tak |
+| `test_jednostki_procesow.py` | Szablony jednostek procesów media, powiadomień i alarmów z szablonów platformy | zespół (git) | tak |
 | `test_jezyk_witryny.py` | Bramka języka tekstów witryny (``deploy/seo/jezyk_witryny.py``, karta 6.7) | zespół (git) | tak |
 | `test_kanaly.py` | Kanały dla wyszukiwarek: mapa witryny, robots.txt i zgodność obu z trasowaniem portalu | zespół (git) | tak |
 | `test_katalog_serwera.py` | Katalog programów serwera przed wydaniem: skille, ścieżki i działanie programów | zespół (git) | tak |
@@ -61,11 +65,19 @@ Zespół Nexusa (programiści i agenci) oraz bramka wydań `deploy/wydania`.
 | `test_katalogi_danych.py` | Katalogi danych kont i katalogi robocze jako ustawienia (przeprowadzka na ns341156) | zespół (git) | tak |
 | `test_klon_piaskownica.py` | Klon repozytorium modułu Kod idzie przez piaskownicę: czyste środowisko, sieć przez pośrednika (Z74) | zespół (git) | tak |
 | `test_kod_terminal.py` | Terminal pomocniczy modułu Kod: wykonanie polecenia w projekcie i jego granice | zespół (git) | tak |
+| `test_kolejka_priorytety.py` | Priorytety kolejki, ponowienia błędów przejściowych, zadania martwe, pule rozmów, widok kolejki | zespół (git) | tak |
+| `test_klienci_aktualizacje.py` | Wersje minimalne klientów i kanał aktualizacji Nexus Desktop | zespół (git) | tak |
+| `test_magazyn.py` | Magazyn plików: dysk i S3 (klient w pamięci), wybór z konfiguracji, migracja plików | zespół (git) | tak |
+| `magazyn_s3_pomoc.py` | Klient S3 w pamięci do testów magazynu | zespół (git) | tak |
+| `test_porzadki_migawki.py` | Proces porządków i migawki zapisów sesji CLI | zespół (git) | tak |
+| `test_skalowanie.py` | Dzierżawa gniazda komputera, limit strumieni, pule połączeń, klienci procesów mowy i indeksowania | zespół (git) | tak |
+| `test_zdarzenia_sse.py` | Schemat zdarzeń SSE jako jedno źródło typów serwera i klientów | zespół (git) | tak |
 | `test_kolejka_zadan.py` | Kolejka zadań od strony klienta: miejsce zadania w kolejce i czas oczekiwania na start (S21) | zespół (git) | tak |
 | `test_komentarze_historia.py` | Zapadka komentarzy z narracją historii i datami w kodzie klientów (Z87) | zespół (git) | tak |
 | `test_konfiguracja_cli.py` | Konfiguracja Claude Code CLI agenta (plan naprawczy, część G): flagi, plik ``--settings``, | zespół (git) | tak |
 | `test_konta_claude.py` | Kilka kont Claude w profilu CLI: wybór, przerwy po limicie i przejście przebiegu na inne konto | zespół (git) | tak |
 | `test_konto.py` | Ustawienia konta: profil z Nexus Home, preferencje, sesje i eksport danych | zespół (git) | tak |
+| `test_miejsce_code_cli.py` | Szybkie pytanie, tłumacz i kontrola kont: program Claude, model i instrukcja z miejsc Code CLI | zespół (git) | tak |
 | `test_kontrole.py` | Rejestr kontroli diagnostyki w modułach ``nexus.kontrole``, tryb cykliczny i pętle produkcyjne | zespół (git) | tak |
 | `test_kontrole_konfiguracja.py` | Kontrola „pliki konfiguracji”: ręczne kopie „*.przed-*” w katalogu konfiguracji dają ostrzeżenie | zespół (git) | tak |
 | `test_kontrole_limit_czasu.py` | Kontrola „limit czasu zadania”: różnica wobec wartości domyślnej musi mieć zapisaną decyzję | zespół (git) | tak |
@@ -77,12 +89,15 @@ Zespół Nexusa (programiści i agenci) oraz bramka wydań `deploy/wydania`.
 | `test_kredyty.py` | Kredyty konta: cennik pracy w Nexusie i rozliczenie w księdze Nexus Home | zespół (git) | tak |
 | `test_licznik_logowan.py` | Licznik nieudanych prób logowania nie zostawia w pamięci wpisów, które niczego nie blokują | zespół (git) | tak |
 | `test_limit_zadan_komunikat.py` | Komunikat odmowy przy pełnym limicie zadań naraz (audyt 7.15, karta 4.16) | zespół (git) | tak |
+| `test_metryki_alarmy.py` | Metryki Prometheus, punkt gotowości, identyfikator żądania i alarmy progowe | zespół (git) | tak |
 | `test_marka_w_repozytorium.py` | Pakiety marki w gicie (Z61): lekkie źródła wymagane przez interfejs, bez renderów i nagrań | zespół (git) | tak |
 | `test_materialy_daty.py` | Daty materiałów portalu z nagłówka pliku (``opublikowano``, ``zmieniono``) | zespół (git) | tak |
 | `test_materialy_portalu_tresci.py` | Treści portalu w ``dokumentacja/portal`` (karta 6.9): tytuły SEO 30–60 znaków, kontrakt adresów stron | zespół (git) | tak |
 | `test_materialy_prerender.py` | Prerender po publikacji materiału (``nexus.portal.prerender``) i kontrola ``deploy/seo/surowy.py`` | zespół (git) | tak |
 | `test_materialy_przyklady.py` | Pliki przykładowe witryny (karty 6.4 i 6.9): każdy odnośnik ``/przyklady/…`` w treściach portalu | zespół (git) | tak |
 | `test_miniatury_usuwanie.py` | Usunięcie pliku kasuje też jego miniaturę; sprzątanie usuwa miniatury plików, których już nie ma | zespół (git) | tak |
+| `test_migracje.py` | Migracje schematu (Alembic): pusta baza, baza sprzed migracji, zgodność z modelami, start procesów | zespół (git) | tak |
+| `test_migracje_dodajace.py` | Rewizje po początkowej są wyłącznie dodające: starsza wersja działa na nowszym schemacie | zespół (git) | tak |
 | `test_most_mcp.py` | Most do serwera MCP: przelotka w piaskownicy ↔ gniazdo ↔ serwer narzędzi na zewnątrz | zespół (git) | tak |
 | `test_narzedzie_srodowisko.py` | Narzędzie ``srodowisko`` (strefy środowisk: Windows) z atrapą usługi ``danaco-srodowiska`` | zespół (git) | tak |
 | `test_nexus_cli.py` | `deploy/nexus-cli.sh` uruchamia kod wersji etapu, a nie drzewa roboczego | zespół (git) | tak |
@@ -125,17 +140,19 @@ Zespół Nexusa (programiści i agenci) oraz bramka wydań `deploy/wydania`.
 | `test_rozszerzenie.py` | Testy modułu API rozszerzenia przeglądarki | zespół (git) | tak |
 | `test_ruch_kopia.py` | Kopia kodu referencyjnego pakietu ruchu w interfejsie nie rozjeżdża się z pakietem | zespół (git) | tak |
 | `test_scena_hero.py` | Scena hero strony produktu: wycinek filmu budowany przy zasobach (frontend/scripts/scena-hero.py) | zespół (git) | tak |
-| `test_schemat_dodajacy.py` | Zmiany schematu bazy są wyłącznie dodające — starsza wersja musi działać na nowszym schemacie | zespół (git) | tak |
 | `test_sciezki_instalacji.py` | Ścieżki instalacji w ustawieniach: domyślnie układ serwera ns341156, nadpisywane zmiennymi | zespół (git) | tak |
 | `test_sciezki_programow.py` | Ścieżki programów serwera: /danaco-nexus/danaco-programs według dziedzin, usługi samego Nexusa w /danaco-nexus/danaco-services | zespół (git) | tak |
 | `test_serwer_narzedzi_bledy.py` | Serwer narzędzi MCP: nieoczekiwany błąd narzędzia nie przekazuje modelowi i klientowi wnętrza serwera | zespół (git) | tak |
 | `test_sesja_bez_konta.py` | Sesja okna albo klucz urządzenia konta, którego Nexus Home już nie zna, nie dostaje żadnych danych | zespół (git) | tak |
 | `test_skrzynki.py` | Moduł skrzynek: założenie przy opłaconym planie, nazwy i kolizje, wyłączony moduł (atrapa Stalwarta) | zespół (git) | tak |
+| `test_slady.py` | Ślady OpenTelemetry: identyfikator śladu to run_id, rodzic przechodzi do serwera MCP | zespół (git) | tak |
+| `test_stronicowanie.py` | Stronicowanie listy rozmów i historii rozmowy | zespół (git) | tak |
 | `test_skrzynki_api.py` | Trasy ``/api/poczta/skrzynki``: izolacja kont i moduł wyłączony bez ustawień Stalwarta | zespół (git) | tak |
 | `test_skrzynki_klient.py` | Klient API zarządzania Stalwarta: kształt wywołań JMAP i obsługa błędów (atrapa HTTP) | zespół (git) | tak |
 | `test_skrzynki_uzgodnienie.py` | Cykl życia skrzynek: wstrzymanie po wygaśnięciu subskrypcji, eksport i skasowanie po 30 dniach | zespół (git) | tak |
 | `test_speech.py` | Testy transkrypcji mowy (faster-whisper) | zespół (git) | tak |
 | `test_srodowisko.py` | Plik `.env.example` musi dać się wczytać i powłoką, i systemd | zespół (git) | tak |
+| `test_assetlinks.py` | Testy `/.well-known/assetlinks.json` (odciski aplikacji Android) i flagi `GET /api/urzadzenia/nexus-one` | zespół (git) | tak |
 | `test_start.py` | Testy modułu „start”: pobieranie instalatorów, Web Push, zadania w toku, tryb osadzony | zespół (git) | tak |
 | `test_start_cli_sprzatanie.py` | Nieudany start CLI nie zostawia otwartego mostu MCP ani katalogów zadania | zespół (git) | tak |
 | `test_sumy_programow.py` | Sumy programów agenta w rejestrze katalogu (Z80): skrypt Operatora i kontrola doctor | zespół (git) | tak |
@@ -154,7 +171,7 @@ Zespół Nexusa (programiści i agenci) oraz bramka wydań `deploy/wydania`.
 | `test_wznowienie_bez_sesji.py` | Wznowienie przebiegu, którego zapis sesji CLI nie przetrwał, przekazuje modelowi treść zadania | zespół (git) | tak |
 | `test_wznowienie_rozliczenie.py` | Wznowiony przebieg nie obciąża drugi raz za wywołania narzędzi rozliczone przed wznowieniem | zespół (git) | tak |
 | `test_xml_bezpieczny.py` | XML z sieci (WebDAV, CalDAV, arXiv) rozbierany przez defusedxml — bez encji i odwołań zewnętrznych | zespół (git) | tak |
-| `test_zadania_modulow_limit.py` | Rejestr zadań modułów twórczych: miejsce zwalniają zadania zakończone, bez limitu na konto | zespół (git) | tak |
+| `test_zadania_modulow.py` | Zadania modułów twórczych w bazie: kolejka, odzyskiwanie po restarcie, proces media | zespół (git) | tak |
 | `test_zaleznosci_npm.py` | Zależności npm: wersje z poprawkami podatności i skan osv-scanner wszystkich blokad | zespół (git) | tak |
 | `test_zasoby_biblioteki.py` | Biblioteki materiałów serwera: wykaz i wstawianie do szkicu strony | zespół (git) | tak |
 | `test_zaznaczanie.py` | Zaznaczanie obiektu myszką: prośba agenta (``ask_user_selection``) i moduł „Wycinanie” | zespół (git) | tak |

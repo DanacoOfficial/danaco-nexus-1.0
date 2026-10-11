@@ -85,6 +85,8 @@ deploy/wydania/*.env
 # kopii usunął właściciel). Nowy plik z pakietu do gita — przez wyjątek niżej;
 # plik powyżej 1 MB zatrzymuje backend/tests/test_marka_w_repozytorium.py.
 /marka/*
+!/marka/README.md
+!/marka/design-tokens
 !/marka/design-system/
 /marka/design-system/*
 !/marka/design-system/DESIGN_SYSTEM.md

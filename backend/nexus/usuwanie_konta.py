@@ -19,6 +19,7 @@ from typing import Any
 import httpx
 from sqlalchemy import delete, func, select, update
 
+from nexus import migawki_sesji
 from nexus.config import Settings
 from nexus.db import (
     ADMIN_OWNER,
@@ -48,7 +49,7 @@ from nexus.models.push import PushSubscription
 from nexus.models.research import KnowledgeCollection, KnowledgeNote, KnowledgeSource, ResearchReport
 from nexus.models.ustawienia import UstawieniaKonta
 from nexus.nexus_one import chmura as oidc_chmura
-from nexus.storage import FileStorage, katalog_miniatur
+from nexus.storage import create_storage
 
 logger = logging.getLogger(__name__)
 
@@ -171,12 +172,13 @@ async def usun_dane_konta(
         await oidc_chmura.oznacz_konto(session, owner)
         wynik.update(rozmowy=len(rozmowy), pliki=len(pliki_na_dysku), kolekcje=len(kolekcje))
 
-    magazyn = FileStorage(settings.files_dir, katalog_miniatur(settings.cache_dir))
+    magazyn = create_storage(settings)
     for rekord in pliki_na_dysku:
         try:
-            magazyn.delete(rekord)
+            await asyncio.to_thread(magazyn.delete, rekord)
         except OSError as blad:
             logger.warning("Plik %s konta %s został na dysku: %s", rekord.id, owner, blad)
+    await _krok("migawki sesji", asyncio.to_thread(migawki_sesji.usun_migawki_konta, magazyn, owner))
 
     await _krok("indeks wektorowy", _usun_z_indeksu(settings, owner))
     await _krok("strony", asyncio.to_thread(_usun_strony, settings, owner))
@@ -200,15 +202,9 @@ async def _krok(nazwa: str, zadanie: Any) -> None:
 
 
 async def _usun_z_indeksu(settings: Settings, owner: uuid.UUID) -> None:
-    from nexus.knowledge import KnowledgeBase
+    from nexus.knowledge import baza_wiedzy
 
-    baza = KnowledgeBase(
-        settings.qdrant_url,
-        settings.qdrant_collection,
-        settings.embedding_model,
-        settings.cache_dir / "fastembed",
-    )
-    await asyncio.to_thread(baza.usun_konto, owner)
+    await asyncio.to_thread(baza_wiedzy(settings).usun_konto, owner)
 
 
 def _usun_strony(settings: Settings, owner: uuid.UUID) -> None:
@@ -303,15 +299,15 @@ async def usun_osierocone_miniatury(settings: Settings, database: Database) -> i
     usuwania pliku. Spis katalogu idzie przed zapytaniem do bazy: miniatura pliku dodanego
     w międzyczasie nie trafia do spisu, więc nie zniknie.
     """
-    katalog = katalog_miniatur(settings.cache_dir)
-    miniatury = {sciezka.stem: sciezka for sciezka in katalog.glob("*.jpg")}
+    magazyn = create_storage(settings)
+    miniatury = await asyncio.to_thread(magazyn.thumbnail_ids)
     if not miniatury:
         return 0
     async with database.session() as session:
         pliki = {identyfikator.hex for identyfikator in (await session.scalars(select(StoredFile.id))).all()}
-    osierocone = [sciezka for nazwa, sciezka in miniatury.items() if nazwa not in pliki]
-    for sciezka in osierocone:
-        sciezka.unlink(missing_ok=True)
+    osierocone = [nazwa for nazwa in miniatury if nazwa not in pliki]
+    for nazwa in osierocone:
+        await asyncio.to_thread(magazyn.delete_thumbnail, uuid.UUID(hex=nazwa))
     return len(osierocone)
 
 

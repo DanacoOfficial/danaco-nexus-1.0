@@ -1,5 +1,5 @@
 // Treść stron stałych portalu (Oferta, Funkcje, Kontakt) i pytań na stronie cennika.
-// Samych planów tu nie ma: cennik bierze je z serwera (`/api/platnosci/plany`), bo cena,
+// Samych planów tu nie ma: cennik bierze je z serwera (`/api/platnosci/cennik`), bo cena,
 // dostępność i zakres planu zmieniają się w katalogu płatności, a nie w tekście strony.
 // Materiał redakcyjny trzymany osobno od układu – zmiana tekstu nie wymaga zmian w komponentach.
 

@@ -257,7 +257,7 @@ równoległy: testy kasują wspólną bazę, więc biegnie sekwencyjnie.
 Wydanie zabiera ze sobą **źródła klientów** (`zrodla/`): `frontend/src`, `frontend/scripts`,
 pliki konfiguracyjne budowy, `desktop/src`, `extension` i `android/scripts`. Do 21 września
 artefakt miał `frontend/dist` bez map źródeł i nie dawało się z niego odtworzyć tego, z czego
-powstał; kopia zapasowa serwera obejmuje dane użytkowników, nie repozytorium. Koszt jest
+powstał; repozytorium chroni wyłącznie git. Koszt jest
 niewielki (`frontend/src` 2,4 MB, lekkie źródła marki z gita ok. 1,6 MB, reszta poniżej 0,4 MB),
 a wydanie przestaje być ślepą kopią. Ze źródeł marki wydanie bierze tylko pliki śledzone przez gita
 (`git ls-files marka`, Z61) — rendery i nagrania pakietów marki to materiały, a ich wynik jest już
@@ -358,10 +358,11 @@ z tego samego commita i z jedną wersją dla wszystkich — do `<wersja>/pobiera
 | Klient | Skrypt | Warunek | Plik w wersji |
 |---|---|---|---|
 | rozszerzenie przeglądarki | `extension/buduj.sh` | zawsze | `pobieranie/nexus-rozszerzenie.zip` |
-| Nexus Desktop (Windows) | `desktop/buduj.sh`, podpis `desktop/podpisz.sh` (Z48) | certyfikat Authenticode `NEXUS_PODPIS_PFX` i `NEXUS_PODPIS_HASLO_PLIK` — decyzja D23 | `pobieranie/nexus-desktop-setup.exe` |
-| Android | `deploy/android/buduj-apk.sh` z testami; odcisk certyfikatu porównany z opublikowanym (Z49) | klucz podpisu `KLUCZE` (domyślnie `aplikacja/produkcja/konfiguracja/android-keystore`) — decyzja D24 | `pobieranie/nexus-android.apk` |
+| Nexus Desktop (Windows) | `desktop/buduj.sh`; podpis hakiem electron-builder `desktop/podpis-hak.js` → `desktop/podpisz.sh` (aplikacja, `elevate.exe`, deinstalator, instalator) | certyfikat Authenticode: `NEXUS_PODPIS_PFX` i `NEXUS_PODPIS_HASLO_PLIK`, domyślnie `podpis-authenticode.pfx` i `.haslo` w katalogu sekretów produkcji — decyzja D23 | `pobieranie/nexus-desktop-setup.exe` |
+| Android | `deploy/android/buduj-apk.sh` z testami; odcisk certyfikatu porównany z opublikowanym (Z49) | klucz podpisu `KLUCZE`, domyślnie `android-keystore/` w katalogu sekretów produkcji (jedyna lokalizacja) — decyzja D24 | `pobieranie/nexus-android.apk` |
 
-Bez certyfikatu albo klucza klient jest **pomijany**: na ekranie i w dzienniku stoi np.
+Katalog sekretów produkcji to `NEXUS_SEKRETY_PRODUKCJI` (hak wydań podaje `sekrety_etapu produkcja`, domyślnie
+`/etc/danaco/secrets/danaco-nexus-1.0/nexus/production`). Bez certyfikatu albo klucza klient jest **pomijany**: na ekranie i w dzienniku stoi np.
 `pominięty — pulpit: brak certyfikatu Authenticode (NEXUS_PODPIS_PFX, decyzja D23) — …`, a bramka
 idzie dalej. Niepodpisany instalator ani APK podpisane innym kluczem do wydania nie trafia.
 `NEXUS_PODPIS_PFX` albo `KLUCZE` wskazane wprost, ale nieczytelne, to błąd bramki: konfiguracja
@@ -376,19 +377,26 @@ kroku). `buduj.mjs` przerywa budowę, gdy manifest daje dostęp do wszystkich st
 `host_permissions` albo ma `content_scripts` (dostęp do stron tylko na żądanie,
 `optional_host_permissions`).
 
-`pobieranie/MANIFEST.json`: `commit`, `wersja`, `opis`, `pliki` (nazwa, rozmiar, sha256) i
+`pobieranie/MANIFEST.json`: `commit`, `wersja`, `opis`, `pliki` (nazwa, rozmiar, sha256, a przy instalatorze
+i APK `podpisany: true`) i
 `pominiete` (klient, powód). Katalog obejmuje `MANIFEST.sha256` wersji (Z52), więc paczkę zmienioną
 po budowie wykrywa promocja i kontrola integralności.
 
 **Publikacja w `/pobierz`** idzie razem z wersją. Przy `NEXUS_POBIERANIE_Z_WYDANIA=1` (konfiguracja
-etapu) API serwuje plik z `pobieranie/` wersji, na której stoi etap, przed plikiem z
-`<dane>/pobieranie`, a `GET /pobierz` podaje przy nim `version`, `version_name`, `commit` i
-`sha256` z manifestu. Promocja i cofnięcie zmieniają paczki jednym przełączeniem dowiązania — bez
-kopiowania i bez chwili, w której plik jest podmieniony do połowy. Plik wersji o sumie innej niż w
-manifeście nie jest serwowany wcale. Plików, których wersja nie ma (np. instalatora do D23), API
-dalej szuka w `<dane>/pobieranie` — bez wersji i commita w odpowiedzi. Przełącznik jest domyślnie
-wyłączony: nowa paczka rozszerzenia (1.0.N, dostęp do stron na żądanie) zastąpi tę, którą klienci
-pobierają dziś (0.1.0) — decyzje D04 i D22. Włącza się go najpierw w przedsionku.
+etapu) API serwuje **wyłącznie** pliki z `pobieranie/` wersji, na której stoi etap, a `GET /pobierz` podaje przy
+nich `version`, `version_name`, `commit` i `sha256` z manifestu. Katalog `<dane>/pobieranie` nie jest wtedy
+czytany: instalator i APK bez znacznika `podpisany` w manifeście (albo nieobecne w wersji) są „jeszcze
+niedostępne”, a plik o rozmiarze innym niż w manifeście nie jest serwowany wcale. Sum nie liczy się przy żądaniu —
+zgodność plików z manifestem pilnuje `MANIFEST.sha256` wersji (promocja i kontrola integralności). Promocja i
+cofnięcie zmieniają paczki jednym przełączeniem dowiązania, bez kopiowania i bez chwili, w której plik jest
+podmieniony do połowy.
+
+Włączenie (krok operatora, niewykonany): w przedsionku `NEXUS_POBIERANIE_Z_WYDANIA=1` w `nexus.env` etapu →
+restart usługi → `curl -s https://test.danaco-nexus.pl/pobierz` (rozszerzenie z wersją i commitem; pulpit i Android
+`available: false`, dopóki nie ma certyfikatu i klucza) → pobranie i sprawdzenie paczek → ten sam przełącznik w
+`produkcja.env`/`nexus.env` produkcji. Cofnięcie: `0` i restart (wraca dotychczasowa droga z `<dane>/pobieranie` i
+`SUMY.json`). Przełącznik jest domyślnie wyłączony: nowa paczka rozszerzenia (1.0.N, dostęp do stron na żądanie)
+zastąpi tę, którą klienci pobierają dziś (0.1.0) — decyzje D04 i D22.
 
 Stały identyfikator rozszerzenia (pole `key` albo identyfikator sklepu) czeka na decyzję D22 (kanał
 dystrybucji: ZIP z `/pobierz` czy Chrome Web Store).
@@ -447,6 +455,11 @@ z haków `aplikacja.sh` wersji:
 2. **Język witryny sprawdzony** (na produkcję; na przedsionek ostrzeżenie). `WYDANIE-JEZYK` musi mieć
    `wynik=sprawdzony`; `niedostepny`, `pominiety` i brak pliku to odmowa (kod 1), z poleceniem naprawy
    („Prerender i język witryny” w „Kroki budowy”). Obejście: `NEXUS_WYPCHNIJ_BEZ_JEZYKA=1`.
+2a. **Jednostki procesów w systemie.** Hak `sprawdz_jednostki_procesow` pyta `systemctl cat` o jednostki, bez
+   których wersja nie wykona swoich zadań: produkcja `danaco-nexus-media`, `danaco-nexus-powiadomienia`,
+   `danaco-nexus-porzadki` i `danaco-nexus-alarmy.timer`, przedsionek `…-media-przedsionek` i `…-powiadomienia-przedsionek`. Brak
+   którejkolwiek to odmowa (kod 1) z listą braków; jednostki instaluje platforma (`platforma/jednostki/instaluj.sh`),
+   więc kod nie trafia na serwer przed usługami, które mają go wykonywać. Kontrola obejmuje też `--pilne`.
 3. **Na produkcję tylko `origin/main`.** Commit wersji (`WYDANIE-COMMIT`) musi być przodkiem
    `origin/main` (po `git fetch origin`; przez sudo git biegnie jako `SUDO_USER`, właściciel
    repozytorium). Wyjątek: `--pilne`, zapisane w dzienniku promocji z nazwą zlecającego. Czy tryb
@@ -458,12 +471,16 @@ z haków `aplikacja.sh` wersji:
    i brama (`repozytorium/platforma/caddy/*.caddy` wobec `/etc/caddy/witryny`) porównywane
    z zainstalowanymi (`SPRAWDZ_PLATFORME=1` w `nexus.conf`); różnica to ostrzeżenie — platformę
    wdraża się osobno (Z04).
+5a. **Migracja schematu** kodem nowej wersji (`deploy/nexus-cli.sh schemat --migruj`), przed indeksami
+   i przed przełączeniem; procesy usług schematu nie zmieniają. Przedsionek migruje w kontrolach etapu,
+   produkcja w kroku `przed_przelaczeniem_aplikacji`. Błąd — odmowa, etap zostaje bez zmian.
+   `NEXUS_WYDANIE_MIGRACJA=0` pomija krok świadomie; wersja bez polecenia — krok pominięty.
 6. **Indeksy schematu** kodem nowej wersji, zanim przyjmie ruch: `deploy/nexus-cli.sh schemat
    --indeksy` z `NEXUS_PRODUKCJA_WERSJA` wskazującym wersję (Z21). Błąd — odmowa, produkcja zostaje.
    Wersja bez tego polecenia — krok pominięty; `NEXUS_WYDANIE_INDEKSY=0` pomija go świadomie.
 7. **Przełączenie i przeładowanie** (punkty przywracania, dowiązanie, restart obu jednostek).
 8. **Test dymny** `wydania/dym.sh nexus <etap>` z hakiem `dym_aplikacji`: do 60 s (`DYM_LIMIT_S`) na obie aktywne jednostki
-   i `GET /api/health` 200 ze statusem `ok`, strona główna 200 z HTML, początek logowania kontem
+   `GET /api/health` 200 ze statusem `ok`, `GET /api/ready` 200 (PostgreSQL i Valkey odpowiadają), strona główna 200 z HTML, początek logowania kontem
    Nexus Home (`GET /api/auth/home/zaloguj` — 302 do `/oauth/authorize` Home z klientem `nexus-web`)
    i `GET /api/auth/me` bez sesji — 401 (bez zadań agenta, bez kredytów). Nexus nie ma własnych kont,
    więc test nie loguje się hasłem; etap bez `NEXUS_HOME_URL` nie przechodzi testu.
@@ -527,9 +544,9 @@ cofa razem z kodem, bo każda wersja ma własne `.venv`.
 Punkty cofnięcia opisuje rozdział niżej (`przywracanie/1…20` i `przywracanie/bazowa`).
 Cofnięcie jest przestawieniem dowiązania i restartem usługi, więc trwa sekundy i nie
 wymaga budowania. Dane i baza nie są cofane — wydanie zmienia wyłącznie kod.
-Dlatego zmiany schematu bazy są wyłącznie dodające (nowa tabela albo nowa kolumna z `DEFAULT`
-lub bez `NOT NULL`), żeby wydanie, do którego wraca `cofnij.sh`, działało na nowszym schemacie —
-kolumny z list `COLUMNS` sprawdza w bramce `backend/tests/test_schemat_dodajacy.py`.
+Dlatego rewizje Alembic po początkowej są wyłącznie dodające (nowa tabela albo nowa kolumna z `DEFAULT`
+lub bez `NOT NULL`), żeby wydanie, do którego wraca `cofnij.sh`, działało na nowszym schemacie; kod
+akceptuje bazę nowszą od siebie. Zasadę sprawdza w bramce `backend/tests/test_migracje_dodajace.py`.
 
 ## Układ aplikacji
 
@@ -570,7 +587,7 @@ z wersją kasuje jej dziennik budowy — po katalogu, którego nie ma, dziennik 
 
 ## Hasło do przedsionka
 
-Caddy czyta je z `/danaco-nexus/danaco-config/secrets/danaco-nexus-1.0/caddy/przedsionek-haslo` (wiersz `<login> <hasz bcrypt>`;
+Caddy czyta je z `/etc/danaco/secrets/danaco-nexus-1.0/caddy/przedsionek-haslo` (wiersz `<login> <hasz bcrypt>`;
 hasz robi `caddy hash-password`), wstawiając plik dyrektywą `import` w witrynie
 `test.danaco-nexus.pl` (`repozytorium/platforma/caddy/danaco-nexus.caddy`). Brak tego pliku nie wyłącza
 samego przedsionka, tylko **całą konfigurację Caddy**: `import` nieistniejącego pliku to
@@ -638,7 +655,7 @@ z parametrami tej instancji (`NEXUS_CHMURA_OCC`, `NEXUS_CHMURA_KONTO`, `_KATALOG
 w `przedsionek.env`). Wszystkie te zmienne ustawia `deploy/chmura/przedsionek.sh`; `przedsionek-zaloz.sh`
 zgłasza błąd, gdy przy ustawionym `NEXUS_CHMURA_URL` którejś brakuje albo wskazuje produkcję — wtedy
 przedsionek zakładałby konta w chmurze produkcji. Pusty `NEXUS_CHMURA_URL` wyłącza chmurę w przedsionku.
-Chmura testowa nie ma Valkey (baza 1 należy do chmury produkcji) i nie trafia do kopii zapasowej — to dane
+Chmura testowa nie ma Valkey (baza 1 należy do chmury produkcji) — to dane
 próbne. Kontem właściciela przedsionka chmura testowa pracuje na swoim koncie technicznym `admin`, nie na
 plikach produkcji.
 

@@ -20,9 +20,9 @@
 | **Odbiorcy** | projektant · autor treści strony produktu · wykonawca obrazów (Midjourney, SDXL, Flux, DALL·E) |
 | **Przeznaczenie** | Dokument daje gotowe, powtarzalne prompty do dziesięciu obrazów atmosferycznych marki wraz z parametrami i kryteriami przyjęcia. |
 | **Zakres** | Hero · Dashboard · OCR · AI Assistant · Knowledge Base · File Processing · Wspomnienia · Twórczość · Podróże i plany · Wieczór i rozrywka; różnice składni generatorów; wspólne przyrostki stylu; ocena próbek SDXL-Turbo. |
-| **Poza zakresem** | Zasady stylu ilustracji wektorowych i fotografii — [Księga marki](../branding/BRAND_GUIDE.md) rozdz. 6 i 7; układ strony produktu — zespół strony produktu. |
-| **Dokument nadrzędny** | [Księga marki](../branding/BRAND_GUIDE.md) |
-| **Dokumenty powiązane** | [Księga marki — styl ilustracji](../branding/BRAND_GUIDE.md#6-styl-ilustracji) · [Plansza porównawcza próbek](../branding/ilustracje/sdxl/plansza-porownawcza.png) |
+| **Poza zakresem** | Zasady stylu ilustracji wektorowych i fotografii — Księga marki (poza tym repozytorium) rozdz. 6 i 7; układ strony produktu — zespół strony produktu. |
+| **Dokument nadrzędny** | Księga marki (poza tym repozytorium) |
+| **Dokumenty powiązane** | Księga marki, styl ilustracji (poza tym repozytorium) · plansza porównawcza próbek (`branding/ilustracje/sdxl/plansza-porownawcza.png`, poza tym repozytorium) |
 | **Źródła normatywne** | `design-tokens/colors.json` (wartości HEX) · `branding/etap-0/zespol-C/v3-personal-ai-os/README.md` (historia znaku) |
 | **Zasada nadrzędna** | Obraz atmosferyczny tworzy nastrój i nigdy nie udaje interfejsu, danych ani znaku — gdy kadr wymaga jednego z nich, wstawia się prawdziwy zrzut albo oryginalny plik znaku. |
 
@@ -55,7 +55,7 @@
 
 Obraz atmosferyczny to rastrowy obraz nastroju na stronę produktu, do materiałów
 społecznościowych i na tło ekranów powitalnych. Nie objaśnia funkcji — od tego są
-ilustracje wektorowe pustych stanów (typ A w [Księdze marki](../branding/BRAND_GUIDE.md#6-styl-ilustracji)).
+ilustracje wektorowe pustych stanów (typ A w Księdze marki, rozdz. 6, poza tym repozytorium).
 Obraz atmosferyczny (typ B) pokazuje **przestrzeń**, **światło** i **materię**: ciemne,
 spokojne wnętrze, jedno źródło światła w barwach Aurory, szkło i półprzezroczystość.
 
@@ -77,7 +77,7 @@ osobistym, a nie wyłącznie narzędziem pracy:
 | Wieczór i rozrywka | sekcja „Wieczorem”, tapeta wieczorna | 4:5 · 9:16 · 16:9 | `wieczor-a.png` · `wieczor-b.png` |
 
 Wszystkie próbki leżą w katalogu `branding/ilustracje/sdxl/`; zestawia je
-[plansza porównawcza](../branding/ilustracje/sdxl/plansza-porownawcza.png).
+plansza porównawcza (poza tym repozytorium).
 
 ---
 
@@ -956,7 +956,7 @@ SDXL-Turbo na procesorze nadaje się do szkiców nastroju i tła o jednym obiekc
 kula). Obrazy z relacją dwóch obiektów (OCR, File Processing) trzeba wykonać w
 Midjourney albo we Flux według promptów głównych, albo zmontować z osobnych obrazów.
 
-Plansza zbiorcza: [plansza-porownawcza.png](../branding/ilustracje/sdxl/plansza-porownawcza.png).
+Plansza zbiorcza: `plansza-porownawcza.png` (poza tym repozytorium).
 
 ---
 

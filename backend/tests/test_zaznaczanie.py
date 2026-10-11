@@ -155,13 +155,9 @@ def test_api_odpowiedzi_na_prosbe(client: TestClient, settings: Settings) -> Non
 def test_api_maski_sklada_polecenie_sam3(client: TestClient, monkeypatch: pytest.MonkeyPatch) -> None:
     zlecone: list[tuple[str, dict]] = []
 
-    class Zadanie:
-        def payload(self) -> dict:
-            return {"id": "z1", "status": "running"}
-
-    async def atrapa(_request: Any, nazwa: str, argumenty: dict, _pliki: list) -> Zadanie:
+    async def atrapa(_request: Any, nazwa: str, argumenty: dict, _pliki: list) -> dict:
         zlecone.append((nazwa, argumenty))
-        return Zadanie()
+        return {"id": "z1", "status": "running"}
 
     monkeypatch.setattr(wycinanie_api, "start_tool_job", atrapa)
     pusta = client.post("/api/wycinanie/maska", json={"file_id": "x", "nazwa": "a.png"}, headers=HEADERS)

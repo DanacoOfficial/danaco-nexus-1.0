@@ -20,9 +20,9 @@
 | **Odbiorcy** | projektant · deweloper warstwy klienckiej |
 | **Przeznaczenie** | Wyjaśnia, skąd pochodzi każda wartość wizualna Danaco Nexus i jak dostarczyć ją do aplikacji bez przepisywania wartości. |
 | **Zakres** | Pliki `*.json` w tym katalogu, generator `build.py`, wynik `dist/tokens.css`, konwencja nazw, zasady dodawania tokenów, mapowanie na `@theme` Tailwind CSS 4 |
-| **Poza zakresem** | Znaczenie i zasady użycia tokenów w interfejsie — [System projektowy](../design-system/DESIGN_SYSTEM.md); zużycie tokenów w komponentach — [Biblioteka komponentów](../ui-kit/COMPONENT_LIBRARY.md) |
-| **Dokument nadrzędny** | [System projektowy](../design-system/DESIGN_SYSTEM.md) |
-| **Dokumenty powiązane** | [Biblioteka komponentów](../ui-kit/COMPONENT_LIBRARY.md) |
+| **Poza zakresem** | Znaczenie i zasady użycia tokenów w interfejsie — [System projektowy](../marka/design-system/DESIGN_SYSTEM.md); zużycie tokenów w komponentach — [Biblioteka komponentów](../marka/ui-kit/COMPONENT_LIBRARY.md) |
+| **Dokument nadrzędny** | [System projektowy](../marka/design-system/DESIGN_SYSTEM.md) |
+| **Dokumenty powiązane** | [Biblioteka komponentów](../marka/ui-kit/COMPONENT_LIBRARY.md) |
 | **Źródła normatywne** | `design-tokens/*.json` (format W3C Design Tokens) · `frontend/src/styles.css` (nazwy ról semantycznych) |
 | **Zasada nadrzędna** | Wartość wizualna istnieje wyłącznie jako token w pliku JSON; `dist/tokens.css` i każda inna postać są wynikiem generatora, nie źródłem. |
 
@@ -71,7 +71,7 @@ design-tokens/*.json  ──python3 build.py──▶  dist/tokens.css  ──@i
 Zależności biegną wyłącznie w dół. Komponent odwołuje się do warstwy semantycznej
 (kolory) albo do skal bez znaczenia kolorystycznego (odstępy, promienie, typografia,
 czasy). Komponent nie odwołuje się do skali koloru bazowego. Wyjątki są nazwane
-w [Systemie projektowym](../design-system/DESIGN_SYSTEM.md) (dymek podpowiedzi,
+w [Systemie projektowym](../marka/design-system/DESIGN_SYSTEM.md) (dymek podpowiedzi,
 awatar użytkownika, uchwyt porównania przed i po).
 
 ### 2.1 Warstwa bazowa
@@ -105,7 +105,7 @@ Role kolorów noszą nazwy zgodne z `frontend/src/styles.css`. Motyw jasny siedz
 w `:root`, ciemny w `.dark` (klasa na `<html>`). Cienie mają osobne wartości dla motywów
 i trafiają do tych samych bloków (`--shadow-soft`, `--shadow-medium`, `--shadow-hard`,
 `--shadow-floating`, `--shadow-glass`, `--shadow-glow-ai`). Pełna tabela ról z wartościami
-i kontrastami: [System projektowy, rozdz. 4](../design-system/DESIGN_SYSTEM.md#4-kolory).
+i kontrastami: [System projektowy, rozdz. 4](../marka/design-system/DESIGN_SYSTEM.md#4-kolory).
 
 ```
 app side raised hover bubble code glass scrim                    ← powierzchnie
@@ -193,7 +193,7 @@ wielowarstwowe, style tekstu, a typ `object` (sprężyna) rozkłada na osobne zm
 | `object` | jedna zmienna na pole: `--{ścieżka}-{pole}` |
 
 Po każdej zmianie JSON: zbuduj, uruchom kontrolę kontrastu opisaną
-w [Systemie projektowym, rozdz. 4.4](../design-system/DESIGN_SYSTEM.md#44-tabela-kontrastów),
+w [Systemie projektowym, rozdz. 4.4](../marka/design-system/DESIGN_SYSTEM.md#44-tabela-kontrastów),
 przerenderuj makiety `marka/ui-kit/podglad/*.html`.
 
 ---
@@ -349,7 +349,7 @@ potrzeba wartości
 | Kryterium | Sposób sprawdzenia |
 |---|---|
 | `dist/tokens.css` odpowiada JSON | `python3 design-tokens/build.py` nie zmienia pliku w repozytorium |
-| Kontrast par semantycznych | tabela w [Systemie projektowym](../design-system/DESIGN_SYSTEM.md#44-tabela-kontrastów) bez pozycji „NIE” |
+| Kontrast par semantycznych | tabela w [Systemie projektowym](../marka/design-system/DESIGN_SYSTEM.md#44-tabela-kontrastów) bez pozycji „NIE” |
 | Brak wartości wpisanych na sztywno w makietach | `grep -E '#[0-9A-Fa-f]{6}' marka/ui-kit/podglad/podglad.css` zwraca zero wyników |
 | Nazwy ról zgodne z `styles.css` | każda rola z `styles.css` istnieje w `color.dark` i `color.light` |
 

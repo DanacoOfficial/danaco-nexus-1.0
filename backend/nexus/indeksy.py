@@ -1,13 +1,12 @@
 """Uzgadnianie indeksów schematu z bazą — poza startem API i procesu roboczego.
 
-``create_all`` zakłada indeksy wyłącznie razem z nową tabelą. Tabela, która istniała, zanim
-model dostał ``index=True`` albo ``Index(...)`` — albo której kolumnę dopisał później
-``ALTER TABLE`` w ``create_schema`` — zostaje bez indeksu, a zapytania po właścicielu czytają
-wtedy całą tabelę. Tak na produkcji zostały bez indeksu ``owner_id`` rozmowy, pliki i sesje.
+Migracje zakładają indeksy wyłącznie razem z nową tabelą. Tabela, która istniała, zanim
+model dostał ``index=True`` albo ``Index(...)``, zostaje bez indeksu, a zapytania po właścicielu
+czytają wtedy całą tabelę. Tak na produkcji zostały bez indeksu ``owner_id`` rozmowy, pliki i sesje.
 
-Brakujące indeksy zakłada osobne polecenie (``nexus-cli schemat --indeksy``), a nie
-``create_schema``: budowa indeksu na dużej tabeli trwa, a start usługi nie może na nią czekać
-ani trzymać przez ten czas transakcji. W PostgreSQL indeks powstaje ``CONCURRENTLY`` (bez
+Brakujące indeksy zakłada osobne polecenie (``nexus-cli schemat --indeksy``), a nie migracja:
+budowa indeksu na dużej tabeli trwa, a migracja trzyma transakcję. W PostgreSQL indeks powstaje
+``CONCURRENTLY`` (bez
 blokady zapisu), na połączeniu bez transakcji, pod sesyjną blokadą doradczą (jeden
 uzgadniający naraz), z ``lock_timeout`` i ``statement_timeout``. Indeks, którego budowa się
 nie udała, zostaje w PostgreSQL jako nieważny (``indisvalid = false``) — jest wtedy usuwany
@@ -32,8 +31,7 @@ from nexus.db import Base, Database
 
 logger = logging.getLogger(__name__)
 
-#: Blokada doradcza uzgadniania indeksów — inna niż ``SCHEMA_LOCK_ID`` z ``create_schema``,
-#: bo start usługi nie może czekać, aż skończy się budowa indeksu.
+#: Blokada doradcza uzgadniania indeksów — inna niż blokada migracji (``migracje.BLOKADA_MIGRACJI_ID``).
 INDEKSY_LOCK_ID = 7_314_226
 #: Tyle czeka instrukcja na blokadę tabeli, zanim się podda (długa transakcja innej usługi).
 LOCK_TIMEOUT = "5s"
@@ -71,9 +69,9 @@ class Uzgodnienie:
 
 def zadeklarowane() -> list[Index]:
     """Indeksy z modeli wszystkich modułów: ``index=True``, ``Index(...)``, unikalne i częściowe."""
-    from nexus.models import extra_columns
+    from nexus.models import zaladuj_modele
 
-    extra_columns()  # import modeli modułów rejestruje ich tabele w ``Base.metadata``
+    zaladuj_modele()
     return [
         indeks
         for tabela in Base.metadata.sorted_tables

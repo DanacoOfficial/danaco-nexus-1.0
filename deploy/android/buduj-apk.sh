@@ -11,7 +11,7 @@
 #   programy/kod/android/sdk   – Android SDK: cmdline-tools, platform-tools, platforma i build-tools,
 # a w repozytorium .cache/gradle, .cache/npm – pamięć podręczną Gradle i npm.
 # Klucz podpisu wydania (keystore + keystore.properties z hasłem, prawa 600) leży w katalogu
-# $KLUCZE (domyślnie konfiguracja/android-keystore produkcji; docelowe miejsce — decyzja D24).
+# $KLUCZE (domyślnie android-keystore w katalogu sekretów produkcji, NEXUS_SEKRETY_PRODUKCJI; decyzja D24).
 # Brak klucza kończy budowę błędem: nowy klucz powstaje wyłącznie z jawnym --nowy-klucz (Z49),
 # bo APK podpisane innym kluczem nie zainstaluje się jako aktualizacja — użytkownicy musieliby
 # odinstalować aplikację. Każde zbudowane APK przechodzi porównanie odcisku SHA-256 certyfikatu
@@ -31,9 +31,9 @@ JDK="${JDK21_HOME:-$PROGRAMY/kod/java/jdk-21}"
 SDK="${ANDROID_HOME:-$PROGRAMY/kod/android/sdk}"
 WYJSCIE="${WYJSCIE:-$PROJEKT/.tmp/android/out}"
 # Klucz podpisu musi przetrwać sprzątanie katalogu roboczego — jego utrata oznacza,
-# że kolejnej wersji nie da się zainstalować jako aktualizacji. Stąd konfiguracja produkcji,
+# że kolejnej wersji nie da się zainstalować jako aktualizacji. Stąd katalog sekretów produkcji,
 # a nie .tmp.
-KLUCZE="${KLUCZE:-/danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/production/nexus/config/android-keystore}"
+KLUCZE="${KLUCZE:-${NEXUS_SEKRETY_PRODUKCJI:-/etc/danaco/secrets/danaco-nexus-1.0/nexus/production}/android-keystore}"
 NODE_BIN="${NODE_BIN:-$PROGRAMY/kod/node/bin}"
 
 CMDLINE_TOOLS_ZIP="commandlinetools-linux-16111833_latest.zip"

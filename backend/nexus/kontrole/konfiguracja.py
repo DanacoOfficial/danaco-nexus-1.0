@@ -22,7 +22,7 @@ NAZWA = "pliki konfiguracji"
 WYKAZ: dict[str, frozenset[str]] = {
     "produkcja": frozenset(
         {
-            "android-keystore",
+            "assetlinks.json",
             "chmura",
             "chmura-sso-sekret",
             "chmura-token",
@@ -46,6 +46,7 @@ WYKAZ: dict[str, frozenset[str]] = {
     ),
     "przedsionek": frozenset(
         {
+            "assetlinks.json",
             "chmura",
             "chmura-sso-sekret",
             "chmura-token",

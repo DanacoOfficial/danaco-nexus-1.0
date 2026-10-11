@@ -49,6 +49,10 @@ ATRAPA_SYSTEMCTL = """\
 echo "systemctl $*" >> "$DZIENNIK_ATRAP"
 # Jednostka „istnieje”, więc wypchnij.sh jej nie pomija.
 if [ "${1:-}" = list-unit-files ]; then echo "${!#} enabled enabled"; fi
+# `systemctl cat` zna wszystkie jednostki poza wymienionymi w ATRAPA_BRAK_JEDNOSTEK.
+if [ "${1:-}" = cat ]; then
+  case " ${ATRAPA_BRAK_JEDNOSTEK:-} " in *" ${2:-} "*) exit 1 ;; esac
+fi
 """
 # `npm ci` zakłada node_modules z ukrytą blokadą jak prawdziwy npm; `npm test` w katalogu
 # z plikiem `.atrapa-testow` wypisuje go jako wynik testów (kod z `.atrapa-kod`); reszta udaje
@@ -601,16 +605,26 @@ def test_promocja_origin_main_indeksy_dym_i_cofniecie(repo: Path, tmp_path: Path
     assert "PILNE:" in dziennik and spoza in dziennik
 
     # Bez czasu oczekiwania w przedsionku: wersja po teście dymnym przedsionka idzie od razu na
-    # produkcję; przed przełączeniem indeksy schematu kodem nowej wersji.
+    # produkcję; przed przełączeniem migracja schematu (w przedsionku też, bo ma osobną bazę), a na produkcji
+    # potem indeksy schematu kodem nowej wersji.
     (nowa / "backend" / "nexus").mkdir(parents=True)
-    (nowa / "backend" / "nexus" / "cli.py").write_text("# schemat --indeksy\n", encoding="utf-8")
+    (nowa / "backend" / "nexus" / "cli.py").write_text("# schemat --migruj --indeksy\n", encoding="utf-8")
     (nowa / "deploy").mkdir()
-    cli = 'echo "nexus-cli $* wersja=$NEXUS_PRODUKCJA_WERSJA" >> "$DZIENNIK_ATRAP"\n'
+    cli = (
+        'echo "nexus-cli $* produkcja=$NEXUS_PRODUKCJA_WERSJA przedsionek=$NEXUS_PRZEDSIONEK_WERSJA"'
+        ' >> "$DZIENNIK_ATRAP"\n'
+    )
     _atrapa(nowa / "deploy", "nexus-cli.sh", cli)
     _uruchom(repo, env, "wypchnij.sh", "przedsionek", swieza)
+    migracja_przedsionka = f"nexus-cli --przedsionek schemat --migruj produkcja= przedsionek={nowa}"
+    assert migracja_przedsionka in atrapy.read_text(encoding="utf-8")
     _uruchom(repo, env, "wypchnij.sh", "produkcja")
     assert _cel(biezaca) == swieza
-    assert f"nexus-cli schemat --indeksy wersja={nowa}" in atrapy.read_text(encoding="utf-8")
+    wywolania_cli = atrapy.read_text(encoding="utf-8")
+    migracja = f"nexus-cli schemat --migruj produkcja={nowa} przedsionek="
+    indeksy = f"nexus-cli schemat --indeksy produkcja={nowa} przedsionek="
+    assert migracja in wywolania_cli and indeksy in wywolania_cli
+    assert wywolania_cli.index(migracja) < wywolania_cli.index(indeksy), "migracja przed indeksami"
 
     # Zepsute API po przełączeniu: test dymny nie przechodzi — cofnięcie, kod 1, powiadomienie, bez tagu.
     _uruchom(repo, env, "wypchnij.sh", "przedsionek", zepsuta)
@@ -683,6 +697,27 @@ def test_produkcja_odmawia_wersji_z_niesprawdzonym_jezykiem(repo: Path, tmp_path
     assert "NEXUS_WYPCHNIJ_BEZ_JEZYKA=1" in wynik.stderr and _cel(biezaca) == obejscie
 
 
+def test_promocja_odmawia_etapowi_bez_jednostek_procesow(repo: Path, tmp_path: Path) -> None:
+    """Wersja nie trafia na etap, w którym systemd nie zna jednostek procesów media, powiadomień i alarmów."""
+    aplikacja = _aplikacja(tmp_path, Z[:1])
+    env = _srodowisko(tmp_path, aplikacja)
+    biezaca = aplikacja / "produkcja" / "biezaca"
+    przedsionek = aplikacja / "przedsionek" / "wersja"
+    wersja = Z[0]
+
+    bez_media = {**env, "ATRAPA_BRAK_JEDNOSTEK": "danaco-nexus-media-przedsionek.service"}
+    wynik = _uruchom(repo, bez_media, "wypchnij.sh", "przedsionek", wersja, kod=1)
+    assert "ODMOWA: w systemie nie ma jednostek procesów" in wynik.stderr
+    assert "danaco-nexus-media-przedsionek.service" in wynik.stderr and not przedsionek.exists()
+
+    _uruchom(repo, env, "wypchnij.sh", "przedsionek", wersja)
+    assert _cel(przedsionek) == wersja
+
+    bez_alarmow = {**env, "ATRAPA_BRAK_JEDNOSTEK": "danaco-nexus-alarmy.timer"}
+    wynik = _uruchom(repo, bez_alarmow, "wypchnij.sh", "produkcja", "--pilne", kod=1)
+    assert "danaco-nexus-alarmy.timer" in wynik.stderr and not biezaca.exists()
+
+
 def test_klienci_wersja_z_commita_manifest_i_podpis_warunkowy(repo: Path, tmp_path: Path) -> None:
     """Z53: klienci z wersją 1.0.<liczba commitów>, MANIFEST.json z sumami i pominiętymi.
 
@@ -721,7 +756,7 @@ def test_klienci_wersja_z_commita_manifest_i_podpis_warunkowy(repo: Path, tmp_pa
             ["bash", str(repo / "deploy" / "wydania" / "klienci.sh"), str(katalog)],
             capture_output=True,
             text=True,
-            env={**env, **dodatkowe},
+            env={**env, "NEXUS_SEKRETY_PRODUKCJI": str(tmp_path / "sekrety"), **dodatkowe},
             timeout=120,
             check=False,
         )
@@ -763,11 +798,31 @@ def test_klienci_wersja_z_commita_manifest_i_podpis_warunkowy(repo: Path, tmp_pa
         "nexus-rozszerzenie.zip",
     ]
     assert manifest["pominiete"] == []
+    # Znacznik „podpisany” dostają tylko instalator i APK: /pobierz nie serwuje ich bez niego.
+    assert {plik["nazwa"]: plik.get("podpisany", False) for plik in manifest["pliki"]} == {
+        "nexus-android.apk": True,
+        "nexus-desktop-setup.exe": True,
+        "nexus-rozszerzenie.zip": False,
+    }
     assert (z / "nexus-desktop-setup.exe").read_bytes() == b"MZ podpisany"
     wywolania = (tmp_path / "atrapy.log").read_text(encoding="utf-8")
     assert f"pulpit 1.0.{liczba}" in wywolania
     assert f"android  KLUCZE={klucze} kod={liczba}" in wywolania
     assert not (z / ".android").exists() and not (z / ".rozszerzenie").exists()
+
+    # Bez zmiennych: certyfikat i klucz z katalogu sekretów produkcji (jedyne miejsce podpisu).
+    sekrety = tmp_path / "sekrety"
+    (sekrety / "android-keystore").mkdir(parents=True)
+    (sekrety / "podpis-authenticode.pfx").write_bytes(b"pfx")
+    for nazwa in ("keystore.properties", "nexus-release.jks"):
+        (sekrety / "android-keystore" / nazwa).write_text("atrapa\n", encoding="utf-8")
+    z_sekretow = tmp_path / "z-sekretow"
+    wynik = klienci(z_sekretow)
+    assert "pominięty" not in wynik.stdout
+    wywolania = (tmp_path / "atrapy.log").read_text(encoding="utf-8")
+    assert f"android  KLUCZE={sekrety / 'android-keystore'} kod={liczba}" in wywolania
+    manifest = json.loads((z_sekretow / "MANIFEST.json").read_text(encoding="utf-8"))
+    assert manifest["pominiete"] == []
 
     # Wskazany, ale nieczytelny certyfikat albo klucz: konfiguracja zepsuta — błąd, nie pominięcie.
     wynik = klienci(tmp_path / "zly-pfx", kod=1, NEXUS_PODPIS_PFX=str(tmp_path / "brak.pfx"))

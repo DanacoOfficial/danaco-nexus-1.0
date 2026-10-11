@@ -139,13 +139,18 @@ deploy/android/buduj-apk.sh --bez-testow
 | JDK 21 (Temurin) | `programy/jdk-21` |
 | Android SDK (platforma 36, build-tools 36.0.0) | `programy/android-sdk` |
 | Gradle, npm, dane narzędzi Android | `.cache/gradle`, `.cache/npm`, `.cache/android-user` |
-| Klucz podpisu wydania | `.tmp/android/keystore/nexus-release.jks` + `keystore.properties` (prawa 600) |
+| Klucz podpisu wydania | katalog `$KLUCZE`, domyślnie `/etc/danaco/secrets/danaco-nexus-1.0/nexus/production/android-keystore/` (`NEXUS_SEKRETY_PRODUKCJI` zmienia katalog nadrzędny): `nexus-release.jks` + `keystore.properties` (prawa 600) — jedyna lokalizacja klucza |
 | APK i raport lint | `.tmp/android/out/nexus-android.apk`, `.tmp/android/out/lint-results.html` |
 
-Klucz podpisu powstaje raz (RSA 4096, PKCS12, alias `nexus`, hasło losowe zapisane tylko w
-`keystore.properties`). **Należy zrobić jego kopię** (np. do sejfu haseł i chmury prywatnej) i przy
-wdrożeniu przenieść go z `.tmp/` do `dane/app/android-keystore/` (zmienna `KLUCZE`), bo katalog `.tmp`
-jest tymczasowy. Utrata klucza oznacza, że nowej wersji nie da się zainstalować jako aktualizacji.
+Klucz podpisu powstaje raz, wyłącznie z jawnym `--nowy-klucz` (RSA 4096, PKCS12, alias `nexus`, hasło losowe zapisane
+tylko w `keystore.properties`). Jedyne miejsce klucza to `$KLUCZE` (w katalogu sekretów, nie w konfiguracji etapu ani w `.tmp`); budowa
+bez klucza kończy się błędem, a odcisk certyfikatu porównuje `deploy/android/porownaj-odcisk.sh`.
+Bramka wydań (`deploy/wydania/klienci.sh`) bierze klucz z tego samego miejsca, buduje APK razem z wydaniem
+i porównuje jego odcisk z `deploy/android/odcisk-certyfikatu.txt` (odcisk opublikowanej aplikacji,
+`38ad3104…ca0a`): APK podpisane innym kluczem do wydania nie trafia, a wpis `podpisany` w manifeście
+mają tylko APK, które przeszły to porównanie. Bez klucza w katalogu sekretów Android jest pominięty
+z powodem w `MANIFEST.json`. Utrata klucza oznacza, że nowej wersji nie da się
+zainstalować jako aktualizacji.
 
 **Przed każdą nową paczką podnieś `versionCode`** w `android/android/app/build.gradle`
 (dziś `versionCode 2`, `versionName "1.0.0"`). Telefon odrzuca instalację aktualizacji
@@ -179,6 +184,29 @@ Wersje: Capacitor 8.5.2, AGP 8.13.0, Gradle 8.14.3, Kotlin 2.2.21, compileSdk/ta
 | Skrypty `most.js` i `panel.js` (klucz, `run.started`, ponowne zgłoszenie po logowaniu, filtr źródeł) | Node | 1 plik |
 
 Uruchamiane przez `deploy/android/buduj-apk.sh` (Gradle `testReleaseUnitTest lintRelease`).
+
+## Lista kontrolna na telefonie (NX-069)
+
+Do wykonania ręcznie na fizycznym telefonie po pierwszym wydaniu APK; niczego z niej nie wykonano (emulatora
+nie da się uruchomić na serwerze). Zapisz tu wynik: data, model, wersja Androida, wersja aplikacji.
+
+| # | Sprawdzenie | Oczekiwany wynik |
+|---|---|---|
+| 1 | Pobierz `nexus-android.apk` z `/pobierz`, porównaj sumę SHA-256 z `GET /pobierz`; `apksigner verify --print-certs` | suma równa; odcisk certyfikatu = `deploy/android/odcisk-certyfikatu.txt` |
+| 2 | Instalacja na telefonie z poprzednią wersją (nad aplikacją z 19.09) | aktualizacja bez odinstalowania — dowód, że klucz jest ten sam; `versionCode` wyższy |
+| 3 | Logowanie w oknie aplikacji | komunikat „Aplikacja połączona z Nexusem”, klucz urządzenia `Android – <producent> <model>` na stronie Sprzęt |
+| 4 | Rozmowa głosowa: pierwsze uruchomienie, zgoda na mikrofon i powiadomienia | prośby o uprawnienia we właściwej kolejności, rozmowa działa |
+| 5 | Rozmowa głosowa w tle przy wygaszonym ekranie, przełączenie na inną aplikację | usługa pierwszoplanowa z powiadomieniem, dźwięk nie urywa się |
+| 6 | Echo i przerywanie asystenta w trakcie odpowiedzi (głośnik i słuchawki) | asystent nie słyszy własnego głosu; przerwanie działa |
+| 7 | Języczek (nakładka): zgoda `SYSTEM_ALERT_WINDOW`, otwarcie panelu, restart telefonu | języczek wraca po restarcie |
+| 8 | Zrzut ekranu z języczka (MediaProjection) | dialog systemowy przy każdym zrzucie, zrzut trafia do panelu |
+| 9 | Usługa dostępności: odczyt tekstu aplikacji pod panelem, „Wstaw” do pola tekstowego | tekst wpisany, bez naciśnięcia „Wyślij” |
+| 10 | Rola asystenta (przytrzymanie przycisku zasilania) | otwiera panel z kontekstem ekranu po włączeniu „Użyj tekstu z ekranu” |
+| 11 | SMS: włączenie modułu, `READ_SMS`, szkic odpowiedzi | tylko szkic, nic nie wysyła się samo |
+| 12 | Kafelek „Nexus – rozmowa” w szybkich ustawieniach | dodaje się i uruchamia rozmowę |
+| 13 | Zadanie kończące się przy zamkniętej aplikacji | powiadomienie o końcu zadania (mechanizm powiadomień to NX-059, poza tą listą) |
+| 14 | Producent z agresywnym usypianiem (Xiaomi, Huawei, Samsung): wyłączona optymalizacja baterii | usługa w tle przeżywa godzinę przy wygaszonym ekranie |
+| 15 | `https://app.danaco-nexus.pl/.well-known/assetlinks.json` oraz `adb shell pm get-app-links pl.danaco.nexus` | plik odpowiada 200 z odciskiem aplikacji; stan weryfikacji domeny odczytany (intent-filter ma dziś `autoVerify="false"`) |
 
 ## Ograniczenia i znane ryzyka
 

@@ -247,6 +247,7 @@ PRODUCTION_ONLY_SETTINGS = (
     "NEXUS_POBIERANIE_DIR",
     # /pobierz z klientów wersji (Z53) — test przełącznika włącza go sam.
     "NEXUS_POBIERANIE_Z_WYDANIA",
+    "NEXUS_ASSETLINKS_PLIK",
 )
 
 
@@ -295,6 +296,14 @@ def _isolated_settings(monkeypatch: pytest.MonkeyPatch) -> None:
     """Testy nie zależą od ustawień produkcyjnych obecnych w środowisku."""
     for name in PRODUCTION_ONLY_SETTINGS:
         monkeypatch.delenv(name, raising=False)
+
+
+@pytest.fixture(autouse=True)
+def _atrapa_code_cli(monkeypatch: pytest.MonkeyPatch, tmp_path_factory: pytest.TempPathFactory) -> None:
+    """Miejsca Code CLI funkcji pomocniczych z atrapy: testy nie zależą od konfiguracji złożonej serwera."""
+    from code_cli_atrapa import zapisz_atrape
+
+    monkeypatch.setenv("NEXUS_CODE_CLI", str(zapisz_atrape(tmp_path_factory.mktemp("code-cli"))))
 
 
 @pytest.fixture(autouse=True)

@@ -169,6 +169,15 @@
                 android:resource="@xml/recognition_service" />
         </service>
 
+        <!-- Powiadomienia push (UnifiedPush): zdarzenia z biblioteki connector trafiają tylko do tej aplikacji -->
+        <service
+            android:name=".notify.NexusPushService"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="org.unifiedpush.android.connector.PUSH_EVENT" />
+            </intent-filter>
+        </service>
+
         <!-- Języczek przy krawędzi -->
         <service
             android:name=".overlay.EdgeTabService"

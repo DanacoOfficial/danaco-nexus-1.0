@@ -132,9 +132,9 @@ Postępowanie:
 
 1. Ocena, czy to tylko awaria (rozdz. 1) — przy jakiejkolwiek wątpliwości co do danych przejście do rozdz. 3.
 2. Nieudane wydanie: `repozytorium/wydania/cofnij.sh` do poprzedniego wydania (operator).
-3. Utrata danych: odtworzenie z lokalnej kopii zapasowej (zadanie Z17: naprawiony skrypt, próbne odtworzenie).
-   **Kopii poza serwerem nie ma** — zadania Z03 i Z31 właściciel wykreślił 28.09.2026, a dyski stoją na RAID0
-   (Z56 wykreślone). Awaria dysku może więc oznaczać utratę danych wszystkich kont, czyli naruszenie
+3. Utrata danych: kopii zapasowych nie ma (decyzja właściciela z 11.10.2026; zadania Z03 i Z31 wykreślone 28.09.2026),
+   a dyski stoją na RAID0 (Z56 wykreślone).
+   Awaria dysku może więc oznaczać utratę danych wszystkich kont, czyli naruszenie
    dostępności — wtedy obowiązuje ścieżka z rozdz. 3.
 4. Przerwa planowana dłuższa niż dwie godziny — zapowiedź w portalu z wyprzedzeniem (regulamin rozdz. 11).
 5. Po awarii — krótki przegląd: przyczyna, poprawka, kontrola, która ją wykryje następnym razem.

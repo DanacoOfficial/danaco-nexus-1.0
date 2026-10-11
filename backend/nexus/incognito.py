@@ -18,9 +18,10 @@ from typing import Any
 
 from sqlalchemy import delete, exists, select
 
+from nexus import migawki_sesji
 from nexus.config import Settings
 from nexus.db import Conversation, Database, Run, StoredFile, utcnow
-from nexus.storage import FileStorage, katalog_miniatur
+from nexus.storage import FileStorage, create_storage
 
 logger = logging.getLogger("nexus.incognito")
 
@@ -52,10 +53,11 @@ def tytul(rozmowa: Conversation) -> str:
     return TYTUL_ZASTEPCZY if rozmowa.incognito else rozmowa.title
 
 
-def usun_zapis_sesji_cli(settings: Settings, session_id: str | None) -> None:
-    """Kasuje zapis sesji CLI rozmowy (agent nie wznowi z niego zakończonej rozmowy)."""
+def usun_zapis_sesji_cli(settings: Settings, session_id: str | None, wlasciciel: uuid.UUID) -> None:
+    """Kasuje zapis sesji CLI rozmowy wraz z jego migawką w magazynie (agent nie wznowi z nich rozmowy)."""
     if not session_id:
         return
+    migawki_sesji.usun_migawke(create_storage(settings), wlasciciel, session_id)
     # Runner ciągnie za sobą piaskownicę i klienta CLI; serwer narzędzi MCP importuje ten moduł
     # tylko dla reguły bazy wiedzy, więc import zostaje w miejscu użycia.
     from nexus.agent.runner import usun_zapis_sesji
@@ -76,7 +78,7 @@ async def usun_pliki_rozmowy(
             await session.scalars(select(StoredFile).where(StoredFile.conversation_id == conversation_id))
         ).all()
         for plik in pliki:
-            storage.delete(plik)
+            await asyncio.to_thread(storage.delete, plik)
         await session.execute(delete(StoredFile).where(StoredFile.conversation_id == conversation_id))
     return [plik.id for plik in pliki if plik.indexed]
 
@@ -108,10 +110,10 @@ async def usun_rozmowe(settings: Settings, database: Database, conversation_id: 
             await session.rollback()
             return False
         await session.commit()
-    magazyn = FileStorage(settings.files_dir, katalog_miniatur(settings.cache_dir))
+    magazyn = create_storage(settings)
     for plik in pliki:
-        magazyn.delete(plik)
-    await asyncio.to_thread(usun_zapis_sesji_cli, settings, rozmowa.claude_session_id)
+        await asyncio.to_thread(magazyn.delete, plik)
+    await asyncio.to_thread(usun_zapis_sesji_cli, settings, rozmowa.claude_session_id, rozmowa.owner_id)
     indeksowane = [plik.id for plik in pliki if plik.indexed]
     if indeksowane:
         await asyncio.to_thread(_usun_z_wiedzy, settings, indeksowane)
@@ -120,15 +122,10 @@ async def usun_rozmowe(settings: Settings, database: Database, conversation_id: 
 
 def _usun_z_wiedzy(settings: Settings, pliki: list[uuid.UUID]) -> None:
     """Fragmenty plików w bazie wiedzy (narzędzia odmawiają indeksu, ale plik mógł przyjść z zewnątrz)."""
-    from nexus.knowledge import KnowledgeBase
+    from nexus.knowledge import baza_wiedzy
 
     try:
-        baza = KnowledgeBase(
-            settings.qdrant_url,
-            settings.qdrant_collection,
-            settings.embedding_model,
-            settings.cache_dir / "fastembed",
-        )
+        baza = baza_wiedzy(settings)
         for plik in pliki:
             baza.delete(plik)
     except Exception:  # noqa: BLE001 - niedostępna baza wiedzy nie wstrzymuje sprzątania

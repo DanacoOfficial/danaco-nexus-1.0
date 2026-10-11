@@ -14,6 +14,7 @@
     "build": "electron-builder --win nsis"
   },
   "dependencies": {
+    "electron-updater": "6.8.9",
     "ws": "^8.21.3"
   },
   "devDependencies": {
@@ -33,6 +34,12 @@
       "assets/**/*",
       "package.json"
     ],
+    "publish": [
+      {
+        "provider": "generic",
+        "url": "https://app.danaco-nexus.pl/aktualizacje/desktop"
+      }
+    ],
     "win": {
       "target": [
         {
@@ -42,7 +49,13 @@
           ]
         }
       ],
-      "icon": "assets/icon.png"
+      "icon": "assets/icon.png",
+      "signtoolOptions": {
+        "sign": "./podpis-hak.js",
+        "signingHashAlgorithms": [
+          "sha256"
+        ]
+      }
     },
     "nsis": {
       "oneClick": false,

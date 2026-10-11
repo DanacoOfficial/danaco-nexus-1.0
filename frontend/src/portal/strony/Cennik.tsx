@@ -71,7 +71,7 @@ function Cena({ plan, waluta }: { plan: PlanInfo; waluta: string }) {
     return (
       <p>
         <span className="font-heading text-2xl font-semibold text-fg">Cena przy starcie</span>{" "}
-        <span className="text-sm text-subtle">wkrótce</span>
+        <span className="text-sm text-subtle">podamy przed startem sprzedaży</span>
       </p>
     );
   }
@@ -189,7 +189,7 @@ export function Cennik() {
       {cennik && !cennik.sprzedaz_aktywna && (
         <KartaPortalu className="mt-8">
           <h2 className="font-heading text-lg font-semibold text-fg">
-            Sprzedaż rusza wkrótce
+            Sprzedaż jeszcze nie ruszyła
           </h2>
           <p className="mt-2 text-sm text-muted">
             Planów płatnych nie da się jeszcze kupić. Zostaw nam wiadomość, a napiszemy w dniu startu
