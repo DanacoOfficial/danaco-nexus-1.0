@@ -32,6 +32,7 @@
 }
 
 .nm-chip-remove {
+  min-width: var(--nm-size-control-xs);
   padding: 0 var(--nm-space-2) 0 0;
   border-radius: 0 var(--nm-radius-full) var(--nm-radius-full) 0;
   font-size: var(--nm-font-size-lg);

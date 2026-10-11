@@ -73,6 +73,7 @@
   "size": {
     "control": {
       "$type": "dimension",
+      "xs": { "$value": { "value": 24, "unit": "px" } },
       "sm": { "$value": { "value": 28, "unit": "px" } },
       "md": { "$value": { "value": 36, "unit": "px" } },
       "lg": { "$value": { "value": 44, "unit": "px" } }

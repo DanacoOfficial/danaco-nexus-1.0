@@ -273,6 +273,11 @@ def build_expo(direction: dict, out: Path) -> None:
         defs, body = mark.mark_parts(direction, variant, "nm")
         render(centered_svg(defs, body, 1024, 1024, mark.TILE, mark.TILE, 0.5, None), expo / name, 1024)
     mark_png(direction, "light", 48, expo / "favicon.png")
+    for theme in ("light", "dark"):
+        for factor in (1, 2, 3):
+            mark_png(direction, theme, 32 * factor, expo / f"logo-signet-{theme}@{factor}x.png")
+            defs, body = mark.logo_parts(direction, theme, "nm")
+            render(mark.document(432, 84, defs, body, "Nexus Mail"), expo / f"logo-horizontal-{theme}@{factor}x.png", round(432 / 84 * 32 * factor), 32 * factor)
 
 
 def build_splash(direction: dict, out: Path) -> None:

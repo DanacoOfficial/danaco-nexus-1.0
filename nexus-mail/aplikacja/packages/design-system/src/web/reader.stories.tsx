@@ -54,7 +54,7 @@ type Story = StoryObj<typeof meta>;
 export const Default: Story = {
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);
-    await expect(canvas.getByRole('heading', { level: 1 })).toHaveTextContent(
+    await expect(canvas.getByRole('heading', { level: 2 })).toHaveTextContent(
       'Harmonogram prac na październik',
     );
     await userEvent.click(canvas.getByRole('button', { name: /harmonogram-pazdziernik.pdf/ }));
