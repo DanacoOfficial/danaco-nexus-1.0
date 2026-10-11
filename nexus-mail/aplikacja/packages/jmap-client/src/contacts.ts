@@ -20,14 +20,7 @@ export interface AddressBook {
 }
 
 export type NameComponentKind =
-  | 'given'
-  | 'given2'
-  | 'surname'
-  | 'surname2'
-  | 'title'
-  | 'credential'
-  | 'generation'
-  | 'separator';
+  'given' | 'given2' | 'surname' | 'surname2' | 'title' | 'credential' | 'generation' | 'separator';
 
 export interface AddressComponent {
   kind: 'name' | 'number' | 'locality' | 'region' | 'postcode' | 'country' | 'postOfficeBox' | 'apartment';

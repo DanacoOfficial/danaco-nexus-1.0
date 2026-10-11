@@ -118,10 +118,7 @@ export function draftObject(input: DraftInput, draftsMailboxId: Id): Record<stri
     ...headers(input),
     bodyValues,
   };
-  if (
-    input.calendar !== undefined ||
-    (input.htmlBody !== undefined && (input.inlineImages?.length ?? 0) > 0)
-  )
+  if (input.calendar !== undefined || (input.htmlBody !== undefined && (input.inlineImages?.length ?? 0) > 0))
     return { ...common, bodyStructure: bodyStructure(input) };
   return {
     ...common,

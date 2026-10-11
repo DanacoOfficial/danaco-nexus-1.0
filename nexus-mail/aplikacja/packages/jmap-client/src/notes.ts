@@ -140,7 +140,7 @@ export class NotesApi {
     }
     this.root = root.id;
     const inTree = new Set<Id>([root.id]);
-    for (let grew = true; grew; ) {
+    for (let grew = true; grew;) {
       grew = false;
       for (const entry of all)
         if (entry.parentId && inTree.has(entry.parentId) && !inTree.has(entry.id)) {

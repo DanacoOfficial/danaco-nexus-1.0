@@ -12,7 +12,9 @@ function server() {
   return scriptedServer({
     'Principal/query': (args) => {
       const filter = args['filter'] as Record<string, string>;
-      return { ids: filter['type'] === 'location' ? ['r1'] : filter['type'] === 'resource' ? ['r2'] : ['p1', 'p2'] };
+      return {
+        ids: filter['type'] === 'location' ? ['r1'] : filter['type'] === 'resource' ? ['r2'] : ['p1', 'p2'],
+      };
     },
     'Principal/get': (args) => {
       const ids = (args['ids'] as string[] | undefined) ?? ['p1', 'p2'];
@@ -36,7 +38,9 @@ describe('PrincipalsApi', () => {
     expect((await api.directory('an')).map((entry) => entry.name)).toEqual(['Anna Nowak', 'Jan Kowalski']);
     expect(scripted.calls[0]?.args['filter']).toEqual({ text: 'an', type: 'individual' });
     await api.directory('');
-    expect(scripted.calls.find((call, index) => index > 1 && call.name === 'Principal/query')?.args['filter']).toEqual({
+    expect(
+      scripted.calls.find((call, index) => index > 1 && call.name === 'Principal/query')?.args['filter'],
+    ).toEqual({
       type: 'individual',
     });
   });
@@ -52,7 +56,11 @@ describe('PrincipalsApi', () => {
     expect((await api.byIds(['p2']))[0]?.email).toBe('jan@example.com');
     expect(await api.byIds([])).toEqual([]);
     expect((await api.byEmail('anna@example.com'))?.id).toBe('p1');
-    const none = new PrincipalsApi(scriptedServer({ 'Principal/query': () => ({ ids: [] }), 'Principal/get': () => ({ list: [] }) }).client, 'a1');
+    const none = new PrincipalsApi(
+      scriptedServer({ 'Principal/query': () => ({ ids: [] }), 'Principal/get': () => ({ list: [] }) })
+        .client,
+      'a1',
+    );
     expect(await none.byEmail('nikt@example.com')).toBeNull();
   });
 
