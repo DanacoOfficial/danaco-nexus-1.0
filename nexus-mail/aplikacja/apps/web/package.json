@@ -11,6 +11,7 @@
   },
   "dependencies": {
     "@nexus-mail/bff": "workspace:*",
+    "@nexus-mail/client-core": "workspace:*",
     "@nexus-mail/design-system": "workspace:*",
     "@nexus-mail/domain": "workspace:*",
     "@nexus-mail/jmap-client": "workspace:*",
