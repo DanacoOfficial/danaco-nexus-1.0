@@ -9,7 +9,10 @@ import { createUpdateServer } from '../src/server.js';
 import {
   buildThreatList,
   coversSharedPlatform,
+  isOnList,
   parseEntry,
+  parseHostList,
+  readExceptions,
   SOURCES,
   threatListReader,
   updateThreatList,
@@ -54,6 +57,43 @@ describe('threat list', () => {
       'evil.github.io',
       '',
     ]);
+  });
+
+  it('leaves out the confirmed exceptions, exactly those hosts', () => {
+    const list = buildThreatList(
+      ['a.example\nb.example\nsub.b.example\n', 'b.example\n'],
+      new Date(Date.UTC(2026, 9, 1)),
+      new Set(['b.example']),
+    );
+    expect(list.split('\n')).toEqual([
+      '# Nexus One threat list, 2026-10-01T00:00:00.000Z, 2 hosts',
+      'a.example',
+      'sub.b.example',
+      '',
+    ]);
+  });
+
+  it('reads the exceptions file and applies it to the update', async () => {
+    expect(readExceptions(undefined).size).toBe(0);
+    expect(readExceptions(join(dir, 'missing.txt')).size).toBe(0);
+    const exceptions = join(dir, 'wyjatki.txt');
+    writeFileSync(exceptions, '# potwierdzone 2026-10-11\nevil.example\n');
+    const path = join(dir, 'with-exceptions.txt');
+    const sources = (async () =>
+      new Response('evil.example\nphish.example\n')) as unknown as typeof fetch;
+    expect(await updateThreatList(path, sources, () => new Date(0), exceptions)).toBe(1);
+    expect(readFileSync(path, 'utf8')).toContain('\nphish.example\n');
+    expect(readFileSync(path, 'utf8')).not.toContain('evil.example');
+  });
+
+  it('finds a host on the list by itself or by a parent domain', () => {
+    const listed = parseHostList('# list\nevil.example\nphish.example.com\n');
+    expect(isOnList(listed, 'evil.example')).toBe(true);
+    expect(isOnList(listed, 'a.b.evil.example')).toBe(true);
+    expect(isOnList(listed, 'login.phish.example.com')).toBe(true);
+    expect(isOnList(listed, 'example.com')).toBe(false);
+    expect(isOnList(listed, 'notevil.example')).toBe(false);
+    expect(isOnList(listed, 'example')).toBe(false);
   });
 
   it('downloads every source and keeps the old list when the new one is empty', async () => {
@@ -118,5 +158,9 @@ describe('threat list', () => {
     expect(same.status).toBe(304);
     const missing = await fetch(`${at(withoutList)}/protection/hosts.txt`);
     expect(missing.status).toBe(503);
+    const report = (s: typeof withList) =>
+      fetch(`${at(s)}/protection/report`, { method: 'POST', body: '{"host":"evil.example"}' });
+    expect((await report(withList)).status).toBe(204);
+    expect((await report(withoutList)).status).toBe(503);
   });
 });

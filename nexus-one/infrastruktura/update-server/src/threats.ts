@@ -66,13 +66,34 @@ export function coversSharedPlatform(host: string): boolean {
   return SHARED_PLATFORMS.some((platform) => platform === host || platform.endsWith(`.${host}`));
 }
 
-/** Merges source lists into one sorted list of unique hosts. */
-export function buildThreatList(sources: readonly string[], generated: Date): string {
+export function parseHostList(text: string): Set<string> {
+  const hosts = new Set<string>();
+  for (const line of text.split('\n')) {
+    const host = parseEntry(line);
+    if (host) hosts.add(host);
+  }
+  return hosts;
+}
+
+/** The browser blocks a listed host and its subdomains. */
+export function isOnList(listed: ReadonlySet<string>, host: string): boolean {
+  const labels = host.split('.');
+  for (let start = 0; start < labels.length - 1; start += 1) {
+    if (listed.has(labels.slice(start).join('.'))) return true;
+  }
+  return false;
+}
+
+/** Merges sources into one sorted list; `exceptions` (README, "Zgłoszenia błędów") drop exactly those hosts. */
+export function buildThreatList(
+  sources: readonly string[],
+  generated: Date,
+  exceptions: ReadonlySet<string> = new Set(),
+): string {
   const hosts = new Set<string>();
   for (const source of sources) {
-    for (const line of source.split('\n')) {
-      const host = parseEntry(line);
-      if (host && !coversSharedPlatform(host)) hosts.add(host);
+    for (const host of parseHostList(source)) {
+      if (!coversSharedPlatform(host) && !exceptions.has(host)) hosts.add(host);
     }
   }
   return [
@@ -84,11 +105,23 @@ export function buildThreatList(sources: readonly string[], generated: Date): st
 
 export const SOURCE_TIMEOUT_MS = 60_000;
 
+/** No exceptions until the file exists. */
+export function readExceptions(path: string | undefined): Set<string> {
+  if (!path) return new Set();
+  try {
+    return parseHostList(readFileSync(path, 'utf8'));
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === 'ENOENT') return new Set();
+    throw error;
+  }
+}
+
 /** Downloads every source and writes the merged list atomically. */
 export async function updateThreatList(
   path: string,
   fetchImpl: typeof fetch = fetch,
   now: () => Date = () => new Date(),
+  exceptionsPath?: string,
 ): Promise<number> {
   const sources = await Promise.all(
     SOURCES.map(async (url) => {
@@ -97,7 +130,7 @@ export async function updateThreatList(
       return response.text();
     }),
   );
-  const list = buildThreatList(sources, now());
+  const list = buildThreatList(sources, now(), readExceptions(exceptionsPath));
   const hosts = list.split('\n').length - 2;
   if (hosts === 0) throw new Error('the sources produced an empty list; keeping the previous one');
   writeFileSync(`${path}.tmp`, list);
