@@ -69,6 +69,8 @@ describe('runAssistant', () => {
   it('classifies refusals by status', async () => {
     for (const [status, reason] of [
       [401, 'signed-out'],
+      [402, 'plan-required'],
+      [409, 'busy'],
       [429, 'rate-limited'],
       [404, 'unavailable'],
       [503, 'unavailable'],
@@ -79,6 +81,14 @@ describe('runAssistant', () => {
         reason,
       });
     }
+  });
+
+  it('tells exhausted credits apart from a missing plan by the problem type', async () => {
+    const body = JSON.stringify({ type: 'https://docs.danaco-nexus.pl/nexus-mail/problems/credits-exhausted' });
+    const { value } = endpoint(new Response(body, { status: 402 }));
+    await expect(runAssistant(value, 'ask', [], undefined, () => undefined)).rejects.toMatchObject({
+      reason: 'credits-exhausted',
+    });
   });
 
   it('reports an unreachable service and a missing token', async () => {

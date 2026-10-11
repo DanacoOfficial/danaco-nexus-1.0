@@ -1,11 +1,20 @@
 import type { Message } from './prompts.js';
 import { serverSentEvents } from './streams.js';
 
+/** Refusal codes of the Nexus API that the service tells apart (`kod` in the body of a 402). */
+export type NexusRefusal = 'wymagana_usluga_nexus' | 'wymagany_plan_z_asystentem' | 'brak_kredytow';
+
+const REFUSALS: readonly string[] = ['wymagana_usluga_nexus', 'wymagany_plan_z_asystentem', 'brak_kredytow'];
+
 /** A failure of the Nexus assistant; status 0 means the connection itself failed. */
 export class NexusAssistantError extends Error {
   constructor(
     readonly status: number,
     message: string,
+    /** The refusal code Nexus gave, when the body carried a known one. */
+    readonly refusal?: NexusRefusal,
+    /** Seconds Nexus asked to wait (`Retry-After` of a 429). */
+    readonly retryAfterSeconds?: number,
   ) {
     super(message);
     this.name = 'NexusAssistantError';
@@ -35,6 +44,17 @@ export interface NexusOptions {
   timeoutMs?: number;
   /** Reports a non-fatal failure, such as a conversation that could not be deleted afterwards. */
   onWarning?: (event: string) => void;
+}
+
+/** The known refusal code of a 402 body; anything else, including an unreadable body, is no code. */
+async function refusalOf(response: Response): Promise<NexusRefusal | undefined> {
+  try {
+    const text = (await response.text()).slice(0, 4096);
+    const code = (JSON.parse(text) as { kod?: unknown }).kod;
+    return typeof code === 'string' && REFUSALS.includes(code) ? (code as NexusRefusal) : undefined;
+  } catch {
+    return undefined;
+  }
 }
 
 /** Largest page context the Nexus API accepts. */
@@ -79,8 +99,15 @@ export class NexusAssistantClient implements NexusAssistant {
       throw new NexusAssistantError(0, `nexus: connection failed`);
     }
     if (!response.ok) {
+      const refusal = response.status === 402 ? await refusalOf(response) : undefined;
       await response.body?.cancel();
-      throw new NexusAssistantError(response.status, `nexus: HTTP ${String(response.status)}`);
+      const wait = Number(response.headers.get('retry-after'));
+      throw new NexusAssistantError(
+        response.status,
+        `nexus: HTTP ${String(response.status)}`,
+        refusal,
+        Number.isInteger(wait) && wait > 0 && wait <= 3600 ? wait : undefined,
+      );
     }
     return response;
   }

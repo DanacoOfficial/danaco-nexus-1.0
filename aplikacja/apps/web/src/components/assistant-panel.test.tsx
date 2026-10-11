@@ -319,6 +319,8 @@ describe('AssistantPanel', () => {
     ['signed-out', 'assistantSignedOut'],
     ['sign-in-required', 'assistantSignInRequired'],
     ['plan-required', 'assistantPlanRequired'],
+    ['credits-exhausted', 'assistantCreditsExhausted'],
+    ['busy', 'assistantBusy'],
     ['too-large', 'assistantTooLarge'],
     ['failed', 'assistantFailed'],
   ] as const)('explains the failure %s', async (reason, key) => {

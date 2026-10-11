@@ -86,6 +86,11 @@ describe('runAssistant', () => {
     });
     expect(await status(new Response(null, { status: 403 }))).toEqual({ type: 'error', reason: 'failed' });
     expect(await status(problem(402, 'plan-required'))).toEqual({ type: 'error', reason: 'plan-required' });
+    expect(await status(problem(402, 'credits-exhausted'))).toEqual({
+      type: 'error',
+      reason: 'credits-exhausted',
+    });
+    expect(await status(problem(409, 'assistant-busy'))).toEqual({ type: 'error', reason: 'busy' });
     expect(await status(problem(413, 'input-too-large'))).toEqual({ type: 'error', reason: 'too-large' });
     expect(await status(problem(429, 'rate-limited', { 'retry-after': '10' }))).toEqual({
       type: 'error',

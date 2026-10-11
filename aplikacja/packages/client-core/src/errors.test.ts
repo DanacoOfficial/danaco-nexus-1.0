@@ -61,6 +61,11 @@ describe('describeError', () => {
     expect(describeError(new ComposeError('no-mailbox')).key).toBe('errors.noMailbox.drafts');
     expect(describeError(new AssistantError('rate-limited')).key).toBe('errors.assistantRateLimited');
     expect(describeError(new AssistantError('unavailable')).key).toBe('errors.assistantUnavailable');
+    expect(describeError(new AssistantError('plan-required')).key).toBe('errors.assistantPlanRequired');
+    expect(describeError(new AssistantError('credits-exhausted')).key).toBe(
+      'errors.assistantCreditsExhausted',
+    );
+    expect(describeError(new AssistantError('busy'))).toMatchObject({ key: 'errors.assistantBusy', retry: true });
     expect(describeError(new AssistantError('interrupted')).retry).toBe(true);
     expect(describeError(new AssistantError('failed')).key).toBe('errors.generic');
   });

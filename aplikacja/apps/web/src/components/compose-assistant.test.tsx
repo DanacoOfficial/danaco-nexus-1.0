@@ -95,6 +95,8 @@ describe('ComposeAssistant', () => {
 
   it.each([
     ['plan-required', 'assistantPlanRequired'],
+    ['credits-exhausted', 'assistantCreditsExhausted'],
+    ['busy', 'assistantBusy'],
     ['sign-in-required', 'assistantSignInRequired'],
     ['rate-limited', 'assistantRateLimited'],
     ['too-large', 'assistantTooLarge'],

@@ -290,13 +290,43 @@ export class AssistantController {
     if (error instanceof NexusAssistantError && (error.status === 401 || error.status === 403)) {
       signInRequired(response, instance);
     } else if (error instanceof NexusAssistantError && error.status === 402) {
+      if (error.refusal === 'brak_kredytow') {
+        sendProblem(
+          response,
+          instance,
+          402,
+          'credits-exhausted',
+          'Payment Required',
+          'The Nexus credits of this account have run out.',
+        );
+      } else {
+        sendProblem(
+          response,
+          instance,
+          402,
+          'plan-required',
+          'Payment Required',
+          'The Nexus plan of this account does not include the assistant.',
+        );
+      }
+    } else if (error instanceof NexusAssistantError && error.status === 409) {
       sendProblem(
         response,
         instance,
-        402,
-        'plan-required',
-        'Payment Required',
-        'The Nexus plan of this account does not include the assistant.',
+        409,
+        'assistant-busy',
+        'Conflict',
+        'The Nexus plan allows no more assistant tasks at once.',
+      );
+    } else if (error instanceof NexusAssistantError && error.status === 429) {
+      sendProblem(
+        response,
+        instance,
+        429,
+        'assistant-rate-limited',
+        'Too Many Requests',
+        'Nexus has too many open assistant requests.',
+        { 'retry-after': String(error.retryAfterSeconds ?? 5) },
       );
     } else if (error instanceof NexusAssistantError) {
       sendProblem(
