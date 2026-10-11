@@ -115,7 +115,10 @@ async function failure(response: Response): Promise<AssistantEvent> {
     };
   }
   if (response.status === 402) {
-    return { type: 'error', reason: type.endsWith('credits-exhausted') ? 'credits-exhausted' : 'plan-required' };
+    return {
+      type: 'error',
+      reason: type.endsWith('credits-exhausted') ? 'credits-exhausted' : 'plan-required',
+    };
   }
   if (response.status === 409) return { type: 'error', reason: 'busy' };
   if (response.status === 413) return { type: 'error', reason: 'too-large' };

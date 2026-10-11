@@ -65,7 +65,10 @@ describe('describeError', () => {
     expect(describeError(new AssistantError('credits-exhausted')).key).toBe(
       'errors.assistantCreditsExhausted',
     );
-    expect(describeError(new AssistantError('busy'))).toMatchObject({ key: 'errors.assistantBusy', retry: true });
+    expect(describeError(new AssistantError('busy'))).toMatchObject({
+      key: 'errors.assistantBusy',
+      retry: true,
+    });
     expect(describeError(new AssistantError('interrupted')).retry).toBe(true);
     expect(describeError(new AssistantError('failed')).key).toBe('errors.generic');
   });

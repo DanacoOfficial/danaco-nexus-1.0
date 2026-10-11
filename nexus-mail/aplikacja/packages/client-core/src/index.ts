@@ -18,5 +18,6 @@ export * from './modules.js';
 export * from './native-auth.js';
 export * from './oidc.js';
 export * from './pager.js';
+export * from './plain-notes.js';
 export * from './push.js';
 export * from './session.js';

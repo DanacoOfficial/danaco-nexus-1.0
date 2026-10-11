@@ -9,7 +9,13 @@ import {
   useStyles,
   useToast,
 } from '@nexus-mail/design-system/native-ui';
-import { describeError, NeedsConnectionError } from '@nexus-mail/client-core';
+import {
+  describeError,
+  listNotes,
+  NeedsConnectionError,
+  removePlainNote,
+  savePlainNote,
+} from '@nexus-mail/client-core';
 import { useLoad } from '@nexus-mail/client-core/react';
 import type { Note } from '@nexus-mail/jmap-client';
 import { Screen } from '../../components/screen';
@@ -42,7 +48,8 @@ function createStyles(theme: NativeTheme) {
 }
 
 interface Draft {
-  id: string | null;
+  /** The note being edited; null for a new one. */
+  note: Note | null;
   title: string;
   text: string;
 }
@@ -56,7 +63,7 @@ export default function NotesScreen() {
   const [draft, setDraft] = useState<Draft | null>(null);
   const loaded = useLoad(async () => {
     if (!account) throw new NeedsConnectionError();
-    return (await account.notes()).list();
+    return listNotes(await account.notes());
   }, [account]);
 
   const fail = (error: unknown) => {
@@ -67,7 +74,7 @@ export default function NotesScreen() {
   const save = async () => {
     if (!draft || !account) return;
     try {
-      await (await account.notes()).save(draft.title, draft.text, draft.id ?? undefined);
+      await savePlainNote(await account.notes(), draft.title, draft.text, draft.note);
       setDraft(null);
       loaded.reload();
     } catch (error) {
@@ -76,9 +83,9 @@ export default function NotesScreen() {
   };
 
   const remove = async () => {
-    if (!draft?.id || !account) return;
+    if (!draft?.note || !account) return;
     try {
-      await (await account.notes()).remove(draft.id);
+      await removePlainNote(await account.notes(), draft.note);
       setDraft(null);
       loaded.reload();
     } catch (error) {
@@ -87,7 +94,7 @@ export default function NotesScreen() {
   };
 
   const open = (note: Note) => {
-    setDraft({ id: note.id, title: note.title, text: note.text });
+    setDraft({ note, title: note.title, text: note.text });
   };
 
   return (
@@ -97,7 +104,7 @@ export default function NotesScreen() {
           title={t('notes.new')}
           variant="primary"
           onPress={() => {
-            setDraft({ id: null, title: '', text: '' });
+            setDraft({ note: null, title: '', text: '' });
           }}
         />
       </View>
@@ -129,12 +136,12 @@ export default function NotesScreen() {
         onClose={() => {
           setDraft(null);
         }}
-        title={draft?.id ? draft.title || t('notes.untitled') : t('notes.new')}
+        title={draft?.note ? draft.title || t('notes.untitled') : t('notes.new')}
         closeLabel={t('actions.close')}
         dismissOnBackdrop={false}
         footer={
           <>
-            {draft?.id ? (
+            {draft?.note ? (
               <Button title={t('notes.delete')} variant="danger" onPress={() => void remove()} />
             ) : null}
             <Button title={t('actions.save')} variant="primary" onPress={() => void save()} />
