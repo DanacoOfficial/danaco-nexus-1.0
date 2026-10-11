@@ -8,7 +8,10 @@ import io
 import os
 import time
 import uuid
+from collections.abc import Iterator
+from datetime import UTC, datetime
 from pathlib import Path
+from typing import Any
 
 import pytest
 from magazyn_s3_pomoc import KlientS3WPamieci
@@ -153,14 +156,20 @@ def test_wybor_magazynu_z_konfiguracji(tmp_path: Path, monkeypatch: pytest.Monke
         return S3FileStorage(KlientS3WPamieci(), "k", "", tmp_path / "spool")
 
     monkeypatch.setattr(storage_s3, "create_s3_storage", sztuczny)
-    s3 = Settings(data_dir=tmp_path / "dane", storage_backend="s3")
+    s3 = Settings(data_dir=tmp_path / "dane", storage_backend="s3", s3_prefix="nexus")
     assert isinstance(create_storage(s3), S3FileStorage)
     assert zbudowano == [s3]
 
 
 def test_s3_wymaga_kubelka_i_pliku_poswiadczen(tmp_path: Path) -> None:
     with pytest.raises(StorageError, match="NEXUS_S3_BUCKET"):
-        storage_s3.create_s3_storage(Settings(data_dir=tmp_path, storage_backend="s3"))
+        storage_s3.create_s3_storage(Settings(data_dir=tmp_path, storage_backend="s3", s3_prefix="nexus"))
+
+
+@pytest.mark.parametrize("prefiks", ["", "/", "  "])
+def test_magazyn_s3_bez_przedrostka_nie_przechodzi_walidacji(tmp_path: Path, prefiks: str) -> None:
+    with pytest.raises(ValueError, match="NEXUS_S3_PREFIX"):
+        Settings(data_dir=tmp_path, storage_backend="s3", s3_prefix=prefiks)
 
 
 def test_poswiadczenia_z_pliku_sekretow(tmp_path: Path) -> None:
@@ -181,6 +190,22 @@ def test_prefiks_kubelka_oddziela_dane(tmp_path: Path) -> None:
     plik_id, klucz, _, _ = magazyn.save_stream(io.BytesIO(TRESC), "a.txt", 10**6)
     assert list(klient.obiekty) == [f"nexus/{klucz}"]
     assert [k for k, _ in file_keys(magazyn)] == [klucz]
+
+
+def test_spis_s3_pobiera_strony_leniwie(tmp_path: Path) -> None:
+    pobrane: list[int] = []
+
+    class KlientStronicowany(KlientS3WPamieci):
+        def paginate(self, Bucket: str, Prefix: str) -> Iterator[dict[str, Any]]:  # noqa: N803
+            for numer in range(3):
+                pobrane.append(numer)
+                yield {"Contents": [{"Key": f"k{numer}", "LastModified": datetime.now(UTC)}]}
+
+    magazyn = S3FileStorage(KlientStronicowany(), "k", "", tmp_path / "spool")
+    spis = magazyn.list_keys()
+    assert next(spis)[0] == "k0"
+    assert pobrane == [0], "kolejne strony są pobierane dopiero przy dalszej iteracji"
+    assert [klucz for klucz, _ in spis] == ["k1", "k2"]
 
 
 def test_spis_dysku_pomija_pliki_tymczasowe(tmp_path: Path) -> None:
@@ -220,8 +245,11 @@ def test_migracja_plikow_kopiuje_i_weryfikuje_sume(tmp_path: Path, monkeypatch: 
         assert wynik.skopiowane == 1 and not wynik.udana
         assert wynik.brak_na_dysku == [brak_id] and wynik.niezgodne == [uszkodzony_id]
         assert list(klient.obiekty) == [poprawny_klucz]
+        assert klient.metadane[poprawny_klucz] == {"sha256": hashlib.sha256(TRESC).hexdigest()}
+        odczyty_przed_wznowieniem = len(klient.odczytane)
         powtorka = await migruj_pliki(ustawienia, baza, wykonaj=True)
         assert powtorka.juz_w_magazynie == 1 and powtorka.skopiowane == 0
+        assert len(klient.odczytane) == odczyty_przed_wznowieniem, "wznowienie nie pobiera obiektów ponownie"
         await baza.close()
 
     asyncio.run(scenariusz())

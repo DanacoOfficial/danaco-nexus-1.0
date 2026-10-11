@@ -57,7 +57,7 @@ Zespół Nexusa (programiści i agenci) oraz bramka wydań `deploy/wydania`.
 | `test_integralnosc_wydania.py` | Integralność wersji (Z52): manifest SHA-256 budowy i kontrola cykliczna produkcji i przedsionka | zespół (git) | tak |
 | `test_izolacja_kont.py` | Izolacja kont: rozmowy, pliki i przebiegi widzi wyłącznie ich właściciel | zespół (git) | tak |
 | `test_jednostki_systemd.py` | Jednostki systemd z szablonów i wartości serwera ns341156 | zespół (git) | tak |
-| `test_jednostki_procesow.py` | Szablony jednostek procesów media, powiadomień i alarmów z deploy/jednostki | zespół (git) | tak |
+| `test_jednostki_procesow.py` | Szablony jednostek procesów media, powiadomień i alarmów z szablonów platformy | zespół (git) | tak |
 | `test_jezyk_witryny.py` | Bramka języka tekstów witryny (``deploy/seo/jezyk_witryny.py``, karta 6.7) | zespół (git) | tak |
 | `test_kanaly.py` | Kanały dla wyszukiwarek: mapa witryny, robots.txt i zgodność obu z trasowaniem portalu | zespół (git) | tak |
 | `test_katalog_serwera.py` | Katalog programów serwera przed wydaniem: skille, ścieżki i działanie programów | zespół (git) | tak |

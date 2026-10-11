@@ -26,10 +26,26 @@ logger = logging.getLogger(__name__)
 
 SUFIKS_MIGAWKI = ".tar.gz"
 DNI_W_SEKUNDACH = 86400
+#: Młodsze migawki nie są sprzątane.
+MINIMALNY_WIEK_SPRZATANIA_S = 3600
 
 
 def klucz_migawki(wlasciciel: uuid.UUID, sesja: str) -> str:
     return f"{PREFIKS_SESJI_CLI}/{wlasciciel.hex}/{sesja}{SUFIKS_MIGAWKI}"
+
+
+def usun_migawke(storage: FileStorage, wlasciciel: uuid.UUID, sesja: str | None) -> None:
+    """Kasuje migawkę sesji rozmowy; brak sesji albo migawki nie jest błędem."""
+    if sesja:
+        storage.delete_key(klucz_migawki(wlasciciel, sesja))
+
+
+def usun_migawki_konta(storage: FileStorage, wlasciciel: uuid.UUID) -> int:
+    """Kasuje wszystkie migawki sesji konta; zwraca ich liczbę."""
+    klucze = [klucz for klucz, _ in storage.list_keys(f"{PREFIKS_SESJI_CLI}/{wlasciciel.hex}/")]
+    for klucz in klucze:
+        storage.delete_key(klucz)
+    return len(klucze)
 
 
 def zrob_migawke(storage: FileStorage, katalog_tymczasowy: Path, wlasciciel: uuid.UUID, plik: Path) -> None:
@@ -70,9 +86,11 @@ async def sprzataj(settings: Settings, database: Database, storage: FileStorage)
 
     Zwraca liczbę usuniętych migawek i lokalnych zapisów. Lokalny profil sprzątany jest ten, który
     widzi proces porządków (profil jego maszyny); zapis odtwarza się z migawki przy następnym użyciu.
+    Spis kluczy poprzedza odczyt rozmów, a młodsze migawki zostają (rozmowa mogła powstać po spisie).
     """
     from nexus.agent.runner import find_session_file, usun_zapis_sesji
 
+    spis = await asyncio.to_thread(lambda: dict(storage.list_keys(f"{PREFIKS_SESJI_CLI}/")))
     async with database.session() as session:
         rozmowy = (
             await session.execute(
@@ -82,9 +100,12 @@ async def sprzataj(settings: Settings, database: Database, storage: FileStorage)
             )
         ).tuples().all()
     aktywne = {klucz_migawki(wlasciciel, sesja) for wlasciciel, sesja in rozmowy if sesja}
-    istniejace = await asyncio.to_thread(lambda: {k for k, _ in storage.list_keys(f"{PREFIKS_SESJI_CLI}/")})
+    istniejace = set(spis)
+    dojrzale = time.time() - MINIMALNY_WIEK_SPRZATANIA_S
     usuniete = 0
     for klucz in istniejace - aktywne:
+        if spis[klucz] >= dojrzale:
+            continue
         await asyncio.to_thread(storage.delete_key, klucz)
         usuniete += 1
     granica = time.time() - settings.migawki_lokalne_dni * DNI_W_SEKUNDACH

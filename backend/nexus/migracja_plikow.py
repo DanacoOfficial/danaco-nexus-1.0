@@ -1,8 +1,9 @@
 """Przeniesienie plików z magazynu dyskowego do magazynu S3 z weryfikacją SHA-256 każdego pliku.
 
 Polecenie ``nexus-cli migracja-plikow`` jest wznawialne: obiekt, który już jest w kubełku i ma sumę
-z bazy, zostaje pominięty. Pliki na dysku nie są usuwane — o przełączeniu (``NEXUS_STORAGE_BACKEND=s3``)
-i o dalszych losach katalogu na dysku rozstrzyga operator po sprawdzeniu raportu.
+z bazy (zapisaną w jego metadanych albo policzoną z treści), zostaje pominięty. Pliki na dysku nie są
+usuwane żadną opcją polecenia — o przełączeniu (``NEXUS_STORAGE_BACKEND=s3``) i o dalszych losach
+katalogu na dysku rozstrzyga operator po sprawdzeniu raportu.
 """
 
 from __future__ import annotations
@@ -57,6 +58,11 @@ class WynikMigracji:
         return "\n".join(wiersze)
 
 
+def _suma_w_magazynie(s3: S3FileStorage, rekord: StoredFile) -> str:
+    """Suma obiektu z jego metadanych; obiekt bez nich (wysłany inaczej) jest czytany w całości."""
+    return s3.sha256_z_metadanych(rekord.storage_path) or s3.sha256_of_key(rekord.storage_path)
+
+
 def _przenies(
     rekord: StoredFile, dysk: DiskFileStorage, s3: S3FileStorage, wykonaj: bool, wynik: WynikMigracji
 ) -> None:
@@ -65,7 +71,7 @@ def _przenies(
         wynik.brak_na_dysku.append(rekord.id)
         return
     try:
-        if s3.exists(rekord) and s3.sha256_of_key(rekord.storage_path) == rekord.sha256:
+        if s3.exists(rekord) and _suma_w_magazynie(s3, rekord) == rekord.sha256:
             wynik.juz_w_magazynie += 1
             return
     except FileNotFoundError:
@@ -77,7 +83,7 @@ def _przenies(
     if not wykonaj:
         wynik.do_skopiowania += 1
         return
-    s3.put_key(rekord.storage_path, sciezka)
+    s3.put_key(rekord.storage_path, sciezka, rekord.sha256)
     if s3.sha256_of_key(rekord.storage_path) != rekord.sha256:
         s3.delete_key(rekord.storage_path)
         wynik.niezgodne.append(rekord.id)

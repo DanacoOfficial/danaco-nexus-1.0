@@ -1,7 +1,12 @@
 #!/usr/bin/env bash
-# Wdrożenie kroczące: po przestawieniu wersji produkcji (dowiązanie `app`) uruchamia ponownie repliki API
-# i procesy po kolei, tak żeby w każdej chwili działała co najmniej jedna replika API i jedna instancja
-# procesu roboczego. Brama (Caddy) wyłącza restartowaną replikę z rotacji przez kontrolę /api/ready,
+# Narzędzie do użycia po wdrożeniu replik (jednostki danaco-nexus-api-replika i danaco-nexus-worker-2 z
+# szablonów platformy są zainstalowane i działają); wydania (wypchnij.sh) go nie wołają. Po przestawieniu
+# wersji produkcji (dowiązanie `app`) uruchamia ponownie repliki API i procesy po kolei, tak żeby w każdej
+# chwili działała co najmniej jedna replika API i jedna instancja procesu roboczego. Przy układzie z jedną
+# repliką nadpisz NEXUS_REPLIKI_API i NEXUS_PROCESY_ROBOCZE. Każdy proces z listy musi mieć w jednostce
+# ustawiony NEXUS_METRYKI_PORT zgodny z podanym portem (tak robią szablony platformy): po tym porcie
+# skrypt poznaje gotowość, a stan wyjściowy odrzuca proces, który metryk nie wystawia.
+# Brama (Caddy) wyłącza restartowaną replikę z rotacji przez kontrolę /api/ready,
 # strumienie zdarzeń klient wznawia na drugiej replice przez Last-Event-ID, a proces roboczy po SIGTERM
 # dokańcza przebiegi (NEXUS_WORKER_STOP_GRACE_S) albo oddaje je do kolejki z wznowieniem sesji CLI.
 #
@@ -11,7 +16,7 @@
 # Przerywa przy pierwszej replice, która po restarcie nie osiągnie gotowości: pozostałe zostają na
 # poprzednim kodzie do czasu decyzji (powrót do poprzedniej wersji: narzędzie wydań platformy).
 #
-# Parametry (nieustawione dają układ produkcji z szablonów deploy/jednostki):
+# Parametry (nieustawione dają układ produkcji z szablonów platformy, platforma/jednostki/szablony):
 #   NEXUS_REPLIKI_API        pary jednostka:port replik API [danaco-nexus-api:8930 danaco-nexus-api-replika:8931]
 #   NEXUS_PROCESY_ROBOCZE    pary jednostka:port metryk procesów roboczych
 #                            [danaco-nexus-worker:8961 danaco-nexus-worker-2:8968]
@@ -80,6 +85,14 @@ sprawdz_stan_wyjsciowy() {
             return 1
         fi
         powiedz "gotowa: ${para%%:*} (port $port)"
+    done
+    for para in $PROCESY_ROBOCZE $PROCESY_POMOCNICZE; do
+        port="${para##*:}"
+        if ! proces_gotowy "${para%%:*}" "$port"; then
+            echo "Proces ${para%%:*} nie działa albo nie wystawia metryk na porcie $port (Environment=NEXUS_METRYKI_PORT=$port w jednostce) — wdrożenie kroczące nie startuje." >&2
+            return 1
+        fi
+        powiedz "działa: ${para%%:*} (metryki, port $port)"
     done
 }
 

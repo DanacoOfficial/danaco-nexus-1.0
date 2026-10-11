@@ -19,6 +19,7 @@ from typing import Any
 import httpx
 from sqlalchemy import delete, func, select, update
 
+from nexus import migawki_sesji
 from nexus.config import Settings
 from nexus.db import (
     ADMIN_OWNER,
@@ -177,6 +178,7 @@ async def usun_dane_konta(
             await asyncio.to_thread(magazyn.delete, rekord)
         except OSError as blad:
             logger.warning("Plik %s konta %s został na dysku: %s", rekord.id, owner, blad)
+    await _krok("migawki sesji", asyncio.to_thread(migawki_sesji.usun_migawki_konta, magazyn, owner))
 
     await _krok("indeks wektorowy", _usun_z_indeksu(settings, owner))
     await _krok("strony", asyncio.to_thread(_usun_strony, settings, owner))

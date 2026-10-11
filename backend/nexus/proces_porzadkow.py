@@ -10,6 +10,7 @@ from __future__ import annotations
 import asyncio
 import contextlib
 import logging
+import re
 import shutil
 import signal
 import time
@@ -35,6 +36,14 @@ SPRAWDZANIE_DZIERZAWY_CO_SEKUND = 5.0
 PARTIA_ZDARZEN = 5000
 #: Zapas ponad czas najdłuższego zadania, zanim katalog roboczy uznamy za porzucony.
 ZAPAS_KATALOGU_ROBOCZEGO = timedelta(hours=1)
+#: Przedrostki katalogów tymczasowych zakładanych w ``work_dir``: przebieg narzędzi (``tools/base.py``),
+#: przebieg CLI (``agent/runner.py``), pobrane pliki zadania mediów (``proces_media.py``) i pobranie z chmury
+#: (``api/modules/cloud.py``). Reszta ``work_dir`` (``terminal-*`` z projektami modułu Kod, ``tworczy-maski``,
+#: ``tlumacz``) to dane trwałe albo współdzielone i porządki ich nie dotykają.
+PRZEDROSTKI_KATALOGOW_TYMCZASOWYCH = ("run_", "cli-", "pobrane_", "chmura_")
+#: Kształt klucza pliku konta z ``storage.new_location_key``: ``ab/<uuid.hex>[.<rozszerzenie>]``, gdzie ``ab``
+#: to początek identyfikatora. Tylko takie obiekty porządki uznają za swoje i mogą skasować jako osierocone.
+KSZTALT_KLUCZA_PLIKU = re.compile(r"([0-9a-f]{2})/\1[0-9a-f]{30}(\.[^/]{0,19})?")
 
 
 async def usun_stare_zdarzenia(settings: Settings, database: Database) -> int:
@@ -62,7 +71,10 @@ async def usun_stare_zdarzenia(settings: Settings, database: Database) -> int:
 
 
 def usun_stare_katalogi_robocze(settings: Settings) -> int:
-    """Kasuje katalogi w ``work_dir`` nietknięte dłużej niż najdłuższe zadanie plus zapas."""
+    """Kasuje tymczasowe katalogi w ``work_dir`` nietknięte dłużej niż najdłuższe zadanie plus zapas.
+
+    Tylko katalogi o przedrostkach z ``PRZEDROSTKI_KATALOGOW_TYMCZASOWYCH``; pozostałe wpisy zostają.
+    """
     katalog = settings.work_dir
     if not katalog.is_dir():
         return 0
@@ -71,7 +83,12 @@ def usun_stare_katalogi_robocze(settings: Settings) -> int:
     usuniete = 0
     for wpis in katalog.iterdir():
         try:
-            if wpis.is_dir() and not wpis.is_symlink() and wpis.stat().st_mtime < granica:
+            if (
+                wpis.name.startswith(PRZEDROSTKI_KATALOGOW_TYMCZASOWYCH)
+                and wpis.is_dir()
+                and not wpis.is_symlink()
+                and wpis.stat().st_mtime < granica
+            ):
                 shutil.rmtree(wpis, ignore_errors=True)
                 usuniete += 1
         except OSError as blad:
@@ -87,7 +104,13 @@ async def usun_osierocone_pliki(settings: Settings, database: Database, storage:
     Rekordy czytane są po spisie obiektów, więc plik dodany w międzyczasie jest młodszy niż granica.
     """
     granica = time.time() - settings.porzadki_osierocone_h * 3600
-    kandydaci = await asyncio.to_thread(lambda: [k for k, zmiana in file_keys(storage) if zmiana < granica])
+    kandydaci = await asyncio.to_thread(
+        lambda: [
+            klucz
+            for klucz, zmiana in file_keys(storage)
+            if zmiana < granica and KSZTALT_KLUCZA_PLIKU.fullmatch(klucz)
+        ]
+    )
     if not kandydaci:
         return 0
     async with database.session() as session:

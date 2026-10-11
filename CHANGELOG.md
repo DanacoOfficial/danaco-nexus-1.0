@@ -37,7 +37,7 @@ numeracja wersji zgodna z [SemVer](https://semver.org/lang/pl/).
   i instalacji (`deploy/instalacja.sh`). Usunięto ręczne listy `COLUMNS` z modeli.
 - **Zadania modułów twórczych w bazie**: tabela `module_jobs` zastępuje słownik w pamięci procesu API
   (kolejka z `FOR UPDATE SKIP LOCKED`, sygnał życia, wznowienie porzuconych, rezerwacja kredytów pod
-  blokadą konta). Wykonuje je nowy proces `media` (`proces_media.py`, szablon jednostki w `deploy/jednostki`).
+  blokadą konta). Wykonuje je nowy proces `media` (`proces_media.py`, szablon jednostki w `platforma/jednostki/szablony`).
 - **Proces powiadomień**: nasłuch Valkey wyniesiony z API do `proces_powiadomien.py`; działa jedna instancja
   naraz (dzierżawa przez blokadę doradczą PostgreSQL, `dzierzawa.py`).
 - **Obserwowalność**: dzienniki JSON z kontekstem (`run_id`, `conversation_id`, `device_id`, `request_id`,

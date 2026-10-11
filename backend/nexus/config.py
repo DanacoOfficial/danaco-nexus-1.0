@@ -12,9 +12,9 @@ import re
 from collections.abc import Callable
 from functools import lru_cache
 from pathlib import Path
-from typing import Any, Literal
+from typing import Any, Literal, Self
 
-from pydantic import Field, field_validator
+from pydantic import Field, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 from nexus.sciezki_programow import sciezka_programu
@@ -198,6 +198,13 @@ class Settings(BaseSettings):
     def _pusta_sciezka_to_brak(cls, wartosc: object) -> object:
         """Pusta zmienna znaczy „bez klucza”, a nie ścieżkę ``Path("")``, czyli katalog bieżący."""
         return None if wartosc in ("", None) else wartosc
+
+    @model_validator(mode="after")
+    def _magazyn_s3_ma_przedrostek(self) -> Self:
+        """Porządki kasują osierocone obiekty; bez przedrostka objęłyby cały kubełek, także cudze obiekty."""
+        if self.storage_backend == "s3" and not self.s3_prefix.strip().strip("/"):
+            raise ValueError("NEXUS_S3_PREFIX: magazyn S3 wymaga niepustego przedrostka kluczy")
+        return self
 
     @property
     def qdrant_api_key(self) -> str:

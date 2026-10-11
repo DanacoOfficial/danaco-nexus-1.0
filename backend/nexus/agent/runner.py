@@ -1804,9 +1804,16 @@ class AgentRunner:
             return
         try:
             async with self._db.session() as session:
-                session_id = await session.scalar(
-                    select(Conversation.claude_session_id).where(Conversation.id == state.conversation_id)
-                )
+                wiersz = (
+                    await session.execute(
+                        select(Conversation.claude_session_id, Conversation.incognito).where(
+                            Conversation.id == state.conversation_id
+                        )
+                    )
+                ).one_or_none()
+            if wiersz is None or wiersz.incognito:
+                return
+            session_id = wiersz.claude_session_id
             plik = find_session_file(self._settings.claude_profile_dir, session_id) if session_id else None
             if plik is None:
                 return

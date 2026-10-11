@@ -9,16 +9,20 @@ i wdrożenie kroczące. Dokument opisuje, co jest w kodzie i co robi administrat
 
 ## Kto korzysta
 
-Administrator serwera. Szablony jednostek leżą w `deploy/jednostki`, a renderer, plik wartości i brama (Caddy) należą do
-platformy poza tym repozytorium — zmiany na serwerze wykonuje administrator, repozytorium ich nie wykonuje.
+Administrator serwera. Szablony jednostek, renderer, plik wartości i brama (Caddy) należą do platformy
+(`platforma/jednostki/szablony` w repozytorium głównym), poza tym repozytorium — zmiany na serwerze wykonuje
+administrator, repozytorium ich nie wykonuje.
 
 ## Procesy i porty metryk
 
-| Proces | Jednostka (szablon w `deploy/jednostki`) | Moduł | Port metryk |
+Porty metryk są ustawione w szablonach platformy (`Environment=NEXUS_METRYKI_PORT=`); przedsionek ma 8970–8973
+(`przedsionek`, `worker-przedsionek`, `media-przedsionek`, `powiadomienia-przedsionek`).
+
+| Proces | Jednostka (szablon platformy) | Moduł | Port metryk |
 |---|---|---|---|
-| API | `danaco-nexus-api` (szablon platformy) | `nexus.api.app` | 8960 |
+| API | `danaco-nexus-api` | `nexus.api.app` | 8960 |
 | druga replika API | `danaco-nexus-api-replika` (port HTTP 8931) | `nexus.api.app` | 8967 |
-| proces roboczy | `danaco-nexus-worker` (szablon platformy) | `nexus.worker` | 8961 |
+| proces roboczy | `danaco-nexus-worker` | `nexus.worker` | 8961 |
 | druga instancja procesu roboczego | `danaco-nexus-worker-2` | `nexus.worker` | 8968 |
 | media | `danaco-nexus-media` | `nexus.proces_media` | 8962 |
 | powiadomienia | `danaco-nexus-powiadomienia` | `nexus.proces_powiadomien` | 8963 |
@@ -34,8 +38,11 @@ i indeksowania działają wyłącznie na produkcji.
 1. `deploy/nexus-cli.sh schemat --migruj` — rewizja `0003` (priorytet, próby, zadania martwe, pula rozmowy); rewizja jest
    wyłącznie dodająca, poprzednia wersja kodu działa na nowym schemacie.
 2. Zależności: `boto3` (magazyn S3) jest w `backend/pyproject.toml` i `uv.lock`; środowisko wydania buduje bramka.
-3. Jednostki: przenieść szablony do katalogu szablonów platformy, dopisać do `Wants=` w `danaco-nexus.target`,
-   wyrenderować i uruchomić (`systemctl enable --now …`).
+3. Jednostki: wyrenderować i zainstalować szablony platformy (`platforma/jednostki/instaluj.sh`), potem uruchomić
+   (`systemctl enable --now …`). Procesy `media`, powiadomień, porządków, mowy i indeksowania oraz timer alarmów są w
+   `Wants=` celu `danaco-nexus.target`; `danaco-nexus-api-replika` i `danaco-nexus-worker-2` włącza się osobno i świadomie.
+   Hak wydań odmawia promocji, gdy w systemie brak jednostek `media`, powiadomień (i na produkcji porządków) oraz
+   timera alarmów.
 4. Plik wartości etapu: ustawić zmienne z rozdziału „Zmienne” dla tych procesów, które mają być czynne.
 5. Brama: dodać replikę do upstreamów (rozdział „Druga replika API”).
 
@@ -119,15 +126,22 @@ zmianie liczby replik albo `NEXUS_WORKER_CONCURRENCY` polecenie uruchamia się p
 zawierający wiersze `ACCESS_KEY_ID=…` i `SECRET_ACCESS_KEY=…` (leży w `/etc/danaco/secrets`, nigdy w zmiennej
 środowiska). Usługi S3 repozytorium nie stawia; kubełek zakłada administrator.
 
+`NEXUS_S3_PREFIX` jest wymagany przy `NEXUS_STORAGE_BACKEND=s3` (pusty przedrostek zatrzymuje start procesu): proces
+porządków kasuje osierocone obiekty, więc musi działać wyłącznie w przestrzeni kluczy Nexusa. Kasuje tylko klucze o
+kształcie `ab/<uuid>.<rozszerzenie>` (jak `new_location_key`); miniatury, migawki sesji i obiekty innego kształtu
+pomija.
+
 Przejście z dysku na S3:
 
 1. Ustawić w pliku wartości zmienne S3 (backend nadal `disk`).
 2. `deploy/nexus-cli.sh migracja-plikow` — podgląd: ile plików do skopiowania. Z `--wykonaj` polecenie kopiuje pliki pod
-   te same klucze co ścieżki z bazy i czyta każdy obiekt z kubełka, porównując SHA-256 z rekordem; polecenie jest
-   wznawialne (obiekt o poprawnej sumie jest pomijany). Kod wyjścia 1: są pliki bez kopii na dysku albo z sumą
-   niezgodną z bazą (lista w raporcie).
-3. Gdy raport jest czysty: `NEXUS_STORAGE_BACKEND=s3` i restart procesów. Powrót to zmiana zmiennej z powrotem — pliki
-   na dysku nie są usuwane przez żadne polecenie.
+   te same klucze co ścieżki z bazy, zapisuje SHA-256 w metadanych obiektu (`sha256`) i po wysłaniu czyta obiekt z
+   kubełka, porównując sumę z rekordem; polecenie jest wznawialne (obiekt, którego metadane niosą sumę zgodną z bazą,
+   jest pomijany bez pobierania; obiekt bez metadanych jest czytany w całości). Kod wyjścia 1: są pliki bez kopii na
+   dysku albo z sumą niezgodną z bazą (lista w raporcie).
+3. Gdy raport jest czysty: `NEXUS_STORAGE_BACKEND=s3` i restart procesów. Powrót to zmiana zmiennej z powrotem. Pliki
+   na dysku nie są usuwane przez żadne polecenie ani opcję: polecenie nie ma opcji usuwania (decyzja właściciela), a o
+   losie katalogu na dysku rozstrzyga operator po sprawdzeniu raportu.
 4. Pliki dodane na dysku w trakcie migracji dociąga kolejny przebieg `migracja-plikow --wykonaj`.
 
 Narzędzia agenta dostają pliki przez `FileStorage.fetch` (kopia w katalogu roboczym przebiegu), wyniki wracają przez
@@ -140,6 +154,10 @@ sekundach oczekiwania zadanie przejmuje inna pula) i `NEXUS_MIGAWKI_SESJI=1` (za
 odtwarzanie, gdy zapisu brak na dysku procesu). Migawki wymagają magazynu S3 wspólnego dla maszyn; przy magazynie
 dyskowym działają tylko w obrębie jednej maszyny. Metryka `nexus_migawki_sesji_cli_total{wynik}` pokazuje zapisy,
 odtworzenia i błędy, a `nexus_utrata_sesji_cli_total` — przebiegi, które mimo to zeszły do streszczenia.
+
+Rozmowy incognito nie mają migawek. Migawka znika razem z rozmową (usunięcie rozmowy, kasowanie bezczynnej rozmowy
+incognito) i z danymi konta (`nexus-cli usun-dane-konta`, uzgodnienie z Home). Sprzątanie migawek bez rozmowy
+najpierw spisuje klucze, potem rozmowy, i pomija migawki młodsze niż godzina.
 
 ## Procesy mowy i indeksowania
 
@@ -154,7 +172,8 @@ reszty API.
 
 `danaco-nexus-porzadki` (jedna instancja czynna naraz — dzierżawa przez blokadę doradczą) co `NEXUS_PORZADKI_CO_S`
 usuwa: zdarzenia zakończonych przebiegów starsze niż `NEXUS_PORZADKI_ZDARZENIA_DNI` (zostają `run.started` i zdarzenia
-końcowe), katalogi robocze narzędzi starsze niż najdłuższe zadanie plus godzina, obiekty magazynu bez rekordu w bazie
+końcowe), tymczasowe katalogi robocze narzędzi (przedrostki `run_`, `cli-`, `pobrane_`, `chmura_`; nigdy `terminal-*`,
+`tworczy-maski` ani `tlumacz`) starsze niż najdłuższe zadanie plus godzina, obiekty magazynu bez rekordu w bazie
 starsze niż `NEXUS_PORZADKI_OSIEROCONE_H` oraz (przy `NEXUS_MIGAWKI_SESJI=1`) migawki sesji bez rozmowy i lokalne zapisy
 sesji starsze niż `NEXUS_MIGAWKI_LOKALNE_DNI`, jeśli mają migawkę. Jednorazowo: `deploy/nexus-cli.sh porzadki`.
 Metryka `nexus_porzadki_usuniete_total{rodzaj}`.
@@ -174,6 +193,7 @@ jest w kolejce zadań martwych (`runs.martwe_at`, status `failed`). Błąd model
 
 ## Wdrożenie kroczące
 
+Narzędzie do użycia po wdrożeniu replik (`danaco-nexus-api-replika`, `danaco-nexus-worker-2`); wydania go nie wołają.
 Po przestawieniu wersji produkcji (dowiązanie `app`) zamiast jednoczesnego restartu wszystkich usług:
 
 ```
@@ -181,7 +201,8 @@ deploy/wdrozenie-kroczace.sh --sprawdz   # stan wyjściowy i plan, bez restartó
 deploy/wdrozenie-kroczace.sh             # restart po kolei z czekaniem na gotowość
 ```
 
-Skrypt wymaga, by wszystkie repliki odpowiadały na `/api/ready`, restartuje repliki API po jednej (czeka na trzy kolejne
+Skrypt wymaga, by wszystkie repliki odpowiadały na `/api/ready`, a każdy proces z listy działał i wystawiał metryki na
+porcie z listy (`NEXUS_METRYKI_PORT` w jednostce; szablony platformy go ustawiają), restartuje repliki API po jednej (czeka na trzy kolejne
 poprawne odpowiedzi), potem instancje procesu roboczego (SIGTERM dokańcza przebiegi w `NEXUS_WORKER_STOP_GRACE_S`,
 resztę odsyła do kolejki ze wznowieniem sesji) i procesy pomocnicze. Przy replice, która nie osiągnie gotowości, kończy
 się błędem, a pozostałe zostają na poprzednim kodzie. Narzędzie wydań platformy powinno go wywoływać po przestawieniu

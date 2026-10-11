@@ -24,6 +24,7 @@ if TYPE_CHECKING:
     from nexus.config import Settings
 
 _BRAK_OBIEKTU = frozenset({"404", "NoSuchKey", "NotFound"})
+METADANA_SHA256 = "sha256"
 _Wynik = TypeVar("_Wynik")
 
 
@@ -81,9 +82,15 @@ class S3FileStorage:
         except BotoCoreError as blad:
             raise StorageError(f"Magazyn S3 jest niedostępny: {blad}") from blad
 
-    def _upload(self, source: Path, relative: str) -> None:
+    def _upload(self, source: Path, relative: str, metadata: dict[str, str] | None = None) -> None:
         key = self._key(relative)
-        self._call(lambda: self._client.upload_file(str(source), self._bucket, key), key)
+        if metadata:
+            extra = {"Metadata": metadata}
+            self._call(
+                lambda: self._client.upload_file(str(source), self._bucket, key, ExtraArgs=extra), key
+            )
+        else:
+            self._call(lambda: self._client.upload_file(str(source), self._bucket, key), key)
 
     def save_stream(self, stream: BinaryIO, name: str, limit_bytes: int) -> tuple[uuid.UUID, str, int, str]:
         file_id = uuid.uuid4()
@@ -179,10 +186,10 @@ class S3FileStorage:
         self._call(lambda: self._client.delete_object(Bucket=self._bucket, Key=key), key)
 
     def _list(self, prefix: str) -> Iterator[dict[str, Any]]:
+        """Obiekty pod przedrostkiem, strona po stronie: duży kubełek nie ładuje się do pamięci naraz."""
         paginator = self._client.get_paginator("list_objects_v2")
-        for strona in self._call(
-            lambda: list(paginator.paginate(Bucket=self._bucket, Prefix=prefix)), prefix
-        ):
+        strony = iter(paginator.paginate(Bucket=self._bucket, Prefix=prefix))
+        while (strona := self._call(lambda: next(strony, None), prefix)) is not None:
             yield from strona.get("Contents", [])
 
     def thumbnail_ids(self) -> list[str]:
@@ -221,9 +228,19 @@ class S3FileStorage:
         self._call(policz, key)
         return digest.hexdigest()
 
-    def put_key(self, relative: str, source: Path) -> None:
-        """Wysyła plik lokalny pod podanym kluczem, bez usuwania źródła (migracja z dysku)."""
-        self._upload(source, relative)
+    def put_key(self, relative: str, source: Path, sha256: str | None = None) -> None:
+        """Wysyła plik lokalny pod podanym kluczem, bez usuwania źródła (migracja z dysku).
+
+        Podana suma trafia do metadanych obiektu (``METADANA_SHA256``), więc wznowiona migracja
+        nie musi pobierać obiektu ponownie.
+        """
+        self._upload(source, relative, {METADANA_SHA256: sha256} if sha256 else None)
+
+    def sha256_z_metadanych(self, relative: str) -> str | None:
+        """Suma SHA-256 zapisana w metadanych obiektu; ``None``, gdy obiekt jej nie niesie."""
+        key = self._key(relative)
+        odpowiedz = self._call(lambda: self._client.head_object(Bucket=self._bucket, Key=key), key)
+        return (odpowiedz.get("Metadata") or {}).get(METADANA_SHA256)
 
 
 def create_s3_storage(settings: Settings) -> S3FileStorage:

@@ -39,7 +39,7 @@ WERSJA=()
 if [ -n "${NEXUS_WERSJA:-}" ]; then WERSJA=("-c.extraMetadata.version=$NEXUS_WERSJA"); fi
 # Nazwa wydawcy z certyfikatu (CN) trafia do app-update.yml: tylko z nią electron-updater sprawdza podpis
 # pobranego instalatora, a aplikacja bez niej nie włącza automatycznych aktualizacji (src/aktualizacje.js).
-if [ -n "${NEXUS_PODPIS_WYDAWCA:-}" ]; then WERSJA+=("-c.win.publisherName=$NEXUS_PODPIS_WYDAWCA"); fi
+if [ -n "${NEXUS_PODPIS_WYDAWCA:-}" ]; then WERSJA+=("-c.win.signtoolOptions.publisherName=$NEXUS_PODPIS_WYDAWCA"); fi
 npx electron-builder --win --dir --x64 "${WERSJA[@]}" >&2
 APLIKACJA_EXE="dist/win-unpacked/Nexus Desktop.exe"
 [ -f "$APLIKACJA_EXE" ] || { echo "electron-builder nie zbudował $APLIKACJA_EXE." >&2; exit 1; }

@@ -16,7 +16,7 @@ Administrator serwera i skrypty wydań.
 | `android/` | budowa i kontrola podpisu APK | zespół (git) | tak |
 | `chmura/` | Chmura (Nextcloud na FrankenPHP) | zespół (git) | tak |
 | `claude/` | deploy/claude — konfiguracja Claude Code CLI agenta Nexusa | zespół (git) | tak |
-| `jednostki/` | szablony jednostek systemd procesów pomocniczych, replik API i procesu roboczego | zespół (git) | tak |
+| `jednostki/` | odwołanie do szablonów jednostek procesów pomocniczych, replik API i procesu roboczego (szablony leżą w platformie) | zespół (git) | tak |
 | `lejek/` | Pulpit lejka: widoki, rola tylko do odczytu i Metabase | zespół (git) | tak |
 | `poczta/` | Serwer poczty Stalwart (ns341156) | zespół (git) | tak |
 | `postgres/` | szablony konfiguracji i role bazy PostgreSQL | zespół (git) | tak |

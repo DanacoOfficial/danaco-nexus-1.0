@@ -11,6 +11,7 @@ from typing import Any
 import pytest
 
 from nexus import limit_strumieni, pula_polaczen
+from nexus.api.modules import pulpit as modul_pulpitu
 from nexus.config import Settings
 from nexus.db import Database
 from nexus.limit_strumieni import LimitStrumieni
@@ -30,6 +31,24 @@ def test_nowe_polaczenie_przejmuje_gniazdo_i_oglasza_to() -> None:
         assert await broker.renew_socket("pc1", "nowe", 90)
 
     asyncio.run(scenariusz())
+
+
+def test_blad_odnowienia_dzierzawy_zamyka_gniazdo_kodem_przejecia(monkeypatch: pytest.MonkeyPatch) -> None:
+    class ZepsutyBroker:
+        async def renew_socket(self, *_: object) -> bool:
+            raise ConnectionError("Valkey niedostępny")
+
+    zamkniecia: list[int] = []
+
+    class Gniazdo:
+        async def close(self, code: int) -> None:
+            zamkniecia.append(code)
+
+    gniazdo: Any = Gniazdo()
+    broker: Any = ZepsutyBroker()
+    monkeypatch.setattr(modul_pulpitu, "GNIAZDO_ODNOWIENIE_S", 0)
+    asyncio.run(modul_pulpitu._renew_lease(gniazdo, broker, "pc1", "polaczenie"))
+    assert zamkniecia == [modul_pulpitu.CLOSE_REPLACED]
 
 
 def test_zwolnic_gniazdo_moze_tylko_jego_posiadacz() -> None:

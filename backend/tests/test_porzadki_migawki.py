@@ -83,6 +83,21 @@ def test_katalogi_robocze_znikaja_po_czasie_najdluzszego_zadania(tmp_path: Path)
     assert not stary.exists() and swiezy.exists()
 
 
+def test_katalogi_robocze_poza_przedrostkami_tymczasowymi_zostaja(tmp_path: Path) -> None:
+    ustawienia = _ustawienia(tmp_path, run_timeout_minutes=60, run_timeout_research_minutes=120)
+    ustawienia.work_dir.mkdir(parents=True)
+    dawno = time.time() - 48 * 3600
+    tymczasowe = ["run_abc_1", "cli-0f", "pobrane_x", "chmura_y"]
+    trwale = ["terminal-projekt", "tworczy-maski", "tlumacz", "inny"]
+    for nazwa in (*tymczasowe, *trwale):
+        katalog = ustawienia.work_dir / nazwa
+        katalog.mkdir()
+        os.utime(katalog, (dawno, dawno))
+    assert usun_stare_katalogi_robocze(ustawienia) == len(tymczasowe)
+    assert [n for n in tymczasowe if (ustawienia.work_dir / n).exists()] == []
+    assert all((ustawienia.work_dir / n).is_dir() for n in trwale)
+
+
 def test_osierocone_pliki_znikaja_po_zapasie_wieku(tmp_path: Path) -> None:
     ustawienia = _ustawienia(tmp_path, porzadki_osierocone_h=24)
     magazyn = DiskFileStorage(ustawienia.files_dir)
@@ -107,10 +122,14 @@ def test_osierocone_pliki_znikaja_po_zapasie_wieku(tmp_path: Path) -> None:
                     meta={},
                 )
             )
+        obcy = ustawienia.files_dir / "obce" / "plik.bin"
+        obcy.parent.mkdir()
+        obcy.write_bytes(b"d")
         dawno = time.time() - 48 * 3600
-        for klucz in (znany_klucz, osierocony_klucz):
-            os.utime(ustawienia.files_dir / klucz, (dawno, dawno))
+        for sciezka in (ustawienia.files_dir / znany_klucz, ustawienia.files_dir / osierocony_klucz, obcy):
+            os.utime(sciezka, (dawno, dawno))
         assert await usun_osierocone_pliki(ustawienia, baza, magazyn) == 1
+        assert obcy.exists(), "obiekt o kluczu spoza kształtu ab/<uuid>.<rozszerzenie> zostaje"
         assert not (ustawienia.files_dir / osierocony_klucz).exists()
         assert (ustawienia.files_dir / znany_klucz).exists()
         assert (ustawienia.files_dir / swiezy_klucz).exists(), "plik świeższy niż zapas wieku zostaje"
@@ -188,10 +207,14 @@ def test_sprzatanie_migawek_usuwa_te_bez_rozmowy(tmp_path: Path) -> None:
     ustawienia = _ustawienia(tmp_path, migawki_sesji=True)
     magazyn = DiskFileStorage(tmp_path / "wspolny")
     wlasciciel = uuid.uuid4()
-    zywa, martwa = str(uuid.uuid4()), str(uuid.uuid4())
-    for sesja in (zywa, martwa):
+    zywa, martwa, swieza = str(uuid.uuid4()), str(uuid.uuid4()), str(uuid.uuid4())
+    for sesja in (zywa, martwa, swieza):
         plik = _zapis_sesji(tmp_path / "maszyna", wlasciciel, sesja)
         migawki_sesji.zrob_migawke(magazyn, tmp_path / "tmp", wlasciciel, plik)
+    dawno = time.time() - 2 * migawki_sesji.MINIMALNY_WIEK_SPRZATANIA_S
+    for sesja in (zywa, martwa):
+        sciezka = tmp_path / "wspolny" / migawki_sesji.klucz_migawki(wlasciciel, sesja)
+        os.utime(sciezka, (dawno, dawno))
 
     async def scenariusz() -> None:
         baza = Database(ustawienia.database_url)
@@ -200,7 +223,31 @@ def test_sprzatanie_migawek_usuwa_te_bez_rozmowy(tmp_path: Path) -> None:
             sesja_bazy.add(Conversation(owner_id=wlasciciel, title="R", claude_session_id=zywa))
         assert await migawki_sesji.sprzataj(ustawienia, baza, magazyn) == 1
         klucze = {k for k, _ in magazyn.list_keys(f"{PREFIKS_SESJI_CLI}/")}
-        assert klucze == {migawki_sesji.klucz_migawki(wlasciciel, zywa)}
+        assert klucze == {
+            migawki_sesji.klucz_migawki(wlasciciel, zywa),
+            migawki_sesji.klucz_migawki(wlasciciel, swieza),
+        }, "migawka młodsza niż godzina zostaje mimo braku rozmowy"
         await baza.close()
 
     asyncio.run(scenariusz())
+
+
+def test_usuniecie_migawki_rozmowy_i_migawek_konta(tmp_path: Path) -> None:
+    magazyn = DiskFileStorage(tmp_path / "wspolny")
+    wlasciciel, inny = uuid.uuid4(), uuid.uuid4()
+    sesje = [str(uuid.uuid4()) for _ in range(3)]
+    for konto, sesja in ((wlasciciel, sesje[0]), (wlasciciel, sesje[1]), (inny, sesje[2])):
+        plik = _zapis_sesji(tmp_path / "maszyna", konto, sesja)
+        migawki_sesji.zrob_migawke(magazyn, tmp_path / "tmp", konto, plik)
+
+    migawki_sesji.usun_migawke(magazyn, wlasciciel, sesje[0])
+    migawki_sesji.usun_migawke(magazyn, wlasciciel, None)
+    migawki_sesji.usun_migawke(magazyn, wlasciciel, str(uuid.uuid4()))
+    assert {k for k, _ in magazyn.list_keys(f"{PREFIKS_SESJI_CLI}/")} == {
+        migawki_sesji.klucz_migawki(wlasciciel, sesje[1]),
+        migawki_sesji.klucz_migawki(inny, sesje[2]),
+    }
+    assert migawki_sesji.usun_migawki_konta(magazyn, wlasciciel) == 1
+    assert {k for k, _ in magazyn.list_keys(f"{PREFIKS_SESJI_CLI}/")} == {
+        migawki_sesji.klucz_migawki(inny, sesje[2])
+    }

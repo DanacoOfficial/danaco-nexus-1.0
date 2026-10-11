@@ -223,10 +223,15 @@ async def _watch_takeover(websocket: WebSocket, get_takeover: Any, connection_id
 async def _renew_lease(
     websocket: WebSocket, broker: MemoryBroker | RedisAsyncBroker, device_id: str, connection_id: str
 ) -> None:
-    """Odnawia dzierżawę gniazda; utrata dzierżawy (wygasła albo przejęta) zamyka połączenie."""
+    """Odnawia dzierżawę gniazda; jej utrata albo błąd odnowienia zamyka połączenie."""
     while True:
         await asyncio.sleep(GNIAZDO_ODNOWIENIE_S)
-        if not await broker.renew_socket(device_id, connection_id, GNIAZDO_DZIERZAWA_S):
+        try:
+            odnowiona = await broker.renew_socket(device_id, connection_id, GNIAZDO_DZIERZAWA_S)
+        except Exception:  # noqa: BLE001 - bez pewnej dzierżawy połączenie nie może zostać otwarte
+            logger.warning("Odnowienie dzierżawy komputera %s nie powiodło się.", device_id, exc_info=True)
+            odnowiona = False
+        if not odnowiona:
             with contextlib.suppress(Exception):
                 await websocket.close(code=CLOSE_REPLACED)
             return
