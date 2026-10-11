@@ -55,7 +55,10 @@ function Root() {
         <Stack.Screen name="message/[id]" options={{ headerShown: true, title: '' }} />
         <Stack.Screen name="compose" options={{ presentation: 'modal' }} />
         <Stack.Screen name="assistant" options={{ presentation: 'modal' }} />
-        <Stack.Screen name="settings" options={{ headerShown: true, title: translator.t('settings.title') }} />
+        <Stack.Screen
+          name="settings"
+          options={{ headerShown: true, title: translator.t('settings.title') }}
+        />
       </Stack.Protected>
       <Stack.Protected guard={!signedIn}>
         <Stack.Screen name="sign-in" />

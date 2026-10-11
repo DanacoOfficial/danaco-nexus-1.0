@@ -1,4 +1,10 @@
-import { type JmapClient, type PushOptions, reconnectDelay, type StateChange, subscribe } from '@nexus-mail/jmap-client';
+import {
+  type JmapClient,
+  type PushOptions,
+  reconnectDelay,
+  type StateChange,
+  subscribe,
+} from '@nexus-mail/jmap-client';
 
 export interface PushStreamOptions {
   types: PushOptions['types'];
@@ -23,7 +29,9 @@ export function startPushStream(
   dependencies: PushStreamDependencies = {},
 ): () => void {
   const open = dependencies.subscribe ?? subscribe;
-  const sleep = dependencies.sleep ?? ((milliseconds) => new Promise<void>((resolve) => setTimeout(resolve, milliseconds)));
+  const sleep =
+    dependencies.sleep ??
+    ((milliseconds) => new Promise<void>((resolve) => setTimeout(resolve, milliseconds)));
   const random = dependencies.random ?? Math.random;
   let stopped = false;
   const isStopped = () => stopped;
@@ -36,7 +44,9 @@ export function startPushStream(
         open(client, {
           types: options.types,
           onStateChange: options.onChange,
-          onClose: () => { resolve(); },
+          onClose: () => {
+            resolve();
+          },
         })
           .then((stop) => {
             close = stop;
@@ -44,7 +54,9 @@ export function startPushStream(
             attempt = 0;
             if (stopped) stop();
           })
-          .catch(() => { resolve(); });
+          .catch(() => {
+            resolve();
+          });
       });
       await ended;
       close = null;

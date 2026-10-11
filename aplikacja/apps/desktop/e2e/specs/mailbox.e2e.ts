@@ -12,9 +12,13 @@ const tokens = process.env['NEXUS_E2E_TOKENS'];
 describe('Signed-in mailbox of the desktop app', function () {
   before(function () {
     if (!tokens) this.skip();
-    execFileSync('secret-tool', ['store', '--label=Nexus Mail', 'service', 'pl.danaco-core.nexus-mail', 'username', 'tokens'], {
-      input: tokens,
-    });
+    execFileSync(
+      'secret-tool',
+      ['store', '--label=Nexus Mail', 'service', 'pl.danaco-core.nexus-mail', 'username', 'tokens'],
+      {
+        input: tokens,
+      },
+    );
   });
 
   it('shows the folders and the inbox', async () => {

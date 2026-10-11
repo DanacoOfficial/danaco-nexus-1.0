@@ -57,7 +57,8 @@ export class PushRegistrar {
   ) {
     this.attempts = options.attempts ?? 10;
     this.delayMs = options.delayMs ?? 1000;
-    this.sleep = options.sleep ?? ((milliseconds) => new Promise((resolve) => setTimeout(resolve, milliseconds)));
+    this.sleep =
+      options.sleep ?? ((milliseconds) => new Promise((resolve) => setTimeout(resolve, milliseconds)));
     this.types = options.types ?? ['Email', 'CalendarEvent'];
   }
 
@@ -92,7 +93,9 @@ export class PushRegistrar {
 
   /** Ends the subscription on the server and in the gateway (sign-out, notifications turned off). */
   async remove(registration: PushRegistration): Promise<void> {
-    await this.client.call('PushSubscription/set', { destroy: [registration.subscriptionId] }, [CAPABILITIES.core]);
+    await this.client.call('PushSubscription/set', { destroy: [registration.subscriptionId] }, [
+      CAPABILITIES.core,
+    ]);
     await this.gateway.unregister(registration.gatewayId);
   }
 }

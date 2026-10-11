@@ -24,7 +24,9 @@ export function SettingsView({ updates }: SettingsViewProps) {
 
   useEffect(() => {
     void getVersion().then(setVersion);
-    void isEnabled().then(setAutostart, () => { setAutostart(false); });
+    void isEnabled().then(setAutostart, () => {
+      setAutostart(false);
+    });
   }, []);
 
   const themeNames: Record<ThemeName, string> = {
@@ -42,8 +44,13 @@ export function SettingsView({ updates }: SettingsViewProps) {
         <Select
           label={t('settings.theme')}
           value={settings.theme}
-          options={[{ value: 'system', label: t('settings.themeSystem') }, ...THEMES.map((name) => ({ value: name, label: themeNames[name] }))]}
-          onChange={(event) => { changeSettings({ theme: event.target.value as ThemeName | 'system' }); }}
+          options={[
+            { value: 'system', label: t('settings.themeSystem') },
+            ...THEMES.map((name) => ({ value: name, label: themeNames[name] })),
+          ]}
+          onChange={(event) => {
+            changeSettings({ theme: event.target.value as ThemeName | 'system' });
+          }}
         />
         <Select
           label={t('settings.language')}
@@ -53,18 +60,32 @@ export function SettingsView({ updates }: SettingsViewProps) {
             { value: 'pl', label: 'Polski' },
             { value: 'en', label: 'English' },
           ]}
-          onChange={(event) => { changeSettings({ locale: event.target.value as Locale | 'system' }); }}
+          onChange={(event) => {
+            changeSettings({ locale: event.target.value as Locale | 'system' });
+          }}
         />
       </fieldset>
       <fieldset className="settings-view-group">
         <legend>{t('settings.notifications')}</legend>
         <label className="settings-view-check">
-          <input type="checkbox" checked={settings.notifications} onChange={(event) => { changeSettings({ notifications: event.target.checked }); }} />
+          <input
+            type="checkbox"
+            checked={settings.notifications}
+            onChange={(event) => {
+              changeSettings({ notifications: event.target.checked });
+            }}
+          />
           {t('settings.notifications')}
         </label>
         <p className="settings-view-hint">{t('settings.notificationsHint')}</p>
         <label className="settings-view-check">
-          <input type="checkbox" checked={settings.closeToTray} onChange={(event) => { changeSettings({ closeToTray: event.target.checked }); }} />
+          <input
+            type="checkbox"
+            checked={settings.closeToTray}
+            onChange={(event) => {
+              changeSettings({ closeToTray: event.target.checked });
+            }}
+          />
           {t('settings.minimizeToTray')}
         </label>
         <p className="settings-view-hint">{t('settings.minimizeToTrayHint')}</p>
@@ -74,7 +95,9 @@ export function SettingsView({ updates }: SettingsViewProps) {
             checked={autostart}
             onChange={(event) => {
               const wanted = event.target.checked;
-              void (wanted ? enable() : disable()).then(() => { setAutostart(wanted); });
+              void (wanted ? enable() : disable()).then(() => {
+                setAutostart(wanted);
+              });
             }}
           />
           {t('settings.autostart')}
@@ -87,16 +110,26 @@ export function SettingsView({ updates }: SettingsViewProps) {
           {status.kind === 'checking' ? t('settings.updateChecking') : null}
           {status.kind === 'up-to-date' ? t('settings.upToDate') : null}
           {status.kind === 'failed' ? t('settings.updateFailed') : null}
-          {status.kind === 'available' || status.kind === 'installing' ? t('settings.updateAvailable', { version: status.version }) : null}
+          {status.kind === 'available' || status.kind === 'installing'
+            ? t('settings.updateAvailable', { version: status.version })
+            : null}
         </p>
         <div className="settings-view-actions">
-          <Button onClick={() => void updates.check()} loading={status.kind === 'checking'}>{t('settings.checkUpdates')}</Button>
-          {status.kind === 'available' ? <Button variant="primary" onClick={() => void updates.install()}>{t('settings.updateInstall')}</Button> : null}
+          <Button onClick={() => void updates.check()} loading={status.kind === 'checking'}>
+            {t('settings.checkUpdates')}
+          </Button>
+          {status.kind === 'available' ? (
+            <Button variant="primary" onClick={() => void updates.install()}>
+              {t('settings.updateInstall')}
+            </Button>
+          ) : null}
         </div>
       </fieldset>
       <fieldset className="settings-view-group">
         <legend>{t('settings.account')}</legend>
-        <Button variant="danger" onClick={signOut}>{t('signin.signOut')}</Button>
+        <Button variant="danger" onClick={signOut}>
+          {t('signin.signOut')}
+        </Button>
       </fieldset>
     </section>
   );

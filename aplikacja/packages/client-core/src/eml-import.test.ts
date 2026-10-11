@@ -13,7 +13,10 @@ describe('importMessage', () => {
     expect(client.upload).toHaveBeenCalledWith('a1', raw, 'message/rfc822');
     expect(client.call).toHaveBeenCalledWith(
       'Email/import',
-      { accountId: 'a1', emails: { file: { blobId: 'b1', mailboxIds: { inbox: true }, keywords: { $seen: true } } } },
+      {
+        accountId: 'a1',
+        emails: { file: { blobId: 'b1', mailboxIds: { inbox: true }, keywords: { $seen: true } } },
+      },
       ['urn:ietf:params:jmap:mail'],
     );
   });
@@ -23,7 +26,9 @@ describe('importMessage', () => {
       upload: () => Promise.resolve({ blobId: 'b1', type: 't', size: 1 }),
       call: () => Promise.resolve({ created: null, notCreated }),
     });
-    await expect(importMessage(refused({ file: { type: 'overQuota' } }) as never, 'a', raw, 'm')).rejects.toThrow('overQuota');
+    await expect(
+      importMessage(refused({ file: { type: 'overQuota' } }) as never, 'a', raw, 'm'),
+    ).rejects.toThrow('overQuota');
     await expect(importMessage(refused(null) as never, 'a', raw, 'm')).rejects.toThrow('unknown');
   });
 });

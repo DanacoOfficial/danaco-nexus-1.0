@@ -16,8 +16,7 @@ import { MessageFrame } from '../message-frame/message-frame.js';
 import './file-viewer.css';
 
 export type OpenedFile =
-  | { kind: 'eml'; raw: Uint8Array; opened: OpenedEml }
-  | { kind: 'ics'; events: IcsEvent[] };
+  { kind: 'eml'; raw: Uint8Array; opened: OpenedEml } | { kind: 'ics'; events: IcsEvent[] };
 
 export interface FileViewerProps {
   file: OpenedFile | null;
@@ -50,10 +49,13 @@ function EmlBody({ file, dark }: { file: Extract<OpenedFile, { kind: 'eml' }>; d
   const [allowRemote, setAllowRemote] = useState(false);
   const [blocked, setBlocked] = useState(0);
   const download = useCallback(
-    (attachment: AttachmentView) => Promise.resolve(attachmentBytes.get(attachment.blobId) ?? new Uint8Array()),
+    (attachment: AttachmentView) =>
+      Promise.resolve(attachmentBytes.get(attachment.blobId) ?? new Uint8Array()),
     [attachmentBytes],
   );
-  const onBlocked = useCallback((count: number) => { setBlocked(count); }, []);
+  const onBlocked = useCallback((count: number) => {
+    setBlocked(count);
+  }, []);
 
   const saveToMailbox = async () => {
     const inbox = mailboxWithRole(mailboxes, 'inbox');
@@ -77,18 +79,47 @@ function EmlBody({ file, dark }: { file: Extract<OpenedFile, { kind: 'eml' }>; d
         dateLabel={translator.formatDate(view.sentAt ?? view.receivedAt, 'dateTime')}
         dateTime={view.sentAt ?? view.receivedAt}
         labels={{ noSubject: t('mail.noSubject'), to: t('mail.to'), attachments: t('mail.attachments') }}
-        attachments={view.attachments.map((attachment) => ({ id: attachment.blobId, name: attachment.name, sizeLabel: translator.formatBytes(attachment.size) }))}
+        attachments={view.attachments.map((attachment) => ({
+          id: attachment.blobId,
+          name: attachment.name,
+          sizeLabel: translator.formatBytes(attachment.size),
+        }))}
         onOpenAttachment={(id) => {
           const attachment = view.attachments.find((entry) => entry.blobId === id);
           const bytes = attachmentBytes.get(id);
           if (attachment && bytes) void tauriShell.saveFile(safeFileName(attachment.name), bytes, true);
         }}
-        actions={<Button size="sm" onClick={() => void saveToMailbox()}>{t('mail.saveToMailbox')}</Button>}
+        actions={
+          <Button size="sm" onClick={() => void saveToMailbox()}>
+            {t('mail.saveToMailbox')}
+          </Button>
+        }
         {...(blocked > 0 && !allowRemote
-          ? { notice: <span>{t('mail.remoteContentBlocked')} <Button size="sm" onClick={() => { setAllowRemote(true); }}>{t('mail.showImages')}</Button></span> }
+          ? {
+              notice: (
+                <span>
+                  {t('mail.remoteContentBlocked')}{' '}
+                  <Button
+                    size="sm"
+                    onClick={() => {
+                      setAllowRemote(true);
+                    }}
+                  >
+                    {t('mail.showImages')}
+                  </Button>
+                </span>
+              ),
+            }
           : {})}
       >
-        <MessageFrame view={view} title={view.subject ?? t('mail.noSubject')} allowRemote={allowRemote} dark={dark} download={download} onBlocked={onBlocked} />
+        <MessageFrame
+          view={view}
+          title={view.subject ?? t('mail.noSubject')}
+          allowRemote={allowRemote}
+          dark={dark}
+          download={download}
+          onBlocked={onBlocked}
+        />
       </Reader>
     </div>
   );
@@ -120,10 +151,16 @@ function IcsBody({ events }: { events: IcsEvent[] }) {
       {events.map((event, index) => (
         <li key={`${event.uid ?? ''}-${String(index)}`} className="file-viewer-event">
           <h3 className="file-viewer-event-title">{event.summary || t('calendar.untitled')}</h3>
-          <p>{event.allDay ? translator.formatDate(event.start, 'dateLong') : translator.formatDate(event.start, 'dateTime')}</p>
+          <p>
+            {event.allDay
+              ? translator.formatDate(event.start, 'dateLong')
+              : translator.formatDate(event.start, 'dateTime')}
+          </p>
           {event.location ? <p>{event.location}</p> : null}
           {event.organizer ? <p>{event.organizer.name ?? event.organizer.email}</p> : null}
-          {event.attendees.length > 0 ? <p>{event.attendees.map((attendee) => attendee.name ?? attendee.email).join(', ')}</p> : null}
+          {event.attendees.length > 0 ? (
+            <p>{event.attendees.map((attendee) => attendee.name ?? attendee.email).join(', ')}</p>
+          ) : null}
           <Button variant="primary" disabled={added.has(index)} onClick={() => void add(event, index)}>
             {t('calendar.addToCalendar')}
           </Button>

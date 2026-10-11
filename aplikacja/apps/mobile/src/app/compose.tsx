@@ -55,12 +55,23 @@ function createStyles(theme: NativeTheme) {
 }
 
 const toContacts = (text: string): Contact[] =>
-  parseAddressList(text).valid.map((address) => ({ id: address.email, name: address.name, email: address.email }));
+  parseAddressList(text).valid.map((address) => ({
+    id: address.email,
+    name: address.name,
+    email: address.email,
+  }));
 const fromContacts = (contacts: readonly Contact[]) =>
   contacts.map((contact) => formatAddress({ name: contact.name, email: contact.email })).join(', ');
 
 export default function ComposeScreen() {
-  const params = useLocalSearchParams<{ mailto?: string; reply?: string; all?: string; forward?: string; draft?: string; shared?: string }>();
+  const params = useLocalSearchParams<{
+    mailto?: string;
+    reply?: string;
+    all?: string;
+    forward?: string;
+    draft?: string;
+    shared?: string;
+  }>();
   const { account, repository, identities } = useAccount();
   const { translator } = useUi();
   const [session, setSession] = useState<ComposeSession | null>(null);
@@ -88,7 +99,12 @@ export default function ComposeScreen() {
               ? { kind: 'draft', emailId: params.draft }
               : handed
                 ? { kind: 'fields', fields: handed.fields }
-                : (() => { const pending = take(); return pending ? { kind: 'fields' as const, fields: pending.fields } : { kind: 'new' as const }; })();
+                : (() => {
+                    const pending = take();
+                    return pending
+                      ? { kind: 'fields' as const, fields: pending.fields }
+                      : { kind: 'new' as const };
+                  })();
       const { fields, draftId } = await seedToFields(seed, {
         identity,
         translator,
@@ -116,23 +132,50 @@ export default function ComposeScreen() {
       );
       if (handed && handed.files.length > 0) {
         // Shared files are attached once the form exists.
-        void Promise.all(handed.files.map(async (file) => {
-          const bytes = await readFile(file.path);
-          const uploaded = await account.client.upload(account.mail.accountId, bytes, file.type);
-          created.update({ attachments: [...created.fields.attachments, { blobId: uploaded.blobId, type: uploaded.type, name: file.name, size: uploaded.size }] });
-        }));
+        void Promise.all(
+          handed.files.map(async (file) => {
+            const bytes = await readFile(file.path);
+            const uploaded = await account.client.upload(account.mail.accountId, bytes, file.type);
+            created.update({
+              attachments: [
+                ...created.fields.attachments,
+                { blobId: uploaded.blobId, type: uploaded.type, name: file.name, size: uploaded.size },
+              ],
+            });
+          }),
+        );
       }
       if (isCurrent()) setSession(created);
     })().catch((error: unknown) => {
       if (!isCurrent()) return;
-      setFailure(error instanceof Error && 'offline' in error ? { key: 'mail.notCached', retry: false, signIn: false } : describeError(error));
+      setFailure(
+        error instanceof Error && 'offline' in error
+          ? { key: 'mail.notCached', retry: false, signIn: false }
+          : describeError(error),
+      );
     });
     return () => {
       current = false;
     };
-  }, [account, repository, identities, translator, params.mailto, params.reply, params.all, params.forward, params.draft, params.shared]);
+  }, [
+    account,
+    repository,
+    identities,
+    translator,
+    params.mailto,
+    params.reply,
+    params.all,
+    params.forward,
+    params.draft,
+    params.shared,
+  ]);
 
-  useEffect(() => () => { session?.dispose(); }, [session]);
+  useEffect(
+    () => () => {
+      session?.dispose();
+    },
+    [session],
+  );
 
   if (failure) {
     return (
@@ -151,7 +194,15 @@ export default function ComposeScreen() {
   return <ComposeForm session={session} identities={identities} translator={translator} />;
 }
 
-function ComposeForm({ session, identities, translator }: { session: ComposeSession; identities: readonly Identity[]; translator: ClientTranslator }) {
+function ComposeForm({
+  session,
+  identities,
+  translator,
+}: {
+  session: ComposeSession;
+  identities: readonly Identity[];
+  translator: ClientTranslator;
+}) {
   const styles = useStyles(createStyles);
   const router = useRouter();
   const toast = useToast();
@@ -169,16 +220,29 @@ function ComposeForm({ session, identities, translator }: { session: ComposeSess
 
   useEffect(() => {
     const active = (['to', 'cc', 'bcc'] as const).find((name) => queries[name].length > 1);
-    if (!active || !account) { setSuggestions([]); return; }
+    if (!active || !account) {
+      setSuggestions([]);
+      return;
+    }
     const timer = setTimeout(() => {
-      void account.contacts().then((api) => api.search(queries[active], 6)).then((cards) => {
-        setSuggestions(cards.flatMap((card) => {
-          const email = Object.values(card.emails ?? {})[0]?.address;
-          return email ? [{ id: card.id, name: card.name?.full ?? null, email }] : [];
-        }));
-      }).catch(() => { setSuggestions([]); });
+      void account
+        .contacts()
+        .then((api) => api.search(queries[active], 6))
+        .then((cards) => {
+          setSuggestions(
+            cards.flatMap((card) => {
+              const email = Object.values(card.emails ?? {})[0]?.address;
+              return email ? [{ id: card.id, name: card.name?.full ?? null, email }] : [];
+            }),
+          );
+        })
+        .catch(() => {
+          setSuggestions([]);
+        });
     }, 250);
-    return () => { clearTimeout(timer); };
+    return () => {
+      clearTimeout(timer);
+    };
   }, [queries, account]);
 
   const send = async () => {
@@ -206,17 +270,25 @@ function ComposeForm({ session, identities, translator }: { session: ComposeSess
       query={queries[name]}
       labels={{ ...labels, field: label }}
       allowFreeform
-      onQueryChange={(query) => { setQueries((current) => ({ ...current, [name]: query })); }}
-      onChange={(selected) => { session.update({ [name]: fromContacts(selected) }); }}
+      onQueryChange={(query) => {
+        setQueries((current) => ({ ...current, [name]: query }));
+      }}
+      onChange={(selected) => {
+        session.update({ [name]: fromContacts(selected) });
+      }}
     />
   );
 
   const status_ =
-    status === 'saving' ? t('compose.saving')
-    : status === 'saved' ? t('states.saved')
-    : status === 'sending' ? t('states.sending')
-    : error ? t(error.key, error.params)
-    : '';
+    status === 'saving'
+      ? t('compose.saving')
+      : status === 'saved'
+        ? t('states.saved')
+        : status === 'sending'
+          ? t('states.sending')
+          : error
+            ? t(error.key, error.params)
+            : '';
 
   return (
     <Screen edges={['top', 'bottom']}>
@@ -229,37 +301,93 @@ function ComposeForm({ session, identities, translator }: { session: ComposeSess
               label={t('compose.from')}
               value={fields.identityId}
               closeLabel={t('actions.close')}
-              options={identities.map((identity) => ({ value: identity.id, label: `${identity.name} <${identity.email}>` }))}
-              onChange={(value) => { session.update({ identityId: value }); }}
+              options={identities.map((identity) => ({
+                value: identity.id,
+                label: `${identity.name} <${identity.email}>`,
+              }))}
+              onChange={(value) => {
+                session.update({ identityId: value });
+              }}
             />
             {picker('to', t('mail.to'))}
-            {showCopies ? (<>{picker('cc', t('mail.cc'))}{picker('bcc', t('mail.bcc'))}</>) : (
-              <Button title={t('compose.showCopies')} variant="ghost" size="sm" onPress={() => { setShowCopies(true); }} />
+            {showCopies ? (
+              <>
+                {picker('cc', t('mail.cc'))}
+                {picker('bcc', t('mail.bcc'))}
+              </>
+            ) : (
+              <Button
+                title={t('compose.showCopies')}
+                variant="ghost"
+                size="sm"
+                onPress={() => {
+                  setShowCopies(true);
+                }}
+              />
             )}
-            <Input label={t('mail.subject')} value={fields.subject} onChangeText={(subject) => { session.update({ subject }); }} />
+            <Input
+              label={t('mail.subject')}
+              value={fields.subject}
+              onChangeText={(subject) => {
+                session.update({ subject });
+              }}
+            />
           </View>
         }
         toolbar={
           <View style={styles.row}>
             <Button title={t('compose.attach')} size="sm" onPress={() => void session.attach()} />
-            <Button title={t('compose.attachFromGallery')} size="sm" onPress={() => void attachPhotos(session)} />
+            <Button
+              title={t('compose.attachFromGallery')}
+              size="sm"
+              onPress={() => void attachPhotos(session)}
+            />
           </View>
         }
         footer={
           <>
-            <Button title={t('actions.send')} variant="primary" loading={status === 'sending'} onPress={() => void send()} />
+            <Button
+              title={t('actions.send')}
+              variant="primary"
+              loading={status === 'sending'}
+              onPress={() => void send()}
+            />
             <Button title={t('actions.saveDraft')} onPress={() => void session.saveNow()} />
-            <Button title={t('actions.discard')} variant="ghost" onPress={() => { setConfirming(true); }} />
+            <Button
+              title={t('actions.discard')}
+              variant="ghost"
+              onPress={() => {
+                setConfirming(true);
+              }}
+            />
           </>
         }
       >
-        <Input label={t('compose.message')} multiline value={fields.text} onChangeText={(text) => { session.update({ text }); }} />
+        <Input
+          label={t('compose.message')}
+          multiline
+          value={fields.text}
+          onChangeText={(text) => {
+            session.update({ text });
+          }}
+        />
         {fields.attachments.length > 0 ? (
           <ScrollView contentContainerStyle={styles.attachments} accessibilityLabel={t('mail.attachments')}>
             {fields.attachments.map((attachment) => (
               <View key={attachment.blobId} style={styles.attachment}>
-                <Text style={styles.attachmentName} numberOfLines={1}>{`${attachment.name} (${translator.formatBytes(attachment.size)})`}</Text>
-                <Button title={t('actions.delete')} size="sm" variant="ghost" accessibilityLabel={t('compose.removeAttachment', { name: attachment.name })} onPress={() => { session.removeAttachment(attachment.blobId); }} />
+                <Text
+                  style={styles.attachmentName}
+                  numberOfLines={1}
+                >{`${attachment.name} (${translator.formatBytes(attachment.size)})`}</Text>
+                <Button
+                  title={t('actions.delete')}
+                  size="sm"
+                  variant="ghost"
+                  accessibilityLabel={t('compose.removeAttachment', { name: attachment.name })}
+                  onPress={() => {
+                    session.removeAttachment(attachment.blobId);
+                  }}
+                />
               </View>
             ))}
           </ScrollView>
@@ -267,14 +395,30 @@ function ComposeForm({ session, identities, translator }: { session: ComposeSess
       </Editor>
       <Dialog
         visible={confirming}
-        onClose={() => { setConfirming(false); }}
+        onClose={() => {
+          setConfirming(false);
+        }}
         title={t('compose.discardTitle')}
         description={t('compose.discardBody')}
         closeLabel={t('actions.close')}
         footer={
           <>
-            <Button title={t('compose.keepEditing')} onPress={() => { setConfirming(false); }} />
-            <Button title={t('actions.discard')} variant="danger" onPress={() => { setConfirming(false); void session.discard().then(() => { router.back(); }); }} />
+            <Button
+              title={t('compose.keepEditing')}
+              onPress={() => {
+                setConfirming(false);
+              }}
+            />
+            <Button
+              title={t('actions.discard')}
+              variant="danger"
+              onPress={() => {
+                setConfirming(false);
+                void session.discard().then(() => {
+                  router.back();
+                });
+              }}
+            />
           </>
         }
       >

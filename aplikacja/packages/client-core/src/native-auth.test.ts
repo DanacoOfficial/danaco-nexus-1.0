@@ -22,13 +22,27 @@ function memoryStore() {
 function setup(overrides: { complete?: () => Promise<Tokens> } = {}) {
   const store = memoryStore();
   const oidc = {
-    start: vi.fn(() => Promise.resolve({ url: 'https://home.example/authorize?x=1', pending: { state: 's', codeVerifier: 'v' } })),
-    complete: vi.fn(overrides.complete ?? (() => Promise.resolve({ accessToken: 'a1', refreshToken: 'r1', expiresAt: Date.now() + 600_000 }))),
-    refresh: vi.fn((_token: string) => Promise.resolve({ accessToken: 'a2', expiresAt: Date.now() + 600_000 })),
+    start: vi.fn(() =>
+      Promise.resolve({
+        url: 'https://home.example/authorize?x=1',
+        pending: { state: 's', codeVerifier: 'v' },
+      }),
+    ),
+    complete: vi.fn(
+      overrides.complete ??
+        (() => Promise.resolve({ accessToken: 'a1', refreshToken: 'r1', expiresAt: Date.now() + 600_000 })),
+    ),
+    refresh: vi.fn((_token: string) =>
+      Promise.resolve({ accessToken: 'a2', expiresAt: Date.now() + 600_000 }),
+    ),
     revoke: vi.fn(() => Promise.resolve()),
   };
   const openBrowser = vi.fn(() => Promise.resolve());
-  const auth = new NativeAuth({ oidc, session: new Session(store, (token) => oidc.refresh(token)), openBrowser });
+  const auth = new NativeAuth({
+    oidc,
+    session: new Session(store, (token) => oidc.refresh(token)),
+    openBrowser,
+  });
   const states: AuthState[] = [];
   auth.subscribe((state) => states.push(state));
   return { auth, oidc, openBrowser, store, states };
@@ -47,7 +61,10 @@ describe('NativeAuth', () => {
     await auth.begin();
     expect(openBrowser).toHaveBeenCalledWith('https://home.example/authorize?x=1');
     await auth.handleCallback('pl.danaco-core.nexus-mail://callback?code=c&state=s');
-    expect(oidc.complete).toHaveBeenCalledWith({ state: 's', codeVerifier: 'v' }, 'pl.danaco-core.nexus-mail://callback?code=c&state=s');
+    expect(oidc.complete).toHaveBeenCalledWith(
+      { state: 's', codeVerifier: 'v' },
+      'pl.danaco-core.nexus-mail://callback?code=c&state=s',
+    );
     expect(states).toEqual(['waiting', 'signed-in']);
     expect(store.values.size).toBe(1);
     expect(await auth.accessToken()).toBe('a1');
@@ -55,7 +72,10 @@ describe('NativeAuth', () => {
 
   it('restores a session saved earlier', async () => {
     const { auth, store } = setup();
-    store.values.set('nexus-mail.tokens', JSON.stringify({ accessToken: 'saved', expiresAt: Date.now() + 600_000 }));
+    store.values.set(
+      'nexus-mail.tokens',
+      JSON.stringify({ accessToken: 'saved', expiresAt: Date.now() + 600_000 }),
+    );
     expect(await auth.restore()).toBe('signed-in');
   });
 
@@ -115,7 +135,9 @@ describe('NativeAuth', () => {
 describe('signInThroughBrowser', () => {
   it('finishes the sign-in with the address the browser session returns', async () => {
     const { auth, states } = setup();
-    await signInThroughBrowser(auth, () => Promise.resolve({ type: 'success', url: 'x://cb?code=c&state=s' }));
+    await signInThroughBrowser(auth, () =>
+      Promise.resolve({ type: 'success', url: 'x://cb?code=c&state=s' }),
+    );
     expect(states).toEqual(['waiting', 'signed-in']);
   });
 
@@ -129,7 +151,12 @@ describe('signInThroughBrowser', () => {
 describe('NativeAuth without a browser opener', () => {
   it('cannot begin a sign-in on its own', async () => {
     const auth = new NativeAuth({
-      oidc: { start: () => Promise.reject(new Error('unused')), complete: () => Promise.reject(new Error('unused')), refresh: () => Promise.reject(new Error('unused')), revoke: () => Promise.resolve() },
+      oidc: {
+        start: () => Promise.reject(new Error('unused')),
+        complete: () => Promise.reject(new Error('unused')),
+        refresh: () => Promise.reject(new Error('unused')),
+        revoke: () => Promise.resolve(),
+      },
       session: new Session(memoryStore(), () => Promise.reject(new Error('unused'))),
     });
     await expect(auth.begin()).rejects.toThrow('opens the browser itself');

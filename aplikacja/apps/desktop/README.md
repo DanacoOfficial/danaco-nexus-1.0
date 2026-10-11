@@ -19,15 +19,15 @@ Adresy produkcyjne są domyślne; stos deweloperski podaje `VITE_NEXUS_URL`, `VI
 
 ## Zakres
 
-| Obszar | Gdzie |
-| --- | --- |
-| zasobnik z licznikiem nieprzeczytanych, praca w tle, uruchamianie z systemem | `src-tauri/src/tray.rs`, `badge.rs`, `src/settings.ts` |
+| Obszar                                                                                            | Gdzie                                                                           |
+| ------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| zasobnik z licznikiem nieprzeczytanych, praca w tle, uruchamianie z systemem                      | `src-tauri/src/tray.rs`, `badge.rs`, `src/settings.ts`                          |
 | `mailto:`, pliki `.eml` i `.ics` (skojarzenia w pakiecie), jedna instancja przekazująca argumenty | `src-tauri/src/incoming.rs`, `files.rs`, `src/incoming-router.ts`, `src/eml.ts` |
-| wiele okien: osobne okno każdej nowej wiadomości, szkic w oknie | `src-tauri/src/windows.rs`, `src/windows/` |
-| asystent Nexus w panelu bocznym (usługa `assistant`, token Home z zakresem `nexus.assistant`) | `src/components/assistant-sidebar/` |
-| powiadomienia o poczcie bez nadawcy i tematu (JMAP push) | `src/push-stream.ts`, `src/unread.ts` |
-| aktualizacje podpisane kluczem wydania | `src/updates.ts`, wtyczka `updater` |
-| motywy (jasny, ciemny, AMOLED, północ) i język (polski, angielski) | `@nexus-mail/design-system`, `@nexus-mail/i18n`, `src/i18n.tsx` |
+| wiele okien: osobne okno każdej nowej wiadomości, szkic w oknie                                   | `src-tauri/src/windows.rs`, `src/windows/`                                      |
+| asystent Nexus w panelu bocznym (usługa `assistant`, token Home z zakresem `nexus.assistant`)     | `src/components/assistant-sidebar/`                                             |
+| powiadomienia o poczcie bez nadawcy i tematu (JMAP push)                                          | `src/push-stream.ts`, `src/unread.ts`                                           |
+| aktualizacje podpisane kluczem wydania                                                            | `src/updates.ts`, wtyczka `updater`                                             |
+| motywy (jasny, ciemny, AMOLED, północ) i język (polski, angielski)                                | `@nexus-mail/design-system`, `@nexus-mail/i18n`, `src/i18n.tsx`                 |
 
 ## Polecenia
 

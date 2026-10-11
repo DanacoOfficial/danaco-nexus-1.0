@@ -28,7 +28,9 @@ describe('Launch of Nexus Mail desktop', () => {
   it('keeps a single instance when the app is started again with a mailto: link', async () => {
     const second = spawn(application, ['mailto:anna@example.com?subject=Test'], { stdio: 'ignore' });
     const exited = await new Promise<number | null>((done) => {
-      second.once('exit', (code) => { done(code); });
+      second.once('exit', (code) => {
+        done(code);
+      });
     });
     expect(exited).toBe(0);
     expect(await browser.getWindowHandles()).toHaveLength(1);

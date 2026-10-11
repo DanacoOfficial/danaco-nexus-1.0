@@ -27,7 +27,11 @@ export function composeFromShare(
     .join('\n\n');
   return {
     fields: { ...base, subject: content.title?.trim() ?? '', text: body ? `${body}${base.text}` : base.text },
-    files: (content.files ?? []).map((file) => ({ path: file.path, name: file.fileName, type: file.mimeType })),
+    files: (content.files ?? []).map((file) => ({
+      path: file.path,
+      name: file.fileName,
+      type: file.mimeType,
+    })),
   };
 }
 

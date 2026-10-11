@@ -44,7 +44,10 @@ export function MailView({ dark, onAssistant }: MailViewProps) {
     [activeFolder, search, unreadOnly],
   );
   const backend = useMemo(
-    () => ({ source: account.mail, applyChange: (change: MessageChange) => sendChange(account.mail, change) }),
+    () => ({
+      source: account.mail,
+      applyChange: (change: MessageChange) => sendChange(account.mail, change),
+    }),
     [account],
   );
   const list = useMessageList(backend, mailboxes, query, mailRevision);
@@ -65,7 +68,11 @@ export function MailView({ dark, onAssistant }: MailViewProps) {
         await list.apply(change);
         const notice = bulkNotice(action);
         if (notice) toast.show({ title: t(notice), tone: 'success' });
-        if (targets.some((target) => target.id === selected?.id) && (action === 'archive' || action === 'delete' || action === 'spam')) setSelected(null);
+        if (
+          targets.some((target) => target.id === selected?.id) &&
+          (action === 'archive' || action === 'delete' || action === 'spam')
+        )
+          setSelected(null);
         refreshMailboxes();
       } catch (error) {
         problem(error);
@@ -93,7 +100,9 @@ export function MailView({ dark, onAssistant }: MailViewProps) {
 
   const onSeen = useCallback(
     (id: string) => {
-      void list.apply({ update: { [id]: { 'keywords/$seen': true } }, destroy: [] }).then(refreshMailboxes, () => undefined);
+      void list
+        .apply({ update: { [id]: { 'keywords/$seen': true } }, destroy: [] })
+        .then(refreshMailboxes, () => undefined);
     },
     [list, refreshMailboxes],
   );
@@ -135,7 +144,8 @@ export function MailView({ dark, onAssistant }: MailViewProps) {
         onSearch={setSearch}
         onUnreadOnly={setUnreadOnly}
         onOpen={(email) => {
-          if (email.mailboxIds[mailboxWithRole(mailboxes, 'drafts')?.id ?? ''] === true) openCompose({ kind: 'draft', emailId: email.id });
+          if (email.mailboxIds[mailboxWithRole(mailboxes, 'drafts')?.id ?? ''] === true)
+            openCompose({ kind: 'draft', emailId: email.id });
           else setSelected({ id: email.id, threadId: email.threadId });
         }}
         onLoadMore={list.loadMore}

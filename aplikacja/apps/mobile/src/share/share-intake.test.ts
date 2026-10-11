@@ -6,13 +6,18 @@ const identity = { id: 'id1', name: 'Jan', email: 'jan@x.pl', textSignature: 'Ja
 
 describe('composeFromShare', () => {
   it('puts the shared text and link in the body above the signature', () => {
-    const { fields } = composeFromShare({ text: ' Zobacz to ', webUrl: 'https://x.pl/a', title: ' Artykuł ' }, identity);
+    const { fields } = composeFromShare(
+      { text: ' Zobacz to ', webUrl: 'https://x.pl/a', title: ' Artykuł ' },
+      identity,
+    );
     expect(fields).toMatchObject({ subject: 'Artykuł', identityId: 'id1' });
     expect(fields.text).toBe('Zobacz to\n\nhttps://x.pl/a\n\n-- \nJan');
   });
 
   it('does not repeat a link that is also the text', () => {
-    expect(composeFromShare({ text: 'https://x.pl/a', webUrl: 'https://x.pl/a' }, identity).fields.text).toBe('https://x.pl/a\n\n-- \nJan');
+    expect(composeFromShare({ text: 'https://x.pl/a', webUrl: 'https://x.pl/a' }, identity).fields.text).toBe(
+      'https://x.pl/a\n\n-- \nJan',
+    );
   });
 
   it('lists shared files for upload and keeps the empty body for them', () => {
@@ -32,7 +37,10 @@ describe('composeFromShare', () => {
 
 describe('composeFromLink', () => {
   it('fills a message from mailto and from the compose link of the widget', () => {
-    expect(composeFromLink('mailto:a@x.pl?subject=Hej', identity)).toMatchObject({ to: 'a@x.pl', subject: 'Hej' });
+    expect(composeFromLink('mailto:a@x.pl?subject=Hej', identity)).toMatchObject({
+      to: 'a@x.pl',
+      subject: 'Hej',
+    });
     expect(composeFromLink('pl.danaco-core.nexus-mail://compose', identity)).toMatchObject({ to: '' });
   });
 

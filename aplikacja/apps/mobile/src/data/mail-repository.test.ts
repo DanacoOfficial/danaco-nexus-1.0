@@ -36,28 +36,62 @@ async function setup(options: { offline?: boolean } = {}) {
   const server = [email('1'), email('2'), email('3')];
   const backend = {
     accountId: 'a1',
-    mailboxes: vi.fn(() => (offline ? Promise.reject(down()) : Promise.resolve({ accountId: 'a1', state: 'm1', list: [mailbox], notFound: [] }))),
+    mailboxes: vi.fn(() =>
+      offline
+        ? Promise.reject(down())
+        : Promise.resolve({ accountId: 'a1', state: 'm1', list: [mailbox], notFound: [] }),
+    ),
     mailboxChanges: vi.fn(),
     emails: vi.fn((ids: readonly string[]) =>
-      offline ? Promise.reject(down()) : Promise.resolve({ accountId: 'a1', state: 'e1', list: server.filter((item) => ids.includes(item.id)), notFound: [] }),
+      offline
+        ? Promise.reject(down())
+        : Promise.resolve({
+            accountId: 'a1',
+            state: 'e1',
+            list: server.filter((item) => ids.includes(item.id)),
+            notFound: [],
+          }),
     ),
     emailChanges: vi.fn(),
     page: vi.fn((request: PageRequest) =>
       offline
         ? Promise.reject(down())
         : Promise.resolve({
-            query: { accountId: 'a1', queryState: 'q', canCalculateChanges: false, position: request.position ?? 0, ids: server.map((item) => item.id), total: 3 },
+            query: {
+              accountId: 'a1',
+              queryState: 'q',
+              canCalculateChanges: false,
+              position: request.position ?? 0,
+              ids: server.map((item) => item.id),
+              total: 3,
+            },
             emails: { accountId: 'a1', state: 'e1', list: server, notFound: [] },
           }),
     ),
-    updateEmails: vi.fn(() => (offline ? Promise.reject(down()) : Promise.resolve({ updated: {}, notUpdated: null }))),
-    destroyEmails: vi.fn(() => (offline ? Promise.reject(down()) : Promise.resolve({ destroyed: [], notDestroyed: null }))),
-    conversation: vi.fn((threadId: string) => (offline ? Promise.reject(down()) : Promise.resolve(server.filter((item) => item.threadId === threadId)))),
+    updateEmails: vi.fn(() =>
+      offline ? Promise.reject(down()) : Promise.resolve({ updated: {}, notUpdated: null }),
+    ),
+    destroyEmails: vi.fn(() =>
+      offline ? Promise.reject(down()) : Promise.resolve({ destroyed: [], notDestroyed: null }),
+    ),
+    conversation: vi.fn((threadId: string) =>
+      offline ? Promise.reject(down()) : Promise.resolve(server.filter((item) => item.threadId === threadId)),
+    ),
   };
   const engine = new SyncEngine(backend as never, store);
   const bodies = new BodyCache(database);
   const repository = new MailRepository(backend, engine, store, bodies);
-  return { repository, store, backend, goOffline: () => { offline = true; }, goOnline: () => { offline = false; } };
+  return {
+    repository,
+    store,
+    backend,
+    goOffline: () => {
+      offline = true;
+    },
+    goOnline: () => {
+      offline = false;
+    },
+  };
 }
 
 describe('MailRepository lists', () => {
@@ -73,7 +107,9 @@ describe('MailRepository lists', () => {
     const { repository, goOffline } = await setup();
     await repository.pageSource().page({ limit: 10 });
     goOffline();
-    const page = await repository.pageSource().page({ limit: 2, position: 0, filter: { inMailbox: 'inbox' } });
+    const page = await repository
+      .pageSource()
+      .page({ limit: 2, position: 0, filter: { inMailbox: 'inbox' } });
     expect(repository.online).toBe(false);
     expect(page.emails.list.map((item) => item.id)).toEqual(['3', '2']);
     expect(page.query).toMatchObject({ total: 3, ids: ['3', '2'] });
@@ -83,7 +119,11 @@ describe('MailRepository lists', () => {
 
   it('collapses threads in the replica and honours the position', async () => {
     const { repository, store, goOffline } = await setup();
-    await store.put('Email', [email('1', { threadId: 'same' }), email('2', { threadId: 'same' }), email('3')] as never);
+    await store.put('Email', [
+      email('1', { threadId: 'same' }),
+      email('2', { threadId: 'same' }),
+      email('3'),
+    ] as never);
     goOffline();
     const page = await repository.pageSource().page({ limit: 10, collapseThreads: true });
     expect(page.emails.list.map((item) => item.id)).toEqual(['3', '2']);
@@ -143,7 +183,10 @@ describe('MailRepository changes', () => {
     const { repository, goOffline, goOnline, backend } = await setup();
     await repository.pageSource().page({ limit: 10 });
     goOffline();
-    const result = await repository.change({ update: { '2': { mailboxIds: { trash: true } } }, destroy: ['3'] });
+    const result = await repository.change({
+      update: { '2': { mailboxIds: { trash: true } } },
+      destroy: ['3'],
+    });
     expect(result.offline).toBe(true);
     expect(repository.online).toBe(false);
     expect(await repository.pendingChanges()).toBe(2);
@@ -171,7 +214,15 @@ describe('MailRepository synchronisation', () => {
   it('reacts to a push that reports a changed state', async () => {
     const { repository, store, backend } = await setup();
     await repository.sync();
-    backend.mailboxChanges.mockResolvedValue({ accountId: 'a1', oldState: 'm1', newState: 'm2', hasMoreChanges: false, created: [], updated: [], destroyed: [] });
+    backend.mailboxChanges.mockResolvedValue({
+      accountId: 'a1',
+      oldState: 'm1',
+      newState: 'm2',
+      hasMoreChanges: false,
+      created: [],
+      updated: [],
+      destroyed: [],
+    });
     await repository.onPush({ '@type': 'StateChange', changed: { a1: { Mailbox: 'm2' } } });
     expect(await store.state('Mailbox')).toBe('m2');
   });

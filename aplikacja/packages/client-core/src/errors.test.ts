@@ -1,6 +1,13 @@
 import { JmapMethodError, JmapNetworkError, JmapRequestError } from '@nexus-mail/jmap-client';
 import { describe, expect, it } from 'vitest';
-import { AssistantError, ComposeError, describeError, KeychainError, NeedsConnectionError, SignedOutError } from './errors.js';
+import {
+  AssistantError,
+  ComposeError,
+  describeError,
+  KeychainError,
+  NeedsConnectionError,
+  SignedOutError,
+} from './errors.js';
 import { NoMailboxError } from './mail-token.js';
 import { OidcError } from './oidc.js';
 
@@ -14,25 +21,42 @@ describe('describeError', () => {
   it('classifies request failures by status', () => {
     expect(describeError(new JmapRequestError(403, 'forbidden')).key).toBe('errors.forbidden');
     expect(describeError(new JmapRequestError(413, 'tooLarge')).key).toBe('errors.tooLarge');
-    expect(describeError(new JmapRequestError(429, 'limit'))).toMatchObject({ key: 'errors.rateLimited', retry: true });
-    expect(describeError(new JmapRequestError(502, 'bad'))).toMatchObject({ key: 'errors.server', retry: true });
-    expect(describeError(new JmapRequestError(400, 'bad'))).toMatchObject({ key: 'errors.generic', retry: true });
+    expect(describeError(new JmapRequestError(429, 'limit'))).toMatchObject({
+      key: 'errors.rateLimited',
+      retry: true,
+    });
+    expect(describeError(new JmapRequestError(502, 'bad'))).toMatchObject({
+      key: 'errors.server',
+      retry: true,
+    });
+    expect(describeError(new JmapRequestError(400, 'bad'))).toMatchObject({
+      key: 'errors.generic',
+      retry: true,
+    });
   });
 
   it('classifies network, method, mailbox and sign-in problems', () => {
-    expect(describeError(new JmapNetworkError(new Error('x')))).toMatchObject({ key: 'errors.network', retry: true });
+    expect(describeError(new JmapNetworkError(new Error('x')))).toMatchObject({
+      key: 'errors.network',
+      retry: true,
+    });
     expect(describeError(new JmapMethodError('Email/set', 'overQuota')).key).toBe('errors.overQuota');
     expect(describeError(new JmapMethodError('Email/set', 'weird')).key).toBe('errors.generic');
     expect(describeError(new NoMailboxError()).key).toBe('errors.noMailbox');
     expect(describeError(new KeychainError('locked')).key).toBe('errors.keychain');
-    expect(describeError(new NeedsConnectionError())).toMatchObject({ key: 'errors.needsConnection', retry: true });
+    expect(describeError(new NeedsConnectionError())).toMatchObject({
+      key: 'errors.needsConnection',
+      retry: true,
+    });
     expect(describeError(new OidcError('discovery', 'x')).key).toBe('errors.discovery');
     expect(describeError(new OidcError('denied', 'x')).key).toBe('errors.signInFailed');
   });
 
   it('explains compose and assistant failures', () => {
     expect(describeError(new ComposeError('no-recipient')).key).toBe('errors.noRecipient');
-    expect(describeError(new ComposeError('invalid-recipients', ['a@', 'b'])).params).toEqual({ list: 'a@, b' });
+    expect(describeError(new ComposeError('invalid-recipients', ['a@', 'b'])).params).toEqual({
+      list: 'a@, b',
+    });
     expect(describeError(new ComposeError('no-identity')).key).toBe('errors.noIdentity');
     expect(describeError(new ComposeError('no-mailbox')).key).toBe('errors.noMailbox.drafts');
     expect(describeError(new AssistantError('rate-limited')).key).toBe('errors.assistantRateLimited');

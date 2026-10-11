@@ -28,4 +28,3 @@ export async function importMessage(
   }
   return created.id;
 }
-

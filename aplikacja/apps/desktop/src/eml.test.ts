@@ -32,7 +32,10 @@ describe('parseEml', () => {
     expect(view).toMatchObject({
       subject: 'Zaproszenie na spotkanie',
       from: { name: 'Anna Nowak', email: 'anna@example.com' },
-      to: [{ name: 'Jan', email: 'jan@example.com' }, { name: null, email: 'ola@example.com' }],
+      to: [
+        { name: 'Jan', email: 'jan@example.com' },
+        { name: null, email: 'ola@example.com' },
+      ],
       cc: [{ name: null, email: 'kasia@example.com' }],
       receivedAt: '2026-10-12T07:00:00.000Z',
       text: expect.stringContaining('Cześć, w załączniku plan.'),
@@ -40,13 +43,22 @@ describe('parseEml', () => {
       messageId: ['<abc@example.com>'],
       references: ['<r1@example.com>', '<r2@example.com>'],
     });
-    expect(view.attachments).toEqual([{ blobId: 'file:0', name: 'plan.pdf', type: 'application/pdf', size: 5, cid: null }]);
+    expect(view.attachments).toEqual([
+      { blobId: 'file:0', name: 'plan.pdf', type: 'application/pdf', size: 5, cid: null },
+    ]);
     expect([...(attachmentBytes.get('file:0') ?? [])]).toEqual([37, 80, 68, 70, 45]);
   });
 
   it('copes with a message that has almost no headers', async () => {
     const { view } = await parseEml(new TextEncoder().encode('Subject: x\r\n\r\ntekst'));
-    expect(view).toMatchObject({ subject: 'x', from: null, to: [], references: [], messageId: [], receivedAt: '1970-01-01T00:00:00.000Z' });
+    expect(view).toMatchObject({
+      subject: 'x',
+      from: null,
+      to: [],
+      references: [],
+      messageId: [],
+      receivedAt: '1970-01-01T00:00:00.000Z',
+    });
   });
 
   it('keeps inline images with a content id apart from attachments', async () => {

@@ -4,7 +4,17 @@ import { seedToFields } from './compose-seed.js';
 import { createClientTranslator } from './messages.js';
 
 const identity = { id: 'id1', name: 'Jan', email: 'jan@x.pl', textSignature: '' } as Identity;
-const part = (extra: Record<string, unknown>) => ({ partId: null, blobId: null, size: 5, name: null, type: 'text/plain', charset: null, disposition: null, cid: null, ...extra });
+const part = (extra: Record<string, unknown>) => ({
+  partId: null,
+  blobId: null,
+  size: 5,
+  name: null,
+  type: 'text/plain',
+  charset: null,
+  disposition: null,
+  cid: null,
+  ...extra,
+});
 const email = {
   id: 'e1',
   threadId: 't',
@@ -31,36 +41,57 @@ const email = {
 const context = {
   identity,
   translator: createClientTranslator('pl', 'UTC'),
-  loadEmail: (id: string) => Promise.resolve({ accountId: 'a', state: 's', list: id === 'e1' ? [email] : [], notFound: [] }),
+  loadEmail: (id: string) =>
+    Promise.resolve({ accountId: 'a', state: 's', list: id === 'e1' ? [email] : [], notFound: [] }),
 };
 
 describe('seedToFields', () => {
   it('opens an empty message', async () => {
-    expect((await seedToFields({ kind: 'new' }, context)).fields).toMatchObject({ identityId: 'id1', to: '' });
+    expect((await seedToFields({ kind: 'new' }, context)).fields).toMatchObject({
+      identityId: 'id1',
+      to: '',
+    });
   });
 
   it('fills from a mailto link, and from a link that is not one', async () => {
-    expect((await seedToFields({ kind: 'mailto', url: 'mailto:a@x.pl?subject=Hej' }, context)).fields).toMatchObject({ to: 'a@x.pl', subject: 'Hej' });
+    expect(
+      (await seedToFields({ kind: 'mailto', url: 'mailto:a@x.pl?subject=Hej' }, context)).fields,
+    ).toMatchObject({ to: 'a@x.pl', subject: 'Hej' });
     expect((await seedToFields({ kind: 'mailto', url: 'https://x.pl' }, context)).fields.to).toBe('');
   });
 
   it('merges ready fields', async () => {
-    expect((await seedToFields({ kind: 'fields', fields: { to: 'x@y.pl', text: 'Cześć' } }, context)).fields).toMatchObject({ to: 'x@y.pl', text: 'Cześć' });
+    expect(
+      (await seedToFields({ kind: 'fields', fields: { to: 'x@y.pl', text: 'Cześć' } }, context)).fields,
+    ).toMatchObject({ to: 'x@y.pl', text: 'Cześć' });
   });
 
   it('replies and forwards the message it loads', async () => {
-    expect((await seedToFields({ kind: 'reply', emailId: 'e1', all: false }, context)).fields).toMatchObject({ to: 'Anna <anna@x.pl>', subject: 'Re: Plan' });
-    expect((await seedToFields({ kind: 'forward', emailId: 'e1' }, context)).fields.subject).toBe('Fwd: Plan');
+    expect((await seedToFields({ kind: 'reply', emailId: 'e1', all: false }, context)).fields).toMatchObject({
+      to: 'Anna <anna@x.pl>',
+      subject: 'Re: Plan',
+    });
+    expect((await seedToFields({ kind: 'forward', emailId: 'e1' }, context)).fields.subject).toBe(
+      'Fwd: Plan',
+    );
   });
 
   it('continues a saved draft with its recipients and attachments', async () => {
     const { fields, draftId } = await seedToFields({ kind: 'draft', emailId: 'e1' }, context);
     expect(draftId).toBe('e1');
-    expect(fields).toMatchObject({ to: 'Jan <jan@x.pl>', cc: 'ola@x.pl', bcc: '', subject: 'Plan', inReplyTo: ['<p@x>'] });
+    expect(fields).toMatchObject({
+      to: 'Jan <jan@x.pl>',
+      cc: 'ola@x.pl',
+      bcc: '',
+      subject: 'Plan',
+      inReplyTo: ['<p@x>'],
+    });
     expect(fields.attachments).toEqual([{ blobId: 'b', type: 'application/pdf', name: 'a.pdf', size: 5 }]);
   });
 
   it('fails when the message is gone', async () => {
-    await expect(seedToFields({ kind: 'reply', emailId: 'none', all: true }, context)).rejects.toThrow('gone');
+    await expect(seedToFields({ kind: 'reply', emailId: 'none', all: true }, context)).rejects.toThrow(
+      'gone',
+    );
   });
 });

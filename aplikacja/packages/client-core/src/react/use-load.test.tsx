@@ -16,7 +16,9 @@ describe('useLoad', () => {
   });
 
   it('describes a failure in words for the person', async () => {
-    const { result } = renderHook(() => useLoad(() => Promise.reject(new JmapRequestError(503, 'unavailable')), []));
+    const { result } = renderHook(() =>
+      useLoad(() => Promise.reject(new JmapRequestError(503, 'unavailable')), []),
+    );
     await waitFor(() => {
       expect(result.current.status).toBe('failed');
     });
@@ -34,7 +36,9 @@ describe('useLoad', () => {
           })
         : Promise.resolve(key);
     };
-    const { result, rerender } = renderHook(({ key }) => useLoad(loader(key), [key]), { initialProps: { key: 'slow' } });
+    const { result, rerender } = renderHook(({ key }) => useLoad(loader(key), [key]), {
+      initialProps: { key: 'slow' },
+    });
     rerender({ key: 'fast' });
     await waitFor(() => {
       expect(result.current).toMatchObject({ status: 'ready', data: 'fast' });

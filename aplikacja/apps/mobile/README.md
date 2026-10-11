@@ -14,30 +14,30 @@ motywy (jasny, ciemny, AMOLED, północ) w `@nexus-mail/design-system/native`.
 
 ## Zakres
 
-| Obszar | Gdzie |
-| --- | --- |
-| zakładki Poczta, Kalendarz, Zadania, Kontakty, Notatki | `src/app/(tabs)/` |
-| foldery, wątki, stronicowanie (`FlashList`), przeciągnięcie wiersza, wyszukiwanie, zaznaczanie wielu | `src/app/(tabs)/mail.tsx`, `src/components/` |
-| czytnik: HTML w WebView bez JavaScriptu, oczyszczanie tym samym kodem co webmail (`@nexus-mail/domain`) w ukrytym WebView, zdalne obrazy po zgodzie, załączniki | `src/reader/`, `src/app/message/[id].tsx` |
-| redaktor z załącznikami, szkicami, cofnięciem wysyłania, odbiorcami z kontaktów | `src/app/compose.tsx` |
-| asystent Nexus (usługa `assistant`, token Home z zakresem `nexus.assistant`) | `src/app/assistant.tsx` |
-| powiadomienia bez treści (FCM, APNs) | `src/push/`, `src/runtime/push-service.ts` |
-| praca bez połączenia (SQLite), blokada biometryczna, udostępnianie do aplikacji, widżet nieprzeczytanych | `src/data/`, `src/security/`, `src/share/`, `src/widgets/`, `targets/widget/` |
-| ustawienia: motyw, język, powiadomienia, blokada, dane offline | `src/app/settings.tsx` |
+| Obszar                                                                                                                                                          | Gdzie                                                                         |
+| --------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| zakładki Poczta, Kalendarz, Zadania, Kontakty, Notatki                                                                                                          | `src/app/(tabs)/`                                                             |
+| foldery, wątki, stronicowanie (`FlashList`), przeciągnięcie wiersza, wyszukiwanie, zaznaczanie wielu                                                            | `src/app/(tabs)/mail.tsx`, `src/components/`                                  |
+| czytnik: HTML w WebView bez JavaScriptu, oczyszczanie tym samym kodem co webmail (`@nexus-mail/domain`) w ukrytym WebView, zdalne obrazy po zgodzie, załączniki | `src/reader/`, `src/app/message/[id].tsx`                                     |
+| redaktor z załącznikami, szkicami, cofnięciem wysyłania, odbiorcami z kontaktów                                                                                 | `src/app/compose.tsx`                                                         |
+| asystent Nexus (usługa `assistant`, token Home z zakresem `nexus.assistant`)                                                                                    | `src/app/assistant.tsx`                                                       |
+| powiadomienia bez treści (FCM, APNs)                                                                                                                            | `src/push/`, `src/runtime/push-service.ts`                                    |
+| praca bez połączenia (SQLite), blokada biometryczna, udostępnianie do aplikacji, widżet nieprzeczytanych                                                        | `src/data/`, `src/security/`, `src/share/`, `src/widgets/`, `targets/widget/` |
+| ustawienia: motyw, język, powiadomienia, blokada, dane offline                                                                                                  | `src/app/settings.tsx`                                                        |
 
 Konto bez skrzynki dostaje komunikat, żeby założyć skrzynkę w Nexus Mail w przeglądarce. Komunikaty błędów są
 tłumaczone przez `describeError` na zwykły język z akcją (ponów, zaloguj się ponownie).
 
 ## Konfiguracja
 
-| Zmienna                              | Domyślnie                                                             |
-| ------------------------------------ | --------------------------------------------------------------------- |
-| `EXPO_PUBLIC_NEXUS_URL`              | `https://mail.nexus.danaco-core.pl` (sesja JMAP: `/.well-known/jmap`) |
-| `EXPO_PUBLIC_NEXUS_ISSUER`           | `https://danaco-nexus.pl` (Nexus Home)                                |
-| `EXPO_PUBLIC_NEXUS_MAIL_TOKEN_URL`   | `${EXPO_PUBLIC_NEXUS_URL}/v1/me/mail-token`                           |
-| `EXPO_PUBLIC_NEXUS_ASSISTANT_URL`    | adres usługi `assistant`                                              |
-| `NEXUS_MAIL_VERSION_CODE`            | numer wersji Androida przy `prebuild` (fastlane ustawia z liczby commitów) |
-| `NEXUS_MAIL_APPLE_TEAM_ID`           | zespół Apple projektu iOS                                             |
+| Zmienna                            | Domyślnie                                                                  |
+| ---------------------------------- | -------------------------------------------------------------------------- |
+| `EXPO_PUBLIC_NEXUS_URL`            | `https://mail.nexus.danaco-core.pl` (sesja JMAP: `/.well-known/jmap`)      |
+| `EXPO_PUBLIC_NEXUS_ISSUER`         | `https://danaco-nexus.pl` (Nexus Home)                                     |
+| `EXPO_PUBLIC_NEXUS_MAIL_TOKEN_URL` | `${EXPO_PUBLIC_NEXUS_URL}/v1/me/mail-token`                                |
+| `EXPO_PUBLIC_NEXUS_ASSISTANT_URL`  | adres usługi `assistant`                                                   |
+| `NEXUS_MAIL_VERSION_CODE`          | numer wersji Androida przy `prebuild` (fastlane ustawia z liczby commitów) |
+| `NEXUS_MAIL_APPLE_TEAM_ID`         | zespół Apple projektu iOS                                                  |
 
 Poza HTTPS dopuszczony jest tylko loopback stosu deweloperskiego (`127.0.0.1`, w emulatorze `10.0.2.2`).
 

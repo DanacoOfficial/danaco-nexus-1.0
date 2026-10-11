@@ -9,7 +9,12 @@ export const MAIL_CHANNEL = 'mail';
 export function configureNotifications(channelName: string): void {
   Notifications.setNotificationHandler({
     handleNotification: () =>
-      Promise.resolve({ shouldShowBanner: true, shouldShowList: true, shouldPlaySound: false, shouldSetBadge: true }),
+      Promise.resolve({
+        shouldShowBanner: true,
+        shouldShowList: true,
+        shouldPlaySound: false,
+        shouldSetBadge: true,
+      }),
   });
   if (Platform.OS === 'android') {
     void Notifications.setNotificationChannelAsync(MAIL_CHANNEL, {
@@ -26,7 +31,8 @@ export type PushPermission = 'granted' | 'denied' | 'unsupported';
 export async function devicePushToken(): Promise<{ permission: PushPermission; token: DeviceToken | null }> {
   if (!Device.isDevice) return { permission: 'unsupported', token: null };
   let { status } = await Notifications.getPermissionsAsync();
-  if (status !== Notifications.PermissionStatus.GRANTED) ({ status } = await Notifications.requestPermissionsAsync());
+  if (status !== Notifications.PermissionStatus.GRANTED)
+    ({ status } = await Notifications.requestPermissionsAsync());
   if (status !== Notifications.PermissionStatus.GRANTED) return { permission: 'denied', token: null };
   const native = await Notifications.getDevicePushTokenAsync();
   return {

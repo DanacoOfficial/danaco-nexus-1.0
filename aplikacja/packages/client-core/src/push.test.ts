@@ -1,13 +1,23 @@
 import { describe, expect, it, vi } from 'vitest';
 import { genericNotification, PushRegistrar, PushRegistrationError } from './push.js';
 
-function setup(overrides: { created?: unknown; code?: (attempt: number) => string | null; notUpdated?: boolean } = {}) {
+function setup(
+  overrides: { created?: unknown; code?: (attempt: number) => string | null; notUpdated?: boolean } = {},
+) {
   const calls: { name: string; args: Record<string, unknown> }[] = [];
   const client = {
     call: vi.fn((name: string, args: Record<string, unknown>) => {
       calls.push({ name, args });
-      if ('create' in args) return Promise.resolve({ created: 'created' in overrides ? overrides.created : { push: { id: 'sub-1' } } });
-      if ('update' in args) return Promise.resolve(overrides.notUpdated ? { notUpdated: { 'sub-1': { type: 'invalidProperties' } } } : { updated: { 'sub-1': null } });
+      if ('create' in args)
+        return Promise.resolve({
+          created: 'created' in overrides ? overrides.created : { push: { id: 'sub-1' } },
+        });
+      if ('update' in args)
+        return Promise.resolve(
+          overrides.notUpdated
+            ? { notUpdated: { 'sub-1': { type: 'invalidProperties' } } }
+            : { updated: { 'sub-1': null } },
+        );
       return Promise.resolve({});
     }),
   };
@@ -18,16 +28,31 @@ function setup(overrides: { created?: unknown; code?: (attempt: number) => strin
     unregister: vi.fn(() => Promise.resolve()),
   };
   const sleep = vi.fn(() => Promise.resolve());
-  return { calls, client, gateway, sleep, registrar: new PushRegistrar(client as never, gateway, { attempts: 3, sleep }) };
+  return {
+    calls,
+    client,
+    gateway,
+    sleep,
+    registrar: new PushRegistrar(client as never, gateway, { attempts: 3, sleep }),
+  };
 }
 
 describe('PushRegistrar', () => {
   it('subscribes the gateway endpoint and confirms it with the verification code', async () => {
     const { registrar, calls, gateway } = setup();
-    expect(await registrar.register({ platform: 'android', token: 'fcm' }, 'device-1')).toEqual({ gatewayId: 'g1', subscriptionId: 'sub-1' });
+    expect(await registrar.register({ platform: 'android', token: 'fcm' }, 'device-1')).toEqual({
+      gatewayId: 'g1',
+      subscriptionId: 'sub-1',
+    });
     expect(gateway.register).toHaveBeenCalledWith({ platform: 'android', token: 'fcm' }, 'device-1');
     expect(calls[0]?.args).toEqual({
-      create: { push: { deviceClientId: 'device-1', url: 'https://gw.example/v1/push/g1', types: ['Email', 'CalendarEvent'] } },
+      create: {
+        push: {
+          deviceClientId: 'device-1',
+          url: 'https://gw.example/v1/push/g1',
+          types: ['Email', 'CalendarEvent'],
+        },
+      },
     });
     expect(calls[1]?.args).toEqual({ update: { 'sub-1': { verificationCode: 'code-1' } } });
   });
@@ -40,14 +65,18 @@ describe('PushRegistrar', () => {
 
   it('removes the gateway entry when the server refuses the subscription', async () => {
     const { registrar, gateway } = setup({ created: null });
-    await expect(registrar.register({ platform: 'ios', token: 't' }, 'd')).rejects.toMatchObject({ reason: 'rejected' });
+    await expect(registrar.register({ platform: 'ios', token: 't' }, 'd')).rejects.toMatchObject({
+      reason: 'rejected',
+    });
     expect(gateway.unregister).toHaveBeenCalledWith('g1');
   });
 
   it('gives up cleanly when the code never arrives or is refused', async () => {
     for (const overrides of [{ code: () => null }, { notUpdated: true }]) {
       const { registrar, gateway, calls } = setup(overrides);
-      await expect(registrar.register({ platform: 'android', token: 't' }, 'd')).rejects.toBeInstanceOf(PushRegistrationError);
+      await expect(registrar.register({ platform: 'android', token: 't' }, 'd')).rejects.toBeInstanceOf(
+        PushRegistrationError,
+      );
       expect(calls.at(-1)?.args).toEqual({ destroy: ['sub-1'] });
       expect(gateway.unregister).toHaveBeenCalledWith('g1');
     }

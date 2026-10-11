@@ -132,7 +132,9 @@ export class ComposeSession {
       if (isBlank(this.fields)) return;
       this.publish('saving');
       try {
-        await this.deps.composer.saveDraft(toDraftInput(this.fields, this.deps.identities, { forDraft: true }));
+        await this.deps.composer.saveDraft(
+          toDraftInput(this.fields, this.deps.identities, { forDraft: true }),
+        );
         this.publish('saved');
       } catch (error) {
         this.publish('failed', describeError(error));
@@ -166,7 +168,9 @@ export class ComposeSession {
   }
 
   removeAttachment(blobId: string): void {
-    this.update({ attachments: this.fields.attachments.filter((attachment) => attachment.blobId !== blobId) });
+    this.update({
+      attachments: this.fields.attachments.filter((attachment) => attachment.blobId !== blobId),
+    });
   }
 
   async send(sendAt?: Date): Promise<boolean> {

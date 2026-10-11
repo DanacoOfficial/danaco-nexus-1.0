@@ -14,7 +14,12 @@ export interface IcsEvent {
   duration: string;
   organizer: { email: string; name: string | null } | null;
   attendees: { email: string; name: string | null; status: string | null }[];
-  recurrence: { frequency: string; interval: number | null; count: number | null; until: string | null } | null;
+  recurrence: {
+    frequency: string;
+    interval: number | null;
+    count: number | null;
+    until: string | null;
+  } | null;
   /** iTIP method of the message (`REQUEST`, `REPLY`, `CANCEL`) when the file is an invitation. */
   method: string | null;
 }
@@ -26,11 +31,16 @@ interface Property {
 }
 
 function unfold(text: string): string[] {
-  return text.replace(/\r\n?/g, '\n').replace(/\n[ \t]/g, '').split('\n');
+  return text
+    .replace(/\r\n?/g, '\n')
+    .replace(/\n[ \t]/g, '')
+    .split('\n');
 }
 
 function unescapeText(value: string): string {
-  return value.replace(/\\([nN,;\\])/g, (_match, character: string) => (character.toLowerCase() === 'n' ? '\n' : character));
+  return value.replace(/\\([nN,;\\])/g, (_match, character: string) =>
+    character.toLowerCase() === 'n' ? '\n' : character,
+  );
 }
 
 function parseLine(line: string): Property | null {
@@ -49,7 +59,8 @@ function parseLine(line: string): Property | null {
   const params = new Map<string, string>();
   for (const raw of rawParams) {
     const equals = raw.indexOf('=');
-    if (equals > 0) params.set(raw.slice(0, equals).toUpperCase(), raw.slice(equals + 1).replace(/^"|"$/g, ''));
+    if (equals > 0)
+      params.set(raw.slice(0, equals).toUpperCase(), raw.slice(equals + 1).replace(/^"|"$/g, ''));
   }
   return { name: (name ?? '').toUpperCase(), params, value: line.slice(colon + 1) };
 }
@@ -135,17 +146,29 @@ function buildEvent(properties: Property[]): IcsEvent | null {
     start: start.local,
     allDay: start.dateOnly,
     timeZone: start.utc ? 'UTC' : zone?.includes('/') ? zone : null,
-    duration: explicit ?? (end ? isoDuration(toMilliseconds(end.local) - toMilliseconds(start.local)) : start.dateOnly ? 'P1D' : 'PT0S'),
+    duration:
+      explicit ??
+      (end
+        ? isoDuration(toMilliseconds(end.local) - toMilliseconds(start.local))
+        : start.dateOnly
+          ? 'P1D'
+          : 'PT0S'),
     organizer: organizer ? address(organizer) : null,
     attendees: properties
       .filter((property) => property.name === 'ATTENDEE')
-      .map((property) => ({ ...address(property), status: property.params.get('PARTSTAT')?.toLowerCase() ?? null })),
+      .map((property) => ({
+        ...address(property),
+        status: property.params.get('PARTSTAT')?.toLowerCase() ?? null,
+      })),
     recurrence: rule ? parseRule(rule.value) : null,
     method: null,
   };
 }
 
-const PARTICIPATION: Record<string, NonNullable<NonNullable<EventInput['participants']>[string]['participationStatus']>> = {
+const PARTICIPATION: Record<
+  string,
+  NonNullable<NonNullable<EventInput['participants']>[string]['participationStatus']>
+> = {
   'needs-action': 'needs-action',
   accepted: 'accepted',
   declined: 'declined',

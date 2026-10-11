@@ -20,7 +20,14 @@ function backend(ids: string[]) {
         requests.push(request);
         const list = ids.map(email);
         return Promise.resolve({
-          query: { accountId: 'a', queryState: 'q', canCalculateChanges: false, position: 0, ids, total: ids.length },
+          query: {
+            accountId: 'a',
+            queryState: 'q',
+            canCalculateChanges: false,
+            position: 0,
+            ids,
+            total: ids.length,
+          },
           emails: { accountId: 'a', state: 's', list, notFound: [] },
         });
       },
@@ -32,30 +39,48 @@ function backend(ids: string[]) {
 describe('useMessageList', () => {
   it('waits for the folders, then loads the first page', async () => {
     const mail = backend(['1', '2']);
-    const { result, rerender } = renderHook(({ list }) => useMessageList(mail, list, query, 0), { initialProps: { list: [] as Mailbox[] } });
+    const { result, rerender } = renderHook(({ list }) => useMessageList(mail, list, query, 0), {
+      initialProps: { list: [] as Mailbox[] },
+    });
     expect(mail.requests).toHaveLength(0);
     rerender({ list: folders });
-    await waitFor(() => { expect(result.current.state.items.map((item) => item.id)).toEqual(['1', '2']); });
+    await waitFor(() => {
+      expect(result.current.state.items.map((item) => item.id)).toEqual(['1', '2']);
+    });
     expect(result.current.state.loading).toBe(false);
     expect(mail.requests[0]).toMatchObject({ filter: { inMailbox: 'inbox' }, position: 0 });
   });
 
   it('starts over when the query or the revision changes', async () => {
     const mail = backend(['1']);
-    const { rerender } = renderHook(({ revision, search }) => useMessageList(mail, folders, { ...query, search }, revision), { initialProps: { revision: 0, search: '' } });
-    await waitFor(() => { expect(mail.requests).toHaveLength(1); });
+    const { rerender } = renderHook(
+      ({ revision, search }) => useMessageList(mail, folders, { ...query, search }, revision),
+      { initialProps: { revision: 0, search: '' } },
+    );
+    await waitFor(() => {
+      expect(mail.requests).toHaveLength(1);
+    });
     rerender({ revision: 1, search: '' });
-    await waitFor(() => { expect(mail.requests).toHaveLength(2); });
+    await waitFor(() => {
+      expect(mail.requests).toHaveLength(2);
+    });
     rerender({ revision: 1, search: 'from:anna' });
-    await waitFor(() => { expect(mail.requests).toHaveLength(3); });
+    await waitFor(() => {
+      expect(mail.requests).toHaveLength(3);
+    });
   });
 
   it('shows a change at once, removes what leaves the folder and sends it', async () => {
     const mail = backend(['1', '2']);
     const { result } = renderHook(() => useMessageList(mail, folders, query, 0));
-    await waitFor(() => { expect(result.current.state.items).toHaveLength(2); });
+    await waitFor(() => {
+      expect(result.current.state.items).toHaveLength(2);
+    });
     await act(async () => {
-      await result.current.apply({ update: { '1': { 'keywords/$seen': true }, '2': { mailboxIds: { trash: true } } }, destroy: [] });
+      await result.current.apply({
+        update: { '1': { 'keywords/$seen': true }, '2': { mailboxIds: { trash: true } } },
+        destroy: [],
+      });
     });
     expect(result.current.state.items.map((item) => item.id)).toEqual(['1']);
     expect(result.current.state.items[0]?.keywords).toEqual({ $seen: true });
@@ -70,11 +95,17 @@ describe('useMessageList', () => {
     const mail = backend(['1']);
     mail.applyChange.mockRejectedValueOnce(new Error('refused'));
     const { result } = renderHook(() => useMessageList(mail, folders, query, 0));
-    await waitFor(() => { expect(result.current.state.items).toHaveLength(1); });
-    await act(async () => {
-      await expect(result.current.apply({ update: { '1': { 'keywords/$seen': true } }, destroy: [] })).rejects.toThrow('refused');
+    await waitFor(() => {
+      expect(result.current.state.items).toHaveLength(1);
     });
-    await waitFor(() => { expect(mail.requests).toHaveLength(2); });
+    await act(async () => {
+      await expect(
+        result.current.apply({ update: { '1': { 'keywords/$seen': true } }, destroy: [] }),
+      ).rejects.toThrow('refused');
+    });
+    await waitFor(() => {
+      expect(mail.requests).toHaveLength(2);
+    });
   });
 
   it('describes a failed load for the person and loads more only while there is more', async () => {
@@ -83,23 +114,39 @@ describe('useMessageList', () => {
       applyChange: () => Promise.resolve(),
     };
     const { result } = renderHook(() => useMessageList(failing, folders, query, 0));
-    await waitFor(() => { expect(result.current.state.error?.key).toBe('errors.network'); });
-    act(() => { result.current.loadMore(); });
+    await waitFor(() => {
+      expect(result.current.state.error?.key).toBe('errors.network');
+    });
+    act(() => {
+      result.current.loadMore();
+    });
     const mail = backend(['1']);
     const second = renderHook(() => useMessageList(mail, folders, query, 0));
-    await waitFor(() => { expect(second.result.current.state.exhausted).toBe(true); });
-    act(() => { second.result.current.loadMore(); });
+    await waitFor(() => {
+      expect(second.result.current.state.exhausted).toBe(true);
+    });
+    act(() => {
+      second.result.current.loadMore();
+    });
     expect(mail.requests).toHaveLength(1);
   });
 
   it('can be reloaded by hand and ignores a change before the first page', async () => {
     const mail = backend(['1']);
     const { result } = renderHook(() => useMessageList(mail, [], query, 0));
-    await act(async () => { await result.current.apply({ update: {}, destroy: [] }); });
+    await act(async () => {
+      await result.current.apply({ update: {}, destroy: [] });
+    });
     expect(mail.applyChange).not.toHaveBeenCalled();
     const loaded = renderHook(() => useMessageList(mail, folders, query, 0));
-    await waitFor(() => { expect(loaded.result.current.state.items).toHaveLength(1); });
-    act(() => { loaded.result.current.reload(); });
-    await waitFor(() => { expect(mail.requests.length).toBeGreaterThanOrEqual(2); });
+    await waitFor(() => {
+      expect(loaded.result.current.state.items).toHaveLength(1);
+    });
+    act(() => {
+      loaded.result.current.reload();
+    });
+    await waitFor(() => {
+      expect(mail.requests.length).toBeGreaterThanOrEqual(2);
+    });
   });
 });

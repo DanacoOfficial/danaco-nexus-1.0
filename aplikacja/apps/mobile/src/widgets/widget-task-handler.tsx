@@ -8,6 +8,18 @@ const EMPTY = { unread: 0, labels: { unread: 'Nexus Mail', compose: '+' } };
 /** Draws the widget whenever Android asks (added, resized, periodic update) from the state the app saved. */
 export async function widgetTaskHandler(props: WidgetTaskHandlerProps): Promise<void> {
   if (props.widgetAction === 'WIDGET_DELETED') return;
-  props.renderWidget(<UnreadWidget state={readWidgetState({ getItem: (key) => Storage.getItemSync(key), setItem: (key, value) => { Storage.setItemSync(key, value); } }, EMPTY)} />);
+  props.renderWidget(
+    <UnreadWidget
+      state={readWidgetState(
+        {
+          getItem: (key) => Storage.getItemSync(key),
+          setItem: (key, value) => {
+            Storage.setItemSync(key, value);
+          },
+        },
+        EMPTY,
+      )}
+    />,
+  );
   await Promise.resolve();
 }

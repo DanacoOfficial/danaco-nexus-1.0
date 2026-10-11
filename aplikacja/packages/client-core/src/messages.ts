@@ -18,7 +18,8 @@ export const clientPl = {
   'signin.signOut': 'Wyloguj',
   'errors.signedOut': 'Sesja wygasła. Zaloguj się ponownie.',
   'errors.signInFailed': 'Logowanie nie powiodło się. Spróbuj ponownie.',
-  'errors.keychain': 'Nie udało się użyć bezpiecznego magazynu kluczy systemu. Odblokuj go lub zainstaluj usługę kluczy (na przykład GNOME Keyring albo KWallet).',
+  'errors.keychain':
+    'Nie udało się użyć bezpiecznego magazynu kluczy systemu. Odblokuj go lub zainstaluj usługę kluczy (na przykład GNOME Keyring albo KWallet).',
   'errors.discovery': 'Nie udało się połączyć z kontem Nexus. Sprawdź połączenie z internetem.',
   'errors.needsConnection': 'Ta funkcja wymaga połączenia z serwerem. Sprawdź internet i spróbuj ponownie.',
   'errors.noMailbox': 'Nie masz jeszcze skrzynki. Załóż ją w Nexus Mail w przeglądarce.',
@@ -118,7 +119,8 @@ export const clientPl = {
   'compose.draftFailed': 'Nie udało się zapisać szkicu.',
   'compose.uploading': 'Wysyłanie pliku…',
   'compose.quoteHeader': '{sender} napisał(a) {date}:',
-  'compose.forwardHeader': '---------- Przekazana wiadomość ----------\nOd: {from}\nDo: {to}\nData: {date}\nTemat: {subject}',
+  'compose.forwardHeader':
+    '---------- Przekazana wiadomość ----------\nOd: {from}\nDo: {to}\nData: {date}\nTemat: {subject}',
   'compose.hold': 'Wysyłam za {seconds} s',
   'compose.sendLater': 'Wyślij później',
   'calendar.title': 'Kalendarz',
@@ -182,7 +184,8 @@ export const clientPl = {
   'settings.notifications': 'Powiadomienia',
   'settings.on': 'Włączone',
   'settings.off': 'Wyłączone',
-  'settings.notificationsHint': 'Powiadomienia mówią tylko, że przyszła poczta. Nie pokazują nadawcy ani tematu.',
+  'settings.notificationsHint':
+    'Powiadomienia mówią tylko, że przyszła poczta. Nie pokazują nadawcy ani tematu.',
   'settings.biometric': 'Blokada biometryczna',
   'settings.biometricHint': 'Odblokowanie odciskiem palca lub twarzą po powrocie do aplikacji.',
   'settings.biometricUnavailable': 'To urządzenie nie ma skonfigurowanej biometrii.',
@@ -194,7 +197,8 @@ export const clientPl = {
   'settings.clearOffline': 'Usuń dane offline',
   'settings.cleared': 'Dane offline usunięte.',
   'settings.minimizeToTray': 'Zamykaj do zasobnika',
-  'settings.minimizeToTrayHint': 'Zamknięcie okna zostawia aplikację w zasobniku, żeby powiadamiała o poczcie.',
+  'settings.minimizeToTrayHint':
+    'Zamknięcie okna zostawia aplikację w zasobniku, żeby powiadamiała o poczcie.',
   'settings.autostart': 'Uruchamiaj przy logowaniu do systemu',
   'settings.checkUpdates': 'Sprawdź aktualizacje',
   'settings.updateAvailable': 'Dostępna wersja {version}.',
@@ -247,7 +251,8 @@ export const clientEn: Record<keyof typeof clientPl, Message> = {
   'signin.signOut': 'Sign out',
   'errors.signedOut': 'Your session has expired. Sign in again.',
   'errors.signInFailed': 'Signing in failed. Try again.',
-  'errors.keychain': 'Could not use the system key store. Unlock it or install a key service (for example GNOME Keyring or KWallet).',
+  'errors.keychain':
+    'Could not use the system key store. Unlock it or install a key service (for example GNOME Keyring or KWallet).',
   'errors.discovery': 'Could not reach the Nexus account service. Check your internet connection.',
   'errors.needsConnection': 'This needs a connection to the server. Check your internet and try again.',
   'errors.noMailbox': 'You do not have a mailbox yet. Create one in Nexus Mail in the browser.',
@@ -341,7 +346,8 @@ export const clientEn: Record<keyof typeof clientPl, Message> = {
   'compose.draftFailed': 'Could not save the draft.',
   'compose.uploading': 'Uploading the file…',
   'compose.quoteHeader': '{sender} wrote on {date}:',
-  'compose.forwardHeader': '---------- Forwarded message ----------\nFrom: {from}\nTo: {to}\nDate: {date}\nSubject: {subject}',
+  'compose.forwardHeader':
+    '---------- Forwarded message ----------\nFrom: {from}\nTo: {to}\nDate: {date}\nSubject: {subject}',
   'compose.hold': 'Sending in {seconds} s',
   'compose.sendLater': 'Send later',
   'calendar.title': 'Calendar',
@@ -405,7 +411,8 @@ export const clientEn: Record<keyof typeof clientPl, Message> = {
   'settings.notifications': 'Notifications',
   'settings.on': 'On',
   'settings.off': 'Off',
-  'settings.notificationsHint': 'Notifications only say that mail arrived. They never show the sender or subject.',
+  'settings.notificationsHint':
+    'Notifications only say that mail arrived. They never show the sender or subject.',
   'settings.biometric': 'Biometric lock',
   'settings.biometricHint': 'Unlock with a fingerprint or your face when you return to the app.',
   'settings.biometricUnavailable': 'This device has no biometrics set up.',
@@ -417,7 +424,8 @@ export const clientEn: Record<keyof typeof clientPl, Message> = {
   'settings.clearOffline': 'Delete offline data',
   'settings.cleared': 'Offline data deleted.',
   'settings.minimizeToTray': 'Close to the tray',
-  'settings.minimizeToTrayHint': 'Closing the window keeps the app in the tray so it can notify you about mail.',
+  'settings.minimizeToTrayHint':
+    'Closing the window keeps the app in the tray so it can notify you about mail.',
   'settings.autostart': 'Start when you sign in to the system',
   'settings.checkUpdates': 'Check for updates',
   'settings.updateAvailable': 'Version {version} is available.',

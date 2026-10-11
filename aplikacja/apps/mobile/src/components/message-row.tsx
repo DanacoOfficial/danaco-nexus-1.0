@@ -27,9 +27,20 @@ function createStyles(theme: NativeTheme) {
       borderBottomColor: color.border,
     },
     selected: { backgroundColor: color.selected },
-    mark: { width: space[5], height: space[5], borderRadius: theme.radius.full, borderWidth: 2, borderColor: color.borderStrong },
+    mark: {
+      width: space[5],
+      height: space[5],
+      borderRadius: theme.radius.full,
+      borderWidth: 2,
+      borderColor: color.borderStrong,
+    },
     markOn: { backgroundColor: color.accent, borderColor: color.accent },
-    dot: { width: space[2], height: space[2], borderRadius: theme.radius.full, backgroundColor: color.accent },
+    dot: {
+      width: space[2],
+      height: space[2],
+      borderRadius: theme.radius.full,
+      backgroundColor: color.accent,
+    },
     dotSpace: { width: space[2] },
     body: { flex: 1, gap: 2 },
     top: { flexDirection: 'row', justifyContent: 'space-between', gap: space[2] },
@@ -43,7 +54,13 @@ function createStyles(theme: NativeTheme) {
 }
 
 /** One message of the list: sender, subject, a line of preview and the date; unread messages are bold and carry a dot. */
-export const MessageRow = memo(function MessageRow({ email, selected, selecting, onPress, onLongPress }: MessageRowProps) {
+export const MessageRow = memo(function MessageRow({
+  email,
+  selected,
+  selecting,
+  onPress,
+  onLongPress,
+}: MessageRowProps) {
   const styles = useStyles(createStyles);
   const { translator } = useUi();
   const t = translator.t;
@@ -55,20 +72,39 @@ export const MessageRow = memo(function MessageRow({ email, selected, selecting,
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={[unread ? t('mail.unread') : '', sender, subject, date, email.hasAttachment ? t('mail.attachment') : '', flagged ? t('mail.flagged') : ''].filter(Boolean).join(', ')}
+      accessibilityLabel={[
+        unread ? t('mail.unread') : '',
+        sender,
+        subject,
+        date,
+        email.hasAttachment ? t('mail.attachment') : '',
+        flagged ? t('mail.flagged') : '',
+      ]
+        .filter(Boolean)
+        .join(', ')}
       accessibilityState={{ selected }}
       onPress={onPress}
       onLongPress={onLongPress}
       style={[styles.row, selected && styles.selected]}
     >
-      {selecting ? <View style={[styles.mark, selected && styles.markOn]} /> : <View style={unread ? styles.dot : styles.dotSpace} />}
+      {selecting ? (
+        <View style={[styles.mark, selected && styles.markOn]} />
+      ) : (
+        <View style={unread ? styles.dot : styles.dotSpace} />
+      )}
       <View style={styles.body}>
         <View style={styles.top}>
-          <Text numberOfLines={1} style={[styles.from, unread && styles.unread]}>{sender}</Text>
+          <Text numberOfLines={1} style={[styles.from, unread && styles.unread]}>
+            {sender}
+          </Text>
           <Text style={styles.date}>{date}</Text>
         </View>
-        <Text numberOfLines={1} style={[styles.subject, unread && styles.unread]}>{subject}</Text>
-        <Text numberOfLines={2} style={styles.preview}>{email.preview}</Text>
+        <Text numberOfLines={1} style={[styles.subject, unread && styles.unread]}>
+          {subject}
+        </Text>
+        <Text numberOfLines={2} style={styles.preview}>
+          {email.preview}
+        </Text>
         {email.hasAttachment || flagged ? (
           <View style={styles.tags}>
             {email.hasAttachment ? <Badge>{t('mail.attachment')}</Badge> : null}

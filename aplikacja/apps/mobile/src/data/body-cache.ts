@@ -12,7 +12,9 @@ export class BodyCache {
   ) {}
 
   async get(id: string): Promise<Email | undefined> {
-    const row = await this.database.getFirstAsync<{ json: string }>('SELECT json FROM bodies WHERE id = ?', [id]);
+    const row = await this.database.getFirstAsync<{ json: string }>('SELECT json FROM bodies WHERE id = ?', [
+      id,
+    ]);
     return row ? (JSON.parse(row.json) as Email) : undefined;
   }
 
@@ -29,6 +31,8 @@ export class BodyCache {
 
   async remove(ids: readonly string[]): Promise<void> {
     if (ids.length === 0) return;
-    await this.database.runAsync(`DELETE FROM bodies WHERE id IN (${ids.map(() => '?').join(', ')})`, [...ids]);
+    await this.database.runAsync(`DELETE FROM bodies WHERE id IN (${ids.map(() => '?').join(', ')})`, [
+      ...ids,
+    ]);
   }
 }

@@ -5,7 +5,9 @@ import type { Shell } from './shell.js';
 export const TOKENS_ENTRY = 'tokens';
 
 /** The session keeps one record of tokens; whatever key it asks for, it lands in that entry. */
-export function shellSecureStore(shell: Pick<Shell, 'secretGet' | 'secretSet' | 'secretDelete'>): SecureStore {
+export function shellSecureStore(
+  shell: Pick<Shell, 'secretGet' | 'secretSet' | 'secretDelete'>,
+): SecureStore {
   return {
     getItemAsync: () => shell.secretGet(TOKENS_ENTRY),
     setItemAsync: (_key, value) => shell.secretSet(TOKENS_ENTRY, value),

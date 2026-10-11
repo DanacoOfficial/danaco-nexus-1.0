@@ -23,7 +23,10 @@ const original: MessageView = {
   threadId: 't1',
   subject: 'Spotkanie',
   from: { name: 'Anna', email: 'anna@x.pl' },
-  to: [{ name: null, email: 'jan@x.pl' }, { name: null, email: 'ola@x.pl' }],
+  to: [
+    { name: null, email: 'jan@x.pl' },
+    { name: null, email: 'ola@x.pl' },
+  ],
   cc: [],
   replyTo: [],
   receivedAt: '2026-10-01T08:00:00Z',
@@ -67,13 +70,23 @@ describe('fields', () => {
     expect(forward.subject).toBe('Fwd: Spotkanie');
     expect(forward.text).toContain('Przekazana wiadomość');
     expect(forward.text).toContain('Czy jutro?');
-    expect(forward.attachments).toEqual([{ blobId: 'b1', type: 'application/pdf', name: 'plan.pdf', size: 5 }]);
+    expect(forward.attachments).toEqual([
+      { blobId: 'b1', type: 'application/pdf', name: 'plan.pdf', size: 5 },
+    ]);
   });
 
   it('fills the form from a mailto link', () => {
     expect(
-      mailtoFields('mailto:anna@x.pl?cc=b@x.pl&subject=Cze%C5%9B%C4%87&body=Tre%C5%9B%C4%87&to=c@x.pl', identity),
-    ).toMatchObject({ to: 'anna@x.pl, c@x.pl', cc: 'b@x.pl', subject: 'Cześć', text: 'Treść\n\n-- \nJan K.' });
+      mailtoFields(
+        'mailto:anna@x.pl?cc=b@x.pl&subject=Cze%C5%9B%C4%87&body=Tre%C5%9B%C4%87&to=c@x.pl',
+        identity,
+      ),
+    ).toMatchObject({
+      to: 'anna@x.pl, c@x.pl',
+      cc: 'b@x.pl',
+      subject: 'Cześć',
+      text: 'Treść\n\n-- \nJan K.',
+    });
     expect(mailtoFields('https://x.pl', identity)).toBeNull();
   });
 });
@@ -82,10 +95,21 @@ describe('toDraftInput', () => {
   const fields = { ...emptyFields('id1'), to: 'Anna <anna@x.pl>, ola@x.pl', subject: 'Temat', text: 'Treść' };
 
   it('builds a draft for valid recipients', () => {
-    const draft = toDraftInput({ ...fields, inReplyTo: ['m'], references: ['r'], attachments: [{ blobId: 'b', type: 't', name: 'n', size: 1 }] }, [identity]);
+    const draft = toDraftInput(
+      {
+        ...fields,
+        inReplyTo: ['m'],
+        references: ['r'],
+        attachments: [{ blobId: 'b', type: 't', name: 'n', size: 1 }],
+      },
+      [identity],
+    );
     expect(draft).toMatchObject({
       identity: { name: 'Jan', email: 'jan@x.pl' },
-      to: [{ name: 'Anna', email: 'anna@x.pl' }, { name: null, email: 'ola@x.pl' }],
+      to: [
+        { name: 'Anna', email: 'anna@x.pl' },
+        { name: null, email: 'ola@x.pl' },
+      ],
       subject: 'Temat',
       textBody: 'Treść',
       inReplyTo: ['m'],
@@ -106,8 +130,12 @@ describe('toDraftInput', () => {
 
   it('lets an incomplete draft be saved, keeping the valid recipients', () => {
     expect(toDraftInput({ ...fields, to: '' }, [identity], { forDraft: true }).to).toEqual([]);
-    expect(toDraftInput({ ...fields, to: 'anna@x.pl, zly' }, [identity], { forDraft: true }).to).toEqual([{ name: null, email: 'anna@x.pl' }]);
-    expect(() => toDraftInput({ ...fields, identityId: 'none' }, [identity], { forDraft: true })).toThrow(ComposeError);
+    expect(toDraftInput({ ...fields, to: 'anna@x.pl, zly' }, [identity], { forDraft: true }).to).toEqual([
+      { name: null, email: 'anna@x.pl' },
+    ]);
+    expect(() => toDraftInput({ ...fields, identityId: 'none' }, [identity], { forDraft: true })).toThrow(
+      ComposeError,
+    );
   });
 
   it('accepts a message with only Bcc recipients', () => {
@@ -119,7 +147,9 @@ describe('toDraftInput', () => {
     expect(isBlank({ ...emptyFields('id1'), text: '  ' })).toBe(true);
     expect(isBlank({ ...newFields(identity), subject: 'x' })).toBe(false);
     expect(isBlank({ ...emptyFields('id1'), text: 'tekst' })).toBe(false);
-    expect(isBlank({ ...emptyFields('id1'), attachments: [{ blobId: 'b', type: 't', name: 'n', size: 1 }] })).toBe(false);
+    expect(
+      isBlank({ ...emptyFields('id1'), attachments: [{ blobId: 'b', type: 't', name: 'n', size: 1 }] }),
+    ).toBe(false);
   });
 });
 
@@ -163,7 +193,9 @@ describe('Composer', () => {
     const mail = api();
     const at = new Date('2026-10-12T08:00:00Z');
     await new Composer(mail as never, folders).send(draft, 'id1', at);
-    expect(mail.submit).toHaveBeenCalledWith(expect.objectContaining({ sendAt: expect.objectContaining({ at }) }));
+    expect(mail.submit).toHaveBeenCalledWith(
+      expect.objectContaining({ sendAt: expect.objectContaining({ at }) }),
+    );
   });
 
   it('undoes a submission by moving the message back to drafts', async () => {

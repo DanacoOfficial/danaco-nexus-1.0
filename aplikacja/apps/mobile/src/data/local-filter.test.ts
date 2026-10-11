@@ -34,7 +34,9 @@ describe('matchesFilter', () => {
   it('checks attachments, dates and sizes', () => {
     expect(matchesFilter(entry, { hasAttachment: true })).toBe(true);
     expect(matchesFilter(entry, { hasAttachment: false })).toBe(false);
-    expect(matchesFilter(entry, { before: '2026-10-06T00:00:00Z', after: '2026-10-01T00:00:00Z' })).toBe(true);
+    expect(matchesFilter(entry, { before: '2026-10-06T00:00:00Z', after: '2026-10-01T00:00:00Z' })).toBe(
+      true,
+    );
     expect(matchesFilter(entry, { before: '2026-10-01T00:00:00Z' })).toBe(false);
     expect(matchesFilter(entry, { after: '2026-10-06T00:00:00Z' })).toBe(false);
     expect(matchesFilter(entry, { minSize: 1000, maxSize: 3000 })).toBe(true);
@@ -61,9 +63,15 @@ describe('matchesFilter', () => {
   });
 
   it('combines conditions with AND, OR and NOT', () => {
-    expect(matchesFilter(entry, { operator: 'AND', conditions: [{ inMailbox: 'inbox' }, { from: 'anna' }] })).toBe(true);
-    expect(matchesFilter(entry, { operator: 'AND', conditions: [{ inMailbox: 'inbox' }, { from: 'ola' }] })).toBe(false);
-    expect(matchesFilter(entry, { operator: 'OR', conditions: [{ from: 'ola' }, { subject: 'umowa' }] })).toBe(true);
+    expect(
+      matchesFilter(entry, { operator: 'AND', conditions: [{ inMailbox: 'inbox' }, { from: 'anna' }] }),
+    ).toBe(true);
+    expect(
+      matchesFilter(entry, { operator: 'AND', conditions: [{ inMailbox: 'inbox' }, { from: 'ola' }] }),
+    ).toBe(false);
+    expect(
+      matchesFilter(entry, { operator: 'OR', conditions: [{ from: 'ola' }, { subject: 'umowa' }] }),
+    ).toBe(true);
     expect(matchesFilter(entry, { operator: 'NOT', conditions: [{ from: 'ola' }] })).toBe(true);
     expect(matchesFilter(entry, { operator: 'NOT', conditions: [{ from: 'anna' }] })).toBe(false);
   });

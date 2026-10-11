@@ -53,7 +53,9 @@ describe('toMessageView', () => {
       references: [],
     });
     expect(view.attachments.map((item) => item.name)).toEqual(['umowa.pdf']);
-    expect(view.inline).toEqual([{ blobId: 'b2', name: 'logo.png', type: 'image/png', size: 10, cid: 'logo@x' }]);
+    expect(view.inline).toEqual([
+      { blobId: 'b2', name: 'logo.png', type: 'image/png', size: 10, cid: 'logo@x' },
+    ]);
   });
 
   it('falls back to the preview and to no HTML', () => {
@@ -78,14 +80,32 @@ describe('inlineImageSources', () => {
     });
     expect(asked).toEqual(['b2']);
     expect(sources.get('logo@x')).toBe('data:image/png;base64,AQID');
-    expect((await inlineImageSources(view, '<p>bez obrazów</p>', () => Promise.reject(new Error('no')))).size).toBe(0);
+    expect(
+      (await inlineImageSources(view, '<p>bez obrazów</p>', () => Promise.reject(new Error('no')))).size,
+    ).toBe(0);
   });
 
   it('respects the size limit and takes each image once', async () => {
-    const big = { ...view, inline: [{ ...view.inline[0]!, size: 100 }, { ...view.inline[0]!, size: 1 }] };
-    const sources = await inlineImageSources(big, 'cid:logo@x', () => Promise.resolve(Uint8Array.from([1])), 50);
+    const big = {
+      ...view,
+      inline: [
+        { ...view.inline[0]!, size: 100 },
+        { ...view.inline[0]!, size: 1 },
+      ],
+    };
+    const sources = await inlineImageSources(
+      big,
+      'cid:logo@x',
+      () => Promise.resolve(Uint8Array.from([1])),
+      50,
+    );
     expect(sources.size).toBe(1);
-    const skipped = await inlineImageSources({ ...view, inline: [{ ...view.inline[0]!, size: 100 }], attachments: [] }, 'cid:logo@x', () => Promise.resolve(Uint8Array.from([1])), 50);
+    const skipped = await inlineImageSources(
+      { ...view, inline: [{ ...view.inline[0]!, size: 100 }], attachments: [] },
+      'cid:logo@x',
+      () => Promise.resolve(Uint8Array.from([1])),
+      50,
+    );
     expect(skipped.size).toBe(0);
   });
 });

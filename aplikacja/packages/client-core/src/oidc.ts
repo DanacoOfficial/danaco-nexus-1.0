@@ -175,7 +175,8 @@ export class OidcClient {
     });
     if (!response.ok) throw new OidcError(reason, `HTTP ${response.status}`);
     const parsed = (await response.json()) as TokenResponse;
-    if (typeof parsed.access_token !== 'string') throw new OidcError(reason, 'the response has no access token');
+    if (typeof parsed.access_token !== 'string')
+      throw new OidcError(reason, 'the response has no access token');
     return {
       accessToken: parsed.access_token,
       ...(typeof parsed.refresh_token === 'string' ? { refreshToken: parsed.refresh_token } : {}),

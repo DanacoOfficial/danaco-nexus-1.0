@@ -23,7 +23,17 @@ export interface ComposeFields {
 }
 
 export function emptyFields(identityId: string): ComposeFields {
-  return { identityId, to: '', cc: '', bcc: '', subject: '', text: '', inReplyTo: [], references: [], attachments: [] };
+  return {
+    identityId,
+    to: '',
+    cc: '',
+    bcc: '',
+    subject: '',
+    text: '',
+    inReplyTo: [],
+    references: [],
+    attachments: [],
+  };
 }
 
 /** Signature appended below the cursor of a new message. */
@@ -73,7 +83,13 @@ export function replyFields(
 
 export function forwardFields(original: MessageView, identity: Identity, t: ClientTranslator): ComposeFields {
   const forwarded = forwardDraft(
-    { from: original.from ? [original.from] : null, to: original.to, subject: original.subject, sentAt: original.sentAt, receivedAt: original.receivedAt },
+    {
+      from: original.from ? [original.from] : null,
+      to: original.to,
+      subject: original.subject,
+      sentAt: original.sentAt,
+      receivedAt: original.receivedAt,
+    },
     original.text,
     ({ from, to, date, subject }) =>
       t.t('compose.forwardHeader', { from, to, date: t.formatDate(date, 'dateTime'), subject }),
@@ -144,7 +160,10 @@ export function isBlank(fields: ComposeFields): boolean {
   return (
     [fields.to, fields.cc, fields.bcc, fields.subject].every((value) => value.trim() === '') &&
     fields.attachments.length === 0 &&
-    fields.text.trim().replace(/^-- [\s\S]*$/, '').trim() === ''
+    fields.text
+      .trim()
+      .replace(/^-- [\s\S]*$/, '')
+      .trim() === ''
   );
 }
 
@@ -153,7 +172,10 @@ export interface Folders {
   sent: string;
 }
 
-type ComposerApi = Pick<MailApi, 'saveDraft' | 'submit' | 'cancelSubmission' | 'updateEmails' | 'destroyEmails'>;
+type ComposerApi = Pick<
+  MailApi,
+  'saveDraft' | 'submit' | 'cancelSubmission' | 'updateEmails' | 'destroyEmails'
+>;
 
 /**
  * Saves drafts and sends. The server holds every submission for the undo window (or until the chosen
@@ -198,7 +220,9 @@ export class Composer {
   ): Promise<{ submissionId: string; releaseAt: Date }> {
     const emailId = await this.saveDraft(draft);
     const releaseAt = sendAt ?? new Date(this.now().getTime() + UNDO_SECONDS * 1000);
-    const recipients = [...draft.to, ...(draft.cc ?? []), ...(draft.bcc ?? [])].map((address) => address.email);
+    const recipients = [...draft.to, ...(draft.cc ?? []), ...(draft.bcc ?? [])].map(
+      (address) => address.email,
+    );
     const submissionId = await this.api.submit({
       emailId,
       identityId,

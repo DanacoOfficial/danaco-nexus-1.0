@@ -27,7 +27,12 @@ import { useUi } from '../../runtime/ui-context';
 
 function createStyles(theme: NativeTheme) {
   return {
-    add: { gap: theme.space[3], padding: theme.space[4], borderBottomWidth: 1, borderBottomColor: theme.color.border },
+    add: {
+      gap: theme.space[3],
+      padding: theme.space[4],
+      borderBottomWidth: 1,
+      borderBottomColor: theme.color.border,
+    },
     row: { flexDirection: 'row', gap: theme.space[2], flexWrap: 'wrap' },
     list: { flex: 1, padding: theme.space[3] },
   } as const;
@@ -78,7 +83,9 @@ export default function TasksScreen() {
     const calendar = loaded.data.calendars.find((entry) => entry.isDefault) ?? loaded.data.calendars[0];
     if (!calendar) return;
     try {
-      await (await account.calendar()).save(newTask(title, due ? toLocalString(due).slice(0, 16) : null, calendar.id, DEVICE_ZONE));
+      await (
+        await account.calendar()
+      ).save(newTask(title, due ? toLocalString(due).slice(0, 16) : null, calendar.id, DEVICE_ZONE));
       setTitle('');
       setDue(null);
       loaded.reload();
@@ -105,17 +112,45 @@ export default function TasksScreen() {
           {due ? (
             <DateTimeField label={t('tasks.due')} value={due} onChange={setDue} />
           ) : (
-            <Button title={t('tasks.due')} size="sm" onPress={() => { setDue(new Date()); }} />
+            <Button
+              title={t('tasks.due')}
+              size="sm"
+              onPress={() => {
+                setDue(new Date());
+              }}
+            />
           )}
-          {due ? <Button title={t('actions.cancel')} size="sm" variant="ghost" onPress={() => { setDue(null); }} /> : null}
+          {due ? (
+            <Button
+              title={t('actions.cancel')}
+              size="sm"
+              variant="ghost"
+              onPress={() => {
+                setDue(null);
+              }}
+            />
+          ) : null}
         </View>
-        <Button title={t('tasks.new')} variant="primary" disabled={title.trim() === ''} onPress={() => void add()} />
-        <Chip title={t('tasks.showDone')} selected={showDone} onPress={() => { setShowDone((value) => !value); }} />
+        <Button
+          title={t('tasks.new')}
+          variant="primary"
+          disabled={title.trim() === ''}
+          onPress={() => void add()}
+        />
+        <Chip
+          title={t('tasks.showDone')}
+          selected={showDone}
+          onPress={() => {
+            setShowDone((value) => !value);
+          }}
+        />
       </View>
       <View style={styles.list}>
         {loaded.status === 'loading' ? <LoadingState /> : null}
         {loaded.status === 'failed' ? <FailureState error={loaded.error} onRetry={loaded.reload} /> : null}
-        {loaded.status === 'ready' ? <TaskList tasks={items} labels={labels} onToggle={(id, done) => void toggle(id, done)} /> : null}
+        {loaded.status === 'ready' ? (
+          <TaskList tasks={items} labels={labels} onToggle={(id, done) => void toggle(id, done)} />
+        ) : null}
       </View>
     </Screen>
   );

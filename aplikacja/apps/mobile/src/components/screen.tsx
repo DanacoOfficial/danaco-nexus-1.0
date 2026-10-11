@@ -8,14 +8,23 @@ function createStyles(theme: NativeTheme) {
 }
 
 /** The ground of a screen: the canvas colour of the theme, with room for the notch and the home indicator. */
-export function Screen({ children, edges = ['bottom'] }: { children: ReactNode; edges?: ('top' | 'bottom')[] }) {
+export function Screen({
+  children,
+  edges = ['bottom'],
+}: {
+  children: ReactNode;
+  edges?: ('top' | 'bottom')[];
+}) {
   const styles = useStyles(createStyles);
   const insets = useSafeAreaInsets();
   return (
     <View
       style={[
         styles.screen,
-        { paddingTop: edges.includes('top') ? insets.top : 0, paddingBottom: edges.includes('bottom') ? insets.bottom : 0 },
+        {
+          paddingTop: edges.includes('top') ? insets.top : 0,
+          paddingBottom: edges.includes('bottom') ? insets.bottom : 0,
+        },
       ]}
     >
       {children}

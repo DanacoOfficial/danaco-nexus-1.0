@@ -10,7 +10,12 @@ function createStyles(theme: NativeTheme) {
   const { color, space, fontSize, fontWeight } = theme;
   return {
     body: { flex: 1, justifyContent: 'center', gap: space[4], padding: space[6] },
-    title: { color: color.text, fontFamily: theme.fontFamily, fontSize: fontSize['2xl'], fontWeight: fontWeight.bold },
+    title: {
+      color: color.text,
+      fontFamily: theme.fontFamily,
+      fontSize: fontSize['2xl'],
+      fontWeight: fontWeight.bold,
+    },
     text: { color: color.textSecondary, fontFamily: theme.fontFamily, fontSize: fontSize.md },
     problem: { color: color.textDanger, fontFamily: theme.fontFamily, fontSize: fontSize.md },
   } as const;
@@ -49,7 +54,13 @@ export default function SignInScreen() {
             {t(problem.key, problem.params)}
           </Text>
         ) : null}
-        <Button title={t('signin.action')} variant="primary" size="lg" loading={busy} onPress={() => void start()} />
+        <Button
+          title={t('signin.action')}
+          variant="primary"
+          size="lg"
+          loading={busy}
+          onPress={() => void start()}
+        />
       </View>
     </Screen>
   );

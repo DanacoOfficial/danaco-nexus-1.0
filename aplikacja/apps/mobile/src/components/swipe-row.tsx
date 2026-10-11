@@ -29,7 +29,12 @@ function createStyles(theme: NativeTheme) {
       alignItems: 'center',
       paddingHorizontal: theme.space[5],
     },
-    label: { color: theme.color.onAccent, fontFamily: theme.fontFamily, fontSize: theme.fontSize.md, fontWeight: theme.fontWeight.semibold },
+    label: {
+      color: theme.color.onAccent,
+      fontFamily: theme.fontFamily,
+      fontSize: theme.fontSize.md,
+      fontWeight: theme.fontWeight.semibold,
+    },
     accent: { backgroundColor: theme.color.accent },
     danger: { backgroundColor: theme.color.textDanger },
     front: { backgroundColor: theme.color.surface },
@@ -81,12 +86,18 @@ export function SwipeRow({ children, start, end }: SwipeRowProps) {
       }}
     >
       {start ? (
-        <View style={[styles.background, styles[start.tone], { justifyContent: 'flex-start' }]} importantForAccessibility="no-hide-descendants">
+        <View
+          style={[styles.background, styles[start.tone], { justifyContent: 'flex-start' }]}
+          importantForAccessibility="no-hide-descendants"
+        >
           <Text style={styles.label}>{start.label}</Text>
         </View>
       ) : null}
       {end ? (
-        <View style={[styles.background, styles[end.tone], { justifyContent: 'flex-end' }]} importantForAccessibility="no-hide-descendants">
+        <View
+          style={[styles.background, styles[end.tone], { justifyContent: 'flex-end' }]}
+          importantForAccessibility="no-hide-descendants"
+        >
           <Text style={styles.label}>{end.label}</Text>
         </View>
       ) : null}

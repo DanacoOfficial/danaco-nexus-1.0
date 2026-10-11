@@ -5,7 +5,9 @@ export function durationSeconds(duration: string | undefined): number {
   const match = /^P(?:(\d+)W)?(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?)?$/.exec(duration ?? '');
   if (!match) return 0;
   const [, weeks, days, hours, minutes, seconds] = match.map((part) => Number(part || 0));
-  return (weeks ?? 0) * 604800 + (days ?? 0) * 86400 + (hours ?? 0) * 3600 + (minutes ?? 0) * 60 + (seconds ?? 0);
+  return (
+    (weeks ?? 0) * 604800 + (days ?? 0) * 86400 + (hours ?? 0) * 3600 + (minutes ?? 0) * 60 + (seconds ?? 0)
+  );
 }
 
 /** Offset in milliseconds of a time zone at an instant, by comparing the zone's wall clock with UTC. */
@@ -21,7 +23,14 @@ function zoneOffset(instant: number, timeZone: string): number {
     second: '2-digit',
   }).formatToParts(new Date(instant));
   const value = (type: string) => Number(parts.find((part) => part.type === type)?.value);
-  const wall = Date.UTC(value('year'), value('month') - 1, value('day'), value('hour'), value('minute'), value('second'));
+  const wall = Date.UTC(
+    value('year'),
+    value('month') - 1,
+    value('day'),
+    value('hour'),
+    value('minute'),
+    value('second'),
+  );
   return wall - Math.floor(instant / 1000) * 1000;
 }
 
@@ -51,10 +60,14 @@ export interface EventInterval {
 }
 
 /** Start and end of an event or occurrence as instants. */
-export function eventInterval(event: Pick<CalendarEvent, 'start' | 'timeZone' | 'duration' | 'showWithoutTime'>): EventInterval | null {
+export function eventInterval(
+  event: Pick<CalendarEvent, 'start' | 'timeZone' | 'duration' | 'showWithoutTime'>,
+): EventInterval | null {
   if (!event.start) return null;
   const allDay = event.showWithoutTime === true;
-  const start = allDay ? localToDate(event.start.slice(0, 10), null) : localToDate(event.start, event.timeZone ?? null);
+  const start = allDay
+    ? localToDate(event.start.slice(0, 10), null)
+    : localToDate(event.start, event.timeZone ?? null);
   return { start, end: new Date(start.getTime() + durationSeconds(event.duration) * 1000), allDay };
 }
 
@@ -125,7 +138,8 @@ export function eventFromForm(form: EventForm, calendarId: string, timeZone: str
   const guests = form.guests.map((address) => address.trim()).filter(Boolean);
   const days = Math.floor(seconds / 86400);
   const rest = seconds % 86400;
-  const duration = days === 0 && rest === 0 ? 'PT0S' : `P${days ? `${days}D` : ''}${rest ? `T${secondsToTime(rest)}` : ''}`;
+  const duration =
+    days === 0 && rest === 0 ? 'PT0S' : `P${days ? `${days}D` : ''}${rest ? `T${secondsToTime(rest)}` : ''}`;
   return {
     calendarIds: { [calendarId]: true },
     '@type': 'Event',
@@ -182,7 +196,12 @@ export function ownParticipation(
   return null;
 }
 
-const REPEATS: Record<string, Repeat> = { daily: 'daily', weekly: 'weekly', monthly: 'monthly', yearly: 'yearly' };
+const REPEATS: Record<string, Repeat> = {
+  daily: 'daily',
+  weekly: 'weekly',
+  monthly: 'monthly',
+  yearly: 'yearly',
+};
 
 /** The form for an existing event, with times in the device's zone; all-day events end on their last day. */
 export function formFromEvent(event: CalendarEvent): EventForm | null {
