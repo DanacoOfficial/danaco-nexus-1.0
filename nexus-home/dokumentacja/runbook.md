@@ -110,7 +110,10 @@ właściciela — Home nie ma polecenia zmiany adresu za klienta.
 Gdy Nexus One albo Nexus Mail jest wydany: wpis w `NEXUS_HOME_APLIKACJE_WEJSCIA` (adres `https`), ewentualnie
 `NEXUS_HOME_OIDC_ADRESY_KLIENTOW` dla klientów Nexus Mail, przeładowanie etapu. W tym samym wydaniu strony
 zmienia się karta produktu w `strona/index.html` (stan „W przygotowaniu” jest tam tekstem statycznym) oraz
-teksty „w przygotowaniu” w `platnosci/plany.py` (plan Free).
+teksty „w przygotowaniu” w `platnosci/plany.py` (plan Free). Strona `/nexus-mail` pokazuje wejście do poczty i zakładanie
+skrzynki sama, z tego samego wpisu `NEXUS_HOME_APLIKACJE_WEJSCIA` co panel; ręcznie zostają w niej tylko stany aplikacji
+na komputer i telefon (`strona/nexus-mail.html`, sekcja `#aplikacje`). Po uruchomieniu poczty brama `poczta.` ma
+kierować na webmail (dziś 302 na `#nexus-mail`), a strona produktu zostaje pod `danaco-nexus.pl/nexus-mail`.
 
 ## 10. Schemat bazy
 
