@@ -69,6 +69,8 @@ systemd zdjąłby cudzysłowy z JSON-a.
 | `NEXUS_HOME_PLATNOSCI_STRIPE_KLUCZ_PLIK`, `…_WEBHOOK_SEKRET_PLIK` | po instalacji puste (sprzedaż wyłączona); koordynator wpisuje ścieżki plików w `sekrety/`, gdy sprzedaż ma ruszyć |
 | `NEXUS_HOME_SYNC_URL` | serwer Sync Nexus One etapu: `http://127.0.0.1:8991` (produkcja), `http://127.0.0.1:8981` (przedsionek); pusty — wysyłka usunięć wyłączona |
 | `NEXUS_HOME_SYNC_SEKRET_PLIK` | `<etap>/konfiguracja/sekrety/nexus-one-sync-sekret` (sekret współdzielony z serwerem Sync) |
+| `NEXUS_HOME_NEXUS_URL` | API Nexusa etapu dla rodzin i organizacji w panelu konta: `http://127.0.0.1:8930` (produkcja), `http://127.0.0.1:8950` (przedsionek); pusty — sekcje „Rodzina” i „Organizacja” wyłączone |
+| `NEXUS_HOME_NEXUS_SEKRET_PLIK` | `<etap>/konfiguracja/sekrety/nexus-sekret-wewnetrzny` (te same bajty co `home-sekret-wewnetrzny` Nexusa, `NEXUS_HOME_SEKRET_WEWNETRZNY_FILE`; jedna linia znaków URL-safe, co najmniej 32; umowa `umowy/rodzina-firma`) |
 | `NEXUS_HOME_POCZTA_PLIK` | `<etap>/konfiguracja/sekrety/poczta-systemowa.json` — konto SMTP poczty systemowej (sekcja „Poczta systemowa”) |
 
 Pozostałe zmienne (`NEXUS_HOME_KLUCZE_APLIKACJI`, `NEXUS_HOME_PLATNOSCI_CENY` i inne
