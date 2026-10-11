@@ -2,9 +2,11 @@
 """Moves Nexus One to a newer stable Chromium (PRD section 6: a stable release reaches users within
 7 days, a security patch within 48 hours; docs/adr/0058-chromium-update-procedure.md).
 
-  check                  compares CHROMIUM_VERSION with the newest release that is stable on Linux,
-                         Windows, Mac and Android alike (chromiumdash) and tells whether the
-                         deadline is missed.
+  check                  compares CHROMIUM_VERSION with the releases that are stable on Linux,
+                         Windows, Mac and Android alike (chromiumdash) and tells whether a
+                         deadline is missed. Releases of the pinned major (security patches, 48
+                         hours) and of a newer major (7 days) are judged separately, each from
+                         the oldest release newer than the pinned one.
                          Exit status 0: current, 10: a newer release inside its deadline,
                          11: a newer release past its deadline, 1: no answer.
   conflicts <version>    tries every patch of patches/series, in order, on the files of that
@@ -43,6 +45,7 @@ SECURITY_DEADLINE = datetime.timedelta(hours=48)
 RELEASE_DEADLINE = datetime.timedelta(days=7)
 BINARY_SUFFIXES = (".png", ".icns", ".ico", ".jpg", ".car", ".webp", ".svg")
 VERSION_PATTERN = re.compile(r"^\d+\.\d+\.\d+\.\d+$")
+RELEASE_HISTORY = 30
 
 
 def version_key(version: str) -> tuple[int, ...]:
@@ -75,49 +78,82 @@ def stable_releases(platform: str, count: int = 1) -> list[dict]:
     return releases
 
 
-def deadline_for(pinned: str, newer: str) -> datetime.timedelta:
-    """A new major version has 7 days; a release inside the pinned major carries security fixes."""
-    same_major = pinned.split(".")[0] == newer.split(".")[0]
-    return SECURITY_DEADLINE if same_major else RELEASE_DEADLINE
+def stable_since(history: dict[str, list[dict]]) -> dict[str, datetime.datetime]:
+    """Release versions stable on every platform and when the last platform got each of them."""
+    since: dict[str, datetime.datetime] = {}
+    versions = set.intersection(*(set(r["version"] for r in releases) for releases in history.values()))
+    for version in versions:
+        since[version] = max(
+            datetime.datetime.fromtimestamp(r["time"] / 1000, datetime.timezone.utc)
+            for releases in history.values()
+            for r in releases
+            if r["version"] == version
+        )
+    return since
+
+
+def pending_by_kind(pinned: str, since: dict[str, datetime.datetime]) -> list[dict]:
+    """Verdicts for the releases newer than the pinned one, security patches and major versions apart.
+
+    The deadline runs from the oldest release of its kind that is newer than the pinned version,
+    not from the newest one: a later release must not restart the clock of an earlier one.
+    A release inside the pinned major carries security fixes (48 hours); a newer major has 7 days.
+    """
+    now = datetime.datetime.now(datetime.timezone.utc)
+    newer = sorted((v for v in since if version_key(v) > version_key(pinned)), key=version_key)
+    kinds = (
+        ("security", SECURITY_DEADLINE, [v for v in newer if v.split(".")[0] == pinned.split(".")[0]]),
+        ("major", RELEASE_DEADLINE, [v for v in newer if v.split(".")[0] != pinned.split(".")[0]]),
+    )
+    verdicts = []
+    for kind, window, versions in kinds:
+        if not versions:
+            continue
+        oldest = versions[0]
+        deadline = since[oldest] + window
+        verdicts.append({
+            "kind": kind,
+            "oldest": oldest,
+            "newest": versions[-1],
+            "stable_since": since[oldest].isoformat(),
+            "deadline": deadline.isoformat(),
+            "overdue": now > deadline,
+        })
+    return verdicts
 
 
 def check(args: argparse.Namespace) -> int:
     pinned = (ROOT / "CHROMIUM_VERSION").read_text().strip()
-    now = datetime.datetime.now(datetime.timezone.utc)
-    rows = []
     try:
-        for platform in PLATFORMS:
-            release = stable_releases(platform)[0]
-            published = datetime.datetime.fromtimestamp(release["time"] / 1000, datetime.timezone.utc)
-            rows.append((platform, release["version"], published))
+        history = {platform: stable_releases(platform, RELEASE_HISTORY) for platform in PLATFORMS}
     except (urllib.error.URLError, RuntimeError, KeyError, json.JSONDecodeError) as error:
         print(f"no answer from chromiumdash: {error}", file=sys.stderr)
         return 1
-    # One source tree serves every platform, so the target is the newest release that is stable on
-    # all of them: the lowest of the four newest versions.
-    _, target, published = min(rows, key=lambda row: version_key(row[1]))
-    behind = version_key(target) > version_key(pinned)
-    overdue = behind and now - published > deadline_for(pinned, target)
+    # One source tree serves every platform, so only a release that is stable on all of them counts.
+    since = stable_since(history)
+    verdicts = pending_by_kind(pinned, since)
+    overdue = any(verdict["overdue"] for verdict in verdicts)
     if args.json:
         print(json.dumps({
             "pinned": pinned,
-            "newest": target,
-            "published": published.isoformat(),
-            "behind": behind,
+            "pending": verdicts,
             "overdue": overdue,
-            "platforms": {platform: version for platform, version, _ in rows},
+            "platforms": {platform: releases[0]["version"] for platform, releases in history.items()},
         }, indent=2))
     else:
-        for platform, version, when in rows:
-            print(f"{platform:8} {version:16} {when:%Y-%m-%d %H:%M} UTC")
+        for platform, releases in history.items():
+            print(f"{platform:8} {releases[0]['version']}")
         print(f"pinned   {pinned}")
-        if not behind:
+        if not verdicts:
             print("Nexus One follows the newest stable release.")
-        else:
-            window = deadline_for(pinned, target)
-            state = "PAST the deadline" if overdue else "inside the deadline"
-            print(f"{target} is newer, published {now - published} ago; deadline {window}: {state}.")
-    return 11 if overdue else 10 if behind else 0
+        for verdict in verdicts:
+            state = "PAST the deadline" if verdict["overdue"] else "inside the deadline"
+            print(
+                f"{verdict['kind']}: {verdict['newest']} is the newest; the oldest newer release "
+                f"{verdict['oldest']} is stable on every platform since {verdict['stable_since']}, "
+                f"deadline {verdict['deadline']}: {state}."
+            )
+    return 11 if overdue else 10 if verdicts else 0
 
 
 def patch_files(patch: pathlib.Path) -> list[tuple[str, bool]]:

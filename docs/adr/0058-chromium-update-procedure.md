@@ -1,6 +1,6 @@
 # ADR-0058: Procedura przejścia na nową wersję Chromium
 
-- Status: zaakceptowana w zakresie kontroli i raportu konfliktów (uruchomione 11.10.2026); przeniesienie łatek i budowy nie wykonano
+- Status: proponowana (kontrola i raport konfliktów uruchomione 11.10.2026; przeniesienie łatek i budowy nie wykonano); akceptuje właściciel
 - Data: 2026-10-11
 
 ## Kontekst
@@ -9,10 +9,12 @@ PRD §6: od wydania stabilnego Chromium do wydania Nexus ≤ 7 dni, łatki bezpi
 
 ## Decyzja
 `przegladarka/scripts/update-chromium.py`:
-1. **`check`** — porównuje przypiętą wersję z najnowszą wersją stabilną, która jest stabilna na Linuksie, Windows, Macu i Androidzie
-   jednocześnie (źródło: `chromiumdash`, to samo, które zapisano w `CHROMIUM_REVISION`). Wyjście 0: aktualna; 10: jest nowsza
-   w terminie; 11: termin minął (7 dni dla nowej wersji głównej, 48 godzin w obrębie przypiętej wersji głównej, bo takie wydania niosą
-   poprawki bezpieczeństwa); 1: brak odpowiedzi.
+1. **`check`** — porównuje przypiętą wersję z wydaniami stabilnymi na Linuksie, Windows, Macu i Androidzie jednocześnie
+   (źródło: `chromiumdash`, to samo, które zapisano w `CHROMIUM_REVISION`; ostatnie 30 wydań każdej platformy). Wydania w obrębie
+   przypiętej wersji głównej (poprawki bezpieczeństwa, 48 godzin) i nowszej wersji głównej (7 dni) ocenia osobno; termin każdego
+   rodzaju liczy od najstarszego wydania nowszego od przypiętego (od chwili, gdy stało się stabilne na wszystkich platformach),
+   więc kolejne wydanie nie przesuwa terminu wcześniejszego. Wyjście 0: aktualna; 10: są nowsze wydania, żaden termin nie minął;
+   11: któryś termin minął; 1: brak odpowiedzi.
 2. **`conflicts <wersja>`** — bez pobierania drzewa próbuje kolejno każdą łatkę z `patches/series` na plikach tego wydania
    (z `chromium.googlesource.com`, same pliki, które łatki zmieniają) tym samym `git apply`, którego używa `apply-patches.sh`;
    do raportu dodaje nadpisania z `overrides/`, których plik zmienił się w Chromium (obrazy pomijane). Raport w Markdown.

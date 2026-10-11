@@ -1,6 +1,6 @@
 # ADR-0053: Wzorzec wizualny stron WebUI, motywy na stronach i strona ostrzeżenia ochrony
 
-- Status: zaakceptowana w kodzie (11.10.2026, gałąź `wyglad-funkcje`); wygląd sprawdzony na zrzutach z serwera
+- Status: proponowana (akceptuje właściciel; zmiany w kodzie 11.10.2026, gałąź `wyglad-funkcje`); wygląd sprawdzony na zrzutach z serwera
   podglądu, nie w zbudowanej przeglądarce
 - Data: 2026-10-11
 
