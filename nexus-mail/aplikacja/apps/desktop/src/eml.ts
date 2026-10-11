@@ -46,6 +46,7 @@ export async function parseEml(raw: Uint8Array): Promise<OpenedEml> {
     attachmentBytes,
     view: {
       id: 'file',
+      blobId: '',
       threadId: 'file',
       subject: parsed.subject ?? null,
       from,
@@ -62,6 +63,10 @@ export async function parseEml(raw: Uint8Array): Promise<OpenedEml> {
       references: parsed.references ? parsed.references.split(/\s+/).filter(Boolean) : [],
       keywords: { $seen: true },
       mailboxIds: {},
+      // A file has no receiving server whose verdict could be read, so there is nothing to warn about.
+      senderWarnings: [],
+      importance: null,
+      receiptRequested: false,
     },
   };
 }

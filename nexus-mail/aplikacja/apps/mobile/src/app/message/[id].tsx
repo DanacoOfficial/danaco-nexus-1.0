@@ -12,6 +12,7 @@ import {
   type HumanError,
   inlineImageSources,
   type MessageView,
+  safeFileName,
   snoozeChange,
   toMessageView,
 } from '@nexus-mail/client-core';
@@ -51,6 +52,22 @@ function createStyles(theme: NativeTheme) {
       padding: space[3],
       backgroundColor: color.warningSubtle,
     },
+    warning: {
+      gap: space[2],
+      alignItems: 'flex-start',
+      margin: space[3],
+      padding: space[3],
+      borderWidth: 1,
+      borderColor: color.textDanger,
+      borderRadius: theme.radius.md,
+    },
+    warningTitle: {
+      color: color.textDanger,
+      fontFamily: theme.fontFamily,
+      fontSize: fontSize.md,
+      fontWeight: fontWeight.bold,
+    },
+    warningText: { color: color.textDanger, fontFamily: theme.fontFamily, fontSize: fontSize.sm },
     noticeText: { flex: 1, color: color.textWarning, fontFamily: theme.fontFamily, fontSize: fontSize.sm },
     body: { flex: 1 },
     attachments: { gap: space[2], padding: space[3], borderTopWidth: 1, borderTopColor: color.border },
@@ -76,7 +93,8 @@ export default function MessageScreen() {
   const sanitize = useSanitizer();
   const { translator, themeName } = useUi();
   const t = translator.t;
-  const { repository, account, mailboxes, online, refresh } = useAccount();
+  const { repository, account, mailboxes, online, refresh, identities } = useAccount();
+  const [receiptDone, setReceiptDone] = useState<ReadonlySet<string>>(new Set());
   const { id, threadId } = useLocalSearchParams<{ id: string; threadId?: string }>();
   const [views, setViews] = useState<MessageView[] | null>(null);
   const [error, setError] = useState<HumanError | null>(null);
@@ -220,6 +238,39 @@ export default function MessageScreen() {
     }
   };
 
+  const sendReceipt = async () => {
+    if (!view) return;
+    try {
+      const mine = new Set([...view.to, ...view.cc].map((address) => address.email.toLowerCase()));
+      const identity = identities.find((entry) => mine.has(entry.email.toLowerCase())) ?? identities[0];
+      if (!identity) return;
+      await account.mail.sendReadReceipt(view.id, identity.id, t('mail.receiptSubject'), t('mail.receiptText'));
+      await repository.change({ update: { [view.id]: { 'keywords/$mdnsent': true } }, destroy: [] });
+      setReceiptDone((current) => new Set(current).add(view.id));
+      toast.show({ title: t('mail.receiptSent'), tone: 'success' });
+    } catch (failure) {
+      const human = describeError(failure);
+      toast.show({ title: t(human.key, human.params), tone: 'danger' });
+    }
+  };
+
+  const shareEml = async () => {
+    if (!view || view.blobId === '') return;
+    try {
+      const response = await account.client.download(
+        account.mail.accountId,
+        view.blobId,
+        'message.eml',
+        'message/rfc822',
+      );
+      const name = `${safeFileName(view.subject ?? t('mail.noSubject'))}.eml`;
+      const uri = saveToCache(name, new Uint8Array(await response.arrayBuffer()));
+      await Sharing.shareAsync(uri, { mimeType: 'message/rfc822', dialogTitle: name });
+    } catch {
+      toast.show({ title: t('errors.attachmentFailed'), tone: 'danger' });
+    }
+  };
+
   if (error) {
     return (
       <Screen>
@@ -271,6 +322,39 @@ export default function MessageScreen() {
           ))}
         </ScrollView>
       ) : null}
+      {view.senderWarnings.length > 0 ? (
+        <View style={styles.warning} accessibilityRole="alert">
+          <Text style={styles.warningTitle}>{t('mail.warn.title')}</Text>
+          {view.senderWarnings.map((warning) => (
+            <Text key={warning} style={styles.warningText}>{`• ${t(`mail.warn.${warning}`)}`}</Text>
+          ))}
+          <Button
+            title={t('mail.reportPhishing')}
+            size="sm"
+            onPress={() => {
+              void act('spam');
+            }}
+          />
+        </View>
+      ) : null}
+      {view.importance !== null ? (
+        <Text style={styles.meta}>
+          {view.importance === 'high' ? t('mail.importanceHigh') : t('mail.importanceLow')}
+        </Text>
+      ) : null}
+      {view.receiptRequested && !receiptDone.has(view.id) ? (
+        <View style={styles.notice}>
+          <Text style={styles.noticeText}>{t('mail.receiptAsk')}</Text>
+          <Button title={t('mail.receiptSend')} size="sm" onPress={() => void sendReceipt()} />
+          <Button
+            title={t('mail.receiptSkip')}
+            size="sm"
+            onPress={() => {
+              setReceiptDone((current) => new Set(current).add(view.id));
+            }}
+          />
+        </View>
+      ) : null}
       <ScrollView horizontal style={{ flexGrow: 0 }} contentContainerStyle={styles.actions}>
         <Button
           title={t('actions.reply')}
@@ -302,6 +386,7 @@ export default function MessageScreen() {
           onPress={() => void act(starred ? 'unstar' : 'star')}
         />
         <Button title={t('mail.markUnread')} size="sm" onPress={() => void act('unread')} />
+        <Button title={t('mail.saveEml')} size="sm" onPress={() => void shareEml()} />
         <Button
           title={t('assistant.ask')}
           size="sm"

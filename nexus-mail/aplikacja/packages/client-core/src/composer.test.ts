@@ -20,6 +20,7 @@ const t = createClientTranslator('pl', 'UTC');
 
 const original: MessageView = {
   id: 'e1',
+  blobId: 'b-e1',
   threadId: 't1',
   subject: 'Spotkanie',
   from: { name: 'Anna', email: 'anna@x.pl' },
@@ -39,6 +40,9 @@ const original: MessageView = {
   references: ['<m0@x>'],
   keywords: {},
   mailboxIds: {},
+  senderWarnings: [],
+  importance: null,
+  receiptRequested: false,
 };
 
 describe('fields', () => {
