@@ -1,4 +1,4 @@
-import { authRoutes, readCookie, SESSION_COOKIE } from '@nexus-mail/bff';
+import { authRoutes, limitRequest, readCookie, ROUTE_LIMITS, SESSION_COOKIE } from '@nexus-mail/bff';
 import { proxyAssistant } from './assistant';
 import { ownerBooking, publicBook, publicSlots } from './booking';
 import { bookingStore } from './booking-store';
@@ -17,8 +17,10 @@ export const callback = routes.callback;
 export const signOut = routes.signOut;
 export const me = routes.me;
 
-export function jmap(request: Request): Promise<Response> {
-  const { auth, mailTokens, jmapUrl, publicOrigin, fetch } = runtime();
+export async function jmap(request: Request): Promise<Response> {
+  const { auth, mailTokens, jmapUrl, publicOrigin, fetch, limits } = runtime();
+  const refused = await limitRequest(limits, request, ROUTE_LIMITS.proxy);
+  if (refused) return refused;
   return proxyJmap(request, {
     sessions: auth.sessions,
     oidc: auth.oidc,
@@ -56,7 +58,9 @@ function controlContext() {
 }
 
 /** `/api/control/{path}` — person-level routes of the control plane with the session's token. */
-export function control(request: Request, path: string): Promise<Response> {
+export async function control(request: Request, path: string): Promise<Response> {
+  const refused = await limitRequest(runtime().limits, request, ROUTE_LIMITS.control);
+  if (refused) return refused;
   return proxyControlPlane(request, path, controlContext()(request));
 }
 

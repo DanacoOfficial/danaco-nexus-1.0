@@ -20,7 +20,16 @@ ADMIN=$WORKSPACE/administracja
 INFRASTRUCTURE=$WORKSPACE/infrastruktura
 RUN=${NEXUS_E2E_RUN:-$ROOT/.run/e2e}
 STACK_ENV=$SERVER/.run/stack.env
-VALKEY=${E2E_VALKEY_URL:-redis://127.0.0.1:16379}
+# The project Valkey asks for a password (ADR-0092): E2E_VALKEY_URL wins, otherwise the URL is built from the password
+# file of the infrastructure (E2E_VALKEY_PASSWORD_FILE). The value is never printed.
+VALKEY_PASSWORD_FILE=${E2E_VALKEY_PASSWORD_FILE:-$INFRASTRUCTURE/compose/secrets/valkey_password}
+if [[ -n ${E2E_VALKEY_URL:-} ]]; then
+  VALKEY=$E2E_VALKEY_URL
+elif [[ -r $VALKEY_PASSWORD_FILE ]]; then
+  VALKEY="redis://:$(tr -d '\r\n' <"$VALKEY_PASSWORD_FILE")@127.0.0.1:16379"
+else
+  VALKEY=redis://127.0.0.1:16379
+fi
 
 PORT_HOME=${E2E_PORT_HOME:-13200}
 PORT_HOME_API=${E2E_PORT_HOME_API:-13201}

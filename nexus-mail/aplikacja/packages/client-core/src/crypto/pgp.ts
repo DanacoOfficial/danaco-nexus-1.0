@@ -1,0 +1,324 @@
+import * as openpgp from 'openpgp';
+import { CryptoError, type KeySummary } from './types.js';
+
+/**
+ * OpenPGP (RFC 9580 and RFC 4880 keys, RFC 3156 messages) on openpgp.js. Keys come and go as armored text;
+ * a secret key is always protected by a passphrase and unlocked only for the moment of one operation.
+ */
+
+export interface SecretKeyInput {
+  armored: string;
+  passphrase: string;
+}
+
+export interface PgpSignatureResult {
+  /** Hex key ID of the signing key. */
+  keyId: string;
+  valid: boolean;
+}
+
+function addressesOf(userIds: readonly string[]): string[] {
+  return userIds.flatMap((userId) => {
+    const match = /<([^<>\s]+@[^<>\s]+)>/.exec(userId) ?? /^([^<>\s]+@[^<>\s]+)$/.exec(userId.trim());
+    return match?.[1] ? [match[1].toLowerCase()] : [];
+  });
+}
+
+function algorithmName(key: openpgp.Key): string {
+  const info = key.getAlgorithmInfo();
+  const bits = info.bits ? ` ${String(info.bits)}` : '';
+  return `${String(info.algorithm)}${info.curve ? ` ${String(info.curve)}` : bits}`;
+}
+
+/** What a key is: addresses, owner, validity, strength. Throws `invalid-key` when the text is not a key. */
+export async function pgpSummary(armoredOrBinary: string | Uint8Array): Promise<KeySummary & { hasSecret: boolean }> {
+  const key = await readAnyKey(armoredOrBinary);
+  const userIds = key.getUserIDs();
+  const expires = await key.getExpirationTime().catch(() => null);
+  return {
+    protocol: 'openpgp',
+    fingerprint: key.getFingerprint().toLowerCase(),
+    emails: addressesOf(userIds),
+    name: userIds[0]?.replace(/\s*<[^>]*>\s*$/, '') ?? '',
+    created: key.getCreationTime().toISOString(),
+    expires: expires instanceof Date ? expires.toISOString() : null,
+    algorithm: algorithmName(key),
+    hasSecret: key.isPrivate(),
+  };
+}
+
+async function readAnyKey(source: string | Uint8Array): Promise<openpgp.Key> {
+  try {
+    if (typeof source === 'string') {
+      const text = source.trim();
+      return /PRIVATE KEY BLOCK/.test(text)
+        ? await openpgp.readPrivateKey({ armoredKey: text })
+        : await openpgp.readKey({ armoredKey: text });
+    }
+    return await openpgp.readKey({ binaryKey: source });
+  } catch {
+    throw new CryptoError('invalid-key');
+  }
+}
+
+/** A new key pair for an address (curve25519, valid for two years, protected by the passphrase). */
+export async function pgpGenerate(input: {
+  name: string;
+  email: string;
+  passphrase: string;
+}): Promise<{ privateKey: string; publicKey: string; revocationCertificate: string }> {
+  if (input.passphrase.length < 8) throw new CryptoError('wrong-passphrase', ['short']);
+  const generated = await openpgp.generateKey({
+    type: 'curve25519',
+    userIDs: [{ name: input.name, email: input.email }],
+    passphrase: input.passphrase,
+    keyExpirationTime: 2 * 365 * 24 * 3600,
+    format: 'armored',
+  });
+  return {
+    privateKey: generated.privateKey,
+    publicKey: generated.publicKey,
+    revocationCertificate: generated.revocationCertificate,
+  };
+}
+
+/** The public key of a key text, as armor; a secret key is cut down to its public part. */
+export async function pgpPublicArmor(source: string | Uint8Array): Promise<string> {
+  const key = await readAnyKey(source);
+  return key.toPublic().armor();
+}
+
+/** Binary public key, the form the key directory and the Autocrypt header carry. */
+export async function pgpPublicBinary(source: string | Uint8Array): Promise<Uint8Array> {
+  const key = await readAnyKey(source);
+  return key.toPublic().write();
+}
+
+/** Changes the passphrase of a secret key. */
+export async function pgpChangePassphrase(secret: SecretKeyInput, passphrase: string): Promise<string> {
+  const unlocked = await unlock(secret);
+  return (await openpgp.encryptKey({ privateKey: unlocked, passphrase })).armor();
+}
+
+async function unlock(secret: SecretKeyInput): Promise<openpgp.PrivateKey> {
+  let key: openpgp.PrivateKey;
+  try {
+    key = await openpgp.readPrivateKey({ armoredKey: secret.armored });
+  } catch {
+    throw new CryptoError('invalid-key');
+  }
+  try {
+    return await openpgp.decryptKey({ privateKey: key, passphrase: secret.passphrase });
+  } catch {
+    throw new CryptoError('wrong-passphrase');
+  }
+}
+
+/**
+ * Encrypts bytes to the recipients' public keys (armored message). With `sign` the message is signed with the
+ * given secret key as well.
+ */
+export async function pgpEncrypt(input: {
+  data: Uint8Array;
+  recipients: readonly string[];
+  sign?: SecretKeyInput;
+}): Promise<string> {
+  if (input.recipients.length === 0) throw new CryptoError('no-recipient-key');
+  const encryptionKeys = await Promise.all(input.recipients.map((armoredKey) => readPublic(armoredKey)));
+  const signingKeys = input.sign ? await unlock(input.sign) : undefined;
+  const message = await openpgp.createMessage({ binary: input.data });
+  return openpgp.encrypt({
+    message,
+    encryptionKeys,
+    ...(signingKeys ? { signingKeys } : {}),
+    format: 'armored',
+  });
+}
+
+async function readPublic(armoredKey: string): Promise<openpgp.PublicKey> {
+  try {
+    return (await openpgp.readKey({ armoredKey })).toPublic();
+  } catch {
+    throw new CryptoError('invalid-key');
+  }
+}
+
+async function collect(results: readonly openpgp.VerifyMessageResult['signatures'][number][]): Promise<PgpSignatureResult[]> {
+  return Promise.all(
+    results.map(async (result) => {
+      try {
+        await result.verified;
+        return { keyId: result.keyID.toHex(), valid: true };
+      } catch {
+        return { keyId: result.keyID.toHex(), valid: false };
+      }
+    }),
+  );
+}
+
+/**
+ * Decrypts an armored message with the secret keys that were given (each protected by its passphrase) and checks
+ * the signatures against the public keys that were given.
+ */
+export async function pgpDecrypt(input: {
+  armored: string;
+  secrets: readonly SecretKeyInput[];
+  verifyWith: readonly string[];
+}): Promise<{ data: Uint8Array; signatures: PgpSignatureResult[] }> {
+  if (input.secrets.length === 0) throw new CryptoError('no-key');
+  let message: openpgp.Message<string>;
+  try {
+    message = await openpgp.readMessage({ armoredMessage: input.armored });
+  } catch {
+    throw new CryptoError('damaged');
+  }
+  const wanted = new Set(message.getEncryptionKeyIDs().map((id) => id.toHex()));
+  const decryptionKeys: openpgp.PrivateKey[] = [];
+  let wrongPassphrase = false;
+  for (const secret of input.secrets) {
+    let candidate: openpgp.PrivateKey;
+    try {
+      candidate = await openpgp.readPrivateKey({ armoredKey: secret.armored });
+    } catch {
+      continue;
+    }
+    const mine = candidate.getKeyIDs().some((id) => wanted.has(id.toHex()));
+    if (!mine) continue;
+    try {
+      decryptionKeys.push(await openpgp.decryptKey({ privateKey: candidate, passphrase: secret.passphrase }));
+    } catch {
+      wrongPassphrase = true;
+    }
+  }
+  if (decryptionKeys.length === 0) throw new CryptoError(wrongPassphrase ? 'wrong-passphrase' : 'not-for-me');
+  const verificationKeys = await Promise.all(input.verifyWith.map((armoredKey) => readPublic(armoredKey)));
+  try {
+    const decrypted = await openpgp.decrypt({
+      message,
+      decryptionKeys,
+      verificationKeys,
+      format: 'binary',
+    });
+    return { data: decrypted.data, signatures: await collect(decrypted.signatures) };
+  } catch {
+    throw new CryptoError('damaged');
+  }
+}
+
+/** A detached signature (armored) over bytes, the second part of a `multipart/signed` message (RFC 3156). */
+export async function pgpSignDetached(data: Uint8Array, secret: SecretKeyInput): Promise<string> {
+  const signingKeys = await unlock(secret);
+  const message = await openpgp.createMessage({ binary: data });
+  return openpgp.sign({ message, signingKeys, detached: true, format: 'armored' });
+}
+
+/** Checks a detached signature over bytes against the public keys that were given. */
+export async function pgpVerifyDetached(input: {
+  data: Uint8Array;
+  signature: string;
+  keys: readonly string[];
+}): Promise<PgpSignatureResult[]> {
+  let signature: openpgp.Signature;
+  try {
+    signature = await openpgp.readSignature({ armoredSignature: input.signature });
+  } catch {
+    throw new CryptoError('damaged');
+  }
+  const verificationKeys = await Promise.all(input.keys.map((armoredKey) => readPublic(armoredKey)));
+  const message = await openpgp.createMessage({ binary: input.data });
+  const verified = await openpgp.verify({ message, signature, verificationKeys, format: 'binary' });
+  return collect(verified.signatures);
+}
+
+/** A clear-signed text (`-----BEGIN PGP SIGNED MESSAGE-----`): the text and whether the signature holds. */
+export async function pgpVerifyCleartext(
+  cleartext: string,
+  keys: readonly string[],
+): Promise<{ text: string; signatures: PgpSignatureResult[] }> {
+  let message: openpgp.CleartextMessage;
+  try {
+    message = await openpgp.readCleartextMessage({ cleartextMessage: cleartext });
+  } catch {
+    throw new CryptoError('damaged');
+  }
+  const verificationKeys = await Promise.all(keys.map((armoredKey) => readPublic(armoredKey)));
+  const verified = await openpgp.verify({ message, verificationKeys });
+  return { text: verified.data, signatures: await collect(verified.signatures) };
+}
+
+/** Key IDs (hex) of the keys a message is encrypted to, to find out which of the person's keys opens it. */
+export async function pgpRecipientKeyIds(armored: string): Promise<string[]> {
+  try {
+    return (await openpgp.readMessage({ armoredMessage: armored })).getEncryptionKeyIDs().map((id) => id.toHex());
+  } catch {
+    throw new CryptoError('damaged');
+  }
+}
+
+/** Hex key IDs of a key and its subkeys, to match a message to a key. */
+export async function pgpKeyIds(source: string | Uint8Array): Promise<string[]> {
+  return (await readAnyKey(source)).getKeyIDs().map((id) => id.toHex());
+}
+
+/** Whether the public key can still encrypt (not expired, not revoked, has an encryption subkey). */
+export async function pgpCanEncrypt(source: string | Uint8Array): Promise<boolean> {
+  try {
+    const key = await readAnyKey(source);
+    await key.getEncryptionKey();
+    return !(await key.isRevoked());
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * The key for the Autocrypt header (Autocrypt Level 1): the binary public key, base64, without line breaks'
+ * folding, so that the caller folds the header itself.
+ */
+export async function pgpAutocryptKeydata(source: string | Uint8Array): Promise<string> {
+  const binary = await pgpPublicBinary(source);
+  let text = '';
+  for (const byte of binary) text += String.fromCharCode(byte);
+  return btoa(text);
+}
+
+/** Makes the 36-digit passphrase of an Autocrypt Setup Message (`numeric9x4`, groups of four digits). */
+export function setupPassphrase(random: (size: number) => Uint8Array = (size) => crypto.getRandomValues(new Uint8Array(size))): string {
+  const digits: string[] = [];
+  while (digits.length < 36) {
+    const [value = 0] = new Uint16Array(random(2).buffer.slice(0, 2));
+    // Rejection sampling keeps every digit equally likely.
+    if (value < 60000) digits.push(String(value % 10));
+  }
+  return Array.from({ length: 9 }, (_, group) => digits.slice(group * 4, group * 4 + 4).join('')).join('-');
+}
+
+/**
+ * The armored body of an Autocrypt Setup Message: the secret key (with its own passphrase kept) encrypted
+ * symmetrically to the setup passphrase, so that another device of the person can take the key over.
+ */
+export async function pgpSetupMessage(secret: SecretKeyInput, setup: string): Promise<string> {
+  const key = await openpgp.readPrivateKey({ armoredKey: secret.armored });
+  const inner = `${key.armor()}`;
+  const message = await openpgp.createMessage({ text: inner });
+  const armored = await openpgp.encrypt({ message, passwords: [setup], format: 'armored' });
+  return armored.replace(
+    '-----BEGIN PGP MESSAGE-----',
+    `-----BEGIN PGP MESSAGE-----\nPassphrase-Format: numeric9x4\nPassphrase-Begin: ${setup.slice(0, 2)}`,
+  );
+}
+
+/** Takes the secret key out of an Autocrypt Setup Message with its setup passphrase. */
+export async function pgpOpenSetupMessage(armored: string, setup: string): Promise<string> {
+  try {
+    const message = await openpgp.readMessage({ armoredMessage: armored });
+    const decrypted = await openpgp.decrypt({ message, passwords: [setup.replace(/\s/g, '')] });
+    const text = String(decrypted.data);
+    const start = text.indexOf('-----BEGIN PGP PRIVATE KEY BLOCK-----');
+    if (start < 0) throw new CryptoError('damaged');
+    return text.slice(start);
+  } catch (error) {
+    if (error instanceof CryptoError) throw error;
+    throw new CryptoError('wrong-passphrase');
+  }
+}
