@@ -18,6 +18,10 @@ import {
 } from '../../nexus-cloud.js';
 import { defineElement, pageBridge } from '../../page.js';
 import { authorizedFetch, ServiceError } from '../../services.js';
+import { brandMark } from '../../brand-mark.js';
+import { fileBadge } from '../../ui/file-badge.js';
+import { icon } from '../../ui/icons.js';
+import '../../ui/pane.css';
 
 const ERRORS: Record<string, StringKey> = {
   network_error: 'offline',
@@ -560,8 +564,11 @@ export class NexusCloudApp extends LitElement {
         : html`<nx-spinner label=${t('loading')}></nx-spinner>`;
     }
     if (!this.config.signedIn) {
-      return html`<section class="panel">
-        <h1 class="panel__title">${t('cloudTitle')}</h1>
+      return html`<section class="pane">
+        <header class="pane-head">
+          ${brandMark('cloud-mark')}
+          <h1 class="pane-title">${t('cloudTitle')}</h1>
+        </header>
         <p>${t('signedOut')}</p>
         <nx-button variant="primary" @click=${() => void this.bridge.startSignIn()}
           >${t('signIn')}</nx-button
@@ -570,8 +577,11 @@ export class NexusCloudApp extends LitElement {
     }
     const folder = this.path === '/' ? t('cloudTitle') : this.path.split('/').at(-1);
     const entries = this.favorites ?? this.results ?? this.items;
-    return html`<section class="panel">
-        <h1 class="panel__title">${folder}</h1>
+    return html`<section class="pane">
+        <header class="pane-head">
+          ${brandMark('cloud-mark')}
+          <h1 class="pane-title">${folder}</h1>
+        </header>
         <nx-text-field
           type="search"
           label=${t('cloudSearch')}
@@ -700,10 +710,17 @@ export class NexusCloudApp extends LitElement {
   }
 
   private renderEntry(entry: CloudEntry) {
+    const badge = fileBadge(entry.name);
     return html`<li class="item">
+      <span
+        class="item__icon"
+        style="--pane-tile: ${entry.type === 'folder' ? 'var(--nexus-laguna-indigo)' : badge.colour}"
+        aria-hidden="true"
+        >${entry.type === 'folder' ? icon('collection') : badge.label}</span
+      >
       <div class="item__main">
         <button class="link-button item__title" @click=${() => void this.open(entry)}>
-          ${entry.type === 'folder' ? '📁' : '📄'} ${entry.name}
+          ${entry.name}
           ${entry.favorite ? html`<span class="item__favorite" aria-label=${t('cloudFavorites')}>★</span>` : nothing}
         </button>
         ${

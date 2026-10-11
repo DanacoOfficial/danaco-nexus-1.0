@@ -13,5 +13,5 @@
     "customConditions": ["nexus-source"],
     "types": ["vite/client", "@vitest/browser-playwright", "node"]
   },
-  "include": ["src", "test", "vite.config.ts", "vitest.config.ts"]
+  "include": ["src", "test", "podglad", "vite.config.ts", "vitest.config.ts"]
 }

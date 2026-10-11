@@ -1,7 +1,11 @@
 import { html, LitElement, nothing } from 'lit';
 import type { BrowserBridge, HistoryEntry } from '../../browser-bridge.js';
-import { t } from '../../i18n.js';
+import { brandMark } from '../../brand-mark.js';
+import { language, t } from '../../i18n.js';
 import { defineElement, pageBridge } from '../../page.js';
+import { icon } from '../../ui/icons.js';
+import { hostOf, tileColour } from '../../ui/site-tile.js';
+import '../../ui/pane.css';
 
 /**
  * History side panel: browsing history of the profile with search, open and delete. Entries come
@@ -81,36 +85,50 @@ export class NexusHistoryApp extends LitElement {
     }
     return [...groups].map(
       ([day, items]) =>
-        html`<h2 class="panel__subtitle">${day}</h2>
-          <ul class="item-list">
-            ${items.map(
-              (entry) =>
-                html`<li class="item">
-                  <div class="item__main">
-                    <button
-                      class="link-button item__title"
-                      @click=${() => void this.bridge.openUrl(entry.url)}
-                    >
-                      ${entry.title || entry.url}
-                    </button>
-                    <span class="item__meta">${entry.url}</span>
-                  </div>
-                  <nx-button
-                    size="sm"
-                    variant="ghost"
-                    aria-label="${t('delete')}: ${entry.title || entry.url}"
-                    @click=${() => void this.deleteEntry(entry)}
-                    >${t('delete')}</nx-button
-                  >
-                </li>`,
-            )}
+        html`<h2 class="pane-group">${day}</h2>
+          <ul class="pane-list">
+            ${items.map((entry) => this.renderEntry(entry))}
           </ul>`,
     );
   }
 
+  private renderEntry(entry: HistoryEntry) {
+    const host = hostOf(entry.url);
+    const time = new Date(entry.lastVisit).toLocaleTimeString(language(), {
+      hour: '2-digit',
+      minute: '2-digit',
+    });
+    return html`<li class="pane-item">
+      <span class="pane-item__tile" style="--pane-tile: ${tileColour(host)}" aria-hidden="true"
+        >${host.charAt(0).toUpperCase()}</span
+      >
+      <div class="pane-item__main">
+        <button
+          class="pane-link pane-item__title"
+          @click=${() => void this.bridge.openUrl(entry.url)}
+        >
+          ${entry.title || entry.url}
+        </button>
+        <span class="pane-item__meta">${time} · ${host}</span>
+      </div>
+      <div class="pane-item__actions">
+        <nx-button
+          size="sm"
+          variant="ghost"
+          aria-label="${t('delete')}: ${entry.title || entry.url}"
+          @click=${() => void this.deleteEntry(entry)}
+          >${t('delete')}</nx-button
+        >
+      </div>
+    </li>`;
+  }
+
   protected override render() {
-    return html`<section class="panel">
-      <h1 class="panel__title">${t('historyTitle')}</h1>
+    return html`<section class="pane">
+      <header class="pane-head">
+        ${brandMark('history-mark')}
+        <h1 class="pane-title">${t('historyTitle')}</h1>
+      </header>
       <nx-text-field
         label=${t('historySearch')}
         .value=${this.query}
@@ -132,7 +150,10 @@ export class NexusHistoryApp extends LitElement {
             : html`<nx-spinner label=${t('loading')}></nx-spinner>`
           : this.entries.length
             ? this.renderList(this.entries)
-            : html`<p class="panel__muted">${t('historyEmpty')}</p>`
+            : html`<div class="pane-empty">
+                <span class="pane-empty__icon">${icon('history')}</span>
+                <p>${t('historyEmpty')}</p>
+              </div>`
       }
     </section>`;
   }

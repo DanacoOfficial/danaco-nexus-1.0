@@ -1,5 +1,6 @@
 @import '@nexus/tokens/css';
 @import '@nexus/styles/nexus.css';
+@import './brand.css';
 
 /* Side panels are narrow: one column, compact spacing, native scrolling. */
 html,
@@ -11,11 +12,17 @@ body {
   font-family: var(--nx-font-family-sans, system-ui, sans-serif);
 }
 
+/* Cards below the main frame of the Cloud panel (drive on this computer, trash, versions, editor). */
 .panel {
   display: flex;
   flex-direction: column;
   gap: 12px;
-  padding: 12px;
+  margin: 0 14px 14px;
+  padding: 14px;
+  border: 1px solid var(--nexus-glass-edge);
+  border-radius: var(--nexus-radius-card);
+  background: var(--nexus-glass);
+  box-shadow: var(--nx-shadow-1);
 }
 
 .panel__title {
@@ -101,7 +108,7 @@ body {
 }
 
 .item__favorite {
-  color: #f2b01e;
+  color: var(--nx-color-status-warning-solid);
 }
 
 .item__more {
@@ -158,7 +165,7 @@ body {
 
 .history__item:hover,
 .history__item:focus-visible {
-  background: var(--nx-color-bg-subtle, rgb(127 127 127 / 10%));
+  background: var(--nx-color-bg-surface-sunken);
 }
 
 .history__title {
@@ -176,8 +183,8 @@ body {
   max-width: 88%;
   padding: 8px 12px;
   border-radius: 14px;
-  background: linear-gradient(135deg, #5b6cff, #8b4dff);
-  color: #fff;
+  background: var(--nx-color-accent-default);
+  color: var(--nx-color-fg-on-accent);
   white-space: pre-wrap;
 }
 
@@ -269,15 +276,15 @@ body {
   padding: 0 10px;
   border: 0;
   border-radius: 12px;
-  background: linear-gradient(135deg, #1fa8f0, #8b4dff);
-  color: #fff;
+  background: var(--nx-color-accent-default);
+  color: var(--nx-color-fg-on-accent);
   font: inherit;
   font-weight: 600;
   cursor: pointer;
 }
 
 .chat-input__stop {
-  background: var(--nx-color-bg-subtle, rgb(127 127 127 / 18%));
+  background: var(--nx-color-bg-surface-sunken);
   color: var(--nx-color-fg-default);
 }
 
@@ -330,6 +337,36 @@ body {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
+  padding: 6px 8px;
+  border: 1px solid transparent;
+  border-radius: 14px;
+}
+
+.item:hover,
+.item:focus-within {
+  border-color: var(--nexus-glass-edge);
+  background: var(--nexus-glass);
+}
+
+.item__icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--pane-tile) 24%, var(--nx-color-bg-surface));
+  color: color-mix(in srgb, var(--pane-tile) 55%, var(--nx-color-fg-default));
+  font-size: 0.625rem;
+  font-weight: 700;
+}
+
+.item__icon svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
 }
 
 /* The name takes the free width; the actions of an item open on their own line. */
@@ -385,47 +422,6 @@ body {
   color: var(--nx-color-fg-muted);
 }
 
-/* Full tab pages (new tab, welcome, settings): centred column, panels as cards. */
-.welcome,
-.settings {
-  box-sizing: border-box;
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
-  max-width: 720px;
-  margin: 0 auto;
-  padding: 48px 24px;
-}
-
-:is(.welcome, .settings) > h1 {
-  margin: 0;
-  font-size: 1.75rem;
-  font-weight: 700;
-}
-
-:is(.welcome, .settings) .panel {
-  margin: 0;
-  padding: 20px;
-  border: 1px solid var(--nx-color-border-default);
-  border-radius: var(--nx-radius-lg, 12px);
-  background: var(--nx-color-bg-surface);
-}
-
-:is(.welcome, .settings) > nx-button {
-  align-self: flex-start;
-}
-
-fieldset.panel {
-  min-width: 0;
-}
-
-.choice {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  cursor: pointer;
-}
-
 /* Ambient Laguna background and the animated mark shared by full-tab pages (ADR-0042). */
 .ambient {
   position: fixed;
@@ -446,21 +442,21 @@ fieldset.panel {
 .ambient__blob--1 {
   top: -10rem;
   left: -8rem;
-  background: #14d2b8;
+  background: var(--nexus-laguna-teal);
   animation: ambient-1 22s ease-in-out infinite alternate;
 }
 
 .ambient__blob--2 {
   top: 3rem;
   right: -10rem;
-  background: #5b6cff;
+  background: var(--nexus-laguna-indigo);
   animation: ambient-2 26s ease-in-out infinite alternate;
 }
 
 .ambient__blob--3 {
   bottom: -16rem;
   left: 30%;
-  background: #8b4dff;
+  background: var(--nexus-laguna-violet);
   animation: ambient-3 30s ease-in-out infinite alternate;
 }
 
@@ -510,46 +506,4 @@ fieldset.panel {
   .brand-mark__satellite {
     animation: none;
   }
-}
-
-nexus-welcome-app,
-nexus-settings-app {
-  position: relative;
-  display: block;
-  min-height: 100vh;
-}
-
-.welcome {
-  position: relative;
-}
-
-.welcome__hero {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 12px;
-  text-align: center;
-}
-
-.welcome__hero h1 {
-  margin: 0;
-}
-
-.welcome__intro {
-  margin: 0;
-  color: var(--nx-color-fg-muted);
-}
-
-.choice-group {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 16px;
-  margin: 0;
-  padding: 0;
-  border: 0;
-}
-
-.choice-group legend {
-  margin-bottom: 6px;
-  padding: 0;
 }

@@ -18,6 +18,8 @@ import { NexusChat, type PageContext } from '../../nexus-chat.js';
 import { nextEvents, type CalendarToday } from '../../nexus-calendar.js';
 import { NexusCloud, saveBlob, type CloudEntry, type CloudQuota } from '../../nexus-cloud.js';
 import { authorizedFetch } from '../../services.js';
+import { fileBadge } from '../../ui/file-badge.js';
+import { hostOf, tileColour } from '../../ui/site-tile.js';
 
 type Mode = 'ask' | 'web' | 'files';
 
@@ -94,53 +96,12 @@ export function tabsContext(tabs: PageContent[]): PageContext {
   };
 }
 
-// Tile colours for sites without an icon: stable per host, from the Laguna palette and neighbours.
-const TILE_COLOURS = ['#14D2B8', '#1FA8F0', '#5B6CFF', '#8B4DFF', '#E0559B', '#F2994A', '#13A57E'];
-
-export function tileColour(host: string): string {
-  let hash = 0;
-  for (const char of host) hash = (hash * 31 + char.charCodeAt(0)) >>> 0;
-  return TILE_COLOURS[hash % TILE_COLOURS.length]!;
-}
+export { tileColour };
+export { fileBadge };
 
 export function greetingKey(hour: number): StringKey {
   if (hour < 12) return 'newtabGreetingMorning';
   return hour < 18 ? 'newtabGreetingDay' : 'newtabGreetingEvening';
-}
-
-// File badges of the "Recent in Cloud" card: type and colour by extension (mock-up, ADR-0042).
-const FILE_COLOURS: Record<string, string> = {
-  pdf: '#D93F44',
-  doc: '#1F6FEB',
-  odt: '#1F6FEB',
-  rtf: '#1F6FEB',
-  xls: '#13855F',
-  ods: '#13855F',
-  csv: '#13855F',
-  ppt: '#C2620F',
-  odp: '#C2620F',
-  jpg: '#7A3DEB',
-  jpeg: '#7A3DEB',
-  png: '#7A3DEB',
-  gif: '#7A3DEB',
-  svg: '#7A3DEB',
-  webp: '#7A3DEB',
-};
-
-export function fileBadge(name: string): { label: string; colour: string } {
-  const dot = name.lastIndexOf('.');
-  // Office Open XML extensions show as their classic names (docx → DOC).
-  const ext =
-    dot > 0
-      ? name
-          .slice(dot + 1)
-          .toLowerCase()
-          .replace(/^(doc|xls|ppt)x$/, '$1')
-      : '';
-  return {
-    label: ext ? ext.slice(0, 4).toUpperCase() : '·',
-    colour: FILE_COLOURS[ext] ?? '#56607A',
-  };
 }
 
 /** "today, 09:12", "yesterday" or the date of a file change. */
@@ -158,14 +119,6 @@ export function changedLabel(iso: string | null, now: Date): string {
   }
   if (days === 1) return t('newtabChangedYesterday');
   return changed.toLocaleDateString(language(), { day: 'numeric', month: 'long' });
-}
-
-function hostOf(url: string): string {
-  try {
-    return new URL(url).hostname.replace(/^www\./, '');
-  } catch {
-    return url;
-  }
 }
 
 /**

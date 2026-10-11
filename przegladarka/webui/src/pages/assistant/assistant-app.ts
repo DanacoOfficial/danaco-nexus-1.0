@@ -13,6 +13,9 @@ import {
   type ConversationSummary,
 } from '../../nexus-chat.js';
 import { authorizedFetch } from '../../services.js';
+import { icon } from '../../ui/icons.js';
+import { pill } from '../../ui/surface.js';
+import '../../ui/pane.css';
 
 type Task = 'summarize' | 'explain' | 'translate';
 
@@ -306,15 +309,11 @@ export class NexusAssistantApp extends LitElement {
       </section>`;
     }
     const busy = this.streaming;
-    return html`<section class="panel assistant">
-      <header class="assistant__header">
+    return html`<section class="pane assistant">
+      <header class="pane-head">
         ${brandMark('assistant-mark')}
-        <h1 class="panel__title">${t('assistantTitle')}</h1>
-        ${
-          this.incognito
-            ? html`<span class="assistant__meta">${t('assistantIncognito')}</span>`
-            : nothing
-        }
+        <h1 class="pane-title">${t('assistantTitle')}</h1>
+        ${this.incognito ? pill('info', t('assistantIncognito')) : nothing}
       </header>
       <div class="panel__actions" role="group" aria-label=${t('assistantHistory')}>
         ${
@@ -383,7 +382,10 @@ export class NexusAssistantApp extends LitElement {
                   </li>`,
               )}
             </ol>`
-          : html`<p class="panel__intro">${t('assistantIntro')}</p>`
+          : html`<div class="pane-empty">
+              <span class="pane-empty__icon">${icon('assistant')}</span>
+              <p>${t('assistantIntro')}</p>
+            </div>`
       }
       ${
         this.error

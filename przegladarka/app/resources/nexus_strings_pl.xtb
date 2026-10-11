@@ -100,7 +100,7 @@
 <translation id="8816937959716590935">Przeglądarką domyślną zarządza system lub organizacja.</translation>
 <translation id="7350651336608492490">Jedno konto Nexus: Twoja chmura, Twój asystent i synchronizacja na każdym urządzeniu.</translation>
 <translation id="6017943752536675884">Ta strona może być niebezpieczna</translation>
-<translation id="449941115939871609">Nexus One zablokował <ph name="VALUE_1"/>: strona jest na otwartych listach witryn rozsyłających złośliwe oprogramowanie lub wyłudzających hasła i dane płatnicze. Wróć albo zamknij tę kartę.</translation>
+<translation id="4873565832992952902">Nexus One zablokował <ph name="VALUE_1"/>: strona jest na otwartych listach witryn rozsyłających złośliwe oprogramowanie lub wyłudzających hasła i dane płatnicze.</translation>
 <translation id="2855294482008164308">Ochrona przed niebezpiecznymi stronami</translation>
 <translation id="5325640742849620587">Blokuj strony z otwartych list zagrożeń</translation>
 <translation id="7182817001946196746">Na liście <ph name="VALUE_1"/> niebezpiecznych stron, aktualizacja <ph name="VALUE_2"/>.</translation>
@@ -214,4 +214,54 @@
 <translation id="7637746644695751022">Sprawdzaj strony także w Google Safe Browsing</translation>
 <translation id="6385047316353247045">Do Google trafiają fragmenty skrótów odwiedzanych adresów.</translation>
 <translation id="6468844145968751235">Niedostępne w tej wersji: wymaga klucza Google API.</translation>
+<translation id="217379828131866760">Konto, plan, synchronizacja i wygląd Nexus One w jednym miejscu.</translation>
+<translation id="3831877777659444795">Sekcje ustawień</translation>
+<translation id="2095432687397465574">Plan i kredyty</translation>
+<translation id="2789293055970693301">Asystent i Nexus Cloud działają w ramach planu Twojego konta Nexus.</translation>
+<translation id="823241703361685511">Plan</translation>
+<translation id="5565735124758917034">Aktywny</translation>
+<translation id="6357669998880667997">Bez planu</translation>
+<translation id="620075229348265587">Asystent i Nexus Cloud wymagają aktywnego planu. Przeglądać internet możesz bez niego.</translation>
+<translation id="5282808785133748711">Wybierz plan</translation>
+<translation id="3452765493201297312">Zarządzaj planem</translation>
+<translation id="2477785520618642153">Pozostałe kredyty</translation>
+<translation id="1751032471663372383">W planie</translation>
+<translation id="5460813345251957146">Poza planem</translation>
+<translation id="3480873547756433225">Nie można teraz odczytać planu. Sprawdź połączenie i spróbuj ponownie.</translation>
+<translation id="6406506848690869874">Synchronizacja</translation>
+<translation id="2041123147388501720">Zakładki, hasła, otwarte karty i ustawienia podążają za kontem Nexus na każde urządzenie.</translation>
+<translation id="5089810972385038852">Stan</translation>
+<translation id="5860033963881614850">Wyłączona</translation>
+<translation id="4823325221257637040">Uruchamianie</translation>
+<translation id="659339563617986839">Aktualna</translation>
+<translation id="7607002721634913082">Wstrzymana</translation>
+<translation id="6266039999629596120">Wymaga uwagi</translation>
+<translation id="6333049849394141510">Wybierz, co synchronizować</translation>
+<translation id="8958958127274523856">Zaloguj się do konta Nexus, aby włączyć synchronizację.</translation>
+<translation id="1951012854035635156">Asystent</translation>
+<translation id="799991934565054993">Ten sam asystent co w aplikacji Nexus: jedna historia, jedne pliki, jedna wiedza o Twoim koncie.</translation>
+<translation id="2714617928488200509">Modele</translation>
+<translation id="3347846941955826146">Model do każdego zadania wybiera Nexus; w przeglądarce nie ma czego ustawiać.</translation>
+<translation id="3840096463915153852">Historia rozmów</translation>
+<translation id="8138266277199102506">Zapisuje się w Nexusie i jest widoczna w aplikacji. Rozmowy incognito znikają po zamknięciu.</translation>
+<translation id="1091310529142931752">Otwórz Nexus</translation>
+<translation id="5302048478445481009">Język</translation>
+<translation id="6694246774931294274">Nexus One używa języka przeglądarki. Zmienisz go w ustawieniach języków przeglądarki.</translation>
+<translation id="3883412518168108894">Język interfejsu</translation>
+<translation id="3668570675727296296">Ustawienia języków</translation>
+<translation id="6940977193231141209">Wersja i aktualizacje</translation>
+<translation id="3798449238516105146">Wersja</translation>
+<translation id="226126679373353003">Aktualizacje przychodzą razem z innymi aktualizacjami systemu, z repozytorium pakietów Nexus One.</translation>
+<translation id="9216516894679713516">Nexus One aktualizuje się w tle. Nowa wersja uruchomi się przy następnym otwarciu przeglądarki.</translation>
+<translation id="7717845620320228976">Sprawdź aktualizacje</translation>
+<translation id="5087908586896867232">O programie Nexus One</translation>
+<translation id="8416037702659046092">Jasny lub ciemny motyw wynika z ustawień systemu. Tutaj wybierasz odmianę ciemnego.</translation>
+<translation id="2501278716633472235">Wróć</translation>
+<translation id="9033765790910064284">Przejdź mimo to</translation>
+<translation id="6588109359310189942">Tylko jeśli ufasz tej stronie. Wyjątek dla <ph name="VALUE_1"/> trwa do zamknięcia przeglądarki.</translation>
+<translation id="3191478104856498081">Zgłoś błąd</translation>
+<translation id="5565796200601918879">Otwarta lista zagrożeń</translation>
+<translation id="2094147676528393782">Dziękujemy. Sprawdzimy, czy strona trafiła na listę przez pomyłkę.</translation>
+<translation id="4553936200982438078">Nie udało się wysłać zgłoszenia. Spróbuj później.</translation>
+<translation id="3081698658124334126">Ta strona otwiera się, gdy Nexus One zablokuje niebezpieczną witrynę.</translation>
 </translationbundle>
