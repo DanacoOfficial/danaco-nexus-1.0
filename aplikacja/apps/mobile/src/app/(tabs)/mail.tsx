@@ -4,7 +4,6 @@ import { FlashList } from '@shopify/flash-list';
 import { useRouter } from 'expo-router';
 import {
   Button,
-  Dialog,
   EmptyState,
   Input,
   type NativeTheme,
@@ -29,6 +28,7 @@ import {
 import { useMessageList } from '@nexus-mail/client-core/react';
 import { labelKeyword } from '@nexus-mail/domain';
 import type { Email } from '@nexus-mail/jmap-client';
+import { FolderManager } from '../../components/folder-manager';
 import { MessageRow } from '../../components/message-row';
 import { MessageTools } from '../../components/message-tools';
 import { Screen } from '../../components/screen';
@@ -105,8 +105,7 @@ export default function MailScreen() {
   const [unreadOnly, setUnreadOnly] = useState(false);
   const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
   const [picker, setPicker] = useState<Picker>(null);
-  const [creating, setCreating] = useState(false);
-  const [newName, setNewName] = useState('');
+  const [managing, setManaging] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const selecting = selected.size > 0;
 
@@ -468,41 +467,26 @@ export default function MailScreen() {
           : null}
         {picker === 'folders' ? (
           <Button
-            title={t('folders.new')}
+            title={t('folders.manage')}
             variant="secondary"
             onPress={() => {
               setPicker(null);
-              setCreating(true);
+              setManaging(true);
             }}
           />
         ) : null}
       </Sheet>
-      <Dialog
-        visible={creating}
+      <FolderManager
+        visible={managing}
         onClose={() => {
-          setCreating(false);
-          setNewName('');
+          setManaging(false);
         }}
-        title={t('folders.new')}
-        closeLabel={t('actions.close')}
-        footer={
-          <Button
-            title={t('actions.save')}
-            variant="primary"
-            disabled={newName.trim() === ''}
-            onPress={() => {
-              const name = newName.trim();
-              setCreating(false);
-              setNewName('');
-              void account.mail
-                .setMailboxes({ create: { folder: { name, parentId: null } } })
-                .then(() => refresh(), problem);
-            }}
-          />
-        }
-      >
-        <Input label={t('folders.name')} value={newName} onChangeText={setNewName} />
-      </Dialog>
+        entries={entries}
+        api={account.mail}
+        translator={translator}
+        onChanged={() => void refresh()}
+        onProblem={problem}
+      />
     </Screen>
   );
 }
