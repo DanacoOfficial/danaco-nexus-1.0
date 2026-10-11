@@ -22,10 +22,11 @@ W przykładach `CLI` oznacza `sudo deploy/nexus-home-cli.sh produkcja` uruchomio
 9. [Wydanie aplikacji w panelu konta](#9-wydanie-aplikacji-w-panelu-konta)
 10. [Schemat bazy](#10-schemat-bazy)
 11. [Czego runbook nie obejmuje](#11-czego-runbook-nie-obejmuje)
+12. [Bezpieczeństwo kont: drugi składnik, wylogowanie zaplecza, konta zewnętrzne, captcha, SAML](#12-bezpieczeństwo-kont)
 
 ## 1. Kontrole stanu
 
-`CLI kontrola` uruchamia po kolei kontrole płatności, usuwania danych Sync i poczty systemowej; kod 1 znaczy, że
+`CLI kontrola` uruchamia po kolei kontrole płatności, usuwania danych Sync, poczty systemowej i wylogowań zaplecza (`CLI wylogowania-zaplecza kontrola`); kod 1 znaczy, że
 któraś wymaga uwagi (wynik wskazuje którą). Cyklicznie ma to robić `danaco-nexus-home-kontrola.timer` co godzinę,
 a `OnFailure=` wysyła powiadomienie e-mail. Timer nie działa, dopóki platforma go nie zainstaluje: szablony leżą
 w repozytorium głównym (`platforma/jednostki/szablony/danaco-nexus-home-kontrola.*.szablon`), instalacja to
@@ -124,3 +125,16 @@ samo kodem nowej wersji przed przełączeniem. Nowe kolumny w istniejących tabe
 
 Home nie tworzy własnych kopii zapasowych (decyzja właściciela z 11.10.2026); kopie serwera prowadzi platforma i
 opisuje je polityka prywatności (14 dni). Awarie bramy, bazy i wydań: dokumentacja platformy (`danaco-nexus-1.0`).
+
+## 12. Bezpieczeństwo kont
+
+| Sprawa | Czynność |
+|---|---|
+| Klucz szyfrujący sekrety TOTP | `CLI mfa-klucz utworz` raz na etap (plik 0600, istniejącego nie nadpisuje); `CLI mfa-klucz pokaz` sprawdza plik. Bez klucza aplikacja uwierzytelniająca jest niedostępna. Utrata klucza unieważnia sekrety wszystkich kont |
+| Klient zgubił telefon i kody | `CLI konto mfa-wylacz ADRES --powod "…"`: zdejmuje TOTP, kody i klucze dostępu, kończy sesje; wpis w `administracja_czynnosci` |
+| Wylogowanie jednokrotne | `NEXUS_HOME_OIDC_WYLOGOWANIE_ZAPLECZA` (JSON `{"<client_id>": "https://…"}`) dla `nexus-mail-*`, `nexus-one-desktop`, `nexus-one-android` (Sync: `https://api.danaco-nexus.pl/nexus-one2/konto/oauth2/backchannel-logout`, przedsionek `https://test.danaco-nexus.pl/nexus-one2/konto/oauth2/backchannel-logout`); kontrola `CLI wylogowania-zaplecza kontrola` (kod 1 przy zaległych, porzuconych albo odrzuconych), `ponow` wysyła wszystkie oczekujące od razu |
+| Logowanie Google i Microsoft | `NEXUS_HOME_SSO_GOOGLE_CLIENT_ID`, `NEXUS_HOME_SSO_MICROSOFT_CLIENT_ID` (+ `…_DZIERZAWA`) i pliki sekretów `sekrety/sso-google-sekret`, `sekrety/sso-microsoft-sekret` (0600); adres powrotu u dostawcy: `<NEXUS_HOME_PUBLIC_URL>/api/konto/sso/<google\|microsoft>/powrot`. Bez wartości przycisków nie ma |
+| Captcha Turnstile | `NEXUS_HOME_TURNSTILE_KLUCZ_WITRYNY` i plik `sekrety/turnstile-sekret`; brama dopuszcza `challenges.cloudflare.com` w CSP. Pusty klucz wyłącza kontrolę |
+| Klucze dostępu | `NEXUS_HOME_WEBAUTHN_RP_ID` i `NEXUS_HOME_WEBAUTHN_ORIGINS` (domyślnie z `PUBLIC_URL`); etap pod adresem IP ich nie oferuje |
+| SAML | konfiguracja i metadane działają, odbiór odpowiedzi jest wyłączony do zatwierdzenia biblioteki podpisu XML (ADR-0006) |
+| Wiadomości o blokadzie, nowym logowaniu i wznowieniu planu | `NEXUS_HOME_POCZTA_WIADOMOSCI_DODATKOWE=true` po decyzji właściciela (ADR-0002) |

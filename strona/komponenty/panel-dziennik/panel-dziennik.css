@@ -1,0 +1,3 @@
+/* Panel konta: sekcja „Dziennik bezpieczeństwa”. Wszystkie klasy z przedrostkiem panel-dziennik-. */
+
+.panel-dziennik-zawartosc { display: grid; gap: 16px; margin-top: 16px; }

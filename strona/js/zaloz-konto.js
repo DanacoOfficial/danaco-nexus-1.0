@@ -2,6 +2,7 @@ import { zadanie, parametrNext, przejdzZatwierdzony, adresZNext } from "./api.js
 import { podlaczPokazywanieHasla } from "./formularz.js";
 import { formularzRejestracji } from "./konto-formularze.js";
 import { zamontuj as zamontujCaptcha } from "../komponenty/captcha-turnstile/captcha-turnstile.js";
+import { zamontuj as zamontujLogowanieZewnetrzne } from "../komponenty/logowanie-zewnetrzne/logowanie-zewnetrzne.js";
 
 const next = parametrNext();
 const formularz = document.getElementById("rejestracja-formularz");
@@ -21,6 +22,11 @@ const captcha = zamontujCaptcha(document.querySelector('[data-komponent="captcha
   klucz: stan.ok ? stan.dane.captcha_klucz || "" : "",
 });
 formularzRejestracji(formularz, next, captcha);
+zamontujLogowanieZewnetrzne(document.querySelector('[data-komponent="logowanie-zewnetrzne"]'), {
+  cel: "rejestracja",
+  next,
+  zgoda: () => formularz.elements.zgoda.checked,
+});
 
 if (sesja.ok && sesja.dane.konto) {
   przejdzZatwierdzony(sesja.dane.dalej);

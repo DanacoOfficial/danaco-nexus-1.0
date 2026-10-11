@@ -3,6 +3,7 @@ import { podlaczPokazywanieHasla } from "./formularz.js";
 import { formularzLogowania } from "./konto-formularze.js";
 import { zamontuj as zamontujDrugiSkladnik } from "../komponenty/logowanie-drugi-skladnik/logowanie-drugi-skladnik.js";
 import { zamontuj as zamontujKluczem } from "../komponenty/logowanie-kluczem/logowanie-kluczem.js";
+import { zamontuj as zamontujLogowanieZewnetrzne } from "../komponenty/logowanie-zewnetrzne/logowanie-zewnetrzne.js";
 
 const next = parametrNext();
 const formularz = document.getElementById("logowanie-formularz");
@@ -35,7 +36,18 @@ const [sesja, stan] = await Promise.all([
   zadanie("GET", "/api/konto/stan"),
 ]);
 const klucze = stan.ok && stan.dane.klucze_dostepu === true;
-if (sesja.ok && sesja.dane.konto && !wymuszone) {
+zamontujLogowanieZewnetrzne(document.querySelector('[data-komponent="logowanie-zewnetrzne"]'), {
+  cel: "logowanie",
+  next,
+});
+// Powrót z logowania kontem zewnętrznym dla konta z drugim składnikiem: wyzwanie jest we fragmencie adresu.
+const powrotSso = new URLSearchParams(window.location.hash.slice(1));
+if (powrotSso.get("mfa")) {
+  window.history.replaceState(null, "", window.location.pathname + window.location.search);
+  ladowanie.hidden = true;
+  kluczem.pokaz(false);
+  drugiSkladnik.pokaz({ wyzwanie: powrotSso.get("mfa"), metody: (powrotSso.get("metody") || "kod").split(",") });
+} else if (sesja.ok && sesja.dane.konto && !wymuszone) {
   przejdzZatwierdzony(sesja.dane.dalej);
 } else {
   ladowanie.hidden = true;

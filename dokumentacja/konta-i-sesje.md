@@ -18,6 +18,7 @@
 8. [Eksport danych i usunięcie konta](#8-eksport-danych-i-usunięcie-konta)
 9. [Blokada i administracja](#9-blokada-i-administracja)
 10. [Granice znane z kodu](#10-granice-znane-z-kodu)
+11. [Sesje, dziennik, konta zewnętrzne i SAML](#11-sesje-dziennik-konta-zewnętrzne-i-saml)
 
 ## 1. Konto i dane w nim
 
@@ -57,6 +58,13 @@ Wszystkie pod `/api/konto`. „sesja” = ważne ciasteczko; „CSRF” = nagł�
 | `POST /potwierdzenie`, `POST /potwierdzenie/adres` | sesja albo token | odsyłacz potwierdzający adres i jego potwierdzenie |
 | `POST /zmiana-adresu`, `POST /zmiana-adresu/potwierdzenie` | sesja + hasło; token | prośba o zmianę adresu i jej potwierdzenie (rozdz. 5) |
 | `GET /urzadzenia`, `DELETE /urzadzenia/{id}` | sesja | aplikacje zalogowane kontem (OIDC) i ich wylogowanie |
+| `GET /sesje`, `DELETE /sesje/{id}`, `DELETE /sesje/pozostale` | sesja (+ CSRF) | sesje w przeglądarkach i ich zakończenie; kończy też logowania aplikacji wydane z sesji (rozdz. 11) |
+| `GET /dziennik` | sesja | 100 ostatnich zdarzeń bezpieczeństwa konta (rozdz. 11) |
+| `GET /mfa`, `POST /mfa/totp/start`, `POST /mfa/totp/potwierdz`, `POST /mfa/wylacz`, `POST /mfa/kody-zapasowe` | sesja + CSRF (+ hasło, kod) | aplikacja uwierzytelniająca i kody zapasowe (`drugi-skladnik.md`) |
+| `GET /klucze-dostepu`, `POST /klucze-dostepu/opcje`, `POST /klucze-dostepu`, `DELETE /klucze-dostepu/{id}` | sesja + CSRF + hasło | klucze dostępu WebAuthn (`drugi-skladnik.md`) |
+| `POST /logowanie/mfa`, `POST /logowanie/mfa/klucz/opcje`, `POST /logowanie/klucz/opcje`, `POST /logowanie/klucz` | CSRF, limity | kroki logowania z drugim składnikiem i kluczem dostępu |
+| `GET /sso`, `GET /sso/{kod}/start`, `GET /sso/{kod}/powrot`, `GET /sso/polaczenia`, `DELETE /sso/polaczenia/{id}` | brak albo sesja | logowanie kontem Google i Microsoft i ich połączenia (rozdz. 11) |
+| `GET`, `PUT`, `DELETE /organizacja/sso-saml` | sesja administratora organizacji | konfiguracja SAML organizacji (rozdz. 11); `GET /saml/{organizacja}/metadata` publiczne, `POST …/acs` zwraca 503 |
 | `GET /eksport` | sesja | plik JSON z danymi konta (rozdz. 8) |
 | `POST /kontakt` | CSRF, limit 5 na 15 minut z adresu IP | wiadomość z formularza kontaktowego do pomocy; odpowiedź idzie na podany adres |
 | `DELETE /api/konto` (ścieżka bez przyrostka) | sesja + CSRF + hasło + słowo `USUWAM` | usunięcie konta (rozdz. 8) |
@@ -118,8 +126,24 @@ działa do końca swojego 15-minutowego życia, chyba że aplikacja pyta Home o 
 
 ## 10. Granice znane z kodu
 
-- Liczniki prób logowania i innych operacji są w pamięci procesu (jest ich kilka), więc limit liczy się osobno
-  w każdym procesie i znika po restarcie.
-- Brak drugiego składnika, kluczy dostępu, listy i odwoływania pojedynczych sesji przeglądarki oraz dziennika
-  bezpieczeństwa konta; plan tych prac jest w rejestrze audytu (fala bezpieczeństwa).
-- Wylogowanie jednokrotne aplikacji działa przez odpytywanie, nie przez wywołanie zwrotne ze strony Home.
+- Limit prób w bazie nie liczy się atomowo (odczyt, potem zapis), więc przy równoległych żądaniach może zostać
+  przekroczony o kilka prób.
+- Odbiór odpowiedzi SAML jest wyłączony do zatwierdzenia biblioteki podpisu XML (ADR-0006).
+- Wylogowanie jednokrotne dochodzi tylko do klientów z adresem w `NEXUS_HOME_OIDC_WYLOGOWANIE_ZAPLECZA` (`oidc.md`, rozdz. 8.1).
+- Klucz szyfrujący sekrety aplikacji uwierzytelniającej nie ma rotacji (`drugi-skladnik.md`).
+
+## 11. Sesje, dziennik, konta zewnętrzne i SAML
+
+- **Sesje w przeglądarkach:** `GET /sesje` pokazuje ważne sesje (urządzenie, adres IP, daty; bieżąca pierwsza), a
+  zakończenie sesji kasuje ją i kończy logowania aplikacji z niej (`sesja_hash`), co wywołuje wylogowanie zaplecza.
+  Bieżącej sesji nie kończy się tą trasą (od tego jest wylogowanie).
+- **Dziennik bezpieczeństwa:** wpis w transakcji zdarzenia (konto założone, logowanie, nieudane logowanie, wylogowanie,
+  zmiana i odzyskanie hasła, zmiana adresu, sesje, aplikacje, drugi składnik, konta zewnętrzne, blokada); żyje 180
+  dni i znika z kontem. Powód nieudanego logowania (także konto zablokowane) jest tylko w dzienniku, klient dostaje
+  wspólny komunikat.
+- **Konta zewnętrzne:** Google i Microsoft przez OIDC z PKCE; powiązanie po (dostawca, `sub`); nowe konto tylko z
+  adresu potwierdzonego przez dostawcę (nie z Microsoft); konto z drugim składnikiem dostaje po powrocie wyzwanie
+  (`/zaloguj#mfa=…`). Dostawca bez konfiguracji jest wyłączony (ADR-0005).
+- **SAML:** administrator organizacji zapisuje dostawcę tożsamości i domeny; logowanie jest wyłączone (ADR-0006).
+- **Wiadomości o blokadzie** (`konto-zablokowane`, `konto-odblokowane`) wychodzą tylko przy
+  `NEXUS_HOME_POCZTA_WIADOMOSCI_DODATKOWE`.

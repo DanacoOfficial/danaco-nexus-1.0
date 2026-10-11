@@ -162,8 +162,10 @@ kończy jego sesje i logowania aplikacji (powód `drugi_skladnik`) i zapisuje wp
 
 ## 11. Granice znane z kodu
 
-- Dziennik bezpieczeństwa: zdarzenia przechodzą przez `zdarzenia_logowania.zapisz` (podpis i nazwy zgodne
-  z `dziennik_bezpieczenstwa` strumienia sesji); do scalenia obu gałęzi zdarzenie trafia tylko do dziennika aplikacji.
+- Dziennik bezpieczeństwa: zdarzenia przechodzą przez `zdarzenia_logowania.zapisz`, które zapisuje je w dzienniku
+  konta (`dziennik_bezpieczenstwa`, ADR-0004); zdarzenie bez rozpoznanego konta trafia tylko do dziennika aplikacji.
+- Logowanie kontem zewnętrznym: konto z włączoną aplikacją uwierzytelniającą dostaje po powrocie od dostawcy to samo
+  wyzwanie co po haśle (`/zaloguj#mfa=…`), a `amr` sesji zaczyna się od `fed` (ADR-0005).
 - Brak kodu QR: panel pokazuje sekret do wpisania i odsyłacz `otpauth://`.
 - Atestacja producenta kluczy nie jest sprawdzana; nie ma listy dopuszczonych modeli kluczy.
 - Konto z samymi kluczami dostępu (bez aplikacji) loguje się hasłem jednoskładnikowo; drugi składnik po haśle

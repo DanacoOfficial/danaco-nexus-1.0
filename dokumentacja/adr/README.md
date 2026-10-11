@@ -13,7 +13,13 @@ Zespół Nexus Home (programiści i agenci).
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
 | `README.md` | ten opis | zespół (git) | tak |
+| `0001-drugi-skladnik-i-klucze-dostepu.md` | aplikacja uwierzytelniająca, klucze dostępu, trwałe limity prób, captcha, `prompt`/`acr`/`amr` | zespół (git) | tak |
 | `0002-wiadomosci-dodatkowe-za-przelacznikiem.md` | wiadomości „plan wznowiony” i „nowe logowanie” przygotowane, domyślnie wyłączone | zespół (git) | tak |
+| `0003-wylogowanie-jednokrotne-zaplecza.md` | nadawca wylogowania jednokrotnego (back-channel), kolejka z ponowieniami | zespół (git) | tak |
+| `0004-sesje-przegladarki-i-dziennik-bezpieczenstwa.md` | lista i odwołanie sesji, dziennik bezpieczeństwa konta | zespół (git) | tak |
+| `0005-logowanie-kontem-zewnetrznym.md` | logowanie Google i Microsoft z drugim składnikiem | zespół (git) | tak |
+| `0006-saml-organizacji-konfiguracja-bez-odbioru.md` | SAML organizacji: konfiguracja i metadane, odbiór wyłączony | zespół (git) | tak |
+| `0007-zdarzenia-stripe-wylacznie-po-uuid-i-kliencie.md` | zdarzenia Stripe tylko po UUID konta i zapisanym kliencie | zespół (git) | tak |
 
 ## Sprzątanie
 
