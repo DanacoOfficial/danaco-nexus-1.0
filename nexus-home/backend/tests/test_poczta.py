@@ -6,6 +6,7 @@ import asyncio
 import datetime as dt
 import ipaddress
 import json
+import re
 import socket
 import ssl
 import time
@@ -406,6 +407,7 @@ def test_szablony_jasne_z_odsylaczami_witryny(kod: str, settings: Settings) -> N
         "kwota": wiadomosci.kwota(10_947),
         "numer_faktury": "NEXUS-2026-0001",
         "do_kiedy": wiadomosci.data(dt.datetime(2026, 11, 7, tzinfo=dt.UTC)),
+        "data_odnowienia": wiadomosci.data(dt.datetime(2026, 11, 7, tzinfo=dt.UTC)),
         "opis": "odnowienie planu Personal Premium",
         "wymaga_potwierdzenia": False,
         "email_nadawcy": "ola@example.com",
@@ -427,6 +429,17 @@ def test_szablony_jasne_z_odsylaczami_witryny(kod: str, settings: Settings) -> N
     assert "Danaco Holding Group Sp. z o.o." in gotowa.tekst
     if "czas" in zmienne:
         assert "7 października 2026, 14:05" in gotowa.tekst
+
+
+def test_obrazy_wiadomosci_leza_w_stronie_home() -> None:
+    """Adresy ``/marka/e-mail/v1/*`` z szablonów mają pliki w ``strona/``, bez zależności od Nexusa."""
+    katalog = Path(__file__).resolve().parents[2] / "strona" / "marka" / "e-mail" / "v1"
+    uzyte: set[str] = set()
+    for plik in wiadomosci.KATALOG.glob("*.html"):
+        uzyte.update(re.findall(r"\{\{ zasoby \}\}/([\w./-]+)", plik.read_text(encoding="utf-8")))
+    assert uzyte
+    for sciezka in sorted(uzyte):
+        assert (katalog / sciezka).is_file(), sciezka
 
 
 def test_zapowiedz_zmiany_dokumentow_z_wyprzedzeniem_raz_na_konto(settings: Settings) -> None:

@@ -538,11 +538,23 @@ async def _zapowiedz(
     obiekt: dict[str, Any],
     zdarzenie: dict[str, Any],
 ) -> None:
-    """Zapowiedź nadchodzącego odnowienia — bez zmiany stanu.
+    """Zapowiedź nadchodzącego odnowienia: wiadomość z kwotą i dniem pobrania opłaty, bez zmiany stanu.
 
     Faktura z ``invoice.upcoming`` nie ma identyfikatora: to podgląd, nie faktura, więc nie
-    trafia do ``platnosci_faktury``. Zdarzenie zostaje w dzienniku jako przetworzone.
+    trafia do ``platnosci_faktury``. Wiadomość idzie tylko przy rozpoznanej subskrypcji planu
+    i koncie Nexus Home; jej klucz (subskrypcja i termin) chroni przed powtórzeniem zdarzenia.
     """
+    subskrypcja = _subskrypcja_faktury(obiekt)
+    konto = await _wlasciciel_konta(database, uzytkownik)
+    if not subskrypcja or konto is None:
+        return
+    rekord = await subskrypcja_uzytkownika(database, uzytkownik)
+    plan_kod = await _plan_z_faktury(database, ustawienia, obiekt, rekord)
+    if pozycja_katalogu(plan_kod) is None:
+        logger.warning("Zapowiedź odnowienia %s: nie rozpoznano planu — bez wiadomości.", subskrypcja)
+        return
+    okres = await _okres_faktury(database, ustawienia, obiekt, rekord)
+    await powiadomienia.zapowiedz_odnowienia(database, konto, obiekt, subskrypcja, plan_kod, okres)
 
 
 OBSLUGA = {
