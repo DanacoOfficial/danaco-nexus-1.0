@@ -357,7 +357,7 @@ describe('mail app', () => {
       error: 'zepsute',
     });
     expect(await screen.findByText(t.offline, { exact: false })).toBeTruthy();
-    expect(screen.getByText(`${t.error}: zepsute`)).toBeTruthy();
+    expect(screen.getByText(t.loadFailed)).toBeTruthy();
     fireEvent.click(screen.getByText('Szkice'));
     expect(controller.calls).toContainEqual(['openMailbox', 'd']);
     fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'from:anna' } });
@@ -582,11 +582,11 @@ describe('mail app', () => {
     cleanup();
     hoisted.open.mockRejectedValueOnce(new Error('awaria'));
     render(<MailApp email="a@b.pl" name="" locale="pl" />);
-    expect(await screen.findByText(`${t.error}: awaria`)).toBeTruthy();
+    expect(await screen.findByText(t.connectFailed)).toBeTruthy();
     cleanup();
     hoisted.open.mockRejectedValueOnce('tekst');
     render(<MailApp email="a@b.pl" name="" locale="pl" />);
-    expect(await screen.findByText(`${t.error}: tekst`)).toBeTruthy();
+    expect(await screen.findByText(t.connectFailed)).toBeTruthy();
     vi.unstubAllGlobals();
     vi.stubGlobal('indexedDB', {});
   });

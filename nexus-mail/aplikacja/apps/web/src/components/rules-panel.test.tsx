@@ -81,7 +81,7 @@ describe('rules editor', () => {
     fireEvent.change(screen.getByLabelText(t.ruleForwardTo), { target: { value: 'kopia@example.com' } });
     saveSieveScript.mockRejectedValueOnce(new Error('invalidScript'));
     fireEvent.click(screen.getByRole('button', { name: t.save }));
-    expect(await screen.findByText(`${t.saveFailed} invalidScript`)).toBeTruthy();
+    expect(await screen.findByText(t.saveFailed)).toBeTruthy();
     saveSieveScript.mockRejectedValueOnce('down');
     fireEvent.click(screen.getByRole('button', { name: t.save }));
     expect(await screen.findByText(t.saveFailed)).toBeTruthy();
