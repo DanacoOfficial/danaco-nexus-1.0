@@ -2,7 +2,7 @@
 
 Opis całości: z jakich aplikacji składa się Nexus 1.0, gdzie działają, jak się ze sobą łączą i jak się je wydaje.
 Szczegóły każdej aplikacji są w jej repozytorium (`README.md` i `dokumentacja/`, w Nexus One `docs/`); spis wszystkich
-dokumentów z odnośnikami: `/danaco-nexus/danaco-projects/danaco-nexus-1.0/dokumentacja/README.md`.
+dokumentów z odnośnikami: `/danaco-nexus/danaco-projects/danaco-nexus-1.0/docs/README.md`.
 
 ## Aplikacje
 
