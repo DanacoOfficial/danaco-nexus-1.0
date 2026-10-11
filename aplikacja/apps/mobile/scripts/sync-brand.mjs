@@ -44,11 +44,13 @@ const dark = join(dist, 'ios/AppIcon.appiconset/AppIcon-dark-1024.png');
 if (existsSync(dark)) cpSync(dark, join(target, 'ios-icon-dark.png'));
 
 // Images of the store listings, where fastlane (Google Play) and the App Store metadata look for them.
-const images = join(root, 'fastlane/metadata/android/pl-PL/images');
-rmSync(images, { recursive: true, force: true });
-mkdirSync(images, { recursive: true });
-cpSync(join(dist, 'store/play-store-icon-512.png'), join(images, 'icon.png'));
-cpSync(join(dist, 'store/feature-graphic-light-1024x500.png'), join(images, 'featureGraphic.png'));
+for (const locale of ['pl-PL', 'en-US']) {
+  const images = join(root, 'fastlane/metadata/android', locale, 'images');
+  rmSync(images, { recursive: true, force: true });
+  mkdirSync(images, { recursive: true });
+  cpSync(join(dist, 'store/play-store-icon-512.png'), join(images, 'icon.png'));
+  cpSync(join(dist, 'store/feature-graphic-light-1024x500.png'), join(images, 'featureGraphic.png'));
+}
 const marketing = join(root, 'fastlane/metadata/ios');
 mkdirSync(marketing, { recursive: true });
 cpSync(join(dist, 'store/app-store-1024.png'), join(marketing, 'app-store-icon.png'));

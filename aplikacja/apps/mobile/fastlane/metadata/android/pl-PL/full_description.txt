@@ -1,0 +1,30 @@
+Nexus Mail to poczta Twojego konta Nexus na telefonie. Logujesz się kontem Nexus, a wiadomości, wydarzenia, zadania, kontakty i notatki są takie same jak w przeglądarce i na komputerze.
+
+Poczta
+• foldery, wątki, wyszukiwanie i zaznaczanie wielu wiadomości
+• przeciągnięcie wiadomości w prawo archiwizuje ją, w lewo usuwa
+• czytnik pokazuje treść oczyszczoną przez serwer; zdalne obrazy ładują się dopiero po Twojej zgodzie
+• pełny redaktor z załącznikami, szkicami i cofnięciem wysyłania
+• udostępnianie z innych aplikacji tworzy nową wiadomość
+
+Kalendarz, zadania, kontakty i notatki
+• kalendarz miesiąca z listą wydarzeń wybranego dnia, powtarzaniem i odpowiedzią na zaproszenia
+• zadania z terminami i priorytetami
+• kontakty z podpowiedziami adresów podczas pisania
+• notatki zapisane na koncie
+
+Nexus, asystent poczty
+• „Zapytaj Nexusa” streszcza wątek, podpowiada odpowiedź i znajduje terminy
+• Nexus widzi tylko wiadomość, o którą pytasz, i niczego nie wysyła za Ciebie
+
+Prywatność i bezpieczeństwo
+• powiadomienia mówią tylko, że przyszła poczta; nie pokazują nadawcy ani tematu
+• blokada odciskiem palca lub twarzą po powrocie do aplikacji
+• wylogowanie usuwa dane konta z telefonu
+
+Praca bez internetu
+• ostatnie wiadomości są dostępne bez połączenia
+
+Widżet na ekranie głównym pokazuje liczbę nieprzeczytanych wiadomości. Aplikacja dostosowuje się do jasnego i ciemnego motywu systemu, dużych czcionek i czytników ekranu.
+
+Wymaga konta Nexus ze skrzynką Nexus Mail.
