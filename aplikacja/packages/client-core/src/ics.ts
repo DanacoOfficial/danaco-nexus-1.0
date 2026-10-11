@@ -1,3 +1,4 @@
+import { parseIcs as parseCalendar } from '@nexus-mail/domain';
 import type { EventInput, RecurrenceRule } from '@nexus-mail/jmap-client';
 
 /** Frequencies the calendar server accepts; finer ones (hourly and below) are not recurrences it can store. */
@@ -27,60 +28,6 @@ export interface IcsEvent {
   method: string | null;
 }
 
-interface Property {
-  name: string;
-  params: Map<string, string>;
-  value: string;
-}
-
-function unfold(text: string): string[] {
-  return text
-    .replace(/\r\n?/g, '\n')
-    .replace(/\n[ \t]/g, '')
-    .split('\n');
-}
-
-function unescapeText(value: string): string {
-  return value.replace(/\\([nN,;\\])/g, (_match, character: string) =>
-    character.toLowerCase() === 'n' ? '\n' : character,
-  );
-}
-
-function parseLine(line: string): Property | null {
-  let quoted = false;
-  let colon = -1;
-  for (let index = 0; index < line.length; index += 1) {
-    const character = line[index];
-    if (character === '"') quoted = !quoted;
-    else if (character === ':' && !quoted) {
-      colon = index;
-      break;
-    }
-  }
-  if (colon < 1) return null;
-  const [name, ...rawParams] = line.slice(0, colon).split(/;(?=(?:[^"]*"[^"]*")*[^"]*$)/);
-  const params = new Map<string, string>();
-  for (const raw of rawParams) {
-    const equals = raw.indexOf('=');
-    if (equals > 0)
-      params.set(raw.slice(0, equals).toUpperCase(), raw.slice(equals + 1).replace(/^"|"$/g, ''));
-  }
-  return { name: (name ?? '').toUpperCase(), params, value: line.slice(colon + 1) };
-}
-
-/** `20261011T093000Z`, `20261011T093000` or `20261011` as `[local date-time, is UTC, is date only]`. */
-function parseDateValue(value: string): { local: string; utc: boolean; dateOnly: boolean } | null {
-  const match = /^(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2})(\d{2})(Z?))?$/.exec(value.trim());
-  if (!match) return null;
-  const [, year, month, day, hour, minute, second, zulu] = match;
-  if (hour === undefined) return { local: `${year}-${month}-${day}`, utc: false, dateOnly: true };
-  return { local: `${year}-${month}-${day}T${hour}:${minute}:${second}`, utc: zulu === 'Z', dateOnly: false };
-}
-
-function toMilliseconds(local: string): number {
-  return Date.parse(local.length === 10 ? `${local}T00:00:00Z` : `${local}Z`);
-}
-
 export function isoDuration(milliseconds: number): string {
   const total = Math.max(0, Math.round(milliseconds / 1000));
   const days = Math.floor(total / 86400);
@@ -92,80 +39,57 @@ export function isoDuration(milliseconds: number): string {
   return `P${days ? `${days}D` : ''}${time ? `T${time}` : ''}`;
 }
 
-function address(property: Property): { email: string; name: string | null } {
-  return { email: property.value.replace(/^mailto:/i, '').trim(), name: property.params.get('CN') ?? null };
-}
+const stripMailto = (address: string) => address.replace(/^mailto:/i, '').trim();
 
-function parseRule(value: string): IcsEvent['recurrence'] {
-  const parts = new Map(value.split(';').map((part) => part.split('=') as [string, string]));
-  const frequency = parts.get('FREQ')?.toLowerCase();
-  if (!frequency || !FREQUENCIES.some((known) => known === frequency)) return null;
-  const until = parts.get('UNTIL');
-  const parsedUntil = until ? parseDateValue(until) : null;
-  return {
-    frequency: frequency as RecurrenceRule['frequency'],
-    interval: parts.has('INTERVAL') ? Number(parts.get('INTERVAL')) : null,
-    count: parts.has('COUNT') ? Number(parts.get('COUNT')) : null,
-    until: parsedUntil ? (parsedUntil.dateOnly ? `${parsedUntil.local}T00:00:00` : parsedUntil.local) : null,
-  };
-}
-
-/** The events of an iCalendar file (first calendar object; invitations carry one event). */
+/**
+ * The events of an iCalendar file. Reading is the calendar parser of `@nexus-mail/domain` (one parser for the
+ * whole app); this keeps the flat shape the invitation card and the import show. A bare `VEVENT` list without
+ * the surrounding `VCALENDAR` is accepted as before.
+ */
 export function parseIcs(text: string): IcsEvent[] {
+  const source = /BEGIN:VCALENDAR/i.test(text) ? text : `BEGIN:VCALENDAR\r\n${text}\r\nEND:VCALENDAR`;
+  const document = parseCalendar(source);
   const events: IcsEvent[] = [];
-  let method: string | null = null;
-  let current: Property[] | null = null;
-  for (const line of unfold(text)) {
-    const property = parseLine(line);
-    if (!property) continue;
-    if (property.name === 'BEGIN' && property.value.toUpperCase() === 'VEVENT') current = [];
-    else if (property.name === 'END' && property.value.toUpperCase() === 'VEVENT' && current) {
-      const event = buildEvent(current);
-      if (event) events.push({ ...event, method });
-      current = null;
-    } else if (current) current.push(property);
-    else if (property.name === 'METHOD') method = property.value.toUpperCase();
+  for (const { kind, event } of document.objects) {
+    if (kind !== 'event' || !event.start) continue;
+    const allDay = event.showWithoutTime === true;
+    const rule = event.recurrenceRule;
+    const frequency = rule && FREQUENCIES.find((known) => known === rule.frequency);
+    const organizerAddress = event.organizerCalendarAddress;
+    const participants = Object.entries(event.participants ?? {});
+    const owner = participants.find(([, participant]) => participant.roles?.['owner']);
+    events.push({
+      uid: event.uid ?? null,
+      summary: event.title,
+      description: event.description ?? '',
+      location: Object.values(event.locations ?? {})[0]?.name ?? '',
+      start: allDay ? event.start.slice(0, 10) : event.start,
+      allDay,
+      timeZone: event.timeZone ?? null,
+      duration: event.duration ?? (allDay ? 'P1D' : 'PT0S'),
+      organizer: organizerAddress
+        ? { email: stripMailto(organizerAddress), name: owner?.[1].name ?? null }
+        : null,
+      attendees: participants
+        .filter(([, participant]) => !participant.roles?.['owner'])
+        .map(([, participant]) => ({
+          email: stripMailto(participant.calendarAddress),
+          name: participant.name ?? null,
+          status: participant.participationStatus ?? null,
+        })),
+      recurrence:
+        rule && frequency
+          ? {
+              frequency,
+              interval: rule.interval ?? null,
+              count: rule.count ?? null,
+              until: rule.until ? (rule.until.length === 10 ? `${rule.until}T00:00:00` : rule.until) : null,
+            }
+          : null,
+      method: document.method,
+    });
   }
   return events;
-}
-
-function buildEvent(properties: Property[]): IcsEvent | null {
-  const find = (name: string) => properties.find((property) => property.name === name);
-  const dtstart = find('DTSTART');
-  const start = dtstart ? parseDateValue(dtstart.value) : null;
-  if (!dtstart || !start) return null;
-  const dtend = find('DTEND');
-  const end = dtend ? parseDateValue(dtend.value) : null;
-  const duration = find('DURATION');
-  const explicit = duration && /^[-+]?P/.test(duration.value) ? duration.value.replace(/^\+/, '') : null;
-  const rule = find('RRULE');
-  const organizer = find('ORGANIZER');
-  const zone = dtstart.params.get('TZID');
-  return {
-    uid: find('UID')?.value ?? null,
-    summary: unescapeText(find('SUMMARY')?.value ?? ''),
-    description: unescapeText(find('DESCRIPTION')?.value ?? ''),
-    location: unescapeText(find('LOCATION')?.value ?? ''),
-    start: start.local,
-    allDay: start.dateOnly,
-    timeZone: start.utc ? 'UTC' : zone?.includes('/') ? zone : null,
-    duration:
-      explicit ??
-      (end
-        ? isoDuration(toMilliseconds(end.local) - toMilliseconds(start.local))
-        : start.dateOnly
-          ? 'P1D'
-          : 'PT0S'),
-    organizer: organizer ? address(organizer) : null,
-    attendees: properties
-      .filter((property) => property.name === 'ATTENDEE')
-      .map((property) => ({
-        ...address(property),
-        status: property.params.get('PARTSTAT')?.toLowerCase() ?? null,
-      })),
-    recurrence: rule ? parseRule(rule.value) : null,
-    method: null,
-  };
 }
 
 const PARTICIPATION: Record<

@@ -60,3 +60,19 @@ Widok `AllThemes` pokazuje komponent w czterech motywach obok siebie, a testy wi
 `Logo` nie zna znaku. Web otrzymuje obiekt `LogoMark` (`logo-mark.json` generowany przez `@nexus-mail/brand`), z jasnym i ciemnym wariantem znaku i logo poziomego;
 identyfikatory w SVG są unikalne dla każdego egzemplarza, więc gradient działa także, gdy jeden z wariantów jest ukryty. React Native otrzymuje `NativeLogoMark` z plikami PNG
 `expo/logo-*@{1,2,3}x.png`. Zmiana znaku nie wymaga zmian w komponentach.
+
+## Podział: komponenty wspólne, web i natywne
+
+Wariant o najmniejszym ryzyku: webmail i panele (Account Center, administrator) zachowują własne układy, a komponenty systemu projektowego przejmują
+element po elemencie, gdy odpowiednik jest gotowy i pokryty testem. Stan na 11.10.2026:
+
+| Grupa | Komponenty | Stan |
+|---|---|---|
+| Wspólne dla web i paneli, przejęte | `ThemeSwitcher` (`theme-switcher.tsx`), `DnsRecords` (`dns-records.tsx`) | jedna implementacja w `packages/design-system/src/web`; kopie w `apps/web`, `account-center` i `admin` usunięte |
+| Tylko natywne (React Native) | `native-ui` (`src/native`): arkusze, selektory i układy dotykowe | używane przez `apps/mobile`; `apps/desktop` używa wersji web |
+| Web, odpowiednik istnieje, aplikacje jeszcze nie przepięte | `Dialog`, `Toolbar`, `Tabs`, `Toast`, `EmptyState`, `Skeleton`, `Select`, `Button` | webmail i panele mają okna i stany własnymi klasami; przepięcie wymaga osobnych testów wizualnych dla każdego widoku, więc idzie widok po widoku, nie zbiorczo |
+| Web, bez odpowiednika natywnego | `MessageList` (lista wirtualizowana), `Avatar` | tylko web |
+
+Zasada przy nowej pracy: nowy dialog, menu lub stan modułu w webmailu i panelach powstaje z komponentu systemu, a jeśli go brakuje, komponent dopisuje się
+w `packages/design-system/src/web` z historią w Storybooku (nie w aplikacji). Teksty komponentów są parametrami (`labels`), więc katalog tekstów aplikacji
+nie wchodzi do systemu (ADR-0075).

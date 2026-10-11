@@ -1,5 +1,5 @@
 import { withBasePath } from '../base-path';
-import type { ZoneRecord } from '../lib/dns-records';
+import type { ZoneRecord } from '@nexus-mail/design-system/web';
 
 export type Role = 'owner' | 'admin' | 'helpdesk' | 'auditor';
 
