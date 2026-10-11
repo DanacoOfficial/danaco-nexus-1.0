@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { FlatList, Pressable, Text, View } from 'react-native';
 import { type NativeTheme, useStyles } from './theme.js';
 
@@ -14,6 +15,8 @@ export interface MessageRow {
   hasAttachment: boolean;
   /** Messages in the conversation when the list shows threads. */
   threadSize?: number;
+  /** The mailbox the message belongs to, for lists that join several (shown before the date). */
+  account?: string;
 }
 
 export interface MessageListLabels {
@@ -33,6 +36,10 @@ export interface MessageListProps {
   onEndReached?: () => void;
   refreshing?: boolean;
   onRefresh?: () => void;
+  /** Actions under a row (archive, delete …); the application supplies the buttons. */
+  renderActions?: (id: string) => ReactNode;
+  /** Shown below the last row ("load more"). */
+  footer?: ReactNode;
 }
 
 function createStyles(theme: NativeTheme) {
@@ -85,6 +92,8 @@ export function MessageList({
   onEndReached,
   refreshing,
   onRefresh,
+  renderActions,
+  footer,
 }: MessageListProps) {
   const styles = useStyles(createStyles);
   return (
@@ -95,46 +104,54 @@ export function MessageList({
       {...(onEndReached ? { onEndReached } : {})}
       {...(onRefresh ? { onRefresh, refreshing: refreshing === true } : {})}
       ListEmptyComponent={<Text style={styles.empty}>{labels.empty}</Text>}
+      {...(footer ? { ListFooterComponent: <>{footer}</> } : {})}
       renderItem={({ item: message }) => {
         const subject = message.subject?.trim() || labels.noSubject;
         return (
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={[
-              message.unread ? labels.unread : '',
-              message.sender,
-              subject,
-              message.dateLabel,
-              message.flagged ? labels.flagged : '',
-              message.hasAttachment ? labels.attachment : '',
-            ]
-              .filter(Boolean)
-              .join(', ')}
-            onPress={() => {
-              onOpen(message.id);
-            }}
-            style={styles.row}
-          >
-            <View style={styles.line}>
-              <Text numberOfLines={1} style={[styles.sender, message.unread && styles.unread]}>
-                {message.sender}
+          <View>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={[
+                message.unread ? labels.unread : '',
+                message.sender,
+                subject,
+                message.account ?? '',
+                message.dateLabel,
+                message.flagged ? labels.flagged : '',
+                message.hasAttachment ? labels.attachment : '',
+              ]
+                .filter(Boolean)
+                .join(', ')}
+              onPress={() => {
+                onOpen(message.id);
+              }}
+              style={styles.row}
+            >
+              <View style={styles.line}>
+                <Text numberOfLines={1} style={[styles.sender, message.unread && styles.unread]}>
+                  {message.sender}
+                </Text>
+                {message.threadSize && message.threadSize > 1 ? (
+                  <Text style={styles.meta}>{message.threadSize}</Text>
+                ) : null}
+                <Text style={styles.meta}>
+                  {message.account ? `${message.account} · ` : ''}
+                  {message.dateLabel}
+                </Text>
+              </View>
+              <View style={styles.line}>
+                <Text numberOfLines={1} style={[styles.subject, message.unread && styles.unread]}>
+                  {subject}
+                </Text>
+                {message.hasAttachment ? <Text style={styles.meta}>📎</Text> : null}
+                {message.flagged ? <Text style={styles.flag}>⚑</Text> : null}
+              </View>
+              <Text numberOfLines={1} style={styles.preview}>
+                {message.preview}
               </Text>
-              {message.threadSize && message.threadSize > 1 ? (
-                <Text style={styles.meta}>{message.threadSize}</Text>
-              ) : null}
-              <Text style={styles.meta}>{message.dateLabel}</Text>
-            </View>
-            <View style={styles.line}>
-              <Text numberOfLines={1} style={[styles.subject, message.unread && styles.unread]}>
-                {subject}
-              </Text>
-              {message.hasAttachment ? <Text style={styles.meta}>📎</Text> : null}
-              {message.flagged ? <Text style={styles.flag}>⚑</Text> : null}
-            </View>
-            <Text numberOfLines={1} style={styles.preview}>
-              {message.preview}
-            </Text>
-          </Pressable>
+            </Pressable>
+            {renderActions?.(message.id)}
+          </View>
         );
       }}
     />
