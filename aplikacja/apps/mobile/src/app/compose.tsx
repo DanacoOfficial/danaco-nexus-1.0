@@ -27,6 +27,7 @@ import {
 } from '@nexus-mail/client-core';
 import { formatAddress, parseAddressList } from '@nexus-mail/domain';
 import type { Identity } from '@nexus-mail/jmap-client';
+import { ComposeAssistant } from '../components/compose-assistant';
 import { DateTimeField } from '../components/date-time-field';
 import { Screen } from '../components/screen';
 import { FailureState, LoadingState } from '../components/states';
@@ -417,6 +418,14 @@ function ComposeForm({
           value={fields.text}
           onChangeText={(text) => {
             session.update({ text });
+          }}
+        />
+        <ComposeAssistant
+          currentText={fields.text}
+          apply={(text, mode) => {
+            session.update({
+              text: mode === 'replace' || !fields.text ? text : `${fields.text}\n\n${text}`,
+            });
           }}
         />
         {fields.attachments.length > 0 ? (
