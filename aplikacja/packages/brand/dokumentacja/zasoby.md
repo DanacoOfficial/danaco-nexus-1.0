@@ -18,6 +18,13 @@ bo `apps/*` prowadzą inne zespoły.
 | `email/`                  | `signature-mark@{1,2,3}x.png`, `signature-logo@{1,2,3}x.png`, `avatar-organization-256.png`                                                                                                                                                                           | stopka wiadomości i awatar domyślny organizacji                                                                                                                            | MK-004         |
 | `bimi/`                   | `bimi.svg` (SVG Tiny PS, kwadrat, białe tło, bez masek)                                                                                                                                                                                                               | hosting pod adresem w rekordzie BIMI; certyfikat VMC jest zasobem zewnętrznym                                                                                              | MK-003         |
 
+## Pobieranie przez aplikacje web
+
+Account Center i panel administratora nie są aplikacjami instalowanymi, więc biorą z grupy `web/` tylko `favicon.svg`,
+`favicon-dark.svg`, `favicon.ico` i `apple-touch-icon.png` (do `public/icons/`), a z `svg/` plik `logo-mark.json` (do `public/brand/`);
+manifest dotyczy webmaila. Robi to `pnpm sync-brand` (`scripts/sync-web.mjs`) przed `dev` i `build`; pobrane pliki są w `.gitignore`
+aplikacji. Bez python3 i rsvg-convert skrypt ostrzega i zostawia aplikację bez znaku, a strony nie pokazują wtedy logo ani ikon.
+
 ## Zasady generowania
 
 - Rysunek dla bardzo małych rozmiarów (16 i 24 px) wybiera `glyphSmall` kierunku, jeżeli istnieje; w przeciwnym razie ten sam rysunek.
