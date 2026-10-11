@@ -1,0 +1,107 @@
+import { JmapMethodError, JmapNetworkError, JmapRequestError } from '@nexus-mail/jmap-client';
+import type { ClientMessageKey } from './messages.js';
+import { NoMailboxError } from './mail-token.js';
+import { OidcError } from './oidc.js';
+
+/** The person has to sign in again: no token, or the one held was refused after a renewal. */
+export class SignedOutError extends Error {
+  constructor() {
+    super('signed out');
+    this.name = 'SignedOutError';
+  }
+}
+
+/** The system key store refused to keep or return the tokens. */
+export class KeychainError extends Error {
+  constructor(detail: string) {
+    super(`key store: ${detail}`);
+    this.name = 'KeychainError';
+  }
+}
+
+/** Failure of the assistant service, already classified by `runAssistant`. */
+export class AssistantError extends Error {
+  constructor(readonly reason: 'interrupted' | 'unavailable' | 'rate-limited' | 'signed-out' | 'failed') {
+    super(`assistant: ${reason}`);
+    this.name = 'AssistantError';
+  }
+}
+
+/** Reasons the compose flow rejects a message before anything is sent. */
+export class ComposeError extends Error {
+  constructor(
+    readonly reason: 'no-recipient' | 'invalid-recipients' | 'no-identity' | 'no-mailbox',
+    readonly addresses: readonly string[] = [],
+  ) {
+    super(`compose: ${reason}`);
+    this.name = 'ComposeError';
+  }
+}
+
+export interface HumanError {
+  /** Text for the person, without technical detail. */
+  key: ClientMessageKey;
+  params?: Record<string, string>;
+  /** Trying again may help (network, server load); the screen then offers a retry action. */
+  retry: boolean;
+  /** The only way forward is the sign-in screen. */
+  signIn: boolean;
+}
+
+const plain = (key: ClientMessageKey, retry = false): HumanError => ({ key, retry, signIn: false });
+
+const METHOD_ERRORS: Record<string, HumanError> = {
+  overQuota: plain('errors.overQuota'),
+  tooLarge: plain('errors.tooLarge'),
+  notFound: plain('errors.notFound'),
+  forbidden: plain('errors.forbidden'),
+  rateLimit: plain('errors.rateLimited', true),
+  serverUnavailable: plain('errors.server', true),
+};
+
+/** Turns any failure of the clients into a message a person can act on (MK-113); technical text never reaches the screen. */
+export function describeError(error: unknown): HumanError {
+  if (error instanceof SignedOutError) return { key: 'errors.signedOut', retry: false, signIn: true };
+  if (error instanceof NoMailboxError) return plain('errors.noMailbox');
+  if (error instanceof KeychainError) return plain('errors.keychain');
+  if (error instanceof JmapNetworkError) return plain('errors.network', true);
+  if (error instanceof JmapRequestError) {
+    if (error.status === 401) return { key: 'errors.signedOut', retry: false, signIn: true };
+    if (error.status === 403) return plain('errors.forbidden');
+    if (error.status === 413) return plain('errors.tooLarge');
+    if (error.status === 429) return plain('errors.rateLimited', true);
+    if (error.status >= 500) return plain('errors.server', true);
+    return plain('errors.generic', true);
+  }
+  if (error instanceof JmapMethodError) return METHOD_ERRORS[error.type] ?? plain('errors.generic', true);
+  if (error instanceof OidcError) {
+    return error.reason === 'discovery' ? plain('errors.discovery', true) : plain('errors.signInFailed', true);
+  }
+  if (error instanceof ComposeError) {
+    switch (error.reason) {
+      case 'no-recipient':
+        return plain('errors.noRecipient');
+      case 'invalid-recipients':
+        return { key: 'errors.invalidRecipients', params: { list: error.addresses.join(', ') }, retry: false, signIn: false };
+      case 'no-identity':
+        return plain('errors.noIdentity');
+      case 'no-mailbox':
+        return plain('errors.noMailbox.drafts');
+    }
+  }
+  if (error instanceof AssistantError) {
+    switch (error.reason) {
+      case 'signed-out':
+        return { key: 'errors.signedOut', retry: false, signIn: true };
+      case 'rate-limited':
+        return plain('errors.assistantRateLimited');
+      case 'unavailable':
+        return plain('errors.assistantUnavailable');
+      case 'interrupted':
+        return plain('errors.assistantInterrupted', true);
+      case 'failed':
+        return plain('errors.generic', true);
+    }
+  }
+  return plain('errors.generic', true);
+}

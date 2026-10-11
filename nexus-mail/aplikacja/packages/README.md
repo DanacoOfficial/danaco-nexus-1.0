@@ -15,6 +15,7 @@ Zespół Nexus Mail (programiści i agenci) oraz bramka wydań Nexus Mail.
 | `README.md`      | ten opis                                                                             | zespół (git) | tak    |
 | `bff/`           | warstwa BFF z sesją i pośrednikiem JMAP                                              | zespół (git) | tak    |
 | `brand/`         | @nexus-mail/brand                                                                    | zespół (git) | tak    |
+| `client-core/`   | @nexus-mail/client-core: logika wspólna desktopu i mobile (logowanie, konto, poczta, kalendarz, asystent, push)      | zespół (git) | tak    |
 | `design-system/` | @nexus-mail/design-system                                                            | zespół (git) | tak    |
 | `domain/`        | model domeny poczty                                                                  | zespół (git) | tak    |
 | `i18n/`          | @nexus-mail/i18n: teksty, odmiana przez liczebnik, formatowanie dat i liczb (pl, en) | zespół (git) | tak    |

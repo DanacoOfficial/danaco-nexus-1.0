@@ -1,0 +1,232 @@
+import { forwardDraft, formatAddress, parseAddressList, replyDraft } from '@nexus-mail/domain';
+import type { DraftInput, Identity, MailApi } from '@nexus-mail/jmap-client';
+import { ComposeError } from './errors.js';
+import type { ClientTranslator } from './messages.js';
+import type { MessageView } from './message-view.js';
+
+/** Seconds a sent message waits in the server queue so "Undo" can still cancel it. */
+export const UNDO_SECONDS = 10;
+
+export type AttachmentRef = NonNullable<DraftInput['attachments']>[number];
+
+/** The form of a message being written, as the compose screens edit it. */
+export interface ComposeFields {
+  identityId: string;
+  to: string;
+  cc: string;
+  bcc: string;
+  subject: string;
+  text: string;
+  inReplyTo: string[];
+  references: string[];
+  attachments: AttachmentRef[];
+}
+
+export function emptyFields(identityId: string): ComposeFields {
+  return { identityId, to: '', cc: '', bcc: '', subject: '', text: '', inReplyTo: [], references: [], attachments: [] };
+}
+
+/** Signature appended below the cursor of a new message. */
+function withSignature(text: string, identity: Pick<Identity, 'textSignature'> | undefined): string {
+  const signature = identity?.textSignature.trim();
+  return signature ? `${text}\n\n-- \n${signature}` : text;
+}
+
+export function newFields(identity: Identity): ComposeFields {
+  return { ...emptyFields(identity.id), text: withSignature('', identity) };
+}
+
+export function replyFields(
+  original: MessageView,
+  identity: Identity,
+  all: boolean,
+  t: ClientTranslator,
+): ComposeFields {
+  const own = [identity.email];
+  const draft = replyDraft(
+    {
+      from: original.from ? [original.from] : null,
+      replyTo: original.replyTo.length > 0 ? original.replyTo : null,
+      to: original.to,
+      cc: original.cc,
+      subject: original.subject,
+      messageId: original.messageId,
+      references: original.references,
+      sentAt: original.sentAt,
+      receivedAt: original.receivedAt,
+    },
+    own,
+    all,
+    original.text,
+    (sender, date) => t.t('compose.quoteHeader', { sender, date: t.formatDate(date, 'dateTime') }),
+  );
+  return {
+    ...emptyFields(identity.id),
+    to: draft.to.map(formatAddress).join(', '),
+    cc: draft.cc.map(formatAddress).join(', '),
+    subject: draft.subject,
+    text: withSignature(draft.quotedText, identity),
+    inReplyTo: draft.inReplyTo,
+    references: draft.references,
+  };
+}
+
+export function forwardFields(original: MessageView, identity: Identity, t: ClientTranslator): ComposeFields {
+  const forwarded = forwardDraft(
+    { from: original.from ? [original.from] : null, to: original.to, subject: original.subject, sentAt: original.sentAt, receivedAt: original.receivedAt },
+    original.text,
+    ({ from, to, date, subject }) =>
+      t.t('compose.forwardHeader', { from, to, date: t.formatDate(date, 'dateTime'), subject }),
+  );
+  return {
+    ...emptyFields(identity.id),
+    subject: forwarded.subject,
+    text: withSignature(forwarded.text, identity),
+    attachments: original.attachments.map((attachment) => ({
+      blobId: attachment.blobId,
+      type: attachment.type,
+      name: attachment.name,
+      size: attachment.size,
+    })),
+  };
+}
+
+/** Pre-filled fields of a `mailto:` link (RFC 6068). */
+export function mailtoFields(url: string, identity: Identity): ComposeFields | null {
+  const parsed = URL.parse(url);
+  if (parsed?.protocol !== 'mailto:') return null;
+  const header = (name: string) => parsed.searchParams.get(name) ?? '';
+  const list = (...values: string[]) => values.filter((value) => value !== '').join(', ');
+  return {
+    ...emptyFields(identity.id),
+    to: list(decodeURIComponent(parsed.pathname), header('to')),
+    cc: header('cc'),
+    bcc: header('bcc'),
+    subject: header('subject'),
+    text: withSignature(header('body'), identity),
+  };
+}
+
+/**
+ * Validates the form and turns it into a JMAP draft; throws what the person has to fix. A draft being saved
+ * (`forDraft`) may be incomplete: it needs no recipients and keeps the valid ones when some are mistyped.
+ */
+export function toDraftInput(
+  fields: ComposeFields,
+  identities: readonly Identity[],
+  options: { forDraft?: boolean } = {},
+): DraftInput {
+  const identity = identities.find((entry) => entry.id === fields.identityId);
+  if (!identity) throw new ComposeError('no-identity');
+  const to = parseAddressList(fields.to);
+  const cc = parseAddressList(fields.cc);
+  const bcc = parseAddressList(fields.bcc);
+  const invalid = [...to.invalid, ...cc.invalid, ...bcc.invalid];
+  if (!options.forDraft) {
+    if (invalid.length > 0) throw new ComposeError('invalid-recipients', invalid);
+    if (to.valid.length + cc.valid.length + bcc.valid.length === 0) throw new ComposeError('no-recipient');
+  }
+  return {
+    identity: { name: identity.name, email: identity.email },
+    to: to.valid,
+    cc: cc.valid,
+    bcc: bcc.valid,
+    subject: fields.subject,
+    textBody: fields.text,
+    ...(fields.inReplyTo.length > 0 ? { inReplyTo: fields.inReplyTo } : {}),
+    ...(fields.references.length > 0 ? { references: fields.references } : {}),
+    ...(fields.attachments.length > 0 ? { attachments: fields.attachments } : {}),
+  };
+}
+
+/** A draft that nobody has typed anything into is not worth saving. */
+export function isBlank(fields: ComposeFields): boolean {
+  return (
+    [fields.to, fields.cc, fields.bcc, fields.subject].every((value) => value.trim() === '') &&
+    fields.attachments.length === 0 &&
+    fields.text.trim().replace(/^-- [\s\S]*$/, '').trim() === ''
+  );
+}
+
+export interface Folders {
+  drafts: string;
+  sent: string;
+}
+
+type ComposerApi = Pick<MailApi, 'saveDraft' | 'submit' | 'cancelSubmission' | 'updateEmails' | 'destroyEmails'>;
+
+/**
+ * Saves drafts and sends. The server holds every submission for the undo window (or until the chosen
+ * time), so cancelling still works when the app is closed right after "Send".
+ */
+export class Composer {
+  private draftId: string | null = null;
+  private readonly submitted = new Map<string, string>();
+
+  constructor(
+    private readonly api: ComposerApi,
+    private readonly folders: Folders,
+    private readonly now: () => Date = () => new Date(),
+  ) {}
+
+  get savedDraft(): string | null {
+    return this.draftId;
+  }
+
+  /** Continues editing a draft that already exists on the server (opened from the Drafts folder). */
+  adopt(draftId: string): void {
+    this.draftId = draftId;
+  }
+
+  async saveDraft(draft: DraftInput): Promise<string> {
+    this.draftId = await this.api.saveDraft(draft, this.folders.drafts, this.draftId ?? undefined);
+    return this.draftId;
+  }
+
+  /** Removes the saved draft, if any (the person discarded the message). */
+  async discard(): Promise<void> {
+    if (!this.draftId) return;
+    const id = this.draftId;
+    this.draftId = null;
+    await this.api.destroyEmails([id]);
+  }
+
+  async send(
+    draft: DraftInput,
+    identityId: string,
+    sendAt?: Date,
+  ): Promise<{ submissionId: string; releaseAt: Date }> {
+    const emailId = await this.saveDraft(draft);
+    const releaseAt = sendAt ?? new Date(this.now().getTime() + UNDO_SECONDS * 1000);
+    const recipients = [...draft.to, ...(draft.cc ?? []), ...(draft.bcc ?? [])].map((address) => address.email);
+    const submissionId = await this.api.submit({
+      emailId,
+      identityId,
+      draftsMailboxId: this.folders.drafts,
+      sentMailboxId: this.folders.sent,
+      sendAt: sendAt
+        ? { at: sendAt, from: draft.identity.email, recipients }
+        : { holdForSeconds: UNDO_SECONDS, from: draft.identity.email, recipients },
+    });
+    this.submitted.set(submissionId, emailId);
+    this.draftId = null;
+    return { submissionId, releaseAt };
+  }
+
+  /** Cancels a waiting submission and returns the message to Drafts (submitting had moved it to Sent). */
+  async undo(submissionId: string): Promise<boolean> {
+    if (!(await this.api.cancelSubmission(submissionId))) return false;
+    const emailId = this.submitted.get(submissionId);
+    if (emailId) {
+      await this.api.updateEmails({
+        [emailId]: {
+          [`mailboxIds/${this.folders.sent}`]: null,
+          [`mailboxIds/${this.folders.drafts}`]: true,
+          'keywords/$draft': true,
+        },
+      });
+      this.draftId = emailId;
+    }
+    return true;
+  }
+}
