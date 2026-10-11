@@ -51,6 +51,9 @@ Zespół Nexus Mail (programiści i agenci) oraz bramka wydań Nexus Mail.
 | `0053-reguly-sieve-v2-i-autoresponder.md` | ADR-0053: Reguły Sieve z wieloma warunkami i autoresponder wewnętrzny/zewnętrzny | zespół (git) | tak |
 | `0054-delegacje-jmap-sharing.md` | ADR-0054: Delegacje skrzynki przez JMAP Sharing i wysyłanie w imieniu właściciela | zespół (git) | tak |
 | `0055-druk-wiadomosci-bez-skryptow-w-tresci.md` | ADR-0055: Druk wiadomości bez skryptów w treści | zespół (git) | tak |
+| `0070-konta-zewnetrzne-w-plaszczyznie-sterowania.md` | ADR-0070: Konta zewnętrzne obsługuje serwer, w tym webmail | zespół (git) | tak |
+| `0071-asystent-nexusa-jako-dostawca-copilota.md` | ADR-0071: Copilot korzysta z asystenta Nexusa, brama modeli zostaje dla trybu lokalnego | zespół (git) | tak |
+| `0072-tryb-lokalny-asystenta-i-zadania-copilota.md` | ADR-0072: Tryb lokalny asystenta per osoba i organizacja, zadania kalendarza i produktywności | zespół (git) | tak |
 | `0033-antyspam.md` | ADR-0033: Antyspam: ustawienia domyślne Stalwarta, greylisting wyłączony | zespół (git) | tak |
 | `0034-bez-helm-terraform-i-kopii.md` | ADR-0034: Bez Helm, Terraform i kopii zapasowych produkcji | zespół (git) | tak |
 | `0035-mta-sts-i-autokonfiguracja-domen-klientow.md` | ADR-0035: MTA-STS i autokonfiguracja klientów dla domen klientów | zespół (git) | tak |

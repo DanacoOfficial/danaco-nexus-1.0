@@ -12,7 +12,10 @@ Każda usługa z własnym API ma dokument OpenAPI 3.1 w repozytorium; zgodność
 
 Płaszczyzna sterowania poza trasami kont i domen udostępnia raporty DMARC i TLS-RPT (`/v1/reports/*`), kolejkę (`/v1/queue`), monitoring
 (`/v1/monitoring`), dokumenty domen klientów (`/.well-known/mta-sts.txt`, `/mail/config-v1.1.xml`, `/autodiscover/autodiscover.xml`),
-odbiornik wylogowania z Home (`/v1/auth/backchannel-logout`) i eksport skrzynki (`/v1/me/mailboxes/{id}/export`); admin-api — trasy
+odbiornik wylogowania z Home (`/v1/auth/backchannel-logout`), eksport skrzynki (`/v1/me/mailboxes/{id}/export`), konta zewnętrzne osoby
+(`/v1/me/external-accounts`: możliwości, wykrywanie ustawień, dodanie z hasłem, logowanie OAuth `oauth/start|complete|cancel`, foldery,
+wiadomości, akcje, wysyłka, wspólna skrzynka `unified`; ADR-0070) oraz reguła trybu lokalnego asystenta (`/v1/me/assistant-policy`
+i `/v1/organizations/{id}/assistant-policy`; ADR-0072); admin-api — trasy `organizations/{org}/assistant-policy` i
 `/v1/platform/*` (monitoring, audyt, kolejka, administratorzy platformy). Pełny wykaz: `serwer/README.md` i dokumenty OpenAPI.
 
 ## Wspólne zasady

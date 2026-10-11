@@ -1,6 +1,6 @@
 # ADR-0024: Brama modeli i uwierzytelnianie asystenta
 
-- Status: przyjęta; tokeny wywołujących to tokeny Nexus Home (ADR-0031)
+- Status: przyjęta; tokeny wywołujących to tokeny Nexus Home (ADR-0031); dostawcy modeli i tryb lokalny (punkty 1 i 6) zmienione przez ADR-0071 i ADR-0072
 - Data: 2026-09-30
 - Faza: F12 (asystent — w UI „Copilot”, w kodzie `assistant`, ADR-0012)
 

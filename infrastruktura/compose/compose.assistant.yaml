@@ -1,5 +1,7 @@
-# The assistant ("Copilot", ADR-0024) with a local model: docker compose -f compose.yaml -f compose.assistant.yaml up -d
-# Without this file the webmail has no ASSISTANT_URL and shows no assistant.
+# The assistant ("Copilot", ADR-0071) with a local model: docker compose -f compose.yaml -f compose.assistant.yaml up -d
+# Without this file the webmail has no ASSISTANT_URL and shows no assistant. By default only the local model
+# answers; set ASSISTANT_PROVIDERS=nexus,ollama, ASSISTANT_LOCAL_ONLY=false and NEXUS_API_URL to use the
+# Nexus assistant with the person's token as well.
 services:
   assistant:
     image: ${REGISTRY:-nexus-mail}/assistant:${TAG:-dev}
@@ -13,6 +15,8 @@ services:
       NODE_ENV: production
       HOST: 0.0.0.0
       HOME_ISSUER: ${HOME_URL}
+      CONTROL_PLANE_URL: http://control-plane:13002
+      NEXUS_API_URL: ${NEXUS_API_URL:-}
       ASSISTANT_PROVIDERS: ${ASSISTANT_PROVIDERS:-ollama}
       ASSISTANT_LOCAL_ONLY: ${ASSISTANT_LOCAL_ONLY:-true}
       OLLAMA_URL: http://ollama:11434
