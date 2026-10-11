@@ -1,0 +1,4 @@
+/* Panel konta: sekcja „Zalogowane przeglądarki”. Wszystkie klasy z przedrostkiem panel-sesje-. */
+
+.panel-sesje-komunikat:empty { display: none; }
+.panel-sesje-zawartosc { display: grid; gap: 16px; margin-top: 16px; }

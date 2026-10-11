@@ -75,7 +75,9 @@ systemd zdjąłby cudzysłowy z JSON-a.
 
 Pozostałe zmienne (`NEXUS_HOME_KLUCZE_APLIKACJI`, `NEXUS_HOME_PLATNOSCI_CENY` i inne
 z `dokumentacja/platnosci/README.md`, `NEXUS_HOME_SYNC_ODSTEP_S` — co ile sekund proces sprawdza kolejkę
-usunięć Sync, domyślnie 60) dopisuje koordynator, gdy są potrzebne. `NEXUS_HOME_POWROT_DOZWOLONE`
+usunięć Sync, domyślnie 60) dopisuje koordynator, gdy są potrzebne. Zmienne bezpieczeństwa kont (`NEXUS_HOME_MFA_*`, `NEXUS_HOME_WEBAUTHN_*`, `NEXUS_HOME_TURNSTILE_*`,
+`NEXUS_HOME_SSO_*`, `NEXUS_HOME_OIDC_WYLOGOWANIE_ZAPLECZA`) opisuje `dokumentacja/runbook.md`, rozdz. 12.
+`NEXUS_HOME_POWROT_DOZWOLONE`
 to początki adresów aplikacji, do których logowanie i zakładanie konta wracają z parametru `next`,
 np. `'["https://app.danaco-nexus.pl"]'`; bez niej wolno wracać tylko na ścieżki tej witryny.
 `NEXUS_HOME_APLIKACJE_WEJSCIA` to adresy wejścia do wydanych aplikacji, np.

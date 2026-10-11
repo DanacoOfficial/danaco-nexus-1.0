@@ -27,7 +27,8 @@ Home ignorował `prompt=login`, `max_age` i `acr`, a token nie mówił, jak uży
 | 8 | `prompt=login` i `max_age` kończą się ponownym logowaniem ze znacznikiem `wymus_od` podpisanym kluczem wystawcy | zapobiega pętli i podrobieniu znacznika przez użytkownika |
 | 9 | Limity prób w bazie (wiersz na nieudaną próbę, własna transakcja), nie w Valkey | Home nie ma Valkey w konfiguracji ani w zależnościach; baza jest wspólna dla procesów |
 | 10 | Captcha Cloudflare Turnstile przy rejestracji, wyłączona bez klucza witryny; brak sekretu albo awaria usługi odrzuca rejestrację | zasób zewnętrzny (konto Cloudflare) nie blokuje pracy; kontrola włączona nie ma luki przy awarii |
-| 11 | Punkt wpięcia dziennika `zdarzenia_logowania.zapisz` o podpisie dziennika bezpieczeństwa strumienia sesji | scalenie obu gałęzi wymaga podmiany jednego ciała funkcji |
+| 11 | Punkt wpięcia `zdarzenia_logowania.zapisz` deleguje do `dziennik_bezpieczenstwa.zapisz` (ADR-0004); zdarzenie bez rozpoznanego konta trafia tylko do dziennika aplikacji | jeden dziennik konta; model dziennika wymaga konta |
+| 12 | Logowanie kontem zewnętrznym (ADR-0005) nie omija drugiego składnika: konto z TOTP po SSO dostaje wyzwanie ze znacznikiem `sso`, a sesja ma `amr` `fed otp mfa` albo `fed hwk user mfa` | rozstrzygnięcie koordynatora nr 10; sesja SSO bez drugiego składnika ma `amr` `fed` |
 
 ## Konsekwencje
 

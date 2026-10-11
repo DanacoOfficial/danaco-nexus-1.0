@@ -1,0 +1,4 @@
+/* Panel konta: sekcja „Konta zewnętrzne”. Wszystkie klasy z przedrostkiem panel-polaczenia-. */
+
+.panel-polaczenia-komunikat:empty { display: none; }
+.panel-polaczenia-zawartosc { display: grid; gap: 16px; margin-top: 16px; }

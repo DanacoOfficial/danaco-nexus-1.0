@@ -24,6 +24,11 @@ Zespół Nexus Home (programiści i agenci) oraz bramka wydań Nexus Home.
 | `test_konto.py` | Konta Nexus Home: rejestracja, logowanie, profil, hasło, limity prób i sesje | zespół (git) | tak |
 | `test_konto_dane.py` | Konta: zgody przy rejestracji, plan w profilu, dane nabywcy, zmiana adresu e-mail, eksport danych, formularz kontaktowy i wykaz aplikacji | zespół (git) | tak |
 | `test_kredyty.py` | Kredyty konta: księga, przydział z planu, obciążenie za pracę i zatrzymanie pustego konta | zespół (git) | tak |
+| `test_dwuetapowe.py` | Drugi składnik: TOTP, kody zapasowe, klucze dostępu, trwałe limity prób, captcha, `prompt`/`max_age`/`acr`/`amr` | zespół (git) | tak |
+| `test_dziennik.py` | Sesje w przeglądarkach i dziennik bezpieczeństwa konta, blokada konta i wiadomości za przełącznikiem | zespół (git) | tak |
+| `test_sso.py` | Logowanie Google i Microsoft: przebieg, powiązania, konta nowe i istniejące | zespół (git) | tak |
+| `test_saml.py` | SAML organizacji: konfiguracja, metadane, wyłączony odbiór odpowiedzi | zespół (git) | tak |
+| `test_wylogowanie_zaplecza.py` | Wylogowanie jednokrotne: tokeny, kolejka, ponowienia, polecenie kontroli | zespół (git) | tak |
 | `test_marza.py` | Raport marży planów: parametry kosztu, zestawienie tygodniowe, polecenie `marza` | zespół (git) | tak |
 | `test_podpis.py` | Podpis webhooka Stripe: okno czasu, wiele podpisów, treść surowa | zespół (git) | tak |
 | `test_oidc.py` | Dostawca OIDC Nexus Home: authorize z PKCE, token z rotacją, userinfo, revoke, end-session | zespół (git) | tak |

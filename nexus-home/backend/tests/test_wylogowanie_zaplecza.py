@@ -317,3 +317,15 @@ def test_konfiguracja_odrzuca_adres_nieznanego_klienta_i_http() -> None:
         Settings(oidc_wylogowanie_zaplecza={"obcy": ODBIORCA})
     with pytest.raises(ValueError, match="niedozwolony adres"):
         Settings(oidc_wylogowanie_zaplecza={DESKTOP: "http://odbiorca.example.test/wyloguj"})
+
+
+def test_polecenie_kontroli_wylogowan_zglasza_brak_adresow_i_pusta_kolejke(
+    settings: Settings, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from nexus_home import cli
+
+    monkeypatch.setattr(cli, "get_settings", lambda: settings)
+    opis, kod = asyncio.run(cli._wylogowania_zaplecza("kontrola"))
+    assert kod == 0 and "oczekujące 0" in opis and "nie są ustawione" in opis
+    opis, kod = asyncio.run(cli._wylogowania_zaplecza("ponow"))
+    assert kod == 1 and "Wysyłka wyłączona" in opis

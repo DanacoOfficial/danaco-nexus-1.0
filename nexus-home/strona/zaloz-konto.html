@@ -11,6 +11,7 @@
 <link rel="stylesheet" href="css/strona.css">
 <link rel="stylesheet" href="css/konto.css">
 <link rel="stylesheet" href="komponenty/captcha-turnstile/captcha-turnstile.css">
+<link rel="stylesheet" href="komponenty/logowanie-zewnetrzne/logowanie-zewnetrzne.css">
 <script type="module" src="js/zaloz-konto.js"></script>
 </head>
 <body>
@@ -63,6 +64,7 @@
       <button class="przycisk przycisk--glowny" type="submit" data-zajety="Zakładam konto…">Załóż konto</button>
       <p class="link-wiersz link-wiersz--srodek">Masz już konto? <a href="zaloguj" data-link-next>Zaloguj się</a></p>
     </form>
+    <div data-komponent="logowanie-zewnetrzne" hidden></div>
   </div>
 </main>
 </body>
