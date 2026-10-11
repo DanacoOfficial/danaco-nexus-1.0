@@ -54,7 +54,8 @@ sudo dnf install nexus-one
   adresie, nie sprawdzono.
 
 ## Czego jeszcze nie ma
-macOS (BLOCKERS B-09), Android (B-10), podpis instalatora Windows (B-05), Google Safe Browsing
+macOS (kod i skrypty są, brak Maca i konta Apple: BLOCKERS B-09, ADR-0056), Android (kod i skrypty są, nie zbudowano: B-10,
+`docs/android-plan.md`), Windows ARM64 i Linux arm64 (B-17, ADR-0057), podpis instalatora Windows (B-05), Google Safe Browsing
 wymaga klucza Google w konfiguracji budowy. Na Windows aktualizacje automatyczne (ADR-0050) mają kod i skrypty,
 ale nie zostały zbudowane ani sprawdzone w maszynie Windows; do tego czasu nowszą wersję instaluje się ręcznie
 pełnym instalatorem. Na Linuksie aktualizuje `apt upgrade` / `dnf upgrade`. Publiczna instrukcja dla użytkowników

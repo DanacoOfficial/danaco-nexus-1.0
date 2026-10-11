@@ -11,9 +11,11 @@ Drzewo Chromium leży obok (`../chromium/src`), a to repozytorium jest w nim wid
 | `services/` | wbudowana konfiguracja usług Nexus (Gaia → Nexus Account, Sync → Nexus Sync, ADR-0019) |
 | `browser/` | kod przeglądarki Nexus i testy zachowania dodanego łatkami |
 | `app/` | zasoby tekstowe GRIT (`strings.json` → `nexus_strings.grd`, tłumaczenia `.xtb`) |
-| `build/args/` | argumenty GN wariantów: Linux x64/arm64, Windows x64/arm64, macOS x64/arm64 |
+| `build/args/` | argumenty GN wariantów: Linux x64/arm64, Windows x64/arm64, macOS x64/arm64, Android arm64/x64 |
+| `build/android/` | `fastlane/Fastfile` wysyłki AAB do Google Play |
 | `build/config/` | argumenty GN Nexus (adresy usług) |
-| `scripts/` | `sync.sh`, `apply-patches.sh`, `export-patches.sh`, `build.sh`, `package.sh` (Linux), `package-windows.sh`, `sign-windows.sh`, `rebrand-strings.py`, `generate-strings.py`, `syntax-check.py` |
+| `scripts/` | `sync.sh`, `apply-patches.sh`, `export-patches.sh`, `build.sh`, `package.sh` (Linux), `package-windows.sh`, `package-macos.sh` (na Macu), `package-android.sh`, `publish-play.sh`, `sign-windows.sh`, `update-chromium.py`, `rebrand-strings.py`, `generate-strings.py`, `syntax-check.py` |
+| `browser/android/` | konto Nexus na Androidzie: JNI, Keystore, delegat kont tożsamości, aktywności asystenta i plików (`docs/android-plan.md`) |
 
 ## Praca z łatkami
 
