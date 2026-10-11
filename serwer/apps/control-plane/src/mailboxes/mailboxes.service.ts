@@ -299,6 +299,10 @@ export class MailboxesService {
     const suspended = (await this.stalwart.account(row.id))?.suspended ?? false;
     await this.stalwart.setRestrictions(row.id, { suspended, legalHold });
     await this.store.setLegalHold(row.id, legalHold);
+    // Trash and Junk are emptied by the server on its own, which no per-account permission stops (ADR-0037).
+    await this.stalwart.setTrashExpungeAfter(
+      (await this.store.hasLegalHold()) ? null : this.config.TRASH_EXPUNGE_DAYS * DAY_MS,
+    );
     await this.store.audit({
       actor,
       action: legalHold ? 'mailbox.hold' : 'mailbox.release',

@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { SQL_POOL, type SqlPool } from '../database/database.js';
+import { inTransaction, SQL_POOL, type SqlPool } from '../database/database.js';
 import { DomainProblem } from '../problem.js';
 import { PushStore } from '../push/push.store.js';
 import { CLOCK, type Clock, LOGOUT_TOKEN_VERIFIER, type LogoutTokenVerifier } from '../tokens.js';
@@ -32,28 +32,38 @@ export class RevocationsService {
     await this.db.query('DELETE FROM revoked_sessions WHERE revoked_at < $1', [
       new Date(now.getTime() - REMEMBER_MS),
     ]);
-    const known = await this.db.query('SELECT 1 AS seen FROM logout_tokens WHERE jti = $1', [claims.jti]);
-    if (known.rows.length > 0) return;
-    await this.db.query('INSERT INTO logout_tokens (jti, seen_at) VALUES ($1, $2)', [claims.jti, now]);
-    if (claims.sessionId !== null) {
-      // One session ended: mail tokens issued for that `sid` stop being accepted, other sessions stay.
-      await this.db.query(
-        `INSERT INTO revoked_sessions (session_id, revoked_at) VALUES ($1, $2)
-         ON CONFLICT (session_id) DO NOTHING`,
-        [claims.sessionId, now],
+    await inTransaction(this.db, async (client) => {
+      const first = await client.query(
+        'INSERT INTO logout_tokens (jti, seen_at) VALUES ($1, $2) ON CONFLICT (jti) DO NOTHING RETURNING jti',
+        [claims.jti, now],
       );
-      // Notifications of a session that ended stop with it.
-      await this.push.removeOfSession(claims.sessionId);
-    }
-    if (claims.subject === null) return;
-    await this.push.removeOfSubjectUntil(claims.subject, claims.issuedAt);
-    const current = await this.revokedAt(claims.subject);
-    if (current && current >= claims.issuedAt) return;
-    await this.db.query(
-      `INSERT INTO session_revocations (subject, revoked_at) VALUES ($1, $2)
-       ON CONFLICT (subject) DO UPDATE SET revoked_at = EXCLUDED.revoked_at`,
-      [claims.subject, claims.issuedAt],
-    );
+      if (first.rows.length === 0) return;
+      if (claims.sessionId !== null) {
+        // A token that names a session ends that session alone, whether or not it also names the account
+        // (OpenID Connect Back-Channel Logout 1.0, §2.4): mail tokens issued for the `sid` stop being accepted,
+        // other sessions stay, and so do the account's other devices.
+        await client.query(
+          `INSERT INTO revoked_sessions (session_id, revoked_at) VALUES ($1, $2)
+           ON CONFLICT (session_id) DO NOTHING`,
+          [claims.sessionId, now],
+        );
+        await this.push.removeOfSession(claims.sessionId, client);
+        return;
+      }
+      if (claims.subject === null) return;
+      await this.push.removeOfSubjectUntil(claims.subject, claims.issuedAt, client);
+      const current = await client.query<{ revoked_at: Date | string }>(
+        'SELECT revoked_at FROM session_revocations WHERE subject = $1',
+        [claims.subject],
+      );
+      const revoked = current.rows[0]?.revoked_at;
+      if (revoked !== undefined && new Date(revoked) >= claims.issuedAt) return;
+      await client.query(
+        `INSERT INTO session_revocations (subject, revoked_at) VALUES ($1, $2)
+         ON CONFLICT (subject) DO UPDATE SET revoked_at = EXCLUDED.revoked_at`,
+        [claims.subject, claims.issuedAt],
+      );
+    });
   }
 
   async revokedAt(subject: string): Promise<Date | null> {

@@ -101,6 +101,33 @@ export class ExternalAccountsService {
     private readonly audit: ControlPlaneStore,
   ) {}
 
+  /**
+   * Periodic job: seals again, with the current master key, the credentials that were sealed with an older one,
+   * so that a rotated key can be retired. A value another request changed meanwhile is left for the next run.
+   */
+  async resealCredentials(): Promise<{ checked: number; resealed: number; failed: number }> {
+    const run = { checked: 0, resealed: 0, failed: 0 };
+    const vault = this.runtime.vault;
+    if (!vault) return run;
+    let after: string | null = null;
+    for (;;) {
+      const page = await this.store.credentialsAfter(after, 100);
+      for (const account of page) {
+        run.checked += 1;
+        try {
+          if (!vault.needsResealing(account.id, account.credentials)) continue;
+          const sealed = vault.seal(account.id, vault.open(account.id, account.credentials));
+          if (await this.store.resealCredentials(account.id, account.credentials, sealed)) run.resealed += 1;
+        } catch {
+          run.failed += 1;
+        }
+      }
+      const last = page.at(-1);
+      if (page.length < 100 || !last) return run;
+      after = last.id;
+    }
+  }
+
   capabilities(): ExternalCapabilities {
     const enabled = this.runtime.vault !== null && this.config.EXTERNAL_ACCOUNTS_MAX > 0;
     return {

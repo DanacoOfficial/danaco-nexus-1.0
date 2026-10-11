@@ -120,7 +120,8 @@ export class EwsProvider implements MailProvider {
       throw new ConnectorError('unreachable', 'The Exchange server did not answer.');
     }
     const text = await response.text();
-    if (!response.ok && response.status !== 500) throw statusError(response.status);
+    if (!response.ok && response.status !== 500)
+      throw statusError(response.status, response.status === 403 ? text.slice(0, 2000) : '');
     const document = parseXml(text);
     if (find(document, 'Fault'))
       throw new ConnectorError('protocol', 'The Exchange server returned a fault.');

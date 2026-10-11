@@ -107,6 +107,8 @@ export class ConnectorError extends Error {
   constructor(
     readonly code: ConnectorErrorCode,
     message: string,
+    /** HTTP status of the provider's answer, when the failure came from one. */
+    readonly status?: number,
   ) {
     super(message);
     this.name = 'ConnectorError';
