@@ -22,6 +22,8 @@ export const WebConfigSchema = z.object({
   SESSION_TTL_DAYS: z.coerce.number().int().min(1).max(90).default(14),
   /** Base URL of the assistant service (ADR-0024); without it the webmail offers no assistant. */
   ASSISTANT_URL: z.url().optional(),
+  /** Public host of the mail server for programs outside Nexus (IMAP, SMTP, CalDAV, CardDAV); default `mail.` plus the mailbox domain. */
+  MAIL_PUBLIC_HOST: z.string().min(3).optional(),
 });
 
 export type WebConfig = z.output<typeof WebConfigSchema>;

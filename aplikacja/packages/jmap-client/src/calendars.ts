@@ -412,3 +412,23 @@ export class CalendarApi {
     firstFailure(response.notDestroyed?.[id]);
   }
 }
+
+export type CalendarAccess = 'free-busy' | 'read' | 'write';
+
+/** The rights each level of sharing grants, from least to most. */
+export const CALENDAR_ACCESS: Record<CalendarAccess, CalendarRights> = {
+  'free-busy': { mayReadFreeBusy: true },
+  read: { mayReadFreeBusy: true, mayReadItems: true },
+  write: { mayReadFreeBusy: true, mayReadItems: true, mayWriteAll: true, mayWriteOwn: true, mayRSVP: true },
+};
+
+/** The level of sharing the given rights amount to. */
+export function accessOf(rights: CalendarRights | null | undefined): CalendarAccess {
+  if (rights?.mayWriteAll || rights?.mayWriteOwn) return 'write';
+  return rights?.mayReadItems ? 'read' : 'free-busy';
+}
+
+/** Whether the person may add and change events in the calendar: own calendars carry no rights list. */
+export function canWrite(calendar: Pick<Calendar, 'myRights'>): boolean {
+  return !calendar.myRights || Boolean(calendar.myRights.mayWriteAll || calendar.myRights.mayWriteOwn);
+}

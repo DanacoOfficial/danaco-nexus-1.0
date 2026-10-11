@@ -26,7 +26,9 @@ type NoteStore = Pick<
 >;
 
 const hasParticipants = (event: { participants?: unknown } | undefined): boolean =>
-  event?.participants !== undefined && event.participants !== null && Object.keys(event.participants).length > 0;
+  event?.participants !== undefined &&
+  event.participants !== null &&
+  Object.keys(event.participants).length > 0;
 
 const NOTHING: PushResult<never> = { created: {}, failures: {} };
 
@@ -47,7 +49,9 @@ export function calendarListBackend(api: Pick<CalendarApi, 'calendarList'>): Col
   return readOnly(() => api.calendarList());
 }
 
-export function addressBookBackend(api: Pick<ContactsApi, 'addressBookList'>): CollectionBackend<AddressBook> {
+export function addressBookBackend(
+  api: Pick<ContactsApi, 'addressBookList'>,
+): CollectionBackend<AddressBook> {
   return readOnly(() => api.addressBookList());
 }
 
@@ -68,7 +72,13 @@ export function calendarEventBackend(api: EventsApi): CollectionBackend<Calendar
     async pull(since): Promise<PullResult<CalendarEvent>> {
       if (since === null) {
         const everything = await api.allObjects();
-        return { state: everything.state, upserts: everything.list, removed: [], replaceAll: true, hasMore: false };
+        return {
+          state: everything.state,
+          upserts: everything.list,
+          removed: [],
+          replaceAll: true,
+          hasMore: false,
+        };
       }
       const changes = await api.eventChanges(since);
       const ids = [...changes.created, ...changes.updated];
@@ -91,7 +101,11 @@ export function calendarEventBackend(api: EventsApi): CollectionBackend<Calendar
       const outcome = await api.setEvents(
         {
           ...(batch.create.length > 0
-            ? { create: Object.fromEntries(batch.create.map((entry) => [entry.id, entry.value as EventInput])) }
+            ? {
+                create: Object.fromEntries(
+                  batch.create.map((entry) => [entry.id, entry.value as EventInput]),
+                ),
+              }
             : {}),
           ...(batch.update.length > 0
             ? { update: Object.fromEntries(batch.update.map((entry) => [entry.id, entry.patch])) }
@@ -109,7 +123,9 @@ export function calendarEventBackend(api: EventsApi): CollectionBackend<Calendar
       }
       return {
         created,
-        failures: Object.fromEntries(Object.entries(outcome.failures).map(([id, failure]) => [id, failure.type])),
+        failures: Object.fromEntries(
+          Object.entries(outcome.failures).map(([id, failure]) => [id, failure.type]),
+        ),
       };
     },
   };
@@ -120,7 +136,13 @@ export function contactCardBackend(api: CardsApi): CollectionBackend<ContactCard
     async pull(since): Promise<PullResult<ContactCard>> {
       if (since === null) {
         const everything = await api.allCards();
-        return { state: everything.state, upserts: everything.list, removed: [], replaceAll: true, hasMore: false };
+        return {
+          state: everything.state,
+          upserts: everything.list,
+          removed: [],
+          replaceAll: true,
+          hasMore: false,
+        };
       }
       const changes = await api.cardChanges(since);
       const ids = [...changes.created, ...changes.updated];
@@ -137,7 +159,11 @@ export function contactCardBackend(api: CardsApi): CollectionBackend<ContactCard
     async push(batch: PushBatch<ContactCard>): Promise<PushResult<ContactCard>> {
       const outcome = await api.setCards({
         ...(batch.create.length > 0
-          ? { create: Object.fromEntries(batch.create.map((entry) => [entry.id, entry.value as ContactInput])) }
+          ? {
+              create: Object.fromEntries(
+                batch.create.map((entry) => [entry.id, entry.value as ContactInput]),
+              ),
+            }
           : {}),
         ...(batch.update.length > 0
           ? { update: Object.fromEntries(batch.update.map((entry) => [entry.id, entry.patch])) }
@@ -153,7 +179,9 @@ export function contactCardBackend(api: CardsApi): CollectionBackend<ContactCard
       }
       return {
         created,
-        failures: Object.fromEntries(Object.entries(outcome.failures).map(([id, failure]) => [id, failure.type])),
+        failures: Object.fromEntries(
+          Object.entries(outcome.failures).map(([id, failure]) => [id, failure.type]),
+        ),
       };
     },
   };
@@ -183,7 +211,13 @@ export function noteBackend(api: NoteStore): CollectionBackend<Note> {
     async pull(since, known): Promise<PullResult<Note>> {
       if (since === null) {
         const snapshot = await api.snapshot();
-        return { state: snapshot.state, upserts: snapshot.notes, removed: [], replaceAll: true, hasMore: false };
+        return {
+          state: snapshot.state,
+          upserts: snapshot.notes,
+          removed: [],
+          replaceAll: true,
+          hasMore: false,
+        };
       }
       const changes = await api.changes(since);
       const found = await api.notesAmong([...changes.created, ...changes.updated]);

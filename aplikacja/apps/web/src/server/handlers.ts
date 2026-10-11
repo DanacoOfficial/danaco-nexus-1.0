@@ -1,5 +1,8 @@
 import { authRoutes, readCookie, SESSION_COOKIE } from '@nexus-mail/bff';
 import { proxyAssistant } from './assistant';
+import { ownerBooking, publicBook, publicSlots } from './booking';
+import { bookingStore } from './booking-store';
+import { proxyFeed } from './feed-proxy';
 import { proxyImage } from './image-proxy';
 import { proxyJmap } from './proxy';
 import { PRINT_LABELS, renderEmail } from './render';
@@ -74,4 +77,42 @@ export async function imageProxy(request: Request): Promise<Response> {
     if (!session) return new Response(null, { status: 401 });
   }
   return proxyImage(query.get('url'));
+}
+
+function bookingContext(request: Request) {
+  const { auth, mailTokens, jmapUrl, publicOrigin, fetch } = runtime();
+  return {
+    store: bookingStore(),
+    sessions: auth.sessions,
+    oidc: auth.oidc,
+    mailTokens,
+    jmapUrl,
+    publicOrigin,
+    sessionId: readCookie(request.headers.get('cookie'), SESSION_COOKIE),
+    visitor: request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown',
+    ...(fetch ? { fetch } : {}),
+  };
+}
+
+/** `GET`, `PUT`, `DELETE /api/booking` — the signed-in person's booking page. */
+export function bookingOwner(request: Request): Promise<Response> {
+  return ownerBooking(request, bookingContext(request));
+}
+
+/** `GET /api/booking/{slug}?date=…` — public: the page and the free times of a day. */
+export function bookingSlotsOf(request: Request, slug: string): Promise<Response> {
+  return publicSlots(slug, new URL(request.url).searchParams.get('date'), bookingContext(request));
+}
+
+/** `POST /api/booking/{slug}` — public: books a time. */
+export function bookingBook(request: Request, slug: string): Promise<Response> {
+  return publicBook(request, slug, bookingContext(request));
+}
+
+/** `GET /api/calendar-feed?url=…` — a calendar published on the web, for the signed-in person's subscriptions. */
+export async function calendarFeed(request: Request): Promise<Response> {
+  const { auth } = runtime();
+  const session = await auth.sessions.get(readCookie(request.headers.get('cookie'), SESSION_COOKIE));
+  if (!session) return new Response(null, { status: 401 });
+  return proxyFeed(new URL(request.url).searchParams.get('url'));
 }

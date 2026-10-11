@@ -1,6 +1,12 @@
 import { JmapMethodError, JmapNetworkError } from '@nexus-mail/jmap-client';
 import { describe, expect, it } from 'vitest';
-import { type CollectionBackend, CollectionReplica, type PullResult, type PushBatch, type PushResult } from './collection.js';
+import {
+  type CollectionBackend,
+  CollectionReplica,
+  type PullResult,
+  type PushBatch,
+  type PushResult,
+} from './collection.js';
 import { MemoryStore } from './store.js';
 
 interface Item {
@@ -91,7 +97,16 @@ describe('pulling', () => {
     const { replica, server } = setup();
     await replica.sync();
     server.pages = [
-      { state: 's2', upserts: [{ id: 'a', title: 'A!' }, { id: 'c', title: 'C' }], removed: ['b'], replaceAll: false, hasMore: false },
+      {
+        state: 's2',
+        upserts: [
+          { id: 'a', title: 'A!' },
+          { id: 'c', title: 'C' },
+        ],
+        removed: ['b'],
+        replaceAll: false,
+        hasMore: false,
+      },
     ];
     await replica.sync();
     expect(await titles(replica)).toEqual(['a:A!', 'c:C']);
@@ -204,7 +219,10 @@ describe('local changes', () => {
     server.pages = [
       {
         state: 's2',
-        upserts: [{ id: 'a', title: 'Z serwera', rev: 2 }, { id: 'b', title: 'B2' }],
+        upserts: [
+          { id: 'a', title: 'Z serwera', rev: 2 },
+          { id: 'b', title: 'B2' },
+        ],
         removed: [],
         replaceAll: false,
         hasMore: false,

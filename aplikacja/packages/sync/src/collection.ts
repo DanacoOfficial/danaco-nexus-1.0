@@ -110,7 +110,10 @@ export class CollectionReplica<T extends Identified> {
   }
 
   /** Stores server objects with the unacknowledged local changes laid on top; removed ones stay out. */
-  private async putWithLocalChanges(objects: readonly T[], queue: readonly PendingOperation[]): Promise<void> {
+  private async putWithLocalChanges(
+    objects: readonly T[],
+    queue: readonly PendingOperation[],
+  ): Promise<void> {
     const visible: StoredObject[] = [];
     for (const original of objects) {
       const object = stored(original);
@@ -118,7 +121,10 @@ export class CollectionReplica<T extends Identified> {
       if (own.some((operation) => CollectionReplica.kind(operation) === 'destroy')) continue;
       const patch = own
         .filter((operation) => CollectionReplica.kind(operation) === 'update' && operation.patch)
-        .reduce<Record<string, unknown>>((merged, operation) => mergePatches(merged, operation.patch ?? {}), {});
+        .reduce<Record<string, unknown>>(
+          (merged, operation) => mergePatches(merged, operation.patch ?? {}),
+          {},
+        );
       visible.push(Object.keys(patch).length > 0 ? applyPatch(object, patch) : object);
     }
     await this.store.put(this.type, visible);
@@ -139,7 +145,9 @@ export class CollectionReplica<T extends Identified> {
       }
       if (page.replaceAll) {
         const keep = new Set(
-          queue.filter((operation) => CollectionReplica.kind(operation) === 'create').map((operation) => operation.objectId),
+          queue
+            .filter((operation) => CollectionReplica.kind(operation) === 'create')
+            .map((operation) => operation.objectId),
         );
         const stale = (await this.list()).filter((object) => !keep.has(object.id)).map((object) => object.id);
         await this.store.remove(this.type, stale);
@@ -164,7 +172,10 @@ export class CollectionReplica<T extends Identified> {
     if (!current) return;
     await this.store.put(this.type, [applyPatch(stored(current), patch)]);
     const queue = await this.queue();
-    if (queue.some((operation) => operation.objectId === id && CollectionReplica.kind(operation) === 'create')) return;
+    if (
+      queue.some((operation) => operation.objectId === id && CollectionReplica.kind(operation) === 'create')
+    )
+      return;
     await this.enqueue(id, 'update', patch);
   }
 
@@ -207,7 +218,9 @@ export class CollectionReplica<T extends Identified> {
       const current = await this.get(id);
       const kinds = list.map((operation) => CollectionReplica.kind(operation));
       if (kinds.includes('destroy')) {
-        const removed = list.map((operation) => (operation.payload as OperationPayload).removed).find(Boolean);
+        const removed = list
+          .map((operation) => (operation.payload as OperationPayload).removed)
+          .find(Boolean);
         batch.destroy.push({ id, current: removed as T | undefined });
       } else if (!current) {
         for (const operation of list) await this.store.complete(operation.id);
@@ -238,7 +251,10 @@ export class CollectionReplica<T extends Identified> {
     return this.settle(byObject, result);
   }
 
-  private async settle(byObject: Map<string, PendingOperation[]>, result: PushResult<T>): Promise<CollectionFlushResult> {
+  private async settle(
+    byObject: Map<string, PendingOperation[]>,
+    result: PushResult<T>,
+  ): Promise<CollectionFlushResult> {
     let sent = 0;
     let dropped = 0;
     for (const [id, list] of byObject) {
@@ -253,7 +269,8 @@ export class CollectionReplica<T extends Identified> {
         sent += 1;
         continue;
       }
-      const exhausted = failure === 'notFound' || list.some((operation) => operation.attempts + 1 >= this.maxAttempts);
+      const exhausted =
+        failure === 'notFound' || list.some((operation) => operation.attempts + 1 >= this.maxAttempts);
       for (const operation of list) {
         if (exhausted) await this.store.complete(operation.id);
         else await this.store.retry(operation.id);

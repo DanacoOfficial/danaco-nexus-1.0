@@ -1,5 +1,6 @@
 import type {
   AppPasswordsApi,
+  Calendar,
   Identity,
   MailApi,
   Mailbox,
@@ -44,6 +45,12 @@ export interface SettingsContext {
   /** Deletes the local copy of the mailbox kept for offline use. */
   clearLocalCopy: () => Promise<void>;
   online: boolean;
+  /** Host that programs outside Nexus connect to (IMAP, SMTP, CalDAV, CardDAV). */
+  connectHost: string;
+  /** Zone of the calendar screens: the chosen one or the zone of the device. */
+  zone: string;
+  /** The calendars of the person, for the settings that name one. */
+  calendars: readonly Calendar[];
   /** Address of the mailbox settings of the account (addresses, aliases), when the deployment has them. */
   accountSettingsUrl?: string;
   /** Leaves the settings for the mail screen. */

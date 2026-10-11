@@ -29,9 +29,16 @@ describe('calendar events', () => {
   function api(overrides: Record<string, unknown> = {}) {
     return {
       allObjects: vi.fn(() => Promise.resolve({ accountId: 'a1', state: 'v1', list: [event], notFound: [] })),
-      eventChanges: vi.fn(() => Promise.resolve(changes({ newState: 'v2', created: ['e2'], updated: ['e1'], destroyed: ['e0'] }))),
+      eventChanges: vi.fn(() =>
+        Promise.resolve(changes({ newState: 'v2', created: ['e2'], updated: ['e1'], destroyed: ['e0'] })),
+      ),
       eventsById: vi.fn((ids: readonly string[]) =>
-        Promise.resolve({ accountId: 'a1', state: 'v2', list: ids.map((id) => ({ ...event, id })), notFound: [] }),
+        Promise.resolve({
+          accountId: 'a1',
+          state: 'v2',
+          list: ids.map((id) => ({ ...event, id })),
+          notFound: [],
+        }),
       ),
       setEvents: vi.fn(() => Promise.resolve({ created: {}, failures: {} })),
       ...overrides,
@@ -61,7 +68,9 @@ describe('calendar events', () => {
 
   it('pushes in one request and tells the participants only when there are any', async () => {
     const server = api({
-      setEvents: vi.fn(() => Promise.resolve({ created: { local: 'srv' }, failures: { e1: { type: 'forbidden' } } })),
+      setEvents: vi.fn(() =>
+        Promise.resolve({ created: { local: 'srv' }, failures: { e1: { type: 'forbidden' } } }),
+      ),
     });
     const backend = calendarEventBackend(server);
     const result = await backend.push({
@@ -72,11 +81,19 @@ describe('calendar events', () => {
     expect(result.created['local']?.id).toBe('srv');
     expect(result.failures).toEqual({ e1: 'forbidden' });
     expect(server['setEvents']).toHaveBeenCalledWith(
-      { create: { local: { calendarIds: { c1: true }, title: 'Nowe' } }, update: { e1: { title: 'x' } }, destroy: ['e9'] },
+      {
+        create: { local: { calendarIds: { c1: true }, title: 'Nowe' } },
+        update: { e1: { title: 'x' } },
+        destroy: ['e9'],
+      },
       false,
     );
     const guests = { ...event, participants: { p: { calendarAddress: 'mailto:a@x.pl' } } };
-    await backend.push({ create: [], update: [{ id: 'e1', patch: { title: 'y' }, current: guests }], destroy: [] });
+    await backend.push({
+      create: [],
+      update: [{ id: 'e1', patch: { title: 'y' }, current: guests }],
+      destroy: [],
+    });
     expect(server['setEvents']).toHaveBeenLastCalledWith({ update: { e1: { title: 'y' } } }, true);
   });
 
@@ -97,11 +114,22 @@ describe('contact cards', () => {
   function api() {
     return {
       allCards: vi.fn(() => Promise.resolve({ accountId: 'a1', state: 'k1', list: [card], notFound: [] })),
-      cardChanges: vi.fn(() => Promise.resolve(changes({ newState: 'k2', updated: ['k1'], destroyed: ['k0'], hasMoreChanges: true }))),
-      cardsById: vi.fn((ids: readonly string[]) =>
-        Promise.resolve({ accountId: 'a1', state: 'k2', list: ids.map((id) => ({ ...card, id })), notFound: [] }),
+      cardChanges: vi.fn(() =>
+        Promise.resolve(
+          changes({ newState: 'k2', updated: ['k1'], destroyed: ['k0'], hasMoreChanges: true }),
+        ),
       ),
-      setCards: vi.fn(() => Promise.resolve({ created: { n: 'k7' }, failures: { k1: { type: 'notFound' } } })),
+      cardsById: vi.fn((ids: readonly string[]) =>
+        Promise.resolve({
+          accountId: 'a1',
+          state: 'k2',
+          list: ids.map((id) => ({ ...card, id })),
+          notFound: [],
+        }),
+      ),
+      setCards: vi.fn(() =>
+        Promise.resolve({ created: { n: 'k7' }, failures: { k1: { type: 'notFound' } } }),
+      ),
     } as never as Parameters<typeof contactCardBackend>[0] & Record<string, ReturnType<typeof vi.fn>>;
   }
 
@@ -128,15 +156,26 @@ describe('contact cards', () => {
 describe('lists read from the server', () => {
   it('replace the copy at every pull and queue nothing', async () => {
     const calendars = calendarListBackend({
-      calendarList: () => Promise.resolve({ accountId: 'a1', state: 'c1', list: [{ id: 'c1', name: 'Praca', isSubscribed: true, sortOrder: 0 }], notFound: [] }),
+      calendarList: () =>
+        Promise.resolve({
+          accountId: 'a1',
+          state: 'c1',
+          list: [{ id: 'c1', name: 'Praca', isSubscribed: true, sortOrder: 0 }],
+          notFound: [],
+        }),
     });
     expect(await calendars.pull(null, [])).toMatchObject({ state: 'c1', replaceAll: true });
-    expect(await calendars.push({ create: [], update: [], destroy: [] })).toEqual({ created: {}, failures: {} });
+    expect(await calendars.push({ create: [], update: [], destroy: [] })).toEqual({
+      created: {},
+      failures: {},
+    });
     const books = addressBookBackend({
       addressBookList: () => Promise.resolve({ accountId: 'a1', state: 'b1', list: [], notFound: [] }),
     });
     expect((await books.pull('b1', [])).state).toBe('b1');
-    const folders = noteFolderBackend({ folders: () => Promise.resolve([{ id: 'f1', name: 'Notes', parentId: null }]) });
+    const folders = noteFolderBackend({
+      folders: () => Promise.resolve([{ id: 'f1', name: 'Notes', parentId: null }]),
+    });
     expect((await folders.pull('x', [])).upserts).toHaveLength(1);
     const people = directoryBackend({ directory: vi.fn(() => Promise.resolve([])) });
     expect((await people.pull(null, [])).state).toBe('directory');
@@ -160,8 +199,12 @@ describe('notes', () => {
   function api() {
     return {
       snapshot: vi.fn(() => Promise.resolve({ state: 'm1', folders: [], notes: [note] })),
-      changes: vi.fn(() => Promise.resolve(changes({ newState: 'm2', created: ['m5'], updated: [], destroyed: ['m1'] }))),
-      notesAmong: vi.fn(() => Promise.resolve({ notes: [{ ...note, emailId: 'm5' }], others: [], state: 'm2' })),
+      changes: vi.fn(() =>
+        Promise.resolve(changes({ newState: 'm2', created: ['m5'], updated: [], destroyed: ['m1'] })),
+      ),
+      notesAmong: vi.fn(() =>
+        Promise.resolve({ notes: [{ ...note, emailId: 'm5' }], others: [], state: 'm2' }),
+      ),
       save: vi.fn((draft: { id: string }) => Promise.resolve({ ...note, id: draft.id, emailId: 'm9' })),
       setPinned: vi.fn(() => Promise.resolve()),
       move: vi.fn(() => Promise.resolve()),
@@ -191,14 +234,22 @@ describe('notes', () => {
     const server = api();
     const backend = noteBackend(server);
     const result = await backend.push({
-      create: [{ id: 'n7', value: { ...note, id: undefined, emailId: 'm0', updatedAt: 'x' } as Omit<Note, 'id'> }],
+      create: [
+        { id: 'n7', value: { ...note, id: undefined, emailId: 'm0', updatedAt: 'x' } as Omit<Note, 'id'> },
+      ],
       update: [{ id: 'n1', patch: { title: 'Nowy tytuł' }, current: { ...note, title: 'Nowy tytuł' } }],
-      destroy: [{ id: 'n3', current: { ...note, id: 'n3', emailId: 'm3' } }, { id: 'n4', current: undefined }],
+      destroy: [
+        { id: 'n3', current: { ...note, id: 'n3', emailId: 'm3' } },
+        { id: 'n4', current: undefined },
+      ],
     });
     expect(result.created['n7']?.emailId).toBe('m9');
     expect(result.created['n1']?.emailId).toBe('m9');
     expect(server['save']).toHaveBeenCalledTimes(2);
-    expect(server['save']).toHaveBeenLastCalledWith(expect.objectContaining({ id: 'n1', title: 'Nowy tytuł' }), 'm1');
+    expect(server['save']).toHaveBeenLastCalledWith(
+      expect.objectContaining({ id: 'n1', title: 'Nowy tytuł' }),
+      'm1',
+    );
     expect(server['remove']).toHaveBeenCalledTimes(1);
     expect(server['remove']).toHaveBeenCalledWith('m3');
   });
@@ -208,7 +259,13 @@ describe('notes', () => {
     const backend = noteBackend(server);
     await backend.push({
       create: [],
-      update: [{ id: 'n1', patch: { pinned: true, folderId: 'f2' }, current: { ...note, pinned: true, folderId: 'f2' } }],
+      update: [
+        {
+          id: 'n1',
+          patch: { pinned: true, folderId: 'f2' },
+          current: { ...note, pinned: true, folderId: 'f2' },
+        },
+      ],
       destroy: [],
     });
     expect(server['setPinned']).toHaveBeenCalledWith('m1', true);
