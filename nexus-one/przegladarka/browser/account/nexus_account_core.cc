@@ -251,8 +251,6 @@ void NexusAccountCore::OnSyncSession(int /*status*/,
                             .email = claims->email,
                             .refresh_token = *response->refresh_token};
   if (params_.keep_browser_session) {
-    params_.prefs->SetString(kAccountBrowserIdPref, account.account_id);
-    params_.prefs->SetString(kAccountBrowserEmailPref, account.email);
     if (params_.sealer->IsReady()) {
       StoreSealed(kAccountBrowserSessionPref, account.refresh_token);
     } else {
@@ -313,17 +311,6 @@ void NexusAccountCore::OnBrowserTokenRefreshed(
     SignOut();
   }
   std::move(callback).Run(std::nullopt);
-}
-
-std::optional<BrowserAccount> NexusAccountCore::KeptBrowserAccount() const {
-  std::string id = params_.prefs->GetString(kAccountBrowserIdPref);
-  if (id.empty()) {
-    return std::nullopt;
-  }
-  return BrowserAccount{
-      .account_id = std::move(id),
-      .email = params_.prefs->GetString(kAccountBrowserEmailPref),
-      .refresh_token = std::string()};
 }
 
 void NexusAccountCore::ProcessQueue() {
@@ -442,8 +429,7 @@ void NexusAccountCore::SignOut() {
   access_tokens_.clear();
   for (const char* name :
        {kAccountRefreshTokenPref, kAccountSubPref, kAccountEmailPref,
-        kAccountNamePref, kAccountBrowserIdPref, kAccountBrowserEmailPref,
-        kAccountBrowserSessionPref}) {
+        kAccountNamePref, kAccountBrowserSessionPref}) {
     params_.prefs->ClearPref(name);
   }
   account_changed_.Notify();
