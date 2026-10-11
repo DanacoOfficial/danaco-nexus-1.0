@@ -54,8 +54,16 @@ export function assistantMail(view: MessageView): AssistantMail {
   };
 }
 
-function failure(status: number): AssistantError {
+/** Classifies a refusal by status and, for 402, by the problem type (missing plan or exhausted credits). */
+async function failure(response: Response): Promise<AssistantError> {
+  const { status } = response;
   if (status === 401) return new AssistantError('signed-out');
+  if (status === 402) {
+    const problem = (await response.json().catch(() => ({}))) as { type?: unknown };
+    const credits = typeof problem.type === 'string' && problem.type.endsWith('credits-exhausted');
+    return new AssistantError(credits ? 'credits-exhausted' : 'plan-required');
+  }
+  if (status === 409) return new AssistantError('busy');
   if (status === 429) return new AssistantError('rate-limited');
   if (status === 404 || status === 503) return new AssistantError('unavailable');
   return new AssistantError('failed');
@@ -108,7 +116,7 @@ export async function runAssistant(
   } catch {
     throw new AssistantError('unavailable');
   }
-  if (!response.ok || !response.body) throw failure(response.status);
+  if (!response.ok || !response.body) throw await failure(response);
   const decoder = new TextDecoder();
   const reader = response.body.getReader();
   let buffer = '';

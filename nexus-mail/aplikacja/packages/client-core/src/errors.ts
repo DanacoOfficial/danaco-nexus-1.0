@@ -29,7 +29,17 @@ export class KeychainError extends Error {
 
 /** Failure of the assistant service, already classified by `runAssistant`. */
 export class AssistantError extends Error {
-  constructor(readonly reason: 'interrupted' | 'unavailable' | 'rate-limited' | 'signed-out' | 'failed') {
+  constructor(
+    readonly reason:
+      | 'interrupted'
+      | 'unavailable'
+      | 'rate-limited'
+      | 'signed-out'
+      | 'plan-required'
+      | 'credits-exhausted'
+      | 'busy'
+      | 'failed',
+  ) {
     super(`assistant: ${reason}`);
     this.name = 'AssistantError';
   }
@@ -111,6 +121,12 @@ export function describeError(error: unknown): HumanError {
         return { key: 'errors.signedOut', retry: false, signIn: true };
       case 'rate-limited':
         return plain('errors.assistantRateLimited');
+      case 'plan-required':
+        return plain('errors.assistantPlanRequired');
+      case 'credits-exhausted':
+        return plain('errors.assistantCreditsExhausted');
+      case 'busy':
+        return plain('errors.assistantBusy', true);
       case 'unavailable':
         return plain('errors.assistantUnavailable');
       case 'interrupted':

@@ -91,6 +91,8 @@ export type AssistantFailure =
   | 'signed-out'
   | 'sign-in-required'
   | 'plan-required'
+  | 'credits-exhausted'
+  | 'busy'
   | 'too-large'
   | 'failed';
 
@@ -112,7 +114,10 @@ async function failure(response: Response): Promise<AssistantEvent> {
       reason: type.endsWith('assistant-sign-in-required') ? 'sign-in-required' : 'failed',
     };
   }
-  if (response.status === 402) return { type: 'error', reason: 'plan-required' };
+  if (response.status === 402) {
+    return { type: 'error', reason: type.endsWith('credits-exhausted') ? 'credits-exhausted' : 'plan-required' };
+  }
+  if (response.status === 409) return { type: 'error', reason: 'busy' };
   if (response.status === 413) return { type: 'error', reason: 'too-large' };
   if (response.status === 429) {
     return {

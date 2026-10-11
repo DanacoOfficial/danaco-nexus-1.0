@@ -36,6 +36,11 @@ export const clientPl = {
   'errors.noMailbox.drafts': 'Brakuje folderów Szkice i Wysłane.',
   'errors.assistantUnavailable': 'Nexus jest teraz niedostępny.',
   'errors.assistantRateLimited': 'Osiągnięto limit pytań do Nexusa. Spróbuj później.',
+  'errors.assistantPlanRequired': 'Plan Nexus tego konta nie obejmuje asystenta.',
+  'errors.assistantCreditsExhausted':
+    'Kredyty Nexus tego konta się skończyły. Doładuj je w Nexus, aby dalej pytać asystenta.',
+  'errors.assistantBusy':
+    'Nexus pracuje już nad największą liczbą zadań naraz, jaką pozwala plan. Poczekaj na koniec poprzedniego i spróbuj ponownie.',
   'errors.assistantInterrupted': 'Odpowiedź Nexusa została przerwana.',
   'errors.fileUnreadable': 'Nie udało się odczytać pliku.',
   'errors.fileUnsupported': 'Ten rodzaj pliku nie jest obsługiwany.',
@@ -269,6 +274,11 @@ export const clientEn: Record<keyof typeof clientPl, Message> = {
   'errors.noMailbox.drafts': 'The Drafts and Sent folders are missing.',
   'errors.assistantUnavailable': 'Nexus is unavailable right now.',
   'errors.assistantRateLimited': 'The Nexus question limit has been reached. Try later.',
+  'errors.assistantPlanRequired': 'The Nexus plan of this account does not include the assistant.',
+  'errors.assistantCreditsExhausted':
+    'The Nexus credits of this account have run out. Top them up in Nexus to keep asking the assistant.',
+  'errors.assistantBusy':
+    'Nexus is already working on as many tasks at once as your plan allows. Wait for the previous one to finish and try again.',
   'errors.assistantInterrupted': 'The Nexus answer was interrupted.',
   'errors.fileUnreadable': 'Could not read the file.',
   'errors.fileUnsupported': 'This kind of file is not supported.',

@@ -17,6 +17,9 @@ Wszystkie odpowiedzi pochodzą wyłącznie z asystenta Nexusa; decyzja: ADR-0073
   i odwołania do wydarzeń lub kategorii spoza żądania są odrzucane. Odbiorcy spoza rozmowy są oznaczani ostrzeżeniem.
 - Usługa działa w imieniu osoby: wymaga tokenu Home z zakresami `nexus.mail` i `nexus.assistant`; bez drugiego odpowiada
   403 (`assistant-sign-in-required`). Każde zapytanie to rozmowa incognito w asystencie Nexusa, usuwana po odpowiedzi.
+- Odmowy Nexusa usługa rozróżnia dla klienta: 402 z `kod: brak_kredytow` to 402 `credits-exhausted`, każde inne 402 (brak planu, plan bez usługi
+  `agent`) to 402 `plan-required`; 409 (limit zadań naraz planu) to 409 `assistant-busy`; 429 (limit otwartych strumieni) to 429 `assistant-rate-limited`
+  z `Retry-After` Nexusa (domyślnie 5 s); pozostałe błędy to 503 `assistant-unavailable`.
 - Logi i metryki nie zawierają treści wiadomości ani odpowiedzi.
 
 ## Polecenia

@@ -207,11 +207,26 @@ describe('the Nexus token', () => {
     [401, 403, 'assistant-sign-in-required'],
     [403, 403, 'assistant-sign-in-required'],
     [402, 402, 'plan-required'],
+    [409, 409, 'assistant-busy'],
+    [429, 429, 'assistant-rate-limited'],
     [502, 503, 'assistant-unavailable'],
   ])('maps a Nexus status %i to %i %s', async (nexusStatus, status, type) => {
     const { server } = await start(assistant('', new NexusAssistantError(nexusStatus, 'x')));
     const response = await post(server, 'summarize', { messages: [MAIL] });
     expect(response.status).toBe(status);
     expect(JSON.parse(response.text).type).toContain(type);
+  });
+
+  it('tells exhausted credits apart from a missing plan', async () => {
+    const { server } = await start(assistant('', new NexusAssistantError(402, 'x', 'brak_kredytow')));
+    const response = await post(server, 'summarize', { messages: [MAIL] });
+    expect(response.status).toBe(402);
+    expect(JSON.parse(response.text).type).toContain('credits-exhausted');
+  });
+
+  it('passes on the wait Nexus asked for with a 429', async () => {
+    const { server } = await start(assistant('', new NexusAssistantError(429, 'x', undefined, 7)));
+    const response = await post(server, 'summarize', { messages: [MAIL] });
+    expect(response.headers['retry-after']).toBe('7');
   });
 });

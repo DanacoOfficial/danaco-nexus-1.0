@@ -137,6 +137,30 @@ describe('NexusAssistantClient', () => {
     }
   });
 
+  it('reads the refusal code of a 402 and the wait of a 429, ignoring anything unknown', async () => {
+    const refuse = (response: () => Response) =>
+      all(client(nexus('', { 'POST /api/conversations': response }).fetch).stream(DATA_REQUEST)).then(
+        () => {
+          throw new Error('the request was expected to be refused');
+        },
+        (error: unknown) => error as NexusAssistantError,
+      );
+    expect(await refuse(() => Response.json({ kod: 'brak_kredytow' }, { status: 402 }))).toMatchObject({
+      status: 402,
+      refusal: 'brak_kredytow',
+    });
+    expect(
+      await refuse(() => Response.json({ kod: 'wymagany_plan_z_asystentem' }, { status: 402 })),
+    ).toMatchObject({ refusal: 'wymagany_plan_z_asystentem' });
+    expect(
+      (await refuse(() => Response.json({ kod: 'cos_innego' }, { status: 402 }))).refusal,
+    ).toBeUndefined();
+    expect((await refuse(() => new Response('nie json', { status: 402 }))).refusal).toBeUndefined();
+    expect(
+      await refuse(() => new Response('x', { status: 429, headers: { 'retry-after': '5' } })),
+    ).toMatchObject({ status: 429, retryAfterSeconds: 5 });
+  });
+
   it('fails on a failed run without echoing it, and still deletes the conversation', async () => {
     const failed = nexus(sse(['run.failed', { error: 'secret prompt echoed' }]));
     const failure = (await all(client(failed.fetch).stream(DATA_REQUEST)).then(

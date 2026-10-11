@@ -65,6 +65,10 @@ export const plAccounts = {
   wizardErrorGeneric: 'Nie udało się dodać konta.',
   assistantSignInRequired: 'Zaloguj się ponownie, aby Nexus Mail mógł korzystać z asystenta Nexusa.',
   assistantPlanRequired: 'Plan Nexus tego konta nie obejmuje asystenta.',
+  assistantCreditsExhausted:
+    'Kredyty Nexus tego konta się skończyły. Doładuj je w Nexus, aby dalej pytać asystenta.',
+  assistantBusy:
+    'Nexus pracuje już nad największą liczbą zadań naraz, jaką pozwala plan. Poczekaj na koniec poprzedniego i spróbuj ponownie.',
   assistantTooLarge: 'Za dużo tekstu naraz. Zawęź pytanie albo wybierz mniej wiadomości.',
   assistantActionFailed: 'Nie udało się wykonać zmiany.',
   assistantDone: 'Gotowe',
@@ -180,6 +184,10 @@ export const enAccounts: Record<keyof typeof plAccounts, string> = {
   wizardErrorGeneric: 'The account could not be added.',
   assistantSignInRequired: 'Sign in again so that Nexus Mail can use the Nexus assistant.',
   assistantPlanRequired: 'The Nexus plan of this account does not include the assistant.',
+  assistantCreditsExhausted:
+    'The Nexus credits of this account have run out. Top them up in Nexus to keep asking the assistant.',
+  assistantBusy:
+    'Nexus is already working on as many tasks at once as your plan allows. Wait for the previous one to finish and try again.',
   assistantTooLarge: 'Too much text at once. Narrow the question or pick fewer messages.',
   assistantActionFailed: 'The change could not be made.',
   assistantDone: 'Done',

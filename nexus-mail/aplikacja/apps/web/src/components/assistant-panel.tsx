@@ -148,6 +148,8 @@ export function AssistantPanel({
           'signed-out': t.assistantSignedOut,
           'sign-in-required': t.assistantSignInRequired,
           'plan-required': t.assistantPlanRequired,
+          'credits-exhausted': t.assistantCreditsExhausted,
+          busy: t.assistantBusy,
           'too-large': t.assistantTooLarge,
           failed: t.assistantFailed,
         }[status.failure]
