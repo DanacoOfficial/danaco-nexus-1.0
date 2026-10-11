@@ -13,6 +13,9 @@ import {
   type ConversationSummary,
 } from '../../nexus-chat.js';
 import { authorizedFetch } from '../../services.js';
+import { DOCUMENT_TYPES, fileFromActive, putInCloud } from '../../document-attachments.js';
+import { NexusCloud } from '../../nexus-cloud.js';
+import './assistant.css';
 import { icon } from '../../ui/icons.js';
 import { pill } from '../../ui/surface.js';
 import '../../ui/pane.css';
@@ -26,6 +29,7 @@ interface Turn {
 }
 
 const NOTES_COLLECTION = 'Notes';
+const PDF_TYPE = 'application/pdf';
 
 /**
  * Assistant side panel (PRD AI-03, AI-04, AI-05): chat and page tasks through the Nexus assistant
@@ -41,7 +45,12 @@ export class NexusAssistantApp extends LitElement {
     notice: { state: true },
     incognito: { state: true },
     history: { state: true },
+    attachments: { state: true },
+    uploading: { state: true },
   };
+
+  declare attachments: { path: string; name: string }[];
+  declare uploading: boolean;
 
   declare config: ServiceConfig | undefined;
   declare turns: Turn[];
@@ -64,6 +73,8 @@ export class NexusAssistantApp extends LitElement {
     this.turns = [];
     this.draft = '';
     this.incognito = false;
+    this.attachments = [];
+    this.uploading = false;
   }
 
   // Light DOM: design system classes and tokens apply directly.
@@ -230,12 +241,65 @@ export class NexusAssistantApp extends LitElement {
     return this.chat;
   }
 
+  private cloud(): NexusCloud {
+    return new NexusCloud(
+      authorizedFetch(this.bridge, 'cloud', this.fetchImpl),
+      this.config!.cloudApi,
+    );
+  }
+
+  /** Asks about Cloud files: Nexus reads documents itself, the browser only hands them over. */
+  private askAboutFiles(message: string, paths: string[]) {
+    const cloud = this.cloud();
+    return (signal: AbortSignal) =>
+      this.conversation().askWithFiles(
+        message,
+        paths,
+        (files, text, id) => cloud.toConversation(files, text, id),
+        signal,
+      );
+  }
+
+  /** Puts files from the computer in the Cloud and attaches them to the next message. */
+  async attachFromComputer(files: FileList | File[]) {
+    this.uploading = true;
+    this.error = undefined;
+    try {
+      const cloud = this.cloud();
+      for (const file of files) {
+        const path = await putInCloud(cloud, file);
+        this.attachments = [...this.attachments, { path, name: file.name }];
+      }
+    } catch (error) {
+      this.error = errorKey(error);
+      this.plansUrl = purchaseUrl(error);
+    } finally {
+      this.uploading = false;
+    }
+  }
+
+  removeAttachment(path: string) {
+    this.attachments = this.attachments.filter((item) => item.path !== path);
+  }
+
   async send(event?: Event) {
     event?.preventDefault();
     const message = this.draft.trim();
     if (!message || this.streaming) return;
     this.draft = '';
-    await this.run(message, (signal) => this.conversation().ask(message, signal));
+    const paths = this.attachments.map((item) => item.path);
+    this.attachments = [];
+    await this.run(
+      message,
+      paths.length
+        ? this.askAboutFiles(message, paths)
+        : (signal) => this.conversation().ask(message, signal),
+    );
+  }
+
+  /** The open PDF as a Cloud file; the PDF viewer gives the page no text to read. */
+  private async openPdfInCloud(): Promise<string> {
+    return putInCloud(this.cloud(), fileFromActive(await this.bridge.getActivePageFile()));
   }
 
   async pageTask(task: Task) {
@@ -253,6 +317,21 @@ export class NexusAssistantApp extends LitElement {
       translate: 'assistantTranslatePage',
     };
     const label = t('assistantPageRequest', page.title || page.url);
+    if (page.mimeType === PDF_TYPE) {
+      this.uploading = true;
+      let path: string;
+      try {
+        path = await this.openPdfInCloud();
+      } catch (error) {
+        this.error = errorKey(error);
+        this.plansUrl = purchaseUrl(error);
+        return;
+      } finally {
+        this.uploading = false;
+      }
+      await this.run(label, this.askAboutFiles(t(request[task]), [path]));
+      return;
+    }
     // The request goes in the user's words; the page travels as data (kontekst_strony).
     await this.run(label, (signal) =>
       this.conversation().ask(t(request[task]), signal, {
@@ -406,6 +485,27 @@ export class NexusAssistantApp extends LitElement {
           : nothing
       }
       ${this.notice ? html`<nx-alert tone="success" heading=${t(this.notice)}></nx-alert>` : nothing}
+      ${
+        this.attachments.length
+          ? html`<ul class="assistant-files" aria-label=${t('newtabAttach')}>
+              ${this.attachments.map(
+                (item) =>
+                  html`<li class="assistant-files__item">
+                    <span class="assistant-files__name">${item.name}</span>
+                    <button
+                      type="button"
+                      class="assistant-files__remove"
+                      aria-label=${t('newtabAttachRemove', item.name)}
+                      @click=${() => this.removeAttachment(item.path)}
+                    >
+                      ×
+                    </button>
+                  </li>`,
+              )}
+            </ul>`
+          : nothing
+      }
+      ${this.uploading ? html`<nx-progress label=${t('assistantUploading')}></nx-progress>` : nothing}
       <form
         class="chat-input"
         @submit=${(e: Event) => {
@@ -413,6 +513,22 @@ export class NexusAssistantApp extends LitElement {
           void this.send(e);
         }}
       >
+        <label class="assistant-attach" title=${t('newtabAttachComputer')}>
+          ${icon('attach')}
+          <input
+            type="file"
+            multiple
+            hidden
+            accept=${DOCUMENT_TYPES}
+            aria-label=${t('newtabAttachComputer')}
+            ?disabled=${busy || this.uploading}
+            @change=${(e: Event) => {
+              const input = e.target as HTMLInputElement;
+              if (input.files?.length) void this.attachFromComputer(input.files);
+              input.value = '';
+            }}
+          />
+        </label>
         <textarea
           class="chat-input__field"
           rows="1"

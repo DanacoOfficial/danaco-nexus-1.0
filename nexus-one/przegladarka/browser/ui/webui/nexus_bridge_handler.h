@@ -41,6 +41,16 @@ struct PageContent {
   std::string title;
   GURL url;
   std::string text;
+  // Type of the page's contents ("text/html", "application/pdf"); empty when
+  // unknown.
+  std::string mime_type;
+};
+
+// A document shown in a tab (a PDF), as the page cannot read it as text.
+struct ActiveFile {
+  std::string name;
+  std::string mime_type;
+  std::string data;
 };
 
 // What the bridge needs from the browser; the Chrome implementation lives in
@@ -50,6 +60,7 @@ class NexusBridgeDelegate {
   using TokenCallback = base::OnceCallback<void(std::optional<std::string>)>;
   using PageCallback = base::OnceCallback<void(std::optional<PageContent>)>;
   using PagesCallback = base::OnceCallback<void(std::vector<PageContent>)>;
+  using FileCallback = base::OnceCallback<void(std::optional<ActiveFile>)>;
   using HistoryCallback =
       base::OnceCallback<void(std::vector<HistoryEntry> entries)>;
   using DefaultBrowserCallback =
@@ -76,6 +87,9 @@ class NexusBridgeDelegate {
   // Content of the active tab of the window hosting the page; nullopt for
   // pages without web content (new tab, internal pages).
   virtual void GetActivePageContent(PageCallback callback) = 0;
+  // The PDF document shown in the active tab, at most `max_bytes`, fetched
+  // again from its address; nullopt for other tabs, failures and larger files.
+  virtual void ReadActivePageFile(int64_t max_bytes, FileCallback callback) = 0;
   // Content of the web pages open in the window hosting the page, in tab
   // strip order, without the page itself. Tabs that are not loaded (for
   // example discarded ones) come with an empty text.
@@ -221,6 +235,9 @@ class NexusBridgeHandler : public content::WebUIMessageHandler {
   void OnAccessToken(base::Value callback_id, std::optional<std::string> token);
   void OnPageContent(base::Value callback_id,
                      std::optional<PageContent> content);
+  void HandleGetActivePageFile(const base::ListValue& args);
+  void OnActivePageFile(base::Value callback_id,
+                        std::optional<ActiveFile> file);
   void Resolve(const base::Value& callback_id, base::Value result);
   void Reject(const base::Value& callback_id,
               std::string_view code,

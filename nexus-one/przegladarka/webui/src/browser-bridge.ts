@@ -26,6 +26,14 @@ export interface PageContent {
   title: string;
   url: string;
   text: string;
+  mimeType?: string;
+}
+
+export interface ActiveFile {
+  name: string;
+  mimeType: string;
+  /** Contents as base64. */
+  data: string;
 }
 
 export interface Note {
@@ -124,6 +132,7 @@ export interface BrowserBridge {
   getAccessToken(audience: Audience, rejected?: string): Promise<string>;
   /** Text of the active tab; only called on an explicit user action (PRD AI-05). */
   getActivePageContent(): Promise<PageContent>;
+  getActivePageFile(): Promise<ActiveFile>;
   /** Web pages open in the window, in tab order; texts share one size budget. */
   getOpenTabsContent(): Promise<PageContent[]>;
   openUrl(url: string): Promise<void>;
@@ -258,6 +267,9 @@ export class ChromeBridge implements BrowserBridge {
     return rejected === undefined
       ? this.send<string>('getAccessToken', audience)
       : this.send<string>('getAccessToken', audience, rejected);
+  }
+  getActivePageFile() {
+    return this.send<ActiveFile>('getActivePageFile');
   }
   getActivePageContent() {
     return this.send<PageContent>('getActivePageContent');

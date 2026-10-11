@@ -269,6 +269,7 @@ export const englishStrings = {
   warningReported: "Thank you. We will check whether the site is on the list by mistake.",
   warningReportFailed: "The report could not be sent. Try again later.",
   warningNoSite: "This page opens when Nexus One blocks a dangerous site.",
+  assistantUploading: "Handing the document to Nexus",
 } as const;
 
 export type StringKey = keyof typeof englishStrings;

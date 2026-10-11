@@ -281,6 +281,7 @@ inline constexpr webui::LocalizedString kNexusWebUIStrings[] = {
     {"warningReported", IDS_NEXUS_PROTECTION_WARNING_REPORTED},
     {"warningReportFailed", IDS_NEXUS_PROTECTION_WARNING_REPORT_FAILED},
     {"warningNoSite", IDS_NEXUS_PROTECTION_WARNING_NO_SITE},
+    {"assistantUploading", IDS_NEXUS_ASSISTANT_UPLOADING},
 };
 
 }  // namespace nexus

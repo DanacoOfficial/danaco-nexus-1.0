@@ -18,6 +18,7 @@ import { NexusChat, type PageContext } from '../../nexus-chat.js';
 import { nextEvents, type CalendarToday } from '../../nexus-calendar.js';
 import { NexusCloud, saveBlob, type CloudEntry, type CloudQuota } from '../../nexus-cloud.js';
 import { authorizedFetch } from '../../services.js';
+import { ATTACHMENTS_FOLDER } from '../../document-attachments.js';
 import { fileBadge } from '../../ui/file-badge.js';
 import { hostOf, tileColour } from '../../ui/site-tile.js';
 
@@ -57,9 +58,6 @@ const MODE_ICONS: Record<Mode, ReturnType<typeof svg>> = {
     fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>`,
 };
 
-// Files attached from the computer go to this Cloud folder first: Nexus takes conversation
-// files from the Cloud (POST /api/cloud/do-rozmowy) when the browser signs in with a token.
-const ATTACHMENTS_FOLDER = '/Nexus One';
 const PAPERCLIP = svg`<path d="M11.5 6.5 7.2 10.8a1.6 1.6 0 0 1-2.3-2.3l4.6-4.6a2.6 2.6 0 0 1 3.7 3.7l-4.8 4.8a3.6 3.6 0 0 1-5.1-5.1L7.6 3"
   fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>`;
 
