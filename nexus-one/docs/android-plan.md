@@ -50,7 +50,8 @@ i delegata (`HasBrowserAccount`, `SignInBrowserAccount`, `SignOutBrowserAccount`
 i klienta OIDC (`nexus_oidc_unittest.cc`) napisane, **nie uruchomione**.
 
 ### Logowanie
-Klient `nexus-one-android`, powrót `<wystawca>/oauth/nexus-one/android`, PKCE S256 i `nonce` jak na desktopie
+Klient `nexus-one-android`, powrót `<wystawca>/oauth/nexus-one/android`, PKCE S256; `nonce` jest wysyłany jak na desktopie,
+ale jego zgodność w `id_token` nie jest jeszcze sprawdzana (kontrola w fali bezpieczeństwa; sekcja „Ryzyka”)
 (`nexus_oidc` jest wspólny; klient to parametr `OidcClient`). Serwer Sync już dopuszcza `nexus-one-android`
 (`NEXUS_HOME_CLIENT_IDS`); klient musi być zarejestrowany w Nexus Home (zespół Nexusa; sprawdzić zanim ruszy próba na urządzeniu).
 1. `NexusSignIn.start` otwiera stronę logowania Home w Custom Tab **tej samej aplikacji** (`setPackage`).
@@ -81,6 +82,15 @@ spoza Google (konto typu `com.google` bez wpisu w systemowym menedżerze kont); 
 zalogowaniu (zwykłe ustawienia Sync); odpowiedzi `userinfo` i `accountcapabilities` Nexus One Account dla tokenów tej sesji
 (ten sam kod co desktop); skrótów launchera do aktywności niewyeksportowanych; testów Java (są tylko sprawdzone `javac`
 z atrapami zależności). Nowa karta: dziś domyślna NTP Chromium bez usług Google; strona Nexus jako NTP — nie zrobiona.
+
+### Ryzyka
+- **`MigrateAccountManagerDelegate`.** Chromium 154 ma wyłączoną domyślnie funkcję `kMigrateAccountManagerDelegate`
+  (`AccountManagerDelegate.isAccountManagerDelegateMigrationEnabled()`), która przenosi interfejs `AccountManagerDelegate` na nowy
+  kształt. `NexusAccountManagerDelegate` implementuje dzisiejszy interfejs; po włączeniu funkcji w kolejnej wersji Chromium
+  (albo jej usunięciu razem ze starym interfejsem) klasa przestanie się kompilować lub konta przestaną działać. Przy każdym
+  przejściu na nową wersję (`update-chromium.py`) sprawdzić stan tej funkcji i zmiany `AccountManagerDelegate`.
+- **`nonce`.** Rdzeń wysyła `nonce` w żądaniu autoryzacji, ale nie porównuje go z wartością w `id_token`; kontrola jest w fali
+  bezpieczeństwa (poza tym etapem).
 
 ## Etap C — dystrybucja (skrypty)
 - Dwa klucze, generowane na `danaco-nexus` (`keytool -genkeypair -alias nexusone -keyalg RSA -keysize 4096 -validity 9125
