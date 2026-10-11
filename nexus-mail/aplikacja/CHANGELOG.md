@@ -19,3 +19,5 @@ Format: [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/), wersjonowanie:
   odmiana liczebników i rozmiary z `@nexus-mail/i18n`, `Tabs` pionowe, natywna lista wiadomości, skrypt motywu i `ConfirmAction` w systemie projektowym.
 - Panele (W3, uzupełnienie): przyciski, pola i listy wyboru z systemu projektowego, wspólny `AppHeader`, `DnsRecordsView`, strona serwerowa
   zasobów znaku i tekst ekranu błędu logowania w pakietach; „Nowa skrzynka” w panelu znajduje konto po adresie e-mail; testy proxy paneli w pokryciu.
+- Account Center (W3, bezpieczeństwo): limity prób sprawdzania dostępności adresu i weryfikacji domen (429 z `Retry-After`), widżet CAPTCHA Turnstile
+  przy zakładaniu skrzynki i sprawdzaniu adresu (wyłączony bez `CAPTCHA_SITE_KEY`); panel: odnośnik do ustawień bezpieczeństwa konta w Nexus Home.

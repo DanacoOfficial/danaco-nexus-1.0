@@ -1,3 +1,4 @@
+import { homeSecurityUrl } from '@nexus-mail/design-system/web';
 import { deviceKey } from './device';
 import { type AuthContext, type KeyValue, OidcClient, SessionStore } from '@nexus-mail/bff';
 import { COOKIES } from './cookies';
@@ -18,16 +19,12 @@ export interface CenterRuntime {
   deviceKey: Buffer;
   domains: string[];
   counters: Counters;
+  /** Site key of the captcha widget; null or absent while the captcha is off. */
+  captchaSiteKey?: string | null;
 }
 
 let current: CenterRuntime | null = null;
 
-/** The security section of the account page of Nexus Home. */
-export function securityUrl(accountUrl: string): string {
-  const url = new URL(accountUrl);
-  url.hash = 'bezpieczenstwo';
-  return url.toString();
-}
 /** Builds the process-wide collaborators from the environment on first use. */
 export function runtime(): CenterRuntime {
   if (current) return current;
@@ -43,10 +40,11 @@ export function runtime(): CenterRuntime {
     publicOrigin: new URL(config.PUBLIC_URL).origin,
     webmailUrl: config.WEBMAIL_URL,
     homeAccountUrl: config.HOME_ACCOUNT_URL,
-    homeSecurityUrl: securityUrl(config.HOME_ACCOUNT_URL),
+    homeSecurityUrl: homeSecurityUrl(config.HOME_ACCOUNT_URL),
     deviceKey: deviceKey(key),
     domains: config.MAIL_DOMAINS,
     counters: valkey,
+    captchaSiteKey: config.CAPTCHA_SITE_KEY ?? null,
   };
   return current;
 }

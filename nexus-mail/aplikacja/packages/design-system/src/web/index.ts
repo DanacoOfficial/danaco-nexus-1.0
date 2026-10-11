@@ -15,6 +15,7 @@ export * from './editor.js';
 export * from './empty-state.js';
 export * from './field.js';
 export * from './format.js';
+export * from './home-links.js';
 export * from './input.js';
 export * from './logo.js';
 export * from './message-list.js';

@@ -165,7 +165,7 @@ describe('policy', () => {
       />,
     );
     const link = await screen.findByRole('link', { name: t.policySignInLink });
-    expect(link.getAttribute('href')).toBe(HOME);
+    expect(link.getAttribute('href')).toBe(`${HOME}#bezpieczenstwo`);
     expect(screen.getByText(t.policySignInNote)).toBeTruthy();
     expect(screen.queryByLabelText(/MFA|hasł/i)).toBeNull();
   });

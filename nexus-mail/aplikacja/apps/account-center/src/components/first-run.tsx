@@ -6,11 +6,13 @@ export function FirstRun({
   t,
   domains,
   displayName,
+  captchaSiteKey,
   onCreated,
 }: {
   t: Record<MessageKey, string>;
   domains: readonly string[];
   displayName: string;
+  captchaSiteKey?: string | null | undefined;
   onCreated: (mailbox: CreatedMailbox) => void;
 }) {
   return (
@@ -27,6 +29,7 @@ export function FirstRun({
         domains={domains}
         displayName={displayName}
         heading={t.create}
+        captchaSiteKey={captchaSiteKey}
         onCreated={onCreated}
       />
     </section>
