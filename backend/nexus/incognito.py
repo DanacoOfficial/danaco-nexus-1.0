@@ -20,7 +20,7 @@ from sqlalchemy import delete, exists, select
 
 from nexus.config import Settings
 from nexus.db import Conversation, Database, Run, StoredFile, utcnow
-from nexus.storage import FileStorage, katalog_miniatur
+from nexus.storage import FileStorage, create_storage
 
 logger = logging.getLogger("nexus.incognito")
 
@@ -108,7 +108,7 @@ async def usun_rozmowe(settings: Settings, database: Database, conversation_id: 
             await session.rollback()
             return False
         await session.commit()
-    magazyn = FileStorage(settings.files_dir, katalog_miniatur(settings.cache_dir))
+    magazyn = create_storage(settings)
     for plik in pliki:
         magazyn.delete(plik)
     await asyncio.to_thread(usun_zapis_sesji_cli, settings, rozmowa.claude_session_id)
@@ -120,15 +120,10 @@ async def usun_rozmowe(settings: Settings, database: Database, conversation_id: 
 
 def _usun_z_wiedzy(settings: Settings, pliki: list[uuid.UUID]) -> None:
     """Fragmenty plików w bazie wiedzy (narzędzia odmawiają indeksu, ale plik mógł przyjść z zewnątrz)."""
-    from nexus.knowledge import KnowledgeBase
+    from nexus.knowledge import baza_wiedzy
 
     try:
-        baza = KnowledgeBase(
-            settings.qdrant_url,
-            settings.qdrant_collection,
-            settings.embedding_model,
-            settings.cache_dir / "fastembed",
-        )
+        baza = baza_wiedzy(settings)
         for plik in pliki:
             baza.delete(plik)
     except Exception:  # noqa: BLE001 - niedostępna baza wiedzy nie wstrzymuje sprzątania

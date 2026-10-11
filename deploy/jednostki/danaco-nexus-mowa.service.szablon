@@ -1,0 +1,58 @@
+[Unit]
+Description=Danaco Nexus — proces mowy (rozpoznawanie i synteza mowy poza API)
+Documentation=file://@NEXUS_KOD@/dokumentacja/eksploatacja/SKALOWANIE.md
+OnFailure=danaco-powiadom@%n.service
+After=network-online.target
+Wants=network-online.target
+RequiresMountsFor=@NEXUS_MONTOWANIE@
+PartOf=danaco-nexus.target
+
+[Service]
+Type=simple
+User=@NEXUS_UZYTKOWNIK@
+Group=@NEXUS_GRUPA@
+UMask=0007
+WorkingDirectory=@PRODUKCJA_KOD@/backend
+EnvironmentFile=@PRODUKCJA_ENV_WSPOLNE@
+EnvironmentFile=@PRODUKCJA_ENV_ETAPU@
+Environment=HOME=@PRODUKCJA_DANE@
+Environment=PYTHONUNBUFFERED=1
+Environment=NEXUS_METRYKI_PORT=8965
+# Gniazdo w katalogu uruchomieniowym jednostki; klienci (API) mają w pliku wartości
+# NEXUS_MOWA_GNIAZDO=/run/danaco-nexus-mowa/mowa.sock i łączą się z procesem przez nie.
+RuntimeDirectory=danaco-nexus-mowa
+RuntimeDirectoryMode=0750
+Environment=NEXUS_MOWA_GNIAZDO=/run/danaco-nexus-mowa/mowa.sock
+@?NEXUS_LANG@Environment=LANG=@NEXUS_LANG@
+ExecStart=@PRODUKCJA_VENV@/bin/python -m nexus.proces_mowy
+Restart=always
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+CapabilityBoundingSet=
+PrivateDevices=true
+ProtectClock=true
+ProtectKernelModules=true
+ProtectKernelTunables=true
+ProtectKernelLogs=true
+ProtectControlGroups=true
+ProtectProc=invisible
+RestrictSUIDSGID=true
+RestrictRealtime=true
+RestrictNamespaces=true
+LockPersonality=true
+SystemCallArchitectures=native
+SystemCallFilter=~@clock @cpu-emulation @module @obsolete @raw-io @reboot @swap
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+# Model Whisper large-v3-turbo i głosy Piper zajmują około 3 GB; rozpoznawanie liczy na procesorze.
+MemoryHigh=4G
+MemoryMax=6G
+TasksMax=512
+CPUWeight=50
+ReadWritePaths=@PRODUKCJA_DANE@
+@?PRODUKCJA_LOGI@ReadWritePaths=@PRODUKCJA_LOGI@
+
+[Install]
+WantedBy=danaco-nexus.target

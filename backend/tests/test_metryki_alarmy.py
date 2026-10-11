@@ -233,5 +233,5 @@ def test_raport_liczy_aktywne_alarmy_i_podaje_kod_do_onfailure(ustawienia: Setti
     tekst, alarm = alarmy.raport(wyniki)
 
     assert alarm is True
-    assert "ALARM  głębokość kolejki" in tekst and "Alarmy aktywne: 1 z 7." in tekst
+    assert "ALARM  głębokość kolejki" in tekst and "Alarmy aktywne: 1 z 8." in tekst
     assert alarmy.raport([r.ocen(_stan(), ustawienia) for r in alarmy.REGULY])[1] is False

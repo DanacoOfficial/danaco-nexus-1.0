@@ -21,6 +21,7 @@ from sqlalchemy import func, select, text
 
 from nexus.config import Settings
 from nexus.db import Database, Run, Setting, utcnow
+from nexus.kolejka_zadan import MigawkaKolejki, migawka_kolejki
 from nexus.models.tworczy import STAN_OCZEKUJE, STAN_WYKONYWANE, ZadanieModulu
 
 logger = logging.getLogger(__name__)
@@ -61,6 +62,9 @@ UTRATY_SESJI = Counter(
     "Przebiegi, które zamiast wznowionej sesji CLI dostały streszczenie rozmowy.",
 )
 STRUMIENIE_OTWARTE = Gauge("nexus_strumienie_sse_otwarte", "Otwarte strumienie zdarzeń przebiegów (SSE).")
+ODRZUCONE_STRUMIENIE = Counter(
+    "nexus_strumienie_sse_odrzucone_total", "Strumienie odrzucone z powodu limitu strumieni konta."
+)
 ROZLACZENIA_STRUMIENI = Counter(
     "nexus_strumienie_sse_rozlaczenia_total",
     "Strumienie zdarzeń zamknięte przez klienta przed końcem przebiegu.",
@@ -87,6 +91,28 @@ LIDER_POWIADOMIEN = Gauge("nexus_powiadomienia_lider", "1, gdy ten proces trzyma
 
 KOLEJKA_GLEBOKOSC = Gauge("nexus_kolejka_glebokosc", "Przebiegi czekające na proces roboczy.")
 KOLEJKA_NAJSTARSZE = Gauge("nexus_kolejka_najstarsze_sekundy", "Wiek najstarszego czekającego przebiegu.")
+KOLEJKA_WEDLUG_PRIORYTETU = Gauge(
+    "nexus_kolejka_wedlug_priorytetu", "Przebiegi gotowe do podjęcia według priorytetu.", ["priorytet"]
+)
+KOLEJKA_WEDLUG_PULI = Gauge(
+    "nexus_kolejka_wedlug_puli", "Przebiegi gotowe do podjęcia według puli rozmowy.", ["pula"]
+)
+KOLEJKA_OPOZNIONE = Gauge(
+    "nexus_kolejka_opoznione", "Przebiegi czekające na upływ opóźnienia ponowienia po błędzie przejściowym."
+)
+KOLEJKA_MARTWE = Gauge("nexus_kolejka_martwe", "Przebiegi w kolejce zadań martwych (ponowienia wyczerpane).")
+PONOWIENIA_PRZEBIEGOW = Counter(
+    "nexus_przebiegi_ponowienia_total", "Przebiegi, które wróciły do kolejki po błędzie przejściowym."
+)
+MIGAWKI_SESJI = Counter(
+    "nexus_migawki_sesji_cli_total", "Migawki zapisów sesji CLI w magazynie według wyniku.", ["wynik"]
+)
+PORZADKI_USUNIETE = Counter(
+    "nexus_porzadki_usuniete_total", "Elementy usunięte przez proces porządków według rodzaju.", ["rodzaj"]
+)
+ZADANIA_MARTWE = Counter(
+    "nexus_przebiegi_martwe_total", "Przebiegi przekazane do kolejki zadań martwych po wyczerpaniu ponowień."
+)
 PRZEBIEGI_W_TOKU = Gauge("nexus_przebiegi_w_toku", "Przebiegi wykonywane przez procesy robocze.")
 UDZIAL_BLEDOW = Gauge(
     "nexus_przebiegi_udzial_bledow_godzina", "Udział przebiegów zakończonych awarią w ostatniej godzinie."
@@ -130,6 +156,7 @@ class StanSystemu:
     limity_odczyt_s: float | None
     uslugi: dict[str, bool]
     komputery_online: int | None = field(default=None)
+    kolejka: MigawkaKolejki | None = field(default=None)
 
     @property
     def udzial_awarii(self) -> float:
@@ -185,12 +212,8 @@ async def zbierz_stan(settings: Settings, database: Database) -> StanSystemu:
     """Czyta stan kolejki, zadań modułów, limitów konta i usług pomocniczych (zapytania tylko do odczytu)."""
     teraz = utcnow()
     godzina, doba = teraz - timedelta(hours=1), teraz - timedelta(days=1)
+    kolejka = await migawka_kolejki(database)
     async with database.session() as session:
-        czekajace, najstarsze = (
-            await session.execute(
-                select(func.count(), func.min(Run.created_at)).where(Run.status == "queued")
-            )
-        ).one()
         w_toku = await session.scalar(select(func.count()).select_from(Run).where(Run.status == "running"))
         zakonczone = Run.finished_at > godzina, Run.status.in_(("done", "failed"))
         zakonczone_godzina = await session.scalar(select(func.count()).select_from(Run).where(*zakonczone))
@@ -223,8 +246,8 @@ async def zbierz_stan(settings: Settings, database: Database) -> StanSystemu:
     okna, odczyt = _limity_konta(limity.value if limity is not None else "", teraz)
     valkey, komputery = await _valkey(settings)
     return StanSystemu(
-        kolejka_glebokosc=czekajace or 0,
-        kolejka_najstarsze_s=_wiek_s(najstarsze, teraz),
+        kolejka_glebokosc=kolejka.glebokosc,
+        kolejka_najstarsze_s=kolejka.najstarsze_s,
         w_toku=w_toku or 0,
         zakonczone_godzina=zakonczone_godzina or 0,
         awarie_godzina=awarie_godzina or 0,
@@ -236,6 +259,7 @@ async def zbierz_stan(settings: Settings, database: Database) -> StanSystemu:
         limity_odczyt_s=odczyt,
         uslugi={"postgres": True, "valkey": valkey, "qdrant": await _qdrant(settings)},
         komputery_online=komputery,
+        kolejka=kolejka,
     )
 
 
@@ -290,6 +314,16 @@ async def _qdrant(settings: Settings) -> bool:
 def ustaw_gauge(stan: StanSystemu) -> None:
     KOLEJKA_GLEBOKOSC.set(stan.kolejka_glebokosc)
     KOLEJKA_NAJSTARSZE.set(stan.kolejka_najstarsze_s)
+    if stan.kolejka is not None:
+        # Wartości, które zniknęły z kolejki (pusta pula, priorytet bez zadań), nie mogą zostać w odczycie.
+        KOLEJKA_WEDLUG_PRIORYTETU.clear()
+        KOLEJKA_WEDLUG_PULI.clear()
+        for priorytet, liczba in stan.kolejka.wedlug_priorytetu.items():
+            KOLEJKA_WEDLUG_PRIORYTETU.labels(priorytet=str(priorytet)).set(liczba)
+        for pula, liczba in stan.kolejka.wedlug_puli.items():
+            KOLEJKA_WEDLUG_PULI.labels(pula=pula or "bez-puli").set(liczba)
+        KOLEJKA_OPOZNIONE.set(stan.kolejka.opoznione)
+        KOLEJKA_MARTWE.set(stan.kolejka.martwe)
     PRZEBIEGI_W_TOKU.set(stan.w_toku)
     UDZIAL_BLEDOW.set(stan.udzial_awarii)
     UTRATY_SESJI_DOBA.set(stan.utraty_sesji_doba)

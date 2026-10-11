@@ -17,6 +17,7 @@ from nexus.config import Settings, get_settings
 from nexus.db import Database
 from nexus.dzierzawa import Dzierzawa
 from nexus.logging_setup import configure_logging
+from nexus.pula_polaczen import ROLA_POMOCNICZA, parametry_puli
 from nexus.push_service import Sender, ensure_vapid_key, listen_run_finished, pywebpush_sender
 
 logger = logging.getLogger("nexus.powiadomienia")
@@ -46,7 +47,9 @@ class ProcesPowiadomien:
         self, settings: Settings, database: Database | None = None, nadawca: Sender | None = None
     ) -> None:
         self._settings = settings
-        self._database = database or Database(settings.database_url)
+        self._database = database or Database(
+            settings.database_url, **parametry_puli(settings, ROLA_POMOCNICZA)
+        )
         self._nadawca = nadawca
         self._dzierzawa = Dzierzawa(self._database, KLUCZ_DZIERZAWY)
         self._zatrzymanie = asyncio.Event()

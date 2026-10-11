@@ -36,7 +36,7 @@ from nexus.skrzynki.klient import KlientStalwart
 from nexus.skrzynki.konfiguracja import UstawieniaSkrzynek
 from nexus.skrzynki.model import STAN_CZYNNA, STAN_USUWANA, STAN_WSTRZYMANA, STAN_ZAKLADANA, Skrzynka
 from nexus.skrzynki.uzgodnienie import PracaSkrzynek, uzgodnij, wykonaj_zlecone_eksporty
-from nexus.storage import FileStorage
+from nexus.storage import DiskFileStorage
 
 MB = 1024 * 1024
 
@@ -124,7 +124,7 @@ async def test_po_30_dniach_eksport_do_plikow_i_skasowanie(
     (plik,) = await _pliki(database, owner)
     assert plik.origin == "skrzynka" and plik.mime == "application/zip"
     assert plik.meta == {"skrzynka": "jan@nexus.mail.pl", "wiadomosci": 3}
-    sciezka = FileStorage(settings.files_dir).path_of(plik)
+    sciezka = DiskFileStorage(settings.files_dir).path_of(plik)
     with zipfile.ZipFile(io.BytesIO(sciezka.read_bytes())) as archiwum:
         nazwy = sorted(archiwum.namelist())
         assert nazwy == ["INBOX/00000001.eml", "INBOX/00000002.eml", "Wysłane/00000001.eml"]

@@ -13,7 +13,7 @@ from nexus.config import Settings
 from nexus.db import ADMIN_OWNER, Database, StoredFile
 from nexus.file_service import FileService
 from nexus.platnosci import uprawnienia
-from nexus.storage import FileStorage
+from nexus.storage import DiskFileStorage
 from nexus.tools.base import OutputFile, ToolError
 
 MB = 1024 * 1024
@@ -52,7 +52,7 @@ def test_wyniki_naleza_do_konta_i_obce_konto_ich_nie_otworzy(tmp_path: Path) -> 
     async def run() -> None:
         database = Database(f"sqlite+aiosqlite:///{(tmp_path / 'pliki.db').as_posix()}")
         await database.create_schema()
-        magazyn = FileStorage(tmp_path / "magazyn")
+        magazyn = DiskFileStorage(tmp_path / "magazyn")
         klient = uuid.uuid4()
         wynik = tmp_path / "wynik.txt"
         wynik.write_text("wynik zlecenia klienta", encoding="utf-8")
@@ -89,9 +89,8 @@ def test_wynik_ponad_przestrzen_planu_nie_trafia_do_magazynu(
         wynik.write_bytes(b"0" * (2 * MB))
         klient = uuid.uuid4()
         with pytest.raises(ToolError, match="nie mieści się"):
-            await FileService(database, FileStorage(tmp_path / "magazyn"), klient, Settings()).store_outputs(
-                uuid.uuid4(), None, [OutputFile(wynik, "duzy.bin", "Wynik")]
-            )
+            serwis = FileService(database, DiskFileStorage(tmp_path / "magazyn"), klient, Settings())
+            await serwis.store_outputs(uuid.uuid4(), None, [OutputFile(wynik, "duzy.bin", "Wynik")])
         async with database.session() as session:
             zapisane = await session.scalars(select(StoredFile).where(StoredFile.owner_id == klient))
             assert zapisane.all() == []
@@ -114,7 +113,7 @@ def test_nieudany_zapis_rekordu_nie_zostawia_pliku_w_magazynie(tmp_path: Path) -
         try:
             with pytest.raises(RuntimeError):
                 await FileService(
-                    database, FileStorage(tmp_path / "magazyn"), uuid.uuid4(), Settings()
+                    database, DiskFileStorage(tmp_path / "magazyn"), uuid.uuid4(), Settings()
                 ).store_outputs(uuid.uuid4(), None, [OutputFile(wynik, "wynik.txt", "Wynik")])
         finally:
             event.remove(StoredFile, "before_insert", odmowa)

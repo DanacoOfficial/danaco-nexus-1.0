@@ -1,4 +1,4 @@
-"""Szablony jednostek procesów Nexusa (media, powiadomienia, alarmy) z ``deploy/jednostki``.
+"""Szablony jednostek procesów Nexusa z ``deploy/jednostki`` (media, powiadomienia, alarmy, mowa, repliki…).
 
 Szablony leżą w repozytorium Nexusa, a renderuje je renderer platformy (``platforma/jednostki``) z pliku
 wartości serwera; do katalogu szablonów platformy przenosi je wdrożenie platformy. Test sprawdza, że
@@ -54,6 +54,11 @@ def test_szablony_istnieja_i_renderuja_sie_wartosciami_serwera() -> None:
         "danaco-nexus-powiadomienia-przedsionek.service.szablon",
         "danaco-nexus-alarmy.service.szablon",
         "danaco-nexus-alarmy.timer.szablon",
+        "danaco-nexus-api-replika.service.szablon",
+        "danaco-nexus-worker-2.service.szablon",
+        "danaco-nexus-mowa.service.szablon",
+        "danaco-nexus-indexer.service.szablon",
+        "danaco-nexus-porzadki.service.szablon",
     } <= nazwy
     for nazwa, tresc in _wyrenderowane().items():
         assert not re.search(r"@\??[A-Z_]+@", tresc), nazwa
@@ -78,7 +83,7 @@ def test_porty_metryk_sa_wewnetrzne_i_niepowtarzalne() -> None:
         for nazwa, tresc in _wyrenderowane().items()
         for port in re.findall(r"NEXUS_METRYKI_PORT=(\d+)", tresc)
     ]
-    assert len(porty) == 4
+    assert len(porty) == 9
     assert len({port for _, port in porty}) == len(porty), porty
     assert all(8960 <= port <= 8979 for _, port in porty)
 
