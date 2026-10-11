@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import type { MessageKey } from '../i18n/messages';
 import { withBasePath } from '../base-path';
+import { problemMessage } from '../lib/problems';
 
 const HEADERS = { 'content-type': 'application/json', 'x-requested-with': 'nexus' };
 
@@ -28,11 +29,11 @@ export function AliasEditor({
       headers: HEADERS,
       body: JSON.stringify({ aliases: next }),
     });
-    const body = (await response.json().catch(() => ({}))) as { aliases?: string[]; title?: string };
     if (!response.ok) {
-      setFailure(body.title ?? `HTTP ${response.status}`);
+      setFailure(await problemMessage(response, t));
       return;
     }
+    const body = (await response.json().catch(() => ({}))) as { aliases?: string[] };
     setDraft('');
     onChange(body.aliases ?? next);
   }
