@@ -45,7 +45,15 @@ export default defineConfig({
         '**/*.stories.{ts,tsx}',
         '**/test-support/**',
         '**/index.ts',
-        'apps/*/src/app/**',
+        // Routes of the Next.js applications: thin wrappers over `src/server/**` and the BFF package, which are measured;
+        // the pages are exercised end to end by Playwright (`tests/e2e`, docs: dokumentacja/testy-e2e.md).
+        'apps/web/src/app/**',
+        'apps/account-center/src/app/**',
+        'apps/admin/src/app/**',
+        // Screens of the mobile app (expo-router) need a device runtime. Their logic is in `packages/client-core`
+        // (measured, ADR-0087) and the screens are covered by the Maestro flows in `apps/mobile/.maestro`, listed in
+        // dokumentacja/testy-e2e.md. The exclusion is kept deliberately, not forgotten.
+        'apps/mobile/src/app/**',
         'apps/*/src/proxy.ts',
       ],
       thresholds: { lines: 95, branches: 95, functions: 95, statements: 95 },

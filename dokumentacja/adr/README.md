@@ -72,6 +72,10 @@ Zespół Nexus Mail (programiści i agenci) oraz bramka wydań Nexus Mail.
 | `0073-asystent-wylacznie-przez-asystenta-nexusa.md` | ADR-0073: Asystent wyłącznie przez asystenta Nexusa, bez nazwy „Copilot” (decyzja właściciela 11.10.2026) | zespół (git) | tak |
 | `0074-brama-powiadomien-push.md` | ADR-0074: Brama powiadomień push w płaszczyźnie sterowania (JMAP push, FCM, APNs, bez treści) | zespół (git) | tak |
 | `0075-katalogi-tekstow-aplikacji.md` | ADR-0075: Katalogi tekstów — własne w web i panelach, wspólny pakiet `@nexus-mail/i18n` w aplikacjach natywnych | zespół (git) | tak |
+| `0084-edytor-html-i-kolejka-wysylania-w-desktopie.md` | ADR-0084: Edytor HTML i kolejka wysyłania w oknie wiadomości desktopu | zespół (git) | tak |
+| `0085-asystent-w-klientach-natywnych.md` | ADR-0085: Asystent w klientach natywnych — wspólna sesja, wspólny gospodarz zadań | zespół (git) | tak |
+| `0086-posrednik-serwera-w-klientach-natywnych.md` | ADR-0086: Klienci natywni czytają obrazy zdalne i kalendarze z adresu przez pośrednika serwera | zespół (git) | tak |
+| `0087-wspolna-logika-modulow-w-client-core.md` | ADR-0087: Wspólna logika modułów w client-core; webmail zależy od client-core | zespół (git) | tak |
 
 ## Sprzątanie
 

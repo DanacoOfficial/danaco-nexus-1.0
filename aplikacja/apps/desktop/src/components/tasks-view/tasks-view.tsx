@@ -154,7 +154,7 @@ function Tasks({
         {!state.loaded ? (
           <LoadingView />
         ) : items.length === 0 ? (
-          <EmptyState title={t('tasks.empty')} />
+          <EmptyState title={t('tasks.emptyView')} />
         ) : (
           <TaskList
             tasks={items}

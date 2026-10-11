@@ -163,7 +163,7 @@ export function AssistantSidebar({ message, onClose }: AssistantSidebarProps) {
                 }}
               />
               <Button type="submit" size="sm" disabled={running || !threadQuestion.trim()}>
-                {t('assistant.ask')}
+                {t('assistant.askButton')}
               </Button>
             </form>
           </fieldset>
@@ -192,7 +192,7 @@ export function AssistantSidebar({ message, onClose }: AssistantSidebarProps) {
               }}
             />
             <Button type="submit" size="sm" disabled={running || !mailboxQuestion.trim()}>
-              {t('assistant.ask')}
+              {t('assistant.askButton')}
             </Button>
           </form>
           <Button

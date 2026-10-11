@@ -72,13 +72,33 @@ pnpm run build:linux              # pakiety deb i AppImage w src-tauri/target/re
 Ikony pakietów powstają z generatora `packages/brand` (aktywny kierunek; znak Nexus Mail nie jest zatwierdzony) przez
 `pnpm run icons` i nie wchodzą do gita.
 
+## Zakres funkcji
+
+Stan opisują ścieżki w kodzie; to, co zależy od serwera i nie było sprawdzone na działającym serwerze, jest oznaczone jako
+„niepotwierdzone uruchomieniem”.
+
+| Obszar | Gdzie |
+| --- | --- |
+| okno wiadomości: edytor HTML (TipTap), tryb tekstowy, podpis i szablony, „odpowiedzi na”, ważność, potwierdzenie odczytu, wysyłka o wybranej godzinie, pomoc asystenta | `src/components/compose-window/`, `src/components/rich-editor/`, `src/components/compose-assistant/` |
+| załączniki: przesył fragmentami z rejestrem i postępem, przeciąganie plików, obrazy w treści jako części `cid:` | `src/components/compose-window/compose-window.tsx` (`UploadQueue` z `client-core`); przesył wznawialny — niepotwierdzone uruchomieniem (`Blob/upload`, `packages/jmap-client/src/upload.ts:125`) |
+| czytnik: ostrzeżenie o podszywaniu, karta zaproszenia, druk, źródło, zapis `.eml`, potwierdzenie odczytu, zapis jako notatka | `src/components/reader-pane/`, `src/components/invitation-card/`; potwierdzenie odczytu — niepotwierdzone uruchomieniem (`MDN/send`, `packages/jmap-client/src/mail.ts:207`) |
+| lista: przypięte na górze, pomoc składni wyszukiwania (`label:`), przeciąganie na folder i kategorię, kategorie w nawigacji | `src/components/message-list-pane/`, `src/components/folder-list/`, `src/components/mail-view/` |
+| foldery: zakładanie, nazwa, przeniesienie, subskrypcja, usunięcie z potwierdzeniem | `src/components/folder-list/folder-list.tsx` |
+| skróty klawiszowe z pomocą pod „?” i własnymi przypisaniami (Ustawienia → Skróty klawiszowe) | `src/components/shortcuts/`, `src/settings.ts` |
+| tożsamości i podpisy HTML, szablony (Ustawienia) | `src/components/identities-panel/`, `src/components/templates-panel/` |
+| kalendarz (dzień, tydzień, miesiąc, agenda, wiele kalendarzy, powtarzanie z zakresem serii, goście, sale, wolne terminy, udostępnianie, ICS), zadania, kontakty, notatki | `src/components/{calendar-view,event-dialog,calendars-dialog,tasks-view,task-dialog,contacts-view,notes-view}/`; wolne terminy i udostępnianie — niepotwierdzone uruchomieniem (`Principal/getAvailability`, `packages/jmap-client/src/principals.ts:89`; `shareWith`, `packages/jmap-client/src/calendars.ts:247`) |
+| asystent Nexus: wszystkie zadania, propozycje po potwierdzeniu | `src/components/assistant-sidebar/`, `packages/client-core/src/assistant-session.ts` |
+| obrazy zdalne i kalendarze z adresu przez pośrednika serwera | `src/runtime.ts` (`serverProxy`), `src/data/use-replica.ts`; trasy serwera: ADR-0077 |
+
 ## Pakiety
 
-`tauri.conf.json` ma cele `deb`, `appimage`, `msi`, `dmg`; każdy buduje się na swoim systemie (job CI: Linux, Windows,
-macOS). `createUpdaterArtifacts` wymaga klucza wydania aktualizacji: `TAURI_SIGNING_PRIVATE_KEY` (plik) i
+`tauri.conf.json` ma cele `deb`, `appimage`, `msi`, `dmg`; każdy buduje się na swoim systemie. Pakiety buduje bramka lokalna
+wydań (ADR-0038), nie CI; plik `.github/workflows/klienci-natywne.yaml` jest propozycją (stan: proponowany) i czeka na
+decyzję właściciela. `createUpdaterArtifacts` wymaga klucza wydania aktualizacji: `TAURI_SIGNING_PRIVATE_KEY` (plik) i
 `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`; klucz publiczny jest w konfiguracji, a aktualizacje czytają
-`https://mail.danaco-nexus.pl/desktop-releases/{{target}}-{{arch}}/{{current_version}}`. Brama poczty nie obsługuje jeszcze
-tego adresu (404), a klucz podpisu nie jest przygotowany (wpis w `dokumentacja/blokady.md`), więc `UpdateService`
+`https://poczta.danaco-nexus.pl/desktop-releases/{{target}}-{{arch}}/{{current_version}}` (`src-tauri/tauri.conf.json:83-85`,
+trasa po stronie serwera: ADR-0079). Dopóki trasa nie jest wdrożona na produkcji (404), a klucz podpisu nie jest przygotowany
+(wpis w `dokumentacja/blokady.md`), `UpdateService`
 wyłącza sprawdzanie po pierwszej odpowiedzi 404 albo błędzie klucza i ustawienia pokazują, że aktualizacje nie są włączone;
 nową wersję pobiera się ze strony produktu. Stare pakiety `deb` w `src-tauri/target/` zawierają niezatwierdzony znak i
 przy następnej budowie należy je usunąć (`rm` przenosi do kosza).
@@ -95,6 +115,7 @@ Podpisy kodu są przygotowane, ale bez certyfikatów pakiety zostają niepodpisa
 Testy jednostkowe: `pnpm exec vitest run --project unit apps/desktop` z katalogu monorepo.
 
 Testy E2E (`e2e/`, WebdriverIO przez `tauri-driver`): `launch.e2e.ts` sprawdza okno, ekran logowania, motyw, język i jedną
-instancję przy `mailto:`; `mailbox.e2e.ts` wymaga stosu deweloperskiego i tokenów w `NEXUS_E2E_TOKENS` (wpisuje je do
-pęku kluczy przed startem). Uruchomienie: `pnpm run test:e2e` po `tauri build --no-bundle`, na maszynie z
+instancję przy `mailto:`; `mailbox.e2e.ts`, `nowe-funkcje.e2e.ts` i `poczta-desktop.e2e.ts` (skróty i ich pomoc, tożsamości,
+szablony, kontakty, notatki, widoki kalendarza i zadań, zadania asystenta) wymagają stosu deweloperskiego i tokenów w
+`NEXUS_E2E_TOKENS` (wpisują je do pęku kluczy przed startem). Uruchomienie: `pnpm run test:e2e` po `tauri build --no-bundle`, na maszynie z
 `WebKitWebDriver` i `tauri-driver`, bez ekranu pod `xvfb-run`.

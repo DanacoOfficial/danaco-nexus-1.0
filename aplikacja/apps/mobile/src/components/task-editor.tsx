@@ -165,7 +165,7 @@ export function TaskEditor(props: TaskEditorProps) {
         />
         {props.lists.length > 1 ? (
           <Select
-            label={t('tasks.list')}
+            label={t('tasks.listChoice')}
             value={draft.listId}
             closeLabel={t('actions.close')}
             options={props.lists.map((list) => ({ value: list.id, label: list.name }))}
