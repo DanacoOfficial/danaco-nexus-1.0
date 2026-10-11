@@ -14,7 +14,11 @@ Płaszczyzna sterowania poza trasami kont i domen udostępnia raporty DMARC i TL
 (`/v1/monitoring`), dokumenty domen klientów (`/.well-known/mta-sts.txt`, `/mail/config-v1.1.xml`, `/autodiscover/autodiscover.xml`),
 odbiornik wylogowania z Home (`/v1/auth/backchannel-logout`), eksport skrzynki (`/v1/me/mailboxes/{id}/export`), konta zewnętrzne osoby
 (`/v1/me/external-accounts`: możliwości, wykrywanie ustawień, dodanie z hasłem, logowanie OAuth `oauth/start|complete|cancel`, foldery,
-wiadomości, akcje, wysyłka, wspólna skrzynka `unified`; ADR-0070); admin-api — trasy `/v1/platform/*` (monitoring, audyt, kolejka, administratorzy platformy). Pełny wykaz: `serwer/README.md` i dokumenty OpenAPI.
+wiadomości, akcje, wysyłka, wspólna skrzynka `unified`; ADR-0070), zgodę na strony rezerwacji (`/v1/me/booking-grant`, token poczty strony
+`POST /v1/booking-grants/{sub}/mail-token` tokenem usługowym webmaila; ADR-0076), pośrednika obrazów i kalendarzy dla klientów natywnych
+(`/v1/me/proxy/image`, `/v1/me/proxy/calendar-feed`; ADR-0077), klucze OpenPGP osoby (`/v1/me/openpgp-keys`) z katalogiem
+`/.well-known/openpgpkey/{domena}/hu/{skrót}` na hoście `openpgpkey.<domena>` (ADR-0078) oraz trasę aktualizacji aplikacji desktop
+(`/desktop-releases/{platforma}/{wersja}`; ADR-0079); admin-api — trasy `/v1/platform/*` (monitoring, audyt, kolejka, administratorzy platformy). Pełny wykaz: `serwer/README.md` i dokumenty OpenAPI.
 
 ## Wspólne zasady
 
