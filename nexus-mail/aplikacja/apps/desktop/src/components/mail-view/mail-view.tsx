@@ -15,7 +15,13 @@ import {
   togglePinned,
 } from '@nexus-mail/client-core';
 import { useMessageList } from '@nexus-mail/client-core/react';
-import { categoryKeyword, labelKeyword, type ShortcutAction, snoozeChoices } from '@nexus-mail/domain';
+import {
+  categoryKeyword,
+  labelKeyword,
+  noteFromMessage,
+  type ShortcutAction,
+  snoozeChoices,
+} from '@nexus-mail/domain';
 import type { Email } from '@nexus-mail/jmap-client';
 import { useApp } from '../../app-context.js';
 import { FolderList } from '../folder-list/folder-list.js';
@@ -37,7 +43,12 @@ export function MailView({ dark, onAssistant }: MailViewProps) {
   const entries = useMemo(() => folderEntries(mailboxes), [mailboxes]);
   const inbox = mailboxWithRole(mailboxes, 'inbox');
   const [folderId, setFolderId] = useState<string | null>(null);
-  const [search, setSearch] = useState('');
+  const [search, setSearch] = useState(() => {
+    // A link from a note opens the mail screen with the title of the message in the search.
+    const requested = app.pendingMailSearch.current;
+    app.pendingMailSearch.current = null;
+    return requested ?? '';
+  });
   const [unreadOnly, setUnreadOnly] = useState(false);
   const [selected, setSelected] = useState<Pick<Email, 'id' | 'threadId'> | null>(null);
   const [selection, setSelection] = useState<Set<string>>(new Set());
@@ -99,6 +110,18 @@ export function MailView({ dark, onAssistant }: MailViewProps) {
       toast.show({ title: t('mail.moved'), tone: 'success' });
       refreshMailboxes();
     }, problem);
+  };
+
+  const onNote = (view: MessageView) => {
+    const made = noteFromMessage(
+      { subject: view.subject, messageId: view.messageId, from: view.from ? [view.from] : null },
+      view.text,
+    );
+    app.collaboration.notes
+      .create({ title: made.title, html: made.html, tags: [] }, null, made.links)
+      .then(() => {
+        toast.show({ title: t('notes.created'), tone: 'success' });
+      }, problem);
   };
 
   const onReaderAction = (action: ReaderAction, view: MessageView) => {
@@ -319,6 +342,7 @@ export function MailView({ dark, onAssistant }: MailViewProps) {
         )}
       />
       <ReaderPane
+        onNote={onNote}
         tools={
           selectedEmail ? (
             <MessageTools
