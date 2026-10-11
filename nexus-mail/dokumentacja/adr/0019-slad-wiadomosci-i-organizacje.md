@@ -20,7 +20,7 @@ potrzebuje message trace, organizacji i legal hold.
 ## Decyzja
 
 `x:WebHook` (podpis HMAC) wysyła zdarzenia `delivery.*`, `queue.*`, `smtp.*` (przyjęcie, odrzucenie,
-DSN), `auth.*` do `control-plane` (`POST /internal/webhooks/stalwart`), który zapisuje zdarzenia
+DSN), `auth.failed`, `auth.too-many-attempts` i `security.*` (te trafiają do osobnego dziennika bezpieczeństwa, ADR-0093) do `control-plane` (`POST /internal/webhooks/stalwart`), który zapisuje zdarzenia
 message trace (bez treści, tylko identyfikatory, adresy kopert haszowane dla logów, jawne dla panelu
 z uprawnieniem `trace:read`) w PostgreSQL z retencją 30 dni. Organizacje: tabela `organizations`
 w płaszczyźnie sterowania, domeny przypisane organizacji, role administratorów per organizacja

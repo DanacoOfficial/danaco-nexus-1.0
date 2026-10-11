@@ -23,3 +23,14 @@ Wpisy generuje release-please z commitów Conventional Commits.
 - Katalog kluczy OpenPGP (Web Key Directory), rekord DNS `openpgpkey` i zgoda certyfikatu bramy (ADR-0078, migracja `0014`).
 - Trasa aktualizacji aplikacji desktop z manifestu `latest.json` (ADR-0079).
 - Test integracyjny odrzucenia nieznanego adresata w transakcji SMTP.
+
+## Realizacja (A2, część bezpieczeństwa, 11.10.2026)
+
+### Added
+
+- Limity 429 z `Retry-After`, prawdziwy adres klienta za bramą (ADR-0081); `Email.encryptAtRest` jako opcja osoby (ADR-0082); rekord DANE i strategia TLS wysyłki (ADR-0083).
+- Dziennik bezpieczeństwa serwera poczty (ADR-0093, migracja `0015`); weryfikacja Turnstile przy zakładaniu skrzynki (ADR-0094).
+
+### Security
+
+- Podniesione zależności (js-yaml, source-map-js) przez `overrides`; obrazy przypięte do skrótu (ADR-0092).
