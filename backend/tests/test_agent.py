@@ -1078,10 +1078,10 @@ def test_nieoczekiwany_blad_nie_pokazuje_wnetrza_serwera() -> None:
     """
     import inspect
 
+    from nexus import proces_media
     from nexus.agent import runner as modul_runnera
-    from nexus.tworczy import zadania
 
-    for zrodlo in (inspect.getsource(modul_runnera), inspect.getsource(zadania)):
+    for zrodlo in (inspect.getsource(modul_runnera), inspect.getsource(proces_media)):
         assert 'f"Błąd wewnętrzny: {error}"' not in zrodlo
         assert "Coś poszło nie tak po naszej stronie" in zrodlo
 

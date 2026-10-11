@@ -7,7 +7,7 @@ import uuid
 import weakref
 from typing import Any
 
-from sqlalchemy import func, select, update
+from sqlalchemy import delete, func, select, update
 
 from nexus.config import Settings
 from nexus.db import Database, StoredFile
@@ -83,8 +83,25 @@ class FileService:
                 .values(indexed=True)
             )
 
+    async def discard_outputs(self, file_ids: list[uuid.UUID]) -> None:
+        """Usuwa zapisane wyniki narzędzia (rekordy i pliki w magazynie), gdy wynik nie został przyjęty."""
+        async with self._db.session() as session:
+            records = (
+                await session.scalars(
+                    select(StoredFile).where(
+                        StoredFile.id.in_(file_ids),
+                        StoredFile.owner_id == self._owner_id,
+                        StoredFile.origin == "result",
+                    )
+                )
+            ).all()
+            for record in records:
+                await asyncio.to_thread(self._storage.delete, record)
+            identyfikatory = [record.id for record in records]
+            await session.execute(delete(StoredFile).where(StoredFile.id.in_(identyfikatory)))
+
     async def store_outputs(
-        self, run_id: uuid.UUID, conversation_id: uuid.UUID | None, outputs: list[OutputFile]
+        self, run_id: uuid.UUID | None, conversation_id: uuid.UUID | None, outputs: list[OutputFile]
     ) -> list[dict[str, Any]]:
         """Przenosi wyniki narzędzia do magazynu w granicy przestrzeni planu (całość albo nic)."""
         from nexus.platnosci.uprawnienia import komunikat_braku_miejsca, limity_uzytkownika

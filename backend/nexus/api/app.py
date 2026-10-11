@@ -10,7 +10,7 @@ from email.utils import parsedate
 from pathlib import Path
 from urllib.parse import quote
 
-from fastapi import FastAPI, Request
+from fastapi import Depends, FastAPI, Request, status
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, RedirectResponse
 from fastapi.routing import APIRoute
@@ -20,9 +20,10 @@ from starlette.responses import Response
 from starlette.routing import Match, Route
 from starlette.types import Receive, Scope, Send
 
-from nexus import __version__
+from nexus import __version__, metryki, slady
 from nexus.agent import piaskownica
 from nexus.api import auth, conversations, files, modules, runs, voice, znaczniki
+from nexus.api.obserwowalnosc import Obserwowalnosc, kontekst_ze_sciezki
 from nexus.config import Settings, get_settings
 from nexus.db import Database
 from nexus.events import EventBus
@@ -223,10 +224,12 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
-        configure_logging(settings.logi_dir, "api")
+        configure_logging(settings.logi_dir, "api", json_format=settings.dziennik_json)
         maskuj_tokeny_w_dzienniku_dostepu()
+        slady.skonfiguruj(settings, "api")
+        metryki.uruchom_serwer(settings, "api")
         database = Database(settings.database_url)
-        await database.create_schema()
+        await database.wymagaj_aktualnego_schematu()
         app.state.settings = settings
         app.state.database = database
         app.state.storage = FileStorage(settings.files_dir, katalog_miniatur(settings.cache_dir))
@@ -254,8 +257,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         docs_url=None,
         redoc_url=None,
         openapi_url=None,
+        dependencies=[Depends(kontekst_ze_sciezki)],
     )
     app.add_middleware(SecurityHeaders)
+    app.add_middleware(Obserwowalnosc)
 
     @app.exception_handler(RequestValidationError)
     async def bledne_dane(_: Request, blad: RequestValidationError) -> JSONResponse:
@@ -320,6 +325,20 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     @app.api_route("/api/health", methods=["GET", "HEAD"])
     async def health() -> dict[str, str]:
         return {"status": "ok", "version": __version__}
+
+    # Gotowość repliki na ruch: baza i Valkey odpowiadają. Odróżnia „proces żyje” (/api/health, bez
+    # zależności) od „proces może przyjąć żądanie” — wdrożenie kroczące i brama pytają o to drugie.
+    @app.api_route("/api/ready", methods=["GET", "HEAD"])
+    async def ready(request: Request) -> JSONResponse:
+        sprawdzenia: dict[str, bool | None] = {
+            "postgres": await metryki.sprawdz_baze(request.app.state.database),
+            "valkey": await request.app.state.events.ping(),
+        }
+        gotowa = all(wynik is not False for wynik in sprawdzenia.values())
+        return JSONResponse(
+            {"status": "ok" if gotowa else "niegotowy", "version": __version__, "sprawdzenia": sprawdzenia},
+            status_code=status.HTTP_200_OK if gotowa else status.HTTP_503_SERVICE_UNAVAILABLE,
+        )
 
     static = settings.static_dir
     if (static / "index.html").is_file():

@@ -1,13 +1,12 @@
 """Powiadomienia Web Push: klucz publiczny VAPID, subskrypcje przeglądarek, powiadomienie próbne.
 
-Przy starcie API (lifespan routera) powstaje klucz VAPID i rusza nasłuch kanału Redis
-``nexus:run-finished`` – po zakończeniu zadania każda subskrypcja dostaje powiadomienie.
+Przy starcie API (lifespan routera) powstaje klucz VAPID. Powiadomienia o zakończonych zadaniach
+rozsyła osobny proces (``nexus.proces_powiadomien``), więc API nie słucha żadnego kanału.
 """
 
 from __future__ import annotations
 
 import asyncio
-import contextlib
 import logging
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
@@ -24,7 +23,6 @@ from nexus.push_service import (
     adres_publiczny,
     endpoint_hash,
     ensure_vapid_key,
-    listen_run_finished,
     pywebpush_sender,
     send_to_owner,
 )
@@ -37,7 +35,6 @@ PUSH_DISABLED = "Powiadomienia push są wyłączone na serwerze."
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     settings = app.state.settings
     app.state.push_public_key = ""
-    listener: asyncio.Task[None] | None = None
     if settings.push_enabled:
         try:
             app.state.push_public_key = ensure_vapid_key(settings.vapid_file)
@@ -48,16 +45,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
                 app.state.push_sender = pywebpush_sender(settings)
             except ImportError:
                 logger.warning("Brak biblioteki pywebpush – powiadomienia push są wyłączone.")
-        if app.state.push_public_key and getattr(app.state, "push_sender", None) is not None:
-            listener = asyncio.create_task(
-                listen_run_finished(settings, app.state.database, app.state.push_sender),
-                name="push-run-finished",
-            )
     yield
-    if listener is not None:
-        listener.cancel()
-        with contextlib.suppress(asyncio.CancelledError):
-            await listener
 
 
 router = APIRouter(

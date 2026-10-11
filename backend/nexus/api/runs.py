@@ -12,7 +12,7 @@ from fastapi import APIRouter, Depends, Header, HTTPException, Request, status
 from fastapi.responses import StreamingResponse
 from sqlalchemy import select, update
 
-from nexus import kolejka_zadan
+from nexus import kolejka_zadan, metryki
 from nexus.api.auth import oidc_zakres, require_session, wlasciciel
 from nexus.db import Conversation, Database, Run, RunEvent
 from nexus.events import EventBus, channel
@@ -109,33 +109,41 @@ async def run_events(
     async def stream() -> AsyncIterator[str]:
         cursor = start
         last_sent = time.monotonic()
-        yield "retry: 2000\n\n"
-        # Subskrypcja przed pierwszym odczytem bazy – żadne powiadomienie nie ginie.
-        async with bus.listener(channel(run_id)) as wait:
-            while True:
-                if await request.is_disconnected():
-                    return
-                async with database.session() as session:
-                    events = (
-                        await session.scalars(
-                            select(RunEvent)
-                            .where(RunEvent.run_id == run_id, RunEvent.id > cursor)
-                            .order_by(RunEvent.id)
-                            .limit(500)
-                        )
-                    ).all()
-                for event in events:
-                    cursor = event.id
-                    yield _sse(event.id, event.type, event.data or {})
-                    if event.type in FINAL_EVENTS:
+        doszedl_do_konca = False
+        metryki.STRUMIENIE_OTWARTE.inc()
+        try:
+            yield "retry: 2000\n\n"
+            # Subskrypcja przed pierwszym odczytem bazy – żadne powiadomienie nie ginie.
+            async with bus.listener(channel(run_id)) as wait:
+                while True:
+                    if await request.is_disconnected():
                         return
-                if events:
-                    last_sent = time.monotonic()
-                    continue
-                if time.monotonic() - last_sent > KEEPALIVE_SECONDS:
-                    last_sent = time.monotonic()
-                    yield ": keepalive\n\n"
-                await wait(WAIT_SECONDS)
+                    async with database.session() as session:
+                        events = (
+                            await session.scalars(
+                                select(RunEvent)
+                                .where(RunEvent.run_id == run_id, RunEvent.id > cursor)
+                                .order_by(RunEvent.id)
+                                .limit(500)
+                            )
+                        ).all()
+                    for event in events:
+                        cursor = event.id
+                        yield _sse(event.id, event.type, event.data or {})
+                        if event.type in FINAL_EVENTS:
+                            doszedl_do_konca = True
+                            return
+                    if events:
+                        last_sent = time.monotonic()
+                        continue
+                    if time.monotonic() - last_sent > KEEPALIVE_SECONDS:
+                        last_sent = time.monotonic()
+                        yield ": keepalive\n\n"
+                    await wait(WAIT_SECONDS)
+        finally:
+            metryki.STRUMIENIE_OTWARTE.dec()
+            if not doszedl_do_konca:
+                metryki.ROZLACZENIA_STRUMIENI.inc()
 
     return StreamingResponse(
         stream(),

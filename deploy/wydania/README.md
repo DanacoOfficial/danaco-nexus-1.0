@@ -257,7 +257,7 @@ równoległy: testy kasują wspólną bazę, więc biegnie sekwencyjnie.
 Wydanie zabiera ze sobą **źródła klientów** (`zrodla/`): `frontend/src`, `frontend/scripts`,
 pliki konfiguracyjne budowy, `desktop/src`, `extension` i `android/scripts`. Do 21 września
 artefakt miał `frontend/dist` bez map źródeł i nie dawało się z niego odtworzyć tego, z czego
-powstał; kopia zapasowa serwera obejmuje dane użytkowników, nie repozytorium. Koszt jest
+powstał; repozytorium chroni wyłącznie git. Koszt jest
 niewielki (`frontend/src` 2,4 MB, lekkie źródła marki z gita ok. 1,6 MB, reszta poniżej 0,4 MB),
 a wydanie przestaje być ślepą kopią. Ze źródeł marki wydanie bierze tylko pliki śledzone przez gita
 (`git ls-files marka`, Z61) — rendery i nagrania pakietów marki to materiały, a ich wynik jest już
@@ -447,6 +447,11 @@ z haków `aplikacja.sh` wersji:
 2. **Język witryny sprawdzony** (na produkcję; na przedsionek ostrzeżenie). `WYDANIE-JEZYK` musi mieć
    `wynik=sprawdzony`; `niedostepny`, `pominiety` i brak pliku to odmowa (kod 1), z poleceniem naprawy
    („Prerender i język witryny” w „Kroki budowy”). Obejście: `NEXUS_WYPCHNIJ_BEZ_JEZYKA=1`.
+2a. **Jednostki procesów w systemie.** Hak `sprawdz_jednostki_procesow` pyta `systemctl cat` o jednostki, bez
+   których wersja nie wykona swoich zadań: produkcja `danaco-nexus-media`, `danaco-nexus-powiadomienia` i
+   `danaco-nexus-alarmy.timer`, przedsionek `…-media-przedsionek` i `…-powiadomienia-przedsionek`. Brak
+   którejkolwiek to odmowa (kod 1) z listą braków; jednostki instaluje platforma (`platforma/jednostki/instaluj.sh`),
+   więc kod nie trafia na serwer przed usługami, które mają go wykonywać. Kontrola obejmuje też `--pilne`.
 3. **Na produkcję tylko `origin/main`.** Commit wersji (`WYDANIE-COMMIT`) musi być przodkiem
    `origin/main` (po `git fetch origin`; przez sudo git biegnie jako `SUDO_USER`, właściciel
    repozytorium). Wyjątek: `--pilne`, zapisane w dzienniku promocji z nazwą zlecającego. Czy tryb
@@ -458,12 +463,16 @@ z haków `aplikacja.sh` wersji:
    i brama (`repozytorium/platforma/caddy/*.caddy` wobec `/etc/caddy/witryny`) porównywane
    z zainstalowanymi (`SPRAWDZ_PLATFORME=1` w `nexus.conf`); różnica to ostrzeżenie — platformę
    wdraża się osobno (Z04).
+5a. **Migracja schematu** kodem nowej wersji (`deploy/nexus-cli.sh schemat --migruj`), przed indeksami
+   i przed przełączeniem; procesy usług schematu nie zmieniają. Przedsionek migruje w kontrolach etapu,
+   produkcja w kroku `przed_przelaczeniem_aplikacji`. Błąd — odmowa, etap zostaje bez zmian.
+   `NEXUS_WYDANIE_MIGRACJA=0` pomija krok świadomie; wersja bez polecenia — krok pominięty.
 6. **Indeksy schematu** kodem nowej wersji, zanim przyjmie ruch: `deploy/nexus-cli.sh schemat
    --indeksy` z `NEXUS_PRODUKCJA_WERSJA` wskazującym wersję (Z21). Błąd — odmowa, produkcja zostaje.
    Wersja bez tego polecenia — krok pominięty; `NEXUS_WYDANIE_INDEKSY=0` pomija go świadomie.
 7. **Przełączenie i przeładowanie** (punkty przywracania, dowiązanie, restart obu jednostek).
 8. **Test dymny** `wydania/dym.sh nexus <etap>` z hakiem `dym_aplikacji`: do 60 s (`DYM_LIMIT_S`) na obie aktywne jednostki
-   i `GET /api/health` 200 ze statusem `ok`, strona główna 200 z HTML, początek logowania kontem
+   `GET /api/health` 200 ze statusem `ok`, `GET /api/ready` 200 (PostgreSQL i Valkey odpowiadają), strona główna 200 z HTML, początek logowania kontem
    Nexus Home (`GET /api/auth/home/zaloguj` — 302 do `/oauth/authorize` Home z klientem `nexus-web`)
    i `GET /api/auth/me` bez sesji — 401 (bez zadań agenta, bez kredytów). Nexus nie ma własnych kont,
    więc test nie loguje się hasłem; etap bez `NEXUS_HOME_URL` nie przechodzi testu.
@@ -527,9 +536,9 @@ cofa razem z kodem, bo każda wersja ma własne `.venv`.
 Punkty cofnięcia opisuje rozdział niżej (`przywracanie/1…20` i `przywracanie/bazowa`).
 Cofnięcie jest przestawieniem dowiązania i restartem usługi, więc trwa sekundy i nie
 wymaga budowania. Dane i baza nie są cofane — wydanie zmienia wyłącznie kod.
-Dlatego zmiany schematu bazy są wyłącznie dodające (nowa tabela albo nowa kolumna z `DEFAULT`
-lub bez `NOT NULL`), żeby wydanie, do którego wraca `cofnij.sh`, działało na nowszym schemacie —
-kolumny z list `COLUMNS` sprawdza w bramce `backend/tests/test_schemat_dodajacy.py`.
+Dlatego rewizje Alembic po początkowej są wyłącznie dodające (nowa tabela albo nowa kolumna z `DEFAULT`
+lub bez `NOT NULL`), żeby wydanie, do którego wraca `cofnij.sh`, działało na nowszym schemacie; kod
+akceptuje bazę nowszą od siebie. Zasadę sprawdza w bramce `backend/tests/test_migracje_dodajace.py`.
 
 ## Układ aplikacji
 
@@ -638,7 +647,7 @@ z parametrami tej instancji (`NEXUS_CHMURA_OCC`, `NEXUS_CHMURA_KONTO`, `_KATALOG
 w `przedsionek.env`). Wszystkie te zmienne ustawia `deploy/chmura/przedsionek.sh`; `przedsionek-zaloz.sh`
 zgłasza błąd, gdy przy ustawionym `NEXUS_CHMURA_URL` którejś brakuje albo wskazuje produkcję — wtedy
 przedsionek zakładałby konta w chmurze produkcji. Pusty `NEXUS_CHMURA_URL` wyłącza chmurę w przedsionku.
-Chmura testowa nie ma Valkey (baza 1 należy do chmury produkcji) i nie trafia do kopii zapasowej — to dane
+Chmura testowa nie ma Valkey (baza 1 należy do chmury produkcji) — to dane
 próbne. Kontem właściciela przedsionka chmura testowa pracuje na swoim koncie technicznym `admin`, nie na
 plikach produkcji.
 

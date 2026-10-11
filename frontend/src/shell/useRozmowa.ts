@@ -40,6 +40,13 @@ export function useRozmowa({ onUnauthorized, onOpened, onListaZmieniona }: Opcje
   const [wymaganyPlan, setWymaganyPlan] = useState("");
   // Przełączanie trybu incognito trwa (zakładanie albo kasowanie rozmowy na serwerze).
   const [przelaczaIncognito, setPrzelaczaIncognito] = useState(false);
+  // Numer najstarszej wczytanej wiadomości: odświeżenie rozmowy prosi o wszystko od niej, więc
+  // starsze strony, które użytkownik już rozwinął, nie znikają po zakończeniu zadania.
+  const wczytanoOd = useRef<number | null>(null);
+  const wczytujeHistorieRef = useRef(false);
+  const [wczytujeHistorie, setWczytujeHistorie] = useState(false);
+  const detailRef = useRef<ConversationDetail | null>(null);
+  detailRef.current = detail;
   const activeRunRef = useRef<string | null>(null);
   activeRunRef.current = activeRun;
   const currentIdRef = useRef<string | null>(null);
@@ -112,7 +119,7 @@ export function useRozmowa({ onUnauthorized, onOpened, onListaZmieniona }: Opcje
   const load = useCallback(
     (id: string, onFailure?: (failure: unknown) => void, sledz = true) => {
       api
-        .conversation(id)
+        .conversation(id, wczytanoOd.current === null ? {} : { od: wczytanoOd.current })
         .then((data) => {
           if (data.active_run && sledz) {
             const hasTurn = data.turns.some((turn) => turn.type === "assistant" && turn.run_id === data.active_run?.id);
@@ -123,6 +130,7 @@ export function useRozmowa({ onUnauthorized, onOpened, onListaZmieniona }: Opcje
           }
           // Odpowiedź może przyjść po przełączeniu na inną rozmowę albo po zamknięciu panelu.
           if (!zamontowany.current || currentIdRef.current !== id) return;
+          wczytanoOd.current = data.historia?.najstarszy ?? null;
           setDetail(data);
           if (data.active_run && sledz) follow(data.active_run.id, id);
         })
@@ -141,6 +149,7 @@ export function useRozmowa({ onUnauthorized, onOpened, onListaZmieniona }: Opcje
       unsubscribe.current?.();
       unsubscribe.current = null;
       setActiveRun(null);
+      wczytanoOd.current = null;
       setCurrentId(id);
       currentIdRef.current = id;
       callbacks.current.onOpened?.(id);
@@ -184,6 +193,7 @@ export function useRozmowa({ onUnauthorized, onOpened, onListaZmieniona }: Opcje
       if (!conversationId) {
         const created = await api.createConversation();
         conversationId = created.id;
+        wczytanoOd.current = null;
         setCurrentId(created.id);
         currentIdRef.current = created.id;
         callbacks.current.onOpened?.(created.id);
@@ -232,6 +242,30 @@ export function useRozmowa({ onUnauthorized, onOpened, onListaZmieniona }: Opcje
     if (activeRun) api.cancelRun(activeRun).catch(handleError);
   };
 
+  /** Dokłada poprzednią stronę historii przed wczytane tury; ignoruje wywołanie, gdy poprzednie jeszcze trwa. */
+  const wczytajWczesniejsze = useCallback(async () => {
+    const id = currentIdRef.current;
+    const kursor = detailRef.current?.historia?.najstarszy;
+    if (!id || kursor === null || kursor === undefined || wczytujeHistorieRef.current) return;
+    wczytujeHistorieRef.current = true;
+    setWczytujeHistorie(true);
+    try {
+      const strona = await api.conversation(id, { przed: kursor });
+      if (!zamontowany.current || currentIdRef.current !== id) return;
+      wczytanoOd.current = strona.historia?.najstarszy ?? wczytanoOd.current;
+      setDetail((biezaca) =>
+        biezaca && biezaca.id === id
+          ? { ...biezaca, turns: [...strona.turns, ...biezaca.turns], historia: strona.historia }
+          : biezaca,
+      );
+    } catch (failure) {
+      handleError(failure);
+    } finally {
+      wczytujeHistorieRef.current = false;
+      if (zamontowany.current) setWczytujeHistorie(false);
+    }
+  }, [handleError]);
+
   /**
    * Nowa rozmowa w trybie incognito. Powstaje od razu, zanim padnie pierwsze słowo: pliki
    * dodane do pola wiadomości trafiają wtedy prosto do niej i znikają razem z nią.
@@ -240,6 +274,7 @@ export function useRozmowa({ onUnauthorized, onOpened, onListaZmieniona }: Opcje
     setPrzelaczaIncognito(true);
     try {
       const created = await api.createConversation({ incognito: true });
+      wczytanoOd.current = null;
       setCurrentId(created.id);
       currentIdRef.current = created.id;
       callbacks.current.onOpened?.(created.id);
@@ -294,6 +329,8 @@ export function useRozmowa({ onUnauthorized, onOpened, onListaZmieniona }: Opcje
     open,
     send,
     stop,
+    wczytajWczesniejsze,
+    wczytujeHistorie,
     incognito: detail?.incognito === true,
     przelaczaIncognito,
     zacznijIncognito,

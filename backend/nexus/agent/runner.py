@@ -42,7 +42,7 @@ from typing import Any
 from sqlalchemy import select, update
 
 import nexus as nexus_pakiet
-from nexus import dopiski, incognito
+from nexus import dopiski, incognito, metryki, slady
 from nexus.agent import konta, most_mcp, piaskownica, polecenia, posrednik_sieci, sesje_kodu
 from nexus.agent.prompt import SUBAGENT_PROMPT, czesci_instrukcji
 from nexus.agent.przestrzenie import ZMIENNA_KATALOG_PROJEKTU, WorkspaceError, projekt_konta
@@ -60,6 +60,7 @@ from nexus.db import (
 )
 from nexus.events import EventBus
 from nexus.home.rozliczenie import konto_rozliczeniowe
+from nexus.logging_setup import ustaw_kontekst
 from nexus.miejsce_code_cli import ZMIENNE_BEZ_KLUCZA_API
 from nexus.platnosci import kredyty, pulapy
 
@@ -143,7 +144,10 @@ CODE_BASH_DENY = [
         "systemctl",
     )
 ]
-MODES = ("chat", "research", "code", "strona")
+#: Tryb domyślny rozmowy (też dla nieznanej wartości) pracuje na instrukcji głównej (``prompt.py``);
+#: pozostałe tryby dokładają plik ``tryby/<tryb>.md``.
+TRYB_DOMYSLNY = "chat"
+MODES = (TRYB_DOMYSLNY, "research", "code", "strona")
 MODES_DIR = Path(__file__).with_name("tryby")
 LIMIT_PATTERNS = konta.LIMIT_PATTERNS
 AUTH_PATTERNS = konta.AUTH_PATTERNS
@@ -272,6 +276,14 @@ def tool_display_name(name: str) -> str:
     return name.removeprefix(MCP_PREFIX)
 
 
+def etykieta_narzedzia(nazwa: str) -> str:
+    """Nazwa w metrykach: narzędzia rejestru i CLI po nazwie, reszta jako ``mcp`` (mało szeregów)."""
+    from nexus.tools import registry
+
+    znane = {*registry.names(), *DISALLOWED_TOOLS, *ALLOWED_TOOLS, *CODE_TOOLS, *WEB_TOOLS, AGENT_CALL_NAME}
+    return nazwa if nazwa in znane else "mcp"
+
+
 def _z_mostu(
     state: _RunState, zgloszone: list[kredyty.WywolanieNarzedzia]
 ) -> list[kredyty.WywolanieNarzedzia]:
@@ -300,16 +312,17 @@ def _z_mostu(
 def conversation_mode(meta: dict[str, Any] | None) -> str:
     """Tryb rozmowy z ``Conversation.meta`` (nieznany = ``chat``)."""
     mode = (meta or {}).get("mode")
-    return mode if isinstance(mode, str) and mode in MODES else "chat"
+    return mode if isinstance(mode, str) and mode in MODES else TRYB_DOMYSLNY
 
 
 def mode_instruction(mode: str) -> str:
-    """Instrukcja trybu z ``tryby/<tryb>.md`` (pusta, gdy pliku nie ma)."""
-    if mode not in MODES:
+    """Instrukcja trybu z ``tryby/<tryb>.md``; tryb domyślny jej nie ma — obowiązuje instrukcja główna."""
+    if mode not in MODES or mode == TRYB_DOMYSLNY:
         return ""
     try:
         return (MODES_DIR / f"{mode}.md").read_text(encoding="utf-8").strip()
     except OSError:
+        logger.error("Tryb %s nie ma instrukcji w %s — przebieg pracuje bez niej", mode, MODES_DIR)
         return ""
 
 
@@ -741,6 +754,7 @@ def mcp_config(
                     "NEXUS_RUN_ID": str(run_id),
                     "NEXUS_CONVERSATION_ID": str(conversation_id),
                     "NEXUS_OWNER_ID": str(owner_id),
+                    **slady.zmienne_rodzica(),
                     **({ZMIENNA_KATALOG_PROJEKTU: str(projekt)} if projekt is not None else {}),
                 },
             }
@@ -765,6 +779,7 @@ def srodowisko_mcp(
         "NEXUS_RUN_ID": str(run_id),
         "NEXUS_CONVERSATION_ID": str(conversation_id),
         "NEXUS_OWNER_ID": str(owner_id),
+        **slady.zmienne_rodzica(),
     }
     # Katalog projektu podaje wyłącznie runner (sesja Kod); odziedziczonej wartości nie ma.
     srodowisko.pop(ZMIENNA_KATALOG_PROJEKTU, None)
@@ -1359,11 +1374,18 @@ class AgentRunner:
     # --- przebieg --------------------------------------------------------------------------
 
     async def execute(self, run_id: uuid.UUID) -> None:
-        """Wykonuje przebieg do końca; stan końcowy zapisuje w bazie."""
+        """Wykonuje przebieg do końca; stan końcowy zapisuje w bazie. Ślad obejmuje cały przebieg."""
+        with slady.span(
+            "przebieg", rodzic=slady.kontekst_przebiegu(run_id), atrybuty={"nexus.run_id": str(run_id)}
+        ):
+            await self._wykonaj_przebieg(run_id)
+
+    async def _wykonaj_przebieg(self, run_id: uuid.UUID) -> None:
         async with self._db.session() as session:
             run = await session.get(Run, run_id)
             if run is None:
                 return
+            ustaw_kontekst(conversation_id=run.conversation_id)
             conversation = await session.get(Conversation, run.conversation_id)
             # Treść zadania to wszystkie jego zwykłe wiadomości: w kolejce może ich przybyć
             # kilka (dopisane, zanim ruszyło, albo przeniesione z poprzedniego zadania).
@@ -1566,6 +1588,13 @@ class AgentRunner:
                 run.wznowienia + 1,
             )
             return
+        metryki.zlicz_przebieg(status, mode, usage, _sekundy_od(run.started_at))
+        span = slady.biezacy_span()
+        span.set_attribute("nexus.conversation_id", str(run.conversation_id))
+        span.set_attribute("nexus.tryb", mode)
+        span.set_attribute("nexus.status", status)
+        if status == "failed":
+            slady.oznacz_blad(span, error_text)
         final_type = {"done": "run.completed", "cancelled": "run.cancelled"}.get(status, "run.failed")
         await self.emit(
             run_id,
@@ -1698,7 +1727,10 @@ class AgentRunner:
                 "notice",
                 {"text": "Zapis poprzedniej sesji wygasł — pracuję na streszczeniu wcześniejszej rozmowy."},
             )
+            metryki.UTRATY_SESJI.inc()
         async with self._db.session() as session:
+            if existing:
+                await session.execute(update(Run).where(Run.id == state.run_id).values(utrata_sesji=True))
             await session.execute(
                 update(Conversation)
                 .where(Conversation.id == state.conversation_id)
@@ -2539,6 +2571,7 @@ class AgentRunner:
                     output_file_ids=[f["id"] for f in files],
                 )
             )
+        metryki.zlicz_narzedzie(etykieta_narzedzia(call.name), status, duration, len(files))
         if files:
             ancestor = state.calls.get(call.parent) if call.parent else None
             if ancestor is not None and ancestor.agent:

@@ -22,14 +22,14 @@ from datetime import timedelta
 
 from sqlalchemy import or_, select, text, update
 
-from nexus import incognito
+from nexus import incognito, metryki, slady
 from nexus.agent import piaskownica
 from nexus.agent.runner import AgentRunner, usun_zapis_sesji
 from nexus.config import Settings, get_settings
 from nexus.db import Conversation, Database, Run, RunEvent, utcnow
 from nexus.events import QUEUE_CHANNEL, EventBus
 from nexus.home.rozliczenie import ponow_obciazenia
-from nexus.logging_setup import configure_logging
+from nexus.logging_setup import configure_logging, kontekst_dziennika
 from nexus.nexus_one import chmura as oidc_chmura
 from nexus.platnosci import kredyty
 from nexus.platnosci.publikacja import wycofaj_ponad_limit
@@ -120,7 +120,7 @@ RETURNING id
 CLAIM_SQL = text(_CLAIM_TEMPLATE.format(now="now()", lock="FOR UPDATE SKIP LOCKED"))
 # SQLite (testy, rozwój) nie zna blokad wierszy – zapisy i tak są szeregowane przez bazę.
 CLAIM_SQL_SQLITE = text(_CLAIM_TEMPLATE.format(now="CURRENT_TIMESTAMP", lock=""))
-#: Blokada doradcza PostgreSQL szeregująca pobieranie zadań (obok ``db.SCHEMA_LOCK_ID``).
+#: Blokada doradcza PostgreSQL szeregująca pobieranie zadań.
 KOLEJKA_LOCK_ID = 7_314_227
 
 
@@ -236,7 +236,7 @@ class Worker:
 
     async def run(self) -> None:
         """Główna pętla procesu roboczego."""
-        await self._database.create_schema()
+        await self._database.wymagaj_aktualnego_schematu()
         # Sprawdzenie bwrap i lista sekretów łańcucha w tle, zanim ruszą przebiegi (też wznowione).
         asyncio.get_running_loop().run_in_executor(None, piaskownica.przygotuj)
         recovered = await recover_stale_runs(self._database, self._worker_id, self._settings.run_resume_max)
@@ -255,6 +255,9 @@ class Worker:
         )
         last_recover = time.monotonic()
         poczta = asyncio.create_task(self._petla_poczty())
+        metryki_stanu = asyncio.create_task(
+            metryki.odswiezaj_stan(self._settings, self._database, self._stopping)
+        )
         petle = petle_produkcyjne(self._settings)
         if PETLE_PRODUKCYJNE and not petle:
             logger.info(
@@ -324,6 +327,8 @@ class Worker:
         # w połowie wyszłaby drugi raz po odzyskaniu zawieszonych wierszy.
         with contextlib.suppress(TimeoutError, asyncio.CancelledError):
             await asyncio.wait_for(poczta, max(1, self._settings.worker_stop_grace_s))
+        with contextlib.suppress(TimeoutError, asyncio.CancelledError):
+            await asyncio.wait_for(metryki_stanu, max(1, self._settings.worker_stop_grace_s))
         # Pętla produkcyjna kończy bieżący krok tak jak poczta: przerwana w połowie zostawiłaby
         # wpis w stanie przejściowym, który i tak wróci przy następnym przebiegu.
         for zadanie in produkcyjne:
@@ -431,8 +436,11 @@ class Worker:
     async def _execute(self, run_id: uuid.UUID) -> None:
         self._wykonywane.add(run_id)
         try:
-            logger.info("Start przebiegu %s (trwające: %d/%d)", run_id, len(self._tasks), self._concurrency)
-            await self._runner.execute(run_id)
+            with kontekst_dziennika(run_id=run_id):
+                logger.info(
+                    "Start przebiegu %s (trwające: %d/%d)", run_id, len(self._tasks), self._concurrency
+                )
+                await self._runner.execute(run_id)
         except Exception:  # noqa: BLE001 - przebieg nie może zostać w stanie „running” do restartu
             logger.exception("Przebieg %s przerwany błędem poza obsługą przebiegu", run_id)
             self._runner.zapomnij_koszt(run_id)
@@ -468,7 +476,9 @@ class Worker:
 async def main() -> None:
     """Uruchamia proces roboczy z obsługą sygnałów zakończenia."""
     settings = get_settings()
-    configure_logging(settings.logi_dir, "worker")
+    configure_logging(settings.logi_dir, "worker", json_format=settings.dziennik_json)
+    slady.skonfiguruj(settings, "worker")
+    metryki.uruchom_serwer(settings, "worker")
     worker = Worker(settings)
     loop = asyncio.get_running_loop()
     for signum in (signal.SIGTERM, signal.SIGINT):

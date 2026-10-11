@@ -4,7 +4,7 @@
 // panelowi własne `useRozmowa`.
 
 import { useCallback, useMemo, useRef, useState } from "react";
-import { api, ApiError, type ConversationDetail, type ConversationSummary } from "../api";
+import { api, ApiError, STRONA_LISTY_ROZMOW, type ConversationDetail, type ConversationSummary } from "../api";
 import { komunikatDlaKlienta } from "../bledy";
 import { ADRES_PLANOW, KOD_WYMAGANY_PLAN } from "../kontoHome";
 import { useRozmowa } from "./useRozmowa";
@@ -21,6 +21,8 @@ interface OpcjeListy {
 /** Lista rozmów konta z odświeżaniem, zmianą nazwy i usuwaniem. */
 export function useListaRozmow({ onUnauthorized, onBlad, onWymaganyPlan }: OpcjeListy) {
   const [conversations, setConversations] = useState<ConversationSummary[]>([]);
+  const conversationsRef = useRef(conversations);
+  conversationsRef.current = conversations;
   const callbacks = useRef({ onUnauthorized, onBlad, onWymaganyPlan });
   callbacks.current = { onUnauthorized, onBlad, onWymaganyPlan };
 
@@ -38,9 +40,35 @@ export function useListaRozmow({ onUnauthorized, onBlad, onWymaganyPlan }: Opcje
     callbacks.current.onBlad?.(komunikatDlaKlienta(failure));
   }, []);
 
+  // Pełna strona znaczy, że mogą być dalsze rozmowy; odświeżenie prosi o tyle, ile już wczytano.
+  const [maWiecej, setMaWiecej] = useState(false);
+  const wczytano = useRef(STRONA_LISTY_ROZMOW);
+
+  const zastosuj = useCallback((lista: ConversationSummary[], prosono: number) => {
+    setConversations(lista);
+    setMaWiecej(lista.length >= prosono);
+  }, []);
+
   const refreshList = useCallback(() => {
-    api.conversations().then(setConversations).catch(handleError);
-  }, [handleError]);
+    const prosono = wczytano.current;
+    api
+      .conversations(prosono)
+      .then((lista) => zastosuj(lista, prosono))
+      .catch(handleError);
+  }, [handleError, zastosuj]);
+
+  const wczytajWiecej = useCallback(() => {
+    const ostatnia = conversationsRef.current.at(-1);
+    if (!ostatnia) return;
+    api
+      .conversations(STRONA_LISTY_ROZMOW, { przedCzas: ostatnia.updated_at, przedId: ostatnia.id })
+      .then((kolejne) => {
+        wczytano.current += STRONA_LISTY_ROZMOW;
+        zastosuj([...conversationsRef.current, ...kolejne], wczytano.current);
+        setMaWiecej(kolejne.length >= STRONA_LISTY_ROZMOW);
+      })
+      .catch(handleError);
+  }, [handleError, zastosuj]);
 
   const rename = useCallback(
     (id: string, title: string) =>
@@ -67,7 +95,7 @@ export function useListaRozmow({ onUnauthorized, onBlad, onWymaganyPlan }: Opcje
     [refreshList, handleError],
   );
 
-  return { conversations, refreshList, rename, remove, handleError };
+  return { conversations, maWiecej, wczytajWiecej, refreshList, rename, remove, handleError };
 }
 
 interface Options {

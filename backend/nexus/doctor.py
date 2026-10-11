@@ -293,19 +293,22 @@ def check_qdrant(settings: Settings) -> Check:
 
 
 async def check_database(settings: Settings, tylko_polaczenie: bool = False) -> Check:
-    """Połączenie z bazą i schemat.
+    """Połączenie i rewizja schematu (odczyt); ``tylko_polaczenie`` (cykliczna): samo ``SELECT 1``."""
+    from nexus import migracje
 
-    ``tylko_polaczenie`` (kontrola cykliczna) pyta bazę o ``SELECT 1``: uzgadnianie schematu
-    to DDL pod blokadą doradczą, a nie coś, co ma się dziać na produkcji co kilkanaście minut.
-    """
     database = Database(settings.database_url)
+    opis = settings.database_url.split("@")[-1]
     try:
-        if tylko_polaczenie:
-            async with database.engine.connect() as connection:
-                await connection.execute(text("SELECT 1"))
-        else:
-            await database.create_schema()
-        return Check("baza danych", True, settings.database_url.split("@")[-1])
+        async with database.engine.connect() as connection:
+            await connection.execute(text("SELECT 1"))
+        if not tylko_polaczenie and database.engine.dialect.name == "postgresql":
+            docelowa = migracje.rewizja_docelowa()
+            biezaca = await migracje.rewizja_bazy(database)
+            if not migracje.kod_obsluzy_rewizje(biezaca, docelowa):
+                powod = f"schemat w rewizji {biezaca or 'brak'}, kod wymaga {docelowa}"
+                return Check("baza danych", False, f"{opis}: {powod} — {migracje.POLECENIE_MIGRACJI}")
+            opis = f"{opis}, rewizja schematu {biezaca}"
+        return Check("baza danych", True, opis)
     except Exception as error:  # noqa: BLE001 - wynik diagnostyki
         return Check("baza danych", False, f"{error.__class__.__name__}: {error}"[:300])
     finally:

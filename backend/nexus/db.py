@@ -26,8 +26,6 @@ from sqlalchemy import (
     TypeDecorator,
     Uuid,
     event,
-    inspect,
-    text,
 )
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker, create_async_engine
@@ -35,37 +33,7 @@ from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
 JsonType = JSON().with_variant(JSONB(), "postgresql")
 IdType = BigInteger().with_variant(Integer(), "sqlite")
-SCHEMA_LOCK_ID = 7_314_225
 _ADMIN_OWNER_TEXT = "00000000-0000-0000-0000-0000000000a1"
-_WLASCICIEL_PG = f"UUID NOT NULL DEFAULT '{_ADMIN_OWNER_TEXT}'"
-_WLASCICIEL_SQLITE = f"TEXT NOT NULL DEFAULT '{_ADMIN_OWNER_TEXT}'"
-# Kolumny dodane do istniejących tabel po pierwszym wdrożeniu: (tabela, kolumna, typ PostgreSQL,
-# typ SQLite). create_all nie zmienia istniejących tabel – te kolumny dodaje create_schema.
-# Moduły dopisują własne w nexus/models/<moduł>.py jako COLUMNS.
-COLUMNS: list[tuple[str, str, str, str]] = [
-    ("conversations", "meta", "JSONB NOT NULL DEFAULT '{}'::jsonb", "JSON NOT NULL DEFAULT '{}'"),
-    # Właściciel wpisu. Domyślna wartość to konto administratora: istniejące rozmowy,
-    # pliki i klucze urządzeń powstały przed podziałem na konta i należą do niego.
-    *(
-        (tabela, "owner_id", _WLASCICIEL_PG, _WLASCICIEL_SQLITE)
-        for tabela in (
-            "conversations",
-            "files",
-            "sessions",
-            "device_tokens",
-            "push_subscriptions",
-            "biuro_oczekujace",
-        )
-    ),
-    # Sesja, z której założono klucz urządzenia (``sessions.token_hash``). Klucze sprzed
-    # tej kolumny mają NULL — ich cofnięcie unieważnia wyłącznie klucz, jak dotąd.
-    ("device_tokens", "sesja_hash", "VARCHAR(64)", "VARCHAR(64)"),
-    # Powód zakończenia przebiegu przez serwer (brak kredytów, bezczynny agent).
-    ("runs", "powod_konca", "VARCHAR(30)", "VARCHAR(30)"),
-    ("runs", "wznowienia", "INTEGER NOT NULL DEFAULT 0", "INTEGER NOT NULL DEFAULT 0"),
-    # Rozmowa incognito (nexus.incognito): poza listą, eksportem i bazą wiedzy, kasowana po końcu.
-    ("conversations", "incognito", "BOOLEAN NOT NULL DEFAULT false", "BOOLEAN NOT NULL DEFAULT 0"),
-]
 
 
 def _sqlite_pragmas(connection: Any, _record: Any) -> None:
@@ -73,14 +41,6 @@ def _sqlite_pragmas(connection: Any, _record: Any) -> None:
     cursor.execute("PRAGMA journal_mode=WAL")
     cursor.execute("PRAGMA busy_timeout=30000")
     cursor.close()
-
-
-def _existing_columns(connection: Any) -> dict[str, set[str]]:
-    inspector = inspect(connection)
-    return {
-        table: {column["name"] for column in inspector.get_columns(table)}
-        for table in inspector.get_table_names()
-    }
 
 
 def utcnow() -> datetime:
@@ -125,9 +85,7 @@ class UserSession(Base):
     __tablename__ = "sessions"
 
     token_hash: Mapped[str] = mapped_column(String(64), primary_key=True)
-    # Konto, do którego należy sesja: konto portalu (``portal_users.id``) albo
-    # ``ADMIN_OWNER`` dla administratora serwera. Rozmowy, pliki i przebiegi widzi
-    # wyłącznie ich właściciel — bez tego każdy zalogowany czytałby cudzą historię.
+    # Konto sesji (``ADMIN_OWNER`` dla administratora): rozmowy, pliki i przebiegi widzi tylko właściciel.
     owner_id: Mapped[uuid.UUID] = mapped_column(Uuid, default=lambda: ADMIN_OWNER, index=True)
     created_at: Mapped[datetime] = mapped_column(UtcDateTime(), default=utcnow)
     expires_at: Mapped[datetime] = mapped_column(UtcDateTime())
@@ -156,10 +114,8 @@ class DeviceToken(Base):
     created_at: Mapped[datetime] = mapped_column(UtcDateTime(), default=utcnow)
     last_used_at: Mapped[datetime | None] = mapped_column(UtcDateTime(), nullable=True)
     revoked: Mapped[bool] = mapped_column(Boolean, default=False)
-    # Sesja okna aplikacji, która założyła klucz dla siebie (Android, Nexus Desktop).
-    # Cofnięcie klucza kończy też tę sesję — inaczej zgubiony telefon dalej pracowałby
-    # w oknie i sam zakładałby sobie nowy klucz. Pusta: klucz dla innego urządzenia
-    # albo klucz założony przed wprowadzeniem kolumny.
+    # Sesja okna aplikacji, która założyła klucz dla siebie; cofnięcie klucza kończy też tę sesję,
+    # inaczej zgubiony telefon zakładałby sobie nowy klucz. Pusta dla kluczy innych urządzeń.
     sesja_hash: Mapped[str | None] = mapped_column(String(64), nullable=True)
 
 
@@ -174,8 +130,7 @@ class Conversation(Base):
     claude_session_id: Mapped[str | None] = mapped_column(String(64), nullable=True)
     # Ustawienia rozmowy zależne od modułu, np. {"mode": "code", "workspace": "sklep"}.
     meta: Mapped[dict[str, Any]] = mapped_column(JsonType, default=dict)
-    #: Rozmowa incognito: nie trafia na listę, do eksportu konta ani do bazy wiedzy, a po jawnym
-    #: zakończeniu albo bezczynności znika razem z plikami (``nexus.incognito``).
+    #: Rozmowa incognito: poza listą, eksportem i bazą wiedzy; znika z plikami (``nexus.incognito``).
     incognito: Mapped[bool] = mapped_column(Boolean, default=False)
     created_at: Mapped[datetime] = mapped_column(UtcDateTime(), default=utcnow)
     updated_at: Mapped[datetime] = mapped_column(UtcDateTime(), default=utcnow)
@@ -252,6 +207,7 @@ class Run(Base):
     powod_konca: Mapped[str | None] = mapped_column(String(30), nullable=True)
     #: Ile razy przebieg wrócił do kolejki po restarcie procesu roboczego (wznowienie sesji).
     wznowienia: Mapped[int] = mapped_column(Integer, default=0)
+    utrata_sesji: Mapped[bool] = mapped_column(Boolean, default=False)
 
 
 class RunEvent(Base):
@@ -298,23 +254,18 @@ class Database:
         self.sessions = async_sessionmaker(self.engine, expire_on_commit=False)
 
     async def create_schema(self) -> None:
-        """Tworzy brakujące tabele i kolumny; w PostgreSQL pod blokadą doradczą (API i worker)."""
-        from nexus.models import extra_columns
+        """Zakłada tabele z modeli w pustej bazie testów i rozwoju; PostgreSQL zmieniają tylko migracje."""
+        from nexus.models import zaladuj_modele
 
-        columns = COLUMNS + extra_columns()
+        zaladuj_modele()
         async with self.engine.begin() as connection:
-            postgres = connection.dialect.name == "postgresql"
-            if postgres:
-                await connection.execute(text(f"SELECT pg_advisory_xact_lock({SCHEMA_LOCK_ID})"))
             await connection.run_sync(Base.metadata.create_all)
-            existing = await connection.run_sync(_existing_columns)
-            for table, column, pg_type, sqlite_type in columns:
-                if table in existing and column not in existing[table]:
-                    await connection.execute(
-                        text(
-                            f"ALTER TABLE {table} ADD COLUMN {column} {pg_type if postgres else sqlite_type}"
-                        )
-                    )
+
+    async def wymagaj_aktualnego_schematu(self) -> None:
+        """PostgreSQL na rewizji kodu (inaczej ``SchematNieaktualny``); SQLite dostaje tabele z modeli."""
+        from nexus import migracje
+
+        await migracje.wymagaj_aktualnego(self)
 
     @asynccontextmanager
     async def session(self) -> AsyncIterator[AsyncSession]:

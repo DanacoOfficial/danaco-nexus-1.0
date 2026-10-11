@@ -5,12 +5,14 @@ from __future__ import annotations
 import asyncio
 import time
 import uuid
+from datetime import datetime
 from typing import Any
 
-from fastapi import APIRouter, Depends, HTTPException, Request, status
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
 from pydantic import BaseModel, Field
-from sqlalchemy import delete, func, select, update
+from sqlalchemy import and_, delete, func, or_, select, update
 from sqlalchemy import text as sql
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from nexus import dopiski, incognito
 from nexus.agent import sesje_kodu
@@ -43,6 +45,12 @@ ZATRZYMANIE_PRZED_USUNIECIEM_S = 20.0
 ZATRZYMANIE_CO_S = 0.5
 KONTEKST_STRONY_ZNAKOW = 60_000
 ZRODLO_NEXUS_ONE = "nexus-one"
+#: Strona listy rozmów i największy dopuszczony rozmiar strony.
+LISTA_ROZMOW_STRONA = 100
+LISTA_ROZMOW_MAX = 500
+#: Ile wiadomości zawiera pierwsza strona historii rozmowy i najwięcej, o ile można poprosić.
+HISTORIA_STRONA = 200
+HISTORIA_MAX = 1000
 
 
 def _liczba_zadan(liczba: int) -> str:
@@ -152,16 +160,28 @@ async def _conversation(database: Database, conversation_id: uuid.UUID, owner: u
 
 @router.get("")
 async def list_conversations(
-    request: Request, owner: uuid.UUID = Depends(wlasciciel)
+    request: Request,
+    limit: int = Query(LISTA_ROZMOW_STRONA, ge=1, le=LISTA_ROZMOW_MAX),
+    przed_czas: datetime | None = None,
+    przed_id: uuid.UUID | None = None,
+    owner: uuid.UUID = Depends(wlasciciel),
 ) -> list[dict[str, Any]]:
-    """Rozmowy konta od najnowszej, z informacją o trwającym zadaniu (bez rozmów incognito)."""
+    """Rozmowy konta od najnowszej, z informacją o trwającym zadaniu (bez rozmów incognito).
+
+    Następną stronę zwraca kursor z ostatniej pozycji poprzedniej (``przed_czas`` i ``przed_id``);
+    pełna strona znaczy, że mogą być dalsze.
+    """
+    zapytanie = select(Conversation).where(Conversation.owner_id == owner, Conversation.incognito.is_(False))
+    if przed_czas is not None:
+        # Rozmowy o tym samym czasie zmiany porządkuje identyfikator, żeby strona nie gubiła pozycji.
+        starsza = Conversation.updated_at < przed_czas
+        if przed_id is not None:
+            starsza = starsza | ((Conversation.updated_at == przed_czas) & (Conversation.id < przed_id))
+        zapytanie = zapytanie.where(starsza)
     async with _database(request).session() as session:
         rows = (
             await session.scalars(
-                select(Conversation)
-                .where(Conversation.owner_id == owner, Conversation.incognito.is_(False))
-                .order_by(Conversation.updated_at.desc())
-                .limit(500)
+                zapytanie.order_by(Conversation.updated_at.desc(), Conversation.id.desc()).limit(limit)
             )
         ).all()
         active = set(
@@ -389,19 +409,64 @@ def build_turns(
     return turns
 
 
+async def _okno_historii(
+    session: AsyncSession, conversation_id: uuid.UUID, limit: int, przed: int | None, od: int | None
+) -> tuple[list[Message], bool]:
+    """Wiadomości jednej strony historii (rosnąco) i informacja, czy są starsze.
+
+    Domyślnie to ``limit`` najnowszych; ``przed`` daje ``limit`` wiadomości poprzedzających wskazaną,
+    a ``od`` — wiadomości od wskazanej (odświeżenie historii wczytanej wcześniej), nie więcej niż
+    ``HISTORIA_MAX``. Okno zaczyna się zawsze od początku zadania, do którego należy najstarsza
+    wiadomość, więc tura agenta nie rozpada się na dwie strony.
+    """
+    wszystkie = select(Message).where(Message.conversation_id == conversation_id)
+    if od is not None:
+        zapytanie_od = wszystkie.where(Message.id >= od).order_by(Message.id).limit(HISTORIA_MAX)
+        wiadomosci = list((await session.scalars(zapytanie_od)).all())
+    else:
+        zapytanie = wszystkie.order_by(Message.id.desc()).limit(limit)
+        if przed is not None:
+            zapytanie = zapytanie.where(Message.id < przed)
+        wiadomosci = list(reversed((await session.scalars(zapytanie)).all()))
+        if wiadomosci and wiadomosci[0].run_id is not None:
+            poczatek = wiadomosci[0]
+            wczesniejsze = await session.scalars(
+                wszystkie.where(Message.run_id == poczatek.run_id, Message.id < poczatek.id).order_by(
+                    Message.id
+                )
+            )
+            wiadomosci = [*wczesniejsze.all(), *wiadomosci]
+    starsza = bool(
+        wiadomosci
+        and await session.scalar(
+            select(Message.id)
+            .where(Message.conversation_id == conversation_id, Message.id < wiadomosci[0].id)
+            .limit(1)
+        )
+    )
+    return wiadomosci, starsza
+
+
 @router.get("/{conversation_id}")
 async def get_conversation(
-    conversation_id: uuid.UUID, request: Request, owner: uuid.UUID = Depends(wlasciciel)
+    conversation_id: uuid.UUID,
+    request: Request,
+    limit: int = Query(HISTORIA_STRONA, ge=20, le=HISTORIA_MAX),
+    przed: int | None = Query(None, ge=1),
+    od: int | None = Query(None, ge=1),
+    owner: uuid.UUID = Depends(wlasciciel),
 ) -> dict[str, Any]:
-    """Rozmowa z historią tur, plikami i stanem bieżącego zadania."""
+    """Rozmowa ze stroną historii (tury), plikami i stanem bieżącego zadania.
+
+    Bez parametrów to ``limit`` najnowszych wiadomości; ``historia`` mówi, czy są starsze i od którego
+    numeru wiadomości zaczyna się odpowiedź (``najstarszy``), czyli czym prosić o poprzednią stronę.
+    """
+    if przed is not None and od is not None:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "Parametry „przed” i „od” wykluczają się.")
     database = _database(request)
     conversation = await _conversation(database, conversation_id, owner)
     async with database.session() as session:
-        messages = (
-            await session.scalars(
-                select(Message).where(Message.conversation_id == conversation_id).order_by(Message.id)
-            )
-        ).all()
+        messages, ma_wiecej = await _okno_historii(session, conversation_id, limit, przed, od)
         records = (
             await session.scalars(
                 select(StoredFile)
@@ -409,13 +474,18 @@ async def get_conversation(
                 .order_by(StoredFile.created_at)
             )
         ).all()
+        # Zadania okna: te, do których należą jego wiadomości, oraz zadania z czasu okna bez wiadomości
+        # (w kolejce, nieudane) — dzięki temu zadanie w toku jest zawsze w najnowszej stronie.
+        zapytanie_zadan = select(Run).where(Run.conversation_id == conversation_id)
+        if messages:
+            czas = Run.created_at >= messages[0].created_at
+            if przed is not None:
+                czas = and_(czas, Run.created_at <= messages[-1].created_at)
+            zapytanie_zadan = zapytanie_zadan.where(
+                or_(Run.id.in_({message.run_id for message in messages if message.run_id}), czas)
+            )
         runs = {
-            run.id: run
-            for run in (
-                await session.scalars(
-                    select(Run).where(Run.conversation_id == conversation_id).order_by(Run.created_at)
-                )
-            ).all()
+            run.id: run for run in (await session.scalars(zapytanie_zadan.order_by(Run.created_at))).all()
         }
         calls = (
             {
@@ -452,6 +522,7 @@ async def get_conversation(
         "turns": build_turns(list(messages), zalaczniki, calls, runs),
         "files": list(files.values()),
         "active_run": {"id": str(active.id), "status": active.status} if active else None,
+        "historia": {"ma_wiecej": ma_wiecej, "najstarszy": messages[0].id if messages else None},
     } | _czas_incognito(request, conversation)
 
 
