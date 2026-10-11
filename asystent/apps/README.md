@@ -10,10 +10,10 @@ Zespół Nexus Mail (programiści i agenci) oraz bramka wydań Nexus Mail.
 
 ## Wykaz
 
-| Plik/katalog | Rola | Kto tworzy | Trwały |
-|---|---|---|---|
-| `README.md` | ten opis | zespół (git) | tak |
-| `assistant/` | usługa asystenta | zespół (git) | tak |
+| Plik/katalog | Rola                                                                               | Kto tworzy   | Trwały |
+| ------------ | ---------------------------------------------------------------------------------- | ------------ | ------ |
+| `README.md`  | ten opis                                                                           | zespół (git) | tak    |
+| `assistant/` | usługa asystenta (klient asystenta Nexusa, prompty, korpusy prób prompt injection) | zespół (git) | tak    |
 
 ## Sprzątanie
 

@@ -1,8 +1,12 @@
 import { authRoutes, readCookie, SESSION_COOKIE } from '@nexus-mail/bff';
 import { proxyAssistant } from './assistant';
+import { ownerBooking, publicBook, publicSlots } from './booking';
+import { bookingStore } from './booking-store';
+import { proxyFeed } from './feed-proxy';
+import { externalAccountCallback, proxyControlPlane } from './control-plane';
 import { proxyImage } from './image-proxy';
 import { proxyJmap } from './proxy';
-import { renderEmail } from './render';
+import { PRINT_LABELS, renderEmail } from './render';
 import { runtime } from './runtime';
 import { validImageLink } from './signed-image';
 
@@ -39,6 +43,28 @@ export function assistant(request: Request, task: string): Promise<Response> {
   });
 }
 
+function controlContext() {
+  const { auth, controlPlaneUrl, publicOrigin, fetch } = runtime();
+  return (request: Request) => ({
+    sessions: auth.sessions,
+    oidc: auth.oidc,
+    controlPlaneUrl,
+    publicOrigin,
+    sessionId: readCookie(request.headers.get('cookie'), SESSION_COOKIE),
+    ...(fetch ? { fetch } : {}),
+  });
+}
+
+/** `/api/control/{path}` — person-level routes of the control plane with the session's token. */
+export function control(request: Request, path: string): Promise<Response> {
+  return proxyControlPlane(request, path, controlContext()(request));
+}
+
+/** `/auth/external/callback` — return of a person from a mail provider's consent page. */
+export function externalCallback(request: Request): Promise<Response> {
+  return externalAccountCallback(request, controlContext()(request));
+}
+
 /** `/api/render?account=…&email=…&remote=1&theme=dark` — the reader frame document. */
 export function render(request: Request): Promise<Response> {
   const { auth, mailTokens, jmapUrl, publicOrigin, fetch } = runtime();
@@ -58,6 +84,7 @@ export function render(request: Request): Promise<Response> {
       linkKey: auth.key,
       ...(fetch ? { fetch } : {}),
     },
+    query.get('print') === '1' ? PRINT_LABELS[query.get('lang') === 'en' ? 'en' : 'pl'] : false,
   );
 }
 
@@ -73,4 +100,42 @@ export async function imageProxy(request: Request): Promise<Response> {
     if (!session) return new Response(null, { status: 401 });
   }
   return proxyImage(query.get('url'));
+}
+
+function bookingContext(request: Request) {
+  const { auth, mailTokens, jmapUrl, publicOrigin, fetch } = runtime();
+  return {
+    store: bookingStore(),
+    sessions: auth.sessions,
+    oidc: auth.oidc,
+    mailTokens,
+    jmapUrl,
+    publicOrigin,
+    sessionId: readCookie(request.headers.get('cookie'), SESSION_COOKIE),
+    visitor: request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown',
+    ...(fetch ? { fetch } : {}),
+  };
+}
+
+/** `GET`, `PUT`, `DELETE /api/booking` — the signed-in person's booking page. */
+export function bookingOwner(request: Request): Promise<Response> {
+  return ownerBooking(request, bookingContext(request));
+}
+
+/** `GET /api/booking/{slug}?date=…` — public: the page and the free times of a day. */
+export function bookingSlotsOf(request: Request, slug: string): Promise<Response> {
+  return publicSlots(slug, new URL(request.url).searchParams.get('date'), bookingContext(request));
+}
+
+/** `POST /api/booking/{slug}` — public: books a time. */
+export function bookingBook(request: Request, slug: string): Promise<Response> {
+  return publicBook(request, slug, bookingContext(request));
+}
+
+/** `GET /api/calendar-feed?url=…` — a calendar published on the web, for the signed-in person's subscriptions. */
+export async function calendarFeed(request: Request): Promise<Response> {
+  const { auth } = runtime();
+  const session = await auth.sessions.get(readCookie(request.headers.get('cookie'), SESSION_COOKIE));
+  if (!session) return new Response(null, { status: 401 });
+  return proxyFeed(new URL(request.url).searchParams.get('url'));
 }

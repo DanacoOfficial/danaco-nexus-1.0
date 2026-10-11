@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
-import { createUser } from './accounts';
+import { createUser, signInAtHome } from './accounts';
 
-const CENTER = process.env['ACCOUNT_CENTER_URL'] ?? 'http://127.0.0.1:13101';
+const CENTER = process.env['ACCOUNT_CENTER_URL'] ?? '';
 
 /**
  * F6 gate: a Nexus account without a mailbox creates one in Account Center, continues to the webmail
@@ -13,23 +13,18 @@ test('registration → mailbox in Account Center → send and receive in the web
   const address = `${localPart}@example.edu`;
 
   await page.goto(CENTER);
-  await expect(page).toHaveURL(/127\.0\.0\.1:13001\/interaction\//);
-  await page.getByLabel('Adres e-mail').fill(user.email);
-  await page.getByLabel('Hasło').fill(user.password);
-  await page.getByRole('button', { name: 'Dalej' }).click();
-  await expect(page.getByText('Nie masz jeszcze skrzynki pocztowej.')).toBeVisible();
+  await signInAtHome(page, user);
+  await expect(page.getByRole('heading', { name: 'Załóż pierwszą skrzynkę' })).toBeVisible();
 
   await page.getByLabel('Nazwa', { exact: true }).fill('postmaster');
   await expect(page.locator('#nm-availability')).not.toHaveText(/dostępny/);
   await page.getByLabel('Nazwa', { exact: true }).fill(localPart);
   await expect(page.getByText(`Adres jest dostępny: ${address}`)).toBeVisible();
   await page.getByRole('button', { name: 'Utwórz skrzynkę' }).click();
-  await expect(page.getByText('Skrzynka została utworzona.')).toBeVisible();
-  await expect(page.getByRole('listitem').filter({ hasText: address })).toBeVisible();
+  await expect(page.getByText(`Skrzynka ${address} jest gotowa`)).toBeVisible();
 
-  // Single sign-on: the webmail signs in without asking for the password again.
-  await page.getByRole('link', { name: 'Przejdź do poczty' }).click();
-  await expect(page).toHaveURL(/127\.0\.0\.1:13100\/$/);
+  // Single sign-on: the first mailbox leads to the webmail on its own, without asking for the password again.
+  await expect(page).toHaveURL(`${process.env['WEBMAIL_URL'] ?? ''}/`, { timeout: 20_000 });
   await expect(page.getByRole('navigation', { name: 'Foldery' })).toBeVisible();
 
   const subject = `Pierwsza wiadomość ${Date.now()}`;

@@ -754,6 +754,13 @@ describe('database', () => {
       '0003_domain_owners',
       '0004_shared_mailbox_grants',
       '0005_mail_accounts',
+      '0006_reports',
+      '0007_session_revocations',
+      '0008_sending_limits',
+      '0009_external_accounts',
+      '0010_push_devices',
+      '0011_revoked_sessions',
+      '0012_push_pending_kind',
     ]);
     expect(await migrate(pool)).toEqual([]);
   });

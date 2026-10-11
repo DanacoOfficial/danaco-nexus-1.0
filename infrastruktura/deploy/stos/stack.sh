@@ -36,7 +36,16 @@ if [ -f "$owners" ]; then env_files+=(--env-file "$owners"); fi
 # The image tags come last, so a stray line in the other files cannot point the stage at other images.
 env_files+=(--env-file "$here/obrazy.env")
 compose=(docker compose -p "nexus-mail-$stage" -f "$compose_dir/compose.yaml" -f "$compose_dir/compose.host.yaml"
-  -f "$compose_dir/$overlay" "${env_files[@]}")
+  -f "$compose_dir/$overlay")
+# Optional parts, on when the stage has what they need: accounts at other providers (sealing key in the stage
+# secrets) and the assistant (NEXUS_API_URL in the stage settings; the image comes from obrazy.env).
+if [ -s "$secrets_dir/connector_kek" ]; then compose+=(-f "$compose_dir/compose.external-accounts.yaml"); fi
+# Push notifications (ADR-0074) need both secret files, either of them may be empty (platform off).
+if [ -f "$secrets_dir/fcm_service_account" ] && [ -f "$secrets_dir/apns_key" ]; then
+  compose+=(-f "$compose_dir/compose.push.yaml")
+fi
+if grep -q '^NEXUS_API_URL=.' "$here/$stage.env"; then compose+=(-f "$compose_dir/compose.host-assistant.yaml"); fi
+compose+=("${env_files[@]}")
 
 case "$action" in
   up) exec "${compose[@]}" up -d --wait --remove-orphans ;;

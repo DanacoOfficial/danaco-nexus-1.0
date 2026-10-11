@@ -1,0 +1,84 @@
+'use client';
+
+import { useState } from 'react';
+import type { TraceEvent } from '../client/admin-client';
+import { fill } from '../i18n/messages';
+import { messageTimelines, traceRows } from '../lib/trace-timeline';
+import { CsvExportButton } from './csv-export-button';
+import { inputClass, primaryButtonClass, type PanelProps } from './panel';
+
+const at = (value: string) => value.replace('T', ' ').slice(0, 19);
+
+/** Message trace of the last day, limited by admin-api to the organization's domains, as a timeline per message. */
+export function TracePanel({ client, organization, t, onError }: PanelProps) {
+  const [search, setSearch] = useState('');
+  const [events, setEvents] = useState<TraceEvent[] | null>(null);
+  const [busy, setBusy] = useState(false);
+  const timelines = events ? messageTimelines(events) : [];
+  return (
+    <div className="flex flex-col gap-4">
+      <form
+        className="flex flex-wrap gap-2"
+        onSubmit={(event) => {
+          event.preventDefault();
+          if (!search.trim()) return;
+          setBusy(true);
+          client
+            .trace(organization, search)
+            .then(setEvents, onError)
+            .finally(() => {
+              setBusy(false);
+            });
+        }}
+      >
+        <input
+          aria-label={t.traceSearch}
+          placeholder={t.traceSearch}
+          className={`${inputClass} min-w-64 flex-1`}
+          value={search}
+          onChange={(event) => {
+            setSearch(event.target.value);
+          }}
+        />
+        <button type="submit" disabled={busy} className={primaryButtonClass}>
+          {busy ? t.loading : t.search}
+        </button>
+        {events ? (
+          <CsvExportButton
+            label={t.exportCsv}
+            filename="slad-wiadomosci.csv"
+            header={[t.when, t.event, t.sender, t.recipient, t.status, 'Message-ID', 'Queue-ID', 'Host']}
+            rows={traceRows(events)}
+          />
+        ) : null}
+      </form>
+      {events?.length === 0 ? <p className="text-muted">{t.empty}</p> : null}
+      {timelines.map((timeline) => (
+        <section
+          key={timeline.key}
+          aria-label={timeline.messageId ?? t.traceUnknownMessage}
+          className="flex flex-col gap-2 rounded-xl border border-line bg-surface p-4"
+        >
+          <h2 className="break-all font-semibold">{timeline.messageId ?? t.traceUnknownMessage}</h2>
+          <ol aria-label={t.traceTimeline} className="flex flex-col gap-2 border-l-2 border-line pl-4">
+            {timeline.steps.map((step, index) => (
+              <li key={`${step.at}-${String(index)}`} className="flex flex-col">
+                <span className="flex flex-wrap items-baseline gap-x-3">
+                  <strong>{step.event}</strong>
+                  <span className="text-muted">
+                    {at(step.at)}
+                    {index > 0 ? ` (${fill(t.traceAfter, { n: step.offsetSeconds })})` : ''}
+                  </span>
+                  {step.status ? <span>{step.status}</span> : null}
+                </span>
+                <span className="break-all text-muted">
+                  {step.sender ?? '—'} → {step.recipient ?? '—'}
+                </span>
+              </li>
+            ))}
+          </ol>
+        </section>
+      ))}
+    </div>
+  );
+}

@@ -11,6 +11,7 @@ import {
 } from 'jose';
 import { randomUUID } from 'node:crypto';
 import { APP_CONFIG, type AppConfig } from '../config.js';
+import { RevocationsService } from '../auth/revocations.service.js';
 import { ControlPlaneStore, type MailboxRow } from '../database/store.js';
 import { DomainProblem } from '../problem.js';
 import { CLOCK, type Clock, HOME_ACCOUNTS, type HomeAccounts } from '../tokens.js';
@@ -49,6 +50,7 @@ export class MailTokensService {
     @Inject(CLOCK) private readonly clock: Clock,
     @Inject(HOME_ACCOUNTS) private readonly home: HomeAccounts,
     private readonly store: ControlPlaneStore,
+    private readonly revocations: RevocationsService,
   ) {}
 
   private signingKeys(): Promise<SigningKeys> {
@@ -94,7 +96,10 @@ export class MailTokensService {
     return owned.find((row) => row.id === chosen) ?? owned[0] ?? null;
   }
 
-  async issue(subject: string, homeToken: string): Promise<MailToken> {
+  async issue(subject: string, homeToken: string, sessionId: string | null = null): Promise<MailToken> {
+    // The session ended at Home (back-channel logout with `sid`) while the client still held its token.
+    if (sessionId !== null && (await this.revocations.isSessionRevoked(sessionId)))
+      throw new DomainProblem(401, 'unauthorized', 'The Nexus account session has ended');
     const account = await this.home.byToken(homeToken);
     if (!account || account.subject !== subject)
       throw new DomainProblem(401, 'unauthorized', 'The Nexus account session has ended');
@@ -109,6 +114,7 @@ export class MailTokensService {
       email: mailbox.address,
       name: account.name ?? mailbox.address,
       scope: this.config.MAIL_TOKEN_SCOPE,
+      ...(sessionId === null ? {} : { sid: sessionId }),
     })
       .setProtectedHeader({ alg: 'ES256', kid: active.kid, typ: 'at+jwt' })
       .setIssuer(this.config.MAIL_TOKEN_ISSUER)
@@ -136,6 +142,17 @@ export class MailTokensService {
         currentDate: this.clock(),
       });
       if (typeof payload.sub !== 'string' || typeof payload['email'] !== 'string') return null;
+      // The account signed out at Home after this token was issued (back-channel logout).
+      if (
+        payload.iat !== undefined &&
+        (await this.revocations.isRevoked(payload.sub, new Date(payload.iat * 1000)))
+      ) {
+        return null;
+      }
+      // The one Home session this token was issued for ended (back-channel logout with `sid`).
+      if (typeof payload['sid'] === 'string' && (await this.revocations.isSessionRevoked(payload['sid']))) {
+        return null;
+      }
       const name = typeof payload['name'] === 'string' ? payload['name'] : payload['email'];
       return { sub: payload.sub, email: payload['email'], name };
     } catch {

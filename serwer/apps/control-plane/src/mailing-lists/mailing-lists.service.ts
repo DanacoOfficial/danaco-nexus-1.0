@@ -84,6 +84,7 @@ export class MailingListsService {
         'address-unavailable',
         'Address not available',
         REJECTION_MESSAGES[rejection],
+        { address, reasonCode: rejection },
       );
     }
     if (await this.store.isAddressTaken(address, this.clock())) {
@@ -92,6 +93,7 @@ export class MailingListsService {
         'address-unavailable',
         'Address not available',
         'This address is not available.',
+        { address, reasonCode: 'taken' },
       );
     }
     const recipients = MailingListsService.recipients(input.recipients);

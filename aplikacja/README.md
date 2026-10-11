@@ -4,13 +4,14 @@ Monorepo klientów Nexus Mail (pnpm workspaces, TypeScript strict).
 
 | Katalog                   | Zawartość                                                                                                                                                         |
 | ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `packages/brand`          | logo wyprowadzone ze znaku Danaco Nexus (ADR-0013), generator ikon platform, BIMI                                                                                 |
-| `packages/design-system`  | tokeny W3C (DTCG) → CSS / TS / React Native, motywy Light, Dark, AMOLED, Midnight, test kontrastu WCAG 2.2 AA                                                     |
+| `packages/brand`          | znak Nexus Mail: pięć kierunków do wyboru przez właściciela, generator zasobów dla wskazanego kierunku (ikony platform, BIMI, stopka)                             |
+| `packages/design-system`  | tokeny W3C (DTCG) → CSS / TS / React Native, motywy Light, Dark, AMOLED, Midnight, test kontrastu WCAG 2.2 AA, komponenty web i React Native, Storybook           |
+| `packages/i18n`           | teksty pl i en, odmiana przez liczebnik, formatowanie dat i liczb, etykiety komponentów                                                                           |
 | `packages/jmap-client`    | klient JMAP: poczta, kalendarze, kontakty, notatki, push (EventSource), Web Push                                                                                  |
 | `packages/domain`         | model domenowy: adresy, odpowiedzi, wyszukiwanie z operatorami, reguły Sieve, HTML wiadomości                                                                     |
 | `packages/sync`           | replika IndexedDB z kolejką zmian offline                                                                                                                         |
 | `packages/bff`            | wspólny BFF aplikacji Next.js: logowanie kontem Nexus Home (OIDC z PKCE), token serwera poczty z płaszczyzny sterowania, sesje AES-256-GCM w Valkey, ochrona CSRF |
-| `apps/web`                | webmail (Next.js, port 13100) z asystentem „Copilot”                                                                                                              |
+| `apps/web`                | webmail (Next.js, port 13100) z asystentem Nexus                                                                                                                  |
 | `apps/account-center`     | Account Center (13101): skrzynki, aliasy, grupy, domeny; bezpieczeństwo konta w panelu Nexus Home                                                                 |
 | `apps/admin`              | portal administratora (13102) nad `admin-api`                                                                                                                     |
 | `apps/desktop`            | aplikacja desktop (Tauri 2)                                                                                                                                       |
@@ -25,8 +26,8 @@ pnpm install
 pnpm build                     # pakiety i aplikacje
 pnpm lint && pnpm typecheck && pnpm format:check
 pnpm test:cov                  # próg 95% linii i gałęzi
-python3 packages/brand/scripts/build-logos.py   # SVG logo z plików źródłowych
-python3 packages/brand/scripts/build-assets.py  # ikony platform (wymaga rsvg-convert)
+python3 packages/brand/scripts/build-logos.py   # SVG logo aktywnego kierunku (--direction ID dla innego)
+python3 packages/brand/scripts/build-assets.py  # komplet zasobów do packages/brand/dist/<kierunek> (wymaga rsvg-convert)
 ```
 
 E2E i pomiary (stos serwera uruchomiony: `../serwer/scripts/dev-stack.sh up`):

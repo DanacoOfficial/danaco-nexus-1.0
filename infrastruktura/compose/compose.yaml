@@ -152,6 +152,13 @@ services:
       MAIL_HOST_IPV6: ${MAIL_HOST_IPV6:-}
       REPORT_DOMAIN: ${PRIMARY_DOMAIN}
       DNS_RESOLVER: ${DNS_RESOLVER:-127.0.0.11:53}
+      # The list the mail server's plan uses for the lower sending limit of new mailboxes.
+      NEW_ACCOUNT_LIST: ${NEW_ACCOUNT_LIST:-new-accounts}
+      # MTA-STS mode of the policy served for hosted domains: `testing` until deliveries were observed.
+      MTA_STS_MODE: ${MTA_STS_MODE:-testing}
+      OFFER_POP3: ${OFFER_POP3:-true}
+      # `host:port` of TLS listeners whose certificate expiry the monitoring view reports.
+      MONITOR_CERTIFICATE_TARGETS: ${MONITOR_CERTIFICATE_TARGETS:-}
     secrets:
       [control_plane_database_url, control_plane_service_token, webhook_secret, home_app_key, mail_token_signing_key]
     volumes:
@@ -176,8 +183,9 @@ services:
       postgres: { condition: service_healthy }
       control-plane: { condition: service_healthy }
 
-  # Periodic control-plane jobs: end-probations and sync-accounts hourly; apply-retention, purge-trace and
-  # advance-dkim daily.
+  # Periodic control-plane jobs: flush-push and wake-snoozed every minute; end-probations, sync-accounts and
+  # collect-reports hourly; apply-retention, apply-limits, purge-trace, purge-reports, advance-dkim and
+  # reseal-credentials daily.
   maintenance:
     <<: *service
     image: curlimages/curl:8.16.0

@@ -68,7 +68,15 @@ export interface UserRequest extends ServiceRequest {
   /** Nexus Home `sub` of the signed-in person; the owner of every mailbox the request touches. */
   subject?: string;
   homeToken?: string;
+  /** Home session (`sid`) of the token, when it states one. */
+  sessionId?: string;
 }
+
+/** The Home session identifier of the verified user token, or null when the token carries none. */
+export const SessionId = createParamDecorator(
+  (_data: unknown, context: ExecutionContext): string | null =>
+    context.switchToHttp().getRequest<UserRequest>().sessionId ?? null,
+);
 
 /** The person's Nexus Home access token (set by `UserTokenGuard`), for questions to Home. */
 export const HomeToken = createParamDecorator((_data: unknown, context: ExecutionContext): string =>
@@ -93,6 +101,7 @@ export class UserTokenGuard implements CanActivate {
     request.subject = caller.subject;
     request.actor = caller.subject;
     request.homeToken = token;
+    if (caller.sessionId) request.sessionId = caller.sessionId;
     return true;
   }
 }

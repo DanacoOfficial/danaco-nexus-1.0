@@ -18,7 +18,7 @@ Express i Nest są pakietami CommonJS.
 
 ## Decyzja
 
-1. **Ślady**: moduł `telemetry.ts` w każdej usłudze Node (Accounts, control-plane, admin-api, assistant)
+1. **Ślady**: moduł `telemetry.ts` w każdej usłudze Node (control-plane, admin-api, assistant)
    uruchamia `NodeSDK` z eksporterem OTLP/HTTP i instrumentacjami HTTP, Express oraz — gdzie są —
    PostgreSQL i ioredis; żądania `/health*` są pomijane. Moduł ładuje się flagą `--import` przed
    aplikacją, więc biblioteki CommonJS są instrumentowane bez hooka ESM (`module.register` jest w Node 26
@@ -32,7 +32,7 @@ Express i Nest są pakietami CommonJS.
 
 ## Konsekwencje
 
-- Śledzenie żądania przechodzi przez BFF → Accounts/control-plane/admin-api → PostgreSQL w jednym
+- Śledzenie żądania przechodzi przez BFF → control-plane/admin-api → PostgreSQL w jednym
   śladzie (propagacja W3C Trace Context przez instrumentację HTTP).
 - Aplikacje Next.js (BFF) nie mają jeszcze własnego eksportu śladów; ich żądania do usług widać po
   stronie usług.

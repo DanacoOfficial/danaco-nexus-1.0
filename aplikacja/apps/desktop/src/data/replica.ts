@@ -1,0 +1,106 @@
+import {
+  type Collaboration,
+  createCollaboration,
+  engineBodies,
+  type MailAccount,
+  MailRepository,
+  MessageOutbox,
+  offlineCollaboration,
+} from '@nexus-mail/client-core';
+import { IndexedDbStore, SyncEngine } from '@nexus-mail/sync';
+
+/** Id of the account of the last session: the app opens on its copy when the server cannot be reached at start. */
+const ACCOUNT_KEY = 'nexus-mail.account';
+
+export function rememberAccount(storage: Pick<Storage, 'setItem'>, accountId: string): void {
+  try {
+    storage.setItem(ACCOUNT_KEY, accountId);
+  } catch {
+    // Without storage the app cannot start offline next time; nothing else depends on it.
+  }
+}
+
+export function rememberedAccount(storage: Pick<Storage, 'getItem'>): string | null {
+  try {
+    return storage.getItem(ACCOUNT_KEY);
+  } catch {
+    return null;
+  }
+}
+
+export function forgetRememberedAccount(storage: Pick<Storage, 'removeItem'>): void {
+  try {
+    storage.removeItem(ACCOUNT_KEY);
+  } catch {
+    // Nothing was kept.
+  }
+}
+
+/** The copy of the account on this computer and what works on it: mail, outbox, calendar, contacts, notes. */
+export interface Replica {
+  accountId: string;
+  store: IndexedDbStore;
+  engine: SyncEngine;
+  repository: MailRepository;
+  outbox: MessageOutbox;
+  /** Null for a delegated mailbox: calendar, contacts and notes belong to the person's own mailbox. */
+  collaboration: Collaboration | null;
+}
+
+/** Opens the copy of the account (IndexedDB of the WebView, one database per mailbox). */
+export async function openReplica(
+  account: MailAccount,
+  storage: Pick<Storage, 'getItem' | 'setItem'>,
+  options: { mailOnly?: boolean } = {},
+): Promise<Replica> {
+  const store = await IndexedDbStore.open(indexedDB, account.mail.accountId);
+  const engine = new SyncEngine(account.mail, store);
+  const repository = new MailRepository(account.mail, engine, store, engineBodies(engine, store));
+  repository.online = !account.offline;
+  const feeds = {
+    storage,
+    readFeed: () => Promise.reject(new Error('calendars from the web are not read by this app')),
+  };
+  const collaboration = options.mailOnly
+    ? null
+    : account.offline
+      ? offlineCollaboration(store, feeds)
+      : await createCollaboration(
+        account.client,
+        store,
+        {
+          calendar: await account.calendar().catch(() => null),
+          contacts: await account.contacts().catch(() => null),
+          notes: await account.notes(),
+        },
+        feeds,
+      );
+  return { accountId: account.mail.accountId, store, engine, repository, outbox: new MessageOutbox(store), collaboration };
+}
+
+function deleteDatabase(name: string): Promise<void> {
+  return new Promise((resolve) => {
+    const deleting = indexedDB.deleteDatabase(name);
+    deleting.onsuccess = () => {
+      resolve();
+    };
+    deleting.onerror = () => {
+      resolve();
+    };
+    deleting.onblocked = () => {
+      resolve();
+    };
+  });
+}
+
+/** Deletes the copy of a mailbox, when the person signs out; a copy that cannot be deleted must not block signing out. */
+export async function deleteReplica(accountId: string): Promise<void> {
+  const names = new Set([IndexedDbStore.databaseName(accountId)]);
+  // Delegated mailboxes the person opened have copies of their own.
+  const known = (await indexedDB.databases().catch(() => [])) as { name?: string }[];
+  known
+    .map((entry) => entry.name)
+    .filter((name): name is string => name?.startsWith(IndexedDbStore.databaseName('')) === true)
+    .forEach((name) => names.add(name));
+  await Promise.all([...names].map(deleteDatabase));
+}

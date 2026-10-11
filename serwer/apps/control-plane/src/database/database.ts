@@ -32,8 +32,28 @@ export async function inTransaction<T>(pool: SqlPool, work: (client: SqlClient) 
   }
 }
 
-/** Applies pending migrations; returns the identifiers applied by this call. */
+/** Key of the advisory lock that lets only one instance apply migrations at a time. */
+const MIGRATION_LOCK_KEY = 7_210_001;
+
+/**
+ * Applies pending migrations; returns the identifiers applied by this call. Instances that start together
+ * wait for each other on an advisory lock, so a migration never runs twice at the same moment.
+ */
 export async function migrate(pool: SqlPool): Promise<string[]> {
+  const lock = await pool.connect();
+  try {
+    await lock.query(`SELECT pg_advisory_lock(${MIGRATION_LOCK_KEY})`);
+    return await applyMigrations(pool);
+  } finally {
+    try {
+      await lock.query(`SELECT pg_advisory_unlock(${MIGRATION_LOCK_KEY})`);
+    } finally {
+      lock.release();
+    }
+  }
+}
+
+async function applyMigrations(pool: SqlPool): Promise<string[]> {
   const existing = await pool.query<{ count: string | number }>(
     "SELECT count(*) AS count FROM information_schema.tables WHERE table_schema = current_schema() AND table_name = 'schema_migrations'",
   );

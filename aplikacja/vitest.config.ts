@@ -11,6 +11,8 @@ export default defineConfig({
       '@nexus-mail/domain': source('domain'),
       '@nexus-mail/sync': source('sync'),
       '@nexus-mail/bff': source('bff'),
+      '@nexus-mail/i18n': source('i18n'),
+      '@nexus-mail/client-core': source('client-core'),
     },
   },
   test: {
@@ -21,6 +23,7 @@ export default defineConfig({
           name: 'unit',
           include: ['packages/*/src/**/*.test.{ts,tsx}', 'apps/*/src/**/*.test.{ts,tsx}'],
           environment: 'node',
+          setupFiles: ['./tests/setup/match-media.ts'],
         },
       },
       {

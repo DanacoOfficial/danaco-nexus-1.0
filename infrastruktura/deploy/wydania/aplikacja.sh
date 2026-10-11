@@ -13,9 +13,9 @@
 # and obrazy.id (image IDs at build time).
 
 NEXUS_MAIL_STOS=infrastruktura/deploy/stos
-NEXUS_MAIL_OBRAZY=(control-plane admin-api web account-center admin stalwart-init)
+NEXUS_MAIL_OBRAZY=(control-plane admin-api web account-center admin stalwart-init assistant)
 # Workspaces of the deployed services: lint, types and unit tests run in each.
-NEXUS_MAIL_SKLADNIKI=(aplikacja serwer administracja)
+NEXUS_MAIL_SKLADNIKI=(aplikacja serwer administracja asystent)
 
 # Programs of the gate and of the image build. The full gate never skips a step for a missing program.
 sprawdz_parametry_aplikacji() {
@@ -37,8 +37,11 @@ sprawdz_parametry_aplikacji() {
   fi
 }
 
-# Gate: dependencies from the committed lockfiles, lint, types and unit tests of the deployed workspaces,
-# the deployment scripts and the Compose model of both stages.
+# Gate: dependencies from the committed lockfiles, lint, types and unit tests with the coverage threshold
+# (95% of lines and branches, vitest.config.ts of each workspace) of the deployed workspaces, the deployment
+# scripts, the static checks of the infrastructure (make check) and the Compose model of both stages. The
+# integration tests of the mail server run against the local development stack unless
+# NEXUS_MAIL_BEZ_INTEGRACYJNYCH is set.
 zbuduj_aplikacji() {
   if [ "$BEZ_BRAMKI" = --bez-bramki ]; then return 0; fi
   local skladnik
@@ -53,7 +56,7 @@ zbuduj_aplikacji() {
       pnpm -C "$skladnik" -r --filter './packages/*' run build
       pnpm -C "$skladnik" lint
       pnpm -C "$skladnik" typecheck
-      pnpm -C "$skladnik" test
+      pnpm -C "$skladnik" test:cov
     } >>"$DZIENNIK" 2>&1
   done
 
@@ -61,8 +64,21 @@ zbuduj_aplikacji() {
   find infrastruktura/deploy -name '*.sh' -print0 | xargs -0 -r shellcheck -x >>"$DZIENNIK" 2>&1
   find infrastruktura/deploy -name '*.sh' -print0 | xargs -0 -r shfmt -i 2 -ci -d >>"$DZIENNIK" 2>&1
 
+  powiedz "--- infrastruktura (make check: modele Compose, shellcheck, konfiguracja Prometheusa) ---"
+  make -C infrastruktura check >>"$DZIENNIK" 2>&1
+
   powiedz "--- stos Compose obu etapów (docker compose config) ---"
   sprawdz_stos_compose >>"$DZIENNIK" 2>&1
+
+  if [ -z "${NEXUS_MAIL_BEZ_INTEGRACYJNYCH:-}" ]; then
+    powiedz "--- testy integracyjne serwera na stosie lokalnym (dev-stack.sh) ---"
+    # The stack is stopped whatever the result, so a failed gate leaves no listeners behind.
+    serwer/scripts/dev-stack.sh up >>"$DZIENNIK" 2>&1
+    local wynik=0
+    pnpm -C serwer test:integration >>"$DZIENNIK" 2>&1 || wynik=$?
+    serwer/scripts/dev-stack.sh down >>"$DZIENNIK" 2>&1 || true
+    [ "$wynik" -eq 0 ] || return "$wynik"
+  fi
 
   RODZAJ_BRAMKI=pelna
 }
@@ -88,6 +104,11 @@ sprawdz_stos_compose() {
     sed "s#^SECRETS_DIR=.*#SECRETS_DIR=$robocze/sekrety#" "$NEXUS_MAIL_STOS/$etap.env" >"$robocze/$etap.env"
     docker compose -p "nexus-mail-$etap" -f infrastruktura/compose/compose.yaml \
       -f infrastruktura/compose/compose.host.yaml -f "infrastruktura/compose/$nakladka" \
+      --env-file "$robocze/$etap.env" --env-file "$robocze/obrazy.env" config --quiet
+    # The assistant overlay joins a stage whose settings name the Nexus API (stack.sh).
+    NEXUS_API_URL=https://nexus.example docker compose -p "nexus-mail-$etap" -f infrastruktura/compose/compose.yaml \
+      -f infrastruktura/compose/compose.host.yaml -f "infrastruktura/compose/$nakladka" \
+      -f infrastruktura/compose/compose.host-assistant.yaml \
       --env-file "$robocze/$etap.env" --env-file "$robocze/obrazy.env" config --quiet
   done
 }
@@ -124,6 +145,13 @@ artefakt_aplikacji() {
       "$(docker image inspect --format '{{.Id}}' "nexus-mail/$obraz:$ZNACZNIK")"
   done >"$wersja/$NEXUS_MAIL_STOS/obrazy.id"
   powiedz "obrazy wersji: $(cut -d' ' -f1 "$wersja/$NEXUS_MAIL_STOS/obrazy.id" | paste -sd' ' -)"
+
+  # The images of this release run once as an isolated Compose project (no published ports) and the
+  # databases survive a dump and restore; NEXUS_MAIL_BEZ_DYMU_COMPOSE skips the step.
+  if [ "$BEZ_BRAMKI" != --bez-bramki ] && [ -z "${NEXUS_MAIL_BEZ_DYMU_COMPOSE:-}" ]; then
+    powiedz "--- test dymny Compose na obrazach wersji (scripts/smoke.sh) ---"
+    (cd infrastruktura && REGISTRY=nexus-mail TAG="$ZNACZNIK" scripts/smoke.sh) >>"$DZIENNIK" 2>&1
+  fi
 }
 
 buduj_obraz() {
@@ -133,6 +161,7 @@ buduj_obraz() {
     control-plane) DOCKER_BUILDKIT=0 docker build "${etykiety[@]}" -t "$tag" serwer ;;
     stalwart-init) DOCKER_BUILDKIT=0 docker build "${etykiety[@]}" -t "$tag" -f serwer/docker/stalwart-init/Dockerfile serwer ;;
     admin-api) DOCKER_BUILDKIT=0 docker build "${etykiety[@]}" -t "$tag" administracja ;;
+    assistant) DOCKER_BUILDKIT=0 docker build "${etykiety[@]}" -t "$tag" asystent ;;
     *) DOCKER_BUILDKIT=0 docker build "${etykiety[@]}" --build-arg "APP=$nazwa" -t "$tag" aplikacja ;;
   esac
 }
@@ -213,7 +242,10 @@ dym_aplikacji() {
 
   obrazy="$(docker ps --filter "label=com.docker.compose.project=nexus-mail-$etap" \
     --format '{{.Label "com.docker.compose.service"}} {{.Image}}' 2>/dev/null || true)"
-  for usluga in control-plane admin-api web account-center admin; do
+  local uslugi=(control-plane admin-api web account-center admin)
+  # The assistant runs in the stages whose settings name the Nexus API (stack.sh).
+  if [ -n "$(port NEXUS_API_URL)" ]; then uslugi+=(assistant); fi
+  for usluga in "${uslugi[@]}"; do
     obraz="$(awk -v u="$usluga" '$1 == u { print $2 }' <<<"$obrazy")"
     oczekiwany="$(sed -n "s/^NEXUS_MAIL_OBRAZ_$(zmienna_obrazu "$usluga")=//p" "$stos/obrazy.env" 2>/dev/null)"
     if [ -n "$oczekiwany" ] && [ "$obraz" = "$oczekiwany" ]; then
@@ -222,6 +254,12 @@ dym_aplikacji() {
       zle "kontener $usluga — ${obraz:-nie działa} (oczekiwany ${oczekiwany:-nieznany})"
     fi
   done
+  if [ "$etap" = produkcja ]; then
+    local scenariusz wynik_scenariusza=0
+    scenariusz="$(python3 "$wskazanie/infrastruktura/deploy/wydania/scenariusz_poczty.py" --dym 2>&1)" || wynik_scenariusza=$?
+    printf 'dym: %s\n' "${scenariusz//$'\n'/$'\n'dym: }"
+    [ "$wynik_scenariusza" -eq 0 ] || zle "scenariusz poczty (porty, przekaźnik, klienci Home) zakończył się kodem $wynik_scenariusza"
+  fi
   [ "$bledy" -eq 0 ]
 }
 

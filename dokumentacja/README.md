@@ -20,6 +20,7 @@ Zespół Nexus Mail (programiści i agenci) oraz bramka wydań Nexus Mail.
 | `system-projektowy/` | Nexus Mail Design System | zespół (git) | tak |
 | `wydajnosc/` | Raport wydajności Nexus Mail | zespół (git) | tak |
 | `api.md` | API Nexus Mail | zespół (git) | tak |
+| `blokady.md` | rejestr blokad zewnętrznych | zespół (git) | tak |
 | `deployment.md` | Wdrożenie Nexus Mail | zespół (git) | tak |
 | `dr.md` | Disaster Recovery | zespół (git) | tak |
 | `instalacja-od-zera.md` | Instalacja od zera | zespół (git) | tak |

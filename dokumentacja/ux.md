@@ -17,19 +17,44 @@
 |---|---|---|
 | Rejestracja → pierwsza wiadomość | Account Center: dane, CAPTCHA, weryfikacja e-mail → wybór adresu (dostępność na żywo) → SSO do webmaila → wysyłka | E2E F6 |
 | Codzienna praca z pocztą | lista wątków → czytnik → odpowiedź z cofnięciem (HOLDUNTIL) → archiwizacja; wyszukiwanie z operatorami (`from:`, `has:attachment`, `newer_than:`) | E2E F7 (7 scenariuszy) |
-| Reguły | edytor warunków i akcji → skrypt Sieve na serwerze (RFC 9661) | E2E Sieve |
-| Kalendarz i zaproszenia | tydzień → wydarzenie z uczestnikami → gość: „Przyjmij/Odrzuć” → odpowiedź u organizatora | E2E F8 |
-| Asystent | „Copilot” w czytniku → streszczenie / szkic / wydarzenie → akcja po potwierdzeniu | E2E F12 (z próbą prompt injection) |
+| Reguły | Ustawienia lub panel „Reguły”: warunki (wszystkie/dowolny), wyjątki, akcje, kolejność, okno dat, próba na przykładowej wiadomości → skrypt Sieve na serwerze (ADR-0053) | E2E Sieve |
+| Porządkowanie poczty | foldery użytkownika (zakładanie, zmiana nazwy, przenoszenie, subskrypcja), kategorie z kolorem, przypięcie, flaga z terminem, odłożenie, przeciągnięcie wiadomości na folder; zaznaczanie wielu wiadomości i pasek akcji zbiorczych (ADR-0051) | testy komponentów |
+| Pisanie | edytor HTML (ADR-0050), wybór tożsamości i podpisu, szablony, załączniki z paskiem postępu i wznawianiem, obrazy w treści, autozapis szkicu, wysyłka z cofnięciem lub na wybraną godzinę | testy komponentów |
+| Praca bez sieci | start z powłoki aplikacji, lista i wiadomości z repliki, pisanie i wysyłka trafiają do kolejki i są dostarczane po powrocie sieci (ADR-0052) | testy jednostkowe synchronizacji |
+| Delegacja | Ustawienia → „Delegowanie dostępu”: dodanie osoby po adresie, poziom „odczyt” lub „odczyt i wysyłanie”, odebranie dostępu (ADR-0054) | testy komponentów |
+| Kalendarz i zaproszenia | widok dnia, tygodnia, miesiąca lub agendy (`#/calendar/<widok>/<data>`) → wydarzenie z uczestnikami, powtarzaniem, strefą i przypomnieniami → asystent planowania pokazuje wolne okna → gość w czytniku: „Przyjmuję/Może/Odrzucam” z komentarzem albo propozycją innego terminu → odpowiedź u organizatora (ADR-0062, ADR-0063) | E2E F8 |
+| Zadania | `#/tasks/<widok>`: lista z podzadaniami, terminami i powtarzaniem; ukończenie jednym kliknięciem | testy komponentów |
+| Kontakty | `#/contacts`: wyszukiwanie, grupy, katalog organizacji, edycja karty ze zdjęciem, import i eksport vCard lub CSV, scalanie duplikatów | testy komponentów |
+| Notatki | `#/notes/<id>`: foldery, etykiety, przypięcie, edytor HTML, powiązania z wiadomością lub wydarzeniem (ADR-0060) | testy komponentów |
+| Strona rezerwacji | Ustawienia → „Strony rezerwacji”: adres, długość, godziny i dni; gość wybiera termin pod `/book/<adres>` (ADR-0061) | testy komponentów |
+| Inny program pocztowy lub kalendarz | Ustawienia → „Podłącz inny program”: adresy IMAP, SMTP, CalDAV, CardDAV z kopiowaniem i przejście do haseł aplikacji | testy komponentów |
+| Asystent | „Nexus” w czytniku → streszczenie / szkic / wydarzenie → akcja po potwierdzeniu | E2E F12 (z próbą prompt injection) |
 | Administracja | portal → organizacja → domeny, użytkownicy, role, audyt; odmowy widoczne w audycie | E2E F13 |
 | Mobile | logowanie PKCE → skrzynka → czytnik → wysyłka | Maestro na emulatorze |
+| Aplikacje natywne: porządkowanie i automatyzacja | desktop: Ustawienia → Reguły, Odpowiedź automatyczna, Kategorie, Konta zewnętrzne, Dostęp do skrzynki; mobile: Ustawienia → te same podekrany; w czytniku i przy zaznaczeniu pasek: przypnij, odłóż, termin, kategorie; moduł „Wszystkie skrzynki” z kontami zewnętrznymi | WebdriverIO (`e2e/specs/nowe-funkcje.e2e.ts`), Maestro (`.maestro/nowe-funkcje.yaml`) |
+| Aplikacje natywne: praca bez połączenia | pasek „Brak połączenia”, lista i wiadomości z kopii na urządzeniu, wiadomość napisana bez serwera czeka w kolejce wychodzącej (licznik w pasku), odrzucona przez serwer wraca z powodem i przyciskami „Wyślij ponownie” i „Odrzuć”; zmiany kalendarza, kontaktów i notatek wychodzą po połączeniu | testy jednostkowe `client-core`, Maestro `offline.yaml` |
 | Bezpieczeństwo konta | Account Center → „Bezpieczeństwo”: aplikacja uwierzytelniająca, kody zapasowe, wylogowanie urządzeń | E2E F16 (`final.spec.ts`) |
 | Inny program pocztowy | webmail → „Hasła aplikacji” → hasło pokazane raz → IMAP/SMTP w programie | E2E `app-passwords.spec.ts` |
 
 ## Układ webmaila
 
-Nagłówek (przełącznik kont, wyszukiwanie, motyw) · lewa kolumna (foldery, moduły: Poczta, Kalendarz,
-Zadania, Kontakty, Notatki) · lista · czytnik lub redaktor · panel asystenta (wysuwany). Na wąskim
-ekranie kolumny stają się kolejnymi widokami z nawigacją wstecz.
+Nagłówek (przełącznik kont, wyszukiwanie z pomocą operatorów, motyw) · lewa kolumna (moduły: Poczta,
+Kalendarz, Zadania, Kontakty, Notatki; pod nimi drzewo folderów, kategorie i odłożone) · lista
+(gęstość: wygodna lub zwarta; wątki włączane w Ustawieniach) · czytnik (po prawej, na dole albo
+wyłączony na rzecz osobnego widoku) lub redaktor · panel asystenta (wysuwany). Adres okna jest w postaci
+`#/mail/list`, `#/mail/reader`, `#/mail/folders`, `#/calendar/<widok>/<data>`, `#/tasks/<widok>`, `#/contacts`, `#/notes/<id>`, `#/settings/<sekcja>`, więc przycisk
+„wstecz” przeglądarki działa. Na wąskim ekranie kolumny stają się kolejnymi widokami z przyciskiem „Wstecz”.
+
+Ustawienia (`#/settings/<sekcja>`) to jedna strona z listą sekcji po lewej (menu rozwijane na wąskim
+ekranie): Wygląd i układ, Wysyłanie, Tożsamości i podpisy, Kategorie, Foldery, Szablony, Reguły,
+Nieobecność, Skróty, Delegowanie dostępu, Kalendarz, Strony rezerwacji, Podłącz inny program,
+Powiadomienia, Hasła aplikacji i Praca offline. Reguły,
+Nieobecność i Hasła aplikacji to te same panele, które są dostępne osobno, osadzone w stronie.
+
+## Skróty klawiszowe
+
+Domyślne skróty działają poza polami tekstowymi, pomoc otwiera „?”. Użytkownik przypisuje własne w
+Ustawieniach → Skróty; dwa działania na jednym skrócie są wskazane z nazwy w komunikacie o konflikcie.
 
 ## Stany i komunikaty
 
@@ -38,5 +63,7 @@ offline (akcje w kolejce, licznik). Błędy API pokazują tytuł z RFC 9457, nig
 
 ## Dostępność
 
+Okna dialogowe zatrzymują fokus i zamykają się klawiszem Esc, menu mają role `menu` i obsługę strzałek,
+odłożenie, usunięcie i przeniesienie ogłaszane są w regionie `aria-live`.
 Role ARIA list i czytnika, ogłaszanie nowych wiadomości w regionie `aria-live` o niskim priorytecie,
 docelowe pola dotyku ≥ 44 px w mobile, obsługa powiększenia tekstu do 200% bez przewijania w poziomie.

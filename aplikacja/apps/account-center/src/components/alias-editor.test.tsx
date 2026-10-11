@@ -16,7 +16,7 @@ describe('alias editor', () => {
     const responses = [
       Response.json({ aliases: ['ewa@example.com', 'biuro@example.com'] }),
       Response.json({}),
-      Response.json({ title: 'Alias limit reached' }, { status: 409 }),
+      Response.json({ type: 'https://x/problems/alias-limit', limit: 50 }, { status: 409 }),
       new Response('x', { status: 500 }),
     ];
     const fetchMock = vi.fn<typeof fetch>(() => Promise.resolve(responses.shift() ?? Response.json({})));
@@ -40,8 +40,8 @@ describe('alias editor', () => {
 
     fireEvent.change(screen.getByPlaceholderText(t.newAlias), { target: { value: 'x' } });
     fireEvent.click(screen.getByRole('button', { name: t.addAlias }));
-    expect(await screen.findByText('Alias limit reached')).toBeTruthy();
+    expect(await screen.findByText('Osiągnięto limit aliasów (50).')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: t.addAlias }));
-    expect(await screen.findByText('HTTP 500')).toBeTruthy();
+    expect(await screen.findByText(t.genericError)).toBeTruthy();
   });
 });

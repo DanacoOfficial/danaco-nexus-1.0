@@ -1,0 +1,12 @@
+/**
+ * Frame of a panel that is either a floating window (`overlay` classes, role dialog) or a page of
+ * the app (`embedded`: fills the content area, role region).
+ */
+export function panelFrame(
+  embedded: boolean | undefined,
+  overlay: string,
+): { role: 'dialog' | 'region'; className: string } {
+  return embedded
+    ? { role: 'region', className: 'flex w-full max-w-3xl flex-col gap-3 overflow-y-auto p-5' }
+    : { role: 'dialog', className: overlay };
+}

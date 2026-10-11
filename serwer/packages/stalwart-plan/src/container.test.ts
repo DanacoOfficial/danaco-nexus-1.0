@@ -98,6 +98,23 @@ describe('containerEnvironment', () => {
     expect(containerEnvironment({ ...BASE, ACCOUNT_CREDENTIALS: 'false' }).accountCredentials).toBe(false);
   });
 
+  it('limits Sieve by default and takes spam, greylisting and warm-up settings from variables', () => {
+    const defaults = containerEnvironment(BASE);
+    expect(defaults.sieve).toEqual({ maxRedirects: 3, maxOutMessages: 3 });
+    expect(defaults.spam.greylistMinutes).toBe(0);
+    expect(defaults.limits.warmupMessagesPerDay).toBeNull();
+    const tuned = containerEnvironment({
+      ...BASE,
+      SIEVE_MAX_REDIRECTS: '2',
+      SIEVE_MAX_OUT_MESSAGES: '5',
+      SPAM_GREYLIST_MINUTES: '4',
+      WARMUP_DAILY_LIMIT: '150',
+    });
+    expect(tuned.sieve).toEqual({ maxRedirects: 2, maxOutMessages: 5 });
+    expect(tuned.spam.greylistMinutes).toBe(4);
+    expect(tuned.limits.warmupMessagesPerDay).toBe(150);
+  });
+
   it('keeps the internal directory as default on request', () => {
     expect(containerEnvironment({ ...BASE, OIDC_DEFAULT_DIRECTORY: 'false' }).oidc?.defaultDirectory).toBe(
       false,

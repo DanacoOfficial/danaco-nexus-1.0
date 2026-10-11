@@ -16,6 +16,8 @@ Proton, Fastmail, Zoho — centralny system komunikacji ekosystemu Nexus. Obszar
 - **Nexus Mail Account Center** — samoobsługowe skrzynki, aliasy, grupy, domeny na `danaco-nexus.pl`;
 - **Wielokontowość** — Nexus, Outlook/Microsoft 365, Gmail, Exchange, dowolny IMAP;
 - **Nexus Mail Copilot** — asystent AI z modułową warstwą modeli;
+  Nota (decyzja właściciela 11.10.2026, ADR-0073): brama modeli i tryb lokalny wykreślone, asystent działa wyłącznie przez
+  asystenta Nexusa; nazwa „Copilot” i „Nexus Mail Copilot” nie występuje w Nexus Mail — asystentem jest Nexus.
 - **Panel administratora**, **Design System**, **infrastruktura produkcyjna**, **dokumentacja**.
 
 Nie MVP, demo, prototyp ani makieta — każdy moduł zaprojektowany, zaimplementowany, przetestowany,
@@ -43,7 +45,7 @@ przygotowany do chwili, gdy brakuje wyłącznie zasobu zewnętrznego; brak → `
 | Certyfikaty TLS | domena publiczna | ACME, odnawianie, lokalny CA |
 | Gmail | aplikacja OAuth Google, weryfikacja, CASA | XOAUTH2 i Gmail API, konfiguracja env |
 | Outlook / M365 | aplikacja w Entra ID | Microsoft Graph i IMAP/SMTP XOAUTH2 |
-| Klucze AI | OpenAI, Anthropic, Google, OpenRouter | adaptery, testy na Ollama, testy kontraktowe |
+| Klucze AI | OpenAI, Anthropic, Google, OpenRouter | wykreślone decyzją właściciela 11.10.2026 (ADR-0073): asystent korzysta wyłącznie z asystenta Nexusa |
 | Podpis desktop | Authenticode, Apple Developer ID | pipeline podpisu z sekretami CI |
 | iOS | macOS z Xcode, Apple Developer | projekt, profile, job CI macOS |
 | Sklepy | Google Play, App Store Connect | metadane, assety, Fastlane |
@@ -79,7 +81,8 @@ Host (system, CPU, RAM, dysk, git, docker, node, pnpm, rust, Android SDK, Xcode)
     Online; synchronizacja w serwerze czy kliencie — ADR.
 11. Szyfrowanie at rest (poczta, załączniki, kopie), E2E OpenPGP (Autocrypt, WKD) i S/MIME per skrzynka lub
     wiadomość; wyszukiwanie i Copilot dla E2E po stronie klienta (indeks lokalny, Ollama lub zgoda).
-12. „Copilot” to znak Microsoft — analiza w ADR; w kodzie identyfikator `assistant`.
+12. „Copilot” to znak Microsoft — analiza w ADR; w kodzie identyfikator `assistant`. Nota (11.10.2026, ADR-0073): nazwa „Copilot” wykreślona, asystent nazywa się Nexus.
+    Nota (11.10.2026, ADR-0073): nie ma Ollamy ani trybu lokalnego; przetwarzanie treści E2E po stronie klienta albo wcale.
 
 ## 5. Struktura
 
@@ -93,6 +96,9 @@ nexus-mail/  (obszar roboczy: CLAUDE.md, PROGRESS.md, BLOCKERS.md, DECYZJE.md)
 ├── nexus-mail-admin/     portal administratora (Next.js) i API
 └── nexus-mail-infra/     Docker Compose, Helm, Terraform, Nginx, DNS, monitoring, backup, DR
 ```
+
+Nota (11.10.2026, ADR-0073): układ powyżej to zlecenie z 29.09.2026. Katalog `nexus-mail-copilot/` jest teraz katalogiem `asystent`
+(bez bramy modeli, asystentem jest Nexus).
 
 Każde repozytorium: git, README, CHANGELOG, LICENSE, CODEOWNERS, `.github/workflows/`, `dokumentacja/`, linter,
 formater, testy. OpenAPI 3.1 generowane z NestJS; klienci TS generowani z kontraktu.
@@ -150,6 +156,10 @@ Każda faza kończy się bramką (polecenia potwierdzające); bez przechodzenia 
   poczty, kalendarza, produktywności; prywatność (jawne żądanie, tryb lokalny, E2E tylko lokalnie), ochrona przed
   prompt injection (treść jako dane, akcje z potwierdzeniem); streaming, limity, fallback. Bramka: kontrakty,
   streaming na Ollama, korpus prompt injection, E2E panelu.
+  Nota (decyzja właściciela 11.10.2026, ADR-0073): brama z wieloma dostawcami (OpenAI, Anthropic, Gemini, OpenRouter,
+  Ollama) i tryb lokalny są wykreślone; asystent działa wyłącznie przez asystenta Nexusa (token Home, zakres
+  `nexus.assistant`), bez nazwy „Copilot” — w interfejsie jest po prostu Nexus. Bramka F12: kontrakty, atrapa API
+  asystenta Nexusa zamiast Ollamy, korpus prompt injection, E2E panelu.
 - **F13** Panel administratora: użytkownicy, domeny (kreator DNS), skrzynki, aliasy, grupy, współdzielone,
   limity, kwarantanna, polityki (MFA, hasła, retencja, legal hold), monitoring, message trace, audyt, RBAC.
   Bramka: testy i E2E, test braku eskalacji uprawnień.

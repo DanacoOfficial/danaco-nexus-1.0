@@ -1,8 +1,7 @@
 /**
- * JMAP transport to the Stalwart 0.16 management API. Management objects are `x:*` types behind the
- * `urn:stalwart:jmap` capability; calls carry no `accountId`. The API path is read from the JMAP session,
- * but only its path component is used, because the session advertises the public host name while the
- * control plane talks to the loopback listener.
+ * JMAP transport to the Stalwart 0.16 management API: `x:*` objects behind the `urn:stalwart:jmap`
+ * capability. From the session only the path of the API and download URLs is used, because the session
+ * advertises the public host name while the control plane talks to the loopback listener.
  */
 
 export type StalwartAuth =
@@ -61,11 +60,29 @@ export function apiPath(apiUrl: string): string {
   return path.startsWith('/') ? path : '/jmap';
 }
 
+const DEFAULT_DOWNLOAD_TEMPLATE = '/jmap/download/{accountId}/{blobId}/{name}?accept={type}';
+
+/** Path and query of the session's `downloadUrl` template (RFC 8620 §2), without the advertised host. */
+export function downloadPathTemplate(downloadUrl: string): string {
+  const path = downloadUrl.replace(/^[a-z][a-z0-9+.-]*:\/\/[^/]+/i, '');
+  return path.startsWith('/') ? path : DEFAULT_DOWNLOAD_TEMPLATE;
+}
+
+export interface DownloadRequest {
+  accountId: string;
+  blobId: string;
+  name: string;
+  type: string;
+  /** Larger blobs are refused, so a hostile attachment cannot exhaust memory. */
+  maxBytes: number;
+}
+
 export class StalwartTransport {
   private readonly baseUrl: string;
   private readonly fetchImpl: typeof fetch;
   private readonly timeoutMs: number;
   private path: string | null = null;
+  private downloadTemplate = DEFAULT_DOWNLOAD_TEMPLATE;
 
   constructor(private readonly options: StalwartTransportOptions) {
     this.baseUrl = options.baseUrl.replace(/\/+$/, '');
@@ -101,11 +118,42 @@ export class StalwartTransport {
     StalwartTransport.ensureAuthorized(response);
     let path = '/jmap';
     if (response.ok) {
-      const session = (await response.json().catch(() => ({}))) as { apiUrl?: unknown };
+      const session = (await response.json().catch(() => ({}))) as {
+        apiUrl?: unknown;
+        downloadUrl?: unknown;
+      };
       if (typeof session.apiUrl === 'string' && session.apiUrl.length > 0) path = apiPath(session.apiUrl);
+      if (typeof session.downloadUrl === 'string' && session.downloadUrl.length > 0) {
+        this.downloadTemplate = downloadPathTemplate(session.downloadUrl);
+      }
     }
     this.path = path;
     return path;
+  }
+
+  /** Downloads a blob of an account (RFC 8620 §6.2), refusing anything larger than `maxBytes`. */
+  async download(request: DownloadRequest, auth: StalwartAuth = this.options.auth): Promise<Buffer> {
+    await this.resolvePath(auth);
+    const path = this.downloadTemplate
+      .replace('{accountId}', encodeURIComponent(request.accountId))
+      .replace('{blobId}', encodeURIComponent(request.blobId))
+      .replace('{name}', encodeURIComponent(request.name))
+      .replace('{type}', encodeURIComponent(request.type));
+    const response = await this.request(path, { method: 'GET' }, auth);
+    StalwartTransport.ensureAuthorized(response);
+    if (!response.ok || response.body === null) {
+      throw new StalwartError(`Mail server answered HTTP ${response.status} for a blob`, 'http', 502);
+    }
+    const chunks: Uint8Array[] = [];
+    let total = 0;
+    for await (const chunk of response.body as unknown as AsyncIterable<Uint8Array>) {
+      total += chunk.byteLength;
+      if (total > request.maxBytes) {
+        throw new StalwartError(`Blob exceeds ${request.maxBytes} bytes`, 'tooLarge', 413);
+      }
+      chunks.push(chunk);
+    }
+    return Buffer.concat(chunks);
   }
 
   /**

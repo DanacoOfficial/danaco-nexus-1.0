@@ -1,9 +1,28 @@
-import { Body, Controller, Delete, Get, HttpCode, Param, Post, Put, Query, UseGuards } from '@nestjs/common';
-import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  HttpCode,
+  Logger,
+  Param,
+  Post,
+  Put,
+  Query,
+  Res,
+  UseGuards,
+} from '@nestjs/common';
+import { ApiBearerAuth, ApiProduces, ApiTags } from '@nestjs/swagger';
+import type { Response } from 'express';
+import { Readable } from 'node:stream';
+import { pipeline } from 'node:stream/promises';
 import { z } from 'zod';
+import { errorName } from '../problem.js';
+import { MailboxExportService } from './export.service.js';
 import { Actor, BodySchema, parse, QuerySchema } from '../http.js';
 import { ServiceTokenGuard, Subject, UserTokenGuard } from '../service-auth.js';
 import { type AccountSyncRun, AccountSyncService } from './account-sync.service.js';
+import { type SnoozeRun, SnoozeService } from './snooze.service.js';
 import { type Availability, type MailboxView, MailboxesService } from './mailboxes.service.js';
 
 const AvailabilityQuery = z.object({
@@ -30,6 +49,7 @@ export class MailboxesController {
   constructor(
     private readonly mailboxes: MailboxesService,
     private readonly accounts: AccountSyncService,
+    private readonly snooze: SnoozeService,
   ) {}
 
   @Get('availability')
@@ -92,6 +112,13 @@ export class MailboxesController {
     return { released: await this.mailboxes.endProbations() };
   }
 
+  /** Periodic job (every minute): returns snoozed messages whose time has passed to the Inbox. */
+  @Post('maintenance/wake-snoozed')
+  @HttpCode(200)
+  wakeSnoozed(): Promise<SnoozeRun> {
+    return this.snooze.wake();
+  }
+
   /** Periodic job: removes the mailboxes of accounts Nexus Home no longer knows. */
   @Post('maintenance/sync-accounts')
   @HttpCode(200)
@@ -115,7 +142,33 @@ const SelfCreateSchema = z.object({
 @UseGuards(UserTokenGuard)
 @Controller('v1/me/mailboxes')
 export class MyMailboxesController {
-  constructor(private readonly mailboxes: MailboxesService) {}
+  private readonly logger = new Logger(MyMailboxesController.name);
+
+  constructor(
+    private readonly mailboxes: MailboxesService,
+    private readonly exports: MailboxExportService,
+  ) {}
+
+  /** The whole mailbox as an mbox file (mboxrd), oldest message first; the owner only. */
+  @Get(':id/export')
+  @ApiProduces('application/mbox')
+  async export(
+    @Param('id') id: string,
+    @Subject() subject: string,
+    @Res() response: Response,
+  ): Promise<void> {
+    const exported = await this.exports.open(id, subject);
+    response.status(200).set({
+      'content-type': 'application/mbox',
+      'content-disposition': `attachment; filename="${exported.filename}"`,
+      'cache-control': 'no-store',
+    });
+    // Once the download has started a failure can only cut it short; the file would otherwise look complete.
+    await pipeline(Readable.from(exported.chunks()), response).catch((error: unknown) => {
+      this.logger.error({ event: 'mailbox-export-aborted', error: errorName(error) });
+      response.destroy();
+    });
+  }
 
   @Get('availability')
   @QuerySchema(AvailabilityQuery)

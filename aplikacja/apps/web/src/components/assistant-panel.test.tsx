@@ -2,10 +2,9 @@
 import type { Email } from '@nexus-mail/jmap-client';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import type { AssistantEvent, runAssistant } from '../client/assistant';
+import type { AssistantEvent, AssistantRequest, runAssistant } from '../client/assistant';
 import { messages } from '../i18n/messages';
-import { AssistantPanel, toAssistantMail } from './assistant-panel';
-import { addProposedEvent } from './mail-app';
+import { type AssistantHost, AssistantPanel, toAssistantMail } from './assistant-panel';
 
 const t = messages('pl');
 
@@ -13,6 +12,7 @@ const mail = {
   id: 'e1',
   from: [{ name: 'Anna', email: 'anna@example.com' }],
   to: [{ name: null, email: 'jan@example.com' }],
+  replyTo: null,
   subject: 'Spotkanie',
   receivedAt: '2026-09-30T08:00:00Z',
   preview: 'Jutro',
@@ -20,33 +20,50 @@ const mail = {
   bodyValues: { '1': { value: 'Jutro o 10.' } },
 } as unknown as Email;
 
+const EVENT = { id: 'ev-1', title: 'Przegląd', start: '2026-10-12T09:00:00', end: '2026-10-12T10:00:00' };
+
 type Script = AssistantEvent[] | Error;
 
 function runner(...scripts: Script[]) {
-  return vi.fn(((_task, _mail, _question, onEvent) => {
+  return vi.fn(((_request: AssistantRequest, onEvent: (event: AssistantEvent) => void) => {
     const script = scripts.shift() ?? [];
     if (script instanceof Error) return Promise.reject(script);
     for (const event of script) onEvent(event);
     return Promise.resolve();
-  }) as typeof runAssistant);
+  }) as unknown as typeof runAssistant);
+}
+
+function makeHost(overrides: Partial<AssistantHost> = {}): AssistantHost {
+  return {
+    searchMailbox: vi.fn(() =>
+      Promise.resolve([{ from: 'k@x.pl', to: [], subject: 'Faktura', date: 'D', text: 'Kwota 100' }]),
+    ),
+    unread: vi.fn(() => Promise.resolve([{ from: 'n@x.pl', to: [], subject: 'Nowa', date: 'D', text: 'x' }])),
+    calendar: vi.fn(() => Promise.resolve([EVENT])),
+    categories: [{ id: 'work', name: 'Praca' }],
+    timeZone: 'Europe/Warsaw',
+    now: () => new Date('2026-10-11T08:00:00Z'),
+    addEvent: vi.fn(() => Promise.resolve()),
+    addTask: vi.fn(() => Promise.resolve()),
+    reschedule: vi.fn(() => Promise.resolve()),
+    categorize: vi.fn(() => Promise.resolve()),
+    ...overrides,
+  };
 }
 
 function panel(
   run: ReturnType<typeof runner>,
   overrides: Partial<Parameters<typeof AssistantPanel>[0]> = {},
+  host = makeHost(),
 ) {
-  const props = {
-    t,
-    conversation: [mail],
-    onClose: vi.fn(),
-    onDraft: vi.fn(),
-    onEvent: vi.fn(() => Promise.resolve()),
-    run,
-    ...overrides,
-  };
+  const props = { t, conversation: [mail], host, onClose: vi.fn(), onDraft: vi.fn(), run, ...overrides };
   render(<AssistantPanel {...props} />);
   return props;
 }
+
+const DONE: AssistantEvent = { type: 'done', reason: 'stop', text: 'Gotowe.' };
+const requestOf = (run: ReturnType<typeof runner>, call = 0) =>
+  (run as unknown as { mock: { calls: [AssistantRequest][] } }).mock.calls[call]?.[0];
 
 afterEach(cleanup);
 
@@ -70,216 +87,262 @@ describe('toAssistantMail', () => {
 });
 
 describe('AssistantPanel', () => {
-  it('does nothing until the user picks a task, then streams the answer', async () => {
+  it('does nothing until a task is picked, then streams the answer and says the Nexus assistant wrote it', async () => {
     const run = runner([
-      { type: 'start', provider: 'ollama' },
+      { type: 'start' },
       { type: 'text', text: 'Spotkanie ' },
       { type: 'text', text: 'jutro.' },
       { type: 'actions', actions: [] },
       { type: 'done', reason: 'stop', text: 'Spotkanie jutro.' },
     ]);
-    const props = panel(run);
+    panel(run);
     expect(run).not.toHaveBeenCalled();
     expect(screen.getByText(t.assistantPrivacy)).toBeTruthy();
     fireEvent.click(screen.getByText(t.assistantSummarize));
     expect((await screen.findByTestId('assistant-answer')).textContent).toBe('Spotkanie jutro.');
-    expect(run.mock.calls[0]?.[0]).toBe('summarize');
-    expect(run.mock.calls[0]?.[1]).toEqual([toAssistantMail(mail)]);
-    expect(run.mock.calls[0]?.[2]).toBeUndefined();
-    fireEvent.click(screen.getByText(t.close));
-    expect(props.onClose).toHaveBeenCalled();
+    expect(requestOf(run)).toMatchObject({
+      task: 'summarize',
+      timeZone: 'Europe/Warsaw',
+      now: '2026-10-11T08:00:00.000Z',
+      messages: [{ from: 'anna@example.com', text: 'Jutro o 10.' }],
+    });
+    expect(screen.getByText(t.assistantAnsweredByNexus)).toBeTruthy();
   });
 
-  it('asks a question and shows the thinking state', async () => {
-    let finish: () => void = () => undefined;
-    const run = vi.fn(
-      (_task: string, _mail: unknown, _question: unknown, onEvent: (event: AssistantEvent) => void) =>
-        new Promise<void>((resolve) => {
-          finish = () => {
-            onEvent({ type: 'done', reason: 'stop', text: 'O 10.' });
-            resolve();
-          };
-        }),
-    ) as unknown as ReturnType<typeof runner>;
+  it('runs the message tasks with the right requests', async () => {
+    const run = runner([DONE], [DONE], [DONE], [DONE], [DONE], [DONE], [DONE], [DONE], [DONE]);
     panel(run);
-    const ask = screen.getByText(t.assistantAsk);
-    expect((ask as HTMLButtonElement).disabled).toBe(true);
-    fireEvent.change(screen.getByLabelText(t.assistantQuestion), { target: { value: ' Kiedy? ' } });
-    fireEvent.submit(ask.closest('form')!);
-    expect(screen.getByText(t.assistantThinking)).toBeTruthy();
-    expect(run.mock.calls[0]?.[2]).toBe('Kiedy?');
-    finish();
-    expect((await screen.findByTestId('assistant-answer')).textContent).toBe('O 10.');
-  });
-
-  it('ignores an empty question', () => {
-    const run = runner();
-    panel(run);
-    fireEvent.submit(screen.getByLabelText(t.assistantQuestion).closest('form')!);
-    expect(run).not.toHaveBeenCalled();
-  });
-
-  it('turns a proposed reply into a draft only on request and warns about outside recipients', async () => {
-    const run = runner([
-      {
-        type: 'actions',
-        actions: [
-          {
-            type: 'draft_reply',
-            to: ['x@evil.example'],
-            subject: 'Re: Spotkanie',
-            body: 'Pasuje.',
-            requiresConfirmation: true,
-            unknownRecipients: ['x@evil.example'],
-          },
-          {
-            type: 'draft_reply',
-            to: ['anna@example.com'],
-            subject: 'Re',
-            body: 'OK',
-            requiresConfirmation: true,
-          },
-        ],
-      },
-      { type: 'done', reason: 'stop', text: '' },
+    for (const label of [
+      t.assistantReply,
+      t.assistantQuickReplies,
+      t.assistantEvent,
+      t.assistantTask,
+      t.assistantReminder,
+      t.assistantClassify,
+      t.assistantRewrite,
+      t.assistantTranslate,
+    ]) {
+      fireEvent.click(screen.getByText(label));
+      await waitFor(() => {
+        expect(screen.getByText(t.assistantReply).hasAttribute('disabled')).toBe(false);
+      });
+    }
+    const tasks = [0, 1, 2, 3, 4, 5, 6, 7].map((call) => requestOf(run, call)?.task);
+    expect(tasks).toEqual([
+      'reply',
+      'quick_replies',
+      'event',
+      'create_task',
+      'set_reminder',
+      'classify',
+      'tone',
+      'translate',
     ]);
-    const props = panel(run);
-    fireEvent.click(screen.getByText(t.assistantReply));
-    expect(await screen.findByText(`${t.assistantUnknownRecipients}: x@evil.example`)).toBeTruthy();
-    expect(props.onDraft).not.toHaveBeenCalled();
-    fireEvent.click(screen.getAllByText(t.assistantUseDraft)[0]!);
-    expect(props.onDraft).toHaveBeenCalledWith({
-      to: ['x@evil.example'],
-      subject: 'Re: Spotkanie',
-      text: 'Pasuje.',
+    expect(requestOf(run, 5)).toMatchObject({ categories: [{ id: 'work', name: 'Praca' }] });
+    expect(requestOf(run, 6)).toMatchObject({ text: 'Jutro o 10.', tone: 'formal' });
+    expect(requestOf(run, 7)).toMatchObject({ text: 'Jutro o 10.', language: 'English' });
+  });
+
+  it('asks about the open conversation with the typed question', async () => {
+    const run = runner([DONE]);
+    panel(run);
+    fireEvent.change(screen.getByLabelText(t.assistantQuestionThread), { target: { value: 'Gdzie?' } });
+    fireEvent.submit(screen.getByLabelText(t.assistantQuestionThread).closest('form')!);
+    await waitFor(() => {
+      expect(requestOf(run)).toMatchObject({ task: 'ask', question: 'Gdzie?' });
     });
   });
 
-  it('adds a proposed event only after confirmation and reports a failed save', async () => {
-    const proposal: AssistantEvent = {
+  it('searches the whole mailbox for the question, and sends what the search found', async () => {
+    const run = runner([DONE]);
+    const host = makeHost();
+    panel(run, { conversation: [] }, host);
+    expect(screen.queryByText(t.assistantSummarize)).toBeNull();
+    fireEvent.change(screen.getByLabelText(t.assistantQuestionMailbox), {
+      target: { value: 'Jaka kwota faktury?' },
+    });
+    fireEvent.click(screen.getAllByText(t.assistantAsk)[0]!);
+    await waitFor(() => {
+      expect(requestOf(run)).toMatchObject({
+        task: 'ask_mailbox',
+        question: 'Jaka kwota faktury?',
+        messages: [{ subject: 'Faktura' }],
+      });
+    });
+    expect(host.searchMailbox).toHaveBeenCalledWith('Jaka kwota faktury?');
+  });
+
+  it('digests the unread messages and plans the week and a meeting from the calendar', async () => {
+    const run = runner([DONE], [DONE], [DONE]);
+    const host = makeHost();
+    panel(run, { conversation: [] }, host);
+    fireEvent.click(screen.getByText(t.assistantDigest));
+    await waitFor(() => {
+      expect(requestOf(run, 0)).toMatchObject({ task: 'digest', messages: [{ subject: 'Nowa' }] });
+    });
+    fireEvent.click(screen.getByText(t.assistantAgenda));
+    await waitFor(() => {
+      expect(requestOf(run, 1)).toMatchObject({ task: 'agenda', calendar: [EVENT] });
+    });
+    fireEvent.change(screen.getByLabelText(t.assistantMeetingTitle), { target: { value: 'Rozmowa' } });
+    fireEvent.change(screen.getByLabelText(t.assistantDuration), { target: { value: '60' } });
+    fireEvent.click(screen.getByText(t.assistantFindSlot));
+    await waitFor(() => {
+      expect(requestOf(run, 2)).toMatchObject({
+        task: 'find_slot',
+        durationMinutes: 60,
+        question: 'Rozmowa',
+        calendar: [EVENT],
+      });
+    });
+  });
+
+  it('proposes moving a chosen event', async () => {
+    const run = runner([DONE]);
+    panel(run, { conversation: [] });
+    const select = await screen.findByLabelText(t.assistantEventToMove);
+    fireEvent.change(select, { target: { value: 'ev-1' } });
+    fireEvent.change(screen.getByLabelText(t.assistantMoveWhen), { target: { value: 'na wtorek rano' } });
+    fireEvent.click(screen.getByText(t.assistantReschedule));
+    await waitFor(() => {
+      expect(requestOf(run)).toMatchObject({
+        task: 'reschedule',
+        eventId: 'ev-1',
+        question: 'na wtorek rano',
+      });
+    });
+  });
+
+  it('offers no calendar tasks when the account has no calendar', () => {
+    panel(runner(), {}, makeHost({ calendar: null, categories: [] }));
+    expect(screen.queryByText(t.assistantAgenda)).toBeNull();
+    expect(screen.queryByText(t.assistantClassify)).toBeNull();
+  });
+
+  it('turns confirmed proposals into changes, one at a time', async () => {
+    const actions: AssistantEvent = {
       type: 'actions',
       actions: [
         {
+          type: 'draft_reply',
+          to: ['anna@example.com'],
+          subject: 'Re: Spotkanie',
+          body: 'Pasuje.',
+          requiresConfirmation: true,
+          unknownRecipients: ['obcy@example.com'],
+        },
+        { type: 'quick_reply', text: 'Dziękuję.', requiresConfirmation: true },
+        {
           type: 'create_event',
           title: 'Spotkanie',
-          start: '2026-10-01T10:00:00',
+          start: '2026-10-12T10:00:00',
           durationMinutes: 30,
+          requiresConfirmation: true,
+        },
+        {
+          type: 'create_task',
+          title: 'Odpisać',
+          due: '2026-10-13T09:00:00',
+          notes: 'Pilne',
+          requiresConfirmation: true,
+        },
+        { type: 'set_reminder', title: 'Zadzwonić', at: '2026-10-13T09:00:00', requiresConfirmation: true },
+        { type: 'classify', category: 'work', priority: 'high', requiresConfirmation: true },
+        {
+          type: 'reschedule_event',
+          eventId: 'ev-1',
+          start: '2026-10-13T09:00:00',
+          durationMinutes: 45,
           requiresConfirmation: true,
         },
       ],
     };
-    const done: AssistantEvent = { type: 'done', reason: 'stop', text: '' };
-    const run = runner([proposal, done], [proposal, done]);
-    const onEvent = vi.fn().mockResolvedValueOnce(undefined).mockRejectedValueOnce(new Error('quota'));
-    panel(run, { onEvent });
-    fireEvent.click(screen.getByText(t.assistantEvent));
-    expect(await screen.findByText('Spotkanie — 2026-10-01 10:00 (30 min)')).toBeTruthy();
-    expect(onEvent).not.toHaveBeenCalled();
-    fireEvent.click(screen.getByText(t.assistantAddEvent));
-    expect(await screen.findByText(t.assistantEventAdded)).toBeTruthy();
-    expect(onEvent).toHaveBeenCalledWith({
-      title: 'Spotkanie',
-      start: '2026-10-01T10:00:00',
-      durationMinutes: 30,
+    const host = makeHost();
+    const props = panel(runner([actions, DONE]), {}, host);
+    fireEvent.click(screen.getByText(t.assistantSummarize));
+    expect(await screen.findByText(t.assistantUnknownRecipients + ': obcy@example.com')).toBeTruthy();
+    expect(host.addEvent).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getAllByText(t.assistantUseDraft)[0]!);
+    expect(props.onDraft).toHaveBeenLastCalledWith({
+      to: ['anna@example.com'],
+      subject: 'Re: Spotkanie',
+      text: 'Pasuje.',
     });
-    fireEvent.click(screen.getByText(t.assistantEvent));
-    fireEvent.click(await screen.findByText(t.assistantAddEvent));
+    fireEvent.click(screen.getAllByText(t.assistantUseDraft)[0]!);
+    expect(props.onDraft).toHaveBeenLastCalledWith({
+      to: ['anna@example.com'],
+      subject: 'Re: Spotkanie',
+      text: 'Dziękuję.',
+    });
+    fireEvent.click(screen.getByText(t.assistantAddEvent));
+    fireEvent.click(screen.getByText(t.assistantAddTask));
+    fireEvent.click(screen.getByText(t.assistantAddReminder));
+    fireEvent.click(screen.getByText(t.assistantApplyCategory));
+    fireEvent.click(screen.getByText(t.assistantMoveEvent));
+    await waitFor(() => {
+      expect(screen.getAllByText(t.assistantDone)).toHaveLength(7);
+    });
+    expect(host.addEvent).toHaveBeenCalledWith(expect.objectContaining({ title: 'Spotkanie' }));
+    expect(host.addTask).toHaveBeenCalledWith({
+      title: 'Odpisać',
+      due: '2026-10-13T09:00:00',
+      notes: 'Pilne',
+    });
+    expect(host.addTask).toHaveBeenCalledWith({ title: 'Zadzwonić', due: '2026-10-13T09:00:00' });
+    expect(host.categorize).toHaveBeenCalledWith('e1', 'work');
+    expect(host.reschedule).toHaveBeenCalledWith(
+      expect.objectContaining({ eventId: 'ev-1', durationMinutes: 45 }),
+    );
+  });
+
+  it('reports a change that failed and lets the person try again', async () => {
+    const host = makeHost({ addTask: vi.fn(() => Promise.reject(new Error('no calendar'))) });
+    panel(
+      runner([
+        { type: 'actions', actions: [{ type: 'create_task', title: 'X', requiresConfirmation: true }] },
+        DONE,
+      ]),
+      {},
+      host,
+    );
+    fireEvent.click(screen.getByText(t.assistantSummarize));
+    fireEvent.click(await screen.findByText(t.assistantAddTask));
+    expect((await screen.findByText(t.assistantActionFailed)).getAttribute('role')).toBe('alert');
+    expect(screen.queryByText(t.assistantDone)).toBeNull();
+  });
+
+  it.each([
+    ['interrupted', 'assistantInterrupted'],
+    ['unavailable', 'assistantUnavailable'],
+    ['rate-limited', 'assistantRateLimited'],
+    ['signed-out', 'assistantSignedOut'],
+    ['sign-in-required', 'assistantSignInRequired'],
+    ['plan-required', 'assistantPlanRequired'],
+    ['credits-exhausted', 'assistantCreditsExhausted'],
+    ['busy', 'assistantBusy'],
+    ['too-large', 'assistantTooLarge'],
+    ['failed', 'assistantFailed'],
+  ] as const)('explains the failure %s', async (reason, key) => {
+    panel(runner([{ type: 'error', reason }]));
+    fireEvent.click(screen.getByText(t.assistantSummarize));
+    expect((await screen.findByRole('alert')).textContent).toBe(t[key]);
+  });
+
+  it('fails cleanly when the material cannot be gathered or the call breaks', async () => {
+    panel(runner(), {}, makeHost({ searchMailbox: vi.fn(() => Promise.reject(new Error('offline'))) }));
+    fireEvent.change(screen.getByLabelText(t.assistantQuestionMailbox), { target: { value: 'Co?' } });
+    fireEvent.click(screen.getAllByText(t.assistantAsk)[0]!);
+    expect((await screen.findByRole('alert')).textContent).toBe(t.assistantFailed);
+    cleanup();
+    panel(runner(new Error('broken')));
+    fireEvent.click(screen.getByText(t.assistantSummarize));
     expect((await screen.findByRole('alert')).textContent).toBe(t.assistantFailed);
   });
 
-  it('explains every failure', async () => {
-    const reasons = ['interrupted', 'unavailable', 'rate-limited', 'signed-out', 'failed'] as const;
-    const texts = [
-      t.assistantInterrupted,
-      t.assistantUnavailable,
-      t.assistantRateLimited,
-      t.assistantSignedOut,
-      t.assistantFailed,
-    ];
-    const run = runner(
-      ...reasons.map((reason): AssistantEvent[] => [{ type: 'error', reason }]),
-      new Error('network'),
-    );
-    panel(run);
-    for (const text of texts) {
-      fireEvent.click(screen.getByText(t.assistantSummarize));
-      expect((await screen.findByRole('alert')).textContent).toBe(text);
-    }
-    fireEvent.click(screen.getByText(t.assistantSummarize));
-    await waitFor(() => {
-      expect(screen.getByRole('alert').textContent).toBe(t.assistantFailed);
-    });
-  });
-
-  it('stops a running answer when the panel closes', async () => {
-    const signals: AbortSignal[] = [];
-    const run = vi.fn(
-      (
-        _task: string,
-        _mail: unknown,
-        _question: unknown,
-        _onEvent: unknown,
-        options: { signal: AbortSignal },
-      ) => {
-        signals.push(options.signal);
-        return new Promise<void>((_resolve, reject) => {
-          options.signal.addEventListener('abort', () => {
-            reject(new Error('aborted'));
-          });
-        });
-      },
-    ) as unknown as ReturnType<typeof runner>;
-    const { unmount } = render(
-      <AssistantPanel
-        t={t}
-        conversation={[mail]}
-        onClose={vi.fn()}
-        onDraft={vi.fn()}
-        onEvent={vi.fn()}
-        run={run}
-      />,
-    );
-    fireEvent.click(screen.getByText(t.assistantSummarize));
-    unmount();
-    expect(signals[0]?.aborted).toBe(true);
-    await Promise.resolve();
-  });
-});
-
-describe('addProposedEvent', () => {
-  it('saves to the default calendar with the local time zone', async () => {
-    const calendar = {
-      calendars: vi.fn().mockResolvedValue([{ id: 'c2' }, { id: 'c1', isDefault: true }]),
-      save: vi.fn().mockResolvedValue('ev1'),
-    };
-    await addProposedEvent(
-      calendar as never,
-      { title: 'S', start: '2026-10-01T10:00:00+02:00', durationMinutes: 45 },
-      'Europe/Warsaw',
-    );
-    expect(calendar.save).toHaveBeenCalledWith({
-      calendarIds: { c1: true },
-      title: 'S',
-      start: '2026-10-01T10:00:00',
-      timeZone: 'Europe/Warsaw',
-      duration: 'PT45M',
-    });
-  });
-
-  it('uses the first calendar without a default and fails without any', async () => {
-    const first = {
-      calendars: vi.fn().mockResolvedValue([{ id: 'c9' }]),
-      save: vi.fn().mockResolvedValue('e'),
-    };
-    await addProposedEvent(
-      first as never,
-      { title: 'S', start: '2026-10-01T10:00:00', durationMinutes: 30 },
-      'UTC',
-    );
-    expect(first.save).toHaveBeenCalledWith(expect.objectContaining({ calendarIds: { c9: true } }));
-    const none = { calendars: vi.fn().mockResolvedValue([]), save: vi.fn() };
-    await expect(
-      addProposedEvent(none as never, { title: 'S', start: 'x', durationMinutes: 1 }, 'UTC'),
-    ).rejects.toThrow('no calendar');
+  it('closes on request', () => {
+    const props = panel(runner());
+    fireEvent.click(screen.getByText(t.close));
+    expect(props.onClose).toHaveBeenCalled();
   });
 });

@@ -1,0 +1,30 @@
+.nm-field {
+  display: grid;
+  gap: var(--nm-space-1);
+  min-width: 0;
+}
+
+.nm-field-label {
+  color: var(--nm-theme-text-primary);
+  font-size: var(--nm-font-size-sm);
+  font-weight: var(--nm-font-weight-semibold);
+}
+
+.nm-field-required {
+  color: var(--nm-theme-text-danger);
+}
+
+.nm-field-hint,
+.nm-field-error {
+  margin: 0;
+  font-size: var(--nm-font-size-sm);
+}
+
+.nm-field-hint {
+  color: var(--nm-theme-text-secondary);
+}
+
+.nm-field-error {
+  color: var(--nm-theme-text-danger);
+  font-weight: var(--nm-font-weight-medium);
+}

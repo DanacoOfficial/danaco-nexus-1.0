@@ -24,18 +24,24 @@ token dostępu konta Nexus Home (odbiorca `nexus-mail`, zakres `nexus.mail`, kli
 właścicielem skrzynek jest `sub` konta Home. Błędy mają format RFC 9457
 (`application/problem+json`). Kontrakt: `apps/control-plane/openapi.json` (OpenAPI 3.1, generowany).
 
-| Obszar               | Punkty końcowe                                                                                                                                                                                          |
-| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Domeny               | `GET/POST /v1/domains`, `GET/DELETE /v1/domains/{name}`, `GET /v1/domains/{name}/dns`, `POST /v1/domains/{name}/verify`                                                                                 |
-| DKIM                 | `POST /v1/domains/{name}/dkim/rotate`, `POST /v1/domains/{name}/dkim/advance`                                                                                                                           |
-| Skrzynki             | `GET /v1/mailboxes/availability`, `GET/POST /v1/mailboxes`, `GET/DELETE /v1/mailboxes/{id}`, `PUT …/quota`, `…/suspended`, `…/legal-hold`, `…/aliases`, `POST /v1/mailboxes/maintenance/end-probations` |
-| Listy dystrybucyjne  | `GET/POST /v1/domains/{domain}/lists`, `PUT …/{id}/recipients`, `DELETE …/{id}`                                                                                                                         |
-| Śledzenie wiadomości | `GET /v1/trace`, `POST /internal/webhooks/stalwart` (podpis HMAC-SHA256 w `X-Signature`)                                                                                                                |
-| Organizacje          | `GET /v1/organizations`, `PUT /v1/organizations/{id}`, `GET /v1/organizations/{id}/members` (właściciele skrzynek w domenach organizacji)                                                               |
-| Konta Nexus Home     | `POST /v1/me/mail-token` (token konta → token serwera poczty), `POST /v1/mailboxes/maintenance/sync-accounts`                                                                                           |
-| Wystawca tokenów     | `GET /mail-tokens/.well-known/openid-configuration`, `GET /mail-tokens/jwks`, `GET /mail-tokens/userinfo` (dla katalogu OIDC Stalwarta)                                                                 |
-| Audyt                | `GET /v1/audit`                                                                                                                                                                                         |
-| Stan                 | `GET /health/live`, `GET /health/ready`                                                                                                                                                                 |
+| Obszar               | Punkty końcowe                                                                                                                                                                                                           |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Domeny               | `GET/POST /v1/domains`, `GET/DELETE /v1/domains/{name}`, `GET /v1/domains/{name}/dns`, `POST /v1/domains/{name}/verify`                                                                                                  |
+| DKIM                 | `POST /v1/domains/{name}/dkim/rotate`, `POST /v1/domains/{name}/dkim/advance`                                                                                                                                            |
+| Skrzynki             | `GET /v1/mailboxes/availability`, `GET/POST /v1/mailboxes`, `GET/DELETE /v1/mailboxes/{id}`, `PUT …/quota`, `…/suspended`, `…/legal-hold`, `…/aliases`, `POST /v1/mailboxes/maintenance/end-probations`                  |
+| Listy dystrybucyjne  | `GET/POST /v1/domains/{domain}/lists`, `PUT …/{id}/recipients`, `DELETE …/{id}`                                                                                                                                          |
+| Śledzenie wiadomości | `GET /v1/trace`, `POST /internal/webhooks/stalwart` (podpis HMAC-SHA256 w `X-Signature`)                                                                                                                                 |
+| Organizacje          | `GET /v1/organizations`, `PUT /v1/organizations/{id}`, `GET /v1/organizations/{id}/members` (właściciele skrzynek w domenach organizacji)                                                                                |
+| Konta Nexus Home     | `POST /v1/me/mail-token` (token konta → token serwera poczty), `POST /v1/mailboxes/maintenance/sync-accounts`                                                                                                            |
+| Wystawca tokenów     | `GET /mail-tokens/.well-known/openid-configuration`, `GET /mail-tokens/jwks`, `GET /mail-tokens/userinfo` (dla katalogu OIDC Stalwarta)                                                                                  |
+| Raporty              | `GET /v1/reports/dmarc`, `GET /v1/reports/tls`, `POST /v1/reports/maintenance/collect` i `…/purge` (raporty zbiorcze DMARC i TLS-RPT ze skrzynek `dmarc@` i `tlsrpt@`)                                                   |
+| Kolejka i monitoring | `GET /v1/queue`, `GET /v1/queue/summary`, `DELETE /v1/queue/{id}`, `GET /v1/monitoring` (usługi, certyfikaty, kolejka)                                                                                                   |
+| Domeny klientów      | `GET /.well-known/mta-sts.txt`, `GET /mail/config-v1.1.xml`, `POST /autodiscover/autodiscover.xml` (po nazwie hosta), `GET /internal/tls-ask` (zgoda dla Caddy `on_demand_tls`), `GET /v1/domains/report-authorizations` |
+| Wylogowanie z Home   | `POST /v1/auth/backchannel-logout` (logout token OIDC, tabela `session_revocations`)                                                                                                                                     |
+| Powiadomienia push   | `POST /v1/me/push-devices`, `GET …/{id}/verification`, `DELETE …/{id}`; publiczny odbiór JMAP push `POST /v1/push/receive/{id}.{sekret}` (ADR-0074; FCM i APNs, bez treści wiadomości)                                  |
+| Eksport              | `GET /v1/me/mailboxes/{id}/export` (mboxrd)                                                                                                                                                                              |
+| Audyt                | `GET /v1/audit`                                                                                                                                                                                                          |
+| Stan                 | `GET /health/live`, `GET /health/ready`                                                                                                                                                                                  |
 
 Konfiguracja (zmienne środowiskowe, walidowane przy starcie — `apps/control-plane/src/config.ts`):
 
@@ -52,13 +58,26 @@ Konfiguracja (zmienne środowiskowe, walidowane przy starcie — `apps/control-p
 | `WEBHOOK_SECRET`                                                             | wspólny sekret podpisu webhooków Stalwarta (`NEXUS_WEBHOOK_KEY` po stronie serwera)                                                                       |
 | `SYSTEM_DOMAINS`                                                             | domeny platformy (weryfikowane od razu), domyślnie `danaco-nexus.pl`                                                                                      |
 | `MAIL_HOST`, `WEB_HOST`, `MAIL_HOST_IPV4`, `MAIL_HOST_IPV6`, `REPORT_DOMAIN` | parametry generowanych rekordów DNS                                                                                                                       |
+| `PUSH_FCM_SERVICE_ACCOUNT_PATH`, `PUSH_APNS_KEY_PATH`, `PUSH_APNS_KEY_ID`, `PUSH_APNS_TEAM_ID`, `PUSH_APNS_TOPIC`, `PUSH_APNS_ENVIRONMENT` | poświadczenia bramy push jako ścieżki plików sekretów (ADR-0074); bez nich wysyłka do platformy jest wyłączona i widać to w dzienniku |
+| `PUSH_PUBLIC_URL`, `PUSH_MIN_INTERVAL_SECONDS`, `PUSH_MAX_DEVICES` | adres bazowy bramy (domyślnie `https://<WEB_HOST>`), najkrótszy odstęp między powiadomieniami do jednego urządzenia, limit urządzeń osoby |
 | `DNS_RESOLVER`                                                               | resolver do weryfikacji rekordów klientów (`host:port`)                                                                                                   |
 | `NEW_ACCOUNT_LIST`, `PROBATION_DAYS`                                         | lista Stalwarta z obniżonym limitem wysyłki i długość okresu próbnego                                                                                     |
 | `ADDRESS_GRACE_DAYS`                                                         | karencja usuniętych adresów (domyślnie 365 dni)                                                                                                           |
 | `DEFAULT_QUOTA_BYTES`, `TRACE_RETENTION_DAYS`                                | domyślna quota i retencja message trace                                                                                                                   |
+| `MTA_STS_MODE`                                                               | tryb polityki MTA-STS domen (`testing` domyślnie, `enforce`); identyfikator w DNS to `${tryb}v1`                                                          |
+| `OFFER_POP3`                                                                 | autokonfiguracja i autodiscover oferują POP3S obok IMAPS                                                                                                  |
+| `REPORT_BATCH_SIZE`, `REPORT_MAX_ATTACHMENT_BYTES`                           | liczba wiadomości na skrzynkę i przebieg oraz największy skompresowany załącznik raportu                                                                  |
+| `REPORT_MAIL_RETENTION_DAYS`, `REPORT_DATA_RETENTION_DAYS`                   | jak długo wiadomości raportów zostają w skrzynce po przeczytaniu i jak długo zestawienia w bazie                                                          |
+| `TRASH_EXPUNGE_DAYS`                                                         | po ilu dniach serwer poczty sam opróżnia Kosz i Spam (domyślnie 30); wyłączone, dopóki jakakolwiek skrzynka ma legal hold (ADR-0037)                      |
+| `EXPORT_MAX_MESSAGE_BYTES`                                                   | największa pojedyncza wiadomość eksportu skrzynki                                                                                                         |
+| `MONITOR_CERTIFICATE_TARGETS`                                                | punkty TLS `host:port`, których ważność certyfikatu pokazuje monitoring                                                                                   |
 
-Zadania okresowe (harmonogram w `nexus-mail-infra`): `POST /v1/domains/{name}/dkim/advance`
-(codziennie dla każdej domeny), `POST /v1/mailboxes/maintenance/end-probations` (co godzinę),
+Zadania okresowe (harmonogram w `infrastruktura`, `scripts/maintenance.sh`): `POST /v1/push/maintenance/flush` (co minutę;
+wysyła powiadomienia wstrzymane przez odstęp `PUSH_MIN_INTERVAL_SECONDS`), `POST /v1/mailboxes/maintenance/wake-snoozed` (co minutę;
+przenosi z folderu `Snoozed` do Odebranych nieprzeczytane wiadomości, których termin zapisany w słowie kluczowym
+`$snooze-RRRRMMDDTGGMMZ` minął, ADR-0051), `POST /v1/external-accounts/maintenance/reseal` (codziennie; zapisuje ponownie
+poświadczenia kont zewnętrznych zaszyfrowane starszym kluczem głównym), `POST /v1/domains/maintenance/advance-dkim`
+(codziennie dla wszystkich domen), `POST /v1/mailboxes/maintenance/end-probations` (co godzinę),
 `POST /v1/mailboxes/maintenance/sync-accounts` (co godzinę; konto, którego Nexus Home już nie zna —
 `konto_nieznane` — traci skrzynki, skrzynki pod legal hold zostają),
 `POST /v1/organizations/maintenance/apply-retention` (codziennie; usuwa wiadomości starsze niż
@@ -85,6 +104,34 @@ JMAP `shareWith` (RFC 4314 w Stalwarcie) do każdego folderu skrzynki współdzi
 `DELETE …/shared-mailboxes/{mailboxId}` usuwa skrzynkę (409 pod legal hold). Nadania są w tabeli
 `shared_mailbox_grants`; każda zmiana trafia do audytu. Brak testu integracyjnego na żywym Stalwarcie.
 
+Raporty zbiorcze (ADR-0039): `collect-reports` czyta przez JMAP skrzynki `dmarc@` i `tlsrpt@` domeny `REPORT_DOMAIN`, rozpakowuje załączniki
+(gzip, ZIP, XML; limit rozmiaru po rozpakowaniu), parsuje je ścisłym parserem XML bez DOCTYPE i encji (RFC 7489, RFC 8460), zapisuje zestawienia i
+oznacza wiadomość kluczem `$processed`. Raport nieparsowalny zostaje nieoznaczony i trafia do dziennika zadania.
+
+Dokumenty domen klientów (ADR-0035): `mta-sts.`, `autoconfig.` i `autodiscover.` domeny zweryfikowanej wskazują CNAME-em na host usługi; brama
+(Caddy `on_demand_tls`, `ask` = `/internal/tls-ask`) wydaje certyfikat tylko dla takich nazw, a płaszczyzna sterowania zwraca politykę lub
+konfigurację klienta według nagłówka `Host`. Fragment bramy produkcyjnej: `infrastruktura/deploy/stos/caddy-domeny-klientow.caddy`.
+
+### Rotacja kluczy DKIM domen systemowych
+
+Domena systemowa (`SYSTEM_DOMAINS`) istnieje najpierw w planie serwera z kluczami `r202609` i `e202609`. Pierwsze `POST /v1/domains` dla jej nazwy
+nie tworzy kluczy od nowa, tylko przejmuje istniejące (`adoptKeys`): zapisuje je w bazie płaszczyzny sterowania z publiczną częścią odczytaną z
+rekordu DNS (`p=`) w Stalwarcie. Klucz, którego części publicznej nie da się odczytać, zostaje przy serwerze; gdy nie ma żadnego aktywnego klucza,
+powstaje nowa para. Od tego momentu rotacja jest taka jak dla domen klientów: `POST /v1/domains/{name}/dkim/rotate` dodaje klucze w stanie
+oczekującym (409 `rotation-in-progress`, gdy rotacja trwa), po publikacji rekordów DNS `…/dkim/advance` (zadanie `advance-dkim`) uaktywnia nowe i wycofuje
+dotychczasowe, a wycofany klucz jest usuwany po okresie karencji.
+
+### Serwer poczty hosta: plan z jednego generatora
+
+`packages/stalwart-plan` generuje zarówno plan dla Compose (`--container`, zmienne środowiskowe), jak i plan hosta danaco-nexus z pliku środowiska
+`stalwart/environments/host-production.json`. Skrypt `scripts/render-host-plan.sh [--check] <katalog>` zapisuje dwa pliki: etap pierwszy
+(`--without-oidc`: konta systemowe z haseł w plikach, katalog wewnętrzny) i etap końcowy (katalog tokenów poczty domyślny, konta bez poświadczeń).
+`--check` porównuje wynik z plikami w katalogu zamiast je zapisywać; pliki z `nexus/deploy/poczta` są przez to odtwarzalne (ADR-0036).
+
+Zmienne trybu `--container` poza opisanymi powyżej: `SIEVE_MAX_REDIRECTS` i `SIEVE_MAX_OUT_MESSAGES` (limity interpretera Sieve, domyślnie 3 i 3),
+`SPAM_GREYLIST_MINUTES` (0 = wyłączone, ADR-0033) oraz `WARMUP_DAILY_LIMIT` (dobowy limit wysyłki całego serwera na czas rozgrzewania IP;
+bez zmiennej brak limitu). Nazwy pól Sieve i działanie limitu bez klucza `MtaOutboundThrottle` sprawdza `plan.py sprawdz --schemat` na żywym serwerze.
+
 ## Polecenia
 
 ```bash
@@ -95,7 +142,7 @@ pnpm test:cov                 # testy jednostkowe, próg 95% linii i gałęzi
 scripts/dev-stack.sh up       # lokalny stos na 127.0.0.1
 pnpm test:integration         # bramka F4 i płaszczyzna sterowania na żywym Stalwarcie
 pnpm build
-pnpm openapi:export           # po zmianie kontrolerów; CI wykonuje openapi:check
+pnpm openapi:export           # po zmianie kontrolerów; bramka wydania wykonuje openapi:check
 ```
 
 ## Licencja

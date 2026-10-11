@@ -1,0 +1,24 @@
+# The assistant in a stage on the danaco-nexus host (ADR-0073): it asks the Nexus assistant with the
+# person's own Nexus Home token. Used with compose.host.yaml and the stage overlay;
+# the image tag comes from obrazy.env (NEXUS_MAIL_OBRAZ_ASSISTANT). The webmail gets ASSISTANT_URL and asks
+# Nexus Home for the nexus.assistant scope at sign-in.
+services:
+  assistant:
+    image: ${NEXUS_MAIL_OBRAZ_ASSISTANT:?}
+    restart: unless-stopped
+    read_only: true
+    tmpfs: [/tmp]
+    security_opt: [no-new-privileges:true]
+    cap_drop: [ALL]
+    networks: [internal]
+    # `/v1/assistant/*` of native clients reaches the assistant through the platform gateway on this port.
+    ports: ['127.0.0.1:${PORT_ASSISTANT:?}:13003']
+    environment:
+      NODE_ENV: production
+      HOST: 0.0.0.0
+      HOME_ISSUER: ${HOME_URL:?}
+      NEXUS_API_URL: ${NEXUS_API_URL:?}
+
+  web:
+    environment:
+      ASSISTANT_URL: http://assistant:13003

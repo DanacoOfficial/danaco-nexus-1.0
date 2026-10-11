@@ -42,7 +42,7 @@ i przetestowane, **P** — planowane (faza), **R** — ryzyko przyjęte z uzasad
 | | Zagrożenie | Kontrola |
 |---|---|---|
 | T | prompt injection w poczcie | treść jako dane w ogranicznikach z losowym znacznikiem, zamknięty schemat akcji, akcje po potwierdzeniu, korpus prób w testach, E2E (W, ADR-0024) |
-| I | wyciek poczty do dostawcy modelu | tylko na jawne żądanie, tryb lokalny (Ollama) wymuszany przez organizację, E2E lokalnie (W/P) |
+| I | wyciek poczty do asystenta | tylko na jawne żądanie, rozmowa incognito w asystencie Nexusa, treść jako dane, E2E nie opuszcza urządzenia (W/P) |
 | I | treść w logach | logi zawierają tylko rozmiary i wynik (W, sprawdzone w E2E) |
 | D | koszty i przeciążenie | limit per użytkownik, limit wejścia i wyjścia (W) |
 

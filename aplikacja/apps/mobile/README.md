@@ -1,24 +1,62 @@
 # Nexus Mail — aplikacja mobilna
 
-Expo (React Native). Aplikacja jest publicznym klientem OIDC Nexus Home `nexus-mail-mobile`: logowanie
+Expo (React Native, expo-router). Aplikacja jest publicznym klientem OIDC Nexus Home `nexus-mail-mobile`: logowanie
 kontem Nexus przez przeglądarkę systemową z PKCE i przekierowaniem na schemat `pl.danaco-core.nexus-mail`
 (RFC 8252; adres musi być wpisany w `NEXUS_HOME_OIDC_ADRESY_KLIENTOW` etapu Home), tokeny Home w magazynie
 systemu (Keychain / Android Keystore przez `expo-secure-store`), wylogowanie unieważnia token odświeżania
 w Home. Poczta przez JMAP (`@nexus-mail/jmap-client`) z tokenem serwera poczty, który aplikacja wymienia
-za token Home w płaszczyźnie sterowania (`POST /v1/me/mail-token`, ADR-0031) i trzyma tylko w pamięci. Katalogi natywne (`android/`, `ios/`) generuje
-`expo prebuild` i nie są w repozytorium.
+za token Home w płaszczyźnie sterowania (`POST /v1/me/mail-token`, ADR-0031) i trzyma tylko w pamięci. Katalogi
+natywne (`android/`, `ios/`) generuje `expo prebuild` i nie są w repozytorium.
+
+Wspólna logika (PKCE, konto, poczta, kalendarz, asystent, rejestracja push) jest w `@nexus-mail/client-core`, ta sama
+co w aplikacji desktopowej; teksty w `@nexus-mail/i18n` i `client-core` (polski, angielski); komponenty i cztery
+motywy (jasny, ciemny, AMOLED, północ) w `@nexus-mail/design-system/native`.
+
+## Zakres
+
+| Obszar                                                                                                                                                          | Gdzie                                                                         |
+| --------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| zakładki Poczta, Kalendarz, Zadania, Kontakty, Notatki                                                                                                          | `src/app/(tabs)/`                                                             |
+| foldery, wątki, stronicowanie (`FlashList`), przeciągnięcie wiersza, wyszukiwanie, zaznaczanie wielu                                                            | `src/app/(tabs)/mail.tsx`, `src/components/`                                  |
+| czytnik: HTML w WebView bez JavaScriptu, oczyszczanie tym samym kodem co webmail (`@nexus-mail/domain`) w ukrytym WebView, zdalne obrazy po zgodzie, załączniki | `src/reader/`, `src/app/message/[id].tsx`                                     |
+| redaktor z załącznikami, szkicami, cofnięciem wysyłania, odbiorcami z kontaktów                                                                                 | `src/app/compose.tsx`                                                         |
+| asystent Nexus (usługa `assistant`, token Home z zakresem `nexus.assistant`)                                                                                    | `src/app/assistant.tsx`                                                       |
+| powiadomienia bez treści (FCM, APNs)                                                                                                                            | `src/push/`, `src/runtime/push-service.ts`                                    |
+| praca bez połączenia (SQLite): poczta, kalendarz, zadania, kontakty i notatki z kolejką zmian, kolejka wychodząca wiadomości                                    | `src/runtime/account-provider.tsx`, `src/data/`, `client-core/src/offline/`, `client-core/src/collab/` |
+| blokada biometryczna, udostępnianie do aplikacji, widżet nieprzeczytanych                                                                                       | `src/security/`, `src/share/`, `src/widgets/`, `targets/widget/`              |
+| kategorie, przypinanie, termin do załatwienia i odkładanie wiadomości (pasek narzędzi w czytniku i przy zaznaczeniu)                                           | `src/components/message-tools.tsx`                                            |
+| zakładka „Wszystkie skrzynki” (skrzynki z sesji i konta zewnętrzne w jednej liście)                                                                             | `src/app/(tabs)/unified.tsx`                                                  |
+| ustawienia: motyw, język, powiadomienia, blokada, dane offline; podekrany Reguły, Odpowiedź automatyczna, Kategorie, Konta zewnętrzne, Dostęp do skrzynki       | `src/app/settings.tsx`, `src/app/settings-*.tsx`                              |
+
+Kalendarz, zadania, kontakty i notatki czytają i zapisują replikę SQLite (`CollectionReplica` z `@nexus-mail/sync`) i
+wysyłają zmiany po połączeniu; zmiany kalendarzy i książek oraz odpowiedzi na zaproszenia wymagają serwera. Wiadomość
+napisana bez połączenia zostaje w kolejce wychodzącej i wychodzi przy najbliższej rundzie synchronizacji (co 30 s, po
+powrocie aplikacji na pierwszy plan). Skrzynka udostępniona przez kolegę (przycisk „Skrzynka” w poczcie) ma osobną
+bazę SQLite tylko z pocztą; wiadomości z niej nie czekają w kolejce. Odłożone wiadomości wracają do Odebranych w rundzie
+synchronizacji po terminie (`wakeDue`), według tej samej reguły co webmail i budzenie po stronie serwera (`wakeChange`).
+
+Konto bez skrzynki dostaje komunikat, żeby założyć skrzynkę w Nexus Mail w przeglądarce. Komunikaty błędów są
+tłumaczone przez `describeError` na zwykły język z akcją (ponów, zaloguj się ponownie).
 
 ## Konfiguracja
 
-| Zmienna                            | Domyślnie                                                             |
-| ---------------------------------- | --------------------------------------------------------------------- |
-| `EXPO_PUBLIC_NEXUS_URL`            | `https://mail.nexus.danaco-core.pl` (sesja JMAP: `/.well-known/jmap`) |
-| `EXPO_PUBLIC_NEXUS_ISSUER`         | `https://danaco-nexus.pl` (Nexus Home)                                |
-| `EXPO_PUBLIC_NEXUS_MAIL_TOKEN_URL` | `${EXPO_PUBLIC_NEXUS_URL}/v1/me/mail-token`                           |
-
-Konto bez skrzynki dostaje komunikat, żeby założyć skrzynkę w Nexus Mail w przeglądarce.
+| Zmienna                            | Domyślnie                                                                  |
+| ---------------------------------- | -------------------------------------------------------------------------- |
+| `EXPO_PUBLIC_NEXUS_URL`            | `https://mail.danaco-nexus.pl` (sesja JMAP: `/.well-known/jmap`)      |
+| `EXPO_PUBLIC_NEXUS_ISSUER`         | `https://danaco-nexus.pl` (Nexus Home)                                     |
+| `EXPO_PUBLIC_NEXUS_MAIL_TOKEN_URL` | `${EXPO_PUBLIC_NEXUS_URL}/v1/me/mail-token`                                |
+| `EXPO_PUBLIC_NEXUS_ASSISTANT_URL`  | adres usługi `assistant`                                                   |
+| `NEXUS_MAIL_VERSION_CODE`          | numer wersji Androida przy `prebuild` (fastlane ustawia z liczby commitów) |
+| `NEXUS_MAIL_APPLE_TEAM_ID`         | zespół Apple projektu iOS                                                  |
 
 Poza HTTPS dopuszczony jest tylko loopback stosu deweloperskiego (`127.0.0.1`, w emulatorze `10.0.2.2`).
+
+## Ikony, ekran startowy, grafiki sklepów
+
+Powstają z generatora `packages/brand` (aktywny kierunek w `packages/brand/directions/aktywny.txt`; znak Nexus Mail nie
+jest zatwierdzony, więc aplikacja używa kierunku roboczego). `pnpm run brand` (`scripts/sync-brand.mjs`) kopiuje je do
+`assets/brand/` i `fastlane/metadata/*/images/`; te pliki są wygenerowane i nie wchodzą do gita. Ekran startowy ma kolor
+pierwszego ekranu (tokeny `theme.bg.canvas`), jasny i ciemny.
 
 ## Polecenia
 
@@ -27,17 +65,49 @@ Na `danaco-nexus` najpierw `. env.sh` z katalogu obszaru roboczego: wspólne And
 `ORG_GRADLE_PROJECT_ndkVersion`, CMake 3.22.1), JDK 21, Gradle w pamięci konta. Brakującego składnika
 Gradle nie doinstaluje (`The SDK directory is not writable`) — instaluje go administrator. Expo zapisuje
 stan w `~/.expo`, a dom jest zamknięty do zapisu, więc polecenia `expo` uruchamiaj z
-`HOME=/danaco-nexus/danaco-cache/konta/$USER`.
+`HOME=/danaco-nexus/danaco-cache/konta/$USER`. Gradle potrzebuje wspólnych zależności z
+`GRADLE_RO_DEP_CACHE=/danaco-nexus/danaco-cache/packages/gradle/caches` i własnego `GRADLE_USER_HOME` (zapisywalny
+katalog w pamięci konta). Z ustawieniami domyślnymi konta budowa admina kończyła się błędem
+`Unresolved reference 'KtfmtCheckTask'` we wtyczce Gradle React Native; z czystym `GRADLE_USER_HOME` i tą pamięcią
+zależności AAB i APK zbudowały się.
 
 ```bash
-pnpm exec vitest run --project unit apps/mobile   # z katalogu monorepo
-HOME=/danaco-nexus/danaco-cache/konta/$USER npx expo prebuild --platform android --no-install
-(cd android && ./gradlew assembleDebug)          # APK debug (JS z serwera Metro)
-(cd android && ./gradlew assembleRelease)        # JS wbudowany, bez serwera Metro
+pnpm run typecheck          # buduje oczyszczacz HTML i sprawdza typy
+pnpm run prebuild:android   # pakiety zależne, grafiki marki, oczyszczacz, expo prebuild
+pnpm run prebuild:ios       # to samo dla projektu Xcode (budowa wymaga macOS)
+pnpm run build:aab          # android/app/build/outputs/bundle/release/app-release.aab
+pnpm run build:apk          # android/app/build/outputs/apk/release/app-release.apk
 ```
 
-Testy na urządzeniu — strefa środowisk `android` (Android 15, sesja jednorazowa, `adb root` w sesji);
-własnych AVD na serwerze się nie zakłada:
+Bez zmiennych podpisu `release` podpisuje klucz debug (budowa lokalna działa); sklepy przyjmują tylko pakiety podpisane
+kluczem wysyłki, który buduje maszyna z sekretami: `NEXUS_MAIL_UPLOAD_STORE_FILE`, `NEXUS_MAIL_UPLOAD_STORE_PASSWORD`,
+`NEXUS_MAIL_UPLOAD_KEY_ALIAS`, `NEXUS_MAIL_UPLOAD_KEY_PASSWORD` (właściwości Gradle czytane przez
+`plugins/android-release-signing.js`; wzór w `fastlane/.env.example`).
+
+## Wydanie
+
+- `fastlane android aab|apk` buduje podpisany pakiet; `fastlane android wewnetrzny` wysyła AAB na tor wewnętrzny Google
+  Play jako szkic (klucz konta usługi w `PLAY_JSON_KEY`); `fastlane android metadane` sprawdza opisy i obrazy.
+- Opisy sklepów: `fastlane/metadata/android/{pl-PL,en-US}` i `fastlane/metadata/ios/{pl,en-US}`;
+  `fastlane ios metadane` wysyła opisy do App Store Connect (klucz API Apple), bez pakietu.
+- iOS: projekt z celem widżetu (`targets/widget`, `@bacons/apple-targets`) powstaje z `pnpm run prebuild:ios`; pakiet
+  buduje job macOS w CI albo `eas build -p ios` (`eas.json`). Zrzutów ekranu sklepów nie ma w repozytorium: robi się je
+  na urządzeniu lub w emulatorze.
+- Konta Google Play, App Store Connect, Firebase (`google-services.json`) i certyfikaty Apple zakłada i dostarcza
+  właściciel; bez nich powstają tylko pakiety lokalne.
+
+## Testy
+
+Testy jednostkowe: `pnpm exec vitest run --project unit apps/mobile` z katalogu monorepo.
+
+Scenariusze Maestro (`.maestro/`): `launch.yaml` działa bez konta; pozostałe wymagają konta testowego stosu
+deweloperskiego (`maestro test -e NEXUS_E2E_EMAIL=… -e NEXUS_E2E_PASSWORD=… .maestro/`). Pokrywają logowanie przez
+przeglądarkę, listę i czytnik, wysyłkę z cofnięciem, zakładki, wyszukiwanie i zaznaczanie, ustawienia i motywy, tryb
+bez połączenia oraz asystenta; `nowe-funkcje.yaml` obejmuje reguły, odpowiedź automatyczną, kategorie, odkładanie i
+zakładkę „Wszystkie skrzynki”.
+
+Urządzenie: strefa środowisk `android` (Android 15, sesja jednorazowa, `adb root` w sesji); własnych AVD na serwerze
+się nie zakłada:
 
 ```bash
 android-emulator start

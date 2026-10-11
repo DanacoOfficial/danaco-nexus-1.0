@@ -1,35 +1,22 @@
 import { describe, expect, it } from 'vitest';
-import { mobileConfig } from './config';
+import { MOBILE_IDENTITY, mobileEndpoints } from './config';
 
-describe('mobileConfig', () => {
-  it('points at production by default', () => {
-    expect(mobileConfig({})).toEqual({
-      issuer: 'https://danaco-nexus.pl',
-      sessionUrl: 'https://mail.nexus.danaco-core.pl/.well-known/jmap',
-      mailTokenUrl: 'https://mail.nexus.danaco-core.pl/v1/me/mail-token',
+describe('mobileEndpoints', () => {
+  it('uses the mobile client of Nexus Home and production servers by default', () => {
+    expect(mobileEndpoints({})).toMatchObject({
       clientId: 'nexus-mail-mobile',
-      scopes: ['openid', 'email', 'profile', 'offline_access', 'nexus.mail'],
+      redirectUri: MOBILE_IDENTITY.redirectUri,
+      issuer: 'https://danaco-nexus.pl',
+      mailTokenUrl: 'https://mail.danaco-nexus.pl/v1/me/mail-token',
     });
   });
 
-  it('accepts the emulator loopback of the development stack', () => {
-    const config = mobileConfig({
-      EXPO_PUBLIC_NEXUS_URL: 'http://10.0.2.2:12080/',
-      EXPO_PUBLIC_NEXUS_ISSUER: 'http://10.0.2.2:19100',
-      EXPO_PUBLIC_NEXUS_MAIL_TOKEN_URL: 'http://10.0.2.2:13002/v1/me/mail-token',
-    });
-    expect(config.sessionUrl).toBe('http://10.0.2.2:12080/.well-known/jmap');
-    expect(config.issuer).toBe('http://10.0.2.2:19100');
-    expect(config.mailTokenUrl).toBe('http://10.0.2.2:13002/v1/me/mail-token');
-  });
-
-  it('rejects plain HTTP to other hosts and invalid URLs', () => {
-    expect(() => mobileConfig({ EXPO_PUBLIC_NEXUS_ISSUER: 'http://example.com' })).toThrow(
-      'EXPO_PUBLIC_NEXUS_ISSUER',
+  it('accepts the emulator host of the development stack and names a wrong variable', () => {
+    expect(mobileEndpoints({ EXPO_PUBLIC_NEXUS_URL: 'http://10.0.2.2:12080/' }).sessionUrl).toBe(
+      'http://10.0.2.2:12080/.well-known/jmap',
     );
-    expect(() => mobileConfig({ EXPO_PUBLIC_NEXUS_URL: 'not a url' })).toThrow('EXPO_PUBLIC_NEXUS_URL');
-    expect(() => mobileConfig({ EXPO_PUBLIC_NEXUS_MAIL_TOKEN_URL: 'http://example.com/t' })).toThrow(
-      'EXPO_PUBLIC_NEXUS_MAIL_TOKEN_URL',
+    expect(() => mobileEndpoints({ EXPO_PUBLIC_NEXUS_ISSUER: 'http://example.com' })).toThrow(
+      'EXPO_PUBLIC_NEXUS_ISSUER',
     );
   });
 });

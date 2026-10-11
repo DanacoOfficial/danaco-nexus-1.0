@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { defineConfig, devices } from '@playwright/test';
 
-/** Settings written by `tests/e2e/stack.sh up`; defaults match the development ports. */
+/** Addresses and test credentials written by `tests/e2e/stack.sh up`. */
 function stackSettings(): Record<string, string> {
   try {
     const lines = readFileSync(new URL('.run/e2e/e2e.env', import.meta.url), 'utf8').split('\n');
@@ -15,11 +15,7 @@ function stackSettings(): Record<string, string> {
   }
 }
 
-const settings = stackSettings();
-process.env['WEBMAIL_URL'] ??= settings['WEBMAIL_URL'] ?? 'http://127.0.0.1:13100';
-process.env['ACCOUNTS_URL'] ??= settings['ACCOUNTS_URL'] ?? 'http://127.0.0.1:13001';
-process.env['ACCOUNT_CENTER_URL'] ??= settings['ACCOUNT_CENTER_URL'] ?? 'http://127.0.0.1:13101';
-process.env['MAILPIT_URL'] ??= settings['MAILPIT_URL'] ?? 'http://127.0.0.1:18025';
+for (const [name, value] of Object.entries(stackSettings())) process.env[name] ??= value;
 
 export default defineConfig({
   testDir: 'tests/e2e',

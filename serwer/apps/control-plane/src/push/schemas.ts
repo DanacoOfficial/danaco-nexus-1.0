@@ -1,0 +1,26 @@
+import { z } from 'zod';
+
+export const RegisterDeviceSchema = z.object({
+  platform: z.enum(['android', 'ios']),
+  /** FCM registration token or APNs device token, as the platform gave it. */
+  token: z.string().min(16).max(4096),
+  /** The `deviceClientId` the app also gives the JMAP push subscription. */
+  deviceClientId: z.string().min(1).max(200),
+  /** Language of the fixed notification text; Polish unless the app says otherwise. */
+  locale: z.enum(['pl', 'en']).default('pl'),
+});
+
+/** The part of a JMAP push message (RFC 8620 §7.1, §7.2.2) this service reads. */
+export const PushMessageSchema = z.union([
+  z.object({
+    '@type': z.literal('PushVerification'),
+    pushSubscriptionId: z.string().min(1).max(200),
+    verificationCode: z.string().min(1).max(512),
+  }),
+  z.object({
+    '@type': z.literal('StateChange'),
+    changed: z.record(z.string(), z.record(z.string(), z.string())),
+  }),
+]);
+
+export type PushMessage = z.infer<typeof PushMessageSchema>;

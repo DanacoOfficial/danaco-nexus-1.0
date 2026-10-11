@@ -1,0 +1,74 @@
+import type { KeyboardEvent, ReactNode, SyntheticEvent } from 'react';
+import { cx } from './internal.js';
+
+export interface EditorProps {
+  label: string;
+  fields: ReactNode;
+  toolbar?: ReactNode;
+  /** The editable surface; the editing engine stays in the application. */
+  children: ReactNode;
+  footer: ReactNode;
+  /** Save state such as "Zapisano szkic", announced politely. */
+  status?: string;
+  /** Called on submit and on Ctrl or Cmd with Enter. */
+  onSubmit: () => void;
+  className?: string;
+}
+
+export function Editor({
+  label,
+  fields,
+  toolbar,
+  children,
+  footer,
+  status,
+  onSubmit,
+  className,
+}: EditorProps) {
+  const submit = (event: SyntheticEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    onSubmit();
+  };
+  const shortcut = (event: KeyboardEvent<HTMLFormElement>) => {
+    if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) {
+      event.preventDefault();
+      onSubmit();
+    }
+  };
+  return (
+    <form
+      className={cx('nm-editor', className)}
+      aria-label={label}
+      onSubmit={submit}
+      onKeyDown={shortcut}
+      noValidate
+    >
+      <div className="nm-editor-fields">{fields}</div>
+      {toolbar ? <div className="nm-editor-toolbar">{toolbar}</div> : null}
+      <div className="nm-editor-surface">{children}</div>
+      <div className="nm-editor-footer">
+        <div className="nm-editor-actions">{footer}</div>
+        <p className="nm-editor-status" role="status">
+          {status ?? ''}
+        </p>
+      </div>
+    </form>
+  );
+}
+
+export interface EditorRowProps {
+  label: string;
+  htmlFor: string;
+  children: ReactNode;
+}
+
+export function EditorRow({ label, htmlFor, children }: EditorRowProps) {
+  return (
+    <div className="nm-editor-row">
+      <label className="nm-editor-row-label" htmlFor={htmlFor}>
+        {label}
+      </label>
+      <div className="nm-editor-row-control">{children}</div>
+    </div>
+  );
+}

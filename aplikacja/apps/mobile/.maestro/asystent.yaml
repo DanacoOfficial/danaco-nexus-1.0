@@ -1,0 +1,16 @@
+appId: pl.danacocore.nexusmail
+name: Panel asystenta Nexus odpowiada na gotowe pytanie o otwartą wiadomość
+tags: [konto]
+---
+- runFlow:
+    file: podflowy/logowanie.yaml
+- tapOn:
+    point: '50%,30%'
+- tapOn: 'Zapytaj Nexusa'
+- assertVisible: 'Streść wiadomość'
+- assertVisible: 'Zaproponuj odpowiedź'
+- tapOn: 'Streść wiadomość'
+- extendedWaitUntil:
+    visible: 'Ty'
+    timeout: 15000
+- takeScreenshot: asystent

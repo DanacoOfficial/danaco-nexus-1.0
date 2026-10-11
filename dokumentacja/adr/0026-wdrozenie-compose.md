@@ -1,6 +1,6 @@
 # ADR-0026: Wdrożenie jednohostowe w Docker Compose
 
-Status: przyjęta (2026-09-30)
+Status: przyjęta (2026-09-30); kopie zapasowe, Helm i Terraform nie obowiązują (ADR-0034, decyzja właściciela z 11.10.2026)
 
 ## Kontekst
 
@@ -13,7 +13,7 @@ kopią zapasową z testem odtworzenia i monitoringiem. Stalwart 0.16 trzyma konf
 
 1. **Repozytorium `infrastruktura/compose`**: jeden `compose.yaml` z nakładkami
    `compose.dev.yaml` (porty 127.0.0.1 z tabeli CLAUDE.md), `compose.test.yaml` (bez portów, do testu
-   dymnego), `compose.assistant.yaml` (asystent i Ollama; bez nakładki webmail nie ma `ASSISTANT_URL`)
+   dymnego), `compose.assistant.yaml` (asystent; bez nakładki webmail nie ma `ASSISTANT_URL`)
    i `compose.observability.yaml`.
 2. **Sekrety wyłącznie jako pliki**: każda usługa czyta `NAZWA_FILE` (`withFileSecrets`), Compose montuje
    `secrets:` z `compose/secrets` (0600, `make secrets`). Nic tajnego w `environment`, `.env` ani warstwach.
@@ -23,8 +23,7 @@ kopią zapasową z testem odtworzenia i monitoringiem. Stalwart 0.16 trzyma konf
    w wolumenie `stalwart-credentials`. Stalwart startuje po `service_completed_successfully`. Ten sam obraz
    (z podniesionym OpenSSL) uruchamia serwer — jedna wersja binarki, zero High/Critical w Trivy.
 4. **Brzeg**: Caddy (TLS ACME, HSTS, nagłówki), JMAP i DAV kierowane wprost do Stalwarta.
-5. **Kopie**: `pg_dumpall` + archiwum wolumenu Stalwarta przy wstrzymanym kontenerze + sekrety i klucze,
-   sumy SHA-256; `restore.sh` na czystych wolumenach. RPO 1 h, RTO 30 min (`backup/README.md`).
+5. **Kopie**: narzędzie ręczne `backup/backup.sh` (zrzut baz i wolumenu Stalwarta) zostaje dla stosu lokalnego; produkcja nie ma kopii zapasowych (ADR-0034).
 6. **Monitoring**: Prometheus z blackbox (zdrowie usług, powitanie SMTP, ważność certyfikatów), reguły
    alertów, Loki przez Alloy (logi JSON kontenerów), Grafana z pulpitem jako kod.
 
@@ -33,4 +32,4 @@ kopią zapasową z testem odtworzenia i monitoringiem. Stalwart 0.16 trzyma konf
 - Każda zmiana planu Stalwarta trafia do produkcji przez ponowne uruchomienie `stalwart-init`
   (idempotentne `apply`) — bez ręcznych zmian w panelu.
 - Klucz API płaszczyzny sterowania rotuje się przy każdym starcie inicjalizatora.
-- Helm (kolejny etap) używa tych samych obrazów, zmiennych i konwencji `*_FILE` (sekrety Kubernetes jako pliki).
+- Wariantu Kubernetes (Helm) nie ma; obrazy, zmienne i konwencja `*_FILE` pozostają wspólne dla Compose i stosu na danaco-nexus.

@@ -1,37 +1,31 @@
-# Kopie zapasowe i odtwarzanie (DR)
+# Zrzut i odtworzenie stosu Compose (narzędzie ręczne)
 
-## Zakres kopii
+## Cel
 
-| Plik | Treść | Sposób |
-|---|---|---|
-| `control.dump`, `admin.dump` | bazy usług | `pg_dump -Fc` na działającym serwerze (spójny zrzut transakcyjny); odtwarzanie `pg_restore --clean` |
-| `stalwart.tar.gz` | wolumen Stalwarta (RocksDB: skrzynki, ustawienia, kolejka) | archiwum przy wstrzymanym kontenerze (`docker compose pause`) |
-| `secrets.tar.gz` | `compose/secrets`, `tls`, `dkim` | archiwum plików |
-| `SHA256SUMS` | sumy kontrolne | weryfikowane przed odtworzeniem |
+Dwa skrypty do ręcznego zrzutu i odtworzenia lokalnej instalacji Compose na czystych wolumenach: używa ich wyłącznie
+test dymny `scripts/smoke.sh` (zrzut do katalogu tymczasowego, usunięcie instalacji, odtworzenie, porównanie
+znaczników w bazach) oraz programista, który chce przenieść stos deweloperski.
 
-Katalog kopii ma prawa 0700, pliki 0600. Kopia zawiera sekrety — przechowywana poza hostem
-w zaszyfrowanym magazynie (np. `restic` z kluczem poza serwerem).
+## Kto korzysta
 
-## Harmonogram, RPO i RTO
+Test dymny i programiści stosu lokalnego.
 
-| Parametr | Wartość | Uzasadnienie |
-|---|---|---|
-| Częstotliwość | co godzinę (timer systemd lub cron: `backup/backup.sh /var/backups/nexus/$(date +%Y%m%dT%H)`) | wstrzymanie Stalwarta trwa sekundy; SMTP ponawia doręczenia |
-| RPO | 1 h | odstęp między kopiami |
-| RTO | 30 min | pobranie kopii, `restore.sh`, start i zdrowie wszystkich usług |
-| Retencja | 48 kopii godzinowych, 30 dziennych, 12 miesięcznych | |
+## Czego ten katalog nie jest
 
-Poczta przychodząca w oknie awarii nie ginie: nadawcy ponawiają doręczenie do 5 dni (RFC 5321).
+Produkcja Nexus Mail nie ma kopii zapasowych: właściciel nie wyraził na nie zgody (decyzja z 11.10.2026), więc nie
+ma harmonogramu, retencji kopii, celu RPO ani RTO, szyfrowanego magazynu poza hostem ani procedury odtwarzania
+produkcji. Skrypty nie są uruchamiane przez żadną usługę, jednostkę ani zadanie okresowe. Utrata danych etapu
+oznacza utratę poczty i ustawień; ograniczeniem są tylko zabezpieczenia samych dysków hosta.
 
-## Odtworzenie
+## Wykaz
 
-```bash
-backup/restore.sh /var/backups/nexus/<kopia>
-```
+| Plik/katalog | Rola | Kto tworzy | Trwały |
+|---|---|---|---|
+| `README.md` | ten opis | zespół (git) | tak |
+| `backup.sh` | zrzut stosu Compose do katalogu: `pg_dump` baz `control` i `admin`, wolumen Stalwarta przy wstrzymanym kontenerze, sekrety, sumy kontrolne | zespół (git) | tak |
+| `restore.sh` | odtworzenie z takiego katalogu na zatrzymanym albo czystym stosie, z weryfikacją sum | zespół (git) | tak |
 
-Skrypt sprawdza sumy, zatrzymuje stos, przywraca sekrety i klucze, wolumen Stalwarta i bazy, a potem
-uruchamia całość z `--wait` (do zdrowia wszystkich usług).
+## Sprzątanie
 
-Test odtworzenia (bramka F15): kopia działającego stosu z kontem i wiadomością, odtworzenie na czystych
-wolumenach, porównanie liczby kont, organizacji i wiadomości w skrzynce — wynik w `dokumentacja/wydajnosc/`
-repozytorium koordynacji.
+Katalog zrzutu powstaje tylko na czas próby i jest usuwany przez wywołującego (`smoke.sh` robi to sam); zrzutów nie
+zostawia się w repozytorium ani na hoście.

@@ -1,0 +1,26 @@
+import { type ClientEndpoints, clientEndpoints } from '@nexus-mail/client-core';
+
+/** Nexus Home client of the desktop app and the return address registered for it (RFC 8252 private-use scheme). */
+export const DESKTOP_IDENTITY = {
+  clientId: 'nexus-mail-desktop',
+  redirectUri: 'pl.danaco-core.nexus-mail://callback',
+} as const;
+
+/** Build-time overrides (`VITE_*`) for development stacks; production builds use the defaults. */
+export function desktopEndpoints(environment: Record<string, string | undefined>): ClientEndpoints {
+  return clientEndpoints(
+    {
+      mailUrl: environment['VITE_NEXUS_URL'],
+      issuer: environment['VITE_NEXUS_ISSUER'],
+      mailTokenUrl: environment['VITE_NEXUS_MAIL_TOKEN_URL'],
+      assistantUrl: environment['VITE_NEXUS_ASSISTANT_URL'],
+    },
+    DESKTOP_IDENTITY,
+    {
+      mailUrl: 'VITE_NEXUS_URL',
+      issuer: 'VITE_NEXUS_ISSUER',
+      mailTokenUrl: 'VITE_NEXUS_MAIL_TOKEN_URL',
+      assistantUrl: 'VITE_NEXUS_ASSISTANT_URL',
+    },
+  );
+}

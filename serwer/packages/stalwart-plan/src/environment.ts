@@ -44,12 +44,18 @@ const dkimKeySchema = z.object({
   privateKeyPath: absolutePath,
 });
 
-const systemAccountSchema = z.object({
-  name: z.string().regex(/^[a-z0-9][a-z0-9._-]{0,63}$/),
-  domain: hostname,
-  role: z.enum(['user', 'admin']),
-  passwordVariable: secretVariable,
-});
+const systemAccountSchema = z
+  .object({
+    name: z.string().regex(/^[a-z0-9][a-z0-9._-]{0,63}$/),
+    domain: hostname,
+    role: z.enum(['user', 'admin']),
+    passwordVariable: secretVariable.optional(),
+    /** Host: the plan keeps `{"@plik": path}`, resolved by `deploy/poczta/plan.py`. */
+    passwordFile: absolutePath.optional(),
+  })
+  .refine((account) => (account.passwordVariable === undefined) !== (account.passwordFile === undefined), {
+    message: 'set exactly one of passwordVariable and passwordFile',
+  });
 
 const throttleSchema = z.object({
   perHour: z.number().int().positive(),
@@ -100,10 +106,7 @@ export const PlanEnvironmentSchema = z.object({
       audience: z.string().min(1),
       scopes: z.array(z.string().min(1)).min(1),
       usernameClaim: z.string().min(1),
-      /**
-       * Makes the mail-token directory the default: Stalwart verifies bearer tokens only there. The
-       * administrator's password then stops working; the plan is applied with an API key instead.
-       */
+      /** Default directory: bearer tokens are verified only there; the administrator's password then stops working. */
       defaultDirectory: z.boolean().default(false),
     })
     .nullable(),
@@ -112,7 +115,17 @@ export const PlanEnvironmentSchema = z.object({
     maxRecipients: z.number().int().positive(),
     futureReleaseMaxDays: z.number().int().min(1).max(365),
     outbound: throttleSchema,
+    /** Whole-server daily cap during IP warm-up. */
+    warmupMessagesPerDay: z.number().int().positive().nullable().default(null),
   }),
+  /** Sieve limits per delivered message (forwarding loops). */
+  sieve: z
+    .object({
+      maxRedirects: z.number().int().min(1).max(20),
+      maxOutMessages: z.number().int().min(1).max(20),
+    })
+    .nullable()
+    .default(null),
   spam: z.object({
     greylistMinutes: z.number().int().min(0),
     scoreSpam: z.number(),
@@ -174,7 +187,8 @@ export function parsePlanEnvironment(input: unknown): PlanEnvironment {
   if (env.domains.some((domain) => domain.directory === 'oidc') && env.oidc === null) {
     issues.push('oidc: required when any domain uses the oidc directory');
   }
-  for (const required of ['smtp', 'submissions', 'imaps', 'https', 'http'] as const) {
+  // No `https`: behind a gateway, web TLS ends there.
+  for (const required of ['smtp', 'submissions', 'imaps', 'http'] as const) {
     if (!(required in env.listeners)) issues.push(`listeners: ${required} is required`);
   }
   if (issues.length > 0) throw new PlanEnvironmentError(issues);

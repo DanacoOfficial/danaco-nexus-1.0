@@ -30,8 +30,11 @@ export class OidcError extends Error {
   }
 }
 
-/** Scopes of a Nexus Mail sign-in at Nexus Home: identity, refresh and the `nexus-mail` audience. */
-export const HOME_SCOPE = 'openid email profile offline_access nexus.mail';
+/**
+ * Scopes of a Nexus Mail sign-in at Nexus Home: identity, refresh, the `nexus-mail` audience and `nexus.assistant`,
+ * with which the assistant service calls the Nexus assistant on the person's behalf (ADR-0073).
+ */
+export const HOME_SCOPE = 'openid email profile offline_access nexus.mail nexus.assistant';
 
 /** Relying-party side of the sign-in with a Nexus Home account: discovery, authorization, tokens. */
 export class OidcClient {

@@ -1,8 +1,11 @@
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import {
   type DnsQuery,
+  formatZoneFile,
   generateMailZone,
+  publicKeyPemFromDkim,
   type RecordCheck,
+  reportAuthorizationRecord,
   verifyZone,
   type ZoneRecord,
 } from '@nexus-mail/dns-zone';
@@ -10,8 +13,10 @@ import { type StalwartAdminClient, StalwartError } from '@nexus-mail/stalwart-cl
 import { randomBytes } from 'node:crypto';
 import { APP_CONFIG, type AppConfig } from '../config.js';
 import { ControlPlaneStore, type DkimKeyRow, type DomainRow } from '../database/store.js';
+import { mtaStsSettings } from '../discovery/discovery.service.js';
 import { DomainProblem } from '../problem.js';
 import { CLOCK, type Clock, DNS_QUERY, STALWART } from '../tokens.js';
+import { LimitsService } from '../limits/limits.service.js';
 import { generateDkimPair, nextSequence, RETIRING_PERIOD_MS } from './dkim.js';
 
 const HOSTNAME = /^(?!-)[a-z0-9-]{1,63}(?<!-)(\.(?!-)[a-z0-9-]{1,63}(?<!-))+$/;
@@ -67,7 +72,21 @@ export class DomainsService {
     @Inject(CLOCK) private readonly clock: Clock,
     @Inject(DNS_QUERY) private readonly dns: DnsQuery,
     private readonly store: ControlPlaneStore,
+    private readonly limits: LimitsService,
   ) {}
+
+  /**
+   * The sending limits of an organization are rules over its domains, so they follow the domains. A failure is
+   * logged only: the daily `apply-limits` job repeats the push.
+   */
+  private async refreshLimits(organizationId: string | null): Promise<void> {
+    if (organizationId === null) return;
+    try {
+      await this.limits.apply();
+    } catch (error) {
+      this.logger.warn(`Sending limits were not pushed after a domain change: ${String(error)}`);
+    }
+  }
 
   private async require(name: string): Promise<DomainRow> {
     const domain = await this.store.domain(normalizeDomain(name));
@@ -130,6 +149,36 @@ export class DomainsService {
     }
   }
 
+  /**
+   * Takes over the DKIM keys a system domain already signs with (created by the server plan), so rotation,
+   * the DNS wizard and the retirement of old keys treat them like keys of the control plane. Keys whose
+   * public part cannot be read are left with the server; with no active key left, a new pair is created.
+   */
+  private async adoptKeys(domain: string): Promise<void> {
+    for (const key of await this.stalwart.listDkimKeys(domain)) {
+      if (!['pending', 'active', 'retiring'].includes(key.stage)) continue;
+      const algorithm = key.algorithm as DkimKeyRow['algorithm'];
+      let publicKeyPem: string;
+      try {
+        publicKeyPem = publicKeyPemFromDkim(key.dnsPublicKey, algorithm);
+      } catch {
+        this.logger.warn({ event: 'dkim-adopt-skipped', domain, selector: key.selector });
+        continue;
+      }
+      await this.store.insertDkimKey({
+        id: key.id,
+        domain,
+        selector: key.selector,
+        algorithm,
+        stage: key.stage as DkimKeyRow['stage'],
+        publicKeyPem,
+      });
+    }
+    if (!(await this.store.dkimKeys(domain)).some((key) => key.stage === 'active')) {
+      await this.addKeys(domain, 'active');
+    }
+  }
+
   private async serve(name: string): Promise<void> {
     await this.stalwart.createDomain(name, { reportAddress: `dmarc@${this.config.REPORT_DOMAIN}` });
   }
@@ -145,8 +194,8 @@ export class DomainsService {
       throw new DomainProblem(409, 'domain-exists', 'Domain already exists');
     }
     const system = this.config.SYSTEM_DOMAINS.includes(name);
-    // A system domain the mail server already serves (its plan creates it, with the DKIM keys of the plan)
-    // is adopted as it is: recorded here, without a second domain or keys of the control plane.
+    // A system domain the mail server already serves (its plan creates it) is adopted: recorded here with
+    // the DKIM keys it already signs with, so there is no second domain and no second pair of keys.
     let adopted = false;
     if (system) {
       try {
@@ -166,13 +215,15 @@ export class DomainsService {
       ownershipToken: randomBytes(24).toString('base64url'),
       verifiedAt: system ? now : null,
     });
-    if (system && !adopted) await this.addKeys(name, 'active');
+    if (system && adopted) await this.adoptKeys(name);
+    else if (system) await this.addKeys(name, 'active');
     await this.store.audit({
       actor,
       action: 'domain.create',
       target: name,
       details: adopted ? { organizationId, adopted } : { organizationId },
     });
+    await this.refreshLimits(organizationId);
     return this.get(name);
   }
 
@@ -232,13 +283,24 @@ export class DomainsService {
         percentage: 100,
         strictAlignment: false,
       },
-      mtaSts: { mode: 'enforce', policyId: 'v1', maxAgeSeconds: 604_800 },
+      mtaSts: mtaStsSettings(this.config),
       tlsReportAddress: `tlsrpt@${this.config.REPORT_DOMAIN}`,
       webHost: this.config.WEB_HOST,
       bimiLogoUrl: null,
       daneCertificatePem: null,
       ownershipToken: domain.kind === 'customer' ? domain.ownershipToken : null,
     });
+  }
+
+  /**
+   * Authorizations the platform zone needs so that other mail systems send aggregate reports of customer
+   * domains to the report mailboxes (RFC 7489 §7.1): one TXT record per verified customer domain.
+   */
+  async reportAuthorizations(): Promise<{ records: ZoneRecord[]; zoneFile: string }> {
+    const records = (await this.store.domains())
+      .filter((domain) => domain.kind === 'customer' && domain.verifiedAt !== null)
+      .map((domain) => reportAuthorizationRecord(domain.name, this.config.REPORT_DOMAIN));
+    return { records, zoneFile: formatZoneFile(this.config.REPORT_DOMAIN, records) };
   }
 
   /**
@@ -338,5 +400,6 @@ export class DomainsService {
     if (domain.verifiedAt !== null) await this.stalwart.deleteDomain(domain.name);
     await this.store.deleteDomain(domain.name);
     await this.store.audit({ actor, action: 'domain.delete', target: domain.name });
+    await this.refreshLimits(domain.organizationId);
   }
 }
