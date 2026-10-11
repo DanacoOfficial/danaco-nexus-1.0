@@ -63,6 +63,7 @@ Dzienniki: `/danaco-nexus/danaco-services/logs/danaco-nexus-1.0/nexus-one/{budow
 | Co | Gdzie |
 |---|---|
 | jednostki | `nexus-one@.service`, `nexus-one-zagrozenia@.service`, `nexus-one-zagrozenia@.timer` z tego katalogu w `/etc/systemd/system` (`sudo install -m 0644`), włączone `nexus-one@<etap>` i `nexus-one-zagrozenia@<etap>.timer` (lista zagrożeń codziennie o 03:20) |
+| kontrola Chromium (nie jest etapem) | `nexus-one-chromium.service` i `nexus-one-chromium.timer` w `/etc/systemd/system`, włączony tylko timer; dwa razy na dobę (06:10 i 18:10) uruchamia `przegladarka/scripts/update-chromium.py check`. Wyjście 10 (jest nowsze wydanie w terminie) to wpis w dzienniku, wyjście 11 (termin minął: 7 dni, 48 godzin dla łatek bezpieczeństwa) kończy jednostkę błędem. `User=` ustawia instalacja (konto czytające repozytorium, bez uprawnień administratora). Szablony nie są zainstalowane (ADR-0058) |
 | sekrety etapu | `/etc/danaco/secrets/danaco-nexus-1.0/nexus-one/<etap>.env` (`root:admin 0640`): `POSTGRES_PASSWORD`, `NEXUS_KEK`, `NEXUS_HOME_APP_KEY` |
 | klucze | `/etc/danaco/secrets/danaco-nexus-1.0/nexus-one/cup-2.pem` (CUP; publiczny w `nexus_cup_public_key` przeglądarki), `gpg/` i `gpg-odcisk` (OpenPGP repozytoriów pakietów, publiczny `../../update-server/nexus-one-pakiety.asc`), `crx-wydania.der` (ADR-0050); `root:admin 0640` |
 | dane etapu | `/danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/<production|staging>/nexus-one/data/{postgres,update}` |

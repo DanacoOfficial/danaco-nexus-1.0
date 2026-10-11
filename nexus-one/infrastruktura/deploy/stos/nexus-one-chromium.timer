@@ -1,0 +1,12 @@
+[Unit]
+Description=Nexus One — kontrola nowego wydania stabilnego Chromium dwa razy na dobę
+
+[Timer]
+# Okno łatek bezpieczeństwa to 48 godzin: dwie kontrole na dobę dają co najmniej trzy szanse na reakcję.
+OnCalendar=*-*-* 06:10:00
+OnCalendar=*-*-* 18:10:00
+RandomizedDelaySec=15m
+Persistent=true
+
+[Install]
+WantedBy=timers.target
