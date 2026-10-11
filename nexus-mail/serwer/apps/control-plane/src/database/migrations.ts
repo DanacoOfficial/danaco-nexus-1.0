@@ -197,4 +197,19 @@ export const MIGRATIONS: readonly { id: string; sql: string }[] = [
       );
     `,
   },
+  {
+    // Sending limits of an organization or a mailbox; a NULL column keeps the platform default.
+    id: '0008_sending_limits',
+    sql: `
+      CREATE TABLE sending_limits (
+        scope text NOT NULL CHECK (scope IN ('organization', 'mailbox')),
+        scope_id text NOT NULL,
+        daily_recipients integer,
+        max_message_bytes integer,
+        max_recipients integer,
+        updated_at timestamptz NOT NULL DEFAULT now(),
+        PRIMARY KEY (scope, scope_id)
+      );
+    `,
+  },
 ];
