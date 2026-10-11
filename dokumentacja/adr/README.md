@@ -45,6 +45,12 @@ Zespół Nexus Mail (programiści i agenci) oraz bramka wydań Nexus Mail.
 | `0030-skrzynki-wspoldzielone.md` | ADR-0030: Skrzynki współdzielone organizacji | zespół (git) | tak |
 | `0031-konta-nexus-home.md` | ADR-0031: Konta Nexus Home zamiast Nexus Accounts | zespół (git) | tak |
 | `0032-jeden-adres-i-serwer-poczty-hosta.md` | ADR-0032: Jeden adres poczty i serwer poczty hosta danaco-nexus | zespół (git) | tak |
+| `0050-edytor-html-tiptap.md` | ADR-0050: Edytor HTML wiadomości: TipTap | zespół (git) | tak |
+| `0051-dane-uzytkownika-w-skrzynce.md` | ADR-0051: Dane użytkownika webmaila przechowywane w skrzynce | zespół (git) | tak |
+| `0052-praca-offline.md` | ADR-0052: Praca offline webmaila: replika, kolejka wychodząca, service worker | zespół (git) | tak |
+| `0053-reguly-sieve-v2-i-autoresponder.md` | ADR-0053: Reguły Sieve z wieloma warunkami i autoresponder wewnętrzny/zewnętrzny | zespół (git) | tak |
+| `0054-delegacje-jmap-sharing.md` | ADR-0054: Delegacje skrzynki przez JMAP Sharing i wysyłanie w imieniu właściciela | zespół (git) | tak |
+| `0055-druk-wiadomosci-bez-skryptow-w-tresci.md` | ADR-0055: Druk wiadomości bez skryptów w treści | zespół (git) | tak |
 
 ## Sprzątanie
 
