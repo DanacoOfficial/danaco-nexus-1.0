@@ -1,7 +1,7 @@
 import { randomBytes } from 'node:crypto';
 import { type KeyValue, SessionExpiredError } from '@nexus-mail/bff';
 import { BookingStore } from '../booking-store';
-import type { BookingContext } from '../booking';
+import { type BookingContext, BookingGrantError, type BookingGrants } from '../booking';
 
 export class MemoryKv implements KeyValue {
   readonly data = new Map<string, string>();
@@ -78,13 +78,29 @@ export function bookingFixture(options: { busy?: { utcStart: string; utcEnd: str
   const clock = { now: Date.parse('2026-10-11T10:00:00Z') };
   const store = new BookingStore(kv, KEY, () => clock.now);
   const server = ownerServer(options.busy, options.known);
-  const state = { ended: false };
+  // `ended`: the session of the owner is over; `withdrawn`: the owner took the consent of the booking page back.
+  const state = { ended: false, withdrawn: false };
   const sessions = {
     get: (id: string | undefined) =>
       Promise.resolve(id && !state.ended ? { subject: 'sub-1', email: 'jan@example.com', name: 'Jan Kowalski' } : null),
-    mailToken: () => {
+    accessToken: () => {
       if (state.ended) return Promise.reject(new SessionExpiredError());
-      return Promise.resolve({ token: 'tok', mailbox: 'jan@example.com' });
+      return Promise.resolve('home-token');
+    },
+  };
+  const grantCalls = { granted: 0, revoked: 0, tokensFor: [] as string[] };
+  const grants: BookingGrants = {
+    grant: () => {
+      grantCalls.granted += 1;
+      return Promise.resolve({ address: 'jan@example.com' });
+    },
+    revoke: () => {
+      grantCalls.revoked += 1;
+      return Promise.resolve();
+    },
+    mailToken: (subject) => {
+      grantCalls.tokensFor.push(subject);
+      return state.withdrawn ? Promise.reject(new BookingGrantError()) : Promise.resolve('tok');
     },
   };
   return {
@@ -93,11 +109,12 @@ export function bookingFixture(options: { busy?: { utcStart: string; utcEnd: str
     server,
     state,
     clock,
+    grantCalls,
     context: (overrides: Partial<BookingContext> = {}): BookingContext => ({
       store,
       sessions: sessions as never,
       oidc: {} as never,
-      mailTokens: (() => Promise.reject(new Error('unused'))),
+      grants,
       jmapUrl: 'https://internal.example',
       publicOrigin: 'https://mail.example.com',
       sessionId: 'session-1',

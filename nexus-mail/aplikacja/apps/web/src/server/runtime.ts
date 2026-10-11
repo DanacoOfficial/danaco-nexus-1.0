@@ -7,6 +7,7 @@ import {
   SessionStore,
 } from '@nexus-mail/bff';
 import { Redis } from 'ioredis';
+import { type BookingGrants, controlPlaneBookingGrants } from './booking';
 import { webConfig } from './config';
 
 export interface Runtime {
@@ -20,6 +21,8 @@ export interface Runtime {
   assistantUrl: string | null;
   /** Public host of the mail server for other programs, or null when it follows from the mailbox address. */
   mailPublicHost?: string | null;
+  /** Consent and token of booking pages in the control plane (ADR-0076); null without a service token. */
+  bookingGrants?: BookingGrants | null;
   fetch?: typeof fetch;
 }
 
@@ -47,6 +50,9 @@ export function runtime(): Runtime {
     accountCenterUrl: config.ACCOUNT_CENTER_URL,
     assistantUrl: config.ASSISTANT_URL ?? null,
     mailPublicHost: config.MAIL_PUBLIC_HOST ?? null,
+    bookingGrants: config.BOOKING_SERVICE_TOKEN
+      ? controlPlaneBookingGrants(config.CONTROL_PLANE_URL, config.BOOKING_SERVICE_TOKEN)
+      : null,
   };
   return current;
 }

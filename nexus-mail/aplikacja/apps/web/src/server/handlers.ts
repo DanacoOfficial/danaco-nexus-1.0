@@ -103,12 +103,12 @@ export async function imageProxy(request: Request): Promise<Response> {
 }
 
 function bookingContext(request: Request) {
-  const { auth, mailTokens, jmapUrl, publicOrigin, fetch } = runtime();
+  const { auth, jmapUrl, publicOrigin, fetch, bookingGrants } = runtime();
   return {
     store: bookingStore(),
     sessions: auth.sessions,
     oidc: auth.oidc,
-    mailTokens,
+    grants: bookingGrants ?? null,
     jmapUrl,
     publicOrigin,
     sessionId: readCookie(request.headers.get('cookie'), SESSION_COOKIE),

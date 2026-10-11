@@ -3,10 +3,9 @@ import { type KeyValue, open, seal } from '@nexus-mail/bff';
 import { Redis } from 'ioredis';
 import { webConfig } from './config';
 
-/** A published booking page and the signed-in session whose calendar answers for it. */
+/** A published booking page and the person whose calendar answers for it (by their consent in the control plane, ADR-0076). */
 export interface StoredBooking {
   subject: string;
-  sessionId: string;
   address: string;
   name: string;
   page: BookingPage;
@@ -16,8 +15,9 @@ const RECORD_DAYS = 90;
 const PREFIX = 'nexus-web:booking';
 
 /**
- * Booking pages kept in Valkey, encrypted with the session key: the record holds the id of the
- * owner's session, which is what lets a visitor without an account see the owner's free times.
+ * Booking pages kept in Valkey, encrypted with the session key. The record names the owner and the address of their
+ * mailbox, never a session: a visitor without an account sees the owner's free times through the consent the
+ * owner gave in the control plane (ADR-0076).
  */
 export class BookingStore {
   constructor(
@@ -55,10 +55,9 @@ export class BookingStore {
     try {
       const data = JSON.parse(text) as Partial<StoredBooking>;
       const page = parseBookingPage(data.page);
-      if (!page || !data.subject || !data.sessionId || !data.address) return null;
+      if (!page || !data.subject || !data.address) return null;
       return {
         subject: data.subject,
-        sessionId: data.sessionId,
         address: data.address,
         name: data.name ?? '',
         page,
