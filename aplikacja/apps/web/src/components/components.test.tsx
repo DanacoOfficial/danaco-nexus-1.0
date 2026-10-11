@@ -7,7 +7,15 @@ import { currentTheme } from './message-frame';
 import { ReaderPane, type ReaderActions } from './reader-pane';
 import { Sidebar, type SidebarProps } from './sidebar';
 import { email, mailbox } from './test-support/fixtures';
-import { applyTheme, ThemeSwitcher } from './theme-switcher';
+import { applyTheme, ThemeSwitcher } from '@nexus-mail/design-system/web';
+
+const themeLabels = (t: ReturnType<typeof messages>) => ({
+  theme: t.theme,
+  light: t.themeLight,
+  dark: t.themeDark,
+  amoled: t.themeAmoled,
+  midnight: t.themeMidnight,
+});
 
 afterEach(() => {
   cleanup();
@@ -138,7 +146,7 @@ describe('sidebar', () => {
 describe('theme', () => {
   it('applies and remembers the theme, tolerating missing storage', () => {
     document.documentElement.dataset['theme'] = 'midnight';
-    render(<ThemeSwitcher t={t} />);
+    render(<ThemeSwitcher labels={themeLabels(t)} />);
     const select = screen.getByRole('combobox');
     expect((select as HTMLSelectElement).value).toBe('midnight');
     expect(currentTheme()).toBe('dark');
@@ -154,7 +162,7 @@ describe('theme', () => {
     setItem.mockRestore();
     cleanup();
     document.documentElement.dataset['theme'] = 'sepia';
-    render(<ThemeSwitcher t={t} />);
+    render(<ThemeSwitcher labels={themeLabels(t)} />);
     expect((screen.getByRole('combobox') as HTMLSelectElement).value).toBe('light');
   });
 });

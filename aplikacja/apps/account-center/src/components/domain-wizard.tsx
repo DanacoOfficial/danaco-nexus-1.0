@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { Locale, MessageKey } from '../i18n/messages';
 import { withBasePath } from '../base-path';
-import type { ZoneRecord } from '../lib/dns-records';
+import type { ZoneRecord } from '@nexus-mail/design-system/web';
 import { problemMessage } from '../lib/problems';
 import { DnsRecordsView } from './dns-records-view';
 import { RegistrarHints } from './registrar-hints';

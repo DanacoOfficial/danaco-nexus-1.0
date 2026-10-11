@@ -1,18 +1,16 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { afterEach, describe, expect, it } from 'vitest';
 import { messages } from '../i18n/messages';
 import { REGISTRARS, registrarHint } from '../i18n/registrars';
-import { CopyButton } from './copy-button';
-import { DnsRecordsView } from './dns-records-view';
+import { PURPOSE_ORDER } from '@nexus-mail/design-system/web';
+import { DnsRecordsView, PURPOSE_KEYS } from './dns-records-view';
 import { RegistrarHints } from './registrar-hints';
 
 const t = messages('pl');
 
 afterEach(() => {
   cleanup();
-  vi.unstubAllGlobals();
-  vi.useRealTimers();
 });
 
 describe('registrar hints', () => {
@@ -67,32 +65,12 @@ describe('DNS records view', () => {
     expect(screen.getByText(t.recordRecommended)).toBeTruthy();
     expect(screen.getAllByRole('button', { name: new RegExp(t.copy) })).toHaveLength(4);
   });
-});
 
-describe('copy button', () => {
-  it('copies the value and confirms it for a moment', async () => {
-    vi.useFakeTimers({ shouldAdvanceTime: true });
-    const writeText = vi.fn(() => Promise.resolve());
-    vi.stubGlobal('navigator', { clipboard: { writeText } });
-    render(<CopyButton value="v=spf1 -all" label="Kopiuj" idle={t.copy} done={t.copied} />);
-    fireEvent.click(screen.getByRole('button'));
-    expect(await screen.findByText(t.copied)).toBeTruthy();
-    expect(writeText).toHaveBeenCalledWith('v=spf1 -all');
-    await waitFor(
-      () => {
-        expect(screen.getByText(t.copy)).toBeTruthy();
-      },
-      { timeout: 3000 },
-    );
-  });
-
-  it('stays quiet when the clipboard is refused', async () => {
-    vi.stubGlobal('navigator', { clipboard: { writeText: () => Promise.reject(new Error('denied')) } });
-    render(<CopyButton value="x" label="Kopiuj" idle={t.copy} done={t.copied} />);
-    fireEvent.click(screen.getByRole('button'));
-    await waitFor(() => {
-      expect(screen.getByText(t.copy)).toBeTruthy();
-    });
-    expect(screen.queryByText(t.copied)).toBeNull();
+  it('has a heading in both languages for every known purpose', () => {
+    for (const purpose of PURPOSE_ORDER) {
+      const key = PURPOSE_KEYS[purpose];
+      expect(messages('pl')[key]).toBeTruthy();
+      expect(messages('en')[key]).toBeTruthy();
+    }
   });
 });

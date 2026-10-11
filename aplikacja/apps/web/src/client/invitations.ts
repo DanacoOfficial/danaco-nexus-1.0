@@ -17,7 +17,7 @@ export function calendarPart(
 }
 
 export function downloadPath(accountId: string, blobId: string, name: string): string {
-  return `/jmap/download/${encodeURIComponent(accountId)}/${encodeURIComponent(blobId)}/${encodeURIComponent(name)}?accept=${encodeURIComponent('text/calendar')}`;
+  return `/bff/jmap/download/${encodeURIComponent(accountId)}/${encodeURIComponent(blobId)}/${encodeURIComponent(name)}?accept=${encodeURIComponent('text/calendar')}`;
 }
 
 /** The iCalendar text of the part: from the body values when the server sent them, else downloaded. */

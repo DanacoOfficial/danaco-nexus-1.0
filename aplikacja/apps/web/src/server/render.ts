@@ -196,7 +196,7 @@ export async function renderEmail(
   const htmlPart = email.htmlBody.find((part) => part.type === 'text/html');
   const textPart = email.textBody.find((part) => part.type === 'text/plain');
   const downloadPath = (part: BodyPart) =>
-    `/jmap/download/${encodeURIComponent(accountId)}/${encodeURIComponent(String(part.blobId))}/${encodeURIComponent(part.name ?? 'inline')}?accept=${encodeURIComponent(part.type)}`;
+    `/bff/jmap/download/${encodeURIComponent(accountId)}/${encodeURIComponent(String(part.blobId))}/${encodeURIComponent(part.name ?? 'inline')}?accept=${encodeURIComponent(part.type)}`;
   const inline = new Map(
     [...email.attachments, ...email.htmlBody]
       .filter((part) => part.cid && part.blobId)

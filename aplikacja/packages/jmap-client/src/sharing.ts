@@ -22,7 +22,13 @@ export const DELEGATE_RIGHTS: Record<DelegateAccess, Record<string, boolean>> = 
   'read-send': { ...READ_RIGHTS, mayAddItems: true, mayRemoveItems: true, maySubmit: true },
 };
 
-const SHARING = [CAPABILITIES.core, CAPABILITIES.mail, CAPABILITIES.principals, CAPABILITIES.share];
+/** Raised when the server announces no JMAP Sharing (RFC 9670), so delegation is not offered. */
+export class SharingUnavailableError extends Error {
+  constructor() {
+    super('The mail server does not support sharing');
+    this.name = 'SharingUnavailableError';
+  }
+}
 
 interface SharedFolder {
   id: Id;
@@ -39,18 +45,33 @@ export class SharingApi {
     readonly accountId: Id,
   ) {}
 
+  /**
+   * Capabilities of a sharing request: Principals (RFC 9670) must be announced by the session; the
+   * Mail Sharing extension (`mail:share`) is added only when the server advertises it.
+   */
+  private async capabilities(): Promise<string[]> {
+    const { capabilities } = await this.client.connect();
+    if (!capabilities[CAPABILITIES.principals]) throw new SharingUnavailableError();
+    return [
+      CAPABILITIES.core,
+      CAPABILITIES.mail,
+      CAPABILITIES.principals,
+      ...(capabilities[CAPABILITIES.share] ? [CAPABILITIES.share] : []),
+    ];
+  }
+
   /** The person with this address, or null when no such account exists. */
   async findPrincipal(email: string): Promise<Principal | null> {
     const batch = this.client.batch();
     const query = batch.call<QueryResponse>(
       'Principal/query',
       { accountId: this.accountId, filter: { email } },
-      SHARING,
+      await this.capabilities(),
     );
     const principals = batch.call<GetResponse<{ id: Id; name: string; email: string }>>(
       'Principal/get',
       { accountId: this.accountId, '#ids': query.ref('/ids'), properties: ['name', 'email'] },
-      SHARING,
+      await this.capabilities(),
     );
     await batch.send();
     const found = principals.result().list[0];
@@ -61,7 +82,7 @@ export class SharingApi {
     const result = await this.client.call<GetResponse<SharedFolder>>(
       'Mailbox/get',
       { accountId: this.accountId, ids: null, properties: ['id', 'shareWith'] },
-      SHARING,
+      await this.capabilities(),
     );
     return result.list;
   }
@@ -79,7 +100,7 @@ export class SharingApi {
     const result = await this.client.call<GetResponse<{ id: Id; name: string; email: string }>>(
       'Principal/get',
       { accountId: this.accountId, ids: [...rights.keys()], properties: ['name', 'email'] },
-      SHARING,
+      await this.capabilities(),
     );
     return result.list.map((principal) => ({
       id: principal.id,
@@ -103,7 +124,7 @@ export class SharingApi {
     const result = await this.client.call<SetResponse<SharedFolder>>(
       'Mailbox/set',
       { accountId: this.accountId, update },
-      SHARING,
+      await this.capabilities(),
     );
     const failure = Object.values(result.notUpdated ?? {})[0];
     if (failure) throw new Error(`Sharing not changed: ${failure.type}`);

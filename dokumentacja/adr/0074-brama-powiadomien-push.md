@@ -45,7 +45,7 @@ Wariant B: mechanizm JMAP push serwera poczty. Brama jest odbiorcą adresów `Pu
    `push-registration-refused` (przy rejestracji) i `push-skipped` (raz na proces przy pominiętej dostawie). Zapisano to w `dokumentacja/blokady.md`.
 7. **Wylogowanie z Home.** Urządzenia sesji, która się zakończyła (`sid` w logout tokenie), i urządzenia konta wylogowanego wszędzie (`sub`, zarejestrowane przed
    wylogowaniem) są usuwane razem z unieważnieniem tokenów poczty (ADR-0040).
-8. **Trasy bramy.** `/v1/me/push-devices*` i `/v1/push/receive/*` kieruje do płaszczyzny sterowania `Caddyfile` hosta poczty.
+8. **Trasy bramy.** `/v1/me/push-devices*` i `/v1/push/receive/*` kierują do płaszczyzny sterowania zarówno `Caddyfile` Compose (`infrastruktura/compose/caddy/Caddyfile`), jak i fragment `(danaco-nexus-mail)` bramy platformy (razem z `/v1/auth/backchannel-logout`); asystent natywnych klientów (`/v1/assistant/*`) ma trasę w obu.
 
 ## Zgodność z klientem
 

@@ -1,10 +1,9 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { messages } from '../i18n/messages';
-import { applyTheme, THEME_STORAGE_KEY, THEMES, ThemeSwitcher } from './theme-switcher';
+import { applyTheme, THEME_STORAGE_KEY, THEMES, ThemeSwitcher } from './theme-switcher.js';
 
-const t = messages('pl');
+const labels = { theme: 'Motyw', light: 'Jasny', dark: 'Ciemny', amoled: 'AMOLED', midnight: 'Midnight' };
 
 beforeEach(() => {
   localStorage.clear();
@@ -12,21 +11,21 @@ beforeEach(() => {
 });
 afterEach(cleanup);
 
-describe('theme switcher', () => {
+describe('ThemeSwitcher', () => {
   it('offers the four themes of the design system', () => {
-    render(<ThemeSwitcher t={t} />);
+    render(<ThemeSwitcher labels={labels} />);
     expect(screen.getAllByRole('option').map((option) => option.textContent)).toEqual([
-      t.themeLight,
-      t.themeDark,
-      t.themeAmoled,
-      t.themeMidnight,
+      'Jasny',
+      'Ciemny',
+      'AMOLED',
+      'Midnight',
     ]);
     expect(THEMES).toHaveLength(4);
   });
 
   it('applies and remembers the chosen theme under the key the other apps use', () => {
-    render(<ThemeSwitcher t={t} />);
-    fireEvent.change(screen.getByLabelText(t.theme), { target: { value: 'amoled' } });
+    render(<ThemeSwitcher labels={labels} />);
+    fireEvent.change(screen.getByLabelText('Motyw'), { target: { value: 'amoled' } });
     expect(document.documentElement.dataset['theme']).toBe('amoled');
     expect(localStorage.getItem(THEME_STORAGE_KEY)).toBe('amoled');
     expect(THEME_STORAGE_KEY).toBe('nm-theme');
@@ -34,8 +33,8 @@ describe('theme switcher', () => {
 
   it('starts on the theme the page already has', () => {
     document.documentElement.dataset['theme'] = 'midnight';
-    render(<ThemeSwitcher t={t} />);
-    expect((screen.getByLabelText(t.theme) as HTMLSelectElement).value).toBe('midnight');
+    render(<ThemeSwitcher labels={labels} />);
+    expect((screen.getByLabelText('Motyw') as HTMLSelectElement).value).toBe('midnight');
   });
 
   it('still switches when storage is unavailable', () => {

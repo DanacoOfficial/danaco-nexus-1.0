@@ -113,7 +113,7 @@ export class IndexedDbStore implements Store {
     const rows = (await request(
       this.db.transaction(QUEUE).objectStore(QUEUE).getAll(),
     )) as PendingOperation[];
-    return rows.sort((a, b) => a.createdAt - b.createdAt || a.id.localeCompare(b.id));
+    return rows.sort((a, b) => a.createdAt - b.createdAt || a.id.localeCompare(b.id, undefined, { numeric: true }));
   }
 
   async complete(operationId: string): Promise<void> {

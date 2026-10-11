@@ -22,6 +22,8 @@ export interface ComposeSeed {
   draft?: { to: string[]; subject: string; text: string };
   /** A draft opened from the Drafts folder to continue writing. */
   edit?: Email;
+  /** Outbox key of a draft reopened from the outbox: queuing again replaces that entry. */
+  queueKey?: string;
   /** A message to send along as an attached `.eml` (phishing report). */
   report?: { message: Email; to: string; subject: string };
 }

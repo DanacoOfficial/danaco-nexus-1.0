@@ -16,7 +16,7 @@ Administrator hosta (konto `admin`, root) i skrypty wydań.
 | przedsionek | `https://test-poczta.danaco-nexus.pl` (hasło przedsionka) | własny Stalwart stosu, bez portów poczty | `compose.host-staging.yaml` |
 
 Obie nakładki idą z `compose.host.yaml` (sekrety z `SECRETS_DIR`, dane w `DATA_DIR`, obrazy wersji). Porty
-na 127.0.0.1: produkcja 8910–8916, przedsionek 8900–8907 (`<etap>.env`).
+na 127.0.0.1: produkcja 8910–8917, przedsionek 8900–8908 (`<etap>.env`); porty 8917 i 8908 należą do asystenta (`PORT_ASSISTANT`).
 
 ## Wersja
 
@@ -105,7 +105,7 @@ Adres powrotu klienta mobilnego (RFC 8252, schemat własny w odwróconej domenie
 (z adresami `https://test-poczta.danaco-nexus.pl/…` dla klientów web) trzeba dopisać w `…/nexus-home/staging/` — przedsionek też
 nie ma klienta `nexus-mail-mobile`. Po zmianie restart `danaco-nexus-home.service` (i instancji przedsionka). Wylogowanie
 jednokrotne: po wdrożeniu odbiorcy w Home klient dostaje `backchannel_logout_uri`
-`https://poczta.danaco-nexus.pl/v1/auth/backchannel-logout` (trasa bramy: `compose/caddy/Caddyfile`; odbiorca w płaszczyźnie
+`https://poczta.danaco-nexus.pl/v1/auth/backchannel-logout` (trasa bramy: `compose/caddy/Caddyfile` oraz fragment `(danaco-nexus-mail)` bramy platformy; odbiorca w płaszczyźnie
 sterowania już działa, nadawcą jest Home — zadanie bezpieczeństwa). Do chwili, gdy Home je wyśle, unieważnienie konta dociera do
 Nexus Mail przy najbliższej wymianie tokenu albo pętli `sync-accounts`.
 

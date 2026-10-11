@@ -166,7 +166,7 @@ export interface SetOutcome {
   failures: Record<string, SetError>;
 }
 
-const USING = [CAPABILITIES.calendars];
+const USING = [CAPABILITIES.core, CAPABILITIES.calendars];
 const SCAN_LIMIT = 5000;
 
 function firstFailure(failure: SetError | undefined): void {
