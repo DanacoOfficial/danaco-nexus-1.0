@@ -1,5 +1,5 @@
 ---
-status: accepted
+status: superseded by ADR-0043 (2026-10-11)
 date: 2026-09-30
 decision-makers: Nexus One Engineering
 ---

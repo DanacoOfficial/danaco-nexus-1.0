@@ -9,9 +9,9 @@ Zlecenie źródłowe: treść polecenia `/loop` (dostarczana przy każdym wznowi
 | `przegladarka/` | nakładka na Chromium: `patches/`, `overrides/`, `nexus/` (kod C++/GN), `webui/`, `scripts/` | `scripts/sync.sh`, `scripts/apply-patches.sh`, `scripts/build.sh`, `scripts/package.sh`; WebUI: `pnpm -C webui test` |
 | `system-projektowy/` | tokeny W3C, Style Dictionary, Lit, React, branding | `pnpm build`, `pnpm test` |
 | `sync/` | NestJS: fasada OAuth/Gaia z wymianą tokenu Nexus Home, serwer Sync (konta prowadzi Nexus Home, ADR-0051) | `pnpm test`, `pnpm test:int` |
-| `chmura/` | wycofane (ADR-0041): pliki obsługuje API Nexusa; kod do usunięcia po decyzji właściciela | — |
-| `asystent/` | wycofane (ADR-0043): asystent to rozmowy Nexusa; kod do usunięcia po decyzji właściciela | — |
-| `infrastruktura/` | `deploy/` (stos systemd + Compose, skrypty wydań), serwer aktualizacji, e2e; martwe warianty `compose/`, `helm/`, `terraform/`, `nginx/` (ADR-0040); CI usunięte 7.10 | `deploy/stos/stack.sh`, `pnpm -C infrastruktura/update-server test` |
+| `infrastruktura/` | `deploy/` (stos systemd + Compose, skrypty wydań), serwer aktualizacji, e2e; CI usunięte 7.10 | `deploy/stos/stack.sh`, `pnpm -C infrastruktura/update-server test` |
+
+Usunięte 11.10.2026 (historia w git): `chmura/` (ADR-0041: pliki to API Nexusa), `asystent/` (ADR-0043: asystent to rozmowy Nexusa) oraz warianty `infrastruktura/compose`, `helm`, `terraform`, `nginx` (ADR-0040) i E2E portali.
 
 Pliki pamięci, `docs/research` i `docs/adr` w katalogu głównym są wspólne dla wszystkich składników.
 
