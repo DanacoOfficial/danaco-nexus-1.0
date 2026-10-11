@@ -1,180 +1,259 @@
 'use client';
 
-import { formatAddress, forwardDraft, replyDraft } from '@nexus-mail/domain';
-import type { Email, Identity } from '@nexus-mail/jmap-client';
-import { useEffect, useRef, useState } from 'react';
+import {
+  applyTemplateHtml,
+  applyTemplateText,
+  extractInlineImages,
+  formatAddress,
+  htmlToText,
+  sanitizeOutgoingHtml,
+  SIGNATURE_CLASS,
+  textToHtml,
+  wrapOutgoingHtml,
+  type DomWindow,
+} from '@nexus-mail/domain';
+import { fileSize } from '@nexus-mail/design-system/web';
+import {
+  type DraftAttachment,
+  type DraftInlineImage,
+  type Identity,
+  type Importance,
+  JmapNetworkError,
+  type MailTemplate,
+} from '@nexus-mail/jmap-client';
+import type { Editor } from '@tiptap/react';
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { seedCompose, type ComposeSeed } from '../client/compose-seed';
 import { checkCompose, type ComposeFields, type Composer } from '../client/composer';
+import type { QueuedMessage } from '../client/queued-message';
+import { useNarrow } from '../client/use-narrow';
+import type { UploadQueue } from '../client/uploads';
 import type { MessageKey } from '../i18n/messages';
-import { bodyText } from './reader-pane';
+import { useFocusTrap } from './dialog';
+import { MenuButton } from './menu-button';
+import { RichEditor, setSignature } from './rich-editor';
 
-export interface ComposeSeed {
-  replyTo?: Email;
-  all?: boolean;
-  own?: string[];
-  forward?: Email;
-  /** A reply proposed by the assistant; it only fills the form, the user still reviews and sends. */
-  draft?: { to: string[]; subject: string; text: string };
-}
+export type { ComposeSeed } from '../client/compose-seed';
 
 const AUTOSAVE_MS = 2000;
 
-/** Initial form contents for a new message, a reply or a forward. */
-export function seedFields(seed: ComposeSeed, identityId: string): ComposeFields {
-  const empty: ComposeFields = { identityId, to: '', cc: '', bcc: '', subject: '', text: '' };
-  if (seed.replyTo) {
-    const reply = replyDraft(
-      seed.replyTo,
-      seed.own ?? [],
-      seed.all ?? false,
-      bodyText(seed.replyTo),
-      (sender, date) => `${date}, ${sender}:`,
-    );
-    return {
-      ...empty,
-      to: seed.draft ? seed.draft.to.join(', ') : reply.to.map(formatAddress).join(', '),
-      cc: reply.cc.map(formatAddress).join(', '),
-      subject: reply.subject,
-      text: seed.draft ? `${seed.draft.text}${reply.quotedText}` : reply.quotedText,
-      inReplyTo: reply.inReplyTo,
-      references: reply.references,
-    };
-  }
-  if (seed.draft)
-    return { ...empty, to: seed.draft.to.join(', '), subject: seed.draft.subject, text: seed.draft.text };
-  if (seed.forward) {
-    const forward = forwardDraft(
-      seed.forward,
-      bodyText(seed.forward),
-      (fields) =>
-        `---------- Forwarded message ----------\nFrom: ${fields.from}\nDate: ${fields.date}\nSubject: ${fields.subject}\nTo: ${fields.to}`,
-    );
-    return { ...empty, subject: forward.subject, text: forward.text };
-  }
-  return empty;
-}
-
-/**
- * Puts the identity's signature under the new text and above any quoted message, separated by the
- * standard "-- " line (RFC 3676 §4.3) that mail clients recognise and trim in replies.
- */
-export function withSignature(text: string, signature: string): string {
-  if (!signature.trim()) return text;
-  return `\n\n-- \n${signature.trim()}${text}`;
-}
+export type { QueuedMessage };
 
 export interface ComposePanelProps {
   t: Record<MessageKey, string>;
+  locale: string;
   seed: ComposeSeed;
   composer: Composer;
   identities: () => Promise<Identity[]>;
-  onClose: () => void;
-  onSent: (undo: () => void) => void;
-  onUndone: () => void;
-  /** Addresses from the contacts matching the text typed so far. */
+  /** Saved templates; null when the account has none to offer. */
+  templates: (() => Promise<MailTemplate[]>) | null;
+  uploads: UploadQueue;
+  uploadBlob: (blob: Blob, name: string) => Promise<DraftAttachment>;
+  /** Address of a stored blob, to show the pictures of an opened draft. */
+  blobUrl: (blobId: string, name: string, type: string) => string;
   suggest?: (text: string) => Promise<string[]>;
-  /** Uploads an attachment; omitted where attaching is not available. */
-  upload?: (file: File) => Promise<Attachment>;
+  online: boolean;
+  /** Keeps a message in the outbox while the server cannot be reached. */
+  queue: (message: QueuedMessage) => Promise<void>;
+  onClose: () => void;
+  onSent: (undo: (() => void) | null) => void;
+  onQueued: (kind: 'send' | 'draft') => void;
+  onUndone: () => void;
 }
 
-type Attachment = NonNullable<ComposeFields['attachments']>[number];
+/** Pictures not yet uploaded are `data:` URLs in the editor; this finds them again by content. */
+function pictureKey(dataUrl: string): string {
+  return `${String(dataUrl.length)}:${dataUrl.slice(-64)}`;
+}
 
-export function ComposePanel({
-  t,
-  seed,
-  composer,
-  identities,
-  onClose,
-  onSent,
-  onUndone,
-  upload,
-  suggest,
-}: ComposePanelProps) {
-  const [suggestions, setSuggestions] = useState<string[]>([]);
-  const [list, setList] = useState<Identity[]>([]);
-  const [fields, setFields] = useState<ComposeFields>(() => seedFields(seed, ''));
+export function ComposePanel(props: ComposePanelProps) {
+  const { t, seed, composer } = props;
+  const root = useRef<HTMLElement>(null);
+  const editorRef = useRef<Editor | null>(null);
+  const narrow = useNarrow();
+  useFocusTrap(root, narrow);
+  const dom = window as unknown as DomWindow;
+  const seeded = useMemo(
+    () =>
+      seedCompose(
+        seed,
+        {
+          attribution: (sender, date) => `${new Date(date).toLocaleString(props.locale)}, ${sender}:`,
+          forwardHeader: (fields) =>
+            `${t.forwardedMessage}\n${t.from}: ${fields.from}\n${t.date}: ${fields.date}\n${t.subject}: ${fields.subject}\n${t.to}: ${fields.to}`,
+        },
+        (image) => props.blobUrl(image.blobId, image.name, image.type),
+        window,
+      ),
+    // The seed identifies one composer window and does not change during its life.
+    [seed],
+  );
+  const [fields, setFields] = useState<ComposeFields>(seeded.fields);
+  const [list, setList] = useState<Identity[] | null>(null);
+  const [identitiesFailed, setIdentitiesFailed] = useState(false);
+  const [plain, setPlain] = useState(false);
+  const [initialHtml, setInitialHtml] = useState<string | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
-  const [saved, setSaved] = useState(false);
+  const [status, setStatus] = useState<'idle' | 'saved' | 'queued'>('idle');
   const [busy, setBusy] = useState(false);
-  /** Local date and time of a scheduled send (`datetime-local`), empty to send now. */
   const [later, setLater] = useState('');
+  const [advanced, setAdvanced] = useState(Boolean(seeded.fields.replyTo));
+  const [suggestions, setSuggestions] = useState<string[]>([]);
+  const [templateList, setTemplateList] = useState<MailTemplate[] | null>(null);
   const dirty = useRef(false);
-  /** Files being uploaded or whose upload failed (these can be retried). */
-  const [uploads, setUploads] = useState<{ file: File; failed: boolean }[]>([]);
+  const pictures = useRef(new Map<string, DraftInlineImage>());
+  const inline = useRef<DraftInlineImage[]>(seeded.inline);
+  const uploads = useSyncExternalStore(
+    props.uploads.subscribe,
+    props.uploads.snapshot,
+    props.uploads.snapshot,
+  );
 
-  function attach(send: (file: File) => Promise<Attachment>, file: File) {
-    setUploads((current) => [...current.filter((entry) => entry.file !== file), { file, failed: false }]);
-    send(file)
-      .then((uploaded) => {
-        dirty.current = true;
-        setUploads((current) => current.filter((entry) => entry.file !== file));
-        setFields((current) => ({
-          ...current,
-          attachments: [...(current.attachments ?? []), uploaded],
-        }));
-      })
-      .catch(() => {
-        setUploads((current) =>
-          current.map((entry) => (entry.file === file ? { file, failed: true } : entry)),
-        );
-      });
-  }
+  const identity = list?.find((entry) => entry.id === fields.identityId);
+  const signatureHtml = (entry: Identity | undefined) =>
+    entry ? entry.htmlSignature || textToHtml(entry.textSignature) : '';
 
   useEffect(() => {
-    void identities().then((loaded) => {
-      setList(loaded);
-      setFields((current) => {
-        if (current.identityId) return current;
-        const identity = loaded[0];
-        return {
-          ...current,
-          identityId: identity?.id ?? '',
-          text: withSignature(current.text, identity?.textSignature ?? ''),
-        };
-      });
+    let cancelled = false;
+    props.identities().then(
+      (loaded) => {
+        if (cancelled) return;
+        const wanted = seed.edit?.from?.[0]?.email.toLowerCase();
+        const chosen = loaded.find((entry) => entry.email.toLowerCase() === wanted) ?? loaded[0];
+        setList(loaded);
+        setFields((current) => ({ ...current, identityId: current.identityId || (chosen?.id ?? '') }));
+        const signature = signatureHtml(chosen);
+        const block = signature && !seed.edit ? `<div class="${SIGNATURE_CLASS}">${signature}</div>` : '';
+        const at = seed.edit ? seeded.html.length : seeded.signatureAt;
+        setInitialHtml(`${seeded.html.slice(0, at)}${block}${seeded.html.slice(at)}`);
+      },
+      () => {
+        if (!cancelled) setIdentitiesFailed(true);
+      },
+    );
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  useEffect(() => {
+    props.templates?.().then(setTemplateList, () => {
+      setTemplateList([]);
     });
-  }, [identities]);
+  }, []);
+
+  function touch(patch: Partial<ComposeFields>) {
+    dirty.current = true;
+    setStatus('idle');
+    setFields((current) => ({ ...current, ...patch }));
+  }
+
+  /** The message as it will be stored: pictures uploaded, HTML cleaned, plain-text alternative made. */
+  async function build(): Promise<ComposeFields> {
+    const editor = editorRef.current;
+    if (plain || !editor) return fields;
+    let html = editor.getHTML();
+    for (const image of inline.current)
+      html = html.split(props.blobUrl(image.blobId, image.name, image.type)).join(`cid:${image.cid}`);
+    const clean = sanitizeOutgoingHtml(html, window);
+    const found = extractInlineImages(clean, dom, () => `${crypto.randomUUID()}@nexus-mail`);
+    const dataUrls = [...clean.matchAll(/src="(data:image\/[^"]+)"/g)].map((match) => match[1] ?? '');
+    const uploaded: DraftInlineImage[] = [];
+    let withCids = found.html;
+    for (const [index, image] of found.images.entries()) {
+      const key = pictureKey(dataUrls[index] ?? '');
+      let stored = pictures.current.get(key);
+      if (!stored) {
+        const blob = await props.uploadBlob(
+          new Blob([image.bytes as BlobPart], { type: image.type }),
+          image.name,
+        );
+        stored = { ...blob, cid: image.cid };
+        pictures.current.set(key, stored);
+      }
+      withCids = withCids.split(`cid:${image.cid}`).join(`cid:${stored.cid}`);
+      uploaded.push(stored);
+    }
+    const referenced = [...inline.current, ...uploaded].filter((image) =>
+      withCids.includes(`cid:${image.cid}`),
+    );
+    return {
+      ...fields,
+      text: htmlToText(withCids, dom),
+      html: wrapOutgoingHtml(withCids),
+      inlineImages: referenced,
+    };
+  }
 
   useEffect(() => {
     if (!dirty.current) return undefined;
     const timer = setTimeout(() => {
-      const check = checkCompose(fields, list);
-      if (check.draft)
-        void composer.saveDraft(check.draft).then(() => {
-          setSaved(true);
-        });
+      void autosave();
     }, AUTOSAVE_MS);
     return () => {
       clearTimeout(timer);
     };
-  }, [fields, list, composer]);
+  }, [fields]);
 
-  const change = (key: keyof ComposeFields) => (event: { target: { value: string } }) => {
-    dirty.current = true;
-    setSaved(false);
-    setFields({ ...fields, [key]: event.target.value });
-  };
+  async function autosave(): Promise<void> {
+    try {
+      const check = checkCompose(await build(), list ?? []);
+      if (!check.draft) return;
+      await composer.saveDraft(check.draft);
+      setStatus('saved');
+    } catch (error) {
+      if (!(error instanceof JmapNetworkError)) return;
+      const built = await build();
+      await props.queue({ kind: 'draft', fields: built, identityId: fields.identityId });
+      setStatus('queued');
+    }
+  }
 
   async function send() {
     const sendAt = later ? new Date(later) : undefined;
-    const check = checkCompose(fields, list);
-    if (!check.draft) {
-      setProblem(
-        check.problem === 'invalid-recipients'
-          ? `${t.recipientsInvalid} ${check.invalid.join(', ')}`
-          : t.recipientsInvalid,
-      );
-      return;
-    }
     setBusy(true);
+    setProblem(null);
     try {
-      const { submissionId } = await composer.send(check.draft, fields.identityId, sendAt);
-      dirty.current = false;
-      onClose();
-      onSent(() => {
-        void composer.undo(submissionId).then((undone) => {
-          if (undone) onUndone();
+      const built = await build();
+      const check = checkCompose(built, list ?? []);
+      if (!check.draft) {
+        setProblem(
+          check.problem === 'invalid-recipients'
+            ? `${t.recipientsInvalid} ${check.invalid.join(', ')}`
+            : t.recipientsInvalid,
+        );
+        return;
+      }
+      if (uploads.some((job) => job.state === 'uploading')) {
+        setProblem(t.waitForUploads);
+        return;
+      }
+      try {
+        if (!props.online) throw new JmapNetworkError(new Error('offline'));
+        const { submissionId } = await composer.send(check.draft, fields.identityId, sendAt);
+        dirty.current = false;
+        props.onClose();
+        props.onSent(
+          composer.canUndo
+            ? () => {
+                void composer.undo(submissionId).then((undone) => {
+                  if (undone) props.onUndone();
+                });
+              }
+            : null,
+        );
+      } catch (error) {
+        if (!(error instanceof JmapNetworkError)) throw error;
+        await props.queue({
+          kind: 'send',
+          fields: built,
+          identityId: fields.identityId,
+          ...(sendAt ? { sendAt: sendAt.toISOString() } : {}),
         });
-      });
+        dirty.current = false;
+        props.onClose();
+        props.onQueued('send');
+      }
     } catch {
       setProblem(t.sendFailed);
     } finally {
@@ -182,70 +261,234 @@ export function ComposePanel({
     }
   }
 
+  async function close() {
+    if (dirty.current) await autosave();
+    props.onClose();
+  }
+
+  async function discard() {
+    try {
+      await composer.discard();
+    } catch (error) {
+      if (!(error instanceof JmapNetworkError)) setProblem(t.sendFailed);
+    }
+    props.onClose();
+  }
+
+  function insertTemplate(template: MailTemplate) {
+    const values = {
+      name: identity?.name ?? '',
+      email: identity?.email ?? '',
+      recipient: fields.to.split(',')[0]?.trim() ?? '',
+      date: new Date().toLocaleDateString(props.locale),
+      subject: fields.subject,
+    };
+    dirty.current = true;
+    if (plain) touch({ text: `${fields.text}${applyTemplateText(template.text, values)}` });
+    else
+      editorRef.current
+        ?.chain()
+        .focus()
+        .insertContent(applyTemplateHtml(template.html ?? textToHtml(template.text), values))
+        .run();
+  }
+
+  function switchMode(toPlain: boolean) {
+    const editor = editorRef.current;
+    if (toPlain && editor) touch({ text: htmlToText(editor.getHTML(), dom) });
+    else if (!toPlain) setInitialHtml(textToHtml(fields.text));
+    setPlain(toPlain);
+  }
+
   const input = 'w-full rounded-lg border border-line bg-canvas px-3 py-2';
+  const attachments = fields.attachments ?? [];
   return (
     <section
+      ref={root}
       role="dialog"
-      aria-modal="false"
+      aria-modal={narrow}
       aria-labelledby="nm-compose-title"
-      className="nm-enter fixed right-6 bottom-0 flex w-[min(640px,calc(100vw-2rem))] flex-col gap-2 rounded-t-2xl border border-line bg-raised p-4 shadow-xl"
+      tabIndex={-1}
+      className={`nm-enter fixed z-30 flex flex-col gap-2 border border-line bg-raised p-4 shadow-xl max-lg:inset-0 max-lg:overflow-y-auto lg:right-6 lg:bottom-0 lg:max-h-[92vh] lg:w-[min(720px,calc(100vw-2rem))] lg:overflow-y-auto lg:rounded-t-2xl`}
       onKeyDown={(event) => {
         if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) void send();
-        if (event.key === 'Escape') onClose();
+        if (event.key === 'Escape') void close();
       }}
     >
-      <h2 id="nm-compose-title" className="font-semibold">
-        {fields.subject || t.compose}
-      </h2>
-      <form
-        className="flex flex-col gap-2"
-        onSubmit={(event) => {
-          event.preventDefault();
-          void send();
-        }}
-      >
-        <label className="flex items-center gap-2">
-          <span className="w-12 text-muted">{t.from}</span>
-          <select className={input} value={fields.identityId} onChange={change('identityId')}>
-            {list.map((identity) => (
-              <option key={identity.id} value={identity.id}>
-                {formatAddress(identity)}
-              </option>
+      <div className="flex items-center justify-between gap-2">
+        <h2 id="nm-compose-title" className="font-semibold">
+          {fields.subject || t.compose}
+        </h2>
+        <button
+          type="button"
+          aria-label={t.closeSaveDraft}
+          className="rounded-lg px-2 py-1 hover:bg-hover"
+          onClick={() => void close()}
+        >
+          <span aria-hidden="true">×</span>
+        </button>
+      </div>
+      {identitiesFailed ? (
+        <p role="alert" className="text-danger">
+          {t.identitiesUnavailable}
+        </p>
+      ) : list === null ? (
+        <p role="status" className="text-muted">
+          {t.loading}
+        </p>
+      ) : list.length === 0 ? (
+        <p role="alert" className="text-danger">
+          {t.noIdentity}
+        </p>
+      ) : (
+        <form
+          className="flex flex-col gap-2"
+          onSubmit={(event) => {
+            event.preventDefault();
+            void send();
+          }}
+        >
+          <label className="flex items-center gap-2">
+            <span className="w-12 text-muted">{t.from}</span>
+            <select
+              className={input}
+              value={fields.identityId}
+              onChange={(event) => {
+                touch({ identityId: event.target.value });
+                const chosen = list.find((entry) => entry.id === event.target.value);
+                if (editorRef.current && !seed.edit) setSignature(editorRef.current, signatureHtml(chosen));
+              }}
+            >
+              {list.map((entry) => (
+                <option key={entry.id} value={entry.id}>
+                  {formatAddress(entry)}
+                </option>
+              ))}
+            </select>
+          </label>
+          {(['to', 'cc', 'bcc'] as const).map((key) => (
+            <label key={key} className="flex items-center gap-2">
+              <span className="w-12 text-muted">{t[key]}</span>
+              <input
+                className={input}
+                value={fields[key]}
+                {...(props.suggest ? { list: 'nm-contacts' } : {})}
+                autoComplete="email"
+                {...(key === 'to' ? { 'data-autofocus': true } : {})}
+                onChange={(event) => {
+                  touch({ [key]: event.target.value });
+                  const last = event.target.value.split(',').at(-1)?.trim() ?? '';
+                  if (props.suggest && last.length >= 2) void props.suggest(last).then(setSuggestions);
+                }}
+              />
+            </label>
+          ))}
+          <datalist id="nm-contacts">
+            {suggestions.map((address) => (
+              <option key={address} value={address} />
             ))}
-          </select>
-        </label>
-        {(['to', 'cc', 'bcc'] as const).map((key) => (
-          <label key={key} className="flex items-center gap-2">
-            <span className="w-12 text-muted">{t[key]}</span>
+          </datalist>
+          <label className="flex items-center gap-2">
+            <span className="w-12 text-muted">{t.subject}</span>
             <input
               className={input}
-              value={fields[key]}
-              {...(suggest ? { list: 'nm-contacts' } : {})}
-              autoComplete="email"
+              value={fields.subject}
               onChange={(event) => {
-                change(key)(event);
-                const last = event.target.value.split(',').at(-1)?.trim() ?? '';
-                if (suggest && last.length >= 2) void suggest(last).then(setSuggestions);
+                touch({ subject: event.target.value });
               }}
             />
           </label>
-        ))}
-        <datalist id="nm-contacts">
-          {suggestions.map((address) => (
-            <option key={address} value={address} />
-          ))}
-        </datalist>
-        <label className="flex items-center gap-2">
-          <span className="w-12 text-muted">{t.subject}</span>
-          <input className={input} value={fields.subject} onChange={change('subject')} />
-        </label>
-        <textarea
-          aria-label={t.compose}
-          className={`${input} min-h-60`}
-          value={fields.text}
-          onChange={change('text')}
-        />
-        {upload ? (
+          <div className="flex flex-wrap items-center gap-3">
+            <button
+              type="button"
+              aria-expanded={advanced}
+              className="text-accent"
+              onClick={() => {
+                setAdvanced(!advanced);
+              }}
+            >
+              {t.messageOptions}
+            </button>
+            <MenuButton
+              label={t.templates}
+              items={(templateList ?? []).map((template) => ({ id: template.id, label: template.name }))}
+              disabled={props.templates === null}
+              onSelect={(id) => {
+                const template = templateList?.find((entry) => entry.id === id);
+                if (template) insertTemplate(template);
+              }}
+            />
+            <button
+              type="button"
+              aria-pressed={plain}
+              className="text-accent"
+              onClick={() => {
+                switchMode(!plain);
+              }}
+            >
+              {plain ? t.richText : t.plainText}
+            </button>
+          </div>
+          {advanced ? (
+            <div className="flex flex-wrap items-end gap-3 rounded-lg bg-subtle p-3">
+              <label className="flex flex-col gap-1">
+                <span className="text-muted">{t.replyTo}</span>
+                <input
+                  className={input}
+                  value={fields.replyTo ?? ''}
+                  onChange={(event) => {
+                    touch({ replyTo: event.target.value });
+                  }}
+                />
+              </label>
+              <label className="flex flex-col gap-1">
+                <span className="text-muted">{t.importance}</span>
+                <select
+                  className={input}
+                  value={fields.importance ?? 'normal'}
+                  onChange={(event) => {
+                    touch({ importance: event.target.value as Importance });
+                  }}
+                >
+                  <option value="high">{t.importanceHigh}</option>
+                  <option value="normal">{t.importanceNormal}</option>
+                  <option value="low">{t.importanceLow}</option>
+                </select>
+              </label>
+              <label className="flex items-center gap-2">
+                <input
+                  type="checkbox"
+                  checked={fields.readReceipt ?? false}
+                  onChange={(event) => {
+                    touch({ readReceipt: event.target.checked });
+                  }}
+                />
+                <span>{t.requestReceipt}</span>
+              </label>
+            </div>
+          ) : null}
+          {plain ? (
+            <textarea
+              aria-label={t.messageBody}
+              className={`${input} min-h-60`}
+              value={fields.text}
+              onChange={(event) => {
+                touch({ text: event.target.value });
+              }}
+            />
+          ) : initialHtml === null ? null : (
+            <RichEditor
+              t={t}
+              initialHtml={initialHtml}
+              editorRef={editorRef}
+              onChange={() => {
+                dirty.current = true;
+                setStatus('idle');
+                setFields((current) => ({ ...current }));
+              }}
+              onProblem={setProblem}
+            />
+          )}
           <div className="flex flex-wrap items-center gap-2">
             <label className="cursor-pointer rounded-lg px-3 py-1 text-accent hover:bg-hover">
               {t.attach}
@@ -256,87 +499,128 @@ export function ComposePanel({
                 onChange={(event) => {
                   const files = [...(event.target.files ?? [])];
                   event.target.value = '';
-                  for (const file of files) attach(upload, file);
+                  for (const file of files)
+                    props.uploads.add(file, (uploaded) => {
+                      dirty.current = true;
+                      setFields((current) => ({
+                        ...current,
+                        attachments: [
+                          ...(current.attachments ?? []),
+                          {
+                            blobId: uploaded.blobId,
+                            type: uploaded.type,
+                            name: uploaded.name,
+                            size: uploaded.size,
+                          },
+                        ],
+                      }));
+                    });
                 }}
               />
             </label>
-            {uploads.map(({ file, failed }) => (
+            {uploads.map((job) => (
               <span
-                key={`${file.name}-${String(file.lastModified)}`}
-                role={failed ? 'alert' : 'status'}
-                className="flex items-center gap-1 rounded-full bg-subtle px-3 py-1 text-muted"
+                key={job.id}
+                role={job.state === 'failed' ? 'alert' : 'status'}
+                className="flex items-center gap-2 rounded-full bg-subtle px-3 py-1"
               >
-                {file.name} — {failed ? t.attachFailed : t.uploading}
-                {failed ? (
+                {job.file.name} —{' '}
+                {job.state === 'failed' ? (
+                  job.problem === 'too-large' ? (
+                    t.attachTooLarge
+                  ) : (
+                    t.attachFailed
+                  )
+                ) : (
+                  <progress
+                    max={job.total}
+                    value={job.loaded}
+                    aria-label={`${t.uploading} ${job.file.name}`}
+                  />
+                )}
+                {job.problem === 'failed' ? (
                   <button
                     type="button"
                     className="font-semibold text-accent"
                     onClick={() => {
-                      attach(upload, file);
+                      props.uploads.retry(job.id);
                     }}
                   >
                     {t.retry}
                   </button>
                 ) : null}
+                <button
+                  type="button"
+                  aria-label={`${t.cancel} ${job.file.name}`}
+                  onClick={() => {
+                    props.uploads.remove(job.id);
+                  }}
+                >
+                  <span aria-hidden="true">×</span>
+                </button>
               </span>
             ))}
-            {(fields.attachments ?? []).map((attachment) => (
+            {attachments.map((attachment) => (
               <span
                 key={attachment.blobId}
                 className="flex items-center gap-1 rounded-full bg-subtle px-3 py-1"
               >
-                {attachment.name}
+                {attachment.name}{' '}
+                <span className="text-muted">{fileSize(attachment.size, props.locale)}</span>
                 <button
                   type="button"
                   aria-label={`${t.removeAttachment} ${attachment.name}`}
                   onClick={() => {
-                    dirty.current = true;
-                    setFields((current) => ({
-                      ...current,
-                      attachments: (current.attachments ?? []).filter(
-                        (entry) => entry.blobId !== attachment.blobId,
-                      ),
-                    }));
+                    touch({ attachments: attachments.filter((entry) => entry.blobId !== attachment.blobId) });
                   }}
                 >
-                  ×
+                  <span aria-hidden="true">×</span>
                 </button>
               </span>
             ))}
           </div>
-        ) : null}
-        {problem ? (
-          <p role="alert" className="text-danger">
-            {problem}
-          </p>
-        ) : null}
-        <div className="flex items-center gap-2">
-          <button
-            type="submit"
-            disabled={busy}
-            className="rounded-xl bg-accent px-5 py-2 font-semibold text-on-accent disabled:opacity-50"
-          >
-            {later ? t.schedule : t.send}
-          </button>
-          <label className="flex items-center gap-2">
-            <span className="text-muted">{t.sendLater}</span>
-            <input
-              type="datetime-local"
-              value={later}
-              className="rounded-lg border border-line bg-canvas px-2 py-1"
-              onChange={(event) => {
-                setLater(event.target.value);
-              }}
-            />
-          </label>
-          <span className="ml-auto text-muted" role="status">
-            {saved ? t.draftSaved : ''}
-          </span>
-          <button type="button" className="rounded-lg px-3 py-2 hover:bg-hover" onClick={onClose}>
-            {t.discard}
-          </button>
-        </div>
-      </form>
+          {!props.online ? (
+            <p role="status" className="text-muted">
+              {t.composeOffline}
+            </p>
+          ) : null}
+          {problem ? (
+            <p role="alert" className="text-danger">
+              {problem}
+            </p>
+          ) : null}
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="submit"
+              disabled={busy}
+              className="rounded-xl bg-accent px-5 py-2 font-semibold text-on-accent disabled:opacity-50"
+            >
+              {later ? t.schedule : t.send}
+            </button>
+            <label className="flex items-center gap-2">
+              <span className="text-muted">{t.sendLater}</span>
+              <input
+                type="datetime-local"
+                value={later}
+                className="rounded-lg border border-line bg-canvas px-2 py-1"
+                onChange={(event) => {
+                  setLater(event.target.value);
+                }}
+              />
+            </label>
+            <span className="ml-auto text-muted" role="status">
+              {status === 'saved' ? t.draftSaved : status === 'queued' ? t.draftSavedLocally : ''}
+            </span>
+            <button
+              type="button"
+              className="rounded-lg px-3 py-2 hover:bg-hover"
+              onClick={() => void discard()}
+            >
+              {t.discard}
+            </button>
+          </div>
+        </form>
+      )}
     </section>
   );
 }

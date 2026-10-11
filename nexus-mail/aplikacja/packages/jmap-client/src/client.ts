@@ -251,12 +251,14 @@ export class JmapClient {
     accountId: Id,
     data: Blob | Uint8Array,
     type: string,
+    signal?: AbortSignal,
   ): Promise<{ blobId: Id; type: string; size: number }> {
     const session = await this.connect();
     const response = await this.authorizedFetch(expandTemplate(session.uploadUrl, { accountId }), {
       method: 'POST',
       headers: { 'content-type': type },
       body: data as BodyInit,
+      ...(signal ? { signal } : {}),
     });
     if (!response.ok) throw await JmapClient.failure(response);
     return (await response.json()) as { blobId: Id; type: string; size: number };

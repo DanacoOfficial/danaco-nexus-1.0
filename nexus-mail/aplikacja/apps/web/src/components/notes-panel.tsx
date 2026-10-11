@@ -3,15 +3,18 @@
 import type { Note, NotesApi } from '@nexus-mail/jmap-client';
 import { useCallback, useEffect, useState } from 'react';
 import type { MessageKey } from '../i18n/messages';
+import { panelFrame } from './panel-frame';
 
 export interface NotesPanelProps {
   t: Record<MessageKey, string>;
   api: Pick<NotesApi, 'list' | 'save' | 'remove'>;
   onClose: () => void;
+  /** A page of the app instead of a floating window. */
+  embedded?: boolean;
 }
 
 /** Notes kept in the Notes folder: list, write, edit and remove. */
-export function NotesPanel({ t, api, onClose }: NotesPanelProps) {
+export function NotesPanel({ t, api, onClose, embedded }: NotesPanelProps) {
   const [notes, setNotes] = useState<Note[] | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
   const [editing, setEditing] = useState<string | undefined>(undefined);
@@ -42,9 +45,11 @@ export function NotesPanel({ t, api, onClose }: NotesPanelProps) {
   const input = 'rounded-lg border border-line bg-canvas px-3 py-2';
   return (
     <section
-      role="dialog"
       aria-labelledby="nm-notes-title"
-      className="nm-enter fixed top-16 right-6 flex max-h-[80vh] w-[min(560px,calc(100vw-2rem))] flex-col gap-3 overflow-auto rounded-2xl border border-line bg-raised p-5 shadow-xl"
+      {...panelFrame(
+        embedded,
+        'nm-enter fixed top-16 right-6 flex max-h-[80vh] w-[min(560px,calc(100vw-2rem))] flex-col gap-3 overflow-auto rounded-2xl border border-line bg-raised p-5 shadow-xl',
+      )}
     >
       <h2 id="nm-notes-title" className="text-lg font-semibold">
         {t.notes}

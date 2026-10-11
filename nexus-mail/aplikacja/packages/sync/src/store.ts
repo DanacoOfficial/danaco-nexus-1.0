@@ -12,7 +12,11 @@ export type DataType =
   | 'CalendarEvent'
   | 'AddressBook'
   | 'ContactCard'
-  | 'FileNode';
+  | 'FileNode'
+  /** A message opened in full (bodies and attachment list), kept for reading offline. */
+  | 'EmailBody'
+  /** A message waiting to be sent or saved as a draft (see `Outbox`). */
+  | 'Outbox';
 
 export interface StoredObject {
   id: string;
@@ -29,6 +33,8 @@ export interface PendingOperation {
   destroy: boolean;
   createdAt: number;
   attempts: number;
+  /** Data of operations that are not patches of a server object (outgoing messages). */
+  payload?: unknown;
 }
 
 export interface Store {
@@ -96,6 +102,9 @@ export class MemoryStore implements Store {
   }
 
   enqueue(operation: PendingOperation): Promise<void> {
+    // The same id replaces the entry, as `put` does in the IndexedDB store.
+    const index = this.queue.findIndex((entry) => entry.id === operation.id);
+    if (index >= 0) this.queue.splice(index, 1);
     this.queue.push(structuredClone(operation));
     return Promise.resolve();
   }

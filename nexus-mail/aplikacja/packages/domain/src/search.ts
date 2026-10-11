@@ -1,16 +1,16 @@
 import type { EmailFilterCondition, Filter } from '@nexus-mail/jmap-client';
 
 /**
- * Search box syntax of Nexus Mail, modelled on Gmail and Outlook:
- *   from:anna  to:jan  cc:x  bcc:x  subject:"umowa najmu"  has:attachment  is:unread  is:read
- *   is:flagged  is:draft  in:<mailbox>  before:2026-01-31  after:2026-01-01  newer_than:7d
- *   older_than:1m  larger:5M  smaller:100K  -from:spam  (negation)  OR between terms
- * Remaining words search the whole message. Unknown operators are searched as text, never dropped.
+ * Search syntax as in Gmail and Outlook: from: to: cc: bcc: subject: has:attachment is:unread
+ * label:name in:folder before: after: newer_than:7d larger:5M, -negation, OR. Other words search
+ * the whole message; an unknown operator is searched as text, never dropped.
  */
 
 export interface SearchContext {
   /** Resolves `in:` names (role or display name, case-insensitive) to mailbox ids. */
   mailboxId: (name: string) => string | undefined;
+  /** Resolves `label:` names (category name or id, case-insensitive) to the keyword that marks them. */
+  labelKeyword?: (name: string) => string | undefined;
   now: Date;
 }
 
@@ -78,8 +78,14 @@ function condition(token: Token, context: SearchContext): EmailFilterCondition |
       if (flag === 'read') return { hasKeyword: '$seen' };
       if (flag === 'flagged' || flag === 'starred') return { hasKeyword: '$flagged' };
       if (flag === 'draft') return { hasKeyword: '$draft' };
+      if (flag === 'pinned') return { hasKeyword: '$pinned' };
+      if (flag === 'snoozed') return { hasKeyword: '$snoozed' };
       if (flag === 'answered') return { hasKeyword: '$answered' };
       return null;
+    }
+    case 'label': {
+      const keyword = context.labelKeyword?.(value);
+      return keyword ? { hasKeyword: keyword } : null;
     }
     case 'in': {
       const id = context.mailboxId(value);

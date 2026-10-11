@@ -190,9 +190,16 @@ export function sanitizeEmailHtml(html: string, window: WindowLike, options: San
  * The document placed in the sandboxed iframe's `srcdoc`: its own CSP forbids scripts and any
  * network access except images from the given origin (the image proxy).
  */
-export function frameDocument(body: string, imageOrigin: string, colorScheme: 'light' | 'dark'): string {
+export function frameDocument(
+  body: string,
+  imageOrigin: string,
+  colorScheme: 'light' | 'dark',
+  /** A fixed script (the print dialog) allowed by its SHA-256 hash; no other script can run. */
+  script?: { source: string; hash: string },
+): string {
   const csp = [
     "default-src 'none'",
+    ...(script ? [`script-src 'sha256-${script.hash}'`] : []),
     `img-src data: blob: ${imageOrigin}`,
     "style-src 'unsafe-inline'",
     'font-src data:',
@@ -205,7 +212,7 @@ export function frameDocument(body: string, imageOrigin: string, colorScheme: 'l
     `<meta name="color-scheme" content="${colorScheme}">` +
     `<meta name="referrer" content="no-referrer">` +
     `<style>html,body{margin:0;padding:0;overflow-wrap:anywhere}body{padding:16px;font:15px/1.5 Figtree,system-ui,sans-serif}img{max-width:100%;height:auto}</style>` +
-    `</head><body>${body}</body></html>`
+    `</head><body>${body}${script ? `<script>${script.source}</script>` : ''}</body></html>`
   );
 }
 

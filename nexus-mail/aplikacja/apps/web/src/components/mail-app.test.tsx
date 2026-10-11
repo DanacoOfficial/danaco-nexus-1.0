@@ -14,6 +14,7 @@ const hoisted = vi.hoisted(() => ({
   opened: [] as string[],
   push: null as unknown,
   enable: vi.fn(),
+  outbox: [] as unknown[],
 }));
 
 vi.mock('@nexus-mail/jmap-client', async (original) => ({
@@ -60,8 +61,36 @@ vi.mock('@nexus-mail/sync', () => ({
     open: () => Promise.resolve({ close: () => undefined }),
     databaseName: (accountId: string) => `nexus-mail:${accountId}`,
   },
-  SyncEngine: class {},
+  SyncEngine: class {
+    cacheBody = () => Promise.resolve();
+    cachedBody = () => Promise.resolve(undefined);
+    localEmails = () => Promise.resolve([]);
+  },
+  Outbox: class {
+    list = () => Promise.resolve(hoisted.outbox);
+    flush = () => Promise.resolve({ delivered: [], failed: [], offline: false });
+    put = () => Promise.resolve();
+    remove = () => Promise.resolve();
+    retry = () => Promise.resolve();
+  },
 }));
+
+vi.mock('./rich-editor', async () => {
+  const react = await import('react');
+  interface FakeProps {
+    t: Record<string, string>;
+    initialHtml: string;
+    editorRef: { current: unknown };
+    onChange: () => void;
+  }
+  return {
+    setSignature: vi.fn(),
+    RichEditor: ({ t: texts, initialHtml, editorRef, onChange }: FakeProps) => {
+      editorRef.current = { getHTML: () => initialHtml };
+      return react.createElement('textarea', { 'aria-label': texts['messageBody'], onChange });
+    },
+  };
+});
 
 class FakeController {
   state: MailState = INITIAL_STATE;
@@ -88,15 +117,29 @@ class FakeController {
   loadMore = this.record('loadMore');
   open = this.record('open');
   select = this.record('select');
+  selectAll = this.record('selectAll');
+  selectAllInFolder = this.record('selectAllInFolder');
+  clearSelection = this.record('clearSelection');
+  step = this.record('step');
   move = this.record('move');
   moveToRole = this.record('moveToRole');
   toggleFlag = this.record('toggleFlag');
+  togglePin = this.record('togglePin');
+  toggleCategory = this.record('toggleCategory');
+  setFollowUp = this.record('setFollowUp');
+  snooze = this.record('snooze');
+  wakeSnoozed = this.record('wakeSnoozed');
+  reportPhishing = this.record('reportPhishing');
   setKeyword = this.record('setKeyword');
+  setOnline = this.record('setOnline');
+  refresh = this.record('refresh');
+  setOutbox = this.record('setOutbox');
   onStateChange = this.record('onStateChange');
+  createFolder = this.record('createFolder');
   identities = () => Promise.resolve([{ id: 'i1', name: 'Jan', email: 'jan@example.com' }]);
   mailbox = (role: string) => this.state.mailboxes.find((entry) => entry.role === role);
   dismissRejected = () => {
-    this.set({ rejected: 0 });
+    this.set({ rejected: 0, rejections: [] });
   };
 }
 
@@ -184,16 +227,24 @@ beforeAll(() => {
 let controller: FakeController;
 const stop = vi.fn();
 
+const account = {
+  accountId: 'acc',
+  emails: () => Promise.resolve({ list: [] }),
+  conversation: () => Promise.resolve([]),
+  vacation: () => Promise.resolve(undefined),
+  setVacation: () => Promise.resolve(),
+  sieveScript: () => Promise.resolve(null),
+  saveSieveScript: () => Promise.resolve(),
+};
+
 beforeEach(() => {
   hoisted.accounts = [];
   hoisted.opened = [];
+  hoisted.outbox = [];
+  window.history.replaceState(null, '', '#/mail/list');
   controller = new FakeController();
   hoisted.controller = controller;
-  hoisted.open.mockResolvedValue({
-    accountId: 'acc',
-    emails: () => Promise.resolve({ list: [] }),
-    conversation: () => Promise.resolve([]),
-  });
+  hoisted.open.mockResolvedValue(account);
   hoisted.subscribe.mockImplementation(
     (_client: unknown, options: { onStateChange: (change: unknown) => void }) => {
       options.onStateChange({ changed: {} });
@@ -239,51 +290,64 @@ const email = {
   preview: 'p',
   hasAttachment: false,
   textBody: [],
+  htmlBody: [],
   bodyValues: {},
   attachments: [],
 } as never;
+
+const folders = () => [
+  mailbox('i', 'inbox', 'Odebrane'),
+  mailbox('d', 'drafts', 'Szkice'),
+  mailbox('s', 'sent', 'Wysłane'),
+];
+
+async function started() {
+  await waitFor(() => {
+    expect(controller.calls.some(([name]) => name === 'start')).toBe(true);
+  });
+}
 
 describe('mail app', () => {
   it('connects, lists, searches and handles keyboard shortcuts', async () => {
     const assign = vi.fn();
     vi.stubGlobal('location', { ...window.location, origin: 'https://mail.example.com', assign });
     render(<MailApp email="jan@example.com" name="Jan" locale="pl" />);
-    await waitFor(() => {
-      expect(controller.calls.some(([name]) => name === 'start')).toBe(true);
-    });
+    await started();
     expect(controller.calls).toContainEqual(['onStateChange', { changed: {} }]);
     controller.set({
-      mailboxes: [
-        mailbox('i', 'inbox', 'Odebrane'),
-        mailbox('d', 'drafts', 'Szkice'),
-        mailbox('s', 'sent', 'Wysłane'),
-      ],
+      mailboxes: folders(),
       mailboxId: 'i',
       ids: ['e1'],
       emails: { e1: email },
       online: false,
       error: 'zepsute',
     });
-    expect(await screen.findByText(t.offline)).toBeTruthy();
+    expect(await screen.findByText(t.offline, { exact: false })).toBeTruthy();
     expect(screen.getByText(`${t.error}: zepsute`)).toBeTruthy();
     fireEvent.click(screen.getByText('Szkice'));
     expect(controller.calls).toContainEqual(['openMailbox', 'd']);
     fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'from:anna' } });
     fireEvent.submit(screen.getByRole('search'));
     expect(controller.calls).toContainEqual(['search', 'from:anna']);
-    for (const key of ['e', '#', 's', '/', 'x']) fireEvent.keyDown(window, { key });
+    for (const key of ['e', '#', 's', 'p', 'j', 'k', 'x', '/']) fireEvent.keyDown(window, { key });
+    fireEvent.keyDown(window, { key: 'Delete' });
+    fireEvent.keyDown(window, { key: 'Shift' });
     expect(controller.calls.map(([name]) => name)).toEqual(
-      expect.arrayContaining(['moveToRole', 'toggleFlag']),
+      expect.arrayContaining(['moveToRole', 'toggleFlag', 'togglePin', 'step']),
     );
     expect(document.activeElement?.id).toBe('nm-search');
+    const before = controller.calls.length;
     fireEvent.keyDown(document.activeElement!, { key: 'e' });
+    expect(controller.calls).toHaveLength(before);
     fireEvent.keyDown(window, { key: 'c' });
     expect(await screen.findByRole('dialog')).toBeTruthy();
-    fireEvent.click(screen.getByText(t.discard));
-    expect(screen.queryByRole('dialog')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: t.discard }));
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog')).toBeNull();
+    });
     fireEvent.click(screen.getByText(t.compose));
-    expect(screen.getByRole('dialog')).toBeTruthy();
-    fireEvent.click(screen.getByText(t.discard));
+    expect(await screen.findByRole('dialog')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: t.discard }));
     const deleted: string[] = [];
     vi.stubGlobal('indexedDB', {
       deleteDatabase: (name: string) => {
@@ -302,7 +366,32 @@ describe('mail app', () => {
     vi.stubGlobal('indexedDB', {});
   });
 
-  it('links to the mail settings on the same host only when they are configured', () => {
+  it('moves between the modules through the address and the keyboard', async () => {
+    render(<MailApp email="jan@example.com" name="Jan" locale="pl" />);
+    await started();
+    controller.set({ mailboxes: folders(), mailboxId: 'i' });
+    fireEvent.click(await screen.findByRole('button', { name: t.notes }));
+    expect(window.location.hash).toBe('#/notes');
+    expect(await screen.findByRole('heading', { name: t.notes })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: t.close }));
+    await waitFor(() => {
+      expect(window.location.hash).toBe('#/mail/list');
+    });
+    fireEvent.keyDown(window, { key: 'g' });
+    fireEvent.keyDown(window, { key: 's' });
+    expect(await screen.findByRole('heading', { name: t.settingsAppearance })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: t.settingsSending }));
+    expect(await screen.findByRole('heading', { name: t.settingsSending })).toBeTruthy();
+    fireEvent.keyDown(window, { key: 'g' });
+    fireEvent.keyDown(window, { key: 'i' });
+    await waitFor(() => {
+      expect(controller.calls).toContainEqual(['openMailbox', 'i']);
+    });
+    expect(screen.getByRole('searchbox')).toBeTruthy();
+  });
+
+  it('links to the mailbox settings on the same host only when they are configured', async () => {
+    window.history.replaceState(null, '', '#/settings/identities');
     const { unmount } = render(
       <MailApp
         email="jan@example.com"
@@ -311,26 +400,25 @@ describe('mail app', () => {
         settingsUrl="https://poczta.example.com/ustawienia"
       />,
     );
-    expect(screen.getByText(t.mailboxSettings).getAttribute('href')).toBe(
+    expect((await screen.findByText(t.mailboxSettings)).getAttribute('href')).toBe(
       'https://poczta.example.com/ustawienia',
     );
     unmount();
     render(<MailApp email="jan@example.com" name="Jan" locale="pl" />);
+    await screen.findByRole('heading', { name: t.settingsIdentities });
+    await waitFor(() => {
+      expect(screen.queryByText(t.loading)).toBeNull();
+    });
     expect(screen.queryByText(t.mailboxSettings)).toBeNull();
   });
 
   it('opens the reader, acts on the message and shows the undo toast', async () => {
+    hoisted.open.mockResolvedValue({ ...account, conversation: () => Promise.resolve([email]) });
     render(<MailApp email="jan@example.com" name="" locale="en" />);
-    await waitFor(() => {
-      expect(controller.calls.length).toBeGreaterThan(0);
-    });
+    await started();
     expect(screen.getByText('jan@example.com')).toBeTruthy();
     controller.set({
-      mailboxes: [
-        mailbox('i', 'inbox', 'Inbox'),
-        mailbox('d', 'drafts', 'Drafts'),
-        mailbox('s', 'sent', 'Sent'),
-      ],
+      mailboxes: folders(),
       ids: ['e1', 'gone'],
       emails: { e1: email },
       active: 'e1',
@@ -338,80 +426,80 @@ describe('mail app', () => {
     });
     const en = messages('en');
     expect(await screen.findByRole('heading', { name: 'Plan' })).toBeTruthy();
-    for (const label of [en.archive, en.delete, en.spam, en.flag, en.markUnread])
-      fireEvent.click(screen.getByText(label));
-    expect(controller.calls).toContainEqual(['setKeyword', ['e1'], '$seen', false]);
+    const toolbar = await screen.findByRole('toolbar', { name: en.messageActions });
     await waitFor(() => {
-      expect((screen.getByText(en.reply) as HTMLButtonElement).disabled).toBe(true);
+      expect(toolbar.querySelector('button[disabled]')).toBeNull();
     });
+    for (const label of [en.archive, en.delete, en.spam, en.flag, en.markUnread, en.pin])
+      fireEvent.click(screen.getByRole('button', { name: label }));
+    expect(controller.calls).toContainEqual(['setKeyword', ['e1'], '$seen', false]);
+    expect(controller.calls).toContainEqual(['moveToRole', 'archive', ['e1']]);
+    expect(controller.calls).toContainEqual(['togglePin', ['e1']]);
   });
 
-  it('replies, forwards, sends and undoes from the toast', async () => {
+  it('replies, forwards, sends and undoes from the toast, and opens the dialogs', async () => {
     const submit = vi.fn(() => Promise.resolve('sub1'));
     hoisted.open.mockResolvedValue({
-      accountId: 'acc',
-      emails: () => Promise.resolve({ list: [email] }),
+      ...account,
       conversation: () => Promise.resolve([email]),
       saveDraft: () => Promise.resolve('d1'),
       submit,
       cancelSubmission: () => Promise.resolve(true),
       updateEmails: () => Promise.resolve({}),
-      vacation: () => Promise.resolve(undefined),
-      setVacation: () => Promise.resolve(),
-      sieveScript: () => Promise.resolve(null),
-      saveSieveScript: () => Promise.resolve(),
+      destroyEmails: () => Promise.resolve({}),
     });
     render(<MailApp email="jan@example.com" name="Jan" locale="pl" />);
+    await started();
+    controller.set({ mailboxes: folders(), ids: ['e1'], emails: { e1: email }, active: 'e1' });
+    const toolbar = await screen.findByRole('toolbar', { name: t.messageActions });
     await waitFor(() => {
-      expect(controller.calls.length).toBeGreaterThan(0);
+      expect(toolbar.querySelector('button[disabled]')).toBeNull();
     });
-    controller.set({
-      mailboxes: [
-        mailbox('i', 'inbox', 'Odebrane'),
-        mailbox('d', 'drafts', 'Szkice'),
-        mailbox('s', 'sent', 'Wysłane'),
-      ],
-      ids: ['e1'],
-      emails: { e1: email },
-      active: 'e1',
-    });
-    await waitFor(() => {
-      expect((screen.getByText(t.forward) as HTMLButtonElement).disabled).toBe(false);
-    });
-    fireEvent.click(screen.getByText(t.forward));
+    fireEvent.click(screen.getByRole('button', { name: t.forward }));
     expect((await screen.findByRole('dialog')).textContent).toContain('Fwd: Plan');
-    fireEvent.click(screen.getByText(t.discard));
-    fireEvent.click(screen.getByText(t.reply));
+    fireEvent.click(screen.getByRole('button', { name: t.discard }));
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog')).toBeNull();
+    });
+    fireEvent.click(screen.getByRole('button', { name: t.reply }));
     const dialog = await screen.findByRole('dialog');
-    expect(dialog.textContent).toContain('Re: Plan');
     await screen.findByText('Jan <jan@example.com>');
-    fireEvent.click(screen.getByText(t.send));
+    expect(dialog.querySelector<HTMLInputElement>('input[value="Re: Plan"]')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: t.send }));
     expect(await screen.findByText(t.sent)).toBeTruthy();
-    fireEvent.click(screen.getByText(t.undo));
+    fireEvent.click(screen.getByRole('button', { name: t.undo }));
     expect(await screen.findByText(t.undone)).toBeTruthy();
-    expect(screen.queryByText(t.undo)).toBeNull();
-    fireEvent.click(screen.getByLabelText('×'));
-    expect(screen.queryByText(t.undone)).toBeNull();
-
-    fireEvent.click(screen.getByRole('button', { name: t.vacation }));
-    expect(await screen.findByRole('heading', { name: t.vacation })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: t.undo })).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: t.close }));
-    expect(screen.queryByRole('heading', { name: t.vacation })).toBeNull();
+    expect(screen.queryByText(t.undone)).toBeNull();
 
     fireEvent.keyDown(window, { key: '?' });
     const help = await screen.findByRole('heading', { name: t.shortcuts });
     expect(screen.getByText('Ctrl + Enter')).toBeTruthy();
-    fireEvent.keyDown(help, { key: 'Escape' });
+    fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' });
     expect(screen.queryByRole('heading', { name: t.shortcuts })).toBeNull();
     fireEvent.keyDown(window, { key: '?' });
-    fireEvent.keyDown(await screen.findByRole('heading', { name: t.shortcuts }), { key: 'x' });
-    fireEvent.click(screen.getAllByRole('button', { name: t.close }).at(-1)!);
-    expect(screen.queryByRole('heading', { name: t.shortcuts })).toBeNull();
-
-    fireEvent.click(screen.getByRole('button', { name: t.rules }));
-    expect(await screen.findByRole('heading', { name: t.rules })).toBeTruthy();
+    expect(await screen.findByRole('heading', { name: t.shortcuts })).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: t.close }));
-    expect(screen.queryByRole('heading', { name: t.rules })).toBeNull();
+    expect(screen.queryByRole('heading', { name: t.shortcuts })).toBeNull();
+    expect(help).toBeTruthy();
+  });
+
+  it('opens a draft from the Drafts folder in the composer', async () => {
+    const draft = {
+      ...(email as object),
+      id: 'e2',
+      keywords: { $draft: true },
+      subject: 'Szkic',
+      mailboxIds: { d: true },
+    } as never;
+    hoisted.open.mockResolvedValue({ ...account, emails: () => Promise.resolve({ list: [draft] }) });
+    render(<MailApp email="jan@example.com" name="Jan" locale="pl" />);
+    await started();
+    controller.set({ mailboxes: folders(), mailboxId: 'd', ids: ['e2'], emails: { e2: draft } });
+    fireEvent.click(await screen.findByRole('option', { name: /Szkic/ }));
+    expect(await screen.findByRole('dialog')).toBeTruthy();
+    expect(((await screen.findByLabelText(t.subject)) as HTMLInputElement).value).toBe('Szkic');
   });
 
   it('keeps one draft per compose window while mailbox counts change', async () => {
@@ -419,28 +507,15 @@ describe('mail app', () => {
     const saveDraft = vi.fn((_draft: unknown, _folder: string, id?: string) =>
       Promise.resolve(id ?? `d${String(++created)}`),
     );
-    hoisted.open.mockResolvedValue({
-      accountId: 'acc',
-      emails: () => Promise.resolve({ list: [] }),
-      conversation: () => Promise.resolve([]),
-      saveDraft,
-    });
+    hoisted.open.mockResolvedValue({ ...account, saveDraft, destroyEmails: () => Promise.resolve({}) });
     render(<MailApp email="jan@example.com" name="Jan" locale="pl" />);
-    await waitFor(() => {
-      expect(controller.calls.length).toBeGreaterThan(0);
-    });
-    const folders = () => [
-      mailbox('i', 'inbox', 'Odebrane'),
-      mailbox('d', 'drafts', 'Szkice'),
-      mailbox('s', 'sent', 'Wysłane'),
-    ];
+    await started();
     controller.set({ mailboxes: folders() });
     const typeSubject = async (subject: string, saves: number) => {
-      const dialog = await screen.findByRole('dialog');
+      await screen.findByRole('dialog');
       await screen.findByText('Jan <jan@example.com>');
-      const [to, , , subjectInput] = dialog.querySelectorAll('input');
-      fireEvent.change(to!, { target: { value: 'anna@example.com' } });
-      fireEvent.change(subjectInput!, { target: { value: subject } });
+      fireEvent.change(screen.getByLabelText(t.to), { target: { value: 'anna@example.com' } });
+      fireEvent.change(screen.getByLabelText(t.subject), { target: { value: subject } });
       await waitFor(
         () => {
           expect(saveDraft).toHaveBeenCalledTimes(saves);
@@ -450,12 +525,13 @@ describe('mail app', () => {
     };
     fireEvent.keyDown(window, { key: 'c' });
     await typeSubject('Pierwszy', 1);
-    // New counts of the folders (a new state object) must not start a second draft.
     controller.set({ mailboxes: folders() });
     await typeSubject('Pierwszy szkic', 2);
     expect(saveDraft.mock.calls.map((call) => call[2])).toEqual([undefined, 'd1']);
-    fireEvent.click(screen.getByText(t.discard));
-    // A new window is a new message: it does not replace the first window's draft.
+    fireEvent.click(screen.getByRole('button', { name: t.discard }));
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog')).toBeNull();
+    });
     fireEvent.keyDown(window, { key: 'c' });
     await typeSubject('Drugi', 3);
     expect(saveDraft.mock.calls.at(-1)?.[2]).toBeUndefined();
@@ -488,9 +564,7 @@ describe('mail app', () => {
       expect(stop).toHaveBeenCalledTimes(1);
     });
     const late = render(<MailApp email="a@b.pl" name="" locale="pl" />);
-    await waitFor(() => {
-      expect(controller.calls.length).toBeGreaterThan(0);
-    });
+    await started();
     late.unmount();
     await waitFor(() => {
       expect(stop).toHaveBeenCalledTimes(2);
@@ -500,11 +574,35 @@ describe('mail app', () => {
   it('shows the mailbox even when the push stream cannot open', async () => {
     hoisted.subscribe.mockRejectedValueOnce(new Error('no stream'));
     const view = render(<MailApp email="a@b.pl" name="" locale="pl" />);
-    await waitFor(() => {
-      expect(controller.calls.some(([name]) => name === 'start')).toBe(true);
-    });
+    await started();
     expect(screen.queryByRole('alert')).toBeNull();
     view.unmount();
+  });
+});
+
+describe('connection', () => {
+  it('reports the connection to the controller when the browser goes offline and online', async () => {
+    render(<MailApp email="jan@example.com" name="Jan" locale="pl" />);
+    await started();
+    controller.set({ mailboxes: folders() });
+    fireEvent(window, new Event('offline'));
+    fireEvent(window, new Event('online'));
+    await waitFor(() => {
+      expect(controller.calls).toContainEqual(['setOnline', false]);
+      expect(controller.calls).toContainEqual(['setOnline', true]);
+    });
+  });
+
+  it('tells how many messages wait for a connection', async () => {
+    render(<MailApp email="jan@example.com" name="Jan" locale="pl" />);
+    await started();
+    act(() => {
+      controller.set({ outbox: 2 });
+    });
+    expect(screen.getByText(t.outboxWaiting.replace('{count}', '2'))).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: t.outboxShow }));
+    expect(await screen.findByRole('heading', { name: t.settingsOffline })).toBeTruthy();
+    expect(await screen.findByText(t.connectionOnline)).toBeTruthy();
   });
 });
 
@@ -530,22 +628,22 @@ describe('shared accounts', () => {
 });
 
 describe('refused offline changes', () => {
-  it('shows and hides the notice', async () => {
+  it('shows what was refused and why, and hides the notice', async () => {
     render(<MailApp email="jan@example.com" name="Jan" locale="pl" />);
-    await waitFor(() => {
-      expect(controller.calls.some(([name]) => name === 'start')).toBe(true);
-    });
+    await started();
     act(() => {
-      controller.set({ rejected: 2 });
+      controller.set({ rejected: 2, rejections: [{ objectId: 'e1', subject: 'Plan', reason: 'notFound' }] });
     });
     expect(screen.getByText(t.changesRejected)).toBeTruthy();
+    expect(screen.getByText(`Plan — ${t.rejectNotFound}`)).toBeTruthy();
     fireEvent.click(screen.getAllByRole('button', { name: t.close })[0]!);
     expect(screen.queryByText(t.changesRejected)).toBeNull();
   });
 });
 
 describe('mail notifications', () => {
-  it('offers to turn notifications on and renews them once allowed', async () => {
+  it('offers to turn notifications on in the settings and renews them once allowed', async () => {
+    window.history.replaceState(null, '', '#/settings/notifications');
     hoisted.push = {};
     vi.stubGlobal('Notification', { permission: 'default' });
     hoisted.enable
@@ -553,20 +651,13 @@ describe('mail notifications', () => {
       .mockRejectedValueOnce(new Error('x'))
       .mockResolvedValue('enabled');
     const view = render(<MailApp email="jan@example.com" name="Jan" locale="pl" />);
-    const button = await screen.findByRole('button', { name: t.enableNotifications });
-    fireEvent.click(button);
-    await waitFor(() => {
-      expect(screen.getByRole('button', { name: t.enableNotifications }).getAttribute('title')).toBe(
-        t.notificationsDenied,
-      );
-    });
+    fireEvent.click(await screen.findByRole('button', { name: t.enableNotifications }));
+    expect((await screen.findByRole('alert')).textContent).toBe(t.notificationsDenied);
     fireEvent.click(screen.getByRole('button', { name: t.enableNotifications }));
-    fireEvent.click(screen.getByRole('button', { name: t.enableNotifications }));
-    await waitFor(() => {
-      expect(screen.queryByRole('button', { name: t.enableNotifications })).toBeNull();
-    });
+    expect(await screen.findByText(t.notificationsUnsupported)).toBeTruthy();
     view.unmount();
 
+    window.history.replaceState(null, '', '#/settings/notifications');
     vi.stubGlobal('Notification', { permission: 'granted' });
     hoisted.enable.mockReset().mockRejectedValueOnce(new Error('expired')).mockResolvedValue('enabled');
     render(<MailApp email="jan@example.com" name="Jan" locale="pl" />);

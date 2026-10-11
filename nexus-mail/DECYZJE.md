@@ -40,6 +40,12 @@ Pełne zapisy: `dokumentacja/adr/`. Każdy zapis zawiera kontekst, tabelę poró
 | [0039](dokumentacja/adr/0039-raporty-dmarc-i-tls-rpt.md) | Raporty DMARC i TLS-RPT zbiera i parsuje płaszczyzna sterowania. |
 | [0040](dokumentacja/adr/0040-wylogowanie-z-nexus-home.md) | Back-channel logout z Nexus Home unieważnia tokeny poczty. |
 | [0041](dokumentacja/adr/0041-eksport-skrzynki.md) | Eksport skrzynki w formacie mboxrd. |
+| [0050](dokumentacja/adr/0050-edytor-html-tiptap.md) | Edytor HTML wiadomości to TipTap 3 z własnym paskiem narzędzi, węzłem podpisu i obrazami zamienianymi na części `cid:` przy wysyłce. |
+| [0051](dokumentacja/adr/0051-dane-uzytkownika-w-skrzynce.md) | Kategorie, przypięcia, terminy i odłożenie to słowa kluczowe JMAP; ustawienia i szablony to wiadomości w ukrytych folderach skrzynki. |
+| [0052](dokumentacja/adr/0052-praca-offline.md) | Offline: replika IndexedDB, kolejka wychodząca z dostarczeniem po powrocie sieci i service worker z powłoką aplikacji. |
+| [0053](dokumentacja/adr/0053-reguly-sieve-v2-i-autoresponder.md) | Reguły z wieloma warunkami, wyjątkami i oknem dat; autoresponder wewnętrzny/zewnętrzny jako dwie reguły zarządzane. |
+| [0054](dokumentacja/adr/0054-delegacje-jmap-sharing.md) | Delegacje (odczyt, odczyt i wysyłanie) przez JMAP Sharing, „wyślij jako” przez tożsamości konta. |
+| [0055](dokumentacja/adr/0055-druk-wiadomosci-bez-skryptow-w-tresci.md) | Druk: dokument serwera z nagłówkiem wiadomości i jednym skryptem dopuszczonym hashem w CSP; ramka czytnika bez zmian. |
 
 
 - 2026-09-30 — ADR-0023: konta innych dostawców (IMAP/SMTP) tylko w klientach natywnych; webmail obsługuje konta Nexus i skrzynki udostępnione przez JMAP, serwer nie przechowuje poświadczeń cudzych kont.
@@ -66,3 +72,4 @@ Pełne zapisy: `dokumentacja/adr/`. Każdy zapis zawiera kontekst, tabelę poró
 - 2026-10-11 — ADR-0040: odbiornik OIDC Back-Channel Logout (`session_revocations`); `userinfo` odrzuca tokeny poczty wystawione przed unieważnieniem.
 - 2026-10-11 — ADR-0041: eksport skrzynki w formacie mboxrd z nagłówkami `X-Nexus-Folder` i `X-Nexus-Keywords`, jeden eksport naraz, wpis w audycie.
 - 2026-10-11 — ADR-0003 poprawiony: ochronę przed pętlami Sieve zapewniają limity interpretera serwera; nagłówek `X-Nexus-Loop` nie jest generowany. Rejestr blokad zewnętrznych: `dokumentacja/blokady.md`.
+- 2026-10-11 — ADR-0050…0055 (webmail i offline): TipTap jako edytor HTML; dane użytkownika w skrzynce (słowa kluczowe `$label-`, `$pinned`, `$due-`, `$snooze-`, ustawienia i szablony w ukrytych folderach); replika IndexedDB, kolejka wychodząca i service worker; reguły Sieve z wieloma warunkami i autoresponder wewnętrzny/zewnętrzny; delegacje przez JMAP Sharing; druk z hashem skryptu w CSP. Numery 0050+ omijają ADR-0033…0041 zajęte przez równoległe prace. Obsługa Blob/upload, MDN/send, Principal/shareWith i rozszerzeń Sieve w Stalwarcie nie została potwierdzona uruchomieniem.
