@@ -1,0 +1,21 @@
+import type { Incoming } from './shell.js';
+
+export interface IncomingHandlers {
+  mailto: (url: string) => Promise<void> | void;
+  authCallback: (url: string) => Promise<void> | void;
+  file: (path: string, extension: string) => Promise<void> | void;
+}
+
+/** Hands what the system sent to the app to the part of the interface that deals with it. */
+export async function routeIncoming(item: Incoming, handlers: IncomingHandlers): Promise<void> {
+  switch (item.kind) {
+    case 'mailto':
+      await handlers.mailto(item.url);
+      return;
+    case 'authCallback':
+      await handlers.authCallback(item.url);
+      return;
+    case 'file':
+      await handlers.file(item.path, item.extension);
+  }
+}

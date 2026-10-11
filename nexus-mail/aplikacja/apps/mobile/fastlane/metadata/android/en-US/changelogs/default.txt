@@ -1,0 +1,1 @@
+First version of Nexus Mail for phones: mail, calendar, tasks, contacts and notes of your Nexus account, and the Nexus assistant.

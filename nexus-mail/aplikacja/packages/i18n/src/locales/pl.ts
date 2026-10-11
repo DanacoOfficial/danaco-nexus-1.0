@@ -100,6 +100,7 @@ export const pl = {
   },
   'contacts.invalid': '„{value}” nie jest poprawnym adresem e-mail.',
   'assistant.name': 'Nexus',
+  'assistant.ask': 'Zapytaj Nexusa',
   'assistant.log': 'Rozmowa z Nexusem',
   'assistant.composer': 'Wiadomość do Nexusa',
   'assistant.placeholder': 'Zapytaj o tę wiadomość',

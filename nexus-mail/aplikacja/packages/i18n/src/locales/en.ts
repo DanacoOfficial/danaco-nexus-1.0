@@ -67,6 +67,7 @@ export const en: Record<MessageKey, Message> = {
   'contacts.resultCount': { one: '{count} suggestion', other: '{count} suggestions' },
   'contacts.invalid': '“{value}” is not a valid e-mail address.',
   'assistant.name': 'Nexus',
+  'assistant.ask': 'Ask Nexus',
   'assistant.log': 'Conversation with Nexus',
   'assistant.composer': 'Message to Nexus',
   'assistant.placeholder': 'Ask about this message',

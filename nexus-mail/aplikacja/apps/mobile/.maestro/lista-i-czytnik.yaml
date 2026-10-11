@@ -1,0 +1,17 @@
+appId: pl.danacocore.nexusmail
+name: Lista wiadomości otwiera czytnik z treścią i przyciskiem Zapytaj Nexusa
+tags: [konto]
+---
+- runFlow:
+    file: podflowy/logowanie.yaml
+- assertVisible: 'Odebrane'
+- tapOn:
+    text: 'Foldery'
+- assertVisible: 'Wysłane'
+- tapOn: 'Odebrane'
+- tapOn:
+    point: '50%,30%'
+- assertVisible: 'Zapytaj Nexusa'
+- takeScreenshot: czytnik
+- back
+- assertVisible: 'Napisz wiadomość'

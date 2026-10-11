@@ -1,0 +1,235 @@
+import type { Identity } from '@nexus-mail/jmap-client';
+import { type AttachmentRef, type ComposeFields, type Composer, isBlank, toDraftInput } from './composer.js';
+import { describeError, type HumanError } from './errors.js';
+
+/** A file the person chose to attach, as the platform picker describes it. */
+export interface PickedFile {
+  path: string;
+  name: string;
+  size: number;
+  /** Media type when the picker knows it; otherwise it follows from the file name. */
+  type?: string | undefined;
+}
+
+export type ComposeStatus = 'editing' | 'saving' | 'saved' | 'sending' | 'sent' | 'failed';
+
+export interface ComposeDependencies {
+  composer: Pick<Composer, 'saveDraft' | 'send' | 'undo' | 'discard'>;
+  identities: readonly Identity[];
+  /** Uploads the bytes as a blob of the account and returns the attachment that refers to it. */
+  upload: (bytes: Uint8Array, name: string, type: string) => Promise<AttachmentRef>;
+  pickFiles: () => Promise<PickedFile[]>;
+  readFile: (path: string) => Promise<Uint8Array>;
+  /** `maxSizeUpload` of the server session. */
+  maxUploadBytes: number;
+  /** Runs `work` after a pause and returns a function that cancels it. */
+  schedule?: (work: () => void, milliseconds: number) => () => void;
+}
+
+export const AUTOSAVE_DELAY_MS = 3000;
+
+const MEDIA_TYPES: Record<string, string> = {
+  pdf: 'application/pdf',
+  txt: 'text/plain',
+  csv: 'text/csv',
+  html: 'text/html',
+  json: 'application/json',
+  zip: 'application/zip',
+  png: 'image/png',
+  jpg: 'image/jpeg',
+  jpeg: 'image/jpeg',
+  gif: 'image/gif',
+  webp: 'image/webp',
+  heic: 'image/heic',
+  svg: 'image/svg+xml',
+  mp3: 'audio/mpeg',
+  mp4: 'video/mp4',
+  doc: 'application/msword',
+  docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  xls: 'application/vnd.ms-excel',
+  xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  ppt: 'application/vnd.ms-powerpoint',
+  pptx: 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+  ics: 'text/calendar',
+  eml: 'message/rfc822',
+};
+
+/** Media type from the extension of a file name; unknown extensions are plain binary data. */
+export function mimeFromName(name: string): string {
+  const extension = name.includes('.') ? name.slice(name.lastIndexOf('.') + 1).toLowerCase() : '';
+  return MEDIA_TYPES[extension] ?? 'application/octet-stream';
+}
+
+const timer = (work: () => void, milliseconds: number) => {
+  const id = setTimeout(work, milliseconds);
+  return () => {
+    clearTimeout(id);
+  };
+};
+
+/**
+ * One message being written: the form, its autosave as a draft, attachments uploaded as blobs, sending
+ * with the undo window. The screen only shows `fields`, `status` and `error` and calls the methods.
+ */
+export class ComposeSession {
+  fields: ComposeFields;
+  status: ComposeStatus = 'editing';
+  error: HumanError | null = null;
+  /** The send that can still be cancelled. */
+  undo: { submissionId: string; releaseAt: Date } | null = null;
+  private cancelAutosave: (() => void) | null = null;
+  private queue: Promise<unknown> = Promise.resolve();
+  private readonly listeners = new Set<() => void>();
+  private readonly schedule: NonNullable<ComposeDependencies['schedule']>;
+
+  constructor(
+    private readonly deps: ComposeDependencies,
+    initial: ComposeFields,
+  ) {
+    this.fields = initial;
+    this.schedule = deps.schedule ?? timer;
+  }
+
+  subscribe(listener: () => void): () => void {
+    this.listeners.add(listener);
+    return () => {
+      this.listeners.delete(listener);
+    };
+  }
+
+  private publish(status: ComposeStatus, error: HumanError | null = null): void {
+    this.status = status;
+    this.error = error;
+    for (const listener of this.listeners) listener();
+  }
+
+  /** Runs work one after another, so an autosave never overlaps the save of a send. */
+  private serial<T>(work: () => Promise<T>): Promise<T> {
+    const run = this.queue.then(work, work);
+    this.queue = run.catch(() => undefined);
+    return run;
+  }
+
+  update(patch: Partial<ComposeFields>): void {
+    this.fields = { ...this.fields, ...patch };
+    this.cancelAutosave?.();
+    this.cancelAutosave = null;
+    if (isBlank(this.fields)) {
+      this.publish('editing');
+      return;
+    }
+    this.cancelAutosave = this.schedule(() => {
+      void this.saveNow();
+    }, AUTOSAVE_DELAY_MS);
+    this.publish('editing');
+  }
+
+  /** Saves the form as a draft. A form with invalid addresses is not a draft yet: it waits, without an error. */
+  saveNow(): Promise<void> {
+    this.cancelAutosave?.();
+    this.cancelAutosave = null;
+    return this.serial(async () => {
+      if (isBlank(this.fields)) return;
+      this.publish('saving');
+      try {
+        await this.deps.composer.saveDraft(
+          toDraftInput(this.fields, this.deps.identities, { forDraft: true }),
+        );
+        this.publish('saved');
+      } catch (error) {
+        this.publish('failed', describeError(error));
+      }
+    });
+  }
+
+  async attach(): Promise<void> {
+    try {
+      await this.attachPicked(await this.deps.pickFiles());
+    } catch (error) {
+      this.publish('failed', describeError(error));
+    }
+  }
+
+  /** Attaches files chosen elsewhere (the photo library, the share sheet). */
+  async attachPicked(files: readonly PickedFile[]): Promise<void> {
+    try {
+      for (const file of files) {
+        if (file.size > this.deps.maxUploadBytes) {
+          this.publish('failed', { key: 'errors.tooLarge', retry: false, signIn: false });
+          continue;
+        }
+        const bytes = await this.deps.readFile(file.path);
+        const uploaded = await this.deps.upload(bytes, file.name, file.type ?? mimeFromName(file.name));
+        this.update({ attachments: [...this.fields.attachments, uploaded] });
+      }
+    } catch (error) {
+      this.publish('failed', describeError(error));
+    }
+  }
+
+  removeAttachment(blobId: string): void {
+    this.update({
+      attachments: this.fields.attachments.filter((attachment) => attachment.blobId !== blobId),
+    });
+  }
+
+  async send(sendAt?: Date): Promise<boolean> {
+    this.cancelAutosave?.();
+    this.cancelAutosave = null;
+    return this.serial(async () => {
+      let draft;
+      try {
+        draft = toDraftInput(this.fields, this.deps.identities);
+      } catch (error) {
+        this.publish('failed', describeError(error));
+        return false;
+      }
+      this.publish('sending');
+      try {
+        this.undo = await this.deps.composer.send(draft, this.fields.identityId, sendAt);
+        this.publish('sent');
+        return true;
+      } catch (error) {
+        this.publish('failed', describeError(error));
+        return false;
+      }
+    });
+  }
+
+  /** Cancels the waiting send; the message is back in the form and in Drafts. */
+  async undoSend(): Promise<boolean> {
+    const pending = this.undo;
+    if (!pending) return false;
+    return this.serial(async () => {
+      try {
+        const cancelled = await this.deps.composer.undo(pending.submissionId);
+        if (cancelled) {
+          this.undo = null;
+          this.publish('saved');
+        }
+        return cancelled;
+      } catch (error) {
+        this.publish('failed', describeError(error));
+        return false;
+      }
+    });
+  }
+
+  async discard(): Promise<void> {
+    this.cancelAutosave?.();
+    this.cancelAutosave = null;
+    await this.serial(async () => {
+      try {
+        await this.deps.composer.discard();
+      } catch (error) {
+        this.publish('failed', describeError(error));
+      }
+    });
+  }
+
+  dispose(): void {
+    this.cancelAutosave?.();
+    this.cancelAutosave = null;
+    this.listeners.clear();
+  }
+}

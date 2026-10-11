@@ -12,6 +12,7 @@ export default defineConfig({
       '@nexus-mail/sync': source('sync'),
       '@nexus-mail/bff': source('bff'),
       '@nexus-mail/i18n': source('i18n'),
+      '@nexus-mail/client-core': source('client-core'),
     },
   },
   test: {
