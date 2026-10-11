@@ -1,0 +1,162 @@
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Button, Chip, EmptyState, Reader, Toolbar, ToolbarButton, ToolbarSeparator } from '@nexus-mail/design-system/web';
+import {
+  type AttachmentView,
+  displayName,
+  describeError,
+  safeFileName,
+  toMessageView,
+  type MessageView,
+} from '@nexus-mail/client-core';
+import type { Email } from '@nexus-mail/jmap-client';
+import { useApp } from '../../app-context.js';
+import { useLoad } from '../../hooks.js';
+import { tauriShell } from '../../shell.js';
+import { MessageFrame } from '../message-frame/message-frame.js';
+import { FailureView, LoadingView } from '../state-views.js';
+import './reader-pane.css';
+
+export type ReaderAction = 'archive' | 'delete' | 'spam' | 'star' | 'unstar' | 'unread';
+
+export interface ReaderPaneProps {
+  selected: Pick<Email, 'id' | 'threadId'> | null;
+  dark: boolean;
+  onAction: (action: ReaderAction, view: MessageView) => void;
+  onSeen: (id: string) => void;
+  onReply: (id: string, all: boolean) => void;
+  onForward: (id: string) => void;
+  onAssistant: (view: MessageView) => void;
+  onProblem: (message: string) => void;
+}
+
+export function ReaderPane(props: ReaderPaneProps) {
+  const { selected } = props;
+  const { translator } = useApp();
+  if (!selected) {
+    return (
+      <div className="reader-pane reader-pane-empty">
+        <EmptyState title={translator.t('mail.list')} description={translator.t('mail.emptyDescription')} />
+      </div>
+    );
+  }
+  return <Conversation key={selected.id} {...props} selected={selected} />;
+}
+
+function Conversation({ selected, dark, onAction, onSeen, onReply, onForward, onAssistant, onProblem }: ReaderPaneProps & { selected: Pick<Email, 'id' | 'threadId'> }) {
+  const { account, translator, mailRevision } = useApp();
+  const t = translator.t;
+  const loaded = useLoad(() => account.mail.conversation(selected.threadId), [account, selected.threadId, mailRevision]);
+  const [openId, setOpenId] = useState(selected.id);
+  const [allowed, setAllowed] = useState<ReadonlySet<string>>(new Set());
+  const [blocked, setBlocked] = useState(0);
+
+  const views = useMemo(() => (loaded.status === 'ready' ? loaded.data.map(toMessageView) : []), [loaded]);
+  const view = views.find((entry) => entry.id === openId) ?? views.at(-1);
+
+  useEffect(() => {
+    if (view && !view.keywords['$seen']) onSeen(view.id);
+  }, [view, onSeen]);
+
+  const download = useCallback(
+    async (attachment: AttachmentView) => {
+      const response = await account.client.download(account.mail.accountId, attachment.blobId, attachment.name, attachment.type);
+      return new Uint8Array(await response.arrayBuffer());
+    },
+    [account],
+  );
+
+  const save = useCallback(
+    async (blobId: string) => {
+      const attachment = view?.attachments.find((entry) => entry.blobId === blobId);
+      if (!attachment) return;
+      try {
+        const saved = await tauriShell.saveFile(safeFileName(attachment.name), await download(attachment), true);
+        if (saved) onProblem(t('mail.attachmentSaved', { name: attachment.name }));
+      } catch (error) {
+        const problem = describeError(error);
+        onProblem(t(problem.key === 'errors.generic' ? 'errors.attachmentFailed' : problem.key, problem.params));
+      }
+    },
+    [view, download, onProblem, t],
+  );
+
+  const onBlocked = useCallback((count: number) => {
+    setBlocked(count);
+  }, []);
+
+  if (loaded.status === 'loading') return <div className="reader-pane"><LoadingView /></div>;
+  if (loaded.status === 'failed') return <div className="reader-pane"><FailureView error={loaded.error} onRetry={loaded.reload} /></div>;
+  if (!view) return <div className="reader-pane reader-pane-empty"><EmptyState title={t('errors.notFound')} /></div>;
+
+  const remote = allowed.has(view.id);
+  const starred = view.keywords['$flagged'] === true;
+  const people = (list: MessageView['to']) => list.map((address) => ({ name: address.name, email: address.email }));
+
+  return (
+    <div className="reader-pane">
+      {views.length > 1 ? (
+        <div className="reader-pane-thread" role="group" aria-label={t('mail.threadCount', { count: views.length })}>
+          {views.map((entry) => (
+            <Chip
+              key={entry.id}
+              selected={entry.id === view.id}
+              onSelectedChange={() => {
+                setOpenId(entry.id);
+              }}
+            >
+              {displayName(entry.from) || t('mail.noSubject')}
+            </Chip>
+          ))}
+        </div>
+      ) : null}
+      <Reader
+        subject={view.subject}
+        from={view.from ?? { name: null, email: '' }}
+        recipients={people([...view.to, ...view.cc])}
+        dateLabel={translator.formatDate(view.sentAt ?? view.receivedAt, 'dateTime')}
+        dateTime={view.sentAt ?? view.receivedAt}
+        labels={{ noSubject: t('mail.noSubject'), to: t('mail.to'), attachments: t('mail.attachments') }}
+        attachments={view.attachments.map((attachment) => ({
+          id: attachment.blobId,
+          name: attachment.name,
+          sizeLabel: translator.formatBytes(attachment.size),
+        }))}
+        onOpenAttachment={(id) => void save(id)}
+        actions={
+          <Toolbar label={t('mail.moreActions')}>
+            <ToolbarButton onClick={() => { onReply(view.id, false); }}>{t('actions.reply')}</ToolbarButton>
+            <ToolbarButton onClick={() => { onReply(view.id, true); }}>{t('actions.replyAll')}</ToolbarButton>
+            <ToolbarButton onClick={() => { onForward(view.id); }}>{t('actions.forward')}</ToolbarButton>
+            <ToolbarSeparator />
+            <ToolbarButton onClick={() => { onAction('archive', view); }}>{t('actions.archive')}</ToolbarButton>
+            <ToolbarButton onClick={() => { onAction('delete', view); }}>{t('actions.delete')}</ToolbarButton>
+            <ToolbarButton onClick={() => { onAction('spam', view); }}>{t('mail.reportSpam')}</ToolbarButton>
+            <ToolbarSeparator />
+            <ToolbarButton onClick={() => { onAction(starred ? 'unstar' : 'star', view); }}>{starred ? t('mail.unstar') : t('mail.star')}</ToolbarButton>
+            <ToolbarButton onClick={() => { onAction('unread', view); }}>{t('mail.markUnread')}</ToolbarButton>
+            <ToolbarButton onClick={() => { onAssistant(view); }}>{t('assistant.name')}</ToolbarButton>
+          </Toolbar>
+        }
+        {...(blocked > 0 && !remote
+          ? {
+              notice: (
+                <span className="reader-pane-notice">
+                  {t('mail.remoteContentBlocked')}{' '}
+                  <Button
+                    size="sm"
+                    onClick={() => {
+                      setAllowed((current) => new Set(current).add(view.id));
+                    }}
+                  >
+                    {t('mail.showImages')}
+                  </Button>
+                </span>
+              ),
+            }
+          : {})}
+      >
+        <MessageFrame view={view} title={view.subject ?? t('mail.noSubject')} allowRemote={remote} dark={dark} download={download} onBlocked={onBlocked} />
+      </Reader>
+    </div>
+  );
+}
