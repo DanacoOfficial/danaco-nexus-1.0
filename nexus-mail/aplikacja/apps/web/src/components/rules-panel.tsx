@@ -364,8 +364,8 @@ export function RulesPanel({ t, api, folders, categories = [], onClose, embedded
     try {
       await api.saveSieveScript(RULES_SCRIPT, encodeRules(list));
       setStatus(t.saved);
-    } catch (error) {
-      setStatus(`${t.saveFailed} ${error instanceof Error ? error.message : ''}`.trim());
+    } catch {
+      setStatus(t.saveFailed);
     }
   }
 

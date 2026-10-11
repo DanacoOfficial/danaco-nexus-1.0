@@ -113,7 +113,7 @@ export function MailApp({
   const external = useMemo(() => new ExternalAccountsApi(), []);
   const narrow = useNarrow();
   const pushBrowser = useMemo(() => browserPush(), []);
-  const composeWindow = useRef(0);
+  const composeWindow = useRef('');
 
   const controller = ready?.controller;
   const state = useSyncExternalStore(
@@ -129,6 +129,9 @@ export function MailApp({
   const settings = preferences.settings;
   const locale: Locale = settings.language !== 'auto' ? settings.language : serverLocale;
   const t = messages(locale);
+  useEffect(() => {
+    document.documentElement.lang = locale;
+  }, [locale]);
   const dateLocale = locale === 'en' ? 'en-US' : 'pl-PL';
   const zone = settings.timeZone || timeZone();
   const collab = ready?.collaboration ?? null;
@@ -158,7 +161,7 @@ export function MailApp({
       })
       .catch((error: unknown) => {
         if ((error as { status?: number }).status === 401) window.location.assign('/auth/login');
-        else setFailure(error instanceof Error ? error.message : String(error));
+        else setFailure('connect');
       });
     return () => {
       cancelled = true;
@@ -192,7 +195,8 @@ export function MailApp({
   const draftsId = controller?.mailbox('drafts')?.id;
   const sentId = controller?.mailbox('sent')?.id;
   const undoSeconds = settings.undoSeconds;
-  const composeKey = useMemo(() => (compose ? ++composeWindow.current : 0), [compose]);
+  // One outbox key per compose window, unique across reloads; a draft reopened from the outbox keeps its own.
+  const composeKey = useMemo(() => (composeWindow.current = compose ? (compose.queueKey ?? `compose-${crypto.randomUUID()}`) : ''), [compose]);
   const composer = useMemo(
     () =>
       ready && draftsId && sentId
@@ -523,7 +527,7 @@ export function MailApp({
     return (
       <main className="grid h-full place-items-center p-8 text-center">
         <p role="alert">
-          {t.error}: {failure}
+          {t.connectFailed}
         </p>
       </main>
     );
@@ -806,7 +810,7 @@ export function MailApp({
       />
       {state.error ? (
         <p role="alert" className="px-3 py-2 text-danger">
-          {t.error}: {state.error}
+          {t.loadFailed}
         </p>
       ) : null}
       {bulk}
@@ -1158,7 +1162,7 @@ export function MailApp({
           assistant={assistant}
           assistantContext={compose.replyTo ? [toAssistantMail(compose.replyTo)] : []}
           queue={async (message: QueuedMessage) => {
-            await ready.outbox.put(`compose-${String(composeKey)}`, message.kind, message);
+            await ready.outbox.put(composeKey, message.kind, message);
             controller.setOutbox((await ready.outbox.list()).length);
           }}
           {...(collab?.people

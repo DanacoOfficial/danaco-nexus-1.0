@@ -210,7 +210,8 @@ export function ComposePanel(props: ComposePanelProps) {
     } catch (error) {
       if (!(error instanceof JmapNetworkError)) return;
       const built = await build();
-      await props.queue({ kind: 'draft', fields: built, identityId: fields.identityId });
+      const draftId = composer.savedDraft;
+      await props.queue({ kind: 'draft', fields: built, identityId: fields.identityId, ...(draftId ? { draftId } : {}) });
       setStatus('queued');
     }
   }
@@ -254,6 +255,7 @@ export function ComposePanel(props: ComposePanelProps) {
           kind: 'send',
           fields: built,
           identityId: fields.identityId,
+          ...(composer.savedDraft ? { draftId: composer.savedDraft } : {}),
           ...(sendAt ? { sendAt: sendAt.toISOString() } : {}),
         });
         dirty.current = false;

@@ -72,7 +72,7 @@ describe('opening a folder from the local copy', () => {
     expect(controller.snapshot().online).toBe(false);
     account.failWith = new Error('refresh failed');
     await controller.setOnline(true);
-    expect(controller.snapshot().error).toBe('refresh failed');
+    expect(controller.snapshot().error).toBe('failed');
   });
 });
 
