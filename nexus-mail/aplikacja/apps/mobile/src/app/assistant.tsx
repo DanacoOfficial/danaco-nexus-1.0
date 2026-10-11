@@ -70,7 +70,7 @@ export default function AssistantScreen() {
   const { id } = useLocalSearchParams<{ id?: string }>();
   const { translator } = useUi();
   const t = translator.t;
-  const { repository, account, streamingFetch } = useAccount();
+  const { repository, ownAccount: account, streamingFetch } = useAccount();
   const labels = useMemo(() => uiLabels(translator).assistant, [translator]);
   const [view, setView] = useState<MessageView | null>(null);
   const [messages, setMessages] = useState<AssistantMessage[]>([]);
@@ -149,7 +149,6 @@ export default function AssistantScreen() {
   );
 
   const createEvent = async (action: Extract<ProposedAction, { type: 'create_event' }>) => {
-    if (!account) return;
     try {
       const api = await account.calendar();
       const calendars = await api.calendars();

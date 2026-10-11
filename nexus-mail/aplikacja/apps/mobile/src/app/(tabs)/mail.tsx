@@ -17,15 +17,18 @@ import {
   bulkNotice,
   type BulkAction,
   describeError,
+  ensureSnoozedFolder,
   folderEntries,
   folderLabelKey,
   mailboxWithRole,
   moveTargets,
   moveTo,
+  snoozeChange,
 } from '@nexus-mail/client-core';
 import { useMessageList } from '@nexus-mail/client-core/react';
 import type { Email } from '@nexus-mail/jmap-client';
 import { MessageRow } from '../../components/message-row';
+import { MessageTools } from '../../components/message-tools';
 import { Screen } from '../../components/screen';
 import { FailureState, LoadingState, OfflineBanner } from '../../components/states';
 import { SwipeRow } from '../../components/swipe-row';
@@ -68,7 +71,7 @@ function createStyles(theme: NativeTheme) {
   } as const;
 }
 
-type Picker = 'folders' | 'move' | null;
+type Picker = 'folders' | 'move' | 'mailboxes' | null;
 
 export default function MailScreen() {
   const styles = useStyles(createStyles);
@@ -76,7 +79,18 @@ export default function MailScreen() {
   const toast = useToast();
   const { translator } = useUi();
   const t = translator.t;
-  const { repository, mailboxes, online, revision, refresh, account } = useAccount();
+  const {
+    repository,
+    mailboxes,
+    online,
+    revision,
+    refresh,
+    account,
+    mailboxChoices,
+    shownId,
+    switchMailbox,
+    waiting,
+  } = useAccount();
   const entries = useMemo(() => folderEntries(mailboxes), [mailboxes]);
   const inbox = mailboxWithRole(mailboxes, 'inbox');
   const [folderId, setFolderId] = useState<string | null>(null);
@@ -176,11 +190,26 @@ export default function MailScreen() {
   return (
     <Screen edges={['top']}>
       {!online ? <OfflineBanner /> : null}
+      {waiting > 0 ? (
+        <Text style={styles.folderCount} accessibilityLiveRegion="polite">
+          {t('offline.waiting', { count: waiting })}
+        </Text>
+      ) : null}
       <View style={styles.header}>
         <Text style={styles.title} accessibilityRole="header" numberOfLines={1}>
           {title}
         </Text>
         <View style={styles.tools}>
+          {mailboxChoices.length > 1 ? (
+            <Button
+              title={t('shared.mailbox')}
+              variant="ghost"
+              size="sm"
+              onPress={() => {
+                setPicker('mailboxes');
+              }}
+            />
+          ) : null}
           <Button
             title={t('folders.title')}
             variant="ghost"
@@ -254,6 +283,33 @@ export default function MailScreen() {
               }}
             />
           </View>
+          <MessageTools
+            targets={chosen()}
+            onChange={(change) => {
+              setSelected(new Set());
+              void list.apply(change).then(() => {
+                toast.show({ title: t('tools.done'), tone: 'success' });
+                void refresh();
+              }, problem);
+            }}
+            onSnooze={(at) => {
+              const targets = chosen();
+              setSelected(new Set());
+              void (async () => {
+                try {
+                  const folder = await ensureSnoozedFolder(account.mail, mailboxes);
+                  await list.apply(snoozeChange(targets, folder, at));
+                  toast.show({
+                    title: t('tools.snoozed', { time: translator.formatDate(at.toISOString(), 'dateTime') }),
+                    tone: 'success',
+                  });
+                  void refresh();
+                } catch (error) {
+                  problem(error);
+                }
+              })();
+            }}
+          />
         </View>
       ) : null}
       <View style={styles.fill}>
@@ -332,10 +388,12 @@ export default function MailScreen() {
         onClose={() => {
           setPicker(null);
         }}
-        title={picker === 'move' ? t('mail.moveTo') : t('folders.title')}
+        title={
+          picker === 'move' ? t('mail.moveTo') : picker === 'mailboxes' ? t('shared.mailbox') : t('folders.title')
+        }
         closeLabel={t('actions.close')}
       >
-        {(picker === 'move' ? moveTargets(entries, []) : entries).map((entry) => (
+        {(picker === 'mailboxes' ? [] : picker === 'move' ? moveTargets(entries, []) : entries).map((entry) => (
           <View key={entry.id} style={[styles.folder, { paddingLeft: entry.depth * 16 }]}>
             <Button
               title={
@@ -364,7 +422,22 @@ export default function MailScreen() {
             ) : null}
           </View>
         ))}
-        {picker === 'folders' && account ? (
+        {picker === 'mailboxes'
+          ? mailboxChoices.map((choice) => (
+              <Button
+                key={choice.id}
+                title={choice.personal ? t('shared.own') : choice.name}
+                variant={choice.id === shownId ? 'primary' : 'ghost'}
+                onPress={() => {
+                  setPicker(null);
+                  setFolderId(null);
+                  setSelected(new Set());
+                  switchMailbox(choice.id);
+                }}
+              />
+            ))
+          : null}
+        {picker === 'folders' ? (
           <Button
             title={t('folders.new')}
             variant="secondary"
@@ -392,10 +465,9 @@ export default function MailScreen() {
               const name = newName.trim();
               setCreating(false);
               setNewName('');
-              if (account)
-                void account.mail
-                  .setMailboxes({ create: { folder: { name, parentId: null } } })
-                  .then(() => refresh(), problem);
+              void account.mail
+                .setMailboxes({ create: { folder: { name, parentId: null } } })
+                .then(() => refresh(), problem);
             }}
           />
         }

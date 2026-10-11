@@ -72,7 +72,7 @@ export default function ComposeScreen() {
     draft?: string;
     shared?: string;
   }>();
-  const { account, repository, identities } = useAccount();
+  const { account, ownAccount, outbox, repository, identities } = useAccount();
   const { translator } = useUi();
   const [session, setSession] = useState<ComposeSession | null>(null);
   const [failure, setFailure] = useState<HumanError | null>(null);
@@ -82,11 +82,11 @@ export default function ComposeScreen() {
     const isCurrent = () => current;
     (async () => {
       const identity = identities[0];
-      if (!account) throw Object.assign(new Error('offline'), { offline: true });
       if (!identity) throw new Error('no-identity');
-      const mailboxes = await account.mail.mailboxes();
-      const drafts = mailboxWithRole(mailboxes.list, 'drafts');
-      const sent = mailboxWithRole(mailboxes.list, 'sent');
+      // Folders come from the replica, so a message can be written without a connection.
+      const mailboxes = await repository.mailboxes();
+      const drafts = mailboxWithRole(mailboxes, 'drafts');
+      const sent = mailboxWithRole(mailboxes, 'sent');
       if (!drafts || !sent) throw new Error('no-mailbox');
       const handed = params.shared === '1' ? take() : null;
       const seed: ComposeSeed = params.mailto
@@ -115,18 +115,34 @@ export default function ComposeScreen() {
       });
       const composer = new Composer(account.mail, { drafts: drafts.id, sent: sent.id });
       if (draftId) composer.adopt(draftId);
-      const core = await account.client.connect();
+      const core = await account.client.connect().catch(() => null);
+      const queued = crypto.randomUUID();
       const created = new ComposeSession(
         {
           composer,
           identities,
+          // A message from a delegated mailbox cannot wait: the outbox sends as the person's own mailbox.
+          ...(account === ownAccount
+            ? {
+                queue: {
+                  keep: (message) =>
+                    outbox.keep(queued, {
+                      kind: message.kind,
+                      fields: message.fields,
+                      identityId: message.fields.identityId,
+                      ...(message.sendAt ? { sendAt: message.sendAt } : {}),
+                    }),
+                  drop: () => outbox.drop(queued),
+                },
+              }
+            : {}),
           upload: async (bytes, name, type) => {
             const uploaded = await account.client.upload(account.mail.accountId, bytes, type);
             return { blobId: uploaded.blobId, type: uploaded.type, name, size: uploaded.size };
           },
           pickFiles,
           readFile,
-          maxUploadBytes: core.capabilities['urn:ietf:params:jmap:core'].maxSizeUpload,
+          maxUploadBytes: core?.capabilities['urn:ietf:params:jmap:core'].maxSizeUpload ?? 25 * 1024 * 1024,
         },
         fields,
       );
@@ -148,17 +164,15 @@ export default function ComposeScreen() {
       if (isCurrent()) setSession(created);
     })().catch((error: unknown) => {
       if (!isCurrent()) return;
-      setFailure(
-        error instanceof Error && 'offline' in error
-          ? { key: 'mail.notCached', retry: false, signIn: false }
-          : describeError(error),
-      );
+      setFailure(describeError(error));
     });
     return () => {
       current = false;
     };
   }, [
     account,
+    ownAccount,
+    outbox,
     repository,
     identities,
     translator,
@@ -206,7 +220,7 @@ function ComposeForm({
   const styles = useStyles(createStyles);
   const router = useRouter();
   const toast = useToast();
-  const { account } = useAccount();
+  const { collaboration } = useAccount();
   const t = translator.t;
   const [, redraw] = useReducer((value: number) => value + 1, 0);
   const [queries, setQueries] = useState({ to: '', cc: '', bcc: '' });
@@ -220,34 +234,33 @@ function ComposeForm({
 
   useEffect(() => {
     const active = (['to', 'cc', 'bcc'] as const).find((name) => queries[name].length > 1);
-    if (!active || !account) {
+    const people = collaboration.people;
+    if (!active || !people) {
       setSuggestions([]);
       return;
     }
     const timer = setTimeout(() => {
-      void account
-        .contacts()
-        .then((api) => api.search(queries[active], 6))
-        .then((cards) => {
-          setSuggestions(
-            cards.flatMap((card) => {
-              const email = Object.values(card.emails ?? {})[0]?.address;
-              return email ? [{ id: card.id, name: card.name?.full ?? null, email }] : [];
-            }),
-          );
-        })
-        .catch(() => {
+      void people.suggest(queries[active], 6).then(
+        (found) => {
+          setSuggestions(found.map((entry) => ({ id: entry.email, name: entry.name, email: entry.email })));
+        },
+        () => {
           setSuggestions([]);
-        });
+        },
+      );
     }, 250);
     return () => {
       clearTimeout(timer);
     };
-  }, [queries, account]);
+  }, [queries, collaboration]);
 
   const send = async () => {
     if (!(await session.send())) return;
     router.back();
+    if (session.status === 'queued') {
+      toast.show({ title: t('offline.queued'), tone: 'info' });
+      return;
+    }
     toast.show({
       title: t('mail.undoSend'),
       tone: 'info',

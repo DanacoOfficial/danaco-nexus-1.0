@@ -8,12 +8,15 @@ import {
   bulkChange,
   describeError,
   displayName,
+  ensureSnoozedFolder,
   type HumanError,
   inlineImageSources,
   type MessageView,
+  snoozeChange,
   toMessageView,
 } from '@nexus-mail/client-core';
 import type { Email } from '@nexus-mail/jmap-client';
+import { MessageTools } from '../../components/message-tools';
 import { FailureState, LoadingState, OfflineBanner } from '../../components/states';
 import { Screen } from '../../components/screen';
 import { MessageBody } from '../../reader/message-body';
@@ -115,7 +118,6 @@ export default function MessageScreen() {
 
   const download = useCallback(
     async (attachment: AttachmentView) => {
-      if (!account) throw new Error('offline');
       const response = await account.client.download(
         account.mail.accountId,
         attachment.blobId,
@@ -141,7 +143,7 @@ export default function MessageScreen() {
     void (async () => {
       const html = view.html;
       const inline =
-        html && account
+        html && online
           ? await inlineImageSources(view, html, download).catch(() => new Map<string, string>())
           : new Map<string, string>();
       const result = await sanitize({
@@ -167,7 +169,7 @@ export default function MessageScreen() {
     return () => {
       current = false;
     };
-  }, [view, allowed, themeName, sanitize, account, download, repository, refresh]);
+  }, [view, allowed, themeName, sanitize, online, download, repository, refresh]);
 
   const people = useMemo(
     () => (view ? [...view.to, ...view.cc].map((address) => displayName(address)).join(', ') : ''),
@@ -308,6 +310,39 @@ export default function MessageScreen() {
           }}
         />
       </ScrollView>
+      <MessageTools
+        targets={[view]}
+        onChange={(change) => {
+          void repository.change(change).then(
+            () => {
+              toast.show({ title: t('tools.done'), tone: 'success' });
+              void refresh();
+              setAttempt((value) => value + 1);
+            },
+            (failure: unknown) => {
+              const human = describeError(failure);
+              toast.show({ title: t(human.key, human.params), tone: 'danger' });
+            },
+          );
+        }}
+        onSnooze={(at) => {
+          void (async () => {
+            try {
+              const folder = await ensureSnoozedFolder(account.mail, mailboxes);
+              await repository.change(snoozeChange([view], folder, at));
+              toast.show({
+                title: t('tools.snoozed', { time: translator.formatDate(at.toISOString(), 'dateTime') }),
+                tone: 'success',
+              });
+              void refresh();
+              router.back();
+            } catch (failure) {
+              const human = describeError(failure);
+              toast.show({ title: t(human.key, human.params), tone: 'danger' });
+            }
+          })();
+        }}
+      />
       {frame && frame.id === view.id && frame.blocked > 0 && !frame.remote ? (
         <View style={styles.notice}>
           <Text style={styles.noticeText}>{t('mail.remoteContentBlocked')}</Text>
@@ -345,7 +380,7 @@ export default function MessageScreen() {
               key={attachment.blobId}
               accessibilityRole="button"
               accessibilityLabel={`${attachment.name}, ${translator.formatBytes(attachment.size)}, ${t('mail.attachmentShare')}`}
-              disabled={!account}
+              disabled={!online}
               onPress={() => void open(attachment)}
               style={styles.attachment}
             >

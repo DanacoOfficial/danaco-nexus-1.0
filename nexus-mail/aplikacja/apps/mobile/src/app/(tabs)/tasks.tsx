@@ -3,6 +3,7 @@ import { View } from 'react-native';
 import {
   Button,
   Chip,
+  EmptyState,
   Input,
   type NativeTheme,
   TaskList,
@@ -10,18 +11,17 @@ import {
   useToast,
 } from '@nexus-mail/design-system/native-ui';
 import {
+  type CalendarController,
   describeError,
-  NeedsConnectionError,
   newTask,
-  taskCompletion,
   taskRow,
   toLocalString,
   uiLabels,
 } from '@nexus-mail/client-core';
-import { useLoad } from '@nexus-mail/client-core/react';
+import { useObservable } from '@nexus-mail/client-core/react';
 import { DateTimeField } from '../../components/date-time-field';
 import { Screen } from '../../components/screen';
-import { FailureState, LoadingState } from '../../components/states';
+import { LoadingState } from '../../components/states';
 import { useAccount } from '../../runtime/account-provider';
 import { useUi } from '../../runtime/ui-context';
 
@@ -41,26 +41,29 @@ function createStyles(theme: NativeTheme) {
 const DEVICE_ZONE = Intl.DateTimeFormat().resolvedOptions().timeZone;
 
 export default function TasksScreen() {
-  const styles = useStyles(createStyles);
-  const toast = useToast();
-  const { account } = useAccount();
+  const { collaboration } = useAccount();
   const { translator } = useUi();
   const t = translator.t;
+  const planner = collaboration.planner;
+  if (!planner) return <EmptyState title={t('errors.moduleUnavailable')} />;
+  return <Tasks planner={planner} />;
+}
+
+function Tasks({ planner }: { planner: CalendarController }) {
+  const styles = useStyles(createStyles);
+  const toast = useToast();
+  const { translator } = useUi();
+  const t = translator.t;
+  const state = useObservable(planner);
   const [title, setTitle] = useState('');
   const [due, setDue] = useState<Date | null>(null);
   const [showDone, setShowDone] = useState(false);
-  const loaded = useLoad(async () => {
-    if (!account) throw new NeedsConnectionError();
-    const api = await account.calendar();
-    const [tasks, calendars] = await Promise.all([api.tasks(), api.calendars()]);
-    return { tasks, calendars };
-  }, [account]);
+  const tasks = useMemo(() => state.objects.filter((object) => object['@type'] === 'Task'), [state.objects]);
   const labels = useMemo(() => uiLabels(translator).tasks, [translator]);
 
   const items = useMemo(() => {
-    if (loaded.status !== 'ready') return [];
     const now = new Date();
-    return loaded.data.tasks
+    return tasks
       .map((task) => taskRow(task, now))
       .filter((row) => showDone || !row.done)
       .map((row) => ({
@@ -71,7 +74,7 @@ export default function TasksScreen() {
         ...(row.due ? { dueLabel: translator.formatDate(row.due, 'dateTime') } : {}),
         ...(row.note ? { note: row.note } : {}),
       }));
-  }, [loaded, showDone, translator]);
+  }, [tasks, showDone, translator]);
 
   const fail = (error: unknown) => {
     const human = describeError(error);
@@ -79,26 +82,22 @@ export default function TasksScreen() {
   };
 
   const add = async () => {
-    if (!account || loaded.status !== 'ready' || title.trim() === '') return;
-    const calendar = loaded.data.calendars.find((entry) => entry.isDefault) ?? loaded.data.calendars[0];
-    if (!calendar) return;
+    const calendar = state.calendars.find((entry) => entry.isDefault) ?? state.calendars[0];
+    if (!calendar || title.trim() === '') return;
     try {
-      await (
-        await account.calendar()
-      ).save(newTask(title, due ? toLocalString(due).slice(0, 16) : null, calendar.id, DEVICE_ZONE));
+      await planner.saveEvent(newTask(title, due ? toLocalString(due).slice(0, 16) : null, calendar.id, DEVICE_ZONE));
       setTitle('');
       setDue(null);
-      loaded.reload();
     } catch (error) {
       fail(error);
     }
   };
 
-  const toggle = async (id: string, done: boolean) => {
-    if (!account) return;
+  const toggle = async (id: string) => {
+    const task = tasks.find((entry) => entry.id === id);
+    if (!task) return;
     try {
-      await (await account.calendar()).update(id, taskCompletion(done));
-      loaded.reload();
+      await planner.toggleTask(task, DEVICE_ZONE);
     } catch (error) {
       fail(error);
     }
@@ -146,11 +145,11 @@ export default function TasksScreen() {
         />
       </View>
       <View style={styles.list}>
-        {loaded.status === 'loading' ? <LoadingState /> : null}
-        {loaded.status === 'failed' ? <FailureState error={loaded.error} onRetry={loaded.reload} /> : null}
-        {loaded.status === 'ready' ? (
-          <TaskList tasks={items} labels={labels} onToggle={(id, done) => void toggle(id, done)} />
-        ) : null}
+        {state.loaded ? (
+          <TaskList tasks={items} labels={labels} onToggle={(id) => void toggle(id)} />
+        ) : (
+          <LoadingState />
+        )}
       </View>
     </Screen>
   );
