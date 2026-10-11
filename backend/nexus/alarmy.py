@@ -87,6 +87,13 @@ def _utrata_sesji(stan: StanSystemu, settings: Settings) -> WynikReguly:
     return WynikReguly("utrata sesji CLI", stan.utraty_sesji_godzina > 0, opis)
 
 
+def _zadania_martwe(stan: StanSystemu, settings: Settings) -> WynikReguly:
+    martwe = stan.kolejka.martwe_doba if stan.kolejka is not None else 0
+    razem = stan.kolejka.martwe if stan.kolejka is not None else 0
+    opis = f"zadania martwe: {martwe} z ostatniej doby, {razem} do decyzji (próg 0)"
+    return WynikReguly("kolejka zadań martwych", martwe > 0, opis)
+
+
 REGULY: tuple[Regula, ...] = (
     Regula("głębokość kolejki", _kolejka_glebokosc),
     Regula("wiek najstarszego zadania", _kolejka_wiek),
@@ -95,6 +102,7 @@ REGULY: tuple[Regula, ...] = (
     Regula("usługa pomocnicza", _uslugi),
     Regula("limit konta Claude", _limit_konta),
     Regula("utrata sesji CLI", _utrata_sesji),
+    Regula("kolejka zadań martwych", _zadania_martwe),
 )
 
 

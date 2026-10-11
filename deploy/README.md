@@ -16,7 +16,7 @@ Administrator serwera i skrypty wydań.
 | `android/` | budowa i kontrola podpisu APK | zespół (git) | tak |
 | `chmura/` | Chmura (Nextcloud na FrankenPHP) | zespół (git) | tak |
 | `claude/` | deploy/claude — konfiguracja Claude Code CLI agenta Nexusa | zespół (git) | tak |
-| `jednostki/` | odwołanie do szablonów jednostek procesów `media`, powiadomień i alarmów (szablony leżą w platformie) | zespół (git) | tak |
+| `jednostki/` | odwołanie do szablonów jednostek procesów pomocniczych, replik API i procesu roboczego (szablony leżą w platformie) | zespół (git) | tak |
 | `lejek/` | Pulpit lejka: widoki, rola tylko do odczytu i Metabase | zespół (git) | tak |
 | `poczta/` | Serwer poczty Stalwart (ns341156) | zespół (git) | tak |
 | `postgres/` | szablony konfiguracji i role bazy PostgreSQL | zespół (git) | tak |
@@ -26,6 +26,7 @@ Administrator serwera i skrypty wydań.
 | `valkey/` | szablon konfiguracji Valkey | zespół (git) | tak |
 | `wydania/` | Wydania: strefa robocza → przedsionek → produkcja | zespół (git) | tak |
 | `instalacja.sh` | Instalacja i aktualizacja Danaco Nexus na serwerze ns341156 (bez Dockera) | zespół (git) | tak |
+| `wdrozenie-kroczace.sh` | Wdrożenie kroczące: restart replik API i procesów po kolei z czekaniem na gotowość (`--sprawdz` tylko planuje) | zespół (git) | tak |
 | `nexus-cli.sh` | Polecenia administracyjne Danaco Nexus z uprawnieniami usługi i konfiguracją etapu, np.: | zespół (git) | tak |
 | `zapisz-klucz-google.sh` | Zapisuje klucz API Google Cloud dla rozmowy głosowej (konfiguracja/google-api-key produkcji) | zespół (git) | tak |
 | `zapisz-klucz-qdrant.sh` | Zakłada klucz API Qdranta (Z05): losowy klucz w dwóch plikach konfiguracji produkcji — | zespół (git) | tak |

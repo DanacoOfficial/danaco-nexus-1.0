@@ -1,0 +1,131 @@
+{
+  "wersja": 1,
+  "opis": "Zdarzenia strumienia zadania (GET /api/runs/{id}/events): jedyne źródło typów dla serwera, interfejsu WWW i aplikacji na Androida.",
+  "zdarzenia": [
+    {
+      "typ": "run.started",
+      "opis": "Początek przebiegu.",
+      "pola": { "mode": { "typ": "string", "opcjonalne": true, "opis": "Tryb rozmowy inny niż czat (code, research, strona)." } }
+    },
+    {
+      "typ": "text.delta",
+      "opis": "Kolejny fragment odpowiedzi.",
+      "pola": {
+        "text": { "typ": "string" },
+        "parent_tool_use_id": { "typ": "string", "opcjonalne": true, "opis": "Fragment pochodzi od podagenta." }
+      }
+    },
+    {
+      "typ": "text.block",
+      "opis": "Granica bloku tekstu.",
+      "pola": { "parent_tool_use_id": { "typ": "string", "opcjonalne": true } }
+    },
+    {
+      "typ": "thinking.delta",
+      "opis": "Fragment rozumowania agenta.",
+      "pola": { "text": { "typ": "string" } }
+    },
+    {
+      "typ": "tool.pending",
+      "opis": "Agent przygotowuje wywołanie narzędzia.",
+      "pola": { "name": { "typ": "string" } }
+    },
+    {
+      "typ": "tool.started",
+      "opis": "Początek wywołania narzędzia.",
+      "pola": {
+        "tool_use_id": { "typ": "string" },
+        "name": { "typ": "string" },
+        "input": { "typ": "object", "opis": "Skrócone parametry." },
+        "parent_tool_use_id": { "typ": "string", "opcjonalne": true },
+        "agent": { "typ": "object", "opcjonalne": true, "opis": "description, subagent_type, background — wywołanie podagenta." }
+      }
+    },
+    {
+      "typ": "tool.progress",
+      "opis": "Postęp narzędzia.",
+      "pola": {
+        "tool_use_id": { "typ": "string" },
+        "name": { "typ": "string", "opcjonalne": true },
+        "text": { "typ": "string" }
+      }
+    },
+    {
+      "typ": "tool.finished",
+      "opis": "Koniec wywołania narzędzia.",
+      "pola": {
+        "tool_use_id": { "typ": "string" },
+        "name": { "typ": "string" },
+        "status": { "typ": "string", "wartosci": ["done", "error", "cancelled"] },
+        "summary": { "typ": "string" },
+        "files": { "typ": "array", "opis": "Opisy plików wynikowych." },
+        "duration_ms": { "typ": "integer" },
+        "parent_tool_use_id": { "typ": "string", "opcjonalne": true },
+        "data": { "typ": "object", "opcjonalne": true, "opis": "Dane dodatkowe kroku, np. odmowa browser_* dla konta próbnego." }
+      }
+    },
+    {
+      "typ": "notice",
+      "opis": "Komunikat dla użytkownika (np. wznowienie na streszczeniu rozmowy).",
+      "pola": { "text": { "typ": "string" } }
+    },
+    {
+      "typ": "dopisek",
+      "opis": "Wiadomość dopisana w trakcie pracy.",
+      "pola": {
+        "id": { "typ": "integer" },
+        "text": { "typ": "string" },
+        "files": { "typ": "array" },
+        "stan": { "typ": "string", "wartosci": ["oczekuje", "przekazana", "odebrana"] }
+      }
+    },
+    {
+      "typ": "dopisek.odebrany",
+      "opis": "Agent odebrał dopisek.",
+      "pola": { "id": { "typ": "integer" } }
+    },
+    {
+      "typ": "zaznaczenie",
+      "opis": "Prośba agenta o zaznaczenie obiektu myszką (ask_user_selection).",
+      "pola": {
+        "id": { "typ": "string" },
+        "plik": { "typ": "object" },
+        "szerokosc": { "typ": "integer" },
+        "wysokosc": { "typ": "integer" },
+        "rodzaj": { "typ": "string", "wartosci": ["zdjecie", "film"] },
+        "pytanie": { "typ": "string" }
+      }
+    },
+    {
+      "typ": "run.completed",
+      "opis": "Przebieg zakończony powodzeniem.",
+      "koncowe": true,
+      "pola": {
+        "error": { "typ": "string", "opis": "Pusty napis po sukcesie." },
+        "usage": { "typ": "object", "opis": "Liczniki zużycia; klient traktuje je jako nieprzezroczyste." },
+        "saldo": { "typ": "integer", "opcjonalne": true, "opis": "Saldo kredytów po rozliczeniu, gdy naliczono." }
+      }
+    },
+    {
+      "typ": "run.failed",
+      "opis": "Przebieg zakończony błędem.",
+      "koncowe": true,
+      "pola": {
+        "error": { "typ": "string" },
+        "usage": { "typ": "object" },
+        "saldo": { "typ": "integer", "opcjonalne": true }
+      }
+    },
+    {
+      "typ": "run.cancelled",
+      "opis": "Przebieg anulowany.",
+      "koncowe": true,
+      "pola": {
+        "error": { "typ": "string" },
+        "usage": { "typ": "object" },
+        "saldo": { "typ": "integer", "opcjonalne": true }
+      }
+    }
+  ],
+  "kluczowe": ["run.started", "run.completed", "run.failed", "run.cancelled"]
+}

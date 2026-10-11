@@ -47,7 +47,7 @@ from nexus.db import (
     ToolCall,
     utcnow,
 )
-from nexus.storage import FileStorage
+from nexus.storage import DiskFileStorage
 from nexus.tools import registry
 from nexus.worker import Worker, recover_stale_runs, zwolnij_sesje_bez_kredytow
 
@@ -93,7 +93,7 @@ async def prepare(
     )
     database = Database(url)
     await database.create_schema()
-    storage = FileStorage(settings.files_dir)
+    storage = DiskFileStorage(settings.files_dir)
     image_path = write_image(tmp_path / "skan.jpg", render_text_image(dpi=60))
     with image_path.open("rb") as handle:
         file_id, relative, size, digest = storage.save_stream(handle, "skan.jpg", 10**8)

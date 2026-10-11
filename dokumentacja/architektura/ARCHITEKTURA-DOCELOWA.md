@@ -173,7 +173,7 @@ drugi, bez zmiany zachowania systemu.
 |---|---|---|
 | `LoginThrottle` (`auth.py`) | Valkey | licznik z oknem przesuwnym na klucz `nexus:limit:login:<ip>` |
 | dawny rejestr zadań w pamięci procesu API (`tworczy/zadania.py`, usunięty) | PostgreSQL + proces `media` | nowa tabela zadań modułowych, ten sam kontrakt REST dla interfejsu |
-| `_connections` (`modules/pulpit.py`) | Valkey | hasz `nexus:pc:online` już istnieje (`backend/nexus/pulpit.py`); dochodzi dzierżawa gniazda z identyfikatorem repliki |
+| `_connections` (`modules/pulpit.py`, usunięty) | Valkey | w kodzie: dzierżawa `nexus:pc:socket:<urządzenie>` z identyfikatorem połączenia i kanał ogłoszeń `nexus:pc:<urządzenie>:takeover` (`backend/nexus/pulpit.py`) |
 | `_digests` (`modules/pobieranie.py`) | Valkey albo plik obok instalatora | suma liczona przy publikacji, nie przy żądaniu |
 | `push_public_key`, `push_sender` (`modules/push.py`) | proces `notifier` | API tylko wystawia klucz publiczny i przyjmuje subskrypcje |
 
@@ -187,6 +187,11 @@ drugi, bez zmiany zachowania systemu.
 - **osadzenia** — proces `indexer` obsługujący indeksowanie i wyszukiwanie; API i narzędzia
   rozmawiają z nim przez kolejkę albo lokalny punkt końcowy, zamiast ładować model
   w każdym procesie (dziś model jest w słowniku klasy — `knowledge.py`).
+
+W kodzie od 11.10.2026: `nexus.proces_mowy` i `nexus.proces_indeksujacy` nasłuchują na gniazdach
+uniksowych (`NEXUS_MOWA_GNIAZDO`, `NEXUS_INDEXER_GNIAZDO`), a API, serwery narzędzi i polecenia
+administracyjne łączą się z nimi klientami `mowa_klient` i `indexer_klient`. Bez ustawionego gniazda
+proces robi to sam, jak dotąd (testy, rozwój).
 
 Zysk jest mierzalny: profil pamięci procesu API spada do wartości przewidywalnej, a czas
 odpowiedzi strumienia przestaje zależeć od tego, czy ktoś równolegle indeksuje dokument.
@@ -239,6 +244,12 @@ Run(queued, pula = hash(conversation_id) % liczba_pul)
 - Migawka pliku sesji po każdym przebiegu daje odporność na utratę węzła; odtworzenie
   jest tańsze niż streszczenie i nie gubi szczegółów.
 
+W kodzie od 11.10.2026 (`conversations.pula`, `nexus.migawki_sesji`): pulę rozmowy ustawia proces,
+który podjął jej zadanie (`NEXUS_PULA_ROBOCZA`); zadanie czekające dłużej niż `NEXUS_PULA_PRZEJECIE_S`
+przejmuje każda pula, a brak lokalnego zapisu sesji uzupełnia migawka z magazynu (`NEXUS_MIGAWKI_SESJI=1`,
+wymaga magazynu S3 wspólnego dla maszyn). Zamiast liczby pul z `hash(conversation_id)` rozmowa zapamiętuje
+pulę, na której pracowała — zmiana liczby maszyn nie przestawia rozmów.
+
 Wariant prostszy, dopuszczalny jako etap pośredni: **współdzielony system plików** dla
 `claude_profile_dir`, `files_dir`, `kod_dir` i katalogu stron. Zdejmuje problem od razu,
 kosztem zależności od magazynu sieciowego i jego opóźnień. Rekomendacja: zacząć od
@@ -253,6 +264,11 @@ procesy robocze wyjdą poza jedną maszynę.
 | `indexer` | osadzenia i operacje na Qdrant | model osadzeń zajmuje pamięć w każdym procesie, który go dotknie (`knowledge.py`) |
 | `media` | obróbka obrazów, tłumaczenia dokumentów | dziś w pamięci API (`tworczy/zadania.py`) |
 | `porzadki` | usuwanie porzuconych plików roboczych, starych zdarzeń, wygasłych sesji | dziś brak w kodzie |
+
+Stan (11.10.2026): w kodzie są wszystkie cztery — `proces_powiadomien` (`notifier`), `proces_indeksujacy`
+(`indexer`), `proces_media` oraz `proces_porzadkow` (`porzadki`: zdarzenia przebiegów starsze niż 30 dni
+poza kluczowymi, katalogi robocze po czasie zadania, osierocone pliki magazynu, migawki sesji bez rozmowy).
+Proces mowy (`proces_mowy`) jest szóstym procesem pomocniczym.
 
 Jeden aktywny `notifier` zapewnia dzierżawa w Valkey (klucz z terminem ważności,
 odnawiany) albo blokada doradcza PostgreSQL — ten sam mechanizm, którego kod już używa
@@ -271,11 +287,11 @@ Co dochodzi:
 
 | Zdolność | Realizacja | Ograniczenie, które usuwa |
 |---|---|---|
-| Priorytety | kolumna `priority`, sortowanie przed `created_at` | zadanie głosowe czeka dziś za sześciogodzinnym badaniem (`config.py`) |
-| Pule sesji | kolumna `pool` w warunku wyboru | powinowactwo z rozdziału 5 |
-| Ponowienia | `attempts`, `max_attempts`, `next_attempt_at`; ponowienie tylko dla błędów przejściowych (start CLI, niedostępność usługi) | dziś każdy błąd kończy zadanie (`runner.py`) |
-| Kolejka martwych zadań | status `dead` po wyczerpaniu prób, z zachowaniem diagnostyki | dziś brak |
-| Widoczność | widok „głębokość kolejki, wiek najstarszego zadania, zadania na pulę” | dziś tylko lista aktywnych (`modules/w_toku.py`) |
+| Priorytety | `runs.priorytet` (z trybu rozmowy i głosu, `kolejka_priorytety`), kolejność po „wirtualnym wieku” = czas utworzenia − priorytet × `kolejka_waga_priorytetu_s` (`worker.CLAIM_SQL`) — w kodzie | zadanie głosowe czekało za sześciogodzinnym badaniem, a badanie nie głodnieje |
+| Pule sesji | `conversations.pula` w warunku wyboru (`pula_robocza` procesu, przejęcie po `pula_przejecie_s`) — w kodzie | powinowactwo z rozdziału 5 |
+| Ponowienia | `runs.proby`, `nastepna_proba_at`, `rodzaj_bledu`; ponowienie tylko dla błędów przejściowych (`agent/bledy.py`), opóźnienie podwajane, wznowienie sesji CLI — w kodzie | dotąd każdy błąd kończył zadanie |
+| Kolejka martwych zadań | `runs.martwe_at` po wyczerpaniu prób (status zostaje `failed`); `nexus-cli kolejka --ponow <id>` — w kodzie | błąd przejściowy bez dalszych prób wyglądał jak błąd użytkownika |
+| Widoczność | `GET /api/w-toku/kolejka`, metryki `nexus_kolejka_*`, alarm zadań martwych, `nexus-cli kolejka` — w kodzie | dotąd tylko lista aktywnych (`modules/w_toku.py`) |
 | Limit zadań na źródło | licznik w Valkey dla zleceń z modułu Agenci (`modules/agenci.py`) | dziś nic nie ogranicza liczby zadań w tle |
 | Twardy limit podagentów | zliczanie zdarzeń `tool.started` z opisem agenta w przebiegu i przerwanie po przekroczeniu | dziś limit jest tylko prośbą w prompcie (`agent/prompt.py`) |
 
@@ -291,18 +307,23 @@ subskrypcję. Klasyfikacja ma się opierać na wzorcach, które kod już rozpozn
 Docelowo pliki trafiają do magazynu obiektowego zgodnego z S3 (MinIO albo Garage,
 uruchamiane tak jak reszta usług — w katalogu projektu, pod systemd, na pętli zwrotnej).
 
-Interfejs zostaje bez zmian: `FileStorage` ma dziś cztery metody
-(`storage.py`) i to one stają się kontraktem:
+`FileStorage` w `storage.py` jest protokołem, a implementacje wybiera konfiguracja
+(`NEXUS_STORAGE_BACKEND`, fabryka `create_storage`) — w kodzie od 11.10.2026:
 
 ```
-FileStorage (interfejs)
-├── path_of / open_stream      odczyt po kluczu
-├── save_stream                zapis strumienia z limitem i SHA-256
-├── import_file                przeniesienie wyniku narzędzia
-└── delete                     usunięcie
+FileStorage (protokół)
+├── save_stream / import_file    zapis strumienia z limitem i SHA-256, przeniesienie wyniku narzędzia
+├── exists / read_bytes / fetch  odczyt; fetch daje ścieżkę lokalną (kopia w magazynie obiektowym)
+├── temporary_path / replace_content   podmiana treści pliku (edycja w oknie)
+├── delete / delete_key          usunięcie pliku z miniaturą; usunięcie obiektu po kluczu
+├── read/write/delete_thumbnail, thumbnail_ids   miniatury w tym samym magazynie
+└── list_keys / put_object / get_object          spis obiektów, migawki sesji CLI
 
-  implementacje: DyskLokalny (dzisiejsza)  ·  Obiektowy (docelowa)
+  implementacje: DiskFileStorage (domyślna)  ·  S3FileStorage (storage_s3.py, boto3)
 ```
+
+Polecenie `nexus-cli migracja-plikow` kopiuje pliki z dysku do kubełka z weryfikacją SHA-256 każdego
+pliku (bez `--wykonaj` tylko liczy); pliki na dysku zostają do decyzji operatora.
 
 Ustalenia:
 
@@ -593,6 +614,21 @@ Skutki uboczne skalowania, które trzeba przewidzieć:
 | Metryki | Prometheus na porcie wewnętrznym | brak / tylko dzienniki | bez liczb nie da się planować zdolności ani wykryć regresji |
 | Uwierzytelnianie klientów | klucze urządzeń z zakresem i terminem | wspólny klucz, klucz bezterminowy | dziś klucz jest bezterminowy i pełnozakresowy (`db.py`) |
 | Wielodostępność | poza zakresem | konta i role użytkowników | model wdrożenia zakłada jednego właściciela; rozdzielamy tylko role techniczne |
+| Klucz obiektu w magazynie | ścieżka z bazy (`storage_path`, `xx/<uuid>.<rozszerzenie>`) w obu implementacjach | osobny identyfikator obiektu, zmiana kolumny | przełączenie dysk ↔ S3 jest konfiguracją, a migracja plików nie dotyka rekordów |
+| Poświadczenia S3 | plik z kluczem (`ACCESS_KEY_ID=`, `SECRET_ACCESS_KEY=`, prawa 0600) wskazany `NEXUS_S3_CREDENTIALS_FILE` | zmienne środowiska, klucz w pliku konfiguracji | sekrety nie trafiają do środowiska procesów ani do logów; usługi czytają plik z `/etc/danaco/secrets` |
+| Pliki dla narzędzi z magazynu obiektowego | pobranie kopii do katalogu roboczego (`FileStorage.fetch`), sprzątanie razem z katalogiem | montowanie kubełka jako systemu plików | narzędzia zostają bez zmian (`FileRef.path`), a magazyn dyskowy oddaje sam plik bez kopiowania |
+| Kolejność w kolejce | „wirtualny wiek” = czas utworzenia − priorytet × waga (`kolejka_waga_priorytetu_s`) | ścisły priorytet; osobne kolejki | zadanie głosowe wyprzedza badanie, a badanie nie głodnieje; jedno zapytanie `SKIP LOCKED` bez zmiany modelu kolejki |
+| Ponowienia zadań | tylko błąd przejściowy (przeciążenie usługi, sieć, start CLI), z opóźnieniem podwajanym i wznowieniem tej samej sesji CLI; po wyczerpaniu `runs.martwe_at` | ponawianie każdego błędu; nowy status „martwe” | błąd modelu lub zlecenia ponowiony dałby ten sam wynik i kolejny koszt; osobny status zepsułby zdarzenia końcowe i klientów (`failed` zostaje) |
+| Powinowactwo rozmowy | `conversations.pula` ustawiana przy podjęciu zadania; po `pula_przejecie_s` oczekiwania zadanie przejmuje każda pula | stałe przypisanie rozmowy do maszyny | utrata maszyny nie blokuje rozmów, a sesję CLI odtwarza migawka z magazynu (`migawki_sesji`) |
+| Migawki sesji CLI | archiwum `sesje-cli/<konto>/<sesja>.tar.gz` w tym samym magazynie plików, zapis po każdym przebiegu, rozpakowanie z filtrem `data` | wspólny system plików profilu CLI | magazyn obiektowy już jest wspólny dla maszyn; filtr odrzuca ścieżki spoza katalogu sesji |
+| Komunikacja z procesami mowy i indeksującym | gniazdo uniksowe w `RuntimeDirectory` jednostki (UMask 0007) | port TCP na pętli zwrotnej; kolejka w Valkey | dostęp tylko dla procesów Nexusa bez własnego uwierzytelniania; odpowiedź synchroniczna, której oczekuje API |
+| Rejestr gniazd komputerów | klucz Valkey z dzierżawą 90 s odnawianą co 20 s i kanał ogłoszeń przejęcia | słownik w pamięci procesu | nowe połączenie w dowolnej replice zamyka stare (kod 4409), a upadek repliki zwalnia dzierżawę sam |
+| Limit strumieni SSE | zbiór uporządkowany Valkey z dzierżawą miejsca (domyślnie 16 na konto); niedostępny Valkey nie odcina klientów | limit tylko w pamięci procesu | działa przy wielu replikach; to ochrona przed zajęciem API, nie granica bezpieczeństwa (ta należy do fali zabezpieczeń) |
+| Pule połączeń PostgreSQL | rozmiar puli per rola procesu i budżet sumy (`nexus-cli baza-polaczenia`) porównywany z `max_connections` | domyślne wartości SQLAlchemy | serwery MCP każdego przebiegu mnożą połączenia; suma musi mieścić się w limicie przy pełnej równoległości |
+| Powiadomienia Androida | UnifiedPush z szyfrowaniem Web Push (ta sama wysyłka co dla przeglądarek), klucz VAPID serwera zapisany w rejestracji | Firebase Cloud Messaging; Web Push w WebView | WebView Androida nie ma Push API, FCM wymaga usług Google i przesyła metadane przez Google; UnifiedPush działa z dystrybutorem wybranym przez użytkownika (np. ntfy), a serwer nie zmienia ani linijki wysyłki |
+| Aktualizacja Nexus Desktop | `electron-updater`, dostawca „generic” na serwerze Nexusa; włączana tylko w kompilacji z nazwą wydawcy certyfikatu (`publisherName`) | własny mechanizm pobierania; ręczna instalacja; aktualizacja bez sprawdzania podpisu | biblioteka sprawdza sumę SHA-512 z `latest.yml` i — gdy zna wydawcę — podpis instalatora; bez podpisu sama suma z serwera nie wystarczy, więc mechanizm czeka na certyfikat |
+| Wersje minimalne klientów | publiczny punkt `GET /api/klienci/wersja-minimalna`; poniżej minimum odpowiedź 200 z komunikatem | kod 426 albo 4xx dla starego klienta | klient pokazuje prośbę o aktualizację i nie traktuje jej jak awarii (kryterium 7.4) |
+| Typy zdarzeń SSE | schemat JSON + generator typów (Python, TypeScript, Kotlin) i kontrola w bramce | ręczne listy po obu stronach | `emit` odrzuca typ spoza schematu, a rozjazd serwera z klientami zatrzymuje bramkę |
 
 ---
 

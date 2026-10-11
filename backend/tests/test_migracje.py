@@ -16,7 +16,7 @@ from alembic.autogenerate import compare_metadata
 from alembic.migration import MigrationContext
 from sqlalchemy import inspect, text
 
-from nexus import migracje
+from nexus import indeksy, migracje
 from nexus.db import Base, Database
 from nexus.models import zaladuj_modele
 
@@ -67,6 +67,11 @@ async def test_pusta_baza_dochodzi_do_ostatniej_rewizji_zgodnej_z_modelami(baza:
         tabele = await polaczenie.run_sync(_tabele)
         roznice = await polaczenie.run_sync(_roznice)
     assert set(Base.metadata.tables) <= tabele
+    # Indeksy istniejących tabel zakłada ``schemat --indeksy``, nie migracja.
+    assert {(rodzaj, indeks.name) for rodzaj, indeks in roznice} == {("add_index", "ix_runs_kolejka")}
+    await indeksy.uzgodnij(baza)
+    async with baza.engine.connect() as polaczenie:
+        roznice = await polaczenie.run_sync(_roznice)
     assert roznice == [], "rewizje migracji i modele się rozjechały — dopisz rewizję"
     await baza.close()
 

@@ -31,6 +31,7 @@ from sqlalchemy import select
 from nexus.api.auth import DEVICE_TOKEN_PREFIX, require_session, token_hash
 from nexus.db import Database, DeviceToken, UserSession, utcnow
 from nexus.pulpit import (
+    ONLINE_STALE_SECONDS,
     MemoryBroker,
     RedisAsyncBroker,
     async_broker,
@@ -38,6 +39,7 @@ from nexus.pulpit import (
     request_channel,
     response_channel,
     sync_broker,
+    takeover_channel,
 )
 
 logger = logging.getLogger(__name__)
@@ -57,9 +59,10 @@ REQUEST_ID = re.compile(r"^[0-9a-f]{32}$")
 CLOSE_UNAUTHORIZED = 4401
 CLOSE_REPLACED = 4409
 
-# Połączenia w tym procesie API: nowe połączenie tego samego komputera zamyka poprzednie,
-# inaczej jedno żądanie wykonałoby się dwa razy.
-_connections: dict[str, WebSocket] = {}
+# Gniazdo komputera jest dzierżawą w rejestrze (Valkey): nowe połączenie tego samego komputera
+# zamyka poprzednie w dowolnej replice API, inaczej jedno żądanie wykonałoby się dwa razy.
+GNIAZDO_DZIERZAWA_S = ONLINE_STALE_SECONDS
+GNIAZDO_ODNOWIENIE_S = 20.0
 
 
 def _broker(websocket_or_request: WebSocket | Request) -> MemoryBroker | RedisAsyncBroker:
@@ -127,11 +130,7 @@ async def computer_socket(websocket: WebSocket) -> None:
             await websocket.close(code=CLOSE_UNAUTHORIZED)
         return
     device_id = device["id"]
-    previous = _connections.get(device_id)
-    if previous is not None:
-        with contextlib.suppress(Exception):
-            await previous.close(code=CLOSE_REPLACED)
-    _connections[device_id] = websocket
+    connection_id = uuid.uuid4().hex
     broker = _broker(websocket)
     database: Database = websocket.app.state.database
     now = time.time()
@@ -147,15 +146,28 @@ async def computer_socket(websocket: WebSocket) -> None:
         "seen": now,
     }
     logger.info("Komputer %s (%s) podłączony.", device["name"], device_id)
+    posiada_gniazdo = False
     try:
-        async with broker.subscribe(request_channel(device_id)) as get_request:
+        async with (
+            broker.subscribe(request_channel(device_id)) as get_request,
+            broker.subscribe(takeover_channel(device_id)) as get_takeover,
+        ):
+            # Subskrypcja ogłoszeń przed przejęciem: własne ogłoszenie rozpoznajemy po identyfikatorze.
+            await broker.claim_socket(device_id, connection_id, GNIAZDO_DZIERZAWA_S)
+            posiada_gniazdo = True
             await broker.set_online(device_id, info)
             opis = {key: device[key] for key in ("id", "name", "kind")}
             await websocket.send_json({"type": "ready", "device": opis})
             forward = asyncio.create_task(_forward_requests(websocket, get_request))
+            strazniki = [
+                asyncio.create_task(_watch_takeover(websocket, get_takeover, connection_id)),
+                asyncio.create_task(_renew_lease(websocket, broker, device_id, connection_id)),
+            ]
             try:
                 await _receive_loop(websocket, broker, database, device_id, info)
             finally:
+                for straznik in strazniki:
+                    straznik.cancel()
                 forward.cancel()
                 # Z limitem, nie „na zawsze”. Zadanie przekazujące wisi na odczycie
                 # z kanału Redisa; anulowanie dochodzi do niego dopiero, gdy odczyt wróci.
@@ -168,8 +180,7 @@ async def computer_socket(websocket: WebSocket) -> None:
     except WebSocketDisconnect:
         pass
     finally:
-        if _connections.get(device_id) is websocket:
-            _connections.pop(device_id, None)
+        if posiada_gniazdo:
             try:
                 # `shield`, bo to sprzątanie biegnie zwykle w **anulowanym** zadaniu:
                 # serwer kończy obsługę gniazda przez `cancel()`, a wtedy pierwsze `await`
@@ -179,7 +190,7 @@ async def computer_socket(websocket: WebSocket) -> None:
                 # zostawał na liście podłączonych aż do wygaśnięcia wpisu (90 s). W oknie
                 # Urządzeń widniał jako obecny, a narzędzia `pc_*` wybierały go i kończyły
                 # się przeterminowaniem. `shield` pozwala samemu skreśleniu dobiec do końca.
-                await asyncio.shield(broker.set_offline(device_id))
+                await asyncio.shield(_wyrejestruj(broker, device_id, connection_id))
             except asyncio.CancelledError:
                 pass
             except Exception:  # noqa: BLE001 - rozłączenie nie może się wywrócić na sprzątaniu
@@ -189,6 +200,41 @@ async def computer_socket(websocket: WebSocket) -> None:
                     exc_info=True,
                 )
         logger.info("Komputer %s (%s) rozłączony.", device["name"], device_id)
+
+
+async def _wyrejestruj(
+    broker: MemoryBroker | RedisAsyncBroker, device_id: str, connection_id: str
+) -> None:
+    """Zwalnia gniazdo; komputer znika z listy tylko, gdy to połączenie jeszcze nim było (nie przejęto go)."""
+    if await broker.release_socket(device_id, connection_id):
+        await broker.set_offline(device_id)
+
+
+async def _watch_takeover(websocket: WebSocket, get_takeover: Any, connection_id: str) -> None:
+    """Zamyka to połączenie, gdy inne połączenie tego komputera (w dowolnej replice) przejęło gniazdo."""
+    while True:
+        przejmujacy = await get_takeover(5.0)
+        if przejmujacy is not None and przejmujacy != connection_id:
+            with contextlib.suppress(Exception):
+                await websocket.close(code=CLOSE_REPLACED)
+            return
+
+
+async def _renew_lease(
+    websocket: WebSocket, broker: MemoryBroker | RedisAsyncBroker, device_id: str, connection_id: str
+) -> None:
+    """Odnawia dzierżawę gniazda; jej utrata albo błąd odnowienia zamyka połączenie."""
+    while True:
+        await asyncio.sleep(GNIAZDO_ODNOWIENIE_S)
+        try:
+            odnowiona = await broker.renew_socket(device_id, connection_id, GNIAZDO_DZIERZAWA_S)
+        except Exception:  # noqa: BLE001 - bez pewnej dzierżawy połączenie nie może zostać otwarte
+            logger.warning("Odnowienie dzierżawy komputera %s nie powiodło się.", device_id, exc_info=True)
+            odnowiona = False
+        if not odnowiona:
+            with contextlib.suppress(Exception):
+                await websocket.close(code=CLOSE_REPLACED)
+            return
 
 
 async def _forward_requests(websocket: WebSocket, get_request: Any) -> None:

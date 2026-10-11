@@ -512,7 +512,11 @@ są w `.env.example` oraz w dokumentacji modułu: `NEXUS_PORTAL_*`
 Obserwowalność i procesy dodatkowe: `NEXUS_DZIENNIK_JSON`, `NEXUS_METRYKI_ADRES`, `NEXUS_METRYKI_PORT`,
 `NEXUS_SLADY_WLACZONE`, `NEXUS_SLADY_OTLP_ADRES`, `NEXUS_SLADY_PROBKA`, `NEXUS_MEDIA_WSPOLBIEZNOSC` oraz progi
 alarmów `NEXUS_ALARM_KOLEJKA_GLEBOKOSC`, `NEXUS_ALARM_KOLEJKA_WIEK_S`, `NEXUS_ALARM_UDZIAL_BLEDOW`,
-`NEXUS_ALARM_LIMIT_KONTA` (domyślne wartości: `backend/nexus/config.py`). Modułu „Piaskownica” (pokazu
+`NEXUS_ALARM_LIMIT_KONTA` (domyślne wartości: `backend/nexus/config.py`). Skalowanie, magazyn S3, kolejka i
+procesy wydzielone (`NEXUS_STORAGE_BACKEND`, `NEXUS_S3_*`, `NEXUS_PULA_ROBOCZA`, `NEXUS_MIGAWKI_SESJI`,
+`NEXUS_KOLEJKA_*`, `NEXUS_PONOWIENIA_*`, `NEXUS_STRUMIENIE_*`, `NEXUS_BAZA_*`, `NEXUS_MOWA_GNIAZDO`,
+`NEXUS_INDEXER_GNIAZDO`, `NEXUS_PORZADKI_*`, `NEXUS_*_WERSJA_MINIMALNA`) opisuje
+[SKALOWANIE.md](dokumentacja/eksploatacja/SKALOWANIE.md). Modułu „Piaskownica” (pokazu
 bez konta) w Nexusie nie ma; `/wyprobuj` zakłada konto próbne w Nexus Home.
 
 ## Obserwowalność

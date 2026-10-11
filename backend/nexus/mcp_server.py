@@ -17,6 +17,7 @@ import os
 import threading
 import uuid
 from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
 from typing import Any
 
 import mcp_types as types
@@ -31,10 +32,12 @@ from nexus.file_service import FileService
 from nexus.incognito import ODMOWA_WIEDZY, zapis_do_wiedzy
 from nexus.logging_setup import configure_logging, ustaw_kontekst
 from nexus.platnosci import publikacja
-from nexus.storage import FileStorage
+from nexus.pula_polaczen import ROLA_MCP, parametry_puli
+from nexus.storage import create_storage
 from nexus.tools import registry
 from nexus.tools.base import ToolCancelled, ToolContext, ToolError
 from nexus.tworczy.przegladarka import przegladarka
+from nexus.zdarzenia_sse import sprawdz_typ_zdarzenia
 
 logger = logging.getLogger("nexus.mcp")
 
@@ -68,7 +71,9 @@ class ToolServer:
 
     def __init__(self) -> None:
         self._settings = get_settings()
-        self._database = Database(self._settings.database_url)
+        self._database = Database(
+            self._settings.database_url, **parametry_puli(self._settings, ROLA_MCP)
+        )
         self._executor = ThreadPoolExecutor(max_workers=max(2, self._settings.tool_threads))
         self._run_id = uuid.UUID(os.environ["NEXUS_RUN_ID"])
         self._rodzic = slady.kontekst_z_otoczenia(self._run_id)
@@ -77,7 +82,7 @@ class ToolServer:
         wlasciciel = os.environ.get("NEXUS_OWNER_ID", "")
         self._owner_id = uuid.UUID(wlasciciel) if wlasciciel else ADMIN_OWNER
         self._files = FileService(
-            self._database, FileStorage(self._settings.files_dir), self._owner_id, self._settings
+            self._database, create_storage(self._settings), self._owner_id, self._settings
         )
         self._cancel = threading.Event()
         self._events = EventBus(self._settings.redis_url)
@@ -94,6 +99,7 @@ class ToolServer:
         return self._incognito
 
     async def emit(self, event_type: str, data: dict[str, Any]) -> None:
+        sprawdz_typ_zdarzenia(event_type)
         async with self._database.session() as session:
             session.add(RunEvent(run_id=self._run_id, type=event_type, data=data))
         await self._events.notify(self._run_id)
@@ -132,11 +138,15 @@ class ToolServer:
                     self.emit("tool.progress", {**base, "text": text}), loop
                 ).result()
 
-        return ToolContext(
+        # Pliki z magazynu obiektowego są pobierane do katalogu roboczego narzędzia, który kontekst
+        # tworzy dopiero w konstruktorze — stąd odczyt katalogu przy pierwszym użyciu pliku.
+        katalog: list[Path] = []
+
+        context = ToolContext(
             self._settings,
             self._run_id,
             resolve_file=lambda file_id: asyncio.run_coroutine_threadsafe(
-                self._files.resolve(file_id), loop
+                self._files.resolve(file_id, katalog[0]), loop
             ).result(),
             cancel=self._cancel,
             progress=progress,
@@ -152,6 +162,8 @@ class ToolServer:
                 publikacja.sprawdz_publikacje(self._settings, self._database, self._owner_id, adres), loop
             ).result(),
         )
+        katalog.append(context.work_dir)
+        return context
 
     async def call_tool(self, ctx: Any, params: types.CallToolRequestParams) -> types.CallToolResult:
         with slady.span(

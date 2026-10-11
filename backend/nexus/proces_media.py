@@ -13,8 +13,10 @@ import contextlib
 import contextvars
 import logging
 import os
+import shutil
 import signal
 import socket
+import tempfile
 import threading
 import time
 import uuid
@@ -32,7 +34,8 @@ from nexus.file_service import FileService
 from nexus.logging_setup import configure_logging, kontekst_dziennika
 from nexus.models.tworczy import STAN_ANULOWANE, STAN_BLAD, STAN_GOTOWE, ZadanieModulu
 from nexus.platnosci import kredyty
-from nexus.storage import FileStorage, katalog_miniatur
+from nexus.pula_polaczen import ROLA_POMOCNICZA, parametry_puli
+from nexus.storage import create_storage
 from nexus.tools import registry
 from nexus.tools.base import FileRef, ToolCancelled, ToolContext, ToolError
 from nexus.tworczy import zadania
@@ -59,8 +62,10 @@ class ProcesMedia:
 
     def __init__(self, settings: Settings, database: Database | None = None) -> None:
         self._settings = settings
-        self._database = database or Database(settings.database_url)
-        self._storage = FileStorage(settings.files_dir, katalog_miniatur(settings.cache_dir))
+        self._database = database or Database(
+            settings.database_url, **parametry_puli(settings, ROLA_POMOCNICZA)
+        )
+        self._storage = create_storage(settings)
         self._worker_id = f"{socket.gethostname()}:{os.getpid()}:{uuid.uuid4().hex[:8]}"
         self._wspolbieznosc = max(1, settings.media_wspolbieznosc)
         self._pula = ThreadPoolExecutor(max_workers=self._wspolbieznosc, thread_name_prefix="zadanie-modulu")
@@ -225,13 +230,17 @@ class ProcesMedia:
         anulowanie = threading.Event()
         dozor = asyncio.create_task(self._dozoruj(zadanie.id, postep, anulowanie))
         context: ToolContext | None = None
+        pobrane: Path | None = None
         try:
             tool = registry.get(zadanie.kind)
             parsed = tool.parse(zadanie.arguments)
             files = FileService(self._database, self._storage, zadanie.owner_id, self._settings)
             dostepne: dict[uuid.UUID, FileRef] = {}
+            if zadanie.file_ids:
+                self._settings.work_dir.mkdir(parents=True, exist_ok=True)
+                pobrane = Path(tempfile.mkdtemp(prefix="pobrane_", dir=self._settings.work_dir))
             for file_id in zadanie.file_ids:
-                dostepne[uuid.UUID(file_id)] = await files.resolve(uuid.UUID(file_id))
+                dostepne[uuid.UUID(file_id)] = await files.resolve(uuid.UUID(file_id), pobrane)
             for plik in zadanie.extra_files:
                 pomocniczy = FileRef(
                     uuid.UUID(str(plik["id"])),
@@ -284,6 +293,8 @@ class ProcesMedia:
                 await dozor
             if context is not None:
                 await asyncio.to_thread(context.cleanup)
+            if pobrane is not None:
+                await asyncio.to_thread(shutil.rmtree, pobrane, ignore_errors=True)
 
     async def _nalicz(self, zadanie: ZadanieModulu, sekundy: float) -> None:
         """Rezerwacja to stawka z góry; dłuższa praca dopłaca czasem, jak u agenta."""

@@ -105,7 +105,17 @@ dowód z tabeli etapu.
 | 2 | licznik nieudanych logowań w Valkey | do zrobienia w fali zabezpieczeń (logowanie prowadzi Nexus Home) |
 | 3 | dzienniki JSON, kontekst zadania, metryki, ślady, alarmy | w kodzie: `logging_setup.py`, `metryki.py`, `slady.py`, `alarmy.py` |
 | 3 | przegląd dzienników pod kątem danych (kryterium 3.5) | do zrobienia w fali zabezpieczeń |
-| 4–7 | pozostałe pozycje | bez zmian, poza twardym limitem podagentów i odcięciem sieci trybu `code` (wykonane) |
+| 4 | rejestr gniazd w Valkey z dzierżawą, limit strumieni na konto, pule połączeń z budżetem (`nexus-cli baza-polaczenia`) | w kodzie: `pulpit.py`, `limit_strumieni.py`, `pula_polaczen.py` |
+| 4 | procesy mowy i indeksujący | w kodzie: `proces_mowy.py`, `proces_indeksujacy.py` (gniazda uniksowe) |
+| 4 | druga replika API, druga instancja procesu roboczego | w kodzie: szablony jednostek i opis bramy bez powinowactwa (`dokumentacja/eksploatacja/SKALOWANIE.md`); uruchomienie na serwerze i pomiar (kryteria 4.1–4.5) czekają na wdrożenie |
+| 5 | magazyn: protokół `FileStorage`, implementacja S3, migracja plików z SHA-256, pliki robocze narzędzi i miniatury przez magazyn | w kodzie: `storage.py`, `storage_s3.py`, `migracja_plikow.py`; usługi S3 repozytorium nie stawia |
+| 5 | kolejka: priorytety, ponowienia, zadania martwe, widok i metryki | w kodzie: rewizja `0003`, `kolejka_zadan.py`, `agent/bledy.py` |
+| 5 | proces porządków | w kodzie: `proces_porzadkow.py` |
+| 6 | zabezpieczenia i audyt | bez zmian — ostatnia fala; wykonane są wyłącznie twardy limit podagentów i odcięcie sieci trybu `code` |
+| 7 | pule sesji, migawki sesji CLI | w kodzie: `conversations.pula`, `migawki_sesji.py` (przy magazynie S3 wspólnym dla maszyn) |
+| 7 | wdrożenie kroczące | w kodzie: `deploy/wdrozenie-kroczace.sh` (skrypt i opis, nie uruchamiany na serwerze) |
+| 7 | wersje minimalne klientów, aktualizacja Desktop, push Androida | w kodzie: `klienci.py`, `desktop/src/aktualizacje.js` (po podpisanym wydaniu), UnifiedPush w aplikacji Android |
+| — | testy instrumentowane Androida, kontrakt zdarzeń SSE | w kodzie: `android/…/androidTest`, `narzedzia/zdarzenia-sse` |
 
 ---
 

@@ -5,6 +5,28 @@ numeracja wersji zgodna z [SemVer](https://semver.org/lang/pl/).
 
 ## [Nieopublikowane]
 
+### Skalowanie poziome, magazyn plików i praca wielomaszynowa (11.10.2026)
+
+- **Magazyn plików**: `FileStorage` jest protokołem; implementacje `DiskFileStorage` (domyślna) i `S3FileStorage`
+  (`storage_s3.py`, boto3; poświadczenia z pliku 0600). Klucz obiektu to `storage_path`, więc przełączenie to
+  konfiguracja (`NEXUS_STORAGE_BACKEND`). Miniatury, pliki robocze narzędzi i migawki sesji idą przez ten sam
+  interfejs. `nexus-cli migracja-plikow` kopiuje pliki z weryfikacją SHA-256 każdego pliku. Nowa zależność: `boto3`.
+- **Kolejka**: rewizja `0003` — priorytet przebiegu i kolejność po „wirtualnym wieku”, ponowienia błędów przejściowych
+  z opóźnieniem i wznowieniem sesji CLI, kolejka zadań martwych (`runs.martwe_at`), pula rozmowy. Widok:
+  `GET /api/w-toku/kolejka`, `nexus-cli kolejka [--ponow <id>]`, metryki `nexus_kolejka_*`, alarm zadań martwych.
+- **Praca na wielu replikach**: rejestr gniazd komputerów Nexus Desktop w Valkey z dzierżawą, limit strumieni SSE na
+  konto, pule połączeń PostgreSQL z budżetem (`nexus-cli baza-polaczenia`), osobne procesy mowy, indeksowania bazy
+  wiedzy i porządków (`proces_mowy`, `proces_indeksujacy`, `proces_porzadkow`), szablony drugiej repliki API i drugiego
+  procesu roboczego, migawki sesji CLI w magazynie i pule procesów roboczych, skrypt wdrożenia kroczącego.
+- **Klienci**: punkt `GET /api/klienci/wersja-minimalna` i sprawdzenie wersji w Desktopie i Androidzie (minimum
+  rozszerzenia podniesione do 1.0.0); kanał `/aktualizacje/desktop` i moduł `electron-updater` w Desktopie (działa
+  po opublikowaniu podpisanego wydania); powiadomienia Androida przez UnifiedPush zamiast odpytywania; testy
+  instrumentowane Androida.
+- **Zdarzenia SSE**: schemat `narzedzia/zdarzenia-sse` jest jedynym źródłem typów dla serwera, interfejsu WWW i
+  Androida; serwer odrzuca w `emit` typ spoza schematu, a bramka wydań sprawdza zgodność wygenerowanych plików.
+- Zmiany nie były sprawdzone uruchomieniem testów (zakaz właściciela) — `ruff`, `mypy`, `vulture`, `shellcheck`,
+  `tsc --noEmit` oraz kompilacja Kotlina (`compileDebugKotlin`, testy jednostkowe i instrumentowane).
+
 ### Fundament: migracje, procesy pomocnicze, obserwowalność (11.10.2026)
 
 - **Migracje Alembic**: schemat zakładają i zmieniają rewizje w `backend/nexus/migracje`

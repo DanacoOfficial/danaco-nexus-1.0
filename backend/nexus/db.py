@@ -132,6 +132,8 @@ class Conversation(Base):
     meta: Mapped[dict[str, Any]] = mapped_column(JsonType, default=dict)
     #: Rozmowa incognito: poza listą, eksportem i bazą wiedzy; znika z plikami (``nexus.incognito``).
     incognito: Mapped[bool] = mapped_column(Boolean, default=False)
+    #: Pula procesów roboczych z zapisem sesji CLI rozmowy; puste: bez powinowactwa.
+    pula: Mapped[str] = mapped_column(String(40), default="")
     created_at: Mapped[datetime] = mapped_column(UtcDateTime(), default=utcnow)
     updated_at: Mapped[datetime] = mapped_column(UtcDateTime(), default=utcnow)
 
@@ -188,6 +190,7 @@ class Run(Base):
     """Przebieg agenta obsługujący jedną wiadomość użytkownika (zadanie w kolejce)."""
 
     __tablename__ = "runs"
+    __table_args__ = (Index("ix_runs_kolejka", "status", "priorytet", "created_at"),)
 
     id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
     conversation_id: Mapped[uuid.UUID] = mapped_column(
@@ -208,6 +211,16 @@ class Run(Base):
     #: Ile razy przebieg wrócił do kolejki po restarcie procesu roboczego (wznowienie sesji).
     wznowienia: Mapped[int] = mapped_column(Integer, default=0)
     utrata_sesji: Mapped[bool] = mapped_column(Boolean, default=False)
+    #: Większy priorytet jest podejmowany wcześniej (``nexus.kolejka_zadan``).
+    priorytet: Mapped[int] = mapped_column(Integer, default=0)
+    #: Liczba powrotów do kolejki po błędzie przejściowym.
+    proby: Mapped[int] = mapped_column(Integer, default=0)
+    #: Najwcześniejsze podjęcie po błędzie przejściowym.
+    nastepna_proba_at: Mapped[datetime | None] = mapped_column(UtcDateTime(), nullable=True)
+    #: Rodzaj błędu: przejsciowy, model, zlecenie, wewnetrzny.
+    rodzaj_bledu: Mapped[str | None] = mapped_column(String(20), nullable=True)
+    #: Chwila trafienia do kolejki zadań martwych.
+    martwe_at: Mapped[datetime | None] = mapped_column(UtcDateTime(), nullable=True)
 
 
 class RunEvent(Base):
@@ -243,11 +256,17 @@ class ToolCall(Base):
 class Database:
     """Silnik i fabryka sesji bazy danych."""
 
-    def __init__(self, url: str) -> None:
+    def __init__(self, url: str, *, pula: int | None = None, nadmiar: int | None = None) -> None:
         sqlite = url.startswith("sqlite")
+        # Rozmiar puli PostgreSQL liczy ``nexus.pula_polaczen``; bez wartości obowiązują domyślne SQLAlchemy.
+        rozmiar: dict[str, int] = {}
+        if not sqlite and pula is not None:
+            rozmiar["pool_size"] = pula
+        if not sqlite and nadmiar is not None:
+            rozmiar["max_overflow"] = nadmiar
         # SQLite (testy, rozwój): kilka procesów pisze naraz – czekanie na blokadę i dziennik WAL.
         self.engine: AsyncEngine = create_async_engine(
-            url, pool_pre_ping=True, connect_args={"timeout": 30} if sqlite else {}
+            url, pool_pre_ping=True, connect_args={"timeout": 30} if sqlite else {}, **rozmiar
         )
         if sqlite:
             event.listen(self.engine.sync_engine, "connect", _sqlite_pragmas)

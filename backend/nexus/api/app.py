@@ -30,12 +30,14 @@ from nexus.events import EventBus
 from nexus.home import klient as klient_home
 from nexus.home.asystent import WymaganyPlanZAsystentem
 from nexus.home.usluga import OdmowaUslugi
-from nexus.knowledge import KnowledgeBase
+from nexus.knowledge import baza_wiedzy
+from nexus.limit_strumieni import LimitStrumieni
 from nexus.logging_setup import configure_logging, maskuj_tokeny_w_dzienniku_dostepu
 from nexus.portal.kanaly import PRZENIESIONE_DO_HOME, host_aplikacji
 from nexus.portal.ustawienia import portal_settings
-from nexus.storage import FileStorage, katalog_miniatur
-from nexus.voice import VoiceEngine
+from nexus.pula_polaczen import ROLA_API, parametry_puli
+from nexus.storage import create_storage
+from nexus.voice import utworz_mowe
 
 logger = logging.getLogger(__name__)
 
@@ -228,26 +230,23 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         maskuj_tokeny_w_dzienniku_dostepu()
         slady.skonfiguruj(settings, "api")
         metryki.uruchom_serwer(settings, "api")
-        database = Database(settings.database_url)
+        database = Database(settings.database_url, **parametry_puli(settings, ROLA_API))
         await database.wymagaj_aktualnego_schematu()
         app.state.settings = settings
         app.state.database = database
-        app.state.storage = FileStorage(settings.files_dir, katalog_miniatur(settings.cache_dir))
+        app.state.storage = create_storage(settings)
         app.state.events = EventBus(settings.redis_url)
-        app.state.voice = VoiceEngine(settings)
-        if settings.voice_warm_up:
+        app.state.limit_strumieni = LimitStrumieni(settings)
+        app.state.voice = utworz_mowe(settings)
+        if settings.voice_warm_up and not settings.mowa_gniazdo:
             asyncio.get_running_loop().run_in_executor(None, app.state.voice.warm_up)
         # Sprawdzenie bwrap i lista sekretów łańcucha w tle: pierwsze polecenie terminala modułu Kod
         # nie wykonuje ich już w pętli zdarzeń.
         asyncio.get_running_loop().run_in_executor(None, piaskownica.przygotuj)
-        app.state.knowledge = KnowledgeBase(
-            settings.qdrant_url,
-            settings.qdrant_collection,
-            settings.embedding_model,
-            settings.cache_dir / "fastembed",
-        )
+        app.state.knowledge = baza_wiedzy(settings)
         yield
         await app.state.events.close()
+        await app.state.limit_strumieni.close()
         await database.close()
 
     app = FastAPI(

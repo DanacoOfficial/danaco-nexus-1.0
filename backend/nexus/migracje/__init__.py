@@ -9,6 +9,7 @@ działać na nowszym schemacie (cofnięcie wydania nie cofa bazy).
 
 from __future__ import annotations
 
+import asyncio
 import io
 import logging
 from dataclasses import dataclass
@@ -20,6 +21,7 @@ from alembic.migration import MigrationContext
 from alembic.script import ScriptDirectory
 from sqlalchemy import text
 from sqlalchemy.engine import Connection
+from sqlalchemy.exc import DBAPIError
 
 from nexus.db import Database
 
@@ -29,6 +31,11 @@ KATALOG = Path(__file__).resolve().parent
 #: Blokada doradcza PostgreSQL: jedna migracja naraz, także przy równoległych wdrożeniach.
 BLOKADA_MIGRACJI_ID = 7_314_225
 POLECENIE_MIGRACJI = "deploy/nexus-cli.sh schemat --migruj"
+LOCK_TIMEOUT_MIGRACJI = "5s"
+PROBY_MIGRACJI = 5
+PRZERWA_MIGRACJI_S = 3.0
+#: Kod błędu PostgreSQL ``lock_not_available`` (przekroczony ``lock_timeout``).
+BLAD_CZASU_BLOKADY = "55P03"
 
 
 class SchematNieaktualny(RuntimeError):
@@ -119,13 +126,39 @@ def _uruchom(polaczenie: Connection, konf: Config) -> WynikMigracji:
     return WynikMigracji(przed, rewizja_polaczenia(polaczenie))
 
 
-async def migruj(database: Database) -> WynikMigracji:
-    """Doprowadza bazę do ostatniej rewizji w jednej transakcji pod blokadą doradczą."""
-    konf = konfiguracja()
+def _przekroczono_czas_blokady(blad: DBAPIError) -> bool:
+    return getattr(blad.orig, "sqlstate", None) == BLAD_CZASU_BLOKADY or "lock timeout" in str(blad.orig)
+
+
+async def _migruj_raz(database: Database, konf: Config) -> WynikMigracji:
     async with database.engine.begin() as polaczenie:
         if polaczenie.dialect.name == "postgresql":
             await polaczenie.execute(text("SELECT pg_advisory_xact_lock(:id)"), {"id": BLOKADA_MIGRACJI_ID})
-        wynik = await polaczenie.run_sync(_uruchom, konf)
+            await polaczenie.execute(text(f"SET LOCAL lock_timeout = '{LOCK_TIMEOUT_MIGRACJI}'"))
+        return await polaczenie.run_sync(_uruchom, konf)
+
+
+async def migruj(database: Database) -> WynikMigracji:
+    """Doprowadza bazę do ostatniej rewizji w jednej transakcji pod blokadą doradczą.
+
+    DDL czeka na blokadę tabeli najwyżej ``LOCK_TIMEOUT_MIGRACJI`` (nie tamuje ruchu); po przekroczeniu
+    migracja startuje od nowa, do ``PROBY_MIGRACJI`` razy.
+    """
+    konf = konfiguracja()
+    for proba in range(1, PROBY_MIGRACJI + 1):
+        try:
+            wynik = await _migruj_raz(database, konf)
+            break
+        except DBAPIError as blad:
+            if not _przekroczono_czas_blokady(blad) or proba == PROBY_MIGRACJI:
+                raise
+            logger.warning(
+                "Migracja schematu: blokada tabeli zajęta, próba %d z %d, ponowienie za %.0f s",
+                proba,
+                PROBY_MIGRACJI,
+                PRZERWA_MIGRACJI_S,
+            )
+            await asyncio.sleep(PRZERWA_MIGRACJI_S)
     if wynik.zmieniono:
         logger.info("Migracja schematu: %s → %s", wynik.przed or "brak", wynik.po)
     return wynik

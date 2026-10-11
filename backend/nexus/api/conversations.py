@@ -14,7 +14,7 @@ from sqlalchemy import and_, delete, func, or_, select, update
 from sqlalchemy import text as sql
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from nexus import dopiski, incognito
+from nexus import dopiski, incognito, kolejka_zadan, migawki_sesji
 from nexus.agent import sesje_kodu
 from nexus.agent.przestrzenie import WorkspaceError, projekt_konta
 from nexus.api.auth import oidc_zakres, require_session, wlasciciel
@@ -236,6 +236,7 @@ async def delete_conversation(
     """Usuwa rozmowę wraz z jej plikami i wpisami w bazie wiedzy; trwające zadanie zatrzymuje.
 
     Rozmowa incognito traci też zapis sesji CLI — to jej zakończenie, po którym nic z niej nie zostaje.
+    Migawka sesji w magazynie znika z każdą rozmową.
     """
     database = _database(request)
     storage: FileStorage = request.app.state.storage
@@ -246,13 +247,15 @@ async def delete_conversation(
         )
     await _usun_drzewo_sesji(request, rozmowa, owner)
     indexed = await incognito.usun_pliki_rozmowy(database, storage, conversation_id)
+    # Identyfikator sesji CLI zapisuje przebieg, więc czytamy go dopiero po zatrzymaniu zadań.
+    async with database.session() as session:
+        sesja_cli = await session.scalar(
+            select(Conversation.claude_session_id).where(Conversation.id == conversation_id)
+        )
     if rozmowa.incognito:
-        # Identyfikator sesji CLI zapisuje przebieg, więc czytamy go dopiero po zatrzymaniu zadań.
-        async with database.session() as session:
-            sesja_cli = await session.scalar(
-                select(Conversation.claude_session_id).where(Conversation.id == conversation_id)
-            )
-        await asyncio.to_thread(incognito.usun_zapis_sesji_cli, request.app.state.settings, sesja_cli)
+        await asyncio.to_thread(incognito.usun_zapis_sesji_cli, request.app.state.settings, sesja_cli, owner)
+    else:
+        await asyncio.to_thread(migawki_sesji.usun_migawke, storage, owner, sesja_cli)
     async with database.session() as session:
         await session.execute(delete(Conversation).where(Conversation.id == conversation_id))
     if indexed:
@@ -623,7 +626,12 @@ async def send_message(
     # W opłaconej grupie limit „zadania naraz” dotyczy całej grupy, nie każdego członka z osobna.
     konta_limitu = await konta_wspolnego_limitu(request.app.state.settings, database, owner)
     limity = await limity_uzytkownika(request.app.state.settings, owner)
-    run = Run(conversation_id=conversation_id)
+    run = Run(
+        conversation_id=conversation_id,
+        priorytet=kolejka_zadan.priorytet_przebiegu(
+            request.app.state.settings, str(meta_rozmowy.get("mode") or "chat"), payload.voice
+        ),
+    )
     async with database.session() as session:
         if database.engine.dialect.name != "sqlite":
             # Liczenie i wstawienie w jednej transakcji pod blokadą grupy: równoległe żądania
@@ -739,7 +747,7 @@ async def _dolacz_do_trwajacego(
         else:
             docelowe = run
             if run.status == "running":
-                docelowe = Run(conversation_id=conversation_id)
+                docelowe = Run(conversation_id=conversation_id, priorytet=run.priorytet)
                 session.add(docelowe)
                 await session.flush()
             session.add(

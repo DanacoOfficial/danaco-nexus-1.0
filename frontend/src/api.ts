@@ -4,6 +4,7 @@ import { adresLogowania } from "./kontoHome";
 import { BRAK_POLACZENIA, czyBladSieci, komunikatHttp, zglosSiec } from "./bledy";
 import { odpowiedzBrakuSrodkow, oznaczBrakSrodkow } from "./platnosci/brakSrodkow";
 import { fetchEventStream } from "./shell/sse";
+import { EVENT_TYPES, FINAL_EVENTS } from "./zdarzeniaSse";
 
 export interface FileInfo {
   id: string;
@@ -355,26 +356,9 @@ export interface RunEvent {
   data: Record<string, unknown>;
 }
 
-export const EVENT_TYPES = [
-  "run.started",
-  "text.block",
-  "text.delta",
-  "thinking.delta",
-  "tool.pending",
-  "tool.started",
-  "tool.progress",
-  "tool.finished",
-  "notice",
-  // Wiadomość dopisana w trakcie pracy i chwila, w której agent ją odebrał (nexus.dopiski).
-  "dopisek",
-  "dopisek.odebrany",
-  // Prośba agenta o zaznaczenie obiektu myszką (ask_user_selection).
-  "zaznaczenie",
-  "run.completed",
-  "run.failed",
-  "run.cancelled",
-];
-export const FINAL_EVENTS = new Set(["run.completed", "run.failed", "run.cancelled"]);
+// Typy zdarzeń pochodzą ze schematu narzedzia/zdarzenia-sse (jedno źródło dla serwera i klientów).
+export { EVENT_TYPES, FINAL_EVENTS } from "./zdarzeniaSse";
+export type { EventData, EventType } from "./zdarzeniaSse";
 
 /**
  * Komunikat śledzących zadanie, gdy strumień zdarzeń padł na dobre (`onFatal` inny niż 401).
@@ -402,7 +386,7 @@ export function subscribeRun(
   onEvent: (event: RunEvent) => void,
   options: SubscribeOptions = {},
 ): () => void {
-  const types = new Set(EVENT_TYPES);
+  const types = new Set<string>(EVENT_TYPES);
   const stop = fetchEventStream(`/api/runs/${runId}/events`, {
     headers: authHeaders(),
     credentials: deviceToken ? "omit" : "same-origin",

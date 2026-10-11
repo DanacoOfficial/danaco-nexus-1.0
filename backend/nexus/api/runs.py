@@ -18,6 +18,8 @@ from nexus.db import Conversation, Database, Run, RunEvent
 from nexus.events import EventBus, channel
 from nexus.home import asystent
 from nexus.home.usluga import wymagaj_uslugi
+from nexus.limit_strumieni import LimitStrumieni
+from nexus.zdarzenia_sse import ZDARZENIA_KONCOWE
 
 router = APIRouter(
     prefix="/api/runs",
@@ -30,7 +32,7 @@ router = APIRouter(
     ],
 )
 
-FINAL_EVENTS = frozenset({"run.completed", "run.failed", "run.cancelled"})
+FINAL_EVENTS = ZDARZENIA_KONCOWE
 # Z Redisem strumień czeka na powiadomienie; baza jest i tak odczytywana co kilka sekund.
 WAIT_SECONDS = 5.0
 KEEPALIVE_SECONDS = 15.0
@@ -60,7 +62,9 @@ async def get_run(
         "error": run.error,
         "usage": run.usage,
         "conversation_id": str(run.conversation_id),
-        "pozycja": await kolejka_zadan.pozycja(request.app.state.database, run),
+        "pozycja": await kolejka_zadan.pozycja(
+            request.app.state.database, run, request.app.state.settings.kolejka_waga_priorytetu_s
+        ),
         "oczekiwanie_s": kolejka_zadan.oczekiwanie_s(run),
     }
 
@@ -105,10 +109,20 @@ async def run_events(
     database: Database = request.app.state.database
     bus: EventBus = request.app.state.events
     start = max(after, int(last_event_id) if last_event_id and last_event_id.isdigit() else 0)
+    limit: LimitStrumieni = request.app.state.limit_strumieni
+    strumien = uuid.uuid4().hex
+    if not await limit.zajmij(owner, strumien):
+        metryki.ODRZUCONE_STRUMIENIE.inc()
+        raise HTTPException(
+            status.HTTP_429_TOO_MANY_REQUESTS,
+            "Masz otwartych zbyt wiele strumieni zadań naraz. Zamknij nieużywane karty i spróbuj za chwilę.",
+            headers={"Retry-After": "5"},
+        )
 
     async def stream() -> AsyncIterator[str]:
         cursor = start
         last_sent = time.monotonic()
+        ostatnie_odnowienie = time.monotonic()
         doszedl_do_konca = False
         metryki.STRUMIENIE_OTWARTE.inc()
         try:
@@ -118,6 +132,9 @@ async def run_events(
                 while True:
                     if await request.is_disconnected():
                         return
+                    if time.monotonic() - ostatnie_odnowienie >= limit.odnowienie_co_s:
+                        ostatnie_odnowienie = time.monotonic()
+                        await limit.zajmij(owner, strumien)
                     async with database.session() as session:
                         events = (
                             await session.scalars(
@@ -141,6 +158,7 @@ async def run_events(
                         yield ": keepalive\n\n"
                     await wait(WAIT_SECONDS)
         finally:
+            await limit.zwolnij(owner, strumien)
             metryki.STRUMIENIE_OTWARTE.dec()
             if not doszedl_do_konca:
                 metryki.ROZLACZENIA_STRUMIENI.inc()

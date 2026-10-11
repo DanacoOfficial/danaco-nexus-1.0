@@ -19,14 +19,15 @@ import uuid
 from collections.abc import Awaitable, Callable, Collection
 from dataclasses import dataclass
 from datetime import timedelta
+from typing import Any
 
-from sqlalchemy import or_, select, text, update
+from sqlalchemy import bindparam, or_, select, text, update
 
 from nexus import incognito, metryki, slady
 from nexus.agent import piaskownica
 from nexus.agent.runner import AgentRunner, usun_zapis_sesji
 from nexus.config import Settings, get_settings
-from nexus.db import Conversation, Database, Run, RunEvent, utcnow
+from nexus.db import Conversation, Database, Run, RunEvent, UtcDateTime, utcnow
 from nexus.events import QUEUE_CHANNEL, EventBus
 from nexus.home.rozliczenie import ponow_obciazenia
 from nexus.logging_setup import configure_logging, kontekst_dziennika
@@ -35,6 +36,7 @@ from nexus.platnosci import kredyty
 from nexus.platnosci.publikacja import wycofaj_ponad_limit
 from nexus.portal import kolejka_poczty
 from nexus.portal.zgloszenia import usun_obsluzone
+from nexus.pula_polaczen import ROLA_PROCES_ROBOCZY, parametry_puli
 from nexus.skrzynki.uzgodnienie import PRACA_CO_SEKUND, PracaSkrzynek
 from nexus.tools import registry
 from nexus.usuwanie_konta import (
@@ -103,39 +105,88 @@ def petle_produkcyjne(settings: Settings) -> tuple[PetlaProdukcyjna, ...]:
     return PETLE_PRODUKCYJNE if settings.petle_produkcyjne else ()
 
 
+#: Zadanie jest gotowe, gdy nie czeka na ponowienie, a jego rozmowa albo nie ma puli, albo ma pulę tego
+#: procesu, albo czeka dłużej niż ``pula_przejecie_s`` (wtedy przejmuje je każda pula).
 _CLAIM_TEMPLATE = """
 UPDATE runs SET status = 'running', worker_id = :worker, started_at = COALESCE(started_at, {now}),
     heartbeat_at = {now}
 WHERE id = (
     SELECT r.id FROM runs r
+    JOIN conversations c ON c.id = r.conversation_id
     WHERE r.status = 'queued'
+      AND (r.nastepna_proba_at IS NULL OR r.nastepna_proba_at <= :teraz)
+      AND (CAST(:pula AS text) = '' OR c.pula = '' OR c.pula = CAST(:pula AS text)
+           OR r.created_at <= :przejecie_od)
       AND NOT EXISTS (SELECT 1 FROM runs o WHERE o.conversation_id = r.conversation_id
                       AND o.status = 'running')
-    ORDER BY r.created_at
+    ORDER BY {kolejnosc}
     {lock}
     LIMIT 1
 )
 RETURNING id
 """
-CLAIM_SQL = text(_CLAIM_TEMPLATE.format(now="now()", lock="FOR UPDATE SKIP LOCKED"))
-# SQLite (testy, rozwój) nie zna blokad wierszy – zapisy i tak są szeregowane przez bazę.
-CLAIM_SQL_SQLITE = text(_CLAIM_TEMPLATE.format(now="CURRENT_TIMESTAMP", lock=""))
+_WIEK_WIRTUALNY = "r.created_at - make_interval(secs => r.priorytet * CAST(:waga AS double precision))"
+_PARAMETRY_CZASU = (
+    bindparam("teraz", type_=UtcDateTime()),
+    bindparam("przejecie_od", type_=UtcDateTime()),
+)
+CLAIM_SQL = text(
+    _CLAIM_TEMPLATE.format(now="now()", kolejnosc=_WIEK_WIRTUALNY, lock="FOR UPDATE OF r SKIP LOCKED")
+).bindparams(*_PARAMETRY_CZASU)
+# SQLite (testy, rozwój) nie zna blokad wierszy – zapisy i tak są szeregowane przez bazę. Zamiast
+# wirtualnego wieku liczy się sam priorytet, a potem czas utworzenia.
+CLAIM_SQL_SQLITE = text(
+    _CLAIM_TEMPLATE.format(
+        now="CURRENT_TIMESTAMP", kolejnosc="r.priorytet DESC, r.created_at", lock=""
+    )
+).bindparams(*_PARAMETRY_CZASU)
 #: Blokada doradcza PostgreSQL szeregująca pobieranie zadań.
 KOLEJKA_LOCK_ID = 7_314_227
 
 
-async def claim_next(database: Database, worker_id: str) -> uuid.UUID | None:
-    """Pobiera najstarsze oczekujące zadanie (lub ``None``)."""
+async def claim_next(
+    database: Database,
+    worker_id: str,
+    *,
+    pula: str = "",
+    waga_priorytetu_s: float = 0.0,
+    przejecie_s: float = 180.0,
+) -> uuid.UUID | None:
+    """Pobiera oczekujące zadanie o najwcześniejszym „wirtualnym wieku” (lub ``None``).
+
+    Wiek wirtualny to czas utworzenia pomniejszony o priorytet razy ``waga_priorytetu_s``.
+    Proces z pulą ``pula`` pobiera zadania rozmów bez puli, rozmów swojej puli i rozmów
+    czekających dłużej niż ``przejecie_s``; ostatnie przenosi rozmowę do tej puli.
+    """
     sqlite = database.engine.dialect.name == "sqlite"
+    teraz = utcnow()
+    parametry: dict[str, Any] = {
+        "worker": worker_id,
+        "pula": pula,
+        "teraz": teraz,
+        "przejecie_od": teraz - timedelta(seconds=przejecie_s),
+    }
+    if not sqlite:
+        parametry["waga"] = waga_priorytetu_s
     async with database.session() as session:
         if not sqlite:
             # Warunek „rozmowa bez trwającego przebiegu” widzi tylko zatwierdzone zmiany: bez
             # blokady dwa procesy robocze podjęłyby naraz dwa zadania tej samej rozmowy.
             await session.execute(text("SELECT pg_advisory_xact_lock(:id)"), {"id": KOLEJKA_LOCK_ID})
-        value = await session.scalar(CLAIM_SQL_SQLITE if sqlite else CLAIM_SQL, {"worker": worker_id})
-    if value is None or isinstance(value, uuid.UUID):
-        return value
-    return uuid.UUID(str(value))
+        value = await session.scalar(CLAIM_SQL_SQLITE if sqlite else CLAIM_SQL, parametry)
+        if value is None:
+            return None
+        run_id = value if isinstance(value, uuid.UUID) else uuid.UUID(str(value))
+        if pula:
+            await session.execute(
+                update(Conversation)
+                .where(
+                    Conversation.id == select(Run.conversation_id).where(Run.id == run_id).scalar_subquery(),
+                    Conversation.pula != pula,
+                )
+                .values(pula=pula)
+            )
+    return run_id
 
 
 async def recover_stale_runs(
@@ -211,7 +262,9 @@ class Worker:
 
     def __init__(self, settings: Settings, database: Database | None = None) -> None:
         self._settings = settings
-        self._database = database or Database(settings.database_url)
+        self._database = database or Database(
+            settings.database_url, **parametry_puli(settings, ROLA_PROCES_ROBOCZY)
+        )
         self._events = EventBus(settings.redis_url)
         self._runner = AgentRunner(settings, self._database, self._events)
         # Składnik losowy: po restarcie serwera nowy proces bywa z tym samym PID co poprzedni.
@@ -313,7 +366,13 @@ class Worker:
                     continue
                 run_id = None
                 try:
-                    run_id = await claim_next(self._database, self._worker_id)
+                    run_id = await claim_next(
+                        self._database,
+                        self._worker_id,
+                        pula=self._settings.pula_robocza,
+                        waga_priorytetu_s=self._settings.kolejka_waga_priorytetu_s,
+                        przejecie_s=self._settings.pula_przejecie_s,
+                    )
                 except Exception:  # noqa: BLE001 - chwilowa niedostępność bazy nie zatrzymuje procesu
                     logger.exception("Błąd pobierania zadania z kolejki")
                 if run_id is None:

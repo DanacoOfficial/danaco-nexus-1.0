@@ -1,6 +1,8 @@
 """Polecenia administracyjne: ``python -m nexus.cli doctor``, ``materialy-portalu``,
 ``eksport-tresci-portalu``, ``schemat`` (``--migruj``, ``--stan``, ``--sql``, ``--indeksy``),
-``pobieranie --sumy``, ``alarmy``, ``poczta-testowa``, ``home-klucz``, ``usun-dane-konta``
+``pobieranie --sumy``, ``alarmy``, ``migracja-plikow``, ``porzadki``, ``kolejka``, ``baza-polaczenia``,
+``poczta-testowa``,
+``home-klucz``, ``usun-dane-konta``
 i ``tabele-kont`` (konta prowadzi Nexus Home).
 
 Żadne polecenie nie zmienia schematu bazy poza ``schemat --migruj`` — reszta wymaga, żeby
@@ -87,18 +89,13 @@ async def _przeindeksuj_wiedze() -> str:
     """
     from sqlalchemy import select
 
-    from nexus.knowledge import KnowledgeBase
+    from nexus.knowledge import baza_wiedzy
     from nexus.models.research import KnowledgeNote, KnowledgeSource
     from nexus.research import store
 
     settings = get_settings()
     database = Database(settings.database_url)
-    baza = KnowledgeBase(
-        settings.qdrant_url,
-        settings.qdrant_collection,
-        settings.embedding_model,
-        settings.cache_dir / "fastembed",
-    )
+    baza = baza_wiedzy(settings)
     wynik = {"źródła": 0, "notatki": 0, "błędy": 0}
     try:
         for model, klucz in ((KnowledgeSource, "źródła"), (KnowledgeNote, "notatki")):
@@ -187,6 +184,82 @@ async def _alarmy() -> tuple[str, bool]:
     finally:
         await database.close()
     return alarmy.raport(wyniki)
+
+
+async def _migracja_plikow(wykonaj: bool) -> tuple[str, bool]:
+    """Pliki z dysku do kubełka S3 z weryfikacją SHA-256; bez ``wykonaj`` podgląd bez zapisu."""
+    from nexus.migracja_plikow import migruj_pliki
+
+    settings = get_settings()
+    database = Database(settings.database_url)
+    try:
+        await database.wymagaj_aktualnego_schematu()
+        wynik = await migruj_pliki(settings, database, wykonaj)
+    finally:
+        await database.close()
+    return wynik.raport(wykonaj), wynik.udana
+
+
+async def _porzadki() -> str:
+    """Jednorazowy przebieg porządków (to, co cyklicznie robi proces porządków)."""
+    from nexus.proces_porzadkow import wykonaj_porzadki
+    from nexus.storage import create_storage
+
+    settings = get_settings()
+    database = Database(settings.database_url)
+    try:
+        await database.wymagaj_aktualnego_schematu()
+        wynik = await wykonaj_porzadki(settings, database, create_storage(settings))
+    finally:
+        await database.close()
+    return "Porządki: " + ", ".join(f"{nazwa}: {liczba}" for nazwa, liczba in wynik.items()) + "."
+
+
+async def _baza_polaczenia() -> tuple[str, bool]:
+    """Suma połączeń wszystkich procesów z ustawień a ``max_connections`` działającej bazy PostgreSQL."""
+    from sqlalchemy import text
+
+    from nexus import pula_polaczen
+
+    settings = get_settings()
+    database = Database(settings.database_url)
+    try:
+        async with database.engine.connect() as polaczenie:
+            limit = int(await polaczenie.scalar(text("SELECT current_setting('max_connections')::int")) or 0)
+            otwarte = int(await polaczenie.scalar(text("SELECT count(*) FROM pg_stat_activity")) or 0)
+    finally:
+        await database.close()
+    budzet = pula_polaczen.wylicz(settings, limit)
+    return f"{budzet.raport()}\nOtwarte teraz: {otwarte}.", budzet.miesci_sie
+
+
+async def _kolejka(ponow: uuid.UUID | None) -> tuple[str, bool]:
+    """Stan kolejki przebiegów i kolejka zadań martwych; ``--ponow`` zwraca zadanie martwe do kolejki."""
+    from nexus import kolejka_zadan
+
+    database = Database(get_settings().database_url)
+    try:
+        await database.wymagaj_aktualnego_schematu()
+        if ponow is not None:
+            if not await kolejka_zadan.ponow_martwe(database, ponow):
+                return f"Przebieg {ponow} nie jest w kolejce zadań martwych.", False
+            return f"Przebieg {ponow} wrócił do kolejki.", True
+        migawka = await kolejka_zadan.migawka_kolejki(database)
+        martwe = await kolejka_zadan.zadania_martwe(database)
+    finally:
+        await database.close()
+    wiersze = [
+        f"Gotowe do podjęcia: {migawka.glebokosc}, najstarsze czeka {migawka.najstarsze_s:.0f} s, "
+        f"czekające na ponowienie: {migawka.opoznione}.",
+        f"Według priorytetu: {migawka.wedlug_priorytetu or 'brak'}; "
+        f"według puli: {migawka.wedlug_puli or 'brak'}.",
+        f"Zadania martwe: {migawka.martwe} ({migawka.martwe_doba} z ostatniej doby).",
+    ]
+    wiersze += [
+        f"  {run.id}  rozmowa {run.conversation_id}  próby {run.proby}  {run.martwe_at:%Y-%m-%d %H:%M}"
+        for run in martwe
+    ]
+    return "\n".join(wiersze), True
 
 
 def _pobieranie_sumy() -> str:
@@ -382,6 +455,17 @@ def main(argv: list[str] | None = None) -> int:
     commands.add_parser(
         "alarmy", help="Oceń reguły alarmowe (kolejka, błędy, usługi, limit konta); kod 1 przy alarmie"
     )
+    commands.add_parser(
+        "baza-polaczenia", help="Policz połączenia wszystkich procesów i porównaj z max_connections bazy"
+    )
+    commands.add_parser("porzadki", help="Jednorazowy przebieg porządków: stare zdarzenia, katalogi, pliki")
+    kolejka = commands.add_parser("kolejka", help="Stan kolejki przebiegów i zadania martwe")
+    kolejka.add_argument("--ponow", type=uuid.UUID, help="Zwróć zadanie martwe (identyfikator) do kolejki")
+    migracja_plikow = commands.add_parser(
+        "migracja-plikow",
+        help="Przenieś pliki z dysku do magazynu S3 z weryfikacją SHA-256 (bez --wykonaj: podgląd)",
+    )
+    migracja_plikow.add_argument("--wykonaj", action="store_true", help="Skopiuj i zweryfikuj pliki")
     poczta_testowa = commands.add_parser(
         "poczta-testowa",
         help="Wyślij wiadomość testową pocztą systemową (sprawdzenie SPF, DKIM i DMARC u odbiorcy)",
@@ -471,6 +555,40 @@ def main(argv: list[str] | None = None) -> int:
             return 1
         print(raport)
         return 1 if alarm else 0
+
+    if arguments.command == "baza-polaczenia":
+        try:
+            raport, miesci_sie = asyncio.run(_baza_polaczenia())
+        except Exception as error:  # noqa: BLE001 - komunikat dla operatora zamiast śladu stosu
+            print(str(error) or error.__class__.__name__, file=sys.stderr)
+            return 1
+        print(raport)
+        return 0 if miesci_sie else 1
+
+    if arguments.command == "porzadki":
+        try:
+            print(asyncio.run(_porzadki()))
+        except Exception as error:  # noqa: BLE001 - komunikat dla operatora zamiast śladu stosu
+            print(str(error) or error.__class__.__name__, file=sys.stderr)
+            return 1
+
+    if arguments.command == "kolejka":
+        try:
+            raport, udane = asyncio.run(_kolejka(arguments.ponow))
+        except Exception as error:  # noqa: BLE001 - komunikat dla operatora zamiast śladu stosu
+            print(str(error) or error.__class__.__name__, file=sys.stderr)
+            return 1
+        print(raport)
+        return 0 if udane else 1
+
+    if arguments.command == "migracja-plikow":
+        try:
+            raport, udane = asyncio.run(_migracja_plikow(arguments.wykonaj))
+        except Exception as error:  # noqa: BLE001 - komunikat dla operatora zamiast śladu stosu
+            print(str(error) or error.__class__.__name__, file=sys.stderr)
+            return 1
+        print(raport)
+        return 0 if udane else 1
 
     if arguments.command == "poczta-testowa":
         try:

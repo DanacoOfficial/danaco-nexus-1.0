@@ -549,7 +549,7 @@ async def _attachments(request: Request, file_ids: list[str], owner: uuid.UUID) 
     result = []
     for file_id in ids:
         record = records[file_id]
-        data = await asyncio.to_thread(storage.path_of(record).read_bytes)
+        data = await asyncio.to_thread(storage.read_bytes, record)
         result.append(Attachment(record.name, record.mime, data))
     return result
 

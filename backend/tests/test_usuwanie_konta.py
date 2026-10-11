@@ -22,7 +22,7 @@ from nexus.db import ADMIN_OWNER, Conversation, Database, Message, Run, StoredFi
 from nexus.home import konta
 from nexus.models.konta_home import KontoHome
 from nexus.models.research import KnowledgeCollection, KnowledgeNote
-from nexus.storage import FileStorage
+from nexus.storage import DiskFileStorage
 from nexus.usuwanie_konta import (
     UsuniecieNiedozwolone,
     usun_dane_konta,
@@ -41,7 +41,7 @@ def ustawienia(tmp_path: Path) -> Settings:
     )
 
 
-async def _konto_z_danymi(database: Database, magazyn: FileStorage, owner: uuid.UUID) -> Path:
+async def _konto_z_danymi(database: Database, magazyn: DiskFileStorage, owner: uuid.UUID) -> Path:
     """Rozmowa z przebiegiem, plik na dysku, kolekcja z notatką i sesja okna aplikacji."""
     file_id, relative, size, digest = magazyn.save_stream(io.BytesIO(b"tresc prywatna"), "notatka.txt", 10**6)
     rozmowa = Conversation(id=uuid.uuid4(), owner_id=owner, title="Rozmowa")
@@ -89,7 +89,7 @@ def test_usuwa_dane_konta_i_zostawia_cudze(ustawienia: Settings) -> None:
     async def run() -> None:
         database = Database(ustawienia.database_url)
         await database.create_schema()
-        magazyn = FileStorage(ustawienia.files_dir)
+        magazyn = DiskFileStorage(ustawienia.files_dir)
         klient, inny = uuid.uuid4(), uuid.uuid4()
         plik_klienta = await _konto_z_danymi(database, magazyn, klient)
         plik_innego = await _konto_z_danymi(database, magazyn, inny)
@@ -134,7 +134,7 @@ def test_uzgodnienie_usuwa_dane_kont_usunietych_w_home(ustawienia: Settings, hom
     async def run() -> None:
         database = Database(ustawienia.database_url)
         await database.create_schema()
-        magazyn = FileStorage(ustawienia.files_dir)
+        magazyn = DiskFileStorage(ustawienia.files_dir)
         usuniete, zywe, sprzed_home = home.konto(), home.konto(), uuid.uuid4()
         home.konto(sprzed_home, istnieje=False)
         plik_usunietego = await _konto_z_danymi(database, magazyn, usuniete.sub)

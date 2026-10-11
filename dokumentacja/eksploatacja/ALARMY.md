@@ -35,6 +35,7 @@ plus czas oceny mieści się w tym limicie.
 | usługa pomocnicza | którakolwiek z usług pomocniczych (PostgreSQL, Valkey, Qdrant) nie odpowiada | brak progu |
 | limit konta Claude | odczytany nie dawniej niż 6 godzin temu limit któregoś okna osiągnął próg | 90% (`NEXUS_ALARM_LIMIT_KONTA`) |
 | utrata sesji CLI | w ostatniej godzinie był choć jeden przebieg bez wznowionej sesji CLI (`runs.utrata_sesji`) | 0 |
+| kolejka zadań martwych | w ostatniej dobie przebieg wyczerpał ponowienia po błędzie przejściowym (`runs.martwe_at`); wyciszenie: `nexus-cli kolejka --ponow <id>` albo zbadanie przyczyny | 0 |
 
 Nazwy zmiennych wynikają z pól `alarm_*` w `backend/nexus/config.py`; wartość ustawia się w pliku środowiska etapu.
 

@@ -102,7 +102,7 @@ async def start_tool_job(
     files = FileService(database, app.state.storage, wlasciciel, settings)
     for file_id in file_ids:
         try:
-            await files.resolve(uuid.UUID(str(file_id)))
+            await files.ensure_exists(uuid.UUID(str(file_id)))
         except (ValueError, ToolError) as error:
             raise HTTPException(status.HTTP_404_NOT_FOUND, f"Nie znaleziono pliku: {file_id}") from error
     pomocnicze = [
