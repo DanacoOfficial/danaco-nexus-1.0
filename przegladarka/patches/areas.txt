@@ -1,6 +1,6 @@
 # Patch areas: "<patch file> <upstream path prefix>...". scripts/export-patches.sh writes the
 # changes under each prefix to the named patch; order of application is patches/series.
-010-build-hooks.patch BUILD.gn chrome/BUILD.gn chrome/browser/BUILD.gn chrome/test/BUILD.gn chrome/chrome_repack_locales.gni chrome/chrome_paks.gni chrome/browser/ui/BUILD.gn chrome/browser/ui/DEPS chrome/browser/prefs/BUILD.gn chrome/browser/prefs/browser_prefs.cc chrome/browser/prefs/DEPS tools/gritsettings/resource_ids.spec
+010-build-hooks.patch BUILD.gn chrome/browser/BUILD.gn chrome/test/BUILD.gn chrome/chrome_repack_locales.gni chrome/chrome_paks.gni chrome/browser/ui/BUILD.gn chrome/browser/ui/DEPS chrome/browser/prefs/BUILD.gn chrome/browser/prefs/browser_prefs.cc chrome/browser/prefs/DEPS tools/gritsettings/resource_ids.spec
 020-url-scheme.patch components/url_formatter/ components/omnibox/browser/autocomplete_input.cc components/omnibox/browser/location_bar_model_impl.cc chrome/common/chrome_content_client.cc
 030-services.patch google_apis/BUILD.gn google_apis/gaia/
 040-side-panel.patch chrome/browser/ui/views/side_panel/ chrome/browser/ui/side_panel/ chrome/app/chrome_command_ids.h chrome/browser/ui/accelerator_table.cc chrome/browser/ui/browser_command_controller.cc chrome/browser/ui/actions/ chrome/browser/ui/browser_actions.cc chrome/browser/ui/webui/chrome_web_ui_configs.cc chrome/browser/ui/webui/chrome_web_ui_controller_factory.cc tools/metrics/histograms/metadata/page/histograms.xml chrome/browser/ui/toolbar/app_menu_model.cc
@@ -22,3 +22,4 @@
 190-omnibox-ask.patch components/omnibox/browser/featured_search_provider chrome/browser/ui/views/omnibox/omnibox_placeholder_util.cc chrome/browser/ui/views/omnibox/BUILD.gn
 
 200-android-account.patch chrome/android/BUILD.gn chrome/android/java/AndroidManifest.xml chrome/browser/android/BUILD.gn
+210-mac-bundle.patch chrome/BUILD.gn chrome/app/app-Info.plist build/apple/tweak_info_plist.py

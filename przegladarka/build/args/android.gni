@@ -1,0 +1,15 @@
+# Arguments shared by the Android builds (imported by android-*.gn).
+
+# The overlay's desktop UI (side panel, module rail, Views) is not part of the
+# Android build; the shared code is.
+#
+# "stable" keeps the release behaviour of the channel (no strict mode crashes,
+# no trace rewriting). chrome_public_apk and chrome_public_bundle have no
+# manifest expectations; the trichrome targets do and would fail on the Nexus
+# activities.
+android_channel = "stable"
+
+# Package of the Nexus One app: Google Play, the APK of the update server, the
+# App Links of the sign-in (assetlinks.json) and the account of the identity
+# stack.
+chrome_public_manifest_package = "pl.danaco.nexusone"

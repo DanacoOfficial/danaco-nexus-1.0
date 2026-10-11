@@ -1,0 +1,58 @@
+diff --git a/build/apple/tweak_info_plist.py b/build/apple/tweak_info_plist.py
+index 23d3c4d244596e79f74f1f09c5d4191bcb6be0fe..7717417d13f9f5c13a6ca307f88c0d7c2eaa4168 100644
+--- a/build/apple/tweak_info_plist.py
++++ b/build/apple/tweak_info_plist.py
+@@ -240,7 +240,8 @@ def _AddKeystoneKeys(plist, bundle_identifier, base_tag):
+     also requires the |bundle_identifier| argument (com.example.product)."""
+     plist['KSVersion'] = plist['CFBundleShortVersionString']
+     plist['KSProductID'] = bundle_identifier
+-    plist['KSUpdateURL'] = 'https://tools.google.com/service/update2'
++    # Nexus One: the Nexus Updater asks the update server compiled into it, not a
++    # URL of the bundle (no Google address in the Info.plist, ADR-0010).
+ 
+     _RemoveKeys(plist, 'KSChannelID')
+     if base_tag != '':
+diff --git a/chrome/BUILD.gn b/chrome/BUILD.gn
+index ce7ebbe4f6b680db1aa0d3afdd49cfe2fdbed550..5f9391cfedff399b7c5c49131757dbf047935c13 100644
+--- a/chrome/BUILD.gn
++++ b/chrome/BUILD.gn
+@@ -517,13 +517,13 @@ if (is_win) {
+     ]
+     if (enable_updater) {
+       args += [ "--privileged_helper_id=$privileged_helper_name" ]
+-      if (is_chrome_branded) {
+-        args += [ "--keystone=1" ]
+-        if (current_cpu == "arm64") {
+-          args += [ "--keystone-base-tag=arm64" ]
+-        }
+-      } else {
+-        args += [ "--keystone=0" ]
++
++      # Nexus One: enable_updater alone registers the browser with the Nexus
++      # Updater (ADR-0050); KSProductID is the bundle id, which the update
++      # server knows as the application id of the macOS builds.
++      args += [ "--keystone=1" ]
++      if (current_cpu == "arm64") {
++        args += [ "--keystone-base-tag=arm64" ]
+       }
+     } else {
+       args += [ "--keystone=0" ]
+diff --git a/chrome/app/app-Info.plist b/chrome/app/app-Info.plist
+index 6fada0a2b1a1f4b5675fc657a3a7b2337e43c4a1..30779fcd3c22b60d358384dc3c2a346e0376ebf1 100644
+--- a/chrome/app/app-Info.plist
++++ b/chrome/app/app-Info.plist
+@@ -185,6 +185,14 @@
+ 				<string>https</string>
+ 			</array>
+ 		</dict>
++		<dict>
++			<key>CFBundleURLName</key>
++			<string>Nexus URL</string>
++			<key>CFBundleURLSchemes</key>
++			<array>
++				<string>nexus</string>
++			</array>
++		</dict>
+ 		<dict>
+ 			<key>CFBundleURLName</key>
+ 			<string>Local file URL</string>
