@@ -48,6 +48,7 @@ ADR-0043 zostawiał w Nexus One Account własne konta „o ile Nexus ich nie prz
   `sync_usuwanie.py`); przebieg na przedsionku nie został sprawdzony na żywo. Back-channel logout jest w umowie
   jako zaproponowany i Home go nie wysyła: sesja usuniętego konta kończy się przy odświeżeniu tokenu.
 - Lokalny stos `infrastruktura/compose` (portale Account, Cloud, asystent i E2E F14) opierał się na logowaniu
-  hasłem w portalu Account i nie działa bez przeróbki; Cloud i Copilot są wycofane (ADR-0043).
+  hasłem w portalu Account; usunięty 11.10.2026 razem z `chmura/` i `asystent/` (Cloud i Copilot są
+  wycofane, ADR-0043). E2E na obecną architekturę: `infrastruktura/e2e/nexus-one.spec.ts`.
 - Filtry rodzinne i widok danych Sync nie miały klienta po usunięciu portalu: panel w Nexus Home przejmuje je
   w ADR-0059 (rodzina i organizacje w Nexusie, dane Sync przez wewnętrzne punkty Sync).

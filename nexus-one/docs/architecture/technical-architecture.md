@@ -220,21 +220,14 @@ Prometheus + Grafana + Tempo + Loki; alerty w `infrastruktura/monitoring/alerts.
 
 ### 4.3. Wdrożenie
 
-Kubernetes (Helm chart `infrastruktura/helm/nexus`, instalowany przez Terraform), jeden Deployment na
-proces, HPA na CPU, PodDisruptionBudget, NetworkPolicy „deny all” z wyjątkami (ingress
-controller, DNS, porty zależności), migracje bazy jako Job przed wdrożeniem, przestrzeń nazw z
-Pod Security `restricted`.
-Lokalnie: Docker Compose albo stos natywny (ADR-0016). Przewodnik: `infrastruktura/docs/deployment.md`.
-
-Stan wobec projektu (30.09.2026): HPA skaluje tylko po CPU (bez opóźnienia p95 — wymaga adaptera
-metryk), chart nie serwuje portali. Walidacja: `helm lint` + `kubeconform -strict` (30/30).
+Systemd + Docker Compose na `danaco-nexus`, po jednym stosie na etap, za Caddy Nexusa (ADR-0040,
+ADR-0046): `infrastruktura/deploy/stos`. Dawny wariant Kubernetes (Helm, Terraform) i edge nginx
+usunięto 11.10.2026 (NO-047); historia zostaje w git. Przewodnik: `infrastruktura/docs/deployment.md`.
 
 ### 4.3a. Nagłówki portali
 
-Portale to statyczne paczki (Vite) bez renderowania po stronie serwera, więc CSP jest stała:
-`script-src 'self'` bez nonce, `style-src 'self' 'unsafe-inline'` (style komponentów), `frame-ancestors
-'none'` (`infrastruktura/compose/portal-headers.conf`). API mają własną restrykcyjną CSP. Nonce dotyczy
-stron renderowanych przez serwer, których obecnie nie ma.
+Portale Account, Cloud i asystenta nie istnieją (ADR-0043, ADR-0051); nagłówki bezpieczeństwa stron
+Nexusa ustawia Nexus. API Sync ma własną restrykcyjną CSP.
 
 ### 4.4. Wersjonowanie API
 
