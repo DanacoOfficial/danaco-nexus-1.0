@@ -132,7 +132,7 @@ przy niepustej konfiguracji. Kontrola: `nexus-home-cli wylogowania-zaplecza kont
 |---|---|---|
 | `nexus-mail-*` | płaszczyzna sterowania Nexus Mail (ADR-0040) | `/v1/auth/backchannel-logout` na hoście poczty |
 | `nexus-one-desktop`, `nexus-one-android` | Sync Nexus One (ADR-0063 Nexus One) | `https://api.danaco-nexus.pl/nexus-one2/konto/oauth2/backchannel-logout` |
-| `nexus-web` | witryna Nexusa | adres odbiorcy podaje zakres Nexusa (jeszcze brak) |
+| `nexus-web` | aplikacja Nexus (`aud=nexus-web`) | `https://app.danaco-nexus.pl/api/auth/home/wylogowanie-zaplecza` (przedsionek: `https://test-app.danaco-nexus.pl/api/auth/home/wylogowanie-zaplecza`) |
 
 ## 9. Uwierzytelnienie: `prompt`, `max_age`, `acr`, `amr`
 
@@ -148,6 +148,5 @@ logowania aplikacji wydane z niej. Szczegóły drugiego składnika: `drugi-sklad
 ## 10. Czego dostawca nie robi
 
 - Nie sprawdza atestacji producenta kluczy dostępu.
-- Nie wysyła wylogowania jednokrotnego do klienta bez wpisu w `NEXUS_HOME_OIDC_WYLOGOWANIE_ZAPLECZA`; odbiorcy w
-  Nexusie jeszcze nie ma, więc tam zostaje pytanie `GET /api/dostep/…`.
+- Nie wysyła wylogowania jednokrotnego do klienta bez wpisu w `NEXUS_HOME_OIDC_WYLOGOWANIE_ZAPLECZA`.
 - Nie przyjmuje odpowiedzi SAML (brak zatwierdzonej biblioteki podpisu XML, ADR-0006).
