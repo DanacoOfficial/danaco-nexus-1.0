@@ -1,8 +1,8 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { api, type ConversationDetail, type Turn } from "../api";
+import { api, type ConversationDetail, type Turn, type UserTurn } from "../api";
 import { wczytajPelnaHistorie } from "../pelnaHistoria";
 
-function tura(id: number): Turn {
+function tura(id: number): UserTurn {
   return { type: "user", id, text: `wiadomość ${id}`, files: [], created_at: "2026-10-11T10:00:00Z" };
 }
 
@@ -22,7 +22,7 @@ describe("wczytajPelnaHistorie", () => {
 
     const wynik = await wczytajPelnaHistorie("r1");
 
-    expect(wynik.turns.map((t) => t.id)).toEqual([1, 2, 3, 4, 5, 6]);
+    expect(wynik.turns.map((t) => (t.type === "user" ? t.id : null))).toEqual([1, 2, 3, 4, 5, 6]);
     expect(wynik.historia).toEqual({ ma_wiecej: false, najstarszy: 1 });
     expect(wczytaj.mock.calls.map(([, opcje]) => opcje)).toEqual([undefined, { przed: 5 }, { przed: 3 }]);
   });
