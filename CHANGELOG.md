@@ -5,6 +5,22 @@ numeracja wersji zgodna z [SemVer](https://semver.org/lang/pl/).
 
 ## [Nieopublikowane]
 
+### Klienci i dystrybucja (11.10.2026)
+
+- **Podpis Authenticode**: hak electron-builder `win.signtoolOptions.sign` (`desktop/podpis-hak.js`) podpisuje aplikację,
+  `elevate.exe`, deinstalator i instalator w jednej budowie; certyfikat i hasło to pliki sekretów
+  (`podpis-authenticode.pfx`, `.haslo` w katalogu sekretów produkcji). Bez certyfikatu czytelny komunikat, a bramka
+  wydań pomija pulpit w manifeście.
+- **Klucz Androida**: jedna lokalizacja — `android-keystore/` w katalogu sekretów produkcji (`KLUCZE` ma pierwszeństwo);
+  `MANIFEST.json` oznacza podpisane pliki znacznikiem `podpisany`.
+- **`/pobierz` z wydania** (`NEXUS_POBIERANIE_Z_WYDANIA=1`, nadal domyślnie wyłączone): tylko pliki wersji, instalator i APK
+  tylko z podpisem, bez liczenia sum przy żądaniu.
+- **Aplikacje Android**: `GET /.well-known/assetlinks.json` (odcisk aplikacji Nexus z repozytorium, pozostałe pakiety
+  z pliku konfiguracji).
+- **Przenikanie z Nexus One**: formularz nowego wydarzenia z adresu (`/m/kalendarz?nowe=1&tytul=&opis=`), odnośnik
+  „Otwórz w Nexus One” (`GET /api/urzadzenia/nexus-one`), `POST /api/nexus-one/kalendarz/wydarzenia`.
+- **Dokumentacja**: listy kontrolne sprawdzenia na Windows i na telefonie; wykaz `marka/README.md`.
+
 ### Fundament: migracje, procesy pomocnicze, obserwowalność (11.10.2026)
 
 - **Migracje Alembic**: schemat zakładają i zmieniają rewizje w `backend/nexus/migracje`

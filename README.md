@@ -572,8 +572,8 @@ są pomijane w repozytorium — źródłem prawdy pozostają pakiety marki.
 | [Tokeny projektowe](design-tokens/README.md) | architektura tokenów i generator |
 | [Biblioteka komponentów](marka/ui-kit/COMPONENT_LIBRARY.md) | specyfikacja komponentów |
 | [Wytyczne ruchu](marka/motion/MOTION_GUIDELINES.md) | czasy, krzywe, choreografia |
-| [Znak i logotyp](marka/logo/LOGO_CONCEPTS.md) · [Wytyczne ikon](marka/logo/ICON_GUIDELINES.md) | marka i ikony |
-| [Strona produktu](marka/landing/LANDING_PAGE_SPEC.md) | treść i zachowanie strony `danaco-nexus.pl` |
+| [Znak i logotyp](marka/logo/LOGO_CONCEPTS.md) · [Wytyczne ikon](marka/logo/ICON_GUIDELINES.md) | marka i ikony (pliki tylko w drzewie głównym na serwerze, poza gitem — wykaz w `marka/README.md`) |
+| [Strona produktu](marka/landing/LANDING_PAGE_SPEC.md) | treść i zachowanie strony `danaco-nexus.pl` (plik tylko w drzewie głównym na serwerze) |
 
 Dokumentacja techniczna poza warstwą projektową:
 
@@ -584,7 +584,7 @@ Dokumentacja techniczna poza warstwą projektową:
 | [Portal produktowy](dokumentacja/portal/README.md) | witryna `/portal`: treść, konta, kanały dla wyszukiwarek |
 | [Płatności](dokumentacja/platnosci/README.md) | co zostało w Nexusie po przeniesieniu płatności do Nexus Home: kredyty, uprawnienia planu, publikacja stron |
 | [Alarmy](dokumentacja/eksploatacja/ALARMY.md) | reguły alarmowe, progi i powiadomienia |
-| [Kampania promocyjna](marka/promocja/kampania/README.md) | filmy i animacje kampanii, odtworzenie renderu |
+| [Kampania promocyjna](marka/promocja/kampania/README.md) | filmy i animacje kampanii, odtworzenie renderu (plik tylko w drzewie głównym na serwerze) |
 
 ## Bezpieczeństwo
 
