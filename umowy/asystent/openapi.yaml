@@ -17,13 +17,13 @@ info:
                                                     API Nexusa (/api/conversations, /api/runs)  - ta umowa
     ```
 
-    Źródło opisu: ADR-0073 i `asystent/apps/assistant/src/nexus-assistant.ts` (gałąź `konta-copilot` repozytorium Nexus Mail) oraz
+    Źródło opisu: ADR-0073 i `asystent/apps/assistant/src/nexus-assistant.ts` (repozytorium Nexus Mail) oraz
     `backend/nexus/api/conversations.py`, `api/runs.py` Nexusa. Opisy tych samych punktów dla przeglądarki Nexus One: umowa `umowy/nexus-one`.
 
     ## Stan wdrożenia
     Każda operacja ma pole `x-stan`: `zaimplementowane` (działa po obu stronach i jest sprawdzane testami zgodności z tym plikiem) albo
-    `zaproponowane`. Pole `x-klient: poczta` oznacza wywołanie przez usługę asystenta Nexus Mail. Kod Nexus Mail leży w gałęzi `konta-copilot`
-    (jeszcze nie w `main`); Nexus Mail nie działa na produkcji (PL-003), więc umowa jest sprawdzana na kodzie, nie na ruchu.
+    `zaproponowane`. Pole `x-klient: poczta` oznacza wywołanie przez usługę asystenta Nexus Mail. Kod Nexus Mail jest w `main` repozytorium Nexus Mail;
+    Nexus Mail nie działa na produkcji (PL-003), więc umowa jest sprawdzana na kodzie, nie na ruchu.
 
     ## Token
     Osoba loguje się kontem Home klientem `nexus-mail-web` albo `nexus-mail-mobile` z zakresami `nexus.mail` i `nexus.assistant`. Home wystawia
@@ -76,7 +76,7 @@ paths:
       summary: Utworzenie rozmowy incognito
       description: |
         Usługa Nexus Mail zawsze wysyła `{"incognito": true}`. Odpowiedź niesie `id` rozmowy, `incognito: true` i `incognito_bezczynnosc_min`.
-        Źródło rozmowy (`zrodlo`) zależy od klienta tokenu: `nexus-mail` dla klientów `nexus-mail-*` (Nexus Mail), `nexus-one` dla pozostałych (Nexus One). Odwzorowanie `zrodlo_klienta` jest w gałęzi `zgodnosc-umow` repozytorium nexus (commit `597ce09f`), jeszcze nie w `main`; do jej scalenia `main` zapisuje `nexus-one` także dla Nexus Mail (stan `zaproponowane` dla tego pola, reszta operacji `zaimplementowane`);
+        Źródło rozmowy (`zrodlo`) zależy od klienta tokenu: `nexus-mail` dla klientów `nexus-mail-*` (Nexus Mail), `nexus-one` dla pozostałych (Nexus One). Odwzorowanie `zrodlo_klienta` (`backend/nexus/home/usluga.py`) jest w gałęzi `realizacja-nexus` repozytorium nexus (scalenie `zgodnosc-umow`, commit `c644708b`), w `main` Nexusa będzie po scaleniu tej gałęzi; do tego czasu `main` zapisuje `nexus-one` także dla Nexus Mail (stan `zaproponowane` dla tego pola, reszta operacji `zaimplementowane`);
         klienta zapisuje pole `meta.klient`. Rozmowa incognito nie pojawia się na liście rozmów.
       x-stan: zaimplementowane
       x-klient: poczta

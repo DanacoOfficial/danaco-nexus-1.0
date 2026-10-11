@@ -1,9 +1,9 @@
 """Umowa asystenta Nexusa dla Nexus Mail: poprawność specyfikacji i zgodność obu stron.
 
 Strony umowy sprawdzamy w ich źródłach: Nexus (routery rozmów i przebiegów), Nexus Home (odbiorcy tokenu)
-i Nexus Mail (usługa asystenta, kod w gałęzi ``integracja``). Katalogi repozytoriów: ``NEXUS_KOD``,
-``NEXUS_HOME_KOD`` i ``NEXUS_MAIL_KOD``; domyślnie repozytoria główne projektu, także dla Nexus Mail (dopóki gałąź
-``integracja`` nie jest w ``main``, wskazać jej drzewo w ``NEXUS_MAIL_KOD``). Testy czytają źródła, nie uruchamiają aplikacji.
+i Nexus Mail (usługa asystenta, kod w ``main`` repozytorium Nexus Mail). Katalogi repozytoriów: ``NEXUS_KOD``,
+``NEXUS_HOME_KOD`` i ``NEXUS_MAIL_KOD``; domyślnie repozytoria główne projektu (kod ze zmian, które jeszcze nie są
+w ``main``, wskazać drzewem roboczym w odpowiedniej zmiennej). Testy czytają źródła, nie uruchamiają aplikacji.
 """
 
 from __future__ import annotations
