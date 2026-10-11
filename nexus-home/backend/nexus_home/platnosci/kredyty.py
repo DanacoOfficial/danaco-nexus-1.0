@@ -20,6 +20,7 @@ from typing import Any
 
 from sqlalchemy import BigInteger, Index, Integer, String, Uuid, select, text
 from sqlalchemy.exc import IntegrityError
+from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import Mapped, mapped_column
 
 from nexus_home.db import Base, Database, JsonType, UtcDateTime, utcnow
@@ -28,6 +29,8 @@ from nexus_home.db import Base, Database, JsonType, UtcDateTime, utcnow
 PROG_ZLECENIA = 1
 #: Udział zużycia, od którego dostęp „dobiega końca” (pasek w aplikacji, wiadomość e-mail).
 PROG_OSTRZEZENIA = 0.85
+#: Powody wpisów, które otwierają okres rozliczeniowy: przydział z planu przy zakupie i przy odnowieniu.
+POWODY_PRZYDZIALU_PLANU = ("plan", "odnowienie")
 
 
 class SaldoKredytow(Base):
@@ -133,6 +136,51 @@ async def stan(database: Database, owner: uuid.UUID) -> StanKredytow:
         if rekord is None:
             return StanKredytow(0, 0, 0)
         return StanKredytow(int(rekord.saldo), int(rekord.przydzielone), int(rekord.zuzyte))
+
+
+async def _stan_okresu_w_sesji(
+    session: AsyncSession, owner: uuid.UUID, rekord: SaldoKredytow | None
+) -> StanKredytow:
+    """Stan bieżącego okresu: zużycie od ostatniego przydziału planu względem salda po tym przydziale.
+
+    Doładowania po przydziale powiększają podstawę, bo to dostęp dokupiony w tym samym okresie.
+    Konto bez przydziału z planu (tylko doładowania i korekty) ma stan od początku księgi.
+    Wołać w transakcji, w której saldo jest zablokowane, żeby odczyt zgadzał się z zapisem.
+    """
+    saldo = int(rekord.saldo) if rekord is not None else 0
+    przydzial = await session.scalar(
+        select(RuchKredytow)
+        .where(
+            RuchKredytow.owner_id == owner,
+            RuchKredytow.zmiana > 0,
+            RuchKredytow.powod.in_(POWODY_PRZYDZIALU_PLANU),
+        )
+        .order_by(RuchKredytow.created_at.desc())
+        .limit(1)
+    )
+    if przydzial is None:
+        if rekord is None:
+            return StanKredytow(0, 0, 0)
+        return StanKredytow(saldo, int(rekord.przydzielone), int(rekord.zuzyte))
+    pozniejsze = (
+        await session.scalars(
+            select(RuchKredytow.zmiana).where(
+                RuchKredytow.owner_id == owner,
+                RuchKredytow.created_at >= przydzial.created_at,
+                RuchKredytow.id != przydzial.id,
+            )
+        )
+    ).all()
+    doladowane = sum(int(zmiana) for zmiana in pozniejsze if int(zmiana) > 0)
+    zuzyte = sum(-int(zmiana) for zmiana in pozniejsze if int(zmiana) < 0)
+    return StanKredytow(saldo, int(przydzial.saldo_po) + doladowane, zuzyte)
+
+
+async def stan_okresu(database: Database, owner: uuid.UUID) -> StanKredytow:
+    """Stan bieżącego okresu rozliczeniowego konta (zob. ``_stan_okresu_w_sesji``)."""
+    async with database.session() as session:
+        rekord = await session.get(SaldoKredytow, owner)
+        return await _stan_okresu_w_sesji(session, owner, rekord)
 
 
 async def _juz_zaksiegowane(database: Database, klucz_stripe: str) -> bool:
@@ -257,11 +305,17 @@ async def obciaz(
 
 @dataclass(frozen=True)  # bramka: bez-mutacji — zamrożenie nie zmienia działania
 class Obciazenie:
-    """Wynik obciążenia zgłoszonego przez aplikację: saldo po nim i czy to powtórzenie."""
+    """Wynik obciążenia zgłoszonego przez aplikację: saldo po nim i czy to powtórzenie.
+
+    ``przed`` i ``po`` to stan bieżącego okresu rozliczeniowego odczytany w tej samej transakcji
+    z zablokowanym saldem, więc dwa równoległe obciążenia nie widzą tego samego „przed”.
+    """
 
     saldo: int
     zaksiegowane: int
     powtorzone: bool
+    przed: StanKredytow
+    po: StanKredytow
 
 
 async def obciaz_raz(
@@ -283,11 +337,13 @@ async def obciaz_raz(
         zapisany = await session.scalar(select(RuchKredytow).where(RuchKredytow.klucz_aplikacji == klucz))
         if zapisany is not None:
             saldo = int(rekord.saldo) if rekord is not None else 0
-            return Obciazenie(saldo, -int(zapisany.zmiana), True)
+            bez_zmian = StanKredytow(saldo, 0, 0)
+            return Obciazenie(saldo, -int(zapisany.zmiana), True, bez_zmian, bez_zmian)
         if rekord is None:
             rekord = SaldoKredytow(owner_id=owner, saldo=0, przydzielone=0, zuzyte=0)
             session.add(rekord)
             await session.flush()
+        przed = await _stan_okresu_w_sesji(session, owner, rekord)
         faktyczna = min(ile, int(rekord.saldo))
         rekord.saldo = int(rekord.saldo) - faktyczna
         rekord.zuzyte = int(rekord.zuzyte) + faktyczna
@@ -304,7 +360,8 @@ async def obciaz_raz(
                 klucz_aplikacji=klucz,
             )
         )
-        return Obciazenie(int(rekord.saldo), faktyczna, False)
+        po = StanKredytow(int(rekord.saldo), przed.przydzielone, przed.zuzyte + faktyczna)
+        return Obciazenie(int(rekord.saldo), faktyczna, False, przed, po)
 
 
 async def przydziel_z_planu(
