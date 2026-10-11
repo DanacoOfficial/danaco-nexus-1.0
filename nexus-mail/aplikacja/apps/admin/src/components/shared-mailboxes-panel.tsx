@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import type { SharedMailbox, SharedRights } from '../client/admin-client';
+import { ConfirmButton } from './confirm-button';
 import { buttonClass, cardClass, inputClass, primaryButtonClass, type SavingPanelProps } from './panel';
 import { ResourceView, useResource } from './resource';
 
@@ -84,15 +85,16 @@ export function SharedMailboxesPanel({ client, organization, t, onError, onSaved
               <section key={mailbox.id} aria-label={mailbox.address} className={cardClass}>
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <h2 className="break-all font-semibold">{mailbox.address}</h2>
-                  <button
-                    type="button"
-                    className={buttonClass}
-                    onClick={() => {
+                  <ConfirmButton
+                    t={t}
+                    label={t.sharedDelete}
+                    title={t.confirmSharedTitle}
+                    confirmLabel={t.confirmSharedAction}
+                    target={mailbox.address}
+                    onConfirm={() => {
                       act(client.deleteSharedMailbox(organization, mailbox.id));
                     }}
-                  >
-                    {t.sharedDelete}
-                  </button>
+                  />
                 </div>
                 {mailbox.members.length === 0 ? <p className="text-muted">{t.sharedNoMembers}</p> : null}
                 <ul className="flex flex-col gap-1">
@@ -100,16 +102,15 @@ export function SharedMailboxesPanel({ client, organization, t, onError, onSaved
                     <li key={entry.mailboxId} className="flex flex-wrap items-center gap-3">
                       <span className="break-all">{entry.address}</span>
                       <span className="text-muted">{t[RIGHTS_LABELS[entry.rights]]}</span>
-                      <button
-                        type="button"
-                        className={buttonClass}
-                        aria-label={`${t.sharedRevoke} ${entry.address}`}
-                        onClick={() => {
+                      <ConfirmButton
+                        t={t}
+                        label={t.sharedRevoke}
+                        title={t.confirmAccessTitle}
+                        target={entry.address}
+                        onConfirm={() => {
                           act(client.revokeSharedMailbox(organization, mailbox.id, entry.mailboxId));
                         }}
-                      >
-                        {t.sharedRevoke}
-                      </button>
+                      />
                     </li>
                   ))}
                 </ul>

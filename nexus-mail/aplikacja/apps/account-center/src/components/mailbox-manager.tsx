@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { type ReactNode, useCallback, useEffect, useState } from 'react';
 import { type Locale, messages } from '../i18n/messages';
 import { withBasePath } from '../base-path';
 import { problemMessage } from '../lib/problems';
@@ -25,7 +25,16 @@ const HEADERS = { 'content-type': 'application/json', 'x-requested-with': 'nexus
  * Account Center home (ADR-0022): a person without a mailbox starts with the address form and is taken to
  * mail once it exists; otherwise the mailboxes, groups, custom domains and the link to account security.
  */
-export function MailboxManager({ name, locale }: { name: string; locale: Locale }) {
+export function MailboxManager({
+  name,
+  locale,
+  logo,
+}: {
+  name: string;
+  locale: Locale;
+  /** The brand mark of the active direction; absent while none was generated. */
+  logo?: ReactNode;
+}) {
   const t = messages(locale);
   const [overview, setOverview] = useState<Overview | null>(null);
   const [failure, setFailure] = useState<string | null>(null);
@@ -119,7 +128,7 @@ export function MailboxManager({ name, locale }: { name: string; locale: Locale 
       >
         {t.skipToContent}
       </a>
-      <AppHeader t={t} name={name} />
+      <AppHeader t={t} name={name} logo={logo} />
       <div id="nm-content" className="flex flex-col gap-6">
         {failure ? (
           <div role="alert" className="flex flex-wrap items-center gap-3 text-danger">

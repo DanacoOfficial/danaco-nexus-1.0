@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import type { TraceEvent } from '../client/admin-client';
-import { fill } from '../i18n/messages';
+import { format } from '../i18n/messages';
 import { messageTimelines, traceRows } from '../lib/trace-timeline';
 import { CsvExportButton } from './csv-export-button';
 import { inputClass, primaryButtonClass, type PanelProps } from './panel';
@@ -67,7 +67,7 @@ export function TracePanel({ client, organization, t, onError }: PanelProps) {
                   <strong>{step.event}</strong>
                   <span className="text-muted">
                     {at(step.at)}
-                    {index > 0 ? ` (${fill(t.traceAfter, { n: step.offsetSeconds })})` : ''}
+                    {index > 0 ? ` (${format(t, 'traceAfter', { n: step.offsetSeconds })})` : ''}
                   </span>
                   {step.status ? <span>{step.status}</span> : null}
                 </span>

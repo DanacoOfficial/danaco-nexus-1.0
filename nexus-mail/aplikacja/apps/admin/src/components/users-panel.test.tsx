@@ -3,6 +3,7 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-li
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { AdminError } from '../client/admin-client';
 import { messages } from '../i18n/messages';
+import { confirmIn } from '../test-support/confirm';
 import { fakeClient, ORG, type Overrides } from '../test-support/fake-client';
 import { UsersPanel } from './users-panel';
 
@@ -120,7 +121,10 @@ describe('mailboxes of a user', () => {
     await waitFor(() => {
       expect(api.setLegalHold).toHaveBeenCalledWith('m1', true);
     });
-    fireEvent.click(screen.getByRole('button', { name: t.releaseHold }));
+    fireEvent.click(screen.getByRole('button', { name: new RegExp(`^${t.releaseHold}`) }));
+    expect(api.setLegalHold).not.toHaveBeenCalledWith('m2', false);
+    expect(screen.getByRole('dialog', { name: t.confirmHoldTitle })).toBeTruthy();
+    confirmIn(t.releaseHold);
     await waitFor(() => {
       expect(api.setLegalHold).toHaveBeenCalledWith('m2', false);
     });
@@ -143,14 +147,15 @@ describe('mailboxes of a user', () => {
     const deleteMailbox = vi.fn().mockRejectedValueOnce(new AdminError(409)).mockResolvedValue(undefined);
     const { onError } = await mailboxes({ deleteMailbox });
     fireEvent.click(screen.getByRole('button', { name: `${t.deleteMailbox} a@a.example` }));
+    expect(screen.getByRole('dialog', { name: t.confirmMailboxTitle })).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: t.cancel }));
     expect(deleteMailbox).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole('button', { name: `${t.deleteMailbox} a@a.example` }));
-    fireEvent.click(screen.getByRole('button', { name: t.confirmDelete }));
+    confirmIn(t.deleteMailbox);
     expect(await screen.findByText(t.mailboxHeld)).toBeTruthy();
     expect(onError).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole('button', { name: `${t.deleteMailbox} a@a.example` }));
-    fireEvent.click(screen.getByRole('button', { name: t.confirmDelete }));
+    confirmIn(t.deleteMailbox);
     await waitFor(() => {
       expect(deleteMailbox).toHaveBeenCalledTimes(2);
     });
@@ -159,7 +164,7 @@ describe('mailboxes of a user', () => {
   it('reports another failure to delete', async () => {
     const { onError } = await mailboxes({ deleteMailbox: vi.fn().mockRejectedValue(new AdminError(502)) });
     fireEvent.click(screen.getByRole('button', { name: `${t.deleteMailbox} a@a.example` }));
-    fireEvent.click(screen.getByRole('button', { name: t.confirmDelete }));
+    confirmIn(t.deleteMailbox);
     await waitFor(() => {
       expect(onError).toHaveBeenCalled();
     });

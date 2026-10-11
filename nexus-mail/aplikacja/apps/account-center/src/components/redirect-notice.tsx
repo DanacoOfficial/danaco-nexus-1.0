@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { fill, type MessageKey } from '../i18n/messages';
+import { format, type MessageKey } from '../i18n/messages';
 
 export const REDIRECT_DELAY_MS = 3000;
 
@@ -35,7 +35,7 @@ export function RedirectNotice({
       role="status"
       className="flex flex-col gap-4 rounded-2xl bg-subtle p-6 sm:flex-row sm:items-center sm:justify-between"
     >
-      <p>{waiting ? fill(t.createdRedirect, { address }) : `${t.created} ${address}`}</p>
+      <p>{waiting ? format(t, 'createdRedirect', { address }) : `${t.created} ${address}`}</p>
       <div className="flex flex-wrap items-center gap-3">
         <a className="rounded-xl bg-accent px-5 py-2 font-semibold text-on-accent" href={webmailUrl}>
           {waiting ? t.openNow : t.openMail}

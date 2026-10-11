@@ -2,7 +2,7 @@
 
 import { type ReactNode, useState } from 'react';
 import type { AuditRecord, ServiceAuditEntry } from '../client/admin-client';
-import { fill } from '../i18n/messages';
+import { count } from '../i18n/messages';
 import {
   type AuditFilters,
   auditRows,
@@ -110,7 +110,7 @@ function Summary({
   return (
     <div className="flex flex-wrap items-center justify-between gap-3">
       <p role="status" className="text-muted">
-        {fill(t.auditCount, { n: shown, total })}
+        {count(t, 'auditCount', total, { n: shown })}
       </p>
       {children}
     </div>

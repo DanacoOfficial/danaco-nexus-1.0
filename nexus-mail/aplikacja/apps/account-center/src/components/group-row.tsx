@@ -1,5 +1,6 @@
 'use client';
 
+import { ConfirmAction } from '@nexus-mail/design-system/web';
 import { useState } from 'react';
 import type { MessageKey } from '../i18n/messages';
 import { newExternalMembers, parseMembers, splitMembers } from '../lib/group-members';
@@ -47,15 +48,19 @@ export function GroupRow({
     <li className="flex flex-col gap-2 rounded-xl border border-line p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <strong className="break-all">{group.address}</strong>
-        <button
-          type="button"
-          className="text-danger"
-          onClick={() => {
+        <ConfirmAction
+          label={t.deleteGroup}
+          accessibleName={`${t.deleteGroup} ${group.address}`}
+          title={t.confirmGroupTitle}
+          description={t.confirmGroupDescription}
+          target={group.address}
+          confirmLabel={t.deleteGroup}
+          cancelLabel={t.cancel}
+          closeLabel={t.close}
+          onConfirm={() => {
             onDelete(group.id);
           }}
-        >
-          {t.deleteGroup}
-        </button>
+        />
       </div>
       <label className="flex flex-col gap-1">
         <span className="text-muted">{t.members}</span>
