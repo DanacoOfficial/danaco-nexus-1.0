@@ -261,7 +261,7 @@ describe('component labels', () => {
     expect(labels.contacts.remove('Anna')).toBe('Usuń odbiorcę Anna');
     expect(labels.contacts.resultCount(5)).toBe('5 podpowiedzi');
     expect(labels.contacts.invalid('x')).toBe('„x” nie jest poprawnym adresem e-mail.');
-    expect(labels.assistant.assistant).toBe('Copilot');
+    expect(labels.assistant.assistant).toBe('Nexus');
     expect(labels.notifications.dismissLabel).toBe('Zamknij powiadomienie');
     expect(labels.reader.attachments).toBe('Załączniki');
     expect(labels.tasks.highPriority).toBe('Pilne');

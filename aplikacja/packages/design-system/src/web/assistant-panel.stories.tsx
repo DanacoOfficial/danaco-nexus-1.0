@@ -5,16 +5,16 @@ import { ThemeGrid } from '../test-support/theme-grid.js';
 import { AssistantPanel, type AssistantMessage } from './assistant-panel.js';
 
 const labels = {
-  title: 'Copilot',
-  log: 'Rozmowa z Copilotem',
-  composer: 'Wiadomość do Copilota',
+  title: 'Nexus',
+  log: 'Rozmowa z Nexusem',
+  composer: 'Wiadomość do Nexusa',
   placeholder: 'Zapytaj o tę wiadomość',
   send: 'Wyślij',
   stop: 'Zatrzymaj',
-  empty: 'Zapytaj o wiadomość, wątek albo terminy. Copilot widzi tylko Twoją pocztę.',
+  empty: 'Zapytaj o wiadomość, wątek albo terminy. Nexus widzi tylko Twoją pocztę.',
   suggestions: 'Propozycje pytań',
   you: 'Ty',
-  assistant: 'Copilot',
+  assistant: 'Nexus',
   retry: 'Spróbuj ponownie',
 };
 
@@ -66,7 +66,7 @@ export const Empty: Story = {
     await userEvent.click(canvas.getByRole('button', { name: 'Streść wątek' }));
     await expect(args.onSend).toHaveBeenCalledWith('Streść wątek');
     await userEvent.type(
-      canvas.getByRole('textbox', { name: 'Wiadomość do Copilota' }),
+      canvas.getByRole('textbox', { name: 'Wiadomość do Nexusa' }),
       'Co z terminem?{Enter}',
     );
     await expect(args.onSend).toHaveBeenLastCalledWith('Co z terminem?');

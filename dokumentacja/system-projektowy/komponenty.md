@@ -29,7 +29,7 @@ Komponenty nie zawierają tekstów wpisanych na stałe poza symbolami (×, ✓, 
 | CalendarGrid | `calendar-grid.tsx`, `calendar-dates.ts` | `calendar-grid.tsx` | siatka miesiąca i tygodnia |
 | TaskList | `task-list.tsx` | `task-list.tsx` | lista zadań z polami wyboru |
 | ContactPicker | `contact-picker.tsx` | `contact-picker.tsx` | pole odbiorców z podpowiedziami |
-| AssistantPanel | `assistant-panel.tsx` | `assistant-panel.tsx` | panel Copilota: rozmowa, propozycje, pole wiadomości |
+| AssistantPanel | `assistant-panel.tsx` | `assistant-panel.tsx` | panel asystenta Nexusa: rozmowa, propozycje, pole wiadomości |
 | EmptyState | `empty-state.tsx` | `empty-state.tsx` | stan pusty z następnym krokiem |
 | Skeleton, SkeletonList | `skeleton.tsx` | `skeleton.tsx` | stan ładowania |
 | Logo | `logo.tsx` | `logo.tsx` | znak jako parametr: SVG z `logo-mark.json` (web), PNG według motywu (React Native) |
