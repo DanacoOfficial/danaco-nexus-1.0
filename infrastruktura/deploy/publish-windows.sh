@@ -4,11 +4,14 @@
 # Usage: publish-windows.sh <przedsionek|produkcja> <windows dir> [repository dir]
 # Release order: przedsionek first (the update check of a test machine), then produkcja.
 #
-# One layout, read by the update servers of both stages (stos/compose.yaml):
-#   <repository>/windows/                   files served at <update URL>/repo/windows/ by both stages:
-#                                           the CRX3 package of the installer (what the updater
-#                                           downloads), the full installer and NexusOneSetup.exe
-#                                           (the stable download address), SHA256SUMS-win-x64
+# One layout, read by the update servers of both stages (stos/compose.yaml). Both stages serve the same
+# repository directory, so each stage has its own subdirectory and a build tested on przedsionek never
+# replaces what produkcja serves:
+#   <repository>/windows/<stage>/           the CRX3 package of the installer (what the updater downloads),
+#                                           the full installer, NexusOneSetup.exe and SHA256SUMS-win-x64
+#                                           of the stage, at <update URL>/repo/windows/<stage>/
+#   <repository>/windows/                   NexusOneSetup.exe and SHA256SUMS-win-x64, the stable download
+#                                           address: a copy written on produkcja only
 #   <stage data>/update/releases.json       Omaha catalog of the stage (RELEASES_FILE), reloaded on SIGHUP
 #   <repository>/wydania.json               download manifest for the product page, written on produkcja
 #                                           only; copy it to nexus-home strona/nexus-one/wydania.json
@@ -67,21 +70,23 @@ trap 'rm -rf "${work}"' EXIT
 cp "${installer}" "${work}/mini_installer.exe"
 (cd "${work}" && zip -q -X payload.zip mini_installer.exe)
 
-mkdir -p "${repo}/windows"
-"${crx_tool}" "${repo}/windows/${crx_name}" "${work}/payload.zip" "${key}"
-cp -f "${installer}" "${setup}" "${windows_dir}/SHA256SUMS-win-x64" "${repo}/windows/"
+stage_dir="${repo}/windows/${stage}"
+mkdir -p "${stage_dir}"
+"${crx_tool}" "${stage_dir}/${crx_name}" "${work}/payload.zip" "${key}"
+cp -f "${installer}" "${setup}" "${windows_dir}/SHA256SUMS-win-x64" "${stage_dir}/"
 
 python3 "${workspace}/infrastruktura/deploy/katalog-wydan.py" omaha \
   --catalog "${data_dir}/update/releases.json" --version "${version}" --appid "${appid}" \
-  --crx "${repo}/windows/${crx_name}" --url "${stage_base}/windows/${crx_name}"
+  --crx "${stage_dir}/${crx_name}" --url "${stage_base}/windows/${stage}/${crx_name}"
 
 if [[ "${stage}" == produkcja ]]; then
+  cp -f "${setup}" "${windows_dir}/SHA256SUMS-win-x64" "${repo}/windows/"
   notes=()
   [[ -f "${workspace}/docs/wydania/${version}.md" ]] && notes=(--notes "${workspace}/docs/wydania/${version}.md")
   python3 "${workspace}/infrastruktura/deploy/katalog-wydan.py" strona \
     --manifest "${repo}/wydania.json" --version "${version}" --date "$(date -u +%F)" "${notes[@]}" \
     --file "windows,x64,metainstalator,${repo}/windows/NexusOneSetup.exe,${public_base}/windows/NexusOneSetup.exe" \
-    --file "windows,x64,instalator,${repo}/windows/$(basename "${installer}"),${public_base}/windows/$(basename "${installer}")"
+    --file "windows,x64,instalator,${stage_dir}/$(basename "${installer}"),${public_base}/windows/${stage}/$(basename "${installer}")"
 fi
 
 /usr/bin/sg docker -c "docker kill -s HUP nexus-one-${stage}-update-server-1" >/dev/null 2>&1 ||

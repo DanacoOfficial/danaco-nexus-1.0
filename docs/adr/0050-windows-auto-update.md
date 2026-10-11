@@ -36,7 +36,7 @@ produkcji jest pusty. Nexus One Updater (łatka 080: marka „Danaco”, appid p
    i argumenty uruchomienia) narzędziem Chromium `//components/crx_file:crx3_build_action`,
    podpisanym kluczem RSA wydań generowanym na `danaco-nexus` (`/etc/danaco/nexus-one2`, jak
    klucze CUP i OpenPGP); skrót klucza wpisany jako `crx_pkhash` updatera (łatka 080) wiąże
-   updater z wydawcą. Pakiet trafia do `/repo/windows/` (ten sam katalog co apt/dnf),
+   updater z wydawcą. Pakiet trafia do `/repo/windows/<etap>/` (katalog `repo/` jest wspólny z apt/dnf, a podkatalog etapu chroni produkcję przed publikacją na przedsionek),
    a wpis w `releases.json` (appid, wersja, kanał `stable`, `win`/`x64`, `full` = adres https,
    SHA-256, rozmiar; `installer` = nazwa pliku i argumenty) publikuje skrypt obok
    `publish-packages.sh`. Wycofanie wydania: `pulled: true`.
