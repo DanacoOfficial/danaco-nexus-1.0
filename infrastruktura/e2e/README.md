@@ -14,7 +14,7 @@ inny plik wskazuje `NEXUS_ONE_TEST_ENV`.
 | Plik | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
 | `nexus-one.spec.ts` | Playwright: logowanie przeglądarki kontem Home (PKCE), Sync „Active”, panel asystenta, rozmowa z SSE i pliki przez API Nexusa (`/api/cloud`); napisany 11.10.2026, jeszcze nie uruchomiony | autor testów | tak |
-| `sync-two-browsers.mjs` | Sync zakładki między dwiema przeglądarkami; sprawdza tylko zakładkę | autor testów | tak |
+| `sync-two-browsers.mjs` | Sync między dwiema przeglądarkami: zakładka, kolekcja i przestrzeń robocza (preferencje, ADR-0027) oraz historia (ostrzeżenie, gdy profil nie ma włączonej synchronizacji historii); haseł z hasłem synchronizacji nie obejmuje, bo ustawienie hasła wymaga okna ustawień Chromium (do dopisania po sprawdzeniu przepływu w zbudowanej przeglądarce); napisany, nieuruchomiony | autor testów | tak |
 | `side-panel.ts` | otwieranie panelu bocznego skrótem (`xdotool` pod Xvfb) i sterowanie przez CDP | autor testów | tak |
 | `nexus-staging-smoke.py` | test dymny przez bramę etapu (wchodzi w skład testu dymnego wydania, `../deploy/stos/README.md`) | autor testów | tak |
 
