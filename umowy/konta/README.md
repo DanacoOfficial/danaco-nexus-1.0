@@ -51,5 +51,5 @@ oasdiff breaking <stara> openapi.yaml --fail-on ERR   # przed zmianą wydaną ap
 ## Sprzątanie
 Środowisko `.venv/` można usunąć i odtworzyć. Zmiana umowy idzie razem ze zmianą w Nexus Home i testami; zmianę łamiącą sprawdza `oasdiff breaking`.
 
-## Zmiana oczekująca na scalenie w Home
-Schemat `Dostep` (odpowiedzi `/api/dostep/*`) opisuje stan z gałęzi `dostep-plan-limity` repozytorium nexus-home (commit `10cbcf95`): `plan` zawsze podany dla konta aktywnego i nowe wymagane pole `limity`. Dopóki ta gałąź nie jest w `main` Home, testy zgodności `test_zgodnosc.py` uruchamiane na `main` zgłoszą brak `limity` (uruchamiaj je z `NEXUS_HOME_KOD` wskazującym tę gałąź). Pola mają `x-stan: zaproponowane`; po scaleniu zmienić na `zaimplementowane`.
+## Odpowiedź dostępu po scaleniu `dostep-plan-limity`
+Schemat `Dostep` (odpowiedzi `/api/dostep/*`) opisuje stan Home `main`: `plan` zawsze podany dla konta aktywnego i wymagane pole `limity`; oba pola mają `x-stan: zaimplementowane`. Testy zgodności `test_zgodnosc.py` na `main` Home nie wymagają już wskazywania gałęzi.

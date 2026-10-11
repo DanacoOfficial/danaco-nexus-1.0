@@ -56,7 +56,7 @@ info:
     |---|---|---|---|
     | Nexus | `plan`, `nexus_active`, usługi, krotność agenta, limity (zadania naraz, miejsce, skrzynki), saldo kredytów | usługa `agent` (402 `wymagany_plan_z_asystentem` dla sesji, `wymagana_usluga_nexus` dla tokenu Nexus One), kredyty (402 `brak_kredytow`), limity zadań i miejsca chmury, liczba skrzynek | zaimplementowane |
     | Nexus One (przeglądarka) | przez Nexusa: `GET /api/nexus-one/uprawnienia` | funkcje asystenta, chmury i kalendarza przez Nexusa (umowa `nexus-one/`); zasady profilu bez planu | zaimplementowane |
-    | Nexus One Sync | tylko `dostep` (boolean); plan wpisany na stałe `free`, enum planów Sync (`free, plus, pro, business`) rozbieżny z planami Home | brak limitów zależnych od planu | w toku: gałąź `porzadki-plany` w repozytorium Nexus One ma przejść na plan czytany z Home; Home w gałęzi `dostep-plan-limity` (jeszcze nie w `main`) podaje w `/api/dostep/*` zawsze `plan` i mapę `limity` |
+    | Nexus One Sync | `plan` i mapa `limity` z `/api/dostep/ja` (token Home) przy weryfikacji tokenu; wpis planu żyje minutę na `sub`, przeterminowany wraca od razu i odświeża się w tle (jedno zapytanie na `sub`, krótki limit czasu); enum planów Sync zgodny z planami Home (migracja `0005`, zmienia wartości enum) | plan i limity trafiają do zasady (`Principal.plan`, `Principal.limits`); Sync nie ma jeszcze limitów zależnych od planu, a gdy Home nie odpowiada, konto ma `free` przez dziesięć sekund i Sync nie staje | zaimplementowane |
     | Nexus Mail | tylko `dostep` (boolean) | brak limitów zależnych od planu; Account Center ma własny limit skrzynek na osobę, niezależny od planu | zaimplementowane w tej postaci; decyzja o limitach planu czeka (PL-019, PL-020) |
 
     Token dostępu żyje 15 minut i jest podpisany (ES256), więc sam JWKS wystarcza do jego sprawdzenia, ale
@@ -1010,21 +1010,18 @@ components:
           oneOf:
             - $ref: "#/components/schemas/KodPlanu"
             - type: "null"
-          x-stan: zaproponowane
+          x-stan: zaimplementowane
           description: |
-            ZMIANA W GAŁĘZI `dostep-plan-limity` nexus-home (commit `10cbcf95`), jeszcze nie w `main`: dla konta aktywnego zawsze obowiązujący kod
-            planu (`free`, `standard`, `premium`, `professional`, `ultra`, `bez_limitu`; bez opłaconego planu `free`), `null` tylko dla konta
-            zablokowanego lub nieznanego. W `main` pole niesie kod tylko dla planów z usługą `agent` (`premium`, `professional`, `ultra`,
-            `bez_limitu`), dla `free` i `standard` jest `null`. To nie to samo co roszczenie `nexus_plan` w tokenach, które nadal jest `null`
-            poniżej planów z usługą `agent`.
+            Dla konta aktywnego zawsze obowiązujący kod planu (`free`, `standard`, `premium`, `professional`, `ultra`, `bez_limitu`;
+            bez opłaconego planu `free`), `null` tylko dla konta zablokowanego lub nieznanego. To nie to samo co roszczenie `nexus_plan`
+            w tokenach, które jest `null` poniżej planów z usługą `agent` (`premium`, `professional`, `ultra`, `bez_limitu`).
         limity:
           oneOf:
             - $ref: "#/components/schemas/LimityPlanu"
             - type: "null"
-          x-stan: zaproponowane
+          x-stan: zaimplementowane
           description: |
-            ZMIANA W GAŁĘZI `dostep-plan-limity` nexus-home (commit `10cbcf95`), jeszcze nie w `main`: mapa limitów obowiązującego planu, taka jak
-            w rozliczeniu (`Limity.mapa()`); `null` dla konta zablokowanego lub nieznanego. W `main` pola `limity` w odpowiedzi nie ma.
+            Mapa limitów obowiązującego planu, taka jak w rozliczeniu (`Limity.mapa()`); `null` dla konta zablokowanego lub nieznanego.
         nexus_active: { type: boolean }
         nexus_uslugi: { type: array, items: { $ref: "#/components/schemas/Usluga" } }
         nexus_krotnosc_agenta: { $ref: "#/components/schemas/KrotnoscAgenta" }

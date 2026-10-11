@@ -1,9 +1,9 @@
 """Umowa asystenta Nexusa dla Nexus Mail: poprawność specyfikacji i zgodność obu stron.
 
 Strony umowy sprawdzamy w ich źródłach: Nexus (routery rozmów i przebiegów), Nexus Home (odbiorcy tokenu)
-i Nexus Mail (usługa asystenta w gałęzi ``konta-copilot``). Katalogi repozytoriów: ``NEXUS_KOD``,
-``NEXUS_HOME_KOD`` i ``NEXUS_MAIL_KOD``; domyślnie repozytoria główne projektu, a dla Nexus Mail drzewo gałęzi
-``konta-copilot`` (po scaleniu do ``main`` wskazać repozytorium główne). Testy czytają źródła, nie uruchamiają aplikacji.
+i Nexus Mail (usługa asystenta, kod w gałęzi ``integracja``). Katalogi repozytoriów: ``NEXUS_KOD``,
+``NEXUS_HOME_KOD`` i ``NEXUS_MAIL_KOD``; domyślnie repozytoria główne projektu, także dla Nexus Mail (dopóki gałąź
+``integracja`` nie jest w ``main``, wskazać jej drzewo w ``NEXUS_MAIL_KOD``). Testy czytają źródła, nie uruchamiają aplikacji.
 """
 
 from __future__ import annotations
@@ -23,7 +23,7 @@ KORZEN = (
 )
 NEXUS = Path(os.environ.get("NEXUS_KOD", KORZEN / "nexus")) / "backend/nexus"
 HOME = Path(os.environ.get("NEXUS_HOME_KOD", KORZEN / "nexus-home")) / "backend/nexus_home"
-MAIL = Path(os.environ.get("NEXUS_MAIL_KOD", KORZEN / "worktrees/nexus-mail/konta-copilot")) / "asystent/apps/assistant/src"
+MAIL = Path(os.environ.get("NEXUS_MAIL_KOD", KORZEN / "nexus-mail")) / "asystent/apps/assistant/src"
 METODY = ("get", "post", "put", "patch", "delete")
 
 

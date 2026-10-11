@@ -16,7 +16,7 @@ Nexus (`backend/nexus/skrzynki`) i Nexus Mail (`serwer/apps/control-plane`, paki
 | `.venv/` | środowisko testów | polecenie z sekcji „Testy” | nie (w `.gitignore`) |
 
 ## Testy
-Testy czytają źródła Nexusa (`NEXUS_KOD`) i Nexus Mail (`NEXUS_MAIL_KOD`; domyślnie drzewo gałęzi `serwer-produkcja`), nie uruchamiają ich: obiekty Stalwarta po obu stronach, wspólna domena i lista nowych skrzynek, reguły nazw i limity z tabeli, warunek założenia skrzynki.
+Testy czytają źródła Nexusa (`NEXUS_KOD`) i Nexus Mail (`NEXUS_MAIL_KOD`; domyślnie repozytorium główne; kod umowy jest w gałęzi `integracja`, więc do jej scalenia wskazać drzewo `worktrees/nexus-mail/integracja`), nie uruchamiają ich: obiekty Stalwarta po obu stronach, wspólna domena i lista nowych skrzynek, reguły nazw i limity z tabeli, warunek założenia skrzynki.
 
 ```bash
 cd umowy/skrzynki
@@ -27,4 +27,4 @@ spectral lint openapi.yaml --fail-severity=warn
 ```
 
 ## Sprzątanie
-Środowisko `.venv/` można usunąć i odtworzyć. Po scaleniu gałęzi `serwer-produkcja` do `main` Nexus Mail wskazać repozytorium główne w `NEXUS_MAIL_KOD`. Klucze API Stalwarta leżą w plikach o prawach 600 poza repozytorium; wartości nie trafiają do dzienników ani dokumentów.
+Środowisko `.venv/` można usunąć i odtworzyć. Do scalenia gałęzi `integracja` z `main` Nexus Mail wskazać jej drzewo w `NEXUS_MAIL_KOD`; potem wystarczy domyślne repozytorium główne. Klucze API Stalwarta leżą w plikach o prawach 600 poza repozytorium; wartości nie trafiają do dzienników ani dokumentów.

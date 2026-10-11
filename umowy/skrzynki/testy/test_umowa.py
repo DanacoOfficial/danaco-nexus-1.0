@@ -1,9 +1,9 @@
 """Umowa skrzynek Nexus i Nexus Mail na serwerze Stalwart: poprawność specyfikacji i zgodność obu klientów.
 
 Strony umowy sprawdzamy w ich źródłach: Nexus (``backend/nexus/skrzynki``) i Nexus Mail (płaszczyzna sterowania,
-pakiet ``stalwart-client`` oraz konfiguracja etapu w drzewie gałęzi ``serwer-produkcja``). Katalogi repozytoriów:
-``NEXUS_KOD`` i ``NEXUS_MAIL_KOD``; domyślnie repozytorium główne Nexusa i drzewo gałęzi ``serwer-produkcja`` Nexus Mail
-(po scaleniu do ``main`` wskazać repozytorium główne). Testy czytają źródła, nie uruchamiają aplikacji.
+pakiet ``stalwart-client`` oraz konfiguracja etapu, kod w gałęzi ``integracja``). Katalogi repozytoriów:
+``NEXUS_KOD`` i ``NEXUS_MAIL_KOD``; domyślnie repozytoria główne obu aplikacji (dopóki gałąź ``integracja`` nie jest
+w ``main`` Nexus Mail, wskazać jej drzewo w ``NEXUS_MAIL_KOD``). Testy czytają źródła, nie uruchamiają aplikacji.
 """
 
 from __future__ import annotations
@@ -22,7 +22,7 @@ KORZEN = (
     Path(os.environ.get("NEXUS_PROJEKT", "/danaco-nexus/danaco-projects/danaco-nexus-1.0")) / "repositories"
 )
 NEXUS = Path(os.environ.get("NEXUS_KOD", KORZEN / "nexus")) / "backend/nexus/skrzynki"
-MAIL = Path(os.environ.get("NEXUS_MAIL_KOD", KORZEN / "worktrees/nexus-mail/serwer-produkcja"))
+MAIL = Path(os.environ.get("NEXUS_MAIL_KOD", KORZEN / "nexus-mail"))
 METODY = ("get", "post", "put", "patch", "delete")
 
 

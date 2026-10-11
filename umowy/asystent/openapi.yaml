@@ -76,7 +76,7 @@ paths:
       summary: Utworzenie rozmowy incognito
       description: |
         Usługa Nexus Mail zawsze wysyła `{"incognito": true}`. Odpowiedź niesie `id` rozmowy, `incognito: true` i `incognito_bezczynnosc_min`.
-        Każda rozmowa utworzona tokenem dostaje w Nexusie `zrodlo: "nexus-one"` (stała `ZRODLO_NEXUS_ONE`, także gdy klientem jest Nexus Mail);
+        Źródło rozmowy (`zrodlo`) zależy od klienta tokenu: `nexus-mail` dla klientów `nexus-mail-*` (Nexus Mail), `nexus-one` dla pozostałych (Nexus One). Odwzorowanie `zrodlo_klienta` jest w gałęzi `zgodnosc-umow` repozytorium nexus (commit `597ce09f`), jeszcze nie w `main`; do jej scalenia `main` zapisuje `nexus-one` także dla Nexus Mail (stan `zaproponowane` dla tego pola, reszta operacji `zaimplementowane`);
         klienta zapisuje pole `meta.klient`. Rozmowa incognito nie pojawia się na liście rozmów.
       x-stan: zaimplementowane
       x-klient: poczta
