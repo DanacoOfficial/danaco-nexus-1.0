@@ -49,5 +49,5 @@ ADR-0043 zostawiał w Nexus One Account własne konta „o ile Nexus ich nie prz
   zostają do wywołania punktu.
 - Lokalny stos `infrastruktura/compose` (portale Account, Cloud, asystent i E2E F14) opierał się na logowaniu
   hasłem w portalu Account i nie działa bez przeróbki; Cloud i Copilot są wycofane (ADR-0043).
-- Filtry rodzinne i widok danych Sync nie mają dziś klienta (portal usunięty): zostają jako API do
-  przepięcia w panelu Home.
+- Filtry rodzinne i widok danych Sync nie miały klienta po usunięciu portalu: panel w Nexus Home przejmuje je
+  w ADR-0056 (rodzina i organizacje w Nexusie, dane Sync przez wewnętrzne punkty Sync).
