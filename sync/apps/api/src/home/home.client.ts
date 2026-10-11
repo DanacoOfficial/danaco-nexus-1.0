@@ -20,6 +20,10 @@ const accessSchema = z.object({
   dostep: z.boolean(),
   powod: z.enum(['konto_nieznane', 'konto_nieaktywne']).nullable(),
   konto_aktywne: z.boolean(),
+  /** Plan code of the account; `null` for plans below the paid agent plans and for unknown accounts. */
+  plan: z.string().nullable().optional(),
+  /** Limits of the plan as 0/1 and counts (`synchronizacja`, `wersjonowanie`, …); Home may omit them. */
+  limity: z.record(z.string(), z.number()).nullable().optional(),
   email: z.string().nullable(),
   email_verified: z.boolean(),
   name: z.string().nullable(),
