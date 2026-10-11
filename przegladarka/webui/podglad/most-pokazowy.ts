@@ -1,5 +1,6 @@
 import {
   BridgeError,
+  type ActiveFile,
   type BrowserBridge,
   type Collection,
   type DarkVariant,
@@ -76,6 +77,9 @@ export class PreviewBridge implements BrowserBridge {
   }
   async getActivePageContent() {
     return PAGE;
+  }
+  async getActivePageFile(): Promise<ActiveFile> {
+    throw new BridgeError('no_file', 'Preview');
   }
   async getOpenTabsContent() {
     return [PAGE];

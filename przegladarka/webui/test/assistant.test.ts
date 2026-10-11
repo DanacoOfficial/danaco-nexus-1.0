@@ -348,3 +348,116 @@ describe('assistant history in an incognito window', () => {
     expect(element.incognito).toBe(true);
   });
 });
+
+describe('assistant with documents', () => {
+  /** Nexus Cloud and conversation endpoints a document goes through. */
+  function documents(extra: (url: URL) => Response | undefined = () => undefined) {
+    return (url: string) => {
+      const parsed = new URL(url);
+      const special = extra(parsed);
+      if (special) return special;
+      if (parsed.pathname === '/api/cloud/folder') return json({}, 201);
+      if (parsed.pathname === '/api/cloud/plik') return json({});
+      if (parsed.pathname === '/api/cloud/do-rozmowy') {
+        return json({ conversation_id: 'c-1', run_id: 'r-1' });
+      }
+      if (parsed.pathname === '/api/runs/r-1/events') return nexusEvents(['Streszczenie']);
+      throw new Error(`unexpected ${url}`);
+    };
+  }
+
+  const bodyOf = (pathname: string) =>
+    requests.find((request) => new URL(request.url).pathname === pathname)?.body;
+
+  it('hands an open PDF to Nexus as a file, because the viewer gives the page no text', async () => {
+    bridge.page = {
+      title: 'Raport',
+      url: 'https://example.com/raport%20roczny.pdf',
+      text: '',
+      mimeType: 'application/pdf',
+    };
+    bridge.activeFile = {
+      name: 'raport%20roczny.pdf',
+      mimeType: 'application/pdf',
+      data: btoa('%PDF-1.7'),
+    };
+    const element = app(documents());
+    await until(() => element.config !== undefined);
+    await element.pageTask('summarize');
+    await settle(element);
+    const upload = requests.find((request) => new URL(request.url).pathname === '/api/cloud/plik');
+    expect(new URL(upload!.url).searchParams.get('path')).toBe('/Nexus One/raport roczny.pdf');
+    expect(bodyOf('/api/cloud/do-rozmowy')).toMatchObject({
+      paths: ['/Nexus One/raport roczny.pdf'],
+      text: 'Summarise page',
+      send: true,
+    });
+    expect(textOf(element)).toContain('Streszczenie');
+    expect(requests.some((request) => new URL(request.url).pathname === '/api/conversations')).toBe(
+      false,
+    );
+  });
+
+  it('reports a PDF that cannot be read again and a plan that does not cover the Cloud', async () => {
+    bridge.page = {
+      title: 'R',
+      url: 'https://example.com/r.pdf',
+      text: '',
+      mimeType: 'application/pdf',
+    };
+    const element = app(documents());
+    await until(() => element.config !== undefined);
+    await element.pageTask('explain');
+    expect(element.error).toBe('errorTitle');
+    expect(requests.some((request) => request.url.includes('do-rozmowy'))).toBe(false);
+
+    bridge.activeFile = { name: 'r.pdf', mimeType: 'application/pdf', data: btoa('x') };
+    const refused = app(
+      documents((url) =>
+        url.pathname === '/api/cloud/plik'
+          ? json({ kod: 'wymagana_usluga_nexus', zakup_url: 'https://nexus.test/plans' }, 402)
+          : undefined,
+      ),
+    );
+    await until(() => refused.config !== undefined);
+    await refused.pageTask('explain');
+    expect(refused.error).toBe('assistantNeedsPlan');
+    expect(refused.plansUrl).toBe('https://nexus.test/plans');
+  });
+
+  it('attaches files from the computer to the next message only', async () => {
+    const element = app(documents());
+    await until(() => element.config !== undefined);
+    await element.attachFromComputer([new File(['x'], 'notatki.docx')]);
+    await settle(element);
+    expect(element.attachments).toEqual([
+      { path: '/Nexus One/notatki.docx', name: 'notatki.docx' },
+    ]);
+    expect(textOf(element)).toContain('notatki.docx');
+    element.draft = 'Streść notatki';
+    await element.send();
+    expect(bodyOf('/api/cloud/do-rozmowy')).toMatchObject({
+      paths: ['/Nexus One/notatki.docx'],
+      text: 'Streść notatki',
+    });
+    expect(element.attachments).toEqual([]);
+  });
+
+  it('removes an attachment before sending and reports a failed upload', async () => {
+    const element = app(
+      documents((url) =>
+        url.pathname === '/api/cloud/plik' && url.searchParams.get('path')?.endsWith('zly.pdf')
+          ? json({ detail: 'disk' }, 500)
+          : undefined,
+      ),
+    );
+    await until(() => element.config !== undefined);
+    await element.attachFromComputer([new File(['x'], 'dobry.pdf')]);
+    element.removeAttachment('/Nexus One/dobry.pdf');
+    expect(element.attachments).toEqual([]);
+    await element.attachFromComputer([new File(['x'], 'zly.pdf')]);
+    expect(element.attachments).toEqual([]);
+    expect(element.error).toBeDefined();
+    expect(element.uploading).toBe(false);
+  });
+});

@@ -273,6 +273,7 @@
     { "name": "IDS_NEXUS_PROTECTION_WARNING_LIST", "desc": "Name of the list a blocked site was found on, shown as a detail of the warning.", "en": "Open threat list", "pl": "Otwarta lista zagrożeń", "js": "warningList" },
     { "name": "IDS_NEXUS_PROTECTION_WARNING_REPORTED", "desc": "Shown after a report of a wrongly listed site was sent.", "en": "Thank you. We will check whether the site is on the list by mistake.", "pl": "Dziękujemy. Sprawdzimy, czy strona trafiła na listę przez pomyłkę.", "js": "warningReported" },
     { "name": "IDS_NEXUS_PROTECTION_WARNING_REPORT_FAILED", "desc": "Shown when the report of a wrongly listed site could not be sent.", "en": "The report could not be sent. Try again later.", "pl": "Nie udało się wysłać zgłoszenia. Spróbuj później.", "js": "warningReportFailed" },
-    { "name": "IDS_NEXUS_PROTECTION_WARNING_NO_SITE", "desc": "Shown when the warning page is opened without a blocked site.", "en": "This page opens when Nexus One blocks a dangerous site.", "pl": "Ta strona otwiera się, gdy Nexus One zablokuje niebezpieczną witrynę.", "js": "warningNoSite" }
+    { "name": "IDS_NEXUS_PROTECTION_WARNING_NO_SITE", "desc": "Shown when the warning page is opened without a blocked site.", "en": "This page opens when Nexus One blocks a dangerous site.", "pl": "Ta strona otwiera się, gdy Nexus One zablokuje niebezpieczną witrynę.", "js": "warningNoSite" },
+    { "name": "IDS_NEXUS_ASSISTANT_UPLOADING", "desc": "Shown while a file or an open PDF is being put in Nexus Cloud for the assistant.", "en": "Handing the document to Nexus", "pl": "Przekazywanie dokumentu do Nexusa", "js": "assistantUploading" }
   ]
 }

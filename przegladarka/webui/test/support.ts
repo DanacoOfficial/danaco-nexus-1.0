@@ -1,6 +1,7 @@
 import { vi } from 'vitest';
 import {
   BridgeError,
+  type ActiveFile,
   type BrowserBridge,
   type Collection,
   type DarkVariant,
@@ -57,6 +58,11 @@ export class FakeBridge implements BrowserBridge {
     return `${audience}-token-${this.issued[audience]}`;
   });
   getActivePageContent = vi.fn(async () => this.page);
+  activeFile: ActiveFile | undefined;
+  getActivePageFile = vi.fn(async () => {
+    if (!this.activeFile) throw new BridgeError('no_file', 'No PDF');
+    return this.activeFile;
+  });
   openTabs: PageContent[] = [];
   getOpenTabsContent = vi.fn(async () => this.openTabs);
   openUrl = vi.fn(async (url: string) => {
