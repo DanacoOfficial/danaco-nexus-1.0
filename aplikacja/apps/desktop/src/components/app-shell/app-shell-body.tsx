@@ -73,6 +73,7 @@ export function AppShellBody(props: AppShellBodyProps) {
   const [helpOpen, setHelpOpen] = useState(false);
   const mailShortcuts = useRef<((action: ShortcutAction) => void) | null>(null);
   const pendingShortcut = useRef<ShortcutAction | null>(null);
+  const pendingMailSearch = useRef<string | null>(null);
   const collaboration = ownReplica.collaboration;
 
   const mailboxLoad = useLoad(() => replica.repository.mailboxes(), [replica, mailboxVersion]);
@@ -260,6 +261,13 @@ export function AppShellBody(props: AppShellBodyProps) {
     },
     openCompose,
     mailShortcuts,
+    pendingMailSearch,
+    openNoteLink: (link) => {
+      if (link.type === 'message') {
+        pendingMailSearch.current = link.title;
+        setModule('mail');
+      } else setModule('calendar');
+    },
     signedOut: props.onSignedOut,
     signOut: props.onSignOut,
   };

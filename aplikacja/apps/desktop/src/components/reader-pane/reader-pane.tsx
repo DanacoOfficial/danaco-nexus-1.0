@@ -39,6 +39,8 @@ export interface ReaderPaneProps {
   onReply: (id: string, all: boolean) => void;
   onForward: (id: string) => void;
   onAssistant: (view: MessageView) => void;
+  /** Saves the message as a note linked back to it. */
+  onNote?: (view: MessageView) => void;
   onProblem: (message: string) => void;
   /** Snoozing, categories and follow-up of the message that is open. */
   tools?: ReactNode;
@@ -65,6 +67,7 @@ function Conversation({
   onReply,
   onForward,
   onAssistant,
+  onNote,
   onProblem,
   tools,
 }: ReaderPaneProps & { selected: Pick<Email, 'id' | 'threadId'> }) {
@@ -167,7 +170,12 @@ function Conversation({
       const mine = new Set([...view.to, ...view.cc].map((address) => address.email.toLowerCase()));
       const identity = identities.find((entry) => mine.has(entry.email.toLowerCase())) ?? identities[0];
       if (!identity) return;
-      await account.mail.sendReadReceipt(view.id, identity.id, t('mail.receiptSubject'), t('mail.receiptText'));
+      await account.mail.sendReadReceipt(
+        view.id,
+        identity.id,
+        t('mail.receiptSubject'),
+        t('mail.receiptText'),
+      );
       await replica.repository.change({ update: { [view.id]: { 'keywords/$mdnsent': true } }, destroy: [] });
       setReceiptDone((current) => new Set(current).add(view.id));
       onProblem(t('mail.receiptSent'));
@@ -243,7 +251,13 @@ function Conversation({
         </div>
       ) : null}
       {view.importance !== null ? (
-        <p className={view.importance === 'high' ? 'reader-pane-importance reader-pane-importance-high' : 'reader-pane-importance'}>
+        <p
+          className={
+            view.importance === 'high'
+              ? 'reader-pane-importance reader-pane-importance-high'
+              : 'reader-pane-importance'
+          }
+        >
           {view.importance === 'high' ? t('mail.importanceHigh') : t('mail.importanceLow')}
         </p>
       ) : null}
@@ -323,6 +337,15 @@ function Conversation({
             >
               {t('mail.reportSpam')}
             </ToolbarButton>
+            {onNote ? (
+              <ToolbarButton
+                onClick={() => {
+                  onNote(view);
+                }}
+              >
+                {t('notes.fromMessage')}
+              </ToolbarButton>
+            ) : null}
             <ToolbarSeparator />
             <ToolbarButton
               onClick={() => {
