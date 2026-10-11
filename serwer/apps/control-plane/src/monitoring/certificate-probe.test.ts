@@ -43,7 +43,11 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await new Promise<void>((resolve) => server.close(() => resolve()));
+  await new Promise<void>((resolve) =>
+    server.close(() => {
+      resolve();
+    }),
+  );
 });
 
 describe('tlsCertificateProbe', () => {
@@ -55,7 +59,11 @@ describe('tlsCertificateProbe', () => {
   });
 
   it('fails when nothing listens on the port', async () => {
-    await new Promise<void>((resolve) => server.close(() => resolve()));
+    await new Promise<void>((resolve) =>
+      server.close(() => {
+        resolve();
+      }),
+    );
     await expect(
       tlsCertificateProbe({ host: '127.0.0.1', port, servername: 'mail.example.com' }),
     ).rejects.toThrow();
