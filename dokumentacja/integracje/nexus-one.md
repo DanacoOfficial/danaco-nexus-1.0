@@ -64,13 +64,15 @@ które przyjmują wyłącznie token.
 `GET /api/nexus-one/uprawnienia` → 200:
 
 ```json
-{"plan": "pro", "aktywny": true, "asystent": true, "chmura": true, "kredyty": 420,
- "zakup_url": "https://danaco-nexus.pl/portal/cennik?z=nexus-one"}
+{"plan": "professional", "aktywny": true, "asystent": true, "chmura": true, "kredyty": 420,
+ "zakup_url": "https://danaco-nexus.pl/konto?z=nexus-one"}
 ```
 
 `plan` to kod planu albo `null`; `asystent` i `chmura` są równe `aktywny` (aktywny plan płatny obejmuje obie
 usługi); `kredyty` to saldo (dla członka grupy — puli założyciela) albo `null` bez aktywnego planu;
-`zakup_url` leży na domenie wystawcy etapu. Przeglądarka odpytuje przy starcie i co 15 minut.
+`zakup_url` to panel konta w Nexus Home etapu (`{home}/konto`; plany wybiera się w Home, nie w portalu Nexusa);
+parametr `z` wskazuje aplikację klienta tokenu: `nexus-one` dla klientów `nexus-one-*`, `nexus-mail` dla
+klientów `nexus-mail-*`. Przeglądarka odpytuje przy starcie i co 15 minut.
 
 ### Dostęp WebDAV urządzenia (E2)
 
@@ -83,8 +85,11 @@ usługi); `kredyty` to saldo (dla członka grupy — puli założyciela) albo `n
 
 - `login` to własne konto Nextcloud klienta (`nexus-<sub bez myślników>`), to samo, którym synchronizuje
   aplikacja Nextcloud. Konto bez własnego konta Nextcloud dostaje je przy pierwszym wywołaniu, gdy plan obejmuje
-  synchronizację (Pro, Grupa, `bez_limitu`; pliki i kalendarze z dotychczasowej przestrzeni przechodzą do niego).
-  Plan bez synchronizacji (Osobisty) i bez własnego konta → `402 wymagana_synchronizacja_chmury`. Konto, które
+  synchronizację (limit `synchronizacja` z katalogu planów Home: dziś Professional i Ultra AI, a także
+  `bez_limitu`; pliki i kalendarze z dotychczasowej przestrzeni przechodzą do niego).
+  Plan bez synchronizacji (np. Premium) i bez własnego konta → `402 wymagana_synchronizacja_chmury`; `komunikat`
+  powstaje z nazwy planu konta („Plan Premium nie obejmuje synchronizacji…”), a bez odpowiedzi Home jest
+  tekstem ogólnym („…wymaga planu z synchronizacją”). Konto, które
   ma już własne konto Nextcloud (np. po obniżeniu planu), dostaje hasło jak dotąd.
 - `webdav_url` kończy się `/` i wskazuje korzeń plików konta (Basic Auth `login`:`haslo_aplikacji`); ścieżki
   `/remote.php/*` chmury nie przechodzą przez logowanie jednokrotne Nexusa.
@@ -205,7 +210,9 @@ Po stronie Nexusa:
 
 ### Rozmowy z przeglądarki
 
-- Rozmowa utworzona z tokenem ma `zrodlo: "nexus-one"` (w `Conversation.meta`, bez migracji); odpowiedzi
+- Rozmowa utworzona z tokenem ma `zrodlo` zależne od klienta tokenu: `"nexus-one"` dla klientów `nexus-one-*`,
+  `"nexus-mail"` dla klientów `nexus-mail-*` (w `Conversation.meta`, bez migracji; klient w `meta.klient`).
+  Wskaźnik „przeglądarka połączona” (`GET /api/urzadzenia/nexus-one`) liczy tylko rozmowy `nexus-one`; odpowiedzi
   `GET /api/conversations` i `GET /api/conversations/{id}` niosą pole `zrodlo` (pusty napis: rozmowa z aplikacji
   Nexusa). Rozmowy z przeglądarki są widoczne w Nexusie razem z pozostałymi (poza rozmowami incognito).
 - `POST /api/conversations/{id}/messages` przyjmuje opcjonalny kontekst strony:
@@ -304,7 +311,7 @@ link z hasłem bez Basic Auth 401, edycja Markdown na stronie linku w przegląda
 | 403 | token bez wymaganego zakresu | `{"detail": "Brak wymaganego zakresu."}`, `WWW-Authenticate: Bearer error="insufficient_scope", scope="…"` |
 | 402 | konto bez aktywnego planu płatnego (próbne, gość, okres próbny, anulowany, brak planu) | `{"kod": "wymagana_usluga_nexus", "zakup_url": "…", "komunikat": "…"}` |
 | 402 | aktywny plan, saldo kredytów wyczerpane (`POST …/messages`) | `{"kod": "brak_kredytow", "zakup_url": "…", "komunikat": "…"}` |
-| 402 | `chmura/dostep`: aktywny plan bez synchronizacji (Osobisty) i konto bez własnego konta Nextcloud | `{"kod": "wymagana_synchronizacja_chmury", "zakup_url": "…", "komunikat": "…"}` — przeglądarka pokazuje `komunikat` z odnośnikiem `zakup_url` (asystent tego konta działa) |
+| 402 | `chmura/dostep`: aktywny plan bez synchronizacji (np. Premium) i konto bez własnego konta Nextcloud | `{"kod": "wymagana_synchronizacja_chmury", "zakup_url": "…", "komunikat": "…"}` — przeglądarka pokazuje `komunikat` z odnośnikiem `zakup_url` (asystent tego konta działa) |
 | 409 | `chmura/dostep`: właściciel instalacji (konto techniczne chmury nie dostaje haseł urządzeń) | `{"kod": "chmura_konto_techniczne", "komunikat": "…"}` |
 | 502 | `chmura/dostep`: Nextcloud nie założył konta albo nie wydał hasła | `{"kod": "chmura_niedostepna", "komunikat": "…"}` — ponowić później |
 | 502, 503 | `kalendarz/nastepne`: CalDAV nie odpowiedział (502) albo chmura nie jest skonfigurowana (503) | `{"kod": "kalendarz_niedostepny", "komunikat": "…"}` |

@@ -21,7 +21,7 @@ from nexus.api.auth import oidc_zakres, require_session, wlasciciel
 from nexus.db import Conversation, Database, Message, Run, RunEvent, StoredFile, ToolCall, utcnow
 from nexus.home import asystent
 from nexus.home.rozliczenie import konta_wspolnego_limitu
-from nexus.home.usluga import brak_kredytow, wymagaj_uslugi
+from nexus.home.usluga import brak_kredytow, wymagaj_uslugi, zrodlo_klienta
 from nexus.platnosci import kredyty
 from nexus.platnosci.uprawnienia import Limity, jest_plan_z_wiekszym_limitem_zadan, limity_uzytkownika
 from nexus.storage import FileStorage
@@ -44,7 +44,7 @@ ACTIVE_STATUSES = ("queued", "running")
 ZATRZYMANIE_PRZED_USUNIECIEM_S = 20.0
 ZATRZYMANIE_CO_S = 0.5
 KONTEKST_STRONY_ZNAKOW = 60_000
-ZRODLO_NEXUS_ONE = "nexus-one"
+
 #: Strona listy rozmów i największy dopuszczony rozmiar strony.
 LISTA_ROZMOW_STRONA = 100
 LISTA_ROZMOW_MAX = 500
@@ -205,7 +205,7 @@ async def create_conversation(
     conversation = Conversation(
         owner_id=owner,
         title=(payload.title or DEFAULT_TITLE).strip() or DEFAULT_TITLE,
-        meta={"zrodlo": ZRODLO_NEXUS_ONE, "klient": token.klient} if token else {},
+        meta={"zrodlo": zrodlo_klienta(token.klient), "klient": token.klient} if token else {},
         incognito=payload.incognito,
     )
     async with _database(request).session() as session:
@@ -595,8 +595,9 @@ async def send_message(
     if payload.kontekst_strony is not None:
         strona = payload.kontekst_strony
         meta["kontekst_strony"] = {"adres": strona.adres, "tytul": strona.tytul}
-    if getattr(request.state, "token_oidc", None) is not None:
-        meta["zrodlo"] = ZRODLO_NEXUS_ONE
+    token = getattr(request.state, "token_oidc", None)
+    if token is not None:
+        meta["zrodlo"] = zrodlo_klienta(token.klient)
     # Rozmowa, w której agent pracuje, nie odmawia: wiadomość idzie do trwającej pracy.
     # Nie liczy się też do limitu „zadania naraz” — ta rozmowa swoje miejsce już zajmuje.
     # Rozmowa incognito nie przejmuje plików spoza siebie: przypięty plik z modułu Pliki zniknąłby

@@ -27,7 +27,7 @@ class KontoHome(Base):
     grupa_id: Mapped[uuid.UUID | None] = mapped_column(Uuid, nullable=True, index=True)
     rola: Mapped[str] = mapped_column(String(20), default="")
     # Usługi planu i krotność pracy agenta (``nexus_uslugi``, ``nexus_krotnosc_agenta``); ``None`` —
-    # Home ich nie podał, więc dostęp do asystenta wynika z ``aktywne`` planu (``nexus.home.asystent``).
+    # Home ich nie podał, a to znaczy brak asystenta (``nexus.home.asystent``).
     uslugi: Mapped[list[str] | None] = mapped_column(JsonType, nullable=True)
     krotnosc_agenta: Mapped[int | None] = mapped_column(Integer, nullable=True)
     utworzone_at: Mapped[datetime] = mapped_column(UtcDateTime(), default=utcnow, index=True)
