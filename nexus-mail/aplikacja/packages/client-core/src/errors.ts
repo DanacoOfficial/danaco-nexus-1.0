@@ -38,6 +38,7 @@ export class AssistantError extends Error {
       | 'plan-required'
       | 'credits-exhausted'
       | 'busy'
+      | 'too-large'
       | 'failed',
   ) {
     super(`assistant: ${reason}`);
@@ -108,8 +109,10 @@ export function describeError(error: unknown): HumanError {
   if (error instanceof NeedsConnectionError) return plain('errors.needsConnection', true);
   if (error instanceof JmapNetworkError) return plain('errors.network', true);
   if (error instanceof MailboxError) {
-    if (error.type === 'mailboxHasEmail' || error.type === 'mailboxHasChild') return plain('errors.folderNotEmpty');
-    if (error.type === 'invalidProperties' || error.type === 'invalidArguments') return plain('errors.folderName');
+    if (error.type === 'mailboxHasEmail' || error.type === 'mailboxHasChild')
+      return plain('errors.folderNotEmpty');
+    if (error.type === 'invalidProperties' || error.type === 'invalidArguments')
+      return plain('errors.folderName');
     return plain('errors.folderRefused');
   }
   if (error instanceof JmapRequestError) {
@@ -165,6 +168,8 @@ export function describeError(error: unknown): HumanError {
         return plain('errors.assistantCreditsExhausted');
       case 'busy':
         return plain('errors.assistantBusy', true);
+      case 'too-large':
+        return plain('errors.assistantTooLarge');
       case 'unavailable':
         return plain('errors.assistantUnavailable');
       case 'interrupted':

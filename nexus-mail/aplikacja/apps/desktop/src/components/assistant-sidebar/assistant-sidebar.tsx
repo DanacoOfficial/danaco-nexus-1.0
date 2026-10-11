@@ -1,15 +1,18 @@
-import { useCallback, useMemo, useRef, useState } from 'react';
-import { AssistantPanel, type AssistantMessage, Button } from '@nexus-mail/design-system/web';
-
+import { useEffect, useMemo, useState } from 'react';
+import { Button, Input, Select } from '@nexus-mail/design-system/web';
 import {
+  actionCard,
+  type AssistantCalendarItem,
+  AssistantSession,
+  type AssistantTone,
   assistantMail,
-  type AssistantTask,
-  describeError,
+  createAssistantHost,
+  mailboxWithRole,
   type MessageView,
-  type ProposedAction,
-  runAssistant,
-  uiLabels,
+  runAssistantRequest,
 } from '@nexus-mail/client-core';
+import { useObservable } from '@nexus-mail/client-core/react';
+import { categoryKeyword } from '@nexus-mail/domain';
 import { useApp } from '../../app-context.js';
 import { auth, endpoints, http } from '../../runtime.js';
 import './assistant-sidebar.css';
@@ -20,150 +23,396 @@ export interface AssistantSidebarProps {
   onClose: () => void;
 }
 
-let counter = 0;
-const nextId = () => `m${String((counter += 1))}`;
+const TONES: AssistantTone[] = ['formal', 'friendly', 'concise', 'confident'];
+const LANGUAGES = ['English', 'Polski', 'Deutsch', 'Français', 'Español'];
+const DEVICE_ZONE = Intl.DateTimeFormat().resolvedOptions().timeZone;
 
+/**
+ * The assistant ("Nexus"): it runs only when the person picks a task, sends only the material that task needs, and
+ * carries out a proposal only after the person confirms that one. It talks to the Nexus assistant service and to nothing else.
+ */
 export function AssistantSidebar({ message, onClose }: AssistantSidebarProps) {
-  const { translator, openCompose, signedOut } = useApp();
+  const {
+    translator,
+    openCompose,
+    signedOut,
+    ownAccount,
+    account,
+    mailboxes,
+    categories,
+    replica,
+    refreshMailboxes,
+  } = useApp();
   const t = translator.t;
-  const labels = useMemo(() => uiLabels(translator).assistant, [translator]);
-  const [messages, setMessages] = useState<AssistantMessage[]>([]);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [actions, setActions] = useState<ProposedAction[]>([]);
-  const abort = useRef<AbortController | null>(null);
-  const last = useRef<{ task: AssistantTask; question: string | undefined } | null>(null);
+  const [threadQuestion, setThreadQuestion] = useState('');
+  const [mailboxQuestion, setMailboxQuestion] = useState('');
+  const [tone, setTone] = useState<AssistantTone>('formal');
+  const [language, setLanguage] = useState(LANGUAGES[0] ?? 'English');
+  const [duration, setDuration] = useState(30);
+  const [meeting, setMeeting] = useState('');
+  const [moving, setMoving] = useState('');
+  const [when, setWhen] = useState('');
+  const [events, setEvents] = useState<AssistantCalendarItem[]>([]);
 
-  const ask = useCallback(
-    async (task: AssistantTask, question?: string) => {
-      if (!message) {
-        setError(t('assistant.openMessageFirst'));
-        return;
-      }
-      last.current = { task, question };
-      const assistantId = nextId();
-      setError(null);
-      setActions([]);
-      setBusy(true);
-      if (question) setMessages((current) => [...current, { id: nextId(), role: 'user', text: question }]);
-      setMessages((current) => [
-        ...current,
-        { id: assistantId, role: 'assistant', text: '', streaming: true },
-      ]);
-      const controller = new AbortController();
-      abort.current = controller;
-      try {
-        await runAssistant(
+  const session = useMemo(() => {
+    const host = createAssistantHost({
+      mail: account.mail,
+      calendar: () => ownAccount.calendar(),
+      inboxId: mailboxWithRole(mailboxes, 'inbox')?.id,
+      categories,
+      timeZone: DEVICE_ZONE,
+      categorize: async (emailId, categoryId) => {
+        await replica.repository.change({
+          update: { [emailId]: { [`keywords/${categoryKeyword(categoryId)}`]: true } },
+          destroy: [],
+        });
+        refreshMailboxes();
+      },
+    });
+    return new AssistantSession(
+      (request, onEvent, signal) =>
+        runAssistantRequest(
           { url: endpoints.assistantUrl, token: () => auth.accessToken(), fetch: http },
-          task,
-          [assistantMail(message)],
-          question,
-          (event) => {
-            if (event.type === 'text') {
-              setMessages((current) =>
-                current.map((entry) =>
-                  entry.id === assistantId ? { ...entry, text: entry.text + event.text } : entry,
-                ),
-              );
-            } else if (event.type === 'actions') {
-              setActions(event.actions);
-            } else if (event.type === 'done') {
-              setMessages((current) =>
-                current.map((entry) =>
-                  entry.id === assistantId
-                    ? { ...entry, text: event.text || entry.text, streaming: false }
-                    : entry,
-                ),
-              );
-            }
-          },
-          controller.signal,
-        );
-      } catch (failure) {
-        const human = describeError(failure);
-        if (human.signIn) signedOut();
-        setError(t(human.key, human.params));
-      } finally {
-        setMessages((current) =>
-          current.map((entry) => (entry.id === assistantId ? { ...entry, streaming: false } : entry)),
-        );
-        setBusy(false);
-      }
+          request,
+          onEvent,
+          signal,
+        ),
+      host,
+    );
+  }, [account, ownAccount, mailboxes, categories, replica, refreshMailboxes]);
+  const state = useObservable(session);
+  const running = state.status === 'running';
+  const material = message ? [assistantMail(message)] : [];
+
+  useEffect(
+    () => () => {
+      session.stop();
     },
-    [message, signedOut, t],
+    [session],
   );
+  useEffect(() => {
+    void session.host.calendar?.().then(setEvents, () => {
+      setEvents([]);
+    });
+  }, [session]);
+  useEffect(() => {
+    if (state.failure?.signIn) signedOut();
+  }, [state.failure, signedOut]);
+
+  const toneLabels: Record<AssistantTone, string> = {
+    formal: t('assistant.toneFormal'),
+    friendly: t('assistant.toneFriendly'),
+    concise: t('assistant.toneConcise'),
+    confident: t('assistant.toneConfident'),
+  };
 
   return (
     <aside className="assistant-sidebar">
-      <div className="assistant-sidebar-quick">
-        <Button size="sm" disabled={busy || !message} onClick={() => void ask('summarize')}>
-          {t('assistant.summarize')}
-        </Button>
-        <Button size="sm" disabled={busy || !message} onClick={() => void ask('reply')}>
-          {t('assistant.draftReply')}
-        </Button>
-        <Button size="sm" disabled={busy || !message} onClick={() => void ask('event')}>
-          {t('assistant.findTime')}
-        </Button>
-      </div>
-      <AssistantPanel
-        className="assistant-sidebar-panel"
-        messages={messages}
-        busy={busy}
-        {...(error ? { error } : {})}
-        labels={labels}
-        onSend={(text) => void ask('ask', text)}
-        onStop={() => {
-          abort.current?.abort();
-        }}
-        onRetry={() => {
-          if (last.current) void ask(last.current.task, last.current.question);
-        }}
-        onClose={onClose}
-        closeLabel={t('actions.close')}
-      />
-      {actions.length > 0 ? (
-        <div className="assistant-sidebar-actions">
-          <p className="assistant-sidebar-note">{t('assistant.confirmNote')}</p>
-          {actions.map((action, index) => (
-            <div key={index} className="assistant-sidebar-action">
-              {action.type === 'draft_reply' ? (
-                <>
-                  <strong>{t('assistant.actionReply')}</strong>
-                  <p>{action.subject}</p>
+      <div className="assistant-sidebar-panel">
+        <p className="assistant-sidebar-note">{t('assistant.privacy')}</p>
+        {message ? (
+          <fieldset className="assistant-sidebar-quick">
+            <legend>{t('assistant.groupMessage')}</legend>
+            {(
+              [
+                ['summarize', t('assistant.summarize')],
+                ['reply', t('assistant.draftReply')],
+                ['quick_replies', t('assistant.quickReplies')],
+                ['event', t('assistant.findTime')],
+                ['create_task', t('assistant.task')],
+                ['set_reminder', t('assistant.reminder')],
+              ] as const
+            ).map(([task, label]) => (
+              <Button
+                key={task}
+                size="sm"
+                disabled={running}
+                onClick={() => void session.start({ task, messages: material })}
+              >
+                {label}
+              </Button>
+            ))}
+            {categories.length > 0 ? (
+              <Button
+                size="sm"
+                disabled={running}
+                onClick={() =>
+                  void session.start({
+                    task: 'classify',
+                    messages: material,
+                    categories: session.host.categories,
+                  })
+                }
+              >
+                {t('assistant.classify')}
+              </Button>
+            ) : null}
+            <form
+              onSubmit={(event) => {
+                event.preventDefault();
+                if (threadQuestion.trim())
+                  void session.start({ task: 'ask', messages: material, question: threadQuestion.trim() });
+              }}
+            >
+              <Input
+                label={t('assistant.questionThread')}
+                value={threadQuestion}
+                maxLength={2000}
+                onChange={(event) => {
+                  setThreadQuestion(event.target.value);
+                }}
+              />
+              <Button type="submit" size="sm" disabled={running || !threadQuestion.trim()}>
+                {t('assistant.ask')}
+              </Button>
+            </form>
+          </fieldset>
+        ) : (
+          <p className="assistant-sidebar-note">{t('assistant.openMessageFirst')}</p>
+        )}
+
+        <fieldset className="assistant-sidebar-quick">
+          <legend>{t('assistant.groupMailbox')}</legend>
+          <form
+            onSubmit={(event) => {
+              event.preventDefault();
+              const question = mailboxQuestion.trim();
+              if (question)
+                void session.start({ task: 'ask_mailbox', question }, async () => ({
+                  messages: await session.host.searchMailbox(question),
+                }));
+            }}
+          >
+            <Input
+              label={t('assistant.questionMailbox')}
+              value={mailboxQuestion}
+              maxLength={2000}
+              onChange={(event) => {
+                setMailboxQuestion(event.target.value);
+              }}
+            />
+            <Button type="submit" size="sm" disabled={running || !mailboxQuestion.trim()}>
+              {t('assistant.ask')}
+            </Button>
+          </form>
+          <Button
+            size="sm"
+            disabled={running}
+            onClick={() =>
+              void session.start({ task: 'digest' }, async () => ({ messages: await session.host.unread() }))
+            }
+          >
+            {t('assistant.digest')}
+          </Button>
+        </fieldset>
+
+        {session.host.calendar ? (
+          <fieldset className="assistant-sidebar-quick">
+            <legend>{t('assistant.groupCalendar')}</legend>
+            <Button
+              size="sm"
+              disabled={running}
+              onClick={() => {
+                const load = session.host.calendar;
+                if (load) void session.start({ task: 'agenda' }, async () => ({ calendar: await load() }));
+              }}
+            >
+              {t('assistant.agenda')}
+            </Button>
+            <form
+              onSubmit={(event) => {
+                event.preventDefault();
+                const load = session.host.calendar;
+                if (load)
+                  void session.start(
+                    {
+                      task: 'find_slot',
+                      durationMinutes: duration,
+                      question: meeting.trim() || t('assistant.meetingDefault'),
+                    },
+                    async () => ({ calendar: await load() }),
+                  );
+              }}
+            >
+              <Input
+                label={t('assistant.meetingTitle')}
+                value={meeting}
+                maxLength={200}
+                onChange={(event) => {
+                  setMeeting(event.target.value);
+                }}
+              />
+              <Select
+                label={t('assistant.duration')}
+                value={String(duration)}
+                options={[15, 30, 45, 60, 90].map((minutes) => ({
+                  value: String(minutes),
+                  label: `${String(minutes)} min`,
+                }))}
+                onChange={(event) => {
+                  setDuration(Number(event.target.value));
+                }}
+              />
+              <Button type="submit" size="sm" disabled={running}>
+                {t('assistant.findSlot')}
+              </Button>
+            </form>
+            {events.length > 0 ? (
+              <form
+                onSubmit={(event) => {
+                  event.preventDefault();
+                  const load = session.host.calendar;
+                  if (moving && when.trim() && load)
+                    void session.start(
+                      { task: 'reschedule', eventId: moving, question: when.trim() },
+                      async () => ({
+                        calendar: await load(),
+                      }),
+                    );
+                }}
+              >
+                <Select
+                  label={t('assistant.eventToMove')}
+                  value={moving}
+                  options={[
+                    { value: '', label: '—' },
+                    ...events
+                      .filter((entry) => !entry.id.includes('#'))
+                      .map((entry) => ({
+                        value: entry.id,
+                        label: `${entry.start.replace('T', ' ').slice(0, 16)} ${entry.title}`,
+                      })),
+                  ]}
+                  onChange={(event) => {
+                    setMoving(event.target.value);
+                  }}
+                />
+                <Input
+                  label={t('assistant.moveWhen')}
+                  value={when}
+                  maxLength={200}
+                  onChange={(event) => {
+                    setWhen(event.target.value);
+                  }}
+                />
+                <Button type="submit" size="sm" disabled={running || !moving || !when.trim()}>
+                  {t('assistant.reschedule')}
+                </Button>
+              </form>
+            ) : null}
+          </fieldset>
+        ) : null}
+
+        {message ? (
+          <fieldset className="assistant-sidebar-quick">
+            <legend>{t('assistant.groupRewrite')}</legend>
+            <Select
+              label={t('assistant.tone')}
+              value={tone}
+              options={TONES.map((entry) => ({ value: entry, label: toneLabels[entry] }))}
+              onChange={(event) => {
+                setTone(event.target.value as AssistantTone);
+              }}
+            />
+            <Button
+              size="sm"
+              disabled={running}
+              onClick={() => void session.start({ task: 'tone', text: assistantMail(message).text, tone })}
+            >
+              {t('assistant.rewrite')}
+            </Button>
+            <Select
+              label={t('assistant.language')}
+              value={language}
+              options={LANGUAGES.map((entry) => ({ value: entry, label: entry }))}
+              onChange={(event) => {
+                setLanguage(event.target.value);
+              }}
+            />
+            <Button
+              size="sm"
+              disabled={running}
+              onClick={() =>
+                void session.start({ task: 'translate', text: assistantMail(message).text, language })
+              }
+            >
+              {t('assistant.translate')}
+            </Button>
+          </fieldset>
+        ) : null}
+
+        {running && !state.text ? (
+          <p role="status" className="assistant-sidebar-note">
+            {t('assistant.thinking')}
+          </p>
+        ) : null}
+        {state.text ? (
+          <div role="status" aria-live="polite" data-testid="assistant-answer">
+            <p style={{ whiteSpace: 'pre-wrap' }}>{state.text}</p>
+          </div>
+        ) : null}
+        {running ? (
+          <Button
+            size="sm"
+            onClick={() => {
+              session.stop();
+            }}
+          >
+            {t('actions.cancel')}
+          </Button>
+        ) : null}
+        {state.status === 'done' ? (
+          <p className="assistant-sidebar-note">{t('assistant.answeredByNexus')}</p>
+        ) : null}
+        {state.failure ? <p role="alert">{t(state.failure.key, state.failure.params)}</p> : null}
+        {state.problem ? <p role="alert">{t('assistant.actionFailed')}</p> : null}
+        {state.actions.length > 0 ? (
+          <div className="assistant-sidebar-actions">
+            <p className="assistant-sidebar-note">{t('assistant.confirmNote')}</p>
+            {state.actions.map((action, index) => {
+              const card = actionCard(action, {
+                t,
+                host: session.host,
+                last: message
+                  ? {
+                      id: message.id,
+                      subject: message.subject,
+                      replyTo: (message.replyTo[0] ?? message.from)?.email ?? null,
+                    }
+                  : null,
+                events,
+                onDraft: (draft) => {
+                  openCompose({
+                    kind: 'fields',
+                    fields: { to: draft.to.join(', '), subject: draft.subject, text: draft.text },
+                  });
+                },
+              });
+              const finished = state.done.includes(index);
+              return (
+                <div key={index} className="assistant-sidebar-action">
+                  <strong>{card.title}</strong>
+                  <p style={{ whiteSpace: 'pre-wrap' }}>{card.body}</p>
+                  {card.warning ? <p role="alert">{card.warning}</p> : null}
                   <Button
                     size="sm"
                     variant="primary"
-                    onClick={() => {
-                      openCompose({
-                        kind: 'fields',
-                        fields: { to: action.to.join(', '), subject: action.subject, text: action.body },
-                      });
-                    }}
+                    disabled={finished}
+                    onClick={() => void session.confirm(index, card.work)}
                   >
-                    {t('assistant.apply')}
+                    {finished ? t('assistant.done') : card.label}
                   </Button>
-                </>
-              ) : (
-                <>
-                  <strong>{t('assistant.actionEvent')}</strong>
-                  <p>
-                    {action.title} · {translator.formatDate(action.start, 'dateTime')}
-                  </p>
-                </>
-              )}
-              <Button
-                size="sm"
-                onClick={() => {
-                  setActions((current) => current.filter((_, position) => position !== index));
-                }}
-              >
-                {t('assistant.dismiss')}
-              </Button>
-            </div>
-          ))}
-        </div>
-      ) : null}
+                </div>
+              );
+            })}
+          </div>
+        ) : null}
+      </div>
+      <div className="assistant-sidebar-quick">
+        <Button size="sm" onClick={onClose}>
+          {t('actions.close')}
+        </Button>
+      </div>
     </aside>
   );
 }

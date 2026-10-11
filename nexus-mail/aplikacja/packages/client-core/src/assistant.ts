@@ -10,7 +10,52 @@ export interface AssistantMail {
   text: string;
 }
 
-export type AssistantTask = 'summarize' | 'reply' | 'event' | 'ask';
+export type AssistantTask =
+  | 'summarize'
+  | 'reply'
+  | 'event'
+  | 'ask'
+  | 'ask_mailbox'
+  | 'tone'
+  | 'translate'
+  | 'quick_replies'
+  | 'classify'
+  | 'create_task'
+  | 'set_reminder'
+  | 'digest'
+  | 'agenda'
+  | 'find_slot'
+  | 'reschedule'
+  | 'compose_help'
+  | 'improve'
+  | 'shorten';
+
+export type AssistantTone = 'formal' | 'friendly' | 'concise' | 'confident';
+
+export interface AssistantCalendarItem {
+  id: string;
+  title: string;
+  start: string;
+  end: string;
+  location?: string;
+}
+
+/** What one assistant request carries; each task needs only some of it (`openapi.json` of the service). */
+export interface AssistantRequest {
+  task: AssistantTask;
+  messages?: AssistantMail[];
+  question?: string;
+  text?: string;
+  tone?: AssistantTone;
+  language?: string;
+  calendar?: AssistantCalendarItem[];
+  tasks?: { id: string; title: string; due?: string; done: boolean }[];
+  categories?: { id: string; name: string }[];
+  eventId?: string;
+  durationMinutes?: number;
+  now?: string;
+  timeZone?: string;
+}
 
 export type ProposedAction =
   | {
@@ -24,6 +69,17 @@ export type ProposedAction =
   | {
       type: 'create_event';
       title: string;
+      start: string;
+      durationMinutes: number;
+      requiresConfirmation: true;
+    }
+  | { type: 'quick_reply'; text: string; requiresConfirmation: true }
+  | { type: 'classify'; category: string; priority?: 'high' | 'normal' | 'low'; requiresConfirmation: true }
+  | { type: 'create_task'; title: string; due?: string; notes?: string; requiresConfirmation: true }
+  | { type: 'set_reminder'; title: string; at: string; requiresConfirmation: true }
+  | {
+      type: 'reschedule_event';
+      eventId: string;
       start: string;
       durationMinutes: number;
       requiresConfirmation: true;
@@ -73,6 +129,7 @@ async function failure(response: Response): Promise<AssistantError> {
   if (status === 402) return new AssistantError('plan-required');
   if (status === 409) return new AssistantError('busy');
   if (status === 429) return new AssistantError('rate-limited');
+  if (status === 413) return new AssistantError('too-large');
   if (status === 404 || status === 503) return new AssistantError('unavailable');
   return new AssistantError('failed');
 }
@@ -103,7 +160,7 @@ function toEvent(name: string, data: string): AssistantEvent | null {
  * streamed events. Only called on an explicit request; the mail sent is exactly what the person opened.
  * Failures are thrown as `AssistantError`.
  */
-export async function runAssistant(
+export function runAssistant(
   endpoint: AssistantEndpoint,
   task: AssistantTask,
   messages: AssistantMail[],
@@ -111,6 +168,22 @@ export async function runAssistant(
   onEvent: (event: AssistantEvent) => void,
   signal?: AbortSignal,
 ): Promise<void> {
+  return runAssistantRequest(
+    endpoint,
+    { task, messages, ...(question ? { question } : {}) },
+    onEvent,
+    signal,
+  );
+}
+
+/** The same for a request that carries more than messages and a question (tone, calendar, categories …). */
+export async function runAssistantRequest(
+  endpoint: AssistantEndpoint,
+  request: AssistantRequest,
+  onEvent: (event: AssistantEvent) => void,
+  signal?: AbortSignal,
+): Promise<void> {
+  const { task, ...payload } = request;
   const token = await endpoint.token();
   if (!token) throw new SignedOutError();
   let response: Response;
@@ -118,7 +191,7 @@ export async function runAssistant(
     response = await endpoint.fetch(`${endpoint.url.replace(/\/+$/, '')}/${task}`, {
       method: 'POST',
       headers: { 'content-type': 'application/json', authorization: `Bearer ${token}` },
-      body: JSON.stringify({ messages, ...(question ? { question } : {}) }),
+      body: JSON.stringify(payload),
       ...(signal ? { signal } : {}),
     });
   } catch {
@@ -150,4 +223,23 @@ export async function runAssistant(
     if (signal?.aborted) return;
     throw new AssistantError('interrupted');
   }
+}
+
+/** The text the assistant wrote for a request, for one-shot uses such as help in the editor; failures are thrown. */
+export async function askForText(
+  endpoint: AssistantEndpoint,
+  request: AssistantRequest,
+  signal?: AbortSignal,
+): Promise<string> {
+  let text = '';
+  await runAssistantRequest(
+    endpoint,
+    request,
+    (event) => {
+      if (event.type === 'text') text += event.text;
+      if (event.type === 'done' && event.text) text = event.text;
+    },
+    signal,
+  );
+  return text;
 }

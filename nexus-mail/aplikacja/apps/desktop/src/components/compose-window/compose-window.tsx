@@ -49,6 +49,7 @@ import {
 } from '@nexus-mail/jmap-client';
 import type { Editor as RichEditorInstance } from '@tiptap/react';
 
+import { ComposeAssistant } from '../compose-assistant/compose-assistant.js';
 import { RichEditor, setSignature } from '../rich-editor/rich-editor.js';
 
 import { loadIdentities } from '../../data/account-data.js';
@@ -315,6 +316,18 @@ function ComposeForm({
     if (toPlain && editor)
       session.update({ text: htmlToText(editor.getHTML(), dom), html: undefined, inlineImages: [] });
     setPlain(toPlain);
+  };
+
+  const applyAssistantText = (text: string, mode: 'replace' | 'insert') => {
+    if (plain) {
+      session.update({
+        text: mode === 'replace' || !session.fields.text ? text : `${session.fields.text}\n\n${text}`,
+      });
+      return;
+    }
+    const chain = editorRef.current?.chain().focus();
+    if (mode === 'replace') chain?.setContent(textToHtml(text)).run();
+    else chain?.insertContent(textToHtml(text)).run();
   };
 
   const insertTemplate = (id: string) => {
@@ -591,6 +604,13 @@ function ComposeForm({
           </>
         }
       >
+        <ComposeAssistant
+          currentText={() =>
+            plain ? session.fields.text : htmlToText(editorRef.current?.getHTML() ?? '', dom)
+          }
+          apply={applyAssistantText}
+          context={[]}
+        />
         <div
           onDragOver={(event) => {
             if (event.dataTransfer.types.includes('Files')) event.preventDefault();
