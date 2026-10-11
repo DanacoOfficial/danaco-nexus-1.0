@@ -10,10 +10,10 @@ Zespół Nexus Mail (programiści i agenci) oraz bramka wydań Nexus Mail.
 
 ## Wykaz
 
-| Plik/katalog | Rola | Kto tworzy | Trwały |
-|---|---|---|---|
-| `README.md` | ten opis | zespół (git) | tak |
-| `model-gateway/` | brama modeli z adapterami dostawców | zespół (git) | tak |
+| Plik/katalog     | Rola                                | Kto tworzy   | Trwały |
+| ---------------- | ----------------------------------- | ------------ | ------ |
+| `README.md`      | ten opis                            | zespół (git) | tak    |
+| `model-gateway/` | brama modeli z adapterami dostawców | zespół (git) | tak    |
 
 ## Sprzątanie
 

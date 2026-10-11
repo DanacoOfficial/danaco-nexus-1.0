@@ -39,10 +39,3 @@ export async function postStream(
   }
   return response.body;
 }
-
-/** Secret read from the environment variable the provider configuration names. */
-export function secret(environment: Record<string, string | undefined>, name: string): string {
-  const value = environment[name];
-  if (!value) throw new Error(`environment variable ${name} is empty`);
-  return value;
-}

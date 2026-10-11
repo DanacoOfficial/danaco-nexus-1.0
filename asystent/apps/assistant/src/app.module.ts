@@ -7,10 +7,12 @@ import {
   EVENTS,
   GATEWAY,
   LIMITER,
+  POLICY,
   VERIFIER,
 } from './assistant.controller.js';
 import type { TokenVerifier } from './auth.js';
 import type { AppConfig } from './config.js';
+import type { LocalOnlyPolicy } from './policy.js';
 
 @Controller('health')
 export class HealthController {
@@ -25,6 +27,7 @@ export interface AssistantDependencies {
   limiter: RateLimiter;
   verify: TokenVerifier;
   log: (event: AssistantEvent) => void;
+  policy: LocalOnlyPolicy;
 }
 
 @Module({})
@@ -39,6 +42,7 @@ export class AppModule {
         { provide: LIMITER, useValue: dependencies.limiter },
         { provide: VERIFIER, useValue: dependencies.verify },
         { provide: EVENTS, useValue: dependencies.log },
+        { provide: POLICY, useValue: dependencies.policy },
       ],
     };
   }

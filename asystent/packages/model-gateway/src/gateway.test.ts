@@ -1,8 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { ModelGateway } from './gateway.js';
 import { RateLimiter } from './rate-limit.js';
-import { AnthropicAdapter } from './adapters/anthropic.js';
-import { all, fakeFetch, streamResponse } from './test-support/streams.js';
+import { all } from './test-support/streams.js';
 import { type Chunk, type ProviderAdapter, ProviderError } from './types.js';
 
 function provider(id: string, chunks: Chunk[], failAfter?: { index: number; error: Error }): ProviderAdapter {
@@ -32,7 +31,7 @@ describe('ModelGateway', () => {
   it('streams from the first provider and tags the first chunk with its id', async () => {
     const record = vi.fn();
     const chunks = await all(
-      new ModelGateway([provider('ollama', TEXT), provider('openai', TEXT)], record).stream({ messages: [] }),
+      new ModelGateway([provider('ollama', TEXT), provider('nexus', TEXT)], record).stream({ messages: [] }),
     );
     expect(chunks).toEqual([
       { type: 'text', text: 'a', provider: 'ollama' },
@@ -46,19 +45,17 @@ describe('ModelGateway', () => {
     const record = vi.fn();
     const down = provider('ollama', [], { index: 0, error: new ProviderError('ollama', 0, 'down') });
     const chunks = await all(
-      new ModelGateway([down, provider('openai', TEXT)], record).stream({ messages: [] }),
+      new ModelGateway([down, provider('nexus', TEXT)], record).stream({ messages: [] }),
     );
-    expect(chunks[0]).toMatchObject({ provider: 'openai' });
+    expect(chunks[0]).toMatchObject({ provider: 'nexus' });
     expect(record).toHaveBeenNthCalledWith(1, { provider: 'ollama', outcome: 'failed', status: 0 });
   });
 
   it('falls back when a provider reports an error inside its stream before any text', async () => {
-    const { fetch } = fakeFetch(
-      streamResponse(
-        'data: {"type":"message_start","message":{}}\n\ndata: {"type":"error","error":{"type":"overloaded_error"}}\n\n',
-      ),
-    );
-    const overloaded = new AnthropicAdapter({ apiKey: 'k', model: 'm', fetch });
+    const overloaded = provider('nexus', [], {
+      index: 0,
+      error: new ProviderError('nexus', 502, 'the run failed'),
+    });
     const chunks = await all(
       new ModelGateway([overloaded, provider('ollama', TEXT)]).stream({ messages: [] }),
     );
@@ -67,7 +64,7 @@ describe('ModelGateway', () => {
 
   it('does not fall back after text was sent', async () => {
     const broken = provider('ollama', TEXT, { index: 1, error: new ProviderError('ollama', 503, 'cut') });
-    const gateway = new ModelGateway([broken, provider('openai', TEXT)]);
+    const gateway = new ModelGateway([broken, provider('nexus', TEXT)]);
     const seen: Chunk[] = [];
     await expect(
       (async () => {
@@ -99,11 +96,11 @@ describe('ModelGateway', () => {
   });
 
   it('restricts the chain to allowed providers (local mode)', async () => {
-    const gateway = new ModelGateway([provider('openai', TEXT), provider('ollama', TEXT)]).restrictedTo([
+    const gateway = new ModelGateway([provider('nexus', TEXT), provider('ollama', TEXT)]).restrictedTo([
       'ollama',
     ]);
     expect((await all(gateway.stream({ messages: [] })))[0]).toMatchObject({ provider: 'ollama' });
-    expect(() => new ModelGateway([provider('openai', TEXT)]).restrictedTo(['ollama'])).toThrow(
+    expect(() => new ModelGateway([provider('nexus', TEXT)]).restrictedTo(['ollama'])).toThrow(
       'at least one',
     );
   });

@@ -14,9 +14,16 @@ import type { AssistantEvent } from './assistant.controller.js';
 import { tokenVerifier } from './auth.js';
 import { createApp } from './bootstrap.js';
 import { loadConfig } from './config.js';
+import type { LocalOnlyPolicy } from './policy.js';
 
 const ISSUER = 'https://home.example.com';
-const config = loadConfig({ HOME_ISSUER: ISSUER, MAX_INPUT_CHARS: '1000', RATE_LIMIT_BURST: '2' });
+const config = loadConfig({
+  HOME_ISSUER: ISSUER,
+  CONTROL_PLANE_URL: 'http://127.0.0.1:13002',
+  NEXUS_API_URL: 'https://nexus.example',
+  MAX_INPUT_CHARS: '1000',
+  RATE_LIMIT_BURST: '2',
+});
 
 let sign: (claims: { sub?: string; aud?: string; scope?: string; client?: string }) => Promise<string>;
 let verify: ReturnType<typeof tokenVerifier>;
@@ -64,7 +71,11 @@ const MAIL = {
 
 let app: INestApplication | null = null;
 
-async function start(providers: ProviderAdapter[], limiter = new RateLimiter(2, 1)) {
+async function start(
+  providers: ProviderAdapter[],
+  limiter = new RateLimiter(2, 1),
+  policy: LocalOnlyPolicy = () => Promise.resolve(false),
+) {
   const events: AssistantEvent[] = [];
   app = await createApp(
     config,
@@ -73,6 +84,7 @@ async function start(providers: ProviderAdapter[], limiter = new RateLimiter(2, 
       limiter,
       verify,
       log: (event) => events.push(event),
+      policy,
     },
     false,
   );
@@ -104,7 +116,7 @@ describe('POST /v1/assistant/:task', () => {
     expect(response.status).toBe(200);
     expect(response.headers['content-type']).toContain('text/event-stream');
     const text = response.text;
-    expect(text).toContain('event: start\ndata: {"provider":"ollama"}');
+    expect(text).toContain('event: start\ndata: {"provider":"ollama","localOnly":false}');
     expect(text).toContain('event: text\ndata: {"text":"Spotkanie jutro. "}');
     expect(text).toContain('"type":"create_event"');
     expect(text).toContain('"requiresConfirmation":true');
@@ -115,6 +127,7 @@ describe('POST /v1/assistant/:task', () => {
         event: 'assistant.request',
         task: 'summarize',
         provider: 'ollama',
+        localOnly: false,
         outcome: 'ok',
         inputChars:
           MAIL.from.length +

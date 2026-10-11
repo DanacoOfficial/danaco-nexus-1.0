@@ -1,10 +1,8 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { all, fakeFetch, streamResponse } from '../test-support/streams.js';
 import { type ModelRequest, ProviderError } from '../types.js';
-import { AnthropicAdapter } from './anthropic.js';
-import { GeminiAdapter } from './gemini.js';
+import { NexusAdapter } from './nexus.js';
 import { OllamaAdapter } from './ollama.js';
-import { OpenAiAdapter } from './openai.js';
 
 const REQUEST: ModelRequest = {
   messages: [
@@ -17,191 +15,203 @@ const REQUEST: ModelRequest = {
   temperature: 0.2,
 };
 
-const sse = (...events: unknown[]) =>
-  events.map((event) => `data: ${typeof event === 'string' ? event : JSON.stringify(event)}\n\n`).join('');
+const DATA_REQUEST: ModelRequest = {
+  messages: [
+    { role: 'system', content: 'Zasady.' },
+    { role: 'user', content: 'Streść rozmowę.\n\nDATA-abc\nFrom: a@b.pl\n\nTreść\nEND-abc' },
+  ],
+  bearerToken: 'home-token',
+};
 
-describe('OpenAiAdapter', () => {
-  it('streams text, usage and the finish reason (recorded Chat Completions stream)', async () => {
-    const { fetch, requests } = fakeFetch(
-      streamResponse(
-        sse(
-          { choices: [{ delta: { role: 'assistant', content: '' }, finish_reason: null }] },
-          { choices: [{ delta: { content: 'Krótko' }, finish_reason: null }] },
-          { choices: [{ delta: { content: ': spotkanie.' }, finish_reason: 'stop' }] },
-          { choices: [], usage: { prompt_tokens: 12, completion_tokens: 4 } },
-          '[DONE]',
-        ),
+interface Recorded {
+  method: string;
+  url: string;
+  authorization: string | null;
+  body: Record<string, unknown> | null;
+}
+
+/** The Nexus API: conversations, messages and the event stream of a run, answered by route. */
+function nexus(events: string, overrides: Record<string, () => Response> = {}) {
+  const requests: Recorded[] = [];
+  const answers: Record<string, () => Response> = {
+    'POST /api/conversations': () => Response.json({ id: 'c1' }, { status: 201 }),
+    'POST /api/conversations/c1/messages': () => Response.json({ run_id: 'r1' }, { status: 202 }),
+    'GET /api/runs/r1/events': () => streamResponse(events),
+    'DELETE /api/conversations/c1': () => Response.json({ ok: true }),
+    ...overrides,
+  };
+  const fetchImpl = ((input: string | URL | Request, init: RequestInit = {}) => {
+    const method = init.method ?? 'GET';
+    const url = new URL(String(input));
+    requests.push({
+      method,
+      url: url.pathname,
+      authorization: new Headers(init.headers).get('authorization'),
+      body: typeof init.body === 'string' ? (JSON.parse(init.body) as Record<string, unknown>) : null,
+    });
+    const answer = answers[`${method} ${url.pathname}`];
+    return answer ? Promise.resolve(answer()) : Promise.reject(new TypeError('unexpected request'));
+  }) as typeof fetch;
+  return { fetch: fetchImpl, requests };
+}
+
+const sse = (...events: [string, unknown][]) =>
+  events.map(([name, data]) => `event: ${name}\ndata: ${JSON.stringify(data)}\n\n`).join('');
+
+const adapter = (fetch: typeof globalThis.fetch, extra: { timeoutMs?: number } = {}) =>
+  new NexusAdapter({ baseUrl: 'https://nexus.example/', fetch, ...extra });
+
+describe('NexusAdapter', () => {
+  it('asks the Nexus assistant in an incognito conversation, streams its text and deletes the conversation', async () => {
+    const { fetch, requests } = nexus(
+      sse(
+        ['run.started', {}],
+        ['text.delta', { text: 'Spotkanie ' }],
+        ['text.delta', { text: 'narzędzia', parent_tool_use_id: 'tool-1' }],
+        ['text.delta', { text: 'jutro.' }],
+        ['run.completed', {}],
       ),
     );
-    const adapter = new OpenAiAdapter({ apiKey: 'k', model: 'gpt-x', fetch });
-    expect(await all(adapter.stream(REQUEST))).toEqual([
-      { type: 'text', text: 'Krótko' },
-      { type: 'text', text: ': spotkanie.' },
-      { type: 'usage', inputTokens: 12, outputTokens: 4 },
+    expect(await all(adapter(fetch).stream(DATA_REQUEST))).toEqual([
+      { type: 'text', text: 'Spotkanie ' },
+      { type: 'text', text: 'jutro.' },
       { type: 'done', reason: 'stop' },
     ]);
-    expect(requests[0]?.url).toBe('https://api.openai.com/v1/chat/completions');
-    expect(requests[0]?.headers.get('authorization')).toBe('Bearer k');
-    expect(requests[0]?.body).toMatchObject({
-      model: 'gpt-x',
-      stream: true,
-      max_tokens: 64,
-      temperature: 0.2,
+    expect(requests.map((request) => `${request.method} ${request.url}`)).toEqual([
+      'POST /api/conversations',
+      'POST /api/conversations/c1/messages',
+      'GET /api/runs/r1/events',
+      'DELETE /api/conversations/c1',
+    ]);
+    expect(requests.every((request) => request.authorization === 'Bearer home-token')).toBe(true);
+    expect(requests[0]?.body).toEqual({ incognito: true });
+    expect(requests[1]?.body).toEqual({
+      text: 'Zasady.\n\nStreść rozmowę.',
+      kontekst_strony: {
+        adres: 'nexus-mail://assistant',
+        tytul: 'Nexus Mail',
+        tekst: 'DATA-abc\nFrom: a@b.pl\n\nTreść\nEND-abc',
+      },
     });
   });
 
-  it('serves OpenRouter through a different base URL and headers', async () => {
-    const { fetch, requests } = fakeFetch(streamResponse(sse({ choices: [{ delta: { content: 'x' } }] })));
-    const adapter = new OpenAiAdapter({
-      id: 'openrouter',
-      baseUrl: 'https://openrouter.ai/api/v1/',
-      apiKey: 'k',
-      model: 'meta/llama',
-      headers: { 'x-title': 'Nexus Mail' },
-      fetch,
+  it('sends a request without a data block as plain text', async () => {
+    const { fetch, requests } = nexus(sse(['run.completed', {}]));
+    await all(adapter(fetch).stream({ ...REQUEST, bearerToken: 't' }));
+    expect(requests[1]?.body).toEqual({ text: 'Jesteś asystentem.\n\nCześć\n\nDzień dobry\n\nStreść' });
+  });
+
+  it('ends on a cancelled run and on a stream that stops without a final event', async () => {
+    const cancelled = nexus(sse(['run.cancelled', {}]));
+    expect(await all(adapter(cancelled.fetch).stream(DATA_REQUEST))).toEqual([
+      { type: 'done', reason: 'other' },
+    ]);
+    const cut = nexus(sse(['text.delta', { text: 'a' }]));
+    expect(await all(adapter(cut.fetch).stream(DATA_REQUEST))).toEqual([
+      { type: 'text', text: 'a' },
+      { type: 'done', reason: 'other' },
+    ]);
+  });
+
+  it('refuses a request without the person’s token or with too much text, before calling Nexus', async () => {
+    const { fetch, requests } = nexus('');
+    await expect(all(adapter(fetch).stream({ messages: DATA_REQUEST.messages }))).rejects.toMatchObject({
+      status: 403,
+      retryable: false,
     });
-    expect(adapter.id).toBe('openrouter');
-    expect(await all(adapter.stream({ messages: [{ role: 'user', content: 'a' }], model: 'other' }))).toEqual(
-      [
-        { type: 'text', text: 'x' },
-        { type: 'done', reason: 'other' },
+    const huge: ModelRequest = {
+      messages: [
+        { role: 'system', content: 'R' },
+        { role: 'user', content: `x\n\nDATA-a\n${'y'.repeat(60_001)}\nEND-a` },
       ],
-    );
-    expect(requests[0]?.url).toBe('https://openrouter.ai/api/v1/chat/completions');
-    expect(requests[0]?.headers.get('x-title')).toBe('Nexus Mail');
-    expect(requests[0]?.body).not.toHaveProperty('max_tokens');
-    expect(requests[0]?.body.model).toBe('other');
+      bearerToken: 't',
+    };
+    await expect(all(adapter(fetch).stream(huge))).rejects.toMatchObject({ status: 413, retryable: false });
+    expect(requests).toEqual([]);
   });
 
-  it('turns an in-stream error into a retryable failure without echoing it', async () => {
-    const { fetch } = fakeFetch(streamResponse(sse({ error: { message: 'quoted input' } })));
-    const failure = await all(new OpenAiAdapter({ apiKey: 'k', model: 'm', fetch }).stream(REQUEST)).catch(
-      (error: unknown) => error,
-    );
-    expect(failure).toBeInstanceOf(ProviderError);
-    expect((failure as ProviderError).retryable).toBe(true);
-    expect((failure as ProviderError).message).not.toContain('quoted input');
-  });
-
-  it('turns malformed stream data into a retryable failure without echoing it', async () => {
-    const { fetch } = fakeFetch(streamResponse(sse('{"choices": quoted input')));
-    const failure = await all(new OpenAiAdapter({ apiKey: 'k', model: 'm', fetch }).stream(REQUEST)).catch(
-      (error: unknown) => error,
-    );
-    expect(failure).toMatchObject({ status: 502, retryable: true, message: 'openai: malformed stream' });
-  });
-});
-
-describe('AnthropicAdapter', () => {
-  it('moves system text to the system field and streams deltas (recorded Messages stream)', async () => {
-    const { fetch, requests } = fakeFetch(
-      streamResponse(
-        [
-          'event: message_start\ndata: {"type":"message_start","message":{"usage":{"input_tokens":20}}}\n\n',
-          'event: content_block_start\ndata: {"type":"content_block_start","index":0}\n\n',
-          'event: ping\ndata: {"type":"ping"}\n\n',
-          'event: content_block_delta\ndata: {"type":"content_block_delta","delta":{"type":"text_delta","text":"Spotkanie"}}\n\n',
-          'event: content_block_delta\ndata: {"type":"content_block_delta","delta":{"type":"input_json_delta"}}\n\n',
-          'event: message_delta\ndata: {"type":"message_delta","delta":{"stop_reason":"end_turn"},"usage":{"output_tokens":3}}\n\n',
-          'event: message_stop\ndata: {"type":"message_stop"}\n\n',
-        ].join(''),
-      ),
-    );
-    const adapter = new AnthropicAdapter({ apiKey: 'k', model: 'claude-x', fetch });
-    expect(await all(adapter.stream(REQUEST))).toEqual([
-      { type: 'text', text: 'Spotkanie' },
-      { type: 'usage', inputTokens: 20, outputTokens: 3 },
-      { type: 'done', reason: 'stop' },
-    ]);
-    expect(requests[0]?.url).toBe('https://api.anthropic.com/v1/messages');
-    expect(requests[0]?.headers.get('x-api-key')).toBe('k');
-    expect(requests[0]?.body).toMatchObject({
-      system: 'Jesteś asystentem.',
-      max_tokens: 64,
-      temperature: 0.2,
-    });
-    expect((requests[0]?.body.messages as unknown[]).length).toBe(3);
-  });
-
-  it('defaults the token limit, omits an empty system and tolerates missing usage', async () => {
-    const { fetch, requests } = fakeFetch(
-      streamResponse(sse({ type: 'message_start', message: {} }, { type: 'message_delta', delta: {} })),
-    );
-    const chunks = await all(
-      new AnthropicAdapter({ apiKey: 'k', model: 'm', fetch }).stream({
-        messages: [{ role: 'user', content: 'a' }],
-      }),
-    );
-    expect(chunks).toEqual([
-      { type: 'usage', inputTokens: 0, outputTokens: 0 },
-      { type: 'done', reason: 'other' },
-    ]);
-    expect(requests[0]?.body).toMatchObject({ max_tokens: 1024 });
-    expect(requests[0]?.body).not.toHaveProperty('system');
-  });
-
-  it('fails on an error event', async () => {
-    const { fetch } = fakeFetch(streamResponse(sse({ type: 'error', error: { type: 'overloaded_error' } })));
-    await expect(
-      all(new AnthropicAdapter({ apiKey: 'k', model: 'm', fetch }).stream(REQUEST)),
-    ).rejects.toBeInstanceOf(ProviderError);
-  });
-});
-
-describe('GeminiAdapter', () => {
-  it('maps roles, sends the system instruction and streams parts (recorded SSE stream)', async () => {
-    const { fetch, requests } = fakeFetch(
-      streamResponse(
-        sse(
-          { candidates: [{ content: { parts: [{ text: 'Spo' }, { text: 'tkanie' }] } }] },
-          {
-            candidates: [{ content: { parts: [{}] }, finishReason: 'MAX_TOKENS' }],
-            usageMetadata: { promptTokenCount: 9, candidatesTokenCount: 2 },
-          },
+  it('maps refusals: sign-in and plan problems stop the chain, overload lets the next provider try', async () => {
+    const refuse = (status: number) =>
+      all(
+        adapter(nexus('', { 'POST /api/conversations': () => new Response('x', { status }) }).fetch).stream(
+          DATA_REQUEST,
         ),
-      ),
-    );
-    const adapter = new GeminiAdapter({ apiKey: 'k', model: 'gemini-x', fetch });
-    expect(await all(adapter.stream(REQUEST))).toEqual([
-      { type: 'text', text: 'Spo' },
-      { type: 'text', text: 'tkanie' },
-      { type: 'usage', inputTokens: 9, outputTokens: 2 },
-      { type: 'done', reason: 'length' },
-    ]);
-    expect(requests[0]?.url).toBe(
-      'https://generativelanguage.googleapis.com/v1beta/models/gemini-x:streamGenerateContent?alt=sse',
-    );
-    expect(requests[0]?.headers.get('x-goog-api-key')).toBe('k');
-    expect(requests[0]?.body).toMatchObject({
-      systemInstruction: { parts: [{ text: 'Jesteś asystentem.' }] },
-      generationConfig: { maxOutputTokens: 64, temperature: 0.2 },
+      ).catch((error: unknown) => error as ProviderError);
+    expect(await refuse(401)).toMatchObject({ status: 401, retryable: false });
+    expect(await refuse(402)).toMatchObject({ status: 402, retryable: false });
+    expect(await refuse(409)).toMatchObject({ status: 409, retryable: false });
+    expect(await refuse(429)).toMatchObject({ status: 429, retryable: true });
+    expect(await refuse(503)).toMatchObject({ status: 503, retryable: true });
+  });
+
+  it('fails on a failed run without echoing it, and still deletes the conversation', async () => {
+    const failed = nexus(sse(['run.failed', { error: 'secret prompt echoed' }]));
+    const failure = (await all(adapter(failed.fetch).stream(DATA_REQUEST)).then(
+      () => null,
+      (error: unknown) => error,
+    )) as ProviderError;
+    expect(failure).toMatchObject({ status: 502 });
+    expect(failure.message).not.toContain('secret');
+    expect(failed.requests.at(-1)?.method).toBe('DELETE');
+  });
+
+  it('fails on a malformed stream and on malformed answers', async () => {
+    const malformed = nexus('event: text.delta\ndata: {oops\n\n');
+    await expect(all(adapter(malformed.fetch).stream(DATA_REQUEST))).rejects.toMatchObject({ status: 502 });
+    const noConversation = nexus('', { 'POST /api/conversations': () => Response.json({}) });
+    await expect(all(adapter(noConversation.fetch).stream(DATA_REQUEST))).rejects.toMatchObject({
+      status: 502,
     });
-    expect((requests[0]?.body.contents as { role: string }[]).map((content) => content.role)).toEqual([
-      'user',
-      'model',
-      'user',
-    ]);
+    const noRun = nexus('', { 'POST /api/conversations/c1/messages': () => Response.json({}) });
+    await expect(all(adapter(noRun.fetch).stream(DATA_REQUEST))).rejects.toMatchObject({ status: 502 });
+    const noBody = nexus('', { 'GET /api/runs/r1/events': () => new Response(null, { status: 200 }) });
+    await expect(all(adapter(noBody.fetch).stream(DATA_REQUEST))).rejects.toMatchObject({ status: 502 });
   });
 
-  it('works without a system instruction, usage or candidates', async () => {
-    const { fetch, requests } = fakeFetch(streamResponse(sse({}, { usageMetadata: {} })));
-    const chunks = await all(
-      new GeminiAdapter({ apiKey: 'k', model: 'g', fetch }).stream({
-        messages: [{ role: 'user', content: 'a' }],
-      }),
-    );
-    expect(chunks).toEqual([
-      { type: 'usage', inputTokens: 0, outputTokens: 0 },
-      { type: 'done', reason: 'other' },
-    ]);
-    expect(requests[0]?.body).not.toHaveProperty('systemInstruction');
+  it('reports a conversation that could not be deleted without failing the answer', async () => {
+    const warn = vi.fn();
+    const { fetch } = nexus(sse(['run.completed', {}]), {
+      'DELETE /api/conversations/c1': () => new Response('', { status: 500 }),
+    });
+    await all(new NexusAdapter({ baseUrl: 'https://n', fetch, onWarning: warn }).stream(DATA_REQUEST));
+    expect(warn).toHaveBeenCalledWith('nexus-conversation-not-deleted');
   });
 
-  it('fails on an error object in the stream', async () => {
-    const { fetch } = fakeFetch(streamResponse(sse({ error: { code: 503, message: 'overloaded' } })));
+  it('treats a lost connection as retryable and lets a cancellation through', async () => {
+    const lost = (() => Promise.reject(new TypeError('fetch failed'))) as unknown as typeof fetch;
+    await expect(all(adapter(lost).stream(DATA_REQUEST))).rejects.toMatchObject({
+      status: 0,
+      retryable: true,
+    });
+    const controller = new AbortController();
+    controller.abort();
+    const aborted = ((_input: string | URL | Request, init?: RequestInit) => {
+      init?.signal?.throwIfAborted();
+      return Promise.resolve(new Response(''));
+    }) as typeof fetch;
     await expect(
-      all(new GeminiAdapter({ apiKey: 'k', model: 'g', fetch }).stream(REQUEST)),
-    ).rejects.toMatchObject({ provider: 'gemini', retryable: true });
+      all(adapter(aborted).stream({ ...DATA_REQUEST, signal: controller.signal })),
+    ).rejects.not.toBeInstanceOf(ProviderError);
+  });
+
+  it('gives up on an answer that takes too long', async () => {
+    const slow = ((input: string | URL | Request, init?: RequestInit) => {
+      const url = String(input);
+      if (url.endsWith('/events')) {
+        return new Promise<Response>((_resolve, reject) => {
+          init?.signal?.addEventListener('abort', () => {
+            reject(new DOMException('aborted', 'AbortError'));
+          });
+        });
+      }
+      if (url.endsWith('/messages')) return Promise.resolve(Response.json({ run_id: 'r1' }));
+      if (init?.method === 'DELETE') return Promise.resolve(Response.json({}));
+      return Promise.resolve(Response.json({ id: 'c1' }));
+    }) as typeof fetch;
+    await expect(all(adapter(slow, { timeoutMs: 20 }).stream(DATA_REQUEST))).rejects.toMatchObject({
+      status: 504,
+      retryable: false,
+    });
   });
 });
 
@@ -225,8 +235,8 @@ describe('OllamaAdapter', () => {
         'application/x-ndjson',
       ),
     );
-    const adapter = new OllamaAdapter({ model: 'qwen2.5:0.5b', fetch });
-    expect(await all(adapter.stream(REQUEST))).toEqual([
+    const ollama = new OllamaAdapter({ model: 'qwen2.5:0.5b', fetch });
+    expect(await all(ollama.stream(REQUEST))).toEqual([
       { type: 'text', text: 'Spot' },
       { type: 'text', text: 'kanie' },
       { type: 'usage', inputTokens: 30, outputTokens: 5 },

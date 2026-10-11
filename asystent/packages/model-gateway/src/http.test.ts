@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { postStream, secret } from './http.js';
+import { postStream } from './http.js';
 import { fakeFetch, streamResponse } from './test-support/streams.js';
 import { ProviderError } from './types.js';
 
@@ -65,12 +65,5 @@ describe('postStream', () => {
     );
     expect(failure).toMatchObject({ status: 0, retryable: true, message: 'p: connection failed' });
     expect(caller.signal.aborted).toBe(false);
-  });
-});
-
-describe('secret', () => {
-  it('reads the named variable and refuses an empty one', () => {
-    expect(secret({ KEY: 'v' }, 'KEY')).toBe('v');
-    expect(() => secret({}, 'KEY')).toThrow('KEY');
   });
 });

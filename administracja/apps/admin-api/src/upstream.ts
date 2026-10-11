@@ -150,6 +150,26 @@ export class ControlPlaneClient {
     );
   }
 
+  /** Whether the organization's members may use only the local assistant model. */
+  assistantPolicy(organizationId: string): Promise<{ localOnly: boolean }> {
+    return call(
+      'control-plane',
+      this.fetchImpl,
+      this.url(`/v1/organizations/${encodeURIComponent(organizationId)}/assistant-policy`),
+      this.token,
+    );
+  }
+
+  setAssistantPolicy(organizationId: string, localOnly: boolean): Promise<{ localOnly: boolean }> {
+    return call(
+      'control-plane',
+      this.fetchImpl,
+      this.url(`/v1/organizations/${encodeURIComponent(organizationId)}/assistant-policy`),
+      this.token,
+      { method: 'PUT', body: { localOnly } },
+    );
+  }
+
   /** Headers of quarantined messages in the organization's mailboxes (never their content). */
   quarantine(organizationId: string, limit: number): Promise<QuarantineListing> {
     return call(
