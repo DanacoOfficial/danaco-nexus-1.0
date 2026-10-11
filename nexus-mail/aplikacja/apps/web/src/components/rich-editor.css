@@ -1,0 +1,74 @@
+.nm-editor {
+  min-height: 15rem;
+  padding: var(--nm-space-3);
+  border: 1px solid var(--nm-theme-border-default);
+  border-radius: var(--nm-radius-md);
+  background: var(--nm-theme-bg-canvas);
+  color: var(--nm-theme-text-primary);
+  overflow-wrap: anywhere;
+}
+
+.nm-editor:focus-visible {
+  outline: 3px solid var(--nm-theme-border-focus);
+  outline-offset: 2px;
+}
+
+.nm-editor p {
+  margin: 0 0 var(--nm-space-2);
+}
+
+.nm-editor ul,
+.nm-editor ol {
+  margin: 0 0 var(--nm-space-2);
+  padding-left: var(--nm-space-6);
+}
+
+.nm-editor ul {
+  list-style: disc;
+}
+
+.nm-editor ol {
+  list-style: decimal;
+}
+
+.nm-editor blockquote {
+  margin: 0 0 var(--nm-space-2);
+  padding-left: var(--nm-space-3);
+  border-left: 3px solid var(--nm-theme-border-default);
+  color: var(--nm-theme-text-secondary);
+}
+
+.nm-editor a {
+  color: var(--nm-theme-accent-fill);
+  text-decoration: underline;
+}
+
+.nm-editor table {
+  margin: 0 0 var(--nm-space-2);
+  border-collapse: collapse;
+}
+
+.nm-editor td,
+.nm-editor th {
+  min-width: 3rem;
+  padding: var(--nm-space-1) var(--nm-space-2);
+  border: 1px solid var(--nm-theme-border-default);
+  vertical-align: top;
+}
+
+.nm-editor th {
+  background: var(--nm-theme-bg-subtle);
+  font-weight: var(--nm-font-weight-semibold);
+}
+
+.nm-editor img {
+  max-width: 100%;
+  height: auto;
+}
+
+.nm-editor .nm-signature {
+  margin-top: var(--nm-space-3);
+  padding-top: var(--nm-space-2);
+  border-top: 1px solid var(--nm-theme-border-default);
+  color: var(--nm-theme-text-secondary);
+}
