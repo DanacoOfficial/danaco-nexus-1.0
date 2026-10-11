@@ -298,8 +298,15 @@ export function AccountProvider({
         if (part.snapshot().online !== reachable) await part.setOnline(reachable);
         else if (reachable) await part.sync();
       }
-      // An account that was opened offline gets its server connection back as soon as the server answers.
-      if (opened.account.offline && reachable) setAttempt((value) => value + 1);
+      // An account opened offline answers every request with a network error, so the round cannot tell that the server
+      // is back; a probe of the session does, and the app then opens the account again.
+      if (opened.account.offline)
+        void MailAccount.open(endpoints.sessionUrl, (force) => mailTokens.token(force)).then(
+          () => {
+            setAttempt((value) => value + 1);
+          },
+          () => undefined,
+        );
     } finally {
       busy.current = false;
     }
