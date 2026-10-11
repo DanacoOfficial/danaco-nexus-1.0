@@ -5,6 +5,7 @@ nexus_chrome_browser_android_sources = [
   "//nexus/browser/android/keystore_token_sealer.cc",
   "//nexus/browser/android/keystore_token_sealer.h",
   "//nexus/browser/android/nexus_account_bridge.cc",
+  "//nexus/browser/android/nexus_account_bridge.h",
   "//nexus/browser/android/nexus_account_service_android.cc",
   "//nexus/browser/android/nexus_account_service_android.h",
   "//nexus/browser/android/nexus_signin_throttle.cc",

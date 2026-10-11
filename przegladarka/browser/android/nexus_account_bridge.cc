@@ -5,6 +5,9 @@
 #include <string>
 #include <utility>
 
+#include "nexus/browser/android/nexus_account_bridge.h"
+
+#include "base/android/jni_android.h"
 #include "base/functional/bind.h"
 #include "base/functional/callback.h"
 #include "chrome/browser/profiles/profile.h"
@@ -27,6 +30,28 @@ void RunWithToken(base::OnceCallback<void(std::string)> callback,
 }
 
 }  // namespace
+
+void NotifyBrowserAccountReady(Profile* profile,
+                               const std::string& account_id,
+                               const std::string& email) {
+  Java_NexusAccountBridge_onBrowserAccountReady(
+      base::android::AttachCurrentThread(), profile, account_id, email);
+}
+
+void NotifyBrowserAccountCleared(Profile* profile) {
+  Java_NexusAccountBridge_onBrowserAccountCleared(
+      base::android::AttachCurrentThread(), profile);
+}
+
+void NotifyAccountChanged(Profile* profile) {
+  Java_NexusAccountBridge_onAccountChanged(base::android::AttachCurrentThread(),
+                                           profile);
+}
+
+void NotifySignInCallback(Profile* profile) {
+  Java_NexusAccountBridge_onSignInCallback(base::android::AttachCurrentThread(),
+                                           profile);
+}
 
 static std::string JNI_NexusAccountBridge_BeginSignIn(Profile* profile) {
   return NexusAccountServiceAndroid::Get(profile).core().BeginSignIn().spec();

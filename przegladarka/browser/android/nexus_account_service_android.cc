@@ -6,19 +6,15 @@
 #include <memory>
 #include <utility>
 
-#include "base/android/jni_android.h"
 #include "base/functional/bind.h"
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/signin/identity_manager_factory.h"
 #include "components/signin/public/identity_manager/identity_manager.h"
 #include "content/public/browser/storage_partition.h"
 #include "nexus/browser/android/keystore_token_sealer.h"
+#include "nexus/browser/android/nexus_account_bridge.h"
 #include "nexus/services/buildflags.h"
 #include "nexus/services/service_endpoints.h"
-#include "third_party/jni_zero/jni_zero.h"
-
-// Must come after headers that declare FromJniType / ToJniType.
-#include "nexus/browser/android/jni_headers/NexusAccountBridge_jni.h"
 
 namespace nexus {
 
@@ -67,19 +63,15 @@ bool NexusAccountServiceAndroid::HasBrowserAccount() {
 
 void NexusAccountServiceAndroid::SignInBrowserAccount(
     const BrowserAccount& account) {
-  Java_NexusAccountBridge_onBrowserAccountReady(
-      base::android::AttachCurrentThread(), &profile_.get(), account.account_id,
-      account.email);
+  NotifyBrowserAccountReady(&profile_.get(), account.account_id, account.email);
 }
 
 void NexusAccountServiceAndroid::SignOutBrowserAccount() {
-  Java_NexusAccountBridge_onBrowserAccountCleared(
-      base::android::AttachCurrentThread(), &profile_.get());
+  NotifyBrowserAccountCleared(&profile_.get());
 }
 
 void NexusAccountServiceAndroid::OnAccountChanged() {
-  Java_NexusAccountBridge_onAccountChanged(base::android::AttachCurrentThread(),
-                                           &profile_.get());
+  NotifyAccountChanged(&profile_.get());
 }
 
 }  // namespace nexus

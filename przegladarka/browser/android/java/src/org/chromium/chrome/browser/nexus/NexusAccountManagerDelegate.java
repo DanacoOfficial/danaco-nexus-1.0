@@ -39,6 +39,8 @@ public class NexusAccountManagerDelegate implements AccountManagerDelegate {
     private static final String PREFERENCES = "nexus_account";
     private static final String KEY_ACCOUNT_ID = "account_id";
     private static final String KEY_EMAIL = "email";
+    private static final String SIGN_IN_ACTIVITY =
+            "org.chromium.chrome.browser.nexus.NexusSignInActivity";
 
     // Tokens of the browser session are short-lived (15 minutes) and not cached here; the
     // identity stack asks again a little before this time.
@@ -121,7 +123,8 @@ public class NexusAccountManagerDelegate implements AccountManagerDelegate {
     public void createAddAccountIntent(
             @Nullable String prefilledEmail, Callback<@Nullable Intent> callback) {
         Context context = ContextUtils.getApplicationContext();
-        Intent intent = new Intent(context, NexusSignInActivity.class);
+        // The activity is in screens_java, which depends on this library: addressed by name.
+        Intent intent = new Intent().setClassName(context, SIGN_IN_ACTIVITY);
         callback.onResult(intent);
     }
 
