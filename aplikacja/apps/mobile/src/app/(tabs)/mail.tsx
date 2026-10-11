@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { RefreshControl, Text, View } from 'react-native';
+import { Pressable, RefreshControl, Text, View } from 'react-native';
 import { FlashList } from '@shopify/flash-list';
 import { useRouter } from 'expo-router';
 import {
@@ -23,6 +23,7 @@ import {
   mailboxWithRole,
   moveTargets,
   moveTo,
+  SEARCH_HELP,
   snoozeChange,
 } from '@nexus-mail/client-core';
 import { useMessageList } from '@nexus-mail/client-core/react';
@@ -67,6 +68,7 @@ function createStyles(theme: NativeTheme) {
       minHeight: theme.control.lg,
       paddingVertical: space[2],
     },
+    example: { minHeight: theme.control.lg, justifyContent: 'center' },
     folderName: { color: color.text, fontFamily: theme.fontFamily, fontSize: fontSize.lg },
     folderCount: { color: color.textSecondary, fontFamily: theme.fontFamily, fontSize: fontSize.md },
   } as const;
@@ -97,6 +99,7 @@ export default function MailScreen() {
   const inbox = mailboxWithRole(mailboxes, 'inbox');
   const [folderId, setFolderId] = useState<string | null>(null);
   const [searching, setSearching] = useState(false);
+  const [helpOpen, setHelpOpen] = useState(false);
   const [search, setSearch] = useState('');
   const [typed, setTyped] = useState('');
   const [unreadOnly, setUnreadOnly] = useState(false);
@@ -248,6 +251,29 @@ export default function MailScreen() {
             onChangeText={setTyped}
             autoCapitalize="none"
           />
+          <Button
+            title={t('search.syntax')}
+            variant="ghost"
+            size="sm"
+            onPress={() => {
+              setHelpOpen((open) => !open);
+            }}
+          />
+          {helpOpen
+            ? SEARCH_HELP.map(([example, meaning]) => (
+                <Pressable
+                  key={example}
+                  accessibilityRole="button"
+                  accessibilityLabel={`${example}: ${t(meaning)}`}
+                  onPress={() => {
+                    setTyped(example);
+                  }}
+                  style={styles.example}
+                >
+                  <Text style={styles.folderCount}>{`${example} — ${t(meaning)}`}</Text>
+                </Pressable>
+              ))
+            : null}
           <Button
             title={t('mail.unreadOnly')}
             variant={unreadOnly ? 'primary' : 'secondary'}

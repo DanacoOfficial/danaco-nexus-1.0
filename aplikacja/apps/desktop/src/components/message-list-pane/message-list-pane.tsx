@@ -17,6 +17,7 @@ import {
   type FolderEntry,
   folderLabelKey,
   moveTargets,
+  SEARCH_HELP,
   uiLabels,
 } from '@nexus-mail/client-core';
 import type { Email } from '@nexus-mail/jmap-client';
@@ -110,6 +111,25 @@ export function MessageListPane(props: MessageListPaneProps) {
         <Chip selected={props.unreadOnly} onSelectedChange={props.onUnreadOnly}>
           {t('mail.unreadOnly')}
         </Chip>
+        <details>
+          <summary>{t('search.syntax')}</summary>
+          <ul>
+            {SEARCH_HELP.map(([example, meaning]) => (
+              <li key={example}>
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  onClick={() => {
+                    setTyped(example);
+                  }}
+                >
+                  {example}
+                </Button>{' '}
+                {t(meaning)}
+              </li>
+            ))}
+          </ul>
+        </details>
       </header>
       {ids.length > 0 ? (
         <div className="message-list-pane-bulk">

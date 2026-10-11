@@ -26,5 +26,6 @@ export * from './oidc.js';
 export * from './pager.js';
 export * from './plain-notes.js';
 export * from './push.js';
+export * from './search-help.js';
 export * from './session.js';
 export * from './unified-inbox.js';
