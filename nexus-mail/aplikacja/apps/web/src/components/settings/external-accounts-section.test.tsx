@@ -1,10 +1,8 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import type { AssistantPolicy } from '../../client/assistant-policy';
 import type { ExternalAccount, ExternalCapabilities } from '../../client/external-accounts';
 import { messages } from '../../i18n/messages';
-import { AssistantSection } from './assistant-section';
 import { ExternalAccountsSection } from './external-accounts-section';
 
 const t = messages('pl');
@@ -149,56 +147,5 @@ describe('ExternalAccountsSection', () => {
     };
     render(<ExternalAccountsSection t={t} api={failing as never} />);
     expect((await screen.findAllByRole('alert'))[0]?.textContent).toBe(t.error);
-  });
-});
-
-describe('AssistantSection', () => {
-  const policy = (overrides: Partial<AssistantPolicy> = {}): AssistantPolicy => ({
-    localOnly: false,
-    organizationLocalOnly: false,
-    userLocalOnly: false,
-    ...overrides,
-  });
-
-  it('shows the choice and saves it', async () => {
-    const api = {
-      get: vi.fn(() => Promise.resolve(policy())),
-      setLocalOnly: vi.fn(() => Promise.resolve(policy({ localOnly: true, userLocalOnly: true }))),
-    };
-    render(<AssistantSection t={t} api={api} />);
-    expect(screen.getByText(t.loading)).toBeTruthy();
-    const box = (await screen.findByLabelText(new RegExp(t.assistantLocalOnly))) as HTMLInputElement;
-    expect(box.checked).toBe(false);
-    expect(screen.getByText(t.assistantLocalOnlyHint)).toBeTruthy();
-    fireEvent.click(box);
-    await waitFor(() => {
-      expect(box.checked).toBe(true);
-    });
-    expect(api.setLocalOnly).toHaveBeenCalledWith(true);
-  });
-
-  it('does not let a member lift the rule of the organization', async () => {
-    const api = {
-      get: vi.fn(() => Promise.resolve(policy({ localOnly: true, organizationLocalOnly: true }))),
-      setLocalOnly: vi.fn(),
-    };
-    render(<AssistantSection t={t} api={api} />);
-    const box = (await screen.findByLabelText(new RegExp(t.assistantLocalOnly))) as HTMLInputElement;
-    expect(box.disabled).toBe(true);
-    expect(screen.getByText(t.assistantLocalOnlyByOrganization)).toBeTruthy();
-  });
-
-  it('reports a setting that cannot be read or saved', async () => {
-    const failing = { get: vi.fn(() => Promise.reject(new Error('down'))), setLocalOnly: vi.fn() };
-    render(<AssistantSection t={t} api={failing} />);
-    expect((await screen.findByRole('alert')).textContent).toBe(t.error);
-    cleanup();
-    const api = {
-      get: vi.fn(() => Promise.resolve(policy())),
-      setLocalOnly: vi.fn(() => Promise.reject(new Error('down'))),
-    };
-    render(<AssistantSection t={t} api={api} />);
-    fireEvent.click(await screen.findByLabelText(new RegExp(t.assistantLocalOnly)));
-    expect((await screen.findByRole('alert')).textContent).toBe(t.error);
   });
 });

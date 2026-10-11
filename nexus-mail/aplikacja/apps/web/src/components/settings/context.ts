@@ -8,7 +8,6 @@ import type {
   UserSettings,
 } from '@nexus-mail/jmap-client';
 import type { OutboxEntry } from '@nexus-mail/sync';
-import type { AssistantPolicyApi } from '../../client/assistant-policy';
 import type { ExternalAccountsApi } from '../../client/external-accounts';
 import type { QueuedMessage } from '../compose-panel';
 import type { FolderActions } from '../folder-manager';
@@ -44,7 +43,6 @@ export interface SettingsContext {
   notifications: NotificationsView;
   outbox: OutboxView;
   external?: ExternalAccountsApi;
-  assistantPolicy?: AssistantPolicyApi;
   /** Deletes the local copy of the mailbox kept for offline use. */
   clearLocalCopy: () => Promise<void>;
   online: boolean;

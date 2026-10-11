@@ -35,7 +35,7 @@ const problem = (status: number, type: string, headers: Record<string, string> =
 describe('runAssistant', () => {
   it('posts to the BFF with the CSRF marker and reads every event across chunk boundaries', async () => {
     const body = [
-      'event: start\ndata: {"provider":"ollama","localOnly":true}\n\n',
+      'event: start\ndata: {}\n\n',
       'event: text\ndata: {"text":"Spotkanie "}\n\n',
       'event: text\ndata: {"text":"jutro."}\n\n',
       'event: actions\ndata: [{"type":"create_event","title":"S","start":"2026-10-01T10:00:00","durationMinutes":30,"requiresConfirmation":true}]\n\n',
@@ -50,7 +50,7 @@ describe('runAssistant', () => {
       timeZone: 'Europe/Warsaw',
     });
     expect(events).toEqual([
-      { type: 'start', provider: 'ollama', localOnly: true },
+      { type: 'start' },
       { type: 'text', text: 'Spotkanie ' },
       { type: 'text', text: 'jutro.' },
       {
@@ -67,11 +67,6 @@ describe('runAssistant', () => {
       question: 'Kiedy?',
       timeZone: 'Europe/Warsaw',
     });
-  });
-
-  it('treats a start event without the local flag as cloud', async () => {
-    const { events } = await run(streamed('event: start\ndata: {"provider":"nexus"}\n\n'));
-    expect(events).toEqual([{ type: 'start', provider: 'nexus', localOnly: false }]);
   });
 
   it('reports an interrupted stream', async () => {
@@ -102,7 +97,7 @@ describe('runAssistant', () => {
       type: 'error',
       reason: 'unavailable',
     });
-    expect(await status(problem(503, 'local-model-unavailable'))).toEqual({
+    expect(await status(problem(503, 'assistant-unavailable'))).toEqual({
       type: 'error',
       reason: 'unavailable',
     });

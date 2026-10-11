@@ -15,7 +15,7 @@ set -euo pipefail
 ROOT=$(cd "$(dirname "$0")/../.." && pwd)
 WORKSPACE=$(cd "$ROOT/.." && pwd)
 SERVER=$WORKSPACE/serwer
-COPILOT=$WORKSPACE/asystent
+ASSISTANT=$WORKSPACE/asystent
 ADMIN=$WORKSPACE/administracja
 INFRASTRUCTURE=$WORKSPACE/infrastruktura
 RUN=${NEXUS_E2E_RUN:-$ROOT/.run/e2e}
@@ -26,6 +26,7 @@ PORT_HOME=${E2E_PORT_HOME:-13200}
 PORT_HOME_API=${E2E_PORT_HOME_API:-13201}
 PORT_CONTROL_PLANE=13002
 PORT_ASSISTANT=13003
+PORT_NEXUS_API=${E2E_PORT_NEXUS_API:-13005}
 PORT_ADMIN_API=13004
 PORT_WEB=13100
 PORT_CENTER=13101
@@ -134,7 +135,7 @@ build() {
   # Node services are always rebuilt (seconds with tsc): a stale build silently misses changes.
   (cd "$SERVER" && pnpm -r --filter './packages/*' --filter @nexus-mail/control-plane run build >/dev/null)
   (cd "$ADMIN" && pnpm build >/dev/null)
-  (cd "$COPILOT" && pnpm build >/dev/null)
+  (cd "$ASSISTANT" && pnpm build >/dev/null)
   (cd "$ROOT" && pnpm -r --filter './packages/*' run build >/dev/null)
   local app
   for app in web account-center admin; do
@@ -212,12 +213,12 @@ up() {
   psql_project nexus_e2e_control -qc \
     "INSERT INTO domains (name, organization_id, kind, ownership_token, verified_at) VALUES ('example.edu', NULL, 'system', 'e2e', now()) ON CONFLICT DO NOTHING" >/dev/null
 
-  # Assistant (ADR-0024) on the local Ollama of the development stack (container nexus-mail-ollama).
+  # Double of the Nexus assistant API (the real one runs in production only) and the assistant service on it.
+  start nexus-api env E2E_PORT_NEXUS_API=$PORT_NEXUS_API node "$ROOT/tests/e2e/nexus-assistant-double.mjs"
+  wait_http "http://127.0.0.1:$PORT_NEXUS_API/health" nexus-api
   start assistant env NODE_ENV=development PORT=$PORT_ASSISTANT HOST=127.0.0.1 \
-    HOME_ISSUER="$HOME_URL" ASSISTANT_PROVIDERS=ollama \
-    OLLAMA_URL="${OLLAMA_URL:-http://127.0.0.1:11434}" OLLAMA_MODEL="${OLLAMA_MODEL:-qwen2.5:0.5b}" \
-    RATE_LIMIT_BURST=100 MAX_OUTPUT_TOKENS=256 \
-    node "$COPILOT/apps/assistant/dist/main.js"
+    HOME_ISSUER="$HOME_URL" NEXUS_API_URL="http://127.0.0.1:$PORT_NEXUS_API" RATE_LIMIT_BURST=100 \
+    node "$ASSISTANT/apps/assistant/dist/main.js"
   wait_http "http://127.0.0.1:$PORT_ASSISTANT/health" assistant
 
   # Administration portal (ADR-0025): the administration API with the control plane's service token.
@@ -269,6 +270,7 @@ down() {
   stop web
   stop admin-api
   stop assistant
+  stop nexus-api
   stop control-plane
   stop caddy
   stop home

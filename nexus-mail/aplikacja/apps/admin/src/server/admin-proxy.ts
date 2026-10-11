@@ -8,7 +8,7 @@ const ALLOWED: { method: string; pattern: RegExp }[] = [
   {
     method: 'GET',
     pattern:
-      /^organizations\/[0-9a-f-]{36}\/(admins|audit|domains|users|trace|retention|assistant-policy|overview|quarantine|shared-mailboxes)$/,
+      /^organizations\/[0-9a-f-]{36}\/(admins|audit|domains|users|trace|retention|overview|quarantine|shared-mailboxes)$/,
   },
   { method: 'POST', pattern: /^organizations\/[0-9a-f-]{36}\/shared-mailboxes$/ },
   { method: 'DELETE', pattern: /^organizations\/[0-9a-f-]{36}\/shared-mailboxes\/[A-Za-z0-9_-]{1,64}$/ },
@@ -32,7 +32,6 @@ const ALLOWED: { method: string; pattern: RegExp }[] = [
   },
   { method: 'POST', pattern: /^organizations\/[0-9a-f-]{36}\/domains$/ },
   { method: 'PUT', pattern: /^organizations\/[0-9a-f-]{36}\/retention$/ },
-  { method: 'PUT', pattern: /^organizations\/[0-9a-f-]{36}\/assistant-policy$/ },
   // `.` and `..` would be normalized away into a path outside this list.
   { method: 'PUT', pattern: /^organizations\/[0-9a-f-]{36}\/admins\/(?!\.\.?$)[^/]{1,200}$/ },
   { method: 'DELETE', pattern: /^organizations\/[0-9a-f-]{36}\/admins\/(?!\.\.?$)[^/]{1,200}$/ },

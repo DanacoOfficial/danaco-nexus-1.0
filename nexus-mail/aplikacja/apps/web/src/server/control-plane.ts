@@ -23,8 +23,6 @@ const ALLOWED: { method: string; pattern: RegExp }[] = [
   { method: 'POST', pattern: new RegExp(`^${ACCOUNT}/(actions|send)$`) },
   { method: 'PUT', pattern: new RegExp(`^${ACCOUNT}/(password|name)$`) },
   { method: 'DELETE', pattern: new RegExp(`^${ACCOUNT}$`) },
-  { method: 'GET', pattern: /^assistant-policy$/ },
-  { method: 'PUT', pattern: /^assistant-policy$/ },
 ];
 
 function problem(status: number, title: string, type = 'about:blank'): Response {

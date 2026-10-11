@@ -12,7 +12,6 @@ import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore
 import { desktopNotifier } from '../client/desktop-notifications';
 import { Composer } from '../client/composer';
 import { AccountSessions } from '../client/account-sessions';
-import { AssistantPolicyApi } from '../client/assistant-policy';
 import { ExternalAccountsApi } from '../client/external-accounts';
 import { outboxDelivery, type Ready, suggestAddresses } from '../client/connection';
 import { INITIAL_STATE, mailboxByRole } from '../client/mail-state';
@@ -85,7 +84,6 @@ export function MailApp({ email, name, locale: serverLocale, assistant = false, 
   const [route, navigate] = useRoute();
   const sessions = useMemo(() => new AccountSessions(), []);
   const external = useMemo(() => new ExternalAccountsApi(), []);
-  const assistantPolicy = useMemo(() => new AssistantPolicyApi(), []);
   const narrow = useNarrow();
   const pushBrowser = useMemo(() => browserPush(), []);
   const composeWindow = useRef(0);
@@ -590,7 +588,6 @@ export function MailApp({ email, name, locale: serverLocale, assistant = false, 
           },
           clearLocalCopy: () => sessions.forgetAll(),
           external,
-          ...(assistant ? { assistantPolicy } : {}),
           online: state.online,
           ...(settingsUrl ? { accountSettingsUrl: settingsUrl } : {}),
           onClose: () => {
