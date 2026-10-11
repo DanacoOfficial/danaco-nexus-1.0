@@ -23,6 +23,7 @@ from starlette.types import Receive, Scope, Send
 from nexus import __version__
 from nexus.agent import piaskownica
 from nexus.api import auth, conversations, files, modules, runs, voice, znaczniki
+from nexus.api.modules.rodziny_organizacje_wewnetrzne import blad_nadzoru
 from nexus.config import Settings, get_settings
 from nexus.db import Database
 from nexus.events import EventBus
@@ -33,6 +34,7 @@ from nexus.knowledge import KnowledgeBase
 from nexus.logging_setup import configure_logging, maskuj_tokeny_w_dzienniku_dostepu
 from nexus.portal.kanaly import PRZENIESIONE_DO_HOME, host_aplikacji
 from nexus.portal.ustawienia import portal_settings
+from nexus.rodziny_organizacje.bledy import BladNadzoru
 from nexus.storage import FileStorage, katalog_miniatur
 from nexus.voice import VoiceEngine
 
@@ -294,6 +296,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     @app.exception_handler(WymaganyPlanZAsystentem)
     async def wymagany_plan(_: Request, blad: WymaganyPlanZAsystentem) -> JSONResponse:
         return blad.odpowiedz()
+
+    app.add_exception_handler(BladNadzoru, blad_nadzoru)  # type: ignore[arg-type]
 
     @app.exception_handler(klient_home.KontoNiedostepne)
     async def konto_niedostepne(_: Request, __: klient_home.KontoNiedostepne) -> JSONResponse:

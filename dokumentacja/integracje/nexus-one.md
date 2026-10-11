@@ -56,6 +56,7 @@ które przyjmują wyłącznie token.
 | `/api/cloud/*` (lista, pobieranie, wysyłanie, linki `udostepnienia`…) | `nexus.cloud` | te same punkty co sesja (pośrednictwo Nexusa) |
 | `POST /api/nexus-one/chmura/dostep` | `nexus.cloud` | WebDAV własnego konta Nextcloud: login i hasło aplikacji urządzenia |
 | `GET /api/nexus-one/zasady-profilu` | `nexus.browser_policy` | rodzaj profilu i zasady Chromium; **bez 402** |
+| `GET /api/nexus-one/katalog-zasad` | brak (punkt publiczny) | zasady Chromium, które ustawia organizacja |
 | `GET /api/nexus-one/kalendarz/nastepne` | `nexus.calendar` | do 3 wydarzeń do końca dnia i liczba pozostałych |
 
 ### Uprawnienia
@@ -122,15 +123,57 @@ curl -s -u "$LOGIN:$HASLO_APLIKACJI" -X PROPFIND -H 'Depth: 1' "$WEBDAV_URL"    
 - `kind`: `personal` | `business` | `family`; `organization`: `{"id", "name"}` albo `null`; `policies`: zasady
   Chromium o nazwach 1:1 (`URLAllowlist`, `URLBlocklist`, `ExtensionInstallForcelist`,
   `IncognitoModeAvailability`, `ForceGoogleSafeSearch`…), stosowane jako zasady obowiązkowe profilu.
-- Dziś każde konto ma profil zwykły z pustym słownikiem `policies` (puste listy ustawiłyby w przeglądarce zasady
-  obowiązkowe). Organizacje i rodziny dochodzą w etapie E5 (`nexus/oidc/zasady.py`): organizacja ma
-  pierwszeństwo przed rodziną, konto dziecka dostaje zasady rodzica.
+- Konto bez organizacji i bez nadzoru ma profil zwykły z pustym słownikiem `policies` (puste listy ustawiłyby
+  w przeglądarce zasady obowiązkowe; zasada bez wartości po prostu nie występuje w odpowiedzi).
+- Konto w organizacji dostaje `kind: "business"`, `organization: {id, name}` i zasady ustawione przez
+  administratora organizacji (tylko nazwy z katalogu poniżej). Organizacja ma pierwszeństwo przed rodziną.
+- Konto dziecka w rodzinie dostaje `kind: "family"` i zasady złożone z ustawień rodzica: tryb blokady
+  (`URLBlocklist` ze wskazanych stron) albo tryb listy dozwolonych (`URLBlocklist: ["*"]` z `URLAllowlist`
+  wskazanych stron; wpis „example.com” obejmuje też subdomeny), `ForceGoogleSafeSearch` i
+  `ForceYouTubeRestrict: 2` przy włączonym bezpiecznym wyszukiwaniu, `IncognitoModeAvailability: 1` przy włączonej
+  blokadzie trybu incognito oraz zawsze `DeveloperToolsAvailability: 2`.
 - Punkt nie odpowiada 402: ograniczenia organizacji i rodziny nie mogą zależeć od płatności, a odpowiedź inna
   niż 200 zostawia w przeglądarce poprzednie zasady.
+- Konto, w którym nikt nie ustawił zasad, ale które należy do organizacji bez zasad albo jest dzieckiem bez
+  blokad, jest „zarządzane” (rodzaj inny niż `personal`), więc przeglądarka pokazuje „Zarządzany przez…”.
 
 ```bash
 curl -s "$W/api/nexus-one/zasady-profilu" -H "Authorization: Bearer $TOKEN"
 ```
+
+### Katalog zasad organizacji
+
+`GET /api/nexus-one/katalog-zasad` (bez uwierzytelniania, `Cache-Control: public, max-age=3600`) → 200:
+
+```json
+{"wersja": 1, "zasady": [{"nazwa": "IncognitoModeAvailability", "typ": "integer", "grupa": "Prywatność",
+  "etykieta": "Tryb incognito", "opis": "…", "opcje": [{"wartosc": 0, "etykieta": "Dostępny"}]}]}
+```
+
+`typ`: `boolean` | `integer` (wartość z `opcje`) | `string` (adres `https://`) | `list` (do 1000 pozycji). To lista
+zasad, które administrator organizacji może ustawić (`nexus/nexus_one/katalog_zasad.py`; wyłącznie zasady
+Chromium działające w profilu). Z niej korzysta panel organizacji w Nexus Home i generator szablonów ADMX, plist
+i JSON dla administratorów IT w repozytorium Nexus One.
+
+### Rodziny i organizacje (E5)
+
+Konta prowadzi Nexus Home; Nexus trzyma przynależność konta (`sub`) do rodziny albo organizacji i ustawienia
+(tabele `rodziny*`, `organizacje*`, `nadzor_zdarzenia` powstają w `create_schema`; po scaleniu gałęzi z Alembic
+wymagają migracji tworzącej te tabele). Zarządza nimi użytkownik w panelu konta Nexus Home, który woła Nexusa
+punktami wewnętrznymi `/api/wewnetrzne/konta/{sub}/…` z sekretem `X-Nexus-Home-Sekret` (plik
+`NEXUS_HOME_SEKRET_WEWNETRZNY_FILE`, domyślnie `home-sekret-wewnetrzny` w katalogu konfiguracji etapu, ten sam
+co po stronie Home). Brama publiczna zwraca 404 na `/api/wewnetrzne`. Opis punktów i błędów:
+`repozytorium/umowy/rodzina-firma/openapi.yaml`.
+
+- Rodzic zakłada rodzinę i zaprasza kodem (10 znaków, 15 minut, w bazie tylko skrót SHA-256): dziecko wpisuje
+  kod w swoim panelu konta, drugi rodzic też. Dziecko nie opuszcza rodziny ani nie zmienia ustawień — robi to
+  rodzic. Ostatni rodzic nie odchodzi, dopóki w rodzinie są dzieci.
+- Administrator zakłada organizację i zaprasza kodem (7 dni). Członek widzi zasady, które go dotyczą, ale
+  ich nie zmienia. Ostatni administrator nie odchodzi, dopóki w organizacji są inni członkowie.
+- Dziecko pod nadzorem nie zakłada organizacji ani do niej nie dołącza, a członek organizacji nie zostaje
+  dzieckiem (organizacja ma pierwszeństwo, więc byłaby ucieczką spod nadzoru).
+- Usunięcie konta w Home (`usun_dane_konta`) usuwa członkostwa; po odejściu ostatniego rodzica rodzina i nadzór nad
+  dziećmi znikają, a organizacja bez członków znika razem z zasadami.
 
 ### Następne wydarzenia (E6)
 
