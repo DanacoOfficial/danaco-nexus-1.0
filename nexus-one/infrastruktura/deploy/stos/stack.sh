@@ -4,7 +4,7 @@
 #   stack.sh przedsionek|produkcja up|stop|down|threats|ps|config
 #
 # Compose project nexus-one-<etap>. Public settings: <etap>.env next to this file; secrets:
-# /danaco-nexus/danaco-config/secrets/danaco-nexus-1.0/nexus-one/<etap>.env (NEXUS_ONE_SECRETS_DIR changes the directory); image tags of the
+# /etc/danaco/secrets/danaco-nexus-1.0/nexus-one/<etap>.env (NEXUS_ONE_SECRETS_DIR changes the directory); image tags of the
 # release: obrazy.env, written by the release build (repozytorium/wydania/zbuduj.sh nexus-one). A
 # working tree has no obrazy.env, so the stack never runs from uncommitted or unreleased files.
 set -euo pipefail
@@ -21,7 +21,7 @@ case "$stage" in
     ;;
 esac
 action="${2:-}"
-secrets="${NEXUS_ONE_SECRETS_DIR:-/danaco-nexus/danaco-config/secrets/danaco-nexus-1.0/nexus-one}/$stage.env"
+secrets="${NEXUS_ONE_SECRETS_DIR:-/etc/danaco/secrets/danaco-nexus-1.0/nexus-one}/$stage.env"
 if [ ! -f "$here/obrazy.env" ]; then
   echo "$here/obrazy.env is missing: the stack runs only from a release (repozytorium/wydania/zbuduj.sh nexus-one)" >&2
   exit 1
