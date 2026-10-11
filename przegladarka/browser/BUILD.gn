@@ -14,8 +14,6 @@ source_set("browser") {
     "account/token_sealer.h",
     "collections/collections_store.cc",
     "collections/collections_store.h",
-    "profiles/family_navigation_throttle.cc",
-    "profiles/family_navigation_throttle.h",
     "profiles/profile_kind.cc",
     "profiles/profile_kind.h",
     "profiles/profile_policy_provider.cc",
@@ -52,24 +50,6 @@ source_set("browser") {
     "//services/network/public/mojom",
     "//skia",
     "//ui/color",
-    "//url",
-  ]
-}
-
-# Linked into sync_integration_tests (chrome/test/BUILD.gn, patch 010).
-source_set("sync_integration_tests") {
-  testonly = true
-  defines = [ "HAS_OUT_OF_PROC_TEST_RUNNER" ]
-  sources = [ "profiles/family_prefs_sync_test.cc" ]
-  deps = [
-    ":browser",
-    "//base/test:test_support",
-    "//chrome/browser/sync/test/integration:sync_integration_test_support",
-    "//components/prefs",
-    "//components/sync:test_support",
-    "//components/sync/protocol",
-    "//content/test:test_support",
-    "//testing/gtest",
     "//url",
   ]
 }

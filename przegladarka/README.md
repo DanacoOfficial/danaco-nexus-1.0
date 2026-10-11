@@ -48,8 +48,8 @@ python3 scripts/syntax-check.py browser/x.cc patches/160-profile-policy.patch  #
 (`gn gen --export-compile-commands`) — błędy kompilacji widać w minutę, także w trakcie budowy.
 
 Testy UI (`browser_tests`, `interactive_ui_tests`) kodu Nexus: filtr `--gtest_filter='Nexus*'`,
-każdy test w osobnym procesie pod `xvfb-run -a`. Dostarczanie prefów rodzinnych przez Sync
-(ADR-0033): `sync_integration_tests --gtest_filter='*FamilyPrefsSyncTest*'`.
+każdy test w osobnym procesie pod `xvfb-run -a`. Filtr stron dziecka to zasady Chromium z Nexusa
+(ADR-0059), więc przeglądarka nie ma osobnego testu dostarczania prefów rodzinnych przez Sync.
 
 WebUI (`webui/`, Lit) korzysta z sąsiedniego repozytorium `../system-projektowy` (zbudowany:
 `pnpm install && pnpm build`) — bez niego `pnpm -C webui build` nie rozwiąże importów. Asystent,

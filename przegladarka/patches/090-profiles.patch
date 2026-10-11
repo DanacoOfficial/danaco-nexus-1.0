@@ -2,11 +2,10 @@ diff --git a/chrome/browser/chrome_content_browser_client.cc b/chrome/browser/ch
 index 033f22b4146513c92f89eaa26bffc0366d7c9f19..999c2ab76aa634663b393464fd078b97990a9fe3 100644
 --- a/chrome/browser/chrome_content_browser_client.cc
 +++ b/chrome/browser/chrome_content_browser_client.cc
-@@ -413,6 +413,13 @@
+@@ -413,6 +413,12 @@
  #include "net/ssl/client_cert_store.h"
  #include "net/ssl/ssl_cert_request_info.h"
  #include "net/ssl/ssl_private_key.h"
-+#include "nexus/browser/profiles/family_navigation_throttle.h"
 +#if BUILDFLAG(IS_ANDROID)
 +#include "nexus/browser/android/nexus_signin_throttle.h"
 +#else
@@ -16,16 +15,15 @@ index 033f22b4146513c92f89eaa26bffc0366d7c9f19..999c2ab76aa634663b393464fd078b97
  #include "pdf/buildflags.h"
  #include "printing/buildflags/buildflags.h"
  #include "sandbox/policy/features.h"
-@@ -5512,6 +5519,18 @@ void ChromeContentBrowserClient::RemovePresentationObserver(
+@@ -5512,6 +5518,16 @@ void ChromeContentBrowserClient::RemovePresentationObserver(
  void ChromeContentBrowserClient::CreateThrottlesForNavigation(
      content::NavigationThrottleRegistry& registry) {
    CreateAndAddChromeThrottlesForNavigation(registry);
++#if !BUILDFLAG(IS_ANDROID)
 +  const PrefService& nexus_prefs =
 +      *Profile::FromBrowserContext(
 +           registry.GetNavigationHandle().GetWebContents()->GetBrowserContext())
 +           ->GetPrefs();
-+  nexus::FamilyNavigationThrottle::MaybeAdd(registry, nexus_prefs);
-+#if !BUILDFLAG(IS_ANDROID)
 +  // Open threat lists instead of Google Safe Browsing (ADR-0044).
 +  nexus::NexusProtectionThrottle::MaybeAdd(registry, nexus_prefs);
 +#endif

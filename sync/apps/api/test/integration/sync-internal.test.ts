@@ -190,3 +190,91 @@ describe('Sync data deletion for a deleted Danaco Nexus account', () => {
     });
   });
 });
+
+function overview(sub: string, secret?: string, app = sync) {
+  return app.inject({
+    method: 'GET',
+    url: `/wewnetrzne/konta/${sub}/sync`,
+    headers: secret === undefined ? {} : { 'x-nexus-one-sekret': secret },
+  });
+}
+
+function clearData(sub: string, secret?: string, app = sync) {
+  return app.inject({
+    method: 'DELETE',
+    url: `/wewnetrzne/konta/${sub}/sync`,
+    headers: secret === undefined ? {} : { 'x-nexus-one-sekret': secret },
+  });
+}
+
+describe('Sync data view for the Nexus Home account panel', () => {
+  it('rejects calls without the shared secret, with a wrong one or when none is configured', async () => {
+    const { sub } = await nexusAccount(true);
+    for (const res of [await overview(sub), await overview(sub, 'wrong')]) {
+      expect(res.statusCode).toBe(403);
+    }
+    expect((await overview(sub, SECRET, unconfigured)).statusCode).toBe(403);
+    expect((await clearData(sub, 'wrong')).statusCode).toBe(403);
+    expect((await clearData(sub, SECRET, unconfigured)).statusCode).toBe(403);
+  });
+
+  it('lists item counts per type and the Sync devices of the account only', async () => {
+    const { sub } = await nexusAccount(true);
+    await nexusAccount(true);
+    const res = await overview(sub.toUpperCase(), SECRET);
+    expect(res.statusCode).toBe(200);
+    const body = res.json();
+    expect(body.types).toEqual([
+      { dataType: 32904, items: 1 },
+      { dataType: 32905, items: 1 },
+    ]);
+    expect(body.devices).toHaveLength(1);
+    expect(body.devices[0]).toMatchObject({ name: 'Desktop', platform: 'linux' });
+    expect(Object.keys(body.devices[0]).sort()).toEqual([
+      'clientVersion',
+      'id',
+      'lastSeenAt',
+      'name',
+      'platform',
+    ]);
+  });
+
+  it('answers an unknown subject and an account without data with empty lists', async () => {
+    expect((await overview(randomUUID(), SECRET)).json()).toEqual({ types: [], devices: [] });
+    const { sub } = await nexusAccount(false);
+    expect((await overview(sub, SECRET)).json()).toEqual({ types: [], devices: [] });
+    expect((await overview('not-a-uuid', SECRET)).statusCode).toBe(400);
+  });
+
+  it('does not list revoked Sync devices', async () => {
+    const { accountId, sub } = await nexusAccount(false);
+    await db.insert(devices).values({
+      id: uuidv7(),
+      accountId,
+      name: 'Stary laptop',
+      platform: 'linux',
+      syncCacheGuid: randomUUID(),
+      revokedAt: new Date(),
+    });
+    expect((await overview(sub, SECRET)).json().devices).toEqual([]);
+  });
+
+  it('clears the synchronized data of the account, keeps its devices and records the reason', async () => {
+    const target = await nexusAccount(true);
+    const other = await nexusAccount(true);
+    const res = await clearData(target.sub, SECRET);
+    expect(res.statusCode).toBe(204);
+    expect((await overview(target.sub, SECRET)).json().types).toEqual([]);
+    expect((await counts(target.accountId)).syncDevices).toBe(1);
+    expect((await counts(other.accountId)).entities).toBe(2);
+    const events = await db
+      .select()
+      .from(auditEvents)
+      .where(
+        and(eq(auditEvents.accountId, target.accountId), eq(auditEvents.type, 'sync_data_cleared')),
+      );
+    expect(events.map((event) => event.details)).toEqual([{ reason: 'home_panel' }]);
+    expect((await clearData(target.sub, SECRET)).statusCode).toBe(204);
+    expect((await clearData(randomUUID(), SECRET)).statusCode).toBe(204);
+  });
+});
