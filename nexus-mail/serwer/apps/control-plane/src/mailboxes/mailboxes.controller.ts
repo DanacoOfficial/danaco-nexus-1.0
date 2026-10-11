@@ -30,6 +30,11 @@ import { type Availability, type MailboxView, MailboxesService } from './mailbox
 const AvailabilityQuery = z.object({
   localPart: z.string().min(1).max(64),
   domain: z.string().min(3).max(253),
+  /**
+   * Accepted and not verified (ADR-0094): a Turnstile token is good for one verification, and the same token
+   * must still be valid when the mailbox is created.
+   */
+  captchaToken: z.string().min(1).max(4096).optional(),
 });
 const OwnerQuery = z.object({ owner: z.string().min(1).max(200) });
 const CreateMailboxSchema = z.object({
