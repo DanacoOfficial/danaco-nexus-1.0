@@ -75,6 +75,26 @@ vi.mock('@nexus-mail/sync', () => ({
   },
 }));
 
+vi.mock('../client/collaboration', () => {
+  const notesState = { notes: [], folders: [], loaded: true, online: true, pending: 0, failed: false };
+  return {
+    createCollaboration: () =>
+      Promise.resolve({
+        planner: null,
+        people: null,
+        principals: null,
+        notes: {
+          subscribe: () => () => undefined,
+          snapshot: () => notesState,
+          start: () => Promise.resolve(),
+          sync: () => Promise.resolve(),
+          setOnline: () => Promise.resolve(),
+          rootFolder: () => undefined,
+        },
+      }),
+  };
+});
+
 vi.mock('./rich-editor', async () => {
   const react = await import('react');
   interface FakeProps {
@@ -372,8 +392,8 @@ describe('mail app', () => {
     controller.set({ mailboxes: folders(), mailboxId: 'i' });
     fireEvent.click(await screen.findByRole('button', { name: t.notes }));
     expect(window.location.hash).toBe('#/notes');
-    expect(await screen.findByRole('heading', { name: t.notes })).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: t.close }));
+    expect(await screen.findByRole('navigation', { name: t.notes })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: t.moduleMail }));
     await waitFor(() => {
       expect(window.location.hash).toBe('#/mail/list');
     });
