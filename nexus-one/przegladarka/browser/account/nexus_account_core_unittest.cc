@@ -234,6 +234,29 @@ TEST_F(NexusAccountCoreTest, TheExchangedTokenServesTheApiAndRefreshesRotate) {
   EXPECT_NE(requests_[1].second.find("refresh_token=rt-2"), std::string::npos);
 }
 
+TEST_F(NexusAccountCoreTest, QueuedRequestsOfTwoResourcesGetTheirOwnTokens) {
+  Create();
+  SignIn();
+  requests_.clear();
+  const std::string token_url = base::StrCat({kIssuer, "/oauth/token"});
+  base::test::TestFuture<std::optional<std::string>> sync;
+  base::test::TestFuture<std::optional<std::string>> api_first;
+  base::test::TestFuture<std::optional<std::string>> api_second;
+
+  // Three requests are queued before the first refresh ends; the two for the
+  // API wait behind the one for Sync and must not receive the Sync token.
+  Answer(token_url, TokenAnswer("at-sync", "rt-2"));
+  core_->GetAccessToken(kNexusSyncResource, "", sync.GetCallback());
+  core_->GetAccessToken(kNexusApiResource, "at-1", api_first.GetCallback());
+  core_->GetAccessToken(kNexusApiResource, "", api_second.GetCallback());
+  EXPECT_EQ(sync.Get(), "at-sync");
+
+  Answer(token_url, TokenAnswer("at-api", "rt-3"));
+  EXPECT_EQ(api_first.Get(), "at-api");
+  EXPECT_EQ(api_second.Get(), "at-api");
+  EXPECT_EQ(Requests(token_url), 2u);
+}
+
 TEST_F(NexusAccountCoreTest, AServerErrorKeepsTheAccountARefusalSignsOut) {
   Create();
   SignIn();
