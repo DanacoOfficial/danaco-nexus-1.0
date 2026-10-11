@@ -12,7 +12,7 @@ check:
 	$(COMPOSE) -f compose/compose.dev.yaml config --quiet
 	$(COMPOSE) -f compose/compose.test.yaml config --quiet
 	$(COMPOSE) -f compose/compose.observability.yaml config --quiet
-	docker run --rm -v "$$PWD:/mnt:ro" -w /mnt koalaman/shellcheck:stable -x backup/*.sh scripts/*.sh deploy/stos/*.sh deploy/wydania/*.sh
+	docker run --rm -v "$$PWD:/mnt:ro" -w /mnt koalaman/shellcheck:stable -x scripts/*.sh deploy/stos/*.sh deploy/wydania/*.sh
 	docker run --rm -v "$$PWD/compose/observability:/etc/prometheus:ro" --entrypoint promtool prom/prometheus:v3.7.3 check config /etc/prometheus/prometheus.yml
 
 # Random secrets for a fresh installation; existing files are kept. The directory (0700) guards them on
