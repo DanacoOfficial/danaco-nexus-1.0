@@ -14,6 +14,9 @@ export const CAPABILITIES = {
   quota: 'urn:ietf:params:jmap:quota',
   calendars: 'urn:ietf:params:jmap:calendars',
   contacts: 'urn:ietf:params:jmap:contacts',
+  mdn: 'urn:ietf:params:jmap:mdn',
+  principals: 'urn:ietf:params:jmap:principals',
+  share: 'urn:ietf:params:jmap:mail:share',
 } as const;
 
 export type Capability = (typeof CAPABILITIES)[keyof typeof CAPABILITIES];
@@ -124,6 +127,15 @@ export interface Email {
   textBody: EmailBodyPart[];
   htmlBody: EmailBodyPart[];
   attachments: EmailBodyPart[];
+  /**
+   * Authentication-Results headers, topmost first. The topmost is the one the receiving server wrote;
+   * the others may come from the sender and are not trusted.
+   */
+  'header:Authentication-Results:asText:all'?: string[] | null;
+  /** Address that asked for a read receipt (RFC 8098). */
+  'header:Disposition-Notification-To:asText'?: string | null;
+  'header:Importance:asText'?: string | null;
+  'header:X-Priority:asText'?: string | null;
 }
 
 export interface Thread {
