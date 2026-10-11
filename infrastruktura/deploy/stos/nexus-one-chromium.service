@@ -1,0 +1,13 @@
+[Unit]
+Description=Nexus One — kontrola nowego wydania stabilnego Chromium (ADR-0058)
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+# Wyjście 10: jest nowsze wydanie, termin (7 dni, 48 godzin dla łatek bezpieczeństwa) jeszcze nie minął —
+# to informacja w dzienniku, nie awaria. Wyjście 11: termin minął — jednostka kończy się błędem i widać ją
+# w `systemctl --failed` oraz w monitoringu hosta. Konto uruchamiające (User=) ustawia instalacja:
+# musi czytać repozytorium przeglądarki i nie wymaga uprawnień administratora.
+SuccessExitStatus=10
+ExecStart=/usr/bin/python3 -B /danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/nexus-one/przegladarka/scripts/update-chromium.py check
