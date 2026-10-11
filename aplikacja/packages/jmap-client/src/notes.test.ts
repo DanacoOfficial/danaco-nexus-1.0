@@ -127,6 +127,11 @@ describe('NotesApi', () => {
     expect(result.notes.map((note) => note.emailId)).toEqual(['e1']);
     expect(result.others).toEqual(['e3', 'e4']);
     expect(await api.notesAmong([])).toEqual({ notes: [], others: [], state: '' });
+    const onlyMail = new NotesApi(
+      notesServer({ 'Email/get': () => ({ state: 'm4', list: [elsewhere] }) }).client,
+      'a1',
+    );
+    expect(await onlyMail.notesAmong(['e3'])).toEqual({ notes: [], others: ['e3'], state: 'm4' });
   });
 
   it('saves a new message first and removes the old version afterwards', async () => {
@@ -176,14 +181,14 @@ describe('NotesApi', () => {
     const api = new NotesApi(server.client, 'a1');
     await api.setPinned('e1', true);
     await api.setPinned('e1', false);
-    await api.move('e1', 'work', 'notes');
+    await api.move('e1', 'work');
     await api.remove('e1');
     const updates = server.calls
       .filter((call) => call.name === 'Email/set')
       .map((call) => call.args['update']);
     expect(updates[0]).toEqual({ e1: { 'keywords/$pinned': true } });
     expect(updates[1]).toEqual({ e1: { 'keywords/$pinned': null } });
-    expect(updates[2]).toEqual({ e1: { 'mailboxIds/notes': null, 'mailboxIds/work': true } });
+    expect(updates[2]).toEqual({ e1: { mailboxIds: { work: true } } });
     refuse = true;
     await expect(api.setPinned('e1', true)).rejects.toThrow('forbidden');
     await expect(api.remove('e1')).rejects.toThrow('forbidden');

@@ -13,6 +13,11 @@ export type DataType =
   | 'AddressBook'
   | 'ContactCard'
   | 'FileNode'
+  | 'Note'
+  | 'NoteFolder'
+  /** People of the organization's address book, kept for offline completion of recipients. */
+  | 'Directory'
+  | 'CalendarFeed'
   /** A message opened in full (bodies and attachment list), kept for reading offline. */
   | 'EmailBody'
   /** A message waiting to be sent or saved as a draft (see `Outbox`). */

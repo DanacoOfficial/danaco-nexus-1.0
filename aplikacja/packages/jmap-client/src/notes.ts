@@ -228,9 +228,18 @@ export class NotesApi {
   async notesAmong(ids: readonly Id[]): Promise<{ notes: Note[]; others: Id[]; state: string }> {
     if (ids.length === 0) return { notes: [], others: [], state: '' };
     const folderIds = new Set((await this.folders()).map((folder) => folder.id));
-    const result = await this.client.call<GetResponse<Email>>('Email/get', {
+    const heads = await this.client.call<GetResponse<Email>>('Email/get', {
       accountId: this.accountId,
       ids,
+      properties: ['id', 'mailboxIds'],
+    });
+    const mine = heads.list
+      .filter((email) => Object.keys(email.mailboxIds).some((id) => folderIds.has(id)))
+      .map((email) => email.id);
+    if (mine.length === 0) return { notes: [], others: [...ids], state: heads.state };
+    const result = await this.client.call<GetResponse<Email>>('Email/get', {
+      accountId: this.accountId,
+      ids: mine,
       properties: PROPERTIES,
       fetchTextBodyValues: true,
       fetchHTMLBodyValues: true,
@@ -289,8 +298,9 @@ export class NotesApi {
     await this.patch(emailId, { [`keywords/${PINNED_NOTE_KEYWORD}`]: pinned ? true : null });
   }
 
-  async move(emailId: Id, folderId: Id, fromFolderId: Id): Promise<void> {
-    await this.patch(emailId, { [`mailboxIds/${fromFolderId}`]: null, [`mailboxIds/${folderId}`]: true });
+  /** A note lives in one folder, so moving it replaces the set of folders. */
+  async move(emailId: Id, folderId: Id): Promise<void> {
+    await this.patch(emailId, { mailboxIds: { [folderId]: true } });
   }
 
   private async patch(emailId: Id, patch: Record<string, unknown>): Promise<void> {
