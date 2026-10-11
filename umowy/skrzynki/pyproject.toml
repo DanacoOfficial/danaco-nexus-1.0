@@ -1,0 +1,13 @@
+[project]
+name = "umowa-skrzynki-testy"
+version = "1.0.0"
+description = "Testy zgodności umowy skrzynek Nexus i Nexus Mail na serwerze Stalwart z kodem obu aplikacji"
+requires-python = ">=3.12"
+dependencies = [
+    "pytest>=9",
+    "pyyaml>=6",
+    "openapi-spec-validator>=0.7",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["testy"]
