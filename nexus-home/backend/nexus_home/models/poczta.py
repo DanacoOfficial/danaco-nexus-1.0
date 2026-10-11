@@ -42,3 +42,12 @@ class WiadomoscPoczty(Base):
     nastepna_at: Mapped[datetime] = mapped_column(UtcDateTime(), default=utcnow, index=True)
     wazna_do: Mapped[datetime] = mapped_column(UtcDateTime())
     zakonczona_at: Mapped[datetime | None] = mapped_column(UtcDateTime(), nullable=True, index=True)
+    # Klucz zdarzenia, z którego powstała wiadomość (np. faktura Stripe): ponowione zdarzenie nie kolejkuje
+    # drugiej wiadomości. Wiadomości bez zdarzenia nie mają klucza.
+    klucz: Mapped[str | None] = mapped_column(String(160), nullable=True, index=True)
+
+
+#: Kolumna doszła po wdrożeniu tabeli — ``create_all`` jej nie dopisze (``Database.create_schema``).
+COLUMNS: list[tuple[str, str, str, str]] = [
+    ("poczta_kolejka", "klucz", "VARCHAR(160)", "VARCHAR(160)"),
+]
