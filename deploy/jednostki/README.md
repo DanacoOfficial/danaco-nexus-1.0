@@ -2,7 +2,7 @@
 
 ## Cel
 
-Szablony jednostek procesów pomocniczych Nexusa: `media`, powiadomienia i alarmy. Są to szablony w składni
+Szablony jednostek procesów pomocniczych i replik Nexusa: `media`, powiadomienia, alarmy, porządki, mowa, indeksowanie oraz druga replika API i druga instancja procesu roboczego. Są to szablony w składni
 renderera platformy (`@ZMIENNA@`, `@?ZMIENNA@wiersz` dla wiersza opcjonalnego); gotowe jednostki powstają
 przy instalacji (`deploy/instalacja.sh`, krok renderowania jednostek).
 
@@ -19,6 +19,11 @@ Administrator serwera i `deploy/instalacja.sh`. Jednostki nie są instalowane z 
 | `danaco-nexus-media-przedsionek.service.szablon` | to samo dla przedsionka, metryki na porcie 8972 | zespół (git) | tak |
 | `danaco-nexus-powiadomienia.service.szablon` | proces powiadomień produkcji: nasłuch Valkey i wysyłka push, jedna instancja naraz, metryki 8963 | zespół (git) | tak |
 | `danaco-nexus-powiadomienia-przedsionek.service.szablon` | to samo dla przedsionka, metryki 8973 | zespół (git) | tak |
+| `danaco-nexus-api-replika.service.szablon` | druga replika API (127.0.0.1:8931), metryki 8967 | zespół (git) | tak |
+| `danaco-nexus-worker-2.service.szablon` | druga instancja procesu roboczego, metryki 8968 | zespół (git) | tak |
+| `danaco-nexus-porzadki.service.szablon` | proces porządków (zdarzenia, katalogi robocze, osierocone pliki), metryki 8964 | zespół (git) | tak |
+| `danaco-nexus-mowa.service.szablon` | proces mowy (STT i TTS) na gnieździe uniksowym, metryki 8965 | zespół (git) | tak |
+| `danaco-nexus-indexer.service.szablon` | proces indeksujący bazy wiedzy na gnieździe uniksowym, metryki 8966 | zespół (git) | tak |
 | `danaco-nexus-alarmy.service.szablon` | jednorazowa ocena reguł alarmowych (`nexus-cli alarmy`), `OnFailure=danaco-powiadom@%n.service` | zespół (git) | tak |
 | `danaco-nexus-alarmy.timer.szablon` | uruchamianie jednostki alarmów co 2 minuty | zespół (git) | tak |
 

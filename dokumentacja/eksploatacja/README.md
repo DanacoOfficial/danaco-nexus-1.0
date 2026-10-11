@@ -15,6 +15,7 @@ Administrator i zespół Nexusa.
 | `README.md` | ten opis | zespół (git) | tak |
 | `ALARMY.md` | Reguły alarmowe, progi i droga powiadomienia | zespół (git) | tak |
 | `INCYDENTY.md` | Incydenty, naruszenia ochrony danych i awarie | zespół (git) | tak |
+| `SKALOWANIE.md` | Repliki API, procesy wydzielone, pule połączeń, magazyn S3, kolejka, wdrożenie kroczące | zespół (git) | tak |
 
 ## Sprzątanie
 

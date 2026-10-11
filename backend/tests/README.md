@@ -65,6 +65,13 @@ Zespół Nexusa (programiści i agenci) oraz bramka wydań `deploy/wydania`.
 | `test_katalogi_danych.py` | Katalogi danych kont i katalogi robocze jako ustawienia (przeprowadzka na ns341156) | zespół (git) | tak |
 | `test_klon_piaskownica.py` | Klon repozytorium modułu Kod idzie przez piaskownicę: czyste środowisko, sieć przez pośrednika (Z74) | zespół (git) | tak |
 | `test_kod_terminal.py` | Terminal pomocniczy modułu Kod: wykonanie polecenia w projekcie i jego granice | zespół (git) | tak |
+| `test_kolejka_priorytety.py` | Priorytety kolejki, ponowienia błędów przejściowych, zadania martwe, pule rozmów, widok kolejki | zespół (git) | tak |
+| `test_klienci_aktualizacje.py` | Wersje minimalne klientów i kanał aktualizacji Nexus Desktop | zespół (git) | tak |
+| `test_magazyn.py` | Magazyn plików: dysk i S3 (klient w pamięci), wybór z konfiguracji, migracja plików | zespół (git) | tak |
+| `magazyn_s3_pomoc.py` | Klient S3 w pamięci do testów magazynu | zespół (git) | tak |
+| `test_porzadki_migawki.py` | Proces porządków i migawki zapisów sesji CLI | zespół (git) | tak |
+| `test_skalowanie.py` | Dzierżawa gniazda komputera, limit strumieni, pule połączeń, klienci procesów mowy i indeksowania | zespół (git) | tak |
+| `test_zdarzenia_sse.py` | Schemat zdarzeń SSE jako jedno źródło typów serwera i klientów | zespół (git) | tak |
 | `test_kolejka_zadan.py` | Kolejka zadań od strony klienta: miejsce zadania w kolejce i czas oczekiwania na start (S21) | zespół (git) | tak |
 | `test_komentarze_historia.py` | Zapadka komentarzy z narracją historii i datami w kodzie klientów (Z87) | zespół (git) | tak |
 | `test_konfiguracja_cli.py` | Konfiguracja Claude Code CLI agenta (plan naprawczy, część G): flagi, plik ``--settings``, | zespół (git) | tak |
