@@ -1,0 +1,8 @@
+/* Panel konta: sekcja „Synchronizacja Nexus One”. Wszystkie klasy z przedrostkiem panel-dane-sync-. */
+
+.panel-dane-sync-komunikat:empty { display: none; }
+.panel-dane-sync-zawartosc { display: grid; gap: 20px; margin-top: 16px; }
+.panel-dane-sync-blok { display: grid; gap: 12px; padding-top: 20px; border-top: 1px solid var(--linia); justify-items: start; }
+.panel-dane-sync-miejsce-formularza { width: 100%; }
+.panel-dane-sync-miejsce-formularza:empty { display: none; }
+.panel-dane-sync-czyszczenie { display: grid; gap: 16px; }
