@@ -858,32 +858,85 @@ function Policy({ client, organization, t, onError, onSaved }: PanelProps & { on
   }, [client, organization, onError]);
   if (retention === null) return null;
   return (
+    <div className="flex flex-col gap-8">
+      <form
+        className="flex flex-col gap-3"
+        onSubmit={(event) => {
+          event.preventDefault();
+          const days = retention.trim() === '' ? null : Number(retention);
+          client.setRetention(organization, days).then((saved) => {
+            setRetention(saved.retentionDays === null ? '' : String(saved.retentionDays));
+            onSaved();
+          }, onError);
+        }}
+      >
+        <label className="flex items-center gap-2">
+          {t.retentionDays}
+          <input
+            type="number"
+            min={1}
+            max={3650}
+            className="w-24 rounded-lg border border-line bg-canvas px-3 py-2"
+            value={retention}
+            onChange={(event) => {
+              setRetention(event.target.value);
+            }}
+          />
+        </label>
+        <button type="submit" className="self-start rounded-lg bg-accent px-3 py-2 text-on-accent">
+          {t.saveRetention}
+        </button>
+      </form>
+      <AssistantPolicyForm
+        client={client}
+        organization={organization}
+        t={t}
+        onError={onError}
+        onSaved={onSaved}
+      />
+    </div>
+  );
+}
+
+/** Requires the local assistant model for every member of the organization. */
+function AssistantPolicyForm({
+  client,
+  organization,
+  t,
+  onError,
+  onSaved,
+}: PanelProps & { onSaved: () => void }) {
+  const [localOnly, setLocalOnly] = useState<boolean | null>(null);
+  useEffect(() => {
+    client.assistantPolicy(organization).then((loaded) => {
+      setLocalOnly(loaded.localOnly);
+    }, onError);
+  }, [client, organization, onError]);
+  if (localOnly === null) return null;
+  return (
     <form
       className="flex flex-col gap-3"
       onSubmit={(event) => {
         event.preventDefault();
-        const days = retention.trim() === '' ? null : Number(retention);
-        client.setRetention(organization, days).then((saved) => {
-          setRetention(saved.retentionDays === null ? '' : String(saved.retentionDays));
+        client.setAssistantPolicy(organization, localOnly).then((saved) => {
+          setLocalOnly(saved.localOnly);
           onSaved();
         }, onError);
       }}
     >
       <label className="flex items-center gap-2">
-        {t.retentionDays}
         <input
-          type="number"
-          min={1}
-          max={3650}
-          className="w-24 rounded-lg border border-line bg-canvas px-3 py-2"
-          value={retention}
+          type="checkbox"
+          checked={localOnly}
           onChange={(event) => {
-            setRetention(event.target.value);
+            setLocalOnly(event.target.checked);
           }}
         />
+        {t.assistantLocalOnly}
       </label>
+      <p className="text-sm text-muted">{t.assistantLocalOnlyHint}</p>
       <button type="submit" className="self-start rounded-lg bg-accent px-3 py-2 text-on-accent">
-        {t.saveRetention}
+        {t.saveAssistantPolicy}
       </button>
     </form>
   );

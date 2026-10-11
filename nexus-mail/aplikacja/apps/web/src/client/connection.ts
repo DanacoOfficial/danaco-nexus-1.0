@@ -23,7 +23,6 @@ import { MessageReader } from './message-reader';
 import type { QueuedMessage } from './queued-message';
 import { SettingsController } from './settings-controller';
 import { browserLedger, UploadQueue } from './uploads';
-import { unifiedInbox } from './unified-inbox';
 
 export { addProposedEvent } from './message-items';
 
@@ -43,7 +42,6 @@ export interface Ready {
   notes: NotesApi;
   appPasswords: AppPasswordsApi;
   mailAccounts: { id: string; name: string; personal: boolean }[];
-  unified: () => ReturnType<typeof unifiedInbox>;
   push: WebPushApi;
   stop: () => void;
   /** Sign-out: closes the replica and deletes the local copy of every account above. */
@@ -168,10 +166,6 @@ export async function connect(
   });
   const { api, accounts: mailAccounts } = await sessionOf(client, accountId);
   const id = api.accountId;
-  const unified = () =>
-    unifiedInbox(
-      mailAccounts.map((account) => ({ api: new MailApi(client, account.id), name: account.name })),
-    );
   const store = await IndexedDbStore.open(indexedDB, api.accountId);
   const sync = new SyncEngine(api, store);
   const personal = mailAccounts.find((account) => account.id === id)?.personal ?? true;
@@ -230,7 +224,6 @@ export async function connect(
     notes: new NotesApi(client, api.accountId),
     appPasswords: new AppPasswordsApi(client, api.accountId),
     mailAccounts,
-    unified,
     push: new WebPushApi(client),
     stop,
     forget: async () => {
