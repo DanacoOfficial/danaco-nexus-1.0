@@ -49,7 +49,7 @@ test('portal roles: owner acts, helpdesk is refused and audited', async ({ brows
   const domain = `${slug}.example.com`;
   await ownerPage.getByLabel('Nazwa domeny').fill(domain);
   await ownerPage.getByRole('button', { name: 'Dodaj domenę' }).click();
-  await expect(ownerPage.getByText(`${domain} — oczekuje na DNS`)).toBeVisible();
+  await expect(ownerPage.getByRole('listitem').filter({ hasText: domain })).toContainText('oczekuje na DNS');
 
   // Groups need a verified domain (DNS in place); a fresh domain offers none yet.
   await expect(ownerPage.getByRole('button', { name: `Grupy ${domain}` })).toHaveCount(0);
@@ -63,7 +63,7 @@ test('portal roles: owner acts, helpdesk is refused and audited', async ({ brows
   const helperPage = await signIn(browser, helper);
   await expect(helperPage.getByLabel('Organizacja')).toHaveValue(organization);
   await helperPage.getByRole('tab', { name: 'Domeny' }).click();
-  await expect(helperPage.getByText(`${domain} — oczekuje na DNS`)).toBeVisible();
+  await expect(helperPage.getByRole('listitem').filter({ hasText: domain })).toContainText('oczekuje na DNS');
   await helperPage.getByLabel('Nazwa domeny').fill(`other-${domain}`);
   await helperPage.getByRole('button', { name: 'Dodaj domenę' }).click();
   await expect(helperPage.getByText(FORBIDDEN)).toBeVisible();

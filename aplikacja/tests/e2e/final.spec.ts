@@ -23,11 +23,11 @@ test('closing scenario: from registration to the administration portal', async (
   await page.goto(CENTER);
   await signInAtHome(page, user);
   // The list loads on the client: once it shows, the form is hydrated and keeps what is typed.
-  await expect(page.getByText('Nie masz jeszcze skrzynki pocztowej.')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Załóż pierwszą skrzynkę' })).toBeVisible();
   await page.getByLabel('Nazwa', { exact: true }).fill(localPart);
   await expect(page.getByText(`Adres jest dostępny: ${address}`)).toBeVisible();
   await page.getByRole('button', { name: 'Utwórz skrzynkę' }).click();
-  await expect(page.getByText('Skrzynka została utworzona.')).toBeVisible();
+  await expect(page.getByText(`Skrzynka ${address} jest gotowa`)).toBeVisible();
 
   // 2. A new browser session signs in to the webmail at Nexus Home and lands in the new mailbox.
   const mail = await (await browser.newContext()).newPage();
