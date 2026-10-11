@@ -49,6 +49,10 @@ ATRAPA_SYSTEMCTL = """\
 echo "systemctl $*" >> "$DZIENNIK_ATRAP"
 # Jednostka „istnieje”, więc wypchnij.sh jej nie pomija.
 if [ "${1:-}" = list-unit-files ]; then echo "${!#} enabled enabled"; fi
+# `systemctl cat` zna wszystkie jednostki poza wymienionymi w ATRAPA_BRAK_JEDNOSTEK.
+if [ "${1:-}" = cat ]; then
+  case " ${ATRAPA_BRAK_JEDNOSTEK:-} " in *" ${2:-} "*) exit 1 ;; esac
+fi
 """
 # `npm ci` zakłada node_modules z ukrytą blokadą jak prawdziwy npm; `npm test` w katalogu
 # z plikiem `.atrapa-testow` wypisuje go jako wynik testów (kod z `.atrapa-kod`); reszta udaje
@@ -691,6 +695,27 @@ def test_produkcja_odmawia_wersji_z_niesprawdzonym_jezykiem(repo: Path, tmp_path
     _uruchom(repo, env, "wypchnij.sh", "przedsionek", obejscie)
     wynik = _uruchom(repo, {**env, "NEXUS_WYPCHNIJ_BEZ_JEZYKA": "1"}, "wypchnij.sh", "produkcja", "--pilne")
     assert "NEXUS_WYPCHNIJ_BEZ_JEZYKA=1" in wynik.stderr and _cel(biezaca) == obejscie
+
+
+def test_promocja_odmawia_etapowi_bez_jednostek_procesow(repo: Path, tmp_path: Path) -> None:
+    """Wersja nie trafia na etap, w którym systemd nie zna jednostek procesów media, powiadomień i alarmów."""
+    aplikacja = _aplikacja(tmp_path, Z[:1])
+    env = _srodowisko(tmp_path, aplikacja)
+    biezaca = aplikacja / "produkcja" / "biezaca"
+    przedsionek = aplikacja / "przedsionek" / "wersja"
+    wersja = Z[0]
+
+    bez_media = {**env, "ATRAPA_BRAK_JEDNOSTEK": "danaco-nexus-media-przedsionek.service"}
+    wynik = _uruchom(repo, bez_media, "wypchnij.sh", "przedsionek", wersja, kod=1)
+    assert "ODMOWA: w systemie nie ma jednostek procesów" in wynik.stderr
+    assert "danaco-nexus-media-przedsionek.service" in wynik.stderr and not przedsionek.exists()
+
+    _uruchom(repo, env, "wypchnij.sh", "przedsionek", wersja)
+    assert _cel(przedsionek) == wersja
+
+    bez_alarmow = {**env, "ATRAPA_BRAK_JEDNOSTEK": "danaco-nexus-alarmy.timer"}
+    wynik = _uruchom(repo, bez_alarmow, "wypchnij.sh", "produkcja", "--pilne", kod=1)
+    assert "danaco-nexus-alarmy.timer" in wynik.stderr and not biezaca.exists()
 
 
 def test_klienci_wersja_z_commita_manifest_i_podpis_warunkowy(repo: Path, tmp_path: Path) -> None:

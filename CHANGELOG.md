@@ -15,7 +15,7 @@ numeracja wersji zgodna z [SemVer](https://semver.org/lang/pl/).
   i instalacji (`deploy/instalacja.sh`). Usunięto ręczne listy `COLUMNS` z modeli.
 - **Zadania modułów twórczych w bazie**: tabela `module_jobs` zastępuje słownik w pamięci procesu API
   (kolejka z `FOR UPDATE SKIP LOCKED`, sygnał życia, wznowienie porzuconych, rezerwacja kredytów pod
-  blokadą konta). Wykonuje je nowy proces `media` (`proces_media.py`, szablon jednostki w `deploy/jednostki`).
+  blokadą konta). Wykonuje je nowy proces `media` (`proces_media.py`, szablon jednostki w `platforma/jednostki/szablony`).
 - **Proces powiadomień**: nasłuch Valkey wyniesiony z API do `proces_powiadomien.py`; działa jedna instancja
   naraz (dzierżawa przez blokadę doradczą PostgreSQL, `dzierzawa.py`).
 - **Obserwowalność**: dzienniki JSON z kontekstem (`run_id`, `conversation_id`, `device_id`, `request_id`,
@@ -23,6 +23,9 @@ numeracja wersji zgodna z [SemVer](https://semver.org/lang/pl/).
   osobnych portach wewnętrznych (`/metrics`), metryki narzędzi i licznik utraty sesji CLI; ślady
   OpenTelemetry po `run_id` (eksport tylko po ustawieniu adresu OTLP); alarmy progowe (`nexus-cli alarmy`,
   timer co 2 minuty, powiadomienie przez `danaco-powiadom@`) — opis w `dokumentacja/eksploatacja/ALARMY.md`.
+- **Jednostki procesów w platformie**: szablony `media`, powiadomień i alarmów przeniesione do
+  `platforma/jednostki/szablony` (razem z portami metryk API, procesu roboczego i przedsionka); hak wydań
+  `sprawdz_jednostki_procesow` odmawia promocji, gdy tych jednostek nie ma w systemie.
 - **Pobieranie**: sumy kontrolne instalatorów zapisywane przy publikacji (`SUMY.json`), `nexus-cli pobieranie --sumy`.
 - **Interfejs**: stronicowanie historii rozmowy (`limit`, `przed`, `od`; przycisk „Pokaż wcześniejsze wiadomości”)
   i listy rozmów kursorem („Pokaż starsze rozmowy”); moduł „Strony” po właściwym w kolejności (order 61);

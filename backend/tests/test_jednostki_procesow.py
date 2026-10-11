@@ -1,8 +1,8 @@
-"""Szablony jednostek procesów Nexusa (media, powiadomienia, alarmy) z ``deploy/jednostki``.
+"""Szablony jednostek procesów Nexusa (media, powiadomienia, alarmy) z katalogu szablonów platformy.
 
-Szablony leżą w repozytorium Nexusa, a renderuje je renderer platformy (``platforma/jednostki``) z pliku
-wartości serwera; do katalogu szablonów platformy przenosi je wdrożenie platformy. Test sprawdza, że
-renderują się bez nierozpoznanych symboli i że opisują istniejące moduły.
+Szablony leżą w ``platforma/jednostki/szablony`` i renderuje je renderer platformy z pliku wartości serwera.
+Test sprawdza, że procesy Nexusa renderują się bez nierozpoznanych symboli i że opisują istniejące moduły.
+Szablony trafiają do platformy razem z instalacją platformy; do tego czasu test jest pomijany.
 """
 
 from __future__ import annotations
@@ -17,11 +17,16 @@ import pytest
 from nexus.config import KATALOG_PLATFORMY
 
 KORZEN = Path(__file__).resolve().parents[2]
-JEDNOSTKI = KORZEN / "deploy" / "jednostki"
+SZABLONY = KATALOG_PLATFORMY / "jednostki" / "szablony"
 RENDERER = KATALOG_PLATFORMY / "jednostki" / "renderuj.py"
 WARTOSCI = KATALOG_PLATFORMY / "kontrole" / "wartosci-ns341156.env"
+#: Szablon procesu Nexusa: moduł ``nexus.proces_*`` albo polecenie alarmów.
+PROCES_NEXUSA = re.compile(r"-m nexus\.proces_|nexus-cli\.sh alarmy")
 
-pytestmark = pytest.mark.skipif(not RENDERER.is_file(), reason="Brak platformy repozytorium głównego")
+pytestmark = pytest.mark.skipif(
+    not RENDERER.is_file() or not (SZABLONY / "danaco-nexus-media.service.szablon").is_file(),
+    reason="Platforma repozytorium głównego nie ma jeszcze szablonów procesów Nexusa",
+)
 
 
 def _renderer() -> ModuleType:
@@ -33,7 +38,12 @@ def _renderer() -> ModuleType:
 
 
 def _szablony() -> list[Path]:
-    return sorted(JEDNOSTKI.glob("*.szablon"))
+    return sorted(
+        plik
+        for plik in SZABLONY.glob("*.szablon")
+        if PROCES_NEXUSA.search(plik.read_text(encoding="utf-8"))
+        or plik.name.startswith("danaco-nexus-alarmy.")
+    )
 
 
 def _wyrenderowane() -> dict[str, str]:
@@ -78,7 +88,10 @@ def test_porty_metryk_sa_wewnetrzne_i_niepowtarzalne() -> None:
         for nazwa, tresc in _wyrenderowane().items()
         for port in re.findall(r"NEXUS_METRYKI_PORT=(\d+)", tresc)
     ]
-    assert len(porty) == 4
+    procesy = [
+        nazwa for nazwa in _wyrenderowane() if nazwa.endswith(".service.szablon") and "alarmy" not in nazwa
+    ]
+    assert len(porty) == len(procesy)
     assert len({port for _, port in porty}) == len(porty), porty
     assert all(8960 <= port <= 8979 for _, port in porty)
 

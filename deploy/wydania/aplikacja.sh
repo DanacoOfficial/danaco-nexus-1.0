@@ -735,7 +735,27 @@ migruj_schemat() {
   fi
 }
 
+# Zadania modułów twórczych, powiadomienia push i alarmy wykonują osobne procesy (jednostki z szablonów
+# platformy). Wersja, która ich zakłada, nie może trafić na etap bez nich: ruch obsługiwałby kod, za którego
+# zadaniami nikt nie stoi. Brak jednostki w systemie (`systemctl cat`) to odmowa promocji.
+sprawdz_jednostki_procesow() {
+  local jednostka brakujace=()
+  local wymagane=(danaco-nexus-media.service danaco-nexus-powiadomienia.service danaco-nexus-alarmy.timer)
+  if [ "$ETAP" = przedsionek ]; then
+    wymagane=(danaco-nexus-media-przedsionek.service danaco-nexus-powiadomienia-przedsionek.service)
+  fi
+  for jednostka in "${wymagane[@]}"; do
+    systemctl cat "$jednostka" >/dev/null 2>&1 || brakujace+=("$jednostka")
+  done
+  if [ "${#brakujace[@]}" -gt 0 ]; then
+    mow "ODMOWA: w systemie nie ma jednostek procesów, których ta wersja wymaga: ${brakujace[*]}. Zainstaluj je z platformy (sudo platforma/jednostki/instaluj.sh w repozytorium głównym, potem systemctl daemon-reload) i ponów promocję."
+    exit 1
+  fi
+  mow "jednostki procesów Nexusa są w systemie: ${wymagane[*]}"
+}
+
 kontrole_etapu_aplikacji() {
+  sprawdz_jednostki_procesow
   sprawdz_jezyk "$1"
   sprawdz_pule_kont
   # Przedsionek nie ma haka przed przełączeniem, a jego baza jest osobna: migruje tutaj.

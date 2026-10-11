@@ -252,9 +252,9 @@ wydanie przez bramkę (tylko na świeżej maszynie) i uruchamia usługi:
 | `danaco-nexus-worker` | proces roboczy agenta (kod z `produkcja/biezaca`) |
 | `danaco-nexus-przedsionek` | API wydania wystawionego do sprawdzenia (127.0.0.1:8950) |
 | `danaco-nexus-worker-przedsionek` | proces roboczy przedsionka (własna baza, własne dane) |
-| `danaco-nexus-media`, `danaco-nexus-media-przedsionek` | zadania modułów twórczych poza API (szablony w `deploy/jednostki`, instalacja jednostek wraz z platformą) |
-| `danaco-nexus-powiadomienia`, `danaco-nexus-powiadomienia-przedsionek` | Web Push o zakończonych zadaniach poza API (szablony w `deploy/jednostki`) |
-| `danaco-nexus-alarmy.timer` | `nexus-cli alarmy` co dwie minuty; alarm kończy usługę kodem 1, a `OnFailure=` wysyła e-mail (szablony w `deploy/jednostki`, [alarmy](dokumentacja/eksploatacja/ALARMY.md)) |
+| `danaco-nexus-media`, `danaco-nexus-media-przedsionek` | zadania modułów twórczych poza API (szablony w `platforma/jednostki/szablony`, instalacja jednostek wraz z platformą) |
+| `danaco-nexus-powiadomienia`, `danaco-nexus-powiadomienia-przedsionek` | Web Push o zakończonych zadaniach poza API (szablony w `platforma/jednostki/szablony`) |
+| `danaco-nexus-alarmy.timer` | `nexus-cli alarmy` co dwie minuty; alarm kończy usługę kodem 1, a `OnFailure=` wysyła e-mail (szablony w `platforma/jednostki/szablony`, [alarmy](dokumentacja/eksploatacja/ALARMY.md)) |
 | `danaco-nexus-chmura` | chmura osobista Nextcloud (127.0.0.1:8940) |
 | `danaco-nexus-chmura-cron.timer` | zadania w tle Nextcloud co 5 minut |
 | `danaco-nexus-kontrola.timer` | `doctor --cykliczny` dwa razy dziennie, 06:00 i 18:00 czasu polskiego |
