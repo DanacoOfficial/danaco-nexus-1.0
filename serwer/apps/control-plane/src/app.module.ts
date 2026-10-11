@@ -4,7 +4,10 @@ import { type DnsQuery, serverQuery } from '@nexus-mail/dns-zone';
 import type { StalwartAdminClient } from '@nexus-mail/stalwart-client';
 import pg from 'pg';
 import { AuditController } from './audit.controller.js';
-import { MyExternalAccountsController } from './external-accounts/external-accounts.controller.js';
+import {
+  ExternalAccountsMaintenanceController,
+  MyExternalAccountsController,
+} from './external-accounts/external-accounts.controller.js';
 import { ExternalAccountsService } from './external-accounts/external-accounts.service.js';
 import { ExternalAccountsStore } from './external-accounts/external-accounts.store.js';
 import { EXTERNAL_MAIL, type ExternalMailRuntime, externalMailRuntime } from './external-accounts/runtime.js';
@@ -22,6 +25,7 @@ import { LimitsController } from './limits/limits.controller.js';
 import { LimitsService } from './limits/limits.service.js';
 import { homeAccounts, homeLogoutVerifier, homeTokenVerifier } from './home.js';
 import { AccountSyncService } from './mailboxes/account-sync.service.js';
+import { SnoozeService } from './mailboxes/snooze.service.js';
 import { MailTokenIssuerController, MyMailTokenController } from './mail-tokens/mail-tokens.controller.js';
 import { MailTokensService } from './mail-tokens/mail-tokens.service.js';
 import { MailboxExportService } from './mailboxes/export.service.js';
@@ -34,7 +38,11 @@ import { MonitoringController } from './monitoring/monitoring.controller.js';
 import { MonitoringService } from './monitoring/monitoring.service.js';
 import { ProblemDetailsFilter } from './problem.js';
 import { PUSH_RUNTIME, type PushRuntime } from './push/adapter.js';
-import { MyPushDevicesController, PushReceiveController } from './push/push.controller.js';
+import {
+  MyPushDevicesController,
+  PushMaintenanceController,
+  PushReceiveController,
+} from './push/push.controller.js';
 import { PushService } from './push/push.service.js';
 import { PushStore } from './push/push.store.js';
 import { pushRuntime } from './push/runtime.js';
@@ -119,7 +127,9 @@ export class AppModule {
         OrganizationsController,
         LimitsController,
         MyExternalAccountsController,
+        ExternalAccountsMaintenanceController,
         MyPushDevicesController,
+        PushMaintenanceController,
         PushReceiveController,
       ],
       providers: [
@@ -142,6 +152,7 @@ export class AppModule {
         MailboxesService,
         MailboxExportService,
         AccountSyncService,
+        SnoozeService,
         RevocationsService,
         MailTokensService,
         MailingListsService,

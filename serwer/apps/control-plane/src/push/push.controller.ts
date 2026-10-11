@@ -14,7 +14,7 @@ import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import type { Response } from 'express';
 import { BodySchema } from '../http.js';
 import { DomainProblem } from '../problem.js';
-import { SessionId, Subject, UserTokenGuard } from '../service-auth.js';
+import { ServiceTokenGuard, SessionId, Subject, UserTokenGuard } from '../service-auth.js';
 import { PushService, type RegisteredDevice } from './push.service.js';
 import { PushMessageSchema, RegisterDeviceSchema } from './schemas.js';
 
@@ -56,6 +56,21 @@ export class MyPushDevicesController {
   @HttpCode(204)
   async unregister(@Subject() subject: string, @Param('id', new ParseUUIDPipe()) id: string): Promise<void> {
     await this.push.unregister(subject, id);
+  }
+}
+
+/** Scheduled job (maintenance.sh, every minute): sends the notifications held back by the interval between pushes. */
+@ApiTags('push')
+@ApiBearerAuth()
+@UseGuards(ServiceTokenGuard)
+@Controller('v1/push/maintenance')
+export class PushMaintenanceController {
+  constructor(private readonly push: PushService) {}
+
+  @Post('flush')
+  @HttpCode(200)
+  flush(): Promise<{ due: number }> {
+    return this.push.flushPending();
   }
 }
 

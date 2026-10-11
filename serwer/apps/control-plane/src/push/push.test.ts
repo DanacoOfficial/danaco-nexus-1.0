@@ -58,7 +58,7 @@ const register = async (subject = 'konto-ewa', body: Record<string, unknown> = d
     endpoint: string;
   };
 const pathOf = (endpoint: string) => new URL(endpoint).pathname;
-const stateChange = (types: Record<string, string> = { Email: 's2' }) => ({
+const stateChange = (types: Record<string, string> = { EmailDelivery: 's2' }) => ({
   '@type': 'StateChange',
   changed: { 'konto-1': types },
 });
@@ -212,6 +212,33 @@ describe('receiving the push of the mail server', () => {
     h.now.value = new Date(h.now.value.getTime() + 20_000);
     await api().post(pathOf(endpoint)).send(stateChange()).expect(204);
     expect(android.sent.map((entry) => entry.notice.count)).toEqual([1, 3]);
+  });
+
+  it('announces new mail only for a delivery, not for a change of a message already there', async () => {
+    await start({ PUSH_MIN_INTERVAL_SECONDS: '0' });
+    const { endpoint } = await register();
+    await api()
+      .post(pathOf(endpoint))
+      .send(stateChange({ Email: 's1' }))
+      .expect(204);
+    await api().post(pathOf(endpoint)).send(stateChange()).expect(204);
+    expect(android.sent.map((entry) => entry.notice.kind)).toEqual(['change', 'mail']);
+  });
+
+  it('sends the changes held back by the interval when the scheduled job runs after it', async () => {
+    await start({ PUSH_MIN_INTERVAL_SECONDS: '10' });
+    const { endpoint } = await register();
+    const flush = () => api().post('/v1/push/maintenance/flush').set(h.auth);
+    await api().post(pathOf(endpoint)).send(stateChange()).expect(204);
+    await api().post(pathOf(endpoint)).send(stateChange()).expect(204);
+    await flush().expect(200, { due: 0 });
+    h.now.value = new Date(h.now.value.getTime() + 11_000);
+    await flush().expect(200, { due: 1 });
+    expect(android.sent.map((entry) => entry.notice)).toEqual([
+      { kind: 'mail', count: 1, locale: 'pl' },
+      { kind: 'mail', count: 1, locale: 'pl' },
+    ]);
+    await flush().expect(200, { due: 0 });
   });
 
   it('removes a device whose token the platform rejects', async () => {

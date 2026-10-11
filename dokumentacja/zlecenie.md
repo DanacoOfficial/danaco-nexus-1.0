@@ -97,6 +97,9 @@ nexus-mail/  (obszar roboczy: CLAUDE.md, PROGRESS.md, BLOCKERS.md, DECYZJE.md)
 └── nexus-mail-infra/     Docker Compose, Helm, Terraform, Nginx, DNS, monitoring, backup, DR
 ```
 
+Nota (11.10.2026, ADR-0073): układ powyżej to zlecenie z 29.09.2026. Katalog `nexus-mail-copilot/` jest teraz katalogiem `asystent`
+(bez bramy modeli, asystentem jest Nexus).
+
 Każde repozytorium: git, README, CHANGELOG, LICENSE, CODEOWNERS, `.github/workflows/`, `dokumentacja/`, linter,
 formater, testy. OpenAPI 3.1 generowane z NestJS; klienci TS generowani z kontraktu.
 

@@ -13,9 +13,9 @@
 # and obrazy.id (image IDs at build time).
 
 NEXUS_MAIL_STOS=infrastruktura/deploy/stos
-NEXUS_MAIL_OBRAZY=(control-plane admin-api web account-center admin stalwart-init)
+NEXUS_MAIL_OBRAZY=(control-plane admin-api web account-center admin stalwart-init assistant)
 # Workspaces of the deployed services: lint, types and unit tests run in each.
-NEXUS_MAIL_SKLADNIKI=(aplikacja serwer administracja)
+NEXUS_MAIL_SKLADNIKI=(aplikacja serwer administracja asystent)
 
 # Programs of the gate and of the image build. The full gate never skips a step for a missing program.
 sprawdz_parametry_aplikacji() {
@@ -105,6 +105,11 @@ sprawdz_stos_compose() {
     docker compose -p "nexus-mail-$etap" -f infrastruktura/compose/compose.yaml \
       -f infrastruktura/compose/compose.host.yaml -f "infrastruktura/compose/$nakladka" \
       --env-file "$robocze/$etap.env" --env-file "$robocze/obrazy.env" config --quiet
+    # The assistant overlay joins a stage whose settings name the Nexus API (stack.sh).
+    NEXUS_API_URL=https://nexus.example docker compose -p "nexus-mail-$etap" -f infrastruktura/compose/compose.yaml \
+      -f infrastruktura/compose/compose.host.yaml -f "infrastruktura/compose/$nakladka" \
+      -f infrastruktura/compose/compose.host-assistant.yaml \
+      --env-file "$robocze/$etap.env" --env-file "$robocze/obrazy.env" config --quiet
   done
 }
 
@@ -156,6 +161,7 @@ buduj_obraz() {
     control-plane) DOCKER_BUILDKIT=0 docker build "${etykiety[@]}" -t "$tag" serwer ;;
     stalwart-init) DOCKER_BUILDKIT=0 docker build "${etykiety[@]}" -t "$tag" -f serwer/docker/stalwart-init/Dockerfile serwer ;;
     admin-api) DOCKER_BUILDKIT=0 docker build "${etykiety[@]}" -t "$tag" administracja ;;
+    assistant) DOCKER_BUILDKIT=0 docker build "${etykiety[@]}" -t "$tag" asystent ;;
     *) DOCKER_BUILDKIT=0 docker build "${etykiety[@]}" --build-arg "APP=$nazwa" -t "$tag" aplikacja ;;
   esac
 }
@@ -236,7 +242,10 @@ dym_aplikacji() {
 
   obrazy="$(docker ps --filter "label=com.docker.compose.project=nexus-mail-$etap" \
     --format '{{.Label "com.docker.compose.service"}} {{.Image}}' 2>/dev/null || true)"
-  for usluga in control-plane admin-api web account-center admin; do
+  local uslugi=(control-plane admin-api web account-center admin)
+  # The assistant runs in the stages whose settings name the Nexus API (stack.sh).
+  if [ -n "$(port NEXUS_API_URL)" ]; then uslugi+=(assistant); fi
+  for usluga in "${uslugi[@]}"; do
     obraz="$(awk -v u="$usluga" '$1 == u { print $2 }' <<<"$obrazy")"
     oczekiwany="$(sed -n "s/^NEXUS_MAIL_OBRAZ_$(zmienna_obrazu "$usluga")=//p" "$stos/obrazy.env" 2>/dev/null)"
     if [ -n "$oczekiwany" ] && [ "$obraz" = "$oczekiwany" ]; then

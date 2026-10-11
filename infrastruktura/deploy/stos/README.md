@@ -20,7 +20,7 @@ na 127.0.0.1: produkcja 8910–8917, przedsionek 8900–8908 (`<etap>.env`); por
 
 ## Wersja
 
-Obrazy `nexus-mail/<usługa>:<znacznik>` (control-plane, admin-api, web, account-center, admin, stalwart-init)
+Obrazy `nexus-mail/<usługa>:<znacznik>` (control-plane, admin-api, web, account-center, admin, stalwart-init, assistant)
 oraz `nexus-mail/wersje/<znacznik>` z plikami Compose, ustawieniami etapów, `obrazy.env` i `obrazy.id`.
 Jednostka `danaco-nexus-mail@<etap>` uruchamia `stack.sh` z wersji, na którą wskazuje etap.
 
@@ -96,11 +96,15 @@ Plik `/etc/danaco/secrets/danaco-nexus-1.0/nexus-home/production/nexus-home.env`
   "nexus-mail-mobile": {
     "powrot": ["pl.danaco-core.nexus-mail://callback"],
     "wylogowanie": []
+  },
+  "nexus-mail-desktop": {
+    "powrot": ["pl.danaco-core.nexus-mail://callback"],
+    "wylogowanie": []
   }
 }
 ```
 
-Adres powrotu klienta mobilnego (RFC 8252, schemat własny w odwróconej domenie) musi być identyczny z tym, który buduje
+Adres powrotu klientów mobilnego i desktopowego (RFC 8252, schemat własny w odwróconej domenie) musi być identyczny z tym, który buduje
 `makeRedirectUri({ scheme: 'pl.danaco-core.nexus-mail', path: 'callback' })` w `aplikacja/apps/mobile/App.tsx`. Ten sam wpis
 (z adresami `https://test-poczta.danaco-nexus.pl/…` dla klientów web) trzeba dopisać w `…/nexus-home/staging/` — przedsionek też
 nie ma klienta `nexus-mail-mobile`. Po zmianie restart `danaco-nexus-home.service` (i instancji przedsionka). Wylogowanie

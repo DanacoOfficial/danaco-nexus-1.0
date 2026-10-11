@@ -109,6 +109,36 @@ export class ExternalAccountsStore {
     ]);
   }
 
+  /** Sealed credentials of every account after `afterId`, in the order of the identifiers, for the resealing job. */
+  async credentialsAfter(
+    afterId: string | null,
+    limit: number,
+  ): Promise<{ id: string; credentials: string }[]> {
+    const { rows } =
+      afterId === null
+        ? await this.db.query<{ id: string; credentials: string }>(
+            'SELECT id, credentials FROM external_accounts ORDER BY id LIMIT $1',
+            [limit],
+          )
+        : await this.db.query<{ id: string; credentials: string }>(
+            'SELECT id, credentials FROM external_accounts WHERE id > $1 ORDER BY id LIMIT $2',
+            [afterId, limit],
+          );
+    return rows;
+  }
+
+  /**
+   * Replaces sealed credentials only while they are still the ones that were read, so a token refresh that
+   * stored newer credentials in the meantime is not overwritten. The status of the account is left alone.
+   */
+  async resealCredentials(id: string, from: string, to: string): Promise<boolean> {
+    const result = await this.db.query(
+      'UPDATE external_accounts SET credentials = $3 WHERE id = $1 AND credentials = $2',
+      [id, from, to],
+    );
+    return Number(result.rowCount) > 0;
+  }
+
   async setStatus(id: string, status: ExternalAccountStatus): Promise<void> {
     await this.db.query('UPDATE external_accounts SET status = $2 WHERE id = $1', [id, status]);
   }

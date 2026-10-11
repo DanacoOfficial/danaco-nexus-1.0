@@ -1,4 +1,4 @@
-import { callJson, type Fetch, inBatches } from './http.js';
+import { type AccessTokenSource, callJson, type Fetch, inBatches, withRefreshedToken } from './http.js';
 import { htmlToText, snippetOf } from './mime.js';
 import {
   type Address,
@@ -79,7 +79,7 @@ function decodeCursor(cursor: string): string {
 
 export class GraphProvider implements MailProvider {
   constructor(
-    private readonly accessToken: () => Promise<string>,
+    private readonly accessToken: AccessTokenSource,
     private readonly fetchImpl: Fetch = fetch,
   ) {}
 
@@ -87,7 +87,9 @@ export class GraphProvider implements MailProvider {
     url: string,
     request: { method?: 'GET' | 'POST' | 'PATCH'; body?: unknown; headers?: Record<string, string> } = {},
   ): Promise<T | null> {
-    return callJson<T>(this.fetchImpl, url, { token: await this.accessToken(), ...request });
+    return withRefreshedToken(this.accessToken, (token) =>
+      callJson<T>(this.fetchImpl, url, { token, ...request }),
+    );
   }
 
   private async required<T>(url: string, headers?: Record<string, string>): Promise<T> {

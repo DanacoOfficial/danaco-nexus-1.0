@@ -1,4 +1,4 @@
-import { callJson, type Fetch, inBatches } from './http.js';
+import { type AccessTokenSource, callJson, type Fetch, inBatches, withRefreshedToken } from './http.js';
 import { composeRaw, htmlToText, parseAddressList, snippetOf } from './mime.js';
 import {
   type Address,
@@ -94,7 +94,7 @@ function labelChange(
 
 export class GmailProvider implements MailProvider {
   constructor(
-    private readonly accessToken: () => Promise<string>,
+    private readonly accessToken: AccessTokenSource,
     private readonly fetchImpl: Fetch = fetch,
   ) {}
 
@@ -102,7 +102,9 @@ export class GmailProvider implements MailProvider {
     path: string,
     request: { method?: 'GET' | 'POST'; body?: unknown } = {},
   ): Promise<T | null> {
-    return callJson<T>(this.fetchImpl, `${API}${path}`, { token: await this.accessToken(), ...request });
+    return withRefreshedToken(this.accessToken, (token) =>
+      callJson<T>(this.fetchImpl, `${API}${path}`, { token, ...request }),
+    );
   }
 
   private async required<T>(

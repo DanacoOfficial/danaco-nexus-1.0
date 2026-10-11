@@ -37,14 +37,17 @@ Wariant B: mechanizm JMAP push serwera poczty. Brama jest odbiorcą adresów `Pu
    poprawną dostawę, a 404 na adres, którego nie wydano. `StateChange` uruchamia wysyłkę do urządzenia.
 4. **Powiadomienie bez treści.** Platformie idzie stały tekst („Nowa wiadomość”, „Zmiana w kalendarzu”, „Nowe zmiany”, po polsku lub angielsku według `locale`,
    domyślnie po polsku) oraz `kind` i `count`. `count` to liczba zmian poczty od ostatniego wysłanego powiadomienia. Zmiany w odstępie krótszym niż
-   `PUSH_MIN_INTERVAL_SECONDS` (10 s) nie wysyłają osobnych powiadomień, tylko zwiększają licznik następnego.
+   `PUSH_MIN_INTERVAL_SECONDS` (10 s) nie wysyłają osobnych powiadomień, tylko zwiększają licznik następnego; zadanie `flush-push`
+   (`POST /v1/push/maintenance/flush`, co minutę) wysyła zaległe powiadomienie po upływie odstępu, więc ostatnia zmiana z serii nie czeka na kolejną.
+   Nową pocztą jest wyłącznie typ `EmailDelivery` (RFC 8621 §1.5); zmiana typu `Email` (przeczytanie, flaga, przeniesienie) daje powiadomienie „Nowe zmiany”.
+   Klient subskrybuje `EmailDelivery` i `CalendarEvent`.
 5. **Adaptery.** FCM HTTP v1 (`projects/{id}/messages:send`, token OAuth 2.0 z asercji RS256 konta usługi) i APNs po HTTP/2 z tokenem JWT ES256 klucza `.p8`.
    Poświadczenia to ścieżki plików sekretów (`PUSH_FCM_SERVICE_ACCOUNT_PATH`, `PUSH_APNS_KEY_PATH` z `PUSH_APNS_KEY_ID`, `PUSH_APNS_TEAM_ID`, `PUSH_APNS_TOPIC`),
    czytane przy starcie; wartości nie trafiają do logów ani do repozytorium. Token odrzucony przez platformę (FCM `UNREGISTERED`, APNs 410 lub `BadDeviceToken`) usuwa urządzenie.
 6. **Brak poświadczeń.** Proces startuje, wysyłka do tej platformy jest wyłączona, a dziennik zawiera wpis `push-disabled platform=… reason=…` (przy starcie),
    `push-registration-refused` (przy rejestracji) i `push-skipped` (raz na proces przy pominiętej dostawie). Zapisano to w `dokumentacja/blokady.md`.
-7. **Wylogowanie z Home.** Urządzenia sesji, która się zakończyła (`sid` w logout tokenie), i urządzenia konta wylogowanego wszędzie (`sub`, zarejestrowane przed
-   wylogowaniem) są usuwane razem z unieważnieniem tokenów poczty (ADR-0040).
+7. **Wylogowanie z Home.** Urządzenia sesji, która się zakończyła (`sid` w logout tokenie), są usuwane razem z unieważnieniem tokenów poczty tej sesji;
+   urządzenia konta wylogowanego wszędzie (logout token z samym `sub`, urządzenia zarejestrowane przed wylogowaniem) są usuwane z unieważnieniem tokenów całego konta (ADR-0040).
 8. **Trasy bramy.** `/v1/me/push-devices*` i `/v1/push/receive/*` kierują do płaszczyzny sterowania zarówno `Caddyfile` Compose (`infrastruktura/compose/caddy/Caddyfile`), jak i fragment `(danaco-nexus-mail)` bramy platformy (razem z `/v1/auth/backchannel-logout`); asystent natywnych klientów (`/v1/assistant/*`) ma trasę w obu.
 
 ## Zgodność z klientem

@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
+  isSnoozeKeyword,
   LEGAL_HOLD_PERMISSIONS,
   SHARE_RIGHTS,
+  snoozeWakeTime,
   spamScore,
   StalwartAdminClient,
   SUSPENDED_PERMISSIONS,
@@ -746,6 +748,70 @@ describe('credentials, lookups, actions, DKIM and queue', () => {
     await expect(admin.destroyEmailsBefore('a1', new Date(), 10)).rejects.toMatchObject({ type: 'protocol' });
     refuse = null;
     expect(await admin.destroyEmailsBefore('a1', new Date(), 10)).toBe(0);
+  });
+
+  it('reads the wake-up time of a snoozed message whatever the case of its keyword', () => {
+    expect(snoozeWakeTime(['$seen', '$snoozed', '$snooze-20261012T0800Z'])).toEqual(
+      new Date('2026-10-12T08:00:00Z'),
+    );
+    expect(snoozeWakeTime(['$SNOOZE-20261012t0800z', '$snooze-20261011T2230Z'])).toEqual(
+      new Date('2026-10-11T22:30:00Z'),
+    );
+    expect(snoozeWakeTime(['$snoozed', '$snooze-soon'])).toBeNull();
+    expect(isSnoozeKeyword('$Snoozed')).toBe(true);
+    expect(isSnoozeKeyword('$pinned')).toBe(false);
+  });
+
+  it('moves due snoozed messages to the Inbox as unread and leaves the others', async () => {
+    const updates: Record<string, Record<string, unknown>>[] = [];
+    const fetchDouble: typeof fetch = (input, init) => {
+      if (String(input).endsWith('/jmap/session')) return Promise.resolve(new Response('{}'));
+      const calls = (JSON.parse(String(init?.body)) as { methodCalls: [string, Record<string, unknown>][] })
+        .methodCalls;
+      const answer = (method: string, args: Record<string, unknown>): Record<string, unknown> => {
+        if (method === 'Mailbox/get')
+          return {
+            list: [
+              { id: 'S', name: 'snoozed', parentId: null },
+              { id: 'I', name: 'Inbox', parentId: null },
+            ],
+          };
+        if (method === 'Mailbox/query') return { ids: ['I'] };
+        if (method === 'Email/query') return { ids: ['m1', 'm2', 'm3'] };
+        if (method === 'Email/get')
+          return {
+            list: [
+              { id: 'm1', keywords: { $seen: true, $snoozed: true, '$snooze-20261011T0800Z': true } },
+              { id: 'm2', keywords: { $snoozed: true, '$snooze-20261012T0800Z': true } },
+              { id: 'm3', keywords: { $seen: true } },
+            ],
+          };
+        updates.push(args['update'] as Record<string, Record<string, unknown>>);
+        return {};
+      };
+      return Promise.resolve(
+        Response.json({
+          methodResponses: calls.map(([method, args], index) => [method, answer(method, args), `c${index}`]),
+        }),
+      );
+    };
+    const admin = new StalwartAdminClient({
+      baseUrl: 'http://h',
+      auth: { type: 'bearer', token: 't' },
+      fetch: fetchDouble,
+    });
+    expect(await admin.wakeSnoozedEmails('a1', new Date('2026-10-11T12:00:00Z'), 50)).toBe(1);
+    expect(updates).toEqual([
+      {
+        m1: {
+          'mailboxIds/S': null,
+          'mailboxIds/I': true,
+          'keywords/$seen': null,
+          'keywords/$snoozed': null,
+          'keywords/$snooze-20261011T0800Z': null,
+        },
+      },
+    ]);
   });
 
   it('accepts an existing transport', () => {
