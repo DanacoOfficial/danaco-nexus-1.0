@@ -17,7 +17,7 @@ from fastapi import Request
 from nexus_home.config import Settings
 from nexus_home.db import Database
 from nexus_home.models.konta import PortalUser
-from nexus_home.oidc.roszczenia import aplikacje_z_dostepem, plan_i_aktywnosc
+from nexus_home.oidc.roszczenia import aplikacje_z_dostepem, usluga_z_limitow
 from nexus_home.platnosci.uprawnienia import limity_uzytkownika
 
 PREFIKS_KLUCZA = "nxa_"
@@ -91,8 +91,9 @@ async def ocen_dostep(database: Database, owner: uuid.UUID, aplikacja: str) -> D
     if konto is None or not konto.active:
         powod = POWOD_KONTO_NIEZNANE if konto is None else POWOD_KONTO_NIEAKTYWNE
         return Dostep(owner, aplikacja, False, powod, False, None, None, False, [], 0, [], None, False, None)
-    usluga = await plan_i_aktywnosc(database, owner)
+    # Konto jest już odczytane i aktywne; subskrypcję czytamy raz, usługa wynika z tych samych limitów.
     obowiazujace = await limity_uzytkownika(database, str(owner))
+    usluga = usluga_z_limitow(obowiazujace)
     return Dostep(
         sub=owner,
         aplikacja=aplikacja,
