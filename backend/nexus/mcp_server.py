@@ -37,6 +37,7 @@ from nexus.storage import create_storage
 from nexus.tools import registry
 from nexus.tools.base import ToolCancelled, ToolContext, ToolError
 from nexus.tworczy.przegladarka import przegladarka
+from nexus.zdarzenia_sse import sprawdz_typ_zdarzenia
 
 logger = logging.getLogger("nexus.mcp")
 
@@ -98,6 +99,7 @@ class ToolServer:
         return self._incognito
 
     async def emit(self, event_type: str, data: dict[str, Any]) -> None:
+        sprawdz_typ_zdarzenia(event_type)
         async with self._database.session() as session:
             session.add(RunEvent(run_id=self._run_id, type=event_type, data=data))
         await self._events.notify(self._run_id)

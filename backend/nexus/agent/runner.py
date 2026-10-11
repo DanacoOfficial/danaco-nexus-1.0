@@ -64,6 +64,7 @@ from nexus.logging_setup import ustaw_kontekst
 from nexus.miejsce_code_cli import ZMIENNE_BEZ_KLUCZA_API
 from nexus.platnosci import kredyty, pulapy
 from nexus.storage import FileStorage, create_storage
+from nexus.zdarzenia_sse import sprawdz_typ_zdarzenia
 
 logger = logging.getLogger(__name__)
 
@@ -1332,7 +1333,8 @@ class AgentRunner:
     # --- zdarzenia i zapis -----------------------------------------------------------------
 
     async def emit(self, run_id: uuid.UUID, event_type: str, data: dict[str, Any]) -> None:
-        """Zapisuje zdarzenie przebiegu (odczytywane strumieniowo przez API)."""
+        """Zapisuje zdarzenie przebiegu (odczytywane strumieniowo przez API); typ musi być w schemacie SSE."""
+        sprawdz_typ_zdarzenia(event_type)
         async with self._db.session() as session:
             session.add(RunEvent(run_id=run_id, type=event_type, data=data))
         await self._events.notify(run_id)

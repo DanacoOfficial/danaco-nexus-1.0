@@ -8,6 +8,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import {
   api,
   ApiError,
+  FINAL_EVENTS,
   subscribeRun,
   UTRACONO_PODGLAD,
   type AssistantTurn,
@@ -84,7 +85,7 @@ export function useRozmowa({ onUnauthorized, onOpened, onListaZmieniona }: Opcje
             );
             return { ...current, turns };
           });
-          if (event.type === "run.completed" || event.type === "run.failed" || event.type === "run.cancelled") {
+          if (FINAL_EVENTS.has(event.type)) {
             setActiveRun(null);
             unsubscribe.current = null;
             // Dopisek, którego agent nie zdążył odebrać, otwiera na serwerze następne zadanie

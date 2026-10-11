@@ -19,6 +19,7 @@ from nexus.events import EventBus, channel
 from nexus.home import asystent
 from nexus.home.usluga import wymagaj_uslugi
 from nexus.limit_strumieni import LimitStrumieni
+from nexus.zdarzenia_sse import ZDARZENIA_KONCOWE
 
 router = APIRouter(
     prefix="/api/runs",
@@ -31,7 +32,7 @@ router = APIRouter(
     ],
 )
 
-FINAL_EVENTS = frozenset({"run.completed", "run.failed", "run.cancelled"})
+FINAL_EVENTS = ZDARZENIA_KONCOWE
 # Z Redisem strumień czeka na powiadomienie; baza jest i tak odczytywana co kilka sekund.
 WAIT_SECONDS = 5.0
 KEEPALIVE_SECONDS = 15.0

@@ -146,6 +146,9 @@ zbuduj_aplikacji() {
     rm -rf "$POROWNANIE"
     powiedz "--- ruff ---"
     "$KORZEN_KODU/.venv/bin/ruff" check backend >>"$DZIENNIK" 2>&1
+    powiedz "--- schemat zdarzeń SSE ---"
+    # Typy zdarzeń serwera, interfejsu WWW i Androida pochodzą z jednego schematu; rozjazd zatrzymuje bramkę.
+    "$KORZEN_KODU/.venv/bin/python" -I narzedzia/zdarzenia-sse/generuj.py --sprawdz >>"$DZIENNIK" 2>&1
     powiedz "--- shellcheck ---"
     # Wszystkie śledzone *.sh i skrypty bez rozszerzenia instalowane jako polecenia serwera.
     # Bramka na serwerze jest jedyną kontrolą przed wydaniem — GitHub nie uruchamia testów.

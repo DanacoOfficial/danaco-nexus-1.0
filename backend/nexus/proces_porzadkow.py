@@ -25,6 +25,7 @@ from nexus.dzierzawa import Dzierzawa
 from nexus.logging_setup import configure_logging
 from nexus.pula_polaczen import ROLA_POMOCNICZA, parametry_puli
 from nexus.storage import FileStorage, create_storage, file_keys
+from nexus.zdarzenia_sse import ZDARZENIA_KLUCZOWE
 
 logger = logging.getLogger("nexus.porzadki")
 
@@ -32,8 +33,6 @@ logger = logging.getLogger("nexus.porzadki")
 KLUCZ_DZIERZAWY = 7_314_229
 SPRAWDZANIE_DZIERZAWY_CO_SEKUND = 5.0
 PARTIA_ZDARZEN = 5000
-#: Zdarzenia, które zostają po okresie pełnej treści: początek i koniec przebiegu.
-ZDARZENIA_KLUCZOWE = ("run.started", "run.completed", "run.failed", "run.cancelled")
 #: Zapas ponad czas najdłuższego zadania, zanim katalog roboczy uznamy za porzucony.
 ZAPAS_KATALOGU_ROBOCZEGO = timedelta(hours=1)
 

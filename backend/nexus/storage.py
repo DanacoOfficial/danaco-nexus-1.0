@@ -11,7 +11,6 @@ import unicodedata
 import uuid
 from collections.abc import Callable, Iterator
 from pathlib import Path
-from types import TracebackType
 from typing import TYPE_CHECKING, BinaryIO, Protocol
 
 from nexus.db import StoredFile
@@ -107,9 +106,7 @@ class LocalFile:
     def __enter__(self) -> Path:
         return self.path
 
-    def __exit__(
-        self, typ: type[BaseException] | None, blad: BaseException | None, slad: TracebackType | None
-    ) -> None:
+    def __exit__(self, *_: object) -> None:
         self.release()
 
 

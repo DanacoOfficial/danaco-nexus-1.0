@@ -340,7 +340,14 @@ class Settings(BaseSettings):
     # z pobieranie_dir. Wyłączone do akceptacji nowych paczek (decyzje D04 i D22).
     pobieranie_z_wydania: bool = False
 
-    @field_validator("uzytkownicy_dir", "praca_dir", "nexus_cache_dir", "pobieranie_dir", mode="before")
+    @field_validator(
+        "uzytkownicy_dir",
+        "praca_dir",
+        "nexus_cache_dir",
+        "pobieranie_dir",
+        "aktualizacje_desktop_dir",
+        mode="before",
+    )
     @classmethod
     def _pusty_katalog_to_brak(cls, wartosc: object) -> object:
         """Pusta zmienna znaczy „jak dotąd, w data_dir”, a nie katalog bieżący (``Path("")``)."""
@@ -472,8 +479,19 @@ class Settings(BaseSettings):
     tworczy_translate_timeout_s: int = 300
     tworczy_translate_batch_chars: int = 6000
     # --- moduł rozszerzenie ---
-    # Najstarsza wersja rozszerzenia przeglądarki zgodna z serwerem (zwracana klientowi).
-    rozszerzenie_wersja_minimalna: str = "0.1.0"
+    # Najstarsze wersje klientów zgodne z serwerem (zwracane klientom: nexus.klienci). Wartości odpowiadają
+    # wersjom z manifestów i plików budowy; podnosi się je przy zmianie niezgodnej wstecz.
+    rozszerzenie_wersja_minimalna: str = "1.0.0"
+    desktop_wersja_minimalna: str = "1.0.0"
+    android_wersja_minimalna: str = "1.0.0"
+    # Aktualizacje Nexus Desktop (electron-updater, dostawca „generic”): katalog z latest.yml i instalatorami
+    # (nexus.api.modules.aktualizacje); puste = <data_dir>/aktualizacje/desktop.
+    aktualizacje_desktop_dir: Path | None = None
+
+    @property
+    def aktualizacje_dir(self) -> Path:
+        """Katalog plików kanału aktualizacji Nexus Desktop."""
+        return self.aktualizacje_desktop_dir or self.data_dir / "aktualizacje" / "desktop"
     # --- wydania ---
     # Magazyn wersji aplikacji (``releases/nexus``, dawniej ``nexus/wersje``) — ten sam, którego
     # skrypty wydań używają według repozytorium/wydania/nexus.conf. Pusty = wersje liczone
