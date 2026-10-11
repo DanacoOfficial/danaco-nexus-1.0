@@ -1,7 +1,8 @@
 # Bezpieczeństwo — raport
 
-Stan na 2026-09-30. **Brak otwartych znalezisk High/Critical** w kodzie, zależnościach, obrazach
-i konfiguracji usług.
+Wyniki skanów z 2026-09-30 (kod, zależności, obrazy, konfiguracja usług): brak otwartych znalezisk High/Critical w tamtym stanie. Skany nie są
+częścią bramki wydania — bramka lokalna (`infrastruktura/deploy/wydania/aplikacja.sh`) uruchamia lint, typy, testy z pokryciem, `make check`, testy
+integracyjne i dym Compose. Kod zmieniony po 2026-09-30 wymaga nowego skanu przed uznaniem tej tabeli za aktualną.
 
 ## Model zagrożeń i wymagania
 
@@ -24,10 +25,8 @@ i konfiguracji usług.
 ## Zabezpieczenia łańcucha dostaw
 
 - pnpm: `minimumReleaseAge` 1 doba, `blockExoticSubdeps`, `trustPolicy: no-downgrade`, jawne `allowBuilds`.
-- Akcje GitHub przypięte do SHA; actionlint w CI każdego repozytorium.
-- Obrazy: Trivy blokuje wydanie (`--exit-code 1`), podpis cosign (keyless, OIDC GitHub), `stalwart-cli`
-  pobierane z weryfikacją SHA-256.
-- Ochrona gałęzi `main` jako kod (`infrastruktura/terraform/github`): PR, CI, podpisane commity.
+- Obrazy budowane lokalnie przez `zbuduj.sh nexus-mail` na hoście danaco-nexus; `stalwart-cli` pobierane z weryfikacją SHA-256. Workflowów CI,
+  podpisu cosign i ochrony gałęzi jako kodu nie ma: repozytorium nie ma zdalnego, a Terraform usunięto (ADR-0034, ADR-0038).
 
 ## Zasady w kodzie
 

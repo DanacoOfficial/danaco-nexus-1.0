@@ -45,6 +45,15 @@ Zespół Nexus Mail (programiści i agenci) oraz bramka wydań Nexus Mail.
 | `0030-skrzynki-wspoldzielone.md` | ADR-0030: Skrzynki współdzielone organizacji | zespół (git) | tak |
 | `0031-konta-nexus-home.md` | ADR-0031: Konta Nexus Home zamiast Nexus Accounts | zespół (git) | tak |
 | `0032-jeden-adres-i-serwer-poczty-hosta.md` | ADR-0032: Jeden adres poczty i serwer poczty hosta danaco-nexus | zespół (git) | tak |
+| `0033-antyspam.md` | ADR-0033: Antyspam: ustawienia domyślne Stalwarta, greylisting wyłączony | zespół (git) | tak |
+| `0034-bez-helm-terraform-i-kopii.md` | ADR-0034: Bez Helm, Terraform i kopii zapasowych produkcji | zespół (git) | tak |
+| `0035-mta-sts-i-autokonfiguracja-domen-klientow.md` | ADR-0035: MTA-STS i autokonfiguracja klientów dla domen klientów | zespół (git) | tak |
+| `0036-plan-hosta-z-jednego-generatora.md` | ADR-0036: Plan serwera poczty hosta z jednego generatora, dwa etapy | zespół (git) | tak |
+| `0037-legal-hold-uprawnienia-serwera.md` | ADR-0037: Legal hold egzekwowany uprawnieniami serwera poczty | zespół (git) | tak |
+| `0038-bramka-lokalna-zamiast-ci.md` | ADR-0038: Bramka lokalna wydań zamiast CI | zespół (git) | tak |
+| `0039-raporty-dmarc-i-tls-rpt.md` | ADR-0039: Raporty zbiorcze DMARC i TLS-RPT | zespół (git) | tak |
+| `0040-wylogowanie-z-nexus-home.md` | ADR-0040: Wylogowanie z Nexus Home (back-channel logout) | zespół (git) | tak |
+| `0041-eksport-skrzynki.md` | ADR-0041: Eksport skrzynki w formacie mboxrd | zespół (git) | tak |
 
 ## Sprzątanie
 

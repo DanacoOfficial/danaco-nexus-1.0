@@ -28,4 +28,4 @@ Testy E2E desktop: WebDriver (`tauri-driver` + `WebKitWebDriver`) pod `Xvfb`.
 
 ## Konsekwencje
 
-Budowy Windows/macOS wyłącznie w CI na runnerach natywnych (`BLOCKERS.md`).
+Budowy Windows/macOS wyłącznie w CI na runnerach natywnych (`dokumentacja/blokady.md`).

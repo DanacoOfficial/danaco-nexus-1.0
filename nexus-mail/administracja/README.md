@@ -7,6 +7,17 @@ Decyzje: ADR-0025 w repozytorium koordynacji (role portalu, RBAC przed wykonanie
 | `packages/rbac`  | macierz ról (`owner`, `admin`, `helpdesk`, `auditor`) × operacji portalu, granica organizacji, nadawanie ról bez eskalacji                                                                                                                                  |
 | `apps/admin-api` | API portalu (NestJS, 127.0.0.1:13004): tokeny Nexus Home klienta `nexus-mail-admin` (odbiorca `nexus-mail`, zakres `nexus.mail`), role i audyt w PostgreSQL, operacje w płaszczyźnie sterowania tokenem usługi, profile kont z Nexus Home kluczem aplikacji |
 
+## Operacje i trasy
+
+Macierz ma 23 operacje: `users.read`, `users.lock`, `domains.read`, `domains.write`, `mailboxes.read`, `mailboxes.write`, `aliases.write`,
+`groups.write`, `shared.write`, `quotas.write`, `quarantine.read`, `quarantine.release`, `quarantine.write`, `policies.read`, `policies.write`,
+`legal-hold.write`, `trace.read`, `audit.read`, `monitoring.read`, `admins.manage`, `queue.read`, `queue.write`, `reports.read`
+(dokładna lista i role: `packages/rbac/src/rbac.ts`). Operacje `users.write` i `users.reset-mfa` usunięto: konta i MFA należą do Nexus Home.
+
+Trasy portalu poza organizacjami i użytkownikami: domeny (`dns`, `verify`, rotacja DKIM, usunięcie), raporty DMARC i TLS-RPT domeny, tworzenie i usuwanie
+skrzynek, `GET /v1/platform/monitoring`, `/platform/audit`, `/platform/queue` (z `DELETE /platform/queue/{id}`) i `/platform/admins` (role platformy).
+Kontrakt: `apps/admin-api/openapi.json`.
+
 ## Zasady
 
 - Każda operacja ma przypisaną operację z macierzy; organizacja celu pochodzi z danych celu (np. organizacja

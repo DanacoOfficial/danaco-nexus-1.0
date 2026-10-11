@@ -39,4 +39,4 @@ EWS dotyczy więc wyłącznie Exchange Server on-premises.
 
 ## Konsekwencje
 
-Testy kontraktowe Graph i Gmail na nagranych odpowiedziach; testy na żywych kontach → `BLOCKERS.md`.
+Testy kontraktowe Graph i Gmail na nagranych odpowiedziach; testy na żywych kontach → `dokumentacja/blokady.md`.

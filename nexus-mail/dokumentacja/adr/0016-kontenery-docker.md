@@ -23,7 +23,7 @@ kontenerów. Host jest produkcyjny, z UFW; partycja `/` ma 6,8 GB wolnego.
 Docker Engine 29 z pakietu dystrybucji, `data-root` `/danaco-nexus/danaco-cache/docker`, magazyn containerd
 `/danaco-nexus/danaco-cache/containerd`, domyślny adres publikacji `127.0.0.1`, logi `local` z rotacją.
 Testy integracyjne szybkiej pętli używają procesów natywnych (Stalwart, PostgreSQL, Valkey z plików
-binarnych na hoście) na portach z `CLAUDE.md`; `docker compose` jest ścieżką pełnego stosu i CI.
+binarnych na hoście) na portach z `CLAUDE.md`; `docker compose` jest ścieżką pełnego stosu i bramki lokalnej wydania.
 
 ## Konsekwencje
 
