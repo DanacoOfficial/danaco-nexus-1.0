@@ -183,8 +183,9 @@ services:
       postgres: { condition: service_healthy }
       control-plane: { condition: service_healthy }
 
-  # Periodic control-plane jobs: end-probations, sync-accounts and collect-reports hourly; apply-retention,
-  # purge-trace, purge-reports and advance-dkim daily.
+  # Periodic control-plane jobs: flush-push and wake-snoozed every minute; end-probations, sync-accounts and
+  # collect-reports hourly; apply-retention, apply-limits, purge-trace, purge-reports, advance-dkim and
+  # reseal-credentials daily.
   maintenance:
     <<: *service
     image: curlimages/curl:8.16.0
