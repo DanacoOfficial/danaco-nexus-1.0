@@ -20,7 +20,10 @@ import type { Request, Response } from 'express';
 import { z } from 'zod';
 import { bearerToken, type TokenVerifier } from './auth.js';
 import { PortalConflict, PortalDenied, PortalNotFound, type PortalService } from './portal.service.js';
+import { RATE_RULES, type RequestLimiter, Throttled } from './rate-limit.js';
 import { UpstreamError } from './upstream.js';
+
+export const LIMITER = Symbol('LIMITER');
 
 export const PORTAL = Symbol('PORTAL');
 export const VERIFIER = Symbol('VERIFIER');
@@ -94,6 +97,11 @@ const PlatformAuditQuery = z.object({
   limit: z.coerce.number().int().min(1).max(500).default(100),
   before: z.coerce.number().int().positive().optional(),
 });
+const SecurityEventsQuery = z.object({
+  from: z.iso.datetime({ offset: true }).optional(),
+  to: z.iso.datetime({ offset: true }).optional(),
+  limit: z.coerce.number().int().min(1).max(1000).default(200),
+});
 const QueueQuery = z.object({ limit: z.coerce.number().int().min(1).max(500).default(100) });
 const QueueId = z.string().regex(/^[A-Za-z0-9_-]{1,64}$/);
 
@@ -124,7 +132,9 @@ export class ProblemFilter implements ExceptionFilter {
     const [status, type, title] =
       error instanceof Unauthorized
         ? [401, 'unauthorized', 'Unauthorized']
-        : error instanceof Invalid
+        : error instanceof Throttled
+          ? [429, 'rate-limited', 'Too Many Requests']
+          : error instanceof Invalid
           ? [400, 'invalid-request', 'Bad Request']
           : error instanceof PortalDenied
             ? [403, 'forbidden', 'Forbidden']
@@ -154,8 +164,17 @@ export class ProblemFilter implements ExceptionFilter {
       .set({
         'content-type': 'application/problem+json',
         ...(status === 401 ? { 'www-authenticate': 'Bearer' } : {}),
+        ...(error instanceof Throttled ? { 'retry-after': String(error.retryAfterSeconds) } : {}),
       })
-      .send(JSON.stringify({ type: PROBLEM_BASE + type, title, status, instance }));
+      .send(
+        JSON.stringify({
+          type: PROBLEM_BASE + type,
+          title,
+          status,
+          instance,
+          ...(error instanceof Throttled ? { retryAfterSeconds: error.retryAfterSeconds } : {}),
+        }),
+      );
   }
 }
 
@@ -164,12 +183,21 @@ export class PortalController {
   constructor(
     @Inject(PORTAL) private readonly portal: PortalService,
     @Inject(VERIFIER) private readonly verify: TokenVerifier,
+    @Inject(LIMITER) private readonly limiter: RequestLimiter,
   ) {}
 
   private async subject(request: Request): Promise<string> {
+    const address = request.ip ?? 'unknown';
+    // Tokens that fail verification are counted per address, so guessing or replaying them is slowed down.
+    this.limiter.assertOpen(RATE_RULES.badToken, address);
     const token = bearerToken(request.headers.authorization);
     const subject = token ? await this.verify(token) : null;
-    if (!subject) throw new Unauthorized();
+    if (!subject) {
+      this.limiter.record(RATE_RULES.badToken, address);
+      throw new Unauthorized();
+    }
+    // The portal's web application calls from its own address, so the person is counted, not the caller.
+    this.limiter.take(RATE_RULES.person, subject);
     return subject;
   }
 
@@ -608,6 +636,14 @@ export class PortalController {
   async platformAudit(@Req() request: Request, @Query() query: unknown) {
     const { limit, before } = parse(PlatformAuditQuery, query);
     return this.portal.platformAudit(await this.subject(request), limit, before);
+  }
+
+  @Get('platform/security-events')
+  async securityEvents(@Req() request: Request, @Query() query: unknown) {
+    const input = parse(SecurityEventsQuery, query);
+    const to = input.to ?? new Date().toISOString();
+    const from = input.from ?? new Date(Date.parse(to) - DAY_MS).toISOString();
+    return this.portal.securityEvents(await this.subject(request), { from, to, limit: input.limit });
   }
 
   @Get('platform/queue')

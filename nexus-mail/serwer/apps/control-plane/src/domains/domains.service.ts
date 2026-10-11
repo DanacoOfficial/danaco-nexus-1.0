@@ -11,6 +11,7 @@ import {
 } from '@nexus-mail/dns-zone';
 import { type StalwartAdminClient, StalwartError } from '@nexus-mail/stalwart-client';
 import { randomBytes } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import { APP_CONFIG, type AppConfig } from '../config.js';
 import { ControlPlaneStore, type DkimKeyRow, type DomainRow } from '../database/store.js';
 import { mtaStsSettings } from '../discovery/discovery.service.js';
@@ -264,6 +265,19 @@ export class DomainsService {
     await this.store.deleteDomainOwner(name);
   }
 
+  /** PEM of the mail host's certificate for the DANE record, only in the zones of the platform's own domains. */
+  private daneCertificate(kind: DomainRow['kind']): string | null {
+    const path = this.config.DANE_CERTIFICATE_PATH;
+    if (!path || kind !== 'system') return null;
+    try {
+      return readFileSync(path, 'utf8');
+    } catch {
+      // A missing file must not take the DNS view down; the record is simply not offered.
+      this.logger.warn({ event: 'dane-certificate-unreadable' });
+      return null;
+    }
+  }
+
   async records(name: string): Promise<ZoneRecord[]> {
     const domain = await this.require(name);
     const keys = (await this.store.dkimKeys(domain.name)).filter((key) => key.stage !== 'retired');
@@ -287,7 +301,7 @@ export class DomainsService {
       tlsReportAddress: `tlsrpt@${this.config.REPORT_DOMAIN}`,
       webHost: this.config.WEB_HOST,
       bimiLogoUrl: null,
-      daneCertificatePem: null,
+      daneCertificatePem: this.daneCertificate(domain.kind),
       ownershipToken: domain.kind === 'customer' ? domain.ownershipToken : null,
     });
   }

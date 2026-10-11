@@ -53,6 +53,8 @@ export async function createApp(
   // Outlook autodiscover posts its request as XML.
   app.useBodyParser('text', { type: ['text/xml', 'application/xml'], limit: '16kb' });
   app.disable('x-powered-by');
+  // Without this the address of every caller behind the gateway is the gateway's own.
+  app.set('trust proxy', config.TRUSTED_PROXY_HOPS);
   return app;
 }
 

@@ -311,4 +311,22 @@ export const MIGRATIONS: readonly { id: string; sql: string }[] = [
       CREATE INDEX wkd_keys_owner ON wkd_keys (owner_subject);
     `,
   },
+  {
+    // Security log of the mail server (ADR-0093): sign-in failures, bans and abuse events from the webhook.
+    // No passwords, no message content; the account is the name the client tried, the address the one it came from.
+    id: '0015_security_events',
+    sql: `
+      CREATE TABLE security_events (
+        id bigserial PRIMARY KEY,
+        at timestamptz NOT NULL,
+        event text NOT NULL,
+        remote_ip text,
+        account text,
+        protocol text,
+        details jsonb NOT NULL DEFAULT '{}'::jsonb
+      );
+      CREATE INDEX security_events_at ON security_events (at DESC);
+      CREATE INDEX security_events_ip ON security_events (remote_ip);
+    `,
+  },
 ];

@@ -84,6 +84,16 @@ export interface SendingLimitTarget {
   limits: SendingLimits;
 }
 
+/** A sign-in failure, ban or abuse event reported by the mail server (ADR-0093). */
+export interface SecurityEvent {
+  at: Date;
+  event: string;
+  remoteIp: string | null;
+  account: string | null;
+  protocol: string | null;
+  details: Record<string, unknown>;
+}
+
 /** An OpenPGP public key published for one address (ADR-0078). */
 export interface WkdKeyRow {
   address: string;
@@ -787,6 +797,43 @@ export class ControlPlaneStore {
 
   async purgeTrace(olderThan: Date): Promise<number> {
     const result = await this.db.query('DELETE FROM message_trace WHERE at < $1', [olderThan]);
-    return Number(result.rowCount);
+    const events = await this.db.query('DELETE FROM security_events WHERE at < $1', [olderThan]);
+    return Number(result.rowCount) + Number(events.rowCount);
+  }
+
+  // Security log (ADR-0093)
+
+  async insertSecurityEvents(events: readonly SecurityEvent[]): Promise<void> {
+    for (const event of events) {
+      await this.db.query(
+        `INSERT INTO security_events (at, event, remote_ip, account, protocol, details)
+         VALUES ($1, $2, $3, $4, $5, $6)`,
+        [event.at, event.event, event.remoteIp, event.account, event.protocol, JSON.stringify(event.details)],
+      );
+    }
+  }
+
+  async securityEvents(query: { from: Date; to: Date; limit: number; remoteIp?: string }): Promise<SecurityEvent[]> {
+    const { rows } = await this.db.query<{
+      at: Date;
+      event: string;
+      remote_ip: string | null;
+      account: string | null;
+      protocol: string | null;
+      details: Record<string, unknown>;
+    }>(
+      `SELECT at, event, remote_ip, account, protocol, details FROM security_events
+       WHERE at >= $1 AND at < $2 AND ($3::text IS NULL OR remote_ip = $3)
+       ORDER BY at DESC, id DESC LIMIT $4`,
+      [query.from, query.to, query.remoteIp ?? null, query.limit],
+    );
+    return rows.map((row) => ({
+      at: asDate(row.at),
+      event: row.event,
+      remoteIp: row.remote_ip,
+      account: row.account,
+      protocol: row.protocol,
+      details: row.details,
+    }));
   }
 }
