@@ -46,7 +46,7 @@ async def wymagaj_home(request: Request) -> None:
             hashlib.sha256(podany.encode()).digest(), hashlib.sha256(oczekiwany.encode()).digest()
         )
     ):
-        raise BladNadzoru(403, "brak_uprawnien", "Nieprawidłowy sekret wywołania wewnętrznego.")
+        raise BladNadzoru(401, "sekret_niezgodny", "Nieprawidłowy sekret wywołania wewnętrznego.")
 
 
 router = APIRouter(

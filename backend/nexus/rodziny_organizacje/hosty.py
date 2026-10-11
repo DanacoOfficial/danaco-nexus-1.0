@@ -1,4 +1,4 @@
-"""Normalizacja nazw hostów filtra dziecka — te same reguły co ``NormalizeFilterHost`` w przeglądarce."""
+"""Normalizacja nazw hostów filtra dziecka do postaci hosta w przeglądarce (małe litery, punycode)."""
 
 from __future__ import annotations
 
@@ -29,6 +29,11 @@ def normalizuj_host(wartosc: str) -> str | None:
     else:
         return None
     host = host.removeprefix("www.")
+    try:
+        # Przeglądarka porównuje hosty w ASCII, więc nazwy z polskimi znakami trafiają do zasad jako punycode.
+        host = host.encode("idna").decode("ascii")
+    except UnicodeError:
+        return None
     if "." not in host or not _NAZWA_DNS.fullmatch(host):
         return None
     return host

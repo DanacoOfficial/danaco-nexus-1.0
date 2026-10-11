@@ -129,7 +129,8 @@ curl -s -u "$LOGIN:$HASLO_APLIKACJI" -X PROPFIND -H 'Depth: 1' "$WEBDAV_URL"    
   administratora organizacji (tylko nazwy z katalogu poniżej). Organizacja ma pierwszeństwo przed rodziną.
 - Konto dziecka w rodzinie dostaje `kind: "family"` i zasady złożone z ustawień rodzica: tryb blokady
   (`URLBlocklist` ze wskazanych stron) albo tryb listy dozwolonych (`URLBlocklist: ["*"]` z `URLAllowlist`
-  wskazanych stron; wpis „example.com” obejmuje też subdomeny), `ForceGoogleSafeSearch` i
+  wskazanych stron w postaci punycode oraz stron Nexus One `chrome://nexus-newtab`, `chrome://nexus-settings`
+  i `chrome://nexus-welcome`; wpis „example.com” obejmuje też subdomeny), `ForceGoogleSafeSearch` i
   `ForceYouTubeRestrict: 2` przy włączonym bezpiecznym wyszukiwaniu, `IncognitoModeAvailability: 1` przy włączonej
   blokadzie trybu incognito oraz zawsze `DeveloperToolsAvailability: 2`.
 - Punkt nie odpowiada 402: ograniczenia organizacji i rodziny nie mogą zależeć od płatności, a odpowiedź inna

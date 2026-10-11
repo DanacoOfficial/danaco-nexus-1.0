@@ -31,6 +31,9 @@ ROLA_RODZIC = "rodzic"
 ROLA_DZIECKO = "dziecko"
 TRYBY_FILTRA = ("blocklist", "allowlist")
 NAJDLUZSZA_NAZWA = 120
+# Strony Nexus One otwierane w karcie (nowa karta, powitanie, ustawienia); w trybie „tylko wskazane strony”
+# dziecko ma je zawsze, bo bez nich przeglądarka nie ma nawet strony startowej.
+STRONY_WEWNETRZNE_NEXUS_ONE = ("chrome://nexus-newtab", "chrome://nexus-settings", "chrome://nexus-welcome")
 
 
 @dataclass(frozen=True)
@@ -373,7 +376,7 @@ async def zasady_chromium(database: Database, konto: uuid.UUID) -> dict[str, Any
         wynik: dict[str, Any] = {"DeveloperToolsAvailability": 2}
         if zasady.tryb_filtra == "allowlist":
             wynik["URLBlocklist"] = ["*"]
-            wynik["URLAllowlist"] = list(zasady.hosty_dozwolone)
+            wynik["URLAllowlist"] = [*STRONY_WEWNETRZNE_NEXUS_ONE, *zasady.hosty_dozwolone]
         elif zasady.hosty_blokowane:
             wynik["URLBlocklist"] = list(zasady.hosty_blokowane)
         if zasady.bezpieczne_wyszukiwanie:

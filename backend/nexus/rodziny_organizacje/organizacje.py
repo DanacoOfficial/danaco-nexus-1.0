@@ -354,13 +354,42 @@ async def profil(database: Database, konto: uuid.UUID) -> dict[str, Any] | None:
 
 
 async def opusc_konto(session: AsyncSession, konto: uuid.UUID) -> None:
-    """Usunięcie konta w Home: członkostwo znika, a organizacja bez członków razem z zasadami."""
+    """Usunięcie konta w Home: członkostwo znika, a organizacja bez członków razem z zasadami.
+
+    Gdy konto było ostatnim administratorem, a w organizacji zostają inni członkowie, administratorem
+    zostaje członek o najdłuższym stażu (wpis w dzienniku nadzoru zapisuje jego konto, bo zdarzenia
+    usuwanego konta są kasowane).
+    """
     czlonek = await _czlonek(session, konto)
     await session.execute(
         delete(ZaproszenieDoOrganizacji).where(ZaproszenieDoOrganizacji.utworzyl_konto == konto)
     )
+    awansowany: CzlonekOrganizacji | None = None
     if czlonek is not None:
+        organizacja_id = czlonek.organizacja_id
+        if czlonek.rola == ROLA_ADMINISTRATOR and await _liczba_administratorow(session, organizacja_id) <= 1:
+            awansowany = await session.scalar(
+                select(CzlonekOrganizacji)
+                .where(
+                    CzlonekOrganizacji.organizacja_id == organizacja_id,
+                    CzlonekOrganizacji.konto_id != konto,
+                )
+                .order_by(CzlonekOrganizacji.dolaczyl_at, CzlonekOrganizacji.konto_id)
+                .limit(1)
+            )
+            if awansowany is not None:
+                awansowany.rola = ROLA_ADMINISTRATOR
         await session.execute(delete(CzlonekOrganizacji).where(CzlonekOrganizacji.konto_id == konto))
         await session.flush()
-        await _usun_pusta_organizacje(session, czlonek.organizacja_id)
+        await _usun_pusta_organizacje(session, organizacja_id)
     await dziennik.usun_konto(session, konto)
+    if czlonek is not None and awansowany is not None:
+        dziennik.zapisz(
+            session,
+            czlonek.organizacja_id,
+            awansowany.konto_id,
+            "organizacja_rola",
+            awansowany.konto_id,
+            rola=ROLA_ADMINISTRATOR,
+            powod="usuniecie_konta_ostatniego_administratora",
+        )

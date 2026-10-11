@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import uuid
-from collections.abc import AsyncIterator, Iterator
+from collections.abc import AsyncIterator, Awaitable, Iterator
 from pathlib import Path
 
 import pytest
@@ -63,7 +63,7 @@ async def rodzina_z_dzieckiem(baza: Database) -> tuple[Tozsamosc, Tozsamosc]:
     return rodzic, dziecko
 
 
-async def kod_bledu(zadanie) -> tuple[int, str]:  # type: ignore[no-untyped-def]
+async def kod_bledu(zadanie: Awaitable[object]) -> tuple[int, str]:
     with pytest.raises(BladNadzoru) as blad:
         await zadanie
     return blad.value.status, blad.value.kod
@@ -131,6 +131,11 @@ def test_sprawdz_zasady_wymaga_obiektu() -> None:
         ("[::1]", None),
         ("ftp://example.com", None),
         ("przykład ze spacją.pl", None),
+        ("Żółć.pl", "xn--kda4b0koi.pl"),
+        ("https://www.München.de/mapa", "xn--mnchen-3ya.de"),
+        ("xn--kda4b0koi.pl", "xn--kda4b0koi.pl"),
+        (f"{'a' * 64}.pl", None),
+        ("błąd..pl", None),
         ("", None),
     ],
 )
@@ -229,7 +234,13 @@ async def test_zasady_chromium_dziecka_w_trybie_listy_dozwolonych(baza: Database
     assert polityki == {
         "DeveloperToolsAvailability": 2,
         "URLBlocklist": ["*"],
-        "URLAllowlist": ["szkola.example", "wikipedia.org"],
+        "URLAllowlist": [
+            "chrome://nexus-newtab",
+            "chrome://nexus-settings",
+            "chrome://nexus-welcome",
+            "szkola.example",
+            "wikipedia.org",
+        ],
     }
 
 
@@ -480,6 +491,42 @@ async def test_usuniecie_dziecka_zostawia_rodzine(baza: Database, tmp_path: Path
     assert [c["rola"] for c in widok["czlonkowie"]] == ["rodzic"]
 
 
+async def test_usuniecie_konta_ostatniego_administratora_awansuje_najdluzszy_staz(
+    baza: Database, tmp_path: Path
+) -> None:
+    administrator, czlonek = await organizacja_z_czlonkiem(baza)
+    ustawienia = Settings(
+        data_dir=tmp_path / "dane",
+        database_url=f"sqlite+aiosqlite:///{(tmp_path / 'nexus.db').as_posix()}",
+        redis_url="",
+        qdrant_url="http://127.0.0.1:1",
+        agent_piaskownica=False,
+    )
+    await usun_dane_konta(ustawienia, baza, administrator.konto)
+    assert (await organizacje.stan(baza, czlonek))["organizacja"]["moja_rola"] == "administrator"
+    async with baza.session() as session:
+        zdarzenia = (await session.scalars(select(ZdarzenieNadzoru))).all()
+        awans = [z for z in zdarzenia if z.rodzaj == "organizacja_rola" and z.cel_id == czlonek.konto]
+        assert awans and awans[0].szczegoly["powod"] == "usuniecie_konta_ostatniego_administratora"
+        assert all(administrator.konto not in (z.konto_id, z.cel_id) for z in zdarzenia)
+
+
+async def test_usuniecie_konta_jedynego_czlonka_usuwa_organizacje(baza: Database, tmp_path: Path) -> None:
+    administrator = konto()
+    await organizacje.utworz(baza, administrator, "Firma")
+    ustawienia = Settings(
+        data_dir=tmp_path / "dane",
+        database_url=f"sqlite+aiosqlite:///{(tmp_path / 'nexus.db').as_posix()}",
+        redis_url="",
+        qdrant_url="http://127.0.0.1:1",
+        agent_piaskownica=False,
+    )
+    await usun_dane_konta(ustawienia, baza, administrator.konto)
+    async with baza.session() as session:
+        for model in (Organizacja, CzlonekOrganizacji, ZasadyOrganizacji):
+            assert await session.scalar(select(func.count()).select_from(model)) == 0
+
+
 # --- punkty wewnętrzne dla Nexus Home ---
 
 SEKRET = "sekret-wewnetrzny-testowy-0123456789"
@@ -517,8 +564,9 @@ def adres(sub: uuid.UUID, sciezka: str) -> str:
 
 def test_punkty_wewnetrzne_wymagaja_sekretu(client: TestClient) -> None:
     sub = uuid.uuid4()
-    assert client.get(adres(sub, "rodzina")).status_code == 403
-    assert client.get(adres(sub, "rodzina"), headers={"X-Nexus-Home-Sekret": "zly"}).status_code == 403
+    brak = client.get(adres(sub, "rodzina"))
+    assert brak.status_code == 401 and brak.json()["kod"] == "sekret_niezgodny"
+    assert client.get(adres(sub, "rodzina"), headers={"X-Nexus-Home-Sekret": "zly"}).status_code == 401
     odpowiedz = client.get(adres(sub, "rodzina"), headers=NAGLOWKI)
     assert odpowiedz.status_code == 200 and odpowiedz.json() == {"rodzina": None}
     assert odpowiedz.headers["cache-control"] == "no-store"
@@ -526,7 +574,7 @@ def test_punkty_wewnetrzne_wymagaja_sekretu(client: TestClient) -> None:
 
 def test_bez_pliku_sekretu_wszystko_jest_odrzucane(client: TestClient, tmp_path: Path) -> None:
     (tmp_path / "home-sekret-wewnetrzny").write_text("", encoding="utf-8")
-    assert client.get(adres(uuid.uuid4(), "rodzina"), headers={"X-Nexus-Home-Sekret": ""}).status_code == 403
+    assert client.get(adres(uuid.uuid4(), "rodzina"), headers={"X-Nexus-Home-Sekret": ""}).status_code == 401
 
 
 def test_przebieg_rodziny_przez_api(client: TestClient) -> None:
