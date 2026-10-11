@@ -277,6 +277,32 @@ export function MailView({ dark, onAssistant }: MailViewProps) {
     };
   }, [app.mailShortcuts]);
 
+  // Unread messages per category, for the numbers beside the categories in the navigation.
+  const [categoryCounts, setCategoryCounts] = useState<Record<string, number>>({});
+  useEffect(() => {
+    let current = true;
+    void Promise.all(
+      app.categories.map(async (category) => {
+        const page = await backend.source.page({
+          filter: {
+            operator: 'AND',
+            conditions: [{ hasKeyword: categoryKeyword(category.id) }, { notKeyword: '$seen' }],
+          },
+          limit: 1,
+        });
+        return [category.id, page.query.total ?? 0] as const;
+      }),
+    ).then(
+      (entries) => {
+        if (current) setCategoryCounts(Object.fromEntries(entries));
+      },
+      () => undefined,
+    );
+    return () => {
+      current = false;
+    };
+  }, [app.categories, backend, mailRevision]);
+
   const folderChange = async (work: () => Promise<unknown>) => {
     try {
       await work();
@@ -294,6 +320,7 @@ export function MailView({ dark, onAssistant }: MailViewProps) {
         onSelect={showFolder}
         onDropMessages={onMove}
         categories={app.categories}
+        categoryCounts={categoryCounts}
         onCategory={(name) => {
           setSearch(`label:"${name}"`);
           setSelected(null);
