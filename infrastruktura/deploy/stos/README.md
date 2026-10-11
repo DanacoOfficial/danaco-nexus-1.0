@@ -113,7 +113,7 @@ Kolejność wydania (każdy krok przez właściciela, żaden nie jest wykonywany
 5. Strona produktu: skopiowanie `repo/wydania.json` do `strona/nexus-one/wydania.json` w repozytorium Nexus Home
    i wydanie Home. Dopóki wykaz jest pusty, strona pokazuje pobieranie jako niedostępne.
 
-Wycofanie wydania Windows: w katalogu etapu ustaw `"pulled": true` we wpisie i wyślij `SIGHUP` do `nexus-one-<etap>-update-server-1`.
+Wycofanie wydania Windows: w katalogu etapu ustaw `"pulled": true` we wpisie (ponowna publikacja tej wersji zachowuje znacznik) i wyślij `SIGHUP` do `nexus-one-<etap>-update-server-1`.
 
 Jednorazowo klucz wydań CRX (ADR-0050):
 `openssl genrsa 4096 | openssl pkcs8 -topk8 -nocrypt -outform DER -out /etc/danaco/secrets/danaco-nexus-1.0/nexus-one/crx-wydania.der`

@@ -39,6 +39,21 @@ class CatalogTest(unittest.TestCase):
         self.assertEqual(releases[0]["full"]["size"], 3)
         self.assertEqual(releases[0]["installer"]["path"], "mini_installer.exe")
 
+    def test_omaha_keeps_a_withdrawn_version_withdrawn(self):
+        self.run_omaha("154.0.8037.1004", b"one")
+        catalog = self.dir / "releases.json"
+        withdrawn = json.loads(catalog.read_text())
+        withdrawn[0]["pulled"] = True
+        catalog.write_text(json.dumps(withdrawn))
+        releases = self.run_omaha("154.0.8037.1004", b"two")
+        self.assertEqual(len(releases), 1)
+        self.assertTrue(releases[0]["pulled"])
+        self.assertEqual(releases[0]["full"]["size"], 3)
+
+    def test_omaha_leaves_no_temporary_file(self):
+        self.run_omaha("154.0.8037.1004", b"one")
+        self.assertEqual(sorted(path.name for path in self.dir.glob("releases*")), ["releases.json"])
+
     def test_omaha_keeps_other_versions(self):
         self.run_omaha("154.0.8037.1003", b"a")
         releases = self.run_omaha("154.0.8037.1004", b"b")

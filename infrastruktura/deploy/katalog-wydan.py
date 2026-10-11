@@ -3,6 +3,7 @@
 
 omaha   adds a Windows build to the catalog read by the update server (releases.json of a stage,
         RELEASES_FILE in stos/compose.yaml); the shape is `Release` in update-server/src/omaha.ts.
+        Publishing a version again replaces its entry but keeps `pulled`.
 strona  adds files of a version to the download manifest (wydania.json) that the product page
         reads; it lists Windows and Linux files with sums, addresses and the user-facing changes.
 
@@ -38,27 +39,37 @@ def sha256_of(path: pathlib.Path) -> str:
     return digest.hexdigest()
 
 
+def write_atomically(path: pathlib.Path, text: str) -> None:
+    """The update server reloads the catalog on a signal: it must never read a half-written file."""
+    temporary = path.with_name(path.name + ".tmp")
+    temporary.write_text(text, encoding="utf-8")
+    temporary.replace(path)
+
+
 def omaha(args: argparse.Namespace) -> None:
     crx = pathlib.Path(args.crx)
     catalog = pathlib.Path(args.catalog)
     releases = read_list(catalog)
-    releases = [
-        r
-        for r in releases
-        if not (r["appid"] == args.appid and r["version"] == args.version and r["platform"] == "win")
-    ]
-    releases.append(
-        {
-            "appid": args.appid,
-            "version": args.version,
-            "channel": "stable",
-            "platform": "win",
-            "arch": "x64",
-            "full": {"url": args.url, "sha256": sha256_of(crx), "size": crx.stat().st_size},
-            "installer": {"path": "mini_installer.exe", "arguments": "--do-not-launch-chrome"},
-        }
-    )
-    catalog.write_text(json.dumps(releases, indent=2) + "\n", encoding="utf-8")
+
+    def same_build(release: dict) -> bool:
+        return release["appid"] == args.appid and release["version"] == args.version and release["platform"] == "win"
+
+    # A withdrawn build stays withdrawn when its files are published again.
+    pulled = any(release.get("pulled") for release in releases if same_build(release))
+    releases = [release for release in releases if not same_build(release)]
+    release = {
+        "appid": args.appid,
+        "version": args.version,
+        "channel": "stable",
+        "platform": "win",
+        "arch": "x64",
+        "full": {"url": args.url, "sha256": sha256_of(crx), "size": crx.stat().st_size},
+        "installer": {"path": "mini_installer.exe", "arguments": "--do-not-launch-chrome"},
+    }
+    if pulled:
+        release["pulled"] = True
+    releases.append(release)
+    write_atomically(catalog, json.dumps(releases, indent=2) + "\n")
     print(f"{len(releases)} release(s) in {catalog}")
 
 
@@ -104,7 +115,7 @@ def strona(args: argparse.Namespace) -> None:
             }
         )
     versions.sort(key=lambda v: version_key(v["wersja"]), reverse=True)
-    manifest.write_text(json.dumps({"wersje": versions}, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    write_atomically(manifest, json.dumps({"wersje": versions}, indent=2, ensure_ascii=False) + "\n")
     print(f"{len(versions)} version(s) in {manifest}")
 
 
