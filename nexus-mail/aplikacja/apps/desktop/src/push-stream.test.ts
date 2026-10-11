@@ -16,10 +16,16 @@ describe('startPushStream', () => {
     });
     const stopStream = startPushStream(
       client,
-      { types: ['Email'], onChange: (change) => changes.push(change), onConnection: (value) => connection.push(value) },
+      {
+        types: ['Email'],
+        onChange: (change) => changes.push(change),
+        onConnection: (value) => connection.push(value),
+      },
       { subscribe: subscribeStub as never, sleep: () => new Promise(() => undefined) },
     );
-    await vi.waitFor(() => { expect(connection).toEqual([true]); });
+    await vi.waitFor(() => {
+      expect(connection).toEqual([true]);
+    });
     handlers?.onStateChange({ '@type': 'StateChange', changed: { a: { Email: 's2' } } });
     expect(changes).toHaveLength(1);
     expect(subscribeStub.mock.calls[0]?.[1].types).toEqual(['Email']);
@@ -44,11 +50,22 @@ describe('startPushStream', () => {
     const stopStream = startPushStream(
       client,
       { types: '*', onChange: () => undefined, onConnection: (value) => connection.push(value) },
-      { subscribe: subscribeStub as never, sleep: (ms) => { sleeps.push(ms); return Promise.resolve(); }, random: () => 0.5 },
+      {
+        subscribe: subscribeStub as never,
+        sleep: (ms) => {
+          sleeps.push(ms);
+          return Promise.resolve();
+        },
+        random: () => 0.5,
+      },
     );
-    await vi.waitFor(() => { expect(connection).toEqual([false, true]); });
+    await vi.waitFor(() => {
+      expect(connection).toEqual([false, true]);
+    });
     finish?.();
-    await vi.waitFor(() => { expect(subscribeStub).toHaveBeenCalledTimes(3); });
+    await vi.waitFor(() => {
+      expect(subscribeStub).toHaveBeenCalledTimes(3);
+    });
     expect(connection.slice(0, 3)).toEqual([false, true, false]);
     expect(sleeps[0]).toBe(Math.floor(0.5 * 2000));
     stopStream();
@@ -57,10 +74,21 @@ describe('startPushStream', () => {
   it('closes a stream that opened after it was stopped', async () => {
     const stop = vi.fn();
     let resolveOpen: (value: () => void) => void = () => undefined;
-    const subscribeStub = vi.fn(() => new Promise<() => void>((resolve) => { resolveOpen = resolve; }));
-    const stopStream = startPushStream(client, { types: ['Email'], onChange: () => undefined, onConnection: () => undefined }, { subscribe: subscribeStub as never });
+    const subscribeStub = vi.fn(
+      () =>
+        new Promise<() => void>((resolve) => {
+          resolveOpen = resolve;
+        }),
+    );
+    const stopStream = startPushStream(
+      client,
+      { types: ['Email'], onChange: () => undefined, onConnection: () => undefined },
+      { subscribe: subscribeStub as never },
+    );
     stopStream();
     resolveOpen(stop);
-    await vi.waitFor(() => { expect(stop).toHaveBeenCalled(); });
+    await vi.waitFor(() => {
+      expect(stop).toHaveBeenCalled();
+    });
   });
 });

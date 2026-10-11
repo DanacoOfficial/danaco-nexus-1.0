@@ -38,7 +38,10 @@ export function UnreadWidget({ state }: { state: WidgetState }) {
         clickActionData={{ uri: COMPOSE_LINK }}
         accessibilityLabel={state.labels.compose}
       >
-        <TextWidget text={state.labels.compose} style={{ fontSize: 14, color: color('theme.accent.onFill') }} />
+        <TextWidget
+          text={state.labels.compose}
+          style={{ fontSize: 14, color: color('theme.accent.onFill') }}
+        />
       </FlexWidget>
     </FlexWidget>
   );

@@ -84,14 +84,21 @@ export function describeError(error: unknown): HumanError {
   }
   if (error instanceof JmapMethodError) return METHOD_ERRORS[error.type] ?? plain('errors.generic', true);
   if (error instanceof OidcError) {
-    return error.reason === 'discovery' ? plain('errors.discovery', true) : plain('errors.signInFailed', true);
+    return error.reason === 'discovery'
+      ? plain('errors.discovery', true)
+      : plain('errors.signInFailed', true);
   }
   if (error instanceof ComposeError) {
     switch (error.reason) {
       case 'no-recipient':
         return plain('errors.noRecipient');
       case 'invalid-recipients':
-        return { key: 'errors.invalidRecipients', params: { list: error.addresses.join(', ') }, retry: false, signIn: false };
+        return {
+          key: 'errors.invalidRecipients',
+          params: { list: error.addresses.join(', ') },
+          retry: false,
+          signIn: false,
+        };
       case 'no-identity':
         return plain('errors.noIdentity');
       case 'no-mailbox':

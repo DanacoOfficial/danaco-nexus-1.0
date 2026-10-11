@@ -2,7 +2,13 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { isPermissionGranted, requestPermission, sendNotification } from '@tauri-apps/plugin-notification';
 import { Button, CountBadge, EmptyState, Logo } from '@nexus-mail/design-system/web';
 import { logoMark } from '../../brand.js';
-import { type ClientTranslator, mailboxWithRole, type MailAccount, parseIcs, type MessageView } from '@nexus-mail/client-core';
+import {
+  type ClientTranslator,
+  mailboxWithRole,
+  type MailAccount,
+  parseIcs,
+  type MessageView,
+} from '@nexus-mail/client-core';
 import { AppServicesProvider, type AppServices } from '../../app-context.js';
 import type { ComposeSeed } from '@nexus-mail/client-core';
 import { parseEml } from '../../eml.js';
@@ -58,9 +64,12 @@ export function AppShell(props: AppShellProps) {
   }, [account]);
   const mailboxes = mailboxLoad.status === 'ready' ? mailboxLoad.data : [];
   const identities = identityLoad.status === 'ready' ? identityLoad.data.identities : [];
-  const ownAddress = identityLoad.status === 'ready' ? (identities[0]?.email ?? identityLoad.data.username) : '';
+  const ownAddress =
+    identityLoad.status === 'ready' ? (identities[0]?.email ?? identityLoad.data.username) : '';
 
-  const refreshMailboxes = useCallback(() => { setMailboxVersion((value) => value + 1); }, []);
+  const refreshMailboxes = useCallback(() => {
+    setMailboxVersion((value) => value + 1);
+  }, []);
 
   const settingsRef = useRef(settings);
   settingsRef.current = settings;
@@ -109,7 +118,9 @@ export function AppShell(props: AppShellProps) {
     void tauriShell.setCloseToTray(settings.closeToTray);
   }, [settings.closeToTray]);
 
-  const openCompose = useCallback((seed: ComposeSeed) => { void tauriShell.openCompose(seed); }, []);
+  const openCompose = useCallback((seed: ComposeSeed) => {
+    void tauriShell.openCompose(seed);
+  }, []);
 
   useEffect(() => {
     for (const item of incoming) {
@@ -152,34 +163,55 @@ export function AppShell(props: AppShellProps) {
     <AppServicesProvider value={services}>
       <div className="app-shell">
         <nav className="app-shell-nav" aria-label={t('app.navigation')}>
-          <div className="app-shell-brand"><Logo mark={logoMark} label="Nexus Mail" /></div>
+          <div className="app-shell-brand">
+            <Logo mark={logoMark} label="Nexus Mail" />
+          </div>
           {MODULES.map((id) => (
             <button
               key={id}
               type="button"
               className="app-shell-module"
               aria-current={module === id ? 'page' : undefined}
-              onClick={() => { setModule(id); }}
+              onClick={() => {
+                setModule(id);
+              }}
             >
               <span>{moduleName[id]}</span>
-              {id === 'mail' && inboxUnread ? <CountBadge count={inboxUnread} label={t('mail.unread')} /> : null}
+              {id === 'mail' && inboxUnread ? (
+                <CountBadge count={inboxUnread} label={t('mail.unread')} />
+              ) : null}
             </button>
           ))}
           <div className="app-shell-spacer" />
           <Button
             variant={assistantOpen ? 'primary' : 'ghost'}
-            onClick={() => { setAssistantOpen((open) => !open); }}
+            onClick={() => {
+              setAssistantOpen((open) => !open);
+            }}
           >
             {t('assistant.name')}
           </Button>
         </nav>
         <main className="app-shell-main">
-          {!online ? <p className="app-shell-offline" role="status">{t('app.offlineBanner')}</p> : null}
+          {!online ? (
+            <p className="app-shell-offline" role="status">
+              {t('app.offlineBanner')}
+            </p>
+          ) : null}
           <div className="app-shell-view">
             {mailboxLoad.status === 'failed' ? (
-              <EmptyState title={t(mailboxLoad.error.key, mailboxLoad.error.params)} action={<Button onClick={mailboxLoad.reload}>{t('actions.retry')}</Button>} />
+              <EmptyState
+                title={t(mailboxLoad.error.key, mailboxLoad.error.params)}
+                action={<Button onClick={mailboxLoad.reload}>{t('actions.retry')}</Button>}
+              />
             ) : module === 'mail' ? (
-              <MailView dark={dark} onAssistant={(view) => { setAssistantMessage(view); setAssistantOpen(true); }} />
+              <MailView
+                dark={dark}
+                onAssistant={(view) => {
+                  setAssistantMessage(view);
+                  setAssistantOpen(true);
+                }}
+              />
             ) : module === 'calendar' ? (
               <CalendarView />
             ) : module === 'tasks' ? (
@@ -195,11 +227,22 @@ export function AppShell(props: AppShellProps) {
         </main>
         {assistantOpen ? (
           <div className="app-shell-assistant">
-            <AssistantSidebar message={assistantMessage} onClose={() => { setAssistantOpen(false); }} />
+            <AssistantSidebar
+              message={assistantMessage}
+              onClose={() => {
+                setAssistantOpen(false);
+              }}
+            />
           </div>
         ) : null}
       </div>
-      <FileViewer file={file} dark={dark} onClose={() => { setFile(null); }} />
+      <FileViewer
+        file={file}
+        dark={dark}
+        onClose={() => {
+          setFile(null);
+        }}
+      />
     </AppServicesProvider>
   );
 }

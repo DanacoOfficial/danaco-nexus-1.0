@@ -54,7 +54,10 @@ export const tauriShell: Shell = {
   secretDelete: (name) => keychain(invoke<undefined>('secret_delete', { name })),
   openExternal: (url) => openUrl(url),
   uiReady: () => invoke<Incoming[]>('ui_ready'),
-  onIncoming: (handler) => listen<Incoming>('incoming', (event) => { handler(event.payload); }),
+  onIncoming: (handler) =>
+    listen<Incoming>('incoming', (event) => {
+      handler(event.payload);
+    }),
   openCompose: (seed) => invoke<string>('open_compose', { seed: JSON.stringify(seed) }),
   takeComposeSeed: async () => {
     const seed = await invoke<string | null>('take_compose_seed');

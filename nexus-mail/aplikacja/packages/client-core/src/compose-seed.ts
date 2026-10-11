@@ -49,7 +49,9 @@ export async function seedToFields(
       const email = await original(seed.emailId);
       const view = toMessageView(email);
       const list = (addresses: Email['to']) =>
-        (addresses ?? []).map((entry) => (entry.name ? `${entry.name} <${entry.email}>` : entry.email)).join(', ');
+        (addresses ?? [])
+          .map((entry) => (entry.name ? `${entry.name} <${entry.email}>` : entry.email))
+          .join(', ');
       return {
         draftId: email.id,
         fields: {

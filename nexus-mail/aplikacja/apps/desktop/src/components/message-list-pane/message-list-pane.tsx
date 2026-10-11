@@ -12,7 +12,13 @@ import {
   ToolbarButton,
 } from '@nexus-mail/design-system/web';
 
-import { type BulkAction, type FolderEntry, folderLabelKey, moveTargets, uiLabels } from '@nexus-mail/client-core';
+import {
+  type BulkAction,
+  type FolderEntry,
+  folderLabelKey,
+  moveTargets,
+  uiLabels,
+} from '@nexus-mail/client-core';
 import type { Email } from '@nexus-mail/jmap-client';
 import { useApp } from '../../app-context.js';
 import { FailureView } from '../state-views.js';

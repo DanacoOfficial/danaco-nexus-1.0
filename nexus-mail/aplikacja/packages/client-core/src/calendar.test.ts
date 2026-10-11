@@ -30,14 +30,24 @@ describe('durationSeconds', () => {
 
 describe('localToDate', () => {
   it('converts a wall clock time of a zone, summer and winter', () => {
-    expect(localToDate('2026-07-01T12:00:00', 'Europe/Warsaw').toISOString()).toBe('2026-07-01T10:00:00.000Z');
-    expect(localToDate('2026-01-01T12:00:00', 'Europe/Warsaw').toISOString()).toBe('2026-01-01T11:00:00.000Z');
+    expect(localToDate('2026-07-01T12:00:00', 'Europe/Warsaw').toISOString()).toBe(
+      '2026-07-01T10:00:00.000Z',
+    );
+    expect(localToDate('2026-01-01T12:00:00', 'Europe/Warsaw').toISOString()).toBe(
+      '2026-01-01T11:00:00.000Z',
+    );
     expect(localToDate('2026-01-01T12:00:00', 'UTC').toISOString()).toBe('2026-01-01T12:00:00.000Z');
   });
 
   it('keeps floating times and dates in the device zone', () => {
     const floating = localToDate('2026-03-05T08:30:00', null);
-    expect([floating.getFullYear(), floating.getMonth(), floating.getDate(), floating.getHours(), floating.getMinutes()]).toEqual([2026, 2, 5, 8, 30]);
+    expect([
+      floating.getFullYear(),
+      floating.getMonth(),
+      floating.getDate(),
+      floating.getHours(),
+      floating.getMinutes(),
+    ]).toEqual([2026, 2, 5, 8, 30]);
     expect(localToDate('2026-03-05', null).getHours()).toBe(0);
   });
 });
@@ -50,7 +60,9 @@ describe('eventInterval', () => {
   });
 
   it('marks all-day events and has no interval without a start', () => {
-    expect(eventInterval({ start: '2026-01-01T00:00:00', duration: 'P2D', showWithoutTime: true })?.allDay).toBe(true);
+    expect(
+      eventInterval({ start: '2026-01-01T00:00:00', duration: 'P2D', showWithoutTime: true })?.allDay,
+    ).toBe(true);
     expect(eventInterval({})).toBeNull();
   });
 });
@@ -83,8 +95,16 @@ describe('calendar ranges', () => {
     const at = (day: number, hour: number, length = 1, allDay = false) => ({
       interval: { start: new Date(2026, 9, day, hour), end: new Date(2026, 9, day, hour + length), allDay },
     });
-    const events = [at(12, 15), at(11, 22, 4), at(12, 9), at(13, 9), { interval: { start: new Date(2026, 9, 12), end: new Date(2026, 9, 12), allDay: false } }];
-    expect(eventsOnDay(events, new Date(2026, 9, 12)).map((event) => event.interval.start.getHours())).toEqual([22, 0, 9, 15]);
+    const events = [
+      at(12, 15),
+      at(11, 22, 4),
+      at(12, 9),
+      at(13, 9),
+      { interval: { start: new Date(2026, 9, 12), end: new Date(2026, 9, 12), allDay: false } },
+    ];
+    expect(
+      eventsOnDay(events, new Date(2026, 9, 12)).map((event) => event.interval.start.getHours()),
+    ).toEqual([22, 0, 9, 15]);
   });
 });
 
@@ -125,17 +145,33 @@ describe('eventFromForm', () => {
 
   it('counts the last day of an all-day event as part of it', () => {
     const event = eventFromForm(
-      { ...form, allDay: true, start: '2026-10-12', end: '2026-10-13', location: '', description: '', guests: [], repeat: 'none' },
+      {
+        ...form,
+        allDay: true,
+        start: '2026-10-12',
+        end: '2026-10-13',
+        location: '',
+        description: '',
+        guests: [],
+        repeat: 'none',
+      },
       'cal',
       'UTC',
     );
-    expect(event).toMatchObject({ start: '2026-10-12T00:00:00', timeZone: null, duration: 'P2D', showWithoutTime: true });
+    expect(event).toMatchObject({
+      start: '2026-10-12T00:00:00',
+      timeZone: null,
+      duration: 'P2D',
+      showWithoutTime: true,
+    });
     expect(event).not.toHaveProperty('participants');
     expect(event).not.toHaveProperty('recurrenceRule');
   });
 
   it('keeps seconds that are already there and writes zero length', () => {
-    expect(eventFromForm({ ...form, start: '2026-10-12T09:00:15', end: '2026-10-12T09:00:15' }, 'c', 'UTC')).toMatchObject({
+    expect(
+      eventFromForm({ ...form, start: '2026-10-12T09:00:15', end: '2026-10-12T09:00:15' }, 'c', 'UTC'),
+    ).toMatchObject({
       start: '2026-10-12T09:00:15',
       duration: 'PT0S',
     });
@@ -192,13 +228,31 @@ describe('formFromEvent', () => {
   });
 
   it('ends an all-day event on its last day', () => {
-    expect(formFromEvent({ id: 'e', calendarIds: {}, title: 'Urlop', start: '2026-10-12T00:00:00', duration: 'P2D', showWithoutTime: true })).toMatchObject({
+    expect(
+      formFromEvent({
+        id: 'e',
+        calendarIds: {},
+        title: 'Urlop',
+        start: '2026-10-12T00:00:00',
+        duration: 'P2D',
+        showWithoutTime: true,
+      }),
+    ).toMatchObject({
       start: '2026-10-12',
       end: '2026-10-13',
       allDay: true,
       repeat: 'none',
     });
-    expect(formFromEvent({ id: 'e', calendarIds: {}, title: 'Jeden', start: '2026-10-12T00:00:00', duration: 'PT0S', showWithoutTime: true })?.end).toBe('2026-10-12');
+    expect(
+      formFromEvent({
+        id: 'e',
+        calendarIds: {},
+        title: 'Jeden',
+        start: '2026-10-12T00:00:00',
+        duration: 'PT0S',
+        showWithoutTime: true,
+      })?.end,
+    ).toBe('2026-10-12');
   });
 
   it('has no form for an object without a start', () => {

@@ -15,9 +15,7 @@ export interface SanitizeResult {
 }
 
 export type SanitizerAnswer =
-  | { ready: true }
-  | { id: number; failed: true }
-  | { id: number; document: string; blockedRemote: number };
+  { ready: true } | { id: number; failed: true } | { id: number; document: string; blockedRemote: number };
 
 export function parseAnswer(raw: string): SanitizerAnswer | null {
   try {
@@ -50,7 +48,10 @@ export function sanitizerPage(script: string): string {
 /** Matches answers to waiting jobs; a job that gets no answer in time fails. */
 export class JobBoard {
   private next = 1;
-  private readonly waiting = new Map<number, { done: (result: SanitizeResult) => void; fail: (error: Error) => void }>();
+  private readonly waiting = new Map<
+    number,
+    { done: (result: SanitizeResult) => void; fail: (error: Error) => void }
+  >();
 
   start(): { id: number; result: Promise<SanitizeResult> } {
     const id = this.next++;

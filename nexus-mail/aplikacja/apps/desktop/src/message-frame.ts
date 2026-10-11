@@ -28,7 +28,10 @@ export interface RenderedFrame {
  */
 export async function renderMessageFrame(view: MessageView, options: FrameOptions): Promise<RenderedFrame> {
   if (view.html === null) {
-    return { document: frameDocument(textToHtml(view.text), options.imageOrigin, options.scheme), blockedRemote: 0 };
+    return {
+      document: frameDocument(textToHtml(view.text), options.imageOrigin, options.scheme),
+      blockedRemote: 0,
+    };
   }
   const inline = await inlineImageSources(view, view.html, options.download);
   const result = sanitizeEmailHtml(view.html, options.window, {

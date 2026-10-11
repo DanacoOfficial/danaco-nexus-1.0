@@ -43,7 +43,13 @@ function createStyles(theme: NativeTheme) {
       paddingHorizontal: space[4],
       paddingTop: space[3],
     },
-    title: { flex: 1, color: color.text, fontFamily: theme.fontFamily, fontSize: fontSize.xl, fontWeight: fontWeight.bold },
+    title: {
+      flex: 1,
+      color: color.text,
+      fontFamily: theme.fontFamily,
+      fontSize: fontSize.xl,
+      fontWeight: fontWeight.bold,
+    },
     tools: { flexDirection: 'row', gap: space[1] },
     search: { paddingHorizontal: space[4], paddingBottom: space[2] },
     bulk: { gap: space[2], padding: space[3], backgroundColor: color.selected },
@@ -92,14 +98,21 @@ export default function MailScreen() {
     [activeId, search, unreadOnly],
   );
   const backend = useMemo(
-    () => ({ source: repository.pageSource(), applyChange: (change: Parameters<typeof repository.change>[0]) => repository.change(change) }),
+    () => ({
+      source: repository.pageSource(),
+      applyChange: (change: Parameters<typeof repository.change>[0]) => repository.change(change),
+    }),
     [repository],
   );
   const list = useMessageList(backend, mailboxes, query, revision);
 
   useEffect(() => {
-    const timer = setTimeout(() => { setSearch(typed); }, 350);
-    return () => { clearTimeout(timer); };
+    const timer = setTimeout(() => {
+      setSearch(typed);
+    }, 350);
+    return () => {
+      clearTimeout(timer);
+    };
   }, [typed]);
 
   const problem = useCallback(
@@ -143,44 +156,103 @@ export default function MailScreen() {
   const open = useCallback(
     (email: Email) => {
       const drafts = mailboxWithRole(mailboxes, 'drafts');
-      if (drafts && email.mailboxIds[drafts.id] === true) router.push({ pathname: '/compose', params: { draft: email.id } });
+      if (drafts && email.mailboxIds[drafts.id] === true)
+        router.push({ pathname: '/compose', params: { draft: email.id } });
       else router.push({ pathname: '/message/[id]', params: { id: email.id, threadId: email.threadId } });
     },
     [mailboxes, router],
   );
 
-  const title = search.trim() !== '' ? t('mail.search') : active ? (folderLabelKey(active.role) ? t(folderLabelKey(active.role) ?? 'folders.inbox') : active.name) : t('modules.mail');
+  const title =
+    search.trim() !== ''
+      ? t('mail.search')
+      : active
+        ? folderLabelKey(active.role)
+          ? t(folderLabelKey(active.role) ?? 'folders.inbox')
+          : active.name
+        : t('modules.mail');
   const items = list.state.items;
 
   return (
     <Screen edges={['top']}>
       {!online ? <OfflineBanner /> : null}
       <View style={styles.header}>
-        <Text style={styles.title} accessibilityRole="header" numberOfLines={1}>{title}</Text>
+        <Text style={styles.title} accessibilityRole="header" numberOfLines={1}>
+          {title}
+        </Text>
         <View style={styles.tools}>
-          <Button title={t('folders.title')} variant="ghost" size="sm" onPress={() => { setPicker('folders'); }} />
-          <Button title={t('actions.search')} variant="ghost" size="sm" onPress={() => { setSearching((value) => !value); }} />
-          <Button title={t('modules.settings')} variant="ghost" size="sm" onPress={() => { router.push('/settings'); }} />
+          <Button
+            title={t('folders.title')}
+            variant="ghost"
+            size="sm"
+            onPress={() => {
+              setPicker('folders');
+            }}
+          />
+          <Button
+            title={t('actions.search')}
+            variant="ghost"
+            size="sm"
+            onPress={() => {
+              setSearching((value) => !value);
+            }}
+          />
+          <Button
+            title={t('modules.settings')}
+            variant="ghost"
+            size="sm"
+            onPress={() => {
+              router.push('/settings');
+            }}
+          />
         </View>
       </View>
       {searching ? (
         <View style={styles.search}>
-          <Input label={t('mail.search')} value={typed} placeholder={t('mail.searchPlaceholder')} onChangeText={setTyped} autoCapitalize="none" />
-          <Button title={t('mail.unreadOnly')} variant={unreadOnly ? 'primary' : 'secondary'} size="sm" onPress={() => { setUnreadOnly((value) => !value); }} />
+          <Input
+            label={t('mail.search')}
+            value={typed}
+            placeholder={t('mail.searchPlaceholder')}
+            onChangeText={setTyped}
+            autoCapitalize="none"
+          />
+          <Button
+            title={t('mail.unreadOnly')}
+            variant={unreadOnly ? 'primary' : 'secondary'}
+            size="sm"
+            onPress={() => {
+              setUnreadOnly((value) => !value);
+            }}
+          />
         </View>
       ) : null}
       {selecting ? (
         <View style={styles.bulk}>
-          <Text accessibilityLiveRegion="polite" style={styles.folderName}>{t('mail.selectedCount', { count: selected.size })}</Text>
+          <Text accessibilityLiveRegion="polite" style={styles.folderName}>
+            {t('mail.selectedCount', { count: selected.size })}
+          </Text>
           <View style={styles.bulkRow}>
             <Button title={t('mail.markRead')} size="sm" onPress={bulk('read')} />
             <Button title={t('mail.markUnread')} size="sm" onPress={bulk('unread')} />
             <Button title={t('mail.star')} size="sm" onPress={bulk('star')} />
             <Button title={t('actions.archive')} size="sm" onPress={bulk('archive')} />
-            <Button title={t('mail.moveTo')} size="sm" onPress={() => { setPicker('move'); }} />
+            <Button
+              title={t('mail.moveTo')}
+              size="sm"
+              onPress={() => {
+                setPicker('move');
+              }}
+            />
             <Button title={t('mail.reportSpam')} size="sm" onPress={bulk('spam')} />
             <Button title={t('actions.delete')} size="sm" variant="danger" onPress={bulk('delete')} />
-            <Button title={t('mail.clearSelection')} size="sm" variant="ghost" onPress={() => { setSelected(new Set()); }} />
+            <Button
+              title={t('mail.clearSelection')}
+              size="sm"
+              variant="ghost"
+              onPress={() => {
+                setSelected(new Set());
+              }}
+            />
           </View>
         </View>
       ) : null}
@@ -190,7 +262,10 @@ export default function MailScreen() {
         ) : list.state.loading && items.length === 0 ? (
           <LoadingState />
         ) : items.length === 0 ? (
-          <EmptyState title={search || unreadOnly ? t('mail.noResults') : t('mail.emptyTitle')} {...(search || unreadOnly ? {} : { description: t('mail.emptyDescription') })} />
+          <EmptyState
+            title={search || unreadOnly ? t('mail.noResults') : t('mail.emptyTitle')}
+            {...(search || unreadOnly ? {} : { description: t('mail.emptyDescription') })}
+          />
         ) : (
           <FlashList
             data={items}
@@ -202,21 +277,40 @@ export default function MailScreen() {
                 refreshing={refreshing}
                 onRefresh={() => {
                   setRefreshing(true);
-                  void refresh().finally(() => { setRefreshing(false); });
+                  void refresh().finally(() => {
+                    setRefreshing(false);
+                  });
                 }}
               />
             }
             renderItem={({ item }) => (
               <SwipeRow
-                start={{ label: t('actions.archive'), tone: 'accent', onTrigger: () => { void run('archive', [item]); } }}
-                end={{ label: t('actions.delete'), tone: 'danger', onTrigger: () => { void run('delete', [item]); } }}
+                start={{
+                  label: t('actions.archive'),
+                  tone: 'accent',
+                  onTrigger: () => {
+                    void run('archive', [item]);
+                  },
+                }}
+                end={{
+                  label: t('actions.delete'),
+                  tone: 'danger',
+                  onTrigger: () => {
+                    void run('delete', [item]);
+                  },
+                }}
               >
                 <MessageRow
                   email={item}
                   selected={selected.has(item.id)}
                   selecting={selecting}
-                  onPress={() => { if (selecting) toggle(item.id); else open(item); }}
-                  onLongPress={() => { toggle(item.id); }}
+                  onPress={() => {
+                    if (selecting) toggle(item.id);
+                    else open(item);
+                  }}
+                  onLongPress={() => {
+                    toggle(item.id);
+                  }}
                 />
               </SwipeRow>
             )}
@@ -224,19 +318,38 @@ export default function MailScreen() {
         )}
       </View>
       <View style={styles.compose} pointerEvents="box-none">
-        <Button title={t('actions.compose')} variant="primary" size="lg" onPress={() => { router.push('/compose'); }} />
+        <Button
+          title={t('actions.compose')}
+          variant="primary"
+          size="lg"
+          onPress={() => {
+            router.push('/compose');
+          }}
+        />
       </View>
-      <Sheet visible={picker !== null} onClose={() => { setPicker(null); }} title={picker === 'move' ? t('mail.moveTo') : t('folders.title')} closeLabel={t('actions.close')}>
+      <Sheet
+        visible={picker !== null}
+        onClose={() => {
+          setPicker(null);
+        }}
+        title={picker === 'move' ? t('mail.moveTo') : t('folders.title')}
+        closeLabel={t('actions.close')}
+      >
         {(picker === 'move' ? moveTargets(entries, []) : entries).map((entry) => (
           <View key={entry.id} style={[styles.folder, { paddingLeft: entry.depth * 16 }]}>
             <Button
-              title={folderLabelKey(entry.role) ? t(folderLabelKey(entry.role) ?? 'folders.inbox') : entry.name}
+              title={
+                folderLabelKey(entry.role) ? t(folderLabelKey(entry.role) ?? 'folders.inbox') : entry.name
+              }
               variant="ghost"
               onPress={() => {
                 if (picker === 'move') {
                   const targets = chosen();
                   setSelected(new Set());
-                  void list.apply(moveTo(targets, entry.id)).then(() => { toast.show({ title: t('mail.moved'), tone: 'success' }); void refresh(); }, problem);
+                  void list.apply(moveTo(targets, entry.id)).then(() => {
+                    toast.show({ title: t('mail.moved'), tone: 'success' });
+                    void refresh();
+                  }, problem);
                 } else {
                   setFolderId(entry.id);
                   setSearch('');
@@ -246,16 +359,28 @@ export default function MailScreen() {
                 setPicker(null);
               }}
             />
-            {picker === 'folders' && entry.unread > 0 ? <Text style={styles.folderCount}>{entry.unread}</Text> : null}
+            {picker === 'folders' && entry.unread > 0 ? (
+              <Text style={styles.folderCount}>{entry.unread}</Text>
+            ) : null}
           </View>
         ))}
         {picker === 'folders' && account ? (
-          <Button title={t('folders.new')} variant="secondary" onPress={() => { setPicker(null); setCreating(true); }} />
+          <Button
+            title={t('folders.new')}
+            variant="secondary"
+            onPress={() => {
+              setPicker(null);
+              setCreating(true);
+            }}
+          />
         ) : null}
       </Sheet>
       <Dialog
         visible={creating}
-        onClose={() => { setCreating(false); setNewName(''); }}
+        onClose={() => {
+          setCreating(false);
+          setNewName('');
+        }}
         title={t('folders.new')}
         closeLabel={t('actions.close')}
         footer={
@@ -267,7 +392,10 @@ export default function MailScreen() {
               const name = newName.trim();
               setCreating(false);
               setNewName('');
-              if (account) void account.mail.setMailboxes({ create: { folder: { name, parentId: null } } }).then(() => refresh(), problem);
+              if (account)
+                void account.mail
+                  .setMailboxes({ create: { folder: { name, parentId: null } } })
+                  .then(() => refresh(), problem);
             }}
           />
         }

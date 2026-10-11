@@ -27,7 +27,10 @@ export default function TabsLayout() {
           title: t('modules.mail'),
           headerShown: false,
           ...(unread > 0 ? { tabBarBadge: unread > 99 ? '99+' : unread } : {}),
-          tabBarAccessibilityLabel: unread > 0 ? `${t('modules.mail')}, ${t('mail.unreadCount', { count: unread })}` : t('modules.mail'),
+          tabBarAccessibilityLabel:
+            unread > 0
+              ? `${t('modules.mail')}, ${t('mail.unreadCount', { count: unread })}`
+              : t('modules.mail'),
         }}
       />
       <Tabs.Screen name="calendar" options={{ title: t('modules.calendar') }} />

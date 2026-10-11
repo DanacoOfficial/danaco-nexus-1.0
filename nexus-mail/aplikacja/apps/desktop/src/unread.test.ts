@@ -9,7 +9,14 @@ function setup(foreground = false, enabled = true) {
     setUnread: vi.fn(() => Promise.resolve()),
   };
   const translator = createClientTranslator('pl', 'UTC');
-  return { ports, tracker: new UnreadTracker(ports, () => translator, () => enabled) };
+  return {
+    ports,
+    tracker: new UnreadTracker(
+      ports,
+      () => translator,
+      () => enabled,
+    ),
+  };
 }
 
 describe('UnreadTracker', () => {

@@ -10,8 +10,19 @@ function createStyles(theme: NativeTheme) {
   const { color, space, fontSize, fontWeight } = theme;
   return {
     body: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: space[4], padding: space[6] },
-    title: { color: color.text, fontFamily: theme.fontFamily, fontSize: fontSize.xl, fontWeight: fontWeight.bold, textAlign: 'center' },
-    problem: { color: color.textDanger, fontFamily: theme.fontFamily, fontSize: fontSize.md, textAlign: 'center' },
+    title: {
+      color: color.text,
+      fontFamily: theme.fontFamily,
+      fontSize: fontSize.xl,
+      fontWeight: fontWeight.bold,
+      textAlign: 'center',
+    },
+    problem: {
+      color: color.textDanger,
+      fontFamily: theme.fontFamily,
+      fontSize: fontSize.md,
+      textAlign: 'center',
+    },
   } as const;
 }
 

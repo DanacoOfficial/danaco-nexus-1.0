@@ -37,12 +37,13 @@ describe('renderMessageFrame', () => {
     const { document, blockedRemote } = await renderMessageFrame(base, options);
     expect(document).toContain('&#60;b&#62;z&#60;/b&#62;');
     expect(document).toContain('<a href="https://x.pl">');
-    expect(document).toContain("img-src data: blob: nmimg://localhost");
+    expect(document).toContain('img-src data: blob: nmimg://localhost');
     expect(blockedRemote).toBe(0);
   });
 
   it('removes scripts and blocks remote images until allowed', async () => {
-    const html = '<p>Hej</p><script>alert(1)</script><img src="https://t.example/p.png" width="200" height="100">';
+    const html =
+      '<p>Hej</p><script>alert(1)</script><img src="https://t.example/p.png" width="200" height="100">';
     const blocked = await renderMessageFrame({ ...base, html }, options);
     expect(blocked.document).not.toContain('<script>');
     expect(blocked.document).not.toContain('https://t.example/p.png"');

@@ -3,7 +3,11 @@ import { useColorScheme } from 'react-native';
 import { getLocales } from 'expo-localization';
 import { themes } from '@nexus-mail/design-system/native';
 import { createNativeTheme, type NativeTheme, ThemeProvider } from '@nexus-mail/design-system/native-ui';
-import { type ClientMessageKey, type ClientTranslator, createClientTranslator } from '@nexus-mail/client-core';
+import {
+  type ClientMessageKey,
+  type ClientTranslator,
+  createClientTranslator,
+} from '@nexus-mail/client-core';
 import { createI18nBindings } from '@nexus-mail/i18n/react';
 import { createContext, useContext } from 'react';
 import { effectiveTheme, type ThemeName } from '../appearance';

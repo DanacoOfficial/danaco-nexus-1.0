@@ -36,7 +36,10 @@ describe('UpdateService', () => {
     const failing = setup(new Error('offline'));
     await failing.service.check();
     expect(failing.service.status.kind).toBe('failed');
-    const broken = setup({ version: '0.2.0', downloadAndInstall: () => Promise.reject(new Error('signature')) });
+    const broken = setup({
+      version: '0.2.0',
+      downloadAndInstall: () => Promise.reject(new Error('signature')),
+    });
     await broken.service.check();
     await broken.service.install();
     expect(broken.service.status.kind).toBe('failed');

@@ -26,7 +26,10 @@ const operation = (id: string, createdAt: number): PendingOperation => ({
 
 describe('SqliteStore objects', () => {
   it('stores, reads, updates and removes objects by type', async () => {
-    await store.put('Email', [{ id: 'a', subject: 'Jeden' }, { id: 'b', subject: 'Dwa' }]);
+    await store.put('Email', [
+      { id: 'a', subject: 'Jeden' },
+      { id: 'b', subject: 'Dwa' },
+    ]);
     await store.put('Mailbox', [{ id: 'a', name: 'Inbox' }]);
     expect(await store.get('Email', 'a')).toEqual({ id: 'a', subject: 'Jeden' });
     expect((await store.all('Email')).map((object) => object.id).sort()).toEqual(['a', 'b']);

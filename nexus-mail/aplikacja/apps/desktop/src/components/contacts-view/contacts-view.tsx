@@ -23,8 +23,12 @@ export function ContactsView() {
   const [form, setForm] = useState<ContactForm>(contactForm(null));
 
   useEffect(() => {
-    const timer = setTimeout(() => { setDebounced(query); }, 250);
-    return () => { clearTimeout(timer); };
+    const timer = setTimeout(() => {
+      setDebounced(query);
+    }, 250);
+    return () => {
+      clearTimeout(timer);
+    };
   }, [query]);
 
   const loaded = useLoad(async () => {
@@ -49,7 +53,9 @@ export function ContactsView() {
     const book = loaded.data.books.find((entry) => entry.isDefault) ?? loaded.data.books[0];
     if (!book) return;
     try {
-      await (await account.contacts()).save(contactInput(form, book.id), selected && selected !== 'new' ? selected.id : undefined);
+      await (
+        await account.contacts()
+      ).save(contactInput(form, book.id), selected && selected !== 'new' ? selected.id : undefined);
       setSelected(null);
       loaded.reload();
     } catch (error) {
@@ -68,18 +74,36 @@ export function ContactsView() {
     }
   };
 
-  const set = (patch: Partial<ContactForm>) => { setForm((current) => ({ ...current, ...patch })); };
+  const set = (patch: Partial<ContactForm>) => {
+    setForm((current) => ({ ...current, ...patch }));
+  };
 
   return (
     <section className="contacts-view" aria-label={t('contacts.title')}>
       <div className="contacts-view-list">
         <div className="contacts-view-tools">
-          <Input label={t('contacts.search')} type="search" value={query} onChange={(event) => { setQuery(event.target.value); }} />
-          <Button variant="primary" onClick={() => { choose('new'); }}>{t('contacts.new')}</Button>
+          <Input
+            label={t('contacts.search')}
+            type="search"
+            value={query}
+            onChange={(event) => {
+              setQuery(event.target.value);
+            }}
+          />
+          <Button
+            variant="primary"
+            onClick={() => {
+              choose('new');
+            }}
+          >
+            {t('contacts.new')}
+          </Button>
         </div>
         {loaded.status === 'loading' ? <LoadingView /> : null}
         {loaded.status === 'failed' ? <FailureView error={loaded.error} onRetry={loaded.reload} /> : null}
-        {loaded.status === 'ready' && loaded.data.cards.length === 0 ? <EmptyState title={t('contacts.empty')} /> : null}
+        {loaded.status === 'ready' && loaded.data.cards.length === 0 ? (
+          <EmptyState title={t('contacts.empty')} />
+        ) : null}
         {loaded.status === 'ready' ? (
           <ul className="contacts-view-cards">
             {loaded.data.cards.map((card) => {
@@ -89,8 +113,12 @@ export function ContactsView() {
                   <button
                     type="button"
                     className="contacts-view-card"
-                    aria-current={selected !== null && selected !== 'new' && selected.id === card.id ? 'true' : undefined}
-                    onClick={() => { choose(card); }}
+                    aria-current={
+                      selected !== null && selected !== 'new' && selected.id === card.id ? 'true' : undefined
+                    }
+                    onClick={() => {
+                      choose(card);
+                    }}
                   >
                     <Avatar name={contactName(card)} email={address} />
                     <span className="contacts-view-card-text">
@@ -106,18 +134,68 @@ export function ContactsView() {
       </div>
       <div className="contacts-view-detail">
         {selected ? (
-          <form className="contacts-view-form" onSubmit={(event) => { event.preventDefault(); void save(); }}>
-            <Input label={t('contacts.name')} value={form.name} onChange={(event) => { set({ name: event.target.value }); }} />
-            <Input label={t('contacts.email')} type="email" value={form.email} onChange={(event) => { set({ email: event.target.value }); }} />
-            <Input label={t('contacts.phone')} type="tel" value={form.phone} onChange={(event) => { set({ phone: event.target.value }); }} />
-            <Input label={t('contacts.organization')} value={form.organization} onChange={(event) => { set({ organization: event.target.value }); }} />
-            <Textarea label={t('contacts.note')} value={form.note} onChange={(event) => { set({ note: event.target.value }); }} />
+          <form
+            className="contacts-view-form"
+            onSubmit={(event) => {
+              event.preventDefault();
+              void save();
+            }}
+          >
+            <Input
+              label={t('contacts.name')}
+              value={form.name}
+              onChange={(event) => {
+                set({ name: event.target.value });
+              }}
+            />
+            <Input
+              label={t('contacts.email')}
+              type="email"
+              value={form.email}
+              onChange={(event) => {
+                set({ email: event.target.value });
+              }}
+            />
+            <Input
+              label={t('contacts.phone')}
+              type="tel"
+              value={form.phone}
+              onChange={(event) => {
+                set({ phone: event.target.value });
+              }}
+            />
+            <Input
+              label={t('contacts.organization')}
+              value={form.organization}
+              onChange={(event) => {
+                set({ organization: event.target.value });
+              }}
+            />
+            <Textarea
+              label={t('contacts.note')}
+              value={form.note}
+              onChange={(event) => {
+                set({ note: event.target.value });
+              }}
+            />
             <div className="contacts-view-actions">
-              <Button type="submit" variant="primary" disabled={isContactEmpty(form)}>{t('actions.save')}</Button>
+              <Button type="submit" variant="primary" disabled={isContactEmpty(form)}>
+                {t('actions.save')}
+              </Button>
               {form.email ? (
-                <Button onClick={() => { openCompose({ kind: 'fields', fields: { to: form.email } }); }}>{t('contacts.write')}</Button>
+                <Button
+                  onClick={() => {
+                    openCompose({ kind: 'fields', fields: { to: form.email } });
+                  }}
+                >
+                  {t('contacts.write')}
+                </Button>
               ) : null}
-              {selected !== 'new' ? <Button variant="danger" onClick={() => void remove()}>{t('contacts.delete')}</Button> : null}
+              {selected !== 'new' ? (
+                <Button variant="danger" onClick={() => void remove()}>
+                  {t('contacts.delete')}
+                </Button>
+              ) : null}
             </div>
           </form>
         ) : (

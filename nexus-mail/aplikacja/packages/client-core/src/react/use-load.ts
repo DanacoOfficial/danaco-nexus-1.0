@@ -2,12 +2,13 @@ import { type DependencyList, useCallback, useEffect, useRef, useState } from 'r
 import { describeError, type HumanError } from '../errors.js';
 
 export type Loaded<T> =
-  | { status: 'loading' }
-  | { status: 'ready'; data: T }
-  | { status: 'failed'; error: HumanError };
+  { status: 'loading' } | { status: 'ready'; data: T } | { status: 'failed'; error: HumanError };
 
 /** Loads on mount and when `deps` change; `reload` loads again and keeps the shown data until the answer comes. */
-export function useLoad<T>(loader: () => Promise<T>, deps: DependencyList): Loaded<T> & { reload: () => void } {
+export function useLoad<T>(
+  loader: () => Promise<T>,
+  deps: DependencyList,
+): Loaded<T> & { reload: () => void } {
   const [state, setState] = useState<Loaded<T>>({ status: 'loading' });
   const [round, setRound] = useState(0);
   const latest = useRef(0);

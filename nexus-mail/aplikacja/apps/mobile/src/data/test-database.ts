@@ -12,7 +12,8 @@ export function memoryDatabase(): SqlDatabase {
       return Promise.resolve();
     },
     runAsync: (source, params: Bind[]) => Promise.resolve(database.prepare(source).run(...params)),
-    getAllAsync: <T>(source: string, params: Bind[]) => Promise.resolve(database.prepare(source).all(...params) as T[]),
+    getAllAsync: <T>(source: string, params: Bind[]) =>
+      Promise.resolve(database.prepare(source).all(...params) as T[]),
     getFirstAsync: <T>(source: string, params: Bind[]) =>
       Promise.resolve((database.prepare(source).get(...params) as T | undefined) ?? null),
   };

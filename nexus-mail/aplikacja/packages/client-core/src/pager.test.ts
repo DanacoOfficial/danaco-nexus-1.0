@@ -12,7 +12,14 @@ function source(all: string[]) {
       requests.push(request);
       const ids = all.slice(request.position ?? 0, (request.position ?? 0) + request.limit);
       return Promise.resolve({
-        query: { accountId: 'a', queryState: 'q', canCalculateChanges: false, position: request.position ?? 0, ids, total: all.length },
+        query: {
+          accountId: 'a',
+          queryState: 'q',
+          canCalculateChanges: false,
+          position: request.position ?? 0,
+          ids,
+          total: all.length,
+        },
         emails: { accountId: 'a', state: 's', list: ids.map(email), notFound: [] },
       });
     },
@@ -48,7 +55,13 @@ describe('MessagePager', () => {
       {
         page: () =>
           Promise.resolve({
-            query: { accountId: 'a', queryState: 'q', canCalculateChanges: false, position: 0, ids: ['1', 'gone', '1'] },
+            query: {
+              accountId: 'a',
+              queryState: 'q',
+              canCalculateChanges: false,
+              position: 0,
+              ids: ['1', 'gone', '1'],
+            },
             emails: { accountId: 'a', state: 's', list: [email('1')], notFound: ['gone'] },
           }),
       },
@@ -71,7 +84,10 @@ describe('MessagePager', () => {
 });
 
 describe('listFilter', () => {
-  const mailboxes = [{ id: 'm1', name: 'Praca', role: null }, { id: 'm2', name: 'Inbox', role: 'inbox' }] as Pick<Mailbox, 'id' | 'name' | 'role'>[];
+  const mailboxes = [
+    { id: 'm1', name: 'Praca', role: null },
+    { id: 'm2', name: 'Inbox', role: 'inbox' },
+  ] as Pick<Mailbox, 'id' | 'name' | 'role'>[];
   const now = new Date('2026-10-11T10:00:00Z');
 
   it('is empty for no constraints', () => {
@@ -79,7 +95,9 @@ describe('listFilter', () => {
   });
 
   it('uses a single condition as it is', () => {
-    expect(listFilter({ mailboxId: 'm1', search: '', unreadOnly: false }, mailboxes, now)).toEqual({ inMailbox: 'm1' });
+    expect(listFilter({ mailboxId: 'm1', search: '', unreadOnly: false }, mailboxes, now)).toEqual({
+      inMailbox: 'm1',
+    });
   });
 
   it('combines folder, unread switch and search', () => {
@@ -90,7 +108,11 @@ describe('listFilter', () => {
   });
 
   it('resolves in: to a folder by role or name', () => {
-    expect(listFilter({ mailboxId: null, search: 'in:praca', unreadOnly: false }, mailboxes, now)).toEqual({ inMailbox: 'm1' });
-    expect(listFilter({ mailboxId: null, search: 'in:inbox', unreadOnly: false }, mailboxes, now)).toEqual({ inMailbox: 'm2' });
+    expect(listFilter({ mailboxId: null, search: 'in:praca', unreadOnly: false }, mailboxes, now)).toEqual({
+      inMailbox: 'm1',
+    });
+    expect(listFilter({ mailboxId: null, search: 'in:inbox', unreadOnly: false }, mailboxes, now)).toEqual({
+      inMailbox: 'm2',
+    });
   });
 });

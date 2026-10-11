@@ -50,7 +50,12 @@ describe('parseIcs', () => {
         'BEGIN:VEVENT\nDTSTART;VALUE=DATE:20261012\nDTEND;VALUE=DATE:20261014\nRRULE:FREQ=YEARLY;UNTIL=20301012\nEND:VEVENT',
       ].join('\n'),
     );
-    expect(utc).toMatchObject({ timeZone: 'UTC', duration: 'PT1H', start: '2026-10-12T09:00:00', method: null });
+    expect(utc).toMatchObject({
+      timeZone: 'UTC',
+      duration: 'PT1H',
+      start: '2026-10-12T09:00:00',
+      method: null,
+    });
     expect(floating).toMatchObject({ timeZone: null, duration: 'PT45M' });
     expect(allDay).toMatchObject({ allDay: true, start: '2026-10-12', duration: 'P2D' });
     expect(allDay?.recurrence?.until).toBe('2030-10-12T00:00:00');
@@ -94,8 +99,19 @@ describe('toEventInput', () => {
       duration: 'PT1H30M',
       locations: { l1: { name: 'Sala 2' } },
       participants: {
-        p1: { '@type': 'Participant', name: 'Jan K.', calendarAddress: 'mailto:jan@x.pl', roles: { attendee: true }, participationStatus: 'accepted' },
-        p2: { '@type': 'Participant', calendarAddress: 'mailto:ola@x.pl', roles: { attendee: true }, participationStatus: 'needs-action' },
+        p1: {
+          '@type': 'Participant',
+          name: 'Jan K.',
+          calendarAddress: 'mailto:jan@x.pl',
+          roles: { attendee: true },
+          participationStatus: 'accepted',
+        },
+        p2: {
+          '@type': 'Participant',
+          calendarAddress: 'mailto:ola@x.pl',
+          roles: { attendee: true },
+          participationStatus: 'needs-action',
+        },
       },
       organizerCalendarAddress: 'mailto:anna@x.pl',
       uid: 'abc-123',
@@ -104,7 +120,9 @@ describe('toEventInput', () => {
   });
 
   it('marks all-day events and keeps a rule that ends at a date', () => {
-    const [event] = parseIcs('BEGIN:VEVENT\nDTSTART;VALUE=DATE:20261012\nRRULE:FREQ=DAILY;UNTIL=20261020\nEND:VEVENT');
+    const [event] = parseIcs(
+      'BEGIN:VEVENT\nDTSTART;VALUE=DATE:20261012\nRRULE:FREQ=DAILY;UNTIL=20261020\nEND:VEVENT',
+    );
     expect(toEventInput(event!, 'c')).toMatchObject({
       start: '2026-10-12T00:00:00',
       timeZone: null,
@@ -114,7 +132,9 @@ describe('toEventInput', () => {
   });
 
   it('maps unknown participation to needs-action', () => {
-    const [event] = parseIcs('BEGIN:VEVENT\nDTSTART:20261012T090000\nATTENDEE;PARTSTAT=WEIRD:mailto:a@x.pl\nEND:VEVENT');
+    const [event] = parseIcs(
+      'BEGIN:VEVENT\nDTSTART:20261012T090000\nATTENDEE;PARTSTAT=WEIRD:mailto:a@x.pl\nEND:VEVENT',
+    );
     expect(toEventInput(event!, 'c').participants?.['p1']?.participationStatus).toBe('needs-action');
   });
 });

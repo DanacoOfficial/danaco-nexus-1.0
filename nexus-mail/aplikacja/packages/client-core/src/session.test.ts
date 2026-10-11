@@ -153,7 +153,9 @@ describe('Session shared between windows', () => {
   it('does not spend the refresh token again when another window renewed an expired token', async () => {
     const store = memoryStore();
     const lock = serialLock();
-    const refresh = vi.fn().mockResolvedValue({ accessToken: 'a2', refreshToken: 'r2', expiresAt: NOW + 600_000 });
+    const refresh = vi
+      .fn()
+      .mockResolvedValue({ accessToken: 'a2', refreshToken: 'r2', expiresAt: NOW + 600_000 });
     const first = new Session(store, refresh, () => NOW, lock);
     const second = new Session(store, refresh, () => NOW, lock);
     await first.save({ accessToken: 'a1', refreshToken: 'r1', expiresAt: NOW + 1_000 });
@@ -164,7 +166,9 @@ describe('Session shared between windows', () => {
   it('takes the token another window renewed after the server rejected the old one', async () => {
     const store = memoryStore();
     const lock = serialLock();
-    const refresh = vi.fn().mockResolvedValue({ accessToken: 'a2', refreshToken: 'r2', expiresAt: NOW + 600_000 });
+    const refresh = vi
+      .fn()
+      .mockResolvedValue({ accessToken: 'a2', refreshToken: 'r2', expiresAt: NOW + 600_000 });
     const first = new Session(store, refresh, () => NOW, lock);
     const second = new Session(store, refresh, () => NOW, lock);
     await first.save({ accessToken: 'a1', refreshToken: 'r1', expiresAt: NOW + 600_000 });
@@ -186,10 +190,15 @@ describe('Session shared between windows', () => {
   it('is signed out when the store was cleared while waiting for the lock', async () => {
     const store = memoryStore();
     const refresh = vi.fn();
-    const session = new Session(store, refresh, () => NOW, async (work) => {
-      store.items.clear();
-      return work();
-    });
+    const session = new Session(
+      store,
+      refresh,
+      () => NOW,
+      async (work) => {
+        store.items.clear();
+        return work();
+      },
+    );
     await session.save({ accessToken: 'a1', refreshToken: 'r1', expiresAt: NOW + 1_000 });
     expect(await session.accessToken()).toBeNull();
     expect(refresh).not.toHaveBeenCalled();

@@ -1,11 +1,4 @@
-import {
-  bearer,
-  CalendarApi,
-  ContactsApi,
-  JmapClient,
-  MailApi,
-  NotesApi,
-} from '@nexus-mail/jmap-client';
+import { bearer, CalendarApi, ContactsApi, JmapClient, MailApi, NotesApi } from '@nexus-mail/jmap-client';
 import { SignedOutError } from './errors.js';
 
 /** Source of the mail server token; null when the person has to sign in again. */
@@ -25,7 +18,11 @@ export class MailAccount {
     readonly mail: MailApi,
   ) {}
 
-  static async open(sessionUrl: string, token: MailTokenSource, fetchImpl?: typeof fetch): Promise<MailAccount> {
+  static async open(
+    sessionUrl: string,
+    token: MailTokenSource,
+    fetchImpl?: typeof fetch,
+  ): Promise<MailAccount> {
     const client = new JmapClient({
       sessionUrl,
       authorization: bearer(async (forceRefresh) => {

@@ -16,7 +16,15 @@ export interface FolderListProps {
 
 type Editing = { kind: 'create'; parentId: string | null } | { kind: 'rename'; entry: FolderEntry };
 
-export function FolderList({ entries, activeId, onSelect, onCompose, onCreate, onRename, onDelete }: FolderListProps) {
+export function FolderList({
+  entries,
+  activeId,
+  onSelect,
+  onCompose,
+  onCreate,
+  onRename,
+  onDelete,
+}: FolderListProps) {
   const { translator } = useApp();
   const t = translator.t;
   const [editing, setEditing] = useState<Editing | null>(null);
@@ -54,7 +62,11 @@ export function FolderList({ entries, activeId, onSelect, onCompose, onCreate, o
       </div>
       <ul className="folder-list-items">
         {entries.map((entry) => (
-          <li key={entry.id} className="folder-list-item" style={{ '--folder-depth': entry.depth } as CSSProperties}>
+          <li
+            key={entry.id}
+            className="folder-list-item"
+            style={{ '--folder-depth': entry.depth } as CSSProperties}
+          >
             <button
               type="button"
               className="folder-list-button"

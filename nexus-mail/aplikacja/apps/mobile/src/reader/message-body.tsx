@@ -31,7 +31,12 @@ export function MessageBody({ document, title, confirm }: MessageBodyProps) {
       incognito
       setSupportMultipleWindows={false}
       onShouldStartLoadWithRequest={(request) => {
-        if (request.url === 'about:blank' || request.url.startsWith('data:') || request.url.startsWith('about:')) return true;
+        if (
+          request.url === 'about:blank' ||
+          request.url.startsWith('data:') ||
+          request.url.startsWith('about:')
+        )
+          return true;
         if (SAFE_SCHEMES.test(request.url) && request.navigationType !== 'other') {
           Alert.alert(confirm.title(request.url), undefined, [
             { text: confirm.cancel, style: 'cancel' },

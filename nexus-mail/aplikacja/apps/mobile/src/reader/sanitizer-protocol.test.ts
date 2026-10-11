@@ -5,7 +5,11 @@ describe('parseAnswer', () => {
   it('reads the three kinds of answers', () => {
     expect(parseAnswer('{"ready":true}')).toEqual({ ready: true });
     expect(parseAnswer('{"id":3,"failed":true}')).toEqual({ id: 3, failed: true });
-    expect(parseAnswer('{"id":4,"document":"<p>x</p>","blockedRemote":2}')).toEqual({ id: 4, document: '<p>x</p>', blockedRemote: 2 });
+    expect(parseAnswer('{"id":4,"document":"<p>x</p>","blockedRemote":2}')).toEqual({
+      id: 4,
+      document: '<p>x</p>',
+      blockedRemote: 2,
+    });
   });
 
   it('ignores anything else', () => {
@@ -18,11 +22,20 @@ describe('parseAnswer', () => {
 
 describe('jobScript', () => {
   it('passes the message as data, so markup in it cannot end the script', () => {
-    const script = jobScript(7, { html: '</script><script>alert(1)</script>', allowRemote: false, scheme: 'dark', inline: {} });
+    const script = jobScript(7, {
+      html: '</script><script>alert(1)</script>',
+      allowRemote: false,
+      scheme: 'dark',
+      inline: {},
+    });
     expect(script.startsWith('window.__sanitize({"id":7,')).toBe(true);
     expect(script.endsWith(');true;')).toBe(true);
     const argument = script.slice('window.__sanitize('.length, -');true;'.length);
-    expect(JSON.parse(argument)).toMatchObject({ id: 7, html: '</script><script>alert(1)</script>', scheme: 'dark' });
+    expect(JSON.parse(argument)).toMatchObject({
+      id: 7,
+      html: '</script><script>alert(1)</script>',
+      scheme: 'dark',
+    });
   });
 });
 

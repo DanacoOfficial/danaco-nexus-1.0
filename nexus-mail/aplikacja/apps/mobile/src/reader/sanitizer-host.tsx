@@ -34,7 +34,9 @@ export function SanitizerHost({ children }: { children: ReactNode }) {
     async (job) => {
       await ready.current;
       const { id, result } = board.start();
-      const timer = setTimeout(() => { board.expire(id); }, TIMEOUT_MS);
+      const timer = setTimeout(() => {
+        board.expire(id);
+      }, TIMEOUT_MS);
       view.current?.injectJavaScript(jobScript(id, job));
       try {
         return await result;

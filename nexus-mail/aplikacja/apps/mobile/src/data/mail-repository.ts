@@ -64,7 +64,9 @@ export class MailRepository {
     };
   }
 
-  private async serverPage(request: PageRequest): Promise<{ query: QueryResponse; emails: GetResponse<Email> }> {
+  private async serverPage(
+    request: PageRequest,
+  ): Promise<{ query: QueryResponse; emails: GetResponse<Email> }> {
     const query = await this.engine.loadPage(request);
     // The replica holds each message with the changes still waiting in the queue applied.
     const stored = await Promise.all(query.ids.map((id) => this.store.get('Email', id)));
@@ -72,7 +74,9 @@ export class MailRepository {
     return { query, emails: { accountId: this.api.accountId, state: '', list, notFound: [] } };
   }
 
-  private async replicaPage(request: PageRequest): Promise<{ query: QueryResponse; emails: GetResponse<Email> }> {
+  private async replicaPage(
+    request: PageRequest,
+  ): Promise<{ query: QueryResponse; emails: GetResponse<Email> }> {
     const all = ((await this.store.all('Email')) as unknown as Email[])
       .filter((email) => matchesFilter(email, request.filter ?? null))
       .sort((a, b) => b.receivedAt.localeCompare(a.receivedAt));
@@ -120,7 +124,9 @@ export class MailRepository {
         return emails;
       },
       async () => {
-        const known = ((await this.store.all('Email')) as unknown as Email[]).filter((email) => email.threadId === threadId);
+        const known = ((await this.store.all('Email')) as unknown as Email[]).filter(
+          (email) => email.threadId === threadId,
+        );
         const opened = await Promise.all(known.map((email) => this.bodies.get(email.id)));
         const list = opened.flatMap((email) => (email ? [email] : []));
         if (list.length === 0) throw new JmapNetworkError(new Error('conversation not available offline'));
@@ -159,7 +165,10 @@ export class MailRepository {
 
   /** A push notification of the server (data changed): synchronises the types that moved. */
   async onPush(change: StateChange): Promise<void> {
-    await this.remember(() => this.engine.onStateChange(change), () => Promise.resolve());
+    await this.remember(
+      () => this.engine.onStateChange(change),
+      () => Promise.resolve(),
+    );
   }
 
   async pendingChanges(): Promise<number> {

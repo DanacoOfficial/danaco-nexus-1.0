@@ -1,5 +1,8 @@
 import { Platform, Text, View } from 'react-native';
-import DateTimePicker, { DateTimePickerAndroid, type DateTimePickerEvent } from '@react-native-community/datetimepicker';
+import DateTimePicker, {
+  DateTimePickerAndroid,
+  type DateTimePickerEvent,
+} from '@react-native-community/datetimepicker';
 import { Button, type NativeTheme, useStyles } from '@nexus-mail/design-system/native-ui';
 import { useUi } from '../runtime/ui-context';
 
@@ -14,7 +17,12 @@ export interface DateTimeFieldProps {
 function createStyles(theme: NativeTheme) {
   return {
     field: { gap: theme.space[1] },
-    label: { color: theme.color.text, fontFamily: theme.fontFamily, fontSize: theme.fontSize.sm, fontWeight: theme.fontWeight.semibold },
+    label: {
+      color: theme.color.text,
+      fontFamily: theme.fontFamily,
+      fontSize: theme.fontSize.sm,
+      fontWeight: theme.fontWeight.semibold,
+    },
     row: { flexDirection: 'row', alignItems: 'center', gap: theme.space[2] },
   } as const;
 }
@@ -56,7 +64,9 @@ export function DateTimeField({ label, value, onChange, dateOnly = false }: Date
           value={value}
           mode={dateOnly ? 'date' : 'datetime'}
           display="compact"
-          onChange={(_event, picked) => { if (picked) onChange(picked); }}
+          onChange={(_event, picked) => {
+            if (picked) onChange(picked);
+          }}
         />
       ) : (
         <View style={styles.row}>

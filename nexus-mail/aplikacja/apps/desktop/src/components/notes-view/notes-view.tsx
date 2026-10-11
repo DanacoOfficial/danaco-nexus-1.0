@@ -26,7 +26,9 @@ export function NotesView() {
     toast.show({ title: t(human.key, human.params), tone: 'danger' });
   };
 
-  const open = (note: Note) => { setDraft({ id: note.id, title: note.title, text: note.text }); };
+  const open = (note: Note) => {
+    setDraft({ id: note.id, title: note.title, text: note.text });
+  };
 
   const save = async () => {
     if (!draft) return;
@@ -55,18 +57,36 @@ export function NotesView() {
     <section className="notes-view" aria-label={t('notes.title')}>
       <div className="notes-view-list">
         <div className="notes-view-tools">
-          <Button variant="primary" onClick={() => { setDraft({ id: null, title: '', text: '' }); }}>{t('notes.new')}</Button>
+          <Button
+            variant="primary"
+            onClick={() => {
+              setDraft({ id: null, title: '', text: '' });
+            }}
+          >
+            {t('notes.new')}
+          </Button>
         </div>
         {loaded.status === 'loading' ? <LoadingView /> : null}
         {loaded.status === 'failed' ? <FailureView error={loaded.error} onRetry={loaded.reload} /> : null}
-        {loaded.status === 'ready' && loaded.data.length === 0 ? <EmptyState title={t('notes.empty')} /> : null}
+        {loaded.status === 'ready' && loaded.data.length === 0 ? (
+          <EmptyState title={t('notes.empty')} />
+        ) : null}
         {loaded.status === 'ready' ? (
           <ul className="notes-view-items">
             {loaded.data.map((note) => (
               <li key={note.id}>
-                <button type="button" className="notes-view-item" aria-current={draft?.id === note.id ? 'true' : undefined} onClick={() => { open(note); }}>
+                <button
+                  type="button"
+                  className="notes-view-item"
+                  aria-current={draft?.id === note.id ? 'true' : undefined}
+                  onClick={() => {
+                    open(note);
+                  }}
+                >
                   <span className="notes-view-item-title">{note.title || t('notes.untitled')}</span>
-                  <span className="notes-view-item-date">{translator.formatDate(note.updatedAt, 'date')}</span>
+                  <span className="notes-view-item-date">
+                    {translator.formatDate(note.updatedAt, 'date')}
+                  </span>
                 </button>
               </li>
             ))}
@@ -75,12 +95,37 @@ export function NotesView() {
       </div>
       <div className="notes-view-editor">
         {draft ? (
-          <form className="notes-view-form" onSubmit={(event) => { event.preventDefault(); void save(); }}>
-            <Input label={t('notes.noteTitle')} value={draft.title} onChange={(event) => { setDraft({ ...draft, title: event.target.value }); }} />
-            <Textarea label={t('notes.text')} rows={16} value={draft.text} onChange={(event) => { setDraft({ ...draft, text: event.target.value }); }} />
+          <form
+            className="notes-view-form"
+            onSubmit={(event) => {
+              event.preventDefault();
+              void save();
+            }}
+          >
+            <Input
+              label={t('notes.noteTitle')}
+              value={draft.title}
+              onChange={(event) => {
+                setDraft({ ...draft, title: event.target.value });
+              }}
+            />
+            <Textarea
+              label={t('notes.text')}
+              rows={16}
+              value={draft.text}
+              onChange={(event) => {
+                setDraft({ ...draft, text: event.target.value });
+              }}
+            />
             <div className="notes-view-actions">
-              <Button type="submit" variant="primary">{t('actions.save')}</Button>
-              {draft.id ? <Button variant="danger" onClick={() => void remove()}>{t('notes.delete')}</Button> : null}
+              <Button type="submit" variant="primary">
+                {t('actions.save')}
+              </Button>
+              {draft.id ? (
+                <Button variant="danger" onClick={() => void remove()}>
+                  {t('notes.delete')}
+                </Button>
+              ) : null}
             </div>
           </form>
         ) : (

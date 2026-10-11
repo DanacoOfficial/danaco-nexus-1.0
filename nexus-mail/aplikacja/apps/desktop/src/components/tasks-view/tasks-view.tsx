@@ -77,17 +77,36 @@ export function TasksView() {
           void add();
         }}
       >
-        <Input label={t('tasks.taskTitle')} value={title} onChange={(event) => { setTitle(event.target.value); }} />
-        <Input label={t('tasks.due')} type="datetime-local" value={due} onChange={(event) => { setDue(event.target.value); }} />
-        <Button type="submit" variant="primary" disabled={title.trim() === ''}>{t('tasks.new')}</Button>
+        <Input
+          label={t('tasks.taskTitle')}
+          value={title}
+          onChange={(event) => {
+            setTitle(event.target.value);
+          }}
+        />
+        <Input
+          label={t('tasks.due')}
+          type="datetime-local"
+          value={due}
+          onChange={(event) => {
+            setDue(event.target.value);
+          }}
+        />
+        <Button type="submit" variant="primary" disabled={title.trim() === ''}>
+          {t('tasks.new')}
+        </Button>
       </form>
       <div className="tasks-view-filter">
-        <Chip selected={showDone} onSelectedChange={setShowDone}>{t('tasks.showDone')}</Chip>
+        <Chip selected={showDone} onSelectedChange={setShowDone}>
+          {t('tasks.showDone')}
+        </Chip>
       </div>
       <div className="tasks-view-list">
         {loaded.status === 'loading' ? <LoadingView /> : null}
         {loaded.status === 'failed' ? <FailureView error={loaded.error} onRetry={loaded.reload} /> : null}
-        {loaded.status === 'ready' ? <TaskList tasks={items} labels={labels} onToggle={(id, done) => void toggle(id, done)} /> : null}
+        {loaded.status === 'ready' ? (
+          <TaskList tasks={items} labels={labels} onToggle={(id, done) => void toggle(id, done)} />
+        ) : null}
       </div>
     </section>
   );

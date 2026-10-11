@@ -9,21 +9,31 @@ function setup(overrides: { size?: number; sendFails?: boolean } = {}) {
   const scheduled: { work: () => void; ms: number; cancelled: boolean }[] = [];
   const composer = {
     saveDraft: vi.fn(() => Promise.resolve('d1')),
-    send: vi.fn(() => (overrides.sendFails ? Promise.reject(new Error('boom')) : Promise.resolve({ submissionId: 's1', releaseAt: new Date(10_000) }))),
+    send: vi.fn(() =>
+      overrides.sendFails
+        ? Promise.reject(new Error('boom'))
+        : Promise.resolve({ submissionId: 's1', releaseAt: new Date(10_000) }),
+    ),
     undo: vi.fn(() => Promise.resolve(true)),
     discard: vi.fn(() => Promise.resolve()),
   };
   const deps = {
     composer,
     identities: [identity],
-    upload: vi.fn((_bytes: Uint8Array, name: string, type: string) => Promise.resolve({ blobId: `blob-${name}`, type, name, size: 3 })),
-    pickFiles: vi.fn(() => Promise.resolve([{ path: '/tmp/plan.pdf', name: 'plan.pdf', size: overrides.size ?? 3 }])),
+    upload: vi.fn((_bytes: Uint8Array, name: string, type: string) =>
+      Promise.resolve({ blobId: `blob-${name}`, type, name, size: 3 }),
+    ),
+    pickFiles: vi.fn(() =>
+      Promise.resolve([{ path: '/tmp/plan.pdf', name: 'plan.pdf', size: overrides.size ?? 3 }]),
+    ),
     readFile: vi.fn(() => Promise.resolve(Uint8Array.from([1, 2, 3]))),
     maxUploadBytes: 100,
     schedule: (work: () => void, ms: number) => {
       const entry = { work, ms, cancelled: false };
       scheduled.push(entry);
-      return () => { entry.cancelled = true; };
+      return () => {
+        entry.cancelled = true;
+      };
     },
   };
   const session = new ComposeSession(deps, emptyFields('id1'));
@@ -38,7 +48,9 @@ describe('ComposeSession', () => {
     expect(scheduled.map((entry) => entry.cancelled)).toEqual([true, false]);
     expect(scheduled[1]?.ms).toBe(AUTOSAVE_DELAY_MS);
     scheduled[1]?.work();
-    await vi.waitFor(() => { expect(session.status).toBe('saved'); });
+    await vi.waitFor(() => {
+      expect(session.status).toBe('saved');
+    });
     expect(composer.saveDraft).toHaveBeenCalledWith(expect.objectContaining({ subject: 'Te', to: [] }));
   });
 
@@ -66,7 +78,11 @@ describe('ComposeSession', () => {
     expect(await session.send()).toBe(true);
     expect(session.status).toBe('sent');
     expect(session.undo?.submissionId).toBe('s1');
-    expect(composer.send).toHaveBeenCalledWith(expect.objectContaining({ subject: 'Cześć' }), 'id1', undefined);
+    expect(composer.send).toHaveBeenCalledWith(
+      expect.objectContaining({ subject: 'Cześć' }),
+      'id1',
+      undefined,
+    );
     expect(await session.undoSend()).toBe(true);
     expect(session.undo).toBeNull();
     expect(session.status).toBe('saved');
@@ -103,7 +119,9 @@ describe('ComposeSession', () => {
     await session.attach();
     expect(deps.readFile).toHaveBeenCalledWith('/tmp/plan.pdf');
     expect(deps.upload).toHaveBeenCalledWith(Uint8Array.from([1, 2, 3]), 'plan.pdf', 'application/pdf');
-    expect(session.fields.attachments).toEqual([{ blobId: 'blob-plan.pdf', type: 'application/pdf', name: 'plan.pdf', size: 3 }]);
+    expect(session.fields.attachments).toEqual([
+      { blobId: 'blob-plan.pdf', type: 'application/pdf', name: 'plan.pdf', size: 3 },
+    ]);
     session.removeAttachment('blob-plan.pdf');
     expect(session.fields.attachments).toEqual([]);
   });

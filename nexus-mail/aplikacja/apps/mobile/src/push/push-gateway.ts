@@ -17,7 +17,11 @@ export function httpPushGateway(
     if (!bearer) throw new SignedOutError();
     return fetchImpl(`${root}${path}`, {
       ...init,
-      headers: { accept: 'application/json', authorization: `Bearer ${bearer}`, ...(init.headers as Record<string, string> | undefined) },
+      headers: {
+        accept: 'application/json',
+        authorization: `Bearer ${bearer}`,
+        ...(init.headers as Record<string, string> | undefined),
+      },
     });
   };
   return {
@@ -42,7 +46,8 @@ export function httpPushGateway(
     },
     async unregister(id: string) {
       const response = await call(`/v1/me/push-devices/${encodeURIComponent(id)}`, { method: 'DELETE' });
-      if (!response.ok && response.status !== 404) throw new Error(`push removal refused: HTTP ${response.status}`);
+      if (!response.ok && response.status !== 404)
+        throw new Error(`push removal refused: HTTP ${response.status}`);
     },
   };
 }

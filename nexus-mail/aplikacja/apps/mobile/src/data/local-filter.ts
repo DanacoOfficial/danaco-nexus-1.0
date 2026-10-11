@@ -3,11 +3,24 @@ import type { Email, EmailFilterCondition, Filter } from '@nexus-mail/jmap-clien
 /** The fields of a stored list entry the local filter reads. */
 type Entry = Pick<
   Email,
-  'mailboxIds' | 'keywords' | 'from' | 'to' | 'cc' | 'bcc' | 'subject' | 'preview' | 'receivedAt' | 'size' | 'hasAttachment'
+  | 'mailboxIds'
+  | 'keywords'
+  | 'from'
+  | 'to'
+  | 'cc'
+  | 'bcc'
+  | 'subject'
+  | 'preview'
+  | 'receivedAt'
+  | 'size'
+  | 'hasAttachment'
 >;
 
 const addressText = (list: Email['from']) =>
-  (list ?? []).map((entry) => `${entry.name ?? ''} ${entry.email}`).join(' ').toLowerCase();
+  (list ?? [])
+    .map((entry) => `${entry.name ?? ''} ${entry.email}`)
+    .join(' ')
+    .toLowerCase();
 
 function condition(entry: Entry, filter: EmailFilterCondition): boolean {
   const contains = (haystack: string, needle: string | undefined) =>
@@ -27,7 +40,8 @@ function condition(entry: Entry, filter: EmailFilterCondition): boolean {
   if (!contains(addressText(entry.bcc), filter.bcc)) return false;
   if (!contains((entry.subject ?? '').toLowerCase(), filter.subject)) return false;
   // Message bodies are not part of the replica, so `body` and free text match the stored fields only.
-  const text = `${entry.subject ?? ''} ${entry.preview} ${addressText(entry.from)} ${addressText(entry.to)}`.toLowerCase();
+  const text =
+    `${entry.subject ?? ''} ${entry.preview} ${addressText(entry.from)} ${addressText(entry.to)}`.toLowerCase();
   if (!contains(text, filter.text) || !contains(text, filter.body)) return false;
   return true;
 }

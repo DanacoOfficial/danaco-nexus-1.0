@@ -40,8 +40,10 @@ export function loadSettings(store: KeyValueStore): Settings {
         ? (theme as ThemeChoice)
         : DEFAULT_SETTINGS.theme,
     locale: locale === 'system' || locale === 'pl' || locale === 'en' ? locale : DEFAULT_SETTINGS.locale,
-    notifications: typeof saved.notifications === 'boolean' ? saved.notifications : DEFAULT_SETTINGS.notifications,
-    biometricLock: typeof saved.biometricLock === 'boolean' ? saved.biometricLock : DEFAULT_SETTINGS.biometricLock,
+    notifications:
+      typeof saved.notifications === 'boolean' ? saved.notifications : DEFAULT_SETTINGS.notifications,
+    biometricLock:
+      typeof saved.biometricLock === 'boolean' ? saved.biometricLock : DEFAULT_SETTINGS.biometricLock,
   };
 }
 
@@ -53,7 +55,10 @@ export function saveSettings(store: KeyValueStore, settings: Settings): void {
   }
 }
 
-export function effectiveLocale(settings: Pick<Settings, 'locale'>, deviceLanguageTag: string | undefined): Locale {
+export function effectiveLocale(
+  settings: Pick<Settings, 'locale'>,
+  deviceLanguageTag: string | undefined,
+): Locale {
   if (settings.locale !== 'system') return settings.locale;
   return deviceLanguageTag?.toLowerCase().startsWith('en') ? 'en' : 'pl';
 }

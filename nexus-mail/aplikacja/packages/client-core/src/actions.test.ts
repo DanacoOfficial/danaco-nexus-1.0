@@ -1,6 +1,17 @@
 import type { Email, Mailbox } from '@nexus-mail/jmap-client';
 import { describe, expect, it, vi } from 'vitest';
-import { apply, applyLocally, archive, bulkChange, bulkNotice, markSpam, moveTo, remove, setFlagged, setSeen } from './actions.js';
+import {
+  apply,
+  applyLocally,
+  archive,
+  bulkChange,
+  bulkNotice,
+  markSpam,
+  moveTo,
+  remove,
+  setFlagged,
+  setSeen,
+} from './actions.js';
 
 const box = (id: string, role: Mailbox['role']) => ({ id, role }) as Mailbox;
 const mailboxes = [box('i', 'inbox'), box('a', 'archive'), box('t', 'trash'), box('j', 'junk')];
@@ -43,7 +54,10 @@ describe('message changes', () => {
   });
 
   it('sends updates and destroys only when there are any', async () => {
-    const api = { updateEmails: vi.fn(() => Promise.resolve({})), destroyEmails: vi.fn(() => Promise.resolve({})) };
+    const api = {
+      updateEmails: vi.fn(() => Promise.resolve({})),
+      destroyEmails: vi.fn(() => Promise.resolve({})),
+    };
     await apply(api as never, { update: {}, destroy: [] });
     expect(api.updateEmails).not.toHaveBeenCalled();
     expect(api.destroyEmails).not.toHaveBeenCalled();
@@ -54,7 +68,14 @@ describe('message changes', () => {
 
   it('applies a patch to a loaded message', () => {
     const email = { id: 'e', keywords: { $seen: true }, mailboxIds: { i: true } } as unknown as Email;
-    expect(applyLocally(email, { 'keywords/$seen': null, 'keywords/$flagged': true, mailboxIds: { t: true }, other: 1 })).toEqual({
+    expect(
+      applyLocally(email, {
+        'keywords/$seen': null,
+        'keywords/$flagged': true,
+        mailboxIds: { t: true },
+        other: 1,
+      }),
+    ).toEqual({
       id: 'e',
       keywords: { $flagged: true },
       mailboxIds: { t: true },

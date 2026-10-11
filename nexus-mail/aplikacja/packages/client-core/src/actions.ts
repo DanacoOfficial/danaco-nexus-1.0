@@ -11,7 +11,10 @@ export interface MessageChange {
 type Target = Pick<Email, 'id' | 'mailboxIds'>;
 
 export function setSeen(ids: readonly Id[], seen: boolean): MessageChange {
-  return { update: Object.fromEntries(ids.map((id) => [id, { 'keywords/$seen': seen ? true : null }])), destroy: [] };
+  return {
+    update: Object.fromEntries(ids.map((id) => [id, { 'keywords/$seen': seen ? true : null }])),
+    destroy: [],
+  };
 }
 
 export function setFlagged(ids: readonly Id[], flagged: boolean): MessageChange {
@@ -55,7 +58,10 @@ export function markSpam(targets: readonly Target[], mailboxes: readonly Mailbox
   return moved;
 }
 
-export async function apply(api: Pick<MailApi, 'updateEmails' | 'destroyEmails'>, change: MessageChange): Promise<void> {
+export async function apply(
+  api: Pick<MailApi, 'updateEmails' | 'destroyEmails'>,
+  change: MessageChange,
+): Promise<void> {
   if (Object.keys(change.update).length > 0) await api.updateEmails(change.update);
   if (change.destroy.length > 0) await api.destroyEmails(change.destroy);
 }
@@ -69,9 +75,10 @@ export function applyLocally(email: Email, patch: Record<string, unknown>): Emai
       const keyword = key.slice('keywords/'.length);
       next = {
         ...next,
-        keywords: value === null
-          ? Object.fromEntries(Object.entries(next.keywords).filter(([name]) => name !== keyword))
-          : { ...next.keywords, [keyword]: true },
+        keywords:
+          value === null
+            ? Object.fromEntries(Object.entries(next.keywords).filter(([name]) => name !== keyword))
+            : { ...next.keywords, [keyword]: true },
       };
     }
   }

@@ -14,17 +14,28 @@ describe('loadSettings', () => {
   it('uses the defaults for an empty or broken store', () => {
     expect(loadSettings(store())).toEqual(DEFAULT_SETTINGS);
     expect(loadSettings(store('{nie json'))).toEqual(DEFAULT_SETTINGS);
-    expect(loadSettings({ getItem: () => { throw new Error('blocked'); }, setItem: () => undefined })).toEqual(DEFAULT_SETTINGS);
+    expect(
+      loadSettings({
+        getItem: () => {
+          throw new Error('blocked');
+        },
+        setItem: () => undefined,
+      }),
+    ).toEqual(DEFAULT_SETTINGS);
   });
 
   it('keeps valid fields and replaces invalid ones', () => {
-    expect(loadSettings(store('{"theme":"amoled","locale":"en","closeToTray":false,"notifications":false}'))).toEqual({
+    expect(
+      loadSettings(store('{"theme":"amoled","locale":"en","closeToTray":false,"notifications":false}')),
+    ).toEqual({
       theme: 'amoled',
       locale: 'en',
       closeToTray: false,
       notifications: false,
     });
-    expect(loadSettings(store('{"theme":"neon","locale":"de","closeToTray":"tak","notifications":1}'))).toEqual(DEFAULT_SETTINGS);
+    expect(
+      loadSettings(store('{"theme":"neon","locale":"de","closeToTray":"tak","notifications":1}')),
+    ).toEqual(DEFAULT_SETTINGS);
     expect(loadSettings(store('{"theme":"system","locale":"system"}'))).toEqual(DEFAULT_SETTINGS);
   });
 
@@ -32,7 +43,17 @@ describe('loadSettings', () => {
     const target = store();
     saveSettings(target, { ...DEFAULT_SETTINGS, theme: 'midnight' });
     expect(loadSettings(target).theme).toBe('midnight');
-    expect(() => { saveSettings({ getItem: () => null, setItem: () => { throw new Error('full'); } }, DEFAULT_SETTINGS); }).not.toThrow();
+    expect(() => {
+      saveSettings(
+        {
+          getItem: () => null,
+          setItem: () => {
+            throw new Error('full');
+          },
+        },
+        DEFAULT_SETTINGS,
+      );
+    }).not.toThrow();
   });
 });
 

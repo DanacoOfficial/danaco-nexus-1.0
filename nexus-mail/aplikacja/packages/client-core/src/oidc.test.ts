@@ -107,7 +107,9 @@ describe('OidcClient.complete', () => {
 
   it('refuses a foreign state, a denial, a missing code and a bad address', async () => {
     const { oidc } = client(provider);
-    await expect(oidc.complete(pending, 'x://cb?code=c&state=other')).rejects.toMatchObject({ reason: 'state' });
+    await expect(oidc.complete(pending, 'x://cb?code=c&state=other')).rejects.toMatchObject({
+      reason: 'state',
+    });
     await expect(oidc.complete(pending, 'x://cb?error=access_denied&state=st')).rejects.toMatchObject({
       reason: 'denied',
     });
@@ -116,7 +118,9 @@ describe('OidcClient.complete', () => {
   });
 
   it('reports a refused exchange and a response without token', async () => {
-    const refused = client((url) => (url.endsWith('/token') ? new Response('', { status: 400 }) : provider(url)));
+    const refused = client((url) =>
+      url.endsWith('/token') ? new Response('', { status: 400 }) : provider(url),
+    );
     await expect(refused.oidc.complete(pending, 'x://cb?code=c&state=st')).rejects.toThrow('HTTP 400');
     const empty = client((url) => (url.endsWith('/token') ? Response.json({}) : provider(url)));
     await expect(empty.oidc.complete(pending, 'x://cb?code=c&state=st')).rejects.toThrow('no access token');
@@ -135,7 +139,9 @@ describe('OidcClient.refresh and revoke', () => {
   });
 
   it('revokes the refresh token when the provider offers revocation', async () => {
-    const { oidc, calls } = client((url) => (url.endsWith('/revoke') ? new Response(null, { status: 200 }) : provider(url)));
+    const { oidc, calls } = client((url) =>
+      url.endsWith('/revoke') ? new Response(null, { status: 200 }) : provider(url),
+    );
     await oidc.revoke('r1');
     expect(calls.at(-1)?.url).toBe('https://home.example/oauth/revoke');
     expect(new URLSearchParams(String(calls.at(-1)?.init?.body)).get('token')).toBe('r1');

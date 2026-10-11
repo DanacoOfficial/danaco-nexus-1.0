@@ -55,9 +55,15 @@ const config: ExpoConfig = {
     'expo-web-browser',
     'expo-system-ui',
     ['expo-document-picker', { iCloudContainerEnvironment: 'Production' }],
-    ['expo-image-picker', { photosPermission: 'Nexus Mail potrzebuje dostępu do zdjęć, żeby dołączyć je do wiadomości.' }],
+    [
+      'expo-image-picker',
+      { photosPermission: 'Nexus Mail potrzebuje dostępu do zdjęć, żeby dołączyć je do wiadomości.' },
+    ],
     ['expo-local-authentication', { faceIDPermission: 'Nexus Mail używa Face ID do odblokowania poczty.' }],
-    ['expo-notifications', { icon: './assets/brand/notification-icon.png', color: ACCENT, defaultChannel: 'mail' }],
+    [
+      'expo-notifications',
+      { icon: './assets/brand/notification-icon.png', color: ACCENT, defaultChannel: 'mail' },
+    ],
     [
       'expo-splash-screen',
       {

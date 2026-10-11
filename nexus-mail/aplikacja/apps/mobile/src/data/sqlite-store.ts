@@ -50,10 +50,10 @@ export class SqliteStore implements Store {
   }
 
   async get(type: DataType, id: string): Promise<StoredObject | undefined> {
-    const row = await this.database.getFirstAsync<JsonRow>('SELECT json FROM objects WHERE type = ? AND id = ?', [
-      type,
-      id,
-    ]);
+    const row = await this.database.getFirstAsync<JsonRow>(
+      'SELECT json FROM objects WHERE type = ? AND id = ?',
+      [type, id],
+    );
     return row ? (JSON.parse(row.json) as StoredObject) : undefined;
   }
 
@@ -96,7 +96,10 @@ export class SqliteStore implements Store {
   }
 
   async pending(): Promise<PendingOperation[]> {
-    const rows = await this.database.getAllAsync<JsonRow>('SELECT json FROM pending ORDER BY created_at, id', []);
+    const rows = await this.database.getAllAsync<JsonRow>(
+      'SELECT json FROM pending ORDER BY created_at, id',
+      [],
+    );
     return rows.map((row) => JSON.parse(row.json) as PendingOperation);
   }
 
@@ -105,7 +108,9 @@ export class SqliteStore implements Store {
   }
 
   async retry(operationId: string): Promise<void> {
-    const row = await this.database.getFirstAsync<JsonRow>('SELECT json FROM pending WHERE id = ?', [operationId]);
+    const row = await this.database.getFirstAsync<JsonRow>('SELECT json FROM pending WHERE id = ?', [
+      operationId,
+    ]);
     if (!row) return;
     const operation = JSON.parse(row.json) as PendingOperation;
     await this.database.runAsync('UPDATE pending SET json = ? WHERE id = ?', [
@@ -116,6 +121,8 @@ export class SqliteStore implements Store {
 
   /** Forgets everything stored for the account (sign-out, "delete offline data"). */
   async wipe(): Promise<void> {
-    await this.database.execAsync('DELETE FROM objects; DELETE FROM states; DELETE FROM pending; DELETE FROM bodies;');
+    await this.database.execAsync(
+      'DELETE FROM objects; DELETE FROM states; DELETE FROM pending; DELETE FROM bodies;',
+    );
   }
 }

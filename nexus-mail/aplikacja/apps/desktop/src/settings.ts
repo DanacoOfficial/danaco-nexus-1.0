@@ -39,10 +39,14 @@ export function loadSettings(store: KeyValueStore): Settings {
   const theme = saved.theme;
   const locale = saved.locale;
   return {
-    theme: theme === 'system' || THEMES.includes(theme as ThemeName) ? (theme as Settings['theme']) : DEFAULT_SETTINGS.theme,
+    theme:
+      theme === 'system' || THEMES.includes(theme as ThemeName)
+        ? (theme as Settings['theme'])
+        : DEFAULT_SETTINGS.theme,
     locale: locale === 'system' || locale === 'pl' || locale === 'en' ? locale : DEFAULT_SETTINGS.locale,
     closeToTray: typeof saved.closeToTray === 'boolean' ? saved.closeToTray : DEFAULT_SETTINGS.closeToTray,
-    notifications: typeof saved.notifications === 'boolean' ? saved.notifications : DEFAULT_SETTINGS.notifications,
+    notifications:
+      typeof saved.notifications === 'boolean' ? saved.notifications : DEFAULT_SETTINGS.notifications,
   };
 }
 

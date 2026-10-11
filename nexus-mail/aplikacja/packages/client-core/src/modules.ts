@@ -1,4 +1,10 @@
-import { type CalendarEvent, type ContactCard, type ContactInput, contactName, type EventInput } from '@nexus-mail/jmap-client';
+import {
+  type CalendarEvent,
+  type ContactCard,
+  type ContactInput,
+  contactName,
+  type EventInput,
+} from '@nexus-mail/jmap-client';
 
 export interface TaskRow {
   id: string;
@@ -15,7 +21,14 @@ export function taskRow(task: CalendarEvent, now: Date): TaskRow {
   const due = task.due ?? null;
   const dueTime = due === null ? Number.NaN : Date.parse(`${due}Z`);
   // Due dates are local wall-clock values; comparing them to the local wall clock of `now` needs no zone.
-  const local = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate(), now.getHours(), now.getMinutes(), now.getSeconds());
+  const local = Date.UTC(
+    now.getFullYear(),
+    now.getMonth(),
+    now.getDate(),
+    now.getHours(),
+    now.getMinutes(),
+    now.getSeconds(),
+  );
   return {
     id: task.id,
     title: task.title,
@@ -32,7 +45,9 @@ export function newTask(title: string, due: string | null, calendarId: string, t
     '@type': 'Task',
     title: title.trim(),
     progress: 'needs-action',
-    ...(due ? { due: due.length === 10 ? `${due}T00:00:00` : due.length === 16 ? `${due}:00` : due, timeZone } : {}),
+    ...(due
+      ? { due: due.length === 10 ? `${due}T00:00:00` : due.length === 16 ? `${due}:00` : due, timeZone }
+      : {}),
   };
 }
 

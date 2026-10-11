@@ -9,7 +9,10 @@ describe('LockPolicy', () => {
 
   it('locks after a long time in the background, not after a short trip', () => {
     let clock = 0;
-    const policy = new LockPolicy(() => true, () => clock);
+    const policy = new LockPolicy(
+      () => true,
+      () => clock,
+    );
     policy.unlock();
     policy.onBackground();
     clock = LOCK_GRACE_MS - 1;
@@ -23,7 +26,10 @@ describe('LockPolicy', () => {
 
   it('measures from the first time the app left, even when told twice', () => {
     let clock = 0;
-    const policy = new LockPolicy(() => true, () => clock);
+    const policy = new LockPolicy(
+      () => true,
+      () => clock,
+    );
     policy.unlock();
     policy.onBackground();
     clock = 20_000;
@@ -35,7 +41,10 @@ describe('LockPolicy', () => {
   it('never locks while the lock is off, and unlocks when it is switched off', () => {
     let on = false;
     let clock = 0;
-    const policy = new LockPolicy(() => on, () => clock);
+    const policy = new LockPolicy(
+      () => on,
+      () => clock,
+    );
     policy.onBackground();
     clock = 10 * LOCK_GRACE_MS;
     expect(policy.onForeground()).toBe(false);

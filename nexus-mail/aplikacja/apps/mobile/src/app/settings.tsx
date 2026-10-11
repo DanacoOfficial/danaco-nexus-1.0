@@ -15,8 +15,20 @@ function createStyles(theme: NativeTheme) {
   const { color, space, fontSize, fontWeight } = theme;
   return {
     body: { gap: space[5], padding: space[4] },
-    group: { gap: space[3], padding: space[4], borderWidth: 1, borderColor: color.border, borderRadius: theme.radius.md, backgroundColor: color.surface },
-    heading: { color: color.text, fontFamily: theme.fontFamily, fontSize: fontSize.lg, fontWeight: fontWeight.semibold },
+    group: {
+      gap: space[3],
+      padding: space[4],
+      borderWidth: 1,
+      borderColor: color.border,
+      borderRadius: theme.radius.md,
+      backgroundColor: color.surface,
+    },
+    heading: {
+      color: color.text,
+      fontFamily: theme.fontFamily,
+      fontSize: fontSize.lg,
+      fontWeight: fontWeight.semibold,
+    },
     hint: { color: color.textSecondary, fontFamily: theme.fontFamily, fontSize: fontSize.sm },
   } as const;
 }
@@ -31,7 +43,9 @@ export default function SettingsScreen() {
   const [pending, setPending] = useState(0);
 
   useEffect(() => {
-    void biometricAvailable().then(setBiometrics, () => { setBiometrics(false); });
+    void biometricAvailable().then(setBiometrics, () => {
+      setBiometrics(false);
+    });
     void repository.pendingChanges().then(setPending);
   }, [repository]);
 
@@ -51,7 +65,11 @@ export default function SettingsScreen() {
       }
     } catch (error) {
       const human = describeError(error);
-      toast.show({ title: t('push.registerFailed'), description: t(human.key, human.params), tone: 'danger' });
+      toast.show({
+        title: t('push.registerFailed'),
+        description: t(human.key, human.params),
+        tone: 'danger',
+      });
     }
   };
 
@@ -67,49 +85,98 @@ export default function SettingsScreen() {
     <Screen>
       <ScrollView contentContainerStyle={styles.body}>
         <View style={styles.group}>
-          <Text style={styles.heading} accessibilityRole="header">{t('settings.appearance')}</Text>
+          <Text style={styles.heading} accessibilityRole="header">
+            {t('settings.appearance')}
+          </Text>
           <Select
             label={t('settings.theme')}
             value={settings.theme}
             closeLabel={t('actions.close')}
-            options={(['system', ...THEME_NAMES] as ThemeChoice[]).map((value) => ({ value, label: themeNames[value] }))}
-            onChange={(value) => { changeSettings({ theme: value as ThemeChoice }); }}
+            options={(['system', ...THEME_NAMES] as ThemeChoice[]).map((value) => ({
+              value,
+              label: themeNames[value],
+            }))}
+            onChange={(value) => {
+              changeSettings({ theme: value as ThemeChoice });
+            }}
           />
           <Select
             label={t('settings.language')}
             value={settings.locale}
             closeLabel={t('actions.close')}
-            options={[{ value: 'system', label: t('settings.themeSystem') }, { value: 'pl', label: 'Polski' }, { value: 'en', label: 'English' }]}
-            onChange={(value) => { changeSettings({ locale: value as 'system' | 'pl' | 'en' }); }}
+            options={[
+              { value: 'system', label: t('settings.themeSystem') },
+              { value: 'pl', label: 'Polski' },
+              { value: 'en', label: 'English' },
+            ]}
+            onChange={(value) => {
+              changeSettings({ locale: value as 'system' | 'pl' | 'en' });
+            }}
           />
         </View>
         <View style={styles.group}>
-          <Text style={styles.heading} accessibilityRole="header">{t('settings.notifications')}</Text>
+          <Text style={styles.heading} accessibilityRole="header">
+            {t('settings.notifications')}
+          </Text>
           <Text style={styles.hint}>{t('settings.notificationsHint')}</Text>
-          <Text style={styles.hint} accessibilityLiveRegion="polite">{settings.notifications ? t('settings.on') : t('settings.off')}</Text>
-          <Button title={settings.notifications ? t('settings.notifications') : t('push.enable')} variant={settings.notifications ? 'primary' : 'secondary'} onPress={() => void toggleNotifications()} />
+          <Text style={styles.hint} accessibilityLiveRegion="polite">
+            {settings.notifications ? t('settings.on') : t('settings.off')}
+          </Text>
+          <Button
+            title={settings.notifications ? t('settings.notifications') : t('push.enable')}
+            variant={settings.notifications ? 'primary' : 'secondary'}
+            onPress={() => void toggleNotifications()}
+          />
         </View>
         <View style={styles.group}>
-          <Text style={styles.heading} accessibilityRole="header">{t('settings.biometric')}</Text>
-          <Text style={styles.hint}>{biometrics ? t('settings.biometricHint') : t('settings.biometricUnavailable')}</Text>
-          <Text style={styles.hint} accessibilityLiveRegion="polite">{settings.biometricLock ? t('settings.on') : t('settings.off')}</Text>
-          <Button title={t('settings.biometric')} disabled={!biometrics} variant={settings.biometricLock ? 'primary' : 'secondary'} onPress={() => { changeSettings({ biometricLock: !settings.biometricLock }); }} />
+          <Text style={styles.heading} accessibilityRole="header">
+            {t('settings.biometric')}
+          </Text>
+          <Text style={styles.hint}>
+            {biometrics ? t('settings.biometricHint') : t('settings.biometricUnavailable')}
+          </Text>
+          <Text style={styles.hint} accessibilityLiveRegion="polite">
+            {settings.biometricLock ? t('settings.on') : t('settings.off')}
+          </Text>
+          <Button
+            title={t('settings.biometric')}
+            disabled={!biometrics}
+            variant={settings.biometricLock ? 'primary' : 'secondary'}
+            onPress={() => {
+              changeSettings({ biometricLock: !settings.biometricLock });
+            }}
+          />
         </View>
         <View style={styles.group}>
-          <Text style={styles.heading} accessibilityRole="header">{t('settings.offline')}</Text>
+          <Text style={styles.heading} accessibilityRole="header">
+            {t('settings.offline')}
+          </Text>
           <Text style={styles.hint}>{t('settings.offlineHint')}</Text>
           {pending > 0 ? <Text style={styles.hint}>{t('states.offline')}</Text> : null}
           <Button
             title={t('settings.clearOffline')}
             onPress={() => {
-              void forgetAccount(store).then(() => { toast.show({ title: t('settings.cleared'), tone: 'success' }); setPending(0); });
+              void forgetAccount(store).then(() => {
+                toast.show({ title: t('settings.cleared'), tone: 'success' });
+                setPending(0);
+              });
             }}
           />
         </View>
         <View style={styles.group}>
-          <Text style={styles.heading} accessibilityRole="header">{t('settings.about')}</Text>
-          <Text style={styles.hint}>{t('settings.version', { version: Constants.expoConfig?.version ?? '' })}</Text>
-          <Button title={t('signin.signOut')} variant="danger" onPress={() => { void forgetAccount(store).finally(() => signOut()); }} />
+          <Text style={styles.heading} accessibilityRole="header">
+            {t('settings.about')}
+          </Text>
+          <Text style={styles.hint}>
+            {t('settings.version', { version: Constants.expoConfig?.version ?? '' })}
+          </Text>
+          <Button
+            title={t('signin.signOut')}
+            variant="danger"
+            onPress={() => {
+              void forgetAccount(store).finally(() => signOut());
+            }}
+          />
         </View>
       </ScrollView>
     </Screen>

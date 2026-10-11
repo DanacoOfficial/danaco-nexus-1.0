@@ -3,12 +3,7 @@ import { AppState } from 'react-native';
 import * as SQLite from 'expo-sqlite';
 import { fetch as streamingFetch } from 'expo/fetch';
 import { createContext, useContext } from 'react';
-import {
-  describeError,
-  type HumanError,
-  MailAccount,
-  mailboxWithRole,
-} from '@nexus-mail/client-core';
+import { describeError, type HumanError, MailAccount, mailboxWithRole } from '@nexus-mail/client-core';
 import { type Identity, JmapNetworkError, type Mailbox } from '@nexus-mail/jmap-client';
 import { SyncEngine } from '@nexus-mail/sync';
 import { BodyCache } from '../data/body-cache';
@@ -82,7 +77,13 @@ async function open(): Promise<Opened> {
 }
 
 /** Opens the account and its local replica once the person is signed in, and keeps them synchronised. */
-export function AccountProvider({ children, fallback }: { children: ReactNode; fallback: (state: { problem: HumanError | null; retry: () => void }) => ReactNode }) {
+export function AccountProvider({
+  children,
+  fallback,
+}: {
+  children: ReactNode;
+  fallback: (state: { problem: HumanError | null; retry: () => void }) => ReactNode;
+}) {
   const { translator } = useUi();
   const [opened, setOpened] = useState<Opened | null>(null);
   const [problem, setProblem] = useState<HumanError | null>(null);
@@ -173,7 +174,17 @@ export function AccountProvider({ children, fallback }: { children: ReactNode; f
     [opened, mailboxes, unread, online, revision, refresh, signedOut],
   );
 
-  if (!value) return <>{fallback({ problem, retry: () => { setAttempt((count) => count + 1); } })}</>;
+  if (!value)
+    return (
+      <>
+        {fallback({
+          problem,
+          retry: () => {
+            setAttempt((count) => count + 1);
+          },
+        })}
+      </>
+    );
   return <AccountContext value={value}>{children}</AccountContext>;
 }
 

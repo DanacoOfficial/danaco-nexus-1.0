@@ -36,7 +36,8 @@ export function listFilter(
     now,
     mailboxId: (name) => {
       const wanted = name.toLowerCase();
-      return mailboxes.find((mailbox) => mailbox.role === wanted || mailbox.name.toLowerCase() === wanted)?.id;
+      return mailboxes.find((mailbox) => mailbox.role === wanted || mailbox.name.toLowerCase() === wanted)
+        ?.id;
     },
   });
   if (searched) conditions.push(searched);

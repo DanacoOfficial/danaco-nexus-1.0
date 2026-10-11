@@ -22,17 +22,32 @@ import { useAccount } from '../../runtime/account-provider';
 import { useUi } from '../../runtime/ui-context';
 import { saveToCache } from '../../share/files';
 
-
 function createStyles(theme: NativeTheme) {
   const { color, space, fontSize, fontWeight } = theme;
   return {
     head: { gap: space[1], padding: space[4], borderBottomWidth: 1, borderBottomColor: color.border },
-    subject: { color: color.text, fontFamily: theme.fontFamily, fontSize: fontSize.xl, fontWeight: fontWeight.bold },
+    subject: {
+      color: color.text,
+      fontFamily: theme.fontFamily,
+      fontSize: fontSize.xl,
+      fontWeight: fontWeight.bold,
+    },
     meta: { color: color.textSecondary, fontFamily: theme.fontFamily, fontSize: fontSize.sm },
-    from: { color: color.text, fontFamily: theme.fontFamily, fontSize: fontSize.md, fontWeight: fontWeight.semibold },
+    from: {
+      color: color.text,
+      fontFamily: theme.fontFamily,
+      fontSize: fontSize.md,
+      fontWeight: fontWeight.semibold,
+    },
     chips: { flexDirection: 'row', gap: space[2], padding: space[3] },
     actions: { flexDirection: 'row', gap: space[2], paddingHorizontal: space[3], paddingBottom: space[2] },
-    notice: { flexDirection: 'row', alignItems: 'center', gap: space[3], padding: space[3], backgroundColor: color.warningSubtle },
+    notice: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: space[3],
+      padding: space[3],
+      backgroundColor: color.warningSubtle,
+    },
     noticeText: { flex: 1, color: color.textWarning, fontFamily: theme.fontFamily, fontSize: fontSize.sm },
     body: { flex: 1 },
     attachments: { gap: space[2], padding: space[3], borderTopWidth: 1, borderTopColor: color.border },
@@ -64,7 +79,12 @@ export default function MessageScreen() {
   const [error, setError] = useState<HumanError | null>(null);
   const [openId, setOpenId] = useState(id);
   const [allowed, setAllowed] = useState<ReadonlySet<string>>(new Set());
-  const [frame, setFrame] = useState<{ id: string; remote: boolean; document: string; blocked: number } | null>(null);
+  const [frame, setFrame] = useState<{
+    id: string;
+    remote: boolean;
+    document: string;
+    blocked: number;
+  } | null>(null);
   const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
@@ -81,7 +101,9 @@ export default function MessageScreen() {
       (failure: unknown) => {
         if (!current) return;
         const human = describeError(failure);
-        setError(human.key === 'errors.network' ? { key: 'mail.notCached', retry: true, signIn: false } : human);
+        setError(
+          human.key === 'errors.network' ? { key: 'mail.notCached', retry: true, signIn: false } : human,
+        );
       },
     );
     return () => {
@@ -94,7 +116,12 @@ export default function MessageScreen() {
   const download = useCallback(
     async (attachment: AttachmentView) => {
       if (!account) throw new Error('offline');
-      const response = await account.client.download(account.mail.accountId, attachment.blobId, attachment.name, attachment.type);
+      const response = await account.client.download(
+        account.mail.accountId,
+        attachment.blobId,
+        attachment.name,
+        attachment.type,
+      );
       return new Uint8Array(await response.arrayBuffer());
     },
     [account],
@@ -103,14 +130,20 @@ export default function MessageScreen() {
   useEffect(() => {
     if (!view) return;
     if (!view.keywords['$seen']) {
-      void repository.change({ update: { [view.id]: { 'keywords/$seen': true } }, destroy: [] }).then(() => refresh(), () => undefined);
+      void repository.change({ update: { [view.id]: { 'keywords/$seen': true } }, destroy: [] }).then(
+        () => refresh(),
+        () => undefined,
+      );
     }
     let current = true;
     const isCurrent = () => current;
     const remote = allowed.has(view.id);
     void (async () => {
       const html = view.html;
-      const inline = html && account ? await inlineImageSources(view, html, download).catch(() => new Map<string, string>()) : new Map<string, string>();
+      const inline =
+        html && account
+          ? await inlineImageSources(view, html, download).catch(() => new Map<string, string>())
+          : new Map<string, string>();
       const result = await sanitize({
         html: html ?? '',
         allowRemote: remote,
@@ -120,7 +153,12 @@ export default function MessageScreen() {
       if (!isCurrent()) return;
       if (html === null || result === null) {
         const escaped = view.text.replace(/[&<>"']/g, (character) => `&#${String(character.charCodeAt(0))};`);
-        const plain = (await sanitize({ html: `<div style="white-space:pre-wrap">${escaped}</div>`, allowRemote: false, scheme: themeName === 'light' ? 'light' : 'dark', inline: {} }).catch(() => null));
+        const plain = await sanitize({
+          html: `<div style="white-space:pre-wrap">${escaped}</div>`,
+          allowRemote: false,
+          scheme: themeName === 'light' ? 'light' : 'dark',
+          inline: {},
+        }).catch(() => null);
         setFrame({ id: view.id, remote, document: plain?.document ?? '', blocked: 0 });
       } else {
         setFrame({ id: view.id, remote, document: result.document, blocked: result.blockedRemote });
@@ -144,8 +182,25 @@ export default function MessageScreen() {
       try {
         await repository.change(change);
         void refresh();
-        if (action === 'archive' || action === 'delete' || action === 'spam' || action === 'unread') router.back();
-        else setViews((current) => current?.map((entry) => (entry.id === view.id ? { ...entry, keywords: action === 'star' ? { ...entry.keywords, $flagged: true } : Object.fromEntries(Object.entries(entry.keywords).filter(([key]) => key !== '$flagged')) } : entry)) ?? null);
+        if (action === 'archive' || action === 'delete' || action === 'spam' || action === 'unread')
+          router.back();
+        else
+          setViews(
+            (current) =>
+              current?.map((entry) =>
+                entry.id === view.id
+                  ? {
+                      ...entry,
+                      keywords:
+                        action === 'star'
+                          ? { ...entry.keywords, $flagged: true }
+                          : Object.fromEntries(
+                              Object.entries(entry.keywords).filter(([key]) => key !== '$flagged'),
+                            ),
+                    }
+                  : entry,
+              ) ?? null,
+          );
       } catch (failure) {
         const human = describeError(failure);
         toast.show({ title: t(human.key, human.params), tone: 'danger' });
@@ -166,7 +221,12 @@ export default function MessageScreen() {
   if (error) {
     return (
       <Screen>
-        <FailureState error={error} onRetry={() => { setAttempt((value) => value + 1); }} />
+        <FailureState
+          error={error}
+          onRetry={() => {
+            setAttempt((value) => value + 1);
+          }}
+        />
       </Screen>
     );
   }
@@ -183,33 +243,81 @@ export default function MessageScreen() {
     <Screen>
       {!online ? <OfflineBanner /> : null}
       <View style={styles.head}>
-        <Text style={styles.subject} accessibilityRole="header">{view.subject?.trim() || t('mail.noSubject')}</Text>
+        <Text style={styles.subject} accessibilityRole="header">
+          {view.subject?.trim() || t('mail.noSubject')}
+        </Text>
         <Text style={styles.from}>{displayName(view.from)}</Text>
         <Text style={styles.meta}>{`${t('mail.to')}: ${people}`}</Text>
         <Text style={styles.meta}>{translator.formatDate(view.sentAt ?? view.receivedAt, 'dateTime')}</Text>
       </View>
       {views && views.length > 1 ? (
-        <ScrollView horizontal style={{ flexGrow: 0 }} contentContainerStyle={styles.chips} accessibilityLabel={t('mail.threadCount', { count: views.length })}>
+        <ScrollView
+          horizontal
+          style={{ flexGrow: 0 }}
+          contentContainerStyle={styles.chips}
+          accessibilityLabel={t('mail.threadCount', { count: views.length })}
+        >
           {views.map((entry) => (
-            <Chip key={entry.id} title={displayName(entry.from) || t('mail.noSubject')} selected={entry.id === view.id} onPress={() => { setOpenId(entry.id); }} />
+            <Chip
+              key={entry.id}
+              title={displayName(entry.from) || t('mail.noSubject')}
+              selected={entry.id === view.id}
+              onPress={() => {
+                setOpenId(entry.id);
+              }}
+            />
           ))}
         </ScrollView>
       ) : null}
       <ScrollView horizontal style={{ flexGrow: 0 }} contentContainerStyle={styles.actions}>
-        <Button title={t('actions.reply')} size="sm" onPress={() => { router.push({ pathname: '/compose', params: { reply: view.id } }); }} />
-        <Button title={t('actions.replyAll')} size="sm" onPress={() => { router.push({ pathname: '/compose', params: { reply: view.id, all: '1' } }); }} />
-        <Button title={t('actions.forward')} size="sm" onPress={() => { router.push({ pathname: '/compose', params: { forward: view.id } }); }} />
+        <Button
+          title={t('actions.reply')}
+          size="sm"
+          onPress={() => {
+            router.push({ pathname: '/compose', params: { reply: view.id } });
+          }}
+        />
+        <Button
+          title={t('actions.replyAll')}
+          size="sm"
+          onPress={() => {
+            router.push({ pathname: '/compose', params: { reply: view.id, all: '1' } });
+          }}
+        />
+        <Button
+          title={t('actions.forward')}
+          size="sm"
+          onPress={() => {
+            router.push({ pathname: '/compose', params: { forward: view.id } });
+          }}
+        />
         <Button title={t('actions.archive')} size="sm" onPress={() => void act('archive')} />
         <Button title={t('actions.delete')} size="sm" variant="danger" onPress={() => void act('delete')} />
         <Button title={t('mail.reportSpam')} size="sm" onPress={() => void act('spam')} />
-        <Button title={starred ? t('mail.unstar') : t('mail.star')} size="sm" onPress={() => void act(starred ? 'unstar' : 'star')} />
+        <Button
+          title={starred ? t('mail.unstar') : t('mail.star')}
+          size="sm"
+          onPress={() => void act(starred ? 'unstar' : 'star')}
+        />
         <Button title={t('mail.markUnread')} size="sm" onPress={() => void act('unread')} />
-        <Button title={t('assistant.ask')} size="sm" onPress={() => { router.push({ pathname: '/assistant', params: { id: view.id } }); }} />
+        <Button
+          title={t('assistant.ask')}
+          size="sm"
+          onPress={() => {
+            router.push({ pathname: '/assistant', params: { id: view.id } });
+          }}
+        />
       </ScrollView>
       {frame && frame.id === view.id && frame.blocked > 0 && !frame.remote ? (
         <View style={styles.notice}>
           <Text style={styles.noticeText}>{t('mail.remoteContentBlocked')}</Text>
-          <Button title={t('mail.showImages')} size="sm" onPress={() => { setAllowed((current) => new Set(current).add(view.id)); }} />
+          <Button
+            title={t('mail.showImages')}
+            size="sm"
+            onPress={() => {
+              setAllowed((current) => new Set(current).add(view.id));
+            }}
+          />
         </View>
       ) : null}
       <View style={styles.body}>
@@ -217,7 +325,11 @@ export default function MessageScreen() {
           <MessageBody
             document={frame.document}
             title={view.subject ?? t('mail.noSubject')}
-            confirm={{ title: (address) => t('mail.openLinkTitle', { address }), open: t('mail.openLink'), cancel: t('actions.cancel') }}
+            confirm={{
+              title: (address) => t('mail.openLinkTitle', { address }),
+              open: t('mail.openLink'),
+              cancel: t('actions.cancel'),
+            }}
           />
         ) : (
           <LoadingState />
@@ -225,7 +337,9 @@ export default function MessageScreen() {
       </View>
       {view.attachments.length > 0 ? (
         <View style={styles.attachments}>
-          <Text style={styles.meta} accessibilityRole="header">{t('mail.attachments')}</Text>
+          <Text style={styles.meta} accessibilityRole="header">
+            {t('mail.attachments')}
+          </Text>
           {view.attachments.map((attachment) => (
             <Pressable
               key={attachment.blobId}
@@ -235,7 +349,9 @@ export default function MessageScreen() {
               onPress={() => void open(attachment)}
               style={styles.attachment}
             >
-              <Text style={styles.attachmentName} numberOfLines={1}>{attachment.name}</Text>
+              <Text style={styles.attachmentName} numberOfLines={1}>
+                {attachment.name}
+              </Text>
               <Text style={styles.meta}>{translator.formatBytes(attachment.size)}</Text>
             </Pressable>
           ))}

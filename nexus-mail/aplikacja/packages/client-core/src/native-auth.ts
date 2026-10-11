@@ -96,9 +96,9 @@ export class NativeAuth {
   }
 }
 
-
 /** What a system browser session returns: the redirect address on success. */
-export type BrowserResult = { type: 'success'; url: string } | { type: 'cancel' | 'dismiss' | 'locked' | 'opened' };
+export type BrowserResult =
+  { type: 'success'; url: string } | { type: 'cancel' | 'dismiss' | 'locked' | 'opened' };
 
 /**
  * Signing in where the app is told how the browser session ended (mobile: an in-app authentication session

@@ -3,7 +3,13 @@ import { describe, expect, it } from 'vitest';
 import { folderEntries, folderLabelKey, mailboxWithRole, moveTargets } from './folders.js';
 
 const rights = {} as Mailbox['myRights'];
-const box = (id: string, name: string, role: Mailbox['role'], parentId: string | null = null, sortOrder = 0): Mailbox => ({
+const box = (
+  id: string,
+  name: string,
+  role: Mailbox['role'],
+  parentId: string | null = null,
+  sortOrder = 0,
+): Mailbox => ({
   id,
   name,
   role,

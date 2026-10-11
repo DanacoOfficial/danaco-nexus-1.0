@@ -2,18 +2,35 @@ import type { CalendarEvent, ContactCard } from '@nexus-mail/jmap-client';
 import { describe, expect, it } from 'vitest';
 import { contactForm, contactInput, isContactEmpty, newTask, taskCompletion, taskRow } from './modules.js';
 
-const task = (extra: Partial<CalendarEvent>): CalendarEvent => ({ id: 't1', calendarIds: {}, '@type': 'Task', title: 'Zadanie', ...extra });
+const task = (extra: Partial<CalendarEvent>): CalendarEvent => ({
+  id: 't1',
+  calendarIds: {},
+  '@type': 'Task',
+  title: 'Zadanie',
+  ...extra,
+});
 const now = new Date(2026, 9, 11, 12, 0, 0);
 
 describe('taskRow', () => {
   it('marks an open task past its due time as overdue', () => {
-    expect(taskRow(task({ due: '2026-10-11T08:00:00' }), now)).toMatchObject({ overdue: true, done: false, due: '2026-10-11T08:00:00' });
+    expect(taskRow(task({ due: '2026-10-11T08:00:00' }), now)).toMatchObject({
+      overdue: true,
+      done: false,
+      due: '2026-10-11T08:00:00',
+    });
   });
 
   it('does not mark a future, done or undated task', () => {
     expect(taskRow(task({ due: '2026-10-12T08:00:00' }), now).overdue).toBe(false);
-    expect(taskRow(task({ due: '2026-10-01T08:00:00', progress: 'completed' }), now)).toMatchObject({ overdue: false, done: true });
-    expect(taskRow(task({ description: 'Notatka' }), now)).toMatchObject({ overdue: false, due: null, note: 'Notatka' });
+    expect(taskRow(task({ due: '2026-10-01T08:00:00', progress: 'completed' }), now)).toMatchObject({
+      overdue: false,
+      done: true,
+    });
+    expect(taskRow(task({ description: 'Notatka' }), now)).toMatchObject({
+      overdue: false,
+      due: null,
+      note: 'Notatka',
+    });
   });
 });
 
@@ -53,7 +70,13 @@ describe('contacts', () => {
   } as ContactCard;
 
   it('fills the form from a card, and empty from none', () => {
-    expect(contactForm(card)).toEqual({ name: 'Anna Nowak', email: 'anna@x.pl', phone: '123', organization: 'Firma', note: 'VIP' });
+    expect(contactForm(card)).toEqual({
+      name: 'Anna Nowak',
+      email: 'anna@x.pl',
+      phone: '123',
+      organization: 'Firma',
+      note: 'VIP',
+    });
     expect(contactForm(null)).toEqual({ name: '', email: '', phone: '', organization: '', note: '' });
   });
 
@@ -66,7 +89,9 @@ describe('contacts', () => {
       organizations: { o1: { name: 'Firma' } },
       notes: { n1: { note: 'VIP' } },
     });
-    expect(contactInput({ name: '', email: ' a@x.pl ', phone: '', organization: '', note: '' }, 'book')).toEqual({
+    expect(
+      contactInput({ name: '', email: ' a@x.pl ', phone: '', organization: '', note: '' }, 'book'),
+    ).toEqual({
       addressBookIds: { book: true },
       emails: { e1: { address: 'a@x.pl' } },
     });
