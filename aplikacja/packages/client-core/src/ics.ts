@@ -1,4 +1,7 @@
-import type { EventInput } from '@nexus-mail/jmap-client';
+import type { EventInput, RecurrenceRule } from '@nexus-mail/jmap-client';
+
+/** Frequencies the calendar server accepts; finer ones (hourly and below) are not recurrences it can store. */
+const FREQUENCIES: readonly RecurrenceRule['frequency'][] = ['daily', 'weekly', 'monthly', 'yearly'];
 
 /** The parts of an iCalendar event (RFC 5545) that Nexus Mail shows and imports. */
 export interface IcsEvent {
@@ -15,7 +18,7 @@ export interface IcsEvent {
   organizer: { email: string; name: string | null } | null;
   attendees: { email: string; name: string | null; status: string | null }[];
   recurrence: {
-    frequency: string;
+    frequency: RecurrenceRule['frequency'];
     interval: number | null;
     count: number | null;
     until: string | null;
@@ -95,12 +98,12 @@ function address(property: Property): { email: string; name: string | null } {
 
 function parseRule(value: string): IcsEvent['recurrence'] {
   const parts = new Map(value.split(';').map((part) => part.split('=') as [string, string]));
-  const frequency = parts.get('FREQ');
-  if (!frequency) return null;
+  const frequency = parts.get('FREQ')?.toLowerCase();
+  if (!frequency || !FREQUENCIES.some((known) => known === frequency)) return null;
   const until = parts.get('UNTIL');
   const parsedUntil = until ? parseDateValue(until) : null;
   return {
-    frequency: frequency.toLowerCase(),
+    frequency: frequency as RecurrenceRule['frequency'],
     interval: parts.has('INTERVAL') ? Number(parts.get('INTERVAL')) : null,
     count: parts.has('COUNT') ? Number(parts.get('COUNT')) : null,
     until: parsedUntil ? (parsedUntil.dateOnly ? `${parsedUntil.local}T00:00:00` : parsedUntil.local) : null,

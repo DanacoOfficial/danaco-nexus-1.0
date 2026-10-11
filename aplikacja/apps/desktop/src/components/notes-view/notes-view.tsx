@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Button, EmptyState, Input, Textarea, useToast } from '@nexus-mail/design-system/web';
-import { describeError } from '@nexus-mail/client-core';
+import { describeError, listNotes, removePlainNote, savePlainNote } from '@nexus-mail/client-core';
 import type { Note } from '@nexus-mail/jmap-client';
 import { useApp } from '../../app-context.js';
 import { useLoad } from '@nexus-mail/client-core/react';
@@ -8,7 +8,8 @@ import { FailureView, LoadingView } from '../state-views.js';
 import './notes-view.css';
 
 interface Draft {
-  id: string | null;
+  /** The note being edited; null for a new one. */
+  note: Note | null;
   title: string;
   text: string;
 }
@@ -18,7 +19,7 @@ export function NotesView() {
   const t = translator.t;
   const toast = useToast();
   const [draft, setDraft] = useState<Draft | null>(null);
-  const loaded = useLoad(async () => (await account.notes()).list(), [account]);
+  const loaded = useLoad(async () => listNotes(await account.notes()), [account]);
 
   const fail = (error: unknown) => {
     const human = describeError(error);
@@ -27,14 +28,14 @@ export function NotesView() {
   };
 
   const open = (note: Note) => {
-    setDraft({ id: note.id, title: note.title, text: note.text });
+    setDraft({ note, title: note.title, text: note.text });
   };
 
   const save = async () => {
     if (!draft) return;
     try {
-      const id = await (await account.notes()).save(draft.title, draft.text, draft.id ?? undefined);
-      setDraft({ ...draft, id });
+      const saved = await savePlainNote(await account.notes(), draft.title, draft.text, draft.note);
+      setDraft({ ...draft, note: saved });
       toast.show({ title: t('states.saved'), tone: 'success' });
       loaded.reload();
     } catch (error) {
@@ -43,9 +44,9 @@ export function NotesView() {
   };
 
   const remove = async () => {
-    if (!draft?.id) return;
+    if (!draft?.note) return;
     try {
-      await (await account.notes()).remove(draft.id);
+      await removePlainNote(await account.notes(), draft.note);
       setDraft(null);
       loaded.reload();
     } catch (error) {
@@ -60,7 +61,7 @@ export function NotesView() {
           <Button
             variant="primary"
             onClick={() => {
-              setDraft({ id: null, title: '', text: '' });
+              setDraft({ note: null, title: '', text: '' });
             }}
           >
             {t('notes.new')}
@@ -78,7 +79,7 @@ export function NotesView() {
                 <button
                   type="button"
                   className="notes-view-item"
-                  aria-current={draft?.id === note.id ? 'true' : undefined}
+                  aria-current={draft?.note?.id === note.id ? 'true' : undefined}
                   onClick={() => {
                     open(note);
                   }}
@@ -121,7 +122,7 @@ export function NotesView() {
               <Button type="submit" variant="primary">
                 {t('actions.save')}
               </Button>
-              {draft.id ? (
+              {draft.note ? (
                 <Button variant="danger" onClick={() => void remove()}>
                   {t('notes.delete')}
                 </Button>
