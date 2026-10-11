@@ -208,15 +208,26 @@ void NexusBridgeHandler::OnPageContent(base::Value callback_id,
 
 void NexusBridgeHandler::HandleGetActivePageFile(const base::ListValue& args) {
   delegate_->ReadActivePageFile(
-      kMaxDownloadBytes,
-      base::BindOnce(&NexusBridgeHandler::OnActivePageFile,
-                     weak_factory_.GetWeakPtr(), args[0].Clone()));
+      kMaxPdfBytes, base::BindOnce(&NexusBridgeHandler::OnActivePageFile,
+                                   weak_factory_.GetWeakPtr(), args[0].Clone()));
 }
 
-void NexusBridgeHandler::OnActivePageFile(base::Value callback_id,
-                                          std::optional<ActiveFile> file) {
-  if (!file) {
-    Reject(callback_id, "no_file", "The active tab shows no readable PDF");
+void NexusBridgeHandler::OnActivePageFile(
+    base::Value callback_id,
+    base::expected<ActiveFile, ActiveFileError> file) {
+  if (!file.has_value()) {
+    switch (file.error()) {
+      case ActiveFileError::kTooLarge:
+        Reject(callback_id, "file_too_large",
+               "The PDF is larger than the 20 MiB limit");
+        break;
+      case ActiveFileError::kNotPdf:
+        Reject(callback_id, "no_file", "The active tab shows no PDF");
+        break;
+      case ActiveFileError::kUnreadable:
+        Reject(callback_id, "no_file", "The PDF could not be read");
+        break;
+    }
     return;
   }
   base::DictValue result;

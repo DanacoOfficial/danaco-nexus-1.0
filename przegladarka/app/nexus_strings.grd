@@ -138,6 +138,9 @@
       <message name="IDS_NEXUS_WEBUI_SIGNED_OUT" desc="Message shown when the feature needs a signed-in Nexus account.">
         Sign in to your Nexus account to use this feature.
       </message>
+      <message name="IDS_NEXUS_WEBUI_PDF_TOO_LARGE" desc="Message shown when the open PDF is too large to hand to Nexus.">
+        This PDF is larger than 20 MB. Download it and add it from the Cloud panel instead.
+      </message>
       <message name="IDS_NEXUS_WEBUI_SIGN_IN" desc="Button that starts signing in to a Nexus account.">
         Sign in
       </message>

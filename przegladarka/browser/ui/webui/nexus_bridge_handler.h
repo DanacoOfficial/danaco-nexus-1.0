@@ -13,6 +13,7 @@
 #include "base/memory/raw_ptr.h"
 #include "base/memory/weak_ptr.h"
 #include "base/time/time.h"
+#include "base/types/expected.h"
 #include "base/values.h"
 #include "content/public/browser/web_ui_message_handler.h"
 #include "nexus/browser/workspaces/workspaces_store.h"
@@ -53,6 +54,13 @@ struct ActiveFile {
   std::string data;
 };
 
+// Why the document of the active tab was not handed over.
+enum class ActiveFileError {
+  kNotPdf,
+  kTooLarge,
+  kUnreadable,
+};
+
 // What the bridge needs from the browser; the Chrome implementation lives in
 // chrome_nexus_bridge_delegate.cc, tests provide their own.
 class NexusBridgeDelegate {
@@ -60,7 +68,8 @@ class NexusBridgeDelegate {
   using TokenCallback = base::OnceCallback<void(std::optional<std::string>)>;
   using PageCallback = base::OnceCallback<void(std::optional<PageContent>)>;
   using PagesCallback = base::OnceCallback<void(std::vector<PageContent>)>;
-  using FileCallback = base::OnceCallback<void(std::optional<ActiveFile>)>;
+  using FileCallback =
+      base::OnceCallback<void(base::expected<ActiveFile, ActiveFileError>)>;
   using HistoryCallback =
       base::OnceCallback<void(std::vector<HistoryEntry> entries)>;
   using DefaultBrowserCallback =
@@ -88,7 +97,8 @@ class NexusBridgeDelegate {
   // pages without web content (new tab, internal pages).
   virtual void GetActivePageContent(PageCallback callback) = 0;
   // The PDF document shown in the active tab, at most `max_bytes`, fetched
-  // again from its address; nullopt for other tabs, failures and larger files.
+  // again from its address; an error for other tabs, failures and larger
+  // files.
   virtual void ReadActivePageFile(int64_t max_bytes, FileCallback callback) = 0;
   // Content of the web pages open in the window hosting the page, in tab
   // strip order, without the page itself. Tabs that are not loaded (for
@@ -168,6 +178,9 @@ class NexusBridgeHandler : public content::WebUIMessageHandler {
   // Downloads are handed to the page in one message; larger files are
   // uploaded from the Cloud panel's file picker (ADR-0032).
   static constexpr int64_t kMaxDownloadBytes = 64 * 1024 * 1024;
+  // The PDF of the active tab travels as Base64 in one message and then to the
+  // Cloud, so it gets a lower limit than a download.
+  static constexpr int64_t kMaxPdfBytes = 20 * 1024 * 1024;
 
   NexusBridgeHandler(std::unique_ptr<NexusBridgeDelegate> delegate,
                      base::DictValue service_config);
@@ -237,7 +250,7 @@ class NexusBridgeHandler : public content::WebUIMessageHandler {
                      std::optional<PageContent> content);
   void HandleGetActivePageFile(const base::ListValue& args);
   void OnActivePageFile(base::Value callback_id,
-                        std::optional<ActiveFile> file);
+                        base::expected<ActiveFile, ActiveFileError> file);
   void Resolve(const base::Value& callback_id, base::Value result);
   void Reject(const base::Value& callback_id,
               std::string_view code,

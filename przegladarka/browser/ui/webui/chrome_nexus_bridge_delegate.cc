@@ -48,6 +48,7 @@
 #include "content/public/common/isolated_world_ids.h"
 #include "google_apis/google_api_keys.h"
 #include "mojo/public/cpp/bindings/callback_helpers.h"
+#include "net/base/net_errors.h"
 #include "net/cookies/site_for_cookies.h"
 #include "net/traffic_annotation/network_traffic_annotation.h"
 #include "nexus/browser/account/nexus_oidc.h"
@@ -220,7 +221,7 @@ void ChromeNexusBridgeDelegate::ReadActivePageFile(int64_t max_bytes,
   content::WebContents* contents = tab ? tab->GetContents() : nullptr;
   if (!contents || !contents->GetLastCommittedURL().SchemeIsHTTPOrHTTPS() ||
       contents->GetContentsMimeType() != kPdfMimeType) {
-    std::move(callback).Run(std::nullopt);
+    std::move(callback).Run(base::unexpected(ActiveFileError::kNotPdf));
     return;
   }
   const GURL url = contents->GetLastCommittedURL();
@@ -240,9 +241,16 @@ void ChromeNexusBridgeDelegate::ReadActivePageFile(int64_t max_bytes,
              FileCallback callback, std::optional<std::string> body) {
             const network::mojom::URLResponseHead* head =
                 loader->ResponseInfo();
+            if (!body && loader->NetError() == net::ERR_INSUFFICIENT_RESOURCES) {
+              // The loader gives up on a body over the size limit.
+              std::move(callback).Run(
+                  base::unexpected(ActiveFileError::kTooLarge));
+              return;
+            }
             if (!body || !head || !head->headers ||
                 head->headers->response_code() != 200) {
-              std::move(callback).Run(std::nullopt);
+              std::move(callback).Run(
+                  base::unexpected(ActiveFileError::kUnreadable));
               return;
             }
             std::move(callback).Run(
