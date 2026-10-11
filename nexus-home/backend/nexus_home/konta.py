@@ -37,7 +37,9 @@ from nexus_home.oidc.serwis import sprzataj as sprzataj_oidc
 from nexus_home.oidc.serwis import uniewaznij_konto
 from nexus_home.oidc.serwis import usun_konto as usun_dane_oidc
 from nexus_home.platnosci.kredyty import RuchKredytow, SaldoKredytow
+from nexus_home.models.znane_urzadzenia import ZnaneUrzadzenie
 from nexus_home.platnosci.model import STATUSY_UPRAWNIAJACE, Subskrypcja
+from nexus_home.poczta import nowe_logowanie
 
 MIN_HASLO = 12
 MAX_HASLO = 500
@@ -212,6 +214,7 @@ async def zaloz_sesje(
         )
     )
     user.last_login_at = utcnow()
+    await nowe_logowanie.odnotuj(session, request.app.state.settings, user, request)
     return token, czas
 
 
@@ -460,6 +463,7 @@ async def usun_konto(session: AsyncSession, user: PortalUser) -> None:
     await session.execute(delete(PortalEmailConfirmation).where(PortalEmailConfirmation.user_id == user.id))
     await session.execute(delete(PortalZgoda).where(PortalZgoda.user_id == user.id))
     await session.execute(delete(PortalZmianaAdresu).where(PortalZmianaAdresu.user_id == user.id))
+    await session.execute(delete(ZnaneUrzadzenie).where(ZnaneUrzadzenie.user_id == user.id))
     await session.delete(user)
 
 

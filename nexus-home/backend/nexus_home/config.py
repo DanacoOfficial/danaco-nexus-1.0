@@ -149,6 +149,10 @@ class Settings(BaseSettings):
     poczta_firma_rejestr: str = ""
     poczta_odstep_s: float = Field(default=15.0, gt=0)
     poczta_czas_polaczenia_s: float = Field(default=20.0, gt=0)
+    # Wiadomości „plan wznowiony” i „nowe logowanie”: przygotowane, domyślnie wyłączone do decyzji
+    # właściciela o wiadomościach kont i płatności (rozdz. 3.3 planu). Włączenie zapisuje też odciski
+    # urządzeń kont (``poczta.nowe_logowanie``).
+    poczta_wiadomosci_dodatkowe: bool = False
     raport_marzy_do: str = ""
     # Ważność odsyłacza odzyskiwania hasła (minuty).
     odzyskiwanie_minuty: int = Field(default=60, ge=5, le=24 * 60)
