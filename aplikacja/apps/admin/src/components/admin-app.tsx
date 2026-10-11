@@ -1,5 +1,6 @@
 'use client';
 
+import { Tabs } from '@nexus-mail/design-system/web';
 import { type ReactNode, useCallback, useEffect, useMemo, useState } from 'react';
 import {
   type AdminApi,
@@ -9,6 +10,7 @@ import {
   type RoleAssignment,
 } from '../client/admin-client';
 import { type Locale, type MessageKey, messages } from '../i18n/messages';
+import { useWideLayout } from '../lib/use-wide-layout';
 import { AdminsPanel } from './admins-panel';
 import { AppHeader } from './app-header';
 import { AuditPanel } from './audit-panel';
@@ -76,6 +78,7 @@ export function AdminApp({ email, locale, homeAccountUrl, client: given, logo }:
   const [newOrganization, setNewOrganization] = useState('');
   const [tab, setTab] = useState<Tab>('overview');
   const [notice, setNotice] = useState<Notice | null>(null);
+  const wide = useWideLayout();
 
   const start = useCallback(() => {
     setFailedStart(false);
@@ -230,43 +233,29 @@ export function AdminApp({ email, locale, homeAccountUrl, client: given, logo }:
           </form>
         ) : null}
       </div>
-      <div className="grid gap-6 lg:grid-cols-[14rem_minmax(0,1fr)]">
-        <nav aria-label={t.sections}>
-          <div
-            role="tablist"
-            aria-orientation="vertical"
-            className="flex gap-1 overflow-x-auto pb-1 lg:flex-col lg:overflow-visible"
+      <div id="nm-content" className="flex min-w-0 flex-col gap-4">
+        {notice ? (
+          <p
+            role={notice.tone === 'error' ? 'alert' : 'status'}
+            className={notice.tone === 'error' ? 'text-danger' : ''}
           >
-            {TABS.map((entry) => (
-              <button
-                key={entry.id}
-                role="tab"
-                type="button"
-                aria-selected={tab === entry.id}
-                className="whitespace-nowrap rounded-lg px-3 py-2 text-left hover:bg-hover aria-selected:bg-selected aria-selected:font-semibold"
-                onClick={() => {
-                  setTab(entry.id);
-                  setNotice(null);
-                }}
-              >
-                {t[entry.label]}
-              </button>
-            ))}
-          </div>
-        </nav>
-        <div id="nm-content" className="flex min-w-0 flex-col gap-4">
-          {notice ? (
-            <p
-              role={notice.tone === 'error' ? 'alert' : 'status'}
-              className={notice.tone === 'error' ? 'text-danger' : ''}
-            >
-              {notice.text}
-            </p>
-          ) : null}
-          <section role="tabpanel" className="flex min-w-0 flex-col gap-4">
-            {content(organization)}
-          </section>
-        </div>
+            {notice.text}
+          </p>
+        ) : null}
+        <Tabs
+          label={t.sections}
+          orientation={wide ? 'vertical' : 'horizontal'}
+          value={tab}
+          tabs={TABS.map((entry) => ({
+            id: entry.id,
+            label: t[entry.label],
+            panel: entry.id === tab ? content(organization) : null,
+          }))}
+          onChange={(id) => {
+            setTab(id as Tab);
+            setNotice(null);
+          }}
+        />
       </div>
     </main>
   );

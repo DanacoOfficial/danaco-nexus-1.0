@@ -2,7 +2,7 @@ import { randomBytes } from 'node:crypto';
 import { type OidcClient, SessionExpiredError, type SessionStore } from '@nexus-mail/bff';
 import { COOKIES } from './cookies';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { localeFromLanguage } from '../i18n/messages';
+import { localeFromAcceptLanguage } from '@nexus-mail/i18n';
 import { type AdminProxyContext, proxyAdmin } from './admin-proxy';
 import { AdminConfigSchema } from './config';
 import { admin } from './handlers';
@@ -301,9 +301,9 @@ describe('runtime and handlers', () => {
   });
 
   it('picks the interface language from the browser', () => {
-    expect(localeFromLanguage('en-GB,en;q=0.8')).toBe('en');
-    expect(localeFromLanguage('pl-PL')).toBe('pl');
-    expect(localeFromLanguage(null)).toBe('pl');
+    expect(localeFromAcceptLanguage('en-GB,en;q=0.8')).toBe('en');
+    expect(localeFromAcceptLanguage('pl-PL')).toBe('pl');
+    expect(localeFromAcceptLanguage(null)).toBe('pl');
   });
 
   it('keeps administrator sessions short', () => {

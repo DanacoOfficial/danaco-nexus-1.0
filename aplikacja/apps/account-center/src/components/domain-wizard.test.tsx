@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { messages } from '../i18n/messages';
 import { DomainWizard } from './domain-wizard';
@@ -93,8 +93,9 @@ describe('domain wizard', () => {
     expect(screen.getByText(t.verifyReady)).toBeTruthy();
     expect(screen.getByText(t.checkOk)).toBeTruthy();
 
-    fireEvent.click(screen.getAllByRole('button', { name: t.deleteDomain })[0]!);
-    fireEvent.click(screen.getAllByRole('button', { name: t.deleteDomain })[0]!);
+    fireEvent.click(screen.getByRole('button', { name: `${t.deleteDomain} stara.example` }));
+    expect(screen.getByRole('dialog', { name: t.confirmDomainTitle })).toBeTruthy();
+    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: t.deleteDomain }));
     await waitFor(() => {
       expect(screen.queryByText('stara.example')).toBeNull();
     });
@@ -107,10 +108,13 @@ describe('domain wizard', () => {
     );
     render(<DomainWizard t={t} locale="pl" onVerified={vi.fn()} />);
     await screen.findByText('stara.example');
-    fireEvent.click(screen.getByRole('button', { name: t.deleteDomain }));
+    fireEvent.click(screen.getByRole('button', { name: `${t.deleteDomain} stara.example` }));
     fireEvent.click(screen.getByRole('button', { name: t.cancel }));
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog')).toBeNull();
+    });
     expect(screen.getByText('stara.example')).toBeTruthy();
-    expect(screen.getAllByRole('button', { name: t.deleteDomain })).toHaveLength(1);
+    expect(screen.getByRole('button', { name: `${t.deleteDomain} stara.example` })).toBeTruthy();
   });
 
   it('shows the empty state, and refusals in the person’s words', async () => {

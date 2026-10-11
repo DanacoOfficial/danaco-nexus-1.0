@@ -3,14 +3,9 @@
 import { useState } from 'react';
 import type { MessageKey } from '../i18n/messages';
 import { AdminError, type DomainDns, type DomainVerification } from '../client/admin-client';
+import { ConfirmButton } from './confirm-button';
 import { DnsRecordsView } from './dns-records-view';
-import {
-  type SavingPanelProps,
-  buttonClass,
-  cardClass,
-  dangerButtonClass,
-  primaryButtonClass,
-} from './panel';
+import { type SavingPanelProps, buttonClass, cardClass, primaryButtonClass } from './panel';
 import { ResourceView, useResource } from './resource';
 
 const CHECK_LABELS: Record<string, MessageKey> = {
@@ -41,7 +36,6 @@ export function DomainWizard({
   );
   const [verification, setVerification] = useState<DomainVerification | null>(null);
   const [busy, setBusy] = useState(false);
-  const [removing, setRemoving] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
 
   async function verify() {
@@ -73,7 +67,6 @@ export function DomainWizard({
   }
 
   async function remove() {
-    setRemoving(false);
     try {
       await client.removeDomain(organization, domain);
       onSaved();
@@ -107,32 +100,13 @@ export function DomainWizard({
         <button type="button" className={buttonClass} onClick={() => void rotate()}>
           {t.domainRotateDkim}
         </button>
-        {removing ? (
-          <>
-            <button type="button" className={dangerButtonClass} onClick={() => void remove()}>
-              {t.confirmDelete}
-            </button>
-            <button
-              type="button"
-              className={buttonClass}
-              onClick={() => {
-                setRemoving(false);
-              }}
-            >
-              {t.cancel}
-            </button>
-          </>
-        ) : (
-          <button
-            type="button"
-            className={dangerButtonClass}
-            onClick={() => {
-              setRemoving(true);
-            }}
-          >
-            {t.domainDelete}
-          </button>
-        )}
+        <ConfirmButton
+          t={t}
+          label={t.domainDelete}
+          title={t.confirmDomainTitle}
+          target={domain}
+          onConfirm={remove}
+        />
       </div>
       {notice ? <p role="status">{notice}</p> : null}
       {verification ? (

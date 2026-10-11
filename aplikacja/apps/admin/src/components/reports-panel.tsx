@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import type { DmarcSummary, TlsSummary } from '../client/admin-client';
-import { fill } from '../i18n/messages';
+import { count } from '../i18n/messages';
 import { BarList, DataTable, StackedDayBars } from './charts';
 import { cardClass, inputClass, type PanelProps } from './panel';
 import { ResourceView, useResource } from './resource';
@@ -142,7 +142,7 @@ export function ReportsPanel({
           >
             {RANGES.map((value) => (
               <option key={value} value={value}>
-                {fill(t.reportsDays, { n: value })}
+                {count(t, 'reportsDays', value)}
               </option>
             ))}
           </select>

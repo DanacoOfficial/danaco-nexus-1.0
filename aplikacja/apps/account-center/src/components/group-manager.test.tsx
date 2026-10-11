@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { messages } from '../i18n/messages';
 import { newExternalMembers, parseMembers, splitMembers } from '../lib/group-members';
@@ -63,7 +63,9 @@ describe('group manager', () => {
       );
     });
 
-    fireEvent.click(screen.getByRole('button', { name: t.deleteGroup }));
+    fireEvent.click(screen.getByRole('button', { name: `${t.deleteGroup} rodzina@example.com` }));
+    expect(calls.some((call) => call.startsWith('DELETE'))).toBe(false);
+    fireEvent.click(within(screen.getByRole('dialog', { name: t.confirmGroupTitle })).getByRole('button', { name: t.deleteGroup }));
     await waitFor(() => {
       expect(screen.queryByText('rodzina@example.com')).toBeNull();
     });

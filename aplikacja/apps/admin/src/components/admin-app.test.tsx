@@ -78,6 +78,18 @@ describe('AdminApp shell', () => {
     expect(screen.getByRole('tab', { name: t.overview }).getAttribute('aria-selected')).toBe('true');
   });
 
+  it('links the active section to its panel and moves between sections with the arrow keys', async () => {
+    open();
+    await screen.findByText(t.overviewDenied);
+    const overview = screen.getByRole('tab', { name: t.overview });
+    expect(overview.getAttribute('aria-controls')).toBe(screen.getByRole('tabpanel').id);
+    expect(screen.getByRole('tab', { name: t.domains }).tabIndex).toBe(-1);
+    fireEvent.keyDown(overview, { key: 'ArrowRight' });
+    expect(screen.getByRole('tab', { name: t.domains }).getAttribute('aria-selected')).toBe('true');
+    fireEvent.keyDown(screen.getByRole('tab', { name: t.domains }), { key: 'End' });
+    expect(screen.getByRole('tab', { name: t.platformRoles }).getAttribute('aria-selected')).toBe('true');
+  });
+
   it('lists organizations by name and lets a platform owner create one', async () => {
     const api = open(
       fakeClient({ me: vi.fn().mockResolvedValue([{ subject: 'me', organizationId: null, role: 'owner' }]) }),

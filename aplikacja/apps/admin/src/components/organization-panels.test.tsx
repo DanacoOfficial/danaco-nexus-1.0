@@ -3,6 +3,7 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-li
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { AdminError } from '../client/admin-client';
 import { messages } from '../i18n/messages';
+import { confirmIn } from '../test-support/confirm';
 import { fakeClient, ORG, type Overrides } from '../test-support/fake-client';
 import { AdminsPanel } from './admins-panel';
 import { OverviewPanel } from './overview-panel';
@@ -188,7 +189,9 @@ describe('administrators', () => {
       expect(onError).toHaveBeenCalled();
     });
     expect((screen.getByLabelText(t.subject) as HTMLInputElement).value).toBe('other');
-    fireEvent.click(screen.getByRole('button', { name: `${t.revoke} helper` }));
+    fireEvent.click(screen.getByRole('button', { name: new RegExp(`^${t.revoke} helper`) }));
+    expect(api.revoke).not.toHaveBeenCalled();
+    confirmIn(t.confirmRoleAction);
     await waitFor(() => {
       expect(api.revoke).toHaveBeenCalledWith(ORG, 'helper');
     });
@@ -211,7 +214,8 @@ describe('platform roles', () => {
     await waitFor(() => {
       expect(api.grantPlatform).toHaveBeenCalledWith('helper', 'auditor');
     });
-    fireEvent.click(screen.getByRole('button', { name: `${t.revoke} ops` }));
+    fireEvent.click(screen.getByRole('button', { name: new RegExp(`^${t.revoke} ops`) }));
+    confirmIn(t.confirmRoleAction);
     await waitFor(() => {
       expect(api.revokePlatform).toHaveBeenCalledWith('ops');
     });
@@ -251,12 +255,14 @@ describe('quarantine', () => {
     const { api, onError, onSaved } = setup();
     render(<QuarantinePanel client={api} organization={ORG} t={t} onError={onError} onSaved={onSaved} />);
     expect(await screen.findByText('Win')).toBeTruthy();
-    expect(screen.getByText(t.quarantinePartial.replace('{n}', '1'))).toBeTruthy();
+    expect(screen.getByText('Serwer poczty nie odpowiedział dla 1 skrzynki; lista może być niepełna.')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: t.quarantineRelease }));
     await waitFor(() => {
       expect(api.releaseQuarantined).toHaveBeenCalledWith(ORG, 'm1', 'e1');
     });
-    fireEvent.click(screen.getByRole('button', { name: t.quarantineDelete }));
+    fireEvent.click(screen.getByRole('button', { name: new RegExp(`^${t.quarantineDelete}`) }));
+    expect(api.deleteQuarantined).not.toHaveBeenCalled();
+    confirmIn(t.confirmQuarantineAction);
     await waitFor(() => {
       expect(api.deleteQuarantined).toHaveBeenCalledWith(ORG, 'm1', 'e1');
     });
@@ -286,7 +292,8 @@ describe('quarantine', () => {
         onSaved={held.onSaved}
       />,
     );
-    fireEvent.click(await screen.findByRole('button', { name: t.quarantineDelete }));
+    fireEvent.click(await screen.findByRole('button', { name: new RegExp(`^${t.quarantineDelete}`) }));
+    confirmIn(t.confirmQuarantineAction);
     await waitFor(() => {
       expect(held.onError).toHaveBeenCalled();
     });
@@ -316,10 +323,13 @@ describe('shared mailboxes', () => {
       expect(api.grantSharedMailbox).toHaveBeenCalledWith(ORG, 's1', 'ann@a.example', 'read-send');
     });
     fireEvent.click(within(card).getByRole('button', { name: `${t.sharedRevoke} a@a.example` }));
+    expect(api.revokeSharedMailbox).not.toHaveBeenCalled();
+    confirmIn(t.sharedRevoke);
     await waitFor(() => {
       expect(api.revokeSharedMailbox).toHaveBeenCalledWith(ORG, 's1', 'm1');
     });
-    fireEvent.click(within(card).getByRole('button', { name: t.sharedDelete }));
+    fireEvent.click(within(card).getByRole('button', { name: `${t.sharedDelete} biuro@a.example` }));
+    confirmIn(t.confirmSharedAction);
     await waitFor(() => {
       expect(api.deleteSharedMailbox).toHaveBeenCalledWith(ORG, 's1');
     });

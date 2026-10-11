@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import type { Group } from '../client/admin-client';
+import { ConfirmButton } from './confirm-button';
 import { buttonClass, cardClass, inputClass, type PanelProps } from './panel';
 import { ResourceView, useResource } from './resource';
 
@@ -64,16 +65,15 @@ export function GroupsPanel({ client, organization, domain, t, onError }: PanelP
                   >
                     {t.saveMembers}
                   </button>
-                  <button
-                    type="button"
-                    className={buttonClass}
-                    aria-label={`${t.deleteGroup} ${group.address}`}
-                    onClick={() => {
+                  <ConfirmButton
+                    t={t}
+                    label={t.deleteGroup}
+                    title={t.confirmGroupTitle}
+                    target={group.address}
+                    onConfirm={() => {
                       act(client.deleteGroup(organization, domain, group.id));
                     }}
-                  >
-                    {t.deleteGroup}
-                  </button>
+                  />
                 </li>
               ))}
             </ul>

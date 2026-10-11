@@ -1,7 +1,8 @@
 'use client';
 
 import type { QuarantineListing } from '../client/admin-client';
-import { fill } from '../i18n/messages';
+import { count } from '../i18n/messages';
+import { ConfirmButton } from './confirm-button';
 import { buttonClass, type SavingPanelProps } from './panel';
 import { ResourceView, useResource } from './resource';
 
@@ -22,7 +23,7 @@ export function QuarantinePanel({ client, organization, t, onError, onSaved }: S
     <ResourceView state={state} t={t} onRetry={reload}>
       {(listing: QuarantineListing) => (
         <div className="flex flex-col gap-3">
-          {listing.failed > 0 ? <p>{fill(t.quarantinePartial, { n: listing.failed })}</p> : null}
+          {listing.failed > 0 ? <p>{count(t, 'quarantinePartial', listing.failed)}</p> : null}
           {listing.messages.length === 0 ? <p className="text-muted">{t.empty}</p> : null}
           {listing.messages.length > 0 ? (
             <div className="overflow-x-auto">
@@ -55,15 +56,16 @@ export function QuarantinePanel({ client, organization, t, onError, onSaved }: S
                         >
                           {t.quarantineRelease}
                         </button>
-                        <button
-                          type="button"
-                          className={buttonClass}
-                          onClick={() => {
+                        <ConfirmButton
+                          t={t}
+                          label={t.quarantineDelete}
+                          title={t.confirmQuarantineTitle}
+                          confirmLabel={t.confirmQuarantineAction}
+                          target={message.subject || message.from || message.id}
+                          onConfirm={() => {
                             act(client.deleteQuarantined(organization, message.mailboxId, message.id));
                           }}
-                        >
-                          {t.quarantineDelete}
-                        </button>
+                        />
                       </td>
                     </tr>
                   ))}

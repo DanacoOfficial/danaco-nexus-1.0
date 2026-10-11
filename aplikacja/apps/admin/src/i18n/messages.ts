@@ -1,3 +1,5 @@
+import { countText, formatText, type Locale, type MessageParams, type PluralMessage } from '@nexus-mail/i18n';
+
 /** Interface texts of the administration portal; Polish first, English second, identical keys. */
 const pl = {
   title: 'Nexus Mail — administracja',
@@ -11,7 +13,6 @@ const pl = {
   loading: 'Ładowanie…',
   retry: 'Spróbuj ponownie',
   cancel: 'Anuluj',
-  confirmDelete: 'Potwierdź usunięcie',
   loadMore: 'Pokaż więcej',
   exportCsv: 'Eksportuj CSV',
   clearFilters: 'Wyczyść filtry',
@@ -125,7 +126,6 @@ const pl = {
   quarantineScore: 'Wynik spamu',
   quarantineRelease: 'Zwolnij',
   quarantineDelete: 'Usuń',
-  quarantinePartial: 'Serwer poczty nie odpowiedział dla {n} skrzynek; lista może być niepełna.',
   shared: 'Skrzynki współdzielone',
   sharedLocalPart: 'Nazwa (przed @)',
   sharedDomain: 'Zweryfikowana domena',
@@ -167,7 +167,6 @@ const pl = {
   auditReason: 'Powód',
   auditFrom: 'Od',
   auditTo: 'Do',
-  auditCount: 'Pokazano {n} z {total} wpisów',
   auditServices: 'Audyt usług i zadań',
   auditServicesNote:
     'Operacje wykonane przez usługi i zadania okresowe płaszczyzny sterowania. Widoczne dla ról platformy.',
@@ -193,7 +192,6 @@ const pl = {
   queueSize: 'Rozmiar',
   queueCreated: 'Utworzono',
   queueNextRetry: 'Następna próba',
-  certDays: 'wygasa za {n} dni',
   certError: 'nie udało się sprawdzić',
   reportsLastCollected: 'ostatnio zebrano',
   reportsFailedMailboxes: 'skrzynek z błędem',
@@ -201,7 +199,6 @@ const pl = {
   reportsTitle: 'Raporty DMARC i TLS-RPT',
   reportsDomain: 'Domena',
   reportsRange: 'Okres',
-  reportsDays: '{n} dni',
   reportsEmpty: 'Brak raportów w wybranym okresie.',
   dmarcTitle: 'DMARC',
   dmarcMessages: 'wiadomości',
@@ -230,7 +227,6 @@ const pl = {
   overview: 'Przegląd',
   overviewVerified: 'zweryfikowane',
   overviewDisabled: 'zablokowani lub usunięci',
-  overviewRetention: 'retencja {n} dni',
   overviewNoRetention: 'retencja bez limitu',
   overviewDenied: 'Odmowy (24 h)',
   services: 'Usługi',
@@ -239,6 +235,28 @@ const pl = {
   serviceUp: 'działa',
   serviceDown: 'nie odpowiada',
   unavailable: 'brak danych',
+  signInFailedTitle: 'Nie udało się zalogować',
+  signInRetry: 'Zaloguj ponownie',
+  signInExpired: 'Logowanie trwało zbyt długo. Zaloguj się jeszcze raz.',
+  signInDenied: 'Logowanie zostało odrzucone. Zaloguj się jeszcze raz albo sprawdź, czy konto ma dostęp do poczty.',
+  signInFailed: 'Nie udało się dokończyć logowania. Spróbuj ponownie, a jeśli to się powtórzy, zgłoś to administratorowi.',
+  close: 'Zamknij',
+  confirmIrreversible: 'Tej operacji nie można cofnąć.',
+  confirmGroupTitle: 'Usunąć grupę?',
+  confirmQuarantineTitle: 'Usunąć wiadomość z kwarantanny?',
+  confirmQuarantineAction: 'Usuń wiadomość',
+  confirmRoleTitle: 'Odebrać rolę?',
+  confirmRoleAction: 'Odbierz rolę',
+  confirmSharedTitle: 'Usunąć skrzynkę współdzieloną?',
+  confirmSharedAction: 'Usuń skrzynkę',
+  confirmAccessTitle: 'Odebrać dostęp do skrzynki?',
+  confirmMailboxTitle: 'Usunąć skrzynkę?',
+  confirmDomainTitle: 'Usunąć domenę?',
+  confirmQueueTitle: 'Anulować wysyłkę wiadomości?',
+  confirmQueueDescription: 'Wiadomość nie zostanie dostarczona. Tej operacji nie można cofnąć.',
+  confirmQueueAction: 'Anuluj wysyłkę',
+  confirmHoldTitle: 'Zwolnić blokadę prawną?',
+  confirmHoldDescription: 'Po zwolnieniu skrzynkę i jej wiadomości będzie można usunąć.',
 };
 
 type Messages = Record<keyof typeof pl, string>;
@@ -255,7 +273,6 @@ const en: Messages = {
   loading: 'Loading…',
   retry: 'Try again',
   cancel: 'Cancel',
-  confirmDelete: 'Confirm deletion',
   loadMore: 'Show more',
   exportCsv: 'Export CSV',
   clearFilters: 'Clear filters',
@@ -369,7 +386,6 @@ const en: Messages = {
   quarantineScore: 'Spam score',
   quarantineRelease: 'Release',
   quarantineDelete: 'Delete',
-  quarantinePartial: 'The mail server did not answer for {n} mailboxes; the list may be incomplete.',
   shared: 'Shared mailboxes',
   sharedLocalPart: 'Name (before @)',
   sharedDomain: 'Verified domain',
@@ -411,7 +427,6 @@ const en: Messages = {
   auditReason: 'Reason',
   auditFrom: 'From',
   auditTo: 'To',
-  auditCount: 'Showing {n} of {total} entries',
   auditServices: 'Audit of services and jobs',
   auditServicesNote:
     'Operations performed by the services and periodic jobs of the control plane. Visible to platform roles.',
@@ -437,7 +452,6 @@ const en: Messages = {
   queueSize: 'Size',
   queueCreated: 'Created',
   queueNextRetry: 'Next attempt',
-  certDays: 'expires in {n} days',
   certError: 'could not be checked',
   reportsLastCollected: 'last collected',
   reportsFailedMailboxes: 'mailboxes with errors',
@@ -445,7 +459,6 @@ const en: Messages = {
   reportsTitle: 'DMARC and TLS-RPT reports',
   reportsDomain: 'Domain',
   reportsRange: 'Period',
-  reportsDays: '{n} days',
   reportsEmpty: 'No reports in the chosen period.',
   dmarcTitle: 'DMARC',
   dmarcMessages: 'messages',
@@ -473,7 +486,6 @@ const en: Messages = {
   overview: 'Overview',
   overviewVerified: 'verified',
   overviewDisabled: 'locked or deleted',
-  overviewRetention: 'retention {n} days',
   overviewNoRetention: 'retention without limit',
   overviewDenied: 'Refusals (24 h)',
   services: 'Services',
@@ -482,20 +494,96 @@ const en: Messages = {
   serviceUp: 'up',
   serviceDown: 'not answering',
   unavailable: 'no data',
+  signInFailedTitle: 'Sign-in failed',
+  signInRetry: 'Sign in again',
+  signInExpired: 'Signing in took too long. Please sign in again.',
+  signInDenied: 'The sign-in was refused. Sign in again or check that the account has access to mail.',
+  signInFailed: 'The sign-in could not be completed. Try again, and tell the administrator if it keeps happening.',
+  close: 'Close',
+  confirmIrreversible: 'This cannot be undone.',
+  confirmGroupTitle: 'Delete the group?',
+  confirmQuarantineTitle: 'Delete the message from quarantine?',
+  confirmQuarantineAction: 'Delete message',
+  confirmRoleTitle: 'Revoke the role?',
+  confirmRoleAction: 'Revoke role',
+  confirmSharedTitle: 'Delete the shared mailbox?',
+  confirmSharedAction: 'Delete mailbox',
+  confirmAccessTitle: 'Revoke access to the mailbox?',
+  confirmMailboxTitle: 'Delete the mailbox?',
+  confirmDomainTitle: 'Delete the domain?',
+  confirmQueueTitle: 'Cancel sending the message?',
+  confirmQueueDescription: 'The message will not be delivered. This cannot be undone.',
+  confirmQueueAction: 'Cancel sending',
+  confirmHoldTitle: 'Release the legal hold?',
+  confirmHoldDescription: 'Once released, the mailbox and its messages can be deleted.',
 };
 
-export type Locale = 'pl' | 'en';
+export type { Locale };
 export type MessageKey = keyof typeof pl;
+
+const languages = new WeakMap<object, Locale>([
+  [pl, 'pl'],
+  [en, 'en'],
+]);
 
 export function messages(locale: Locale): Messages {
   return locale === 'en' ? en : pl;
 }
 
-/** Fills `{name}` placeholders of a text. */
-export function fill(text: string, values: Record<string, string | number>): string {
-  return text.replace(/\{(\w+)\}/g, (match, key: string) => (key in values ? String(values[key]) : match));
+/** Language of a catalog obtained from `messages`; Polish for any other object. */
+export function languageOf(t: Messages): Locale {
+  return languages.get(t) ?? 'pl';
 }
 
-export function localeFromLanguage(header: string | null): Locale {
-  return header?.toLowerCase().startsWith('en') ? 'en' : 'pl';
+/** A text of the catalog with its `{name}` placeholders filled; numbers are formatted for the language. */
+export function format(t: Messages, key: MessageKey, params: MessageParams = {}): string {
+  return formatText(languageOf(t), t[key], params);
+}
+
+/** Texts that depend on a count; the form follows the plural rules of the language. */
+export type CountKey = 'quarantinePartial' | 'certDays' | 'reportsDays' | 'overviewRetention' | 'auditCount';
+
+const counts: Record<Locale, Record<CountKey, PluralMessage>> = {
+  pl: {
+    quarantinePartial: {
+      one: 'Serwer poczty nie odpowiedział dla {count} skrzynki; lista może być niepełna.',
+      few: 'Serwer poczty nie odpowiedział dla {count} skrzynek; lista może być niepełna.',
+      many: 'Serwer poczty nie odpowiedział dla {count} skrzynek; lista może być niepełna.',
+      other: 'Serwer poczty nie odpowiedział dla {count} skrzynki; lista może być niepełna.',
+    },
+    certDays: {
+      one: 'wygasa za {count} dzień',
+      few: 'wygasa za {count} dni',
+      many: 'wygasa za {count} dni',
+      other: 'wygasa za {count} dnia',
+    },
+    reportsDays: { one: '{count} dzień', few: '{count} dni', many: '{count} dni', other: '{count} dnia' },
+    overviewRetention: {
+      one: 'retencja {count} dzień',
+      few: 'retencja {count} dni',
+      many: 'retencja {count} dni',
+      other: 'retencja {count} dnia',
+    },
+    auditCount: {
+      one: 'Pokazano {n} z {count} wpisu',
+      few: 'Pokazano {n} z {count} wpisów',
+      many: 'Pokazano {n} z {count} wpisów',
+      other: 'Pokazano {n} z {count} wpisu',
+    },
+  },
+  en: {
+    quarantinePartial: {
+      one: 'The mail server did not answer for {count} mailbox; the list may be incomplete.',
+      other: 'The mail server did not answer for {count} mailboxes; the list may be incomplete.',
+    },
+    certDays: { one: 'expires in {count} day', other: 'expires in {count} days' },
+    reportsDays: { one: '{count} day', other: '{count} days' },
+    overviewRetention: { one: 'retention {count} day', other: 'retention {count} days' },
+    auditCount: { one: 'Showing {n} of {count} entry', other: 'Showing {n} of {count} entries' },
+  },
+};
+
+export function count(t: Messages, key: CountKey, number: number, params: MessageParams = {}): string {
+  const locale = languageOf(t);
+  return countText(locale, counts[locale][key], number, params);
 }

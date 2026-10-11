@@ -3,7 +3,8 @@
 import { useState } from 'react';
 import type { Role, RoleAssignment } from '../client/admin-client';
 import type { MessageKey } from '../i18n/messages';
-import { buttonClass, inputClass, primaryButtonClass, type Texts } from './panel';
+import { ConfirmButton } from './confirm-button';
+import { inputClass, primaryButtonClass, type Texts } from './panel';
 
 export const ROLE_LABELS: Record<Role, MessageKey> = {
   owner: 'roleOwner',
@@ -37,14 +38,14 @@ export function RoleAssignments({
             <span className="break-all">
               {entry.subject} — {t[ROLE_LABELS[entry.role]]}
             </span>
-            <button
-              type="button"
-              className={buttonClass}
-              aria-label={`${t.revoke} ${entry.subject}`}
-              onClick={() => void onRevoke(entry.subject)}
-            >
-              {t.revoke}
-            </button>
+            <ConfirmButton
+              t={t}
+              label={t.revoke}
+              title={t.confirmRoleTitle}
+              confirmLabel={t.confirmRoleAction}
+              target={`${entry.subject} — ${t[ROLE_LABELS[entry.role]]}`}
+              onConfirm={() => onRevoke(entry.subject)}
+            />
           </li>
         ))}
       </ul>

@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { Locale, MessageKey } from '../i18n/messages';
 import { withBasePath } from '../base-path';
-import type { ZoneRecord } from '@nexus-mail/design-system/web';
+import { ConfirmAction, type ZoneRecord } from '@nexus-mail/design-system/web';
 import { problemMessage } from '../lib/problems';
 import { DnsRecordsView } from './dns-records-view';
 import { RegistrarHints } from './registrar-hints';
@@ -59,7 +59,6 @@ export function DomainWizard({
   const [verification, setVerification] = useState<Verification | null>(null);
   const [failure, setFailure] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
-  const [removing, setRemoving] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     const response = await fetch(withBasePath('/api/domains'), { headers: HEADERS });
@@ -110,7 +109,6 @@ export function DomainWizard({
   }
 
   async function remove(domain: string) {
-    setRemoving(null);
     const done = await request(withBasePath(`/api/domains/${encodeURIComponent(domain)}`), 'DELETE');
     if (!done) return;
     if (wizard?.domain === domain) setWizard(null);
@@ -158,38 +156,17 @@ export function DomainWizard({
                 {busy === domain.name ? t.verifying : t.verify}
               </button>
             )}
-            {removing === domain.name ? (
-              <span className="flex items-center gap-3">
-                <button
-                  type="button"
-                  className="font-semibold text-danger"
-                  onClick={() => {
-                    void remove(domain.name);
-                  }}
-                >
-                  {t.deleteDomain}
-                </button>
-                <button
-                  type="button"
-                  className="text-muted"
-                  onClick={() => {
-                    setRemoving(null);
-                  }}
-                >
-                  {t.cancel}
-                </button>
-              </span>
-            ) : (
-              <button
-                type="button"
-                className="text-danger"
-                onClick={() => {
-                  setRemoving(domain.name);
-                }}
-              >
-                {t.deleteDomain}
-              </button>
-            )}
+            <ConfirmAction
+              label={t.deleteDomain}
+              accessibleName={`${t.deleteDomain} ${domain.name}`}
+              title={t.confirmDomainTitle}
+              description={t.confirmIrreversible}
+              target={domain.name}
+              confirmLabel={t.deleteDomain}
+              cancelLabel={t.cancel}
+              closeLabel={t.close}
+              onConfirm={() => remove(domain.name)}
+            />
           </li>
         ))}
       </ul>
