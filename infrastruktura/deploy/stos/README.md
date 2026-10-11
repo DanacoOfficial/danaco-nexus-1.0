@@ -45,7 +45,7 @@ wersji (pomija go `NEXUS_MAIL_BEZ_DYMU_COMPOSE=1`).
 | sekrety | `/etc/danaco/secrets/danaco-nexus-1.0/nexus-mail/<production|staging>/` (`root:root 0700`; pliki 0644, bo Compose montuje je do kontenerów z kontem bez uprawnień — chroni je katalog); zakłada je `zaloz-etap.sh` |
 | klucz API Stalwarta (produkcja) | `…/production/stalwart/stalwart_api_key` — klucz konta `administrator@danaco-nexus.pl` serwera `danaco-poczta`, tworzy go `nexus/deploy/poczta/zastosuj.sh --recovery` |
 | przedsionek: TLS i DKIM serwera stosu | `/etc/danaco/secrets/danaco-nexus-1.0/nexus-mail/staging/tls/{mail.crt,mail.key,ca.crt}`, `dkim/<domena>/{rsa.key,ed25519.key}` |
-| dane | `/danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/<production|staging>/nexus-mail/data/{postgres,valkey}` (przedsionek także `stalwart`, `stalwart-credentials`) |
+| dane | `/danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/<production|staging>/nexus-mail/data/{postgres,valkey,desktop-releases}` (przedsionek także `stalwart`, `stalwart-credentials`); w `desktop-releases` leży `latest.json` aktualizacji desktopu (ADR-0079) |
 | Nexus Home etapu | `NEXUS_HOME_KLUCZE_APLIKACJI` z `nexus-mail` i `NEXUS_HOME_OIDC_ADRESY_KLIENTOW` — wpisy niżej |
 | brama | `repozytorium/platforma/caddy` (`poczta.`, `test-poczta.`); domeny klientów: `caddy-domeny-klientow.caddy` |
 | domeny poczty w płaszczyźnie sterowania | po pierwszym starcie etapu każda domena z `MAIL_DOMAINS` raz: `POST http://127.0.0.1:<PORT_CONTROL_PLANE>/v1/domains` z `{"name": "<domena>"}` i tokenem `control_plane_service_token`; domenę, którą serwer poczty już ma z planu, płaszczyzna przejmuje razem z jej kluczami DKIM. Bez tego zakładanie skrzynek kończy się 404 `domain-not-found` |
@@ -59,6 +59,7 @@ wersji (pomija go `NEXUS_MAIL_BEZ_DYMU_COMPOSE=1`).
 | `home_app_key` | klucz aplikacji `nexus-mail` w Nexus Home (`nxa_…`) | `nexus-home-cli klucz-aplikacji nexus-mail` (Home trzyma tylko skrót) |
 | `mail_token_signing_key` | klucz ES256 (PKCS#8) tokenów serwera poczty | `zaloz-etap.sh` (`openssl genpkey`) |
 | `control_plane_service_token` | token usługowy płaszczyzny sterowania (admin-api, zadania, operator) | `zaloz-etap.sh` |
+| `booking_service_token` | token usługowy webmaila dla tokenów poczty stron rezerwacji (ADR-0076): ta sama wartość jako `BOOKING_SERVICE_TOKENS` płaszczyzny sterowania i `BOOKING_SERVICE_TOKEN` webmaila; otwiera wyłącznie trasę `/v1/booking-grants/{sub}/mail-token` | `zaloz-etap.sh` (losowy) |
 | `webhook_secret` | klucz podpisu webhooków Stalwarta; ta sama wartość jako `NEXUS_WEBHOOK_KEY` w `/etc/danaco/secrets/danaco-mail/stalwart.env` | `zaloz-etap.sh` zapisuje oba |
 | `web_session_key`, `center_session_key`, `admin_session_key` | klucze sesji aplikacji Next.js | `zaloz-etap.sh` |
 | `platform-owners.env` | `PLATFORM_OWNERS=<sub>[,<sub>…]` — konta Home, które pierwsze otwierają portal | `zaloz-etap.sh --wlasciciele …` |
