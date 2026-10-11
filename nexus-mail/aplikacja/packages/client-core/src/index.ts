@@ -4,6 +4,7 @@ export * from './assistant.js';
 export * from './automation.js';
 export * from './bytes.js';
 export * from './calendar.js';
+export * from './calendar-save.js';
 export * from './categories.js';
 export * from './collab/index.js';
 export * from './composer.js';
