@@ -1,5 +1,5 @@
 import { type CSSProperties, useState } from 'react';
-import { Button, CountBadge, Dialog, Input } from '@nexus-mail/design-system/web';
+import { Button, CountBadge, Dialog, Input, Select } from '@nexus-mail/design-system/web';
 import { type FolderEntry, folderLabelKey } from '@nexus-mail/client-core';
 import { useApp } from '../../app-context.js';
 import './folder-list.css';
@@ -11,10 +11,26 @@ export interface FolderListProps {
   onCompose: () => void;
   onCreate: (name: string, parentId: string | null) => Promise<void>;
   onRename: (id: string, name: string) => Promise<void>;
-  onDelete: (id: string) => Promise<void>;
+  onMove: (id: string, parentId: string | null) => Promise<void>;
+  onSubscribe: (id: string, subscribed: boolean) => Promise<void>;
+  /** `withMessages` deletes the messages of the folder too; without it the server refuses a folder that is not empty. */
+  onDelete: (id: string, withMessages: boolean) => Promise<void>;
 }
 
-type Editing = { kind: 'create'; parentId: string | null } | { kind: 'rename'; entry: FolderEntry };
+type Editing =
+  | { kind: 'create'; parentId: string | null }
+  | { kind: 'rename'; entry: FolderEntry }
+  | { kind: 'move'; entry: FolderEntry }
+  | { kind: 'delete'; entry: FolderEntry };
+
+/** Ids of a folder and everything below it: a folder cannot be moved into itself or its own subfolders. */
+function branchIds(entries: readonly FolderEntry[], rootId: string): Set<string> {
+  const ids = new Set([rootId]);
+  for (const entry of entries) {
+    if (entry.parentId !== null && ids.has(entry.parentId)) ids.add(entry.id);
+  }
+  return ids;
+}
 
 export function FolderList({
   entries,
@@ -23,12 +39,16 @@ export function FolderList({
   onCompose,
   onCreate,
   onRename,
+  onMove,
+  onSubscribe,
   onDelete,
 }: FolderListProps) {
   const { translator } = useApp();
   const t = translator.t;
   const [editing, setEditing] = useState<Editing | null>(null);
   const [name, setName] = useState('');
+  const [parent, setParent] = useState('');
+  const [withMessages, setWithMessages] = useState(false);
   const [busy, setBusy] = useState(false);
 
   const label = (entry: FolderEntry) => {
@@ -39,19 +59,50 @@ export function FolderList({
   const close = () => {
     setEditing(null);
     setName('');
+    setParent('');
+    setWithMessages(false);
+  };
+
+  const open = (next: Editing) => {
+    setName(next.kind === 'rename' ? next.entry.name : '');
+    setParent(next.kind === 'move' ? (next.entry.parentId ?? '') : '');
+    setWithMessages(false);
+    setEditing(next);
   };
 
   const submit = async () => {
-    if (!editing || name.trim() === '') return;
+    if (!editing) return;
+    if ((editing.kind === 'create' || editing.kind === 'rename') && name.trim() === '') return;
     setBusy(true);
     try {
       if (editing.kind === 'create') await onCreate(name.trim(), editing.parentId);
-      else await onRename(editing.entry.id, name.trim());
+      else if (editing.kind === 'rename') await onRename(editing.entry.id, name.trim());
+      else if (editing.kind === 'move') await onMove(editing.entry.id, parent === '' ? null : parent);
+      else await onDelete(editing.entry.id, withMessages);
       close();
     } finally {
       setBusy(false);
     }
   };
+
+  const moveOptions =
+    editing?.kind === 'move'
+      ? [
+          { value: '', label: t('folders.moveTop') },
+          ...entries
+            .filter((entry) => !branchIds(entries, editing.entry.id).has(entry.id))
+            .map((entry) => ({ value: entry.id, label: `${'  '.repeat(entry.depth)}${label(entry)}` })),
+        ]
+      : [];
+
+  const dialogTitle =
+    editing?.kind === 'rename'
+      ? t('folders.rename')
+      : editing?.kind === 'move'
+        ? t('folders.move')
+        : editing?.kind === 'delete'
+          ? t('folders.deleteTitle', { name: editing.entry.name })
+          : t(editing?.kind === 'create' && editing.parentId !== null ? 'folders.newChild' : 'folders.new');
 
   return (
     <nav className="folder-list" aria-label={t('folders.title')}>
@@ -83,10 +134,19 @@ export function FolderList({
                 <button
                   type="button"
                   className="folder-list-tool"
+                  aria-label={`${t('folders.newChild')}: ${entry.name}`}
+                  onClick={() => {
+                    open({ kind: 'create', parentId: entry.id });
+                  }}
+                >
+                  {t('folders.newChild')}
+                </button>
+                <button
+                  type="button"
+                  className="folder-list-tool"
                   aria-label={`${t('folders.rename')}: ${entry.name}`}
                   onClick={() => {
-                    setName(entry.name);
-                    setEditing({ kind: 'rename', entry });
+                    open({ kind: 'rename', entry });
                   }}
                 >
                   {t('folders.rename')}
@@ -94,9 +154,30 @@ export function FolderList({
                 <button
                   type="button"
                   className="folder-list-tool"
+                  aria-label={`${t('folders.move')}: ${entry.name}`}
+                  onClick={() => {
+                    open({ kind: 'move', entry });
+                  }}
+                >
+                  {t('folders.move')}
+                </button>
+                <button
+                  type="button"
+                  className="folder-list-tool"
+                  aria-pressed={entry.subscribed}
+                  aria-label={`${entry.subscribed ? t('folders.unsubscribe') : t('folders.subscribe')}: ${entry.name}`}
+                  onClick={() => {
+                    void onSubscribe(entry.id, !entry.subscribed);
+                  }}
+                >
+                  {entry.subscribed ? t('folders.unsubscribe') : t('folders.subscribe')}
+                </button>
+                <button
+                  type="button"
+                  className="folder-list-tool"
                   aria-label={`${t('folders.delete')}: ${entry.name}`}
                   onClick={() => {
-                    void onDelete(entry.id);
+                    open({ kind: 'delete', entry });
                   }}
                 >
                   {t('actions.delete')}
@@ -110,7 +191,7 @@ export function FolderList({
         <Button
           variant="ghost"
           onClick={() => {
-            setEditing({ kind: 'create', parentId: null });
+            open({ kind: 'create', parentId: null });
           }}
         >
           {t('folders.new')}
@@ -119,24 +200,52 @@ export function FolderList({
       <Dialog
         open={editing !== null}
         onClose={close}
-        title={editing?.kind === 'rename' ? t('folders.rename') : t('folders.new')}
+        title={dialogTitle}
         closeLabel={t('actions.close')}
         footer={
           <>
             <Button onClick={close}>{t('actions.cancel')}</Button>
-            <Button variant="primary" loading={busy} onClick={() => void submit()}>
-              {t('actions.save')}
+            <Button
+              variant={editing?.kind === 'delete' ? 'danger' : 'primary'}
+              loading={busy}
+              onClick={() => void submit()}
+            >
+              {editing?.kind === 'delete' ? t('folders.deleteConfirm') : t('actions.save')}
             </Button>
           </>
         }
       >
-        <Input
-          label={t('folders.name')}
-          value={name}
-          onChange={(event) => {
-            setName(event.target.value);
-          }}
-        />
+        {editing?.kind === 'create' || editing?.kind === 'rename' ? (
+          <Input
+            label={t('folders.name')}
+            value={name}
+            onChange={(event) => {
+              setName(event.target.value);
+            }}
+          />
+        ) : null}
+        {editing?.kind === 'move' ? (
+          <Select
+            label={t('folders.move')}
+            value={parent}
+            options={moveOptions}
+            onChange={(event) => {
+              setParent(event.target.value);
+            }}
+          />
+        ) : null}
+        {editing?.kind === 'delete' ? (
+          <label>
+            <input
+              type="checkbox"
+              checked={withMessages}
+              onChange={(event) => {
+                setWithMessages(event.target.checked);
+              }}
+            />{' '}
+            {t('folders.deleteWithMessages')}
+          </label>
+        ) : null}
       </Dialog>
     </nav>
   );

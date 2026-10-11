@@ -17,6 +17,8 @@ export interface FolderEntry {
   total: number;
   /** Folders with a role cannot be renamed or deleted by the person. */
   system: boolean;
+  /** Whether the folder is shown by programs that list only subscribed folders. */
+  subscribed: boolean;
 }
 
 /** Order of the folders with a role; the rest follows alphabetically under their parents. */
@@ -80,6 +82,7 @@ export function folderEntries(mailboxes: readonly Mailbox[]): FolderEntry[] {
         unread: mailbox.unreadEmails,
         total: mailbox.totalEmails,
         system: mailbox.role !== null,
+        subscribed: mailbox.isSubscribed,
       });
       visit(mailbox.id, depth + 1);
     }

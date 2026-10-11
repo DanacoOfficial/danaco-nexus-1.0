@@ -1,4 +1,4 @@
-import { JmapMethodError, JmapNetworkError, JmapRequestError } from '@nexus-mail/jmap-client';
+import { JmapMethodError, JmapNetworkError, JmapRequestError, MailboxError } from '@nexus-mail/jmap-client';
 import type { ClientMessageKey } from './messages.js';
 import { NoMailboxError } from './mail-token.js';
 import { OidcError } from './oidc.js';
@@ -107,6 +107,11 @@ export function describeError(error: unknown): HumanError {
   if (error instanceof KeychainError) return plain('errors.keychain');
   if (error instanceof NeedsConnectionError) return plain('errors.needsConnection', true);
   if (error instanceof JmapNetworkError) return plain('errors.network', true);
+  if (error instanceof MailboxError) {
+    if (error.type === 'mailboxHasEmail' || error.type === 'mailboxHasChild') return plain('errors.folderNotEmpty');
+    if (error.type === 'invalidProperties' || error.type === 'invalidArguments') return plain('errors.folderName');
+    return plain('errors.folderRefused');
+  }
   if (error instanceof JmapRequestError) {
     if (error.status === 401) return { key: 'errors.signedOut', retry: false, signIn: true };
     if (error.status === 403) return plain('errors.forbidden');

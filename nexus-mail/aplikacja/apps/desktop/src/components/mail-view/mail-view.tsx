@@ -159,11 +159,11 @@ export function MailView({ dark, onAssistant }: MailViewProps) {
         onCompose={() => {
           openCompose({ kind: 'new' });
         }}
-        onCreate={(name, parentId) =>
-          folderChange(() => account.mail.setMailboxes({ create: { folder: { name, parentId } } }))
-        }
-        onRename={(id, name) => folderChange(() => account.mail.setMailboxes({ update: { [id]: { name } } }))}
-        onDelete={(id) => folderChange(() => account.mail.setMailboxes({ destroy: [id] }))}
+        onCreate={(name, parentId) => folderChange(() => account.mail.createMailbox(name, parentId))}
+        onRename={(id, name) => folderChange(() => account.mail.renameMailbox(id, name))}
+        onMove={(id, parentId) => folderChange(() => account.mail.moveMailbox(id, parentId))}
+        onSubscribe={(id, subscribed) => folderChange(() => account.mail.setSubscribed(id, subscribed))}
+        onDelete={(id, withMessages) => folderChange(() => account.mail.destroyMailbox(id, withMessages))}
       />
       <MessageListPane
         state={list.state}
