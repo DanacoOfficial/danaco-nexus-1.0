@@ -3,6 +3,7 @@
 import type { CalendarApi, CalendarEvent } from '@nexus-mail/jmap-client';
 import { useCallback, useEffect, useState } from 'react';
 import type { MessageKey } from '../i18n/messages';
+import { panelFrame } from './panel-frame';
 
 const DAY_MS = 86_400_000;
 
@@ -31,6 +32,8 @@ export interface AgendaPanelProps {
   onClose: () => void;
   /** Changes when the data changed on another device; the panel then loads again. */
   revision?: number;
+  /** A page of the app instead of a floating window. */
+  embedded?: boolean;
 }
 
 const defaultNow = () => new Date();
@@ -56,6 +59,7 @@ export function AgendaPanel({
   me,
   now = defaultNow,
   onClose,
+  embedded,
 }: AgendaPanelProps) {
   const [events, setEvents] = useState<CalendarEvent[] | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
@@ -105,9 +109,11 @@ export function AgendaPanel({
   const input = 'rounded-lg border border-line bg-canvas px-3 py-2';
   return (
     <section
-      role="dialog"
       aria-labelledby="nm-agenda-title"
-      className="nm-enter fixed top-16 right-6 flex max-h-[80vh] w-[min(520px,calc(100vw-2rem))] flex-col gap-3 overflow-auto rounded-2xl border border-line bg-raised p-5 shadow-xl"
+      {...panelFrame(
+        embedded,
+        'nm-enter fixed top-16 right-6 flex max-h-[80vh] w-[min(520px,calc(100vw-2rem))] flex-col gap-3 overflow-auto rounded-2xl border border-line bg-raised p-5 shadow-xl',
+      )}
     >
       <h2 id="nm-agenda-title" className="text-lg font-semibold">
         {t.calendar}

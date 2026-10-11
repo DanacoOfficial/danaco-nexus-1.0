@@ -10,7 +10,7 @@ import {
   runAssistant,
 } from '../client/assistant';
 import type { MessageKey } from '../i18n/messages';
-import { bodyText } from './reader-pane';
+import { messageText as bodyText } from '@nexus-mail/domain';
 
 export interface AssistantPanelProps {
   t: Record<MessageKey, string>;
