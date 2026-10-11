@@ -5,95 +5,21 @@
 
 #include <utility>
 
-#include "base/base64.h"
-#include "base/functional/bind.h"
-#include "base/functional/callback_helpers.h"
-#include "base/json/json_reader.h"
-#include "base/logging.h"
-#include "base/rand_util.h"
-#include "base/strings/strcat.h"
-#include "base/task/sequenced_task_runner.h"
-#include "base/uuid.h"
 #include "chrome/browser/browser_process.h"
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/signin/identity_manager_factory.h"
-#include "components/os_crypt/async/browser/os_crypt_async.h"
-#include "components/prefs/pref_service.h"
 #include "components/signin/public/identity_manager/identity_manager.h"
 #include "content/public/browser/storage_partition.h"
-#include "content/public/browser/web_contents.h"
-#include "net/base/network_interfaces.h"
-#include "net/http/http_request_headers.h"
-#include "net/http/http_response_headers.h"
-#include "net/traffic_annotation/network_traffic_annotation.h"
-#include "nexus/browser/account/nexus_account_prefs.h"
-#include "nexus/browser/profiles/profile_kind.h"
-#include "nexus/browser/profiles/profile_policy_provider.h"
+#include "nexus/browser/account/os_crypt_token_sealer.h"
 #include "nexus/browser/ui/signin/nexus_signin.h"
 #include "nexus/services/buildflags.h"
 #include "nexus/services/service_endpoints.h"
-#include "services/network/public/cpp/resource_request.h"
-#include "services/network/public/cpp/shared_url_loader_factory.h"
-#include "services/network/public/cpp/simple_url_loader.h"
-#include "services/network/public/mojom/url_response_head.mojom.h"
+#include "url/gurl.h"
 
 namespace nexus {
 
 namespace {
-
 constexpr char kUserDataKey[] = "nexus.account_service";
-constexpr size_t kMaxResponseBytes = 64 * 1024;
-// Tokens are refreshed a little before they expire.
-constexpr base::TimeDelta kExpiryMargin = base::Seconds(60);
-
-constexpr net::NetworkTrafficAnnotationTag kTrafficAnnotation =
-    net::DefineNetworkTrafficAnnotation("nexus_account_token", R"(
-      semantics {
-        sender: "Nexus One account"
-        description:
-          "Exchanges the sign-in code and refresh tokens of the user's Nexus "
-          "account for access tokens of Nexus services."
-        trigger: "Signing in, and using the assistant, Cloud or Sync."
-        data: "The OAuth code or refresh token of the Nexus account."
-        destination: OTHER
-        destination_other: "The Danaco Nexus OIDC provider."
-      }
-      policy {
-        cookies_allowed: NO
-        setting: "Signing out of the Nexus account in Nexus settings."
-        policy_exception_justification: "Not implemented."
-      })");
-
-constexpr net::NetworkTrafficAnnotationTag kPolicyTrafficAnnotation =
-    net::DefineNetworkTrafficAnnotation("nexus_profile_policy", R"(
-      semantics {
-        sender: "Nexus One account"
-        description:
-          "Fetches the browser policies the user's Nexus account sets for the "
-          "profile: an organisation's or a parent's Chromium policies."
-        trigger: "Signing in, starting the browser and every three hours."
-        data: "An access token of the Nexus account."
-        destination: OTHER
-        destination_other: "Danaco Nexus."
-      }
-      policy {
-        cookies_allowed: NO
-        setting: "Signing out of the Nexus account in Nexus settings."
-        policy_exception_justification: "Not implemented."
-      })");
-
-// An organisation's URL lists can be long; anything larger is not an answer.
-constexpr size_t kMaxPolicyBytes = 1024 * 1024;
-constexpr base::TimeDelta kPolicyRefreshInterval = base::Hours(3);
-
-std::string DeviceName() {
-  return base::StrCat({"Nexus One (", net::GetHostName(), ")"});
-}
-
-GURL TokenUrl() {
-  return GURL(base::StrCat({NexusAccountService::Issuer(), "/oauth/token"}));
-}
-
 }  // namespace
 
 // static
@@ -115,388 +41,66 @@ std::string NexusAccountService::Issuer() {
 }
 
 NexusAccountService::NexusAccountService(Profile& profile) : profile_(profile) {
-  g_browser_process->os_crypt_async()->GetInstance(base::BindOnce(
-      &NexusAccountService::OnEncryptor, weak_factory_.GetWeakPtr()));
+  NexusAccountCore::Params params;
+  params.prefs = profile.GetPrefs();
+  params.profile_path = profile.GetPath();
+  params.url_loader_factory = profile.GetDefaultStoragePartition()
+                                  ->GetURLLoaderFactoryForBrowserProcess();
+  params.sealer =
+      std::make_unique<OsCryptTokenSealer>(g_browser_process->os_crypt_async());
+  params.delegate = this;
+  params.endpoints = GetServiceEndpoints();
+  params.client = kDesktopClient;
+  params.browser_client_id = BUILDFLAG(NEXUS_BROWSER_CLIENT_ID);
+  core_ = std::make_unique<NexusAccountCore>(std::move(params));
 }
 
 NexusAccountService::~NexusAccountService() = default;
 
-void NexusAccountService::OnEncryptor(
-    scoped_refptr<os_crypt_async::Encryptor> encryptor) {
-  encryptor_ = std::move(encryptor);
-  if (unsaved_refresh_token_) {
-    StoreRefreshToken(*std::exchange(unsaved_refresh_token_, std::nullopt));
-  }
-  EnsureSyncConnected();
-  RefreshProfilePolicy();
-  ProcessQueue();
-}
-
-bool NexusAccountService::IsSignedIn() const {
-  return unsaved_refresh_token_ ||
-         !profile_->GetPrefs()->GetString(kAccountRefreshTokenPref).empty();
-}
-
-std::string NexusAccountService::Email() const {
-  return profile_->GetPrefs()->GetString(kAccountEmailPref);
-}
-
-std::string NexusAccountService::Name() const {
-  return profile_->GetPrefs()->GetString(kAccountNamePref);
-}
-
-std::string NexusAccountService::DeviceId() {
-  PrefService* prefs = profile_->GetPrefs();
-  std::string id = prefs->GetString(kAccountDeviceIdPref);
-  if (id.empty()) {
-    id = base::Uuid::GenerateRandomV4().AsLowercaseString();
-    prefs->SetString(kAccountDeviceIdPref, id);
-  }
-  return id;
-}
-
 GURL NexusAccountService::BeginSignIn() {
-  pending_ = NewPendingSignIn();
-  return AuthorizeUrl(Issuer(), *pending_, DeviceId(), DeviceName());
+  return core_->BeginSignIn();
 }
 
 bool NexusAccountService::MaybeCompleteSignIn(const GURL& url) {
-  if (!pending_) {
-    return false;
-  }
-  std::optional<std::string> code =
-      CodeFromCallback(url, Issuer(), pending_->state);
-  if (!code) {
-    return false;
-  }
-  const std::string body =
-      CodeExchangeBody(Issuer(), *code, pending_->verifier);
-  pending_.reset();
-  PostForm(TokenUrl(), body,
-           base::BindOnce(&NexusAccountService::OnCodeExchanged,
-                          request_weak_factory_.GetWeakPtr()));
-  return true;
-}
-
-void NexusAccountService::PostForm(const GURL& url,
-                                   const std::string& body,
-                                   FormCallback done) {
-  auto request = std::make_unique<network::ResourceRequest>();
-  request->url = url;
-  request->method = "POST";
-  request->credentials_mode = network::mojom::CredentialsMode::kOmit;
-  std::unique_ptr<network::SimpleURLLoader> loader =
-      network::SimpleURLLoader::Create(std::move(request), kTrafficAnnotation);
-  network::SimpleURLLoader* raw = loader.get();
-  loaders_.insert(std::move(loader));
-  raw->AttachStringForUpload(body, "application/x-www-form-urlencoded");
-  raw->DownloadToString(
-      profile_->GetDefaultStoragePartition()
-          ->GetURLLoaderFactoryForBrowserProcess()
-          .get(),
-      base::BindOnce(&NexusAccountService::OnFormResponse,
-                     weak_factory_.GetWeakPtr(), raw, std::move(done)),
-      kMaxResponseBytes);
-}
-
-void NexusAccountService::OnFormResponse(network::SimpleURLLoader* loader,
-                                         FormCallback done,
-                                         std::optional<std::string> body) {
-  const int status = loader->ResponseInfo() && loader->ResponseInfo()->headers
-                         ? loader->ResponseInfo()->headers->response_code()
-                         : 0;
-  if (auto it = loaders_.find(loader); it != loaders_.end()) {
-    loaders_.erase(it);
-  }
-  std::move(done).Run(
-      status, body && status == 200 ? ParseTokenResponse(*body) : std::nullopt);
-}
-
-void NexusAccountService::OnCodeExchanged(
-    int /*status*/,
-    std::optional<TokenResponse> response) {
-  if (!response || !response->refresh_token) {
-    return;
-  }
-  // A refresh of the previous sign-in would store its own refresh token over
-  // the new one.
-  CancelRequests();
-  access_tokens_.clear();
-  StoreRefreshToken(*response->refresh_token);
-  if (response->id_token) {
-    if (std::optional<AccountClaims> claims =
-            ClaimsFromIdToken(*response->id_token)) {
-      PrefService* prefs = profile_->GetPrefs();
-      prefs->SetString(kAccountSubPref, claims->sub);
-      prefs->SetString(kAccountEmailPref, claims->email);
-      prefs->SetString(kAccountNamePref, claims->name);
-    }
-  }
-  account_changed_.Notify();
-  // The exchanged token is valid for the Nexus API and for nexus-one-sync.
-  access_tokens_[kNexusApiResource] = {
-      response->access_token,
-      base::Time::Now() + response->expires_in - kExpiryMargin};
-  if (response->id_token) {
-    ConnectSync(response->access_token, *response->id_token);
-  }
-  RefreshProfilePolicy();
-  ProcessQueue();
-}
-
-void NexusAccountService::ConnectSync(const std::string& access_token,
-                                      const std::string& id_token) {
-  PostForm(GURL(base::StrCat(
-               {GetServiceEndpoints().account_origin, "/oauth2/v4/token"})),
-           SyncExchangeBody(BUILDFLAG(NEXUS_BROWSER_CLIENT_ID), access_token,
-                            id_token, DeviceName()),
-           base::BindOnce(&NexusAccountService::OnSyncSession,
-                          request_weak_factory_.GetWeakPtr()));
-}
-
-void NexusAccountService::EnsureSyncConnected() {
-  if (!IsSignedIn() || IdentityManagerFactory::GetForProfile(&profile_.get())
-                           ->HasPrimaryAccount(signin::ConsentLevel::kSignin)) {
-    return;
-  }
-  connect_sync_on_refresh_ = true;
-  access_tokens_.erase(kNexusSyncResource);
-  GetAccessToken(kNexusSyncResource, std::string(), base::DoNothing());
-}
-
-void NexusAccountService::OnSyncSession(int /*status*/,
-                                        std::optional<TokenResponse> response) {
-  // Without Sync the Nexus account still works for the assistant and Cloud.
-  if (!response || !response->refresh_token || !response->id_token) {
-    LOG(ERROR) << "Nexus sign-in: Nexus One Account refused the Sync session";
-    return;
-  }
-  std::optional<AccountClaims> claims = ClaimsFromIdToken(*response->id_token);
-  if (!claims) {
-    return;
-  }
-  SignInNexusAccount(&profile_.get(),
-                     {.account_id = claims->sub,
-                      .email = claims->email,
-                      .refresh_token = *response->refresh_token});
+  return core_->MaybeCompleteSignIn(url);
 }
 
 void NexusAccountService::GetAccessToken(const std::string& resource,
                                          const std::string& rejected_token,
                                          TokenCallback callback) {
-  auto cached = access_tokens_.find(resource);
-  if (cached != access_tokens_.end() && !rejected_token.empty() &&
-      cached->second.first == rejected_token) {
-    access_tokens_.erase(cached);
-    cached = access_tokens_.end();
-  }
-  if (cached != access_tokens_.end() &&
-      cached->second.second > base::Time::Now()) {
-    std::move(callback).Run(cached->second.first);
-    return;
-  }
-  if (!IsSignedIn()) {
-    std::move(callback).Run(std::nullopt);
-    return;
-  }
-  queue_.push_back({resource, std::move(callback)});
-  ProcessQueue();
-}
-
-void NexusAccountService::ProcessQueue() {
-  if (refreshing_ || queue_.empty() || !encryptor_) {
-    return;
-  }
-  // A token cached by an earlier refresh answers its waiting requests.
-  const std::string& resource = queue_.front().resource;
-  auto cached = access_tokens_.find(resource);
-  if (cached != access_tokens_.end() &&
-      cached->second.second > base::Time::Now()) {
-    std::vector<Request> ready;
-    std::erase_if(queue_, [&](Request& request) {
-      if (request.resource != resource) {
-        return false;
-      }
-      ready.push_back(std::move(request));
-      return true;
-    });
-    for (Request& request : ready) {
-      std::move(request.callback).Run(cached->second.first);
-    }
-    ProcessQueue();
-    return;
-  }
-  std::optional<std::string> refresh_token = RefreshToken();
-  if (!refresh_token) {
-    FailQueue();
-    return;
-  }
-  refreshing_ = resource;
-  PostForm(TokenUrl(), RefreshBody(*refresh_token, resource),
-           base::BindOnce(&NexusAccountService::OnRefreshed,
-                          request_weak_factory_.GetWeakPtr()));
-}
-
-void NexusAccountService::OnRefreshed(int status,
-                                      std::optional<TokenResponse> response) {
-  const std::string resource = *std::exchange(refreshing_, std::nullopt);
-  if (!response) {
-    // The provider refuses a revoked or reused refresh token (invalid_grant,
-    // RFC 6749 section 5.2): the account must sign in again. Without an answer
-    // or with a server error the token stays for the next request.
-    if (status == 400 || status == 401) {
-      SignOut();
-    } else {
-      FailQueue();
-    }
-    return;
-  }
-  if (response->refresh_token) {
-    StoreRefreshToken(*response->refresh_token);
-  }
-  if (connect_sync_on_refresh_ && resource == kNexusSyncResource &&
-      response->id_token) {
-    connect_sync_on_refresh_ = false;
-    ConnectSync(response->access_token, *response->id_token);
-  }
-  access_tokens_[resource] = {
-      response->access_token,
-      base::Time::Now() + response->expires_in - kExpiryMargin};
-  ProcessQueue();
-}
-
-void NexusAccountService::StoreRefreshToken(const std::string& refresh_token) {
-  if (!encryptor_) {
-    unsaved_refresh_token_ = refresh_token;
-    return;
-  }
-  std::string encrypted;
-  if (!encryptor_->EncryptString(refresh_token, &encrypted)) {
-    return;
-  }
-  profile_->GetPrefs()->SetString(kAccountRefreshTokenPref,
-                                  base::Base64Encode(encrypted));
-}
-
-std::optional<std::string> NexusAccountService::RefreshToken() const {
-  std::string encrypted;
-  std::string token;
-  if (!encryptor_ ||
-      !base::Base64Decode(
-          profile_->GetPrefs()->GetString(kAccountRefreshTokenPref),
-          &encrypted) ||
-      !encryptor_->DecryptString(encrypted, &token) || token.empty()) {
-    return std::nullopt;
-  }
-  return token;
-}
-
-void NexusAccountService::CancelRequests() {
-  request_weak_factory_.InvalidateWeakPtrs();
-  loaders_.clear();
-  refreshing_.reset();
-}
-
-void NexusAccountService::FailQueue() {
-  for (Request& request : std::exchange(queue_, {})) {
-    std::move(request.callback).Run(std::nullopt);
-  }
+  core_->GetAccessToken(resource, rejected_token, std::move(callback));
 }
 
 void NexusAccountService::SignOut() {
-  // One account: Sync signs out with it.
-  SignOutNexusAccount(&profile_.get());
-  unsaved_refresh_token_.reset();
-  CancelRequests();
-  FailQueue();
-  access_tokens_.clear();
-  PrefService* prefs = profile_->GetPrefs();
-  for (const char* name : {kAccountRefreshTokenPref, kAccountSubPref,
-                           kAccountEmailPref, kAccountNamePref}) {
-    prefs->ClearPref(name);
-  }
-  account_changed_.Notify();
+  core_->SignOut();
+}
+
+void NexusAccountService::EnsureSyncConnected() {
+  core_->EnsureSyncConnected();
 }
 
 base::CallbackListSubscription NexusAccountService::AddAccountChangedCallback(
     base::RepeatingClosure callback) {
-  return account_changed_.Add(std::move(callback));
+  return core_->AddAccountChangedCallback(std::move(callback));
 }
 
 void NexusAccountService::RefreshProfilePolicy() {
-  if (!IsSignedIn() ||
-      !ProfilePolicyProvider::ForProfile(profile_->GetPath())) {
-    policy_timer_.Stop();
-    return;
-  }
-  if (!policy_timer_.IsRunning()) {
-    policy_timer_.Start(FROM_HERE, kPolicyRefreshInterval, this,
-                        &NexusAccountService::RefreshProfilePolicy);
-  }
-  GetAccessToken(kNexusApiResource, std::string(),
-                 base::BindOnce(&NexusAccountService::FetchProfilePolicy,
-                                request_weak_factory_.GetWeakPtr()));
+  core_->RefreshProfilePolicy();
 }
 
-void NexusAccountService::FetchProfilePolicy(
-    std::optional<std::string> access_token) {
-  if (!access_token) {
-    return;
-  }
-  auto request = std::make_unique<network::ResourceRequest>();
-  request->url =
-      GURL(base::StrCat({Issuer(), "/api/nexus-one/zasady-profilu"}));
-  request->credentials_mode = network::mojom::CredentialsMode::kOmit;
-  request->headers.SetHeader(net::HttpRequestHeaders::kAuthorization,
-                             base::StrCat({"Bearer ", *access_token}));
-  std::unique_ptr<network::SimpleURLLoader> loader =
-      network::SimpleURLLoader::Create(std::move(request),
-                                       kPolicyTrafficAnnotation);
-  network::SimpleURLLoader* raw = loader.get();
-  loaders_.insert(std::move(loader));
-  raw->DownloadToString(profile_->GetDefaultStoragePartition()
-                            ->GetURLLoaderFactoryForBrowserProcess()
-                            .get(),
-                        base::BindOnce(&NexusAccountService::OnProfilePolicy,
-                                       request_weak_factory_.GetWeakPtr(), raw),
-                        kMaxPolicyBytes);
+bool NexusAccountService::HasBrowserAccount() {
+  return IdentityManagerFactory::GetForProfile(&profile_.get())
+      ->HasPrimaryAccount(signin::ConsentLevel::kSignin);
 }
 
-void NexusAccountService::OnProfilePolicy(network::SimpleURLLoader* loader,
-                                          std::optional<std::string> body) {
-  const int status = loader->ResponseInfo() && loader->ResponseInfo()->headers
-                         ? loader->ResponseInfo()->headers->response_code()
-                         : 0;
-  if (auto it = loaders_.find(loader); it != loaders_.end()) {
-    loaders_.erase(it);
-  }
-  // Any answer but 200 keeps the policies in force (Nexus contract).
-  if (!body || status != 200) {
-    return;
-  }
-  std::optional<base::Value> answer =
-      base::JSONReader::Read(*body, base::JSON_PARSE_RFC);
-  std::optional<ProfilePolicy> policy =
-      answer ? ParseProfilePolicy(*answer) : std::nullopt;
-  ProfilePolicyProvider* provider =
-      ProfilePolicyProvider::ForProfile(profile_->GetPath());
-  if (!policy || !provider) {
-    return;
-  }
-  PrefService* prefs = profile_->GetPrefs();
-  if (policy->IsManaged()) {
-    prefs->SetString(kProfileKindPref,
-                     std::string(ProfileKindToString(policy->kind)));
-    prefs->SetString(kProfileOrganizationPref, policy->organization);
-    prefs->SetBoolean(kProfileKindFromPolicyPref, true);
-  } else if (prefs->GetBoolean(kProfileKindFromPolicyPref)) {
-    // Released by the organisation or the parent; a kind synced from the
-    // parent panel is left alone.
-    prefs->ClearPref(kProfileKindPref);
-    prefs->ClearPref(kProfileOrganizationPref);
-    prefs->ClearPref(kProfileKindFromPolicyPref);
-  }
-  provider->Apply(*policy);
+void NexusAccountService::SignInBrowserAccount(const BrowserAccount& account) {
+  SignInNexusAccount(&profile_.get(), {.account_id = account.account_id,
+                                       .email = account.email,
+                                       .refresh_token = account.refresh_token});
+}
+
+void NexusAccountService::SignOutBrowserAccount() {
+  SignOutNexusAccount(&profile_.get());
 }
 
 }  // namespace nexus

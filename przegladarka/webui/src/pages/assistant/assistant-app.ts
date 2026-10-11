@@ -13,8 +13,20 @@ import {
   type ConversationSummary,
 } from '../../nexus-chat.js';
 import { authorizedFetch } from '../../services.js';
+import { DOCUMENT_TYPES, fileFromActive, putInCloud } from '../../document-attachments.js';
+import { NexusCloud } from '../../nexus-cloud.js';
+import {
+  calendarEventUrl,
+  conversationUrl,
+  PAGES_FOLDER,
+  pageAsMarkdown,
+} from '../../nexus-links.js';
+import './assistant.css';
+import { icon } from '../../ui/icons.js';
+import { pill } from '../../ui/surface.js';
+import '../../ui/pane.css';
 
-type Task = 'summarize' | 'explain' | 'translate';
+type Task = 'summarize' | 'explain' | 'translate' | 'remember';
 
 interface Turn {
   role: 'user' | 'assistant';
@@ -23,6 +35,7 @@ interface Turn {
 }
 
 const NOTES_COLLECTION = 'Notes';
+const PDF_TYPE = 'application/pdf';
 
 /**
  * Assistant side panel (PRD AI-03, AI-04, AI-05): chat and page tasks through the Nexus assistant
@@ -38,7 +51,12 @@ export class NexusAssistantApp extends LitElement {
     notice: { state: true },
     incognito: { state: true },
     history: { state: true },
+    attachments: { state: true },
+    uploading: { state: true },
   };
+
+  declare attachments: { path: string; name: string }[];
+  declare uploading: boolean;
 
   declare config: ServiceConfig | undefined;
   declare turns: Turn[];
@@ -61,6 +79,8 @@ export class NexusAssistantApp extends LitElement {
     this.turns = [];
     this.draft = '';
     this.incognito = false;
+    this.attachments = [];
+    this.uploading = false;
   }
 
   // Light DOM: design system classes and tokens apply directly.
@@ -227,12 +247,65 @@ export class NexusAssistantApp extends LitElement {
     return this.chat;
   }
 
+  private cloud(): NexusCloud {
+    return new NexusCloud(
+      authorizedFetch(this.bridge, 'cloud', this.fetchImpl),
+      this.config!.cloudApi,
+    );
+  }
+
+  /** Asks about Cloud files: Nexus reads documents itself, the browser only hands them over. */
+  private askAboutFiles(message: string, paths: string[]) {
+    const cloud = this.cloud();
+    return (signal: AbortSignal) =>
+      this.conversation().askWithFiles(
+        message,
+        paths,
+        (files, text, id) => cloud.toConversation(files, text, id),
+        signal,
+      );
+  }
+
+  /** Puts files from the computer in the Cloud and attaches them to the next message. */
+  async attachFromComputer(files: FileList | File[]) {
+    this.uploading = true;
+    this.error = undefined;
+    try {
+      const cloud = this.cloud();
+      for (const file of files) {
+        const path = await putInCloud(cloud, file);
+        this.attachments = [...this.attachments, { path, name: file.name }];
+      }
+    } catch (error) {
+      this.error = errorKey(error);
+      this.plansUrl = purchaseUrl(error);
+    } finally {
+      this.uploading = false;
+    }
+  }
+
+  removeAttachment(path: string) {
+    this.attachments = this.attachments.filter((item) => item.path !== path);
+  }
+
   async send(event?: Event) {
     event?.preventDefault();
     const message = this.draft.trim();
     if (!message || this.streaming) return;
     this.draft = '';
-    await this.run(message, (signal) => this.conversation().ask(message, signal));
+    const paths = this.attachments.map((item) => item.path);
+    this.attachments = [];
+    await this.run(
+      message,
+      paths.length
+        ? this.askAboutFiles(message, paths)
+        : (signal) => this.conversation().ask(message, signal),
+    );
+  }
+
+  /** The open PDF as a Cloud file; the PDF viewer gives the page no text to read. */
+  private async openPdfInCloud(): Promise<string> {
+    return putInCloud(this.cloud(), fileFromActive(await this.bridge.getActivePageFile()));
   }
 
   async pageTask(task: Task) {
@@ -248,8 +321,24 @@ export class NexusAssistantApp extends LitElement {
       summarize: 'assistantSummarizePage',
       explain: 'assistantExplainPage',
       translate: 'assistantTranslatePage',
+      remember: 'assistantRememberPrompt',
     };
     const label = t('assistantPageRequest', page.title || page.url);
+    if (page.mimeType === PDF_TYPE) {
+      this.uploading = true;
+      let path: string;
+      try {
+        path = await this.openPdfInCloud();
+      } catch (error) {
+        this.error = errorKey(error);
+        this.plansUrl = purchaseUrl(error);
+        return;
+      } finally {
+        this.uploading = false;
+      }
+      await this.run(label, this.askAboutFiles(t(request[task]), [path]));
+      return;
+    }
     // The request goes in the user's words; the page travels as data (kontekst_strony).
     await this.run(label, (signal) =>
       this.conversation().ask(t(request[task]), signal, {
@@ -258,6 +347,42 @@ export class NexusAssistantApp extends LitElement {
         text: page.text,
       }),
     );
+  }
+
+  /** Saves the open page in the Cloud: a Markdown file, or the PDF itself. */
+  async savePageToFiles() {
+    if (this.streaming || this.uploading) return;
+    this.error = undefined;
+    this.uploading = true;
+    try {
+      const page = await this.bridge.getActivePageContent();
+      if (page.mimeType === PDF_TYPE) await this.openPdfInCloud();
+      else await putInCloud(this.cloud(), pageAsMarkdown(page), PAGES_FOLDER);
+      this.notice = 'cloudSaved';
+    } catch (error) {
+      this.error = errorKey(error);
+      this.plansUrl = purchaseUrl(error);
+    } finally {
+      this.uploading = false;
+    }
+  }
+
+  /** Opens the Nexus calendar with a new event about the open page. */
+  async addToCalendar() {
+    try {
+      const page = await this.bridge.getActivePageContent();
+      await this.bridge.openUrl(
+        calendarEventUrl(this.config!.issuer, page.title || page.url, page.url),
+      );
+    } catch (error) {
+      this.error = errorKey(error);
+    }
+  }
+
+  /** Opens the conversation shown here in the Nexus app; it is the same one. */
+  async openInNexus() {
+    const id = this.chat?.conversationId;
+    if (id) await this.bridge.openUrl(conversationUrl(this.config!.issuer, id));
   }
 
   stop() {
@@ -306,15 +431,11 @@ export class NexusAssistantApp extends LitElement {
       </section>`;
     }
     const busy = this.streaming;
-    return html`<section class="panel assistant">
-      <header class="assistant__header">
+    return html`<section class="pane assistant">
+      <header class="pane-head">
         ${brandMark('assistant-mark')}
-        <h1 class="panel__title">${t('assistantTitle')}</h1>
-        ${
-          this.incognito
-            ? html`<span class="assistant__meta">${t('assistantIncognito')}</span>`
-            : nothing
-        }
+        <h1 class="pane-title">${t('assistantTitle')}</h1>
+        ${this.incognito ? pill('info', t('assistantIncognito')) : nothing}
       </header>
       <div class="panel__actions" role="group" aria-label=${t('assistantHistory')}>
         ${
@@ -336,6 +457,13 @@ export class NexusAssistantApp extends LitElement {
           @click=${() => this.newConversation()}
           >${t('newtabNewConversation')}</nx-button
         >
+        ${
+          this.chat?.conversationId && !this.incognito
+            ? html`<nx-button size="sm" variant="ghost" @click=${() => void this.openInNexus()}
+                >${t('assistantOpenInNexus')}</nx-button
+              >`
+            : nothing
+        }
       </div>
       ${this.history ? this.renderHistory(this.history) : nothing}
       <nx-switch
@@ -345,7 +473,8 @@ export class NexusAssistantApp extends LitElement {
         >${t('assistantIncognito')}</nx-switch
       >
       ${this.incognito ? html`<p class="panel__muted">${t('assistantIncognitoHint')}</p>` : nothing}
-      <div class="panel__actions" role="group" aria-label=${t('assistantTitle')}>
+      <h2 class="pane-group">${t('assistantPageTasks')}</h2>
+      <div class="panel__actions" role="group" aria-label=${t('assistantPageTasks')}>
         <nx-button size="sm" ?disabled=${busy} @click=${() => void this.pageTask('summarize')}
           >${t('assistantSummarizePage')}</nx-button
         >
@@ -354,6 +483,24 @@ export class NexusAssistantApp extends LitElement {
         >
         <nx-button size="sm" ?disabled=${busy} @click=${() => void this.pageTask('translate')}
           >${t('assistantTranslatePage')}</nx-button
+        >
+      </div>
+      <h2 class="pane-group">${t('assistantSendToNexus')}</h2>
+      <div class="panel__actions" role="group" aria-label=${t('assistantSendToNexus')}>
+        <nx-button
+          size="sm"
+          ?disabled=${busy || this.incognito}
+          @click=${() => void this.pageTask('remember')}
+          >${t('assistantRemember')}</nx-button
+        >
+        <nx-button
+          size="sm"
+          ?disabled=${busy || this.uploading}
+          @click=${() => void this.savePageToFiles()}
+          >${t('assistantSaveToFiles')}</nx-button
+        >
+        <nx-button size="sm" @click=${() => void this.addToCalendar()}
+          >${t('assistantAddToCalendar')}</nx-button
         >
       </div>
       ${
@@ -383,7 +530,10 @@ export class NexusAssistantApp extends LitElement {
                   </li>`,
               )}
             </ol>`
-          : html`<p class="panel__intro">${t('assistantIntro')}</p>`
+          : html`<div class="pane-empty">
+              <span class="pane-empty__icon">${icon('assistant')}</span>
+              <p>${t('assistantIntro')}</p>
+            </div>`
       }
       ${
         this.error
@@ -404,6 +554,27 @@ export class NexusAssistantApp extends LitElement {
           : nothing
       }
       ${this.notice ? html`<nx-alert tone="success" heading=${t(this.notice)}></nx-alert>` : nothing}
+      ${
+        this.attachments.length
+          ? html`<ul class="assistant-files" aria-label=${t('newtabAttach')}>
+              ${this.attachments.map(
+                (item) =>
+                  html`<li class="assistant-files__item">
+                    <span class="assistant-files__name">${item.name}</span>
+                    <button
+                      type="button"
+                      class="assistant-files__remove"
+                      aria-label=${t('newtabAttachRemove', item.name)}
+                      @click=${() => this.removeAttachment(item.path)}
+                    >
+                      ×
+                    </button>
+                  </li>`,
+              )}
+            </ul>`
+          : nothing
+      }
+      ${this.uploading ? html`<nx-progress label=${t('assistantUploading')}></nx-progress>` : nothing}
       <form
         class="chat-input"
         @submit=${(e: Event) => {
@@ -411,6 +582,22 @@ export class NexusAssistantApp extends LitElement {
           void this.send(e);
         }}
       >
+        <label class="assistant-attach" title=${t('newtabAttachComputer')}>
+          ${icon('attach')}
+          <input
+            type="file"
+            multiple
+            hidden
+            accept=${DOCUMENT_TYPES}
+            aria-label=${t('newtabAttachComputer')}
+            ?disabled=${busy || this.uploading}
+            @change=${(e: Event) => {
+              const input = e.target as HTMLInputElement;
+              if (input.files?.length) void this.attachFromComputer(input.files);
+              input.value = '';
+            }}
+          />
+        </label>
         <textarea
           class="chat-input__field"
           rows="1"

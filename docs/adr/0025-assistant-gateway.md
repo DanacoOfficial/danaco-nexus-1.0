@@ -1,6 +1,6 @@
 # ADR-0025: Brama modeli asystenta — adaptery, fallback, strumień SSE, klucze użytkowników
 
-- Status: przyjęta
+- Status: zastąpiona przez ADR-0043 (2026-10-01) — usługa wycofana
 - Data: 2026-09-30
 - Dotyczy: `nexus-copilot` (moduł `assistant`, ADR-0009), WebUI przeglądarki (F9)
 

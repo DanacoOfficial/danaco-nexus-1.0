@@ -2,16 +2,20 @@
 # Publishes the Linux packages (.deb from przegladarka/scripts/package.sh) as an apt
 # repository signed with the OpenPGP key of the Nexus One packages (ADR-0040, ADR-0046).
 # The update servers serve it at <update URL>/repo/ (REPO_DIR in deploy/stos/compose.yaml).
+# The tar.xz archive goes to <repository>/linux/ and the newest version is recorded in the
+# download manifest <repository>/wydania.json (see publish-windows.sh).
 #
 # Usage: publish-packages.sh [packages dir] [repository dir]
-#   defaults: <workspace>/dist (*.deb) and <workspace>/dist/repo
-# Needs: dpkg-scanpackages (dpkg-dev), gpg, read access to
+#   defaults: <workspace>/dist (*.deb) and the directory the update servers mount as /repo
+#   (NEXUS_ONE_REPO_DIR, default releases/nexus-one/repo of the project)
+# Needs: dpkg-scanpackages (dpkg-dev), gpg, python3, read access to
 # /etc/danaco/secrets/danaco-nexus-1.0/nexus-one/gpg (group admin).
 set -euo pipefail
 
 workspace="$(cd "$(dirname "$0")/../.." && pwd)"
 packages="$(realpath "${1:-${workspace}/dist}")"
-repo="$(realpath -m "${2:-${workspace}/dist/repo}")"
+repo="$(realpath -m "${2:-${NEXUS_ONE_REPO_DIR:-/danaco-nexus/danaco-projects/danaco-nexus-1.0/releases/nexus-one/repo}}")"
+public_base='https://api.danaco-nexus.pl/nexus-one2/update/repo'
 keyring=/etc/danaco/secrets/danaco-nexus-1.0/nexus-one/gpg
 fingerprint="$(cat /etc/danaco/secrets/danaco-nexus-1.0/nexus-one/gpg-odcisk)"
 
@@ -83,5 +87,29 @@ repo_gpgcheck=1
 gpgkey=https://api.danaco-nexus.pl/nexus-one2/update/repo/nexus-one.asc
 REPO
 fi
+
+version="$(basename "$(printf '%s\n' "${debs[@]}" | sort -V | tail -n 1)" | sed -E 's/^nexus-one_([0-9.]+)_amd64\.deb$/\1/')"
+[[ "${version}" =~ ^[0-9]+(\.[0-9]+){3}$ ]] || {
+  echo "bad version in the .deb name: ${version}" >&2
+  exit 2
+}
+files=("linux,amd64,apt,${repo}/pool/main/nexus-one_${version}_amd64.deb,${public_base}/pool/main/nexus-one_${version}_amd64.deb")
+rpm_current="${repo}/rpm/nexus-one-${version}-1.x86_64.rpm"
+if [[ -f "${rpm_current}" ]]; then
+  files+=("linux,x86_64,dnf,${rpm_current},${public_base}/rpm/nexus-one-${version}-1.x86_64.rpm")
+fi
+archive="${packages}/nexus-one-${version}-amd64.tar.xz"
+if [[ -f "${archive}" ]]; then
+  mkdir -p "${repo}/linux"
+  cp -f "${archive}" "${repo}/linux/"
+  files+=("linux,amd64,archiwum,${repo}/linux/$(basename "${archive}"),${public_base}/linux/$(basename "${archive}")")
+fi
+file_arguments=()
+for file in "${files[@]}"; do file_arguments+=(--file "${file}"); done
+notes=()
+[[ -f "${workspace}/docs/wydania/${version}.md" ]] && notes=(--notes "${workspace}/docs/wydania/${version}.md")
+python3 "${workspace}/infrastruktura/deploy/katalog-wydan.py" strona \
+  --manifest "${repo}/wydania.json" --version "${version}" --date "$(date -u +%F)" \
+  "${notes[@]}" "${file_arguments[@]}"
 
 echo "published ${#debs[@]} .deb and ${#rpms[@]} .rpm package(s) to ${repo}"

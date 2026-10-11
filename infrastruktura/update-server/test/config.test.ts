@@ -69,6 +69,8 @@ describe('file intake', () => {
     const sink = fileSink(dir, () => new Date(Date.UTC(2026, 8, 30)));
     await sink.crashReport(Buffer.from('dump'), 'application/octet-stream');
     await sink.eventLog(Buffer.from('{}'), 'application/json');
+    await sink.threatReport('a.example');
+    expect(await readdir(join(dir, 'threats', '2026-09-30'))).toHaveLength(1);
     const crash = await readdir(join(dir, 'crash', '2026-09-30'));
     expect(crash).toHaveLength(2);
     const bin = crash.find((name) => name.endsWith('.bin'))!;
@@ -80,6 +82,41 @@ describe('file intake', () => {
     );
     // Default clock.
     await fileSink(dir).eventLog(Buffer.from('x'), 'text/plain');
+  });
+
+  it('keeps one entry per host and day with a count of the reports', async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'intake-'));
+    let moment = Date.UTC(2026, 8, 30, 8);
+    const sink = fileSink(dir, () => new Date(moment));
+    await Promise.all([sink.threatReport('a.example'), sink.threatReport('a.example')]);
+    moment = Date.UTC(2026, 8, 30, 9);
+    await sink.threatReport('a.example');
+    await sink.threatReport('b.example');
+    const files = await readdir(join(dir, 'threats', '2026-09-30'));
+    expect(files).toHaveLength(2);
+    const entries = await Promise.all(
+      files.map(async (name) =>
+        JSON.parse(await readFile(join(dir, 'threats', '2026-09-30', name), 'utf8')),
+      ),
+    );
+    expect(entries.find((entry) => entry.host === 'a.example')).toEqual({
+      host: 'a.example',
+      reports: 3,
+      firstReported: '2026-09-30T08:00:00.000Z',
+      lastReported: '2026-09-30T09:00:00.000Z',
+    });
+    // The next day starts again.
+    moment = Date.UTC(2026, 9, 1);
+    await sink.threatReport('a.example');
+    expect(await readdir(join(dir, 'threats', '2026-10-01'))).toHaveLength(1);
+  });
+
+  it('refuses new threat entries over the daily quota but still counts known hosts', async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'intake-'));
+    const sink = fileSink(dir, () => new Date(Date.UTC(2026, 8, 30)), 150);
+    await sink.threatReport('a.example');
+    await expect(sink.threatReport('b.example')).rejects.toBeInstanceOf(IntakeFullError);
+    await sink.threatReport('a.example');
   });
 
   it('refuses reports over the daily quota, also after a restart', async () => {

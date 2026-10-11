@@ -18,6 +18,10 @@ import { NexusChat, type PageContext } from '../../nexus-chat.js';
 import { nextEvents, type CalendarToday } from '../../nexus-calendar.js';
 import { NexusCloud, saveBlob, type CloudEntry, type CloudQuota } from '../../nexus-cloud.js';
 import { authorizedFetch } from '../../services.js';
+import { ATTACHMENTS_FOLDER } from '../../document-attachments.js';
+import { addressToOpen } from '../../nexus-links.js';
+import { fileBadge } from '../../ui/file-badge.js';
+import { hostOf, tileColour } from '../../ui/site-tile.js';
 
 type Mode = 'ask' | 'web' | 'files';
 
@@ -55,9 +59,6 @@ const MODE_ICONS: Record<Mode, ReturnType<typeof svg>> = {
     fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>`,
 };
 
-// Files attached from the computer go to this Cloud folder first: Nexus takes conversation
-// files from the Cloud (POST /api/cloud/do-rozmowy) when the browser signs in with a token.
-const ATTACHMENTS_FOLDER = '/Nexus One';
 const PAPERCLIP = svg`<path d="M11.5 6.5 7.2 10.8a1.6 1.6 0 0 1-2.3-2.3l4.6-4.6a2.6 2.6 0 0 1 3.7 3.7l-4.8 4.8a3.6 3.6 0 0 1-5.1-5.1L7.6 3"
   fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>`;
 
@@ -69,6 +70,16 @@ const SUGGESTIONS: StringKey[] = [
   'newtabSuggestPlan',
 ];
 const ABOUT_TABS: StringKey[] = ['newtabSuggestTabs', 'newtabSuggestCompare'];
+
+/** What a collection holds, as on the mock-up: "pages, notes"; the count when it is empty. */
+export function collectionSummary(collection: Collection): string {
+  const kinds = new Set(collection.items.map((item) => item.kind));
+  const parts = [
+    ...(kinds.has('page') ? [t('newtabCollectionPages')] : []),
+    ...(kinds.has('note') ? [t('newtabCollectionNotes')] : []),
+  ];
+  return parts.length ? parts.join(', ') : t('collectionsItems', 0);
+}
 
 /**
  * The open tabs as one page context of a question (Nexus takes one page per message): the
@@ -84,53 +95,12 @@ export function tabsContext(tabs: PageContent[]): PageContext {
   };
 }
 
-// Tile colours for sites without an icon: stable per host, from the Laguna palette and neighbours.
-const TILE_COLOURS = ['#14D2B8', '#1FA8F0', '#5B6CFF', '#8B4DFF', '#E0559B', '#F2994A', '#13A57E'];
-
-export function tileColour(host: string): string {
-  let hash = 0;
-  for (const char of host) hash = (hash * 31 + char.charCodeAt(0)) >>> 0;
-  return TILE_COLOURS[hash % TILE_COLOURS.length]!;
-}
+export { tileColour };
+export { fileBadge };
 
 export function greetingKey(hour: number): StringKey {
   if (hour < 12) return 'newtabGreetingMorning';
   return hour < 18 ? 'newtabGreetingDay' : 'newtabGreetingEvening';
-}
-
-// File badges of the "Recent in Cloud" card: type and colour by extension (mock-up, ADR-0042).
-const FILE_COLOURS: Record<string, string> = {
-  pdf: '#D93F44',
-  doc: '#1F6FEB',
-  odt: '#1F6FEB',
-  rtf: '#1F6FEB',
-  xls: '#13855F',
-  ods: '#13855F',
-  csv: '#13855F',
-  ppt: '#C2620F',
-  odp: '#C2620F',
-  jpg: '#7A3DEB',
-  jpeg: '#7A3DEB',
-  png: '#7A3DEB',
-  gif: '#7A3DEB',
-  svg: '#7A3DEB',
-  webp: '#7A3DEB',
-};
-
-export function fileBadge(name: string): { label: string; colour: string } {
-  const dot = name.lastIndexOf('.');
-  // Office Open XML extensions show as their classic names (docx → DOC).
-  const ext =
-    dot > 0
-      ? name
-          .slice(dot + 1)
-          .toLowerCase()
-          .replace(/^(doc|xls|ppt)x$/, '$1')
-      : '';
-  return {
-    label: ext ? ext.slice(0, 4).toUpperCase() : '·',
-    colour: FILE_COLOURS[ext] ?? '#56607A',
-  };
 }
 
 /** "today, 09:12", "yesterday" or the date of a file change. */
@@ -148,14 +118,6 @@ export function changedLabel(iso: string | null, now: Date): string {
   }
   if (days === 1) return t('newtabChangedYesterday');
   return changed.toLocaleDateString(language(), { day: 'numeric', month: 'long' });
-}
-
-function hostOf(url: string): string {
-  try {
-    return new URL(url).hostname.replace(/^www\./, '');
-  } catch {
-    return url;
-  }
 }
 
 /**
@@ -305,9 +267,15 @@ export class NexusNewTabApp extends LitElement {
       this.sync = undefined;
       this.quota = undefined;
     }
-    const ask = new URLSearchParams(this.query()).get('ask')?.trim();
-    if (ask) {
+    const search = this.query();
+    const open = addressToOpen(search);
+    const ask = new URLSearchParams(search).get('ask')?.trim();
+    if (open) {
       this.clearQuery();
+      await this.bridge.openUrl(open).catch(() => undefined);
+    }
+    if (ask) {
+      if (!open) this.clearQuery();
       this.mode = 'ask';
       this.draft = ask;
       await this.submit();
@@ -974,11 +942,7 @@ export class NexusNewTabApp extends LitElement {
                 (collection) =>
                   html`<div class="card__row">
                     <span class="card__badge">${collection.items.length}</span>
-                    <span
-                      >${collection.name}<small
-                        >${t('collectionsItems', collection.items.length)}</small
-                      ></span
-                    >
+                    <span>${collection.name}<small>${collectionSummary(collection)}</small></span>
                   </div>`,
               )}
             </section>`
@@ -1000,7 +964,9 @@ export class NexusNewTabApp extends LitElement {
                     <span class="card__badge">${workspace.tabs.length}</span>
                     <span
                       >${workspace.name}<small
-                        >${t('workspacesTabs', workspace.tabs.length)}</small
+                        >${t('workspacesTabs', workspace.tabs.length)}${
+                          this.sync === 'active' ? ` · ${t('newtabWorkspaceSynced')}` : ''
+                        }</small
                       ></span
                     >
                   </button>`,

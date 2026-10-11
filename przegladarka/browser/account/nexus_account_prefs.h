@@ -17,6 +17,10 @@ inline constexpr char kAccountEmailPref[] = "nexus.account.email";
 inline constexpr char kAccountNamePref[] = "nexus.account.name";
 // Identifier of this browser installation as a Nexus device.
 inline constexpr char kAccountDeviceIdPref[] = "nexus.account.device_id";
+// Refresh token of the browser session of Nexus One Account on Android, where
+// Chromium has no token service to hold it (sealed like the one above).
+inline constexpr char kAccountBrowserSessionPref[] =
+    "nexus.account.browser_session";
 
 void RegisterAccountProfilePrefs(PrefRegistrySimple* registry);
 

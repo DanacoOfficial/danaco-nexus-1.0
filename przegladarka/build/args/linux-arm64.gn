@@ -1,4 +1,8 @@
-# Nexus One release build for linux arm64.
+# Nexus One release build for linux arm64, cross-built on an x64 host with
+# Chromium's arm64 sysroot (debian bullseye). The checkout needs the sysroot:
+# NEXUS_TARGET_CPU=x64,arm64 scripts/sync.sh, then scripts/build.sh linux-arm64
+# chrome chrome_sandbox; scripts/package.sh linux-arm64 packages it. The PGO
+# profile is the shared Linux one (build/config/compiler/pgo).
 import("//nexus/build/args/common.gni")
 import("//nexus/build/args/release.gni")
 target_os = "linux"

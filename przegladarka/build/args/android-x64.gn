@@ -1,0 +1,7 @@
+# Nexus One release build for Android x64: the emulator and Chromebooks
+# (docs/android-plan.md). Same targets as android-arm64.
+import("//nexus/build/args/android.gni")
+import("//nexus/build/args/common.gni")
+import("//nexus/build/args/release.gni")
+target_os = "android"
+target_cpu = "x64"

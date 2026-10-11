@@ -18,6 +18,7 @@ Serwer Omaha 4 dla Nexus One Updater (`//chrome/updater`, ADR-0007).
 | `INTAKE_DIR`                  | katalog na raporty awarii i dzienniki zdarzeń                                                                                                |
 | `PORT`, `HOST`, `SERVER_NAME` | nasłuch i nazwa w odpowiedziach                                                                                                              |
 | `THREAT_LIST_FILE`            | lista zagrożeń dla ochrony przeglądarki, wystawiana pod `GET /protection/hosts.txt` (ADR-0044); bez niej punkt odpowiada 503                 |
+| `THREAT_EXCEPTIONS_FILE`      | opcjonalnie: hosty potwierdzone jako błędnie wpisane na listę (jeden w wierszu), pomijane przez `update-threats` (sekcja niżej)              |
 
 Wybór wydania: ta sama platforma i architektura, kanał nie bardziej eksperymentalny niż kanał klienta
 (`stable` ⊂ `beta` ⊂ `dev`), zgodność z `targetversionprefix`, wersja nowsza od zainstalowanej; wycofanie
@@ -30,6 +31,18 @@ CC0: hosty z złośliwym oprogramowaniem) i Phishing.Database (MIT: aktywne dome
 jedną posortowaną listę hostów. Wpisy, które zablokowałyby całą platformę współdzieloną (np. `github.io`,
 `google.com`), są pomijane; ich subdomeny zostają. Pusta lub nieudana aktualizacja zostawia poprzednią
 listę. Uruchamiane raz na dobę (timer wdrożenia); przeglądarka pobiera listę raz na dobę.
+
+### Zgłoszenia błędów i wyjątki
+
+`POST /protection/report` `{"host": "..."}` przyjmuje tylko host, który przeglądarka blokuje według bieżącej listy
+(sam host albo subdomena hosta z listy); inny host dostaje 422, a bez listy punkt odpowiada 503. Zgłoszenia nie
+trafiają do osobnych plików: jeden plik na host i dzień w `<INTAKE_DIR>/threats/<dzień>/` zawiera `host`, liczbę
+zgłoszeń (`reports`) oraz czas pierwszego i ostatniego, więc powtarzane zgłoszenie nie zajmuje więcej miejsca.
+
+Obsługa: operator przegląda pliki dnia, sprawdza host w źródłach i, gdy jest czysty, dopisuje go do pliku
+`THREAT_EXCEPTIONS_FILE` (w stosie `<DATA_DIR>/update/threats/wyjatki.txt`: jeden host w wierszu, `#` otwiera komentarz).
+Najbliższa dobowa aktualizacja pomija w liście dokładnie te hosty (wpisy ich subdomen zostają). Wyjątek obowiązuje, dopóki
+plik go zawiera; host, który źródło dalej wymienia, wymaga wyjątku, dopóki źródło go wymienia.
 
 ## Klucze
 

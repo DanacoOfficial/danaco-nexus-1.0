@@ -2,6 +2,8 @@ import { html, LitElement } from 'lit';
 import type { BrowserBridge, Layout } from '../../browser-bridge.js';
 import { t } from '../../i18n.js';
 import { defineElement, pageBridge } from '../../page.js';
+import { surfaceHead } from '../../ui/surface.js';
+import '../../ui/segmented.css';
 
 /**
  * Window layout (ADR-0042): side of the module bar and the assistant panel, the module bar itself
@@ -52,37 +54,46 @@ export class NexusLayoutSection extends LitElement {
 
   protected override render() {
     const layout = this.layout;
-    return html`<section class="panel" aria-labelledby="layout-title">
-      <h2 class="panel__title" id="layout-title">${t('settingsLayout')}</h2>
-      <fieldset class="choice-group" ?disabled=${!layout}>
-        <legend>${t('settingsSide')}</legend>
-        ${([true, false] as const).map(
-          (right) =>
-            html`<label class="choice"
-              ><input
-                type="radio"
-                name="side"
-                .checked=${layout?.sidePanelRight === right}
-                @change=${() => void this.change({ sidePanelRight: right })}
-              />
-              ${t(right ? 'settingsSideRight' : 'settingsSideLeft')}</label
-            >`,
-        )}
-      </fieldset>
-      <nx-switch
-        .checked=${layout?.railVisible ?? false}
-        ?disabled=${!layout}
-        @nx-change=${(e: CustomEvent<{ checked: boolean }>) =>
-          void this.change({ railVisible: e.detail.checked })}
-        >${t('settingsRailVisible')}</nx-switch
-      >
-      <nx-switch
-        .checked=${layout?.conversationCollapsed ?? false}
-        ?disabled=${!layout}
-        @nx-change=${(e: CustomEvent<{ checked: boolean }>) =>
-          void this.change({ conversationCollapsed: e.detail.checked })}
-        >${t('settingsConversationCollapsed')}</nx-switch
-      >
+    return html`<section class="surface" id="settings-layout" aria-labelledby="layout-title">
+      ${surfaceHead('layout', 'layout-title', t('settingsLayout'))}
+      <div class="surface__row">
+        <span class="surface__label" id="layout-side">${t('settingsSide')}</span>
+        <div class="segmented" role="radiogroup" aria-labelledby="layout-side">
+          ${([true, false] as const).map(
+            (right) =>
+              html`<label class="segmented__option"
+                ><input
+                  class="segmented__input"
+                  type="radio"
+                  name="side"
+                  ?disabled=${!layout}
+                  .checked=${layout?.sidePanelRight === right}
+                  @change=${() => void this.change({ sidePanelRight: right })}
+                /><span class="segmented__label"
+                  >${t(right ? 'settingsSideRight' : 'settingsSideLeft')}</span
+                ></label
+              >`,
+          )}
+        </div>
+      </div>
+      <div class="surface__row">
+        <nx-switch
+          .checked=${layout?.railVisible ?? false}
+          ?disabled=${!layout}
+          @nx-change=${(e: CustomEvent<{ checked: boolean }>) =>
+            void this.change({ railVisible: e.detail.checked })}
+          >${t('settingsRailVisible')}</nx-switch
+        >
+      </div>
+      <div class="surface__row">
+        <nx-switch
+          .checked=${layout?.conversationCollapsed ?? false}
+          ?disabled=${!layout}
+          @nx-change=${(e: CustomEvent<{ checked: boolean }>) =>
+            void this.change({ conversationCollapsed: e.detail.checked })}
+          >${t('settingsConversationCollapsed')}</nx-switch
+        >
+      </div>
       ${this.failed ? html`<nx-alert tone="danger" heading=${t('errorTitle')}></nx-alert>` : ''}
     </section>`;
   }

@@ -96,21 +96,33 @@ std::string CspSourceFor(std::string_view endpoint) {
   return source;
 }
 
-std::string ProtectionListUrlFor(std::string_view update_check_url) {
+namespace {
+
+std::string UpdateServerUrlFor(std::string_view update_check_url,
+                               std::string_view path) {
   // The update server may live below a path prefix of a shared host.
   constexpr std::string_view kUpdateCheckPath = "/service/update2/json";
   if (update_check_url.ends_with(kUpdateCheckPath)) {
     return base::StrCat(
         {update_check_url.substr(
              0, update_check_url.size() - kUpdateCheckPath.size()),
-         "/protection/hosts.txt"});
+         path});
   }
   const size_t scheme_end = update_check_url.find("://");
   const size_t path_start = scheme_end == std::string_view::npos
                                 ? std::string_view::npos
                                 : update_check_url.find('/', scheme_end + 3);
-  return base::StrCat(
-      {update_check_url.substr(0, path_start), "/protection/hosts.txt"});
+  return base::StrCat({update_check_url.substr(0, path_start), path});
+}
+
+}  // namespace
+
+std::string ProtectionListUrlFor(std::string_view update_check_url) {
+  return UpdateServerUrlFor(update_check_url, "/protection/hosts.txt");
+}
+
+std::string ProtectionReportUrlFor(std::string_view update_check_url) {
+  return UpdateServerUrlFor(update_check_url, "/protection/report");
 }
 
 ServiceEndpoints ServiceEndpointsFor(const base::CommandLine& command_line) {
@@ -123,6 +135,8 @@ ServiceEndpoints ServiceEndpointsFor(const base::CommandLine& command_line) {
       .cloud_api = BUILDFLAG(NEXUS_CLOUD_API),
       .protection_list_url =
           ProtectionListUrlFor(BUILDFLAG(NEXUS_UPDATE_CHECK_URL)),
+      .protection_report_url =
+          ProtectionReportUrlFor(BUILDFLAG(NEXUS_UPDATE_CHECK_URL)),
   };
   Override(command_line, kIssuerSwitch, endpoints.issuer);
   if (endpoints.issuer != BUILDFLAG(NEXUS_ISSUER)) {
@@ -136,6 +150,8 @@ ServiceEndpoints ServiceEndpointsFor(const base::CommandLine& command_line) {
   Override(command_line, kCloudApiSwitch, endpoints.cloud_api);
   Override(command_line, kProtectionListUrlSwitch,
            endpoints.protection_list_url);
+  Override(command_line, kProtectionReportUrlSwitch,
+           endpoints.protection_report_url);
   return endpoints;
 }
 

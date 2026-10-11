@@ -2,7 +2,14 @@ import axe from 'axe-core';
 import { html, render } from 'lit';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { BridgeError, ChromeBridge } from '../src/browser-bridge.js';
-import { formatBytes, loadBrowserStrings, setStrings, t, language } from '../src/i18n.js';
+import {
+  formatBytes,
+  language,
+  loadBrowserStrings,
+  setLanguage,
+  setStrings,
+  t,
+} from '../src/i18n.js';
 import { renderMarkdown } from '../src/markdown.js';
 import { pageBridge, setPageBridge, startPage } from '../src/page.js';
 import { NexusChat, NexusError, nexusError } from '../src/nexus-chat.js';
@@ -458,5 +465,36 @@ describe('forms and controls', () => {
     notes.querySelector('form')!.dispatchEvent(new Event('submit', { cancelable: true }));
     (notes.querySelector('form nx-button') as HTMLElement).click();
     expect(save).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe('ChromeBridge requests of the warning page and documents', () => {
+  it('sends the names the browser registers', async () => {
+    const sent: unknown[][] = [];
+    const target = {
+      chrome: { send: (message: string, args: unknown[]) => sent.push([message, ...args]) },
+    } as unknown as typeof globalThis;
+    const bridge = new ChromeBridge(target);
+    const calls = [
+      bridge.leaveWarning(),
+      bridge.proceedAnyway('https://a.example/'),
+      bridge.reportMistake('https://a.example/'),
+      bridge.getActivePageFile(),
+    ];
+    expect(sent.map((call) => call[0])).toEqual([
+      'warningBack',
+      'warningProceed',
+      'warningReport',
+      'getActivePageFile',
+    ]);
+    expect(sent[1]![2]).toBe('https://a.example/');
+    for (const call of sent) target.cr!.webUIResponse(call[1] as string, true, null);
+    await Promise.all(calls);
+  });
+
+  it('sets the language of the page, used for dates and names', () => {
+    setLanguage('pl');
+    expect(language()).toBe('pl');
+    expect(document.documentElement.lang).toBe('pl');
   });
 });

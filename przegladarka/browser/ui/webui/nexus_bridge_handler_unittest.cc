@@ -8,6 +8,7 @@
 #include <string>
 #include <vector>
 
+#include "base/base64.h"
 #include "base/memory/raw_ptr.h"
 #include "base/strings/strcat.h"
 #include "base/strings/string_number_conversions.h"
@@ -52,6 +53,13 @@ class FakeDelegate : public NexusBridgeDelegate {
     std::move(callback).Run(signed_in
                                 ? std::optional<std::string>("token-" + scope)
                                 : std::nullopt);
+  }
+  void ReadActivePageFile(int64_t max_bytes, FileCallback callback) override {
+    file_limits.push_back(max_bytes);
+    std::move(callback).Run(active_file
+                                ? base::expected<ActiveFile, ActiveFileError>(
+                                      *active_file)
+                                : base::unexpected(active_file_error));
   }
   void GetActivePageContent(PageCallback callback) override {
     std::move(callback).Run(page);
@@ -149,6 +157,9 @@ class FakeDelegate : public NexusBridgeDelegate {
 
   bool signed_in = true;
   std::optional<PageContent> page;
+  std::optional<ActiveFile> active_file;
+  ActiveFileError active_file_error = ActiveFileError::kNotPdf;
+  std::vector<int64_t> file_limits;
   std::vector<PageContent> open_tabs;
   std::vector<std::string> scopes;
   std::vector<GURL> opened;
@@ -567,6 +578,41 @@ TEST_F(NexusBridgeHandlerTest, SharesOnlyWebPageContentAndBoundsIt) {
   EXPECT_EQ(*content.FindString("url"), "https://example.com/");
   EXPECT_EQ(content.FindString("text")->size(),
             NexusBridgeHandler::kMaxPageTextLength - 1);
+}
+
+TEST_F(NexusBridgeHandlerTest, TellsThePageWhatTypeTheContentHas) {
+  delegate_->page = PageContent{"Report", GURL("https://example.com/r.pdf"), "",
+                                "application/pdf"};
+  const auto& page = Send("getActivePageContent");
+  ASSERT_TRUE(Succeeded(page));
+  EXPECT_EQ(*page.arg3()->GetDict().FindString("mimeType"), "application/pdf");
+}
+
+TEST_F(NexusBridgeHandlerTest, HandsOverTheOpenPdfAsBase64WithinTheLimit) {
+  EXPECT_EQ(ErrorCode(Send("getActivePageFile")), "no_file");
+  delegate_->active_file =
+      ActiveFile{"report.pdf", "application/pdf", std::string("%PDF-1.7\n\0x", 11)};
+  const auto& file = Send("getActivePageFile");
+  ASSERT_TRUE(Succeeded(file));
+  const base::DictValue& answer = file.arg3()->GetDict();
+  EXPECT_EQ(*answer.FindString("name"), "report.pdf");
+  EXPECT_EQ(*answer.FindString("mimeType"), "application/pdf");
+  EXPECT_EQ(*answer.FindString("data"),
+            base::Base64Encode(std::string("%PDF-1.7\n\0x", 11)));
+  EXPECT_EQ(delegate_->file_limits,
+            (std::vector<int64_t>{NexusBridgeHandler::kMaxPdfBytes,
+                                  NexusBridgeHandler::kMaxPdfBytes}));
+  EXPECT_LT(NexusBridgeHandler::kMaxPdfBytes,
+            NexusBridgeHandler::kMaxDownloadBytes);
+}
+
+TEST_F(NexusBridgeHandlerTest, NamesTheReasonAPdfWasNotHandedOver) {
+  delegate_->active_file_error = ActiveFileError::kTooLarge;
+  EXPECT_EQ(ErrorCode(Send("getActivePageFile")), "file_too_large");
+  delegate_->active_file_error = ActiveFileError::kUnreadable;
+  EXPECT_EQ(ErrorCode(Send("getActivePageFile")), "no_file");
+  delegate_->active_file_error = ActiveFileError::kNotPdf;
+  EXPECT_EQ(ErrorCode(Send("getActivePageFile")), "no_file");
 }
 
 TEST_F(NexusBridgeHandlerTest, SharesOpenWebTabsWithinOneBudget) {

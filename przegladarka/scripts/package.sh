@@ -3,8 +3,12 @@
 # Usage: package.sh <variant> [output dir]
 #   variant: linux-x64 or linux-arm64 (out/<variant> must be built with build.sh).
 # Writes nexus-one-<version>-<arch>.tar.xz and nexus-one_<version>_<arch>.deb with SHA-256 sums.
-# Windows (MSIX/NSIS) and macOS (.dmg, notarisation) packages are produced by their CI jobs
-# (infrastruktura/ci), which need the platform toolchains and signing keys.
+# Windows packages come from package-windows.sh, macOS ones from package-macos.sh (on a Mac) and
+# Android ones from package-android.sh. There is no AppImage (ADR-0052): Linux is distributed as
+# .deb and .rpm from signed repositories and as .tar.xz. linux-arm64 is packaged like linux-x64; it
+# is a cross-build that needs the arm64 sysroot (NEXUS_TARGET_CPU=x64,arm64 in sync.sh) and is
+# published only after the owner's decision on the first release
+# (docs/adr/0057-first-release-platforms.md).
 set -euo pipefail
 . "$(dirname "$0")/env.sh"
 

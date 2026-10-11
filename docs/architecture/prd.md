@@ -130,3 +130,32 @@ DRM do czasu uzyskania licencji (ADR-0014).
 | Awaryjność (crash-free sessions) | ≥ 99,5% |
 | Czas od wydania Chromium Stable do wydania Nexus | ≤ 7 dni (łatki bezpieczeństwa ≤ 48 h) |
 | Odsetek użytkowników asystenta w trybie lokalnym | mierzone lokalnie, bez telemetrii — badanie ankietowe |
+
+## 7. Stan wykonania wymagań widoków i asystenta (11.10.2026, do decyzji właściciela)
+
+Wymagania powyżej nie są zmieniane bez właściciela. Poniżej stan z kodu i pytania.
+
+### 7.1. Widoki WebUI (§3.6, BR-08)
+| Widok | Stan | Opis |
+|---|---|---|
+| Start, New Tab, Settings, Asystent, Cloud, Collections, Workspaces, History, notatki | własne strony WebUI w 4 motywach, pl i en | wzorzec: `docs/design/wzorzec-nowa-karta.md`, zrzuty: `docs/design/zrzuty-2026-10/` |
+| Home | = New Tab (`homepage_is_newtabpage`) | bez własnej strony |
+| Profile | wybór profilu Chromium + rodzaj profilu na stronie powitalnej i w ustawieniach | upstream + `nexus-welcome` |
+| Accounts | portal `my.<domena>` nie istnieje (ADR-0051): konto prowadzi Nexus Home, strona ustawień linkuje do `/portal/konto` | wpis w `f9-webui-plan.md` poprawiony |
+| Downloads, Password Manager, Bookmarks, Extensions | strony upstream Chromium (`chrome://downloads`, `chrome://password-manager`, `chrome://bookmarks`, `chrome://extensions`) | motyw tylko przez mikser kolorów (łatka 050) |
+
+Pytanie P-K1 do właściciela: czy strony upstream z motywem wystarczą jako „własne widoki” (BR-08)? Jeśli tak, §3.6
+zmienia się na „widoki Nexus: 8 własnych stron; pozostałe upstream z motywem”. Jeśli nie, potrzebny jest projekt własnych
+stron Downloads, Password Manager, Bookmarks i Extensions (duży zakres: to dojrzałe strony Chromium z testami i polityką).
+Do czasu decyzji nie sprawdzono wyglądu stron upstream w AMOLED i Północ: wymaga zbudowanej przeglądarki (mikser
+kolorów definiuje `ui/color/nexus_color_mixer.cc`, testy `nexus_color_mixer_unittest.cc`).
+
+### 7.2. Asystent (§3.5)
+ADR-0043 zastąpił bramę modeli rozmowami Nexusa: przeglądarka nie ma wyboru modelu, własnych kluczy ani trybu
+lokalnego. Wiersze AI-01, AI-02, AI-05 (tryb lokalny) i AI-06 (fallback) opisują więc to, co robi Nexus, nie
+przeglądarka. Nexus nie udostępnia wyboru modelu w API: `POST /api/conversations/{id}/messages` przyjmuje tekst,
+`file_ids`, `voice` i `kontekst_strony` (`backend/nexus/api/conversations.py`, `SendMessage`). Szczegóły: ADR-0054.
+Pytanie P-K2: potwierdzić, że AI-01, AI-02 i tryb lokalny z AI-05 wypadają z PRD przeglądarki.
+
+### 7.3. Kopia profilu (CL-05, CL-09)
+Stan i warianty: ADR-0055. Pytanie P-K3 tamże.

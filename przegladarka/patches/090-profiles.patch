@@ -1,20 +1,22 @@
 diff --git a/chrome/browser/chrome_content_browser_client.cc b/chrome/browser/chrome_content_browser_client.cc
-index 033f22b4146513c92f89eaa26bffc0366d7c9f19..07dfb114dae9bbf69feef07468a1024dfe921044 100644
+index 033f22b4146513c92f89eaa26bffc0366d7c9f19..999c2ab76aa634663b393464fd078b97990a9fe3 100644
 --- a/chrome/browser/chrome_content_browser_client.cc
 +++ b/chrome/browser/chrome_content_browser_client.cc
-@@ -413,6 +413,11 @@
+@@ -413,6 +413,13 @@
  #include "net/ssl/client_cert_store.h"
  #include "net/ssl/ssl_cert_request_info.h"
  #include "net/ssl/ssl_private_key.h"
 +#include "nexus/browser/profiles/family_navigation_throttle.h"
-+#if !BUILDFLAG(IS_ANDROID)
++#if BUILDFLAG(IS_ANDROID)
++#include "nexus/browser/android/nexus_signin_throttle.h"
++#else
 +#include "nexus/browser/ui/account/nexus_signin_navigation.h"
 +#include "nexus/browser/ui/protection/nexus_protection.h"
 +#endif
  #include "pdf/buildflags.h"
  #include "printing/buildflags/buildflags.h"
  #include "sandbox/policy/features.h"
-@@ -5512,6 +5517,17 @@ void ChromeContentBrowserClient::RemovePresentationObserver(
+@@ -5512,6 +5519,18 @@ void ChromeContentBrowserClient::RemovePresentationObserver(
  void ChromeContentBrowserClient::CreateThrottlesForNavigation(
      content::NavigationThrottleRegistry& registry) {
    CreateAndAddChromeThrottlesForNavigation(registry);
@@ -26,9 +28,10 @@ index 033f22b4146513c92f89eaa26bffc0366d7c9f19..07dfb114dae9bbf69feef07468a1024d
 +#if !BUILDFLAG(IS_ANDROID)
 +  // Open threat lists instead of Google Safe Browsing (ADR-0044).
 +  nexus::NexusProtectionThrottle::MaybeAdd(registry, nexus_prefs);
-+  // Hands the Nexus sign-in code to the account service (ADR-0043).
-+  nexus::NexusSignInThrottle::MaybeAdd(registry);
 +#endif
++  // Hands the Nexus sign-in code to the account service (ADR-0043); the
++  // desktop and Android services are different classes of the same name.
++  nexus::NexusSignInThrottle::MaybeAdd(registry);
  }
  
  void ChromeContentBrowserClient::CreateThrottlesForCommitWithoutUrlLoader(
