@@ -26,6 +26,9 @@ numeracja wersji zgodna z [SemVer](https://semver.org/lang/pl/).
 - **Jednostki procesów w platformie**: szablony `media`, powiadomień i alarmów przeniesione do
   `platforma/jednostki/szablony` (razem z portami metryk API, procesu roboczego i przedsionka); hak wydań
   `sprawdz_jednostki_procesow` odmawia promocji, gdy tych jednostek nie ma w systemie.
+- **Poprawki po kontroli**: pliki wyniku zadania modułu, którego baza nie przyjęła (przejęte przez inny proces),
+  są usuwane; `od=` w historii rozmowy zwraca najwyżej 1000 wiadomości (górny limit strony); metryki narzędzi spoza rejestru mają etykietę
+  `mcp`; wycofanie rewizji `0001` wymaga `NEXUS_ZGODA_NA_USUNIECIE_TABEL=1`.
 - **Pobieranie**: sumy kontrolne instalatorów zapisywane przy publikacji (`SUMY.json`), `nexus-cli pobieranie --sumy`.
 - **Interfejs**: stronicowanie historii rozmowy (`limit`, `przed`, `od`; przycisk „Pokaż wcześniejsze wiadomości”)
   i listy rozmów kursorem („Pokaż starsze rozmowy”); moduł „Strony” po właściwym w kolejności (order 61);

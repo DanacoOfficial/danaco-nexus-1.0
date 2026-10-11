@@ -2,15 +2,18 @@
 
 from __future__ import annotations
 
+import io
 import uuid
 from datetime import timedelta
 from pathlib import Path
 
 import pytest
+from sqlalchemy import select
 
 from nexus import proces_media
 from nexus.config import Settings
-from nexus.db import Database, utcnow
+from nexus.db import Database, StoredFile, utcnow
+from nexus.file_service import FileService
 from nexus.models.tworczy import (
     STAN_ANULOWANE,
     STAN_BLAD,
@@ -19,7 +22,7 @@ from nexus.models.tworczy import (
     STAN_WYKONYWANE,
     ZadanieModulu,
 )
-from nexus.tools.base import ToolContext, ToolHandler, ToolInput, ToolRegistry, ToolResult
+from nexus.tools.base import OutputFile, ToolContext, ToolHandler, ToolInput, ToolRegistry, ToolResult
 from nexus.tworczy import zadania
 
 
@@ -202,3 +205,53 @@ async def test_prosba_o_anulowanie_konczy_zadanie_jako_anulowane(
     await proces._wykonaj_zadanie(zadanie.id)
 
     assert (await _odczytaj(baza, zadanie)).status == STAN_ANULOWANE
+
+
+async def test_wynik_nieprzyjety_przez_baze_nie_zostawia_plikow(
+    proces: proces_media.ProcesMedia, baza: Database, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Zadanie przejęte przez inny proces: pliki zapisane przez to wykonanie znikają z magazynu i bazy."""
+
+    def narzedzie(kontekst: ToolContext, wejscie: WejscieProbne) -> ToolResult:
+        return ToolResult(data={}, summary="gotowe")
+
+    zadanie = await _zapisz(
+        baza, kind="narzedzie_probne", status=STAN_WYKONYWANE, worker_id=proces._worker_id
+    )
+    magazyn = proces._storage
+
+    async def zapisz_wynik(
+        self: FileService,
+        run_id: uuid.UUID | None,
+        conversation_id: uuid.UUID | None,
+        outputs: list[OutputFile],
+    ) -> list[dict[str, object]]:
+        plik_id, klucz, rozmiar, suma = magazyn.save_stream(io.BytesIO(b"wynik"), "wynik.txt", 1000)
+        async with baza.session() as sesja:
+            sesja.add(
+                StoredFile(
+                    id=plik_id,
+                    owner_id=zadanie.owner_id,
+                    origin="result",
+                    name="wynik.txt",
+                    mime="text/plain",
+                    size=rozmiar,
+                    sha256=suma,
+                    storage_path=klucz,
+                    meta={},
+                )
+            )
+        return [{"id": str(plik_id), "name": "wynik.txt", "mime": "text/plain", "size": rozmiar}]
+
+    async def przejete(*_: object, **__: object) -> bool:
+        return False
+
+    monkeypatch.setattr(proces_media, "registry", _rejestr(narzedzie))
+    monkeypatch.setattr(FileService, "store_outputs", zapisz_wynik)
+    monkeypatch.setattr(zadania, "zakoncz", przejete)
+
+    await proces._wykonaj_zadanie(zadanie.id)
+
+    async with baza.session() as sesja:
+        assert (await sesja.scalars(select(StoredFile))).all() == []
+    assert [sciezka for sciezka in proces._settings.files_dir.rglob("*") if sciezka.is_file()] == []

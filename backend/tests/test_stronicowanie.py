@@ -140,6 +140,20 @@ def test_parametr_od_odswieza_wszystko_od_wczytanej_wiadomosci(
     assert odswiezona["historia"]["najstarszy"] == druga["historia"]["najstarszy"]
 
 
+def test_parametr_od_nie_zwraca_wiecej_niz_limit_maksymalny(
+    client: TestClient, settings: Settings, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    rozmowa = _rozmowa_z_historia(client, settings, pary=25)
+    pelna = client.get(f"/api/conversations/{rozmowa}", params={"limit": 1000}).json()
+    monkeypatch.setattr("nexus.api.conversations.HISTORIA_MAX", 10)
+
+    odswiezona = client.get(
+        f"/api/conversations/{rozmowa}", params={"od": pelna["historia"]["najstarszy"]}
+    ).json()
+
+    assert len(_teksty(pelna)) == 50 and len(_teksty(odswiezona)) == 10
+
+
 def test_okno_nie_rozcina_zadania_agenta_na_dwie_strony(client: TestClient, settings: Settings) -> None:
     rozmowa = client.post("/api/conversations", json={}, headers=HEADERS).json()["id"]
 

@@ -276,6 +276,14 @@ def tool_display_name(name: str) -> str:
     return name.removeprefix(MCP_PREFIX)
 
 
+def etykieta_narzedzia(nazwa: str) -> str:
+    """Nazwa w metrykach: narzędzia rejestru i CLI po nazwie, reszta jako ``mcp`` (mało szeregów)."""
+    from nexus.tools import registry
+
+    znane = {*registry.names(), *DISALLOWED_TOOLS, *ALLOWED_TOOLS, *CODE_TOOLS, *WEB_TOOLS, AGENT_CALL_NAME}
+    return nazwa if nazwa in znane else "mcp"
+
+
 def _z_mostu(
     state: _RunState, zgloszone: list[kredyty.WywolanieNarzedzia]
 ) -> list[kredyty.WywolanieNarzedzia]:
@@ -2563,7 +2571,7 @@ class AgentRunner:
                     output_file_ids=[f["id"] for f in files],
                 )
             )
-        metryki.zlicz_narzedzie(call.name, status, duration, len(files))
+        metryki.zlicz_narzedzie(etykieta_narzedzia(call.name), status, duration, len(files))
         if files:
             ancestor = state.calls.get(call.parent) if call.parent else None
             if ancestor is not None and ancestor.agent:

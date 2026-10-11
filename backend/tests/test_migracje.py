@@ -11,6 +11,7 @@ from pathlib import Path
 from typing import Any
 
 import pytest
+from alembic import command
 from alembic.autogenerate import compare_metadata
 from alembic.migration import MigrationContext
 from sqlalchemy import inspect, text
@@ -67,6 +68,23 @@ async def test_pusta_baza_dochodzi_do_ostatniej_rewizji_zgodnej_z_modelami(baza:
         roznice = await polaczenie.run_sync(_roznice)
     assert set(Base.metadata.tables) <= tabele
     assert roznice == [], "rewizje migracji i modele się rozjechały — dopisz rewizję"
+    await baza.close()
+
+
+async def test_wycofanie_rewizji_poczatkowej_wymaga_jawnej_zgody(
+    baza: Database, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    await migracje.migruj(baza)
+    konf = migracje.konfiguracja()
+
+    def wycofaj(polaczenie: Any) -> None:
+        konf.attributes["connection"] = polaczenie
+        command.downgrade(konf, "base")
+
+    monkeypatch.delenv("NEXUS_ZGODA_NA_USUNIECIE_TABEL", raising=False)
+    with pytest.raises(RuntimeError, match="NEXUS_ZGODA_NA_USUNIECIE_TABEL"):
+        async with baza.engine.begin() as polaczenie:
+            await polaczenie.run_sync(wycofaj)
     await baza.close()
 
 

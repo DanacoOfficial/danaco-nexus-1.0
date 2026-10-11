@@ -10,11 +10,13 @@ Indeksów istniejących tabel rewizja nie dotyka: brakujące zakłada osobno ``n
 wartości domyślne po stronie bazy (jak dawny ``ALTER TABLE``); tabele zakładane od zera ich nie
 mają, bo wartości domyślne ustawia aplikacja.
 
-Wycofanie tej rewizji usuwa wszystkie tabele usługi razem z danymi — wyłącznie dla baz próbnych.
+Wycofanie tej rewizji usuwa wszystkie tabele usługi razem z danymi — wyłącznie dla baz próbnych;
+``downgrade()`` odmawia, dopóki nie ustawiono ``NEXUS_ZGODA_NA_USUNIECIE_TABEL=1``.
 """
 
 from __future__ import annotations
 
+import os
 from typing import Any
 
 import sqlalchemy as sa
@@ -30,6 +32,7 @@ JSON = sa.JSON().with_variant(postgresql.JSONB(), "postgresql")
 ID = sa.BigInteger().with_variant(sa.Integer(), "sqlite")
 CZAS = sa.DateTime(timezone=True)
 WLASCICIEL_ADMINISTRATORA = "00000000-0000-0000-0000-0000000000a1"
+ZMIENNA_ZGODY_NA_USUNIECIE_TABEL = "NEXUS_ZGODA_NA_USUNIECIE_TABEL"
 
 
 def _wlasciciel() -> sa.Column[Any]:
@@ -618,6 +621,11 @@ def upgrade() -> None:
 
 
 def downgrade() -> None:
+    if os.environ.get(ZMIENNA_ZGODY_NA_USUNIECIE_TABEL) != "1":
+        raise RuntimeError(
+            "Wycofanie rewizji 0001 usuwa wszystkie tabele usługi razem z danymi. "
+            f"Dla bazy próbnej ustaw {ZMIENNA_ZGODY_NA_USUNIECIE_TABEL}=1."
+        )
     op.drop_table("research_notes")
     op.drop_table("tool_calls")
     op.drop_table("run_events")

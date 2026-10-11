@@ -20,8 +20,8 @@ KORZEN = Path(__file__).resolve().parents[2]
 SZABLONY = KATALOG_PLATFORMY / "jednostki" / "szablony"
 RENDERER = KATALOG_PLATFORMY / "jednostki" / "renderuj.py"
 WARTOSCI = KATALOG_PLATFORMY / "kontrole" / "wartosci-ns341156.env"
-#: Szablon procesu Nexusa: moduł ``nexus.proces_*`` albo polecenie alarmów.
-PROCES_NEXUSA = re.compile(r"-m nexus\.proces_|nexus-cli\.sh alarmy")
+#: Szablon procesu Nexusa: API, proces roboczy, ``nexus.proces_*`` albo polecenie alarmów.
+PROCES_NEXUSA = re.compile(r"-m nexus\.(?:proces_|worker)|nexus\.api\.app|nexus-cli\.sh alarmy")
 
 pytestmark = pytest.mark.skipif(
     not RENDERER.is_file() or not (SZABLONY / "danaco-nexus-media.service.szablon").is_file(),

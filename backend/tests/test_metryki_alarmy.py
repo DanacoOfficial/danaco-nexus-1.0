@@ -76,6 +76,17 @@ def test_wywolanie_narzedzia_zlicza_status_czas_i_pliki() -> None:
     assert _wartosc("nexus_narzedzia_czas_sekundy_sum", narzedzie="probne") >= 1.5
 
 
+def test_etykieta_narzedzia_spoza_rejestru_to_mcp() -> None:
+    from nexus.agent.runner import etykieta_narzedzia
+    from nexus.tools import registry
+
+    narzedzie_rejestru = registry.names()[0]
+    assert etykieta_narzedzia(narzedzie_rejestru) == narzedzie_rejestru
+    assert etykieta_narzedzia("Bash") == "Bash" and etykieta_narzedzia("podagent") == "podagent"
+    assert etykieta_narzedzia("mcp__inny_serwer__dowolne") == "mcp"
+    assert etykieta_narzedzia("narzedzie_wymyslone_przez_model") == "mcp"
+
+
 def test_limity_konta_z_zapisu_runnera() -> None:
     teraz = utcnow()
     zapisano = (teraz - timedelta(minutes=2)).isoformat()

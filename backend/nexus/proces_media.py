@@ -188,14 +188,36 @@ class ProcesMedia:
             span.set_attribute("nexus.status", status)
             if status == STAN_BLAD:
                 slady.oznacz_blad(span, blad)
-        zapisane = await zadania.zakoncz(
-            self._database, zadanie.id, self._worker_id, status=status, wynik=wynik, blad=blad, postep=postep
-        )
+        try:
+            zapisane = await zadania.zakoncz(
+                self._database,
+                zadanie.id,
+                self._worker_id,
+                status=status,
+                wynik=wynik,
+                blad=blad,
+                postep=postep,
+            )
+        except BaseException:
+            await asyncio.shield(self._usun_pliki_wyniku(zadanie, wynik))
+            raise
         if not zapisane:
             logger.warning("Zadanie modułu %s przejął inny proces — wynik pominięty", zadanie.id)
+            await self._usun_pliki_wyniku(zadanie, wynik)
             return
         zadania.usun_pliki_pomocnicze(zadanie.extra_files)
         metryki.ZADANIA_MODULOW_ZAKONCZONE.labels(narzedzie=zadanie.kind, status=status).inc()
+
+    async def _usun_pliki_wyniku(self, zadanie: ZadanieModulu, wynik: dict[str, Any] | None) -> None:
+        """Pliki wyniku, którego baza nie przyjęła, nie mają rekordu zadania: nikt by ich nie usunął."""
+        identyfikatory = [uuid.UUID(str(plik["id"])) for plik in (wynik or {}).get("files", [])]
+        if not identyfikatory:
+            return
+        try:
+            files = FileService(self._database, self._storage, zadanie.owner_id, self._settings)
+            await files.discard_outputs(identyfikatory)
+        except Exception:  # noqa: BLE001 - nieudane sprzątanie nie może przesłonić pierwotnego wyniku zadania
+            logger.exception("Nie udało się usunąć plików wyniku zadania %s", zadanie.id)
 
     async def _uruchom_narzedzie(self, zadanie: ZadanieModulu) -> tuple[str, dict[str, Any] | None, str, str]:
         """Wykonuje narzędzie zadania; zwraca stan końcowy, wynik, komunikat błędu i ostatni postęp."""

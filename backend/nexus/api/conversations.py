@@ -415,15 +415,14 @@ async def _okno_historii(
     """Wiadomości jednej strony historii (rosnąco) i informacja, czy są starsze.
 
     Domyślnie to ``limit`` najnowszych; ``przed`` daje ``limit`` wiadomości poprzedzających wskazaną,
-    a ``od`` — wszystko od wskazanej wiadomości (odświeżenie historii wczytanej wcześniej). Okno
-    zaczyna się zawsze od początku zadania, do którego należy najstarsza wiadomość, więc tura
-    agenta nie rozpada się na dwie strony.
+    a ``od`` — wiadomości od wskazanej (odświeżenie historii wczytanej wcześniej), nie więcej niż
+    ``HISTORIA_MAX``. Okno zaczyna się zawsze od początku zadania, do którego należy najstarsza
+    wiadomość, więc tura agenta nie rozpada się na dwie strony.
     """
     wszystkie = select(Message).where(Message.conversation_id == conversation_id)
     if od is not None:
-        wiadomosci = list(
-            (await session.scalars(wszystkie.where(Message.id >= od).order_by(Message.id))).all()
-        )
+        zapytanie_od = wszystkie.where(Message.id >= od).order_by(Message.id).limit(HISTORIA_MAX)
+        wiadomosci = list((await session.scalars(zapytanie_od)).all())
     else:
         zapytanie = wszystkie.order_by(Message.id.desc()).limit(limit)
         if przed is not None:
