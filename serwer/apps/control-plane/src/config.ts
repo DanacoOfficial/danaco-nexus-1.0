@@ -141,6 +141,32 @@ const fields = z.object({
   SELF_SERVICE_MAX_DOMAINS: z.coerce.number().int().min(0).max(100).default(3),
   /** Aliases a person may give each of their mailboxes. */
   SELF_SERVICE_MAX_ALIASES: z.coerce.number().int().min(0).max(50).default(10),
+  /** MTA-STS mode of the policy served for hosted domains and published in their DNS records. */
+  MTA_STS_MODE: z.enum(['testing', 'enforce']).default('testing'),
+  /** Autoconfiguration and autodiscovery offer POP3S next to IMAPS (the host listens on 995). */
+  OFFER_POP3: z
+    .enum(['true', 'false'])
+    .default('true')
+    .transform((value) => value === 'true'),
+  /** Aggregate-report mailboxes are read in batches of this many messages per mailbox and run. */
+  REPORT_BATCH_SIZE: z.coerce.number().int().min(1).max(500).default(50),
+  /** Largest report attachment (compressed) that is downloaded and parsed. */
+  REPORT_MAX_ATTACHMENT_BYTES: z.coerce
+    .number()
+    .int()
+    .positive()
+    .default(10 * 1024 ** 2),
+  /** Report messages stay in their mailbox this long after they were read; parsed data has its own period. */
+  REPORT_MAIL_RETENTION_DAYS: z.coerce.number().int().min(1).max(3650).default(30),
+  REPORT_DATA_RETENTION_DAYS: z.coerce.number().int().min(1).max(3650).default(400),
+  /** Largest single message of a mailbox export. */
+  EXPORT_MAX_MESSAGE_BYTES: z.coerce
+    .number()
+    .int()
+    .positive()
+    .default(64 * 1024 ** 2),
+  /** TLS endpoints (`host:port`, implicit TLS) whose certificate validity monitoring reports. */
+  MONITOR_CERTIFICATE_TARGETS: list(z.string().regex(/^[^:\s]+:\d{1,5}$/)),
 });
 
 // The mail-token issuer of this service must answer before the mail server starts (its OIDC directory

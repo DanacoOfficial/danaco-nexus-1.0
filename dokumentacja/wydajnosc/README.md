@@ -10,7 +10,7 @@ oszacowaniem), ≥ 10 powtórzeń, mediana i p95. Szczegóły i surowe dane w do
 | Strony logowania webmaila, Account Center, portalu (20 VU) | 18,0 ms; 3622 żądań/s, 0 błędów | 34,9 ms | `web.md` |
 | Discovery i JWKS OIDC | 0,29 ms | 0,95 ms | `web.md` |
 | Start stosu Compose do zdrowia (10 usług) | 40 s | — | `odtworzenie.md` |
-| Odtworzenie z kopii do zdrowia | 53 s (RTO 30 min z zapasem) | — | `odtworzenie.md` |
+| Odtworzenie ze zrzutu narzędzia ręcznego do zdrowia (stos lokalny; produkcja nie ma kopii, ADR-0034) | 53 s | — | `odtworzenie.md` |
 | Skrzynka 10 000 wiadomości: lista / wątki / wyszukiwanie | 13,4 / 13,8 / 16,8 ms | 22,0 / 17,1 / 26,5 ms | `skrzynka.md` |
 
 ## Metoda
@@ -20,6 +20,13 @@ oszacowaniem), ≥ 10 powtórzeń, mediana i p95. Szczegóły i surowe dane w do
 - HTTP: k6 (`infrastruktura/perf/web.k6.js`, `run-web.sh`), progi w scenariuszu.
 - Skrzynka: Playwright (`aplikacja/tests/perf/mailbox.perf.ts`) — zapytania JMAP przez BFF webmaila, tak jak
   wykonuje je zalogowana przeglądarka.
+
+## Procedura pomiaru
+
+Każdy pomiar: stos w stanie opisanym w dokumencie pomiaru (liczba skrzynek, wiadomości, obciążenie hosta zapisane przed startem), co najmniej 10
+powtórzeń, raport mediany i p95 oraz liczby błędów; wynik z mniejszą liczbą powtórzeń nie trafia do tabeli. Procedura i polecenia:
+`infrastruktura/perf/README.md`. Nie wykonano jeszcze pomiarów nowych elementów serwera: zbierania raportów DMARC i TLS-RPT, kolejki,
+eksportu skrzynki ani dokumentów domen klientów; pierwszy pomiar każdego z nich wymaga stosu z wypełnionymi danymi.
 
 ## Poza zakresem pomiaru na tym hoście
 

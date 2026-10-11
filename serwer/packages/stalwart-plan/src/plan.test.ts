@@ -114,6 +114,29 @@ describe('parsePlanEnvironment', () => {
     expect(() => parsePlanEnvironment(input)).toThrow(/hostname/);
   });
 
+  it('does not require the https listener', () => {
+    const input = baseEnvironment();
+    delete input.listeners.https;
+    expect(() => parsePlanEnvironment(input)).not.toThrow();
+  });
+
+  it('requires exactly one password source per system account', () => {
+    const both = baseEnvironment();
+    both.systemAccounts = [
+      {
+        name: 'postmaster',
+        domain: 'nexus-mail.test',
+        role: 'user',
+        passwordVariable: 'POSTMASTER_PASSWORD',
+        passwordFile: '/run/hasla/postmaster',
+      },
+    ];
+    expect(() => parsePlanEnvironment(both)).toThrow(/exactly one of passwordVariable and passwordFile/);
+    const neither = baseEnvironment();
+    neither.systemAccounts = [{ name: 'postmaster', domain: 'nexus-mail.test', role: 'user' }];
+    expect(() => parsePlanEnvironment(neither)).toThrow(/exactly one of passwordVariable and passwordFile/);
+  });
+
   it('reports cross-field errors together', () => {
     const input = baseEnvironment();
     input.primaryDomain = 'other.test';
@@ -132,7 +155,7 @@ describe('parsePlanEnvironment', () => {
     });
     input.systemAccounts.push({ name: 'abuse', domain: 'ghost.test', role: 'user', passwordVariable: 'X' });
     input.oidc = null;
-    delete input.listeners.https;
+    delete input.listeners.http;
     try {
       parsePlanEnvironment(input);
       expect.unreachable();
@@ -147,7 +170,7 @@ describe('parsePlanEnvironment', () => {
           'dkim: duplicate selector within a domain',
           'systemAccounts: abuse refers to unknown domain ghost.test',
           'oidc: required when any domain uses the oidc directory',
-          'listeners: https is required',
+          'listeners: http is required',
         ]),
       );
     }
@@ -356,6 +379,53 @@ describe('buildPlan', () => {
     ).toBeUndefined();
   });
 
+  it('references a password file instead of embedding the password', () => {
+    const input = baseEnvironment();
+    input.systemAccounts = [
+      {
+        name: 'postmaster',
+        domain: 'nexus-mail.test',
+        role: 'user',
+        passwordFile: '/run/hasla/postmaster@nexus-mail.test',
+      },
+    ];
+    const plan = buildPlan(parsePlanEnvironment(input), (name) => {
+      throw new Error(`secret ${name} resolved`);
+    });
+    const accounts = plan.find((op) => op.object === 'Account') as {
+      value: Record<string, Record<string, unknown>>;
+    };
+    expect(accounts.value['account-postmaster-dom-nexus-mail-test']).toMatchObject({
+      credentials: {
+        '0': { '@type': 'Password', secret: { '@plik': '/run/hasla/postmaster@nexus-mail.test' } },
+      },
+    });
+  });
+
+  it('caps the whole server per day during warm-up and only then', () => {
+    expect(() => find('MtaOutboundThrottle')).toThrow('no MtaOutboundThrottle operation');
+    const input = baseEnvironment();
+    input.limits.warmupMessagesPerDay = 200;
+    expect(find('MtaOutboundThrottle', parsePlanEnvironment(input))).toMatchObject({
+      '@type': 'upsert',
+      matchOn: ['description'],
+      value: {
+        'throttle-warmup-day': { enable: true, key: {}, rate: { count: 200, period: 86_400_000 } },
+      },
+    });
+  });
+
+  it('limits the Sieve interpreter only when configured', () => {
+    expect(() => find('SieveUserInterpreter')).toThrow('no SieveUserInterpreter operation');
+    const input = baseEnvironment();
+    input.sieve = { maxRedirects: 3, maxOutMessages: 4 };
+    expect(find('SieveUserInterpreter', parsePlanEnvironment(input))).toEqual({
+      '@type': 'update',
+      object: 'SieveUserInterpreter',
+      value: { maxRedirects: 3, maxOutMessages: 4 },
+    });
+  });
+
   it('leaves the credentials of the system accounts when asked, without resolving their secrets', () => {
     const input = { ...baseEnvironment(), accountCredentials: false };
     const plan = buildPlan(parsePlanEnvironment(input), (name) => {
@@ -427,6 +497,12 @@ describe('cli', () => {
       0,
     );
     expect(output.split('\n')[0]).toContain('"object":"Directory"');
+  });
+
+  it('does not combine the container environment with the host-only option', () => {
+    let output = '';
+    expect(run(['--container', '--without-oidc'], {}, (text) => (output += text))).toBe(2);
+    expect(output).toMatch(/usage/);
   });
 
   it('renders a plan for a container from variables', () => {

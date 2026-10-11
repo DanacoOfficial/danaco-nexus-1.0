@@ -140,6 +140,8 @@ describe('quarantine with Stalwart', () => {
         dns: () => Promise.resolve([]),
         clock: () => new Date(),
         verifyAccessToken: () => Promise.resolve(null),
+        verifyLogoutToken: () => Promise.resolve(null),
+        probeCertificate: () => Promise.reject(new Error('no TLS endpoint in this test')),
         home: new FakeHome(),
       },
       false,

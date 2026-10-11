@@ -36,6 +36,16 @@ Pełne zapisy: `dokumentacja/adr/`. Każdy zapis zawiera kontekst, tabelę poró
 | [0053](dokumentacja/adr/0053-reguly-sieve-v2-i-autoresponder.md) | Reguły z wieloma warunkami, wyjątkami i oknem dat; autoresponder wewnętrzny/zewnętrzny jako dwie reguły zarządzane. |
 | [0054](dokumentacja/adr/0054-delegacje-jmap-sharing.md) | Delegacje (odczyt, odczyt i wysyłanie) przez JMAP Sharing, „wyślij jako” przez tożsamości konta. |
 | [0055](dokumentacja/adr/0055-druk-wiadomosci-bez-skryptow-w-tresci.md) | Druk: dokument serwera z nagłówkiem wiadomości i jednym skryptem dopuszczonym hashem w CSP; ramka czytnika bez zmian. |
+| [0032](dokumentacja/adr/0032-jeden-adres-i-serwer-poczty-hosta.md) | Jeden adres poczty i serwer poczty hosta danaco-nexus z katalogiem tokenów poczty jako domyślnym. |
+| [0033](dokumentacja/adr/0033-antyspam.md) | Greylisting wyłączony, Bayes i DNSBL domyślne Stalwarta. |
+| [0034](dokumentacja/adr/0034-bez-helm-terraform-i-kopii.md) | Bez Helm, Terraform i kopii zapasowych produkcji. |
+| [0035](dokumentacja/adr/0035-mta-sts-i-autokonfiguracja-domen-klientow.md) | MTA-STS i autokonfiguracja domen klientów serwuje płaszczyzna sterowania, certyfikaty na żądanie. |
+| [0036](dokumentacja/adr/0036-plan-hosta-z-jednego-generatora.md) | Plan serwera poczty hosta z jednego generatora w dwóch etapach. |
+| [0037](dokumentacja/adr/0037-legal-hold-uprawnienia-serwera.md) | Legal hold egzekwowany uprawnieniami konta na serwerze poczty. |
+| [0038](dokumentacja/adr/0038-bramka-lokalna-zamiast-ci.md) | Bramka lokalna wydań zamiast CI. |
+| [0039](dokumentacja/adr/0039-raporty-dmarc-i-tls-rpt.md) | Raporty DMARC i TLS-RPT zbiera i parsuje płaszczyzna sterowania. |
+| [0040](dokumentacja/adr/0040-wylogowanie-z-nexus-home.md) | Back-channel logout z Nexus Home unieważnia tokeny poczty. |
+| [0041](dokumentacja/adr/0041-eksport-skrzynki.md) | Eksport skrzynki w formacie mboxrd. |
 
 
 - 2026-09-30 — ADR-0023: konta innych dostawców (IMAP/SMTP) tylko w klientach natywnych; webmail obsługuje konta Nexus i skrzynki udostępnione przez JMAP, serwer nie przechowuje poświadczeń cudzych kont.
@@ -52,3 +62,14 @@ Pełne zapisy: `dokumentacja/adr/`. Każdy zapis zawiera kontekst, tabelę poró
 - 2026-10-07 — Umowa planów Nexus Home (free, standard, premium, professional, ultra; bez grup i kont próbnych): Nexus Mail nie czyta planu, usług (`nexus_uslugi`, `nexus_krotnosc_agenta`) ani pól grup — dostęp do poczty rozstrzyga wyłącznie `dostep` z `/api/dostep`, który każde aktywne konto ma w każdym planie, także `free`.
 - 2026-10-07 — Inicjalizator Stalwarta w kontenerze (przedsionek): Stalwart 0.16 zakłada role domyślne i obiekt `Authentication` z ich przydziałem tylko przy zwykłym starcie i tylko, gdy `Authentication` jeszcze nie istnieje (`manager/defaults.rs`; tryb recovery je pomija). Przełączenie katalogu domyślnego w planie nałożonym w recovery na pustym wolumenie tworzyło `Authentication` z pustym `defaultAdminRoleIds`, więc administrator i jego klucz API nie miały uprawnień (403). Pusty wolumen dostaje najpierw jeden zwykły start; dopiero potem plan. To jest przyczyna 403 — commity `f582a8d` (domeny przedsionka) i `bab4f37` (dwa etapy, plan bez poświadczeń) jej nie usuwały: pierwszy zostaje jako układ domen zgodny z produkcją, drugi usuwa osobny błąd ponownego startu („Cannot set credentials for accounts in an external directory”).
 - 2026-10-11 — ADR-0050…0055 (webmail i offline): TipTap jako edytor HTML; dane użytkownika w skrzynce (słowa kluczowe `$label-`, `$pinned`, `$due-`, `$snooze-`, ustawienia i szablony w ukrytych folderach); replika IndexedDB, kolejka wychodząca i service worker; reguły Sieve z wieloma warunkami i autoresponder wewnętrzny/zewnętrzny; delegacje przez JMAP Sharing; druk z hashem skryptu w CSP. Numery 0050+ omijają ADR-0033…0041 zajęte przez równoległe prace. Obsługa Blob/upload, MDN/send, Principal/shareWith i rozszerzeń Sieve w Stalwarcie nie została potwierdzona uruchomieniem.
+- 2026-10-07 — ADR-0032: jeden adres poczty (`poczta.danaco-nexus.pl`: webmail, `/ustawienia`, `/admin`) i serwer poczty hosta `danaco-poczta` z katalogiem tokenów poczty jako domyślnym; konta systemowe na hasłach aplikacji.
+- 2026-10-11 — ADR-0033: greylisting wyłączony, Bayes i listy DNSBL domyślne Stalwarta (opóźnienie kodów weryfikacyjnych Home przeważa nad zyskiem z greylistingu).
+- 2026-10-11 — ADR-0034: Helm i Terraform usunięte, produkcja bez kopii zapasowych (decyzja właściciela); `dokumentacja/dr.md` opisuje wyłącznie powrót wersji aplikacji i skutki braku kopii.
+- 2026-10-11 — ADR-0035: MTA-STS, autoconfig i autodiscover domen klientów serwuje płaszczyzna sterowania według `Host`, brama wydaje certyfikaty na żądanie po potwierdzeniu nazwy (`/internal/tls-ask`); tryb polityki `MTA_STS_MODE`, domyślnie `testing`.
+- 2026-10-11 — ADR-0036: plan serwera poczty hosta pochodzi z jednego generatora (`stalwart-plan`, środowisko `host-production.json`) w dwóch etapach; klucz API `administrator` powstaje w trybie recovery.
+- 2026-10-11 — ADR-0037: legal hold wycofuje uprawnienia usuwania konta na serwerze poczty (`setRestrictions`), złożone z wstrzymaniem wysyłki.
+- 2026-10-11 — ADR-0038: bramka lokalna `aplikacja.sh` zastępuje CI (testy z pokryciem, `make check`, integracyjne, dym Compose, dym produkcji).
+- 2026-10-11 — ADR-0039: raporty DMARC i TLS-RPT zbiera i parsuje płaszczyzna sterowania (ścisły parser XML, gzip i ZIP z limitami), zestawienia w bazie z retencją.
+- 2026-10-11 — ADR-0040: odbiornik OIDC Back-Channel Logout (`session_revocations`); `userinfo` odrzuca tokeny poczty wystawione przed unieważnieniem.
+- 2026-10-11 — ADR-0041: eksport skrzynki w formacie mboxrd z nagłówkami `X-Nexus-Folder` i `X-Nexus-Keywords`, jeden eksport naraz, wpis w audycie.
+- 2026-10-11 — ADR-0003 poprawiony: ochronę przed pętlami Sieve zapewniają limity interpretera serwera; nagłówek `X-Nexus-Loop` nie jest generowany. Rejestr blokad zewnętrznych: `dokumentacja/blokady.md`.

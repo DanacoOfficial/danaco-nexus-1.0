@@ -19,7 +19,7 @@ import { isRole } from '@nexus-mail/rbac';
 import type { Request, Response } from 'express';
 import { z } from 'zod';
 import { bearerToken, type TokenVerifier } from './auth.js';
-import { PortalDenied, PortalNotFound, type PortalService } from './portal.service.js';
+import { PortalConflict, PortalDenied, PortalNotFound, type PortalService } from './portal.service.js';
 import { UpstreamError } from './upstream.js';
 
 export const PORTAL = Symbol('PORTAL');
@@ -70,6 +70,34 @@ const TraceQuerySchema = z
   })
   .refine((query) => query.address !== undefined || query.messageId !== undefined);
 
+const UsersQuery = z.object({
+  query: z.string().max(200).default(''),
+  limit: z.coerce.number().int().min(1).max(500).default(100),
+  offset: z.coerce.number().int().min(0).max(1_000_000).default(0),
+});
+const MailboxBody = z.object({
+  localPart: z.string().regex(/^[a-z0-9._-]{1,64}$/),
+  domain: DomainName,
+  displayName: z.string().trim().min(1).max(200).optional(),
+});
+const ReportRangeQuery = z.object({
+  from: z.iso.datetime({ offset: true }).optional(),
+  to: z.iso.datetime({ offset: true }).optional(),
+});
+const PlatformAuditQuery = z.object({
+  limit: z.coerce.number().int().min(1).max(500).default(100),
+  before: z.coerce.number().int().positive().optional(),
+});
+const QueueQuery = z.object({ limit: z.coerce.number().int().min(1).max(500).default(100) });
+const QueueId = z.string().regex(/^[A-Za-z0-9_-]{1,64}$/);
+
+function reportRange(query: z.infer<typeof ReportRangeQuery>): { from?: string; to?: string } {
+  return {
+    ...(query.from !== undefined ? { from: query.from } : {}),
+    ...(query.to !== undefined ? { to: query.to } : {}),
+  };
+}
+
 function parse<T>(schema: z.ZodType<T>, value: unknown): T {
   const result = schema.safeParse(value);
   if (!result.success) throw new Invalid();
@@ -96,13 +124,15 @@ export class ProblemFilter implements ExceptionFilter {
             ? [403, 'forbidden', 'Forbidden']
             : error instanceof PortalNotFound
               ? [404, 'not-found', 'Not Found']
-              : error instanceof UpstreamError && [404, 409, 422].includes(error.status)
-                ? [error.status, 'upstream-rejected', 'The request was rejected']
-                : error instanceof UpstreamError
-                  ? [502, 'upstream-failed', 'Bad Gateway']
-                  : error instanceof HttpException
-                    ? [error.getStatus(), 'http', error.message]
-                    : [500, 'internal', 'Internal Server Error'];
+              : error instanceof PortalConflict
+                ? [409, 'conflict', 'Conflict']
+                : error instanceof UpstreamError && [404, 409, 422].includes(error.status)
+                  ? [error.status, 'upstream-rejected', 'The request was rejected']
+                  : error instanceof UpstreamError
+                    ? [502, 'upstream-failed', 'Bad Gateway']
+                    : error instanceof HttpException
+                      ? [error.getStatus(), 'http', error.message]
+                      : [500, 'internal', 'Internal Server Error'];
     if (status >= 500 || error instanceof UpstreamError)
       this.log({
         event: 'request.failed',
@@ -199,8 +229,12 @@ export class PortalController {
   }
 
   @Get('organizations/:org/users')
-  async users(@Req() request: Request, @Param('org') org: string, @Query('query') query?: string) {
-    return this.portal.users(await this.subject(request), parse(Organization, org), query ?? '');
+  async users(@Req() request: Request, @Param('org') org: string, @Query() query: unknown) {
+    const { query: needle, limit, offset } = parse(UsersQuery, query);
+    return this.portal.users(await this.subject(request), parse(Organization, org), needle, {
+      limit,
+      offset,
+    });
   }
 
   @Get('organizations/:org/trace')
@@ -420,5 +454,148 @@ export class PortalController {
   async suspended(@Req() request: Request, @Param('id') id: string, @Body() body: unknown) {
     const { enabled } = parse(FlagBody, body);
     return this.portal.setSuspended(await this.subject(request), parse(MailboxId, id), enabled);
+  }
+
+  @Delete('mailboxes/:id')
+  @HttpCode(204)
+  async deleteMailbox(@Req() request: Request, @Param('id') id: string): Promise<void> {
+    await this.portal.deleteMailbox(await this.subject(request), parse(MailboxId, id));
+  }
+
+  @Post('organizations/:org/users/:id/mailboxes')
+  async createMailbox(
+    @Req() request: Request,
+    @Param('org') org: string,
+    @Param('id') id: string,
+    @Body() body: unknown,
+  ) {
+    const input = parse(MailboxBody, body);
+    return this.portal.createMailbox(
+      await this.subject(request),
+      parse(Organization, org),
+      parse(z.uuid(), id),
+      {
+        localPart: input.localPart,
+        domain: input.domain,
+        ...(input.displayName !== undefined ? { displayName: input.displayName } : {}),
+      },
+    );
+  }
+
+  @Get('organizations/:org/domains/:domain/dns')
+  async domainDns(@Req() request: Request, @Param('org') org: string, @Param('domain') domain: string) {
+    return this.portal.domainDns(
+      await this.subject(request),
+      parse(Organization, org),
+      parse(DomainName, domain),
+    );
+  }
+
+  @Post('organizations/:org/domains/:domain/verify')
+  @HttpCode(200)
+  async verifyDomain(@Req() request: Request, @Param('org') org: string, @Param('domain') domain: string) {
+    return this.portal.verifyDomain(
+      await this.subject(request),
+      parse(Organization, org),
+      parse(DomainName, domain),
+    );
+  }
+
+  @Delete('organizations/:org/domains/:domain')
+  @HttpCode(204)
+  async removeDomain(
+    @Req() request: Request,
+    @Param('org') org: string,
+    @Param('domain') domain: string,
+  ): Promise<void> {
+    await this.portal.removeDomain(
+      await this.subject(request),
+      parse(Organization, org),
+      parse(DomainName, domain),
+    );
+  }
+
+  @Post('organizations/:org/domains/:domain/dkim/rotate')
+  @HttpCode(200)
+  async rotateDkim(@Req() request: Request, @Param('org') org: string, @Param('domain') domain: string) {
+    return this.portal.rotateDkim(
+      await this.subject(request),
+      parse(Organization, org),
+      parse(DomainName, domain),
+    );
+  }
+
+  @Get('organizations/:org/domains/:domain/reports/dmarc')
+  async dmarcReport(
+    @Req() request: Request,
+    @Param('org') org: string,
+    @Param('domain') domain: string,
+    @Query() query: unknown,
+  ) {
+    return this.portal.dmarcReport(
+      await this.subject(request),
+      parse(Organization, org),
+      parse(DomainName, domain),
+      reportRange(parse(ReportRangeQuery, query)),
+    );
+  }
+
+  @Get('organizations/:org/domains/:domain/reports/tls')
+  async tlsReport(
+    @Req() request: Request,
+    @Param('org') org: string,
+    @Param('domain') domain: string,
+    @Query() query: unknown,
+  ) {
+    return this.portal.tlsReport(
+      await this.subject(request),
+      parse(Organization, org),
+      parse(DomainName, domain),
+      reportRange(parse(ReportRangeQuery, query)),
+    );
+  }
+
+  @Get('platform/monitoring')
+  async platformMonitoring(@Req() request: Request) {
+    return this.portal.platformMonitoring(await this.subject(request));
+  }
+
+  @Get('platform/audit')
+  async platformAudit(@Req() request: Request, @Query() query: unknown) {
+    const { limit, before } = parse(PlatformAuditQuery, query);
+    return this.portal.platformAudit(await this.subject(request), limit, before);
+  }
+
+  @Get('platform/queue')
+  async queue(@Req() request: Request, @Query() query: unknown) {
+    return this.portal.queue(await this.subject(request), parse(QueueQuery, query).limit);
+  }
+
+  @Delete('platform/queue/:id')
+  @HttpCode(204)
+  async cancelQueued(@Req() request: Request, @Param('id') id: string): Promise<void> {
+    await this.portal.cancelQueued(await this.subject(request), parse(QueueId, id));
+  }
+
+  @Get('platform/admins')
+  async platformAdmins(@Req() request: Request) {
+    return this.portal.platformAdmins(await this.subject(request));
+  }
+
+  @Put('platform/admins/:subject')
+  @HttpCode(204)
+  async grantPlatform(
+    @Req() request: Request,
+    @Param('subject') target: string,
+    @Body() body: unknown,
+  ): Promise<void> {
+    const { role } = parse(RoleBody, body);
+    await this.portal.grantPlatform(await this.subject(request), target, role);
+  }
+
+  @Delete('platform/admins/:subject')
+  @HttpCode(204)
+  async revokePlatform(@Req() request: Request, @Param('subject') target: string): Promise<void> {
+    await this.portal.revokePlatform(await this.subject(request), target);
   }
 }

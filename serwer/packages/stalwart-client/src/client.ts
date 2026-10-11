@@ -27,6 +27,15 @@ export const SUSPENDED_PERMISSIONS = [
   'pop3Dele',
 ] as const;
 
+/** Permissions withdrawn under legal hold: the account's owner can read and receive, but not destroy. */
+export const LEGAL_HOLD_PERMISSIONS = [
+  'jmapEmailDestroy',
+  'jmapMailboxDestroy',
+  'imapDelete',
+  'imapExpunge',
+  'pop3Dele',
+] as const;
+
 export interface MailboxAccount {
   id: string;
   name: string;
@@ -35,6 +44,8 @@ export interface MailboxAccount {
   usedBytes: number;
   quotaBytes: number;
   suspended: boolean;
+  /** The destroy permissions of {@link LEGAL_HOLD_PERMISSIONS} are withdrawn. */
+  deletionBlocked: boolean;
   aliases: { name: string; domainId: string; enabled: boolean }[];
 }
 
@@ -132,6 +143,7 @@ export function toMailboxAccount(record: StalwartObject): MailboxAccount {
     usedBytes: Number(record['usedDiskQuota'] ?? 0),
     quotaBytes: Number(quotas['maxDiskQuota'] ?? 0),
     suspended: disabled['emailSend'] === true,
+    deletionBlocked: LEGAL_HOLD_PERMISSIONS.every((permission) => disabled[permission] === true),
     aliases,
   };
 }
@@ -361,6 +373,21 @@ export class StalwartAdminClient {
     await this.update('x:Account', id, { permissions: { '@type': 'Inherit' } });
   }
 
+  /**
+   * Sets the withdrawn permissions to exactly what suspension and legal hold require together, so
+   * lifting one never lifts the other.
+   */
+  async setRestrictions(id: string, restrictions: { suspended: boolean; legalHold: boolean }): Promise<void> {
+    const withdrawn = [
+      ...(restrictions.suspended ? SUSPENDED_PERMISSIONS : []),
+      ...(restrictions.legalHold ? LEGAL_HOLD_PERMISSIONS : []),
+    ];
+    if (withdrawn.length === 0) return this.resume(id);
+    await this.update('x:Account', id, {
+      permissions: { '@type': 'Merge', enabledPermissions: {}, disabledPermissions: set(withdrawn) },
+    });
+  }
+
   async deleteAccount(id: string): Promise<void> {
     await this.destroy('x:Account', [id]);
   }
@@ -564,6 +591,128 @@ export class StalwartAdminClient {
     }
   }
 
+  // Report mailboxes and mailbox export
+
+  /** Oldest messages of the account with an attachment and without `keyword`, attachments described only. */
+  async attachedEmailsWithout(accountId: string, keyword: string, limit: number): Promise<AttachedEmail[]> {
+    const responses = await this.mail([
+      [
+        'Email/query',
+        {
+          accountId,
+          filter: { hasAttachment: true, notKeyword: keyword },
+          sort: [{ property: 'receivedAt', isAscending: true }],
+          limit,
+        },
+      ],
+      [
+        'Email/get',
+        {
+          accountId,
+          '#ids': { resultOf: 'c0', name: 'Email/query', path: '/ids' },
+          properties: ['id', 'receivedAt', 'subject', 'attachments'],
+        },
+      ],
+    ]);
+    const list = StalwartAdminClient.response(responses, 'Email/get')['list'];
+    return (Array.isArray(list) ? list : []).map((entry) => {
+      const email = asRecord(entry);
+      const attachments = Array.isArray(email['attachments']) ? email['attachments'] : [];
+      return {
+        id: text(email['id']),
+        receivedAt: text(email['receivedAt']),
+        subject: text(email['subject']),
+        attachments: attachments.map((part) => {
+          const attachment = asRecord(part);
+          return {
+            blobId: text(attachment['blobId']),
+            name: text(attachment['name']) || 'attachment',
+            type: text(attachment['type']) || 'application/octet-stream',
+            size: Number(attachment['size'] ?? 0),
+          };
+        }),
+      };
+    });
+  }
+
+  /** Sets a keyword on messages, which is how processed report messages are told apart from new ones. */
+  async addKeyword(accountId: string, emailIds: readonly string[], keyword: string): Promise<void> {
+    if (emailIds.length === 0) return;
+    const update = Object.fromEntries(emailIds.map((id) => [id, { [`keywords/${keyword}`]: true }]));
+    const result = StalwartAdminClient.response(
+      await this.mail([['Email/set', { accountId, update }]]),
+      'Email/set',
+    );
+    for (const [id, failure] of Object.entries(asRecord(result['notUpdated']))) {
+      throw writeError(failure, `Could not mark message ${id} of ${accountId}`);
+    }
+  }
+
+  async downloadBlob(
+    accountId: string,
+    blob: Pick<AttachedEmail['attachments'][number], 'blobId' | 'name' | 'type'>,
+    maxBytes: number,
+  ): Promise<Buffer> {
+    return this.transport.download({ accountId, ...blob, maxBytes });
+  }
+
+  /** Folder names of the account by id, parents joined with `/`, for the export of a mailbox. */
+  async folderPaths(accountId: string): Promise<Map<string, string>> {
+    const result = StalwartAdminClient.response(
+      await this.mail([['Mailbox/get', { accountId, ids: null, properties: ['id', 'name', 'parentId'] }]]),
+      'Mailbox/get',
+    );
+    const folders = new Map<string, { name: string; parentId: string }>();
+    for (const entry of Array.isArray(result['list']) ? result['list'] : []) {
+      const folder = asRecord(entry);
+      folders.set(text(folder['id']), { name: text(folder['name']), parentId: text(folder['parentId']) });
+    }
+    const path = (id: string, depth = 0): string => {
+      const folder = folders.get(id);
+      if (!folder) return '';
+      const parent = depth < 16 && folder.parentId ? path(folder.parentId, depth + 1) : '';
+      return parent ? `${parent}/${folder.name}` : folder.name;
+    };
+    return new Map([...folders.keys()].map((id) => [id, path(id)]));
+  }
+
+  /** A page of the account's messages oldest first; `total` is the count at the time of the query. */
+  async emailPage(accountId: string, position: number, limit: number): Promise<EmailPage> {
+    const responses = await this.mail([
+      [
+        'Email/query',
+        {
+          accountId,
+          sort: [{ property: 'receivedAt', isAscending: true }],
+          position,
+          limit,
+          calculateTotal: true,
+        },
+      ],
+      [
+        'Email/get',
+        {
+          accountId,
+          '#ids': { resultOf: 'c0', name: 'Email/query', path: '/ids' },
+          properties: ['id', 'blobId', 'receivedAt', 'mailboxIds', 'keywords'],
+        },
+      ],
+    ]);
+    const total = Number(StalwartAdminClient.response(responses, 'Email/query')['total'] ?? 0);
+    const list = StalwartAdminClient.response(responses, 'Email/get')['list'];
+    const emails = (Array.isArray(list) ? list : []).map((entry) => {
+      const email = asRecord(entry);
+      return {
+        id: text(email['id']),
+        blobId: text(email['blobId']),
+        receivedAt: text(email['receivedAt']),
+        mailboxIds: Object.keys(asRecord(email['mailboxIds'])),
+        keywords: Object.keys(asRecord(email['keywords'])),
+      };
+    });
+    return { emails, total };
+  }
+
   // Quarantine (the Junk folder)
 
   private async mail(calls: [string, Record<string, unknown>][]): Promise<MethodResponse[]> {
@@ -722,6 +871,18 @@ export const SHARE_RIGHTS: Record<ShareRights, Record<string, boolean>> = {
 };
 
 const SHARE_CAPABILITIES = [...MAIL_CAPABILITIES, 'urn:ietf:params:jmap:mail:share'] as const;
+
+export interface AttachedEmail {
+  id: string;
+  receivedAt: string;
+  subject: string;
+  attachments: { blobId: string; name: string; type: string; size: number }[];
+}
+
+export interface EmailPage {
+  emails: { id: string; blobId: string; receivedAt: string; mailboxIds: string[]; keywords: string[] }[];
+  total: number;
+}
 
 export interface JunkEmailSummary {
   id: string;

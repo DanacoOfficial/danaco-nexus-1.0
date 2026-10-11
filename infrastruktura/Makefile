@@ -5,16 +5,14 @@ SECRETS := postgres_password control_plane_service_token stalwart_admin_password
 
 .PHONY: check secrets images
 
-# Static checks of the deployment: Compose model, shell and Dockerfiles.
+# Static checks of the deployment: Compose models of every overlay, shell scripts and the monitoring rules.
 check:
 	$(COMPOSE) config --quiet
 	$(COMPOSE) -f compose/compose.assistant.yaml config --quiet
 	$(COMPOSE) -f compose/compose.dev.yaml config --quiet
 	$(COMPOSE) -f compose/compose.test.yaml config --quiet
 	$(COMPOSE) -f compose/compose.observability.yaml config --quiet
-	docker run --rm -v "$$PWD:/mnt:ro" -w /mnt koalaman/shellcheck:stable backup/*.sh scripts/*.sh
-	diff scripts/maintenance.sh helm/nexus-mail/files/maintenance.sh
-	docker run --rm -v "$$PWD/helm/nexus-mail:/chart:ro" alpine/helm:3.19.0 lint /chart
+	docker run --rm -v "$$PWD:/mnt:ro" -w /mnt koalaman/shellcheck:stable -x backup/*.sh scripts/*.sh deploy/stos/*.sh deploy/wydania/*.sh
 	docker run --rm -v "$$PWD/compose/observability:/etc/prometheus:ro" --entrypoint promtool prom/prometheus:v3.7.3 check config /etc/prometheus/prometheus.yml
 
 # Random secrets for a fresh installation; existing files are kept. The directory (0700) guards them on

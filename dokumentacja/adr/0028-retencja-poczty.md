@@ -19,9 +19,9 @@ sterowania (kolumna `retention_days`), tam też jest legal hold skrzynek.
 - Skrzynki z legal hold są pomijane; błąd jednej skrzynki nie zatrzymuje pozostałych. Logi zawierają
   tylko liczby i identyfikatory skrzynek.
 - Portal zmienia retencję przez `admin-api` z uprawnieniami `policies.read`/`policies.write` (zakładka
-  „Zasady”, obok zasad logowania, które należą do Nexus Accounts).
+  „Zasady”, obok zasad logowania, które należą do Nexus Home).
 
 ## Konsekwencje
 
-- Usunięcie jest nieodwracalne poza kopiami zapasowymi (RPO z ADR-0026); legal hold ma pierwszeństwo.
-- Harmonogram jest częścią wdrożenia (`nexus-mail-infra`); bez niego ustawienie nie działa.
+- Usunięcie jest nieodwracalne, bo produkcja nie ma kopii zapasowych (ADR-0034); legal hold ma pierwszeństwo.
+- Harmonogram jest częścią wdrożenia (`infrastruktura/scripts/maintenance.sh`); bez niego ustawienie nie działa.
