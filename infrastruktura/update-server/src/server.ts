@@ -6,7 +6,7 @@ import { pipeline } from 'node:stream/promises';
 import { CupSigner, parseCup2Key } from './cup.js';
 import { IntakeFullError } from './intake.js';
 import { buildResponse, type Release, SAFE_JSON_PREFIX, updateRequestSchema } from './omaha.js';
-import type { ThreatListFile } from './threats.js';
+import { parseEntry, type ThreatListFile } from './threats.js';
 
 /**
  * HTTP front of the update server:
@@ -14,6 +14,7 @@ import type { ThreatListFile } from './threats.js';
  *   POST /cr/report             updater crash report intake (stored by `sink`)
  *   POST /log/                  updater event log intake (stored by `sink`)
  *   GET  /protection/hosts.txt  open threat list for the browser's protection (ADR-0044)
+ *   POST /protection/report     {"host"}: a user's report that a host is wrongly on the list
  *   GET  /repo/...              signed apt repository of the Linux packages (ADR-0040)
  *   GET  /healthz               liveness
  * Errors are RFC 9457 problem documents.
@@ -30,10 +31,12 @@ const REPO_TYPES: Record<string, string> = {
 
 export const MAX_BODY_BYTES = 256 * 1024;
 export const MAX_REPORT_BYTES = 8 * 1024 * 1024;
+export const MAX_THREAT_REPORT_BYTES = 1024;
 
 export interface IntakeSink {
   crashReport(body: Buffer, contentType: string): Promise<void>;
   eventLog(body: Buffer, contentType: string): Promise<void>;
+  threatReport(body: Buffer, contentType: string): Promise<void>;
 }
 
 export interface ServerOptions {
@@ -133,6 +136,29 @@ export function createHandler(options: ServerOptions) {
     res.end(response);
   }
 
+  /** A report that a host is wrongly listed; only the host is kept, never the sender's data. */
+  async function threatReport(req: IncomingMessage, res: ServerResponse) {
+    const body = await readBody(req, MAX_THREAT_REPORT_BYTES);
+    let host: string | undefined;
+    try {
+      const parsed = JSON.parse(body.toString('utf8')) as { host?: unknown };
+      host = typeof parsed.host === 'string' ? parseEntry(parsed.host) : undefined;
+    } catch {
+      host = undefined;
+    }
+    if (!host) throw new HttpError(400, 'Bad Request', 'host is required');
+    const record = Buffer.from(JSON.stringify({ host, reported: now().toISOString() }));
+    try {
+      await options.sink.threatReport(record, 'application/json');
+    } catch (error) {
+      if (error instanceof IntakeFullError)
+        throw new HttpError(503, 'Service Unavailable', error.message);
+      throw error;
+    }
+    res.writeHead(204);
+    res.end();
+  }
+
   async function intake(
     req: IncomingMessage,
     res: ServerResponse,
@@ -210,6 +236,7 @@ export function createHandler(options: ServerOptions) {
       }
       if (req.method !== 'POST') throw new HttpError(405, 'Method Not Allowed');
       if (url.pathname === '/service/update2/json') return await updateCheck(req, res, url);
+      if (url.pathname === '/protection/report') return await threatReport(req, res);
       if (url.pathname === '/cr/report') {
         return await intake(req, res, (b, t) => options.sink.crashReport(b, t));
       }

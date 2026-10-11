@@ -4,11 +4,14 @@
 #ifndef NEXUS_BROWSER_UI_PROTECTION_NEXUS_PROTECTION_H_
 #define NEXUS_BROWSER_UI_PROTECTION_NEXUS_PROTECTION_H_
 
+#include <functional>
 #include <memory>
 #include <optional>
 #include <string>
 
+#include "base/containers/flat_set.h"
 #include "base/files/file_path.h"
+#include "base/functional/callback.h"
 #include "base/memory/raw_ref.h"
 #include "base/memory/weak_ptr.h"
 #include "base/time/time.h"
@@ -41,6 +44,7 @@ class NexusProtectionService {
  public:
   static constexpr base::TimeDelta kRefreshInterval = base::Days(1);
   static constexpr size_t kMaxListBytes = 32 * 1024 * 1024;
+  static constexpr size_t kMaxReportAnswerBytes = 4 * 1024;
 
   static NexusProtectionService& Get();
 
@@ -60,7 +64,20 @@ class NexusProtectionService {
   // Replaces the list (tests).
   void SetListForTesting(std::string_view text);
 
+  // Hosts the user chose to open despite the warning; the exception lasts
+  // until the browser closes.
+  void AllowHost(std::string_view host);
+  bool IsAllowed(std::string_view host) const;
+
+  // Tells the update server that `host` is wrongly on the list; `done`
+  // receives whether the server accepted the report. The report carries the
+  // host only.
+  void ReportMistake(std::string_view host,
+                     base::OnceCallback<void(bool)> done);
+
  private:
+  void OnReported(base::OnceCallback<void(bool)> done,
+                  std::unique_ptr<std::string> body);
   void OnLoaded(SavedList saved);
   void Download();
   void OnDownloaded(base::FilePath downloaded);
@@ -72,10 +89,13 @@ class NexusProtectionService {
   base::FilePath file_;
   base::RepeatingTimer refresh_timer_;
   std::unique_ptr<network::SimpleURLLoader> loader_;
+  std::unique_ptr<network::SimpleURLLoader> report_loader_;
+  base::flat_set<std::string, std::less<>> allowed_hosts_;
   base::WeakPtrFactory<NexusProtectionService> weak_factory_{this};
 };
 
-// Blocks navigations to listed hosts with a Nexus warning page.
+// Replaces navigations to listed hosts with the Nexus warning page
+// (chrome://protection-warning), a WebUI page of the Design System.
 class NexusProtectionThrottle : public content::NavigationThrottle {
  public:
   // Adds the throttle unless the user turned protection off.
@@ -91,8 +111,8 @@ class NexusProtectionThrottle : public content::NavigationThrottle {
   ThrottleCheckResult WillRedirectRequest() override;
   const char* GetNameForLogging() override;
 
-  // The warning page shown instead of a blocked site.
-  static std::string BlockedPage(const GURL& url);
+  // The warning page shown instead of the blocked address `blocked`.
+  static GURL WarningUrl(const GURL& blocked);
 
  private:
   ThrottleCheckResult Check();
