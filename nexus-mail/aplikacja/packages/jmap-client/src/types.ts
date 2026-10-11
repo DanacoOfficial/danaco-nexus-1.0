@@ -97,6 +97,11 @@ export interface EmailBodyPart {
   cid: string | null;
 }
 
+/** The tree of MIME parts of a message (RFC 8621): the parts with their nesting, as `bodyStructure`. */
+export interface EmailBodyStructure extends EmailBodyPart {
+  subParts?: EmailBodyStructure[] | null;
+}
+
 export interface EmailBodyValue {
   value: string;
   isEncodingProblem: boolean;
@@ -128,6 +133,12 @@ export interface Email {
   textBody: EmailBodyPart[];
   htmlBody: EmailBodyPart[];
   attachments: EmailBodyPart[];
+  /** Absent in copies kept before the reader asked for it; protection is then judged from the other parts. */
+  bodyStructure?: EmailBodyStructure | null;
+  /** Content-Type of the whole message with its parameters (`protocol`, `smime-type`). */
+  'header:Content-Type:asText'?: string | null;
+  /** Autocrypt header (RFC-less, Autocrypt Level 1): the key the sender offers for answering encrypted. */
+  'header:Autocrypt:asText'?: string | null;
   /**
    * Authentication-Results headers, topmost first. The topmost is the one the receiving server wrote;
    * the others may come from the sender and are not trusted.

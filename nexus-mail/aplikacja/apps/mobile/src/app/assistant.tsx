@@ -128,7 +128,10 @@ export default function AssistantScreen() {
   }, [account, ownAccount, mailboxes, categories, repository, streamingFetch, refresh]);
   const state = useObservable(session);
   const running = state.status === 'running';
-  const material = view ? [assistantMail(view)] : [];
+  // The content of an encrypted message never leaves the device: it is left out of every task (ADR-0011).
+  const encrypted = view !== null && view.encryption !== 'none';
+  const readable = encrypted ? null : view;
+  const material = readable ? [assistantMail(readable)] : [];
 
   useEffect(
     () => () => {
@@ -153,7 +156,7 @@ export default function AssistantScreen() {
     <Screen edges={['top', 'bottom']}>
       <ScrollView contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
         <Text style={styles.note}>{t('assistant.privacy')}</Text>
-        {view ? (
+        {readable ? (
           <View style={styles.group}>
             <Text style={styles.legend}>{t('assistant.groupMessage')}</Text>
             <View style={styles.row}>
@@ -209,7 +212,9 @@ export default function AssistantScreen() {
             />
           </View>
         ) : (
-          <Text style={styles.note}>{t('assistant.openMessageFirst')}</Text>
+          <Text style={styles.note}>
+            {encrypted ? t('errors.assistantEncrypted') : t('assistant.openMessageFirst')}
+          </Text>
         )}
 
         <View style={styles.group}>
@@ -324,7 +329,7 @@ export default function AssistantScreen() {
           </View>
         ) : null}
 
-        {view ? (
+        {readable ? (
           <View style={styles.group}>
             <Text style={styles.legend}>{t('assistant.groupRewrite')}</Text>
             <Select
@@ -340,7 +345,7 @@ export default function AssistantScreen() {
               title={t('assistant.rewrite')}
               size="sm"
               disabled={running}
-              onPress={() => void session.start({ task: 'tone', text: assistantMail(view).text, tone })}
+              onPress={() => void session.start({ task: 'tone', text: assistantMail(readable).text, tone })}
             />
             <Select
               label={t('assistant.language')}
@@ -354,7 +359,7 @@ export default function AssistantScreen() {
               size="sm"
               disabled={running}
               onPress={() =>
-                void session.start({ task: 'translate', text: assistantMail(view).text, language })
+                void session.start({ task: 'translate', text: assistantMail(readable).text, language })
               }
             />
           </View>

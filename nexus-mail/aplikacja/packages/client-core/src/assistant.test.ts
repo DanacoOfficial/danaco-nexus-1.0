@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { type AssistantEvent, assistantMail, runAssistant } from './assistant.js';
-import { AssistantError, SignedOutError } from './errors.js';
+import { AssistantError, describeError, EncryptedMessageError, SignedOutError } from './errors.js';
 import type { MessageView } from './message-view.js';
 
 function stream(chunks: string[]): Response {
@@ -151,6 +151,7 @@ describe('assistantMail', () => {
       sentAt: null,
       receivedAt: '2026-10-01T08:00:00Z',
       text: 'Treść',
+      encryption: 'none',
     } as unknown as MessageView;
     expect(assistantMail(view)).toEqual({
       from: 'anna@x.pl',
@@ -159,5 +160,34 @@ describe('assistantMail', () => {
       date: '2026-10-01T08:00:00Z',
       text: 'Treść',
     });
+  });
+
+  it('refuses an encrypted message, also after it was decrypted here, and a message of unknown protection', () => {
+    const base = { from: null, to: [], subject: null, sentAt: null, receivedAt: 'x', text: 'jawny tekst' };
+    for (const encryption of ['pgp-mime', 'pgp-inline', 'smime']) {
+      expect(() => assistantMail({ ...base, encryption } as unknown as MessageView)).toThrow(
+        EncryptedMessageError,
+      );
+    }
+    expect(() => assistantMail(base as unknown as MessageView)).toThrow(EncryptedMessageError);
+    expect(describeError(new EncryptedMessageError())).toMatchObject({
+      key: 'errors.assistantEncrypted',
+      signIn: false,
+    });
+  });
+
+  it('does not send armor that got into the text by another path', async () => {
+    const { value, fetchImpl } = endpoint(stream([]));
+    const armored = {
+      from: 'a',
+      to: [],
+      subject: '',
+      date: 'x',
+      text: '-----BEGIN PGP MESSAGE-----\nabc',
+    };
+    await expect(runAssistant(value, 'summarize', [armored], undefined, vi.fn())).rejects.toBeInstanceOf(
+      EncryptedMessageError,
+    );
+    expect(fetchImpl).not.toHaveBeenCalled();
   });
 });
