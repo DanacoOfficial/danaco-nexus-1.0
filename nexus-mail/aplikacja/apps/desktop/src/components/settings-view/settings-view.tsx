@@ -3,9 +3,11 @@ import { getVersion } from '@tauri-apps/api/app';
 import { disable, enable, isEnabled } from '@tauri-apps/plugin-autostart';
 import { Button, Select, Tabs } from '@nexus-mail/design-system/web';
 import { CategoriesEditor } from '../categories-editor/categories-editor.js';
+import { IdentitiesPanel } from '../identities-panel/identities-panel.js';
 import { ExternalAccountsPanel } from '../external-accounts-panel/external-accounts-panel.js';
 import { RulesEditor } from '../rules-editor/rules-editor.js';
 import { SharingPanel } from '../sharing-panel/sharing-panel.js';
+import { TemplatesPanel } from '../templates-panel/templates-panel.js';
 import { VacationEditor } from '../vacation-editor/vacation-editor.js';
 import type { Locale } from '@nexus-mail/i18n';
 import { useApp } from '../../app-context.js';
@@ -155,6 +157,8 @@ export function SettingsView({ updates }: SettingsViewProps) {
         onChange={setSection}
         tabs={[
           { id: 'general', label: t('settings.sectionGeneral'), panel: general },
+          { id: 'identities', label: t('settings.sectionIdentities'), panel: <IdentitiesPanel /> },
+          { id: 'templates', label: t('settings.sectionTemplates'), panel: <TemplatesPanel /> },
           { id: 'rules', label: t('settings.sectionRules'), panel: <RulesEditor /> },
           { id: 'vacation', label: t('settings.sectionVacation'), panel: <VacationEditor /> },
           { id: 'categories', label: t('settings.sectionCategories'), panel: <CategoriesEditor /> },
