@@ -90,7 +90,7 @@ const pl = {
   registrarSteps: 'Jak dodać rekordy',
   security: 'Bezpieczeństwo',
   accountSettings: 'Hasło, adres e-mail i zalogowane aplikacje',
-  securityNote: 'Hasłem i dostępem do konta zarządzasz w ustawieniach konta Nexus, poza Account Center.',
+  securityNote: 'Hasłem i dostępem do konta zarządzasz w ustawieniach konta Nexus, poza tą stroną.',
   externalLink: 'otwiera ustawienia konta Nexus',
   genericError: 'Coś poszło nie tak. Spróbuj ponownie za chwilę.',
   problemSignIn: 'Sesja wygasła. Zaloguj się ponownie.',
@@ -219,7 +219,7 @@ const en: Record<MessageKey, string> = {
   security: 'Security',
   accountSettings: 'Password, email address and signed-in apps',
   securityNote:
-    'Your password and account access are managed in the Nexus account settings, outside Account Center.',
+    'Your password and account access are managed in the Nexus account settings, outside this page.',
   externalLink: 'opens the Nexus account settings',
   genericError: 'Something went wrong. Please try again in a moment.',
   problemSignIn: 'Your session has expired. Please sign in again.',
