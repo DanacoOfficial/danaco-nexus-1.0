@@ -54,7 +54,7 @@ describe('finding the invitation in a message', () => {
     expect(await readCalendarPart({ bodyValues: {} }, blob, 'a1', fetchImpl as never)).toBe('Z SIECI');
     expect(fetchImpl).toHaveBeenCalledWith(downloadPath('a1', 'b/1', 'in vite.ics'));
     expect(downloadPath('a1', 'b/1', 'in vite.ics')).toBe(
-      '/jmap/download/a1/b%2F1/in%20vite.ics?accept=text%2Fcalendar',
+      '/bff/jmap/download/a1/b%2F1/in%20vite.ics?accept=text%2Fcalendar',
     );
     await expect(readCalendarPart({ bodyValues: {} }, part({ type: 'text/calendar' }), 'a1')).rejects.toThrow(
       'no content',

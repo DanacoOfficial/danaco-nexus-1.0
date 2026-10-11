@@ -1152,7 +1152,7 @@ export function MailApp({
           uploads={ready.uploads}
           uploadBlob={(blob, fileName) => ready.api.upload(blob, fileName)}
           blobUrl={(blobId, fileName, type) =>
-            `/jmap/download/${encodeURIComponent(ready.api.accountId)}/${encodeURIComponent(blobId)}/${encodeURIComponent(fileName)}?accept=${encodeURIComponent(type)}`
+            `/bff/jmap/download/${encodeURIComponent(ready.api.accountId)}/${encodeURIComponent(blobId)}/${encodeURIComponent(fileName)}?accept=${encodeURIComponent(type)}`
           }
           online={state.online}
           assistant={assistant}
