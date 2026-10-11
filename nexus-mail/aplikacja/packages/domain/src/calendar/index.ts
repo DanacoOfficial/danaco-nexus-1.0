@@ -4,6 +4,8 @@ export * from './ics.js';
 export * from './itip.js';
 export * from './layout.js';
 export * from './local.js';
+export * from './omit.js';
+export * from './patch.js';
 export * from './recurrence.js';
 export * from './reminders.js';
 export * from './rrule.js';

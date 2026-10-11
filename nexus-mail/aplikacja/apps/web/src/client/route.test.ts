@@ -16,11 +16,30 @@ describe('routes', () => {
     expect(parseRoute('#/settings/unknown')).toMatchObject({ module: 'settings', section: 'appearance' });
     expect(parseRoute('#/settings')).toMatchObject({ section: 'appearance' });
     expect(parseRoute('#/nowhere')).toEqual(DEFAULT_ROUTE);
+    expect(parseRoute('#/calendar/month/2026-10-12')).toMatchObject({ view: 'month', date: '2026-10-12' });
+    expect(parseRoute('#/calendar/agenda')).toMatchObject({ view: 'agenda', date: null });
+    expect(parseRoute('#/calendar/year/jutro')).toMatchObject({ view: 'week', date: null });
+    expect(parseRoute('#/tasks/upcoming')).toMatchObject({ taskView: 'upcoming' });
+    expect(parseRoute('#/tasks/zzz')).toMatchObject({ taskView: 'today' });
+    expect(parseRoute('#/notes/a%20b')).toMatchObject({ module: 'notes', item: 'a b' });
+    expect(parseRoute('#/contacts/%E0%A4%A')).toMatchObject({ module: 'contacts', item: null });
     expect(parseRoute('mail/reader')).toMatchObject({ pane: 'reader' });
   });
 
   it('writes a route so that reading it back gives the same route', () => {
-    for (const hash of ['#/mail/list', '#/mail/reader', '#/mail/folders', '#/tasks', '#/settings/shortcuts'])
+    for (const hash of [
+      '#/mail/list',
+      '#/mail/reader',
+      '#/mail/folders',
+      '#/tasks',
+      '#/settings/shortcuts',
+      '#/calendar',
+      '#/calendar/day',
+      '#/calendar/month/2026-10-12',
+      '#/tasks/done',
+      '#/notes/n1',
+      '#/contacts/k%201',
+    ])
       expect(formatRoute(parseRoute(hash))).toBe(hash);
     expect(sameRoute(parseRoute('#/tasks'), parseRoute('#/tasks'))).toBe(true);
     expect(sameRoute(parseRoute('#/tasks'), parseRoute('#/notes'))).toBe(false);
@@ -31,6 +50,8 @@ describe('routes', () => {
     expect(parentRoute(parseRoute('#/mail/list'))).toMatchObject({ module: 'mail', pane: 'folders' });
     expect(parentRoute(parseRoute('#/mail/folders'))).toBeNull();
     expect(parentRoute(parseRoute('#/settings/rules'))).toMatchObject({ module: 'mail', pane: 'folders' });
+    expect(parentRoute(parseRoute('#/notes/n1'))).toMatchObject({ module: 'notes', item: null });
+    expect(parentRoute(parseRoute('#/contacts'))).toMatchObject({ module: 'mail', pane: 'folders' });
   });
 });
 

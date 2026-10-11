@@ -8,6 +8,9 @@ import { FolderManager } from '../folder-manager';
 import { RulesPanel } from '../rules-panel';
 import { VacationPanel } from '../vacation-panel';
 import { AppearanceSection } from './appearance-section';
+import { BookingSection } from './booking-section';
+import { CalendarSection } from './calendar-section';
+import { ConnectSection } from './connect-section';
 import { CategoriesSection } from './categories-section';
 import type { SettingsContext } from './context';
 import { DelegationSection } from './delegation-section';
@@ -28,9 +31,12 @@ const LABELS: Record<SettingsSection, MessageKey> = {
   rules: 'rules',
   vacation: 'vacation',
   shortcuts: 'shortcuts',
+  calendar: 'settingsCalendar',
+  booking: 'bookingPages',
   delegation: 'settingsDelegation',
   notifications: 'settingsNotifications',
   appPasswords: 'appPasswords',
+  connect: 'connectTitle',
   offline: 'settingsOffline',
 };
 
@@ -95,6 +101,12 @@ export function SettingsPage({ context, section, onSection }: SettingsPageProps)
         );
       case 'shortcuts':
         return <ShortcutsSection {...context} />;
+      case 'calendar':
+        return <CalendarSection {...context} />;
+      case 'booking':
+        return <BookingSection {...context} />;
+      case 'connect':
+        return <ConnectSection {...context} onSection={onSection} />;
       case 'delegation':
         return <DelegationSection {...context} />;
       case 'notifications':

@@ -2,10 +2,12 @@
  * Interface texts of the webmail. Polish is the primary language, English the second; keys are
  * identical, so a missing translation fails type checking.
  */
+import { enCollaboration, plCollaboration } from './messages-collaboration';
 import { enWebmail, plWebmail } from './messages-webmail';
 
 const pl = {
   ...plWebmail,
+  ...plCollaboration,
   appName: 'Nexus Mail',
   compose: 'Nowa wiadomość',
   folders: 'Foldery',
@@ -144,7 +146,7 @@ const pl = {
   contactEmail: 'Adres e-mail',
   addContact: 'Dodaj kontakt',
   contactInvalid: 'Podaj poprawny adres e-mail.',
-  noEvents: 'Brak wydarzeń w tym tygodniu.',
+  noEvents: 'Brak wydarzeń.',
   eventTitle: 'Tytuł',
   eventStart: 'Początek',
   eventMinutes: 'Czas (min)',
@@ -156,6 +158,7 @@ export type MessageKey = keyof typeof pl;
 
 const en: Record<MessageKey, string> = {
   ...enWebmail,
+  ...enCollaboration,
   appName: 'Nexus Mail',
   compose: 'New message',
   folders: 'Folders',
@@ -294,7 +297,7 @@ const en: Record<MessageKey, string> = {
   contactEmail: 'Email address',
   addContact: 'Add contact',
   contactInvalid: 'Enter a valid email address.',
-  noEvents: 'No events this week.',
+  noEvents: 'No events.',
   eventTitle: 'Title',
   eventStart: 'Start',
   eventMinutes: 'Length (min)',

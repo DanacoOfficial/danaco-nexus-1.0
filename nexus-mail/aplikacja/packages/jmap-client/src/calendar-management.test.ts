@@ -202,3 +202,18 @@ describe('calendar part of a draft', () => {
     expect(structure.subParts[0]?.subParts).toHaveLength(3);
   });
 });
+
+describe('sharing levels', () => {
+  it('maps levels to rights and rights back to levels', async () => {
+    const { CALENDAR_ACCESS, accessOf, canWrite } = await import('./calendars.js');
+    expect(accessOf(CALENDAR_ACCESS['free-busy'])).toBe('free-busy');
+    expect(accessOf(CALENDAR_ACCESS.read)).toBe('read');
+    expect(accessOf(CALENDAR_ACCESS.write)).toBe('write');
+    expect(accessOf({ mayWriteOwn: true })).toBe('write');
+    expect(accessOf(null)).toBe('free-busy');
+    expect(canWrite({ myRights: null })).toBe(true);
+    expect(canWrite({})).toBe(true);
+    expect(canWrite({ myRights: CALENDAR_ACCESS.read })).toBe(false);
+    expect(canWrite({ myRights: CALENDAR_ACCESS.write })).toBe(true);
+  });
+});
