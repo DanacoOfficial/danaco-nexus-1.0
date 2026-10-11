@@ -1,3 +1,4 @@
+import { isValidBinding } from '@nexus-mail/domain';
 import type { Locale } from '@nexus-mail/i18n';
 
 export const THEMES = ['light', 'dark', 'amoled', 'midnight'] as const;
@@ -11,6 +12,8 @@ export interface Settings {
   closeToTray: boolean;
   /** Notifications about new mail while the window is hidden or unfocused. */
   notifications: boolean;
+  /** Keys the person changed, by action; the others keep their default (`DEFAULT_SHORTCUTS`). */
+  shortcuts: Record<string, string>;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -18,6 +21,7 @@ export const DEFAULT_SETTINGS: Settings = {
   locale: 'system',
   closeToTray: true,
   notifications: true,
+  shortcuts: {},
 };
 
 export interface KeyValueStore {
@@ -26,6 +30,15 @@ export interface KeyValueStore {
 }
 
 const KEY = 'nexus-mail.settings';
+
+function savedShortcuts(value: unknown): Record<string, string> {
+  if (typeof value !== 'object' || value === null) return {};
+  return Object.fromEntries(
+    Object.entries(value).filter(
+      (entry): entry is [string, string] => typeof entry[1] === 'string' && isValidBinding(entry[1]),
+    ),
+  );
+}
 
 /** Settings from storage; every field that is missing or has an unknown value falls back to its default. */
 export function loadSettings(store: KeyValueStore): Settings {
@@ -47,6 +60,7 @@ export function loadSettings(store: KeyValueStore): Settings {
     closeToTray: typeof saved.closeToTray === 'boolean' ? saved.closeToTray : DEFAULT_SETTINGS.closeToTray,
     notifications:
       typeof saved.notifications === 'boolean' ? saved.notifications : DEFAULT_SETTINGS.notifications,
+    shortcuts: savedShortcuts(saved.shortcuts),
   };
 }
 
