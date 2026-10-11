@@ -1,7 +1,10 @@
 'use strict';
 // Automatyczna aktualizacja (electron-updater, dostawca „generic”): kanał leży na serwerze Nexusa.
-// electron-updater odrzuca instalator bez poprawnego podpisu, więc mechanizm działa dopiero po
-// opublikowaniu w kanale podpisanego wydania.
+// Włącza się tylko w kompilacji z nazwą wydawcy certyfikatu (publisherName w app-update.yml):
+// tylko wtedy electron-updater sprawdza podpis pobranego instalatora, nie tylko sumę z latest.yml.
+
+const fs = require('node:fs');
+const path = require('node:path');
 
 const SPRAWDZANIE_CO_MS = 6 * 60 * 60 * 1000;
 const PIERWSZE_SPRAWDZENIE_MS = 30_000;
@@ -19,17 +22,32 @@ class Aktualizacje {
     onDownloaded,
     loadUpdater = () => require('electron-updater').autoUpdater,
     env = process.env,
+    readUpdateConfig = () => fs.readFileSync(path.join(process.resourcesPath, 'app-update.yml'), 'utf8'),
     setTimer = setInterval,
     setDelay = setTimeout,
   }) {
-    Object.assign(this, { app, config, serverUrl, log, onDownloaded, loadUpdater, env, setTimer, setDelay });
+    Object.assign(this, { app, config, serverUrl, log, onDownloaded, loadUpdater, env, readUpdateConfig, setTimer, setDelay });
     this.updater = null;
     this.timers = [];
   }
 
-  /** Tylko spakowana aplikacja, której użytkownik nie wyłączył aktualizacji (ustawienie albo NEXUS_AKTUALIZACJE=0). */
+  /** Czy kompilacja zna nazwę wydawcy certyfikatu (budowa z NEXUS_PODPIS_WYDAWCA). */
+  hasPublisher() {
+    try {
+      return /^publisherName:/m.test(this.readUpdateConfig());
+    } catch {
+      return false;
+    }
+  }
+
+  /** Spakowana aplikacja z nazwą wydawcy, której użytkownik nie wyłączył aktualizacji (ustawienie, NEXUS_AKTUALIZACJE=0). */
   enabled() {
-    return this.app.isPackaged && this.config.get('autoUpdate') !== false && this.env.NEXUS_AKTUALIZACJE !== '0';
+    return (
+      this.app.isPackaged &&
+      this.config.get('autoUpdate') !== false &&
+      this.env.NEXUS_AKTUALIZACJE !== '0' &&
+      this.hasPublisher()
+    );
   }
 
   start() {

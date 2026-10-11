@@ -149,7 +149,7 @@ async def upload(
                 session.add(record)
     except BaseException:
         # Plik bez rekordu w bazie nie może zostać na dysku: nikt go już nie zobaczy ani nie usunie.
-        storage.delete(record)
+        await asyncio.to_thread(storage.delete, record)
         raise
     return file_payload(record)
 

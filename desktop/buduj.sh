@@ -37,6 +37,9 @@ rm -rf dist
 # Wersja z wydania (deploy/wydania/klienci.sh) tylko w metadanych budowy — package.json zostaje.
 WERSJA=()
 if [ -n "${NEXUS_WERSJA:-}" ]; then WERSJA=("-c.extraMetadata.version=$NEXUS_WERSJA"); fi
+# Nazwa wydawcy z certyfikatu (CN) trafia do app-update.yml: tylko z nią electron-updater sprawdza podpis
+# pobranego instalatora, a aplikacja bez niej nie włącza automatycznych aktualizacji (src/aktualizacje.js).
+if [ -n "${NEXUS_PODPIS_WYDAWCA:-}" ]; then WERSJA+=("-c.win.publisherName=$NEXUS_PODPIS_WYDAWCA"); fi
 npx electron-builder --win --dir --x64 "${WERSJA[@]}" >&2
 APLIKACJA_EXE="dist/win-unpacked/Nexus Desktop.exe"
 [ -f "$APLIKACJA_EXE" ] || { echo "electron-builder nie zbudował $APLIKACJA_EXE." >&2; exit 1; }
@@ -53,4 +56,8 @@ else
   echo "UWAGA: instalator bez podpisu Authenticode (--bez-podpisu) — SmartScreen ostrzeże użytkownika." >&2
 fi
 ( cd "$(dirname "$INSTALATOR")" && sha256sum "$(basename "$INSTALATOR")" > "$(basename "$INSTALATOR").sha256" )
+# Kanał aktualizacji: latest.yml z sumą podpisanego instalatora (electron-builder liczy ją przed podpisem).
+# Publikacja to położenie latest.yml i instalatora w katalogu kanału serwera (NEXUS_AKTUALIZACJE_DESKTOP_DIR);
+# .blockmap z tej budowy nie jest publikowany, bo opisuje instalator sprzed podpisu.
+node "$KATALOG/latest-yml.js" "$INSTALATOR" >&2
 printf '%s\n' "$KATALOG/$INSTALATOR"

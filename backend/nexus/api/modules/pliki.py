@@ -253,7 +253,7 @@ async def usun_katalog(
             )
         )
     for plik in pliki:
-        storage.delete(plik)
+        await asyncio.to_thread(storage.delete, plik)
     return {"ok": True, "usuniete_pliki": len(pliki)}
 
 
@@ -391,7 +391,7 @@ async def usun_plik(
         await session.execute(
             delete(StoredFile).where(StoredFile.id == file_id, StoredFile.owner_id == owner)
         )
-    storage.delete(rekord)
+    await asyncio.to_thread(storage.delete, rekord)
     return {"ok": True}
 
 
@@ -498,5 +498,5 @@ async def usun_pliki(
             )
         )
     for rekord in rekordy:
-        storage.delete(rekord)
+        await asyncio.to_thread(storage.delete, rekord)
     return {"ok": True, "usuniete": len(rekordy)}

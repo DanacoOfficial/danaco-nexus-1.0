@@ -174,7 +174,7 @@ async def usun_dane_konta(
     magazyn = create_storage(settings)
     for rekord in pliki_na_dysku:
         try:
-            magazyn.delete(rekord)
+            await asyncio.to_thread(magazyn.delete, rekord)
         except OSError as blad:
             logger.warning("Plik %s konta %s został na dysku: %s", rekord.id, owner, blad)
 

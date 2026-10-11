@@ -193,10 +193,13 @@ wersji; w repozytorium skrypt jest gotowy, ale nie był uruchamiany na serwerze.
   minimum ustawiają `NEXUS_DESKTOP_WERSJA_MINIMALNA`, `NEXUS_ANDROID_WERSJA_MINIMALNA`,
   `NEXUS_ROZSZERZENIE_WERSJA_MINIMALNA`. Klienci pytają przy starcie i pokazują prośbę o aktualizację.
 - Kanał aktualizacji Nexus Desktop: `/aktualizacje/desktop/latest.yml` i instalator z katalogu
-  `NEXUS_AKTUALIZACJE_DESKTOP_DIR` (domyślnie `<data_dir>/aktualizacje/desktop`). Publikacja wydania to położenie tam
-  kompletu plików `electron-builder` (`latest.yml`, `Nexus-Desktop-Setup-<wersja>.exe`, `.blockmap`). `electron-updater`
-  przyjmuje tylko instalator z poprawnym podpisem, więc automatyczna aktualizacja zacznie działać po dostarczeniu
-  certyfikatu i podpisaniu wydania (dystrybucja i podpisy klientów — osobny strumień).
+  `NEXUS_AKTUALIZACJE_DESKTOP_DIR` (domyślnie `<data_dir>/aktualizacje/desktop`). `desktop/buduj.sh` zapisuje `latest.yml`
+  z sumą SHA-512 podpisanego instalatora (`desktop/latest-yml.js`); publikacja wydania to położenie w katalogu kanału
+  `latest.yml` i `Nexus-Desktop-Setup-<wersja>.exe` (pliku `.blockmap` z budowy nie publikuje się — opisuje instalator
+  sprzed podpisu). Aplikacja włącza automatyczną aktualizację tylko w kompilacji zbudowanej z `NEXUS_PODPIS_WYDAWCA`
+  (nazwa wydawcy z certyfikatu): wtedy `electron-updater` sprawdza podpis pobranego instalatora, nie tylko sumę.
+  Mechanizm jest gotowy; zacznie działać po dostarczeniu certyfikatu i podpisaniu wydania (dystrybucja i podpisy
+  klientów — osobny strumień).
 - Powiadomienia Androida: aplikacja rejestruje adres UnifiedPush przez istniejące `/api/push/subskrypcje`; wysyłka jest
   ta sama co dla przeglądarek (Web Push, proces powiadomień). Użytkownik potrzebuje dystrybutora UnifiedPush (np. ntfy).
 

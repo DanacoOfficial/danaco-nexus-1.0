@@ -76,7 +76,7 @@ async def usun_pliki_rozmowy(
             await session.scalars(select(StoredFile).where(StoredFile.conversation_id == conversation_id))
         ).all()
         for plik in pliki:
-            storage.delete(plik)
+            await asyncio.to_thread(storage.delete, plik)
         await session.execute(delete(StoredFile).where(StoredFile.conversation_id == conversation_id))
     return [plik.id for plik in pliki if plik.indexed]
 
@@ -110,7 +110,7 @@ async def usun_rozmowe(settings: Settings, database: Database, conversation_id: 
         await session.commit()
     magazyn = create_storage(settings)
     for plik in pliki:
-        magazyn.delete(plik)
+        await asyncio.to_thread(magazyn.delete, plik)
     await asyncio.to_thread(usun_zapis_sesji_cli, settings, rozmowa.claude_session_id)
     indeksowane = [plik.id for plik in pliki if plik.indexed]
     if indeksowane:

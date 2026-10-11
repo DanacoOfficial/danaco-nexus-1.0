@@ -138,7 +138,7 @@ class FileService:
                         session.add(record)
                 except BaseException:
                     # Plik bez rekordu nikt już nie zobaczy ani nie usunie.
-                    self._storage.delete(record)
+                    await asyncio.to_thread(self._storage.delete, record)
                     raise
                 stored.append({"id": str(file_id), "name": output.name, "mime": record.mime, "size": size})
         return stored

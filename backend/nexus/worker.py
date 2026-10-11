@@ -174,18 +174,19 @@ async def claim_next(
             # blokady dwa procesy robocze podjęłyby naraz dwa zadania tej samej rozmowy.
             await session.execute(text("SELECT pg_advisory_xact_lock(:id)"), {"id": KOLEJKA_LOCK_ID})
         value = await session.scalar(CLAIM_SQL_SQLITE if sqlite else CLAIM_SQL, parametry)
-        if value is not None and pula:
+        if value is None:
+            return None
+        run_id = value if isinstance(value, uuid.UUID) else uuid.UUID(str(value))
+        if pula:
             await session.execute(
                 update(Conversation)
                 .where(
-                    Conversation.id == select(Run.conversation_id).where(Run.id == value).scalar_subquery(),
+                    Conversation.id == select(Run.conversation_id).where(Run.id == run_id).scalar_subquery(),
                     Conversation.pula != pula,
                 )
                 .values(pula=pula)
             )
-    if value is None or isinstance(value, uuid.UUID):
-        return value
-    return uuid.UUID(str(value))
+    return run_id
 
 
 async def recover_stale_runs(

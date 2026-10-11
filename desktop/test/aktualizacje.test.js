@@ -25,7 +25,7 @@ function fakeUpdater() {
   return updater;
 }
 
-function create({ packaged = true, autoUpdate = true, env = {}, updater = fakeUpdater() } = {}) {
+function create({ packaged = true, autoUpdate = true, env = {}, updater = fakeUpdater(), publisher = true } = {}) {
   const timers = [];
   const downloaded = [];
   const instance = new Aktualizacje({
@@ -36,6 +36,10 @@ function create({ packaged = true, autoUpdate = true, env = {}, updater = fakeUp
     onDownloaded: (info) => downloaded.push(info),
     loadUpdater: () => updater,
     env,
+    readUpdateConfig: () => {
+      if (!publisher) return 'provider: generic\nurl: https://app.danaco-nexus.pl/aktualizacje/desktop\n';
+      return 'provider: generic\nurl: https://app.danaco-nexus.pl/aktualizacje/desktop\npublisherName:\n  - Danaco Holding Group\n';
+    },
     setTimer: (callback, ms) => timers.push({ callback, ms, kind: 'interval' }) && timers[timers.length - 1],
     setDelay: (callback, ms) => timers.push({ callback, ms, kind: 'delay' }) && timers[timers.length - 1],
   });
@@ -46,6 +50,20 @@ test('niespakowana aplikacja nie aktualizuje się', () => {
   const { instance, updater } = create({ packaged: false });
   assert.equal(instance.start(), false);
   assert.equal(updater.feed, null);
+});
+
+test('kompilacja bez nazwy wydawcy certyfikatu nie włącza aktualizacji', () => {
+  const { instance, updater } = create({ publisher: false });
+  assert.equal(instance.start(), false);
+  assert.equal(updater.feed, null);
+});
+
+test('brak pliku app-update.yml też wyłącza aktualizacje', () => {
+  const { instance } = create();
+  instance.readUpdateConfig = () => {
+    throw new Error('ENOENT');
+  };
+  assert.equal(instance.enabled(), false);
 });
 
 test('użytkownik i zmienna środowiska mogą wyłączyć aktualizacje', () => {
