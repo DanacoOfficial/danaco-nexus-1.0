@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import type { MessageKey } from '../i18n/messages';
-import { ThemeSwitcher } from './theme-switcher';
+import { ThemeSwitcher } from '@nexus-mail/design-system/web';
 
 /** Top bar; `logo` is the place of the brand mark, empty until the mark is approved. */
 export function AppHeader({
@@ -20,7 +20,15 @@ export function AppHeader({
       </div>
       <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
         <span className="text-muted">{name}</span>
-        <ThemeSwitcher t={t} />
+        <ThemeSwitcher
+          labels={{
+            theme: t.theme,
+            light: t.themeLight,
+            dark: t.themeDark,
+            amoled: t.themeAmoled,
+            midnight: t.themeMidnight,
+          }}
+        />
       </div>
     </header>
   );
