@@ -435,6 +435,11 @@ async def potwierdz_zmiane_adresu(session: AsyncSession, token: str) -> tuple[Po
     user.email_confirmed_at = teraz
     user.updated_at = teraz
     prosba.used_at = teraz
+    try:
+        await session.flush()
+    except IntegrityError as error:
+        # Ten sam adres zajęty równolegle po sprawdzeniu wyżej: unikalność rozstrzyga baza.
+        raise BladKonta("Konto o tym adresie już istnieje. Poproś o zmianę na inny adres.") from error
     await session.execute(delete(PortalZmianaAdresu).where(PortalZmianaAdresu.user_id == user.id))
     await session.execute(delete(PortalEmailConfirmation).where(PortalEmailConfirmation.user_id == user.id))
     await session.execute(delete(PortalSession).where(PortalSession.user_id == user.id))
