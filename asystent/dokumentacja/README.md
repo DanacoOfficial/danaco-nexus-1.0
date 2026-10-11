@@ -1,25 +1,23 @@
-# Dokumentacja nexus-mail-copilot
+# Dokumentacja nexus-mail-assistant
 
-- Decyzja i architektura bramy modeli: ADR-0024, dostawcy i tryb lokalny: ADR-0071 i ADR-0072 (`dokumentacja/adr/` w repozytorium koordynacji).
+- Decyzja: ADR-0073 — asystent wyłącznie przez asystenta Nexusa (`dokumentacja/adr/` w repozytorium koordynacji).
+  Wcześniejsze decyzje o bramie modeli, dostawcach i trybie lokalnym (ADR-0024, ADR-0071, ADR-0072) są zastąpione.
 - API usługi `assistant`: `apps/assistant/openapi.json` (OpenAPI 3.1, zgodność pilnuje `openapi.test.ts`).
 
 ## Bezpieczeństwo treści
 
-Treść poczty trafia do modelu wyłącznie jako dane w bloku ograniczonym losowym znacznikiem
-(`packages/model-gateway/src/prompts.ts`); instrukcje systemowe zabraniają wykonywania poleceń z danych.
-Model może tylko proponować akcje (blok `nexus-actions`), które klient pokazuje do potwierdzenia.
-Korpusy prób prompt injection: `fixtures/injection/corpus.json` (podstawowy) i `corpus-extended.json` (wielojęzyczny,
-kodowany, przez załączniki, kalendarz i szkice) — każdy wpis jest przypadkiem testowym.
+Treść poczty trafia do asystenta Nexusa wyłącznie jako dane w bloku ograniczonym losowym znacznikiem
+(`apps/assistant/src/prompts.ts`); instrukcje zabraniają wykonywania poleceń z danych.
+Asystent może tylko proponować akcje (blok `nexus-actions`), które klient pokazuje do potwierdzenia.
+Korpusy prób prompt injection: `apps/assistant/fixtures/injection/corpus.json` (podstawowy) i `corpus-extended.json`
+(wielojęzyczny, kodowany, przez załączniki, kalendarz i szkice) — każdy wpis jest przypadkiem testowym ochrony po stronie
+Nexus Mail (budowa promptu i filtr proponowanych akcji).
 
-## Dostawcy
+## Połączenie z asystentem Nexusa
 
-| Dostawca | Adapter | Zmienne |
-| --- | --- | --- |
-| Asystent Nexusa (token Home osoby, zakres `nexus.assistant`, rozmowa incognito) | `adapters/nexus.ts` | `NEXUS_API_URL`, `NEXUS_ASSISTANT_TIMEOUT_MS` |
-| Ollama (lokalnie) | `adapters/ollama.ts` | `OLLAMA_URL`, `OLLAMA_MODEL` |
+| Element | Wartość                                                                                                    |
+| ------- | ---------------------------------------------------------------------------------------------------------- |
+| Klient  | `apps/assistant/src/nexus-assistant.ts` (rozmowa incognito, token Home osoby z zakresem `nexus.assistant`) |
+| Zmienne | `NEXUS_API_URL` (wymagana), `NEXUS_ASSISTANT_TIMEOUT_MS`                                                   |
 
-Kolejność z `ASSISTANT_PROVIDERS` (domyślnie `nexus,ollama`); przełączenie na następnego tylko przed pierwszym fragmentem
-odpowiedzi. Reguła prywatności osoby i organizacji jest czytana z płaszczyzny sterowania (`CONTROL_PLANE_URL`) przed każdym
-żądaniem i przy `localOnly` zawęża łańcuch do Ollamy; `ASSISTANT_LOCAL_ONLY=true` robi to samo dla całej instalacji.
-Limity: `RATE_LIMIT_BURST`, `RATE_LIMIT_PER_MINUTE` (kubełek żetonów na użytkownika), `MAX_INPUT_CHARS` (do 58 000),
-`MAX_OUTPUT_TOKENS`.
+Limity: `RATE_LIMIT_BURST`, `RATE_LIMIT_PER_MINUTE` (kubełek żetonów na użytkownika), `MAX_INPUT_CHARS` (do 58 000).
