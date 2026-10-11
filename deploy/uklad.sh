@@ -72,7 +72,10 @@ nexus_zapisz_sekret() {
     tymczasowy="$katalog/.$(basename -- "$cel").nowy"
     if [ ! -w "$katalog" ] && [ -f "$cel" ] && [ -w "$cel" ]; then
         # Katalog należy do roota, a plik do konta usługi: zapis w miejscu (bez nowego pliku w katalogu).
-        cat > "$cel"
+        # Wejście czytane w całości przed otwarciem pliku: potok może jeszcze czytać ten sam plik (nexus.env).
+        local tresc
+        tresc="$(cat; printf x)"
+        printf '%s' "${tresc%x}" > "$cel"
         return
     fi
     if [ -w "$katalog" ]; then

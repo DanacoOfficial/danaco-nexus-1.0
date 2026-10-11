@@ -160,6 +160,11 @@ done
 [ "$nowe_jednostki" = 0 ] || sudo systemctl daemon-reload
 
 if [ "$SPRAWDZ" = 0 ]; then
+    # Katalog sekretów etapu bywa własnością roota: pusty plik konta usług pozwala konfiguracja.sh zapisać
+    # hasło aplikacji w miejscu (pusty plik liczy się jak brak hasła).
+    if ! sudo test -e "$SEKRETY/chmura-token"; then
+        sudo install -m 0600 -o "$KONTO" -g "$(id -gn "$KONTO")" /dev/null "$SEKRETY/chmura-token"
+    fi
     echo "== Instalacja i konfiguracja Nextcloud (deploy/chmura/konfiguracja.sh)"
     jako env NEXUS_CHMURA_KONTO="$KONTO" NEXUS_CHMURA_KATALOG="$NC_KATALOG" \
         NEXUS_CHMURA_DANE="$NC_KATALOG/dane" NEXUS_CHMURA_GNIAZDA="$GNIAZDA" NEXUS_CHMURA_TMP="$DANE/tmp" \
