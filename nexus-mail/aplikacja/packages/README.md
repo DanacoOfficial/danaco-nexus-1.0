@@ -17,6 +17,7 @@ Zespół Nexus Mail (programiści i agenci) oraz bramka wydań Nexus Mail.
 | `brand/` | @nexus-mail/brand | zespół (git) | tak |
 | `design-system/` | @nexus-mail/design-system | zespół (git) | tak |
 | `domain/` | model domeny poczty | zespół (git) | tak |
+| `i18n/` | @nexus-mail/i18n: teksty, odmiana przez liczebnik, formatowanie dat i liczb (pl, en) | zespół (git) | tak |
 | `jmap-client/` | klient JMAP | zespół (git) | tak |
 | `sync/` | synchronizacja klientów | zespół (git) | tak |
 
