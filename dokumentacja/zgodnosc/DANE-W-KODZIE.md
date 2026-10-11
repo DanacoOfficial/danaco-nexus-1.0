@@ -58,6 +58,9 @@ obejmuje, mówi rozdz. 5 rejestru czynności.
 | `agenci_uzytkownika` | `backend/nexus/models/agenci.py` | tak — treść pracy (własne opisy agentów konta) | do uzupełnienia przy przeglądzie |
 | `pliki_katalogi` | `backend/nexus/models/pliki.py` | tak — nazwy i opisy katalogów konta | do uzupełnienia przy przeglądzie |
 | `ustawienia_konta` | `backend/nexus/models/ustawienia.py` | tak — preferencje konta | do uzupełnienia przy przeglądzie |
+| `rodziny`, `rodziny_czlonkowie`, `rodziny_zaproszenia`, `rodziny_zasady_dzieci` | `backend/nexus/models/rodziny_organizacje.py` | tak — przynależność kont do rodziny, role, adres e-mail osoby zaproszonej, skrót kodu zaproszenia, ustawienia profilu dziecka | CZ-18 |
+| `organizacje`, `organizacje_czlonkowie`, `organizacje_zaproszenia`, `organizacje_zasady` | `backend/nexus/models/rodziny_organizacje.py` | tak — przynależność kont do organizacji, role, adres e-mail osoby zaproszonej, skrót kodu zaproszenia, zasady Chromium | CZ-18 |
+| `nadzor_zdarzenia` | `backend/nexus/models/rodziny_organizacje.py` | tak — dziennik zmian ustawień rodzin i organizacji (konto wykonujące, rodzaj zmiany) | CZ-18 |
 | `sessions` | `backend/nexus/db.py` | tak | CZ-2 |
 | `settings` | `backend/nexus/db.py` | skrót hasła administratora | CZ-2 |
 | `device_tokens` | `backend/nexus/db.py` | tak | CZ-9 |

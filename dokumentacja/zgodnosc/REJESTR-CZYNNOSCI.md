@@ -267,7 +267,7 @@ po stronie dostawcy modelu nie trafiają ani do interfejsu, ani do komunikatów 
 | Środowisko procesu modelu budowane od zera — adres bazy, ścieżki do plików z kluczami i adresy usług wewnętrznych nie wchodzą do piaskownicy | `backend/nexus/agent/piaskownica.py` (`--clearenv`, `ZMIENNE_DOZWOLONE`, `srodowisko`); test `test_srodowisko_serwera_nie_wchodzi_do_piaskownicy` |
 | Proces modelu w zamkniętej przestrzeni montowań: widzi katalog projektu użytkownika, profil sesji, katalog zadania i łańcuch narzędzi serwera do odczytu — nie widzi kodu produktu, pozostałych projektów na dysku, katalogu producenta ani kluczy | `backend/nexus/agent/piaskownica.py` (`bwrap`), wpięcie w `agent/runner.py`; test `backend/tests/test_piaskownica.py` |
 | Serwer narzędzi poza piaskownicą, dostępny dla modelu wyłącznie przez gniazdo — kodu produktu i poświadczeń bazy nie da się z wnętrza przeczytać | `backend/nexus/agent/most_mcp.py` |
-| Kod pisany przez model (scena animacji) renderowany w piaskownicy bez wyjścia do sieci | `backend/nexus/tools/animacja.py` |
+| Kod pisany przez model (np. scena animacji) uruchamiany przez `run_program` w piaskownicy bez wyjścia do sieci hosta (internet tylko przez pośrednika) | `backend/nexus/agent/piaskownica.py` (`bwrap`, `--unshare-all`), `backend/nexus/agent/posrednik_sieci.py` |
 | Adresy podawane narzędziom sieciowym i przeglądarce sprawdzane przed połączeniem: sieć wewnętrzna serwera i adresy prywatne odrzucane | `backend/nexus/research/web.py` (`check_url`); test `backend/tests/test_przegladarka_agenta.py` |
 | Idempotencja zdarzeń rozliczeniowych i weryfikacja podpisu webhooka | `backend/nexus/platnosci/**` |
 
@@ -335,6 +335,23 @@ Dopisane 21.09.2026, razem z CZ-16, po przeglądzie uprawnień klienta Android.
 | Przekazanie poza EOG | tak, na tych samych zasadach co pozostałe rozmowy |
 | Termin usunięcia | zrzut i tekst stają się treścią rozmowy i podlegają CZ-5 |
 | Uwaga | to jest najszersza kategoria danych w całym produkcie: na ekranie może być **wszystko**, łącznie z danymi szczególnej kategorii. Warto rozważyć ostrzeżenie w aplikacji przy pierwszym użyciu — dziś zgoda systemowa mówi tylko o „przechwytywaniu zawartości ekranu”, nie o tym, dokąd ona trafia |
+
+### CZ-18. Rodziny i organizacje: zasady profilu przeglądarki Nexus One
+
+Dopisane 11.10.2026 razem z modułem `rodziny_organizacje` (rewizja Alembic `0004`). Konta prowadzi Nexus Home;
+Nexus trzyma wyłącznie przynależność konta (`sub`) do rodziny albo organizacji i ustawienia zasad.
+
+| Pozycja | Treść |
+|---|---|
+| Cel | Wydanie przeglądarce Nexus One zasad profilu: organizacja ustawia zasady Chromium członkom, rodzic — ustawienia profilu dziecka (blokada stron albo lista dozwolonych, bezpieczne wyszukiwanie, blokada incognito) |
+| Podstawa prawna | wobec **użytkownika** — art. 6 ust. 1 lit. b RODO (wykonanie umowy). Wobec **dziecka i członka organizacji**: administratorem zasad jest rodzic albo administrator organizacji, Danaco jest podmiotem przetwarzającym (rola jak w rozdz. 3); tej podstawy nie rozstrzyga ten rejestr |
+| Kategorie osób | rodzic, dziecko pod nadzorem, administrator i członek organizacji, osoba zaproszona kodem |
+| Kategorie danych | identyfikator konta Home, adres e-mail i nazwa (przy zaproszeniu), rola, zasady (listy adresów stron, ustawienia), skrót SHA-256 kodu zaproszenia, dziennik zmian ustawień (`nadzor_zdarzenia`) |
+| Miejsce w kodzie | `backend/nexus/models/rodziny_organizacje.py`, `backend/nexus/rodziny_organizacje/`, punkty wewnętrzne `backend/nexus/api/modules/rodziny_organizacje_wewnetrzne.py`, odczyt przez przeglądarkę `GET /api/nexus-one/zasady-profilu` |
+| Odbiorcy | Nexus Home (panel konta woła punkty wewnętrzne z sekretem współdzielonym), przeglądarka Nexus One (zasady profilu); model Claude nie dostaje tych danych |
+| Przekazanie poza EOG | nie |
+| Termin usunięcia | usunięcie konta w Home usuwa członkostwa i wpisy dziennika (`backend/nexus/usuwanie_konta.py`); po odejściu ostatniego rodzica znika rodzina, a organizacja bez członków znika razem z zasadami; kody zaproszeń wygasają po 15 minutach (rodzina) i 7 dniach (organizacja) |
+| Uwaga | kontrola czasu u dziecka jest poza zakresem (decyzja otwarta); dziennik zmian ustawień nie jest dziennikiem audytowym Nexusa — retencja `audit_log` czeka na osobną decyzję |
 
 ## 5. Braki rejestru
 
