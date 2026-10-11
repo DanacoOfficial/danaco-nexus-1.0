@@ -1,7 +1,7 @@
 import { create, fromBinary, toBinary } from '@bufbuild/protobuf';
 import { Inject, Injectable } from '@nestjs/common';
 import type { Keyring } from '@nexus/service-kit';
-import { and, asc, eq, gt, inArray, isNotNull, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, gt, inArray, isNotNull, isNull, sql } from 'drizzle-orm';
 import { randomBytes, randomUUID } from 'node:crypto';
 import { Clock } from '../common/clock.js';
 import { DATABASE, type Database } from '../database/db.js';
@@ -562,6 +562,27 @@ export class SyncService {
       .groupBy(syncEntities.dataType)
       .orderBy(asc(syncEntities.dataType));
     return rows.map((row) => ({ dataType: row.dataType, items: Number(row.items) }));
+  }
+
+  /** Browsers that registered with Sync (newest activity first), for the account panel. */
+  async syncDevices(accountId: string) {
+    return this.db
+      .select({
+        id: devices.id,
+        name: devices.name,
+        platform: devices.platform,
+        clientVersion: devices.clientVersion,
+        lastSeenAt: devices.lastSeenAt,
+      })
+      .from(devices)
+      .where(
+        and(
+          eq(devices.accountId, accountId),
+          isNotNull(devices.syncCacheGuid),
+          isNull(devices.revokedAt),
+        ),
+      )
+      .orderBy(desc(devices.lastSeenAt));
   }
 
   /** Clears the account's sync data on request from the portal (same effect as CLEAR_SERVER_DATA). */
