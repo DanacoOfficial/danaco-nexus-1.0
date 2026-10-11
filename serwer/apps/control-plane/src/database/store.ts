@@ -165,6 +165,7 @@ export class ControlPlaneStore {
          SELECT owner_subject FROM mailboxes WHERE owner_subject IS NOT NULL
          UNION SELECT owner_subject FROM domain_owners
          UNION SELECT owner_subject FROM list_owners
+         UNION SELECT owner_subject FROM external_accounts
        ) o
        LEFT JOIN mail_accounts a ON a.subject = o.owner_subject
        WHERE a.checked_at IS NULL OR a.checked_at < $1`,

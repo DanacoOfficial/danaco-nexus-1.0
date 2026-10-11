@@ -8,6 +8,7 @@ import { newDb } from 'pg-mem';
 import { createApp } from '../bootstrap.js';
 import { type AppConfig, loadConfig } from '../config.js';
 import { migrate, type SqlPool } from '../database/database.js';
+import { type ExternalMailRuntime, externalMailRuntime } from '../external-accounts/runtime.js';
 import type {
   AccessTokenCaller,
   CertificateProbe,
@@ -148,7 +149,10 @@ export function memoryPool(): SqlPool {
   return new Pool();
 }
 
-export async function createHarness(overrides: Record<string, string> = {}): Promise<Harness> {
+export async function createHarness(
+  overrides: Record<string, string> = {},
+  externalMail: Partial<ExternalMailRuntime> = {},
+): Promise<Harness> {
   const config = testConfig(overrides);
   const pool = memoryPool();
   await migrate(pool);
@@ -173,6 +177,7 @@ export async function createHarness(overrides: Record<string, string> = {}): Pro
       verifyLogoutToken: logoutTokenDouble,
       probeCertificate,
       home,
+      externalMail: { ...externalMailRuntime(config), ...externalMail },
     },
     false,
   );

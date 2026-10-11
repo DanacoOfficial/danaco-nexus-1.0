@@ -4,6 +4,7 @@ import { ControlPlaneStore } from '../database/store.js';
 import { DomainProblem, errorName } from '../problem.js';
 import { CLOCK, type Clock, HOME_ACCOUNTS, type HomeAccounts } from '../tokens.js';
 import { DomainsService } from '../domains/domains.service.js';
+import { ExternalAccountsStore } from '../external-accounts/external-accounts.store.js';
 import { MailingListsService } from '../mailing-lists/mailing-lists.service.js';
 import { MailboxesService } from './mailboxes.service.js';
 
@@ -35,6 +36,7 @@ export class AccountSyncService {
     private readonly mailboxes: MailboxesService,
     private readonly lists: MailingListsService,
     private readonly domains: DomainsService,
+    private readonly externalAccounts: ExternalAccountsStore,
   ) {}
 
   async run(): Promise<AccountSyncRun> {
@@ -46,6 +48,7 @@ export class AccountSyncService {
         const account = await this.home.bySubject(subject);
         if (account.reason === 'konto_nieznane') {
           run.removed += await this.mailboxes.removeAllOf(subject, ACTOR);
+          await this.externalAccounts.removeAllOf(subject);
           await this.removeGroupsAndDomainsOf(subject);
         }
         await this.store.markChecked(subject);
