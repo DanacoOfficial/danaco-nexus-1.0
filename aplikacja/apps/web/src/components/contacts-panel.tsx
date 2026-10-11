@@ -3,6 +3,7 @@
 import { type ContactCard, type ContactsApi, contactName } from '@nexus-mail/jmap-client';
 import { useCallback, useEffect, useState } from 'react';
 import type { MessageKey } from '../i18n/messages';
+import { panelFrame } from './panel-frame';
 
 const ADDRESS = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -12,10 +13,12 @@ export interface ContactsPanelProps {
   onClose: () => void;
   /** Changes when the data changed on another device; the panel then loads again. */
   revision?: number;
+  /** A page of the app instead of a floating window. */
+  embedded?: boolean;
 }
 
 /** The address book: search, new contacts and removal. */
-export function ContactsPanel({ t, api, revision = 0, onClose }: ContactsPanelProps) {
+export function ContactsPanel({ t, api, revision = 0, onClose, embedded }: ContactsPanelProps) {
   const [query, setQuery] = useState('');
   const [cards, setCards] = useState<ContactCard[] | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
@@ -56,9 +59,11 @@ export function ContactsPanel({ t, api, revision = 0, onClose }: ContactsPanelPr
   const input = 'rounded-lg border border-line bg-canvas px-3 py-2';
   return (
     <section
-      role="dialog"
       aria-labelledby="nm-contacts-title"
-      className="nm-enter fixed top-16 right-6 flex max-h-[80vh] w-[min(520px,calc(100vw-2rem))] flex-col gap-3 overflow-auto rounded-2xl border border-line bg-raised p-5 shadow-xl"
+      {...panelFrame(
+        embedded,
+        'nm-enter fixed top-16 right-6 flex max-h-[80vh] w-[min(520px,calc(100vw-2rem))] flex-col gap-3 overflow-auto rounded-2xl border border-line bg-raised p-5 shadow-xl',
+      )}
     >
       <h2 id="nm-contacts-title" className="text-lg font-semibold">
         {t.contacts}

@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { frameDocument, sanitizeEmailHtml } from '@nexus-mail/domain';
 import { JSDOM } from 'jsdom';
 import type { MailTokenExchange, OidcClient } from '@nexus-mail/bff';
@@ -25,7 +26,24 @@ interface BodyPart {
   name: string | null;
 }
 
+interface Person {
+  name: string | null;
+  email: string;
+}
+
+/** The only script of the print page: opens the print dialog once the page has loaded. */
+const PRINT_SOURCE = "window.addEventListener('load',function(){window.print()})";
+const PRINT_SCRIPT = {
+  source: PRINT_SOURCE,
+  hash: createHash('sha256').update(PRINT_SOURCE).digest('base64'),
+};
+
 interface RenderedEmail {
+  from?: Person[] | null;
+  to?: Person[] | null;
+  cc?: Person[] | null;
+  subject?: string | null;
+  receivedAt?: string;
   bodyValues: Record<string, { value: string }>;
   htmlBody: BodyPart[];
   textBody: BodyPart[];
@@ -72,6 +90,39 @@ async function inlineImages(
   return embedded;
 }
 
+const people = (list: Person[] | null | undefined) =>
+  escapeText(
+    (list ?? [])
+      .map((person) => (person.name ? `${person.name} <${person.email}>` : person.email))
+      .join(', '),
+  );
+
+export interface PrintLabels {
+  from: string;
+  to: string;
+  cc: string;
+  date: string;
+}
+
+export const PRINT_LABELS: Record<'pl' | 'en', PrintLabels> = {
+  pl: { from: 'Od', to: 'Do', cc: 'DW', date: 'Data' },
+  en: { from: 'From', to: 'To', cc: 'Cc', date: 'Date' },
+};
+
+/** Sender, recipients, date and subject above a printed message. */
+function printHeader(email: RenderedEmail, labels: PrintLabels): string {
+  const line = (label: string, value: string) => `<div><b>${label}:</b> ${value}</div>`;
+  return (
+    `<div style="border-bottom:1px solid #999;margin-bottom:12px;padding-bottom:8px">` +
+    `<h1 style="font-size:20px;margin:0 0 8px">${escapeText(email.subject ?? '')}</h1>` +
+    line(labels.from, people(email.from)) +
+    line(labels.to, people(email.to)) +
+    (email.cc?.length ? line(labels.cc, people(email.cc)) : '') +
+    line(labels.date, escapeText(email.receivedAt ?? '')) +
+    `</div>`
+  );
+}
+
 /** Plain-text bodies keep their line breaks and turn bare URLs into links. */
 export function textToHtml(text: string): string {
   const linked = escapeText(text).replace(/\bhttps?:\/\/[^\s<]+/g, (url) => `<a href="${url}">${url}</a>`);
@@ -89,6 +140,7 @@ export async function renderEmail(
   remote: boolean,
   theme: 'light' | 'dark',
   context: RenderContext,
+  print: PrintLabels | false = false,
 ): Promise<Response> {
   if (!context.sessionId) return new Response('Sign-in required', { status: 401 });
   let token: string;
@@ -112,7 +164,19 @@ export async function renderEmail(
           {
             accountId,
             ids: [emailId],
-            properties: ['bodyValues', 'htmlBody', 'textBody', 'attachments'],
+            properties: print
+              ? [
+                  'bodyValues',
+                  'htmlBody',
+                  'textBody',
+                  'attachments',
+                  'from',
+                  'to',
+                  'cc',
+                  'subject',
+                  'receivedAt',
+                ]
+              : ['bodyValues', 'htmlBody', 'textBody', 'attachments'],
             fetchHTMLBodyValues: true,
             fetchTextBodyValues: true,
             maxBodyValueBytes: 2_097_152,
@@ -159,17 +223,19 @@ export async function renderEmail(
   } else if (textPart?.partId) {
     body = textToHtml(email.bodyValues[textPart.partId]?.value ?? '');
   }
+  if (print) body = `${printHeader(email, print)}${body}`;
   const csp = [
     "default-src 'none'",
+    ...(print ? [`script-src 'sha256-${PRINT_SCRIPT.hash}'`] : []),
     `img-src data: blob: ${context.publicOrigin}`,
     "style-src 'unsafe-inline'",
     'font-src data:',
     "form-action 'none'",
     "base-uri 'none'",
-    "frame-ancestors 'self'",
-    'sandbox allow-popups allow-popups-to-escape-sandbox',
+    print ? "frame-ancestors 'none'" : "frame-ancestors 'self'",
+    ...(print ? [] : ['sandbox allow-popups allow-popups-to-escape-sandbox']),
   ].join('; ');
-  return new Response(frameDocument(body, context.publicOrigin, theme), {
+  return new Response(frameDocument(body, context.publicOrigin, theme, print ? PRINT_SCRIPT : undefined), {
     status: 200,
     headers: { ...HEADERS(csp), 'x-nexus-blocked-remote': String(blockedRemote) },
   });

@@ -3,6 +3,7 @@
 import type { CalendarApi, CalendarEvent } from '@nexus-mail/jmap-client';
 import { useCallback, useEffect, useState } from 'react';
 import type { MessageKey } from '../i18n/messages';
+import { panelFrame } from './panel-frame';
 
 export interface TasksPanelProps {
   t: Record<MessageKey, string>;
@@ -11,10 +12,12 @@ export interface TasksPanelProps {
   onClose: () => void;
   /** Changes when the data changed on another device; the panel then loads again. */
   revision?: number;
+  /** A page of the app instead of a floating window. */
+  embedded?: boolean;
 }
 
 /** Tasks kept in the calendars (JSCalendar `Task`): open ones first, completion and removal. */
-export function TasksPanel({ t, api, revision = 0, timeZone, onClose }: TasksPanelProps) {
+export function TasksPanel({ t, api, revision = 0, timeZone, onClose, embedded }: TasksPanelProps) {
   const [tasks, setTasks] = useState<CalendarEvent[] | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
   const [title, setTitle] = useState('');
@@ -58,9 +61,11 @@ export function TasksPanel({ t, api, revision = 0, timeZone, onClose }: TasksPan
   const input = 'rounded-lg border border-line bg-canvas px-3 py-2';
   return (
     <section
-      role="dialog"
       aria-labelledby="nm-tasks-title"
-      className="nm-enter fixed top-16 right-6 flex max-h-[80vh] w-[min(520px,calc(100vw-2rem))] flex-col gap-3 overflow-auto rounded-2xl border border-line bg-raised p-5 shadow-xl"
+      {...panelFrame(
+        embedded,
+        'nm-enter fixed top-16 right-6 flex max-h-[80vh] w-[min(520px,calc(100vw-2rem))] flex-col gap-3 overflow-auto rounded-2xl border border-line bg-raised p-5 shadow-xl',
+      )}
     >
       <h2 id="nm-tasks-title" className="text-lg font-semibold">
         {t.tasks}

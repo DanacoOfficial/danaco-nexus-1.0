@@ -2,7 +2,7 @@ import { authRoutes, readCookie, SESSION_COOKIE } from '@nexus-mail/bff';
 import { proxyAssistant } from './assistant';
 import { proxyImage } from './image-proxy';
 import { proxyJmap } from './proxy';
-import { renderEmail } from './render';
+import { PRINT_LABELS, renderEmail } from './render';
 import { runtime } from './runtime';
 import { validImageLink } from './signed-image';
 
@@ -58,6 +58,7 @@ export function render(request: Request): Promise<Response> {
       linkKey: auth.key,
       ...(fetch ? { fetch } : {}),
     },
+    query.get('print') === '1' ? PRINT_LABELS[query.get('lang') === 'en' ? 'en' : 'pl'] : false,
   );
 }
 

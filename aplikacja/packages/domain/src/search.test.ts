@@ -95,4 +95,15 @@ describe('search filter', () => {
     expect(parseSearch('larger:huge', context)).toEqual({ text: 'larger:huge' });
     expect(parseSearch('label:work', context)).toEqual({ text: 'label:work' });
   });
+
+  it('turns label: into the keyword of the category and knows pinned and snoozed', () => {
+    const labelled = {
+      ...context,
+      labelKeyword: (name: string) => (name === 'Pilne' ? '$label-pilne' : undefined),
+    };
+    expect(parseSearch('label:Pilne', labelled)).toEqual({ hasKeyword: '$label-pilne' });
+    expect(parseSearch('label:inne', labelled)).toEqual({ text: 'label:inne' });
+    expect(parseSearch('is:pinned', context)).toEqual({ hasKeyword: '$pinned' });
+    expect(parseSearch('is:snoozed', context)).toEqual({ hasKeyword: '$snoozed' });
+  });
 });

@@ -56,6 +56,12 @@ Zespół Nexus Mail (programiści i agenci) oraz bramka wydań Nexus Mail.
 | `0041-eksport-skrzynki.md` | ADR-0041: Eksport skrzynki w formacie mboxrd | zespół (git) | tak |
 | `0042-limit-skrzynek-na-przegladarke.md` | ADR-0042: Limit zakładania skrzynek na przeglądarkę (urządzenie) | zespół (git) | tak |
 | `0043-limity-wysylki-organizacji-i-skrzynek.md` | ADR-0043: Limity wysyłki organizacji i skrzynek | zespół (git) | tak |
+| `0050-edytor-html-tiptap.md` | ADR-0050: Edytor HTML wiadomości: TipTap | zespół (git) | tak |
+| `0051-dane-uzytkownika-w-skrzynce.md` | ADR-0051: Dane użytkownika webmaila przechowywane w skrzynce | zespół (git) | tak |
+| `0052-praca-offline.md` | ADR-0052: Praca offline webmaila: replika, kolejka wychodząca, service worker | zespół (git) | tak |
+| `0053-reguly-sieve-v2-i-autoresponder.md` | ADR-0053: Reguły Sieve z wieloma warunkami i autoresponder wewnętrzny/zewnętrzny | zespół (git) | tak |
+| `0054-delegacje-jmap-sharing.md` | ADR-0054: Delegacje skrzynki przez JMAP Sharing i wysyłanie w imieniu właściciela | zespół (git) | tak |
+| `0055-druk-wiadomosci-bez-skryptow-w-tresci.md` | ADR-0055: Druk wiadomości bez skryptów w treści | zespół (git) | tak |
 
 ## Sprzątanie
 

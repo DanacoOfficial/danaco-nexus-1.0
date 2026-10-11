@@ -21,7 +21,7 @@ który nie wynosi poczty poza kontrolę użytkownika.
 | Obszar | Wymagania | Realizacja |
 |---|---|---|
 | Serwer | SMTP/Submission, IMAP, POP3, JMAP, CalDAV, CardDAV, ManageSieve; DKIM (RSA+Ed25519), SPF, DMARC, ARC, MTA-STS, TLS-RPT, DANE; antyspam, antywirus; limity wysyłki | Stalwart 0.16.24 + plan (ADR-0001) |
-| Webmail | lista wirtualizowana, wątki, czytnik z bezpiecznym HTML, edytor, wyszukiwanie z operatorami, reguły Sieve, opóźniona wysyłka i cofnięcie, skróty klawiszowe, offline | `aplikacja/apps/web` (F7) |
+| Webmail | lista wirtualizowana, wątki, czytnik z bezpiecznym HTML, edytor HTML z szablonami, tożsamościami i podpisami, foldery użytkownika, kategorie, przypięcia, flagi z terminem, odkładanie, akcje zbiorcze, wyszukiwanie z operatorami (w tym `label:`), reguły Sieve z wieloma warunkami i autoresponder, delegacje i „wyślij jako”, opóźniona wysyłka i cofnięcie, potwierdzenia odczytu, druk i źródło wiadomości, skróty klawiszowe z własnymi przypisaniami, praca offline | `aplikacja/apps/web` (F7; ADR-0050…0055) |
 | Moduły | Kalendarz (iTIP/RSVP), Zadania (VTODO), Kontakty, Notatki | F8 (ADR-0002, ADR-0015) |
 | Konto | rejestracja, weryfikacja e-mail, MFA, urządzenia i sesje, usunięcie konta — w Nexus Home; skrzynka i hasła aplikacji w Account Center | Nexus Home (ADR-0031), Account Center (F6, F10) |
 | Samoobsługa | skrzynki, aliasy, grupy, własne domeny z kreatorem DNS | Account Center + control-plane (ADR-0022) |
