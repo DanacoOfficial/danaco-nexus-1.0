@@ -54,8 +54,9 @@ pyta Home kluczem aplikacji (z krótką pamięcią podręczną) przy tworzeniu s
 
 Plan, usługi, limity i saldo: `GET /api/dostep/konta/{sub}/rozliczenie` (klucz aplikacji): `plan`, `nazwa_planu`,
 `status`, `uslugi`, `krotnosc_agenta`, `limity`, `kredyty` (`saldo`, `przydzielone`, `zuzyte`). Limity planu
-(m.in. `zadania_rownolegle`, `skrzynki`, `poczta_wysylka_dzien`, `wersjonowanie`, `synchronizacja`,
-`przestrzen_mb`) egzekwuje aplikacja. **`synchronizacja` to synchronizacja plików konta z komputerem w Nexusie**;
+(`zadania_rownolegle`, `automatyzacje`, `konta`, `skrzynki`, `wersjonowanie`, `synchronizacja`,
+`przestrzen_mb`; dzienny limit wysyłki poczty jest w katalogu planów, ale nie w tej mapie, do decyzji
+o limitach planu w Nexus Mail) egzekwuje aplikacja. **`synchronizacja` to synchronizacja plików konta z komputerem w Nexusie**;
 Sync Nexus One (zakładki, hasła) i skrzynka Nexus Mail działają w każdym planie niezależnie od tego limitu.
 
 ## 4. Rozliczenie pracy: kredyty

@@ -100,7 +100,7 @@ NIP (10 cyfr z sumą kontrolną; przyjmuje myślniki, spacje i prefiks `PL`) i a
 
 `GET /api/konto/eksport` zwraca plik JSON (`Content-Disposition: attachment`, `Cache-Control: no-store`):
 profil, zgody z wersjami, subskrypcja, faktury, aplikacje zalogowane, sesje przeglądarki (adres IP i przeglądarka)
-oraz księga kredytów (do 200 ostatnich wpisów). Nie zawiera skrótu hasła ani tokenów. Dane prowadzone w samych
+oraz cała księga kredytów. Nie zawiera skrótu hasła ani tokenów. Dane prowadzone w samych
 aplikacjach (rozmowy i pliki Nexusa, dane synchronizacji Nexus One, skrzynki Nexus Mail) eksportuje aplikacja.
 
 Usunięcie konta (`DELETE /api/konto`) wymaga hasła i słowa `USUWAM`. Jest wstrzymane, dopóki plan się odnawia
