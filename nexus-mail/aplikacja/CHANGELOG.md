@@ -6,11 +6,14 @@ Format: [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/), wersjonowanie:
 
 ### Added
 
-- Logo Nexus Mail spójne ze znakiem Danaco Nexus: sygnet, logo poziome (jasne, ciemne, monochrom),
-  cztery rozważane kierunki, BIMI SVG Tiny PS, ikony Windows, macOS, Linux, Android, iOS, PWA.
+- Znak Nexus Mail: pięć kierunków do wyboru przez właściciela, generator zasobów (logo, ikony Windows, macOS, Linux,
+  Android, iOS, PWA, BIMI SVG Tiny PS) i tymczasowy kierunek neutralny w użyciu do czasu decyzji; znak nie jest wybrany.
 - Tokeny design systemu w formacie W3C z czterema motywami i automatycznym testem kontrastu.
 - Webmail: logowanie OIDC przez BFF, lista wiadomości zwinięta do wątków, czytnik z wątkiem i
   bezpiecznym renderowaniem HTML, redaktor z podpisami, załącznikami (z ponawianiem), cofaniem i
   planowaniem wysyłki, odpowiedź automatyczna, reguły wiadomości (Sieve), skróty klawiszowe.
 - Account Center: skrzynki, aliasy, grupy i domeny własne z kreatorem DNS.
 - Scenariusze E2E Playwright na żywym stosie (Stalwart, Nexus Accounts, płaszczyzna sterowania).
+- Panele (W3): znak neutralny i ikony karty w Account Center i panelu administratora (`pnpm sync-brand`), potwierdzenia
+  operacji nieodwracalnych w oknie (`ConfirmAction`), karty sekcji panelu zgodne z WAI-ARIA, ekran błędu logowania bez surowego kodu,
+  odmiana liczebników i rozmiary z `@nexus-mail/i18n`, `Tabs` pionowe, natywna lista wiadomości, skrypt motywu i `ConfirmAction` w systemie projektowym.

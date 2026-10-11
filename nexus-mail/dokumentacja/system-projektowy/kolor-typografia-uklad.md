@@ -1,6 +1,6 @@
 # Kolor, typografia i układ
 
-Wszystkie wartości pochodzą z tokenów (`aplikacja/packages/design-system/tokens`); kod komponentów nie zawiera kolorów, odstępów ani czasów wpisanych wprost.
+Wszystkie wartości pochodzą z tokenów (`aplikacja/packages/design-system/tokens`); kod komponentów nie zawiera kolorów, odstępów ani czasów wpisanych wprost; jedyny wyjątek to biały tekst awatara (`avatar.css`) na kolorach z `AVATAR_COLORS`, każdym sprawdzonym względem bieli (4,5:1).
 Nazwy zmiennych CSS: `--nm-` plus ścieżka tokenu (`theme.bg.surface` to `--nm-theme-bg-surface`).
 
 ## Role semantyczne
@@ -62,10 +62,10 @@ Interlinia: 1,25 w nagłówkach, 1,4 do 1,6 w treści. Tekst błędu i podpowied
 
 | Token | Czas | Zastosowanie |
 |---|---|---|
-| `motion.duration.instant` | 80 ms | zmiana koloru przy najechaniu |
+| `motion.duration.instant` | 80 ms | zarezerwowany dla krótkich zmian przezroczystości; zmiana koloru przy najechaniu następuje od razu, bez przejścia |
 | `fast` | 150 ms | przyciski, pola, przełączniki |
 | `normal` | 240 ms | okna, powiadomienia, panele |
 | `slow` | 360 ms | pulsowanie szkieletu |
 
-Krzywe: `standard` (zmiany stanu), `enter` (wejście), `exit` (wyjście), `emphasized` (okna i powiadomienia). Animuje się wyłącznie `transform` i `opacity`.
+Krzywe: `standard` (zmiany stanu), `enter` (wejście), `exit` (wyjście), `emphasized` (okna i powiadomienia). Animuje się wyłącznie `transform` i `opacity`; żadna reguła `transition` ani `animation` nie dotyka koloru, obramowania ani widoczności (kursor odpowiedzi asystenta mruga przez `opacity`).
 Przy `prefers-reduced-motion: reduce` czasy z tokenów są zerem, a obracanie przycisku ładowania, pulsowanie szkieletu i kursor odpowiedzi asystenta są wyłączone.

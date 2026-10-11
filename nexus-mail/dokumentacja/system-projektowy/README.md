@@ -23,7 +23,7 @@ Stan na 2026-10-11: tokeny, motywy, komponenty web i React Native, Storybook i p
 | Prymitywy | `tokens/primitives.tokens.json` (W3C DTCG) | paleta, typografia, odstępy, promienie, rozmiary kontrolek, warstwy, ruch |
 | Role semantyczne | `tokens/themes/{light,dark,amoled,midnight}.tokens.json` | tła, tekst, akcent, obramowania, tła stanów i zasłona okien; ten sam zestaw w każdym motywie |
 | Wyjścia | `scripts/build-tokens.mjs` | `dist/css/tokens.css` (zmienne `--nm-*`), `dist/ts/tokens.js`, `dist/native/tokens.js` |
-| Komponenty web | `src/web` | 19 komponentów z własnym plikiem stylu i przedrostkiem klas `nm-<komponent>-` |
+| Komponenty web | `src/web` | 24 komponenty; każdy ma własny plik stylu i przedrostek klas `nm-<komponent>-` (`ThemeSwitcher` składa się z `Select`, a wspólne klasy `nm-sr-only` i `nm-enter` mają osobne pliki) |
 | Komponenty React Native | `src/native` | odpowiedniki na tokenach `dist/native`, motyw przez `ThemeProvider` |
 | Katalog | `.storybook`, `src/**/*.stories.tsx` | stories każdego komponentu i widok „AllThemes” w czterech motywach |
 | Teksty | `packages/i18n` | klucze, liczebniki, formatowanie; etykiety komponentów (`componentLabels`) |
@@ -67,8 +67,8 @@ pnpm --filter @nexus-mail/brand build                      # zasoby znaku (rsvg-
 | Wymaganie | Stan |
 |---|---|
 | tokeny, 4 motywy, kontrast, ruch | zrobione |
-| komponenty web i React Native | zrobione; wdrożenie w aplikacjach należy do zespołów aplikacji |
-| Storybook w czterech motywach | zrobione (build sprawdzony, testy interakcji nieuruchomione) |
+| komponenty web i React Native | zrobione (w tym `ConfirmAction`, `Tabs` pionowe i natywna `MessageList`); wdrożenie w aplikacjach należy do zespołów aplikacji; Account Center i panel używają `ConfirmAction`, `Tabs`, `Logo`, `ThemeSwitcher` i `DnsRecords` |
+| Storybook w czterech motywach | zrobione: historia każdego komponentu web (build sprawdzony, testy interakcji nieuruchomione) |
 | testy wizualne | napisane, nieuruchomione, brak obrazów wzorcowych |
 | znak: kierunki, mockupy, zasoby | kierunki gotowe do wyboru; zasoby generowane po decyzji |
 | księga znaku | szkielet zasad; pełna po wyborze znaku |
