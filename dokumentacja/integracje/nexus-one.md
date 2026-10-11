@@ -1,9 +1,8 @@
 # Integracja Nexusa z przeglądarką Nexus One
 
-Stan: gałąź `nexus-one/e1-oidc` z torami E2 (`e2-api`, `e2-incognito-link`, `e2-infra`, `e2-zaleglosci`), 01.10.2026 (etapy E1, E2 i E6 po stronie API).
-Kontrakt po stronie Nexus One:
-`/danaco/nexus-one1/docs/architecture/integracja-nexus.md`. Dostawcą logowania jest Nexus Home — umowa
-kont: `repozytorium/umowy/konta/openapi.yaml`.
+Stan: 11.10.2026, gałąź `realizacja-nexus` (etapy E1, E2, E5 i E6 po stronie API oraz przenikanie N-1…N-3).
+Kontrakt po stronie Nexus One: `docs/architecture/integracja-nexus.md` w repozytorium `nexus-one`. Dostawcą
+logowania jest Nexus Home — umowa kont: `repozytorium/umowy/konta/openapi.yaml`.
 
 Przeglądarka Nexus One nie ma własnych kont, planów, chmury ani agenta: konta i plany są w Nexus Home,
 a chmura i agent w Nexusie. Logowanie to OIDC u Nexus Home, a zasoby Nexusa — asystent i chmura — przyjmują
@@ -13,13 +12,13 @@ token dostępu Home w nagłówku `Authorization: Bearer`.
 
 | Etap | API Nexusa (zasób) | Usługi Nexus One |
 |---|---|---|
-| produkcja | `https://danaco-nexus.pl` | `https://api.danaco-nexus.pl/nexus-one/sync/*` (Sync, 127.0.0.1:8960), `…/nexus-one/update/*` (127.0.0.1:8961) |
-| przedsionek | `https://test.danaco-nexus.pl` (hasło Basic Auth poza wyjątkami z rozdz. 8) | `https://test.danaco-nexus.pl/nexus-one/sync/*` (127.0.0.1:8970), `…/nexus-one/update/*` (127.0.0.1:8971) |
+| produkcja | `https://danaco-nexus.pl` | `https://api.danaco-nexus.pl/nexus-one2/konto/*` (127.0.0.1:8990), `…/nexus-one2/sync/*` (Sync, 8991), `…/nexus-one2/update/*` (8992) |
+| przedsionek | `https://test.danaco-nexus.pl` (hasło Basic Auth poza wyjątkami z rozdz. 8) | `https://test.danaco-nexus.pl/nexus-one2/konto/*` (127.0.0.1:8980), `…/nexus-one2/sync/*` (8981), `…/nexus-one2/update/*` (8982) |
 
-Prefiks `/nexus-one/sync` albo `/nexus-one/update` jest zdejmowany przed przekazaniem: serwer Sync widzi
-ścieżki od korzenia (np. `/v1/…`). Ścieżki `/wewnetrzne/*` serwera Sync nie są osiągalne z zewnątrz.
-Drugi tor budowy Nexus One ma w przedsionku `/nexus-one2/konto/*` (127.0.0.1:8980), `/nexus-one2/sync/*` (8981)
-i `/nexus-one2/update/*` (8982) z tymi samymi zasadami.
+Prefiks `/nexus-one2/konto`, `/nexus-one2/sync` albo `/nexus-one2/update` jest zdejmowany przed przekazaniem:
+serwer widzi ścieżki od korzenia (np. `/v1/…`). Ścieżki `/wewnetrzne/*` serwerów konta i Sync nie są osiągalne
+z zewnątrz. Dawny pierwszy tor (`/nexus-one/…`, porty 8960/8961 i 8970/8971) jest wycofany: brama odpowiada
+na niego 404, a porty 8960–8979 zajmują wewnętrzne metryki procesów Nexusa (`dokumentacja/eksploatacja/SKALOWANIE.md`).
 
 Chmura (WebDAV dla `/api/nexus-one/chmura/dostep`, etap E2): produkcja `https://cloud.danaco-nexus.pl`,
 przedsionek — osobny Nextcloud pod `https://test.danaco-nexus.pl/chmura` (`NEXUS_CHMURA_PUBLIC_URL` etapu,
@@ -165,8 +164,8 @@ i JSON dla administratorów IT w repozytorium Nexus One.
 ### Rodziny i organizacje (E5)
 
 Konta prowadzi Nexus Home; Nexus trzyma przynależność konta (`sub`) do rodziny albo organizacji i ustawienia
-(tabele `rodziny*`, `organizacje*`, `nadzor_zdarzenia` powstają w `create_schema`; po scaleniu gałęzi z Alembic
-wymagają migracji tworzącej te tabele). Zarządza nimi użytkownik w panelu konta Nexus Home, który woła Nexusa
+(tabele `rodziny*`, `organizacje*`, `nadzor_zdarzenia` zakłada rewizja Alembic `0004`, krok wdrożenia
+`nexus-cli schemat --migruj`). Zarządza nimi użytkownik w panelu konta Nexus Home, który woła Nexusa
 punktami wewnętrznymi `/api/wewnetrzne/konta/{sub}/…` z sekretem `X-Nexus-Home-Sekret` (plik
 `NEXUS_HOME_SEKRET_WEWNETRZNY_FILE`, domyślnie `home-sekret-wewnetrzny` w katalogu konfiguracji etapu, ten sam
 co po stronie Home). Brama publiczna zwraca 404 na `/api/wewnetrzne`. Opis punktów i błędów:
@@ -237,7 +236,8 @@ curl -s -X POST "$W/api/nexus-one/kalendarz/wydarzenia" -H "Authorization: Beare
 ### Przenikanie aplikacji: odnośniki między Nexusem a Nexus One (N-1, N-2)
 
 Lista akcji i podział zadań są w repozytorium Nexus One (`docs/integration/przenikanie-aplikacji.md`).
-Po stronie Nexusa:
+Po stronie Nexusa wykonane są wszystkie trzy zadania z tego dokumentu: N-1 (formularz z adresu), N-2 („Otwórz w
+Nexus One”) i N-3 (`POST /api/nexus-one/kalendarz/wydarzenia`):
 
 - **N-1, formularz z adresu.** `https://app.danaco-nexus.pl/m/kalendarz?nowe=1&tytul=<tytuł>&opis=<opis>` otwiera
   w Kalendarzu formularz nowego wydarzenia z wypełnionym tytułem i opisem (adres strony). Parametry pochodzą z cudzej strony,
@@ -463,19 +463,20 @@ bazą klastra Nexusa i podlega tym samym zasadom. Przedsionek (Sync 8970) potrze
 
 ## 8. Caddy
 
-Plik `repozytorium/platforma/caddy/danaco-nexus.caddy` — od 1.10.2026 zgodny co do bajtu z `/etc/caddy/witryny/danaco-nexus.caddy`
-(procedura zmian: `repozytorium/platforma/caddy/README.md`):
+Brama jest podzielona na pliki `repozytorium/platforma/caddy/*.caddy` (jeden na grupę domen: `00-nexus-wspolne`,
+`danaco-nexus-aplikacja`, `-chmura`, `-home`, `-produkty`, `-witryna`, `poczta`; procedura zmian:
+`repozytorium/platforma/caddy/README.md`). Poniższy opis wymaga potwierdzenia po wdrożeniu platformy:
 
 - domena główna: `/.well-known/openid-configuration`, `/.well-known/jwks.json` i `/oauth/*` kierowane do API
   (127.0.0.1:8930), `/oauth/*` z `X-Robots-Tag: noindex`;
 - przedsionek bez Basic Auth (Bearer i hasło dzielą nagłówek `Authorization`): `/.well-known/openid-configuration`,
-  `/.well-known/jwks.json`, `/oauth/*`, `/api/nexus-one/*`, `/nexus-one/*` oraz żądania z `Authorization: Bearer …`
+  `/.well-known/jwks.json`, `/oauth/*`, `/api/nexus-one/*` oraz żądania z `Authorization: Bearer …`
   do `/api/conversations`, `/api/runs/*` i `/api/cloud/*`, a także `/nexus-one2/*` i ścieżki chmury testowej
   z własnym uwierzytelnianiem Nextcloud (`/chmura/remote.php/*`, `/chmura/public.php/*`, `/chmura/ocs/*`,
   `/chmura/status.php`, `/chmura/login/v2/*`); reszta przedsionka zostaje za hasłem;
-- `api.danaco-nexus.pl` i przedsionek: `/nexus-one/sync/*` → Sync, `/nexus-one/update/*` → serwer aktualizacji
-  (prefiks zdejmowany; bez kompresji i buforowania, `request_body` 16 MB dla Sync; nagłówek `X-Nexus-One-Sekret`
-  od klienta usuwany, `/wewnetrzne/*` → 404), przed przekierowaniem 301.
+- `api.danaco-nexus.pl` i przedsionek: `/nexus-one2/konto/*` → fasada konta, `/nexus-one2/sync/*` → Sync,
+  `/nexus-one2/update/*` → serwer aktualizacji (prefiks zdejmowany; bez buforowania, `request_body` 16 MB dla
+  Sync; nagłówek `X-Nexus-One-Sekret` od klienta usuwany, `/wewnetrzne/*` → 404); `/nexus-one/*` → 404.
 
 ## 9. Wdrożenie i ograniczenia
 
@@ -505,4 +506,9 @@ ani nie zakłada kont próbnych.
   `{"pl.danaco.nexusone": ["AA:BB:…"]}`, odcisk SHA-256 certyfikatu podpisu z dwukropkami albo bez, a przy rotacji
   klucza lista kilku odcisków. Plik uzupełnia właściciel po dostarczeniu klucza Nexus One; bez wpisu pakiet nie
   jest wymieniony, a błędny plik daje 404 (i wpis w dzienniku), nie częściową listę. Plik odpowiada na `app.danaco-nexus.pl`
-  (Caddy przekazuje całą domenę do API); inne domeny aplikacji wymagają tej samej trasy w Caddy.
+  (Caddy przekazuje całą domenę do API). Powrót logowania Nexus One (`/oauth/nexus-one/android`) leży na domenie
+  głównej `danaco-nexus.pl`, więc Android sprawdza plik właśnie tam: brama musi kierować
+  `/.well-known/assetlinks.json` domeny głównej do API Nexusa (127.0.0.1:8930), tak jak
+  `/.well-known/openid-configuration` — zadanie dla platformy; inne domeny aplikacji wymagają tej samej trasy.
+  Wpis `pl.danaco.nexusone` dopisuje właściciel po dostarczeniu odcisków (certyfikat podpisu z Google Play i klucz
+  APK); Nexus łączy go z odciskiem `pl.danaco.nexus` w jednej odpowiedzi, a przy rotacji klucza lista ma kilka odcisków.
