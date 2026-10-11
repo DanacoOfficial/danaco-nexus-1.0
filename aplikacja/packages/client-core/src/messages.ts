@@ -217,6 +217,9 @@ export const clientPl = {
   'lock.unlock': 'Odblokuj',
   'lock.reason': 'Odblokuj Nexus Mail',
   'lock.failed': 'Nie udało się odblokować. Spróbuj ponownie.',
+  'lock.noScreenLock':
+    'To urządzenie nie ma blokady ekranu ani biometrii, więc nie można potwierdzić, kto go używa. Ustaw blokadę ekranu w systemie albo wyloguj się.',
+  'lock.signOut': 'Wyloguj',
   'push.enable': 'Włącz powiadomienia',
   'push.denied': 'Powiadomienia są wyłączone w ustawieniach systemu.',
   'push.channel': 'Nowa poczta',
@@ -450,6 +453,9 @@ export const clientEn: Record<keyof typeof clientPl, Message> = {
   'lock.unlock': 'Unlock',
   'lock.reason': 'Unlock Nexus Mail',
   'lock.failed': 'Could not unlock. Try again.',
+  'lock.noScreenLock':
+    'This device has no screen lock or biometrics, so it cannot confirm who is using it. Set a screen lock in the system or sign out.',
+  'lock.signOut': 'Sign out',
   'push.enable': 'Turn on notifications',
   'push.denied': 'Notifications are turned off in the system settings.',
   'push.channel': 'New mail',
