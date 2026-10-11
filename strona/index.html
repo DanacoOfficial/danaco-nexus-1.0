@@ -21,7 +21,9 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="color-scheme" content="light">
 <link rel="stylesheet" href="css/strona.css">
+<link rel="stylesheet" href="css/produkt-karta.css">
 <script type="module" src="js/strona.js"></script>
+<script type="module" src="js/nexus-one-stan.js"></script>
 </head>
 <body>
 <svg width="0" height="0" class="ukryte" aria-hidden="true" focusable="false">
@@ -130,8 +132,8 @@
         <li class="produkt" id="nexus-one">
           <div class="produkt__tekst">
             <div class="produkt__glowa">
-              <span class="kafel kafel--duzy" aria-hidden="true"><svg><use href="zasoby/znaki.svg#nexus-one"/></svg></span>
-              <div><p class="produkt__nazwa">Nexus One</p><span class="stan stan--przygotowanie">W przygotowaniu</span></div>
+              <span class="kafel kafel--duzy kafel--nexus-one" aria-hidden="true"><svg><use href="zasoby/znaki.svg#nexus-one"/></svg></span>
+              <div><p class="produkt__nazwa">Nexus One</p><span class="stan stan--przygotowanie" data-nexus-one-stan>W przygotowaniu</span></div>
             </div>
             <h3>Przeglądarka, która pamięta za Ciebie.</h3>
             <p class="produkt__opis">Nexus One to przeglądarka na silniku Chromium, w której logujesz się kontem Danaco Nexus. Zakładki, hasła, kolekcje i przestrzenie robocze przenoszą się między Twoimi komputerami, a asystent czeka w panelu bocznym, obok otwartej strony.</p>
@@ -139,24 +141,18 @@
               <li><svg class="ik" aria-hidden="true"><use href="#i-check"/></svg>Synchronizacja zakładek i haseł</li>
               <li><svg class="ik" aria-hidden="true"><use href="#i-check"/></svg>Hasła na serwerze tylko zaszyfrowane</li>
               <li><svg class="ik" aria-hidden="true"><use href="#i-check"/></svg>Asystent w panelu bocznym</li>
-              <li><svg class="ik" aria-hidden="true"><use href="#i-check"/></svg>Profil rodzinny z filtrem stron</li>
             </ul>
             <div class="produkt__linki">
               <a class="przycisk przycisk--drugi" href="nexus-one">Pobieranie i instrukcja<svg class="ik" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
             </div>
           </div>
-          <div class="winieta przegladarka" aria-hidden="true">
-            <div class="przegladarka__karty"><span class="przegladarka__karta przegladarka__karta--aktywna">Kazimierz Dolny — noclegi</span><span class="przegladarka__karta">Rozkład PKP</span></div>
-            <div class="przegladarka__adres"><svg class="ik"><use href="#i-lock"/></svg>kazimierz-dolny.pl/noclegi</div>
-            <div class="przegladarka__wnetrze">
-              <div class="przegladarka__strona"><b class="szeroki"></b><b></b><b class="sredni"></b><b class="waski"></b><b class="blok"></b><b class="prawie"></b></div>
-              <div class="przegladarka__panel">
-                <h4><span class="punkt-ai"></span>Asystent</h4>
-                <p>Na stronie są cztery pensjonaty z wolnym pokojem na sobotę. Najbliżej rynku: Pod Basztą, 350 m.</p>
-                <p>Zapisz w kolekcji „Weekend”</p>
-              </div>
-            </div>
-            <div class="synchro"><svg class="ik"><use href="#i-sync"/></svg>Zakładki i hasła zsynchronizowane z laptopem</div>
+          <div class="produkt-karta">
+            <h4 class="produkt-karta__tytul">Jak zacząć</h4>
+            <ol class="produkt-karta__kroki">
+              <li><strong>Pobierz Nexus One.</strong><span>Instalator dla Windows albo pakiet dla Linuksa, ze sumą kontrolną, na <a href="nexus-one">stronie produktu</a>.</span></li>
+              <li><strong>Zaloguj się kontem Danaco Nexus.</strong><span>Tym samym adresem i hasłem co w innych produktach.</span></li>
+              <li><strong>Synchronizuj.</strong><span>Zakładki i hasła przenoszą się między Twoimi komputerami.</span></li>
+            </ol>
           </div>
         </li>
 

@@ -1,6 +1,6 @@
-import { zadanie } from "./api.js";
+import { podlaczMenu, pokazStanKonta } from "./menu-sesja.js";
+import { wczytajWykaz } from "./nexus-one-wykaz.js";
 
-const ADRES_WYKAZU = "nexus-one/wydania.json";
 const NAZWY_SYSTEMOW = { windows: "Windows", debian: "Debian i Ubuntu", fedora: "Fedora i RHEL", archiwum: "Linux" };
 const FORMAT_DATY = new Intl.DateTimeFormat("pl-PL", { day: "numeric", month: "long", year: "numeric" });
 
@@ -17,45 +17,12 @@ const wykryjSystem = () => {
   return null;
 };
 
-const wczytajWykaz = async () => {
-  try {
-    const odpowiedz = await fetch(ADRES_WYKAZU, { headers: { Accept: "application/json" } });
-    if (!odpowiedz.ok) return [];
-    const dane = await odpowiedz.json();
-    return Array.isArray(dane.wersje) ? dane.wersje : [];
-  } catch {
-    return [];
-  }
-};
-
 const znajdzPlik = (wersje, rodzaj) => {
   for (const wersja of wersje) {
     const plik = (wersja.pliki || []).find((p) => p.rodzaj === rodzaj);
     if (plik) return { wersja, plik };
   }
   return null;
-};
-
-const ustawMenu = () => {
-  const menu = document.querySelector("[data-menu]");
-  const nawigacja = document.getElementById("nawigacja");
-  const przelacz = (otwarte) => {
-    menu.setAttribute("aria-expanded", String(otwarte));
-    nawigacja.classList.toggle("otwarta", otwarte);
-  };
-  menu.addEventListener("click", () => przelacz(menu.getAttribute("aria-expanded") !== "true"));
-  nawigacja.addEventListener("click", (e) => { if (e.target.closest("a")) przelacz(false); });
-  document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && nawigacja.classList.contains("otwarta")) { przelacz(false); menu.focus(); }
-  });
-};
-
-const pokazStanKonta = () => {
-  zadanie("GET", "/api/konto/sesja").then((wynik) => {
-    if (!wynik.ok || !wynik.dane || !wynik.dane.konto) return;
-    document.querySelectorAll("[data-gosc]").forEach((el) => { el.hidden = true; });
-    document.querySelectorAll("[data-zalogowany]").forEach((el) => { el.hidden = false; });
-  });
 };
 
 const ustawKarty = (domyslny) => {
@@ -175,7 +142,7 @@ const podlaczKopiowanie = () => {
 };
 
 (async () => {
-  ustawMenu();
+  podlaczMenu();
   pokazStanKonta();
   podlaczKopiowanie();
   const system = wykryjSystem();
