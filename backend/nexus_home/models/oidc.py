@@ -31,6 +31,8 @@ class OidcKod(Base):
     urzadzenie_identyfikator: Mapped[str] = mapped_column(String(64), default="")
     urzadzenie_nazwa: Mapped[str] = mapped_column(String(100), default="")
     auth_time: Mapped[datetime] = mapped_column(UtcDateTime())
+    # Sposoby uwierzytelnienia sesji, z której wydano kod (``amr``, RFC 8176), rozdzielone spacją.
+    amr: Mapped[str] = mapped_column(String(60), default="pwd")
     utworzony_at: Mapped[datetime] = mapped_column(UtcDateTime(), default=utcnow)
     wygasa_at: Mapped[datetime] = mapped_column(UtcDateTime(), index=True)
     uzyty_at: Mapped[datetime | None] = mapped_column(UtcDateTime(), nullable=True)
@@ -67,6 +69,7 @@ class OidcRodzina(Base):
     klient: Mapped[str] = mapped_column(String(40))
     zakres: Mapped[str] = mapped_column(String(300))
     auth_time: Mapped[datetime] = mapped_column(UtcDateTime())
+    amr: Mapped[str] = mapped_column(String(60), default="pwd")
     utworzona_at: Mapped[datetime] = mapped_column(UtcDateTime(), default=utcnow)
     uniewazniona_at: Mapped[datetime | None] = mapped_column(UtcDateTime(), nullable=True)
     # ponowne_uzycie | kod_ponownie | cofniecie | wylogowanie | haslo | nowe_logowanie

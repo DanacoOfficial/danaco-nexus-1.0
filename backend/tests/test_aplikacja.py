@@ -69,7 +69,11 @@ def test_aplikacja_pisze_dziennik_i_maskuje_tokeny_w_dzienniku_dostepu(tmp_path:
     )
     try:
         with TestClient(create_app(ustawienia)) as klient:
-            assert klient.get("/api/konto/stan").json() == {"registration_open": True}
+            assert klient.get("/api/konto/stan").json() == {
+                "registration_open": True,
+                "captcha_klucz": "",
+                "klucze_dostepu": False,
+            }
             logging.getLogger("nexus_home.test").warning("zapis do dziennika")
         assert "zapis do dziennika" in (tmp_path / "dane" / "logs" / "api.log").read_text(encoding="utf-8")
         assert any(isinstance(filtr, FiltrTokenowWAdresach) for filtr in dostep.filters)

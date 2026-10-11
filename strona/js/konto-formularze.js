@@ -1,25 +1,35 @@
 import { zadanie, przejdzZatwierdzony } from "./api.js";
 import { podlaczFormularz } from "./formularz.js";
 
-export function formularzLogowania(formularz, next = "") {
+// `poMfa({ wyzwanie, metody })` wywołuje się, gdy konto wymaga drugiego składnika: sesja powstaje dopiero po nim.
+export function formularzLogowania(formularz, next = "", poMfa = null) {
   podlaczFormularz(formularz, async (dane) => {
     const wynik = await zadanie("POST", "/api/konto/logowanie", { email: dane.email, password: dane.haslo, next });
     if (!wynik.ok) return { blad: wynik.komunikat };
+    if (wynik.dane.mfa && poMfa) {
+      poMfa(wynik.dane);
+      return { dalej: true };
+    }
     przejdzZatwierdzony(wynik.dane.dalej);
     return { dalej: true };
   });
 }
 
-export function formularzRejestracji(formularz, next = "") {
+// `odpowiedzCaptcha()` zwraca token Turnstile (pusty, gdy etap nie wymaga captcha); `odswiezCaptcha()` odnawia widżet po błędzie.
+export function formularzRejestracji(formularz, next = "", captcha = { odpowiedz: () => "", odswiez: () => {} }) {
   podlaczFormularz(formularz, async (dane) => {
     const wynik = await zadanie("POST", "/api/konto/rejestracja", {
       email: dane.email,
       password: dane.haslo,
       name: dane.name || "",
       zgoda: dane.zgoda === true,
+      captcha: captcha.odpowiedz(),
       next,
     });
-    if (!wynik.ok) return { blad: wynik.komunikat };
+    if (!wynik.ok) {
+      captcha.odswiez();
+      return { blad: wynik.komunikat };
+    }
     przejdzZatwierdzony(wynik.dane.dalej);
     return { dalej: true };
   });

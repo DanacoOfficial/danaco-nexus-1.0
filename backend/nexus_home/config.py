@@ -153,6 +153,18 @@ class Settings(BaseSettings):
     # właściciela o wiadomościach kont i płatności (rozdz. 3.3 planu). Włączenie zapisuje też odciski
     # urządzeń kont (``poczta.nowe_logowanie``).
     poczta_wiadomosci_dodatkowe: bool = False
+    # Drugi składnik logowania (``nexus_home.dwuetapowe``). Klucz szyfrujący sekrety TOTP (32 bajty,
+    # base64url) tworzy ``nexus-home-cli mfa-klucz utworz``; bez pliku aplikacja uwierzytelniająca nie działa.
+    mfa_klucz_plik: Path = Field(default_factory=_w_konfiguracji("sekrety/mfa-klucz"))
+    # Ważność kroku drugiego składnika po haśle i wyzwania klucza dostępu (minuty).
+    mfa_wyzwanie_minuty: int = Field(default=5, ge=1, le=30)
+    # Klucze dostępu (WebAuthn): identyfikator strony (domena) i dozwolone początki adresów.
+    # Puste — z ``public_url``.
+    webauthn_rp_id: str = ""
+    webauthn_origins: list[str] = Field(default_factory=list)
+    # Captcha Cloudflare Turnstile przy zakładaniu konta. Pusty klucz witryny wyłącza kontrolę.
+    turnstile_klucz_witryny: str = ""
+    turnstile_sekret_plik: Path = Field(default_factory=_w_konfiguracji("sekrety/turnstile-sekret"))
     raport_marzy_do: str = ""
     # Ważność odsyłacza odzyskiwania hasła (minuty).
     odzyskiwanie_minuty: int = Field(default=60, ge=5, le=24 * 60)

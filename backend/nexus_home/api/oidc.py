@@ -14,22 +14,26 @@ import re
 import uuid
 from datetime import datetime
 from typing import Any
-from urllib.parse import quote, urlencode
+from urllib.parse import parse_qsl, quote, urlencode
 
 from fastapi import APIRouter, Request
 from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse, Response
 from sqlalchemy import delete
 
 from nexus_home import dostep, konta
-from nexus_home.api.auth import LoginThrottle, client_ip, grupa_adresu, token_hash
+from nexus_home.api.auth import client_ip, grupa_adresu, token_hash
 from nexus_home.config import Settings
-from nexus_home.db import Database
+from nexus_home.db import Database, utcnow
+from nexus_home.dwuetapowe import uslugi as dwuetapowe
+from nexus_home.limity_prob import z_zadania
 from nexus_home.models.konta import PortalSession
-from nexus_home.oidc import serwis
+from nexus_home.oidc import ponowne_logowanie, serwis
 from nexus_home.oidc.klienci import KLIENCI, ZAKRESY, ZASOBY, AdresyKlienta, Klient, adresy_klienta, odbiorcy
 from nexus_home.oidc.klucze import ALGORYTM, BrakKlucza, magazyn
 from nexus_home.oidc.roszczenia import roszczenia_konta
 from nexus_home.oidc.tokeny import (
+    ACR_JEDEN_SKLADNIK,
+    ACR_WIELE_SKLADNIKOW,
     TTL_DOSTEPU,
     TYP_DOSTEPU,
     TYP_ID,
@@ -117,6 +121,8 @@ async def konfiguracja(request: Request) -> Response:
             "token_endpoint_auth_methods_supported": ["none"],
             "revocation_endpoint_auth_methods_supported": ["none"],
             "code_challenge_methods_supported": ["S256"],
+            "acr_values_supported": [ACR_WIELE_SKLADNIKOW, ACR_JEDEN_SKLADNIK],
+            "prompt_values_supported": ["none", "login"],
             "authorization_response_iss_parameter_supported": True,
             "claims_supported": [
                 "sub",
@@ -125,6 +131,8 @@ async def konfiguracja(request: Request) -> Response:
                 "exp",
                 "iat",
                 "auth_time",
+                "acr",
+                "amr",
                 "nonce",
                 "sid",
                 "email",
@@ -154,12 +162,55 @@ async def jwks(request: Request) -> Response:
     return _json({"keys": [klucz.jwk() for klucz in klucze.opublikowane()]}, naglowki=PUBLICZNE)
 
 
-async def _zalogowane_konto(request: Request) -> tuple[uuid.UUID, datetime] | None:
-    """Konto z ważnej sesji Nexus Home i chwila zalogowania tej sesji (nie ostatniego logowania konta)."""
+async def _zalogowane_konto(request: Request) -> tuple[uuid.UUID, datetime, str] | None:
+    """Konto z ważnej sesji Nexus Home, chwila zalogowania tej sesji (nie ostatniego logowania konta)
+    i sposoby uwierzytelnienia sesji (``amr``)."""
     zalogowanie = await konta.zalogowanie_sesji(request)
     if zalogowanie is not None:
-        return zalogowanie[0].id, zalogowanie[1]
+        return zalogowanie[0].id, zalogowanie[1], zalogowanie[2]
     return None
+
+
+def _wznowienie_po_logowaniu(request: Request, settings: Settings) -> str:
+    """Zapytanie ``/oauth/authorize`` po ponownym logowaniu: bez ``prompt=login``, ze znacznikiem chwili."""
+    pozostale = []
+    for nazwa, wartosc in parse_qsl(request.url.query, keep_blank_values=True):
+        if nazwa == ponowne_logowanie.PARAMETR:
+            continue
+        if nazwa == "prompt":
+            wartosc = " ".join(czesc for czesc in wartosc.split() if czesc != "login")
+            if not wartosc:
+                continue
+        pozostale.append((nazwa, wartosc))
+    pozostale.append((ponowne_logowanie.PARAMETR, ponowne_logowanie.znacznik(settings, utcnow())))
+    return f"/oauth/authorize?{urlencode(pozostale)}"
+
+
+async def _wymaga_ponownego_logowania(
+    request: Request, settings: Settings, konto: tuple[uuid.UUID, datetime, str]
+) -> bool:
+    """Czy żądanie klienta (``prompt=login``, ``max_age``, ``acr_values``) wymaga nowego logowania.
+
+    Sesja założona po chwili ze znacznika ``wymus_od`` spełnia wymóg ponownego logowania, więc ``max_age``
+    i ``prompt=login`` nie dają pętli. ``acr_values`` jest życzeniem klienta (OIDC Core §3.1.2.1): poziom
+    z wieloma składnikami wymusza logowanie tylko dla konta, które ma drugi składnik, i tylko raz; konto bez
+    niego dostaje token z faktycznym ``acr``, a decyzję podejmuje klient.
+    """
+    p = request.query_params
+    teraz = utcnow()
+    od = ponowne_logowanie.chwila_z_znacznika(settings, p.get(ponowne_logowanie.PARAMETR, ""), teraz)
+    if od is not None and konto[1] >= od:
+        return False
+    if "login" in p.get("prompt", "").split():
+        return True
+    if p.get("max_age") and (teraz - konto[1]).total_seconds() > int(p["max_age"]):
+        return True
+    if ACR_WIELE_SKLADNIKOW in p.get("acr_values", "").split() and "mfa" not in konto[2].split():
+        async with _baza(request).session() as session:
+            return await dwuetapowe.totp_wlaczone(session, konto[0]) or bool(
+                await dwuetapowe.klucze_dostepu(session, konto[0])
+            )
+    return False
 
 
 @router.get("/oauth/authorize")
@@ -196,11 +247,17 @@ async def authorize(request: Request) -> Response:
         return odmowa("invalid_request", "Nieprawidłowe code_challenge.")
     if "openid" not in zakresy or any(zakres not in ZAKRESY for zakres in zakresy):
         return odmowa("invalid_scope", "Nieznany zakres albo brak zakresu openid.")
+    prompty = p.get("prompt", "").split()
+    if "none" in prompty and len(prompty) > 1:
+        return odmowa("invalid_request", "Wartość prompt=none nie łączy się z innymi.")
+    maks_wiek = p.get("max_age", "")
+    if maks_wiek and not (maks_wiek.isascii() and maks_wiek.isdigit() and len(maks_wiek) <= 10):
+        return odmowa("invalid_request", "Parametr max_age musi być liczbą sekund.")
     konto = await _zalogowane_konto(request)
-    if konto is None:
-        if "none" in p.get("prompt", "").split():
+    if konto is None or await _wymaga_ponownego_logowania(request, settings, konto):
+        if "none" in prompty:
             return odmowa("login_required", "Wymagane logowanie.")
-        cel = f"/oauth/authorize?{request.url.query}"
+        cel = _wznowienie_po_logowaniu(request, settings)
         return RedirectResponse(f"/zaloguj?next={quote(cel, safe='')}", status_code=302, headers=BEZ_PAMIECI)
     kod = await serwis.wydaj_kod(
         _baza(request),
@@ -211,6 +268,7 @@ async def authorize(request: Request) -> Response:
         nonce=p["nonce"],
         wyzwanie=p["code_challenge"],
         auth_time=konto[1],
+        amr=konto[2],
         urzadzenie_identyfikator=p.get("device_id", ""),
         urzadzenie_nazwa=p.get("device_name", ""),
     )
@@ -239,7 +297,7 @@ async def _odpowiedz_tokenu(
     if "openid" in zakresy:
         roszczenia = await roszczenia_konta(_baza(request), rodzina.owner_id, set(zakresy))
         odpowiedz["id_token"] = id_token(
-            settings, klient.client_id, roszczenia, rodzina.id, rodzina.auth_time, wydanie.nonce
+            settings, klient.client_id, roszczenia, rodzina.id, rodzina.auth_time, wydanie.nonce, rodzina.amr
         )
     if wydanie.refresh_token:
         odpowiedz["refresh_token"] = wydanie.refresh_token
@@ -250,19 +308,19 @@ async def _odpowiedz_tokenu(
 async def token(request: Request) -> Response:
     if not wystawca(_ustawienia(request)):
         return _nieskonfigurowany()
-    limit: LoginThrottle = request.app.state.oidc_throttle
+    limit = z_zadania(request, "oidc-wymiana", NIEUDANE_WYMIANY_NA_15_MIN)
     adres_ip = grupa_adresu(client_ip(request))
     # Serwer aplikacji (witryna Nexusa) odświeża tokeny wszystkich swoich sesji z jednego adresu:
     # licznik po adresie zablokowałby wszystkich jego użytkowników naraz, więc z kluczem aplikacji go nie ma.
     if dostep.aplikacja_zadania(_ustawienia(request), request) is not None:
         return await _wymiana(request)
-    if limit.blocked(adres_ip):
+    if await limit.zablokowany(adres_ip):
         odpowiedz = _blad("temporarily_unavailable", "Zbyt wiele nieudanych prób. Spróbuj za 15 minut.", 429)
         odpowiedz.headers["Retry-After"] = "900"
         return odpowiedz
     wynik = await _wymiana(request)
     if wynik.status_code in (400, 401):
-        limit.failure(adres_ip)
+        await limit.porazka(adres_ip)
     return wynik
 
 

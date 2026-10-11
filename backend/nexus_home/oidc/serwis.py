@@ -70,6 +70,7 @@ async def wydaj_kod(
     nonce: str,
     wyzwanie: str,
     auth_time: datetime,
+    amr: str = "pwd",
     urzadzenie_identyfikator: str = "",
     urzadzenie_nazwa: str = "",
 ) -> str:
@@ -87,6 +88,7 @@ async def wydaj_kod(
                 urzadzenie_identyfikator=urzadzenie_identyfikator[:64],
                 urzadzenie_nazwa=urzadzenie_nazwa[:100],
                 auth_time=auth_time,
+                amr=amr,
                 wygasa_at=utcnow() + TTL_KODU,
             )
         )
@@ -183,6 +185,7 @@ async def wymien_kod(
                 klient=klient,
                 zakres=wpis.zakres,
                 auth_time=wpis.auth_time,
+                amr=wpis.amr,
             )
             session.add(rodzina)
             await session.flush()

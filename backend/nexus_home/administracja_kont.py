@@ -17,6 +17,7 @@ from sqlalchemy import delete, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from nexus_home.db import Database, utcnow
+from nexus_home.dwuetapowe import uslugi as dwuetapowe
 from nexus_home.models.administracja import CzynnoscAdministratora
 from nexus_home.models.konta import PortalPasswordReset, PortalSession, PortalUser
 from nexus_home.models.oidc import OidcUrzadzenie
@@ -29,6 +30,7 @@ from nexus_home.platnosci.uprawnienia import limity_uzytkownika
 CZYNNOSC_BLOKADA = "blokada"
 CZYNNOSC_ODBLOKOWANIE = "odblokowanie"
 CZYNNOSC_PLAN = "plan"
+CZYNNOSC_DRUGI_SKLADNIK = "drugi_skladnik_wylaczony"
 OSTATNIE_CZYNNOSCI = 5
 
 
@@ -84,6 +86,31 @@ async def odblokuj(database: Database, email: str, powod: str) -> str:
         konto.updated_at = utcnow()
         _wpis(session, konto.id, CZYNNOSC_ODBLOKOWANIE, {"powod": powod})
     return "Konto odblokowane. Klient zaloguje się jak zwykle."
+
+
+async def wylacz_drugi_skladnik(database: Database, email: str, powod: str) -> str:
+    """Zdejmuje drugi składnik konta (aplikację uwierzytelniającą, kody zapasowe, klucze dostępu) klientowi,
+    który stracił telefon i kody. Kończy też jego sesje i logowania aplikacji, bo ktoś mógł je przejąć."""
+    async with database.session() as session:
+        konto = await _konto(session, email)
+        stan = await dwuetapowe.stan(session, konto.id)
+        if not stan["totp_wlaczone"] and not stan["kluczy_dostepu"]:
+            raise BladAdministracji("Konto nie ma drugiego składnika.")
+        await dwuetapowe.usun_dane_konta(session, konto.id)
+        sesje = (
+            await session.execute(delete(PortalSession).where(PortalSession.user_id == konto.id))
+        ).rowcount
+        rodziny = await uniewaznij_konto(session, konto.id, "drugi_skladnik")
+        _wpis(
+            session,
+            konto.id,
+            CZYNNOSC_DRUGI_SKLADNIK,
+            {"powod": powod, "klucze_dostepu": stan["kluczy_dostepu"], "totp": stan["totp_wlaczone"]},
+        )
+    return (
+        "Drugi składnik wyłączony. Zakończone sesje przeglądarki: "
+        f"{sesje}, logowania aplikacji: {rodziny}. Klient zaloguje się hasłem i włączy go od nowa."
+    )
 
 
 async def nadaj_plan(database: Database, email: str, *, cofnij: bool) -> str:
@@ -159,6 +186,7 @@ async def pokaz(database: Database, email: str) -> str:
             )
             or 0
         )
+        drugi = await dwuetapowe.stan(session, konto.id)
     limity = await limity_uzytkownika(database, str(konto.id))
     zalogowane = len(await urzadzenia_konta(database, konto.id))
     saldo = await kredyty.stan(database, konto.id)
@@ -170,6 +198,8 @@ async def pokaz(database: Database, email: str) -> str:
         f"Adres: {konto.email} ({'potwierdzony' if konto.email_confirmed_at else 'niepotwierdzony'})",
         f"Nazwa: {konto.name or '-'}; firma: {konto.company or '-'}; NIP: {konto.nip or '-'}",
         f"Aktywne: {tak_nie[konto.active]}",
+        f"Drugi składnik: aplikacja {tak_nie[bool(drugi['totp_wlaczone'])]}, "
+        f"klucze dostępu {drugi['kluczy_dostepu']}",
         f"Założone: {konto.created_at:%Y-%m-%d %H:%M}; ostatnie logowanie: {logowanie}",
         f"Plan: {limity.nazwa_planu} ({limity.plan}); stan subskrypcji: {stan_subskrypcji}",
         f"Stripe: klient {tak_nie[bool(subskrypcja and subskrypcja.stripe_customer_id)]}, "

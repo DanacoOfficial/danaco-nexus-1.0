@@ -1,6 +1,6 @@
 """Polecenia Nexus Home: ``schemat``, ``oidc-klucze``, ``klucz-aplikacji``, ``przenies-konta``,
 ``plany-platformy``, ``platnosci``, ``usuwanie-sync``, ``poczta``, ``zmiana-dokumentow``, ``konto``,
-``kontrola``.
+``mfa-klucz``, ``kontrola``.
 
 Wyjście podaje identyfikatory kluczy (``kid``), identyfikatory obiektów Stripe i liczby wierszy — nigdy
 treści kluczy OIDC ani danych kont. Wyjątki: ``klucz-aplikacji`` drukuje nowy klucz aplikacji jeden raz,
@@ -22,6 +22,7 @@ from nexus_home import administracja_kont, sync_usuwanie
 from nexus_home.config import get_settings
 from nexus_home.db import Database
 from nexus_home.dostep import PREFIKS_KLUCZA, skrot_klucza
+from nexus_home.dwuetapowe import sekret
 from nexus_home.oidc.klienci import APLIKACJE
 from nexus_home.oidc.klucze import RETENCJA, magazyn
 from nexus_home.platnosci import marza
@@ -63,6 +64,21 @@ def _klucz_aplikacji(aplikacja: str) -> str:
         f"Klucz aplikacji (dla jej serwera, nie zostanie pokazany ponownie):\n{klucz}\n"
         f'Wpis w NEXUS_HOME_KLUCZE_APLIKACJI:\n"{aplikacja}": "{skrot_klucza(klucz)}"'
     )
+
+
+def _mfa_klucz(dzialanie: str) -> str:
+    plik = get_settings().mfa_klucz_plik
+    if dzialanie == "utworz":
+        try:
+            sekret.utworz_klucz(plik)
+        except FileExistsError:
+            return f"Klucz już istnieje: {plik} (nie nadpisano — zmiana klucza unieważniłaby sekrety kont)."
+        return f"Utworzono klucz: {plik} (prawa 0600)."
+    try:
+        sekret.wczytaj_klucz(plik)
+    except sekret.BrakKluczaMfa as blad:
+        return f"Brak poprawnego klucza: {blad}"
+    return f"Klucz jest poprawny: {plik}"
 
 
 async def _schemat() -> str:
@@ -219,6 +235,8 @@ async def _konto(dzialanie: str, email: str, powod: str, cofnij: bool) -> str:
             return await administracja_kont.blokuj(database, email, powod)
         if dzialanie == "odblokuj":
             return await administracja_kont.odblokuj(database, email, powod)
+        if dzialanie == "mfa-wylacz":
+            return await administracja_kont.wylacz_drugi_skladnik(database, email, powod)
         return await administracja_kont.nadaj_plan(database, email, cofnij=cofnij)
     finally:
         await database.close()
@@ -328,12 +346,19 @@ def main(argv: list[str] | None = None) -> int:
     konto = polecenia.add_parser(
         "konto",
         help="Konto klienta: pokaz (stan), blokuj i odblokuj (kończą sesje i logowania aplikacji), "
-        "plan (nadaje plan bez_limitu; --cofnij przywraca bezpłatny)",
+        "plan (nadaje plan bez_limitu; --cofnij przywraca bezpłatny), "
+        "mfa-wylacz (zdejmuje drugi składnik klientowi, który stracił telefon i kody zapasowe)",
     )
-    konto.add_argument("dzialanie", choices=("pokaz", "blokuj", "odblokuj", "plan"))
+    konto.add_argument("dzialanie", choices=("pokaz", "blokuj", "odblokuj", "plan", "mfa-wylacz"))
     konto.add_argument("email", help="Adres e-mail konta")
     konto.add_argument("--powod", default="", help="Powód blokady albo odblokowania (zapisany w dzienniku)")
     konto.add_argument("--cofnij", action="store_true", help="Dla plan: przywróć plan bezpłatny")
+    mfa_klucz = polecenia.add_parser(
+        "mfa-klucz",
+        help="Klucz szyfrujący sekrety aplikacji uwierzytelniających: utworz (plik 0600; istniejącego nie "
+        "nadpisuje) albo pokaz (czy plik istnieje, bez treści)",
+    )
+    mfa_klucz.add_argument("dzialanie", choices=("utworz", "pokaz"))
     polecenia.add_parser(
         "kontrola",
         help="Kontrole cykliczne: platnosci, usuwanie-sync i poczta po kolei; kod 1 przy problemie",
@@ -371,6 +396,12 @@ def main(argv: list[str] | None = None) -> int:
         return kod
     elif argumenty.command == "kontrola":
         return asyncio.run(_kontrola())
+    elif argumenty.command == "mfa-klucz":
+        try:
+            print(_mfa_klucz(argumenty.dzialanie))
+        except OSError as blad:
+            print(f"mfa-klucz: {blad.strerror or blad}", file=sys.stderr)
+            return 1
     elif argumenty.command == "konto":
         try:
             print(

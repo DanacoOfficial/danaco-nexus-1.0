@@ -10,6 +10,7 @@
 <link rel="apple-touch-icon" href="zasoby/apple-touch-icon.png">
 <link rel="stylesheet" href="css/strona.css">
 <link rel="stylesheet" href="css/konto.css">
+<link rel="stylesheet" href="komponenty/captcha-turnstile/captcha-turnstile.css">
 <script type="module" src="js/zaloz-konto.js"></script>
 </head>
 <body>
@@ -57,6 +58,7 @@
         <label class="zgoda"><input type="checkbox" name="zgoda" required aria-describedby="r-zgoda-blad"><span>Akceptuję <a href="regulamin" target="_blank" rel="noopener">regulamin</a> i <a href="prywatnosc" target="_blank" rel="noopener">politykę prywatności</a>.</span></label>
         <p class="blad" id="r-zgoda-blad"></p>
       </div>
+      <div data-komponent="captcha-turnstile" hidden></div>
       <p class="komunikat" role="alert" data-blad-formularza></p>
       <button class="przycisk przycisk--glowny" type="submit" data-zajety="Zakładam konto…">Załóż konto</button>
       <p class="link-wiersz link-wiersz--srodek">Masz już konto? <a href="zaloguj" data-link-next>Zaloguj się</a></p>
