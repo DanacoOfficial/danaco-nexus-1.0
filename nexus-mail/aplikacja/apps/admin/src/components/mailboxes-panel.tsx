@@ -1,12 +1,13 @@
 'use client';
 
+import { Button, Input } from '@nexus-mail/design-system/web';
 import { formatSize } from '@nexus-mail/i18n';
 import { useState } from 'react';
 import { AdminError, type Mailbox } from '../client/admin-client';
 import { languageOf } from '../i18n/messages';
 import { ConfirmButton } from './confirm-button';
 import { LimitsForm } from './limits-form';
-import { buttonClass, cardClass, inputClass, type SavingPanelProps } from './panel';
+import { cardClass, type SavingPanelProps } from './panel';
 import { ResourceView, useResource } from './resource';
 
 const GB = 1024 ** 3;
@@ -56,28 +57,25 @@ function MailboxCard({
               act(client.setQuota(mailbox.id, Math.round(gigabytes * GB)));
           }}
         >
-          <input
-            aria-label={`${t.quota} ${mailbox.address}`}
+          <Input
+            className="w-24"
+            label={`${t.quota} ${mailbox.address}`}
+            labelHidden
             inputMode="decimal"
-            className={`${inputClass} w-24`}
             value={quota}
             onChange={(event) => {
               setQuota(event.target.value);
             }}
           />
-          <button type="submit" className={buttonClass}>
-            {t.setQuota}
-          </button>
+          <Button type="submit">{t.setQuota}</Button>
         </form>
-        <button
-          type="button"
-          className={buttonClass}
+        <Button
           onClick={() => {
             act(client.setSuspended(mailbox.id, !mailbox.suspended));
           }}
         >
           {mailbox.suspended ? t.resumeSending : t.suspendSending}
-        </button>
+        </Button>
         {mailbox.legalHold ? (
           <ConfirmButton
             t={t}
@@ -90,15 +88,13 @@ function MailboxCard({
             }}
           />
         ) : (
-          <button
-            type="button"
-            className={buttonClass}
+          <Button
             onClick={() => {
               act(client.setLegalHold(mailbox.id, true));
             }}
           >
             {t.legalHold}
-          </button>
+          </Button>
         )}
       </div>
       <form
@@ -108,17 +104,16 @@ function MailboxCard({
           act(client.setAliases(mailbox.id, lines(aliases)));
         }}
       >
-        <input
-          aria-label={`${t.aliases} ${mailbox.address}`}
-          className={`${inputClass} min-w-64 flex-1`}
+        <Input
+          className="min-w-64 flex-1"
+          label={`${t.aliases} ${mailbox.address}`}
+          labelHidden
           value={aliases}
           onChange={(event) => {
             setAliases(event.target.value);
           }}
         />
-        <button type="submit" className={buttonClass}>
-          {t.saveAliases}
-        </button>
+        <Button type="submit">{t.saveAliases}</Button>
       </form>
       <LimitsForm
         t={t}

@@ -1,15 +1,16 @@
+import { iconLinks } from '@nexus-mail/design-system/brand-server';
 import { THEME_BOOT_SCRIPT } from '@nexus-mail/design-system/web';
 import { localeFromAcceptLanguage } from '@nexus-mail/i18n';
 import type { Metadata } from 'next';
 import { headers } from 'next/headers';
 import type { ReactNode } from 'react';
-import { iconLinks } from '../server/brand';
+import { BASE_PATH } from '../base-path';
 import './globals.css';
 
 export const metadata: Metadata = {
   title: 'Nexus Mail — administracja',
   description: 'Panel administratora Nexus Mail.',
-  icons: iconLinks(),
+  icons: iconLinks(BASE_PATH),
   referrer: 'no-referrer',
   robots: { index: false, follow: false },
 };

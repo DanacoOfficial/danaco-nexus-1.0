@@ -1,9 +1,10 @@
 'use client';
 
+import { Button } from '@nexus-mail/design-system/web';
 import type { QuarantineListing } from '../client/admin-client';
 import { count } from '../i18n/messages';
 import { ConfirmButton } from './confirm-button';
-import { buttonClass, type SavingPanelProps } from './panel';
+import type { SavingPanelProps } from './panel';
 import { ResourceView, useResource } from './resource';
 
 /** Quarantined (Junk) messages: headers only; the content is never shown (ADR-0029). */
@@ -47,15 +48,13 @@ export function QuarantinePanel({ client, organization, t, onError, onSaved }: S
                       <td>{message.subject || '—'}</td>
                       <td>{message.spamScore === null ? '—' : String(message.spamScore)}</td>
                       <td className="flex gap-2">
-                        <button
-                          type="button"
-                          className={buttonClass}
+                        <Button
                           onClick={() => {
                             act(client.releaseQuarantined(organization, message.mailboxId, message.id));
                           }}
                         >
                           {t.quarantineRelease}
-                        </button>
+                        </Button>
                         <ConfirmButton
                           t={t}
                           label={t.quarantineDelete}

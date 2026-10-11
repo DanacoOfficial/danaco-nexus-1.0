@@ -1,10 +1,10 @@
+import { readLogoMark } from '@nexus-mail/design-system/brand-server';
 import { Logo } from '@nexus-mail/design-system/web';
 import { localeFromAcceptLanguage } from '@nexus-mail/i18n';
 import { cookies, headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { COOKIES } from '../server/cookies';
 import { MailboxManager } from '../components/mailbox-manager';
-import { readLogoMark } from '../server/brand';
 import { runtime } from '../server/runtime';
 
 export const dynamic = 'force-dynamic';

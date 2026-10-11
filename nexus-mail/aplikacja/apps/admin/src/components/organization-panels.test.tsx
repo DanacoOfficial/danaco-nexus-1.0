@@ -15,6 +15,9 @@ import { SharedMailboxesPanel } from './shared-mailboxes-panel';
 const t = messages('pl');
 const HOME = 'https://home.example.com/konto';
 
+/** A required field's label ends with a mark, so such fields are found by the start of their label. */
+const startsWith = (text: string) => new RegExp(`^${text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`);
+
 afterEach(cleanup);
 
 function setup(overrides: Overrides = {}) {
@@ -307,8 +310,8 @@ describe('shared mailboxes', () => {
       <SharedMailboxesPanel client={api} organization={ORG} t={t} onError={onError} onSaved={onSaved} />,
     );
     const card = await screen.findByRole('region', { name: 'biuro@a.example' });
-    fireEvent.change(screen.getByLabelText(t.sharedLocalPart), { target: { value: ' Faktury ' } });
-    fireEvent.change(screen.getByLabelText(t.sharedDomain), { target: { value: 'A.example' } });
+    fireEvent.change(screen.getByLabelText(startsWith(t.sharedLocalPart)), { target: { value: ' Faktury ' } });
+    fireEvent.change(screen.getByLabelText(startsWith(t.sharedDomain)), { target: { value: 'A.example' } });
     fireEvent.click(screen.getAllByRole('button', { name: t.sharedCreate })[0]!);
     await waitFor(() => {
       expect(api.createSharedMailbox).toHaveBeenCalledWith(ORG, {
@@ -316,7 +319,9 @@ describe('shared mailboxes', () => {
         domain: 'a.example',
       });
     });
-    fireEvent.change(within(card).getByLabelText(t.sharedMember), { target: { value: 'Ann@a.example' } });
+    fireEvent.change(within(card).getByLabelText(startsWith(t.sharedMember)), {
+      target: { value: 'Ann@a.example' },
+    });
     fireEvent.change(within(card).getByLabelText(t.sharedRights), { target: { value: 'read-send' } });
     fireEvent.click(within(card).getByRole('button', { name: t.sharedGrant }));
     await waitFor(() => {
@@ -355,8 +360,8 @@ describe('shared mailboxes', () => {
       />,
     );
     expect(await screen.findByText(t.sharedNoMembers)).toBeTruthy();
-    fireEvent.change(screen.getByLabelText(t.sharedLocalPart), { target: { value: 'x' } });
-    fireEvent.change(screen.getByLabelText(t.sharedDomain), { target: { value: 'a.example' } });
+    fireEvent.change(screen.getByLabelText(startsWith(t.sharedLocalPart)), { target: { value: 'x' } });
+    fireEvent.change(screen.getByLabelText(startsWith(t.sharedDomain)), { target: { value: 'a.example' } });
     fireEvent.click(screen.getAllByRole('button', { name: t.sharedCreate })[0]!);
     await waitFor(() => {
       expect(empty.onError).toHaveBeenCalled();

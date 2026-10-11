@@ -289,6 +289,11 @@ export function languageOf(t: Texts): Locale {
   return languages.get(t) ?? 'pl';
 }
 
+/** The labels of the theme choice, as the design system's `AppHeader` wants them. */
+export function themeLabels(t: Texts) {
+  return { theme: t.theme, light: t.themeLight, dark: t.themeDark, amoled: t.themeAmoled, midnight: t.themeMidnight };
+}
+
 /** A text of the catalog with its `{name}` placeholders filled; numbers are formatted for the language. */
 export function format(t: Texts, key: MessageKey, params: MessageParams = {}): string {
   return formatText(languageOf(t), t[key], params);

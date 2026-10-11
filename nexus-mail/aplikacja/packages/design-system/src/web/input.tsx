@@ -4,17 +4,27 @@ import { cx } from './internal.js';
 
 export interface InputProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'size'> {
   label: string;
+  /** The label is read out but not shown. */
+  labelHidden?: boolean;
   hint?: string;
   error?: string;
   ref?: Ref<HTMLInputElement>;
 }
 
 /** Single-line text field with a visible label, optional hint and error text. */
-export function Input({ label, hint, error, id, className, required, ref, ...rest }: InputProps) {
+export function Input({ label, labelHidden, hint, error, id, className, required, ref, ...rest }: InputProps) {
   const generated = useId();
   const controlId = id ?? generated;
   return (
-    <Field id={controlId} label={label} hint={hint} error={error} required={required} className={className}>
+    <Field
+      id={controlId}
+      label={label}
+      labelHidden={labelHidden}
+      hint={hint}
+      error={error}
+      required={required}
+      className={className}
+    >
       <input
         {...rest}
         {...fieldControlProps(controlId, { hint, error })}
@@ -28,6 +38,8 @@ export function Input({ label, hint, error, id, className, required, ref, ...res
 
 export interface TextareaProps extends TextareaHTMLAttributes<HTMLTextAreaElement> {
   label: string;
+  /** The label is read out but not shown. */
+  labelHidden?: boolean;
   hint?: string;
   error?: string;
   ref?: Ref<HTMLTextAreaElement>;
@@ -36,6 +48,7 @@ export interface TextareaProps extends TextareaHTMLAttributes<HTMLTextAreaElemen
 /** Multi-line text field; rows default to three. */
 export function Textarea({
   label,
+  labelHidden,
   hint,
   error,
   id,
@@ -48,7 +61,15 @@ export function Textarea({
   const generated = useId();
   const controlId = id ?? generated;
   return (
-    <Field id={controlId} label={label} hint={hint} error={error} required={required} className={className}>
+    <Field
+      id={controlId}
+      label={label}
+      labelHidden={labelHidden}
+      hint={hint}
+      error={error}
+      required={required}
+      className={className}
+    >
       <textarea
         {...rest}
         {...fieldControlProps(controlId, { hint, error })}

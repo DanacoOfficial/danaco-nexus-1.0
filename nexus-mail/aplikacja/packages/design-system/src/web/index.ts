@@ -1,3 +1,4 @@
+export * from './app-header.js';
 export * from './assistant-panel.js';
 export * from './avatar.js';
 export * from './badge.js';
@@ -8,6 +9,7 @@ export * from './chip.js';
 export * from './confirm-action.js';
 export * from './contact-picker.js';
 export * from './dialog.js';
+export * from './dns-records-view.js';
 export * from './dns-records.js';
 export * from './editor.js';
 export * from './empty-state.js';

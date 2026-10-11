@@ -1,3 +1,4 @@
+import { Button } from '@nexus-mail/design-system/web';
 import type { MessageKey } from '../i18n/messages';
 
 /** Asks the person to confirm group members whose addresses are outside their own domains. */
@@ -30,16 +31,12 @@ export function ExternalMembersConfirmation({
         ))}
       </ul>
       <div className="flex flex-wrap gap-3">
-        <button
-          type="button"
-          className="rounded-xl bg-accent px-5 py-2 font-semibold text-on-accent"
-          onClick={onConfirm}
-        >
+        <Button variant="primary" onClick={onConfirm}>
           {t.confirmExternal}
-        </button>
-        <button type="button" className="px-3 py-2 text-muted" onClick={onCancel}>
+        </Button>
+        <Button variant="ghost" onClick={onCancel}>
           {t.cancel}
-        </button>
+        </Button>
       </div>
     </div>
   );

@@ -1,7 +1,6 @@
-import { DnsRecords, type DnsRecordsLabels, type ZoneRecord } from '@nexus-mail/design-system/web';
-import type { MessageKey } from '../i18n/messages';
+import { DnsRecords, type DnsPurpose, type ZoneRecord } from './dns-records.js';
 
-/** Message key of the heading of each purpose group. */
+/** Message key of the heading of each purpose group in an application's text catalog. */
 export const PURPOSE_KEYS = {
   ownership: 'purposeOwnership',
   'mail-routing': 'purposeMailRouting',
@@ -15,21 +14,21 @@ export const PURPOSE_KEYS = {
   bimi: 'purposeBimi',
   'certificate-authority': 'purposeCertificateAuthority',
   host: 'purposeHost',
-} as const satisfies DnsPurposeKeys;
+} as const satisfies Record<DnsPurpose, string>;
 
-type DnsPurposeKeys = Record<keyof DnsRecordsLabels['purposes'], MessageKey>;
+type PurposeKey = (typeof PURPOSE_KEYS)[DnsPurpose];
 
-/** Records of the DNS wizard in the language of the page; the list itself is the design system's `DnsRecords`. */
-export function DnsRecordsView({
-  t,
-  records,
-}: {
-  t: Record<MessageKey, string>;
-  records: readonly ZoneRecord[];
-}) {
+/** The texts of the DNS wizard; the text catalogs of the portals have these keys. */
+export type DnsRecordsTexts = Readonly<
+  Record<'recordRequired' | 'recordRecommended' | 'recordName' | 'recordValue' | 'copy' | 'copied', string> &
+    Record<PurposeKey, string>
+>;
+
+/** Records of the DNS wizard in the language of the page, with the texts read from a catalog. */
+export function DnsRecordsView({ t, records }: { t: DnsRecordsTexts; records: readonly ZoneRecord[] }) {
   const purposes = Object.fromEntries(
     Object.entries(PURPOSE_KEYS).map(([purpose, key]) => [purpose, t[key]]),
-  ) as DnsRecordsLabels['purposes'];
+  ) as Record<DnsPurpose, string>;
   return (
     <DnsRecords
       labels={{

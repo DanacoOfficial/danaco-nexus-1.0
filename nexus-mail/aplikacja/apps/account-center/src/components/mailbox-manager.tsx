@@ -1,10 +1,10 @@
 'use client';
 
+import { AppHeader, Button } from '@nexus-mail/design-system/web';
 import { type ReactNode, useCallback, useEffect, useState } from 'react';
-import { type Locale, messages } from '../i18n/messages';
+import { type Locale, messages, themeLabels } from '../i18n/messages';
 import { withBasePath } from '../base-path';
 import { problemMessage } from '../lib/problems';
-import { AppHeader } from './app-header';
 import { DomainWizard } from './domain-wizard';
 import { FirstRun } from './first-run';
 import { GroupManager } from './group-manager';
@@ -128,22 +128,21 @@ export function MailboxManager({
       >
         {t.skipToContent}
       </a>
-      <AppHeader t={t} name={name} logo={logo} />
+      <AppHeader title={t.title} user={name} logo={logo} themeLabels={themeLabels(t)} />
       <div id="nm-content" className="flex flex-col gap-6">
         {failure ? (
           <div role="alert" className="flex flex-wrap items-center gap-3 text-danger">
             <span>
               {t.error}: {failure}
             </span>
-            <button
-              type="button"
-              className="rounded-lg border border-line px-3 py-1 text-ink"
+            <Button
+              size="sm"
               onClick={() => {
                 void load();
               }}
             >
               {t.retry}
-            </button>
+            </Button>
           </div>
         ) : null}
         {overview ? content(overview) : failure ? null : <p className="text-muted">{t.loading}</p>}
@@ -158,9 +157,9 @@ export function MailboxManager({
             });
         }}
       >
-        <button type="submit" className="text-accent">
+        <Button type="submit" variant="ghost">
           {t.signOut}
-        </button>
+        </Button>
       </form>
     </main>
   );

@@ -1,5 +1,6 @@
 'use client';
 
+import { Button, Input, Select } from '@nexus-mail/design-system/web';
 import { type ReactNode, useState } from 'react';
 import type { AuditRecord, ServiceAuditEntry } from '../client/admin-client';
 import { count } from '../i18n/messages';
@@ -12,7 +13,7 @@ import {
   serviceAuditRows,
 } from '../lib/audit-filter';
 import { CsvExportButton } from './csv-export-button';
-import { buttonClass, inputClass, type PanelProps, type Texts } from './panel';
+import type { PanelProps, Texts } from './panel';
 import { ResourceView, useResource } from './resource';
 
 const at = (value: string) => value.replace('T', ' ').slice(0, 19);
@@ -30,29 +31,24 @@ function FilterBar({
   withOutcome: boolean;
 }) {
   const field = (key: 'actor' | 'operation', label: string) => (
-    <label className="flex flex-col gap-1">
-      {label}
-      <input
-        className={`${inputClass} w-44`}
-        value={filters[key]}
-        onChange={(event) => {
-          onChange({ ...filters, [key]: event.target.value });
-        }}
-      />
-    </label>
+    <Input
+      className="w-44"
+      label={label}
+      value={filters[key]}
+      onChange={(event) => {
+        onChange({ ...filters, [key]: event.target.value });
+      }}
+    />
   );
   const date = (key: 'from' | 'to', label: string) => (
-    <label className="flex flex-col gap-1">
-      {label}
-      <input
-        type="date"
-        className={inputClass}
-        value={filters[key]}
-        onChange={(event) => {
-          onChange({ ...filters, [key]: event.target.value });
-        }}
-      />
-    </label>
+    <Input
+      type="date"
+      label={label}
+      value={filters[key]}
+      onChange={(event) => {
+        onChange({ ...filters, [key]: event.target.value });
+      }}
+    />
   );
   return (
     <form
@@ -63,35 +59,31 @@ function FilterBar({
       }}
     >
       {withOutcome ? (
-        <label className="flex flex-col gap-1">
-          {t.auditOutcome}
-          <select
-            className={inputClass}
-            value={filters.outcome}
-            onChange={(event) => {
-              onChange({ ...filters, outcome: event.target.value as AuditFilters['outcome'] });
-            }}
-          >
-            <option value="">{t.auditAll}</option>
-            <option value="allowed">{t.allowed}</option>
-            <option value="denied">{t.denied}</option>
-            <option value="failed">{t.failed}</option>
-          </select>
-        </label>
+        <Select
+          label={t.auditOutcome}
+          value={filters.outcome}
+          options={[
+            { value: '', label: t.auditAll },
+            { value: 'allowed', label: t.allowed },
+            { value: 'denied', label: t.denied },
+            { value: 'failed', label: t.failed },
+          ]}
+          onChange={(event) => {
+            onChange({ ...filters, outcome: event.target.value as AuditFilters['outcome'] });
+          }}
+        />
       ) : null}
       {field('actor', t.auditActor)}
       {field('operation', t.auditOperation)}
       {date('from', t.auditFrom)}
       {date('to', t.auditTo)}
-      <button
-        type="button"
-        className={buttonClass}
+      <Button
         onClick={() => {
           onChange(NO_FILTERS);
         }}
       >
         {t.clearFilters}
-      </button>
+      </Button>
     </form>
   );
 }

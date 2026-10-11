@@ -84,6 +84,28 @@ describe('Field', () => {
   });
 });
 
+describe('hidden labels', () => {
+  it('keeps the label for assistive technology on every kind of field', () => {
+    render(
+      <>
+        <Input label="Szukaj" labelHidden />
+        <Textarea label="Treść" labelHidden />
+        <Select label="Rola" labelHidden options={[{ value: 'a', label: 'A' }]} />
+      </>,
+    );
+    for (const name of ['Szukaj', 'Treść', 'Rola']) {
+      expect(screen.getByLabelText(name)).toBeTruthy();
+      expect(document.querySelector(`label.nm-sr-only`)).toBeTruthy();
+    }
+    expect(document.querySelectorAll('label.nm-sr-only')).toHaveLength(3);
+  });
+
+  it('shows the label unless it is hidden', () => {
+    render(<Input label="Imię" />);
+    expect(document.querySelector('label.nm-sr-only')).toBeNull();
+  });
+});
+
 describe('Input and Textarea', () => {
   it('labels the control and links hint and error', () => {
     render(<Input label="E-mail" hint="Podpowiedź" error="Błąd" />);

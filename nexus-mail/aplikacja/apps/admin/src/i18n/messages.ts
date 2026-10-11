@@ -89,7 +89,14 @@ const pl = {
   suspendSending: 'Wstrzymaj wysyłkę',
   resumeSending: 'Wznów wysyłkę',
   newMailbox: 'Nowa skrzynka dla konta Nexus',
-  accountId: 'Identyfikator konta Nexus',
+  accountEmail: 'Adres e-mail konta Nexus',
+  accountFind: 'Znajdź konto',
+  accountSearching: 'Szukanie konta…',
+  accountFound: 'Konto znalezione',
+  accountDisabled: 'Konto jest wyłączone, więc nie można dla niego założyć skrzynki.',
+  accountNotFound: 'Nie ma konta Nexus z takim adresem e-mail.',
+  accountInvalid: 'Wpisz poprawny adres e-mail, na przykład anna@firma.pl.',
+  accountError: 'Nie udało się sprawdzić konta. Spróbuj ponownie za chwilę.',
   localPart: 'Nazwa (przed @)',
   domain: 'Domena',
   displayName: 'Wyświetlana nazwa',
@@ -240,6 +247,10 @@ const pl = {
   signInExpired: 'Logowanie trwało zbyt długo. Zaloguj się jeszcze raz.',
   signInDenied: 'Logowanie zostało odrzucone. Zaloguj się jeszcze raz albo sprawdź, czy konto ma dostęp do poczty.',
   signInFailed: 'Nie udało się dokończyć logowania. Spróbuj ponownie, a jeśli to się powtórzy, zgłoś to administratorowi.',
+  traceCsvFile: 'slad-wiadomosci.csv',
+  traceMessageId: 'Identyfikator wiadomości',
+  traceQueueId: 'Identyfikator w kolejce',
+  traceHost: 'Serwer',
   close: 'Zamknij',
   confirmIrreversible: 'Tej operacji nie można cofnąć.',
   confirmGroupTitle: 'Usunąć grupę?',
@@ -349,7 +360,14 @@ const en: Messages = {
   suspendSending: 'Stop sending',
   resumeSending: 'Allow sending',
   newMailbox: 'New mailbox for a Nexus account',
-  accountId: 'Nexus account identifier',
+  accountEmail: 'E-mail address of the Nexus account',
+  accountFind: 'Find account',
+  accountSearching: 'Looking for the account…',
+  accountFound: 'Account found',
+  accountDisabled: 'The account is disabled, so no mailbox can be created for it.',
+  accountNotFound: 'There is no Nexus account with this e-mail address.',
+  accountInvalid: 'Enter a valid e-mail address, for example anna@example.com.',
+  accountError: 'The account could not be checked. Try again in a moment.',
   localPart: 'Name (before @)',
   domain: 'Domain',
   displayName: 'Display name',
@@ -499,6 +517,10 @@ const en: Messages = {
   signInExpired: 'Signing in took too long. Please sign in again.',
   signInDenied: 'The sign-in was refused. Sign in again or check that the account has access to mail.',
   signInFailed: 'The sign-in could not be completed. Try again, and tell the administrator if it keeps happening.',
+  traceCsvFile: 'message-trace.csv',
+  traceMessageId: 'Message ID',
+  traceQueueId: 'Queue ID',
+  traceHost: 'Host',
   close: 'Close',
   confirmIrreversible: 'This cannot be undone.',
   confirmGroupTitle: 'Delete the group?',
@@ -533,6 +555,11 @@ export function messages(locale: Locale): Messages {
 /** Language of a catalog obtained from `messages`; Polish for any other object. */
 export function languageOf(t: Messages): Locale {
   return languages.get(t) ?? 'pl';
+}
+
+/** The labels of the theme choice, as the design system's `AppHeader` wants them. */
+export function themeLabels(t: Messages) {
+  return { theme: t.theme, light: t.themeLight, dark: t.themeDark, amoled: t.themeAmoled, midnight: t.themeMidnight };
 }
 
 /** A text of the catalog with its `{name}` placeholders filled; numbers are formatted for the language. */

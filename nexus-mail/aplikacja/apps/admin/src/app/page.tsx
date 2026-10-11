@@ -1,9 +1,9 @@
+import { readLogoMark } from '@nexus-mail/design-system/brand-server';
 import { Logo } from '@nexus-mail/design-system/web';
 import { localeFromAcceptLanguage } from '@nexus-mail/i18n';
 import { cookies, headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { AdminApp } from '../components/admin-app';
-import { readLogoMark } from '../server/brand';
 import { COOKIES } from '../server/cookies';
 import { runtime } from '../server/runtime';
 

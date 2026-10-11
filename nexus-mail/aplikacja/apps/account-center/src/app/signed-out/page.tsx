@@ -1,10 +1,9 @@
+import { readLogoMark } from '@nexus-mail/design-system/brand-server';
 import { Logo } from '@nexus-mail/design-system/web';
-import { localeFromAcceptLanguage } from '@nexus-mail/i18n';
+import { localeFromAcceptLanguage, signInFailureText } from '@nexus-mail/i18n';
 import { headers } from 'next/headers';
 import { withBasePath } from '../../base-path';
 import { messages } from '../../i18n/messages';
-import { signInFailureText } from '../../lib/sign-in-failure';
-import { readLogoMark } from '../../server/brand';
 
 export const dynamic = 'force-dynamic';
 

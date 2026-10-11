@@ -53,6 +53,24 @@ export function formatText(locale: Locale, template: string, params: MessagePara
   return interpolate(template, params, translatorFor(locale));
 }
 
+/** The three sentences of the sign-in error page, written by the application in its language. */
+export interface SignInFailureTexts {
+  signInExpired: string;
+  signInDenied: string;
+  signInFailed: string;
+}
+
+/**
+ * The sentence for the sign-in error page. The `reason` of the address is only a code of the sign-in
+ * flow (`OidcError.code`) that picks one of the application's own sentences; an unknown code, or any text a
+ * link might carry, gets the general sentence and is never shown.
+ */
+export function signInFailureText(texts: SignInFailureTexts, reason: string | null | undefined): string {
+  if (reason === 'login_expired') return texts.signInExpired;
+  if (reason === 'access_denied') return texts.signInDenied;
+  return texts.signInFailed;
+}
+
 /** File or mailbox size with binary steps and one decimal below ten units: 1,2 MB, 48 KB. */
 export function formatSize(locale: Locale, bytes: number): string {
   return translatorFor(locale).formatBytes(bytes);

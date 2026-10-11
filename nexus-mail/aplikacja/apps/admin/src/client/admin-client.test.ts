@@ -26,6 +26,7 @@ describe('AdminClient', () => {
     await api.createGroup(ORG, 'a.example', 'sales', []);
     await api.setGroupMembers(ORG, 'a.example', 'l 1', []);
     await api.deleteGroup(ORG, 'a.example', 'l1');
+    await api.lookupAccount(ORG, 'ewa+x@example.com');
     await api.mailboxes(ORG, 'u1');
     await api.createMailbox(ORG, 'u1', { localPart: 'ewa', domain: 'a.example' });
     await api.deleteMailbox('m 1');
@@ -87,6 +88,7 @@ describe('AdminClient', () => {
       `POST ${org}/domains/a.example/lists`,
       `PUT ${org}/domains/a.example/lists/l%201/recipients`,
       `DELETE ${org}/domains/a.example/lists/l1`,
+      `GET ${org}/accounts/lookup?email=ewa%2Bx%40example.com`,
       `GET ${org}/users/u1/mailboxes`,
       `POST ${org}/users/u1/mailboxes`,
       'DELETE /admin/api/admin/mailboxes/m%201',

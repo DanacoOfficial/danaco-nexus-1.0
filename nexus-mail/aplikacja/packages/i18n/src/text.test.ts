@@ -6,6 +6,7 @@ import {
   formatText,
   localeFromAcceptLanguage,
   parseAcceptLanguage,
+  signInFailureText,
 } from './index.js';
 
 describe('Accept-Language', () => {
@@ -25,6 +26,21 @@ describe('Accept-Language', () => {
     expect(localeFromAcceptLanguage('en;q=0.5, pl')).toBe('pl');
     expect(localeFromAcceptLanguage('de, fr')).toBe('pl');
     expect(localeFromAcceptLanguage(null)).toBe('pl');
+  });
+});
+
+describe('signInFailureText', () => {
+  const texts = { signInExpired: 'wygasło', signInDenied: 'odrzucone', signInFailed: 'nie udało się' };
+
+  it('explains the refusals a person can act on', () => {
+    expect(signInFailureText(texts, 'login_expired')).toBe('wygasło');
+    expect(signInFailureText(texts, 'access_denied')).toBe('odrzucone');
+  });
+
+  it('uses the general sentence for technical codes and for text carried by a link', () => {
+    for (const reason of ['missing_code', 'state_mismatch', 'token_error', '', null, undefined, '__proto__', 'Zadzwoń pod 600 000 000']) {
+      expect(signInFailureText(texts, reason)).toBe('nie udało się');
+    }
   });
 });
 

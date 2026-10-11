@@ -1,8 +1,9 @@
 'use client';
 
+import { Button, Input } from '@nexus-mail/design-system/web';
 import { useEffect, useState } from 'react';
 import { LimitsForm } from './limits-form';
-import { cardClass, inputClass, primaryButtonClass, type SavingPanelProps } from './panel';
+import { cardClass, type SavingPanelProps } from './panel';
 import { ResourceView, useResource } from './resource';
 
 /** Mail retention of the organization; legal hold is set per mailbox (Users). */
@@ -33,22 +34,20 @@ function Retention({ client, organization, t, onError, onSaved }: SavingPanelPro
               }, onError);
             }}
           >
-            <label className="flex flex-col gap-1">
-              {t.retentionDays}
-              <input
-                type="number"
-                min={1}
-                max={3650}
-                className={`${inputClass} w-32`}
-                value={days}
-                onChange={(event) => {
-                  setDays(event.target.value);
-                }}
-              />
-            </label>
-            <button type="submit" className={primaryButtonClass}>
+            <Input
+              className="w-32"
+              label={t.retentionDays}
+              type="number"
+              min={1}
+              max={3650}
+              value={days}
+              onChange={(event) => {
+                setDays(event.target.value);
+              }}
+            />
+            <Button type="submit" variant="primary">
               {t.saveRetention}
-            </button>
+            </Button>
           </form>
         )}
       </ResourceView>

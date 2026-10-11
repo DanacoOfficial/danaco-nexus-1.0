@@ -24,9 +24,9 @@ describe('alias editor', () => {
     const onChange = vi.fn();
     render(<AliasEditor t={t} mailboxId="m 1" aliases={['ewa@example.com']} onChange={onChange} />);
 
-    fireEvent.submit(screen.getByPlaceholderText(t.newAlias).closest('form')!);
+    fireEvent.submit(screen.getByLabelText(t.newAlias).closest('form')!);
     expect(fetchMock).not.toHaveBeenCalled();
-    fireEvent.change(screen.getByPlaceholderText(t.newAlias), { target: { value: ' biuro@example.com ' } });
+    fireEvent.change(screen.getByLabelText(t.newAlias), { target: { value: ' biuro@example.com ' } });
     fireEvent.click(screen.getByRole('button', { name: t.addAlias }));
     await waitFor(() => {
       expect(onChange).toHaveBeenCalledWith(['ewa@example.com', 'biuro@example.com']);
@@ -38,7 +38,7 @@ describe('alias editor', () => {
       expect(onChange).toHaveBeenLastCalledWith([]);
     });
 
-    fireEvent.change(screen.getByPlaceholderText(t.newAlias), { target: { value: 'x' } });
+    fireEvent.change(screen.getByLabelText(t.newAlias), { target: { value: 'x' } });
     fireEvent.click(screen.getByRole('button', { name: t.addAlias }));
     expect(await screen.findByText('Osiągnięto limit aliasów (50).')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: t.addAlias }));

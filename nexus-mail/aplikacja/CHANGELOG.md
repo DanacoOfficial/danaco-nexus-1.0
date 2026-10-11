@@ -17,3 +17,5 @@ Format: [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/), wersjonowanie:
 - Panele (W3): znak neutralny i ikony karty w Account Center i panelu administratora (`pnpm sync-brand`), potwierdzenia
   operacji nieodwracalnych w oknie (`ConfirmAction`), karty sekcji panelu zgodne z WAI-ARIA, ekran błędu logowania bez surowego kodu,
   odmiana liczebników i rozmiary z `@nexus-mail/i18n`, `Tabs` pionowe, natywna lista wiadomości, skrypt motywu i `ConfirmAction` w systemie projektowym.
+- Panele (W3, uzupełnienie): przyciski, pola i listy wyboru z systemu projektowego, wspólny `AppHeader`, `DnsRecordsView`, strona serwerowa
+  zasobów znaku i tekst ekranu błędu logowania w pakietach; „Nowa skrzynka” w panelu znajduje konto po adresie e-mail; testy proxy paneli w pokryciu.

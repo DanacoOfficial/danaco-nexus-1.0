@@ -1,9 +1,10 @@
 'use client';
 
+import { Button, Input, Select } from '@nexus-mail/design-system/web';
 import { useState } from 'react';
 import type { SharedMailbox, SharedRights } from '../client/admin-client';
 import { ConfirmButton } from './confirm-button';
-import { buttonClass, cardClass, inputClass, primaryButtonClass, type SavingPanelProps } from './panel';
+import { cardClass, type SavingPanelProps } from './panel';
 import { ResourceView, useResource } from './resource';
 
 const RIGHTS_LABELS = { read: 'sharedRead', 'read-send': 'sharedReadSend' } as const;
@@ -51,31 +52,25 @@ export function SharedMailboxesPanel({ client, organization, t, onError, onSaved
           );
         }}
       >
-        <label className="flex flex-col gap-1">
-          {t.sharedLocalPart}
-          <input
-            className={inputClass}
-            value={localPart}
-            required
-            onChange={(event) => {
-              setLocalPart(event.target.value);
-            }}
-          />
-        </label>
-        <label className="flex flex-col gap-1">
-          {t.sharedDomain}
-          <input
-            className={inputClass}
-            value={domain}
-            required
-            onChange={(event) => {
-              setDomain(event.target.value);
-            }}
-          />
-        </label>
-        <button type="submit" className={primaryButtonClass}>
+        <Input
+          label={t.sharedLocalPart}
+          value={localPart}
+          required
+          onChange={(event) => {
+            setLocalPart(event.target.value);
+          }}
+        />
+        <Input
+          label={t.sharedDomain}
+          value={domain}
+          required
+          onChange={(event) => {
+            setDomain(event.target.value);
+          }}
+        />
+        <Button type="submit" variant="primary">
           {t.sharedCreate}
-        </button>
+        </Button>
       </form>
       <ResourceView state={state} t={t} onRetry={reload}>
         {(mailboxes: SharedMailbox[]) => (
@@ -132,42 +127,35 @@ export function SharedMailboxesPanel({ client, organization, t, onError, onSaved
                     );
                   }}
                 >
-                  <label className="flex flex-col gap-1">
-                    {t.sharedMember}
-                    <input
-                      className={inputClass}
-                      type="email"
-                      required
-                      value={grant(mailbox.id).address}
-                      onChange={(event) => {
-                        const address = event.target.value;
-                        setGrants((current) => ({
-                          ...current,
-                          [mailbox.id]: { ...grant(mailbox.id), address },
-                        }));
-                      }}
-                    />
-                  </label>
-                  <label className="flex flex-col gap-1">
-                    {t.sharedRights}
-                    <select
-                      className={inputClass}
-                      value={grant(mailbox.id).rights}
-                      onChange={(event) => {
-                        const rights = event.target.value as SharedRights;
-                        setGrants((current) => ({
-                          ...current,
-                          [mailbox.id]: { ...grant(mailbox.id), rights },
-                        }));
-                      }}
-                    >
-                      <option value="read">{t.sharedRead}</option>
-                      <option value="read-send">{t.sharedReadSend}</option>
-                    </select>
-                  </label>
-                  <button type="submit" className={buttonClass}>
-                    {t.sharedGrant}
-                  </button>
+                  <Input
+                    label={t.sharedMember}
+                    type="email"
+                    required
+                    value={grant(mailbox.id).address}
+                    onChange={(event) => {
+                      const address = event.target.value;
+                      setGrants((current) => ({
+                        ...current,
+                        [mailbox.id]: { ...grant(mailbox.id), address },
+                      }));
+                    }}
+                  />
+                  <Select
+                    label={t.sharedRights}
+                    value={grant(mailbox.id).rights}
+                    options={[
+                      { value: 'read', label: t.sharedRead },
+                      { value: 'read-send', label: t.sharedReadSend },
+                    ]}
+                    onChange={(event) => {
+                      const rights = event.target.value as SharedRights;
+                      setGrants((current) => ({
+                        ...current,
+                        [mailbox.id]: { ...grant(mailbox.id), rights },
+                      }));
+                    }}
+                  />
+                  <Button type="submit">{t.sharedGrant}</Button>
                 </form>
               </section>
             ))}
