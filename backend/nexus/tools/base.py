@@ -84,6 +84,15 @@ class ToolResult:
     files: list[OutputFile] = field(default_factory=list)
 
 
+def _sciezka_z_argumentu(argument: str) -> Path | None:
+    """Istniejąca bezwzględna ścieżka z argumentu programu (``/plik`` albo ``--opcja=/plik``)."""
+    kandydat = argument.split("=", 1)[1] if argument.startswith("-") and "=" in argument else argument
+    if not kandydat.startswith("/"):
+        return None
+    sciezka = Path(kandydat)
+    return sciezka if sciezka.exists() else None
+
+
 class ToolContext:
     """Środowisko wykonania narzędzia w ramach jednego przebiegu agenta."""
 
@@ -99,6 +108,7 @@ class ToolContext:
         mark_indexed: Callable[[uuid.UUID], None] | None = None,
         zdarzenie: Callable[[str, dict[str, Any]], None] | None = None,
         sprawdz_publikacje: Callable[[str], None] | None = None,
+        audyt: Callable[[str, str, str, dict[str, Any]], None] | None = None,
         opis_przed_uzyciem: bool = False,
     ) -> None:
         self.settings = settings
@@ -118,6 +128,9 @@ class ToolContext:
         # serwer MCP, który ma bazę danych. Bez niej (testy, moduły okna) kontroli nie ma tutaj —
         # i tak wykonuje ją trasa publikacji.
         self._sprawdz_publikacje = sprawdz_publikacje
+        # Zapis do dziennika audytowego (``nexus.audyt``) podaje serwer MCP, który ma bazę danych;
+        # moduły okna i testy go nie mają, więc zapis jest wtedy pominięty.
+        self._audyt = audyt
         settings.work_dir.mkdir(parents=True, exist_ok=True)
         self.work_dir = Path(tempfile.mkdtemp(prefix=f"run_{run_id.hex[:8]}_", dir=settings.work_dir))
 
@@ -150,6 +163,13 @@ class ToolContext:
         if self._sprawdz_publikacje is not None:
             self._sprawdz_publikacje(adres)
 
+    def zapisz_audyt(
+        self, dzialanie: str, przedmiot: str = "", wynik: str = "ok", szczegoly: dict[str, Any] | None = None
+    ) -> None:
+        """Dopisuje do dziennika audytowego działanie wykonane przez agenta w tym przebiegu."""
+        if self._audyt is not None:
+            self._audyt(dzialanie, przedmiot, wynik, szczegoly or {})
+
     def mark_indexed(self, file_id: uuid.UUID) -> None:
         """Odnotowuje zaindeksowanie pliku w bazie wiedzy."""
         if self._mark_indexed is not None:
@@ -159,6 +179,71 @@ class ToolContext:
         """Przerywa pracę, gdy użytkownik anulował zadanie."""
         if self.cancel.is_set():
             raise ToolCancelled
+
+    def _limity_prlimit(self, timeout: int) -> list[str]:
+        """Argumenty ``prlimit`` z limitami zasobów jednego wywołania (puste, gdy brak programu)."""
+        ustawienia = self.settings
+        limity = [
+            "--core=0:0",
+            f"--cpu={max(1, timeout) * max(1, ustawienia.narzedzia_cpu_mnoznik)}",
+            f"--fsize={ustawienia.narzedzia_limit_pliku_mb * 1024 * 1024}",
+            f"--nofile={ustawienia.narzedzia_limit_plikow}",
+        ]
+        if ustawienia.narzedzia_limit_pamieci_mb > 0:
+            limity.append(f"--as={ustawienia.narzedzia_limit_pamieci_mb * 1024 * 1024}")
+        return limity
+
+    def _ogranicz(
+        self,
+        executable: str,
+        arguments: list[str],
+        timeout: int,
+        cwd: Path | None,
+        env: dict[str, str] | None,
+    ) -> tuple[list[str], dict[str, str] | None]:
+        """Polecenie z limitami zasobów (``prlimit``) i, gdy włączona, izolacją plikową (``bwrap``).
+
+        Polecenie już zamknięte w ``bwrap`` przez wywołującego dostaje tylko limity z zewnątrz —
+        limity dziedziczy cały proces potomny. Izolacja pokazuje programowi łańcuch narzędzi
+        i ``/usr`` tylko do odczytu, katalog roboczy przebiegu do zapisu oraz istniejące pliki i
+        katalogi wskazane w argumentach, tylko do odczytu; reszty dysku serwera program nie widzi.
+        """
+        from nexus.agent import piaskownica
+
+        wywolanie = [executable, *arguments]
+        if shutil.which(executable) is None:
+            # Brak programu zgłasza ``Popen`` (FileNotFoundError) czytelnym komunikatem dla modelu.
+            return wywolanie, env
+        if Path(piaskownica.PRLIMIT).is_file():
+            wywolanie = [piaskownica.PRLIMIT, *self._limity_prlimit(timeout), "--", *wywolanie]
+        gotowe = Path(executable).name == "bwrap"
+        if self.settings.narzedzia_izolacja != "wlaczona" or gotowe:
+            return wywolanie, env
+        if not piaskownica.dostepna():
+            raise ToolError("Izolacja narzędzi jest włączona, a piaskownica (bwrap) nie działa na serwerze.")
+        katalog = (cwd or self.work_dir).resolve()
+        wejscia = tuple(
+            dict.fromkeys(
+                sciezka
+                for sciezka in (_sciezka_z_argumentu(argument) for argument in arguments)
+                if sciezka is not None
+                and sciezka.resolve() != Path("/")
+                and not sciezka.resolve().is_relative_to(self.work_dir.resolve())
+            )
+        )
+        obce_cwd = () if katalog.is_relative_to(self.work_dir.resolve()) else (katalog,)
+        zapis = (self.work_dir.resolve(),)
+        polecenie = piaskownica.polecenie(
+            piaskownica.znajdz_bwrap(),
+            wywolanie,
+            cwd=katalog,
+            zapis=zapis,
+            odczyt=obce_cwd,
+            siec=self.settings.narzedzia_siec,
+            srodowisko_procesu=piaskownica.srodowisko({**(env or {})}, dom=str(zapis[0])),
+            pliki_tylko_odczyt=wejscia,
+        )
+        return polecenie, piaskownica.srodowisko_bwrap()
 
     def run_command(
         self,
@@ -179,9 +264,10 @@ class ToolContext:
         """
         self.check_cancelled()
         executable = shutil.which(arguments[0]) or arguments[0]
+        uruchomienie, env = self._ogranicz(executable, arguments[1:], timeout, cwd, env)
         try:
             process = subprocess.Popen(
-                [executable, *arguments[1:]],
+                uruchomienie,
                 stdin=subprocess.PIPE if wejscie is not None else None,
                 stdout=subprocess.PIPE,
                 stderr=subprocess.PIPE,

@@ -117,6 +117,11 @@ class DeviceToken(Base):
     # Sesja okna aplikacji, która założyła klucz dla siebie; cofnięcie klucza kończy też tę sesję,
     # inaczej zgubiony telefon zakładałby sobie nowy klucz. Pusta dla kluczy innych urządzeń.
     sesja_hash: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    # Termin ważności klucza; po nim klucz jest odrzucany (401). Pusty tylko wtedy, gdy instalacja
+    # wydaje klucze bez terminu (``NEXUS_KLUCZ_URZADZENIA_WAZNOSC_DNI=0``).
+    expires_at: Mapped[datetime | None] = mapped_column(UtcDateTime(), nullable=True)
+    # Zakresy klucza oddzielone spacją (``nexus.api.zakresy``); ustalane przy wydaniu z rodzaju urządzenia.
+    scope: Mapped[str] = mapped_column(String(200), default="")
 
 
 class Conversation(Base):

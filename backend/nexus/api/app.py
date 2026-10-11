@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import hashlib
 import logging
 import signal
 from collections.abc import AsyncIterator
@@ -34,6 +35,7 @@ from nexus.home.asystent import WymaganyPlanZAsystentem
 from nexus.home.usluga import OdmowaUslugi
 from nexus.knowledge import baza_wiedzy
 from nexus.limit_strumieni import LimitStrumieni
+from nexus.limit_zadan import LimitZadan
 from nexus.logging_setup import configure_logging, maskuj_tokeny_w_dzienniku_dostepu
 from nexus.portal.kanaly import PRZENIESIONE_DO_HOME, host_aplikacji
 from nexus.portal.ustawienia import portal_settings
@@ -161,6 +163,32 @@ class SecurityHeaders(BaseHTTPMiddleware):
         return response
 
 
+#: Adresy sond dostępności: nie podlegają ograniczeniu częstości.
+BEZ_LIMITU_ZADAN = frozenset({"/api/health", "/api/ready"})
+
+
+class OgraniczenieCzestosci(BaseHTTPMiddleware):
+    """Ogranicza częstość żądań do ``/api/`` (``nexus.limit_zadan``); ponad limit — 429 z ``Retry-After``."""
+
+    async def dispatch(self, request: Request, call_next: RequestResponseEndpoint) -> Response:
+        limit: LimitZadan | None = getattr(request.app.state, "limit_zadan", None)
+        sciezka = request.url.path
+        if limit is None or not sciezka.startswith("/api/") or sciezka in BEZ_LIMITU_ZADAN:
+            return await call_next(request)
+        poswiadczenie = request.headers.get("authorization", "") or request.cookies.get(
+            request.app.state.settings.cookie_name, ""
+        )
+        skrot = hashlib.sha256(poswiadczenie.encode("utf-8")).hexdigest()[:24] if poswiadczenie else ""
+        czekaj = await limit.sprawdz(skrot, auth.client_ip(request))
+        if czekaj:
+            return JSONResponse(
+                {"detail": "Zbyt wiele żądań. Spróbuj ponownie za chwilę."},
+                status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+                headers={"Retry-After": str(czekaj), "Cache-Control": "no-store"},
+            )
+        return await call_next(request)
+
+
 class TrasaStronAplikacji(APIRoute):
     """Zapas stron aplikacji (``/{path:path}``) z pominięciem adresów pod ``/api/``.
 
@@ -261,6 +289,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         app.state.limit_strumieni = LimitStrumieni(settings)
         app.state.zamykanie = asyncio.Event()
         _zglos_zamykanie_przy_sigterm(app)
+        app.state.limit_zadan = LimitZadan(settings)
         app.state.voice = utworz_mowe(settings)
         if settings.voice_warm_up and not settings.mowa_gniazdo:
             asyncio.get_running_loop().run_in_executor(None, app.state.voice.warm_up)
@@ -271,6 +300,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         yield
         await app.state.events.close()
         await app.state.limit_strumieni.close()
+        await app.state.limit_zadan.close()
         await database.close()
 
     app = FastAPI(
@@ -282,6 +312,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         openapi_url=None,
         dependencies=[Depends(kontekst_ze_sciezki)],
     )
+    app.add_middleware(OgraniczenieCzestosci)
     app.add_middleware(SecurityHeaders)
     app.add_middleware(Obserwowalnosc)
 

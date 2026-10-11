@@ -14,10 +14,10 @@ from sqlalchemy import and_, delete, func, or_, select, update
 from sqlalchemy import text as sql
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from nexus import dopiski, incognito, kolejka_zadan, migawki_sesji
+from nexus import audyt, dopiski, incognito, kolejka_zadan, migawki_sesji
 from nexus.agent import sesje_kodu
 from nexus.agent.przestrzenie import WorkspaceError, projekt_konta
-from nexus.api.auth import oidc_zakres, require_session, wlasciciel
+from nexus.api.auth import audytuj, oidc_zakres, require_session, wlasciciel
 from nexus.db import Conversation, Database, Message, Run, RunEvent, StoredFile, ToolCall, utcnow
 from nexus.home import asystent
 from nexus.home.rozliczenie import konta_wspolnego_limitu
@@ -261,6 +261,9 @@ async def delete_conversation(
     if indexed:
         knowledge = request.app.state.knowledge
         await asyncio.to_thread(lambda: [knowledge.delete(file_id) for file_id in indexed])
+    # Rozmowa incognito nie zostawia po sobie niczego, więc jej usunięcie też nie trafia do dziennika.
+    if not rozmowa.incognito:
+        await audytuj(request, audyt.ROZMOWA_USUNIETA, owner, str(conversation_id))
     return {"ok": True}
 
 

@@ -524,6 +524,14 @@ procesy wydzielone (`NEXUS_STORAGE_BACKEND`, `NEXUS_S3_*`, `NEXUS_PULA_ROBOCZA`,
 [SKALOWANIE.md](dokumentacja/eksploatacja/SKALOWANIE.md). Modułu „Piaskownica” (pokazu
 bez konta) w Nexusie nie ma; `/wyprobuj` zakłada konto próbne w Nexus Home.
 
+Zabezpieczenia (domyślne wartości: `backend/nexus/config.py`, opis: `dokumentacja/architektura/ARCHITEKTURA-DOCELOWA.md`,
+rozdziały 10 i 11): `NEXUS_KLUCZ_URZADZENIA_WAZNOSC_DNI` (ważność nowego klucza urządzenia, `180`, `0` = bez terminu),
+`NEXUS_LIMIT_ZADAN_SESJA_MIN` i `NEXUS_LIMIT_ZADAN_ADRES_MIN` (limit żądań API na minutę dla poświadczenia i dla
+adresu klienta, `600` i `3000`, `0` = bez limitu), `NEXUS_NARZEDZIA_LIMIT_PAMIECI_MB`, `NEXUS_NARZEDZIA_LIMIT_PLIKU_MB`,
+`NEXUS_NARZEDZIA_LIMIT_PLIKOW`, `NEXUS_NARZEDZIA_CPU_MNOZNIK` (limity `prlimit` programów zewnętrznych narzędzi),
+`NEXUS_NARZEDZIA_IZOLACJA` (`wlaczona` zamyka je w `bwrap`; domyślnie `wylaczona`), `NEXUS_NARZEDZIA_SIEC`
+i `NEXUS_SZYFROWANIE_DYSKU_WYMAGANE` (kontrola szyfrowania dysku w `nexus-cli doctor` jako błąd, nie ostrzeżenie).
+
 ## Obserwowalność
 
 | Co | Jak | Gdzie |

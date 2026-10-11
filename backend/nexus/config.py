@@ -121,6 +121,32 @@ class Settings(BaseSettings):
     # 0 = bez limitu. Miejsce wraca samo po strumienie_dzierzawa_s bez odnowienia.
     strumienie_na_konto: int = 16
     strumienie_dzierzawa_s: int = 45
+    # Klucze urządzeń: ważność nowego klucza w dniach (0 = bez terminu, tylko dla własnej instalacji);
+    # klucze sprzed wprowadzenia terminów dostały w migracji 180 dni od jej wykonania.
+    klucz_urzadzenia_waznosc_dni: int = 180
+    # Ograniczenie częstości żądań API (Valkey, okno 60 s): osobny licznik na poświadczenie
+    # (ciasteczko sesji albo klucz urządzenia) i na adres klienta; 0 = bez limitu. Adres ma pułap
+    # wyższy, bo za jednym adresem (sieć firmowa) pracuje wiele osób.
+    limit_zadan_sesja_min: int = 600
+    limit_zadan_adres_min: int = 3000
+    # Programy zewnętrzne uruchamiane przez narzędzia (``ToolContext.run_command``) dostają limity
+    # ``prlimit``: pamięć wirtualna w MiB (0 = bez limitu; modele ładowane przez mmap potrzebują dużej
+    # przestrzeni adresowej, więc limit ustawia się świadomie), największy zapisywany plik w MiB,
+    # liczba otwartych plików i czas procesora jako wielokrotność limitu czasu wywołania (programy
+    # wielowątkowe liczą czas wszystkich wątków). Liczbę zadań ogranicza ``TasksMax`` jednostki.
+    narzedzia_limit_pamieci_mb: int = 0
+    narzedzia_limit_pliku_mb: int = 8192
+    narzedzia_limit_plikow: int = 4096
+    narzedzia_cpu_mnoznik: int = 8
+    # Izolacja plikowa narzędzi: program zewnętrzny widzi w piaskownicy bwrap tylko łańcuch programów
+    # (tylko do odczytu), pliki wskazane w argumentach i katalog roboczy przebiegu. ``wlaczona`` wymaga
+    # bwrap — bez niego narzędzie kończy się błędem; ``wylaczona`` zostawia dawne działanie.
+    narzedzia_izolacja: Literal["wlaczona", "wylaczona"] = "wylaczona"
+    # Czy program w piaskownicy narzędzi widzi sieć hosta (większość narzędzi jej nie potrzebuje).
+    narzedzia_siec: bool = False
+    # Kontrola „szyfrowanie dysku” (``nexus-cli doctor``): katalog danych bez wolumenu dm-crypt to
+    # ostrzeżenie; z ``NEXUS_SZYFROWANIE_DYSKU_WYMAGANE=1`` — błąd kontroli.
+    szyfrowanie_dysku_wymagane: bool = False
     # Pula procesów roboczych (NEXUS_PULA_ROBOCZA): rozmowa zapamiętuje pulę, na której leży zapis
     # jej sesji CLI, i wraca do niej. Pusta pula obsługuje każdą rozmowę. Zadanie oczekujące dłużej
     # niż pula_przejecie_s może przejąć każda pula — sesję odtwarza wtedy migawka z magazynu.

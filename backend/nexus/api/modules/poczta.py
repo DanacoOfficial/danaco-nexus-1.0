@@ -20,9 +20,9 @@ from fastapi.responses import Response
 from pydantic import BaseModel, Field
 from sqlalchemy import select
 
-from nexus import oczekujace
+from nexus import audyt, oczekujace
 from nexus.api import conversations
-from nexus.api.auth import require_session, wlasciciel
+from nexus.api.auth import audytuj, require_session, wlasciciel
 from nexus.api.files import _content_disposition
 from nexus.config import Settings
 from nexus.db import Database, StoredFile
@@ -612,12 +612,23 @@ async def send(
     except (MailError, HTTPException) as error:
         detail = error.detail if isinstance(error, HTTPException) else str(error)
         await oczekujace.update(database, action_id, status="pending", error=str(detail))
+        await audytuj(request, audyt.POCZTA_WYSLANA, owner, str(action_id), wynik="blad")
         code = error.status_code if isinstance(error, HTTPException) else status.HTTP_502_BAD_GATEWAY
         raise HTTPException(code, str(detail)) from error
     except BaseException:
         await oczekujace.update(database, action_id, status="pending", error="Wysłanie przerwane.")
         raise
     updated = await oczekujace.update(database, action_id, status="done", error="")
+    await audytuj(
+        request,
+        audyt.POCZTA_WYSLANA,
+        owner,
+        str(action_id),
+        szczegoly={
+            "konto": str(data.get("account") or ""),
+            "adresaci": len(data.get("to") or []) + len(data.get("cc") or []) + len(data.get("bcc") or []),
+        },
+    )
     reply = data.get("reply") or None
 
     def archive(client: MailClient) -> None:

@@ -19,6 +19,28 @@ numeracja wersji zgodna z [SemVer](https://semver.org/lang/pl/).
 - **Punkty wewnętrzne dla panelu Nexus Home** `/api/wewnetrzne/konta/{sub}/…` z sekretem
   `NEXUS_HOME_SEKRET_WEWNETRZNY_FILE`; opis w `umowy/rodzina-firma`.
 
+### Zabezpieczenia i audyt, etap 6 (11.10.2026)
+
+- **Klucze urządzeń**: rewizja `0005` dodaje `device_tokens.expires_at` i `scope`. Klucz ma termin (domyślnie 180 dni,
+  `NEXUS_KLUCZ_URZADZENIA_WAZNOSC_DNI`; istniejące klucze dostały 180 dni od migracji) i zakresy rodzaju urządzenia
+  (`api/zakresy.py`): wygasły klucz dostaje 401, klucz poza zakresem — 403 (rozszerzenie nie otwiera modułu Kod ani
+  przekaźnika komputera). Moduł Sprzęt pokazuje termin ważności i wygasłe klucze.
+- **Dziennik audytowy**: tabela `audit_log` tylko do dopisywania (wyzwalacz PostgreSQL) i `nexus.audyt`; zapisują
+  wydanie i cofnięcie klucza, wysyłka poczty, usunięcie wydarzenia, polecenie PowerShell, publikacja i wycofanie
+  strony, usunięcie rozmowy (poza incognito) i projektu.
+- **Limit częstości żądań**: `OgraniczenieCzestosci` zlicza żądania do `/api/` w Valkey osobno dla poświadczenia i
+  adresu klienta, ponad próg odpowiada 429 z `Retry-After`; sondy `health` i `ready` są wyłączone z limitu.
+- **Narzędzia**: programy zewnętrzne z `run_command` idą przez `prlimit` (czas procesora, plik, deskryptory,
+  opcjonalnie pamięć), a po `NEXUS_NARZEDZIA_IZOLACJA=wlaczona` — przez `bwrap` z dostępem tylko do łańcucha
+  narzędzi, katalogu przebiegu i plików z argumentów (domyślnie wyłączone).
+- **Szyfrowanie w spoczynku**: decyzja (wolumen dm-crypt) w `ARCHITEKTURA-DOCELOWA.md`, rozdz. 11.1; kontrola
+  `szyfrowanie dysku` w `nexus-cli doctor`. Wolumenu nie założono — to operacja na serwerze.
+- **Skany**: Semgrep (Python), Bandit, OSV-Scanner i Gitleaks bez znalezisk wymagających zmiany logiki; wyciszenia
+  z uzasadnieniem (`# nosec`) przy szablonie tekstowym wiadomości, wykazie tabel i stałym adresie arXiv; katalog
+  sesji przeglądarki w `/tmp` sprawdza właściciela.
+- Zmiany nie były sprawdzone uruchomieniem testów (zakaz właściciela) — tylko `ruff`, `mypy` na zmienionych plikach
+  i `tsc --noEmit`.
+
 ### Skalowanie poziome, magazyn plików i praca wielomaszynowa (11.10.2026)
 
 - **Magazyn plików**: `FileStorage` jest protokołem; implementacje `DiskFileStorage` (domyślna) i `S3FileStorage`

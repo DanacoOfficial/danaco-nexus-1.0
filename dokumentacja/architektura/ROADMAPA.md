@@ -113,7 +113,7 @@ testów przewidziane przez właściciela.
 | 5 | magazyn: protokół `FileStorage`, implementacja S3, migracja plików z SHA-256, pliki robocze narzędzi i miniatury przez magazyn | w kodzie: `storage.py`, `storage_s3.py`, `migracja_plikow.py`; usługi S3 repozytorium nie stawia |
 | 5 | kolejka: priorytety, ponowienia, zadania martwe, widok i metryki | w kodzie: rewizja `0003`, `kolejka_zadan.py`, `agent/bledy.py` |
 | 5 | proces porządków | w kodzie: `proces_porzadkow.py` |
-| 6 | zabezpieczenia i audyt | bez zmian — ostatnia fala; wykonane są wyłącznie twardy limit podagentów i odcięcie sieci trybu `code` |
+| 6 | klucze urządzeń z terminem i zakresem, dziennik audytowy, limit częstości żądań, limity zasobów i izolacja narzędzi, kontrola szyfrowania dysku, twardy limit podagentów, odcięcie sieci trybu `code` | w kodzie: rewizje `0005` i `0006`, `api/zakresy.py`, `audyt.py`, `limit_zadan.py`, `tools/base.py`, `kontrole/szyfrowanie_dysku.py`; drugi składnik logowania należy do Nexus Home; wolumen szyfrowany nie jest założony (decyzja w `ARCHITEKTURA-DOCELOWA.md`, rozdz. 11.1); izolacja plikowa narzędzi domyślnie wyłączona do sprawdzenia na serwerze |
 | 7 | pule sesji, migawki sesji CLI | w kodzie: `conversations.pula`, `migawki_sesji.py` (przy magazynie S3 wspólnym dla maszyn) |
 | 7 | wdrożenie kroczące | w kodzie: `deploy/wdrozenie-kroczace.sh` (skrypt i opis, nie uruchamiany na serwerze) |
 | 7 | wersje minimalne klientów, aktualizacja Desktop, push Androida | w kodzie: `klienci.py`, `desktop/src/aktualizacje.js` (po podpisanym wydaniu), UnifiedPush w aplikacji Android |
@@ -274,21 +274,37 @@ Kopie zapasowe nie należą do planu: właściciel nie zgodził się na nie (dec
 
 **Zakres.**
 
-1. Klucze urządzeń z terminem ważności i zakresem
-   (dziś bez obu — `backend/nexus/db.py`); zakres odwzorowuje rodzaj urządzenia.
-2. Drugi składnik uwierzytelniania administratora przy logowaniu z nowego urządzenia
-   (dziś samo hasło — `backend/nexus/api/auth.py`).
+1. Klucze urządzeń z terminem ważności i zakresem — wykonane w kodzie: `expires_at` i `scope`
+   (`backend/nexus/db.py`, rewizje `0005` i `0006`), zakresy rodzaju urządzenia w `backend/nexus/api/zakresy.py`,
+   termin sprawdzany w API i w przekaźniku komputera, termin i zakres widoczne w module Sprzęt.
+2. Drugi składnik uwierzytelniania administratora — poza Nexusem: logowanie prowadzi Nexus Home
+   (`backend/nexus/api/auth.py`, `backend/nexus/home/logowanie.py`), więc drugi składnik (TOTP, kody
+   zapasowe, klucze dostępu) wykonuje Home w zakresie bezpieczeństwa tamtego repozytorium.
+   Nexus nie ma własnego hasła, które dałoby się wzmocnić.
 3. Dziennik audytowy dla działań z rozdziału 10.3
-   [Architektury docelowej](ARCHITEKTURA-DOCELOWA.md#103-audyt).
-4. Ograniczenie częstości żądań w Valkey dla całego API
-   (dziś tylko logowanie — `backend/nexus/api/auth.py`).
+   [Architektury docelowej](ARCHITEKTURA-DOCELOWA.md#103-audyt) — wykonany w kodzie:
+   `backend/nexus/audyt.py`, tabela `audit_log` (rewizja `0005`), dziewięć działań z zapisem.
+4. Ograniczenie częstości żądań w Valkey dla całego API — wykonane w kodzie:
+   `backend/nexus/limit_zadan.py` i `OgraniczenieCzestosci` w `backend/nexus/api/app.py`
+   (osobny licznik poświadczenia i adresu, 429 z `Retry-After`; logowanie ma własny limit w Home).
 5. Limity zasobów dla programów zewnętrznych uruchamianych przez narzędzia
    (`backend/nexus/tools/base.py`) i odcięcie sieci dla narzędzi, które jej nie
-   potrzebują.
+   potrzebują — wykonane w kodzie: limity `prlimit` na wywołanie (czas procesora, plik, deskryptory,
+   opcjonalnie pamięć) oraz izolacja plikowa i sieciowa w `bwrap`, domyślnie wyłączona do pierwszego
+   sprawdzenia na serwerze (`NEXUS_NARZEDZIA_IZOLACJA`).
 6. Twardy limit równoległych podagentów po stronie serwera — wykonany: limit wymusza CLI
    (`CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS`, `backend/nexus/agent/runner.py`).
 7. Tryb `code` z odciętą siecią zamiast reguł „w dobrej wierze” — wykonany: piaskownica ma
    własną przestrzeń sieciową, internet tylko przez pośrednika (`backend/nexus/agent/piaskownica.py`).
+8. Szyfrowanie danych w spoczynku — decyzja zapisana w
+   [rozdziale 11.1](ARCHITEKTURA-DOCELOWA.md#111-szyfrowanie-danych-w-spoczynku) (wolumen dm-crypt);
+   wolumenu repozytorium nie zakłada, a kontrola `szyfrowanie dysku` w `nexus-cli doctor` pokazuje stan.
+
+Dowody w kodzie bez uruchomienia testów (zakaz właściciela): kryteria 6.1–6.5 mają testy napisane, ale
+niewykonane (`test_klucze_urzadzen_zakres.py`, `test_limit_zadan.py`, `test_narzedzia_limity.py`).
+Kryterium 6.3 mówi o dziesięciu działaniach, a rozdział 10.3 wylicza dziewięć (wydanie i cofnięcie klucza
+liczone osobno); wszystkie dziewięć ma zapis, dziesiątego działania dokument nie nazywa. Podmiot „integracja”
+(`nxi_…`) z rozdziału 10.1 nie istnieje w kodzie i jest poza tym etapem.
 
 **Kryteria odbioru.**
 

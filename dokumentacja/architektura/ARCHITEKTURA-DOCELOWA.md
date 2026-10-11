@@ -370,8 +370,8 @@ dodawania kolumn i nie wystarczają do niczego więcej. Docelowo:
 | Tabela | Rola | Zastępuje |
 |---|---|---|
 | `module_jobs` | zadania modułów twórczych: rodzaj, status, postęp, wynik, właściciel, czas | dawny rejestr w pamięci procesu API (usunięty) |
-| `audit_log` | działanie, podmiot (sesja albo urządzenie), przedmiot, wynik, czas, adres | brak w kodzie |
-| `device_tokens` — rozszerzenie | `expires_at`, `scope`, `last_ip` | dzisiejszy rekord bez terminu (`db.py`) |
+| `audit_log` | działanie, podmiot (sesja, urządzenie, aplikacja albo agent), przedmiot, wynik, czas, adres, `run_id` | w kodzie: `models/audyt.py`, rewizja `0005` (wyzwalacz PostgreSQL odrzuca zmianę i usunięcie wpisów) |
+| `device_tokens` — rozszerzenie | `expires_at`, `scope` (ostatnie użycie to dotychczasowe `last_used_at`) | w kodzie: `db.py`, rewizje `0005` i `0006` |
 | `runs` — rozszerzenie | `priority`, `pool`, `attempts`, `next_attempt_at` | rozdział 6 |
 
 ### 8.3 Cykl życia danych
@@ -426,22 +426,28 @@ To dobry wybór i nie wymaga zmiany. Zmieniają się trzy rzeczy.
                        └──────────────┴──────────────────────┘
 ```
 
-- **Administrator** — jak dziś (`auth.py`), dodatkowo drugi składnik
-  uwierzytelniania (klucz dostępu albo kod jednorazowy) przy logowaniu z nowego urządzenia.
-- **Urządzenie** — klucz zyskuje `expires_at` i `scope`. Rodzaje już istnieją
-  (`db.py`, sprawdzenie rodzaju `desktop` w `modules/pulpit.py`), więc zakres
-  naturalnie odwzorowuje rodzaj: `desktop` (przekaźnik `pc_*` i czat), `android`,
-  `rozszerzenie` (tylko panel i konfiguracja — `modules/rozszerzenie.py`).
+- **Administrator** — logowanie prowadzi Nexus Home (`auth.py`, `home/logowanie.py`), więc drugi
+  składnik uwierzytelniania (klucz dostępu albo kod jednorazowy) wprowadza Home, a Nexus przyjmuje
+  już uwierzytelnioną sesję. Nexus nie ma własnego hasła, które mógłby wzmacniać drugim składnikiem.
+- **Urządzenie** — klucz ma `expires_at` i `scope` (stan w kodzie). Termin domyślnie 180 dni
+  (`NEXUS_KLUCZ_URZADZENIA_WAZNOSC_DNI`), wygasły klucz dostaje 401 także w przekaźniku komputera
+  (`modules/pulpit.py`). Zakres odwzorowuje rodzaj urządzenia (`api/zakresy.py`): `desktop` (czat,
+  przekaźnik `pc_*`, urządzenia), `android` (czat, urządzenia), `rozszerzenie` (czat osadzonego panelu
+  i konfiguracja — `modules/rozszerzenie.py`), `inne` (czat, pliki, poczta, kalendarz, strony,
+  badania). Klucz bez zakresu otwierającego ścieżkę dostaje 403; ścieżka spoza wykazu jest dla
+  kluczy zamknięta.
 - **Integracja** — nowy rodzaj podmiotu dla automatyzacji korzystających z
   `api.danaco-nexus.pl` (`repozytorium/platforma/caddy/danaco-nexus.caddy`), z wąskim zakresem
   i obowiązkowym audytem.
 
 ### 10.2 Autoryzacja
 
-Dziś zależność `require_session` jest jedynym sprawdzeniem i daje wszystko albo nic
-(`auth.py`). Docelowo: deklaracja wymaganego zakresu na poziomie routera modułu,
-egzekwowana tą samą zależnością. Moduły są już podłączane automatycznie
-(`api/modules/__init__.py`), więc deklaracja zakresu może być atrybutem pliku modułu.
+Zależność `require_session` (`auth.py`) uwierzytelnia sesję, token aplikacji albo klucz urządzenia,
+a dla klucza sprawdza jeszcze zakres: wykaz przedrostków ścieżek API i zakresów leży w jednym pliku
+(`api/zakresy.py`), więc nowy moduł otwiera się dla urządzeń świadomym wpisem, a nie domyślnie.
+Sesja przeglądarki zakresów nie ma. Agent uruchomiony kluczem rozszerzenia nie dostaje przez to
+modułu Kod ani przekaźnika `pc_*` w API, ale narzędzia `pc_*` w jego rozmowie nadal wymagają zgody
+użytkownika w oknie Nexus Desktop (ograniczenie narzędzi agenta do zakresu klucza nie jest zrobione).
 
 ### 10.3 Audyt
 
@@ -455,19 +461,51 @@ strony (`tools/strony.py`, `strony.py`), usunięcie rozmowy
 Wpis zawiera: czas, podmiot, rodzaj działania, przedmiot, wynik, adres źródłowy oraz
 `run_id`, gdy działanie pochodzi od agenta. Dziennik jest tylko do dopisywania.
 
+Stan w kodzie (`audyt.py`, `models/audyt.py`): dziewięć działań ma wpis — `klucz_wydany`,
+`klucz_cofniety`, `poczta_wyslana`, `wydarzenie_usuniete` (także po zatwierdzeniu prośby asystenta),
+`powershell_wykonany`, `strona_opublikowana`, `strona_wycofana` (także narzędzie agenta),
+`rozmowa_usunieta` i `projekt_usuniety`. Rozmowa incognito nie zostawia wpisu. Treść polecenia
+PowerShell nie trafia do dziennika (może zawierać sekrety) — tylko opis dla użytkownika, długość
+i to, czy była zgoda. Zapis nie przerywa opisywanego działania; wyjątek: cofnięcie klucza zapisuje wpis
+w tej samej transakcji. Wpisów nie zmienia się ani nie usuwa (wyzwalacz PostgreSQL), więc retencji
+dziennika nie ma; przegląd i ewentualne archiwum wymagają decyzji właściciela.
+
 ---
 
 ## 11. Zabezpieczenia wykonania narzędzi
 
-Dzisiejszy poziom: brak powłoki, limit czasu, anulowanie, pliki po identyfikatorach
-(`tools/base.py`, `tools/base.py`). To dobra podstawa. Docelowo dochodzą
-trzy warstwy.
+Podstawa: brak powłoki, limit czasu, anulowanie, pliki po identyfikatorach (`tools/base.py`). Do niej
+dochodzą trzy warstwy; stan każdej opisuje ostatnia kolumna.
 
-| Warstwa | Środek | Ograniczenie, które usuwa |
-|---|---|---|
-| Zasoby | uruchamianie programów zewnętrznych w jednostce przejściowej systemd z limitem pamięci, procesora i czasu | jedno wywołanie ImageMagick albo Real-ESRGAN może dziś zająć cały procesor (`tools/images.py`, `config.py`) |
-| System plików | dostęp tylko do katalogu roboczego przebiegu i wskazanych plików wejściowych | narzędzia dziedziczą uprawnienia procesu serwera MCP (`tools/base.py`) |
-| Sieć | narzędzia bez potrzeby sieci uruchamiane bez dostępu do sieci; narzędzia sieciowe z listą docelowych hostów | dziś ochrona jest w warstwie adresów (`research/web.py`), nie w warstwie procesu |
+| Warstwa | Środek | Ograniczenie, które usuwa | Stan w kodzie |
+|---|---|---|---|
+| Zasoby | każdy program zewnętrzny z `ToolContext.run_command` idzie przez `prlimit`: czas procesora (wielokrotność limitu czasu wywołania), największy zapisywany plik, liczba otwartych plików, opcjonalnie pamięć wirtualna; liczbę zadań ogranicza `TasksMax` jednostki | jedno wywołanie ImageMagick albo Real-ESRGAN mogło zająć cały procesor | limity na wywołanie włączone (`NEXUS_NARZEDZIA_*`); limit pamięci wirtualnej domyślnie wyłączony (modele ładowane przez `mmap` potrzebują dużej przestrzeni adresowej), pamięć całej jednostki ogranicza `MemoryMax` szablonu jednostki procesu roboczego |
+| System plików | program widzi w `bwrap` łańcuch narzędzi i `/usr` tylko do odczytu, katalog roboczy przebiegu do zapisu oraz istniejące pliki z argumentów tylko do odczytu | narzędzia dziedziczą uprawnienia procesu serwera MCP | w kodzie (`NEXUS_NARZEDZIA_IZOLACJA=wlaczona`), domyślnie wyłączone do pierwszego sprawdzenia na serwerze |
+| Sieć | w tej piaskownicy domyślnie pusta przestrzeń sieciowa (`NEXUS_NARZEDZIA_SIEC=1` wpuszcza do sieci hosta); narzędzia sieciowe z listą docelowych hostów — nie zrobione | ochrona jest w warstwie adresów (`research/web.py`), nie w warstwie procesu | tylko wspólny przełącznik dla wszystkich narzędzi |
+
+Izolacja plikowa dotyczy programów uruchamianych przez `run_command`; sam kod Pythona narzędzi (np. odczyt
+pliku przez bibliotekę w procesie serwera MCP) nadal działa z uprawnieniami tego procesu — jego izolacja
+wymagałaby uruchamiania całych narzędzi w osobnym procesie.
+
+### 11.1 Szyfrowanie danych w spoczynku
+
+**Decyzja (11.10.2026): szyfrowanie wolumenu (dm-crypt, LUKS2), nie szyfrowanie pól bazy ani plików w
+aplikacji.** Jeden mechanizm obejmuje bazę PostgreSQL, magazyn plików, dzienniki, pocztę i pliki robocze,
+nie zmienia zapytań ani indeksów i nie wymaga kodu w aplikacji. Szyfrowanie pól (`pgcrypto`) chroniłoby
+tylko wybrane kolumny, psułoby wyszukiwanie i nie obejmowałoby plików. Aplikacyjnie szyfrowane są nadal
+wyłącznie sekrety, które aplikacja sama przechowuje (token odświeżania Home w sesji).
+
+Granica ochrony: wolumen szyfrowany chroni dane przed odczytem zdjętego lub oddanego nośnika i kopii
+dysku; nie chroni przed kontem usług ani rootem na działającym serwerze (tę granicę utrzymuje izolacja
+kont, `dokumentacja/zgodnosc/IZOLACJA-KONT.md`).
+
+Stan na serwerze produkcyjnym: dane leżą na macierzy `md` z systemem plików ext4 bez warstwy dm-crypt,
+więc szyfrowania w spoczynku **nie ma**. Wdrożenie wymaga założenia wolumenu LUKS2 pod `/danaco-nexus`
+i przeniesienia danych, a więc przestoju i decyzji właściciela infrastruktury o sposobie odblokowania
+przy rozruchu (hasło, klucz zdalny albo TPM) — tej operacji repozytorium nie wykonuje. Kontrola
+`szyfrowanie dysku` w `nexus-cli doctor` (`kontrole/szyfrowanie_dysku.py`) odczytuje łańcuch urządzeń
+katalogu danych i pokazuje stan: bez dm-crypt jest ostrzeżeniem, a po ustawieniu
+`NEXUS_SZYFROWANIE_DYSKU_WYMAGANE=1` — błędem, więc po wdrożeniu wolumenu regres wychodzi w diagnostyce.
 
 Dodatkowo:
 
