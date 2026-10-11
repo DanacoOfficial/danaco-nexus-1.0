@@ -6,7 +6,6 @@ import { loadConfig, withFileSecrets } from './config.js';
 
 const base = {
   HOME_ISSUER: 'https://home.example.com',
-  CONTROL_PLANE_URL: 'http://127.0.0.1:13002',
   NEXUS_API_URL: 'https://danaco-nexus.pl',
 };
 
@@ -37,13 +36,11 @@ describe('withFileSecrets', () => {
 });
 
 describe('loadConfig', () => {
-  it('defaults to the Nexus assistant with the local model as fallback', () => {
+  it('defaults to the Nexus assistant as the only source of answers', () => {
     expect(loadConfig(base)).toMatchObject({
       HOST: '127.0.0.1',
       PORT: 13003,
-      ASSISTANT_PROVIDERS: ['nexus', 'ollama'],
-      ASSISTANT_LOCAL_ONLY: false,
-      OLLAMA_MODEL: 'qwen2.5:0.5b',
+      NEXUS_API_URL: 'https://danaco-nexus.pl',
       HOME_AUDIENCE: 'nexus-mail',
       HOME_CLIENTS: ['nexus-mail-web', 'nexus-mail-mobile'],
       MAX_INPUT_CHARS: 55_000,
@@ -51,36 +48,9 @@ describe('loadConfig', () => {
     });
   });
 
-  it('reads a chain and installation-wide local mode', () => {
-    const config = loadConfig({
-      ...base,
-      ASSISTANT_PROVIDERS: 'ollama, nexus',
-      ASSISTANT_LOCAL_ONLY: 'true',
-    });
-    expect(config.ASSISTANT_PROVIDERS).toEqual(['ollama', 'nexus']);
-    expect(config.ASSISTANT_LOCAL_ONLY).toBe(true);
-  });
-
-  it('works without a Nexus address when only the local model is used', () => {
-    expect(
-      loadConfig({
-        HOME_ISSUER: base.HOME_ISSUER,
-        CONTROL_PLANE_URL: base.CONTROL_PLANE_URL,
-        ASSISTANT_PROVIDERS: 'ollama',
-      }).NEXUS_API_URL,
-    ).toBeUndefined();
-  });
-
-  it('rejects removed cloud providers, a missing Nexus address, local mode without Ollama and missing settings', () => {
-    expect(() => loadConfig({ ...base, ASSISTANT_PROVIDERS: 'openai' })).toThrow();
-    expect(() => loadConfig({ ...base, ASSISTANT_PROVIDERS: 'anthropic,ollama' })).toThrow();
-    expect(() =>
-      loadConfig({ HOME_ISSUER: base.HOME_ISSUER, CONTROL_PLANE_URL: base.CONTROL_PLANE_URL }),
-    ).toThrow('NEXUS_API_URL');
-    expect(() => loadConfig({ ...base, ASSISTANT_PROVIDERS: 'nexus', ASSISTANT_LOCAL_ONLY: 'true' })).toThrow(
-      'ASSISTANT_LOCAL_ONLY',
-    );
-    expect(() => loadConfig({ HOME_ISSUER: base.HOME_ISSUER })).toThrow();
+  it('rejects a missing Nexus address and missing settings', () => {
+    expect(() => loadConfig({ HOME_ISSUER: base.HOME_ISSUER })).toThrow('NEXUS_API_URL');
+    expect(() => loadConfig({ NEXUS_API_URL: base.NEXUS_API_URL })).toThrow();
     expect(() => loadConfig({})).toThrow();
     expect(() => loadConfig({ ...base, MAX_INPUT_CHARS: '60000' })).toThrow();
   });

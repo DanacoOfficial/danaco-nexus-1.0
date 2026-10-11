@@ -1,18 +1,17 @@
 import { Controller, type DynamicModule, Get, Module } from '@nestjs/common';
-import type { ModelGateway, RateLimiter } from '@nexus-mail/model-gateway';
 import {
   AssistantController,
   type AssistantEvent,
+  ASSISTANT,
   CONFIG,
   EVENTS,
-  GATEWAY,
   LIMITER,
-  POLICY,
   VERIFIER,
 } from './assistant.controller.js';
 import type { TokenVerifier } from './auth.js';
 import type { AppConfig } from './config.js';
-import type { LocalOnlyPolicy } from './policy.js';
+import type { NexusAssistant } from './nexus-assistant.js';
+import type { RateLimiter } from './rate-limit.js';
 
 @Controller('health')
 export class HealthController {
@@ -23,11 +22,10 @@ export class HealthController {
 }
 
 export interface AssistantDependencies {
-  gateway: ModelGateway;
+  assistant: NexusAssistant;
   limiter: RateLimiter;
   verify: TokenVerifier;
   log: (event: AssistantEvent) => void;
-  policy: LocalOnlyPolicy;
 }
 
 @Module({})
@@ -38,11 +36,10 @@ export class AppModule {
       controllers: [AssistantController, HealthController],
       providers: [
         { provide: CONFIG, useValue: config },
-        { provide: GATEWAY, useValue: dependencies.gateway },
+        { provide: ASSISTANT, useValue: dependencies.assistant },
         { provide: LIMITER, useValue: dependencies.limiter },
         { provide: VERIFIER, useValue: dependencies.verify },
         { provide: EVENTS, useValue: dependencies.log },
-        { provide: POLICY, useValue: dependencies.policy },
       ],
     };
   }

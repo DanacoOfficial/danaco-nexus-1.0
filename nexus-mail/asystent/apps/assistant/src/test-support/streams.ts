@@ -17,31 +17,6 @@ export async function all<T>(source: AsyncIterable<T>): Promise<T[]> {
   return items;
 }
 
-export interface RecordedRequest {
-  url: string;
-  headers: Headers;
-  body: Record<string, unknown>;
-}
-
-/** A fetch that records requests and answers each with the next canned response. */
-export function fakeFetch(...responses: (Response | Error)[]): {
-  fetch: typeof fetch;
-  requests: RecordedRequest[];
-} {
-  const requests: RecordedRequest[] = [];
-  const fetchImpl = (input: string | URL | Request, init: RequestInit = {}) => {
-    requests.push({
-      url: String(input),
-      headers: new Headers(init.headers),
-      body: JSON.parse(init.body as string) as Record<string, unknown>,
-    });
-    const next = responses.shift();
-    if (!next) throw new Error('no canned response left');
-    return next instanceof Error ? Promise.reject(next) : Promise.resolve(next);
-  };
-  return { fetch: fetchImpl, requests };
-}
-
 export function streamResponse(text: string, contentType = 'text/event-stream'): Response {
   return new Response(bytes(text, [7]), { headers: { 'content-type': contentType } });
 }

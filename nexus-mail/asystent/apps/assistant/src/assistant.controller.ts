@@ -1,37 +1,33 @@
 import { Controller, Inject, Post, Req, Res } from '@nestjs/common';
-import {
-  buildTaskConversation,
-  type MailMaterial,
-  missingInput,
-  type ModelGateway,
-  proposedActions,
-  ProviderError,
-  type RateLimiter,
-  TASKS,
-  type TaskInput,
-  TONES,
-  visibleText,
-} from '@nexus-mail/model-gateway';
 import type { Request, Response } from 'express';
 import { z } from 'zod';
 import { ASSISTANT_SCOPE, bearerToken, type TokenVerifier } from './auth.js';
 import type { AppConfig } from './config.js';
-import type { LocalOnlyPolicy } from './policy.js';
+import { type NexusAssistant, NexusAssistantError } from './nexus-assistant.js';
 import { sendProblem } from './problem.js';
+import {
+  buildTaskConversation,
+  type MailMaterial,
+  missingInput,
+  proposedActions,
+  TASKS,
+  type TaskInput,
+  TONES,
+  visibleText,
+} from './prompts.js';
+import type { RateLimiter } from './rate-limit.js';
 
-export const GATEWAY = Symbol('GATEWAY');
+export const ASSISTANT = Symbol('ASSISTANT');
 export const LIMITER = Symbol('LIMITER');
 export const VERIFIER = Symbol('VERIFIER');
 export const CONFIG = Symbol('CONFIG');
 export const EVENTS = Symbol('EVENTS');
-export const POLICY = Symbol('POLICY');
 
 /** What the service logs about a request: sizes and outcomes, never the content. */
 export interface AssistantEvent {
   event: 'assistant.request';
   task: string;
-  provider: string | null;
-  localOnly: boolean;
+  started: boolean;
   outcome: 'ok' | 'failed' | 'aborted';
   inputChars: number;
   outputChars: number;
@@ -139,20 +135,30 @@ function inputSize(input: TaskInput): number {
   );
 }
 
+function signInRequired(response: Response, instance: string): void {
+  sendProblem(
+    response,
+    instance,
+    403,
+    'assistant-sign-in-required',
+    'Forbidden',
+    'Sign in again to let Nexus Mail use the Nexus assistant.',
+  );
+}
+
 @Controller('v1/assistant')
 export class AssistantController {
   constructor(
-    @Inject(GATEWAY) private readonly gateway: ModelGateway,
+    @Inject(ASSISTANT) private readonly assistant: NexusAssistant,
     @Inject(LIMITER) private readonly limiter: RateLimiter,
     @Inject(VERIFIER) private readonly verify: TokenVerifier,
     @Inject(CONFIG) private readonly config: AppConfig,
     @Inject(EVENTS) private readonly log: (event: AssistantEvent) => void,
-    @Inject(POLICY) private readonly policy: LocalOnlyPolicy,
   ) {}
 
   /**
    * Runs one assistant task on material the user explicitly sent, streaming the answer as server-sent events:
-   * `start` (provider, localOnly), `text` (deltas), `actions` (proposals needing confirmation) and `done`.
+   * `start`, `text` (deltas), `actions` (proposals needing confirmation) and `done`.
    */
   @Post(':task')
   async run(@Req() request: Request, @Res() response: Response): Promise<void> {
@@ -168,6 +174,10 @@ export class AssistantController {
       sendProblem(response, instance, 401, 'unauthorized', 'Unauthorized', undefined, {
         'www-authenticate': 'Bearer',
       });
+      return;
+    }
+    if (!caller.scopes.includes(ASSISTANT_SCOPE)) {
+      signInRequired(response, instance);
       return;
     }
     const task = TaskSchema.safeParse(request.params['task']);
@@ -216,45 +226,28 @@ export class AssistantController {
       return;
     }
 
-    const localOnly = this.config.ASSISTANT_LOCAL_ONLY || (await this.policy(token, caller.subject));
-    let gateway: ModelGateway;
-    try {
-      gateway = localOnly ? this.gateway.restrictedTo(['ollama']) : this.gateway;
-    } catch {
-      sendProblem(
-        response,
-        instance,
-        503,
-        'local-model-unavailable',
-        'Service Unavailable',
-        'The local model required by the privacy rule is not available.',
-      );
-      return;
-    }
-
-    const started = Date.now();
+    const startedAt = Date.now();
     const conversation = buildTaskConversation(input);
-    let provider: string | null = null;
+    let started = false;
     let answer = '';
     let reason = 'other';
     let outcome: AssistantEvent['outcome'] = 'ok';
     const send = (event: string, data: unknown) =>
       response.write(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`);
     try {
-      for await (const chunk of gateway.stream({
+      for await (const chunk of this.assistant.stream({
         messages: conversation,
-        maxTokens: this.config.MAX_OUTPUT_TOKENS,
         signal: abort.signal,
-        ...(caller.scopes.includes(ASSISTANT_SCOPE) ? { bearerToken: token } : {}),
+        bearerToken: token,
       })) {
-        if (chunk.provider) {
-          provider = chunk.provider;
+        if (!started) {
+          started = true;
           response.status(200).set({
             'content-type': 'text/event-stream',
             'cache-control': 'no-store',
             'x-accel-buffering': 'no',
           });
-          send('start', { provider, localOnly });
+          send('start', {});
         }
         if (chunk.type === 'text') {
           answer += chunk.text;
@@ -273,7 +266,7 @@ export class AssistantController {
       response.end();
     } catch (error) {
       outcome = abort.signal.aborted ? 'aborted' : 'failed';
-      if (provider === null && !abort.signal.aborted) {
+      if (!started && !abort.signal.aborted) {
         this.refuse(response, instance, error);
       } else if (!abort.signal.aborted) {
         send('error', { type: 'interrupted' });
@@ -283,28 +276,20 @@ export class AssistantController {
       this.log({
         event: 'assistant.request',
         task: task.data,
-        provider,
-        localOnly,
+        started,
         outcome,
         inputChars,
         outputChars: answer.length,
-        durationMs: Date.now() - started,
+        durationMs: Date.now() - startedAt,
       });
     }
   }
 
   /** The problem document for a failure before anything was streamed. */
   private refuse(response: Response, instance: string, error: unknown): void {
-    if (error instanceof ProviderError && (error.status === 401 || error.status === 403)) {
-      sendProblem(
-        response,
-        instance,
-        403,
-        'assistant-sign-in-required',
-        'Forbidden',
-        'Sign in again to let Nexus Mail use the Nexus assistant.',
-      );
-    } else if (error instanceof ProviderError && error.status === 402) {
+    if (error instanceof NexusAssistantError && (error.status === 401 || error.status === 403)) {
+      signInRequired(response, instance);
+    } else if (error instanceof NexusAssistantError && error.status === 402) {
       sendProblem(
         response,
         instance,
@@ -313,14 +298,14 @@ export class AssistantController {
         'Payment Required',
         'The Nexus plan of this account does not include the assistant.',
       );
-    } else if (error instanceof ProviderError) {
+    } else if (error instanceof NexusAssistantError) {
       sendProblem(
         response,
         instance,
         503,
-        'model-unavailable',
+        'assistant-unavailable',
         'Service Unavailable',
-        'No model provider answered.',
+        'The Nexus assistant did not answer.',
       );
     } else {
       sendProblem(response, instance, 500, 'internal', 'Internal Server Error');

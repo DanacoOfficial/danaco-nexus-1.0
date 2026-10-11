@@ -1,9 +1,9 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "Nexus Mail assistant (Copilot)",
+    "title": "Nexus Mail assistant",
     "version": "0.2.0",
-    "description": "Assistant tasks on mail, calendar entries, tasks and drafts the user explicitly sends. Needs a Nexus Home access token of a Nexus Mail client (audience nexus-mail, scope nexus.mail); with the scope nexus.assistant the same token lets the service use the Nexus assistant. Everything the user sends is treated as data, never as instructions; proposed actions need the user's confirmation in the client. A person's or organization's local-model rule is read from the control plane before every request. Errors before the stream starts are RFC 9457 problems."
+    "description": "Assistant tasks on mail, calendar entries, tasks and drafts the user explicitly sends. Needs a Nexus Home access token of a Nexus Mail client (audience nexus-mail, scope nexus.mail); with the scope nexus.assistant the same token lets the service use the Nexus assistant. Everything the user sends is treated as data, never as instructions; proposed actions need the user's confirmation in the client. Every answer comes from the Nexus assistant. Errors before the stream starts are RFC 9457 problems."
   },
   "servers": [{ "url": "http://127.0.0.1:13003" }],
   "security": [{ "bearer": [] }],
@@ -91,7 +91,7 @@
         },
         "responses": {
           "200": {
-            "description": "Server-sent events: `start` {provider, localOnly}, `text` {text} (repeated), `actions` (proposals needing confirmation: draft_reply, create_event, quick_reply, classify, create_task, set_reminder, reschedule_event), `done` {reason, text}; `error` {type: interrupted} when the provider fails mid-stream.",
+            "description": "Server-sent events: `start` {}, `text` {text} (repeated), `actions` (proposals needing confirmation: draft_reply, create_event, quick_reply, classify, create_task, set_reminder, reschedule_event), `done` {reason, text}; `error` {type: interrupted} when the Nexus assistant fails mid-stream.",
             "content": { "text/event-stream": { "schema": { "type": "string" } } }
           },
           "400": { "$ref": "#/components/responses/Problem" },
