@@ -33,17 +33,19 @@ Administrator hosta, skrypty wydań (`repozytorium/wydania`) i programiści stos
 4. `stalwart`, `admin-api`, aplikacje Next.js, `caddy`.
 
 Konta są wyłącznie w Nexus Home (`HOME_URL`): aplikacje logują klientami OIDC Home (`nexus-mail-web`,
-`nexus-mail-account-center`, `nexus-mail-admin`, `nexus-mail-mobile`), których adresy powrotu i wylogowania
+`nexus-mail-account-center`, `nexus-mail-admin`, `nexus-mail-mobile`, `nexus-mail-desktop`), których adresy powrotu i wylogowania
 (`https://mail.<domena>/auth/callback`, `https://mail.<domena>/` itd.) wpisuje się w konfiguracji etapu Home
 (`NEXUS_HOME_OIDC_ADRESY_KLIENTOW`).
 
 ## Zadania okresowe
 
 `scripts/maintenance.sh` wywołuje zadania płaszczyzny sterowania tokenem usługowym
-(`control_plane_service_token`): co godzinę `end-probations`, `sync-accounts` (skrzynki kont usuniętych z Nexus Home)
+(`control_plane_service_token`): co minutę `flush-push` (powiadomienia push wstrzymane odstępem między wysyłkami) i `wake-snoozed`
+(odłożone wiadomości, którym minął termin, wracają do Odebranych), co godzinę `end-probations`, `sync-accounts` (skrzynki kont usuniętych z Nexus Home)
 i `collect-reports` (raporty DMARC i TLS-RPT z skrzynek `dmarc@` i `tlsrpt@`), raz na dobę `apply-retention` (retencja poczty
 organizacji), `purge-trace` (ślad wiadomości starszy niż `TRACE_RETENTION_DAYS`, ADR-0019), `purge-reports` (sparsowane
-raporty starsze niż `REPORT_DATA_RETENTION_DAYS`) i `advance-dkim` (kolejny krok rotacji kluczy DKIM domen). W Compose robi to
+raporty starsze niż `REPORT_DATA_RETENTION_DAYS`), `advance-dkim` (kolejny krok rotacji kluczy DKIM domen), `apply-limits` (limity wysyłki)
+i `reseal-credentials` (poświadczenia kont zewnętrznych zaszyfrowane starszym kluczem głównym). W Compose robi to
 usługa `maintenance` (`maintenance.sh loop`, godzina retencji UTC w `RETENTION_HOUR`, domyślnie 3).
 
 ## Pliki do przygotowania
