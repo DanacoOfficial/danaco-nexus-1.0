@@ -33,6 +33,8 @@ export interface ImapProviderOptions {
   /** Reports a non-fatal failure after the message was already sent (the copy in Sent). */
   report?: (event: string) => void;
   createClient?: (options: ConstructorParameters<typeof ImapFlow>[0]) => ImapFlow;
+  /** A mail server of the local test stack: private addresses are allowed and its CA is trusted. */
+  referenceServer?: { ca: Buffer | string; servername?: string };
 }
 
 const MAX_BODY_BYTES = 2 * 1024 * 1024;
@@ -120,13 +122,25 @@ export class ImapProvider implements MailProvider {
 
   constructor(private readonly options: ImapProviderOptions) {}
 
+  private address(host: string): Promise<string> {
+    return this.options.referenceServer
+      ? Promise.resolve(host)
+      : resolvePublicHost(host, this.options.lookup ?? systemLookup);
+  }
+
+  private tls(host: string) {
+    const reference = this.options.referenceServer;
+    return { servername: reference?.servername ?? host, ...(reference ? { ca: reference.ca } : {}) };
+  }
+
   private async connection(): Promise<ImapFlow> {
     if (this.client?.usable) return this.client;
     const { settings, credentials } = this.options;
-    const ip = await resolvePublicHost(settings.imap.host, this.options.lookup ?? systemLookup);
+    const ip = await this.address(settings.imap.host);
     const flowOptions = {
       host: ip,
-      servername: settings.imap.host,
+      servername: this.options.referenceServer?.servername ?? settings.imap.host,
+      tls: this.tls(settings.imap.host),
       port: settings.imap.port,
       secure: settings.imap.security === 'tls',
       doSTARTTLS: settings.imap.security === 'starttls',
@@ -171,13 +185,13 @@ export class ImapProvider implements MailProvider {
   async verify(): Promise<void> {
     const { settings, credentials } = this.options;
     await this.withClient((client) => client.noop());
-    const ip = await resolvePublicHost(settings.smtp.host, this.options.lookup ?? systemLookup);
+    const ip = await this.address(settings.smtp.host);
     const transport = createTransport({
       host: ip,
       port: settings.smtp.port,
       secure: settings.smtp.security === 'tls',
       requireTLS: settings.smtp.security === 'starttls',
-      tls: { servername: settings.smtp.host },
+      tls: this.tls(settings.smtp.host),
       auth: { user: credentials.username, pass: credentials.password },
       connectionTimeout: 15_000,
       greetingTimeout: 10_000,
@@ -331,14 +345,14 @@ export class ImapProvider implements MailProvider {
 
   async send(message: OutgoingMessage): Promise<void> {
     const { settings, credentials } = this.options;
-    const ip = await resolvePublicHost(settings.smtp.host, this.options.lookup ?? systemLookup);
+    const ip = await this.address(settings.smtp.host);
     const raw = await composeRaw(message);
     const transport = createTransport({
       host: ip,
       port: settings.smtp.port,
       secure: settings.smtp.security === 'tls',
       requireTLS: settings.smtp.security === 'starttls',
-      tls: { servername: settings.smtp.host },
+      tls: this.tls(settings.smtp.host),
       auth: { user: credentials.username, pass: credentials.password },
       connectionTimeout: 15_000,
       greetingTimeout: 10_000,
