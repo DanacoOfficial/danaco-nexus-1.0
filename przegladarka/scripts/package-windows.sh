@@ -13,7 +13,9 @@
 # Both files are signed with Authenticode when the certificate is installed (sign-windows.sh);
 # --require-signature turns a missing certificate into an error. The tag is written after the
 # signature, the order the Chromium updater tooling uses, because the tag is an extra certificate
-# appended to the signed file.
+# appended to the signed file. Without the certificate the installer is written unsigned, the tag
+# is skipped with a warning and NexusOneSetup.exe is not written (an untagged metainstaller would
+# not install the browser); test machines use the full installer.
 # Needs: out/<variant>/{mini_installer.exe,UpdaterSetup.exe} (targets mini_installer and the
 # updater metainstaller of that build) and the host tag tool (target chrome/updater/tools:tag_exe,
 # NEXUS_TAG_TOOL, default out/linux-x64/tag_exe).
@@ -63,14 +65,17 @@ work="$(mktemp -d)"
 trap 'rm -rf "${work}"' EXIT
 mkdir -p "${dest}"
 
+updater_signed=1
+
 # Writes the signed file to the target; without an installed certificate it copies the file
-# unsigned unless a signature is required.
+# unsigned unless a signature is required, and clears updater_signed.
 sign_or_copy() {
   local source="$1" target="$2" status=0
   "$(dirname "$0")/sign-windows.sh" "${source}" "${target}" >&2 || status=$?
   if [[ ${status} -eq 3 && ${require_signature} -eq 0 ]]; then
     echo "warning: ${target##*/} is not signed (no Authenticode certificate)" >&2
     cp "${source}" "${target}"
+    updater_signed=0
   elif [[ ${status} -ne 0 ]]; then
     exit "${status}"
   fi
@@ -78,12 +83,22 @@ sign_or_copy() {
 
 sign_or_copy "${out}/mini_installer.exe" "${dest}/${installer}"
 sign_or_copy "${out}/UpdaterSetup.exe" "${work}/UpdaterSetup.signed.exe"
-"${tag_tool}" "--set-tag=${tag}" "--out=${dest}/${setup}" "${work}/UpdaterSetup.signed.exe" >/dev/null
-[[ "$("${tag_tool}" --get-tag "${dest}/${setup}")" == "${tag}" ]] || {
-  echo "tag of ${setup} does not read back" >&2
-  exit 1
-}
+rm -f "${dest}/${setup}"
+if [[ "${updater_signed}" -eq 1 ]]; then
+  "${tag_tool}" "--set-tag=${tag}" "--out=${dest}/${setup}" "${work}/UpdaterSetup.signed.exe" >/dev/null
+  [[ "$("${tag_tool}" --get-tag "${dest}/${setup}")" == "${tag}" ]] || {
+    echo "tag of ${setup} does not read back" >&2
+    exit 1
+  }
+else
+  # The tag is an extra certificate appended to a signed file, so tag_exe cannot tag an unsigned
+  # one, and an untagged metainstaller would install the updater without the browser.
+  echo "warning: ${setup} was not written: the metainstaller cannot be tagged without an Authenticode certificate" >&2
+fi
 
-(cd "${dest}" && sha256sum "${installer}" "${setup}" >"SHA256SUMS-${variant}")
+sums=("${installer}")
+[[ -f "${dest}/${setup}" ]] && sums+=("${setup}")
+(cd "${dest}" && sha256sum "${sums[@]}" >"SHA256SUMS-${variant}")
 echo "${dest}/${installer}"
-echo "${dest}/${setup}"
+[[ -f "${dest}/${setup}" ]] && echo "${dest}/${setup}"
+exit 0

@@ -54,10 +54,14 @@ installers=("${windows_dir}"/NexusOne-*-win-x64.exe)
 }
 installer="${installers[0]}"
 setup="${windows_dir}/NexusOneSetup.exe"
-[[ -f "${setup}" ]] || {
-  echo "missing ${setup}" >&2
-  exit 2
-}
+if [[ ! -f "${setup}" ]]; then
+  # Without an Authenticode certificate package-windows.sh writes no metainstaller.
+  [[ "${stage}" == przedsionek ]] || {
+    echo "missing ${setup}; produkcja needs the tagged metainstaller" >&2
+    exit 2
+  }
+  echo "warning: no ${setup}; przedsionek gets the installer and the update package only" >&2
+fi
 version="$(basename "${installer}" | sed -E 's/^NexusOne-([0-9.]+)-win-x64\.exe$/\1/')"
 [[ "${version}" =~ ^[0-9]+(\.[0-9]+){3}$ ]] || {
   echo "bad version in the installer name: ${version}" >&2
@@ -73,7 +77,8 @@ cp "${installer}" "${work}/mini_installer.exe"
 stage_dir="${repo}/windows/${stage}"
 mkdir -p "${stage_dir}"
 "${crx_tool}" "${stage_dir}/${crx_name}" "${work}/payload.zip" "${key}"
-cp -f "${installer}" "${setup}" "${windows_dir}/SHA256SUMS-win-x64" "${stage_dir}/"
+cp -f "${installer}" "${windows_dir}/SHA256SUMS-win-x64" "${stage_dir}/"
+[[ ! -f "${setup}" ]] || cp -f "${setup}" "${stage_dir}/"
 
 python3 "${workspace}/infrastruktura/deploy/katalog-wydan.py" omaha \
   --catalog "${data_dir}/update/releases.json" --version "${version}" --appid "${appid}" \

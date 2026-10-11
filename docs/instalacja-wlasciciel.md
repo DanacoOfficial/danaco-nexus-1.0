@@ -4,7 +4,9 @@
 1. Uruchom `dist/windows/NexusOneSetup.exe` (wynik `przegladarka/scripts/package-windows.sh`; instalacja dla
    bieżącego użytkownika, bez uprawnień administratora; instaluje aktualizator i pobiera przeglądarkę z serwera
    aktualizacji, więc wymaga opublikowanego wydania) albo pełny instalator `NexusOne-<wersja>-win-x64.exe`.
-   Instalator nie jest jeszcze podpisany certyfikatem (BLOCKERS B-05) — Windows SmartScreen pokaże ostrzeżenie:
+   Bez certyfikatu Authenticode (BLOCKERS B-05) pakowanie nie tworzy `NexusOneSetup.exe` (oznaczenia aplikacji nie da się
+   dopisać do niepodpisanego pliku) — wtedy instaluje się pełny instalator (czy sam instaluje aktualizator — nie sprawdzono).
+   Instalator nie jest jeszcze podpisany — Windows SmartScreen pokaże ostrzeżenie:
    „Więcej informacji” → „Uruchom mimo to”. Stare pliki wydań 1001–1004 nazywają się `NexusOne2-…`.
 2. Przeglądarka instaluje się w `%LOCALAPPDATA%\Danaco\Nexus One`; skrót „Nexus One” w menu Start
    i na pulpicie. Nowsza wersja instaluje się na starszą (dane profilu zostają).
