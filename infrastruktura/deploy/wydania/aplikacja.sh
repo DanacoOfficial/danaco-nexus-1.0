@@ -114,7 +114,7 @@ artefakt_aplikacji() {
 # Before release $1 goes to $ETAP: the stage's secrets file exists and is not readable by others,
 # the unit is installed, and the images still are the ones the release was built with.
 kontrole_etapu_aplikacji() {
-  local wersja="$WERSJE/$1" sekrety="${NEXUS_ONE_SEKRETY:-/danaco-nexus/danaco-config/secrets/danaco-nexus-1.0/nexus-one}/$ETAP.env"
+  local wersja="$WERSJE/$1" sekrety="${NEXUS_ONE_SEKRETY:-/etc/danaco/secrets/danaco-nexus-1.0/nexus-one}/$ETAP.env"
   local prawa obraz oczekiwany obecny
   if [ ! -f "$sekrety" ]; then
     mow "ODMOWA: brak sekretów etapu $sekrety (instalacja etapu: $wersja/$NEXUS_ONE_STOS/README.md)"
@@ -149,7 +149,7 @@ kontrole_etapu_aplikacji() {
 # the gateway (infrastruktura/e2e/nexus-staging-smoke.py of the release). Nothing here changes data
 # except what the end-to-end check does with its own test account.
 #
-# NEXUS_ONE_DYM_KONTO: credentials of the test account (default /danaco-nexus/danaco-config/secrets/danaco-nexus-1.0/nexus-one/<etap>-konto-testowe.env);
+# NEXUS_ONE_DYM_KONTO: credentials of the test account (default /etc/danaco/secrets/danaco-nexus-1.0/nexus-one/<etap>-konto-testowe.env);
 # NEXUS_ONE_DYM_KONTO_WYMAGANE=1 makes a missing file an error (default: a warning on both stages);
 # NEXUS_ONE_DYM_E2E=0 skips the end-to-end check.
 dym_aplikacji() {
@@ -214,7 +214,7 @@ dym_aplikacji() {
     fi
   done
 
-  konto="${NEXUS_ONE_DYM_KONTO:-/danaco-nexus/danaco-config/secrets/danaco-nexus-1.0/nexus-one/$etap-konto-testowe.env}"
+  konto="${NEXUS_ONE_DYM_KONTO:-/etc/danaco/secrets/danaco-nexus-1.0/nexus-one/$etap-konto-testowe.env}"
   if [ "${NEXUS_ONE_DYM_E2E:-1}" = 0 ]; then
     echo "dym: test przez bramę pominięty (NEXUS_ONE_DYM_E2E=0)"
   elif [ ! -e "$konto" ]; then

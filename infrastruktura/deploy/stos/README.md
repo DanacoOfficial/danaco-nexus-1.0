@@ -42,7 +42,7 @@ dowiązanie i restartują jednostkę, więc zmiana obrazów etapu to zawsze zmia
 
 Test dymny po restarcie (`dym.sh nexus-one <etap>`): `/health/ready` konta i Sync (baza i Valkey), `/healthz`
 serwera aktualizacji, klucze `/.well-known/jwks.json`, kontenery na obrazach wersji, a gdy jest plik konta
-testowego `/danaco-nexus/danaco-config/secrets/danaco-nexus-1.0/nexus-one/<etap>-konto-testowe.env` — `nexus-staging-smoke.py` przez bramę.
+testowego `/etc/danaco/secrets/danaco-nexus-1.0/nexus-one/<etap>-konto-testowe.env` — `nexus-staging-smoke.py` przez bramę.
 Brak pliku to ostrzeżenie (`NEXUS_ONE_DYM_KONTO_WYMAGANE=1` robi z niego błąd), `NEXUS_ONE_DYM_E2E=0` pomija test
 przez bramę. Na produkcji nieudany test dymny cofa wersję do `przywracanie/1`.
 
@@ -63,10 +63,10 @@ Dzienniki: `/danaco-nexus/danaco-services/logs/danaco-nexus-1.0/nexus-one/{budow
 | Co | Gdzie |
 |---|---|
 | jednostki | `nexus-one@.service`, `nexus-one-zagrozenia@.service`, `nexus-one-zagrozenia@.timer` z tego katalogu w `/etc/systemd/system` (`sudo install -m 0644`), włączone `nexus-one@<etap>` i `nexus-one-zagrozenia@<etap>.timer` (lista zagrożeń codziennie o 03:20) |
-| sekrety etapu | `/danaco-nexus/danaco-config/secrets/danaco-nexus-1.0/nexus-one/<etap>.env` (`root:admin 0640`): `POSTGRES_PASSWORD`, `NEXUS_KEK`, `NEXUS_HOME_APP_KEY` |
-| klucze | `/danaco-nexus/danaco-config/secrets/danaco-nexus-1.0/nexus-one/cup-2.pem` (CUP; publiczny w `nexus_cup_public_key` przeglądarki), `gpg/` i `gpg-odcisk` (OpenPGP repozytoriów pakietów, publiczny `../../update-server/nexus-one-pakiety.asc`), `crx-wydania.der` (ADR-0050); `root:admin 0640` |
+| sekrety etapu | `/etc/danaco/secrets/danaco-nexus-1.0/nexus-one/<etap>.env` (`root:admin 0640`): `POSTGRES_PASSWORD`, `NEXUS_KEK`, `NEXUS_HOME_APP_KEY` |
+| klucze | `/etc/danaco/secrets/danaco-nexus-1.0/nexus-one/cup-2.pem` (CUP; publiczny w `nexus_cup_public_key` przeglądarki), `gpg/` i `gpg-odcisk` (OpenPGP repozytoriów pakietów, publiczny `../../update-server/nexus-one-pakiety.asc`), `crx-wydania.der` (ADR-0050); `root:admin 0640` |
 | dane etapu | `/danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/<production|staging>/nexus-one/data/{postgres,update}` |
-| konto testowe (opcjonalnie) | `/danaco-nexus/danaco-config/secrets/danaco-nexus-1.0/nexus-one/<etap>-konto-testowe.env` (`NEXUS_ONE_TEST_ADRES`, `_EMAIL`, `_HASLO`, na przedsionku `_BASIC_UZYTKOWNIK`, `_BASIC_HASLO`, na produkcji `NEXUS_ONE_TEST_USLUGI=https://api.danaco-nexus.pl`) |
+| konto testowe (opcjonalnie) | `/etc/danaco/secrets/danaco-nexus-1.0/nexus-one/<etap>-konto-testowe.env` (`NEXUS_ONE_TEST_ADRES`, `_EMAIL`, `_HASLO`, na przedsionku `_BASIC_UZYTKOWNIK`, `_BASIC_HASLO`, na produkcji `NEXUS_ONE_TEST_USLUGI=https://api.danaco-nexus.pl`) |
 
 Przełączenie z dawnych nazw `nexus-one2` i usunięcie starego toru Sync przedsionka: `PRZELACZENIE.md`.
 
@@ -74,13 +74,13 @@ Przełączenie z dawnych nazw `nexus-one2` i usunięcie starego toru Sync przeds
 
 - Usuwanie danych Sync kont usuniętych w Nexusie (`POST 127.0.0.1:<port Sync>/wewnetrzne/konta/<sub>/usun`,
   karta 64 audytu 03.10.2026): kontener Sync montuje kopię sekretu `SYNC_SEKRET_PLIK`
-  (`/danaco-nexus/danaco-config/secrets/danaco-nexus-1.0/nexus-one/sync-sekret`, w przedsionku `sync-sekret-test`; `root:nexus-one-sync` 0640, grupa
+  (`/etc/danaco/secrets/danaco-nexus-1.0/nexus-one/sync-sekret`, w przedsionku `sync-sekret-test`; `root:nexus-one-sync` 0640, grupa
   `SYNC_SEKRET_GID` dołączana do kontenera). Sekret jest czytany przy starcie: po
   `deploy/nexus-one/sekret-sync.sh rotuj` w repozytorium Nexusa `sudo systemctl restart nexus-one@<etap>`.
 - Pakiety Linux: `../publish-packages.sh` (apt + dnf w `dist/repo`, serwowane pod `/repo/`). Katalog `dist/repo`
   repozytorium jest montowany do serwera aktualizacji obu etapów i nie należy do wersji.
 - Wydania Windows dla Nexus One Updatera (ADR-0050): jednorazowo klucz wydań CRX
-  `openssl genrsa 4096 | openssl pkcs8 -topk8 -nocrypt -outform DER -out /danaco-nexus/danaco-config/secrets/danaco-nexus-1.0/nexus-one/crx-wydania.der`
+  `openssl genrsa 4096 | openssl pkcs8 -topk8 -nocrypt -outform DER -out /etc/danaco/secrets/danaco-nexus-1.0/nexus-one/crx-wydania.der`
   (`root:admin 0640`), katalog `releases.json` w `dist/repo` (w compose `RELEASES_FILE: /repo/releases.json`);
   każde wydanie: `../publish-windows.sh out/win-x64/mini_installer.exe <wersja>` (CRX3 + wpis, SIGHUP
   serwerów aktualizacji).
@@ -92,7 +92,7 @@ Konta prowadzi wyłącznie Nexus Home; stos tylko je weryfikuje i pyta o dostęp
 |---|---|---|
 | `NEXUS_HOME_ISSUER` | `<etap>.env` (dawniej `NEXUS_ISSUER`) | wystawca Home: `https://danaco-nexus.pl` (produkcja), `https://test.danaco-nexus.pl` (przedsionek) |
 | `NEXUS_HOME_API_URL` | `<etap>.env`, opcjonalnie | adres `/api/dostep/*`, gdy wystawca nie jest osiągalny z hosta; domyślnie wystawca |
-| `NEXUS_HOME_APP_KEY` | `/danaco-nexus/danaco-config/secrets/danaco-nexus-1.0/nexus-one/<etap>.env` (sekret, `nxa_…`) | klucz aplikacji Nexus One z `nexus-home-cli klucz-aplikacji nexus-one`; bez niego `docker compose` nie ruszy |
+| `NEXUS_HOME_APP_KEY` | `/etc/danaco/secrets/danaco-nexus-1.0/nexus-one/<etap>.env` (sekret, `nxa_…`) | klucz aplikacji Nexus One z `nexus-home-cli klucz-aplikacji nexus-one`; bez niego `docker compose` nie ruszy |
 | `NEXUS_HOME_JWKS_URL`, `NEXUS_HOME_CLIENT_IDS` | nie ustawiane | domyślnie `<wystawca>/.well-known/jwks.json` i `nexus-one-desktop,nexus-one-android` |
 
 Usunięte z konfiguracji: `WEBAUTHN_RP_ID` (plik publiczny), `CSRF_SECRET` (plik sekretów — wiersz można zostawić,
@@ -102,7 +102,7 @@ Kolejność wdrożenia etapu:
 1. Nexus Home działa na etapie, z `/.well-known/jwks.json`, `/oauth/*` i `/api/dostep/*` (pod adresem wystawcy).
 2. Konta przeniesione do Home z zachowaniem identyfikatorów (`przeniesienie_kont`), by `sub` zgadzał się z
    powiązaniami `external_identities` w bazie Sync.
-3. Klucz aplikacji `nexus-one` w Home; wiersz `NEXUS_HOME_APP_KEY=…` w `/danaco-nexus/danaco-config/secrets/danaco-nexus-1.0/nexus-one/<etap>.env`
+3. Klucz aplikacji `nexus-one` w Home; wiersz `NEXUS_HOME_APP_KEY=…` w `/etc/danaco/secrets/danaco-nexus-1.0/nexus-one/<etap>.env`
    (`root:admin 0640`).
 4. W `<etap>.env` zmiana `NEXUS_ISSUER` → `NEXUS_HOME_ISSUER`, usunięcie `WEBAUTHN_RP_ID`.
 5. Wersja z `main` (`zbuduj.sh nexus-one`, migracje bez zmian) wypchnięta na etap.
