@@ -93,7 +93,11 @@ describe('threat list', () => {
     const options = {
       releases: () => [],
       signer: new CupSigner([{ version: 1, privateKey }]),
-      sink: { crashReport: async () => undefined, eventLog: async () => undefined },
+      sink: {
+        crashReport: async () => undefined,
+        eventLog: async () => undefined,
+        threatReport: async () => undefined,
+      },
       serverName: 'test',
     };
     const withList = createUpdateServer({ ...options, threatList: read });
