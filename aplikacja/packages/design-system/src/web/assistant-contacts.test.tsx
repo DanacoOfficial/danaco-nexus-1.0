@@ -173,7 +173,7 @@ describe('ContactPicker', () => {
 });
 
 const labels: AssistantPanelLabels = {
-  title: 'Copilot',
+  title: 'Nexus',
   log: 'Rozmowa',
   composer: 'Wiadomość',
   placeholder: 'Zapytaj',
@@ -182,7 +182,7 @@ const labels: AssistantPanelLabels = {
   empty: 'Zapytaj o wiadomość.',
   suggestions: 'Propozycje',
   you: 'Ty',
-  assistant: 'Copilot',
+  assistant: 'Nexus',
   retry: 'Spróbuj ponownie',
 };
 
@@ -194,7 +194,7 @@ const messages: AssistantMessage[] = [
 describe('AssistantPanel', () => {
   it('is a named complementary region with a live log', () => {
     render(<AssistantPanel messages={messages} labels={labels} onSend={() => undefined} busy />);
-    expect(screen.getByRole('complementary', { name: 'Copilot' })).toBeTruthy();
+    expect(screen.getByRole('complementary', { name: 'Nexus' })).toBeTruthy();
     const log = screen.getByRole('log', { name: 'Rozmowa' });
     expect(log.getAttribute('aria-live')).toBe('polite');
     expect(log.getAttribute('aria-busy')).toBe('true');

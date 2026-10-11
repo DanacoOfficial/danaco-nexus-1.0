@@ -10,10 +10,10 @@ function exclusively<T>(work: () => Promise<T>): Promise<T> {
   return navigator.locks.request('nexus-mail-token-renewal', work);
 }
 
-export const endpoints = desktopEndpoints(import.meta.env as Record<string, string | undefined>);
+export const endpoints = desktopEndpoints(import.meta.env);
 
 /** HTTP goes through the shell: no CORS in the WebView, and only the hosts the capability allows. */
-export const http: typeof fetch = (input, init) => shellFetch(input as string | URL | Request, init);
+export const http: typeof fetch = (input, init) => shellFetch(input, init);
 
 export const oidc = new OidcClient(
   {

@@ -32,7 +32,7 @@ describe('loadSettings', () => {
     const target = store();
     saveSettings(target, { ...DEFAULT_SETTINGS, theme: 'midnight' });
     expect(loadSettings(target).theme).toBe('midnight');
-    expect(() => saveSettings({ getItem: () => null, setItem: () => { throw new Error('full'); } }, DEFAULT_SETTINGS)).not.toThrow();
+    expect(() => { saveSettings({ getItem: () => null, setItem: () => { throw new Error('full'); } }, DEFAULT_SETTINGS); }).not.toThrow();
   });
 });
 

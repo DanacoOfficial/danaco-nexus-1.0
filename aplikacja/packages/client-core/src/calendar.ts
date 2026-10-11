@@ -4,7 +4,7 @@ import type { CalendarEvent, EventInput } from '@nexus-mail/jmap-client';
 export function durationSeconds(duration: string | undefined): number {
   const match = /^P(?:(\d+)W)?(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?)?$/.exec(duration ?? '');
   if (!match) return 0;
-  const [, weeks, days, hours, minutes, seconds] = match.map((part) => Number(part ?? 0));
+  const [, weeks, days, hours, minutes, seconds] = match.map((part) => Number(part || 0));
   return (weeks ?? 0) * 604800 + (days ?? 0) * 86400 + (hours ?? 0) * 3600 + (minutes ?? 0) * 60 + (seconds ?? 0);
 }
 

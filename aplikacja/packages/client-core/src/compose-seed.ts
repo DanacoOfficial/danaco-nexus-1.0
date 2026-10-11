@@ -1,15 +1,9 @@
-import {
-  type ClientTranslator,
-  type ComposeFields,
-  forwardFields,
-  mailtoFields,
-  newFields,
-  replyFields,
-  toMessageView,
-} from '@nexus-mail/client-core';
 import type { Email, GetResponse, Identity } from '@nexus-mail/jmap-client';
+import { type ComposeFields, forwardFields, mailtoFields, newFields, replyFields } from './composer.js';
+import { toMessageView } from './message-view.js';
+import type { ClientTranslator } from './messages.js';
 
-/** What a message window is asked to open; kept by the shell until the window takes it. */
+/** What a message screen is asked to open: a blank message, a link, a reply, a forward, a draft or ready fields. */
 export type ComposeSeed =
   | { kind: 'new' }
   | { kind: 'mailto'; url: string }

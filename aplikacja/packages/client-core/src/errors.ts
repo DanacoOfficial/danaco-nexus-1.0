@@ -11,6 +11,14 @@ export class SignedOutError extends Error {
   }
 }
 
+/** A feature that works only with the server was used while the app runs from its local replica. */
+export class NeedsConnectionError extends Error {
+  constructor() {
+    super('needs a connection');
+    this.name = 'NeedsConnectionError';
+  }
+}
+
 /** The system key store refused to keep or return the tokens. */
 export class KeychainError extends Error {
   constructor(detail: string) {
@@ -59,11 +67,12 @@ const METHOD_ERRORS: Record<string, HumanError> = {
   serverUnavailable: plain('errors.server', true),
 };
 
-/** Turns any failure of the clients into a message a person can act on (MK-113); technical text never reaches the screen. */
+/** Turns any failure of the clients into a message a person can act on; technical text never reaches the screen. */
 export function describeError(error: unknown): HumanError {
   if (error instanceof SignedOutError) return { key: 'errors.signedOut', retry: false, signIn: true };
   if (error instanceof NoMailboxError) return plain('errors.noMailbox');
   if (error instanceof KeychainError) return plain('errors.keychain');
+  if (error instanceof NeedsConnectionError) return plain('errors.needsConnection', true);
   if (error instanceof JmapNetworkError) return plain('errors.network', true);
   if (error instanceof JmapRequestError) {
     if (error.status === 401) return { key: 'errors.signedOut', retry: false, signIn: true };

@@ -26,7 +26,7 @@ function endpoint(response: Response | (() => Promise<Response>), token: string 
 describe('runAssistant', () => {
   it('streams events, also when a block is split between chunks', async () => {
     const body = [
-      sse('start', { provider: 'ollama' }),
+      sse('start', {}),
       sse('text', { text: 'Ala ' }).slice(0, 20),
       sse('text', { text: 'Ala ' }).slice(20) + sse('text', { text: 'ma kota' }),
       sse('actions', [{ type: 'create_event', title: 'x', start: 's', durationMinutes: 30, requiresConfirmation: true }]),

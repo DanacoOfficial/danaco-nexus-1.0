@@ -1,6 +1,6 @@
 import { JmapMethodError, JmapNetworkError, JmapRequestError } from '@nexus-mail/jmap-client';
 import { describe, expect, it } from 'vitest';
-import { AssistantError, ComposeError, describeError, KeychainError, SignedOutError } from './errors.js';
+import { AssistantError, ComposeError, describeError, KeychainError, NeedsConnectionError, SignedOutError } from './errors.js';
 import { NoMailboxError } from './mail-token.js';
 import { OidcError } from './oidc.js';
 
@@ -25,6 +25,7 @@ describe('describeError', () => {
     expect(describeError(new JmapMethodError('Email/set', 'weird')).key).toBe('errors.generic');
     expect(describeError(new NoMailboxError()).key).toBe('errors.noMailbox');
     expect(describeError(new KeychainError('locked')).key).toBe('errors.keychain');
+    expect(describeError(new NeedsConnectionError())).toMatchObject({ key: 'errors.needsConnection', retry: true });
     expect(describeError(new OidcError('discovery', 'x')).key).toBe('errors.discovery');
     expect(describeError(new OidcError('denied', 'x')).key).toBe('errors.signInFailed');
   });

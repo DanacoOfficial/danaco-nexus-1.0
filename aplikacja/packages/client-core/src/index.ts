@@ -4,6 +4,7 @@ export * from './assistant.js';
 export * from './bytes.js';
 export * from './calendar.js';
 export * from './composer.js';
+export * from './compose-seed.js';
 export * from './compose-session.js';
 export * from './config.js';
 export * from './eml-import.js';

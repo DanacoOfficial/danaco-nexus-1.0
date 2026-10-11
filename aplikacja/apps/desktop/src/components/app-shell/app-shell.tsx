@@ -4,9 +4,9 @@ import { Button, CountBadge, EmptyState, Logo } from '@nexus-mail/design-system/
 import { logoMark } from '../../brand.js';
 import { type ClientTranslator, mailboxWithRole, type MailAccount, parseIcs, type MessageView } from '@nexus-mail/client-core';
 import { AppServicesProvider, type AppServices } from '../../app-context.js';
-import type { ComposeSeed } from '../../compose-seed.js';
+import type { ComposeSeed } from '@nexus-mail/client-core';
 import { parseEml } from '../../eml.js';
-import { useLoad } from '../../hooks.js';
+import { useLoad } from '@nexus-mail/client-core/react';
 import { startPushStream } from '../../push-stream.js';
 import type { Settings } from '../../settings.js';
 import { type Incoming, tauriShell } from '../../shell.js';
