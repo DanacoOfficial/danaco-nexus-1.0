@@ -761,7 +761,12 @@ IN_PROC_BROWSER_TEST_F(NexusProtectionBrowserTest, WarningProceedsOnRequest) {
   CallWarning("proceed");
   EXPECT_TRUE(base::test::RunUntil(
       [&] { return tab()->GetLastCommittedURL() == blocked; }));
-  EXPECT_TRUE(NexusProtectionService::Get().IsAllowed("phish.example"));
+  EXPECT_TRUE(NexusProtectionService::Get().IsAllowed(browser()->profile(),
+                                                      "phish.example"));
+  // The exception belongs to the profile that chose it, not to the browser.
+  EXPECT_FALSE(NexusProtectionService::Get().IsAllowed(
+      browser()->profile()->GetPrimaryOTRProfile(/*create_if_needed=*/true),
+      "phish.example"));
 
   EXPECT_TRUE(content::NavigateToURL(tab(), blocked));
   NexusProtectionService::Get().SetListForTesting("");

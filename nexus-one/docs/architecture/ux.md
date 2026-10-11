@@ -44,8 +44,8 @@ Opis doświadczenia użytkownika w stanie zaimplementowanym. Źródła: PRD (`pr
   profilu, plan i kredyty (stan „Bez planu” z przyciskiem zakupu), Sync (stan), asystent, układ okna, motyw
   ciemny (Ciemny, AMOLED, Północ), ochrona, przeglądarka domyślna, język, wersja i aktualizacje, odnośnik do
   pełnych ustawień.
-- Strona ostrzeżenia ochrony `nexus://protection-warning`: „Wróć”, „Przejdź mimo to” (wyjątek dla hosta do
-  zamknięcia przeglądarki), „Zgłoś błąd” (ADR-0053).
+- Strona ostrzeżenia ochrony `nexus://protection-warning`: „Wróć”, „Przejdź mimo to” (wyjątek dla hosta w danym profilu do
+  zamknięcia profilu), „Zgłoś błąd” (ADR-0053).
 - Wygląd stron: `docs/design/wzorzec-nowa-karta.md`, zrzuty `docs/design/zrzuty-2026-10/`.
 - Profil rodzinny: strona z listy filtra rodzica kończy się błędem
   `ERR_BLOCKED_BY_ADMINISTRATOR` (strona błędu Chromium).

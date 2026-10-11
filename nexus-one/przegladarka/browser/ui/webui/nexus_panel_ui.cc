@@ -148,7 +148,8 @@ class ProtectionWarningHandler : public content::WebUIMessageHandler {
       RejectInvalid(args[0]);
       return;
     }
-    NexusProtectionService::Get().AllowHost(url.host());
+    NexusProtectionService::Get().AllowHost(
+        web_ui()->GetWebContents()->GetBrowserContext(), url.host());
     content::NavigationController::LoadURLParams params(url);
     params.transition_type = ui::PAGE_TRANSITION_AUTO_TOPLEVEL;
     // Going back from the site leads past the warning, not into it.

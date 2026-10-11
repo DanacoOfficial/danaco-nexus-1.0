@@ -5,12 +5,14 @@
 
 #include <utility>
 
+#include "base/containers/flat_set.h"
 #include "base/files/file_util.h"
 #include "base/functional/bind.h"
 #include "base/json/json_writer.h"
 #include "base/no_destructor.h"
 #include "base/path_service.h"
 #include "base/strings/strcat.h"
+#include "base/supports_user_data.h"
 #include "base/task/sequenced_task_runner.h"
 #include "base/task/thread_pool.h"
 #include "base/values.h"
@@ -21,6 +23,7 @@
 #include "chrome/common/chrome_paths.h"
 #include "components/prefs/pref_service.h"
 #include "components/tabs/public/tab_interface.h"
+#include "content/public/browser/browser_context.h"
 #include "content/public/browser/navigation_controller.h"
 #include "content/public/browser/navigation_handle.h"
 #include "content/public/browser/navigation_throttle_registry.h"
@@ -41,6 +44,14 @@
 namespace nexus {
 
 namespace {
+
+constexpr char kAllowedHostsKey[] = "nexus.protection.allowed_hosts";
+
+// The hosts a profile's user opened despite the warning; it goes away with the
+// profile.
+struct AllowedHosts : public base::SupportsUserData::Data {
+  base::flat_set<std::string, std::less<>> hosts;
+};
 
 constexpr net::NetworkTrafficAnnotationTag kTrafficAnnotation =
     net::DefineNetworkTrafficAnnotation("nexus_protection_list", R"(
@@ -143,12 +154,23 @@ void NexusProtectionService::SetListForTesting(std::string_view text) {
   updated_ = base::Time::Now();
 }
 
-void NexusProtectionService::AllowHost(std::string_view host) {
-  allowed_hosts_.insert(std::string(host));
+void NexusProtectionService::AllowHost(content::BrowserContext* context,
+                                       std::string_view host) {
+  auto* allowed =
+      static_cast<AllowedHosts*>(context->GetUserData(kAllowedHostsKey));
+  if (!allowed) {
+    auto created = std::make_unique<AllowedHosts>();
+    allowed = created.get();
+    context->SetUserData(kAllowedHostsKey, std::move(created));
+  }
+  allowed->hosts.insert(std::string(host));
 }
 
-bool NexusProtectionService::IsAllowed(std::string_view host) const {
-  return allowed_hosts_.contains(host);
+bool NexusProtectionService::IsAllowed(const content::BrowserContext* context,
+                                       std::string_view host) const {
+  const auto* allowed =
+      static_cast<const AllowedHosts*>(context->GetUserData(kAllowedHostsKey));
+  return allowed && allowed->hosts.contains(host);
 }
 
 void NexusProtectionService::ReportMistake(
@@ -304,7 +326,10 @@ content::NavigationThrottle::ThrottleCheckResult
 NexusProtectionThrottle::Check() {
   const GURL& url = navigation_handle()->GetURL();
   NexusProtectionService& service = NexusProtectionService::Get();
-  if (!service.list().IsBlocked(url) || service.IsAllowed(url.host())) {
+  if (!service.list().IsBlocked(url) ||
+      service.IsAllowed(
+          navigation_handle()->GetWebContents()->GetBrowserContext(),
+          url.host())) {
     return PROCEED;
   }
   // A frame inside a page has no room for the warning; it is only blocked.
