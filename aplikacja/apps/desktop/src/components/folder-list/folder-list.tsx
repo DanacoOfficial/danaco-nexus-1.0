@@ -25,6 +25,8 @@ export interface FolderListProps {
   /** Messages dropped on a folder are moved there. */
   onDropMessages: (ids: readonly string[], folderId: string) => void;
   categories: readonly Category[];
+  /** Unread messages that carry a category, by category id. */
+  categoryCounts: Readonly<Record<string, number>>;
   /** A category was chosen: the list shows the messages that carry it. */
   onCategory: (name: string) => void;
   /** Messages dropped on a category get it. */
@@ -59,6 +61,7 @@ export function FolderList({
   onCompose,
   onDropMessages,
   categories,
+  categoryCounts,
   onCategory,
   onDropCategory,
   onCreate,
@@ -246,6 +249,9 @@ export function FolderList({
                   }}
                 >
                   <span className="folder-list-name">{category.name}</span>
+                  {(categoryCounts[category.id] ?? 0) > 0 ? (
+                    <CountBadge count={categoryCounts[category.id] ?? 0} label={t('mail.unread')} />
+                  ) : null}
                 </button>
               </li>
             ))}
