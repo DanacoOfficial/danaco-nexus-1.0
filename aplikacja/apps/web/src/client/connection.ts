@@ -163,8 +163,9 @@ export async function connect(
   onMail: () => void,
 ): Promise<Ready> {
   const client = new JmapClient({
-    sessionUrl: `${window.location.origin}/.well-known/jmap`,
+    sessionUrl: `${window.location.origin}/bff/.well-known/jmap`,
     sameOrigin: true,
+    sameOriginPrefix: '/bff',
     headers: { 'x-requested-with': 'nexus' },
   });
   const { api, accounts: mailAccounts } = await sessionOf(client, accountId);

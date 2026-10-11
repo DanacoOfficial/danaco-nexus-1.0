@@ -5,7 +5,7 @@
 const CACHE = 'nexus-webmail';
 const OFFLINE_PAGE = '/offline.html';
 const SHELL = '/shell';
-const NEVER_CACHED = /^\/(?:jmap|api|auth|\.well-known)(?:\/|$)/;
+const NEVER_CACHED = /^\/(?:bff|api|auth)(?:\/|$)/;
 
 self.addEventListener('install', (event) => {
   event.waitUntil(

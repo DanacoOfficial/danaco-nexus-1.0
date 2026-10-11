@@ -100,7 +100,7 @@ describe('route handlers', () => {
     });
     expect((await me(new Request(`${PUBLIC}/api/me`))).status).toBe(401);
 
-    const proxied = await jmap(new Request(`${PUBLIC}/jmap/session`, { headers: { cookie } }));
+    const proxied = await jmap(new Request(`${PUBLIC}/bff/jmap/session`, { headers: { cookie } }));
     expect(proxied.status).toBe(200);
 
     const forged = await signOut(
@@ -219,7 +219,7 @@ describe('content security policy', () => {
     expect(contentSecurityPolicy('abc', false, false)).not.toContain('upgrade-insecure-requests');
     expect(needsPagePolicy('/inbox')).toBe(true);
     expect(needsPagePolicy('/api/render')).toBe(false);
-    expect(needsPagePolicy('/jmap/session')).toBe(false);
-    expect(needsPagePolicy('/jmapper')).toBe(true);
+    expect(needsPagePolicy('/bff/jmap/session')).toBe(false);
+    expect(needsPagePolicy('/bffer')).toBe(true);
   });
 });

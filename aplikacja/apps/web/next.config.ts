@@ -7,7 +7,7 @@ const config: NextConfig = {
   outputFileTracingRoot: fileURLToPath(new URL('../../', import.meta.url)),
   poweredByHeader: false,
   reactStrictMode: true,
-  // JMAP URLs from the session (`/jmap/`, `/jmap/eventsource/`) are proxied as they are.
+  // JMAP URLs from the session (`/bff/jmap/`, `/bff/jmap/eventsource/`) are proxied as they are.
   skipTrailingSlashRedirect: true,
   transpilePackages: [
     '@nexus-mail/design-system',

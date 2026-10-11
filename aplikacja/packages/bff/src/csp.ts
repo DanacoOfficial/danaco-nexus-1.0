@@ -26,7 +26,7 @@ export function contentSecurityPolicy(nonce: string, development: boolean, secur
 
 /** Paths that answer without the page policy: frame documents, the image proxy and the JMAP proxy. */
 export function needsPagePolicy(pathname: string): boolean {
-  return !/^\/(?:api\/render|api\/image-proxy|jmap|\.well-known|_next\/static|_next\/image|favicon\.ico|icons)(?:\/|$)/.test(
+  return !/^\/(?:api\/render|api\/image-proxy|bff|_next\/static|_next\/image|favicon\.ico|icons)(?:\/|$)/.test(
     pathname,
   );
 }
