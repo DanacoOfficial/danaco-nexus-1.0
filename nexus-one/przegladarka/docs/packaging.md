@@ -44,5 +44,33 @@ Podpis Authenticode: `scripts/sign-windows.sh` (`osslsigncode`, certyfikat PKCS#
 `--require-signature` wymusza podpis. Oznaczenie metainstalatora jest zapisywane po podpisie. Pliki wewnątrz
 archiwum metainstalatora (aktualizator) ten skrypt nie podpisuje; to ograniczenie opisuje `BLOCKERS.md` (B-05).
 
-## macOS
-Pakietu `.dmg` z notaryzacją nie ma: wymaga komputera z macOS i konta Apple Developer (`BLOCKERS.md`, B-09).
+## Windows ARM64
+`scripts/build.sh win-arm64 chrome mini_installer updater`, potem `scripts/package-windows.sh --variant win-arm64`
+(`NexusOne-<wersja>-win-arm64.exe`, `NexusOneSetup-arm64.exe`, `SHA256SUMS-win-arm64`). Nie zbudowano; publikuje tylko win-x64
+(ADR-0057).
+
+## Linux arm64
+Drzewo musi mieć sysroot arm64: `NEXUS_TARGET_CPU=x64,arm64 scripts/sync.sh`. Potem
+`scripts/build.sh linux-arm64 chrome chrome_sandbox` i `scripts/package.sh linux-arm64` (nazwy z `arm64`/`aarch64`). Nie zbudowano.
+
+## macOS (na Macu, ADR-0056)
+```bash
+scripts/build.sh mac-arm64 chrome chrome/installer/mac
+scripts/package-macos.sh [--require-signature] mac-arm64 ../dist
+```
+Wynik w `../dist/macos`: `NexusOne-<wersja>-mac-arm64.dmg` i `SHA256SUMS-mac-arm64`. Podpis Developer ID i notaryzację robi potok
+Chromium (`chrome/installer/mac/sign_chrome.py`); sekrety to pliki (`apple-developer-id.p12`, `apple-developer-id-haslo`,
+`apple-notary.p8`, `apple-notary.env` albo ścieżki `NEXUS_ONE_APPLE_*`). Bez certyfikatu podpis ad hoc (tylko ten Mac).
+Wymaga komputera z macOS i konta Apple Developer (`BLOCKERS.md`, B-09). Nie zbudowano.
+
+## Android (ADR-0040, `docs/android-plan.md`)
+```bash
+scripts/build.sh android-arm64 chrome_public_apk chrome_public_bundle
+scripts/package-android.sh [--require-signature] android-arm64 ../dist
+scripts/publish-play.sh ../dist/android/NexusOne-<wersja>-android-arm64.aab   # wersja robocza ścieżki wewnętrznej
+```
+Wynik w `../dist/android`: APK (klucz wydania), AAB (klucz wysyłkowy) i `SHA256SUMS-android-arm64`. Klucze i konto usługi Google
+Play to pliki (`NEXUS_ONE_ANDROID_*`, `NEXUS_ONE_PLAY_KEY`). Nie zbudowano (etap A niewykonany, B-10).
+
+## Nowa wersja Chromium
+`scripts/update-chromium.py check|conflicts <wersja>|bump <wersja>` (ADR-0058).
