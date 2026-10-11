@@ -1,6 +1,6 @@
 # ADR-0028: Rodzaje profili i filtr treści profilu rodzinnego
 
-- Status: zaakceptowana
+- Status: zaakceptowana; filtr treści z prefów i `NavigationThrottle` zastąpione zasadami Chromium z Nexusa (ADR-0059)
 - Data: 2026-09-30
 - Powiązane: ADR-0019 (Nexus Account jako Gaia), ADR-0027 (synchronizacja prefów)
 

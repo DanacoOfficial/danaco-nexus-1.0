@@ -1,102 +1,62 @@
-import { Controller, Delete, Get, HttpCode, Param, ParseUUIDPipe, Post, Put } from '@nestjs/common';
-import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
-import {
-  ApiProblems,
-  ApiZodBody,
-  ApiZodResponse,
-  CurrentPrincipal,
-  RequireScopes,
-  ZodBody,
-  type Principal,
-} from '@nexus/service-kit';
+import { Controller, Delete, Get, Post, Put } from '@nestjs/common';
+import { ApiBearerAuth, ApiParam, ApiTags } from '@nestjs/swagger';
+import { ApiProblems, ApiZodResponse, GoneError, RequireScopes } from '@nexus/service-kit';
 import { z } from 'zod';
-import { Meta, type RequestMeta } from '../common/request-meta.js';
-import { RateLimit } from '../common/rate-limit.guard.js';
-import { FamilyService, MAX_FILTER_HOSTS } from './family.service.js';
 
-const filterSchema = z.object({
-  mode: z.enum(['blocklist', 'allowlist']),
-  allowedHosts: z.array(z.string().max(253)).max(MAX_FILTER_HOSTS),
-  blockedHosts: z.array(z.string().max(253)).max(MAX_FILTER_HOSTS),
-});
-const childSchema = z.object({
-  accountId: z.uuid(),
-  email: z.string(),
-  displayName: z.string(),
-  filter: filterSchema,
-});
-const inviteSchema = z.object({ code: z.string(), expiresAt: z.iso.datetime() });
-const acceptSchema = z.object({ code: z.string().trim().min(6).max(32) });
-const parentSchema = z.object({ accountId: z.uuid(), displayName: z.string() });
+const emptyListSchema = z.object({ items: z.array(z.never()) });
 
-/** Parent panel: linking a child's account and managing its content filter (ADR-0033). */
+const FAMILY_MOVED_DETAIL =
+  'Families are managed at Nexus (ADR-0059); the content filter reaches the browser as Chromium policies';
+
+const familyMoved = () => new GoneError('family_moved', FAMILY_MOVED_DETAIL);
+
+/**
+ * Former parent panel API (ADR-0033). Families and their filters live in Nexus (ADR-0059): writes
+ * answer 410, reads answer an empty state. Rows of the old tables stay until the owner decides
+ * their removal; nothing reads them any more.
+ */
 @ApiTags('family')
 @ApiBearerAuth('bearer')
 @RequireScopes('nexus.account')
 @Controller('v1/me/family')
 export class FamilyController {
-  constructor(private readonly family: FamilyService) {}
-
   @Post('invites')
-  @RateLimit({ name: 'family-invite', limit: 10, windowSeconds: 3600 })
-  @ApiZodResponse(201, inviteSchema, 'One-time code the child enters on their account')
-  @ApiProblems(401, 429)
-  invite(@CurrentPrincipal() principal: Principal, @Meta() meta: RequestMeta) {
-    return this.family.createInvite(principal.accountId, meta);
+  @ApiProblems(401, 410)
+  invite(): never {
+    throw familyMoved();
   }
 
   @Post('accept')
-  @HttpCode(204)
-  @RateLimit({ name: 'family-accept', limit: 10, windowSeconds: 3600 })
-  @ApiZodBody(acceptSchema)
-  @ApiProblems(401, 404, 409, 422, 429)
-  async accept(
-    @CurrentPrincipal() principal: Principal,
-    @ZodBody(acceptSchema) body: z.infer<typeof acceptSchema>,
-    @Meta() meta: RequestMeta,
-  ) {
-    await this.family.acceptInvite(principal.accountId, body.code, meta);
+  @ApiProblems(401, 410)
+  accept(): never {
+    throw familyMoved();
   }
 
   @Get('children')
-  @ApiZodResponse(200, z.object({ items: z.array(childSchema) }), 'Linked child accounts')
+  @ApiZodResponse(200, emptyListSchema, 'Always empty; families are managed at Nexus')
   @ApiProblems(401)
-  async children(@CurrentPrincipal() principal: Principal) {
-    return { items: await this.family.listChildren(principal.accountId) };
+  children() {
+    return { items: [] };
   }
 
   @Get('parents')
-  @ApiZodResponse(
-    200,
-    z.object({ items: z.array(parentSchema) }),
-    'Parents supervising this account',
-  )
+  @ApiZodResponse(200, emptyListSchema, 'Always empty; families are managed at Nexus')
   @ApiProblems(401)
-  async parents(@CurrentPrincipal() principal: Principal) {
-    return { items: await this.family.parentsOf(principal.accountId) };
+  parents() {
+    return { items: [] };
   }
 
   @Put('children/:childId/filter')
-  @ApiZodBody(filterSchema)
-  @ApiZodResponse(200, filterSchema, 'Filter as stored (normalized hosts)')
-  @ApiProblems(401, 404, 409, 422)
-  setFilter(
-    @CurrentPrincipal() principal: Principal,
-    @Param('childId', ParseUUIDPipe) childId: string,
-    @ZodBody(filterSchema) body: z.infer<typeof filterSchema>,
-    @Meta() meta: RequestMeta,
-  ) {
-    return this.family.setFilter(principal.accountId, childId, body, meta);
+  @ApiParam({ name: 'childId', type: String })
+  @ApiProblems(401, 410)
+  setFilter(): never {
+    throw familyMoved();
   }
 
   @Delete('children/:childId')
-  @HttpCode(204)
-  @ApiProblems(401, 404)
-  async remove(
-    @CurrentPrincipal() principal: Principal,
-    @Param('childId', ParseUUIDPipe) childId: string,
-    @Meta() meta: RequestMeta,
-  ) {
-    await this.family.removeChild(principal.accountId, childId, meta);
+  @ApiParam({ name: 'childId', type: String })
+  @ApiProblems(401, 410)
+  remove(): never {
+    throw familyMoved();
   }
 }

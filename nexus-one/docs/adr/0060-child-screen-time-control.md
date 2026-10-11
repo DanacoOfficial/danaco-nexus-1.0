@@ -20,7 +20,7 @@ w kodzie jej nie ma. Sprawdzono, czy da się ją oprzeć na zasadach Chromium (k
    czas ogranicza system operacyjny (Czas przed ekranem w systemie, Family Safety, Family Link na Androidzie).
    Zero nowego kodu; wymaganie PRD „kontrola czasu” zostaje niespełnione i trzeba je wykreślić albo przenieść.
 2. **Okno godzin przez filtr nawigacji.** Rodzic ustawia dni i godziny, w których dziecko może otwierać strony; poza
-   nimi `FamilyNavigationThrottle` blokuje nawigację (strona błędu z godziną zakończenia blokady). Nowy kod w
+   nimi nowy filtr nawigacji w przeglądarce (poprzedni `FamilyNavigationThrottle` usunięto w ADR-0059) blokuje nawigację (strona błędu z godziną zakończenia blokady). Nowy kod w
    przeglądarce (nowe prefy z zasad, zegar), dostarczanie przez nowe pole zasad `nexus_*`, które nie jest zasadą
    Chromium — wymaga rozszerzenia kontraktu `zasady-profilu` o pole spoza `policies`. Czas wg zegara komputera dziecka
    (łatwo go przestawić).

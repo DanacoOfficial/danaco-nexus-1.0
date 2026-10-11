@@ -24,11 +24,15 @@ profilu, ale zwracał zawsze profil zwykły (NX-075, NO-036). Persony Rodzic i A
    `ForceYouTubeRestrict: 2`, `IncognitoModeAvailability: 1` i zawsze `DeveloperToolsAvailability: 2`. Dla organizacji:
    zasady z katalogu `GET /api/nexus-one/katalog-zasad`, wyłącznie zasady Chromium działające w profilu
    (`per_profile`). Zasady ustawione na komputerze (rejestr, plist, JSON) mają pierwszeństwo (zakres komputera).
-3. **Prefy `nexus.family.*` i dostarczanie przez Sync zostają w przeglądarce i w Sync**, ale nowy panel ich nie używa:
-   panel rodzica woła Nexusa, a filtr działa jako zasady Chromium. Przeglądarka z rodzajem `family` z zasad ma puste
-   listy prefów, więc `FamilyNavigationThrottle` przepuszcza wszystko i blokuje Chromium (zasady). Obie ścieżki
-   sumują się (blokuje, co zablokuje którakolwiek). Punkty `/v1/me/family/*` w usłudze konta są niewołane; ich
-   usunięcie to osobna decyzja właściciela (ADR-0033 opisuje je jako działające).
+3. **Przeglądarka bierze filtr stron dziecka wyłącznie z zasad od Nexusa** (`URLBlocklist`, `URLAllowlist`). Usunięto
+   `FamilyNavigationThrottle`, `FamilyFilter`, `NormalizeFilterHost`, prefy `nexus.family.*` (i ich identyfikatory
+   190003–190005 w łatce 070), test synchronizacji `family_prefs_sync_test.cc` oraz synchronizację prefu
+   `nexus.profile.kind` (identyfikator 190002): rodzaj profilu i zasady przychodzą na każde urządzenie z Nexusa, więc
+   druga, niezależna ścieżka tylko by się z nimi rozchodziła. Stare API `/v1/me/family/*` w usłudze Sync zostaje jako
+   zaślepka: zapisy (zaproszenie, przyjęcie kodu, filtr, usunięcie dziecka) odpowiadają 410 Gone w formacie Problem
+   Details (`family_moved`), a odczyty (`children`, `parents`) zwracają pusty stan. **Dane starych rodzin w bazie Sync
+   zostają** (decyzja właściciela): tabele i wiersze nie są usuwane ani migrowane, nic ich już nie czyta; ich usunięcie
+   to osobna decyzja.
 4. **Panel zarządzania jest w panelu konta Nexus Home**, nie w przeglądarce ani w Nexusie. Panel działa na sesji Home
    (ciasteczko), więc Home woła Nexusa i Sync po stronie serwera przez pętlę zwrotną z sekretami współdzielonymi
    (jak usuwanie danych Sync): `/api/wewnetrzne/konta/{sub}/…` w Nexusie (sekret `X-Nexus-Home-Sekret`) i
@@ -50,5 +54,9 @@ profilu, ale zwracał zawsze profil zwykły (NX-075, NO-036). Persony Rodzic i A
 - W trybie listy dozwolonych lista zablokowanych jest pomijana (otwiera się tylko to, co na liście dozwolonych), a w
   trybie blokady pomijana jest lista dozwolonych. Dotychczasowy `FamilyFilter` z prefów dawał blokadzie pierwszeństwo
   także w trybie listy dozwolonych.
+- W trybie listy dozwolonych Nexus dopisuje do `URLAllowlist` strony Nexus One otwierane w karcie
+  (`chrome://nexus-newtab`, `chrome://nexus-settings`, `chrome://nexus-welcome`), bo `URLBlocklist: ["*"]` blokowałby
+  też nową kartę. Hosty z polskimi znakami Nexus zapisuje jako punycode, bo przeglądarka porównuje hosty w ASCII.
+- Klucz rejestru zasad Windows (`Software\Policies\Chromium`) zostaje bez zmian do decyzji właściciela.
 - Zastępuje ADR-0033 w części „panel rodzica i dostarczanie filtra”; reszta (kod zaproszenia 15 minut, jedno
   powiązanie rodzic–dziecko w obie strony, audyt) została przeniesiona do Nexusa.

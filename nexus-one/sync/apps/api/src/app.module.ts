@@ -19,7 +19,6 @@ import { OAuthController } from './oauth/oauth.controller.js';
 import { OAuthService } from './oauth/oauth.service.js';
 import { SyncDataController } from './sync/sync-data.controller.js';
 import { FamilyController } from './family/family.controller.js';
-import { FamilyService } from './family/family.service.js';
 import { SyncService } from './sync/sync.service.js';
 import { TokensService, VALKEY } from './tokens/tokens.service.js';
 
@@ -95,7 +94,6 @@ export class AppModule {
         HomeLinks,
         HomeIdentityService,
         SyncService,
-        FamilyService,
       ],
     };
   }
