@@ -24,6 +24,11 @@ export const WebConfigSchema = z.object({
   ASSISTANT_URL: z.url().optional(),
   /** Public host of the mail server for programs outside Nexus (IMAP, SMTP, CalDAV, CardDAV); default `mail.` plus the mailbox domain. */
   MAIL_PUBLIC_HOST: z.string().min(3).optional(),
+  /**
+   * Service token of the webmail for the booking routes of the control plane (`BOOKING_SERVICE_TOKEN` or
+   * `BOOKING_SERVICE_TOKEN_FILE`, ADR-0076); without it booking pages are not offered.
+   */
+  BOOKING_SERVICE_TOKEN: z.string().min(16).optional(),
 });
 
 export type WebConfig = z.output<typeof WebConfigSchema>;

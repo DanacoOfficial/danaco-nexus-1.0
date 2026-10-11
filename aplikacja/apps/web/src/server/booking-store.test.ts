@@ -21,7 +21,6 @@ const page = (slug: string) => ({
 
 const record = (subject: string, slug: string) => ({
   subject,
-  sessionId: `session-${subject}`,
   address: `${subject}@example.com`,
   name: subject,
   page: page(slug),
@@ -34,12 +33,11 @@ describe('booking pages in the store', () => {
     expect(await store.publish(record('jan', 'jan-30'))).toBe('ok');
     expect(await store.bySlug('jan-30')).toMatchObject({
       subject: 'jan',
-      sessionId: 'session-jan',
       address: 'jan@example.com',
     });
     expect((await store.forOwner('jan'))?.page.slug).toBe('jan-30');
     expect(
-      [...kv.data.values()].every((value) => !value.includes('session-jan') && !value.includes('jan-30')),
+      [...kv.data.values()].every((value) => !value.includes('jan@example.com') && !value.includes('jan-30')),
     ).toBe(true);
     expect(await store.bySlug('brak')).toBeNull();
     expect(await store.forOwner('nikt')).toBeNull();
@@ -77,7 +75,7 @@ describe('booking pages in the store', () => {
     const writer = store as unknown as { write: (key: string, value: string) => Promise<unknown> };
     await writer.write(
       'nexus-web:booking:slug:zly',
-      JSON.stringify({ subject: 'x', sessionId: 's', address: 'a@b.pl', page: { slug: 'x' } }),
+      JSON.stringify({ subject: 'x', address: 'a@b.pl', page: { slug: 'x' } }),
     );
     await writer.write('nexus-web:booking:slug:bez', JSON.stringify({ page: page('bez') }));
     await writer.write('nexus-web:booking:slug:json', 'nie json');
