@@ -1,0 +1,34 @@
+# Upload of the Android App Bundle of Nexus One to Google Play (scripts/publish-play.sh runs this
+# lane; docs/android-plan.md, stage C). Everything comes from the environment of the script.
+default_platform(:android)
+
+platform :android do
+  desc "Uploads a signed AAB to a track of Google Play; a draft of the internal track by default"
+  lane :upload do |options|
+    aab = File.expand_path(options[:aab].to_s)
+    UI.user_error!("The bundle does not exist: #{aab}") unless File.file?(aab)
+    key = ENV.fetch("NEXUS_ONE_PLAY_KEY")
+    UI.user_error!("The service account key is not readable: #{key}") unless File.readable?(key)
+
+    track = options[:track] || "internal"
+    release_status = options[:release_status] || "draft"
+    # Only a draft may go to a track people outside the team see: publishing is the owner's
+    # decision (/wydanie), taken in Play Console.
+    if track != "internal" && release_status != "draft"
+      UI.user_error!("Only the internal track takes a completed release from this lane")
+    end
+
+    upload_to_play_store(
+      package_name: "pl.danaco.nexusone",
+      json_key: key,
+      aab: aab,
+      track: track,
+      release_status: release_status,
+      skip_upload_apk: true,
+      skip_upload_metadata: true,
+      skip_upload_changelogs: true,
+      skip_upload_images: true,
+      skip_upload_screenshots: true
+    )
+  end
+end

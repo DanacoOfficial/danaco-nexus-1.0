@@ -17,4 +17,7 @@
 150-protection-page-action.patch
 160-profile-policy.patch
 170-nexus-keyword.patch
+180-updater-registration.patch
 190-omnibox-ask.patch
+200-android-account.patch
+210-mac-bundle.patch

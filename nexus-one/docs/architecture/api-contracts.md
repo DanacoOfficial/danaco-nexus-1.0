@@ -5,7 +5,9 @@
 > `nexus-one-desktop`, `/api/conversations`, `/api/runs/{id}/events`, `/api/cloud/*`,
 > `/api/nexus-one/*`), sprawdzany na żywo przez `infrastruktura/e2e/nexus-staging-smoke.py`. Usługi
 > `nexus-cloud` i `nexus-copilot` są wycofane; ich specyfikacje poniżej mają znaczenie historyczne.
-> Nexus One Account zostaje: fasada OAuth/Gaia dla Chromium, wymiana tokenu Nexusa (RFC 8693), Sync.
+> Nexus One Account zostaje: fasada OAuth/Gaia dla Chromium, wymiana tokenu Home (RFC 8693), Sync. Od ADR-0051
+> konta, hasła, MFA, passkeys, płatności i poczta są w Nexus Home; opisy tych punktów poniżej (`auth`, `mfa`, `me`,
+> `billing`) są pierwotnym projektem i nie opisują kodu.
 
 Źródłem prawdy są specyfikacje OpenAPI 3.1 generowane z kodu NestJS i trzymane w repozytoriach:
 `sync/apps/api/openapi.json`, `chmura/apps/api/openapi.json`,

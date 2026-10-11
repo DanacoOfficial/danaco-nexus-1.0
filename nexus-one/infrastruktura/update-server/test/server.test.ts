@@ -31,11 +31,19 @@ const sink: IntakeSink = {
     stored.push({ kind: 'crash', body: body.toString(), type });
   },
   eventLog: async (body, type) => void stored.push({ kind: 'log', body: body.toString(), type }),
+  threatReport: async (host) => {
+    if (host === 'full.example') throw new IntakeFullError('threat quota reached');
+    stored.push({ kind: 'threat', body: host, type: '' });
+  },
 };
 const server = createUpdateServer({
   releases: () => releases,
   signer: new CupSigner([{ version: 3, privateKey }]),
   sink,
+  threatList: () => ({
+    body: Buffer.from('# list\nfull.example\nshop.example.com\n'),
+    etag: '"threats"',
+  }),
   serverName: 'test',
   now: () => new Date(Date.UTC(2026, 8, 30)),
   log: (entry) => void logs.push(entry),
@@ -119,6 +127,25 @@ describe('update server', () => {
     // A full daily quota is a refusal the client may retry later, not a server failure.
     const full = await fetch(`${base}/cr/report`, { method: 'POST', body: 'quota' });
     expect(full.status).toBe(503);
+  });
+
+  it('keeps only the host of a report about a host on the threat list', async () => {
+    const send = (body: string) => fetch(`${base}/protection/report`, { method: 'POST', body });
+    const accepted = await send('{"host":"Shop.Example.com","email":"a@b.c"}');
+    expect(accepted.status).toBe(204);
+    expect(stored.at(-1)).toEqual({ kind: 'threat', body: 'shop.example.com', type: '' });
+    // The browser blocks subdomains of a listed host, so a report may name one.
+    expect((await send('{"host":"login.shop.example.com"}')).status).toBe(204);
+    expect(stored.at(-1)!.body).toBe('login.shop.example.com');
+    const before = stored.length;
+    expect((await send('{"host":"other.example"}')).status).toBe(422);
+    expect((await send('{"host":"example.com"}')).status).toBe(422);
+    expect(stored).toHaveLength(before);
+    expect((await send('{"host":"not a host"}')).status).toBe(400);
+    expect((await send('{"host":42}')).status).toBe(400);
+    expect((await send('nonsense')).status).toBe(400);
+    expect((await send(`{"host":"${'a'.repeat(2000)}.example"}`)).status).toBe(413);
+    expect((await send('{"host":"full.example"}')).status).toBe(503);
   });
 
   it('stops reading chunked bodies above the limit and defaults the content type', async () => {

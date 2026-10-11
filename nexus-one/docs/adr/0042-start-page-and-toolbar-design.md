@@ -6,9 +6,10 @@
 ## Kontekst
 Właściciel ocenił stronę nowej karty jako nieakceptowalną (brak animacji, brak centralnego
 miejsca z logo i rozmową z Nexusem, brak kafelków) i okno jako „gołe” (przyciski Nexus nie były
-przypięte). Makieta całego okna `docs/design/propozycje-2026-10-01/okno-przegladarki.html`
-(zrzuty `makieta-*.png`) — układ w trybie ciemnym z panelem asystenta właściciel uznał za
-„bliski wersji idealnej”.
+przypięte). Makieta całego okna (`okno-przegladarki.html`, zrzuty `makieta-*.png`) — układ w trybie ciemnym z
+panelem asystenta właściciel uznał za „bliski wersji idealnej”. Oryginałów makiet nie ma w repozytorium ani na
+serwerze (audyt 11.10.2026). Od 11.10.2026 obowiązującym wzorcem wizualnym jest zaimplementowana nowa karta:
+opis w `docs/design/wzorzec-nowa-karta.md`, zrzuty w `docs/design/zrzuty-2026-10/` (ADR-0053).
 
 ## Decyzja
 - **Nowa karta** (`chrome://nexus-newtab`, ADR-0030): animowane tło w kolorach gradientu

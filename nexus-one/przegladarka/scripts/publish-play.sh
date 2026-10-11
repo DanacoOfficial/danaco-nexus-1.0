@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+# Uploads the signed AAB of Nexus One to Google Play (docs/android-plan.md, stage C).
+# Usage: publish-play.sh <file.aab> [track] [release status]
+#   track: internal (default), alpha, beta or production
+#   release status: draft (default) or completed; only the internal track takes "completed"
+# The upload makes a draft release: the owner decides in Play Console when it reaches users
+# (/wydanie). Metadata, screenshots and the store entry are kept in Play Console.
+#
+# The service account of the Google Play Developer API is a JSON key file; its path is
+# NEXUS_ONE_PLAY_KEY, default /etc/danaco/secrets/danaco-nexus-1.0/nexus-one/google-play-konto.json.
+# The account needs the permission to release apps in the Play Console of pl.danaco.nexusone.
+# Needs fastlane (supply) and the AAB of package-android.sh.
+set -euo pipefail
+
+aab="$(realpath "${1:?usage: publish-play.sh <file.aab> [track] [release status]}")"
+track="${2:-internal}"
+status="${3:-draft}"
+export NEXUS_ONE_PLAY_KEY="${NEXUS_ONE_PLAY_KEY:-/etc/danaco/secrets/danaco-nexus-1.0/nexus-one/google-play-konto.json}"
+[[ -r "${NEXUS_ONE_PLAY_KEY}" ]] || {
+  echo "the service account key is not readable: ${NEXUS_ONE_PLAY_KEY}" >&2
+  exit 3
+}
+
+cd "$(dirname "$0")/../build/android"
+fastlane upload "aab:${aab}" "track:${track}" "release_status:${status}"

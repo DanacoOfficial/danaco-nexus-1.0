@@ -60,7 +60,9 @@
 #include "components/signin/public/identity_manager/identity_manager.h"
 #include "components/sync/base/sync_util.h"
 #include "components/version_info/channel.h"
+#include "content/public/browser/navigation_controller.h"
 #include "content/public/browser/navigation_entry.h"
+#include "content/public/common/referrer.h"
 #include "content/public/test/browser_test.h"
 #include "content/public/test/browser_test_utils.h"
 #include "content/public/test/test_navigation_observer.h"
@@ -85,11 +87,13 @@
 #include "nexus/browser/ui/layout/nexus_layout_prefs.h"
 #include "nexus/browser/ui/protection/nexus_protection.h"
 #include "nexus/browser/ui/views/nexus_module_rail.h"
+#include "nexus/browser/ui/webui/nexus_panel_ui.h"
 #include "nexus/services/buildflags.h"
 #include "nexus/services/service_endpoints.h"
 #include "third_party/metrics_proto/omnibox_event.pb.h"
 #include "ui/actions/actions.h"
 #include "ui/base/l10n/l10n_util.h"
+#include "ui/base/page_transition_types.h"
 #include "ui/events/event.h"
 #include "ui/events/event_utils.h"
 #include "ui/views/test/button_test_api.h"
@@ -366,8 +370,9 @@ IN_PROC_BROWSER_TEST_F(NexusBrowserTest, OnlyServicePagesMayUseTheNetwork) {
   auto origin = [](std::string_view host) {
     return url::Origin::Create(GURL(base::StrCat({"chrome://", host, "/"})));
   };
-  for (const char* host : {"nexus-cloud.top-chrome",
-                           "nexus-assistant.top-chrome", "nexus-newtab"}) {
+  for (const char* host :
+       {"nexus-cloud.top-chrome", "nexus-assistant.top-chrome", "nexus-newtab",
+        "nexus-settings"}) {
     EXPECT_TRUE(
         ChromeWebUIControllerFactory::IsWebUIAllowedToMakeNetworkRequests(
             origin(host)))
@@ -375,7 +380,7 @@ IN_PROC_BROWSER_TEST_F(NexusBrowserTest, OnlyServicePagesMayUseTheNetwork) {
   }
   for (const char* host :
        {"nexus-collections.top-chrome", "nexus-notes.top-chrome",
-        "nexus-history.top-chrome", "nexus-welcome", "nexus-settings"}) {
+        "nexus-history.top-chrome", "nexus-welcome", "protection-warning"}) {
     EXPECT_FALSE(
         ChromeWebUIControllerFactory::IsWebUIAllowedToMakeNetworkRequests(
             origin(host)))
@@ -668,30 +673,102 @@ IN_PROC_BROWSER_TEST_F(NexusBrowserTest, FamilyProfileBlocksFilteredHosts) {
   EXPECT_TRUE(content::NavigateToURL(tab, blocked));
 }
 
-// Hosts on the open threat lists are blocked with the Nexus warning page
-// until the user turns protection off (ADR-0044).
-IN_PROC_BROWSER_TEST_F(NexusBrowserTest, ProtectionBlocksListedHosts) {
+class NexusProtectionBrowserTest : public NexusBrowserTest {
+ protected:
+  content::WebContents* tab() {
+    return browser()->tab_strip_model()->GetActiveWebContents();
+  }
+
+  // Starts a navigation and waits until the tab shows the warning page.
+  void NavigateToWarning(const GURL& blocked) {
+    tab()->GetController().LoadURL(blocked, content::Referrer(),
+                                   ui::PAGE_TRANSITION_TYPED, std::string());
+    ASSERT_TRUE(base::test::RunUntil([&] {
+      return tab()->GetLastCommittedURL().host() ==
+                 kNexusProtectionWarningHost &&
+             !tab()->IsLoading();
+    }));
+    // The page renders after its strings load; its card is the sign.
+    ASSERT_TRUE(base::test::RunUntil([&] {
+      return content::EvalJs(tab(),
+                             "!!document.querySelector("
+                             "'nexus-protection-warning-app h1')")
+          .ExtractBool();
+    }));
+  }
+
+  void CallWarning(const std::string& method) {
+    ASSERT_TRUE(content::ExecJs(
+        tab(), base::StrCat({"document.querySelector("
+                             "'nexus-protection-warning-app').",
+                             method, "()"})));
+  }
+};
+
+// Hosts on the open threat lists are replaced with the Nexus warning page
+// (a WebUI page) until the user turns protection off (ADR-0044).
+IN_PROC_BROWSER_TEST_F(NexusProtectionBrowserTest, WarningReplacesListedHosts) {
   ASSERT_TRUE(embedded_test_server()->Start());
   NexusProtectionService::Get().SetListForTesting("# test\nphish.example\n");
-  content::WebContents* tab =
-      browser()->tab_strip_model()->GetActiveWebContents();
 
   const GURL blocked =
       embedded_test_server()->GetURL("login.phish.example", "/title2.html");
-  EXPECT_FALSE(content::NavigateToURL(tab, blocked));
-  EXPECT_EQ(tab->GetController().GetLastCommittedEntry()->GetPageType(),
-            content::PAGE_TYPE_ERROR);
+  NavigateToWarning(blocked);
+  std::string shown;
+  ASSERT_TRUE(
+      net::GetValueForKeyInQuery(tab()->GetLastCommittedURL(), "url", &shown));
+  EXPECT_EQ(shown, blocked.spec());
   EXPECT_EQ(
-      content::EvalJs(tab, "document.querySelector('main h1').textContent")
+      content::EvalJs(tab(),
+                      "document.querySelector("
+                      "'nexus-protection-warning-app h1').textContent")
           .ExtractString(),
       l10n_util::GetStringUTF8(IDS_NEXUS_PROTECTION_BLOCKED_TITLE));
 
   EXPECT_TRUE(content::NavigateToURL(
-      tab, embedded_test_server()->GetURL("bank.example", "/title2.html")));
+      tab(), embedded_test_server()->GetURL("bank.example", "/title2.html")));
 
   browser()->GetProfile()->GetPrefs()->SetBoolean(kProtectionEnabledPref,
                                                   false);
-  EXPECT_TRUE(content::NavigateToURL(tab, blocked));
+  EXPECT_TRUE(content::NavigateToURL(tab(), blocked));
+  NexusProtectionService::Get().SetListForTesting("");
+}
+
+// "Go back" returns to the page the user came from.
+IN_PROC_BROWSER_TEST_F(NexusProtectionBrowserTest, WarningGoesBack) {
+  ASSERT_TRUE(embedded_test_server()->Start());
+  NexusProtectionService::Get().SetListForTesting("phish.example\n");
+  const GURL safe = embedded_test_server()->GetURL("bank.example", "/title2.html");
+  ASSERT_TRUE(content::NavigateToURL(tab(), safe));
+
+  NavigateToWarning(
+      embedded_test_server()->GetURL("phish.example", "/title2.html"));
+  CallWarning("leave");
+  EXPECT_TRUE(base::test::RunUntil(
+      [&] { return tab()->GetLastCommittedURL() == safe; }));
+  NexusProtectionService::Get().SetListForTesting("");
+}
+
+// "Continue anyway" opens the site and keeps the exception for its host until
+// the browser closes.
+IN_PROC_BROWSER_TEST_F(NexusProtectionBrowserTest, WarningProceedsOnRequest) {
+  ASSERT_TRUE(embedded_test_server()->Start());
+  NexusProtectionService::Get().SetListForTesting("phish.example\n");
+  const GURL blocked =
+      embedded_test_server()->GetURL("phish.example", "/title2.html");
+
+  NavigateToWarning(blocked);
+  CallWarning("proceed");
+  EXPECT_TRUE(base::test::RunUntil(
+      [&] { return tab()->GetLastCommittedURL() == blocked; }));
+  EXPECT_TRUE(NexusProtectionService::Get().IsAllowed(browser()->profile(),
+                                                      "phish.example"));
+  // The exception belongs to the profile that chose it, not to the browser.
+  EXPECT_FALSE(NexusProtectionService::Get().IsAllowed(
+      browser()->profile()->GetPrimaryOTRProfile(/*create_if_needed=*/true),
+      "phish.example"));
+
+  EXPECT_TRUE(content::NavigateToURL(tab(), blocked));
   NexusProtectionService::Get().SetListForTesting("");
 }
 

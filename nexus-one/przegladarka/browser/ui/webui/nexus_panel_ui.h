@@ -145,6 +145,29 @@ class NexusSettingsUIConfig
       : DefaultWebUIConfig(content::kChromeUIScheme, kNexusSettingsHost) {}
 };
 
+// Warning shown instead of a site on the open threat lists (ADR-0044):
+// chrome://protection-warning/?url=<blocked address>, shown as
+// nexus://protection-warning.
+inline constexpr char kNexusProtectionWarningHost[] = "protection-warning";
+
+class NexusProtectionWarningUI : public content::WebUIController {
+ public:
+  explicit NexusProtectionWarningUI(content::WebUI* web_ui);
+  NexusProtectionWarningUI(const NexusProtectionWarningUI&) = delete;
+  NexusProtectionWarningUI& operator=(const NexusProtectionWarningUI&) = delete;
+  ~NexusProtectionWarningUI() override;
+
+  WEB_UI_CONTROLLER_TYPE_DECL();
+};
+
+class NexusProtectionWarningUIConfig
+    : public content::DefaultWebUIConfig<NexusProtectionWarningUI> {
+ public:
+  NexusProtectionWarningUIConfig()
+      : DefaultWebUIConfig(content::kChromeUIScheme,
+                           kNexusProtectionWarningHost) {}
+};
+
 // Registers the configs of all sidebar pages; called from
 // RegisterChromeWebUIConfigs() (patches/040-side-panel.patch).
 void RegisterNexusWebUIConfigs();

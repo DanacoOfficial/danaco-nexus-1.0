@@ -5,14 +5,17 @@
 
 #include <utility>
 
+#include "base/containers/flat_set.h"
 #include "base/files/file_util.h"
 #include "base/functional/bind.h"
+#include "base/json/json_writer.h"
 #include "base/no_destructor.h"
 #include "base/path_service.h"
-#include "base/strings/escape.h"
 #include "base/strings/strcat.h"
-#include "base/strings/utf_string_conversions.h"
+#include "base/supports_user_data.h"
+#include "base/task/sequenced_task_runner.h"
 #include "base/task/thread_pool.h"
+#include "base/values.h"
 #include "chrome/browser/browser_process.h"
 #include "chrome/browser/ui/actions/chrome_action_id.h"
 #include "chrome/browser/ui/page_action/page_action_controller.h"
@@ -20,21 +23,35 @@
 #include "chrome/common/chrome_paths.h"
 #include "components/prefs/pref_service.h"
 #include "components/tabs/public/tab_interface.h"
+#include "content/public/browser/browser_context.h"
+#include "content/public/browser/navigation_controller.h"
 #include "content/public/browser/navigation_handle.h"
 #include "content/public/browser/navigation_throttle_registry.h"
+#include "content/public/browser/web_contents.h"
 #include "net/base/net_errors.h"
+#include "net/base/url_util.h"
+#include "net/http/http_response_headers.h"
 #include "net/traffic_annotation/network_traffic_annotation.h"
-#include "nexus/app/grit/nexus_strings.h"
 #include "nexus/browser/protection/protection_prefs.h"
+#include "nexus/browser/ui/webui/nexus_panel_ui.h"
 #include "nexus/services/service_endpoints.h"
 #include "services/network/public/cpp/resource_request.h"
 #include "services/network/public/cpp/shared_url_loader_factory.h"
 #include "services/network/public/cpp/simple_url_loader.h"
-#include "ui/base/l10n/l10n_util.h"
+#include "services/network/public/mojom/url_response_head.mojom.h"
+#include "ui/base/page_transition_types.h"
 
 namespace nexus {
 
 namespace {
+
+constexpr char kAllowedHostsKey[] = "nexus.protection.allowed_hosts";
+
+// The hosts a profile's user opened despite the warning; it goes away with the
+// profile.
+struct AllowedHosts : public base::SupportsUserData::Data {
+  base::flat_set<std::string, std::less<>> hosts;
+};
 
 constexpr net::NetworkTrafficAnnotationTag kTrafficAnnotation =
     net::DefineNetworkTrafficAnnotation("nexus_protection_list", R"(
@@ -53,6 +70,38 @@ constexpr net::NetworkTrafficAnnotationTag kTrafficAnnotation =
         setting: "Nexus settings: protection against dangerous sites."
         policy_exception_justification: "Not implemented."
       })");
+
+constexpr net::NetworkTrafficAnnotationTag kReportTrafficAnnotation =
+    net::DefineNetworkTrafficAnnotation("nexus_protection_report", R"(
+      semantics {
+        sender: "Nexus One protection"
+        description:
+          "Tells the Nexus update server that a host was wrongly put on the "
+          "threat list, so that it can be checked and removed."
+        trigger: "The user presses 'Report a mistake' on the warning page."
+        data: "The host name of the site; no address path, cookies or "
+              "account data."
+        destination: OTHER
+        destination_other: "The Nexus One update server."
+      }
+      policy {
+        cookies_allowed: NO
+        setting: "Nexus settings: protection against dangerous sites."
+        policy_exception_justification: "Not implemented."
+      })");
+
+// Shows the warning page in the tab whose navigation was cancelled: the
+// throttle cannot start a navigation itself while it decides on one.
+void ShowWarning(base::WeakPtr<content::WebContents> contents,
+                 const GURL& blocked) {
+  if (!contents) {
+    return;
+  }
+  content::NavigationController::LoadURLParams params(
+      NexusProtectionThrottle::WarningUrl(blocked));
+  params.transition_type = ui::PAGE_TRANSITION_AUTO_TOPLEVEL;
+  contents->GetController().LoadURLWithParams(params);
+}
 
 SavedList ReadList(const base::FilePath& file) {
   SavedList saved;
@@ -103,6 +152,60 @@ void NexusProtectionService::EnsureStarted() {
 void NexusProtectionService::SetListForTesting(std::string_view text) {
   list_.Replace(text);
   updated_ = base::Time::Now();
+}
+
+void NexusProtectionService::AllowHost(content::BrowserContext* context,
+                                       std::string_view host) {
+  auto* allowed =
+      static_cast<AllowedHosts*>(context->GetUserData(kAllowedHostsKey));
+  if (!allowed) {
+    auto created = std::make_unique<AllowedHosts>();
+    allowed = created.get();
+    context->SetUserData(kAllowedHostsKey, std::move(created));
+  }
+  allowed->hosts.insert(std::string(host));
+}
+
+bool NexusProtectionService::IsAllowed(const content::BrowserContext* context,
+                                       std::string_view host) const {
+  const auto* allowed =
+      static_cast<const AllowedHosts*>(context->GetUserData(kAllowedHostsKey));
+  return allowed && allowed->hosts.contains(host);
+}
+
+void NexusProtectionService::ReportMistake(
+    std::string_view host,
+    base::OnceCallback<void(bool)> done) {
+  if (report_loader_ || !g_browser_process ||
+      !g_browser_process->shared_url_loader_factory()) {
+    std::move(done).Run(false);
+    return;
+  }
+  auto request = std::make_unique<network::ResourceRequest>();
+  request->url = GURL(GetServiceEndpoints().protection_report_url);
+  request->method = "POST";
+  request->credentials_mode = network::mojom::CredentialsMode::kOmit;
+  report_loader_ = network::SimpleURLLoader::Create(std::move(request),
+                                                    kReportTrafficAnnotation);
+  base::DictValue body;
+  body.Set("host", host);
+  report_loader_->AttachStringForUpload(
+      base::WriteJson(body).value_or(std::string()), "application/json");
+  report_loader_->DownloadToString(
+      g_browser_process->shared_url_loader_factory().get(),
+      base::BindOnce(&NexusProtectionService::OnReported,
+                     weak_factory_.GetWeakPtr(), std::move(done)),
+      kMaxReportAnswerBytes);
+}
+
+void NexusProtectionService::OnReported(base::OnceCallback<void(bool)> done,
+                                        std::optional<std::string> body) {
+  const network::mojom::URLResponseHead* head = report_loader_->ResponseInfo();
+  // The update server answers 204 to a report it stored.
+  const bool accepted =
+      head && head->headers && head->headers->response_code() == 204;
+  report_loader_.reset();
+  std::move(done).Run(accepted);
 }
 
 void NexusProtectionService::OnLoaded(SavedList saved) {
@@ -222,34 +325,30 @@ const char* NexusProtectionThrottle::GetNameForLogging() {
 content::NavigationThrottle::ThrottleCheckResult
 NexusProtectionThrottle::Check() {
   const GURL& url = navigation_handle()->GetURL();
-  if (!NexusProtectionService::Get().list().IsBlocked(url)) {
+  NexusProtectionService& service = NexusProtectionService::Get();
+  if (!service.list().IsBlocked(url) ||
+      service.IsAllowed(
+          navigation_handle()->GetWebContents()->GetBrowserContext(),
+          url.host())) {
     return PROCEED;
   }
-  return ThrottleCheckResult(BLOCK_REQUEST, net::ERR_BLOCKED_BY_CLIENT,
-                             BlockedPage(url));
+  // A frame inside a page has no room for the warning; it is only blocked.
+  if (!navigation_handle()->IsInPrimaryMainFrame()) {
+    return ThrottleCheckResult(BLOCK_REQUEST, net::ERR_BLOCKED_BY_CLIENT);
+  }
+  base::SequencedTaskRunner::GetCurrentDefault()->PostTask(
+      FROM_HERE,
+      base::BindOnce(&ShowWarning,
+                     navigation_handle()->GetWebContents()->GetWeakPtr(),
+                     url));
+  return CANCEL_AND_IGNORE;
 }
 
 // static
-std::string NexusProtectionThrottle::BlockedPage(const GURL& url) {
-  const std::string title =
-      l10n_util::GetStringUTF8(IDS_NEXUS_PROTECTION_BLOCKED_TITLE);
-  const std::string body = l10n_util::GetStringFUTF8(
-      IDS_NEXUS_PROTECTION_BLOCKED_BODY, base::UTF8ToUTF16(url.host()));
-  return base::StrCat(
-      {"<!doctype html><html lang=\"",
-       g_browser_process->GetApplicationLocale(),
-       "\"><meta charset=\"utf-8\"><meta name=\"color-scheme\" "
-       "content=\"light dark\"><title>",
-       base::EscapeForHTML(title),
-       "</title><style>body{margin:0;min-height:100vh;display:grid;"
-       "place-items:center;font-family:system-ui,sans-serif;background:"
-       "linear-gradient(135deg,#14d2b8 0%,#5b6cff 60%,#8b4dff 100%)}"
-       "main{max-width:560px;margin:24px;padding:32px;border-radius:24px;"
-       "background:Canvas;color:CanvasText;box-shadow:0 20px 60px "
-       "rgb(0 0 0/25%)}h1{margin:0 0 12px;font-size:1.5rem}p{margin:0;"
-       "line-height:1.5}</style><main role=\"alert\"><h1>",
-       base::EscapeForHTML(title), "</h1><p>", base::EscapeForHTML(body),
-       "</p></main></html>"});
+GURL NexusProtectionThrottle::WarningUrl(const GURL& blocked) {
+  return net::AppendQueryParameter(
+      GURL(base::StrCat({"chrome://", kNexusProtectionWarningHost, "/"})),
+      "url", blocked.spec());
 }
 
 }  // namespace nexus

@@ -16,12 +16,24 @@ export interface ServiceConfig {
   organization: string;
   /** The page belongs to an incognito window: conversations are always incognito. */
   incognito: boolean;
+  /** Version of the browser, e.g. 154.0.8037.1004. */
+  version: string;
+  /** How the browser is updated: with the system's packages (Linux) or by its own updater (Windows). */
+  updates: 'packages' | 'updater';
 }
 
 export interface PageContent {
   title: string;
   url: string;
   text: string;
+  mimeType?: string;
+}
+
+export interface ActiveFile {
+  name: string;
+  mimeType: string;
+  /** Contents as base64. */
+  data: string;
 }
 
 export interface Note {
@@ -120,6 +132,7 @@ export interface BrowserBridge {
   getAccessToken(audience: Audience, rejected?: string): Promise<string>;
   /** Text of the active tab; only called on an explicit user action (PRD AI-05). */
   getActivePageContent(): Promise<PageContent>;
+  getActivePageFile(): Promise<ActiveFile>;
   /** Web pages open in the window, in tab order; texts share one size budget. */
   getOpenTabsContent(): Promise<PageContent[]>;
   openUrl(url: string): Promise<void>;
@@ -179,6 +192,9 @@ export interface BrowserBridge {
   /** Adds (or renames) a shortcut; returns all shortcuts. Rejected beyond 12. */
   addShortcut(title: string, url: string): Promise<TopSite[]>;
   removeShortcut(url: string): Promise<TopSite[]>;
+  leaveWarning(): Promise<void>;
+  proceedAnyway(url: string): Promise<void>;
+  reportMistake(url: string): Promise<boolean>;
 }
 
 interface WebUIResponseTarget {
@@ -251,6 +267,9 @@ export class ChromeBridge implements BrowserBridge {
     return rejected === undefined
       ? this.send<string>('getAccessToken', audience)
       : this.send<string>('getAccessToken', audience, rejected);
+  }
+  getActivePageFile() {
+    return this.send<ActiveFile>('getActivePageFile');
   }
   getActivePageContent() {
     return this.send<PageContent>('getActivePageContent');
@@ -377,5 +396,14 @@ export class ChromeBridge implements BrowserBridge {
   }
   removeShortcut(url: string) {
     return this.send<TopSite[]>('removeShortcut', url);
+  }
+  leaveWarning() {
+    return this.send<undefined>('warningBack');
+  }
+  proceedAnyway(url: string) {
+    return this.send<undefined>('warningProceed', url);
+  }
+  reportMistake(url: string) {
+    return this.send<boolean>('warningReport', url);
   }
 }

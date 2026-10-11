@@ -67,6 +67,7 @@ void NexusBridgeHandler::RegisterMessages() {
   add("getServiceConfig", &NexusBridgeHandler::HandleGetServiceConfig);
   add("getAccessToken", &NexusBridgeHandler::HandleGetAccessToken);
   add("getActivePageContent", &NexusBridgeHandler::HandleGetActivePageContent);
+  add("getActivePageFile", &NexusBridgeHandler::HandleGetActivePageFile);
   add("getOpenTabsContent", &NexusBridgeHandler::HandleGetOpenTabsContent);
   add("openUrl", &NexusBridgeHandler::HandleOpenUrl);
   add("startSignIn", &NexusBridgeHandler::HandleStartSignIn);
@@ -201,6 +202,38 @@ void NexusBridgeHandler::OnPageContent(base::Value callback_id,
   result.Set("title", std::move(content->title));
   result.Set("url", content->url.spec());
   result.Set("text", std::move(text));
+  result.Set("mimeType", std::move(content->mime_type));
+  Resolve(callback_id, base::Value(std::move(result)));
+}
+
+void NexusBridgeHandler::HandleGetActivePageFile(const base::ListValue& args) {
+  delegate_->ReadActivePageFile(
+      kMaxPdfBytes, base::BindOnce(&NexusBridgeHandler::OnActivePageFile,
+                                   weak_factory_.GetWeakPtr(), args[0].Clone()));
+}
+
+void NexusBridgeHandler::OnActivePageFile(
+    base::Value callback_id,
+    base::expected<ActiveFile, ActiveFileError> file) {
+  if (!file.has_value()) {
+    switch (file.error()) {
+      case ActiveFileError::kTooLarge:
+        Reject(callback_id, "file_too_large",
+               "The PDF is larger than the 20 MiB limit");
+        break;
+      case ActiveFileError::kNotPdf:
+        Reject(callback_id, "no_file", "The active tab shows no PDF");
+        break;
+      case ActiveFileError::kUnreadable:
+        Reject(callback_id, "no_file", "The PDF could not be read");
+        break;
+    }
+    return;
+  }
+  base::DictValue result;
+  result.Set("name", std::move(file->name));
+  result.Set("mimeType", std::move(file->mime_type));
+  result.Set("data", base::Base64Encode(file->data));
   Resolve(callback_id, base::Value(std::move(result)));
 }
 

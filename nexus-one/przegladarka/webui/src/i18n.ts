@@ -40,6 +40,11 @@ export function language(): string {
   return uiLanguage;
 }
 
+export function setLanguage(value: string): void {
+  uiLanguage = value;
+  document.documentElement.lang = value;
+}
+
 export function setStrings(strings: Partial<Strings>): void {
   current = { ...englishStrings, ...strings };
 }

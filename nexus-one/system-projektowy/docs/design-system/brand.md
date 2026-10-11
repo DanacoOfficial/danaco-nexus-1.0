@@ -1,6 +1,9 @@
 # Marka
 
-Decyzja: `docs/adr/0020-logo-danaco-nexus-family.md` (repozytorium obszaru roboczego), zastępuje ADR-0017.
+Decyzja: ADR-0042 (1.10.2026) — figura „Satelita” na gradiencie „Laguna”; zastępuje „Bramę” z ADR-0020
+(`docs/adr/0020-logo-danaco-nexus-family.md`, status: zastąpiona). Wybrany kierunek to `SELECTED = '5-satelita'`
+w `packages/brand/src/draw.ts`. Opisy „Bramy” i gradientu Aurora w tabelach poniżej zachowano jako historię kierunku;
+obowiązuje geometria z generatora.
 Znak Nexus One należy do rodziny znaku Danaco Nexus i stosuje jego reguły konstrukcyjne
 (`/danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/nexus/marka/logo/LOGO_CONCEPTS.md`, rozdz. 4–8). Geometria jest zapisana w kodzie:
 `packages/brand/src/draw.ts`; pliki SVG w `src/logo/` są wynikiem generatora i nie wolno ich edytować ręcznie.
@@ -14,9 +17,13 @@ Znak Nexus One należy do rodziny znaku Danaco Nexus i stosuje jego reguły kons
 | Logotyp poziomy       | `lockup.svg`, `lockup-dark.svg`        | kafel 84, odstęp 22, napis 72 j., linia bazowa y = 60                       |
 | Krzywe napisu         | `wordmark-curves.json`                 | Figtree: _nexus_ Medium 500, _one_ Bold 700; `scripts/wordmark-curves.sh`   |
 
-## Figura „Brama”
+## Figura „Satelita” (obowiązuje) i „Brama” (kierunek zastąpiony)
 
-Siatka 84 × 84 j. (kafel od krawędzi do krawędzi; w plikach przeskalowana do 512).
+„Satelita”: łuk „o” o promieniu osi 19 i grubości 12, otwarty w prawym górnym rogu (kąty −2° do 262°), punkt r 6,5
+w środku (42; 42) i satelita — koło o promieniu 6 (połowa grubości) na orbicie pod kątem −50°. Gradient „Laguna”
+135°: `#14D2B8` 0%, `#1FA8F0` 40%, `#5B6CFF` 75%, `#8B4DFF` 100% (`BRAND.laguna`).
+
+Poniższa siatka opisuje „Bramę”. Siatka 84 × 84 j. (kafel od krawędzi do krawędzi; w plikach przeskalowana do 512).
 
 | Element  | Wartość                                                                                         |
 | -------- | ----------------------------------------------------------------------------------------------- |

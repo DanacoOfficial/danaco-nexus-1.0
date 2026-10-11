@@ -1,6 +1,7 @@
 # ADR-0050: Automatyczne aktualizacje Nexus One na Windows
 
-- Status: proponowana (do wykonania po wydaniu 1003)
+- Status: proponowana (akceptuje właściciel; 11.10.2026: łatki 120 i 180 w `patches/series`, skrypty pakowania i publikacji w repozytorium;
+  budowa łatek, `UpdaterSetup.exe` i aktualizacja 1003 → 1004 w maszynie Windows nie zostały sprawdzone)
 - Data: 2026-10-01
 
 ## Kontekst
@@ -23,15 +24,19 @@ produkcji jest pusty. Nexus One Updater (łatka 080: marka „Danaco”, appid p
    z serwerem. Strona „O programie” sprawdza aktualizacje przez interfejs COM updatera:
    `chrome/browser/ui/webui/help/BUILD.gn` buduje `version_updater_win.cc` (dziś tylko
    `is_chrome_branded`, inaczej `version_updater_basic.cc` bez sprawdzania).
-   Wykonane w gałęzi `feat/windows-update`: `app_guid` (łatka 120), ścieżka `Clients` (łatka 180).
-3. **Własne identyfikatory COM** updatera (dziś upstreamowe GUID-y Chromium Updatera w łatce 080),
-   żeby instalacja Nexus One nie kolidowała z innymi przeglądarkami na Chromium.
+   W `main`: `app_guid` (łatka 120), ścieżka `Clients` i strona „O programie” (łatka 180).
+   Pakowanie: `przegladarka/scripts/package-windows.sh` (oznaczenie `appguid=…&appname=Nexus%20One&needsadmin=false&`
+   narzędziem `tag_exe` po podpisie Authenticode, bo oznaczenie jest dodatkowym certyfikatem dopisanym do podpisanego pliku).
+3. **Własne identyfikatory COM** updatera (dziś upstreamowe GUID-y Chromium Updatera w `branding.gni`, łatka 080:
+   ok. 50 identyfikatorów klas i interfejsów), żeby instalacja Nexus One nie kolidowała z innymi przeglądarkami
+   na Chromium. Identyfikatory aplikacji (updater, przeglądarka, kwalifikacja) są własne od łatki 080; **GUID-y COM
+   nie zostały jeszcze zmienione** — wymaga to ponownej budowy updatera i sprawdzenia w maszynie Windows.
 4. **Serwer:** odpowiedź Omaha 4 opisuje pakiet jako `crx3` (serwer: `omaha.ts`, operacja
    `install`), więc instalator przeglądarki jest pakowany w archiwum CRX3 (instalator + ścieżka
    i argumenty uruchomienia) narzędziem Chromium `//components/crx_file:crx3_build_action`,
    podpisanym kluczem RSA wydań generowanym na `danaco-nexus` (`/etc/danaco/nexus-one2`, jak
    klucze CUP i OpenPGP); skrót klucza wpisany jako `crx_pkhash` updatera (łatka 080) wiąże
-   updater z wydawcą. Pakiet trafia do `/repo/windows/` (ten sam katalog co apt/dnf),
+   updater z wydawcą. Pakiet trafia do `/repo/windows/<etap>/` (katalog `repo/` jest wspólny z apt/dnf, a podkatalog etapu chroni produkcję przed publikacją na przedsionek),
    a wpis w `releases.json` (appid, wersja, kanał `stable`, `win`/`x64`, `full` = adres https,
    SHA-256, rozmiar; `installer` = nazwa pliku i argumenty) publikuje skrypt obok
    `publish-packages.sh`. Wycofanie wydania: `pulled: true`.

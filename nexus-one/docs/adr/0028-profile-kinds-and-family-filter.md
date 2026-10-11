@@ -1,6 +1,7 @@
 # ADR-0028: Rodzaje profili i filtr treści profilu rodzinnego
 
-- Status: zaakceptowana
+- Status: zaakceptowana; w części o panelu rodzica patrz ADR-0033 (klient panelu usunięty w ADR-0051). Zasady profili
+  firmowych i rodzinnych z konta Nexus (ADR-0048) serwer Nexusa dziś nie dostarcza: zawsze zwraca profil osobisty
 - Data: 2026-09-30
 - Powiązane: ADR-0019 (Nexus Account jako Gaia), ADR-0027 (synchronizacja prefów)
 

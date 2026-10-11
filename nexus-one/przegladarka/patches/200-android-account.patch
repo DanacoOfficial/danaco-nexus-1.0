@@ -1,0 +1,97 @@
+diff --git a/chrome/android/BUILD.gn b/chrome/android/BUILD.gn
+index 2133a964d0cd4c1721de68a7638e07910d5987b8..52de570390df21ece45d25ae95e1960843c4b65d 100644
+--- a/chrome/android/BUILD.gn
++++ b/chrome/android/BUILD.gn
+@@ -418,6 +418,7 @@ if (_is_default_toolchain) {
+       "//components/tabs/public/android:java",
+       "//components/visited_url_ranking/public:public_java",
+       "//google_apis/gaia/android:java",
++      "//nexus/browser/android:java",
+ 
+       # TODO(ssid): Decouple dependency on internal library.
+       "//base:holder_java",
+@@ -1033,6 +1034,7 @@ if (_is_default_toolchain) {
+       "//components/saved_tab_groups/public:conversion_utils_java",
+       "//components/segmentation_platform/internal:internal_java",
+       "//components/visited_url_ranking/internal:internal_java",
++      "//nexus/browser/android:screens_java",
+     ]
+ 
+     if (is_desktop_android) {
+diff --git a/chrome/android/java/AndroidManifest.xml b/chrome/android/java/AndroidManifest.xml
+index bb740340ea1694bf6fcb6beb6712d6bfca45d2fe..33e99390ccda8a0a7fa671c1da591162ad7faf50 100644
+--- a/chrome/android/java/AndroidManifest.xml
++++ b/chrome/android/java/AndroidManifest.xml
+@@ -1339,6 +1339,48 @@ by a child template that "extends" this file.
+         {% endif %}
+ 
+         {% block extra_application_definitions %}
++        <!-- Nexus One: sign-in and the assistant and files screens (nexus/browser/android). -->
++        <activity android:name="org.chromium.chrome.browser.nexus.NexusSignInActivity"
++            android:theme="@style/Theme.BrowserUI.Translucent.NoTitleBar"
++            android:exported="false"
++            android:excludeFromRecents="true"
++            android:noHistory="true"
++            android:configChanges="orientation|keyboardHidden|keyboard|screenSize|mcc|mnc|screenLayout|smallestScreenSize" />
++
++        <!-- Takes text shared from other apps, such as a page address. -->
++        <activity android:name="org.chromium.chrome.browser.nexus.NexusAssistantActivity"
++            android:theme="@style/Theme.Chromium.Activity"
++            android:exported="true"
++            android:windowSoftInputMode="adjustResize"
++            android:configChanges="orientation|keyboardHidden|keyboard|screenSize|mcc|mnc|screenLayout|smallestScreenSize|uiMode">
++            <intent-filter>
++                <action android:name="android.intent.action.SEND" />
++                <category android:name="android.intent.category.DEFAULT" />
++                <data android:mimeType="text/plain" />
++            </intent-filter>
++        </activity>
++
++        <activity android:name="org.chromium.chrome.browser.nexus.NexusFilesActivity"
++            android:theme="@style/Theme.Chromium.Activity"
++            android:exported="false"
++            android:configChanges="orientation|keyboardHidden|keyboard|screenSize|mcc|mnc|screenLayout|smallestScreenSize|uiMode" />
++
++        <!-- Return of the Nexus sign-in as an Android App Link; the host serves the
++             assetlinks.json that lists this app (docs/android-plan.md, stage C). -->
++        <activity android:name="org.chromium.chrome.browser.nexus.NexusSignInCallbackActivity"
++            android:theme="@style/Theme.BrowserUI.Translucent.NoTitleBar"
++            android:exported="true"
++            android:excludeFromRecents="true"
++            android:noHistory="true">
++            <intent-filter android:autoVerify="true">
++                <action android:name="android.intent.action.VIEW" />
++                <category android:name="android.intent.category.DEFAULT" />
++                <category android:name="android.intent.category.BROWSABLE" />
++                <data android:scheme="https" />
++                <data android:host="danaco-nexus.pl" />
++                <data android:path="/oauth/nexus-one/android" />
++            </intent-filter>
++        </activity>
+         {% endblock %}
+       {% endmacro %}
+       {% if not definitions_in_split %}
+diff --git a/chrome/browser/android/BUILD.gn b/chrome/browser/android/BUILD.gn
+index 3cee3624e2c493207fd984f6af9c6d52b5b3a5b2..9b501ae409d2e27edaa31b3f92b7e3f16f10eaf7 100644
+--- a/chrome/browser/android/BUILD.gn
++++ b/chrome/browser/android/BUILD.gn
+@@ -7,6 +7,7 @@ import("//chrome/android/features/dev_ui/dev_ui_module.gni")
+ import("//chrome/common/features.gni")
+ import("//device/vr/buildflags/buildflags.gni")
+ import("//extensions/buildflags/buildflags.gni")
++import("//nexus/browser/android/sources.gni")
+ import("//printing/buildflags/buildflags.gni")
+ import("//third_party/protobuf/proto_library.gni")
+ import("//ui/webui/webui_features.gni")
+@@ -926,6 +927,11 @@ if (is_android) {
+       "//chrome/browser/ui/startup:impl",
+     ]
+ 
++    # Nexus One account of the Android app: sign-in, Keystore, JNI bridge
++    # (docs/android-plan.md, stage B).
++    sources += nexus_chrome_browser_android_sources
++    deps += nexus_chrome_browser_android_deps
++
+     if (dfmify_dev_ui) {
+       deps += [
+         "//chrome/browser/dev_ui",

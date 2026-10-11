@@ -12,7 +12,7 @@ namespace nexus {
 void RegisterAccountProfilePrefs(PrefRegistrySimple* registry) {
   for (const char* name :
        {kAccountRefreshTokenPref, kAccountSubPref, kAccountEmailPref,
-        kAccountNamePref, kAccountDeviceIdPref}) {
+        kAccountNamePref, kAccountDeviceIdPref, kAccountBrowserSessionPref}) {
     registry->RegisterStringPref(name, std::string());
   }
 }

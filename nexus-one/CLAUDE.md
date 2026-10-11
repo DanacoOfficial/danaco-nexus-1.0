@@ -8,10 +8,10 @@ Zlecenie źródłowe: treść polecenia `/loop` (dostarczana przy każdym wznowi
 |---|---|---|
 | `przegladarka/` | nakładka na Chromium: `patches/`, `overrides/`, `nexus/` (kod C++/GN), `webui/`, `scripts/` | `scripts/sync.sh`, `scripts/apply-patches.sh`, `scripts/build.sh`, `scripts/package.sh`; WebUI: `pnpm -C webui test` |
 | `system-projektowy/` | tokeny W3C, Style Dictionary, Lit, React, branding | `pnpm build`, `pnpm test` |
-| `sync/` | NestJS: konta, auth, MFA, passkeys, SSO, sesje, subskrypcje, serwer Sync; portal React | `pnpm test`, `pnpm test:int`, `pnpm test:e2e` |
-| `chmura/` | NestJS: pliki, wersje, kosz, udostępnianie, backup; portal React | jw. |
-| `asystent/` | NestJS: brama modeli (`assistant`), adaptery, SSE; portal React | jw. |
-| `infrastruktura/` | compose, Helm, Terraform, Nginx, serwer aktualizacji, monitoring, CI | `scripts/native-stack.sh`, `scripts/verify.sh` |
+| `sync/` | NestJS: fasada OAuth/Gaia z wymianą tokenu Nexus Home, serwer Sync (konta prowadzi Nexus Home, ADR-0051) | `pnpm test`, `pnpm test:int` |
+| `chmura/` | wycofane (ADR-0041): pliki obsługuje API Nexusa; kod do usunięcia po decyzji właściciela | — |
+| `asystent/` | wycofane (ADR-0043): asystent to rozmowy Nexusa; kod do usunięcia po decyzji właściciela | — |
+| `infrastruktura/` | `deploy/` (stos systemd + Compose, skrypty wydań), serwer aktualizacji, e2e; martwe warianty `compose/`, `helm/`, `terraform/`, `nginx/` (ADR-0040); CI usunięte 7.10 | `deploy/stos/stack.sh`, `pnpm -C infrastruktura/update-server test` |
 
 Pliki pamięci, `docs/research` i `docs/adr` w katalogu głównym są wspólne dla wszystkich składników.
 
@@ -23,13 +23,13 @@ Pliki pamięci, `docs/research` i `docs/adr` w katalogu głównym są wspólne d
 - Błędy HTTP: RFC 9457 Problem Details; logi JSON (pino); OpenTelemetry.
 - Konfiguracja przez zmienne środowiskowe walidowane schematem przy starcie; sekrety nigdy w repozytorium.
 - Pokrycie ≥ 95% linii i gałęzi, egzekwowane w konfiguracji testów i CI.
-- Brak `TODO`/`FIXME` w kodzie produkcyjnym.
+- Brak `TODO`/`FIXME` w kodzie własnym (znaczniki zostają tylko w wygenerowanych `proto/generated`).
 
 ## Środowisko hosta
 - `~` zamknięty do zapisu: cache narzędzi przez zmienne (`przegladarka/scripts/env.sh`).
 - Pliki tymczasowe: `$TMPDIR`; logi długich procesów: `logs/<nazwa>.log` (nie w git).
 - Docker dostępny od 12:22 (grupa `docker`); w starszych sesjach: `/usr/bin/sg docker -c "…"` (uwaga: `sg` w PATH to ast-grep).
-- E2E portali (`pnpm test:e2e`) i przebiegi Chromium tego samego `out/` uruchamiać pojedynczo — równoległe przebiegi dzielą porty i katalogi, jeden zamyka drugiemu stos.
+- Przebiegi Chromium tego samego `out/` uruchamiać pojedynczo — równoległe przebiegi dzielą porty i katalogi, jeden zamyka drugiemu stos. E2E portali nie działa (portale usunięte, `infrastruktura/e2e/README.md`).
 - Długie operacje: `nohup … > logs/x.log 2>&1 &`; kompilacja Chromium z `nice -n 10 ionice -c3`.
 - Zasoby WebUI przeglądarki GRIT bierze z `przegladarka/webui/dist`: po zmianie `webui/src` najpierw `pnpm -C przegladarka/webui build` (robi to `scripts/build.sh`), inaczej ninja spakuje stare pliki. Przed ręcznym uruchomieniem `out/*/chrome` (pakowanie, pomiary) budować też cel `chrome` — samo `browser_tests` zostawia w binarce przeglądarki stare zasoby WebUI.
 - Nie edytuj źródeł Chromium w trakcie `autoninja`: plik skompilowany w chwili edycji dostaje `.o`

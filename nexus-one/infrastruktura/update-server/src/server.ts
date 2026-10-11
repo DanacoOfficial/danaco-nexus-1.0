@@ -6,16 +6,12 @@ import { pipeline } from 'node:stream/promises';
 import { CupSigner, parseCup2Key } from './cup.js';
 import { IntakeFullError } from './intake.js';
 import { buildResponse, type Release, SAFE_JSON_PREFIX, updateRequestSchema } from './omaha.js';
-import type { ThreatListFile } from './threats.js';
+import { isOnList, parseEntry, parseHostList, type ThreatListFile } from './threats.js';
 
 /**
- * HTTP front of the update server:
- *   POST /service/update2/json  Omaha 4 update check, CUP-signed (X-Cup-Server-Proof + ETag)
- *   POST /cr/report             updater crash report intake (stored by `sink`)
- *   POST /log/                  updater event log intake (stored by `sink`)
- *   GET  /protection/hosts.txt  open threat list for the browser's protection (ADR-0044)
- *   GET  /repo/...              signed apt repository of the Linux packages (ADR-0040)
- *   GET  /healthz               liveness
+ * HTTP front of the update server: POST /service/update2/json (Omaha 4, CUP-signed),
+ * POST /cr/report and /log/ (intake), GET /protection/hosts.txt, POST /protection/report
+ * {"host"} (a listed host is wrongly blocked), GET /repo/ (apt), GET /healthz.
  * Errors are RFC 9457 problem documents.
  */
 
@@ -30,10 +26,12 @@ const REPO_TYPES: Record<string, string> = {
 
 export const MAX_BODY_BYTES = 256 * 1024;
 export const MAX_REPORT_BYTES = 8 * 1024 * 1024;
+export const MAX_THREAT_REPORT_BYTES = 1024;
 
 export interface IntakeSink {
   crashReport(body: Buffer, contentType: string): Promise<void>;
   eventLog(body: Buffer, contentType: string): Promise<void>;
+  threatReport(host: string): Promise<void>;
 }
 
 export interface ServerOptions {
@@ -133,6 +131,41 @@ export function createHandler(options: ServerOptions) {
     res.end(response);
   }
 
+  let listed: { etag: string; hosts: Set<string> } | undefined;
+  function listedHosts(): Set<string> {
+    const list = options.threatList?.();
+    if (!list) throw new HttpError(503, 'Service Unavailable', 'No threat list yet');
+    if (listed?.etag !== list.etag) {
+      listed = { etag: list.etag, hosts: parseHostList(list.body.toString('utf8')) };
+    }
+    return listed.hosts;
+  }
+
+  /** A report that a listed host is wrongly blocked; only the host is kept, counted per day. */
+  async function threatReport(req: IncomingMessage, res: ServerResponse) {
+    const body = await readBody(req, MAX_THREAT_REPORT_BYTES);
+    let host: string | undefined;
+    try {
+      const parsed = JSON.parse(body.toString('utf8')) as { host?: unknown };
+      host = typeof parsed.host === 'string' ? parseEntry(parsed.host) : undefined;
+    } catch {
+      host = undefined;
+    }
+    if (!host) throw new HttpError(400, 'Bad Request', 'host is required');
+    if (!isOnList(listedHosts(), host)) {
+      throw new HttpError(422, 'Unprocessable Content', 'host is not on the threat list');
+    }
+    try {
+      await options.sink.threatReport(host);
+    } catch (error) {
+      if (error instanceof IntakeFullError)
+        throw new HttpError(503, 'Service Unavailable', error.message);
+      throw error;
+    }
+    res.writeHead(204);
+    res.end();
+  }
+
   async function intake(
     req: IncomingMessage,
     res: ServerResponse,
@@ -210,6 +243,7 @@ export function createHandler(options: ServerOptions) {
       }
       if (req.method !== 'POST') throw new HttpError(405, 'Method Not Allowed');
       if (url.pathname === '/service/update2/json') return await updateCheck(req, res, url);
+      if (url.pathname === '/protection/report') return await threatReport(req, res);
       if (url.pathname === '/cr/report') {
         return await intake(req, res, (b, t) => options.sink.crashReport(b, t));
       }
