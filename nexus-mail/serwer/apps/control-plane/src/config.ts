@@ -38,6 +38,25 @@ const fields = z.object({
         .filter(Boolean),
     )
     .pipe(z.array(secret).min(1)),
+  /**
+   * Bearer tokens of the webmail for the mail tokens of booking pages (ADR-0076). They open that route only;
+   * empty means booking pages cannot be answered.
+   */
+  BOOKING_SERVICE_TOKENS: z
+    .string()
+    .default('')
+    .transform((value) =>
+      value
+        .split(',')
+        .map((token) => token.trim())
+        .filter(Boolean),
+    )
+    .pipe(z.array(secret)),
+  /**
+   * Directory with `latest.json`, the manifest of the desktop release (ADR-0079). Without it the update route
+   * answers 404 and the app switches update checks off.
+   */
+  DESKTOP_RELEASES_DIR: blankAsMissing(z.string().min(1).optional()),
   WEBHOOK_SECRET: secret,
   /** Issuer of Nexus Home (accounts, OIDC); people's `/v1/me` calls carry its access tokens. */
   HOME_ISSUER: z.url(),

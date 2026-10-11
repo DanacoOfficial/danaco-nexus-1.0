@@ -92,7 +92,7 @@ sprawdz_stos_compose() {
   mkdir -p "$robocze/sekrety"
   for nazwa in postgres_password home_app_key mail_token_signing_key control_plane_database_url \
     control_plane_service_token stalwart_admin_password stalwart_system_password webhook_secret \
-    admin_database_url web_session_key center_session_key admin_session_key; do
+    admin_database_url web_session_key center_session_key admin_session_key booking_service_token; do
     printf 'x' >"$robocze/sekrety/$nazwa"
   done
   for nazwa in "${NEXUS_MAIL_OBRAZY[@]}"; do
@@ -173,7 +173,7 @@ kontrole_etapu_aplikacji() {
   sekrety="$(sed -n 's/^SECRETS_DIR=//p' "$wersja/$NEXUS_MAIL_STOS/$ETAP.env")"
   for nazwa in postgres_password home_app_key mail_token_signing_key control_plane_database_url \
     control_plane_service_token webhook_secret admin_database_url web_session_key center_session_key \
-    admin_session_key; do
+    admin_session_key booking_service_token; do
     if [ ! -s "$sekrety/$nazwa" ]; then
       mow "ODMOWA: brak sekretu $sekrety/$nazwa (instalacja etapu: $wersja/$NEXUS_MAIL_STOS/README.md)"
       exit 1

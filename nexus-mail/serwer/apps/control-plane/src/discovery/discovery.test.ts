@@ -129,8 +129,13 @@ describe('autoconfiguration', () => {
 });
 
 describe('certificate permission for the gateway', () => {
-  it('allows the three service names of a verified domain only', async () => {
-    for (const host of ['mta-sts.example.com', 'autoconfig.example.com', 'autodiscover.example.com']) {
+  it('allows the four service names of a verified domain only', async () => {
+    for (const host of [
+      'mta-sts.example.com',
+      'autoconfig.example.com',
+      'autodiscover.example.com',
+      'openpgpkey.example.com',
+    ]) {
       await api().get('/internal/tls-ask').query({ domain: host }).expect(200, { allowed: true });
     }
     for (const host of [
@@ -138,6 +143,7 @@ describe('certificate permission for the gateway', () => {
       'webmail.example.com',
       'mta-sts.pending.example',
       'autoconfig.unknown.example',
+      'openpgpkey.pending.example',
     ]) {
       await api().get('/internal/tls-ask').query({ domain: host }).expect(404);
     }

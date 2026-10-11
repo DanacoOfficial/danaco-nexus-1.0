@@ -79,7 +79,7 @@ signing_key() { openssl genpkey -algorithm EC -pkeyopt ec_paramgen_curve:P-256; 
 
 if [ "$check" -eq 0 ]; then
   install -d -m 0700 -o root -g root "$secrets_dir"
-  install -d -m 0755 "$data_dir/postgres" "$data_dir/valkey"
+  install -d -m 0755 "$data_dir/postgres" "$data_dir/valkey" "$data_dir/desktop-releases"
 fi
 
 # The database password exists before the URLs that contain it; an existing password is reused.
@@ -95,7 +95,7 @@ else
   say "would create: control_plane_database_url, admin_database_url (after postgres_password)"
 fi
 
-for name in control_plane_service_token webhook_secret web_session_key center_session_key admin_session_key; do
+for name in control_plane_service_token booking_service_token webhook_secret web_session_key center_session_key admin_session_key; do
   create "$name" random
 done
 create mail_token_signing_key signing_key

@@ -57,6 +57,24 @@ export class ServiceTokenGuard implements CanActivate {
   }
 }
 
+/**
+ * The webmail's own token for booking pages (`BOOKING_SERVICE_TOKENS`, ADR-0076): separate from the service
+ * tokens, so a compromised webmail cannot reach the administration routes. Without any configured it opens nothing.
+ */
+@Injectable()
+export class BookingServiceGuard implements CanActivate {
+  constructor(@Inject(APP_CONFIG) private readonly config: AppConfig) {}
+
+  canActivate(context: ExecutionContext): boolean {
+    const request = context.switchToHttp().getRequest<ServiceRequest>();
+    const header = request.headers['authorization'] ?? '';
+    const token = header.startsWith('Bearer ') ? header.slice(7).trim() : '';
+    if (!token || !matchesAnyToken(token, this.config.BOOKING_SERVICE_TOKENS))
+      throw new DomainProblem(401, 'unauthorized', 'Service token missing or invalid');
+    return true;
+  }
+}
+
 /** Subject of the verified user token (set by `UserTokenGuard`). */
 export const Subject = createParamDecorator((_data: unknown, context: ExecutionContext): string => {
   const subject = context.switchToHttp().getRequest<UserRequest>().subject;

@@ -29,6 +29,7 @@ secrets:
   mail_token_signing_key: { file: '${SECRETS_DIR:?}/mail_token_signing_key' }
   control_plane_database_url: { file: '${SECRETS_DIR:?}/control_plane_database_url' }
   control_plane_service_token: { file: '${SECRETS_DIR:?}/control_plane_service_token' }
+  booking_service_token: { file: '${SECRETS_DIR:?}/booking_service_token' }
   stalwart_admin_password: { file: '${SECRETS_DIR:?}/stalwart_admin_password' }
   stalwart_system_password: { file: '${SECRETS_DIR:?}/stalwart_system_password' }
   webhook_secret: { file: '${SECRETS_DIR:?}/webhook_secret' }

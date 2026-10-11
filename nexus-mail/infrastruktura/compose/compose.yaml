@@ -139,6 +139,10 @@ services:
       # Written by stalwart-init, which needs this service's mail-token issuer first: read at first use.
       STALWART_API_KEY_PATH: /credentials/stalwart_api_key
       SERVICE_TOKENS_FILE: /run/secrets/control_plane_service_token
+      # The webmail's own token for the mail tokens of booking pages (ADR-0076); it opens that route only.
+      BOOKING_SERVICE_TOKENS_FILE: /run/secrets/booking_service_token
+      # Manifest `latest.json` of the desktop release, served at /desktop-releases/ (ADR-0079).
+      DESKTOP_RELEASES_DIR: /releases
       WEBHOOK_SECRET_FILE: /run/secrets/webhook_secret
       HOME_ISSUER: ${HOME_URL}
       HOME_APP_KEY_FILE: /run/secrets/home_app_key
@@ -160,9 +164,17 @@ services:
       # `host:port` of TLS listeners whose certificate expiry the monitoring view reports.
       MONITOR_CERTIFICATE_TARGETS: ${MONITOR_CERTIFICATE_TARGETS:-}
     secrets:
-      [control_plane_database_url, control_plane_service_token, webhook_secret, home_app_key, mail_token_signing_key]
+      [
+        control_plane_database_url,
+        control_plane_service_token,
+        booking_service_token,
+        webhook_secret,
+        home_app_key,
+        mail_token_signing_key,
+      ]
     volumes:
       - stalwart-credentials:/credentials:ro
+      - ${DESKTOP_RELEASES_PATH:-./desktop-releases}:/releases:ro
     depends_on:
       postgres: { condition: service_healthy }
 
@@ -212,7 +224,9 @@ services:
       JMAP_URL: http://stalwart:8080
       VALKEY_URL: redis://valkey:6379/2
       SESSION_KEY_FILE: /run/secrets/web_session_key
-    secrets: [web_session_key]
+      # Same token as in BOOKING_SERVICE_TOKENS of the control plane: the webmail asks for mail tokens of booking pages.
+      BOOKING_SERVICE_TOKEN_FILE: /run/secrets/booking_service_token
+    secrets: [web_session_key, booking_service_token]
     depends_on:
       control-plane: { condition: service_healthy }
       stalwart: { condition: service_healthy }
@@ -286,6 +300,7 @@ secrets:
   mail_token_signing_key: { file: ./secrets/mail_token_signing_key }
   control_plane_database_url: { file: ./secrets/control_plane_database_url }
   control_plane_service_token: { file: ./secrets/control_plane_service_token }
+  booking_service_token: { file: ./secrets/booking_service_token }
   stalwart_admin_password: { file: ./secrets/stalwart_admin_password }
   stalwart_system_password: { file: ./secrets/stalwart_system_password }
   webhook_secret: { file: ./secrets/webhook_secret }

@@ -1,6 +1,6 @@
 COMPOSE := docker compose -f compose/compose.yaml --env-file compose/.env.example
 SECRETS := postgres_password control_plane_service_token stalwart_admin_password stalwart_system_password \
-	webhook_secret web_session_key center_session_key admin_session_key grafana_admin_password
+	webhook_secret web_session_key center_session_key admin_session_key grafana_admin_password booking_service_token
 
 
 .PHONY: check secrets images
