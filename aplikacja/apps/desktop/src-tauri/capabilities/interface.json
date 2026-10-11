@@ -19,7 +19,7 @@
     {
       "identifier": "http:default",
       "allow": [
-        { "url": "https://mail.nexus.danaco-core.pl/*" },
+        { "url": "https://mail.danaco-nexus.pl/*" },
         { "url": "https://danaco-nexus.pl/*" },
         { "url": "http://127.0.0.1:*/*" }
       ]

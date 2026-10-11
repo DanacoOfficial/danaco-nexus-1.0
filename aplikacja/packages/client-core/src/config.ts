@@ -28,7 +28,7 @@ export interface EndpointSettings {
   assistantUrl?: string | undefined;
 }
 
-export const DEFAULT_MAIL_URL = 'https://mail.nexus.danaco-core.pl';
+export const DEFAULT_MAIL_URL = 'https://mail.danaco-nexus.pl';
 export const DEFAULT_ISSUER = 'https://danaco-nexus.pl';
 export const HOME_SCOPES = ['openid', 'email', 'profile', 'offline_access', 'nexus.mail', 'nexus.assistant'];
 

@@ -36,7 +36,7 @@ export type AssistantEvent =
   | { type: 'done'; reason: string; text: string };
 
 export interface AssistantEndpoint {
-  /** Base URL of the assistant service, for example `https://mail.nexus.danaco-core.pl/v1/assistant`. */
+  /** Base URL of the assistant service, for example `https://mail.danaco-nexus.pl/v1/assistant`. */
   url: string;
   /** Nexus Home access token; null when the person has to sign in again. */
   token: () => Promise<string | null>;

@@ -7,9 +7,9 @@ describe('clientEndpoints', () => {
   it('points at production by default', () => {
     expect(clientEndpoints({}, identity)).toEqual({
       issuer: 'https://danaco-nexus.pl',
-      sessionUrl: 'https://mail.nexus.danaco-core.pl/.well-known/jmap',
-      mailTokenUrl: 'https://mail.nexus.danaco-core.pl/v1/me/mail-token',
-      assistantUrl: 'https://mail.nexus.danaco-core.pl/v1/assistant',
+      sessionUrl: 'https://mail.danaco-nexus.pl/.well-known/jmap',
+      mailTokenUrl: 'https://mail.danaco-nexus.pl/v1/me/mail-token',
+      assistantUrl: 'https://mail.danaco-nexus.pl/v1/assistant',
       clientId: 'nexus-mail-mobile',
       redirectUri: 'pl.danaco-core.nexus-mail://callback',
       scopes: ['openid', 'email', 'profile', 'offline_access', 'nexus.mail', 'nexus.assistant'],
