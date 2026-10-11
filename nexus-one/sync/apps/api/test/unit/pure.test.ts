@@ -6,7 +6,7 @@ import { Clock } from '../../src/common/clock';
 import { uuidv7 } from '../../src/common/ids';
 import { requestMeta } from '../../src/common/request-meta';
 import { loadAccountConfig } from '../../src/config';
-import { planLimits, PLANS } from '@nexus/service-kit';
+import { PLAN_LIMITS, planId, planLimits } from '@nexus/service-kit';
 
 const baseEnv = {
   PORT: '8080',
@@ -75,8 +75,20 @@ describe('small utilities', () => {
     expect(Math.abs(new Clock().now().getTime() - Date.now())).toBeLessThan(1000);
   });
 
-  it('falls back to the free plan for unknown plans', () => {
-    expect(planLimits('enterprise')).toEqual(PLANS.free.limits);
-    expect(planLimits('pro').cloudQuotaBytes).toBe(1024 ** 4);
+  it('falls back to the free plan for unknown plans and maps the plans of Nexus Home', () => {
+    expect(planId('enterprise')).toBe('free');
+    expect(planId(null)).toBe('free');
+    expect(planId('professional')).toBe('professional');
+    expect(planLimits('enterprise')).toEqual(PLAN_LIMITS.free);
+    expect(planLimits('premium')).toEqual({ synchronizacja: false, wersjonowanie: false });
+    expect(planLimits('ultra')).toEqual({ synchronizacja: true, wersjonowanie: true });
+  });
+
+  it('takes the limits Home reports over the catalog table', () => {
+    expect(planLimits('free', { synchronizacja: 1, wersjonowanie: 0 })).toEqual({
+      synchronizacja: true,
+      wersjonowanie: false,
+    });
+    expect(planLimits('professional', { zadania_rownolegle: 8 })).toEqual(PLAN_LIMITS.professional);
   });
 });

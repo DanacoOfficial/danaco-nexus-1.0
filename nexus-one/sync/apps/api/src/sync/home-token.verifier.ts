@@ -1,4 +1,12 @@
-import { ForbiddenError, JwtVerifier, UnauthorizedError, type Principal } from '@nexus/service-kit';
+import {
+  ForbiddenError,
+  JwtVerifier,
+  planId,
+  planLimits,
+  UnauthorizedError,
+  type PlanLimits,
+  type Principal,
+} from '@nexus/service-kit';
 import { decodeJwt, errors as joseErrors } from 'jose';
 import {
   HOME_ACCESS_TOKEN_TYPE,
@@ -9,12 +17,24 @@ import {
 import type { HomeLinks } from '../home/home-links.js';
 import { SYNC_SCOPE } from './sync.controller.js';
 
+const PLAN_TTL_MS = 60_000;
+const PLAN_FAILURE_TTL_MS = 10_000;
+const PLAN_CACHE_SIZE = 1_000;
+
+interface CachedPlan {
+  plan: string;
+  limits: PlanLimits;
+  until: number;
+}
+
 /**
  * Sync accepts its own tokens (Chromium's Gaia flow) and Home access tokens meant for it
  * (`aud=nexus-one-sync`, scope `nexus.sync`, Home's JWKS). A Home `sub` maps to the local account
  * linked at the first sign-in. Revocation at Home shows when the token expires or is refreshed.
  */
 export class HomeAwareJwtVerifier extends JwtVerifier {
+  private readonly plans = new Map<string, CachedPlan>();
+
   constructor(
     options: ConstructorParameters<typeof JwtVerifier>[0], // bramka: bez-mutacji — index into a type, not a value
     private readonly home: HomeClient,
@@ -43,13 +63,41 @@ export class HomeAwareJwtVerifier extends JwtVerifier {
         'Sign in to Nexus One with this Nexus Home account first',
       );
     const scopes = typeof payload.scope === 'string' ? payload.scope.split(' ') : [];
+    const { plan, limits } = await this.planOf(String(payload.sub), token);
     return {
       accountId,
       sessionId: String(payload.sid ?? ''),
       scopes: scopes.includes(HOME_SYNC_SCOPE) ? [SYNC_SCOPE] : [],
       amr: ['ext'],
-      plan: 'free',
+      plan,
+      limits,
     };
+  }
+
+  /**
+   * Plan and limits of the account from Home (`/api/dostep/ja`), kept for a minute per `sub`. When
+   * Home does not answer, the account is treated as `free` for ten seconds: no Sync request depends
+   * on a plan limit, so a lookup failure must not stop Sync.
+   */
+  private async planOf(sub: string, token: string): Promise<CachedPlan> {
+    const now = Date.now();
+    const cached = this.plans.get(sub);
+    if (cached && cached.until > now) return cached;
+    let entry: CachedPlan;
+    try {
+      const access = await this.home.accessOfToken(token);
+      entry = {
+        plan: planId(access.plan),
+        limits: planLimits(access.plan, access.limity),
+        until: now + PLAN_TTL_MS,
+      };
+    } catch {
+      entry = { plan: 'free', limits: planLimits('free'), until: now + PLAN_FAILURE_TTL_MS };
+    }
+    this.plans.delete(sub);
+    this.plans.set(sub, entry);
+    if (this.plans.size > PLAN_CACHE_SIZE) this.plans.delete(this.plans.keys().next().value!);
+    return entry;
   }
 
   private issuerOf(token: string): string | undefined {
