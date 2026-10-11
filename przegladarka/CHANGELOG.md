@@ -45,7 +45,14 @@ numer wydania Nexus.
 - Pakiety Linux `.deb` i `.tar.xz` (`scripts/package.sh`).
 - Test dostarczania prefów rodzinnych przez Sync (`sync_integration_tests`, ADR-0033), test MV3 + CWS.
 
+### Usunięte
+- Własny filtr stron dziecka w przeglądarce (`FamilyNavigationThrottle`, `FamilyFilter`, prefy `nexus.family.*`,
+  synchronizacja prefu rodzaju profilu i test `family_prefs_sync_test.cc`); filtr to wyłącznie zasady Chromium z
+  Nexusa (ADR-0059). Tryb „tylko wskazane strony” zawiera strony Nexus One (nowa karta, ustawienia, powitanie).
+
 ### Poprawione
+- Pakiet MSI nie przerywa instalacji na komputerze, na którym przeglądarka jest już zainstalowana (kody wyjścia
+  instalatora „nowsza wersja”, naprawa, aktualizacja; ADR-0061).
 - Strony WebUI ładują teksty przeglądarki (wcześniej zawsze po angielsku).
 - Sekcja Workspaces nie nadpisuje `Element.remove()`.
 - Przełączanie sidebara nie zamyka panelu, który dopiero się ładuje.
