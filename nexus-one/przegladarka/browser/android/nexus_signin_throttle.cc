@@ -5,16 +5,12 @@
 
 #include <memory>
 
-#include "base/android/jni_android.h"
 #include "chrome/browser/profiles/profile.h"
 #include "content/public/browser/navigation_handle.h"
 #include "content/public/browser/navigation_throttle_registry.h"
 #include "content/public/browser/web_contents.h"
+#include "nexus/browser/android/nexus_account_bridge.h"
 #include "nexus/browser/android/nexus_account_service_android.h"
-#include "third_party/jni_zero/jni_zero.h"
-
-// Must come after headers that declare FromJniType / ToJniType.
-#include "nexus/browser/android/jni_headers/NexusAccountBridge_jni.h"
 
 namespace nexus {
 
@@ -53,8 +49,7 @@ content::NavigationThrottle::ThrottleCheckResult NexusSignInThrottle::Check() {
           navigation_handle()->GetURL())) {
     return PROCEED;
   }
-  Java_NexusAccountBridge_onSignInCallback(base::android::AttachCurrentThread(),
-                                           profile->GetOriginalProfile());
+  NotifySignInCallback(profile->GetOriginalProfile());
   return CANCEL_AND_IGNORE;
 }
 
