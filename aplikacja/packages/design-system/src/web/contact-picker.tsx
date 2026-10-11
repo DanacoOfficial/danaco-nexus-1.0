@@ -1,7 +1,9 @@
 import { type ChangeEvent, type KeyboardEvent, useId, useState } from 'react';
 import { Chip } from './chip.js';
 import { Field } from './field.js';
-import { personLabel } from './format.js';
+import { isEmailAddress, personLabel } from './format.js';
+
+export { isEmailAddress };
 
 export interface Contact {
   id: string;
@@ -32,12 +34,6 @@ export interface ContactPickerProps {
   /** Lets the user add an address that is not a known contact. */
   allowFreeform?: boolean;
   id?: string;
-}
-
-const EMAIL = /^[^\s@<>,;]+@[^\s@<>,;]+\.[^\s@<>,;]+$/;
-
-export function isEmailAddress(value: string): boolean {
-  return EMAIL.test(value.trim());
 }
 
 /**

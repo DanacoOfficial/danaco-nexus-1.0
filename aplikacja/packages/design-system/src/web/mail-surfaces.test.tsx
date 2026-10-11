@@ -36,7 +36,7 @@ describe('Reader', () => {
 
   it('falls back to the placeholder subject and omits the address of a nameless sender', () => {
     render(<Reader {...readerProps} subject={null} from={{ name: null, email: 'x@y.pl' }} />);
-    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('(bez tematu)');
+    expect(screen.getByRole('heading', { level: 2 }).textContent).toBe('(bez tematu)');
     expect(document.querySelector('.nm-reader-address')).toBeNull();
   });
 

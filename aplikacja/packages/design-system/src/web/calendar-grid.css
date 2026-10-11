@@ -94,6 +94,7 @@
   align-items: baseline;
   box-sizing: border-box;
   width: 100%;
+  min-height: var(--nm-size-control-xs);
   padding: 2px var(--nm-space-1);
   border: 0;
   border-left: 3px solid var(--nm-theme-accent-fill);

@@ -59,9 +59,9 @@ export function Reader({
   return (
     <article className={cx('nm-reader', className)} aria-labelledby={headingId}>
       <header className="nm-reader-header">
-        <h1 className="nm-reader-subject" id={headingId}>
+        <h2 className="nm-reader-subject" id={headingId}>
           {subject?.trim() || labels.noSubject}
-        </h1>
+        </h2>
         <div className="nm-reader-sender">
           <Avatar name={from.name} email={from.email} size={40} />
           <div className="nm-reader-people">
