@@ -11,9 +11,9 @@ Lit+DS powstają tylko dla funkcji Nexus.
 | Home | = New Tab (`homepage_is_newtabpage`) | — |
 | Settings | upstream `chrome://settings` + strona `chrome://nexus-settings` (konto, rodzaj profilu, motyw ciemny, odnośnik do ustawień przeglądarki) | gotowe; wpis „Nexus settings” pod „Ustawieniami” w menu aplikacji (`IDC_SHOW_NEXUS_SETTINGS`, łatka 040) |
 | Profile | upstream wybór profilu + rodzaj profilu (ADR-0028) wybierany na stronie powitalnej, pokazywany w ustawieniach Nexus | gotowe |
-| Accounts | portal Nexus Account (`my.<domena>`) otwierany z Settings | gotowe (F4) |
-| Copilot | panel boczny asystenta | gotowe |
-| Cloud | panel boczny Cloud + portal | gotowe |
+| Accounts | konto prowadzi Nexus Home (`/portal/konto`, ADR-0051); w Settings przycisk logowania i wylogowania | w przeglądarce: logowanie i wylogowanie; zarządzanie kontem w Home |
+| Copilot | panel boczny asystenta (rozmowy Nexusa, ADR-0043) | kod gotowy; wygląd niezweryfikowany zrzutem (bramka F9) |
+| Cloud | panel boczny na API plików Nexusa (ADR-0041) | kod gotowy; wygląd niezweryfikowany zrzutem (bramka F9) |
 | Downloads | upstream `chrome://downloads`; „Zapisz w Cloud” w panelu Cloud (ADR-0032) | gotowe |
 | Passwords | upstream Menedżer haseł (sync Nexus, passkeys) | gotowe (upstream) |
 | History | upstream `chrome://history` + panel boczny | gotowe (upstream) |

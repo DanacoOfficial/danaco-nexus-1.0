@@ -34,9 +34,9 @@ Dotychczas strony WebUI brały tokeny z `IdentityManager` (konto Gaia przez `nex
 ## Konsekwencje
 - Chromium Sync nadal loguje się osobno, przez fasadę Gaia `nexus-account`. Następny krok:
   fasada przyjmuje token Nexusa (`resource=nexus-one-sync`, weryfikacja JWKS, powiązanie po `sub`),
-  a konto główne Chromium ustawia `NexusAccountService` — jedno logowanie. Sync na przedsionku
-  (port obszaru `/danaco/nexus-one1`) odpowiada dziś 502, więc ścieżki nie da się jeszcze sprawdzić
-  na żywo.
+  a konto główne Chromium ustawia `NexusAccountService` — jedno logowanie. Od ADR-0046 i ADR-0051 stos
+  Sync działa na przedsionku i produkcji (`/health/ready` odpowiada 200, 11.10.2026); logowanie Home → Sync
+  na żywo nie zostało powtórzone po przejściu na Home.
 - Identyfikatory konsumentów OAuth `kNexusAssistant`/`kNexusCloud` (łatka 030) nie są już używane
   przez strony — do usunięcia razem z przejściem Sync na token Nexusa.
 - Test przeglądarkowy `NexusAccountBrowserTest` sprawdza cały przepływ na lokalnym wystawcy

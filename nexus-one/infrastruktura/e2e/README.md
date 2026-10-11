@@ -1,18 +1,24 @@
 # E2E całego stosu (F14)
 
-Testy Playwright na uruchomionym stosie `compose` (`../compose`, brama portali `localhost:8443`).
+## Cel
+Testy Playwright na uruchomionym stosie. **Stan 11.10.2026: `stack.spec.ts` i `browser.spec.ts` są nieaktualne.**
+Powstały dla architektury z portalami Account, Cloud i asystenta, rejestracją z e-mailem (Mailpit), skanem ClamAV
+i Ollamą; ADR-0043 i ADR-0051 usunęły te składniki, a lokalny stos `../compose` nadal ich dotyczy. Wynik „5/5 (30.09)”
+cytowany w dawnych dokumentach nie opisuje obecnego systemu. Nowe E2E (Home → przeglądarka → Sync, aktualizacje, API
+Nexusa) jest zadaniem otwartym (`docs/validation/gates.md`, wiersz F14).
 
-| Plik | Zakres |
-|---|---|
-| `stack.spec.ts` | portale: rejestracja z e-mailem (Mailpit), przesłanie do Cloud ze skanem ClamAV, odpowiedź asystenta (Ollama), axe |
-| `browser.spec.ts` | przeglądarka Nexus One (`NEXUS_BROWSER`, domyślnie `chromium/src/out/linux-x64-testing/chrome`) z przełącznikami ADR-0034: logowanie PKCE przez portal, Sync widoczny w portalu, panel asystenta |
-| `side-panel.ts` | otwieranie panelu bocznego prawdziwym skrótem (`xdotool` pod Xvfb) i sterowanie nim przez cel CDP `browser_ui` |
+## Kto korzysta
+Autorzy testów Nexus One. Jedyny test spójny z obecną architekturą to `nexus-staging-smoke.py` (przez bramę, z kontem
+testowym); wchodzi w skład testu dymnego wydania (`../deploy/stos/README.md`).
 
-```bash
-pnpm install
-pnpm test          # pod xvfb-run; wymaga xdotool i działającego stosu
-```
+## Wykaz
+| Plik/katalog | Rola | Kto tworzy | Trwały |
+|---|---|---|---|
+| `stack.spec.ts` | dawne E2E portali (rejestracja, Cloud, asystent, axe); nieaktualne | autor testów | do przepisania albo usunięcia |
+| `browser.spec.ts` | dawne E2E przeglądarki z logowaniem przez portal Account; nieaktualne | autor testów | do przepisania albo usunięcia |
+| `sync-two-browsers.mjs` | Sync zakładki między dwiema przeglądarkami; sprawdza tylko zakładkę | autor testów | tak |
+| `side-panel.ts` | otwieranie panelu bocznego skrótem (`xdotool` pod Xvfb) i sterowanie przez CDP | autor testów | tak |
+| `nexus-staging-smoke.py` | test dymny przez bramę etapu | autor testów | tak |
 
-Każdy przebieg rejestruje nowe konto, a Account pozwala na 10 rejestracji na godzinę z jednego
-adresu — przy wielu przebiegach wyzeruj licznik (`docs/runbook.md`). Uruchamiaj pojedynczo:
-równoległe przebiegi dzielą stos i konto Mailpit.
+## Sprzątanie
+Pliki dawnych portali zostają do decyzji o przepisaniu E2E (NO-017). Raporty Playwright trafiają do `$TMPDIR`.

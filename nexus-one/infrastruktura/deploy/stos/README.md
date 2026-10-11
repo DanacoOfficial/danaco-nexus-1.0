@@ -68,7 +68,6 @@ Dzienniki: `/danaco-nexus/danaco-services/logs/danaco-nexus-1.0/nexus-one/{budow
 | dane etapu | `/danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/<production|staging>/nexus-one/data/{postgres,update}` |
 | konto testowe (opcjonalnie) | `/etc/danaco/secrets/danaco-nexus-1.0/nexus-one/<etap>-konto-testowe.env` (`NEXUS_ONE_TEST_ADRES`, `_EMAIL`, `_HASLO`, na przedsionku `_BASIC_UZYTKOWNIK`, `_BASIC_HASLO`, na produkcji `NEXUS_ONE_TEST_USLUGI=https://api.danaco-nexus.pl`) |
 
-Przełączenie z dawnych nazw `nexus-one2` i usunięcie starego toru Sync przedsionka: `PRZELACZENIE.md`.
 
 ## Usuwanie danych Sync i pakiety
 
@@ -77,13 +76,43 @@ Przełączenie z dawnych nazw `nexus-one2` i usunięcie starego toru Sync przeds
   (`/etc/danaco/secrets/danaco-nexus-1.0/nexus-one/sync-sekret`, w przedsionku `sync-sekret-test`; `root:nexus-one-sync` 0640, grupa
   `SYNC_SEKRET_GID` dołączana do kontenera). Sekret jest czytany przy starcie: po
   `deploy/nexus-one/sekret-sync.sh rotuj` w repozytorium Nexusa `sudo systemctl restart nexus-one@<etap>`.
-- Pakiety Linux: `../publish-packages.sh` (apt + dnf w `dist/repo`, serwowane pod `/repo/`). Katalog `dist/repo`
-  repozytorium jest montowany do serwera aktualizacji obu etapów i nie należy do wersji.
-- Wydania Windows dla Nexus One Updatera (ADR-0050): jednorazowo klucz wydań CRX
-  `openssl genrsa 4096 | openssl pkcs8 -topk8 -nocrypt -outform DER -out /etc/danaco/secrets/danaco-nexus-1.0/nexus-one/crx-wydania.der`
-  (`root:admin 0640`), katalog `releases.json` w `dist/repo` (w compose `RELEASES_FILE: /repo/releases.json`);
-  każde wydanie: `../publish-windows.sh out/win-x64/mini_installer.exe <wersja>` (CRX3 + wpis, SIGHUP
-  serwerów aktualizacji).
+## Wydanie przeglądarki: katalogi i skrypty
+
+Jedna ścieżka dla każdego pliku. Artefakty obu etapów leżą w jednym katalogu
+`/danaco-nexus/danaco-projects/danaco-nexus-1.0/releases/nexus-one/repo` (zmienna `NEXUS_ONE_REPO_DIR`), który
+`compose.yaml` montuje tylko do odczytu jako `/repo`; serwer aktualizacji wystawia go pod `<adres usług>/repo/`.
+Katalog nie należy do wersji stosu. Katalog wydań Omaha jest osobny dla etapu: `<DATA_DIR>/update/releases.json`
+(`RELEASES_FILE: /data/releases.json`), czyli `environments/staging|production/nexus-one/data/update/releases.json`.
+Nowe wydanie trafia najpierw do katalogu przedsionka, po kontroli do katalogu produkcji.
+
+| Plik | Co | Kto zapisuje |
+|---|---|---|
+| `repo/dists`, `repo/pool`, `repo/rpm`, `repo/nexus-one.asc`, `repo/nexus-one.repo` | repozytoria apt i dnf podpisane kluczem pakietów | `../publish-packages.sh` |
+| `repo/linux/nexus-one-<wersja>-amd64.tar.xz` | archiwum Linux | `../publish-packages.sh` |
+| `repo/windows/NexusOneSetup.exe` | stały adres pobierania Windows (metainstalator aktualizatora) | `../publish-windows.sh` |
+| `repo/windows/NexusOne-<wersja>-win-x64.exe`, `SHA256SUMS-win-x64` | pełny instalator i sumy | `../publish-windows.sh` |
+| `repo/windows/nexus-one-<wersja>-win-x64.crx3` | pakiet CRX3 pobierany przez aktualizator | `../publish-windows.sh` |
+| `repo/wydania.json` | wykaz pobrań dla strony produktu (wersje, sumy SHA-256, adresy, zmiany dla użytkownika) | oba skrypty (`katalog-wydan.py`) |
+
+Adresy publiczne (produkcja): `https://api.danaco-nexus.pl/nexus-one2/update/repo/…`. Prefiks `/nexus-one2` zostaje:
+jest wkompilowany w wydane przeglądarki, a nazwa pliku instalatora go nie dotyczy, więc plik nie ma już członu „2”.
+
+Kolejność wydania (każdy krok przez właściciela, żaden nie jest wykonywany w ramach prac nad kodem):
+1. Budowa wersji `linux-x64` i `win-x64`, pakowanie: `przegladarka/scripts/package.sh linux-x64 ../dist`,
+   `przegladarka/scripts/package-windows.sh [--require-signature] ../dist` (podpis Authenticode, gdy jest certyfikat).
+2. Linux: `../publish-packages.sh ../../dist` (apt, dnf, archiwum, wpis w `wydania.json`).
+3. Windows na przedsionek: `../publish-windows.sh przedsionek ../../dist/windows`; sprawdzenie w maszynie Windows
+   (instalacja `NexusOneSetup.exe`, potem aktualizacja poprzedniej wersji do nowej przez `updater --wake`, CUP).
+4. Windows na produkcję: `../publish-windows.sh produkcja ../../dist/windows` (zapisuje też `wydania.json`).
+5. Strona produktu: skopiowanie `repo/wydania.json` do `strona/nexus-one/wydania.json` w repozytorium Nexus Home
+   i wydanie Home. Dopóki wykaz jest pusty, strona pokazuje pobieranie jako niedostępne.
+
+Wycofanie wydania Windows: w katalogu etapu ustaw `"pulled": true` we wpisie i wyślij `SIGHUP` do `nexus-one-<etap>-update-server-1`.
+
+Jednorazowo klucz wydań CRX (ADR-0050):
+`openssl genrsa 4096 | openssl pkcs8 -topk8 -nocrypt -outform DER -out /etc/danaco/secrets/danaco-nexus-1.0/nexus-one/crx-wydania.der`
+(`root:admin 0640`). Podpis Authenticode: certyfikat PKCS#12 `authenticode.pfx` i plik hasła `authenticode-haslo` w tym
+samym katalogu sekretów (`root:admin 0640`), gdy właściciel dostarczy certyfikat (`BLOCKERS.md`, B-05).
 
 ## Konta w Nexus Home (ADR-0051)
 Konta prowadzi wyłącznie Nexus Home; stos tylko je weryfikuje i pyta o dostęp.
@@ -109,5 +138,6 @@ Kolejność wdrożenia etapu:
 6. Przedsionek: test dymny z `nexus-staging-smoke.py`; dopiero potem produkcja.
 Sesje Chromium kont niepowiązanych z Home kończą się przy najbliższym odświeżeniu (ok. 10 min); osoba loguje się
 w przeglądarce kontem Home, a dane Sync wracają do niej przez powiązanie po potwierdzonym adresie e-mail.
-Sync dostaje usunięcia kont od Home na `POST /wewnetrzne/konta/<sub>/usun` (sekret `SYNC_SEKRET_PLIK`) dopiero,
-gdy Home zacznie je wysyłać.
+Sync dostaje usunięcia kont od Home na `POST /wewnetrzne/konta/<sub>/usun` (sekret `SYNC_SEKRET_PLIK`): Home kolejkuje
+je przy usunięciu konta (`nexus_home/konta.py`, `sync_usuwanie.py`, polecenie `nexus-home-cli usuwanie-sync`).
+Pełny przebieg na przedsionku nie został sprawdzony na żywo.

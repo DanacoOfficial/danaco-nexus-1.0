@@ -91,6 +91,7 @@ services:
     user: '1000:1001'
     environment:
       CUP_KEYS: 2=/keys/cup-2.pem
+      # Catalog of the stage, written by ../publish-windows.sh to <DATA_DIR>/update/releases.json.
       RELEASES_FILE: /data/releases.json
       INTAKE_DIR: /data/intake
       SERVER_NAME: ${ETAP:?}
