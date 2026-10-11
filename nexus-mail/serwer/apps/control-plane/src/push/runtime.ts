@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { connect } from 'node:http2';
+import { type ClientHttp2Session, connect } from 'node:http2';
 import type { AppConfig } from '../config.js';
 import type { HttpPost, PushPlatform, PushRuntime } from './adapter.js';
 import { ApnsAdapter } from './apns.adapter.js';
@@ -7,23 +7,40 @@ import { FcmAdapter, parseServiceAccount } from './fcm.adapter.js';
 
 const TIMEOUT_MS = 5000;
 
-/** POST over HTTP/2 (APNs requires it); one short session per call, as notifications are throttled per device. */
+const sessions = new Map<string, ClientHttp2Session>();
+
+/** One HTTP/2 session per origin, kept open between calls (Apple asks providers not to reconnect per notification). */
+function sessionOf(origin: string): ClientHttp2Session {
+  const open = sessions.get(origin);
+  if (open && !open.closed && !open.destroyed) return open;
+  const session = connect(origin);
+  const forget = (): void => {
+    if (sessions.get(origin) === session) sessions.delete(origin);
+  };
+  session.on('close', forget);
+  session.on('error', forget);
+  // Idle sessions do not keep the process alive and are closed by the server on its own schedule.
+  session.unref();
+  sessions.set(origin, session);
+  return session;
+}
+
+/** POST over HTTP/2 (APNs requires it) on the shared session of the origin. */
 export const http2Post: HttpPost = (url, headers, body) =>
   new Promise((resolve, reject) => {
     const target = new URL(url);
-    const session = connect(target.origin);
-    const fail = (error: Error): void => {
-      session.destroy();
-      reject(error);
-    };
-    session.setTimeout(TIMEOUT_MS, () => {
-      fail(new Error('timeout'));
-    });
-    session.on('error', fail);
+    const session = sessionOf(target.origin);
     const request = session.request({
       ':method': 'POST',
       ':path': `${target.pathname}${target.search}`,
       ...headers,
+    });
+    const fail = (error: Error): void => {
+      request.close();
+      reject(error);
+    };
+    request.setTimeout(TIMEOUT_MS, () => {
+      fail(new Error('timeout'));
     });
     let status = 0;
     const chunks: Buffer[] = [];
@@ -32,7 +49,6 @@ export const http2Post: HttpPost = (url, headers, body) =>
     });
     request.on('data', (chunk: Buffer) => chunks.push(chunk));
     request.on('end', () => {
-      session.close();
       resolve({ status, body: Buffer.concat(chunks).toString('utf8') });
     });
     request.on('error', fail);

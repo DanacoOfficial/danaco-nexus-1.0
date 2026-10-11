@@ -16,6 +16,7 @@ import { ControlPlaneStore, type DkimKeyRow, type DomainRow } from '../database/
 import { mtaStsSettings } from '../discovery/discovery.service.js';
 import { DomainProblem } from '../problem.js';
 import { CLOCK, type Clock, DNS_QUERY, STALWART } from '../tokens.js';
+import { LimitsService } from '../limits/limits.service.js';
 import { generateDkimPair, nextSequence, RETIRING_PERIOD_MS } from './dkim.js';
 
 const HOSTNAME = /^(?!-)[a-z0-9-]{1,63}(?<!-)(\.(?!-)[a-z0-9-]{1,63}(?<!-))+$/;
@@ -71,7 +72,21 @@ export class DomainsService {
     @Inject(CLOCK) private readonly clock: Clock,
     @Inject(DNS_QUERY) private readonly dns: DnsQuery,
     private readonly store: ControlPlaneStore,
+    private readonly limits: LimitsService,
   ) {}
+
+  /**
+   * The sending limits of an organization are rules over its domains, so they follow the domains. A failure is
+   * logged only: the daily `apply-limits` job repeats the push.
+   */
+  private async refreshLimits(organizationId: string | null): Promise<void> {
+    if (organizationId === null) return;
+    try {
+      await this.limits.apply();
+    } catch (error) {
+      this.logger.warn(`Sending limits were not pushed after a domain change: ${String(error)}`);
+    }
+  }
 
   private async require(name: string): Promise<DomainRow> {
     const domain = await this.store.domain(normalizeDomain(name));
@@ -208,6 +223,7 @@ export class DomainsService {
       target: name,
       details: adopted ? { organizationId, adopted } : { organizationId },
     });
+    await this.refreshLimits(organizationId);
     return this.get(name);
   }
 
@@ -384,5 +400,6 @@ export class DomainsService {
     if (domain.verifiedAt !== null) await this.stalwart.deleteDomain(domain.name);
     await this.store.deleteDomain(domain.name);
     await this.store.audit({ actor, action: 'domain.delete', target: domain.name });
+    await this.refreshLimits(domain.organizationId);
   }
 }

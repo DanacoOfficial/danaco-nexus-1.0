@@ -1290,6 +1290,25 @@
         ]
       }
     },
+    "/v1/mailboxes/maintenance/wake-snoozed": {
+      "post": {
+        "operationId": "MailboxesController_wakeSnoozed",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "mailboxes"
+        ]
+      }
+    },
     "/v1/mailboxes/maintenance/sync-accounts": {
       "post": {
         "operationId": "MailboxesController_syncAccounts",
@@ -3804,6 +3823,25 @@
         ]
       }
     },
+    "/v1/external-accounts/maintenance/reseal": {
+      "post": {
+        "operationId": "ExternalAccountsMaintenanceController_reseal",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "external-accounts"
+        ]
+      }
+    },
     "/v1/me/push-devices": {
       "post": {
         "operationId": "MyPushDevicesController_register",
@@ -3909,6 +3947,25 @@
         ],
         "responses": {
           "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "push"
+        ]
+      }
+    },
+    "/v1/push/maintenance/flush": {
+      "post": {
+        "operationId": "PushMaintenanceController_flush",
+        "parameters": [],
+        "responses": {
+          "200": {
             "description": ""
           }
         },

@@ -207,9 +207,10 @@ export class OAuthTokenSource {
     private readonly now: () => number = Date.now,
   ) {}
 
-  accessToken(): Promise<string> {
+  /** `refresh` skips the cached token: the provider has just rejected it, although it had not expired. */
+  accessToken(refresh = false): Promise<string> {
     const { accessToken, expiresAt } = this.credentials;
-    if (accessToken && expiresAt !== undefined && expiresAt - this.now() > REFRESH_MARGIN_MS) {
+    if (!refresh && accessToken && expiresAt !== undefined && expiresAt - this.now() > REFRESH_MARGIN_MS) {
       return Promise.resolve(accessToken);
     }
     this.pending ??= this.refresh().finally(() => {

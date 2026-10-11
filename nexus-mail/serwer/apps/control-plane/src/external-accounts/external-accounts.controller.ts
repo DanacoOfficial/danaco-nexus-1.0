@@ -20,7 +20,7 @@ import type {
   Page,
 } from '@nexus-mail/mail-connectors';
 import { BodySchema, parse, QuerySchema } from '../http.js';
-import { Subject, UserTokenGuard } from '../service-auth.js';
+import { ServiceTokenGuard, Subject, UserTokenGuard } from '../service-auth.js';
 import {
   type ExternalAccountView,
   type ExternalCapabilities,
@@ -42,6 +42,21 @@ import {
   UnifiedActionBodySchema,
   UnifiedQuerySchema,
 } from './schemas.js';
+
+/** Scheduled job (maintenance.sh, daily): seals stored sign-ins again with the current master key. */
+@ApiTags('external-accounts')
+@ApiBearerAuth()
+@UseGuards(ServiceTokenGuard)
+@Controller('v1/external-accounts/maintenance')
+export class ExternalAccountsMaintenanceController {
+  constructor(private readonly accounts: ExternalAccountsService) {}
+
+  @Post('reseal')
+  @HttpCode(200)
+  reseal(): Promise<{ checked: number; resealed: number; failed: number }> {
+    return this.accounts.resealCredentials();
+  }
+}
 
 /**
  * Accounts at other providers of the signed-in person: add, sign in through the provider, read and

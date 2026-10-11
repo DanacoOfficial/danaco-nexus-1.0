@@ -125,6 +125,38 @@ function asRecord(value: unknown): Record<string, unknown> {
   return typeof value === 'object' && value !== null ? (value as Record<string, unknown>) : {};
 }
 
+function asArray(value: unknown): unknown[] {
+  return Array.isArray(value) ? value : [];
+}
+
+/** Name of the folder the clients move snoozed messages to (`SNOOZED_FOLDER` of the webmail). */
+export const SNOOZED_FOLDER = 'Snoozed';
+
+const SNOOZE_TIME = /^\$snooze-(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})Z$/i;
+
+/** Keywords the clients set on a snoozed message: `$snoozed` and `$snooze-RRRRMMDDTGGMMZ`; case does not matter. */
+export function isSnoozeKeyword(keyword: string): boolean {
+  return keyword.toLowerCase() === '$snoozed' || SNOOZE_TIME.test(keyword);
+}
+
+/** Earliest wake-up time among the `$snooze-…` keywords, or null when the message has none. */
+export function snoozeWakeTime(keywords: readonly string[]): Date | null {
+  const times: number[] = [];
+  for (const keyword of keywords) {
+    const match = SNOOZE_TIME.exec(keyword);
+    if (!match) continue;
+    const [year, month, day, hour, minute] = match.slice(1).map(Number) as [
+      number,
+      number,
+      number,
+      number,
+      number,
+    ];
+    times.push(Date.UTC(year, month - 1, day, hour, minute));
+  }
+  return times.length === 0 ? null : new Date(Math.min(...times));
+}
+
 function writeError(error: unknown, prefix: string): StalwartError {
   const details = asRecord(error);
   const type = typeof details['type'] === 'string' ? details['type'] : 'serverFail';
@@ -401,6 +433,14 @@ export class StalwartAdminClient {
     });
   }
 
+  /**
+   * Sets after how many milliseconds the server empties Trash and Junk Mail by itself, or switches that off
+   * (`null`). It is the global `DataRetention.expungeTrashAfter` of Stalwart 0.16, not a per-account setting.
+   */
+  async setTrashExpungeAfter(milliseconds: number | null): Promise<void> {
+    await this.update('x:DataRetention', 'singleton', { expungeTrashAfter: milliseconds });
+  }
+
   async deleteAccount(id: string): Promise<void> {
     await this.destroy('x:Account', [id]);
   }
@@ -660,6 +700,63 @@ export class StalwartAdminClient {
       }
       destroyed += ids.length - failures.length;
     }
+  }
+
+  /**
+   * Returns to the Inbox, unread, the messages of the account's `Snoozed` folder whose wake-up time has passed,
+   * and returns how many it moved. The time is in the message's keywords, in the format the clients write
+   * (`$snooze-RRRRMMDDTGGMMZ`, UTC); `$snoozed` and the time keyword are removed. At most `limit` messages per call.
+   */
+  async wakeSnoozedEmails(accountId: string, now: Date, limit: number): Promise<number> {
+    const folders = StalwartAdminClient.response(
+      await this.mail([['Mailbox/get', { accountId, ids: null, properties: ['id', 'name', 'parentId'] }]]),
+      'Mailbox/get',
+    );
+    const listed = (Array.isArray(folders['list']) ? folders['list'] : []).map(asRecord);
+    const snoozed = listed.find(
+      (folder) => !folder['parentId'] && text(folder['name']).toLowerCase() === SNOOZED_FOLDER.toLowerCase(),
+    );
+    const inbox = listed.length > 0 ? await this.roleMailbox(accountId, 'inbox') : null;
+    if (!snoozed || inbox === null) return 0;
+    const snoozedId = text(snoozed['id']);
+    const responses = await this.mail([
+      ['Email/query', { accountId, filter: { inMailbox: snoozedId }, limit }],
+      [
+        'Email/get',
+        {
+          accountId,
+          '#ids': { resultOf: 'c0', name: 'Email/query', path: '/ids' },
+          properties: ['id', 'keywords'],
+        },
+      ],
+    ]);
+    const update: Record<string, Record<string, unknown>> = {};
+    for (const entry of asArray(StalwartAdminClient.response(responses, 'Email/get')['list'])) {
+      const email = asRecord(entry);
+      const keywords = Object.keys(asRecord(email['keywords']));
+      const wake = snoozeWakeTime(keywords);
+      if (wake === null || wake > now) continue;
+      update[text(email['id'])] = {
+        [`mailboxIds/${snoozedId}`]: null,
+        [`mailboxIds/${inbox}`]: true,
+        'keywords/$seen': null,
+        ...Object.fromEntries(
+          keywords.filter(isSnoozeKeyword).map((keyword) => [`keywords/${keyword}`, null]),
+        ),
+      };
+    }
+    if (Object.keys(update).length === 0) return 0;
+    const result = StalwartAdminClient.response(
+      await this.mail([['Email/set', { accountId, update }]]),
+      'Email/set',
+    );
+    const failures = Object.entries(asRecord(result['notUpdated']));
+    for (const [id, failure] of failures) {
+      if (asRecord(failure)['type'] !== 'notFound') {
+        throw writeError(failure, `Could not wake message ${id} of ${accountId}`);
+      }
+    }
+    return Object.keys(update).length - failures.length;
   }
 
   // Report mailboxes and mailbox export

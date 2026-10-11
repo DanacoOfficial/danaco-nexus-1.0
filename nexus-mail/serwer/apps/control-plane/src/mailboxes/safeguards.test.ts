@@ -2,7 +2,7 @@ import request from 'supertest';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ControlPlaneStore } from '../database/store.js';
 import { createHarness, type Harness } from '../test-support/harness.js';
-import { LEGAL_HOLD_PERMISSIONS } from '@nexus-mail/stalwart-client';
+import { LEGAL_HOLD_PERMISSIONS, StalwartError } from '@nexus-mail/stalwart-client';
 
 let h: Harness;
 const api = () => request(h.app.getHttpServer());
@@ -77,12 +77,14 @@ describe('legal hold on the mail server', () => {
       .send({ enabled: true })
       .expect(200);
     expect(held.body).toMatchObject({ legalHold: true, deletionBlocked: true, suspended: false });
+    expect(h.stalwart.trashExpungeAfter).toBeNull();
     const released = await api()
       .put(`/v1/mailboxes/${id}/legal-hold`)
       .set(h.auth)
       .send({ enabled: false })
       .expect(200);
     expect(released.body).toMatchObject({ legalHold: false, deletionBlocked: false });
+    expect(h.stalwart.trashExpungeAfter).toBe(30 * 24 * 60 * 60 * 1000);
     expect(LEGAL_HOLD_PERMISSIONS).toContain('jmapEmailDestroy');
   });
 
@@ -115,5 +117,26 @@ describe('legal hold on the mail server', () => {
       [id],
     );
     expect(stored.rows[0]?.legal_hold).toBe(false);
+  });
+});
+
+describe('waking snoozed messages', () => {
+  it('asks the mail server about every personal mailbox and reports what came back', async () => {
+    const { id } = await createMailbox();
+    h.stalwart.snoozeWoken = 2;
+    const run = await api().post('/v1/mailboxes/maintenance/wake-snoozed').set(h.auth).expect(200);
+    expect(run.body).toEqual({ checked: 1, woken: 2, failed: 0 });
+    expect(h.stalwart.snoozeWakes).toEqual([{ accountId: id, now: h.now.value }]);
+  });
+
+  it('counts a mailbox the mail server fails on and goes on', async () => {
+    await createMailbox();
+    h.stalwart.failNext = new StalwartError('down', 'http', 503);
+    const run = await api().post('/v1/mailboxes/maintenance/wake-snoozed').set(h.auth).expect(200);
+    expect(run.body).toEqual({ checked: 1, woken: 0, failed: 1 });
+  });
+
+  it('is closed to callers without the service token', async () => {
+    await api().post('/v1/mailboxes/maintenance/wake-snoozed').expect(401);
   });
 });

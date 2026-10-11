@@ -3,6 +3,7 @@ import { EwsProvider } from './ews-provider.js';
 import { GmailProvider } from './gmail-provider.js';
 import { GraphProvider } from './graph-provider.js';
 import { ImapProvider } from './imap-provider.js';
+import type { AccessTokenSource } from './http.js';
 import type { HostLookup } from './net-guard.js';
 import { OAuthTokenSource, type OAuthProvider, type OAuthProviderId } from './oauth.js';
 import {
@@ -46,7 +47,7 @@ function tokenSource(
   provider: OAuthProviderId,
   credentials: StoredCredentials,
   dependencies: ProviderDependencies,
-): () => Promise<string> {
+): AccessTokenSource {
   const configured = dependencies.oauth[provider];
   if (!configured) {
     throw new ConnectorError('not-configured', 'The sign-in application of this provider is not set up.');
@@ -61,7 +62,7 @@ function tokenSource(
     dependencies.fetch,
     dependencies.now,
   );
-  return () => source.accessToken();
+  return (refresh) => source.accessToken(refresh);
 }
 
 function passwordOf(credentials: StoredCredentials) {

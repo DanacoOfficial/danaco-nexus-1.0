@@ -226,6 +226,24 @@ export class FakeStalwart {
     account.deletionBlocked = restrictions.suspended || restrictions.legalHold;
   }
 
+  /** Accounts the snooze job asked to wake, with the messages the double reports as moved. */
+  readonly snoozeWakes: { accountId: string; now: Date }[] = [];
+  snoozeWoken = 0;
+
+  async wakeSnoozedEmails(accountId: string, now: Date): Promise<number> {
+    this.check();
+    this.snoozeWakes.push({ accountId, now });
+    return this.snoozeWoken;
+  }
+
+  /** Last value of the global automatic emptying of Trash; `undefined` until the control plane sets it. */
+  trashExpungeAfter: number | null | undefined;
+
+  async setTrashExpungeAfter(milliseconds: number | null): Promise<void> {
+    this.check();
+    this.trashExpungeAfter = milliseconds;
+  }
+
   async setAliases(id: string, aliases: readonly { name: string; domain: string }[]): Promise<void> {
     this.check();
     const account = this.requireAccount(id);
