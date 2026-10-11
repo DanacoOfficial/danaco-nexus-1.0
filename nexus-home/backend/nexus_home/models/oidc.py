@@ -38,6 +38,8 @@ class OidcKod(Base):
     uzyty_at: Mapped[datetime | None] = mapped_column(UtcDateTime(), nullable=True)
     # Rodzina wydana z tego kodu — ponowne użycie kodu ją unieważnia (RFC 6749 §4.1.2).
     rodzina_id: Mapped[uuid.UUID | None] = mapped_column(Uuid, nullable=True)
+    # Skrót tokenu sesji w przeglądarce, w której wydano kod; pusty dla kodów sprzed tej kolumny.
+    sesja_hash: Mapped[str] = mapped_column(String(64), default="")
 
 
 class OidcUrzadzenie(Base):
@@ -72,8 +74,11 @@ class OidcRodzina(Base):
     amr: Mapped[str] = mapped_column(String(60), default="pwd")
     utworzona_at: Mapped[datetime] = mapped_column(UtcDateTime(), default=utcnow)
     uniewazniona_at: Mapped[datetime | None] = mapped_column(UtcDateTime(), nullable=True)
-    # ponowne_uzycie | kod_ponownie | cofniecie | wylogowanie | haslo | nowe_logowanie
+    # ponowne_uzycie | kod_ponownie | cofniecie | wylogowanie | haslo | nowe_logowanie | sesja | blokada |
+    # zmiana_adresu | usuniecie
     powod: Mapped[str] = mapped_column(String(30), default="")
+    # Sesja w przeglądarce, z której logowania pochodzi rodzina: jej zakończenie kończy też rodzinę.
+    sesja_hash: Mapped[str] = mapped_column(String(64), default="")
 
 
 class OidcRefresh(Base):
@@ -88,3 +93,14 @@ class OidcRefresh(Base):
     utworzony_at: Mapped[datetime] = mapped_column(UtcDateTime(), default=utcnow)
     wygasa_at: Mapped[datetime] = mapped_column(UtcDateTime(), index=True)
     uzyty_at: Mapped[datetime | None] = mapped_column(UtcDateTime(), nullable=True)
+
+
+#: Kolumny dopisane do istniejących tabel — ``create_all`` ich nie doda (``Database.create_schema``).
+COLUMNS: list[tuple[str, str, str, str]] = [
+    ("oidc_kody", "sesja_hash", "VARCHAR(64) NOT NULL DEFAULT ''", "VARCHAR(64) NOT NULL DEFAULT ''"),
+    ("oidc_rodziny", "sesja_hash", "VARCHAR(64) NOT NULL DEFAULT ''", "VARCHAR(64) NOT NULL DEFAULT ''"),
+]
+
+INDEXES: list[str] = [
+    "CREATE INDEX IF NOT EXISTS ix_oidc_rodziny_sesja_hash ON oidc_rodziny (sesja_hash)",
+]

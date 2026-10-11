@@ -47,6 +47,11 @@ from nexus_home.platnosci.uslugi import (
 
 logger = logging.getLogger(__name__)
 
+
+class PlanNieustalony(RuntimeError):
+    """Opłacona faktura subskrypcji nie wskazuje planu, a rekord ma jeszcze plan domyślny."""
+
+
 #: Stany dziennika zdarzeń.
 STAN_PRZYJETE = "przyjete"
 STAN_W_TOKU = "w_toku"
@@ -112,9 +117,9 @@ async def _uzytkownik(database: Database, obiekt: dict[str, Any]) -> str:
         konto = await _wlasciciel_konta(database, nazwa)
         if konto is None:
             continue
-        # Adres e-mail w metadanych może wpisać każdy produkt na wspólnym koncie Stripe:
-        # wskazuje konto tylko razem z klientem Stripe, którego kasa Nexusa przypisała temu kontu.
-        if "@" in nazwa and not await _klient_konta(database, str(konto), klient_id):
+        # Metadane na wspólnym koncie Stripe może wpisać każdy produkt, także cudzy UUID konta:
+        # oznaczenie wskazuje konto tylko razem z klientem Stripe, którego kasa Nexusa przypisała temu kontu.
+        if not await _klient_konta(database, str(konto), klient_id):
             continue
         return str(konto)
     if not klient_id:
@@ -127,16 +132,18 @@ async def _uzytkownik(database: Database, obiekt: dict[str, Any]) -> str:
 
 
 async def _klient_konta(database: Database, konto: str, klient_id: str) -> bool:
-    """Czy klient Stripe jest zapisany przy subskrypcji tego konta."""
+    """Czy zdarzenie klienta ``klient_id`` może dotyczyć tego konta.
+
+    Kasa zakłada klienta Stripe i zapisuje go przy koncie przed każdą sesją zakupu, więc konto przyjmuje
+    wyłącznie zdarzenia zapisanego klienta. Konto bez zapisanego klienta nie przyjmuje żadnego: na wspólnym
+    koncie Stripe cudze produkty mogłyby wpisać w metadanych identyfikator cudzego konta Nexus Home.
+    """
     if not klient_id:
         return False
     async with database.session() as session:
-        rekord = await session.scalar(
-            select(Subskrypcja).where(
-                Subskrypcja.uzytkownik == konto, Subskrypcja.stripe_customer_id == klient_id
-            )
-        )
-    return rekord is not None
+        rekord = await session.scalar(select(Subskrypcja).where(Subskrypcja.uzytkownik == konto))
+    zapisany = rekord.stripe_customer_id if rekord is not None else ""
+    return bool(zapisany) and zapisany == klient_id
 
 
 def _uuid_konta(nazwa: str) -> uuid.UUID | None:
@@ -155,23 +162,16 @@ def _uuid_konta(nazwa: str) -> uuid.UUID | None:
 async def _wlasciciel_konta(database: Database, uzytkownik: str) -> uuid.UUID | None:
     """Konto Nexus Home, do którego należą kredyty; ``None``, gdy oznaczenie go nie wskazuje.
 
-    Uznawane oznaczenia: identyfikator konta i adres e-mail konta.
+    Uznawane jest wyłącznie oznaczenie UUID konta; adres e-mail ani inny identyfikator nie wskazuje konta.
     """
-    nazwa = (uzytkownik or "").strip().lower()
-    if not nazwa:
+    konto = _uuid_konta((uzytkownik or "").strip().lower())
+    if konto is None:
         return None
-    konto = _uuid_konta(nazwa)
-    if konto is not None:
-        # Sama postać identyfikatora nie wystarcza: inne produkty na wspólnym koncie Stripe
-        # też zapisują w ``client_reference_id`` identyfikatory UUID. Konto musi istnieć.
-        async with database.session() as session:
-            istnieje = await session.get(PortalUser, konto)
-        return konto if istnieje is not None else None
-    if "@" in nazwa:
-        async with database.session() as session:
-            user = await session.scalar(select(PortalUser).where(PortalUser.email == nazwa))
-        return user.id if user is not None else None
-    return None
+    # Sama postać identyfikatora nie wystarcza: inne produkty na wspólnym koncie Stripe
+    # też zapisują w ``client_reference_id`` identyfikatory UUID. Konto musi istnieć.
+    async with database.session() as session:
+        istnieje = await session.get(PortalUser, konto)
+    return konto if istnieje is not None else None
 
 
 def _ceny_obiektu(obiekt: dict[str, Any]) -> list[Any]:
@@ -445,8 +445,15 @@ async def _faktura(
         return
     rekord = await subskrypcja_uzytkownika(database, uzytkownik)
     # Rekord w bazie jest tylko rezerwą: faktura bywa doręczona przed zdarzeniem subskrypcji,
-    # a do tego czasu rekord ma plan domyślny, więc zakup dałby przydział planu bezpłatnego.
-    plan_kod = await _plan_z_faktury(database, ustawienia, obiekt, rekord) or rekord.plan_kod or PLAN_DOMYSLNY
+    # a do tego czasu rekord ma plan domyślny. Zamiast przydziału planu bezpłatnego za opłaconą fakturę
+    # zdarzenie kończy się błędem i wraca przy ponowieniu, gdy zdarzenie subskrypcji ustawi plan.
+    plan_kod = await _plan_z_faktury(database, ustawienia, obiekt, rekord)
+    if not plan_kod and rekord.plan_kod != PLAN_DOMYSLNY:
+        plan_kod = rekord.plan_kod
+    if not plan_kod:
+        raise PlanNieustalony(
+            f"Faktura {_identyfikator(obiekt)}: plan nieustalony, przydział po zdarzeniu subskrypcji."
+        )
     pozycja = pozycja_katalogu(plan_kod)
     konto = await _wlasciciel_konta(database, uzytkownik)
     klucz = _identyfikator(obiekt)

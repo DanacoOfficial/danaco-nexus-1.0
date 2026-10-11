@@ -78,6 +78,8 @@ class PortalWyzwanieLogowania(Base):
     # Dla WebAuthn: wyzwanie (base64url); dla drugiego składnika: puste.
     wyzwanie: Mapped[str] = mapped_column(String(128), default="")
     next: Mapped[str] = mapped_column(String(500), default="")
+    # Pierwszy składnik logowania: pusty — hasło, ``sso`` — konto zewnętrzne (Google, Microsoft).
+    zrodlo: Mapped[str] = mapped_column(String(10), default="")
     pozostale_proby: Mapped[int] = mapped_column(Integer, default=5)
     created_at: Mapped[datetime] = mapped_column(UtcDateTime(), default=utcnow)
     expires_at: Mapped[datetime] = mapped_column(UtcDateTime(), index=True)

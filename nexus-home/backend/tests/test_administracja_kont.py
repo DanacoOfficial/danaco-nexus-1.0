@@ -87,8 +87,13 @@ def test_blokada_konczy_sesje_i_zamyka_dostep(
     assert "Konto zablokowane" in opis
 
     assert client.get("/api/konto/ja").status_code in (401, 403)
+    # Zablokowane konto dostaje ten sam komunikat co błędne hasło (powód zostaje w dzienniku konta).
     logowanie = client.post("/api/konto/logowanie", json={"email": ADRES, "password": HASLO}, headers=HEADERS)
     assert logowanie.status_code == 401
+    zle = client.post(
+        "/api/konto/logowanie", json={"email": ADRES, "password": "inne-haslo-2026"}, headers=HEADERS
+    )
+    assert zle.status_code == 401
 
     async def sesje(database: Database) -> list[PortalSession]:
         async with database.session() as session:

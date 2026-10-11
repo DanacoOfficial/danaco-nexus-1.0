@@ -415,15 +415,14 @@ async def logowanie_drugi_skladnik(
             )
         else:
             await konta.usun_wygasle(session)
-            token, czas = await konta.zaloz_sesje(
-                session, user, request, settings.session_days, uslugi.AMR_KOD
-            )
+            amr = uslugi.AMR_SSO_KOD if wpis.zrodlo == uslugi.ZRODLO_SSO else uslugi.AMR_KOD
+            token, czas = await konta.zaloz_sesje(session, user, request, settings.session_days, amr)
             zdarzenia_logowania.zapisz(
                 session,
                 user.id,
                 zdarzenia_logowania.LOGOWANIE,
                 request=request,
-                szczegoly={"amr": uslugi.AMR_KOD},
+                szczegoly={"amr": amr},
             )
             if sposob == "kod_zapasowy":
                 zdarzenia_logowania.zapisz(
@@ -461,7 +460,9 @@ def _opcje_asercji(
     }
 
 
-async def _nowe_wyzwanie_asercji(request: Request, user_id: uuid.UUID | None, next_: str) -> dict[str, Any]:
+async def _nowe_wyzwanie_asercji(
+    request: Request, user_id: uuid.UUID | None, next_: str, zrodlo: str = ""
+) -> dict[str, Any]:
     settings = _ustawienia(request)
     strona = uslugi.strona_webauthn(settings)
     wyzwanie = webauthn.b64(secrets.token_bytes(32))
@@ -472,7 +473,7 @@ async def _nowe_wyzwanie_asercji(request: Request, user_id: uuid.UUID | None, ne
             if not dopuszczone:
                 raise HTTPException(status.HTTP_409_CONFLICT, "To konto nie ma kluczy dostępu.")
         token = await uslugi.utworz_wyzwanie(
-            session, settings, uslugi.KLUCZ_LOGOWANIE, user_id, wyzwanie=wyzwanie, next=next_
+            session, settings, uslugi.KLUCZ_LOGOWANIE, user_id, wyzwanie=wyzwanie, next=next_, zrodlo=zrodlo
         )
     return {
         "wyzwanie": token,
@@ -493,8 +494,8 @@ async def opcje_klucza_po_hasle(payload: WyzwanieDrugiegoSkladnika, request: Req
             wpis = await uslugi.pobierz_wyzwanie(session, payload.wyzwanie, uslugi.DRUGI_SKLADNIK)
         except uslugi.BladDwuetapowe as blad:
             raise HTTPException(status.HTTP_401_UNAUTHORIZED, str(blad)) from blad
-        user_id, dalej = wpis.user_id, wpis.next
-    return await _nowe_wyzwanie_asercji(request, user_id, dalej)
+        user_id, dalej, zrodlo = wpis.user_id, wpis.next, wpis.zrodlo
+    return await _nowe_wyzwanie_asercji(request, user_id, dalej, zrodlo)
 
 
 @router.post("/logowanie/klucz/opcje")
@@ -577,7 +578,7 @@ async def logowanie_kluczem(
                         PortalWyzwanieLogowania.rodzaj == uslugi.DRUGI_SKLADNIK,
                     )
                 )
-            amr = uslugi.amr_klucza(klucz, po_hasle=wpis.user_id is not None)
+            amr = uslugi.amr_klucza(klucz, po_hasle=wpis.user_id is not None, zrodlo=wpis.zrodlo)
             await konta.usun_wygasle(session)
             token, czas = await konta.zaloz_sesje(session, user, request, settings.session_days, amr)
             zdarzenia_logowania.zapisz(

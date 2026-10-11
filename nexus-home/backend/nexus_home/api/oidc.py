@@ -20,7 +20,7 @@ from fastapi import APIRouter, Request
 from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse, Response
 from sqlalchemy import delete
 
-from nexus_home import dostep, konta
+from nexus_home import dostep, dziennik_bezpieczenstwa, konta
 from nexus_home.api.auth import client_ip, grupa_adresu, token_hash
 from nexus_home.config import Settings
 from nexus_home.db import Database, utcnow
@@ -124,6 +124,8 @@ async def konfiguracja(request: Request) -> Response:
             "acr_values_supported": [ACR_WIELE_SKLADNIKOW, ACR_JEDEN_SKLADNIK],
             "prompt_values_supported": ["none", "login"],
             "authorization_response_iss_parameter_supported": True,
+            "backchannel_logout_supported": bool(_ustawienia(request).oidc_wylogowanie_zaplecza),
+            "backchannel_logout_session_supported": bool(_ustawienia(request).oidc_wylogowanie_zaplecza),
             "claims_supported": [
                 "sub",
                 "iss",
@@ -271,6 +273,7 @@ async def authorize(request: Request) -> Response:
         amr=konto[2],
         urzadzenie_identyfikator=p.get("device_id", ""),
         urzadzenie_nazwa=p.get("device_name", ""),
+        sesja_hash=token_hash(request.cookies.get(settings.cookie_name, "")),
     )
     return _przekierowanie(powrot, {"code": kod, "state": stan, "iss": adres})
 
@@ -481,6 +484,12 @@ async def end_session(request: Request) -> Response:
                     PortalSession.token_hash == token_hash(token), PortalSession.user_id == owner
                 )
             )
+            if usuniete.rowcount:
+                # Wylogowanie z Home kończy też logowania innych aplikacji z tej samej sesji.
+                await serwis.uniewaznij_sesje(session, token_hash(token))
+                dziennik_bezpieczenstwa.zapisz(
+                    session, owner, dziennik_bezpieczenstwa.WYLOGOWANIE, request=request
+                )
         if usuniete.rowcount:
             odpowiedz.delete_cookie(settings.cookie_name, path="/", domain=settings.cookie_domain or None)
     return odpowiedz

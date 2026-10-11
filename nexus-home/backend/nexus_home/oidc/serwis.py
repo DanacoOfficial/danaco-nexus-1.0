@@ -18,6 +18,7 @@ from datetime import datetime, timedelta
 from sqlalchemy import delete, exists, or_, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from nexus_home import wylogowanie_zaplecza
 from nexus_home.db import Database, utcnow
 from nexus_home.models.konta import PortalUser
 from nexus_home.models.oidc import OidcKod, OidcRefresh, OidcRodzina, OidcUrzadzenie
@@ -73,6 +74,7 @@ async def wydaj_kod(
     amr: str = "pwd",
     urzadzenie_identyfikator: str = "",
     urzadzenie_nazwa: str = "",
+    sesja_hash: str = "",
 ) -> str:
     kod = secrets.token_urlsafe(32)
     async with database.session() as session:
@@ -89,6 +91,7 @@ async def wydaj_kod(
                 urzadzenie_nazwa=urzadzenie_nazwa[:100],
                 auth_time=auth_time,
                 amr=amr,
+                sesja_hash=sesja_hash,
                 wygasa_at=utcnow() + TTL_KODU,
             )
         )
@@ -96,12 +99,17 @@ async def wydaj_kod(
 
 
 async def _uniewaznij_rodziny(session: AsyncSession, powod: str, *warunki) -> int:
+    """Unieważnia żywe rodziny spełniające ``warunki`` i zapisuje wywołania wylogowania zaplecza."""
+    kiedy = utcnow()
     wynik = await session.execute(
         update(OidcRodzina)
         .where(OidcRodzina.uniewazniona_at.is_(None), *warunki)
-        .values(uniewazniona_at=utcnow(), powod=powod)
+        .values(uniewazniona_at=kiedy, powod=powod)
+        .returning(OidcRodzina.id, OidcRodzina.klient, OidcRodzina.owner_id)
     )
-    return int(wynik.rowcount or 0)
+    rodziny = [(wiersz.id, wiersz.klient, wiersz.owner_id) for wiersz in wynik]
+    wylogowanie_zaplecza.zakolejkuj(session, rodziny, powod, kiedy)
+    return len(rodziny)
 
 
 async def _nowy_refresh(session: AsyncSession, rodzina: uuid.UUID) -> str:
@@ -186,6 +194,7 @@ async def wymien_kod(
                 zakres=wpis.zakres,
                 auth_time=wpis.auth_time,
                 amr=wpis.amr,
+                sesja_hash=wpis.sesja_hash,
             )
             session.add(rodzina)
             await session.flush()
@@ -254,6 +263,13 @@ async def uniewaznij_konto(session: AsyncSession, owner: uuid.UUID, powod: str) 
     return await _uniewaznij_rodziny(session, powod, OidcRodzina.owner_id == owner)
 
 
+async def uniewaznij_sesje(session: AsyncSession, sesja_hash: str) -> int:
+    """Kończy logowania aplikacji, które wydano z sesji w przeglądarce o tym skrócie tokenu."""
+    if not sesja_hash:
+        return 0
+    return await _uniewaznij_rodziny(session, "sesja", OidcRodzina.sesja_hash == sesja_hash)
+
+
 async def cofnij_urzadzenie(database: Database, owner: uuid.UUID, urzadzenie_id: uuid.UUID) -> bool:
     """Cofnięcie z listy urządzeń konta: refresh tokeny przestają działać od razu."""
     async with database.session() as session:
@@ -295,7 +311,8 @@ async def urzadzenia_konta(database: Database, owner: uuid.UUID) -> list[OidcUrz
 
 
 async def usun_konto(session: AsyncSession, owner: uuid.UUID) -> None:
-    """Usuwa dane OIDC konta (usunięcie konta)."""
+    """Usuwa dane OIDC konta (usunięcie konta); klienci dostają wcześniej wylogowanie całego konta."""
+    await _uniewaznij_rodziny(session, "usuniecie", OidcRodzina.owner_id == owner)
     rodziny = select(OidcRodzina.id).where(OidcRodzina.owner_id == owner)
     await session.execute(delete(OidcRefresh).where(OidcRefresh.rodzina_id.in_(rodziny)))
     await session.execute(delete(OidcRodzina).where(OidcRodzina.owner_id == owner))

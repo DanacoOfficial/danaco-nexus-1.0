@@ -205,6 +205,37 @@ class Settings(BaseSettings):
                     raise ValueError(f"NEXUS_HOME_OIDC_ADRESY_KLIENTOW: niedozwolony adres {adres!r}")
         return wartosc
 
+    # Adresy wylogowania zaplecza klientów (``backchannel_logout_uri``), JSON: {"nexus-mail-web": "https://…"}.
+    # Klient bez wpisu nie dostaje wywołań; wpis ma jego identyfikator z wykazu ``KLIENCI``.
+    oidc_wylogowanie_zaplecza: dict[str, str] = Field(default_factory=dict)
+    wylogowanie_odstep_s: float = Field(default=15.0, gt=0)
+
+    @field_validator("oidc_wylogowanie_zaplecza")
+    @classmethod
+    def _wylogowanie_zaplecza(cls, wartosc: dict[str, str]) -> dict[str, str]:
+        for klient_id, adres in wartosc.items():
+            if klient_id not in KLIENCI:
+                raise ValueError(f"NEXUS_HOME_OIDC_WYLOGOWANIE_ZAPLECZA: nieznany klient {klient_id!r}")
+            if urlsplit(adres).scheme not in ("http", "https") or not _adres_klienta(adres):
+                raise ValueError(f"NEXUS_HOME_OIDC_WYLOGOWANIE_ZAPLECZA: niedozwolony adres {adres!r}")
+        return wartosc
+
+    # Logowanie zewnętrzne (``nexus_home.sso``): identyfikator aplikacji OAuth i plik z jej sekretem.
+    # Dostawca bez identyfikatora albo sekretu jest wyłączony.
+    sso_google_client_id: str = ""
+    sso_google_sekret_plik: Path = Field(default_factory=_w_konfiguracji("sekrety/sso-google-sekret"))
+    sso_microsoft_client_id: str = ""
+    sso_microsoft_sekret_plik: Path = Field(default_factory=_w_konfiguracji("sekrety/sso-microsoft-sekret"))
+    # ``common`` (konta osobiste i firmowe), ``organizations``, ``consumers`` albo identyfikator dzierżawy.
+    sso_microsoft_dzierzawa: str = "common"
+
+    @field_validator("sso_microsoft_dzierzawa")
+    @classmethod
+    def _dzierzawa(cls, wartosc: str) -> str:
+        if not re.fullmatch(r"common|organizations|consumers|[0-9a-f]{8}-[0-9a-f-]{27}", wartosc):
+            raise ValueError(f"NEXUS_HOME_SSO_MICROSOFT_DZIERZAWA: niedozwolona wartość {wartosc!r}")
+        return wartosc
+
     @field_validator("sync_url", "nexus_url")
     @classmethod
     def _adres_uslugi(cls, wartosc: str, informacje: ValidationInfo) -> str:

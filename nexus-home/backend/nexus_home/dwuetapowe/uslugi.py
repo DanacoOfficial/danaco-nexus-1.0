@@ -33,8 +33,13 @@ DRUGI_SKLADNIK = "drugi-skladnik"
 KLUCZ_LOGOWANIE = "klucz-logowanie"
 KLUCZ_REJESTRACJA = "klucz-rejestracja"
 
+ZRODLO_SSO = "sso"
+
 AMR_HASLO = "pwd"
 AMR_KOD = "pwd otp mfa"
+#: Logowanie kontem zewnętrznym (Google, Microsoft); RFC 8176 nie ma osobnej wartości, więc ``fed``.
+AMR_SSO = "fed"
+AMR_SSO_KOD = "fed otp mfa"
 
 
 class BladDwuetapowe(ValueError):
@@ -224,8 +229,9 @@ async def utworz_wyzwanie(
     *,
     wyzwanie: str = "",
     next: str = "",
+    zrodlo: str = "",
 ) -> str:
-    """Zapisuje wyzwanie i zwraca token (w bazie leży jego skrót)."""
+    """Zapisuje wyzwanie i zwraca token (w bazie leży jego skrót); ``zrodlo`` — pierwszy składnik (``sso``)."""
     token = secrets.token_urlsafe(32)
     session.add(
         PortalWyzwanieLogowania(
@@ -234,6 +240,7 @@ async def utworz_wyzwanie(
             rodzaj=rodzaj,
             wyzwanie=wyzwanie,
             next=next[:500],
+            zrodlo=zrodlo,
             pozostale_proby=PROB_W_WYZWANIU,
             expires_at=utcnow() + timedelta(minutes=settings.mfa_wyzwanie_minuty),
         )
@@ -271,10 +278,15 @@ async def odejmij_probe(session: AsyncSession, wpis: PortalWyzwanieLogowania) ->
 # --- Sposoby uwierzytelnienia ------------------------------------------------------------------------------
 
 
-def amr_klucza(klucz: PortalKluczDostepu, po_hasle: bool) -> str:
-    """``amr`` logowania kluczem dostępu: klucz i weryfikacja użytkownika (UV) to dwa składniki."""
+def amr_klucza(klucz: PortalKluczDostepu, po_hasle: bool, zrodlo: str = "") -> str:
+    """``amr`` logowania kluczem dostępu: klucz i weryfikacja użytkownika (UV) to dwa składniki.
+
+    ``po_hasle`` oznacza, że klucz jest drugim składnikiem po pierwszym (hasło albo konto zewnętrzne ``sso``).
+    """
     sposob = "swk" if klucz.synchronizowany else "hwk"
-    return f"pwd {sposob} user mfa" if po_hasle else f"{sposob} user mfa"
+    if not po_hasle:
+        return f"{sposob} user mfa"
+    return f"{AMR_SSO if zrodlo == ZRODLO_SSO else 'pwd'} {sposob} user mfa"
 
 
 # --- Sprzątanie ---------------------------------------------------------------------------------------------
