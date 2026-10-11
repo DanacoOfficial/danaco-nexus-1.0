@@ -6,6 +6,7 @@ import { CategoriesEditor } from '../categories-editor/categories-editor.js';
 import { IdentitiesPanel } from '../identities-panel/identities-panel.js';
 import { ExternalAccountsPanel } from '../external-accounts-panel/external-accounts-panel.js';
 import { RulesEditor } from '../rules-editor/rules-editor.js';
+import { ShortcutsPanel } from '../shortcuts/shortcuts.js';
 import { SharingPanel } from '../sharing-panel/sharing-panel.js';
 import { TemplatesPanel } from '../templates-panel/templates-panel.js';
 import { VacationEditor } from '../vacation-editor/vacation-editor.js';
@@ -159,6 +160,7 @@ export function SettingsView({ updates }: SettingsViewProps) {
           { id: 'general', label: t('settings.sectionGeneral'), panel: general },
           { id: 'identities', label: t('settings.sectionIdentities'), panel: <IdentitiesPanel /> },
           { id: 'templates', label: t('settings.sectionTemplates'), panel: <TemplatesPanel /> },
+          { id: 'shortcuts', label: t('shortcuts.title'), panel: <ShortcutsPanel /> },
           { id: 'rules', label: t('settings.sectionRules'), panel: <RulesEditor /> },
           { id: 'vacation', label: t('settings.sectionVacation'), panel: <VacationEditor /> },
           { id: 'categories', label: t('settings.sectionCategories'), panel: <CategoriesEditor /> },

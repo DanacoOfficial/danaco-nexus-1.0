@@ -1,14 +1,34 @@
 import { type CSSProperties, useState } from 'react';
 import { Button, CountBadge, Dialog, Input, Select } from '@nexus-mail/design-system/web';
 import { type FolderEntry, folderLabelKey } from '@nexus-mail/client-core';
+import type { Category } from '@nexus-mail/jmap-client';
 import { useApp } from '../../app-context.js';
 import './folder-list.css';
+
+/** Data type of a drag of messages; the folder list and the categories accept it. */
+export const MESSAGE_DRAG_TYPE = 'application/x-nexus-emails';
+
+function draggedIds(event: React.DragEvent): string[] {
+  try {
+    const ids: unknown = JSON.parse(event.dataTransfer.getData(MESSAGE_DRAG_TYPE) || '[]');
+    return Array.isArray(ids) ? ids.filter((id): id is string => typeof id === 'string') : [];
+  } catch {
+    return [];
+  }
+}
 
 export interface FolderListProps {
   entries: readonly FolderEntry[];
   activeId: string | null;
   onSelect: (id: string) => void;
   onCompose: () => void;
+  /** Messages dropped on a folder are moved there. */
+  onDropMessages: (ids: readonly string[], folderId: string) => void;
+  categories: readonly Category[];
+  /** A category was chosen: the list shows the messages that carry it. */
+  onCategory: (name: string) => void;
+  /** Messages dropped on a category get it. */
+  onDropCategory: (categoryId: string, ids: readonly string[]) => void;
   onCreate: (name: string, parentId: string | null) => Promise<void>;
   onRename: (id: string, name: string) => Promise<void>;
   onMove: (id: string, parentId: string | null) => Promise<void>;
@@ -37,6 +57,10 @@ export function FolderList({
   activeId,
   onSelect,
   onCompose,
+  onDropMessages,
+  categories,
+  onCategory,
+  onDropCategory,
   onCreate,
   onRename,
   onMove,
@@ -117,6 +141,15 @@ export function FolderList({
             key={entry.id}
             className="folder-list-item"
             style={{ '--folder-depth': entry.depth } as CSSProperties}
+            onDragOver={(event) => {
+              if (event.dataTransfer.types.includes(MESSAGE_DRAG_TYPE)) event.preventDefault();
+            }}
+            onDrop={(event) => {
+              const ids = draggedIds(event);
+              if (ids.length === 0) return;
+              event.preventDefault();
+              onDropMessages(ids, entry.id);
+            }}
           >
             <button
               type="button"
@@ -187,6 +220,38 @@ export function FolderList({
           </li>
         ))}
       </ul>
+      {categories.length > 0 ? (
+        <nav aria-label={t('categories.title')}>
+          <h2>{t('categories.title')}</h2>
+          <ul className="folder-list-items">
+            {categories.map((category) => (
+              <li
+                key={category.id}
+                className="folder-list-item"
+                onDragOver={(event) => {
+                  if (event.dataTransfer.types.includes(MESSAGE_DRAG_TYPE)) event.preventDefault();
+                }}
+                onDrop={(event) => {
+                  const ids = draggedIds(event);
+                  if (ids.length === 0) return;
+                  event.preventDefault();
+                  onDropCategory(category.id, ids);
+                }}
+              >
+                <button
+                  type="button"
+                  className="folder-list-button"
+                  onClick={() => {
+                    onCategory(category.name);
+                  }}
+                >
+                  <span className="folder-list-name">{category.name}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      ) : null}
       <div className="folder-list-footer">
         <Button
           variant="ghost"

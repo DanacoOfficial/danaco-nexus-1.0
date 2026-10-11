@@ -71,3 +71,10 @@ describe('effective choices', () => {
     expect(effectiveLocale({ locale: 'en' }, ['pl'])).toBe('en');
   });
 });
+
+describe('shortcuts in the settings', () => {
+  it('keeps the bindings the person changed and drops the ones that are not valid keys', () => {
+    const loaded = loadSettings(store('{"shortcuts":{"compose":"n","reply":"ctrl+alt+shift+x y z w","delete":5}}'));
+    expect(loaded.shortcuts).toEqual({ compose: 'n' });
+  });
+});
