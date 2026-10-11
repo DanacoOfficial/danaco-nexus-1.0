@@ -1,5 +1,5 @@
-"""Wiadomości e-mail o planie i płatnościach: zakup, odnowienie, nieudana płatność, rezygnacja,
-koniec planu i wyczerpany dostęp.
+"""Wiadomości e-mail o planie i płatnościach: zakup, zapowiedź odnowienia, odnowienie, nieudana płatność,
+rezygnacja, koniec planu, dostęp bliski wyczerpania i wyczerpany dostęp.
 
 Wiadomość powstaje w kolejce poczty systemowej (``nexus_home.poczta.kolejka``) z kluczem zdarzenia,
 więc ponowione zdarzenie Stripe albo ponowione obciążenie nie wysyła jej drugi raz. Błąd kolejkowania
@@ -13,8 +13,11 @@ import uuid
 from datetime import UTC, datetime
 from typing import Any
 
+from sqlalchemy import select
+
 from nexus_home.db import Database
 from nexus_home.models.konta import PortalUser
+from nexus_home.platnosci.model import STATUSY_UPRAWNIAJACE, Subskrypcja
 from nexus_home.platnosci.plany import pozycja_katalogu
 from nexus_home.poczta import kolejka, wiadomosci
 
@@ -79,6 +82,46 @@ async def zakup_planu(
             "kwota": wiadomosci.kwota(kwota_faktury(faktura), str(faktura.get("currency") or "pln")),
             "numer_faktury": str(faktura.get("number") or ""),
             "do_kiedy": wiadomosci.data(koniec) if koniec else "",
+        },
+    )
+
+
+def kwota_zapowiedzi(faktura: dict[str, Any]) -> int:
+    """Kwota brutto zapowiadanej faktury: do zapłaty, a bez niej łączna (podgląd nie ma jeszcze wpłaty)."""
+    for pole in ("amount_due", "total"):
+        wartosc = faktura.get(pole)
+        if isinstance(wartosc, int) and not isinstance(wartosc, bool):
+            return wartosc
+    return 0
+
+
+def termin_odnowienia(faktura: dict[str, Any]) -> datetime | None:
+    """Dzień pobrania opłaty z podglądu faktury: próba płatności, a bez niej koniec bieżącego okresu."""
+    for pole in ("next_payment_attempt", "period_end"):
+        wartosc = faktura.get(pole)
+        if isinstance(wartosc, int) and not isinstance(wartosc, bool) and wartosc > 0:
+            return datetime.fromtimestamp(wartosc, UTC)
+    return None
+
+
+async def zapowiedz_odnowienia(
+    database: Database, konto: uuid.UUID, faktura: dict[str, Any], subskrypcja: str, plan_kod: str, okres: str
+) -> None:
+    """Zapowiedź odnowienia z kwotą i dniem z podglądu faktury; raz na subskrypcję i termin."""
+    termin = termin_odnowienia(faktura)
+    if termin is None:
+        logger.warning("Zapowiedź odnowienia %s: brak terminu — bez wiadomości.", subskrypcja)
+        return
+    await _wyslij(
+        database,
+        konto,
+        f"odnowienie-zapowiedz:{subskrypcja}:{int(termin.timestamp())}",
+        wiadomosci.KOD_ODNOWIENIE_ZAPOWIEDZ,
+        {
+            "nazwa_planu": nazwa_planu(plan_kod),
+            "okres": OPISY_OKRESU.get(okres, ""),
+            "kwota": wiadomosci.kwota(kwota_zapowiedzi(faktura), str(faktura.get("currency") or "pln")),
+            "data_odnowienia": wiadomosci.data(termin),
         },
     )
 
@@ -173,4 +216,40 @@ async def dostep_wyczerpany(
         f"dostep-wyczerpany:{konto}:{klucz_obciazenia}",
         wiadomosci.KOD_DOSTEP_WYCZERPANY,
         {"nazwa_planu": nazwa_planu(plan_kod)},
+    )
+
+
+def _w_przyszlosci(chwila: datetime) -> bool:
+    """Czy chwila jest później niż teraz; data bez strefy to czas UTC."""
+    return (chwila if chwila.tzinfo else chwila.replace(tzinfo=UTC)) > datetime.now(UTC)
+
+
+async def okres_rozliczeniowy(database: Database, konto: uuid.UUID) -> tuple[str, datetime | None]:
+    """Klucz bieżącego okresu rozliczeniowego konta i jego koniec.
+
+    Płatny plan: koniec okresu z subskrypcji, ale tylko przy statusie z uprawnieniami i dacie w przyszłości.
+    Plan bez okresu (bezpłatny, przed pierwszym zakupem, anulowany, z datą już minioną):
+    miesiąc kalendarzowy, bez daty końca.
+    """
+    async with database.session() as session:
+        rekord = await session.scalar(select(Subskrypcja).where(Subskrypcja.uzytkownik == str(konto)))
+    if (
+        rekord is not None
+        and rekord.status in STATUSY_UPRAWNIAJACE
+        and rekord.okres_do is not None
+        and _w_przyszlosci(rekord.okres_do)
+    ):
+        return rekord.okres_do.date().isoformat(), rekord.okres_do
+    return datetime.now(UTC).strftime("%Y-%m"), None
+
+
+async def dostep_konczy_sie(database: Database, konto: uuid.UUID, plan_kod: str) -> None:
+    """Ostrzeżenie o wykorzystaniu progu dostępu; raz na okres rozliczeniowy, także po dokupieniu dostępu."""
+    okres, koniec = await okres_rozliczeniowy(database, konto)
+    await _wyslij(
+        database,
+        konto,
+        f"dostep-konczy-sie:{konto}:{okres}",
+        wiadomosci.KOD_DOSTEP_KONCZY_SIE,
+        {"nazwa_planu": nazwa_planu(plan_kod), "do_kiedy": wiadomosci.data(koniec) if koniec else ""},
     )

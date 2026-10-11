@@ -400,3 +400,66 @@ async def test_klucz_aplikacji_unikalny_w_nowej_bazie(tmp_path: Path) -> None:
                 [RuchKredytow(owner_id=uuid.uuid4(), **wpis), RuchKredytow(owner_id=uuid.uuid4(), **wpis)]
             )
     await baza.close()
+
+
+async def test_ostrzezenie_liczone_w_biezacym_okresie_a_nie_od_zalozenia_konta(tmp_path: Path) -> None:
+    """Zużycie z poprzednich okresów nie wlicza się w próg: liczy się od ostatniego przydziału planu."""
+    baza = Database(f"sqlite+aiosqlite:///{(tmp_path / 'okresy.db').as_posix()}")
+    await baza.create_schema()
+    konto = uuid.uuid4()
+
+    await kredyty.przydziel(baza, konto, 100, "odnowienie", "Plan")
+    pierwszy = await kredyty.obciaz_raz(baza, konto, 99, "Praca", "nexus:okres1")
+    assert aplikacje._przekroczyl_ostrzezenie(pierwszy.przed, pierwszy.po) is True
+    assert (pierwszy.po.przydzielone, pierwszy.po.zuzyte, pierwszy.po.saldo) == (100, 99, 1)
+
+    # Drugi okres: saldo po przydziale to 101 (z resztą), a zużycie liczy się od zera.
+    await kredyty.przydziel(baza, konto, 100, "odnowienie", "Plan")
+    okres = await kredyty.stan_okresu(baza, konto)
+    assert (okres.saldo, okres.przydzielone, okres.zuzyte) == (101, 101, 0)
+
+    # Od założenia konta zużyto 179 z 200 (0,895), ale w tym okresie 80 ze 101 (0,79): bez ostrzeżenia.
+    drugi = await kredyty.obciaz_raz(baza, konto, 80, "Praca", "nexus:okres2a")
+    assert (drugi.przed.zuzyte, drugi.po.zuzyte, drugi.po.przydzielone) == (0, 80, 101)
+    assert aplikacje._przekroczyl_ostrzezenie(drugi.przed, drugi.po) is False
+
+    # 86 ze 101 (0,851) przekracza próg dopiero teraz.
+    trzeci = await kredyty.obciaz_raz(baza, konto, 6, "Praca", "nexus:okres2b")
+    assert aplikacje._przekroczyl_ostrzezenie(trzeci.przed, trzeci.po) is True
+
+    # Trzeci okres zaczyna się od nowa, a doładowanie w jego trakcie powiększa podstawę.
+    await kredyty.przydziel(baza, konto, 100, "plan", "Plan")
+    await kredyty.przydziel(baza, konto, 50, "zakup", "Przedłużenie dostępu", "cs_okres3")
+    okres = await kredyty.stan_okresu(baza, konto)
+    assert (okres.przydzielone, okres.zuzyte, okres.saldo) == (165, 0, 165)
+    czwarty = await kredyty.obciaz_raz(baza, konto, 10, "Praca", "nexus:okres3")
+    assert aplikacje._przekroczyl_ostrzezenie(czwarty.przed, czwarty.po) is False
+    assert czwarty.po.zuzyte == 10 and czwarty.przed.zuzyte == 0
+    await baza.close()
+
+
+async def test_okres_rozliczeniowy_z_daty_subskrypcji_tylko_dla_planu_z_uprawnieniami(tmp_path: Path) -> None:
+    """Anulowana subskrypcja albo data z przeszłości nie wyznacza okresu — wtedy miesiąc kalendarzowy."""
+    from datetime import UTC, datetime, timedelta
+
+    from nexus_home.platnosci import powiadomienia
+    from nexus_home.platnosci.model import Subskrypcja
+
+    baza = Database(f"sqlite+aiosqlite:///{(tmp_path / 'okres.db').as_posix()}")
+    await baza.create_schema()
+    jutro = datetime.now(UTC) + timedelta(days=20)
+    wczoraj = datetime.now(UTC) - timedelta(days=1)
+    przypadki = [("aktywna", jutro, True), ("zalegla", jutro, True), ("anulowana", jutro, False)]
+    przypadki += [("aktywna", wczoraj, False), ("brak", jutro, False)]
+    for status, okres_do, z_daty in przypadki:
+        konto = uuid.uuid4()
+        async with baza.session() as session:
+            session.add(
+                Subskrypcja(uzytkownik=str(konto), plan_kod="osobisty", status=status, okres_do=okres_do)
+            )
+        klucz, koniec = await powiadomienia.okres_rozliczeniowy(baza, konto)
+        if z_daty:
+            assert koniec is not None and klucz == okres_do.date().isoformat()
+        else:
+            assert koniec is None and klucz == datetime.now(UTC).strftime("%Y-%m")
+    await baza.close()
