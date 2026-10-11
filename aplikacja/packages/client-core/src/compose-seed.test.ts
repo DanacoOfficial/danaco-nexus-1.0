@@ -17,6 +17,7 @@ const part = (extra: Record<string, unknown>) => ({
 });
 const email = {
   id: 'e1',
+  blobId: 'b-e1',
   threadId: 't',
   subject: 'Plan',
   from: [{ name: 'Anna', email: 'anna@x.pl' }],
@@ -29,6 +30,9 @@ const email = {
   preview: '',
   keywords: {},
   mailboxIds: {},
+  senderWarnings: [],
+  importance: null,
+  receiptRequested: false,
   messageId: ['<m@x>'],
   inReplyTo: ['<p@x>'],
   references: ['<p@x>'],

@@ -5,6 +5,7 @@ import { renderMessageFrame } from './message-frame.js';
 
 const base: MessageView = {
   id: 'e',
+  blobId: 'b-e',
   threadId: 't',
   subject: 'x',
   from: null,
@@ -21,6 +22,9 @@ const base: MessageView = {
   references: [],
   keywords: {},
   mailboxIds: {},
+  senderWarnings: [],
+  importance: null,
+  receiptRequested: false,
 };
 
 const options = {

@@ -2,6 +2,7 @@ import { type ReactNode, useCallback, useEffect, useMemo, useState } from 'react
 import {
   Button,
   Chip,
+  Dialog,
   EmptyState,
   Reader,
   Toolbar,
@@ -23,6 +24,9 @@ import { tauriShell } from '../../shell.js';
 import { MessageFrame } from '../message-frame/message-frame.js';
 import { FailureView, LoadingView } from '../state-views.js';
 import './reader-pane.css';
+
+/** Largest part of the source shown in the window; the whole message is available as an `.eml` file. */
+const SOURCE_LIMIT = 200_000;
 
 export type ReaderAction = 'archive' | 'delete' | 'spam' | 'star' | 'unstar' | 'unread';
 
@@ -63,8 +67,10 @@ function Conversation({
   onProblem,
   tools,
 }: ReaderPaneProps & { selected: Pick<Email, 'id' | 'threadId'> }) {
-  const { account, replica, translator, mailRevision } = useApp();
+  const { account, replica, translator, mailRevision, identities } = useApp();
   const t = translator.t;
+  const [source, setSource] = useState<string | null>(null);
+  const [receiptDone, setReceiptDone] = useState<ReadonlySet<string>>(new Set());
   const loaded = useLoad(
     () => replica.repository.conversation(selected.threadId),
     [replica, selected.threadId, mailRevision],
@@ -118,6 +124,58 @@ function Conversation({
     setBlocked(count);
   }, []);
 
+  const rawMessage = useCallback(async (): Promise<Uint8Array | null> => {
+    if (!view || view.blobId === '') return null;
+    const response = await account.client.download(
+      account.mail.accountId,
+      view.blobId,
+      'message.eml',
+      'message/rfc822',
+    );
+    return new Uint8Array(await response.arrayBuffer());
+  }, [account, view]);
+
+  const showSource = useCallback(async () => {
+    try {
+      const bytes = await rawMessage();
+      if (!bytes) return;
+      const text = new TextDecoder().decode(bytes.subarray(0, SOURCE_LIMIT));
+      setSource(bytes.length > SOURCE_LIMIT ? `${text}\n\n${t('mail.sourceTruncated')}` : text);
+    } catch (error) {
+      const problem = describeError(error);
+      onProblem(t(problem.key, problem.params));
+    }
+  }, [rawMessage, onProblem, t]);
+
+  const saveEml = useCallback(async () => {
+    try {
+      const bytes = await rawMessage();
+      if (!bytes || !view) return;
+      const name = `${safeFileName(view.subject ?? t('mail.noSubject'))}.eml`;
+      const saved = await tauriShell.saveFile(name, bytes, false);
+      if (saved) onProblem(t('mail.emlSaved', { name }));
+    } catch (error) {
+      const problem = describeError(error);
+      onProblem(t(problem.key, problem.params));
+    }
+  }, [rawMessage, view, onProblem, t]);
+
+  const sendReceipt = useCallback(async () => {
+    if (!view) return;
+    try {
+      const mine = new Set([...view.to, ...view.cc].map((address) => address.email.toLowerCase()));
+      const identity = identities.find((entry) => mine.has(entry.email.toLowerCase())) ?? identities[0];
+      if (!identity) return;
+      await account.mail.sendReadReceipt(view.id, identity.id, t('mail.receiptSubject'), t('mail.receiptText'));
+      await replica.repository.change({ update: { [view.id]: { 'keywords/$mdnsent': true } }, destroy: [] });
+      setReceiptDone((current) => new Set(current).add(view.id));
+      onProblem(t('mail.receiptSent'));
+    } catch (error) {
+      const problem = describeError(error);
+      onProblem(t(problem.key, problem.params));
+    }
+  }, [account, identities, replica, view, onProblem, t]);
+
   if (loaded.status === 'loading')
     return (
       <div className="reader-pane">
@@ -164,6 +222,47 @@ function Conversation({
         </div>
       ) : null}
       {tools}
+      {view.senderWarnings.length > 0 ? (
+        <div role="alert" className="reader-pane-warning">
+          <strong>{t('mail.warn.title')}</strong>
+          <ul>
+            {view.senderWarnings.map((warning) => (
+              <li key={warning}>{t(`mail.warn.${warning}`)}</li>
+            ))}
+          </ul>
+          <Button
+            size="sm"
+            onClick={() => {
+              onAction('spam', view);
+              onProblem(t('mail.phishingReported'));
+            }}
+          >
+            {t('mail.reportPhishing')}
+          </Button>
+        </div>
+      ) : null}
+      {view.importance !== null ? (
+        <p className={view.importance === 'high' ? 'reader-pane-importance reader-pane-importance-high' : 'reader-pane-importance'}>
+          {view.importance === 'high' ? t('mail.importanceHigh') : t('mail.importanceLow')}
+        </p>
+      ) : null}
+      {view.receiptRequested && !receiptDone.has(view.id) ? (
+        <p className="reader-pane-receipt" role="status">
+          {t('mail.receiptAsk')}{' '}
+          <Button size="sm" onClick={() => void sendReceipt()}>
+            {t('mail.receiptSend')}
+          </Button>{' '}
+          <Button
+            size="sm"
+            variant="ghost"
+            onClick={() => {
+              setReceiptDone((current) => new Set(current).add(view.id));
+            }}
+          >
+            {t('mail.receiptSkip')}
+          </Button>
+        </p>
+      ) : null}
       <Reader
         subject={view.subject}
         from={view.from ?? { name: null, email: '' }}
@@ -225,6 +324,30 @@ function Conversation({
             <ToolbarSeparator />
             <ToolbarButton
               onClick={() => {
+                window.print();
+              }}
+            >
+              {t('mail.print')}
+            </ToolbarButton>
+            <ToolbarButton
+              disabled={view.blobId === ''}
+              onClick={() => {
+                void showSource();
+              }}
+            >
+              {t('mail.viewSource')}
+            </ToolbarButton>
+            <ToolbarButton
+              disabled={view.blobId === ''}
+              onClick={() => {
+                void saveEml();
+              }}
+            >
+              {t('mail.saveEml')}
+            </ToolbarButton>
+            <ToolbarSeparator />
+            <ToolbarButton
+              onClick={() => {
                 onAction(starred ? 'unstar' : 'star', view);
               }}
             >
@@ -273,6 +396,16 @@ function Conversation({
           onBlocked={onBlocked}
         />
       </Reader>
+      <Dialog
+        open={source !== null}
+        onClose={() => {
+          setSource(null);
+        }}
+        title={t('mail.sourceTitle')}
+        closeLabel={t('actions.close')}
+      >
+        <pre className="reader-pane-source">{source}</pre>
+      </Dialog>
     </div>
   );
 }

@@ -130,3 +130,27 @@ describe('helpers', () => {
     expect(safeFileName('x'.repeat(200))).toHaveLength(120);
   });
 });
+
+describe('what the readers show about the sender and the request of the message', () => {
+  const header = (extra: Record<string, unknown>) => ({ ...email, ...extra }) as unknown as Email;
+
+  it('warns when the receiving server failed DMARC or the reply address is foreign', () => {
+    const view = toMessageView(
+      header({
+        'header:Authentication-Results:asText:all': ['mx.nexus; dmarc=fail; spf=fail; dkim=none'],
+        replyTo: [{ name: null, email: 'oszust@inna.example' }],
+      }),
+    );
+    expect(view.senderWarnings).toEqual(['dmarc-fail', 'reply-to-mismatch']);
+    expect(toMessageView(email).senderWarnings).toEqual([]);
+  });
+
+  it('reads importance and the read receipt request once', () => {
+    expect(toMessageView(header({ 'header:Importance:asText': 'High' })).importance).toBe('high');
+    expect(toMessageView(header({ 'header:X-Priority:asText': '5 (Lowest)' })).importance).toBe('low');
+    expect(toMessageView(email).importance).toBeNull();
+    const asked = header({ 'header:Disposition-Notification-To:asText': 'anna@x.pl' });
+    expect(toMessageView(asked).receiptRequested).toBe(true);
+    expect(toMessageView({ ...asked, keywords: { $seen: true, $mdnsent: true } } as Email).receiptRequested).toBe(false);
+  });
+});

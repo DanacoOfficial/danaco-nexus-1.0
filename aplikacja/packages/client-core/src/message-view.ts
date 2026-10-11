@@ -1,3 +1,4 @@
+import { parseAuthenticationResults, senderWarnings, type SenderWarning } from '@nexus-mail/domain';
 import type { Email, EmailAddress, EmailBodyPart } from '@nexus-mail/jmap-client';
 import { toBase64 } from './bytes.js';
 
@@ -13,6 +14,8 @@ export interface AttachmentView {
 /** An opened message in the shape the readers of both apps render. */
 export interface MessageView {
   id: string;
+  /** The whole message as an RFC 5322 blob: the source and the `.eml` file; empty for a message read from a file. */
+  blobId: string;
   threadId: string;
   subject: string | null;
   from: EmailAddress | null;
@@ -29,6 +32,12 @@ export interface MessageView {
   references: string[];
   keywords: Record<string, true>;
   mailboxIds: Record<string, true>;
+  /** Reasons to distrust the sender (failed DMARC, a name that shows another address, a foreign reply address). */
+  senderWarnings: SenderWarning[];
+  /** The importance the sender marked the message with; null for an ordinary message. */
+  importance: 'high' | 'low' | null;
+  /** The sender asked for a read receipt and none was sent yet. */
+  receiptRequested: boolean;
 }
 
 const contentId = (cid: string) => cid.replace(/^<|>$/g, '');
@@ -60,6 +69,7 @@ export function toMessageView(email: Email): MessageView {
   const plain = partsText(email.textBody, email);
   return {
     id: email.id,
+    blobId: email.blobId,
     threadId: email.threadId,
     subject: email.subject,
     from: email.from?.[0] ?? null,
@@ -76,7 +86,24 @@ export function toMessageView(email: Email): MessageView {
     references: email.references ?? [],
     keywords: email.keywords,
     mailboxIds: email.mailboxIds,
+    senderWarnings: senderWarnings({
+      from: email.from,
+      replyTo: email.replyTo,
+      authentication: parseAuthenticationResults(email['header:Authentication-Results:asText:all']),
+    }),
+    importance: importanceOf(email),
+    receiptRequested:
+      Boolean(email['header:Disposition-Notification-To:asText']) && !email.keywords['$mdnsent'],
   };
+}
+
+function importanceOf(email: Email): 'high' | 'low' | null {
+  const text = (email['header:Importance:asText'] ?? '').trim().toLowerCase();
+  if (text === 'high' || text === 'low') return text;
+  const priority = Number.parseInt((email['header:X-Priority:asText'] ?? '').trim(), 10);
+  if (priority === 1 || priority === 2) return 'high';
+  if (priority === 4 || priority === 5) return 'low';
+  return null;
 }
 
 /** Inline images referenced by the HTML, as `data:` URIs: a sandboxed frame has no credentials to download them itself. */

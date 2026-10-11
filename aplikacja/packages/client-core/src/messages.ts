@@ -9,6 +9,7 @@ import {
   type Translator,
 } from '@nexus-mail/i18n';
 import { featuresEn, featuresPl } from './messages-features.js';
+import { parityEn, parityPl } from './messages-parity.js';
 
 /** Texts of the native clients (desktop and mobile) beyond the shared catalog of `@nexus-mail/i18n`. */
 export const clientPl = {
@@ -249,6 +250,7 @@ export const clientPl = {
   'app.offlineBanner': 'Brak połączenia. Pokazujemy dane zapisane na urządzeniu.',
   'app.navigation': 'Moduły',
   ...featuresPl,
+  ...parityPl,
 } as const satisfies Record<string, Message>;
 
 export type ClientMessageKey = MessageKey | keyof typeof clientPl;
@@ -483,6 +485,7 @@ export const clientEn: Record<keyof typeof clientPl, Message> = {
   'app.offlineBanner': 'No connection. Showing data saved on this device.',
   'app.navigation': 'Modules',
   ...featuresEn,
+  ...parityEn,
 };
 
 export const clientCatalogs: Readonly<Record<Locale, Catalog<ClientMessageKey>>> = {
