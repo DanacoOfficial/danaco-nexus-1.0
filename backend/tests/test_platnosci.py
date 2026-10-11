@@ -44,6 +44,7 @@ from nexus_home.platnosci.zdarzenia import POMINIETE_CENA_NEXUSA, POMINIETE_OBCE
 
 PASSWORD = "bardzo-tajne-haslo-2026"
 HEADERS = {"X-Nexus-Request": "1"}
+ZGODY = {"zgoda_regulamin": True, "zgoda_natychmiastowe": True}
 # Konto zalogowane w testach; subskrypcja jest kluczowana identyfikatorem konta.
 KONTO_TESTOWE = "0d9f6c1e-7a52-4b8e-9c33-5e1a2b7d4f60"
 ADRES_TESTOWY = "konto-testowe@example.com"
@@ -165,6 +166,8 @@ class AtrapaStripe:
         self.klienci: dict[str, dict[str, Any]] = {}
         self.pobrani_klienci: list[str] = []
         self.aktualizacje_klientow: list[tuple[str, str, str]] = []
+        self.adresy_klientow: list[dict[str, str]] = []
+        self.numery_nip: dict[str, list[str]] = {}
         self.blad_aktualizacji: BladStripe | None = None
         self.faktury: list[dict[str, Any]] = [faktura_stripe()]
         self.subskrypcja = subskrypcja_stripe()
@@ -194,17 +197,29 @@ class AtrapaStripe:
         }
         self.zamkniety = False
 
-    async def utworz_klienta(self, email: str, nazwa: str, metadane: Mapping[str, str]) -> dict[str, Any]:
+    async def utworz_klienta(
+        self, email: str, nazwa: str, metadane: Mapping[str, str], adres: Mapping[str, str] | None = None
+    ) -> dict[str, Any]:
         self.utworzeni_klienci.append(nazwa)
+        if adres:
+            self.adresy_klientow.append(dict(adres))
         # Jak KlientHttpStripe: pustej wartości nie wysyła, więc Stripe zapisuje brak (null).
         klient = {
             "id": KLIENT_STRIPE,
             "email": email or None,
             "name": nazwa or None,
+            "address": dict(adres) if adres else None,
             "metadata": dict(metadane),
         }
         self.klienci[KLIENT_STRIPE] = klient
         return dict(klient)
+
+    async def lista_nip(self, identyfikator: str) -> list[dict[str, Any]]:
+        return [{"type": "eu_vat", "value": wartosc} for wartosc in self.numery_nip.get(identyfikator, [])]
+
+    async def dodaj_nip(self, identyfikator: str, nip: str) -> dict[str, Any]:
+        self.numery_nip.setdefault(identyfikator, []).append(f"PL{nip}")
+        return {"type": "eu_vat", "value": f"PL{nip}"}
 
     async def pobierz_klienta(self, identyfikator: str) -> dict[str, Any]:
         self.pobrani_klienci.append(identyfikator)
@@ -213,13 +228,20 @@ class AtrapaStripe:
         return dict(self.klienci[identyfikator])
 
     async def aktualizuj_klienta(
-        self, identyfikator: str, email: str = "", nazwa: str = ""
+        self,
+        identyfikator: str,
+        email: str = "",
+        nazwa: str = "",
+        adres: Mapping[str, str] | None = None,
     ) -> dict[str, Any]:
         if self.blad_aktualizacji is not None:
             raise self.blad_aktualizacji
         self.aktualizacje_klientow.append((identyfikator, email, nazwa))
         klient = self.klienci.setdefault(identyfikator, {"id": identyfikator})
         klient.update({pole: wartosc for pole, wartosc in (("email", email), ("name", nazwa)) if wartosc})
+        if adres:
+            self.adresy_klientow.append(dict(adres))
+            klient["address"] = dict(adres)
         return dict(klient)
 
     async def utworz_sesje_checkout(self, dane: Mapping[str, Any]) -> dict[str, Any]:
@@ -407,7 +429,7 @@ def test_plany_zapisane_w_bazie(client: TestClient, settings: Settings) -> None:
 def test_zakup_wymaga_naglowka_aplikacji(client: TestClient, settings: Settings) -> None:
     zaloguj(client, settings)
     odpowiedz = client.post(
-        "/api/konto/platnosci/checkout", json={"plan": "professional", "okres": "miesiac"}
+        "/api/konto/platnosci/checkout", json={"plan": "professional", "okres": "miesiac", **ZGODY}
     )
     assert odpowiedz.status_code == 403
 
@@ -419,7 +441,7 @@ def test_zakup_uzywa_ceny_z_konfiguracji(
     odpowiedz = client.post(
         "/api/konto/platnosci/checkout",
         # Kwota podana przez klienta jest pomijana – serwer bierze cenę z konfiguracji.
-        json={"plan": "professional", "okres": "rok", "cena_gr": 1},
+        json={"plan": "professional", "okres": "rok", "cena_gr": 1, **ZGODY},
         headers=HEADERS,
     )
     assert odpowiedz.status_code == 200, odpowiedz.text
@@ -439,7 +461,7 @@ def test_zakup_uzywa_ceny_z_konfiguracji(
 def test_zakup_odrzuca_nieznany_plan(client: TestClient, settings: Settings) -> None:
     zaloguj(client, settings)
     odpowiedz = client.post(
-        "/api/konto/platnosci/checkout", json={"plan": "zloty", "okres": "miesiac"}, headers=HEADERS
+        "/api/konto/platnosci/checkout", json={"plan": "zloty", "okres": "miesiac", **ZGODY}, headers=HEADERS
     )
     assert odpowiedz.status_code == 400
 
@@ -450,7 +472,7 @@ def test_zakup_odrzuca_plan_bezplatny_wycofany_i_wewnetrzny(
 ) -> None:
     zaloguj(client, settings)
     odpowiedz = client.post(
-        "/api/konto/platnosci/checkout", json={"plan": plan, "okres": "miesiac"}, headers=HEADERS
+        "/api/konto/platnosci/checkout", json={"plan": plan, "okres": "miesiac", **ZGODY}, headers=HEADERS
     )
     assert odpowiedz.status_code == (409 if plan == "free" else 400)
 
@@ -462,7 +484,9 @@ def test_zakup_odrzuca_plan_bez_ceny_w_stripe(
     zaloguj(client, settings)
     del atrapa.ceny[KLUCZ_MIESIAC]
     odpowiedz = client.post(
-        "/api/konto/platnosci/checkout", json={"plan": "professional", "okres": "miesiac"}, headers=HEADERS
+        "/api/konto/platnosci/checkout",
+        json={"plan": "professional", "okres": "miesiac", **ZGODY},
+        headers=HEADERS,
     )
     assert odpowiedz.status_code == 409 and "w sprzedaży" in odpowiedz.json()["detail"]
     assert atrapa.sesje_checkout == []
@@ -471,7 +495,9 @@ def test_zakup_odrzuca_plan_bez_ceny_w_stripe(
 def test_zakup_odrzuca_nieznany_okres(client: TestClient, settings: Settings) -> None:
     zaloguj(client, settings)
     odpowiedz = client.post(
-        "/api/konto/platnosci/checkout", json={"plan": "professional", "okres": "tydzien"}, headers=HEADERS
+        "/api/konto/platnosci/checkout",
+        json={"plan": "professional", "okres": "tydzien", **ZGODY},
+        headers=HEADERS,
     )
     assert odpowiedz.status_code == 400
 
@@ -483,7 +509,7 @@ def test_kupon_trafia_do_sesji_zakupu(client: TestClient, settings: Settings, at
     assert sprawdzenie.json()["rabat_procent"] == 20
     odpowiedz = client.post(
         "/api/konto/platnosci/checkout",
-        json={"plan": "professional", "okres": "miesiac", "kupon": "LATO2026"},
+        json={"plan": "professional", "okres": "miesiac", "kupon": "LATO2026", **ZGODY},
         headers=HEADERS,
     )
     assert odpowiedz.status_code == 200
@@ -505,7 +531,9 @@ def test_portal_bez_zakupu_odmawia(client: TestClient, settings: Settings) -> No
 def test_portal_po_zakupie(client: TestClient, settings: Settings, atrapa: AtrapaStripe) -> None:
     zaloguj(client, settings)
     client.post(
-        "/api/konto/platnosci/checkout", json={"plan": "professional", "okres": "miesiac"}, headers=HEADERS
+        "/api/konto/platnosci/checkout",
+        json={"plan": "professional", "okres": "miesiac", **ZGODY},
+        headers=HEADERS,
     )
     odpowiedz = client.post("/api/konto/platnosci/portal", headers=HEADERS)
     assert odpowiedz.status_code == 200
@@ -575,7 +603,9 @@ def klient_z_wczesniejszej_wersji(
 
 def kup_plan(client: TestClient, okres: str = "miesiac") -> dict[str, Any]:
     odpowiedz = client.post(
-        "/api/konto/platnosci/checkout", json={"plan": "professional", "okres": okres}, headers=HEADERS
+        "/api/konto/platnosci/checkout",
+        json={"plan": "professional", "okres": okres, **ZGODY},
+        headers=HEADERS,
     )
     assert odpowiedz.status_code == 200, odpowiedz.text
     return odpowiedz.json()
@@ -878,7 +908,9 @@ def test_webhook_faktury_trafiaja_na_liste(client: TestClient, settings: Setting
 def test_faktury_odswiezane_ze_stripe(client: TestClient, settings: Settings) -> None:
     zaloguj(client, settings)
     client.post(
-        "/api/konto/platnosci/checkout", json={"plan": "professional", "okres": "miesiac"}, headers=HEADERS
+        "/api/konto/platnosci/checkout",
+        json={"plan": "professional", "okres": "miesiac", **ZGODY},
+        headers=HEADERS,
     )
     faktury = client.get("/api/konto/platnosci/faktury?odswiez=1").json()
     assert len(faktury) == 1 and faktury[0]["numer"] == "NEXUS-2026-0001"
@@ -1040,7 +1072,9 @@ def test_zmiana_planu_idzie_przez_portal(
     wyslij_zdarzenie(client, zdarzenie("customer.subscription.created", subskrypcja_biezaca()))
     zaloguj(client, settings)
     odpowiedz = client.post(
-        "/api/konto/platnosci/checkout", json={"plan": "professional", "okres": "rok"}, headers=HEADERS
+        "/api/konto/platnosci/checkout",
+        json={"plan": "professional", "okres": "rok", **ZGODY},
+        headers=HEADERS,
     )
     assert odpowiedz.status_code == 200, odpowiedz.text
     wynik = odpowiedz.json()
@@ -1064,7 +1098,7 @@ def test_zmiana_planu_niesie_kod_rabatowy(
     zaloguj(client, settings)
     odpowiedz = client.post(
         "/api/konto/platnosci/checkout",
-        json={"plan": "professional", "okres": "rok", "kupon": "LATO2026"},
+        json={"plan": "professional", "okres": "rok", "kupon": "LATO2026", **ZGODY},
         headers=HEADERS,
     )
     assert odpowiedz.status_code == 200, odpowiedz.text
@@ -1077,7 +1111,7 @@ def test_zmiana_planu_odrzuca_niewazny_kod_rabatowy(client: TestClient, settings
     zaloguj(client, settings)
     odpowiedz = client.post(
         "/api/konto/platnosci/checkout",
-        json={"plan": "professional", "okres": "rok", "kupon": "ZIMA2025"},
+        json={"plan": "professional", "okres": "rok", "kupon": "ZIMA2025", **ZGODY},
         headers=HEADERS,
     )
     assert odpowiedz.status_code == 400
@@ -1088,7 +1122,9 @@ def test_zakup_tego_samego_planu_odrzucony(client: TestClient, settings: Setting
     wyslij_zdarzenie(client, zdarzenie("customer.subscription.created", subskrypcja_biezaca()))
     zaloguj(client, settings)
     odpowiedz = client.post(
-        "/api/konto/platnosci/checkout", json={"plan": "professional", "okres": "miesiac"}, headers=HEADERS
+        "/api/konto/platnosci/checkout",
+        json={"plan": "professional", "okres": "miesiac", **ZGODY},
+        headers=HEADERS,
     )
     assert odpowiedz.status_code == 409
     assert "jest już aktywny" in odpowiedz.json()["detail"]
@@ -1155,7 +1191,9 @@ def test_sprzedaz_niewlaczona_zatrzymuje_zakup(
     stan = stan_konta(client)["stan"]
     assert stan["kod"] == "sprzedaz_wylaczona" and stan["dzialanie"] == "brak"
     odpowiedz = client.post(
-        "/api/konto/platnosci/checkout", json={"plan": "professional", "okres": "miesiac"}, headers=HEADERS
+        "/api/konto/platnosci/checkout",
+        json={"plan": "professional", "okres": "miesiac", **ZGODY},
+        headers=HEADERS,
     )
     assert odpowiedz.status_code == 409
     assert "Sprzedaż nie jest jeszcze włączona" in odpowiedz.json()["detail"]
@@ -1178,7 +1216,9 @@ def test_sprzedaz_bez_klucza_mimo_cennika_nie_pokazuje_planu_jako_dostepnego(
     assert cennik["sprzedaz_aktywna"] is False and pro["cena_miesiac_gr"] == 24_900
     assert pro["do_kupienia"] == {"miesiac": False, "rok": False}
     odpowiedz = client.post(
-        "/api/konto/platnosci/checkout", json={"plan": "professional", "okres": "miesiac"}, headers=HEADERS
+        "/api/konto/platnosci/checkout",
+        json={"plan": "professional", "okres": "miesiac", **ZGODY},
+        headers=HEADERS,
     )
     assert odpowiedz.status_code == 409
 
@@ -1834,7 +1874,9 @@ def test_adres_konta_w_metadanych_wskazuje_konto(
     """Adres e-mail konta (wielkość liter bez znaczenia) z klientem Stripe tego konta wskazuje konto."""
     zaloguj(client, settings)
     kupno = client.post(
-        "/api/konto/platnosci/checkout", json={"plan": "professional", "okres": "miesiac"}, headers=HEADERS
+        "/api/konto/platnosci/checkout",
+        json={"plan": "professional", "okres": "miesiac", **ZGODY},
+        headers=HEADERS,
     )
     assert kupno.status_code == 200, kupno.text
     metadane = {"uzytkownik": ADRES_TESTOWY.upper(), "plan": "pro", "okres": "miesiac"}
@@ -2099,7 +2141,7 @@ def test_dahlia_doladowanie_i_jego_faktura(
     wyslij_zdarzenie(client, zdarzenie("customer.subscription.created", subskrypcja_biezaca(), "evt_plan_0"))
     zaloguj(client, settings)
     odpowiedz = client.post(
-        "/api/konto/platnosci/doladowanie/checkout", json={"kwota_gr": 5_000}, headers=HEADERS
+        "/api/konto/platnosci/doladowanie/checkout", json={"kwota_gr": 5_000, **ZGODY}, headers=HEADERS
     )
     assert odpowiedz.status_code == 200, odpowiedz.text
     kasa = atrapa.sesje_checkout[-1]
@@ -2720,13 +2762,13 @@ def test_doladowanie_tylko_w_planie_z_asystentem(
     """Przedłużenie dostępu dotyczy pracy asystenta Nexus — plan bez asystenta go nie kupi."""
     zaloguj(client, settings)
     adres = "/api/konto/platnosci/doladowanie/checkout"
-    odmowa = client.post(adres, json={"kwota_gr": 5_000}, headers=HEADERS)
+    odmowa = client.post(adres, json={"kwota_gr": 5_000, **ZGODY}, headers=HEADERS)
     assert odmowa.status_code == 409 and "plan z asystentem" in odmowa.json()["detail"]
     assert client.get("/api/konto/platnosci/kredyty").json()["doladowanie"]["dostepne"] is False
     assert atrapa.sesje_checkout == []
 
     wyslij_zdarzenie(client, zdarzenie("customer.subscription.created", subskrypcja_biezaca()))
-    assert client.post(adres, json={"kwota_gr": 5_000}, headers=HEADERS).status_code == 200
+    assert client.post(adres, json={"kwota_gr": 5_000, **ZGODY}, headers=HEADERS).status_code == 200
     assert client.get("/api/konto/platnosci/kredyty").json()["doladowanie"]["dostepne"] is True
 
 
@@ -2756,7 +2798,9 @@ def test_cena_stripe_z_inna_kwota_niz_katalog_nie_trafia_do_kasy(
 
     atrapa.znajdz_cene = cena_z_kwota  # type: ignore[method-assign]
     odpowiedz = client.post(
-        "/api/konto/platnosci/checkout", json={"plan": "professional", "okres": "miesiac"}, headers=HEADERS
+        "/api/konto/platnosci/checkout",
+        json={"plan": "professional", "okres": "miesiac", **ZGODY},
+        headers=HEADERS,
     )
     assert odpowiedz.status_code == 409 and "niedostępny" in odpowiedz.json()["detail"]
     assert atrapa.sesje_checkout == []
@@ -2766,7 +2810,9 @@ def test_cena_stripe_z_inna_kwota_niz_katalog_nie_trafia_do_kasy(
 
     atrapa.znajdz_cene = cena_zgodna  # type: ignore[method-assign]
     odpowiedz = client.post(
-        "/api/konto/platnosci/checkout", json={"plan": "professional", "okres": "miesiac"}, headers=HEADERS
+        "/api/konto/platnosci/checkout",
+        json={"plan": "professional", "okres": "miesiac", **ZGODY},
+        headers=HEADERS,
     )
     assert (
         odpowiedz.status_code == 200 and atrapa.sesje_checkout[-1]["line_items"][0]["price"] == CENA_MIESIAC
@@ -2815,3 +2861,182 @@ async def test_petla_ponowien_ponawia_cyklicznie_i_przezywa_blad(monkeypatch: py
     zadanie.cancel()
     with pytest.raises(asyncio.CancelledError):
         await zadanie
+
+
+# --- Wiadomości e-mail o planie i płatnościach ---------------------------------------------
+
+
+def kolejka_poczty(settings: Settings) -> list[Any]:
+    """Wiadomości w kolejce poczty systemowej od najstarszej."""
+    from nexus_home.models.poczta import WiadomoscPoczty
+
+    async def run() -> list[Any]:
+        database = Database(settings.database_url)
+        try:
+            async with database.session() as session:
+                return list(
+                    (
+                        await session.scalars(select(WiadomoscPoczty).order_by(WiadomoscPoczty.utworzona_at))
+                    ).all()
+                )
+        finally:
+            await database.close()
+
+    return asyncio.run(run())
+
+
+def test_zakup_planu_wysyla_jedna_wiadomosc_o_planie_a_odnowienie_o_platnosci(
+    client: TestClient, settings: Settings
+) -> None:
+    wyslij_zdarzenie(
+        client, zdarzenie("customer.subscription.created", subskrypcja_klienta("active"), "evt_m_1")
+    )
+    zakup = zdarzenie("invoice.paid", faktura_subskrypcji("in_m_1", 8_900, "subscription_create"), "evt_m_2")
+    assert wyslij_zdarzenie(client, zakup).status_code == 200
+    [plan] = kolejka_poczty(settings)
+    assert (plan.kod, plan.odbiorca) == ("plan-aktywny", "klient-kasy@example.com")
+    assert plan.zmienne["nazwa_planu"] == "Personal Premium" and plan.zmienne["okres"] == "miesięcznie"
+    assert plan.zmienne["kwota"] == "89,00 zł" and plan.zmienne["numer_faktury"] == "NEXUS-2026-0001"
+
+    assert wyslij_zdarzenie(client, zakup).json()["duplikat"] is True
+    odnowienie = zdarzenie(
+        "invoice.paid", faktura_subskrypcji("in_m_2", 8_900, "subscription_cycle"), "evt_m_3"
+    )
+    wyslij_zdarzenie(client, odnowienie)
+    assert [wiadomosc.kod for wiadomosc in kolejka_poczty(settings)] == ["plan-aktywny", "platnosc-przyjeta"]
+
+
+def test_nieudana_platnosc_i_prosba_banku_to_dwie_rozne_wiadomosci(
+    client: TestClient, settings: Settings
+) -> None:
+    nieudana = {**faktura_subskrypcji("in_m_3", 8_900, "subscription_cycle"), "status": "open"}
+    wyslij_zdarzenie(client, zdarzenie("invoice.payment_failed", nieudana, "evt_m_4"))
+    wyslij_zdarzenie(client, zdarzenie("invoice.payment_failed", nieudana, "evt_m_5"))
+    wyslij_zdarzenie(client, zdarzenie("invoice.payment_action_required", nieudana, "evt_m_6"))
+    wiadomosci = kolejka_poczty(settings)
+    assert [(w.kod, w.zmienne["wymaga_potwierdzenia"]) for w in wiadomosci] == [
+        ("platnosc-nieudana", False),
+        ("platnosc-nieudana", True),
+    ]
+    assert wiadomosci[0].zmienne["nazwa_planu"] == "Personal Premium"
+
+
+def test_rezygnacja_i_koniec_planu_dostaja_po_jednej_wiadomosci(
+    client: TestClient, settings: Settings
+) -> None:
+    wyslij_zdarzenie(
+        client, zdarzenie("customer.subscription.created", subskrypcja_klienta("active"), "evt_m_7")
+    )
+    rezygnacja = {**subskrypcja_klienta("active"), "cancel_at_period_end": True}
+    for numer in (8, 9):
+        wyslij_zdarzenie(client, zdarzenie("customer.subscription.updated", rezygnacja, f"evt_m_{numer}"))
+    koniec = {**subskrypcja_klienta("canceled"), "cancel_at_period_end": False}
+    wyslij_zdarzenie(client, zdarzenie("customer.subscription.deleted", koniec, "evt_m_10"))
+    wiadomosci = kolejka_poczty(settings)
+    assert [w.kod for w in wiadomosci] == ["rezygnacja-przyjeta", "plan-zakonczony"]
+    assert wiadomosci[0].zmienne["do_kiedy"] and wiadomosci[1].zmienne["nazwa_planu"] == "Personal Premium"
+
+
+def test_oplacone_doladowanie_wysyla_wiadomosc_o_platnosci(client: TestClient, settings: Settings) -> None:
+    sesja = sesja_doladowania(KONTO_KLIENTA)
+    wyslij_zdarzenie(client, zdarzenie("checkout.session.completed", sesja, "evt_m_11"))
+    [wiadomosc] = kolejka_poczty(settings)
+    assert wiadomosc.kod == "platnosc-przyjeta" and wiadomosc.zmienne["opis"] == "przedłużenie dostępu"
+    assert wiadomosc.zmienne["kwota"] == "50,00 zł"
+
+
+def test_wyczerpanie_dostepu_wysyla_wiadomosc_raz(client: TestClient, settings: Settings) -> None:
+    from nexus_home import aplikacje
+
+    async def run() -> None:
+        konto = uuid.UUID(KONTO_KLIENTA)
+        database = Database(settings.database_url)
+        try:
+            await kredyty.przydziel(database, konto, 100, "plan", "Plan")
+            zgloszenie = aplikacje.ZgloszenieObciazenia("zadanie-1", 100, "Zadanie", None, {})
+            for _ in range(2):
+                await aplikacje.obciaz(database, "nexus", konto, zgloszenie)
+        finally:
+            await database.close()
+
+    asyncio.run(run())
+    [wiadomosc] = kolejka_poczty(settings)
+    assert wiadomosc.kod == "dostep-wyczerpany" and wiadomosc.odbiorca == "klient-kasy@example.com"
+
+
+def test_dane_nabywcy_trafiaja_do_klienta_stripe(
+    client: TestClient, settings: Settings, atrapa: AtrapaStripe
+) -> None:
+    async def uzupelnij() -> None:
+        database = Database(settings.database_url)
+        try:
+            async with database.session() as session:
+                konto = await session.get(PortalUser, uuid.UUID(KONTO_TESTOWE))
+                assert konto is not None
+                konto.company = "Studio Nowak"
+                konto.nip = "5482734802"
+                konto.adres_linia, konto.adres_kod_pocztowy, konto.adres_miasto = (
+                    "Rynek 1",
+                    "43-400",
+                    "Cieszyn",
+                )
+        finally:
+            await database.close()
+
+    asyncio.run(uzupelnij())
+    zaloguj(client, settings)
+    for _ in range(2):
+        assert (
+            client.post(
+                "/api/konto/platnosci/checkout",
+                json={"plan": "professional", "okres": "miesiac", **ZGODY},
+                headers=HEADERS,
+            ).status_code
+            == 200
+        )
+    assert atrapa.adresy_klientow == [
+        {"line1": "Rynek 1", "postal_code": "43-400", "city": "Cieszyn", "country": "PL"}
+    ]
+    assert atrapa.numery_nip == {KLIENT_STRIPE: ["PL5482734802"]}
+    assert atrapa.utworzeni_klienci == ["Studio Nowak"]
+
+
+@pytest.mark.parametrize("zgody", [{}, {"zgoda_regulamin": True}, {"zgoda_natychmiastowe": True}])
+def test_zakup_bez_obu_zgod_nie_rusza_stripe(
+    client: TestClient, settings: Settings, atrapa: AtrapaStripe, zgody: dict[str, bool]
+) -> None:
+    zaloguj(client, settings)
+    odpowiedz = client.post(
+        "/api/konto/platnosci/checkout",
+        json={"plan": "professional", "okres": "miesiac", **zgody},
+        headers=HEADERS,
+    )
+    assert odpowiedz.status_code == 422 and "zaakceptuj regulamin" in odpowiedz.json()["detail"]
+    doladowanie = client.post(
+        "/api/konto/platnosci/doladowanie/checkout", json={"kwota_gr": 5_000, **zgody}, headers=HEADERS
+    )
+    assert doladowanie.status_code == 422
+    assert atrapa.sesje_checkout == [] and atrapa.utworzeni_klienci == []
+
+
+def test_zakup_zapisuje_zgody_z_wersjami_dokumentow(client: TestClient, settings: Settings) -> None:
+    from nexus_home import dokumenty
+    from nexus_home.models.zgody import PortalZgoda
+
+    zaloguj(client, settings)
+    body = {"plan": "professional", "okres": "miesiac", **ZGODY}
+    for _ in range(2):
+        assert client.post("/api/konto/platnosci/checkout", json=body, headers=HEADERS).status_code == 200
+
+    async def zgody() -> list[Any]:
+        database = Database(settings.database_url)
+        try:
+            async with database.session() as session:
+                return list((await session.scalars(select(PortalZgoda).order_by(PortalZgoda.rodzaj))).all())
+        finally:
+            await database.close()
+
+    wpisy = asyncio.run(zgody())
+    assert [wpis.rodzaj for wpis in wpisy] == ["kasa", "natychmiastowe-wykonanie"]
+    assert {wpis.regulamin_wersja for wpis in wpisy} == {dokumenty.wersje()["regulamin"]}
+    assert {wpis.polityka_wersja for wpis in wpisy} == {dokumenty.wersje()["prywatnosc"]}
