@@ -95,8 +95,11 @@
 }
 
 # Aplikacja Nexus (zaplecze i interfejs). Strumień zdarzeń zadań (SSE) wymaga natychmiastowego
-# przekazywania danych. Argument: adres aplikacji.
+# przekazywania danych. Trasy wewnętrzne dla Nexus Home (/api/wewnetrzne/…, wołane tylko z localhost)
+# nie wychodzą na zewnątrz. Argument: adres aplikacji.
 (danaco-nexus-aplikacja-proxy) {
+	@wewnetrzne_nexusa path_regexp (?i)^/+api/+wewnetrzne(\W|$)
+	respond @wewnetrzne_nexusa 404
 	reverse_proxy {args[0]} {
 		flush_interval -1
 		transport http {

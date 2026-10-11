@@ -19,6 +19,7 @@ SPECYFIKACJA = Path(__file__).resolve().parent.parent / "openapi.yaml"
 PROJEKT = Path(os.environ.get("NEXUS_PROJEKT", "/danaco-nexus/danaco-projects/danaco-nexus-1.0"))
 KLIENT = PROJEKT / "nexus-home/kod/backend/nexus_home/sync_usuwanie.py"
 SERWER = PROJEKT / "nexus-one/kod/sync/apps/api/src/sync/internal.controller.ts"
+PANEL_KLIENT = PROJEKT / "nexus-home/kod/backend/nexus_home/rodzina_firma.py"
 
 
 @pytest.fixture(scope="module")
@@ -45,6 +46,8 @@ def test_specyfikacja_jest_poprawnym_openapi_31(specyfikacja: dict[str, Any]) ->
 def test_operacje_maja_stan_wdrozenia(specyfikacja: dict[str, Any]) -> None:
     for sciezka, metody in specyfikacja["paths"].items():
         for metoda, opis in metody.items():
+            if metoda == "parameters":
+                continue
             assert opis["x-stan"] in ("zaimplementowane", "zaproponowane"), (sciezka, metoda)
 
 
@@ -73,3 +76,22 @@ def test_trasa_i_odpowiedz_serwera(usuwanie: dict[str, Any]) -> None:
     assert "@HttpCode(204)" in serwer
     assert "204" in usuwanie["responses"]
     assert "/wewnetrzne/konta/{owner}/usun" in _zrodlo(KLIENT)
+
+
+def test_trasy_panelu_zgodne_z_serwerem_i_klientem(specyfikacja: dict[str, Any]) -> None:
+    sciezka = specyfikacja["paths"]["/wewnetrzne/konta/{sub}/sync"]
+    assert set(sciezka) >= {"get", "delete"}
+    assert sciezka["delete"]["responses"].keys() >= {"204", "403"}
+    serwer = _zrodlo(SERWER)
+    assert "@Get('konta/:sub/sync')" in serwer
+    assert "@Delete('konta/:sub/sync')" in serwer
+    assert "/wewnetrzne/konta/{sub}/sync" in _zrodlo(PANEL_KLIENT)
+    assert 'NAGLOWEK_SYNC = "X-Nexus-One-Sekret"' in _zrodlo(PANEL_KLIENT)
+
+
+def test_odpowiedz_serwera_zgodna_ze_schematem_dane_sync(specyfikacja: dict[str, Any]) -> None:
+    schemat = specyfikacja["components"]["schemas"]["DaneSync"]
+    serwer = _zrodlo(SERWER)
+    assert set(schemat["required"]) == {"types", "devices"}
+    for pole in schemat["properties"]["devices"]["items"]["required"]:
+        assert f"{pole}:" in serwer, pole

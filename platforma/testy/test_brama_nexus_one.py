@@ -79,3 +79,17 @@ def test_sciezki_wewnetrzne_zamkniete_takze_z_separatorem_innym_niz_ukosnik() ->
         ):
             assert regula.match(sciezka), (wzorzec, sciezka)
         assert not regula.match("/wewnetrznex"), wzorzec
+
+
+def test_trasy_wewnetrzne_nexusa_zamkniete_przed_proxy_aplikacji() -> None:
+    """``/api/wewnetrzne/…`` (rodziny i organizacje dla Home) daje 404 bramy, także z innym separatorem."""
+    fragment = _bez_komentarzy((CADDY / "00-nexus-wspolne.caddy").read_text(encoding="utf-8"))
+    blok = fragment.split("(danaco-nexus-aplikacja-proxy) {", 1)[1].split("\n}\n", 1)[0]
+    (wzorzec,) = re.findall(r"@wewnetrzne_nexusa path_regexp (\S+)", blok)
+    assert blok.index("respond @wewnetrzne_nexusa 404") < blok.index("reverse_proxy")
+    regula = re.compile(wzorzec)
+    zamkniete = ("/api/wewnetrzne/konta/a/rodzina", "/API/wewnetrzne", "//api//wewnetrzne;x")
+    for sciezka in zamkniete:
+        assert regula.match(sciezka), sciezka
+    for sciezka in ("/api/wewnetrznex", "/api/nexus-one/zasady-profilu", "/wewnetrzne/konta/a/usun"):
+        assert not regula.match(sciezka), sciezka
