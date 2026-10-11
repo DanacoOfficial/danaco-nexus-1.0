@@ -10,8 +10,8 @@ import {
   zonedToInstant,
 } from '@nexus-mail/domain';
 import { useMemo, useState } from 'react';
-import type { SeriesScope } from '../../client/calendar-controller';
-import type { Suggestion } from '../../client/contacts-controller';
+import type { SeriesScope } from '@nexus-mail/client-core';
+import type { Suggestion } from '@nexus-mail/client-core';
 import type { MessageKey } from '../../i18n/messages';
 import { Dialog } from '../dialog';
 import {

@@ -3,7 +3,7 @@
 import { filterNotes, noteExcerpt, tagCounts } from '@nexus-mail/domain';
 import type { NoteFolder, NoteLink } from '@nexus-mail/jmap-client';
 import { useState, useSyncExternalStore } from 'react';
-import type { NotesController } from '../../client/notes-controller';
+import type { NotesController } from '@nexus-mail/client-core';
 import type { Route } from '../../client/route';
 import type { MessageKey } from '../../i18n/messages';
 import { Dialog } from '../dialog';

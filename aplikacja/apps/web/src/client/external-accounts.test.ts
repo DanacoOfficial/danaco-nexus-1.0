@@ -1,11 +1,11 @@
 import { describe, expect, it, vi } from 'vitest';
-import { ExternalAccountsApi, ExternalApiError } from './external-accounts';
+import { bffExternalAccounts, ExternalApiError } from './external-accounts';
 
 function api(response: Response | Error = Response.json({})) {
   const fetchImpl = vi.fn<(url: string, init: RequestInit) => Promise<Response>>(() =>
     response instanceof Error ? Promise.reject(response) : Promise.resolve(response.clone()),
   );
-  return { api: new ExternalAccountsApi(fetchImpl as unknown as typeof fetch), fetchImpl };
+  return { api: bffExternalAccounts(fetchImpl as unknown as typeof fetch), fetchImpl };
 }
 
 const last = (fetchImpl: ReturnType<typeof api>['fetchImpl']) => {
@@ -132,7 +132,7 @@ describe('ExternalAccountsApi', () => {
     const original = globalThis.fetch;
     globalThis.fetch = vi.fn(() => Promise.resolve(Response.json([]))) as unknown as typeof fetch;
     try {
-      expect(await new ExternalAccountsApi().list()).toEqual([]);
+      expect(await bffExternalAccounts().list()).toEqual([]);
     } finally {
       globalThis.fetch = original;
     }

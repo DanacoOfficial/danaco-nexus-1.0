@@ -22,7 +22,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore
 import { desktopNotifier } from '../client/desktop-notifications';
 import { Composer } from '../client/composer';
 import { AccountSessions } from '../client/account-sessions';
-import { ExternalAccountsApi } from '../client/external-accounts';
+import { bffExternalAccounts } from '../client/external-accounts';
 import { outboxDelivery, type Ready, suggestAddresses } from '../client/connection';
 import { INITIAL_STATE, mailboxByRole } from '../client/mail-state';
 import {
@@ -110,7 +110,7 @@ export function MailApp({
   const [notifications, setNotifications] = useState<NotificationsResult | 'off'>('off');
   const [route, navigate] = useRoute();
   const sessions = useMemo(() => new AccountSessions(), []);
-  const external = useMemo(() => new ExternalAccountsApi(), []);
+  const external = useMemo(() => bffExternalAccounts(), []);
   const narrow = useNarrow();
   const pushBrowser = useMemo(() => browserPush(), []);
   const composeWindow = useRef('');
@@ -196,7 +196,10 @@ export function MailApp({
   const sentId = controller?.mailbox('sent')?.id;
   const undoSeconds = settings.undoSeconds;
   // One outbox key per compose window, unique across reloads; a draft reopened from the outbox keeps its own.
-  const composeKey = useMemo(() => (composeWindow.current = compose ? (compose.queueKey ?? `compose-${crypto.randomUUID()}`) : ''), [compose]);
+  const composeKey = useMemo(
+    () => (composeWindow.current = compose ? (compose.queueKey ?? `compose-${crypto.randomUUID()}`) : ''),
+    [compose],
+  );
   const composer = useMemo(
     () =>
       ready && draftsId && sentId
@@ -526,9 +529,7 @@ export function MailApp({
   if (failure) {
     return (
       <main className="grid h-full place-items-center p-8 text-center">
-        <p role="alert">
-          {t.connectFailed}
-        </p>
+        <p role="alert">{t.connectFailed}</p>
       </main>
     );
   }

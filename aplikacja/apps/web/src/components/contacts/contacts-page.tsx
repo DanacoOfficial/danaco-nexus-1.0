@@ -3,7 +3,7 @@
 import { displayName, letterOf } from '@nexus-mail/domain';
 import type { ContactCard, ContactInput, DirectoryEntry } from '@nexus-mail/jmap-client';
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
-import type { ContactsController } from '../../client/contacts-controller';
+import type { ContactsController } from '@nexus-mail/client-core';
 import type { Route } from '../../client/route';
 import type { MessageKey } from '../../i18n/messages';
 import { EmptyState, ModuleError, ModuleSkeleton, OfflineNotice } from '../module-states';
