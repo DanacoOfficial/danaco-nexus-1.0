@@ -17,6 +17,7 @@ import {
   snoozeChange,
   toMessageView,
 } from '@nexus-mail/client-core';
+import { noteFromMessage } from '@nexus-mail/domain';
 import type { Email } from '@nexus-mail/jmap-client';
 import { InvitationCard } from '../../components/invitation-card';
 import { MessageTools } from '../../components/message-tools';
@@ -96,7 +97,7 @@ export default function MessageScreen() {
   const sanitize = useSanitizer();
   const { translator, themeName } = useUi();
   const t = translator.t;
-  const { repository, account, mailboxes, online, refresh, identities } = useAccount();
+  const { repository, account, mailboxes, online, refresh, identities, collaboration } = useAccount();
   const [receiptDone, setReceiptDone] = useState<ReadonlySet<string>>(new Set());
   const { id, threadId } = useLocalSearchParams<{ id: string; threadId?: string }>();
   const [views, setViews] = useState<MessageView[] | null>(null);
@@ -252,7 +253,12 @@ export default function MessageScreen() {
       const mine = new Set([...view.to, ...view.cc].map((address) => address.email.toLowerCase()));
       const identity = identities.find((entry) => mine.has(entry.email.toLowerCase())) ?? identities[0];
       if (!identity) return;
-      await account.mail.sendReadReceipt(view.id, identity.id, t('mail.receiptSubject'), t('mail.receiptText'));
+      await account.mail.sendReadReceipt(
+        view.id,
+        identity.id,
+        t('mail.receiptSubject'),
+        t('mail.receiptText'),
+      );
       await repository.change({ update: { [view.id]: { 'keywords/$mdnsent': true } }, destroy: [] });
       setReceiptDone((current) => new Set(current).add(view.id));
       toast.show({ title: t('mail.receiptSent'), tone: 'success' });
@@ -260,6 +266,22 @@ export default function MessageScreen() {
       const human = describeError(failure);
       toast.show({ title: t(human.key, human.params), tone: 'danger' });
     }
+  };
+
+  const saveAsNote = () => {
+    if (!view) return;
+    const made = noteFromMessage(
+      { subject: view.subject, messageId: view.messageId, from: view.from ? [view.from] : null },
+      view.text,
+    );
+    collaboration.notes.create({ title: made.title, html: made.html, tags: [] }, null, made.links).then(
+      () => {
+        toast.show({ title: t('notes.created'), tone: 'success' });
+      },
+      () => {
+        toast.show({ title: t('notes.saveFailed'), tone: 'danger' });
+      },
+    );
   };
 
   const shareEml = async () => {
@@ -396,6 +418,7 @@ export default function MessageScreen() {
         />
         <Button title={t('mail.markUnread')} size="sm" onPress={() => void act('unread')} />
         <Button title={t('mail.saveEml')} size="sm" onPress={() => void shareEml()} />
+        <Button title={t('notes.fromMessage')} size="sm" onPress={saveAsNote} />
         <Button
           title={t('assistant.ask')}
           size="sm"
