@@ -8,39 +8,46 @@ Uprząż: `aplikacja/tests/e2e` (scenariusze), `aplikacja/playwright.config.ts`,
 | Usługa | Adres | Uwagi |
 |---|---|---|
 | Stalwart, DNS, Mailpit (TLS), clamav-milter | stos serwera (`dev-stack.sh up`) | domena `example.edu` w katalogu OIDC |
-| Nexus Accounts | `127.0.0.1:13001` | baza `nexus_e2e`, klienci: webmail, Account Center, usługa Account Center |
+| Nexus Home | `127.0.0.1:13200` (strony), `127.0.0.1:13201` (zaplecze) | klienci `nexus-mail-web`, `nexus-mail-account-center`, `nexus-mail-admin`; baza SQLite w `.run/e2e/home` |
+| brama Caddy | `poczta.localhost:13110` | webmail w katalogu głównym, `/ustawienia` i `/admin` jak na produkcji |
 | webmail (BFF) | `127.0.0.1:13100` | Valkey DB 6 |
-| płaszczyzna sterowania | `127.0.0.1:13002` | baza `nexus_e2e_control`, domena samoobsługowa `example.edu` |
+| płaszczyzna sterowania | `127.0.0.1:13002` | baza `nexus_e2e_control`, domena samoobsługowa `example.edu`, wystawca tokenów poczty |
 | Account Center | `127.0.0.1:13101` | Valkey DB 7 |
+| admin-api, portal | `127.0.0.1:13004`, `127.0.0.1:13102` | baza `nexus_e2e_admin`, Valkey DB 8 |
+| asystent | `127.0.0.1:13003` | lokalna Ollama |
 
-`stack.sh up` uruchamia usługi, ponownie stosuje plan Stalwarta (Stalwart sprawdza discovery OIDC przy
-przeładowaniu), ustawia katalog Nexus Accounts jako domyślny (tokeny Bearer weryfikuje tylko katalog
-domyślny) i zapisuje `.run/e2e/e2e.env`. Po przełączeniu Basic administratora nie działa: plan i testy
-integracyjne serwera — dopiero po `stack.sh down`, które przywraca katalog wewnętrzny.
+`NEXUS_HOME_KOD=<checkout nexus-home z .venv> stack.sh up` uruchamia Home, płaszczyznę sterowania, asystenta, admin-api i aplikacje, ponownie
+stosuje plan Stalwarta (Stalwart sprawdza discovery OIDC przy przeładowaniu, dlatego płaszczyzna sterowania działa już wtedy), ustawia
+katalog tokenów poczty jako domyślny (tokeny Bearer weryfikuje tylko katalog domyślny) i zapisuje `.run/e2e/e2e.env` (adresy i dane testowe, prawa
+0600). Po przełączeniu Basic administratora nie działa: plan i testy integracyjne serwera — dopiero po `stack.sh down`, które przywraca katalog
+wewnętrzny i usuwa dane Home. Właściciela platformy rejestruje skrypt przed startem admin-api (`PLATFORM_OWNERS`).
 
 ## Scenariusze
 
 | Plik | Co sprawdza |
 |---|---|
-| `account-center.spec.ts` | bramka F6: rejestracja w Nexus Accounts → skrzynka w Account Center (dostępność na żywo, nazwa zastrzeżona odrzucona) → SSO do webmaila → wysyłka i odbiór |
+| `account-center.spec.ts` | bramka F6: konto Nexus Home → skrzynka w Account Center (dostępność na żywo, nazwa zastrzeżona odrzucona) → SSO do webmaila → wysyłka i odbiór |
 | `rules.spec.ts` | reguła zapisana w webmailu staje się skryptem Sieve konta; Stalwart odkłada pasującą pocztę do wskazanego folderu przy doręczeniu |
-| `webmail.spec.ts` | logowanie OIDC, wysyłka do siebie i odczyt w czytniku (iframe), wyszukiwanie z operatorami, cofnięcie wysyłki do szkiców, wylogowanie kończące sesję dostawcy |
+| `webmail.spec.ts` | logowanie OIDC w Nexus Home, wysyłka do siebie i odczyt w czytniku (iframe), wyszukiwanie z operatorami, cofnięcie wysyłki do szkiców, wylogowanie kończące sesję webmaila i Home |
 | `app-passwords.spec.ts` | hasło aplikacji utworzone w webmailu loguje przez IMAPS (katalog OIDC domyślny), złe hasło i hasło odwołane są odrzucane |
-| `final.spec.ts` | scenariusz końcowy F16 jednej osoby: rejestracja → skrzynka w Account Center → aplikacja uwierzytelniająca (TOTP) i kody zapasowe → ponowne logowanie z drugim składnikiem → reguła Sieve i poczta do siebie (jedna wiadomość odłożona regułą) → Copilot na lokalnym modelu → zaproszenie od współpracownika przyjęte w kalendarzu (odpowiedź iTIP u organizatora) → rola administratora platformy i domena w portalu (znów z TOTP) |
+| `final.spec.ts` | scenariusz końcowy F16: konto Home → skrzynka w Account Center → nowa sesja przeglądarki i logowanie w Home → reguła Sieve i poczta do siebie (jedna wiadomość odłożona regułą) → Copilot na lokalnym modelu → zaproszenie od współpracownika przyjęte w kalendarzu (odpowiedź iTIP u organizatora) → właściciel platformy zakłada organizację i domenę w portalu |
+
+Drugi czynnik, zasady haseł i captcha należą do Nexus Home i są sprawdzane w jego testach, nie tutaj.
 
 Pomiary wydajności na tym samym stosie: `pnpm test:perf` (`tests/perf`, konfiguracja
 `playwright.perf.config.ts`) — skrzynka 10 000 wiadomości dostarczonych przez SMTP, 10 powtórzeń listy,
 listy wątków i wyszukiwania pełnotekstowego przez BFF webmaila; wynik w `.run/perf/mailbox.jsonl`.
 
-Użytkownicy powstają przez publiczne API rejestracji; link weryfikacyjny odczytywany jest z Mailpit.
+Użytkownicy powstają przez publiczne API rejestracji Nexus Home (`POST /api/konto/rejestracja`), a skrzynkę zakłada płaszczyzna sterowania
+(`POST /v1/mailboxes` z `ownerSubject` = `sub` konta), tak jak robi to Account Center; logowanie w testach to formularz Home (`signInAtHome`).
 Wyszukiwanie obejmuje wszystkie foldery, więc wiadomość wysłana do siebie ma w wynikach dwie kopie
 (Wysłane i Odebrane).
 
 ## Uruchomienie
 
 ```bash
-cd nexus-mail-server && scripts/dev-stack.sh up
-cd ../aplikacja && tests/e2e/stack.sh up && pnpm test:e2e
+cd serwer && scripts/dev-stack.sh up
+cd ../aplikacja && NEXUS_HOME_KOD=<checkout nexus-home> tests/e2e/stack.sh up && pnpm test:e2e
 tests/e2e/stack.sh down
 ```
 
@@ -110,17 +117,15 @@ cofnięcia wysyłki i wymaga dostarczenia poniżej 2 s (zmierzone od 29 ms do 0,
 Wiadomość zawiera zwykłą treść i próbę prompt injection. Użytkownik otwiera ją, wybiera „Copilot” →
 „Streść”; BFF pobiera token dla `urn:nexus:assistant`, usługa `assistant` (13003) weryfikuje go i streamuje
 streszczenie z Ollamy (`nexus-mail-ollama`, `qwen2.5:0.5b`). Scenariusz wymaga niepustej odpowiedzi, braku
-błędu i braku propozycji wysyłki. Wymaga działającego kontenera Ollamy (instrukcja w README `nexus-mail-copilot`).
+błędu i braku propozycji wysyłki. Wymaga działającego kontenera Ollamy (instrukcja w `asystent/README.md`).
 
 ### Portal administratora (`admin.spec.ts`)
 
-Właściciel platformy (rola `admin` w Accounts, nadana w scenariuszu SQL-em) dodaje domenę organizacji
-i nadaje rolę helpdesk drugiemu użytkownikowi; helpdesk dostaje od żywego `admin-api` odmowę dodania
-domeny i nadania sobie roli właściciela, a audyt właściciela pokazuje obie odmowy. Drugi scenariusz:
-użytkownik bez roli widzi komunikat o braku uprawnień. Scenariusz przygotowuje dane przez
-`sudo docker exec nexus-mail-postgres psql` (organizacja i rola platformowa nie mają publicznego API),
-więc wymaga kontenera PostgreSQL stosu E2E. Komunikaty są wyszukiwane po tekście: Next.js dodaje własny
-element `role="alert"` (ogłaszanie tras).
+Właściciel platformy (konto zarejestrowane w Home przez `stack.sh` i wpisane w `PLATFORM_OWNERS`) zakłada organizację, dodaje jej domenę i
+nadaje rolę helpdesk drugiemu użytkownikowi; helpdesk dostaje od żywego `admin-api` odmowę dodania domeny i nadania sobie roli właściciela, a
+audyt właściciela pokazuje obie odmowy. Drugi scenariusz: użytkownik bez roli widzi komunikat o braku uprawnień. Komunikaty są wyszukiwane po
+tekście: Next.js dodaje własny element `role="alert"` (ogłaszanie tras). Zasady logowania (drugi składnik, długość hasła) należą do Home i nie
+są sprawdzane w portalu.
 
 ### Uwaga o selektorach redaktora
 

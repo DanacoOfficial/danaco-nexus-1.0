@@ -131,4 +131,70 @@ export const MIGRATIONS: readonly { id: string; sql: string }[] = [
       );
     `,
   },
+  {
+    // Aggregate reports of other mail systems about our domains: DMARC (RFC 7489) and TLS-RPT (RFC 8460).
+    id: '0006_reports',
+    sql: `
+      CREATE TABLE dmarc_reports (
+        id bigserial PRIMARY KEY,
+        reporter text NOT NULL,
+        report_id text NOT NULL,
+        domain text NOT NULL,
+        begins_at timestamptz NOT NULL,
+        ends_at timestamptz NOT NULL,
+        policy text,
+        received_at timestamptz NOT NULL,
+        UNIQUE (reporter, report_id)
+      );
+      CREATE INDEX dmarc_reports_domain_begin ON dmarc_reports (domain, begins_at);
+
+      CREATE TABLE dmarc_report_rows (
+        report_pk bigint NOT NULL REFERENCES dmarc_reports(id) ON DELETE CASCADE,
+        source_ip text NOT NULL,
+        message_count integer NOT NULL,
+        disposition text NOT NULL,
+        dkim_result text NOT NULL,
+        spf_result text NOT NULL,
+        header_from text NOT NULL
+      );
+      CREATE INDEX dmarc_report_rows_report ON dmarc_report_rows (report_pk);
+
+      CREATE TABLE tls_reports (
+        id bigserial PRIMARY KEY,
+        reporter text NOT NULL,
+        report_id text NOT NULL,
+        domain text NOT NULL,
+        begins_at timestamptz NOT NULL,
+        ends_at timestamptz NOT NULL,
+        received_at timestamptz NOT NULL,
+        successful_sessions integer NOT NULL,
+        failed_sessions integer NOT NULL,
+        failures jsonb NOT NULL DEFAULT '[]'::jsonb,
+        UNIQUE (reporter, report_id, domain)
+      );
+      CREATE INDEX tls_reports_domain_begin ON tls_reports (domain, begins_at);
+
+      -- When each periodic job last finished, for the monitoring view.
+      CREATE TABLE job_runs (
+        job text PRIMARY KEY,
+        finished_at timestamptz NOT NULL,
+        details jsonb NOT NULL DEFAULT '{}'::jsonb
+      );
+    `,
+  },
+  {
+    // Back-channel logout of Nexus Home (OpenID Connect Back-Channel Logout 1.0): mail tokens of the
+    // subject issued before the revocation stop being accepted; each logout token is processed once.
+    id: '0007_session_revocations',
+    sql: `
+      CREATE TABLE session_revocations (
+        subject text PRIMARY KEY,
+        revoked_at timestamptz NOT NULL
+      );
+      CREATE TABLE logout_tokens (
+        jti text PRIMARY KEY,
+        seen_at timestamptz NOT NULL
+      );
+    `,
+  },
 ];

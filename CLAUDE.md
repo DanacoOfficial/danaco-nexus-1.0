@@ -13,10 +13,14 @@ składnikami w podkatalogach (jedno repozytorium). Po wznowieniu pracy najpierw 
 | `serwer/` | konfiguracja Stalwarta 0.16.24 (plan NDJSON, Sieve, antyspam), płaszczyzna sterowania `control-plane` (także wystawca tokenów serwera poczty, ADR-0031) | NestJS |
 | `asystent/` | brama modeli, adaptery dostawców, asystent (`assistant`) | NestJS |
 | `administracja/` | API portalu administratora (`apps/admin-api`) i macierz ról (`packages/rbac`) | NestJS, PostgreSQL |
-| `infrastruktura/` | Docker Compose, Helm, Terraform, Caddy/Nginx, DNS, monitoring, kopie, DR | |
+| `infrastruktura/` | Docker Compose, stos etapów na danaco-nexus (`deploy/stos`), haki wydań i bramka lokalna (`deploy/wydania`), Caddy, monitoring, skrypty konserwacyjne; bez Helm, Terraform i kopii zapasowych (ADR-0034, `backup/README.md`) | Docker Compose, bash |
 
 Konta są wyłącznie w Nexus Home (ADR-0031, umowa `repozytorium/umowy/konta`): aplikacje logują klientami OIDC
 Home, tożsamością jest `sub` konta Home, token serwera poczty wydaje płaszczyzna sterowania.
+
+Repozytorium główne `repositories/danaco-nexus-1.0` trzyma kopię tego kodu w podkatalogu `nexus-mail` (subtree). Aktualizuje ją wyłącznie
+`wypchnij.sh` po produkcji (`git subtree pull`); nie edytuje się jej ręcznie i nie robi tam commitów. Wydania: `repozytorium/wydania`
+z konfiguracją `nexus-mail.conf` i hakami `infrastruktura/deploy/wydania/aplikacja.sh`.
 
 Pliki koordynacji w katalogu głównym: `CLAUDE.md`, `DECYZJE.md`,
 `dokumentacja/` (badania, architektura, ADR, bezpieczeństwo, wydajność).
@@ -35,7 +39,7 @@ Pliki koordynacji w katalogu głównym: `CLAUDE.md`, `DECYZJE.md`,
 6. Identyfikatory w kodzie po angielsku; dokumentacja po polsku. Asystent AI w kodzie: `assistant`
    (nazwa marketingowa „Copilot” tylko w tekstach UI i dokumentach — ADR-0012).
 7. Bez `TODO`/`FIXME`, bez atrap w kodzie produkcyjnym; test doubles tylko w testach.
-8. Pokrycie ≥ 95% linii i gałęzi kodu własnego, egzekwowane w konfiguracji testów i w CI.
+8. Pokrycie ≥ 95% linii i gałęzi kodu własnego, egzekwowane w konfiguracji testów i w bramce lokalnej wydania (nie ma CI, ADR-0038).
 9. Błędy API: RFC 9457 Problem Details; logi JSON bez treści wiadomości i danych osobowych.
 10. Konfiguracja przez zmienne środowiskowe walidowane schematem (zod) przy starcie.
 
@@ -71,5 +75,5 @@ jest źródłem; tu skrót).
 | wszystkie Node (najpierw `. env.sh`) | `pnpm install` | `pnpm test` (z pokryciem: `pnpm test:cov`) | `pnpm build` |
 | `serwer` | `pnpm install` | `pnpm test:cov`; stos: `scripts/dev-stack.sh up`, potem `pnpm test:integration` | `pnpm build` |
 | `aplikacja` (klienci) | `pnpm install` | `pnpm test:cov` | `pnpm build`; logo i ikony: `python3 packages/brand/scripts/build-logos.py`, `build-assets.py` |
-| `aplikacja` E2E | `pnpm install` | stos serwera `up`, potem `tests/e2e/stack.sh up` (Accounts 13001, webmail 13100), `pnpm test:e2e`; `stack.sh up` ponownie stosuje plan i ustawia katalog OIDC jako domyślny w Stalwarcie (wtedy Basic administratora nie działa — `dev-stack.sh up` i testy integracyjne serwera dopiero po `tests/e2e/stack.sh down`; plan dev ma katalog OIDC dla `example.edu`, więc przeładowanie ustawień Stalwarta wymaga działającego Accounts na 13001 — uruchom je osobno, inaczej `control-plane.test.ts` i `oidc-directory.test.ts` kończą się timeoutem) | — |
-| `infrastruktura` | — | `make check` | `docker compose up -d` |
+| `aplikacja` E2E | `pnpm install` | stos serwera `up`, potem `NEXUS_HOME_KOD=<checkout nexus-home> tests/e2e/stack.sh up` (Home 13200, brama `poczta.localhost:13110`, webmail 13100), `pnpm test:e2e`, na końcu `tests/e2e/stack.sh down`; `stack.sh up` uruchamia płaszczyznę sterowania (wystawcę tokenów poczty) przed ponownym nałożeniem planu i ustawia katalog OIDC jako domyślny w Stalwarcie (wtedy Basic administratora nie działa — `dev-stack.sh up` i testy integracyjne serwera dopiero po `stack.sh down`; plan dev ma katalog OIDC dla `example.edu`, więc przeładowanie ustawień Stalwarta wymaga odpowiadającej płaszczyzny sterowania na 13002, inaczej `control-plane.test.ts` i `oidc-directory.test.ts` kończą się timeoutem) | — |
+| `infrastruktura` | — | `make check`; pełna bramka: `deploy/wydania/aplikacja.sh` | `docker compose up -d` |

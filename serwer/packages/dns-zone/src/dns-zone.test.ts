@@ -14,6 +14,8 @@ import {
   formatZoneFile,
   generateMailZone,
   mtaStsPolicy,
+  publicKeyPemFromDkim,
+  reportAuthorizationRecord,
   splitTxt,
   tlsaSpkiSha256,
   type DnsRecord,
@@ -77,8 +79,47 @@ function zoneInput(): MailZoneInput {
   };
 }
 
+describe('DKIM keys reported by the mail server', () => {
+  it('rebuilds the PEM key from the bare p= value and from the whole TXT text', () => {
+    for (const [pem, algorithm] of [
+      [rsaPem, 'rsa-sha256'],
+      [edPem, 'ed25519-sha256'],
+    ] as const) {
+      const value = dkimPublicKeyValue(pem, algorithm);
+      expect(publicKeyPemFromDkim(value, algorithm)).toBe(pem);
+      expect(publicKeyPemFromDkim(dkimRecordText(pem, algorithm), algorithm)).toBe(pem);
+    }
+  });
+});
+
+describe('report authorization record', () => {
+  it('authorizes the external report address of a customer domain (RFC 7489 §7.1)', () => {
+    expect(reportAuthorizationRecord('klient.example', 'danaco-nexus.pl')).toEqual({
+      record: {
+        type: 'TXT',
+        name: 'klient.example._report._dmarc.danaco-nexus.pl.',
+        ttl: 3600,
+        text: 'v=DMARC1',
+      },
+      purpose: 'dmarc',
+      required: false,
+    });
+  });
+
+  it('is not part of the customer zone, which does not host the report domain', () => {
+    expect(
+      generateMailZone(zoneInput()).some((entry) => entry.record.name.includes('._report._dmarc.')),
+    ).toBe(false);
+  });
+});
+
 describe('generateMailZone', () => {
   const records = generateMailZone(zoneInput());
+
+  it('no longer points openpgpkey at the web host, which serves no key directory', () => {
+    expect(records.some((entry) => entry.record.name.startsWith('openpgpkey.'))).toBe(false);
+  });
+
   const byName = (name: string, type: string) =>
     records.filter((entry) => entry.record.name === name && entry.record.type === type);
 

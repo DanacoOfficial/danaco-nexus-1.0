@@ -22,4 +22,4 @@ kategorii co Outlook — niesie ryzyko sprzeciwu i konieczności zmiany nazwy.
 W kodzie, API, nazwach pakietów, tabelach i zdarzeniach: `assistant`. Nazwa wyświetlana pochodzi
 wyłącznie z klucza i18n `product.assistantName` (obecnie „Nexus Mail Copilot”). Repozytorium
 `nexus-mail-copilot` zachowuje nazwę ze zlecenia; pakiet npm i usługa nazywają się `assistant`.
-Przed publicznym startem: badanie zdolności rejestrowej znaku (EUIPO, UPRP) — `BLOCKERS.md`.
+Przed publicznym startem: badanie zdolności rejestrowej znaku (EUIPO, UPRP) — `dokumentacja/blokady.md`.

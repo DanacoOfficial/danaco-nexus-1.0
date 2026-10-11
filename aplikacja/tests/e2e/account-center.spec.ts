@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
-import { createUser } from './accounts';
+import { createUser, signInAtHome } from './accounts';
 
-const CENTER = process.env['ACCOUNT_CENTER_URL'] ?? 'http://127.0.0.1:13101';
+const CENTER = process.env['ACCOUNT_CENTER_URL'] ?? '';
 
 /**
  * F6 gate: a Nexus account without a mailbox creates one in Account Center, continues to the webmail
@@ -13,10 +13,7 @@ test('registration → mailbox in Account Center → send and receive in the web
   const address = `${localPart}@example.edu`;
 
   await page.goto(CENTER);
-  await expect(page).toHaveURL(/127\.0\.0\.1:13001\/interaction\//);
-  await page.getByLabel('Adres e-mail').fill(user.email);
-  await page.getByLabel('Hasło').fill(user.password);
-  await page.getByRole('button', { name: 'Dalej' }).click();
+  await signInAtHome(page, user);
   await expect(page.getByText('Nie masz jeszcze skrzynki pocztowej.')).toBeVisible();
 
   await page.getByLabel('Nazwa', { exact: true }).fill('postmaster');
@@ -29,7 +26,7 @@ test('registration → mailbox in Account Center → send and receive in the web
 
   // Single sign-on: the webmail signs in without asking for the password again.
   await page.getByRole('link', { name: 'Przejdź do poczty' }).click();
-  await expect(page).toHaveURL(/127\.0\.0\.1:13100\/$/);
+  await expect(page).toHaveURL(`${process.env['WEBMAIL_URL'] ?? ''}/`);
   await expect(page.getByRole('navigation', { name: 'Foldery' })).toBeVisible();
 
   const subject = `Pierwsza wiadomość ${Date.now()}`;

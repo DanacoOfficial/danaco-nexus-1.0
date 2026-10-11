@@ -33,11 +33,11 @@
 | control-plane | `nexus-mail-server` | domeny i kreator DNS, skrzynki, samoobsługa, ślad wiadomości, organizacje, tokeny serwera poczty (`/mail-tokens`) | 0019, 0022, 0031 |
 | Nexus Home (poza Nexus Mail) | `nexus-home` | konta, logowanie OIDC, MFA, urządzenia, plany; umowa `repozytorium/umowy/konta` | 0031 |
 | assistant (Copilot) | `nexus-mail-copilot` | brama modeli z przełączaniem, limity, treść poczty jako dane | 0012, 0024 |
-| admin-api + portal | `nexus-mail-admin`, `aplikacja/apps/admin` | RBAC 4 role × 21 operacji, audyt | 0025 |
+| admin-api + portal | `nexus-mail-admin`, `aplikacja/apps/admin` | RBAC 4 role × 23 operacje, audyt | 0025 |
 | webmail, Account Center | `aplikacja/apps/web`, `apps/account-center` | Next.js z BFF: tokeny tylko na serwerze, sesje szyfrowane w Valkey | 0007, 0020, 0021 |
 | desktop, mobile | `aplikacja/apps/desktop`, `apps/mobile` | Tauri 2 (okno webmaila, powiadomienia), Expo (PKCE, Keystore/Keychain) | 0005, 0006 |
 | wspólne pakiety | `aplikacja/packages/*` | klient JMAP, domena, synchronizacja, design system (4 motywy), i18n, marka | 0009, 0013, 0017 |
-| wdrożenie | `nexus-mail-infra` | Compose, Helm, Terraform, monitoring, kopie | 0026 |
+| wdrożenie | `infrastruktura` | Compose, stos etapów na danaco-nexus, monitoring, bramka lokalna wydań (bez Helm, Terraform i kopii) | 0026, 0032, 0034, 0038 |
 
 ## Uwierzytelnianie i autoryzacja
 
