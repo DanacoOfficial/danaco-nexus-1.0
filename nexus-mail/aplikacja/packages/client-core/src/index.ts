@@ -11,6 +11,7 @@ export * from './composer.js';
 export * from './contact-editor.js';
 export * from './compose-seed.js';
 export * from './compose-session.js';
+export * from './uploads.js';
 export * from './config.js';
 export * from './eml-import.js';
 export * from './event-editor.js';

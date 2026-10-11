@@ -1,5 +1,5 @@
 import { forwardDraft, formatAddress, parseAddressList, replyDraft } from '@nexus-mail/domain';
-import type { DraftInput, Identity, MailApi } from '@nexus-mail/jmap-client';
+import type { DraftInput, Identity, Importance, MailApi } from '@nexus-mail/jmap-client';
 import { ComposeError } from './errors.js';
 import type { ClientTranslator } from './messages.js';
 import type { MessageView } from './message-view.js';
@@ -20,6 +20,13 @@ export interface ComposeFields {
   inReplyTo: string[];
   references: string[];
   attachments: AttachmentRef[];
+  /** Where replies go when it is not the sender address. */
+  replyTo?: string;
+  /** The body as HTML (the HTML editor); `text` then holds its plain-text alternative. */
+  html?: string | undefined;
+  inlineImages?: NonNullable<DraftInput['inlineImages']>;
+  importance?: Importance;
+  readReceipt?: boolean;
 }
 
 export function emptyFields(identityId: string): ComposeFields {
@@ -137,7 +144,8 @@ export function toDraftInput(
   const to = parseAddressList(fields.to);
   const cc = parseAddressList(fields.cc);
   const bcc = parseAddressList(fields.bcc);
-  const invalid = [...to.invalid, ...cc.invalid, ...bcc.invalid];
+  const replyTo = parseAddressList(fields.replyTo ?? '');
+  const invalid = [...to.invalid, ...cc.invalid, ...bcc.invalid, ...replyTo.invalid];
   if (!options.forDraft) {
     if (invalid.length > 0) throw new ComposeError('invalid-recipients', invalid);
     if (to.valid.length + cc.valid.length + bcc.valid.length === 0) throw new ComposeError('no-recipient');
@@ -147,8 +155,13 @@ export function toDraftInput(
     to: to.valid,
     cc: cc.valid,
     bcc: bcc.valid,
+    ...(replyTo.valid.length > 0 ? { replyTo: replyTo.valid } : {}),
     subject: fields.subject,
     textBody: fields.text,
+    ...(fields.html !== undefined ? { htmlBody: fields.html } : {}),
+    ...(fields.inlineImages?.length ? { inlineImages: fields.inlineImages } : {}),
+    ...(fields.importance ? { importance: fields.importance } : {}),
+    ...(fields.readReceipt ? { readReceipt: true } : {}),
     ...(fields.inReplyTo.length > 0 ? { inReplyTo: fields.inReplyTo } : {}),
     ...(fields.references.length > 0 ? { references: fields.references } : {}),
     ...(fields.attachments.length > 0 ? { attachments: fields.attachments } : {}),
