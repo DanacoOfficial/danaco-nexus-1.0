@@ -13,6 +13,13 @@
     {"nazwa": "_imaps._tcp", "typ": "SRV", "wartosc": "0 1 993 mail.danaco-nexus.pl.", "etap": "w3b"},
     {"nazwa": "_submissions._tcp", "typ": "SRV", "wartosc": "0 1 465 mail.danaco-nexus.pl.", "etap": "w3b"},
     {"nazwa": "_submission._tcp", "typ": "SRV", "wartosc": "0 1 587 mail.danaco-nexus.pl.", "etap": "w3b"},
-    {"nazwa": "autoconfig", "typ": "A", "wartosc": "5.39.69.152", "etap": "w3b"}
+    {"nazwa": "autoconfig", "typ": "A", "wartosc": "5.39.69.152", "etap": "w3b"},
+    {"nazwa": "", "typ": "CAA", "wartosc": "0 issue \"letsencrypt.org\"", "etap": "z58a", "uwaga": "PL-027: certyfikaty nazw strefy (mta-sts., autoconfig., wierzchołek) wystawia tylko Let's Encrypt (Caddy)"},
+    {"nazwa": "", "typ": "CAA", "wartosc": "0 issue \"sectigo.com\"", "etap": "z58a", "uwaga": "zapasowy wystawca Caddy (ZeroSSL, CA Sectigo); ta sama decyzja co w danaco-nexus.pl (platforma/domeny/EGZEKWOWANIE-POCZTY.md)"},
+    {"nazwa": "", "typ": "CAA", "wartosc": "0 issuewild \";\"", "etap": "z58a", "uwaga": "bez certyfikatów wieloznacznych (Caddy ich nie używa)"},
+    {"nazwa": "", "typ": "CAA", "wartosc": "0 iodef \"mailto:support@danaco-nexus.pl\"", "etap": "z58a", "uwaga": "zgłoszenia urzędów o odrzuconych wnioskach"},
+    {"nazwa": "_dmarc", "typ": "TXT", "wartosc": "v=DMARC1; p=quarantine; rua=mailto:dmarc@nexus.mail.pl; adkim=s; aspf=s", "etap": "z58b", "uwaga": "po 2–4 tygodniach raportów rua; przed krokiem sprawdzić, że skrzynka dmarc@nexus.mail.pl przyjmuje raporty (inaczej rua na dmarc@danaco-nexus.pl z autoryzacją _report._dmarc)"},
+    {"nazwa": "_mta-sts", "typ": "TXT", "wartosc": "v=STSv1; id=20261101000000", "etap": "z58b", "uwaga": "polityka MTA-STS jest wspólna dla obu domen (jeden plik): to samo id i mode: enforce co w danaco-nexus.pl, jednym krokiem"},
+    {"nazwa": "_dmarc", "typ": "TXT", "wartosc": "v=DMARC1; p=reject; rua=mailto:dmarc@nexus.mail.pl; adkim=s; aspf=s", "etap": "z58c", "uwaga": "2 tygodnie po z58b, po lekturze raportów"}
   ]
 }

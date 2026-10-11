@@ -35,6 +35,7 @@ z atrapą, które nie wymagają prawdziwego programu.
 | `test_caddy_nexus_mail.py` | trasy Nexus Mail w `caddy/*.caddy` (`poczta.`, `test-poczta.`: webmail, `/ustawienia`, `/admin`, JMAP) | człowiek | tak |
 | `test_caddy_nexus_one.py` | trasy Nexus One w `caddy/*.caddy` (stosy pod `/nexus-one2`, wycofany pierwszy tor → 404) | człowiek | tak |
 | `test_po_starcie.py` | `kontrole/po-starcie.sh` | człowiek | tak |
+| `test_enforcement_check.py` | `domeny/enforcement-check.sh` na atrapach dig i curl: bramka etapów z58a–c (PL-027) | człowiek | tak |
 | `test_sekrety_programow.py` | `kontrole/sekrety-programow.sh` | człowiek | tak |
 | `test_ustaw_dns.py` | `domeny/ustaw-dns.py` i strefy `domeny/*.json` | człowiek | tak |
 

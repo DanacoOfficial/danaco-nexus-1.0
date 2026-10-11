@@ -479,6 +479,34 @@ def test_etapy_z58_caa_i_egzekwowanie_dmarc() -> None:
     assert len([r for r in stan if r[:2] == ("", "CAA")]) == 4
 
 
+def test_etapy_z58_obejmuja_tez_nexus_mail_pl() -> None:
+    """PL-027: CAA, kwarantanna i odrzucanie także w domenie skrzynek użytkowników; nowe id MTA-STS w z58b."""
+    atrapa = AtrapaOvh({"nexus.mail.pl": MAIL_PL})
+    domena = ["--strefa", "nexus.mail.pl"]
+    assert _uruchom(atrapa, *domena, "--etap", "w3b")[0] == 0
+    id_w3b = [r[2] for r in _stan(atrapa, "nexus.mail.pl") if r[0] == "_mta-sts"]
+
+    assert _uruchom(atrapa, *domena, "--etap", "z58a")[0] == 0
+    stan = _stan(atrapa, "nexus.mail.pl")
+    assert len([r for r in stan if r[:2] == ("", "CAA")]) == 4
+    assert [r[2] for r in stan if r[0] == "_dmarc"] == [
+        "v=DMARC1; p=none; rua=mailto:dmarc@nexus.mail.pl; adkim=s; aspf=s"
+    ]
+
+    assert _uruchom(atrapa, *domena, "--etap", "z58b")[0] == 0
+    stan = _stan(atrapa, "nexus.mail.pl")
+    assert [r[2] for r in stan if r[0] == "_dmarc"] == [
+        "v=DMARC1; p=quarantine; rua=mailto:dmarc@nexus.mail.pl; adkim=s; aspf=s"
+    ]
+    assert [r[2] for r in stan if r[0] == "_mta-sts"] != id_w3b
+
+    assert _uruchom(atrapa, *domena, "--etap", "z58c")[0] == 0
+    stan = _stan(atrapa, "nexus.mail.pl")
+    assert [r[2] for r in stan if r[0] == "_dmarc"] == [
+        "v=DMARC1; p=reject; rua=mailto:dmarc@nexus.mail.pl; adkim=s; aspf=s"
+    ]
+
+
 def test_dkim_z_pliku_wskazanego_parametrem() -> None:
     ed25519 = "v=DKIM1; k=ed25519; p=11qYAYKxCrfVS/7TyWQHOg7hcvPapiMlrwIaaPcHURo="
     with tempfile.TemporaryDirectory() as katalog:
@@ -602,6 +630,9 @@ def test_pliki_stref_zgodne_z_zalacznikiem_b() -> None:
     def polityka(p: str) -> str:
         return f"v=DMARC1; p={p}; rua=mailto:dmarc@danaco-nexus.pl; adkim=s; aspf=s"
 
+    def polityka_mail_pl(p: str) -> str:
+        return f"v=DMARC1; p={p}; rua=mailto:dmarc@nexus.mail.pl; adkim=s; aspf=s"
+
     def z_mx(d: str) -> set[tuple]:
         return {
             ("", "MX", f"10 {POCZTA}"),
@@ -636,6 +667,18 @@ def test_pliki_stref_zgodne_z_zalacznikiem_b() -> None:
         },
         "nexus.mail.pl": {
             "w3b": z_mx("nexus.mail.pl") | {("", "A", NOWY_IPV4), spf, dkim, dmarc("nexus.mail.pl")},
+            # PL-027: te same etapy co w danaco-nexus.pl; polityka MTA-STS to jeden plik dla obu domen.
+            "z58a": {
+                ("", "CAA", '0 issue "letsencrypt.org"'),
+                ("", "CAA", '0 issue "sectigo.com"'),
+                ("", "CAA", '0 issuewild ";"'),
+                ("", "CAA", '0 iodef "mailto:support@danaco-nexus.pl"'),
+            },
+            "z58b": {
+                ("_dmarc", "TXT", polityka_mail_pl("quarantine")),
+                ("_mta-sts", "TXT", "v=STSv1; id=<RRRRMMDDggmmss>"),
+            },
+            "z58c": {("_dmarc", "TXT", polityka_mail_pl("reject"))},
         },
     }
     for strefa, etapy in oczekiwane.items():
