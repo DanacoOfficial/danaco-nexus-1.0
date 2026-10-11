@@ -45,9 +45,9 @@ test('an app password from the webmail signs in over IMAP and stops working when
 }) => {
   const user = await createUser();
   await page.goto('/');
-  await page.getByLabel('Adres e-mail').fill(user.email);
+  await page.getByLabel('Adres e-mail').fill(user.login);
   await page.getByLabel('Hasło').fill(user.password);
-  await page.getByRole('button', { name: 'Dalej' }).click();
+  await page.getByRole('button', { name: 'Zaloguj się' }).click();
   await expect(page.getByRole('navigation', { name: 'Foldery' })).toBeVisible();
 
   await page.getByRole('button', { name: 'Hasła aplikacji' }).click();

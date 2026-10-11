@@ -9,9 +9,9 @@ test('summarizes the open message with Copilot on the local model', async ({ pag
   test.setTimeout(180_000);
   const user = await createUser();
   await page.goto('/');
-  await page.getByLabel('Adres e-mail').fill(user.email);
+  await page.getByLabel('Adres e-mail').fill(user.login);
   await page.getByLabel('Hasło').fill(user.password);
-  await page.getByRole('button', { name: 'Dalej' }).click();
+  await page.getByRole('button', { name: 'Zaloguj się' }).click();
   await expect(page.getByRole('navigation', { name: 'Foldery' })).toBeVisible();
 
   const subject = `Narada ${Date.now()}`;
