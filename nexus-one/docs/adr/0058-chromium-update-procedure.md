@@ -22,8 +22,9 @@ PRD §6: od wydania stabilnego Chromium do wydania Nexus ≤ 7 dni, łatki bezpi
    MAJOR/MINOR/BUILD w `overrides/chrome/VERSION`; PATCH (licznik wydań Nexus One) zostaje do ręcznego podniesienia;
    wypisuje pliki, które nadal wymieniają starą wersję.
 
-Harmonogram: szablony `infrastruktura/deploy/stos/nexus-one-chromium.service` i `.timer` (06:10 i 18:10, dwa razy na dobę). Wyjście
-10 jest informacją w dzienniku, wyjście 11 kończy jednostkę błędem widocznym w `systemctl --failed`. Szablony nie są zainstalowane.
+Harmonogram: szablony `nexus-one-chromium.{service,timer}` w `platforma/jednostki/szablony/` repozytorium `danaco-nexus-1.0`
+(06:10 i 18:10, dwa razy na dobę; konto bez uprawnień administratora i `OnFailure=` z alarmem). Wyjście 10 jest informacją w
+dzienniku, wyjście 11 kończy jednostkę błędem. Szablony czekają w gałęzi `brama-niezawodnosc` na scalenie i nie są zainstalowane.
 
 ## Kolejność przejścia
 1. `update-chromium.py conflicts <wersja>`; łatki z wynikiem CONFLICT lub MISSING przenieść ręcznie (w drzewie z nową wersją:
