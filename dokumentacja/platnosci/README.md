@@ -5,9 +5,9 @@
 | **Zakres** | `backend/nexus_home/platnosci/`, `backend/nexus_home/models/platnosci.py`, `backend/nexus_home/api/platnosci.py`, `backend/nexus_home/oidc/roszczenia.py`, `backend/tests/test_platnosci.py`, `test_platnosci_wyscig.py`, `test_kredyty.py`, `deploy/stripe-zaloz-produkty.py` |
 | **Treść wiążąca cennika** | `backend/nexus_home/platnosci/plany.py` (`KATALOG`) — jedyne źródło nazw, kwot, krotności pracy asystenta, przydziałów kredytów i limitów |
 | **Kredyty** | [`KREDYTY.md`](KREDYTY.md) — przydziały, obciążenie i zasady księgi |
-| **Pochodzenie** | moduł Płatności Nexusa (`nexus/kod` 7f45506d), przeniesiony z historią git w kroku 3.1c |
-| **Status** | Kod i testy w Nexus Home; sprzedaż rusza po ustawieniu `NEXUS_HOME_PLATNOSCI_*` i przełączeniu webhooka Stripe na Nexus Home (etap 4). Prawdziwych klientów nie ma |
-| **Data** | 2026-10-07 |
+| **Pochodzenie** | moduł Płatności Nexusa (`nexus/kod` 7f45506d), przeniesiony z historią git do Nexus Home 07.10.2026 i rozwijany tutaj |
+| **Status** | Kod i testy w Nexus Home. Stan wdrożenia (klucze i ceny w Stripe, adres i zdarzenia webhooka w panelu Stripe, zakup próbny) potwierdza właściciel w panelu Stripe; dokument nie deklaruje go jako faktu |
+| **Data** | 2026-10-11 |
 
 ## Spis treści
 
@@ -84,14 +84,14 @@ webhookiem i publicznym cennikiem; trasy zmieniające stan wymagają też nagł�
 | GET | `/api/konto/platnosci/cennik` | **brak** | Plany z kwotami netto i brutto, krotność pracy asystenta, przydział kredytów, przestrzeń, limity, możliwość zakupu, kwoty przedłużenia dostępu |
 | GET | `/api/konto/platnosci/plany` | sesja | Cennik i `subskrypcja` konta ze stanem sprzedaży |
 | GET | `/api/konto/platnosci/subskrypcja` | sesja | Subskrypcja, limity planu, `stan`, zaległa faktura |
-| POST | `/api/konto/platnosci/checkout` | sesja + CSRF | Zakup planu; przy opłaconym planie `tryb: "portal"` i adres zmiany planu |
+| POST | `/api/konto/platnosci/checkout` | sesja + CSRF | Zakup planu; przy opłaconym planie `tryb: "portal"` i adres zmiany planu. Wymaga `zgoda_regulamin` i `zgoda_natychmiastowe` (bez obu `422`, Stripe nietknięty); zgody trafiają do rejestru z wersjami dokumentów |
 | POST | `/api/konto/platnosci/portal` | sesja + CSRF | Sesja portalu rozliczeniowego Stripe |
 | POST | `/api/konto/platnosci/rezygnacja` | sesja + CSRF | Portal otwarty na rezygnacji |
 | POST | `/api/konto/platnosci/kupon` | sesja + CSRF | Sprawdzenie kodu rabatowego |
 | POST | `/api/konto/platnosci/powrot` | sesja + CSRF | Uzgodnienie stanu po powrocie z kasy, bez czekania na webhook |
 | GET | `/api/konto/platnosci/faktury` | sesja | Faktury; `?odswiez=1` pobiera je najpierw ze Stripe |
 | GET | `/api/konto/platnosci/kredyty` | sesja | Wykorzystanie dostępu (udział 0–1, stan słowny, historia bez wartości) i możliwość przedłużenia |
-| POST | `/api/konto/platnosci/doladowanie/checkout` | sesja + CSRF | Przedłużenie dostępu kwotą z cennika (20, 50, 100, 150, 200 zł); tylko w planach z asystentem |
+| POST | `/api/konto/platnosci/doladowanie/checkout` | sesja + CSRF | Przedłużenie dostępu kwotą z cennika (20, 50, 100, 150, 200 zł); tylko w planach z asystentem; te same dwie zgody co przy zakupie planu |
 | POST | `/api/konto/platnosci/webhook` | podpis Stripe | Zdarzenia Stripe; bez sesji i ciasteczek, treść najwyżej 1 MB (`413` powyżej) |
 
 Kody warte uwagi: `409` — sprzedaż niewłączona, plan bezpłatny, spoza sprzedaży albo już aktywny,
@@ -123,7 +123,7 @@ w cenniku ani w Stripe.
 
 | Krok | Trasa | Co się dzieje |
 |---|---|---|
-| Wybór planu | `POST /checkout` | sesja Checkout `mode: "subscription"`; klient Stripe z adresem i nazwą nabywcy konta (firma, bez niej nazwa konta) |
+| Wybór planu | `POST /checkout` | zgody z żądania zapisane w rejestrze (`kasa`, `natychmiastowe-wykonanie`); sesja Checkout `mode: "subscription"`; klient Stripe z e-mailem, nazwą (firma, bez niej nazwa konta), adresem rozliczeniowym i NIP-em z profilu konta (`customer.address`, numer `eu_vat` jako `PL` i cyfry; klient założony wcześniej dostaje brakujące dane przy kolejnym zakupie, istniejących nie nadpisujemy) |
 | Płatność | Stripe Checkout | opłata za plan (jedna pozycja, ilość 1); kod rabatowy z żądania albo pole kodu promocyjnego w kasie |
 | Powrót | `POST /powrot` | stan subskrypcji wprost ze Stripe, ze znacznikiem chwili odpowiedzi |
 | Zmiana planu | `POST /checkout` przy opłaconym planie | portal rozliczeniowy z wybraną ceną i kodem rabatowym (`subscription_update_confirm`) |
@@ -155,11 +155,18 @@ zdarzenia przetworzonego kończy się odpowiedzią `{"duplikat": true}` bez zmia
 |---|---|
 | `checkout.session.completed` | powiązanie konta z klientem i subskrypcją Stripe; sesja z metadaną `doladowanie` — kredyty z wpłaconej kwoty (`zakup`) |
 | `checkout.session.async_payment_succeeded` | płatność odroczona sesji rozliczona po jej zamknięciu: doładowanie dostaje kredyty tutaj (raz na sesję) |
-| `customer.subscription.created`, `.updated` | plan (rozpoznany po cenie), okres, stan, rezygnacja; zdarzenie starsze od zastosowanego nie cofa stanu |
-| `customer.subscription.deleted` | stan `anulowana`, plan domyślny |
+| `customer.subscription.created`, `.updated` | plan (rozpoznany po cenie), okres, stan, rezygnacja; zdarzenie starsze od zastosowanego nie cofa stanu; przy rezygnacji na koniec okresu wiadomość `rezygnacja-przyjeta` |
+| `customer.subscription.deleted` | stan `anulowana`, plan domyślny; wiadomość `plan-zakonczony` (nie dla subskrypcji, która nigdy nie została opłacona) |
 | `invoice.upcoming` | bez zmiany stanu |
-| `invoice.paid` | faktura w historii; przy fakturze subskrypcji przydział kredytów (`odnowienie`), raz na fakturę |
-| `invoice.payment_failed`, `invoice.payment_action_required` | faktura w historii |
+| `invoice.paid` | faktura w historii; przy fakturze subskrypcji przydział kredytów (`odnowienie`), raz na fakturę; wiadomość `plan-aktywny` (zakup, zmiana planu) albo `platnosc-przyjeta` (odnowienie) |
+| `invoice.payment_failed`, `invoice.payment_action_required` | faktura w historii; wiadomość `platnosc-nieudana` (dla faktur subskrypcji; osobna wiadomość, gdy bank prosi o potwierdzenie) |
+
+Wiadomości o planie i płatnościach (`nexus_home/platnosci/powiadomienia.py`) trafiają do kolejki
+poczty systemowej z kluczem zdarzenia (`poczta_kolejka.klucz`): ponowione zdarzenie Stripe i drugie
+zdarzenie o tym samym obiekcie nie wysyłają ich drugi raz. Błąd kolejkowania idzie do dziennika
+i nie wycofuje przydziału kredytów ani zmiany planu. Wiadomość `dostep-wyczerpany` wysyła księga
+kredytów (`aplikacje.obciaz`) raz, gdy zgłoszone obciążenie schodzi saldo poniżej progu zlecenia;
+przedłużenie dostępu kwotą (`checkout.session.completed` z metadaną `doladowanie`) daje `platnosc-przyjeta`.
 
 Konto Stripe jest wspólne z innymi produktami Danaco. Konto wskazuje `metadata.uzytkownik`,
 `client_reference_id`, metadane subskrypcji na fakturze albo klient Stripe zapisany
@@ -173,7 +180,9 @@ ponowne doręczenie Stripe albo ponowienie w usłudze (po przerwie 1, 5, 15, 60�
 przejęcie atomowe); `nexus-home-cli platnosci ponow` robi to samo od razu. `nexus-home-cli platnosci
 kontrola` wypisuje liczbę zdarzeń z błędem, porzuconych i osieroconych oraz płatności starsze niż
 godzina bez przydziału kredytów (identyfikatory Stripe, bez danych osobowych) i kończy się kodem 1,
-gdy coś wymaga uwagi; kontrolę uruchamia się cyklicznie na serwerze Nexus Home (etap 4).
+gdy coś wymaga uwagi. Cyklicznie uruchamia ją razem z kontrolami usuwania danych Sync i poczty
+`nexus-home-cli kontrola` (szablony `deploy/jednostki/danaco-nexus-home-kontrola.*.szablon`, co godzinę,
+`OnFailure=` wysyła powiadomienie e-mail).
 
 ## 7. Zmienne środowiskowe
 
@@ -183,7 +192,7 @@ W repozytorium nie ma żadnego klucza, sekretu webhooka ani identyfikatora ceny.
 |---|---|
 | `NEXUS_HOME_PLATNOSCI_STRIPE_KLUCZ_PLIK` | Plik z kluczem tajnym (`sk_…`, prawa 600); ma pierwszeństwo przed `…_STRIPE_KLUCZ`. Pusty klucz = sprzedaż wyłączona |
 | `NEXUS_HOME_PLATNOSCI_WEBHOOK_SEKRET_PLIK` | Plik z sekretem podpisu webhooka (`whsec_…`); ma pierwszeństwo przed `…_WEBHOOK_SEKRET` |
-| `NEXUS_HOME_PLATNOSCI_CENY` | `plan:okres=klucz_wyszukiwania;…` — nadpisanie kluczy wyszukiwania cen Stripe (domyślnie `KLUCZE_CEN`: `nexus_<plan>_month`, `nexus_<plan>_year`); wpis `pakiet:<kod>` jest pomijany z ostrzeżeniem |
+| `NEXUS_HOME_PLATNOSCI_CENY` | `plan:okres=klucz_wyszukiwania;…` — nadpisanie kluczy wyszukiwania cen Stripe (domyślnie `KLUCZE_CEN`: `nexus_<plan>_month`, `nexus_<plan>_year`); wpis `pakiet:<kod>` jest pomijany z ostrzeżeniem; plan `bez_limitu` nie ma ceny w Stripe i tej zmiennej nie dotyczy |
 | `NEXUS_HOME_PLATNOSCI_WALUTA` | Waluta rozliczeń (domyślnie `pln`) |
 | `NEXUS_HOME_PLATNOSCI_API_URL`, `…_WERSJA_API`, `…_TIMEOUT_S` | Adres API Stripe, nagłówek `Stripe-Version` (pusty = wersja konta), limit czasu wywołania (20 s) |
 | `NEXUS_HOME_PLATNOSCI_ADRES_POWROTU` | Adres bazowy powrotu ze Stripe; pusty = `NEXUS_HOME_PUBLIC_URL` |
@@ -278,9 +287,9 @@ własne bazy; pomiar wyścigu bez wstrzymania włącza `NEXUS_HOME_TEST_WYSCIG_P
 
 | Brak | Gdzie dziś | Kiedy |
 |---|---|---|
-| Wiadomości e-mail o planie, płatnościach i dostępie (szablony Nexus Home obejmują dziś tylko wiadomości konta) | Nexus | razem z wysyłką poczty w Nexus Home (jak odzyskiwanie hasła) |
-| Zgody przed kasą, NIP i adres nabywcy | Nexus | gdy Nexus Home dostanie regulamin i rejestr zgód zakupu |
+| Doręczenie wiadomości o planie i płatnościach niezweryfikowane próbą na serwerze poczty (SPF, DKIM, DMARC) | — | próba doręczenia na przedsionku (`nexus-home-cli poczta kontrola`, potem zakup próbny) |
+| Wiadomość o zbliżającym się odnowieniu (`invoice.upcoming`) i o wyczerpywaniu się dostępu przed końcem (próg ostrzeżenia) | — | do decyzji właściciela |
 | Cennik pracy agenta (żetony, narzędzia, maszyny) i limit zadań naraz | Nexus | zostaje w aplikacji; Nexus Home prowadzi księgę |
 | Limity stron, pułapy przebiegu, limit chmury Nextcloud | Nexus | zostają w aplikacji |
 | Kontrola faktów oferty (`fakty.py`) | Nexus | do decyzji przy stronie Nexus Home |
-| Webhook Stripe na Nexus Home, zapis kluczy na serwerze, cykliczne `platnosci ponow` i `kontrola` | — | etap 4 |
+| Potwierdzenie w panelu Stripe: adres webhooka Nexus Home i zdarzenia (m.in. `checkout.session.async_payment_succeeded`), klucz i ceny na etapie, zakup próbny | — | właściciel (dostęp do Stripe) |

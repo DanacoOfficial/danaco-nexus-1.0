@@ -9,15 +9,18 @@ Wydanie strony (koordynator, Caddy serwuje katalog jako pliki statyczne), autorz
 ### Podział serwowania
 Strony są plikami statycznymi, a zaplecze (`backend/`) obsługuje wyłącznie `/api/*` i `/oauth/*`. Adresy bez rozszerzenia (`/zaloguj`, `/zaloz-konto`, `/konto`) wymagają w Caddy `try_files {path} {path}.html {path}/index.html`; `/api/*` i `/oauth/*` idą do zaplecza przez `reverse_proxy`. Wzorzec konfiguracji: `e2e/Caddyfile`. Strony działają tylko na tej samej domenie co API (ciasteczko sesji, nagłówek `X-Nexus-Request`). `/oauth/authorize` przekierowuje niezalogowanych na `/zaloguj?next=…`; adres powrotu zatwierdza zaplecze (`konta.bezpieczny_adres`, `GET /api/konto/sesja?next=`).
 
-### Miejsce na plany i płatności
-Sekcja `#plan` w `konto.html` pokazuje plan z `GET /api/konto/ja` i prowadzi do strony `konto/plany.html` (`/konto/plany`, `js/plany.js`): plan, wykorzystanie dostępu i doładowanie, zmiana planu z kodem rabatowym, grupa z zaproszeniami (token we fragmencie `#zaproszenie=…`; niezalogowany zaproszony idzie na `/zaloguj?next=/konto/plany`, a token czeka w `sessionStorage` karty, żeby nie trafił do zapytania), faktury i portal rozliczeń Stripe. Adres `/konto#plan` (odsyłacze z aplikacji) przechodzi na `/konto/plany`.
+### Plany, cennik i płatności
+Cennik na stronie głównej (`#plany`) i na stronie planów konta (`konto/plany.html`, `/konto/plany`) renderuje ten sam moduł `js/cennik.js` z `GET /api/konto/platnosci/cennik`: nazwy, opisy, zawartość, kwoty netto, brutto i VAT pochodzą z katalogu planów zaplecza (`platnosci/plany.py`), a strona niczego o planach nie dopisuje. Strona główna dodaje do każdego planu odnośnik do założenia konta albo (zalogowanemu) do planów konta. Strona planów (`js/plany.js`) podaje przyciski zakupu, plan obecny z `GET /api/konto/platnosci/plany`, wykorzystanie dostępu i doładowanie, kod rabatowy, faktury i portal rozliczeń Stripe oraz zbiera dwie zgody przed kasą (`zgoda_regulamin`, `zgoda_natychmiastowe`), które zaplecze zapisuje w rejestrze z wersjami dokumentów. Sekcja `#plan` w `konto.html` pokazuje nazwę planu z subskrypcji (`nazwa_planu` w `GET /api/konto/ja`) i prowadzi na stronę planów. Adres `/konto#plan` (odsyłacze z aplikacji) przechodzi na `/konto/plany`.
+
+### Aplikacje
+Sekcja `#aplikacje` panelu bierze stan z konfiguracji etapu: `GET /api/konto/aplikacje` zwraca aplikację jako dostępną tylko wtedy, gdy `NEXUS_HOME_APLIKACJE_WEJSCIA` (a dla Nexusa `NEXUS_HOME_ADRESY_APLIKACJI`) podaje adres jej wejścia. Nexus One i Nexus Mail są „W przygotowaniu”, dopóki koordynator nie dopisze adresów przy wydaniu; panel nie ma wpisanych na stałe odsyłaczy do tych aplikacji. Karty produktów na stronie głównej (`.produkt-karta`) są tekstem statycznym z liczbami z cennika; stan „W przygotowaniu” kart Nexus One i Nexus Mail zmienia się razem z wydaniem aplikacji, w tym samym wydaniu strony.
 
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
 | `index.html` | cała strona; produkt to jeden element `li.produkt` na liście `ul.produkty` | ręcznie | tak |
 | `css/strona.css` | style strony, kolory i kroje jako zmienne w `:root` | ręcznie | tak |
-| `konto.html`, `zaloguj.html`, `zaloz-konto.html` | panel konta (profil, plan, bezpieczeństwo, aplikacje), logowanie, zakładanie konta | ręcznie | tak |
+| `konto.html`, `zaloguj.html`, `zaloz-konto.html` | panel konta (profil z danymi do faktury, plan, bezpieczeństwo ze zmianą adresu e-mail, aplikacje, pobranie danych), logowanie, zakładanie konta | ręcznie | tak |
 | `regulamin.html`, `prywatnosc.html`, `cookies.html`, `kontakt.html`, `css/dokumenty.css` | dokumenty platformy pod `/regulamin`, `/prywatnosc`, `/cookies`, `/kontakt` (Nexus Home, Nexus, Nexus One, Nexus Mail); strony generowane z `deploy/dokumenty/tresc.json` poleceniem `deploy/dokumenty/generuj.py`, nie edytuje się ich ręcznie | generator | tak |
 | `css/konto.css` | style stron konta (układ panelu, listy, stany); wspólne formularze i komunikaty są w `css/strona.css` | ręcznie | tak |
 | `js/strona.js` | menu, okno logowania, przejście do konta dla zalogowanego; formularze logowania i zakładania konta strony głównej | ręcznie | tak |
@@ -27,7 +30,12 @@ Sekcja `#plan` w `konto.html` pokazuje plan z `GET /api/konto/ja` i prowadzi do 
 | `js/zaloguj.js`, `js/zaloz-konto.js`, `js/panel.js` | skrypty stron `/zaloguj`, `/zaloz-konto`, `/konto` (panel: także ponowne wysłanie odsyłacza potwierdzającego i usunięcie konta) | ręcznie | tak |
 | `odzyskaj-haslo.html`, `nowe-haslo.html`, `potwierdz-adres.html` | prośba o odsyłacz do nowego hasła, ustawienie hasła i potwierdzenie adresu z odsyłacza w wiadomości (`#token=…`) | ręcznie | tak |
 | `js/odzyskaj-haslo.js`, `js/nowe-haslo.js`, `js/potwierdz-adres.js`, `js/token-odsylacza.js` | skrypty tych stron; `token-odsylacza.js` czyta token z fragmentu adresu i usuwa go z paska adresu | ręcznie | tak |
-| `konto/plany.html`, `js/plany.js` | plan i płatności (`/konto/plany`): plan, doładowanie, zmiana planu, kod rabatowy, grupa i zaproszenia, faktury | ręcznie | tak |
+| `konto/plany.html`, `js/plany.js` | plan i płatności (`/konto/plany`): plan, doładowanie, zmiana planu, kod rabatowy, zgody przed kasą, faktury | ręcznie | tak |
+| `js/cennik.js`, `css/cennik.css` | wspólny moduł cennika (strona główna i `/konto/plany`): karty planów z katalogu serwera, przełącznik okresu, netto i brutto, opis planów z asystentem; przedrostek klas `cennik-` | ręcznie | tak |
+| `js/produkt-karta.js`, `css/produkt-karta.css` | karty produktów strony głównej (kroki rozpoczęcia, stan i zasady poczty) z liczbami z cennika; przedrostek `produkt-karta` | ręcznie | tak |
+| `js/panel-aplikacje.js`, `css/panel-konto.css` | sekcja „Aplikacje” panelu (stan z konfiguracji etapu) i dane do faktury w profilu | ręcznie | tak |
+| `potwierdz-zmiane-adresu.html`, `js/potwierdz-zmiane-adresu.js` | potwierdzenie nowego adresu e-mail odsyłaczem z wiadomości (`#token=…`) | ręcznie | tak |
+| `js/kontakt.js` | formularz kontaktowy na stronie `/kontakt` (strona generowana z `deploy/dokumenty/tresc.json`) | ręcznie | tak |
 | `zasoby/znaki.svg` | znaki produktów (`nexus`, `nexus-one`) — jedyne miejsce zmiany znaków produktów; Nexus Mail do czasu wyboru znaku ma w nagłówku produktu samą nazwę (`produkt__nazwa--sama`), po wyborze znaku: symbol `nexus-mail` w tym pliku i `span.kafel` przed nazwą w `index.html` | ręcznie | tak |
 | `zasoby/logo-horizontal-on-light.svg`, `zasoby/logo-horizontal-on-dark.svg`, `zasoby/favicon-32.svg`, `zasoby/apple-touch-icon.png`, `zasoby/og-1200x630.png` | logotyp, ikona i obraz udostępniania z repozytorium marki (`nexus/kod/marka`) | kopia z marki | tak |
 | `kroje/` | Figtree i Inter (woff2) z licencją OFL | kopia z `nexus/kod/marka/landing/strona/kroje` | tak |
