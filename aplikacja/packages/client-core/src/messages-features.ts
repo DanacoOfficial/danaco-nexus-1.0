@@ -6,6 +6,7 @@ export const featuresPl = {
   'errors.externalReauth': 'To konto wymaga ponownego zalogowania u dostawcy poczty.',
   'errors.externalUnavailable': 'Konta u innych dostawców nie są teraz dostępne albo osiągnięto ich limit.',
   'errors.externalRefused': 'Dostawca poczty odrzucił te dane. Sprawdź ustawienia i hasło.',
+  'errors.moduleUnavailable': 'Ten moduł nie jest dostępny na serwerze.',
 
   'tools.snooze': 'Odłóż',
   'tools.snoozeUntil': 'Odłóż do',
@@ -240,6 +241,7 @@ export const featuresEn: Record<keyof typeof featuresPl, string> = {
   'errors.externalReauth': 'This account needs to be signed in again at its mail provider.',
   'errors.externalUnavailable': 'Accounts at other providers are not available now, or their limit is reached.',
   'errors.externalRefused': 'The mail provider refused these details. Check the settings and the password.',
+  'errors.moduleUnavailable': 'This module is not available on the server.',
 
   'tools.snooze': 'Snooze',
   'tools.snoozeUntil': 'Snooze until',

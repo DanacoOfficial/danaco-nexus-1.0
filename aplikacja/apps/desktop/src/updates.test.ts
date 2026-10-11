@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { type UpdateStatus, UpdateService } from './updates.js';
+import { classifyUpdateError, type UpdateStatus, UpdateService } from './updates.js';
 
 function setup(found: { version: string; downloadAndInstall: () => Promise<void> } | null | Error) {
   const ports = {
@@ -44,6 +44,26 @@ describe('UpdateService', () => {
     await broken.service.install();
     expect(broken.service.status.kind).toBe('failed');
     expect(broken.ports.relaunch).not.toHaveBeenCalled();
+  });
+
+  it('switches checking off when the update server answers 404 and does not ask again', async () => {
+    const { service, ports } = setup(new Error('Could not fetch a valid release JSON from the remote'));
+    await service.check();
+    expect(service.status).toEqual({ kind: 'unavailable', reason: 'not-served' });
+    await service.check();
+    expect(ports.check).toHaveBeenCalledTimes(1);
+  });
+
+  it('switches checking off when the build has no signing key', async () => {
+    const { service } = setup(new Error('the public key is not a valid minisign key'));
+    await service.check();
+    expect(service.status).toEqual({ kind: 'unavailable', reason: 'no-key' });
+  });
+
+  it('tells the two reasons from an ordinary failure', () => {
+    expect(classifyUpdateError('request failed with status code 404')).toBe('not-served');
+    expect(classifyUpdateError(new Error('pubkey missing'))).toBe('no-key');
+    expect(classifyUpdateError(new Error('connection reset'))).toBeNull();
   });
 
   it('stops notifying a listener that unsubscribed', async () => {

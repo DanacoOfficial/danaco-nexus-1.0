@@ -1,20 +1,27 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Avatar, Button, EmptyState, Input, Textarea, useToast } from '@nexus-mail/design-system/web';
 import {
   type ContactForm,
   contactForm,
+  type ContactsController,
   contactInput,
   describeError,
   isContactEmpty,
 } from '@nexus-mail/client-core';
 import { type ContactCard, contactName } from '@nexus-mail/jmap-client';
 import { useApp } from '../../app-context.js';
-import { useLoad } from '@nexus-mail/client-core/react';
-import { FailureView, LoadingView } from '../state-views.js';
+import { useObservable } from '@nexus-mail/client-core/react';
+import { LoadingView } from '../state-views.js';
 import './contacts-view.css';
 
 export function ContactsView() {
-  const { account, translator, openCompose, signedOut } = useApp();
+  const { collaboration, translator } = useApp();
+  if (!collaboration.people) return <EmptyState title={translator.t('errors.moduleUnavailable')} />;
+  return <Contacts people={collaboration.people} />;
+}
+
+function Contacts({ people }: { people: ContactsController }) {
+  const { translator, openCompose, signedOut } = useApp();
   const t = translator.t;
   const toast = useToast();
   const [query, setQuery] = useState('');
@@ -31,11 +38,20 @@ export function ContactsView() {
     };
   }, [query]);
 
-  const loaded = useLoad(async () => {
-    const api = await account.contacts();
-    const [cards, books] = await Promise.all([api.search(debounced, 300), api.addressBooks()]);
-    return { cards, books };
-  }, [account, debounced]);
+  const state = useObservable(people);
+  const cards = useMemo(() => {
+    const needle = debounced.trim().toLowerCase();
+    const real = state.cards.filter((card) => card.kind !== 'group');
+    const matching =
+      needle === ''
+        ? real
+        : real.filter((card) =>
+            [contactName(card), ...Object.values(card.emails ?? {}).map((entry) => entry.address)].some(
+              (text) => text.toLowerCase().includes(needle),
+            ),
+          );
+    return matching.sort((a, b) => contactName(a).localeCompare(contactName(b)));
+  }, [state.cards, debounced]);
 
   const choose = (card: ContactCard | 'new') => {
     setSelected(card);
@@ -49,15 +65,11 @@ export function ContactsView() {
   };
 
   const save = async () => {
-    if (loaded.status !== 'ready' || isContactEmpty(form)) return;
-    const book = loaded.data.books.find((entry) => entry.isDefault) ?? loaded.data.books[0];
-    if (!book) return;
+    const book = people.defaultBook();
+    if (isContactEmpty(form) || !book) return;
     try {
-      await (
-        await account.contacts()
-      ).save(contactInput(form, book.id), selected && selected !== 'new' ? selected.id : undefined);
+      await people.saveCard(contactInput(form, book.id), selected && selected !== 'new' ? selected : undefined);
       setSelected(null);
-      loaded.reload();
     } catch (error) {
       fail(error);
     }
@@ -66,9 +78,8 @@ export function ContactsView() {
   const remove = async () => {
     if (!selected || selected === 'new') return;
     try {
-      await (await account.contacts()).remove(selected.id);
+      await people.removeCard(selected.id);
       setSelected(null);
-      loaded.reload();
     } catch (error) {
       fail(error);
     }
@@ -99,14 +110,11 @@ export function ContactsView() {
             {t('contacts.new')}
           </Button>
         </div>
-        {loaded.status === 'loading' ? <LoadingView /> : null}
-        {loaded.status === 'failed' ? <FailureView error={loaded.error} onRetry={loaded.reload} /> : null}
-        {loaded.status === 'ready' && loaded.data.cards.length === 0 ? (
-          <EmptyState title={t('contacts.empty')} />
-        ) : null}
-        {loaded.status === 'ready' ? (
+        {!state.loaded ? <LoadingView /> : null}
+        {state.loaded && cards.length === 0 ? <EmptyState title={t('contacts.empty')} /> : null}
+        {state.loaded ? (
           <ul className="contacts-view-cards">
-            {loaded.data.cards.map((card) => {
+            {cards.map((card) => {
               const address = Object.values(card.emails ?? {})[0]?.address ?? '';
               return (
                 <li key={card.id}>
