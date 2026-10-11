@@ -131,4 +131,155 @@ export const MIGRATIONS: readonly { id: string; sql: string }[] = [
       );
     `,
   },
+  {
+    // Aggregate reports of other mail systems about our domains: DMARC (RFC 7489) and TLS-RPT (RFC 8460).
+    id: '0006_reports',
+    sql: `
+      CREATE TABLE dmarc_reports (
+        id bigserial PRIMARY KEY,
+        reporter text NOT NULL,
+        report_id text NOT NULL,
+        domain text NOT NULL,
+        begins_at timestamptz NOT NULL,
+        ends_at timestamptz NOT NULL,
+        policy text,
+        received_at timestamptz NOT NULL,
+        UNIQUE (reporter, report_id)
+      );
+      CREATE INDEX dmarc_reports_domain_begin ON dmarc_reports (domain, begins_at);
+
+      CREATE TABLE dmarc_report_rows (
+        report_pk bigint NOT NULL REFERENCES dmarc_reports(id) ON DELETE CASCADE,
+        source_ip text NOT NULL,
+        message_count integer NOT NULL,
+        disposition text NOT NULL,
+        dkim_result text NOT NULL,
+        spf_result text NOT NULL,
+        header_from text NOT NULL
+      );
+      CREATE INDEX dmarc_report_rows_report ON dmarc_report_rows (report_pk);
+
+      CREATE TABLE tls_reports (
+        id bigserial PRIMARY KEY,
+        reporter text NOT NULL,
+        report_id text NOT NULL,
+        domain text NOT NULL,
+        begins_at timestamptz NOT NULL,
+        ends_at timestamptz NOT NULL,
+        received_at timestamptz NOT NULL,
+        successful_sessions integer NOT NULL,
+        failed_sessions integer NOT NULL,
+        failures jsonb NOT NULL DEFAULT '[]'::jsonb,
+        UNIQUE (reporter, report_id, domain)
+      );
+      CREATE INDEX tls_reports_domain_begin ON tls_reports (domain, begins_at);
+
+      -- When each periodic job last finished, for the monitoring view.
+      CREATE TABLE job_runs (
+        job text PRIMARY KEY,
+        finished_at timestamptz NOT NULL,
+        details jsonb NOT NULL DEFAULT '{}'::jsonb
+      );
+    `,
+  },
+  {
+    // Back-channel logout of Nexus Home (OpenID Connect Back-Channel Logout 1.0): mail tokens of the
+    // subject issued before the revocation stop being accepted; each logout token is processed once.
+    id: '0007_session_revocations',
+    sql: `
+      CREATE TABLE session_revocations (
+        subject text PRIMARY KEY,
+        revoked_at timestamptz NOT NULL
+      );
+      CREATE TABLE logout_tokens (
+        jti text PRIMARY KEY,
+        seen_at timestamptz NOT NULL
+      );
+    `,
+  },
+  {
+    // Sending limits of an organization or a mailbox; a NULL column keeps the platform default.
+    id: '0008_sending_limits',
+    sql: `
+      CREATE TABLE sending_limits (
+        scope text NOT NULL CHECK (scope IN ('organization', 'mailbox')),
+        scope_id text NOT NULL,
+        daily_recipients integer,
+        max_message_bytes integer,
+        max_recipients integer,
+        updated_at timestamptz NOT NULL DEFAULT now(),
+        PRIMARY KEY (scope, scope_id)
+      );
+    `,
+  },
+  {
+    // Accounts at other providers (ADR-0070): credentials are sealed with the master key, never stored
+    // in the clear. OAuth requests live for minutes and carry the sealed PKCE verifier.
+    id: '0009_external_accounts',
+    sql: `
+      CREATE TABLE external_accounts (
+        id uuid PRIMARY KEY,
+        owner_subject text NOT NULL,
+        kind text NOT NULL CHECK (kind IN ('imap', 'gmail', 'microsoft', 'ews')),
+        email text NOT NULL,
+        display_name text NOT NULL,
+        settings jsonb NOT NULL DEFAULT '{}'::jsonb,
+        credentials text NOT NULL,
+        status text NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'reauth_required')),
+        created_at timestamptz NOT NULL DEFAULT now(),
+        UNIQUE (owner_subject, kind, email)
+      );
+      CREATE INDEX external_accounts_owner ON external_accounts (owner_subject);
+
+      CREATE TABLE external_oauth_requests (
+        state text PRIMARY KEY,
+        owner_subject text NOT NULL,
+        provider text NOT NULL CHECK (provider IN ('google', 'microsoft')),
+        verifier text NOT NULL,
+        redirect_uri text NOT NULL,
+        expires_at timestamptz NOT NULL
+      );
+    `,
+  },
+  {
+    // Push gateway (ADR-0074): one row per device of a person. The mail server pushes to an address that
+    // holds the id and a secret; only the hash of the secret is kept. The device token never leaves this table
+    // except toward FCM or APNs.
+    id: '0010_push_devices',
+    sql: `
+      CREATE TABLE push_devices (
+        id uuid PRIMARY KEY,
+        owner_subject text NOT NULL,
+        platform text NOT NULL CHECK (platform IN ('android', 'ios')),
+        token text NOT NULL,
+        device_client_id text NOT NULL,
+        locale text NOT NULL DEFAULT 'pl' CHECK (locale IN ('pl', 'en')),
+        session_id text,
+        secret_hash text NOT NULL,
+        verification_code text,
+        pending_changes integer NOT NULL DEFAULT 0,
+        last_sent_at timestamptz,
+        registered_at timestamptz NOT NULL DEFAULT now(),
+        UNIQUE (owner_subject, device_client_id)
+      );
+      CREATE INDEX push_devices_token ON push_devices (token);
+      CREATE INDEX push_devices_session ON push_devices (session_id);
+    `,
+  },
+  {
+    // Back-channel logout of one Home session (`sid`, OpenID Connect Back-Channel Logout 1.0, ADR-0040).
+    id: '0011_revoked_sessions',
+    sql: `
+      CREATE TABLE revoked_sessions (
+        session_id text PRIMARY KEY,
+        revoked_at timestamptz NOT NULL
+      );
+    `,
+  },
+  {
+    // Kind of the notification held back by the interval between pushes, so that the scheduled flush says "mail"
+    // for held-back mail and not a generic change.
+    id: '0012_push_pending_kind',
+    sql: `ALTER TABLE push_devices ADD COLUMN pending_kind text CHECK (pending_kind IN ('mail', 'calendar', 'change'));`,
+  },
 ];

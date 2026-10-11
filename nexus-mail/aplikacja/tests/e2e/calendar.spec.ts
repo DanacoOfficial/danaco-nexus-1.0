@@ -5,9 +5,9 @@ import { createUser } from './accounts';
 test('stores an event and finds it in a date range', async ({ page }) => {
   const user = await createUser();
   await page.goto('/');
-  await page.getByLabel('Adres e-mail').fill(user.email);
+  await page.getByLabel('Adres e-mail').fill(user.login);
   await page.getByLabel('Hasło').fill(user.password);
-  await page.getByRole('button', { name: 'Dalej' }).click();
+  await page.getByRole('button', { name: 'Zaloguj się' }).click();
   await expect(page.getByRole('navigation', { name: 'Foldery' })).toBeVisible();
 
   const result = await page.evaluate(async () => {
@@ -75,9 +75,9 @@ test('stores an event and finds it in a date range', async ({ page }) => {
 test('adds an event from the calendar panel', async ({ page }) => {
   const user = await createUser();
   await page.goto('/');
-  await page.getByLabel('Adres e-mail').fill(user.email);
+  await page.getByLabel('Adres e-mail').fill(user.login);
   await page.getByLabel('Hasło').fill(user.password);
-  await page.getByRole('button', { name: 'Dalej' }).click();
+  await page.getByRole('button', { name: 'Zaloguj się' }).click();
   await page.getByRole('button', { name: 'Kalendarz' }).click();
   const panel = page.getByRole('dialog', { name: 'Kalendarz' });
   await expect(panel.getByText('Brak wydarzeń w tym tygodniu.')).toBeVisible();
@@ -98,9 +98,9 @@ test('adds an event from the calendar panel', async ({ page }) => {
 test('adds, completes and removes a task from the tasks panel', async ({ page }) => {
   const user = await createUser();
   await page.goto('/');
-  await page.getByLabel('Adres e-mail').fill(user.email);
+  await page.getByLabel('Adres e-mail').fill(user.login);
   await page.getByLabel('Hasło').fill(user.password);
-  await page.getByRole('button', { name: 'Dalej' }).click();
+  await page.getByRole('button', { name: 'Zaloguj się' }).click();
   await page.getByRole('button', { name: 'Zadania' }).click();
   const panel = page.getByRole('dialog', { name: 'Zadania' });
   await expect(panel.getByText('Brak zadań.')).toBeVisible();

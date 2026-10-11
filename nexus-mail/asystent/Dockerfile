@@ -1,5 +1,5 @@
-# Asystent (Copilot): the workspace is built as a whole, then `pnpm deploy` copies the app with its workspace
-# packages and production dependencies only; it runs as `node`.
+# Assistant: the workspace is built as a whole, then `pnpm deploy` copies the app with its
+# production dependencies only; it runs as `node`.
 FROM node:24-bookworm-slim AS base
 ENV PNPM_HOME=/pnpm CI=true
 RUN corepack enable && corepack prepare pnpm@12.4.2 --activate

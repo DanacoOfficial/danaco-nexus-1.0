@@ -27,6 +27,15 @@ export const SUSPENDED_PERMISSIONS = [
   'pop3Dele',
 ] as const;
 
+/** Permissions withdrawn under legal hold: the account's owner can read and receive, but not destroy. */
+export const LEGAL_HOLD_PERMISSIONS = [
+  'jmapEmailDestroy',
+  'jmapMailboxDestroy',
+  'imapDelete',
+  'imapExpunge',
+  'pop3Dele',
+] as const;
+
 export interface MailboxAccount {
   id: string;
   name: string;
@@ -35,7 +44,22 @@ export interface MailboxAccount {
   usedBytes: number;
   quotaBytes: number;
   suspended: boolean;
+  /** The destroy permissions of {@link LEGAL_HOLD_PERMISSIONS} are withdrawn. */
+  deletionBlocked: boolean;
   aliases: { name: string; domainId: string; enabled: boolean }[];
+}
+
+/** Prefix of the throttles that {@link StalwartAdminClient.applySendingLimits} owns. */
+export const SENDING_LIMIT_PREFIX = 'Nexus Mail limit: ';
+
+/** Sending limits of one organization or mailbox; `null` keeps the platform default of that limit. */
+export interface SendingLimitRule {
+  label: string;
+  /** Stalwart expression selecting the senders the rule covers. */
+  condition: string;
+  dailyRecipients: number | null;
+  maxMessageBytes: number | null;
+  maxRecipients: number | null;
 }
 
 export interface CreateUserInput {
@@ -101,6 +125,38 @@ function asRecord(value: unknown): Record<string, unknown> {
   return typeof value === 'object' && value !== null ? (value as Record<string, unknown>) : {};
 }
 
+function asArray(value: unknown): unknown[] {
+  return Array.isArray(value) ? value : [];
+}
+
+/** Name of the folder the clients move snoozed messages to (`SNOOZED_FOLDER` of the webmail). */
+export const SNOOZED_FOLDER = 'Snoozed';
+
+const SNOOZE_TIME = /^\$snooze-(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})Z$/i;
+
+/** Keywords the clients set on a snoozed message: `$snoozed` and `$snooze-RRRRMMDDTGGMMZ`; case does not matter. */
+export function isSnoozeKeyword(keyword: string): boolean {
+  return keyword.toLowerCase() === '$snoozed' || SNOOZE_TIME.test(keyword);
+}
+
+/** Earliest wake-up time among the `$snooze-…` keywords, or null when the message has none. */
+export function snoozeWakeTime(keywords: readonly string[]): Date | null {
+  const times: number[] = [];
+  for (const keyword of keywords) {
+    const match = SNOOZE_TIME.exec(keyword);
+    if (!match) continue;
+    const [year, month, day, hour, minute] = match.slice(1).map(Number) as [
+      number,
+      number,
+      number,
+      number,
+      number,
+    ];
+    times.push(Date.UTC(year, month - 1, day, hour, minute));
+  }
+  return times.length === 0 ? null : new Date(Math.min(...times));
+}
+
 function writeError(error: unknown, prefix: string): StalwartError {
   const details = asRecord(error);
   const type = typeof details['type'] === 'string' ? details['type'] : 'serverFail';
@@ -132,6 +188,7 @@ export function toMailboxAccount(record: StalwartObject): MailboxAccount {
     usedBytes: Number(record['usedDiskQuota'] ?? 0),
     quotaBytes: Number(quotas['maxDiskQuota'] ?? 0),
     suspended: disabled['emailSend'] === true,
+    deletionBlocked: LEGAL_HOLD_PERMISSIONS.every((permission) => disabled[permission] === true),
     aliases,
   };
 }
@@ -361,6 +418,29 @@ export class StalwartAdminClient {
     await this.update('x:Account', id, { permissions: { '@type': 'Inherit' } });
   }
 
+  /**
+   * Sets the withdrawn permissions to exactly what suspension and legal hold require together, so
+   * lifting one never lifts the other.
+   */
+  async setRestrictions(id: string, restrictions: { suspended: boolean; legalHold: boolean }): Promise<void> {
+    const withdrawn = [
+      ...(restrictions.suspended ? SUSPENDED_PERMISSIONS : []),
+      ...(restrictions.legalHold ? LEGAL_HOLD_PERMISSIONS : []),
+    ];
+    if (withdrawn.length === 0) return this.resume(id);
+    await this.update('x:Account', id, {
+      permissions: { '@type': 'Merge', enabledPermissions: {}, disabledPermissions: set(withdrawn) },
+    });
+  }
+
+  /**
+   * Sets after how many milliseconds the server empties Trash and Junk Mail by itself, or switches that off
+   * (`null`). It is the global `DataRetention.expungeTrashAfter` of Stalwart 0.16, not a per-account setting.
+   */
+  async setTrashExpungeAfter(milliseconds: number | null): Promise<void> {
+    await this.update('x:DataRetention', 'singleton', { expungeTrashAfter: milliseconds });
+  }
+
   async deleteAccount(id: string): Promise<void> {
     await this.destroy('x:Account', [id]);
   }
@@ -417,6 +497,64 @@ export class StalwartAdminClient {
     const auth: StalwartAuth =
       'token' in login ? { type: 'bearer', token: login.token } : { type: 'basic', ...login };
     await this.destroy('x:AppPassword', [id], auth);
+  }
+
+  // Sending limits of organizations and mailboxes
+
+  /**
+   * Enforces the given limits next to the platform defaults: daily recipients as throttles owned by
+   * this method (found by description), message size and recipients per message as extra rules of the
+   * plan's expressions. Rules are tried in order, so a mailbox rule precedes its organization's.
+   */
+  async applySendingLimits(rules: readonly SendingLimitRule[]): Promise<void> {
+    const throttles = await this.get('x:MtaInboundThrottle', null, ['description']);
+    await this.destroy(
+      'x:MtaInboundThrottle',
+      throttles
+        .filter((throttle) => text(throttle['description']).startsWith(SENDING_LIMIT_PREFIX))
+        .map((throttle) => String(throttle.id)),
+    );
+    for (const rule of rules) {
+      if (rule.dailyRecipients === null) continue;
+      await this.create('x:MtaInboundThrottle', {
+        description: `${SENDING_LIMIT_PREFIX}${rule.label}, ${rule.dailyRecipients} recipients per day`,
+        enable: true,
+        // No key: all senders matching the rule share one counter, which is the limit of an organization.
+        key: {},
+        match: { else: `${rule.condition} && !is_empty(rcpt)` },
+        rate: { count: rule.dailyRecipients, period: 24 * 60 * 60 * 1000 },
+      });
+    }
+    await this.overrideExpression(
+      'x:MtaStageRcpt',
+      'maxRecipients',
+      rules.flatMap((rule): [string, string][] =>
+        rule.maxRecipients === null ? [] : [[rule.condition, String(rule.maxRecipients)]],
+      ),
+    );
+    await this.overrideExpression(
+      'x:MtaStageData',
+      'maxMessageSize',
+      rules.flatMap((rule): [string, string][] =>
+        rule.maxMessageBytes === null ? [] : [[rule.condition, String(rule.maxMessageBytes)]],
+      ),
+    );
+  }
+
+  /** Keeps the platform default (`else`) of a singleton's expression and replaces its conditional rules. */
+  private async overrideExpression(
+    type: string,
+    property: string,
+    rules: readonly [condition: string, value: string][],
+  ): Promise<void> {
+    const record = await this.singleton(type);
+    const fallback = asRecord(record[property])['else'];
+    if (typeof fallback !== 'string')
+      throw new StalwartError(`Mail server has no default for ${type}.${property}`, 'protocol');
+    const match = Object.fromEntries(
+      rules.map(([condition, value], index) => [String(index), { if: condition, then: value }]),
+    );
+    await this.update(type, record.id ?? 'singleton', { [property]: { else: fallback, match } });
   }
 
   // Lookup lists (new-account throttling, blocklists)
@@ -562,6 +700,185 @@ export class StalwartAdminClient {
       }
       destroyed += ids.length - failures.length;
     }
+  }
+
+  /**
+   * Returns to the Inbox, unread, the messages of the account's `Snoozed` folder whose wake-up time has passed,
+   * and returns how many it moved. The time is in the message's keywords, in the format the clients write
+   * (`$snooze-RRRRMMDDTGGMMZ`, UTC); `$snoozed` and the time keyword are removed. At most `limit` messages per call.
+   */
+  async wakeSnoozedEmails(accountId: string, now: Date, limit: number): Promise<number> {
+    const folders = StalwartAdminClient.response(
+      await this.mail([['Mailbox/get', { accountId, ids: null, properties: ['id', 'name', 'parentId'] }]]),
+      'Mailbox/get',
+    );
+    const listed = (Array.isArray(folders['list']) ? folders['list'] : []).map(asRecord);
+    const snoozed = listed.find(
+      (folder) => !folder['parentId'] && text(folder['name']).toLowerCase() === SNOOZED_FOLDER.toLowerCase(),
+    );
+    const inbox = listed.length > 0 ? await this.roleMailbox(accountId, 'inbox') : null;
+    if (!snoozed || inbox === null) return 0;
+    const snoozedId = text(snoozed['id']);
+    const responses = await this.mail([
+      ['Email/query', { accountId, filter: { inMailbox: snoozedId }, limit }],
+      [
+        'Email/get',
+        {
+          accountId,
+          '#ids': { resultOf: 'c0', name: 'Email/query', path: '/ids' },
+          properties: ['id', 'keywords'],
+        },
+      ],
+    ]);
+    const update: Record<string, Record<string, unknown>> = {};
+    for (const entry of asArray(StalwartAdminClient.response(responses, 'Email/get')['list'])) {
+      const email = asRecord(entry);
+      const keywords = Object.keys(asRecord(email['keywords']));
+      const wake = snoozeWakeTime(keywords);
+      if (wake === null || wake > now) continue;
+      update[text(email['id'])] = {
+        [`mailboxIds/${snoozedId}`]: null,
+        [`mailboxIds/${inbox}`]: true,
+        'keywords/$seen': null,
+        ...Object.fromEntries(
+          keywords.filter(isSnoozeKeyword).map((keyword) => [`keywords/${keyword}`, null]),
+        ),
+      };
+    }
+    if (Object.keys(update).length === 0) return 0;
+    const result = StalwartAdminClient.response(
+      await this.mail([['Email/set', { accountId, update }]]),
+      'Email/set',
+    );
+    const failures = Object.entries(asRecord(result['notUpdated']));
+    for (const [id, failure] of failures) {
+      if (asRecord(failure)['type'] !== 'notFound') {
+        throw writeError(failure, `Could not wake message ${id} of ${accountId}`);
+      }
+    }
+    return Object.keys(update).length - failures.length;
+  }
+
+  // Report mailboxes and mailbox export
+
+  /** Oldest messages of the account with an attachment and without `keyword`, attachments described only. */
+  async attachedEmailsWithout(accountId: string, keyword: string, limit: number): Promise<AttachedEmail[]> {
+    const responses = await this.mail([
+      [
+        'Email/query',
+        {
+          accountId,
+          filter: { hasAttachment: true, notKeyword: keyword },
+          sort: [{ property: 'receivedAt', isAscending: true }],
+          limit,
+        },
+      ],
+      [
+        'Email/get',
+        {
+          accountId,
+          '#ids': { resultOf: 'c0', name: 'Email/query', path: '/ids' },
+          properties: ['id', 'receivedAt', 'subject', 'attachments'],
+        },
+      ],
+    ]);
+    const list = StalwartAdminClient.response(responses, 'Email/get')['list'];
+    return (Array.isArray(list) ? list : []).map((entry) => {
+      const email = asRecord(entry);
+      const attachments = Array.isArray(email['attachments']) ? email['attachments'] : [];
+      return {
+        id: text(email['id']),
+        receivedAt: text(email['receivedAt']),
+        subject: text(email['subject']),
+        attachments: attachments.map((part) => {
+          const attachment = asRecord(part);
+          return {
+            blobId: text(attachment['blobId']),
+            name: text(attachment['name']) || 'attachment',
+            type: text(attachment['type']) || 'application/octet-stream',
+            size: Number(attachment['size'] ?? 0),
+          };
+        }),
+      };
+    });
+  }
+
+  /** Sets a keyword on messages, which is how processed report messages are told apart from new ones. */
+  async addKeyword(accountId: string, emailIds: readonly string[], keyword: string): Promise<void> {
+    if (emailIds.length === 0) return;
+    const update = Object.fromEntries(emailIds.map((id) => [id, { [`keywords/${keyword}`]: true }]));
+    const result = StalwartAdminClient.response(
+      await this.mail([['Email/set', { accountId, update }]]),
+      'Email/set',
+    );
+    for (const [id, failure] of Object.entries(asRecord(result['notUpdated']))) {
+      throw writeError(failure, `Could not mark message ${id} of ${accountId}`);
+    }
+  }
+
+  async downloadBlob(
+    accountId: string,
+    blob: Pick<AttachedEmail['attachments'][number], 'blobId' | 'name' | 'type'>,
+    maxBytes: number,
+  ): Promise<Buffer> {
+    return this.transport.download({ accountId, ...blob, maxBytes });
+  }
+
+  /** Folder names of the account by id, parents joined with `/`, for the export of a mailbox. */
+  async folderPaths(accountId: string): Promise<Map<string, string>> {
+    const result = StalwartAdminClient.response(
+      await this.mail([['Mailbox/get', { accountId, ids: null, properties: ['id', 'name', 'parentId'] }]]),
+      'Mailbox/get',
+    );
+    const folders = new Map<string, { name: string; parentId: string }>();
+    for (const entry of Array.isArray(result['list']) ? result['list'] : []) {
+      const folder = asRecord(entry);
+      folders.set(text(folder['id']), { name: text(folder['name']), parentId: text(folder['parentId']) });
+    }
+    const path = (id: string, depth = 0): string => {
+      const folder = folders.get(id);
+      if (!folder) return '';
+      const parent = depth < 16 && folder.parentId ? path(folder.parentId, depth + 1) : '';
+      return parent ? `${parent}/${folder.name}` : folder.name;
+    };
+    return new Map([...folders.keys()].map((id) => [id, path(id)]));
+  }
+
+  /** A page of the account's messages oldest first; `total` is the count at the time of the query. */
+  async emailPage(accountId: string, position: number, limit: number): Promise<EmailPage> {
+    const responses = await this.mail([
+      [
+        'Email/query',
+        {
+          accountId,
+          sort: [{ property: 'receivedAt', isAscending: true }],
+          position,
+          limit,
+          calculateTotal: true,
+        },
+      ],
+      [
+        'Email/get',
+        {
+          accountId,
+          '#ids': { resultOf: 'c0', name: 'Email/query', path: '/ids' },
+          properties: ['id', 'blobId', 'receivedAt', 'mailboxIds', 'keywords'],
+        },
+      ],
+    ]);
+    const total = Number(StalwartAdminClient.response(responses, 'Email/query')['total'] ?? 0);
+    const list = StalwartAdminClient.response(responses, 'Email/get')['list'];
+    const emails = (Array.isArray(list) ? list : []).map((entry) => {
+      const email = asRecord(entry);
+      return {
+        id: text(email['id']),
+        blobId: text(email['blobId']),
+        receivedAt: text(email['receivedAt']),
+        mailboxIds: Object.keys(asRecord(email['mailboxIds'])),
+        keywords: Object.keys(asRecord(email['keywords'])),
+      };
+    });
+    return { emails, total };
   }
 
   // Quarantine (the Junk folder)
@@ -722,6 +1039,18 @@ export const SHARE_RIGHTS: Record<ShareRights, Record<string, boolean>> = {
 };
 
 const SHARE_CAPABILITIES = [...MAIL_CAPABILITIES, 'urn:ietf:params:jmap:mail:share'] as const;
+
+export interface AttachedEmail {
+  id: string;
+  receivedAt: string;
+  subject: string;
+  attachments: { blobId: string; name: string; type: string; size: number }[];
+}
+
+export interface EmailPage {
+  emails: { id: string; blobId: string; receivedAt: string; mailboxIds: string[]; keywords: string[] }[];
+  total: number;
+}
 
 export interface JunkEmailSummary {
   id: string;

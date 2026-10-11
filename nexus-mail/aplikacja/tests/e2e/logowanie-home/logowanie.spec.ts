@@ -19,7 +19,7 @@ const atHomeSignIn = new RegExp(`^${escape(HOME)}/zaloguj`);
 async function homeAccount(request: APIRequestContext, name = 'Ewa Testowa'): Promise<string> {
   const email = `e2e-${randomBytes(5).toString('hex')}@example.org`;
   const response = await request.post(`${HOME}/api/konto/rejestracja`, {
-    data: { email, password: PASSWORD, name },
+    data: { email, password: PASSWORD, name, zgoda: true },
     headers: { 'x-nexus-request': '1' },
   });
   expect(response.status()).toBe(201);
@@ -50,18 +50,15 @@ test('webmail i Account Center: konto Home, skrzynka, token poczty, wylogowanie'
   await page.goto(WEB);
   await signInAtHome(page, email);
   await expect(page).toHaveURL(CENTER);
-  await expect(page.getByText('Nie masz jeszcze skrzynki pocztowej.')).toBeVisible();
-  await expect(
-    page.getByRole('link', { name: 'Hasło, weryfikacja dwuetapowa i urządzenia' }),
-  ).toHaveAttribute('href', `${HOME}/konto`);
+  await expect(page.getByRole('heading', { name: 'Załóż pierwszą skrzynkę' })).toBeVisible();
   await page.getByLabel('Nazwa', { exact: true }).fill(localPart);
   await expect(page.getByText(`Adres jest dostępny: ${address}`)).toBeVisible();
   await page.getByRole('button', { name: 'Utwórz skrzynkę' }).click();
-  await expect(page.getByText('Skrzynka została utworzona.')).toBeVisible();
+  await expect(page.getByText(`Skrzynka ${address} jest gotowa`)).toBeVisible();
 
   // The webmail exchanges the Home token for a mail token naming the new mailbox; the JMAP double
   // accepts only tokens the control plane signed.
-  await page.getByRole('link', { name: 'Przejdź do poczty' }).click();
+  await page.getByRole('link', { name: 'Przejdź teraz' }).click();
   await expect(page).toHaveURL(`${WEB}/`);
   await expect(page.getByRole('button', { name: 'Wyloguj' })).toBeVisible();
   await expect(page.getByText('Ewa Testowa')).toBeVisible();
@@ -83,12 +80,12 @@ test('Account Center: wylogowanie i ponowne logowanie tym samym kontem', async (
   await page.goto(CENTER);
   await signInAtHome(page, email);
   await expect(page).toHaveURL(CENTER);
-  await expect(page.getByText('Nie masz jeszcze skrzynki pocztowej.')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Załóż pierwszą skrzynkę' })).toBeVisible();
   await page.getByRole('button', { name: 'Wyloguj' }).click();
   await expect(page).toHaveURL(atHomeSignIn);
   await page.goto(CENTER);
   await signInAtHome(page, email);
-  await expect(page.getByText('Nie masz jeszcze skrzynki pocztowej.')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Załóż pierwszą skrzynkę' })).toBeVisible();
 });
 
 test('portal administratora: właściciel platformy z Home zakłada organizację', async ({

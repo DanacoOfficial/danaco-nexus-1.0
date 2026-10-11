@@ -1,7 +1,8 @@
 # Runbook operacyjny
 
-Codzienna obsługa instalacji Compose (`infrastruktura/compose`). Polecenia z katalogu `nexus-mail-infra`;
-`dc` = `docker compose -f compose/compose.yaml`.
+Codzienna obsługa instalacji Compose (`infrastruktura/compose`); na danaco-nexus stos etapu uruchamia jednostka
+`danaco-nexus-mail@<etap>` (`infrastruktura/deploy/stos/README.md`), a serwer poczty to usługa hosta `danaco-poczta`. Polecenia z katalogu
+`infrastruktura`; `dc` = `docker compose -f compose/compose.yaml`.
 
 ## Stan i zdrowie
 
@@ -68,6 +69,13 @@ płaszczyzny sterowania (`POST /v1/organizations/maintenance/apply-retention`) u
 niż N dni ze skrzynek domen organizacji; skrzynki z legal hold są pomijane (ADR-0028). Usunięcie jest
 nieodwracalne poza kopiami zapasowymi.
 
+**Limity wysyłki** — portal: Zasady (organizacja) i Użytkownicy → Skrzynki (skrzynka): odbiorcy na dobę,
+największa wiadomość (MB), odbiorcy w jednej wiadomości; puste pole zostawia ustawienie domyślne planu
+(ADR-0043). Zmiana trafia do płaszczyzny sterowania i od razu do Stalwarta. Plan serwera (`dev-stack`,
+wdrożenie) przywraca ustawienia domyślne, więc po jego zastosowaniu oraz po dodaniu lub usunięciu domeny
+organizacji uruchom `POST /v1/limits/apply` — robi to także dobowe zadanie `apply-limits`
+(`infrastruktura/scripts/maintenance.sh`).
+
 **Kwarantanna** — portal: zakładka „Kwarantanna” pokazuje wiadomości z folderów Junk skrzynek
 organizacji: data, skrzynka, nadawca, temat i wynik spamu; treści nie widać (ADR-0029). „Zwolnij”
 przenosi wiadomość do Odebranych i oznacza ją jako nie-spam (owner, admin, helpdesk); „Usuń” kasuje ją
@@ -107,12 +115,33 @@ Odwołanie hasła w tym samym panelu działa od razu.
 **Adres na liście DNSBL** — sprawdzić ślad wiadomości (źródło spamu), zawiesić konto, wniosek o
 usunięcie z listy; do czasu usunięcia: przekaźnik (`OUTBOUND_RELAY=host:port` w `.env`).
 
+**Raporty DMARC i TLS-RPT** — zadanie `collect-reports` (co godzinę) pobiera załączniki ze skrzynek `dmarc@` i `tlsrpt@` serwera poczty, parsuje
+je (RFC 7489, RFC 8460), zapisuje zestawienia w bazie `control` i oznacza wiadomości kluczem `$processed`; `purge-reports` usuwa
+sparsowane raporty starsze niż `REPORT_DATA_RETENTION_DAYS`. Zestawienia: `GET /v1/reports/dmarc` i `GET /v1/reports/tls` płaszczyzny sterowania, w portalu trasy raportów domeny.
+Wiadomość, której nie da się sparsować, zostaje w skrzynce (bez oznaczenia) i trafia do dziennika zadania.
+
+**Kolejka wychodząca** — płaszczyzna sterowania: `GET /v1/queue` (lista wiadomości z liczbą prób i ostatnim błędem), `GET /v1/queue/summary`,
+`DELETE /v1/queue/{id}` (usunięcie wpisu). Portal udostępnia je rolom platformy `queue.read` i `queue.write` jako `/v1/platform/queue`.
+
+**Monitoring** — `GET /v1/platform/monitoring` w admin-api (stan usług, ważność certyfikatów z `MONITOR_CERTIFICATE_TARGETS`, rozmiar kolejki).
+Na danaco-nexus uzupełniają go sondy hosta poczty (`danaco-poczta-sondy.timer`).
+
+**Rotacja kluczy DKIM domeny systemowej** — po przejęciu domeny przez płaszczyznę sterowania (`POST /v1/domains`) rotację prowadzi ona sama, tak jak
+dla domen klientów: `POST /v1/domains/{domena}/dkim/rotate`, publikacja nowych rekordów DNS, po propagacji zadanie `advance-dkim` uaktywnia nowe klucze i wycofuje stare
+(`serwer/README.md`, „Rotacja kluczy DKIM domen systemowych”).
+
+**Eksport skrzynki** — `GET /v1/me/mailboxes/{id}/export` zwraca skrzynkę w formacie mboxrd (RFC 4155); folder i słowa kluczowe wiadomości są w
+nagłówkach `X-Nexus-Folder` i `X-Nexus-Keywords`. Wiadomość większa niż `EXPORT_MAX_MESSAGE_BYTES` nie jest pobierana w całości. Jednocześnie
+trwa jeden eksport danej skrzynki (409 `export-in-progress`); każdy eksport trafia do audytu (`mailbox.export`).
+
+**Wylogowanie z Nexus Home** — odbiorca back-channel logout (`POST /v1/auth/backchannel-logout`, ADR-0040) zapisuje unieważnienie sesji;
+`userinfo` odrzuca tokeny poczty wystawione przed nim. Pętla `sync-accounts` pozostaje zabezpieczeniem, dopóki Home nie wysyła powiadomień.
+
 ## Kopie zapasowe
 
-Co godzinę `backup/backup.sh /var/backups/nexus/$(date +%Y%m%dT%H)` (timer systemd), kopia poza host.
-Odtworzenie i RPO/RTO: `infrastruktura/backup/README.md` oraz `dokumentacja/dr.md`.
+Produkcja nie ma kopii zapasowych (decyzja właściciela z 11.10.2026): `infrastruktura/backup/README.md`, `dokumentacja/dr.md`. Nieodwracalne są
+zwłaszcza retencja poczty, usunięcie skrzynki i usunięcie konta.
 
 ## Aktualizacje
 
-`dokumentacja/deployment.md`, krok 5. Obrazy są podpisane (cosign): `cosign verify ghcr.io/<org>/nexus-mail-<usługa>:<wersja>
---certificate-identity-regexp 'https://github.com/<org>/' --certificate-oidc-issuer https://token.actions.githubusercontent.com`.
+`dokumentacja/deployment.md`, rozdział 4.

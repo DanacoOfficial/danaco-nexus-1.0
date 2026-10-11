@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | przyjęta |
+| **Status** | przyjęta; miejsce usługi zmienia ADR-0070 (moduł płaszczyzny sterowania zamiast osobnej aplikacji `connector`) |
 | **Data** | 2026-09-29 |
 
 ## Kontekst
@@ -39,4 +39,4 @@ EWS dotyczy więc wyłącznie Exchange Server on-premises.
 
 ## Konsekwencje
 
-Testy kontraktowe Graph i Gmail na nagranych odpowiedziach; testy na żywych kontach → `BLOCKERS.md`.
+Testy kontraktowe Graph i Gmail na nagranych odpowiedziach; testy na żywych kontach → `dokumentacja/blokady.md`.

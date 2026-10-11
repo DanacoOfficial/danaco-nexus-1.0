@@ -1,4 +1,5 @@
 import { type ArgumentsHost, Catch, type ExceptionFilter, HttpException, Logger } from '@nestjs/common';
+import { ConnectorError, type ConnectorErrorCode } from '@nexus-mail/mail-connectors';
 import { StalwartError } from '@nexus-mail/stalwart-client';
 import type { Response } from 'express';
 import { ZodError } from 'zod';
@@ -37,6 +38,7 @@ const STATUS_TITLES: Record<number, string> = {
   409: 'Conflict',
   413: 'Content Too Large',
   422: 'Unprocessable Content',
+  429: 'Too Many Requests',
   502: 'Bad Gateway',
   503: 'Service Unavailable',
 };
@@ -48,6 +50,28 @@ function titleFor(status: number): string {
 /** Class of a thrown value for logs; the message is never logged because it may contain personal data. */
 export function errorName(error: unknown): string {
   return error instanceof Error ? error.name : typeof error;
+}
+
+const CONNECTOR_STATUS: Record<ConnectorErrorCode, number> = {
+  auth: 409,
+  unreachable: 502,
+  unsupported: 422,
+  'not-found': 404,
+  'rate-limited': 429,
+  protocol: 502,
+  'forbidden-host': 422,
+  'not-configured': 503,
+};
+
+function connectorProblem(error: ConnectorError, instance: string): ProblemDocument {
+  const status = CONNECTOR_STATUS[error.code];
+  return {
+    type: `${PROBLEM_BASE}external-account/${error.code}`,
+    title: titleFor(status),
+    status,
+    instance,
+    detail: error.message,
+  };
 }
 
 export function toProblem(error: unknown, instance: string): ProblemDocument {
@@ -83,6 +107,7 @@ export function toProblem(error: unknown, instance: string): ProblemDocument {
       detail: status === 502 ? 'The mail server did not complete the request.' : error.message,
     };
   }
+  if (error instanceof ConnectorError) return connectorProblem(error, instance);
   if (error instanceof HomeUnavailableError) {
     return {
       type: `${PROBLEM_BASE}home-unavailable`,

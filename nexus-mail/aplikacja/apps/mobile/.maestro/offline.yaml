@@ -1,0 +1,13 @@
+appId: pl.danacocore.nexusmail
+name: Bez połączenia aplikacja otwiera się na kopii z urządzenia i pokazuje komunikat
+tags: [konto]
+---
+- runFlow:
+    file: podflowy/logowanie.yaml
+- assertVisible: 'Odebrane'
+- stopApp
+- setAirplaneMode: enabled
+- launchApp
+- assertVisible: 'Brak połączenia. Pokazujemy dane zapisane na urządzeniu.'
+- takeScreenshot: offline
+- setAirplaneMode: disabled

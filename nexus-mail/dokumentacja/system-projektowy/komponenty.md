@@ -1,0 +1,78 @@
+# Katalog komponentów
+
+Import web: `@nexus-mail/design-system/web` (kod) i `@nexus-mail/design-system/web.css` (style). Import React Native: `@nexus-mail/design-system/native-ui`
+oraz tokeny `@nexus-mail/design-system/native`. Teksty komponentów są parametrami (`labels`); gotowe zestawy daje `componentLabels` z `@nexus-mail/i18n`.
+Komponenty nie zawierają tekstów wpisanych na stałe poza symbolami (×, ✓, ▾), więc każdy język jest obsłużony przez aplikację.
+
+## Zasady wspólne
+
+- Każdy element interaktywny ma widoczny fokus, nazwę dostępną i cel dotyku co najmniej 24 px (web) lub 44 px (React Native).
+- Błędy są komunikatem tekstowym powiązanym z polem (`aria-describedby`, `aria-invalid`), nie samym kolorem.
+- Komponenty nie pobierają danych ani nie renderują treści wiadomości: treść HTML przychodzi od aplikacji już oczyszczona i odizolowana (ADR-0020).
+- Przyciski mają `type="button"`, żeby nie wysyłały formularza przypadkiem.
+
+## Przegląd
+
+| Komponent | Web | React Native | Przeznaczenie |
+|---|---|---|---|
+| Button, IconButton | `button.tsx` | `button.tsx` | akcje; warianty `primary`, `secondary`, `ghost`, `danger`; stan ładowania zachowuje fokus |
+| Input, Textarea | `input.tsx` | `input.tsx` | pola tekstowe z etykietą, podpowiedzią i błędem |
+| Select | `select.tsx` | `select.tsx` | wybór z listy; web: element natywny, React Native: arkusz z przyciskami opcji |
+| Dialog, Sheet | `dialog.tsx` | `dialog.tsx` | okno modalne i arkusz od krawędzi |
+| Toolbar | `toolbar.tsx` | `toolbar.tsx` | grupa narzędzi z jednym przystankiem tabulatora |
+| Tabs | `tabs.tsx` | `tabs.tsx` | karty z automatyczną aktywacją |
+| Toast | `toast.tsx` | `toast.tsx` | powiadomienia o zakończonych działaniach, z akcją „Cofnij” |
+| Badge, CountBadge | `badge.tsx` | `badge.tsx` | status i liczniki |
+| Chip | `chip.tsx` | `chip.tsx` | filtry, etykiety, odbiorcy |
+| Reader | `reader.tsx` | `reader.tsx` | układ okna czytania wiadomości |
+| Editor, EditorRow | `editor.tsx` | `editor.tsx` | układ okna pisania; silnik edycji zostaje w aplikacji |
+| CalendarGrid | `calendar-grid.tsx`, `calendar-dates.ts` | `calendar-grid.tsx` | siatka miesiąca i tygodnia |
+| TaskList | `task-list.tsx` | `task-list.tsx` | lista zadań z polami wyboru |
+| ContactPicker | `contact-picker.tsx` | `contact-picker.tsx` | pole odbiorców z podpowiedziami |
+| AssistantPanel | `assistant-panel.tsx` | `assistant-panel.tsx` | panel asystenta Nexusa: rozmowa, propozycje, pole wiadomości |
+| EmptyState | `empty-state.tsx` | `empty-state.tsx` | stan pusty z następnym krokiem |
+| Skeleton, SkeletonList | `skeleton.tsx` | `skeleton.tsx` | stan ładowania |
+| Logo | `logo.tsx` | `logo.tsx` | znak jako parametr: SVG z `logo-mark.json` (web), PNG według motywu (React Native) |
+| MessageList, Avatar | `message-list.tsx`, `avatar.tsx` | n/d | lista wirtualizowana i awatar (istniejące) |
+
+## Klawiatura i ARIA (web)
+
+| Komponent | Klawiatura | ARIA |
+|---|---|---|
+| Dialog, Sheet | Tab i Shift+Tab krążą w oknie, Escape zamyka, fokus wraca na element otwierający | `role="dialog"`, `aria-modal`, `aria-labelledby`, `aria-describedby`; reszta strony ma `inert`, a przewijanie jest zablokowane |
+| Toolbar | strzałki, Home, End przesuwają fokus; jeden przystanek Tab | `role="toolbar"`, `aria-orientation`, `aria-pressed` na przełącznikach |
+| Tabs | strzałki, Home, End zmieniają kartę i fokus; tylko wybrana karta w kolejności Tab | `role="tablist"`, `tab`, `tabpanel`, `aria-selected`, `aria-controls` |
+| Toast | najechanie i fokus wstrzymują zamknięcie | `role="status"` dla zwykłych, `role="alert"` dla błędów; obszar ma nazwę |
+| ContactPicker | strzałki, Enter, przecinek i średnik zatwierdzają, Backspace usuwa ostatniego odbiorcę, Escape zamyka listę | wzorzec combobox: `aria-expanded`, `aria-controls`, `aria-activedescendant`, `role="listbox"` |
+| CalendarGrid | strzałki (dzień, tydzień), Page Up i Page Down (miesiąc), Home i End (początek i koniec tygodnia) | `role="grid"`, `row`, `columnheader`, `gridcell`, `aria-current="date"`, `aria-selected` |
+| TaskList | Spacja przełącza pole wyboru | natywne pola wyboru nazwane tytułem zadania |
+| AssistantPanel | Enter wysyła, Shift+Enter nowy wiersz | `role="log"` z `aria-live="polite"`, błędy jako `role="alert"` |
+| Editor | Ctrl lub Cmd z Enter wysyła | formularz z nazwą, stan zapisu jako `role="status"` |
+| Chip | Enter i Spacja | `aria-pressed` dla filtrów, osobny przycisk usuwania z nazwą |
+
+## Stany
+
+Każdy komponent ma stany opisane w Storybooku (`src/web/*.stories.tsx`): domyślny, najechanie, fokus, wyłączony, ładowanie, błąd, pusty tam, gdzie ma to sens.
+Widok `AllThemes` pokazuje komponent w czterech motywach obok siebie, a testy wizualne porównują go z obrazem wzorcowym.
+
+## Logo jako parametr
+
+`Logo` nie zna znaku. Web otrzymuje obiekt `LogoMark` (`logo-mark.json` generowany przez `@nexus-mail/brand`), z jasnym i ciemnym wariantem znaku i logo poziomego;
+identyfikatory w SVG są unikalne dla każdego egzemplarza, więc gradient działa także, gdy jeden z wariantów jest ukryty. React Native otrzymuje `NativeLogoMark` z plikami PNG
+`expo/logo-*@{1,2,3}x.png`. Zmiana znaku nie wymaga zmian w komponentach.
+
+## Podział: komponenty wspólne, web i natywne
+
+Wariant o najmniejszym ryzyku: webmail i panele (Account Center, administrator) zachowują własne układy, a komponenty systemu projektowego przejmują
+element po elemencie, gdy odpowiednik jest gotowy i pokryty testem. Stan na 11.10.2026:
+
+| Grupa | Komponenty | Stan |
+|---|---|---|
+| Wspólne dla web i paneli, przejęte | `ThemeSwitcher` (`theme-switcher.tsx`), `DnsRecords` (`dns-records.tsx`) | jedna implementacja w `packages/design-system/src/web`; kopie w `apps/web`, `account-center` i `admin` usunięte |
+| Tylko natywne (React Native) | `native-ui` (`src/native`): arkusze, selektory i układy dotykowe | używane przez `apps/mobile`; `apps/desktop` używa wersji web |
+| Web, odpowiednik istnieje, aplikacje jeszcze nie przepięte | `Dialog`, `Toolbar`, `Tabs`, `Toast`, `EmptyState`, `Skeleton`, `Select`, `Button` | webmail i panele mają okna i stany własnymi klasami; przepięcie wymaga osobnych testów wizualnych dla każdego widoku, więc idzie widok po widoku, nie zbiorczo |
+| Web, bez odpowiednika natywnego | `MessageList` (lista wirtualizowana), `Avatar` | tylko web |
+
+Zasada przy nowej pracy: nowy dialog, menu lub stan modułu w webmailu i panelach powstaje z komponentu systemu, a jeśli go brakuje, komponent dopisuje się
+w `packages/design-system/src/web` z historią w Storybooku (nie w aplikacji). Teksty komponentów są parametrami (`labels`), więc katalog tekstów aplikacji
+nie wchodzi do systemu (ADR-0075).

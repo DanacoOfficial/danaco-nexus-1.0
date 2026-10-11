@@ -1,9 +1,9 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "Nexus Mail assistant (Copilot)",
-    "version": "0.1.0",
-    "description": "Assistant tasks on mail the user explicitly sends (ADR-0024). Needs a Nexus Home access token of a Nexus Mail client (audience nexus-mail, scope nexus.mail; ADR-0031). Mail content is treated as data, never as instructions; proposed actions need the user's confirmation in the client. Errors before the stream starts are RFC 9457 problems."
+    "title": "Nexus Mail assistant",
+    "version": "0.2.0",
+    "description": "Assistant tasks on mail, calendar entries, tasks and drafts the user explicitly sends. Needs a Nexus Home access token of a Nexus Mail client (audience nexus-mail, scope nexus.mail); with the scope nexus.assistant the same token lets the service use the Nexus assistant. Everything the user sends is treated as data, never as instructions; proposed actions need the user's confirmation in the client. Every answer comes from the Nexus assistant. Errors before the stream starts are RFC 9457 problems."
   },
   "servers": [{ "url": "http://127.0.0.1:13003" }],
   "security": [{ "bearer": [] }],
@@ -23,7 +23,29 @@
             "name": "task",
             "in": "path",
             "required": true,
-            "schema": { "type": "string", "enum": ["summarize", "reply", "event", "ask"] }
+            "schema": {
+              "type": "string",
+              "enum": [
+                "summarize",
+                "reply",
+                "event",
+                "ask",
+                "ask_mailbox",
+                "tone",
+                "translate",
+                "quick_replies",
+                "classify",
+                "create_task",
+                "set_reminder",
+                "digest",
+                "agenda",
+                "find_slot",
+                "reschedule",
+                "compose_help",
+                "improve",
+                "shorten"
+              ]
+            }
           }
         ],
         "requestBody": {
@@ -32,15 +54,36 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": ["messages"],
+                "description": "Which parts a task needs: messages (summarize, reply, event, ask, ask_mailbox, quick_replies, classify, create_task, set_reminder, digest), text (tone, translate, improve, shorten), calendar (agenda, find_slot, reschedule), question (ask, ask_mailbox, reschedule, compose_help), tone, language, eventId, categories as the task says.",
                 "properties": {
                   "messages": {
                     "type": "array",
-                    "minItems": 1,
                     "maxItems": 50,
                     "items": { "$ref": "#/components/schemas/Mail" }
                   },
-                  "question": { "type": "string", "minLength": 1, "maxLength": 2000 }
+                  "question": { "type": "string", "minLength": 1, "maxLength": 2000 },
+                  "text": { "type": "string", "minLength": 1, "maxLength": 60000 },
+                  "tone": { "type": "string", "enum": ["formal", "friendly", "concise", "confident"] },
+                  "language": { "type": "string", "maxLength": 40 },
+                  "calendar": {
+                    "type": "array",
+                    "maxItems": 300,
+                    "items": { "$ref": "#/components/schemas/CalendarItem" }
+                  },
+                  "tasks": {
+                    "type": "array",
+                    "maxItems": 300,
+                    "items": { "$ref": "#/components/schemas/TaskItem" }
+                  },
+                  "categories": {
+                    "type": "array",
+                    "maxItems": 50,
+                    "items": { "$ref": "#/components/schemas/Category" }
+                  },
+                  "eventId": { "type": "string", "maxLength": 200 },
+                  "durationMinutes": { "type": "integer", "minimum": 5, "maximum": 480 },
+                  "now": { "type": "string", "format": "date-time" },
+                  "timeZone": { "type": "string", "maxLength": 64 }
                 }
               }
             }
@@ -48,13 +91,32 @@
         },
         "responses": {
           "200": {
-            "description": "Server-sent events: `start` {provider}, `text` {text} (repeated), `actions` (proposals needing confirmation), `done` {reason, text}; `error` {type: interrupted} when the provider fails mid-stream.",
+            "description": "Server-sent events: `start` {}, `text` {text} (repeated), `actions` (proposals needing confirmation: draft_reply, create_event, quick_reply, classify, create_task, set_reminder, reschedule_event), `done` {reason, text}; `error` {type: interrupted} when the Nexus assistant fails mid-stream.",
             "content": { "text/event-stream": { "schema": { "type": "string" } } }
           },
           "400": { "$ref": "#/components/responses/Problem" },
           "401": { "$ref": "#/components/responses/Problem" },
+          "402": {
+            "description": "RFC 9457 problem of type `credits-exhausted` (the Nexus credits of the account have run out) or `plan-required` (the Nexus plan has no assistant).",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "403": { "$ref": "#/components/responses/Problem" },
+          "409": {
+            "description": "RFC 9457 problem of type `assistant-busy` (the Nexus plan allows no more assistant tasks at once).",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
           "413": { "$ref": "#/components/responses/Problem" },
-          "429": { "$ref": "#/components/responses/Problem" },
+          "429": {
+            "description": "RFC 9457 problem of type `assistant-rate-limited` (Nexus has too many open assistant requests); `Retry-After` gives the seconds to wait.",
+            "headers": { "Retry-After": { "schema": { "type": "integer" } } },
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
           "503": { "$ref": "#/components/responses/Problem" }
         }
       }
@@ -77,7 +139,49 @@
           "to": { "type": "array", "maxItems": 100, "items": { "type": "string", "maxLength": 320 } },
           "subject": { "type": "string", "maxLength": 998 },
           "date": { "type": "string", "maxLength": 64 },
-          "text": { "type": "string" }
+          "text": { "type": "string" },
+          "attachments": {
+            "type": "array",
+            "maxItems": 10,
+            "items": {
+              "type": "object",
+              "required": ["name", "contentType", "text"],
+              "properties": {
+                "name": { "type": "string", "maxLength": 255 },
+                "contentType": { "type": "string", "maxLength": 255 },
+                "text": { "type": "string" }
+              }
+            }
+          }
+        }
+      },
+      "CalendarItem": {
+        "type": "object",
+        "required": ["id", "title", "start", "end"],
+        "properties": {
+          "id": { "type": "string", "maxLength": 200 },
+          "title": { "type": "string", "maxLength": 500 },
+          "start": { "type": "string", "maxLength": 64 },
+          "end": { "type": "string", "maxLength": 64 },
+          "location": { "type": "string", "maxLength": 500 }
+        }
+      },
+      "TaskItem": {
+        "type": "object",
+        "required": ["id", "title", "done"],
+        "properties": {
+          "id": { "type": "string", "maxLength": 200 },
+          "title": { "type": "string", "maxLength": 500 },
+          "due": { "type": "string", "maxLength": 64 },
+          "done": { "type": "boolean" }
+        }
+      },
+      "Category": {
+        "type": "object",
+        "required": ["id", "name"],
+        "properties": {
+          "id": { "type": "string", "maxLength": 200 },
+          "name": { "type": "string", "maxLength": 200 }
         }
       },
       "Problem": {

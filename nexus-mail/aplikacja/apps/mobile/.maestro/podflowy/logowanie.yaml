@@ -1,0 +1,16 @@
+# Signs in with the test account of the development stack: NEXUS_E2E_EMAIL and NEXUS_E2E_PASSWORD (maestro test -e ...).
+# The login page of Nexus Home opens in the system browser; Maestro drives it like any other screen.
+appId: pl.danacocore.nexusmail
+---
+- launchApp:
+    clearState: true
+- tapOn: 'Zaloguj się kontem Nexus'
+- tapOn: 'Adres e-mail'
+- inputText: ${NEXUS_E2E_EMAIL}
+- tapOn: 'Hasło'
+- inputText: ${NEXUS_E2E_PASSWORD}
+- hideKeyboard
+- tapOn: 'Zaloguj się'
+- extendedWaitUntil:
+    visible: 'Napisz wiadomość'
+    timeout: 60000

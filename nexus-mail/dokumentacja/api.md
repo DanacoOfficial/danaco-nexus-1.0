@@ -1,21 +1,28 @@
 # API Nexus Mail
 
-Każda usługa z własnym API ma dokument OpenAPI 3.1 w repozytorium; zgodność z kodem sprawdza CI.
+Każda usługa z własnym API ma dokument OpenAPI 3.1 w repozytorium; zgodność z kodem sprawdza bramka lokalna wydania (`zbuduj.sh nexus-mail`).
 
 | Usługa | Dokument | Pilnowanie zgodności | Uwierzytelnianie |
 |---|---|---|---|
 | Nexus Home (konta) | `repozytorium/umowy/konta/openapi.yaml` | testy zgodności umowy | OIDC; `/api/dostep` tokenem konta albo kluczem aplikacji |
 | control-plane (13002) | `serwer/apps/control-plane/openapi.json` | `pnpm openapi:check` | token usługi (`SERVICE_TOKENS`) z nagłówkiem `x-nexus-actor` albo token Nexus Home dla `nexus-mail` (`/v1/me`); `/mail-tokens` bez uwierzytelnienia (discovery, JWKS) |
-| assistant (13003) | `asystent/apps/assistant/openapi.json` | test `openapi.test.ts` (trasy kontrolerów = ścieżki dokumentu) | token Nexus Home dla `nexus-mail` (klienci webmail i mobile) |
+| assistant (13003) | `asystent/apps/assistant/openapi.json` | test `openapi.test.ts` (trasy kontrolerów = ścieżki dokumentu) | token Nexus Home dla `nexus-mail` (klienci webmail i mobile) z zakresami `nexus.mail` i `nexus.assistant`; odpowiedzi pochodzą wyłącznie z asystenta Nexusa (ADR-0073) |
 | admin-api (13004) | `administracja/apps/admin-api/openapi.json` | test `openapi.test.ts` | token Nexus Home klienta `nexus-mail-admin` |
 | Stalwart | JMAP (RFC 8620/8621, Calendars, Contacts), CalDAV, CardDAV, IMAP, POP3, SMTP, ManageSieve | standardy | token serwera poczty z płaszczyzny sterowania (katalog OIDC) albo hasło aplikacji |
+
+Płaszczyzna sterowania poza trasami kont i domen udostępnia raporty DMARC i TLS-RPT (`/v1/reports/*`), kolejkę (`/v1/queue`), monitoring
+(`/v1/monitoring`), dokumenty domen klientów (`/.well-known/mta-sts.txt`, `/mail/config-v1.1.xml`, `/autodiscover/autodiscover.xml`),
+odbiornik wylogowania z Home (`/v1/auth/backchannel-logout`), eksport skrzynki (`/v1/me/mailboxes/{id}/export`), konta zewnętrzne osoby
+(`/v1/me/external-accounts`: możliwości, wykrywanie ustawień, dodanie z hasłem, logowanie OAuth `oauth/start|complete|cancel`, foldery,
+wiadomości, akcje, wysyłka, wspólna skrzynka `unified`; ADR-0070); admin-api — trasy `/v1/platform/*` (monitoring, audyt, kolejka, administratorzy platformy). Pełny wykaz: `serwer/README.md` i dokumenty OpenAPI.
 
 ## Wspólne zasady
 
 - Błędy: RFC 9457 (`application/problem+json`), `type` pod `https://docs.danaco-nexus.pl/nexus-mail/problems/<kod>`;
   bez tekstu z usług niższego poziomu i bez danych osobowych.
 - Wersjonowanie ścieżką (`/v1`); zmiany niekompatybilne tylko w nowej wersji.
-- Limity: 429 z `Retry-After` (asystent, rejestracja, logowanie).
+- Limity: asystent odpowiada 429 z `Retry-After`; rejestracja i logowanie należą do Nexus Home. Płaszczyzna sterowania nie ogranicza ogólnie tempa żądań,
+  z wyjątkiem wykrywania ustawień konta zewnętrznego (`GET /v1/me/external-accounts/discovery`: 429 `rate-limited` po 20 zapytaniach osoby w ciągu minuty).
 - Webhooki Stalwarta do płaszczyzny sterowania: podpis HMAC (`WEBHOOK_SECRET`), limit ciała 8 MB.
 - Klienci: aplikacje web wołają te API z serwera (BFF, `aplikacja/packages/bff`), JMAP przez
   `aplikacja/packages/jmap-client`.

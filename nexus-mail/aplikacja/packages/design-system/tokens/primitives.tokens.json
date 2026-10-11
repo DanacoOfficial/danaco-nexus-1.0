@@ -1,8 +1,9 @@
 {
-  "$description": "Primitive palette and scales. Brand stops come from the Danaco Nexus master gradient (ADR-0013).",
+  "$description": "Primitive palette and scales. The palette is provisional, until the owner decides on the brand colours of Nexus Mail; `color.brand` is switched off for use until that decision.",
   "color": {
     "$type": "color",
     "brand": {
+      "$description": "Switched off for use until the owner's decision on the brand; the values are not an approved mark colour.",
       "coral": { "$value": "#FF8A5B" },
       "pink": { "$value": "#F2528F" },
       "violet": { "$value": "#7B5CFF" },
@@ -48,17 +49,42 @@
       "50": { "$value": "#E8ECFF" }
     },
     "red": {
+      "50": { "$value": "#FDECEA" },
+      "900": { "$value": "#3A1519" },
       "700": { "$value": "#B3261E" },
       "300": { "$value": "#FF8A92" }
     },
     "green": {
+      "50": { "$value": "#E6F4EC" },
+      "900": { "$value": "#0F2E1D" },
       "700": { "$value": "#1B6E3E" },
       "300": { "$value": "#5CD08E" }
     },
     "amber": {
+      "50": { "$value": "#FFF1D6" },
+      "900": { "$value": "#33250A" },
       "700": { "$value": "#8A4F00" },
       "300": { "$value": "#F5BF55" }
+    },
+    "scrim": {
+      "light": { "$value": "#0D0F1766" },
+      "dark": { "$value": "#000000B3" }
     }
+  },
+  "size": {
+    "control": {
+      "$type": "dimension",
+      "xs": { "$value": { "value": 24, "unit": "px" } },
+      "sm": { "$value": { "value": 28, "unit": "px" } },
+      "md": { "$value": { "value": 36, "unit": "px" } },
+      "lg": { "$value": { "value": 44, "unit": "px" } }
+    }
+  },
+  "layer": {
+    "$type": "number",
+    "dropdown": { "$value": 1000 },
+    "overlay": { "$value": 1100 },
+    "toast": { "$value": 1200 }
   },
   "font": {
     "family": {

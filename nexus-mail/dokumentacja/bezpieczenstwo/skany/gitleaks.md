@@ -10,6 +10,9 @@ Polecenie: `gitleaks git --redact` w każdym repozytorium (pełna historia). Rap
 | `nexus-mail-server` | 1 × `generic-api-key` | wartość w teście `packages/dns-zone/src/dns-zone.test.ts` (przykładowy klucz DKIM w teście) |
 | `nexus-mail-accounts` | 8 × `generic-api-key` | hasła i sekrety kont testowych w `test/` (dane testów integracyjnych) |
 
+Nota (11.10.2026, ADR-0073): wykaz jest zapisem historycznym z dnia skanu. Repozytorium `nexus-mail-copilot` istniało wtedy; asystent
+jest teraz katalogiem `asystent` w repozytorium Nexus Mail, a nazwa „Copilot” nie występuje w Nexus Mail.
+
 ## Ocena i działania
 
 - **Buildy `.next` w historii `nexus-mail`** — katalog trafił do repozytorium przez brak wpisu w `.gitignore`;

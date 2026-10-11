@@ -5,7 +5,7 @@ import { SESSION_COOKIE } from '@nexus-mail/bff';
 import { imageProxy, render } from './handlers';
 import { type MailTokenExchange, NoMailboxError, type OidcClient } from '@nexus-mail/bff';
 import { MAX_IMAGE_BYTES } from './image-proxy';
-import { renderEmail, textToHtml } from './render';
+import { PRINT_LABELS, renderEmail, textToHtml } from './render';
 import { useRuntime } from './runtime';
 import { IMAGE_LINK_SECONDS, signedImageLink, validImageLink } from './signed-image';
 import { type KeyValue, SessionStore } from '@nexus-mail/bff';
@@ -136,7 +136,7 @@ describe('message rendering', () => {
   it('keeps the download link for inline images it cannot or may not embed', async () => {
     const failed = await setup(htmlEmail, 200, null);
     const html = await (await renderEmail('a1', 'e1', false, 'light', failed.context)).text();
-    expect(html).toContain('/jmap/download/a1/b-logo/logo.png?accept=image%2Fpng');
+    expect(html).toContain('/bff/jmap/download/a1/b-logo/logo.png?accept=image%2Fpng');
     const huge = await setup(htmlEmail, 200, new Blob([new Uint8Array(MAX_IMAGE_BYTES + 1)]));
     expect(await (await renderEmail('a1', 'e1', false, 'light', huge.context)).text()).not.toContain(
       'data:image/png',
@@ -242,6 +242,39 @@ describe('message rendering', () => {
     await expect(renderEmail('a1', 'e1', false, 'light', broken)).rejects.toThrow('valkey');
   });
 
+  it('adds a header and a print script allowed by hash, without the sandbox, for printing', async () => {
+    const { context, requests } = await setup({
+      ...htmlEmail,
+      subject: 'Plan <tygodnia>',
+      from: [{ name: 'Anna', email: 'anna@example.com' }],
+      to: [{ name: null, email: 'jan@example.com' }],
+      cc: [{ name: 'Ewa', email: 'ewa@example.com' }],
+      receivedAt: '2026-10-11T08:00:00Z',
+    });
+    const response = await renderEmail('a1', 'e1', false, 'light', context, PRINT_LABELS.pl);
+    expect(response.status).toBe(200);
+    const sent = requests[0]?.body as { methodCalls: [string, { properties: string[] }, string][] };
+    expect(sent.methodCalls[0]?.[1].properties).toEqual(
+      expect.arrayContaining(['from', 'to', 'cc', 'subject', 'receivedAt']),
+    );
+    const csp = response.headers.get('content-security-policy') ?? '';
+    expect(csp).toMatch(/script-src 'sha256-[A-Za-z0-9+/=]+'/);
+    expect(csp).toContain("frame-ancestors 'none'");
+    expect(csp).not.toContain('sandbox');
+    const html = await response.text();
+    expect(html).toContain('window.print()');
+    const document = new JSDOM(html).window.document;
+    expect(document.querySelectorAll('script')).toHaveLength(1);
+    expect(document.querySelector('h1')?.textContent).toBe('Plan <tygodnia>');
+    const header = document.body.textContent;
+    expect(header).toContain('Od: Anna <anna@example.com>');
+    expect(header).toContain('Do: jan@example.com');
+    expect(header).toContain('DW: Ewa <ewa@example.com>');
+    expect(header).toContain('Data: 2026-10-11T08:00:00Z');
+    const english = await renderEmail('a1', 'e1', false, 'light', context, PRINT_LABELS.en);
+    expect(await english.text()).toContain('From:');
+  });
+
   it('is reachable through the route handlers', async () => {
     const { context, key, sessions, sessionId } = await setup(htmlEmail);
     useRuntime({
@@ -255,6 +288,7 @@ describe('message rendering', () => {
       jmapUrl: context.jmapUrl,
       publicOrigin: PUBLIC,
       accountCenterUrl: `${PUBLIC}/skrzynki`,
+      controlPlaneUrl: 'http://127.0.0.1:13002',
       assistantUrl: null,
       fetch: context.fetch,
     });
@@ -263,6 +297,12 @@ describe('message rendering', () => {
       new Request(`${PUBLIC}/api/render?account=a1&email=e1&remote=1&theme=dark`, { headers: { cookie } }),
     );
     expect(rendered.status).toBe(200);
+    const printed = await render(
+      new Request(`${PUBLIC}/api/render?account=a1&email=e1&print=1&lang=en`, { headers: { cookie } }),
+    );
+    expect(printed.status).toBe(200);
+    expect(printed.headers.get('content-security-policy')).toContain('script-src');
+    expect(await printed.text()).toContain('From:');
     const plain = await render(new Request(`${PUBLIC}/api/render`, { headers: { cookie } }));
     expect(plain.status).toBe(200);
     expect((await imageProxy(new Request(`${PUBLIC}/api/image-proxy?url=http://127.0.0.1/x`))).status).toBe(
@@ -293,6 +333,7 @@ describe('message rendering', () => {
       jmapUrl: context.jmapUrl,
       publicOrigin: PUBLIC,
       accountCenterUrl: `${PUBLIC}/skrzynki`,
+      controlPlaneUrl: 'http://127.0.0.1:13002',
       assistantUrl: null,
     });
     expect(typeof render).toBe('function');

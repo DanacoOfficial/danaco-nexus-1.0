@@ -1,11 +1,16 @@
-import { Inject, Injectable } from '@nestjs/common';
+import { Inject, Injectable, Logger } from '@nestjs/common';
 import type { MailboxAccount, StalwartAdminClient } from '@nexus-mail/stalwart-client';
 import { APP_CONFIG, type AppConfig } from '../config.js';
 import { ControlPlaneStore, type MailboxRow } from '../database/store.js';
 import { DomainsService } from '../domains/domains.service.js';
 import { DomainProblem } from '../problem.js';
 import { CLOCK, type Clock, STALWART } from '../tokens.js';
-import { checkLocalPart, normalizeLocalPart, REJECTION_MESSAGES } from './address-policy.js';
+import {
+  type AddressRejection,
+  checkLocalPart,
+  normalizeLocalPart,
+  REJECTION_MESSAGES,
+} from './address-policy.js';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -13,6 +18,8 @@ export interface Availability {
   address: string;
   available: boolean;
   reason: string | null;
+  /** Machine-readable cause for clients that show their own wording; `taken` covers every case of a used address. */
+  reasonCode: AddressRejection | 'taken' | null;
 }
 
 export interface MailboxView {
@@ -26,6 +33,8 @@ export interface MailboxView {
   usedBytes: number;
   quotaBytes: number;
   suspended: boolean;
+  /** The mail server withholds the permissions to delete messages and folders (legal hold, suspension). */
+  deletionBlocked: boolean;
   aliases: string[];
 }
 
@@ -39,6 +48,8 @@ export interface CreateMailboxInput {
 
 @Injectable()
 export class MailboxesService {
+  private readonly logger = new Logger(MailboxesService.name);
+
   constructor(
     @Inject(APP_CONFIG) private readonly config: AppConfig,
     @Inject(STALWART) private readonly stalwart: StalwartAdminClient,
@@ -53,11 +64,13 @@ export class MailboxesService {
     const domain = (await this.domains.requireUsable(rawDomain)).name;
     const address = `${localPart}@${domain}`;
     const rejection = checkLocalPart(localPart);
-    if (rejection) return { address, available: false, reason: REJECTION_MESSAGES[rejection] };
-    if (await this.store.isAddressTaken(address, this.clock())) {
-      return { address, available: false, reason: 'This address is not available.' };
+    if (rejection) {
+      return { address, available: false, reason: REJECTION_MESSAGES[rejection], reasonCode: rejection };
     }
-    return { address, available: true, reason: null };
+    if (await this.store.isAddressTaken(address, this.clock())) {
+      return { address, available: false, reason: 'This address is not available.', reasonCode: 'taken' };
+    }
+    return { address, available: true, reason: null, reasonCode: null };
   }
 
   private async requireAvailable(localPart: string, domain: string): Promise<string> {
@@ -65,6 +78,7 @@ export class MailboxesService {
     if (!result.available) {
       throw new DomainProblem(409, 'address-unavailable', 'Address not available', String(result.reason), {
         address: result.address,
+        reasonCode: result.reasonCode,
       });
     }
     return result.address;
@@ -74,6 +88,21 @@ export class MailboxesService {
     const row = await this.store.mailbox(id);
     if (!row) throw new DomainProblem(404, 'mailbox-not-found', 'Mailbox not found');
     return row;
+  }
+
+  /**
+   * Records a mailbox just created on the mail server. When the record cannot be written the account is
+   * removed again, so a failure between the two steps leaves no account without a row.
+   */
+  private async recordCreated(id: string, row: MailboxRow): Promise<void> {
+    try {
+      await this.store.insertMailbox(row);
+    } catch (error) {
+      await this.stalwart.deleteAccount(id).catch(() => {
+        this.logger.error({ event: 'mailbox-rollback-failed', accountId: id });
+      });
+      throw error;
+    }
   }
 
   private async domainNames(): Promise<Map<string, string>> {
@@ -96,6 +125,7 @@ export class MailboxesService {
       usedBytes: account?.usedBytes ?? 0,
       quotaBytes: account?.quotaBytes ?? 0,
       suspended: account?.suspended ?? false,
+      deletionBlocked: account?.deletionBlocked ?? false,
       aliases: (account?.aliases ?? [])
         .filter((alias) => alias.enabled && domains.has(alias.domainId))
         .map((alias) => `${alias.name}@${domains.get(alias.domainId) ?? ''}`),
@@ -133,7 +163,7 @@ export class MailboxesService {
       this.config.PROBATION_DAYS > 0
         ? new Date(this.clock().getTime() + this.config.PROBATION_DAYS * DAY_MS)
         : null;
-    await this.store.insertMailbox({
+    await this.recordCreated(id, {
       id,
       address,
       domain,
@@ -173,9 +203,7 @@ export class MailboxesService {
         'address-unavailable',
         'Address not available',
         REJECTION_MESSAGES[rejection],
-        {
-          address,
-        },
+        { address, reasonCode: rejection },
       );
     }
     if (await this.store.isAddressTaken(address, this.clock())) {
@@ -184,9 +212,7 @@ export class MailboxesService {
         'address-unavailable',
         'Address not available',
         'This address is not available.',
-        {
-          address,
-        },
+        { address, reasonCode: 'taken' },
       );
     }
     const id = await this.stalwart.createGroup({
@@ -195,7 +221,7 @@ export class MailboxesService {
       quotaBytes: input.quotaBytes ?? this.config.DEFAULT_QUOTA_BYTES,
       ...(input.displayName ? { description: input.displayName } : {}),
     });
-    await this.store.insertMailbox({
+    await this.recordCreated(id, {
       id,
       address,
       domain,
@@ -254,8 +280,7 @@ export class MailboxesService {
 
   async setSuspended(id: string, suspended: boolean, actor: string): Promise<MailboxView> {
     const row = await this.requireRow(id);
-    if (suspended) await this.stalwart.suspend(row.id);
-    else await this.stalwart.resume(row.id);
+    await this.stalwart.setRestrictions(row.id, { suspended, legalHold: row.legalHold });
     await this.store.audit({
       actor,
       action: suspended ? 'mailbox.suspend' : 'mailbox.resume',
@@ -264,9 +289,20 @@ export class MailboxesService {
     return this.get(id);
   }
 
+  /**
+   * Legal hold withholds the permissions to delete messages and folders from the account on the mail
+   * server, so its owner cannot destroy mail over IMAP, POP3 or JMAP either; the flag in the database
+   * additionally stops the retention job, quarantine deletion and mailbox removal of the control plane.
+   */
   async setLegalHold(id: string, legalHold: boolean, actor: string): Promise<MailboxView> {
     const row = await this.requireRow(id);
+    const suspended = (await this.stalwart.account(row.id))?.suspended ?? false;
+    await this.stalwart.setRestrictions(row.id, { suspended, legalHold });
     await this.store.setLegalHold(row.id, legalHold);
+    // Trash and Junk are emptied by the server on its own, which no per-account permission stops (ADR-0037).
+    await this.stalwart.setTrashExpungeAfter(
+      (await this.store.hasLegalHold()) ? null : this.config.TRASH_EXPUNGE_DAYS * DAY_MS,
+    );
     await this.store.audit({
       actor,
       action: legalHold ? 'mailbox.hold' : 'mailbox.release',

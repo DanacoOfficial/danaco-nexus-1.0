@@ -5,13 +5,31 @@ export const DNS_QUERY = Symbol('DNS_QUERY');
 
 export const ACCESS_TOKEN_VERIFIER = Symbol('ACCESS_TOKEN_VERIFIER');
 export const HOME_ACCOUNTS = Symbol('HOME_ACCOUNTS');
+export const LOGOUT_TOKEN_VERIFIER = Symbol('LOGOUT_TOKEN_VERIFIER');
+export const CERTIFICATE_PROBE = Symbol('CERTIFICATE_PROBE');
 
 export type Clock = () => Date;
+
+/** Verified back-channel logout token of Nexus Home; `subject` is null when only one session ended. */
+export interface LogoutClaims {
+  jti: string;
+  subject: string | null;
+  /** Identifier of the one Home session that ended (`sid`); null when the token names only the account. */
+  sessionId: string | null;
+  issuedAt: Date;
+}
+
+export type LogoutTokenVerifier = (token: string) => Promise<LogoutClaims | null>;
+
+/** Expiry of the certificate a TLS endpoint presents (implicit TLS). */
+export type CertificateProbe = (target: { host: string; port: number; servername: string }) => Promise<Date>;
 
 export interface AccessTokenCaller {
   subject: string;
   clientId: string;
   scopes: string[];
+  /** The Home session the token belongs to (`sid`), when Home states it. */
+  sessionId?: string | null;
 }
 
 export type AccessTokenVerifier = (token: string) => Promise<AccessTokenCaller | null>;

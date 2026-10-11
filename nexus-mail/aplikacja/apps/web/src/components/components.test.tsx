@@ -1,125 +1,152 @@
 // @vitest-environment jsdom
-import type { Email, Identity, Mailbox } from '@nexus-mail/jmap-client';
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import type { Email } from '@nexus-mail/jmap-client';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { messages } from '../i18n/messages';
-import { ComposePanel, seedFields, withSignature } from './compose-panel';
-import { bodyText, currentTheme, ReaderPane } from './reader-pane';
-import { Sidebar } from './sidebar';
-import { applyTheme, ThemeSwitcher } from './theme-switcher';
+import { currentTheme } from './message-frame';
+import { ReaderPane, type ReaderActions } from './reader-pane';
+import { Sidebar, type SidebarProps } from './sidebar';
+import { email, mailbox } from './test-support/fixtures';
+import { applyTheme, ThemeSwitcher } from '@nexus-mail/design-system/web';
 
-afterEach(cleanup);
+const themeLabels = (t: ReturnType<typeof messages>) => ({
+  theme: t.theme,
+  light: t.themeLight,
+  dark: t.themeDark,
+  amoled: t.themeAmoled,
+  midnight: t.themeMidnight,
+});
+
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
+});
 
 const t = messages('pl');
 
-function mailbox(id: string, role: Mailbox['role'], name: string, unread = 0, sortOrder = 0): Mailbox {
-  return {
-    id,
-    name,
-    role,
-    parentId: null,
-    sortOrder,
-    totalEmails: 0,
-    unreadEmails: unread,
-    totalThreads: 0,
-    unreadThreads: 0,
-    isSubscribed: true,
-    myRights: {} as Mailbox['myRights'],
-  };
-}
-
-const email: Email = {
-  id: 'e1',
-  blobId: 'b1',
-  threadId: 't1',
-  mailboxIds: { inbox: true },
-  keywords: {},
-  size: 10,
-  receivedAt: '2026-09-30T10:00:00Z',
-  messageId: ['<m1@x>'],
-  inReplyTo: null,
-  references: null,
-  sender: null,
-  from: [{ name: 'Anna', email: 'anna@example.com' }],
-  to: [{ name: null, email: 'jan@example.com' }],
-  cc: [{ name: null, email: 'ola@example.com' }],
-  bcc: null,
-  replyTo: null,
-  subject: 'Plan',
-  sentAt: '2026-09-30T10:00:00Z',
-  hasAttachment: true,
-  preview: 'podgląd',
-  bodyValues: { '1': { value: 'Cześć', isEncodingProblem: false, isTruncated: false } },
-  textBody: [
-    {
-      partId: '1',
-      blobId: null,
-      size: 5,
-      name: null,
-      type: 'text/plain',
-      charset: null,
-      disposition: null,
-      cid: null,
-    },
-  ],
-  htmlBody: [],
-  attachments: [
-    {
-      partId: '2',
-      blobId: 'a1',
-      size: 5,
-      name: 'plik.pdf',
-      type: 'application/pdf',
-      charset: null,
-      disposition: 'attachment',
-      cid: null,
-    },
-  ],
-} as unknown as Email;
-
 describe('sidebar', () => {
-  it('orders system folders first and handles open, compose and drop', () => {
-    const onOpen = vi.fn();
-    const onCompose = vi.fn();
-    const onDrop = vi.fn();
-    render(
-      <Sidebar
-        t={t}
-        mailboxes={[
-          mailbox('b', null, 'Projekty'),
-          mailbox('a', null, 'Archiwalne', 0, 0),
-          mailbox('t', 'trash', 'Kosz'),
-          mailbox('i', 'inbox', 'Odebrane', 3),
-        ]}
-        current="i"
-        onOpen={onOpen}
-        onCompose={onCompose}
-        onDrop={onDrop}
-      />,
-    );
-    const names = screen.getAllByRole('listitem').map((item) => item.textContent);
-    expect(names).toEqual(['Odebrane3', 'Kosz', 'Archiwalne', 'Projekty']);
-    fireEvent.click(screen.getByText(t.compose));
+  function props(overrides: Partial<SidebarProps> = {}): SidebarProps {
+    return {
+      t,
+      module: 'mail',
+      onModule: vi.fn(),
+      available: ['mail', 'calendar', 'tasks', 'notes', 'settings'],
+      mailboxes: [
+        mailbox('b', null, 'Projekty'),
+        mailbox('f', null, 'Faktury', { parentId: 'b' }),
+        mailbox('a', null, 'Archiwalne'),
+        mailbox('t', 'trash', 'Kosz'),
+        mailbox('i', 'inbox', 'Odebrane', { unreadEmails: 3 }),
+        mailbox('d', 'drafts', 'Szkice', { totalEmails: 2 }),
+        mailbox('s', null, 'Snoozed'),
+        mailbox('n', null, 'Notes'),
+        mailbox('h', null, 'Ukryty', { isSubscribed: false }),
+      ],
+      current: 'i',
+      categories: [{ id: 'pilne', name: 'Pilne', color: 'red' }],
+      activeQuery: '',
+      onOpen: vi.fn(),
+      onCompose: vi.fn(),
+      onDrop: vi.fn(),
+      onCategory: vi.fn(),
+      onManageFolders: vi.fn(),
+      onNewFolder: vi.fn(),
+      onDropToModule: vi.fn(),
+      onDropCategory: vi.fn(),
+      ...overrides,
+    };
+  }
+
+  const dropData = (types: string[], value: string) => ({ dataTransfer: { types, getData: () => value } });
+
+  it('lists the folder tree: system folders first, children below their parent, data folders left out', () => {
+    render(<Sidebar {...props()} />);
+    const folders = screen.getByRole('navigation', { name: t.folders });
+    const names = [...folders.querySelectorAll('span.truncate')].map((node) => node.textContent);
+    expect(names).toEqual(['Odebrane', 'Szkice', 'Kosz', 'Archiwalne', 'Projekty', 'Faktury', 'Odłożone']);
+    expect(
+      within(folders)
+        .getByRole('button', { name: /Odebrane/ })
+        .getAttribute('aria-current'),
+    ).toBe('page');
+    expect(within(folders).getByRole('button', { name: /Odebrane/ }).textContent).toContain('3');
+    expect(within(folders).getByRole('button', { name: /Szkice/ }).textContent).toContain('2');
+  });
+
+  it('collapses and expands a folder with children', () => {
+    render(<Sidebar {...props()} />);
+    fireEvent.click(screen.getByRole('button', { name: `${t.collapse} Projekty` }));
+    expect(screen.queryByText('Faktury')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: `${t.expand} Projekty` }));
+    expect(screen.getByText('Faktury')).toBeTruthy();
+  });
+
+  it('opens folders, composes, switches modules and manages folders', () => {
+    const p = props();
+    render(<Sidebar {...p} />);
     fireEvent.click(screen.getByText('Kosz'));
-    expect(onCompose).toHaveBeenCalled();
-    expect(onOpen).toHaveBeenCalledWith('t');
-    const target = screen.getByText('Kosz').closest('button')!;
-    const data = (types: string[], value: string) => ({ dataTransfer: { types, getData: () => value } });
-    const over = fireEvent.dragOver(target, data(['application/x-nexus-emails'], ''));
-    expect(over).toBe(false);
-    expect(fireEvent.dragOver(target, data(['text/plain'], ''))).toBe(true);
-    fireEvent.drop(target, data(['application/x-nexus-emails'], JSON.stringify(['e1', 5])));
-    fireEvent.drop(target, data(['application/x-nexus-emails'], '{"x":1}'));
-    fireEvent.drop(target, data(['application/x-nexus-emails'], ''));
-    expect(onDrop).toHaveBeenCalledTimes(2);
-    expect(onDrop).toHaveBeenCalledWith(['e1'], 't');
+    expect(p.onOpen).toHaveBeenCalledWith('t');
+    fireEvent.click(screen.getByText(t.compose));
+    fireEvent.click(screen.getByRole('button', { name: t.calendar }));
+    fireEvent.click(screen.getByText(t.newFolder));
+    fireEvent.click(screen.getByText(t.manageFolders));
+    expect(p.onCompose).toHaveBeenCalled();
+    expect(p.onModule).toHaveBeenCalledWith('calendar');
+    expect(p.onNewFolder).toHaveBeenCalled();
+    expect(p.onManageFolders).toHaveBeenCalled();
+    expect(screen.queryByRole('button', { name: t.contacts })).toBeNull();
+    expect(screen.getByRole('button', { name: t.moduleMail }).getAttribute('aria-current')).toBe('page');
+  });
+
+  it('marks no folder as current while a search is shown', () => {
+    render(<Sidebar {...props({ activeQuery: 'label:Pilne' })} />);
+    expect(screen.getByRole('button', { name: /Odebrane/ }).getAttribute('aria-current')).toBeNull();
+  });
+
+  it('accepts messages dropped on a folder, a category, tasks and calendar', () => {
+    const p = props();
+    render(<Sidebar {...p} />);
+    const mime = 'application/x-nexus-emails';
+    const folder = screen.getByText('Kosz').closest('button')!;
+    expect(fireEvent.dragOver(folder, dropData([mime], ''))).toBe(false);
+    expect(fireEvent.dragOver(folder, dropData(['text/plain'], ''))).toBe(true);
+    fireEvent.drop(folder, dropData([mime], JSON.stringify(['e1', 5])));
+    fireEvent.drop(folder, dropData([mime], '{"x":1}'));
+    fireEvent.drop(folder, dropData([mime], ''));
+    expect(p.onDrop).toHaveBeenCalledTimes(3);
+    expect(p.onDrop).toHaveBeenNthCalledWith(1, ['e1'], 't');
+    expect(p.onDrop).toHaveBeenNthCalledWith(2, [], 't');
+
+    const category = screen.getByRole('button', { name: 'Pilne' });
+    fireEvent.drop(category, dropData([mime], JSON.stringify(['e1'])));
+    expect(p.onDropCategory).toHaveBeenCalledWith('pilne', ['e1']);
+    fireEvent.click(category);
+    expect(p.onCategory).toHaveBeenCalledWith('Pilne');
+
+    fireEvent.drop(screen.getByRole('button', { name: t.tasks }), dropData([mime], JSON.stringify(['e1'])));
+    fireEvent.drop(
+      screen.getByRole('button', { name: t.calendar }),
+      dropData([mime], JSON.stringify(['e2'])),
+    );
+    fireEvent.dragOver(screen.getByRole('button', { name: t.calendar }), dropData([mime], ''));
+    expect(p.onDropToModule).toHaveBeenNthCalledWith(1, 'tasks', ['e1']);
+    expect(p.onDropToModule).toHaveBeenNthCalledWith(2, 'calendar', ['e2']);
+  });
+
+  it('shows no folders and no categories in the other modules or without categories', () => {
+    const view = render(<Sidebar {...props({ module: 'settings' })} />);
+    expect(screen.queryByRole('navigation', { name: t.folders })).toBeNull();
+    view.unmount();
+    render(<Sidebar {...props({ categories: [] })} />);
+    expect(screen.queryByRole('navigation', { name: t.categories })).toBeNull();
   });
 });
 
 describe('theme', () => {
   it('applies and remembers the theme, tolerating missing storage', () => {
     document.documentElement.dataset['theme'] = 'midnight';
-    render(<ThemeSwitcher t={t} />);
+    render(<ThemeSwitcher labels={themeLabels(t)} />);
     const select = screen.getByRole('combobox');
     expect((select as HTMLSelectElement).value).toBe('midnight');
     expect(currentTheme()).toBe('dark');
@@ -135,431 +162,358 @@ describe('theme', () => {
     setItem.mockRestore();
     cleanup();
     document.documentElement.dataset['theme'] = 'sepia';
-    render(<ThemeSwitcher t={t} />);
+    render(<ThemeSwitcher labels={themeLabels(t)} />);
     expect((screen.getByRole('combobox') as HTMLSelectElement).value).toBe('light');
   });
 });
 
+function actions(overrides: Partial<ReaderActions> = {}): ReaderActions {
+  return {
+    archive: vi.fn(),
+    remove: vi.fn(),
+    spam: vi.fn(),
+    toggleFlag: vi.fn(),
+    setFollowUp: vi.fn(),
+    togglePin: vi.fn(),
+    markUnread: vi.fn(),
+    toggleCategory: vi.fn(),
+    snooze: vi.fn(),
+    reportPhishing: vi.fn(),
+    reply: vi.fn(),
+    forward: vi.fn(),
+    sendReceipt: vi.fn(() => Promise.resolve()),
+    ...overrides,
+  };
+}
+
+const earlier = {
+  ...email,
+  id: 'e0',
+  receivedAt: '2026-09-29T10:00:00Z',
+  from: [{ name: 'Ewa', email: 'ewa@example.com' }],
+  attachments: [],
+} as Email;
+
+function reader(thread: Email[], offline = false) {
+  return { conversation: vi.fn(() => Promise.resolve({ value: thread, offline })) };
+}
+
+function stubFetch(blocked = '0', source = 'Received: from x') {
+  const fetchMock = vi.fn((_url: unknown, init?: RequestInit) =>
+    Promise.resolve(
+      init?.method === 'HEAD'
+        ? new Response(null, { headers: { 'x-nexus-blocked-remote': blocked } })
+        : new Response(source),
+    ),
+  );
+  vi.stubGlobal('fetch', fetchMock);
+  return fetchMock;
+}
+
+function renderReader(
+  overrides: Partial<Parameters<typeof ReaderPane>[0]> = {},
+  thread: Email[] = [earlier, email],
+) {
+  const handlers = actions();
+  const view = render(
+    <ReaderPane
+      t={t}
+      email={email}
+      reader={reader(thread)}
+      accountId="acc"
+      categories={[{ id: 'pilne', name: 'Pilne', color: 'red' }]}
+      locale="pl-PL"
+      now={new Date('2026-10-11T10:00:00')}
+      online
+      receiptPolicy="ask"
+      actions={handlers}
+      {...overrides}
+    />,
+  );
+  return { handlers, view };
+}
+
 describe('reader', () => {
-  it('shows the message, loads the full body and reveals remote images on request', async () => {
-    const fetchMock = vi.fn(() =>
-      Promise.resolve(new Response(null, { headers: { 'x-nexus-blocked-remote': '2' } })),
-    );
-    vi.stubGlobal('fetch', fetchMock);
-    const handlers = {
-      onArchive: vi.fn(),
-      onDelete: vi.fn(),
-      onSpam: vi.fn(),
-      onFlag: vi.fn(),
-      onUnread: vi.fn(),
-      onReply: vi.fn(),
-      onForward: vi.fn(),
-    };
-    const earlier = { ...email, id: 'e0', from: [{ name: 'Ewa', email: 'ewa@example.com' }] } as Email;
-    const api = {
-      accountId: 'acc',
-      emails: vi.fn(() => Promise.resolve({ list: [email] } as never)),
-      conversation: vi.fn(() => Promise.resolve([earlier, email])),
-    };
+  it('shows the conversation with the newest message open and the earlier ones collapsed', async () => {
+    stubFetch('2');
     document.documentElement.dataset['theme'] = 'dark';
-    render(<ReaderPane t={t} email={email} api={api} {...handlers} />);
+    renderReader();
     expect(screen.getByRole('heading', { name: 'Plan' })).toBeTruthy();
-    expect(screen.getByTitle('Plan').getAttribute('src')).toBe('/api/render?account=acc&email=e1&theme=dark');
     await screen.findByText('plik.pdf');
-    await screen.findByText(t.showImages);
-    expect(await screen.findByText(`${t.conversation} (2)`)).toBeTruthy();
-    expect(screen.getByText('Ewa <ewa@example.com>')).toBeTruthy();
-    expect(api.conversation).toHaveBeenCalledWith(email.threadId);
-    fireEvent.click(screen.getByText(t.reply));
-    fireEvent.click(screen.getByText(t.replyAll));
-    fireEvent.click(screen.getByText(t.forward));
-    for (const label of [t.archive, t.spam, t.delete, t.flag, t.markUnread])
-      fireEvent.click(screen.getByText(label));
-    expect(handlers.onReply).toHaveBeenCalledWith(email, true);
-    expect(handlers.onForward).toHaveBeenCalledWith(email);
-    expect(handlers.onArchive).toHaveBeenCalled();
-    expect(handlers.onUnread).toHaveBeenCalled();
-    fireEvent.click(screen.getByText(t.showImages));
+    expect(screen.getByText('20 KB')).toBeTruthy();
+    const frames = screen.getAllByTitle('Plan');
+    expect(frames).toHaveLength(1);
+    expect(frames[0]!.getAttribute('src')).toBe('/api/render?account=acc&email=e1&theme=dark');
+    const earlierButton = screen.getByRole('button', { name: /Ewa <ewa@example.com>/ });
+    expect(earlierButton.getAttribute('aria-expanded')).toBe('false');
+    fireEvent.click(earlierButton);
+    expect(earlierButton.getAttribute('aria-expanded')).toBe('true');
+    expect(screen.getAllByTitle('Plan')).toHaveLength(2);
+    fireEvent.click(earlierButton);
+    expect(screen.getAllByTitle('Plan')).toHaveLength(1);
+    fireEvent.click(screen.getByText(t.expandAll));
+    expect(screen.getAllByTitle('Plan')).toHaveLength(2);
+    fireEvent.click(screen.getByText(t.collapseAll));
+    expect(screen.getAllByTitle('Plan')).toHaveLength(1);
+    expect(screen.getAllByRole('button', { name: t.reply }).length).toBeGreaterThan(1);
+  });
+
+  it('reveals remote images only on request', async () => {
+    stubFetch('2');
+    renderReader({}, [email]);
+    fireEvent.click(await screen.findByText(t.showImages));
     expect(screen.getByTitle('Plan').getAttribute('src')).toContain('&remote=1');
     await waitFor(() => {
       expect(screen.queryByText(t.showImages)).toBeNull();
     });
-    vi.unstubAllGlobals();
   });
 
-  it('handles a message without subject, copies, attachments or blocked images', async () => {
+  it('acts on the open message from the toolbar', async () => {
+    stubFetch();
+    const { handlers } = renderReader(
+      { email: { ...email, keywords: { $flagged: true, $pinned: true } } as Email },
+      [email],
+    );
+    await screen.findByText('plik.pdf');
+    const toolbar = screen.getByRole('toolbar', { name: t.messageActions });
+    for (const label of [
+      t.reply,
+      t.replyAll,
+      t.forward,
+      t.archive,
+      t.spam,
+      t.delete,
+      t.flag,
+      t.unpin,
+      t.markUnread,
+    ])
+      fireEvent.click(within(toolbar).getByRole('button', { name: label }));
+    expect(handlers.reply).toHaveBeenNthCalledWith(1, email, false);
+    expect(handlers.reply).toHaveBeenNthCalledWith(2, email, true);
+    expect(handlers.forward).toHaveBeenCalledWith(email);
+    for (const name of ['archive', 'spam', 'remove', 'toggleFlag', 'togglePin', 'markUnread'] as const)
+      expect(handlers[name]).toHaveBeenCalledTimes(1);
+    expect(within(toolbar).getByRole('button', { name: t.flag }).getAttribute('aria-pressed')).toBe('true');
+  });
+
+  it('sets a follow-up from the menu, with a chosen date, and clears it', async () => {
+    stubFetch();
+    const { handlers } = renderReader({ email: { ...email, keywords: { $flagged: true } } as Email }, [
+      email,
+    ]);
+    await screen.findByText('plik.pdf');
+    const choose = (menu: string, item: string) => {
+      fireEvent.click(screen.getByRole('button', { name: menu }));
+      fireEvent.click(screen.getByRole('menuitem', { name: item }));
+    };
+    choose(t.followUp, t.followToday);
+    choose(t.followUp, t.followTomorrow);
+    choose(t.followUp, t.followNextWeek);
+    choose(t.followUp, t.followNone);
+    expect(vi.mocked(handlers.setFollowUp).mock.calls.map((call) => call[0])).toEqual([
+      '2026-10-11',
+      '2026-10-12',
+      '2026-10-18',
+      null,
+    ]);
+    choose(t.followUp, t.followPick);
+    fireEvent.change(screen.getByLabelText(t.followDate), { target: { value: '2026-10-20' } });
+    fireEvent.click(screen.getByRole('button', { name: t.save }));
+    expect(handlers.setFollowUp).toHaveBeenLastCalledWith('2026-10-20');
+    expect(screen.queryByLabelText(t.followDate)).toBeNull();
+    choose(t.followUp, t.followPick);
+    fireEvent.click(screen.getByRole('button', { name: t.cancel }));
+    expect(screen.queryByLabelText(t.followDate)).toBeNull();
+  });
+
+  it('assigns categories and snoozes from menus', async () => {
+    stubFetch();
+    const { handlers } = renderReader({ now: new Date('2026-10-12T10:00:00') }, [email]);
+    await screen.findByText('plik.pdf');
+    fireEvent.click(screen.getByRole('button', { name: t.categories }));
+    fireEvent.click(screen.getByRole('menuitemcheckbox', { name: 'Pilne' }));
+    expect(handlers.toggleCategory).toHaveBeenCalledWith('pilne');
+    fireEvent.click(screen.getByRole('button', { name: t.snooze }));
+    fireEvent.click(screen.getAllByRole('menuitem')[1]!);
+    const at = vi.mocked(handlers.snooze).mock.calls[0]![0];
+    expect(at).toBeInstanceOf(Date);
+    expect(at.getDate()).toBe(13);
+  });
+
+  it('prints, shows the source, downloads the message and reports phishing from the more menu', async () => {
+    const fetchMock = stubFetch('0', 'Received: from mx\nSubject: Plan');
+    const open = vi.spyOn(window, 'open').mockReturnValue(null);
+    const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => undefined);
+    const { handlers } = renderReader({}, [email]);
+    await screen.findByText('plik.pdf');
+    const more = (item: string) => {
+      fireEvent.click(screen.getByRole('button', { name: t.more }));
+      fireEvent.click(screen.getByRole('menuitem', { name: item }));
+    };
+    more(t.print);
+    expect(open.mock.calls[0]![0]).toBe('/api/render?account=acc&email=e1&print=1&lang=pl');
+    more(t.downloadEml);
+    expect(click).toHaveBeenCalled();
+    more(t.reportPhishing);
+    expect(handlers.reportPhishing).toHaveBeenCalled();
+    more(t.viewSource);
+    expect(await screen.findByText(/Received: from mx/)).toBeTruthy();
+    expect(
+      fetchMock.mock.calls.some(([url]) => String(url).includes('/jmap/download/acc/b1/message.eml')),
+    ).toBe(true);
+    fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' });
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
+  it('offers a task and an event of the message when the account has a calendar, and the assistant when present', async () => {
+    stubFetch();
+    const createTask = vi.fn();
+    const createEvent = vi.fn();
+    const assistant = vi.fn<(emails: Email[]) => void>();
+    renderReader({ actions: actions({ createTask, createEvent, assistant }) }, [earlier, email]);
+    await screen.findByText('plik.pdf');
+    const more = (item: string) => {
+      fireEvent.click(screen.getByRole('button', { name: t.more }));
+      fireEvent.click(screen.getByRole('menuitem', { name: item }));
+    };
+    more(t.createTask);
+    more(t.createEvent);
+    more(t.assistant);
+    expect(createTask).toHaveBeenCalled();
+    expect(createEvent).toHaveBeenCalled();
+    expect(assistant.mock.calls[0]![0].map((message) => message.id)).toEqual(['e0', 'e1']);
+  });
+
+  it('warns about a sender that may be forged and lets the reader report it', async () => {
+    stubFetch();
+    const forged = { ...email, 'header:Authentication-Results:asText:all': ['mx; dmarc=fail'] } as Email;
+    const { handlers } = renderReader({ email: forged }, [forged]);
+    const alert = await screen.findByRole('alert');
+    expect(within(alert).getByText(t.warnTitle)).toBeTruthy();
+    expect(within(alert).getByText(t.warnDmarc)).toBeTruthy();
+    fireEvent.click(within(alert).getByRole('button', { name: t.reportPhishing }));
+    expect(handlers.reportPhishing).toHaveBeenCalled();
+  });
+
+  it('shows importance and a reply address that differs from the sender', async () => {
+    stubFetch();
+    const urgent = {
+      ...email,
+      replyTo: [{ name: null, email: 'inny@example.com' }],
+      'header:Importance:asText': 'High',
+    } as Email;
+    renderReader({ email: urgent }, [urgent]);
+    expect(await screen.findByText(t.importanceHigh)).toBeTruthy();
+    expect(screen.getByText(`${t.replyTo}: inny@example.com`)).toBeTruthy();
+    cleanup();
+    const low = { ...email, 'header:X-Priority:asText': '5' } as Email;
+    renderReader({ email: low }, [low]);
+    expect(await screen.findByText(t.importanceLow)).toBeTruthy();
+  });
+
+  it('asks for a read receipt, sends it on request, declines, or answers on its own', async () => {
+    stubFetch();
+    const asked = { ...email, 'header:Disposition-Notification-To:asText': 'anna@example.com' } as Email;
+    const view = renderReader({}, [asked]);
+    fireEvent.click(await screen.findByRole('button', { name: t.receiptSend }));
+    expect(view.handlers.sendReceipt).toHaveBeenCalledWith(asked);
+    expect(screen.queryByText(t.receiptRequested)).toBeNull();
+    cleanup();
+
+    const refusing = vi.fn(() => Promise.reject(new Error('no')));
+    renderReader({ actions: actions({ sendReceipt: refusing }) }, [asked]);
+    fireEvent.click(await screen.findByRole('button', { name: t.receiptSend }));
+    expect((await screen.findByRole('alert')).textContent).toBe(t.receiptFailed);
+    expect(refusing).toHaveBeenCalled();
+    cleanup();
+
+    renderReader({}, [asked]);
+    fireEvent.click(await screen.findByRole('button', { name: t.receiptDecline }));
+    expect(screen.queryByText(t.receiptRequested)).toBeNull();
+    cleanup();
+
+    const automatic = renderReader({ receiptPolicy: 'always' }, [asked]);
+    await waitFor(() => {
+      expect(automatic.handlers.sendReceipt).toHaveBeenCalledTimes(1);
+    });
+    expect(screen.queryByText(t.receiptRequested)).toBeNull();
+    cleanup();
+
+    const never = renderReader({ receiptPolicy: 'never' }, [asked]);
+    await screen.findByText('plik.pdf');
+    expect(screen.queryByText(t.receiptRequested)).toBeNull();
+    expect(never.handlers.sendReceipt).not.toHaveBeenCalled();
+    cleanup();
+
+    const sentAlready = { ...asked, keywords: { $mdnsent: true } } as Email;
+    renderReader({}, [sentAlready]);
+    await screen.findByText('plik.pdf');
+    expect(screen.queryByText(t.receiptRequested)).toBeNull();
+  });
+
+  it('says so when it reads the saved copy, and when the message cannot be read at all', async () => {
+    stubFetch();
+    renderReader({ reader: reader([email], true) }, [email]);
+    expect(await screen.findByText(t.readingOffline)).toBeTruthy();
+    cleanup();
+    renderReader({ reader: { conversation: vi.fn(() => Promise.reject(new Error('x'))) } });
+    expect((await screen.findByRole('alert')).textContent).toBe(t.messageUnavailable);
+  });
+
+  it('renders the saved message itself when the server cannot be reached', async () => {
     vi.stubGlobal(
       'fetch',
-      vi.fn(() => Promise.resolve(new Response(null))),
+      vi.fn(() => Promise.reject(new TypeError('offline'))),
     );
-    const bare = {
+    const stored = {
       ...email,
-      subject: null,
-      cc: null,
-      from: null,
-      to: null,
-      attachments: [{ ...email.attachments[0], name: null, blobId: null }],
+      htmlBody: [
+        {
+          partId: 'h',
+          type: 'text/html',
+          blobId: null,
+          size: 1,
+          name: null,
+          charset: null,
+          disposition: null,
+          cid: null,
+        },
+      ],
+      bodyValues: { h: { value: '<p>Z kopii</p><img src="https://x.example/p.png">' } },
     } as unknown as Email;
-    const empty = {
-      accountId: 'acc',
-      emails: vi.fn(() => Promise.resolve({ list: [] } as never)),
-      conversation: vi.fn(() => Promise.resolve([bare])),
-    };
-    const noop = vi.fn();
-    const props = {
-      t,
-      onArchive: noop,
-      onDelete: noop,
-      onSpam: noop,
-      onFlag: noop,
-      onUnread: noop,
-      onReply: noop,
-      onForward: noop,
-    };
-    const view = render(<ReaderPane {...props} email={bare} api={empty} />);
-    expect(screen.getByRole('heading').textContent).toBe(t.noSubject);
+    renderReader({}, [stored]);
     await waitFor(() => {
-      expect(empty.emails).toHaveBeenCalled();
+      expect(screen.getByTitle('Plan').getAttribute('srcdoc')).toContain('Z kopii');
     });
-    fireEvent.click(screen.getByText(t.reply));
-    fireEvent.click(screen.getByText(t.replyAll));
-    fireEvent.click(screen.getByText(t.forward));
-    expect(noop).not.toHaveBeenCalled();
-    // Switching messages before the previous one loaded ignores the stale answer.
-    const full = {
-      accountId: 'acc',
-      emails: vi.fn(() => Promise.resolve({ list: [bare] } as never)),
-      conversation: vi.fn(() => Promise.resolve([])),
-    };
-    view.rerender(<ReaderPane {...props} email={{ ...bare, id: 'e2' }} api={full} />);
-    view.rerender(<ReaderPane {...props} email={{ ...bare, id: 'e3' }} api={full} />);
-    expect(await screen.findByText('application/pdf')).toBeTruthy();
-    expect(screen.getByText('application/pdf').getAttribute('href')).toBe(
-      '/jmap/download/acc//attachment?accept=application%2Fpdf',
-    );
-    expect(screen.queryByText(t.conversation, { exact: false })).toBeNull();
-    view.unmount();
-    vi.unstubAllGlobals();
-  });
-
-  it('extracts plain text or falls back to the preview', () => {
-    expect(bodyText(email)).toBe('Cześć');
-    expect(bodyText({ ...email, textBody: [{ partId: null } as never, { partId: '9' } as never] })).toBe(
-      'podgląd',
-    );
-  });
-});
-
-describe('signature', () => {
-  it('goes under the new text and above the quote, only when set', () => {
-    expect(withSignature('\n\n> cytat', 'Jan Kowalski\nDanaco')).toBe(
-      '\n\n-- \nJan Kowalski\nDanaco\n\n> cytat',
-    );
-    expect(withSignature('', '  ')).toBe('');
-  });
-
-  it('is added when the composer opens with the first identity', async () => {
-    const identity = {
-      id: 'i1',
-      name: 'Jan',
-      email: 'jan@example.com',
-      replyTo: null,
-      bcc: null,
-      textSignature: 'Jan',
-      htmlSignature: '',
-      mayDelete: false,
-    };
-    render(
-      <ComposePanel
-        t={t}
-        seed={{}}
-        composer={{} as never}
-        identities={() => Promise.resolve([identity])}
-        onClose={vi.fn()}
-        onSent={vi.fn()}
-        onUndone={vi.fn()}
-      />,
-    );
-    await waitFor(() => {
-      expect((screen.getByRole('textbox', { name: t.compose }) as HTMLTextAreaElement).value).toBe(
-        '\n\n-- \nJan',
-      );
-    });
-  });
-});
-
-describe('attachments', () => {
-  it('uploads, lists and removes attachments and reports failed uploads', async () => {
-    const identity = {
-      id: 'i1',
-      name: 'Jan',
-      email: 'jan@example.com',
-      replyTo: null,
-      bcc: null,
-      textSignature: '',
-      htmlSignature: '',
-      mayDelete: false,
-    };
-    let failures = 1;
-    const upload = vi.fn((file: File) =>
-      file.name === 'zly.bin' && failures-- > 0
-        ? Promise.reject(new Error('too large'))
-        : Promise.resolve({ blobId: `b-${file.name}`, type: 'text/plain', name: file.name, size: file.size }),
-    );
-    const send = vi.fn(() => Promise.resolve({ submissionId: 's', releaseAt: new Date() }));
-    render(
-      <ComposePanel
-        t={t}
-        seed={{}}
-        composer={{ saveDraft: vi.fn(), send, undo: vi.fn() } as never}
-        identities={() => Promise.resolve([identity])}
-        onClose={vi.fn()}
-        onSent={vi.fn()}
-        onUndone={vi.fn()}
-        upload={upload}
-      />,
-    );
-    await screen.findByText('Jan <jan@example.com>');
-    const picker = screen.getByLabelText(t.attach);
-    fireEvent.change(picker, { target: { files: [new File(['a'], 'a.txt'), new File(['b'], 'b.txt')] } });
-    expect(await screen.findByText('a.txt')).toBeTruthy();
-    expect(screen.getByText('b.txt')).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: `${t.removeAttachment} a.txt` }));
-    expect(screen.queryByText('a.txt')).toBeNull();
-    fireEvent.change(picker, { target: { files: [new File(['x'], 'zly.bin')] } });
-    expect((await screen.findByRole('alert')).textContent).toContain(t.attachFailed);
-    fireEvent.click(screen.getByRole('button', { name: t.retry }));
-    expect(await screen.findByText('zly.bin')).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: `${t.removeAttachment} zly.bin` }));
-    fireEvent.change(picker, { target: { files: null } });
-
-    fireEvent.change(screen.getAllByRole('textbox')[0]!, { target: { value: 'anna@example.com' } });
-    fireEvent.click(screen.getByText(t.send));
-    await waitFor(() => {
-      expect(send).toHaveBeenCalled();
-    });
-    expect((send.mock.calls[0] as unknown as [{ attachments: unknown[] }])[0].attachments).toEqual([
-      { blobId: 'b-b.txt', type: 'text/plain', name: 'b.txt', size: 1 },
-    ]);
-  });
-});
-
-describe('compose', () => {
-  const identities: Identity[] = [
-    {
-      id: 'i1',
-      name: 'Jan',
-      email: 'jan@example.com',
-      replyTo: null,
-      bcc: null,
-      textSignature: '',
-      htmlSignature: '',
-      mayDelete: false,
-    },
-  ];
-
-  it('seeds new messages, replies and forwards', () => {
-    expect(seedFields({}, 'i1')).toEqual({
-      identityId: 'i1',
-      to: '',
-      cc: '',
-      bcc: '',
-      subject: '',
-      text: '',
-    });
-    const reply = seedFields({ replyTo: email, all: true, own: ['jan@example.com'] }, 'i1');
-    expect(reply).toMatchObject({
-      to: 'Anna <anna@example.com>',
-      cc: 'ola@example.com',
-      subject: 'Re: Plan',
-      inReplyTo: ['<m1@x>'],
-    });
-    expect(reply.text).toContain('> Cześć');
-    expect(seedFields({ replyTo: email }, 'i1').cc).toBe('');
-    const forward = seedFields({ forward: email }, 'i1');
-    expect(forward.subject).toBe('Fwd: Plan');
-    expect(forward.text).toContain('From: Anna <anna@example.com>');
-  });
-
-  function composerDouble(fail = false, undone = true) {
-    return {
-      saveDraft: vi.fn(() => Promise.resolve('d1')),
-      send: vi.fn(() =>
-        fail
-          ? Promise.reject(new Error('x'))
-          : Promise.resolve({ submissionId: 's1', releaseAt: new Date() }),
-      ),
-      undo: vi.fn(() => Promise.resolve(undone)),
-    };
-  }
-
-  it('validates, autosaves, sends with undo and schedules', async () => {
-    vi.useFakeTimers({ shouldAdvanceTime: true });
-    const composer = composerDouble();
-    const onClose = vi.fn();
-    const onSent = vi.fn();
-    const onUndone = vi.fn();
-    const load = () => Promise.resolve(identities);
-    render(
-      <ComposePanel
-        t={t}
-        seed={{}}
-        composer={composer as never}
-        identities={load}
-        onClose={onClose}
-        onSent={onSent}
-        onUndone={onUndone}
-      />,
-    );
-    await screen.findByText('Jan <jan@example.com>');
-    fireEvent.click(screen.getByText(t.send));
-    expect(screen.getByRole('alert').textContent).toBe(t.recipientsInvalid);
-    const [to] = screen.getAllByRole('textbox');
-    fireEvent.change(to!, { target: { value: 'zly' } });
-    fireEvent.submit(screen.getByText(t.send).closest('form')!);
-    expect(screen.getByRole('alert').textContent).toContain('zly');
-    fireEvent.change(to!, { target: { value: 'anna@example.com' } });
-    fireEvent.change(screen.getAllByRole('textbox')[3]!, { target: { value: 'Temat' } });
-    await vi.advanceTimersByTimeAsync(2500);
-    expect(composer.saveDraft).toHaveBeenCalled();
-    await screen.findByText(t.draftSaved);
-    fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Enter', ctrlKey: true });
-    await waitFor(() => {
-      expect(onSent).toHaveBeenCalled();
-    });
-    expect(onClose).toHaveBeenCalled();
-    const undo = onSent.mock.calls[0]![0] as () => void;
-    undo();
-    await waitFor(() => {
-      expect(onUndone).toHaveBeenCalled();
-    });
-    fireEvent.change(screen.getByLabelText(t.sendLater), { target: { value: '2026-10-01T09:00' } });
-    expect(composer.send).toHaveBeenCalledTimes(1);
-    fireEvent.click(screen.getByText(t.schedule));
-    await waitFor(() => {
-      expect(composer.send).toHaveBeenCalledTimes(2);
-    });
-    expect(composer.send.mock.calls[1]).toEqual([expect.anything(), 'i1', new Date('2026-10-01T09:00')]);
-    fireEvent.change(screen.getByLabelText(t.sendLater), { target: { value: '' } });
-    expect(screen.getByText(t.send)).toBeTruthy();
-    fireEvent.change(screen.getByRole('combobox'), { target: { value: 'i1' } });
-    fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' });
-    fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Enter' });
-    fireEvent.click(screen.getByText(t.discard));
-    expect(onClose).toHaveBeenCalledTimes(4);
-    vi.useRealTimers();
-  });
-
-  it('reports failed sending, failed undo and autosave of invalid forms', async () => {
-    vi.useFakeTimers({ shouldAdvanceTime: true });
-    const composer = composerDouble(true, false);
-    const onSent = vi.fn();
-    render(
-      <ComposePanel
-        t={t}
-        seed={{ forward: email }}
-        composer={composer as never}
-        identities={() => Promise.resolve([])}
-        onClose={vi.fn()}
-        onSent={onSent}
-        onUndone={vi.fn()}
-      />,
-    );
-    fireEvent.change(screen.getAllByRole('textbox')[0]!, { target: { value: 'anna@example.com' } });
-    await vi.advanceTimersByTimeAsync(2500);
-    expect(composer.saveDraft).not.toHaveBeenCalled();
-    fireEvent.click(screen.getByText(t.send));
-    expect(screen.getByRole('alert').textContent).toBe(t.recipientsInvalid);
+    expect(screen.getByTitle('Plan').getAttribute('srcdoc')).not.toContain('x.example/p.png');
     cleanup();
-    render(
-      <ComposePanel
-        t={t}
-        seed={{}}
-        composer={composer as never}
-        identities={() => Promise.resolve(identities)}
-        onClose={vi.fn()}
-        onSent={onSent}
-        onUndone={vi.fn()}
-      />,
-    );
-    await screen.findByText('Jan <jan@example.com>');
-    fireEvent.change(screen.getAllByRole('textbox')[0]!, { target: { value: 'anna@example.com' } });
-    fireEvent.click(screen.getByText(t.send));
-    expect(await screen.findByText(t.sendFailed)).toBeTruthy();
-    const ok = composerDouble(false, false);
-    const onUndone = vi.fn();
-    cleanup();
-    render(
-      <ComposePanel
-        t={t}
-        seed={{}}
-        composer={ok as never}
-        identities={() => Promise.resolve(identities)}
-        onClose={vi.fn()}
-        onSent={onSent}
-        onUndone={onUndone}
-      />,
-    );
-    await screen.findByText('Jan <jan@example.com>');
-    fireEvent.change(screen.getAllByRole('textbox')[0]!, { target: { value: 'anna@example.com' } });
-    fireEvent.click(screen.getByText(t.send));
+    renderReader({}, [email]);
     await waitFor(() => {
-      expect(onSent).toHaveBeenCalled();
+      expect(screen.getByTitle('Plan').getAttribute('srcdoc')).toContain('Cześć');
     });
-    (onSent.mock.calls[0]![0] as () => void)();
-    await waitFor(() => {
-      expect(ok.undo).toHaveBeenCalled();
-    });
-    expect(onUndone).not.toHaveBeenCalled();
-    vi.useRealTimers();
   });
-});
 
-describe('address suggestions', () => {
-  it('formats contact addresses and offers them while typing a recipient', async () => {
-    const { suggestAddresses } = await import('./mail-app');
-    const contacts = {
-      search: vi.fn(() =>
-        Promise.resolve([
-          {
-            id: 'c1',
-            addressBookIds: {},
-            name: { full: 'Anna Nowak' },
-            emails: { e: { address: 'anna@example.com' } },
-          },
-          { id: 'c2', addressBookIds: {}, emails: { e: { address: 'biuro@example.com' } } },
-          { id: 'c3', addressBookIds: {} },
-        ]),
-      ),
-    };
-    expect(await suggestAddresses(contacts, 'an')).toEqual([
-      'Anna Nowak <anna@example.com>',
-      'biuro@example.com',
-    ]);
+  it('shows a back button on narrow screens and offers no print or source offline', async () => {
+    stubFetch();
+    const onBack = vi.fn();
+    renderReader({ onBack, online: false }, [email]);
+    fireEvent.click(await screen.findByRole('button', { name: t.back }));
+    expect(onBack).toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: t.more }));
+    expect(screen.getByRole('menuitem', { name: t.print }).hasAttribute('disabled')).toBe(true);
+    expect(screen.getByRole('menuitem', { name: t.viewSource }).hasAttribute('disabled')).toBe(true);
+  });
 
-    const suggest = vi.fn(() => Promise.resolve(['Anna Nowak <anna@example.com>']));
-    const view = render(
-      <ComposePanel
-        t={t}
-        seed={{}}
-        composer={{ saveDraft: vi.fn(), send: vi.fn(), undo: vi.fn() } as never}
-        identities={() => Promise.resolve([])}
-        onClose={vi.fn()}
-        onSent={vi.fn()}
-        onUndone={vi.fn()}
-        suggest={suggest}
-      />,
-    );
-    const to = screen.getAllByRole('combobox')[1]!;
-    fireEvent.change(to, { target: { value: 'x@example.com, a' } });
-    expect(suggest).not.toHaveBeenCalled();
-    fireEvent.change(to, { target: { value: 'x@example.com, an' } });
-    expect(suggest).toHaveBeenCalledWith('an');
-    await waitFor(() => {
-      expect(view.container.querySelector('#nm-contacts option')?.getAttribute('value')).toBe(
-        'Anna Nowak <anna@example.com>',
-      );
-    });
-    view.unmount();
+  it('lists categories and the follow-up date of the message', async () => {
+    stubFetch();
+    const marked = { ...email, keywords: { '$label-pilne': true, '$due-2026-10-01': true } } as Email;
+    renderReader({ email: marked }, [marked]);
+    await screen.findByText('plik.pdf');
+    expect(screen.getAllByText('Pilne').length).toBeGreaterThan(0);
+    expect(screen.getByText(`${t.followOverdue} 2026-10-01`)).toBeTruthy();
+    cleanup();
+    const upcoming = { ...email, keywords: { '$due-2026-12-01': true } } as Email;
+    renderReader({ email: upcoming }, [upcoming]);
+    expect(await screen.findByText(`${t.followDue} 2026-12-01`)).toBeTruthy();
   });
 });

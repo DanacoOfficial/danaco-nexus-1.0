@@ -1,0 +1,78 @@
+.app-shell {
+  display: grid;
+  grid-template-columns: 11rem minmax(0, 1fr) auto;
+  height: 100%;
+  background: var(--nm-theme-bg-canvas);
+}
+
+.app-shell-nav {
+  display: flex;
+  flex-direction: column;
+  gap: var(--nm-space-1);
+  padding: var(--nm-space-3);
+  border-inline-end: 1px solid var(--nm-theme-border-default);
+  background: var(--nm-theme-bg-subtle);
+}
+
+.app-shell-brand {
+  padding: var(--nm-space-2) var(--nm-space-3) var(--nm-space-4);
+}
+
+.app-shell-product {
+  font-weight: 600;
+  color: var(--nm-theme-text-primary);
+}
+
+.app-shell-module {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: var(--nm-size-control-lg);
+  padding: 0 var(--nm-space-3);
+  border: 0;
+  border-radius: var(--nm-radius-md);
+  background: transparent;
+  color: var(--nm-theme-text-primary);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.app-shell-module:hover {
+  background: var(--nm-theme-bg-hover);
+}
+
+.app-shell-module[aria-current='page'] {
+  background: var(--nm-theme-bg-selected);
+  color: var(--nm-theme-text-accent);
+  font-weight: var(--nm-font-weight-semibold);
+}
+
+.app-shell-spacer {
+  flex: 1;
+}
+
+.app-shell-main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+.app-shell-offline {
+  margin: 0;
+  padding: var(--nm-space-2) var(--nm-space-4);
+  background: var(--nm-theme-bg-warning-subtle);
+  color: var(--nm-theme-text-warning);
+  font-size: var(--nm-font-size-sm);
+}
+
+.app-shell-view {
+  flex: 1;
+  min-height: 0;
+}
+
+.app-shell-assistant {
+  width: 24rem;
+  min-height: 0;
+}
