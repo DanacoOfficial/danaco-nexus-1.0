@@ -1,38 +1,36 @@
-# Disaster Recovery
+# Odtwarzanie po awarii
 
-## Cele
+## Stan
 
-| Parametr | Wartość | Jak osiągnięty |
+Produkcja Nexus Mail nie ma kopii zapasowych (decyzja właściciela z 11.10.2026; `infrastruktura/backup/README.md`). Nie ma więc
+celu RPO ani RTO z kopii: po utracie danych produkcji odtworzenie z kopii nie jest możliwe. Powrót do poprzedniej wersji
+*aplikacji* zapewnia punkt przywracania wydań (`cofnij.sh nexus-mail 1`), a nie dane.
+
+| Co | Zabezpieczenie | Czego nie chroni |
 |---|---|---|
-| RPO | 1 h | kopia co godzinę (`backup/backup.sh`), wysyłana poza host |
-| RTO | 30 min | nowy host z Terraform (~5 min), obrazy z rejestru, `backup/restore.sh`, `--wait` do zdrowia |
-| Poczta przychodząca w czasie awarii | bez strat | nadawcy ponawiają doręczenie do 5 dni (RFC 5321); MX wskazuje ten sam host |
-
-## Co jest w kopii
-
-Bazy `control`, `admin` (`pg_dump -Fc`), wolumen Stalwarta (skrzynki, kolejka, ustawienia —
-RocksDB, archiwum przy wstrzymanym kontenerze), sekrety, certyfikat SMTP/IMAP i klucze DKIM; sumy
-SHA-256 sprawdzane przed odtworzeniem. Poza kopią: obrazy (rejestr), konfiguracja (repozytorium
-`nexus-mail-infra`), stan Terraform (zdalny backend operatora).
+| Wersja aplikacji | poprzednia wersja produkcji zostaje do następnej zmiany; powrót jednym poleceniem | danych baz i poczty |
+| Poczta przychodząca w czasie awarii | nadawcy ponawiają doręczenie do 5 dni (RFC 5321), MX wskazuje ten sam host | poczty już doręczonej i skrzynek |
+| Konfiguracja serwera poczty | plan generowany z repozytorium (`serwer/stalwart/environments/host-production.json`), nakładany idempotentnie | wiadomości i kont zapisanych w serwerze |
+| Domeny i klucze DKIM | klucze w `/etc/danaco/secrets`, rekordy w repozytorium DNS | |
 
 ## Scenariusze
 
-**Utrata hosta** — `terraform apply` (ten sam adres IP, jeśli zachowany jako primary IP — rDNS i reputacja
-zostają), `make images` lub pobranie obrazów, skopiowanie ostatniej kopii, `backup/restore.sh <kopia>`.
-Gdy IP jest nowe: zaktualizować A/AAAA i PTR, rozpocząć rozgrzewanie (`dokumentacja/deployment.md`, krok 4).
+**Uszkodzenie wersji aplikacji** — `cofnij.sh nexus-mail 1`; kontrola `scenariusz_poczty.py --dym`.
 
-**Uszkodzenie bazy jednej usługi** — `backup/restore.sh` odtwarza całość; dla jednej bazy:
-`dc exec -T postgres pg_restore -U nexus -d <baza> --clean --if-exists --no-owner < <kopia>/<baza>.dump`.
+**Utrata hosta lub danych serwera poczty** — dane poczty i baz `control`, `admin` nie dają się odtworzyć. Odbudowa: host z repozytorium,
+`nexus/deploy/poczta/zastosuj.sh --recovery`, `zaloz-etap.sh`, wydanie, ponowne założenie domen (`POST /v1/domains`) i skrzynek;
+użytkownicy synchronizują klientów od zera, a wiadomości z okna awarii dostarczą ponownie nadawcy. Gdy adres IP jest nowy: A/AAAA i PTR
+oraz rozgrzewanie od początku (`dokumentacja/deployment.md`, rozdział 3).
 
-**Uszkodzenie danych Stalwarta** — zatrzymać `stalwart`, odtworzyć wolumen z `stalwart.tar.gz` (jak
-w `restore.sh`), uruchomić; wiadomości z okna od ostatniej kopii nadawcy dostarczą ponownie, poczta
-wysłana w tym oknie jest w skrzynkach „Wysłane” klientów offline (synchronizacja JMAP).
+**Wyciek sekretu** — rotacja według `dokumentacja/operations.md`; wyciek `mail_token_signing_key` wymaga nowego klucza bez
+`MAIL_TOKEN_PREVIOUS_KEY` (stare tokeny poczty przestają działać od razu).
 
-**Wyciek sekretu** — rotacja według `dokumentacja/operations.md`; wyciek `mail_token_signing_key` wymaga nowego klucza
-bez `MAIL_TOKEN_PREVIOUS_KEY` (stare tokeny poczty przestają działać od razu).
+## Decyzja do przeglądu
+
+Brak kopii oznacza akceptację ryzyka utraty poczty użytkowników po awarii dysku. Jeśli właściciel zmieni decyzję, wymaga to zatwierdzonej
+automatyzacji kopii (poza zakresem tej dokumentacji); narzędzie ręczne do zrzutu stosu lokalnego pozostaje w `infrastruktura/backup`.
 
 ## Test odtworzenia
 
-`infrastruktura/scripts/smoke.sh` przy każdej zmianie wdrożenia i co kwartał na kopii produkcyjnej:
-czysty projekt, `up --wait`, znacznik w każdej bazie, kopia, `down --volumes`, odtworzenie, porównanie.
-Wynik ostatniego testu: `dokumentacja/wydajnosc/odtworzenie.md`.
+`infrastruktura/scripts/smoke.sh` sprawdza na izolowanym projekcie Compose start stosu i odtworzenie baz ze zrzutu narzędzia ręcznego;
+nie dotyczy produkcji. Wynik: `dokumentacja/wydajnosc/odtworzenie.md`.

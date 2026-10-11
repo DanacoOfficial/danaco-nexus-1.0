@@ -1,42 +1,45 @@
 # Diagramy sekwencji
 
-## Rejestracja i utworzenie skrzynki
+## Konto Home i utworzenie skrzynki
 
 ```mermaid
 sequenceDiagram
   actor U as Użytkownik
-  participant C as Account Center (BFF)
-  participant A as Nexus Accounts
+  participant C as Ustawienia poczty (BFF)
+  participant H as Nexus Home
   participant P as control-plane
   participant S as Stalwart
-  U->>A: formularz rejestracji + CAPTCHA
-  A->>S: e-mail weryfikacyjny (SMTP 587, no-reply@)
-  S-->>U: wiadomość z linkiem
-  U->>A: potwierdzenie adresu
-  U->>C: logowanie (OIDC, PKCE)
-  C->>A: kod → tokeny (urn:nexus:control-plane, urn:nexus:accounts)
+  U->>H: rejestracja i potwierdzenie adresu (konto Home)
+  U->>C: GET /ustawienia
+  C-->>U: przekierowanie do Home (OIDC, PKCE)
+  U->>H: logowanie
+  H-->>C: kod → tokeny (odbiorca nexus-mail)
   U->>C: wybór adresu w domenie samoobsługowej
-  C->>P: POST /v1/me/mailboxes (token użytkownika)
+  C->>P: POST /v1/me/mailboxes (token Home)
   P->>S: utworzenie konta (API zarządzania, klucz API)
   P-->>C: skrzynka + adres
   C-->>U: przejście do webmaila (SSO)
 ```
 
-## Logowanie z MFA
+## Logowanie do webmaila i token poczty
 
 ```mermaid
 sequenceDiagram
   actor U as Użytkownik
   participant W as Webmail (BFF)
-  participant A as Nexus Accounts
+  participant H as Nexus Home
+  participant P as control-plane
+  participant S as Stalwart
   participant V as Valkey
   U->>W: GET /
-  W-->>U: przekierowanie do /authorize (PKCE, resource=urn:nexus:mail)
-  U->>A: hasło
-  A-->>U: wyzwanie MFA (passkey lub TOTP)
-  U->>A: podpis WebAuthn / kod TOTP
-  A-->>W: kod autoryzacji
-  W->>A: wymiana kodu na tokeny
+  W-->>U: przekierowanie do Home (PKCE)
+  U->>H: hasło i drugi składnik, jeśli wymagany przez Home
+  H-->>W: kod autoryzacji
+  W->>H: wymiana kodu na tokeny
+  W->>P: POST /v1/me/mail-token (token Home)
+  P-->>W: krótki token poczty (email = skrzynka)
+  W->>S: JMAP z tokenem poczty
+  S->>P: userinfo (katalog OIDC)
   W->>V: sesja zaszyfrowana AES-256-GCM
   W-->>U: ciasteczko __Host-, bez tokenów w przeglądarce
 ```
