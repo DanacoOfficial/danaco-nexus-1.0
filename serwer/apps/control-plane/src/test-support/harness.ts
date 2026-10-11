@@ -8,7 +8,13 @@ import { newDb } from 'pg-mem';
 import { createApp } from '../bootstrap.js';
 import { type AppConfig, loadConfig } from '../config.js';
 import { migrate, type SqlPool } from '../database/database.js';
-import type { AccessTokenCaller, HomeAccess, HomeAccounts } from '../tokens.js';
+import type {
+  AccessTokenCaller,
+  CertificateProbe,
+  HomeAccess,
+  HomeAccounts,
+  LogoutClaims,
+} from '../tokens.js';
 import { FakeStalwart } from './fake-stalwart.js';
 
 export const SERVICE_TOKEN = 's'.repeat(40);
@@ -76,8 +82,25 @@ export class FakeDns {
   };
 }
 
+/** A back-channel logout token double: `logout.<subject or ->.<jti>.<issued-at seconds>`. */
+export function logoutToken(subject: string | null, jti: string, issuedAt: Date): string {
+  return `logout.${subject ?? '-'}.${jti}.${Math.floor(issuedAt.getTime() / 1000)}.${'x'.repeat(24)}`;
+}
+
+function logoutTokenDouble(token: string): Promise<LogoutClaims | null> {
+  const [kind, subject, jti, issuedAt] = token.split('.');
+  if (kind !== 'logout' || !subject || !jti || !issuedAt) return Promise.resolve(null);
+  return Promise.resolve({
+    jti,
+    subject: subject === '-' ? null : subject,
+    issuedAt: new Date(Number(issuedAt) * 1000),
+  });
+}
+
 export interface Harness {
   app: INestApplication;
+  /** Expiry (or failure) the certificate probe reports per `host:port` target. */
+  certificates: Map<string, Date | Error>;
   pool: SqlPool;
   stalwart: FakeStalwart;
   dns: FakeDns;
@@ -133,6 +156,12 @@ export async function createHarness(overrides: Record<string, string> = {}): Pro
   const dns = new FakeDns();
   const home = new FakeHome();
   const now = { value: new Date('2026-09-15T10:00:00Z') };
+  const certificates = new Map<string, Date | Error>();
+  const probeCertificate: CertificateProbe = ({ host, port }) => {
+    const found = certificates.get(`${host}:${port}`);
+    if (found instanceof Date) return Promise.resolve(found);
+    return Promise.reject(found ?? new Error('no certificate configured'));
+  };
   const app = await createApp(
     config,
     {
@@ -141,10 +170,22 @@ export async function createHarness(overrides: Record<string, string> = {}): Pro
       dns: dns.query,
       clock: () => now.value,
       verifyAccessToken: (token) => Promise.resolve(accessTokenDouble(token)),
+      verifyLogoutToken: logoutTokenDouble,
+      probeCertificate,
       home,
     },
     false,
   );
   await app.init();
-  return { app, pool, stalwart, dns, home, config, now, auth: { authorization: `Bearer ${SERVICE_TOKEN}` } };
+  return {
+    app,
+    certificates,
+    pool,
+    stalwart,
+    dns,
+    home,
+    config,
+    now,
+    auth: { authorization: `Bearer ${SERVICE_TOKEN}` },
+  };
 }

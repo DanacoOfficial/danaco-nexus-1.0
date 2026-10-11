@@ -30,6 +30,8 @@ const dependencies: ControlPlaneDependencies = {
   dns: unavailable,
   clock: () => new Date(0),
   verifyAccessToken: () => Promise.resolve(null),
+  verifyLogoutToken: () => Promise.resolve(null),
+  probeCertificate: unavailable,
   home: inert,
 };
 const config = loadConfig({

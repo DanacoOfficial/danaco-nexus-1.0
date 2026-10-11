@@ -1,7 +1,7 @@
 import { createRemoteJWKSet, type JWTVerifyGetKey, jwtVerify } from 'jose';
 import { z } from 'zod';
 import type { AppConfig } from './config.js';
-import type { AccessTokenVerifier, HomeAccess, HomeAccounts } from './tokens.js';
+import type { AccessTokenVerifier, HomeAccess, HomeAccounts, LogoutTokenVerifier } from './tokens.js';
 
 /** Scope of Nexus Home access tokens for Nexus Mail (audience `nexus-mail`). */
 export const MAIL_SCOPE = 'nexus.mail';
@@ -31,6 +31,39 @@ export function homeTokenVerifier(config: HomeConfig, keys?: JWTVerifyGetKey): A
       if (typeof payload.sub !== 'string' || typeof clientId !== 'string') return null;
       if (!scopes.includes(MAIL_SCOPE) || !config.HOME_CLIENTS.includes(clientId)) return null;
       return { subject: payload.sub, clientId, scopes };
+    } catch {
+      return null;
+    }
+  };
+}
+
+const BACKCHANNEL_EVENT = 'http://schemas.openid.net/event/backchannel-logout';
+/** Home repeats a delivery for about an hour; older logout tokens are not honoured. */
+const LOGOUT_TOKEN_MAX_AGE = '2h';
+
+/**
+ * Verifies a back-channel logout token of Nexus Home: ES256 `logout+jwt` of Home's key set for one of the
+ * Nexus Mail clients, carrying the logout event, a `jti`, and `sub` or `sid` but no `nonce`.
+ */
+export function homeLogoutVerifier(config: HomeConfig, keys?: JWTVerifyGetKey): LogoutTokenVerifier {
+  const keySet = keys ?? createRemoteJWKSet(new URL(`${base(config.HOME_ISSUER)}/.well-known/jwks.json`));
+  return async (token) => {
+    try {
+      const { payload } = await jwtVerify(token, keySet, {
+        issuer: base(config.HOME_ISSUER),
+        audience: config.HOME_CLIENTS,
+        algorithms: ['ES256'],
+        typ: 'logout+jwt',
+        requiredClaims: ['iat', 'jti', 'events'],
+        maxTokenAge: LOGOUT_TOKEN_MAX_AGE,
+      });
+      const events = payload['events'];
+      const hasEvent = typeof events === 'object' && events !== null && BACKCHANNEL_EVENT in events;
+      const subject = typeof payload.sub === 'string' ? payload.sub : null;
+      const hasSession = typeof payload['sid'] === 'string';
+      if (!hasEvent || 'nonce' in payload || (subject === null && !hasSession)) return null;
+      if (typeof payload.jti !== 'string' || typeof payload.iat !== 'number') return null;
+      return { jti: payload.jti, subject, issuedAt: new Date(payload.iat * 1000) };
     } catch {
       return null;
     }
