@@ -2,6 +2,7 @@ import { zadanie } from "../../js/api.js";
 import { el, formatGodziny, nazwaOsoby, odmiana, zablokowany, zPotwierdzeniem } from "../../js/elementy.js";
 
 const ADRES = "/api/konto/organizacja";
+const ADRES_RODZINY = "/api/konto/rodzina";
 const ROLE = { administrator: "Administrator", czlonek: "Członek" };
 const OPIS_ODSWIEZANIA =
   "Przeglądarki członków pobierają zasady przy uruchomieniu, po zalogowaniu kontem Nexus i co 3 godziny.";
@@ -22,6 +23,7 @@ export function zamontuj(korzen, kontekst) {
   korzen.replaceChildren(el("h2", { id: "organizacja-tytul", tekst: "Organizacja" }), komunikat, zawartosc);
   korzen.setAttribute("aria-labelledby", "organizacja-tytul");
   let katalog = null;
+  let ostatniKod = null;
 
   const pokazKomunikat = (tekst, blad = false) => {
     komunikat.textContent = tekst;
@@ -48,7 +50,9 @@ export function zamontuj(korzen, kontekst) {
   async function wczytajKatalog() {
     if (katalog) return katalog;
     const wynik = await zadanie("GET", `${ADRES}/katalog-zasad`);
-    katalog = wynik.ok ? wynik.dane.zasady : [];
+    // Błąd albo odpowiedź bez zasad nie jest zapamiętywana, więc kolejne wczytanie spróbuje jeszcze raz.
+    if (!wynik.ok || !Array.isArray(wynik.dane?.zasady)) return [];
+    katalog = wynik.dane.zasady;
     return katalog;
   }
 
@@ -58,7 +62,7 @@ export function zamontuj(korzen, kontekst) {
       el("input", { id, name: nazwa, type: "text", maxlength: maks, autocomplete: "off", required: true }));
   }
 
-  function widokBrakuOrganizacji() {
+  function widokBrakuOrganizacji(dziecko) {
     const zaloz = el("form", { class: "panel-organizacja-formularz formularz formularz--w-karcie", novalidate: true },
       el("h3", { tekst: "Załóż organizację" }),
       poleKodu("organizacja-nazwa", "nazwa", "Nazwa organizacji", 120),
@@ -80,6 +84,11 @@ export function zamontuj(korzen, kontekst) {
       if (!kod) return pokazKomunikat("Wpisz kod zaproszenia.", true);
       return zablokowany(dolacz.querySelector("button"), () => wykonaj("POST", `${ADRES}/dolacz`, { kod }, "Dołączono do organizacji."));
     });
+    if (dziecko) {
+      return [el("p", { class: "tekst-pomocniczy", tekst:
+        "To konto jest dzieckiem w rodzinie, więc nie zakłada organizacji ani do niej nie dołącza. " +
+        "Rodzic może najpierw zdjąć nadzór w sekcji Rodzina." })];
+    }
     return [
       el("p", { class: "tekst-pomocniczy", tekst:
         "Administrator organizacji ustawia zasady przeglądarki Nexus One (blokady stron, rozszerzenia, tryb incognito i inne) " +
@@ -194,21 +203,31 @@ export function zamontuj(korzen, kontekst) {
     const rola = el("select", { id: "organizacja-rola-zaproszenia" },
       el("option", { value: "czlonek", tekst: "Członek" }), el("option", { value: "administrator", tekst: "Administrator" }));
     const wynikKodu = el("div", { class: "panel-organizacja-kod", role: "status" });
+    const pokazKod = (kod) => {
+      const wygasa = new Date(kod.wygasa_at);
+      wynikKodu.replaceChildren(
+        el("code", { class: "panel-organizacja-kod-wartosc", tekst: kod.kod }),
+        el("p", { class: "tekst-pomocniczy", tekst: `Osoba wpisuje go w swoim panelu konta w sekcji Organizacja. Kod jest jednorazowy i ważny do ${new Intl.DateTimeFormat("pl-PL", { dateStyle: "long" }).format(wygasa)}, ${formatGodziny.format(wygasa)}.` }));
+    };
+    if (ostatniKod && new Date(ostatniKod.wygasa_at) > new Date()) pokazKod(ostatniKod);
     const utworz = el("button", { class: "przycisk przycisk--glowny przycisk--maly", type: "button", tekst: "Utwórz kod zaproszenia" });
     utworz.addEventListener("click", () => zablokowany(utworz, async () => {
       pokazKomunikat("");
       const wynik = await zadanie("POST", `${ADRES}/zaproszenia`, { rola: rola.value });
       if (wynik.status === 401) return kontekst.wylogowano();
       if (!wynik.ok) return pokazKomunikat(wynik.komunikat, true);
-      const wygasa = new Date(wynik.dane.wygasa_at);
-      wynikKodu.replaceChildren(
-        el("code", { class: "panel-organizacja-kod-wartosc", tekst: wynik.dane.kod }),
-        el("p", { class: "tekst-pomocniczy", tekst: `Osoba wpisuje go w swoim panelu konta w sekcji Organizacja. Kod jest jednorazowy i ważny do ${new Intl.DateTimeFormat("pl-PL", { dateStyle: "long" }).format(wygasa)}, ${formatGodziny.format(wygasa)}.` }));
-      return undefined;
+      // Widok jest odbudowywany (licznik aktywnych zaproszeń), więc kod czeka w zmiennej na nowy blok.
+      ostatniKod = wynik.dane;
+      return wczytaj(false);
     }));
     const odwolaj = organizacja.zaproszenia_aktywne > 0 && el("button", { class: "przycisk-tekst", type: "button",
       tekst: `Odwołaj niewykorzystane zaproszenia (${organizacja.zaproszenia_aktywne})` });
-    if (odwolaj) odwolaj.addEventListener("click", () => zablokowany(odwolaj, () => wykonaj("DELETE", `${ADRES}/zaproszenia`, undefined, "Zaproszenia zostały odwołane.")));
+    if (odwolaj) {
+      odwolaj.addEventListener("click", () => zablokowany(odwolaj, () => {
+        ostatniKod = null;
+        return wykonaj("DELETE", `${ADRES}/zaproszenia`, undefined, "Zaproszenia zostały odwołane.");
+      }));
+    }
     return el("div", { class: "panel-organizacja-blok" },
       el("h3", { tekst: "Zaproś do organizacji" }),
       el("div", { class: "pole panel-organizacja-pole-wyboru" }, el("label", { for: rola.id, tekst: "Rola nowej osoby" }), rola),
@@ -278,7 +297,11 @@ export function zamontuj(korzen, kontekst) {
     if (!wynik.ok) return pokazBlad(wynik);
     if (wynik.dane.wylaczone) return zawartosc.replaceChildren(el("p", { class: "stan-listy", role: "status", tekst: wynik.dane.komunikat }));
     const { organizacja } = wynik.dane;
-    if (!organizacja) return zawartosc.replaceChildren(...widokBrakuOrganizacji());
+    if (!organizacja) {
+      ostatniKod = null;
+      const rodzina = await zadanie("GET", ADRES_RODZINY);
+      return zawartosc.replaceChildren(...widokBrakuOrganizacji(rodzina.ok && rodzina.dane?.rodzina?.moja_rola === "dziecko"));
+    }
     const widok = organizacja.moja_rola === "administrator" ? await widokAdministratora(organizacja) : await widokCzlonka(organizacja);
     return zawartosc.replaceChildren(...widok);
   }

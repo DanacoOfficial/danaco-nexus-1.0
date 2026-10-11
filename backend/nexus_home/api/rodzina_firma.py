@@ -10,7 +10,7 @@ from __future__ import annotations
 import uuid
 from typing import Annotated, Any
 
-from fastapi import APIRouter, Depends, HTTPException, Request, status
+from fastapi import APIRouter, Depends, Request, status
 from fastapi.responses import JSONResponse, Response
 from pydantic import BaseModel, Field
 
@@ -22,6 +22,7 @@ from nexus_home.models.konta import PortalUser
 router = APIRouter(prefix="/api/konto", tags=["rodzina-firma"])
 
 BEZ_PAMIECI = {"Cache-Control": "no-store"}
+KOD_ZLE_HASLO = "haslo_nieprawidlowe"
 Host = Annotated[str, Field(max_length=300)]
 
 
@@ -292,7 +293,11 @@ async def wyczysc_sync(
         record = await session.get(PortalUser, user.id)
         if record is None or not konta.haslo_zgodne(record, payload.password):
             licznik.failure(adres_ip)
-            raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Hasło jest nieprawidłowe. Wpisz je ponownie.")
+            return JSONResponse(
+                {"detail": "Hasło jest nieprawidłowe. Wpisz je ponownie.", "kod": KOD_ZLE_HASLO},
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                headers=BEZ_PAMIECI,
+            )
     try:
         await rodzina_firma.sync(
             request.app.state.settings,

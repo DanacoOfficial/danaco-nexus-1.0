@@ -2,6 +2,7 @@ import { zadanie } from "../../js/api.js";
 import { el, formatDaty, odmiana, zablokowany } from "../../js/elementy.js";
 
 const ADRES = "/api/konto/sync";
+const KOD_ZLE_HASLO = "haslo_nieprawidlowe";
 
 const elementy = (liczba) => `${liczba} ${odmiana(liczba, "element", "elementy", "elementów")}`;
 
@@ -24,8 +25,8 @@ export function zamontuj(korzen, kontekst) {
     const wyslij = el("button", { class: "przycisk przycisk--usun", type: "submit", tekst: "Wyczyść dane synchronizacji" });
     const formularz = el("form", { class: "panel-dane-sync-czyszczenie formularz formularz--w-karcie", novalidate: true },
       el("p", { class: "tekst-pomocniczy", tekst:
-        "Dane znikną z serwera synchronizacji. Przeglądarki wyślą swoje dane ponownie, więc nic nie ginie z komputera, " +
-        "ale zmiany, które nie zdążyły się zsynchronizować, mogą zostać nadpisane. Nie dotyczy to haseł do kont zapisanych tylko w przeglądarce." }),
+        "Dane konta znikną z serwera synchronizacji, ale zostaną w Twoich przeglądarkach. Przeglądarki wyślą je na serwer " +
+        "od nowa przy następnej synchronizacji. Zmiany, których przeglądarka jeszcze nie wysłała, mogą zostać nadpisane." }),
       el("div", { class: "pole" }, el("label", { for: haslo.id, tekst: "Hasło do konta" }), haslo, blad),
       wyslij);
     formularz.addEventListener("submit", async (zdarzenie) => {
@@ -37,8 +38,8 @@ export function zamontuj(korzen, kontekst) {
       }
       await zablokowany(wyslij, async () => {
         const wynik = await zadanie("DELETE", ADRES, { password: haslo.value });
-        // 401 z komunikatem o haśle to błędne hasło; każde inne 401 to wygasła sesja.
-        if (wynik.status === 401 && !wynik.komunikat.startsWith("Hasło")) return kontekst.wylogowano();
+        // 401 z kodem złego hasła zostaje przy formularzu; każde inne 401 to wygasła sesja.
+        if (wynik.status === 401 && wynik.dane?.kod !== KOD_ZLE_HASLO) return kontekst.wylogowano();
         if (!wynik.ok) {
           blad.textContent = wynik.komunikat;
           return undefined;

@@ -39,6 +39,7 @@ export function zamontuj(korzen, kontekst) {
   const zawartosc = el("div", { class: "panel-rodzina-zawartosc" });
   korzen.replaceChildren(el("h2", { id: "rodzina-tytul", tekst: "Rodzina" }), komunikat, zawartosc);
   korzen.setAttribute("aria-labelledby", "rodzina-tytul");
+  let ostatniKod = null;
 
   const pokazKomunikat = (tekst, blad = false) => {
     komunikat.textContent = tekst;
@@ -199,21 +200,31 @@ export function zamontuj(korzen, kontekst) {
     const rola = el("select", { id: "rodzina-rola-zaproszenia", name: "rola" },
       el("option", { value: "dziecko", tekst: "Dziecko" }), el("option", { value: "rodzic", tekst: "Drugi rodzic" }));
     const wynikKodu = el("div", { class: "panel-rodzina-kod", role: "status" });
+    const pokazKod = (kod) => {
+      const gdzie = kod.rola === "dziecko" ? "na koncie dziecka" : "na koncie drugiego rodzica";
+      wynikKodu.replaceChildren(
+        el("code", { class: "panel-rodzina-kod-wartosc", tekst: kod.kod }),
+        el("p", { class: "tekst-pomocniczy", tekst: `Wpisz go ${gdzie} w sekcji Rodzina. Kod jest jednorazowy i ważny do ${formatGodziny.format(new Date(kod.wygasa_at))}.` }));
+    };
+    if (ostatniKod && new Date(ostatniKod.wygasa_at) > new Date()) pokazKod(ostatniKod);
     const utworz = el("button", { class: "przycisk przycisk--glowny przycisk--maly", type: "button", tekst: "Utwórz kod zaproszenia" });
     utworz.addEventListener("click", () => zablokowany(utworz, async () => {
       pokazKomunikat("");
       const wynik = await zadanie("POST", `${ADRES}/zaproszenia`, { rola: rola.value });
       if (wynik.status === 401) return kontekst.wylogowano();
       if (!wynik.ok) return pokazKomunikat(wynik.komunikat, true);
-      const gdzie = wynik.dane.rola === "dziecko" ? "na koncie dziecka" : "na koncie drugiego rodzica";
-      wynikKodu.replaceChildren(
-        el("code", { class: "panel-rodzina-kod-wartosc", tekst: wynik.dane.kod }),
-        el("p", { class: "tekst-pomocniczy", tekst: `Wpisz go ${gdzie} w sekcji Rodzina. Kod jest jednorazowy i ważny do ${formatGodziny.format(new Date(wynik.dane.wygasa_at))}.` }));
-      return undefined;
+      // Widok jest odbudowywany (licznik aktywnych zaproszeń), więc kod czeka w zmiennej na nowy blok.
+      ostatniKod = wynik.dane;
+      return wczytaj(false);
     }));
     const odwolaj = rodzina.zaproszenia_aktywne > 0 && el("button", { class: "przycisk-tekst", type: "button",
       tekst: `Odwołaj niewykorzystane zaproszenia (${rodzina.zaproszenia_aktywne})` });
-    if (odwolaj) odwolaj.addEventListener("click", () => zablokowany(odwolaj, () => wykonaj("DELETE", `${ADRES}/zaproszenia`, undefined, "Zaproszenia zostały odwołane.")));
+    if (odwolaj) {
+      odwolaj.addEventListener("click", () => zablokowany(odwolaj, () => {
+        ostatniKod = null;
+        return wykonaj("DELETE", `${ADRES}/zaproszenia`, undefined, "Zaproszenia zostały odwołane.");
+      }));
+    }
     return el("div", { class: "panel-rodzina-blok" },
       el("h3", { tekst: "Zaproś do rodziny" }),
       el("div", { class: "pole panel-rodzina-pole-wyboru" }, el("label", { for: rola.id, tekst: "Kogo zapraszasz" }), rola),
@@ -269,7 +280,10 @@ export function zamontuj(korzen, kontekst) {
     if (!wynik.ok) return pokazBlad(wynik, () => wczytaj());
     if (wynik.dane.wylaczone) return zawartosc.replaceChildren(el("p", { class: "stan-listy", role: "status", tekst: wynik.dane.komunikat }));
     const { rodzina } = wynik.dane;
-    if (!rodzina) return zawartosc.replaceChildren(...widokBrakuRodziny());
+    if (!rodzina) {
+      ostatniKod = null;
+      return zawartosc.replaceChildren(...widokBrakuRodziny());
+    }
     return zawartosc.replaceChildren(...(rodzina.moja_rola === "rodzic" ? widokRodzica(rodzina) : widokDziecka(rodzina)));
   }
 

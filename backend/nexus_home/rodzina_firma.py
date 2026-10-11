@@ -9,6 +9,7 @@ współdzielonym w nagłówku; konto, w imieniu którego działa, jest w ścież
 from __future__ import annotations
 
 import uuid
+from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Any
 
@@ -68,12 +69,23 @@ def sync_wlaczony(settings: Settings) -> bool:
     return bool(settings.sync_url) and bool(_sekret(settings.sync_sekret_plik))
 
 
+def _sekret_nexusa_niezgodny(status_http: int, tresc: Any) -> bool:
+    """Nexus odpowiada 401 z kodem ``sekret_niezgodny``; 403 to odmowa roli i nie jest błędem konfiguracji."""
+    return status_http == 401 and isinstance(tresc, dict) and tresc.get("kod") == "sekret_niezgodny"
+
+
+def _sekret_sync_niezgodny(status_http: int, tresc: Any) -> bool:
+    """Punkty wewnętrzne Sync odpowiadają 403 wyłącznie przy złym sekrecie."""
+    return status_http == 403
+
+
 async def _wywolaj(
     adres: str,
     naglowek: str,
     sekret: str,
     metoda: str,
     sciezka: str,
+    sekret_niezgodny: Callable[[int, Any], bool],
     *,
     json: Any = None,
     params: dict[str, str] | None = None,
@@ -90,8 +102,9 @@ async def _wywolaj(
         tresc = odpowiedz.json() if odpowiedz.content else None
     except ValueError:
         tresc = None
-    if odpowiedz.status_code >= 500 or odpowiedz.status_code in (401, 403):
-        # 403 oznacza niezgodny sekret (np. po rotacji): to błąd konfiguracji, nie użytkownika.
+    if odpowiedz.status_code >= 500 or sekret_niezgodny(odpowiedz.status_code, tresc):
+        # Niezgodny sekret (np. po rotacji) to błąd konfiguracji, nie użytkownika. Inne odmowy, także 403
+        # za brak roli w rodzinie lub organizacji, wracają do panelu jako odmowa.
         raise BladUslugi(KOD_NIEDOSTEPNE, NIEDOSTEPNE)
     return Odpowiedz(odpowiedz.status_code, tresc)
 
@@ -115,6 +128,7 @@ async def nexus(
         _sekret(settings.nexus_sekret_plik),
         metoda,
         f"/api/wewnetrzne/konta/{sub}{sciezka}",
+        _sekret_nexusa_niezgodny,
         json=json,
         params=params,
         transport=transport,
@@ -144,37 +158,49 @@ async def sync(
     """Wywołanie punktu danych synchronizacji konta ``sub`` na serwerze Sync."""
     if not sync_wlaczony(settings):
         raise BladUslugi(KOD_WYLACZONE, WYLACZONE)
-    return await _wywolaj(
+    odpowiedz = await _wywolaj(
         settings.sync_url,
         NAGLOWEK_SYNC,
         _sekret(settings.sync_sekret_plik),
         metoda,
         f"/wewnetrzne/konta/{sub}/sync",
+        _sekret_sync_niezgodny,
         transport=transport,
     )
+    if odpowiedz.status not in (200, 204):
+        # Sukces to tylko 200 (odczyt) i 204 (czyszczenie); każda inna odpowiedź nie potwierdza operacji.
+        raise BladUslugi(KOD_NIEDOSTEPNE, NIEDOSTEPNE)
+    return odpowiedz
 
 
 def widok_sync(tresc: Any) -> dict[str, Any]:
     """Odpowiedź Sync dla panelu: typy z polskimi nazwami, przeglądarki bez szczegółów technicznych."""
-    typy = [
-        {
-            "etykieta": ETYKIETY_TYPOW_SYNC.get(wpis["dataType"], ETYKIETA_INNYCH_DANYCH),
-            "elementy": wpis["items"],
-        }
-        for wpis in (tresc or {}).get("types", [])
-    ]
+    dane = tresc if isinstance(tresc, dict) else {}
     przeglad: dict[str, int] = {}
-    for typ in typy:
-        przeglad[typ["etykieta"]] = przeglad.get(typ["etykieta"], 0) + typ["elementy"]
+    for wpis in _wpisy(dane.get("types")):
+        rodzaj = wpis.get("dataType")
+        etykieta = (
+            ETYKIETY_TYPOW_SYNC.get(rodzaj, ETYKIETA_INNYCH_DANYCH)
+            if isinstance(rodzaj, int)
+            else ETYKIETA_INNYCH_DANYCH
+        )
+        elementy = wpis.get("items")
+        liczba = elementy if isinstance(elementy, int) and not isinstance(elementy, bool) else 0
+        przeglad[etykieta] = przeglad.get(etykieta, 0) + liczba
     return {
         "typy": [{"etykieta": etykieta, "elementy": liczba} for etykieta, liczba in przeglad.items()],
         "przegladarki": [
             {
-                "nazwa": urzadzenie["name"],
-                "system": urzadzenie["platform"],
-                "wersja": urzadzenie.get("clientVersion") or "",
-                "ostatnio_at": urzadzenie["lastSeenAt"],
+                "nazwa": str(urzadzenie.get("name") or "Przeglądarka"),
+                "system": str(urzadzenie.get("platform") or ""),
+                "wersja": str(urzadzenie.get("clientVersion") or ""),
+                "ostatnio_at": str(urzadzenie.get("lastSeenAt") or ""),
             }
-            for urzadzenie in (tresc or {}).get("devices", [])
+            for urzadzenie in _wpisy(dane.get("devices"))
         ],
     }
+
+
+def _wpisy(wartosc: Any) -> list[dict[str, Any]]:
+    """Tylko obiekty z listy; brak listy albo inny kształt daje pusty wynik."""
+    return [wpis for wpis in wartosc if isinstance(wpis, dict)] if isinstance(wartosc, list) else []
