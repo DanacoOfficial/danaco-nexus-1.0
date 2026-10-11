@@ -131,6 +131,7 @@ c https://poczta.danaco-nexus.pl/signed-out                    # 200 (webmail Ne
 c https://mail.danaco-nexus.pl/                                # 404 (jak dotąd)
 c http://api.danaco-nexus.pl/x; c https://api.danaco-nexus.pl/x      # 301 na https://danaco-nexus.pl/x (jedno)
 c https://api.danaco-nexus.pl/nexus-one2/sync/wewnetrzne/x     # 404
+c https://danaco-nexus.pl/api/wewnetrzne/konta/x/rodzina       # 404 (trasy Nexusa dla panelu Home tylko z pętli zwrotnej)
 c https://api.danaco-nexus.pl/nexus-one2/konto/x               # odpowiedź usługi (nie 301, nie 404 bramy)
 c https://cloud.danaco-nexus.pl/status.php                     # 200
 # przedsionki: bez hasła 401, z hasłem 200

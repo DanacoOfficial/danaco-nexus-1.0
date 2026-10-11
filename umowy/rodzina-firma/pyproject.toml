@@ -1,0 +1,14 @@
+[project]
+name = "umowa-rodzina-firma-testy"
+version = "1.0.0"
+description = "Testy zgodności umowy rodzin, organizacji i zasad profilu z kodem Nexusa i Nexus Home"
+requires-python = ">=3.12"
+dependencies = [
+    "pytest>=9",
+    "pyyaml>=6",
+    "jsonschema>=4.26",
+    "openapi-spec-validator>=0.7",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["testy"]
