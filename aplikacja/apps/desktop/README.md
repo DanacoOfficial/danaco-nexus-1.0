@@ -117,5 +117,5 @@ Testy jednostkowe: `pnpm exec vitest run --project unit apps/desktop` z katalogu
 Testy E2E (`e2e/`, WebdriverIO przez `tauri-driver`): `launch.e2e.ts` sprawdza okno, ekran logowania, motyw, język i jedną
 instancję przy `mailto:`; `mailbox.e2e.ts`, `nowe-funkcje.e2e.ts` i `poczta-desktop.e2e.ts` (skróty i ich pomoc, tożsamości,
 szablony, kontakty, notatki, widoki kalendarza i zadań, zadania asystenta) wymagają stosu deweloperskiego i tokenów w
-`NEXUS_E2E_TOKENS` (wpisują je do pęku kluczy przed startem). Uruchomienie: `pnpm run test:e2e` po `tauri build --no-bundle`, na maszynie z
+`NEXUS_E2E_TOKENS` (wpisują je do pęku kluczy przed startem). Uruchomienie: `pnpm run test:e2e` po `pnpm run build:e2e` (budowa z uprawnieniami stosu deweloperskiego z `src-tauri/tauri.dev.conf.json`; wydanie ich nie ma), na maszynie z
 `WebKitWebDriver` i `tauri-driver`, bez ekranu pod `xvfb-run`.
