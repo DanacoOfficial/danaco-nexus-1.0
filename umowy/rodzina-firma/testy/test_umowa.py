@@ -99,7 +99,7 @@ def test_panel_home_wola_dokladnie_trasy_umowy(specyfikacja: dict[str, Any]) -> 
     assert wywolania == _wewnetrzne(specyfikacja)
 
 
-def _katalog():  # type: ignore[no-untyped-def]
+def _katalog() -> Any:
     sciezka = NEXUS / "nexus_one/katalog_zasad.py"
     modul = importlib.util.spec_from_file_location("katalog_zasad_umowy", sciezka)
     assert modul and modul.loader

@@ -24,19 +24,23 @@ info:
     ## Sekret
     Plik sekretu po stronie Nexusa: `NEXUS_HOME_SEKRET_WEWNETRZNY_FILE` (domyślnie `home-sekret-wewnetrzny` w katalogu konfiguracji
     etapu); po stronie Home: `NEXUS_HOME_NEXUS_SEKRET_PLIK` (domyślnie `sekrety/nexus-sekret-wewnetrzny`). Obie strony mają te same
-    bajty (jedna linia znaków URL-safe, co najmniej 32). Brak pliku albo pusty plik: Nexus odpowiada 403 na każde wywołanie, a
-    Home pokazuje sekcje panelu jako niedostępne.
+    bajty (jedna linia znaków URL-safe, co najmniej 32). Brak pliku, pusty plik albo zły sekret w nagłówku: Nexus odpowiada 401 z kodem
+    `sekret_niezgodny`, a Home zamienia dokładnie ten kod na 503 i pokazuje sekcje panelu jako niedostępne. Odpowiedź 403
+    (`brak_uprawnien`) dotyczy roli w rodzinie lub organizacji i Home pokazuje ją jako odmowę.
 
     ## Reguły
     - Konto należy do najwyżej jednej rodziny i najwyżej jednej organizacji.
     - Rodzic zakłada rodzinę i zaprasza kodem (15 minut); administrator zakłada organizację i zaprasza kodem (7 dni). Kod jest
       jednorazowy, w bazie leży jego skrót; zły i wygasły kod dają to samo 404, a 10 złych kodów z jednego konta w godzinie 429.
     - Dziecko nie opuszcza rodziny i nie zmienia ustawień. Ostatni rodzic nie odchodzi, dopóki są dzieci; ostatni administrator
-      nie odchodzi ani nie traci roli, dopóki są inni członkowie.
+      nie odchodzi ani nie traci roli, dopóki są inni członkowie. Wyjątek to usunięcie konta w Home: gdy ostatni administrator
+      usuwa konto, administratorem zostaje członek o najdłuższym stażu (wpis `organizacja_rola` w dzienniku nadzoru zapisany
+      na konto awansowanego), a organizacja bez żadnych członków znika razem z zasadami.
     - Organizacja ma pierwszeństwo przed rodziną w zasadach profilu, więc dziecko pod nadzorem nie zakłada organizacji ani do niej
       nie dołącza (`dziecko_pod_nadzorem`), a członek organizacji nie zostaje dzieckiem (`konto_w_organizacji`).
     - Zasady dziecka składa Nexus z jego ustawień: tryb blokady → `URLBlocklist`; tryb listy dozwolonych → `URLBlocklist: ["*"]` i
-      `URLAllowlist`; `ForceGoogleSafeSearch` i `ForceYouTubeRestrict: 2` przy bezpiecznym wyszukiwaniu; `IncognitoModeAvailability: 1`
+      `URLAllowlist` (wskazane strony w postaci punycode oraz zawsze strony Nexus One `chrome://nexus-newtab`,
+      `chrome://nexus-settings`, `chrome://nexus-welcome`); `ForceGoogleSafeSearch` i `ForceYouTubeRestrict: 2` przy bezpiecznym wyszukiwaniu; `IncognitoModeAvailability: 1`
       przy blokadzie incognito; zawsze `DeveloperToolsAvailability: 2`.
     - Zasady organizacji są sprawdzane z katalogiem (`pobierzKatalogZasad`): tylko jego nazwy, typy i wartości.
   license:
@@ -118,6 +122,8 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/StanRodziny"
+        "401":
+          $ref: "#/components/responses/SekretNiezgodny"
         "403":
           $ref: "#/components/responses/Odmowa"
     post:
@@ -146,6 +152,8 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/StanRodziny"
+        "401":
+          $ref: "#/components/responses/SekretNiezgodny"
         "403":
           $ref: "#/components/responses/Odmowa"
         "409":
@@ -179,6 +187,8 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Zaproszenie"
+        "401":
+          $ref: "#/components/responses/SekretNiezgodny"
         "403":
           $ref: "#/components/responses/Odmowa"
         "404":
@@ -198,6 +208,8 @@ paths:
       responses:
         "204":
           description: Zaproszenia odwołane.
+        "401":
+          $ref: "#/components/responses/SekretNiezgodny"
         "403":
           $ref: "#/components/responses/Odmowa"
         "404":
@@ -226,6 +238,8 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/StanRodziny"
+        "401":
+          $ref: "#/components/responses/SekretNiezgodny"
         "403":
           $ref: "#/components/responses/Odmowa"
         "404":
@@ -264,6 +278,8 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/UstawieniaDzieckaOdpowiedz"
+        "401":
+          $ref: "#/components/responses/SekretNiezgodny"
         "403":
           $ref: "#/components/responses/Odmowa"
         "404":
@@ -288,6 +304,8 @@ paths:
       responses:
         "204":
           description: Członek usunięty.
+        "401":
+          $ref: "#/components/responses/SekretNiezgodny"
         "403":
           $ref: "#/components/responses/Odmowa"
         "404":
@@ -315,6 +333,8 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/StanOrganizacji"
+        "401":
+          $ref: "#/components/responses/SekretNiezgodny"
         "403":
           $ref: "#/components/responses/Odmowa"
     post:
@@ -343,6 +363,8 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/StanOrganizacji"
+        "401":
+          $ref: "#/components/responses/SekretNiezgodny"
         "403":
           $ref: "#/components/responses/Odmowa"
         "409":
@@ -369,6 +391,8 @@ paths:
       responses:
         "204":
           description: Nazwa zmieniona.
+        "401":
+          $ref: "#/components/responses/SekretNiezgodny"
         "403":
           $ref: "#/components/responses/Odmowa"
         "404":
@@ -386,6 +410,8 @@ paths:
       responses:
         "204":
           description: Organizacja usunięta.
+        "401":
+          $ref: "#/components/responses/SekretNiezgodny"
         "403":
           $ref: "#/components/responses/Odmowa"
         "404":
@@ -417,6 +443,8 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Zaproszenie"
+        "401":
+          $ref: "#/components/responses/SekretNiezgodny"
         "403":
           $ref: "#/components/responses/Odmowa"
         "404":
@@ -436,6 +464,8 @@ paths:
       responses:
         "204":
           description: Zaproszenia odwołane.
+        "401":
+          $ref: "#/components/responses/SekretNiezgodny"
         "403":
           $ref: "#/components/responses/Odmowa"
         "404":
@@ -464,6 +494,8 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/StanOrganizacji"
+        "401":
+          $ref: "#/components/responses/SekretNiezgodny"
         "403":
           $ref: "#/components/responses/Odmowa"
         "404":
@@ -508,6 +540,8 @@ paths:
                   zasady:
                     type: object
                     additionalProperties: true
+        "401":
+          $ref: "#/components/responses/SekretNiezgodny"
         "403":
           $ref: "#/components/responses/Odmowa"
         "404":
@@ -541,6 +575,8 @@ paths:
       responses:
         "204":
           description: Rola zmieniona.
+        "401":
+          $ref: "#/components/responses/SekretNiezgodny"
         "403":
           $ref: "#/components/responses/Odmowa"
         "404":
@@ -560,6 +596,8 @@ paths:
       responses:
         "204":
           description: Członek usunięty.
+        "401":
+          $ref: "#/components/responses/SekretNiezgodny"
         "403":
           $ref: "#/components/responses/Odmowa"
         "404":
@@ -586,8 +624,14 @@ components:
       description: Identyfikator konta Nexus Home, w którego imieniu działa panel.
       schema: { type: string, format: uuid }
   responses:
+    SekretNiezgodny:
+      description: "Brak sekretu, zły sekret albo brak pliku sekretu po stronie Nexusa (`sekret_niezgodny`). Home pokazuje wtedy sekcję jako niedostępną (503)."
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Blad"
     Odmowa:
-      description: "Nieprawidłowy sekret (`brak_uprawnien`) albo brak uprawnień roli w rodzinie lub organizacji."
+      description: "Brak uprawnień roli w rodzinie lub organizacji (`brak_uprawnien`); Home pokazuje to użytkownikowi jako odmowę."
       content:
         application/json:
           schema:
