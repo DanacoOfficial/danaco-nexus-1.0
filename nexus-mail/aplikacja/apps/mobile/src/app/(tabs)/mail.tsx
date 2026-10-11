@@ -26,6 +26,7 @@ import {
   snoozeChange,
 } from '@nexus-mail/client-core';
 import { useMessageList } from '@nexus-mail/client-core/react';
+import { labelKeyword } from '@nexus-mail/domain';
 import type { Email } from '@nexus-mail/jmap-client';
 import { MessageRow } from '../../components/message-row';
 import { MessageTools } from '../../components/message-tools';
@@ -90,6 +91,7 @@ export default function MailScreen() {
     shownId,
     switchMailbox,
     waiting,
+    categories,
   } = useAccount();
   const entries = useMemo(() => folderEntries(mailboxes), [mailboxes]);
   const inbox = mailboxWithRole(mailboxes, 'inbox');
@@ -118,7 +120,8 @@ export default function MailScreen() {
     }),
     [repository],
   );
-  const list = useMessageList(backend, mailboxes, query, revision);
+  const categoryByName = useCallback((name: string) => labelKeyword(name, categories), [categories]);
+  const list = useMessageList(backend, mailboxes, query, revision, categoryByName);
 
   useEffect(() => {
     const timer = setTimeout(() => {

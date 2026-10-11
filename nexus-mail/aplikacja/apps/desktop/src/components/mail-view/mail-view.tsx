@@ -14,6 +14,7 @@ import {
   moveTo,
 } from '@nexus-mail/client-core';
 import { useMessageList } from '@nexus-mail/client-core/react';
+import { labelKeyword } from '@nexus-mail/domain';
 import type { Email } from '@nexus-mail/jmap-client';
 import { useApp } from '../../app-context.js';
 import { FolderList } from '../folder-list/folder-list.js';
@@ -53,7 +54,8 @@ export function MailView({ dark, onAssistant }: MailViewProps) {
     }),
     [replica],
   );
-  const list = useMessageList(backend, mailboxes, query, mailRevision);
+  const categoryByName = useCallback((name: string) => labelKeyword(name, app.categories), [app.categories]);
+  const list = useMessageList(backend, mailboxes, query, mailRevision, categoryByName);
 
   const problem = useCallback(
     (error: unknown) => {
