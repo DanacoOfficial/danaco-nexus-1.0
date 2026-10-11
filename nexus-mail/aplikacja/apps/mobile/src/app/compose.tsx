@@ -27,6 +27,7 @@ import {
 } from '@nexus-mail/client-core';
 import { formatAddress, parseAddressList } from '@nexus-mail/domain';
 import type { Identity } from '@nexus-mail/jmap-client';
+import { DateTimeField } from '../components/date-time-field';
 import { Screen } from '../components/screen';
 import { FailureState, LoadingState } from '../components/states';
 import { useAccount } from '../runtime/account-provider';
@@ -227,6 +228,9 @@ function ComposeForm({
   const [suggestions, setSuggestions] = useState<Contact[]>([]);
   const [showCopies, setShowCopies] = useState(session.fields.cc !== '' || session.fields.bcc !== '');
   const [confirming, setConfirming] = useState(false);
+  const [laterAt, setLaterAt] = useState(() => new Date(Date.now() + 3_600_000));
+  const [laterOpen, setLaterOpen] = useState(false);
+  const [laterProblem, setLaterProblem] = useState(false);
   const { fields, status, error } = session;
   const labels = uiLabels(translator).contacts;
 
@@ -254,8 +258,8 @@ function ComposeForm({
     };
   }, [queries, collaboration]);
 
-  const send = async () => {
-    if (!(await session.send())) return;
+  const send = async (at?: Date) => {
+    if (!(await session.send(at))) return;
     router.back();
     if (session.status === 'queued') {
       toast.show({ title: t('offline.queued'), tone: 'info' });
@@ -365,6 +369,37 @@ function ComposeForm({
               loading={status === 'sending'}
               onPress={() => void send()}
             />
+            <Button
+              title={t('compose.sendLater')}
+              onPress={() => {
+                setLaterOpen((open) => !open);
+                setLaterProblem(false);
+              }}
+            />
+            {laterOpen ? (
+              <>
+                <DateTimeField
+                  label={t('compose.sendAt')}
+                  value={laterAt}
+                  onChange={(picked) => {
+                    setLaterAt(picked);
+                    setLaterProblem(false);
+                  }}
+                />
+                {laterProblem ? <Text accessibilityRole="alert">{t('compose.sendAtPast')}</Text> : null}
+                <Button
+                  title={t('compose.sendAtConfirm')}
+                  variant="primary"
+                  onPress={() => {
+                    if (laterAt.getTime() <= Date.now()) {
+                      setLaterProblem(true);
+                      return;
+                    }
+                    void send(laterAt);
+                  }}
+                />
+              </>
+            ) : null}
             <Button title={t('actions.saveDraft')} onPress={() => void session.saveNow()} />
             <Button
               title={t('actions.discard')}

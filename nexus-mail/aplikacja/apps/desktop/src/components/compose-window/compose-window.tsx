@@ -155,6 +155,8 @@ function ComposeForm({
   const [suggestions, setSuggestions] = useState<Contact[]>([]);
   const [showCopies, setShowCopies] = useState(session.fields.cc !== '' || session.fields.bcc !== '');
   const [confirmDiscard, setConfirmDiscard] = useState(false);
+  const [later, setLater] = useState('');
+  const [laterProblem, setLaterProblem] = useState(false);
   const [secondsLeft, setSecondsLeft] = useState(0);
   const sentTimer = useRef<ReturnType<typeof setInterval> | null>(null);
   const labels = uiLabels(translator).contacts;
@@ -318,6 +320,29 @@ function ComposeForm({
             <Button variant="primary" loading={status === 'sending'} onClick={() => void session.send()}>
               {t('actions.send')}
             </Button>
+            <Input
+              label={t('compose.sendAt')}
+              type="datetime-local"
+              value={later}
+              onChange={(event) => {
+                setLater(event.target.value);
+                setLaterProblem(false);
+              }}
+            />
+            <Button
+              disabled={later === ''}
+              onClick={() => {
+                const at = new Date(later);
+                if (Number.isNaN(at.getTime()) || at.getTime() <= Date.now()) {
+                  setLaterProblem(true);
+                  return;
+                }
+                void session.send(at);
+              }}
+            >
+              {t('compose.sendLater')}
+            </Button>
+            {laterProblem ? <span role="alert">{t('compose.sendAtPast')}</span> : null}
             <Button onClick={() => void session.attach()}>{t('compose.attach')}</Button>
             <Button onClick={() => void session.saveNow()}>{t('actions.saveDraft')}</Button>
             <Button
