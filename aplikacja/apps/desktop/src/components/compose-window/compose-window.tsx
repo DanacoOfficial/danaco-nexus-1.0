@@ -93,7 +93,12 @@ async function prepare(
       .then((api) => api.list())
       .catch(() => [] as MailTemplate[]),
   ]);
-  const identity = identities[0];
+  const defaultId = await account
+    .settings()
+    .then((api) => api.load())
+    .then((settings) => settings.defaultIdentityId)
+    .catch(() => null);
+  const identity = identities.find((entry) => entry.id === defaultId) ?? identities[0];
   const drafts = mailboxWithRole(mailboxes, 'drafts');
   const sent = mailboxWithRole(mailboxes, 'sent');
   if (!identity) throw new Error('no-identity');
