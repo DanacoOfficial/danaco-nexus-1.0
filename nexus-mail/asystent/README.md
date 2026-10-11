@@ -5,15 +5,17 @@ projektowe: ADR-0024 w repozytorium koordynacji.
 
 | Katalog                  | Zawartość                                                                                                                                                                                                                             |
 | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `packages/model-gateway` | adaptery dostawców (OpenAI i OpenRouter, Anthropic, Gemini, Ollama), brama z przełączaniem i limitami, budowa promptów z treścią poczty jako danymi, schemat proponowanych akcji, korpus prób prompt injection (`fixtures/injection`) |
+| `packages/model-gateway` | adaptery (asystent Nexusa, Ollama), brama z przełączaniem i limitami, budowa promptów z materiałem osób trzecich jako danymi, schemat proponowanych akcji, korpusy prób prompt injection (`fixtures/injection`) |
 | `apps/assistant`         | usługa HTTP (NestJS, 127.0.0.1:13003)                                                                                                                                                                                                 |
 
 ## Zasady
 
 - Treść poczty trafia do modelu wyłącznie jako dane w bloku z losowym znacznikiem; reguły Nexus są jedyną
   treścią roli systemowej.
-- Model może jedynie proponować akcje (`draft_reply`, `create_event`); każdą wykonuje klient po potwierdzeniu.
-  Inne rodzaje akcji i niepoprawne propozycje są odrzucane. Odbiorcy spoza rozmowy są oznaczani ostrzeżeniem.
+- Model może jedynie proponować akcje (`draft_reply`, `create_event`, `quick_reply`, `classify`, `create_task`,
+  `set_reminder`, `reschedule_event`); każdą wykonuje klient po potwierdzeniu. Inne rodzaje akcji, niepoprawne propozycje
+  i odwołania do wydarzeń lub kategorii spoza żądania są odrzucane. Odbiorcy spoza rozmowy są oznaczani ostrzeżeniem.
+- Dostawcy: asystent Nexusa (token Home osoby) i Ollama; reguła trybu lokalnego osoby i organizacji (ADR-0072) zawęża łańcuch.
 - Brama przełącza dostawcę tylko przed pierwszym fragmentem odpowiedzi.
 - Logi i metryki nie zawierają treści wiadomości ani odpowiedzi modelu.
 
