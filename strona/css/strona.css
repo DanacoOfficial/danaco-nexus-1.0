@@ -17,6 +17,8 @@
   --ciemny-tekst-2: #9A9EA9;
   --apricot: #FF8A5B; --rose: #F2528F; --iris: #7B5CFF; --sky: #3BA7FF;
   --aurora: linear-gradient(135deg, var(--apricot) 0%, var(--rose) 38%, var(--iris) 72%, var(--sky) 100%);
+  --laguna-0: #14D2B8; --laguna-40: #1FA8F0; --laguna-75: #5B6CFF; --laguna-100: #8B4DFF;
+  --laguna: linear-gradient(135deg, var(--laguna-0) 0%, var(--laguna-40) 40%, var(--laguna-75) 75%, var(--laguna-100) 100%);
   --sukces: #0F7A4B;
   --blad: #B3261E;
   --cien-przelacznika: rgba(25, 27, 37, .12);
@@ -96,6 +98,7 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 .kafel::after { content: ""; position: absolute; inset: 0; background: radial-gradient(circle at 25% 12%, rgba(255,255,255,.3), transparent 75%); }
 .kafel svg { width: 100%; height: 100%; color: #fff; position: relative; z-index: 1; }
 .kafel--duzy { width: 56px; height: 56px; }
+.kafel--nexus-one { background: var(--laguna); }
 
 /* Sekcje */
 .sekcja { padding: clamp(72px, 10vw, 136px) 0; }
