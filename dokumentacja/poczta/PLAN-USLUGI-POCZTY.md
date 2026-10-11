@@ -822,7 +822,7 @@ nie powtarzał rozpoznania i wiedział, co się od tego czasu mogło zmienić.
 | Maszyna to serwer dedykowany OVH | rDNS `ns3066572.ip-193-70-46.eu`, adres `193.70.46.37`, trasa domyślna przez `193.70.46.254` na `enp6s0` |
 | Serwer poczty `danaco-group.pl` stoi gdzie indziej | `mail.danaco-group.pl` → `57.128.253.74`, rDNS `mail.danaco-group.pl`; MX domeny wskazuje ten host |
 | `danaco-nexus.pl` korzysta dziś z poczty OVH | MX `mx1/mx2/mx3.mail.ovh.net`, SPF `v=spf1 include:mx.ovh.com -all` |
-| Strefa `danaco-nexus.pl` jest w OVH i zautomatyzowana | `repozytorium/platforma/domeny/ustaw-dns.py` — API OVH, poświadczenia w `/danaco-nexus/danaco-user/admin/.sekrety/ovh.env` |
+| Strefa `danaco-nexus.pl` jest w OVH i zautomatyzowana | `repozytorium/platforma/domeny/ustaw-dns.py` — API OVH, poświadczenia w `/etc/danaco/secrets/api/ovh.env` |
 | Zapas zasobów | RAM 62 GiB (32 GiB dostępne), 24 wątki przy load 3–4, `/danaco` 352 GB wolne |
 | Partycja systemowa jest wąska | `/` — 1,9 GB wolne przy 80% zajętości |
 | Maszyna trzyma całą produkcję Danaco | Jednostki systemd: `danaco-lex-*` (9 usług), `danaco-instytucje-*`, `danaco-mcp`, `danaco-caddy` (brama HTTPS dla `danaco-lex.pl` i `e-kancelaria.app`), `danaco-nexus-*` (8 usług) |

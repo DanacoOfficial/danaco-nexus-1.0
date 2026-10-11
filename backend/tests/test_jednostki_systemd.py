@@ -25,7 +25,7 @@ RENDERER = SYSTEMD / "renderuj.py"
 WARTOSCI_NS341156 = KATALOG_PLATFORMY / "kontrole" / "wartosci-ns341156.env"
 PRODUKCJA = "/danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/production/nexus"
 PRZEDSIONEK = "/danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/staging/nexus"
-SEKRETY = "/danaco-nexus/danaco-config/secrets/danaco-nexus-1.0/nexus"
+SEKRETY = "/etc/danaco/secrets/danaco-nexus-1.0/nexus"
 KATALOGI_PROGRAMOW = tuple(f"{katalog_programu(pozycja)}/" for pozycja in UKLAD)
 
 

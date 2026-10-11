@@ -46,7 +46,7 @@ def test_plan_z_repozytorium_jest_poprawny_i_bez_jawnych_sekretow() -> None:
     tekst = PLAN.read_text(encoding="utf-8")
     assert "BEGIN" not in tekst and '"secret":"' not in tekst
     hasla = [p for rodzaj, p in plan_py.pliki(operacje) if rodzaj == "haslo"]
-    assert all(p.startswith("/danaco-nexus/danaco-config/secrets/danaco-mail/hasla/") for p in hasla)
+    assert all(p.startswith("/etc/danaco/secrets/danaco-mail/hasla/") for p in hasla)
 
 
 def test_skrzynki_systemowe_w_obu_domenach_i_administrator() -> None:
@@ -60,7 +60,7 @@ def test_skrzynki_systemowe_w_obu_domenach_i_administrator() -> None:
     (support,) = [k for k in konta if k["name"] == "support"]
     assert support["domainId"] == "#dom-dnx" and support["roles"] == {"@type": "User"}
     assert support["credentials"]["0"]["secret"] == {
-        "@plik": "/danaco-nexus/danaco-config/secrets/danaco-mail/hasla/support@danaco-nexus.pl"
+        "@plik": "/etc/danaco/secrets/danaco-mail/hasla/support@danaco-nexus.pl"
     }
     (admin,) = [k for k in konta if k["roles"]["@type"] == "Admin"]
     assert admin["credentials"]["0"]["allowedIps"] == {"127.0.0.1/32": True, "::1/128": True}
@@ -116,7 +116,7 @@ def test_renderuj_wstawia_hasla_z_plikow(tmp_path: Path) -> None:
     plan = tmp_path / "plan.ndjson"
     plan.write_text(
         PLAN.read_text(encoding="utf-8").replace(
-            "/danaco-nexus/danaco-config/secrets/danaco-mail/hasla/noreply@danaco-nexus.pl", str(haslo)
+            "/etc/danaco/secrets/danaco-mail/hasla/noreply@danaco-nexus.pl", str(haslo)
         ),
         encoding="utf-8",
     )
@@ -214,7 +214,7 @@ def test_jednostka_poczty_zgodna_z_instalacja() -> None:
         "KillMode=process",
         "KillSignal=SIGINT",
         "Restart=on-failure",
-        "EnvironmentFile=-/danaco-nexus/danaco-config/secrets/danaco-mail/stalwart.env",
+        "EnvironmentFile=-/etc/danaco/secrets/danaco-mail/stalwart.env",
         f"ExecStart=/danaco-nexus/danaco-mail/server/app/{wersja[1]}/stalwart"
         " --config=/danaco-nexus/danaco-mail/server/app/config.json",
         "RequiresMountsFor=/danaco-nexus",

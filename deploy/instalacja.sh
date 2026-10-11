@@ -11,7 +11,7 @@
 #                                        uzytkownicy/)
 #   /danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/staging/nexus/  app → wersja przedsionka,
 #                                        config/, data/
-#   /danaco-nexus/danaco-config/secrets/danaco-nexus-1.0/nexus/<production|staging>/  pliki *.env etapów
+#   /etc/danaco/secrets/danaco-nexus-1.0/nexus/<production|staging>/  pliki *.env etapów
 #   /danaco-nexus/danaco-services/<usługa>              PostgreSQL, Valkey, Qdrant, FrankenPHP, LanguageTool —
 #                                        usługi samego Nexusa poza katalogiem programów agenta
 # Programy agenta (/danaco-nexus/danaco-programs: Tika, Tesseract, LibreOffice, FFmpeg, Real-ESRGAN, Node,
@@ -227,12 +227,12 @@ zainstaluj_konfiguracje_uslug() {
     done
 }
 
-# Sekrety, które Caddy czyta wprost: plik leży w /danaco-nexus/danaco-config/secrets/danaco-nexus-1.0/caddy (katalogi root 0711, pliki caddy:caddy 0600), bez dowiązań
+# Sekrety, które Caddy czyta wprost: plik leży w /etc/danaco/secrets/danaco-nexus-1.0/caddy (katalogi root 0711, pliki caddy:caddy 0600), bez dowiązań
 # w /etc/danaco (platforma/caddy/README.md, „Sekrety”). Zwykły plik z dawnego układu (/etc/danaco/<nazwa>)
 # trafia do katalogu Caddy; brak pliku nie jest tu błędem — zakłada go właściciel sekretu.
 ustaw_sekret_caddy() {
-    local nazwa=$1 plik=/danaco-nexus/danaco-config/secrets/danaco-nexus-1.0/caddy/$1 dawny=/etc/danaco/$1
-    sudo install -d -o root -g root -m 0711 /danaco-nexus/danaco-config/secrets/danaco-nexus-1.0 /danaco-nexus/danaco-config/secrets/danaco-nexus-1.0/caddy
+    local nazwa=$1 plik=/etc/danaco/secrets/danaco-nexus-1.0/caddy/$1 dawny=/etc/danaco/$1
+    sudo install -d -o root -g root -m 0711 /etc/danaco/secrets/danaco-nexus-1.0 /etc/danaco/secrets/danaco-nexus-1.0/caddy
     if sudo test -f "$dawny" && ! sudo test -L "$dawny"; then
         if sudo test -e "$plik"; then
             echo "$dawny i $plik istnieją obok siebie — zostaw jeden (plik Caddy: $plik)." >&2
@@ -248,10 +248,10 @@ ustaw_sekret_caddy() {
 
 # Logowanie jednokrotne do chmury (W2b pkt 4): Caddyfile chmury importuje
 # konfiguracja/chmura/sso-sekret.caddy z sekretem w konfiguracja/chmura-sso-sekret, a Caddy hosta
-# dokłada ten sam sekret z /danaco-nexus/danaco-config/secrets/danaco-nexus-1.0/caddy/chmura-sso-sekret. Sekret powstaje raz; nigdy nie jest
+# dokłada ten sam sekret z /etc/danaco/secrets/danaco-nexus-1.0/caddy/chmura-sso-sekret. Sekret powstaje raz; nigdy nie jest
 # wypisywany. Hasz przedsionka (przedsionek-haslo) wstawia Caddy dyrektywą import w bloku test.
 zainstaluj_sso_chmury() {
-    local sekret_hosta=/danaco-nexus/danaco-config/secrets/danaco-nexus-1.0/caddy/chmura-sso-sekret sekret_uslug="$KONFIGURACJA_USLUG/chmura-sso-sekret"
+    local sekret_hosta=/etc/danaco/secrets/danaco-nexus-1.0/caddy/chmura-sso-sekret sekret_uslug="$KONFIGURACJA_USLUG/chmura-sso-sekret"
     sudo -u "$USLUGA_UZYTKOWNIK" install -m 0640 "$PROJEKT/deploy/chmura/sso-sekret.caddy" \
         "$KONFIGURACJA_USLUG/chmura/sso-sekret.caddy"
     ustaw_sekret_caddy chmura-sso-sekret
