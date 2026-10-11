@@ -150,6 +150,10 @@ describe('message rules as Sieve', () => {
         ],
       }),
     ).toEqual(['empty-value', 'invalid-forward', 'empty-folder']);
+    expect(
+      checkRule({ ...newsletter, actions: [{ type: 'forward', address: 'Ja@Example.com' }] }, ['ja@example.com']),
+    ).toEqual(['forward-to-self']);
+    expect(checkRule({ ...newsletter, actions: [{ type: 'forward', address: 'ja@example.com' }] })).toEqual([]);
     expect(checkRule({ ...newsletter, actions: [] })).toEqual(['no-actions']);
     expect(checkRule({ ...newsletter, conditions: [] })).toEqual(['no-conditions']);
     expect(checkRule({ ...newsletter, name: ' ' })).toEqual(['invalid-name']);

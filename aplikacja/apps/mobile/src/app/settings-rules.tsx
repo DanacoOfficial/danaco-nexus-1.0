@@ -260,7 +260,8 @@ function Actions(props: { t: Translate; list: RuleAction[]; folders: string[]; o
 /** Message rules of the account: the same Sieve script the webmail edits, run by the server on arriving mail. */
 export default function RulesScreen() {
   const styles = useStyles(createStyles);
-  const { ownAccount, ownRepository } = useAccount();
+  const { ownAccount, ownRepository, identities } = useAccount();
+  const ownAddresses = identities.map((identity) => identity.email);
   const { translator } = useUi();
   const t = translator.t as Translate;
   const [rules, setRules] = useState<Rule[] | null>(null);
@@ -292,7 +293,7 @@ export default function RulesScreen() {
 
   const save = async () => {
     try {
-      const failure = await saveRules(ownAccount.mail, rules);
+      const failure = await saveRules(ownAccount.mail, rules, ownAddresses);
       setStatus(
         failure
           ? t('rules.invalid', { number: failure.index + 1, problem: t(ruleProblemKey(failure.problem)) })

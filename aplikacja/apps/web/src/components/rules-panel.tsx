@@ -14,7 +14,7 @@ import {
   type RuleAction,
   ruleMatches,
 } from '@nexus-mail/domain';
-import type { Category, MailApi, Mailbox } from '@nexus-mail/jmap-client';
+import type { Category, Identity, MailApi, Mailbox } from '@nexus-mail/jmap-client';
 import { useEffect, useState } from 'react';
 import { mailboxPath, mailboxTree } from '../client/mail-state';
 import type { MessageKey } from '../i18n/messages';
@@ -310,6 +310,8 @@ export interface RulesPanelProps {
   api: Pick<MailApi, 'sieveScript' | 'saveSieveScript'>;
   folders: readonly Mailbox[];
   categories?: readonly Category[];
+  /** The sender identities of the account: a rule may not forward mail to any of them. */
+  identities?: () => Promise<Identity[]>;
   onClose: () => void;
   embedded?: boolean;
 }
@@ -319,7 +321,15 @@ export interface RulesPanelProps {
  * in the order listed. Saving writes the whole list as the account's Sieve script, so the rules
  * also run while nobody is signed in. A sample message shows which rules would act on it.
  */
-export function RulesPanel({ t, api, folders, categories = [], onClose, embedded }: RulesPanelProps) {
+export function RulesPanel({
+  t,
+  api,
+  folders,
+  categories = [],
+  identities,
+  onClose,
+  embedded,
+}: RulesPanelProps) {
   const [rules, setRules] = useState<Rule[] | null>(null);
   const [status, setStatus] = useState<string | null>(null);
   const [sample, setSample] = useState({ from: '', subject: '', body: '' });
@@ -353,9 +363,10 @@ export function RulesPanel({ t, api, folders, categories = [], onClose, embedded
   };
 
   async function save(list: Rule[]) {
-    const invalid = list.findIndex((rule) => checkRule(rule).length > 0);
+    const own = ((await identities?.().catch(() => [])) ?? []).map((identity) => identity.email);
+    const invalid = list.findIndex((rule) => checkRule(rule, own).length > 0);
     if (invalid >= 0) {
-      const problem = checkRule(list[invalid] ?? emptyRule())[0];
+      const problem = checkRule(list[invalid] ?? emptyRule(), own)[0];
       setStatus(
         `${t.ruleInvalid} ${invalid + 1}: ${problem ? t[`ruleProblem_${problem}` as MessageKey] : ''}`,
       );
