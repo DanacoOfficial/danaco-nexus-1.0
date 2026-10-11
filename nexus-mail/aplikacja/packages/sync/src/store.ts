@@ -117,7 +117,7 @@ export class MemoryStore implements Store {
   pending(): Promise<PendingOperation[]> {
     return Promise.resolve(
       [...this.queue]
-        .sort((a, b) => a.createdAt - b.createdAt || a.id.localeCompare(b.id))
+        .sort((a, b) => a.createdAt - b.createdAt || a.id.localeCompare(b.id, undefined, { numeric: true }))
         .map((operation) => structuredClone(operation)),
     );
   }

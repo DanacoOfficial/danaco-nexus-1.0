@@ -1,7 +1,7 @@
 'use client';
 
 import type { Density, LanguageChoice, ReadingPane } from '@nexus-mail/jmap-client';
-import { ThemeSwitcher } from '../theme-switcher';
+import { ThemeSwitcher } from '@nexus-mail/design-system/web';
 import type { SettingsContext } from './context';
 
 const select = 'rounded-lg border border-line bg-canvas px-3 py-2';
@@ -10,7 +10,15 @@ const select = 'rounded-lg border border-line bg-canvas px-3 py-2';
 export function AppearanceSection({ t, settings, updateSettings }: SettingsContext) {
   return (
     <div className="flex flex-col gap-4">
-      <ThemeSwitcher t={t} />
+      <ThemeSwitcher
+        labels={{
+          theme: t.theme,
+          light: t.themeLight,
+          dark: t.themeDark,
+          amoled: t.themeAmoled,
+          midnight: t.themeMidnight,
+        }}
+      />
       <label className="flex flex-col gap-1">
         <span className="text-muted">{t.density}</span>
         <select

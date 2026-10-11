@@ -23,6 +23,7 @@
 @import './empty-state.css';
 @import './skeleton.css';
 @import './logo.css';
+@import './dns-records.css';
 
 .nm-sr-only {
   position: absolute;

@@ -1,8 +1,9 @@
 {
-  "$description": "Primitive palette and scales. Brand stops come from the Danaco Nexus master gradient (ADR-0013).",
+  "$description": "Primitive palette and scales. The palette is provisional, until the owner decides on the brand colours of Nexus Mail; `color.brand` is switched off for use until that decision.",
   "color": {
     "$type": "color",
     "brand": {
+      "$description": "Switched off for use until the owner's decision on the brand; the values are not an approved mark colour.",
       "coral": { "$value": "#FF8A5B" },
       "pink": { "$value": "#F2528F" },
       "violet": { "$value": "#7B5CFF" },

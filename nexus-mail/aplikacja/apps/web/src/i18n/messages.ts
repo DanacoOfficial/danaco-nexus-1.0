@@ -58,6 +58,8 @@ const pl = {
   recipientsInvalid: 'Popraw adresy odbiorców.',
   sendFailed: 'Nie udało się wysłać wiadomości.',
   error: 'Wystąpił błąd',
+  connectFailed: 'Nie udało się połączyć z pocztą. Spróbuj ponownie za chwilę.',
+  loadFailed: 'Nie udało się wczytać poczty. Spróbuj ponownie za chwilę.',
   vacation: 'Odpowiedź automatyczna',
   appPasswords: 'Hasła aplikacji',
   appPasswordsIntro:
@@ -210,6 +212,8 @@ const en: Record<MessageKey, string> = {
   recipientsInvalid: 'Check the recipient addresses.',
   sendFailed: 'The message could not be sent.',
   error: 'An error occurred',
+  connectFailed: 'Could not connect to the mailbox. Try again in a moment.',
+  loadFailed: 'Could not load the mailbox. Try again in a moment.',
   vacation: 'Automatic reply',
   appPasswords: 'App passwords',
   appPasswordsIntro:

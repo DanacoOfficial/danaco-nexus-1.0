@@ -35,13 +35,13 @@ export function snoozeKeyword(at: Date): string {
   return `${SNOOZE_PREFIX}${at.toISOString().slice(0, 16).replace(/[-:]/g, '')}Z`;
 }
 
-const SNOOZE = /^(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})Z$/;
+const SNOOZE = /^(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})Z$/i;
 
 /** When a snoozed message returns, or null for a message that is not snoozed. */
 export function snoozeUntil(keywords: Readonly<Record<string, true>>): Date | null {
   const times: Date[] = [];
   for (const keyword of Object.keys(keywords)) {
-    if (!keyword.startsWith(SNOOZE_PREFIX)) continue;
+    if (!keyword.toLowerCase().startsWith(SNOOZE_PREFIX)) continue;
     const match = SNOOZE.exec(keyword.slice(SNOOZE_PREFIX.length));
     if (!match) continue;
     const [, year, month, day, hour, minute] = match.map(Number);

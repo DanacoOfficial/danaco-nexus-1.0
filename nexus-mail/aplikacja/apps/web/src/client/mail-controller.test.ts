@@ -194,18 +194,18 @@ describe('mail controller', () => {
     account.offline = false;
     account.failWith = new Error('serverFail');
     await controller.search('y');
-    expect(controller.snapshot().error).toBe('serverFail');
+    expect(controller.snapshot().error).toBe('failed');
     await controller.setKeyword(['a'], '$flagged', true);
     account.failWith = null;
 
     const broken = setup();
     broken.account.failWith = new Error('boom');
     await broken.controller.start();
-    expect(broken.controller.snapshot().error).toBe('boom');
+    expect(broken.controller.snapshot().error).toBe('failed');
     const other = setup();
     other.account.failWith = 'text' as unknown as Error;
     await other.controller.start();
-    expect(other.controller.snapshot().error).toBe('text');
+    expect(other.controller.snapshot().error).toBe('failed');
   });
 
   it('ignores answers of superseded queries', async () => {
@@ -251,7 +251,7 @@ describe('mail controller', () => {
     await controller.onStateChange({ '@type': 'StateChange', changed: { other: { Email: 'x' } } });
     account.failWith = new Error('push failed');
     await controller.onStateChange({ '@type': 'StateChange', changed: { a1: { Mailbox: 'm10' } } });
-    expect(controller.snapshot().error).toBe('push failed');
+    expect(controller.snapshot().error).toBe('failed');
     account.failWith = null;
     expect((await controller.identities())[0]?.email).toBe('jan@example.com');
   });

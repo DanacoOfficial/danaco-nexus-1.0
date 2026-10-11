@@ -582,7 +582,7 @@ describe('JMAP proxy', () => {
           headers: { 'content-type': 'application/json', 'set-cookie': 'x=1', server: 'stalwart' },
         }),
     );
-    const request = new Request(`${PUBLIC}/jmap/`, {
+    const request = new Request(`${PUBLIC}/bff/jmap/`, {
       method: 'POST',
       headers: {
         'content-type': 'application/json',
@@ -601,7 +601,7 @@ describe('JMAP proxy', () => {
     expect(headers.get('authorization')).toBe('Bearer mail-1');
     expect(headers.get('cookie')).toBeNull();
     const download = await proxyJmap(
-      new Request(`${PUBLIC}/jmap/download/a1/b1/plik.pdf?accept=application%2Fpdf`),
+      new Request(`${PUBLIC}/bff/jmap/download/a1/b1/plik.pdf?accept=application%2Fpdf`),
       { ...base, sessionId },
     );
     expect(download.status).toBe(200);
@@ -619,7 +619,7 @@ describe('JMAP proxy', () => {
           headers: { 'content-type': 'text/html', 'content-disposition': 'inline; filename="a.html"' },
         }),
     );
-    const download = await proxyJmap(new Request(`${PUBLIC}/jmap/download/a1/b1/a.html?accept=text%2Fhtml`), {
+    const download = await proxyJmap(new Request(`${PUBLIC}/bff/jmap/download/a1/b1/a.html?accept=text%2Fhtml`), {
       ...base,
       sessionId,
     });
@@ -636,14 +636,14 @@ describe('JMAP proxy', () => {
           headers: { location: 'https://mail.example.com/jmap/session?x=1' },
         }),
     );
-    const response = await proxyJmap(new Request(`${PUBLIC}/.well-known/jmap`), { ...base, sessionId });
+    const response = await proxyJmap(new Request(`${PUBLIC}/bff/.well-known/jmap`), { ...base, sessionId });
     expect(response.status).toBe(307);
-    expect(response.headers.get('location')).toBe(`${PUBLIC}/jmap/session?x=1`);
+    expect(response.headers.get('location')).toBe(`${PUBLIC}/bff/jmap/session?x=1`);
   });
 
   it('reports a token refused by the mail server without asking to sign in again', async () => {
     const { sessionId, base } = await proxyContext(() => new Response(null, { status: 401 }));
-    const response = await proxyJmap(new Request(`${PUBLIC}/jmap/session`), { ...base, sessionId });
+    const response = await proxyJmap(new Request(`${PUBLIC}/bff/jmap/session`), { ...base, sessionId });
     expect(response.status).toBe(502);
   });
 
@@ -652,7 +652,7 @@ describe('JMAP proxy', () => {
     expect((await proxyJmap(new Request(`${PUBLIC}/api/principal`), { ...base, sessionId })).status).toBe(
       404,
     );
-    const forged = new Request(`${PUBLIC}/jmap/`, {
+    const forged = new Request(`${PUBLIC}/bff/jmap/`, {
       method: 'POST',
       headers: { origin: 'https://evil.example', 'x-requested-with': 'nexus' },
       body: '{}',
@@ -660,22 +660,22 @@ describe('JMAP proxy', () => {
     expect((await proxyJmap(forged, { ...base, sessionId })).status).toBe(403);
     expect(
       crossSiteRejected(
-        new Request(`${PUBLIC}/jmap/`, { method: 'POST', headers: { origin: PUBLIC } }),
+        new Request(`${PUBLIC}/bff/jmap/`, { method: 'POST', headers: { origin: PUBLIC } }),
         PUBLIC,
       ),
     ).toBe(true);
     expect(
-      (await proxyJmap(new Request(`${PUBLIC}/jmap/session`), { ...base, sessionId: undefined })).status,
+      (await proxyJmap(new Request(`${PUBLIC}/bff/jmap/session`), { ...base, sessionId: undefined })).status,
     ).toBe(401);
     expect(
-      (await proxyJmap(new Request(`${PUBLIC}/.well-known/jmap`), { ...base, sessionId: 'expired' })).status,
+      (await proxyJmap(new Request(`${PUBLIC}/bff/.well-known/jmap`), { ...base, sessionId: 'expired' })).status,
     ).toBe(401);
   });
 
   it('answers 409 for an account without a mailbox', async () => {
     const { base, sessionId } = await proxyContext(() => new Response(null, { status: 200 }));
     const none = { ...base, mailTokens: (() => Promise.reject(new NoMailboxError())) as MailTokenExchange };
-    const response = await proxyJmap(new Request(`${PUBLIC}/jmap/session`), { ...none, sessionId });
+    const response = await proxyJmap(new Request(`${PUBLIC}/bff/jmap/session`), { ...none, sessionId });
     expect(response.status).toBe(409);
     expect(await response.json()).toMatchObject({ title: 'The account has no mailbox yet' });
   });
@@ -686,7 +686,7 @@ describe('JMAP proxy', () => {
       ...base,
       sessions: { mailToken: () => Promise.reject(new Error('valkey down')) } as unknown as SessionStore,
     };
-    await expect(proxyJmap(new Request(`${PUBLIC}/jmap/session`), { ...broken, sessionId })).rejects.toThrow(
+    await expect(proxyJmap(new Request(`${PUBLIC}/bff/jmap/session`), { ...broken, sessionId })).rejects.toThrow(
       'valkey down',
     );
   });

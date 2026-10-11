@@ -136,7 +136,7 @@ describe('message rendering', () => {
   it('keeps the download link for inline images it cannot or may not embed', async () => {
     const failed = await setup(htmlEmail, 200, null);
     const html = await (await renderEmail('a1', 'e1', false, 'light', failed.context)).text();
-    expect(html).toContain('/jmap/download/a1/b-logo/logo.png?accept=image%2Fpng');
+    expect(html).toContain('/bff/jmap/download/a1/b-logo/logo.png?accept=image%2Fpng');
     const huge = await setup(htmlEmail, 200, new Blob([new Uint8Array(MAX_IMAGE_BYTES + 1)]));
     expect(await (await renderEmail('a1', 'e1', false, 'light', huge.context)).text()).not.toContain(
       'data:image/png',

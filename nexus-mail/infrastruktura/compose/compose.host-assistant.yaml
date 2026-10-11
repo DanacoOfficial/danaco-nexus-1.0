@@ -11,6 +11,8 @@ services:
     security_opt: [no-new-privileges:true]
     cap_drop: [ALL]
     networks: [internal]
+    # `/v1/assistant/*` of native clients reaches the assistant through the platform gateway on this port.
+    ports: ['127.0.0.1:${PORT_ASSISTANT:?}:13003']
     environment:
       NODE_ENV: production
       HOST: 0.0.0.0
