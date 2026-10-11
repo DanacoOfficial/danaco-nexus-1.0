@@ -738,12 +738,16 @@ migruj_schemat() {
   fi
 }
 
-# Zadania modułów twórczych, powiadomienia push i alarmy wykonują osobne procesy (jednostki z szablonów
-# platformy). Wersja, która ich zakłada, nie może trafić na etap bez nich: ruch obsługiwałby kod, za którego
-# zadaniami nikt nie stoi. Brak jednostki w systemie (`systemctl cat`) to odmowa promocji.
+# Zadania modułów twórczych, powiadomienia push, porządki (produkcja) i alarmy wykonują osobne procesy
+# (jednostki z szablonów platformy). Wersja, która ich zakłada, nie może trafić na etap bez nich: ruch
+# obsługiwałby kod, za którego zadaniami nikt nie stoi. Brak jednostki w systemie (`systemctl cat`) to odmowa
+# promocji. Procesy mowy i indeksowania oraz repliki są opcjonalne (włącza je plik wartości etapu).
 sprawdz_jednostki_procesow() {
   local jednostka brakujace=()
-  local wymagane=(danaco-nexus-media.service danaco-nexus-powiadomienia.service danaco-nexus-alarmy.timer)
+  local wymagane=(
+    danaco-nexus-media.service danaco-nexus-powiadomienia.service danaco-nexus-porzadki.service
+    danaco-nexus-alarmy.timer
+  )
   if [ "$ETAP" = przedsionek ]; then
     wymagane=(danaco-nexus-media-przedsionek.service danaco-nexus-powiadomienia-przedsionek.service)
   fi
