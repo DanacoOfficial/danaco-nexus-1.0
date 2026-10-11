@@ -73,6 +73,20 @@ export default function SettingsScreen() {
     }
   };
 
+  /** Signing out removes the push registration first, so a signed-out phone stops getting notifications. */
+  const leave = async () => {
+    try {
+      if (account) await disablePush(account);
+    } catch {
+      // Without a connection the registration cannot be removed now; signing out must still work.
+    }
+    try {
+      await forgetAccount(store);
+    } finally {
+      await signOut();
+    }
+  };
+
   const themeNames: Record<ThemeChoice, string> = {
     system: t('settings.themeSystem'),
     light: t('theme.light'),
@@ -174,7 +188,7 @@ export default function SettingsScreen() {
             title={t('signin.signOut')}
             variant="danger"
             onPress={() => {
-              void forgetAccount(store).finally(() => signOut());
+              void leave();
             }}
           />
         </View>
