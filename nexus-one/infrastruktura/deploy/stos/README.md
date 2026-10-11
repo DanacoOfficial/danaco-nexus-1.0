@@ -35,6 +35,10 @@ Bramka budowy (`zbuduj.sh nexus-one`): `pnpm install --frozen-lockfile`, lint, t
 `shellcheck` i `shfmt` skryptów `infrastruktura/deploy`, składnia testu przez bramę, `docker compose config` obu
 etapów; potem budowa obu obrazów. Konto budujące musi mieć dostęp do Dockera (grupa `docker`).
 
+Kontenery `account-api` i `account-sync` mają kontrolę zdrowia (`/health/ready`, co 30 s), tak jak `postgres`, `valkey`
+i `update-server` (w jego obrazie); niezdrowy kontener widać w `docker ps` i w sondach platformy. Jednostka
+`Type=oneshot` nie zmienia stanu po upadku kontenera, więc alarm o niedziałającym adresie wysyła platforma (`danaco-sondy`).
+
 Jednostka `nexus-one@<etap>` uruchamia `stack.sh` z wersji, na którą wskazuje etap
 (`produkcja/biezaca`, `przedsionek/wersja`). Promocja (`wypchnij.sh`) i cofnięcie (`cofnij.sh`) przestawiają
 dowiązanie i restartują jednostkę, więc zmiana obrazów etapu to zawsze zmiana wersji. Projekt compose:
