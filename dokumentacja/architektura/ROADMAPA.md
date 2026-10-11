@@ -92,12 +92,14 @@ Etap 7  Praca wielomaszynowa        pule sesji, migawki sesji CLI, wdrożenie kr
 
 Stan wynika z kodu, nie z uruchomienia: testów nie uruchamiano (zakaz właściciela), a wydań nie robiono —
 „w kodzie” znaczy, że mechanizm istnieje i jest powiązany z resztą systemu. Kryterium odbioru zamyka dopiero
-dowód z tabeli etapu.
+dowód z tabeli etapu. Kryteria wymagające uruchomienia systemu (1.2, 2.1–2.3, 3.1, 3.3, 4.1–4.5, 5.1, 5.3–5.5,
+6.1–6.7, 7.1–7.5) mają „dowód po wdrożeniu”: kod jest, pomiar czeka na wdrożenie platformy i jedyne uruchomienie
+testów przewidziane przez właściciela.
 
 | Etap | Pozycja | Stan |
 |---|---|---|
 | 1 | migracje Alembic (zakres 2), start bez zmiany schematu | w kodzie: `backend/nexus/migracje`, krok `schemat --migruj` w hakach wydań i instalacji |
-| 1 | bramki uruchamiane automatycznie (zakres 1) | brak — wstrzymane decyzją właściciela o zakazie automatycznego uruchamiania testów |
+| 1 | bramki uruchamiane automatycznie (zakres 1) | wykreślone decyzją właściciela: testy najwyżej raz w całym procesie i bez automatycznego uruchamiania; bramka `zbuduj.sh` zostaje uruchamiana ręcznie |
 | 1 | środowisko próbne (zakres 3) | wykonane wcześniej: przedsionek z własną bazą, danymi i procesem roboczym |
 | 2 | zadania modułów w bazie, proces `media` | w kodzie: `module_jobs`, `nexus/proces_media.py` |
 | 2 | powiadomienia poza API z wyborem jednej instancji | w kodzie: `nexus/proces_powiadomien.py`, dzierżawa przez blokadę doradczą PostgreSQL |
@@ -125,11 +127,11 @@ dowód z tabeli etapu.
 
 **Zakres.**
 
-1. Potok bramek jakości uruchamiany automatycznie: `ruff`, `pytest`,
-   `tsc --noEmit`, `vitest`, testy rozszerzenia. Polecenia istnieją
-   (`backend/pyproject.toml`, `frontend/package.json`), a `repozytorium/wydania/zbuduj.sh`
-   spina je w jeden bieg i bez kompletu zielonych nie wypuszcza wydania — brakuje wyłącznie
-   wyzwalacza, który uruchamiałby to sam (hak gita albo zadanie czasowe).
+1. Bramka jakości: `ruff`, `pytest`, `tsc --noEmit`, `vitest`, testy rozszerzenia. Polecenia
+   istnieją (`backend/pyproject.toml`, `frontend/package.json`), a `repozytorium/wydania/zbuduj.sh`
+   spina je w jeden bieg i bez kompletu zielonych nie wypuszcza wydania. Automatycznego wyzwalacza
+   (hak gita, zadanie czasowe) nie będzie: właściciel zdecydował, że testy uruchamia się najwyżej raz
+   w całym procesie i nie automatycznie — bramkę wywołuje człowiek przy wydaniu.
 2. Migracje wersjonowane (Alembic): rewizja początkowa odwzorowuje obecny schemat
    (`backend/nexus/db.py`, `backend/nexus/models/*.py`), migracja staje się osobnym
    krokiem wdrożenia zamiast tworzenia schematu przy starcie procesów
@@ -143,7 +145,7 @@ Kopie zapasowe nie należą do planu: właściciel nie zgodził się na nie (dec
 
 | # | Kryterium | Dowód |
 |---|---|---|
-| 1.1 | Każda zmiana w repozytorium uruchamia komplet bramek | wynik potoku dla ostatnich pięciu zmian |
+| 1.1 | ~~Każda zmiana w repozytorium uruchamia komplet bramek~~ — wykreślone: bramka `zbuduj.sh` przechodzi przy każdym wydaniu, bez automatycznego wyzwalacza | wynik bramki przy wydaniu |
 | 1.2 | Pusta baza i baza sprzed migracji dochodzą do tej samej rewizji migracji | dwa przebiegi `schemat --migruj` z zapisem rewizji (`schemat --stan`) |
 | 1.3 | Start API i procesu roboczego nie zmienia schematu | migracja wykonana ręcznie; procesy startują na gotowym schemacie, a na starszym kończą się błędem z poleceniem migracji |
 | 1.4 | Środowisko próbne działa i ma własne dane | `GET /api/health` na porcie próbnym, brak dostępu do danych produkcyjnych |

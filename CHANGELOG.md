@@ -198,6 +198,23 @@ numeracja wersji zgodna z [SemVer](https://semver.org/lang/pl/).
 - **Programy agenta:** sumy SHA-256 w rejestrze i kontrola „sumy programów” (Z80, część w repozytorium).
 - **Porządki:** test pilnujący braku układu starego serwera (Z79); dokumentacja na układ ns341156 (Z78).
 
+### Realizacja audytu A1, część funkcjonalna (11.10.2026)
+
+- **Scalenia:** `rodzina-firma` (rewizja `0004`), `zgodnosc-umow` i `poczta-hosta`.
+- **Kopie zapasowe (decyzja z 11.10.2026):** kontrola „kopia zapasowa” tylko informuje (bez oceny świeżości i składników);
+  domyślna lista czerwonych kontroli w instalacji jest pusta; usunięto wzmianki o kopii zapasowej z komentarzy.
+- **Porządki:** pliki bez rozmowy i katalogu są po 90 dniach oznaczane w metadanych (bez usuwania); z bazy wiedzy znikają
+  wektory plików, których nie ma w bazie (nowy punkt `/identyfikatory` procesu indeksującego).
+- **Proces roboczy:** start wymaga programów narzędzi na ścieżce (`NEXUS_WORKER_WYMAGA_PROGRAMOW`); narzędzie zwraca
+  najwyżej `NEXUS_NARZEDZIA_MAX_PLIKOW_WYNIKU` plików.
+- **API:** replika po SIGTERM kończy strumienie SSE komentarzem `: zamykanie`; metryki `nexus_pierwszy_znak_sekundy`
+  i `nexus_opoznienie_zdarzenia_sekundy`.
+- **Android:** magazyn klucza urządzenia szyfruje AES-256-GCM kluczem z Android Keystore (bez `security-crypto`);
+  stary magazyn jest usuwany, urządzenie prosi o nowy klucz.
+- **Dokumentacja:** portal, lista kontrolna poczty, integracja Nexus One (porty drugiego toru, brama, `assetlinks.json`
+  na domenie głównej), rejestr czynności i mapa danych (rodziny, organizacje), cennik kredytów z 04.10, ROADMAPA,
+  BACKLOG i architektura (wyzwalacz bramek wykreślony decyzją o testach, limit zadań w tle, cykl życia danych).
+
 ## [2026-09-29] — wydanie 20260929-010654-ab8663d (naprawy po audycie, runda 1)
 
 Znacznik git wydań — po Z47. Wpisy torów innych niż R1 dopisują ich wykonawcy.

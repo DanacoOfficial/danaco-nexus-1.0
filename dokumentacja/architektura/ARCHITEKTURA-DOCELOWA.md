@@ -224,6 +224,9 @@ i dlatego łatwo ją przeoczyć.
 
 ### 5.2 Rozwiązanie: pula sesji z powinowactwem
 
+Szkic poniżej to pierwotny zamysł (pula z hasza identyfikatora rozmowy). W kodzie rozmowa zapamiętuje pulę,
+na której pracowała — opis wykonanego rozwiązania stoi pod szkicem.
+
 ```
 Run(queued, pula = hash(conversation_id) % liczba_pul)
         │
@@ -292,7 +295,7 @@ Co dochodzi:
 | Ponowienia | `runs.proby`, `nastepna_proba_at`, `rodzaj_bledu`; ponowienie tylko dla błędów przejściowych (`agent/bledy.py`), opóźnienie podwajane, wznowienie sesji CLI — w kodzie | dotąd każdy błąd kończył zadanie |
 | Kolejka martwych zadań | `runs.martwe_at` po wyczerpaniu prób (status zostaje `failed`); `nexus-cli kolejka --ponow <id>` — w kodzie | błąd przejściowy bez dalszych prób wyglądał jak błąd użytkownika |
 | Widoczność | `GET /api/w-toku/kolejka`, metryki `nexus_kolejka_*`, alarm zadań martwych, `nexus-cli kolejka` — w kodzie | dotąd tylko lista aktywnych (`modules/w_toku.py`) |
-| Limit zadań na źródło | licznik w Valkey dla zleceń z modułu Agenci (`modules/agenci.py`) | dziś nic nie ogranicza liczby zadań w tle |
+| Limit zadań na źródło | limit „zadania naraz” planu z Nexus Home, liczony w bazie na wspólnej ścieżce wiadomości (`api/conversations.py`), przez którą idą też zlecenia z modułu Agenci (`modules/agenci.py`) — w kodzie | nic nie ograniczało liczby zadań w tle |
 | Twardy limit podagentów | zliczanie zdarzeń `tool.started` z opisem agenta w przebiegu i przerwanie po przekroczeniu | dziś limit jest tylko prośbą w prompcie (`agent/prompt.py`) |
 
 Zasada ponowień: ponawiamy wyłącznie błędy, które nie zużyły limitu konta. Błąd modelu,
@@ -381,10 +384,10 @@ Dziś nic nie jest usuwane automatycznie poza plikami roboczymi przebiegu
 |---|---|
 | `run_events` | pełna treść przez 30 dni, potem tylko zdarzenia kluczowe |
 | `sessions` | usunięcie po wygaśnięciu (`db.py`) |
-| pliki bez rozmowy | oznaczenie po 90 dniach, usunięcie po potwierdzeniu |
+| pliki bez rozmowy | oznaczenie w metadanych po 90 dniach (`porzadki_bez_rozmowy_at`), bez usuwania — usunięcie wymagałoby potwierdzenia właściciela konta, a takiego mechanizmu nie ma; w kodzie: `oznacz_pliki_bez_rozmowy` |
 | pliki robocze `dane/app/work` | usunięcie katalogów starszych niż limit czasu zadania |
 | sesje CLI w profilu | migawka do magazynu, usunięcie lokalne po 30 dniach |
-| kolekcje Qdrant | usunięcie wektorów plików nieistniejących w bazie |
+| kolekcje Qdrant | usunięcie wektorów plików nieistniejących w bazie — w kodzie: `usun_wektory_bez_pliku` |
 
 ---
 
@@ -520,9 +523,9 @@ kluczem korelacji, bo występuje w każdej warstwie (`db.py`, `db.py`, `db.py`,
 | Wskaźnik | Cel |
 |---|---|
 | Dostępność API | 99,5% miesięcznie |
-| Czas do pierwszego znaku odpowiedzi | poniżej 3 s dla trybu `chat` w 90% przypadków |
-| Zadania zakończone błędem wewnętrznym | poniżej 1% |
-| Opóźnienie zdarzenia w strumieniu | poniżej 500 ms od zapisu w bazie |
+| Czas do pierwszego znaku odpowiedzi | poniżej 3 s dla trybu `chat` w 90% przypadków — pomiar: histogram `nexus_pierwszy_znak_sekundy{tryb}` |
+| Zadania zakończone błędem wewnętrznym | poniżej 1% — pomiar: `nexus_przebiegi_zakonczone_total{status}` |
+| Opóźnienie zdarzenia w strumieniu | poniżej 500 ms od zapisu w bazie — pomiar: histogram `nexus_opoznienie_zdarzenia_sekundy` |
 
 ---
 
@@ -552,8 +555,9 @@ commit ──► bramki jakości ──► budowa artefaktów ──► wydanie 
 
 Bramki istnieją w repozytorium jako polecenia (`backend/pyproject.toml`,
 `frontend/package.json`, `extension/e2e/uruchom.sh`) i są spięte w jeden bieg przez
-`repozytorium/wydania/zbuduj.sh`, który bez kompletu zielonych nie tworzy wydania — brakuje
-wyłącznie automatycznego wyzwalania tego biegu. Potok może działać na tym samym serwerze — nie wymaga usługi
+`repozytorium/wydania/zbuduj.sh`, który bez kompletu zielonych nie tworzy wydania. Automatycznego
+wyzwalania tego biegu nie będzie (decyzja właściciela: testy najwyżej raz w całym procesie, bez
+automatycznego uruchamiania) — bramkę wywołuje człowiek przy wydaniu. Bieg może działać na tym samym serwerze — nie wymaga usługi
 zewnętrznej.
 
 ### 14.2 Wdrożenie bez przerwy

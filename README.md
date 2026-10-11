@@ -153,7 +153,7 @@ Szczegóły, w tym cofanie i hasło do przedsionka: [`deploy/wydania/README.md`]
 ## Narzędzia agenta
 
 Agent pracuje **programami serwera**, a nie gotowcami (decyzja właściciela z 28.09.2026). Pełny
-wykaz programów (ponad tysiąc; liczbę podaje kontrola „programy serwera” w
+wykaz programów (ponad 1200 — tak mówią teksty stron, `frontend/src/dane/narzedzia.ts`; liczbę podaje kontrola „programy serwera” w
 `deploy/nexus-cli.sh doctor`) z opisem i przykładem wywołania ma w instrukcji, budowanej przy każdym
 zadaniu z katalogu `/danaco-nexus/danaco-programs/katalog/rejestr`. Każdy program uruchamia przez `run_program`:
 w piaskownicy bwrap, na kopiach plików z rozmowy, z internetem przez pośrednika (bez dostępu do
@@ -287,6 +287,10 @@ serwera i pamięć podręczną `NEXUS_PROGRAMY` i `NEXUS_PAMIEC`. Skrypt:
   `NEXUS_CZERWONE_Z_ZALOZENIA` (domyślnie pusta lista; kontrola „kopia zapasowa” tylko informuje,
   że aplikacja kopii nie robi) albo nie dojdzie do końca listy.
 
+Szablony jednostek procesów `media`, powiadomień, porządków, mowy, indeksowania, drugiej repliki API, drugiego
+procesu roboczego i timera alarmów leżą w gałęzi `brama-niezawodnosc` repozytorium platformy, nie w jej `main`;
+ta gałąź scala się tylko razem z instalacją na serwerze, a hak wydań odmawia promocji bez tych jednostek.
+
 Jednostki mają szablony w `platforma/jednostki/szablony/` (wartości serwera:
 `platforma/kontrole/wartosci-ns341156.env`), a pliki usług pomocniczych — `pg_hba.conf`,
 `valkey.conf`, `qdrant/config.yaml`, `chmura/Caddyfile`, `chmura/php` — szablony `*.szablon`
@@ -417,7 +421,7 @@ z `/api/voice/config`, a wybór zapamiętuje się w ustawieniach.
 | Rozpoznawanie mowy — zapas | Whisper large-v3-turbo (faster-whisper, CTranslate2, int8, CPU) | `programy/modele/whisper-large-v3-turbo` |
 | Synteza mowy — pierwsza | Google Chirp3-HD, 30 głosów polskich | klucz `konfiguracja/google-api-key` |
 | Synteza mowy — zapas | Piper, polskie głosy gosia, mc_speech, darkman (Gosia, Magda, Marek) | `programy/modele/piper` |
-| API | `/api/voice/config`, `/api/voice/transcribe`, `/api/voice/speak` | proces API (modele w pamięci; wydzielenie do osobnego procesu to etap 4 [Roadmapy](dokumentacja/architektura/ROADMAPA.md), do zrobienia) |
+| API | `/api/voice/config`, `/api/voice/transcribe`, `/api/voice/speak` | proces `mowa` (`backend/nexus/proces_mowy.py`, gniazdo `NEXUS_MOWA_GNIAZDO`; bez ustawionego gniazda modele ładuje proces API) — [SKALOWANIE.md](dokumentacja/eksploatacja/SKALOWANIE.md) |
 
 Wypowiedzi z rozmowy głosowej trafiają do tej samej rozmowy co tekst; Claude
 dostaje wtedy wskazówkę, by odpowiadać zwięźle i bez formatowania, oraz niższy
@@ -430,6 +434,7 @@ przychodziła szybciej.
 |---|---|
 | `https://app.danaco-nexus.pl` | aplikacja (PWA) i API (przedsionek: `https://test-app.danaco-nexus.pl`) |
 | `https://danaco-nexus.pl` | Nexus Home: konta i logowanie; `/api/*` dawnych klientów trafia do aplikacji, `/cloud` przechodzi do chmury |
+| `https://nexus.danaco-nexus.pl` | strona produktu Nexusa i portal (`/portal/…`), podawane przez aplikację (wersja zaakceptowana 01.10.2026, ochrona zrzutami wzorcowymi) |
 | `https://api.danaco-nexus.pl` | samo API (`/api/*`) dla integracji i automatyzacji |
 | `https://cloud.danaco-nexus.pl` | chmura osobista Nextcloud z logowaniem jednokrotnym |
 
