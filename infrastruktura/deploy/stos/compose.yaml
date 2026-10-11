@@ -96,6 +96,8 @@ services:
       INTAKE_DIR: /data/intake
       SERVER_NAME: ${ETAP:?}
       THREAT_LIST_FILE: /data/threats/hosts.txt
+      # Hosts confirmed as wrongly listed (one per line); the daily update leaves them out.
+      THREAT_EXCEPTIONS_FILE: /data/threats/wyjatki.txt
       # Signed apt repository (../publish-packages.sh), served at /repo/.
       REPO_DIR: /repo
     volumes:
