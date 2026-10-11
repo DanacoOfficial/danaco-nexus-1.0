@@ -170,6 +170,7 @@ export type RuleProblem =
   | 'invalid-header'
   | 'no-actions'
   | 'invalid-forward'
+  | 'forward-to-self'
   | 'empty-folder'
   | 'empty-keyword'
   | 'empty-message'
@@ -188,7 +189,8 @@ function conditionProblems(condition: Condition): RuleProblem[] {
 }
 
 /** Problems that would make a rule useless or dangerous; an empty list means the rule is valid. */
-export function checkRule(rule: Rule): RuleProblem[] {
+export function checkRule(rule: Rule, ownAddresses: readonly string[] = []): RuleProblem[] {
+  const own = new Set(ownAddresses.map((address) => address.trim().toLowerCase()));
   const problems = new Set<RuleProblem>();
   if (!rule.name.trim()) problems.add('invalid-name');
   if (rule.conditions.length === 0) problems.add('no-conditions');
@@ -197,6 +199,8 @@ export function checkRule(rule: Rule): RuleProblem[] {
   if (rule.actions.length === 0) problems.add('no-actions');
   for (const entry of rule.actions) {
     if (entry.type === 'forward' && !ADDRESS.test(entry.address.trim())) problems.add('invalid-forward');
+    // A message forwarded to the mailbox it came to would come back for ever; the server limits loops too.
+    if (entry.type === 'forward' && own.has(entry.address.trim().toLowerCase())) problems.add('forward-to-self');
     if ((entry.type === 'move' || entry.type === 'copy') && !entry.folder.trim())
       problems.add('empty-folder');
     if (entry.type === 'label' && !entry.keyword.trim()) problems.add('empty-keyword');

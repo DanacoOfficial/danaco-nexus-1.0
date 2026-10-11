@@ -233,7 +233,8 @@ function ActionRows(props: {
  * Saving writes the whole list; a sample message shows which rules would act on it.
  */
 export function RulesEditor() {
-  const { ownAccount, mailboxes, translator } = useApp();
+  const { ownAccount, mailboxes, translator, ownAddress, identities } = useApp();
+  const ownAddresses = [ownAddress, ...identities.map((identity) => identity.email)];
   const t = translator.t as Translate;
   const [rules, setRules] = useState<Rule[] | null>(null);
   const [status, setStatus] = useState<string | null>(null);
@@ -261,7 +262,7 @@ export function RulesEditor() {
 
   const save = async () => {
     try {
-      const failure = await saveRules(ownAccount.mail, rules);
+      const failure = await saveRules(ownAccount.mail, rules, ownAddresses);
       setStatus(
         failure
           ? t('rules.invalid', { number: failure.index + 1, problem: t(ruleProblemKey(failure.problem)) })

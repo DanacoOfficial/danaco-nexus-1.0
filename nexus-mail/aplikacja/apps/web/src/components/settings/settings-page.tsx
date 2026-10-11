@@ -88,6 +88,7 @@ export function SettingsPage({ context, section, onSection }: SettingsPageProps)
             api={context.mail}
             folders={context.mailboxes}
             categories={context.settings.categories}
+            identities={context.identities}
             onClose={context.onClose}
           />
         );
