@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Button, Input, Select } from '@nexus-mail/design-system/web';
+import { Button, ConfirmAction, Input, Select } from '@nexus-mail/design-system/web';
 import {
   blankAction,
   blankCondition,
@@ -20,7 +20,13 @@ import {
   withDay,
   withField,
 } from '@nexus-mail/client-core';
-import { categoryKeyword, type Condition, type ConditionField, type Rule, type RuleAction } from '@nexus-mail/domain';
+import {
+  categoryKeyword,
+  type Condition,
+  type ConditionField,
+  type Rule,
+  type RuleAction,
+} from '@nexus-mail/domain';
 import { useApp } from '../../app-context.js';
 import './rules-editor.css';
 
@@ -325,16 +331,22 @@ export function RulesEditor() {
               >
                 {t('rules.moveDown')}
               </Button>
-              <Button
-                size="sm"
+              <ConfirmAction
+                label={t('rules.remove')}
+                accessibleName={`${t('rules.remove')} ${rule.name}`}
+                title={t('confirm.removeRuleTitle')}
+                description={t('confirm.irreversible')}
+                target={rule.name}
+                confirmLabel={t('rules.remove')}
+                cancelLabel={t('actions.cancel')}
+                closeLabel={t('actions.close')}
                 variant="danger"
-                onClick={() => {
+                size="sm"
+                onConfirm={() => {
                   setRules(rules.filter((_, at) => at !== index));
                   setStatus(null);
                 }}
-              >
-                {t('rules.remove')}
-              </Button>
+              />
             </div>
             <Select
               label={t('rules.when')}
@@ -445,7 +457,9 @@ export function RulesEditor() {
         <p role="status">
           {matching.length === 0
             ? t('rules.testNone')
-            : t('rules.testMatches', { names: matching.map((rule) => rule.name || t('rules.name')).join(', ') })}
+            : t('rules.testMatches', {
+                names: matching.map((rule) => rule.name || t('rules.name')).join(', '),
+              })}
         </p>
       </fieldset>
       <p role="status">{status}</p>

@@ -1,6 +1,13 @@
 import { useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
-import { Button, Input, type NativeTheme, Select, useStyles } from '@nexus-mail/design-system/native-ui';
+import {
+  Button,
+  ConfirmAction,
+  Input,
+  type NativeTheme,
+  Select,
+  useStyles,
+} from '@nexus-mail/design-system/native-ui';
 import {
   addCategory,
   type ClientMessageKey,
@@ -104,13 +111,18 @@ export default function CategoriesScreen() {
                 void store(recolorCategory(categories, category.id, value));
               }}
             />
-            <Button
-              title={t('categories.remove')}
+            <ConfirmAction
+              label={t('categories.remove')}
+              accessibilityLabel={`${t('categories.remove')} ${category.name}`}
+              title={t('confirm.removeCategoryTitle')}
+              description={t('confirm.irreversible')}
+              target={category.name}
+              confirmLabel={t('categories.remove')}
+              cancelLabel={t('actions.cancel')}
+              closeLabel={t('actions.close')}
               size="sm"
               variant="danger"
-              onPress={() => {
-                void store(removeCategory(categories, category.id));
-              }}
+              onConfirm={() => store(removeCategory(categories, category.id))}
             />
           </View>
         ))}

@@ -18,7 +18,15 @@ import {
   JmapNetworkError,
   type NoteLink,
 } from '@nexus-mail/jmap-client';
-import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import {
+  type ReactNode,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from 'react';
 import { desktopNotifier } from '../client/desktop-notifications';
 import { Composer } from '../client/composer';
 import { AccountSessions } from '../client/account-sessions';
@@ -80,6 +88,8 @@ export interface MailAppProps {
   settingsUrl?: string;
   /** Host that programs outside Nexus connect to (IMAP, SMTP, CalDAV, CardDAV). */
   connectHost?: string;
+  /** The mark of the active brand direction; without it the header shows the name of the product. */
+  logo?: ReactNode;
 }
 
 const noop = () => () => undefined;
@@ -93,6 +103,7 @@ export function MailApp({
   assistant = false,
   settingsUrl,
   connectHost: configuredHost,
+  logo,
 }: MailAppProps) {
   const connectHost = configuredHost ?? `mail.${email.slice(email.lastIndexOf('@') + 1)}`;
   const [ready, setReady] = useState<Ready | null>(null);
@@ -1017,7 +1028,7 @@ export function MailApp({
             {t.menu}
           </button>
         ) : null}
-        <span className="font-semibold">{t.appName}</span>
+        {logo ?? <span className="font-semibold">{t.appName}</span>}
         <span className="flex-1" />
         {ready && ready.mailAccounts.length > 1 ? (
           <label className="flex items-center gap-2">

@@ -28,6 +28,7 @@ import {
 import {
   browserLedger,
   type ClientTranslator,
+  type AssistantMail,
   type ComposeFields,
   Composer,
   type ComposeSeed,
@@ -37,6 +38,7 @@ import {
   type MailAccount,
   mailboxWithRole,
   mimeFromName,
+  toAssistantMail,
   UploadQueue,
   uiLabels,
 } from '@nexus-mail/client-core';
@@ -47,10 +49,10 @@ import {
   type MailTemplate,
   TemplatesApi,
 } from '@nexus-mail/jmap-client';
-import type { Editor as RichEditorInstance } from '@tiptap/react';
+import { type Editor as RichEditorInstance, EditorContent } from '@tiptap/react';
 
 import { ComposeAssistant } from '../compose-assistant/compose-assistant.js';
-import { RichEditor, setSignature } from '../rich-editor/rich-editor.js';
+import { RichToolbar, setSignature, useRichEditor } from '../rich-editor/rich-editor.js';
 
 import { loadIdentities } from '../../data/account-data.js';
 import { openReplica, type Replica } from '../../data/replica.js';
@@ -77,6 +79,8 @@ interface Prepared {
   templates: readonly MailTemplate[];
   /** The draft continued in this window; its signature is already part of the text. */
   draftId: string | null;
+  /** The conversation this message answers (oldest first), for the help of the assistant; empty for a new message. */
+  thread: AssistantMail[];
 }
 
 async function prepare(
@@ -148,7 +152,16 @@ async function prepare(
     fields,
   );
   const uploads = new UploadQueue(account.client, account.mail.accountId, browserLedger(localStorage));
-  return { session, identities, replica, hooks, uploads, templates, draftId: draftId ?? null };
+  // A reply or a forward knows the conversation it belongs to; offline only the messages opened before are there.
+  const thread: AssistantMail[] =
+    seed.kind === 'reply' || seed.kind === 'forward'
+      ? await replica.repository
+          .message(seed.emailId)
+          .then((email) => (email ? replica.repository.conversation(email.threadId) : []))
+          .then((emails) => emails.map(toAssistantMail))
+          .catch(() => [])
+      : [];
+  return { session, identities, replica, hooks, uploads, templates, draftId: draftId ?? null, thread };
 }
 
 /** The message window: loads what it was asked to open, then shows the form. */
@@ -212,6 +225,7 @@ function ComposeForm({
   uploads,
   templates,
   draftId,
+  thread,
 }: Pick<ComposeWindowProps, 'account' | 'translator'> & Prepared) {
   const t = translator.t;
   const dom = window as unknown as DomWindow;
@@ -222,15 +236,24 @@ function ComposeForm({
   const jobs = useSyncExternalStore(uploads.subscribe, uploads.snapshot, uploads.snapshot);
   const signatureHtml = (entry: Identity | undefined) =>
     entry ? entry.htmlSignature || textToHtml(entry.textSignature) : '';
-  // The editor is remounted with the text typed in the plain mode each time the person returns to the formatted one.
-  const [editorKey, setEditorKey] = useState(0);
-  const [initialHtml, setInitialHtml] = useState(() => {
+  const [initialHtml] = useState(() => {
     const text = session.fields.text;
     const at = text.lastIndexOf(SIGNATURE_SEPARATOR);
     if (draftId || at < 0) return textToHtml(text);
     const chosen = identities.find((entry) => entry.id === session.fields.identityId);
     const signature = signatureHtml(chosen);
     return `${textToHtml(text.slice(0, at))}${signature ? `<div class="${SIGNATURE_CLASS}">${signature}</div>` : ''}`;
+  });
+  const editor = useRichEditor({
+    translator,
+    label: t('compose.message'),
+    initialHtml,
+    editorRef,
+    onChange: () => {
+      const current = editorRef.current;
+      if (current) session.update({ text: htmlToText(current.getHTML(), dom) });
+    },
+    onProblem: setProblem,
   });
   const [, redraw] = useReducer((value: number) => value + 1, 0);
   const [queries, setQueries] = useState({ to: '', cc: '', bcc: '' });
@@ -317,10 +340,8 @@ function ComposeForm({
     const editor = editorRef.current;
     if (toPlain && editor)
       session.update({ text: htmlToText(editor.getHTML(), dom), html: undefined, inlineImages: [] });
-    if (!toPlain) {
-      setInitialHtml(textToHtml(session.fields.text));
-      setEditorKey((value) => value + 1);
-    }
+    // Back in the formatted mode the editor shows the text typed in the plain one.
+    if (!toPlain) editor?.commands.setContent(textToHtml(session.fields.text));
     setPlain(toPlain);
   };
 
@@ -465,6 +486,9 @@ function ComposeForm({
   return (
     <div className="compose-window">
       <Editor
+        {...(!plain && editor
+          ? { toolbar: <RichToolbar editor={editor} translator={translator} onProblem={setProblem} /> }
+          : {})}
         label={t('mail.newMessage')}
         status={statusText}
         onSubmit={() => {
@@ -509,7 +533,7 @@ function ComposeForm({
                 session.update({ subject: event.target.value });
               }}
             />
-            <details>
+            <details className="compose-window-options">
               <summary>{t('compose.options')}</summary>
               <Input
                 label={t('compose.replyTo')}
@@ -615,9 +639,10 @@ function ComposeForm({
             plain ? session.fields.text : htmlToText(editorRef.current?.getHTML() ?? '', dom)
           }
           apply={applyAssistantText}
-          context={[]}
+          context={thread}
         />
         <div
+          className="compose-window-surface"
           onDragOver={(event) => {
             if (event.dataTransfer.types.includes('Files')) event.preventDefault();
           }}
@@ -641,21 +666,14 @@ function ComposeForm({
               rows={14}
             />
           ) : (
-            <RichEditor
-              key={editorKey}
-              translator={translator}
-              label={t('compose.message')}
-              initialHtml={initialHtml}
-              editorRef={editorRef}
-              onChange={() => {
-                const editor = editorRef.current;
-                if (editor) session.update({ text: htmlToText(editor.getHTML(), dom) });
-              }}
-              onProblem={setProblem}
-            />
+            <EditorContent editor={editor} className="rich-editor-content" />
           )}
         </div>
-        {problem ? <p role="alert">{problem}</p> : null}
+        {problem ? (
+          <p role="alert" className="compose-window-problem">
+            {problem}
+          </p>
+        ) : null}
         {jobs.length > 0 ? (
           <ul className="compose-window-attachments" aria-label={t('compose.uploading')}>
             {jobs.map((job) => (

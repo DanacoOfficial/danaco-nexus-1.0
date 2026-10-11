@@ -1,5 +1,14 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Button, Chip, Dialog, EmptyState, Input, Select, useToast } from '@nexus-mail/design-system/web';
+import {
+  Button,
+  Chip,
+  ConfirmAction,
+  Dialog,
+  EmptyState,
+  Input,
+  Select,
+  useToast,
+} from '@nexus-mail/design-system/web';
 import { describeError, type NotesController } from '@nexus-mail/client-core';
 import { useObservable } from '@nexus-mail/client-core/react';
 import {
@@ -123,15 +132,20 @@ function NoteEditor(props: {
             guarded(controller.move(note, event.target.value));
           }}
         />
-        <Button
+        <ConfirmAction
+          label={t('notes.delete')}
+          title={t('confirm.removeNoteTitle')}
+          description={t('confirm.irreversible')}
+          target={note.title || t('notes.untitled')}
+          confirmLabel={t('notes.delete')}
+          cancelLabel={t('actions.cancel')}
+          closeLabel={t('actions.close')}
           variant="danger"
-          onClick={() => {
+          onConfirm={() => {
             props.onDeleted();
             guarded(controller.remove(note));
           }}
-        >
-          {t('notes.delete')}
-        </Button>
+        />
       </div>
       <RichEditor
         key={note.id}
@@ -142,7 +156,7 @@ function NoteEditor(props: {
         onChange={later}
         onProblem={setProblem}
       />
-      <section aria-label={t('notes.tags')}>
+      <section className="notes-view-tags" aria-label={t('notes.tags')}>
         {tags.map((tag) => (
           <Chip
             key={tag}
@@ -180,11 +194,11 @@ function NoteEditor(props: {
             ))}
         </datalist>
       </section>
-      <section aria-label={t('notes.links')}>
+      <section className="notes-view-links" aria-label={t('notes.links')}>
         <h3>{t('notes.links')}</h3>
-        <ul>
+        <ul className="notes-view-link-list">
           {note.links.map((link) => (
-            <li key={`${link.type}:${link.ref}`}>
+            <li key={`${link.type}:${link.ref}`} className="notes-view-link">
               <Button
                 size="sm"
                 variant="ghost"
@@ -224,7 +238,9 @@ function NoteEditor(props: {
           />
         ) : null}
       </section>
-      <p role="status">{problem ?? (saved ? t('notes.saved') : t('notes.saving'))}</p>
+      <p role="status" className="notes-view-status">
+        {problem ?? (saved ? t('notes.saved') : t('notes.saving'))}
+      </p>
     </article>
   );
 }

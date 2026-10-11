@@ -22,7 +22,13 @@ export interface CalendarsDialogProps {
 const ACCESS: readonly CalendarAccess[] = ['free-busy', 'read', 'write'];
 
 /** The calendars of the person: show or hide, rename, create, delete, and share each with other people. */
-export function CalendarsDialog({ planner, calendars, principals, onClose, onProblem }: CalendarsDialogProps) {
+export function CalendarsDialog({
+  planner,
+  calendars,
+  principals,
+  onClose,
+  onProblem,
+}: CalendarsDialogProps) {
   const { translator } = useApp();
   const t = translator.t;
   const [name, setName] = useState('');
@@ -58,7 +64,12 @@ export function CalendarsDialog({ planner, calendars, principals, onClose, onPro
 
   return (
     <>
-      <Dialog open={deleting === null} onClose={onClose} title={t('calendar.calendars')} closeLabel={t('actions.close')}>
+      <Dialog
+        open={deleting === null}
+        onClose={onClose}
+        title={t('calendar.calendars')}
+        closeLabel={t('actions.close')}
+      >
         <ul>
           {calendars.map((calendar) => (
             <li key={calendar.id}>

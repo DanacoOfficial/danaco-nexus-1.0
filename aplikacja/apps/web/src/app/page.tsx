@@ -1,3 +1,5 @@
+import { readLogoMark } from '@nexus-mail/design-system/brand-server';
+import { Logo } from '@nexus-mail/design-system/web';
 import { cookies, headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { MailApp } from '../components/mail-app';
@@ -22,6 +24,7 @@ export default async function Home() {
     // First visit of a Nexus Home account: it picks its address in the settings, like a new mail account.
     redirect(accountCenterUrl);
   }
+  const mark = readLogoMark();
   return (
     <MailApp
       email={mailbox}
@@ -29,6 +32,7 @@ export default async function Home() {
       locale={locale}
       assistant={assistantUrl !== null}
       settingsUrl={accountCenterUrl}
+      {...(mark ? { logo: <Logo mark={mark} variant="horizontal" height={28} /> } : {})}
       {...(mailPublicHost ? { connectHost: mailPublicHost } : {})}
     />
   );

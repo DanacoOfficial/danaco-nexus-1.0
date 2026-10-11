@@ -77,3 +77,48 @@
   flex-wrap: wrap;
   gap: var(--nm-space-2);
 }
+
+.contacts-view-photo {
+  width: 4rem;
+  height: 4rem;
+  border-radius: var(--nm-radius-full);
+  object-fit: cover;
+}
+
+.contacts-view-values {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--nm-space-2);
+}
+
+.contacts-view-members {
+  display: grid;
+  gap: var(--nm-space-1);
+  max-height: 16rem;
+  margin: var(--nm-space-3) 0 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.contacts-view-member label {
+  display: flex;
+  align-items: center;
+  gap: var(--nm-space-2);
+  min-height: var(--nm-size-control-md);
+}
+
+.contacts-view-duplicate {
+  display: grid;
+  gap: var(--nm-space-2);
+  margin-block-start: var(--nm-space-3);
+  padding: var(--nm-space-3);
+  border: 1px solid var(--nm-theme-border-default);
+  border-radius: var(--nm-radius-md);
+}
+
+.contacts-view-duplicate-people {
+  margin: 0;
+  padding-inline-start: var(--nm-space-4);
+}

@@ -59,10 +59,15 @@ export function InvitationCard({ view, download }: InvitationCardProps) {
       ? instantToLocal(zonedToInstant(event.start, event.timeZone, DEVICE_ZONE), DEVICE_ZONE)
       : (event.start ?? '');
   const cancelled = invitation.method === 'CANCEL' || event.status === 'cancelled';
-  const actionable = (invitation.method === 'REQUEST' || invitation.method === 'PUBLISH') && invitation.me !== null && !cancelled;
+  const actionable =
+    (invitation.method === 'REQUEST' || invitation.method === 'PUBLISH') &&
+    invitation.me !== null &&
+    !cancelled;
   const mine = stored
     ? Object.values(stored.participants ?? {}).find((entry) =>
-        addresses.some((address) => `mailto:${address.toLowerCase()}` === entry.calendarAddress.toLowerCase()),
+        addresses.some(
+          (address) => `mailto:${address.toLowerCase()}` === entry.calendarAddress.toLowerCase(),
+        ),
       )
     : undefined;
   const current = mine?.participationStatus ?? invitation.me?.status;
@@ -111,18 +116,34 @@ export function InvitationCard({ view, download }: InvitationCardProps) {
 
   return (
     <section aria-label={t('invitation.title')}>
-      <p>{cancelled ? t('invitation.cancelled') : found.novelty === 'update' ? t('invitation.updated') : t('invitation.title')}</p>
+      <p>
+        {cancelled
+          ? t('invitation.cancelled')
+          : found.novelty === 'update'
+            ? t('invitation.updated')
+            : t('invitation.title')}
+      </p>
       <h3>{event.title || t('mail.noSubject')}</h3>
       <p>
         {start ? translator.formatDate(start, event.showWithoutTime ? 'dateLong' : 'dateTime') : ''}
-        {event.timeZone && event.timeZone !== DEVICE_ZONE && !event.showWithoutTime ? ` (${event.timeZone})` : ''}
+        {event.timeZone && event.timeZone !== DEVICE_ZONE && !event.showWithoutTime
+          ? ` (${event.timeZone})`
+          : ''}
       </p>
       {place ? <p>{place}</p> : null}
       {invitation.organizer ? (
-        <p>{t('invitation.from', { name: invitation.organizerName ?? invitation.organizer.replace(/^mailto:/i, '') })}</p>
+        <p>
+          {t('invitation.from', {
+            name: invitation.organizerName ?? invitation.organizer.replace(/^mailto:/i, ''),
+          })}
+        </p>
       ) : null}
       {current && current !== 'needs-action' && done === null ? (
-        <p>{t('invitation.yourAnswer', { answer: answerText[current === 'delegated' ? 'tentative' : current] ?? current })}</p>
+        <p>
+          {t('invitation.yourAnswer', {
+            answer: answerText[current === 'delegated' ? 'tentative' : current] ?? current,
+          })}
+        </p>
       ) : null}
       {actionable ? (
         <>
@@ -142,7 +163,13 @@ export function InvitationCard({ view, download }: InvitationCardProps) {
               disabled={busy || !online}
               onClick={() => void answer(value)}
             >
-              {t(value === 'accepted' ? 'calendar.accept' : value === 'tentative' ? 'calendar.tentative' : 'calendar.decline')}
+              {t(
+                value === 'accepted'
+                  ? 'calendar.accept'
+                  : value === 'tentative'
+                    ? 'calendar.tentative'
+                    : 'calendar.decline',
+              )}
             </Button>
           ))}
           <Button
@@ -165,7 +192,12 @@ export function InvitationCard({ view, download }: InvitationCardProps) {
                   setProposal(entry.target.value);
                 }}
               />
-              <Button variant="primary" size="sm" disabled={busy || proposal === ''} onClick={() => void propose()}>
+              <Button
+                variant="primary"
+                size="sm"
+                disabled={busy || proposal === ''}
+                onClick={() => void propose()}
+              >
                 {t('invitation.proposeSend')}
               </Button>
             </>

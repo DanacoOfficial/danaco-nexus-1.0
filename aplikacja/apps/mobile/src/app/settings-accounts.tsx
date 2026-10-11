@@ -1,6 +1,13 @@
 import { useState } from 'react';
 import { Linking, ScrollView, Text, View } from 'react-native';
-import { Button, Input, type NativeTheme, Select, useStyles } from '@nexus-mail/design-system/native-ui';
+import {
+  Button,
+  ConfirmAction,
+  Input,
+  type NativeTheme,
+  Select,
+  useStyles,
+} from '@nexus-mail/design-system/native-ui';
 import {
   type ClientMessageKey,
   describeError,
@@ -61,7 +68,10 @@ export default function ExternalAccountsScreen() {
   const { translator } = useUi();
   const t = translator.t;
   const list = useLoad(async () => {
-    const [capabilities, accounts] = await Promise.all([externalAccounts.capabilities(), externalAccounts.list()]);
+    const [capabilities, accounts] = await Promise.all([
+      externalAccounts.capabilities(),
+      externalAccounts.list(),
+    ]);
     return { capabilities, accounts };
   }, [externalAccounts]);
   const [draft, setDraft] = useState<Draft | null>(null);
@@ -148,11 +158,7 @@ export default function ExternalAccountsScreen() {
       </Screen>
     );
 
-  const endpoint = (
-    key: 'imap' | 'smtp',
-    title: string,
-    portLabel: string,
-  ) =>
+  const endpoint = (key: 'imap' | 'smtp', title: string, portLabel: string) =>
     draft ? (
       <View style={styles.item}>
         <Input
@@ -180,7 +186,10 @@ export default function ExternalAccountsScreen() {
             { value: 'starttls', label: t('external.security.starttls') },
           ]}
           onChange={(security) => {
-            setDraft({ ...draft, [key]: { ...draft[key], security: security as ServerEndpoint['security'] } });
+            setDraft({
+              ...draft,
+              [key]: { ...draft[key], security: security as ServerEndpoint['security'] },
+            });
           }}
         />
       </View>
@@ -210,19 +219,23 @@ export default function ExternalAccountsScreen() {
                   }}
                 />
               ) : null}
-              <Button
-                title={t('external.remove')}
+              <ConfirmAction
+                label={t('external.remove')}
+                accessibilityLabel={`${t('external.remove')} ${account.email}`}
+                title={t('confirm.removeAccountTitle')}
+                description={t('confirm.irreversible')}
+                target={account.email}
+                confirmLabel={t('external.remove')}
+                cancelLabel={t('actions.cancel')}
+                closeLabel={t('actions.close')}
                 size="sm"
                 variant="danger"
-                onPress={() => {
-                  void externalAccounts.remove(account.id).then(
-                    () => {
-                      setStatus(t('external.removed'));
-                      list.reload();
-                    },
-                    fail,
-                  );
-                }}
+                onConfirm={() =>
+                  externalAccounts.remove(account.id).then(() => {
+                    setStatus(t('external.removed'));
+                    list.reload();
+                  }, fail)
+                }
               />
             </View>
           </View>
@@ -243,13 +256,10 @@ export default function ExternalAccountsScreen() {
               variant="primary"
               disabled={renewing.password === ''}
               onPress={() => {
-                void externalAccounts.updatePassword(renewing.account.id, renewing.password).then(
-                  () => {
-                    setRenewing(null);
-                    list.reload();
-                  },
-                  fail,
-                );
+                void externalAccounts.updatePassword(renewing.account.id, renewing.password).then(() => {
+                  setRenewing(null);
+                  list.reload();
+                }, fail);
               }}
             />
           </View>

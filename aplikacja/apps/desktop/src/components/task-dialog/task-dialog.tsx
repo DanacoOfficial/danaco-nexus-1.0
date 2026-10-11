@@ -34,7 +34,9 @@ export function TaskDialog(props: TaskDialogProps) {
   const { translator } = useApp();
   const t = translator.t;
   const [draft, setDraft] = useState<TaskDraft>(() =>
-    task ? taskDraftFromTask(task, zone, props.defaultListId) : emptyTaskDraft(props.defaultListId, props.initialDue ?? ''),
+    task
+      ? taskDraftFromTask(task, zone, props.defaultListId)
+      : emptyTaskDraft(props.defaultListId, props.initialDue ?? ''),
   );
   const [problem, setProblem] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);

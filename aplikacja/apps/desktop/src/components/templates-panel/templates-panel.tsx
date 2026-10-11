@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Button, EmptyState, Input } from '@nexus-mail/design-system/web';
+import { Button, ConfirmAction, EmptyState, Input } from '@nexus-mail/design-system/web';
 import { describeError } from '@nexus-mail/client-core';
+import './templates-panel.css';
 import { htmlToText, sanitizeOutgoingHtml, TEMPLATE_VARIABLES, textToHtml } from '@nexus-mail/domain';
 import { type MailTemplate, TemplatesApi } from '@nexus-mail/jmap-client';
 import type { Editor } from '@tiptap/react';
@@ -36,6 +37,7 @@ function TemplateForm(props: {
 
   return (
     <form
+      className="templates-panel-form"
       onSubmit={(event) => {
         event.preventDefault();
         void save();
@@ -48,7 +50,7 @@ function TemplateForm(props: {
           setName(event.target.value);
         }}
       />
-      <p>
+      <p className="templates-panel-variables">
         {t('templates.variables')}: {TEMPLATE_VARIABLES.map((variable) => `{{${variable}}}`).join(' ')}
       </p>
       <RichEditor
@@ -61,11 +63,17 @@ function TemplateForm(props: {
         }}
         onProblem={setProblem}
       />
-      {problem ? <p role="alert">{problem}</p> : null}
-      <Button type="submit" variant="primary">
-        {t('actions.save')}
-      </Button>
-      <Button onClick={props.onCancel}>{t('actions.cancel')}</Button>
+      {problem ? (
+        <p role="alert" className="templates-panel-problem">
+          {problem}
+        </p>
+      ) : null}
+      <div className="templates-panel-actions">
+        <Button type="submit" variant="primary">
+          {t('actions.save')}
+        </Button>
+        <Button onClick={props.onCancel}>{t('actions.cancel')}</Button>
+      </div>
     </form>
   );
 }
@@ -98,12 +106,12 @@ export function TemplatesPanel() {
   if (!list || !api) return <p role="status">{t('states.loading')}</p>;
   const current = list.find((entry) => entry.id === editing) ?? null;
   return (
-    <div>
+    <div className="templates-panel">
       {list.length === 0 ? <EmptyState title={t('templates.empty')} /> : null}
-      <ul>
+      <ul className="templates-panel-list">
         {list.map((template) => (
-          <li key={template.id}>
-            <span>{template.name}</span>{' '}
+          <li key={template.id} className="templates-panel-item">
+            <span className="templates-panel-name">{template.name}</span>
             <Button
               size="sm"
               aria-label={`${t('templates.edit')} ${template.name}`}
@@ -112,19 +120,24 @@ export function TemplatesPanel() {
               }}
             >
               {t('templates.edit')}
-            </Button>{' '}
-            <Button
-              size="sm"
-              variant="danger"
-              aria-label={`${t('actions.delete')} ${template.name}`}
-              onClick={() => {
-                void api.remove(template.id).then(load, () => {
-                  setFailed(t('templates.saveFailed'));
-                });
-              }}
-            >
-              {t('actions.delete')}
             </Button>
+            <ConfirmAction
+              label={t('actions.delete')}
+              accessibleName={`${t('actions.delete')} ${template.name}`}
+              title={t('confirm.removeTemplateTitle')}
+              description={t('confirm.irreversible')}
+              target={template.name}
+              confirmLabel={t('actions.delete')}
+              cancelLabel={t('actions.cancel')}
+              closeLabel={t('actions.close')}
+              variant="danger"
+              size="sm"
+              onConfirm={() =>
+                api.remove(template.id).then(load, () => {
+                  setFailed(t('templates.saveFailed'));
+                })
+              }
+            />
           </li>
         ))}
       </ul>

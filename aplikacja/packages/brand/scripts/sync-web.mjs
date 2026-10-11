@@ -15,6 +15,8 @@ import { fileURLToPath } from 'node:url';
 
 const USABLE_STATUSES = ['zatwierdzony', 'tymczasowy'];
 const ICONS = ['favicon.svg', 'favicon-dark.svg', 'favicon.ico', 'apple-touch-icon.png'];
+// Icons of the web app manifest (the webmail is installable); an application without a manifest ignores them.
+const MANIFEST_ICONS = ['icon-192.png', 'icon-512.png', 'icon-maskable-512.png'];
 
 const brand = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const target = resolve(process.argv[2] ?? '');
@@ -48,5 +50,6 @@ const copy = (from, folder, name) => {
   copyFileSync(join(dist, from), join(target, 'public', folder, name));
 };
 for (const file of ICONS) copy(join('web', file), 'icons', file);
+for (const file of MANIFEST_ICONS) if (existsSync(join(dist, 'web', file))) copy(join('web', file), 'icons', file);
 copy(join('svg', 'logo-mark.json'), 'brand', 'logo-mark.json');
 console.log(`${direction}: ${ICONS.length + 1} files copied to ${join(target, 'public')}`);

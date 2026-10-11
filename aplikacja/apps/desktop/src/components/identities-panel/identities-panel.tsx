@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Button, EmptyState, Input } from '@nexus-mail/design-system/web';
+import { Button, ConfirmAction, EmptyState, Input } from '@nexus-mail/design-system/web';
+import './identities-panel.css';
 import { describeError, loadIdentities } from '@nexus-mail/client-core';
 import {
   formatAddress,
@@ -49,6 +50,7 @@ function IdentityForm(props: { identity: Identity | null; onSaved: () => void; o
 
   return (
     <form
+      className="identities-panel-form"
       onSubmit={(event) => {
         event.preventDefault();
         void save();
@@ -62,7 +64,7 @@ function IdentityForm(props: { identity: Identity | null; onSaved: () => void; o
         }}
       />
       {identity ? (
-        <p>
+        <p className="identities-panel-fixed">
           {t('identities.address')}: {identity.email}
         </p>
       ) : (
@@ -89,7 +91,7 @@ function IdentityForm(props: { identity: Identity | null; onSaved: () => void; o
           setBcc(event.target.value);
         }}
       />
-      <p>{t('identities.signature')}</p>
+      <p className="identities-panel-label">{t('identities.signature')}</p>
       <RichEditor
         translator={translator}
         label={t('identities.signature')}
@@ -100,11 +102,17 @@ function IdentityForm(props: { identity: Identity | null; onSaved: () => void; o
         }}
         onProblem={setProblem}
       />
-      {problem ? <p role="alert">{problem}</p> : null}
-      <Button type="submit" variant="primary">
-        {t('actions.save')}
-      </Button>
-      <Button onClick={props.onCancel}>{t('actions.cancel')}</Button>
+      {problem ? (
+        <p role="alert" className="identities-panel-problem">
+          {problem}
+        </p>
+      ) : null}
+      <div className="identities-panel-actions">
+        <Button type="submit" variant="primary">
+          {t('actions.save')}
+        </Button>
+        <Button onClick={props.onCancel}>{t('actions.cancel')}</Button>
+      </div>
     </form>
   );
 }
@@ -140,13 +148,13 @@ export function IdentitiesPanel() {
   if (!list) return <p role="status">{t('states.loading')}</p>;
   const current = list.find((entry) => entry.id === editing) ?? null;
   return (
-    <div>
+    <div className="identities-panel">
       {list.length === 0 ? <EmptyState title={t('identities.loadFailed')} /> : null}
-      <ul>
+      <ul className="identities-panel-list">
         {list.map((identity) => (
-          <li key={identity.id}>
-            <span>{formatAddress(identity)}</span>{' '}
-            <label>
+          <li key={identity.id} className="identities-panel-item">
+            <span className="identities-panel-address">{formatAddress(identity)}</span>
+            <label className="identities-panel-default">
               <input
                 type="radio"
                 name="default-identity"
@@ -159,9 +167,9 @@ export function IdentitiesPanel() {
                       setDefaultId(saved.defaultIdentityId);
                     });
                 }}
-              />{' '}
+              />
               {t('identities.default')}
-            </label>{' '}
+            </label>
             <Button
               size="sm"
               aria-label={`${t('identities.edit')} ${identity.email}`}
@@ -170,20 +178,25 @@ export function IdentitiesPanel() {
               }}
             >
               {t('identities.edit')}
-            </Button>{' '}
+            </Button>
             {identity.mayDelete ? (
-              <Button
-                size="sm"
+              <ConfirmAction
+                label={t('actions.delete')}
+                accessibleName={`${t('actions.delete')} ${identity.email}`}
+                title={t('confirm.removeIdentityTitle')}
+                description={t('confirm.irreversible')}
+                target={identity.email}
+                confirmLabel={t('actions.delete')}
+                cancelLabel={t('actions.cancel')}
+                closeLabel={t('actions.close')}
                 variant="danger"
-                aria-label={`${t('actions.delete')} ${identity.email}`}
-                onClick={() => {
-                  void ownAccount.mail.deleteIdentity(identity.id).then(load, () => {
+                size="sm"
+                onConfirm={() =>
+                  ownAccount.mail.deleteIdentity(identity.id).then(load, () => {
                     setFailed(t('identities.saveFailed'));
-                  });
-                }}
-              >
-                {t('actions.delete')}
-              </Button>
+                  })
+                }
+              />
             ) : null}
           </li>
         ))}

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Avatar,
+  ConfirmAction,
   Button,
   Dialog,
   EmptyState,
@@ -371,7 +372,7 @@ function Contacts({ people }: { people: ContactsController }) {
           >
             <div className="contacts-view-actions">
               {draft.photo ? (
-                <img width={64} height={64} src={draft.photo} alt={t('contacts.photo')} />
+                <img className="contacts-view-photo" src={draft.photo} alt={t('contacts.photo')} />
               ) : null}
               <Button
                 onClick={() => {
@@ -436,7 +437,7 @@ function Contacts({ people }: { people: ContactsController }) {
               }}
             />
             {draft.emails.map((entry, index) => (
-              <div className="contacts-view-actions" key={`e${String(index)}`}>
+              <div className="contacts-view-values" key={`e${String(index)}`}>
                 <Input
                   label={t('contacts.email')}
                   type="email"
@@ -463,7 +464,7 @@ function Contacts({ people }: { people: ContactsController }) {
               {t('contacts.addEmail')}
             </Button>
             {draft.phones.map((entry, index) => (
-              <div className="contacts-view-actions" key={`p${String(index)}`}>
+              <div className="contacts-view-values" key={`p${String(index)}`}>
                 <Input
                   label={t('contacts.phone')}
                   type="tel"
@@ -554,9 +555,17 @@ function Contacts({ people }: { people: ContactsController }) {
                 </Button>
               ) : null}
               {selected !== 'new' ? (
-                <Button variant="danger" onClick={() => void remove()}>
-                  {t('contacts.delete')}
-                </Button>
+                <ConfirmAction
+                  label={t('contacts.delete')}
+                  title={t('confirm.removeContactTitle')}
+                  description={t('confirm.irreversible')}
+                  target={contactName(selected)}
+                  confirmLabel={t('contacts.delete')}
+                  cancelLabel={t('actions.cancel')}
+                  closeLabel={t('actions.close')}
+                  variant="danger"
+                  onConfirm={() => remove()}
+                />
               ) : null}
             </div>
           </form>
@@ -590,7 +599,7 @@ function Contacts({ people }: { people: ContactsController }) {
           )}
           {duplicates.map((found) => (
             <div key={found.ids.join('|')} className="contacts-view-duplicate">
-              <ul>
+              <ul className="contacts-view-duplicate-people">
                 {found.ids.map((id) => {
                   const card = state.cards.find((entry) => entry.id === id);
                   return card ? <li key={id}>{contactName(card)}</li> : null;
@@ -706,7 +715,7 @@ function GroupDialog(props: {
       />
       <ul className="contacts-view-members">
         {everyone.map((card) => (
-          <li key={card.id}>
+          <li key={card.id} className="contacts-view-member">
             <label>
               <input
                 type="checkbox"

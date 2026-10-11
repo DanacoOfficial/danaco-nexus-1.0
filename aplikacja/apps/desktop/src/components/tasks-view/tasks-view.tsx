@@ -2,7 +2,17 @@ import { useMemo, useState } from 'react';
 import { Button, EmptyState, Input, TaskList, Tabs, useToast } from '@nexus-mail/design-system/web';
 import { describeError, newTask, uiLabels } from '@nexus-mail/client-core';
 import { useObservable } from '@nexus-mail/client-core/react';
-import { dueDay, isDone, isTask, isTaskOverdue, taskPriority, type TaskNode, taskTree, tasksForView, type TaskView } from '@nexus-mail/domain';
+import {
+  dueDay,
+  isDone,
+  isTask,
+  isTaskOverdue,
+  taskPriority,
+  type TaskNode,
+  taskTree,
+  tasksForView,
+  type TaskView,
+} from '@nexus-mail/domain';
 import type { CalendarEvent, EventInput } from '@nexus-mail/jmap-client';
 import { useApp } from '../../app-context.js';
 import { LoadingView } from '../state-views.js';
@@ -50,7 +60,10 @@ function Tasks({
   const tasks = useMemo(() => state.objects.filter(isTask), [state.objects]);
   // The day of the device as `YYYY-MM-DD`: "today" and "overdue" are decided on it.
   const today = new Date().toLocaleDateString('sv-SE');
-  const rows = useMemo(() => flatten(taskTree(tasksForView(tasks, view, today, DEVICE_ZONE))), [tasks, view, today]);
+  const rows = useMemo(
+    () => flatten(taskTree(tasksForView(tasks, view, today, DEVICE_ZONE))),
+    [tasks, view, today],
+  );
   const items = rows.map(({ task, depth }) => {
     const day = dueDay(task, DEVICE_ZONE);
     const priority = taskPriority(task);
@@ -59,8 +72,16 @@ function Tasks({
       title: `${'– '.repeat(depth)}${task.title}`,
       done: isDone(task),
       overdue: isTaskOverdue(task, today, DEVICE_ZONE),
-      priority: (priority === 'high' ? 'high' : priority === 'low' ? 'low' : 'normal') as 'high' | 'normal' | 'low',
-      ...(day ? { dueLabel: translator.formatDate(`${day}T${task.due?.slice(11, 16) ?? '00:00'}`, task.showWithoutTime ? 'date' : 'dateTime') } : {}),
+      priority: (priority === 'high' ? 'high' : priority === 'low' ? 'low' : 'normal') as
+        'high' | 'normal' | 'low',
+      ...(day
+        ? {
+            dueLabel: translator.formatDate(
+              `${day}T${task.due?.slice(11, 16) ?? '00:00'}`,
+              task.showWithoutTime ? 'date' : 'dateTime',
+            ),
+          }
+        : {}),
       ...(task.description ? { note: task.description } : {}),
     };
   });

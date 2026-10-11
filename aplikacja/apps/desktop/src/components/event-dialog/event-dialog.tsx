@@ -85,10 +85,20 @@ export function EventDialog(props: EventDialogProps) {
   const save = () => {
     const found = checkEventDraft(draft);
     if (found) {
-      setProblem(t(found === 'title' ? 'calendar.titleRequired' : found === 'end' ? 'calendar.invalidRange' : 'calendar.untilBeforeStart'));
+      setProblem(
+        t(
+          found === 'title'
+            ? 'calendar.titleRequired'
+            : found === 'end'
+              ? 'calendar.invalidRange'
+              : 'calendar.untilBeforeStart',
+        ),
+      );
       return;
     }
-    void run(() => props.onSave(eventFromDraft(draft, event, me), inSeries ? scope : null, { event, occurrence }));
+    void run(() =>
+      props.onSave(eventFromDraft(draft, event, me), inSeries ? scope : null, { event, occurrence }),
+    );
   };
 
   const search = (text: string) => {
@@ -107,7 +117,11 @@ export function EventDialog(props: EventDialogProps) {
     );
   };
 
-  const addGuest = (person: { name: string; email: string; kind?: 'location' | 'resource' | 'individual' }) => {
+  const addGuest = (person: {
+    name: string;
+    email: string;
+    kind?: 'location' | 'resource' | 'individual';
+  }) => {
     setDraft((current) => addParticipant(current, person));
     setTyped('');
     setSuggestions([]);
@@ -116,7 +130,11 @@ export function EventDialog(props: EventDialogProps) {
   const findTime = async () => {
     const minutes = Math.max(
       15,
-      Math.round((Date.parse(`${draft.endDate}T${draft.endTime}Z`) - Date.parse(`${draft.startDate}T${draft.startTime}Z`)) / 60_000) || 60,
+      Math.round(
+        (Date.parse(`${draft.endDate}T${draft.endTime}Z`) -
+          Date.parse(`${draft.startDate}T${draft.startTime}Z`)) /
+          60_000,
+      ) || 60,
     );
     setTimes(null);
     try {
@@ -131,7 +149,9 @@ export function EventDialog(props: EventDialogProps) {
           busyOf: async (address, from, to) => {
             const person = await props.principals?.byEmail(address).catch(() => null);
             if (!person || !props.principals) return null;
-            return busyFromServer(await props.principals.availability(person.id, from.toISOString(), to.toISOString()));
+            return busyFromServer(
+              await props.principals.availability(person.id, from.toISOString(), to.toISOString()),
+            );
           },
         }),
       );
@@ -190,7 +210,13 @@ export function EventDialog(props: EventDialogProps) {
                 void run(() => props.onRespond(own.id, status, comment));
               }}
             >
-              {t(status === 'accepted' ? 'calendar.accept' : status === 'tentative' ? 'calendar.tentative' : 'calendar.decline')}
+              {t(
+                status === 'accepted'
+                  ? 'calendar.accept'
+                  : status === 'tentative'
+                    ? 'calendar.tentative'
+                    : 'calendar.decline',
+              )}
             </Button>
           ))}
         </div>
@@ -271,7 +297,10 @@ export function EventDialog(props: EventDialogProps) {
           label={t('calendar.timeZone')}
           value={draft.timeZone || zone}
           disabled={props.readOnly}
-          options={[...new Set([draft.timeZone || zone, zone, ...zones])].map((entry) => ({ value: entry, label: entry }))}
+          options={[...new Set([draft.timeZone || zone, zone, ...zones])].map((entry) => ({
+            value: entry,
+            label: entry,
+          }))}
           onChange={(entry) => {
             change({ timeZone: entry.target.value });
           }}
@@ -353,7 +382,9 @@ export function EventDialog(props: EventDialogProps) {
                 <Button
                   size="sm"
                   variant="ghost"
-                  aria-label={t('calendar.removeGuest', { name: participant.name ?? participant.calendarAddress })}
+                  aria-label={t('calendar.removeGuest', {
+                    name: participant.name ?? participant.calendarAddress,
+                  })}
                   onClick={() => {
                     setDraft((current) => removeParticipant(current, key));
                   }}
@@ -399,7 +430,9 @@ export function EventDialog(props: EventDialogProps) {
                 onClick={() => {
                   void props.principals?.resources().then(
                     (found) => {
-                      setRooms(found.map((entry) => ({ id: entry.id, name: entry.name, email: entry.email })));
+                      setRooms(
+                        found.map((entry) => ({ id: entry.id, name: entry.name, email: entry.email })),
+                      );
                     },
                     () => {
                       setRooms([]);
@@ -441,9 +474,15 @@ export function EventDialog(props: EventDialogProps) {
                         onClick={() => {
                           const minutes = Math.max(
                             15,
-                            Math.round((Date.parse(`${draft.endDate}T${draft.endTime}Z`) - Date.parse(`${draft.startDate}T${draft.startTime}Z`)) / 60_000) || 60,
+                            Math.round(
+                              (Date.parse(`${draft.endDate}T${draft.endTime}Z`) -
+                                Date.parse(`${draft.startDate}T${draft.startTime}Z`)) /
+                                60_000,
+                            ) || 60,
                           );
-                          const end = new Date(Date.parse(`${slot}Z`) + minutes * 60_000).toISOString().slice(0, 16);
+                          const end = new Date(Date.parse(`${slot}Z`) + minutes * 60_000)
+                            .toISOString()
+                            .slice(0, 16);
                           change({
                             startDate: slot.slice(0, 10),
                             startTime: slot.slice(11, 16),
@@ -456,7 +495,9 @@ export function EventDialog(props: EventDialogProps) {
                       </Button>
                     ))
                   )}
-                  {times.unknown.length > 0 ? <p>{t('calendar.unknownBusy', { names: times.unknown.join(', ') })}</p> : null}
+                  {times.unknown.length > 0 ? (
+                    <p>{t('calendar.unknownBusy', { names: times.unknown.join(', ') })}</p>
+                  ) : null}
                 </div>
               ) : null}
             </>
