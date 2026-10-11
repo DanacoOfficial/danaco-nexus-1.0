@@ -102,11 +102,14 @@ struct TokenResponse {
 std::optional<TokenResponse> ParseTokenResponse(std::string_view json);
 
 // Account claims of an id_token (the signature is not checked: the token came
-// over TLS from the issuer and only labels the account in the UI).
+// over TLS from the issuer, but its `nonce` must equal the one sent to the
+// authorize page, which binds the token to this sign-in).
 struct AccountClaims {
   std::string sub;
   std::string email;
   std::string name;
+  // The `nonce` claim; empty when the token carries none.
+  std::string nonce;
 };
 
 std::optional<AccountClaims> ClaimsFromIdToken(std::string_view id_token);

@@ -148,6 +148,7 @@ bool NexusAccountCore::MaybeCompleteSignIn(const GURL& url) {
   }
   const std::string body = CodeExchangeBody(
       params_.endpoints.issuer, params_.client, *code, pending_->verifier);
+  expected_nonce_ = pending_->nonce;
   pending_.reset();
   PostForm(TokenUrl(), body,
            base::BindOnce(&NexusAccountCore::OnCodeExchanged,
@@ -189,7 +190,19 @@ void NexusAccountCore::OnFormResponse(network::SimpleURLLoader* loader,
 
 void NexusAccountCore::OnCodeExchanged(int /*status*/,
                                        std::optional<TokenResponse> response) {
+  const std::string expected_nonce = std::move(expected_nonce_);
+  expected_nonce_.clear();
   if (!response || !response->refresh_token) {
+    return;
+  }
+  // The id_token must belong to this sign-in: without a matching nonce the
+  // answer may be a replay or a token issued for another request, so nothing
+  // from it is stored.
+  std::optional<AccountClaims> claims =
+      response->id_token ? ClaimsFromIdToken(*response->id_token)
+                         : std::nullopt;
+  if (!claims || expected_nonce.empty() || claims->nonce != expected_nonce) {
+    LOG(ERROR) << "Nexus sign-in: the id_token has a missing or foreign nonce";
     return;
   }
   // A refresh of the previous sign-in would store its own refresh token over
@@ -197,22 +210,15 @@ void NexusAccountCore::OnCodeExchanged(int /*status*/,
   CancelRequests();
   access_tokens_.clear();
   StoreRefreshToken(*response->refresh_token);
-  if (response->id_token) {
-    if (std::optional<AccountClaims> claims =
-            ClaimsFromIdToken(*response->id_token)) {
-      params_.prefs->SetString(kAccountSubPref, claims->sub);
-      params_.prefs->SetString(kAccountEmailPref, claims->email);
-      params_.prefs->SetString(kAccountNamePref, claims->name);
-    }
-  }
+  params_.prefs->SetString(kAccountSubPref, claims->sub);
+  params_.prefs->SetString(kAccountEmailPref, claims->email);
+  params_.prefs->SetString(kAccountNamePref, claims->name);
   account_changed_.Notify();
   // The exchanged token is valid for the Nexus API and for nexus-one-sync.
   access_tokens_[kNexusApiResource] = {
       response->access_token,
       base::Time::Now() + response->expires_in - kExpiryMargin};
-  if (response->id_token) {
-    ConnectSync(response->access_token, *response->id_token);
-  }
+  ConnectSync(response->access_token, *response->id_token);
   RefreshProfilePolicy();
   ProcessQueue();
 }
