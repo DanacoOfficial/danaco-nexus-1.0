@@ -45,6 +45,7 @@ MIESIACE = (
 KOD_POTWIERDZENIE = "potwierdzenie-adresu"
 KOD_ODZYSKIWANIE = "reset-hasla"
 KOD_HASLO_ZMIENIONE = "haslo-zmienione"
+KOD_ZABEZPIECZENIA_ZMIENIONE = "zabezpieczenia-zmienione"
 KOD_KONTO_USUNIETE = "konto-usuniete"
 KOD_ZMIANA_ADRESU_POTWIERDZ = "zmiana-adresu-potwierdz"
 KOD_ZMIANA_ADRESU_PROSBA = "zmiana-adresu-prosba"

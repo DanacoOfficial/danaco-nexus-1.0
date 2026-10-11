@@ -10,6 +10,8 @@
 <link rel="apple-touch-icon" href="zasoby/apple-touch-icon.png">
 <link rel="stylesheet" href="css/strona.css">
 <link rel="stylesheet" href="css/konto.css">
+<link rel="stylesheet" href="komponenty/logowanie-drugi-skladnik/logowanie-drugi-skladnik.css">
+<link rel="stylesheet" href="komponenty/logowanie-kluczem/logowanie-kluczem.css">
 <script type="module" src="js/zaloguj.js"></script>
 </head>
 <body>
@@ -48,6 +50,8 @@
       <button class="przycisk przycisk--glowny" type="submit" data-zajety="Logowanie…">Zaloguj się</button>
       <p class="link-wiersz link-wiersz--srodek">Nie masz konta? <a href="zaloz-konto" data-link-next>Załóż konto</a></p>
     </form>
+    <div data-komponent="logowanie-kluczem" hidden></div>
+    <div data-komponent="logowanie-drugi-skladnik"></div>
   </div>
 </main>
 </body>

@@ -1,0 +1,4 @@
+/* Logowanie: krok drugiego składnika. Wszystkie klasy z przedrostkiem logowanie-drugi-skladnik-. */
+
+.logowanie-drugi-skladnik { display: grid; gap: 16px; }
+.logowanie-drugi-skladnik-inne { display: grid; gap: 8px; justify-items: stretch; text-align: center; }

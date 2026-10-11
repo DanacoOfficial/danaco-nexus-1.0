@@ -1,6 +1,7 @@
 import { zadanie, parametrNext, przejdzZatwierdzony, adresZNext } from "./api.js";
 import { podlaczPokazywanieHasla } from "./formularz.js";
 import { formularzRejestracji } from "./konto-formularze.js";
+import { zamontuj as zamontujCaptcha } from "../komponenty/captcha-turnstile/captcha-turnstile.js";
 
 const next = parametrNext();
 const formularz = document.getElementById("rejestracja-formularz");
@@ -11,12 +12,16 @@ document.querySelectorAll("[data-link-next]").forEach((link) => {
   link.setAttribute("href", adresZNext(link.getAttribute("href"), next));
 });
 podlaczPokazywanieHasla(formularz);
-formularzRejestracji(formularz, next);
 
 const [sesja, stan] = await Promise.all([
   zadanie("GET", adresZNext("/api/konto/sesja", next)),
   zadanie("GET", "/api/konto/stan"),
 ]);
+const captcha = zamontujCaptcha(document.querySelector('[data-komponent="captcha-turnstile"]'), {
+  klucz: stan.ok ? stan.dane.captcha_klucz || "" : "",
+});
+formularzRejestracji(formularz, next, captcha);
+
 if (sesja.ok && sesja.dane.konto) {
   przejdzZatwierdzony(sesja.dane.dalej);
 } else {

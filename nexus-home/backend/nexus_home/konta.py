@@ -25,6 +25,7 @@ from nexus_home import sync_usuwanie
 from nexus_home.api import auth
 from nexus_home.config import Settings
 from nexus_home.db import utcnow
+from nexus_home.dwuetapowe import uslugi as dwuetapowe
 from nexus_home.models.konta import (
     PortalEmailConfirmation,
     PortalPasswordReset,
@@ -199,9 +200,9 @@ async def ustaw_haslo(session: AsyncSession, user: PortalUser, haslo: str, *, wy
 
 
 async def zaloz_sesje(
-    session: AsyncSession, user: PortalUser, request: Request, dni: int
+    session: AsyncSession, user: PortalUser, request: Request, dni: int, amr: str = "pwd"
 ) -> tuple[str, timedelta]:
-    """Zakłada sesję klienta i zwraca token oraz czas jej życia."""
+    """Zakłada sesję klienta i zwraca token oraz czas jej życia; ``amr`` — sposoby uwierzytelnienia."""
     token = secrets.token_urlsafe(32)
     czas = timedelta(days=dni)
     session.add(
@@ -211,6 +212,7 @@ async def zaloz_sesje(
             expires_at=utcnow() + czas,
             ip_address=auth.client_ip(request)[:64],
             user_agent=request.headers.get("user-agent", "")[:300],
+            amr=amr,
         )
     )
     user.last_login_at = utcnow()
@@ -293,8 +295,8 @@ async def konto_sesji(request: Request) -> PortalUser | None:
     return user if user is not None and user.active else None
 
 
-async def zalogowanie_sesji(request: Request) -> tuple[PortalUser, datetime] | None:
-    """Konto z ważnej sesji i chwila, w której zalogowano tę sesję (``auth_time`` OIDC)."""
+async def zalogowanie_sesji(request: Request) -> tuple[PortalUser, datetime, str] | None:
+    """Konto z ważnej sesji, chwila jej zalogowania (``auth_time``) i sposoby uwierzytelnienia (``amr``)."""
     token = _token_sesji(request)
     if not token:
         return None
@@ -303,7 +305,7 @@ async def zalogowanie_sesji(request: Request) -> tuple[PortalUser, datetime] | N
         if record is None or not sesja_wazna(record, utcnow()):
             return None
         user = await session.get(PortalUser, record.user_id)
-    return (user, record.created_at) if user is not None and user.active else None
+    return (user, record.created_at, record.amr) if user is not None and user.active else None
 
 
 async def wymagaj_konta(request: Request) -> PortalUser:
@@ -464,6 +466,7 @@ async def usun_konto(session: AsyncSession, user: PortalUser) -> None:
     await session.execute(delete(PortalZgoda).where(PortalZgoda.user_id == user.id))
     await session.execute(delete(PortalZmianaAdresu).where(PortalZmianaAdresu.user_id == user.id))
     await session.execute(delete(ZnaneUrzadzenie).where(ZnaneUrzadzenie.user_id == user.id))
+    await dwuetapowe.usun_dane_konta(session, user.id)
     await session.delete(user)
 
 
@@ -507,3 +510,4 @@ async def usun_wygasle(session: AsyncSession) -> None:
     await session.execute(delete(PortalPasswordReset).where(PortalPasswordReset.expires_at < teraz))
     await session.execute(delete(PortalEmailConfirmation).where(PortalEmailConfirmation.expires_at < teraz))
     await session.execute(delete(PortalZmianaAdresu).where(PortalZmianaAdresu.expires_at < teraz))
+    await dwuetapowe.usun_wygasle(session)

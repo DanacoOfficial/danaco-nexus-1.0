@@ -4,6 +4,8 @@ import { wczytajAplikacje } from "./panel-aplikacje.js";
 import { zamontuj as zamontujRodzine } from "../komponenty/panel-rodzina/panel-rodzina.js";
 import { zamontuj as zamontujOrganizacje } from "../komponenty/panel-organizacja/panel-organizacja.js";
 import { zamontuj as zamontujDaneSync } from "../komponenty/panel-dane-sync/panel-dane-sync.js";
+import { zamontuj as zamontujDrugiSkladnik } from "../komponenty/panel-drugi-skladnik/panel-drugi-skladnik.js";
+import { zamontuj as zamontujKluczeDostepu } from "../komponenty/panel-klucze-dostepu/panel-klucze-dostepu.js";
 
 const szukaj = (selektor) => document.querySelector(selektor);
 const ladowanie = szukaj("[data-ladowanie]");
@@ -223,6 +225,8 @@ function zamontujKomponenty(kontoId) {
     "panel-rodzina": zamontujRodzine,
     "panel-organizacja": zamontujOrganizacje,
     "panel-dane-sync": zamontujDaneSync,
+    "panel-drugi-skladnik": zamontujDrugiSkladnik,
+    "panel-klucze-dostepu": zamontujKluczeDostepu,
   })) {
     zamontuj(szukaj(`[data-komponent="${nazwa}"]`), kontekst).odswiez();
   }

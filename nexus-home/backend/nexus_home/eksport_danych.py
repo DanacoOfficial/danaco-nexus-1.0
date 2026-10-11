@@ -1,7 +1,8 @@
 """Eksport danych konta w formacie JSON (RODO art. 20): to, co o koncie przechowuje Nexus Home.
 
 Eksport obejmuje profil, zgody z wersjami dokumentów, subskrypcję i faktury, aplikacje zalogowane kontem,
-sesje przeglądarki oraz księgę kredytów. Nie zawiera skrótu hasła ani tokenów. Dane, które prowadzą
+sesje przeglądarki, stan drugiego składnika (bez sekretów i kodów) oraz księgę kredytów. Nie zawiera skrótu
+hasła ani tokenów. Dane, które prowadzą
 same aplikacje (rozmowy i pliki Nexusa, dane synchronizacji Nexus One, skrzynki Nexus Mail), eksportuje
 aplikacja, w której powstały.
 """
@@ -15,6 +16,7 @@ from sqlalchemy import select
 
 from nexus_home import konta
 from nexus_home.db import Database, utcnow
+from nexus_home.dwuetapowe import uslugi as dwuetapowe
 from nexus_home.models.konta import PortalSession, PortalUser
 from nexus_home.models.oidc import OidcUrzadzenie
 from nexus_home.models.zgody import PortalZgoda
@@ -59,6 +61,8 @@ async def zbierz(database: Database, user: PortalUser) -> dict[str, Any]:
                 .order_by(PortalSession.created_at)
             )
         ).all()
+        drugi_skladnik = await dwuetapowe.stan(session, user.id)
+        klucze_dostepu = await dwuetapowe.klucze_dostepu(session, user.id)
     saldo = await kredyty.stan(database, user.id)
     return {
         "wygenerowano": utcnow().isoformat(),
@@ -117,6 +121,19 @@ async def zbierz(database: Database, user: PortalUser) -> dict[str, Any]:
             }
             for sesja in sesje
         ],
+        "drugi_skladnik": {
+            "aplikacja_uwierzytelniajaca": drugi_skladnik["totp_wlaczone"],
+            "kodow_zapasowych_pozostalo": drugi_skladnik["kodow_zapasowych"],
+            "klucze_dostepu": [
+                {
+                    "nazwa": klucz.nazwa,
+                    "synchronizowany": klucz.synchronizowany,
+                    "dodany": klucz.created_at.isoformat(),
+                    "ostatnio_uzyty": _czas(klucz.ostatnio_at),
+                }
+                for klucz in klucze_dostepu
+            ],
+        },
         "kredyty": {
             **saldo.mapa(),
             "ksiega": await kredyty.historia(database, user.id, None),

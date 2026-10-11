@@ -16,6 +16,11 @@
       "zmienne": ["adres_ip", "czas", "email", "imie", "urzadzenie", "wylogowano"]
     },
     {
+      "kod": "zabezpieczenia-zmienione",
+      "temat": "Zmieniły się zabezpieczenia Twojego konta",
+      "zmienne": ["adres_ip", "czas", "email", "imie", "urzadzenie", "zdarzenie"]
+    },
+    {
       "kod": "konto-usuniete",
       "temat": "Konto w Danaco Nexus zostało usunięte",
       "zmienne": ["czas", "email", "imie"]

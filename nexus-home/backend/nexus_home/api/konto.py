@@ -14,10 +14,12 @@ from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
-from nexus_home import aplikacje_konta, eksport_danych, konta, zgody
-from nexus_home.api.auth import ZA_DUZO_PROB, LoginThrottle, client_ip, grupa_adresu, klucz_konta
+from nexus_home import aplikacje_konta, captcha, eksport_danych, konta, zgody
+from nexus_home.api.auth import ZA_DUZO_PROB, client_ip, grupa_adresu, klucz_konta
 from nexus_home.config import Settings
 from nexus_home.db import Database, utcnow
+from nexus_home.dwuetapowe import uslugi as dwuetapowe
+from nexus_home.limity_prob import TrwalyLimit, z_zadania
 from nexus_home.models.konta import PortalUser
 from nexus_home.oidc import serwis
 from nexus_home.platnosci import synchronizacja_nabywcy
@@ -34,6 +36,8 @@ class Rejestracja(BaseModel):
     company: str = Field("", max_length=200)
     # Akceptacja regulaminu i polityki prywatności; bez niej konto nie powstaje.
     zgoda: bool = False
+    # Odpowiedź captcha Cloudflare Turnstile; wymagana, gdy etap ma ustawiony klucz witryny.
+    captcha: str = Field("", max_length=captcha.MAKS_ODPOWIEDZ)
     # Adres powrotu po rejestracji: ścieżka witryny albo adres aplikacji z ``powrot_dozwolone``.
     next: str = Field("", max_length=500)
 
@@ -119,16 +123,13 @@ def _baza(request: Request) -> Database:
     return request.app.state.database
 
 
-def _limit(request: Request, nazwa: str, prob: int | None = None) -> LoginThrottle:
-    """Licznik nieudanych prób operacji ``nazwa`` (wspólny dla procesu API)."""
-    liczniki: dict[str, LoginThrottle] = request.app.state.liczniki_prob
-    if nazwa not in liczniki:
-        liczniki[nazwa] = LoginThrottle(prob or _ustawienia(request).login_attempts_per_15_min)
-    return liczniki[nazwa]
+def _limit(request: Request, nazwa: str, prob: int | None = None) -> TrwalyLimit:
+    """Licznik nieudanych prób operacji ``nazwa``, trwały w bazie i wspólny dla wszystkich procesów API."""
+    return z_zadania(request, nazwa, prob)
 
 
-def _sprawdz_limit(licznik: LoginThrottle, adres: str) -> None:
-    if licznik.blocked(adres):
+async def _sprawdz_limit(licznik: TrwalyLimit, adres: str) -> None:
+    if await licznik.zablokowany(adres):
         raise HTTPException(
             status.HTTP_429_TOO_MANY_REQUESTS, "Zbyt wiele prób z tego adresu. Spróbuj za 15 minut."
         )
@@ -159,7 +160,17 @@ async def _profil(request: Request, user: PortalUser) -> dict[str, Any]:
 
 @router.get("/stan")
 async def stan(request: Request) -> dict[str, Any]:
-    return {"registration_open": _ustawienia(request).registration_open}
+    settings = _ustawienia(request)
+    try:
+        dwuetapowe.strona_webauthn(settings)
+        klucze_dostepu = True
+    except dwuetapowe.BladDwuetapowe:
+        klucze_dostepu = False
+    return {
+        "registration_open": settings.registration_open,
+        "captcha_klucz": settings.turnstile_klucz_witryny.strip(),
+        "klucze_dostepu": klucze_dostepu,
+    }
 
 
 @router.get("/aplikacje")
@@ -181,18 +192,26 @@ async def rejestracja(payload: Rejestracja, request: Request, response: Response
     zgody.wymagaj_zgody_przy_rejestracji(payload.zgoda)
     licznik = _limit(request, "rejestracja")
     adres_ip = grupa_adresu(client_ip(request))
-    _sprawdz_limit(licznik, adres_ip)
-    async with _baza(request).session() as session:
-        try:
+    await _sprawdz_limit(licznik, adres_ip)
+    try:
+        await captcha.sprawdz(
+            settings, payload.captcha, adres_ip, getattr(request.app.state, "captcha_klient", None)
+        )
+    except captcha.BladCaptcha as error:
+        await licznik.porazka(adres_ip)
+        raise _blad(error) from error
+    try:
+        async with _baza(request).session() as session:
             user = await konta.utworz_konto(
                 session, payload.email, payload.password, payload.name, payload.company
             )
-        except konta.BladKonta as error:
-            licznik.failure(adres_ip)
-            raise _blad(error) from error
-        await zgody.zapisz(session, user.id, "rejestracja", zgody.TRESC_REGULAMIN)
-        token, czas = await konta.zaloz_sesje(session, user, request, settings.session_days)
-        await zdarzenia_kont.potwierdzenie_adresu(session, settings, user)
+            await zgody.zapisz(session, user.id, "rejestracja", zgody.TRESC_REGULAMIN)
+            token, czas = await konta.zaloz_sesje(session, user, request, settings.session_days)
+            await zdarzenia_kont.potwierdzenie_adresu(session, settings, user)
+    except konta.BladKonta as error:
+        # Licznik zapisuje własna transakcja, więc dopiero po wycofaniu tej (inaczej blokują się obie).
+        await licznik.porazka(adres_ip)
+        raise _blad(error) from error
     dane = await _profil(request, user)
     _obudz_poczte(request)
     konta.ustaw_ciasteczko(response, token, czas, settings)
@@ -206,26 +225,39 @@ async def logowanie(payload: Logowanie, request: Request, response: Response) ->
     konta.sprawdz_naglowek(request)
     settings = _ustawienia(request)
     licznik = _limit(request, "logowanie")
-    licznik_konta: LoginThrottle = request.app.state.login_throttle_konta
+    licznik_konta = _limit(request, "logowanie-konto", settings.login_attempts_per_account_15_min)
     adres_ip = grupa_adresu(client_ip(request))
     konto_proby = klucz_konta(payload.email)
-    _sprawdz_limit(licznik, adres_ip)
-    if licznik_konta.blocked(konto_proby):
+    await _sprawdz_limit(licznik, adres_ip)
+    if await licznik_konta.zablokowany(konto_proby):
         raise HTTPException(status.HTTP_429_TOO_MANY_REQUESTS, ZA_DUZO_PROB)
+    wyzwanie = ""
     async with _baza(request).session() as session:
         user = await konta.znajdz_konto(session, payload.email)
-        if not konta.haslo_zgodne(user, payload.password) or user is None or not user.active:
-            licznik.failure(adres_ip)
-            licznik_konta.failure(konto_proby)
-            raise HTTPException(
-                status.HTTP_401_UNAUTHORIZED,
-                "Nieprawidłowy adres e-mail lub hasło. Sprawdź pisownię adresu albo ustaw nowe hasło.",
+        haslo_ok = konta.haslo_zgodne(user, payload.password) and user is not None and user.active
+        if haslo_ok and await dwuetapowe.totp_wlaczone(session, user.id):
+            # Hasło poprawne, ale konto wymaga drugiego składnika: sesja powstanie dopiero po nim.
+            wyzwanie = await dwuetapowe.utworz_wyzwanie(
+                session, settings, dwuetapowe.DRUGI_SKLADNIK, user.id, next=payload.next
             )
-        await konta.usun_wygasle(session)
-        token, czas = await konta.zaloz_sesje(session, user, request, settings.session_days)
+            metody = ["kod"] + (
+                ["klucz_dostepu"] if await dwuetapowe.klucze_dostepu(session, user.id) else []
+            )
+        elif haslo_ok:
+            await konta.usun_wygasle(session)
+            token, czas = await konta.zaloz_sesje(session, user, request, settings.session_days)
+    if not haslo_ok:
+        await licznik.porazka(adres_ip)
+        await licznik_konta.porazka(konto_proby)
+        raise HTTPException(
+            status.HTTP_401_UNAUTHORIZED,
+            "Nieprawidłowy adres e-mail lub hasło. Sprawdź pisownię adresu albo ustaw nowe hasło.",
+        )
+    if wyzwanie:
+        return {"mfa": True, "wyzwanie": wyzwanie, "metody": metody}
     dane = await _profil(request, user)
     # Licznik adresu zostaje: udane logowanie na własne konto nie może zerować prób na cudze konta.
-    licznik_konta.success(konto_proby)
+    await licznik_konta.sukces(konto_proby)
     konta.ustaw_ciasteczko(response, token, czas, settings)
     dane["dalej"] = konta.bezpieczny_adres(payload.next, settings.powrot_dozwolone)
     return dane
@@ -304,11 +336,11 @@ async def zmien_haslo(
     """Zmienia hasło (wymaga obecnego); ``wyloguj_wszedzie`` kończy sesje i logowania aplikacji."""
     licznik = _limit(request, "haslo")
     adres_ip = grupa_adresu(client_ip(request))
-    _sprawdz_limit(licznik, adres_ip)
+    await _sprawdz_limit(licznik, adres_ip)
     async with _baza(request).session() as session:
         record = await session.get(PortalUser, user.id)
         if record is None or not konta.haslo_zgodne(record, payload.current_password):
-            licznik.failure(adres_ip)
+            await licznik.porazka(adres_ip)
             raise HTTPException(
                 status.HTTP_401_UNAUTHORIZED,
                 "Obecne hasło jest nieprawidłowe. Wpisz je ponownie albo odzyskaj hasło.",
@@ -322,7 +354,7 @@ async def zmien_haslo(
             raise _blad(error) from error
         zdarzenia_kont.haslo_zmienione(session, record, request, wylogowano=payload.wyloguj_wszedzie)
     _obudz_poczte(request)
-    licznik.success(adres_ip)
+    await licznik.sukces(adres_ip)
     if payload.wyloguj_wszedzie:
         konta.usun_ciasteczko(response, _ustawienia(request))
     return {"ok": True}
@@ -367,11 +399,11 @@ async def odzyskiwanie(payload: ProsbaOdzyskania, request: Request) -> dict[str,
     licznik_konta = _limit(request, "odzyskiwanie-konto", ODSYLACZE_NA_ADRES)
     adres_ip = grupa_adresu(client_ip(request))
     konto_proby = klucz_konta(payload.email)
-    _sprawdz_limit(licznik, adres_ip)
-    if licznik_konta.blocked(konto_proby):
+    await _sprawdz_limit(licznik, adres_ip)
+    if await licznik_konta.zablokowany(konto_proby):
         raise HTTPException(status.HTTP_429_TOO_MANY_REQUESTS, ZA_DUZO_ODSYLACZY)
-    licznik.failure(adres_ip)
-    licznik_konta.failure(konto_proby)
+    await licznik.porazka(adres_ip)
+    await licznik_konta.porazka(konto_proby)
     async with _baza(request).session() as session:
         user = await konta.znajdz_konto(session, payload.email)
         if user is not None and user.active:
@@ -386,12 +418,12 @@ async def ustaw_nowe_haslo(payload: NoweHaslo, request: Request) -> dict[str, bo
     konta.sprawdz_naglowek(request)
     licznik = _limit(request, "odzyskiwanie-token")
     adres_ip = grupa_adresu(client_ip(request))
-    _sprawdz_limit(licznik, adres_ip)
+    await _sprawdz_limit(licznik, adres_ip)
     async with _baza(request).session() as session:
         try:
             user = await konta.konto_z_tokenu(session, payload.token.strip())
         except konta.BladKonta as error:
-            licznik.failure(adres_ip)
+            await licznik.porazka(adres_ip)
             raise _blad(error) from error
         try:
             # Hasło niezgodne z polityką wycofuje transakcję, więc odsyłacz działa dalej.
@@ -412,8 +444,8 @@ async def wyslij_potwierdzenie(
         raise HTTPException(status.HTTP_409_CONFLICT, "Adres e-mail jest już potwierdzony.")
     licznik = _limit(request, "potwierdzenie")
     klucz = str(user.id)
-    _sprawdz_limit(licznik, klucz)
-    licznik.failure(klucz)
+    await _sprawdz_limit(licznik, klucz)
+    await licznik.porazka(klucz)
     async with _baza(request).session() as session:
         record = await session.get(PortalUser, user.id)
         if record is None:
@@ -429,12 +461,12 @@ async def potwierdz_adres(payload: PotwierdzenieAdresu, request: Request) -> dic
     konta.sprawdz_naglowek(request)
     licznik = _limit(request, "potwierdzenie-token")
     adres_ip = grupa_adresu(client_ip(request))
-    _sprawdz_limit(licznik, adres_ip)
+    await _sprawdz_limit(licznik, adres_ip)
     async with _baza(request).session() as session:
         try:
             user = await konta.potwierdz_adres(session, payload.token.strip())
         except konta.BladKonta as error:
-            licznik.failure(adres_ip)
+            await licznik.porazka(adres_ip)
             raise _blad(error) from error
         return {"ok": True, "email": user.email}
 
@@ -454,11 +486,11 @@ async def usun_konto(
         )
     licznik = _limit(request, "usuniecie")
     adres_ip = grupa_adresu(client_ip(request))
-    _sprawdz_limit(licznik, adres_ip)
+    await _sprawdz_limit(licznik, adres_ip)
     async with _baza(request).session() as session:
         record = await session.get(PortalUser, user.id)
         if record is None or not konta.haslo_zgodne(record, payload.password):
-            licznik.failure(adres_ip)
+            await licznik.porazka(adres_ip)
             raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Hasło jest nieprawidłowe. Wpisz je ponownie.")
         try:
             await konta.usun_konto_klienta(session, record)
@@ -480,18 +512,18 @@ async def popros_o_zmiane_adresu(
     """
     licznik = _limit(request, "zmiana-adresu")
     adres_ip = grupa_adresu(client_ip(request))
-    _sprawdz_limit(licznik, adres_ip)
+    await _sprawdz_limit(licznik, adres_ip)
     async with _baza(request).session() as session:
         record = await session.get(PortalUser, user.id)
         if record is None or not konta.haslo_zgodne(record, payload.password):
-            licznik.failure(adres_ip)
+            await licznik.porazka(adres_ip)
             raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Hasło jest nieprawidłowe. Wpisz je ponownie.")
         try:
             token, nowy = await konta.token_zmiany_adresu(session, record, payload.nowy_email)
         except konta.BladKonta as error:
             raise _blad(error) from error
         zdarzenia_kont.prosba_o_zmiane_adresu(session, _ustawienia(request), record, nowy, token, request)
-    licznik.failure(adres_ip)
+    await licznik.porazka(adres_ip)
     _obudz_poczte(request)
     return {"ok": True, "nowy_email": nowy}
 
@@ -502,14 +534,14 @@ async def potwierdz_zmiane_adresu(payload: PotwierdzenieZmianyAdresu, request: R
     konta.sprawdz_naglowek(request)
     licznik = _limit(request, "zmiana-adresu-token")
     adres_ip = grupa_adresu(client_ip(request))
-    _sprawdz_limit(licznik, adres_ip)
-    async with _baza(request).session() as session:
-        try:
+    await _sprawdz_limit(licznik, adres_ip)
+    try:
+        async with _baza(request).session() as session:
             user, dawny = await konta.potwierdz_zmiane_adresu(session, payload.token.strip())
-        except konta.BladKonta as error:
-            licznik.failure(adres_ip)
-            raise _blad(error) from error
-        zdarzenia_kont.adres_zmieniony(session, user, dawny)
+            zdarzenia_kont.adres_zmieniony(session, user, dawny)
+    except konta.BladKonta as error:
+        await licznik.porazka(adres_ip)
+        raise _blad(error) from error
     await _synchronizuj_stripe(request, user.id)
     _obudz_poczte(request)
     return {"ok": True, "email": user.email}
@@ -535,12 +567,12 @@ async def kontakt(payload: Kontakt, request: Request) -> dict[str, Any]:
     konta.sprawdz_naglowek(request)
     licznik = _limit(request, "kontakt", KONTAKT_NA_ADRES)
     adres_ip = grupa_adresu(client_ip(request))
-    _sprawdz_limit(licznik, adres_ip)
+    await _sprawdz_limit(licznik, adres_ip)
     try:
         adres = konta.sprawdz_adres_poczty(payload.email)
     except konta.BladKonta as error:
         raise _blad(error) from error
-    licznik.failure(adres_ip)
+    await licznik.porazka(adres_ip)
     async with _baza(request).session() as session:
         zdarzenia_kont.wiadomosc_z_formularza(
             session,

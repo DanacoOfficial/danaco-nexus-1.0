@@ -82,6 +82,24 @@ def haslo_zmienione(session: AsyncSession, user: PortalUser, request: Request, *
     )
 
 
+def zabezpieczenia_zmienione(
+    session: AsyncSession, user: PortalUser, request: Request, zdarzenie: str
+) -> None:
+    """Powiadomienie o zmianie drugiego zabezpieczenia konta (aplikacja uwierzytelniająca, klucz dostępu)."""
+    kolejka.zakolejkuj(
+        session,
+        wiadomosci.KOD_ZABEZPIECZENIA_ZMIENIONE,
+        user.email,
+        {
+            "email": user.email,
+            "imie": wiadomosci.imie(user.name),
+            "zdarzenie": zdarzenie,
+            **_zrodlo(request),
+        },
+        konto_id=user.id,
+    )
+
+
 def prosba_o_zmiane_adresu(
     session: AsyncSession, settings: Settings, user: PortalUser, nowy_adres: str, token: str, request: Request
 ) -> None:
