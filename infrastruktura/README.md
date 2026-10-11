@@ -62,8 +62,8 @@ Sekrety trafiają do usług wyłącznie jako pliki (`*_FILE`, `/run/secrets`); `
 |---|---|
 | `compose.dev.yaml` | porty na 127.0.0.1 (tabela CLAUDE.md), bez Caddy |
 | `compose.test.yaml` | bez portów i bez Caddy — test dymny obok innych usług hosta |
-| `compose.assistant.yaml` | asystent (Nexus i/lub Ollama) i Ollama; ustawia `ASSISTANT_URL` webmaila |
-| `compose.host-assistant.yaml` | asystent w etapie na danaco-nexus (ADR-0071); włącza go `NEXUS_API_URL` w `<etap>.env` |
+| `compose.assistant.yaml` | asystent (wyłącznie asystent Nexusa, `NEXUS_API_URL`); ustawia `ASSISTANT_URL` webmaila |
+| `compose.host-assistant.yaml` | asystent w etapie na danaco-nexus (ADR-0073); włącza go `NEXUS_API_URL` w `<etap>.env` |
 | `compose.external-accounts.yaml` | konta zewnętrzne (ADR-0070): klucz nadrzędny i aplikacje OAuth; włącza je plik `connector_kek` w sekretach etapu |
 | `compose.observability.yaml` | Prometheus, blackbox, alerty, Loki, Alloy, Grafana (`grafana.<domena>` w Caddy) |
 | `compose.host.yaml` | wspólna część etapów na danaco-nexus: sekrety z `SECRETS_DIR`, dane w `DATA_DIR`, obrazy wydania |

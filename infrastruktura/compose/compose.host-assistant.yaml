@@ -1,5 +1,5 @@
-# The assistant ("Copilot") in a stage on the danaco-nexus host (ADR-0071): it asks the Nexus assistant with the
-# person's own Nexus Home token, and optionally a local Ollama. Used with compose.host.yaml and the stage overlay;
+# The assistant in a stage on the danaco-nexus host (ADR-0073): it asks the Nexus assistant with the
+# person's own Nexus Home token. Used with compose.host.yaml and the stage overlay;
 # the image tag comes from obrazy.env (NEXUS_MAIL_OBRAZ_ASSISTANT). The webmail gets ASSISTANT_URL and asks
 # Nexus Home for the nexus.assistant scope at sign-in.
 services:
@@ -15,14 +15,7 @@ services:
       NODE_ENV: production
       HOST: 0.0.0.0
       HOME_ISSUER: ${HOME_URL:?}
-      CONTROL_PLANE_URL: http://control-plane:13002
       NEXUS_API_URL: ${NEXUS_API_URL:?}
-      ASSISTANT_PROVIDERS: ${ASSISTANT_PROVIDERS:-nexus}
-      ASSISTANT_LOCAL_ONLY: ${ASSISTANT_LOCAL_ONLY:-false}
-      OLLAMA_URL: ${OLLAMA_URL:-http://127.0.0.1:11434}
-      OLLAMA_MODEL: ${OLLAMA_MODEL:-qwen2.5:0.5b}
-    depends_on:
-      control-plane: { condition: service_healthy }
 
   web:
     environment:
