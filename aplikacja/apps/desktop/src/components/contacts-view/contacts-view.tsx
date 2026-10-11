@@ -1,5 +1,14 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Avatar, Button, Dialog, EmptyState, Input, Select, Textarea, useToast } from '@nexus-mail/design-system/web';
+import {
+  Avatar,
+  Button,
+  Dialog,
+  EmptyState,
+  Input,
+  Select,
+  Textarea,
+  useToast,
+} from '@nexus-mail/design-system/web';
 import {
   type ContactContext,
   type ContactDraft,
@@ -86,7 +95,8 @@ function Contacts({ people }: { people: ContactsController }) {
       : undefined;
     const members = chosenGroup ? new Set(Object.keys(chosenGroup.members ?? {})) : null;
     const real = state.cards.filter(
-      (card) => card.kind !== 'group' && (members === null || (card.uid !== undefined && members.has(card.uid))),
+      (card) =>
+        card.kind !== 'group' && (members === null || (card.uid !== undefined && members.has(card.uid))),
     );
     const matching =
       needle === ''
@@ -123,7 +133,10 @@ function Contacts({ people }: { people: ContactsController }) {
     }
     if (draft.bookId === '') return;
     try {
-      await people.saveCard(cardFromDraft(draft, selected && selected !== 'new' ? selected : null), selected && selected !== 'new' ? selected : undefined);
+      await people.saveCard(
+        cardFromDraft(draft, selected && selected !== 'new' ? selected : null),
+        selected && selected !== 'new' ? selected : undefined,
+      );
       setSelected(null);
     } catch (error) {
       fail(error);
@@ -150,7 +163,10 @@ function Contacts({ people }: { people: ContactsController }) {
     }));
   };
   const addValue = (key: 'emails' | 'phones') => {
-    setDraft((current) => ({ ...current, [key]: [...current[key], { value: '', context: '' as ContactContext }] }));
+    setDraft((current) => ({
+      ...current,
+      [key]: [...current[key], { value: '', context: '' as ContactContext }],
+    }));
   };
 
   const contextOptions = [
@@ -354,7 +370,9 @@ function Contacts({ people }: { people: ContactsController }) {
             }}
           >
             <div className="contacts-view-actions">
-              {draft.photo ? <img width={64} height={64} src={draft.photo} alt={t('contacts.photo')} /> : null}
+              {draft.photo ? (
+                <img width={64} height={64} src={draft.photo} alt={t('contacts.photo')} />
+              ) : null}
               <Button
                 onClick={() => {
                   photoPicker.current?.click();
@@ -565,7 +583,11 @@ function Contacts({ people }: { people: ContactsController }) {
           title={t('contacts.duplicates')}
           closeLabel={t('actions.close')}
         >
-          {duplicates.length === 0 ? <p>{t('contacts.duplicatesNone')}</p> : <p>{t('contacts.duplicatesIntro')}</p>}
+          {duplicates.length === 0 ? (
+            <p>{t('contacts.duplicatesNone')}</p>
+          ) : (
+            <p>{t('contacts.duplicatesIntro')}</p>
+          )}
           {duplicates.map((found) => (
             <div key={found.ids.join('|')} className="contacts-view-duplicate">
               <ul>
@@ -577,7 +599,13 @@ function Contacts({ people }: { people: ContactsController }) {
               <span>
                 {found.reasons
                   .map((reason) =>
-                    t(reason === 'email' ? 'contacts.reasonEmail' : reason === 'phone' ? 'contacts.reasonPhone' : 'contacts.reasonName'),
+                    t(
+                      reason === 'email'
+                        ? 'contacts.reasonEmail'
+                        : reason === 'phone'
+                          ? 'contacts.reasonPhone'
+                          : 'contacts.reasonName',
+                    ),
                   )
                   .join(', ')}
               </span>

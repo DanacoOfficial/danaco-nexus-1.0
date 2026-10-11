@@ -96,6 +96,27 @@ describe('fields', () => {
 });
 
 describe('toDraftInput', () => {
+  it('carries the HTML body, reply-to, importance and read receipt into the draft', () => {
+    const draft = toDraftInput(
+      {
+        ...emptyFields('id1'),
+        to: 'a@x.pl',
+        text: 'tekst',
+        html: '<p>tekst</p>',
+        replyTo: 'biuro@x.pl',
+        importance: 'high',
+        readReceipt: true,
+      },
+      [identity],
+    );
+    expect(draft).toMatchObject({
+      htmlBody: '<p>tekst</p>',
+      replyTo: [{ email: 'biuro@x.pl' }],
+      importance: 'high',
+      readReceipt: true,
+    });
+  });
+
   const fields = { ...emptyFields('id1'), to: 'Anna <anna@x.pl>, ola@x.pl', subject: 'Temat', text: 'Treść' };
 
   it('builds a draft for valid recipients', () => {

@@ -32,6 +32,11 @@ export interface ComposeDependencies {
   maxUploadBytes: number;
   /** Outbox of the device; without it a lost connection is an error of the screen. */
   queue?: ComposeQueue;
+  /**
+   * Called before the form is stored or sent: lets the HTML editor render its content into the fields
+   * (HTML, plain-text alternative, inline pictures uploaded as parts of the message).
+   */
+  prepare?: (fields: ComposeFields) => Promise<Partial<ComposeFields>>;
   /** Runs `work` after a pause and returns a function that cancels it. */
   schedule?: (work: () => void, milliseconds: number) => () => void;
 }
@@ -142,6 +147,7 @@ export class ComposeSession {
       if (isBlank(this.fields)) return;
       this.publish('saving');
       try {
+        await this.prepareFields();
         await this.deps.composer.saveDraft(
           toDraftInput(this.fields, this.deps.identities, { forDraft: true }),
         );
@@ -154,6 +160,11 @@ export class ComposeSession {
         this.publish('failed', describeError(error));
       }
     });
+  }
+
+  private async prepareFields(): Promise<void> {
+    if (!this.deps.prepare) return;
+    this.fields = { ...this.fields, ...(await this.deps.prepare(this.fields)) };
   }
 
   /** Puts the message in the outbox of the device; a failure of the outbox itself is shown as any other. */
@@ -209,6 +220,7 @@ export class ComposeSession {
     return this.serial(async () => {
       let draft;
       try {
+        await this.prepareFields();
         draft = toDraftInput(this.fields, this.deps.identities);
       } catch (error) {
         this.publish('failed', describeError(error));

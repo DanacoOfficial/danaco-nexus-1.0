@@ -77,7 +77,9 @@ function Contacts({ people }: { people: ContactsController }) {
   const [source, setSource] = useState('');
   const [directory, setDirectory] = useState<DirectoryEntry[]>([]);
   const [editing, setEditing] = useState<{ card: ContactCard | null; draft: ContactDraft } | null>(null);
-  const [group, setGroup] = useState<{ card: ContactCard | null; name: string; members: string[] } | null>(null);
+  const [group, setGroup] = useState<{ card: ContactCard | null; name: string; members: string[] } | null>(
+    null,
+  );
   const [duplicates, setDuplicates] = useState<ReturnType<ContactsController['duplicates']> | null>(null);
 
   useEffect(() => {
@@ -110,7 +112,8 @@ function Contacts({ people }: { people: ContactsController }) {
     const needle = debounced.trim().toLowerCase();
     const members = openedGroup ? new Set(Object.keys(openedGroup.members ?? {})) : null;
     const real = state.cards.filter(
-      (card) => card.kind !== 'group' && (members === null || (card.uid !== undefined && members.has(card.uid))),
+      (card) =>
+        card.kind !== 'group' && (members === null || (card.uid !== undefined && members.has(card.uid))),
     );
     const matching =
       needle === ''
@@ -134,7 +137,10 @@ function Contacts({ people }: { people: ContactsController }) {
     if (!editing) return;
     const problem = contactDraftProblem(editing.draft);
     if (problem) {
-      toast.show({ title: t(problem === 'empty' ? 'contacts.emptyContact' : 'contacts.invalidEmail'), tone: 'danger' });
+      toast.show({
+        title: t(problem === 'empty' ? 'contacts.emptyContact' : 'contacts.invalidEmail'),
+        tone: 'danger',
+      });
       return;
     }
     if (editing.draft.bookId === '') return;
@@ -167,7 +173,10 @@ function Contacts({ people }: { people: ContactsController }) {
       current
         ? {
             ...current,
-            draft: { ...current.draft, [key]: [...current.draft[key], { value: '', context: '' as ContactContext }] },
+            draft: {
+              ...current.draft,
+              [key]: [...current.draft[key], { value: '', context: '' as ContactContext }],
+            },
           }
         : current,
     );
@@ -185,7 +194,11 @@ function Contacts({ people }: { people: ContactsController }) {
       const [file] = await pickFiles();
       if (!file) return;
       const kind = /\.csv$/i.test(file.name) ? 'csv' : 'vcard';
-      const count = await people.importFile(new TextDecoder().decode(await readFile(file.path)), kind, bookId);
+      const count = await people.importFile(
+        new TextDecoder().decode(await readFile(file.path)),
+        kind,
+        bookId,
+      );
       toast.show({ title: t('contacts.imported', { count }), tone: 'success' });
     } catch (error) {
       fail(error);
@@ -363,7 +376,11 @@ function Contacts({ people }: { people: ContactsController }) {
           <ScrollView contentContainerStyle={styles.form}>
             <View style={styles.row}>
               {editing.draft.photo ? (
-                <Image source={{ uri: editing.draft.photo }} style={styles.photo} accessibilityLabel={t('contacts.photo')} />
+                <Image
+                  source={{ uri: editing.draft.photo }}
+                  style={styles.photo}
+                  accessibilityLabel={t('contacts.photo')}
+                />
               ) : null}
               <Button title={t('contacts.photoChoose')} size="sm" onPress={() => void choosePhoto()} />
               {editing.draft.photo ? (
@@ -562,7 +579,10 @@ function Contacts({ people }: { people: ContactsController }) {
               variant="primary"
               disabled={!group || group.name.trim() === ''}
               onPress={() => {
-                if (group) void runGroup(() => people.saveGroup(group.name.trim(), group.members, group.card ?? undefined));
+                if (group)
+                  void runGroup(() =>
+                    people.saveGroup(group.name.trim(), group.members, group.card ?? undefined),
+                  );
               }}
             />
           </>
@@ -587,7 +607,9 @@ function Contacts({ people }: { people: ContactsController }) {
                     onValueChange={(on) => {
                       setGroup({
                         ...group,
-                        members: on ? [...group.members, uid] : group.members.filter((entry) => entry !== uid),
+                        members: on
+                          ? [...group.members, uid]
+                          : group.members.filter((entry) => entry !== uid),
                       });
                     }}
                   />
