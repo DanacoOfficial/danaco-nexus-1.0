@@ -70,6 +70,7 @@ Zespół Nexus Mail (programiści i agenci) oraz bramka wydań Nexus Mail.
 | `0071-asystent-nexusa-jako-dostawca-asystenta.md` | ADR-0071 (zastąpiony przez ADR-0073): Asystent korzysta z asystenta Nexusa, brama modeli zostaje dla trybu lokalnego | zespół (git) | tak |
 | `0072-tryb-lokalny-asystenta-i-zadania-asystenta.md` | ADR-0072 (tryb lokalny zastąpiony przez ADR-0073): zadania kalendarza i produktywności | zespół (git) | tak |
 | `0073-asystent-wylacznie-przez-asystenta-nexusa.md` | ADR-0073: Asystent wyłącznie przez asystenta Nexusa, bez nazwy „Copilot” (decyzja właściciela 11.10.2026) | zespół (git) | tak |
+| `0074-brama-powiadomien-push.md` | ADR-0074: Brama powiadomień push w płaszczyźnie sterowania (JMAP push, FCM, APNs, bez treści) | zespół (git) | tak |
 
 ## Sprzątanie
 

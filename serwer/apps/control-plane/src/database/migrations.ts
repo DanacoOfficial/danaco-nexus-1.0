@@ -241,4 +241,39 @@ export const MIGRATIONS: readonly { id: string; sql: string }[] = [
       );
     `,
   },
+  {
+    // Push gateway (ADR-0074): one row per device of a person. The mail server pushes to an address that
+    // holds the id and a secret; only the hash of the secret is kept. The device token never leaves this table
+    // except toward FCM or APNs.
+    id: '0010_push_devices',
+    sql: `
+      CREATE TABLE push_devices (
+        id uuid PRIMARY KEY,
+        owner_subject text NOT NULL,
+        platform text NOT NULL CHECK (platform IN ('android', 'ios')),
+        token text NOT NULL,
+        device_client_id text NOT NULL,
+        locale text NOT NULL DEFAULT 'pl' CHECK (locale IN ('pl', 'en')),
+        session_id text,
+        secret_hash text NOT NULL,
+        verification_code text,
+        pending_changes integer NOT NULL DEFAULT 0,
+        last_sent_at timestamptz,
+        registered_at timestamptz NOT NULL DEFAULT now(),
+        UNIQUE (owner_subject, device_client_id)
+      );
+      CREATE INDEX push_devices_token ON push_devices (token);
+      CREATE INDEX push_devices_session ON push_devices (session_id);
+    `,
+  },
+  {
+    // Back-channel logout of one Home session (`sid`, OpenID Connect Back-Channel Logout 1.0, ADR-0040).
+    id: '0011_revoked_sessions',
+    sql: `
+      CREATE TABLE revoked_sessions (
+        session_id text PRIMARY KEY,
+        revoked_at timestamptz NOT NULL
+      );
+    `,
+  },
 ];

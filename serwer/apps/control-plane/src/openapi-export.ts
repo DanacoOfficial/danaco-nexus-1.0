@@ -34,6 +34,7 @@ const dependencies: ControlPlaneDependencies = {
   probeCertificate: unavailable,
   home: inert,
   externalMail: inert,
+  push: { adapters: {}, disabled: [] },
 };
 const config = loadConfig({
   DATABASE_URL: 'postgres://export@127.0.0.1/export',

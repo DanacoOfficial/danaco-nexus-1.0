@@ -3,7 +3,7 @@ import { ApiBearerAuth, ApiExcludeController, ApiTags } from '@nestjs/swagger';
 import type { Response } from 'express';
 import type { JWK } from 'jose';
 import { DomainProblem } from '../problem.js';
-import { HomeToken, Subject, UserTokenGuard } from '../service-auth.js';
+import { HomeToken, SessionId, Subject, UserTokenGuard } from '../service-auth.js';
 import { type MailToken, MailTokensService } from './mail-tokens.service.js';
 
 /** Issuer documents Stalwart's OIDC directory reads at start-up and on every settings reload. */
@@ -48,9 +48,10 @@ export class MyMailTokenController {
   issue(
     @Subject() subject: string,
     @HomeToken() homeToken: string,
+    @SessionId() sessionId: string | null,
     @Res({ passthrough: true }) response: Response,
   ): Promise<MailToken> {
     response.setHeader('cache-control', 'no-store');
-    return this.tokens.issue(subject, homeToken);
+    return this.tokens.issue(subject, homeToken, sessionId);
   }
 }

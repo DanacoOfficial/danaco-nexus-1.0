@@ -30,7 +30,8 @@ export function homeTokenVerifier(config: HomeConfig, keys?: JWTVerifyGetKey): A
       const clientId = payload['client_id'];
       if (typeof payload.sub !== 'string' || typeof clientId !== 'string') return null;
       if (!scopes.includes(MAIL_SCOPE) || !config.HOME_CLIENTS.includes(clientId)) return null;
-      return { subject: payload.sub, clientId, scopes };
+      const sessionId = typeof payload['sid'] === 'string' && payload['sid'] !== '' ? payload['sid'] : null;
+      return { subject: payload.sub, clientId, scopes, sessionId };
     } catch {
       return null;
     }
@@ -60,10 +61,10 @@ export function homeLogoutVerifier(config: HomeConfig, keys?: JWTVerifyGetKey): 
       const events = payload['events'];
       const hasEvent = typeof events === 'object' && events !== null && BACKCHANNEL_EVENT in events;
       const subject = typeof payload.sub === 'string' ? payload.sub : null;
-      const hasSession = typeof payload['sid'] === 'string';
-      if (!hasEvent || 'nonce' in payload || (subject === null && !hasSession)) return null;
+      const sessionId = typeof payload['sid'] === 'string' && payload['sid'] !== '' ? payload['sid'] : null;
+      if (!hasEvent || 'nonce' in payload || (subject === null && sessionId === null)) return null;
       if (typeof payload.jti !== 'string' || typeof payload.iat !== 'number') return null;
-      return { jti: payload.jti, subject, issuedAt: new Date(payload.iat * 1000) };
+      return { jti: payload.jti, subject, sessionId, issuedAt: new Date(payload.iat * 1000) };
     } catch {
       return null;
     }

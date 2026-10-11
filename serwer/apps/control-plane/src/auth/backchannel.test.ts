@@ -37,11 +37,17 @@ describe('Nexus Home logout tokens', () => {
     expect(await verify(await sign({}, { issuedAt }))).toEqual({
       jti: 'jti-1',
       subject: 'konto-1',
+      sessionId: null,
       issuedAt: new Date(issuedAt * 1000),
     });
     expect(await verify(await sign({ sub: undefined, sid: 'session-1', jti: 'jti-2' }))).toMatchObject({
       jti: 'jti-2',
       subject: null,
+      sessionId: 'session-1',
+    });
+    expect(await verify(await sign({ sid: 'session-2', jti: 'jti-3' }))).toMatchObject({
+      subject: 'konto-1',
+      sessionId: 'session-2',
     });
   });
 
@@ -137,6 +143,39 @@ describe('back-channel logout endpoint', () => {
       .get('/mail-tokens/userinfo')
       .set({ authorization: `Bearer ${adam}` })
       .expect(200);
+  });
+
+  it('ends only the session named by a token that carries just the sid', async () => {
+    const issue = (sessionId: string) =>
+      api()
+        .post('/v1/me/mail-token')
+        .set({ authorization: `Bearer ${userToken('konto-ewa', 'nexus.mail', sessionId)}` });
+    const userinfo = (token: string) =>
+      api()
+        .get('/mail-tokens/userinfo')
+        .set({ authorization: `Bearer ${token}` });
+    const ended = (await issue('sesja-a').expect(200)).body.access_token as string;
+    const other = (await issue('sesja-b').expect(200)).body.access_token as string;
+    await userinfo(ended).expect(200);
+
+    await logout(logoutToken(null, 'j7', h.now.value, 'sesja-a')).expect(200);
+    await userinfo(ended).expect(401);
+    await userinfo(other).expect(200);
+    await issue('sesja-a').expect(401);
+    await issue('sesja-b').expect(200);
+    expect((await h.pool.query('SELECT session_id FROM revoked_sessions')).rows).toEqual([
+      { session_id: 'sesja-a' },
+    ]);
+    expect((await h.pool.query('SELECT 1 FROM session_revocations')).rows).toHaveLength(0);
+  });
+
+  it('forgets revoked sessions after the retention period', async () => {
+    await logout(logoutToken(null, 'j8', h.now.value, 'sesja-c')).expect(200);
+    h.now.value = new Date(h.now.value.getTime() + 3 * 24 * 3600 * 1000);
+    await logout(logoutToken(null, 'j9', h.now.value, 'sesja-d')).expect(200);
+    expect((await h.pool.query('SELECT session_id FROM revoked_sessions')).rows).toEqual([
+      { session_id: 'sesja-d' },
+    ]);
   });
 
   it('records a single-session logout without revoking an account and forgets old tokens', async () => {

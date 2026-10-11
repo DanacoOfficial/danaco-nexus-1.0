@@ -40,6 +40,9 @@ mail.{$DOMAIN} {
 	reverse_proxy @stalwart stalwart:8080
 	reverse_proxy /v1/me/mail-token control-plane:13002
 	reverse_proxy /v1/auth/backchannel-logout control-plane:13002
+	# Push gateway (ADR-0074): the app registers its device, and the mail server pushes to the address it got.
+	reverse_proxy /v1/me/push-devices* control-plane:13002
+	reverse_proxy /v1/push/receive/* control-plane:13002
 	reverse_proxy web:13100
 }
 
