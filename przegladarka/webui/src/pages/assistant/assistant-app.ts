@@ -473,7 +473,8 @@ export class NexusAssistantApp extends LitElement {
         >${t('assistantIncognito')}</nx-switch
       >
       ${this.incognito ? html`<p class="panel__muted">${t('assistantIncognitoHint')}</p>` : nothing}
-      <div class="panel__actions" role="group" aria-label=${t('assistantTitle')}>
+      <h2 class="pane-group">${t('assistantPageTasks')}</h2>
+      <div class="panel__actions" role="group" aria-label=${t('assistantPageTasks')}>
         <nx-button size="sm" ?disabled=${busy} @click=${() => void this.pageTask('summarize')}
           >${t('assistantSummarizePage')}</nx-button
         >
@@ -484,22 +485,21 @@ export class NexusAssistantApp extends LitElement {
           >${t('assistantTranslatePage')}</nx-button
         >
       </div>
-      <div class="panel__actions assistant-nexus" role="group" aria-label=${t('assistantTitle')}>
+      <h2 class="pane-group">${t('assistantSendToNexus')}</h2>
+      <div class="panel__actions" role="group" aria-label=${t('assistantSendToNexus')}>
         <nx-button
           size="sm"
-          variant="ghost"
           ?disabled=${busy || this.incognito}
           @click=${() => void this.pageTask('remember')}
           >${t('assistantRemember')}</nx-button
         >
         <nx-button
           size="sm"
-          variant="ghost"
           ?disabled=${busy || this.uploading}
           @click=${() => void this.savePageToFiles()}
           >${t('assistantSaveToFiles')}</nx-button
         >
-        <nx-button size="sm" variant="ghost" @click=${() => void this.addToCalendar()}
+        <nx-button size="sm" @click=${() => void this.addToCalendar()}
           >${t('assistantAddToCalendar')}</nx-button
         >
       </div>

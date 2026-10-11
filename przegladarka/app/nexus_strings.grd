@@ -936,6 +936,12 @@
       <message name="IDS_NEXUS_ASSISTANT_OPEN_IN_NEXUS" desc="Button that opens the current conversation in the Nexus app.">
         Open in Nexus
       </message>
+      <message name="IDS_NEXUS_ASSISTANT_PAGE_TASKS" desc="Heading of the assistant&#x27;s buttons that work on the open page.">
+        On this page
+      </message>
+      <message name="IDS_NEXUS_ASSISTANT_SEND_TO_NEXUS" desc="Heading of the assistant&#x27;s buttons that hand the open page to other Nexus apps.">
+        Hand over to Nexus
+      </message>
     </messages>
   </release>
 </grit>

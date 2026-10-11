@@ -77,7 +77,7 @@ class NexusProtectionService {
 
  private:
   void OnReported(base::OnceCallback<void(bool)> done,
-                  std::unique_ptr<std::string> body);
+                  std::optional<std::string> body);
   void OnLoaded(SavedList saved);
   void Download();
   void OnDownloaded(base::FilePath downloaded);

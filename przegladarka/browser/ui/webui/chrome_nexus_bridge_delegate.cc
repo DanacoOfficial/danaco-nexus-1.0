@@ -237,7 +237,7 @@ void ChromeNexusBridgeDelegate::ReadActivePageFile(int64_t max_bytes,
       profile_->GetURLLoaderFactory().get(),
       base::BindOnce(
           [](std::unique_ptr<network::SimpleURLLoader> loader, GURL url,
-             FileCallback callback, std::unique_ptr<std::string> body) {
+             FileCallback callback, std::optional<std::string> body) {
             const network::mojom::URLResponseHead* head =
                 loader->ResponseInfo();
             if (!body || !head || !head->headers ||

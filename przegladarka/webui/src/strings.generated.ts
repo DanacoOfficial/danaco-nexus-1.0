@@ -275,6 +275,8 @@ export const englishStrings = {
   assistantSaveToFiles: "Save page in Files",
   assistantAddToCalendar: "Add to calendar",
   assistantOpenInNexus: "Open in Nexus",
+  assistantPageTasks: "On this page",
+  assistantSendToNexus: "Hand over to Nexus",
 } as const;
 
 export type StringKey = keyof typeof englishStrings;
