@@ -9,7 +9,7 @@ export const configSchema = z.object({
   HOME_AUDIENCE: z.string().min(1).default('nexus-mail'),
   HOME_CLIENTS: z
     .string()
-    .default('nexus-mail-web,nexus-mail-mobile')
+    .default('nexus-mail-web,nexus-mail-mobile,nexus-mail-desktop')
     .transform((value) =>
       value
         .split(',')
