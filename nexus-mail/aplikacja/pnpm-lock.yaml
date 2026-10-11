@@ -208,9 +208,6 @@ importers:
       '@nexus-mail/design-system':
         specifier: workspace:*
         version: link:../../packages/design-system
-      '@nexus-mail/i18n':
-        specifier: workspace:*
-        version: link:../../packages/i18n
       ioredis:
         specifier: 6.0.0
         version: 6.0.0(supports-color@8.1.1)
@@ -251,9 +248,6 @@ importers:
       '@nexus-mail/design-system':
         specifier: workspace:*
         version: link:../../packages/design-system
-      '@nexus-mail/i18n':
-        specifier: workspace:*
-        version: link:../../packages/i18n
       ioredis:
         specifier: 6.0.0
         version: 6.0.0(supports-color@8.1.1)
