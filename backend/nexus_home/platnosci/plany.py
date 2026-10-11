@@ -53,7 +53,7 @@ class PlanKatalogu:
     krotnosc_agenta: int
     # Przestrzeń konta w MB na pliki w aplikacjach (0 = bez przestrzeni plików).
     przestrzen_mb: int
-    # Limity egzekwowane przez aplikacje; wersjonowanie i synchronizacja jako 0/1.
+    # Limity egzekwowane przez aplikacje; wersjonowanie i synchronizacja plików Nexusa jako 0/1.
     limity: dict[str, int]
     zawartosc: tuple[str, ...]
     kolejnosc: int
@@ -117,7 +117,7 @@ KATALOG: tuple[PlanKatalogu, ...] = (
         limity=_limity(0, 0, 100),
         zawartosc=(
             "Konto Nexus Home",
-            "Przeglądarka Nexus One z synchronizacją",
+            "Przeglądarka Nexus One z synchronizacją zakładek i haseł – w przygotowaniu",
             "Adres e-mail @nexus.mail.pl – w przygotowaniu",
         ),
         kolejnosc=10,
