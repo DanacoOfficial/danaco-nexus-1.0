@@ -1,0 +1,11 @@
+/* The background is one of the fixed colours of `AVATAR_COLORS`, each checked against white text at 4.5:1. */
+.nm-avatar {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  border-radius: var(--nm-radius-full);
+  color: #ffffff;
+  font-weight: var(--nm-font-weight-semibold);
+  line-height: 1;
+  user-select: none;
+}

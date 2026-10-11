@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { applyTheme, THEME_STORAGE_KEY, THEMES, ThemeSwitcher } from './theme-switcher.js';
+import { THEME_BOOT_SCRIPT, THEME_STORAGE_KEY, THEMES } from './theme-boot.js';
+import { applyTheme, ThemeSwitcher } from './theme-switcher.js';
 
 const labels = { theme: 'Motyw', light: 'Jasny', dark: 'Ciemny', amoled: 'AMOLED', midnight: 'Midnight' };
 
@@ -35,6 +36,16 @@ describe('ThemeSwitcher', () => {
     document.documentElement.dataset['theme'] = 'midnight';
     render(<ThemeSwitcher labels={labels} />);
     expect((screen.getByLabelText('Motyw') as HTMLSelectElement).value).toBe('midnight');
+  });
+
+  it('boot script applies a stored known theme and ignores an unknown value', () => {
+    localStorage.setItem(THEME_STORAGE_KEY, 'midnight');
+    new Function(THEME_BOOT_SCRIPT)();
+    expect(document.documentElement.dataset['theme']).toBe('midnight');
+    delete document.documentElement.dataset['theme'];
+    localStorage.setItem(THEME_STORAGE_KEY, '<img onerror=x>');
+    new Function(THEME_BOOT_SCRIPT)();
+    expect(document.documentElement.dataset['theme']).toBeUndefined();
   });
 
   it('still switches when storage is unavailable', () => {

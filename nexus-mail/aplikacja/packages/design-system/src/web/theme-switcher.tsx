@@ -2,12 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { Select } from './select.js';
-
-export const THEMES = ['light', 'dark', 'amoled', 'midnight'] as const;
-export type Theme = (typeof THEMES)[number];
-
-/** Storage key shared by the webmail, the settings and the administration portal, so one choice follows the person. */
-export const THEME_STORAGE_KEY = 'nm-theme';
+import { THEME_STORAGE_KEY, THEMES, type Theme } from './theme-boot.js';
 
 /** Sets the theme on the page and remembers it in the browser; without storage it lasts for this page only. */
 export function applyTheme(theme: Theme): void {
