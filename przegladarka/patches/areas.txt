@@ -18,4 +18,5 @@
 150-protection-page-action.patch chrome/browser/ui/page_action/ tools/metrics/histograms/metadata/page/enums.xml
 160-profile-policy.patch chrome/browser/profiles/profile_impl.cc chrome/browser/profiles/profile_impl.h
 170-nexus-keyword.patch components/omnibox/browser/autocomplete_controller.cc components/omnibox_strings.grdp components/search_engines/template_url_starter_pack_data.cc
+180-updater-registration.patch chrome/install_static/install_modes.cc chrome/browser/ui/webui/help/BUILD.gn
 190-omnibox-ask.patch components/omnibox/browser/featured_search_provider chrome/browser/ui/views/omnibox/omnibox_placeholder_util.cc chrome/browser/ui/views/omnibox/BUILD.gn
