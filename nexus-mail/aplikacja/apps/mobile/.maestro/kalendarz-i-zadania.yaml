@@ -1,0 +1,22 @@
+appId: pl.danacocore.nexusmail
+name: Kalendarz ma widoki i kalendarze do wyboru, zadania mają widoki Dziś i Nadchodzące
+tags: [konto]
+---
+- runFlow:
+    file: podflowy/logowanie.yaml
+- tapOn: 'Kalendarz'
+- assertVisible: 'Dzień'
+- assertVisible: 'Tydzień'
+- assertVisible: 'Miesiąc'
+- assertVisible: 'Agenda'
+- assertVisible: 'Kalendarze'
+- tapOn: 'Nowe wydarzenie'
+- assertVisible: 'Powtarzanie'
+- assertVisible: 'Przypomnienia'
+- back
+- tapOn: 'Zadania'
+- assertVisible: 'Dziś'
+- assertVisible: 'Nadchodzące'
+- tapOn: 'Nowe zadanie'
+- assertVisible: 'Priorytet'
+- assertVisible: 'Powtarzanie'

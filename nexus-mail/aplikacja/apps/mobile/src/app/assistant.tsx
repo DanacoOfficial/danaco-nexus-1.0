@@ -200,7 +200,7 @@ export default function AssistantScreen() {
               }}
             />
             <Button
-              title={t('assistant.ask')}
+              title={t('assistant.askButton')}
               size="sm"
               disabled={running || !threadQuestion.trim()}
               onPress={() =>
@@ -221,7 +221,7 @@ export default function AssistantScreen() {
           />
           <View style={styles.row}>
             <Button
-              title={t('assistant.ask')}
+              title={t('assistant.askButton')}
               size="sm"
               disabled={running || !mailboxQuestion.trim()}
               onPress={() => {

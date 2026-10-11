@@ -1,0 +1,21 @@
+appId: pl.danacocore.nexusmail
+name: Asystent Nexus ma zadania wiadomości, skrzynki, kalendarza i zmiany tekstu; propozycje wymagają stuknięcia
+tags: [konto]
+---
+- runFlow:
+    file: podflowy/logowanie.yaml
+- tapOn:
+    point: '50%,30%'
+- tapOn: 'Zapytaj Nexusa'
+- assertVisible: 'Ta wiadomość'
+- assertVisible: 'Szybkie odpowiedzi'
+- assertVisible: 'Cała skrzynka'
+- assertVisible: 'Podsumuj nieprzeczytane'
+- assertVisible: 'Kalendarz'
+- assertVisible: 'Plan tygodnia'
+- assertVisible: 'Zmiana tekstu'
+- tapOn: 'Szybkie odpowiedzi'
+- extendedWaitUntil:
+    visible: 'Nic nie zostanie wysłane bez Twojego zatwierdzenia.'
+    timeout: 20000
+- takeScreenshot: asystent-zadania
