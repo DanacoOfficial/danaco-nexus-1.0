@@ -26,7 +26,7 @@ import { SyncEngine } from '@nexus-mail/sync';
 import { BodyCache } from '../data/body-cache';
 import { migrate, SqliteStore } from '../data/sqlite-store';
 import { publishWidget } from '../widgets/publish-widget';
-import { endpoints, externalAccounts, mailTokens, signOut } from './auth';
+import { endpoints, externalAccounts, mailTokens, serverProxy, signOut } from './auth';
 import { kv } from './kv';
 import { useUi } from './ui-context';
 
@@ -85,14 +85,8 @@ interface Opened {
   identities: Identity[];
 }
 
-/** Calendars on the web are read straight from their address. */
-const readFeed = async (url: string): Promise<string> => {
-  const response = await fetch(url);
-  if (!response.ok) throw new Error(`The calendar answered ${String(response.status)}`);
-  return response.text();
-};
-
-const feeds = { storage: kv, readFeed };
+/** Calendars on the web are read through the server (ADR-0077): the phone never contacts their publisher itself. */
+const feeds = { storage: kv, readFeed: (url: string) => serverProxy.calendarFeed(url) };
 
 async function open(): Promise<Opened> {
   const database = await SQLite.openDatabaseAsync('nexus-mail.db');

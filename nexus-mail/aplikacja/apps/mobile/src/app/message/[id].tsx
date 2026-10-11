@@ -8,6 +8,7 @@ import {
   bulkChange,
   describeError,
   displayName,
+  embedRemoteImages,
   ensureSnoozedFolder,
   type HumanError,
   inlineImageSources,
@@ -23,6 +24,7 @@ import { Screen } from '../../components/screen';
 import { MessageBody } from '../../reader/message-body';
 import { useSanitizer } from '../../reader/sanitizer-host';
 import { useAccount } from '../../runtime/account-provider';
+import { serverProxy } from '../../runtime/auth';
 import { useUi } from '../../runtime/ui-context';
 import { saveToCache } from '../../share/files';
 
@@ -181,7 +183,12 @@ export default function MessageScreen() {
         }).catch(() => null);
         setFrame({ id: view.id, remote, document: plain?.document ?? '', blocked: 0 });
       } else {
-        setFrame({ id: view.id, remote, document: result.document, blocked: result.blockedRemote });
+        // The images the person allowed are fetched by the server and embedded: no request reaches the sender.
+        const embedded = remote
+          ? await embedRemoteImages(result.document, (address) => serverProxy.image(address))
+          : { document: result.document, dropped: 0 };
+        if (!isCurrent()) return;
+        setFrame({ id: view.id, remote, document: embedded.document, blocked: result.blockedRemote });
       }
     })();
     return () => {

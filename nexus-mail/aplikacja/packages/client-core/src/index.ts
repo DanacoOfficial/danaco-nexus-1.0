@@ -30,3 +30,5 @@ export * from './push-stream.js';
 export * from './search-help.js';
 export * from './session.js';
 export * from './unified-inbox.js';
+export * from './remote-images.js';
+export * from './server-proxy.js';

@@ -10,6 +10,7 @@ describe('clientEndpoints', () => {
       sessionUrl: 'https://mail.danaco-nexus.pl/.well-known/jmap',
       mailTokenUrl: 'https://mail.danaco-nexus.pl/v1/me/mail-token',
       externalAccountsUrl: 'https://mail.danaco-nexus.pl/v1/me/external-accounts',
+      proxyUrl: 'https://mail.danaco-nexus.pl/v1/me/proxy',
       assistantUrl: 'https://mail.danaco-nexus.pl/v1/assistant',
       clientId: 'nexus-mail-mobile',
       redirectUri: 'pl.danaco-core.nexus-mail://callback',
@@ -31,6 +32,7 @@ describe('clientEndpoints', () => {
     expect(endpoints.issuer).toBe('http://127.0.0.1:19100');
     expect(endpoints.mailTokenUrl).toBe('http://10.0.2.2:13002/v1/me/mail-token');
     expect(endpoints.externalAccountsUrl).toBe('http://10.0.2.2:13002/v1/me/external-accounts');
+    expect(endpoints.proxyUrl).toBe('http://10.0.2.2:13002/v1/me/proxy');
     expect(endpoints.assistantUrl).toBe('http://localhost:13003/v1/assistant');
   });
 
