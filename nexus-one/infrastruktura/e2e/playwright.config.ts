@@ -1,15 +1,12 @@
-import { defineConfig, devices } from '@playwright/test';
+import { defineConfig } from '@playwright/test';
 
-// Runs against a started compose stack (infrastruktura/compose, service `portal` on :8443).
+// Runs against a Danaco Nexus stage (staging or the production lobby) with the test account of
+// nexus-one/<stage>-konto-testowe.env; nothing is started locally except the Nexus One browser.
 export default defineConfig({
   testDir: '.',
+  testMatch: /.*\.spec\.ts/,
   timeout: 180_000,
   workers: 1,
   reporter: [['list']],
-  use: {
-    baseURL: process.env.NEXUS_PORTAL ?? 'http://localhost:8443',
-    trace: 'retain-on-failure',
-    locale: 'en-US',
-  },
-  projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
+  use: { trace: 'retain-on-failure' },
 });
