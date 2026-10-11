@@ -369,17 +369,15 @@ async def sprawdz_przed_zleceniem(database: Database, owner: uuid.UUID) -> None:
         raise BrakKredytow(saldo)
 
 
-async def historia(database: Database, owner: uuid.UUID, limit: int = 50) -> list[dict[str, Any]]:
-    """Ostatnie zmiany salda — odpowiedź na pytanie „za co zeszły mi kredyty”."""
+async def historia(database: Database, owner: uuid.UUID, limit: int | None = 50) -> list[dict[str, Any]]:
+    """Ostatnie zmiany salda (``limit`` do 200; ``None`` — cała księga, dla eksportu danych konta)."""
+    zapytanie = (
+        select(RuchKredytow).where(RuchKredytow.owner_id == owner).order_by(RuchKredytow.created_at.desc())
+    )
+    if limit is not None:
+        zapytanie = zapytanie.limit(min(limit, 200))
     async with database.session() as session:
-        wiersze = (
-            await session.scalars(
-                select(RuchKredytow)
-                .where(RuchKredytow.owner_id == owner)
-                .order_by(RuchKredytow.created_at.desc())
-                .limit(min(limit, 200))
-            )
-        ).all()
+        wiersze = (await session.scalars(zapytanie)).all()
     return [
         {
             "id": str(wiersz.id),

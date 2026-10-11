@@ -21,6 +21,8 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="color-scheme" content="light">
 <link rel="stylesheet" href="css/strona.css">
+<link rel="stylesheet" href="css/cennik.css">
+<link rel="stylesheet" href="css/produkt-karta.css">
 <script type="module" src="js/strona.js"></script>
 </head>
 <body>
@@ -110,20 +112,20 @@
               <li><svg class="ik" aria-hidden="true"><use href="#i-check"/></svg>Rozmowa głosowa po polsku</li>
               <li><svg class="ik" aria-hidden="true"><use href="#i-check"/></svg>Windows, Android, iPhone</li>
               <li><svg class="ik" aria-hidden="true"><use href="#i-check"/></svg>Pliki do 2&nbsp;GB</li>
-              <li><svg class="ik" aria-hidden="true"><use href="#i-check"/></svg>Wejście bez rejestracji</li>
+              <li><svg class="ik" aria-hidden="true"><use href="#i-check"/></svg>Praca na Twoim koncie Danaco Nexus</li>
             </ul>
             <div class="produkt__linki">
-              <a class="przycisk przycisk--glowny" href="https://app.danaco-nexus.pl/wyprobuj">Wypróbuj bez konta<svg class="ik" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
+              <a class="przycisk przycisk--glowny" href="#konto">Załóż konto<svg class="ik" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
               <a class="przycisk przycisk--drugi" href="https://app.danaco-nexus.pl">Otwórz Nexusa</a>
             </div>
           </div>
-          <div class="winieta" aria-hidden="true">
-            <div class="winieta__pasek"><i></i><i></i><i></i><span>Nexus</span></div>
-            <p class="dymek">Odśwież zdjęcie babci i zrób z niego kartkę do druku</p>
-            <p class="krok"><svg class="ik"><use href="#i-check"/></svg>Odnowiono zdjęcie, twarze wyostrzone</p>
-            <p class="krok"><svg class="ik"><use href="#i-check"/></svg>Złożono kartkę A6 z marginesem do druku</p>
-            <p class="krok"><span class="punkt-ai"></span>Zapisuję w Twojej chmurze…</p>
-            <div class="wynik"><span class="wynik__plik">PDF</span><div><strong>kartka-babcia.pdf</strong><span>Gotowe: 1 strona, A6, 300 dpi</span></div></div>
+          <div class="produkt-karta">
+            <h4 class="produkt-karta__tytul">Jak zacząć</h4>
+            <ol class="produkt-karta__kroki">
+              <li><strong>Załóż konto Danaco Nexus.</strong><span>Jedno konto działa we wszystkich produktach.</span></li>
+              <li><strong>Wybierz plan.</strong><span>Plan bezpłatny nie wymaga karty. Asystent Nexus jest <span data-cennik-asystent>w wybranych planach płatnych</span>.</span></li>
+              <li><strong>Otwórz Nexusa.</strong><span>Zalogujesz się tym samym adresem i hasłem.</span></li>
+            </ol>
           </div>
         </li>
 
@@ -171,17 +173,14 @@
               <li><svg class="ik" aria-hidden="true"><use href="#i-check"/></svg>Przeglądarka, komputer, Android</li>
             </ul>
           </div>
-          <div class="winieta" aria-hidden="true">
-            <div class="winieta__pasek"><i></i><i></i><i></i><span>ola.nowak@nexus.mail.pl</span></div>
-            <div class="skrzynka">
-              <div class="wiadomosc wiadomosc--nowa"><i>WS</i><b>Wspólnota Lipowa 12</b><small>09:12</small><span>Zebranie mieszkańców przeniesione na czwartek, 18:00</span></div>
-              <div class="wiadomosc"><i>KB</i><b>Biuro rachunkowe</b><small>wczoraj</small><span>Prośba o faktury za wrzesień do piątku</span></div>
-              <div class="wiadomosc"><i>MZ</i><b>Marta</b><small>wczoraj</small><span>Zdjęcia z urodzin Zosi — wszystkie w jednym folderze</span></div>
-            </div>
-            <div class="streszczenie">
-              <strong><span class="punkt-ai"></span>Streszczenie wątku</strong>
-              <span>Zebranie w czwartek o 18:00 w świetlicy. Do decyzji: remont klatki B. Dodać do kalendarza?</span>
-            </div>
+          <div class="produkt-karta">
+            <h4 class="produkt-karta__tytul">Stan i zasady</h4>
+            <dl class="produkt-karta__dane">
+              <div><dt>Stan</dt><dd>W przygotowaniu. Gdy poczta ruszy, zobaczysz to w panelu konta.</dd></div>
+              <div><dt>Adres</dt><dd data-poczta-skrzynki>Adres @nexus.mail.pl jest w planie każdego konta.</dd></div>
+              <div><dt>Wysyłka</dt><dd data-poczta-wysylka>Dzienny limit wysyłki zależy od planu.</dd></div>
+              <div><dt>Wejście</dt><dd>Tym samym kontem Danaco Nexus.</dd></div>
+            </dl>
           </div>
         </li>
       </ul>
@@ -228,32 +227,22 @@
   </section>
 
   <section class="sekcja sekcja--linia" id="plany" aria-labelledby="plany-tytul">
-    <div class="kontener">
+    <div class="kontener" data-cennik>
       <p class="nadtytul">Plany</p>
       <h2 id="plany-tytul">Plan wybierasz raz, dla całego konta.</h2>
-      <p class="wstep">Przestrzeń jest wspólna dla plików, poczty i chmury osobistej.</p>
-      <div class="tabela-ramka">
-        <table class="plany">
-          <caption class="ukryte">Porównanie planów konta Danaco Nexus</caption>
-          <thead>
-            <tr>
-              <th scope="col"><span class="ukryte">Plan</span></th>
-              <th scope="col"><span class="plan__znacznik">7 dni próbnych</span><span class="plan__nazwa">Osobisty</span><span class="plan__cena">89&nbsp;zł <small>/ miesiąc</small></span></th>
-              <th scope="col"><span class="plan__nazwa">Pro</span><span class="plan__cena">249&nbsp;zł <small>/ miesiąc</small></span></th>
-              <th scope="col"><span class="plan__nazwa">Grupa</span><span class="plan__cena">od 347&nbsp;zł <small>/ miesiąc</small></span></th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr><th scope="row">Dla kogo</th><td data-plan="Osobisty">jedna osoba, praca i dom</td><td data-plan="Pro">codzienna praca w Nexusie</td><td data-plan="Grupa">rodzina albo mały zespół, od 2 do 20 osób</td></tr>
-            <tr><th scope="row">Zadania naraz</th><td data-plan="Osobisty">cztery</td><td data-plan="Pro">osiem</td><td data-plan="Grupa">osiem</td></tr>
-            <tr><th scope="row">Przestrzeń</th><td data-plan="Osobisty">1&nbsp;GB</td><td data-plan="Pro">2&nbsp;GB</td><td data-plan="Grupa">2&nbsp;GB na osobę</td></tr>
-            <tr><th scope="row">Wersje plików i synchronizacja</th><td data-plan="Osobisty">nie</td><td data-plan="Pro"><svg class="ik" aria-hidden="true"><use href="#i-check"/></svg>tak</td><td data-plan="Grupa"><svg class="ik" aria-hidden="true"><use href="#i-check"/></svg>tak</td></tr>
-            <tr><th scope="row">Adresy @nexus.mail.pl</th><td data-plan="Osobisty">jeden</td><td data-plan="Pro">do dziesięciu</td><td data-plan="Grupa">do dziesięciu</td></tr>
-            <tr><th scope="row">Okres próbny</th><td data-plan="Osobisty">7 dni</td><td data-plan="Pro">brak</td><td data-plan="Grupa">brak</td></tr>
-          </tbody>
-        </table>
+      <p class="wstep">Każdy plan obejmuje wszystkie aplikacje Nexus. Plan zmienisz w dowolnej chwili w panelu konta.</p>
+      <div class="cennik-okresy" role="radiogroup" aria-label="Okres rozliczenia">
+        <label><input type="radio" name="okres" value="miesiac" checked> Miesięcznie</label>
+        <label><input type="radio" name="okres" value="rok"> Rocznie</label>
       </div>
-      <p class="tabela-uwaga">Grupa: 249&nbsp;zł + 49&nbsp;zł za każdą osobę. Adresy @nexus.mail.pl ruszą razem z Nexus Mail, który jest w przygotowaniu.</p>
+      <p class="cennik-stan" role="status" data-cennik-ladowanie>Wczytuję cennik…</p>
+      <noscript><p class="komunikat">Cennik wymaga włączonego JavaScriptu. Plany zobaczysz też po założeniu konta.</p></noscript>
+      <div class="cennik-blad" data-cennik-blad hidden>
+        <p class="komunikat" role="alert" data-cennik-komunikat></p>
+        <button class="przycisk przycisk--drugi przycisk--maly" type="button" data-cennik-ponow>Spróbuj ponownie</button>
+      </div>
+      <ul class="cennik-lista" data-cennik-lista hidden></ul>
+      <p class="cennik-uwaga" data-cennik-uwaga></p>
     </div>
   </section>
 
@@ -264,7 +253,7 @@
       <div class="pytania">
         <details>
           <summary>Czy muszę płacić od razu?</summary>
-          <p>Nie. Plan Osobisty ma 7 dni próbnych bez opłaty.</p>
+          <p>Nie. Plan bezpłatny nie wymaga karty ani zobowiązań. Plan płatny wybierasz dopiero wtedy, gdy potrzebujesz asystenta Nexus albo miejsca na pliki. Z planu płatnego zrezygnujesz w dowolnej chwili, a opłacony okres działa do końca.</p>
         </details>
         <details>
           <summary>Czy jedno konto działa we wszystkich produktach?</summary>
@@ -272,11 +261,11 @@
         </details>
         <details>
           <summary>Ile miejsca daje plan?</summary>
-          <p>Przestrzeń jest wspólna dla plików, poczty i chmury osobistej: 100&nbsp;MB przez 7 dni próbnych, 1&nbsp;GB w planie Osobistym, 2&nbsp;GB w planie Pro i 2&nbsp;GB na każdą osobę w planie Grupa. Jeden plik może mieć do 2&nbsp;GB.</p>
+          <p>Miejsce na pliki zależy od planu i jest podane przy każdym planie w cenniku powyżej. Jeden plik może mieć do 2&nbsp;GB.</p>
         </details>
         <details>
           <summary>Czy mogę sprawdzić Nexusa bez zakładania konta?</summary>
-          <p>Tak. Pod adresem <a href="https://app.danaco-nexus.pl/wyprobuj">app.danaco-nexus.pl/wyprobuj</a> otwiera się pełna aplikacja na koncie próbnym: bez rejestracji i bez karty. Konto próbne po dwóch dniach znika razem z rozmowami i plikami.</p>
+          <p>Nie. Konta próbnego ani wejścia dla gościa nie ma: Nexus działa na Twoim koncie Danaco Nexus. <a href="#konto">Załóż konto</a>, które nie wymaga karty, a plan wybierzesz, gdy będzie Ci potrzebny.</p>
         </details>
         <details>
           <summary>Gdzie są moje dane?</summary>

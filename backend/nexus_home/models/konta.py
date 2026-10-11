@@ -25,7 +25,8 @@ class PortalUser(Base):
     password_hash: Mapped[str] = mapped_column(Text)
     name: Mapped[str] = mapped_column(String(120), default="")
     company: Mapped[str] = mapped_column(String(200), default="")
-    # Plan subskrypcji prezentowany w panelu klienta.
+    # Dawny plan konta przeniesionego z Nexusa; wykorzystuje go wyłącznie przeniesienie planów.
+    # Obowiązujący plan wynika z subskrypcji (``platnosci.uprawnienia.limity_uzytkownika``).
     plan: Mapped[str] = mapped_column(String(20), default="start")
     active: Mapped[bool] = mapped_column(Boolean, default=True)
     # Pusta wartość znaczy „adres niepotwierdzony”. Potwierdzenie niczego nie blokuje – konto
@@ -34,6 +35,25 @@ class PortalUser(Base):
     created_at: Mapped[datetime] = mapped_column(UtcDateTime(), default=utcnow)
     updated_at: Mapped[datetime] = mapped_column(UtcDateTime(), default=utcnow)
     last_login_at: Mapped[datetime | None] = mapped_column(UtcDateTime(), nullable=True)
+    # Dane nabywcy na fakturze: NIP (same cyfry) i adres. Puste, dopóki klient ich nie poda.
+    nip: Mapped[str] = mapped_column(String(10), default="")
+    adres_linia: Mapped[str] = mapped_column(String(200), default="")
+    adres_kod_pocztowy: Mapped[str] = mapped_column(String(10), default="")
+    adres_miasto: Mapped[str] = mapped_column(String(100), default="")
+
+
+#: Kolumny dopisane do istniejącej tabeli kont — ``create_all`` ich nie doda (``Database.create_schema``).
+COLUMNS: list[tuple[str, str, str, str]] = [
+    ("portal_users", "nip", "VARCHAR(10) NOT NULL DEFAULT ''", "VARCHAR(10) NOT NULL DEFAULT ''"),
+    ("portal_users", "adres_linia", "VARCHAR(200) NOT NULL DEFAULT ''", "VARCHAR(200) NOT NULL DEFAULT ''"),
+    (
+        "portal_users",
+        "adres_kod_pocztowy",
+        "VARCHAR(10) NOT NULL DEFAULT ''",
+        "VARCHAR(10) NOT NULL DEFAULT ''",
+    ),
+    ("portal_users", "adres_miasto", "VARCHAR(100) NOT NULL DEFAULT ''", "VARCHAR(100) NOT NULL DEFAULT ''"),
+]
 
 
 class PortalSession(Base):
@@ -75,6 +95,21 @@ class PortalEmailConfirmation(Base):
     user_id: Mapped[uuid.UUID] = mapped_column(
         Uuid, ForeignKey("portal_users.id", ondelete="CASCADE"), index=True
     )
+    created_at: Mapped[datetime] = mapped_column(UtcDateTime(), default=utcnow)
+    expires_at: Mapped[datetime] = mapped_column(UtcDateTime())
+    used_at: Mapped[datetime | None] = mapped_column(UtcDateTime(), nullable=True)
+
+
+class PortalZmianaAdresu(Base):
+    """Prośba o zmianę adresu e-mail konta: token na nowy adres (w bazie wyłącznie skrót SHA-256)."""
+
+    __tablename__ = "portal_zmiany_adresu"
+
+    token_hash: Mapped[str] = mapped_column(String(64), primary_key=True)
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid, ForeignKey("portal_users.id", ondelete="CASCADE"), index=True
+    )
+    nowy_email: Mapped[str] = mapped_column(String(320))
     created_at: Mapped[datetime] = mapped_column(UtcDateTime(), default=utcnow)
     expires_at: Mapped[datetime] = mapped_column(UtcDateTime())
     used_at: Mapped[datetime | None] = mapped_column(UtcDateTime(), nullable=True)

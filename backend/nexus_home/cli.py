@@ -1,8 +1,10 @@
 """Polecenia Nexus Home: ``schemat``, ``oidc-klucze``, ``klucz-aplikacji``, ``przenies-konta``,
-``plany-platformy``, ``platnosci``, ``usuwanie-sync``, ``poczta``, ``zmiana-dokumentow``.
+``plany-platformy``, ``platnosci``, ``usuwanie-sync``, ``poczta``, ``zmiana-dokumentow``, ``konto``,
+``kontrola``.
 
 Wyjście podaje identyfikatory kluczy (``kid``), identyfikatory obiektów Stripe i liczby wierszy — nigdy
-treści kluczy OIDC ani danych kont. Wyjątek: ``klucz-aplikacji`` drukuje nowy klucz aplikacji jeden raz.
+treści kluczy OIDC ani danych kont. Wyjątki: ``klucz-aplikacji`` drukuje nowy klucz aplikacji jeden raz,
+a ``konto pokaz`` podaje dane wskazanego konta administratorowi.
 """
 
 from __future__ import annotations
@@ -16,7 +18,7 @@ from datetime import date
 from decimal import Decimal
 from pathlib import Path
 
-from nexus_home import sync_usuwanie
+from nexus_home import administracja_kont, sync_usuwanie
 from nexus_home.config import get_settings
 from nexus_home.db import Database
 from nexus_home.dostep import PREFIKS_KLUCZA, skrot_klucza
@@ -206,6 +208,36 @@ async def _zmiana_dokumentow(zapowiedz: zmiana_dokumentow.Zapowiedz, wyslij: boo
     )
 
 
+async def _konto(dzialanie: str, email: str, powod: str, cofnij: bool) -> str:
+    """Czynności administratora na koncie klienta (``administracja_kont``)."""
+    database = Database(get_settings().database_url)
+    try:
+        await database.create_schema()
+        if dzialanie == "pokaz":
+            return await administracja_kont.pokaz(database, email)
+        if dzialanie == "blokuj":
+            return await administracja_kont.blokuj(database, email, powod)
+        if dzialanie == "odblokuj":
+            return await administracja_kont.odblokuj(database, email, powod)
+        return await administracja_kont.nadaj_plan(database, email, cofnij=cofnij)
+    finally:
+        await database.close()
+
+
+async def _kontrola() -> int:
+    """Trzy kontrole cykliczne Home po kolei; kod 1, gdy którakolwiek zgłasza problem."""
+    wyniki: list[int] = []
+    for nazwa, kontrola in (
+        ("platnosci", _platnosci),
+        ("usuwanie-sync", _usuwanie_sync),
+        ("poczta", _poczta),
+    ):
+        opis, kod = await kontrola("kontrola")
+        print(f"[{nazwa}] {'wymaga uwagi' if kod else 'w porządku'}\n{opis}\n")
+        wyniki.append(kod)
+    return 1 if any(wyniki) else 0
+
+
 async def _marza(tygodnie: int, ustaw: list[str], usun: list[str], wyslij: bool) -> tuple[str, int]:
     """Raport marży planów; ``ustaw``/``usun`` zmieniają parametry, ``wyslij`` wysyła go właścicielowi."""
     zmiany: dict[str, Decimal | None] = {nazwa: None for nazwa in usun}
@@ -293,6 +325,19 @@ def main(argv: list[str] | None = None) -> int:
     dokumenty.add_argument("--zmiana", action="append", required=True, help="Zdanie o zmianie (1-5 razy)")
     dokumenty.add_argument("--odsylacz", default="", help="Adres dokumentu (domyślnie strona pierwszego)")
     dokumenty.add_argument("--wyslij", action="store_true", help="Zakolejkuj (bez tego: podgląd)")
+    konto = polecenia.add_parser(
+        "konto",
+        help="Konto klienta: pokaz (stan), blokuj i odblokuj (kończą sesje i logowania aplikacji), "
+        "plan (nadaje plan bez_limitu; --cofnij przywraca bezpłatny)",
+    )
+    konto.add_argument("dzialanie", choices=("pokaz", "blokuj", "odblokuj", "plan"))
+    konto.add_argument("email", help="Adres e-mail konta")
+    konto.add_argument("--powod", default="", help="Powód blokady albo odblokowania (zapisany w dzienniku)")
+    konto.add_argument("--cofnij", action="store_true", help="Dla plan: przywróć plan bezpłatny")
+    polecenia.add_parser(
+        "kontrola",
+        help="Kontrole cykliczne: platnosci, usuwanie-sync i poczta po kolei; kod 1 przy problemie",
+    )
     raport_marzy = polecenia.add_parser(
         "marza", help="Tygodniowy raport marży planów: tabela na ekran albo e-mailem (--wyslij)"
     )
@@ -324,6 +369,16 @@ def main(argv: list[str] | None = None) -> int:
         opis, kod = asyncio.run(_poczta(argumenty.dzialanie))
         print(opis)
         return kod
+    elif argumenty.command == "kontrola":
+        return asyncio.run(_kontrola())
+    elif argumenty.command == "konto":
+        try:
+            print(
+                asyncio.run(_konto(argumenty.dzialanie, argumenty.email, argumenty.powod, argumenty.cofnij))
+            )
+        except administracja_kont.BladAdministracji as blad:
+            print(str(blad), file=sys.stderr)
+            return 1
     elif argumenty.command == "marza":
         try:
             opis, kod = asyncio.run(
