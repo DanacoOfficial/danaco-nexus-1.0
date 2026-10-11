@@ -7,7 +7,11 @@
       "raised": { "$value": "{color.neutral.850}" },
       "subtle": { "$value": "{color.neutral.850}" },
       "selected": { "$value": "{color.violet.900}" },
-      "hover": { "$value": "{color.neutral.800}" }
+      "hover": { "$value": "{color.neutral.800}" },
+      "scrim": { "$value": "{color.scrim.dark}" },
+      "dangerSubtle": { "$value": "{color.red.900}" },
+      "successSubtle": { "$value": "{color.green.900}" },
+      "warningSubtle": { "$value": "{color.amber.900}" }
     },
     "text": {
       "primary": { "$value": "{color.neutral.25}" },
