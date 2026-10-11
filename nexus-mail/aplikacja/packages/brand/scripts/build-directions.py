@@ -10,6 +10,7 @@ Usage: build-directions.py OUTPUT_DIR [--only ID ...]
 import argparse
 import base64
 import itertools
+import json
 import subprocess
 import sys
 import textwrap
@@ -287,6 +288,7 @@ def main() -> None:
         }
         for name, svg in files.items():
             (folder / f"{name}.svg").write_text(svg, encoding="utf-8")
+        (folder / "logo-mark.json").write_text(json.dumps(mark.logo_mark(direction), ensure_ascii=False) + "\n", encoding="utf-8")
     sheets[out_dir / "przeglad"] = overview(directions)
     sheets[out_dir / "rodzina"] = family(directions)
     for target, svg in sheets.items():
