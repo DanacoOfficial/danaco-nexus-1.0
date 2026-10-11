@@ -17,6 +17,7 @@ export * from './errors.js';
 export * from './external-accounts.js';
 export * from './folders.js';
 export * from './ics.js';
+export * from './invitations.js';
 export * from './mail-token.js';
 export * from './messages.js';
 export * from './message-tools.js';

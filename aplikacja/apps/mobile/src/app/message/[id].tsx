@@ -18,6 +18,7 @@ import {
   toMessageView,
 } from '@nexus-mail/client-core';
 import type { Email } from '@nexus-mail/jmap-client';
+import { InvitationCard } from '../../components/invitation-card';
 import { MessageTools } from '../../components/message-tools';
 import { FailureState, LoadingState, OfflineBanner } from '../../components/states';
 import { Screen } from '../../components/screen';
@@ -344,6 +345,7 @@ export default function MessageScreen() {
           />
         </View>
       ) : null}
+      <InvitationCard view={view} download={download} />
       {view.importance !== null ? (
         <Text style={styles.meta}>
           {view.importance === 'high' ? t('mail.importanceHigh') : t('mail.importanceLow')}
