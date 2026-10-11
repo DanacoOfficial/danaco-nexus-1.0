@@ -7,6 +7,7 @@ export * from './folder-documents.js';
 export * from './mail.js';
 export * from './app-passwords.js';
 export * from './notes.js';
+export * from './principals.js';
 export * from './push.js';
 export * from './settings.js';
 export * from './sharing.js';

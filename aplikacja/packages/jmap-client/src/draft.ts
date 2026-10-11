@@ -36,6 +36,8 @@ export interface DraftInput {
   importance?: Importance;
   /** Asks the recipient's program to confirm reading (Disposition-Notification-To, RFC 8098). */
   readReceipt?: boolean;
+  /** An iCalendar document sent next to the text, for example a proposal of another time for an event. */
+  calendar?: string;
 }
 
 const X_PRIORITY: Record<Importance, string> = { high: '1', normal: '3', low: '5' };
@@ -75,7 +77,11 @@ export function bodyStructure(input: DraftInput): Record<string, unknown> {
   };
   const alternative = {
     type: 'multipart/alternative',
-    subParts: [{ partId: 'text', type: 'text/plain' }, related],
+    subParts: [
+      { partId: 'text', type: 'text/plain' },
+      ...(input.htmlBody !== undefined ? [related] : []),
+      ...(input.calendar !== undefined ? [{ partId: 'calendar', type: 'text/calendar' }] : []),
+    ],
   };
   const attachments = input.attachments ?? [];
   if (attachments.length === 0) return alternative;
@@ -97,6 +103,7 @@ export function bodyStructure(input: DraftInput): Record<string, unknown> {
 export function draftObject(input: DraftInput, draftsMailboxId: Id): Record<string, unknown> {
   const bodyValues: Record<string, { value: string }> = { text: { value: input.textBody } };
   if (input.htmlBody !== undefined) bodyValues['html'] = { value: input.htmlBody };
+  if (input.calendar !== undefined) bodyValues['calendar'] = { value: input.calendar };
   const common = {
     mailboxIds: { [draftsMailboxId]: true },
     keywords: { $draft: true, $seen: true },
@@ -111,7 +118,10 @@ export function draftObject(input: DraftInput, draftsMailboxId: Id): Record<stri
     ...headers(input),
     bodyValues,
   };
-  if (input.htmlBody !== undefined && (input.inlineImages?.length ?? 0) > 0)
+  if (
+    input.calendar !== undefined ||
+    (input.htmlBody !== undefined && (input.inlineImages?.length ?? 0) > 0)
+  )
     return { ...common, bodyStructure: bodyStructure(input) };
   return {
     ...common,
