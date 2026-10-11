@@ -19,7 +19,7 @@ const atHomeSignIn = new RegExp(`^${escape(HOME)}/zaloguj`);
 async function homeAccount(request: APIRequestContext, name = 'Ewa Testowa'): Promise<string> {
   const email = `e2e-${randomBytes(5).toString('hex')}@example.org`;
   const response = await request.post(`${HOME}/api/konto/rejestracja`, {
-    data: { email, password: PASSWORD, name },
+    data: { email, password: PASSWORD, name, zgoda: true },
     headers: { 'x-nexus-request': '1' },
   });
   expect(response.status()).toBe(201);

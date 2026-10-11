@@ -133,7 +133,7 @@ E2E_PASSWORD="Nx-$(openssl rand -hex 12)"
 E2E_OWNER_EMAIL="wlasciciel-$(openssl rand -hex 4)@example.org"
 export E2E_PASSWORD E2E_OWNER_EMAIL
 owner=$(curl -fsS -X POST "$HOME_URL/api/konto/rejestracja" -H 'content-type: application/json' -H 'x-nexus-request: 1' \
-  -d "{\"email\":\"$E2E_OWNER_EMAIL\",\"password\":\"$E2E_PASSWORD\",\"name\":\"Właściciel Platformy\"}")
+  -d "{\"email\":\"$E2E_OWNER_EMAIL\",\"password\":\"$E2E_PASSWORD\",\"name\":\"Właściciel Platformy\",\"zgoda\":true}")
 E2E_PLATFORM_OWNER=$(printf %s "$owner" | node -e 'let d="";process.stdin.on("data",c=>d+=c).on("end",()=>console.log(JSON.parse(d).id))')
 export E2E_PLATFORM_OWNER
 
