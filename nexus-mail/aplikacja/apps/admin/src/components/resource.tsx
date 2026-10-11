@@ -1,8 +1,9 @@
 'use client';
 
+import { Button } from '@nexus-mail/design-system/web';
 import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react';
 import { AdminError } from '../client/admin-client';
-import { buttonClass, type Texts } from './panel';
+import type { Texts } from './panel';
 
 export type ResourceState<T> =
   { status: 'loading' } | { status: 'failed'; forbidden: boolean } | { status: 'ready'; data: T };
@@ -78,9 +79,7 @@ export function ResourceView<T>({
       </p>
     ) : (
       <p>
-        <button type="button" className={buttonClass} onClick={onRetry}>
-          {t.retry}
-        </button>
+        <Button onClick={onRetry}>{t.retry}</Button>
       </p>
     );
   return <>{children(state.data)}</>;

@@ -1,0 +1,38 @@
+.nm-app-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--nm-space-3) var(--nm-space-6);
+  padding-bottom: var(--nm-space-4);
+  border-bottom: 1px solid var(--nm-theme-border-default);
+}
+
+.nm-app-header-brand {
+  display: flex;
+  align-items: center;
+  gap: var(--nm-space-3);
+}
+
+.nm-app-header-logo {
+  display: flex;
+  align-items: center;
+}
+
+.nm-app-header-title {
+  margin: 0;
+  font-size: var(--nm-font-size-2xl);
+  font-weight: var(--nm-font-weight-semibold);
+  line-height: 1.25;
+}
+
+.nm-app-header-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--nm-space-2) var(--nm-space-5);
+}
+
+.nm-app-header-user {
+  color: var(--nm-theme-text-secondary);
+}

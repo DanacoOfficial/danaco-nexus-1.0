@@ -9,7 +9,7 @@ Pięć nowych kierunków czeka na wybór w `dokumentacja/kierunki-2026-10/`.
 | Ścieżka                          | Rola                                                                                                                  |
 | -------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
 | `directions/<id>.json`           | definicja jednego znaku w polu 84 × 84: kafel, glify, paleta, tło ikony aplikacji, uzasadnienie i ocena               |
-| `directions/aktywny.txt`         | identyfikator kierunku, z którego generator korzysta bez `--direction`; do decyzji właściciela zostaje `obecny`       |
+| `directions/aktywny.txt`         | identyfikator kierunku, z którego generator korzysta bez `--direction`; do decyzji właściciela zostaje `neutralny`   |
 | `reference/`                     | znaki rodziny (Danaco Nexus, Nexus One) do testu rodziny na planszach                                                 |
 | `source/`                        | znak nadrzędny Danaco Nexus i obrys słowa „mail” (Figtree 500)                                                        |
 | `scripts/mark.py`                | biblioteka renderująca znak z definicji (kolor, jasny i ciemny, jeden kolor, logo poziome i pionowe, ikona aplikacji) |
@@ -18,7 +18,7 @@ Pięć nowych kierunków czeka na wybór w `dokumentacja/kierunki-2026-10/`.
 | `scripts/build-directions.py`    | plansze kierunków do wyboru                                                                                           |
 | `dokumentacja/kierunki-2026-10/` | plansze, SVG kierunków i opis wyboru                                                                                  |
 | `dokumentacja/zasoby.md`         | wykaz zasobów i docelowe ścieżki w aplikacjach                                                                        |
-| `svg/`                           | zestaw SVG dotychczasowego znaku sprzed generatora; zostaje do czasu decyzji                                          |
+| `scripts/sync-web.mjs`           | kopiuje do aplikacji web (Account Center, panel administratora) ikony karty i znak aktywnego kierunku                  |
 
 ## Polecenia
 
@@ -30,8 +30,13 @@ python3 packages/brand/scripts/build-assets.py --direction adres --out /tmp/adre
 pnpm --filter @nexus-mail/brand build:directions           # plansze do dokumentacja/kierunki-2026-10
 ```
 
-Generator nie wdraża niczego do `apps/*`. Po decyzji właściciela: ustawić kierunek w `directions/aktywny.txt`, uruchomić
-`build`, skopiować pliki według `dokumentacja/zasoby.md`, zaktualizować ADR-0013 i księgę znaku.
+Generator sam niczego nie wdraża do `apps/*`. Aplikacje pobierają zasoby aktywnego kierunku własnym skryptem (desktop:
+`scripts/brand-assets.mjs`, mobile: `scripts/sync-brand.mjs`, Account Center i panel administratora: `pnpm sync-brand`, który
+uruchamia `scripts/sync-web.mjs` przed `dev` i `build`). Wszystkie przyjmują tylko kierunek o statusie `zatwierdzony` albo
+`tymczasowy`, a pobrane pliki nie są w git. Dopóki właściciel nie wybierze znaku, w użyciu jest kierunek `neutralny`. Po decyzji:
+ustawić kierunek w `directions/aktywny.txt`, zbudować zasoby, zaktualizować księgę znaku i ADR, zbudować aplikacje ponownie.
+Dotychczasowy znak (kierunek `obecny`, gradient Aurora zatwierdzony tylko dla znaku Danaco Nexus) jest odrzucany przez generator;
+próbę można zbudować wyłącznie z `--direction obecny --out <katalog poza dist/>`.
 
 ## Dodanie lub zmiana kierunku
 

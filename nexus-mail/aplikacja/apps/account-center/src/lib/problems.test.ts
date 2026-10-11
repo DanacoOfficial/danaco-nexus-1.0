@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { fill, messages } from '../i18n/messages';
+import { format, messages } from '../i18n/messages';
 import { problemMessage, reasonText } from './problems';
 
 const t = messages('pl');
@@ -45,7 +45,19 @@ describe('problemMessage', () => {
 
   it('puts the limit of the problem into the sentence', async () => {
     expect(await problemMessage(problem('mailbox-limit', { limit: 5 }), t)).toBe(
-      fill(t.problemMailboxLimit, { limit: 5 }),
+      format(t, 'problemMailboxLimit', { limit: 5 }),
+    );
+  });
+
+  it('declines the noun of the member limit by the number', async () => {
+    const limit = async (value: number) => await problemMessage(problem('member-limit', { limit: value }), t);
+    expect(await limit(1)).toBe('Grupa może mieć najwyżej 1 członka.');
+    expect(await limit(3)).toBe('Grupa może mieć najwyżej 3 członków.');
+    expect(await limit(500)).toBe('Grupa może mieć najwyżej 500 członków.');
+    expect(await problemMessage(problem('member-limit'), t)).toBe(t.genericError);
+    const en = messages('en');
+    expect(await problemMessage(problem('member-limit', { limit: 1 }), en)).toBe(
+      'A group can have at most 1 member.',
     );
   });
 

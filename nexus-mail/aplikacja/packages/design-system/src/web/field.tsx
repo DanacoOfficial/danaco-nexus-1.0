@@ -23,15 +23,26 @@ export interface FieldProps extends FieldMessages {
   id: string;
   label: string;
   required?: boolean | undefined;
+  /** Keeps the label for assistive technology only, for a field whose purpose is clear from its row. */
+  labelHidden?: boolean | undefined;
   className?: string | undefined;
   children: ReactNode;
 }
 
 /** Label, control slot, hint and error of one form field. */
-export function Field({ id, label, hint, error, required = false, className, children }: FieldProps) {
+export function Field({
+  id,
+  label,
+  hint,
+  error,
+  required = false,
+  labelHidden = false,
+  className,
+  children,
+}: FieldProps) {
   return (
     <div className={cx('nm-field', error && 'nm-field-invalid', className)}>
-      <label className="nm-field-label" htmlFor={id}>
+      <label className={cx('nm-field-label', labelHidden && 'nm-sr-only')} htmlFor={id}>
         {label}
         {required ? (
           <span className="nm-field-required" aria-hidden="true">

@@ -1,5 +1,6 @@
 'use client';
 
+import { Button, IconButton, Input } from '@nexus-mail/design-system/web';
 import { useState } from 'react';
 import type { MessageKey } from '../i18n/messages';
 import { withBasePath } from '../base-path';
@@ -45,13 +46,13 @@ export function AliasEditor({
         {aliases.map((alias) => (
           <li key={alias} className="flex items-center gap-1 rounded-full bg-subtle px-3 py-1">
             <span>{alias}</span>
-            <button
-              type="button"
-              aria-label={`${t.removeAlias} ${alias}`}
+            <IconButton
+              size="sm"
+              label={`${t.removeAlias} ${alias}`}
               onClick={() => void save(aliases.filter((entry) => entry !== alias))}
             >
               ×
-            </button>
+            </IconButton>
           </li>
         ))}
       </ul>
@@ -62,20 +63,17 @@ export function AliasEditor({
           if (draft.trim()) void save([...aliases, draft.trim()]);
         }}
       >
-        <label className="flex flex-1 flex-col">
-          <span className="nm-sr-only">{t.newAlias}</span>
-          <input
-            className="rounded-lg border border-line bg-canvas px-3 py-1"
-            value={draft}
-            placeholder={t.newAlias}
-            onChange={(event) => {
-              setDraft(event.target.value);
-            }}
-          />
-        </label>
-        <button type="submit" className="rounded-lg px-3 py-1 text-accent">
+        <Input
+          className="flex-1"
+          label={t.newAlias}
+          value={draft}
+          onChange={(event) => {
+            setDraft(event.target.value);
+          }}
+        />
+        <Button type="submit" variant="secondary" className="self-end">
           {t.addAlias}
-        </button>
+        </Button>
       </form>
       {failure ? (
         <p role="alert" className="text-danger">

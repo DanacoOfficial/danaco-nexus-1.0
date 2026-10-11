@@ -3,6 +3,7 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-li
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { AdminError } from '../client/admin-client';
 import { messages } from '../i18n/messages';
+import { confirmIn } from '../test-support/confirm';
 import { fakeClient, ORG, type Overrides } from '../test-support/fake-client';
 import { UsersPanel } from './users-panel';
 
@@ -120,7 +121,10 @@ describe('mailboxes of a user', () => {
     await waitFor(() => {
       expect(api.setLegalHold).toHaveBeenCalledWith('m1', true);
     });
-    fireEvent.click(screen.getByRole('button', { name: t.releaseHold }));
+    fireEvent.click(screen.getByRole('button', { name: new RegExp(`^${t.releaseHold}`) }));
+    expect(api.setLegalHold).not.toHaveBeenCalledWith('m2', false);
+    expect(screen.getByRole('dialog', { name: t.confirmHoldTitle })).toBeTruthy();
+    confirmIn(t.releaseHold);
     await waitFor(() => {
       expect(api.setLegalHold).toHaveBeenCalledWith('m2', false);
     });
@@ -143,14 +147,15 @@ describe('mailboxes of a user', () => {
     const deleteMailbox = vi.fn().mockRejectedValueOnce(new AdminError(409)).mockResolvedValue(undefined);
     const { onError } = await mailboxes({ deleteMailbox });
     fireEvent.click(screen.getByRole('button', { name: `${t.deleteMailbox} a@a.example` }));
+    expect(screen.getByRole('dialog', { name: t.confirmMailboxTitle })).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: t.cancel }));
     expect(deleteMailbox).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole('button', { name: `${t.deleteMailbox} a@a.example` }));
-    fireEvent.click(screen.getByRole('button', { name: t.confirmDelete }));
+    confirmIn(t.deleteMailbox);
     expect(await screen.findByText(t.mailboxHeld)).toBeTruthy();
     expect(onError).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole('button', { name: `${t.deleteMailbox} a@a.example` }));
-    fireEvent.click(screen.getByRole('button', { name: t.confirmDelete }));
+    confirmIn(t.deleteMailbox);
     await waitFor(() => {
       expect(deleteMailbox).toHaveBeenCalledTimes(2);
     });
@@ -159,7 +164,7 @@ describe('mailboxes of a user', () => {
   it('reports another failure to delete', async () => {
     const { onError } = await mailboxes({ deleteMailbox: vi.fn().mockRejectedValue(new AdminError(502)) });
     fireEvent.click(screen.getByRole('button', { name: `${t.deleteMailbox} a@a.example` }));
-    fireEvent.click(screen.getByRole('button', { name: t.confirmDelete }));
+    confirmIn(t.deleteMailbox);
     await waitFor(() => {
       expect(onError).toHaveBeenCalled();
     });
@@ -204,20 +209,39 @@ describe('mailboxes of a user', () => {
 });
 
 describe('new mailbox for a Nexus account', () => {
-  it('creates a mailbox in a verified domain and opens the mailboxes of that account', async () => {
-    const { api, onSaved } = open();
+  const ACCOUNT = '1c2d3e4f-5a6b-4c7d-8e9f-0a1b2c3d4e5f';
+  /** A required field's label ends with a mark, so fields are found by the start of their label. */
+  const label = (text: string) => new RegExp(`^${text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`);
+
+  async function formReady(overrides: Overrides = {}) {
+    const opened = open(overrides);
     const form = await screen.findByRole('form', { name: t.newMailbox });
     await waitFor(() => {
       expect(within(form).getByRole('option', { name: 'a.example' })).toBeTruthy();
     });
+    return { ...opened, form };
+  }
+
+  function find(form: HTMLElement, address: string) {
+    fireEvent.change(within(form).getByLabelText(label(t.accountEmail)), { target: { value: address } });
+    fireEvent.click(within(form).getByRole('button', { name: t.accountFind }));
+  }
+
+  it('finds the account by its address and creates a mailbox for it', async () => {
+    const { api, onSaved, form } = await formReady();
     expect(within(form).queryByRole('option', { name: 'b.example' })).toBeNull();
-    const account = '1c2d3e4f-5a6b-4c7d-8e9f-0a1b2c3d4e5f';
-    fireEvent.change(within(form).getByLabelText(t.accountId), { target: { value: account.toUpperCase() } });
-    fireEvent.change(within(form).getByLabelText(t.localPart), { target: { value: ' Ewa ' } });
+    expect(within(form).queryByLabelText(/identyfikator/i)).toBeNull();
+    expect((within(form).getByRole('button', { name: t.createMailbox }) as HTMLButtonElement).disabled).toBe(
+      true,
+    );
+    find(form, ' Ewa@Example.com ');
+    expect(await within(form).findByText(t.accountFound)).toBeTruthy();
+    expect(api.lookupAccount).toHaveBeenCalledWith(ORG, 'ewa@example.com');
+    fireEvent.change(within(form).getByLabelText(label(t.localPart)), { target: { value: ' Ewa ' } });
     fireEvent.change(within(form).getByLabelText(t.displayName), { target: { value: 'Ewa Nowak' } });
     fireEvent.click(within(form).getByRole('button', { name: t.createMailbox }));
     await waitFor(() => {
-      expect(api.createMailbox).toHaveBeenCalledWith(ORG, account, {
+      expect(api.createMailbox).toHaveBeenCalledWith(ORG, ACCOUNT, {
         localPart: 'ewa',
         domain: 'a.example',
         displayName: 'Ewa Nowak',
@@ -225,21 +249,75 @@ describe('new mailbox for a Nexus account', () => {
     });
     expect(onSaved).toHaveBeenCalled();
     await waitFor(() => {
-      expect(api.mailboxes).toHaveBeenCalledWith(ORG, account);
+      expect(api.mailboxes).toHaveBeenCalledWith(ORG, ACCOUNT);
     });
+  });
+
+  it('looks the account up when Enter is pressed in the address field', async () => {
+    const { api, form } = await formReady();
+    const address = within(form).getByLabelText(label(t.accountEmail));
+    fireEvent.change(address, { target: { value: 'ewa@example.com' } });
+    fireEvent.submit(form);
+    expect(await within(form).findByText(t.accountFound)).toBeTruthy();
+    expect(api.createMailbox).not.toHaveBeenCalled();
+  });
+
+  it('says so while it searches and forgets the account when the address changes', async () => {
+    let answer: (value: { id: string; status: 'active' }) => void = () => undefined;
+    const lookupAccount = vi.fn().mockReturnValue(
+      new Promise((resolve) => {
+        answer = resolve;
+      }),
+    );
+    const { form } = await formReady({ lookupAccount });
+    find(form, 'ewa@example.com');
+    expect(within(form).getByText(t.accountSearching)).toBeTruthy();
+    fireEvent.change(within(form).getByLabelText(label(t.accountEmail)), { target: { value: 'inna@example.com' } });
+    answer({ id: ACCOUNT, status: 'active' });
+    await waitFor(() => {
+      expect(within(form).queryByText(t.accountSearching)).toBeNull();
+    });
+    expect(within(form).queryByText(t.accountFound)).toBeNull();
+    expect((within(form).getByRole('button', { name: t.createMailbox }) as HTMLButtonElement).disabled).toBe(
+      true,
+    );
+  });
+
+  it.each([
+    [new AdminError(404), 'accountNotFound'],
+    [new AdminError(400), 'accountInvalid'],
+    [new AdminError(502), 'accountError'],
+  ] as const)('explains an account that cannot be used (%o)', async (error, key) => {
+    const { form, onError } = await formReady({ lookupAccount: vi.fn().mockRejectedValue(error) });
+    find(form, 'ewa@example.com');
+    expect(await within(form).findByText(t[key])).toBeTruthy();
+    expect((within(form).getByRole('button', { name: t.createMailbox }) as HTMLButtonElement).disabled).toBe(
+      true,
+    );
+    expect(onError).not.toHaveBeenCalled();
+  });
+
+  it('refuses a disabled account and reports a forbidden lookup', async () => {
+    const disabled = await formReady({
+      lookupAccount: vi.fn().mockResolvedValue({ id: ACCOUNT, status: 'disabled' }),
+    });
+    find(disabled.form, 'ewa@example.com');
+    expect(await within(disabled.form).findByText(t.accountDisabled)).toBeTruthy();
+    cleanup();
+    const forbidden = await formReady({ lookupAccount: vi.fn().mockRejectedValue(new AdminError(403)) });
+    find(forbidden.form, 'ewa@example.com');
+    await waitFor(() => {
+      expect(forbidden.onError).toHaveBeenCalled();
+    });
+    expect(await within(forbidden.form).findByText(t.accountError)).toBeTruthy();
   });
 
   it('leaves the display name out when it is empty and reports a refusal', async () => {
     const createMailbox = vi.fn().mockRejectedValue(new AdminError(409));
-    const { onError } = open({ createMailbox });
-    const form = await screen.findByRole('form', { name: t.newMailbox });
-    await waitFor(() => {
-      expect(within(form).getByRole('option', { name: 'a.example' })).toBeTruthy();
-    });
-    fireEvent.change(within(form).getByLabelText(t.accountId), {
-      target: { value: '1c2d3e4f-5a6b-4c7d-8e9f-0a1b2c3d4e5f' },
-    });
-    fireEvent.change(within(form).getByLabelText(t.localPart), { target: { value: 'ewa' } });
+    const { onError, form } = await formReady({ createMailbox });
+    find(form, 'ewa@example.com');
+    await within(form).findByText(t.accountFound);
+    fireEvent.change(within(form).getByLabelText(label(t.localPart)), { target: { value: 'ewa' } });
     fireEvent.click(within(form).getByRole('button', { name: t.createMailbox }));
     await waitFor(() => {
       expect(onError).toHaveBeenCalled();

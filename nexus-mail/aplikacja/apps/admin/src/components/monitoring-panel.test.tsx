@@ -3,6 +3,7 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-li
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { AdminError } from '../client/admin-client';
 import { messages } from '../i18n/messages';
+import { confirmIn } from '../test-support/confirm';
 import { fakeClient, ORG, type Overrides } from '../test-support/fake-client';
 import { MonitoringPanel } from './monitoring-panel';
 
@@ -71,7 +72,9 @@ describe('queue', () => {
     const queue = await screen.findByRole('region', { name: t.queueTitle });
     expect(await within(queue).findByText('x@other.example')).toBeTruthy();
     expect(within(queue).getByText('20 KB')).toBeTruthy();
-    fireEvent.click(within(queue).getByRole('button', { name: `${t.queueCancel} q1` }));
+    fireEvent.click(within(queue).getByRole('button', { name: new RegExp(`^${t.queueCancel}`) }));
+    expect(api.cancelQueued).not.toHaveBeenCalled();
+    confirmIn(t.confirmQueueAction);
     await waitFor(() => {
       expect(api.cancelQueued).toHaveBeenCalledWith('q1');
     });
@@ -86,7 +89,8 @@ describe('queue', () => {
     expect(await screen.findByText(t.queueEmpty)).toBeTruthy();
     cleanup();
     const { onError } = open({ cancelQueued: vi.fn().mockRejectedValue(new AdminError(502)) });
-    fireEvent.click(await screen.findByRole('button', { name: `${t.queueCancel} q1` }));
+    fireEvent.click(await screen.findByRole('button', { name: new RegExp(`^${t.queueCancel}`) }));
+    confirmIn(t.confirmQueueAction);
     await waitFor(() => {
       expect(onError).toHaveBeenCalled();
     });

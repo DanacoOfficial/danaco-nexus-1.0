@@ -1,4 +1,4 @@
-import { fill, type MessageKey } from '../i18n/messages';
+import { count, format, type MessageKey } from '../i18n/messages';
 
 type Texts = Record<MessageKey, string>;
 
@@ -38,7 +38,6 @@ const PROBLEMS: Record<string, MessageKey> = {
   'mailbox-limit': 'problemMailboxLimit',
   'alias-limit': 'problemAliasLimit',
   'list-limit': 'problemListLimit',
-  'member-limit': 'problemMemberLimit',
   'invalid-recipient': 'problemInvalidRecipient',
   'domain-exists': 'problemDomainExists',
   'domain-limit': 'problemDomainLimit',
@@ -64,9 +63,10 @@ export async function problemMessage(response: Response, t: Texts): Promise<stri
   if (code === 'address-unavailable') {
     return reasonText(t, typeof body.reasonCode === 'string' ? body.reasonCode : null);
   }
+  if (code === 'member-limit' && typeof body.limit === 'number') return count(t, 'problemMemberLimit', body.limit);
   const key = PROBLEMS[code];
   if (!key) return t.genericError;
-  return fill(t[key], {
+  return format(t, key, {
     limit: typeof body.limit === 'number' ? body.limit : '',
     detail: typeof body.title === 'string' ? body.title : '',
   });

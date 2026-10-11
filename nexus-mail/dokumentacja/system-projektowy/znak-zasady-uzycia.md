@@ -57,4 +57,15 @@ Poniżej 24 px znak stosuje się w wersji jednobarwnej lub z rysunkiem 16 px, je
 | favicon i karta przeglądarki | `web/favicon.svg` i `favicon-dark.svg` wybierane przez `prefers-color-scheme` |
 | stopka wiadomości | `email/signature-mark@*.png` lub `signature-logo@*.png` |
 
+Stan do chwili wyboru: Account Center i panel administratora pokazują w nagłówku i na ekranie błędu logowania poziome logo kierunku `neutralny` (komponent `Logo`, znak z `public/brand/logo-mark.json`) oraz jego ikony karty, pobrane przez `pnpm sync-brand`. Zmiana znaku
+nie zmienia kodu aplikacji.
+
+Po wyborze znaku przez właściciela:
+
+1. ustawić kierunek w `directions/aktywny.txt` (status `zatwierdzony`) i zbudować zasoby generatorem;
+2. zbudować aplikacje ponownie (każda pobiera zasoby własnym skryptem synchronizacji);
+3. potwierdzić wartości liczbowe tego dokumentu na wybranym znaku, w szczególności rozmiar minimalny i potrzebę rysunku 16 px;
+4. zastąpić ADR-0013 nowym ADR i zatwierdzić księgę znaku;
+5. dopiero wtedy publikować BIMI i grafiki sklepów.
+
 Zatwierdzona księga znaku (po wyborze) zastąpi ten dokument, a jej strony i plansze powstaną z kodu generatora.

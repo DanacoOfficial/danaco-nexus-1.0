@@ -1,10 +1,11 @@
 'use client';
 
+import { Button, Input } from '@nexus-mail/design-system/web';
 import { useEffect, useState } from 'react';
 import type { UserProfile } from '../client/admin-client';
 import { MailboxesPanel } from './mailboxes-panel';
 import { NewMailboxForm } from './new-mailbox-form';
-import { buttonClass, inputClass, type SavingPanelProps } from './panel';
+import type { SavingPanelProps } from './panel';
 
 const PAGE_SIZE = 50;
 
@@ -53,17 +54,18 @@ export function UsersPanel(props: SavingPanelProps) {
           setQuery(draft.trim());
         }}
       >
-        <input
-          aria-label={t.searchUsers}
-          className={`${inputClass} min-w-64 flex-1`}
+        <Input
+          className="min-w-64 flex-1"
+          label={t.searchUsers}
+          labelHidden
           value={draft}
           onChange={(event) => {
             setDraft(event.target.value);
           }}
         />
-        <button type="submit" className={buttonClass}>
+        <Button type="submit" className="self-end">
           {t.search}
-        </button>
+        </Button>
       </form>
       {listing.status === 'loading' ? (
         <p role="status" className="text-muted">
@@ -72,15 +74,13 @@ export function UsersPanel(props: SavingPanelProps) {
       ) : null}
       {listing.status === 'failed' ? (
         <p>
-          <button
-            type="button"
-            className={buttonClass}
+          <Button
             onClick={() => {
               setVersion((value) => value + 1);
             }}
           >
             {t.retry}
-          </button>
+          </Button>
         </p>
       ) : null}
       {listing.status === 'ready' && listing.users.length === 0 ? (
@@ -98,30 +98,28 @@ export function UsersPanel(props: SavingPanelProps) {
               <span className="text-muted">
                 {user.mailboxes.map((mailbox) => mailbox.address).join(', ')}
               </span>
-              <button
-                type="button"
-                className={buttonClass}
+              <Button
+                size="sm"
                 aria-label={`${t.mailboxes} ${user.email ?? user.id}`}
                 onClick={() => {
                   setOpen(user.id);
                 }}
               >
                 {t.mailboxes}
-              </button>
+              </Button>
             </li>
           ))}
         </ul>
       ) : null}
       {listing.status === 'ready' && listing.more ? (
-        <button
-          type="button"
-          className={`${buttonClass} self-start`}
+        <Button
+          className="self-start"
           onClick={() => {
             loadMore(listing.users);
           }}
         >
           {t.loadMore}
-        </button>
+        </Button>
       ) : null}
       {open ? <MailboxesPanel {...props} userId={open} /> : null}
       <NewMailboxForm

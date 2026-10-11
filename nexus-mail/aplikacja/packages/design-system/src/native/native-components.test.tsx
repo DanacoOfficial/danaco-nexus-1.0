@@ -14,6 +14,7 @@ import { Editor } from './editor.js';
 import { EmptyState } from './empty-state.js';
 import { Input } from './input.js';
 import { Logo } from './logo.js';
+import { MessageList } from './message-list.js';
 import { Reader } from './reader.js';
 import { Select } from './select.js';
 import { Skeleton, SkeletonList } from './skeleton.js';
@@ -572,6 +573,57 @@ describe('TaskList', () => {
     unmount();
     renderThemed(<TaskList tasks={[]} labels={labels} onToggle={() => undefined} />);
     expect(screen.getByText('Brak zadań')).toBeTruthy();
+  });
+});
+
+describe('MessageList', () => {
+  const labels = {
+    list: 'Wiadomości',
+    noSubject: '(bez tematu)',
+    unread: 'Nieprzeczytana',
+    flagged: 'Oznaczona',
+    attachment: 'Z załącznikiem',
+    empty: 'Skrzynka jest pusta',
+  };
+  const messages = [
+    {
+      id: 'm1',
+      sender: 'Anna Kowalska',
+      subject: 'Faktura marzec',
+      preview: 'W załączniku',
+      dateLabel: '14:32',
+      unread: true,
+      flagged: true,
+      hasAttachment: true,
+      threadSize: 3,
+    },
+    {
+      id: 'm2',
+      sender: 'Jan Nowak',
+      subject: null,
+      preview: 'Cześć',
+      dateLabel: 'wczoraj',
+      unread: false,
+      flagged: false,
+      hasAttachment: false,
+    },
+  ];
+
+  it('names the state of each message and opens it', () => {
+    const onOpen = vi.fn();
+    renderThemed(<MessageList messages={messages} labels={labels} onOpen={onOpen} />);
+    const first = screen.getByRole('button', {
+      name: 'Nieprzeczytana, Anna Kowalska, Faktura marzec, 14:32, Oznaczona, Z załącznikiem',
+    });
+    fireEvent.click(first);
+    expect(onOpen).toHaveBeenCalledWith('m1');
+    expect(screen.getByRole('button', { name: 'Jan Nowak, (bez tematu), wczoraj' })).toBeTruthy();
+    expect(screen.getByText('3')).toBeTruthy();
+  });
+
+  it('shows the empty message', () => {
+    renderThemed(<MessageList messages={[]} labels={labels} onOpen={() => undefined} />);
+    expect(screen.getByText('Skrzynka jest pusta')).toBeTruthy();
   });
 });
 
