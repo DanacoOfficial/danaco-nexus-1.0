@@ -18,6 +18,7 @@ import {
   mailboxWithRole,
   MessageOutbox,
   offlineCollaboration,
+  startPushStream,
   wakeDue,
 } from '@nexus-mail/client-core';
 import { type Category, type Identity, JmapNetworkError, type Mailbox } from '@nexus-mail/jmap-client';
@@ -180,6 +181,7 @@ export function AccountProvider({
   const [categoryVersion, setCategoryVersion] = useState(0);
   const [mailboxChoices, setMailboxChoices] = useState<readonly AccessibleMailbox[]>([]);
   const busy = useRef(false);
+  const again = useRef(false);
 
   useEffect(() => {
     let current = true;
@@ -260,7 +262,12 @@ export function AccountProvider({
   const shownAccount = shared?.account ?? opened?.account;
 
   const refresh = useCallback(async () => {
-    if (!opened || !shownRepository || !shownAccount || busy.current) return;
+    if (!opened || !shownRepository || !shownAccount) return;
+    if (busy.current) {
+      // A change announced during a round is not lost: the round runs once more when this one ends.
+      again.current = true;
+      return;
+    }
     busy.current = true;
     try {
       const before = await opened.store.state('Email');
@@ -309,8 +316,43 @@ export function AccountProvider({
         );
     } finally {
       busy.current = false;
+      if (again.current) {
+        again.current = false;
+        void refresh();
+      }
     }
   }, [opened, shownRepository, shownAccount, toast, translator]);
+
+  // The server announces a change at once (JMAP push over a stream kept open while the app is in front), so the other
+  // client's change shows within seconds; the round every 30 s below stays as the fallback when the stream is down.
+  useEffect(() => {
+    if (!opened || opened.account.offline) return undefined;
+    let stop: (() => void) | null = null;
+    let cancelled = false;
+    void MailAccount.open(
+      endpoints.sessionUrl,
+      (force) => mailTokens.token(force),
+      streamingFetch as unknown as typeof fetch,
+    ).then(
+      (stream) => {
+        if (cancelled) return;
+        stop = startPushStream(stream.client, {
+          types: '*',
+          onChange: () => {
+            void refresh();
+          },
+          onConnection: (connected) => {
+            if (connected) void refresh();
+          },
+        });
+      },
+      () => undefined,
+    );
+    return () => {
+      cancelled = true;
+      stop?.();
+    };
+  }, [opened, refresh]);
 
   useEffect(() => {
     if (!opened) return;
