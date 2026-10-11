@@ -76,6 +76,10 @@ Zespół Nexus Mail (programiści i agenci) oraz bramka wydań Nexus Mail.
 | `0085-asystent-w-klientach-natywnych.md` | ADR-0085: Asystent w klientach natywnych — wspólna sesja, wspólny gospodarz zadań | zespół (git) | tak |
 | `0086-posrednik-serwera-w-klientach-natywnych.md` | ADR-0086: Klienci natywni czytają obrazy zdalne i kalendarze z adresu przez pośrednika serwera | zespół (git) | tak |
 | `0087-wspolna-logika-modulow-w-client-core.md` | ADR-0087: Wspólna logika modułów w client-core; webmail zależy od client-core | zespół (git) | tak |
+| `0088-wspolna-logika-tekstow-paneli.md` | ADR-0088: Wspólna logika tekstów w Account Center i panelu administratora | zespół (git) | tak |
+| `0089-znak-nexus-mail-wybor.md` | ADR-0089: Znak Nexus Mail — wybór kierunku (proponowana, następca ADR-0013) | zespół (git) | tak |
+| `0090-potwierdzenia-operacji-nieodwracalnych.md` | ADR-0090: Potwierdzenia operacji nieodwracalnych w oknie systemu projektowego | zespół (git) | tak |
+| `0091-zasoby-znaku-w-aplikacjach-web.md` | ADR-0091: Zasoby znaku w Account Center i panelu administratora | zespół (git) | tak |
 
 ## Sprzątanie
 

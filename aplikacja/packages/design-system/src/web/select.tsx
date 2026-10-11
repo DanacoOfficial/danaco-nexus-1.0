@@ -9,6 +9,8 @@ export interface SelectOption {
 
 export interface SelectProps extends Omit<SelectHTMLAttributes<HTMLSelectElement>, 'children' | 'size'> {
   label: string;
+  /** The label is read out but not shown. */
+  labelHidden?: boolean;
   options: readonly SelectOption[];
   /** Text of an empty first option; without it the field always holds one of the options. */
   placeholder?: string;
@@ -20,6 +22,7 @@ export interface SelectProps extends Omit<SelectHTMLAttributes<HTMLSelectElement
 /** Native select with the same label, hint and error handling as the text fields; the platform supplies the keyboard and touch behaviour. */
 export function Select({
   label,
+  labelHidden,
   options,
   placeholder,
   hint,
@@ -33,7 +36,15 @@ export function Select({
   const generated = useId();
   const controlId = id ?? generated;
   return (
-    <Field id={controlId} label={label} hint={hint} error={error} required={required} className={className}>
+    <Field
+      id={controlId}
+      label={label}
+      labelHidden={labelHidden}
+      hint={hint}
+      error={error}
+      required={required}
+      className={className}
+    >
       <span className="nm-select">
         <select
           {...rest}

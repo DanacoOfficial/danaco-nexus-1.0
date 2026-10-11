@@ -54,7 +54,8 @@ export default defineConfig({
         // (measured, ADR-0087) and the screens are covered by the Maestro flows in `apps/mobile/.maestro`, listed in
         // dokumentacja/testy-e2e.md. The exclusion is kept deliberately, not forgotten.
         'apps/mobile/src/app/**',
-        'apps/*/src/proxy.ts',
+        // The proxies of Account Center and the portal have tests; the webmail's has none yet.
+        'apps/web/src/proxy.ts',
       ],
       thresholds: { lines: 95, branches: 95, functions: 95, statements: 95 },
       reporter: ['text-summary', 'lcov', 'json-summary'],

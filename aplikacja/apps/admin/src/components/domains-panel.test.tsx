@@ -3,6 +3,7 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-li
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { AdminError } from '../client/admin-client';
 import { messages } from '../i18n/messages';
+import { confirmIn } from '../test-support/confirm';
 import { fakeClient, ORG, type Overrides } from '../test-support/fake-client';
 import { DomainsPanel } from './domains-panel';
 
@@ -179,11 +180,12 @@ describe('DNS wizard', () => {
 
   it('asks to confirm before deleting a domain and closes the wizard afterwards', async () => {
     const { api, onSaved } = await wizard();
-    fireEvent.click(screen.getByRole('button', { name: t.domainDelete }));
+    fireEvent.click(screen.getByRole('button', { name: `${t.domainDelete} b.example` }));
+    expect(screen.getByRole('dialog', { name: t.confirmDomainTitle })).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: t.cancel }));
     expect(api.removeDomain).not.toHaveBeenCalled();
-    fireEvent.click(screen.getByRole('button', { name: t.domainDelete }));
-    fireEvent.click(screen.getByRole('button', { name: t.confirmDelete }));
+    fireEvent.click(screen.getByRole('button', { name: `${t.domainDelete} b.example` }));
+    confirmIn(t.domainDelete);
     await waitFor(() => {
       expect(api.removeDomain).toHaveBeenCalledWith(ORG, 'b.example');
     });
@@ -199,12 +201,12 @@ describe('DNS wizard', () => {
       .mockRejectedValueOnce(new AdminError(409))
       .mockRejectedValue(new AdminError(502));
     const { onError } = await wizard({ removeDomain });
-    fireEvent.click(screen.getByRole('button', { name: t.domainDelete }));
-    fireEvent.click(screen.getByRole('button', { name: t.confirmDelete }));
+    fireEvent.click(screen.getByRole('button', { name: `${t.domainDelete} b.example` }));
+    confirmIn(t.domainDelete);
     expect(await screen.findByText(t.domainInUse)).toBeTruthy();
     expect(onError).not.toHaveBeenCalled();
-    fireEvent.click(screen.getByRole('button', { name: t.domainDelete }));
-    fireEvent.click(screen.getByRole('button', { name: t.confirmDelete }));
+    fireEvent.click(screen.getByRole('button', { name: `${t.domainDelete} b.example` }));
+    confirmIn(t.domainDelete);
     await waitFor(() => {
       expect(onError).toHaveBeenCalled();
     });

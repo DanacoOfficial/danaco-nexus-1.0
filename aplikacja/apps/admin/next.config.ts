@@ -9,7 +9,7 @@ const config: NextConfig = {
   basePath: BASE_PATH,
   poweredByHeader: false,
   reactStrictMode: true,
-  transpilePackages: ['@nexus-mail/design-system', '@nexus-mail/bff'],
+  transpilePackages: ['@nexus-mail/design-system', '@nexus-mail/i18n', '@nexus-mail/bff'],
   serverExternalPackages: ['ioredis'],
   headers() {
     return Promise.resolve([

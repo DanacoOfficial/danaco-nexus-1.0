@@ -2,19 +2,14 @@
 
 import type { ReactNode } from 'react';
 import type { Domain, PlatformMonitoring, QueueEntry } from '../client/admin-client';
-import { fill } from '../i18n/messages';
-import { buttonClass, cardClass, type SavingPanelProps, type Texts } from './panel';
+import { formatDuration, formatSize } from '@nexus-mail/i18n';
+import { count, format, languageOf } from '../i18n/messages';
+import { ConfirmButton } from './confirm-button';
+import { cardClass, type SavingPanelProps, type Texts } from './panel';
 import { ReportsPanel } from './reports-panel';
 import { ResourceView, useResource } from './resource';
 
 const at = (value: string) => value.replace('T', ' ').slice(0, 19);
-
-function minutes(seconds: number | null): string {
-  if (seconds === null) return '—';
-  return seconds < 3600
-    ? `${String(Math.round(seconds / 60))} min`
-    : `${String(Math.round(seconds / 3600))} h`;
-}
 
 function Tile({ title, tone, children }: { title: string; tone?: 'bad'; children: ReactNode }) {
   return (
@@ -41,7 +36,7 @@ function Health({ health, t }: { health: PlatformMonitoring; t: Texts }) {
             {state(health.mailServer.ok)}
             {health.mailServer.latencyMs === null
               ? ''
-              : `, ${fill(t.latency, { n: Math.round(health.mailServer.latencyMs) })}`}
+              : `, ${format(t, 'latency', { n: Math.round(health.mailServer.latencyMs) })}`}
           </p>
         </Tile>
         <Tile title={t.monitoringQueue}>
@@ -49,7 +44,9 @@ function Health({ health, t }: { health: PlatformMonitoring; t: Texts }) {
             <p>
               <strong className="text-2xl">{health.queue.total}</strong> {t.queueTotal},{' '}
               {health.queue.deferred} {t.queueDeferred}, {t.queueOldest}{' '}
-              {minutes(health.queue.oldestAgeSeconds)}
+              {health.queue.oldestAgeSeconds === null
+                ? '—'
+                : formatDuration(languageOf(t), health.queue.oldestAgeSeconds)}
             </p>
           ) : (
             <p>{t.unavailable}</p>
@@ -79,7 +76,7 @@ function Health({ health, t }: { health: PlatformMonitoring; t: Texts }) {
               <span>
                 {certificate.error || certificate.daysLeft === null
                   ? t.certError
-                  : fill(t.certDays, { n: certificate.daysLeft })}
+                  : count(t, 'certDays', certificate.daysLeft)}
               </span>
             </li>
           ))}
@@ -117,22 +114,23 @@ function Queue({
               <td>{at(entry.createdAt)}</td>
               <td className="break-all">{entry.returnPath || '—'}</td>
               <td className="break-all">{entry.recipients.join(', ')}</td>
-              <td>{Math.max(1, Math.round(entry.size / 1024))} KB</td>
+              <td>{formatSize(languageOf(t), entry.size)}</td>
               <td>{entry.nextRetry ? at(entry.nextRetry) : '—'}</td>
               <td>
-                <button
-                  type="button"
-                  className={buttonClass}
-                  aria-label={`${t.queueCancel} ${entry.id}`}
-                  onClick={() => {
+                <ConfirmButton
+                  t={t}
+                  label={t.queueCancel}
+                  title={t.confirmQueueTitle}
+                  description={t.confirmQueueDescription}
+                  confirmLabel={t.confirmQueueAction}
+                  target={`${entry.returnPath || entry.id} → ${entry.recipients.join(', ')}`}
+                  onConfirm={() => {
                     client.cancelQueued(entry.id).then(() => {
                       onSaved();
                       reload();
                     }, onError);
                   }}
-                >
-                  {t.queueCancel}
-                </button>
+                />
               </td>
             </tr>
           ))}

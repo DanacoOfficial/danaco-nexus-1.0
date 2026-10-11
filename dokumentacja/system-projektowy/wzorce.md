@@ -36,7 +36,7 @@ Wzorce składają komponenty w całe ekrany. Wskazują, co robi komponent, a co 
 ## Okna i powiadomienia
 
 - Okno modalne (`Dialog`) tylko dla decyzji, której nie da się podjąć w miejscu; sprawy poboczne w `Sheet`.
-- Operacje odwracalne kończy `Toast` z akcją „Cofnij”; operacje nieodwracalne wymagają okna potwierdzenia z nazwą działania na przycisku („Usuń folder”, nie „OK”).
+- Operacje odwracalne kończy `Toast` z akcją „Cofnij”; operacje nieodwracalne wymagają okna potwierdzenia z nazwą działania na przycisku („Usuń folder”, nie „OK”) — w aplikacjach web służy do tego `ConfirmAction` (okno `Dialog` z nazwanym celem, opisem skutku i zwrotem fokusu na przycisk wywołujący); lokalnych potwierdzeń w miejscu nie robi się.
 - Powiadomienia nie zasłaniają pól formularza i znikają po 6 s (z akcją i błędy po 10 s), ale zatrzymują się przy najechaniu i fokusie.
 - Jednocześnie widoczne są co najwyżej cztery powiadomienia; starsze są usuwane.
 

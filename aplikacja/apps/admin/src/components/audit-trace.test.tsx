@@ -2,7 +2,7 @@
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { AdminError } from '../client/admin-client';
-import { messages } from '../i18n/messages';
+import { count, messages } from '../i18n/messages';
 import { fakeClient, ORG, type Overrides } from '../test-support/fake-client';
 import type { ComponentType } from 'react';
 import { AuditPanel } from './audit-panel';
@@ -135,7 +135,7 @@ describe('audit', () => {
 });
 
 function fillCount(shown: number, total: number): string {
-  return t.auditCount.replace('{n}', String(shown)).replace('{total}', String(total));
+  return count(t, 'auditCount', total, { n: shown });
 }
 
 describe('message trace', () => {

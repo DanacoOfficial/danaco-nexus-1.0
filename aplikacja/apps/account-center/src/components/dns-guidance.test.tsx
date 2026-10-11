@@ -3,8 +3,7 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { messages } from '../i18n/messages';
 import { REGISTRARS, registrarHint } from '../i18n/registrars';
-import { PURPOSE_ORDER } from '@nexus-mail/design-system/web';
-import { DnsRecordsView, PURPOSE_KEYS } from './dns-records-view';
+import { DnsRecordsView, PURPOSE_KEYS, PURPOSE_ORDER } from '@nexus-mail/design-system/web';
 import { RegistrarHints } from './registrar-hints';
 
 const t = messages('pl');

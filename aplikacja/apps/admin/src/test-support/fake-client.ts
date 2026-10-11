@@ -157,6 +157,9 @@ export function fakeClient(overrides: Overrides = {}): FakeClient {
         aliases: [],
       },
     ]),
+    lookupAccount: vi
+      .fn()
+      .mockResolvedValue({ id: '1c2d3e4f-5a6b-4c7d-8e9f-0a1b2c3d4e5f', status: 'active' }),
     createMailbox: vi.fn().mockResolvedValue({ id: 'm9', address: 'new@a.example' }),
     deleteMailbox: vi.fn().mockResolvedValue(undefined),
     setAliases: vi.fn().mockResolvedValue({}),
