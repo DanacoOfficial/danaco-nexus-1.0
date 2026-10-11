@@ -93,6 +93,23 @@ describe('runAssistant', () => {
     });
   });
 
+  it('classifies every refusal of the service by its problem type', async () => {
+    for (const [status, type, reason] of [
+      [403, 'assistant-sign-in-required', 'signed-out'],
+      [402, 'plan-required', 'plan-required'],
+      [402, 'credits-exhausted', 'credits-exhausted'],
+      [409, 'assistant-busy', 'busy'],
+      [429, 'assistant-rate-limited', 'rate-limited'],
+      [503, 'assistant-unavailable', 'unavailable'],
+    ] as const) {
+      const body = JSON.stringify({ type: `https://docs.danaco-nexus.pl/nexus-mail/problems/${type}` });
+      const { value } = endpoint(new Response(body, { status }));
+      await expect(runAssistant(value, 'ask', [], undefined, () => undefined)).rejects.toMatchObject({
+        reason,
+      });
+    }
+  });
+
   it('reports an unreachable service and a missing token', async () => {
     const { value } = endpoint(() => Promise.reject(new Error('offline')));
     await expect(runAssistant(value, 'ask', [], undefined, () => undefined)).rejects.toMatchObject({

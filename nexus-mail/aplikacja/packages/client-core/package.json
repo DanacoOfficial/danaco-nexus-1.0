@@ -22,7 +22,8 @@
   "dependencies": {
     "@nexus-mail/domain": "workspace:*",
     "@nexus-mail/i18n": "workspace:*",
-    "@nexus-mail/jmap-client": "workspace:*"
+    "@nexus-mail/jmap-client": "workspace:*",
+    "@nexus-mail/sync": "workspace:*"
   },
   "peerDependencies": {
     "react": "^19.0.0"

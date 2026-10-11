@@ -6,6 +6,8 @@ export interface ClientEndpoints {
   sessionUrl: string;
   /** Exchange of the Nexus Home token for a token of the mail server (control plane, ADR-0031). */
   mailTokenUrl: string;
+  /** Accounts at other providers (control plane `/v1/me/external-accounts`, ADR-0070), with the Home token of the person. */
+  externalAccountsUrl: string;
   /** Base URL of the assistant service (`POST {assistantUrl}/{task}`, ADR-0024). */
   assistantUrl: string;
   clientId: string;
@@ -53,10 +55,13 @@ export function clientEndpoints(
   },
 ): ClientEndpoints {
   const host = secureUrl(names.mailUrl, settings.mailUrl ?? DEFAULT_MAIL_URL).replace(/\/+$/, '');
+  const mailTokenUrl = secureUrl(names.mailTokenUrl, settings.mailTokenUrl ?? `${host}/v1/me/mail-token`);
   return {
     issuer: secureUrl(names.issuer, settings.issuer ?? DEFAULT_ISSUER).replace(/\/+$/, ''),
     sessionUrl: `${host}/.well-known/jmap`,
-    mailTokenUrl: secureUrl(names.mailTokenUrl, settings.mailTokenUrl ?? `${host}/v1/me/mail-token`),
+    mailTokenUrl,
+    // The person-level routes of the control plane share one prefix, so the token address leads to the others.
+    externalAccountsUrl: mailTokenUrl.replace(/\/mail-token\/?$/, '/external-accounts'),
     assistantUrl: secureUrl(names.assistantUrl, settings.assistantUrl ?? `${host}/v1/assistant`).replace(
       /\/+$/,
       '',

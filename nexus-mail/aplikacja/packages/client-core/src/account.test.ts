@@ -1,4 +1,4 @@
-import { CAPABILITIES } from '@nexus-mail/jmap-client';
+import { CAPABILITIES, JmapNetworkError } from '@nexus-mail/jmap-client';
 import { describe, expect, it } from 'vitest';
 import { MailAccount } from './account.js';
 import { SignedOutError } from './errors.js';
@@ -52,6 +52,26 @@ describe('MailAccount', () => {
     expect(await account.calendar()).toBe(await account.calendar());
     expect(await account.contacts()).toBe(await account.contacts());
     expect(await account.notes()).toBe(await account.notes());
+  });
+
+  it('shows a delegated mailbox of the session through the same client', async () => {
+    const { fetchImpl } = server();
+    const account = await MailAccount.open(
+      'https://mail.example.com/.well-known/jmap',
+      () => Promise.resolve('tok'),
+      fetchImpl,
+    );
+    const shared = account.forMailbox('a2');
+    expect(shared.mail.accountId).toBe('a2');
+    expect(shared.client).toBe(account.client);
+    expect(account.forMailbox('a1')).toBe(account);
+  });
+
+  it('opens without the server: every request fails like a lost connection', async () => {
+    const account = MailAccount.offline('https://mail.example.com/.well-known/jmap', 'a1');
+    expect(account.offline).toBe(true);
+    expect(account.mail.accountId).toBe('a1');
+    await expect(account.mail.mailboxes()).rejects.toBeInstanceOf(JmapNetworkError);
   });
 
   it('reports a missing token as being signed out', async () => {
