@@ -16,6 +16,7 @@ export function formularzRejestracji(formularz, next = "") {
       email: dane.email,
       password: dane.haslo,
       name: dane.name || "",
+      zgoda: dane.zgoda === true,
       next,
     });
     if (!wynik.ok) return { blad: wynik.komunikat };
