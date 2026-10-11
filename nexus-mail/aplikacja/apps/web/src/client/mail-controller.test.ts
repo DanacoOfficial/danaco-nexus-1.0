@@ -108,7 +108,8 @@ describe('mail controller', () => {
     state = controller.snapshot();
     expect(state.ids).toHaveLength(150);
     await controller.loadMore();
-    expect(account.pageRequests).toHaveLength(2);
+    // The first load asks for the pinned messages and for the rest; each further page for the rest only.
+    expect(account.pageRequests).toHaveLength(3);
 
     await controller.open('e1');
     expect(controller.snapshot().emails['e1']?.keywords['$seen']).toBe(true);
@@ -174,7 +175,10 @@ describe('mail controller', () => {
     await controller.search('in:Kosz is:unread');
     expect(account.pageRequests.at(-1)?.filter).toMatchObject({ operator: 'AND' });
     await controller.search('  ');
-    expect(account.pageRequests.at(-1)?.filter).toEqual({ inMailbox: 'inbox' });
+    expect(account.pageRequests.at(-1)?.filter).toEqual({
+      operator: 'AND',
+      conditions: [{ inMailbox: 'inbox' }, { notKeyword: '$pinned' }],
+    });
   });
 
   it('keeps working offline and reports errors', async () => {
