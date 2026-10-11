@@ -1,10 +1,14 @@
 import { type DynamicModule, Module } from '@nestjs/common';
-import { APP_FILTER } from '@nestjs/core';
+import { APP_FILTER, APP_GUARD } from '@nestjs/core';
+import { PublicRoutesGuard } from './rate-limit/public-routes.guard.js';
+import { RequestLimiter } from './rate-limit/request-limiter.js';
 import { type DnsQuery, serverQuery } from '@nexus-mail/dns-zone';
 import type { StalwartAdminClient } from '@nexus-mail/stalwart-client';
 import pg from 'pg';
 import { AuditController } from './audit.controller.js';
 import { BookingTokenController, MyBookingGrantController } from './booking/booking-grants.controller.js';
+import { MyCaptchaController } from './captcha/captcha.controller.js';
+import { CaptchaService } from './captcha/captcha.service.js';
 import { DesktopReleasesController } from './desktop-releases/desktop-releases.controller.js';
 import { DesktopReleasesService } from './desktop-releases/desktop-releases.service.js';
 import { MyProxyController } from './proxy/proxy.controller.js';
@@ -137,6 +141,7 @@ export class AppModule {
         MyBookingGrantController,
         BookingTokenController,
         MyProxyController,
+        MyCaptchaController,
         MyOpenPgpKeysController,
         WebKeyDirectoryController,
         DesktopReleasesController,
@@ -158,6 +163,8 @@ export class AppModule {
         { provide: EXTERNAL_MAIL, useValue: dependencies.externalMail },
         { provide: PUSH_RUNTIME, useValue: dependencies.push },
         { provide: APP_FILTER, useClass: ProblemDetailsFilter },
+        { provide: APP_GUARD, useClass: PublicRoutesGuard },
+        RequestLimiter,
         ControlPlaneStore,
         ReportsStore,
         DomainsService,
@@ -183,6 +190,7 @@ export class AppModule {
         PushService,
         { provide: ProxyService, useFactory: () => new ProxyService() },
         WkdService,
+        CaptchaService,
         DesktopReleasesService,
       ],
     };

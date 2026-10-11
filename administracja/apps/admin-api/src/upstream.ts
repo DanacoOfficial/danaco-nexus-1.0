@@ -46,6 +46,15 @@ async function probe(fetchImpl: typeof fetch, url: string, timeoutMs: number): P
   }
 }
 
+export interface SecurityEvent {
+  at: string;
+  event: string;
+  remoteIp: string | null;
+  account: string | null;
+  protocol: string | null;
+  details: Record<string, unknown>;
+}
+
 export interface QuarantinedMessage {
   id: string;
   mailboxId: string;
@@ -368,6 +377,21 @@ export class ControlPlaneClient {
       ...(before ? { before: String(before) } : {}),
     });
     return call('control-plane', this.fetchImpl, this.url(`/v1/audit?${parameters.toString()}`), this.token);
+  }
+
+  /** Sign-in failures and bans reported by the mail server (security log, ADR-0093). */
+  securityEvents(
+    range: { from: string; to: string; limit: number },
+    actor: string,
+  ): Promise<SecurityEvent[]> {
+    const parameters = new URLSearchParams({ from: range.from, to: range.to, limit: String(range.limit) });
+    return call(
+      'control-plane',
+      this.fetchImpl,
+      this.url(`/v1/security-events?${parameters.toString()}`),
+      this.token,
+      { actor },
+    );
   }
 
   queue(limit: number): Promise<QueueEntry[]> {

@@ -8,6 +8,7 @@ import {
   startLogin,
 } from './auth.js';
 import { OidcError } from './oidc.js';
+import { limitRequest, ROUTE_LIMITS, type RequestLimits } from './rate-limit.js';
 
 /**
  * Cross-site request protection for state-changing calls: the custom header cannot be sent by a
@@ -38,15 +39,21 @@ export interface AuthRoutes {
 }
 
 /** Sign-in, callback, sign-out and identity routes shared by the web applications (ADR-0021). */
-export function authRoutes(context: () => { auth: AuthContext; publicOrigin: string }): AuthRoutes {
+export function authRoutes(
+  context: () => { auth: AuthContext; publicOrigin: string; limits?: RequestLimits },
+): AuthRoutes {
   return {
     async login(request) {
+      const refused = await limitRequest(context().limits, request, ROUTE_LIMITS.login);
+      if (refused) return refused;
       const started = await startLogin(context().auth, new URL(request.url).searchParams.get('returnTo'));
       return redirect(started.location, [cookieHeader(started.cookie)]);
     },
 
     async callback(request) {
-      const { auth } = context();
+      const { auth, limits } = context();
+      const refused = await limitRequest(limits, request, ROUTE_LIMITS.callback);
+      if (refused) return refused;
       const names = auth.cookies ?? cookieNames();
       const home = auth.publicUrl.replace(/\/+$/, '');
       try {

@@ -115,6 +115,19 @@ describe('containerEnvironment', () => {
     expect(tuned.limits.warmupMessagesPerDay).toBe(150);
   });
 
+  it('trusts the gateway headers only on request and offers encryption at rest unless told otherwise', () => {
+    const defaults = containerEnvironment(BASE);
+    expect(defaults.forwardedHeaders).toBe(false);
+    expect(defaults.encryptionAtRest).toBe(true);
+    const tuned = containerEnvironment({
+      ...BASE,
+      TRUST_FORWARDED_HEADERS: 'true',
+      ENCRYPTION_AT_REST: 'false',
+    });
+    expect(tuned.forwardedHeaders).toBe(true);
+    expect(tuned.encryptionAtRest).toBe(false);
+  });
+
   it('keeps the internal directory as default on request', () => {
     expect(containerEnvironment({ ...BASE, OIDC_DEFAULT_DIRECTORY: 'false' }).oidc?.defaultDirectory).toBe(
       false,

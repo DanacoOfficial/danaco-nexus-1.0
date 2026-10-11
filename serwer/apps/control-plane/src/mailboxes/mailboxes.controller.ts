@@ -9,6 +9,7 @@ import {
   Post,
   Put,
   Query,
+  Req,
   Res,
   UseGuards,
 } from '@nestjs/common';
@@ -17,6 +18,7 @@ import type { Response } from 'express';
 import { Readable } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 import { z } from 'zod';
+import { CaptchaService } from '../captcha/captcha.service.js';
 import { errorName } from '../problem.js';
 import { MailboxExportService } from './export.service.js';
 import { Actor, BodySchema, parse, QuerySchema } from '../http.js';
@@ -131,6 +133,8 @@ const SelfCreateSchema = z.object({
   localPart: z.string().min(1).max(64),
   domain: z.string().min(3).max(253),
   displayName: z.string().min(1).max(200).optional(),
+  /** Token of the captcha widget; required when the control plane has a captcha key (`GET /v1/me/captcha`). */
+  captchaToken: z.string().min(1).max(4096).optional(),
 });
 
 /**
@@ -147,6 +151,7 @@ export class MyMailboxesController {
   constructor(
     private readonly mailboxes: MailboxesService,
     private readonly exports: MailboxExportService,
+    private readonly captcha: CaptchaService,
   ) {}
 
   /** The whole mailbox as an mbox file (mboxrd), oldest message first; the owner only. */
@@ -184,8 +189,14 @@ export class MyMailboxesController {
 
   @Post()
   @BodySchema(SelfCreateSchema)
-  create(@Body() body: unknown, @Subject() subject: string): Promise<MailboxView> {
-    return this.mailboxes.createForSelf({ ...parse(SelfCreateSchema, body), ownerSubject: subject }, subject);
+  async create(
+    @Body() body: unknown,
+    @Subject() subject: string,
+    @Req() request: { ip?: string },
+  ): Promise<MailboxView> {
+    const { captchaToken, ...input } = parse(SelfCreateSchema, body);
+    await this.captcha.require(captchaToken, request.ip);
+    return this.mailboxes.createForSelf({ ...input, ownerSubject: subject }, subject);
   }
 
   @Put(':id/aliases')

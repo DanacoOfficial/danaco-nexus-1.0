@@ -106,6 +106,23 @@ const fields = z.object({
         .map((domain) => domain.trim().toLowerCase())
         .filter(Boolean),
     ),
+  /**
+   * Reverse proxies in front of the service (the gateway is one): the client address is the entry of
+   * `X-Forwarded-For` that many places from the end. 0 for callers that reach the service directly.
+   */
+  TRUSTED_PROXY_HOPS: z.coerce.number().int().min(0).max(5).default(0),
+  /**
+   * Certificate (PEM) of the mail host. With it the records of the platform's own domains include the DANE
+   * record `_25._tcp.<host>` (TLSA 3 1 1, ADR-0083). Leave it empty while the zone is not signed with DNSSEC
+   * or the certificate key changes at every renewal: a pinned key that no longer matches stops delivery.
+   */
+  DANE_CERTIFICATE_PATH: blankAsMissing(z.string().min(1).optional()),
+  /**
+   * Cloudflare Turnstile (ADR-0094): the secret key verifies the token of the widget when a mailbox is created.
+   * Without it the check is off. `TURNSTILE_SITE_KEY` is the public key the widget in Account Center uses.
+   */
+  TURNSTILE_SECRET_KEY: blankAsMissing(z.string().min(16).optional()),
+  TURNSTILE_SITE_KEY: blankAsMissing(z.string().min(1).max(200).optional()),
   MAIL_HOST: z.string().min(3).default('mail.danaco-nexus.pl'),
   WEB_HOST: z.string().min(3).default('mail.danaco-nexus.pl'),
   MAIL_HOST_IPV4: list(z.ipv4()),

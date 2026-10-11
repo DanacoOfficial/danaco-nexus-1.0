@@ -2093,6 +2093,37 @@
         }
       }
     },
+    "/v1/platform/security-events": {
+      "get": {
+        "operationId": "platformSecurityEvents",
+        "summary": "Sign-in failures and bans reported by the mail server (audit.read, platform roles)",
+        "parameters": [
+          { "name": "from", "in": "query", "schema": { "type": "string", "format": "date-time" } },
+          { "name": "to", "in": "query", "schema": { "type": "string", "format": "date-time" } },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": { "type": "integer", "minimum": 1, "maximum": 1000, "default": 200 }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Events, newest first",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/SecurityEvent" }
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Problem" },
+          "401": { "$ref": "#/components/responses/Problem" },
+          "403": { "$ref": "#/components/responses/Problem" }
+        }
+      }
+    },
     "/v1/platform/queue": {
       "get": {
         "operationId": "platformQueue",
@@ -3012,6 +3043,18 @@
           "target": {
             "type": "string"
           }
+        }
+      },
+      "SecurityEvent": {
+        "type": "object",
+        "required": ["at", "event", "remoteIp", "account", "protocol", "details"],
+        "properties": {
+          "at": { "type": "string", "format": "date-time" },
+          "event": { "type": "string" },
+          "remoteIp": { "type": ["string", "null"] },
+          "account": { "type": ["string", "null"] },
+          "protocol": { "type": ["string", "null"] },
+          "details": { "type": "object" }
         }
       },
       "QueueEntry": {

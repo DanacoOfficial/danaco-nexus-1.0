@@ -280,6 +280,46 @@ describe('buildPlan', () => {
     expect(find('DnsResolver', env)).toMatchObject({ value: { '@type': 'System' } });
   });
 
+  it('checks STARTTLS, DANE and MTA-STS of the recipient domain on direct delivery only', () => {
+    const input = baseEnvironment();
+    input.outbound = { mode: 'mx', ipLookup: 'v4Only' };
+    input.dnsResolver = { type: 'system' };
+    const env = parsePlanEnvironment(input);
+    expect(find('MtaTlsStrategy', env)).toMatchObject({
+      '@type': 'upsert',
+      matchOn: ['name'],
+      value: {
+        'tls-nexus': { name: 'nexus', startTls: 'optional', dane: 'optional', mtaSts: 'optional' },
+      },
+    });
+    expect(
+      (find('MtaTlsStrategy', env) as { value: Record<string, Record<string, unknown>> }).value['tls-nexus'],
+    ).toMatchObject({ allowInvalidCerts: false });
+    expect(find('MtaOutboundStrategy', env)).toMatchObject({ value: { tls: { else: "'nexus'" } } });
+
+    // A relay of a test stack is a sink with a throw-away certificate: no strategy, the server default stays.
+    const relay = buildPlan(parsePlanEnvironment(baseEnvironment()), secrets);
+    expect(relay.map((operation) => operation.object)).not.toContain('MtaTlsStrategy');
+    expect(find('MtaOutboundStrategy')).not.toHaveProperty('value.tls');
+  });
+
+  it('trusts the gateway headers and allows encryption at rest only when asked', () => {
+    const objects = (env = parsePlanEnvironment(baseEnvironment())) =>
+      buildPlan(env, secrets).map((operation) => operation.object);
+    expect(objects()).not.toContain('Http');
+    expect(objects()).not.toContain('Email');
+    const input = baseEnvironment();
+    input.forwardedHeaders = true;
+    input.encryptionAtRest = true;
+    const env = parsePlanEnvironment(input);
+    expect(find('Http', env)).toEqual({ '@type': 'update', object: 'Http', value: { useXForwarded: true } });
+    expect(find('Email', env)).toEqual({
+      '@type': 'update',
+      object: 'Email',
+      value: { encryptAtRest: true },
+    });
+  });
+
   it('uses the custom resolver list in test stacks', () => {
     expect(find('DnsResolver')).toMatchObject({
       value: { '@type': 'Custom', servers: { '0': { address: '127.0.0.1', port: 15353, protocol: 'udp' } } },

@@ -1,0 +1,57 @@
+import { type CanActivate, type ExecutionContext, Injectable } from '@nestjs/common';
+import { RATE_RULES, type RateRule, RequestLimiter } from './request-limiter.js';
+
+interface PublicRequest {
+  path: string;
+  /** Client address; the gateway hops in front of the service are trusted by `TRUSTED_PROXY_HOPS`. */
+  ip?: string;
+}
+
+interface PublicRoute {
+  test: (path: string) => boolean;
+  rule: RateRule;
+  /** What the limit counts: the client address, or the device the mail server pushes to. */
+  key: (request: PublicRequest) => string;
+}
+
+const byAddress = (request: PublicRequest): string => request.ip ?? 'unknown';
+
+const ROUTES: readonly PublicRoute[] = [
+  {
+    // `userinfo` is left out: the mail server asks it for every authenticated request, from one address.
+    test: (path) => path.startsWith('/mail-tokens/') && !path.endsWith('/userinfo'),
+    rule: RATE_RULES.mailTokenDocuments,
+    key: byAddress,
+  },
+  {
+    test: (path) =>
+      path === '/.well-known/mta-sts.txt' ||
+      path === '/mail/config-v1.1.xml' ||
+      path.startsWith('/autodiscover/'),
+    rule: RATE_RULES.discovery,
+    key: byAddress,
+  },
+  {
+    // `/v1/push/receive/{device}.{secret}`: all calls come from the mail server, so the device is counted
+    // (its id only; the secret is not kept).
+    test: (path) => path.startsWith('/v1/push/receive/'),
+    rule: RATE_RULES.pushReceive,
+    key: (request) => request.path.split('/')[4]?.split('.')[0] || byAddress(request),
+  },
+];
+
+/**
+ * Limit of the routes that answer without a token: the documents of the mail-token issuer, the
+ * autoconfiguration of hosted domains (per client address) and the push receiver (per device).
+ */
+@Injectable()
+export class PublicRoutesGuard implements CanActivate {
+  constructor(private readonly limiter: RequestLimiter) {}
+
+  canActivate(context: ExecutionContext): boolean {
+    const request = context.switchToHttp().getRequest<PublicRequest>();
+    const route = ROUTES.find((entry) => entry.test(request.path));
+    if (route) this.limiter.take(route.rule, route.key(request));
+    return true;
+  }
+}

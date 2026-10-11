@@ -237,13 +237,56 @@ function routesOperation(env: PlanEnvironment): PlanOperation {
   return { '@type': 'upsert', object: 'MtaRoute', matchOn: ['name'], value };
 }
 
+/** Name of the TLS strategy for delivery to other mail servers (direct delivery only). */
+const TLS_STRATEGY = 'nexus';
+
 function outboundStrategyOperation(env: PlanEnvironment): PlanOperation {
   const remoteRoute = env.outbound.mode === 'mx' ? "'mx'" : "'relay'";
   return {
     '@type': 'update',
     object: 'MtaOutboundStrategy',
-    value: { route: expression(remoteRoute, ['is_local_domain(rcpt_domain)', "'local'"]) },
+    value: {
+      route: expression(remoteRoute, ['is_local_domain(rcpt_domain)', "'local'"]),
+      // The relay of a test stack is a sink with a throw-away certificate; only direct delivery checks the peers.
+      ...(env.outbound.mode === 'mx' ? { tls: expression(`'${TLS_STRATEGY}'`) } : {}),
+    },
   };
+}
+
+/**
+ * Checks of the receiving server on direct delivery (ADR-0083): STARTTLS when offered, DANE when the recipient's
+ * domain publishes TLSA records for its mail host (the resolver must validate DNSSEC, otherwise none are
+ * seen), MTA-STS when the domain publishes a policy. Each check is optional, so a domain without it is still
+ * delivered to; "required" would refuse every domain that does not publish it.
+ */
+function tlsStrategyOperation(env: PlanEnvironment): PlanOperation | null {
+  if (env.outbound.mode !== 'mx') return null;
+  return {
+    '@type': 'upsert',
+    object: 'MtaTlsStrategy',
+    matchOn: ['name'],
+    value: {
+      [`tls-${TLS_STRATEGY}`]: {
+        name: TLS_STRATEGY,
+        description: 'Nexus Mail: STARTTLS, DANE and MTA-STS of the recipient domain when it publishes them',
+        startTls: 'optional',
+        dane: 'optional',
+        mtaSts: 'optional',
+        allowInvalidCerts: false,
+      },
+    },
+  };
+}
+
+/** Client address from the gateway's `X-Forwarded-For` for the web listeners (ADR-0081). */
+function httpOperation(env: PlanEnvironment): PlanOperation | null {
+  if (!env.forwardedHeaders) return null;
+  return { '@type': 'update', object: 'Http', value: { useXForwarded: true } };
+}
+
+function emailOperation(env: PlanEnvironment): PlanOperation | null {
+  if (!env.encryptionAtRest) return null;
+  return { '@type': 'update', object: 'Email', value: { encryptAtRest: true } };
 }
 
 function stagesOperations(env: PlanEnvironment): PlanOperation[] {
@@ -532,7 +575,10 @@ export function buildPlan(env: PlanEnvironment, secret: SecretResolver): PlanOpe
     dkimOperation(env),
     dnsResolverOperation(env),
     routesOperation(env),
+    tlsStrategyOperation(env),
     outboundStrategyOperation(env),
+    httpOperation(env),
+    emailOperation(env),
     ...stagesOperations(env),
     throttleOperation(env),
     warmupOperation(env),

@@ -16,6 +16,7 @@ import type {
   QuarantineListing,
   QueueEntry,
   ReportRange,
+  SecurityEvent,
   SendingLimits,
   ServiceAuditEntry,
   ServiceState,
@@ -642,6 +643,15 @@ export class PortalService {
   async platformAudit(subject: string, limit: number, before?: number): Promise<ServiceAuditEntry[]> {
     await this.guard(subject, 'audit.read', null, null);
     return this.controlPlane.serviceAudit(limit, before);
+  }
+
+  /** Sign-in failures and bans of the mail server; platform roles only, like the audit of the services. */
+  async securityEvents(
+    subject: string,
+    range: { from: string; to: string; limit: number },
+  ): Promise<SecurityEvent[]> {
+    await this.guard(subject, 'audit.read', null, null);
+    return this.controlPlane.securityEvents(range, subject);
   }
 
   async queue(subject: string, limit: number): Promise<QueueEntry[]> {

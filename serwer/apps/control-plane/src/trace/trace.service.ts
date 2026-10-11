@@ -2,13 +2,18 @@ import { Inject, Injectable } from '@nestjs/common';
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import { z } from 'zod';
 import { APP_CONFIG, type AppConfig } from '../config.js';
-import { ControlPlaneStore, type TraceEvent, type TraceQuery } from '../database/store.js';
+import {
+  ControlPlaneStore,
+  type SecurityEvent,
+  type TraceEvent,
+  type TraceQuery,
+} from '../database/store.js';
 import { DomainProblem } from '../problem.js';
 import { CLOCK, type Clock } from '../tokens.js';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-/** Event families kept for message trace (ADR-0019); authentication and other events are dropped. */
+/** Event families kept for message trace (ADR-0019); authentication events go to the security log (ADR-0093). */
 const TRACED_PREFIXES = [
   'delivery.',
   'queue.',
@@ -81,6 +86,32 @@ export function toTraceEvent(
   };
 }
 
+/** Event families of the security log (ADR-0093): sign-in failures and the mail server's bans. */
+const SECURITY_PREFIXES = ['auth.failed', 'auth.too-many', 'auth.error', 'security.'];
+
+/** The name tried, the address and the protocol only — never a password or any other content of the event. */
+export function toSecurityEvent(
+  event: z.infer<typeof WebhookPayloadSchema>['events'][number],
+  now: Date,
+): SecurityEvent {
+  const data = event.data;
+  const at = event.createdAt ? new Date(event.createdAt) : now;
+  return {
+    at: Number.isNaN(at.getTime()) ? now : at,
+    event: event.type,
+    remoteIp: firstString(data, ['remoteIp', 'remote_ip', 'ip', 'listenerAddress']),
+    account: address(firstString(data, ['accountName', 'account', 'username', 'name', 'id'])),
+    protocol: firstString(data, ['protocol', 'listenerId', 'listener']),
+    details: Object.fromEntries(
+      Object.entries(data).filter(
+        ([key, value]) =>
+          ['total', 'attempt', 'elapsed', 'code'].includes(key) &&
+          (typeof value === 'number' || typeof value === 'string'),
+      ),
+    ),
+  };
+}
+
 @Injectable()
 export class TraceService {
   constructor(
@@ -105,7 +136,22 @@ export class TraceService {
       .filter((event) => TRACED_PREFIXES.some((prefix) => event.type.startsWith(prefix)))
       .map((event) => toTraceEvent(event, now));
     await this.store.insertTrace(events);
-    return { accepted: events.length };
+    const security = payload.events
+      .filter((event) => SECURITY_PREFIXES.some((prefix) => event.type.startsWith(prefix)))
+      .map((event) => toSecurityEvent(event, now));
+    await this.store.insertSecurityEvents(security);
+    return { accepted: events.length + security.length };
+  }
+
+  /** Security log for the portal and operators (ADR-0093); the reading is recorded in the audit log. */
+  async securityEvents(
+    query: { from: Date; to: Date; limit: number; remoteIp?: string },
+    actor: string,
+  ): Promise<SecurityEvent[]> {
+    if (query.to.getTime() - query.from.getTime() > this.config.TRACE_RETENTION_DAYS * DAY_MS)
+      throw new DomainProblem(400, 'range-too-wide', 'The time range exceeds the retention period');
+    await this.store.audit({ actor, action: 'security-events.search', target: query.remoteIp ?? 'all' });
+    return this.store.securityEvents(query);
   }
 
   async search(query: TraceQuery, actor: string): Promise<TraceEvent[]> {
