@@ -25,6 +25,11 @@ portalu, co z nieużywanymi tabelami (hasła, TOTP, passkeys, organizacje, płat
 4. **Zapas `PLAN_LIMITS`** w `packages/service-kit/src/plans.ts` jest kopią katalogu Home używaną, gdy odpowiedź Home
    nie ma `limity`; zmienia się razem z katalogiem Home i nie jest drugim źródłem planów.
 
+5. **Odczyt uprawnień (`/api/nexus-one/uprawnienia`) zostaje po stronie stron WebUI** (ustawienia czytają plan przy
+   otwarciu i co 15 minut, asystent i nowa karta reagują na 402 z przyciskiem planów, ADR-0054 pkt 3). Odczyt w procesie
+   przeglądarki bez otwartej strony nie miałby odbiorcy w interfejsie, więc byłby martwym kodem (brak atrap); wraca, gdy
+   pojawi się funkcja, która go potrzebuje (np. powiadomienie o końcu planu). Wariant zastępczy punktu N-03 rejestru A1.
+
 ## Konsekwencje
 - Umowa `Dostep` (W6) pozostaje jedynym miejscem definicji dostępu i planu.
 - Gdyby właściciel chciał blokować Sync na kontach bez planu płatnego, wymaga to nowej decyzji i zmiany umowy `Dostep`.
