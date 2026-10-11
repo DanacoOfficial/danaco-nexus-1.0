@@ -1,6 +1,6 @@
 # ADR-0050: Automatyczne aktualizacje Nexus One na Windows
 
-- Status: zaakceptowana (11.10.2026: łatki 120 i 180 w `patches/series`, skrypty pakowania i publikacji w repozytorium;
+- Status: proponowana (akceptuje właściciel; 11.10.2026: łatki 120 i 180 w `patches/series`, skrypty pakowania i publikacji w repozytorium;
   budowa łatek, `UpdaterSetup.exe` i aktualizacja 1003 → 1004 w maszynie Windows nie zostały sprawdzone)
 - Data: 2026-10-01
 

@@ -1,6 +1,6 @@
 # ADR-0054: Asystent w przeglądarce: modele wybiera Nexus, dokumenty jako pliki, plan z uprawnień
 
-- Status: zaakceptowana w kodzie (11.10.2026, gałąź `wyglad-funkcje`); część do potwierdzenia przez właściciela: pytanie P-K2 w PRD §7.2
+- Status: proponowana (akceptuje właściciel; zmiany w kodzie 11.10.2026, gałąź `wyglad-funkcje`); do potwierdzenia przez właściciela: pytanie P-K2 w PRD §7.2
 - Data: 2026-10-11
 
 ## Kontekst
