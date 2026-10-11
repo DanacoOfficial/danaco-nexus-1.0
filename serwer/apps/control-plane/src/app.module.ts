@@ -14,6 +14,8 @@ import { DiscoveryService } from './discovery/discovery.service.js';
 import { DomainsController, MyDomainsController } from './domains/domains.controller.js';
 import { DomainsService } from './domains/domains.service.js';
 import { HealthController } from './health.controller.js';
+import { LimitsController } from './limits/limits.controller.js';
+import { LimitsService } from './limits/limits.service.js';
 import { homeAccounts, homeLogoutVerifier, homeTokenVerifier } from './home.js';
 import { AccountSyncService } from './mailboxes/account-sync.service.js';
 import { MailTokenIssuerController, MyMailTokenController } from './mail-tokens/mail-tokens.controller.js';
@@ -102,6 +104,7 @@ export class AppModule {
         ReportsController,
         MonitoringController,
         OrganizationsController,
+        LimitsController,
       ],
       providers: [
         { provide: APP_CONFIG, useValue: config },
@@ -131,6 +134,7 @@ export class AppModule {
         RetentionService,
         QuarantineService,
         SharedMailboxesService,
+        LimitsService,
       ],
     };
   }

@@ -5,7 +5,12 @@ import { ControlPlaneStore, type MailboxRow } from '../database/store.js';
 import { DomainsService } from '../domains/domains.service.js';
 import { DomainProblem } from '../problem.js';
 import { CLOCK, type Clock, STALWART } from '../tokens.js';
-import { checkLocalPart, normalizeLocalPart, REJECTION_MESSAGES } from './address-policy.js';
+import {
+  type AddressRejection,
+  checkLocalPart,
+  normalizeLocalPart,
+  REJECTION_MESSAGES,
+} from './address-policy.js';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -13,6 +18,8 @@ export interface Availability {
   address: string;
   available: boolean;
   reason: string | null;
+  /** Machine-readable cause for clients that show their own wording; `taken` covers every case of a used address. */
+  reasonCode: AddressRejection | 'taken' | null;
 }
 
 export interface MailboxView {
@@ -57,11 +64,13 @@ export class MailboxesService {
     const domain = (await this.domains.requireUsable(rawDomain)).name;
     const address = `${localPart}@${domain}`;
     const rejection = checkLocalPart(localPart);
-    if (rejection) return { address, available: false, reason: REJECTION_MESSAGES[rejection] };
-    if (await this.store.isAddressTaken(address, this.clock())) {
-      return { address, available: false, reason: 'This address is not available.' };
+    if (rejection) {
+      return { address, available: false, reason: REJECTION_MESSAGES[rejection], reasonCode: rejection };
     }
-    return { address, available: true, reason: null };
+    if (await this.store.isAddressTaken(address, this.clock())) {
+      return { address, available: false, reason: 'This address is not available.', reasonCode: 'taken' };
+    }
+    return { address, available: true, reason: null, reasonCode: null };
   }
 
   private async requireAvailable(localPart: string, domain: string): Promise<string> {
@@ -69,6 +78,7 @@ export class MailboxesService {
     if (!result.available) {
       throw new DomainProblem(409, 'address-unavailable', 'Address not available', String(result.reason), {
         address: result.address,
+        reasonCode: result.reasonCode,
       });
     }
     return result.address;
@@ -193,9 +203,7 @@ export class MailboxesService {
         'address-unavailable',
         'Address not available',
         REJECTION_MESSAGES[rejection],
-        {
-          address,
-        },
+        { address, reasonCode: rejection },
       );
     }
     if (await this.store.isAddressTaken(address, this.clock())) {
@@ -204,9 +212,7 @@ export class MailboxesService {
         'address-unavailable',
         'Address not available',
         'This address is not available.',
-        {
-          address,
-        },
+        { address, reasonCode: 'taken' },
       );
     }
     const id = await this.stalwart.createGroup({
