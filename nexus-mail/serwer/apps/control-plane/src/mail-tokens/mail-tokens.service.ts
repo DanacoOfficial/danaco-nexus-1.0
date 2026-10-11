@@ -11,6 +11,7 @@ import {
 } from 'jose';
 import { randomUUID } from 'node:crypto';
 import { APP_CONFIG, type AppConfig } from '../config.js';
+import { RevocationsService } from '../auth/revocations.service.js';
 import { ControlPlaneStore, type MailboxRow } from '../database/store.js';
 import { DomainProblem } from '../problem.js';
 import { CLOCK, type Clock, HOME_ACCOUNTS, type HomeAccounts } from '../tokens.js';
@@ -49,6 +50,7 @@ export class MailTokensService {
     @Inject(CLOCK) private readonly clock: Clock,
     @Inject(HOME_ACCOUNTS) private readonly home: HomeAccounts,
     private readonly store: ControlPlaneStore,
+    private readonly revocations: RevocationsService,
   ) {}
 
   private signingKeys(): Promise<SigningKeys> {
@@ -136,6 +138,13 @@ export class MailTokensService {
         currentDate: this.clock(),
       });
       if (typeof payload.sub !== 'string' || typeof payload['email'] !== 'string') return null;
+      // The account signed out at Home after this token was issued (back-channel logout).
+      if (
+        payload.iat !== undefined &&
+        (await this.revocations.isRevoked(payload.sub, new Date(payload.iat * 1000)))
+      ) {
+        return null;
+      }
       const name = typeof payload['name'] === 'string' ? payload['name'] : payload['email'];
       return { sub: payload.sub, email: payload['email'], name };
     } catch {

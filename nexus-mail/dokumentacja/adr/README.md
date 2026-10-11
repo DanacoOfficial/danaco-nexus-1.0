@@ -51,6 +51,15 @@ Zespół Nexus Mail (programiści i agenci) oraz bramka wydań Nexus Mail.
 | `0053-reguly-sieve-v2-i-autoresponder.md` | ADR-0053: Reguły Sieve z wieloma warunkami i autoresponder wewnętrzny/zewnętrzny | zespół (git) | tak |
 | `0054-delegacje-jmap-sharing.md` | ADR-0054: Delegacje skrzynki przez JMAP Sharing i wysyłanie w imieniu właściciela | zespół (git) | tak |
 | `0055-druk-wiadomosci-bez-skryptow-w-tresci.md` | ADR-0055: Druk wiadomości bez skryptów w treści | zespół (git) | tak |
+| `0033-antyspam.md` | ADR-0033: Antyspam: ustawienia domyślne Stalwarta, greylisting wyłączony | zespół (git) | tak |
+| `0034-bez-helm-terraform-i-kopii.md` | ADR-0034: Bez Helm, Terraform i kopii zapasowych produkcji | zespół (git) | tak |
+| `0035-mta-sts-i-autokonfiguracja-domen-klientow.md` | ADR-0035: MTA-STS i autokonfiguracja klientów dla domen klientów | zespół (git) | tak |
+| `0036-plan-hosta-z-jednego-generatora.md` | ADR-0036: Plan serwera poczty hosta z jednego generatora, dwa etapy | zespół (git) | tak |
+| `0037-legal-hold-uprawnienia-serwera.md` | ADR-0037: Legal hold egzekwowany uprawnieniami serwera poczty | zespół (git) | tak |
+| `0038-bramka-lokalna-zamiast-ci.md` | ADR-0038: Bramka lokalna wydań zamiast CI | zespół (git) | tak |
+| `0039-raporty-dmarc-i-tls-rpt.md` | ADR-0039: Raporty zbiorcze DMARC i TLS-RPT | zespół (git) | tak |
+| `0040-wylogowanie-z-nexus-home.md` | ADR-0040: Wylogowanie z Nexus Home (back-channel logout) | zespół (git) | tak |
+| `0041-eksport-skrzynki.md` | ADR-0041: Eksport skrzynki w formacie mboxrd | zespół (git) | tak |
 
 ## Sprzątanie
 

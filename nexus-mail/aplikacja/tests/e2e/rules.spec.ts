@@ -8,9 +8,9 @@ import { createUser } from './accounts';
 test('a rule saved in the webmail files matching mail on the server', async ({ page }) => {
   const user = await createUser();
   await page.goto('/');
-  await page.getByLabel('Adres e-mail').fill(user.email);
+  await page.getByLabel('Adres e-mail').fill(user.login);
   await page.getByLabel('Hasło').fill(user.password);
-  await page.getByRole('button', { name: 'Dalej' }).click();
+  await page.getByRole('button', { name: 'Zaloguj się' }).click();
   await expect(page.getByRole('navigation', { name: 'Foldery' })).toBeVisible();
 
   const marker = `faktura-${Date.now().toString(36)}`;

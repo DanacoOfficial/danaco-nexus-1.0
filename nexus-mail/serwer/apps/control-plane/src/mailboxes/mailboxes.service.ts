@@ -1,4 +1,4 @@
-import { Inject, Injectable } from '@nestjs/common';
+import { Inject, Injectable, Logger } from '@nestjs/common';
 import type { MailboxAccount, StalwartAdminClient } from '@nexus-mail/stalwart-client';
 import { APP_CONFIG, type AppConfig } from '../config.js';
 import { ControlPlaneStore, type MailboxRow } from '../database/store.js';
@@ -26,6 +26,8 @@ export interface MailboxView {
   usedBytes: number;
   quotaBytes: number;
   suspended: boolean;
+  /** The mail server withholds the permissions to delete messages and folders (legal hold, suspension). */
+  deletionBlocked: boolean;
   aliases: string[];
 }
 
@@ -39,6 +41,8 @@ export interface CreateMailboxInput {
 
 @Injectable()
 export class MailboxesService {
+  private readonly logger = new Logger(MailboxesService.name);
+
   constructor(
     @Inject(APP_CONFIG) private readonly config: AppConfig,
     @Inject(STALWART) private readonly stalwart: StalwartAdminClient,
@@ -76,6 +80,21 @@ export class MailboxesService {
     return row;
   }
 
+  /**
+   * Records a mailbox just created on the mail server. When the record cannot be written the account is
+   * removed again, so a failure between the two steps leaves no account without a row.
+   */
+  private async recordCreated(id: string, row: MailboxRow): Promise<void> {
+    try {
+      await this.store.insertMailbox(row);
+    } catch (error) {
+      await this.stalwart.deleteAccount(id).catch(() => {
+        this.logger.error({ event: 'mailbox-rollback-failed', accountId: id });
+      });
+      throw error;
+    }
+  }
+
   private async domainNames(): Promise<Map<string, string>> {
     return new Map((await this.stalwart.listDomains()).map((domain) => [domain.id, domain.name]));
   }
@@ -96,6 +115,7 @@ export class MailboxesService {
       usedBytes: account?.usedBytes ?? 0,
       quotaBytes: account?.quotaBytes ?? 0,
       suspended: account?.suspended ?? false,
+      deletionBlocked: account?.deletionBlocked ?? false,
       aliases: (account?.aliases ?? [])
         .filter((alias) => alias.enabled && domains.has(alias.domainId))
         .map((alias) => `${alias.name}@${domains.get(alias.domainId) ?? ''}`),
@@ -133,7 +153,7 @@ export class MailboxesService {
       this.config.PROBATION_DAYS > 0
         ? new Date(this.clock().getTime() + this.config.PROBATION_DAYS * DAY_MS)
         : null;
-    await this.store.insertMailbox({
+    await this.recordCreated(id, {
       id,
       address,
       domain,
@@ -195,7 +215,7 @@ export class MailboxesService {
       quotaBytes: input.quotaBytes ?? this.config.DEFAULT_QUOTA_BYTES,
       ...(input.displayName ? { description: input.displayName } : {}),
     });
-    await this.store.insertMailbox({
+    await this.recordCreated(id, {
       id,
       address,
       domain,
@@ -254,8 +274,7 @@ export class MailboxesService {
 
   async setSuspended(id: string, suspended: boolean, actor: string): Promise<MailboxView> {
     const row = await this.requireRow(id);
-    if (suspended) await this.stalwart.suspend(row.id);
-    else await this.stalwart.resume(row.id);
+    await this.stalwart.setRestrictions(row.id, { suspended, legalHold: row.legalHold });
     await this.store.audit({
       actor,
       action: suspended ? 'mailbox.suspend' : 'mailbox.resume',
@@ -264,8 +283,15 @@ export class MailboxesService {
     return this.get(id);
   }
 
+  /**
+   * Legal hold withholds the permissions to delete messages and folders from the account on the mail
+   * server, so its owner cannot destroy mail over IMAP, POP3 or JMAP either; the flag in the database
+   * additionally stops the retention job, quarantine deletion and mailbox removal of the control plane.
+   */
   async setLegalHold(id: string, legalHold: boolean, actor: string): Promise<MailboxView> {
     const row = await this.requireRow(id);
+    const suspended = (await this.stalwart.account(row.id))?.suspended ?? false;
+    await this.stalwart.setRestrictions(row.id, { suspended, legalHold });
     await this.store.setLegalHold(row.id, legalHold);
     await this.store.audit({
       actor,
