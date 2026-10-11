@@ -69,6 +69,8 @@ describe('file intake', () => {
     const sink = fileSink(dir, () => new Date(Date.UTC(2026, 8, 30)));
     await sink.crashReport(Buffer.from('dump'), 'application/octet-stream');
     await sink.eventLog(Buffer.from('{}'), 'application/json');
+    await sink.threatReport(Buffer.from('{"host":"a.example"}'), 'application/json');
+    expect(await readdir(join(dir, 'threats', '2026-09-30'))).toHaveLength(2);
     const crash = await readdir(join(dir, 'crash', '2026-09-30'));
     expect(crash).toHaveLength(2);
     const bin = crash.find((name) => name.endsWith('.bin'))!;
