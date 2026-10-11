@@ -37,7 +37,7 @@ Pliki koordynacji w katalogu głównym: `CLAUDE.md`, `DECYZJE.md`,
 5. Commity: Conventional Commits, autor `Danaco <support@danaco-core.pl>`, stopka
    `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`.
 6. Identyfikatory w kodzie po angielsku; dokumentacja po polsku. Asystent AI w kodzie: `assistant`
-   (w interfejsie asystent nazywa się „Nexus”, nie ma nazwy „Copilot” — ADR-0012, ADR-0073).
+   (w interfejsie asystent nazywa się „Nexus” — ADR-0012, ADR-0073).
 7. Bez `TODO`/`FIXME`, bez atrap w kodzie produkcyjnym; test doubles tylko w testach.
 8. Pokrycie ≥ 95% linii i gałęzi kodu własnego, egzekwowane w konfiguracji testów i w bramce lokalnej wydania (nie ma CI, ADR-0038).
 9. Błędy API: RFC 9457 Problem Details; logi JSON bez treści wiadomości i danych osobowych.

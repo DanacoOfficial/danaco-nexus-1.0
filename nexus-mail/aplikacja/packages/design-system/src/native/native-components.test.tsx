@@ -662,14 +662,14 @@ describe('ContactPicker', () => {
 
 describe('AssistantPanel', () => {
   const labels = {
-    title: 'Copilot',
+    title: 'Nexus',
     composer: 'Wiadomość',
     placeholder: 'Zapytaj',
     send: 'Wyślij',
     stop: 'Zatrzymaj',
     empty: 'Zapytaj o wiadomość.',
     you: 'Ty',
-    assistant: 'Copilot',
+    assistant: 'Nexus',
     retry: 'Spróbuj ponownie',
   };
   const messages = [
@@ -692,7 +692,7 @@ describe('AssistantPanel', () => {
       <AssistantPanel messages={messages} labels={labels} suggestions={['x']} onSend={() => undefined} />,
     );
     expect(screen.getByLabelText('Ty: Streść wątek')).toBeTruthy();
-    expect(screen.getByLabelText('Copilot: Anna prosi o uwagi')).toBeTruthy();
+    expect(screen.getByLabelText('Nexus: Anna prosi o uwagi')).toBeTruthy();
     expect(screen.getByText('Anna prosi o uwagi…')).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'x' })).toBeNull();
   });
