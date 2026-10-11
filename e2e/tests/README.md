@@ -15,6 +15,7 @@ Zespół Nexus Home (programiści i agenci) oraz bramka wydań Nexus Home.
 | `README.md` | ten opis | zespół (git) | tak |
 | `konto.spec.mjs` | scenariusze konta | zespół (git) | tak |
 | `plany.spec.mjs` | scenariusze planów | zespół (git) | tak |
+| `strona.spec.mjs` | scenariusze strony głównej: cennik, karty produktów, formularz kontaktowy | zespół (git) | tak |
 | `poczta.spec.mjs` | scenariusze poczty | zespół (git) | tak |
 | `pomoc.mjs` | dane i funkcje pomocnicze scenariuszy | zespół (git) | tak |
 
