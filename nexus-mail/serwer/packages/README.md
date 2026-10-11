@@ -14,6 +14,7 @@ Zespół Nexus Mail (programiści i agenci) oraz bramka wydań Nexus Mail.
 |---|---|---|---|
 | `README.md` | ten opis | zespół (git) | tak |
 | `dns-zone/` | rekordy strefy DNS poczty | zespół (git) | tak |
+| `mail-connectors/` | adaptery kont zewnętrznych (IMAP/SMTP, Gmail, Graph, EWS), autokonfiguracja, OAuth, szyfrowanie poświadczeń (ADR-0070) | zespół (git) | tak |
 | `stalwart-client/` | klient API Stalwarta | zespół (git) | tak |
 | `stalwart-plan/` | deklaratywny plan konfiguracji Stalwarta | zespół (git) | tak |
 

@@ -19,7 +19,9 @@ Jednostka `danaco-nexus-mail@` i zespół Nexus Mail.
 | `postgres/` | skrypt startowy bazy | zespół (git) | tak |
 | `stalwart/` | konfiguracja serwera Stalwart | zespół (git) | tak |
 | `.env.example` | wzór zmiennych środowiskowych bez sekretów | zespół (git) | tak |
-| `compose.assistant.yaml` | The assistant ("Copilot", ADR-0024) with a local model: docker compose -f compose.yaml -f compose.assistant.yaml up -d | zespół (git) | tak |
+| `compose.assistant.yaml` | The assistant (ADR-0073), answered only by the Nexus assistant: docker compose -f compose.yaml -f compose.assistant.yaml up -d | zespół (git) | tak |
+| `compose.external-accounts.yaml` | Accounts at other providers (ADR-0070): the sealing key of their credentials and the OAuth applications registered with Google and Microsoft. Optional: without this file the control plane | zespół (git) | tak |
+| `compose.host-assistant.yaml` | The assistant in a stage on the danaco-nexus host (ADR-0073): it asks the Nexus assistant with the | zespół (git) | tak |
 | `compose.dev.yaml` | Development override: no public ports, everything on 127.0.0.1 with the port table of CLAUDE.md | zespół (git) | tak |
 | `compose.host-mail.yaml` | Nexus Mail next to the mail server of the host (danaco-nexus: the Stalwart unit danaco-poczta, ADR-0032) | zespół (git) | tak |
 | `compose.host-staging.yaml` | Staging of Nexus Mail on the danaco-nexus host (with compose.host.yaml): its own mail server, as in | zespół (git) | tak |

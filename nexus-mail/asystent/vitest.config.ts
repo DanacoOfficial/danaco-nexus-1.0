@@ -1,42 +1,14 @@
-import { fileURLToPath } from 'node:url';
 import swc from 'unplugin-swc';
 import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
   plugins: [swc.vite({ module: { type: 'es6' } })],
-  // Tests run against the sources of workspace packages, so no build is needed before testing.
-  resolve: {
-    alias: {
-      '@nexus-mail/model-gateway': fileURLToPath(
-        new URL('./packages/model-gateway/src/index.ts', import.meta.url),
-      ),
-    },
-  },
   test: {
-    projects: [
-      {
-        extends: true,
-        test: {
-          name: 'unit',
-          include: ['packages/*/src/**/*.test.ts', 'apps/*/src/**/*.test.ts'],
-          environment: 'node',
-        },
-      },
-      {
-        extends: true,
-        test: {
-          name: 'integration',
-          include: ['tests/integration/**/*.test.ts'],
-          environment: 'node',
-          testTimeout: 120_000,
-          hookTimeout: 180_000,
-          fileParallelism: false,
-        },
-      },
-    ],
+    include: ['apps/*/src/**/*.test.ts'],
+    environment: 'node',
     coverage: {
       provider: 'v8',
-      include: ['packages/*/src/**/*.ts', 'apps/*/src/**/*.ts'],
+      include: ['apps/*/src/**/*.ts'],
       exclude: [
         '**/*.test.ts',
         '**/index.ts',

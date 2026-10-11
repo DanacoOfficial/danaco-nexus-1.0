@@ -24,7 +24,7 @@ Zespół Nexus Mail (programiści i agenci) oraz bramka wydań Nexus Mail.
 | `0009-design-system.md` | ADR-0009. Nexus Mail Design System jako rozszerzenie tokenów Danaco Nexus | zespół (git) | tak |
 | `0010-wielokontowosc.md` | ADR-0010. Konta zewnętrzne: usługa serwerowa `connector`, Graph dla Exchange Online | zespół (git) | tak |
 | `0011-szyfrowanie.md` | ADR-0011. Szyfrowanie at rest i end-to-end | zespół (git) | tak |
-| `0012-nazwa-asystenta.md` | ADR-0012. Nazwa „Copilot” — identyfikator techniczny `assistant` | zespół (git) | tak |
+| `0012-nazwa-asystenta.md` | ADR-0012. Nazwa asystenta — identyfikator techniczny `assistant` (nazwa „Copilot” zastąpiona przez ADR-0073) | zespół (git) | tak |
 | `0013-logo.md` | ADR-0013: Logotyp Nexus Mail (decyzja agenta, niezatwierdzona przez właściciela) | zespół (git) | tak |
 | `0014-tokeny.md` | ADR-0014: Budowa tokenów design systemu | zespół (git) | tak |
 | `0015-notatki.md` | ADR-0015. Notatki: JMAP FileNode w katalogu „Notes” (zastąpiony przez ADR-0060) | zespół (git) | tak |
@@ -36,7 +36,7 @@ Zespół Nexus Mail (programiści i agenci) oraz bramka wydań Nexus Mail.
 | `0021-uwierzytelnianie-klientow-web.md` | ADR-0021. Uwierzytelnianie aplikacji web: BFF z pośrednikiem JMAP | zespół (git) | tak |
 | `0022-samoobsluga-skrzynek.md` | ADR-0022: Samoobsługowe zakładanie skrzynek (Account Center) | zespół (git) | tak |
 | `0023-konta-zewnetrzne.md` | ADR-0023: Konta pocztowe innych dostawców (IMAP/SMTP) | zespół (git) | tak |
-| `0024-brama-modeli-asystenta.md` | ADR-0024: Brama modeli i uwierzytelnianie asystenta | zespół (git) | tak |
+| `0024-brama-modeli-asystenta.md` | ADR-0024: Uwierzytelnianie asystenta i treść poczty jako dane (brama modeli zastąpiona przez ADR-0073) | zespół (git) | tak |
 | `0025-panel-administratora-rbac.md` | ADR-0025: Panel administratora — role portalu i wykonywanie operacji | zespół (git) | tak |
 | `0026-wdrozenie-compose.md` | ADR-0026: Wdrożenie jednohostowe w Docker Compose | zespół (git) | tak |
 | `0027-obserwowalnosc.md` | ADR-0027: Obserwowalność — metryki, logi i ślady | zespół (git) | tak |
@@ -66,6 +66,10 @@ Zespół Nexus Mail (programiści i agenci) oraz bramka wydań Nexus Mail.
 | `0061-strony-rezerwacji-w-bff.md` | ADR-0061: Strony rezerwacji terminów obsługiwane przez BFF | zespół (git) | tak |
 | `0062-replika-kolekcji-i-synchronizacja-przyrostowa.md` | ADR-0062: Replika kolekcji i synchronizacja przyrostowa modułów | zespół (git) | tak |
 | `0063-katalog-osob-przez-jmap-principals.md` | ADR-0063: Katalog osób, sale i dostępność przez JMAP Principals | zespół (git) | tak |
+| `0070-konta-zewnetrzne-w-plaszczyznie-sterowania.md` | ADR-0070: Konta zewnętrzne obsługuje serwer, w tym webmail | zespół (git) | tak |
+| `0071-asystent-nexusa-jako-dostawca-asystenta.md` | ADR-0071 (zastąpiony przez ADR-0073): Asystent korzysta z asystenta Nexusa, brama modeli zostaje dla trybu lokalnego | zespół (git) | tak |
+| `0072-tryb-lokalny-asystenta-i-zadania-asystenta.md` | ADR-0072 (tryb lokalny zastąpiony przez ADR-0073): zadania kalendarza i produktywności | zespół (git) | tak |
+| `0073-asystent-wylacznie-przez-asystenta-nexusa.md` | ADR-0073: Asystent wyłącznie przez asystenta Nexusa, bez nazwy „Copilot” (decyzja właściciela 11.10.2026) | zespół (git) | tak |
 
 ## Sprzątanie
 

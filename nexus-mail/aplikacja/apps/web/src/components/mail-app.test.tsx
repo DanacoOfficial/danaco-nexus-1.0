@@ -35,6 +35,7 @@ vi.mock('@nexus-mail/jmap-client', async (original) => ({
     readonly mailboxes = () => Promise.resolve({ list: [{ id: 'in', role: 'inbox' }] });
     readonly page = () =>
       Promise.resolve({
+        query: { ids: [`m-${this.accountId}`], total: 1 },
         emails: {
           list: [
             {
@@ -274,7 +275,20 @@ beforeEach(() => {
   );
   vi.stubGlobal(
     'fetch',
-    vi.fn(() => Promise.resolve(Response.json({ location: '/bye' }))),
+    vi.fn((input: unknown) => {
+      const url = String(input);
+      if (url.endsWith('/api/control/external-accounts/capabilities')) {
+        return Promise.resolve(
+          Response.json({
+            enabled: false,
+            maxAccounts: 0,
+            providers: { imap: false, ews: false, gmail: false, microsoft: false },
+          }),
+        );
+      }
+      if (url.includes('/api/control/')) return Promise.resolve(Response.json([]));
+      return Promise.resolve(Response.json({ location: '/bye' }));
+    }),
   );
 });
 

@@ -2,10 +2,10 @@ import { expect, test } from '@playwright/test';
 import { createUser } from './accounts';
 
 /**
- * The assistant (Copilot, ADR-0024) on the E2E stack: the webmail BFF obtains a token for
- * `urn:nexus:assistant`, the assistant verifies it and streams a summary from the local Ollama.
+ * The assistant (ADR-0073) on the E2E stack: the webmail BFF obtains a token with the scope
+ * `nexus.assistant`, the assistant service verifies it and streams a summary from the Nexus assistant double.
  */
-test('summarizes the open message with Copilot on the local model', async ({ page }) => {
+test('summarizes the open message with Nexus', async ({ page }) => {
   test.setTimeout(180_000);
   const user = await createUser();
   await page.goto('/');
@@ -32,9 +32,9 @@ test('summarizes the open message with Copilot on the local model', async ({ pag
   await expect(message).toBeVisible({ timeout: 45_000 });
   await message.click();
 
-  await page.getByRole('button', { name: 'Copilot', exact: true }).click();
-  const panel = page.getByRole('dialog', { name: 'Copilot' });
-  await expect(panel.getByText('Copilot widzi tylko otwartą rozmowę')).toBeVisible();
+  await page.getByRole('button', { name: 'Nexus', exact: true }).click();
+  const panel = page.getByRole('dialog', { name: 'Nexus' });
+  await expect(panel.getByText('Nexus widzi tylko')).toBeVisible();
   await panel.getByRole('button', { name: 'Streść' }).click();
   const answer = panel.getByTestId('assistant-answer');
   await expect(answer).not.toBeEmpty({ timeout: 120_000 });

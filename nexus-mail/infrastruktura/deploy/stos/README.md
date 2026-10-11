@@ -63,6 +63,8 @@ wersji (pomija go `NEXUS_MAIL_BEZ_DYMU_COMPOSE=1`).
 | `web_session_key`, `center_session_key`, `admin_session_key` | klucze sesji aplikacji Next.js | `zaloz-etap.sh` |
 | `platform-owners.env` | `PLATFORM_OWNERS=<sub>[,<sub>…]` — konta Home, które pierwsze otwierają portal | `zaloz-etap.sh --wlasciciele …` |
 | `stalwart/stalwart_api_key` | klucz API konta `administrator` serwera poczty hosta | `zastosuj.sh --recovery` (nexus) |
+| `connector_kek` (opcjonalny) | klucz nadrzędny poświadczeń kont zewnętrznych: 32 bajty base64, kilka po przecinku przy rotacji (pierwszy szyfruje); jego obecność włącza `compose.external-accounts.yaml` (ADR-0070) | `openssl rand -base64 32`, ręcznie |
+| `google_oauth_client_secret`, `microsoft_oauth_client_secret` (z `connector_kek`) | sekrety aplikacji OAuth; pusty plik = dostawca niedostępny. Identyfikatory klientów: `GOOGLE_OAUTH_CLIENT_ID`, `MICROSOFT_OAUTH_CLIENT_ID` (i `MICROSOFT_OAUTH_TENANT`) w `<etap>.env`; adres powrotu aplikacji: `https://<host poczty>/auth/external/callback` | konsola Google Cloud, Azure (właściciel) |
 | `/etc/danaco/secrets/danaco-nexus-1.0/nexus-mail/e2e-konto.json` | `{"adres": "…", "haslo": "…"}` — hasło aplikacji skrzynki próbnej do obiegu w `scenariusz_poczty.py` (opcjonalny) | ręcznie, po założeniu skrzynki |
 
 `zaloz-etap.sh produkcja --sprawdz` wypisuje, co zostałoby założone i czego brakuje; niczego nie zmienia.

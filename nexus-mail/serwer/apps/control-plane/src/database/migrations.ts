@@ -212,4 +212,33 @@ export const MIGRATIONS: readonly { id: string; sql: string }[] = [
       );
     `,
   },
+  {
+    // Accounts at other providers (ADR-0070): credentials are sealed with the master key, never stored
+    // in the clear. OAuth requests live for minutes and carry the sealed PKCE verifier.
+    id: '0009_external_accounts',
+    sql: `
+      CREATE TABLE external_accounts (
+        id uuid PRIMARY KEY,
+        owner_subject text NOT NULL,
+        kind text NOT NULL CHECK (kind IN ('imap', 'gmail', 'microsoft', 'ews')),
+        email text NOT NULL,
+        display_name text NOT NULL,
+        settings jsonb NOT NULL DEFAULT '{}'::jsonb,
+        credentials text NOT NULL,
+        status text NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'reauth_required')),
+        created_at timestamptz NOT NULL DEFAULT now(),
+        UNIQUE (owner_subject, kind, email)
+      );
+      CREATE INDEX external_accounts_owner ON external_accounts (owner_subject);
+
+      CREATE TABLE external_oauth_requests (
+        state text PRIMARY KEY,
+        owner_subject text NOT NULL,
+        provider text NOT NULL CHECK (provider IN ('google', 'microsoft')),
+        verifier text NOT NULL,
+        redirect_uri text NOT NULL,
+        expires_at timestamptz NOT NULL
+      );
+    `,
+  },
 ];

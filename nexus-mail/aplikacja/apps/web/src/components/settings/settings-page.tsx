@@ -11,6 +11,7 @@ import { AppearanceSection } from './appearance-section';
 import { BookingSection } from './booking-section';
 import { CalendarSection } from './calendar-section';
 import { ConnectSection } from './connect-section';
+import { ExternalAccountsSection } from './external-accounts-section';
 import { CategoriesSection } from './categories-section';
 import type { SettingsContext } from './context';
 import { DelegationSection } from './delegation-section';
@@ -37,6 +38,7 @@ const LABELS: Record<SettingsSection, MessageKey> = {
   notifications: 'settingsNotifications',
   appPasswords: 'appPasswords',
   connect: 'connectTitle',
+  accounts: 'accountsTitle',
   offline: 'settingsOffline',
 };
 
@@ -121,10 +123,14 @@ export function SettingsPage({ context, section, onSection }: SettingsPageProps)
             onClose={context.onClose}
           />
         );
+      case 'accounts':
+        return context.external ? <ExternalAccountsSection t={t} api={context.external} /> : null;
       case 'offline':
         return <OfflineSection {...context} />;
     }
   }
+
+  const sections = SETTINGS_SECTIONS.filter((entry) => entry !== 'accounts' || context.external);
 
   return (
     <div className="flex min-h-0 flex-1 flex-col overflow-y-auto lg:flex-row">
@@ -141,7 +147,7 @@ export function SettingsPage({ context, section, onSection }: SettingsPageProps)
               onSection(event.target.value as SettingsSection);
             }}
           >
-            {SETTINGS_SECTIONS.map((entry) => (
+            {sections.map((entry) => (
               <option key={entry} value={entry}>
                 {t[LABELS[entry]]}
               </option>
@@ -149,7 +155,7 @@ export function SettingsPage({ context, section, onSection }: SettingsPageProps)
           </select>
         </label>
         <ul className="hidden flex-col gap-0.5 lg:flex">
-          {SETTINGS_SECTIONS.map((entry) => (
+          {sections.map((entry) => (
             <li key={entry}>
               <button
                 type="button"

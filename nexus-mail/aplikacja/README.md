@@ -11,7 +11,7 @@ Monorepo klientów Nexus Mail (pnpm workspaces, TypeScript strict).
 | `packages/domain`         | model domenowy: adresy, odpowiedzi, wyszukiwanie z operatorami, reguły Sieve, HTML wiadomości                                                                     |
 | `packages/sync`           | replika IndexedDB z kolejką zmian offline                                                                                                                         |
 | `packages/bff`            | wspólny BFF aplikacji Next.js: logowanie kontem Nexus Home (OIDC z PKCE), token serwera poczty z płaszczyzny sterowania, sesje AES-256-GCM w Valkey, ochrona CSRF |
-| `apps/web`                | webmail (Next.js, port 13100) z asystentem „Copilot”                                                                                                              |
+| `apps/web`                | webmail (Next.js, port 13100) z asystentem Nexus                                                                                                                  |
 | `apps/account-center`     | Account Center (13101): skrzynki, aliasy, grupy, domeny; bezpieczeństwo konta w panelu Nexus Home                                                                 |
 | `apps/admin`              | portal administratora (13102) nad `admin-api`                                                                                                                     |
 | `apps/desktop`            | aplikacja desktop (Tauri 2)                                                                                                                                       |

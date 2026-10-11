@@ -4,6 +4,10 @@ import { type DnsQuery, serverQuery } from '@nexus-mail/dns-zone';
 import type { StalwartAdminClient } from '@nexus-mail/stalwart-client';
 import pg from 'pg';
 import { AuditController } from './audit.controller.js';
+import { MyExternalAccountsController } from './external-accounts/external-accounts.controller.js';
+import { ExternalAccountsService } from './external-accounts/external-accounts.service.js';
+import { ExternalAccountsStore } from './external-accounts/external-accounts.store.js';
+import { EXTERNAL_MAIL, type ExternalMailRuntime, externalMailRuntime } from './external-accounts/runtime.js';
 import { BackchannelController } from './auth/backchannel.controller.js';
 import { RevocationsService } from './auth/revocations.service.js';
 import { APP_CONFIG, type AppConfig } from './config.js';
@@ -66,6 +70,7 @@ export interface ControlPlaneDependencies {
   verifyLogoutToken: LogoutTokenVerifier;
   probeCertificate: CertificateProbe;
   home: HomeAccounts;
+  externalMail: ExternalMailRuntime;
 }
 
 export function productionDependencies(config: AppConfig): ControlPlaneDependencies {
@@ -78,6 +83,7 @@ export function productionDependencies(config: AppConfig): ControlPlaneDependenc
     verifyLogoutToken: homeLogoutVerifier(config),
     probeCertificate: tlsCertificateProbe,
     home: homeAccounts(config),
+    externalMail: externalMailRuntime(config),
   };
 }
 
@@ -105,6 +111,7 @@ export class AppModule {
         MonitoringController,
         OrganizationsController,
         LimitsController,
+        MyExternalAccountsController,
       ],
       providers: [
         { provide: APP_CONFIG, useValue: config },
@@ -116,6 +123,7 @@ export class AppModule {
         { provide: LOGOUT_TOKEN_VERIFIER, useValue: dependencies.verifyLogoutToken },
         { provide: CERTIFICATE_PROBE, useValue: dependencies.probeCertificate },
         { provide: HOME_ACCOUNTS, useValue: dependencies.home },
+        { provide: EXTERNAL_MAIL, useValue: dependencies.externalMail },
         { provide: APP_FILTER, useClass: ProblemDetailsFilter },
         ControlPlaneStore,
         ReportsStore,
@@ -135,6 +143,8 @@ export class AppModule {
         QuarantineService,
         SharedMailboxesService,
         LimitsService,
+        ExternalAccountsStore,
+        ExternalAccountsService,
       ],
     };
   }

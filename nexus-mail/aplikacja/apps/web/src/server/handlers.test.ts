@@ -39,6 +39,7 @@ function install(oidc: Partial<OidcClient>) {
     jmapUrl: 'http://127.0.0.1:12080',
     publicOrigin: PUBLIC,
     accountCenterUrl: 'https://mail.example.com/skrzynki',
+    controlPlaneUrl: 'http://127.0.0.1:13002',
     assistantUrl: null,
     fetch: (input: RequestInfo | URL) => {
       upstream.push(String(input));

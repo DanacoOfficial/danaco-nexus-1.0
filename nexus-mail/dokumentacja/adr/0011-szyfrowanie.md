@@ -23,8 +23,8 @@
   Klucze prywatne szyfrowane hasłem, w keychainie urządzenia.
 - **Konflikt z wyszukiwaniem i asystentem**: dla wiadomości E2E wyszukiwanie pełnotekstowe
   działa na indeksie lokalnym klienta (`packages/sync` — IndexedDB/SQLite, odwrócony indeks),
-  a asystent wyłącznie w trybie lokalnym (Ollama na urządzeniu lub w sieci użytkownika) —
-  brama modeli odrzuca treść oznaczoną `e2e` dla dostawców zdalnych (ADR-0012, F12).
+  a asystent nie dostaje treści oznaczonej `e2e` (ADR-0073: jedynym źródłem odpowiedzi jest asystent Nexusa) —
+  klient przetwarza ją lokalnie albo wcale (F12).
 
 ## Konsekwencje
 

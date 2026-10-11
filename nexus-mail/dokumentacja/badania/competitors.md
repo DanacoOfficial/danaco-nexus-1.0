@@ -18,7 +18,7 @@ Legenda: ● pełne · ◐ częściowe / płatne / przez dodatek · ○ brak.
 | Tryb offline web | ◐ | ● | ○ | ○ | ○ | n/d | n/d | ● (IndexedDB + kolejka) |
 | Szyfrowanie E2E | ◐ (S/MIME, OME) | ◐ (S/MIME, CSE w Enterprise) | ● (OpenPGP) | ○ | ◐ | ● (OpenPGP) | ○ | ◐ (ADR-0011: OpenPGP/S/MIME) |
 | Passkeys / MFA | ● / ● | ● / ● | ● / ● | ● / ● | ● / ● | n/d | ◐ | ● / ● |
-| Asystent AI | ● (Copilot, płatny) | ● (Gemini) | ◐ (Scribe, lokalny model) | ○ | ● (Zia) | ○ | ● | ● (wybór dostawcy, tryb lokalny) |
+| Asystent AI | ● (Copilot, płatny) | ● (Gemini) | ◐ (Scribe, lokalny model) | ○ | ● (Zia) | ○ | ● | ● (asystent Nexusa) |
 | Wielokontowość w kliencie | ● | ◐ (Gmailify, wygaszane) | ○ | ◐ | ◐ | ● | ● | ◐ (Nexus ●; IMAP/Gmail/M365 w natywnych) |
 | Panel admina z RBAC i audytem | ● | ● | ● | ◐ | ● | n/d | n/d | ● |
 | Ślad wiadomości (message trace) | ● | ● (Email Log Search) | ○ | ◐ | ● | n/d | n/d | ● |
@@ -39,7 +39,7 @@ Legenda: ● pełne · ◐ częściowe / płatne / przez dodatek · ○ brak.
 
 ## Luki, które wypełnia Nexus Mail
 
-1. **Asystent AI z kontrolą danych** — wybór dostawcy per instalacja, tryb tylko lokalny (Ollama),
+1. **Asystent AI z kontrolą danych** — asystent Nexusa tylko na jawne żądanie (rozmowa incognito),
    treść poczty jako dane z ochroną przed prompt injection, akcje wyłącznie po potwierdzeniu.
 2. **Otwarte standardy od serwera po klienta** — JMAP dla klientów Nexus, a IMAP/POP3/CalDAV/CardDAV/
    ManageSieve dla wszystkich innych, bez „mostów” i płatnych progów.

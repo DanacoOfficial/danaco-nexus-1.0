@@ -3,11 +3,13 @@
  * identical, so a missing translation fails type checking.
  */
 import { enCollaboration, plCollaboration } from './messages-collaboration';
+import { enAccounts, plAccounts } from './messages-accounts';
 import { enWebmail, plWebmail } from './messages-webmail';
 
 const pl = {
   ...plWebmail,
   ...plCollaboration,
+  ...plAccounts,
   appName: 'Nexus Mail',
   compose: 'Nowa wiadomość',
   folders: 'Foldery',
@@ -102,17 +104,17 @@ const pl = {
   enableNotifications: 'Włącz powiadomienia',
   notificationsDenied: 'Przeglądarka blokuje powiadomienia — zmień to w ustawieniach witryny.',
   newMailNotification: 'Nowa poczta',
-  assistant: 'Copilot',
+  assistant: 'Nexus',
   assistantPrivacy:
-    'Copilot widzi tylko otwartą rozmowę i tylko po wybraniu zadania. Niczego nie wysyła sam.',
+    'Nexus widzi tylko materiał potrzebny do wybranego zadania i tylko po jego wybraniu. Niczego nie wysyła ani nie zmienia bez Twojego potwierdzenia.',
   assistantSummarize: 'Streść',
   assistantReply: 'Szkic odpowiedzi',
   assistantEvent: 'Wydarzenie z wiadomości',
   assistantQuestion: 'Zapytaj o tę rozmowę',
   assistantAsk: 'Zapytaj',
-  assistantThinking: 'Copilot pisze…',
+  assistantThinking: 'Nexus pisze…',
   assistantInterrupted: 'Odpowiedź została przerwana. Spróbuj ponownie.',
-  assistantUnavailable: 'Copilot jest teraz niedostępny.',
+  assistantUnavailable: 'Nexus jest teraz niedostępny.',
   assistantRateLimited: 'Zbyt wiele zapytań. Spróbuj za chwilę.',
   assistantSignedOut: 'Sesja wygasła — zaloguj się ponownie.',
   assistantFailed: 'Nie udało się wykonać zadania.',
@@ -159,6 +161,7 @@ export type MessageKey = keyof typeof pl;
 const en: Record<MessageKey, string> = {
   ...enWebmail,
   ...enCollaboration,
+  ...enAccounts,
   appName: 'Nexus Mail',
   compose: 'New message',
   folders: 'Folders',
@@ -253,17 +256,17 @@ const en: Record<MessageKey, string> = {
   enableNotifications: 'Turn on notifications',
   notificationsDenied: 'The browser blocks notifications — change this in the site settings.',
   newMailNotification: 'New mail',
-  assistant: 'Copilot',
+  assistant: 'Nexus',
   assistantPrivacy:
-    'Copilot sees only the open conversation and only when you pick a task. It never sends anything by itself.',
+    'Nexus sees only the material the chosen task needs, and only after you choose it. It never sends or changes anything without your confirmation.',
   assistantSummarize: 'Summarize',
   assistantReply: 'Draft a reply',
   assistantEvent: 'Event from message',
   assistantQuestion: 'Ask about this conversation',
   assistantAsk: 'Ask',
-  assistantThinking: 'Copilot is writing…',
+  assistantThinking: 'Nexus is writing…',
   assistantInterrupted: 'The answer was interrupted. Try again.',
-  assistantUnavailable: 'Copilot is unavailable right now.',
+  assistantUnavailable: 'Nexus is unavailable right now.',
   assistantRateLimited: 'Too many requests. Try again in a moment.',
   assistantSignedOut: 'Your session expired — sign in again.',
   assistantFailed: 'The task could not be completed.',
