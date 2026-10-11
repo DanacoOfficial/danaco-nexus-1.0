@@ -8,7 +8,7 @@ w Nexusie. Dane synchronizacji (widok i czyszczenie) opisuje umowa `sync/`.
 **Decyzja o drodze panelu:** panel konta jest stroną statyczną na sesji Home, więc woła wyłącznie Home (`/api/konto/rodzina…`,
 `/api/konto/organizacja…`, `/api/konto/sync`), a zaplecze Home woła Nexusa (rodziny, organizacje) i serwer Sync (dane
 synchronizacji) przez pętlę zwrotną z sekretami współdzielonymi. Przeglądarka klienta nie rozmawia z Nexusem ani z Sync w sprawie
-rodziny i organizacji (ADR-0056 Nexus One).
+rodziny i organizacji (ADR-0059 Nexus One).
 
 ## Kto korzysta
 Nexus (udostępnia), Nexus Home (klient), Nexus One (przeglądarka i generator szablonów zasad dla administratorów IT).

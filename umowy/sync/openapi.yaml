@@ -10,7 +10,7 @@ info:
     `/nexus-one2/sync/wewnetrzne/*`, więc trasy nie da się wywołać z internetu.
 
     Ta sama trasa wewnętrzna i ten sam sekret służą panelowi konta Home: `GET` i `DELETE /wewnetrzne/konta/{sub}/sync`
-    pokazują osobie, co przechowuje Sync, i czyszczą te dane (SY-04, ADR-0056 Nexus One). Home woła je wyłącznie w imieniu
+    pokazują osobie, co przechowuje Sync, i czyszczą te dane (SY-04, ADR-0059 Nexus One). Home woła je wyłącznie w imieniu
     konta z własnej sesji.
 
     ## Stan wdrożenia
