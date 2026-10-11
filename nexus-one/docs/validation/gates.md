@@ -1,6 +1,6 @@
 # Bramki faz — stan weryfikacji (przepisany 11.10.2026)
 
-Wiersze z 30.09 i 1.10 przepisano zgodnie z kodem z 11.10.2026 (audyt `dokumentacja/audyt-2026-10-11/nexus-one.md`).
+Wiersze z 30.09 i 1.10 przepisano zgodnie z kodem z 11.10.2026 (audyt `docs/audyt-2026-10-11/nexus-one.md` w repozytorium głównym projektu; macierz wymagań: `docs/audyt-2026-10-11/macierz-nexus-one.md`).
 Od tej daty zakaz właściciela: nie uruchamiano testów ani budów, więc żaden wiersz nie ma wyniku z 11.10.
 
 Znaczenie stanu:

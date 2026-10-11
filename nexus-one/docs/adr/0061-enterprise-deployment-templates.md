@@ -1,6 +1,6 @@
 # ADR-0061: Szablony zasad i instalator MSI dla administratorów IT
 
-- Status: zaakceptowana (generator wykonany; MSI przygotowany, niezbudowany)
+- Status: proponowana (generator wykonany; MSI przygotowany, niezbudowany; klucz rejestru zasad Windows i MSI z updaterem do decyzji właściciela)
 - Data: 2026-10-11
 - Powiązane: ADR-0028, ADR-0050, ADR-0059; rejestr NO-039
 

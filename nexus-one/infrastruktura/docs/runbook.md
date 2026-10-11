@@ -33,11 +33,12 @@ Migracje schematu kończą się przed startem API (usługa jednorazowa stosu). D
 | API zwraca 503 na `/health/ready` | `docker logs nexus-one-<etap>-<usługa>-1`; stan `postgres`, `valkey` | przywrócić zależność; API wraca samo |
 | Przeglądarki nie synchronizują | logi `account-sync` (błędy `NOT_MY_BIRTHDAY`, 401) | 401: sprawdzić klucze podpisu tokenów Home, zegar hosta |
 | Klienci nie dostają aktualizacji | `update-server` `/healthz`, katalog `RELEASES_FILE` | sprawdzić wpis wydania i wersję klucza CUP (`CUP_KEYS`) |
-| Filtr rodzinny nie działa u dziecka | zasady profilu dziecka w Nexusie; prefy w Sync dziecka | konto dziecka z hasłem Sync → 409 `sync_passphrase_set` (ADR-0033) |
+| Filtr rodzinny nie działa u dziecka | odpowiedź `GET /api/nexus-one/zasady-profilu` dla konta dziecka (Nexus, ADR-0059); plik `Nexus Profile Policy.json` w profilu | filtr to zasady Chromium `URLBlocklist`/`URLAllowlist`; stare API `/v1/me/family/*` w Sync odpowiada 410 |
 
-## Kopie zapasowe
-- PostgreSQL: `pg_dump` bazy Sync co najmniej raz dziennie, przechowywanie poza hostem; test odtworzenia raz w miesiącu.
-- Sekrety (klucze CUP, klucz szyfrowania kluczy): magazyn sekretów, nigdy w repozytorium.
+## Brak kopii zapasowych
+Nexus One nie wprowadza własnych kopii zapasowych, testów odtwarzania ani celów RPO i RTO (decyzja właściciela,
+pozycja 10 rejestru). Kopia profilu użytkownika w panelu Cloud to funkcja produktu, nie kopia operacyjna (ADR-0055).
+Sekrety (klucze CUP, klucz szyfrowania kluczy): magazyn sekretów, nigdy w repozytorium.
 
 ## Rotacja kluczy
 - Klucze podpisu tokenów: prowadzi Nexus Home (ADR-0051).

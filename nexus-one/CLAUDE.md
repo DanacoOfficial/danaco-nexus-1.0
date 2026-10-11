@@ -1,7 +1,7 @@
 # Nexus One — zasady obszaru roboczego
 
 Obszar: `/danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/nexus-one`. Po wznowieniu pracy najpierw czytasz ten plik.
-Zlecenie źródłowe: treść polecenia `/loop` (dostarczana przy każdym wznowieniu). Indeks decyzji: `DECISIONS.md`.
+Źródła wymagań: `docs/architecture/prd.md`, ADR (`docs/adr/`), `docs/validation/gates.md`, `docs/android-plan.md`, `docs/integration/`; plan i rejestr decyzji właściciela: `docs/audyt-2026-10-11/plan-ukonczenia.md` w repozytorium głównym. Indeks decyzji: `DECISIONS.md`.
 
 ## Składniki (katalogi jednego repozytorium)
 | Katalog | Zawartość | Budowa / testy |
@@ -16,7 +16,7 @@ Usunięte 11.10.2026 (historia w git): `chmura/` (ADR-0041: pliki to API Nexusa)
 Pliki pamięci, `docs/research` i `docs/adr` w katalogu głównym są wspólne dla wszystkich składników.
 
 ## Konwencje
-- Commity: Conventional Commits, stopka `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`.
+- Commity: Conventional Commits, stopka `Co-Authored-By: Danaco Code CLI <support@danaco-group.pl>`, autor `Danaco <support@danaco-core.pl>`.
 - TypeScript `strict`, ESLint + Prettier; C++ wg Chromium Style Guide + `clang-format`; GN przez `gn format`.
 - Kod po angielsku (identyfikatory, komentarze), dokumentacja po polsku.
 - Identyfikatory modułu asystenta AI: `assistant` (ADR-0009); nazwa marketingowa tylko w zasobach tekstowych.

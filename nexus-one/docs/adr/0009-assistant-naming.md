@@ -1,5 +1,5 @@
 ---
-status: accepted
+status: partially superseded by ADR-0043 (the name "Nexus Copilot" is dropped; the assistant is "Asystent Nexus", technical identifiers stay `assistant`)
 date: 2026-09-29
 decision-makers: Nexus One Engineering
 ---
