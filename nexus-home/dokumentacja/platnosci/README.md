@@ -157,7 +157,7 @@ zdarzenia przetworzonego kończy się odpowiedzią `{"duplikat": true}` bez zmia
 | `checkout.session.async_payment_succeeded` | płatność odroczona sesji rozliczona po jej zamknięciu: doładowanie dostaje kredyty tutaj (raz na sesję) |
 | `customer.subscription.created`, `.updated` | plan (rozpoznany po cenie), okres, stan, rezygnacja; zdarzenie starsze od zastosowanego nie cofa stanu; przy rezygnacji na koniec okresu wiadomość `rezygnacja-przyjeta` |
 | `customer.subscription.deleted` | stan `anulowana`, plan domyślny; wiadomość `plan-zakonczony` (nie dla subskrypcji, która nigdy nie została opłacona) |
-| `invoice.upcoming` | bez zmiany stanu |
+| `invoice.upcoming` | bez zmiany stanu; wiadomość `odnowienie-zapowiedz` dla rozpoznanej subskrypcji planu |
 | `invoice.paid` | faktura w historii; przy fakturze subskrypcji przydział kredytów (`odnowienie`), raz na fakturę; wiadomość `plan-aktywny` (zakup, zmiana planu) albo `platnosc-przyjeta` (odnowienie) |
 | `invoice.payment_failed`, `invoice.payment_action_required` | faktura w historii; wiadomość `platnosc-nieudana` (dla faktur subskrypcji; osobna wiadomość, gdy bank prosi o potwierdzenie) |
 
@@ -213,8 +213,8 @@ wpis ustawiony w `.env`.
    z `/v1/coupons/{id}`).
 4. **Webhook** (*Developers → Webhooks*): adres `https://danaco-nexus.pl/api/konto/platnosci/webhook`
    i zdarzenia z `zdarzenia.OBSLUGIWANE` (rozdz. 6). Sekret do pliku
-   `NEXUS_HOME_PLATNOSCI_WEBHOOK_SEKRET_PLIK`. Przełączenie z punktu Nexusa na punkt Nexus Home
-   należy do etapu 4.
+   `NEXUS_HOME_PLATNOSCI_WEBHOOK_SEKRET_PLIK`. Przełączenie adresu z punktu Nexusa na punkt Nexus Home
+   w panelu Stripe wykonuje właściciel.
 5. **Restart API**: katalog planów i kwoty wczytują się przy starcie.
 
 Próba na koncie testowym Stripe (`stripe listen --events … --forward-to
@@ -288,7 +288,7 @@ własne bazy; pomiar wyścigu bez wstrzymania włącza `NEXUS_HOME_TEST_WYSCIG_P
 | Brak | Gdzie dziś | Kiedy |
 |---|---|---|
 | Doręczenie wiadomości o planie i płatnościach niezweryfikowane próbą na serwerze poczty (SPF, DKIM, DMARC) | — | próba doręczenia na przedsionku (`nexus-home-cli poczta kontrola`, potem zakup próbny) |
-| Wiadomość o zbliżającym się odnowieniu (`invoice.upcoming`) i o wyczerpywaniu się dostępu przed końcem (próg ostrzeżenia) | — | do decyzji właściciela |
+| Które wiadomości kont i płatności wysyła Home, a które poczta Stripe (zapowiedź odnowienia i ostrzeżenie o 85 % dostępu są w kodzie; „plan wznowiony” i „nowe logowanie” przygotowane za przełącznikiem `NEXUS_HOME_POCZTA_WIADOMOSCI_DODATKOWE`) | `poczta-systemowa.md` | do decyzji właściciela |
 | Cennik pracy agenta (żetony, narzędzia, maszyny) i limit zadań naraz | Nexus | zostaje w aplikacji; Nexus Home prowadzi księgę |
 | Limity stron, pułapy przebiegu, limit chmury Nextcloud | Nexus | zostają w aplikacji |
 | Kontrola faktów oferty (`fakty.py`) | Nexus | do decyzji przy stronie Nexus Home |

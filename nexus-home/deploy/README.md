@@ -38,11 +38,11 @@ Koordynator wdrożenia (konto `admin`, kroki administracyjne przez `sudo`), wsp�
 
 Ścieżki projektu względem `/danaco-nexus/danaco-projects/danaco-nexus-1.0`; korzeń sekretów można zmienić
 zmienną `NEXUS_HOME_KORZEN_SEKRETOW`. Konto usług obu etapów: `danaco-nexus`. Ścieżki konfiguracji
-rozstrzygają `nexus-home-cli.sh` i `config.py`; kroki „Uruchomienia (koordynator)” poniżej opisują
-instalację początkową i mają starsze nazwy katalogów (`nexus-home/produkcja/konfiguracja`,
-`wersje/<znacznik>`) — dla obecnego układu obowiązuje ta tabela.
+rozstrzygają `nexus-home-cli.sh` i `config.py`. W przykładach poleceń niżej `$N` to katalog projektu,
+`$CLI` to `$N/environments/<etap>/nexus-home/app/deploy/nexus-home-cli.sh`, a konfiguracja etapu leży w
+`/etc/danaco/secrets/danaco-nexus-1.0/nexus-home/<etap>/` (tabela układu wyżej).
 Szablony jednostek: `repozytorium/platforma/jednostki/szablony/danaco-nexus-home*.service.szablon`,
-szablony kontroli cyklicznej Home: `deploy/jednostki/` (opis: `jednostki/README.md`),
+szablony kontroli cyklicznej Home (`danaco-nexus-home-kontrola.*.szablon`) leżą w tym samym katalogu platformy,
 wartości: `platforma/kontrole/wartosci-ns341156.env` (`NEXUS_HOME_*`). Dzienniki wydań:
 `/danaco-nexus/danaco-services/logs/danaco-nexus-1.0/nexus-home/{budowa,przedsionek,produkcja}`.
 
@@ -104,8 +104,9 @@ instalacja (`renderuj.py`, `instaluj.sh`) i włączenie timera należą do platf
 
 Wiadomości kont i płatności — potwierdzenie adresu, odzyskiwanie hasła, powiadomienie o zmianie hasła,
 zmiana adresu e-mail (odsyłacz na nowy adres, powiadomienia na dotychczasowy), potwierdzenie usunięcia konta,
-plan aktywny, płatność przyjęta, płatność nieudana, rezygnacja przyjęta, koniec planu, wyczerpany dostęp oraz
-wiadomość z formularza kontaktowego do pomocy — wychodzą z konta `noreply@danaco-nexus.pl` przez SMTP serwera
+plan aktywny, zapowiedź odnowienia, płatność przyjęta, płatność nieudana, rezygnacja przyjęta, koniec planu,
+dostęp kończy się, wyczerpany dostęp oraz wiadomość z formularza kontaktowego do pomocy (wiadomości „plan wznowiony”
+i „nowe logowanie” są przygotowane i wychodzą tylko przy `NEXUS_HOME_POCZTA_WIADOMOSCI_DODATKOWE=true`) — wychodzą z konta `noreply@danaco-nexus.pl` przez SMTP serwera
 poczty (te same ustawienia co poczta portalu Nexusa). Kod: `backend/nexus_home/poczta/`; szablony wspólnego
 układu: `szablony/_uklad.html`, `_makra.html`, `_makra.txt`, a lista wiadomości i ich zmiennych:
 `szablony/wiadomosci.json`.
@@ -130,11 +131,12 @@ układu: `szablony/_uklad.html`, `_makra.html`, `_makra.txt`, a lista wiadomośc
 | `NEXUS_HOME_POCZTA_FIRMA_NAZWA`, `…_FIRMA_ADRES`, `…_FIRMA_REJESTR` | stopka; domyślnie `Danaco Holding Group Sp. z o.o.`, adres i rejestr puste |
 | `NEXUS_HOME_POCZTA_ODSTEP_S`, `NEXUS_HOME_POCZTA_CZAS_POLACZENIA_S` | co ile sekund proces sprawdza kolejkę (15) i limit czasu SMTP (20) |
 | `NEXUS_HOME_ODZYSKIWANIE_MINUTY` | ważność odsyłacza odzyskiwania hasła, 5–1440 (60) |
+| `NEXUS_HOME_POCZTA_WIADOMOSCI_DODATKOWE` | `true` włącza wiadomości „plan wznowiony” i „nowe logowanie” (domyślnie `false`, do decyzji właściciela); włączone zapisuje odciski urządzeń kont (`portal_znane_urzadzenia`) |
 
 Plik konta ma format `poczta-systemowa.json` Nexusa: `{"login": "noreply@danaco-nexus.pl", "password": "…",
 "smtp_host": "mail.danaco-nexus.pl", "smtp_port": 465, "smtp_security": "ssl"}` (`ssl` albo `starttls`;
 także lista `{"default": …, "accounts": […]}`). Certyfikat serwera jest sprawdzany, więc host podaje się nazwą
-z certyfikatu. Włączenie na etapie (bez wypisywania hasła; `CLI=$N/nexus-home/wersje/$Z/deploy/nexus-home-cli.sh`):
+z certyfikatu. Włączenie na etapie jednorazowo, ze źródłem w sekretach Nexusa (bez wypisywania hasła; `CLI` jak wyżej, ścieżki docelowe z tabeli układu):
 
 ```bash
 for E in przedsionek produkcja; do
@@ -186,7 +188,7 @@ w serwerze Sync Nexus One. Umowa: `repozytorium/umowy/sync/openapi.yaml`; kod: `
 - Plik sekretu proces czyta przy każdym przebiegu: nowy albo zmieniony sekret działa bez restartu Home.
   Bez pliku albo adresu wpisy czekają w kolejce.
 
-Polecenia (konto usług etapu, `CLI=$N/nexus-home/wersje/$Z/deploy/nexus-home-cli.sh`):
+Polecenia (konto usług etapu, `CLI` jak wyżej):
 
 ```bash
 sudo $CLI produkcja usuwanie-sync kontrola   # kod 1: wpis czeka ponad 48 h albo po 20 próbach; stan serwera Sync
@@ -199,7 +201,7 @@ Włączenie na etapie (te same bajty sekretu co kopia serwera Sync, której źr�
 for E in przedsionek produkcja; do
   sudo install -m 600 -o danaco-nexus -g danaco-nexus \
     $N/nexus/$E/konfiguracja/nexus-one-sync-sekret $N/nexus-home/$E/konfiguracja/sekrety/nexus-one-sync-sekret
-  sudo $N/nexus-home/wersje/$Z/deploy/zainstaluj-etap.sh $E   # dopisuje NEXUS_HOME_SYNC_URL i …_SEKRET_PLIK
+  sudo $N/environments/<etap>/nexus-home/app/deploy/zainstaluj-etap.sh $E   # dopisuje NEXUS_HOME_SYNC_URL i …_SEKRET_PLIK
 done
 ```
 
@@ -231,83 +233,14 @@ Bez nich `zainstaluj-etap.sh` kończy się kodem 3 i wypisuje te wiersze. Limit 
 
 ## Uruchomienie (koordynator)
 
-```bash
-N=/danaco-nexus/danaco-projects/danaco-nexus-1.0
-W=$N/repozytorium/wydania
-```
-
-1. **Scalenie gałęzi.** `wdrozenie/home` do `main` w `nexus-home/kod` i w `repozytorium`; wpisy z sekcji
-   „Baza” do szablonów Nexusa (`nexus/kod/deploy/postgres/pg_hba.conf.szablon`, `pg_ident.conf.szablon`).
-2. **Konfiguracja klastra** (wpisy z kroku 1, przeładowanie bez restartu bazy):
-   ```bash
-   for f in pg_hba.conf pg_ident.conf; do
-     sudo -u danaco-nexus python3 $N/repozytorium/platforma/kontrole/renderuj.py \
-       -w $N/repozytorium/platforma/kontrole/wartosci-ns341156.env \
-       $N/nexus/kod/deploy/postgres/$f.szablon -o $N/nexus/produkcja/konfiguracja/postgres/$f --tryb 640
-   done
-   sudo systemctl reload danaco-nexus-postgres
-   ```
-3. **Pierwsza wersja** (bez sudo; ostatni wiersz to znacznik):
-   ```bash
-   $W/zbuduj.sh nexus-home
-   Z=<znacznik>
-   ```
-4. **Instalacja etapów** skryptem z wersji (drzewo `nexus-home/kod` bywa na innej gałęzi):
-   ```bash
-   sudo $N/nexus-home/wersje/$Z/deploy/zainstaluj-etap.sh przedsionek --sprawdz
-   sudo $N/nexus-home/wersje/$Z/deploy/zainstaluj-etap.sh przedsionek
-   sudo $N/nexus-home/wersje/$Z/deploy/zainstaluj-etap.sh produkcja
-   ```
-   Drugi bieg niczego nie zmienia (`--sprawdz` kończy się kodem 0). Schemat bazy powstaje kodem wersji `$Z`.
-5. **Klucze OIDC Nexusa** (ten sam wystawca i klucze zachowują ważność wydanych tokenów):
-   ```bash
-   CLI=$N/nexus-home/wersje/$Z/deploy/nexus-home-cli.sh
-   sudo ls $N/nexus/produkcja/konfiguracja/oidc-klucze $N/nexus/przedsionek/konfiguracja/oidc-klucze
-   sudo $CLI produkcja --wersja $Z oidc-klucze przenies --z $N/nexus/produkcja/konfiguracja/oidc-klucze
-   sudo $CLI przedsionek --wersja $Z oidc-klucze przenies --z $N/nexus/przedsionek/konfiguracja/oidc-klucze
-   ```
-   Etap bez kluczy Nexusa dostaje nowy klucz: `sudo $CLI przedsionek --wersja $Z oidc-klucze pokaz`.
-6. **Konta i konto testowe.** Konta z bazy Nexusa (najpierw próba, potem zapis):
-   ```bash
-   B='postgresql+asyncpg://nexus_app@/nexus?host='$N'/nexus/produkcja/dane/run&port=5433'
-   sudo $CLI produkcja --wersja $Z przenies-konta --z "$B" --proba
-   sudo $CLI produkcja --wersja $Z przenies-konta --z "$B"
-   ```
-   Po wydaniu z umową planów platformy (07.10.2026) etap przechodzi na nowe plany przed startem API —
-   bez tego kolumna `miejsca` (NOT NULL w PostgreSQL) blokuje zapis subskrypcji w nowym modelu:
-   ```bash
-   sudo $CLI produkcja --wersja $Z plany-platformy
-   sudo $CLI produkcja --wersja $Z plany-platformy --wykonaj
-   ```
-   Konto testowe testu dymnego (produkcja go wymaga, przedsionek pomija logowanie bez niego):
-   ```bash
-   sudo install -m 600 -o danaco-nexus -g danaco-nexus \
-     $N/nexus/produkcja/konfiguracja/dym-konto.env $N/nexus-home/produkcja/konfiguracja/dym-konto.env
-   sudo grep -c '^NEXUS_DYM_LOGIN=.*@' $N/nexus-home/produkcja/konfiguracja/dym-konto.env
-   ```
-   Nexus Home loguje adresem e-mail: gdy wynik to `0`, `NEXUS_DYM_LOGIN` trzeba zmienić na adres e-mail
-   konta testowego przeniesionego z Nexusa.
-7. **Jednostki systemd** (tylko jednostki Nexus Home):
-   ```bash
-   J=$(mktemp -d)
-   python3 $N/repozytorium/platforma/jednostki/renderuj.py \
-     --wartosci $N/repozytorium/platforma/kontrole/wartosci-ns341156.env --do "$J"
-   sudo install -m 0644 -o root -g root "$J"/danaco-nexus-home.service "$J"/danaco-nexus-home-przedsionek.service /etc/systemd/system/
-   sudo systemctl daemon-reload
-   sudo systemctl enable danaco-nexus-home.service danaco-nexus-home-przedsionek.service
-   rm -r "$J"
-   ```
-   Jednostki startują przy pierwszym wypchnięciu (przeładowanie etapu).
-8. **Pierwsze wydanie:**
-   ```bash
-   sudo $W/wypchnij.sh nexus-home przedsionek $Z   # test dymny przedsionka
-   #    … test end-to-end na 127.0.0.1:8921 …
-   sudo $W/wypchnij.sh nexus-home produkcja         # schemat kodem wersji, test dymny, tag w repozytorium
-   $W/wersje.sh nexus-home
-   ```
-
-Kolejne wydania: `$W/zbuduj.sh nexus-home`, `sudo $W/wypchnij.sh nexus-home przedsionek`,
-`sudo $W/wypchnij.sh nexus-home produkcja`; cofnięcie: `sudo $W/cofnij.sh nexus-home 1`.
+Etapy są zainstalowane (układ w tabeli „Układ na serwerze”). Wydanie prowadzą skrypty `wydania/` repozytorium
+głównego (`W=<projekt>/repositories/danaco-nexus-1.0/wydania`): `$W/zbuduj.sh nexus-home`,
+`sudo $W/wypchnij.sh nexus-home przedsionek`, `sudo $W/wypchnij.sh nexus-home produkcja`; lista wersji:
+`$W/wersje.sh nexus-home`; cofnięcie: `sudo $W/cofnij.sh nexus-home 1`. Pierwsza instalacja etapu i zmiana jego
+konfiguracji: `sudo <wersja>/deploy/zainstaluj-etap.sh <etap>` (`--sprawdz` niczego nie zmienia), a po niej
+przeniesienie kont i planów (`przenies-konta`, `plany-platformy`, rozdz. „Przeniesienie z bazy Nexusa” w
+`dokumentacja/platnosci/README.md`) oraz klucze OIDC (`oidc-klucze przenies`, `dokumentacja/runbook.md`, rozdz. 2).
+Jednostki systemd renderuje `repositories/danaco-nexus-1.0/platforma/jednostki/renderuj.py`.
 
 ## Bramka i wersja
 

@@ -18,6 +18,7 @@ Zespół Nexus Home (programiści i agenci) oraz bramka wydań Nexus Home.
 | `oidc.md` | dostawca OIDC: trasy, klienci, zakresy, tokeny, klucze, wylogowanie | zespół (git) | tak |
 | `integracja-aplikacji.md` | dodanie aplikacji, pytanie o dostęp i plan, rozliczenie kredytów, usunięcie konta | zespół (git) | tak |
 | `rodzina-firma.md` | panel konta: rodzina, organizacja i dane Sync Nexus One; kto woła kogo, odpowiedzi, konfiguracja | zespół (git) | tak |
+| `adr/` | decyzje architektoniczne Home (numery z rezerwacji koordynatora) | zespół (git) | tak |
 | `runbook.md` | czynności administratora: klucze, kolejki, konta, dokumenty, kontrole | zespół (git) | tak |
 
 ## Sprzątanie
