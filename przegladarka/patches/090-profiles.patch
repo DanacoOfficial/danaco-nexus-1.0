@@ -15,7 +15,7 @@ index 033f22b4146513c92f89eaa26bffc0366d7c9f19..999c2ab76aa634663b393464fd078b97
  #include "pdf/buildflags.h"
  #include "printing/buildflags/buildflags.h"
  #include "sandbox/policy/features.h"
-@@ -5512,6 +5518,16 @@ void ChromeContentBrowserClient::RemovePresentationObserver(
+@@ -5512,6 +5518,17 @@ void ChromeContentBrowserClient::RemovePresentationObserver(
  void ChromeContentBrowserClient::CreateThrottlesForNavigation(
      content::NavigationThrottleRegistry& registry) {
    CreateAndAddChromeThrottlesForNavigation(registry);
