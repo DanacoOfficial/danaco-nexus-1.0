@@ -747,6 +747,166 @@ def test_anuluj_nie_rusza_cudzego_renderu_ani_niepoprawnego_identyfikatora(
     assert "render-anuluj" not in _operacje(usluga)
 
 
+def _render_do_pobrania(**dodatkowe: Any) -> dict[str, Any]:
+    return _zgloszony_render(
+        stan="gotowe",
+        do_pobrania=True,
+        wygasa="2026-10-14T10:00:00+0000",
+        wyniki=["kostka.mp4", "kostka/klatka_0001.png"],
+        komunikat=(
+            "zapis do projektu się nie udał (Permission denied); wyniki czekają na pobranie przez 72 h: "
+            f"danaco-srodowisko studio-projektowe renderuj --pobierz {ID_RENDERU} --do <katalog>"
+        ),
+        **dodatkowe,
+    )
+
+
+def test_lista_renderu_do_pobrania_wskazuje_dzialanie_narzedzia(
+    kontekst: ToolContext, usluga: AtrapaUslugi
+) -> None:
+    _otworz_3d(usluga, kontekst, [_render_do_pobrania()])
+    _znacznik(ID_RENDERU)
+    render = _wywolaj(kontekst, operacja="renderuj", dzialanie="lista").data["rendery"][0]
+    assert render["do_pobrania"] is True and render["wygasa"] == "2026-10-14T10:00:00+0000"
+    assert "dzialanie='pobierz'" in render["komunikat"] and f"render='{ID_RENDERU}'" in render["komunikat"]
+    tekst = json.dumps(render, ensure_ascii=False)
+    for zakazane in ("danaco-srodowisko", "--pobierz", "--do", "Permission denied", "/danaco-nexus"):
+        assert zakazane not in tekst
+
+
+def test_pobierz_render_zapisuje_wyniki_w_projekcie_i_mozna_powtorzyc(
+    kontekst: ToolContext, usluga: AtrapaUslugi
+) -> None:
+    _otworz_3d(usluga, kontekst, [_render_do_pobrania()])
+    _znacznik(ID_RENDERU)
+    usluga.odpowiedzi["render-pobierz"] = {
+        "ok": True,
+        "wynik": {"render": ID_RENDERU, "plikow": 2, "bajtow": 9},
+        "dane": _tar({"kostka.mp4": b"film", "kostka/klatka_0001.png": b"klatka"}),
+    }
+    wynik = _wywolaj(kontekst, operacja="renderuj", dzialanie="pobierz", render=ID_RENDERU)
+    zadanie = usluga.zadania[-1]
+    assert zadanie["op"] == "render-pobierz" and zadanie["strefa"] == TROJWYMIAR
+    assert zadanie["render"] == ID_RENDERU and zadanie["zadanie"] == _zadanie(kontekst)
+    katalog = _projekt() / "renders" / f"render-{ID_RENDERU}"
+    assert (katalog / "kostka.mp4").read_bytes() == b"film"
+    assert (katalog / "kostka" / "klatka_0001.png").read_bytes() == b"klatka"
+    assert wynik.data["wyniki_w_projekcie"] == f"renders/render-{ID_RENDERU}/"
+    assert sorted(wynik.data["pliki"]) == [
+        f"renders/render-{ID_RENDERU}/kostka.mp4",
+        f"renders/render-{ID_RENDERU}/kostka/klatka_0001.png",
+    ]
+    assert wynik.data["pliki_razem"] == 2
+    tekst = json.dumps(wynik.data, ensure_ascii=False)
+    assert str(_projekt()) not in tekst and "/danaco-nexus" not in tekst
+    usluga.odpowiedzi["render-pobierz"]["dane"] = _tar({"kostka.mp4": b"nowy film"})
+    _wywolaj(kontekst, operacja="renderuj", dzialanie="pobierz", render=ID_RENDERU)
+    assert (katalog / "kostka.mp4").read_bytes() == b"nowy film"
+
+
+@pytest.mark.parametrize(
+    ("stan", "komunikat"),
+    [
+        ("trwa", "jeszcze trwa"),
+        ("blad", "nie ma wyników do pobrania"),
+        ("anulowane", "nie ma wyników do pobrania"),
+        ("gotowe", "już w renders/"),
+    ],
+)
+def test_pobierz_render_wymaga_gotowego_renderu_z_wynikiem_w_strefie(
+    kontekst: ToolContext, usluga: AtrapaUslugi, stan: str, komunikat: str
+) -> None:
+    _otworz_3d(usluga, kontekst, [_zgloszony_render(stan=stan)])
+    _znacznik(ID_RENDERU)
+    with pytest.raises(ToolError, match=komunikat):
+        _wywolaj(kontekst, operacja="renderuj", dzialanie="pobierz", render=ID_RENDERU)
+    assert "render-pobierz" not in _operacje(usluga)
+    assert not (_projekt() / "renders" / f"render-{ID_RENDERU}").exists()
+
+
+def test_pobierz_nie_rusza_cudzego_renderu_ani_niepoprawnego_identyfikatora(
+    kontekst: ToolContext, usluga: AtrapaUslugi
+) -> None:
+    _otworz_3d(usluga, kontekst, [_render_do_pobrania(id=INNY_ID_RENDERU)])
+    _znacznik(ID_RENDERU)
+    with pytest.raises(ToolError, match="nie ma renderu"):
+        _wywolaj(kontekst, operacja="renderuj", dzialanie="pobierz", render=INNY_ID_RENDERU)
+    with pytest.raises(ToolError, match="nie ma renderu"):
+        _wywolaj(kontekst, operacja="renderuj", dzialanie="pobierz", render=ID_RENDERU)
+    with pytest.raises(ToolError, match="identyfikator"):
+        _wywolaj(kontekst, operacja="renderuj", dzialanie="pobierz", render="../x")
+    assert "render-pobierz" not in _operacje(usluga)
+
+
+@pytest.mark.parametrize(
+    ("archiwum", "komunikat"),
+    [
+        (_tar({"kostka.mp4": b"film"}, dowiazanie="kostka/link"), "dowiązanie"),
+        (_tar({"../ucieczka.txt": b"x"}), "niedozwoloną ścieżkę"),
+        (b"to nie jest archiwum tar", "nieczytelne"),
+    ],
+)
+def test_pobierz_render_odrzuca_niebezpieczne_archiwum_i_nie_zostawia_katalogu(
+    kontekst: ToolContext, usluga: AtrapaUslugi, archiwum: bytes, komunikat: str
+) -> None:
+    _otworz_3d(usluga, kontekst, [_render_do_pobrania()])
+    _znacznik(ID_RENDERU)
+    usluga.odpowiedzi["render-pobierz"] = {"ok": True, "wynik": {}, "dane": archiwum}
+    with pytest.raises(ToolError, match=komunikat):
+        _wywolaj(kontekst, operacja="renderuj", dzialanie="pobierz", render=ID_RENDERU)
+    assert not (_projekt() / "renders" / f"render-{ID_RENDERU}").exists()
+    assert not (_projekt() / "renders" / "ucieczka.txt").exists()
+    assert not (_projekt() / "ucieczka.txt").exists()
+
+
+def test_nieudane_ponowne_pobranie_zostawia_wczesniej_pobrane_wyniki(
+    kontekst: ToolContext, usluga: AtrapaUslugi
+) -> None:
+    katalog = _projekt() / "renders" / f"render-{ID_RENDERU}"
+    katalog.mkdir(parents=True)
+    (katalog / "kostka.mp4").write_bytes(b"film")
+    _otworz_3d(usluga, kontekst, [_render_do_pobrania()])
+    _znacznik(ID_RENDERU)
+    usluga.odpowiedzi["render-pobierz"] = {"ok": True, "wynik": {}, "dane": _tar({"../x": b"x"})}
+    with pytest.raises(ToolError, match="niedozwoloną ścieżkę"):
+        _wywolaj(kontekst, operacja="renderuj", dzialanie="pobierz", render=ID_RENDERU)
+    assert (katalog / "kostka.mp4").read_bytes() == b"film"
+
+
+def test_pobierz_render_przerywa_za_duze_archiwum(
+    kontekst: ToolContext, usluga: AtrapaUslugi, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(narzedzie_srodowisko, "MAX_WYNIKI_B", 16)
+    monkeypatch.setattr(narzedzie_srodowisko, "NADMIAR_ARCHIWUM_B", 0)
+    _otworz_3d(usluga, kontekst, [_render_do_pobrania()])
+    _znacznik(ID_RENDERU)
+    usluga.odpowiedzi["render-pobierz"] = {"ok": True, "wynik": {}, "dane": _tar({"kostka.mp4": b"x" * 4096})}
+    with pytest.raises(ToolError, match="przekraczają"):
+        _wywolaj(kontekst, operacja="renderuj", dzialanie="pobierz", render=ID_RENDERU)
+    assert not (_projekt() / "renders" / f"render-{ID_RENDERU}").exists()
+
+
+def test_pobierz_render_odmowa_uslugi_nie_ujawnia_sciezek_serwera(
+    kontekst: ToolContext, usluga: AtrapaUslugi
+) -> None:
+    _otworz_3d(usluga, kontekst, [_render_do_pobrania()])
+    _znacznik(ID_RENDERU)
+    usluga.odpowiedzi["render-pobierz"] = {
+        "ok": False,
+        "blad": f"wyniki renderu {ID_RENDERU} trafiły do projektu (wyniki w /danaco-nexus/cudzy/renders)",
+    }
+    with pytest.raises(ToolError, match="trafiły do projektu") as blad:
+        _wywolaj(kontekst, operacja="renderuj", dzialanie="pobierz", render=ID_RENDERU)
+    assert "/danaco-nexus" not in str(blad.value)
+    assert not (_projekt() / "renders" / f"render-{ID_RENDERU}").exists()
+
+
+def test_opis_narzedzia_wymienia_pobranie_renderu() -> None:
+    narzedzie = registry.get("srodowisko")
+    assert "dzialanie=pobierz" in narzedzie.definition()["description"]
+    assert "pobierz" in narzedzie.parse({"operacja": "renderuj", "dzialanie": "pobierz"}).dzialanie
+
+
 def test_arkusz_i_renderuj_tylko_w_studiu(kontekst: ToolContext) -> None:
     narzedzie_srodowisko.oznacz_poznana(kontekst.run_id, "linux")
     narzedzie = registry.get("srodowisko")

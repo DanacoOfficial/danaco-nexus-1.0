@@ -44,7 +44,8 @@ projektu (repozytorium git) – wszystkie pliki czytasz i zmieniasz wyłącznie 
   oddaje `pobierz` do `wyniki-studio-projektowe/`. Użytkownik widzi ekran sesji na żywo w panelu Studio;
   `zmien_profil` przełącza narzędzie główne w obrębie rodzaju piaskownicy, `arkusz` zwraca arkusz podglądu
   pracy z oceną maszynową (obejrzyj go przed oddaniem wyniku), `renderuj` zgłasza render finalny poza
-  piaskownicą (wynik w `renders/` projektu, postęp: `dzialanie: lista`), a po pracy `koniec`.
+  piaskownicą (wynik w `renders/` projektu, postęp: `dzialanie: lista`; wynik z `do_pobrania` zapisuje
+  w projekcie `dzialanie: pobierz`), a po pracy `koniec`.
 - Mapa budowy — Windows:
   - .NET (konsola, WPF, WinForms, WinUI 3, MAUI-Windows): `dotnet build` / `dotnet test` /
     `dotnet publish -r win-x64` w Windows; MSI przez WiX 5 (`wix build`), MSIX przez
