@@ -749,3 +749,35 @@ def test_zdarzenie_o_tym_samym_kluczu_daje_jedna_wiadomosc(settings: Settings) -
     assert wyniki.count(True) == 1
     [rekord] = _uruchom(_wiadomosci(settings))
     assert rekord.klucz == "zdarzenie-1"
+
+
+# --- wiadomości dodatkowe (przełącznik, domyślnie wyłączony) ---------------------------------------------
+
+
+def _zaloguj_z(client: TestClient, agent: str, adres: str) -> None:
+    odpowiedz = client.post(
+        "/api/konto/logowanie",
+        json={"email": "klient@example.com", "password": HASLO_KLIENTA},
+        headers={**HEADERS, "User-Agent": agent, "X-Forwarded-For": adres},
+    )
+    assert odpowiedz.status_code == 200, odpowiedz.text
+
+
+def test_nowe_logowanie_bez_przelacznika_nie_wysyla_nic(client: TestClient, settings: Settings) -> None:
+    zarejestruj(client)
+    _zaloguj_z(client, "Mozilla/5.0 (Windows NT 10.0) Chrome/140.0 Safari/537.36", "203.0.113.5")
+    assert [r.kod for r in _uruchom(_wiadomosci(settings)) if r.kod == "nowe-logowanie"] == []
+
+
+def test_nowe_logowanie_z_przelacznikiem_pomija_pierwsze_i_zna_urzadzenie(settings: Settings) -> None:
+    ustawienia = settings.model_copy(update={"poczta_wiadomosci_dodatkowe": True})
+    with TestClient(create_app(ustawienia, dzienniki=False)) as client:
+        # Rejestracja zapisuje pierwsze urządzenie i niczego nie wysyła.
+        zarejestruj(client)
+        assert [r for r in _uruchom(_wiadomosci(ustawienia)) if r.kod == "nowe-logowanie"] == []
+        firefox = "Mozilla/5.0 (X11; Linux x86_64) Firefox/140.0"
+        _zaloguj_z(client, firefox, "127.0.0.1")
+        wyslane = [r for r in _uruchom(_wiadomosci(ustawienia)) if r.kod == "nowe-logowanie"]
+        assert len(wyslane) == 1 and wyslane[0].zmienne["urzadzenie"] == "Firefox na Linuksie"
+        _zaloguj_z(client, firefox, "127.0.0.1")
+        assert len([r for r in _uruchom(_wiadomosci(ustawienia)) if r.kod == "nowe-logowanie"]) == 1

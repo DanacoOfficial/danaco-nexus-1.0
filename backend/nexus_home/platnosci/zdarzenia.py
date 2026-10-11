@@ -382,6 +382,15 @@ async def _subskrypcja_zmieniona(
         await powiadomienia.rezygnacja(
             database, konto, rekord.stripe_subscription_id, rekord.plan_kod, rekord.okres_do
         )
+    elif (
+        konto is not None
+        and not rekord.anuluj_na_koniec
+        and rekord.status in STATUSY_UPRAWNIAJACE
+        and ((zdarzenie.get("data") or {}).get("previous_attributes") or {}).get("cancel_at_period_end") is True
+    ):
+        await powiadomienia.wznowienie(
+            database, konto, rekord.stripe_subscription_id, rekord.plan_kod, rekord.okres_do
+        )
     return True
 
 

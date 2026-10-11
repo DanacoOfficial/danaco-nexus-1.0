@@ -61,6 +61,16 @@
       "zmienne": ["do_kiedy", "email", "imie", "nazwa_planu"]
     },
     {
+      "kod": "plan-wznowiony",
+      "temat": "Plan {{ nazwa_planu }} został wznowiony",
+      "zmienne": ["do_kiedy", "email", "imie", "nazwa_planu"]
+    },
+    {
+      "kod": "nowe-logowanie",
+      "temat": "Nowe logowanie na Twoje konto",
+      "zmienne": ["adres_ip", "czas", "email", "imie", "urzadzenie"]
+    },
+    {
       "kod": "plan-zakonczony",
       "temat": "Plan {{ nazwa_planu }} się zakończył",
       "zmienne": ["email", "imie", "nazwa_planu"]
