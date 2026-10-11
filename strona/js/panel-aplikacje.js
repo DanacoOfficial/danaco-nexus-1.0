@@ -2,6 +2,9 @@ import { zadanie } from "./api.js";
 
 const ADRES_APLIKACJI = "/api/konto/aplikacje";
 
+// Strony produktów w Home; stan i wejście zawsze pochodzą z konfiguracji etapu, odsyłacz do strony jest stały.
+const STRONY_PRODUKTOW = { "nexus-mail": "/nexus-mail" };
+
 const szukaj = (selektor) => document.querySelector(selektor);
 
 // Tylko adresy https, na wypadek błędu konfiguracji po stronie zaplecza.
@@ -32,6 +35,14 @@ function wierszAplikacji(aplikacja) {
     odnosnik.href = adres;
     odnosnik.textContent = `Otwórz ${aplikacja.nazwa}`;
     wiersz.append(odnosnik);
+  }
+  const strona = STRONY_PRODUKTOW[aplikacja.kod];
+  if (strona) {
+    const odnosnikStrony = document.createElement("a");
+    odnosnikStrony.className = "przycisk przycisk--drugi przycisk--maly";
+    odnosnikStrony.href = strona;
+    odnosnikStrony.textContent = `Strona produktu ${aplikacja.nazwa}`;
+    wiersz.append(odnosnikStrony);
   }
   return wiersz;
 }

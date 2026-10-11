@@ -32,7 +32,8 @@ samo wejście.
    skrót SHA-256 wpisuje się do `NEXUS_HOME_KLUCZE_APLIKACJI` (`{"nexus": "<skrót>"}`), a klucz trafia do sekretów
    serwera aplikacji (plik 0600). Rotacja: nowy klucz, wpis skrótu, przeładowanie etapu, zmiana u aplikacji.
 4. **Wejście w panelu konta**: wpis `NEXUS_HOME_APLIKACJE_WEJSCIA` z adresem wejścia, gdy aplikacja jest wydana;
-   do tego czasu panel pokazuje „W przygotowaniu” i nie linkuje (`strona/README.md`).
+   do tego czasu panel pokazuje „W przygotowaniu” i nie linkuje do wejścia (`strona/README.md`). Ten sam wpis steruje
+   stanem na stronie produktu Nexus Mail (`/nexus-mail`); panel zawsze podaje też odsyłacz do tej strony.
 
 ## 3. Pytanie o dostęp i plan
 
