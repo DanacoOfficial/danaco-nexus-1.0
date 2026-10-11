@@ -25,6 +25,8 @@ from nexus_home.config import Settings
 from nexus_home.db import Database, utcnow
 from nexus_home.models.konta import PortalUser
 from nexus_home.oidc.roszczenia import roszczenia_konta
+from nexus_home.platnosci.model import STATUSY_UPRAWNIAJACE
+from nexus_home.platnosci.uprawnienia import limity_planu
 
 KLUCZ_NEXUS = "nxa_klucz-serwera-nexus"
 KLUCZ_MAIL = "nxa_klucz-serwera-poczty"
@@ -99,6 +101,10 @@ def test_dostep_tokenem_wedlug_planu(klient_dostepu, plan, status, asystent) -> 
         assert dane["konto_aktywne"] is True and dane["grupa"] is None
         assert dane["nexus_active"] is asystent
         assert dane["nexus_uslugi"] == (["agent"] if asystent else [])
+        # Plan i limity są podawane zawsze; konto bez opłaconego planu pracuje na planie bezpłatnym.
+        oczekiwany_plan = plan if status in STATUSY_UPRAWNIAJACE and plan else "free"
+        assert dane["plan"] == oczekiwany_plan
+        assert dane["limity"] == limity_planu(oczekiwany_plan, status).mapa()
 
 
 def test_dostep_tokenem_wymaga_znanej_aplikacji_i_tokenu(klient_dostepu) -> None:
@@ -146,11 +152,13 @@ def test_dostep_kluczem_aplikacji(klient_dostepu) -> None:
     bez = _pytaj_kluczem(klient, bez_planu, KLUCZ_MAIL).json()
     assert (bez["dostep"], bez["powod"], bez["aplikacje"]) == (True, None, WSZYSTKIE)
     assert (bez["plan"], bez["nexus_active"], bez["nexus_uslugi"], bez["nexus_krotnosc_agenta"]) == (
-        None,
+        "free",
         False,
         [],
         0,
     )
+    assert bez["limity"] == limity_planu("free", "brak").mapa()
+    assert dane["limity"] == limity_planu("professional", "aktywna").mapa()
 
 
 def test_dostep_kluczem_dla_konta_zablokowanego_i_usunietego_bez_danych_osobowych(klient_dostepu) -> None:
@@ -160,6 +168,7 @@ def test_dostep_kluczem_dla_konta_zablokowanego_i_usunietego_bez_danych_osobowyc
     dane = _pytaj_kluczem(klient, konto).json()
     assert (dane["dostep"], dane["powod"], dane["konto_aktywne"]) == (False, "konto_nieaktywne", False)
     assert (dane["email"], dane["name"], dane["plan"], dane["aplikacje"]) == (None, None, None, [])
+    assert dane["limity"] is None
     assert (dane["nexus_active"], dane["email_verified"]) == (False, False)
     assert (dane["nexus_uslugi"], dane["nexus_krotnosc_agenta"], dane["grupa"]) == ([], 0, None)
     nieznane = _pytaj_kluczem(klient, uuid.uuid4())
