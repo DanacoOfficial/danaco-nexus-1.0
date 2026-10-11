@@ -351,6 +351,35 @@ function throttleOperation(env: PlanEnvironment): PlanOperation {
   };
 }
 
+function warmupOperation(env: PlanEnvironment): PlanOperation | null {
+  const limit = env.limits.warmupMessagesPerDay;
+  if (limit === null) return null;
+  return {
+    '@type': 'upsert',
+    object: 'MtaOutboundThrottle',
+    matchOn: ['description'],
+    value: {
+      'throttle-warmup-day': {
+        description: `Nexus Mail: warm-up, ${limit} messages per day for the whole server`,
+        enable: true,
+        // No key: one bucket shared by all outgoing messages.
+        key: {},
+        match: { else: 'true' },
+        rate: { count: limit, period: DAY_MS },
+      },
+    },
+  };
+}
+
+function sieveOperation(env: PlanEnvironment): PlanOperation | null {
+  if (env.sieve === null) return null;
+  return {
+    '@type': 'update',
+    object: 'SieveUserInterpreter',
+    value: { maxRedirects: env.sieve.maxRedirects, maxOutMessages: env.sieve.maxOutMessages },
+  };
+}
+
 function milterOperation(env: PlanEnvironment): PlanOperation | null {
   if (env.antivirusMilter === null) return null;
   return {
@@ -435,7 +464,9 @@ function accountsOperation(env: PlanEnvironment, secret: SecretResolver): PlanOp
     if (env.accountCredentials) {
       const credential: Record<string, unknown> = {
         '@type': 'Password',
-        secret: secret(account.passwordVariable),
+        secret: account.passwordFile
+          ? { '@plik': account.passwordFile }
+          : secret(String(account.passwordVariable)),
       };
       if (account.role === 'admin') {
         // The administrator logs in only from the host itself; remote administration goes through the control plane.
@@ -504,6 +535,8 @@ export function buildPlan(env: PlanEnvironment, secret: SecretResolver): PlanOpe
     outboundStrategyOperation(env),
     ...stagesOperations(env),
     throttleOperation(env),
+    warmupOperation(env),
+    sieveOperation(env),
     milterOperation(env),
     webhookOperation(env),
     spamOperation(env),

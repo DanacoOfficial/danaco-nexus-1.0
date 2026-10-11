@@ -50,6 +50,8 @@ export async function createApp(
   });
   // Stalwart delivers webhook events in batches that exceed the 100 kB default of body-parser.
   app.useBodyParser('json', { limit: '8mb' });
+  // Outlook autodiscover posts its request as XML.
+  app.useBodyParser('text', { type: ['text/xml', 'application/xml'], limit: '16kb' });
   app.disable('x-powered-by');
   return app;
 }

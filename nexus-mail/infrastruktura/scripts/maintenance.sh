@@ -1,10 +1,11 @@
 #!/bin/sh
 # Periodic maintenance calls of the control plane (nexus-mail-server README, "Zadania okresowe").
-#   maintenance.sh run <job>   one call (Helm CronJob)
-#   maintenance.sh loop        scheduler for Compose: end-probations and sync-accounts hourly,
-#                              apply-retention, purge-trace and advance-dkim daily
-# Jobs: end-probations, sync-accounts, apply-retention, purge-trace, advance-dkim. Environment: CONTROL_PLANE_URL,
-# CONTROL_PLANE_TOKEN_FILE, RETENTION_HOUR (UTC hour of the daily runs, default 3).
+#   maintenance.sh run <job>   one call
+#   maintenance.sh loop        scheduler for Compose: end-probations, sync-accounts and collect-reports hourly,
+#                              apply-retention, purge-trace, purge-reports and advance-dkim daily
+# Jobs: end-probations, sync-accounts, collect-reports, apply-retention, purge-trace, purge-reports,
+# advance-dkim. Environment: CONTROL_PLANE_URL, CONTROL_PLANE_TOKEN_FILE, RETENTION_HOUR (UTC hour of the
+# daily runs, default 3).
 set -eu
 
 : "${CONTROL_PLANE_URL:?CONTROL_PLANE_URL is required}"
@@ -21,6 +22,8 @@ run() {
     sync-accounts) path=/v1/mailboxes/maintenance/sync-accounts ;;
     apply-retention) path=/v1/organizations/maintenance/apply-retention ;;
     purge-trace) path=/v1/trace/maintenance/purge ;;
+    collect-reports) path=/v1/reports/maintenance/collect ;;
+    purge-reports) path=/v1/reports/maintenance/purge ;;
     advance-dkim) path=/v1/domains/maintenance/advance-dkim ;;
     *) echo "unknown job: $1" >&2; return 2 ;;
   esac
@@ -38,9 +41,11 @@ loop() {
   while :; do
     run end-probations || true
     run sync-accounts || true
+    run collect-reports || true
     today=$(date -u +%Y-%m-%d)
     if [ "$(date -u +%H)" -ge "$RETENTION_HOUR" ] && [ "$last_retention" != "$today" ]; then
       run purge-trace || true
+      run purge-reports || true
       run advance-dkim || true
       run apply-retention && last_retention=$today
     fi
@@ -51,5 +56,5 @@ loop() {
 case "${1:-}" in
   run) run "${2:?job name required}" ;;
   loop) loop ;;
-  *) echo "usage: $0 run <end-probations|sync-accounts|apply-retention|purge-trace|advance-dkim> | loop" >&2; exit 2 ;;
+  *) echo "usage: $0 run <end-probations|sync-accounts|collect-reports|apply-retention|purge-trace|purge-reports|advance-dkim> | loop" >&2; exit 2 ;;
 esac

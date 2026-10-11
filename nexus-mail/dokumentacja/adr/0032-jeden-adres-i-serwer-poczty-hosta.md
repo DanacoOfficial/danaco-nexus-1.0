@@ -9,7 +9,7 @@
 Właściciel (07.10.2026): poczta jak w Gmailu — konto Nexus Home jest kontem poczty, wszystko pod jednym
 adresem w domenie głównej (`poczta.danaco-nexus.pl`), bez osobnych stron „kont” i „skrzynek”. Serwerem poczty
 Nexus Mail na danaco-nexus jest działający Stalwart 0.16.24 (`danaco-poczta`, domeny danaco-nexus.pl
-i nexus.mail.pl, plan w `nexus/kod/deploy/poczta`) — drugiego serwera poczty nie ma.
+i nexus.mail.pl, plan w `nexus/deploy/poczta`) — drugiego serwera poczty nie ma.
 
 Próba na odizolowanym Stalwarcie 0.16.24 (07.10.2026, osobna przestrzeń sieci, atrapa wystawcy tokenów):
 
@@ -34,8 +34,9 @@ Ponowne nałożenie planu z polem `credentials` kont usuwa hasła aplikacji tych
    (ADR-0031). Konta systemowe (`noreply@`, `postmaster@`, `abuse@`, `dmarc@`, `tlsrpt@`, `support@`,
    `administrator@`, skrzynki testowe) używają haseł aplikacji, założonych ich dotychczasowymi hasłami przed
    przełączeniem katalogu; płaszczyzna sterowania i skrypty administracyjne — klucza API.
-4. **Plan serwera poczty bez haseł kont.** Plan `nexus/kod/deploy/poczta` nie ustawia `credentials` kont,
-   żeby kolejne `zastosuj.sh` nie kasowały haseł aplikacji.
+4. **Plan końcowy serwera poczty bez haseł kont.** Plan końcowy `nexus/deploy/poczta` (po przełączeniu katalogu) nie ustawia `credentials` kont,
+   żeby kolejne `zastosuj.sh` nie kasowały haseł aplikacji. Przed przełączeniem katalogu obowiązuje etap pierwszy planu (konta systemowe
+   z haseł w plikach, bez katalogu tokenów), zob. ADR-0036.
 
 ## Konsekwencje
 

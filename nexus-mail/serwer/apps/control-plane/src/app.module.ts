@@ -4,29 +4,46 @@ import { type DnsQuery, serverQuery } from '@nexus-mail/dns-zone';
 import type { StalwartAdminClient } from '@nexus-mail/stalwart-client';
 import pg from 'pg';
 import { AuditController } from './audit.controller.js';
+import { BackchannelController } from './auth/backchannel.controller.js';
+import { RevocationsService } from './auth/revocations.service.js';
 import { APP_CONFIG, type AppConfig } from './config.js';
 import { SQL_POOL, type SqlPool } from './database/database.js';
 import { ControlPlaneStore } from './database/store.js';
+import { DiscoveryController } from './discovery/discovery.controller.js';
+import { DiscoveryService } from './discovery/discovery.service.js';
 import { DomainsController, MyDomainsController } from './domains/domains.controller.js';
 import { DomainsService } from './domains/domains.service.js';
 import { HealthController } from './health.controller.js';
-import { homeAccounts, homeTokenVerifier } from './home.js';
+import { homeAccounts, homeLogoutVerifier, homeTokenVerifier } from './home.js';
 import { AccountSyncService } from './mailboxes/account-sync.service.js';
 import { MailTokenIssuerController, MyMailTokenController } from './mail-tokens/mail-tokens.controller.js';
 import { MailTokensService } from './mail-tokens/mail-tokens.service.js';
+import { MailboxExportService } from './mailboxes/export.service.js';
 import { MailboxesController, MyMailboxesController } from './mailboxes/mailboxes.controller.js';
 import { MailboxesService } from './mailboxes/mailboxes.service.js';
 import { MailingListsController, MyListsController } from './mailing-lists/mailing-lists.controller.js';
 import { MailingListsService } from './mailing-lists/mailing-lists.service.js';
+import { tlsCertificateProbe } from './monitoring/certificate-probe.js';
+import { MonitoringController } from './monitoring/monitoring.controller.js';
+import { MonitoringService } from './monitoring/monitoring.service.js';
 import { ProblemDetailsFilter } from './problem.js';
+import { QueueController } from './queue/queue.controller.js';
+import { QueueService } from './queue/queue.service.js';
+import { ReportsController } from './reports/reports.controller.js';
+import { ReportsService } from './reports/reports.service.js';
+import { ReportsStore } from './reports/reports.store.js';
 import {
   ACCESS_TOKEN_VERIFIER,
   type AccessTokenVerifier,
+  CERTIFICATE_PROBE,
+  type CertificateProbe,
   CLOCK,
   type Clock,
   DNS_QUERY,
   HOME_ACCOUNTS,
   type HomeAccounts,
+  LOGOUT_TOKEN_VERIFIER,
+  type LogoutTokenVerifier,
   STALWART,
 } from './tokens.js';
 import { TraceController } from './trace/trace.controller.js';
@@ -44,6 +61,8 @@ export interface ControlPlaneDependencies {
   dns: DnsQuery;
   clock: Clock;
   verifyAccessToken: AccessTokenVerifier;
+  verifyLogoutToken: LogoutTokenVerifier;
+  probeCertificate: CertificateProbe;
   home: HomeAccounts;
 }
 
@@ -54,6 +73,8 @@ export function productionDependencies(config: AppConfig): ControlPlaneDependenc
     dns: serverQuery(config.DNS_RESOLVER),
     clock: () => new Date(),
     verifyAccessToken: homeTokenVerifier(config),
+    verifyLogoutToken: homeLogoutVerifier(config),
+    probeCertificate: tlsCertificateProbe,
     home: homeAccounts(config),
   };
 }
@@ -68,6 +89,8 @@ export class AppModule {
         AuditController,
         MailTokenIssuerController,
         MyMailTokenController,
+        BackchannelController,
+        DiscoveryController,
         MyMailboxesController,
         MyListsController,
         MyDomainsController,
@@ -75,6 +98,9 @@ export class AppModule {
         MailboxesController,
         MailingListsController,
         TraceController,
+        QueueController,
+        ReportsController,
+        MonitoringController,
         OrganizationsController,
       ],
       providers: [
@@ -84,15 +110,24 @@ export class AppModule {
         { provide: DNS_QUERY, useValue: dependencies.dns },
         { provide: CLOCK, useValue: dependencies.clock },
         { provide: ACCESS_TOKEN_VERIFIER, useValue: dependencies.verifyAccessToken },
+        { provide: LOGOUT_TOKEN_VERIFIER, useValue: dependencies.verifyLogoutToken },
+        { provide: CERTIFICATE_PROBE, useValue: dependencies.probeCertificate },
         { provide: HOME_ACCOUNTS, useValue: dependencies.home },
         { provide: APP_FILTER, useClass: ProblemDetailsFilter },
         ControlPlaneStore,
+        ReportsStore,
         DomainsService,
+        DiscoveryService,
         MailboxesService,
+        MailboxExportService,
         AccountSyncService,
+        RevocationsService,
         MailTokensService,
         MailingListsService,
         TraceService,
+        QueueService,
+        ReportsService,
+        MonitoringService,
         RetentionService,
         QuarantineService,
         SharedMailboxesService,

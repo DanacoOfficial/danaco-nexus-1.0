@@ -58,11 +58,13 @@ describe('domains', () => {
     expect(audit.rows).toEqual([{ actor: 'admin@example.com', action: 'domain.create' }]);
   });
 
-  it('adopts a system domain the mail server already serves, without keys of its own', async () => {
+  it('adopts a system domain the mail server already serves and gives it keys when it has none', async () => {
+    h.stalwart.domains.set('example.com', 'd-served');
     h.stalwart.failNext = new StalwartError('Could not create x:Domain', 'primaryKeyViolation', 409);
     const { body } = await api().post('/v1/domains').set(h.auth).send({ name: 'example.com' }).expect(201);
-    expect(body).toMatchObject({ name: 'example.com', kind: 'system', verified: true, dkim: [] });
-    expect(h.stalwart.dkim.size).toBe(0);
+    expect(body).toMatchObject({ name: 'example.com', kind: 'system', verified: true });
+    expect(body.dkim).toHaveLength(2);
+    expect(h.stalwart.dkim.size).toBe(2);
     const audit = await h.pool.query<{ details: Record<string, unknown> }>('SELECT details FROM audit_log');
     expect(audit.rows).toEqual([{ details: { organizationId: null, adopted: true } }]);
   });

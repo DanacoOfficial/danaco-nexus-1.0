@@ -1,0 +1,167 @@
+import { dkimPublicKeyValue, type ZoneRecord } from '@nexus-mail/dns-zone';
+import { StalwartError } from '@nexus-mail/stalwart-client';
+import { generateKeyPairSync } from 'node:crypto';
+import request from 'supertest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { createHarness, type Harness } from '../test-support/harness.js';
+
+let h: Harness;
+const api = () => request(h.app.getHttpServer());
+
+beforeEach(async () => {
+  h = await createHarness();
+});
+afterEach(async () => {
+  await h.app.close();
+});
+
+const rsa = generateKeyPairSync('rsa', { modulusLength: 2048 }).publicKey.export({
+  type: 'spki',
+  format: 'pem',
+});
+const ed = generateKeyPairSync('ed25519').publicKey.export({ type: 'spki', format: 'pem' });
+
+/** The state of the host server: the domain and the keys its plan created (Ed25519 and RSA, both active). */
+function serverWithPlanKeys(): void {
+  h.stalwart.domains.set('example.com', 'd-served');
+  h.stalwart.dkim.set('k-r', {
+    domain: 'example.com',
+    selector: 'r202609',
+    stage: 'active',
+    algorithm: 'rsa-sha256',
+    dnsPublicKey: dkimPublicKeyValue(String(rsa), 'rsa-sha256'),
+  });
+  h.stalwart.dkim.set('k-e', {
+    domain: 'example.com',
+    selector: 'e202609',
+    stage: 'active',
+    algorithm: 'ed25519-sha256',
+    dnsPublicKey: `v=DKIM1; k=ed25519; p=${dkimPublicKeyValue(String(ed), 'ed25519-sha256')}`,
+  });
+}
+
+async function adoptSystemDomain(): Promise<void> {
+  serverWithPlanKeys();
+  h.stalwart.failNext = new StalwartError('Could not create x:Domain', 'primaryKeyViolation', 409);
+  await api().post('/v1/domains').set(h.auth).send({ name: 'example.com' }).expect(201);
+}
+
+describe('DKIM keys of a system domain', () => {
+  it('takes over the keys the server plan created, without creating others', async () => {
+    serverWithPlanKeys();
+    h.stalwart.failNext = new StalwartError('Could not create x:Domain', 'primaryKeyViolation', 409);
+    const { body } = await api().post('/v1/domains').set(h.auth).send({ name: 'example.com' }).expect(201);
+    expect(body.dkim).toEqual([
+      { selector: 'e202609', algorithm: 'ed25519-sha256', stage: 'active' },
+      { selector: 'r202609', algorithm: 'rsa-sha256', stage: 'active' },
+    ]);
+    expect(h.stalwart.dkim.size).toBe(2);
+    const dns = await api().get('/v1/domains/example.com/dns').set(h.auth).expect(200);
+    const texts = (dns.body.records as ZoneRecord[])
+      .filter((entry) => entry.purpose === 'dkim')
+      .map((entry) => (entry.record as { text: string }).text);
+    expect(texts).toHaveLength(2);
+    expect(texts.some((text) => text.includes(dkimPublicKeyValue(String(rsa), 'rsa-sha256')))).toBe(true);
+    expect(texts.some((text) => text.includes(dkimPublicKeyValue(String(ed), 'ed25519-sha256')))).toBe(true);
+  });
+
+  it('rotates adopted keys: a new pair first, then it signs and the old pair retires', async () => {
+    await adoptSystemDomain();
+    const rotated = await api().post('/v1/domains/example.com/dkim/rotate').set(h.auth).send().expect(200);
+    expect(rotated.body.dkim.filter((key: { stage: string }) => key.stage === 'pending')).toHaveLength(2);
+    const dns = await api().get('/v1/domains/example.com/dns').set(h.auth).expect(200);
+    h.dns.publish((dns.body.records as ZoneRecord[]).map((entry) => entry.record));
+    const advanced = await api().post('/v1/domains/example.com/dkim/advance').set(h.auth).expect(200);
+    const stages = Object.fromEntries(
+      advanced.body.dkim.map((key: { selector: string; stage: string }) => [key.selector, key.stage]),
+    );
+    expect(stages['r202609']).toBe('retiring');
+    expect(stages['e202609']).toBe('retiring');
+    expect(Object.values(stages).filter((stage) => stage === 'active')).toHaveLength(2);
+    expect(h.stalwart.dkim.get('k-r')?.stage).toBe('retiring');
+    h.now.value = new Date(h.now.value.getTime() + 8 * 24 * 3600 * 1000);
+    await api().post('/v1/domains/example.com/dkim/advance').set(h.auth).expect(200);
+    expect(h.stalwart.dkim.has('k-r')).toBe(false);
+    expect(h.stalwart.dkim.size).toBe(2);
+  });
+
+  it('leaves out keys whose public part cannot be read and creates a pair when none is active', async () => {
+    h.stalwart.domains.set('example.com', 'd-served');
+    h.stalwart.dkim.set('k-bad', {
+      domain: 'example.com',
+      selector: 'x1',
+      stage: 'active',
+      algorithm: 'rsa-sha256',
+      dnsPublicKey: 'not-a-key',
+    });
+    h.stalwart.dkim.set('k-old', {
+      domain: 'example.com',
+      selector: 'x0',
+      stage: 'retired',
+      algorithm: 'rsa-sha256',
+      dnsPublicKey: dkimPublicKeyValue(String(rsa), 'rsa-sha256'),
+    });
+    h.stalwart.failNext = new StalwartError('Could not create x:Domain', 'primaryKeyViolation', 409);
+    const { body } = await api().post('/v1/domains').set(h.auth).send({ name: 'example.com' }).expect(201);
+    expect(body.dkim).toHaveLength(2);
+    expect(body.dkim.map((key: { selector: string }) => key.selector).sort()).toEqual([
+      'nm202609e',
+      'nm202609r',
+    ]);
+  });
+});
+
+describe('report authorizations', () => {
+  it('lists one TXT record per verified customer domain for the report domain zone', async () => {
+    await api().post('/v1/domains').set(h.auth).send({ name: 'example.com' }).expect(201);
+    await api().post('/v1/domains').set(h.auth).send({ name: 'klient.example' }).expect(201);
+    const none = await api().get('/v1/domains/report-authorizations').set(h.auth).expect(200);
+    expect(none.body.records).toEqual([]);
+
+    const dns = await api().get('/v1/domains/klient.example/dns').set(h.auth).expect(200);
+    h.dns.publish((dns.body.records as ZoneRecord[]).map((entry) => entry.record));
+    await api().post('/v1/domains/klient.example/verify').set(h.auth).expect(200);
+
+    const { body } = await api().get('/v1/domains/report-authorizations').set(h.auth).expect(200);
+    expect(body.records).toEqual([
+      {
+        record: {
+          type: 'TXT',
+          name: 'klient.example._report._dmarc.example.com.',
+          ttl: 3600,
+          text: 'v=DMARC1',
+        },
+        purpose: 'dmarc',
+        required: false,
+      },
+    ]);
+    expect(body.zoneFile).toContain('klient.example._report._dmarc.example.com.');
+    await api().get('/v1/domains/report-authorizations').expect(401);
+  });
+});
+
+describe('MTA-STS settings of the domain records', () => {
+  it('publish the configured mode with an id that changes with it', async () => {
+    await api().post('/v1/domains').set(h.auth).send({ name: 'example.com' }).expect(201);
+    const testing = await api().get('/v1/domains/example.com/dns').set(h.auth).expect(200);
+    const txt = (records: ZoneRecord[]) =>
+      records
+        .filter((entry) => entry.record.name === '_mta-sts.example.com.')
+        .map((entry) => (entry.record as { text: string }).text);
+    expect(txt(testing.body.records)).toEqual(['v=STSv1; id=testingv1']);
+
+    await h.app.close();
+    h = await createHarness({ MTA_STS_MODE: 'enforce' });
+    await api().post('/v1/domains').set(h.auth).send({ name: 'example.com' }).expect(201);
+    const enforce = await api().get('/v1/domains/example.com/dns').set(h.auth).expect(200);
+    expect(txt(enforce.body.records)).toEqual(['v=STSv1; id=enforcev1']);
+  });
+
+  it('are not generated for the openpgpkey host any more', async () => {
+    await api().post('/v1/domains').set(h.auth).send({ name: 'example.com' }).expect(201);
+    const { body } = await api().get('/v1/domains/example.com/dns').set(h.auth).expect(200);
+    expect((body.records as ZoneRecord[]).some((entry) => entry.record.name.startsWith('openpgpkey.'))).toBe(
+      false,
+    );
+  });
+});

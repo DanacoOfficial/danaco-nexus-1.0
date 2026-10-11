@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  LEGAL_HOLD_PERMISSIONS,
   SHARE_RIGHTS,
   spamScore,
   StalwartAdminClient,
@@ -406,6 +407,7 @@ describe('domains and accounts', () => {
       usedBytes: 10,
       quotaBytes: 100,
       suspended: true,
+      deletionBlocked: false,
       aliases: [{ name: 'j', domainId: 'd1', enabled: false }],
     });
     expect(await admin.account('missing')).toBeNull();
@@ -428,8 +430,19 @@ describe('domains and accounts', () => {
       usedBytes: 0,
       quotaBytes: 0,
       suspended: false,
+      deletionBlocked: false,
       aliases: [{ name: '', domainId: '', enabled: true }],
     });
+  });
+
+  it('reports blocked deletion only when every destroy permission is withdrawn', () => {
+    const withdrawn = Object.fromEntries(LEGAL_HOLD_PERMISSIONS.map((permission) => [permission, true]));
+    const held = toMailboxAccount({ permissions: { '@type': 'Merge', disabledPermissions: withdrawn } });
+    expect(held).toMatchObject({ deletionBlocked: true, suspended: false });
+    const partial = toMailboxAccount({
+      permissions: { '@type': 'Merge', disabledPermissions: { jmapEmailDestroy: true } },
+    });
+    expect(partial.deletionBlocked).toBe(false);
   });
 
   it('changes quota, password, aliases, suspension and deletes accounts', async () => {
@@ -462,6 +475,25 @@ describe('domains and accounts', () => {
     expect(fake.store['x:Account']!['a1']!['permissions']).toEqual({ '@type': 'Inherit' });
     await admin.deleteAccount('a1');
     expect(fake.store['x:Account']!['a1']).toBeUndefined();
+  });
+
+  it('withdraws exactly the permissions that suspension and legal hold need together', async () => {
+    const fake = new FakeStalwart();
+    fake.seed('x:Account', 'a1', { name: 'jan', domainId: 'd1' });
+    const admin = client(fake);
+    const withdrawn = () =>
+      Object.keys(
+        (fake.store['x:Account']!['a1']!['permissions'] as { disabledPermissions: Record<string, true> })
+          .disabledPermissions,
+      );
+    await admin.setRestrictions('a1', { suspended: false, legalHold: true });
+    expect(withdrawn()).toEqual([...LEGAL_HOLD_PERMISSIONS]);
+    await admin.setRestrictions('a1', { suspended: true, legalHold: true });
+    expect(new Set(withdrawn())).toEqual(new Set([...SUSPENDED_PERMISSIONS, ...LEGAL_HOLD_PERMISSIONS]));
+    await admin.setRestrictions('a1', { suspended: true, legalHold: false });
+    expect(withdrawn()).toEqual([...SUSPENDED_PERMISSIONS]);
+    await admin.setRestrictions('a1', { suspended: false, legalHold: false });
+    expect(fake.store['x:Account']!['a1']!['permissions']).toEqual({ '@type': 'Inherit' });
   });
 
   it('creates shared-mailbox groups and assigns members', async () => {

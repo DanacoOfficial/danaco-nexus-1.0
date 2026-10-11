@@ -14,7 +14,7 @@ który nie wynosi poczty poza kontrolę użytkownika.
 | Osoba prywatna | darmowa skrzynka `@danaco-nexus.pl`, bezpieczeństwo konta, aplikacje mobilne | Account Center, webmail, mobile |
 | Pracownik firmy | poczta i kalendarz w domenie firmy, zaproszenia, współdzielenie | webmail, desktop, mobile |
 | Administrator organizacji | domeny, użytkownicy, role, audyt, ślad wiadomości | portal administratora |
-| Operator platformy | wdrożenie, monitoring, kopie, doręczalność | `nexus-mail-infra`, runbook |
+| Operator platformy | wdrożenie, monitoring, doręczalność, raporty DMARC | `infrastruktura`, runbook |
 
 ## Zakres (funkcje)
 
@@ -23,9 +23,9 @@ który nie wynosi poczty poza kontrolę użytkownika.
 | Serwer | SMTP/Submission, IMAP, POP3, JMAP, CalDAV, CardDAV, ManageSieve; DKIM (RSA+Ed25519), SPF, DMARC, ARC, MTA-STS, TLS-RPT, DANE; antyspam, antywirus; limity wysyłki | Stalwart 0.16.24 + plan (ADR-0001) |
 | Webmail | lista wirtualizowana, wątki, czytnik z bezpiecznym HTML, edytor, wyszukiwanie z operatorami, reguły Sieve, opóźniona wysyłka i cofnięcie, skróty klawiszowe, offline | `aplikacja/apps/web` (F7) |
 | Moduły | Kalendarz (iTIP/RSVP), Zadania (VTODO), Kontakty, Notatki | F8 (ADR-0002, ADR-0015) |
-| Konto | rejestracja z CAPTCHA, weryfikacja e-mail, MFA (TOTP, passkeys), urządzenia i sesje, usunięcie konta | Nexus Accounts, Account Center (F6, F10) |
+| Konto | rejestracja, weryfikacja e-mail, MFA, urządzenia i sesje, usunięcie konta — w Nexus Home; skrzynka i hasła aplikacji w Account Center | Nexus Home (ADR-0031), Account Center (F6, F10) |
 | Samoobsługa | skrzynki, aliasy, grupy, własne domeny z kreatorem DNS | Account Center + control-plane (ADR-0022) |
-| Wielokontowość | wiele kont i skrzynek udostępnionych Nexus w jednym kliencie; dowolny IMAP/SMTP, Gmail i M365 (OAuth) w klientach natywnych | ADR-0010, ADR-0023 (konta Nexus zrealizowane w webmailu; konta zewnętrzne — `PROGRESS.md`) |
+| Wielokontowość | wiele kont i skrzynek udostępnionych Nexus w jednym kliencie; dowolny IMAP/SMTP, Gmail i M365 (OAuth) w klientach natywnych | ADR-0010, ADR-0023 (konta Nexus zrealizowane w webmailu; konta zewnętrzne — `dokumentacja/blokady.md`) |
 | Copilot | streszczenia, szkice odpowiedzi, wydarzenia z poczty, pytania do skrzynki; dostawcy wymienni, tryb tylko lokalny | ADR-0024 (F12) |
 | Administracja | RBAC 4 role, domeny, użytkownicy, audyt, ślad wiadomości | ADR-0025 (F13) |
 | Aplikacje | desktop Windows/macOS/Linux (Tauri), Android/iOS (Expo) | F11 |
@@ -37,9 +37,9 @@ który nie wynosi poczty poza kontrolę użytkownika.
 |---|---|---|
 | Bezpieczeństwo | OWASP ASVS 5.0 L2; zero High/Critical w skanach | `dokumentacja/bezpieczenstwo/README.md` |
 | Prywatność | logi bez treści i danych osobowych; poczta do modeli AI tylko na żądanie, tryb lokalny | ADR-0024 |
-| Jakość | pokrycie ≥ 95% linii i gałęzi w CI; E2E na żywym stosie | bramki w CI, E2E 19/19 |
+| Jakość | pokrycie ≥ 95% linii i gałęzi; E2E na żywym stosie | bramka lokalna wydania (ADR-0038); scenariusze E2E w `dokumentacja/testy-e2e.md` |
 | Wydajność | przyjęcie poczty ≥ 30 wiad./s na hoście; p95 stron < 500 ms | `dokumentacja/wydajnosc/` (39,9 wiad./s; p95 35 ms) |
-| Dostępność | RPO 1 h, RTO 30 min; test odtworzenia | `dokumentacja/dr.md`, `dokumentacja/wydajnosc/odtworzenie.md` |
+| Dostępność | brak kopii zapasowych produkcji (decyzja właściciela); powrót do poprzedniej wersji aplikacji jednym poleceniem | `dokumentacja/dr.md` |
 | Dostępność cyfrowa | WCAG 2.2 AA (kontrast sprawdzany automatycznie, nawigacja klawiaturą) | design system |
 
 ## Miary sukcesu

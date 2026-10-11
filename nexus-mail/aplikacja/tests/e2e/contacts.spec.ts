@@ -5,9 +5,9 @@ import { createUser } from './accounts';
 test('suggests a recipient from the address book', async ({ page }) => {
   const user = await createUser();
   await page.goto('/');
-  await page.getByLabel('Adres e-mail').fill(user.email);
+  await page.getByLabel('Adres e-mail').fill(user.login);
   await page.getByLabel('Hasło').fill(user.password);
-  await page.getByRole('button', { name: 'Dalej' }).click();
+  await page.getByRole('button', { name: 'Zaloguj się' }).click();
   await expect(page.getByRole('navigation', { name: 'Foldery' })).toBeVisible();
 
   // The card is created the way the contacts view will: ContactCard/set through the BFF.
@@ -66,9 +66,9 @@ test('suggests a recipient from the address book', async ({ page }) => {
 test('adds, finds and removes a contact from the contacts panel', async ({ page }) => {
   const user = await createUser();
   await page.goto('/');
-  await page.getByLabel('Adres e-mail').fill(user.email);
+  await page.getByLabel('Adres e-mail').fill(user.login);
   await page.getByLabel('Hasło').fill(user.password);
-  await page.getByRole('button', { name: 'Dalej' }).click();
+  await page.getByRole('button', { name: 'Zaloguj się' }).click();
   await page.getByRole('button', { name: 'Kontakty' }).click();
   const panel = page.getByRole('dialog', { name: 'Kontakty' });
   await expect(panel.getByText('Brak kontaktów.')).toBeVisible();
