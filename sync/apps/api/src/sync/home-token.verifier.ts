@@ -12,6 +12,7 @@ import {
   HOME_ACCESS_TOKEN_TYPE,
   HOME_SYNC_AUDIENCE,
   HOME_SYNC_SCOPE,
+  PLAN_REQUEST_TIMEOUT_MS,
   type HomeClient,
 } from '../home/home.client.js';
 import type { HomeLinks } from '../home/home-links.js';
@@ -34,6 +35,7 @@ interface CachedPlan {
  */
 export class HomeAwareJwtVerifier extends JwtVerifier {
   private readonly plans = new Map<string, CachedPlan>();
+  private readonly refreshing = new Map<string, Promise<CachedPlan>>();
 
   constructor(
     options: ConstructorParameters<typeof JwtVerifier>[0], // bramka: bez-mutacji — index into a type, not a value
@@ -75,29 +77,53 @@ export class HomeAwareJwtVerifier extends JwtVerifier {
   }
 
   /**
-   * Plan and limits of the account from Home (`/api/dostep/ja`), kept for a minute per `sub`. When
-   * Home does not answer, the account is treated as `free` for ten seconds: no Sync request depends
-   * on a plan limit, so a lookup failure must not stop Sync.
+   * Plan and limits of the account from Home (`/api/dostep/ja`), kept for a minute per `sub`. A
+   * stale entry is returned at once and refreshed in the background, with one request in flight per
+   * `sub`, so a slow Home never delays token verification. Only an account without any entry waits
+   * for the lookup, and only for `PLAN_REQUEST_TIMEOUT_MS`. When Home does not answer, the previous
+   * entry stays (or `free` when there is none) for ten seconds: no Sync request depends on a plan
+   * limit, so a lookup failure must not stop Sync.
    */
   private async planOf(sub: string, token: string): Promise<CachedPlan> {
-    const now = Date.now();
     const cached = this.plans.get(sub);
-    if (cached && cached.until > now) return cached;
-    let entry: CachedPlan;
+    if (cached && cached.until > Date.now()) return cached;
+    const refresh = this.refresh(sub, token, cached);
+    return cached ?? refresh;
+  }
+
+  private refresh(
+    sub: string,
+    token: string,
+    previous: CachedPlan | undefined,
+  ): Promise<CachedPlan> {
+    const running = this.refreshing.get(sub);
+    if (running) return running;
+    const started = this.lookup(token, previous)
+      .then((entry) => {
+        this.plans.delete(sub);
+        this.plans.set(sub, entry);
+        if (this.plans.size > PLAN_CACHE_SIZE) this.plans.delete(this.plans.keys().next().value!);
+        return entry;
+      })
+      .finally(() => this.refreshing.delete(sub));
+    this.refreshing.set(sub, started);
+    return started;
+  }
+
+  /** Never rejects: a failed lookup keeps the previous entry for a short time. */
+  private async lookup(token: string, previous: CachedPlan | undefined): Promise<CachedPlan> {
+    const now = Date.now();
     try {
-      const access = await this.home.accessOfToken(token);
-      entry = {
+      const access = await this.home.accessOfToken(token, PLAN_REQUEST_TIMEOUT_MS);
+      return {
         plan: planId(access.plan),
         limits: planLimits(access.plan, access.limity),
         until: now + PLAN_TTL_MS,
       };
     } catch {
-      entry = { plan: 'free', limits: planLimits('free'), until: now + PLAN_FAILURE_TTL_MS };
+      const kept = previous ?? { plan: 'free', limits: planLimits('free'), until: 0 };
+      return { ...kept, until: now + PLAN_FAILURE_TTL_MS };
     }
-    this.plans.delete(sub);
-    this.plans.set(sub, entry);
-    if (this.plans.size > PLAN_CACHE_SIZE) this.plans.delete(this.plans.keys().next().value!);
-    return entry;
   }
 
   private issuerOf(token: string): string | undefined {
