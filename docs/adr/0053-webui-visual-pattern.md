@@ -26,8 +26,8 @@ i `prefers-color-scheme: dark`. Strona ostrzeżenia ochrony była wbudowanym kod
    końcu gradientu nie spełnia 4,5:1). Dotyczy też przycisku wysyłania w asystencie i na nowej karcie.
 5. **Ostrzeżenie ochrony jest stroną WebUI** `chrome://protection-warning/?url=<adres>` (wyświetlaną jako
    `nexus://protection-warning`). Blokada w głównej ramce przerywa nawigację i otwiera tę stronę w karcie; ramki
-   podrzędne są tylko blokowane. Przyciski: „Wróć” (wstecz albo nowa karta), „Przejdź mimo to” (wyjątek dla hosta do
-   zamknięcia przeglądarki, `NexusProtectionService::AllowHost`), „Zgłoś błąd” (`POST /protection/report` serwera
+   podrzędne są tylko blokowane. Przyciski: „Wróć” (wstecz albo nowa karta), „Przejdź mimo to” (wyjątek dla hosta w danym profilu do
+   zamknięcia profilu; okno incognito ma własny wyjątek, `NexusProtectionService::AllowHost`), „Zgłoś błąd” (`POST /protection/report` serwera
    aktualizacji z samą nazwą hosta). Serwer zapisuje zgłoszenie do katalogu przyjęć (`threats/`).
 6. **Strona ustawień może łączyć się z usługami Nexus** (lista dozwolonych stron sieci, ADR-0035), bo czyta plan
    konta (`/api/nexus-one/uprawnienia`, przy starcie i co 15 minut). CSP `connect-src` nadal ogranicza ją do usług

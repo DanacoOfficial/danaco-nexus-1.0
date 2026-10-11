@@ -9,7 +9,6 @@
 #include <optional>
 #include <string>
 
-#include "base/containers/flat_set.h"
 #include "base/files/file_path.h"
 #include "base/functional/callback.h"
 #include "base/memory/raw_ref.h"
@@ -22,6 +21,7 @@
 class PrefService;
 
 namespace content {
+class BrowserContext;
 class NavigationThrottleRegistry;
 }
 
@@ -64,10 +64,12 @@ class NexusProtectionService {
   // Replaces the list (tests).
   void SetListForTesting(std::string_view text);
 
-  // Hosts the user chose to open despite the warning; the exception lasts
-  // until the browser closes.
-  void AllowHost(std::string_view host);
-  bool IsAllowed(std::string_view host) const;
+  // Hosts the user chose to open despite the warning. An exception belongs to
+  // one profile (an incognito profile has its own) and lasts until that
+  // profile closes.
+  void AllowHost(content::BrowserContext* context, std::string_view host);
+  bool IsAllowed(const content::BrowserContext* context,
+                 std::string_view host) const;
 
   // Tells the update server that `host` is wrongly on the list; `done`
   // receives whether the server accepted the report. The report carries the
@@ -90,7 +92,6 @@ class NexusProtectionService {
   base::RepeatingTimer refresh_timer_;
   std::unique_ptr<network::SimpleURLLoader> loader_;
   std::unique_ptr<network::SimpleURLLoader> report_loader_;
-  base::flat_set<std::string, std::less<>> allowed_hosts_;
   base::WeakPtrFactory<NexusProtectionService> weak_factory_{this};
 };
 
