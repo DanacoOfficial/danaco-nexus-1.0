@@ -271,7 +271,7 @@ def test_program_podany_pelna_sciezka(harness: ToolHarness) -> None:
     wynik = wywolaj(harness, "run_program", polecenie="/usr/bin/bash", argumenty=skrypt)
     assert wynik.files[0].path.read_text(encoding="utf-8").strip() == "."
     with pytest.raises(ToolError, match="/danaco-nexus/danaco-programs"):
-        konfiguracja = "/danaco-nexus/danaco-config/secrets/danaco-nexus-1.0/nexus/production/nexus.env"
+        konfiguracja = "/etc/danaco/secrets/danaco-nexus-1.0/nexus/production/nexus.env"
         wywolaj(harness, "run_program", polecenie=konfiguracja)
     with pytest.raises(ToolError, match="Nie ma programu"):
         wywolaj(harness, "run_program", polecenie="/danaco-nexus/danaco-programs/nie-ma-takiego")

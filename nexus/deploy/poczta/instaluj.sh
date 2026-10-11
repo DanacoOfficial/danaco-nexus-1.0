@@ -18,7 +18,7 @@
 #     wpis poczta.json tylko zgłasza. Polecenia stalwart i stalwart-cli i tak są w UKRYTE
 #     w programy_serwera.py (W3c pkt 7).
 #  2. Konto danaco-poczta musi istnieć (zakłada W1). Katalogi /danaco-nexus/danaco-mail/server/{data,logs}
-#     (danaco-poczta, 0700), katalogi sekretów /danaco-nexus/danaco-config/secrets/danaco-mail/{,tls,hasla}
+#     (danaco-poczta, 0700), katalogi sekretów /etc/danaco/secrets/danaco-mail/{,tls,hasla}
 #     (root, 0711) i app/config.json z magazynem (root, 0644).
 #  3. Jednostki danaco-poczta.service, danaco-poczta-cert.path/.service/.timer i danaco-poczta-logi.
 #     service/.timer do /etc/systemd/system/, skrypt /usr/local/sbin/danaco-poczta-cert;
@@ -58,7 +58,7 @@ SHA_CLI=e2bb054509aaac311f13ff4f9e09c38c607195de2e9735cf84cfc6ee4776a5a2
 PROGRAMY=/danaco-nexus/danaco-programs
 STALWART=/danaco-nexus/danaco-mail/server/app
 POCZTA=/danaco-nexus/danaco-mail/server
-SEKRETY=/danaco-nexus/danaco-config/secrets/danaco-mail
+SEKRETY=/etc/danaco/secrets/danaco-mail
 KONTO=danaco-poczta
 JEDNOSTKI=/etc/systemd/system
 SBIN=/usr/local/sbin

@@ -8,7 +8,7 @@
 # NEXUS_PROJEKT_DIR i NEXUS_SEKRETY_DIR zmieniają korzenie.
 
 NEXUS_PROJEKT_DIR="${NEXUS_PROJEKT_DIR:-/danaco-nexus/danaco-projects/danaco-nexus-1.0}"
-NEXUS_SEKRETY_DIR="${NEXUS_SEKRETY_DIR:-/danaco-nexus/danaco-config/secrets/danaco-nexus-1.0/nexus}"
+NEXUS_SEKRETY_DIR="${NEXUS_SEKRETY_DIR:-/etc/danaco/secrets/danaco-nexus-1.0/nexus}"
 if [ -d "$NEXUS_PROJEKT_DIR/environments/production/nexus" ]; then
     NEXUS_UKLAD_PROJEKTU=1
 else
