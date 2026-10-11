@@ -921,6 +921,21 @@
       <message name="IDS_NEXUS_ASSISTANT_UPLOADING" desc="Shown while a file or an open PDF is being put in Nexus Cloud for the assistant.">
         Handing the document to Nexus
       </message>
+      <message name="IDS_NEXUS_ASSISTANT_REMEMBER" desc="Button that sends the open page to Nexus to be kept in the user&#x27;s knowledge base.">
+        Remember in Nexus
+      </message>
+      <message name="IDS_NEXUS_ASSISTANT_REMEMBER_PROMPT" desc="Request sent to Nexus together with the open page.">
+        Save this page to my knowledge base and confirm briefly.
+      </message>
+      <message name="IDS_NEXUS_ASSISTANT_SAVE_TO_FILES" desc="Button that saves the open page as a file in Nexus Cloud.">
+        Save page in Files
+      </message>
+      <message name="IDS_NEXUS_ASSISTANT_ADD_TO_CALENDAR" desc="Button that opens the Nexus calendar with a new event about the open page.">
+        Add to calendar
+      </message>
+      <message name="IDS_NEXUS_ASSISTANT_OPEN_IN_NEXUS" desc="Button that opens the current conversation in the Nexus app.">
+        Open in Nexus
+      </message>
     </messages>
   </release>
 </grit>

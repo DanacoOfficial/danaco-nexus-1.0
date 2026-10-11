@@ -7,7 +7,7 @@ export const ATTACHMENTS_FOLDER = '/Nexus One';
 export const DOCUMENT_TYPES =
   '.pdf,.doc,.docx,.odt,.rtf,.txt,.md,.csv,.xls,.xlsx,.ods,.ppt,.pptx,.odp';
 
-const FALLBACK_NAME = 'document.pdf';
+const FALLBACK_NAME = 'document';
 
 function unescapeName(raw: string): string {
   try {
@@ -18,12 +18,16 @@ function unescapeName(raw: string): string {
 }
 
 /** A name fit for one Cloud path segment; the address of a PDF may hold anything. */
-export function safeFileName(raw: string): string {
+export function safeSegment(raw: string): string {
   const name = [...unescapeName(raw)]
     .map((char) => (char.charCodeAt(0) < 32 || char === '/' || char === '\\' ? ' ' : char))
     .join('')
     .trim();
-  if (!name || name === '.' || name === '..') return FALLBACK_NAME;
+  return !name || name === '.' || name === '..' ? FALLBACK_NAME : name;
+}
+
+export function safeFileName(raw: string): string {
+  const name = safeSegment(raw);
   return /\.pdf$/i.test(name) ? name : `${name}.pdf`;
 }
 
@@ -32,9 +36,10 @@ export function fileFromActive(active: ActiveFile): File {
   return new File([bytes], safeFileName(active.name), { type: active.mimeType });
 }
 
-export async function putInCloud(cloud: NexusCloud, file: File): Promise<string> {
-  await cloud.ensureFolder(ATTACHMENTS_FOLDER);
-  const path = `${ATTACHMENTS_FOLDER}/${file.name}`;
+export async function putInCloud(cloud: NexusCloud, file: File, folder = ATTACHMENTS_FOLDER) {
+  if (folder !== ATTACHMENTS_FOLDER) await cloud.ensureFolder(ATTACHMENTS_FOLDER);
+  await cloud.ensureFolder(folder);
+  const path = `${folder}/${file.name}`;
   await cloud.upload(file, path);
   return path;
 }

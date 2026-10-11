@@ -19,6 +19,7 @@ import { nextEvents, type CalendarToday } from '../../nexus-calendar.js';
 import { NexusCloud, saveBlob, type CloudEntry, type CloudQuota } from '../../nexus-cloud.js';
 import { authorizedFetch } from '../../services.js';
 import { ATTACHMENTS_FOLDER } from '../../document-attachments.js';
+import { addressToOpen } from '../../nexus-links.js';
 import { fileBadge } from '../../ui/file-badge.js';
 import { hostOf, tileColour } from '../../ui/site-tile.js';
 
@@ -266,9 +267,15 @@ export class NexusNewTabApp extends LitElement {
       this.sync = undefined;
       this.quota = undefined;
     }
-    const ask = new URLSearchParams(this.query()).get('ask')?.trim();
-    if (ask) {
+    const search = this.query();
+    const open = addressToOpen(search);
+    const ask = new URLSearchParams(search).get('ask')?.trim();
+    if (open) {
       this.clearQuery();
+      await this.bridge.openUrl(open).catch(() => undefined);
+    }
+    if (ask) {
+      if (!open) this.clearQuery();
       this.mode = 'ask';
       this.draft = ask;
       await this.submit();

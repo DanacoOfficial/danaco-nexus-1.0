@@ -282,6 +282,11 @@ inline constexpr webui::LocalizedString kNexusWebUIStrings[] = {
     {"warningReportFailed", IDS_NEXUS_PROTECTION_WARNING_REPORT_FAILED},
     {"warningNoSite", IDS_NEXUS_PROTECTION_WARNING_NO_SITE},
     {"assistantUploading", IDS_NEXUS_ASSISTANT_UPLOADING},
+    {"assistantRemember", IDS_NEXUS_ASSISTANT_REMEMBER},
+    {"assistantRememberPrompt", IDS_NEXUS_ASSISTANT_REMEMBER_PROMPT},
+    {"assistantSaveToFiles", IDS_NEXUS_ASSISTANT_SAVE_TO_FILES},
+    {"assistantAddToCalendar", IDS_NEXUS_ASSISTANT_ADD_TO_CALENDAR},
+    {"assistantOpenInNexus", IDS_NEXUS_ASSISTANT_OPEN_IN_NEXUS},
 };
 
 }  // namespace nexus
