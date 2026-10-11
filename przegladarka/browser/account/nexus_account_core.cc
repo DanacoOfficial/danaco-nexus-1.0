@@ -317,8 +317,10 @@ void NexusAccountCore::ProcessQueue() {
   if (refreshing_ || queue_.empty() || !params_.sealer->IsReady()) {
     return;
   }
-  // A token cached by an earlier refresh answers its waiting requests.
-  const std::string& resource = queue_.front().resource;
+  // A token cached by an earlier refresh answers its waiting requests. The
+  // resource is copied: std::erase_if moves the elements, and a reference to
+  // the front one would change while the predicate still compares with it.
+  const std::string resource = queue_.front().resource;
   auto cached = access_tokens_.find(resource);
   if (cached != access_tokens_.end() &&
       cached->second.second > base::Time::Now()) {
