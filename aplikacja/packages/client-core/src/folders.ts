@@ -1,4 +1,10 @@
-import type { Mailbox, MailboxRole } from '@nexus-mail/jmap-client';
+import {
+  type Mailbox,
+  type MailboxRole,
+  NOTES_MAILBOX,
+  SETTINGS_MAILBOX,
+  TEMPLATES_MAILBOX,
+} from '@nexus-mail/jmap-client';
 import type { ClientMessageKey } from './messages.js';
 
 export interface FolderEntry {
@@ -42,10 +48,19 @@ export function folderLabelKey(role: MailboxRole | null): ClientMessageKey | nul
   return role ? LABELS[role] : null;
 }
 
+/** Folders that keep the data of the apps (notes, settings, templates); they are never listed as mail folders. */
+export const HIDDEN_FOLDERS: readonly string[] = [NOTES_MAILBOX, SETTINGS_MAILBOX, TEMPLATES_MAILBOX];
+
 /** The folder tree flattened for a list: top-level system folders first, then the person's folders, children below parents. */
 export function folderEntries(mailboxes: readonly Mailbox[]): FolderEntry[] {
   const children = new Map<string | null, Mailbox[]>();
+  const hidden = new Set(
+    mailboxes
+      .filter((mailbox) => mailbox.parentId === null && HIDDEN_FOLDERS.includes(mailbox.name))
+      .map((mailbox) => mailbox.id),
+  );
   for (const mailbox of mailboxes) {
+    if (hidden.has(mailbox.id) || (mailbox.parentId !== null && hidden.has(mailbox.parentId))) continue;
     const siblings = children.get(mailbox.parentId) ?? [];
     siblings.push(mailbox);
     children.set(mailbox.parentId, siblings);

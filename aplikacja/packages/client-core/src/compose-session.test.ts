@@ -1,4 +1,4 @@
-import type { Identity } from '@nexus-mail/jmap-client';
+import { type Identity, JmapNetworkError } from '@nexus-mail/jmap-client';
 import { describe, expect, it, vi } from 'vitest';
 import { emptyFields } from './composer.js';
 import { AUTOSAVE_DELAY_MS, ComposeSession, mimeFromName } from './compose-session.js';
@@ -158,6 +158,64 @@ describe('ComposeSession', () => {
     session.dispose();
     session.update({ subject: 'y' });
     expect(listener).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('ComposeSession without a connection', () => {
+  const offline = () => new JmapNetworkError(new Error('offline'));
+
+  function withQueue() {
+    const made = setup();
+    const queue = { keep: vi.fn(() => Promise.resolve()), drop: vi.fn(() => Promise.resolve()) };
+    const session = new ComposeSession({ ...made.deps, queue }, { ...emptyFields('id1'), to: 'ola@x.pl', subject: 'T' });
+    return { ...made, session, queue };
+  }
+
+  it('keeps a message that could not be sent in the outbox and reports it as queued', async () => {
+    const { session, composer, queue } = withQueue();
+    composer.send.mockRejectedValueOnce(offline());
+    expect(await session.send()).toBe(true);
+    expect(session.status).toBe('queued');
+    expect(queue.keep).toHaveBeenCalledWith(expect.objectContaining({ kind: 'send' }));
+  });
+
+  it('keeps a scheduled message with the moment it is to be released', async () => {
+    const { session, composer, queue } = withQueue();
+    composer.send.mockRejectedValueOnce(offline());
+    await session.send(new Date(Date.UTC(2026, 9, 12, 8)));
+    expect(queue.keep).toHaveBeenCalledWith(expect.objectContaining({ sendAt: '2026-10-12T08:00:00.000Z' }));
+  });
+
+  it('keeps the draft instead of failing when the autosave has no connection', async () => {
+    const { session, composer, queue } = withQueue();
+    composer.saveDraft.mockRejectedValueOnce(offline());
+    await session.saveNow();
+    expect(session.status).toBe('queued');
+    expect(queue.keep).toHaveBeenCalledWith(expect.objectContaining({ kind: 'draft' }));
+  });
+
+  it('forgets what was kept when the message goes out or is discarded', async () => {
+    const { session, queue } = withQueue();
+    await session.send();
+    expect(queue.drop).toHaveBeenCalledTimes(1);
+    await session.discard();
+    expect(queue.drop).toHaveBeenCalledTimes(2);
+  });
+
+  it('shows the error when the outbox itself refuses', async () => {
+    const { session, composer, queue } = withQueue();
+    composer.send.mockRejectedValueOnce(offline());
+    queue.keep.mockRejectedValueOnce(new Error('disk full'));
+    expect(await session.send()).toBe(false);
+    expect(session.status).toBe('failed');
+  });
+
+  it('is an error of the screen when there is no outbox', async () => {
+    const { session, composer } = setup();
+    composer.send.mockRejectedValueOnce(offline());
+    session.update({ to: 'ola@x.pl' });
+    expect(await session.send()).toBe(false);
+    expect(session.status).toBe('failed');
   });
 });
 
