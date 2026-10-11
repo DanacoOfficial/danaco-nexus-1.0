@@ -67,7 +67,8 @@ export function Image({
   source: unknown;
   accessible?: boolean;
 }) {
-  const uri = typeof source === 'object' && source !== null && 'uri' in source ? String(source.uri) : String(source);
+  const uri =
+    typeof source === 'object' && source !== null && 'uri' in source ? String(source.uri) : String(source);
   return <img alt={accessible === false ? '' : (accessibilityLabel ?? '')} data-source={uri} />;
 }
 

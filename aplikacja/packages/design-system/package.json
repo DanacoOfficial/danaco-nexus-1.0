@@ -27,7 +27,8 @@
     "build": "node scripts/build-tokens.mjs && tsc -p tsconfig.build.json && tsc -p tsconfig.native.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "storybook": "storybook dev --host 127.0.0.1 --port 13106 --no-open",
-    "build-storybook": "storybook build --output-dir storybook-static"
+    "build-storybook": "storybook build --output-dir storybook-static",
+    "test:visual": "playwright test -c playwright.visual.config.ts"
   },
   "devDependencies": {
     "@storybook/react-vite": "10.6.0",
@@ -48,8 +49,12 @@
     "react-native": ">=0.86.0"
   },
   "peerDependenciesMeta": {
-    "react-dom": { "optional": true },
-    "react-native": { "optional": true }
+    "react-dom": {
+      "optional": true
+    },
+    "react-native": {
+      "optional": true
+    }
   },
   "dependencies": {
     "@tanstack/react-virtual": "3.14.13"
