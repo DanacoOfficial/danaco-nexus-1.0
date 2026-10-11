@@ -143,6 +143,47 @@ describe('proxyAdmin', () => {
     expect(await reach('PUT', `organizations/${ORG}/retention`)).toBe(204);
   });
 
+  it('allows the DNS wizard, reports, limits, mailbox management and platform paths, and nothing around them', async () => {
+    const reach = async (method: string, path: string) =>
+      (
+        await proxyAdmin(
+          new Request(`${ORIGIN}/api/admin/x`, { method, headers: csrf }),
+          path,
+          context({}, new Response(null, { status: 204 })).value,
+        )
+      ).status;
+    const org = `organizations/${ORG}`;
+    const user = '1c2d3e4f-5a6b-4c7d-8e9f-0a1b2c3d4e5f';
+    expect(await reach('GET', `${org}/domains/a.example/dns`)).toBe(204);
+    expect(await reach('POST', `${org}/domains/a.example/verify`)).toBe(204);
+    expect(await reach('POST', `${org}/domains/a.example/dkim/rotate`)).toBe(204);
+    expect(await reach('DELETE', `${org}/domains/a.example`)).toBe(204);
+    expect(await reach('GET', `${org}/domains/a.example/reports/dmarc`)).toBe(204);
+    expect(await reach('GET', `${org}/domains/a.example/reports/tls`)).toBe(204);
+    expect(await reach('GET', `${org}/domains/a.example/reports/other`)).toBe(404);
+    expect(await reach('PUT', `${org}/domains/a.example/verify`)).toBe(404);
+    expect(await reach('DELETE', `${org}/domains/.../dns`)).toBe(404);
+    expect(await reach('GET', `${org}/domains/.a.example/dns`)).toBe(404);
+    expect(await reach('GET', `${org}/limits`)).toBe(204);
+    expect(await reach('PUT', `${org}/limits`)).toBe(204);
+    expect(await reach('DELETE', `${org}/limits`)).toBe(404);
+    expect(await reach('GET', 'mailboxes/m1/limits')).toBe(204);
+    expect(await reach('PUT', 'mailboxes/m1/limits')).toBe(204);
+    expect(await reach('DELETE', 'mailboxes/m1')).toBe(204);
+    expect(await reach('DELETE', 'mailboxes/../x')).toBe(404);
+    expect(await reach('POST', `${org}/users/${user}/mailboxes`)).toBe(204);
+    expect(await reach('GET', 'platform/monitoring')).toBe(204);
+    expect(await reach('GET', 'platform/audit')).toBe(204);
+    expect(await reach('GET', 'platform/queue')).toBe(204);
+    expect(await reach('DELETE', 'platform/queue/q1')).toBe(204);
+    expect(await reach('GET', 'platform/admins')).toBe(204);
+    expect(await reach('PUT', 'platform/admins/ops')).toBe(204);
+    expect(await reach('DELETE', 'platform/admins/ops')).toBe(204);
+    expect(await reach('PUT', 'platform/admins/..')).toBe(404);
+    expect(await reach('POST', 'platform/queue')).toBe(404);
+    expect(await reach('GET', 'platform/secrets')).toBe(404);
+  });
+
   it('refuses unknown paths, cross-site writes and missing sessions', async () => {
     expect(
       (await proxyAdmin(new Request(`${ORIGIN}/api/admin/x`), 'internal/secrets', context().value)).status,
@@ -220,6 +261,7 @@ describe('runtime and handlers', () => {
         publicUrl: ORIGIN,
       },
       adminApiUrl: 'http://127.0.0.1:13004',
+      homeAccountUrl: 'https://home.example.com/konto',
       publicOrigin: ORIGIN,
       fetch: fetchImpl as typeof fetch,
     });
@@ -249,6 +291,7 @@ describe('runtime and handlers', () => {
       expect(runtime()).toBe(first);
       expect(first.auth.scope).toBeUndefined();
       expect(first.publicOrigin).toBe(ORIGIN);
+      expect(first.homeAccountUrl).toBe('https://home.example.com/konto');
       (first.auth.sessions as unknown as { kv: { disconnect: () => void } }).kv.disconnect();
     } finally {
       process.env = environment;

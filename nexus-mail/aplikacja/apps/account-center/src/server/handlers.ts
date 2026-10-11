@@ -1,5 +1,6 @@
 import { authRoutes, crossSiteRejected, readCookie } from '@nexus-mail/bff';
 import { COOKIES } from './cookies';
+import { DEVICE_COOKIE, deviceId } from './device';
 import { z } from 'zod';
 import {
   CenterError,
@@ -60,7 +61,7 @@ const session = (request: Request) => readCookie(request.headers.get('cookie'), 
 
 /** `GET /api/mailboxes` — the signed-in person's mailboxes and the domains offered to them. */
 export function mailboxes(request: Request): Promise<Response> {
-  const { mailboxes: context, domains: offered, webmailUrl, homeAccountUrl } = runtime();
+  const { mailboxes: context, domains: offered, webmailUrl, homeAccountUrl, homeSecurityUrl } = runtime();
   return guarded(async () => {
     const sessionId = session(request);
     const owned = (await domains(context, sessionId, { kind: 'list' })) as {
@@ -73,6 +74,7 @@ export function mailboxes(request: Request): Promise<Response> {
       domains: [...offered, ...owned.filter((domain) => domain.verified).map((domain) => domain.name)],
       webmailUrl,
       homeAccountUrl,
+      homeSecurityUrl,
     };
   });
 }
@@ -163,7 +165,7 @@ export async function domainRoute(request: Request, name?: string, verify = fals
 
 /** `POST /api/mailboxes` — creates a mailbox for the signed-in person. */
 export async function create(request: Request): Promise<Response> {
-  const { mailboxes: context, publicOrigin, counters } = runtime();
+  const { mailboxes: context, publicOrigin, counters, deviceKey } = runtime();
   if (crossSiteRejected(request, publicOrigin))
     return problem(403, 'cross-site', 'Cross-site request refused');
   const parsed = CreateSchema.safeParse(await request.json().catch(() => null));
@@ -171,9 +173,13 @@ export async function create(request: Request): Promise<Response> {
   // Limits count attempts, successful or not, so guessing addresses cannot be used to probe.
   const ip = clientAddress(request);
   const sessionId = session(request) ?? 'anonymous';
+  const device = deviceId(deviceKey, readCookie(request.headers.get('cookie'), DEVICE_COOKIE));
   const allowed =
     (await consume(counters, CREATE_LIMITS.ip, ip)) &&
-    (await consume(counters, CREATE_LIMITS.session, sessionId));
+    (await consume(counters, CREATE_LIMITS.session, sessionId)) &&
+    (device
+      ? await consume(counters, CREATE_LIMITS.device, device)
+      : await consume(counters, CREATE_LIMITS.unrecognizedDevice, ip));
   if (!allowed) return problem(429, 'rate-limited', 'Too many new mailboxes. Try again tomorrow.');
   return guarded(() => createMailbox(context, session(request), parsed.data));
 }
