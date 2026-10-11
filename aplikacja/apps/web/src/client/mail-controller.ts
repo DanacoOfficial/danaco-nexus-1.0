@@ -87,7 +87,7 @@ export class MailController {
 
   private fail(error: unknown): void {
     if (error instanceof JmapNetworkError) this.update({ online: false, loading: false });
-    else this.update({ error: error instanceof Error ? error.message : String(error), loading: false });
+    else this.update({ error: 'failed', loading: false });
   }
 
   async start(): Promise<void> {

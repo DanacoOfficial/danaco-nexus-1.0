@@ -59,7 +59,7 @@ export class PushRegistrar {
     this.delayMs = options.delayMs ?? 1000;
     this.sleep =
       options.sleep ?? ((milliseconds) => new Promise((resolve) => setTimeout(resolve, milliseconds)));
-    this.types = options.types ?? ['Email', 'CalendarEvent'];
+    this.types = options.types ?? ['EmailDelivery', 'CalendarEvent'];
   }
 
   async register(device: DeviceToken, deviceClientId: string): Promise<PushRegistration> {

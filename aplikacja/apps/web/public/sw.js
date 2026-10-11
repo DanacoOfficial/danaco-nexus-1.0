@@ -73,13 +73,13 @@ self.addEventListener('push', (event) => {
   const types =
     change && change.changed ? Object.values(change.changed).flatMap((states) => Object.keys(states)) : [];
   const calendar = types.includes('CalendarEvent');
+  if (!calendar && !types.includes('EmailDelivery')) return;
   event.waitUntil(
     self.clients.matchAll({ type: 'window' }).then((clients) => {
       if (clients.some((client) => client.focused)) return undefined;
       return self.registration.showNotification('Nexus Mail', {
         body: calendar ? 'Masz zmiany w kalendarzu.' : 'Masz nową pocztę.',
         tag: calendar ? 'nexus-calendar' : 'nexus-mail',
-        icon: '/icons/icon-192.png',
       });
     }),
   );
