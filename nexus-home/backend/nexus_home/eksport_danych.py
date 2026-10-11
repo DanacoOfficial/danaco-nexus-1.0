@@ -119,6 +119,6 @@ async def zbierz(database: Database, user: PortalUser) -> dict[str, Any]:
         ],
         "kredyty": {
             **saldo.mapa(),
-            "ksiega": await kredyty.historia(database, user.id, 200),
+            "ksiega": await kredyty.historia(database, user.id, None),
         },
     }
