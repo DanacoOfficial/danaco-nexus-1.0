@@ -15,21 +15,24 @@
 set -euo pipefail
 
 SPRAWDZ=0
-APLIKACJA=/danaco-nexus/danaco-projects/danaco-nexus-1.0/nexus
+# Układ katalogów etapów (environments/<production|staging>/nexus, pliki *.env w katalogu sekretów etapu)
+# z deploy/uklad.sh — ten sam, którego używa reszta skryptów deploy/.
+# shellcheck source=deploy/uklad.sh
+. "$(dirname "${BASH_SOURCE[0]}")/../uklad.sh"
 KONTO=danaco-nexus
-KONFIGURACJA="$APLIKACJA/przedsionek/konfiguracja/przedsionek.env"
-PRODUKCJA=("$APLIKACJA/produkcja/konfiguracja/nexus.env" "$APLIKACJA/produkcja/konfiguracja/produkcja.env")
-DANE="$APLIKACJA/przedsionek/dane"
+KONFIGURACJA="$(nexus_sekrety_etapu przedsionek)/przedsionek.env"
+PRODUKCJA=("$(nexus_sekrety_etapu produkcja)/nexus.env" "$(nexus_sekrety_etapu produkcja)/produkcja.env")
+DANE="$(nexus_dane_etapu przedsionek)"
 DANE_APLIKACJI=""
 PROFIL=""
 BAZA=nexus_przedsionek
-PG_GNIAZDO="$APLIKACJA/produkcja/dane/run"
+PG_GNIAZDO="$(nexus_dane_etapu produkcja)/run"
 PG_PORT=5433
 # PostgreSQL i Valkey usług samego Nexusa z /danaco-nexus/danaco-services, jak w deploy/chmura/konfiguracja.sh.
 PG_BIN=/danaco-nexus/danaco-services/postgresql/usr/lib/postgresql/18/bin
 PG_LIB=/danaco-nexus/danaco-services/postgresql/usr/lib/x86_64-linux-gnu
 KOLEKCJA=nexus_przedsionek
-VALKEY_GNIAZDO="$APLIKACJA/produkcja/dane/run/valkey.sock"
+VALKEY_GNIAZDO="$PG_GNIAZDO/valkey.sock"
 # Baza 0 to produkcja, 1 — pamięć podręczna i blokady Nextcloud (deploy/chmura/konfiguracja.sh),
 # a deploy/valkey/valkey.conf.szablon ma `databases 4`.
 VALKEY_BAZA=2
@@ -120,7 +123,7 @@ jako() {  # jako <konto> <polecenie…> — przez sudo tylko wtedy, gdy to inne 
   shift
   if [ "$JA" = "$kto" ]; then "$@"; else sudo -u "$kto" -- "$@"; fi
 }
-# Na nowym serwerze konfiguracja/ ma prawa 700 konta usług — wtedy czyta się ją jako to konto.
+# Katalog sekretów etapu (pliki *.env) czyta konto usług — gdy to inne konto niż bieżące, przez sudo.
 istnieje() { [ -e "$1" ] || jako "$KONTO" test -e "$1" 2>/dev/null; }
 czytaj() { if [ -r "$1" ]; then cat -- "$1"; else jako "$KONTO" cat -- "$1"; fi; }
 norm() { [ -z "$1" ] || realpath -m -- "$1"; }
@@ -395,7 +398,7 @@ sprawdz_profil() {
 }
 
 # Dopisuje wejście na koniec pliku zmiennych, z zachowaniem właściciela i praw. Nowy plik
-# zakłada właściciel katalogu z prawami 600 (na nowym serwerze konfiguracja/ ma konto usług).
+# zakłada konto usług z prawami 600 (katalog sekretów etapu bywa własnością roota).
 dopisz_do_pliku() {
   local kto
   if [ -w "$1" ]; then
@@ -405,8 +408,13 @@ dopisz_do_pliku() {
   if istnieje "$1"; then
     kto="$(stat -c %U -- "$1" 2>/dev/null)" || kto="$KONTO"
   else
-    kto="$(stat -c %U -- "$(dirname -- "$1")")"
-    jako "$kto" install -m 600 /dev/null "$1"
+    # Katalog sekretów etapu bywa własnością roota — nowy plik dostaje konto usług przedsionka.
+    kto="$KONTO"
+    if [ "$JA" = "$KONTO" ]; then
+      install -m 600 /dev/null "$1"
+    else
+      sudo install -m 600 -o "$KONTO" -g "$(id -gn "$KONTO")" /dev/null "$1"
+    fi
   fi
   jako "$kto" tee -a -- "$1" >/dev/null
 }

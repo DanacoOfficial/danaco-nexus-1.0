@@ -65,6 +65,27 @@ def test_zmienna_nadpisuje_katalog_konfiguracji(monkeypatch: pytest.MonkeyPatch,
     assert uklad.katalog_konfiguracji("p/environments/production/nexus/data") == tmp_path / "sekrety"
 
 
+@pytest.mark.parametrize(
+    ("dane", "sekrety"),
+    [
+        ("p/environments/production/nexus/data", "/etc/danaco/secrets/danaco-nexus-1.0/nexus/production"),
+        ("p/environments/staging/nexus/data", "/etc/danaco/secrets/danaco-nexus-1.0/nexus/staging"),
+        # Poprzedni układ i katalog poza układem etapów: sekrety zostają w konfiguracji.
+        ("p/nexus/produkcja/dane", "p/nexus/produkcja/konfiguracja"),
+        ("dane/app", "dane/konfiguracja"),
+    ],
+)
+def test_katalog_sekretow_etapu(dane: str, sekrety: str, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.delenv("NEXUS_KONFIGURACJA_DIR", raising=False)
+    monkeypatch.delenv("NEXUS_SEKRETY_DIR", raising=False)
+    assert uklad.katalog_sekretow(Path(dane)) == Path(sekrety)
+
+
+def test_zmienna_nadpisuje_korzen_sekretow(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    monkeypatch.setenv("NEXUS_SEKRETY_DIR", str(tmp_path / "sekrety"))
+    assert uklad.katalog_sekretow("p/environments/staging/nexus/data") == tmp_path / "sekrety" / "staging"
+
+
 def test_uklad_projektu_ma_pierwszenstwo_przed_poprzednim(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
