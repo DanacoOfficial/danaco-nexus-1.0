@@ -756,7 +756,7 @@ def test_klienci_wersja_z_commita_manifest_i_podpis_warunkowy(repo: Path, tmp_pa
             ["bash", str(repo / "deploy" / "wydania" / "klienci.sh"), str(katalog)],
             capture_output=True,
             text=True,
-            env={**env, **dodatkowe},
+            env={**env, "NEXUS_SEKRETY_PRODUKCJI": str(tmp_path / "sekrety"), **dodatkowe},
             timeout=120,
             check=False,
         )
@@ -798,11 +798,31 @@ def test_klienci_wersja_z_commita_manifest_i_podpis_warunkowy(repo: Path, tmp_pa
         "nexus-rozszerzenie.zip",
     ]
     assert manifest["pominiete"] == []
+    # Znacznik „podpisany” dostają tylko instalator i APK: /pobierz nie serwuje ich bez niego.
+    assert {plik["nazwa"]: plik.get("podpisany", False) for plik in manifest["pliki"]} == {
+        "nexus-android.apk": True,
+        "nexus-desktop-setup.exe": True,
+        "nexus-rozszerzenie.zip": False,
+    }
     assert (z / "nexus-desktop-setup.exe").read_bytes() == b"MZ podpisany"
     wywolania = (tmp_path / "atrapy.log").read_text(encoding="utf-8")
     assert f"pulpit 1.0.{liczba}" in wywolania
     assert f"android  KLUCZE={klucze} kod={liczba}" in wywolania
     assert not (z / ".android").exists() and not (z / ".rozszerzenie").exists()
+
+    # Bez zmiennych: certyfikat i klucz z katalogu sekretów produkcji (jedyne miejsce podpisu).
+    sekrety = tmp_path / "sekrety"
+    (sekrety / "android-keystore").mkdir(parents=True)
+    (sekrety / "podpis-authenticode.pfx").write_bytes(b"pfx")
+    for nazwa in ("keystore.properties", "nexus-release.jks"):
+        (sekrety / "android-keystore" / nazwa).write_text("atrapa\n", encoding="utf-8")
+    z_sekretow = tmp_path / "z-sekretow"
+    wynik = klienci(z_sekretow)
+    assert "pominięty" not in wynik.stdout
+    wywolania = (tmp_path / "atrapy.log").read_text(encoding="utf-8")
+    assert f"android  KLUCZE={sekrety / 'android-keystore'} kod={liczba}" in wywolania
+    manifest = json.loads((z_sekretow / "MANIFEST.json").read_text(encoding="utf-8"))
+    assert manifest["pominiete"] == []
 
     # Wskazany, ale nieczytelny certyfikat albo klucz: konfiguracja zepsuta — błąd, nie pominięcie.
     wynik = klienci(tmp_path / "zly-pfx", kod=1, NEXUS_PODPIS_PFX=str(tmp_path / "brak.pfx"))

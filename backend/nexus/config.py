@@ -346,6 +346,9 @@ class Settings(BaseSettings):
     # /pobierz z klientów zbudowanych w wersji (<wersja>/pobieranie z MANIFEST.json, Z53) zamiast
     # z pobieranie_dir. Wyłączone do akceptacji nowych paczek (decyzje D04 i D22).
     pobieranie_z_wydania: bool = False
+    # Odciski certyfikatów podpisu aplikacji Android dla /.well-known/assetlinks.json: {pakiet: [odciski]}.
+    # Puste = assetlinks.json w katalogu konfiguracji etapu.
+    assetlinks_plik: Path | None = None
 
     @field_validator(
         "uzytkownicy_dir",
@@ -353,6 +356,7 @@ class Settings(BaseSettings):
         "nexus_cache_dir",
         "pobieranie_dir",
         "aktualizacje_desktop_dir",
+        "assetlinks_plik",
         mode="before",
     )
     @classmethod

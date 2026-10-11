@@ -18,6 +18,7 @@ Zespół Nexusa (programiści i agenci) oraz bramka wydań `deploy/wydania`.
 | `latest-yml.test.js` | test generatora `latest.yml` kanału aktualizacji | zespół (git) | tak |
 | `paths.test.js` | test ścieżek agenta | zespół (git) | tak |
 | `pobrane.test.js` | test pobranych plików | zespół (git) | tak |
+| `podpis-hak.test.js` | test haka podpisu Authenticode | zespół (git) | tak |
 | `powershellPolicy.test.js` | test zasad PowerShell | zespół (git) | tak |
 | `tools.test.js` | test narzędzi agenta | zespół (git) | tak |
 

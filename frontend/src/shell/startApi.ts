@@ -59,6 +59,7 @@ export const startApi = {
   // więc jego cofnięcie nie wyloguje przeglądarki, która go wydała.
   createDevice: (name: string, kind: DeviceKind) =>
     apiRequest<Device & { kind: DeviceKind; token: string }>("POST", "/api/urzadzenia", { name, kind, dla_innego_urzadzenia: true }),
+  nexusOne: () => apiRequest<{ polaczony: boolean }>("GET", "/api/urzadzenia/nexus-one"),
   revokeDevice: (id: string) => apiRequest<{ ok: boolean }>("DELETE", `/api/urzadzenia/${id}`),
 };
 

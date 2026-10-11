@@ -57,6 +57,7 @@ które przyjmują wyłącznie token.
 | `POST /api/nexus-one/chmura/dostep` | `nexus.cloud` | WebDAV własnego konta Nextcloud: login i hasło aplikacji urządzenia |
 | `GET /api/nexus-one/zasady-profilu` | `nexus.browser_policy` | rodzaj profilu i zasady Chromium; **bez 402** |
 | `GET /api/nexus-one/kalendarz/nastepne` | `nexus.calendar` | do 3 wydarzeń do końca dnia i liczba pozostałych |
+| `POST /api/nexus-one/kalendarz/wydarzenia` | `nexus.calendar`, aktywny plan | tworzy wydarzenie w domyślnym kalendarzu konta (akcja „Dodaj do kalendarza”, N-3) |
 
 ### Uprawnienia
 
@@ -158,6 +159,49 @@ curl -s "$W/api/nexus-one/zasady-profilu" -H "Authorization: Bearer $TOKEN"
 ```bash
 curl -s "$W/api/nexus-one/kalendarz/nastepne" -H "Authorization: Bearer $TOKEN"
 ```
+
+### Nowe wydarzenie (N-3)
+
+`POST /api/nexus-one/kalendarz/wydarzenia` (zakres `nexus.calendar`, aktywny plan) tworzy wydarzenie bez
+opuszczania przeglądarki; to alternatywa dla odnośnika z formularzem (niżej). Zakres `nexus.calendar` obejmuje
+odtąd odczyt (`kalendarz/nastepne`) **i** dodanie wydarzenia — umowa kont Nexus Home i tekst zgody dla
+`nexus.calendar` wymagają uzupełnienia o zapis (zmiana po stronie Home, poza tym repozytorium).
+
+```json
+{"tytul": "Artykuł do przeczytania", "poczatek": "2026-10-05T10:00:00+02:00",
+ "koniec": "2026-10-05T10:30:00+02:00", "miejsce": "", "opis": "https://example.com/a"}
+```
+
+- `tytul` 1–300 znaków, `poczatek` wymagany (ISO 8601: z godziną albo sama data = wydarzenie całodniowe),
+  `koniec` opcjonalny (bez niego wydarzenie trwa godzinę, całodniowe — dzień), `miejsce` do 500 i `opis` do 10 000
+  znaków. Początek i koniec muszą być tego samego rodzaju (oba z godziną i strefą, albo oba datami), a koniec nie
+  może być wcześniejszy niż początek — inaczej `422 {"detail", "pola": ["koniec"]}`.
+- Odpowiedź `201`, `Cache-Control: no-store`: `{"id", "tytul", "poczatek", "koniec", "miejsce"}`.
+- Kolejność sprawdzeń jak w pozostałych punktach: token (401), zakres (403), plan (402), dopiero potem treść (422).
+- Błędy kalendarza: `503 kalendarz_niedostepny` (chmura nieskonfigurowana), `502 kalendarz_niedostepny` (CalDAV nie odpowiedział).
+
+```bash
+curl -s -X POST "$W/api/nexus-one/kalendarz/wydarzenia" -H "Authorization: Bearer $TOKEN" \
+  -H 'Content-Type: application/json' -d '{"tytul": "Spotkanie", "poczatek": "2026-10-05T10:00:00+02:00"}'
+```
+
+### Przenikanie aplikacji: odnośniki między Nexusem a Nexus One (N-1, N-2)
+
+Lista akcji i podział zadań są w repozytorium Nexus One (`docs/integration/przenikanie-aplikacji.md`).
+Po stronie Nexusa:
+
+- **N-1, formularz z adresu.** `https://app.danaco-nexus.pl/m/kalendarz?nowe=1&tytul=<tytuł>&opis=<opis>` otwiera
+  w Kalendarzu formularz nowego wydarzenia z wypełnionym tytułem i opisem (adres strony). Parametry pochodzą z cudzej strony,
+  więc trafiają tylko do pól formularza: tytuł jest przycinany do 200 znaków, opis do 2000, znaki sterujące i
+  znaczniki kierunku tekstu są usuwane, a wydarzenie powstaje dopiero po „Dodaj”. Po otwarciu formularza parametry
+  znikają z adresu. Gdy konto nie ma kalendarza do zapisu, użytkownik dostaje komunikat zamiast formularza.
+- **N-2, „Otwórz w Nexus One”.** Przy odnośnikach http(s) w odpowiedziach asystenta, w podglądzie plików Markdown
+  (np. strony zapisane przez Nexus One w `/Nexus One/Strony/`) i w panelu źródła badań pojawia się odnośnik
+  `nexus://nexus-newtab/?open=<adres zakodowany>`. Widać go tylko, gdy `GET /api/urzadzenia/nexus-one` (sesja
+  przeglądarkowa, nie token) odpowiada `{"polaczony": true}`: konto ma aktywne hasło WebDAV urządzenia Nexus One
+  albo rozmowę z przeglądarki (`zrodlo: "nexus-one"`). Odnośnik działa na komputerze, na którym zarejestrowano
+  protokół `nexus://` (Linux: `build/linux/nexus-one.desktop`; Windows: do sprawdzenia, patrz dokument Nexus One).
+  Adresy inne niż http(s) nie dostają odnośnika.
 
 ### Rozmowy z przeglądarki
 
@@ -403,4 +447,11 @@ ani nie zakłada kont próbnych.
   procesu roboczego); do tego czasu jej identyfikator otwiera ją normalnie.
 - Bearer nie otwiera `/api/files`, więc przeglądarka nie wysyła własnych plików do rozmowy incognito; pliki
   wynikowe agenta działają.
-- Nie istnieje jeszcze `/.well-known/assetlinks.json` dla Androida.
+- `GET /.well-known/assetlinks.json` (bez logowania, `Cache-Control: public, max-age=3600`) podaje powiązania
+  aplikacji Android z domeną w formacie Digital Asset Links. Odcisk `pl.danaco.nexus` pochodzi z
+  `deploy/android/odcisk-certyfikatu.txt`; pozostałe pakiety, w tym `pl.danaco.nexusone`, z pliku
+  `assetlinks.json` w katalogu konfiguracji etapu (`NEXUS_ASSETLINKS_PLIK` zmienia ścieżkę):
+  `{"pl.danaco.nexusone": ["AA:BB:…"]}`, odcisk SHA-256 certyfikatu podpisu z dwukropkami albo bez, a przy rotacji
+  klucza lista kilku odcisków. Plik uzupełnia właściciel po dostarczeniu klucza Nexus One; bez wpisu pakiet nie
+  jest wymieniony, a błędny plik daje 404 (i wpis w dzienniku), nie częściową listę. Plik odpowiada na `app.danaco-nexus.pl`
+  (Caddy przekazuje całą domenę do API); inne domeny aplikacji wymagają tej samej trasy w Caddy.

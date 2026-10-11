@@ -10,6 +10,7 @@ import { ograniczonyRuch, ZnakRuchu, type MomentZnaku } from "../ruch";
 import { adresNaZywo, useOtwieraniePaneli } from "../shell/panele/kontekstPaneli";
 import { FileCard } from "./FileCard";
 import { AlertIcon, CheckIcon, ChevronIcon, Logo, MicIcon, ToolIcon } from "./icons";
+import { useNexusOne } from "../nexusOne";
 import { Markdown } from "./Markdown";
 import { ogloszenie } from "../ui/ObszarOgloszen";
 
@@ -350,11 +351,12 @@ function AgentItem({
 /** Elementy tury lub podagenta (rekurencyjnie – podagenci mogą mieć własne elementy). */
 function TurnItems({ items, live, onPreview }: { items: TurnItem[]; live: boolean; onPreview: Preview }) {
   const lastIndex = items.length - 1;
+  const nexusOne = useNexusOne();
   return (
     <>
       {items.map((item, index) => {
         if (item.kind === "text") {
-          return item.text ? <Markdown key={index} text={item.text} /> : null;
+          return item.text ? <Markdown key={index} text={item.text} nexusOne={nexusOne} /> : null;
         }
         if (item.kind === "thinking") {
           return <Thinking key={index} text={item.text} live={live && index === lastIndex} />;

@@ -22,7 +22,8 @@ Zespół Nexusa (programiści i agenci) oraz bramka wydań `deploy/wydania`.
 | `osv-scanner.toml` | wyjątki skanera podatności zależności | zespół (git) | tak |
 | `package-lock.json` | zamrożone wersje zależności npm (generuje npm) | zespół (git) | tak |
 | `package.json` | manifest pakietu npm: zależności i skrypty | zespół (git) | tak |
-| `podpisz.sh` | podpis instalatora | zespół (git) | tak |
+| `podpis-hak.js` | hak electron-builder `win.signtoolOptions.sign`: podpis aplikacji, elevate.exe, deinstalatora i instalatora | zespół (git) | tak |
+| `podpisz.sh` | podpis pliku PE osslsigncode (Authenticode) | zespół (git) | tak |
 
 ## Sprzątanie
 

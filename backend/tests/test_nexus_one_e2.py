@@ -486,3 +486,71 @@ def test_kalendarz_niedostepny(client: TestClient, home: AtrapaHome) -> None:
     client.app.state.calendar_transport = httpx.MockTransport(lambda _r: httpx.Response(500))
     odpowiedz = client.get("/api/nexus-one/kalendarz/nastepne", headers=_bearer(wydane))
     assert odpowiedz.status_code == 502 and odpowiedz.json()["kod"] == "kalendarz_niedostepny"
+
+
+# --- POST /api/nexus-one/kalendarz/wydarzenia ---
+
+NOWE = "/api/nexus-one/kalendarz/wydarzenia"
+
+
+def test_kalendarz_nowe_wydarzenie(client: TestClient, home: AtrapaHome) -> None:
+    wydane, owner, _ = _klient_z_planem(home, "premium")
+    caldav = FakeCalDAV(przedrostek_konta(owner))
+    client.app.state.calendar_transport = caldav.transport()
+    odpowiedz = client.post(
+        NOWE,
+        headers=_bearer(wydane),
+        json={
+            "tytul": "Artykuł do przeczytania",
+            "poczatek": "2026-10-05T10:00:00+02:00",
+            "koniec": "2026-10-05T10:30:00+02:00",
+            "opis": "https://example.com/a",
+        },
+    )
+    assert odpowiedz.status_code == 201, odpowiedz.text
+    dane = odpowiedz.json()
+    assert dane["tytul"] == "Artykuł do przeczytania" and dane["miejsce"] is None
+    assert dane["poczatek"].startswith("2026-10-05T10:00") and dane["koniec"].startswith("2026-10-05T10:30")
+    assert odpowiedz.headers["cache-control"] == "no-store"
+    zapisane = caldav.objects[f"{przedrostek_konta(owner)}personal"]
+    assert len(zapisane) == 1
+    tresc = next(iter(zapisane.values()))[0]
+    assert "SUMMARY:Artykuł do przeczytania" in tresc and "https://example.com/a" in tresc
+
+
+def test_kalendarz_nowe_wydarzenie_calodniowe_bez_konca(client: TestClient, home: AtrapaHome) -> None:
+    wydane, owner, _ = _klient_z_planem(home, "premium")
+    client.app.state.calendar_transport = FakeCalDAV(przedrostek_konta(owner)).transport()
+    odpowiedz = client.post(NOWE, headers=_bearer(wydane), json={"tytul": "Urlop", "poczatek": "2026-10-07"})
+    assert odpowiedz.status_code == 201, odpowiedz.text
+    assert odpowiedz.json()["poczatek"] == "2026-10-07" and odpowiedz.json()["koniec"] == "2026-10-08"
+
+
+def test_kalendarz_nowe_wydarzenie_odmowy(client: TestClient, home: AtrapaHome) -> None:
+    zle_dane = {"tytul": "", "poczatek": "nie-data"}
+    # Kolejność: token (401), zakres (403), plan (402), dopiero potem treść (422).
+    assert client.post(NOWE, json=zle_dane).status_code == 401
+    waski, _, _ = _klient_z_planem(home, "professional", zakres="openid offline_access nexus.cloud")
+    assert client.post(NOWE, headers=_bearer(waski), json=zle_dane).status_code == 403
+    bez_planu, _, _ = _klient_z_planem(home, None)
+    odpowiedz = client.post(NOWE, headers=_bearer(bez_planu), json=zle_dane)
+    assert odpowiedz.status_code == 402 and odpowiedz.json()["kod"] == "wymagana_usluga_nexus"
+    wydane, _, _ = _klient_z_planem(home, "professional")
+    assert client.post(NOWE, headers=_bearer(wydane), json=zle_dane).status_code == 422
+
+
+def test_kalendarz_nowe_wydarzenie_niespojne_czasy(client: TestClient, home: AtrapaHome) -> None:
+    wydane, owner, _ = _klient_z_planem(home, "premium")
+    client.app.state.calendar_transport = FakeCalDAV(przedrostek_konta(owner)).transport()
+    wsteczny = {"tytul": "X", "poczatek": "2026-10-05T11:00:00+02:00", "koniec": "2026-10-05T10:00:00+02:00"}
+    mieszany = {"tytul": "X", "poczatek": "2026-10-05T11:00:00+02:00", "koniec": "2026-10-06"}
+    for dane in (wsteczny, mieszany):
+        odpowiedz = client.post(NOWE, headers=_bearer(wydane), json=dane)
+        assert odpowiedz.status_code == 422 and odpowiedz.json()["pola"] == ["koniec"], odpowiedz.text
+
+
+def test_kalendarz_nowe_wydarzenie_niedostepny(client: TestClient, home: AtrapaHome) -> None:
+    wydane, _, _ = _klient_z_planem(home, "professional")
+    client.app.state.calendar_transport = httpx.MockTransport(lambda _r: httpx.Response(500))
+    odpowiedz = client.post(NOWE, headers=_bearer(wydane), json={"tytul": "X", "poczatek": "2026-10-05"})
+    assert odpowiedz.status_code == 502 and odpowiedz.json()["kod"] == "kalendarz_niedostepny"

@@ -216,8 +216,8 @@ wersji; w repozytorium skrypt jest gotowy, ale nie był uruchamiany na serwerze.
 - Kanał aktualizacji Nexus Desktop: `/aktualizacje/desktop/latest.yml` i instalator z katalogu
   `NEXUS_AKTUALIZACJE_DESKTOP_DIR` (domyślnie `<data_dir>/aktualizacje/desktop`). `desktop/buduj.sh` zapisuje `latest.yml`
   z sumą SHA-512 podpisanego instalatora (`desktop/latest-yml.js`); publikacja wydania to położenie w katalogu kanału
-  `latest.yml` i `Nexus-Desktop-Setup-<wersja>.exe` (pliku `.blockmap` z budowy nie publikuje się — opisuje instalator
-  sprzed podpisu). Aplikacja włącza automatyczną aktualizację tylko w kompilacji zbudowanej z `NEXUS_PODPIS_WYDAWCA`
+  `latest.yml` i `Nexus-Desktop-Setup-<wersja>.exe`. Podpis wykonuje hak electron-builder w trakcie budowy instalatora
+  (`desktop/podpis-hak.js`), więc suma w `latest.yml` dotyczy podpisanego pliku. Aplikacja włącza automatyczną aktualizację tylko w kompilacji zbudowanej z `NEXUS_PODPIS_WYDAWCA`
   (nazwa wydawcy z certyfikatu): wtedy `electron-updater` sprawdza podpis pobranego instalatora, nie tylko sumę.
   Mechanizm jest gotowy; zacznie działać po dostarczeniu certyfikatu i podpisaniu wydania (dystrybucja i podpisy
   klientów — osobny strumień).

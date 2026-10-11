@@ -140,9 +140,10 @@ def test_pobieranie_z_wydania_za_przelacznikiem(
 ) -> None:
     """Z53: klienci z <wersja>/pobieranie (MANIFEST.json) — tylko przy NEXUS_POBIERANIE_Z_WYDANIA=1.
 
-    Włączony przełącznik: plik z wersji przed plikiem z katalogu danych, lista z wersją i commitem,
-    sha256 z listy = sha256 z manifestu; pliku spoza wersji API szuka jak dotąd w katalogu danych;
-    plik wersji zmieniony po budowie nie jest serwowany wcale (także zastępczo).
+    Włączony przełącznik: tylko plik z wersji (katalog danych nie jest czytany), lista z wersją
+    i commitem, sha256 z listy = sha256 z manifestu bez liczenia przy żądaniu; instalator i APK
+    tylko ze znacznikiem „podpisany”; plik wersji o innym rozmiarze niż w manifeście nie jest
+    serwowany wcale (także zastępczo).
     """
     from nexus.api.modules import pobieranie
 
@@ -151,14 +152,24 @@ def test_pobieranie_z_wydania_za_przelacznikiem(
     paczka = wydanie / "nexus-rozszerzenie.zip"
     paczka.write_bytes(b"PK\x03\x04rozszerzenie 1.0.512")
     suma = hashlib.sha256(paczka.read_bytes()).hexdigest()
+    instalator = wydanie / "nexus-desktop-setup.exe"
+    instalator.write_bytes(b"MZ instalator 1.0.512")
     manifest = {
         "commit": "c" * 40,
         "wersja": "1.0.512",
         "opis": "1.0.512+cccccccccccc",
-        "pliki": [{"nazwa": paczka.name, "rozmiar": paczka.stat().st_size, "sha256": suma}],
+        "pliki": [
+            {"nazwa": paczka.name, "rozmiar": paczka.stat().st_size, "sha256": suma},
+            {
+                "nazwa": instalator.name,
+                "rozmiar": instalator.stat().st_size,
+                "sha256": hashlib.sha256(instalator.read_bytes()).hexdigest(),
+            },
+        ],
         "pominiete": [{"klient": "Android", "powod": "brak klucza podpisu APK (D24)"}],
     }
-    (wydanie / "MANIFEST.json").write_text(json.dumps(manifest), encoding="utf-8")
+    manifest_plik = wydanie / "MANIFEST.json"
+    manifest_plik.write_text(json.dumps(manifest), encoding="utf-8")
     monkeypatch.setattr(pobieranie, "katalog_wydania", lambda: wydanie)
     settings.downloads_dir.mkdir(parents=True)
     (settings.downloads_dir / "nexus-rozszerzenie.zip").write_bytes(b"PK stare 0.1.0")
@@ -182,12 +193,22 @@ def test_pobieranie_z_wydania_za_przelacznikiem(
     odpowiedz = client.get("/pobierz/nexus-rozszerzenie.zip")
     assert odpowiedz.status_code == 200 and odpowiedz.content == paczka.read_bytes()
     assert hashlib.sha256(odpowiedz.content).hexdigest() == suma
-    # APK nie ma w wersji: z katalogu danych, bez wersji i commita.
+    # APK nie ma w wersji: katalog danych nie jest czytany, więc „wkrótce”, nie plik z 19.09.
     apk = pozycja("nexus-android.apk")
-    assert apk["available"] is True and "commit" not in apk and "version" not in apk
-    assert client.get("/pobierz/nexus-android.apk").content == b"PK apk z 19.09"
+    assert apk["available"] is False and "sha256" not in apk
+    assert client.get("/pobierz/nexus-android.apk").status_code == 404
 
-    # Paczka wersji zmieniona po budowie: ani z wersji, ani zastępczo z katalogu danych.
+    # Instalator w manifeście bez znacznika podpisu nie jest serwowany; ze znacznikiem tak.
+    assert pozycja("nexus-desktop-setup.exe")["available"] is False
+    assert client.get("/pobierz/nexus-desktop-setup.exe").status_code == 404
+    manifest["pliki"][1]["podpisany"] = True
+    manifest_plik.write_text(json.dumps(manifest), encoding="utf-8")
+    os.utime(manifest_plik, (1, 1_900_000_000))
+    pulpit = pozycja("nexus-desktop-setup.exe")
+    assert pulpit["available"] is True and pulpit["sha256"] == manifest["pliki"][1]["sha256"]
+    assert client.get("/pobierz/nexus-desktop-setup.exe").content == instalator.read_bytes()
+
+    # Paczka wersji o innym rozmiarze niż w manifeście: ani z wersji, ani zastępczo z katalogu danych.
     paczka.write_bytes(b"PK\x03\x04podmieniona po budowie")
     assert pozycja("nexus-rozszerzenie.zip")["available"] is False
     assert client.get("/pobierz/nexus-rozszerzenie.zip").status_code == 404
