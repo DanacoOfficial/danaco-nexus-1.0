@@ -36,6 +36,7 @@ from nexus.logging_setup import configure_logging, maskuj_tokeny_w_dzienniku_dos
 from nexus.portal.kanaly import PRZENIESIONE_DO_HOME, host_aplikacji
 from nexus.portal.ustawienia import portal_settings
 from nexus.pula_polaczen import ROLA_API, parametry_puli
+from nexus.rodziny_organizacje.bledy import BladNadzoru
 from nexus.storage import create_storage
 from nexus.voice import utworz_mowe
 
@@ -298,6 +299,11 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     @app.exception_handler(WymaganyPlanZAsystentem)
     async def wymagany_plan(_: Request, blad: WymaganyPlanZAsystentem) -> JSONResponse:
         return blad.odpowiedz()
+
+    @app.exception_handler(BladNadzoru)
+    async def blad_nadzoru(_: Request, blad: BladNadzoru) -> JSONResponse:
+        naglowki = {"Cache-Control": "no-store"}
+        return JSONResponse(blad.jako_slownik(), status_code=blad.status, headers=naglowki)
 
     @app.exception_handler(klient_home.KontoNiedostepne)
     async def konto_niedostepne(_: Request, __: klient_home.KontoNiedostepne) -> JSONResponse:

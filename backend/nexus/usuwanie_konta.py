@@ -49,6 +49,7 @@ from nexus.models.push import PushSubscription
 from nexus.models.research import KnowledgeCollection, KnowledgeNote, KnowledgeSource, ResearchReport
 from nexus.models.ustawienia import UstawieniaKonta
 from nexus.nexus_one import chmura as oidc_chmura
+from nexus.rodziny_organizacje import organizacje, rodziny
 from nexus.storage import create_storage
 
 logger = logging.getLogger(__name__)
@@ -170,6 +171,8 @@ async def usun_dane_konta(
         await session.execute(delete(ZrodloWejscia).where(ZrodloWejscia.konto_id == owner))
         await session.execute(delete(ZdarzenieLejka).where(ZdarzenieLejka.konto_id == owner))
         await oidc_chmura.oznacz_konto(session, owner)
+        await rodziny.opusc_konto(session, owner)
+        await organizacje.opusc_konto(session, owner)
         wynik.update(rozmowy=len(rozmowy), pliki=len(pliki_na_dysku), kolekcje=len(kolekcje))
 
     magazyn = create_storage(settings)

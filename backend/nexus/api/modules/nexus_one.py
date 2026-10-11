@@ -23,6 +23,7 @@ from nexus.db import ADMIN_OWNER, utcnow
 from nexus.home.usluga import OdmowaUslugi, wymagaj_uslugi, zakup_url
 from nexus.home.zasob import TokenDostepu, sprawdz_token_dostepu
 from nexus.nexus_one import chmura
+from nexus.nexus_one.katalog_zasad import katalog_json
 from nexus.nexus_one.zasady import zasady_profilu
 from nexus.platnosci import kredyty
 
@@ -111,7 +112,13 @@ async def chmura_dostep(request: Request) -> JSONResponse:
 async def zasady(request: Request) -> dict[str, Any]:
     """Rodzaj profilu i zasady Chromium konta — kształt ``GET /v1/browser/profile-policy``."""
     token = await sprawdz_token_dostepu(request, "nexus.browser_policy")
-    return await zasady_profilu(request.app.state.database, token.owner_id)
+    return await zasady_profilu(request.app.state.database, token.sub)
+
+
+@router.get("/katalog-zasad")
+async def katalog_zasad() -> JSONResponse:
+    """Zasady Chromium ustawiane przez organizację; źródło szablonów dla administratorów IT."""
+    return JSONResponse(katalog_json(), headers={"Cache-Control": "public, max-age=3600"})
 
 
 def nastepne_wydarzenia(klient: CalendarClient, teraz: datetime) -> dict[str, Any]:

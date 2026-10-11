@@ -5,6 +5,20 @@ numeracja wersji zgodna z [SemVer](https://semver.org/lang/pl/).
 
 ## [Nieopublikowane]
 
+### Rodziny i organizacje dla Nexus One (etap E5; 11.10.2026)
+
+- **Zasady profilu przeglądarki z konta**: `GET /api/nexus-one/zasady-profilu` zwraca prawdziwy profil —
+  `business` z zasadami organizacji albo `family` z zasadami złożonymi z ustawień rodzica (blokada stron albo
+  lista dozwolonych, bezpieczne wyszukiwanie, blokada incognito). Organizacja ma pierwszeństwo przed rodziną;
+  dziecko pod nadzorem nie zakłada organizacji i do niej nie dołącza.
+- **Model danych** (`models/rodziny_organizacje.py`, `rodziny_organizacje/`): rodziny z rodzicami i dziećmi,
+  organizacje z administratorami i członkami, zaproszenia jednorazowym kodem (w bazie tylko skrót), dziennik zmian.
+  Nowe tabele zakłada rewizja `0004`; usunięcie konta usuwa członkostwa i wpisy dziennika.
+- **Katalog zasad** `GET /api/nexus-one/katalog-zasad` (publiczny) — zasady Chromium ustawiane przez organizację;
+  źródło szablonów ADMX, plist i JSON dla administratorów IT.
+- **Punkty wewnętrzne dla panelu Nexus Home** `/api/wewnetrzne/konta/{sub}/…` z sekretem
+  `NEXUS_HOME_SEKRET_WEWNETRZNY_FILE`; opis w `umowy/rodzina-firma`.
+
 ### Skalowanie poziome, magazyn plików i praca wielomaszynowa (11.10.2026)
 
 - **Magazyn plików**: `FileStorage` jest protokołem; implementacje `DiskFileStorage` (domyślna) i `S3FileStorage`

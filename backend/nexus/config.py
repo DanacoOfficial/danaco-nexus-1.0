@@ -283,6 +283,9 @@ class Settings(BaseSettings):
     home_wystawca: str = ""
     home_klient: str = "nexus-web"
     home_klucz_file: Path = Field(default_factory=_w_konfiguracji("home-klucz-aplikacji"))
+    # Sekret, którym Home wywołuje wewnętrzne punkty rodzin i organizacji (``/api/wewnetrzne``); bez pliku
+    # albo z pustym plikiem każde takie wywołanie dostaje 403.
+    home_sekret_wewnetrzny_file: Path = Field(default_factory=_w_konfiguracji("home-sekret-wewnetrzny"))
     # Konto Home właściciela instalacji: loguje się do przestrzeni administratora (``ADMIN_OWNER``).
     admin_sub: str = ""
 
