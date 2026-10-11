@@ -104,8 +104,8 @@ Kolejność wydania (każdy krok przez właściciela, żaden nie jest wykonywany
 3. Windows na przedsionek: `../publish-windows.sh przedsionek ../../dist/windows`; sprawdzenie w maszynie Windows
    (instalacja `NexusOneSetup.exe`, potem aktualizacja poprzedniej wersji do nowej przez `updater --wake`, CUP).
 4. Windows na produkcję: `../publish-windows.sh produkcja ../../dist/windows` (zapisuje też `wydania.json`).
-5. Strona produktu: skopiowanie `repo/wydania.json` do `strona/nexus-one/wydania.json` w repozytorium Nexus Home
-   i wydanie Home. Dopóki wykaz jest pusty, strona pokazuje pobieranie jako niedostępne.
+5. Strona produktu: skopiowanie `repo/wydania.json` do `strona/pobieranie/nexus-one.json` w repozytorium Nexus Home
+   (ścieżka spoza `/nexus-one/*`, bo brama przedsionka odpowiada tam 404) i wydanie Home. Dopóki wykaz jest pusty, strona pokazuje pobieranie jako niedostępne.
 
 Wycofanie wydania Windows: w katalogu etapu ustaw `"pulled": true` we wpisie i wyślij `SIGHUP` do `nexus-one-<etap>-update-server-1`.
 
