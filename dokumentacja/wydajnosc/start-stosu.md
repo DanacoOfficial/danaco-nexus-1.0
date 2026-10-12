@@ -6,7 +6,7 @@
 | **Rodzaj** | Poczta e-mail platformy Nexus 1.0 |
 | **Opis** | Nexus Mail jest pocztą e-mail platformy Nexus 1.0 z kalendarzem, kontaktami, zadaniami i notatkami: serwerem poczty, aplikacjami web, desktop i mobile oraz asystentem Nexusa. |
 | **Producent** | Danaco Holding Group Sp. z o.o. |
-| **Twórca** | Dariusz Naharnowicz |
+| **Twórca** | Danaco Holding Group Sp. z o.o. (Dariusz Naharnowicz) |
 | **Wersja** | Nexus 1.0 |
 | **Status** | Deweloperski |
 | **Data** | 2026-10-12 |
@@ -57,5 +57,5 @@ z tokenem) pokrywa stos E2E ([testy end-to-end](../testy-e2e.md)).
 
 ---
 *Nexus Mail — poczta platformy Nexus 1.0 · status Deweloperski*
-*© 2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone — Dariusz Naharnowicz.*
+*© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.*
 *Warunki korzystania: [Licencja produktu](../../LICENSE). Kontakt: support@danaco-group.pl*
