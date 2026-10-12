@@ -13,14 +13,18 @@ import {
   type HumanError,
   inlineImageSources,
   type MessageView,
+  type OpenedContent,
   safeFileName,
   snoozeChange,
   toMessageView,
+  viewOfOpened,
 } from '@nexus-mail/client-core';
 import { noteFromMessage } from '@nexus-mail/domain';
 import type { Email } from '@nexus-mail/jmap-client';
 import { InvitationCard } from '../../components/invitation-card';
 import { MessageTools } from '../../components/message-tools';
+import { ProtectedBanner } from '../../components/protected-banner';
+import { cryptoService } from '../../runtime/crypto';
 import { FailureState, LoadingState, OfflineBanner } from '../../components/states';
 import { Screen } from '../../components/screen';
 import { MessageBody } from '../../reader/message-body';
@@ -97,7 +101,7 @@ export default function MessageScreen() {
   const sanitize = useSanitizer();
   const { translator, themeName } = useUi();
   const t = translator.t;
-  const { repository, account, mailboxes, online, refresh, identities, collaboration } = useAccount();
+  const { repository, account, ownAccount, mailboxes, online, refresh, identities, collaboration } = useAccount();
   const [receiptDone, setReceiptDone] = useState<ReadonlySet<string>>(new Set());
   const { id, threadId } = useLocalSearchParams<{ id: string; threadId?: string }>();
   const [views, setViews] = useState<MessageView[] | null>(null);
@@ -136,10 +140,20 @@ export default function MessageScreen() {
     };
   }, [repository, id, threadId, attempt]);
 
-  const view = views?.find((entry) => entry.id === openId) ?? views?.at(-1);
+  const stored = views?.find((entry) => entry.id === openId) ?? views?.at(-1);
+  // Content opened on this phone (decrypted, signature checked) lives only on this screen, per message.
+  const [openedContent, setOpenedContent] = useState<ReadonlyMap<string, OpenedContent>>(new Map());
+  const storedOpened = stored ? openedContent.get(stored.id) : undefined;
+  const shown = useMemo(
+    () => (stored && storedOpened ? viewOfOpened(stored, storedOpened) : null),
+    [stored, storedOpened],
+  );
+  const view = shown?.view ?? stored;
 
   const download = useCallback(
     async (attachment: AttachmentView) => {
+      const inMemory = shown?.bytesOf(attachment.blobId);
+      if (inMemory) return inMemory;
       const response = await account.client.download(
         account.mail.accountId,
         attachment.blobId,
@@ -148,7 +162,7 @@ export default function MessageScreen() {
       );
       return new Uint8Array(await response.arrayBuffer());
     },
-    [account],
+    [account, shown],
   );
 
   useEffect(() => {
@@ -165,7 +179,7 @@ export default function MessageScreen() {
     void (async () => {
       const html = view.html;
       const inline =
-        html && online
+        html && (online || shown)
           ? await inlineImageSources(view, html, download).catch(() => new Map<string, string>())
           : new Map<string, string>();
       const result = await sanitize({
@@ -196,7 +210,7 @@ export default function MessageScreen() {
     return () => {
       current = false;
     };
-  }, [view, allowed, themeName, sanitize, online, download, repository, refresh]);
+  }, [view, shown, allowed, themeName, sanitize, online, download, repository, refresh]);
 
   const people = useMemo(
     () => (view ? [...view.to, ...view.cc].map((address) => displayName(address)).join(', ') : ''),
@@ -367,6 +381,18 @@ export default function MessageScreen() {
           />
         </View>
       ) : null}
+      {stored ? (
+        <ProtectedBanner
+          view={stored}
+          service={cryptoService(ownAccount)}
+          mail={account.mail}
+          translator={translator}
+          opened={storedOpened ?? null}
+          onOpened={(content) => {
+            setOpenedContent((current) => new Map(current).set(stored.id, content));
+          }}
+        />
+      ) : null}
       <InvitationCard view={view} download={download} />
       {view.importance !== null ? (
         <Text style={styles.meta}>
@@ -497,7 +523,7 @@ export default function MessageScreen() {
               key={attachment.blobId}
               accessibilityRole="button"
               accessibilityLabel={`${attachment.name}, ${translator.formatBytes(attachment.size)}, ${t('mail.attachmentShare')}`}
-              disabled={!online}
+              disabled={!online && !attachment.blobId.startsWith('opened:')}
               onPress={() => void open(attachment)}
               style={styles.attachment}
             >
