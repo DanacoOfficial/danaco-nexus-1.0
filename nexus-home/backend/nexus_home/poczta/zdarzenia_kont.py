@@ -11,7 +11,7 @@ from datetime import timedelta
 from fastapi import Request
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from nexus_home import konta
+from nexus_home import konta, skrzynki_kont
 from nexus_home.api.auth import client_ip
 from nexus_home.config import Settings
 from nexus_home.db import utcnow
@@ -167,12 +167,18 @@ def wiadomosc_z_formularza(
     )
 
 
-def konto_usuniete(session: AsyncSession, user: PortalUser) -> None:
-    """Wiadomość po usunięciu konta: adres i imię zapamiętane w kolejce, bo konta już nie będzie."""
+def konto_usuniete(session: AsyncSession, user: PortalUser, settings: Settings) -> None:
+    """Wiadomość po usunięciu konta: adres i imię zapamiętane w kolejce, bo konta już nie będzie.
+
+    Wychodzi na adres kontaktowy. Konto bez niego, z adresem w domenie kont, traci skrzynkę razem z kontem,
+    więc wiadomość nie ma dokąd wyjść i nie jest kolejkowana.
+    """
+    if not user.adres_kontaktowy and skrzynki_kont.w_domenie_kont(user.email, settings):
+        return
     kolejka.zakolejkuj(
         session,
         wiadomosci.KOD_KONTO_USUNIETE,
-        user.email,
+        user.adres_kontaktowy or user.email,
         {"email": user.email, "imie": wiadomosci.imie(user.name), "czas": wiadomosci.data_czas(utcnow())},
         konto_id=user.id,
     )

@@ -117,6 +117,10 @@ class KlientStripe(Protocol):
         """Pobiera subskrypcję po identyfikatorze."""
         ...
 
+    async def anuluj_subskrypcje(self, identyfikator: str) -> dict[str, Any]:
+        """Kończy subskrypcję natychmiast, bez ostatniej faktury i bez zwrotu (usunięcie konta)."""
+        ...
+
     async def znajdz_cene(self, klucz: str) -> dict[str, Any] | None:
         """Aktywna cena o kluczu wyszukiwania (``lookup_key``) albo ``None``."""
         ...
@@ -257,6 +261,9 @@ class KlientHttpStripe:
 
     async def pobierz_subskrypcje(self, identyfikator: str) -> dict[str, Any]:
         return await self._zadanie("GET", f"/subscriptions/{identyfikator}", z_czasem=True)
+
+    async def anuluj_subskrypcje(self, identyfikator: str) -> dict[str, Any]:
+        return await self._zadanie("DELETE", f"/subscriptions/{identyfikator}")
 
     async def znajdz_cene(self, klucz: str) -> dict[str, Any] | None:
         wynik = await self._zadanie("GET", "/prices", {"lookup_keys": [klucz], "active": True, "limit": 1})

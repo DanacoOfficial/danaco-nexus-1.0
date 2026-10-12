@@ -17,7 +17,6 @@ from sqlalchemy import delete, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from nexus_home import dziennik_bezpieczenstwa
-from nexus_home.config import get_settings
 from nexus_home.db import Database, utcnow
 from nexus_home.dwuetapowe import uslugi as dwuetapowe
 from nexus_home.models.administracja import CzynnoscAdministratora
@@ -64,11 +63,9 @@ def _wpis(session: AsyncSession, konto: uuid.UUID, czynnosc: str, szczegoly: dic
 def _powiadom(session: AsyncSession, konto: PortalUser, kod: str) -> None:
     """Wiadomość do właściciela konta o blokadzie albo odblokowaniu; powodu czynności w niej nie ma.
 
-    Wychodzi tylko przy ``NEXUS_HOME_POCZTA_WIADOMOSCI_DODATKOWE`` (domyślnie wyłączone do decyzji
-    właściciela o wiadomościach kont).
+    Wychodzi zawsze (decyzja właściciela 39); przełącznik ``NEXUS_HOME_POCZTA_WIADOMOSCI_DODATKOWE``
+    dotyczy już tylko wiadomości „plan wznowiony” i „nowe logowanie”.
     """
-    if not get_settings().poczta_wiadomosci_dodatkowe:
-        return
     kolejka.zakolejkuj(
         session,
         kod,

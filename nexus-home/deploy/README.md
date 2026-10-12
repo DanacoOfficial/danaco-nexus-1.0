@@ -133,7 +133,10 @@ układu: `szablony/_uklad.html`, `_makra.html`, `_makra.txt`, a lista wiadomośc
 | `NEXUS_HOME_POCZTA_FIRMA_NAZWA`, `…_FIRMA_ADRES`, `…_FIRMA_REJESTR` | stopka; domyślnie `Danaco Holding Group Sp. z o.o.`, adres i rejestr puste |
 | `NEXUS_HOME_POCZTA_ODSTEP_S`, `NEXUS_HOME_POCZTA_CZAS_POLACZENIA_S` | co ile sekund proces sprawdza kolejkę (15) i limit czasu SMTP (20) |
 | `NEXUS_HOME_ODZYSKIWANIE_MINUTY` | ważność odsyłacza odzyskiwania hasła, 5–1440 (60) |
-| `NEXUS_HOME_POCZTA_WIADOMOSCI_DODATKOWE` | `true` włącza wiadomości „plan wznowiony” i „nowe logowanie” (domyślnie `false`, do decyzji właściciela); włączone zapisuje odciski urządzeń kont (`portal_znane_urzadzenia`) |
+| `NEXUS_HOME_POCZTA_WIADOMOSCI_DODATKOWE` | `true` włącza wiadomości „plan wznowiony” i „nowe logowanie” (domyślnie `false`, do decyzji właściciela); włączone zapisuje odciski urządzeń kont (`portal_znane_urzadzenia`). Wiadomości o blokadzie i odblokowaniu konta wychodzą zawsze (ADR-0014) |
+| `NEXUS_HOME_POCZTA_DOMENA_KONT` | `nexus.mail.pl` na produkcji i przedsionku: rejestracja zakłada konto `<nazwa>@nexus.mail.pl` ze skrzynką w Nexus Mail (ADR-0010); pusta — rejestracja dowolnym adresem e-mail |
+| `NEXUS_HOME_MAIL_URL`, `NEXUS_HOME_MAIL_SEKRET_PLIK` | płaszczyzna sterowania Nexus Mail (pętla zwrotna) i plik klucza usługi Home (`sekrety/nexus-mail-sekret-usluga`, 0600): zakładanie skrzynki, dostępność adresu i zdarzenia konta; bez nich rejestracja z domeną kont odpowiada 503 |
+| `NEXUS_HOME_ZACHOWANIE_DANYCH_DNI`, `NEXUS_HOME_ZDARZENIA_ODSTEP_S` | dni zachowania danych po braku opłaty (30) i odstęp wysyłki zdarzeń konta do aplikacji w sekundach (60); osobne sekrety odbioru zdarzeń w aplikacjach (nagłówek `X-Nexus-Sekret`): pliki `NEXUS_HOME_ZDARZENIA_NEXUS_SEKRET_PLIK`, `…_ZDARZENIA_SYNC_SEKRET_PLIK`, `…_ZDARZENIA_MAIL_SEKRET_PLIK` (domyślnie `sekrety/zdarzenia-{nexus,sync,mail}`, 0600; inne niż sekrety pozostałych tras) |
 
 Plik konta ma format `poczta-systemowa.json` Nexusa: `{"login": "noreply@danaco-nexus.pl", "password": "…",
 "smtp_host": "mail.danaco-nexus.pl", "smtp_port": 465, "smtp_security": "ssl"}` (`ssl` albo `starttls`;

@@ -40,6 +40,10 @@ class PortalUser(Base):
     adres_linia: Mapped[str] = mapped_column(String(200), default="")
     adres_kod_pocztowy: Mapped[str] = mapped_column(String(10), default="")
     adres_miasto: Mapped[str] = mapped_column(String(100), default="")
+    # Adres kontaktowy poza skrzynką konta: na niego wychodzą wiadomości systemowe konta, gdy adres konta
+    # (login) jest skrzynką ``@nexus.mail.pl`` albo gdy użytkownik chce innej skrzynki. Pusty — wiadomości
+    # idą na adres konta. Adres kontaktowy nie służy do logowania.
+    adres_kontaktowy: Mapped[str] = mapped_column(String(320), default="")
 
 
 #: Kolumny dopisane do istniejącej tabeli kont — ``create_all`` ich nie doda (``Database.create_schema``).
@@ -53,6 +57,12 @@ COLUMNS: list[tuple[str, str, str, str]] = [
         "VARCHAR(10) NOT NULL DEFAULT ''",
     ),
     ("portal_users", "adres_miasto", "VARCHAR(100) NOT NULL DEFAULT ''", "VARCHAR(100) NOT NULL DEFAULT ''"),
+    (
+        "portal_users",
+        "adres_kontaktowy",
+        "VARCHAR(320) NOT NULL DEFAULT ''",
+        "VARCHAR(320) NOT NULL DEFAULT ''",
+    ),
 ]
 
 

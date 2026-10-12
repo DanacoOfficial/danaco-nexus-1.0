@@ -136,6 +136,9 @@ przy niepustej konfiguracji. Kontrola: `nexus-home-cli wylogowania-zaplecza kont
 
 ## 9. Uwierzytelnienie: `prompt`, `max_age`, `acr`, `amr`
 
+`prompt=create` (rejestracja z aplikacji, decyzja 34) bez sesji kieruje na `/zaloz-konto?next=<ten sam adres bez
+prompt=create>`; po założeniu konta użytkownik wraca do `/oauth/authorize` już zalogowany, więc nie loguje się drugi
+raz (z sesją `prompt=create` jest ignorowane). Klient może też od razu użyć `/zaloz-konto?next=…`.
 `prompt=login` i `max_age` kończą się ponownym logowaniem ze znacznikiem `wymus_od` podpisanym kluczem wystawcy;
 `prompt=none` z brakiem sesji albo wymaganym nowym logowaniem daje `login_required`, a w połączeniu z inną wartością
 `invalid_request`. `acr_values=https://refeds.org/profile/mfa` wymusza logowanie tylko dla konta z drugim składnikiem

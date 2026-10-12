@@ -7,15 +7,25 @@ za zalogowanie przy logowaniu aplikacji.
 
 from __future__ import annotations
 
+import logging
 import uuid
 from datetime import timedelta
 from typing import Any
 
-from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response, status
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
-from nexus_home import aplikacje_konta, captcha, dziennik_bezpieczenstwa, eksport_danych, konta, zgody
+from nexus_home import (
+    aplikacje_konta,
+    captcha,
+    dziennik_bezpieczenstwa,
+    eksport_danych,
+    konta,
+    skrzynki_kont,
+    zgody,
+)
+from nexus_home.api import platnosci as platnosci_api
 from nexus_home.api.auth import ZA_DUZO_PROB, client_ip, grupa_adresu, klucz_konta, token_hash
 from nexus_home.config import Settings
 from nexus_home.db import Database, utcnow
@@ -24,14 +34,28 @@ from nexus_home.limity_prob import TrwalyLimit, z_zadania
 from nexus_home.models.konta import PortalSession, PortalUser
 from nexus_home.oidc import serwis
 from nexus_home.platnosci import synchronizacja_nabywcy
+from nexus_home.platnosci.konfiguracja import OKRESY
+from nexus_home.platnosci.plany import pozycja_katalogu
 from nexus_home.platnosci.uprawnienia import limity_uzytkownika
 from nexus_home.poczta import kolejka, zdarzenia_kont
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/api/konto", tags=["konto"])
 
 
 class Rejestracja(BaseModel):
-    email: str = Field(max_length=320)
+    # Przy ustawionej domenie kont (``poczta_domena_kont``) konto dostaje adres ``<nazwa>@<domena>``: umowa
+    # ``konta`` podaje pełny ``adres``; formularz wysyła samą ``nazwa``. ``email`` obowiązuje bez domeny kont
+    # (etap bez Nexus Mail) i bywa też pełnym adresem w domenie kont.
+    adres: str = Field("", max_length=320)
+    nazwa: str = Field("", max_length=80)
+    email: str = Field("", max_length=320)
+    # Adres kontaktowy poza skrzynką konta (odzyskiwanie hasła, wiadomości systemowe); opcjonalny.
+    email_kontaktowy: str = Field("", max_length=320)
+    # Plan wybrany przy rejestracji: kod z cennika i okres (``miesiac``/``rok``); pusty — plan bezpłatny.
+    plan: str = Field("", max_length=30)
+    okres: str = Field("", max_length=10)
     password: str = Field(max_length=konta.MAX_HASLO)
     name: str = Field("", max_length=120)
     company: str = Field("", max_length=200)
@@ -39,6 +63,8 @@ class Rejestracja(BaseModel):
     zgoda: bool = False
     # Odpowiedź captcha Cloudflare Turnstile; wymagana, gdy etap ma ustawiony klucz witryny.
     captcha: str = Field("", max_length=captcha.MAKS_ODPOWIEDZ)
+    # To samo pole pod nazwą z umowy ``konta`` (``captchaToken``).
+    captchaToken: str = Field("", max_length=captcha.MAKS_ODPOWIEDZ)  # noqa: N815
     # Adres powrotu po rejestracji: ścieżka witryny albo adres aplikacji z ``powrot_dozwolone``.
     next: str = Field("", max_length=500)
 
@@ -55,6 +81,8 @@ class ZmianaProfilu(BaseModel):
     company: str = Field("", max_length=200)
     # Dane nabywcy; brak pola zostawia dotychczasową wartość, pusty tekst ją usuwa.
     nip: str | None = Field(None, max_length=30)
+    # Adres kontaktowy konta (wiadomości systemowe); brak pola zostawia obecny, pusty tekst go usuwa.
+    adres_kontaktowy: str | None = Field(None, max_length=320)
     adres_linia: str | None = Field(None, max_length=200)
     adres_kod_pocztowy: str | None = Field(None, max_length=10)
     adres_miasto: str | None = Field(None, max_length=100)
@@ -159,6 +187,82 @@ async def _profil(request: Request, user: PortalUser) -> dict[str, Any]:
     return dane
 
 
+def _transport_poczty(request: Request) -> Any:
+    """Transport HTTP do Nexus Mail podstawiany w testach (``app.state.mail_transport``)."""
+    return getattr(request.app.state, "mail_transport", None)
+
+
+async def _adres_rejestracji(
+    request: Request, settings: Settings, payload: Rejestracja
+) -> tuple[str, str, str]:
+    """Adres konta, nazwa skrzynki (pusta bez domeny kont) i adres kontaktowy z formularza rejestracji.
+
+    Z domeną kont (``poczta_domena_kont``) adres to ``<nazwa>@<domena>`` po sprawdzeniu zasad i dostępności
+    (konta Home, a przy skonfigurowanym Nexus Mail także jego rejestr); bez domeny — adres z formularza.
+    """
+    surowy_kontaktowy = payload.email_kontaktowy.strip()
+    kontaktowy = konta.sprawdz_adres_poczty(surowy_kontaktowy) if surowy_kontaktowy else ""
+    pelny = payload.adres.strip() or payload.email.strip()
+    domena = settings.poczta_domena_kont
+    if not domena:
+        if not pelny:
+            raise konta.BladKonta("Podaj poprawny adres e-mail.")
+        return pelny, "", kontaktowy
+    nazwa = payload.nazwa.strip()
+    if not nazwa and pelny:
+        lokalna, _, adres_domeny = konta.sprawdz_adres_poczty(pelny).partition("@")
+        if adres_domeny != domena:
+            raise konta.BladKonta(f"Adres konta musi kończyć się na @{domena}. Wybierz nazwę adresu.")
+        nazwa = lokalna
+    if not nazwa:
+        raise konta.BladKonta("Wybierz nazwę adresu.")
+    if kontaktowy.endswith(f"@{domena}"):
+        raise konta.BladKonta(f"Adres kontaktowy musi być adresem spoza @{domena}.")
+    powod = await skrzynki_kont.dostepnosc(settings, _baza(request), nazwa, _transport_poczty(request))
+    if powod is not None:
+        raise skrzynki_kont.BladNazwy(powod)
+    nazwa = skrzynki_kont.normalizuj(nazwa)
+    return f"{nazwa}@{domena}", nazwa, kontaktowy
+
+
+def _plan_rejestracji(payload: Rejestracja) -> dict[str, str] | None:
+    """Plan płatny wybrany przy rejestracji (kod i okres) albo ``None`` dla planu bezpłatnego."""
+    kod = payload.plan.strip().lower()
+    if not kod:
+        return None
+    pozycja = pozycja_katalogu(kod)
+    if pozycja is None or pozycja.wewnetrzny:
+        raise konta.BladKonta("Wybrany plan nie istnieje.")
+    if pozycja.bezplatny:
+        return None
+    okres = payload.okres.strip().lower() or "miesiac"
+    if okres not in OKRESY:
+        raise konta.BladKonta("Wybierz okres rozliczeniowy: miesiąc albo rok.")
+    return {"plan": pozycja.kod, "okres": okres}
+
+
+@router.get("/adres/dostepnosc")
+async def dostepnosc_adresu(
+    request: Request, nazwa: str = Query(min_length=1, max_length=64)
+) -> dict[str, str | bool | None]:
+    """Czy adres ``<nazwa>@<domena kont>`` jest wolny (formularz rejestracji); umowa ``konta``.
+
+    Odpowiedź ``{"dostepny", "powod"}`` (``zajety``, ``zastrzezony``, ``zla_nazwa``) nie mówi, kto zajął
+    adres. Publiczna, więc ograniczona tempem: zapytanie liczy się do limitu 60 na 15 minut z adresu IP.
+    """
+    settings = _ustawienia(request)
+    if not settings.poczta_domena_kont:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Adresy kont nie są włączone na tym etapie.")
+    licznik = _limit(request, "dostepnosc-adresu", 60)
+    adres_ip = grupa_adresu(client_ip(request))
+    await _sprawdz_limit(licznik, adres_ip)
+    await licznik.porazka(adres_ip)
+    powod = await skrzynki_kont.dostepnosc(settings, _baza(request), nazwa, _transport_poczty(request))
+    if powod is None:
+        return {"dostepny": True, "powod": None}
+    return {"dostepny": False, "powod": skrzynki_kont.POWOD_UMOWY[powod]}
+
+
 @router.get("/stan")
 async def stan(request: Request) -> dict[str, Any]:
     settings = _ustawienia(request)
@@ -169,6 +273,7 @@ async def stan(request: Request) -> dict[str, Any]:
         klucze_dostepu = False
     return {
         "registration_open": settings.registration_open,
+        "domena_kont": settings.poczta_domena_kont,
         "captcha_klucz": settings.turnstile_klucz_witryny.strip(),
         "klucze_dostepu": klucze_dostepu,
     }
@@ -181,8 +286,12 @@ async def aplikacje(request: Request) -> list[dict[str, str | bool]]:
 
 
 @router.post("/rejestracja", status_code=status.HTTP_201_CREATED)
-async def rejestracja(payload: Rejestracja, request: Request, response: Response) -> dict[str, Any]:
-    """Zakłada konto klienta i loguje je od razu."""
+async def rejestracja(payload: Rejestracja, request: Request, response: Response) -> Any:
+    """Zakłada konto klienta i loguje je od razu.
+
+    Z domeną kont (``poczta_domena_kont``) konto dostaje adres ``<nazwa>@<domena>`` i skrzynkę w Nexus Mail
+    (umowa ``konta``): 409 — adres zajęty albo zastrzeżony, 503 ``poczta_niedostepna`` — konto nie powstało.
+    """
     konta.sprawdz_naglowek(request)
     settings = _ustawienia(request)
     if not settings.registration_open:
@@ -196,30 +305,91 @@ async def rejestracja(payload: Rejestracja, request: Request, response: Response
     await _sprawdz_limit(licznik, adres_ip)
     try:
         await captcha.sprawdz(
-            settings, payload.captcha, adres_ip, getattr(request.app.state, "captcha_klient", None)
+            settings,
+            payload.captchaToken or payload.captcha,
+            adres_ip,
+            getattr(request.app.state, "captcha_klient", None),
         )
     except captcha.BladCaptcha as error:
         await licznik.porazka(adres_ip)
         raise _blad(error) from error
+    domena_kont = bool(settings.poczta_domena_kont)
+    sub = uuid.uuid4()
+    nazwa_skrzynki = ""
+    zarezerwowana = skrzynka_zalozona = konto_zapisane = False
     try:
+        adres_konta, nazwa_skrzynki, kontaktowy = await _adres_rejestracji(request, settings, payload)
+        plan_do_zakupu = _plan_rejestracji(payload)
+        if domena_kont:
+            # Bez otwartej transakcji podczas wywołania HTTP: nazwa jest zarezerwowana krótką transakcją,
+            # skrzynkę zakłada Nexus Mail (umowa ``konta``: najpierw skrzynka, potem konto), a konto zapisuje
+            # druga krótka transakcja. Błąd w dowolnym kroku zwalnia rezerwację i usuwa założoną skrzynkę.
+            await skrzynki_kont.zarezerwuj(_baza(request), nazwa_skrzynki, sub)
+            zarezerwowana = True
+            # Flaga przed wywołaniem: po przekroczeniu czasu albo błędzie 5xx Mail mógł już założyć skrzynkę,
+            # więc kompensacja (DELETE po świeżym ``sub``, idempotentne) obejmuje także nieudane wywołanie.
+            skrzynka_zalozona = True
+            await skrzynki_kont.zaloz_skrzynke(
+                settings, sub, nazwa_skrzynki, payload.name, _transport_poczty(request)
+            )
         async with _baza(request).session() as session:
             user = await konta.utworz_konto(
-                session, payload.email, payload.password, payload.name, payload.company
+                session, adres_konta, payload.password, payload.name, payload.company, sub
             )
+            user.adres_kontaktowy = kontaktowy
+            if domena_kont:
+                # Adres jest skrzynką, więc nie ma czego potwierdzać odsyłaczem na ten sam adres.
+                user.email_confirmed_at = utcnow()
             await zgody.zapisz(session, user.id, "rejestracja", zgody.TRESC_REGULAMIN)
             dziennik_bezpieczenstwa.zapisz(
                 session, user.id, dziennik_bezpieczenstwa.KONTO_ZALOZONE, request=request
             )
             token, czas = await konta.zaloz_sesje(session, user, request, settings.session_days)
-            await zdarzenia_kont.potwierdzenie_adresu(session, settings, user)
+            if not domena_kont:
+                await zdarzenia_kont.potwierdzenie_adresu(session, settings, user)
+        konto_zapisane = True
+    except skrzynki_kont.PocztaNiedostepna as error:
+        logger.warning("Rejestracja bez konta: Nexus Mail niedostępny: %s", error)
+        return JSONResponse(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            content={
+                "kod": "poczta_niedostepna",
+                "detail": "Poczta jest chwilowo niedostępna, więc nie założyliśmy konta. Spróbuj za chwilę.",
+            },
+        )
     except konta.BladKonta as error:
         # Licznik zapisuje własna transakcja, więc dopiero po wycofaniu tej (inaczej blokują się obie).
         await licznik.porazka(adres_ip)
+        konflikt = domena_kont and (
+            isinstance(error, konta.AdresZajety)
+            or (isinstance(error, skrzynki_kont.BladNazwy) and error.kod in skrzynki_kont.KODY_KONFLIKTU)
+        )
+        if konflikt:
+            raise HTTPException(status.HTTP_409_CONFLICT, str(error)) from error
         raise _blad(error) from error
+    finally:
+        # Po niepowodzeniu: osierocona skrzynka znika od razu (drugą linią jest uzgodnienie Mail),
+        # a rezerwacja zawsze się zwalnia — po sukcesie nazwę trzyma już konto.
+        if skrzynka_zalozona and not konto_zapisane:
+            await skrzynki_kont.usun_skrzynke(settings, sub, _transport_poczty(request))
+        if zarezerwowana:
+            await skrzynki_kont.zwolnij(_baza(request), nazwa_skrzynki, sub)
     dane = await _profil(request, user)
     _obudz_poczte(request)
     konta.ustaw_ciasteczko(response, token, czas, settings)
     dane["dalej"] = konta.bezpieczny_adres(payload.next, settings.powrot_dozwolone)
+    dane["adres"] = user.email
+    dane["platnosc_url"] = None
+    if plan_do_zakupu is not None:
+        # Plan płatny kupuje się na stronie planów (zgody i płatność Stripe); konto działa na planie
+        # bezpłatnym, dopóki opłata nie wejdzie. Gdy rejestracja przyszła z aplikacji (``next`` wskazuje
+        # ``/oauth/authorize`` albo aplikację), ``dalej`` zostaje tym adresem — logowanie aplikacji nie może
+        # zgubić się po drodze — a płatność czeka w ``platnosc_url`` (ADR-0010, pkt 4).
+        adres_planow = f"/konto/plany?plan={plan_do_zakupu['plan']}&okres={plan_do_zakupu['okres']}"
+        dane["plan_do_zakupu"] = plan_do_zakupu
+        dane["platnosc_url"] = f"{settings.public_url.rstrip('/')}{adres_planow}"
+        if not dane["dalej"]:
+            dane["dalej"] = adres_planow
     return dane
 
 
@@ -330,6 +500,12 @@ async def zmien_profil(
         try:
             if payload.nip is not None:
                 record.nip = konta.sprawdz_nip(payload.nip)
+            if payload.adres_kontaktowy is not None:
+                kontaktowy = payload.adres_kontaktowy.strip()
+                kontaktowy = konta.sprawdz_adres_poczty(kontaktowy) if kontaktowy else ""
+                if kontaktowy and skrzynki_kont.w_domenie_kont(kontaktowy, _ustawienia(request)):
+                    raise konta.BladKonta("Adres kontaktowy musi być adresem spoza skrzynki konta.")
+                record.adres_kontaktowy = kontaktowy
             if any(
                 pole is not None
                 for pole in (payload.adres_linia, payload.adres_kod_pocztowy, payload.adres_miasto)
@@ -530,16 +706,31 @@ async def usun_konto(
     licznik = _limit(request, "usuniecie")
     adres_ip = grupa_adresu(client_ip(request))
     await _sprawdz_limit(licznik, adres_ip)
+    # Krótka transakcja odczytu: hasło i identyfikator odnawianej subskrypcji. Wywołanie Stripe idzie już
+    # poza transakcją (nie trzymamy bazy na czas wywołania sieciowego).
     async with _baza(request).session() as session:
         record = await session.get(PortalUser, user.id)
         if record is None or not konta.haslo_zgodne(record, payload.password):
             await licznik.porazka(adres_ip)
             raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Hasło jest nieprawidłowe. Wpisz je ponownie.")
+        subskrypcja = await konta.subskrypcja_do_zakonczenia(session, record)
+    if subskrypcja:
+        # Odnawiana subskrypcja kończy się teraz: Stripe nie pobierze opłaty za konto, którego nie będzie.
+        # Gdy Stripe nie odpowie, konto zostaje (nie ma opłaty bez konta ani konta bez rozliczenia).
         try:
-            await konta.usun_konto_klienta(session, record)
-        except konta.UsuniecieWstrzymane as error:
-            raise HTTPException(status.HTTP_409_CONFLICT, str(error)) from error
-        zdarzenia_kont.konto_usuniete(session, record)
+            await platnosci_api.zakoncz_subskrypcje(request, subskrypcja)
+        except HTTPException as error:
+            raise HTTPException(
+                status.HTTP_502_BAD_GATEWAY,
+                "Nie udało się zakończyć planu w systemie płatności, więc konto zostało. "
+                "Spróbuj za chwilę albo napisz do pomocy.",
+            ) from error
+    async with _baza(request).session() as session:
+        record = await session.get(PortalUser, user.id)
+        if record is None:
+            raise HTTPException(status.HTTP_404_NOT_FOUND, "Konto nie istnieje.")
+        await konta.usun_konto_klienta(session, record)
+        zdarzenia_kont.konto_usuniete(session, record, _ustawienia(request))
     _obudz_poczte(request)
     konta.usun_ciasteczko(response, _ustawienia(request))
     return {"ok": True}
@@ -561,6 +752,13 @@ async def popros_o_zmiane_adresu(
         if record is None or not konta.haslo_zgodne(record, payload.password):
             await licznik.porazka(adres_ip)
             raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Hasło jest nieprawidłowe. Wpisz je ponownie.")
+        if skrzynki_kont.w_domenie_kont(record.email, _ustawienia(request)):
+            # Adres konta jest skrzynką i loginem (decyzja 33): zmienia się tylko adres kontaktowy.
+            raise HTTPException(
+                status.HTTP_409_CONFLICT,
+                "Adres tego konta jest jego skrzynką i nie można go zmienić. "
+                "Możesz zmienić adres kontaktowy w profilu.",
+            )
         try:
             token, nowy = await konta.token_zmiany_adresu(session, record, payload.nowy_email)
         except konta.BladKonta as error:

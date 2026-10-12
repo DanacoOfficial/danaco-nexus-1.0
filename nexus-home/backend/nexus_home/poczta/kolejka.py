@@ -28,6 +28,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from nexus_home.config import Settings
 from nexus_home.db import Database, utcnow
 from nexus_home.logging_setup import bez_adresow, maskuj_adres
+from nexus_home.models.konta import PortalUser
 from nexus_home.models.poczta import (
     STAN_BLAD,
     STAN_CZEKA,
@@ -171,13 +172,29 @@ async def _odloz(database: Database, identyfikator: uuid.UUID, proby: int, blad:
             rekord.nastepna_at = utcnow() + przerwa(proby)
 
 
-def _zbuduj(settings: Settings, konto: smtp.KontoSmtp, rekord: WiadomoscPoczty) -> EmailMessage:
+async def _adres_dostawy(database: Database, rekord: WiadomoscPoczty) -> str:
+    """Adres, na który wiadomość wychodzi: kontaktowy konta, gdy wiadomość szła na adres konta (login).
+
+    Wiadomość na inny adres (np. potwierdzenie zmiany adresu na nowy) zostaje, jak była.
+    """
+    if rekord.konto_id is None:
+        return rekord.odbiorca
+    async with database.session() as session:
+        konto = await session.get(PortalUser, rekord.konto_id)
+    if konto is None or not konto.adres_kontaktowy or konto.email != rekord.odbiorca:
+        return rekord.odbiorca
+    return konto.adres_kontaktowy
+
+
+def _zbuduj(
+    settings: Settings, konto: smtp.KontoSmtp, rekord: WiadomoscPoczty, adres: str = ""
+) -> EmailMessage:
     zmienne = dict(rekord.zmienne or {})
     tresc = wiadomosci.zbuduj(rekord.kod, settings, zmienne)
     autor = wiadomosci.ODPOWIEDZ_DO_ZMIENNEJ.get(rekord.kod)
     odpowiedz_do = str(zmienne[autor]) if autor else settings.poczta_odpowiedz_do
     return wiadomosci.wiadomosc_email(
-        tresc, rekord.odbiorca, wiadomosci.nadawca(settings, konto.adres), odpowiedz_do
+        tresc, adres or rekord.odbiorca, wiadomosci.nadawca(settings, konto.adres), odpowiedz_do
     )
 
 
@@ -219,7 +236,7 @@ async def wyslij_oczekujace(
         if rekord is None:
             continue
         try:
-            gotowa = _zbuduj(settings, konto, rekord)
+            gotowa = _zbuduj(settings, konto, rekord, await _adres_dostawy(database, rekord))
         except Exception as blad:  # noqa: BLE001 - zły szablon albo zmienne nie naprawią się same
             logger.error(
                 "Wiadomość %s (%s) nie daje się złożyć: %s", rekord.kod, rekord.id, bez_adresow(blad)
