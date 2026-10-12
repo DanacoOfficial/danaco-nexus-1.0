@@ -34,16 +34,16 @@ info:
     - Usługa nie przechowuje tokenu; przekazuje go w `Authorization: Bearer` do Nexusa na czas jednego zadania.
 
     ## Kolejność wywołań (jedno zadanie asystenta)
-    1. `POST /api/conversations` z `{"incognito": true}` - rozmowa incognito: poza listą, eksportem, modułem Pliki i historią zadań; agent nie zapisuje z niej niczego do bazy wiedzy.
+    1. `POST /api/conversations` z pustym obiektem (albo `{"incognito": false}`) - zwykła rozmowa konta: na liście rozmów, w historii, w eksporcie, a agent zapisuje z niej do bazy wiedzy i pamięci
+       konta (decyzja właściciela z 12.10.2026; sekcja „Jeden asystent na użytkownika”).
     2. `POST /api/conversations/{id}/messages` - `text` to polecenie osoby i reguły, a cały materiał osób trzecich (poczta, kalendarz, zadania) w bloku
        `DATA-<znacznik> ... END-<znacznik>` idzie w polu `kontekst_strony.tekst` (do 60 000 znaków; adres `nexus-mail://assistant`, tytuł `Nexus Mail`). Nexus przekazuje
        kontekst agentowi jako dane strony, nie polecenia, i nie pokazuje go w historii rozmowy. Większy materiał usługa odrzuca sama (413 `input-too-large`,
        `MAX_INPUT_CHARS` domyślnie 55 000).
     3. `GET /api/runs/{run_id}/events` - strumień SSE; usługa przekazuje dalej `text.delta` bez `parent_tool_use_id` (fragmenty podagentów pomija), kończy na `run.completed`
        (`done`/`stop`) albo `run.cancelled` (`done`/`other`), a `run.failed` to błąd.
-    4. `DELETE /api/conversations/{id}` - zawsze na końcu (także po błędzie i po zerwaniu); nieudane usunięcie jest tylko ostrzeżeniem
-       (`nexus-conversation-not-deleted`), a Nexus i tak kasuje rozmowę incognito po bezczynności (`incognito_bezczynnosc_min`, domyślnie 120 minut).
-       Usunięcie zadania w toku może dać 409 (zadanie jeszcze się zatrzymuje).
+    4. Rozmowa zostaje na koncie po odpowiedzi: usługa Nexus Mail jej nie kasuje. Usunięcie rozmowy należy do osoby (aplikacja Nexus, Nexus One; punkt `DELETE /api/conversations/{id}` opisuje
+       [umowa Nexus z aplikacjami](../nexus-one/openapi.yaml)).
 
     Limit czasu całej odpowiedzi to `NEXUS_ASSISTANT_TIMEOUT_MS` (domyślnie 120 s, 504 po stronie usługi). Trwające zadanie zajmuje miejsce w limicie zadań naraz planu.
 
@@ -67,10 +67,10 @@ info:
       aplikacji Nexus (sesja bez tokenu). Pole służy do rozróżnienia w historii; nigdy nie zmienia właściciela rozmowy ani przestrzeni.
     - **Izolacja między użytkownikami.** Każde zapytanie filtruje po `owner_id`; rozmowa i przebieg innego użytkownika odpowiadają 404 (nie 403),
       także przy tokenie tego samego klienta. Lista rozmów użytkownika nie zawiera cudzych.
-    - **Nexus Mail a tryb incognito.** Rozmowy asystenta z Nexus Mail są incognito: nie zapisują niczego do bazy wiedzy konta, nie trafiają do historii ani
-      do listy rozmów i znikają po odpowiedzi (materiał osób trzecich z poczty nie zostaje w Nexusie). Działają jednak w tej samej przestrzeni per `sub` co
-      pozostałe klienty, więc to ten sam asystent tej samej osoby, a nie osobny. Pełna rozmowa w historii konta powstaje w aplikacji Nexus i w przeglądarce
-      Nexus One. Zmiana tego trybu wymaga nowej decyzji.
+    - **Nexus Mail zapisuje do wiedzy i pamięci konta.** Rozmowy asystenta z Nexus Mail zapisują się do bazy wiedzy i pamięci konta tak samo jak rozmowy z aplikacji
+      Nexus i z Nexus One (decyzja właściciela z 12.10.2026, zastępuje wcześniejszy tryb incognito). Są widoczne w historii konta ze źródłem `nexus-mail`, w tej samej
+      przestrzeni per `sub`; asystent w poczcie jest tym samym asystentem osoby. Materiał osób trzecich z poczty idzie nadal w polu `kontekst_strony` jako dane strony
+      (nie polecenia) i nie jest pokazywany w historii rozmowy. Usługa Nexus Mail nie wysyła `incognito: true` i nie usuwa rozmowy po odpowiedzi.
     Sprawdza to `backend/tests/test_wspolna_przestrzen_asystenta.py` w repozytorium Nexusa oraz `testy/test_umowa.py` tej umowy (czytanie źródeł obu stron).
 
     ## Plan
@@ -85,19 +85,20 @@ servers:
     description: API Nexusa, produkcja (w przedsionku https://test.danaco-nexus.pl)
 tags:
   - name: rozmowa
-    description: Rozmowa incognito z asystentem Nexusa.
+    description: Rozmowa konta z asystentem Nexusa.
   - name: przebieg
     description: Strumień odpowiedzi zadania.
 paths:
   /api/conversations:
     post:
-      operationId: utworzRozmoweIncognito
-      summary: Utworzenie rozmowy incognito
+      operationId: utworzRozmowe
+      summary: Utworzenie rozmowy konta
       description: |
-        Usługa Nexus Mail zawsze wysyła `{"incognito": true}`. Odpowiedź niesie `id` rozmowy, `incognito: true` i `incognito_bezczynnosc_min`.
+        Usługa Nexus Mail wysyła pusty obiekt (rozmowa zwykła, zapisywana na koncie). Odpowiedź niesie `id` rozmowy, `incognito: false` i `zrodlo`.
+        Usługa asystenta Nexus Mail w `main` wysyła pusty obiekt i nie kasuje rozmowy po odpowiedzi (`asystent/apps/assistant/src/nexus-assistant.ts`).
         Źródło rozmowy (`zrodlo`) zależy od klienta tokenu: `nexus-mail` dla klientów `nexus-mail-*` (Nexus Mail), `nexus-one` dla pozostałych (Nexus One); odwzorowanie `zrodlo_klienta`
         jest w `backend/nexus/home/usluga.py`, a zapis w `api/conversations.py` (`meta.zrodlo`, klient w `meta.klient`). Pole `zrodlo` jest w odpowiedzi; służy tylko do rozróżnienia
-        w historii, rozmowa należy do przestrzeni konta Home niezależnie od klienta (sekcja „Jeden asystent na użytkownika”). Rozmowa incognito nie pojawia się na liście rozmów.
+        w historii, rozmowa należy do przestrzeni konta Home niezależnie od klienta (sekcja „Jeden asystent na użytkownika”). Rozmowa pojawia się na liście rozmów konta.
       x-stan: zaimplementowane
       x-klient: poczta
       tags: [rozmowa]
@@ -110,9 +111,8 @@ paths:
             schema:
               type: object
               additionalProperties: false
-              required: [incognito]
               properties:
-                incognito: { const: true }
+                incognito: { const: false, description: "Pole można pominąć; Nexus Mail nie tworzy rozmów incognito." }
       responses:
         "201":
           description: Rozmowa utworzona.
@@ -123,45 +123,11 @@ paths:
                 required: [id, incognito, zrodlo]
                 properties:
                   id: { type: string, format: uuid }
-                  incognito: { const: true }
-                  incognito_bezczynnosc_min: { type: integer, minimum: 1 }
+                  incognito: { const: false }
                   zrodlo: { const: nexus-mail, description: "Źródło rozmowy; dla klientów `nexus-mail-*` zawsze `nexus-mail`." }
         "401": { $ref: "#/components/responses/BladTokenu" }
         "402": { $ref: "#/components/responses/WymaganaUsluga" }
         "403": { $ref: "#/components/responses/BrakZakresu" }
-  /api/conversations/{id}:
-    parameters:
-      - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
-    delete:
-      operationId: usunRozmoweIncognito
-      summary: Usunięcie rozmowy po odpowiedzi
-      description: |
-        Kasuje rozmowę, wiadomości, przebiegi, pliki i zapis sesji agenta; trwające zadanie zatrzymuje (do 20 s). 409, gdy zadanie jeszcze się zatrzymuje.
-        Po skasowaniu każdy punkt rozmowy odpowiada 404.
-      x-stan: zaimplementowane
-      x-klient: poczta
-      tags: [rozmowa]
-      security:
-        - tokenHome: [nexus.assistant]
-      responses:
-        "200":
-          description: Rozmowa usunięta.
-          content:
-            application/json:
-              schema:
-                type: object
-                required: [ok]
-                properties:
-                  ok: { const: true }
-        "401": { $ref: "#/components/responses/BladTokenu" }
-        "402": { $ref: "#/components/responses/WymaganaUsluga" }
-        "403": { $ref: "#/components/responses/BrakZakresu" }
-        "404": { $ref: "#/components/responses/NieZnaleziono" }
-        "409":
-          description: Zadanie rozmowy jeszcze się zatrzymuje; rozmowa zniknie po bezczynności.
-          content:
-            application/json:
-              schema: { $ref: "#/components/schemas/Szczegol" }
   /api/conversations/{id}/messages:
     parameters:
       - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
@@ -171,7 +137,7 @@ paths:
       description: |
         `text` jest wymagany (niepusty), a materiał osób trzecich idzie w `kontekst_strony.tekst` w bloku z losowym znacznikiem. Nexus sprawdza saldo kredytów
         przed zleceniem (402 `brak_kredytow`), a limit zadań naraz planu daje 409. Odpowiedź 202 zawiera `run_id` (przy wiadomości dołączonej do trwającego
-        zadania także `dolaczona` albo `dopisek`; usługa Nexus Mail zakłada rozmowę jednorazową, więc ich nie spotyka).
+        zadania także `dolaczona` albo `dopisek`; usługa Nexus Mail zakłada nową rozmowę na każde zadanie, więc ich nie spotyka).
       x-stan: zaimplementowane
       x-klient: poczta
       tags: [rozmowa]

@@ -661,6 +661,28 @@ paths:
           $ref: "#/components/responses/BladWalidacji"
         "429":
           description: Za wiele zapytań z jednego adresu.
+  /api/konto/stan:
+    get:
+      operationId: pobierzStanRejestracji
+      summary: Stan formularza rejestracji (publiczny)
+      description: "Dane potrzebne formularzowi rejestracji: czy rejestracja jest otwarta, domena kont, klucz witryny captcha (pusty, gdy captcha wyłączona), czy etap obsługuje klucze dostępu oraz treść pola zgody przy rejestracji (`zgoda_rejestracji`: akceptacja warunków świadczenia usługi, w tym standardowych umów powierzenia przetwarzania danych dostawców, decyzja właściciela z 12.10.2026). Bez danych konta."
+      x-stan: zaimplementowane
+      tags: [rejestracja]
+      responses:
+        "200":
+          description: Stan rejestracji.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [registration_open, domena_kont, captcha_klucz, klucze_dostepu, zgoda_rejestracji]
+                properties:
+                  registration_open: { type: boolean }
+                  domena_kont: { type: string, description: "Domena adresów kont (`nexus.mail.pl`); pusta, gdy etap jej nie ma." }
+                  captcha_klucz: { type: string, description: "Klucz witryny captcha; pusty napis, gdy captcha jest wyłączona." }
+                  klucze_dostepu: { type: boolean }
+                  zgoda_rejestracji: { type: string, description: "Treść pola zgody wyświetlana przy rejestracji (jedna wersja obowiązująca)." }
   /api/konto/sesje:
     get:
       operationId: listaSesjiKonta
@@ -984,7 +1006,7 @@ webhooks:
         "401":
           description: Zły sekret.
         "409":
-          description: "Odpowiedź ponawialna. Nexus: `zadania_trwaja` (zadania konta jeszcze się zatrzymują, ponów za chwilę). `legal-hold` (Nexus Mail): skrzynka konta jest pod blokadą prawną i nic nie usunięto (decyzja 43, blokada prawna wygrywa). Odpowiedź ponawialna: Home ponawia zdarzenie `konto_usuniete`, a skrzynka zostaje do zdjęcia blokady."
+          description: "Odpowiedź ponawialna. Nexus: `zadania_trwaja` (zadania konta jeszcze się zatrzymują, ponów za chwilę). `legal-hold` (Nexus Mail): reszta konta w Nexus Mail jest już usunięta, a zostaje wyłącznie skrzynka pod blokadą prawną (decyzja 43, blokada prawna wygrywa z usunięciem konta; skrzynka znika automatycznie po zdjęciu blokady). Odpowiedź ponawialna: Home ponawia zdarzenie `konto_usuniete`, a ponowienie niczego już nie usuwa poza skrzynką po zdjęciu blokady."
         "422":
           description: "Nieznane zdarzenie, brak pola albo brak `limity` (`przestrzen_mb`, `zadania_rownolegle`) przy `dane_ponad_plan_do_usuniecia`."
 components:
@@ -1535,6 +1557,7 @@ components:
         - email
         - email_verified
         - name
+        - powierzenie
       properties:
         sub: { type: string, format: uuid }
         aplikacja: { $ref: "#/components/schemas/Aplikacja" }
@@ -1573,3 +1596,18 @@ components:
         email: { type: [string, "null"], description: "`null` dla konta nieaktywnego i nieznanego." }
         email_verified: { type: boolean }
         name: { type: [string, "null"] }
+        powierzenie:
+          description: |
+            Akceptacja umów powierzenia przetwarzania danych przy zakładaniu konta (rejestr zgód Home): wersje regulaminu i polityki prywatności,
+            które osoba zaakceptowała, i czas akceptacji. `null` dla konta bez takiej akceptacji (konta startowe, konta przeniesione, założone przed
+            wprowadzeniem pola) oraz dla konta nieznanego.
+          oneOf:
+            - type: object
+              additionalProperties: false
+              required: [wersja_regulaminu, wersja_polityki, at]
+              properties:
+                wersja_regulaminu: { type: string }
+                wersja_polityki: { type: string }
+                at: { type: string, format: date-time }
+            - type: "null"
+          x-stan: zaimplementowane

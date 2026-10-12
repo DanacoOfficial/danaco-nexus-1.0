@@ -133,3 +133,17 @@ def test_propozycje_rejestracji_i_zdarzen_zmienia_sie_w_zaimplementowane_razem_z
     w_kodzie = all(f'"{nazwa}"' in zrodla for nazwa in ZDARZENIA_KONTA)
     stan = specyfikacja["webhooks"]["zdarzeniaKonta"]["post"]["x-stan"]
     assert stan == ("zaimplementowane" if w_kodzie else "zaproponowane")
+
+
+def test_dostep_niesie_powierzenie_a_stan_rejestracji_tresc_zgody(specyfikacja: dict[str, Any]) -> None:
+    """Umowy powierzenia (decyzja 73): `powierzenie` w decyzji o dostępie, `zgoda_rejestracji` w stanie rejestracji."""
+    dostep = specyfikacja["components"]["schemas"]["Dostep"]
+    assert "powierzenie" in dostep["required"]
+    wariant = dostep["properties"]["powierzenie"]["oneOf"][0]
+    assert set(wariant["required"]) == {"wersja_regulaminu", "wersja_polityki", "at"}
+    assert {"type": "null"} in dostep["properties"]["powierzenie"]["oneOf"]
+    operacja = specyfikacja["paths"]["/api/konto/stan"]["get"]
+    stan = operacja["responses"]["200"]["content"]["application/json"]["schema"]
+    assert "zgoda_rejestracji" in stan["required"]
+    assert stan["properties"]["zgoda_rejestracji"]["type"] == "string"
+    assert operacja["x-stan"] == "zaimplementowane"

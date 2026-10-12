@@ -19,7 +19,7 @@
 | **Klasa dokumentu** | Specyfikacja docelowa |
 | **Odbiorcy** | deweloper · zespoły Nexusa i Nexus Mail |
 | **Przeznaczenie** | Opisuje drugi odcinek asystenta w Nexus Mail (usługa asystenta woła API Nexusa tokenem Nexus Home osoby) oraz zasadę jednego asystenta na użytkownika we wszystkich aplikacjach |
-| **Zakres** | rozmowa incognito, polecenie z materiałem poczty w `kontekst_strony`, strumień odpowiedzi, usunięcie rozmowy, wymagany token, odwzorowanie odmów, skutki planu, wspólna pamięć i kontekst asystenta per `sub` konta Home, pole `zrodlo`, izolacja między użytkownikami |
+| **Zakres** | rozmowa zapisywana na koncie, polecenie z materiałem poczty w `kontekst_strony`, strumień odpowiedzi, wymagany token, odwzorowanie odmów, skutki planu, wspólna pamięć i kontekst asystenta per `sub` konta Home, pole `zrodlo`, izolacja między użytkownikami |
 | **Poza zakresem** | pierwszy odcinek (przeglądarka do usługi, `POST /v1/assistant/{task}`) — `asystent/apps/assistant/openapi.json` w repozytorium Nexus Mail; te same punkty dla przeglądarki Nexus One — [Umowa Nexus z aplikacjami](../nexus-one/README.md) |
 | **Dokument nadrzędny** | [Umowy między aplikacjami](../README.md) |
 | **Dokumenty powiązane** | [Umowa Nexus z aplikacjami](../nexus-one/README.md) · [Umowa kont Nexus Home](../konta/README.md) |
@@ -46,10 +46,9 @@ Opis (OpenAPI 3.1) drugiego odcinka asystenta w Nexus Mail: usługa asystenta Ne
 
 | Krok jednego zadania | Trasa |
 |---|---|
-| rozmowa incognito | `POST /api/conversations` |
+| rozmowa konta (zapisywana) | `POST /api/conversations` |
 | polecenie z materiałem poczty w polu `kontekst_strony` | `POST .../messages` |
 | strumień odpowiedzi | `GET /api/runs/{id}/events` |
-| usunięcie rozmowy | usunięcie rozmowy |
 
 Ta sama specyfikacja stwierdza wprost zasadę jednego asystenta na użytkownika (sekcja „Jeden asystent na użytkownika”
 w opisie `openapi.yaml`):
@@ -59,7 +58,7 @@ w opisie `openapi.yaml`):
 | wspólna pamięć i kontekst | aplikacja Nexus, Nexus One i Nexus Mail trafiają do jednej przestrzeni wyznaczanej z `sub` konta Home (`konta.przestrzen`): rozmowy, pliki, baza wiedzy i katalog sesji CLI są wspólne dla wszystkich klientów osoby; osobnej pamięci per klient nie ma |
 | źródło rozmowy | pole `zrodlo`: `nexus-mail`, `nexus-one` albo pusty napis (aplikacja Nexus); tylko rozróżnienie w historii |
 | izolacja | zapytania filtrują po właścicielu; cudza rozmowa daje 404 |
-| Nexus Mail | rozmowy asystenta są incognito: nie zapisują niczego do bazy wiedzy konta i nie trafiają do historii, ale działają w przestrzeni per `sub` tej samej osoby |
+| Nexus Mail | rozmowy asystenta zapisują się do wiedzy i pamięci konta jak z innych klientów (decyzja właściciela z 12.10.2026); widoczne w historii ze źródłem `nexus-mail` |
 
 W specyfikacji są też: wymagany token (zakresy `nexus.mail` i `nexus.assistant`), odwzorowanie odmów Nexusa na
 odpowiedzi usługi Nexus Mail (403 `assistant-sign-in-required`, 402 `plan-required`, 503 `assistant-unavailable`) i

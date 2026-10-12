@@ -81,13 +81,18 @@ def test_operacje_umowy_sa_trasami_nexusa_z_zakresem_asystenta(specyfikacja: dic
         assert zakresy == {"nexus.assistant"}, (metoda, sciezka)
 
 
-def test_usluga_nexus_mail_wola_dokladnie_te_punkty() -> None:
+def test_usluga_nexus_mail_wola_dokladnie_te_punkty(specyfikacja: dict[str, Any]) -> None:
     zrodlo = _zrodlo(MAIL / "nexus-assistant.ts")
-    assert "'/api/conversations'" in zrodlo and "{ incognito: true }" in zrodlo
+    assert "'/api/conversations'" in zrodlo
     assert "`/api/conversations/${encodeURIComponent(conversation)}/messages`" in zrodlo
     assert "`/api/runs/${encodeURIComponent(run)}/events`" in zrodlo
-    assert "'DELETE'," in zrodlo and "`/api/conversations/${encodeURIComponent(conversation)}`" in zrodlo
     assert "authorization: `Bearer ${token}`" in zrodlo
+    # Umowa: rozmowa zapisuje się na koncie (bez incognito i bez usuwania po odpowiedzi). Dopóki kod usługi wysyła
+    # `incognito: true`, operacja utworzenia rozmowy ma stan `zaproponowane`; po zmianie usługi musi być `zaimplementowane`.
+    utworzenie = specyfikacja["paths"]["/api/conversations"]["post"]
+    wysyla_incognito = "{ incognito: true }" in zrodlo
+    assert utworzenie["x-stan"] == ("zaproponowane" if wysyla_incognito else "zaimplementowane")
+    assert ("'DELETE'," in zrodlo) == wysyla_incognito, "usługa kasuje rozmowę po odpowiedzi tylko w trybie incognito"
 
 
 def test_kontekst_strony_zgodny_po_obu_stronach(specyfikacja: dict[str, Any]) -> None:
@@ -149,13 +154,14 @@ def test_umowa_stwierdza_jednego_asystenta_na_uzytkownika(specyfikacja: dict[str
         "404",
         "owner_id",
         "Osobnej pamięci modelu per klient nie ma",
-        "Rozmowy asystenta z Nexus Mail są incognito: nie zapisują niczego do bazy wiedzy konta",
+        "Nexus Mail zapisuje do wiedzy i pamięci konta",
     ):
         assert fragment in opis, fragment
     utworzenie = specyfikacja["paths"]["/api/conversations"]["post"]["responses"]["201"]
     odpowiedz = utworzenie["content"]["application/json"]["schema"]
     assert "zrodlo" in odpowiedz["required"]
     assert odpowiedz["properties"]["zrodlo"]["const"] == "nexus-mail"
+    assert odpowiedz["properties"]["incognito"]["const"] is False
 
 
 def test_nexus_wyznacza_przestrzen_z_sub_dla_sesji_i_tokenu() -> None:

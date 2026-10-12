@@ -45,8 +45,8 @@ Stan docelowy (operacja trasy usługowej `zaimplementowane` w gałęzi `realizac
 zakłada Nexus Home przy rejestracji konta trasą usługową płaszczyzny sterowania Nexus Mail
 `POST /v1/service/accounts/{sub}/mailbox`. Nexus i Account Center skrzynek nie zakładają, a poczta nie ma limitów
 wysyłania, odbierania i korzystania ze skrzynki. Zakres obejmuje też usunięcie konta (`DELETE /v1/service/accounts/{sub}`)
-i sprawdzenie nazwy (`GET /v1/service/addresses/{nazwa}`), z blokadą prawną (409 `legal-hold`, ponawialne: blokada prawna
-wygrywa z usunięciem konta) i rezerwacją adresu usuniętej skrzynki na 365 dni.
+i sprawdzenie nazwy (`GET /v1/service/addresses/{nazwa}`), z blokadą prawną (409 `legal-hold`, ponawialne: reszta konta jest usunięta, a zostaje skrzynka pod blokadą prawną,
+która wygrywa z usunięciem konta) i rezerwacją adresu usuniętej skrzynki na 365 dni.
 
 Opis stanu obecnego na Stalwarcie (do wycofania w części Nexusa): skrzynki w domenie `nexus.mail.pl` zakładają dwie
 aplikacje, każda własnym klientem API zarządzania Stalwarta (JMAP z rozszerzeniem `urn:stalwart:jmap`, obiekty
