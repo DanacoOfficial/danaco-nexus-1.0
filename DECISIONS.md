@@ -118,7 +118,7 @@ z odsyłaczem). Stany: „Przyjęta” (obowiązuje), „Przyjęta w części”
 | [Instalator MSI instaluje też Nexus One Updater](docs/adr/0076-msi-with-updater.md) | Przyjęta | Ustala, że instalator MSI instaluje przeglądarkę razem z aktualizatorem, który administrator wyłącza parametrem instalatora albo zasadą grupy. |
 | [Publikacja pliku APK Androida na serwer i wpis w wykazie pobrań](docs/adr/0077-android-apk-publication.md) | Przyjęta | Ustala skrypt `publish-android.sh` (przedsionek i produkcja bez nadpisywania produkcji z przedsionka), bramę podpisu kluczem wydania na produkcji oraz wpisy `apk` i `sklep` w wykazie pobrań strony produktu. |
 | [Repozytorium apt i dnf niedostępne publicznie do wydania Linuksa](docs/adr/0078-package-repository-not-public.md) | Przyjęta | Ustala, że repozytorium apt i dnf nie jest dostępne publicznie do wydania Linuksa (404 w bramie platformy), a pakiety zostają na serwerze; konfiguracja Nexus One bez zmian. |
-| [Schemat nexus rejestrowany przez instalator Windows](docs/adr/0079-nexus-scheme-in-the-windows-installer.md) | Proponowana | Ustala, że instalator Chromium rejestruje schemat `nexus://` (wartość `direct_launch_url_scheme` w łatce `120`), więc odnośnik „Otwórz w Nexus One” działa po instalacji z `NexusOneSetup.exe`; sprawdzenie wymaga budowy. |
+| [Schemat nexus rejestrowany przez instalator Windows](docs/adr/0079-nexus-scheme-in-the-windows-installer.md) | Przyjęta | Ustala, że instalator Chromium rejestruje schemat `nexus://` (wartość `direct_launch_url_scheme` w łatce `120`), więc odnośnik „Otwórz w Nexus One” działa po instalacji z `NexusOneSetup.exe`; potwierdzenie budową otwarte. |
 
 ---
 
