@@ -1,13 +1,38 @@
 import {
   type Collaboration,
   createCollaboration,
+  deviceVault,
   engineBodies,
   type MailAccount,
   MailRepository,
   MessageOutbox,
   offlineCollaboration,
 } from '@nexus-mail/client-core';
-import { IndexedDbStore, SyncEngine } from '@nexus-mail/sync';
+import { EncryptedStore, IndexedDbStore, SyncEngine } from '@nexus-mail/sync';
+import { tauriShell } from '../shell.js';
+
+/**
+ * The key that seals the copy of the mailbox at rest lives in the key store of the system (ADR-0099); it is made on
+ * first use and deleted at sign-out together with the copy.
+ */
+const LOCAL_KEY = 'local-key';
+const makeSealer = () =>
+  deviceVault({
+    load: () => tauriShell.secretGet(LOCAL_KEY),
+    save: (value) => tauriShell.secretSet(LOCAL_KEY, value),
+  });
+let current = makeSealer();
+const localSealer = {
+  seal: (plain: string) => current.seal(plain),
+  open: (sealed: string) => current.open(sealed),
+};
+
+/** Deletes the key of the local copy: what is left of the copy cannot be read any more. */
+export async function forgetLocalKey(): Promise<void> {
+  await tauriShell.secretDelete(LOCAL_KEY).catch(() => undefined);
+  // The next sign-in makes a new key; the one held in memory must not outlive the one in the key store.
+  current = makeSealer();
+}
 
 /** Id of the account of the last session: the app opens on its copy when the server cannot be reached at start. */
 const ACCOUNT_KEY = 'nexus-mail.account';
@@ -39,7 +64,7 @@ export function forgetRememberedAccount(storage: Pick<Storage, 'removeItem'>): v
 /** The copy of the account on this computer and what works on it: mail, outbox, calendar, contacts, notes. */
 export interface Replica {
   accountId: string;
-  store: IndexedDbStore;
+  store: EncryptedStore<IndexedDbStore>;
   engine: SyncEngine;
   repository: MailRepository;
   outbox: MessageOutbox;
@@ -53,7 +78,13 @@ export async function openReplica(
   storage: Pick<Storage, 'getItem' | 'setItem'>,
   options: { mailOnly?: boolean; readFeed?: (url: string) => Promise<string> } = {},
 ): Promise<Replica> {
-  const store = await IndexedDbStore.open(indexedDB, account.mail.accountId);
+  const store = new EncryptedStore(await IndexedDbStore.open(indexedDB, account.mail.accountId), localSealer);
+  // A copy made before sealing is sealed once; the flag says it was done.
+  const sealedFlag = `nexus-mail.sealed.${account.mail.accountId}`;
+  if (storage.getItem(sealedFlag) === null) {
+    await store.sealExisting();
+    storage.setItem(sealedFlag, '1');
+  }
   const engine = new SyncEngine(account.mail, store);
   const repository = new MailRepository(account.mail, engine, store, engineBodies(engine, store));
   repository.online = !account.offline;

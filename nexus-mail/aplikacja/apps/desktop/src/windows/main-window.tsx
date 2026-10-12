@@ -12,7 +12,7 @@ import { AppShell } from '../components/app-shell/app-shell.js';
 import { SignInScreen } from '../components/sign-in-screen/sign-in-screen.js';
 import { I18nProvider } from '../i18n.js';
 import { AccountGate } from '../components/account-gate/account-gate.js';
-import { deleteReplica, forgetRememberedAccount, rememberedAccount } from '../data/replica.js';
+import { deleteReplica, forgetLocalKey, forgetRememberedAccount, rememberedAccount } from '../data/replica.js';
 import { auth, forgetMailToken } from '../runtime.js';
 import { effectiveLocale, effectiveTheme, loadSettings, saveSettings, type Settings } from '../settings.js';
 import { type Incoming, tauriShell } from '../shell.js';
@@ -116,9 +116,9 @@ export function MainWindow() {
     // The copy of the mailbox does not stay on the computer of a person who signed out.
     const remembered = rememberedAccount(localStorage);
     forgetRememberedAccount(localStorage);
-    void (remembered ? deleteReplica(remembered) : Promise.resolve()).then(() =>
-      auth.signOut().catch(setFailure),
-    );
+    void (remembered ? deleteReplica(remembered) : Promise.resolve())
+      .then(forgetLocalKey)
+      .then(() => auth.signOut().catch(setFailure));
   }, []);
   const expired = useCallback(() => {
     forgetMailToken();
