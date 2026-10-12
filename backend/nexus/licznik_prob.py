@@ -1,7 +1,9 @@
 """Licznik nieudanych prób w Valkey: przeżywa restart procesu i jest wspólny dla wszystkich replik API.
 
-Okno stałe od pierwszej nieudanej próby klucza (domyślnie 15 minut): licznik ``nexus:proby:<operacja>:<klucz>``
-rośnie z każdą nieudaną próbą i wygasa sam. Zablokowany jest klucz, który ma co najmniej tyle prób, ile wynosi limit.
+Okno stałe od pierwszej nieudanej próby klucza (domyślnie 15 minut): licznik
+``nexus:proby:<operacja>:<klucz>``
+rośnie z każdą nieudaną próbą i wygasa sam. Zablokowany jest klucz, który ma co najmniej tyle prób, ile
+wynosi limit.
 Gdy Valkey nie odpowiada albo adres nie jest ustawiony, licznik pracuje w pamięci procesu (``LoginThrottle``):
 to rezerwa, nie tryb docelowy — w niej limit mnoży się przez liczbę replik, a restart zeruje zliczenia.
 """
@@ -51,7 +53,9 @@ class LicznikProb:
         return self._klient
 
     def _blad(self, blad: Exception) -> None:
-        logger.warning("Licznik prób %s: Valkey niedostępny (%s) — liczenie w pamięci procesu.", self._operacja, blad)
+        logger.warning(
+            "Licznik prób %s: Valkey niedostępny (%s) — liczenie w pamięci procesu.", self._operacja, blad
+        )
 
     async def zablokowany(self, klucz: str) -> bool:
         """Czy klucz wyczerpał limit nieudanych prób w oknie."""

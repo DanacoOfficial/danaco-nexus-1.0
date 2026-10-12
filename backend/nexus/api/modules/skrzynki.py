@@ -1,9 +1,12 @@
 """Skrzynki w domenie Nexusa w module Poczta: ``/api/poczta/skrzynki``.
 
 Każda trasa działa na koncie z sesji (``wlasciciel``); skrzynka innego konta odpowiada 404
-tak samo jak nieistniejąca. Nexus nie zakłada skrzynek (decyzje właściciela 33 i 34): skrzynkę ma konto Nexus Home
-od rejestracji, a ``GET`` odsyła do niej (``skrzynka_konta``). Trasy obsługują skrzynki założone wcześniej przez
-Nexusa: hasła aplikacji, usunięcie i eksport. Bez ustawień serwera poczty (``NEXUS_SKRZYNKI_*``) nic się nie dzieje.
+tak samo jak nieistniejąca. Nexus nie zakłada skrzynek (decyzje właściciela 33 i 34): skrzynkę ma konto Nexus
+Home
+od rejestracji, a ``GET`` odsyła do niej (``skrzynka_konta``). Trasy obsługują skrzynki założone wcześniej
+przez
+Nexusa: hasła aplikacji, usunięcie i eksport. Bez ustawień serwera poczty (``NEXUS_SKRZYNKI_*``) nic się nie
+dzieje.
 Logika leży w ``nexus.skrzynki.uslugi``.
 """
 
@@ -49,7 +52,8 @@ def _odmowa(blad: uslugi.BladSkrzynki) -> HTTPException:
 async def stan(
     request: Request, odswiez: bool = False, owner: uuid.UUID = Depends(wlasciciel)
 ) -> dict[str, Any]:
-    """Odesłanie do skrzynki konta Home i skrzynki założone wcześniej; ``odswiez`` mierzy zajętość na serwerze."""
+    """Odesłanie do skrzynki konta Home i skrzynki założone wcześniej; ``odswiez`` mierzy zajętość na
+    serwerze."""
     ustawienia = _ustawienia(request)
     if odswiez and ustawienia.wlaczone:
         await uslugi.odswiez_uzycie(_baza(request), _klient(request, ustawienia), owner)

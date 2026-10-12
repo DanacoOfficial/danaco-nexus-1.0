@@ -1,21 +1,31 @@
 """Zdarzenia Nexus Home o koncie dla Nexusa: usunięcie konta i dane ponad plan (decyzje właściciela 35 i 36).
 
 Umowa: ``umowy/konta/openapi.yaml`` (webhook ``zdarzeniaKonta``, W7) i
-``dokumentacja/integracje/nexus-home-zdarzenia-konta.md``. Home wysyła ``POST /api/wewnetrzne/zdarzenia-konta`` przez
-pętlę zwrotną z sekretem w nagłówku ``X-Nexus-Sekret``. To osobny sekret na aplikację (ADR-0011 Home), z własnego
-pliku ``home_zdarzenia_sekret_file`` (``NEXUS_HOME_ZDARZENIA_SEKRET_FILE``), nie ze wspólnego sekretu punktów rodzin
+``dokumentacja/integracje/nexus-home-zdarzenia-konta.md``. Home wysyła ``POST
+/api/wewnetrzne/zdarzenia-konta`` przez
+pętlę zwrotną z sekretem w nagłówku ``X-Nexus-Sekret``. To osobny sekret na aplikację (ADR-0011 Home), z
+własnego
+pliku ``home_zdarzenia_sekret_file`` (``NEXUS_HOME_ZDARZENIA_SEKRET_FILE``), nie ze wspólnego sekretu punktów
+rodzin
 i organizacji; brama publiczna odpowiada 404 na ``/api/wewnetrzne``.
-Różnica wobec umowy: ścieżka ma przedrostek ``/api``, jak wszystkie wewnętrzne punkty Nexusa — adres odbiorcy w Home
+Różnica wobec umowy: ścieżka ma przedrostek ``/api``, jak wszystkie wewnętrzne punkty Nexusa — adres odbiorcy
+w Home
 wskazuje ją w całości.
 
-* ``konto_usuniete`` — konto usunięte przez użytkownika: natychmiast znikają wszystkie dane konta w Nexusie, także wpisy
+* ``konto_usuniete`` — konto usunięte przez użytkownika: natychmiast znikają wszystkie dane konta w Nexusie,
+także wpisy
   jego dziennika audytowego (``usuwanie_konta.usun_dane_konta``).
-* ``dane_ponad_plan_do_usuniecia`` — brak opłaty przez 30 dni, konto przeszło na plan ``free``: znikają dane funkcji
-  płatnych ponad ``limity`` tego planu (``usuwanie_konta.usun_dane_ponad_plan``), konto zostaje. Asystent zostaje tylko
-  przy ``limity.zadania_rownolegle`` > 0 (umowa: 0 oznacza plan bez asystenta), pliki — do wysokości ``przestrzen_mb``.
+* ``dane_ponad_plan_do_usuniecia`` — brak opłaty przez 30 dni, konto przeszło na plan ``free``: znikają dane
+funkcji
+  płatnych ponad ``limity`` tego planu (``usuwanie_konta.usun_dane_ponad_plan``), konto zostaje. Asystent
+  zostaje tylko
+  przy ``limity.zadania_rownolegle`` > 0 (umowa: 0 oznacza plan bez asystenta), pliki — do wysokości
+  ``przestrzen_mb``.
 
-Odpowiedź 200 potwierdza wykonanie. Przetwarzanie jest idempotentne z konstrukcji (``id`` trafia do dziennika): powtórzone
-zdarzenie niczego już nie usuwa i nie dopisuje wpisu audytu. 409 ``zadania_trwaja`` znaczy „ponów za chwilę” (zadania
+Odpowiedź 200 potwierdza wykonanie. Przetwarzanie jest idempotentne z konstrukcji (``id`` trafia do
+dziennika): powtórzone
+zdarzenie niczego już nie usuwa i nie dopisuje wpisu audytu. 409 ``zadania_trwaja`` znaczy „ponów za chwilę”
+(zadania
 konta jeszcze się zatrzymują); Home ponawia każdą odpowiedź inną niż 200.
 """
 
@@ -70,7 +80,8 @@ router = APIRouter(prefix="/api/wewnetrzne", tags=["wewnetrzne"], dependencies=[
 
 
 class LimityPlanuWejscie(BaseModel):
-    """Limity planu docelowego (umowa ``LimityPlanu``); Nexus czyta przestrzeń i zadania naraz, resztę ignoruje."""
+    """Limity planu docelowego (umowa ``LimityPlanu``); Nexus czyta przestrzeń i zadania naraz, resztę
+    ignoruje."""
 
     model_config = ConfigDict(extra="ignore")
 

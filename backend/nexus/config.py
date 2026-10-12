@@ -53,7 +53,8 @@ class Settings(BaseSettings):
     # Dzienniki API, procesu roboczego i serwera MCP; bez NEXUS_LOGI_DIR — ``<data_dir>/logs``.
     logi_dir: Path = Field(default_factory=lambda pola: pola["data_dir"] / "logs")
 
-    # Bez NEXUS_CLAUDE_BIN: polecenie ``claude`` z PATH (na serwerze /danaco-nexus/danaco-services/code-cli/bin/claude =
+    # Bez NEXUS_CLAUDE_BIN: polecenie ``claude`` z PATH (na serwerze
+    # /danaco-nexus/danaco-services/code-cli/bin/claude =
     # wersja produkcji). Usługi Nexusa ustawiają pełną ścieżkę ``bin/claude-<etap>`` magazynu Code CLI.
     claude_bin: str = "claude"
     # Polecenie Code CLI serwera, z którego pomocnicze funkcje modelu (szybkie pytanie, tłumacz, kontrola
@@ -126,9 +127,11 @@ class Settings(BaseSettings):
     # Klucze urządzeń: ważność nowego klucza w dniach (0 = bez terminu, tylko dla własnej instalacji);
     # klucze sprzed wprowadzenia terminów dostały w migracji 180 dni od jej wykonania.
     klucz_urzadzenia_waznosc_dni: int = 180
-    # Tryb ostrzegawczy klucza istniejącego przed wprowadzeniem terminu i zakresu (``device_tokens.tryb_ostrzegawczy``):
+    # Tryb ostrzegawczy klucza istniejącego przed wprowadzeniem terminu i zakresu
+    # (``device_tokens.tryb_ostrzegawczy``):
     # wygaśnięcie i wyjście poza zakres kończą się wpisem ``klucz_ostrzezenie`` w audycie, nie odrzuceniem. Po
-    # sprawdzeniu w audycie, że klienci mają ważne klucze, ustaw 0 (egzekwowanie); nowe klucze zawsze podlegają regułom.
+    # sprawdzeniu w audycie, że klienci mają ważne klucze, ustaw 0 (egzekwowanie); nowe klucze zawsze
+    # podlegają regułom.
     klucze_ostrzegaj: bool = True
     # Ograniczenie częstości żądań API (Valkey, okno 60 s): osobny licznik na poświadczenie
     # (ciasteczko sesji albo klucz urządzenia) i na adres klienta; 0 = bez limitu. Adres ma pułap
@@ -144,10 +147,14 @@ class Settings(BaseSettings):
     narzedzia_limit_pliku_mb: int = 8192
     narzedzia_limit_plikow: int = 4096
     narzedzia_cpu_mnoznik: int = 8
-    # Izolacja plikowa narzędzi (decyzja właściciela 55: domyślnie włączona): program zewnętrzny widzi w piaskownicy
-    # bwrap tylko łańcuch programów (tylko do odczytu), pliki wskazane w argumentach i katalog roboczy przebiegu.
-    # ``wlaczona`` wymaga bwrap — bez niego narzędzie nie jest uruchamiane i kończy się czytelnym błędem (kontrola
-    # „izolacja narzędzi” w ``nexus-cli doctor`` pokazuje ten stan); ``wylaczona`` to świadoma zmiana, nie awaria.
+    # Izolacja plikowa narzędzi (decyzja właściciela 55: domyślnie włączona): program zewnętrzny widzi w
+    # piaskownicy
+    # bwrap tylko łańcuch programów (tylko do odczytu), pliki wskazane w argumentach i katalog roboczy
+    # przebiegu.
+    # ``wlaczona`` wymaga bwrap — bez niego narzędzie nie jest uruchamiane i kończy się czytelnym błędem
+    # (kontrola
+    # „izolacja narzędzi” w ``nexus-cli doctor`` pokazuje ten stan); ``wylaczona`` to świadoma zmiana, nie
+    # awaria.
     narzedzia_izolacja: Literal["wlaczona", "wylaczona"] = "wlaczona"
     # Czy program w piaskownicy narzędzi widzi sieć hosta (większość narzędzi jej nie potrzebuje).
     narzedzia_siec: bool = False
@@ -317,8 +324,10 @@ class Settings(BaseSettings):
     # Sekret, którym Home wywołuje wewnętrzne punkty rodzin i organizacji (``/api/wewnetrzne``); bez pliku
     # albo z pustym plikiem każde takie wywołanie dostaje 401 (``sekret_niezgodny``).
     home_sekret_wewnetrzny_file: Path = Field(default_factory=_w_konfiguracji("home-sekret-wewnetrzny"))
-    # Sekret zdarzeń konta z Home (``POST /api/wewnetrzne/zdarzenia-konta``, nagłówek ``X-Nexus-Sekret``): osobny na
-    # aplikację, nie wspólny z punktami rodzin i organizacji; bez pliku albo z pustym plikiem zdarzenie dostaje 401.
+    # Sekret zdarzeń konta z Home (``POST /api/wewnetrzne/zdarzenia-konta``, nagłówek ``X-Nexus-Sekret``):
+    # osobny na
+    # aplikację, nie wspólny z punktami rodzin i organizacji; bez pliku albo z pustym plikiem zdarzenie
+    # dostaje 401.
     home_zdarzenia_sekret_file: Path = Field(default_factory=_w_konfiguracji("home-zdarzenia-sekret"))
     # Konto Home właściciela instalacji: loguje się do przestrzeni administratora (``ADMIN_OWNER``).
     admin_sub: str = ""

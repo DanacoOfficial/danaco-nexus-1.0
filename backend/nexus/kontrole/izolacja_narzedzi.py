@@ -2,10 +2,12 @@
 
 Izolacja plikowa programów zewnętrznych jest domyślnie włączona (decyzja właściciela 55,
 ``NEXUS_NARZEDZIA_IZOLACJA``). Gdy bwrap nie działa, narzędzie nie uruchamia programu i zgłasza czytelny błąd
-(``tools.base.ToolContext._ogranicz``) — nie wyłącza izolacji po cichu. Kontrola pokazuje ten stan z wyprzedzeniem:
+(``tools.base.ToolContext._ogranicz``) — nie wyłącza izolacji po cichu. Kontrola pokazuje ten stan z
+wyprzedzeniem:
 uruchamia bwrap z procesem próbnym (``agent.piaskownica.dostepna``), więc należy do kontroli ciężkich.
 
-Wynik: bez bwrap przy włączonej izolacji — błąd (narzędzia z programami są wtedy nieczynne); izolacja wyłączona
+Wynik: bez bwrap przy włączonej izolacji — błąd (narzędzia z programami są wtedy nieczynne); izolacja
+wyłączona
 świadomą zmianą ustawienia — ostrzeżenie.
 """
 
@@ -29,7 +31,8 @@ def sprawdz(settings: Settings) -> Check:
         return Check(
             NAZWA,
             True,
-            "izolacja programów narzędzi jest wyłączona (NEXUS_NARZEDZIA_IZOLACJA=wylaczona) — domyślnie włączona",
+            "izolacja programów narzędzi jest wyłączona (NEXUS_NARZEDZIA_IZOLACJA=wylaczona)"
+            " — domyślnie włączona",
             ostrzezenie=True,
         )
     if not piaskownica.dostepna():
@@ -39,4 +42,5 @@ def sprawdz(settings: Settings) -> Check:
             "izolacja jest włączona, a bwrap nie działa na tym serwerze: narzędzia uruchamiające programy "
             "odmawiają pracy (zainstaluj bwrap albo napraw przestrzenie nazw użytkownika)",
         )
-    return Check(NAZWA, True, f"programy narzędzi działają w piaskownicy bwrap ({piaskownica.znajdz_bwrap()})")
+    bwrap = piaskownica.znajdz_bwrap()
+    return Check(NAZWA, True, f"programy narzędzi działają w piaskownicy bwrap ({bwrap})")
