@@ -128,7 +128,7 @@ Pliki przechowuje API Nexusa; przeglądarka jest jego klientem.
 |---|---|
 | Panel plików: przeglądanie, wysyłanie, edycja plików tekstowych, wersje, kosz, ulubione, udostępnianie linkiem z prawem edycji, hasłem i datą wygaśnięcia | testy WebUI i test dymny na przedsionku |
 | Zapis pobrań do plików Nexusa | „Zapisz w Cloud” dla ostatnich pobrań, limit 64 MB na plik przez mostek |
-| Kopia ustawień profilu w pliku JSON | plik `nexus-one-backup-<data>.json` ([Kopia profilu: stan i warianty](../adr/0055-profile-backup-options.md)) |
+| Kopia profilu: eksport szyfrowany hasłem użytkownika (PBKDF2-HMAC-SHA256 i AES-256-GCM, hasło co najmniej 12 znaków) i import z przywracaniem ustawień, interfejs w ustawieniach Nexus | plik `nexus-one-backup-<data>.json` w wersji 2; testy `profile-backup.test.ts` i `backup-section.test.ts` ([Kopia profilu: stan i warianty](../adr/0055-profile-backup-options.md)) |
 
 ### 3.5 Asystent
 
@@ -139,12 +139,12 @@ Asystent to rozmowy Nexusa ([Asystent w przeglądarce](../adr/0054-assistant-mod
 | Czat ze strumieniowaniem (SSE), Markdown, historia wspólna z aplikacją Nexus | rozmowa widoczna w obu aplikacjach |
 | Podsumowanie bieżącej strony i otwartych kart, analiza PDF i dokumentów jako pliki, notatki do Kolekcji | akcje w panelu asystenta |
 | Treść strony wysyłana tylko na jawne żądanie użytkownika; rozmowy incognito nie zapisują się w historii Nexusa | okno incognito zawsze używa rozmowy incognito |
-| Wybór modelu, klucze dostawców i tryb lokalny nie istnieją w przeglądarce | pytanie otwarte w rozdz. 8 |
+| Asystent działa wyłącznie przez asystenta Nexusa: wybór modelu, klucze dostawców i tryb lokalny nie istnieją w przeglądarce; wszędzie ten sam Nexus z pełnym kontekstem, a pamięć osoby jest izolowana dla jej konta | każde żądanie z tokenem konta Nexus Home, brak własnej tożsamości i pamięci w przeglądarce ([Asystent w przeglądarce](../adr/0054-assistant-models-documents-plan.md)) |
 
 ### 3.6 Widoki WebUI
 
 17 widoków ([Widoki WebUI](strony-webui.md)): własne strony dla funkcji Nexus (powitanie, nowa karta, ustawienia Nexus, asystent, pliki, kolekcje, notatki, historia, ostrzeżenie ochrony, godziny dostępu) i strony
-upstream z motywem (pobrania, hasła, zakładki, rozszerzenia, historia). Każdy widok: cztery motywy, klawiatura, ARIA, stany pusty, ładowania i błędu, lokalizacja polska i angielska.
+Chromium z motywem (pobrania, hasła, zakładki, rozszerzenia, historia), które wystarczają jako widoki. Każdy widok: cztery motywy, klawiatura, ARIA, stany pusty, ładowania i błędu, lokalizacja polska i angielska.
 
 ---
 
@@ -158,14 +158,14 @@ upstream z motywem (pobrania, hasła, zakładki, rozszerzenia, historia). Każdy
 | Prywatność | RODO: minimalizacja, eksport (w Nexus Home) i usunięcie; brak telemetrii domyślnie | [Brak kluczy Google API i usług Google](../adr/0010-no-google-services.md) |
 | Dostępność usług | dostępność 99,9% miesięcznie dla fasady konta i Sync | sondy platformy i alarmy |
 | Lokalizacja | polski i angielski (GRIT w przeglądarce) | testy interfejsu |
-| Platformy | Windows x64 (instalator, MSI, aktualizator), macOS x64 i arm64, Linux x64 (`.deb` i `.rpm` z repozytoriów, `.tar.xz`), Android; Windows ARM64 i Linux arm64 do decyzji | [Stan weryfikacji](../validation/gates.md) |
+| Platformy | pierwsze wydanie: Windows x64 (instalator, MSI, aktualizator) i Android; później: Linux x64 i arm64 (`.deb` i `.rpm` z repozytoriów, `.tar.xz`), Windows ARM64, macOS x64 i arm64 ([Platformy i formaty pierwszego wydania](../adr/0057-first-release-platforms.md)) | [Stan weryfikacji](../validation/gates.md) |
 
 ---
 
 ## 5. Zakres wersji 1.0 i poza nim
 
 W zakresie: wszystko z rozdz. 3 i 4. Poza zakresem wersji 1.0: iOS, własne listy Safe Browsing, własna wyszukiwarka, powiadomienia push (wymagają FCM), DRM do czasu uzyskania licencji
-([Widevine i kodeki własnościowe wyłączone domyślnie](../adr/0014-proprietary-codecs-widevine.md)), dzienny limit czasu dziecka, kopia profilu szyfrowana i z przywracaniem.
+([Widevine i kodeki własnościowe wyłączone domyślnie](../adr/0014-proprietary-codecs-widevine.md)), dzienny limit czasu dziecka. Poza pierwszym wydaniem (ale w zakresie wersji 1.0): Linux, Windows ARM64 i macOS.
 
 ---
 
@@ -193,11 +193,16 @@ W zakresie: wszystko z rozdz. 3 i 4. Poza zakresem wersji 1.0: iOS, własne list
 
 | Pytanie | Opis | Stan |
 |---|---|---|
-| Strony upstream jako widoki | czy strony upstream z motywem (pobrania, hasła, zakładki, rozszerzenia) wystarczą jako „własne widoki”; jeśli nie, potrzebny jest projekt własnych stron (duży zakres: to dojrzałe strony Chromium z testami i zasadami); wygląd stron upstream w AMOLED i Północ wymaga zbudowanej przeglądarki | **[DO DECYZJI OPERATORA]** |
-| Wybór modelu asystenta | czy brak wyboru modelu, kluczy dostawców i trybu lokalnego w przeglądarce jest ostatecznie zatwierdzony; API Nexusa przyjmuje tylko tekst, pliki, głos i kontekst strony | **[DO DECYZJI OPERATORA]** |
-| Kopia profilu | wariant: przywracanie, rezygnacja albo szyfrowanie ([Kopia profilu: stan i warianty](../adr/0055-profile-backup-options.md)) | **[DO DECYZJI OPERATORA]** |
 | Akcje przenikania | które z akcji poczty, badań i szybkich akcji dodać do panelu asystenta ([Przenikanie Nexus One i Nexusa](../integration/przenikanie-aplikacji.md)) | **[DO DECYZJI OPERATORA]** |
-| Platformy ARM | zakres pierwszego wydania dla Windows ARM64 i Linux arm64 ([Platformy i formaty pierwszego wydania](../adr/0057-first-release-platforms.md)) | **[DO DECYZJI OPERATORA]** |
+
+Rozstrzygnięte przez właściciela 12.10.2026:
+
+| Pytanie | Rozstrzygnięcie |
+|---|---|
+| Strony Chromium jako widoki | strony Chromium z motywem (pobrania, hasła, zakładki, rozszerzenia, historia) wystarczają jako widoki; własnych odpowiedników nie będzie ([Widoki WebUI](strony-webui.md)) |
+| Wybór modelu asystenta | asystent wyłącznie przez asystenta Nexusa, bez wyboru modelu, kluczy dostawców i trybu lokalnego; wszędzie ten sam Nexus z pełnym kontekstem, pamięć izolowana dla użytkownika ([Asystent w przeglądarce](../adr/0054-assistant-models-documents-plan.md)) |
+| Kopia profilu | eksport szyfrowany hasłem użytkownika i import z przywracaniem ustawień ([Kopia profilu: stan i warianty](../adr/0055-profile-backup-options.md)) |
+| Platformy pierwszego wydania | Windows x64 i Android; Linux, ARM64 i macOS później ([Platformy i formaty pierwszego wydania](../adr/0057-first-release-platforms.md)) |
 
 ---
 
