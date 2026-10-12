@@ -263,7 +263,8 @@ async def authorize(request: Request) -> Response:
         if "create" in prompty and konto is None:
             # Rejestracja z aplikacji (decyzja 34) to ten sam formularz Home; po założeniu konta wraca tu bez
             # ``prompt=create`` i kończy logowanie aplikacji.
-            return RedirectResponse(f"/zaloz-konto?next={quote(cel, safe='')}", status_code=302, headers=BEZ_PAMIECI)
+            adres_rejestracji = f"/zaloz-konto?next={quote(cel, safe='')}"
+            return RedirectResponse(adres_rejestracji, status_code=302, headers=BEZ_PAMIECI)
         return RedirectResponse(f"/zaloguj?next={quote(cel, safe='')}", status_code=302, headers=BEZ_PAMIECI)
     kod = await serwis.wydaj_kod(
         _baza(request),

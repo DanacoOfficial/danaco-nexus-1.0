@@ -218,7 +218,7 @@ class Settings(BaseSettings):
                     raise ValueError(f"NEXUS_HOME_OIDC_ADRESY_KLIENTOW: niedozwolony adres {adres!r}")
         return wartosc
 
-    # Adresy wylogowania zaplecza klientów (``backchannel_logout_uri``), JSON: {"nexus-mail-web": "https://…"}.
+    # Adresy wylogowania zaplecza klientów (``backchannel_logout_uri``): {"nexus-mail-web": "https://…"}.
     # Klient bez wpisu nie dostaje wywołań; wpis ma jego identyfikator z wykazu ``KLIENCI``.
     oidc_wylogowanie_zaplecza: dict[str, str] = Field(default_factory=dict)
     wylogowanie_odstep_s: float = Field(default=15.0, gt=0)

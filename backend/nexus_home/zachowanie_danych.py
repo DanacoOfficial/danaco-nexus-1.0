@@ -1,13 +1,14 @@
-"""Brak opłaty: 30 dni zachowania danych, potem usunięcie danych ponad plan bezpłatny (ADR-0012).
+"""Brak opłaty: 30 dni zachowania danych, potem usunięcie danych ponad plan bezpłatny (ADR-0013).
 
 Gdy płatny plan kończy się z powodu braku opłaty (subskrypcja ``anulowana``: Stripe wyczerpał ponowienia
-płatności albo okres rezygnacji minął), konto przechodzi na plan bezpłatny, a Home liczy ``zachowanie_danych_dni``
-(domyślnie 30) od chwili, w której to zauważył (``Subskrypcja.wygasla_at``). Do końca tego okresu użytkownik może
-opłacić plan: webhook Stripe przywraca status ``aktywna``, a kolejny przegląd zeruje odliczanie. Po okresie Home
-zgłasza Nexusowi, Sync i Mail zdarzenie ``dane-ponad-plan-bezplatny`` (``zdarzenia_aplikacji``) i oznacza
-subskrypcję (``dane_usuniete_at``). Konto nie jest usuwane, skrzynka i poczta zostają (plan bezpłatny obejmuje
-pocztę bez limitów), a aplikacje usuwają dane funkcji płatnych: chmurę ponad przydział planu bezpłatnego,
-historię asystenta i dane wymagające planu.
+płatności albo okres rezygnacji minął), konto przechodzi na plan bezpłatny, a Home liczy
+``zachowanie_danych_dni`` (domyślnie 30) od chwili, w której to zauważył (``Subskrypcja.wygasla_at``).
+Do końca tego okresu użytkownik może opłacić plan: webhook Stripe przywraca status ``aktywna``, a kolejny
+przegląd zeruje odliczanie. Po okresie Home zgłasza Nexusowi, Sync i Mail zdarzenie
+``dane_ponad_plan_do_usuniecia`` (``zdarzenia_aplikacji``) i oznacza subskrypcję (``dane_usuniete_at``).
+Konto nie jest usuwane, skrzynka i poczta zostają (plan bezpłatny obejmuje pocztę bez limitów), a aplikacje
+usuwają dane funkcji płatnych: chmurę ponad przydział planu bezpłatnego, historię asystenta i dane
+wymagające planu.
 
 Przegląd (``przejrzyj``) jest idempotentny; uruchamia go pętla usługi co ``ODSTEP_PRZEGLADU_S`` oraz
 ``nexus-home-cli zachowanie-danych wykonaj``.
@@ -100,7 +101,7 @@ async def przejrzyj(settings: Settings, database: Database, teraz: datetime | No
 
 
 async def stan(database: Database, settings: Settings, teraz: datetime | None = None) -> dict[str, int]:
-    """Liczby kont: w okresie zachowania, po terminie bez zgłoszenia (zaległe) i z już zgłoszonym usunięciem."""
+    """Liczby kont: w okresie zachowania, po terminie bez zgłoszenia (zaległe) i z zgłoszonym usunięciem."""
     teraz = teraz or utcnow()
     liczby = {"zachowane": 0, "zalegle": 0, "zgloszone": 0}
     async with database.session() as session:
