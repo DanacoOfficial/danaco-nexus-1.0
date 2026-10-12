@@ -1,11 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { FlatList, Pressable, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import {
-  Button,
   Chip,
   Dialog,
-  EmptyState,
   Input,
   MessageList,
   type NativeTheme,
@@ -26,6 +24,7 @@ import {
 import { useLoad } from '@nexus-mail/client-core/react';
 import { Screen } from '../../components/screen';
 import { selectionLabels } from '../../components/selection-labels';
+import { ConnectionNotice } from '../../components/connection-notice';
 import { LoadingState } from '../../components/states';
 import { useAccount } from '../../runtime/account-provider';
 import { useUi } from '../../runtime/ui-context';
@@ -195,6 +194,7 @@ export default function UnifiedScreen() {
 
   return (
     <Screen>
+      <ConnectionNotice />
       <View style={styles.bar}>
         <Input label={t('mail.search')} value={typed} onChangeText={setTyped} autoCapitalize="none" />
         <View style={styles.chips}>

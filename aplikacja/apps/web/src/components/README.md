@@ -20,6 +20,7 @@ Strona główna (`../app/page.tsx`) przez `MailApp`; programiści i agenci Nexus
 | `sender-banner.tsx` | ostrzeżenie o podszywaniu się pod nadawcę (SPF, DKIM, DMARC) | zespół (git) | tak |
 | `invitation-card.tsx` | karta zaproszenia w czytniku: „Przyjmuję”, „Może”, „Odrzucam”, propozycja innego terminu | zespół (git) | tak |
 | `source-dialog.tsx` | źródło wiadomości | zespół (git) | tak |
+| `brand-logo.tsx`, `theme-boot-script.tsx` | logo i skrypt motywu z systemu projektowego dla stron serwera: wejście systemu projektowego zawiera komponenty ze stanem, więc strona serwera sięga po nie przez moduł klienta | zespół (git) | tak |
 | `compose-panel.tsx`, `rich-editor.tsx`, `rich-editor.css` | okno wiadomości i edytor HTML (TipTap) | zespół (git) | tak |
 | `compose-assistant.tsx` | pomoc asystenta Nexus w oknie wiadomości | zespół (git) | tak |
 | `compose-protection.tsx`, `protected-message.tsx`, `passphrase-dialog.tsx` | wybór szyfrowania i podpisu, wiadomość zaszyfrowana w czytniku, hasło klucza (ADR-0096) | zespół (git) | tak |

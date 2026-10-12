@@ -1,6 +1,6 @@
 import type { CalendarEvent } from '@nexus-mail/jmap-client';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { ReminderScheduler } from './reminders';
+import { MAX_SCHEDULED_REMINDERS, ReminderScheduler, remindersToSchedule } from './reminder-scheduler.js';
 
 const meeting: CalendarEvent = {
   id: 'm',
@@ -17,10 +17,11 @@ function memory(): Pick<Storage, 'getItem' | 'setItem'> {
   return { getItem: (key) => data.get(key) ?? null, setItem: (key, value) => void data.set(key, value) };
 }
 
-function setup(clock: { at: Date }, storage = memory()) {
+function setup(clock: { at: Date }, storage = memory(), ready?: () => boolean) {
   const shown: string[] = [];
   const scheduler = new ReminderScheduler({
     events: () => [meeting],
+    ...(ready ? { ready } : {}),
     zone: () => 'Europe/Warsaw',
     notify: (reminder) => shown.push(reminder.title),
     storage,
@@ -83,5 +84,43 @@ describe('reminders of the app', () => {
     clock.at = new Date('2026-10-12T07:46:00Z');
     vi.advanceTimersByTime(5_000);
     expect(shown).toHaveLength(1);
+  });
+});
+
+describe('a look before the events are read', () => {
+  it('finds nothing and keeps the reminders that fell due meanwhile for the next look', () => {
+    const clock = { at: new Date('2026-10-12T06:50:00Z') };
+    let loaded = false;
+    const { scheduler, shown } = setup(clock, memory(), () => loaded);
+    expect(scheduler.check()).toEqual([]);
+    loaded = true;
+    expect(scheduler.check().map((reminder) => reminder.title)).toEqual(['Spotkanie']);
+    expect(shown).toEqual(['Spotkanie']);
+  });
+});
+
+describe('reminders a phone schedules with the system', () => {
+  const week = (title: string, day: number): CalendarEvent => ({
+    ...meeting,
+    id: `e${String(day)}`,
+    title,
+    start: `2026-10-${String(day).padStart(2, '0')}T09:00:00`,
+  });
+
+  it('takes the reminders of the week ahead, in order, with identifiers', () => {
+    const now = new Date('2026-10-12T05:00:00Z');
+    const picked = remindersToSchedule([week('Później', 14), week('Wcześniej', 13), week('Za miesiąc', 30)], now, 'Europe/Warsaw');
+    expect(picked.map((entry) => entry.reminder.title)).toEqual(['Wcześniej', 'Później']);
+    expect(new Set(picked.map((entry) => entry.identifier)).size).toBe(2);
+  });
+
+  it('keeps no more than the system holds', () => {
+    const many = Array.from({ length: 80 }, (_, index) => ({
+      ...meeting,
+      id: `m${String(index)}`,
+      start: '2026-10-13T09:00:00',
+      alerts: { a: { trigger: { offset: `-PT${String(index + 1)}M` } } },
+    }));
+    expect(remindersToSchedule(many, new Date('2026-10-12T05:00:00Z'), 'Europe/Warsaw')).toHaveLength(MAX_SCHEDULED_REMINDERS);
   });
 });

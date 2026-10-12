@@ -125,7 +125,12 @@ export function OpenedDownload({ attachment }: { attachment: OpenedContent['atta
     () => URL.createObjectURL(new Blob([attachment.bytes as BlobPart], { type: attachment.type })),
     [attachment],
   );
-  useEffect(() => () => URL.revokeObjectURL(href), [href]);
+  useEffect(
+    () => () => {
+      URL.revokeObjectURL(href);
+    },
+    [href],
+  );
   return (
     <a href={href} download={attachment.name}>
       {attachment.name}

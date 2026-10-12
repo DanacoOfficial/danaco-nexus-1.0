@@ -54,13 +54,34 @@ export class UploadTooLargeError extends Error {
   }
 }
 
+/**
+ * What {@link uploadFile} reads: a `File` or `Blob` of a browser, or bytes held in memory ({@link bytesSource}), as in
+ * the phone app, where a picked file is read into memory and no `File` exists.
+ */
+export interface UploadSource {
+  readonly size: number;
+  readonly type: string;
+  readonly name?: string | undefined;
+  readonly lastModified?: number | undefined;
+  slice(start: number, end: number, type?: string): Blob | Uint8Array;
+}
+
+/**
+ * Bytes in memory as an upload source. Each chunk is a copy of its part (4 MB at a time), not a view of the whole memory:
+ * the networking of a phone may send the memory under a view from its start, ignoring the offset of the view.
+ */
+export function bytesSource(bytes: Uint8Array, details: { name: string; type: string }): UploadSource {
+  return {
+    size: bytes.byteLength,
+    type: details.type,
+    name: details.name,
+    slice: (start, end) => bytes.slice(start, end),
+  };
+}
+
 const pause = (milliseconds: number) => new Promise<void>((resolve) => setTimeout(resolve, milliseconds));
 
-function describe(
-  file: Blob & { name?: string; lastModified?: number },
-  accountId: Id,
-  chunkSize: number,
-): string {
+function describe(file: UploadSource, accountId: Id, chunkSize: number): string {
   return [accountId, file.name ?? '', file.size, file.lastModified ?? 0, chunkSize].join(':');
 }
 
@@ -72,7 +93,7 @@ function describe(
 export async function uploadFile(
   client: JmapClient,
   accountId: Id,
-  file: Blob & { name?: string; lastModified?: number },
+  file: UploadSource,
   options: UploadOptions = {},
 ): Promise<UploadedBlob> {
   const chunkSize = options.chunkSize ?? DEFAULT_CHUNK_SIZE;
@@ -86,7 +107,7 @@ export async function uploadFile(
     options.onProgress?.({ loaded, total: file.size, chunk, chunks });
   };
 
-  const send = async (data: Blob): Promise<UploadedBlob> => {
+  const send = async (data: Blob | Uint8Array): Promise<UploadedBlob> => {
     for (let attempt = 1; ; attempt += 1) {
       options.signal?.throwIfAborted();
       try {
@@ -101,7 +122,7 @@ export async function uploadFile(
   const joins = CAPABILITIES.blob in session.capabilities;
   if (file.size <= chunkSize || !joins) {
     report(0, 0, 1);
-    const stored = await send(file);
+    const stored = await send(file.slice(0, file.size, type));
     report(file.size, 1, 1);
     return stored;
   }
@@ -137,7 +158,7 @@ export async function uploadFile(
     } catch (error) {
       if (error instanceof JmapMethodError && error.type === 'unknownMethod') {
         await options.ledger?.delete(key);
-        const stored = await send(file);
+        const stored = await send(file.slice(0, file.size, type));
         report(file.size, 1, 1);
         return stored;
       }

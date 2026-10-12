@@ -1,0 +1,33 @@
+appId: pl.danacocore.nexusmail
+name: Okno wiadomości z opcjami i szablonami, źródło wiadomości w czytniku i pasek braku połączenia w modułach
+tags: [konto]
+---
+- runFlow:
+    file: podflowy/logowanie.yaml
+- assertVisible: 'Odebrane'
+- tapOn: 'Napisz wiadomość'
+- tapOn: 'Opcje wiadomości'
+- assertVisible: 'Odpowiedzi na'
+- assertVisible: 'Ważność'
+- assertVisible: 'Poproś o potwierdzenie przeczytania'
+- back
+- tapOn:
+    point: '50%,30%'
+- tapOn: 'Pokaż źródło'
+- assertVisible: 'Źródło wiadomości'
+- tapOn: 'Zamknij'
+- assertVisible: 'Drukuj'
+- assertVisible: 'Utwórz zadanie'
+- assertVisible: 'Dodaj do kalendarza'
+- back
+- setAirplaneMode: enabled
+- tapOn: 'Kalendarz'
+- assertVisible: 'Brak połączenia. Pokazujemy dane zapisane na urządzeniu.'
+- tapOn: 'Zadania'
+- assertVisible: 'Brak połączenia. Pokazujemy dane zapisane na urządzeniu.'
+- tapOn: 'Kontakty'
+- assertVisible: 'Brak połączenia. Pokazujemy dane zapisane na urządzeniu.'
+- tapOn: 'Notatki'
+- assertVisible: 'Brak połączenia. Pokazujemy dane zapisane na urządzeniu.'
+- takeScreenshot: moduly-bez-polaczenia
+- setAirplaneMode: disabled

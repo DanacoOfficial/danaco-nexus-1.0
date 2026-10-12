@@ -5,7 +5,7 @@ import { AUTOSAVE_DELAY_MS, ComposeSession, mimeFromName } from './compose-sessi
 
 const identity = { id: 'id1', name: 'Jan', email: 'jan@x.pl', textSignature: '' } as Identity;
 
-function setup(overrides: { size?: number; sendFails?: boolean } = {}) {
+function setup(overrides: { size?: number; sendFails?: boolean; canUndo?: boolean } = {}) {
   const scheduled: { work: () => void; ms: number; cancelled: boolean }[] = [];
   const composer = {
     saveDraft: vi.fn(() => Promise.resolve('d1')),
@@ -18,6 +18,7 @@ function setup(overrides: { size?: number; sendFails?: boolean } = {}) {
     ),
     undo: vi.fn(() => Promise.resolve(true)),
     discard: vi.fn(() => Promise.resolve()),
+    canUndo: overrides.canUndo ?? true,
   };
   const deps = {
     composer,
@@ -240,5 +241,10 @@ describe('mimeFromName', () => {
     expect(mimeFromName('a.b.docx')).toContain('wordprocessingml');
     expect(mimeFromName('dziwny.xyz')).toBe('application/octet-stream');
     expect(mimeFromName('bez-rozszerzenia')).toBe('application/octet-stream');
+  });
+
+  it('says that sending cannot be undone when the person switched the time to take a message back off', () => {
+    expect(setup().session.canUndo).toBe(true);
+    expect(setup({ canUndo: false }).session.canUndo).toBe(false);
   });
 });

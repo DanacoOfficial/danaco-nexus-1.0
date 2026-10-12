@@ -1,6 +1,6 @@
 import { readLogoMark } from '@nexus-mail/design-system/brand-server';
-import { Logo } from '@nexus-mail/design-system/web';
 import { headers } from 'next/headers';
+import { Logo } from '../../components/brand-logo';
 import { localeFromLanguage } from '../../i18n/messages';
 
 export const dynamic = 'force-dynamic';

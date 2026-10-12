@@ -102,7 +102,8 @@ export async function proposeAnotherTime(
     timeZone: zone,
     minutes: Math.max(15, durationMinutes(invitation.event.duration) || 60),
   };
-  const composer = new Composer(deps.api, deps.folders);
+  // An answer or a proposal is not a message the person can take back from a screen: it goes at once (as in the webmail).
+  const composer = new Composer(deps.api, deps.folders, { undoSeconds: 0 });
   await composer.send(
     {
       identity: { name: deps.identity.name, email: deps.identity.email },

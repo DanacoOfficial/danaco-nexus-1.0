@@ -28,6 +28,7 @@ import {
 import { useObservable } from '@nexus-mail/client-core/react';
 import { type ContactCard, type DirectoryEntry, contactName } from '@nexus-mail/jmap-client';
 import { Screen } from '../../components/screen';
+import { ConnectionNotice } from '../../components/connection-notice';
 import { LoadingState } from '../../components/states';
 import { useAccount } from '../../runtime/account-provider';
 import { pickFiles, pickPhotos, readFile, saveToCache } from '../../share/files';
@@ -253,6 +254,7 @@ function Contacts({ people }: { people: ContactsController }) {
 
   return (
     <Screen>
+      <ConnectionNotice />
       <View style={styles.tools}>
         <Input label={t('contacts.search')} value={query} onChangeText={setQuery} autoCapitalize="none" />
         <Select

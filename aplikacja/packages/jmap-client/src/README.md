@@ -19,7 +19,7 @@ Programiści i agenci Nexus Mail. Wejściem pakietu jest `index.ts`; pozostałe 
 | `errors.ts` | błąd całego żądania, błąd metody, błąd sieci | zespół (git) | tak |
 | `mail.ts` | `MailApi`: foldery, listy, wiadomości, zmiany, wysyłka (`HOLDFOR`, `HOLDUNTIL`), potwierdzenie odczytu | zespół (git) | tak |
 | `draft.ts` | szkic wiadomości: adresy, załączniki, obrazy w treści (`cid:`), budowa struktury treści | zespół (git) | tak |
-| `upload.ts` | przesył załączników fragmentami z rejestrem wznawiania | zespół (git) | tak |
+| `upload.ts` | przesył załączników fragmentami z rejestrem wznawiania, z pliku przeglądarki albo z bajtów w pamięci (`bytesSource`) | zespół (git) | tak |
 | `calendars.ts` | `CalendarApi`: kalendarze, wydarzenia, zadania, reguły powtarzania, zaproszenia, prawa do kalendarza | zespół (git) | tak |
 | `contacts.ts` | `ContactsApi`: książki adresowe i karty kontaktów (RFC 9610) | zespół (git) | tak |
 | `notes.ts` | `NotesApi`: notatki jako wiadomości HTML folderu `Notes` | zespół (git) | tak |

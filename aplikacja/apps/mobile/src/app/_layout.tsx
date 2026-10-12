@@ -13,6 +13,7 @@ import { SanitizerHost } from '../reader/sanitizer-host';
 import { PassphrasePrompt } from '../components/passphrase-prompt';
 import { LockGate } from '../security/lock-gate';
 import { IntakeHandler } from '../share/intake-handler';
+import { ReminderSync } from '../components/reminder-sync';
 import { configureNotifications } from '../push/notifications';
 import { FailureState, LoadingState } from '../components/states';
 import { Screen } from '../components/screen';
@@ -45,7 +46,7 @@ function Root() {
   }, []);
 
   useEffect(() => {
-    configureNotifications(translator.t('push.channel'));
+    configureNotifications({ mail: translator.t('push.channel'), reminders: translator.t('push.reminderChannel') });
   }, [translator]);
 
   const signedIn = state === 'signed-in';
@@ -59,6 +60,14 @@ function Root() {
         <Stack.Screen
           name="settings"
           options={{ headerShown: true, title: translator.t('settings.title') }}
+        />
+        <Stack.Screen
+          name="settings-sending"
+          options={{ headerShown: true, title: translator.t('preferences.sectionSending') }}
+        />
+        <Stack.Screen
+          name="settings-calendar"
+          options={{ headerShown: true, title: translator.t('preferences.sectionCalendar') }}
         />
         <Stack.Screen
           name="settings-rules"
@@ -107,6 +116,7 @@ function Root() {
           >
             <LockGate>
               <IntakeHandler />
+              <ReminderSync />
               {stack}
               <PassphrasePrompt translator={translator} />
             </LockGate>

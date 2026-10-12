@@ -5,8 +5,13 @@ import type { Protection } from './crypto/types.js';
 import type { ClientTranslator } from './messages.js';
 import type { MessageView } from './message-view.js';
 
-/** Seconds a sent message waits in the server queue so "Undo" can still cancel it. */
+/** Seconds a sent message waits in the server queue so "Undo" can still cancel it, unless the person chose another time. */
 export const UNDO_SECONDS = 10;
+
+export interface ComposerOptions {
+  /** Seconds the server holds a sent message so it can be cancelled (the setting of the person); 0 sends at once. */
+  undoSeconds?: number;
+}
 
 export type AttachmentRef = NonNullable<DraftInput['attachments']>[number];
 
@@ -204,15 +209,24 @@ type ComposerApi = Pick<
 export class Composer {
   private draftId: string | null = null;
   private readonly submitted = new Map<string, string>();
+  private readonly undoSeconds: number;
 
   constructor(
     private readonly api: ComposerApi,
     private readonly folders: Folders,
+    options: ComposerOptions = {},
     private readonly now: () => Date = () => new Date(),
-  ) {}
+  ) {
+    this.undoSeconds = options.undoSeconds ?? UNDO_SECONDS;
+  }
 
   get savedDraft(): string | null {
     return this.draftId;
+  }
+
+  /** Whether a sent message waits so that "Undo" can still take it back (the window is not switched off). */
+  get canUndo(): boolean {
+    return this.undoSeconds > 0;
   }
 
   /** Continues editing a draft that already exists on the server (opened from the Drafts folder). */
@@ -243,15 +257,19 @@ export class Composer {
     options: { identityId: string; from: string; recipients: readonly string[]; sendAt?: Date },
   ): Promise<{ submissionId: string; releaseAt: Date }> {
     const emailId = await this.saveRawDraft(raw);
-    const releaseAt = options.sendAt ?? new Date(this.now().getTime() + UNDO_SECONDS * 1000);
+    const hold = options.sendAt === undefined && this.undoSeconds > 0;
+    const releaseAt = options.sendAt ?? new Date(this.now().getTime() + this.undoSeconds * 1000);
+    const { from, recipients } = options;
     const submissionId = await this.api.submit({
       emailId,
       identityId: options.identityId,
       draftsMailboxId: this.folders.drafts,
       sentMailboxId: this.folders.sent,
-      sendAt: options.sendAt
-        ? { at: options.sendAt, from: options.from, recipients: options.recipients }
-        : { holdForSeconds: UNDO_SECONDS, from: options.from, recipients: options.recipients },
+      ...(options.sendAt
+        ? { sendAt: { at: options.sendAt, from, recipients } }
+        : hold
+          ? { sendAt: { holdForSeconds: this.undoSeconds, from, recipients } }
+          : { envelope: { from, recipients } }),
     });
     this.submitted.set(submissionId, emailId);
     this.draftId = null;
@@ -272,18 +290,22 @@ export class Composer {
     sendAt?: Date,
   ): Promise<{ submissionId: string; releaseAt: Date }> {
     const emailId = await this.saveDraft(draft);
-    const releaseAt = sendAt ?? new Date(this.now().getTime() + UNDO_SECONDS * 1000);
+    const hold = sendAt === undefined && this.undoSeconds > 0;
+    const releaseAt = sendAt ?? new Date(this.now().getTime() + this.undoSeconds * 1000);
     const recipients = [...draft.to, ...(draft.cc ?? []), ...(draft.bcc ?? [])].map(
       (address) => address.email,
     );
+    const from = draft.identity.email;
     const submissionId = await this.api.submit({
       emailId,
       identityId,
       draftsMailboxId: this.folders.drafts,
       sentMailboxId: this.folders.sent,
-      sendAt: sendAt
-        ? { at: sendAt, from: draft.identity.email, recipients }
-        : { holdForSeconds: UNDO_SECONDS, from: draft.identity.email, recipients },
+      ...(sendAt
+        ? { sendAt: { at: sendAt, from, recipients } }
+        : hold
+          ? { sendAt: { holdForSeconds: this.undoSeconds, from, recipients } }
+          : {}),
     });
     this.submitted.set(submissionId, emailId);
     this.draftId = null;

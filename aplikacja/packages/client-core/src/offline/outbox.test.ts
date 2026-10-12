@@ -50,6 +50,14 @@ describe('MessageOutbox', () => {
     expect(await outbox.list()).toEqual([]);
   });
 
+  it('sends a queued message at once when no moment was chosen: nobody is at the screen to undo it', async () => {
+    const outbox = new MessageOutbox(new MemoryStore());
+    await outbox.keep('w1', message('send', 'ola@x.pl'));
+    const api = server();
+    await outbox.flush(api, () => folders);
+    expect(api.submit.mock.calls.at(-1)?.[0]).not.toHaveProperty('sendAt');
+  });
+
   it('saves a queued draft without sending it', async () => {
     const outbox = new MessageOutbox(new MemoryStore());
     await outbox.keep('w1', message('draft', ''));

@@ -186,9 +186,9 @@ describe('poprawki z debugowania', () => {
 });
 
 describe('CryptoService', () => {
-  async function service() {
+  function service() {
     const ring = new KeyRing(memory(), openVault, 'a1');
-    return new CryptoService({ ring, askPassphrase: () => Promise.resolve('dobre-haslo-1') });
+    return Promise.resolve(new CryptoService({ ring, askPassphrase: () => Promise.resolve('dobre-haslo-1') }));
   }
 
   it('does not use a key whose backup the person has not confirmed', async () => {

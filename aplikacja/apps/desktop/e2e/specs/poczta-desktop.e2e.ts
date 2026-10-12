@@ -50,6 +50,18 @@ describe('Mail, settings and modules of the desktop on par with the webmail', fu
     await expect($('button=Dodaj tożsamość')).toBeDisplayed();
   });
 
+  it('shows the sending and the calendar preferences of the account in the settings', async () => {
+    await $(`${MODULES} button=Ustawienia`).click();
+    await $('[role="tab"]=Wysyłanie').click();
+    await expect($('label=Czas na cofnięcie wysłania')).toBeDisplayed();
+    await expect($('label=Prośby o potwierdzenie przeczytania')).toBeDisplayed();
+    await expect($('label=Adres do zgłaszania phishingu')).toBeDisplayed();
+    await $('[role="tab"]=Kalendarz').click();
+    await expect($('label=Strefa czasowa kalendarza')).toBeDisplayed();
+    await expect($('label=Pierwszy dzień tygodnia')).toBeDisplayed();
+    await expect($('label=Przypomnienie nowego wydarzenia')).toBeDisplayed();
+  });
+
   it('adds a contact with several addresses and opens the import, export and duplicates tools', async () => {
     await $(`${MODULES} button=Kontakty`).click();
     await expect($('button=Importuj (vCard lub CSV)')).toBeDisplayed();
@@ -87,11 +99,23 @@ describe('Mail, settings and modules of the desktop on par with the webmail', fu
     await expect($('button=Kalendarze')).toBeDisplayed();
   });
 
+  it('lets the person colour and rename a calendar and subscribe to a calendar from the web', async () => {
+    await $('button=Kalendarze').click();
+    await expect($('button=Edytuj')).toBeDisplayed();
+    await expect($('label=Kolor')).toBeDisplayed();
+    await expect($('h3=Kalendarze z internetu')).toBeDisplayed();
+    await expect($('label=Adres kalendarza (iCal)')).toBeDisplayed();
+    await expect($('button=Subskrybuj')).toBeDisplayed();
+    await browser.keys(['Escape']);
+  });
+
   it('shows the views of the tasks', async () => {
     await $(`${MODULES} button=Zadania`).click();
     for (const view of ['Dziś', 'Nadchodzące', 'Wszystkie', 'Zrobione']) {
       await expect($(`button=${view}`)).toBeDisplayed();
     }
+    await expect($('label=Lista')).toBeDisplayed();
+    await expect($('button=Nowa lista')).toBeDisplayed();
   });
 
   it('offers the tasks of the assistant for the mailbox and the calendar', async () => {

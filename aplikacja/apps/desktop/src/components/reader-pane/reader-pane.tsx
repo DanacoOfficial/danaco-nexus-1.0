@@ -1,4 +1,4 @@
-import { type ReactNode, useCallback, useEffect, useMemo, useState } from 'react';
+import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Button,
   Chip,
@@ -11,9 +11,16 @@ import {
 } from '@nexus-mail/design-system/web';
 import {
   type AttachmentView,
+  calendarZone,
+  createEventFromMessage,
+  createTaskFromMessage,
   displayName,
   describeError,
+  phishingReport,
+  plannerCalendar,
+  receiptAction,
   safeFileName,
+  sourceText,
   toMessageView,
   type MessageView,
   type OpenedContent,
@@ -29,9 +36,6 @@ import { InvitationCard } from '../invitation-card/invitation-card.js';
 import { MessageFrame } from '../message-frame/message-frame.js';
 import { FailureView, LoadingView } from '../state-views.js';
 import './reader-pane.css';
-
-/** Largest part of the source shown in the window; the whole message is available as an `.eml` file. */
-const SOURCE_LIMIT = 200_000;
 
 export type ReaderAction = 'archive' | 'delete' | 'spam' | 'star' | 'unstar' | 'unread';
 
@@ -75,10 +79,15 @@ function Conversation({
   onProblem,
   tools,
 }: ReaderPaneProps & { selected: Pick<Email, 'id' | 'threadId'> }) {
-  const { account, ownAccount, replica, translator, mailRevision, identities } = useApp();
+  const { account, ownAccount, replica, translator, mailRevision, identities, userSettings, openCompose, collaboration } =
+    useApp();
+  const planner = collaboration.planner;
   const t = translator.t;
   const [source, setSource] = useState<string | null>(null);
   const [receiptDone, setReceiptDone] = useState<ReadonlySet<string>>(new Set());
+  // Messages whose receipt the app already tried to send on its own (the policy "always"), and those where that failed.
+  const autoSent = useRef(new Set<string>());
+  const [autoFailed, setAutoFailed] = useState<ReadonlySet<string>>(new Set());
   const loaded = useLoad(
     () => replica.repository.conversation(selected.threadId),
     [replica, selected.threadId, mailRevision],
@@ -166,8 +175,7 @@ function Conversation({
     try {
       const bytes = await rawMessage();
       if (!bytes) return;
-      const text = new TextDecoder().decode(bytes.subarray(0, SOURCE_LIMIT));
-      setSource(bytes.length > SOURCE_LIMIT ? `${text}\n\n${t('mail.sourceTruncated')}` : text);
+      setSource(sourceText(bytes, t('mail.sourceTruncated')));
     } catch (error) {
       const problem = describeError(error);
       onProblem(t(problem.key, problem.params));
@@ -187,12 +195,12 @@ function Conversation({
     }
   }, [rawMessage, view, onProblem, t]);
 
-  const sendReceipt = useCallback(async () => {
-    if (!view) return;
+  const sendReceipt = useCallback(async (): Promise<boolean> => {
+    if (!view) return false;
     try {
       const mine = new Set([...view.to, ...view.cc].map((address) => address.email.toLowerCase()));
       const identity = identities.find((entry) => mine.has(entry.email.toLowerCase())) ?? identities[0];
-      if (!identity) return;
+      if (!identity) return false;
       await account.mail.sendReadReceipt(
         view.id,
         identity.id,
@@ -202,11 +210,53 @@ function Conversation({
       await replica.repository.change({ update: { [view.id]: { 'keywords/$mdnsent': true } }, destroy: [] });
       setReceiptDone((current) => new Set(current).add(view.id));
       onProblem(t('mail.receiptSent'));
+      return true;
     } catch (error) {
       const problem = describeError(error);
       onProblem(t(problem.key, problem.params));
+      return false;
     }
   }, [account, identities, replica, view, onProblem, t]);
+
+  const reportPhishing = useCallback(
+    (reported: MessageView) => {
+      onAction('spam', reported);
+      // The message goes to spam and, when the person gave an address, is sent there as an attachment.
+      const report = phishingReport(reported, userSettings.phishingReportAddress, t('mail.phishingReportSubject'));
+      if (report) openCompose(report);
+      onProblem(t('mail.phishingReported'));
+    },
+    [onAction, onProblem, openCompose, t, userSettings.phishingReportAddress],
+  );
+
+  /** A task or an hour-long event named after the message, in the default calendar (works from the copy without a connection). */
+  const createFromMessage = useCallback(
+    async (kind: 'task' | 'event', from: MessageView) => {
+      if (!planner) return;
+      try {
+        const calendar = plannerCalendar(planner);
+        const subject = from.subject ?? t('mail.noSubject');
+        const zone = calendarZone(userSettings, Intl.DateTimeFormat().resolvedOptions().timeZone);
+        if (kind === 'task') await createTaskFromMessage(calendar, subject, zone);
+        else await createEventFromMessage(calendar, subject, new Date(), zone);
+        onProblem(t(kind === 'task' ? 'mail.taskCreated' : 'mail.eventCreated'));
+      } catch {
+        onProblem(t('mail.itemFailed'));
+      }
+    },
+    [planner, userSettings, onProblem, t],
+  );
+
+  const wanted = view ? receiptAction(userSettings.receiptPolicy, view) : 'none';
+  const receiptStep = view && wanted === 'send' && autoFailed.has(view.id) ? 'ask' : wanted;
+  useEffect(() => {
+    if (!view || receiptStep !== 'send' || receiptDone.has(view.id) || autoSent.current.has(view.id)) return;
+    autoSent.current.add(view.id);
+    const id = view.id;
+    void sendReceipt().then((sent) => {
+      if (!sent) setAutoFailed((current) => new Set(current).add(id));
+    });
+  }, [view, receiptStep, receiptDone, sendReceipt]);
 
   if (loaded.status === 'loading')
     return (
@@ -274,8 +324,7 @@ function Conversation({
           <Button
             size="sm"
             onClick={() => {
-              onAction('spam', view);
-              onProblem(t('mail.phishingReported'));
+              reportPhishing(view);
             }}
           >
             {t('mail.reportPhishing')}
@@ -293,7 +342,7 @@ function Conversation({
           {view.importance === 'high' ? t('mail.importanceHigh') : t('mail.importanceLow')}
         </p>
       ) : null}
-      {view.receiptRequested && !receiptDone.has(view.id) ? (
+      {receiptStep === 'ask' && !receiptDone.has(view.id) ? (
         <p className="reader-pane-receipt" role="status">
           {t('mail.receiptAsk')}{' '}
           <Button size="sm" onClick={() => void sendReceipt()}>
@@ -369,6 +418,31 @@ function Conversation({
             >
               {t('mail.reportSpam')}
             </ToolbarButton>
+            <ToolbarButton
+              onClick={() => {
+                reportPhishing(view);
+              }}
+            >
+              {t('mail.reportPhishing')}
+            </ToolbarButton>
+            {planner ? (
+              <>
+                <ToolbarButton
+                  onClick={() => {
+                    void createFromMessage('task', view);
+                  }}
+                >
+                  {t('mail.createTask')}
+                </ToolbarButton>
+                <ToolbarButton
+                  onClick={() => {
+                    void createFromMessage('event', view);
+                  }}
+                >
+                  {t('mail.createEvent')}
+                </ToolbarButton>
+              </>
+            ) : null}
             {onNote ? (
               <ToolbarButton
                 onClick={() => {

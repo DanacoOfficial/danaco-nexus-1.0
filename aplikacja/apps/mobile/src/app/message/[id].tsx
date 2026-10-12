@@ -1,11 +1,15 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
+import * as Print from 'expo-print';
 import * as Sharing from 'expo-sharing';
-import { Button, Chip, type NativeTheme, useStyles, useToast } from '@nexus-mail/design-system/native-ui';
+import { Button, Chip, Dialog, type NativeTheme, useStyles, useToast } from '@nexus-mail/design-system/native-ui';
 import {
   type AttachmentView,
   bulkChange,
+  calendarZone,
+  createEventFromMessage,
+  createTaskFromMessage,
   describeError,
   displayName,
   embedRemoteImages,
@@ -14,8 +18,12 @@ import {
   inlineImageSources,
   type MessageView,
   type OpenedContent,
+  phishingReport,
+  plannerCalendar,
+  receiptAction,
   safeFileName,
   snoozeChange,
+  sourceText,
   toMessageView,
   viewOfOpened,
 } from '@nexus-mail/client-core';
@@ -33,6 +41,7 @@ import { useAccount } from '../../runtime/account-provider';
 import { serverProxy } from '../../runtime/auth';
 import { useUi } from '../../runtime/ui-context';
 import { saveToCache } from '../../share/files';
+import { hand } from '../../share/pending-compose';
 
 function createStyles(theme: NativeTheme) {
   const { color, space, fontSize, fontWeight } = theme;
@@ -51,6 +60,8 @@ function createStyles(theme: NativeTheme) {
       fontSize: fontSize.md,
       fontWeight: fontWeight.semibold,
     },
+    source: { maxHeight: 420 },
+    sourceText: { color: color.text, fontFamily: 'monospace', fontSize: fontSize.xs },
     chips: { flexDirection: 'row', gap: space[2], padding: space[3] },
     actions: { flexDirection: 'row', gap: space[2], paddingHorizontal: space[3], paddingBottom: space[2] },
     notice: {
@@ -101,8 +112,12 @@ export default function MessageScreen() {
   const sanitize = useSanitizer();
   const { translator, themeName } = useUi();
   const t = translator.t;
-  const { repository, account, ownAccount, mailboxes, online, refresh, identities, collaboration } = useAccount();
+  const { repository, account, ownAccount, mailboxes, online, refresh, identities, collaboration, userSettings } =
+    useAccount();
   const [receiptDone, setReceiptDone] = useState<ReadonlySet<string>>(new Set());
+  // Messages whose receipt the app already tried to send on its own (the policy "always"), and those where that failed.
+  const autoSent = useRef(new Set<string>());
+  const [autoFailed, setAutoFailed] = useState<ReadonlySet<string>>(new Set());
   const { id, threadId } = useLocalSearchParams<{ id: string; threadId?: string }>();
   const [views, setViews] = useState<MessageView[] | null>(null);
   const [error, setError] = useState<HumanError | null>(null);
@@ -115,6 +130,7 @@ export default function MessageScreen() {
     blocked: number;
   } | null>(null);
   const [attempt, setAttempt] = useState(0);
+  const [source, setSource] = useState<string | null>(null);
 
   useEffect(() => {
     let current = true;
@@ -270,12 +286,12 @@ export default function MessageScreen() {
     }
   };
 
-  const sendReceipt = async () => {
-    if (!view) return;
+  const sendReceipt = async (): Promise<boolean> => {
+    if (!view) return false;
     try {
       const mine = new Set([...view.to, ...view.cc].map((address) => address.email.toLowerCase()));
       const identity = identities.find((entry) => mine.has(entry.email.toLowerCase())) ?? identities[0];
-      if (!identity) return;
+      if (!identity) return false;
       await account.mail.sendReadReceipt(
         view.id,
         identity.id,
@@ -285,10 +301,52 @@ export default function MessageScreen() {
       await repository.change({ update: { [view.id]: { 'keywords/$mdnsent': true } }, destroy: [] });
       setReceiptDone((current) => new Set(current).add(view.id));
       toast.show({ title: t('mail.receiptSent'), tone: 'success' });
+      return true;
     } catch (failure) {
       const human = describeError(failure);
       toast.show({ title: t(human.key, human.params), tone: 'danger' });
+      return false;
     }
+  };
+
+  const wanted = view ? receiptAction(userSettings.receiptPolicy, view) : 'none';
+  const receiptStep = view && wanted === 'send' && autoFailed.has(view.id) ? 'ask' : wanted;
+  useEffect(() => {
+    if (!view || receiptStep !== 'send' || receiptDone.has(view.id) || autoSent.current.has(view.id)) return;
+    autoSent.current.add(view.id);
+    const messageId = view.id;
+    void sendReceipt().then((sent) => {
+      if (!sent) setAutoFailed((current) => new Set(current).add(messageId));
+    });
+    // `sendReceipt` is rebuilt on every render; the guard above makes the call happen once per message.
+  }, [view, receiptStep, receiptDone]);
+
+  /** A task or an hour-long event named after the message, in the default calendar (works from the copy without a connection). */
+  const createFromMessage = async (kind: 'task' | 'event') => {
+    const planner = collaboration.planner;
+    if (!view || !planner) return;
+    try {
+      const calendar = plannerCalendar(planner);
+      const subject = view.subject ?? t('mail.noSubject');
+      const zone = calendarZone(userSettings, Intl.DateTimeFormat().resolvedOptions().timeZone);
+      if (kind === 'task') await createTaskFromMessage(calendar, subject, zone);
+      else await createEventFromMessage(calendar, subject, new Date(), zone);
+      toast.show({ title: t(kind === 'task' ? 'mail.taskCreated' : 'mail.eventCreated'), tone: 'success' });
+    } catch {
+      toast.show({ title: t('mail.itemFailed'), tone: 'danger' });
+    }
+  };
+
+  /** The message goes to spam and, when the person gave an address, a report with the message attached is written. */
+  const reportPhishing = async () => {
+    if (!view) return;
+    const report = phishingReport(view, userSettings.phishingReportAddress, t('mail.phishingReportSubject'));
+    // Moving the message to spam leaves this screen; the report opens after that, or the screen would close it again.
+    await act('spam');
+    if (report?.kind === 'fields') {
+      hand(report.fields);
+      router.push('/compose');
+    } else toast.show({ title: t('mail.phishingReported'), tone: 'success' });
   };
 
   const saveAsNote = () => {
@@ -305,6 +363,32 @@ export default function MessageScreen() {
         toast.show({ title: t('notes.saveFailed'), tone: 'danger' });
       },
     );
+  };
+
+  const showSource = async () => {
+    if (!view || view.blobId === '') return;
+    try {
+      const response = await account.client.download(
+        account.mail.accountId,
+        view.blobId,
+        'message.eml',
+        'message/rfc822',
+      );
+      setSource(sourceText(new Uint8Array(await response.arrayBuffer()), t('mail.sourceTruncated')));
+    } catch (failure) {
+      const human = describeError(failure);
+      toast.show({ title: t(human.key, human.params), tone: 'danger' });
+    }
+  };
+
+  /** The system print dialog gets the same document the frame shows: no remote content, only what was opened. */
+  const printMessage = async () => {
+    if (!frame || frame.id !== view?.id) return;
+    try {
+      await Print.printAsync({ html: frame.document });
+    } catch {
+      toast.show({ title: t('mail.printFailed'), tone: 'danger' });
+    }
   };
 
   const shareEml = async () => {
@@ -381,13 +465,7 @@ export default function MessageScreen() {
           {view.senderWarnings.map((warning) => (
             <Text key={warning} style={styles.warningText}>{`• ${t(`mail.warn.${warning}`)}`}</Text>
           ))}
-          <Button
-            title={t('mail.reportPhishing')}
-            size="sm"
-            onPress={() => {
-              void act('spam');
-            }}
-          />
+          <Button title={t('mail.reportPhishing')} size="sm" onPress={() => void reportPhishing()} />
         </View>
       ) : null}
       {stored ? (
@@ -409,7 +487,7 @@ export default function MessageScreen() {
           {view.importance === 'high' ? t('mail.importanceHigh') : t('mail.importanceLow')}
         </Text>
       ) : null}
-      {view.receiptRequested && !receiptDone.has(view.id) ? (
+      {receiptStep === 'ask' && !receiptDone.has(view.id) ? (
         <View style={styles.notice}>
           <Text style={styles.noticeText}>{t('mail.receiptAsk')}</Text>
           <Button title={t('mail.receiptSend')} size="sm" onPress={() => void sendReceipt()} />
@@ -447,6 +525,7 @@ export default function MessageScreen() {
         <Button title={t('actions.archive')} size="sm" onPress={() => void act('archive')} />
         <Button title={t('actions.delete')} size="sm" variant="danger" onPress={() => void act('delete')} />
         <Button title={t('mail.reportSpam')} size="sm" onPress={() => void act('spam')} />
+        <Button title={t('mail.reportPhishing')} size="sm" onPress={() => void reportPhishing()} />
         <Button
           title={starred ? t('mail.unstar') : t('mail.star')}
           size="sm"
@@ -454,6 +533,14 @@ export default function MessageScreen() {
         />
         <Button title={t('mail.markUnread')} size="sm" onPress={() => void act('unread')} />
         <Button title={t('mail.saveEml')} size="sm" onPress={() => void shareEml()} />
+        <Button title={t('mail.viewSource')} size="sm" onPress={() => void showSource()} />
+        <Button title={t('mail.print')} size="sm" onPress={() => void printMessage()} />
+        {collaboration.planner ? (
+          <>
+            <Button title={t('mail.createTask')} size="sm" onPress={() => void createFromMessage('task')} />
+            <Button title={t('mail.createEvent')} size="sm" onPress={() => void createFromMessage('event')} />
+          </>
+        ) : null}
         <Button title={t('notes.fromMessage')} size="sm" onPress={saveAsNote} />
         <Button
           title={t('assistant.ask')}
@@ -545,6 +632,20 @@ export default function MessageScreen() {
           ))}
         </View>
       ) : null}
+      <Dialog
+        visible={source !== null}
+        onClose={() => {
+          setSource(null);
+        }}
+        title={t('mail.sourceTitle')}
+        closeLabel={t('actions.close')}
+      >
+        <ScrollView style={styles.source} accessibilityLabel={t('mail.sourceTitle')}>
+          <Text selectable style={styles.sourceText}>
+            {source ?? ''}
+          </Text>
+        </ScrollView>
+      </Dialog>
     </Screen>
   );
 }

@@ -56,8 +56,13 @@ export function MailView({ dark, onAssistant }: MailViewProps) {
   const activeFolder = folderId ?? inbox?.id ?? null;
   // A search spans every folder; without one the list shows the chosen folder.
   const query = useMemo(
-    () => ({ mailboxId: search.trim() === '' ? activeFolder : null, search, unreadOnly }),
-    [activeFolder, search, unreadOnly],
+    () => ({
+      mailboxId: search.trim() === '' ? activeFolder : null,
+      search,
+      unreadOnly,
+      conversations: app.userSettings.conversations,
+    }),
+    [activeFolder, search, unreadOnly, app.userSettings.conversations],
   );
   // The list reads the copy on this computer and changes go through it, so both work without a connection.
   const backend = useMemo(

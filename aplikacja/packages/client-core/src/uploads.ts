@@ -57,6 +57,23 @@ export function browserLedger(storage: Pick<Storage, 'getItem' | 'setItem' | 're
   };
 }
 
+/** Chunks stored for files of one open window, kept in memory: an upload interrupted by the network continues there. */
+export function memoryLedger(): UploadLedger {
+  const entries = new Map<string, LedgerEntry>();
+  return {
+    get: (key) => Promise.resolve(entries.get(key) ?? null),
+    set: (key, entry) => {
+      // A copy made by hand: a phone engine may lack `structuredClone`.
+      entries.set(key, { chunkSize: entry.chunkSize, blobIds: [...entry.blobIds] });
+      return Promise.resolve();
+    },
+    delete: (key) => {
+      entries.delete(key);
+      return Promise.resolve();
+    },
+  };
+}
+
 /** Uploads of the open composer: progress per file, retry after a failure, cancel while running. */
 export class UploadQueue {
   private jobs: UploadJob[] = [];

@@ -71,10 +71,19 @@ Stan opisują ścieżki w kodzie; funkcje zależne od serwera, których nie spra
 - Foldery: zakładanie, podfoldery, przeniesienie, subskrypcja, usunięcie z potwierdzeniem (`src/components/folder-manager.tsx`).
 - Poczta: przypięte wiadomości na górze (`client-core/src/pager.ts`), pomoc składni wyszukiwania z `label:`, wysyłka o wybranej
   godzinie, ostrzeżenie o podszywaniu, potwierdzenie odczytu (niepotwierdzone uruchomieniem: `MDN/send`,
-  `packages/jmap-client/src/mail.ts:207`), zapis `.eml` (`src/app/message/[id].tsx`).
+  `packages/jmap-client/src/mail.ts:207`), zapis `.eml`, zadanie i wydarzenie z wiadomości (`createTaskFromMessage`, `createEventFromMessage`), źródło wiadomości (`sourceText` z `client-core`) i druk przez systemowe okno drukowania (`expo-print`) w `src/app/message/[id].tsx`.
+- Okno wiadomości (`src/app/compose.tsx`): zwykły tekst z podpisem tożsamości, szablony, opcje (odpowiedzi na, ważność, potwierdzenie odczytu),
+  załączniki przesyłane fragmentami z ponawianiem (`uploadFile`, `bytesSource`, `memoryLedger`; przesył wznawialny — niepotwierdzony uruchomieniem:
+  `Blob/upload`, `packages/jmap-client/src/upload.ts`). Wiadomość w HTML powstaje w webmailu i na komputerze (ADR-0120).
+- Ustawienia konta jak w webmailu: Ustawienia → „Wysyłanie” (czas na cofnięcie, potwierdzenia odczytu, adres do zgłaszania phishingu) i „Kalendarz”
+  (strefa, pierwszy dzień tygodnia, przypomnienie nowego wydarzenia), `src/app/settings-sending.tsx`, `src/app/settings-calendar.tsx` (ADR-0121); „Zgłoś jako phishing”
+  w czytniku.
+- Przypomnienia wydarzeń i zadań: telefon planuje w systemie (do 50 na tydzień naprzód, `src/push/reminders.ts`, `src/components/reminder-sync.tsx`), więc
+  przychodzą także przy zamkniętej aplikacji, o ile powiadomienia są włączone; sprawdzenie na urządzeniu — w rejestrze blokad.
+- Pasek „Brak połączenia” jest na każdym ekranie modułu (`src/components/connection-notice.tsx`).
 - Obrazy zdalne po zgodzie i kalendarze z adresu idą przez pośrednika serwera (`client-core/src/server-proxy.ts`, ADR-0077,
   ADR-0086); bez wdrożonych tras kalendarz zostaje przy ostatniej pobranej kopii.
-- Kalendarz (widoki dnia, tygodnia, miesiąca i agendy, wiele kalendarzy, powtarzanie z zakresem serii, goście, sale, wolne
+- Kalendarz (widoki dnia, tygodnia, miesiąca i agendy, wiele kalendarzy z nazwą i kolorem, subskrypcje kalendarzy z internetu (`client-core/src/calendar-feeds.ts`), powtarzanie z zakresem serii, goście, sale, wolne
   terminy, udostępnianie, ICS), zadania, kontakty (karta, grupy, katalog, vCard i CSV, duplikaty) i notatki (foldery, etykiety,
   przypięcie, powiązania, formatowanie znacznikami — ADR-0087); wolne terminy i udostępnianie — niepotwierdzone uruchomieniem
   (`Principal/getAvailability`, `packages/jmap-client/src/principals.ts:89`; `shareWith`, `packages/jmap-client/src/calendars.ts:247`).

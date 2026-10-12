@@ -1,11 +1,25 @@
-import type { Category, Identity } from '@nexus-mail/jmap-client';
-import { JmapNetworkError } from '@nexus-mail/jmap-client';
+import type { Category, Identity, UserSettings } from '@nexus-mail/jmap-client';
+import { JmapNetworkError, parseSettings } from '@nexus-mail/jmap-client';
 import type { MailAccount } from '../account.js';
 
 /** Small key-value storage of the app (`localStorage` on the desktop, the key-value store of the phone). */
 export interface KeyValueStorage {
   getItem: (key: string) => string | null;
   setItem: (key: string, value: string) => void;
+}
+
+/** The keys under which the data of one account are kept in the small storage of the app. */
+const REMEMBERED = ['identities', 'categories', 'settings'] as const;
+
+/** Forgets what the app remembered of an account in its small storage (sign-out: nothing of the person stays). */
+export function forgetRememberedData(storage: Pick<Storage, 'removeItem'>, accountId: string): void {
+  for (const name of REMEMBERED) {
+    try {
+      storage.removeItem(`nexus-mail.${name}.${accountId}`);
+    } catch {
+      // Nothing was kept.
+    }
+  }
 }
 
 function remembered<T>(storage: KeyValueStorage, key: string, fallback: T): T {
@@ -48,5 +62,21 @@ export async function loadCategories(account: MailAccount, storage: KeyValueStor
   } catch (error) {
     if (!(error instanceof JmapNetworkError)) throw error;
     return remembered<Category[]>(storage, key, []);
+  }
+}
+
+/**
+ * Preferences of the person kept in the account (sending, calendar, categories), the same in every client; without a
+ * connection, the ones read last, and the defaults when there are none.
+ */
+export async function loadUserSettings(account: MailAccount, storage: KeyValueStorage): Promise<UserSettings> {
+  const key = `nexus-mail.settings.${account.mail.accountId}`;
+  try {
+    const settings = await (await account.settings()).load();
+    remember(storage, key, settings);
+    return settings;
+  } catch (error) {
+    if (!(error instanceof JmapNetworkError)) throw error;
+    return parseSettings(remembered<unknown>(storage, key, null));
   }
 }

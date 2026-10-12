@@ -26,7 +26,7 @@ import type { QueuedMessage } from './queued-message';
 import { SettingsController } from './settings-controller';
 import { browserLedger, UploadQueue } from './uploads';
 
-export { addProposedEvent } from './message-items';
+export { addProposedEvent } from '@nexus-mail/client-core';
 
 export interface Ready {
   client: JmapClient;

@@ -17,7 +17,7 @@ Okna `../windows`; programiści i agenci Nexus Mail.
 | `splash/` | ekran startowy: znak 96 px i napis wczytywania, do czasu poznania stanu logowania | zespół (git) | tak |
 | `about-panel/` | dział „O aplikacji” w ustawieniach: logo poziome 32 px, opis, wersja, producent i prawa | zespół (git) | tak |
 | `account-gate/` | start na kopii lokalnej, gdy serwer nie odpowiada; powrót do serwera | zespół (git) | tak |
-| `app-shell/` | powłoka okna głównego: nawigacja modułów, przełącznik skrzynek, pasek stanu | zespół (git) | tak |
+| `app-shell/` | powłoka okna głównego: nawigacja modułów (wiadomość upuszczona na „Zadania” lub „Kalendarz” tworzy zadanie albo wydarzenie), przełącznik skrzynek, pasek stanu | zespół (git) | tak |
 | `mail-view/` | widok poczty: foldery, lista, czytnik | zespół (git) | tak |
 | `folder-list/` | drzewo folderów, kategorie, zarządzanie folderami | zespół (git) | tak |
 | `message-list-pane/` | lista wiadomości z przypiętymi na górze i przeciąganiem na folder lub kategorię | zespół (git) | tak |
@@ -37,7 +37,8 @@ Okna `../windows`; programiści i agenci Nexus Mail.
 | `tasks-view/`, `task-dialog/` | zadania i okno zadania | zespół (git) | tak |
 | `contacts-view/` | kontakty: karta, grupy, katalog, import i eksport, duplikaty | zespół (git) | tak |
 | `notes-view/` | notatki: foldery, etykiety, przypięcie, wyszukiwanie | zespół (git) | tak |
-| `settings-view/` | ustawienia: działy Ogólne, Reguły, Odpowiedź automatyczna, Kategorie, Konta zewnętrzne, Dostęp do skrzynki, Szyfrowanie, Skróty, O aplikacji | zespół (git) | tak |
+| `sending-panel/`, `calendar-preferences/` | działy ustawień „Wysyłanie” i „Kalendarz”: preferencje zapisane na koncie, takie same jak w webmailu (ADR-0121) | zespół (git) | tak |
+| `settings-view/` | ustawienia: działy Ogólne, Wysyłanie, Kalendarz, Reguły, Odpowiedź automatyczna, Kategorie, Konta zewnętrzne, Dostęp do skrzynki, Szyfrowanie, Skróty, O aplikacji | zespół (git) | tak |
 | `rules-editor/`, `vacation-editor/`, `categories-editor/` | edytory reguł (Sieve), odpowiedzi automatycznej i kategorii | zespół (git) | tak |
 | `external-accounts-panel/` | konta u innych dostawców | zespół (git) | tak |
 | `sharing-panel/` | dostęp do skrzynki dla innych osób (delegowanie) | zespół (git) | tak |

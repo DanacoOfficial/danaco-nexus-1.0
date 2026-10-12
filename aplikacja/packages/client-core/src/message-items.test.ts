@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { createEventFromMessage, createTaskFromMessage, plannerCalendar } from './message-items';
+import { createEventFromMessage, createTaskFromMessage, plannerCalendar } from './message-items.js';
 
 describe('quick actions through the offline copy', () => {
   it('answers the calendars from the copy and saves through the controller', async () => {
