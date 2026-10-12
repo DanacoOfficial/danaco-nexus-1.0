@@ -276,6 +276,8 @@ export interface SmimeVerification {
   /** Addresses of the signer's certificate. */
   emails: string[];
   fingerprint: string | null;
+  /** PEM of the certificates that came with the signature (the signer's first), to keep for answering encrypted. */
+  certificates: string;
   /** The signed content, for an opaque (`signed-data`) message; empty for a detached signature. */
   content: Uint8Array | null;
 }
@@ -310,7 +312,12 @@ export async function smimeVerify(signature: Uint8Array, data?: Uint8Array): Pro
     (candidate): candidate is pkijs.Certificate => candidate instanceof pkijs.Certificate,
   ) ?? null;
   const embedded = signedData.encapContentInfo.eContent?.getValue();
+  const carried = (signedData.certificates ?? []).filter(
+    (candidate): candidate is pkijs.Certificate => candidate instanceof pkijs.Certificate,
+  );
+  const ordered = certificate ? [certificate, ...carried.filter((other) => other !== certificate)] : carried;
   return {
+    certificates: ordered.map((entry) => pem('CERTIFICATE', entry.toSchema(true).toBER(false))).join(''),
     valid: outcome.signatureVerified === true,
     emails: certificate ? certificateEmails(certificate) : [],
     fingerprint: certificate ? await fingerprintOf(certificate) : null,
