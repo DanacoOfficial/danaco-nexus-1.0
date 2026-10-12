@@ -20,10 +20,13 @@ export interface DataTableProps<Row> {
   className?: string;
 }
 
-/** Table of records: column headers are bound to their cells and a narrow screen scrolls it sideways. */
+/**
+ * Table of records: column headers are bound to their cells and a narrow screen scrolls it sideways; the
+ * scrolling area is a tab stop so that a keyboard can reach the hidden columns.
+ */
 export function DataTable<Row>({ label, columns, rows, rowKey, className }: DataTableProps<Row>) {
   return (
-    <div className={cx('nm-data-table-scroll', className)}>
+    <div className={cx('nm-data-table-scroll', className)} tabIndex={0}>
       <table className="nm-data-table">
         <caption className="nm-sr-only">{label}</caption>
         <thead>
