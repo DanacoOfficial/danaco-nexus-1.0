@@ -1,0 +1,67 @@
+import { formatAddress, parseAddressList } from '@nexus-mail/domain';
+import type { Identity } from '@nexus-mail/jmap-client';
+import type { ComposeFields } from '../composer.js';
+import type { ProtectedMessage } from '../compose-session.js';
+import type { ContentFile, Header } from './mime.js';
+import type { CryptoService } from './service.js';
+
+/**
+ * Makes the `protect` step of a compose session: turns the form into the protected message (ADR-0096). The bytes of
+ * attachments and pictures are fetched from the account because they must travel inside the encrypted part.
+ */
+export function sessionProtector(deps: {
+  service: CryptoService;
+  identities: () => readonly Identity[];
+  /** The bytes of a blob of the account (an uploaded attachment). */
+  loadBlob: (blobId: string) => Promise<Uint8Array>;
+  newMessageId?: (domain: string) => string;
+}): (fields: ComposeFields, mode: 'draft' | 'send') => Promise<ProtectedMessage | null> {
+  return async (fields, mode) => {
+    const chosen = fields.protection;
+    if (!chosen || (!chosen.encrypt && !chosen.sign)) return null;
+    // A draft that is not encrypted has nothing to hide, and signing waits for the moment of sending.
+    if (mode === 'draft' && !chosen.encrypt) return null;
+    const identity = deps.identities().find((entry) => entry.id === fields.identityId);
+    if (!identity) return null;
+    const to = parseAddressList(fields.to).valid;
+    const cc = parseAddressList(fields.cc).valid;
+    const bcc = parseAddressList(fields.bcc).valid;
+    const files: ContentFile[] = [];
+    for (const attachment of fields.attachments) {
+      files.push({ name: attachment.name, type: attachment.type, bytes: await deps.loadBlob(attachment.blobId) });
+    }
+    for (const image of fields.inlineImages ?? []) {
+      files.push({ name: image.name, type: image.type, bytes: await deps.loadBlob(image.blobId), cid: image.cid });
+    }
+    const autocrypt = await deps.service.autocryptFor(identity.email);
+    const domain = identity.email.slice(identity.email.lastIndexOf('@') + 1);
+    const extra: Header[] = [
+      ...(autocrypt ? ([['Autocrypt', autocrypt]] as Header[]) : []),
+      ...(fields.importance && fields.importance !== 'normal' ? ([['Importance', fields.importance]] as Header[]) : []),
+      ...(fields.readReceipt ? ([['Disposition-Notification-To', identity.email]] as Header[]) : []),
+    ];
+    const effective = mode === 'draft' ? { ...chosen, sign: false } : chosen;
+    const message = await deps.service.protect(
+      {
+        headers: {
+          from: formatAddress({ name: identity.name, email: identity.email }),
+          to: to.map(formatAddress),
+          cc: cc.map(formatAddress),
+          subject: fields.subject,
+          messageId: (deps.newMessageId ?? ((host: string) => `<${crypto.randomUUID()}@${host}>`))(domain),
+          inReplyTo: fields.inReplyTo,
+          references: fields.references,
+          extra,
+        },
+        content: { text: fields.text, html: fields.html ?? null, files },
+      },
+      effective,
+      {
+        sender: identity.email,
+        recipients: [...to, ...cc, ...bcc].map((address) => address.email),
+        draft: mode === 'draft',
+      },
+    );
+    return { message, from: identity.email, recipients: [...to, ...cc, ...bcc].map((address) => address.email) };
+  };
+}
