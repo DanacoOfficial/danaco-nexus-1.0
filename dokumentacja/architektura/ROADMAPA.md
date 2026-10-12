@@ -106,7 +106,7 @@ testów przewidziane przez właściciela.
 | 2 | sumy instalatorów przy publikacji | w kodzie: `nexus-cli pobieranie --sumy` zapisuje `SUMY.json` |
 | 2 | licznik nieudanych prób w Valkey | w kodzie dla formularza kontaktowego (`nexus/licznik_prob.py`); logowanie prowadzi Nexus Home, więc jego licznik należy do Home |
 | 3 | dzienniki JSON, kontekst zadania, metryki, ślady, alarmy | w kodzie: `logging_setup.py`, `metryki.py`, `slady.py`, `alarmy.py` |
-| 3 | przegląd dzienników pod kątem danych (kryterium 3.5) | do zrobienia w fali zabezpieczeń |
+| 3 | przegląd dzienników pod kątem danych (kryterium 3.5) | przejrzane czytaniem 12.10.2026: wpisy nie niosą treści wiadomości; adresy e-mail i poświadczenia w adresach maskuje `logging_setup.py` (format JSON i tekstowy); zostaje komunikat błędu CLI (ostatnie 500 znaków w `agent/runner.py`) i ślady wyjątków, też po masce |
 | 4 | rejestr gniazd w Valkey z dzierżawą, limit strumieni na konto, pule połączeń z budżetem (`nexus-cli baza-polaczenia`) | w kodzie: `pulpit.py`, `limit_strumieni.py`, `pula_polaczen.py` |
 | 4 | procesy mowy i indeksujący | w kodzie: `proces_mowy.py`, `proces_indeksujacy.py` (gniazda uniksowe) |
 | 4 | druga replika API, druga instancja procesu roboczego | w kodzie: szablony jednostek i opis bramy bez powinowactwa (`dokumentacja/eksploatacja/SKALOWANIE.md`); uruchomienie na serwerze i pomiar (kryteria 4.1–4.5) czekają na wdrożenie |

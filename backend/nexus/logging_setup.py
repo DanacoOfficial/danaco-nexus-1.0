@@ -51,8 +51,10 @@ def slad_bez_adresow(blad: BaseException) -> str:
 
 
 class FormatBezAdresow(logging.Formatter):
+    """Format tekstowy: adresy e-mail i poświadczenia w adresach (jak w formacie JSON) są maskowane."""
+
     def format(self, record: logging.LogRecord) -> str:
-        return bez_adresow(super().format(record))
+        return maskuj_tokeny(bez_adresow(super().format(record)))
 
 
 def ustaw_kontekst(**pola: object) -> contextvars.Token[Mapping[str, str]]:
