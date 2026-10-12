@@ -3,7 +3,7 @@ import { mkdtemp, readdir, readFile, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { envSchema, loadReleases, parseCupKeys } from '../src/config.js';
+import { envSchema, loadReleases, parseCupKeys, parseRepoPublic } from '../src/config.js';
 import { fileSink, IntakeFullError } from '../src/intake.js';
 
 const pem = generateKeyPairSync('ec', { namedCurve: 'prime256v1' })
@@ -21,6 +21,20 @@ describe('config', () => {
     expect(() =>
       envSchema.parse({ PORT: '70000', CUP_KEYS: '1=/k', RELEASES_FILE: '/r', INTAKE_DIR: '/i' }),
     ).toThrow();
+  });
+
+  it('serves only the Windows and Android release files until the Linux release', () => {
+    const env = envSchema.parse({ CUP_KEYS: '1=/k', RELEASES_FILE: '/r', INTAKE_DIR: '/i' });
+    expect(parseRepoPublic(env.REPO_PUBLIC)).toEqual(['windows', 'android']);
+    expect(parseRepoPublic(' windows , dists,, nexus-one.repo ')).toEqual([
+      'windows',
+      'dists',
+      'nexus-one.repo',
+    ]);
+    expect(parseRepoPublic('')).toEqual([]);
+    for (const bad of ['..', '.', 'a/b', 'a\\b']) {
+      expect(() => parseRepoPublic(bad)).toThrow(/is not a plain name/);
+    }
   });
 
   it('loads CUP keys from files', () => {

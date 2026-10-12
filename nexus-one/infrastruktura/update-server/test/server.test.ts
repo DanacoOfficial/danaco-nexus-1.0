@@ -1,5 +1,6 @@
 import { createHash, generateKeyPairSync, verify } from 'node:crypto';
 import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import type { Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -180,43 +181,109 @@ describe('update server', () => {
   });
 });
 
-describe('package repository', () => {
+describe('release files and package repositories', () => {
   const root = mkdtempSync(join(process.env.TMPDIR ?? tmpdir(), 'repo-'));
   mkdirSync(join(root, 'repo', 'dists', 'stable'), { recursive: true });
   mkdirSync(join(root, 'repo', 'pool'), { recursive: true });
+  mkdirSync(join(root, 'repo', 'windows', 'produkcja'), { recursive: true });
+  mkdirSync(join(root, 'repo', 'android', 'przedsionek'), { recursive: true });
+  mkdirSync(join(root, 'repo', 'linux'), { recursive: true });
   writeFileSync(join(root, 'repo', 'dists', 'stable', 'InRelease'), 'signed index');
   writeFileSync(join(root, 'repo', 'pool', 'nexus-one_1.0_amd64.deb'), 'deb');
+  writeFileSync(join(root, 'repo', 'nexus-one.repo'), '[nexus-one]');
+  writeFileSync(join(root, 'repo', 'nexus-one.asc'), 'key');
+  writeFileSync(join(root, 'repo', 'wydania.json'), '{}');
+  writeFileSync(join(root, 'repo', 'linux', 'nexus-one.tar.xz'), 'archive');
+  writeFileSync(join(root, 'repo', 'windows', 'produkcja', 'NexusOneSetup.exe'), 'setup');
+  writeFileSync(join(root, 'repo', 'android', 'przedsionek', 'NexusOne.apk'), 'apk');
   writeFileSync(join(root, 'secret'), 'outside');
-  const repoServer = createUpdateServer({
-    releases: () => [],
-    signer: new CupSigner([{ version: 3, privateKey }]),
-    sink,
-    serverName: 'test',
-    repoDir: join(root, 'repo'),
-  });
+  const start = async (repoPublic?: readonly string[]) => {
+    const instance = createUpdateServer({
+      releases: () => [],
+      signer: new CupSigner([{ version: 3, privateKey }]),
+      sink,
+      serverName: 'test',
+      repoDir: join(root, 'repo'),
+      ...(repoPublic ? { repoPublic } : {}),
+    });
+    await new Promise<void>((resolve) => instance.listen(0, '127.0.0.1', resolve));
+    return { instance, url: `http://127.0.0.1:${(instance.address() as AddressInfo).port}` };
+  };
+  // Until the Linux release (owner decision 71): the default serves only Windows and Android.
   let repo = '';
+  let linux = '';
+  let defaultServer: Server;
+  let linuxServer: Server;
   beforeAll(async () => {
-    await new Promise<void>((resolve) => repoServer.listen(0, '127.0.0.1', resolve));
-    repo = `http://127.0.0.1:${(repoServer.address() as AddressInfo).port}`;
+    const first = await start();
+    defaultServer = first.instance;
+    repo = first.url;
+    const second = await start([
+      'windows',
+      'android',
+      'dists',
+      'pool',
+      'rpm',
+      'nexus-one.asc',
+      'nexus-one.repo',
+      'linux',
+    ]);
+    linuxServer = second.instance;
+    linux = second.url;
   });
-  afterAll(() => new Promise<void>((resolve) => repoServer.close(() => resolve())));
+  afterAll(async () => {
+    await new Promise<void>((resolve) => defaultServer.close(() => resolve()));
+    await new Promise<void>((resolve) => linuxServer.close(() => resolve()));
+  });
 
-  it('serves the signed apt repository and nothing outside it', async () => {
-    const index = await fetch(`${repo}/repo/dists/stable/InRelease`);
+  it('serves the release files of Windows and Android by default', async () => {
+    const setup = await fetch(`${repo}/repo/windows/produkcja/NexusOneSetup.exe`);
+    expect(setup.status).toBe(200);
+    expect(await setup.text()).toBe('setup');
+    const apk = await fetch(`${repo}/repo/android/przedsionek/NexusOne.apk`);
+    expect(apk.status).toBe(200);
+    expect(apk.headers.get('content-type')).toBe('application/vnd.android.package-archive');
+    expect(apk.headers.get('cache-control')).toBe('no-cache');
+  });
+
+  it('does not serve the apt and dnf repositories, the archive or the manifest', async () => {
+    for (const path of [
+      'dists/stable/InRelease',
+      'pool/nexus-one_1.0_amd64.deb',
+      'nexus-one.repo',
+      'nexus-one.asc',
+      'linux/nexus-one.tar.xz',
+      'wydania.json',
+      'dists',
+    ]) {
+      expect((await fetch(`${repo}/repo/${path}`)).status, path).toBe(404);
+    }
+    // The name is taken from the resolved path: a public prefix does not open a hidden name.
+    const hidden = await fetch(`${repo}/repo/windows%2f..%2fdists%2fstable%2fInRelease`);
+    expect(hidden.status).toBe(404);
+    const dotted = await fetch(`${repo}/repo/android/../dists/stable/InRelease`);
+    expect(dotted.status).toBe(404);
+  });
+
+  it('serves the signed apt repository once the Linux release names it', async () => {
+    const index = await fetch(`${linux}/repo/dists/stable/InRelease`);
     expect(index.status).toBe(200);
     expect(index.headers.get('cache-control')).toBe('no-cache');
     expect(index.headers.get('content-type')).toBe('text/plain; charset=utf-8');
     expect(await index.text()).toBe('signed index');
-    const deb = await fetch(`${repo}/repo/pool/nexus-one_1.0_amd64.deb`);
+    const deb = await fetch(`${linux}/repo/pool/nexus-one_1.0_amd64.deb`);
     expect(deb.headers.get('content-type')).toBe('application/vnd.debian.binary-package');
     expect(deb.headers.get('cache-control')).toContain('immutable');
+    expect((await fetch(`${linux}/repo/nexus-one.repo`)).status).toBe(200);
+    // The manifest is not in the list of the Linux release either: the product page has its own copy.
+    expect((await fetch(`${linux}/repo/wydania.json`)).status).toBe(404);
     // An encoded "../" stays in the path and is decoded only by the handler.
-    expect((await fetch(`${repo}/repo/..%2fsecret`)).status).toBe(404);
+    expect((await fetch(`${linux}/repo/..%2fsecret`)).status).toBe(404);
     // Dot segments are resolved by the URL parser before routing.
-    expect((await fetch(`${repo}/repo/%2e%2e/secret`)).status).toBe(405);
-    expect((await fetch(`${repo}/repo/missing`)).status).toBe(404);
+    expect((await fetch(`${linux}/repo/%2e%2e/secret`)).status).toBe(405);
+    expect((await fetch(`${linux}/repo/missing`)).status).toBe(404);
     // A malformed percent-encoding names no file: 404, not a server error.
-    expect((await fetch(`${repo}/repo/pool/%E0%A4%A`)).status).toBe(404);
-    expect((await fetch(`${repo}/repo/dists`)).status).toBe(404);
+    expect((await fetch(`${linux}/repo/pool/%E0%A4%A`)).status).toBe(404);
+    expect((await fetch(`${linux}/repo/dists`)).status).toBe(404);
   });
 });

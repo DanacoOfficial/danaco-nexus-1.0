@@ -61,6 +61,8 @@
 
 ## 2. Linux (Debian, Ubuntu)
 
+Linux nie należy do pierwszego wydania, a repozytorium apt i dnf nie jest dostępne publicznie do jego wydania: serwer aktualizacji podaje publicznie tylko `windows` i `android` (`REPO_PUBLIC`,
+[Repozytorium apt i dnf niedostępne publicznie do wydania Linuksa](adr/0078-package-repository-not-public.md)); polecenia poniżej zadziałają po wydaniu Linuksa. Pakiety leżą na serwerze.
 Repozytorium apt podpisane kluczem pakietów Nexus One:
 
 ```bash
@@ -97,12 +99,12 @@ sudo dnf install nexus-one
 | Platforma lub funkcja | Stan |
 |---|---|
 | macOS | kod i skrypty są; brak Maca i konta Apple ([Budowa, podpis i notaryzacja na macOS](adr/0056-macos-build-and-signing.md), [Blokady](../BLOCKERS.md)) |
-| Android | kod i skrypty są; nie zbudowano ([Android — plan](android-plan.md)) |
+| Android | kod i skrypty są (w tym `publish-android.sh`, [Publikacja pliku APK Androida na serwer i wpis w wykazie pobrań](adr/0077-android-apk-publication.md)); nie zbudowano ([Android — plan](android-plan.md)) |
 | Windows ARM64 i Linux arm64 | poza pierwszym wydaniem (Windows x64 i Android); zostają w kodzie ([Platformy i formaty pierwszego wydania](adr/0057-first-release-platforms.md)) |
 | Podpis instalatora Windows | wymaga certyfikatu ([Blokady](../BLOCKERS.md)) |
 | Google Safe Browsing | wymaga klucza Google w konfiguracji budowy |
 | Aktualizacje automatyczne Windows | kod i skrypty są ([Automatyczne aktualizacje Nexus One na Windows](adr/0050-windows-auto-update.md)), nie zostały zbudowane ani sprawdzone w maszynie Windows; do tego czasu nowszą wersję instaluje się ręcznie pełnym instalatorem |
-| Aktualizacje Linuksa | `apt upgrade` i `dnf upgrade` |
+| Aktualizacje Linuksa | `apt upgrade` i `dnf upgrade` po wydaniu Linuksa; do tego czasu repozytorium nie jest publiczne |
 | Instrukcja dla użytkowników | strona produktu `danaco-nexus.pl/nexus-one` oraz [Instalacja i pierwsze uruchomienie](instalacja-uzytkownik.md) |
 
 ---
