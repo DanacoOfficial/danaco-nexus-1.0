@@ -12,7 +12,7 @@ numeracja wersji zgodna z [SemVer](https://semver.org/lang/pl/).
   `NEXUS_SKRZYNKI_KONTA`. `GET /api/poczta/skrzynki` zwraca `skrzynka_konta` (adres konta Nexus Home i adres jego
   panelu), a ustawienia modułu Poczta odsyłają do skrzynki konta zamiast formularza. Skrzynki założone wcześniej są
   dalej obsługiwane (hasła aplikacji, eksport, usunięcie, uzgodnienie).
-- **Zdarzenia Home (decyzje 35 i 36):** `POST /api/wewnetrzne/zdarzenia-konta` (nagłówek `X-Nexus-Sekret`, umowa kont).
+- **Zdarzenia Home (decyzje 35 i 36):** `POST /api/wewnetrzne/zdarzenia-konta` (nagłówek `X-Nexus-Sekret` z osobnego pliku `NEXUS_HOME_ZDARZENIA_SEKRET_FILE`, nie ze wspólnego sekretu punktów rodzin i organizacji; umowa kont).
   `konto_usuniete` usuwa natychmiast wszystkie dane konta razem z wpisami jego dziennika audytowego;
   `dane_ponad_plan_do_usuniecia` usuwa dane funkcji płatnych ponad plan bezpłatny (rozmowy asystenta, zadania, baza
   wiedzy, pliki ponad przydział), konto zostaje. Opis: `dokumentacja/integracje/nexus-home-zdarzenia-konta.md`.
