@@ -18,8 +18,8 @@ Kalendarz, Zadania, Kontakty, Notatki i „Wszystkie skrzynki”.
    z tymi samymi zmiennymi co webmail (`applyTemplateText`). Telefon pisze zwykły tekst z podpisem tożsamości; wiadomość
    w HTML powstaje w webmailu i na komputerze. Edytora HTML w telefonie nie dodano: wymagałby osadzonego widoku z własną obsługą
    klawiatury, zaznaczenia i wklejania, a bez uruchomienia na urządzeniu nie da się go sprawdzić.
-2. Załączniki idą fragmentami z bajtów w pamięci (`uploadFile` przyjmuje `UploadSource`; `bytesSource` opakowuje bajty bez
-   kopiowania), z ponawianiem fragmentu i rejestrem fragmentów w pamięci okna (`memoryLedger`). Przerwana sieć kosztuje jeden fragment.
+2. Załączniki idą fragmentami z bajtów w pamięci (`uploadFile` przyjmuje `UploadSource`; `bytesSource` opakowuje bajty;
+   fragment jest kopią swojej części, bo sieć telefonu mogłaby wysłać pamięć od początku, pomijając przesunięcie widoku), z ponawianiem fragmentu i rejestrem fragmentów w pamięci okna (`memoryLedger`). Przerwana sieć kosztuje jeden fragment.
 3. Źródło wiadomości (`sourceText`, pierwsze 200 000 bajtów) jest wspólne dla desktopu i telefonu; telefon drukuje przez systemowe
    okno drukowania (`expo-print`) ten sam dokument, który pokazuje ramka (bez treści zdalnej).
 4. Pasek braku połączenia (`ConnectionNotice`) jest na każdym ekranie modułu.

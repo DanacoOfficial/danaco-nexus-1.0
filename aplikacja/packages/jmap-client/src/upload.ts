@@ -66,13 +66,16 @@ export interface UploadSource {
   slice(start: number, end: number, type?: string): Blob | Uint8Array;
 }
 
-/** Bytes in memory as an upload source; chunks are views of the same memory, nothing is copied. */
+/**
+ * Bytes in memory as an upload source. Each chunk is a copy of its part (4 MB at a time), not a view of the whole memory:
+ * the networking of a phone may send the memory under a view from its start, ignoring the offset of the view.
+ */
 export function bytesSource(bytes: Uint8Array, details: { name: string; type: string }): UploadSource {
   return {
     size: bytes.byteLength,
     type: details.type,
     name: details.name,
-    slice: (start, end) => bytes.subarray(start, end),
+    slice: (start, end) => bytes.slice(start, end),
   };
 }
 
