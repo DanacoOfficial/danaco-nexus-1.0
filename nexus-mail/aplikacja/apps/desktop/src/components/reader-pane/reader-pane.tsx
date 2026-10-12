@@ -16,11 +16,14 @@ import {
   safeFileName,
   toMessageView,
   type MessageView,
+  type OpenedContent,
+  viewOfOpened,
 } from '@nexus-mail/client-core';
 import type { Email } from '@nexus-mail/jmap-client';
 import { useApp } from '../../app-context.js';
 import { useLoad } from '@nexus-mail/client-core/react';
 import { tauriShell } from '../../shell.js';
+import { ProtectedBanner } from './protected-banner.js';
 import { InvitationCard } from '../invitation-card/invitation-card.js';
 import { MessageFrame } from '../message-frame/message-frame.js';
 import { FailureView, LoadingView } from '../state-views.js';
@@ -84,7 +87,15 @@ function Conversation({
   const [blocked, setBlocked] = useState(0);
 
   const views = useMemo(() => (loaded.status === 'ready' ? loaded.data.map(toMessageView) : []), [loaded]);
-  const view = views.find((entry) => entry.id === openId) ?? views.at(-1);
+  const stored = views.find((entry) => entry.id === openId) ?? views.at(-1);
+  // Content opened on this device (decrypted, signature checked) lives only here, per message, while the pane is open.
+  const [openedContent, setOpenedContent] = useState<ReadonlyMap<string, OpenedContent>>(new Map());
+  const storedOpened = stored ? openedContent.get(stored.id) : undefined;
+  const shown = useMemo(
+    () => (stored && storedOpened ? viewOfOpened(stored, storedOpened) : null),
+    [stored, storedOpened],
+  );
+  const view = shown?.view ?? stored;
 
   useEffect(() => {
     if (view && !view.keywords['$seen']) onSeen(view.id);
@@ -92,6 +103,8 @@ function Conversation({
 
   const download = useCallback(
     async (attachment: AttachmentView) => {
+      const inMemory = shown?.bytesOf(attachment.blobId);
+      if (inMemory) return inMemory;
       const response = await account.client.download(
         account.mail.accountId,
         attachment.blobId,
@@ -100,7 +113,7 @@ function Conversation({
       );
       return new Uint8Array(await response.arrayBuffer());
     },
-    [account],
+    [account, shown],
   );
 
   const save = useCallback(
@@ -231,6 +244,15 @@ function Conversation({
         </div>
       ) : null}
       {tools}
+      {stored ? (
+        <ProtectedBanner
+          view={stored}
+          opened={storedOpened ?? null}
+          onOpened={(content) => {
+            setOpenedContent((current) => new Map(current).set(stored.id, content));
+          }}
+        />
+      ) : null}
       {view.senderWarnings.length > 0 ? (
         <div role="alert" className="reader-pane-warning">
           <strong>{t('mail.warn.title')}</strong>

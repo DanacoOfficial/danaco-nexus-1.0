@@ -41,3 +41,39 @@ export function signatureKey(
       return null;
   }
 }
+
+/** The prefix of the blob IDs the attachments of an opened message get: their bytes are in memory, not on the server. */
+const OPENED_PREFIX = 'opened:';
+
+/**
+ * The message as the reader shows it after the content was opened on this device: the text and HTML come from the
+ * decrypted content, the attachments are served from memory. Nothing of it is stored or sent anywhere.
+ */
+export function viewOfOpened(
+  view: MessageView,
+  opened: OpenedContent,
+): { view: MessageView; bytesOf: (blobId: string) => Uint8Array | null } {
+  const entries = opened.attachments.map((attachment, index) => ({
+    attachment,
+    shown: {
+      blobId: `${OPENED_PREFIX}${String(index)}`,
+      name: attachment.name,
+      type: attachment.type,
+      size: attachment.bytes.length,
+      cid: attachment.cid,
+    },
+  }));
+  return {
+    view: {
+      ...view,
+      text: opened.text,
+      html: opened.html,
+      attachments: entries.filter((entry) => entry.attachment.cid === null).map((entry) => entry.shown),
+      inline: entries.filter((entry) => entry.attachment.cid !== null).map((entry) => entry.shown),
+    },
+    bytesOf: (blobId) => {
+      if (!blobId.startsWith(OPENED_PREFIX)) return null;
+      return opened.attachments[Number(blobId.slice(OPENED_PREFIX.length))]?.bytes ?? null;
+    },
+  };
+}
