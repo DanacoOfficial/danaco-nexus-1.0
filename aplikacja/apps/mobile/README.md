@@ -71,7 +71,7 @@ Stan opisują ścieżki w kodzie; funkcje zależne od serwera, których nie spra
 - Foldery: zakładanie, podfoldery, przeniesienie, subskrypcja, usunięcie z potwierdzeniem (`src/components/folder-manager.tsx`).
 - Poczta: przypięte wiadomości na górze (`client-core/src/pager.ts`), pomoc składni wyszukiwania z `label:`, wysyłka o wybranej
   godzinie, ostrzeżenie o podszywaniu, potwierdzenie odczytu (niepotwierdzone uruchomieniem: `MDN/send`,
-  `packages/jmap-client/src/mail.ts:207`), zapis `.eml`, źródło wiadomości (`sourceText` z `client-core`) i druk przez systemowe okno drukowania (`expo-print`) w `src/app/message/[id].tsx`.
+  `packages/jmap-client/src/mail.ts:207`), zapis `.eml`, zadanie i wydarzenie z wiadomości (`createTaskFromMessage`, `createEventFromMessage`), źródło wiadomości (`sourceText` z `client-core`) i druk przez systemowe okno drukowania (`expo-print`) w `src/app/message/[id].tsx`.
 - Okno wiadomości (`src/app/compose.tsx`): zwykły tekst z podpisem tożsamości, szablony, opcje (odpowiedzi na, ważność, potwierdzenie odczytu),
   załączniki przesyłane fragmentami z ponawianiem (`uploadFile`, `bytesSource`, `memoryLedger`; przesył wznawialny — niepotwierdzony uruchomieniem:
   `Blob/upload`, `packages/jmap-client/src/upload.ts`). Wiadomość w HTML powstaje w webmailu i na komputerze (ADR-0120).

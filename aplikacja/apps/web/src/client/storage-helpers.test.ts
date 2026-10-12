@@ -2,7 +2,7 @@ import type { CalendarApi, Identity } from '@nexus-mail/jmap-client';
 import { describe, expect, it, vi } from 'vitest';
 import { forgetSession, recallSession, rememberSession } from './last-session';
 import { recallIdentities, rememberIdentities } from './identity-cache';
-import { addProposedEvent, createEventFromMessage, createTaskFromMessage } from './message-items';
+import { addProposedEvent, createEventFromMessage, createTaskFromMessage } from '@nexus-mail/client-core';
 import { clearServiceWorkerCache, registerServiceWorker } from './service-worker';
 
 function storage() {

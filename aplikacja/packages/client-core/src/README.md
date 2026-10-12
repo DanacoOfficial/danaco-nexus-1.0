@@ -23,6 +23,7 @@ Programiści i agenci Nexus Mail. Wejściem pakietu jest `index.ts`, wejściem h
 | `message-view.ts`, `eml-import.ts`, `remote-images.ts`, `server-proxy.ts` | widok wiadomości, plik `.eml`, obrazy zdalne i pośrednik serwera | zespół (git) | tak |
 | `composer.ts`, `compose-seed.ts`, `compose-session.ts` | redaktor wiadomości i jego sesja | zespół (git) | tak |
 | `user-preferences.ts` | wybory ustawień konta (czas na cofnięcie, strefa), decyzja o potwierdzeniu odczytu, wiadomość ze zgłoszeniem phishingu | zespół (git) | tak |
+| `message-items.ts` | zadanie, wydarzenie i propozycja asystenta utworzone z wiadomości (webmail, desktop, telefon) | zespół (git) | tak |
 | `message-source.ts` | tekst źródła wiadomości dla okna źródła (desktop, telefon) | zespół (git) | tak |
 | `uploads.ts`, `local-blobs.ts`, `bytes.ts` | przesył załączników, pliki lokalne szyfrowanej wiadomości, kodowanie base64 | zespół (git) | tak |
 | `calendar.ts`, `calendar-save.ts`, `ics.ts`, `invitations.ts`, `reminders.ts` | kalendarz, zapis wydarzeń, terminy spotkań, plik `.ics`, zaproszenia, przypomnienia | zespół (git) | tak |

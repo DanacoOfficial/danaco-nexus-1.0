@@ -17,6 +17,8 @@ tags: [konto]
 - assertVisible: 'Źródło wiadomości'
 - tapOn: 'Zamknij'
 - assertVisible: 'Drukuj'
+- assertVisible: 'Utwórz zadanie'
+- assertVisible: 'Dodaj do kalendarza'
 - back
 - setAirplaneMode: enabled
 - tapOn: 'Kalendarz'

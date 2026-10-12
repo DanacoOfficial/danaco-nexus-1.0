@@ -7,6 +7,9 @@ import { Button, Chip, Dialog, type NativeTheme, useStyles, useToast } from '@ne
 import {
   type AttachmentView,
   bulkChange,
+  calendarZone,
+  createEventFromMessage,
+  createTaskFromMessage,
   describeError,
   displayName,
   embedRemoteImages,
@@ -16,6 +19,7 @@ import {
   type MessageView,
   type OpenedContent,
   phishingReport,
+  plannerCalendar,
   receiptAction,
   safeFileName,
   snoozeChange,
@@ -317,6 +321,22 @@ export default function MessageScreen() {
     // `sendReceipt` is rebuilt on every render; the guard above makes the call happen once per message.
   }, [view, receiptStep, receiptDone]);
 
+  /** A task or an hour-long event named after the message, in the default calendar (works from the copy without a connection). */
+  const createFromMessage = async (kind: 'task' | 'event') => {
+    const planner = collaboration.planner;
+    if (!view || !planner) return;
+    try {
+      const calendar = plannerCalendar(planner);
+      const subject = view.subject ?? t('mail.noSubject');
+      const zone = calendarZone(userSettings, Intl.DateTimeFormat().resolvedOptions().timeZone);
+      if (kind === 'task') await createTaskFromMessage(calendar, subject, zone);
+      else await createEventFromMessage(calendar, subject, new Date(), zone);
+      toast.show({ title: t(kind === 'task' ? 'mail.taskCreated' : 'mail.eventCreated'), tone: 'success' });
+    } catch {
+      toast.show({ title: t('mail.itemFailed'), tone: 'danger' });
+    }
+  };
+
   /** The message goes to spam and, when the person gave an address, a report with the message attached is written. */
   const reportPhishing = () => {
     if (!view) return;
@@ -514,6 +534,12 @@ export default function MessageScreen() {
         <Button title={t('mail.saveEml')} size="sm" onPress={() => void shareEml()} />
         <Button title={t('mail.viewSource')} size="sm" onPress={() => void showSource()} />
         <Button title={t('mail.print')} size="sm" onPress={() => void printMessage()} />
+        {collaboration.planner ? (
+          <>
+            <Button title={t('mail.createTask')} size="sm" onPress={() => void createFromMessage('task')} />
+            <Button title={t('mail.createEvent')} size="sm" onPress={() => void createFromMessage('event')} />
+          </>
+        ) : null}
         <Button title={t('notes.fromMessage')} size="sm" onPress={saveAsNote} />
         <Button
           title={t('assistant.ask')}

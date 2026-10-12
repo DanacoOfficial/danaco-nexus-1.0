@@ -42,12 +42,6 @@ import { AccountSessions } from '../client/account-sessions';
 import { bffExternalAccounts } from '../client/external-accounts';
 import { outboxDelivery, type Ready, suggestAddresses } from '../client/connection';
 import { INITIAL_STATE, mailboxByRole } from '../client/mail-state';
-import {
-  addProposedEvent,
-  createEventFromMessage,
-  createTaskFromMessage,
-  plannerCalendar,
-} from '../client/message-items';
 import { sendCounterProposal } from '../client/invitations';
 import { ReminderScheduler } from '../client/reminders';
 import { browserPush, enableNotifications, type NotificationsResult } from '../client/notifications';
@@ -61,8 +55,12 @@ import { DEFAULT_ROUTE, type ModuleId, type Route } from '../client/route';
 import { useNarrow } from '../client/use-narrow';
 import { useRoute } from '../client/use-route';
 import {
+  addProposedEvent,
   calendarMaterial,
+  createEventFromMessage,
+  createTaskFromMessage,
   mailboxMaterial,
+  plannerCalendar,
   rescheduleEvent,
   saveTask,
   toAssistantMail,

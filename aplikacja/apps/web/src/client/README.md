@@ -20,7 +20,6 @@ Komponenty webmaila; programiści i agenci Nexus Mail.
 | `mail-state.ts` | stan poczty: foldery, lista, zmiany odrzucone przez serwer | zespół (git) | tak |
 | `mail-controller.ts` | `MailController`: działania na wiadomościach i folderach, w tym zbiorcze (`BULK_LIMIT`) | zespół (git) | tak |
 | `message-reader.ts` | pełna wiadomość, także z kopii lokalnej, gdy serwer jest nieosiągalny | zespół (git) | tak |
-| `message-items.ts` | wydarzenie, zadanie i propozycja asystenta utworzone z wiadomości | zespół (git) | tak |
 | `composer.ts`, `compose-seed.ts` | okno wiadomości: stan, odpowiedź, przekazanie, szkic, wysyłka z oknem cofnięcia | zespół (git) | tak |
 | `queued-message.ts` | wiadomość napisana bez połączenia, czekająca w kolejce wychodzącej | zespół (git) | tak |
 | `uploads.ts` | przesył załączników (kolejka wspólna z klientami natywnymi, ADR-0087) | zespół (git) | tak |
