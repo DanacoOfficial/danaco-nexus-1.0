@@ -11,6 +11,28 @@ haki wydań `aplikacja.sh` (bramka, skład wersji, kontrole promocji, test dymny
 wołają: `klienci.sh`, `testy-klientow.sh`, `kontrola-liczby-testow.py`, `zgodnosc-blokady.py`,
 oraz `przedsionek-zaloz.sh`, `dym-izolacji.py` i przykłady plików środowiska etapów.
 
+## Cel
+
+Część wydań właściwa Nexusowi: haki bramki i składu wersji, kontrole promocji, test dymny, skrypty klientów oraz wzory plików środowiska etapów (strefa robocza, przedsionek, produkcja). Wspólne skrypty wydań aplikacji Nexus 1.0 leżą w repozytorium głównym.
+
+## Kto korzysta
+
+Administrator serwera i zespół Nexusa; haki woła orkiestrator wydań (zbuduj, wypchnij, cofnij).
+
+## Wykaz
+
+| Plik/katalog | Rola | Kto tworzy | Trwały |
+|---|---|---|---|
+| `README.md` | ten opis, w tym tabela „Kroki budowy” sprawdzana testem `test_readme_opisuje_kroki_budowy` | zespół (git) | tak |
+| `aplikacja.sh` | haki wydań: bramka, skład wersji, kontrole promocji, test dymny | zespół (git) | tak |
+| `klienci.sh` | klienci natywni w wydaniu: rozszerzenie, Nexus Desktop i aplikacja Android z wersją z wydania | zespół (git) | tak |
+| `testy-klientow.sh` | testy pulpitu i rozszerzenia w bramce | zespół (git) | tak |
+| `kontrola-liczby-testow.py` | kontrola, że pytest wykonał wszystkie zebrane testy bez cichego odznaczania | zespół (git) | tak |
+| `zgodnosc-blokady.py` | kontrola, że środowisko Pythona wersji ma dokładnie pakiety z blokady `backend/uv.lock` | zespół (git) | tak |
+| `dym-izolacji.py` | test dymny izolacji kont na produkcji i piaskownicy terminala modułu Kod | zespół (git) | tak |
+| `przedsionek-zaloz.sh` | stawia przedsionek na zasobach osobnych od produkcji | zespół (git) | tak |
+| `produkcja.env.example`, `przedsionek.env.example` | wzory plików zmiennych etapów | zespół (git) | tak |
+
 ## Trzy etapy
 
 | Etap | Co to jest | Gdzie widać | Skąd bierze kod |
@@ -443,7 +465,7 @@ menedżera sesji konta usług. Warunki, które serwer spełnia przed wydaniem z 
 
 Jednostki API i przedsionka zawierają też zestaw utwardzenia (`CapabilityBoundingSet=`,
 `PrivateDevices=`, `ProtectProc=invisible`, `SystemCallFilter`, limity pamięci) i zależności od Valkey.
-Jednostki `worker*`, `kontrola`, `raport-marzy`, `valkey-przedsionek` i `danaco-powiadom@`
+Jednostki `worker*`, `kontrola`, `raport-marzy` (raport marży planów z kodu wydania Nexus Home, decyzja właściciela 56), `valkey-przedsionek` i `danaco-powiadom@`
 w `/etc/systemd/system` różnią się od szablonów (`renderuj.py --sprawdz`) do czasu ich osobnego wdrożenia.
 
 ## Promocja: warunki, test dymny, cofnięcie, tagi

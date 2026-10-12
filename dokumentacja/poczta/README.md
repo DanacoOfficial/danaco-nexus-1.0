@@ -2,7 +2,7 @@
 
 ## Cel
 
-Plan usługi poczty Nexusa i lista kontrolna wiadomości wysyłanych przez portal.
+Lista kontrolna wiadomości wysyłanych przez portal Nexusa i historyczny plan usługi poczty (skrzynki `@nexus.mail.pl` zakłada Nexus Home, decyzje właściciela 33 i 34).
 
 ## Kto korzysta
 
@@ -14,8 +14,7 @@ Zespół Nexusa i administrator poczty.
 |---|---|---|---|
 | `README.md` | ten opis | zespół (git) | tak |
 | `lista-kontrolna.md` | Korespondencja stała — lista kontrolna wiadomości Nexusa | zespół (git) | tak |
-| `PLAN-USLUGI-POCZTY.md` | Plan usługi poczty na Stalwarcie na serwerze Nexusa (projekt) | zespół (git) | tak |
-| `OTWARTA-DECYZJA-NAZWY-SKRZYNEK.md` | Rozbieżność reguł nazw skrzynek Nexusa (3–30) i Nexus Mail (3–40), PL-020 | zespół (git) | do decyzji |
+| `PLAN-USLUGI-POCZTY.md` | Plan usługi poczty na Stalwarcie na serwerze Nexusa — dokument historyczny: skrzynki zakłada Nexus Home, nie Nexus (decyzje 33 i 34) | zespół (git) | tak |
 
 ## Sprzątanie
 

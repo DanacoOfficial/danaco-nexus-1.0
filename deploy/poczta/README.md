@@ -214,6 +214,10 @@ na atrapie API (sesja JMAP, `*/get`, `*/set`).
 - Plan pierwszego etapu ustawia na nowo listę `credentials` kont (hasło z pliku), więc hasła aplikacji
   dodane ręcznie do tych kont zniknęłyby. Plan końcowy (ADR-0032 pkt 4) `credentials` nie ustawia i hasła
   aplikacji zostają. Skrzynek użytkowników plan nie dotyka (zakłada je płaszczyzna sterowania Nexus Mail).
+- Decyzja właściciela 37: poczta nie ma limitów wysyłania, odbierania i korzystania ze skrzynki, także w planie
+  bezpłatnym. Limity wiersza 7, próg listy `nowe-skrzynki` i dławik rozgrzewania IP (wiersz 8) są ochroną serwera
+  przed nadużyciem i spamem; ich zgodność z tą decyzją rozstrzyga zakres serwera poczty (plan hosta w
+  `nexus-mail/serwer/stalwart/environments/host-production.json`), nie ten katalog.
 - Limity z wiersza 7 obejmują też `noreply@` (poczta systemowa Nexusa): 100 adresatów na godzinę
   i 400 na dobę.
 - Hasło `noreply@danaco-nexus.pl` (`/etc/danaco/secrets/danaco-mail/hasla/noreply@danaco-nexus.pl`)

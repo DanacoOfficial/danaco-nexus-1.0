@@ -2,16 +2,16 @@
 
 | | |
 |---|---|
-| **Status** | **Projekt do akceptacji** — czeka na ustalenie statusu mikroprzedsiębiorcy (decyzja D38) i opinię radcy (Z02). Nic z tego dokumentu nie jest opublikowane |
+| **Status** | **Projekt do akceptacji** — czeka na ustalenie statusu mikroprzedsiębiorcy i opinię radcy prawnego. Nic z tego dokumentu nie jest opublikowane; teksty prawne przebudowuje i publikuje Nexus Home (decyzja właściciela 53) |
 | **Data** | 2026-09-29 |
-| **Dokumenty powiązane** | [Projekt dokumentów 1.4](PROJEKT-1.4.md); regulamin — dokumenty prawne w Nexus Home; pomiary interfejsu — raport R3 etapu 2 |
+| **Dokumenty powiązane** | regulamin — dokumenty prawne w Nexus Home; pomiary interfejsu — raport R3 etapu 2 |
 | **Zasada** | Informacja o dostępności mówi tylko to, co potwierdza ocena interfejsu; brzmienie zatwierdza radca |
 
 ## 1. Skąd obowiązek
 
 Ustawa z 26 kwietnia 2024 r. o zapewnianiu spełniania wymagań dostępności niektórych produktów i usług przez
 podmioty gospodarcze (wdraża dyrektywę 2019/882, stosowana od 28 czerwca 2025 r.) nakłada na usługodawcę wymagania
-dostępności i obowiązek informowania, jak usługa je spełnia. Do oceny radcy (Z02):
+dostępności i obowiązek informowania, jak usługa je spełnia. Do oceny radcy:
 
 1. **Zakres.** Czy Nexus jest w całości usługą objętą ustawą, czy obowiązek dotyczy części, w której klient zawiera
    umowę na odległość (strona produktu, cennik, rejestracja, kasa) — jako usługi handlu elektronicznego.
@@ -54,7 +54,7 @@ Brzmienie robocze do przeglądu radcy — miejsca w nawiasach kwadratowych uzupe
 
 Miejsce w regulaminie: osobny rozdział po rozdz. 11 („Dostępność usługi i etap rozwoju” dotyczy ciągłości działania,
 nie dostępności dla osób z niepełnosprawnościami — przy publikacji warto zmienić jego tytuł, żeby się nie myliły).
-Wejście w życie: z najbliższą wersją dokumentów (zapowiedź 14 dni — procedura Z69).
+Wejście w życie: z najbliższą wersją dokumentów prawnych publikowaną przez Nexus Home; zasada zapowiedzi zmian z wyprzedzeniem nie obowiązuje (decyzja właściciela 53).
 
 ## 4. Wpis dla wariantu A
 

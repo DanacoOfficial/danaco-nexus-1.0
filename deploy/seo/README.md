@@ -5,7 +5,15 @@ której nie da się zamknąć w kodzie aplikacji: pomiar z dziennika dostępu (Z
 kontach właściciela — Search Console i Bing (Z1), nieaktualny wynik z GitHuba (Z8), serwisy
 własne (Z16) i kontrola odpowiedzi asystentów AI (Z17). Opisy i teksty są gotowe do wklejenia.
 
-## Stan zadań planu (28.09.2026)
+## Cel
+
+Narzędzia pomiaru i kontroli SEO witryny produktu oraz opis czynności poza kodem aplikacji (Search Console, serwisy własne, kontrola odpowiedzi asystentów AI). Sekcja „Stan zadań planu” opisuje stan z 28.09.2026 i nie jest aktualizowana; witrynę danaco-nexus.pl obsługuje po decyzji właściciela 41 strona Nexus Home, więc zadania niedotyczące kodu Nexusa są historyczne.
+
+## Kto korzysta
+
+Zespół Nexusa i administrator serwera; kontrole uruchamia się ręcznie, agregaty co godzinę z timera.
+
+## Stan zadań planu z 28.09.2026 (historyczny)
 
 Zmiany aplikacji są na produkcji od wydania `20260928-193136-8d6f2c6` (28.09.2026, ok. 19:50 UTC;
 cofnięcie: `repozytorium/wydania/cofnij.sh` do `20260928-191833-3b70121`); kontrola renderowania po
@@ -298,3 +306,24 @@ prowadzi właściciel w arkuszu pomiaru.
 > przeglądarce, bez instalacji; aktualne plany i ceny są w cenniku.
 
 Bez nazwy dostawcy silnika, bez „open source” i bez hasła „serwer w Polsce” do decyzji D4.
+
+## Wykaz
+
+| Plik/katalog | Rola | Kto tworzy | Trwały |
+|---|---|---|---|
+| `README.md` | ten opis | zespół (git) | tak |
+| `agregaty_dziennika.py` | dzienne agregaty dziennika dostępu Caddy dla pomiaru SEO, bez adresów IP | zespół (git) | tak |
+| `danaco-nexus-seo-agregaty.service`, `.timer` | jednostki uruchamiające agregaty co godzinę | zespół (git) | tak |
+| `gsc_konto_uslugi.py` | Google Search Console kontem usługi: token, weryfikacja, mapa, właściciel, stan | zespół (git) | tak |
+| `indexnow.py` | zgłoszenie adresów z mapy witryny przez IndexNow (Bing, Yandex, Seznam) | zespół (git) | tak |
+| `jezyk_witryny.py`, `jezyk_witryny_wyjatki.json` | bramka języka i typografii tekstów witryny oraz jej wyjątki | zespół (git) | tak |
+| `languagetool_witryny.py`, `languagetool_wyjatki.json` | bramka LanguageTool dla tekstów witryny i jej wyjątki | zespół (git) | tak |
+| `pakiet-prerenderu.mjs` | kopiuje do wydania pakiety potrzebne prerenderowi po publikacji materiału | zespół (git) | tak |
+| `render_kontrola.py` | renderowanie strony jak robot przestrzegający `robots.txt` | zespół (git) | tak |
+| `surowy.py` | kontrola surowego HTML witryny: co widzi robot bez JavaScriptu | zespół (git) | tak |
+| `pomiar/` | wyniki kontroli renderowania (`RRRR-MM-DD-render-*.json`) | skrypt `render_kontrola.py` | tak |
+| `przyklady/` | generator plików przykładowych witryny | zespół (git) | tak |
+
+## Sprzątanie
+
+Dokument aktualizuje się razem ze zmianą w katalogu; nieaktualny fragment poprawia się albo usuwa w tym samym commicie. Plików roboczych i kopii tu się nie zostawia.

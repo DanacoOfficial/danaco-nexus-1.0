@@ -6,17 +6,28 @@ instrukcji i zmiennymi procesu. Ten katalog jest częścią wydania (`wersje/<zn
 — cofnięcie wydania cofa też konfigurację CLI. Instalacja sesji roboczych właściciela
 (`/danaco-nexus/danaco-services/claude-code`, `~/.claude` kont) nie ma tu nic do rzeczy i odwrotnie.
 
-| Plik / katalog | Co zawiera |
-|---|---|
-| `generuj.sh` | generator wtyczki `claude-code-konfiguracja` → `naloz.py` → walidator (z `claude doctor`) → `kontrola.py` |
-| `baza/` | surowe wyjście generatora: `nexus-<profil>.settings.json`, `.flagi.txt`, `.zmienne.txt` |
-| `nakladki/<profil>.json` | odstępstwa Nexusa od generatora, każde z uzasadnieniem (`uzasadnienia`); dowiązania do `/danaco-nexus/danaco-config/danaco-code-cli-config/templates/<profil>.json` (GitHub `DanacoGroup/danaco-code-cli-config`) |
-| `naloz.py` | nakłada odstępstwa: wynik `nexus-<profil>.settings.json` i `nexus-<profil>.zmienne.txt` |
-| `nexus-czat.settings.json` | `--settings` rozmowy, Research i Stron (`dontAsk`) |
-| `nexus-kod.settings.json` | `--settings` sesji Kod (`acceptEdits`, hook zgody Bash) |
-| `nexus-<profil>.zmienne.txt` | zmienne procesu CLI (bez sekretów); wartości `<…>` ustawia runner |
-| `hooki/zgoda_bash.py` | hook `PreToolUse` sesji Kod: zgoda na polecenie Bash albo odmowa z powodem |
-| `kontrola.py`, `kontrola/` | lista kontrolna wtyczki (28 punktów, profil `usluga`) na prawdziwym poleceniu i środowisku runnera |
+## Cel
+
+Konfiguracja Claude Code CLI agenta Nexusa: pliki ustawień, zmienne procesu, hooki i kontrola zgodności z wtyczką konfiguracji; wszystko trafia do wydania razem z kodem.
+
+## Kto korzysta
+
+Zespół Nexusa i runner agenta (`backend/nexus/agent/runner.py`); administrator przy zmianie konfiguracji CLI.
+
+## Wykaz
+
+| Plik/katalog | Rola | Kto tworzy | Trwały |
+|---|---|---|---|
+| `README.md` | ten opis | zespół (git) | tak |
+| `generuj.sh` | generator wtyczki `claude-code-konfiguracja` → `naloz.py` → walidator (z `claude doctor`) → `kontrola.py` | zespół (git) | tak |
+| `baza/` | surowe wyjście generatora: `nexus-<profil>.settings.json`, `.flagi.txt`, `.zmienne.txt` | zespół (git) | tak |
+| `nakladki/<profil>.json` | odstępstwa Nexusa od generatora, każde z uzasadnieniem (`uzasadnienia`); dowiązania do `/danaco-nexus/danaco-config/danaco-code-cli-config/templates/<profil>.json` (GitHub `DanacoGroup/danaco-code-cli-config`) | zespół (git) | tak |
+| `naloz.py` | nakłada odstępstwa: wynik `nexus-<profil>.settings.json` i `nexus-<profil>.zmienne.txt` | zespół (git) | tak |
+| `nexus-czat.settings.json` | `--settings` rozmowy, Research i Stron (`dontAsk`) | zespół (git) | tak |
+| `nexus-kod.settings.json` | `--settings` sesji Kod (`acceptEdits`, hook zgody Bash) | zespół (git) | tak |
+| `nexus-<profil>.zmienne.txt` | zmienne procesu CLI (bez sekretów); wartości `<…>` ustawia runner | zespół (git) | tak |
+| `hooki/zgoda_bash.py` | hook `PreToolUse` sesji Kod: zgoda na polecenie Bash albo odmowa z powodem | zespół (git) | tak |
+| `kontrola.py`, `kontrola/` | lista kontrolna wtyczki (28 punktów, profil `usluga`) na prawdziwym poleceniu i środowisku runnera | zespół (git) | tak |
 
 ## Co dostaje agent przed pierwszą wiadomością
 
@@ -49,3 +60,7 @@ i bez montowania `/etc/danaco/zasady` w piaskownicy) — wariant dopuszczony w
    przejść walidator i listę kontrolną 28/28 (`kontrola/`).
 3. `backend/tests/test_konfiguracja_cli.py` sprawdza, że runner podaje wszystkie flagi i pliki.
 4. Wydanie: przedsionek, próby, produkcja.
+
+## Sprzątanie
+
+Dokument aktualizuje się razem ze zmianą w katalogu; nieaktualny fragment poprawia się albo usuwa w tym samym commicie. Plików roboczych i kopii tu się nie zostawia.
