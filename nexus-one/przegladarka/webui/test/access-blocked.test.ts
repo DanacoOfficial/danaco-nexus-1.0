@@ -28,7 +28,15 @@ function blocked(opening: Date | undefined) {
 describe('next opening from the address of the page', () => {
   it('takes only a positive whole number of milliseconds', () => {
     expect(nextOpening('?next=1792000000000')?.getTime()).toBe(1792000000000);
-    for (const search of ['', '?next=', '?next=0', '?next=-5', '?next=1.5', '?next=abc', '?next=1e9']) {
+    for (const search of [
+      '',
+      '?next=',
+      '?next=0',
+      '?next=-5',
+      '?next=1.5',
+      '?next=abc',
+      '?next=1e9',
+    ]) {
       expect(nextOpening(search), search).toBeUndefined();
     }
     expect(nextOpening('?next=1234567890123456')).toBeUndefined();

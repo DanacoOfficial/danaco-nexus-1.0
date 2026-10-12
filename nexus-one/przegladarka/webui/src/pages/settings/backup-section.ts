@@ -167,13 +167,15 @@ export class NexusBackupSection extends LitElement {
           />
         </div>
       </div>
-      ${this.outcome
-        ? html`<div class="surface__row">
-            <nx-alert class="backup-result" tone=${this.outcome.tone}
-              >${this.outcome.message}</nx-alert
-            >
-          </div>`
-        : nothing}
+      ${
+        this.outcome
+          ? html`<div class="surface__row">
+              <nx-alert class="backup-result" tone=${this.outcome.tone}
+                >${this.outcome.message}</nx-alert
+              >
+            </div>`
+          : nothing
+      }
     </section>`;
   }
 }

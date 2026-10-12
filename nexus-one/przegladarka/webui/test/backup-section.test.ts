@@ -1,6 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import '@nexus/lit';
-import { defineBackupSection, type NexusBackupSection } from '../src/pages/settings/backup-section.js';
+import {
+  defineBackupSection,
+  type NexusBackupSection,
+} from '../src/pages/settings/backup-section.js';
 import { decryptBackup } from '../src/profile-backup.js';
 import { button, click, FakeBridge, install, mount, settle, textOf, until } from './support.js';
 
@@ -87,7 +90,12 @@ describe('backup section', () => {
   it('restores a saved file and reports what came back', async () => {
     bridge.collections = [{ id: 'c1', name: 'Travel', items: [] }];
     bridge.workspaces = [
-      { id: 'w1', name: 'Work', updatedAt: '', tabs: [{ url: 'https://a.example/', title: 'A', pinned: false }] },
+      {
+        id: 'w1',
+        name: 'Work',
+        updatedAt: '',
+        tabs: [{ url: 'https://a.example/', title: 'A', pinned: false }],
+      },
     ];
     const element = section();
     element.password = PASSWORD;

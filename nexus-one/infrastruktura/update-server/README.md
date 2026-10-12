@@ -1,61 +1,64 @@
 # infrastruktura/update-server — Serwer aktualizacji Nexus One
 
-| | |
-|---|---|
-| **Produkt** | Nexus One |
-| **Rodzaj** | Przeglądarka internetowa z asystentem Nexus |
-| **Opis** | Nexus One jest przeglądarką opartą na Chromium (nakładka łatek i własny kod) z kontem Nexus Home, asystentem Nexus, plikami w chmurze Nexus, synchronizacją danych i własnym systemem projektowym. |
-| **Producent** | Danaco Holding Group Sp. z o.o. |
-| **Twórca** | Danaco Holding Group Sp. z o.o. (Dariusz Naharnowicz) |
-| **Wersja** | 1.0 |
-| **Status** | Deweloperski |
-| **Data** | 2026-10-12 |
+|               |                                                                                                                                                                                                    |
+| ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Produkt**   | Nexus One                                                                                                                                                                                          |
+| **Rodzaj**    | Przeglądarka internetowa z asystentem Nexus                                                                                                                                                        |
+| **Opis**      | Nexus One jest przeglądarką opartą na Chromium (nakładka łatek i własny kod) z kontem Nexus Home, asystentem Nexus, plikami w chmurze Nexus, synchronizacją danych i własnym systemem projektowym. |
+| **Producent** | Danaco Holding Group Sp. z o.o.                                                                                                                                                                    |
+| **Twórca**    | Danaco Holding Group Sp. z o.o. (Dariusz Naharnowicz)                                                                                                                                              |
+| **Wersja**    | 1.0                                                                                                                                                                                                |
+| **Status**    | Deweloperski                                                                                                                                                                                       |
+| **Data**      | 2026-10-12                                                                                                                                                                                         |
 
 ## Cel
+
 Serwer Omaha 4 dla Nexus One Updater (`//chrome/updater`, [Aktualizator Nexus One](../../docs/adr/0007-updater.md)): odpowiedzi o aktualizacjach podpisane CUP, przyjmowanie raportów awarii i dzienników zdarzeń,
 lista zagrożeń ochrony przeglądarki ([Ochrona oparta na otwartych listach zagrożeń](../../docs/adr/0044-protection-open-threat-lists.md)) oraz katalog repozytoriów pakietów `/repo/*`
 ([Serwer aktualizacji Nexus One](../../docs/adr/0029-update-server.md)).
 
 ## Kto korzysta
+
 Autor wydań (wpisy w `releases.json`), administrator usług (klucze, lista zagrożeń, wyjątki) i dewelopersi serwera (`pnpm test`, `pnpm typecheck`, `pnpm lint`). Uruchomienie na etapie opisuje [Stos etapu i wydania](../deploy/stos/README.md).
 
 ## Wykaz
-| Plik/katalog | Rola | Kto tworzy | Trwały |
-|---|---|---|---|
-| `README.md` | ten wykaz i opis serwera | człowiek | tak |
-| `src/` | kod serwera: `main.ts`, `server.ts`, `config.ts`, `cup.ts`, `omaha.ts`, `intake.ts`, `threats.ts`, `update-threats.ts` | człowiek | tak |
-| `test/` | testy Vitest: `config`, `cup`, `omaha`, `server` (w tym pliki wydań, zakresy bajtów i `HEAD`), `threats` | człowiek | tak |
-| `Dockerfile` | obraz `nexus-update-server` | człowiek | tak |
-| `nexus-one-pakiety.asc` | publiczny klucz OpenPGP repozytoriów apt i dnf | skrypt wydań | tak |
-| `package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml` | zależności i polityki łańcucha dostaw pnpm ([Polityki łańcucha dostaw pnpm](../../docs/adr/0036-pnpm-supply-chain-policies.md)) | pnpm | tak |
-| `tsconfig.json`, `tsconfig.build.json`, `eslint.config.js`, `vitest.config.ts`, `.prettierrc.json`, `.prettierignore`, `.gitignore` | konfiguracja narzędzi | człowiek | tak |
-| `dist/` | wynik kompilacji (poza repozytorium) | `pnpm build` | nie |
+
+| Plik/katalog                                                                                                                        | Rola                                                                                                                            | Kto tworzy   | Trwały |
+| ----------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- | ------------ | ------ |
+| `README.md`                                                                                                                         | ten wykaz i opis serwera                                                                                                        | człowiek     | tak    |
+| `src/`                                                                                                                              | kod serwera: `main.ts`, `server.ts`, `config.ts`, `cup.ts`, `omaha.ts`, `intake.ts`, `threats.ts`, `update-threats.ts`          | człowiek     | tak    |
+| `test/`                                                                                                                             | testy Vitest: `config`, `cup`, `omaha`, `server` (w tym pliki wydań, zakresy bajtów i `HEAD`), `threats`                        | człowiek     | tak    |
+| `Dockerfile`                                                                                                                        | obraz `nexus-update-server`                                                                                                     | człowiek     | tak    |
+| `nexus-one-pakiety.asc`                                                                                                             | publiczny klucz OpenPGP repozytoriów apt i dnf                                                                                  | skrypt wydań | tak    |
+| `package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml`                                                                             | zależności i polityki łańcucha dostaw pnpm ([Polityki łańcucha dostaw pnpm](../../docs/adr/0036-pnpm-supply-chain-policies.md)) | pnpm         | tak    |
+| `tsconfig.json`, `tsconfig.build.json`, `eslint.config.js`, `vitest.config.ts`, `.prettierrc.json`, `.prettierignore`, `.gitignore` | konfiguracja narzędzi                                                                                                           | człowiek     | tak    |
+| `dist/`                                                                                                                             | wynik kompilacji (poza repozytorium)                                                                                            | `pnpm build` | nie    |
 
 ## 1. Trasy
 
-| Ścieżka | Opis |
-|---|---|
-| `POST /service/update2/json` | sprawdzenie aktualizacji; odpowiedź podpisana CUP (`X-Cup-Server-Proof`, `ETag`) |
-| `POST /cr/report` | raporty awarii updatera |
-| `POST /log/` | dzienniki zdarzeń updatera |
-| `GET /healthz` | stan |
-| `GET /protection/hosts.txt` | lista zagrożeń dla ochrony przeglądarki; bez listy odpowiedź 503 |
-| `POST /protection/report` | zgłoszenie błędnie zablokowanego hosta |
+| Ścieżka                       | Opis                                                                                                                                                                                                                                                                                                                                                                                           |
+| ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `POST /service/update2/json`  | sprawdzenie aktualizacji; odpowiedź podpisana CUP (`X-Cup-Server-Proof`, `ETag`)                                                                                                                                                                                                                                                                                                               |
+| `POST /cr/report`             | raporty awarii updatera                                                                                                                                                                                                                                                                                                                                                                        |
+| `POST /log/`                  | dzienniki zdarzeń updatera                                                                                                                                                                                                                                                                                                                                                                     |
+| `GET /healthz`                | stan                                                                                                                                                                                                                                                                                                                                                                                           |
+| `GET /protection/hosts.txt`   | lista zagrożeń dla ochrony przeglądarki; bez listy odpowiedź 503                                                                                                                                                                                                                                                                                                                               |
+| `POST /protection/report`     | zgłoszenie błędnie zablokowanego hosta                                                                                                                                                                                                                                                                                                                                                         |
 | `GET /repo/*`, `HEAD /repo/*` | pliki katalogu wydań (tylko do odczytu): repozytoria apt i dnf, instalatory Windows, plik APK; obsługa pojedynczego zakresu bajtów (`Range`, odpowiedź 206 albo 416), by telefon mógł wznowić pobieranie. Do wydania Linuksa brama odpowiada 404 na ścieżki Linuksa ([Repozytorium apt i dnf niedostępne publicznie do wydania Linuksa](../../docs/adr/0078-package-repository-not-public.md)) |
 
 ## 2. Konfiguracja
 
 Zmienne środowiskowe walidowane przy starcie.
 
-| Zmienna | Znaczenie |
-|---|---|
-| `CUP_KEYS` | `<wersja>=<plik PEM PKCS#8>[,…]`; wszystkie wersje kluczy, którymi podpisują klienci w obiegu |
-| `RELEASES_FILE` | katalog wydań (JSON, tablica wydań: appid, wersja, kanał, platforma, architektura, CRX3, łatki zucchini, instalator); przeładowanie `SIGHUP` |
-| `INTAKE_DIR` | katalog na raporty awarii i dzienniki zdarzeń |
-| `PORT`, `HOST`, `SERVER_NAME` | nasłuch i nazwa w odpowiedziach |
-| `THREAT_LIST_FILE` | lista zagrożeń wystawiana pod `GET /protection/hosts.txt`; bez niej punkt odpowiada 503 |
-| `THREAT_EXCEPTIONS_FILE` | opcjonalnie: hosty potwierdzone jako błędnie wpisane na listę (jeden w wierszu), pomijane przez `update-threats` |
-| `REPO_DIR` | katalog wydań podawany pod `/repo/` (w stosie `/repo`, tylko do odczytu); bez zmiennej `/repo/` odpowiada 404 |
+| Zmienna                       | Znaczenie                                                                                                                                    |
+| ----------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `CUP_KEYS`                    | `<wersja>=<plik PEM PKCS#8>[,…]`; wszystkie wersje kluczy, którymi podpisują klienci w obiegu                                                |
+| `RELEASES_FILE`               | katalog wydań (JSON, tablica wydań: appid, wersja, kanał, platforma, architektura, CRX3, łatki zucchini, instalator); przeładowanie `SIGHUP` |
+| `INTAKE_DIR`                  | katalog na raporty awarii i dzienniki zdarzeń                                                                                                |
+| `PORT`, `HOST`, `SERVER_NAME` | nasłuch i nazwa w odpowiedziach                                                                                                              |
+| `THREAT_LIST_FILE`            | lista zagrożeń wystawiana pod `GET /protection/hosts.txt`; bez niej punkt odpowiada 503                                                      |
+| `THREAT_EXCEPTIONS_FILE`      | opcjonalnie: hosty potwierdzone jako błędnie wpisane na listę (jeden w wierszu), pomijane przez `update-threats`                             |
+| `REPO_DIR`                    | katalog wydań podawany pod `/repo/` (w stosie `/repo`, tylko do odczytu); bez zmiennej `/repo/` odpowiada 404                                |
 
 Wybór wydania: ta sama platforma i architektura, kanał nie bardziej eksperymentalny niż kanał klienta (`stable` ⊂ `beta` ⊂ `dev`), zgodność z `targetversionprefix`, wersja nowsza od zainstalowanej; wycofanie tylko przy
 `rollback_allowed` z prefiksem. Wydania oznaczone `pulled` nie są oferowane.
@@ -85,13 +88,15 @@ w katalogu sekretów etapu ([Stos etapu i wydania](../deploy/stos/README.md)).
 `pnpm test` (Vitest, pokrycie co najmniej 95%), `pnpm typecheck`, `pnpm lint`.
 
 ## Sprzątanie
+
 `dist/` i `node_modules/` są poza repozytorium i powstają przy budowie. Raporty awarii i dzienniki zdarzeń (`INTAKE_DIR`) leżą w danych etapu; ich usuwanie wykonuje właściciel przez kosz.
 
 ---
 
-*Koniec dokumentu. infrastruktura/update-server — Serwer aktualizacji Nexus One — Nawigacja, wersja 1.0, 2026-10-12.*
+_Koniec dokumentu. infrastruktura/update-server — Serwer aktualizacji Nexus One — Nawigacja, wersja 1.0, 2026-10-12._
 
 ---
-*Nexus One — Przeglądarka internetowa z asystentem Nexus · v1.0 · status Deweloperski*
-*© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone — Dariusz Naharnowicz.*
-*Warunki korzystania: [Licencja produktu](../../LICENSE). Kontakt: support@danaco-group.pl*
+
+_Nexus One — Przeglądarka internetowa z asystentem Nexus · v1.0 · status Deweloperski_
+_© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone — Dariusz Naharnowicz._
+_Warunki korzystania: [Licencja produktu](../../LICENSE). Kontakt: support@danaco-group.pl_
