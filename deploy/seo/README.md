@@ -45,7 +45,7 @@ wczytano do baz przedsionka i produkcji (`materialy-portalu … --opublikuj`).
 | wynik z GitHuba | konta właściciela | 28.09.2026: adres profilu DanacoGroup na GitHubie = https://danaco-nexus.pl; Google „Refresh Outdated Content” dla github.com/DanacoGroup/danaco-nexus — oczekuje (29.09.2026); Bing Content Removal — do zrobienia; kontrola wyniku „danaco nexus” co tydzień |
 | Serwisy własne i kontrola odpowiedzi asystentów AI | konta właściciela | instrukcje niżej |
 
-## Prerender stron i kontrola surowego HTML (karta 5.1)
+## Prerender stron i kontrola surowego HTML
 
 Aplikacja jest jednostronicowa, więc robot bez JavaScriptu widział pustą powłokę. Każdy adres
 z mapy witryny ma teraz plik `<static>/prerender/<ścieżka>/index.html` (dla „/” – `prerender/index.html`)

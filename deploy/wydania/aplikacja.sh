@@ -93,7 +93,7 @@ zbuduj_aplikacji() {
 
   powiedz "--- dryf zależności interfejsu ---"
   # Testy i budowa interfejsu biorą frontend/node_modules — mają to być wersje z package-lock.json.
-  # Bez tego kroku interfejs budował się z tego, co akurat leżało w drzewie (audyt 28.09, 02/4).
+  # Bez tego kroku interfejs budował się z tego, co akurat leżało w drzewie.
   # W drzewie wspólnym bramka nie robi `npm ci` sama: usunęłoby node_modules pracującym obok
   # sesjom i kopiom /verify. Rozjazd przerywa budowę z poleceniem naprawy; kopia do budowy
   # (kopia-budowy.sh) ma własne node_modules z `npm ci`.
@@ -359,7 +359,7 @@ print(f'{len(dziedziny())} dziedzin, {liczba_programow()} programów, instrukcja
   JEZYK_STAN=pominiety
   JEZYK_POWOD="prerender nie biegł"
 
-  # Prerender (karta 5.1): każdy adres z mapy witryny dostaje `frontend/dist/prerender/<ścieżka>/index.html`
+  # Prerender: każdy adres z mapy witryny dostaje `frontend/dist/prerender/<ścieżka>/index.html`
   # z wypełnionym #root, znacznikami głowy i danymi początkowymi; serwer podaje ten plik zamiast pustej
   # powłoki (`_strona_spa`), a przeglądarka hydratuje go bez migotania. Dane (cennik, treści portalu,
   # mapa witryny) skrypt czyta z działającej instancji: PRERENDER_BAZA, domyślnie produkcja
@@ -393,7 +393,7 @@ print(f'{len(dziedziny())} dziedzin, {liczba_programow()} programów, instrukcja
       exit 1
     fi
     powiedz "prerender: $PRERENDER_PLIKI stron z $PRERENDER_ADRESY adresów mapy witryny, 0 błędów"
-    # Teksty stron po prerenderze (karta 6.7): LanguageTool sprawdza to, co zobaczy czytelnik i robot.
+    # Teksty stron po prerenderze: LanguageTool sprawdza to, co zobaczy czytelnik i robot.
     # Kod 0 – czysto; 1 – błędy językowe na ekranie, bramka staje; 2 – usługa niedostępna: ostrzeżenie
     # na ekranie i dalej (awaria pomocniczej usługi nie blokuje budowy), chyba że
     # NEXUS_WYDANIE_LANGUAGETOOL=wymagany. Tylko w bramce (z --bez-bramki pominięte). Wynik (także

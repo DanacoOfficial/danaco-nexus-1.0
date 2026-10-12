@@ -1,4 +1,4 @@
-// Wykaz 50 podstawowych poleceń terminala (decyzja właściciela 2.1).
+// Wykaz 50 podstawowych poleceń terminala.
 //
 // Tylko programy, które są w piaskownicy terminala: powłoka bash, podstawowe narzędzia
 // systemowe, git, python3, node i npm. Wybór wstawia `przyklad` do wiersza poleceń bez

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generator plików przykładowych witryny (karta 6.4): frontend/public/przyklady/.
+"""Generator plików przykładowych witryny: frontend/public/przyklady/.
 
 Wynik jest commitowany jako gotowe, małe pliki; generator nie należy do budowy (żaden hak
 `prebuild` go nie woła), więc drzewo po `npm run build` zostaje czyste. Uruchomienie ręczne:

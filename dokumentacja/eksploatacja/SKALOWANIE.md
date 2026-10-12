@@ -33,13 +33,13 @@ Porty metryk są ustawione w szablonach platformy (`Environment=NEXUS_METRYKI_PO
 | mowa | `danaco-nexus-mowa` | `nexus.proces_mowy` | 8965 |
 | indeksowanie | `danaco-nexus-indexer` | `nexus.proces_indeksujacy` | 8966 |
 
-Przedsionek ma szablony tylko dla procesów `media` i powiadomień; dzieli bazę z produkcją, więc procesy porządków, mowy
+Przedsionek ma szablony tylko dla procesów `media` i powiadomień (własną bazę i własny proces roboczy ma osobno); procesy porządków, mowy
 i indeksowania działają wyłącznie na produkcji.
 
 ## Kolejność wdrożenia
 
-1. `deploy/nexus-cli.sh schemat --migruj` — rewizja `0003` (priorytet, próby, zadania martwe, pula rozmowy); rewizja jest
-   wyłącznie dodająca, poprzednia wersja kodu działa na nowym schemacie.
+1. `deploy/nexus-cli.sh schemat --migruj` — doprowadza bazę do ostatniej rewizji (rewizja `0003` dodała priorytet, próby, zadania martwe, pulę rozmowy); rewizje są
+   wyłącznie dodające, więc poprzednia wersja kodu działa na nowym schemacie.
 2. Zależności: `boto3` (magazyn S3) jest w `backend/pyproject.toml` i `uv.lock`; środowisko wydania buduje bramka.
 3. Jednostki: wyrenderować i zainstalować szablony platformy (`platforma/jednostki/instaluj.sh`), potem uruchomić
    (`systemctl enable --now …`). Procesy `media`, powiadomień, porządków, mowy i indeksowania oraz timer alarmów są w
@@ -161,7 +161,7 @@ dyskowym działają tylko w obrębie jednej maszyny. Metryka `nexus_migawki_sesj
 odtworzenia i błędy, a `nexus_utrata_sesji_cli_total` — przebiegi, które mimo to zeszły do streszczenia.
 
 Rozmowy incognito nie mają migawek. Migawka znika razem z rozmową (usunięcie rozmowy, kasowanie bezczynnej rozmowy
-incognito) i z danymi konta (`nexus-cli usun-dane-konta`, uzgodnienie z Home). Sprzątanie migawek bez rozmowy
+incognito) i z danymi konta (`nexus-cli usun-dane-konta` oraz zdarzenie Home o usuniętym koncie). Sprzątanie migawek bez rozmowy
 najpierw spisuje klucze, potem rozmowy, i pomija migawki młodsze niż godzina.
 
 ## Procesy mowy i indeksowania

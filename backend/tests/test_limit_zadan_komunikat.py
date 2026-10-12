@@ -1,4 +1,4 @@
-"""Komunikat odmowy przy pełnym limicie zadań naraz (audyt 7.15, karta 4.16).
+"""Komunikat odmowy przy pełnym limicie zadań naraz.
 
 Komunikat mówi, ile zadań trwa, gdzie je zobaczyć, i odsyła do wyższego planu tylko wtedy,
 gdy wyższy plan daje więcej zadań naraz: w katalogu Nexus Home Professional i Ultra AI mają ten sam limit.

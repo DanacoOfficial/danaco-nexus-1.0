@@ -38,7 +38,7 @@ numeracja wersji zgodna z [SemVer](https://semver.org/lang/pl/).
   usunięcie nadal są odrzucane. Zamyka decyzję otwartą o retencji `audit_log` przy usunięciu konta.
 - **Rewizja `0009`:** `konta_home.dane_platne_usuniete_at` (kolumna opcjonalna).
 
-### Rodziny i organizacje dla Nexus One (etap E5; 11.10.2026)
+### Rodziny i organizacje dla Nexus One (11.10.2026)
 
 - **Zasady profilu przeglądarki z konta**: `GET /api/nexus-one/zasady-profilu` zwraca prawdziwy profil —
   `business` z zasadami organizacji albo `family` z zasadami złożonymi z ustawień rodzica (blokada stron albo
@@ -233,7 +233,7 @@ numeracja wersji zgodna z [SemVer](https://semver.org/lang/pl/).
 - **Katalog programów**: bez klientów płatnych API obrazu, wideo i mowy, XTTS-v2 i ACE-Step w Pythonie;
   muzykę i piosenki agent tworzy silnikiem C++ (`acestep-ace-lm` → `acestep-ace-synth`).
 
-### Nexus One E1–E2: logowanie OIDC i API przeglądarki (PR #54)
+### Nexus One: logowanie OIDC i API przeglądarki (PR #54)
 
 - **Dostawca OIDC** (`/.well-known/openid-configuration`, `/.well-known/jwks.json`, `/oauth/*`): kod z PKCE,
   rotacja refresh tokenów z wykrywaniem ponownego użycia, `revoke` i `end-session`; zakres i `resource`
@@ -249,7 +249,7 @@ numeracja wersji zgodna z [SemVer](https://semver.org/lang/pl/).
   przy kroku `browser_*` odrzuconym dla konta próbnego; serwery agenta jako osobne kopie w `/danaco-nexus/danaco-programs`;
   `wgraj.sh` nie zostawia kopii zapasowych po udanym wgraniu.
 
-### Nexus One E2: rozmowy incognito i link z edycją
+### Nexus One: rozmowy incognito i link z edycją
 
 - **Rozmowy incognito** (`POST /api/conversations` z `{"incognito": true}`, sesja i Bearer): poza listą, eksportem
   konta, modułem Pliki, historią zadań i bazą wiedzy; kasowane z plikami i zapisem sesji CLI po `DELETE` albo po

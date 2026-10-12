@@ -317,7 +317,7 @@ uruchamiane przez `uv run` nie mogą kasować `backend/uv.lock` — to plik śle
 Interfejs ma jeden menedżer pakietów — npm (`"packageManager": "npm@11.19.1"` w
 `frontend/package.json`) — i jedną blokadę, `package-lock.json`. Do 29.09.2026 obok leżał
 `pnpm-lock.yaml`, którego budowa nie czytała, a `node_modules` drzewa wspólnego rozjeżdżały się
-z `package-lock.json` (audyt 28.09, 02/4): interfejs budował się z tego, co akurat było
+z `package-lock.json`: interfejs budował się z tego, co akurat było
 zainstalowane. `pnpm-lock.yaml` jest usunięty i wpisany do `.gitignore`.
 
 Przed bramką (także z `--bez-bramki`) krok „dryf zależności interfejsu” uruchamia
@@ -346,7 +346,7 @@ Po testach interfejsu bramka uruchamia `deploy/wydania/testy-klientow.sh` dla `d
 (krok „testy desktopu”: `npm test`, czyli `node --test` — m.in. klasyfikator PowerShell agenta
 komputera i obsługa pobranych plików) i dla `extension` (krok „testy rozszerzenia”:
 `npm run typecheck`, czyli `tsc --noEmit`, oraz `npm test`, czyli `vitest run`). Do 29.09.2026
-bramka ich nie uruchamiała (audyt 28.09, 02/15): czerwony test klienta nie zatrzymywał wydania.
+bramka ich nie uruchamiała: czerwony test klienta nie zatrzymywał wydania.
 
 Po każdym przebiegu w dzienniku i na ekranie stoi podsumowanie, np.
 `desktop: przypadków 115, zaliczonych 113, pominiętych 2, niezaliczonych 0`; pełne wyjście

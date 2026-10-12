@@ -19,7 +19,7 @@ export interface Funkcjonalnosc {
 }
 
 
-// Kolejność jak odbiorcy (decyzja 2.9): najpierw pozycje dla osoby prowadzącej sprawy domowe
+// Kolejność jak odbiorcy: najpierw pozycje dla osoby prowadzącej sprawy domowe
 // i jednoosobową firmę, potem dla małego biura.
 export const OFERTA: PozycjaOferty[] = [
   {

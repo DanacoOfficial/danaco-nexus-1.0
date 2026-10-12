@@ -1,5 +1,5 @@
 # ruff: noqa: F811
-"""Testy trybu podglądu stron z narzędziami inspekcji (karta 10.1)."""
+"""Testy trybu podglądu stron z narzędziami inspekcji."""
 
 from __future__ import annotations
 

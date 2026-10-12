@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Wycina scenę hero strony produktu z filmu „Nexus w pracy” (karta 6.1, krok 3).
+"""Wycina scenę hero strony produktu z filmu „Nexus w pracy”.
 
 Scena to jedno zadanie od początku do końca: polecenie („Zaprojektuj logo i plakat A2 na warsztaty
 ceramiki…”), kroki pracy („krok 3 z 3”) i gotowe pliki (logo SVG, plakat PDF, baner PNG). Fragment

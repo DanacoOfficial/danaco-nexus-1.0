@@ -1,4 +1,4 @@
-/* Narzędzia inspekcji podglądu WWW (Danaco Nexus, karta 10.1).
+/* Narzędzia inspekcji podglądu WWW (Danaco Nexus).
  *
  * Skrypt wstrzykuje serwer podglądu do dokumentów HTML wyłącznie w trybie podglądu (nigdy na
  * stronie opublikowanej). Działa w ramce z sandbox bez allow-same-origin (pochodzenie „null”):

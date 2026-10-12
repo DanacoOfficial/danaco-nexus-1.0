@@ -5,7 +5,7 @@
 // bez kodu wykonywalnego. Lista zakazów przepuszczałaby wszystko, czego nie przewidziała:
 // makra Office (.docm, .xlsm), aplety panelu sterowania (.cpl), konsole (.msc), skróty (.url,
 // .scf), obrazy dysków (.iso, .img), archiwa Javy, pomoc CHM, a także .html i .svg, które
-// przeglądarka wykonuje jak stronę (audyt, ustalenie 02/7). Wszystko spoza listy, plik bez
+// przeglądarka wykonuje jak stronę. Wszystko spoza listy, plik bez
 // rozszerzenia i nazwa z kropką albo spacją na końcu (Windows je obcina: „x.exe.” to „x.exe”)
 // tylko pokazujemy w folderze.
 

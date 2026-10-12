@@ -1,4 +1,4 @@
-"""Rodziny i organizacje (etap E5): członkostwo, zaproszenia, zasady profilu, usunięcie konta, punkty Home."""
+"""Rodziny i organizacje członkostwo, zaproszenia, zasady profilu, usunięcie konta, punkty Home."""
 
 from __future__ import annotations
 

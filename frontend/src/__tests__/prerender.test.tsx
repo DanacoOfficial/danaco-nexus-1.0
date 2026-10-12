@@ -1,4 +1,4 @@
-// Prerender i hydratacja (karta 5.1): tekst strony z prerenderu jest równy tekstowi po hydratacji,
+// Prerender i hydratacja: tekst strony z prerenderu jest równy tekstowi po hydratacji,
 // a React nie zgłasza rozjazdu HTML-u serwera z drzewem przeglądarki (w trybie deweloperskim
 // każdy rozjazd kończy się `console.error`).
 
@@ -217,7 +217,7 @@ describe("prerender: tekst i hydratacja", () => {
       const element = dokument.getElementById(sekcja.id);
       expect(spacje(element?.querySelector(".podtytul-sekcji")?.textContent ?? ""), sekcja.id).toBe(sekcja.podtytul);
       expect(spacje(element?.textContent ?? ""), sekcja.id).toContain(spacje(sekcja.akapit));
-      // Nagłówki bez kropki na końcu (decyzja 2.11).
+      // Nagłówki bez kropki na końcu.
       expect(sekcja.tytul.endsWith("."), sekcja.tytul).toBe(false);
       expect(sekcja.podtytul.endsWith("."), sekcja.podtytul).toBe(false);
     }

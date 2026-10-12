@@ -1,4 +1,4 @@
-"""Nagłówki ramek dla podglądu plików w czacie (plan naprawy 4.3, audyt 8.7)."""
+"""Nagłówki ramek dla podglądu plików w czacie."""
 
 from __future__ import annotations
 

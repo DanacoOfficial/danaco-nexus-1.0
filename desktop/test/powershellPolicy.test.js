@@ -93,7 +93,7 @@ test('ostrzeżenia o operacjach nieodwracalnych', () => {
   assert.deepEqual(classifyPowerShell('Get-Process').warnings, []);
 });
 
-// Odczyt treści pliku bez zgody tylko dla ścieżek dosłownych (audyt 28.09.2026, ustalenie 02/1).
+// Odczyt treści pliku bez zgody tylko dla ścieżek dosłownych.
 // Każde z tych poleceń przechodziło wcześniej jako „tylko odczyt”, bo lista podłańcuchów poufnych
 // nie widzi napisu złożonego w poleceniu, zmiennej, symbolu wieloznacznego ani potoku.
 const OBEJSCIA = [

@@ -36,7 +36,7 @@ Zespół Nexusa (programiści i agenci) oraz bramka wydań `deploy/wydania`.
 | `test_biuro_poczta.py` | Testy poczty: parsowanie wiadomości, klient IMAP/SMTP (atrapy), narzędzia agenta i API modułu | zespół (git) | tak |
 | `test_bramka_shellcheck.py` | Bramka wydań (haki ``deploy/wydania/aplikacja.sh``): shellcheck obejmuje wszystkie skrypty powłoki | zespół (git) | tak |
 | `test_cennik_kredytow.py` | Cennik kredytów (decyzja właściciela 04.10.2026): zapis do pamięci modelu, dopłata czasowa | zespół (git) | tak |
-| `test_chmura_klient.py` | Chmura: zapis pliku z kontrolą wersji tak, jak wysyła go wspólny podgląd plików (karta 8.4) | zespół (git) | tak |
+| `test_chmura_klient.py` | Chmura: zapis pliku z kontrolą wersji tak, jak wysyła go wspólny podgląd plików | zespół (git) | tak |
 | `test_chmura_konta.py` | Własne konta Nextcloud dla planów z synchronizacją (atrapa Nextclouda w pamięci) | zespół (git) | tak |
 | `test_cloud.py` | Testy narzędzi chmury osobistej (Nextcloud przez WebDAV) | zespół (git) | tak |
 | `test_dokumentacja_ukladu.py` | Dokumentacja operacyjna opisuje układ ns341156, a nie dawny układ katalogu projektu | zespół (git) | tak |
@@ -44,8 +44,8 @@ Zespół Nexusa (programiści i agenci) oraz bramka wydań `deploy/wydania`.
 | `test_dzienniki.py` | Dzienniki aplikacji bez pełnych adresów e-mail: skrzynki, poczta portalu i kolejka korespondencji | zespół (git) | tak |
 | `test_dzienniki_json.py` | Dzienniki JSON: pola stałe, kontekst zadania, maskowanie adresów i tokenów | zespół (git) | tak |
 | `test_dzierzawa_powiadomienia.py` | Dzierżawa procesu i proces powiadomień: jedna instancja słucha kanału | zespół (git) | tak |
-| `test_edycja_plikow.py` | Edycja plików rozmów: odczyt i zapis treści z kontrolą If-Match (plan 8.2, decyzja 2.3) | zespół (git) | tak |
-| `test_edycja_plikow_kod.py` | Zapis pliku z okna (decyzja 2.3: nadpisanie) – część serwera Kodu | zespół (git) | tak |
+| `test_edycja_plikow.py` | Edycja plików rozmów: odczyt i zapis treści z kontrolą If-Match | zespół (git) | tak |
+| `test_edycja_plikow_kod.py` | Zapis pliku z okna (nadpisanie) – część serwera Kodu | zespół (git) | tak |
 | `test_file_service.py` | Pliki widziane przez narzędzia: tylko pliki konta, dla którego pracuje narzędzie | zespół (git) | tak |
 | `test_higiena.py` | Higiena komentarzy w kodzie warstwy serwerowej: bez kodów roboczych i bez kroniki zmian | zespół (git) | tak |
 | `test_gotowosc_procesu_roboczego.py` | Gotowość procesu roboczego: brak programu narzędzi zatrzymuje start albo tylko zapisuje błąd | zespół (git) | tak |
@@ -59,7 +59,7 @@ Zespół Nexusa (programiści i agenci) oraz bramka wydań `deploy/wydania`.
 | `test_izolacja_kont.py` | Izolacja kont: rozmowy, pliki i przebiegi widzi wyłącznie ich właściciel | zespół (git) | tak |
 | `test_jednostki_systemd.py` | Jednostki systemd z szablonów i wartości serwera ns341156 | zespół (git) | tak |
 | `test_jednostki_procesow.py` | Szablony jednostek procesów media, powiadomień i alarmów z szablonów platformy | zespół (git) | tak |
-| `test_jezyk_witryny.py` | Bramka języka tekstów witryny (``deploy/seo/jezyk_witryny.py``, karta 6.7) | zespół (git) | tak |
+| `test_jezyk_witryny.py` | Bramka języka tekstów witryny (``deploy/seo/jezyk_witryny.py``) | zespół (git) | tak |
 | `test_kanaly.py` | Kanały dla wyszukiwarek: mapa witryny, robots.txt i zgodność obu z trasowaniem portalu | zespół (git) | tak |
 | `test_katalog_serwera.py` | Katalog programów serwera przed wydaniem: skille, ścieżki i działanie programów | zespół (git) | tak |
 | `test_katalog_zadania_watek.py` | Katalog zadania znika w wątku puli, a nie w pętli zdarzeń procesu roboczego | zespół (git) | tak |
@@ -92,13 +92,13 @@ Zespół Nexusa (programiści i agenci) oraz bramka wydań `deploy/wydania`.
 | `test_wylogowanie_zaplecza.py` | Odbiorca wylogowania jednokrotnego z Home: podpis, jednorazowość `jti`, skutek dla sesji | zespół (git) | tak |
 | `test_zakres_narzedzi_klucza.py` | Narzędzia agenta ograniczone do zakresów klucza urządzenia, którym zlecono przebieg | zespół (git) | tak |
 | `test_licznik_logowan.py` | Licznik nieudanych prób logowania nie zostawia w pamięci wpisów, które niczego nie blokują | zespół (git) | tak |
-| `test_limit_zadan_komunikat.py` | Komunikat odmowy przy pełnym limicie zadań naraz (audyt 7.15, karta 4.16) | zespół (git) | tak |
+| `test_limit_zadan_komunikat.py` | Komunikat odmowy przy pełnym limicie zadań naraz | zespół (git) | tak |
 | `test_metryki_alarmy.py` | Metryki Prometheus, punkt gotowości, identyfikator żądania i alarmy progowe | zespół (git) | tak |
 | `test_marka_w_repozytorium.py` | Pakiety marki w gicie: lekkie źródła wymagane przez interfejs, bez renderów i nagrań | zespół (git) | tak |
 | `test_materialy_daty.py` | Daty materiałów portalu z nagłówka pliku (``opublikowano``, ``zmieniono``) | zespół (git) | tak |
-| `test_materialy_portalu_tresci.py` | Treści portalu w ``dokumentacja/portal`` (karta 6.9): tytuły SEO 30–60 znaków, kontrakt adresów stron | zespół (git) | tak |
+| `test_materialy_portalu_tresci.py` | Treści portalu w ``dokumentacja/portal``: tytuły SEO 30–60 znaków, kontrakt adresów stron | zespół (git) | tak |
 | `test_materialy_prerender.py` | Prerender po publikacji materiału (``nexus.portal.prerender``) i kontrola ``deploy/seo/surowy.py`` | zespół (git) | tak |
-| `test_materialy_przyklady.py` | Pliki przykładowe witryny (karty 6.4 i 6.9): każdy odnośnik ``/przyklady/…`` w treściach portalu | zespół (git) | tak |
+| `test_materialy_przyklady.py` | Pliki przykładowe witryny: każdy odnośnik ``/przyklady/…`` w treściach portalu | zespół (git) | tak |
 | `test_miniatury_usuwanie.py` | Usunięcie pliku kasuje też jego miniaturę; sprzątanie usuwa miniatury plików, których już nie ma | zespół (git) | tak |
 | `test_migracje.py` | Migracje schematu (Alembic): pusta baza, baza sprzed migracji, zgodność z modelami, start procesów | zespół (git) | tak |
 | `test_migracje_dodajace.py` | Rewizje po początkowej są wyłącznie dodające: starsza wersja działa na nowszym schemacie | zespół (git) | tak |
@@ -106,8 +106,8 @@ Zespół Nexusa (programiści i agenci) oraz bramka wydań `deploy/wydania`.
 | `test_narzedzie_srodowisko.py` | Narzędzie ``srodowisko`` (strefy środowisk: Windows) z atrapą usługi ``danaco-srodowiska`` | zespół (git) | tak |
 | `test_nexus_cli.py` | `deploy/nexus-cli.sh` uruchamia kod wersji etapu, a nie drzewa roboczego | zespół (git) | tak |
 | `test_nexus_one.py` | Token Nexus One z Nexus Home w API asystenta i chmury: zakresy, odbiorca, 402, uprawnienia, SSE | zespół (git) | tak |
-| `test_rodziny_organizacje.py` | Rodziny i organizacje (E5): członkostwo, zaproszenia, zasady Chromium dziecka i organizacji, katalog zasad, usunięcie konta, punkty wewnętrzne dla Home | zespół (git) | tak |
-| `test_nexus_one_e2.py` | Nexus One E2 i E6: dostęp WebDAV urządzenia, zasady profilu, następne wydarzenia kalendarza | zespół (git) | tak |
+| `test_rodziny_organizacje.py` | Rodziny i organizacje: członkostwo, zaproszenia, zasady Chromium dziecka i organizacji, katalog zasad, usunięcie konta, punkty wewnętrzne dla Home | zespół (git) | tak |
+| `test_nexus_one_api_przegladarki.py` | Nexus One: dostęp WebDAV urządzenia, zasady profilu, następne wydarzenia kalendarza | zespół (git) | tak |
 | `test_nowosci.py` | „Co nowego”: wykaz zmian wydania czytany z dziennika zmian | zespół (git) | tak |
 | `test_obrazy_gumka.py` | Gumka z edytora obrazu w Plikach: maska jako data URL PNG → zlecenie 202 → nowy plik | zespół (git) | tak |
 | `test_ocr_core.py` | Testy rdzenia OCR: przygotowanie obrazu, warstwa tekstowa PDF, silnik Tesseract | zespół (git) | tak |
@@ -119,8 +119,8 @@ Zespół Nexusa (programiści i agenci) oraz bramka wydań `deploy/wydania`.
 | `test_pochodzenie.py` | Wyniki programów generatywnych oznaczone jako treść AI (IPTC ``DigitalSourceType``, pierwszy etap) | zespół (git) | tak |
 | `test_poczta_certyfikat.py` | Kopia i kontrola certyfikatu poczty (``deploy/poczta/danaco-poczta-cert``) | zespół (git) | tak |
 | `test_poczta_stalwart.py` | Serwer poczty Stalwart w repozytorium (deploy/poczta, platforma/caddy/poczta.caddy repozytorium głównego) | zespół (git) | tak |
-| `test_podglad_plikow.py` | Nagłówki ramek dla podglądu plików w czacie (plan naprawy 4.3, audyt 8.7) | zespół (git) | tak |
-| `test_podglad_www.py` | Testy trybu podglądu stron z narzędziami inspekcji (karta 10.1) | zespół (git) | tak |
+| `test_podglad_plikow.py` | Nagłówki ramek dla podglądu plików w czacie | zespół (git) | tak |
+| `test_podglad_www.py` | Testy trybu podglądu stron z narzędziami inspekcji | zespół (git) | tak |
 | `test_podpis_pulpitu.py` | Podpis Authenticode Nexus Desktop (desktop/podpisz.sh) na certyfikacie próbnym | zespół (git) | tak |
 | `test_pomiar_koszyka.py` | Pomiar koszyka zadań wzorcowych: koszyk, pliki wejściowe, przebiegi przez API i zbiór z bazy | zespół (git) | tak |
 | `test_portal.py` | Testy portalu produktowego: treści, ochrona punktów edycyjnych, kanały SEO i konta klientów | zespół (git) | tak |
@@ -161,7 +161,7 @@ Zespół Nexusa (programiści i agenci) oraz bramka wydań `deploy/wydania`.
 | `test_start.py` | Testy modułu „start”: pobieranie instalatorów, Web Push, zadania w toku, tryb osadzony | zespół (git) | tak |
 | `test_start_cli_sprzatanie.py` | Nieudany start CLI nie zostawia otwartego mostu MCP ani katalogów zadania | zespół (git) | tak |
 | `test_sumy_programow.py` | Sumy programów agenta w rejestrze katalogu: skrypt Operatora i kontrola doctor | zespół (git) | tak |
-| `test_terminal_ws.py` | Terminal powłoki przez WebSocket (karta 9.1): uwierzytelnienie, ``Origin``, limity i prawdziwa powłoka | zespół (git) | tak |
+| `test_terminal_ws.py` | Terminal powłoki przez WebSocket: uwierzytelnienie, ``Origin``, limity i prawdziwa powłoka | zespół (git) | tak |
 | `test_tools.py` | Testy narzędzi agenta wykonywanych bezpośrednio (bez modelu) | zespół (git) | tak |
 | `test_tozsamosc.py` | Silnik nie wychodzi na wierzch: ani w instrukcji agenta, ani w interfejsie | zespół (git) | tak |
 | `test_tresci_portalu_bez_konta_probnego.py` | Treści portalu (dokumentacja/portal) bez konta próbnego, wejścia bez rejestracji i dawnych planów | zespół (git) | tak |

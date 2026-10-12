@@ -1,4 +1,4 @@
-// Potwierdzenia i pytania w modułach idą przez okna aplikacji, nie przez okna przeglądarki (karta 11.5).
+// Potwierdzenia i pytania w modułach idą przez okna aplikacji, nie przez okna przeglądarki.
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";

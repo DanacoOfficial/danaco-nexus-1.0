@@ -1,5 +1,5 @@
-// Pierwszy ekran strony produktu i portalu: nazwa kategorii, oba profile odbiorców (decyzja 2.9)
-// oraz hasła i odznaki pierwszego ekranu strony produktu (karty 6.1 i 6.6).
+// Pierwszy ekran strony produktu i portalu: nazwa kategorii, oba profile odbiorców
+// oraz hasła i odznaki pierwszego ekranu strony produktu.
 
 import { cleanup, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -88,14 +88,14 @@ describe("Brama na końcu strony produktu", () => {
     expect(document.body.textContent).toMatch(/Zaloguj się/);
   });
 
-  it("nagłówek nie kończy się kropką (decyzja 2.11)", () => {
+  it("nagłówek nie kończy się kropką", () => {
     render(<Brama instaluj={null} />);
     const naglowek = screen.getByRole("heading", { level: 2 }).textContent ?? "";
     expect(naglowek).not.toMatch(/[.!?]$/);
   });
 });
 
-describe("nagłówek portalu (karta 6.8)", () => {
+describe("nagłówek portalu", () => {
   it("pasek portalu to pasek witryny: logowanie kontem Home i „Pobierz Nexus” jak na stronie produktu", async () => {
     vi.stubGlobal("fetch", async (adres: string) => {
       const dane = adres.includes("/konto/ja")

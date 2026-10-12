@@ -1,4 +1,4 @@
-"""Terminal powłoki przez WebSocket (karta 9.1): uwierzytelnienie, ``Origin``, limity i prawdziwa powłoka.
+"""Terminal powłoki przez WebSocket: uwierzytelnienie, ``Origin``, limity i prawdziwa powłoka.
 
 Odmowy (4401, 4403, 4404) i protokół nie potrzebują piaskownicy. Testy z uruchomioną powłoką
 wymagają ``bwrap`` oraz ``systemd-run --user`` i bez nich są pomijane — na serwerze Nexusa

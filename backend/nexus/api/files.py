@@ -331,7 +331,7 @@ async def _kawalki_zapisu(
 async def zapisz_tresc(
     file_id: uuid.UUID, request: Request, owner: uuid.UUID = Depends(wlasciciel)
 ) -> Response:
-    """Nadpisuje treść pliku (decyzja 2.3: bez nowej wersji), pod kontrolą ``If-Match``.
+    """Nadpisuje treść pliku (bez nowej wersji), pod kontrolą ``If-Match``.
 
     Zapis jest atomowy (plik tymczasowy i ``os.replace``) i przebiega pod blokadą przestrzeni
     konta – tą samą, co wysyłka pliku – więc dwa zapisy nie zmieszczą się razem ponad limit.

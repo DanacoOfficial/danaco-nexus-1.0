@@ -80,7 +80,7 @@ export function Wpis({
 
   if (zasob.ladowanie) {
     // Wysokość ekranu, nie 32 rem: stopka portalu stoi poniżej pierwszego ekranu i po wczytaniu
-    // treści nie przesuwa niczego, co czytelnik widzi (CLS wpisów, karta 4.10).
+    // treści nie przesuwa niczego, co czytelnik widzi (CLS wpisów).
     return (
       <div className="min-h-[100svh] pt-8">
         <Ladowanie wierszy={4} etykieta="Wczytywanie treści" />

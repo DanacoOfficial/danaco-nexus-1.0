@@ -1,4 +1,4 @@
-// Pasek „Brak połączenia” i stan błędu w Plikach (karta 11.3): brak sieci widać w każdym widoku,
+// Pasek „Brak połączenia” i stan błędu w Plikach: brak sieci widać w każdym widoku,
 // a lista plików nie udaje pustki, gdy serwer nie odpowiada.
 
 import { afterEach, describe, expect, it, vi } from "vitest";

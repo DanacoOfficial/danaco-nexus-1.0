@@ -23,7 +23,7 @@ import { HeroMock } from "./HeroMock";
 
 // Ciemne nagranie to jedno zadanie od polecenia przez kroki po gotowe pliki, wycięte z filmu „Nexus w pracy”
 // (`frontend/scripts/scena-hero.py`, 10,5 s; buduje je `zasoby.py` do `public/film/`). Domyślne, bo motyw
-// gościa jest zawsze ciemny (decyzja 2.7). Jasne nagranie uruchomienia aplikacji gra wracającemu
+// gościa jest zawsze ciemny. Jasne nagranie uruchomienia aplikacji gra wracającemu
 // użytkownikowi, który w aplikacji wybrał motyw jasny albo systemowy. Bez pliku sceny hero pokazuje makietę.
 const NAGRANIE_CIEMNE = "/film/scena-hero";
 const NAGRANIE_JASNE = "/ruch/start/uruchomienie-komputer-jasny";

@@ -2161,7 +2161,7 @@ interface BeforeAfterCompareProps extends BaseProps {
 | Skala, kaskada, progi gestu, sprężyna w CSS | brakowało w tokenach (zgłoszenie zespołu „Ruch”) | dodane: `scale.*`, `stagger.*`, `gesture.*`; sprężyna emitowana jako `--spring-default-*` |
 | Zwłoka dymka podpowiedzi w makietach ruchu | [Wytyczne ruchu](../motion/MOTION_GUIDELINES.md) użyły `--duration-slow` (420 ms) | właściwy token: `--delay-tooltip` (500 ms), kolejny dymek `--delay-tooltip-skip` |
 | Ikony typów pliku i stanów | zestaw `ui-kit/ikony/` (80 ikon) zawiera `file-spreadsheet`, `file-archive`, `file-video`, `file-audio`, `minus`, `sort`, `circle-dashed`, `compare` | brak braków; makiety używają symboli zestawu |
-| Licencja produktu w stopce | repozytorium nie zawiera pliku licencji | [DO DECYZJI OPERATORA] |
+| Licencja produktu w stopce | decyzja właściciela 58 | plik `LICENSE`: © 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone |
 
 ---
 
@@ -2182,5 +2182,5 @@ interface BeforeAfterCompareProps extends BaseProps {
 
 ---
 *Danaco Nexus — Personal AI Workspace · etap 1 · status Deweloperski*
-*© 2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone — Dariusz Naharnowicz.*
-*Warunki korzystania: [DO DECYZJI OPERATORA] — repozytorium nie zawiera pliku licencji. Kontakt: support@danaco-group.pl*
+*© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.*
+*Warunki korzystania: plik LICENSE. Kontakt: support@danaco-group.pl*

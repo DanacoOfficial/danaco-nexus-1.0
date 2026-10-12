@@ -392,5 +392,5 @@ Dopisane 11.10.2026 razem z rewizją Alembic `0005`.
 
 ---
 *Danaco Nexus — Personal AI Workspace · etap 1B · status Deweloperski*
-*© 2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone — Dariusz Naharnowicz.*
+*© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.*
 *Kontakt: support@danaco-nexus.pl*

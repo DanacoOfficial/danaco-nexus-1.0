@@ -1,7 +1,7 @@
-# Pliki przykładowe witryny (karta 6.4)
+# Pliki przykładowe witryny
 
 Strona produktu i cztery strony zastosowań pokazują wyniki pracy Nexusa na materiałach
-przygotowanych przez zespół Danaco (decyzja 2.13): bez opinii klientów, bez zmyślonych klientów
+przygotowanych przez zespół Danaco: bez opinii klientów, bez zmyślonych klientów
 i bez cytatów. Pliki leżą w `frontend/public/przyklady/` i wchodzą do gita jako gotowe, małe
 pliki (każdy do 300 kB). Wygenerowane są ręcznie skryptem z tego katalogu:
 

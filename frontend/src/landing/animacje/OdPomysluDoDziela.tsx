@@ -1,4 +1,4 @@
-// „Od pomysłu do dzieła” (plan 5.3, A6): pisze się zdanie z akapitu sekcji 04, a punkt światła
+// „Od pomysłu do dzieła”: pisze się zdanie z akapitu sekcji 04, a punkt światła
 // rysuje obrys trzech dzieł – znaku, plakatu i kadru filmu. Pętla 9 s w kadrze, przy
 // ograniczonym ruchu trzy gotowe dzieła z podpisami.
 

@@ -214,5 +214,5 @@ i zrzuty ekranu w obu motywach oraz w szerokościach 390, 834 i 1440 px.
 
 ---
 *Danaco Nexus — Personal AI Workspace · etap 1B · status Deweloperski*
-*© 2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone — Dariusz Naharnowicz.*
+*© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.*
 *Kontakt: support@danaco-group.pl*

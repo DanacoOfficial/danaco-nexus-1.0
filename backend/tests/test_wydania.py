@@ -1397,7 +1397,7 @@ def test_zbuduj_zapisuje_wynik_jezyka_w_wersji_i_manifescie(repo: Path, tmp_path
 def test_zbuduj_ustawia_wynik_jezyka_dla_kazdego_kodu_languagetool() -> None:
     """Krok LanguageTool: kod 0 = sprawdzony, kod 2 = niedostępny, brak bramki/skryptu = pominięty."""
     skrypt = HAKI.read_text(encoding="utf-8")
-    assert "JEZYK_STAN=pominiety" in skrypt.split("# Prerender (karta 5.1)", 1)[0]
+    assert "JEZYK_STAN=pominiety" in skrypt.split("# Prerender:", 1)[0]
     poczatek = skrypt.split('powiedz "--- język witryny (LanguageTool) ---"', 1)[1]
     krok = poczatek.split("# Klienci natywni", 1)[0]
     assert re.search(r"0\)\s+JEZYK_STAN=sprawdzony", krok)

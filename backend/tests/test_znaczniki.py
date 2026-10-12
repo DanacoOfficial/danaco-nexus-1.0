@@ -191,7 +191,7 @@ def test_znaczniki_nie_obiecuja_innej_liczby_niz_jest_na_stronie() -> None:
                     )
 
 
-# --- jedno źródło tytułów i opisów (karta 4.8) -----------------------------------------------------
+# --- jedno źródło tytułów i opisów -----------------------------------------------------
 
 PLIK_JSON = KORZEN / "frontend" / "src" / "dane" / "strony-seo.json"
 
@@ -263,7 +263,7 @@ def _index_html() -> str:
     return (KORZEN / "frontend" / "index.html").read_text(encoding="utf-8")
 
 
-# --- noindex bez canonical (karta 4.13a) ------------------------------------------------------------
+# --- noindex bez canonical ------------------------------------------------------------
 
 
 def test_strona_poza_indeksem_nie_ma_adresu_kanonicznego() -> None:
@@ -286,7 +286,7 @@ def test_bez_indeksu_zdejmuje_kanoniczny_i_ustawia_noindex() -> None:
     assert "noindex, nofollow" in wynik and "canonical" not in wynik
 
 
-# --- biała lista tras i miękkie 404 (karta 4.11) -----------------------------------------------------
+# --- biała lista tras i miękkie 404 -----------------------------------------------------
 
 UUID = "0b5f0c1a-2d3e-4f50-8a6b-7c8d9e0f1a2b"
 
@@ -538,7 +538,7 @@ def test_host_aplikacji_ma_noindex_w_meta_i_bez_kanonicznego(klient: TestClient)
     assert "index, follow" in klient.get("/portal/cennik").text
 
 
-# --- HEAD dla kanałów (karta 4.13b) i data zmiany kanału Atom (4.13d) -------------------------------
+# --- HEAD dla kanałów i data zmiany kanału Atom -------------------------------
 
 
 @pytest.mark.parametrize("adres", ["/robots.txt", "/sitemap.xml", "/portal/atom.xml", "/portal/rss.xml"])
@@ -577,7 +577,7 @@ def test_dlugi_tytul_z_nexusem_bez_dopisku_marki() -> None:
     assert znaczniki.z_marka("Nexus w pracy") == "Nexus w pracy – Danaco Nexus"
 
 
-# --- prerender podawany przez serwer (karta 5.1) ------------------------------------------------------
+# --- prerender podawany przez serwer ------------------------------------------------------
 
 ORGANIZACJA = (
     '<script type="application/ld+json">{"@context":"https://schema.org","@graph":'

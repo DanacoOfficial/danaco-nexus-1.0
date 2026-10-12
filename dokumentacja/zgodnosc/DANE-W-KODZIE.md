@@ -189,5 +189,5 @@ standardowego wyjścia CLI spoza JSON (poziom DEBUG; teraz tylko liczba bajtów)
 
 ---
 *Danaco Nexus — Personal AI Workspace · etap 1B · status Deweloperski*
-*© 2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone — Dariusz Naharnowicz.*
+*© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.*
 *Kontakt: support@danaco-nexus.pl*
