@@ -39,9 +39,7 @@ const DATA: BackupData = {
       ],
     },
   ],
-  workspaces: [
-    { name: 'Work', tabs: [{ url: 'https://a.example/', title: 'A', pinned: true }] },
-  ],
+  workspaces: [{ name: 'Work', tabs: [{ url: 'https://a.example/', title: 'A', pinned: true }] }],
 };
 
 async function code(promise: Promise<unknown>): Promise<string> {
@@ -73,7 +71,10 @@ describe('encrypted profile backup', () => {
     expect(atob(file.data)).not.toContain('Wawel');
 
     const restored = await decryptBackup(JSON.parse(text), PASSWORD);
-    expect(restored.collections[0]?.items.map((i) => i.text)).toEqual(['Wawel i Rynek', 'Pack light']);
+    expect(restored.collections[0]?.items.map((i) => i.text)).toEqual([
+      'Wawel i Rynek',
+      'Pack light',
+    ]);
     expect(restored.workspaces).toEqual(DATA.workspaces);
     expect(restored).toMatchObject({ profileKind: 'personal', darkVariant: 'midnight' });
   });
@@ -162,10 +163,22 @@ describe('backup content', () => {
       (d) => (d['collections'] = Array.from({ length: 501 }, () => ({ name: 'c', items: [] }))),
       (d) => (d['workspaces'] = Array.from({ length: 51 }, () => ({ name: 'w', tabs: [] }))),
       (d) => (d['collections'] = [{ name: '', items: [] }]),
-      (d) => (d['collections'] = [{ name: 'c', items: [{ kind: 'video', title: '', url: '', text: '' }] }]),
-      (d) => (d['collections'] = [{ name: 'c', items: [{ kind: 'page', title: 1, url: '', text: '' }] }]),
+      (d) =>
+        (d['collections'] = [
+          { name: 'c', items: [{ kind: 'video', title: '', url: '', text: '' }] },
+        ]),
+      (d) =>
+        (d['collections'] = [
+          { name: 'c', items: [{ kind: 'page', title: 1, url: '', text: '' }] },
+        ]),
       (d) => (d['workspaces'] = [{ name: 'w', tabs: [{ url: 5, title: '' }] }]),
-      (d) => (d['workspaces'] = [{ name: 'w', tabs: Array.from({ length: 201 }, () => ({ url: 'https://a.example/', title: '' })) }]),
+      (d) =>
+        (d['workspaces'] = [
+          {
+            name: 'w',
+            tabs: Array.from({ length: 201 }, () => ({ url: 'https://a.example/', title: '' })),
+          },
+        ]),
     ];
     for (const mutate of cases) {
       const data = valid();

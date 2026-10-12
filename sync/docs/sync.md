@@ -1,30 +1,30 @@
 # Nexus One — Serwer Sync
 
-| | |
-|---|---|
-| **Produkt** | Nexus One |
-| **Rodzaj** | Przeglądarka internetowa z asystentem Nexus |
-| **Opis** | Nexus One jest przeglądarką opartą na Chromium (nakładka łatek i własny kod) z kontem Nexus Home, asystentem Nexus, plikami w chmurze Nexus, synchronizacją danych i własnym systemem projektowym. |
-| **Producent** | Danaco Holding Group Sp. z o.o. |
-| **Twórca** | Danaco Holding Group Sp. z o.o. (Dariusz Naharnowicz) |
-| **Wersja** | 1.0 |
-| **Status** | Deweloperski |
-| **Data** | 2026-10-12 |
+|               |                                                                                                                                                                                                    |
+| ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Produkt**   | Nexus One                                                                                                                                                                                          |
+| **Rodzaj**    | Przeglądarka internetowa z asystentem Nexus                                                                                                                                                        |
+| **Opis**      | Nexus One jest przeglądarką opartą na Chromium (nakładka łatek i własny kod) z kontem Nexus Home, asystentem Nexus, plikami w chmurze Nexus, synchronizacją danych i własnym systemem projektowym. |
+| **Producent** | Danaco Holding Group Sp. z o.o.                                                                                                                                                                    |
+| **Twórca**    | Danaco Holding Group Sp. z o.o. (Dariusz Naharnowicz)                                                                                                                                              |
+| **Wersja**    | 1.0                                                                                                                                                                                                |
+| **Status**    | Deweloperski                                                                                                                                                                                       |
+| **Data**      | 2026-10-12                                                                                                                                                                                         |
 
 **Informacje szczegółowe dokumentu:**
 
-| | |
-|---|---|
-| **Tytuł** | Serwer Sync |
-| **Klasa dokumentu** | Stan wdrożenia |
-| **Odbiorcy** | deweloper serwera Sync · administrator usług · recenzent bezpieczeństwa |
-| **Przeznaczenie** | Opisuje wdrożony serwer protokołu Chromium Sync: protokół, szyfrowanie end-to-end, plan konta, usunięcie konta, unieważnianie tokenów Home i testy. |
-| **Zakres** | protokół Sync, szyfrowanie end-to-end, plan konta z Nexus Home, usunięcie konta, unieważnienie tokenów, testy |
-| **Poza zakresem** | decyzje i uzasadnienia — [Serwer protokołu Sync](../../docs/adr/0005-sync-protocol-server.md); stos i uruchomienie — [Stos etapu i wydania](../../infrastruktura/deploy/stos/README.md) |
-| **Dokument nadrzędny** | [Konto i Sync Nexus One](../README.md) |
+|                         |                                                                                                                                                                                                                                                                                                                                                                                                              |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Tytuł**               | Serwer Sync                                                                                                                                                                                                                                                                                                                                                                                                  |
+| **Klasa dokumentu**     | Stan wdrożenia                                                                                                                                                                                                                                                                                                                                                                                               |
+| **Odbiorcy**            | deweloper serwera Sync · administrator usług · recenzent bezpieczeństwa                                                                                                                                                                                                                                                                                                                                      |
+| **Przeznaczenie**       | Opisuje wdrożony serwer protokołu Chromium Sync: protokół, szyfrowanie end-to-end, plan konta, usunięcie konta, unieważnianie tokenów Home i testy.                                                                                                                                                                                                                                                          |
+| **Zakres**              | protokół Sync, szyfrowanie end-to-end, plan konta z Nexus Home, usunięcie konta, unieważnienie tokenów, testy                                                                                                                                                                                                                                                                                                |
+| **Poza zakresem**       | decyzje i uzasadnienia — [Serwer protokołu Sync](../../docs/adr/0005-sync-protocol-server.md); stos i uruchomienie — [Stos etapu i wydania](../../infrastruktura/deploy/stos/README.md)                                                                                                                                                                                                                      |
+| **Dokument nadrzędny**  | [Konto i Sync Nexus One](../README.md)                                                                                                                                                                                                                                                                                                                                                                       |
 | **Dokumenty powiązane** | [Serwer protokołu Sync](../../docs/adr/0005-sync-protocol-server.md) · [Umiejscowienie modułu Sync](../../docs/adr/0012-sync-module-placement.md) · [Szyfrowanie end-to-end hasłem synchronizacji](../../docs/adr/0021-sync-end-to-end-passphrase.md) · [Natychmiastowe usunięcie konta Nexus One](../../docs/adr/0070-immediate-account-erasure.md) · [Model danych](../../docs/architecture/data-model.md) |
-| **Źródła normatywne** | `sync/apps/api/src/sync/` · `sync/apps/api/src/sync-main.ts` · `sync/packages/service-kit/src/plans.ts` · `sync/apps/api/test/integration/sync.test.ts` |
-| **Zasada nadrzędna** | Serwer Sync przechowuje dane wrażliwe wyłącznie jako szyfrogram z hasłem synchronizacji, a plany i konta należą do Nexus Home. |
+| **Źródła normatywne**   | `sync/apps/api/src/sync/` · `sync/apps/api/src/sync-main.ts` · `sync/packages/service-kit/src/plans.ts` · `sync/apps/api/test/integration/sync.test.ts`                                                                                                                                                                                                                                                      |
+| **Zasada nadrzędna**    | Serwer Sync przechowuje dane wrażliwe wyłącznie jako szyfrogram z hasłem synchronizacji, a plany i konta należą do Nexus Home.                                                                                                                                                                                                                                                                               |
 
 ---
 
@@ -49,15 +49,15 @@ Kod serwera leży w `apps/api/src/sync`, punkt wejścia to `apps/api/src/sync-ma
 
 ## 2. Protokół
 
-| Element | Realizacja |
-|---|---|
-| Adres | `POST <sync_url>/command/` z ciałem `ClientToServerMessage` (protobuf); `sync_url` = `https://<account>/chrome-sync` w wbudowanej konfiguracji Gaia ([Uwierzytelnianie przeglądarki](../../docs/adr/0019-browser-authentication.md)) |
-| Uwierzytelnienie | `Authorization: Bearer`; token wystawiony przez fasadę po wymianie tokenu Nexus Home (RFC 8693, [Konta wyłącznie w Nexus Home](../../docs/adr/0051-accounts-only-in-nexus-home.md)): `aud=nexus-one-sync`, zakres `nexus.sync`; konto lokalne jest przypięte do `sub` Home |
-| Definicje | kopia `components/sync/protocol/*.proto` przypiętej wersji Chromium w `apps/api/proto/chromium` (plik `REVISION`); klasy TypeScript generuje `pnpm -C apps/api proto` (protoc-gen-es) |
-| `GET_UPDATES` | wpisy nowsze niż znacznik postępu typu, porządek wersji, partie po 500 z `changes_remaining`; foldery stałe zakładek przy pierwszej synchronizacji; klucz keystore przy `need_encryption_key` |
-| `COMMIT` | optymistyczna kontrola wersji (`CONFLICT` przy rozbieżności), identyfikatory serwera `<numer pola typu>_<tag klienta lub UUID>`, mapowanie tymczasowych identyfikatorów rodziców w obrębie commita, usunięcie folderu usuwa poddrzewo |
-| `CLEAR_SERVER_DATA` | usunięcie danych, nowy birthday i klucz keystore; stare klienty dostają `NOT_MY_BIRTHDAY` |
-| Typy Nexus | kolekcje i przestrzenie robocze synchronizuje się jako preferencje (`nexus.collections`, [Kolekcje przez preferencje](../../docs/adr/0027-collections-sync-via-preferences.md)); własne typy 500000001 i 500000002 z [Własne typy Sync](../../docs/adr/0013-custom-sync-types.md) są zastąpione, a stałe w `data-types.ts` nieużywane |
+| Element             | Realizacja                                                                                                                                                                                                                                                                                                                            |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Adres               | `POST <sync_url>/command/` z ciałem `ClientToServerMessage` (protobuf); `sync_url` = `https://<account>/chrome-sync` w wbudowanej konfiguracji Gaia ([Uwierzytelnianie przeglądarki](../../docs/adr/0019-browser-authentication.md))                                                                                                  |
+| Uwierzytelnienie    | `Authorization: Bearer`; token wystawiony przez fasadę po wymianie tokenu Nexus Home (RFC 8693, [Konta wyłącznie w Nexus Home](../../docs/adr/0051-accounts-only-in-nexus-home.md)): `aud=nexus-one-sync`, zakres `nexus.sync`; konto lokalne jest przypięte do `sub` Home                                                            |
+| Definicje           | kopia `components/sync/protocol/*.proto` przypiętej wersji Chromium w `apps/api/proto/chromium` (plik `REVISION`); klasy TypeScript generuje `pnpm -C apps/api proto` (protoc-gen-es)                                                                                                                                                 |
+| `GET_UPDATES`       | wpisy nowsze niż znacznik postępu typu, porządek wersji, partie po 500 z `changes_remaining`; foldery stałe zakładek przy pierwszej synchronizacji; klucz keystore przy `need_encryption_key`                                                                                                                                         |
+| `COMMIT`            | optymistyczna kontrola wersji (`CONFLICT` przy rozbieżności), identyfikatory serwera `<numer pola typu>_<tag klienta lub UUID>`, mapowanie tymczasowych identyfikatorów rodziców w obrębie commita, usunięcie folderu usuwa poddrzewo                                                                                                 |
+| `CLEAR_SERVER_DATA` | usunięcie danych, nowy birthday i klucz keystore; stare klienty dostają `NOT_MY_BIRTHDAY`                                                                                                                                                                                                                                             |
+| Typy Nexus          | kolekcje i przestrzenie robocze synchronizuje się jako preferencje (`nexus.collections`, [Kolekcje przez preferencje](../../docs/adr/0027-collections-sync-via-preferences.md)); własne typy 500000001 i 500000002 z [Własne typy Sync](../../docs/adr/0013-custom-sync-types.md) są zastąpione, a stałe w `data-types.ts` nieużywane |
 
 Wersje nadaje licznik konta pobierany pod blokadą wiersza `sync.stores` (`SELECT … FOR UPDATE`), dlatego równoległe commity dwóch urządzeń nie mogą dostać tej samej wersji, a znacznik postępu nie pominie zmiany.
 
@@ -111,9 +111,10 @@ i przyjmowane jako szyfrogram (sprawdzenie w bazie, że jawna treść nie wystę
 
 ---
 
-*Koniec dokumentu. Serwer Sync — Stan wdrożenia, wersja 1.0, 2026-10-12.*
+_Koniec dokumentu. Serwer Sync — Stan wdrożenia, wersja 1.0, 2026-10-12._
 
 ---
-*Nexus One — Przeglądarka internetowa z asystentem Nexus · v1.0 · status Deweloperski*
-*© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone — Dariusz Naharnowicz.*
-*Warunki korzystania: [Licencja produktu](../../LICENSE). Kontakt: support@danaco-group.pl*
+
+_Nexus One — Przeglądarka internetowa z asystentem Nexus · v1.0 · status Deweloperski_
+_© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone — Dariusz Naharnowicz._
+_Warunki korzystania: [Licencja produktu](../../LICENSE). Kontakt: support@danaco-group.pl_

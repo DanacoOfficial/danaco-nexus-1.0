@@ -287,10 +287,7 @@ export async function decryptBackup(
 }
 
 /** Reads the Nexus data of the profile through the browser bridge. */
-export async function collectBackup(
-  bridge: BrowserBridge,
-  now = new Date(),
-): Promise<BackupData> {
+export async function collectBackup(bridge: BrowserBridge, now = new Date()): Promise<BackupData> {
   const [collections, workspaces, darkVariant, profileKind] = await Promise.all([
     bridge.listCollections(),
     bridge.listWorkspaces(),

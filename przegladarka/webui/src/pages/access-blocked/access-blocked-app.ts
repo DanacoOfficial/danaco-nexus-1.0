@@ -49,9 +49,11 @@ export class NexusAccessBlockedApp extends LitElement {
           <h1 class="access-blocked__title">${t('accessBlockedTitle')}</h1>
           <p class="access-blocked__body">${t('accessBlockedBody')}</p>
           <p class="access-blocked__next">
-            ${this.opening
-              ? t('accessBlockedNext', formatOpening(this.opening))
-              : t('accessBlockedNoTime')}
+            ${
+              this.opening
+                ? t('accessBlockedNext', formatOpening(this.opening))
+                : t('accessBlockedNoTime')
+            }
           </p>
         </section>
       </main>`;
