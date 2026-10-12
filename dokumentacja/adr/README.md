@@ -2,7 +2,7 @@
 
 ## Cel
 
-Zapis decyzji projektowych Nexus Home. Numery nadaje koordynator (rezerwacja 0001–0009); numer 0001 należy do dokumentu o drugim składniku i kluczach dostępu (część bezpieczeństwa).
+Zapis decyzji projektowych Nexus Home. Numery nadaje koordynator. Numery 0008 i 0009 nie zostały użyte.
 
 ## Kto korzysta
 
@@ -25,6 +25,7 @@ Zespół Nexus Home (programiści i agenci).
 | `0012-natychmiastowe-usuniecie-konta.md` | usunięcie konta bez karencji, koniec subskrypcji w Stripe | zespół (git) | tak |
 | `0013-brak-oplaty-30-dni-zachowania-danych.md` | brak opłaty: 30 dni zachowania danych, potem dane ponad plan bezpłatny | zespół (git) | tak |
 | `0014-wiadomosci-o-blokadzie-domyslnie-wlaczone.md` | wiadomości o blokadzie i odblokowaniu konta wychodzą domyślnie | zespół (git) | tak |
+| `0015-konta-startowe-i-plan-pro-goscinny.md` | ukryty plan `pro_goscinny`, polecenie `konta-startowe`, hasło początkowe i wymuszona zmiana hasła | zespół (git) | tak |
 
 ## Sprzątanie
 

@@ -1,0 +1,7 @@
+{
+  "konta": [
+    {"adres": "dnaharnowicz@nexus.mail.pl", "plan": "bez_limitu"},
+    {"adres": "tnaharnowicz@nexus.mail.pl", "plan": "pro_goscinny"},
+    {"adres": "lszot@nexus.mail.pl", "plan": "pro_goscinny"}
+  ]
+}

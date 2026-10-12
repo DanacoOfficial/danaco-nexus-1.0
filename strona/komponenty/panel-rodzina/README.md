@@ -2,7 +2,8 @@
 
 ## Cel
 Sekcja „Rodzina” panelu konta Nexus Home: założenie rodziny, zaproszenia kodem (dziecko, drugi rodzic), ustawienia dziecka
-(strony zablokowane albo dozwolone, bezpieczne wyszukiwanie, blokada trybu incognito), zdjęcie nadzoru i opuszczenie
+(strony zablokowane albo dozwolone, bezpieczne wyszukiwanie, blokada trybu incognito, godziny dostępu: do 28 okien
+z dniami tygodnia i godzinami od–do w czasie lokalnym przeglądarki dziecka), zdjęcie nadzoru i opuszczenie
 rodziny; dziecko widzi swoje ograniczenia tylko do odczytu. Dane: `/api/konto/rodzina…` (Home woła Nexusa,
 `umowy/rodzina-firma`).
 

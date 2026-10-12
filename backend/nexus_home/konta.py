@@ -27,6 +27,7 @@ from nexus_home.api import auth
 from nexus_home.config import Settings
 from nexus_home.db import utcnow
 from nexus_home.dwuetapowe import uslugi as dwuetapowe
+from nexus_home.models.administracja import CzynnoscAdministratora
 from nexus_home.models.konta import (
     PortalEmailConfirmation,
     PortalPasswordReset,
@@ -34,7 +35,6 @@ from nexus_home.models.konta import (
     PortalUser,
     PortalZmianaAdresu,
 )
-from nexus_home.models.administracja import CzynnoscAdministratora
 from nexus_home.models.poczta import STAN_CZEKA, WiadomoscPoczty
 from nexus_home.models.zdarzenia_aplikacji import CEL_MAIL, CEL_NEXUS, TYP_KONTO_USUNIETE
 from nexus_home.models.zgody import PortalZgoda
@@ -61,6 +61,12 @@ ZMIANA_ADRESU_WAZNA = timedelta(hours=24)
 # czy adres jest zarejestrowany).
 HASLO_ZASTEPCZE = auth.HASLO_ZASTEPCZE
 ADRES_POCZTY = re.compile(r"^[^@\s,;<>]{1,64}@[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9-]+)+$", re.IGNORECASE)
+
+
+#: Trasy dostępne dla konta z hasłem początkowym: zmiana hasła, odczyt konta i wylogowanie.
+TRASY_PRZY_ZMIANIE_HASLA = frozenset(
+    {"/api/konto/haslo", "/api/konto/ja", "/api/konto/sesja", "/api/konto/wylogowanie"}
+)
 
 
 class BladKonta(ValueError):
@@ -138,6 +144,7 @@ def profil(user: PortalUser) -> dict[str, Any]:
         "adres_kod_pocztowy": user.adres_kod_pocztowy,
         "adres_miasto": user.adres_miasto,
         "adres_kontaktowy": user.adres_kontaktowy,
+        "haslo_do_zmiany": user.haslo_do_zmiany,
         "email_confirmed": user.email_confirmed_at is not None,
         "created_at": user.created_at.isoformat(),
         "last_login_at": user.last_login_at.isoformat() if user.last_login_at else None,
@@ -206,6 +213,7 @@ async def ustaw_haslo(session: AsyncSession, user: PortalUser, haslo: str, *, wy
     """
     sprawdz_haslo_polityka(haslo, user.email)
     user.password_hash = auth.hasher.hash(haslo)
+    user.haslo_do_zmiany = False
     user.updated_at = utcnow()
     await session.execute(delete(PortalPasswordReset).where(PortalPasswordReset.user_id == user.id))
     if not wyloguj_wszedzie:
@@ -344,6 +352,12 @@ async def wymagaj_konta(request: Request) -> PortalUser:
             record.last_seen_at = teraz
     if request.method not in auth.SAFE_METHODS:
         sprawdz_naglowek(request)
+    if user.haslo_do_zmiany and request.url.path not in TRASY_PRZY_ZMIANIE_HASLA:
+        raise HTTPException(
+            status.HTTP_403_FORBIDDEN,
+            "To konto ma hasło początkowe. Ustaw własne hasło w panelu konta (Bezpieczeństwo), "
+            "a potem wróć do tej czynności.",
+        )
     return user
 
 

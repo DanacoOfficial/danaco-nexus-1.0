@@ -34,6 +34,7 @@ function pokazKonto(konto) {
   szukaj("[data-plan]").textContent = konto.nazwa_planu;
   szukaj("[data-zalozone]").textContent = formatDaty.format(new Date(konto.created_at));
   szukaj("[data-adres-niepotwierdzony]").hidden = konto.email_confirmed;
+  szukaj("[data-haslo-poczatkowe]").hidden = !konto.haslo_do_zmiany;
 }
 
 // 401 oznacza wygasłą sesję albo błędne obecne hasło; o tym, które z nich, rozstrzyga stan sesji.

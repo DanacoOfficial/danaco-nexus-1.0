@@ -46,7 +46,9 @@ async def odnotuj(session: AsyncSession, settings: Settings, user: PortalUser, r
         try:
             # Punkt zapisu: dwa równoległe logowania z tego samego urządzenia nie mogą przerwać logowania.
             async with session.begin_nested():
-                session.add(ZnaneUrzadzenie(user_id=user.id, odcisk=znak, pierwsze_at=teraz, ostatnie_at=teraz))
+                session.add(
+                    ZnaneUrzadzenie(user_id=user.id, odcisk=znak, pierwsze_at=teraz, ostatnie_at=teraz)
+                )
         except IntegrityError:
             return
         if not znane:

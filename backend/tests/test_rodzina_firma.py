@@ -344,3 +344,25 @@ def test_czyszczenie_sync_ma_limit_blednych_hasel(client: TestClient, uslugi: At
 def test_adresy_nexusa_i_sync_sa_sprawdzane(tmp_path: Path, pole: str) -> None:
     with pytest.raises(ValueError, match=pole.upper()):
         Settings(data_dir=tmp_path / "data", **{pole: "ftp://127.0.0.1"})
+
+
+def test_godziny_dostepu_dziecka_przechodza_do_nexusa_tylko_gdy_podane(
+    client: TestClient, uslugi: AtrapaUslug
+) -> None:
+    sub = zaloguj(client)
+    dziecko = "00000000-0000-0000-0000-000000000001"
+    uslugi.ustaw("nexus.test", "PUT", f"/konta/{sub}/rodzina/dzieci/{dziecko}/zasady", 200, {"ustawienia": {}})
+    zasady = {"tryb_filtra": "blocklist", "bezpieczne_wyszukiwanie": True, "blokada_incognito": False}
+    okna = [{"days": [1, 2, 3, 4, 5], "from": "15:00", "to": "19:30"}]
+    adres = f"/api/konto/rodzina/dzieci/{dziecko}/zasady"
+
+    assert client.put(adres, json={**zasady, "godziny_dostepu": okna}, headers=HEADERS).status_code == 200
+    assert client.put(adres, json={**zasady, "godziny_dostepu": []}, headers=HEADERS).status_code == 200
+    assert client.put(adres, json=zasady, headers=HEADERS).status_code == 200
+    z_oknami, zdjete, bez_klucza = (json.loads(z.content) for z in uslugi.zadania)
+    assert z_oknami["godziny_dostepu"] == okna
+    assert zdjete["godziny_dostepu"] == []
+    assert "godziny_dostepu" not in bez_klucza
+
+    za_duzo = [{"days": [1], "from": "08:00", "to": "09:00"}] * 29
+    assert client.put(adres, json={**zasady, "godziny_dostepu": za_duzo}, headers=HEADERS).status_code == 422

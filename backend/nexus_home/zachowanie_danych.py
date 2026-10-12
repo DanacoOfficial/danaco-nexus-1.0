@@ -24,13 +24,13 @@ from datetime import datetime, timedelta
 from sqlalchemy import or_, select
 from sqlalchemy.exc import IntegrityError
 
-from nexus_home import zdarzenia_aplikacji
+from nexus_home import plany_reczne, zdarzenia_aplikacji
 from nexus_home.config import Settings
 from nexus_home.db import Database, utcnow
 from nexus_home.models.konta import PortalUser
 from nexus_home.models.zdarzenia_aplikacji import TYP_DANE_PONAD_PLAN
 from nexus_home.platnosci.model import STATUS_ANULOWANA, STATUS_BRAK, STATUSY_UPRAWNIAJACE, Subskrypcja
-from nexus_home.platnosci.plany import PLAN_DOMYSLNY
+from nexus_home.platnosci.plany import PLAN_DOMYSLNY, PLANY_RECZNE
 from nexus_home.platnosci.uprawnienia import limity_planu
 
 logger = logging.getLogger(__name__)
@@ -73,7 +73,12 @@ async def przejrzyj(settings: Settings, database: Database, teraz: datetime | No
                 rekord.dane_usuniete_at = None
                 wynik["przywrocone"] += 1
                 continue
-            if rekord.status != STATUS_ANULOWANA or rekord.plan_kod in ("", PLAN_DOMYSLNY):
+            # Plany ręczne (bez_limitu, pro_goscinny) nie wygasają z powodu braku opłaty (decyzja 57).
+            if (
+                rekord.status != STATUS_ANULOWANA
+                or rekord.plan_kod in ("", PLAN_DOMYSLNY)
+                or rekord.plan_kod in PLANY_RECZNE
+            ):
                 continue
             try:
                 konto = uuid.UUID(rekord.uzytkownik)
@@ -138,4 +143,9 @@ async def petla(settings: Settings, database: Database) -> None:
         else:
             if any(wynik.values()):
                 logger.info("Zachowanie danych: %s", wynik)
+        try:
+            # Plany nadawane ręcznie nie mają faktur: przydział miesiąca dopisuje ta sama pętla godzinna.
+            await plany_reczne.odnow_przydzialy(database)
+        except Exception:  # noqa: BLE001 - jak wyżej
+            logger.exception("Błąd odnowienia przydziałów planów ręcznych")
         await asyncio.sleep(ODSTEP_PRZEGLADU_S)

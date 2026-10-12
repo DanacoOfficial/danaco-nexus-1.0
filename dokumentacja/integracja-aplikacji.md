@@ -1,10 +1,30 @@
-# Integracja aplikacji z Nexus Home
+# Nexus Home — Integracja aplikacji
 
 | | |
 |---|---|
-| **Zakres** | `backend/nexus_home/api/dostep.py`, `dostep.py`, `aplikacje.py`, `sync_usuwanie.py`, `oidc/klienci.py` |
-| **Czytelnik** | zespół aplikacji (Nexus, Nexus One, Nexus Mail), która loguje konta Nexus Home i pyta o plan |
-| **Powiązane** | `oidc.md` (logowanie), `platnosci/README.md` (plany), `platnosci/KREDYTY.md` (księga kredytów), umowy `konta` i `sync` w repozytorium głównym |
+| **Produkt** | Danaco Nexus Home |
+| **Rodzaj** | Konta, logowanie, plany i płatności platformy Danaco Nexus |
+| **Opis** | Nexus Home prowadzi konta użytkowników platformy Danaco Nexus, loguje je do aplikacji jako dostawca OpenID Connect oraz obsługuje plany, płatności Stripe i kredyty. |
+| **Producent** | Danaco Holding Group Sp. z o.o. |
+| **Twórca** | Danaco Holding Group Sp. z o.o. (Dariusz Naharnowicz) |
+| **Wersja** | 1.0.0 |
+| **Status** | Deweloperski |
+| **Data** | 2026-10-12 |
+
+**Informacje szczegółowe dokumentu:**
+
+| Pole | Wartość |
+|---|---|
+| **Tytuł** | Integracja aplikacji z Nexus Home |
+| **Klasa dokumentu** | Stan wdrożenia |
+| **Odbiorcy** | zespół aplikacji platformy (Nexus, Nexus One, Nexus Mail), która loguje konta Home i pyta o plan |
+| **Przeznaczenie** | Opisuje, co Home daje aplikacji, jak ją dodać, jak pytać o dostęp i plan, rozliczać pracę i obsłużyć zdarzenia konta. |
+| **Zakres** | dodanie aplikacji, pytanie o dostęp, rozliczenie kredytów, zdarzenia konta (usunięcie, dane ponad plan), wejście z panelu |
+| **Poza zakresem** | protokół logowania ([OIDC](oidc.md)), księga kredytów ([Kredyty](platnosci/KREDYTY.md)), plany ([Plany i płatności](platnosci/README.md)) |
+| **Dokument nadrzędny** | [Dokumentacja Nexus Home](README.md) |
+| **Dokumenty powiązane** | [OIDC](oidc.md) · [Plany i płatności](platnosci/README.md) · [Kredyty](platnosci/KREDYTY.md) · [Konta i sesje](konta-i-sesje.md) · [Runbook](runbook.md) |
+| **Źródła normatywne** | `backend/nexus_home/api/dostep.py`, `backend/nexus_home/dostep.py`, `backend/nexus_home/aplikacje.py`, `backend/nexus_home/zdarzenia_aplikacji.py`, `backend/nexus_home/sync_usuwanie.py`, `backend/nexus_home/oidc/klienci.py`, umowy `konta` i `sync` w repozytorium głównym platformy, [ADR-0011](adr/0011-zdarzenia-konta-do-aplikacji.md) |
+| **Zasada nadrzędna** | Aplikacja nie ma własnych haseł, rejestracji ani sprzedaży; o koncie, planie i dostępie rozstrzyga Home. |
 
 ## Spis treści
 
@@ -12,78 +32,142 @@
 2. [Dodanie aplikacji](#2-dodanie-aplikacji)
 3. [Pytanie o dostęp i plan](#3-pytanie-o-dostęp-i-plan)
 4. [Rozliczenie pracy: kredyty](#4-rozliczenie-pracy-kredyty)
-5. [Usunięcie konta i dane aplikacji](#5-usunięcie-konta-i-dane-aplikacji)
-6. [Wejście z panelu konta](#6-wejście-z-panelu-konta)
+5. [Wejście z panelu konta](#5-wejście-z-panelu-konta)
+6. [Zdarzenia konta: usunięcie i dane ponad plan](#6-zdarzenia-konta-usunięcie-i-dane-ponad-plan)
+7. [Kryteria odbioru](#7-kryteria-odbioru)
+
+---
 
 ## 1. Co daje Home aplikacji
 
-Aplikacja nie ma własnych haseł, rejestracji ani sprzedaży. Z Home bierze: tożsamość (`sub` — UUID konta),
-adres e-mail i nazwę, plan i usługi (`agent`), limity planu oraz księgę kredytów. Każde aktywne konto ma dostęp do
-wszystkich aplikacji platformy w każdym planie (umowa planów z 07.10.2026); plan wpływa na usługi i limity, nie na
-samo wejście.
+Aplikacja bierze z Home tożsamość (`sub` — UUID konta), adres e-mail i nazwę, plan i usługi (`agent`),
+limity planu oraz księgę kredytów. Każde aktywne konto ma dostęp do wszystkich aplikacji platformy w
+każdym planie (umowa planów z 07.10.2026); plan wpływa na usługi i limity, nie na samo wejście. Aplikacje
+nie zakładają skrzynek ani kont: rejestracja z aplikacji prowadzi do formularza Home ([OIDC](oidc.md),
+rozdz. 9).
+
+---
 
 ## 2. Dodanie aplikacji
 
-1. **Klient OIDC** w `oidc/klienci.py` (kod, nie baza) i — dla klienta bez adresów w kodzie — wpis
-   `NEXUS_HOME_OIDC_ADRESY_KLIENTOW` etapu (`oidc.md`, rozdz. 3).
-2. **Nazwa aplikacji** w `APLIKACJE` (`nexus`, `nexus-one`, `nexus-mail`): tylko ona wchodzi do `nexus_apps` i do pytań
-   o dostęp.
-3. **Klucz aplikacji** dla jej serwera: `nexus-home-cli klucz-aplikacji <aplikacja>` drukuje klucz `nxa_…` raz;
-   skrót SHA-256 wpisuje się do `NEXUS_HOME_KLUCZE_APLIKACJI` (`{"nexus": "<skrót>"}`), a klucz trafia do sekretów
-   serwera aplikacji (plik 0600). Rotacja: nowy klucz, wpis skrótu, przeładowanie etapu, zmiana u aplikacji.
-4. **Wejście w panelu konta**: wpis `NEXUS_HOME_APLIKACJE_WEJSCIA` z adresem wejścia, gdy aplikacja jest wydana;
-   do tego czasu panel pokazuje „W przygotowaniu” i nie linkuje do wejścia (`strona/README.md`). Ten sam wpis steruje
-   stanem na stronie produktu Nexus Mail (`/nexus-mail`); panel zawsze podaje też odsyłacz do tej strony.
+1. **Klient OIDC** w `oidc/klienci.py` (kod, nie baza) i, dla klienta bez adresów w kodzie, wpis
+   `NEXUS_HOME_OIDC_ADRESY_KLIENTOW` etapu ([OIDC](oidc.md), rozdz. 3).
+2. **Nazwa aplikacji** w `APLIKACJE` (`nexus`, `nexus-one`, `nexus-mail`): tylko ona wchodzi do
+   `nexus_apps` i do pytań o dostęp.
+3. **Klucz aplikacji** dla jej serwera: `nexus-home-cli klucz-aplikacji <aplikacja>` drukuje klucz
+   `nxa_…` raz; skrót SHA-256 wpisuje się do `NEXUS_HOME_KLUCZE_APLIKACJI` (`{"nexus": "<skrót>"}`), a
+   klucz trafia do sekretów serwera aplikacji (plik 0600). Rotacja: nowy klucz, wpis skrótu,
+   przeładowanie etapu, zmiana u aplikacji.
+4. **Wejście w panelu konta**: wpis `NEXUS_HOME_APLIKACJE_WEJSCIA` z adresem wejścia, gdy aplikacja jest
+   wydana; do tego czasu panel pokazuje „W przygotowaniu” i nie linkuje do wejścia. Ten sam wpis
+   steruje stanem na stronie produktu Nexus Mail (`/nexus-mail`).
+5. **Odbiornik zdarzeń konta** (rozdz. 6): adres wewnętrzny aplikacji w konfiguracji etapu i osobny sekret
+   odbioru.
+
+---
 
 ## 3. Pytanie o dostęp i plan
 
-Dwa sposoby, ta sama decyzja (`dostep.ocen_dostep`):
+Dwa sposoby dają tę samą decyzję (`dostep.ocen_dostep`).
 
 | Wywołanie | Uwierzytelnienie | Kiedy |
 |---|---|---|
 | `GET /api/dostep/ja?aplikacja=<kod>` | access token konta (`Authorization: Bearer`) | klient (komputer, telefon) pyta o własne konto |
 | `GET /api/dostep/konta/{sub}` | klucz aplikacji (`Authorization: Bearer nxa_…`) | serwer aplikacji sprawdza konto przy każdym użyciu |
 
-Odpowiedź: `sub`, `aplikacja`, `dostep` (bool), `powod` (`konto_nieznane`, `konto_nieaktywne` albo `null`),
-`konto_aktywne`, `plan` (kod planu z asystentem albo `null`), `nexus_active`, `nexus_uslugi`,
-`nexus_krotnosc_agenta`, `aplikacje`, `email`, `email_verified`, `name`; `grupa` jest zawsze `null`. Odpowiedzi
-mają `Cache-Control: no-store`. Token z unieważnionej rodziny albo z konta zablokowanego daje `401`.
+Odpowiedź niesie `sub`, `aplikacja`, `dostep` (bool), `powod` (`konto_nieznane`, `konto_nieaktywne` albo
+`null`), `konto_aktywne`, `plan`, `nexus_active`, `nexus_uslugi`, `nexus_krotnosc_agenta`, `aplikacje`,
+`email`, `email_verified`, `name`; `grupa` jest zawsze `null`. Odpowiedzi mają `Cache-Control: no-store`.
+Token z unieważnionej rodziny albo z konta zablokowanego daje 401.
 
-Wyszukanie konta po adresie dla zaufanej usługi (np. zakładanie skrzynki w Nexus Mail):
-`GET /api/dostep/wyszukaj?email=<adres>` z kluczem aplikacji (`Authorization: Bearer nxa_…`). Odpowiedź 200:
-`{"sub": "<UUID>", "konto_aktywne": true|false}`; nieznany adres to 404, brak adresu 422, zły albo brak klucza 401.
-Trasa nie podaje żadnych innych danych konta i nie jest dostępna bez klucza aplikacji. Odnośnik z innych aplikacji do
-ustawień zabezpieczeń konta: `https://danaco-nexus.pl/konto#bezpieczenstwo`.
+Pole `plan` to kod planu z asystentem albo `null`. Plan nadawany ręcznie `pro_goscinny` występuje w nim
+jako `professional` ([ADR-0015](adr/0015-konta-startowe-i-plan-pro-goscinny.md)), bo umowa `konta` nie zna
+osobnego kodu; aplikacja widzi limity i usługi planu Professional.
 
-Zalecenie: serwer aplikacji nie zakłada, że access token (15 minut) wystarcza do uznania konta za aktywne —
-pyta Home kluczem aplikacji (z krótką pamięcią podręczną) przy tworzeniu sesji i przy pracy, która kosztuje.
+**Wyszukanie konta po adresie** dla zaufanej usługi: `GET /api/dostep/wyszukaj?email=<adres>` z kluczem
+aplikacji. Odpowiedź 200 to `{"sub": "<UUID>", "konto_aktywne": true|false}`; nieznany adres daje 404,
+brak adresu 422, zły albo brak klucza 401. Trasa nie podaje innych danych konta.
 
-Plan, usługi, limity i saldo: `GET /api/dostep/konta/{sub}/rozliczenie` (klucz aplikacji): `plan`, `nazwa_planu`,
-`status`, `uslugi`, `krotnosc_agenta`, `limity`, `kredyty` (`saldo`, `przydzielone`, `zuzyte`). Limity planu
-(`zadania_rownolegle`, `automatyzacje`, `konta`, `skrzynki`, `wersjonowanie`, `synchronizacja`,
-`przestrzen_mb`; dzienny limit wysyłki poczty jest w katalogu planów, ale nie w tej mapie, do decyzji
-o limitach planu w Nexus Mail) egzekwuje aplikacja. **`synchronizacja` to synchronizacja plików konta z komputerem w Nexusie**;
-Sync Nexus One (zakładki, hasła) i skrzynka Nexus Mail działają w każdym planie niezależnie od tego limitu.
+Odnośnik z innych aplikacji do ustawień zabezpieczeń konta: `https://danaco-nexus.pl/konto#bezpieczenstwo`.
+
+Serwer aplikacji nie zakłada, że access token (15 minut) wystarcza do uznania konta za aktywne: pyta
+Home kluczem aplikacji (z krótką pamięcią podręczną) przy tworzeniu sesji i przy pracy, która kosztuje.
+
+**Rozliczenie konta:** `GET /api/dostep/konta/{sub}/rozliczenie` (klucz aplikacji) zwraca `plan`,
+`nazwa_planu`, `status`, `uslugi`, `krotnosc_agenta`, `limity` i `kredyty` (`saldo`, `przydzielone`,
+`zuzyte`). Limity planu (`zadania_rownolegle`, `automatyzacje`, `konta`, `skrzynki`, `wersjonowanie`,
+`synchronizacja`, `przestrzen_mb`) egzekwuje aplikacja. Poczta nie ma limitów wysyłania ani odbierania
+(decyzja 37), więc dziennego limitu wysyłki w tej mapie nie ma. Limit `synchronizacja` dotyczy
+synchronizacji plików konta z komputerem w Nexusie; Sync Nexus One (zakładki, hasła) i skrzynka
+Nexus Mail działają w każdym planie niezależnie od niego.
+
+---
 
 ## 4. Rozliczenie pracy: kredyty
 
-- Przed zleceniem: `POST /api/dostep/konta/{sub}/kredyty/przed-zleceniem` → `{"wystarczy": bool, "kredyty": {...}}`.
-- Po pracy: `POST /api/dostep/konta/{sub}/kredyty/obciazenia` z `klucz` (unikalny w aplikacji, `[A-Za-z0-9:._-]`),
-  `kredyty` (≥ 1), `opis`, opcjonalnie `przebieg` i `szczegoly`. Ten sam `klucz` drugi raz niczego nie zmienia
-  (`powtorzone: true`). Saldo nie schodzi poniżej zera. Zablokowane konto nadal płaci za zakończoną pracę.
-- Gdy obciążenie wyczerpuje dostęp, Home wysyła klientowi jedną wiadomość e-mail (`dostep-wyczerpany`);
-  aplikacja pokazuje komunikat o wyczerpanym dostępie i odsyła na stronę Plan i płatności.
-- Odpowiedź `402` dla zlecenia bez środków to decyzja aplikacji; komunikaty: `platnosci/KREDYTY.md`.
+| Wywołanie | Działanie |
+|---|---|
+| `POST /api/dostep/konta/{sub}/kredyty/przed-zleceniem` | zwraca `{"wystarczy": bool, "kredyty": {...}}` |
+| `POST /api/dostep/konta/{sub}/kredyty/obciazenia` | obciążenie po pracy: `klucz` (unikalny w aplikacji, `[A-Za-z0-9:._-]`), `kredyty` (≥ 1), `opis`, opcjonalnie `przebieg` i `szczegoly` |
 
-## 5. Usunięcie konta i dane aplikacji
+Ten sam `klucz` drugi raz niczego nie zmienia (`powtorzone: true`). Saldo nie schodzi poniżej zera, a
+zablokowane konto nadal płaci za zakończoną pracę. Gdy obciążenie wyczerpuje dostęp, Home wysyła
+użytkownikowi jedną wiadomość e-mail (`dostep-wyczerpany`), a aplikacja pokazuje komunikat o wyczerpanym
+dostępie i odsyła na stronę Plan i płatności. Odpowiedź 402 dla zlecenia bez środków jest decyzją
+aplikacji; komunikaty: [Kredyty](platnosci/KREDYTY.md).
 
-Usunięcie konta w Home zapisuje w kolejce wpis dla serwera Sync Nexus One (`POST <sync>/wewnetrzne/konta/<sub>/usun`,
-umowa `sync`); Nexus i Nexus Mail dowiadują się o usunięciu i blokadzie przez pytanie o dostęp (`konto_nieznane`,
-`konto_nieaktywne`) i kasują dane konta po swojej stronie. Aplikacja, która przechowuje dane konta, **musi** obsłużyć
-te dwa powody odmowy, bo Home nie wywołuje aplikacji zwrotnie.
+---
 
-## 6. Wejście z panelu konta
+## 5. Wejście z panelu konta
 
-Panel konta (`/konto#aplikacje`) i `GET /api/konto/aplikacje` pokazują, czy aplikacja jest dostępna i pod jakim
-adresem; to jedyne miejsce, które Home zna adres wejścia aplikacji. Zmiana stanu aplikacji na „dostępna” to wpis
-w konfiguracji etapu i przeładowanie, bez zmiany kodu strony.
+Panel konta (`/konto#aplikacje`) i `GET /api/konto/aplikacje` pokazują, czy aplikacja jest dostępna i
+pod jakim adresem; to jedyne miejsce, w którym Home zna adres wejścia aplikacji. Zmiana stanu aplikacji
+na „dostępna” to wpis w konfiguracji etapu i przeładowanie, bez zmiany kodu strony.
+
+---
+
+## 6. Zdarzenia konta: usunięcie i dane ponad plan
+
+Home wysyła aplikacjom dwa zdarzenia (umowa `konta`, webhook `zdarzeniaKonta`, [ADR-0011](adr/0011-zdarzenia-konta-do-aplikacji.md)).
+
+| Zdarzenie | Kiedy | Co robi aplikacja |
+|---|---|---|
+| `konto_usuniete` (Nexus, Nexus Mail; Sync przez własną kolejkę `POST /wewnetrzne/konta/<sub>/usun`) | użytkownik usunął konto; natychmiast, bez karencji | usuwa wszystkie dane konta, także wpisy własnego dziennika audytowego |
+| `dane_ponad_plan_do_usuniecia` (Nexus, Sync, Mail) | 30 dni po utracie płatnego planu z powodu braku opłaty | usuwa dane ponad limity planu `free` z treści zdarzenia; konto, skrzynka i poczta zostają |
+
+Wysyłka: `POST <adres wewnętrzny aplikacji><ścieżka>` z nagłówkiem `X-Nexus-Sekret` i treścią
+`{"id", "zdarzenie", "sub", "czas", "plan_docelowy"?, "limity"?}`. Ścieżka to
+`/api/wewnetrzne/zdarzenia-konta` w Nexusie i `/wewnetrzne/zdarzenia-konta` w Sync oraz Nexus Mail;
+brama publiczna tych tras nie wystawia. Każda aplikacja ma osobny sekret odbioru
+(`NEXUS_HOME_ZDARZENIA_{NEXUS,SYNC,MAIL}_SEKRET_PLIK`), a `id` zdarzenia jest ten sam przy każdej próbie,
+więc przetwarzanie musi być idempotentne.
+
+| Odpowiedź aplikacji | Skutek |
+|---|---|
+| 200, 202, 204 (także 200 z `wykonano: false` dla konta właściciela instalacji) | zdarzenie dostarczone |
+| 400, 404, 410, 422 | odmowa trwała: koniec ponawiania, wpis w kontroli (kod 1) |
+| 409 (np. `legal-hold` skrzynki w Nexus Mail, decyzja 43) | wstrzymanie: ponowienie raz na dobę, bez alarmu |
+| 401, 403, inne kody, błąd połączenia | ponowienie po 1, 10 i 60 minutach, potem co godzinę |
+
+Aplikacja obsługuje też powody odmowy `konto_nieznane` i `konto_nieaktywne` w pytaniu o dostęp
+(rozdz. 3), bo zdarzenie może dotrzeć później niż pierwsze pytanie.
+
+---
+
+## 7. Kryteria odbioru
+
+| Warunek | Sposób sprawdzenia |
+|---|---|
+| Pytanie o dostęp kluczem aplikacji i tokenem daje tę samą decyzję | `backend/tests/test_dostep.py` |
+| Obciążenie z tym samym kluczem nie zmienia salda | `backend/tests/test_kredyty.py` |
+| Zdarzenie idzie na właściwą ścieżkę z osobnym sekretem, `id` stałe | `backend/tests/test_konto_nexus_mail.py` |
+| Odmowa trwała kończy ponawianie, `legal-hold` jest wstrzymaniem | `backend/tests/test_konto_nexus_mail.py` |
+
+---
+
+*Koniec dokumentu. Integracja aplikacji z Nexus Home — Stan wdrożenia, wersja 1.0.0, 2026-10-12.*
+
+---
+*Danaco Nexus Home — konta, logowanie, plany i płatności · v1.0.0 · status Deweloperski*
+*© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.*
+*Warunki korzystania: [Licencja produktu](../LICENSE). Kontakt: support@danaco-nexus.pl*
